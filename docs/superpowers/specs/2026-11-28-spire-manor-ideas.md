@@ -91,9 +91,18 @@ The ladder per town, as Claude reads it (not decided):
 
 Claude's view: yes. Guard rails suggested: paid houses stay a minority of each town (about one lot in five) and sit in their own quarter (Hearthgate's Manor Lane and Garden Row, beside the manor), so the town never feels paywalled; no rent on paid houses, weekly gold rent on the rest; paid houses stay with the account between seasons. Open point: DESIGN 7.5 (Jay's own line) gives every house a House Portal; this idea reads as portals only on some paid houses.
 
+## Portal counts (Jay, 2026-11-28)
+
+Jay: "all house can get a single teleport, not sure how to work the relocation feature or how many they get. estates get 2-4 portals, and the manors get 6-9 portals. agree?"
+
+Claude agrees. Suggested detail, not decided:
+- Counts: gold houses and gold mansions 1; estates 2 to 4 by price; manors 6 on Floor 1 rising to 9 on Floor 10.
+- Re-pointing (Claude's suggestion): the first setting of each portal is free; each portal then has 2 free re-points per season; after that a re-point costs gold, rising each time (a gold sink, never a hard lock, so no one is stuck with a bad choice); every portal gets one extra free re-point when a new floor opens. This would replace DESIGN 7.5's "3 times per character per season" if Jay agrees.
+- Where: gold houses and estates point within their own floor; manors point to their own floor and any floor below. The existing bans stay (boss rooms, secrets, Deadzones, near a floor boss door).
+
 ## Still to decide with Jay
 
-- House portals: every house (DESIGN 7.5 today), or only the manor and some estates.
+- The re-pointing rule above (it changes Jay's 3-per-season line in DESIGN 7.5).
 
 - The feature ladder per floor, and the prices (Jay: Floor 1 $50-60, Floor 2 $75-100, rising).
 
