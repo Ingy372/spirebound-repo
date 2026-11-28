@@ -8,6 +8,19 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q116. Housing: the calls I made to finish your design (2026-11-28)
+Your housing decisions from today (a manor on every floor with rising price and features, paid estates, gold mansions, portal counts, paid portal moves) are written up in `docs/superpowers/specs/2026-11-28-housing-design.md`. To make it complete I assumed these. A yes/no on each is enough:
+- **a. Gold houses' one portal can also point to higher floors** (you named estates and manors; you also gave gold houses a free move when a floor opens, which only helps if they can).
+- **b. Portal move fees:** 15 minutes of the floor's hunting income, then 45 minutes, 3 hours, 8 hours, 15 hours (Floor 1: about 550, 1,700, 6,700, 17,900, 33,500 gold). Estates and manors get 2 free moves per portal first.
+- **c. Real-money prices:** manors $55, $85, $110, $135, $160, $190, $220, $260, $300, $375 (Floors 1 to 10); estates $15, $30 and $50, the same on every floor; 100 Spire Coins = $1.
+- **d. Gold prices:** small, medium and big houses at about 4, 8 and 16 hours of hunting; gold mansions 80 hours, the one with a banker 150 hours; weekly rent about an eighth of an hour's price per hour of value (30 minutes to 10 hours of hunting).
+- **e. One paid house per account**, kept between seasons, but anything inside that was not bought in the shop is wiped at the season reset; an account quiet for 60 days hands the house back and gets a deed for an equal one.
+- **f. Private boss rooms share the open-world boss cooldown**, so a house never gives more kills.
+- **g. A 72-hour refund, trade-up for the difference, and no selling paid houses between players.**
+- **h. The private hunting ground waits** until Floor 4's manor and gets its own question first.
+- **Recommendation:** yes to all. Assumed until you answer.
+- Jay's answer:
+
 ### Q115. Three more Arrival Yard gates: what should they teach? (2026-11-28, roadmap P7)
 The yard's gates already teach: beat a rat, loot it, read your spells (!spells), drink a potion. P7 also lists gates for "cursors, the Journal and skills", but not what each should ask.
 - **My recommendation:** one more gate, "open your Journal" (press its button once; the server sees it), and no cursor or skill gate: weapon skills need a class, which you only choose at the Registrar at the end of the yard, and the cursors explain themselves on the first hover. The Registrar's first line can then point at the weapon-skill bar.
