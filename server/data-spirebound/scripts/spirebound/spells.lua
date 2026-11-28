@@ -1680,6 +1680,14 @@ function buffs.onHealthChange(creature, attacker, primaryDamage, primaryType, se
 			end, 50, cid, attacker:getId(), math.floor(back))
 		end
 	end
+	-- QA1: a Spiced meal adds to weapon hits, a Broth meal to spells (players and monsters alike: meals work in PvP too)
+	local eater = attacker and attacker:isPlayer() and creature ~= attacker and primaryDamage < 0 and SpireCooking and attacker:getPlayer()
+	if eater then
+		local pct = SpireCooking.boost(eater, origin == ORIGIN_SPELL and "broth" or "spiced")
+		if pct > 0 then
+			primaryDamage = math.floor(primaryDamage * (1 + pct / 100))
+		end
+	end
 	local mt = attacker and SpireBuffs.might[attacker:getId()]
 	if mt and mt.untilTime >= now and primaryDamage < 0 and creature ~= attacker then
 		primaryDamage = math.floor(primaryDamage * (1 + mt.pct / 100))

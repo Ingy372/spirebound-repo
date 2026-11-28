@@ -100,7 +100,8 @@ function SpireProgress.onDealt(attacker, target, amount, origin)
 		area = SpireSpells and SpireSpells.areaNow == true, unmarked = not (mark and mark.untilTime >= os.time()) }
 	local view = SpireStyle.get(player)
 	local out = SpireProgress.dealtPure(amount, w, view, ctx, SpireProgress.trophyBonus(player, ctx))
-	local crit = SpireStyle.critChance(view) -- Deadeye (ST1)
+	local crit = SpireStyle.critChance(view) -- Deadeye (ST1); a Keen meal adds its share (QA1)
+		+ (SpireCooking and SpireCooking.boost(player, "keen") or 0) / 100
 	if crit > 0 and math.random() < crit then
 		out = math.floor(out * (1 + (SpireGearData.CRIT_BONUS or 0.5)) + 0.5)
 		target:getPosition():sendMagicEffect(CONST_ME_CRITICAL_DAMAGE or CONST_ME_EXPLOSIONHIT)

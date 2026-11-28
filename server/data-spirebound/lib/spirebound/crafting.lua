@@ -122,7 +122,8 @@ function SpireCraft.cookingTalk(npc, npcHandler, player, msg, npcName)
 		npcHandler:say("A secret of my kitchen? " .. d.hint, npc, player)
 		return true
 	end
-	npcHandler:say("Cooking needs no kitchen. Drop raw food on any fire, a hunting ground's campfire or an oven, and it cooks. " ..
-		"Drop a second ingredient on the dish while it is still on the fire and you may find a better one. Your Cookbook is on the Discoveries page.", npc, player)
+	npcHandler:say("Use any cooking station, a hunting ground's camp fire, the Hearth, an oven or a fireplace, and the cooking window opens. " ..
+		"Your food stays in your backpack until the dish is done. Try two or three ingredients together to find new recipes; " ..
+		"the better your Cooking, the less you burn and the finer your meals. Say !cooking to see your skill.", npc, player)
 	return true
 end

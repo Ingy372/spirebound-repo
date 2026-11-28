@@ -183,6 +183,11 @@ function SpireJournal.build(player, tab)
 		title, lines = "Floor 1 Discoveries", SpireDiscoveries.lines(player, 1)
 	elseif tab == "fishing" then
 		title, lines = SpireJournal.fishing(player)
+	elseif tab == "cooking" then -- QA1: the skill, the meal and the Cookbook
+		if type(player.getGuid) ~= "function" then
+			return nil
+		end
+		title, lines = "Cooking", SpireCooking.journalLines(player)
 	elseif tab == "quests" then
 		title, lines = SpireJournal.quests(player)
 	elseif tab == "task" then

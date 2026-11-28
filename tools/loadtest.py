@@ -830,6 +830,76 @@ STEP0_CASES = [
          logins=[[(3, "say", "/s0 bosshall"), (6, "say", "/s0 where"), (1, "say", "/s0 launch off")]],
          check=lambda lines: (_s0(lines, "where")[0]["zone"] == "bossroom", "after 6 s still in the hall: %s" % _s0(lines, "where")[0]["zone"])),
 ]
+def _check_qa1_skill(lines):
+    st, hits = _s0(lines, "cookstate"), _s0(lines, "mealhit")
+    if len(st) < 5 or len(hits) < 2:
+        return False, "missing readings: %s / %s" % (st, hits)
+    raised = st[0]["level"] == 0 and st[1]["level"] >= 1 and st[1]["n3578"] < st[0]["n3578"] and st[1]["n13992"] > 0
+    unlocked = st[2]["level"] >= 20 and st[3]["book"] >= 2
+    fed = st[4]["meal"] == "hunters_roast"
+    boost = hits[1]["dealt"] > hits[0]["dealt"] > 0
+    return raised and unlocked and fed and boost, (
+        "Cooking %s -> %s after cooking at the camp fire (fish %s -> %s, %s Grilled Minnows); at Cooking %s the Cookbook holds %s dishes "
+        "(tier 2 found); meal %s (+%s%%); a 50 energy hit did %s before eating, %s after (%s)" % (
+            st[0]["level"], st[1]["level"], st[0]["n3578"], st[1]["n3578"], st[1]["n13992"], st[2]["level"], st[3]["book"],
+            st[4]["meal"], st[4]["value"], hits[0]["dealt"], hits[1]["dealt"], hits))
+
+
+def _check_qa1_cook(lines):
+    d, st = _s0(lines, "cookdish"), _s0(lines, "cookstate")
+    if not d or not st:
+        return False, "missing readings: %s / %s" % (d, st)
+    fine = "Fine" in d[0]["name"] and d[0]["q"] == 125
+    fed = st[-1]["meal"] == "hunters_roast" and abs(float(st[-1]["value"]) - 3.5 * 1.25) < 0.01
+    return fine and fed, "dish: %(name)s (quality %(q)s, by %(cook)s)" % d[0] + "; the cook's own feast meal: %(meal)s +%(value)s%%" % st[-1]
+
+
+def _check_qa1_thief(lines):
+    t, st = _s0(lines, "cooktile"), _s0(lines, "cookstate")
+    if len(t) < 3 or not st:
+        return False, "missing readings: %s / %s" % (t, st)
+    for r in t:
+        r["items"] = str(r["items"])
+    kept = "3583" in t[1]["items"] and "3583" in t[2]["items"] and st[0]["n3583"] == 0 and st[0]["meal"] == "none"
+    clean = t[0]["items"] in ("none",) or not any(str(i) in t[0]["items"].split(",") for i in (3578, 3577, 3582, 5902, 3728, 31560, 3583))
+    return kept and clean, "fire tile: %s; feast tile before: %s, after the stranger tried to eat and take it: %s; stranger holds %s, meal %s" % (
+        t[0]["items"], t[1]["items"], t[2]["items"], st[0]["n3583"], st[0]["meal"])
+
+
+FIRE_BM = "1156 1341 7 1996 1"     # Boar Meadow's camp fire (QA1probe)
+FIRE_WC = (1079, 1280, 7)          # Wolf Copse's camp fire
+STEP0_CASES += [
+    # QA1 (Q111): a fresh character raises Cooking at a camp fire, finds a tier-2 dish, and its meal changes damage.
+    # Try window: the backpack's ingredients sorted by name (fish, ham, honeycomb, truffle); main window: ready dishes first.
+    dict(name="QA1 a fresh character raises Cooking at a camp fire, unlocks a tier-2 dish, and the meal changes damage", voc=4, level=8, stay=2,
+         logins=[[(3, "say", "/s0 cookfire boar_meadow"), (1, "say", "/s0 cookgive 3578 20 3582 3 5902 2 3728 2"),
+                  (1, "say", "/s0 cookstate 3578 13992"), (1, "use", FIRE_BM), (1, "modal", "7501 2 0"), (1, "modal", "7502 1 1"),
+                  (1, "modal", "7502 2 0")] + [(0.6, "modal", "7501 1 1")] * 9 + [
+                  (1, "say", "/s0 cookstate 3578 13992"), (1, "say", "/s0 cookxp 19 3")] + [(0.6, "modal", "7501 1 1")] * 3 + [
+                  (1, "say", "/s0 cookstate 3578 13992"), (1, "modal", "7501 2 0"), (1, "modal", "7502 1 2"), (1, "modal", "7502 1 3"),
+                  (1, "modal", "7502 2 0"), (1, "say", "/s0 cookstate"), (1, "say", "/s0 cookxp 32"),
+                  (1, "modal", "7501 2 0"), (1, "modal", "7502 1 2"), (1, "modal", "7502 1 4"), (1, "modal", "7502 2 0"),
+                  (1, "say", "/s0 jump 1250 1060 7"), (1, "say", "/s0 mealhit"), (1, "use", "65535 3 0 2854 0"),
+                  (1, "use", "65535 64 0 3583 0"), (1, "say", "/s0 cookstate"), (1, "say", "/s0 mealhit")]],
+         check=_check_qa1_skill),
+    # A cook at Cooking 40 makes a Fine tier-2 dish and sets a feast out by the Wolf Copse fire; a stranger next to it can
+    # neither eat it nor pick it up (and no food ever lies on the fire)
+    dict(name="QA1 a Cooking 40 cook: a Fine dish and a feast by the fire", voc=4, level=30, stay=2, partner="QA1 a stranger by the fire",
+         logins=[[(3, "say", "/s0 cookfire wolf_copse"), (1, "say", "/s0 cookgive 3582 2 5902 2 3728 2"), (1, "say", "/s0 cookxp 40"),
+                  (1, "use", "%d %d %d 1996 1" % FIRE_WC), (1, "modal", "7501 2 0"), (1, "modal", "7502 1 1"), (1, "modal", "7502 1 2"),
+                  (1, "modal", "7502 2 0"), (1, "say", "/s0 cookdish 31560"),
+                  (1, "modal", "7501 2 0"), (1, "modal", "7502 1 1"), (1, "modal", "7502 1 3"), (1, "modal", "7502 2 0"),
+                  (1, "modal", "7501 3 0"), (1, "modal", "7503 1 2"), (1, "say", "/s0 jump %d %d %d" % (FIRE_WC[0] - 1, FIRE_WC[1] + 2, FIRE_WC[2])),
+                  (12, "use", "%d %d %d 3583 1" % (FIRE_WC[0], FIRE_WC[1] + 1, FIRE_WC[2])), (1, "say", "/s0 cookstate")]],
+         check=_check_qa1_cook),
+    dict(name="QA1 a stranger by the fire", voc=4, level=30, stay=4, partner="QA1 a Cooking 40 cook: a Fine dish and a feast by the fire",
+         logins=[[(3, "say", "/s0 jump %d %d %d" % (FIRE_WC[0] + 1, FIRE_WC[1] + 2, FIRE_WC[2])), (1, "say", "/s0 cookgive 3031 1"),
+                  (18, "say", "/s0 cooktile %d %d %d" % FIRE_WC), (0.5, "say", "/s0 cooktile %d %d %d" % (FIRE_WC[0], FIRE_WC[1] + 1, FIRE_WC[2])),
+                  (1, "use", "%d %d %d 3583 1" % (FIRE_WC[0], FIRE_WC[1] + 1, FIRE_WC[2])),
+                  (1, "move", "%d %d %d 3583 1 65535 3 0 1" % (FIRE_WC[0], FIRE_WC[1] + 1, FIRE_WC[2])),
+                  (1, "say", "/s0 cookstate 3583"), (1, "say", "/s0 cooktile %d %d %d" % (FIRE_WC[0], FIRE_WC[1] + 1, FIRE_WC[2]))]],
+         check=_check_qa1_thief),
+]
 REVIEW_CASES += STEP0_CASES
 
 

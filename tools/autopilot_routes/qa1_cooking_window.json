@@ -1,0 +1,18 @@
+{
+ "character": "Pilot Ranger",
+ "noSpells": true,
+ "noPotions": true,
+ "steps": [
+  { "do": "say", "text": "/pilot emptybag" },
+  { "do": "say", "text": "/pilot give 3578, 5" },
+  { "do": "say", "text": "/pilot give 3582, 2" },
+  { "do": "jump", "to": [1156, 1342, 7], "note": "beside Boar Meadow's camp fire" },
+  { "do": "wait", "seconds": 2 },
+  { "do": "use", "at": [1156, 1341, 7], "note": "the camp fire: a cooking station" },
+  { "do": "wait", "seconds": 2 },
+  { "do": "shot", "name": "qa1_cooking_window" },
+  { "do": "say", "text": "!cooking" },
+  { "do": "wait", "seconds": 1 },
+  { "do": "journaltab", "tab": "Cooking", "name": "qa1_journal_cooking" }
+ ]
+}

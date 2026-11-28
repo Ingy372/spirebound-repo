@@ -45,7 +45,8 @@ function guard.onHealthChange(creature, attacker, primaryDamage, primaryType, se
 	if primaryType == COMBAT_HEALING then
 		local healer = SpireProgress.owner(attacker)
 		if healer then
-			primaryDamage = math.floor(primaryDamage * SpireStyle.healFactor(SpireStyle.get(healer)) * SpireGear.perkHealFactor(SpireGear.perkOf(healer)) + 0.5)
+			primaryDamage = math.floor(primaryDamage * SpireStyle.healFactor(SpireStyle.get(healer)) * SpireGear.perkHealFactor(SpireGear.perkOf(healer))
+				* (1 + (SpireCooking and SpireCooking.boost(healer, "mender") or 0) / 100) + 0.5) -- a Mender's meal (QA1)
 		end
 		return primaryDamage, primaryType, secondaryDamage, secondaryType
 	end
@@ -58,6 +59,9 @@ function guard.onHealthChange(creature, attacker, primaryDamage, primaryType, se
 		end
 	end
 	local f = SpireStyle.takenFactor(SpireStyle.get(player), { shield = SpireProgress.holdsShield(player) })
+	if SpireCooking then -- QA1: an Ironskin meal takes a share off every hit, a Warding meal off its element
+		f = f * (1 - SpireCooking.takenShare(player, primaryType))
+	end
 	if f ~= 1 then -- (damage arrives negative: round the size, keep the sign; Bloodedge's minus makes f above 1)
 		primaryDamage = (primaryDamage < 0 and -1 or 1) * math.floor(math.abs(primaryDamage) * f + 0.5)
 		secondaryDamage = (secondaryDamage < 0 and -1 or 1) * math.floor(math.abs(secondaryDamage) * f + 0.5)

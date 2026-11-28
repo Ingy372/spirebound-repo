@@ -7,8 +7,8 @@ One table, generated files (never hand-edit them):
     data/item_renames_depth.json                           merged into items.xml by tools/build_server.py
 
 Rules the check enforces (`problems()`, called by `python tools/balance.py --check`):
-  - a dish only gives a comfort from COMFORTS (no damage, defence, experience or loot: DESIGN.md 8.2, design 4.4);
-  - comforts stay small and slow (caps below), feasts at most twice as long as eating alone;
+  - QA1: every dish belongs to a meal family, Floor 1 has a tier-2 dish, Floor 1's cooking reaches about Cooking 25
+    (and balance.py keeps a Masterwork meal under a quarter of what the floor's best gear adds);
   - every dish is reachable from ingredients that drop, are fished or come from a ground feature;
   - a ground feature's reward stays under a few minutes of that ground's income (it adds variety, not a farm);
   - the Works are a gold sink: given gold is destroyed and the project size follows the active accounts.
@@ -24,23 +24,44 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT_LUA = ROOT / "server/data-spirebound/lib/spirebound/depth_data.lua"
 OUT_JSON = ROOT / "data/item_renames_depth.json"
 
-# ================================================================ FD4 cooking (design 4.4)
-# Things that count as a fire: hub campfires, coal basins, ovens (house kits), a lit Beacon bowl, fireplaces.
+# ================================================================ QA1 cooking, a levelled skill with fight boosts
+# Design: docs/superpowers/specs/2026-11-27-cooking-skill-design.md (Jay, Q111: "cooking should have fighting boosts
+# behind it ... if it is possible to add it as a skill that can be leveled i think i would prefer it"; "make it so").
+# Replaces FD4's comforts. Numbers are Claude's call, tuned in playtests.
+# Stations: every fire below (hub campfires, coal basins, ovens, fireplaces, a lit Beacon bowl). Use one and the cooking
+# window opens; ingredients go from the backpack to the dish in the backpack and never touch the ground (Jay, Q102).
 FIRES = [1996, 1997, 2002, 2003, 2113, 2535, 2536, 2537, 2538, 2539, 2540, 2541, 2542, 30965]
-FIRE_REACH = 1                     # stand next to the fire (or on it) to cook
+FIRE_REACH = 1                     # stand next to the station (or on it) to cook
 
-# Comforts: small, slow and out of a fight. Nothing else is allowed (the check refuses any other kind).
-#   regen  health per tick out of a fight       mana  mana per tick out of a fight
-#   cap    extra carrying strength (oz)         light a light around you (level)
-#   townspeed  walking speed inside a town or other safe zone (speed points)
-COMFORTS = ("regen", "mana", "cap", "light", "townspeed")
-COMFORT_CAP = {"regen": 8, "mana": 8, "cap": 120, "light": 9, "townspeed": 60}
-COMFORT_TICK = 3                   # seconds between regen/mana ticks
-MAX_MINUTES = 60                   # no dish lasts longer than an hour eaten alone
-FEAST_MULT = 2.0                   # eating from a feast lasts this many times longer than eating alone (design: "longer")
-FEAST_SERVINGS = 4                 # a feast feeds four
-FEAST_MINUTES = 10                 # and stays by the fire for ten minutes
-TITLES = [(5, "Camp Cook"), (None, "Hearth Cook")]   # None = every dish of Floor 1
+# The skill: Cooking 0-100, saved like Mastery. Level L to L+1 takes XP_BASE + XP_PER * L cooking experience.
+COOK_MAX, XP_BASE, XP_PER = 100, 10, 2
+TIER_LEVEL = {1: 0, 2: 20, 3: 40, 4: 60, 5: 80}      # the Cooking level each dish tier opens at
+DISH_XP = {1: 3, 2: 6, 3: 10, 4: 15, 5: 22}            # experience a cooked dish gives, by tier
+OUTGROWN = 20                      # a dish 20 levels below you gives no experience
+BURN_AT, BURN_CLEAR = 0.20, 10     # 20% burn chance at the dish's own level, none 10 levels above it
+BURN_XP_SHARE = 1 / 3              # a burnt dish still teaches a little
+QUALITY = [(40, "Masterwork", 1.5), (20, "Fine", 1.25)]   # cook level above the dish's tier opening: name, effect
+
+# Meals: one at a time, 30 minutes of play, gone on death. A feast (a dish of two or more ingredients, set out at a
+# station for your party) lasts 60 minutes eaten, four servings, ten minutes by the fire, party only.
+MEAL_MINUTES, FEAST_MEAL_MINUTES, FEAST_SERVINGS, FEAST_MINUTES = 30, 60, 4, 10
+MEAL_TICK = 3                      # seconds between the meal's clock and mana ticks
+# Meal families: effect per dish tier 1..5 (% unless noted). "Food never beats gear": balance.py checks the ceiling.
+FAMILIES = {
+    "hearty":   dict(name="Hearty", text="more maximum health", per=[3, 5, 7, 9, 12]),
+    "spiced":   dict(name="Spiced", text="more melee and distance damage", per=[2, 3.5, 5, 6.5, 8]),
+    "broth":    dict(name="Broth", text="more magic damage and faster mana", per=[2, 3.5, 5, 6.5, 8], mana=[2, 3, 4, 5, 6]),
+    "ironskin": dict(name="Ironskin", text="less damage taken", per=[2, 3.5, 5, 6.5, 8]),
+    "mender":   dict(name="Mender's", text="stronger healing", per=[3, 5, 7, 9, 12]),
+    "keen":     dict(name="Keen", text="a higher critical hit chance", per=[1, 2, 3, 4, 5]),
+    "ward_fire":   dict(name="Warding (fire)", text="less fire damage taken", per=[4, 7, 9, 12, 15]),
+    "ward_ice":    dict(name="Warding (ice)", text="less ice damage taken", per=[4, 7, 9, 12, 15]),
+    "ward_earth":  dict(name="Warding (earth)", text="less earth damage taken", per=[4, 7, 9, 12, 15]),
+    "ward_energy": dict(name="Warding (energy)", text="less energy damage taken", per=[4, 7, 9, 12, 15]),
+    "trail":    dict(name="Trail", text="faster walking", per=[10, 16, 22, 30, 40]),   # speed points
+}
+MEAL_CEILING_SHARE = 0.25          # a Masterwork Floor 1 meal's damage bonus stays under this share of Floor 1's best gear
+TITLES = [(25, "Camp Cook"), (50, "Hearth Cook"), (100, "Master of the Hearth"), (None, "Plains Gourmet")]   # None = every Floor 1 dish
 
 # Ingredients: item id -> (name in the game, where it comes from). Renamed placeholders say what they are.
 INGREDIENTS = {
@@ -58,41 +79,42 @@ INGREDIENTS = {
 }
 RENAMED_INGREDIENTS = {   # placeholders that need a Spirebound name (the rest keep the client's own)
     901: ("Old Whiskers", "Old Whiskers", "The legendary catfish of Floor 1's waters, whiskers as long as your arm. Some say it cooks."),
-    3728: ("truffle", "truffles", "A knobbly black truffle that smells of earth and rain. Cook it on a fire."),
-    5678: ("turtle egg", "turtle eggs", "A leathery turtle egg from a Reedmarsh sandbar. Cook it on a fire."),
+    3728: ("truffle", "truffles", "A knobbly black truffle that smells of earth and rain. Cook it at a station."),
+    5678: ("turtle egg", "turtle eggs", "A leathery turtle egg from a Reedmarsh sandbar. Cook it at a station."),
     3588: ("bramble berry", "bramble berries", "A dark, sweet berry from the Bramble Run."),
 }
 
-# Dishes. raw = cooked from one ingredient on a fire; base + add = a combined dish (use add on base by a fire).
-# hint = said by an NPC for the three that are hard to guess (design: "NPC lines ... hint at them plainly").
+# Floor 1's dishes: recipe = the ingredients it takes (found by trying them together at a station), level = the
+# Cooking level it needs, family = its meal. Tier comes from the level. hint = said plainly by an NPC (three of them).
 DISHES = [
-    dict(id="grilled_minnow", name="Grilled Minnow", item=13992, raw=3578, comfort="regen", amount=2, minutes=20, food=12),
-    dict(id="smoked_perch", name="Smoked Perch", item=14085, raw=7159, comfort="mana", amount=2, minutes=20, food=13),
-    dict(id="seared_meat", name="Seared Meat", item=22187, raw=3577, comfort="regen", amount=2, minutes=15, food=15),
-    dict(id="boar_roast", name="Boar Roast", item=12310, raw=3582, comfort="cap", amount=40, minutes=30, food=30),
-    dict(id="roast_truffle", name="Roast Truffle", item=3724, raw=3728, comfort="light", amount=6, minutes=30, food=8),
-    dict(id="baked_turtle_egg", name="Baked Turtle Egg", item=10453, raw=5678, comfort="townspeed", amount=20, minutes=30, food=10),
-    dict(id="carp_steak", name="Carp Steak", item=10219, raw=3579, comfort="regen", amount=4, minutes=25, food=18),
-    dict(id="whiskers_pie", name="Whiskers Pie", item=16103, raw=901, comfort="regen", amount=8, minutes=60, food=40),
-    dict(id="hunters_roast", name="Hunter's Roast", item=3583, base="boar_roast", add=3728, comfort="cap", amount=100, minutes=45, food=40),
-    dict(id="honey_glazed_ham", name="Honey-Glazed Ham", item=31560, base="boar_roast", add=5902, comfort="regen", amount=5, minutes=40, food=35),
-    dict(id="truffle_omelette", name="Truffle Omelette", item=17820, base="baked_turtle_egg", add=3728, comfort="light", amount=9, minutes=60, food=20,
-         hint="A turtle egg baked, then a truffle shaved over it while it is still on the fire. Lights your way for an hour."),
-    dict(id="bramble_tart", name="Bramble Tart", item=6393, base="baked_turtle_egg", add=3588, comfort="townspeed", amount=50, minutes=45, food=20,
-         hint="Bake a turtle egg, then stir in a handful of bramble berries before it leaves the fire. You will fly through town."),
-    dict(id="herb_crusted_perch", name="Herb-Crusted Perch", item=3602, base="smoked_perch", add=3738, comfort="mana", amount=6, minutes=40, food=25,
-         hint="Smoke a perch, then press a sling herb into it on the fire. Clears the head like nothing else."),
+    dict(id="grilled_minnow", name="Grilled Minnow", item=13992, recipe=[3578], level=0, family="hearty", food=12),
+    dict(id="seared_meat", name="Seared Meat", item=22187, recipe=[3577], level=0, family="spiced", food=15),
+    dict(id="smoked_perch", name="Smoked Perch", item=14085, recipe=[7159], level=4, family="broth", food=13),
+    dict(id="boar_roast", name="Boar Roast", item=12310, recipe=[3582], level=6, family="ironskin", food=30),
+    dict(id="roast_truffle", name="Roast Truffle", item=3724, recipe=[3728], level=10, family="keen", food=8),
+    dict(id="baked_turtle_egg", name="Baked Turtle Egg", item=10453, recipe=[5678], level=12, family="trail", food=10),
+    dict(id="carp_steak", name="Carp Steak", item=10219, recipe=[3579], level=15, family="mender", food=18),
+    dict(id="honey_glazed_ham", name="Honey-Glazed Ham", item=31560, recipe=[3582, 5902], level=20, family="hearty", food=35),
+    dict(id="hunters_roast", name="Hunter's Roast", item=3583, recipe=[3582, 3728], level=22, family="spiced", food=40),
+    dict(id="herb_crusted_perch", name="Herb-Crusted Perch", item=3602, recipe=[7159, 3738], level=24, family="broth", food=25,
+         hint="Smoke a perch and press a sling herb into it at the fire, both together. A mage's supper."),
+    dict(id="truffle_omelette", name="Truffle Omelette", item=17820, recipe=[5678, 3728], level=26, family="ironskin", food=20,
+         hint="A turtle egg and a truffle, cooked together. Skin like bark for half an hour."),
+    dict(id="bramble_tart", name="Bramble Tart", item=6393, recipe=[5678, 3588], level=28, family="ward_earth", food=20,
+         hint="A turtle egg with a handful of bramble berries, baked together. Thorns and poison bite less after it."),
+    dict(id="whiskers_pie", name="Whiskers Pie", item=16103, recipe=[901, 3577], level=30, family="ward_fire", food=40),
 ]
-DISH_SELL = 0.1    # NPCs pay a tenth of what the ingredients would fetch (design: "NPCs buy them for little")
-COMFORT_TEXT = {"regen": "you heal a little faster out of a fight", "mana": "your mana returns a little faster out of a fight",
-                "cap": "you can carry a little more", "light": "a warm light goes with you",
-                "townspeed": "you walk faster in town"}
+DISH_SELL = 0.1    # NPCs pay a tenth of what the ingredients would fetch (design: "NPCs buy dishes only for little")
+
+
+def tier_of(level):
+    return max(t for t, lv in TIER_LEVEL.items() if level >= lv)
 
 
 def dish_desc(d):
-    how = (f"Cooked from {INGREDIENTS[d['raw']][0]} on a fire" if d.get("raw")
-           else f"A {next(x['name'] for x in DISHES if x['id'] == d['base'])} finished with {INGREDIENTS[d['add']][0]} on the fire")
-    return f"{how}. Eat it and {COMFORT_TEXT[d['comfort']]} for {d['minutes']} minutes."
+    f = FAMILIES[d["family"]]
+    names = " and ".join(INGREDIENTS[i][0] for i in d["recipe"])
+    return f"{f['name']} meal (Cooking {d['level']}): {names}, cooked at a station. Eat it for {f['text']} for {MEAL_MINUTES} minutes of play."
 
 
 # ================================================================ FD2 one feature per ground (design 4.2)
@@ -175,18 +197,29 @@ def build():
     L = ["-- Generated by tools/gen_depth.py: edit the tables there, not this file.",
          "SpireDepthData = SpireDepthData or {}",
          "SpireDepthData.cooking = {",
-         f"\tfires = {lua(FIRES)}, reach = {FIRE_REACH}, tick = {COMFORT_TICK},",
-         f"\tfeastMult = {FEAST_MULT}, feastServings = {FEAST_SERVINGS}, feastMinutes = {FEAST_MINUTES},",
+         f"\tfires = {lua(FIRES)}, reach = {FIRE_REACH}, tick = {MEAL_TICK},",
+         f"\tmax = {COOK_MAX}, xpBase = {XP_BASE}, xpPer = {XP_PER}, outgrown = {OUTGROWN}, burnAt = {BURN_AT}, burnClear = {BURN_CLEAR}, burnXp = {BURN_XP_SHARE:.4f},",
+         "\ttierLevel = { " + ", ".join(f"[{t}] = {lv}" for t, lv in TIER_LEVEL.items()) + " },",
+         "\tdishXp = { " + ", ".join(f"[{t}] = {x}" for t, x in DISH_XP.items()) + " },",
+         "\tquality = { " + ", ".join(f"{{ above = {a_}, name = {lua(n)}, mult = {m} }}" for a_, n, m in QUALITY) + " },",
+         f"\tmealMinutes = {MEAL_MINUTES}, feastMealMinutes = {FEAST_MEAL_MINUTES}, feastServings = {FEAST_SERVINGS}, feastMinutes = {FEAST_MINUTES},",
          "\ttitles = { " + ", ".join(f"{{ {lua(n)}, {lua(t)} }}" for n, t in TITLES) + " },",
-         "\tingredients = {"]
+         "\tfamilies = {"]
+    for k, f in FAMILIES.items():
+        row = dict(name=f["name"], text=f["text"], per=f["per"])
+        if f.get("mana"):
+            row["mana"] = f["mana"]
+        L.append(f"\t\t{k} = {lua(row)},")
+    L.append("\t},")
+    L.append("\tingredients = {")
     L += [f"\t\t[{iid}] = {lua(dict(name=n, from_=w)).replace('from_', 'from')}," for iid, (n, w) in INGREDIENTS.items()]
     L.append("\t},")
     L.append("\tdishes = {")
     for d in DISHES:
-        row = {k: d[k] for k in ("id", "name", "item", "comfort", "amount", "minutes", "food")}
-        for k in ("raw", "base", "add", "hint"):
-            if d.get(k) is not None:
-                row[k] = d[k]
+        row = {k: d[k] for k in ("id", "name", "item", "recipe", "level", "family", "food")}
+        row["tier"] = tier_of(d["level"])
+        if d.get("hint"):
+            row["hint"] = d["hint"]
         L.append(f"\t\t{lua(row)},")
     L.append("\t},")
     L.append("}")
@@ -226,36 +259,30 @@ def build():
 
 def problems():
     out = []
-    ids = {d["id"] for d in DISHES}
     items = [d["item"] for d in DISHES]
     if len(set(items)) != len(items):
         out.append("cooking: two dishes share an item")
     if not 10 <= len(DISHES) <= 15:
-        out.append(f"cooking: {len(DISHES)} dishes, the design says about twelve")
+        out.append(f"cooking: {len(DISHES)} dishes, the design says about twelve per floor")
+    recipes = [tuple(sorted(d["recipe"])) for d in DISHES]
+    if len(set(recipes)) != len(recipes):
+        out.append("cooking: two dishes share a recipe")
     for d in DISHES:
-        if d["comfort"] not in COMFORTS:
-            out.append(f"cooking: {d['name']} gives '{d['comfort']}', not a comfort (no damage, defence, experience or loot)")
-            continue
-        if d["amount"] > COMFORT_CAP[d["comfort"]]:
-            out.append(f"cooking: {d['name']} gives {d['amount']} {d['comfort']}, the cap is {COMFORT_CAP[d['comfort']]}")
-        if d["minutes"] > MAX_MINUTES:
-            out.append(f"cooking: {d['name']} lasts {d['minutes']} minutes, the cap is {MAX_MINUTES}")
-        if d.get("raw") and d["raw"] not in INGREDIENTS:
-            out.append(f"cooking: {d['name']} is cooked from item {d['raw']}, which is no ingredient")
-        if d.get("base") and (d["base"] not in ids or d.get("add") not in INGREDIENTS):
-            out.append(f"cooking: {d['name']} combines things that do not exist")
-        if bool(d.get("raw")) == bool(d.get("base")):
-            out.append(f"cooking: {d['name']} must be either cooked from one ingredient or combined")
-    if FEAST_MULT > 2:
-        out.append(f"cooking: a feast lasts {FEAST_MULT}x eating alone, at most 2x")
+        if d["family"] not in FAMILIES:
+            out.append(f"cooking: {d['name']} has no meal family")
+        if not 1 <= len(d["recipe"]) <= 3 or any(i not in INGREDIENTS for i in d["recipe"]):
+            out.append(f"cooking: {d['name']} needs one to three known ingredients")
+    if not any(tier_of(d["level"]) == 2 for d in DISHES):
+        out.append("cooking: Floor 1 needs a tier-2 dish (design 7: a fresh cook unlocks one)")
     if sum(1 for d in DISHES if d.get("hint")) != 3:
-        out.append("cooking: the design wants exactly three hard-to-guess dishes with an NPC hint")
-    pairs = [(d["base"], d["add"]) for d in DISHES if d.get("base")]
-    if len(set(pairs)) != len(pairs):
-        out.append("cooking: two combined dishes use the same pair")
-    raws = [d["raw"] for d in DISHES if d.get("raw")]
-    if len(set(raws)) != len(raws):
-        out.append("cooking: one ingredient cooks into two dishes")
+        out.append("cooking: the design wants three dishes an NPC hints at")
+    # Floor 1 cooks reach about Cooking 25 by cooking what they hunt: about 300 dishes, most of them tier 1
+    xp, lvl = 300 * DISH_XP[1] * 0.8 + 300 * DISH_XP[2] * 0.2, 0
+    while lvl < COOK_MAX and xp >= XP_BASE + XP_PER * lvl:
+        xp -= XP_BASE + XP_PER * lvl
+        lvl += 1
+    if not 20 <= lvl <= 32:
+        out.append(f"cooking: 300 Floor 1 dishes reach Cooking {lvl}, the design says about 25")
     if len(WORKS) != 5 or len(STEP) != len(WORKS):
         out.append("works: the design has five projects, each with a size step")
     for n in (5, 50, 500):

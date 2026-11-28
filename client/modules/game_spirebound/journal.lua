@@ -3,7 +3,7 @@
 SpireJournalUi = {}
 local win = nil
 local TABS = {
-  { 'upgrade', 'Upgrade' }, { 'secrets', 'Secrets' }, { 'discoveries', 'Discoveries' }, { 'fishing', 'Fishing' }, { 'quests', 'Quests' },
+  { 'upgrade', 'Upgrade' }, { 'secrets', 'Secrets' }, { 'discoveries', 'Discoveries' }, { 'fishing', 'Fishing' }, { 'cooking', 'Cooking' }, { 'quests', 'Quests' },
   { 'task', 'Task' }, { 'chronicle', 'Chronicle' }, { 'top', 'Top' }, { 'memorial', 'Memorial' }, { 'howto', 'How do I' }, { 'commands', 'Commands' },
 }
 -- Roadmap R19: every chat command a player needs, one click away (the Commands tab sends it for you)
@@ -19,7 +19,7 @@ local COMMANDS = {
   { '!buyhouse', 'Buy the house whose door I face' }, { '!report', 'Report a player (add: name, what happened)', true },
   { '!summon', 'Summoning Circle in my house (add: boss name)', true }, { '!dice', 'Bet in a Fortune Hall (add: amount high|low)', true },
   { '!fortune', 'Make my house a Fortune Hall (add: license)', true }, { '!mannequin', 'Show my outfit on a house mannequin' },
-  { '!pond', 'My house pond' }, { '!answer', 'Answer the Tower Quiz (add: your answer)', true }, { '!warroom', 'My guild war room' }, { '!journal', 'Open this Journal' },
+  { '!cooking', 'My Cooking skill and the cooking window' }, { '!pond', 'My house pond' }, { '!answer', 'Answer the Tower Quiz (add: your answer)', true }, { '!warroom', 'My guild war room' }, { '!journal', 'Open this Journal' },
   { '!finds', 'My Floor 1 Discoveries' }, { '!finds anonymous', 'Hide or show my name in find announcements' }, { '!aura', 'My auras (add: name or off)', true }, { '!title', 'My titles: choose the one others see (add: name or off)', true },
 }
 local current = 'upgrade'

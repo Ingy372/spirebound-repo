@@ -506,10 +506,10 @@ def write(rows, problems, tasks):
           "## Waycrystals (a gold sink, DESIGN.md 3.7)",
           "Each floor's crystal costs about 4 minutes of that floor's hunting income (a trip there and back about 8): "
           + ", ".join(f"Floor {r['floor']} {__import__('crystals').price(r['floor'], {x['floor']: x['gold_h'] for x in rows}):,}" for r in rows) + ".", "",
-          "## Cooking (FD4, a comfort, never power)",
-          "Dishes give one small comfort out of a fight (no damage, defence, experience or loot); a feast lasts "
-          f"{__import__('gen_depth').FEAST_MULT:g}x as long: "
-          + "; ".join(f"{d['name']} ({d['comfort']} {d['amount']}, {d['minutes']} min)" for d in __import__('gen_depth').DISHES) + ".", "",
+          "## Cooking (QA1, a levelled skill with small fight boosts)",
+          "Meals give one boost for 30 minutes of play (Fine +25%, Masterwork +50% from cooks 20 and 40 levels above the dish); "
+          "a Masterwork Floor 1 meal's damage stays under a quarter of what Floor 1's best gear adds: "
+          + "; ".join(f"{d['name']} (Cooking {d['level']}, {d['family']})" for d in __import__('gen_depth').DISHES) + ".", "",
           "## Rules the check enforces", f"- Each floor's climb within 15% of its hours target, and its coins within 15% of its gold target.",
           f"- Supplies never eat more than {SUPPLY_MAX_SHARE:.0%} of the coins.",
           f"- A typical house on Floors 1-2 costs {HOUSE_HOURS[0]}-{HOUSE_HOURS[1]} hours of hunting.",
@@ -602,9 +602,17 @@ def main(argv):
     problems += reward_problems()
     import gen_adventure                           # AD4/AD5: roamers and dig spots fit their grounds and danger budgets
     problems += gen_adventure.problems()
-    import gen_depth                               # FD2/FD4/FD5: dishes are comforts only, features stay small, Works sink gold
+    import gen_depth                               # QA1/FD2/FD5: meals stay small next to gear, features stay small, Works sink gold
     gen_depth.build()
     problems += gen_depth.problems()
+    # QA1 (cooking design 4: "food never beats gear"): a Masterwork Floor 1 meal's damage bonus stays under a share of
+    # what Floor 1's best weapon adds over a fresh one
+    import gen_gear as _gg
+    gear_gain = _gg.weapon_power(1, _gg.MAX_TIER, 10, True) - 1
+    top = max(gen_depth.FAMILIES[d["family"]]["per"][gen_depth.tier_of(d["level"]) - 1] for d in gen_depth.DISHES
+              if d["family"] in ("spiced", "broth")) / 100 * gen_depth.QUALITY[0][2]
+    if top > gen_depth.MEAL_CEILING_SHARE * gear_gain:
+        problems.append(f"cooking: a Masterwork Floor 1 meal adds {top:.1%} damage, over {gen_depth.MEAL_CEILING_SHARE:.0%} of the gear's {gear_gain:.0%}")
     write(rows, problems, tasks)
     print(f"wrote BALANCE.md, data/balance_floors.csv and tasks_floors.lua ({len(rows)} floors, {len(tasks)} tasks)")
     if problems:

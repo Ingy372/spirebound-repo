@@ -7,12 +7,12 @@
  "3728": {
   "name": "truffle",
   "plural": "truffles",
-  "description": "A knobbly black truffle that smells of earth and rain. Cook it on a fire."
+  "description": "A knobbly black truffle that smells of earth and rain. Cook it at a station."
  },
  "5678": {
   "name": "turtle egg",
   "plural": "turtle eggs",
-  "description": "A leathery turtle egg from a Reedmarsh sandbar. Cook it on a fire."
+  "description": "A leathery turtle egg from a Reedmarsh sandbar. Cook it at a station."
  },
  "3588": {
   "name": "bramble berry",
@@ -22,67 +22,67 @@
  "13992": {
   "name": "Grilled Minnow",
   "plural": "Grilled Minnows",
-  "description": "Cooked from fish on a fire. Eat it and you heal a little faster out of a fight for 20 minutes."
- },
- "14085": {
-  "name": "Smoked Perch",
-  "plural": "Smoked Perchs",
-  "description": "Cooked from green perch on a fire. Eat it and your mana returns a little faster out of a fight for 20 minutes."
+  "description": "Hearty meal (Cooking 0): fish, cooked at a station. Eat it for more maximum health for 30 minutes of play."
  },
  "22187": {
   "name": "Seared Meat",
   "plural": "Seared Meats",
-  "description": "Cooked from meat on a fire. Eat it and you heal a little faster out of a fight for 15 minutes."
+  "description": "Spiced meal (Cooking 0): meat, cooked at a station. Eat it for more melee and distance damage for 30 minutes of play."
+ },
+ "14085": {
+  "name": "Smoked Perch",
+  "plural": "Smoked Perchs",
+  "description": "Broth meal (Cooking 4): green perch, cooked at a station. Eat it for more magic damage and faster mana for 30 minutes of play."
  },
  "12310": {
   "name": "Boar Roast",
   "plural": "Boar Roasts",
-  "description": "Cooked from ham on a fire. Eat it and you can carry a little more for 30 minutes."
+  "description": "Ironskin meal (Cooking 6): ham, cooked at a station. Eat it for less damage taken for 30 minutes of play."
  },
  "3724": {
   "name": "Roast Truffle",
   "plural": "Roast Truffles",
-  "description": "Cooked from truffle on a fire. Eat it and a warm light goes with you for 30 minutes."
+  "description": "Keen meal (Cooking 10): truffle, cooked at a station. Eat it for a higher critical hit chance for 30 minutes of play."
  },
  "10453": {
   "name": "Baked Turtle Egg",
   "plural": "Baked Turtle Eggs",
-  "description": "Cooked from turtle egg on a fire. Eat it and you walk faster in town for 30 minutes."
+  "description": "Trail meal (Cooking 12): turtle egg, cooked at a station. Eat it for faster walking for 30 minutes of play."
  },
  "10219": {
   "name": "Carp Steak",
   "plural": "Carp Steaks",
-  "description": "Cooked from salmon on a fire. Eat it and you heal a little faster out of a fight for 25 minutes."
- },
- "16103": {
-  "name": "Whiskers Pie",
-  "plural": "Whiskers Pies",
-  "description": "Cooked from Old Whiskers on a fire. Eat it and you heal a little faster out of a fight for 60 minutes."
- },
- "3583": {
-  "name": "Hunter's Roast",
-  "plural": "Hunter's Roasts",
-  "description": "A Boar Roast finished with truffle on the fire. Eat it and you can carry a little more for 45 minutes."
+  "description": "Mender's meal (Cooking 15): salmon, cooked at a station. Eat it for stronger healing for 30 minutes of play."
  },
  "31560": {
   "name": "Honey-Glazed Ham",
   "plural": "Honey-Glazed Hams",
-  "description": "A Boar Roast finished with honeycomb on the fire. Eat it and you heal a little faster out of a fight for 40 minutes."
+  "description": "Hearty meal (Cooking 20): ham and honeycomb, cooked at a station. Eat it for more maximum health for 30 minutes of play."
  },
- "17820": {
-  "name": "Truffle Omelette",
-  "plural": "Truffle Omelettes",
-  "description": "A Baked Turtle Egg finished with truffle on the fire. Eat it and a warm light goes with you for 60 minutes."
- },
- "6393": {
-  "name": "Bramble Tart",
-  "plural": "Bramble Tarts",
-  "description": "A Baked Turtle Egg finished with bramble berry on the fire. Eat it and you walk faster in town for 45 minutes."
+ "3583": {
+  "name": "Hunter's Roast",
+  "plural": "Hunter's Roasts",
+  "description": "Spiced meal (Cooking 22): ham and truffle, cooked at a station. Eat it for more melee and distance damage for 30 minutes of play."
  },
  "3602": {
   "name": "Herb-Crusted Perch",
   "plural": "Herb-Crusted Perchs",
-  "description": "A Smoked Perch finished with sling herb on the fire. Eat it and your mana returns a little faster out of a fight for 40 minutes."
+  "description": "Broth meal (Cooking 24): green perch and sling herb, cooked at a station. Eat it for more magic damage and faster mana for 30 minutes of play."
+ },
+ "17820": {
+  "name": "Truffle Omelette",
+  "plural": "Truffle Omelettes",
+  "description": "Ironskin meal (Cooking 26): turtle egg and truffle, cooked at a station. Eat it for less damage taken for 30 minutes of play."
+ },
+ "6393": {
+  "name": "Bramble Tart",
+  "plural": "Bramble Tarts",
+  "description": "Warding (earth) meal (Cooking 28): turtle egg and bramble berry, cooked at a station. Eat it for less earth damage taken for 30 minutes of play."
+ },
+ "16103": {
+  "name": "Whiskers Pie",
+  "plural": "Whiskers Pies",
+  "description": "Warding (fire) meal (Cooking 30): Old Whiskers and meat, cooked at a station. Eat it for less fire damage taken for 30 minutes of play."
  },
  "9218": {
   "name": "Lieutenant's Badge",

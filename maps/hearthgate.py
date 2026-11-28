@@ -352,6 +352,7 @@ def build(m, tx, ty, Z, claim, hid=1):
     S.prop(m, *R(44, 66), Z, 2519)
     S.prop(m, *R(44, 67), Z, 2523)
     S.prop(m, *R(44, 68), Z, 2523)
+    S.prop(m, *R(46, 66), Z, 2535)                       # the kitchen oven behind the bar: a cooking station (QA1)
     for px, py in ((45, 72), (49, 72), (45, 75), (49, 75)):                         # tables and stools
         S.prop(m, *R(px, py), Z, 2322)
         S.prop(m, *R(px + 1, py), Z, 2358)

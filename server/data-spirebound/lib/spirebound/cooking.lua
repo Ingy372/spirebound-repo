@@ -1,32 +1,43 @@
--- Cooking on the hub fires (roadmap FD4; docs/superpowers/specs/2026-11-27-floor1-depth-design.md 4.4).
--- No bench, no window, no recipe list: use a raw ingredient on a fire and it cooks; use a second ingredient on a cooked
--- dish while you stand at the fire and it becomes a combined dish, if that pair is a recipe. Eating a dish feeds you and
--- gives one small, slow comfort out of a fight (never damage, defence, experience or loot). One dish at a time.
--- A combined dish used on a fire is set down as a feast: the cook's party eat from it and the comfort lasts twice as long.
--- The first time a character makes a dish it goes in their Cookbook (a row group on the Discoveries page).
--- Numbers: tools/gen_depth.py (depth_data.lua). The game side: scripts/spirebound/cooking.lua and the foods override.
-SpireCooking = SpireCooking or { active = {} }
-
+-- Cooking, a levelled skill with fight boosts (roadmap QA1; design docs/superpowers/specs/2026-11-27-cooking-skill-design.md;
+-- Jay, Q111: "cooking should have fighting boosts behind it ... if it is possible to add it as a skill that can be
+-- leveled i think i would prefer it"; Q102: cooks must never have their food stolen). Data: depth_data.lua
+-- (tools/gen_depth.py). The game side (the window, the station, eating, the meal clock) is scripts/spirebound/cooking.lua.
+--   * Cooking 0-100, saved on the character (kv "spirebound-cooking": xp, book).
+--   * Stations are fires (camp fires, the Hearth, ovens, fireplaces). Using one opens the cooking window; the
+--     ingredients go from the backpack to the dish in the backpack, never onto the ground.
+--   * Recipes are found by trying ingredients together, then kept in the Cookbook.
+--   * One meal at a time: a family's boost for 30 minutes of play, gone on death. Fine and Masterwork dishes from cooks
+--     20 and 40 levels above the dish's tier give +25% and +50%. Feasts feed the cook's party only.
+SpireCooking = SpireCooking or {}
 local C = SpireDepthData.cooking
-SpireCooking.byId, SpireCooking.byItem, SpireCooking.byRaw, SpireCooking.byPair = {}, {}, {}, {}
+SpireCooking.C = C
+
+SpireCooking.byId, SpireCooking.byItem, SpireCooking.byRecipe = {}, {}, {}
+SpireCooking.FIRE = {}
 for _, d in ipairs(C.dishes) do
 	SpireCooking.byId[d.id] = d
 	SpireCooking.byItem[d.item] = d
-	if d.raw then
-		SpireCooking.byRaw[d.raw] = d
-	end
 end
-for _, d in ipairs(C.dishes) do
-	if d.base then
-		SpireCooking.byPair[d.base .. ":" .. d.add] = d
-	end
-end
-SpireCooking.FIRE = {}
 for _, id in ipairs(C.fires) do
 	SpireCooking.FIRE[id] = true
 end
 
--- ---------------------------------------------------------------- pure
+-- Pure: the key of a set of ingredient ids (order does not matter, repeats count once)
+function SpireCooking.recipeKey(ids)
+	local seen, list = {}, {}
+	for _, i in ipairs(ids) do
+		if not seen[i] then
+			seen[i] = true
+			table.insert(list, i)
+		end
+	end
+	table.sort(list)
+	return table.concat(list, "+")
+end
+for _, d in ipairs(C.dishes) do
+	SpireCooking.byRecipe[SpireCooking.recipeKey(d.recipe)] = d
+end
+
 function SpireCooking.isIngredient(itemId)
 	return C.ingredients[itemId] ~= nil
 end
@@ -35,97 +46,79 @@ function SpireCooking.isDish(itemId)
 	return SpireCooking.byItem[itemId] ~= nil
 end
 
--- Pure: what does using `itemId` on a fire make? -> dish or nil, reason
-function SpireCooking.cookResult(itemId)
-	local d = SpireCooking.byRaw[itemId]
-	if d then
-		return d
-	end
-	if C.ingredients[itemId] then
-		return nil, "alone"
-	end
-	return nil, "not_food"
+-- ---------------------------------------------------------------- the skill (pure)
+-- Pure: experience from level L to L+1
+function SpireCooking.xpForNext(level)
+	return C.xpBase + C.xpPer * level
 end
 
--- Pure: using ingredient `addId` on the dish `dishItemId` -> combined dish or nil
-function SpireCooking.combineResult(dishItemId, addId)
-	local base = SpireCooking.byItem[dishItemId]
-	if not base then
+-- Pure: the Cooking level for this much experience, and the experience into that level
+function SpireCooking.levelOf(xp)
+	local lvl, left = 0, xp or 0
+	while lvl < C.max and left >= SpireCooking.xpForNext(lvl) do
+		left = left - SpireCooking.xpForNext(lvl)
+		lvl = lvl + 1
+	end
+	return lvl, left
+end
+
+-- Pure: chance a dish burns for a cook of this level (nil if the cook can't make it yet)
+function SpireCooking.burnChance(cookLevel, dishLevel)
+	if cookLevel < dishLevel then
 		return nil
 	end
-	return SpireCooking.byPair[base.id .. ":" .. addId]
+	return math.max(0, C.burnAt * (1 - (cookLevel - dishLevel) / C.burnClear))
 end
 
--- Pure: seconds a dish lasts, alone or from a feast
-function SpireCooking.duration(d, feast)
-	return math.floor(d.minutes * 60 * (feast and C.feastMult or 1))
+-- Pure: experience a dish gives (none once the cook is OUTGROWN levels above it)
+function SpireCooking.xpFor(cookLevel, d)
+	if cookLevel - d.level >= C.outgrown then
+		return 0
+	end
+	return C.dishXp[d.tier]
 end
 
--- Pure: the titles reached with `n` of `total` dishes found
-function SpireCooking.titlesFor(n, total)
+-- Pure: the dish's quality for a cook of this level: name or nil, and the effect multiplier
+function SpireCooking.quality(cookLevel, d)
+	local above = cookLevel - C.tierLevel[d.tier]
+	for _, q in ipairs(C.quality) do -- (largest first)
+		if above >= q.above then
+			return q.name, q.mult
+		end
+	end
+	return nil, 1
+end
+
+-- Pure: a meal's effect (a percentage, or speed points for Trail) for a dish and its quality multiplier
+function SpireCooking.effect(d, mult)
+	return C.families[d.family].per[d.tier] * (mult or 1)
+end
+
+-- Pure: titles earned at this Cooking level and number of Floor 1 dishes found
+function SpireCooking.titlesFor(level, found, total)
 	local out = {}
 	for _, t in ipairs(C.titles) do
-		if (t[1] and n >= t[1]) or (not t[1] and n >= total) then
+		if (t[1] and level >= t[1]) or (not t[1] and found >= total) then
 			table.insert(out, t[2])
 		end
 	end
 	return out
 end
 
--- Pure: one line about a comfort, for the eat message and !dish
-function SpireCooking.comfortLine(d)
-	local c = d.comfort
-	if c == "regen" then
-		return string.format("you heal %d health every %d seconds out of a fight", d.amount, C.tick)
-	elseif c == "mana" then
-		return string.format("you regain %d mana every %d seconds out of a fight", d.amount, C.tick)
-	elseif c == "cap" then
-		return string.format("you can carry %d oz more", d.amount)
-	elseif c == "light" then
-		return "a warm light goes with you"
-	elseif c == "townspeed" then
-		return "you walk faster in town and other safe places"
-	end
-	return c
+-- ---------------------------------------------------------------- the character
+local function store(player)
+	return player:kv():scoped("spirebound-cooking")
 end
 
--- Pure: a fire item id?
-function SpireCooking.isFireId(id)
-	return SpireCooking.FIRE[id] == true
+function SpireCooking.xp(player)
+	return tonumber(store(player):get("xp")) or 0
 end
 
--- A fire on this tile, or next to `pos` within the reach (returns its position)
-function SpireCooking.fireAt(pos)
-	local tile = pos and Tile(pos)
-	if not tile then
-		return nil
-	end
-	local g = tile:getGround()
-	if g and SpireCooking.FIRE[g:getId()] then
-		return pos
-	end
-	for _, it in ipairs(tile:getItems() or {}) do
-		if SpireCooking.FIRE[it:getId()] then
-			return pos
-		end
-	end
-	return nil
+function SpireCooking.level(player)
+	return (SpireCooking.levelOf(SpireCooking.xp(player)))
 end
 
-function SpireCooking.fireNear(pos, reach)
-	reach = reach or C.reach
-	for dx = -reach, reach do
-		for dy = -reach, reach do
-			local p = Position(pos.x + dx, pos.y + dy, pos.z)
-			if SpireCooking.fireAt(p) then
-				return p
-			end
-		end
-	end
-	return nil
-end
-
--- ---------------------------------------------------------------- the Cookbook
+-- the Cookbook (kv "spirebound-cookbook", one key per dish found; kept from the first cooking so old finds stay)
 local function book(player)
 	return player:kv():scoped("spirebound-cookbook")
 end
@@ -144,264 +137,340 @@ function SpireCooking.count(player)
 	return n
 end
 
--- First time this character made the dish: the Cookbook row, the titles. Returns true the first time.
+local function giveTitles(player)
+	local titles = player:kv():scoped("spirebound-titles")
+	for _, t in ipairs(SpireCooking.titlesFor(SpireCooking.level(player), SpireCooking.count(player), #C.dishes)) do
+		if not titles:get(t) then
+			titles:set(t, os.time())
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You earned the title " .. t .. ".")
+		end
+	end
+end
+
 function SpireCooking.learn(player, d)
 	if SpireCooking.knows(player, d.id) then
 		return false
 	end
 	book(player):set(d.id, os.time())
-	if SpireDiscoveries then
+	if SpireDiscoveries and SpireDiscoveries.mark then
 		SpireDiscoveries.mark(player, "cookbook", d.id)
 	end
-	local n = SpireCooking.count(player)
-	for _, title in ipairs(SpireCooking.titlesFor(n, #C.dishes)) do
-		local titles = player:kv():scoped("spirebound-titles")
-		if not titles:get(title) then
-			titles:set(title, os.time())
-			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You earned the title " .. title .. ".")
-		end
-	end
+	giveTitles(player)
 	return true
 end
 
--- ---------------------------------------------------------------- cooking (drop things on a fire)
--- Food in the client is "use", never "use with", so cooking is done the old Tibia way: drop the ingredient on the fire.
-local function dishOnTile(tile, wantId)
+function SpireCooking.addXp(player, n)
+	if n <= 0 then
+		return
+	end
+	local before = SpireCooking.level(player)
+	store(player):set("xp", SpireCooking.xp(player) + n)
+	local after = SpireCooking.level(player)
+	if after > before then
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("You advanced to Cooking %d.", after))
+		player:getPosition():sendMagicEffect(CONST_ME_MAGIC_GREEN)
+		giveTitles(player)
+	end
+end
+
+-- ---------------------------------------------------------------- stations
+function SpireCooking.isFireId(id)
+	return SpireCooking.FIRE[id] == true
+end
+
+-- the station on this tile, or nil
+function SpireCooking.fireAt(pos)
+	local tile = Tile(pos)
+	if not tile then
+		return nil
+	end
 	for _, it in ipairs(tile:getItems() or {}) do
-		if it:getId() == wantId and not it:getCustomAttribute("feast_owner") then
-			return it
+		if SpireCooking.isFireId(it:getId()) then
+			return pos
 		end
 	end
-end
-
--- A combined dish this ingredient makes with a dish already lying on the fire's tile
-local function combinePartner(tile, addId)
-	for _, it in ipairs(tile:getItems() or {}) do
-		local base = SpireCooking.byItem[it:getId()]
-		if base and not it:getCustomAttribute("feast_owner") then
-			local d = SpireCooking.byPair[base.id .. ":" .. addId]
-			if d then
-				return it, d
-			end
-		end
-	end
-end
-
-local function praise(player, d, n, first, combined)
-	local what = n > 1 and (n .. " " .. d.name .. (d.name:sub(-1) == "s" and "" or "s")) or ((d.name:match("^[AEIOU]") and "an " or "a ") .. d.name)
-	local tail = combined and " Use it while it lies on the fire to set it out as a feast for your party, or pick it up to eat later."
-		or " Pick it up and eat it, or drop a second ingredient on it while it is on the fire."
-	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("You cook %s.%s%s", what,
-		first and " It is new in your Cookbook!" or "", tail))
-end
-
--- A player dropped `item` (any count) at `pos`. Returns true when it cooked (or explained why not).
-function SpireCooking.onDrop(player, item, pos)
-	if not item or not pos or pos.x == CONTAINER_POSITION then
-		return false
-	end
-	local id = item:getId()
-	if not SpireCooking.isIngredient(id) then
-		return false
-	end
-	local fire = SpireCooking.fireAt(pos)
-	if not fire then
-		return false
-	end
-	local tile = Tile(fire)
-	-- the item the engine hands over can be the stack left behind in the backpack (a part of a stack was dropped):
-	-- cook what really lies on the fire
-	local onFire
-	for _, it in ipairs(tile:getItems() or {}) do
-		if it:getId() == id then
-			onFire = it
-			break
-		end
-	end
-	if not onFire then
-		return false
-	end
-	item = onFire
-	-- a second ingredient on a dish that lies on the fire: the combined dish
-	local base, d = combinePartner(tile, id)
-	if base then
-		local n = math.min(item:getCount(), base:getCount())
-		item:remove(n)
-		base:remove(n)
-		Game.createItem(d.item, n, fire)
-		fire:sendMagicEffect(CONST_ME_HITBYFIRE)
-		praise(player, d, n, SpireCooking.learn(player, d), true)
-		return true
-	end
-	local cooked, why = SpireCooking.cookResult(id)
-	if not cooked then
-		if why == "alone" then
-			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format(
-				"The %s does not cook well on its own. Cook something on the fire first, then drop the %s on it.",
-				ItemType(id):getName(), ItemType(id):getName()))
-			return true
-		end
-		return false
-	end
-	local n = item:getCount()
-	item:transform(cooked.item, n)
-	fire:sendMagicEffect(CONST_ME_HITBYFIRE)
-	praise(player, cooked, n, SpireCooking.learn(player, cooked), false)
-	return true
-end
-
--- ---------------------------------------------------------------- eating
-local function store(player)
-	return player:kv():scoped("spirebound-dish")
-end
-
-function SpireCooking.current(player)
-	local a = SpireCooking.active[player:getId()]
-	if a and a["until"] > os.time() then
-		return a
+	local g = tile:getGround()
+	if g and SpireCooking.isFireId(g:getId()) then
+		return pos
 	end
 	return nil
 end
 
-local function dropCap(player, a)
-	if a and a.cap and a.cap > 0 then
-		player:setCapacity(math.max(0, player:getCapacity() - a.cap))
-		a.cap = 0
-	end
-end
-
--- End the comfort (expired, or another dish eaten)
-function SpireCooking.stop(player, silent)
-	local a = SpireCooking.active[player:getId()]
-	if a then
-		dropCap(player, a)
-		if a.comfort == "light" then
-			player:removeCondition(CONDITION_LIGHT, CONDITIONID_DEFAULT, 72)
-		end
-		if a.comfort == "townspeed" then
-			player:removeCondition(CONDITION_HASTE, CONDITIONID_DEFAULT, 72)
+function SpireCooking.fireNear(pos, reach)
+	reach = reach or C.reach
+	for dx = -reach, reach do
+		for dy = -reach, reach do
+			local p = Position(pos.x + dx, pos.y + dy, pos.z)
+			if SpireCooking.fireAt(p) then
+				return p
+			end
 		end
 	end
-	SpireCooking.active[player:getId()] = nil
-	store(player):remove("now")
-	if a and not silent then
-		player:sendTextMessage(MESSAGE_STATUS, "The comfort of your " .. (SpireCooking.byId[a.id] and SpireCooking.byId[a.id].name or "dish") .. " has worn off.")
-	end
+	return nil
 end
 
-local function apply(player, d, untilT, capApplied)
-	local a = { id = d.id, comfort = d.comfort, amount = d.amount, ["until"] = untilT, cap = capApplied or 0 }
-	if d.comfort == "cap" and a.cap == 0 then
-		local add = d.amount * 100 -- the engine counts capacity in hundredths of an oz
-		player:setCapacity(player:getCapacity() + add)
-		a.cap = add
-	elseif d.comfort == "light" then
-		local cond = Condition(CONDITION_LIGHT, CONDITIONID_DEFAULT)
-		cond:setParameter(CONDITION_PARAM_SUBID, 72)
-		cond:setParameter(CONDITION_PARAM_LIGHT_LEVEL, d.amount)
-		cond:setParameter(CONDITION_PARAM_LIGHT_COLOR, 215)
-		cond:setParameter(CONDITION_PARAM_TICKS, math.max(1, untilT - os.time()) * 1000)
-		player:addCondition(cond)
+-- ---------------------------------------------------------------- cooking a dish
+local function hasAll(player, recipe)
+	for _, i in ipairs(recipe) do
+		if player:getItemCount(i) < 1 then
+			return false, i
+		end
 	end
-	SpireCooking.active[player:getId()] = a
-	store(player):set("now", { id = d.id, ["until"] = untilT, cap = a.cap })
-	return a
-end
-
--- Eat a dish (alone or from a feast). The item is removed by the caller.
-function SpireCooking.eat(player, d, feast)
-	SpireCooking.stop(player, true)
-	local secs = SpireCooking.duration(d, feast)
-	apply(player, d, os.time() + secs)
-	player:feed(d.food * 12)
-	player:say(feast and "Mmm, a feast!" or "Mmm.", TALKTYPE_MONSTER_SAY)
-	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("You eat the %s%s: for %d minutes %s.", d.name,
-		feast and " from the feast" or "", math.floor(secs / 60), SpireCooking.comfortLine(d)))
 	return true
 end
 
--- Login: bring back a comfort that has not run out (the capacity bonus is already in the saved capacity)
-function SpireCooking.restore(player)
-	local now = store(player):get("now")
-	if not now then
-		return
+-- Pure-ish: what the window says about a dish for this player: "cook", "missing", "level", "unknown"
+function SpireCooking.status(player, d)
+	if not SpireCooking.knows(player, d.id) then
+		return "unknown"
 	end
-	local d = SpireCooking.byId[now.id]
-	if not d or now["until"] <= os.time() then
-		if now.cap and now.cap > 0 then
-			player:setCapacity(math.max(0, player:getCapacity() - now.cap))
-		end
-		store(player):remove("now")
-		return
+	if SpireCooking.level(player) < d.level then
+		return "level"
 	end
-	apply(player, d, now["until"], now.cap)
+	if not hasAll(player, d.recipe) then
+		return "missing"
+	end
+	return "cook"
 end
 
--- One comfort tick for a player (every C.tick seconds)
-function SpireCooking.tick(player)
-	local a = SpireCooking.active[player:getId()]
-	if not a then
+-- Make one dish: the ingredients leave the backpack, the dish (or nothing, if it burns) arrives in it.
+-- roll = a number in [0, 1) for the burn (tests pass their own). Returns ok, message.
+function SpireCooking.cook(player, d, roll)
+	if not SpireCooking.fireNear(player:getPosition()) then
+		return false, "Stand at a cooking station: a camp fire, the Hearth, an oven or a fireplace."
+	end
+	local lvl = SpireCooking.level(player)
+	local burn = SpireCooking.burnChance(lvl, d.level)
+	if not burn then
+		return false, string.format("%s needs Cooking %d. You are Cooking %d.", d.name, d.level, lvl)
+	end
+	local ok, missing = hasAll(player, d.recipe)
+	if not ok then
+		return false, string.format("%s needs %s.", d.name, C.ingredients[missing].name)
+	end
+	for _, i in ipairs(d.recipe) do
+		player:removeItem(i, 1)
+	end
+	local xp = SpireCooking.xpFor(lvl, d)
+	if (roll or math.random()) < burn then
+		SpireCooking.addXp(player, math.floor(xp * C.burnXp + 0.5))
+		player:getPosition():sendMagicEffect(CONST_ME_POFF)
+		return true, string.format("The %s burns! The ingredients are lost.", d.name), "burnt"
+	end
+	local qname, mult = SpireCooking.quality(lvl, d)
+	-- the same cook's dish of the same quality joins the stack already in the backpack (the engine would not stack
+	-- items that carry their own name and attributes)
+	local q100, stack = math.floor(mult * 100 + 0.5), nil
+	if ItemType(d.item):isStackable() then
+		local function walk(container)
+			for i = 0, container:getSize() - 1 do
+				local it = container:getItem(i)
+				if it and not stack then
+					if it:getId() == d.item and it:getCount() < 100 and tonumber(it:getCustomAttribute("sb_dish_q")) == q100
+						and it:getCustomAttribute("sb_cook") == player:getName() and not it:getCustomAttribute("feast_owner") then
+						stack = it
+					elseif it:isContainer() then
+						walk(it)
+					end
+				end
+			end
+		end
+		local bp = player:getSlotItem(CONST_SLOT_BACKPACK)
+		if bp and bp:isContainer() then
+			walk(bp)
+		end
+	end
+	local item = not stack and Game.createItem(d.item, 1)
+	if stack then
+		stack:transform(d.item, stack:getCount() + 1)
+	elseif item then
+		item:setCustomAttribute("sb_dish_q", math.floor(mult * 100 + 0.5))
+		item:setCustomAttribute("sb_cook", player:getName())
+		local name = qname and (d.name .. ", " .. qname) or d.name
+		item:setAttribute(ITEM_ATTRIBUTE_NAME, name)
+		item:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, string.format("%s meal: %s for %d minutes of play. Cooked by %s.",
+			C.families[d.family].name, SpireCooking.effectText(d, mult), C.mealMinutes, player:getName()))
+		if player:addItemEx(item, false, INDEX_WHEREEVER, FLAG_NOLIMIT) ~= RETURNVALUE_NOERROR then
+			local inbox = player:getStoreInbox()
+			if not inbox or inbox:addItemEx(item, INDEX_WHEREEVER, FLAG_NOLIMIT) ~= RETURNVALUE_NOERROR then
+				item:remove()
+			else
+				player:sendTextMessage(MESSAGE_STATUS, "Your backpack is full: the dish went to your Store Inbox.")
+			end
+		end
+	end
+	SpireCooking.addXp(player, xp)
+	player:getPosition():sendMagicEffect(CONST_ME_HITBYFIRE)
+	return true, string.format("You cook %s%s.%s", d.name, qname and (", " .. qname) or "", xp > 0 and "" or " (You have outgrown this dish: no experience.)"), "cooked"
+end
+
+-- Try a combination of ingredients. If they make a dish, it goes in the Cookbook (and is cooked if you can).
+-- Returns ok, message.
+function SpireCooking.try(player, ids, roll)
+	local d = SpireCooking.byRecipe[SpireCooking.recipeKey(ids)]
+	if not d then
+		return false, "Nothing comes of that combination. Nothing was used up."
+	end
+	local new = SpireCooking.learn(player, d)
+	if SpireCooking.level(player) < d.level then
+		return true, string.format("%s! You have found a recipe for %s, but it needs Cooking %d. It is in your Cookbook.", new and "A discovery" or "You know this", d.name, d.level)
+	end
+	local ok, msg = SpireCooking.cook(player, d, roll)
+	return ok, (new and ("A discovery: " .. d.name .. " goes in your Cookbook. ") or "") .. msg
+end
+
+-- ---------------------------------------------------------------- meals
+function SpireCooking.effectText(d, mult)
+	local v = SpireCooking.effect(d, mult)
+	if d.family == "trail" then
+		return string.format("+%d speed", math.floor(v + 0.5))
+	end
+	return string.format("%s%% %s", (v % 1 == 0) and tostring(math.floor(v)) or string.format("%.1f", v), C.families[d.family].text)
+end
+
+local function meal(player)
+	return store(player):get("meal")
+end
+SpireCooking.active = SpireCooking.active or {} -- player id -> meal record (online characters with a meal)
+
+-- The meal now (or nil): { id, family, value, left (seconds of play) }
+function SpireCooking.current(player)
+	return SpireCooking.active[player:getId()] or meal(player)
+end
+
+-- Pure-ish: the meal family's value for this player, or 0 (e.g. SpireCooking.boost(p, "spiced") = 3.5 for +3.5%)
+function SpireCooking.boost(player, family)
+	local m = SpireCooking.active[player:getId()]
+	if m and m.family == family then
+		return m.value
+	end
+	return 0
+end
+
+local WARD = { [COMBAT_FIREDAMAGE] = "ward_fire", [COMBAT_ICEDAMAGE] = "ward_ice", [COMBAT_EARTHDAMAGE] = "ward_earth", [COMBAT_ENERGYDAMAGE] = "ward_energy" }
+
+-- The share (0..1) a meal takes off a hit of this damage type: Ironskin off every hit, a Warding meal off its element
+function SpireCooking.takenShare(player, combatType)
+	local m = SpireCooking.active[player:getId()]
+	if not m then
+		return 0
+	end
+	if m.family == "ironskin" or m.family == WARD[combatType] then
+		return m.value / 100
+	end
+	return 0
+end
+
+local COND_SUBID = 4612
+local function applyConditions(player, m)
+	player:removeCondition(CONDITION_ATTRIBUTES, CONDITIONID_DEFAULT, COND_SUBID)
+	player:removeCondition(CONDITION_HASTE, CONDITIONID_DEFAULT, COND_SUBID)
+	if not m then
 		return
 	end
-	if a["until"] <= os.time() then
+	if m.family == "hearty" then -- (Keen works through SpireProgress.onDealt's critical hits)
+		local c = Condition(CONDITION_ATTRIBUTES)
+		c:setParameter(CONDITION_PARAM_SUBID, COND_SUBID)
+		c:setParameter(CONDITION_PARAM_TICKS, -1)
+		c:setParameter(CONDITION_PARAM_STAT_MAXHITPOINTSPERCENT, 100 + math.floor(m.value + 0.5))
+		player:addCondition(c)
+	elseif m.family == "trail" then
+		local c = Condition(CONDITION_HASTE)
+		c:setParameter(CONDITION_PARAM_SUBID, COND_SUBID)
+		c:setParameter(CONDITION_PARAM_TICKS, -1)
+		c:setParameter(CONDITION_PARAM_SPEED, math.floor(m.value + 0.5))
+		player:addCondition(c)
+	end
+end
+
+function SpireCooking.stop(player, silent)
+	SpireCooking.active[player:getId()] = nil
+	store(player):remove("meal")
+	applyConditions(player, nil)
+	if not silent then
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You are no longer well fed.")
+	end
+end
+
+-- Eat a dish (d) of quality mult. feast = from a feast (lasts longer). Replaces any meal before it.
+function SpireCooking.eat(player, d, mult, feast)
+	local minutes = feast and C.feastMealMinutes or C.mealMinutes
+	local m = { id = d.id, family = d.family, value = SpireCooking.effect(d, mult), left = minutes * 60, mana = (C.families[d.family].mana or {})[d.tier] }
+	SpireCooking.active[player:getId()] = m
+	store(player):set("meal", m)
+	applyConditions(player, m)
+	player:feed((d.food or 10) * 12)
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Well fed: %s for %d minutes of play.", SpireCooking.effectText(d, mult), minutes))
+	player:getPosition():sendMagicEffect(CONST_ME_MAGIC_GREEN)
+	return m
+end
+
+-- At login: the meal comes back with the time it had left
+function SpireCooking.restore(player)
+	local m = meal(player)
+	if m and (m.left or 0) > 0 then
+		SpireCooking.active[player:getId()] = m
+		applyConditions(player, m)
+	end
+end
+
+-- Every few seconds while online: the clock runs, Broth's mana arrives
+function SpireCooking.tick(player)
+	local m = SpireCooking.active[player:getId()]
+	if not m then
+		return
+	end
+	m.left = (m.left or 0) - C.tick
+	if m.left <= 0 then
 		SpireCooking.stop(player)
 		return
 	end
-	local fighting = player:hasCondition(CONDITION_INFIGHT)
-	if a.comfort == "regen" and not fighting and player:getHealth() < player:getMaxHealth() then
-		-- quietly (addHealth prints "You were healed" every tick)
-		player:setHealth(math.min(player:getMaxHealth(), player:getHealth() + a.amount))
-	elseif a.comfort == "mana" and not fighting and player:getMana() < player:getMaxMana() then
-		player:addMana(a.amount) -- (the engine has no setMana; addMana says nothing)
-	elseif a.comfort == "townspeed" then
-		local tile = Tile(player:getPosition())
-		if tile and tile:hasFlag(TILESTATE_PROTECTIONZONE) then
-			local cond = Condition(CONDITION_HASTE, CONDITIONID_DEFAULT)
-			cond:setParameter(CONDITION_PARAM_SUBID, 72)
-			cond:setParameter(CONDITION_PARAM_TICKS, (C.tick + 1) * 1000)
-			cond:setParameter(CONDITION_PARAM_SPEED, a.amount)
-			player:addCondition(cond)
-		end
+	if m.mana and m.mana > 0 then
+		player:addMana(m.mana)
 	end
+	store(player):set("meal", m)
 end
 
 -- ---------------------------------------------------------------- feasts
--- Use a combined dish lying on a fire: it is laid out as a feast (four servings, ten minutes, for the cook's party)
-function SpireCooking.setFeast(player, dishItem, firePos)
+-- A dish of two or more ingredients from the backpack set out at the station by the cook: four servings, ten minutes,
+-- only the cook's party can eat from it and nobody can pick it up (scripts/spirebound/cooking.lua guards the moves).
+function SpireCooking.setFeast(player, dishItem)
 	local d = SpireCooking.byItem[dishItem:getId()]
-	if not d then
-		return false
+	if not d or #d.recipe < 2 then
+		return false, "Only a dish of two or more ingredients makes a feast."
 	end
-	if not d.base then
-		return false -- a plain dish on a fire is simply eaten
+	local station = SpireCooking.fireNear(player:getPosition())
+	if not station then
+		return false, "Set a feast out at a cooking station."
 	end
-	if dishItem:getCount() > 1 then
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Lay out one dish at a time: pick the others up first.")
-		return true
+	local mult = (tonumber(dishItem:getCustomAttribute("sb_dish_q")) or 100) / 100
+	local spot = player:getPosition()
+	dishItem:remove(1)
+	local feast = Game.createItem(d.item, 1, spot)
+	if not feast then
+		return false, "There is no room for a feast here."
 	end
-	dishItem:setCustomAttribute("feast_owner", player:getGuid())
-	dishItem:setCustomAttribute("feast_left", C.feastServings)
-	dishItem:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, string.format("A feast laid out by %s for their party: %d servings.", player:getName(), C.feastServings))
-	firePos:sendMagicEffect(CONST_ME_GIFT_WRAPS)
-	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format(
-		"You lay the %s out by the fire as a feast. You and your party can each eat from it (%d servings) for the next %d minutes, and it lasts twice as long as eating alone.",
-		d.name, C.feastServings, C.feastMinutes))
-	local pos = Position(firePos.x, firePos.y, firePos.z)
-	local itemId, guid = d.item, player:getGuid()
+	feast:setCustomAttribute("feast_owner", player:getGuid())
+	feast:setCustomAttribute("feast_left", C.feastServings)
+	feast:setCustomAttribute("sb_dish_q", math.floor(mult * 100 + 0.5))
+	feast:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, string.format("A feast set out by %s for their party: %d servings.", player:getName(), C.feastServings))
+	spot:sendMagicEffect(CONST_ME_GIFT_WRAPS)
+	local guid, itemId = player:getGuid(), d.item
 	addEvent(function()
-		local t = Tile(pos)
+		local t = Tile(spot)
 		for _, it in ipairs(t and t:getItems() or {}) do
 			if it:getId() == itemId and it:getCustomAttribute("feast_owner") == guid then
 				it:remove()
-				pos:sendMagicEffect(CONST_ME_POFF)
+				spot:sendMagicEffect(CONST_ME_POFF)
 				return
 			end
 		end
 	end, C.feastMinutes * 60 * 1000)
-	return true
+	return true, string.format("You set the %s out as a feast: you and your party can each eat from it (%d servings) for %d minutes, and it lasts %d minutes of play.",
+		d.name, C.feastServings, C.feastMinutes, C.feastMealMinutes)
 end
 
--- Pure-ish: may this player eat from a feast set by `ownerGuid`?
+-- Pure-ish: may this player eat from (or touch) a feast set by `ownerGuid`?
 function SpireCooking.mayEatFeast(player, ownerGuid)
 	if player:getGuid() == ownerGuid then
 		return true
@@ -420,7 +489,6 @@ function SpireCooking.mayEatFeast(player, ownerGuid)
 	return false
 end
 
--- Use a feast lying by a fire. Returns true when handled.
 function SpireCooking.eatFeast(player, item)
 	local owner = item:getCustomAttribute("feast_owner")
 	local d = SpireCooking.byItem[item:getId()]
@@ -428,7 +496,7 @@ function SpireCooking.eatFeast(player, item)
 		return false
 	end
 	if not SpireCooking.mayEatFeast(player, owner) then
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "This feast was set down for another party.")
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "This feast was set out for another party.")
 		return true
 	end
 	local fedKey = "feast_fed_" .. player:getGuid()
@@ -436,7 +504,7 @@ function SpireCooking.eatFeast(player, item)
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have already had your share of this feast.")
 		return true
 	end
-	SpireCooking.eat(player, d, true)
+	SpireCooking.eat(player, d, (tonumber(item:getCustomAttribute("sb_dish_q")) or 100) / 100, true)
 	item:setCustomAttribute(fedKey, 1)
 	local left = (item:getCustomAttribute("feast_left") or 1) - 1
 	if left <= 0 then
@@ -449,24 +517,48 @@ function SpireCooking.eatFeast(player, item)
 	return true
 end
 
--- ---------------------------------------------------------------- using a dish (from the foods override)
--- Returns true when cooking handled this use; false lets the ordinary food script eat it.
-function SpireCooking.onUse(player, item, fromPosition)
+-- ---------------------------------------------------------------- using items (from the foods override)
+-- A dish from the backpack is eaten; a feast on the ground is shared; an ingredient used on a station opens the
+-- cooking window with its dishes first. Returns true when cooking handled this use.
+function SpireCooking.onUse(player, item, fromPosition, target, toPosition)
+	if SpireCooking.isIngredient(item:getId()) and target and target.isItem and target:isItem() and SpireCooking.isFireId(target:getId()) then
+		if SpireCooking.openWindow then
+			SpireCooking.openWindow(player, item:getId())
+		end
+		return true
+	end
 	local d = SpireCooking.byItem[item:getId()]
 	if not d then
 		return false
 	end
-	local onTile = fromPosition and fromPosition.x ~= CONTAINER_POSITION
-	if onTile then
-		if item:getCustomAttribute("feast_owner") then
-			return SpireCooking.eatFeast(player, item)
-		end
-		local fire = SpireCooking.fireAt(Position(fromPosition.x, fromPosition.y, fromPosition.z))
-		if fire and d.base and SpireCooking.setFeast(player, item, fire) then
-			return true
-		end
+	if item:getCustomAttribute("feast_owner") then
+		return SpireCooking.eatFeast(player, item)
 	end
-	SpireCooking.eat(player, d, false)
+	SpireCooking.eat(player, d, (tonumber(item:getCustomAttribute("sb_dish_q")) or 100) / 100, false)
 	item:remove(1)
 	return true
+end
+
+-- ---------------------------------------------------------------- the Journal's Cooking tab
+function SpireCooking.journalLines(player)
+	local lvl, into = SpireCooking.levelOf(SpireCooking.xp(player))
+	local lines = {}
+	if lvl >= C.max then
+		table.insert(lines, string.format("Cooking %d (the highest).", lvl))
+	else
+		table.insert(lines, string.format("Cooking %d: %d of %d experience to Cooking %d.", lvl, into, SpireCooking.xpForNext(lvl), lvl + 1))
+	end
+	local m = SpireCooking.current(player)
+	local cur = m and SpireCooking.byId[m.id]
+	table.insert(lines, cur and string.format("Well fed: %s (%s), %d minutes of play left.", cur.name, C.families[cur.family].name, math.ceil((m.left or 0) / 60))
+		or "Not well fed. Eat a cooked dish for its boost (30 minutes of play, ends on death).")
+	table.insert(lines, string.format("Cookbook: %d of %d Floor 1 dishes. Use any camp fire, the Hearth or an oven to cook.", SpireCooking.count(player), #C.dishes))
+	for _, d in ipairs(C.dishes) do
+		if SpireCooking.knows(player, d.id) then
+			table.insert(lines, string.format("  %s (Cooking %d): %s meal, %s.", d.name, d.level, C.families[d.family].name, SpireCooking.effectText(d, 1)))
+		else
+			table.insert(lines, string.format("  ??? (Cooking %d)", d.level))
+		end
+	end
+	return lines
 end

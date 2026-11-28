@@ -40,8 +40,8 @@ No longer within 15% of the hours target once the bonuses are counted: Floor 2 (
 ## Waycrystals (a gold sink, DESIGN.md 3.7)
 Each floor's crystal costs about 4 minutes of that floor's hunting income (a trip there and back about 8): Floor 1 150, Floor 2 730, Floor 3 930, Floor 4 1,200, Floor 5 1,470, Floor 6 1,770, Floor 7 2,330, Floor 8 2,330, Floor 9 2,890, Floor 10 3,430.
 
-## Cooking (FD4, a comfort, never power)
-Dishes give one small comfort out of a fight (no damage, defence, experience or loot); a feast lasts 2x as long: Grilled Minnow (regen 2, 20 min); Smoked Perch (mana 2, 20 min); Seared Meat (regen 2, 15 min); Boar Roast (cap 40, 30 min); Roast Truffle (light 6, 30 min); Baked Turtle Egg (townspeed 20, 30 min); Carp Steak (regen 4, 25 min); Whiskers Pie (regen 8, 60 min); Hunter's Roast (cap 100, 45 min); Honey-Glazed Ham (regen 5, 40 min); Truffle Omelette (light 9, 60 min); Bramble Tart (townspeed 50, 45 min); Herb-Crusted Perch (mana 6, 40 min).
+## Cooking (QA1, a levelled skill with small fight boosts)
+Meals give one boost for 30 minutes of play (Fine +25%, Masterwork +50% from cooks 20 and 40 levels above the dish); a Masterwork Floor 1 meal's damage stays under a quarter of what Floor 1's best gear adds: Grilled Minnow (Cooking 0, hearty); Seared Meat (Cooking 0, spiced); Smoked Perch (Cooking 4, broth); Boar Roast (Cooking 6, ironskin); Roast Truffle (Cooking 10, keen); Baked Turtle Egg (Cooking 12, trail); Carp Steak (Cooking 15, mender); Honey-Glazed Ham (Cooking 20, hearty); Hunter's Roast (Cooking 22, spiced); Herb-Crusted Perch (Cooking 24, broth); Truffle Omelette (Cooking 26, ironskin); Bramble Tart (Cooking 28, ward_earth); Whiskers Pie (Cooking 30, ward_fire).
 
 ## Rules the check enforces
 - Each floor's climb within 15% of its hours target, and its coins within 15% of its gold target.

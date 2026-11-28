@@ -25,7 +25,7 @@ BOOKCASE_N, BOOKCASE_W, CHEST, TREASURE = 2437, 2438, 2472, 2478
 TAPESTRY_RED, TAPESTRY_BLUE, TAPESTRY_PURPLE, PICTURE = 2654, 2657, 2642, 2640
 TROPHY_WALL, WEAPON_RACK, ARMOUR_RACK = 2670, 6110, 6112
 DUMMIES = (28559, 28561, 28563)
-MAILBOX, POT_A, POT_B, BARREL = 3501, 316, 321, 2523
+MAILBOX, POT_A, POT_B, BARREL, OVEN = 3501, 316, 321, 2523, 2535
 BLACK_MARBLE, FLAGSTONE = 410, 416
 FIXTURE_AID = 59900            # scripts/spirebound/manor.lua: nobody can move an item that carries it
 FIXTURES = {TABLE, ROUND_TABLE, BIG_TABLE, 872, POT_A, POT_B, CLOCK, DRAWER, WEAPON_RACK, ARMOUR_RACK, BARREL, TREASURE,
@@ -58,7 +58,8 @@ def build(m, x0, y0, z):
     P(12, 2, z, ANGEL_STATUE)
     P(9, 5, z, POT_A)
     P(12, 5, z, POT_B)
-    # dining hall: one long table, six cushioned chairs, a sideboard
+    # dining hall: one long table, six cushioned chairs, a sideboard, and a kitchen oven that is a full cooking station
+    # (QA1: the manor's dining hall gets its own kitchen; scripts/spirebound/cooking.lua opens the cooking window)
     for ty in (2, 3, 4, 5):
         P(3, ty, z, TABLE)
         P(4, ty, z, TABLE)
@@ -67,6 +68,7 @@ def build(m, x0, y0, z):
         P(5, ty, z, CHAIR_W)
     P(1, 1, z, DRESSER)
     P(5, 1, z, CLOCK)
+    P(6, 1, z, OVEN)
     P(1, 6, z, BARREL)
     P(2, 6, z, BARREL)
     # steward's office: a private depot (two lockers), the mailbox, a desk; the stair stands in its north-east corner

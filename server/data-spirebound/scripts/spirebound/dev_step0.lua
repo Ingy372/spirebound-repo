@@ -574,6 +574,91 @@ function s0.onSay(player, words, param)
 			m:remove()
 		end
 		out("s0sparend", player, { dealt = dealt })
+	elseif cmd == "cookfire" then -- QA1: stand next to the camp fire of a hunting ground (south of it when free)
+		local camp = WorldPoints["camp_" .. rest]
+		local fire = camp and SpireCooking.fireNear(camp, 4)
+		local fx, stack, fid = 0, -1, 0
+		if fire then
+			local t = Tile(fire)
+			for _, it in ipairs(t:getItems() or {}) do
+				if SpireCooking.isFireId(it:getId()) then
+					fid, stack = it:getId(), t:getThingIndex(it)
+				end
+			end
+			for _, d in ipairs({ { 0, 1 }, { 1, 0 }, { -1, 0 }, { 0, -1 }, { 1, 1 }, { -1, 1 } }) do
+				local p = Position(fire.x + d[1], fire.y + d[2], fire.z)
+				local tt = Tile(p)
+				if tt and tt:isWalkable() and not tt:getTopCreature() then
+					player:teleportTo(p, true)
+					break
+				end
+			end
+		end
+		local p = player:getPosition()
+		out("s0cookfire", player, { fx = fire and fire.x or 0, fy = fire and fire.y or 0, fz = fire and fire.z or 0, id = fid, stack = stack, x = p.x, y = p.y, z = p.z })
+	elseif cmd == "cookgive" then -- QA1: "id count id count ..." into the backpack
+		backpack(player)
+		for id, n in rest:gmatch("(%d+)%s+(%d+)") do
+			player:addItem(tonumber(id), tonumber(n))
+		end
+		out("s0cookgive", player, {})
+	elseif cmd == "cookxp" then -- QA1: Cooking level L, `need` experience short of L+1
+		local lvl, need = rest:match("(%d+)%s*(%d*)")
+		lvl, need = tonumber(lvl), tonumber(need) or 0
+		local xp = 0
+		for l = 0, lvl - 1 do
+			xp = xp + SpireCooking.xpForNext(l)
+		end
+		if need > 0 then
+			xp = xp + SpireCooking.xpForNext(lvl) - need
+		end
+		player:kv():scoped("spirebound-cooking"):set("xp", xp)
+		out("s0cookxp", player, { level = SpireCooking.level(player), xp = xp })
+	elseif cmd == "cookstate" then -- QA1: the skill, the Cookbook, the meal; counts of the item ids asked for
+		local m = SpireCooking.current(player)
+		local f = { level = SpireCooking.level(player), xp = SpireCooking.xp(player), book = SpireCooking.count(player),
+			meal = m and m.id or "none", value = m and m.value or 0 }
+		for id in rest:gmatch("%d+") do
+			f["n" .. id] = player:getItemCount(tonumber(id))
+		end
+		out("s0cookstate", player, f)
+	elseif cmd == "cookdish" then -- QA1: the best dish of this item id in the backpack: its name, quality, cook
+		local found
+		for _, it in ipairs(SpireGear.carried(player) or {}) do
+			if it:getId() == tonumber(rest) then
+				found = it
+			end
+		end
+		if not found then
+			local bp = player:getSlotItem(CONST_SLOT_BACKPACK)
+			for i = 0, bp and bp:getSize() - 1 or -1 do
+				local it = bp:getItem(i)
+				if it and it:getId() == tonumber(rest) then
+					found = it
+				end
+			end
+		end
+		out("s0cookdish", player, { name = found and found:getName() or "none", q = found and (found:getCustomAttribute("sb_dish_q") or 100) or 0,
+			cook = found and found:getCustomAttribute("sb_cook") or "none", index = found and found:getParent() and found:getParent():isContainer() and found:getParent():getItemHoldingCount() or -1 })
+	elseif cmd == "mealhit" then -- QA1: one 50 energy hit from this character on a fresh monster two tiles away: what it lost
+		local p = player:getPosition()
+		local m = Game.createMonster(rest ~= "" and rest or "Bristle Boar", Position(p.x + 2, p.y, p.z), true, true)
+		local dealt, max = 0, 0
+		if m then
+			max = m:getHealth()
+			doTargetCombatHealth(player, m, COMBAT_ENERGYDAMAGE, -50, -50, CONST_ME_NONE, ORIGIN_MELEE) -- (ORIGIN_NONE skips the damage events)
+			dealt = max - m:getHealth()
+			m:remove()
+		end
+		out("s0mealhit", player, { dealt = dealt, max = max, spiced = SpireCooking.boost(player, "spiced") })
+	elseif cmd == "cooktile" then -- QA1: the item ids lying on a tile
+		local x, y, z = rest:match("(%d+)%s+(%d+)%s+(%d+)")
+		local t = Tile(Position(tonumber(x), tonumber(y), tonumber(z)))
+		local ids = {}
+		for _, it in ipairs(t and t:getItems() or {}) do
+			table.insert(ids, it:getId())
+		end
+		out("s0cooktile", player, { items = #ids > 0 and table.concat(ids, ",") or "none" })
 	elseif cmd == "where" then
 		local p = player:getPosition()
 		out("s0where", player, { x = p.x, y = p.y, z = p.z, zone = SpirePvP.zoneAt(p) })
