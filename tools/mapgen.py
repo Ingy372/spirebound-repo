@@ -138,6 +138,7 @@ class Map:
         self.buildings = []  # dict(rect=(x0, y0, w, h), z, style, top, roof): every building, for roofs and storeys
         self.hilltops = set()  # (x, y, z) walkable hill-top tiles (edge pieces added by edge_grounds)
         self.ramp_tiles = {}  # (x, y, z) -> rock face piece that goes under the ramp instead of a blocking one
+        self.house_info = {}  # house id -> dict(tier=, portals=[(x, y, z)], tour=(x, y, z)): HouseInfo in world_points.lua
 
     # -- basic painting
     def pick(self, key):
@@ -361,16 +362,18 @@ class Map:
             for x in range(x0 + 1, x0 + w - 1):
                 self.house[(x, y, z)] = hid
                 tiles.append((x, y, z))
-        if storeys > 1:                       # an upstairs, reached by stairs in the back right corner; part of the house
-            self.storey(x0, y0, w, h, z - 1, floor=floor, style=style)
-            # stairs in the back right corner, away from the door (a north door puts them at the south end)
-            sx, sy = x0 + w - 2, (y0 + h - 3 if door_side == "n" else y0 + 2)
-            self.stairs(sx, sy, z, floor=floor, name=f"house_{hid}")
+        for k in range(1, storeys):           # upstairs, reached by stairs; part of the house (estates have up to 3 levels)
+            self.storey(x0, y0, w, h, z - k, floor=floor, style=style)
+            # the first flight in the back right corner, away from the door (a north door puts it at the south end);
+            # the next flight in the back left corner, so the landings never meet
+            sx = x0 + w - 2 if k % 2 == 1 else x0 + 2
+            sy = y0 + h - 3 if door_side == "n" else y0 + 2
+            self.stairs(sx, sy, z - k + 1, floor=floor, name=f"house_{hid}" + ("" if k == 1 else f"_{k}"))
             for y in range(y0 + 1, y0 + h - 1):
                 for x in range(x0 + 1, x0 + w - 1):
-                    if (x, y, z - 1) in self.ground:
-                        self.house[(x, y, z - 1)] = hid
-                        tiles.append((x, y, z - 1))
+                    if (x, y, z - k) in self.ground:
+                        self.house[(x, y, z - k)] = hid
+                        tiles.append((x, y, z - k))
         # the doorway is part of the house, so "!buyhouse" works when you stand outside and face it
         self.house[(door[0], door[1], z)] = hid
         tiles.append((door[0], door[1], z))
@@ -766,6 +769,14 @@ class Map:
         # saved door back on every start, so an older map's door would win; scripts/spirebound/house_doors.lua uses
         # this list to put the map's door back (Jay's playtest 2026-11-13: shops kept a "gate of expertise").
         door_ids = {f[k] for f in FAMILIES.values() for k in ("door_h", "door_v")}
+        # Each house's tier, portal pads and tour start (lib/spirebound/house_portals.lua). Houses not listed are gold houses.
+        lua.append("HouseInfo = {")
+        for hid, inf in sorted(self.house_info.items()):
+            pads = ", ".join("{ %d, %d, %d }" % p for p in inf.get("portals", []))
+            tour = inf.get("tour")
+            lua.append(f'\t[{hid}] = {{ tier = "{inf["tier"]}", portals = {{ {pads} }}'
+                       + (f", tour = {{ {tour[0]}, {tour[1]}, {tour[2]} }}" if tour else "") + " },")
+        lua.append("}")
         lua.append("HouseDoors = {")
         for p in sorted(self.house):
             for iid, _ in self.items.get(p, []):

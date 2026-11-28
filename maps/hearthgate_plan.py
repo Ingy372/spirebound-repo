@@ -65,8 +65,8 @@ STREETS = {
     "Southgate Lane": ((14, 81, 41, 3), 870),
     "Coach Lane": ((59, 75, 12, 3), 870),
     "Coach Cut": ((70, 78, 2, 5), 870),
-    "Manor Lane": ((70, 83, 20, 2), 870),            # the houses south of the manor's grounds
-    "Garden Row": ((99, 61, 2, 10), 870),            # the house east of the manor's grounds
+    "Manor Lane": ((59, 83, 30, 2), 870),            # the estates south of the manor's grounds (HB5: now from the avenue)
+    "Garden Row": ((99, 61, 2, 10), 870),            # the estate east of the manor's grounds
     "Manor Walk": ((84, 51, 3, 11), 409),            # East High Road to the manor gate
 }
 
@@ -165,34 +165,57 @@ TRAINING_YARD = dict(rect=(98, 37, 11, 11), gaps=[(99, 47), (100, 47)], point=(1
 # ------------------------------------------------------------------ Spire Manor in its own walled grounds (south-east)
 MANOR_GROUNDS = dict(rect=(72, 62, 26, 21), gate=[(84, 62), (85, 62), (86, 62)])
 MANOR_AT = (74, 65)              # maps/manor.py lays the 22 x 16 house here; its door is at (85, 65)
-SPIRE_GARDENS = (87, 52, 23, 9)  # a public garden beside Manor Walk, between the East High Road and the grounds
+# HB5 (2026-11-28): the Spire Gardens strip between the East High Road and the grounds now holds two garden estates;
+# only a flower border along Manor Walk is left of the old public garden
+SPIRE_GARDENS = (87, 52, 1, 9)
 
 # ------------------------------------------------------------------ yards and green places
-COACH_YARD = dict(rect=(60, 82, 10, 11), gap=(60, 87), ferro=(64, 87), carriage=(64, 86))
+# HB5: the Carriage Station moved from Manor Lane to Southgate Lane (where Southgate Row 3 and the pocket garden were),
+# so Manor Lane could take three estates
+COACH_YARD = dict(rect=(41, 84, 13, 9), gap=(47, 84), ferro=(47, 88), carriage=(47, 87))
 OLD_WELL = (2, 62, 9, 9)         # the Underkeep grate stays at (5, 66): the Underkeep's exit lands at (5, 68)
 GRATE = (5, 66)
 GREEN = (13, 15, 17, 20)         # Hearthgate Green, with its pond
 GREEN_PATHS = [(13, 21, 17, 1), (17, 15, 1, 20)]
 POND = dict(c=(24, 28), rx=4, ry=3, pier=(24, 24, 1, 3))    # the pond, and a little wooden pier from its north shore
-POCKET_GARDEN = (49, 84, 5, 9)
+POCKET_GARDEN = None            # HB5: the Carriage Station stands here now
 
 # ------------------------------------------------------------------ 29 houses in seven streets (maps/house_plans.py
 # gives every lot its own plan). (lot x, y, w, h, door side, storeys, wall style)
 HOUSES = [
     ("Northside", 1600, [(25, 2, 8, 8, "s", 1, "timber"), (34, 2, 8, 8, "s", 2, "brick"), (43, 2, 8, 8, "s", 1, "sand"),
                          (70, 2, 8, 8, "s", 1, "timber"), (79, 2, 8, 8, "s", 2, "brick")]),
-    ("Crown Row", 3200, [(74, 12, 8, 8, "s", 2, "white"), (83, 12, 8, 8, "s", 2, "sand"), (92, 13, 7, 7, "s", 2, "white"),
-                         (89, 23, 8, 8, "n", 2, "sand"), (98, 23, 8, 8, "n", 2, "white")]),
+    # HB5: Crown Row 1+2 and 4+5 are now the two gold mansions (MANSIONS); "skip" keeps every later house's number
+    ("Crown Row", 3200, [None, None, (92, 13, 7, 7, "s", 2, "white"), None, None]),
     ("Greenside", 1800, [(2, 27, 8, 8, "e", 1, "timber"), (2, 36, 8, 8, "e", 1, "sand"), (32, 13, 8, 8, "w", 1, "brick"),
                          (32, 22, 8, 8, "w", 1, "timber"), (13, 37, 8, 8, "n", 1, "sand"), (22, 37, 8, 8, "n", 1, "brick")]),
     ("Lantern Row", 1200, [(3, 52, 7, 7, "n", 1, "brick"), (11, 52, 7, 7, "n", 1, "timber"), (19, 52, 7, 7, "n", 1, "sand"),
                            (12, 61, 7, 7, "n", 1, "timber"), (20, 61, 7, 7, "n", 1, "brick"),
                            (12, 71, 7, 7, "n", 1, "sand"), (20, 71, 7, 7, "n", 1, "timber")]),
-    ("Southgate Row", 1600, [(22, 84, 8, 8, "n", 2, "sand"), (31, 84, 8, 8, "n", 1, "timber"),
-                             (40, 84, 8, 8, "n", 2, "brick")]),
-    ("Manor Lane", 1800, [(71, 85, 8, 8, "n", 1, "timber"), (80, 85, 8, 8, "n", 2, "white")]),
-    ("Garden Row", 1800, [(101, 62, 8, 8, "w", 1, "sand")]),
+    ("Southgate Row", 1600, [(22, 84, 8, 8, "n", 2, "sand"), (31, 84, 8, 8, "n", 1, "timber"), None]),
+    # HB5: Manor Lane 1, 2 and Garden Row 1 are estates now (ESTATES keeps their numbers 27-29)
+    ("Manor Lane", 1800, [None, None]),
+    ("Garden Row", 1800, [None]),
 ]
+
+# ------------------------------------------------------------------ the housing ladder (DESIGN.md 7.3, HB5)
+# Six estates (Spire Shop) in the manor's quarter, and two gold mansions on Crown Row. Paid houses: the manor and these six,
+# 7 of Hearthgate's 60 homes. (house id, name, lot (x, y, w, h), door side, storeys, grade, wall style)
+ESTATES = [
+    (27, "Willowmere Estate", (59, 85, 9, 8), "n", 1, "estate_garden", "timber"),
+    (28, "Brightwell Estate", (69, 85, 8, 8), "n", 2, "estate_town", "brick"),
+    (29, "Ashcourt Estate", (101, 62, 9, 8), "w", 2, "estate_town", "sand"),
+    (100, "Highcrest Estate", (78, 85, 9, 8), "n", 3, "estate_grand", "white"),
+    (101, "Rosewater Estate", (88, 52, 10, 9), "n", 1, "estate_garden", "white"),
+    (102, "Lindenhall Estate", (99, 52, 10, 9), "n", 1, "estate_garden", "timber"),
+]
+ESTATES_PLAQUE = (88, 84)        # on Manor Lane: lists the estates' owners (point estates_plaque)
+# (house id, name, lot, door side, wall style, grand: has the banker)
+MANSIONS = [
+    (6, "Crownhill Mansion", (74, 12, 17, 8), "s", "white", True),
+    (9, "Oakridge Mansion", (89, 23, 17, 8), "n", "sand", False),
+]
+MANSION_BANKER = "Banker Roswyn"
 
 # what a player should reach quickly; the checker measures each one (the tile in front of the door)
 SERVICES = {
@@ -201,7 +224,7 @@ SERVICES = {
     "Runewright": (72, 41), "Fletcher": (72, 45), "Alchemist": (72, 53), "Tailor": (72, 58),
     "Housewright": (59, 67), "Post Office": (59, 71), "Inn": (54, 67),
     "Ascendancy": (73, 26), "Hunters' Hall": (73, 35), "Guild Hall": (90, 48), "Training Yard": (99, 48),
-    "Spire Manor": (85, 64), "Coach Yard": (59, 87), "Underkeep grate": (5, 67),
+    "Spire Manor": (85, 64), "Coach Yard": (47, 83), "Underkeep grate": (5, 67),
 }
 SHOP_GOAL, CROWN_GOAL = 25, 45
 CROWN = ("Ascendancy", "Hunters' Hall", "Guild Hall", "Training Yard")

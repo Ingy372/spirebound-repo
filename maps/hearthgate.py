@@ -449,18 +449,13 @@ def build(m, tx, ty, Z, claim, hid=1):
         S.prop(m, *R(px, gy0 + 2), Z, POTS[px % 2])
     for px, py in ((gx0 + 2, gy0 + 1), (gx0 + gw0 - 3, gy0 + 1)):   # a tree each side of the forecourt
         S.prop(m, *R(px, py), Z, rng.choice(S.TREES_BROAD[:3]))
-    sgx, sgy, sgw, sgh = P.SPIRE_GARDENS                 # a public garden beside the way to the manor's gate
+    sgx, sgy, sgw, sgh = P.SPIRE_GARDENS                 # a flower border beside the way to the manor's gate
     paint(sgx, sgy, sgw, sgh, 4526)
     paint(*P.STREETS["Manor Walk"][0], MARBLE)
-    garden_pond(m, R, Z, (100, 56), 3, 2, None, rng)
-    for px, py in ((89, 53), (90, 59), (95, 53), (107, 59), (94, 59), (107, 53)):
-        if free(px, py):
-            S.prop(m, *R(px, py), Z, TREE)
-    for px, py in ((92, 56), (100, 53), (100, 59)):
-        if free(px, py):
-            S.prop(m, *R(px, py), Z, BENCH)
-    S.sprinkle(m, *R(sgx, sgy), sgw, sgh, Z, S.FLOWERS, 0.1, seed=62)
-    m.sign(*R(87, 51), Z, "Spire Gardens. Manor Walk leads to the gate of Spire Manor.")
+    m.sign(*R(83, 51), Z, "Manor Walk leads to the gate of Spire Manor. The estates stand on either side of the manor's grounds.")
+    # the manor's gate sign names its owner (scripts/spirebound/paid_houses.lua rewrites it)
+    m.sign(*R(83, 61), Z, "Spire Manor. For sale in the Spire Shop (!shop). Say !tour at the door to look inside.")
+    m.points["manor_gate_sign"] = R(83, 61) + (Z,)
 
     # ---------------------------------------------------------------- yards and green places
     c = P.COACH_YARD
@@ -468,14 +463,14 @@ def build(m, tx, ty, Z, claim, hid=1):
     claim("coach yard", *R(cx0, cy0), cw, ch)
     paint(cx0, cy0, cw, ch, DIRT)
     m.walls(*R(cx0, cy0), cw, ch, Z, gaps={R(*c["gap"])}, style="timber")
-    m.sign(*R(61, 85), Z, "Carriage Station. Coachman Ferro drives to Millcross and back.")
+    m.sign(*R(cx0 + 1, cy0 + 1), Z, "Carriage Station. Coachman Ferro drives to Millcross and back.")
     m.npcs.append(("Coachman Ferro", R(*c["ferro"]) + (Z,)))
     m.points["carriage_hearthgate"] = R(*c["carriage"]) + (Z,)
-    for px, py, pid in ((61, 83, 2519), (68, 83, 2523), (61, 91, 2472), (67, 91, 2519)):
+    for px, py, pid in ((cx0 + 1, cy0 + 7, 2519), (cx0 + cw - 2, cy0 + 1, 2523), (cx0 + cw - 2, cy0 + 7, 2472), (cx0 + 2, cy0 + 7, 2519)):
         S.prop(m, *R(px, py), Z, pid)
-    for px in (63, 66):
-        S.prop(m, *R(px, 90), Z, 2264)                   # hitching posts
-    m.put(*R(67, 85), Z, 7906)                           # the covered wagon (two tiles)
+    for px in (cx0 + 4, cx0 + 8):
+        S.prop(m, *R(px, cy0 + 6), Z, 2264)              # hitching posts
+    m.put(*R(cx0 + 10, cy0 + 3), Z, 7906)                # the covered wagon (two tiles)
 
     ox, oy, ow, oh = P.OLD_WELL                          # Old Well Yard: overgrown, with the Underkeep grate
     paint(ox, oy, ow, oh, 4526)
@@ -504,16 +499,15 @@ def build(m, tx, ty, Z, claim, hid=1):
     S.sprinkle(m, *R(gx1, gy1), gw1, 6, Z, S.FLOWERS, 0.10, seed=63)
     S.sprinkle(m, *R(gx1, 22), 4, 13, Z, S.FLOWERS, 0.10, seed=65)
     lamps([(18, 20), (18, 22), (12, 21), (16, 34)])
-    px0, py0, pw, ph = P.POCKET_GARDEN
-    paint(px0, py0, pw, ph, 4526)
-    S.prop(m, *R(50, 87), Z, BENCH)
-    S.prop(m, *R(52, 85), Z, TREE)
-    S.prop(m, *R(52, 90), Z, TREE)
 
     # ---------------------------------------------------------------- 30 houses (maps/house_plans.py: no two neighbours alike)
     import house_plans as HP
     for street, rent, lots in P.HOUSES:
-        for k, (lx, ly, lw, lh, side, storeys, style) in enumerate(lots):
+        for k, lot in enumerate(lots):
+            if lot is None:                               # HB5: a lot that became an estate or a mansion keeps its number
+                hid += 1
+                continue
+            lx, ly, lw, lh, side, storeys, style = lot
             hx0, hy0 = R(lx, ly)
             claim(f"house {hid}", hx0, hy0, lw, lh)
             fx, fy, fw, fh, plan = HP.footprint(hid, hx0, hy0, lw, lh, side, allow_shrink=storeys == 1)
@@ -523,6 +517,25 @@ def build(m, tx, ty, Z, claim, hid=1):
             if (fw, fh) != (lw, lh):
                 HP.yard(m, (hx0, hy0, lw, lh), (fx, fy, fw, fh), Z, S, rng)
             hid += 1
+
+    # ---------------------------------------------------------------- HB5: the estates and the gold mansions (maps/estates.py)
+    import os
+    import estates
+    import house_ladder
+    import csv
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "balance_floors.csv")) as fh:
+        rows = [{k: (int(v) if k in ("floor", "gold_h", "supplies_h") else v) for k, v in r.items()} for r in csv.DictReader(fh)]
+    grades = house_ladder.ladder(rows)[1]["grades"]
+    for ehid, name, (lx, ly, lw, lh), side, storeys, grade, style in P.ESTATES:
+        claim(name, *R(lx, ly), lw, lh)
+        estates.estate(m, ehid, name, *R(lx, ly), lw, lh, Z, side, style, storeys, grade)
+    for mhid, name, (lx, ly, lw, lh), side, style, grand in P.MANSIONS:
+        claim(name, *R(lx, ly), lw, lh)
+        g = grades["grand_mansion" if grand else "mansion"]
+        estates.mansion(m, mhid, name, *R(lx, ly), lw, lh, Z, side, style, rent=g["rent"], grand=grand,
+                        banker=P.MANSION_BANKER if grand else None)
+    m.sign(*R(*P.ESTATES_PLAQUE), Z, "The Estates of Hearthgate")
+    m.points["estates_plaque"] = R(*P.ESTATES_PLAQUE) + (Z,)
 
     # ---------------------------------------------------------------- round the Hearth: the fountain, benches, lamps
     m.put(*R(*P.FOUNTAIN), Z, 1922)                       # the fountain, in the temple garden

@@ -10,7 +10,7 @@ and convenience (lib/spirebound/manor.lua has the rules).
            the stair (east); the great hall with a fountain across the whole south side
   level 2  trophy and mannequin gallery (north); library (south-west); training hall with dummies (south-east)
   level 3  master suite (west); lounge (north-east); two guest rooms (south-east)
-  level 4  roof garden: pond, benches, telescope, and the Waystone
+  level 4  roof garden: pond, benches, telescope, and the portal room: six portal pads on a flagstone dais (HB5)
 """
 import scenery as S
 import dungeon as DG
@@ -191,11 +191,21 @@ def build(m, x0, y0, z):
         P(px, py, tz, TREE)
     S.sprinkle(m, x0 + 3, y0 + 3, W - 5, H - 5, tz, S.FLOWERS, 0.10, seed=99)
     P(18, 13, tz, TELESCOPE)
-    for px, py in ((10, 5), (11, 5), (10, 6), (11, 6)):   # the Waystone on a flagstone dais
-        m.ground[(x0 + px, y0 + py, tz)] = FLAGSTONE
-        m.clear_items(x0 + px, y0 + py, tz)
-    m.put(x0 + 10, y0 + 5, tz, CRYSTAL)
-    m.points["manor_waystone"] = (x0 + 10, y0 + 6, tz)
+    # the portal room (HB5, replaces the Waystone): six portal pads on a flagstone dais, two rows of three
+    import estates
+    for px in range(7, 15):
+        for py in range(4, 9):
+            m.ground[(x0 + px, y0 + py, tz)] = FLAGSTONE
+            m.clear_items(x0 + px, y0 + py, tz)
+    pads = []
+    for py in (5, 7):
+        for px in (8, 10, 12):
+            m.put(x0 + px, y0 + py, tz, estates.PAD, estates.PAD_ATTR)
+            pads.append((x0 + px, y0 + py, tz))
+    m.points["manor_portal_room"] = (x0 + 10, y0 + 6, tz)
+    m.sign(x0 + 14, y0 + 4, tz, "The portal room. Six portals: the owner points each by standing at a spot and saying "
+           "!portal set <1-6> (two free moves each a season, then a rising fee); step on one to travel. Up to 10 guests may "
+           "use them. !manor recall at any hunting ground's gate brings the owner back here.")
     m.flag(x0 + 1, y0 + 1, W - 1, H - 1, tz, 0x0001)
 
     # ------------------------------------------------------------------ the house itself
@@ -222,8 +232,10 @@ def build(m, x0, y0, z):
     door = (x0 + W // 2, y0)
     m.house[(door[0], door[1], z)] = HOUSE_ID
     m.houses[HOUSE_ID] = {"name": "Spire Manor", "town": 1, "rent": 0, "entry": (door[0], door[1] - 1, z), "size": len(tiles) + 1}
+    m.house_info[HOUSE_ID] = dict(tier="manor", portals=pads, tour=(x0 + 10, y0 + 3, z))
     m.points["spire_manor_plot"] = (x0, y0, z)
     m.points["spire_manor"] = (x0 + 10, y0 + 4, z)
     m.sign(x0 + 9, y0 - 1, z, "Spire Manor. Four floors: a great hall, a private depot and steward, a gallery, a library, "
-           "a training hall, guest rooms and a roof garden with its Waystone. Its deed is sold in the Spire Shop (!shop).")
+           "a training hall, guest rooms, a roof garden with six portals, and its own boss room below. Its deed is sold in the "
+           "Spire Shop (!shop); while it is for sale, say !tour at the door to look inside.")
     return door

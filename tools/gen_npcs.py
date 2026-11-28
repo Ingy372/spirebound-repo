@@ -71,6 +71,12 @@ NPCS = {
               ("strong health potion", 236, 115, None), ("strong mana potion", 237, 108, None),
               ("arrow", 3447, 1, None), ("bolt", 3446, 2, None), ("bread", 3600, 4, None)]
         + [(n, i, None, v) for n, i, v in JUNK if i not in (266, 268, 236, 237, 3447, 3446, 3600)]),
+    # HB5 (Jay, 2026-11-28): gold mansions have no special features "except maybe a bank in the big expensive ones":
+    # the grand gold mansion's banker, inside the house (owner and guests only)
+    "mansion_banker": dict(
+        name="Banker Roswyn", desc="the banker of Crownhill Mansion", look=(136, 78, 94, 94, 115, 0),
+        greet="Welcome to Crownhill, |PLAYERNAME|. The house keeps its own bank: your {balance}, {deposit}, {withdraw} and your account {vault}.",
+        kind="bank", voices=["The house accounts are kept."]),
     "hearthgate_banker_branch": dict(
         name="Banker Ansel", desc="the banker of the north wall", look=(132, 115, 76, 35, 116, 0),
         greet="The north-wall branch of the bank, |PLAYERNAME|. Your {balance}, {deposit}, {withdraw} and your account {vault}, all here too.",

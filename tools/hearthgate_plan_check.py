@@ -27,14 +27,19 @@ B["Spire Gardens"] = (P.SPIRE_GARDENS, "green", None)
 B["Coach Yard"] = (P.COACH_YARD["rect"], "yard", [P.COACH_YARD["gap"]])
 B["Old Well"] = (P.OLD_WELL, "green", None)
 B["The Green"] = (P.GREEN, "green", None)
-B["Pocket garden"] = (P.POCKET_GARDEN, "green", None)
 nh = 0
 for street, _rent, lots in P.HOUSES:
-    for (x, y, w, h, side, storeys, style) in lots:
+    for lot in lots:
         nh += 1
+        if lot is None:                    # HB5: became an estate or a gold mansion (below)
+            continue
+        (x, y, w, h, side, storeys, style) = lot
         door = {"s": (x + w // 2, y + h - 1), "n": (x + w // 2, y), "e": (x + w - 1, y + h // 2), "w": (x, y + h // 2)}[side]
         B[f"{street} {nh}"] = ((x, y, w, h), "house", [door])
-print("houses", nh)
+for hid, name, (x, y, w, h), side, *_r in list(P.ESTATES) + list(P.MANSIONS):
+    door = {"s": (x + w // 2, y + h - 1), "n": (x + w // 2, y), "e": (x + w - 1, y + h // 2), "w": (x, y + h // 2)}[side]
+    B[name] = ((x, y, w, h), "house", [door])
+print("houses", nh, "estates", len(P.ESTATES), "mansions", len(P.MANSIONS))
 
 
 def ov(a, b):
@@ -172,7 +177,10 @@ mx, my, mw, mh = P.MANOR_AT + (22, 16)
 d.rectangle([mx * S, my * S, (mx + mw) * S - 1, (my + mh) * S - 1], fill=(250, 240, 150), outline=(40, 30, 20), width=2)
 d.text((mx * S + 60, my * S + 70), "SPIRE MANOR", fill=(0, 0, 0), font=f)
 for street, _rent, lots in P.HOUSES:
-    x, y = lots[0][0], lots[0][1]
+    first = next((lt for lt in lots if lt), None)
+    if not first:
+        continue
+    x, y = first[0], first[1]
     d.text((x * S + 2, y * S + 34), street, fill=(60, 30, 0), font=fs)
 d.ellipse([hs[0] * S - 4, hs[1] * S - 4, hs[0] * S + S + 4, hs[1] * S + S + 4], fill=(220, 60, 30), outline=(0, 0, 0))
 x, y, w, h = P.HEARTH_COURT

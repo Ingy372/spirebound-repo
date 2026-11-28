@@ -761,6 +761,28 @@ def build(m):
     DG.hang(m, cx0, cy0, 17, 17, cz0, every=4, h_item=DG.TORCH_H, v_item=DG.TORCH_V)
     m.zone("bossroom", cx0, cy0, 17, 17, cz0)
 
+    # ------------------------------------------------ Spire Manor's own boss room (HB5, DESIGN.md 7.6): z 11, reached only
+    # by the manor owner's !summon (no sigil). A bigger marble hall than the shared circle; a light takes you back to the
+    # manor's great hall. It shares the per-character boss lock, so it never gives more kills than the open world.
+    mx0, my0, mz0 = X0 + 162, Y0 + 10, 11
+    for yy in range(my0, my0 + 19):
+        for xx in range(mx0, mx0 + 21):
+            if (xx, yy, mz0) in m.ground:
+                raise ValueError(f"the manor's boss room overlaps something at {(xx, yy, mz0)}")
+    m.fill(mx0, my0, 21, 19, mz0, "blackmarble")
+    m.walls(mx0, my0, 21, 19, mz0, style="white")
+    DG.flagstones(m, mx0 + 3, my0 + 3, 15, 13, mz0, 351)
+    m.points["manor_boss_room"] = (mx0 + 10, my0 + 7, mz0)
+    m.points["manor_boss_entry"] = (mx0 + 10, my0 + 14, mz0)
+    m.points["manor_boss_nw"] = (mx0 + 1, my0 + 1, mz0)
+    m.points["manor_boss_se"] = (mx0 + 19, my0 + 17, mz0)
+    m.teleport((mx0 + 10, my0 + 17, mz0), m.points["spire_manor"], "manor_boss_exit")
+    for qx, qy in ((mx0 + 2, my0 + 2), (mx0 + 18, my0 + 2), (mx0 + 2, my0 + 16), (mx0 + 18, my0 + 16)):
+        S.prop(m, qx, qy, mz0, MARBLE_PILLAR)
+    m.sign(mx0 + 9, my0 + 17, mz0, "Spire Manor's boss room. When the fight is over, step on the light to go back to the great hall.")
+    DG.hang(m, mx0, my0, 21, 19, mz0, every=4, h_item=DG.TORCH_H, v_item=DG.TORCH_V)
+    m.zone("bossroom", mx0, my0, 21, 19, mz0)
+
     # ------------------------------------------------ Spire Siege keep (DESIGN.md 15, roadmap 5.7d): z 11, event
     # teleport only. Courtyard with four guild gates and the throne room in the middle (PvP-zone flag).
     sx0, sy0, sz = X0 + 70, Y0 + 10, 11
