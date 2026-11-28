@@ -97,6 +97,6 @@ SpireTest.add("manor: its perks are comfort and convenience, by the rules", func
 end)
 
 SpireTest.add("manor: only the shop hands it out, and the town's own traders set its prices", function()
-	SpireTest.eq(SpireShop.SHOP_HOUSES[SpireManor.HOUSE], true, "!buyhouse refuses it")
+	SpireTest.eq(SpireShop.SHOP_HOUSES[SpireManor.HOUSE], "manor", "!buyhouse refuses it")
 	SpireTest.eq(SpirePvP.zoneAt(WorldPoints.manor_waystone), "town", "the roof is town ground (a safe zone)")
 end)

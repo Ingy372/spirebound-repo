@@ -112,7 +112,7 @@ SpireTest.add("map: Spire Manor has four levels joined by stairs, and only the s
 		end
 		SpireTest.eq(found, true, "the manor has rooms on level " .. (p.z - dz))
 	end
-	SpireTest.eq(SpireShop.SHOP_HOUSES["Spire Manor"], true, "!buyhouse refuses it")
+	SpireTest.eq(SpireShop.SHOP_HOUSES["Spire Manor"], "manor", "!buyhouse refuses it")
 	SpireTest.eq(SpireShop.get("spire_manor").kind, "house", "the shop sells its deed")
 	SpireTest.eq((SpireShop.houseAvailable(0, false)), true, "free and the buyer has no house")
 	SpireTest.eq((SpireShop.houseAvailable(42, false)), false, "already owned")

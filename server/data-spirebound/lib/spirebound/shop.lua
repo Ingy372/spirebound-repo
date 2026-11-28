@@ -26,11 +26,28 @@ SpireShop.catalog = {
 	{ id = "starter_set", kind = "gear", name = "the Climber's starter set (weapon and armour for your class, levels 1-15)", price = 300 },
 	{ id = "mastery_respec", kind = "respec", name = "a Mastery Respec Scroll (choose your style again)", price = 500, item = 28650 },
 	-- Spire Manor: the only way to own it (Jay, 2026-11-11: "pay to obtain only"). Cosmetic: no stats, no bonuses.
-	{ id = "spire_manor", kind = "house", name = "the deed to Spire Manor (Hearthgate)", price = 5000, house = "Spire Manor" },
+	-- Floor 1's manor: Jay, 2026-11-28: "$50-60" (100 coins = $1 assumed, Q116).
+	{ id = "spire_manor", kind = "house", grade = "manor", name = "the deed to Spire Manor (Hearthgate)", price = 5500, house = "Spire Manor" },
+	-- Estates (Jay, 2026-11-28: "a good sized house varying in 1-3 stories", "$10-50"), the same price on every floor.
+	-- Grades: garden (1 storey, 2 portals), town (2 storeys, 3 portals), grand (3 storeys, 4 portals). DESIGN.md 7.3.
+	{ id = "estate_rosewater", kind = "house", grade = "estate_garden", name = "the deed to Rosewater Estate (Hearthgate, garden estate)", price = 1500, house = "Rosewater Estate" },
+	{ id = "estate_lindenhall", kind = "house", grade = "estate_garden", name = "the deed to Lindenhall Estate (Hearthgate, garden estate)", price = 1500, house = "Lindenhall Estate" },
+	{ id = "estate_willowmere", kind = "house", grade = "estate_garden", name = "the deed to Willowmere Estate (Hearthgate, garden estate)", price = 1500, house = "Willowmere Estate" },
+	{ id = "estate_ashcourt", kind = "house", grade = "estate_town", name = "the deed to Ashcourt Estate (Hearthgate, town estate)", price = 3000, house = "Ashcourt Estate" },
+	{ id = "estate_brightwell", kind = "house", grade = "estate_town", name = "the deed to Brightwell Estate (Hearthgate, town estate)", price = 3000, house = "Brightwell Estate" },
+	{ id = "estate_highcrest", kind = "house", grade = "estate_grand", name = "the deed to Highcrest Estate (Hearthgate, grand estate)", price = 5000, house = "Highcrest Estate" },
 }
+SpireShop.ESTATE_PRICES = { estate_garden = 1500, estate_town = 3000, estate_grand = 5000 }
+-- The manor's price on each floor (Jay: Floor 1 "$50-60", Floor 2 "$75-100", "continues to increase"; spec 5)
+SpireShop.MANOR_PRICES = { 5500, 8500, 11000, 13500, 16000, 19000, 22000, 26000, 30000, 37500 }
 
--- Houses that only the shop can hand out (!buyhouse refuses them)
-SpireShop.SHOP_HOUSES = { ["Spire Manor"] = true }
+-- Houses that only the shop can hand out (!buyhouse refuses them): house name -> grade
+SpireShop.SHOP_HOUSES = {}
+for _, e in ipairs(SpireShop.catalog) do
+	if e.kind == "house" then
+		SpireShop.SHOP_HOUSES[e.house] = e.grade
+	end
+end
 
 -- Pure: may this player take this shop house? owner guid of the house (0 = free), does the player own a house already,
 -- and (review S-1) the Manor's first refusal: last = { account, season } of its last buyer, or nil.

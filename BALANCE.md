@@ -43,6 +43,22 @@ Each floor's crystal costs about 4 minutes of that floor's hunting income (a tri
 ## Cooking (QA1, a levelled skill with small fight boosts)
 Meals give one boost for 30 minutes of play (Fine +25%, Masterwork +50% from cooks 20 and 40 levels above the dish); a Masterwork Floor 1 meal's damage stays under a quarter of what Floor 1's best gear adds: Grilled Minnow (Cooking 0, hearty); Seared Meat (Cooking 0, spiced); Smoked Perch (Cooking 4, broth); Boar Roast (Cooking 6, ironskin); Roast Truffle (Cooking 10, keen); Baked Turtle Egg (Cooking 12, trail); Carp Steak (Cooking 15, mender); Honey-Glazed Ham (Cooking 20, hearty); Hunter's Roast (Cooking 22, spiced); Herb-Crusted Perch (Cooking 24, broth); Truffle Omelette (Cooking 26, ironskin); Bramble Tart (Cooking 28, ward_earth); Whiskers Pie (Cooking 30, ward_fire).
 
+## Housing ladder (DESIGN.md 7.3, 7.5)
+Gold prices in hours of each floor's income after supplies; Floor 1's small, medium and big houses keep 1,000 gold a tile. Portal moves: 15 min, 45 min, 3 h, 8 h, 15 h of the floor's hunting income (gold destroyed). Fortune Hall license: 8 hours of income.
+
+| Floor | Income after supplies/h | Small | Medium | Big | Gold mansion (rent) | Grand gold mansion (rent) | Portal moves | License |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 1,756 | 7,000 | 14,000 | 28,000 | 140,000 (10,500) | 260,000 (17,500) | 550 / 1,700 / 6,700 / 17,900 / 33,500 | 17,900 |
+| 2 | 9,718 | 39,000 | 77,500 | 160,000 | 780,000 (58,500) | 1,450,000 (97,000) | 2,750 / 8,250 / 33,000 / 88,000 / 165,000 | 88,000 |
+| 3 | 11,939 | 48,000 | 95,500 | 190,000 | 960,000 (71,500) | 1,800,000 (120,000) | 3,500 / 10,500 / 42,000 / 112,000 / 210,000 | 112,000 |
+| 4 | 14,460 | 58,000 | 120,000 | 230,000 | 1,150,000 (87,000) | 2,150,000 (140,000) | 4,500 / 13,500 / 54,000 / 144,000 / 270,000 | 144,000 |
+| 5 | 17,306 | 69,000 | 140,000 | 280,000 | 1,400,000 (100,000) | 2,600,000 (170,000) | 5,500 / 16,500 / 66,000 / 176,000 / 330,000 | 176,000 |
+| 6 | 20,283 | 81,000 | 160,000 | 320,000 | 1,600,000 (120,000) | 3,050,000 (200,000) | 6,600 / 19,900 / 79,500 / 211,900 / 397,300 | 211,900 |
+| 7 | 27,397 | 110,000 | 220,000 | 440,000 | 2,200,000 (160,000) | 4,100,000 (270,000) | 8,750 / 26,300 / 105,000 / 280,100 / 525,200 | 280,100 |
+| 8 | 27,397 | 110,000 | 220,000 | 440,000 | 2,200,000 (160,000) | 4,100,000 (270,000) | 8,750 / 26,300 / 105,000 / 280,100 / 525,200 | 280,100 |
+| 9 | 32,383 | 130,000 | 260,000 | 520,000 | 2,600,000 (190,000) | 4,850,000 (320,000) | 10,800 / 32,500 / 130,100 / 346,800 / 650,300 | 346,800 |
+| 10 | 41,073 | 160,000 | 330,000 | 660,000 | 3,300,000 (250,000) | 6,150,000 (410,000) | 12,900 / 38,600 / 154,400 / 411,800 / 772,200 | 411,800 |
+
 ## Rules the check enforces
 - Each floor's climb within 15% of its hours target, and its coins within 15% of its gold target.
 - Supplies never eat more than 60% of the coins.
