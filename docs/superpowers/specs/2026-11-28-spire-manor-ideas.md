@@ -76,7 +76,24 @@ Claude's view: possible, and simpler to build than the copies (each manor is bui
 - The copy stays with the account between seasons (or half-price renewal), most important for the high floors that open late.
 - Honest limit: ten sales a season. It is the trophy line, not the main income; outfits, mounts and the smaller estates carry volume.
 
+## Jay's housing ladder (2026-11-28)
+
+Jay: "we could split cities up to a degree? make another paid for house that is still decent for a range of prices from 10$-50 per house. it wouldnt be a spire manor to any degree, but a good sized house varying in 1-3 stories. some could come with single portal options. then we can also have regular houses that are big medium and small that are acquired by good old in game cash. there should also be a few mansions that go for in game cash to keep things fair. but they dont have any special features except maybe a bank in the big expensive ones."
+
+The ladder per town, as Claude reads it (not decided):
+
+| Tier | Paid with | What it is |
+|---|---|---|
+| Spire Manor (1) | real money, Jay's rising price | the trophy, full feature set |
+| Estates (a few) | real money, $10-50 | good-sized, 1-3 storeys, some with one portal |
+| Gold mansions (a few) | gold | big, no special features, a bank in the dearest |
+| Ordinary houses | gold | small, medium, big (today's six plans) |
+
+Claude's view: yes. Guard rails suggested: paid houses stay a minority of each town (about one lot in five) and sit in their own quarter (Hearthgate's Manor Lane and Garden Row, beside the manor), so the town never feels paywalled; no rent on paid houses, weekly gold rent on the rest; paid houses stay with the account between seasons. Open point: DESIGN 7.5 (Jay's own line) gives every house a House Portal; this idea reads as portals only on some paid houses.
+
 ## Still to decide with Jay
+
+- House portals: every house (DESIGN 7.5 today), or only the manor and some estates.
 
 - The feature ladder per floor, and the prices (Jay: Floor 1 $50-60, Floor 2 $75-100, rising).
 
