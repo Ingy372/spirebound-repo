@@ -37,7 +37,35 @@ The rulebook's pillar is "never pay-to-win" (DESIGN 1, 11).
 
 **Borderline, Jay's call:** a manor bed that refills stamina faster (comfort, but slightly more full-experience time).
 
+## Research and rating (2026-11-28, later the same day)
+
+Jay asked for research on other servers' donor houses and a rating. Findings: classic "donation castles" (private spawn, trainers, depot, teleports) are common on Baiak and evo servers; owners who dropped the private spawn named power-levelling, safe botting and less PvP; a castle with the same monsters as the free grounds is "primarily cosmetic" unless every ground is full. Rating: the manor as built 4/10; with portals, boss room and preserve 6.5/10.
+
+Plan to reach 10 (Claude's recommendation, not decided):
+1. The manor follows the owner up the tower (portals reach any open floor; trade up with full credit).
+2. The preserve is a booked private ground: owner picks the floor's monsters weekly, normal experience and loot, about 2 hours a day shared with guests.
+3. The boss room shares the public cooldown: guaranteed, unstolen fight, never more kills than a free player.
+4. Portals work both ways (free recall from a ground gate, 3 seconds, never in a fight).
+5. Owner as host: guest passes for gold only, a daily limit, a 15% cut destroyed; boss nights and Open House on the town board.
+6. Visible status: name on the gate and website, statue, banner, an owner-only outfit and mount each season.
+7. Remorse protection: free tours, 72-hour coin refund, permanent title and trophies, half-price renewal.
+8. A ladder: two or three smaller estates per floor.
+9. Still no: experience monsters, the owner-paid casino, the faster-stamina bed.
+
+## Jay's show-home idea (2026-11-28)
+
+Jay: "A manor will be built in every town, but it will just be a place holder, fully decorated. when a player walks up to the fence they will be stopped by a message telling them to type !tour. they will be accepted in for a 5 minute window and can check out a dummy/preview spire manor that has sales points to help push the house. for players who decide to purchase a spire manor, when they walk up to the house, they will simply walk in the gate and it teleports them to there instanced house. if thats not possible could we build x number of spire manors in a dummy space no one can access, then when the player walks through the gate they get teleported to their house?" and "looking for a way to sell more of them."
+
+Claude's view:
+- The engine has no true instances, but Jay's second version works: a fixed number of manor copies built in a hidden part of the map, each a real house, and the town gate sends each owner to their own. More copies can be added at a map update.
+- Good: many sales instead of one; the tour is the best sales tool; no re-buying each season (the copy stays with the account); every town's gate can lead to the same manor, so it never goes stale as the owner climbs.
+- Costs: the manor stops being the one trophy, and nobody sees a hidden house, so status has to be rebuilt (numbered limited supply, an owners' plaque on the town gate, `!visit`, Open House on the town board, owner-only outfit).
+- Fairness: with many owners the private preserve becomes a paid hunting area in all but name, so the daily cap and normal experience matter more, and the boss room must share the public cooldown.
+- Recommendation: do it, with a limited numbered supply per season (about 10 to 20) rather than unlimited.
+
 ## Still to decide with Jay
+
+- Limited numbered manors or unlimited (Claude: limited).
 
 - Which levels (Claude: 1 + 2).
 - A manor per floor, and the one-per-account rule.
