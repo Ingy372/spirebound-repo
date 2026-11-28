@@ -63,9 +63,22 @@ Claude's view:
 - Fairness: with many owners the private preserve becomes a paid hunting area in all but name, so the daily cap and normal experience matter more, and the boss room must share the public cooldown.
 - Recommendation: do it, with a limited numbered supply per season (about 10 to 20) rather than unlimited.
 
+## Jay drops the show-home copies for a tiered manor per floor (2026-11-28)
+
+Jay: "with 10 floors, there will already be 10 spire manors that can be created. theres no need to create the system i was talking about. instead i think we should build a tiered house system that gets slightly more expensive but increase in feature and quality as it goes along. so the first spire manor on floor one will be $50-60 dollars, the spire manor on floor 2 will have more and be more relevant because thats where players are, so that could be $75-100 and it continues to increase as the floors go. the features will have to build with it".
+
+Claude's view: possible, and simpler to build than the copies (each manor is built with its floor; Floor 1 first). Suggested shape, not decided:
+- Every manor has the full core set (furnished house, depot, steward, housekeeper, dummies, portal room, private boss room, tour, title), so even Floor 1's feels loaded.
+- What grows with the floor: size and grounds, number of portals and guests, and one signature feature per tier (kitchen and garden; the booked private ground; a host hall with an arena; Floor 10's crown manor with a statue in every town).
+- What never grows: experience, loot, damage, defence. The private ground's daily cap stays the same on every floor.
+- Trade up: an owner pays only the difference to move to a higher manor, and the old one goes back on sale. Portals reach the manor's own floor and every floor below.
+- Keep `!tour` on every manor that is for sale.
+- The copy stays with the account between seasons (or half-price renewal), most important for the high floors that open late.
+- Honest limit: ten sales a season. It is the trophy line, not the main income; outfits, mounts and the smaller estates carry volume.
+
 ## Still to decide with Jay
 
-- Limited numbered manors or unlimited (Claude: limited).
+- The feature ladder per floor, and the prices (Jay: Floor 1 $50-60, Floor 2 $75-100, rising).
 
 - Which levels (Claude: 1 + 2).
 - A manor per floor, and the one-per-account rule.
