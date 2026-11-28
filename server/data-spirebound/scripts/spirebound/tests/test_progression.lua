@@ -157,7 +157,8 @@ SpireTest.add("style: every path has its own signature ability", function()
 	SpireTest.eq(SpireStyle.hasAbilityPure(early, 2), false, "not before the path's Mastery 10")
 end)
 
--- P1c: one ability per final style
+-- P1c: one ability per final style (ST1b: the Spellbreaker's Hex Spread and the Snareweaver's Snare Net are a second one)
+local TWO = { spellbreaker = true, snareweaver = true }
 SpireTest.add("style: every final style has its own ability", function()
 	local names = {}
 	for voc, tree in pairs(SpireGearData.style) do
@@ -172,7 +173,7 @@ SpireTest.add("style: every final style has its own ability", function()
 						names[row.words] = true
 					end
 				end
-				SpireTest.eq(found, 1, f.name .. " has one ability")
+				SpireTest.eq(found, TWO[f.key] and 2 or 1, f.name .. " has " .. (TWO[f.key] and "two abilities" or "one ability"))
 			end
 		end
 	end

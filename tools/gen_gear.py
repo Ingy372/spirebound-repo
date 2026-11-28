@@ -213,7 +213,7 @@ def shard_monsters():
 STYLE = {
     VANGUARD: ("vanguard", "Vanguard Mastery", [
         ("bulwark", "Bulwark", "the shield tank", "less damage taken while a shield is in hand; Shieldwall Vow guards the party", "nothing while you hold a shield", [
-            ("ironwall", "Ironwall", "the fortress", "much less damage taken and more health; Iron Bastion taunts every monster near you", "you deal 20% less damage"),
+            ("ironwall", "Ironwall", "the fortress", "much less damage taken and more health; Iron Bastion taunts every monster near you and nobody can push you", "you deal 20% less damage"),
             ("bladeward", "Bladeward", "the knight", "less damage taken and a little more damage; Riposte Guard strikes back when you block", "nothing")]),
         ("reaver", "Reaver", "the off-hand fighter", "more damage with no shield; an off-hand blade strikes after every hit", "no shield, so no shield defence", [
             ("bloodedge", "Bloodedge", "the berserker", "the hardest-hitting Vanguard; off-hand strikes heal you; harder hits below half health", "you take 10% more damage"),
@@ -223,15 +223,15 @@ STYLE = {
             ("deadeye", "Deadeye", "the boss sniper", "much more damage at range and critical hits", "10% less damage with area attacks"),
             ("volley_captain", "Volley Captain", "the hunter", "more damage with everything", "nothing")]),
         ("trapper", "Huntwarden", "control and support", "a little more damage and healing", "nothing", [
-            ("snareweaver", "Snareweaver", "the trapper", "more damage, traps and slows that hold up to 25% longer", "nothing"),
-            ("pathfinder", "Pathfinder", "the scout", "your party dodges more and moves faster; you see hidden things for them", "10% less damage, and your heals are gone")])]),
+            ("snareweaver", "Snareweaver", "the trapper", "more damage, traps, Snare Net from the bow and slowing shots; holds last up to 25% longer", "nothing"),
+            ("pathfinder", "Pathfinder", "the scout", "your party dodges more and moves faster, gets 0.3 s more warning of a boss's big hit, and sees invisible monsters near you", "10% less damage, and your heals are gone")])]),
     ARCANIST: ("arcanist", "Arcanist Mastery", [
         ("emberwright", "Emberwright", "raw destruction", "more damage", "nothing", [
             ("cinderheart", "Cinderheart", "the boss-breaker", "much more damage against a single target", "10% less damage with area spells"),
             ("ashwalker", "Ashwalker", "the wildfire", "more damage, burning ground", "nothing")]),
         ("stormbinder", "Stormbinder", "control and tempo", "more damage; slows and knock-backs last up to 20% longer", "nothing", [
             ("tempest", "Tempest", "the skirmisher", "more damage and speed", "nothing"),
-            ("spellbreaker", "Spellbreaker", "the hexer", "your marks make a monster take 20% more damage from everyone, and jump on when it dies", "10% less damage against unmarked targets")])]),
+            ("spellbreaker", "Spellbreaker", "the hexer", "your marks make a monster take 20% more damage from everyone and jump on when it dies; Hex Spread marks three at 10%", "10% less damage against unmarked targets")])]),
     MYSTIC: ("mystic", "Mystic Mastery", [
         ("wildcaller", "Wildcaller", "damage with crowd control", "more damage; roots and slows last up to 20% longer", "nothing", [
             ("blightcaller", "Blightcaller", "the damage dealer", "much more damage; thorns that poison the ground", "little crowd control"),
@@ -478,6 +478,15 @@ def main():
     L.append("}")
     ch = shard_chances()
     L.append("SpireGearData.SHARD_CHANCE = { " + ", ".join(f"{g} = {v:.5f}" for g, v in ch.items()) + " }")
+    # ST1b: the Path Trial's training waves come from the floor whose level band holds the player (maps/floors.py);
+    # below Floor 2's band the trial keeps Floor 1's harder monsters (scripts/spirebound/calling.lua)
+    import sys as _s
+    _s.path.insert(0, str(ROOT / "maps"))
+    from floors import FLOORS as _FLOORS
+    L.append("SpireGearData.TRIAL_WAVES = {")
+    for n, f in _FLOORS.items():
+        L.append(f"	{{ floor = {n}, lo = {f['band'][0]}, hi = {f['band'][1]}, camp = {{ " + ", ".join(lua_str(c) for c in f["camp"]) + f" }}, elite = {lua_str(f['elite'])} }},")
+    L.append("}")
     out = ROOT / "server/data-spirebound/lib/spirebound/gear_data.lua"
     out.write_text("\n".join(L) + "\n", encoding="utf-8")
     renames = {str(v[0]): dict(name=v[1], plural=v[2], description=v[3]) for g in TOKENS.values() for v in g.values()}

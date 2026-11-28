@@ -574,6 +574,101 @@ function s0.onSay(player, words, param)
 			m:remove()
 		end
 		out("s0sparend", player, { dealt = dealt })
+	elseif cmd == "final" then -- ST1b: "path final": both choices made, the style finished (its abilities learned), full mana
+		local path, final = rest:match("^(%S+)%s+(%S+)")
+		local k = player:kv():scoped("spirebound")
+		k:set("style_points", SpireGearData.STYLE_POINTS[30])
+		k:set("style_path", path)
+		k:set("style_final", final)
+		player:setMaxMana(math.max(player:getMaxMana(), 2000))
+		player:addMana(player:getMaxMana())
+		out("s0final", player, { final = SpireStyle.get(player).final or "none", dodge = SpireStyle.partyDodge(SpireStyle.get(player)) })
+	elseif cmd == "pack" then -- ST1b: "name n": n monsters in a column two tiles east, the first one targeted
+		local name, n = rest:match("^(.-)%s+(%d+)$")
+		local p = player:getPosition()
+		sparring[player:getId()] = { ids = {} }
+		for k = 1, tonumber(n) do
+			local m = Game.createMonster(name, Position(p.x + 2, p.y + k - 1, p.z), true, true)
+			if m then
+				if m.setMoveLocked then m:setMoveLocked(true) end
+				table.insert(sparring[player:getId()].ids, m:getId())
+				if k == 1 then
+					player:setTarget(m)
+				end
+			end
+		end
+		out("s0pack", player, { n = #sparring[player:getId()].ids })
+	elseif cmd == "packstate" then -- ST1b: the pack's marks and holds
+		local marks, held, ten, twenty = 0, 0, 0, 0
+		for _, id in ipairs((sparring[player:getId()] or {}).ids or {}) do
+			local m = SpireBuffs.mark[id]
+			if m and m.untilTime >= os.time() then
+				marks = marks + 1
+				ten = ten + (m.pct == 10 and 1 or 0)
+				twenty = twenty + (m.pct == 20 and 1 or 0)
+			end
+			if SpireBuffs.monsterHolds[id] and next(SpireBuffs.monsterHolds[id]) ~= nil then
+				held = held + 1
+			end
+		end
+		out("s0packstate", player, { marks = marks, ten = ten, twenty = twenty, held = held })
+	elseif cmd == "packclear" then
+		for _, id in ipairs((sparring[player:getId()] or {}).ids or {}) do
+			local c = Creature(id)
+			if c then
+				c:remove()
+			end
+		end
+		sparring[player:getId()] = nil
+		out("s0packclear", player, {})
+	elseif cmd == "rangedhits" then -- ST1b: n small bow hits (as a ranged auto-attack lands) spread over the pack
+		local ids = (sparring[player:getId()] or {}).ids or {}
+		for k = 1, tonumber(rest) or 10 do
+			local c = Creature(ids[(k - 1) % math.max(1, #ids) + 1] or 0)
+			if c then
+				doTargetCombatHealth(player, c, COMBAT_PHYSICALDAMAGE, -1, -1, CONST_ME_NONE, ORIGIN_RANGED)
+			end
+		end
+		out("s0rangedhits", player, {})
+	elseif cmd == "mp" then -- ST1b: mana, target, zone, and the Iron Bastion state
+		local t = player:getTarget()
+		out("s0mp", player, { mana = player:getMana(), max = player:getMaxMana(), target = t and t:getName() or "none", pz = Tile(player:getPosition()):hasFlag(TILESTATE_PROTECTIONZONE) and 1 or 0,
+			bastion = (SpireBuffs.unpushable[player:getId()] or 0) - os.time(), ability = SpireStyle.hasAbility(player, 3) and 1 or 0 })
+	elseif cmd == "warn" then -- ST1b: how long a boss's marked hit on this tile waits (Pathfinder near: +0.3 s)
+		out("s0warn", player, { ms = SpireBoss.markWarningMs({ player:getPosition() }, -100, -200) })
+	elseif cmd == "invis" then -- ST1b: an invisible monster three tiles away; "invis check": is it still invisible?
+		if rest == "check" then
+			local s = sparring[player:getId()]
+			local c = s and s.invis and Creature(s.invis)
+			out("s0invis", player, { alive = c and 1 or 0, invisible = c and c:getCondition(CONDITION_INVISIBLE) and 1 or 0 })
+			if c then
+				c:remove()
+			end
+		else
+			local p = player:getPosition()
+			local m = Game.createMonster("Field Rat", Position(p.x + 3, p.y, p.z), true, true)
+			if m then
+				if m.setMoveLocked then m:setMoveLocked(true) end
+				local cond = Condition(CONDITION_INVISIBLE)
+				cond:setParameter(CONDITION_PARAM_TICKS, 60000)
+				m:addCondition(cond)
+				sparring[player:getId()] = { invis = m:getId() }
+			end
+			out("s0invis", player, { made = m and 1 or 0, invisible = m and m:getCondition(CONDITION_INVISIBLE) and 1 or 0 })
+		end
+	elseif cmd == "pitmonsters" then -- ST1b: the monsters in this character's trial pit
+		local names = {}
+		for _, c in ipairs(Game.getSpectators(player:getPosition(), false, false, 12, 12, 12, 12)) do
+			if c:isMonster() then
+				names[c:getName()] = true
+			end
+		end
+		local list = {}
+		for nm in pairs(names) do
+			table.insert(list, nm)
+		end
+		table.sort(list)
+		out("s0pitmonsters", player, { names = #list > 0 and table.concat(list, ",") or "none", level = player:getLevel() })
 	elseif cmd == "cookfire" then -- QA1: stand next to the camp fire of a hunting ground (south of it when free)
 		local camp = WorldPoints["camp_" .. rest]
 		local fire = camp and SpireCooking.fireNear(camp, 4)

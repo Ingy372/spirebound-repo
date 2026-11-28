@@ -900,6 +900,57 @@ STEP0_CASES += [
                   (1, "say", "/s0 cookstate 3583"), (1, "say", "/s0 cooktile %d %d %d" % (FIRE_WC[0], FIRE_WC[1] + 1, FIRE_WC[2]))]],
          check=_check_qa1_thief),
 ]
+F2_NAMES = {"Horned Grazer", "Ridge Cat", "Dust Strider", "Hill Cutthroat", "Blight Wasp", "Herd Bull"}
+F3_NAMES = {"Spore Bat", "Moss Crawler", "Fog Lurker", "Bark Mantis", "Lantern Wisp", "Moss Elder"}
+
+
+def _check_trial_names(lines, want):
+    got = [r for r in _s0(lines, "pitmonsters") if r["names"] != "none"]
+    if not got:
+        return False, "no monsters seen in the pit: %s" % _s0(lines, "pitmonsters")
+    names = set(str(got[-1]["names"]).replace("_", " ").split(","))
+    return names <= want and len(names) > 0, "level %s: the trial's waves were %s" % (got[-1]["level"], ", ".join(sorted(names)))
+
+
+STEP0_CASES += [
+    # ST1b Iron Bastion: a push works before it, not while it lasts
+    dict(name="ST1b Iron Bastion: pushed before, not during", voc=4, level=100, stay=2, partner="ST1b the pusher",
+         logins=[[(3, "say", "/s0 jump 1250 1060 7"), (1, "say", "/s0 final bulwark ironwall"), (3.5, "say", "/s0 where"),
+                  (1.5, "say", "iron bastion"), (0.5, "say", "/s0 mp"), (3.5, "say", "/s0 where")]],
+         check=lambda lines: ((lambda w: (w[0]["y"] == 1061 and w[1]["y"] == 1061,
+                                          "after the first push (no Iron Bastion) at y %s; after the second (Iron Bastion up) at y %s" % (w[0]["y"], w[1]["y"])))(_s0(lines, "where")))),
+    dict(name="ST1b the pusher", voc=4, level=100, stay=3, partner="ST1b Iron Bastion: pushed before, not during",
+         logins=[[(3, "say", "/s0 jump 1251 1060 7"), (3, "move", "1250 1060 7 99 1 1250 1061 7 1"), (5, "move", "1250 1061 7 99 1 1250 1062 7 1")]],
+         check=lambda lines: (True, "pusher")),
+    # ST1b Hex Spread: the Spellbreaker's area spell marks at most three monsters at 10%
+    dict(name="ST1b Hex Spread marks up to three monsters at 10%", voc=1, level=100, stay=2,
+         logins=[[(3, "say", "/s0 jump 1246 1064 7"), (1, "say", "/s0 final stormbinder spellbreaker"), (1, "say", "/s0 pack Herd Bull 5"),
+                  (0.5, "say", "/s0 mp"), (0.5, "say", "hex spread"), (1.5, "say", "/s0 packstate"), (0.1, "say", "/s0 mp"), (1, "say", "/s0 packclear")]],
+         check=lambda lines: ((lambda s: (2 <= s["ten"] <= 3 and s["marks"] == s["ten"], "of five Herd Bulls in a column, %(ten)s marked at 10%% (%(marks)s marks)" % s))(_s0(lines, "packstate")[0]))),
+    # ST1b Snareweaver: the bow's net holds the target; bow shots sometimes slow (a Deadeye's never do)
+    dict(name="ST1b Snareweaver: Snare Net holds, bow shots slow", voc=3, level=100, stay=2,
+         logins=[[(3, "say", "/s0 jump 1246 1072 7"), (1, "say", "/s0 final trapper snareweaver"), (1, "say", "/s0 pack Herd Bull 4"),
+                  (1, "say", "snare net"), (1, "say", "/s0 packstate"), (1, "say", "/s0 packclear"), (1, "say", "/s0 pack Herd Bull 4"),
+                  (1, "say", "/s0 rangedhits 40"), (1, "say", "/s0 packstate"), (1, "say", "/s0 packclear")]],
+         check=lambda lines: ((lambda s: (s[0]["held"] == 1 and s[1]["held"] >= 1,
+                                          "Snare Net: %s of 4 held; after 40 bow hits: %s of 4 slowed" % (s[0]["held"], s[1]["held"])))(_s0(lines, "packstate")))),
+    dict(name="ST1b control: a Deadeye's bow shots never slow", voc=3, level=100, stay=2, ground="wolf_copse",
+         logins=[[(3, "say", "/s0 jump 1246 1080 7"), (1, "say", "/s0 final marksman deadeye"), (1, "say", "/s0 pack Herd Bull 4"),
+                  (1, "say", "/s0 rangedhits 40"), (1, "say", "/s0 packstate"), (1, "say", "/s0 packclear")]],
+         check=lambda lines: (_s0(lines, "packstate")[0]["held"] == 0, "after 40 bow hits: %(held)s of 4 slowed" % _s0(lines, "packstate")[0])),
+    # ST1b Pathfinder: a boss's marked hit waits 0.3 s longer near one; invisible monsters near one are shown
+    dict(name="ST1b Pathfinder: longer boss warning, invisible monsters shown", voc=3, level=100, stay=2,
+         logins=[[(3, "say", "/s0 jump 1254 1056 7"), (1, "say", "/s0 warn"), (1, "say", "/s0 invis"), (4, "say", "/s0 invis check"),
+                  (1, "say", "/s0 final trapper pathfinder"), (1, "say", "/s0 warn"), (1, "say", "/s0 invis"), (4, "say", "/s0 invis check")]],
+         check=lambda lines: ((lambda w, i: (w[1]["ms"] - w[0]["ms"] == 300 and i[1]["invisible"] == 1 and i[3]["invisible"] == 0,
+                                             "warning %s ms -> %s ms as a Pathfinder; an invisible rat after 4 s: still invisible %s, near a Pathfinder %s" % (
+                                                 w[0]["ms"], w[1]["ms"], i[1]["invisible"], i[3]["invisible"])))(_s0(lines, "warn"), _s0(lines, "invis")))),
+    # ST1b Path Trial: the training waves come from the floor that fits the player's level
+    dict(name="ST1b the Path Trial's waves fit a level 40 (Floor 2)", voc=4, level=40, stay=2,
+         logins=[[(3, "say", "/s0 trialfast 30"), (1, "say", "/s0 styleprep 12"), (1, "say", "/s0 jump 2150 1241 7"), (7, "say", "/s0 goto Captain Dorrow"),
+                  (1, "say", "hi"), (2, "npc", "calling"), (2, "npc", "bulwark"), (4, "say", "/s0 pitmonsters"), (1, "say", "/rv floorsreset")]],
+         check=lambda lines: _check_trial_names(lines, F2_NAMES)),
+]
 REVIEW_CASES += STEP0_CASES
 
 

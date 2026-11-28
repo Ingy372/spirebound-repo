@@ -109,8 +109,27 @@ local WAVES = { -- what the training waves are made of (the pit's monsters are o
 	{ "Ruin Sentinel", 2 }, { "Stonehorn Ram", 2 }, { "Road Bandit", 3 }, { "Ruin Archer", 2 }, { "Bandit Captain", 1 }, { "Meadow Wolf", 4 },
 }
 
-local function wave(i, n)
-	local w = WAVES[(n - 1) % #WAVES + 1]
+-- ST1b: Pure: the training waves for a climber of this level: the floor whose level band holds it (gear_data.lua
+-- TRIAL_WAVES: two or three of a camp monster per wave, the floor's elite every fourth), Floor 1's list below that
+function SpireCalling.wavesFor(level)
+	for _, f in ipairs(SpireGearData.TRIAL_WAVES or {}) do
+		if level >= f.lo and (level < f.hi or f == SpireGearData.TRIAL_WAVES[#SpireGearData.TRIAL_WAVES]) then
+			local out = {}
+			for k, name in ipairs(f.camp) do
+				table.insert(out, { name, k % 2 == 1 and 2 or 3 })
+				if k % 3 == 0 then
+					table.insert(out, { f.elite, 1 })
+				end
+			end
+			return out, f.floor
+		end
+	end
+	return WAVES, 1
+end
+
+local function wave(i, n, level)
+	local list = SpireCalling.wavesFor(level or 1)
+	local w = list[(n - 1) % #list + 1]
 	local at = point("proving_pit_" .. i .. "_boss")
 	for _ = 1, w[2] do
 		local m = at and Game.createMonster(w[1], at, true, false)
@@ -219,7 +238,7 @@ function tick.onThink(interval)
 			finish(pid, true)
 		elseif now - t.t >= t.waves * SpireCalling.WAVE_EVERY then
 			t.waves = t.waves + 1
-			wave(t.pit, t.waves)
+			wave(t.pit, t.waves, p:getLevel())
 		end
 	end
 	return true

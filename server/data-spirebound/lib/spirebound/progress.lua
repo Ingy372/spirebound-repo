@@ -24,6 +24,8 @@ function SpireProgress.dealtPure(amount, weaponState, styleView, ctx, trophyBonu
 	return math.floor(amount * mult + 0.5)
 end
 
+SpireProgress.SNARE_SLOW_CHANCE, SpireProgress.SNARE_SLOW_SECONDS = 0.15, 2 -- ST1b: Snareweaver's slowing shots
+
 -- The player behind a damage source (summons count for their master)
 function SpireProgress.owner(creature)
 	if not creature then
@@ -105,6 +107,11 @@ function SpireProgress.onDealt(attacker, target, amount, origin)
 	if crit > 0 and math.random() < crit then
 		out = math.floor(out * (1 + (SpireGearData.CRIT_BONUS or 0.5)) + 0.5)
 		target:getPosition():sendMagicEffect(CONST_ME_CRITICAL_DAMAGE or CONST_ME_EXPLOSIONHIT)
+	end
+	-- ST1b Snareweaver: the bow's shots sometimes slow (a light hold, so monsters' resistance applies: style spec 8.3)
+	if origin == ORIGIN_RANGED and view.final == "snareweaver" and attacker:getId() == player:getId()
+		and SpireSpells and SpireSpells.pin and math.random() < SpireProgress.SNARE_SLOW_CHANCE then
+		SpireSpells.pin(target, SpireProgress.SNARE_SLOW_SECONDS, 0.3, player)
 	end
 	-- Bloodedge (ST1): below half health you hit 10% harder
 	if view.final == "bloodedge" and view.stage >= 3 and player:getHealth() * 2 < player:getMaxHealth() then

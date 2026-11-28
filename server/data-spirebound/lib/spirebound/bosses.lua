@@ -224,6 +224,30 @@ function SpireBoss.playersInArea(nw, se)
 	return list
 end
 
+-- ST1b Pathfinder (style spec 7.6): "0.3 seconds more warning before a boss's big hit" when a Pathfinder stands near
+SpireBoss.PATHFINDER_WARN_MS, SpireBoss.PATHFINDER_RANGE = 300, 8
+function SpireBoss.pathfinderNear(pos)
+	if not pos or not SpireStyle or not SpireStyle.partyDodge then
+		return false
+	end
+	local r = SpireBoss.PATHFINDER_RANGE
+	for _, c in ipairs(Game.getSpectators(pos, false, true, r, r, r, r)) do
+		if SpireStyle.partyDodge(SpireStyle.get(c)) > 0 then
+			return true
+		end
+	end
+	return false
+end
+
+-- Pure-ish: the warning before this marked hit (a Pathfinder near the first tile adds its share)
+function SpireBoss.markWarningMs(tiles, minDmg, maxDmg)
+	local ms = SpireBoss.warningMs(math.max(math.abs(minDmg or 0), math.abs(maxDmg or 0)))
+	if SpireBoss.pathfinderNear(tiles[1]) then
+		ms = ms + SpireBoss.PATHFINDER_WARN_MS
+	end
+	return ms
+end
+
 -- Telegraphed hit: show a warning on the tiles, damage whoever still stands there after the warning (warningMs).
 function SpireBoss.markTiles(bossId, tiles, minDmg, maxDmg)
 	for _, pos in ipairs(tiles) do
@@ -245,7 +269,7 @@ function SpireBoss.markTiles(bossId, tiles, minDmg, maxDmg)
 				end
 			end
 		end
-	end, SpireBoss.warningMs(math.max(math.abs(minDmg or 0), math.abs(maxDmg or 0))))
+	end, SpireBoss.markWarningMs(tiles, minDmg, maxDmg))
 end
 
 function SpireBoss.spawn(name)

@@ -224,11 +224,16 @@ SpireSpells.list = {
 	{ name = "Heart of Cinders", words = "heart of cinders", voc = { A }, level = 1, style = 3, final = "cinderheart", mana = 600, cd = 20, kind = "attack_target", element = COMBAT_FIREDAMAGE, min = 6.0, max = 8.4, base = 60, range = 7, charge = 2000, warn = SpireFx.EMBER_SIGIL, shoot = CONST_ANI_FIRE, cast = CONST_ME_FIREAREA, effect = SpireFx.EMBER_PILLAR },
 	{ name = "Ashen Path", words = "ashen path", voc = { A }, level = 1, style = 3, final = "ashwalker", mana = 300, cd = 14, kind = "trail_dash", tiles = 5, duration = 6, element = COMBAT_FIREDAMAGE, min = 0.8, max = 1.2, base = 10, cast = CONST_ME_ORANGETELEPORT, effect = SpireFx.EMBER_PILLAR },
 	{ name = "Eye of the Tempest", words = "eye of the tempest", voc = { A }, level = 1, style = 3, final = "tempest", mana = 600, cd = 20, kind = "attack_area", area = "target3", element = COMBAT_ENERGYDAMAGE, min = 3.0, max = 4.4, base = 30, delay = 900, warn = SpireFx.EMBER_SIGIL, anim = "rain", cast = CONST_ME_PURPLEENERGY, effect = SpireFx.VIOLET_BOLT },
-	{ name = "Sundering Bolt", words = "sundering bolt", voc = { A }, level = 1, style = 3, final = "spellbreaker", mana = 400, cd = 14, kind = "attack_target", element = COMBAT_ENERGYDAMAGE, min = 3.0, max = 4.4, base = 20, vuln = { pct = 20, duration = 8, jumps = true, spread = { pct = 10, count = 2, range = 3 } }, slow = true, drainMana = 0.5, shoot = CONST_ANI_ENERGYBALL, effect = SpireFx.VOID_PULL },
+	{ name = "Sundering Bolt", words = "sundering bolt", voc = { A }, level = 1, style = 3, final = "spellbreaker", mana = 400, cd = 14, kind = "attack_target", element = COMBAT_ENERGYDAMAGE, min = 3.0, max = 4.4, base = 20, vuln = { pct = 20, duration = 8, jumps = true }, slow = true, drainMana = 0.5, shoot = CONST_ANI_ENERGYBALL, effect = SpireFx.VOID_PULL },
 	{ name = "Second Dawn", words = "second dawn", voc = { M }, level = 1, style = 3, final = "dawnmender", mana = 700, cd = 60, kind = "heal_party", min = 3.4, max = 4.8, base = 80, radius = 6, ward = { pct = 10, duration = 10 }, might = { pct = 10, duration = 10 }, cast = CONST_ME_HOLYAREA, effect = SpireFx.BLOOM },
 	{ name = "Verdant Lash", words = "verdant lash", voc = { M }, level = 1, style = 3, final = "briarmender", mana = 350, cd = 10, kind = "attack_target", element = COMBAT_EARTHDAMAGE, min = 2.4, max = 3.4, base = 20, range = 6, healAlly = 0.6, shoot = CONST_ANI_EARTH, cast = CONST_ME_GREEN_RINGS, effect = SpireFx.LEAF_WARD },
 	{ name = "Worldvine Grasp", words = "worldvine grasp", voc = { M }, level = 1, style = 3, final = "blightcaller", mana = 500, cd = 20, kind = "attack_area", area = "ring3", element = COMBAT_EARTHDAMAGE, min = 3.2, max = 4.6, base = 30, root = 1, poisonGround = { duration = 6, share = 0.15 }, anim = "burst", step = 130, cast = CONST_ME_BIGPLANTS, effect = SpireFx.THORN_BURST },
 	{ name = "Hoarfrost Prison", words = "hoarfrost prison", voc = { M }, level = 1, style = 3, final = "frostwarden", mana = 500, cd = 18, kind = "attack_area", area = "target2", element = COMBAT_ICEDAMAGE, min = 3.0, max = 4.4, base = 25, delay = 900, warn = SpireFx.FROST_SIGIL, anim = "rain", root = 3, cast = CONST_ME_GIANTICE, effect = SpireFx.ICE_SPIRES },
+	-- (new rows go last: a spell's id is 300 + its place in this list)
+	-- ST1b: Snareweaver's net fired from the bow: a short hold on the target (monsters build resistance: style spec 8.3)
+	{ name = "Snare Net", words = "snare net", voc = { R }, level = 1, style = 3, final = "snareweaver", mana = 150, cd = 14, kind = "root", duration = 2, range = 6, shoot = CONST_ANI_SNIPERARROW, cast = CONST_ME_GREEN_RINGS, effect = CONST_ME_ROOTS },
+	-- ST1b: Hex Spread, the Spellbreaker's own area spell: a weaker 10% mark on up to three monsters it catches (style spec 7.5)
+	{ name = "Hex Spread", words = "hex spread", voc = { A }, level = 1, style = 3, final = "spellbreaker", mana = 300, cd = 16, kind = "attack_area", area = "target2", element = COMBAT_ENERGYDAMAGE, min = 1.4, max = 2.2, base = 10, hexMark = { pct = 10, duration = 8, count = 3 }, cast = CONST_ME_PURPLEENERGY, effect = SpireFx.VIOLET_BOLT },
 }
 
 -- Retired in the 2026-11-13 overhaul (docs/design/spells.md, "Retired"): First Aid (each vocation now has its own
@@ -652,6 +657,8 @@ function SpireBuffs.addReduction(creatureId, pct, seconds)
 	end
 	SpireBuffs.reduce[creatureId] = { pct = pct, untilTime = os.time() + seconds }
 end
+
+SpireBuffs.unpushable = SpireBuffs.unpushable or {} -- ST1b Iron Bastion: creature id -> until (os.time)
 
 function SpireBuffs.addMark(creatureId, pct, seconds)
 	SpireBuffs.mark[creatureId] = { pct = pct, untilTime = os.time() + seconds }

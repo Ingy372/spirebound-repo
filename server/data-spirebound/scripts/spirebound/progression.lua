@@ -111,3 +111,36 @@ function login.onLogin(player)
 	return true
 end
 login:register()
+
+-- ST1b Iron Bastion (style spec, Ironwall): while it lasts, nobody can push you
+local push = EventCallback("SpireBastionPush")
+function push.playerOnMoveCreature(player, creature, fromPosition, toPosition)
+	local untilTime = SpireBuffs.unpushable and SpireBuffs.unpushable[creature:getId()]
+	if creature:isPlayer() and creature ~= player and untilTime and untilTime >= os.time() then
+		player:sendCancelMessage(creature:getName() .. " stands firm behind Iron Bastion: you can't push them.")
+		return false
+	end
+	return true
+end
+push:register()
+
+-- ST1b Pathfinder (style spec 7.6): monsters near a Pathfinder can't stay invisible, so the whole party sees them.
+-- (Floor 1 has no invisible monsters or hidden traps yet; anything made invisible is shown.)
+SpireStyle.REVEAL_RANGE = 7
+local reveal = GlobalEvent("SpirePathfinderReveal")
+function reveal.onThink(interval)
+	for _, p in ipairs(Game.getPlayers()) do
+		if SpireStyle.partyDodge(SpireStyle.get(p)) > 0 then
+			local r = SpireStyle.REVEAL_RANGE
+			for _, c in ipairs(Game.getSpectators(p:getPosition(), false, false, r, r, r, r)) do
+				if c:isMonster() and c:getCondition(CONDITION_INVISIBLE) then
+					c:removeCondition(CONDITION_INVISIBLE)
+					c:getPosition():sendMagicEffect(CONST_ME_MAGIC_GREEN)
+				end
+			end
+		end
+	end
+	return true
+end
+reveal:interval(2000)
+reveal:register()

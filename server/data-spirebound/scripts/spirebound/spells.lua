@@ -386,6 +386,9 @@ end
 KINDS.dr_self = function(row, player)
 	SpireBuffs.addReduction(player:getId(), row.pct, row.duration)
 	fx(player:getPosition(), row.effect)
+	if row.taunt then -- ST1b Iron Bastion: nobody can push you while it lasts (scripts/spirebound/progression.lua)
+		SpireBuffs.unpushable[player:getId()] = os.time() + row.duration
+	end
 	if row.taunt then -- ST1 Iron Bastion: every monster close by turns on you
 		for _, c in ipairs(Game.getSpectators(player:getPosition(), false, false, row.taunt, row.taunt, row.taunt, row.taunt)) do
 			if c:isMonster() and not c:getMaster() then
@@ -990,6 +993,30 @@ local function castArea(player, row, combat, var)
 				end
 			end)
 		end
+	end
+	if row.hexMark then -- ST1b Hex Spread (Spellbreaker): a weaker mark on the monsters the area caught, nearest first
+		later(delay + #stages * step + 50, pid, function(caster)
+			local caught = {}
+			for _, stage in ipairs(stages) do
+				for _, t in ipairs(stage) do
+					local tile = Tile(Position(centre.x + t.dx, centre.y + t.dy, centre.z))
+					for _, c in ipairs(tile and tile:getCreatures() or {}) do
+						if wild(c) and c:getHealth() > 0 then
+							caught[#caught + 1] = { c = c, d = math.abs(t.dx) + math.abs(t.dy) }
+						end
+					end
+				end
+			end
+			table.sort(caught, function(a, b) return a.d < b.d end)
+			for k = 1, math.min(row.hexMark.count, #caught) do
+				local c = caught[k].c
+				local m = SpireBuffs.mark[c:getId()]
+				if not (m and m.untilTime >= os.time() and m.pct > row.hexMark.pct) then -- never weaken a Sundering Bolt mark
+					SpireBuffs.addMark(c:getId(), row.hexMark.pct, row.hexMark.duration)
+				end
+				fx(c:getPosition(), CONST_ME_MAGIC_RED)
+			end
+		end)
 	end
 	for i, stage in ipairs(stages) do
 		later(delay + (i - 1) * step, pid, function(caster)
