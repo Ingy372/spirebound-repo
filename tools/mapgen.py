@@ -775,7 +775,8 @@ class Map:
             pads = ", ".join("{ %d, %d, %d }" % p for p in inf.get("portals", []))
             tour = inf.get("tour")
             lua.append(f'\t[{hid}] = {{ tier = "{inf["tier"]}", portals = {{ {pads} }}'
-                       + (f", tour = {{ {tour[0]}, {tour[1]}, {tour[2]} }}" if tour else "") + " },")
+                       + (f", tour = {{ {tour[0]}, {tour[1]}, {tour[2]} }}" if tour else "")
+                       + (", door = {{ {}, {}, {} }}".format(*inf["door"]) if inf.get("door") else "") + " },")
         lua.append("}")
         lua.append("HouseDoors = {")
         for p in sorted(self.house):
@@ -824,6 +825,13 @@ class Map:
                 if self.flags.get(p, 0) & TILE_PZ and col not in ((60, 40, 30),):
                     col = tuple(min(255, c + 40) for c in col)
                 px[x - x0, y - y0] = col
+            # HB5: the housing quarter and Crown Row's gold mansions, each level, at 6 pixels a tile
+            for name, (rx, ry, rw, rh), zs_ in (("housing_quarter", (1232, 1284, 60, 50), (7, 6, 5, 4)),
+                                                ("housing_mansions", (1248, 1246, 36, 22), (7, 6)),
+                                                ("housing_manor_boss_room", (1160, 1008, 25, 23), (11,))):
+                if z in zs_:
+                    part = img.crop((rx - x0, ry - y0, rx - x0 + rw, ry - y0 + rh))
+                    part.resize((rw * 6, rh * 6), Image.NEAREST).save(out / f"{name}_z{z}.png")
             scale = 2
             img = img.resize((img.width * scale, img.height * scale))
             if z == 7:  # one picture per floor on the main level

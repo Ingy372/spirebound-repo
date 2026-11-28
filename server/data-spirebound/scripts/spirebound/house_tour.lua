@@ -48,20 +48,25 @@ local function houseAtDoor(pos)
 end
 SpireTour.houseAtDoor = houseAtDoor
 
--- The engine only lets invited players stand on house tiles, so a visitor is on the unsold house's guest list for the
--- length of the tour (and taken off again; a restart clears the lists of every unsold paid house)
-local function setGuest(h, name, on)
-	local lines = {}
-	for line in (h:getAccessList(GUEST_LIST) or ""):gmatch("[^\n]+") do
-		if line:lower() ~= name:lower() then
-			table.insert(lines, line)
+-- The engine only lets invited players stand on house tiles, and it ignores the guest list of a house nobody owns,
+-- but it does honour "everyone" (*). So while somebody is touring an unsold house its list is "*", and the door guard
+-- below sends anyone who is not on a tour back out with the !tour message. With no visitor left the list is emptied
+-- (a restart empties the lists of every unsold paid house).
+local function touringHouse(hid)
+	for _, v in pairs(SpireTour.visitors) do
+		if v.house == hid then
+			return true
 		end
 	end
-	if on then
-		table.insert(lines, name)
-	end
-	h:setAccessList(GUEST_LIST, table.concat(lines, "\n"))
+	return false
 end
+
+local function setOpen(h)
+	if h:getOwnerGuid() == 0 then
+		h:setAccessList(GUEST_LIST, touringHouse(h:getId()) and "*" or "")
+	end
+end
+SpireTour.setOpen = setOpen
 
 local function price(h)
 	for _, e in ipairs(SpireShop.catalog) do
@@ -84,8 +89,8 @@ function SpireTour.start(player)
 		return false, "This house can't be toured yet."
 	end
 	local back = h:getExitPosition()
-	setGuest(h, player:getName(), true)
 	SpireTour.visitors[player:getId()] = { house = h:getId(), untilTime = os.time() + SpireTour.SECONDS, back = { x = back.x, y = back.y, z = back.z } }
+	setOpen(h)
 	player:teleportTo(Position(t[1], t[2], t[3]))
 	player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
 	return true, string.format("Welcome to %s. You have 5 minutes to look around: the signs say what each feature does. It costs %d %s in the Spire Shop (!shop). Nothing here can be used or taken on a tour.",
@@ -97,8 +102,8 @@ function SpireTour.finish(pid, why)
 	SpireTour.visitors[pid] = nil
 	local p = Player(pid)
 	local h = v and House(v.house)
-	if h and p and h:getOwnerGuid() == 0 then
-		setGuest(h, p:getName(), false)
+	if h then
+		setOpen(h)
 	end
 	if not v or not p then
 		return
@@ -129,6 +134,10 @@ function tick.onThink(interval)
 		local h = House(v.house)
 		if not Player(pid) then
 			SpireTour.visitors[pid] = nil
+			local h = House(v.house)
+			if h then
+				setOpen(h)
+			end
 		elseif not h or h:getOwnerGuid() ~= 0 then
 			SpireTour.finish(pid, "The house has just been sold: your tour is over.")
 		elseif now >= v.untilTime then
@@ -185,3 +194,28 @@ function startup.onStartup()
 	return true
 end
 startup:register()
+
+-- The door guard: while an unsold house stands open for a tour, nobody else walks in. Stepping onto its doorway
+-- without a tour sends you back out with the !tour message (the owner of a sold house never meets it).
+local guard = MoveEvent()
+function guard.onStepIn(creature, item, position, fromPosition)
+	local player = creature:getPlayer()
+	if not player or SpireTour.active(player) or player:getGroup():getAccess() then
+		return true
+	end
+	local tile = Tile(position)
+	local h = tile and tile:getHouse()
+	if not h or h:getOwnerGuid() ~= 0 or not SpireShop.SHOP_HOUSES[h:getName()] then
+		return true
+	end
+	player:teleportTo(h:getExitPosition(), true)
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, h:getName() .. " is for sale. Type !tour to look inside for 5 minutes.")
+	return true
+end
+guard:type("stepin")
+for _, info in pairs(HouseInfo or {}) do
+	if info.door then
+		guard:position(Position(info.door[1], info.door[2], info.door[3]))
+	end
+end
+guard:register()

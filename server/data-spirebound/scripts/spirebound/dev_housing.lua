@@ -3,7 +3,8 @@
 -- loadbotN@localhost test accounts. Each command sets up or reads one thing; the actions themselves (!shop buy,
 -- !portal set, stepping on a pad, !manor recall, !summon, !tour, !house refund, !buyhouse) come from the bot's own
 -- game packets. Results are "[LOADTEST] rv hs..." lines that tools/loadtest.py reads.
---   /hs reset                     free every paid house this account holds, clear its refund/deed, coins 0, bank 0
+--   /hs reset | resetall          free the paid house this account holds (resetall: every paid house), clear its
+--                                 refund/deed, coins 0, bank 0
 --   /hs coins <n> | gold <n>      Spire Coins on the account / gold in the bank
 --   /hs shop on|off               switch the Spire Shop on for the test (it is off until launch)
 --   /hs owngold <hid>             own gold house <hid> (portals unset)
@@ -60,10 +61,20 @@ local function freeTile(h)
 		end
 	end
 	local exit = h:getExitPosition()
+	-- the tile just inside the door: step from the door spot through the doorway
+	for _, d in ipairs({ { 0, 1 }, { 0, -1 }, { 1, 0 }, { -1, 0 } }) do
+		local door = Tile(Position(exit.x + d[1], exit.y + d[2], exit.z))
+		local inner = Tile(Position(exit.x + 2 * d[1], exit.y + 2 * d[2], exit.z))
+		if door and door:getHouse() and door:getHouse():getId() == h:getId() and inner and inner:getHouse()
+			and inner:getHouse():getId() == h:getId() and not inner:getTopCreature() then
+			return inner:getPosition()
+		end
+	end
 	local best = nil
 	for _, t in ipairs(h:getTiles() or {}) do
 		local p = t:getPosition()
-		if p.z == exit.z and t:isWalkable(false, false, false, false, true) and #t:getItems() == 0 then
+		local its = t:getItems()
+		if p.z == exit.z and t:getGround() and (not its or #its == 0) and not t:getTopCreature() then
 			if not best or p:getDistance(exit) < best:getDistance(exit) then
 				best = p
 			end
@@ -83,14 +94,15 @@ function hs.onSay(player, words, param)
 		table.insert(args, a)
 	end
 	local acc = player:getAccountId()
-	if cmd == "reset" then
+	if cmd == "reset" or cmd == "resetall" then -- resetall: also every paid house (only the first case of a run says it)
 		local held = SpirePaid.held(acc)
 		if held then
 			SpirePaid.release(held.house, "test reset")
 		end
-		for _, e in ipairs(SpireShop.catalog) do
-			local rec = e.kind == "house" and SpirePaid.record(e.house)
-			if rec and rec.account == acc then
+		-- resetall: free every paid house a test account (or an earlier run) left owned
+		for _, e in ipairs(cmd == "resetall" and SpireShop.catalog or {}) do
+			local h = e.kind == "house" and SpirePaid.findHouse(e.house)
+			if h and (SpirePaid.record(e.house) or h:getOwnerGuid() ~= 0) then
 				SpirePaid.release(e.house, "test reset")
 			end
 		end
@@ -106,6 +118,7 @@ function hs.onSay(player, words, param)
 		SpireShop.setCoins(player, tonumber(args[1]) or 0)
 		out("hscoins", player, { coins = SpireShop.coinsOf(player) })
 	elseif cmd == "gold" then
+		player:removeMoney(player:getMoney()) -- fees come from the backpack first: keep it all in the bank
 		player:setBankBalance(tonumber(args[1]) or 0)
 		out("hsgold", player, { bank = player:getBankBalance() })
 	elseif cmd == "shop" then
@@ -195,6 +208,7 @@ function hs.onSay(player, words, param)
 		local tp = WorldPoints.temple_hearthgate
 		rec.t["1"] = { x = tp.x, y = tp.y, z = tp.z }
 		SpirePortals.save(h, rec)
+		-- (the engine refuses names with digits on its lists, so this case's character is called "Housing Guest")
 		h:setAccessList(GUEST_LIST, "Somebody One\nSomebody Two\n" .. player:getName())
 		out("hsother", player, { owner = guid, tier = SpirePortals.tierOf(h:getId()) })
 	elseif cmd == "guestrank" then
@@ -231,6 +245,67 @@ function hs.onSay(player, words, param)
 			end
 		end
 		out("hstile", player, { ropes = n })
+	elseif cmd == "why" then -- diagnosis: what the recall / a tour / an invite says
+		local h = args[2] and house(args[2])
+		local ok, msg
+		if args[1] == "recall" then
+			ok, msg = SpireManor.recall(player)
+			msg = (msg or "") .. " gate=" .. tostring(SpireManor.nearGate(player:getPosition())) .. " fight=" .. tostring(SpirePortals.inFight(player))
+				.. " owner=" .. tostring(SpirePaid.isOwner(player, SpireManor.house()))
+		elseif args[1] == "invite" then
+			ok = h:isInvited(player)
+			msg = "guests=" .. (h:getAccessList(GUEST_LIST) or "")
+		end
+		out("hswhy", player, { ok = ok and 1 or 0, msg = (msg or ""):gsub("%s", "_") })
+	elseif cmd == "peace" then -- the bots log in among the rats: let the fight condition run out
+		player:removeCondition(CONDITION_INFIGHT, CONDITIONID_DEFAULT)
+		out("hspeace", player, { fight = SpirePortals.inFight(player) and 1 or 0 })
+	elseif cmd == "exp" then -- diagnosis: does an unowned house honour "*" or a guest list with a stand-in owner?
+		local h = house(args[1])
+		h:setAccessList(GUEST_LIST, "*")
+		local star = h:isInvited(player)
+		h:setAccessList(GUEST_LIST, player:getName())
+		local named = h:isInvited(player)
+		local q = db.storeQuery("SELECT `id` FROM `players` WHERE `name` = 'Climber'")
+		local guid = q and Result.getNumber(q, "id") or 0
+		if q then Result.free(q) end
+		h:setHouseOwner(guid)
+		h:setAccessList(GUEST_LIST, player:getName())
+		local owned = h:isInvited(player)
+		h:setHouseOwner(0)
+		h:setAccessList(GUEST_LIST, "")
+		out("hsexp", player, { star = star and 1 or 0, named = named and 1 or 0, owned = owned and 1 or 0 })
+	elseif cmd == "sign" then -- HB8: does the sign at this point name this character?
+		local pt = WorldPoints[args[1]]
+		local text = ""
+		for _, it in ipairs(Tile(pt) and Tile(pt):getItems() or {}) do
+			text = text .. (it:getAttribute(ITEM_ATTRIBUTE_TEXT) or "")
+		end
+		out("hssign", player, { named = text:find(player:getName(), 1, true) and 1 or 0, len = #text })
+	elseif cmd == "fixtures" then -- HB6: mannequins saved, the Open House length, the dummy on the map
+		local h = house(args[1])
+		local mq = player:kv():scoped("spirebound-mannequins")
+		local rec = kv.scoped("spirebound-openhouse"):get(tostring(h:getId())) or {}
+		local dummy, mailbox, e = 0, 0, h:getExitPosition() -- the estate's exercise dummy, a locked fixture within its walls
+		for dx = -9, 9 do
+			for dy = -9, 9 do
+				local tt = Tile(Position(e.x + dx, e.y + dy, e.z))
+				local it = tt and tt:getItemById(28559)
+				if it and it:getActionId() == SpireManor.FIXTURE_AID then
+					dummy = 1
+				end
+				if tt and tt:getItemById(3501) and tt:getHouse() and tt:getHouse():getId() == h:getId() then
+					mailbox = 1
+				end
+			end
+		end
+		out("hsfixtures", player, { mq3 = mq:get("3") and 1 or 0, mq4 = mq:get("4") and 1 or 0, open = (rec.closesAt or 0) - (rec.opened or 0), dummy = dummy,
+			mailbox = mailbox, stands = SpireHouseTier.of(h).stands, shown = #SpireHouseTier.onStands({ "1", "2", "3", "4", "5", "6", "7", "8" }, SpireHouseTier.of(h).stands) })
+	elseif cmd == "sigil" then
+		local s = player:kv():scoped("spirebound-sigils")
+		s:set(rest, (s:get(rest) or 0) + 1)
+		player:kv():scoped("spirebound-bosslock"):remove("1")
+		out("hssigil", player, { n = s:get(rest) })
 	elseif cmd == "seasonnext" then
 		local s = kv.scoped("spirebound-season")
 		s:set("number", SpireSeason.current() + 1)

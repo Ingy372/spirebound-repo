@@ -174,7 +174,7 @@ def estate(m, hid, name, x0, y0, w, h, z, side, style, storeys, grade, floor_no=
         if (x, y, z) in m.ground and not m.items.get((x, y, z)) and m.house.get((x, y, z)) == hid:
             tour = (x, y, z)
             break
-    m.house_info[hid] = dict(tier=grade, portals=pads, tour=tour, floor=floor_no, top=top, dummy=d)
+    m.house_info[hid] = dict(tier=grade, portals=pads, tour=tour, floor=floor_no, top=top, dummy=d, door=m.houses[hid]["door"])
     return m.houses[hid]["door"]
 
 

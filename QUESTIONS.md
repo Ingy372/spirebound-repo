@@ -8,6 +8,16 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q117. Housing build: where the estates went, and five small rules I had to pick (2026-11-28)
+The housing ladder is built on Floor 1 (DESIGN.md 7.3-7.6). To fit it I made these calls. A yes/no on each is enough:
+- **a. Where:** two Garden Estates where the Spire Gardens were (beside the manor's gate road), a Town Estate on Garden Row, and a Garden, a Town and the Grand Estate along Manor Lane. Manor Lane needed the room, so the **Carriage Station moved** to Southgate Lane (next to the inn). The two gold mansions replaced four houses on Crown Row; the grand one (with Banker Roswyn) is Crownhill Mansion.
+- **b. Only Spire Manor has a fish pond** (your table gave the pond to the manor only). Until now `!pond stock` and `!pond bait` worked in every house; now only in the manor. Anyone can still read a pond's list.
+- **c. Every house keeps its kitchen oven** (your answer to Q111 gave every house one; the new table had kitchens only for estates and the manor).
+- **d. "A ground the guest has unlocked" means "has the level for it"**, the same rule the Waycrystal menu uses, plus a floor the guest has stood on.
+- **e. The boss cooldown a house shares is the private hall's 20-hour lock** (the open world has no per-character cooldown, only the boss's respawn). One house summon or one private-hall kill per boss floor every 20 hours.
+- **Recommendation:** yes to all. Assumed until you answer.
+- Jay's answer:
+
 ### Q116. Housing: the calls I made to finish your design (2026-11-28)
 Your housing decisions from today (a manor on every floor with rising price and features, paid estates, gold mansions, portal counts, paid portal moves) are written up in `docs/superpowers/specs/2026-11-28-housing-design.md`. To make it complete I assumed these. A yes/no on each is enough:
 - **a. Gold houses' one portal can also point to higher floors** (you named estates and manors; you also gave gold houses a free move when a floor opens, which only helps if they can).

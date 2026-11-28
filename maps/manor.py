@@ -232,7 +232,7 @@ def build(m, x0, y0, z):
     door = (x0 + W // 2, y0)
     m.house[(door[0], door[1], z)] = HOUSE_ID
     m.houses[HOUSE_ID] = {"name": "Spire Manor", "town": 1, "rent": 0, "entry": (door[0], door[1] - 1, z), "size": len(tiles) + 1}
-    m.house_info[HOUSE_ID] = dict(tier="manor", portals=pads, tour=(x0 + 10, y0 + 3, z))
+    m.house_info[HOUSE_ID] = dict(tier="manor", portals=pads, tour=(x0 + 10, y0 + 3, z), door=(door[0], door[1], z))
     m.points["spire_manor_plot"] = (x0, y0, z)
     m.points["spire_manor"] = (x0 + 10, y0 + 4, z)
     m.sign(x0 + 9, y0 - 1, z, "Spire Manor. Four floors: a great hall, a private depot and steward, a gallery, a library, "
