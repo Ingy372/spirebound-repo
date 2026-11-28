@@ -375,10 +375,26 @@ bots and lag can't decide them.
 ### 7.2 Guilds
 Founded at the Guild Registrar (gold fee, leader level 30+). Ranks, guild chat, guild bank **(Claude's call)**, recruitment board, wars by consent (6.4).
 
-### 7.3 Houses
-Every town has houses; each new floor's town brings a new district. One house per character **(Claude's call)**. Rent weekly from the bank, 7-day grace before it reverts (items to depot). Reverted houses relist at server save with an announcement (stops bot sniping).
+### 7.3 Houses: the ladder
 
-**House plans (Jay, 2026-11-26: "currently the housing options are boring and all the same. unique housing options with 1 grand mansion house that a player can buy for real money is what i was going for").** No two neighbouring homes are alike: each lot picks one of six plans (`maps/house_plans.py`): one room; two rooms; one room with a back yard; a living room with a side bedroom; two rooms with two beds; a snug single room. Among the cabins and huts stand double-size longhouses and boathouses, and some town houses have an upstairs. Every home has a bed and a few fixed pieces (the engine removes loose furniture from houses: the owner brings the rest), and rent follows floor space, so the cheap and the roomy are both on offer. The one grand house is Spire Manor (7.6). *(Plans and rents: Claude's call, Jay can veto.)*
+Jay, 2026-11-28: *"we should build a tiered house system that gets slightly more expensive but increase in feature and quality as it goes along"*; *"make another paid for house that is still decent for a range of prices from 10$-50 per house. it wouldnt be a spire manor to any degree, but a good sized house varying in 1-3 stories"*; *"regular houses that are big medium and small that are acquired by good old in game cash. there should also be a few mansions that go for in game cash to keep things fair. but they dont have any special features except maybe a bank in the big expensive ones."* Full design: `docs/superpowers/specs/2026-11-28-housing-design.md`.
+
+| Tier | Per town | Paid with | What it is |
+|---|---|---|---|
+| Spire Manor (7.6) | 1 | Spire Coins | The trophy, grander on each floor. |
+| Estate | about 6, three grades | Spire Coins | 1, 2 or 3 storeys, fully furnished, 2 to 4 portals. No manor features. |
+| Gold mansion | 2 or 3 | gold | Big, 2 storeys, no special features; the dearest one has a banker **(Jay)**. |
+| House | the rest | gold | Small, medium or big (the six plans below). |
+
+- **Hearthgate (Floor 1)** **(Claude's call, Jay can veto)**: the manor and six estates stand together in the south-east quarter: two Garden Estates where the Spire Gardens were (facing the East High Road), a Town Estate on Garden Row, and a Garden, a Town and the Grand Estate along Manor Lane (which now runs west over the old Coach Yard; the Carriage Station moved to Southgate Lane). The two gold mansions are on Crown Row. Paid houses are 7 of Hearthgate's 60 homes (about one in nine; the design's cap is one in five).
+- **Estates (Claude's call):** Garden Estate (1 storey, 2 portals, 1,500 coins), Town Estate (2 storeys, 3 portals, 3,000), Grand Estate (3 storeys, 4 portals, 5,000); the same price on every floor. No rent.
+- **Gold prices (Claude's call)** follow each floor's hunting income after supplies (`gold_h - supplies_h`, `tools/balance.py`): small, medium and big houses 4, 8 and 16 hours (Floor 1 keeps 1,000 gold a tile), gold mansion 80 hours (Floor 1: 140,000, rent 10,500 a week), grand gold mansion with the banker 150 hours (260,000, rent 17,500). Weekly rent from the bank, 7-day grace before it reverts (items to depot). Reverted houses relist at server save with an announcement (stops bot sniping).
+- **Owning (Claude's call):** one gold house per character (as before) and one paid house per account, shared by every character on it (the others are made subowners at login). A character may hold both. Paid houses can't be sold or handed to another player (that would be real-money trading): they can only be traded up (pay the difference; the old house goes back on sale) or handed back. **Refund:** within 72 hours of buying, once per account per season, `!house refund` returns every coin.
+- **Seasons (Claude's call):** gold houses reset with the season. A paid house stays with the account: the first character to log in next season gets it back. Everything inside that was not bought in the Spire Shop is wiped with the world (shop furniture comes back in the Store Inbox), so a paid house is never a vault across seasons.
+- **Quiet owners (Claude's call):** if no character on the account logs in for 60 days, the paid house goes back on sale and the account keeps a deed for a free house of the same grade when one is free.
+- **On sale (Claude's call):** each new floor's manor and estates go on sale 24 hours after the floor opens, at an announced hour, fixed price, first come. Unsold ones can be visited with `!tour` (7.6). The boss-killers' head start (7.4) is for gold houses only.
+
+**House plans (Jay, 2026-11-26: "currently the housing options are boring and all the same. unique housing options with 1 grand mansion house that a player can buy for real money is what i was going for").** No two neighbouring homes are alike: each lot picks one of six plans (`maps/house_plans.py`): one room; two rooms; one room with a back yard; a living room with a side bedroom; two rooms with two beds; a snug single room. Among the cabins and huts stand double-size longhouses and boathouses, and some town houses have an upstairs. Every home has a bed and a few fixed pieces (the engine removes loose furniture from houses: the owner brings the rest), and rent follows floor space, so the cheap and the roomy are both on offer. *(Plans and rents: Claude's call, Jay can veto.)*
 
 ### 7.4 Head start
 When a floor boss dies for the first time, the credited players get a 1-hour head start to buy one house each in the new floor's town at the listed price (capped at half the district). Then an announcement opens the rest. *(From the old pack.)*
@@ -387,8 +403,8 @@ When a floor boss dies for the first time, the credited players get a 1-hour hea
 
 | Feature | How it works |
 |---|---|
-| **House Portal** (Jay) | A portal in the house that sends you to coordinates you set. You set it by standing on the spot and using your Portal Key. It can only ever be changed **3 times** per character per season. Can't target boss rooms, secret interiors, Deadzones, or within 20 tiles of a floor boss door. Invited guests can use it **(Claude's call on limits)**. |
-| **Summoning Circle — private boss rooms** (Jay) | An arena room inside larger houses and guild halls. Uses **Boss Sigils** (rare drops from bosses you've killed, plus a few secrets) to summon a private copy of that boss for you and invited players. Max one summon per sigil; loot normal; no world-first credit **(Claude's call)**. |
+| **House Portals** (Jay) | Jay, 2026-11-28: *"all house can get a single teleport ... estates get 2-4 portals, and the manors get 6-9 portals."* *"gold houses get no free relocations. they have to use pay from the start. in the beginning make it a small fee and by change 3-4 it should really start to hurt the pocket. they do get a free relocation upon a new floor opening."* *"i think estates and manors should be able to set their portals to floors above."* Portals: house and gold mansion 1, estates 2/3/4, Spire Manor 6 on Floor 1 (+1 every third floor, 9 on Floor 10). The owner stands on the spot and says `!portal set <n>` (so a portal only points where its owner has stood); the first setting is free. `!portal` inside the house lists them. Moves after that: estates and manors 2 free per portal per season, gold houses none; then paid, 15 minutes, 45 minutes, 3 hours, 8 hours and 15 hours of the floor's hunting income (Floor 1: 550, 1,700, 6,700, 17,900, 33,500 gold), counted per portal and reset each season; the gold is destroyed. Every portal gets one free move when a new floor opens (it doesn't add up). Never boss rooms, secret interiors, Deadzones, Contested ground, labyrinths, the tutorial, party caves, houses or within 20 tiles of a floor boss door; never in a fight. Guests (the first names on the house's guest list) may use the portals: house 2, gold mansion 4, estate 4, manor 10, and only to a floor they have reached. Replaces the old "changed 3 times per character per season". **(Fees, guest limits and bans: Claude's call, Jay can veto.)** |
+| **Summoning Circle: private boss rooms** (Jay) | In gold mansions and estates: spend a **Boss Sigil** (one per credited boss kill) to summon a private copy of that boss in the circle arena for you and your guests. Spire Manor has its own boss room under the house and needs no sigil. Every summon shares the per-character boss lock of the private hall (once per boss floor every 20 hours, the same lock a repeat kill sets), so a house never gives more kills than a diligent free player; it buys a guaranteed, unstolen fight. Loot normal; no world-first credit. **(Claude's call)** |
 | **Fortune Hall — gambling ring** (Jay) | A house license that turns a room into a gambling hall. The host runs games (dice, high-low, duel betting in the house arena). **Gold coins only.** Shop currency and shop items can never be bet (blocked by the server, not just the rules). Max bet per round set by the server; the hall keeps a 5% cut that is destroyed (a gold sink); every bet is logged **(Claude's call on cut and limits)**. |
 | Training Room | House training dummy, same rate as the town dummy. |
 | Trophy Hall | Stands for boss trophies (cosmetic drops). Visitors see who you've beaten. |
@@ -398,22 +414,40 @@ When a floor boss dies for the first time, the credited players get a 1-hour hea
 | Open House **(Claude's idea)** | Owners can open their house to the public for 2 hours; it appears on a list in town. Great for showing off and for gambling nights. |
 | Guild Hall War Room **(Claude's idea)** | Guild halls get a war board showing active wars and a teleport to agreed war arenas. |
 
-### 7.6 Spire Manor (the one grand house)
+### 7.6 Spire Manor and what each tier has
 
-Jay, 2026-11-11: *"pay to obtain only ... at least 3 levels high"*. Jay, 2026-11-26: *"unique housing options with 1 grand mansion house that a player can buy for real money is what i was going for"* and *"it needs to feel premium, and also have features that players would want to pay for, but not be totally game breaking."*
+Jay, 2026-11-11: *"pay to obtain only ... at least 3 levels high"*. Jay, 2026-11-26: *"unique housing options with 1 grand mansion house that a player can buy for real money is what i was going for"* and *"it needs to feel premium, and also have features that players would want to pay for, but not be totally game breaking."* Jay, 2026-11-28: one manor on every floor, Floor 1 *"$50-60"*, Floor 2 *"$75-100"*, and the price *"continues to increase"*.
 
-One house in Hearthgate, sold only in the Spire Shop, one owner at a time, no rent. Everything below is **(Claude's call, Jay can veto)**. The rule every perk follows: **space, comfort, convenience and show; never damage, defence, experience, loot, skill speed, or a way out of a fight.**
+One manor in each floor's town, sold only in the Spire Shop, one account at a time, no rent. Floor 1's is in Hearthgate: 5,500 Spire Coins (assumed 100 coins = $1; Floors 2-10: 8,500, 11,000, 13,500, 16,000, 19,000, 22,000, 26,000, 30,000, 37,500). Everything below is **(Claude's call, Jay can veto)**. The rule every perk follows: **space, comfort, convenience and show; never damage, defence, experience, loot, skill speed, or a way out of a fight.**
 
-- **The house:** four floors, nearly 900 tiles (an ordinary house has about 40). Great hall with a fountain, dining hall and steward's office; a trophy and mannequin gallery, a library and a training hall; a master suite, a lounge and two guest rooms; a roof garden with a fish pond and a telescope. It comes furnished, and the furniture is fixed: it can't be carried off, sold or duplicated.
-- **Only at the manor:**
-  - a private depot (two lockers) and mailbox;
-  - Steward Aldous (the bank) and Housekeeper Mirelle (sells supplies at the Quartermaster's prices, buys loot at Trader Osric's prices), so nothing is cheaper here than in town;
-  - three exercise dummies (the same training as the town's);
-  - 10 mannequins instead of 3; a Fortune Hall license at no cost; Open House for 6 hours twice a day instead of 2 hours once a day;
-  - **the Waystone** on the roof: `!manor travel <floor>` takes the owner and invited guests to the temple of any floor the tower has opened, and `!manor home` calls the owner back from inside any town. Once per character every 30 minutes, never in a fight, and home only from a town, so it can't be used to escape;
-  - the title "Keeper of Spire Manor", kept for good.
-- Every ordinary house feature (7.5) works here too. `!manor` shows the whole list in game.
-- Season resets: the last buyer gets the first 7 days of the next season to buy it back before anyone else (review S-1).
+**What each tier has:**
+
+| Feature | House | Gold mansion | Estate | Spire Manor |
+|---|---|---|---|---|
+| Bed, fixed furniture, storage | yes | yes | fully furnished | fully furnished |
+| Portals (7.5) | 1 | 1 | 2-4 | 6 (Floor 1) |
+| Exercise dummy (town rate) | - | 1 | 1 | 3 |
+| Mannequins | 1 | 3 | 3 | 10 |
+| Trophy stands | 2 | 6 | 6 | the whole gallery |
+| Kitchen oven (cook at home) | yes (Jay, Q111/QA1b) | yes | yes | yes |
+| Garden, fish pond | - | garden | garden | garden and pond |
+| Banker | - | in the dearest only **(Jay)** | - | Steward Aldous (bank) |
+| Supplies and loot NPC (town prices) | - | - | - | Housekeeper Mirelle |
+| Private depot / mailbox | - | - | mailbox | both |
+| Summoning Circle (7.5) | - | with Boss Sigils | with Boss Sigils | own boss room, no sigil |
+| Open House | 2 h once a day | 2 h once a day | 4 h once a day | 6 h twice a day |
+| Fortune Hall license | 8 h of the floor's income in gold | same | same | free |
+| Rent | weekly gold | weekly gold | none | none |
+| `!tour` while unsold | - | - | yes | yes |
+
+(The garden waits for a gardening system: roadmap HB6b.)
+
+- **The Floor 1 manor:** four floors, nearly 900 tiles. Great hall with a fountain, dining hall with its kitchen, the steward's office with a private depot and mailbox; a trophy and mannequin gallery, a library and a training hall with three dummies; a master suite, a lounge and two guest rooms; the roof garden with its fish pond, a telescope and the **portal room** (six portals on a dais); under the house, the manor's own **boss room**. It comes furnished and the furniture is fixed.
+- **Recall:** the manor's owner can say `!manor recall` at any hunting ground's gate and, after 3 seconds standing still and out of a fight, is back on the roof. (This replaces the old Waystone, `!manor travel` and `!manor home`: the portals do that job now.)
+- **The manor grows with its floor:** Floors 1-3 the core set (2-3 add a larger kitchen garden and a guest wing); Floors 4-6 a booked private hunting ground; Floors 7-9 a host hall; Floor 10 a statue of the owner in every town. The private hunting ground gets its own question before it is built.
+- **Show:** the manor's gate sign carries its owner's name; a plaque on Manor Lane lists the estates' owners; the title **"Keeper of Spire Manor"**, kept for good.
+- **`!tour` (Jay, 2026-11-28):** *"when a player walks up to the fence they will be stopped by a message telling them to type !tour. they will be accepted in for a 5 minute window."* For any unsold manor or estate: stepping up to its door tells non-owners to type `!tour`; `!tour` takes them inside for 5 minutes (a sign at each feature says what it does and what the house costs), nothing inside can be used or taken, and they are put back at the door when the time is up or the house sells.
+- Every ordinary house feature (7.5) works in every tier as the table allows. `!manor` and `!house` show the list in game.
 
 ---
 
