@@ -14,7 +14,6 @@ Finished tasks live in `ROADMAP_DONE.md` (move each task there when it is ticked
 
 ## Step 0 — Apply Jay's answers of 2026-11-27 (QUESTIONS.md)
 Each one updates DESIGN.md where it says otherwise, and is tested through the real game path.
-- [ ] **QA1b Cooking stations in player houses** (cut from QA1): QA1 made every camp fire, the Hearth's braziers, the inn's kitchen oven and the Spire Manor's dining-hall oven into cooking stations; ordinary houses have no hearth yet. Give each house (or each house size) a hearth or oven that is a cooking station, through the house builders. Done when: a test character cooks at the station of an ordinary house in the real game.
 - [ ] **QA5 🧑 Weapon qualities instead of six weapon kinds** (Q105: "you can change it to different qualities of weapon, poor, average, etc, to the highest quality"): write a short design first (quality steps from poor to the highest, how each drops or is made, how it sits beside tiers and familiarity, what shop/reward/rare weapons are; Q79 answer folded in), show Jay, then build. Replaces the six kinds in WA3/WA4. Done when: Jay approves the design, and a weapon of each quality is obtained through its real source in an in-game test.
 
 ## Step 1 — The first hour works for a brand-new player

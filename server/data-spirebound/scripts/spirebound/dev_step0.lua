@@ -669,6 +669,43 @@ function s0.onSay(player, words, param)
 		end
 		table.sort(list)
 		out("s0pitmonsters", player, { names = #list > 0 and table.concat(list, ",") or "none", level = player:getLevel() })
+	elseif cmd == "tileinfo" then -- QA1b: a tile's house and items
+		local x, y, z = rest:match("(%d+)%s+(%d+)%s+(%d+)")
+		local t = Tile(Position(tonumber(x), tonumber(y), tonumber(z)))
+		local ids = {}
+		for _, it in ipairs(t and t:getItems() or {}) do
+			table.insert(ids, it:getId())
+		end
+		local h = t and t:getHouse()
+		out("s0tileinfo", player, { house = h and h:getId() or 0, htiles = h and #h:getTiles() or 0, items = #ids > 0 and table.concat(ids, ",") or "none", ground = t and t:getGround() and t:getGround():getId() or 0 })
+	elseif cmd == "houseoven" then -- QA1b: own house n and stand inside next to its oven
+		local h = House(tonumber(rest))
+		local oven, stack, fid = WorldPoints["house_oven_" .. rest], -1, 0
+		local ntiles = 0
+		if oven then
+			local t = Tile(oven)
+			for _, it in ipairs(t and t:getItems() or {}) do
+				if SpireCooking.isFireId(it:getId()) then
+					stack, fid = t:getThingIndex(it), it:getId()
+				end
+			end
+		end
+		if h then
+			h:setHouseOwner(player:getGuid())
+		end
+		if oven then
+			for _, d in ipairs({ { 0, 1 }, { -1, 0 }, { 1, 0 }, { 0, -1 }, { 1, 1 }, { -1, 1 } }) do
+				local p = Position(oven.x + d[1], oven.y + d[2], oven.z)
+				local tt = Tile(p)
+				if tt and tt:getHouse() and tt:isWalkable() then
+					player:teleportTo(p, true)
+					break
+				end
+			end
+		end
+		local p = player:getPosition()
+		out("s0houseoven", player, { fx = oven and oven.x or 0, fy = oven and oven.y or 0, fz = oven and oven.z or 0, id = fid or 0, stack = stack or -1, x = p.x, y = p.y,
+			owner = h and h:getOwnerGuid() == player:getGuid() and 1 or 0, tiles = ntiles })
 	elseif cmd == "cookfire" then -- QA1: stand next to the camp fire of a hunting ground (south of it when free)
 		local camp = WorldPoints["camp_" .. rest]
 		local fire = camp and SpireCooking.fireNear(camp, 4)

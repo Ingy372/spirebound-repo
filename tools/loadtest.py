@@ -951,6 +951,16 @@ STEP0_CASES += [
                   (1, "say", "hi"), (2, "npc", "calling"), (2, "npc", "bulwark"), (4, "say", "/s0 pitmonsters"), (1, "say", "/rv floorsreset")]],
          check=lambda lines: _check_trial_names(lines, F2_NAMES)),
 ]
+STEP0_CASES += [
+    # QA1b: the owner of an ordinary cabin (Wallside Longhouse 30) cooks at its kitchen oven
+    dict(name="QA1b a house owner cooks at the house's oven", voc=4, level=20, stay=2,
+         logins=[[(3, "say", "/s0 houseoven 30"), (1, "say", "/s0 cookgive 3578 4"), (1, "say", "/s0 cookstate 3578 13992"),
+                  (1, "use", "1133 1297 7 2535 1"), (1, "modal", "7501 2 0"), (1, "modal", "7502 1 1"), (1, "modal", "7502 2 0"),
+                  (1, "modal", "7501 1 1"), (1, "say", "/s0 cookstate 3578 13992")]],
+         check=lambda lines: ((lambda h, s: (h["owner"] == 1 and h["id"] == 2535 and s[1]["book"] >= 1 and s[0]["n3578"] - s[1]["n3578"] == 2,
+                                             "owner %s, oven %s at (%s, %s); fish %s -> %s, Cookbook %s, Cooking %s" % (h["owner"], h["id"], h["fx"], h["fy"],
+                                                 s[0]["n3578"], s[1]["n3578"], s[1]["book"], s[1]["level"])))(_s0(lines, "houseoven")[0], _s0(lines, "cookstate")))),
+]
 REVIEW_CASES += STEP0_CASES
 
 

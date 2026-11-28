@@ -93,3 +93,17 @@ SpireTest.add("cooking: the Hearth, the inn's kitchen and the Spire Manor's dini
 	SpireTest.eq(SpireCooking.fireAt(Position(1222, 1302, 7)) ~= nil, true, "the oven behind the inn's bar")
 	SpireTest.eq(SpireCooking.fireAt(Position(1256, 1302, 7)) ~= nil, true, "the oven in the manor's dining hall")
 end)
+
+SpireTest.add("cooking: every house has a cooking station inside (QA1b)", function()
+	-- (the engine fills a house's tile list as its tiles are first touched, so look the ovens up by their map points)
+	local missing = {}
+	for _, h in ipairs(Game.getHouses()) do
+		local p = WorldPoints["house_oven_" .. h:getId()]
+		local t = p and Tile(p)
+		local inside = t and t:getHouse() and t:getHouse():getId() == h:getId()
+		if not (inside and SpireCooking.fireAt(p)) and h:getId() ~= 99 then -- (99: the Spire Manor, its own dining-hall oven)
+			table.insert(missing, h:getName())
+		end
+	end
+	SpireTest.eq(table.concat(missing, ", "), "", "houses with no oven inside")
+end)

@@ -376,6 +376,7 @@ class Map:
         tiles.append((door[0], door[1], z))
         entry = {"s": (door[0], door[1] + 1), "n": (door[0], door[1] - 1), "e": (door[0] + 1, door[1]), "w": (door[0] - 1, door[1])}[door_side]
         self.houses[hid] = {"name": name, "town": town, "rent": rent, "entry": (entry[0], entry[1], z), "size": len(tiles)}
+        self.houses[hid]["rect"], self.houses[hid]["door"] = (x0, y0, w, h, z), (door[0], door[1], z)
 
     def scatter(self, x0, y0, w, h, z, key, density, avoid=None):
         for y in range(y0, y0 + h):
@@ -645,6 +646,32 @@ class Map:
             if add:
                 self.items[(x, y, z)] = [(i, b"") for i in add] + list(here)
 
+    HEARTH_OVEN = 2535       # QA1b: every house gets a kitchen oven, a cooking station (tools/gen_depth.py FIRES)
+    HEARTH_IDS = {1996, 1997, 2002, 2003, 2113, 2535, 2536, 2537, 2538, 2539, 2540, 2541, 2542, 30965}
+
+    def house_hearths(self):
+        """QA1b: an oven in every house built by house_building (a cooking station): in an empty inside corner on the
+        ground storey, never next to the door; else on any empty tile along an inside wall. Returns how many."""
+        made = 0
+        for hid, hs in self.houses.items():
+            if "rect" not in hs:
+                continue
+            x0, y0, w, h, z = hs["rect"]
+            inside = [(x, y, z) for y in range(y0 + 1, y0 + h - 1) for x in range(x0 + 1, x0 + w - 1)]
+            if any(i in self.HEARTH_IDS for p in inside for i, _a in self.items.get(p, [])):
+                continue
+            dx, dy, _dz = hs["door"]
+            corners = [(x0 + 1, y0 + 1, z), (x0 + w - 2, y0 + 1, z), (x0 + 1, y0 + h - 2, z), (x0 + w - 2, y0 + h - 2, z)]
+            edge = [p for p in inside if p[0] in (x0 + 1, x0 + w - 2) or p[1] in (y0 + 1, y0 + h - 2)]
+            for p in corners + edge:
+                if p in self.ground and not self.items.get(p) and max(abs(p[0] - dx), abs(p[1] - dy)) > 1:
+                    self.put(p[0], p[1], z, self.HEARTH_OVEN)
+                    self.points[f"house_oven_{hid}"] = p
+                    made += 1
+                    break
+        self.hearths_made = made
+        return made
+
     def finish(self):
         """Last steps before writing: a roof on every building at ground level (over its top storey), then complete
         every multi-piece object."""
@@ -654,6 +681,7 @@ class Map:
                 if b["z"] == 7 and b.get("roof"):
                     x0, y0, w, h = b["rect"]
                     self.roof(x0, y0, w, h, b["top"], b["roof"])
+            self.house_hearths()
             self.complete_objects()
             self._finished = True
 
