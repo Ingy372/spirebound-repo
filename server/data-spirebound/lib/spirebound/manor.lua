@@ -8,8 +8,6 @@ SpireManor = {
 	MANNEQUINS = 10, -- an ordinary house has 3
 	OPEN_HOUSE_TIME = 6 * 3600, -- an ordinary house: 2 hours
 	OPEN_HOUSE_COOLDOWN = 12 * 3600, -- an ordinary house: 24 hours
-	WAYSTONE_COOLDOWN = 30 * 60, -- one journey by the Waystone per character every half hour
-	WAYSTONE_RADIUS = 3, -- how close to the stone you must stand
 	FIXTURE_AID = 59900, -- the manor's own furniture (maps/manor.py): it can't be moved, taken or sold
 }
 
@@ -30,64 +28,20 @@ function SpireManor.openHouseAllowed(lastOpened, now)
 	return true
 end
 
-local function cooled(lastUse, now)
-	if lastUse and now - lastUse < SpireManor.WAYSTONE_COOLDOWN then
-		return false, math.ceil((SpireManor.WAYSTONE_COOLDOWN - (now - lastUse)) / 60)
-	end
-	return true
-end
-
--- Pure: the Waystone on the manor's roof sends whoever stands by it (the owner and invited guests: nobody else can
--- get up there) to the temple of any OPEN floor's town. a = { nearStone, floor, floorOpen, inFight, lastUse, now }
-function SpireManor.waystoneOut(a)
-	if not a.nearStone then
-		return false, "Stand by the Waystone on Spire Manor's roof."
-	end
-	if not a.floor or a.floor < 1 then
-		return false, "Which floor? Say !manor travel 2 (or any floor the tower has opened)."
-	end
-	if not a.floorOpen then
-		return false, "Floor " .. a.floor .. " is still sealed. The Waystone only reaches floors the tower has opened."
-	end
-	if a.inFight then
-		return false, "The Waystone stays dark while you are in a fight."
-	end
-	local ok, minutes = cooled(a.lastUse, a.now)
-	if not ok then
-		return false, "The Waystone is still gathering light: " .. minutes .. " more minutes."
-	end
-	return true
-end
-
--- Pure: the owner alone can be called home to the manor, and only from inside a town (a safe zone), so it is never
--- an escape. a = { isOwner, inTown, inFight, lastUse, now }
-function SpireManor.recall(a)
-	if not a.isOwner then
-		return false, "Only the Keeper of Spire Manor can be called home by its Waystone."
-	end
-	if not a.inTown then
-		return false, "The Waystone can only call you home from inside a town."
-	end
-	if a.inFight then
-		return false, "The Waystone stays dark while you are in a fight."
-	end
-	local ok, minutes = cooled(a.lastUse, a.now)
-	if not ok then
-		return false, "The Waystone is still gathering light: " .. minutes .. " more minutes."
-	end
-	return true
-end
+-- The Waystone (!manor travel / !manor home) is gone (2026-11-28): the manor's six portals and the recall from a
+-- hunting ground's gate do that job now (lib/spirebound/house_portals.lua).
 
 -- What the manor offers, for the !manor window and the shop page
 function SpireManor.lines()
 	return {
-		"SPIRE MANOR, Hearthgate. One owner. Sold only in the Spire Shop; no rent.",
+		"SPIRE MANOR, Hearthgate. One account at a time. Sold only in the Spire Shop (" .. ((SpireShop.get and SpireShop.get("spire_manor") or {}).price or 5500) .. " coins); no rent.",
 		"",
 		"The house: four floors and nearly 900 tiles (an ordinary house has about 40).",
 		"  1  Great hall with a fountain, dining hall, steward's office",
 		"  2  Trophy and mannequin gallery, library, training hall",
 		"  3  Master suite, lounge, two guest rooms",
-		"  4  Roof garden with a fish pond, a telescope and the Waystone",
+		"  4  Roof garden with a fish pond, a telescope and the portal room (six portals)",
+		"     Below the house: the manor's own boss room",
 		"",
 		"Only at the manor:",
 		"- A private depot (two lockers) and mailbox in the steward's office.",
@@ -96,11 +50,13 @@ function SpireManor.lines()
 		"- " .. SpireManor.MANNEQUINS .. " mannequins for your outfits (other houses: 3).",
 		"- A Fortune Hall license at no cost.",
 		"- Open House for " .. (SpireManor.OPEN_HOUSE_TIME / 3600) .. " hours, twice a day (other houses: 2 hours, once a day).",
-		"- The Waystone: !manor travel <floor> takes you and your guests from the roof to any open floor's town;",
-		"  !manor home calls the owner back from inside any town. Once every " .. (SpireManor.WAYSTONE_COOLDOWN / 60) .. " minutes, never in a fight.",
+		"- Six portals on the roof: point each where you stand with !portal set <1-6> (2 free moves each a season, then a",
+		"  rising fee). Up to 10 guests on your guest list may use them, to floors they have reached.",
+		"- !manor recall at any hunting ground's gate: 3 seconds standing still, out of a fight, and you are home.",
+		"- Your own boss room below the house: !summon <boss> in the manor, no sigil needed (one fight per boss lock).",
 		"- The title \"" .. SpireManor.TITLE .. "\", yours for good.",
 		"",
-		"Everything a house can do works here too: !portal, !summon, !trophies, !pond, !mannequin, !openhouse.",
+		"Everything a house can do works here too: !portal, !summon, !trophies, !pond, !mannequin, !openhouse, !house.",
 		"No experience, damage, defence or loot is sold with it.",
 	}
 end

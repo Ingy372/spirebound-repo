@@ -1,13 +1,9 @@
 -- Houses that do things (DESIGN.md 7.3 - 7.5). Roadmap phase 3.
 SpireHouses = {
 	HEAD_START = 60 * 60, -- credited first-clear players get one hour to buy in the new floor's town
-	PORTAL_CHANGES = 3, -- a house portal destination can only ever be set 3 times (per character per season)
-	PORTAL_BOSS_DISTANCE = 20,
-	SUMMON_MIN_SIZE = 30, -- house tiles needed for a Summoning Circle
 	DICE_MAX_BET = 1000000,
 	DICE_CUT = 0.05, -- the hall keeps 5%, destroyed (gold sink)
-	LICENSE_COST = 250000, -- Fortune Hall license
-	OPEN_HOUSE_TIME = 2 * 3600,
+	OPEN_HOUSE_TIME = 2 * 3600, -- an ordinary house (each tier's own: lib/spirebound/house_tiers.lua)
 	floorTown = { [2] = 3 }, -- floor -> town id whose district opens with it
 }
 
@@ -48,29 +44,24 @@ function SpireHouses.noteHeadStartSale(townId)
 	end
 end
 
--- House portal ----------------------------------------------------------
--- Pure: is this a legal portal target? zone = PvP zone tier; nearBoss = within PORTAL_BOSS_DISTANCE of a boss room
-function SpireHouses.portalTargetAllowed(zone, nearBoss, isSecretTile, isHouseTile, inLabyrinth)
-	if zone == "bossroom" or zone == "deadzone" or zone == "contested" then
-		return false, "The portal can't reach boss rooms, Contested ground or Deadzones."
-	end
-	if inLabyrinth then -- R16: no skipping a labyrinth
-		return false, "The portal can't reach into a labyrinth."
-	end
-	if nearBoss then
-		return false, "Too close to a floor boss."
-	end
-	if isSecretTile then
-		return false, "Secrets can't be portal targets."
-	end
-	if isHouseTile then
-		return false, "Choose a spot outside of houses."
+-- House portals: lib/spirebound/house_portals.lua (one system for every tier, 2026-11-28)
+
+-- Summoning Circle: every summon shares the per-character boss lock of the private hall (DESIGN.md 7.5)
+function SpireHouses.circleLockCheck(lockedAt, now)
+	if lockedAt and now - lockedAt < SpireBoss.LOCKOUT then
+		local h = math.ceil((SpireBoss.LOCKOUT - (now - lockedAt)) / 3600)
+		return false, "You fought this floor's boss privately less than 20 hours ago (" .. h .. " h left). A house never gives more kills than the open world."
 	end
 	return true
 end
 
-function SpireHouses.portalChangesLeft(used)
-	return math.max(0, SpireHouses.PORTAL_CHANGES - (used or 0))
+-- Fortune Hall license: 8 hours of the floor's income (house_ladder.lua); free in Spire Manor
+function SpireHouses.licenseCost(house)
+	if SpireHouseTier.of(house).freeLicense then
+		return 0
+	end
+	local floor = SpirePortals.floorAt(house:getExitPosition())
+	return SpireLadder.LICENSE[floor] or SpireLadder.LICENSE[1]
 end
 
 -- Open House (R16): the owner's real guest list is kept and put back, even across a restart; once a day per house
@@ -225,4 +216,16 @@ end
 function SpireHouses.priceFor(enginePrice, floor)
 	local per = (SpireHouses.PRICE_PER_TILE or {})[floor] or 1000
 	return math.floor(enginePrice / 1000 * per + 0.5)
+end
+
+-- The gold price of a house: gold mansions from the housing ladder (house_ladder.lua), every other gold house by its
+-- tiles (Floor 1: 1,000 a tile). DESIGN.md 7.3.
+function SpireHouses.housePrice(house)
+	local floor = SpireHouses.floorOfTown(house:getTown():getId())
+	local tier = SpirePortals.tierOf(house:getId())
+	local grade = (SpireLadder.GRADES[floor] or SpireLadder.GRADES[1])[tier]
+	if (tier == "mansion" or tier == "grand_mansion") and grade then
+		return grade.buy
+	end
+	return SpireHouses.priceFor(house:getPrice(), floor)
 end

@@ -23,11 +23,11 @@ SpireTest.add("houses: Open House keeps the real guest list, survives a restart 
 end)
 
 SpireTest.add("houses: the portal can't reach labyrinths or Contested ground", function()
-	SpireTest.eq((SpireHouses.portalTargetAllowed("contested", false, false, false, false)), false, "no Contested ground")
+	SpireTest.eq((SpirePortals.targetAllowed({ zone = "contested" })), false, "no Contested ground")
 	local lab = WorldPoints.lab1_up
 	SpireTest.eq(SpireHouses.inLabyrinth(Position(lab.x + 5, lab.y + 5, lab.z), { lab }), true, "a spot in the labyrinth is seen as one")
-	SpireTest.eq((SpireHouses.portalTargetAllowed("open", false, false, false, true)), false, "no labyrinths")
-	SpireTest.eq((SpireHouses.portalTargetAllowed("open", false, false, false, false)), true, "open ground is fine")
+	SpireTest.eq((SpirePortals.targetAllowed({ zone = "open", labyrinth = true })), false, "no labyrinths")
+	SpireTest.eq((SpirePortals.targetAllowed({ zone = "open" })), true, "open ground is fine")
 end)
 
 SpireTest.add("houses: the Summoning Circle opens onto a private arena with a way home", function()

@@ -42,9 +42,12 @@ function buyHouse.onSay(player, words, param)
 		return true
 	end
 
-	if player:getHouse() then
-		player:sendCancelMessage("You are already the owner of a house.")
-		return true
+	-- one gold house per character; the account's paid house (estate or manor) does not count (DESIGN.md 7.3)
+	for _, h in ipairs(Game.getHouses()) do
+		if h:getOwnerGuid() == player:getGuid() and not SpireShop.SHOP_HOUSES[h:getName()] then
+			player:sendCancelMessage("You already own " .. h:getName() .. ": a character can own one gold house.")
+			return true
+		end
 	end
 
 	if house:hasItemOnTile() then
@@ -60,7 +63,7 @@ function buyHouse.onSay(player, words, param)
 		return true
 	end
 
-	local price = SpireHouses.priceFor(house:getPrice(), SpireHouses.floorOfTown(townId)) -- R10c: dearer on higher floors
+	local price = SpireHouses.housePrice(house) -- R10c: dearer on higher floors; gold mansions from the housing ladder
 	if not player:removeMoneyBank(price) then
 		player:sendCancelMessage("You do not have enough money.")
 		return true

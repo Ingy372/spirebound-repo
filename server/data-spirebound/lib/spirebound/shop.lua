@@ -49,23 +49,8 @@ for _, e in ipairs(SpireShop.catalog) do
 	end
 end
 
--- Pure: may this player take this shop house? owner guid of the house (0 = free), does the player own a house already,
--- and (review S-1) the Manor's first refusal: last = { account, season } of its last buyer, or nil.
-SpireShop.MANOR_REFUSAL_DAYS = 7
-function SpireShop.houseAvailable(ownerGuid, playerHasHouse, accountId, last, season, seasonStartedAt, now)
-	if (ownerGuid or 0) ~= 0 then
-		return false, "Spire Manor already has an owner this season."
-	end
-	if playerHasHouse then
-		return false, "Leave your current house first: a climber can own one house."
-	end
-	if last and accountId and last.account ~= accountId and (last.season or 0) < (season or 0)
-		and (now or 0) < (seasonStartedAt or 0) + SpireShop.MANOR_REFUSAL_DAYS * 86400 then
-		return false, "Spire Manor is held for last season's owner for the first " .. SpireShop.MANOR_REFUSAL_DAYS
-			.. " days of the season."
-	end
-	return true
-end
+-- Who may take a shop house, trade-ups, refunds and keeping it across seasons: lib/spirebound/paid_houses.lua
+-- (replaces the manor's old 7-day first refusal: a paid house now simply stays with its account).
 
 -- Review S-1: a season wipe deletes characters, so takeable shop items (furniture, decorations) would be lost with
 -- them. Each purchase is counted on the ACCOUNT (kept by the wipe); the first character to log in in a new season gets
@@ -153,15 +138,6 @@ end
 
 function SpireShop.markDelivered(player)
 	scope(player):set("deliveredSeason", SpireSeason.current())
-end
-
--- The Manor's last buyer (kept across seasons: not in season_wipe.sql's list)
-function SpireShop.manorLast()
-	return kv.scoped("spirebound-shop-manor"):get("last")
-end
-
-function SpireShop.setManorLast(accountId)
-	kv.scoped("spirebound-shop-manor"):set("last", { account = accountId, season = SpireSeason.current() })
 end
 
 function SpireShop.isGold(itemId)

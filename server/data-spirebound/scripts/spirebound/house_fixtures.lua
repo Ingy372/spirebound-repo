@@ -16,7 +16,7 @@ local function ownerKv(house)
 end
 
 local function isOwner(player, house)
-	return house:getOwnerGuid() == player:getGuid()
+	return SpirePaid.isOwner(player, house) -- a paid house: any character of the owning account
 end
 
 local trophies = TalkAction("!trophies")
@@ -26,7 +26,8 @@ function trophies.onSay(player, words, param)
 		player:sendCancelMessage("Stand inside a house to see its Trophy Hall.")
 		return false
 	end
-	local lines = SpireHouses.trophyLines(SpireHouses.trophiesOf(house:getOwnerGuid()))
+	-- each tier has so many trophy stands (DESIGN.md 7.6): a house 2, mansions and estates 6, the manor a whole gallery
+	local lines = SpireHouseTier.onStands(SpireHouses.trophyLines(SpireHouses.trophiesOf(house:getOwnerGuid())), SpireHouseTier.of(house).stands)
 	player:showTextDialog(2821, "Trophy Hall of " .. house:getName() .. "\n\n" .. (#lines > 0 and table.concat(lines, "\n") or "No bosses beaten yet."))
 	return false
 end
@@ -52,7 +53,7 @@ function mannequin.onSay(player, words, param)
 	end
 	local action, slot = param:lower():match("(%a+)%s*(%d*)")
 	slot = tonumber(slot) or 1
-	local slots = SpireManor.mannequinSlots(SpireManor.is(house), SpireHouses.MANNEQUIN_SLOTS) -- Spire Manor holds 10
+	local slots = SpireHouseTier.of(house).mannequins -- DESIGN.md 7.6: a house 1, mansions and estates 3, the manor 10
 	if slot < 1 or slot > slots then
 		player:sendCancelMessage("Mannequins 1 to " .. slots .. ".")
 		return false
@@ -94,6 +95,10 @@ function pond.onSay(player, words, param)
 	local store = ownerKv(house):scoped("spirebound-pond")
 	local stocked = store:get("fish") or {}
 	local p = param:lower()
+	if (p == "stock" or p == "bait") and not SpireHouseTier.of(house).pond then
+		player:sendCancelMessage("This house has no fish pond. (Spire Manor has one on its roof garden.)")
+		return false
+	end
 	if p == "stock" then
 		if not isOwner(player, house) then
 			player:sendCancelMessage("Only the owner stocks the pond.")

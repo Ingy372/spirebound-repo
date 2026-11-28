@@ -18,11 +18,6 @@ function SpireShop.giveStarterSet(player)
 end
 
 local function deliver(player, e)
-	if e.kind == "house" then
-		local h = findHouse(e.house)
-		h:setHouseOwner(player:getGuid())
-		return
-	end
 	if e.kind == "gear" then
 		SpireShop.giveStarterSet(player)
 	elseif e.kind == "outfit" then
@@ -32,6 +27,30 @@ local function deliver(player, e)
 	else
 		SpireGive.reward(player, e.item, 1) -- never onto the floor
 	end
+end
+
+-- Buy (or trade up to) a paid house for the player's account. Returns ok, why. Also used by the tests.
+function SpireShop.buyHouse(player, e)
+	local h = findHouse(e.house)
+	if not h then
+		return false, "That house is not on this map."
+	end
+	local acc = player:getAccountId()
+	local held = SpirePaid.held(acc)
+	local coins = SpireShop.coinsOf(player)
+	local ok, why, cost, how = SpirePaid.buyCheck({ taken = h:getOwnerGuid() ~= 0 or SpirePaid.record(e.house) ~= nil,
+		price = e.price, grade = e.grade, held = held, deed = SpirePaid.accountKv(acc):get("deed"), coins = coins })
+	if not ok then
+		return false, why
+	end
+	SpireShop.setCoins(player, coins - cost)
+	SpirePaid.grant(player, h, e, cost, how)
+	SpireSave.now("shop house purchase")
+	logger.info("[Spirebound] shop: {} took {} ({}) for {}", player:getName(), e.id, how, cost)
+	local said = ({ new = "You bought ", tradeup = "You traded up to ", deed = "Your deed buys you " })[how]
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, said .. e.house .. (cost > 0 and (" for " .. cost .. " " .. SpireShop.CURRENCY) or "")
+		.. ". It belongs to your account: every character on it can live there. Say !house inside to see what it can do.")
+	return true
 end
 
 local login = CreatureEvent("SpireShopLogin")
@@ -86,16 +105,15 @@ function cmd.onSay(player, words, param)
 	if buy then
 		local e = SpireShop.get(buy)
 		local coins = SpireShop.coinsOf(player)
-		local ok, why = SpireShop.canBuy(coins, e)
-		if ok and e.kind == "house" then
-			local h = findHouse(e.house)
-			if not h then
-				ok, why = false, "That house is not on this map."
-			else
-				ok, why = SpireShop.houseAvailable(h:getOwnerGuid(), player:getHouse() ~= nil, player:getAccountId(),
-					SpireShop.manorLast(), SpireSeason.current(), kv.scoped("spirebound-season"):get("startedAt") or 0, os.time())
+		if e and e.kind == "house" then
+			-- paid houses (DESIGN.md 7.3): one per account, trade up for the difference, a deed buys one of its grade
+			local ok, why = SpireShop.buyHouse(player, e)
+			if not ok then
+				player:sendCancelMessage(why)
 			end
+			return false
 		end
+		local ok, why = SpireShop.canBuy(coins, e)
 		if not ok then
 			player:sendCancelMessage(why)
 			return false
@@ -107,8 +125,6 @@ function cmd.onSay(player, words, param)
 			SpireShop.owned(player):set(e.id, os.time())
 		elseif SpireShop.REDELIVER[e.kind] then
 			SpireShop.noteBought(player, e.id) -- review S-1: it comes back next season
-		elseif e.kind == "house" then
-			SpireShop.setManorLast(player:getAccountId())
 		end
 		logger.info("[Spirebound] shop: {} bought {} for {}", player:getName(), e.id, e.price)
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You bought " .. e.name .. ".")

@@ -1,82 +1,19 @@
 -- House commands (DESIGN.md 7.5). Plain chat commands so they work in any client:
 --   !buyhouse                      (face a free house's doorway)        -- core override with the head-start rule
---   !portal set / !portal          set your house portal spot (3 times ever) / travel there from inside your house
---   !summon <boss name>            Summoning Circle: spend a Boss Sigil inside a house of 30+ tiles
+--   (house portals: scripts/spirebound/house_portals.lua)
+--   !summon <boss name>            Summoning Circle: gold mansions and estates spend a Boss Sigil; Spire Manor needs none
 --   !dice <amount> <high|low>      bet against the owner of a licensed Fortune Hall you're standing in
 --   !fortune license               buy a Fortune Hall license for your house
---   !openhouse                     open your house to everyone for 2 hours
+--   !openhouse                     open your house to everyone (2, 4 or 6 hours by tier, DESIGN.md 7.6)
 
 local function inOwnHouse(player)
 	local tile = Tile(player:getPosition())
 	local house = tile and tile:getHouse()
-	if house and house:getOwnerGuid() == player:getGuid() then
+	if house and SpirePaid.isOwner(player, house) then
 		return house
 	end
 	return nil
 end
-
-local function nearBossRoom(pos)
-	for name, p in pairs(WorldPoints) do
-		if (name:find("^boss_room") or name == "pass_arena") and p.z == pos.z and pos:getDistance(p) <= SpireHouses.PORTAL_BOSS_DISTANCE then
-			return true
-		end
-	end
-	return false
-end
-
--- !portal ----------------------------------------------------------------
-local portal = TalkAction("!portal")
-function portal.onSay(player, words, param)
-	local s = player:kv():scoped("spirebound-house")
-	if param:lower():find("set") then
-		local used = s:get("portalChanges") or 0
-		if SpireHouses.portalChangesLeft(used) <= 0 then
-			player:sendCancelMessage("Your portal key is worn out. It can only be set " .. SpireHouses.PORTAL_CHANGES .. " times.")
-			return false
-		end
-		local pos = player:getPosition()
-		local tile = Tile(pos)
-		local isSecret = SpireSecrets.byPos[pos.x .. ":" .. pos.y .. ":" .. pos.z] ~= nil
-		local labs = {}
-		for name, p in pairs(WorldPoints) do
-			if name:find("lab%d_") then
-				table.insert(labs, p)
-			end
-		end
-		local ok, why = SpireHouses.portalTargetAllowed(SpirePvP.zoneAt(pos), nearBossRoom(pos), isSecret, tile and tile:getHouse() ~= nil,
-			SpireHouses.inLabyrinth(pos, labs))
-		if not ok then
-			player:sendCancelMessage(why)
-			return false
-		end
-		s:set("portalChanges", used + 1)
-		s:set("portal", { x = pos.x, y = pos.y, z = pos.z })
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Portal set here. %d change(s) left, ever.", SpireHouses.portalChangesLeft(used + 1)))
-		pos:sendMagicEffect(CONST_ME_TELEPORT)
-		return false
-	end
-	if not inOwnHouse(player) then
-		player:sendCancelMessage("Use the portal from inside your own house.")
-		return false
-	end
-	local dest = s:get("portal")
-	if not dest then
-		player:sendCancelMessage("Set a destination first: stand there and say !portal set")
-		return false
-	end
-	if player:isPzLocked() then
-		player:sendCancelMessage("You can't use the portal right after a fight.")
-		return false
-	end
-	local to = Position(dest.x, dest.y, dest.z)
-	player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
-	player:teleportTo(to)
-	to:sendMagicEffect(CONST_ME_TELEPORT)
-	return false
-end
-portal:separator(" ")
-portal:groupType("normal")
-portal:register()
 
 -- !summon ----------------------------------------------------------------
 local summon = TalkAction("!summon")
@@ -86,8 +23,9 @@ function summon.onSay(player, words, param)
 		player:sendCancelMessage("The Summoning Circle only works inside your own house.")
 		return false
 	end
-	if #house:getTiles() < SpireHouses.SUMMON_MIN_SIZE then
-		player:sendCancelMessage("Your house is too small for a Summoning Circle (" .. SpireHouses.SUMMON_MIN_SIZE .. " tiles needed).")
+	local tierDef = SpireHouseTier.of(house)
+	if not tierDef.circle then
+		player:sendCancelMessage("Only gold mansions, estates and Spire Manor have a Summoning Circle.")
 		return false
 	end
 	local name = param:gsub("^%s+", ""):gsub("%s+$", "")
@@ -103,18 +41,34 @@ function summon.onSay(player, words, param)
 	end
 	local sigils = player:kv():scoped("spirebound-sigils")
 	local have = sigils:get(name) or 0
-	if have <= 0 then
+	local own = tierDef.circle == "own" -- Spire Manor: its own boss room, no sigil
+	if not own and have <= 0 then
 		player:sendCancelMessage("You have no " .. name .. " sigil. Sigils come from defeating bosses.")
 		return false
 	end
+	-- the fairness rule: every summon shares the per-character boss lock (the private hall's 20 hours), so a house never
+	-- gives more kills than a diligent free player
+	local lock = player:kv():scoped("spirebound-bosslock")
+	local floorKey = tostring(def.floor or 1)
+	local ok, why = SpireHouses.circleLockCheck(lock:get(floorKey), os.time())
+	if not ok then
+		player:sendCancelMessage(why)
+		return false
+	end
 	-- R16: a fight can't happen inside a safe house, so the circle opens onto a small private arena
-	local spot = WorldPoints.summon_circle
-	if not spot then
+	local spot = own and WorldPoints.manor_boss_room or WorldPoints.summon_circle
+	local entry = own and WorldPoints.manor_boss_entry or WorldPoints.summon_circle_entry
+	if not spot or not entry then
 		player:sendCancelMessage("The Summoning Circle is not ready.")
 		return false
 	end
-	if SpireHouses.circleBusy and Creature(SpireHouses.circleBusy) then
-		player:sendCancelMessage("Someone else's summoned boss is still in the circle arena. Try again soon.")
+	local busyKey = own and "manor" or "circle"
+	SpireHouses.circleBusy = SpireHouses.circleBusy or {}
+	if type(SpireHouses.circleBusy) ~= "table" then
+		SpireHouses.circleBusy = {}
+	end
+	if SpireHouses.circleBusy[busyKey] and Creature(SpireHouses.circleBusy[busyKey]) then
+		player:sendCancelMessage("A summoned boss is still in the arena. Try again soon.")
 		return false
 	end
 	local m = Game.createMonster(name, spot, true, true)
@@ -123,9 +77,12 @@ function summon.onSay(player, words, param)
 		return false
 	end
 	-- a private copy: no first-clear credit (it never gets a fight record), normal loot
-	sigils:set(name, have - 1)
-	SpireHouses.circleBusy = m:getId()
-	player:teleportTo(WorldPoints.summon_circle_entry)
+	if not own then
+		sigils:set(name, have - 1)
+	end
+	lock:set(floorKey, os.time())
+	SpireHouses.circleBusy[busyKey] = m:getId()
+	player:teleportTo(entry)
 	player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
 	m:say("You summoned me? Foolish.", TALKTYPE_MONSTER_YELL)
 	logger.info("[Spirebound] {} summoned {} in house {}", player:getName(), name, house:getName())
@@ -149,9 +106,10 @@ function fortune.onSay(player, words, param)
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Your house is already a Fortune Hall.")
 		return false
 	end
-	-- Spire Manor comes with its license (lib/spirebound/manor.lua)
-	if not SpireManor.is(house) and not player:removeMoneyBank(SpireHouses.LICENSE_COST) then
-		player:sendCancelMessage("A Fortune Hall license costs " .. SpireHouses.LICENSE_COST .. " gold.")
+	-- Spire Manor comes with its license (DESIGN.md 7.6); everywhere else it costs 8 hours of the floor's income
+	local cost = SpireHouses.licenseCost(house)
+	if cost > 0 and not player:removeMoneyBank(cost) then
+		player:sendCancelMessage("A Fortune Hall license costs " .. cost .. " gold here.")
 		return false
 	end
 	hk:set(key, player:getGuid())
@@ -244,14 +202,9 @@ function openhouse.onSay(player, words, param)
 	local store = kv.scoped("spirebound-openhouse")
 	local key = tostring(house:getId())
 	local rec = store:get(key) or {}
-	local manor = SpireManor.is(house) -- Spire Manor: open for 6 hours, twice a day
-	local ok, hours
-	if manor then
-		ok, hours = SpireManor.openHouseAllowed(rec.opened, os.time())
-	else
-		ok, hours = SpireHouses.openHouseAllowed(rec.opened, os.time())
-	end
-	local openFor = manor and SpireManor.OPEN_HOUSE_TIME or SpireHouses.OPEN_HOUSE_TIME
+	local tier = SpirePortals.tierOf(house:getId()) -- DESIGN.md 7.6: 2 hours a day, estates 4, the manor 6 twice a day
+	local ok, hours = SpireHouseTier.openAllowed(tier, rec.opened, os.time())
+	local openFor = SpireHouseTier.get(tier).open * 3600
 	if not ok then
 		player:sendCancelMessage("Your house was open recently. You can open it again in " .. hours .. " hours.")
 		return false

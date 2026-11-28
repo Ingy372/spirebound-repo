@@ -174,6 +174,8 @@ class Bot:
                         iid, tier, amount, price = (int(v) for v in text.split())
                         self.send(bytes([0xF6, 1]) + struct.pack("<H", iid) + (bytes([tier]) if tier >= 0 else b"")
                                   + struct.pack("<HQB", amount, price, 0))
+                    elif kind == "walk":              # one step: "n", "e", "s" or "w" (as an arrow key does)
+                        self.send(bytes([{"n": 0x65, "e": 0x66, "s": 0x67, "w": 0x68}[text.strip()]]))
                     elif kind == "accept":            # accept the open trade
                         self.send(b"\x7f")
                     elif kind == "invite":            # invite a player into your party: "playerid"

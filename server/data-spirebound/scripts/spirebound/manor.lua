@@ -1,7 +1,7 @@
 -- Spire Manor in the game (rules: lib/spirebound/manor.lua; map: maps/manor.py).
 --   !manor                 what the manor offers
---   !manor travel <floor>  by the Waystone on the roof: to that open floor's town (owner and guests)
---   !manor home            the owner, from inside any town: back to the Waystone
+--   !manor recall          the owner (any character of the owning account), at a hunting ground's gate: home to the
+--                          portal room after 3 seconds standing still, never in a fight
 
 local function manorHouse()
 	for _, h in ipairs(Game.getHouses()) do
@@ -27,62 +27,69 @@ function SpireManor.ownerName(house)
 	return name
 end
 
-local function inFight(player)
-	return player:isPzLocked() or player:getCondition(CONDITION_INFIGHT, CONDITIONID_DEFAULT) ~= nil
-end
-
-local function templeOf(floor)
-	return floor == 1 and WorldPoints.temple_hearthgate or WorldPoints["f" .. floor .. "_temple"]
-end
-
-local function journey(player, to)
-	player:kv():scoped("spirebound"):set("manorWaystone", os.time())
-	player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
-	player:teleportTo(Position(to.x, to.y, to.z))
-	player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
-end
-
--- Used by the command and by the tests (a real character, the real map)
-function SpireManor.travel(player, floor)
-	local stone, pos = WorldPoints.manor_waystone, player:getPosition()
-	local near = stone ~= nil and pos.z == stone.z and pos:getDistance(stone) <= SpireManor.WAYSTONE_RADIUS
-	local ok, why = SpireManor.waystoneOut({ nearStone = near, floor = floor, floorOpen = floor ~= nil and floor >= 1 and Floors.isOpen(floor) and templeOf(floor) ~= nil,
-		inFight = inFight(player), lastUse = player:kv():scoped("spirebound"):get("manorWaystone"), now = os.time() })
-	if not ok then
-		return false, why
+local function nearGate(pos)
+	for name, p in pairs(WorldPoints) do
+		if name:find("^gate_") and p.z == pos.z and pos:getDistance(p) <= SpirePortals.GATE_RADIUS then
+			return true
+		end
 	end
-	journey(player, templeOf(floor))
-	return true, "The Waystone carries you to " .. (Floors.names[floor] or ("Floor " .. floor)) .. "."
+	return false
 end
+SpireManor.nearGate = nearGate
 
-function SpireManor.home(player)
+SpireManor.recalling = {} -- player id -> true while the 3 seconds run
+
+-- Used by the command and the tests (a real character, the real map). Returns ok, message (the trip itself happens
+-- after RECALL_SECONDS if the player stood still and stayed out of a fight).
+function SpireManor.recall(player)
 	local house = manorHouse()
-	local ok, why = SpireManor.recall({ isOwner = house ~= nil and house:getOwnerGuid() == player:getGuid(),
-		inTown = SpirePvP.zoneAt(player:getPosition()) == "town", inFight = inFight(player),
-		lastUse = player:kv():scoped("spirebound"):get("manorWaystone"), now = os.time() })
+	local a = { isOwner = SpirePaid.isOwner(player, house), nearGate = nearGate(player:getPosition()), inFight = SpirePortals.inFight(player), moved = false }
+	local ok, why = SpirePortals.recallCheck(a)
 	if not ok then
 		return false, why
 	end
-	journey(player, WorldPoints.manor_waystone)
-	return true, "The Waystone calls you home."
+	local pid, from = player:getId(), player:getPosition()
+	SpireManor.recalling[pid] = true
+	from:sendMagicEffect(CONST_ME_MAGIC_BLUE)
+	addEvent(function()
+		SpireManor.recalling[pid] = nil
+		local p = Player(pid)
+		if not p then
+			return
+		end
+		local pos = p:getPosition()
+		a.moved = pos.x ~= from.x or pos.y ~= from.y or pos.z ~= from.z
+		a.inFight = SpirePortals.inFight(p)
+		local ok2, why2 = SpirePortals.recallCheck(a)
+		if not ok2 then
+			p:sendCancelMessage(why2)
+			return
+		end
+		local to = WorldPoints.manor_portal_room
+		pos:sendMagicEffect(CONST_ME_TELEPORT)
+		p:teleportTo(Position(to.x, to.y, to.z))
+		p:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
+		p:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Spire Manor calls you home.")
+	end, SpirePortals.RECALL_SECONDS * 1000)
+	return true, "Stand still: Spire Manor calls you home in " .. SpirePortals.RECALL_SECONDS .. " seconds."
 end
 
 local cmd = TalkAction("!manor")
 function cmd.onSay(player, words, param)
 	local p = (param or ""):lower()
-	local floor = p:match("^%s*travel%s+(%d+)")
-	if p:match("^%s*travel") then
-		local _ok, text = SpireManor.travel(player, tonumber(floor))
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, text)
-	elseif p:match("^%s*home") then
-		local _ok, text = SpireManor.home(player)
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, text)
+	if p:match("^%s*recall") then
+		local ok, text = SpireManor.recall(player)
+		if ok then
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, text)
+		else
+			player:sendCancelMessage(text)
+		end
 	else
 		local house = manorHouse()
 		local owner = house and house:getOwnerGuid() ~= 0 and SpireManor.ownerName(house) or nil
-		player:showTextDialog(2821, table.concat(SpireManor.lines(), "\n") .. "\n\n" .. (owner and ("Keeper this season: " .. owner .. ".") or "It has no Keeper this season."))
+		player:showTextDialog(2821, table.concat(SpireManor.lines(), "\n") .. "\n\n" .. (owner and ("Keeper this season: " .. owner .. ".") or "It has no Keeper this season. Say !tour at its door to look inside."))
 	end
-	return false
+	return true
 end
 cmd:separator(" ")
 cmd:groupType("normal")
@@ -92,7 +99,7 @@ cmd:register()
 local login = CreatureEvent("SpireManorLogin")
 function login.onLogin(player)
 	local house = manorHouse()
-	if house and house:getOwnerGuid() == player:getGuid() then
+	if house and SpirePaid.isOwner(player, house) then
 		local titles = player:kv():scoped("spirebound-titles")
 		if not titles:get(SpireManor.TITLE) then
 			titles:set(SpireManor.TITLE, os.time())

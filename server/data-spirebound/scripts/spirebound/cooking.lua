@@ -267,6 +267,10 @@ function station.onUse(player, item, fromPosition, target, toPosition, isHotkey)
 		player:sendCancelMessage("Step up to the fire to cook.")
 		return true
 	end
+	if SpireTour and SpireTour.active(player) then -- HB7: nothing in a toured house can be used
+		player:sendCancelMessage("You are on a tour: look, but don't touch.")
+		return true
+	end
 	SpireCooking.openWindow(player)
 	return true
 end
