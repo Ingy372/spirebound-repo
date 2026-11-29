@@ -434,14 +434,16 @@ def main():
         return decide_once(args, cfg, log)
     log(f"the Arbiter's helper starts (mode {cfg['mode']}, every {cfg['every_minutes']} min)")
     while True:
+        wait = cfg["every_minutes"] * 60
         try:
             decide_once(args, cfg, log)
             today = dt.date.today().isoformat()
             if dt.datetime.now().hour >= cfg["report"]["hour"] and state("report_day") != today:
                 report(args, cfg, log)
-        except Exception as e:  # noqa: BLE001  the database may be down for a moment (restart); try again later
-            log(f"error: {type(e).__name__}: {e}")
-        time.sleep(cfg["every_minutes"] * 60)
+        except Exception as e:  # noqa: BLE001  the database may be down, or the game still making its tables
+            log(f"error: {type(e).__name__}: {str(e).splitlines()[-1] if str(e) else ''}; trying again in a minute")
+            wait = 60
+        time.sleep(wait)
 
 
 if __name__ == "__main__":
