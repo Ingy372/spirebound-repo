@@ -1,0 +1,1156 @@
+#!/usr/bin/env python3
+"""Builds the Spirebound wiki (an OSRS-style player wiki) into website/public/wiki/ from the game's own data files.
+
+Nothing on the wiki is typed by hand except the plain-language explanations around the numbers: monsters, loot,
+spawns, items, NPC shops, quests, spells, floors, hunting grounds, houses and the mechanics' numbers are all read
+from the server's files every time this runs. Design and the list of sources: docs/design/wiki.md.
+
+Secrets never go on the wiki (data/wiki_secrets.json + every secret in lib/spirebound/secrets.lua + anything that
+only exists in a secret place or is never spawned by the map). Only floors in `released_floors` are covered.
+
+Usage:  python tools/gen_wiki.py            writes website/public/wiki/ (and prints what it hid)
+        python tools/gen_wiki.py --check    builds into a temporary folder; fails on a broken link, a page without
+                                            its version line, or any hidden (secret) name in the output
+Item pictures and Tibia placeholder sprites come from the client files on Jay's PC (.local/client); they are
+written to website/public/wiki/img/, which is git-ignored (CipSoft art never goes in git). Our own creature art
+(website/public/img/stand_*.png) is used for monsters and NPCs that have it.
+"""
+from __future__ import annotations
+
+import collections
+import datetime
+import html
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "maps"))
+
+import lua_data as L  # noqa: E402
+import floor1_plan as P  # noqa: E402
+from floors import FLOORS  # noqa: E402
+
+DATA = ROOT / "server" / "data-spirebound"
+LIB = DATA / "lib" / "spirebound"
+PUBLIC = ROOT / "website" / "public"
+SECRETS_FILE = ROOT / "data" / "wiki_secrets.json"
+X0, Y0, SURFACE = 1000, 1000, 7          # maps/layout_floor1.py: plan coordinates -> world coordinates
+GAME_MASTER = "the Arbiter"              # the tower's AI game master (docs/design/ai-roadmap.md)
+
+VOC = {1: "Arcanist", 2: "Mystic", 3: "Ranger", 4: "Vanguard"}
+VOC_ORDER = [4, 3, 1, 2]
+WEAPON_USERS = {"sword": "Vanguard", "axe": "Vanguard", "club": "Vanguard", "distance": "Ranger", "ammunition": "Ranger",
+                "wand": "Arcanist"}       # rods are wands in items.xml; their names tell them apart (see item_users)
+ELEMENT = {"PHYSICAL": "Physical", "ENERGY": "Energy", "EARTH": "Earth", "FIRE": "Fire", "LIFEDRAIN": "Life drain",
+           "MANADRAIN": "Mana drain", "DROWN": "Drowning", "ICE": "Ice", "HOLY": "Holy", "DEATH": "Death",
+           "HEALING": "Healing"}
+CAMP_TYPE = {"training": "Training ground (safe, for beginners)", "class": "Class ground", "mixed": "Mixed ground",
+             "group": "Group ground (3 to 4 players)", "large_group": "Large group ground (4 to 8 players)",
+             "large": "Large group ground (4 to 8 players)"}
+SPELL_KIND = {"attack_target": "Attack, one target", "attack_area": "Attack, area", "heal_self": "Healing, yourself",
+              "heal_party": "Healing, your party", "heal_target": "Healing, a friend", "heal_zone": "Healing, an area",
+              "light": "Utility: light", "find_person": "Utility: find a player", "haste": "Support: speed",
+              "party_haste": "Support: party speed", "dr_self": "Support: less damage taken", "dr_party":
+              "Support: party takes less damage", "root": "Control: hold a target", "slow_area": "Control: slow an area",
+              "snare_ring": "Control: snare ring", "riposte": "Support: strike back", "trail_dash": "Attack: fire trail dash",
+              "conjure": "Utility: make an item", "cure": "Healing: cure"}
+
+
+# --------------------------------------------------------------------------------------------- small helpers
+def e(s) -> str:
+    return html.escape(str(s))
+
+
+def slug(s: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", s.lower().replace("'", "")).strip("-") or "x"
+
+
+def read(p: Path) -> str:
+    return p.read_text(encoding="utf-8", errors="replace")
+
+
+def num(v, default=0):
+    return v if isinstance(v, (int, float)) else default
+
+
+def plural(n, word, many=None):
+    return f"{n:,} {word if n == 1 else (many or word + 's')}"
+
+
+def version() -> dict:
+    def git(*a):
+        try:
+            return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True, timeout=20).stdout.strip()
+        except OSError:
+            return ""
+    return {"commit": git("rev-parse", "--short", "HEAD") or "unknown",
+            "date": git("log", "-1", "--format=%cs") or datetime.date.today().isoformat(),
+            "built": datetime.date.today().isoformat()}
+
+
+def chance_text(c: int) -> str:
+    pct = c / 1000
+    if pct >= 100:
+        return "Always"
+    word = "Common" if pct >= 25 else "Uncommon" if pct >= 5 else "Rare" if pct >= 1 else "Very rare"
+    one_in = round(100 / pct) if pct > 0 else 0
+    return f"{word} ({pct:g}%, about 1 in {one_in:,})" if pct < 25 else f"{word} ({pct:g}%)"
+
+
+# --------------------------------------------------------------------------------------------- secrets / released
+def load_flags() -> dict:
+    f = json.loads(read(SECRETS_FILE)) if SECRETS_FILE.exists() else {}
+    f.setdefault("released_floors", [1])
+    f.setdefault("hide", {})
+    for k in ("monsters", "npcs", "areas", "items", "quests", "spells", "words"):
+        f["hide"].setdefault(k, [])
+    f.setdefault("reveal", [])
+    f.setdefault("auto_words", ["secret", "hidden", "puzzle", "riddle", "underkeep"])
+    return f
+
+
+def low(xs) -> set:
+    return {x.lower() for x in xs}
+
+
+# --------------------------------------------------------------------------------------------- readers
+def read_items_xml() -> dict:
+    """id -> {name, plural, article, attrs{}} from the server's items.xml (if found) + our renames."""
+    cands = [os.environ.get("SPIRE_ITEMS_XML", ""), ROOT / "server" / "build" / "data" / "items" / "items.xml",
+             ROOT / "server" / "data" / "items" / "items.xml", ROOT / ".local" / "scratch" / "ref" / "items.xml"]
+    path = next((Path(c) for c in cands if c and Path(c).is_file()), None)
+    items = {}
+    if path:
+        text = read(path)
+        for m in re.finditer(r'<item\s+([^>]*?)(/)?>(?(2)|(.*?)</item>)', text, re.S):
+            head = dict(re.findall(r'(\w+)="([^"]*)"', m.group(1)))
+            if "id" in head:
+                ids = [int(head["id"])]
+            elif "fromid" in head:
+                ids = list(range(int(head["fromid"]), int(head["toid"]) + 1))
+            else:
+                continue
+            attrs = {}
+            for k, v in re.findall(r'<attribute key="([^"]+)" value="([^"]*)"', m.group(3) or ""):
+                attrs.setdefault(k.lower(), v)
+            for i in ids:
+                items[i] = {"name": head.get("name", ""), "plural": head.get("plural", ""),
+                            "article": head.get("article", ""), "attrs": attrs}
+    renames = {}
+    for f in sorted((ROOT / "data").glob("item_renames*.json")):
+        renames.update(json.loads(read(f)))
+    for k, r in renames.items():
+        it = items.setdefault(int(k), {"name": "", "plural": "", "article": "a", "attrs": {}})
+        it["name"], it["plural"], it["custom"] = r["name"], r.get("plural", ""), True
+        it["attrs"] = dict(it["attrs"], description=r.get("description", ""))
+    descs = json.loads(read(ROOT / "data" / "item_descriptions.json")) if (ROOT / "data" / "item_descriptions.json").exists() else {}
+    for k, d in descs.items():
+        items.setdefault(int(k), {"name": "", "plural": "", "article": "a", "attrs": {}})["attrs"]["description"] = d
+    return items
+
+
+def read_monsters() -> dict:
+    out = {}
+    for f in sorted((DATA / "monster").rglob("*.lua")):
+        t = read(f)
+        m = re.search(r'Game\.createMonsterType\("([^"]+)"\)', t)
+        if not m:
+            continue
+        name = m.group(1)
+        mm = re.match(r"f(\d+)_", f.name)
+        floor = int(mm.group(1)) if mm else (1 if f.parent.name == "floor1" else 0)
+        a = L.assignments(t, "monster.")
+        out[name] = {"name": name, "floor": floor, "file": f.relative_to(ROOT).as_posix(), **a}
+    return out
+
+
+def read_bosses() -> dict:
+    out = {}
+    for f in (DATA / "scripts" / "spirebound").glob("bosses_floor*.lua"):
+        t = read(f)
+        fl = re.search(r"local FLOOR\s*=\s*(\d+)", t)
+        for m in re.finditer(r'SpireBoss\.register\("([^"]+)",\s*\{(.{0,300}?)kind\s*=\s*"(\w+)"', t, re.S):
+            out[m.group(1)] = {"kind": m.group(3), "floor": int(fl.group(1)) if fl else 1}
+    return out
+
+
+def read_spawns(path: Path, tag: str) -> list:
+    t = read(path)
+    out = []
+    for blk in re.finditer(r'<%s centerx="(\d+)" centery="(\d+)" centerz="(\d+)"[^>]*>(.*?)</%s>\s*(?=<%s c|</%ss)' % (tag, tag, tag, tag),
+                           t, re.S):
+        cx, cy, cz = (int(v) for v in blk.groups()[:3])
+        for name, dx, dy, rest in re.findall(r'name="([^"]+)" x="(-?\d+)" y="(-?\d+)"([^/]*)/>', blk.group(4)):
+            st = re.search(r'spawntime="(\d+)"', rest)
+            out.append((cx + int(dx), cy + int(dy), cz, name, int(st.group(1)) if st else 0))
+    return out
+
+
+def read_npcs() -> dict:
+    out = {}
+    for f in sorted((DATA / "npc").glob("*.lua")):
+        t = read(f)
+        m = re.search(r'local npcName\s*=\s*"([^"]+)"', t)
+        if not m:
+            continue
+        name = m.group(1)
+        cfg = L.assignments(t, "npcConfig.")
+        greet = re.search(r'setMessage\(MESSAGE_GREET,\s*"((?:\\.|[^"\\])*)"', t)
+        jobs = re.search(r'addKeyword\(\{\s*"job"\s*\}.*?text\s*=\s*"((?:\\.|[^"\\])*)"', t)
+        mm = re.match(r"floor(\d+)_", f.name)
+        out[name] = {"name": name, "file": f.name, "floor": int(mm.group(1)) if mm else 1,
+                     "description": cfg.get("description") if isinstance(cfg.get("description"), str) else "",
+                     "outfit": cfg.get("outfit") if isinstance(cfg.get("outfit"), dict) else {},
+                     "shop": [s for s in L.array(cfg.get("shop")) if isinstance(s, dict)],
+                     "greet": L._unquote('"' + greet.group(1) + '"') if greet else "",
+                     "job": L._unquote('"' + jobs.group(1) + '"') if jobs else ""}
+    return out
+
+
+def lua_table(file: str, marker: str, env=None):
+    return L.table_after(read(LIB / file), marker, env)
+
+
+def lua_num(file: str, pattern: str, default=None):
+    m = re.search(pattern, read(LIB / file))
+    if not m:
+        return default
+    try:
+        return L.value_at(m.group(1), 0)
+    except ValueError:
+        return default
+
+
+def look_art() -> dict:
+    """lookType -> our own art's name, when website/public/img/stand_<name>.png exists."""
+    t = read(ROOT / "tools" / "make_creature_sheets.py")
+    out = {}
+    for dict_name in ("CREATURES", "NEW_LOOKS"):
+        m = re.search(r"^%s = \{" % dict_name, t, re.M)
+        if not m:
+            continue
+        depth, i = 0, m.end() - 1
+        for i in range(m.end() - 1, len(t)):          # the dict's closing brace
+            depth += {"{": 1, "}": -1}.get(t[i], 0)
+            if depth == 0:
+                break
+        for name, val in re.findall(r'"(\w+)":\s*(\[[\d, ]*\]|\d+)', t[m.end():i]):
+            for look in re.findall(r"\d+", val):
+                if (PUBLIC / "img" / f"stand_{name}.png").exists():
+                    out.setdefault(int(look), name)
+    return out
+
+
+# --------------------------------------------------------------------------------------------- places
+def areas() -> list:
+    """Floor 1's named places: [{id, title, kind, rect(world x0,y0,x1,y1), ...}] (towns, hunting grounds, apex)."""
+    out = []
+    for c in P.CAMPS + [P.APEX]:
+        out.append(dict(c, rect=(X0 + c["x"], Y0 + c["y"], X0 + c["x"] + c["w"], Y0 + c["y"] + c["h"]), kind="ground", floor=1))
+    for tid, t, title in (("hearthgate", P.TOWN, "Hearthgate"), ("millcross", P.MILLCROSS, "Millcross")):
+        out.append(dict(id=tid, title=title, kind="town", floor=1, rect=(X0 + t["x"], Y0 + t["y"], X0 + t["x"] + t["w"], Y0 + t["y"] + t["h"])))
+    return out
+
+
+def place_of(x, y, z, places) -> tuple:
+    """(place id, 'surface'/'underground'/'upstairs') for a world position, or (None, ...) in open country."""
+    level = "surface" if z == SURFACE else "underground" if z > SURFACE else "upstairs"
+    for p in places:
+        x0, y0, x1, y1 = p["rect"]
+        if x0 - 2 <= x < x1 + 2 and y0 - 2 <= y < y1 + 2:
+            if p["kind"] == "town" and z > SURFACE:
+                return "under_town", level                # under the towns: the Underkeep (a secret)
+            return p["id"], level
+    return None, level
+
+
+# --------------------------------------------------------------------------------------------- the model
+class Wiki:
+    def __init__(self):
+        self.ver = version()
+        self.flags = load_flags()
+        self.released = set(self.flags["released_floors"])
+        self.reveal = low(self.flags["reveal"])
+        self.hidden = collections.defaultdict(list)          # kind -> [names], for the report and the leak check
+        self.items = read_items_xml()
+        self.places = areas()
+        self.place_by_id = {p["id"]: p for p in self.places}
+        self.art = look_art()
+        self.pages = {}                                      # file name -> (title, body, kind)
+        self.records = []                                    # the data behind the pages (wiki.json)
+        self.search = []
+        self.load()
+
+    # ---- hiding
+    def hide(self, kind: str, name: str, why: str):
+        if name.lower() in self.reveal:
+            return False
+        self.hidden[kind].append((name, why))
+        return True
+
+    def secret_words(self) -> set:
+        words = set(self.flags["hide"]["words"])
+        for s in self.secrets:
+            if s["name"].lower() not in self.reveal:
+                words.add(s["name"])
+        return words
+
+    def mentioned(self, name: str) -> bool:
+        if name.lower() in low(self.flags["hide"]["monsters"] + self.flags["hide"]["npcs"]) or name in self.secret_words():
+            return False
+        return re.search(r"\b%s\b" % re.escape(name.lower()), self.public_text) is not None
+
+    def scrub(self, text) -> str:
+        """Text with every sentence that names a secret or a hidden thing taken out."""
+        if not isinstance(text, str) or not text:
+            return ""
+        names = self.secret_words() | {n for k in ("monsters", "npcs", "items") for n, _w in self.hidden[k]}
+        parts = re.split(r"(?<=[.!?])\s+", text)
+        keep = [s for s in parts if not any(re.search(r"\b%s\b" % re.escape(n), s, re.I) for n in names if len(n) > 3)]
+        return " ".join(keep)
+
+    def looks_secret(self, *texts) -> str | None:
+        blob = " ".join(t for t in texts if isinstance(t, str)).lower()
+        for w in self.flags["auto_words"]:
+            if re.search(r"\b%s\b" % re.escape(w.lower()), blob):
+                return w
+        for w in self.secret_words():
+            if re.search(r"\b%s\b" % re.escape(w.lower()), blob):
+                return w
+        return None
+
+    # ---- loading everything
+    def load(self):
+        f = self.flags["hide"]
+        self.secrets = [s for s in L.array(lua_table("secrets.lua", "SpireSecrets.list =")) if isinstance(s, dict)]
+        bosses = read_bosses()
+        mons = read_monsters()
+        npcs = read_npcs()
+        qt = lua_table("quests.lua", "SpireQuests = ")
+        quest_list = [q for q in L.array(qt.get("list") if isinstance(qt, dict) else []) if isinstance(q, dict) and isinstance(q.get("name"), str)]
+        sp = lua_table("spells.lua", "SpireSpells.list =", {"A": 1, "M": 2, "R": 3, "V": 4})
+        # what the game says openly (released NPCs' words, quest texts, spells): a name it mentions is not a secret,
+        # unless it is listed as one; this keeps quest NPCs, bounty targets and summons on the wiki
+        public = [n["greet"] + " " + n["job"] for n in npcs.values() if n["floor"] in self.released]
+        public += [" ".join(str(q.get(k, "")) for k in ("giver", "target", "offer", "step", "report"))
+                   for q in quest_list if num(q.get("floor"), 1) in self.released]
+        public += [str(s.get("monster", "")) for s in L.array(sp) if isinstance(s, dict)]
+        self.public_text = " ".join(public).lower()
+        spawns = read_spawns(DATA / "world" / "spirebound-monster.xml", "monster")
+        npc_spawns = read_spawns(DATA / "world" / "spirebound-npc.xml", "npc")
+
+        # monsters: where they spawn
+        where = collections.defaultdict(collections.Counter)
+        respawn = collections.defaultdict(list)
+        for x, y, z, name, st in spawns:
+            pid, level = place_of(x, y, z, self.places)
+            where[name][(pid, level)] += 1
+            respawn[name].append(st)
+        hidden_places = {"under_town"} | {a for a in f["areas"]}
+        self.monsters = {}
+        for name, m in mons.items():
+            boss = bosses.get(name)
+            if m["floor"] not in self.released:
+                self.hidden["unreleased"].append((name, f"Floor {m['floor']} is not open"))
+                continue
+            if name.lower() in low(f["monsters"]) and self.hide("monsters", name, "listed in data/wiki_secrets.json"):
+                continue
+            w = where.get(name, collections.Counter())
+            visible = {k: v for k, v in w.items() if k[0] not in hidden_places}
+            if not boss and not visible:
+                why = "spawns only in a secret place" if w else "never placed on the map (scripted, rare or hidden)"
+                if (w or not self.mentioned(name)) and self.hide("monsters", name, why):
+                    continue
+            word = self.looks_secret(name, m.get("description"))
+            if word and self.hide("monsters", name, f"name looks like a secret ({word})"):
+                continue
+            m["where"] = visible
+            m["respawn"] = sorted(set(respawn.get(name, [])))
+            m["boss"] = boss
+            m["elite"] = name in P.ELITES
+            self.monsters[name] = m
+
+        # NPCs (townsfolk walk around town; their starting spot is in lib/spirebound/townsfolk.lua)
+        npc_where = {}
+        for name, x, y, z in re.findall(r'name = "([^"]+)", near = Position\((\d+), (\d+), (\d+)\)', read(LIB / "townsfolk.lua")):
+            npc_where[name] = place_of(int(x), int(y), int(z), self.places)
+        for x, y, z, name, _st in npc_spawns:
+            npc_where.setdefault(name, place_of(x, y, z, self.places))
+        self.npcs = {}
+        for name, n in npcs.items():
+            if n["floor"] not in self.released:
+                self.hidden["unreleased"].append((name, f"Floor {n['floor']} NPC"))
+                continue
+            if name.lower() in low(f["npcs"]) and self.hide("npcs", name, "listed in data/wiki_secrets.json"):
+                continue
+            if name not in npc_where and not self.mentioned(name):
+                if self.hide("npcs", name, "not standing anywhere on the map (scripted or hidden)"):
+                    continue
+            pid, level = npc_where.get(name, (None, "surface"))
+            if pid in hidden_places and self.hide("npcs", name, "stands in a secret place"):
+                continue
+            word = self.looks_secret(name, n["description"])
+            if word and self.hide("npcs", name, f"text looks like a secret ({word})"):
+                continue
+            n["place"], n["level"] = pid, level
+            self.npcs[name] = n
+
+        # quests
+        self.quests = {}
+        for q in quest_list:
+            if num(q.get("floor"), 1) not in self.released:
+                self.hidden["unreleased"].append((q["name"], f"Floor {q.get('floor')} quest"))
+                continue
+            if q["name"].lower() in low(f["quests"]) and self.hide("quests", q["name"], "listed in data/wiki_secrets.json"):
+                continue
+            word = self.looks_secret(q["name"], q.get("offer"), q.get("step"), q.get("report"))
+            if word and self.hide("quests", q["name"], f"text looks like a secret ({word})"):
+                continue
+            self.quests[q["id"]] = q
+        hidden_monster_names = {n for n, _w in self.hidden["monsters"]} | {n for n, _w in self.hidden["unreleased"]}
+        for qid, q in list(self.quests.items()):
+            if q.get("target") in hidden_monster_names and self.hide("quests", q["name"], f"its target ({q['target']}) is secret"):
+                del self.quests[qid]
+
+        # spells and sword skills
+        self.spells = []
+        for s in L.array(sp):
+            if not isinstance(s, dict) or not isinstance(s.get("name"), str):
+                continue
+            if s["name"].lower() in low(f["spells"]) and self.hide("spells", s["name"], "listed in data/wiki_secrets.json"):
+                continue
+            if s.get("lostArt") and num(s.get("lostArt")) not in self.released:
+                self.hidden["unreleased"].append((s["name"], f"lost art of Floor {s.get('lostArt')}"))
+                continue
+            self.spells.append(s)
+        self.sword_skills = [s for s in L.array(lua_table("sword_skills.lua", "SwordSkills.list =")) if isinstance(s, dict)]
+
+        # houses
+        self.houses = []
+        hx = read(DATA / "world" / "spirebound-house.xml")
+        for h in re.finditer(r"<house ([^>]*)/>", hx):
+            a = dict(re.findall(r'(\w+)="([^"]*)"', h.group(1)))
+            pid, _lvl = place_of(int(a["entryx"]), int(a["entryy"]), int(a["entryz"]), self.places)
+            town = self.place_by_id.get(pid, {}).get("title") if pid in ("hearthgate", "millcross") else None
+            if not town:
+                for p in self.places:
+                    if p["kind"] == "town":
+                        x0, y0, x1, y1 = p["rect"]
+                        if x0 - 40 <= int(a["entryx"]) < x1 + 40 and y0 - 40 <= int(a["entryy"]) < y1 + 40:
+                            town = p["title"]
+            if not town:
+                continue                                          # a house of a sealed floor's town
+            self.houses.append(dict(name=a["name"], town=town, size=int(a.get("size", 0)), beds=int(a.get("beds", 0)),
+                                    rent=int(a.get("rent", 0)), guildhall=a.get("guildhall") == "true"))
+
+        # items: only those that appear in visible content
+        self.item_use = collections.defaultdict(lambda: {"dropped": [], "sold": [], "bought": [], "reward": []})
+        for name, m in self.monsters.items():
+            for l in L.array(m.get("loot")):
+                if isinstance(l, dict) and isinstance(l.get("id"), int):
+                    self.item_use[l["id"]]["dropped"].append((name, num(l.get("chance")), num(l.get("maxCount"), 1)))
+        for name, n in self.npcs.items():
+            for s in n["shop"]:
+                cid = s.get("clientId")
+                if not isinstance(cid, int):
+                    continue
+                if num(s.get("buy")) > 0:
+                    self.item_use[cid]["sold"].append((name, s["buy"]))
+                if num(s.get("sell")) > 0:
+                    self.item_use[cid]["bought"].append((name, s["sell"]))
+                if not self.items.get(cid, {}).get("name") and isinstance(s.get("itemName"), str):
+                    self.items.setdefault(cid, {"name": s["itemName"], "plural": "", "article": "a", "attrs": {}})["name"] = s["itemName"]
+        for qid, q in self.quests.items():
+            r = q.get("reward") if isinstance(q.get("reward"), dict) else {}
+            for it in L.array(r.get("items")):
+                if isinstance(it, list) and it and isinstance(it[0], int):
+                    self.item_use[it[0]]["reward"].append((qid, it[1] if len(it) > 1 else 1))
+        for iid in list(self.item_use):
+            it = self.items.get(iid)
+            name = (it or {}).get("name") or ""
+            if not name:
+                self.hidden["items"].append((f"item {iid}", "no name in the item files"))
+                del self.item_use[iid]
+                continue
+            if name.lower() in low(f["items"]) and self.hide("items", name, "listed in data/wiki_secrets.json"):
+                del self.item_use[iid]
+                continue
+            word = self.looks_secret(name)
+            if word and self.hide("items", name, f"name looks like a secret ({word})"):
+                del self.item_use[iid]
+        # several item ids can share a name (e.g. two "gold coin"s): one page per name
+        self.item_pages = {}
+        for iid in sorted(self.item_use):
+            nm = self.items[iid]["name"]
+            self.item_pages.setdefault(nm.lower(), iid)
+
+    # ---- links
+    def link_monster(self, name):
+        return f'<a href="wiki/{self.mfile(name)}">{e(name)}</a>' if name in self.monsters else e(name)
+
+    def link_npc(self, name):
+        return f'<a href="wiki/npc-{slug(name)}.html">{e(name)}</a>' if name in self.npcs else e(name)
+
+    def link_item(self, iid, text=None):
+        it = self.items.get(iid, {})
+        nm = it.get("name", f"item {iid}")
+        if nm.lower() in self.item_pages:
+            return f'<a href="wiki/{self.ifile(iid)}">{e(text or nm)}</a>'
+        return e(text or nm)
+
+    def link_quest(self, qid):
+        q = self.quests.get(qid)
+        return f'<a href="wiki/quest-{slug(q["name"])}.html">{e(q["name"])}</a>' if q else e(qid)
+
+    def link_place(self, pid):
+        p = self.place_by_id.get(pid)
+        if not p:
+            return "the open country"
+        return f'<a href="wiki/area-{slug(p["id"])}.html">{e(p["title"])}</a>'
+
+    def mfile(self, name):
+        return f"monster-{slug(name)}.html"
+
+    def ifile(self, iid):
+        return f"item-{slug(self.items[self.item_pages[self.items[iid]['name'].lower()]]['name'])}.html"
+
+    def item_icon(self, iid):
+        return f'<img class="icon" src="wiki/img/i{iid}.png" alt="" loading="lazy">' if iid in ICONS else ""
+
+    def creature_img(self, outfit):
+        look = outfit.get("lookType") if isinstance(outfit, dict) else None
+        name = self.art.get(look)
+        return f'<img class="portrait" src="img/stand_{name}.png" alt="">' if name else ""
+
+    # ---- pages
+    def add(self, fname, title, body, kind, record=None, words=""):
+        self.pages[fname] = (title, body, kind)
+        self.search.append({"t": title, "k": kind, "u": "wiki/" + fname, "w": words})
+        if record is not None:
+            self.records.append(dict(record, page="wiki/" + fname, kind=kind, title=title))
+
+    def infobox(self, title, rows, img=""):
+        trs = "".join(f"<tr><th>{e(k)}</th><td>{v}</td></tr>" for k, v in rows if v not in (None, ""))
+        return f'<aside class="infobox"><div class="ib-title">{e(title)}</div>{img}<table>{trs}</table></aside>'
+
+    def table(self, head, rows, cls="wikitable"):
+        if not rows:
+            return "<p><i>None.</i></p>"
+        h = "".join(f"<th>{e(x)}</th>" for x in head)
+        b = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
+        return f'<table class="{cls}"><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table>'
+
+    def build_monsters(self):
+        rows = []
+        for name in sorted(self.monsters):
+            m = self.monsters[name]
+            hp, xp = num(m.get("maxHealth") or m.get("health")), num(m.get("experience"))
+            levels = [self.place_by_id[pid]["levels"] for (pid, _l) in m["where"] if pid in self.place_by_id and "levels" in self.place_by_id[pid]]
+            band = f"{min(l[0] for l in levels)}-{max(l[1] for l in levels)}" if levels else ""
+            kind = ("Floor boss" if m["boss"] and m["boss"]["kind"] == "floor" else "Field boss" if m["boss"] else
+                    "Elite" if m["elite"] else "Monster")
+            defs = m.get("defenses") if isinstance(m.get("defenses"), dict) else {}
+            # elements: Canary percent > 0 = takes less (resists), < 0 = takes more (weak)
+            res = []
+            for el in L.array(m.get("elements")):
+                if isinstance(el, dict) and num(el.get("percent")):
+                    t = ELEMENT.get(str(el.get("type", "")).replace("COMBAT_", "").replace("DAMAGE", ""), str(el.get("type")))
+                    p = el["percent"]
+                    res.append(f"{t} {'+' if p > 0 else ''}{p}% ({'resists' if p > 0 else 'weak'})")
+            imm = [str(i.get("type")) for i in L.array(m.get("immunities")) if isinstance(i, dict) and i.get("condition")]
+            # abilities
+            abil = []
+            for a in L.array(m.get("attacks")):
+                if not isinstance(a, dict):
+                    continue
+                lo, hi = abs(num(a.get("minDamage"))), abs(num(a.get("maxDamage")))
+                nm = a.get("name", "attack")
+                if nm == "melee":
+                    abil.append(f"Melee hit, {lo:g}-{hi:g} damage")
+                else:
+                    el = ELEMENT.get(str(a.get("type", "")).replace("COMBAT_", "").replace("DAMAGE", ""), "")
+                    rng = f", range {a['range']}" if isinstance(a.get("range"), int) else ""
+                    area = ", area" if a.get("radius") or a.get("length") else ""
+                    dmg = f"{lo:g}-{hi:g} damage" if hi else ""
+                    label = nm if nm != "combat" else (el + " attack" if el else "special attack")
+                    extra = ", ".join(x for x in [el if nm != "combat" else "", dmg] if x)
+                    abil.append(f"{label.capitalize()}{' (' + extra + ')' if extra else ''}{rng}{area}")
+            for d in [v for k, v in defs.items() if isinstance(k, int)]:
+                if isinstance(d, dict):
+                    if d.get("name") == "speed":
+                        abil.append("Speeds itself up")
+                    elif d.get("name") in ("healing", "heal") or str(d.get("type", "")).endswith("HEALING"):
+                        abil.append(f"Heals itself ({abs(num(d.get('minDamage'))):g}-{abs(num(d.get('maxDamage'))):g})")
+                    elif d.get("name") == "invisible":
+                        abil.append("Turns invisible")
+                    elif d.get("name"):
+                        abil.append(str(d["name"]).capitalize())
+            # spawns
+            places = collections.Counter()
+            for (pid, level), n in m["where"].items():
+                places[(pid, level)] += n
+            spawn_rows = [[self.link_place(pid) if pid else ("The open country" if level == "surface" else "A cave in the open country"), level, str(n)]
+                          for (pid, level), n in sorted(places.items(), key=lambda kv: -kv[1])]
+            loot = []
+            for l in sorted([l for l in L.array(m.get("loot")) if isinstance(l, dict) and l.get("id") in self.item_use],
+                            key=lambda l: -num(l.get("chance"))):
+                cnt = num(l.get("maxCount"), 1)
+                loot.append([self.item_icon(l["id"]) + self.link_item(l["id"]), f"1-{cnt}" if cnt > 1 else "1", chance_text(num(l.get("chance")))])
+            respawn = m["respawn"]
+            rs = (f"{min(respawn)} s" if min(respawn) == max(respawn) else f"{min(respawn)}-{max(respawn)} s") if respawn else ""
+            box = self.infobox(name, [
+                ("Type", kind), ("Floor", f'<a href="wiki/floor-1.html">Floor {m["floor"]}</a>'),
+                ("Hunting levels", band), ("Health", f"{hp:,}"), ("Experience", f"{xp:,}"),
+                ("Speed", num(m.get("speed")) or ""), ("Armour", num(defs.get("armor")) or ""), ("Defence", num(defs.get("defense")) or ""),
+                ("Respawn", rs)], self.creature_img(m.get("outfit")))
+            desc = m.get("description") if isinstance(m.get("description"), str) else ""
+            boss_text = ""
+            if m["boss"]:
+                boss_text = ("<p>This is the <b>floor boss</b> of Floor 1. It waits at the top of the labyrinth. "
+                             'The first time anyone kills it, the next floor opens for everyone (see <a href="wiki/mech-floor-unlocks.html">floor unlocks</a>).</p>'
+                             if m["boss"]["kind"] == "floor" else
+                             "<p>This is a <b>field boss</b>: it guards the only pass to the labyrinth. "
+                             'Once it falls, the labyrinth door stays open (see <a href="wiki/mech-floor-unlocks.html">floor unlocks</a>).</p>')
+            body = (box + f"<p><b>{e(name)}</b> ({e(desc)}) is a {kind.lower()} on Floor {m['floor']}.</p>" + boss_text +
+                    "<h2>Combat</h2><ul>" + "".join(f"<li>{e(a)}</li>" for a in abil) + "</ul>"
+                    + f"<p><b>Elements:</b> {e(', '.join(res)) if res else 'no resistances or weaknesses'}.</p>"
+                    + (f"<p><b>Immune to:</b> {e(', '.join(imm))}.</p>" if imm else "")
+                    + "<h2>Where it lives</h2>" + (self.table(["Place", "Level", "Spawn points"], spawn_rows) if spawn_rows else
+                                                   "<p>It appears through the boss fight itself, not on the open map.</p>")
+                    + "<h2>Drops</h2>" + self.table(["Item", "Amount", "Chance"], loot))
+            rec = {"name": name, "type": kind, "floor": m["floor"], "health": hp, "experience": xp, "hunting_levels": band,
+                   "abilities": abil, "elements": res, "immunities": imm,
+                   "spawns": [{"place": self.place_by_id.get(pid, {}).get("title", "open country"), "level": lv, "points": n}
+                              for (pid, lv), n in places.items()],
+                   "drops": [{"item": self.items[l["id"]]["name"], "chance_percent": num(l.get("chance")) / 1000,
+                              "max": num(l.get("maxCount"), 1)}
+                             for l in L.array(m.get("loot")) if isinstance(l, dict) and l.get("id") in self.item_use]}
+            self.add(self.mfile(name), name, body, "Monster", rec, f"{kind} {desc}")
+            rows.append([self.link_monster(name), kind, band, f"{hp:,}", f"{xp:,}"])
+        bosses = [r for r in rows if "boss" in r[1]]
+        self.add("monsters.html", "Monsters and bosses",
+                 "<p>Every creature you can meet on the open floors, generated from the game's own monster files. "
+                 "Experience is before the experience stage multiplier.</p>"
+                 + ("<h2>Bosses</h2>" + self.table(["Name", "Type", "Levels", "Health", "Experience"], bosses) if bosses else "")
+                 + "<h2>All creatures</h2>" + self.table(["Name", "Type", "Levels", "Health", "Experience"], rows), "List")
+
+    def item_users(self, it) -> str:
+        a = it["attrs"]
+        wt = a.get("weapontype", "")
+        if wt == "wand" and "rod" in it["name"].lower():
+            return "Mystic"
+        if wt in WEAPON_USERS:
+            return WEAPON_USERS[wt]
+        if wt == "shield":
+            return "Vanguard (shields), anyone"
+        return ""
+
+    def build_items(self):
+        rows = []
+        for key, iid in sorted(self.item_pages.items()):
+            it = self.items[iid]
+            same = [i for i in self.item_use if self.items[i]["name"].lower() == key]
+            use = {"dropped": [], "sold": [], "bought": [], "reward": []}
+            for i in same:
+                for k in use:
+                    use[k] += self.item_use[i][k]
+            a = it["attrs"]
+            weight = f"{int(a['weight']) / 100:g} oz" if a.get("weight", "").isdigit() else ""
+            best_sell = max((p for _n, p in use["bought"]), default=0)
+            box = self.infobox(it["name"], [
+                ("Attack", a.get("attack")), ("Defence", a.get("defense")), ("Extra defence", a.get("extradef")),
+                ("Armour", a.get("armor")), ("Range", a.get("range")), ("Slot", a.get("slottype", "").replace("-", " ")),
+                ("Weapon", a.get("weapontype")), ("Weight", weight), ("Used by", self.item_users(it)),
+                ("NPCs pay", f"{best_sell:,} gold" if best_sell else "")],
+                f'<img class="portrait" src="wiki/img/i{iid}.png" alt="">' if iid in ICONS else "")
+            desc = self.scrub(a.get("description", ""))
+            dropped = [[self.link_monster(n), f"1-{c}" if c > 1 else "1", chance_text(ch)] for n, ch, c in sorted(use["dropped"], key=lambda x: -x[1])]
+            sold = [[self.link_npc(n), f"{p:,} gold"] for n, p in sorted(use["sold"], key=lambda x: x[1])]
+            bought = [[self.link_npc(n), f"{p:,} gold"] for n, p in sorted(use["bought"], key=lambda x: -x[1])]
+            reward = [[self.link_quest(q), str(c)] for q, c in use["reward"]]
+            body = (box + f"<p><b>{e(it['name'])}</b>" + (f": {e(desc)}" if desc else ".") + "</p>"
+                    + "<h2>Dropped by</h2>" + self.table(["Monster", "Amount", "Chance"], dropped)
+                    + "<h2>Sold by</h2>" + self.table(["NPC", "Price"], sold)
+                    + "<h2>Bought by</h2>" + self.table(["NPC", "Pays"], bought)
+                    + ("<h2>Reward from</h2>" + self.table(["Quest", "Amount"], reward) if reward else ""))
+            rec = {"name": it["name"], "description": desc, "attack": a.get("attack"), "defense": a.get("defense"),
+                   "armor": a.get("armor"), "weight_oz": weight, "used_by": self.item_users(it),
+                   "dropped_by": [{"monster": n, "chance_percent": ch / 1000} for n, ch, _c in use["dropped"]],
+                   "sold_by": [{"npc": n, "price": p} for n, p in use["sold"]],
+                   "bought_by": [{"npc": n, "pays": p} for n, p in use["bought"]],
+                   "reward_from": [self.quests[q]["name"] for q, _c in use["reward"]]}
+            self.add(self.ifile(iid), it["name"], body, "Item", rec, desc)
+            rows.append([self.item_icon(iid) + self.link_item(iid), e(a.get("weapontype") or a.get("slottype") or ""),
+                         f"{best_sell:,}" if best_sell else ""])
+        self.add("items.html", "Items", "<p>Every item that monsters drop, NPCs sell or buy, or quests give.</p>"
+                 + self.table(["Item", "Kind", "NPCs pay (gold)"], rows), "List")
+
+    def build_npcs(self):
+        rows = []
+        for name in sorted(self.npcs):
+            n = self.npcs[name]
+            place = self.link_place(n["place"]) if n["place"] else "the open country"
+            if n["level"] != "surface":
+                place += f" ({n['level']})"
+            gives = [q for q in self.quests.values() if q.get("giver") == name]
+            greet = self.scrub(re.sub(r"[{}]", "", n["greet"]).replace("|PLAYERNAME|", "climber"))
+            sells = [[self.item_icon(s["clientId"]) + self.link_item(s["clientId"], s.get("itemName")), f"{s['buy']:,} gold"]
+                     for s in n["shop"] if num(s.get("buy")) > 0 and isinstance(s.get("clientId"), int)]
+            buys = [[self.item_icon(s["clientId"]) + self.link_item(s["clientId"], s.get("itemName")), f"{s['sell']:,} gold"]
+                    for s in n["shop"] if num(s.get("sell")) > 0 and isinstance(s.get("clientId"), int)]
+            box = self.infobox(name, [("Job", e(n["description"])), ("Where", place), ("Floor", "1")], self.creature_img(n["outfit"]))
+            body = (box + f"<p><b>{e(name)}</b> is {e(n['description'] or 'a resident')} in {place}.</p>"
+                    + (f'<blockquote>"{e(greet)}"</blockquote>' if greet else "")
+                    + (f"<p>{e(self.scrub(n['job'].replace('{', '').replace('}', '')))}</p>" if self.scrub(n["job"]) else "")
+                    + ("<h2>Quests</h2><ul>" + "".join(f"<li>{self.link_quest(q['id'])}</li>" for q in gives) + "</ul>" if gives else "")
+                    + ("<h2>Sells</h2>" + self.table(["Item", "Price"], sells) if sells else "")
+                    + ("<h2>Buys</h2>" + self.table(["Item", "Pays"], buys) if buys else ""))
+            rec = {"name": name, "job": n["description"], "where": self.place_by_id.get(n["place"], {}).get("title", "open country"),
+                   "greeting": greet, "quests": [q["name"] for q in gives],
+                   "sells": [{"item": s.get("itemName"), "price": s["buy"]} for s in n["shop"] if num(s.get("buy")) > 0],
+                   "buys": [{"item": s.get("itemName"), "pays": s["sell"]} for s in n["shop"] if num(s.get("sell")) > 0]}
+            self.add(f"npc-{slug(name)}.html", name, body, "NPC", rec, n["description"])
+            rows.append([self.link_npc(name), e(n["description"]), place, "yes" if n["shop"] else ""])
+        self.add("npcs.html", "NPCs", self.table(["Name", "Job", "Where", "Shop"], rows), "List")
+
+    def build_quests(self):
+        rows = []
+        for qid, q in self.quests.items():
+            r = q.get("reward") if isinstance(q.get("reward"), dict) else {}
+            rew = []
+            if num(r.get("exp")):
+                rew.append(f"{r['exp']:,} experience")
+            if num(r.get("gold")):
+                rew.append(f"{r['gold']:,} gold")
+            if isinstance(r.get("title"), str):
+                rew.append(f'the title "{e(r["title"])}"')
+            if r.get("temper"):
+                rew.append("your weapon tempered one tier stronger")
+            if r.get("gear"):
+                rew.append("a piece of Spirebound gear")
+            if isinstance(r.get("addonName"), str):
+                rew.append(f"the {e(r['addonName'])} outfit addon")
+            for it in L.array(r.get("items")):
+                if isinstance(it, list) and it and isinstance(it[0], int) and it[0] in self.item_use:
+                    rew.append(f"{it[1] if len(it) > 1 else 1}x {self.link_item(it[0])}")
+            req = []
+            if num(q.get("minLevel")):
+                req.append(f"level {q['minLevel']}")
+            if isinstance(q.get("requires"), str):
+                req.append(f"finish {self.link_quest(q['requires'])} first")
+            if q.get("requiresWeapon"):
+                req.append("a Spirebound weapon below tier 2")
+            count = num(q.get("count"), 1)
+            step = q.get("step") if isinstance(q.get("step"), str) else ""
+            step = step.replace("%d of %d", f"0 of {count}").replace("(%d of %d)", "")
+            steps = [s for s in [f"Talk to {self.link_npc(q['giver'])} and accept: <i>{e(self.scrub(q.get('offer', '')))}</i>" if q.get("giver") else "",
+                                 e(self.scrub(step)), e(self.scrub(q.get("report", "")))] if s]
+            target = f"<p><b>Target:</b> {count} x {self.link_monster(q['target'])}</p>" if isinstance(q.get("target"), str) else ""
+            box = self.infobox(q["name"], [("Floor", f'<a href="wiki/floor-1.html">Floor {q.get("floor", 1)}</a>'),
+                                           ("Given by", self.link_npc(q.get("giver", "")) if q.get("giver") else ""),
+                                           ("Kind", "Side quest" if q.get("side") else "Escort" if q.get("kind") == "escort" else "Quest")])
+            body = (box + "<h2>Requirements</h2>" + ("<ul>" + "".join(f"<li>{x}</li>" for x in req) + "</ul>" if req else "<p>None.</p>")
+                    + target + "<h2>Steps</h2><ol>" + "".join(f"<li>{s}</li>" for s in steps) + "</ol>"
+                    + "<h2>Rewards</h2>" + ("<ul>" + "".join(f"<li>{x}</li>" for x in rew) + "</ul>" if rew else "<p>None listed.</p>"))
+            rec = {"name": q["name"], "giver": q.get("giver"), "floor": q.get("floor", 1), "requirements": [re.sub("<[^>]+>", "", x) for x in req],
+                   "target": q.get("target"), "count": count, "steps": [re.sub("<[^>]+>", "", html.unescape(s)) for s in steps],
+                   "rewards": [re.sub("<[^>]+>", "", html.unescape(x)) for x in rew]}
+            self.add(f"quest-{slug(q['name'])}.html", q["name"], body, "Quest", rec, f"{q.get('giver', '')} {q.get('target', '')}")
+            rows.append([self.link_quest(qid), self.link_npc(q.get("giver", "")) if q.get("giver") else "",
+                         f"{q['minLevel']}+" if num(q.get("minLevel")) else ""])
+        self.add("quests.html", "Quests", "<p>Every quest shows its next step in the client's quest log too.</p>"
+                 + self.table(["Quest", "Given by", "Level"], rows), "List")
+
+    def spell_unlock(self, s, voc):
+        if s.get("style") == 1:
+            return "Mastery 10 of your class"
+        if s.get("style") == 2:
+            return f"Mastery 10 on the {str(s.get('path', '')).replace('_', ' ').title()} path"
+        if s.get("style") == 3:
+            return f"Mastery 10 in the {str(s.get('final', '')).replace('_', ' ').title()} style"
+        if s.get("lostArt"):
+            return "taught by a story quest"
+        lv = s.get("level")
+        if isinstance(lv, dict):
+            lv = lv.get(voc)
+        return f"level {lv}" if lv is not None else ""
+
+    def build_spells(self):
+        index = []
+        for voc in VOC_ORDER:
+            vname = VOC[voc]
+            rows, recs = [], []
+            mine = [s for s in self.spells if s.get("voc") == "all" or (isinstance(s.get("voc"), list) and voc in s["voc"])]
+
+            def order(s):
+                lv = s.get("level")
+                lv = lv.get(voc, 999) if isinstance(lv, dict) else num(lv, 999)
+                return (num(s.get("style"), 0), lv)
+            for s in sorted(mine, key=order):
+                el = ELEMENT.get(str(s.get("element", "")).replace("COMBAT_", "").replace("DAMAGE", ""), "")
+                kind = SPELL_KIND.get(s.get("kind"), str(s.get("kind", "")).replace("_", " ").capitalize())
+                unlock = self.spell_unlock(s, voc)
+                rows.append([f'<span id="{slug(s["name"])}"></span><b>{e(s["name"])}</b>', f"<code>{e(s.get('words', ''))}</code>",
+                             e(unlock), str(num(s.get("mana")) or ""), f"{num(s.get('cd')):g} s" if num(s.get("cd")) else "",
+                             e(kind + (f" ({el})" if el else ""))])
+                recs.append({"name": s["name"], "words": s.get("words"), "unlock": unlock, "mana": s.get("mana"),
+                             "cooldown_seconds": s.get("cd"), "effect": kind, "element": el})
+            sw = [s for s in self.sword_skills]
+            body = (f"<p>Spells the <b>{vname}</b> learns. Spells unlock by themselves at their level: no trainer and no gold. "
+                    "Abilities marked with Mastery are learned through the class's weapon mastery, not by level alone.</p>"
+                    + self.table(["Spell", "Words", "Unlock", "Mana", "Cooldown", "Effect"], rows))
+            self.add(f"spells-{slug(vname)}.html", f"{vname} spells", body, "Spells",
+                     {"vocation": vname, "spells": recs}, " ".join(r["name"] for r in recs))
+            index.append(f'<li><a href="wiki/spells-{slug(vname)}.html">{vname} spells</a> ({len(rows)})</li>')
+        srows = [[e(s.get("name")), f"<code>{e(s.get('words', ''))}</code>", e(s.get("family", "")), e(s.get("tag", "")),
+                  f"{num(s.get('cd')) / 1000:g} s"] for s in self.sword_skills]
+        self.add("sword-skills.html", "Sword skills",
+                 "<p>Sword skills are combo abilities tied to the weapon in your hand: an opener, a link and a finisher. "
+                 "Use them in that order within a few seconds and the finisher hits harder.</p>"
+                 + self.table(["Skill", "Words", "Weapon", "Step", "Cooldown"], srows), "Spells",
+                 {"sword_skills": [{"name": s.get("name"), "words": s.get("words"), "weapon": s.get("family"),
+                                    "step": s.get("tag"), "cooldown_seconds": num(s.get("cd")) / 1000} for s in self.sword_skills]})
+        self.add("spells.html", "Spells", "<ul>" + "".join(index)
+                 + '<li><a href="wiki/sword-skills.html">Sword skills</a> (every vocation)</li></ul>', "List")
+
+    def build_places(self):
+        for p in self.places:
+            if p["kind"] == "town":
+                npcs = sorted(n for n, v in self.npcs.items() if v["place"] == p["id"])
+                houses = [h for h in self.houses if h["town"] == p["title"]]
+                body = (f"<p><b>{e(p['title'])}</b> is a town on Floor 1. Towns are <b>safe zones</b>: nobody can attack anyone "
+                        'inside (see <a href="wiki/mech-pvp.html">PvP</a>).</p>'
+                        + "<h2>People</h2>" + ("<ul>" + "".join(f"<li>{self.link_npc(n)} ({e(self.npcs[n]['description'])})</li>" for n in npcs) + "</ul>")
+                        + f'<h2>Houses</h2><p>{len(houses)} houses. See <a href="wiki/houses.html">Houses</a>.</p>')
+                self.add(f"area-{slug(p['id'])}.html", p["title"], body, "Town",
+                         {"name": p["title"], "floor": 1, "npcs": npcs, "houses": len(houses)})
+                continue
+            mons = collections.defaultdict(collections.Counter)
+            for name, m in self.monsters.items():
+                for (pid, level), n in m["where"].items():
+                    if pid == p["id"]:
+                        mons[level][name] += n
+            lo, hi = p["levels"]
+            kind = CAMP_TYPE.get(p["type"], p["type"])
+            if p.get("cls"):
+                kind += f" (made for the {p['cls']})"
+            sections = ""
+            for level in ("surface", "upstairs", "underground"):
+                if mons[level]:
+                    head = {"surface": "On the surface", "upstairs": "Up the hill",
+                            "underground": "Underground" + (f": {p['den']}" if p.get("den") else "")}[level]
+                    sections += f"<h3>{e(head)}</h3>" + self.table(["Monster", "Spawn points"], [[self.link_monster(n), str(c)] for n, c in mons[level].most_common()])
+            box = self.infobox(p["title"], [("Floor", '<a href="wiki/floor-1.html">Floor 1</a>'), ("Levels", f"{lo}-{hi}"),
+                                            ("Ground", e(kind)), ("Good for", e(P.ROLE_TEXT.get(p.get("role"), ""))),
+                                            ("PvP zone", e({"guarded": "Guarded (town guards protect you)", "open": "Open"}.get(p.get("zone"), "Contested" if p["id"].startswith("apex") else p.get("zone", ""))))])
+            body = box + f"<p>{e(self.scrub(p.get('note', '')))}</p><h2>Monsters</h2>" + (sections or "<p><i>None listed.</i></p>")
+            rec = {"name": p["title"], "floor": 1, "levels": f"{lo}-{hi}", "ground_type": kind, "good_for": P.ROLE_TEXT.get(p.get("role"), ""),
+                   "note": self.scrub(p.get("note", "")), "monsters": {lv: dict(c) for lv, c in mons.items()}}
+            self.add(f"area-{slug(p['id'])}.html", p["title"], body, "Area", rec, " ".join(n for c in mons.values() for n in c))
+        # houses
+        hrows = [[e(h["name"]), e(h["town"]), str(h["size"]), str(h["beds"]), f"{h['rent']:,}"] for h in self.houses]
+        self.add("houses.html", "Houses", "<p>Houses you can own on the open floors. Rent is in gold. "
+                 "Houses do things: see the house ladder in the game's guide.</p>" + self.table(["House", "Town", "Size (tiles)", "Beds", "Rent"], hrows),
+                 "List", {"houses": self.houses})
+
+    def build_floors(self):
+        grounds = sorted([p for p in self.places if p["kind"] == "ground"], key=lambda p: p["levels"])
+        bosses = {m["boss"]["kind"]: n for n, m in self.monsters.items() if m["boss"]}
+        g_rows = [[self.link_place(p["id"]), f"{p['levels'][0]}-{p['levels'][1]}", e(CAMP_TYPE.get(p["type"], p["type"]))] for p in grounds]
+        names = lua_table("floors.lua", "Floors = ")
+        fnames = names.get("names", {}) if isinstance(names, dict) else {}
+        body = ("<p><b>Hearthgate Plains</b> is the first floor of the Spire, open from the start. Two towns, "
+                f"{self.link_place('hearthgate')} and {self.link_place('millcross')}, and hunting grounds for levels 1 to about 35.</p>"
+                "<h2>Bosses</h2><ul>"
+                + (f"<li>Field boss: {self.link_monster(bosses['field'])}, guarding the pass</li>" if "field" in bosses else "")
+                + (f"<li>Floor boss: {self.link_monster(bosses['floor'])}, at the top of the labyrinth</li>" if "floor" in bosses else "")
+                + '</ul><p>How the next floor opens: <a href="wiki/mech-floor-unlocks.html">floor unlocks</a>.</p>'
+                + "<h2>Hunting grounds</h2>" + self.table(["Ground", "Levels", "Type"], g_rows))
+        self.add("floor-1.html", f"Floor 1: {fnames.get(1, 'Hearthgate Plains')}", body, "Floor",
+                 {"floor": 1, "name": fnames.get(1), "open": True, "grounds": [p["title"] for p in grounds],
+                  "field_boss": bosses.get("field"), "floor_boss": bosses.get("floor")})
+        rows = [[f'<a href="wiki/floor-1.html">1</a>', e(fnames.get(1, "")), "1-35", "Open"]]
+        for n in sorted(FLOORS):
+            f = FLOORS[n]
+            state = "Open" if n in self.released else f"Sealed until Floor {n - 1}'s boss falls"
+            rows.append([str(n), e(f["name"]), f"{f['band'][0]}-{f['band'][1]}", e(state)])
+            if n not in self.released:
+                continue
+        self.add("floors.html", "The floors", "<p>The Spire has ten floors. Floor 1 is open from the start; every other floor "
+                 "opens for the whole server the first time someone kills the floor boss below it. Level bands are hunting targets, not doors.</p>"
+                 + self.table(["Floor", "Name", "Levels", "State"], rows), "List",
+                 {"floors": [{"floor": 1, "name": fnames.get(1), "open": True}] +
+                  [{"floor": n, "name": FLOORS[n]["name"], "levels": list(FLOORS[n]["band"]), "open": n in self.released} for n in sorted(FLOORS)]})
+
+    def build_mechanics(self):
+        d = lambda pat, default=None: lua_num("difficulty.lua", pat, default)  # noqa: E731
+        xp = lua_table("difficulty.lua", "Difficulty.xpBonus = ") or {}
+        loot = lua_table("difficulty.lua", "Difficulty.lootBonus = ") or {}
+        loss = lua_table("difficulty.lua", "Difficulty.deathXpLossMultiplier = ") or {}
+        free = d(r"FREE_DEATH_LEVEL\s*=\s*(\d+)", 30)
+        pct = lambda v: f"+{round(num(v) * 100)}%" if num(v) else "none"  # noqa: E731
+        modes = [["Normal", pct(xp.get(1)), pct(loot.get(1)), f"normal (nothing lost below level {free})", "No"],
+                 ["Hardcore", pct(xp.get(2)), pct(loot.get(2)), f"{loss.get(2, 1.5):g} times the normal loss", "No"],
+                 ["Death Game", pct(xp.get(3)), pct(loot.get(3)), "the character is gone for good", "Yes"]]
+        self.add("mech-difficulty.html", "Difficulty modes",
+                 "<p>You pick a difficulty when you make a character. Harder modes give more experience and loot, and punish death harder. "
+                 "You can pick any mode at the start, and later only ever move <b>down</b> (Death Game to Hardcore to Normal), never up.</p>"
+                 + self.table(["Mode", "Extra experience", "Extra loot", "When you die", "Dying deletes the character"], modes),
+                 "Mechanic", {"modes": [dict(zip(["mode", "extra_experience", "extra_loot", "death", "deletes_character"], r)) for r in modes],
+                              "move_down_only": True}, "Normal Hardcore Death Game")
+        self.add("mech-death.html", "Death",
+                 f"<p>When you die you lose some experience and may drop items, like in classic Tibia.</p><ul>"
+                 f"<li><b>Normal</b> characters below <b>level {free}</b> lose nothing when they die.</li>"
+                 f"<li><b>Hardcore</b> characters lose {loss.get(2, 1.5):g} times the normal amount.</li>"
+                 "<li><b>Death Game</b> characters are deleted when they die. Their names go on the Memorial.</li></ul>"
+                 '<p>See <a href="wiki/mech-difficulty.html">difficulty modes</a>.</p>', "Mechanic",
+                 {"free_death_below_level": free, "hardcore_loss_multiplier": loss.get(2), "death_game": "character deleted"})
+        pv = lambda pat, default=None: lua_num("pvp.lua", pat, default)  # noqa: E731
+        newbie = pv(r"NEWBIE_LEVEL\s*=\s*(\d+)", 50)
+        new_time = pv(r"NEW_PLAY_TIME\s*=\s*([\d *]+)", 7200)
+        rng = pv(r"LEVEL_RANGE\s*=\s*([\d.]+)", 0.7)
+        red = [pv(r"RED_DAY\s*=\s*(\d+)"), pv(r"RED_WEEK\s*=\s*(\d+)"), pv(r"RED_MONTH\s*=\s*(\d+)")]
+        black = [pv(r"BLACK_DAY\s*=\s*(\d+)"), pv(r"BLACK_WEEK\s*=\s*(\d+)")]
+        self.add("mech-pvp.html", "PvP, cursors and safe zones",
+                 "<p>Players can fight each other outside towns, with protections for weaker and newer players.</p>"
+                 "<h2>Safe zones</h2><p>Towns, depots and houses are safe: nobody can attack anyone there. Everywhere else PvP is possible.</p>"
+                 "<h2>Who is protected</h2><ul>"
+                 f"<li>Below <b>level {newbie}</b> you cannot attack or be attacked.</li>"
+                 f"<li>A new character's first <b>{round(num(new_time) / 3600)} hours</b> of play are protected at any level.</li>"
+                 f"<li>You cannot start a fight with someone below <b>{round(num(rng) * 100)}%</b> of your level, except in Contested zones and boss rooms.</li></ul>"
+                 "<h2>Cursors</h2><p>Every player has a coloured cursor: <b>green</b> for peaceful players, <b>orange</b> for someone who attacked "
+                 "another player recently, and <b>red</b> for a murderer. Murderers get no service from town NPCs.</p>"
+                 f"<p>Unjust kills turn you red at {red[0]} in a day, {red[1]} in a week or {red[2]} in a month, and black at {black[0]} in a day or {black[1]} in a week.</p>",
+                 "Mechanic", {"safe_zones": "towns, depots and houses", "no_pvp_below_level": newbie,
+                              "new_character_protection_hours": round(num(new_time) / 3600), "level_range_percent": round(num(rng) * 100),
+                              "red_after_unjust_kills": {"day": red[0], "week": red[1], "month": red[2]},
+                              "black_after_unjust_kills": {"day": black[0], "week": black[1]}}, "cursor skull green orange red")
+        cb_xp = lua_num("cavebot.lua", r"XP\s*=\s*([\d.]+)", 0.45)
+        cb_loot = lua_num("cavebot.lua", r"LOOT\s*=\s*([\d.]+)", 0.5)
+        cb_linger = lua_num("cavebot.lua", r"LINGER\s*=\s*([\d *]+)", 600)
+        self.add("mech-cavebot.html", "The cavebot",
+                 "<p>Spirebound's client has a built-in cavebot (it walks and hunts for you). Using it is allowed, but it costs you:</p><ul>"
+                 f"<li>You get <b>{round(num(cb_xp) * 100)}%</b> of the normal experience and <b>{round(num(cb_loot) * 100)}%</b> of the normal loot.</li>"
+                 "<li>No secrets, rare rewards or boss rooms while it is on.</li>"
+                 f"<li>The penalty lasts <b>{round(num(cb_linger) / 60)} minutes</b> after you switch it off.</li></ul>"
+                 "<p>Auto-targeting on its own costs nothing.</p>", "Mechanic",
+                 {"experience_percent": round(num(cb_xp) * 100), "loot_percent": round(num(cb_loot) * 100),
+                  "lingers_minutes": round(num(cb_linger) / 60)}, "bot botting")
+        b = lambda pat, default=None: lua_num("bosses.lua", pat, default)  # noqa: E731
+        cap = b(r"ROOM_CAP\s*=\s*(\d+)", 20)
+        window = b(r"CREDIT_WINDOW\s*=\s*(\d+)", 90)
+        lock = b(r"LOCKOUT\s*=\s*([\d *]+)", 72000)
+        self.add("mech-floor-unlocks.html", "Floor unlocks",
+                 "<p>The Spire is shared: floors open for <b>everyone</b>.</p><ol>"
+                 "<li>Each floor has a <b>field boss</b> guarding the pass. Once anyone kills it, the labyrinth behind it stays open.</li>"
+                 f"<li>At the top of the labyrinth waits the <b>floor boss</b>. Up to {cap} players fit in its room.</li>"
+                 "<li>The first time anyone kills a floor boss, the next floor opens for the whole server with an announcement, "
+                 "and the names of the fighters are carved on the Monument in Hearthgate.</li></ol>"
+                 f"<p><b>Credit:</b> anyone who hit the boss (or healed someone who did) in the last {window} seconds. "
+                 f"After the first kill the boss can be fought again from a portal, once per character every {round(num(lock) / 3600)} hours.</p>",
+                 "Mechanic", {"room_cap": cap, "credit_window_seconds": window, "repeat_lockout_hours": round(num(lock) / 3600)},
+                 "boss labyrinth monument")
+        self.add("mechanics.html", "Mechanics", "<ul>" + "".join(
+            f'<li><a href="wiki/{f}">{t}</a></li>' for f, t in [("mech-difficulty.html", "Difficulty modes"), ("mech-death.html", "Death"),
+                                                               ("mech-pvp.html", "PvP, cursors and safe zones"),
+                                                               ("mech-floor-unlocks.html", "Floor unlocks"), ("mech-cavebot.html", "The cavebot")]) + "</ul>", "List")
+
+    def build_home(self):
+        counts = collections.Counter(k for _t, _b, k in self.pages.values())
+        body = (f"<p>Welcome to the Spirebound wiki. Every page here is generated from the game's own data, so it matches "
+                "the game exactly. Secrets are not on the wiki: those you find yourself, or buy from the Info Broker.</p>"
+                '<div class="wiki-grid">'
+                + "".join(f'<a class="wiki-tile" href="wiki/{f}"><b>{t}</b><span>{s}</span></a>' for f, t, s in [
+                    ("floors.html", "The floors", "ten floors, one open"),
+                    ("floor-1.html", "Floor 1", "Hearthgate Plains"),
+                    ("monsters.html", "Monsters", f"{counts['Monster']} creatures"),
+                    ("items.html", "Items", f"{counts['Item']} items"),
+                    ("npcs.html", "NPCs", f"{counts['NPC']} people"),
+                    ("quests.html", "Quests", f"{counts['Quest']} quests"),
+                    ("spells.html", "Spells", "four vocations"),
+                    ("houses.html", "Houses", f"{len(self.houses)} houses"),
+                    ("mechanics.html", "Mechanics", "how things work")])
+                + '</div><h2>Every page, A to Z</h2><noscript><p>Search needs JavaScript; this list has every page.</p></noscript>'
+                '<ul id="wiki-all" class="wiki-all">'
+                + "".join(f'<li data-k="{e(s["k"])}"><a href="{e(s["u"])}">{e(s["t"])}</a> <span class="k">{e(s["k"])}</span></li>'
+                          for s in sorted(self.search, key=lambda s: s["t"].lower())) + "</ul>")
+        self.pages["index.html"] = ("Spirebound Wiki", body, "Home")
+
+
+ICONS: set = set()
+
+
+def render_icons(ids, out: Path) -> set:
+    """Item pictures from the client's files (Jay's PC only). Returns the ids drawn."""
+    try:
+        import spriteview
+        if not spriteview.THINGS.is_dir():
+            return set()
+        items, sprites = spriteview.load_items(), spriteview.Sprites()
+    except Exception as ex:  # noqa: BLE001  no client files or no Pillow: the wiki works without pictures
+        print(f"wiki: no item pictures ({ex.__class__.__name__})")
+        return set()
+    out.mkdir(parents=True, exist_ok=True)
+    done = set()
+    for iid in ids:
+        it = items.get(iid)
+        if not it or not it["sprites"]:
+            continue
+        f = out / f"i{iid}.png"
+        if not f.exists():
+            spr = sprites.get(it["sprites"][0])
+            if spr is None:
+                continue
+            spr.save(f)
+        done.add(iid)
+    return done
+
+
+# --------------------------------------------------------------------------------------------- output
+WIKI_CSS = """
+.wiki-search{display:flex;gap:6px;margin:0 0 12px}.wiki-search input{flex:1;padding:6px 8px;border-radius:6px;border:1px solid #5a4a30;background:#120e0a;color:#f1e6cf}
+.wiki-search button{padding:6px 12px}.wiki-results{list-style:none;margin:0 0 12px;padding:0}.wiki-results li{padding:3px 0}
+.wiki-results .k,.wiki-all .k{opacity:.6;font-size:.85em}
+.infobox{float:right;width:270px;margin:0 0 12px 16px;border:1px solid #5a4a30;border-radius:8px;background:rgba(0,0,0,.25);font-size:.92em}
+.infobox .ib-title{font-weight:bold;text-align:center;padding:6px;border-bottom:1px solid #5a4a30}
+.infobox table{width:100%;border-collapse:collapse}.infobox th{text-align:left;padding:3px 8px;width:42%;opacity:.8}.infobox td{padding:3px 8px}
+.infobox .portrait{display:block;margin:8px auto;image-rendering:pixelated;max-width:128px}
+.wikitable{border-collapse:collapse;width:100%;margin:6px 0 14px;font-size:.93em}.wikitable th,.wikitable td{border:1px solid #4a3c26;padding:4px 7px;text-align:left;vertical-align:middle}
+.wikitable th{background:rgba(255,200,120,.08)}img.icon{width:24px;height:24px;vertical-align:middle;margin-right:4px;image-rendering:pixelated}
+.wiki-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0 16px}
+.wiki-tile{display:block;padding:10px;border:1px solid #5a4a30;border-radius:8px;text-decoration:none}.wiki-tile span{display:block;opacity:.7;font-size:.85em}
+.wiki-all{columns:2 260px}.wiki-ver{margin-top:18px;font-size:.8em;opacity:.65}
+.wiki-crumbs{font-size:.85em;margin:0 0 8px;opacity:.85}
+body.wiki .layout{grid-template-columns:210px minmax(0,1fr)}body.wiki .side{display:none}
+@media (max-width:980px){body.wiki .layout{grid-template-columns:1fr}}
+@media(max-width:640px){.infobox{float:none;width:auto;margin:0 0 12px}}
+"""
+
+SEARCH_JS = r"""// The wiki's search box: our own script, no outside services. Reads wiki/data/search.json.
+(function(){
+  var box=document.getElementById('wiki-q'), list=document.getElementById('wiki-results'), data=null;
+  if(!box)return;
+  function load(cb){ if(data)return cb(); var x=new XMLHttpRequest(); x.open('GET','wiki/data/search.json');
+    x.onload=function(){ try{data=JSON.parse(x.responseText);}catch(e){data=[];} cb(); }; x.send(); }
+  function show(q){ q=q.trim().toLowerCase(); list.innerHTML=''; if(!q)return;
+    var words=q.split(/\s+/), hits=[];
+    data.forEach(function(d){ var hay=(d.t+' '+d.k+' '+d.w).toLowerCase(), ok=words.every(function(w){return hay.indexOf(w)>=0;});
+      if(ok)hits.push([d.t.toLowerCase().indexOf(q)===0?0:d.t.toLowerCase().indexOf(q)>=0?1:2,d]); });
+    hits.sort(function(a,b){return a[0]-b[0]||a[1].t.localeCompare(b[1].t);});
+    hits.slice(0,25).forEach(function(h){ var li=document.createElement('li'), a=document.createElement('a');
+      a.href=h[1].u; a.textContent=h[1].t; li.appendChild(a); var s=document.createElement('span'); s.className='k';
+      s.textContent=' '+h[1].k; li.appendChild(s); list.appendChild(li); });
+    if(!hits.length){ var li=document.createElement('li'); li.textContent='Nothing found.'; list.appendChild(li); } }
+  box.addEventListener('input',function(){ load(function(){show(box.value);}); });
+  document.getElementById('wiki-form').addEventListener('submit',function(ev){ ev.preventDefault();
+    load(function(){ show(box.value); var a=list.querySelector('a'); if(a&&list.children.length===1)location.href=a.href; }); });
+  var m=location.search.match(/[?&]q=([^&]*)/); if(m){ box.value=decodeURIComponent(m[1].replace(/\+/g,' ')); load(function(){show(box.value);}); }
+})();
+"""
+
+
+def frame(w: Wiki, fname: str, title: str, body: str, kind: str) -> str:
+    import gen_site
+    crumbs = '<div class="wiki-crumbs"><a href="wiki/index.html">Wiki</a>' + (f" &rsaquo; {e(kind)}" if kind not in ("Home",) else "") + "</div>"
+    search = ('<form id="wiki-form" class="wiki-search" action="wiki/index.html" method="get">'
+              '<input id="wiki-q" name="q" type="search" placeholder="Search the wiki: a monster, an item, an NPC..." autocomplete="off">'
+              '<button class="btn small" type="submit">Search</button></form><ul id="wiki-results" class="wiki-results"></ul>')
+    ver = (f'<div class="wiki-ver">Generated from game version {e(w.ver["commit"])} ({e(w.ver["date"])}) on {e(w.ver["built"])}. '
+           "Every number on this page comes from the game's own files.</div>")
+    page = gen_site.page("wiki/" + fname, title, crumbs + search + body + '<div style="clear:both"></div>' + ver)
+    page = page.replace("<head>", '<head><base href="../">', 1)
+    page = page.replace('<link rel="stylesheet" href="style.css">', '<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="wiki/wiki.css">', 1)
+    page = page.replace("<body>", '<body class="wiki">', 1)
+    return page.replace("</body>", '<script src="wiki/search.js"></script></body>', 1)
+
+
+def build(out: Path) -> Wiki:
+    global ICONS
+    w = Wiki()
+    ICONS = render_icons(sorted(w.item_use), out / "img")
+    w.build_monsters()
+    w.build_items()
+    w.build_npcs()
+    w.build_quests()
+    w.build_spells()
+    w.build_places()
+    w.build_floors()
+    w.build_mechanics()
+    w.build_home()
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "data").mkdir(exist_ok=True)
+    for old in out.glob("*.html"):
+        old.unlink()
+    for fname, (title, body, kind) in w.pages.items():
+        (out / fname).write_text(frame(w, fname, title, body, kind), encoding="utf-8")
+    (out / "wiki.css").write_text(WIKI_CSS.strip() + "\n", encoding="utf-8")
+    (out / "search.js").write_text(SEARCH_JS, encoding="utf-8")
+    (out / "data" / "search.json").write_text(json.dumps(w.search, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (out / "data" / "wiki.json").write_text(json.dumps(
+        {"version": w.ver, "game_master": GAME_MASTER, "note": "Generated by tools/gen_wiki.py from the game's data. Secret content is never included.",
+         "records": w.records}, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    return w
+
+
+def check(out: Path, w: Wiki) -> list:
+    problems = []
+    site = out.parent
+    words = set()
+    for kind in ("monsters", "npcs", "quests", "items", "spells"):
+        words |= {n for n, _why in w.hidden[kind] if not n.startswith("item ")}
+    words |= w.secret_words()
+    pats = [(x, re.compile(r"\b%s\b" % re.escape(x), re.I)) for x in sorted(words) if len(x) > 3]
+    for f in sorted(out.glob("*.html")) + [out / "data" / "search.json", out / "data" / "wiki.json"]:
+        text = read(f)
+        if f.suffix == ".html":
+            if "Generated from game version" not in text:
+                problems.append(f"{f.name}: no version line")
+            for href in re.findall(r'(?:href|src)="([^"#?]+)', text):
+                if href.startswith(("http:", "https:", "mailto:")):
+                    problems.append(f"{f.name}: outside link {href}")
+                elif not (site / href).exists() and not href.startswith(("img/", "wiki/img/")):
+                    if not (PUBLIC / href).exists():
+                        problems.append(f"{f.name}: broken link {href}")
+        plain = re.sub(r"<[^>]+>", " ", html.unescape(text))
+        for x, pat in pats:
+            if pat.search(plain):
+                problems.append(f"{f.name}: secret or hidden name '{x}' appears")
+    return problems
+
+
+def report(w: Wiki):
+    print(f"wiki: {len(w.pages)} pages ({len(w.monsters)} monsters, {len(w.item_pages)} items, {len(w.npcs)} NPCs, "
+          f"{len(w.quests)} quests, {len(w.spells)} spells), version {w.ver['commit']}")
+    for kind in ("monsters", "npcs", "quests", "items", "spells"):
+        if w.hidden[kind]:
+            print(f"  hidden {kind}: " + "; ".join(f"{n} ({why})" for n, why in w.hidden[kind]))
+    print(f"  hidden secrets: {', '.join(sorted(w.secret_words()))}")
+    print(f"  left out (floors not open yet): {len(w.hidden['unreleased'])} things")
+
+
+def main() -> int:
+    if "--check" in sys.argv:
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "wiki"
+            w = build(out)
+            report(w)
+            problems = check(out, w)
+        print(f"wiki check: {len(problems)} problems")
+        for p in problems[:80]:
+            print("  " + p)
+        return 1 if problems else 0
+    out = PUBLIC / "wiki"
+    w = build(out)
+    report(w)
+    print(f"wiki: wrote {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

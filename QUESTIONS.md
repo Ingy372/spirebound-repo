@@ -8,6 +8,16 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q122. Should the rare roamers and named ground monsters be on the wiki? (2026-11-29)
+The wiki hides every monster that is never placed on the map by itself: the rare roamers (Pale Stag, Goldback Toad, Glasswing, Elder Sproutling, Frenzied Boar, Nest Queen) and some named monsters that appear through scripts (Bandit Lieutenant, Deadeye Sorrel, Ironpurse, The Paymaster, Hollowfang, Briar Mother, Drowned Warden, The Page-Thief). They aren't secrets in the secret system, but you asked me to hide anything that looks like one, and veterans may enjoy discovering them.
+- **Recommendation:** keep them hidden for launch (finding them is part of the fun; the Info Broker can sell where they roam later). Name any you want shown and I add them to the wiki's reveal list.
+- **Jay's answer:**
+
+### Q121. The AI game master's name: "the Arbiter"? (2026-11-29)
+The in-story AI that runs the tower needs an original name (never "Cardinal"). It will speak on the wiki ("Ask the Arbiter") and later announce world events.
+- **Recommendation:** **the Arbiter**. Short, calm, sounds like something that keeps the rules of a world; used nowhere else in the game. Other options if you prefer: the Warden of the Spire, the Keeper's Mind, the Loom.
+- **Jay's answer:**
+
 ### Q120. Which donation shop ideas should we keep? (2026-11-29)
 Eight ideas from my research into other servers' shops are now in DESIGN.md section 11 under "Shop ideas": Death Game memorial cosmetics, finisher and level-up effects, house servants, supporter milestones and loyalty titles, guild banners and Spire Siege skins, fishing cosmetics, name colours/titles/wings/auras, and seasonal limited cosmetics.
 - **Recommendation:** keep all eight. None of them gives power, and the shop doesn't open until public launch, so nothing gets built yet.

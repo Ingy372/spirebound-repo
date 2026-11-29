@@ -49,6 +49,8 @@ MENU = [
                   ("pvp.html", "PvP rules"), ("events.html", "Events")]),
     ("Community", [("hall-of-fame.html", "Hall of Fame"), ("characters.html", "Characters"), ("online.html", "Who is online"),
                    ("memorial.html", "Memorial"), ("exile-ledger.html", "Exile Ledger")]),
+    ("Wiki", [("wiki/index.html", "Spirebound Wiki"), ("wiki/monsters.html", "Monsters"), ("wiki/items.html", "Items"),
+              ("wiki/quests.html", "Quests"), ("wiki/spells.html", "Spells")]),
     ("Support", [("rules.html", "Rules")]),
 ]
 NAV = [item for _g, items in MENU for item in items]
@@ -670,6 +672,10 @@ def build(out: Path) -> list[str]:
         img.mkdir(exist_ok=True)
         for f in src.iterdir():
             (img / f.name).write_bytes(f.read_bytes())
+    wiki, wsrc = out / "wiki", ROOT / "website" / "public" / "wiki"   # the wiki (tools/gen_wiki.py) comes along
+    if wsrc.is_dir() and wiki.resolve() != wsrc.resolve():
+        import shutil
+        shutil.copytree(wsrc, wiki, dirs_exist_ok=True)
     for old in out.glob("char-*.html"):          # characters can be renamed or deleted between snapshots
         old.unlink()
     names = []

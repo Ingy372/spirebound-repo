@@ -48,3 +48,5 @@ client/modules/game_autopilot/run.json
 # local folder of finished art for Jay to review (copies of art/output plus Tibia comparisons)
 /ART_FOR_JAY/
 .superpowers/
+# wiki pictures drawn from the client's (CipSoft) files: Jay's PC only (tools/gen_wiki.py)
+/website/public/wiki/img/
