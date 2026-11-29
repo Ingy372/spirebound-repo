@@ -252,21 +252,59 @@ def areas() -> list:
     """Floor 1's named places: [{id, title, kind, rect(world x0,y0,x1,y1), ...}] (towns, hunting grounds, apex)."""
     out = []
     for c in P.CAMPS + [P.APEX]:
-        out.append(dict(c, rect=(X0 + c["x"], Y0 + c["y"], X0 + c["x"] + c["w"], Y0 + c["y"] + c["h"]), kind="ground", floor=1))
+        # each ground's own layout per map level (maps/floor1_plan.py DESIGNS: name and box = dx, dy, w, h from its corner):
+        # the tunnels under a ground and its hilltops reach past its surface outline
+        boxes = {}
+        for z, lv in (P.DESIGNS.get(c.get("design"), {}).get("levels") or {}).items():
+            if isinstance(lv, dict) and lv.get("box"):
+                bx, by, bw, bh = lv["box"]
+                boxes[z] = (lv.get("name", ""), (X0 + c["x"] + bx, Y0 + c["y"] + by, X0 + c["x"] + bx + bw, Y0 + c["y"] + by + bh))
+        out.append(dict(c, rect=(X0 + c["x"], Y0 + c["y"], X0 + c["x"] + c["w"], Y0 + c["y"] + c["h"]), kind="ground", floor=1,
+                        boxes=boxes))
+    # places known only by their named map points (lib/spirebound/world_points.lua, written by tools/mapgen.py)
+    pts = {k: (int(x), int(y), int(z)) for k, x, y, z in
+           re.findall(r'\["(\w+)"\] = Position\((\d+), (\d+), (\d+)\)', read(LIB / "world_points.lua"))}
+    for pid, title, prefixes, margin, zs, text in (
+            ("labyrinth", "The Labyrinth", ("lab", "axe_lord_spawn"), 10, (4, 5, 6, 7),
+             "The maze behind the pass. Its guards get tougher on every level up, and the floor boss waits at the top."),
+            ("arrival_yard", "The Arrival Yard", ("tutorial", "proving"), 12, (7, 8, 9),
+             "Where every new climber starts: a short guided start with the rats in the old granary's cellar and the Proving.")):
+        near = [v for k, v in pts.items() if k.startswith(prefixes)]
+        if near:
+            out.append(dict(id=pid, title=title, kind="special", floor=1, zs=zs, note=text,
+                            rect=(min(v[0] for v in near) - margin, min(v[1] for v in near) - margin,
+                                  max(v[0] for v in near) + margin, max(v[1] for v in near) + margin)))
     for tid, t, title in (("hearthgate", P.TOWN, "Hearthgate"), ("millcross", P.MILLCROSS, "Millcross")):
         out.append(dict(id=tid, title=title, kind="town", floor=1, rect=(X0 + t["x"], Y0 + t["y"], X0 + t["x"] + t["w"], Y0 + t["y"] + t["h"])))
     return out
 
 
+def level_word(z) -> str:
+    return "surface" if z == SURFACE else "underground" if z > SURFACE else "upstairs"
+
+
 def place_of(x, y, z, places) -> tuple:
     """(place id, 'surface'/'underground'/'upstairs') for a world position, or (None, ...) in open country."""
-    level = "surface" if z == SURFACE else "underground" if z > SURFACE else "upstairs"
+    level = level_word(z)
+    for p in places:                                      # a ground's own layout on this level comes first
+        if p["kind"] == "special" and z in p["zs"]:
+            x0, y0, x1, y1 = p["rect"]
+            if x0 <= x < x1 and y0 <= y < y1:
+                return p["id"], level
+        if z in p.get("boxes", {}):
+            x0, y0, x1, y1 = p["boxes"][z][1]
+            if x0 <= x < x1 and y0 <= y < y1:
+                return p["id"], level
     for p in places:
+        if p["kind"] == "special" or (p.get("boxes") and z != SURFACE):
+            continue                                      # a ground with a plan per level is only where its plan says
         x0, y0, x1, y1 = p["rect"]
         if x0 - 2 <= x < x1 + 2 and y0 - 2 <= y < y1 + 2:
             if p["kind"] == "town" and z > SURFACE:
                 return "under_town", level                # under the towns: the Underkeep (a secret)
             return p["id"], level
+    if z > SURFACE:
+        return "unmapped_underground", level              # underground and on no plan: treated as secret (the Underkeep's wings)
     return None, level
 
 
@@ -349,10 +387,10 @@ class Wiki:
         where = collections.defaultdict(collections.Counter)
         respawn = collections.defaultdict(list)
         for x, y, z, name, st in spawns:
-            pid, level = place_of(x, y, z, self.places)
-            where[name][(pid, level)] += 1
+            pid, _level = place_of(x, y, z, self.places)
+            where[name][(pid, z)] += 1
             respawn[name].append(st)
-        hidden_places = {"under_town"} | {a for a in f["areas"]}
+        hidden_places = {"under_town", "unmapped_underground"} | {a for a in f["areas"]}
         self.monsters = {}
         for name, m in mons.items():
             boss = bosses.get(name)
@@ -520,6 +558,17 @@ class Wiki:
     def ifile(self, iid):
         return f"item-{slug(self.items[self.item_pages[self.items[iid]['name'].lower()]]['name'])}.html"
 
+    def where_label(self, pid, z) -> str:
+        """'underground: The Warren', 'up the hill: Oak Ridge', 'surface' ... for a place and map level."""
+        if pid == "labyrinth":
+            return f"maze level {SURFACE + 1 - z}"
+        word = {"surface": "surface", "upstairs": "up the hill", "underground": "underground"}[level_word(z)]
+        if z > SURFACE + 1:
+            word = "deep underground"
+        name = self.place_by_id.get(pid, {}).get("boxes", {}).get(z, ("",))[0]
+        title = self.place_by_id.get(pid, {}).get("title", "")
+        return f"{word}: {name}" if name and name.lower() != title.lower() else word
+
     def item_icon(self, iid):
         return f'<img class="icon" src="wiki/img/i{iid}.png" alt="" loading="lazy">' if iid in ICONS else ""
 
@@ -593,10 +642,11 @@ class Wiki:
                         abil.append(str(d["name"]).capitalize())
             # spawns
             places = collections.Counter()
-            for (pid, level), n in m["where"].items():
-                places[(pid, level)] += n
-            spawn_rows = [[self.link_place(pid) if pid else ("The open country" if level == "surface" else "A cave in the open country"), level, str(n)]
-                          for (pid, level), n in sorted(places.items(), key=lambda kv: -kv[1])]
+            for (pid, z), n in m["where"].items():
+                places[(pid, z)] += n
+            spawn_rows = [[self.link_place(pid) if pid else ("The open country" if z == SURFACE else "A cave in the open country"),
+                           e(self.where_label(pid, z)), str(n)]
+                          for (pid, z), n in sorted(places.items(), key=lambda kv: -kv[1])]
             loot = []
             for l in sorted([l for l in L.array(m.get("loot")) if isinstance(l, dict) and l.get("id") in self.item_use],
                             key=lambda l: -num(l.get("chance"))):
@@ -626,7 +676,7 @@ class Wiki:
                     + "<h2>Drops</h2>" + self.table(["Item", "Amount", "Chance"], loot))
             rec = {"name": name, "type": kind, "floor": m["floor"], "health": hp, "experience": xp, "hunting_levels": band,
                    "abilities": abil, "elements": res, "immunities": imm,
-                   "spawns": [{"place": self.place_by_id.get(pid, {}).get("title", "open country"), "level": lv, "points": n}
+                   "spawns": [{"place": self.place_by_id.get(pid, {}).get("title", "open country"), "level": self.where_label(pid, lv), "points": n}
                               for (pid, lv), n in places.items()],
                    "drops": [{"item": self.items[l["id"]]["name"], "chance_percent": num(l.get("chance")) / 1000,
                               "max": num(l.get("maxCount"), 1)}
@@ -831,21 +881,30 @@ class Wiki:
                 self.add(f"area-{slug(p['id'])}.html", p["title"], body, "Town",
                          {"name": p["title"], "floor": 1, "npcs": npcs, "houses": len(houses)})
                 continue
+            if p["kind"] == "special":
+                here = collections.Counter()
+                for name, m in self.monsters.items():
+                    for (pid, z), n in m["where"].items():
+                        if pid == p["id"]:
+                            here[name] += n
+                body = (f"<p>{e(p['note'])}</p><h2>Monsters</h2>"
+                        + self.table(["Monster", "Spawn points"], [[self.link_monster(n), str(c)] for n, c in here.most_common()]))
+                self.add(f"area-{slug(p['id'])}.html", p["title"], body, "Area",
+                         {"name": p["title"], "floor": 1, "about": p["note"], "monsters": dict(here)})
+                continue
             mons = collections.defaultdict(collections.Counter)
             for name, m in self.monsters.items():
-                for (pid, level), n in m["where"].items():
+                for (pid, z), n in m["where"].items():
                     if pid == p["id"]:
-                        mons[level][name] += n
+                        mons[z][name] += n
             lo, hi = p["levels"]
             kind = CAMP_TYPE.get(p["type"], p["type"])
             if p.get("cls"):
                 kind += f" (made for the {p['cls']})"
             sections = ""
-            for level in ("surface", "upstairs", "underground"):
-                if mons[level]:
-                    head = {"surface": "On the surface", "upstairs": "Up the hill",
-                            "underground": "Underground" + (f": {p['den']}" if p.get("den") else "")}[level]
-                    sections += f"<h3>{e(head)}</h3>" + self.table(["Monster", "Spawn points"], [[self.link_monster(n), str(c)] for n, c in mons[level].most_common()])
+            for z in sorted(mons, key=lambda z: (z != SURFACE, z < SURFACE, abs(z - SURFACE))):
+                head = self.where_label(p["id"], z)
+                sections += f"<h3>{e(head[0].upper() + head[1:])}</h3>" + self.table(["Monster", "Spawn points"], [[self.link_monster(n), str(c)] for n, c in mons[z].most_common()])
             box = self.infobox(p["title"], [("Floor", '<a href="wiki/floor-1.html">Floor 1</a>'), ("Levels", f"{lo}-{hi}"),
                                             ("Ground", e(kind)), ("Good for", e(P.ROLE_TEXT.get(p.get("role"), ""))),
                                             ("PvP zone", e({"guarded": "Guarded (town guards protect you)", "open": "Open"}.get(p.get("zone"), "Contested" if p["id"].startswith("apex") else p.get("zone", ""))))])

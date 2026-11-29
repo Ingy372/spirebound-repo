@@ -1,6 +1,6 @@
 {
  "version": {
-  "commit": "7c33f321",
+  "commit": "8b3b161a",
   "date": "2026-11-29",
   "built": "2026-11-29"
  },
@@ -95,7 +95,7 @@
     },
     {
      "place": "The Bandit Road",
-     "level": "underground",
+     "level": "underground: The Smugglers' Cellar",
      "points": 4
     },
     {
@@ -105,7 +105,7 @@
     },
     {
      "place": "Smugglers' Ridge",
-     "level": "underground",
+     "level": "underground: The Ridge Tunnels",
      "points": 4
     }
    ],
@@ -171,8 +171,8 @@
    "spawns": [
     {
      "place": "The Bandit Road",
-     "level": "underground",
-     "points": 15
+     "level": "underground: The Smugglers' Cellar",
+     "points": 14
     },
     {
      "place": "Smugglers' Ridge",
@@ -181,7 +181,7 @@
     },
     {
      "place": "Smugglers' Ridge",
-     "level": "underground",
+     "level": "underground: The Ridge Tunnels",
      "points": 14
     },
     {
@@ -333,17 +333,12 @@
     },
     {
      "place": "Boar Meadow",
-     "level": "underground",
-     "points": 11
-    },
-    {
-     "place": "open country",
-     "level": "underground",
-     "points": 1
+     "level": "underground: The Wallows",
+     "points": 12
     },
     {
      "place": "Burrow Hills",
-     "level": "surface",
+     "level": "surface: the Hollows",
      "points": 2
     }
    ],
@@ -379,7 +374,7 @@
    "floor": 1,
    "health": 130,
    "experience": 39,
-   "hunting_levels": "3-27",
+   "hunting_levels": "11-16",
    "abilities": [
     "Melee hit, 0-32 damage",
     "Turns invisible"
@@ -389,33 +384,23 @@
    "spawns": [
     {
      "place": "Burrow Hills",
-     "level": "surface",
+     "level": "surface: the Hollows",
      "points": 38
     },
     {
      "place": "Burrow Hills",
-     "level": "upstairs",
+     "level": "up the hill: The Crown",
      "points": 26
     },
     {
      "place": "Burrow Hills",
-     "level": "underground",
-     "points": 122
+     "level": "underground: The Molework",
+     "points": 76
     },
     {
-     "place": "open country",
-     "level": "underground",
-     "points": 11
-    },
-    {
-     "place": "The Bandit Road",
-     "level": "underground",
-     "points": 3
-    },
-    {
-     "place": "Toad Pond",
-     "level": "underground",
-     "points": 4
+     "place": "Burrow Hills",
+     "level": "deep underground: The Deep Molework",
+     "points": 64
     }
    ],
    "drops": [
@@ -458,7 +443,12 @@
     {
      "place": "open country",
      "level": "surface",
-     "points": 10
+     "points": 8
+    },
+    {
+     "place": "The Arrival Yard",
+     "level": "surface",
+     "points": 2
     }
    ],
    "drops": [
@@ -471,52 +461,6 @@
    "page": "wiki/monster-dapple-fawn.html",
    "kind": "Monster",
    "title": "Dapple Fawn"
-  },
-  {
-   "name": "Drain Matron",
-   "type": "Monster",
-   "floor": 1,
-   "health": 9000,
-   "experience": 4200,
-   "hunting_levels": "3-7",
-   "abilities": [
-    "Melee hit, 0-300 damage",
-    "Earth attack (150-350 damage), range 5"
-   ],
-   "elements": [
-    "Earth +100% (resists)"
-   ],
-   "immunities": [
-    "paralyze",
-    "invisible"
-   ],
-   "spawns": [
-    {
-     "place": "Toad Pond",
-     "level": "underground",
-     "points": 1
-    }
-   ],
-   "drops": [
-    {
-     "item": "gold coin",
-     "chance_percent": 100.0,
-     "max": 100
-    },
-    {
-     "item": "platinum coin",
-     "chance_percent": 100.0,
-     "max": 15
-    },
-    {
-     "item": "knight armor",
-     "chance_percent": 20.0,
-     "max": 1
-    }
-   ],
-   "page": "wiki/monster-drain-matron.html",
-   "kind": "Monster",
-   "title": "Drain Matron"
   },
   {
    "name": "Ember Sprite",
@@ -546,7 +490,7 @@
    "floor": 1,
    "health": 20,
    "experience": 6,
-   "hunting_levels": "1-15",
+   "hunting_levels": "1-7",
    "abilities": [
     "Melee hit, 0-8 damage"
    ],
@@ -555,23 +499,13 @@
    "spawns": [
     {
      "place": "The Ratwarren",
-     "level": "surface",
+     "level": "surface: The Yard",
      "points": 6
     },
     {
-     "place": "open country",
-     "level": "underground",
-     "points": 109
-    },
-    {
      "place": "The Ratwarren",
-     "level": "underground",
-     "points": 13
-    },
-    {
-     "place": "Boar Meadow",
-     "level": "underground",
-     "points": 12
+     "level": "underground: The Warren",
+     "points": 134
     },
     {
      "place": "Toad Pond",
@@ -624,18 +558,13 @@
     },
     {
      "place": "Shard Fields",
-     "level": "upstairs",
+     "level": "up the hill: The Terraces",
      "points": 4
     },
     {
      "place": "Shard Fields",
-     "level": "underground",
-     "points": 42
-    },
-    {
-     "place": "open country",
-     "level": "underground",
-     "points": 26
+     "level": "underground: The Shard Grotto",
+     "points": 64
     },
     {
      "place": "The Old Quarry",
@@ -644,13 +573,13 @@
     },
     {
      "place": "The Old Quarry",
-     "level": "underground",
+     "level": "underground: The Lower Works",
      "points": 14
     },
     {
      "place": "The Fallen Bastion",
-     "level": "underground",
-     "points": 12
+     "level": "underground: The Bastion Cellars",
+     "points": 16
     }
    ],
    "drops": [
@@ -734,7 +663,7 @@
    "spawns": [
     {
      "place": "The Old Quarry",
-     "level": "upstairs",
+     "level": "up the hill: The Upper Cut",
      "points": 1
     }
    ],
@@ -784,12 +713,12 @@
    "spawns": [
     {
      "place": "Wolf Copse",
-     "level": "upstairs",
+     "level": "up the hill: Howling Rock",
      "points": 2
     },
     {
      "place": "Wolf Copse",
-     "level": "underground",
+     "level": "underground: The Alpha's Den",
      "points": 4
     },
     {
@@ -843,8 +772,8 @@
    "spawns": [
     {
      "place": "The Bandit Road",
-     "level": "underground",
-     "points": 15
+     "level": "underground: The Smugglers' Cellar",
+     "points": 14
     },
     {
      "place": "Smugglers' Ridge",
@@ -853,7 +782,7 @@
     },
     {
      "place": "Smugglers' Ridge",
-     "level": "underground",
+     "level": "underground: The Ridge Tunnels",
      "points": 14
     },
     {
@@ -867,14 +796,19 @@
      "points": 8
     },
     {
-     "place": "open country",
-     "level": "surface",
+     "place": "The Labyrinth",
+     "level": "maze level 1",
      "points": 4
     },
     {
-     "place": "open country",
-     "level": "upstairs",
-     "points": 5
+     "place": "The Labyrinth",
+     "level": "maze level 2",
+     "points": 2
+    },
+    {
+     "place": "The Labyrinth",
+     "level": "maze level 3",
+     "points": 3
     }
    ],
    "drops": [
@@ -919,7 +853,7 @@
    "floor": 1,
    "health": 28,
    "experience": 9,
-   "hunting_levels": "3-24",
+   "hunting_levels": "3-19",
    "abilities": [
     "Melee hit, 0-10 damage",
     "Speed, range 3"
@@ -934,18 +868,8 @@
     },
     {
      "place": "Toad Pond",
-     "level": "underground",
-     "points": 16
-    },
-    {
-     "place": "open country",
-     "level": "underground",
-     "points": 20
-    },
-    {
-     "place": "Shard Fields",
-     "level": "underground",
-     "points": 6
+     "level": "underground: The Sunken Grotto",
+     "points": 42
     },
     {
      "place": "Sproutling Glade",
@@ -973,101 +897,6 @@
    "page": "wiki/monster-hopper-toad.html",
    "kind": "Monster",
    "title": "Hopper Toad"
-  },
-  {
-   "name": "Iron Shade",
-   "type": "Monster",
-   "floor": 1,
-   "health": 1800,
-   "experience": 950,
-   "hunting_levels": "1-4",
-   "abilities": [
-    "Melee hit, 0-200 damage",
-    "Energy attack (120-280 damage), range 5"
-   ],
-   "elements": [
-    "Physical +30% (resists)",
-    "Holy -25% (weak)"
-   ],
-   "immunities": [],
-   "spawns": [
-    {
-     "place": "open country",
-     "level": "underground",
-     "points": 3
-    },
-    {
-     "place": "The Ratwarren",
-     "level": "underground",
-     "points": 5
-    }
-   ],
-   "drops": [
-    {
-     "item": "gold coin",
-     "chance_percent": 100.0,
-     "max": 100
-    },
-    {
-     "item": "platinum coin",
-     "chance_percent": 50.0,
-     "max": 3
-    },
-    {
-     "item": "crown armor",
-     "chance_percent": 1.2,
-     "max": 1
-    }
-   ],
-   "page": "wiki/monster-iron-shade.html",
-   "kind": "Monster",
-   "title": "Iron Shade"
-  },
-  {
-   "name": "Keep Warden",
-   "type": "Monster",
-   "floor": 1,
-   "health": 4200,
-   "experience": 2300,
-   "hunting_levels": "1-4",
-   "abilities": [
-    "Melee hit, 0-480 damage",
-    "Physical attack (250-500 damage), range 4"
-   ],
-   "elements": [],
-   "immunities": [],
-   "spawns": [
-    {
-     "place": "open country",
-     "level": "underground",
-     "points": 3
-    },
-    {
-     "place": "The Ratwarren",
-     "level": "underground",
-     "points": 5
-    }
-   ],
-   "drops": [
-    {
-     "item": "gold coin",
-     "chance_percent": 100.0,
-     "max": 100
-    },
-    {
-     "item": "platinum coin",
-     "chance_percent": 80.0,
-     "max": 6
-    },
-    {
-     "item": "golden legs",
-     "chance_percent": 1.5,
-     "max": 1
-    }
-   ],
-   "page": "wiki/monster-keep-warden.html",
-   "kind": "Monster",
-   "title": "Keep Warden"
   },
   {
    "name": "Meadow Hare",
@@ -1118,18 +947,13 @@
     },
     {
      "place": "Waspgrass Fields",
-     "level": "upstairs",
+     "level": "up the hill: Hive Knoll",
      "points": 34
     },
     {
      "place": "Waspgrass Fields",
-     "level": "underground",
-     "points": 66
-    },
-    {
-     "place": "open country",
-     "level": "underground",
-     "points": 30
+     "level": "underground: The Under-Hive",
+     "points": 96
     }
    ],
    "drops": [
@@ -1179,18 +1003,13 @@
     },
     {
      "place": "Wolf Copse",
-     "level": "upstairs",
+     "level": "up the hill: Howling Rock",
      "points": 6
     },
     {
      "place": "Wolf Copse",
-     "level": "underground",
-     "points": 58
-    },
-    {
-     "place": "open country",
-     "level": "underground",
-     "points": 2
+     "level": "underground: The Alpha's Den",
+     "points": 60
     },
     {
      "place": "The Bramble Run",
@@ -1332,7 +1151,7 @@
    "spawns": [
     {
      "place": "Boar Meadow",
-     "level": "upstairs",
+     "level": "up the hill: Oak Ridge",
      "points": 1
     }
    ],
@@ -1399,9 +1218,14 @@
    "immunities": [],
    "spawns": [
     {
-     "place": "open country",
+     "place": "The Arrival Yard",
      "level": "underground",
-     "points": 15
+     "points": 13
+    },
+    {
+     "place": "The Arrival Yard",
+     "level": "deep underground",
+     "points": 2
     }
    ],
    "drops": [
@@ -1439,7 +1263,7 @@
    "spawns": [
     {
      "place": "Shard Fields",
-     "level": "upstairs",
+     "level": "up the hill: The Terraces",
      "points": 1
     }
    ],
@@ -1546,8 +1370,8 @@
     },
     {
      "place": "The Bandit Road",
-     "level": "underground",
-     "points": 28
+     "level": "underground: The Smugglers' Cellar",
+     "points": 24
     },
     {
      "place": "Smugglers' Ridge",
@@ -1556,7 +1380,7 @@
     },
     {
      "place": "Smugglers' Ridge",
-     "level": "underground",
+     "level": "underground: The Ridge Tunnels",
      "points": 24
     }
    ],
@@ -1629,12 +1453,12 @@
     },
     {
      "place": "The Old Quarry",
-     "level": "upstairs",
+     "level": "up the hill: The Upper Cut",
      "points": 3
     },
     {
      "place": "The Old Quarry",
-     "level": "underground",
+     "level": "underground: The Lower Works",
      "points": 20
     },
     {
@@ -1644,23 +1468,23 @@
     },
     {
      "place": "The Fallen Bastion",
-     "level": "underground",
-     "points": 18
+     "level": "underground: The Bastion Cellars",
+     "points": 28
     },
     {
-     "place": "open country",
-     "level": "underground",
-     "points": 10
-    },
-    {
-     "place": "open country",
-     "level": "surface",
+     "place": "The Labyrinth",
+     "level": "maze level 1",
      "points": 4
     },
     {
-     "place": "open country",
-     "level": "upstairs",
-     "points": 7
+     "place": "The Labyrinth",
+     "level": "maze level 2",
+     "points": 4
+    },
+    {
+     "place": "The Labyrinth",
+     "level": "maze level 3",
+     "points": 3
     }
    ],
    "drops": [
@@ -1723,7 +1547,7 @@
     },
     {
      "place": "The Old Quarry",
-     "level": "underground",
+     "level": "underground: The Lower Works",
      "points": 22
     },
     {
@@ -1733,23 +1557,23 @@
     },
     {
      "place": "The Fallen Bastion",
-     "level": "underground",
-     "points": 12
+     "level": "underground: The Bastion Cellars",
+     "points": 20
     },
     {
-     "place": "open country",
-     "level": "underground",
-     "points": 8
-    },
-    {
-     "place": "open country",
-     "level": "surface",
+     "place": "The Labyrinth",
+     "level": "maze level 1",
      "points": 4
     },
     {
-     "place": "open country",
-     "level": "upstairs",
-     "points": 9
+     "place": "The Labyrinth",
+     "level": "maze level 2",
+     "points": 6
+    },
+    {
+     "place": "The Labyrinth",
+     "level": "maze level 3",
+     "points": 3
     }
    ],
    "drops": [
@@ -1809,13 +1633,8 @@
     },
     {
      "place": "Sproutling Glade",
-     "level": "underground",
-     "points": 39
-    },
-    {
-     "place": "open country",
-     "level": "underground",
-     "points": 27
+     "level": "underground: The Root Hollow",
+     "points": 66
     }
    ],
    "drops": [
@@ -1858,8 +1677,8 @@
    "immunities": [],
    "spawns": [
     {
-     "place": "open country",
-     "level": "upstairs",
+     "place": "The Labyrinth",
+     "level": "maze level 3",
      "points": 3
     }
    ],
@@ -2013,13 +1832,8 @@
     },
     {
      "place": "Thornsnap Hollow",
-     "level": "underground",
-     "points": 52
-    },
-    {
-     "place": "open country",
-     "level": "underground",
-     "points": 12
+     "level": "underground: The Rootcellar",
+     "points": 64
     }
    ],
    "drops": [
@@ -3042,12 +2856,7 @@
    "armor": "13",
    "weight_oz": "99 oz",
    "used_by": "",
-   "dropped_by": [
-    {
-     "monster": "Iron Shade",
-     "chance_percent": 1.2
-    }
-   ],
+   "dropped_by": [],
    "sold_by": [],
    "bought_by": [
     {
@@ -3450,10 +3259,6 @@
      "chance_percent": 90.0
     },
     {
-     "monster": "Drain Matron",
-     "chance_percent": 100.0
-    },
-    {
      "monster": "Field Rat",
      "chance_percent": 70.0
     },
@@ -3480,14 +3285,6 @@
     {
      "monster": "Hopper Toad",
      "chance_percent": 70.0
-    },
-    {
-     "monster": "Iron Shade",
-     "chance_percent": 100.0
-    },
-    {
-     "monster": "Keep Warden",
-     "chance_percent": 100.0
     },
     {
      "monster": "Meadow Wasp",
@@ -3590,12 +3387,7 @@
    "armor": "9",
    "weight_oz": "56 oz",
    "used_by": "",
-   "dropped_by": [
-    {
-     "monster": "Keep Warden",
-     "chance_percent": 1.5
-    }
-   ],
+   "dropped_by": [],
    "sold_by": [],
    "bought_by": [
     {
@@ -4212,12 +4004,7 @@
    "armor": "12",
    "weight_oz": "120 oz",
    "used_by": "",
-   "dropped_by": [
-    {
-     "monster": "Drain Matron",
-     "chance_percent": 20.0
-    }
-   ],
+   "dropped_by": [],
    "sold_by": [],
    "bought_by": [
     {
@@ -4940,10 +4727,6 @@
      "chance_percent": 30.0
     },
     {
-     "monster": "Drain Matron",
-     "chance_percent": 100.0
-    },
-    {
      "monster": "Gate Hound",
      "chance_percent": 100.0
     },
@@ -4954,14 +4737,6 @@
     {
      "monster": "Hedge Hexer",
      "chance_percent": 6.0
-    },
-    {
-     "monster": "Iron Shade",
-     "chance_percent": 50.0
-    },
-    {
-     "monster": "Keep Warden",
-     "chance_percent": 80.0
     },
     {
      "monster": "Moonhowl",
@@ -7020,7 +6795,7 @@
   {
    "name": "Guide Pell",
    "job": "the guide of the Arrival Yard",
-   "where": "open country",
+   "where": "The Arrival Yard",
    "greeting": "",
    "quests": [
     "First Blood"
@@ -7838,7 +7613,7 @@
   {
    "name": "Registrar Maelis",
    "job": "the Registrar of Hearthgate",
-   "where": "open country",
+   "where": "The Arrival Yard",
    "greeting": "Welcome to Hearthgate, climber. Before you climb, choose your path: vanguard, ranger, arcanist or mystic?",
    "quests": [],
    "sells": [],
@@ -8249,7 +8024,7 @@
   {
    "name": "Warden Ketta",
    "job": "the Warden of the Proving",
-   "where": "open country",
+   "where": "The Arrival Yard",
    "greeting": "Welcome to the Proving, climber. Try your new spells on the rats, then step on the red glowing stone to face Bramblejaw alone. I can heal you, or tell you how to skip.",
    "quests": [],
    "sells": [],
@@ -10692,15 +10467,12 @@
    "good_for": "experience",
    "note": "Your first fights. Hit it, loot it, hit the next. Safe: no one can attack you here.",
    "monsters": {
-    "surface": {
+    "7": {
      "Field Rat": 6
     },
-    "underground": {
-     "Field Rat": 13,
-     "Iron Shade": 5,
-     "Keep Warden": 5
-    },
-    "upstairs": {}
+    "8": {
+     "Field Rat": 134
+    }
    },
    "page": "wiki/area-starter-west.html",
    "kind": "Area",
@@ -10714,16 +10486,13 @@
    "good_for": "experience",
    "note": "Toads hit a little harder and give a little more. Five ponds, five loops; fishing works here.",
    "monsters": {
-    "underground": {
-     "Burrow Mole": 4,
-     "Drain Matron": 1,
-     "Hopper Toad": 16
-    },
-    "surface": {
+    "7": {
      "Field Rat": 4,
      "Hopper Toad": 20
     },
-    "upstairs": {}
+    "8": {
+     "Hopper Toad": 42
+    }
    },
    "page": "wiki/area-starter-east.html",
    "kind": "Area",
@@ -10737,14 +10506,13 @@
    "good_for": "experience",
    "note": "Sproutlings spit a little poison-green magic. Still inside the Guarded ring around town.",
    "monsters": {
-    "surface": {
+    "7": {
      "Hopper Toad": 2,
      "Sproutling": 13
     },
-    "underground": {
-     "Sproutling": 39
-    },
-    "upstairs": {}
+    "8": {
+     "Sproutling": 66
+    }
    },
    "page": "wiki/area-starter-south.html",
    "kind": "Area",
@@ -10758,14 +10526,14 @@
    "good_for": "experience",
    "note": "Fast and stingy, little health. Just north of the city gate, beside the Pass road.",
    "monsters": {
-    "surface": {
+    "7": {
      "Meadow Wasp": 32
     },
-    "upstairs": {
+    "6": {
      "Meadow Wasp": 34
     },
-    "underground": {
-     "Meadow Wasp": 66
+    "8": {
+     "Meadow Wasp": 96
     }
    },
    "page": "wiki/area-wasp-fields.html",
@@ -10780,14 +10548,13 @@
    "good_for": "experience",
    "note": "Where most climbers spend their first real hours. Boars drop ham.",
    "monsters": {
-    "surface": {
+    "7": {
      "Bristle Boar": 11
     },
-    "underground": {
-     "Bristle Boar": 11,
-     "Field Rat": 12
+    "8": {
+     "Bristle Boar": 12
     },
-    "upstairs": {
+    "6": {
      "Old Bristleback": 1
     }
    },
@@ -10803,15 +10570,18 @@
    "good_for": "experience",
    "note": "Sturdy diggers with plenty of health. Slow and steady experience. Climb the Crown or dig down into the Molework.",
    "monsters": {
-    "surface": {
+    "7": {
      "Bristle Boar": 2,
      "Burrow Mole": 38
     },
-    "upstairs": {
+    "6": {
      "Burrow Mole": 26
     },
-    "underground": {
-     "Burrow Mole": 122
+    "8": {
+     "Burrow Mole": 76
+    },
+    "9": {
+     "Burrow Mole": 64
     }
    },
    "page": "wiki/area-burrow-hills.html",
@@ -10826,15 +10596,15 @@
    "good_for": "experience",
    "note": "Wolves hunt in packs, and one pack in each loop follows a Grey Alpha. Across the river, south of Millcross.",
    "monsters": {
-    "upstairs": {
+    "6": {
      "Grey Alpha": 2,
      "Meadow Wolf": 6
     },
-    "underground": {
+    "8": {
      "Grey Alpha": 4,
-     "Meadow Wolf": 58
+     "Meadow Wolf": 60
     },
-    "surface": {
+    "7": {
      "Meadow Wolf": 21,
      "Moonhowl": 3
     }
@@ -10851,13 +10621,11 @@
    "good_for": "money",
    "note": "Snappers carry more coins than their level suggests. Good first money run; fishing works on every pool.",
    "monsters": {
-    "surface": {
+    "7": {
      "Hopper Toad": 2,
      "Mossback Snapper": 1,
      "Reed Snapper": 20
-    },
-    "upstairs": {},
-    "underground": {}
+    }
    },
    "page": "wiki/area-reed-marsh.html",
    "kind": "Area",
@@ -10871,13 +10639,11 @@
    "good_for": "experience",
    "note": "Wolf packs and thornsnaps share the bramble trails. North of Thornsnap Hollow, below the Pass.",
    "monsters": {
-    "surface": {
+    "7": {
      "Grey Alpha": 2,
      "Meadow Wolf": 10,
      "Thornsnap": 9
-    },
-    "upstairs": {},
-    "underground": {}
+    }
    },
    "page": "wiki/area-bramble-run.html",
    "kind": "Area",
@@ -10891,14 +10657,13 @@
    "good_for": "experience",
    "note": "Poison bites; bring antidotes or healing. Good experience for the effort.",
    "monsters": {
-    "surface": {
+    "7": {
      "Blackthorn": 1,
      "Thornsnap": 14
     },
-    "underground": {
-     "Thornsnap": 52
-    },
-    "upstairs": {}
+    "8": {
+     "Thornsnap": 64
+    }
    },
    "page": "wiki/area-thornsnap-hollow.html",
    "kind": "Area",
@@ -10912,16 +10677,15 @@
    "good_for": "experience",
    "note": "Shardlings hit with energy and resist it; wands are weak here. Strong experience.",
    "monsters": {
-    "surface": {
+    "7": {
      "Field Shardling": 16
     },
-    "upstairs": {
+    "6": {
      "Field Shardling": 4,
      "Prism Shardling": 1
     },
-    "underground": {
-     "Field Shardling": 42,
-     "Hopper Toad": 6
+    "8": {
+     "Field Shardling": 64
     }
    },
    "page": "wiki/area-shard-fields.html",
@@ -10936,18 +10700,16 @@
    "good_for": "money",
    "note": "Bandits carry coins and gear you can sell. Captains lead them and drop platinum. Best early money.",
    "monsters": {
-    "surface": {
+    "7": {
      "Bandit Captain": 3,
      "Road Bandit": 14
     },
-    "underground": {
+    "8": {
      "Bandit Captain": 4,
-     "Bandit Crossbowman": 15,
-     "Burrow Mole": 3,
-     "Hedge Hexer": 15,
-     "Road Bandit": 28
-    },
-    "upstairs": {}
+     "Bandit Crossbowman": 14,
+     "Hedge Hexer": 14,
+     "Road Bandit": 24
+    }
    },
    "page": "wiki/area-bandit-road.html",
    "kind": "Area",
@@ -10961,17 +10723,17 @@
    "good_for": "money",
    "note": "Stone sentinels and archers guard the old works. Tough, but arrows and gear sell well.",
    "monsters": {
-    "surface": {
+    "7": {
      "Field Shardling": 4,
      "Ruin Archer": 7,
      "Ruin Sentinel": 9
     },
-    "underground": {
+    "8": {
      "Field Shardling": 14,
      "Ruin Archer": 20,
      "Ruin Sentinel": 22
     },
-    "upstairs": {
+    "6": {
      "Granite Warden": 1,
      "Ruin Archer": 3
     }
@@ -10988,19 +10750,18 @@
    "good_for": "money",
    "note": "The bandits' second camp, up in the north-east firs. Coins, crossbows and hexers who mend their friends.",
    "monsters": {
-    "surface": {
+    "7": {
      "Bandit Captain": 3,
      "Bandit Crossbowman": 6,
      "Hedge Hexer": 4,
      "Road Bandit": 4
     },
-    "underground": {
+    "8": {
      "Bandit Captain": 4,
      "Bandit Crossbowman": 14,
      "Hedge Hexer": 14,
      "Road Bandit": 24
-    },
-    "upstairs": {}
+    }
    },
    "page": "wiki/area-smugglers-ridge.html",
    "kind": "Area",
@@ -11014,16 +10775,15 @@
    "good_for": "money",
    "note": "An old fort's broken walls, held by stone sentinels and their archers. North of the Bandit Road.",
    "monsters": {
-    "underground": {
-     "Field Shardling": 12,
-     "Ruin Archer": 18,
-     "Ruin Sentinel": 12
+    "8": {
+     "Field Shardling": 16,
+     "Ruin Archer": 28,
+     "Ruin Sentinel": 20
     },
-    "surface": {
+    "7": {
      "Ruin Archer": 8,
      "Ruin Sentinel": 8
-    },
-    "upstairs": {}
+    }
    },
    "page": "wiki/area-fallen-bastion.html",
    "kind": "Area",
@@ -11037,21 +10797,46 @@
    "good_for": "experience and money",
    "note": "The floor's apex spawn, for 4 to 8: an easy outer ring of rams, then bandits with their rams in the inner room and a hidden cave. Contested: players can fight here.",
    "monsters": {
-    "surface": {
+    "7": {
      "Bandit Crossbowman": 4,
      "Hedge Hexer": 4,
      "Stonehorn Ram": 26
     },
-    "underground": {
+    "8": {
      "Bandit Crossbowman": 8,
      "Hedge Hexer": 8,
      "Stonehorn Ram": 16
-    },
-    "upstairs": {}
+    }
    },
    "page": "wiki/area-apex-watchtower.html",
    "kind": "Area",
    "title": "The Old Watchtower"
+  },
+  {
+   "name": "The Labyrinth",
+   "floor": 1,
+   "about": "The maze behind the pass. Its guards get tougher on every level up, and the floor boss waits at the top.",
+   "monsters": {
+    "Hedge Hexer": 9,
+    "Ruin Archer": 11,
+    "Ruin Sentinel": 13,
+    "Stairwarden": 3
+   },
+   "page": "wiki/area-labyrinth.html",
+   "kind": "Area",
+   "title": "The Labyrinth"
+  },
+  {
+   "name": "The Arrival Yard",
+   "floor": 1,
+   "about": "Where every new climber starts: a short guided start with the rats in the old granary's cellar and the Proving.",
+   "monsters": {
+    "Dapple Fawn": 2,
+    "Pen Rat": 15
+   },
+   "page": "wiki/area-arrival-yard.html",
+   "kind": "Area",
+   "title": "The Arrival Yard"
   },
   {
    "name": "Hearthgate",
@@ -11735,7 +11520,7 @@
   },
   {
    "safe_zones": "towns, depots and houses",
-   "no_pvp_below_level": 50,
+   "no_pvp_below_level": 20,
    "new_character_protection_hours": 2,
    "level_range_percent": 70,
    "red_after_unjust_kills": {
