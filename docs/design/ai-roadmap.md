@@ -44,6 +44,11 @@ box answers only from the wiki's own data (`website/public/wiki/data/wiki.json`)
 
 ## 2. The AI game master (superseded: the full design is `docs/superpowers/specs/2026-11-29-arbiter-design.md`)
 
+**Upgrade (Jay, 2026-11-29: "make it stronger"):** `docs/superpowers/specs/2026-11-29-arbiter-v2-design.md` turns it
+from an event picker into a game master: wider records, memory, tuning dials, story arcs up the 1-5 scale, moments for
+every kind of player, a voice and a standing system, one-of-a-kind monsters from existing parts, a night watch, and a
+weekly work list that Claude's sessions build from. Roadmap AI2d to AI2k.
+
 Goal: the Arbiter decides what world event happens, where and when, instead of the fixed 3-hour timer
 (DESIGN.md 3.6), and announces it in character. The design document (to write, roadmap AI2) must answer:
 - **What it may decide:** pick from the existing event types (Frenzy, Incursion, Fishing Frenzy, Wandering

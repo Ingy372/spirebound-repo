@@ -8,6 +8,36 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q133. The Arbiter: may its weekly findings become my work list? (2026-11-29)
+The upgraded design (`docs/superpowers/specs/2026-11-29-arbiter-v2-design.md`, 5.8) has the Arbiter write a ranked list each week of what it can't fix by itself (a ground too deadly, a level range with nowhere to hunt, a quest nobody finishes, bugs players reported), each with its evidence. I would read that list at the start of every session, like your playtest notes, build what is mine to decide, and bring you the rest as questions. Afterwards the Arbiter checks whether the change helped.
+- **Recommendation:** yes. Your playtest notes always come first; the Arbiter's list comes second.
+- **Jay's answer:**
+
+### Q132. The Arbiter: may it restart a crashed server, and how should it reach you? (2026-11-29)
+A night watch beside the server would notice a crash, start the server again (backup first, as the start script does), and write down what happened. Three crashes in an hour and it stops trying.
+- **Recommendation:** yes to restarting. For reaching you: a note at the top of the daily report now; later a private Discord message to your phone (that needs you to make a Discord webhook address, which stays out of GitHub).
+- **Jay's answer:**
+
+### Q131. The Arbiter: roll call for hidden bots, and holds on suspicious trading (2026-11-29)
+Two new watch-dog powers. **Roll call:** when a character moves like a hidden bot, a harmless wisp appears and waits to be clicked; three misses in a day and the character gets the normal cavebot cut (45% experience, 50% loot) and is flagged for you. No bans. **Tripwires:** if gold or levels arrive far faster than the best possible hunt, or the same rare item appears many times at once, the Arbiter alerts you with the evidence.
+- **Recommendation:** roll call on, with the cut applied automatically after three misses. Tripwires alert you only at first; after a season, let them also put that character's trading on hold until you look (stops a duplication bug from flooding the market overnight).
+- **Jay's answer:**
+
+### Q130. The Arbiter: a standing for every climber, visible to all? (2026-11-29)
+Each player would have a standing with the Arbiter: up for helping new players level, defending the gate, hunting a declared predator; down for preying on new players and deserting arena events. High standing earns titles and a warmer tone from the Arbiter, never power in a fight.
+- **Recommendation:** yes, and visible to everyone (on `!ledger` and when you look at a player), so doing good is seen and predators are known before the Arbiter punishes anyone.
+- **Jay's answer:**
+
+### Q129. The Arbiter: big events as a rising threat players can stop (2026-11-29)
+Instead of a level 4 or 5 simply happening, each would be the end of a story that climbs your 1-5 scale over three to seven days: omens, a ground stirring, elite packs, then the breakout marching on town. Players push the threat back by answering it; ignoring it lets it climb. If the town's defence fails, the level 5 is the result: part of the map changed for a week until players win it back. Small stand-alone surprises still happen in between.
+- **Recommendation:** yes. A level 5 becomes something the whole server saw coming and failed to stop, which is a better story than a random disaster, and nobody loses a house or items to it. You still approve each level 5 for the first season (Q124).
+- **Jay's answer:**
+
+### Q128. The Arbiter: how much may it tune by itself? (2026-11-29)
+"Keeping the balance" needs levers. The upgraded design gives it a few **dials** it may move a little at a time inside narrow limits: a bonus on hunting grounds nobody visits (up to +25% experience and loot, shown on the gate, fading as people come), which creature is boosted today, how often rare roamers appear, what its own bounties pay. It may never touch monster strength, drop tables, prices or experience rates; for those it can only ask.
+- **Recommendation:** yes, with those limits. Every move is logged with its reason (`/arbiter why`) and can be undone (`/arbiter undo`).
+- **Jay's answer:**
+
 ### Q127. The Arbiter: which "predictable events" should it run? (2026-11-29)
 You said it should also be in charge of the more predictable events. Today these run on their own clocks: the weekend bonus (rotates every weekend), the Saturday Fishing Derby, the boosted creature of the day, and the old 3-hour world event (which now only runs when the Arbiter is offline). Players light the Beacons themselves.
 - **Recommendation:** the Arbiter picks the boosted creature of the day (from what is under-hunted) and announces the weekend bonus and the Derby in its own voice; the dates and rewards stay fixed so players can plan. The Beacons stay in players' hands.
