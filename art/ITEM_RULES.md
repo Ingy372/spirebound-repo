@@ -74,3 +74,13 @@ python tools/make_item_icons.py                # icon.png per item + ART_FOR_JAY
 (a flat outline with an optional raised crest: blades, leaves, paper) · `curve_outline` (a blade outline around a
 curved spine) · `place` (location, rotation in degrees, scale) · `set_tube_pts` (bows, vines, strings, branches,
 on `m.tube`) · plus the creature shapes (`m.ellipsoid`, `m.box`, `m.cone`, `m.capsule`, `m.frustum`).
+
+## Bigger than a tile, moving, or hanging (the house set, 2026-11-28; details in `art/HOUSE_SET.md`)
+
+- **I12 Big standing things use the whole 64 x 64 canvas**, their base on the bottom-right tile (hearth, statue).
+- **I13 Moving things set `WALK_FRAMES = 4`** and animate in `pose(m, t)` (t = 0, 0.25, 0.5, 0.75; None = still).
+  Fire: sway each tongue on its own phase and pulse its height; a bird: hop on the first half, turn the head.
+- **I14 Hanging things are lifted when packed** (`STANDING` in `tools/make_house_set.py`): the render's auto-placing
+  puts everything on the floor; a chandelier is moved up about 22 px so it hangs over its tile.
+- **I15 Flat repeating things (floors, rugs) are drawn, not rendered** (`tools/make_house_set.py`): a render can't
+  promise a seamless tile.

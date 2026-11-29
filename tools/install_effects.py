@@ -92,6 +92,22 @@ def effect_message(e: dict, first_sprite: int | None) -> bytes:
 CREATURES = ROOT / "art" / "creatures" / "game"
 
 
+HOUSESET = ROOT / "art" / "houseset" / "game"
+
+
+def houseset_manifest() -> dict:
+    """The first custom house set (art/HOUSE_SET.md, tools/make_house_set.py --sheet). Installed only once Jay has
+    approved it (its "approved" flag), or into a throw-away copy of the client files with SPIRE_HOUSESET_TEST=1."""
+    import os
+    f = HOUSESET / "houseset.json"
+    if not f.exists():
+        return {}
+    m = json.loads(f.read_text())
+    if not m.get("approved") and os.environ.get("SPIRE_HOUSESET_TEST") != "1":
+        return {}
+    return m
+
+
 def creature_manifest() -> list:
     f = CREATURES / "creatures.json"
     return json.loads(f.read_text())["creatures"] if f.exists() else []
@@ -294,6 +310,16 @@ def install_client(client: Path) -> None:
         if c.get("new_look"):
             people_first[c["new_look"]] = sid
         sid += c["count"]
+    hs = houseset_manifest()              # the custom house set: spare Tibia items drawn with ours
+    for i, sh in enumerate(hs.get("sheets", [])):
+        name = f"{SHEET_PREFIX}houseset-{i}.bmp.lzma"
+        (things / name).write_bytes((HOUSESET / sh["file"]).read_bytes())
+        catalog.append({"type": "sprite", "file": name, "spritetype": 3, "firstspriteid": sid + 36 * i,
+                        "lastspriteid": sid + 36 * i + sh["count"] - 1, "area": 0})
+    for piece in hs.get("pieces", []):
+        if piece.get("item"):
+            item_sprite[int(piece["item"])] = sid + piece["sprite"]
+    sid += 36 * len(hs.get("sheets", []))
     for old in things.glob(SHEET_PREFIX + "*"):
         if not any(c.get("file") == old.name for c in catalog):
             old.unlink()

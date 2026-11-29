@@ -8,6 +8,15 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q119. The first custom house set is ready for your look (2026-11-28)
+Review sheet: `ART_FOR_JAY/house_set_review.png` (plus moving pictures `house_hearth_4x.gif`, `house_chandelier_4x.gif`, `house_songbird_4x.gif`, `house_cat_walk_S_4x.gif`). It shows each piece alone and Highcrest Estate's hall dressed with them: honey parquet with a dark border, the pale stone floor with the gold ring (manor hall), the Spire rug in green, red and blue, the house plate, a stone hearth with a moving fire, the Keeper's statue, a hanging ring chandelier, a songbird on a perch, and a ginger house cat with a blue collar.
+- **a. Do you approve the set (or which pieces to redo)?** Nothing goes on the map until you say so.
+- **b. Custom floors work.** The parquet was packed into the game's own picture format and put on a spare floor number in a copy of the client files: the client decodes it exactly as drawn. The last step, seeing it on screen, needs one floor tile placed on your server, so it waits for your yes on (a) (no restart needed then).
+- **c. Moving pieces:** the fire, the candles and the bird have 4 frames each; the game shows them still (frame 1) until I teach the installer to animate custom items, which I'll do after your approval.
+- **d. The cat is a first pass:** it passes the creature checker; it gets the full refinement pass (DETAIL_RULES) once you like the direction.
+- **Recommendation:** approve, then I place the pieces in the six estates and the manor and show them in the client.
+- Jay's answer:
+
 ### Q118. Manor guest houses and the first custom house items: my calls (2026-11-28)
 You asked for two guest houses on the manor's grounds that the owner can rent out for gold, and for custom items to bring the paid houses to life. Details: `docs/superpowers/specs/2026-11-28-housing-design.md` sections 8 and 9. My calls:
 - **a. Guest house rent is capped** at twice a big house's weekly rent, and 15% of each payment is destroyed. Without a cap, buying the manor would be a way to turn real money into gold.

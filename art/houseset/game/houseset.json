@@ -1,0 +1,245 @@
+{
+ "approved": false,
+ "sheets": [
+  {
+   "file": "house_set_0.bmp.lzma",
+   "count": 36
+  },
+  {
+   "file": "house_set_1.bmp.lzma",
+   "count": 10
+  }
+ ],
+ "pieces": [
+  {
+   "name": "floor_parquet",
+   "sprite": 0,
+   "item": 20012
+  },
+  {
+   "name": "floor_parquet_border_n",
+   "sprite": 1,
+   "item": null
+  },
+  {
+   "name": "floor_parquet_border_e",
+   "sprite": 2,
+   "item": null
+  },
+  {
+   "name": "floor_parquet_border_s",
+   "sprite": 3,
+   "item": null
+  },
+  {
+   "name": "floor_parquet_border_w",
+   "sprite": 4,
+   "item": null
+  },
+  {
+   "name": "floor_parquet_border_nw",
+   "sprite": 5,
+   "item": null
+  },
+  {
+   "name": "floor_parquet_border_ne",
+   "sprite": 6,
+   "item": null
+  },
+  {
+   "name": "floor_parquet_border_sw",
+   "sprite": 7,
+   "item": null
+  },
+  {
+   "name": "floor_parquet_border_se",
+   "sprite": 8,
+   "item": null
+  },
+  {
+   "name": "floor_stone",
+   "sprite": 9,
+   "item": null
+  },
+  {
+   "name": "floor_stone_ring_nw",
+   "sprite": 10,
+   "item": null
+  },
+  {
+   "name": "floor_stone_ring_ne",
+   "sprite": 11,
+   "item": null
+  },
+  {
+   "name": "floor_stone_ring_sw",
+   "sprite": 12,
+   "item": null
+  },
+  {
+   "name": "floor_stone_ring_se",
+   "sprite": 13,
+   "item": null
+  },
+  {
+   "name": "rug_garden_nw",
+   "sprite": 14,
+   "item": null
+  },
+  {
+   "name": "rug_garden_n",
+   "sprite": 15,
+   "item": null
+  },
+  {
+   "name": "rug_garden_ne",
+   "sprite": 16,
+   "item": null
+  },
+  {
+   "name": "rug_garden_w",
+   "sprite": 17,
+   "item": null
+  },
+  {
+   "name": "rug_garden_c",
+   "sprite": 18,
+   "item": null
+  },
+  {
+   "name": "rug_garden_e",
+   "sprite": 19,
+   "item": null
+  },
+  {
+   "name": "rug_garden_sw",
+   "sprite": 20,
+   "item": null
+  },
+  {
+   "name": "rug_garden_s",
+   "sprite": 21,
+   "item": null
+  },
+  {
+   "name": "rug_garden_se",
+   "sprite": 22,
+   "item": null
+  },
+  {
+   "name": "rug_town_nw",
+   "sprite": 23,
+   "item": null
+  },
+  {
+   "name": "rug_town_n",
+   "sprite": 24,
+   "item": null
+  },
+  {
+   "name": "rug_town_ne",
+   "sprite": 25,
+   "item": null
+  },
+  {
+   "name": "rug_town_w",
+   "sprite": 26,
+   "item": null
+  },
+  {
+   "name": "rug_town_c",
+   "sprite": 27,
+   "item": null
+  },
+  {
+   "name": "rug_town_e",
+   "sprite": 28,
+   "item": null
+  },
+  {
+   "name": "rug_town_sw",
+   "sprite": 29,
+   "item": null
+  },
+  {
+   "name": "rug_town_s",
+   "sprite": 30,
+   "item": null
+  },
+  {
+   "name": "rug_town_se",
+   "sprite": 31,
+   "item": null
+  },
+  {
+   "name": "rug_grand_nw",
+   "sprite": 32,
+   "item": null
+  },
+  {
+   "name": "rug_grand_n",
+   "sprite": 33,
+   "item": null
+  },
+  {
+   "name": "rug_grand_ne",
+   "sprite": 34,
+   "item": null
+  },
+  {
+   "name": "rug_grand_w",
+   "sprite": 35,
+   "item": null
+  },
+  {
+   "name": "rug_grand_c",
+   "sprite": 36,
+   "item": null
+  },
+  {
+   "name": "rug_grand_e",
+   "sprite": 37,
+   "item": null
+  },
+  {
+   "name": "rug_grand_sw",
+   "sprite": 38,
+   "item": null
+  },
+  {
+   "name": "rug_grand_s",
+   "sprite": 39,
+   "item": null
+  },
+  {
+   "name": "rug_grand_se",
+   "sprite": 40,
+   "item": null
+  },
+  {
+   "name": "house_plate",
+   "sprite": 41,
+   "item": null
+  },
+  {
+   "name": "house_hearth",
+   "sprite": 42,
+   "item": null
+  },
+  {
+   "name": "house_statue",
+   "sprite": 43,
+   "item": null
+  },
+  {
+   "name": "house_chandelier",
+   "sprite": 44,
+   "item": null
+  },
+  {
+   "name": "house_songbird",
+   "sprite": 45,
+   "item": null
+  }
+ ]
+}

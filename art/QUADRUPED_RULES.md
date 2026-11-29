@@ -80,4 +80,7 @@ which adds the grass-contrast rule and the body-plan settings for the checker.
   leaves the shared piece at its unit size, a giant shape that fills the frame.
 - **Never hide the pixel step's errors.** Run `sh art/pipeline/render.sh <name>` and read its last lines: if
   `pixelize.py` fails, the frames on disk are the OLD ones and the checker happily checks those.
-
+- **A collar or harness sits ON the neck, not round it** (house cat, 2026-11-28). A band the size of the neck is
+  swallowed by the fur and the checker finds 0-2 px of it from the back and side. Make it a little wider than the neck
+  and lift it so its top shows above the fur; a bell or tag hanging under the chin cannot show from behind, so it is a
+  detail, never the signature.

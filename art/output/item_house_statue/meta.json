@@ -1,0 +1,93 @@
+{
+ "name": "item_house_statue",
+ "parts": [
+  "none",
+  "plinth",
+  "moss",
+  "robe",
+  "hood",
+  "skin",
+  "tower"
+ ],
+ "palette": "item_house_statue",
+ "walk_frames": 1,
+ "order": [
+  "N",
+  "E",
+  "S",
+  "W"
+ ],
+ "supersample": 4,
+ "view_tiles": 4.0,
+ "y_stretch": 1.3106601717798212,
+ "world_linear": [
+  [
+   1.0,
+   0.0,
+   -0.15
+  ],
+  [
+   0.0,
+   1.3106601717798212,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "depth_range": 3.0,
+ "rules": {
+  "weight": {
+   "tower": 3.5,
+   "moss": 2.0,
+   "skin": 1.5
+  },
+  "thin": {
+   "moss": 2
+  },
+  "soft": [
+   [
+    "robe",
+    "hood"
+   ]
+  ],
+  "selout": [
+   "robe",
+   "plinth"
+  ],
+  "texture": {
+   "plinth": [
+    0.2,
+    0.1
+   ],
+   "robe": [
+    0.1,
+    0.08
+   ]
+  },
+  "bands": [
+   0.24,
+   0.36,
+   0.47,
+   0.57,
+   0.67,
+   0.77,
+   0.87
+  ]
+ },
+ "ref": null,
+ "canvas_offset": [
+  0,
+  0
+ ],
+ "placed": [
+  0,
+  0
+ ],
+ "auto_place": [
+  1,
+  1
+ ]
+}

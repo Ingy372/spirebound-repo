@@ -1,0 +1,85 @@
+{
+ "name": "item_house_songbird",
+ "parts": [
+  "none",
+  "brass",
+  "dish",
+  "bird",
+  "wing",
+  "beak",
+  "eye"
+ ],
+ "palette": "item_house_songbird",
+ "walk_frames": 4,
+ "order": [
+  "N",
+  "E",
+  "S",
+  "W"
+ ],
+ "supersample": 4,
+ "view_tiles": 4.0,
+ "y_stretch": 1.3106601717798212,
+ "world_linear": [
+  [
+   1.0,
+   0.0,
+   -0.15
+  ],
+  [
+   0.0,
+   1.3106601717798212,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "depth_range": 3.0,
+ "rules": {
+  "weight": {
+   "bird": 3.0,
+   "wing": 3.0,
+   "beak": 3.0,
+   "eye": 6.0,
+   "dish": 2.0
+  },
+  "thin": {
+   "beak": 2,
+   "eye": 1
+  },
+  "soft": [
+   [
+    "bird",
+    "wing"
+   ]
+  ],
+  "selout": [
+   "bird"
+  ],
+  "bands": [
+   0.24,
+   0.36,
+   0.47,
+   0.57,
+   0.67,
+   0.77,
+   0.87
+  ]
+ },
+ "ref": null,
+ "canvas_offset": [
+  0,
+  0
+ ],
+ "placed": [
+  0,
+  0
+ ],
+ "auto_place": [
+  1,
+  1
+ ]
+}
