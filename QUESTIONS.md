@@ -8,6 +8,15 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q118. Manor guest houses and the first custom house items: my calls (2026-11-28)
+You asked for two guest houses on the manor's grounds that the owner can rent out for gold, and for custom items to bring the paid houses to life. Details: `docs/superpowers/specs/2026-11-28-housing-design.md` sections 8 and 9. My calls:
+- **a. Guest house rent is capped** at twice a big house's weekly rent, and 15% of each payment is destroyed. Without a cap, buying the manor would be a way to turn real money into gold.
+- **b. A tenant's guest house counts as their one gold house**, with one portal, and they can't enter the manor itself. The owner can end it with 7 days' notice.
+- **c. The first custom set is eight pieces:** a hearth with a moving fire, a Spire rug in three colours, a Keeper's statue, two inlaid floors, a ring chandelier, a house name plate, a songbird stand and a house cat. You get a review sheet before anything is placed.
+- **d. The house cat and songbird are only in the Grand Estate and the manor**, as something the cheaper houses don't have.
+- **Recommendation:** yes to all. Assumed until you answer.
+- Jay's answer:
+
 ### Q117. Housing build: where the estates went, and five small rules I had to pick (2026-11-28)
 The housing ladder is built on Floor 1 (DESIGN.md 7.3-7.6). To fit it I made these calls. A yes/no on each is enough:
 - **a. Where:** two Garden Estates where the Spire Gardens were (beside the manor's gate road), a Town Estate on Garden Row, and a Garden, a Town and the Grand Estate along Manor Lane. Manor Lane needed the room, so the **Carriage Station moved** to Southgate Lane (next to the inn). The two gold mansions replaced four houses on Crown Row; the grand one (with Banker Roswyn) is Crownhill Mansion.

@@ -151,3 +151,44 @@ Prices follow each floor's hunting income after supplies (`gold_h - supplies_h` 
 - **Shop shelf:** during Open House, owners sell items from a shelf at their own prices. Houses on busy streets become worth more.
 - **Guestbook and house sign:** visitors sign; the owner names the house.
 - **Neighbourhood board:** each street lists its owners and tonight's Open Houses.
+
+## 8. Bringing the paid houses to life (Jay, 2026-11-28, after seeing the first build)
+
+**(Jay)** "i want to use the blue portal instead. i relate that style portal to a boss teleport." "i think the estates and manors should have custom items. they should have life to them. so maybe a custom statue, rug, maybeee floor? ... some other things to try to visually bring the houses to life and make them more desireable. starting with the donation houses. once everything is approved there and we get styling right, then we will shift to the in game gold houses." "im open to any suggestions you have to help spice them up and make them feel more homely and lively."
+
+- **Portals are blue** in every house. The pink style is kept for boss teleports only.
+- **Order of work:** paid houses first (estates, then the manor). Gold houses and gold mansions wait until Jay approves the paid houses' style.
+
+**What makes a room feel lived in (Claude's call):** something that moves, something that glows, something soft underfoot, something personal on the walls, and something growing. Every paid house gets all five.
+
+**The first custom set (new art, made with the item pipeline, never a Tibia look-alike; a review sheet goes to Jay before anything is placed):**
+
+| Piece | What it is | Where |
+|---|---|---|
+| Hearth | A stone fireplace with a moving fire and a warm glow at night | every estate and the manor |
+| Spire rug | A woven rug with the tower-and-ring pattern, three colourways (one per estate grade), laid in pieces to any size | every paid house |
+| Keeper's statue | A robed figure holding a small tower, not a warrior or a beast | Grand Estate garden, manor forecourt |
+| Inlaid floor | Two custom floors: a honey parquet with a dark border (estates) and a pale stone with a gold ring inlay (manor hall) | paid houses only |
+| Ring chandelier | A hanging ring of candles, lit | Town and Grand Estates, manor |
+| House plate | A carved name plate by the door showing the house's and owner's name | every paid house |
+| Songbird stand | A perch with a small bird that hops and turns | Grand Estate, manor |
+| House cat | A cat that wanders the owner's rooms (made with the creature pipeline; harmless, can't be attacked) | Grand Estate and manor |
+
+Custom floors are the least certain piece: the first step is one test tile shown in the real client. If floors can't be done cleanly, the rug and the border carry the look.
+
+**Dressed with ordinary Tibia things as well** (these keep their Tibia items): a laid dining table with food, bookcases, wall paintings and tapestries, potted plants and window boxes, candles and wall lamps on north and west walls, a made bed with a chest at its foot, a kitchen with a stove and shelves, a bath in the bigger houses.
+
+**Outside:** a hedge or fence with a gate, a paved path to the door, flower beds, a bench, a bird bath or small fountain, gate lamps, and chimney smoke over houses with a hearth.
+
+**By grade:** Garden Estate: hearth, rug, plate, a cottage garden. Town Estate: adds the parquet, chandelier and a walled garden. Grand Estate: adds the statue, the songbird and the cat. Manor: everything, the stone floor in the great hall, banners in the owner's colours, and staff who greet the owner by name.
+
+## 9. The manor's guest houses (Jay, 2026-11-28)
+
+**(Jay)** "i think spire manor should also include 2 full guest houses that are located on the ground. the owner of spire manor can decide to rent them out for in game money or use them as extra room and decoration."
+
+Claude's calls on how it works (Q118):
+- Two small furnished houses inside the manor's walls, each with its own door and gate path, a bed, a hearth and one portal.
+- The owner chooses per guest house: **keep it** (it is part of the manor: guests on the manor's list can use it) or **let it** (`!manor let <1|2> <weekly gold>`); a let guest house is listed on the town board.
+- A tenant rents it like a gold house: it counts as their one gold house, they get its one portal under the gold-house rules, and they can't enter the manor itself.
+- Rent is capped at twice a big house's weekly rent on that floor; 15% of each payment is destroyed and the rest goes to the owner's bank. The cap keeps the manor from being a way to turn real money into a lot of gold.
+- The owner can end a let with 7 days' notice; a tenant who misses rent gets the usual 7 days' grace. Tenancies end at the season reset.
