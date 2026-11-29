@@ -93,14 +93,24 @@ function builders.pulse(d)
     end)
 end
 
+-- a seamless strip drawn twice, side by side. The two copies meet edge to edge in screen pixels: overlapping them
+-- (even by one pixel) drew that column twice and showed as a thin bright line drifting across (Jay, 2026-11-28).
 function builders.drift(d)
-    local a = addLayer(d.img, -PW, d.y, PW + 1, d.h)
-    local b = addLayer(d.img, 0, d.y, PW + 1, d.h)
+    local a = addLayer(d.img, -PW, d.y, PW, d.h)
+    local b = addLayer(d.img, 0, d.y, PW, d.h)
     table.insert(updaters, function(t)
         local off = (t * d.speed) % PW
         a.x, b.x = off - PW, off
         place(a)
-        place(b)
+        local wpx = math.floor(PW * scale + 0.5)
+        local left = math.floor(offX + (off - PW) * scale)
+        local top = math.floor(offY + d.y * scale)
+        local hpx = math.max(1, math.ceil(d.h * scale))
+        a.widget:setMarginLeft(left)
+        a.widget:resize(wpx, hpx)
+        b.widget:setMarginLeft(left + wpx)
+        b.widget:setMarginTop(top)
+        b.widget:resize(wpx, hpx)
         if d.breathe > 0 then
             local o = 0.9 + 0.1 * math.sin(2 * math.pi * t / d.breathe)
             a.widget:setOpacity(o)
@@ -249,6 +259,26 @@ function builders.birds()
             for i, L in ipairs(birds) do
                 L.widget:setImageSource(IMG .. 'bird' .. ((f + i) % 4))
             end
+        end
+    end)
+end
+
+-- the distant dragon flies across the sky now and then, right to left (it faces left), wings beating; it passes
+-- behind the spire (Jay, 2026-11-28: "can we get the dragon animated and flying the same way we have the birds")
+function builders.dragon(d)
+    local L = addLayer('dragon0', -400, 0, d.w, d.h)
+    local PERIOD, SPEED = 110, 26
+    local frame = -1
+    table.insert(updaters, function(t)
+        local cycle = math.floor((t + 40) / PERIOD)
+        local u = (t + 40) % PERIOD
+        L.x = PW + 40 - SPEED * u
+        L.y = 210 + ((cycle * 53) % 90) + 8 * math.sin(u * 0.9)
+        place(L)
+        local f = math.floor(u / 0.14) % d.frames
+        if f ~= frame then
+            frame = f
+            L.widget:setImageSource(IMG .. 'dragon' .. f)
         end
     end)
 end

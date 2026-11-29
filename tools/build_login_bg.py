@@ -9,11 +9,12 @@ Grok's preview.png had a mock "Enter Game" box, a dashed "calm zone" box and a "
 layers are clean (they stack up exactly to composite.png), so the screen is built from the layers, following
 art/login_screen/grok_v2/ANIMATION_NOTES.md:
 
-  sky; sun rays (slow pulse); far clouds (drift); birds (a flock now and then); dragon + mountains; horizon haze
+  sky; sun rays (slow pulse); far clouds (drift); birds (a flock now and then); the dragon flying across now and
+  then, wings beating (Jay asked for it to fly like the birds); mountains; horizon haze
   (drift); plains (windmill sails removed) and our turning windmill sails; rocks orbiting the spire (behind it on
   the far side, in front on the near side, smaller and hazier behind); the spire; its rings, bloom and crown flare
   (one shared pulse); cyan sparks rising from the rings; the town; chimney smoke; valley mist (drift, breathes);
-  foreground hill and banner pole; heroes (cloth loop); the banner (flowing); gold motes and drifting petals and
+  foreground hill and banner pole; heroes (gentle cloth sway, the knight's armour still); the banner (flowing); gold motes and drifting petals and
   leaves; the vignette; the logo glow (same pulse) and the SPIREBOUND logo.
 
 Everything goes to client/modules/client_background/img/ plus layers.lua, which background.lua animates.
@@ -132,6 +133,79 @@ def banner_frames(n=22, amp=6.0, k=0.02):
     return box[0], box[1], frames
 
 
+CLOTH = {   # Jay (2026-11-28): "turn down the wave on the heros clothing, and stop it on the knights all together.
+            # thats metal, not suppose to move." Columns of the hero sprite, hem sway in pixels, phase.
+    "archer": ((150, 212), 1.5, 1.6),
+    "mage": ((254, 346), 2.5, 3.4),
+    "healer": ((380, 461), 2.2, 4.9),
+}
+
+
+def hero_frames(n=16):
+    """Gentler cloth than Grok's loop, and the knight's armour stays still. Grok's frames show which pixels are
+    cloth (the ones that ever change); those rows of tabard and robe sway sideways, more toward the hem, from Grok's
+    still frame. Everything else (bodies, staffs, bow, the knight) is the still frame."""
+    from scipy import ndimage
+    f = [np.array(sprite(f"hero_cloth_f{i}.png")) for i in range(6)]
+    base = f[0]
+    changed = np.zeros(base.shape[:2], bool)
+    for g in f[1:]:
+        changed |= np.abs(g.astype(int) - base.astype(int)).sum(2) > 0
+    frames = []
+    masks = {}
+    for name, ((c0, c1), amp, ph) in CLOTH.items():
+        m = np.zeros_like(changed)
+        m[:, c0:c1] = changed[:, c0:c1]
+        m = ndimage.binary_fill_holes(ndimage.binary_closing(m, iterations=2)) & (base[..., 3] > 0)
+        rows = np.where(m.any(1))[0]
+        masks[name] = (m, rows[0], rows[-1], amp, ph)
+    for i in range(n):
+        t = 2 * math.pi * i / n
+        out = base.copy()
+        for m, top, hem, amp, ph in masks.values():
+            out[m] = 0
+        for m, top, hem, amp, ph in masks.values():
+            for y in range(top, hem + 1):
+                xs = np.where(m[y])[0]
+                if not len(xs):
+                    continue
+                k = (y - top) / max(hem - top, 1)
+                dx = int(round(amp * k * math.sin(t + ph - k * 1.5)))
+                dst = np.clip(xs + dx, 0, base.shape[1] - 1)
+                out[y, dst] = base[y, xs]
+        frames.append(Image.fromarray(out))
+    return frames
+
+
+def dragon_frames(n=8):
+    """Grok's distant dragon with its wings beating: the wings (everything above the shoulders, not the head or the
+    tail tip) fold down toward the shoulder line and back up."""
+    img = layer(4)
+    img = img.crop(img.getbbox())
+    a = np.array(img)
+    h, w = a.shape[:2]
+    pivot = 52                                    # the shoulder line in the sprite
+    yy, xx = np.mgrid[0:h, 0:w]
+    wing = (a[..., 3] > 0) & (yy < pivot) & ~((xx < 34) & (yy > 38)) & ~((xx > 138) & (yy > 42))
+    body = a.copy()
+    body[wing] = 0
+    wings = a.copy()
+    wings[~wing] = 0
+    frames = []
+    for i in range(n):
+        fold = 0.5 + 0.5 * math.cos(2 * math.pi * i / n)          # 1 = wings up as painted, 0 = folded flat
+        f = 0.12 + 0.88 * fold
+        out = np.zeros_like(a)
+        for yd in range(pivot):
+            ys = int(round(pivot - (pivot - yd) / f))
+            if 0 <= ys < pivot:
+                out[yd] = wings[ys]
+        rest = Image.fromarray(out)
+        rest.alpha_composite(Image.fromarray(body))
+        frames.append(rest)
+    return frames
+
+
 def crop(img):
     """Trim an image to what it draws; returns (image, x, y)."""
     bb = img.getbbox()
@@ -197,7 +271,11 @@ def main() -> int:
     pulse(layer(2), "sun", 0.75, 1.0, clock="sun", period=7)
     drift(layer(3), "clouds", 6)
     lua.append("  { kind = 'birds' },")
-    static(stack([4, remove_sails(layer(5))]), "mountains")
+    dragon = dragon_frames()
+    for i, f in enumerate(dragon):
+        save(f, f"dragon{i}")
+    lua.append(f"  {{ kind = 'dragon', w = {dragon[0].width}, h = {dragon[0].height}, frames = {len(dragon)} }},")
+    static(remove_sails(layer(5)), "mountains")
     drift(layer(6), "haze", 10)
     static(remove_sails(layer(7)), "plains")
     mx, my, mill = sail_frames()
@@ -220,8 +298,7 @@ def main() -> int:
     drift(layer(14), "mist", 16, breathe=9)
     static(stack([15, 17]), "foreground")
     hb = man["heroes_cloth"]["box_px"]
-    frames([sprite(f"hero_cloth_f{i}.png") for i in range(man["heroes_cloth"]["frames"])], "heroes", hb[0], hb[1],
-           round(1000 / man["heroes_cloth"]["frame_ms"], 2))
+    frames(hero_frames(), "heroes", hb[0], hb[1], 8)
     fx, fy, flag = banner_frames()
     frames(flag, "flag", fx, fy, 10)
     lua.append("  { kind = 'motes' },")
