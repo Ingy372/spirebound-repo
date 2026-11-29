@@ -21,15 +21,22 @@ import struct
 
 import scenery as S
 
-PAD, PAD_AID = 10840, 59910            # a "dimensional portal" (walkable, can't be moved): lib/spirebound/house_portals.lua
+# Jay, 2026-11-28: "i want to use the blue portal instead. i relate that style portal (the pink one) to a boss teleport."
+PAD, PAD_AID = 1949, 59910             # the blue "magic forcefield" (walkable, can't be moved): lib/spirebound/house_portals.lua
 FIXTURE_AID = 59900                    # scripts/spirebound/manor.lua refuses to let anyone move an item carrying it
 BED, BOOKCASE_N, BOOKCASE_W, DRESSER, BENCH, WARDROBE = 2487, 2437, 2438, 2427, 2370, 2441
 CHAIR_S, CHAIR_E, CHAIR_N, CHAIR_W = 2362, 2363, 2364, 2365
 TABLE, ROUND_TABLE, BIG_TABLE, CHEST, POT_A, POT_B, CLOCK, DRAWER = 2315, 2316, 2314, 2472, 316, 321, 2445, 2431
 DUMMY, MAILBOX, TROPHY_STAND, ARMOUR_RACK, WEAPON_RACK, BARREL, OVEN = 28559, 3501, 872, 6112, 6110, 2523, 2535
 HEDGE, FLAGSTONE, LAMP_POST = 3681, 416, 8660
+# section 8 of the housing design: lived-in rooms with ordinary Tibia things (paintings, tapestries, wall lamps on north
+# and west walls, a laid table with candles, a chest at the foot of each bed, a bath in the bigger houses)
+WALL_LAMP_H, WALL_LAMP_V = 2910, 2908
+WALL_ART = [2654, 2657, 2642, 2596, 2601]            # tapestries and paintings (hang on a north wall)
+CANDLES, PLATE, FOOD = 2912, 2905, [3582, 3600, 3607]
+BATH, FOUNTAIN = 26077, 6389                 # the wooden tub with water in it; a small ornamented fountain
 MOVABLE = {TABLE, ROUND_TABLE, BIG_TABLE, CHEST, POT_A, POT_B, CLOCK, DRAWER, DUMMY, TROPHY_STAND, ARMOUR_RACK, WEAPON_RACK,
-           WARDROBE, BARREL, *S.FLOWERS}
+           WARDROBE, BARREL, BATH, *S.FLOWERS}
 LOCK = bytes([4]) + struct.pack("<H", FIXTURE_AID)          # OTBM_ATTR_ACTION_ID
 PAD_ATTR = bytes([4]) + struct.pack("<H", PAD_AID)
 
@@ -180,6 +187,31 @@ def _oven(f, z, cands):
         f.m.points[f"house_oven_{f.hid}"] = (d[0], d[1], z)
 
 
+def _lay_table(f, z, rect):
+    """Plates, food and a lit candelabrum on the tables of a room (they stand on the table's fixture tile, locked)."""
+    x0, y0, x1, y1 = rect
+    tops = []
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            ax, ay = f.P(x, y)
+            its = [i for i, _a in f.m.items.get((ax, ay, z), [])]
+            if its and its[0] in (TABLE, BIG_TABLE, ROUND_TABLE):
+                tops.append((ax, ay))
+    for i, (ax, ay) in enumerate(tops):
+        f.m.put(ax, ay, z, CANDLES if i == 0 else (PLATE if i % 2 else FOOD[i % 3]), LOCK)
+
+
+def _hang_room(f, z, rect, k):
+    """Wall lamps on a room's west wall and a painting or tapestry on its north wall (never south or east: CLAUDE.md)."""
+    import dungeon as DG
+    xs = [f.P(rect[0], 0)[0], f.P(rect[2], 0)[0]]
+    ax0, ax1 = min(xs), max(xs)
+    ay0, ay1 = f.y0 + rect[1], f.y0 + rect[3]
+    w, h = ax1 - ax0 + 3, ay1 - ay0 + 3
+    DG.hang(f.m, ax0 - 1, ay0 - 1, w, h, z, every=4, h_item=WALL_ART[(f.hid + k) % len(WALL_ART)], v_item=WALL_LAMP_V, offset=2)
+    DG.hang(f.m, ax0 - 1, ay0 - 1, w, h, z, every=4, h_item=WALL_LAMP_H, v_item=WALL_LAMP_V, offset=4)
+
+
 def _furnish(f, z, role, rect, ctx):
     x0, y0, x1, y1 = rect
     cx, cy = _centre(rect)
@@ -209,7 +241,11 @@ def _furnish(f, z, role, rect, ctx):
     elif role in ("bedroom", "bedroom2"):
         beds = 1 if role == "bedroom" else 2
         for i in range(beds):
-            f.first([(x, y0) for x in range(x0 + 1 + 2 * i, x1)] + [(x0, y0)], z, BED, tall=True)
+            spot = f.first([(x, y0) for x in range(x0 + 1 + 2 * i, x1)] + [(x0, y0)], z, BED, tall=True)
+            if spot:                                   # a chest at the foot of the bed
+                f.put_abs(spot[0], spot[1] + 2, z, CHEST)
+        if role == "bedroom2" and ctx.get("bath"):
+            f.first([c for c in edge if c[1] == y1] + edge, z, BATH)
         f.first([c for c in edge if c[1] == y0], z, DRESSER)
         f.first([c for c in edge if c[0] in (x0, x1)], z, WARDROBE)
         f.first([(x1, y1), (x0, y1)], z, POT_B)
@@ -291,7 +327,7 @@ def estate(m, hid, name, x0, y0, z, side, style, grade, plan, floor_no=1):
                      stair_spots=stairs or None)
     f = Fitter(m, hid, x0, y0, w, h, z, mirror)
     f.reserve_stairs(P["stairs"], z)
-    ctx = {"portals": g["portals"]}
+    ctx = {"portals": g["portals"], "bath": levels > 1}
     for k, st in enumerate(P["storeys"]):
         zz = z - k
         f.walls(st["walls"], zz, style)
@@ -299,6 +335,10 @@ def estate(m, hid, name, x0, y0, z, side, style, grade, plan, floor_no=1):
         for role in ("portals", "trophy", "kitchen", "hall", "bedroom", "bedroom2", "study", "lounge"):
             if role in st["rooms"]:
                 _furnish(f, zz, role, st["rooms"][role], ctx)
+        for i, (role, rect) in enumerate(st["rooms"].items()):
+            if role in ("hall", "kitchen"):
+                _lay_table(f, zz, rect)
+            _hang_room(f, zz, rect, i + k)
         if k == 0:
             _dummy(f, zz, st["rooms"])
     hall = P["storeys"][0]["rooms"]["hall"]
@@ -326,7 +366,7 @@ def estate(m, hid, name, x0, y0, z, side, style, grade, plan, floor_no=1):
     return m.houses[hid]["door"]
 
 
-def front_garden(m, x0, y0, w, h, z, side, depth, rng):
+def front_garden(m, x0, y0, w, h, z, side, depth, rng, fountain=False):
     """The hedged front garden between a house (walls x0..x0+w-1) and its lane, `depth` tiles deep: a hedge on the lane
     side and both ends with a gate at the path, a flagstone path to the door, a lamp, flower beds and a tree. Nothing
     stands within 1 tile of the house or 2 tiles in front of its door. side = the house's door side."""
@@ -340,7 +380,9 @@ def front_garden(m, x0, y0, w, h, z, side, depth, rng):
             m.clear_items(x, y, z)
         m.ground[(x, door_y, z)] = FLAGSTONE
     for y in range(y0, y0 + h):
-        if y != door_y:
+        if abs(y - door_y) == 1:
+            m.put(lane_x, y, z, LAMP_POST)                       # a lamp either side of the gate
+        elif y != door_y:
             m.put(lane_x, y, z, HEDGE)
     for x in cols:
         if x not in (lane_x, near):
@@ -348,10 +390,14 @@ def front_garden(m, x0, y0, w, h, z, side, depth, rng):
             m.put(x, y0 + h - 1, z, HEDGE)
     inner = [(x, y) for x in cols for y in range(y0 + 1, y0 + h - 1) if x not in (lane_x, near) and abs(y - door_y) >= 2]
     step = 1 if side == "w" else -1
-    lamp = (lane_x + step, door_y - 2)
+    lamp = (lane_x + step, door_y - 2)                         # a bench under the north wall of the garden
     tree = (lane_x + step, door_y + 3)
     if lamp in inner:
-        m.put(lamp[0], lamp[1], z, LAMP_POST)
+        m.put(lamp[0], lamp[1], z, BENCH)
+    well = (lane_x + 2 * step, y0 + 2)
+    if fountain and well in inner:
+        m.put(well[0], well[1], z, FOUNTAIN)
+        inner.remove(well)
     if tree in inner:
         m.put(tree[0], tree[1], z, rng.choice(S.TREES_BROAD[:3]))
     for (x, y) in inner:
@@ -378,7 +424,7 @@ def quarter(m, x0, y0, w, h, z, estates, rng):
         P = PLANS[plan]
         estate(m, hid, name, hx, hy, z, side, style, grade, plan)
         depth = (hx - (lane_x + 3)) if side == "w" else (lane_x - (hx + P["w"]))
-        front_garden(m, hx, hy, P["w"], P["h"], z, side, depth, rng)
+        front_garden(m, hx, hy, P["w"], P["h"], z, side, depth, rng, fountain=grade == "estate_grand")
     plaque = (lane_x - 1, y0 + 1)
     m.sign(plaque[0], plaque[1], z, "The Estates of Hearthgate")
     m.points["estates_plaque"] = (plaque[0], plaque[1], z)
@@ -433,4 +479,38 @@ def mansion(m, hid, name, x0, y0, z, style, rent, plan, grand=False, banker=None
             _dummy(f, zz, rooms)
     f.take_fixtures_out()
     m.house_info[hid] = dict(tier="grand_mansion" if grand else "mansion", portals=pads, floor=floor_no)
+    return m.houses[hid]["door"]
+
+
+def guest_house(m, hid, name, x0, y0, z, style, w, h):
+    """One of Spire Manor's two guest houses (housing design 9): a small furnished house inside the manor's walls with a
+    hall (table, oven, one blue portal) and a bedroom at the back; the door on its west wall. The manor's owner keeps it
+    or lets it for gold (scripts/spirebound/guest_houses.lua)."""
+    m.house_building(hid, name, x0, y0, w, h, z, town=1, rent=0, door_side="w", style=style, floor="wood")
+    f = Fitter(m, hid, x0, y0, w, h, z, False)
+    split = w - 4
+    f.walls([("v", split, 1, h - 2, (h // 2 + 1,))], z, style)
+    hall, bed = (1, 1, split - 1, h - 2), (split + 1, 1, w - 2, h - 2)
+    ctx = {"portals": 1, "mailbox": None}
+    pads = []
+    for c in [(x, y) for y in (h - 2, 1) for x in range(1, split)]:
+        ax, ay = f.P(*c)
+        if f.free(ax, ay - 1 if ay > y0 + 1 else ay + 1, z) and f.put_abs(ax, ay, z, PAD, PAD_ATTR):
+            pads = [(ax, ay, z)]
+            break
+    _oven(f, z, _edge(hall))
+    _furnish(f, z, "bedroom", bed, ctx)
+    f.first([(split - 1, 2), (1, 2)], z, TABLE)
+    f.first([(split - 2, 2), (2, 2)], z, CHAIR_E)
+    _lay_table(f, z, hall)
+    _hang_room(f, z, hall, 0)
+    _hang_room(f, z, bed, 1)
+    for c in _edge(hall):
+        ax, ay = f.P(*c)
+        if f.free(ax, ay, z):
+            m.sign(ax, ay, z, f"{name}, part of Spire Manor. Its owner keeps it for guests, or lets it for gold with "
+                   "!manor let; when it is to let, a tenant says !rent at its door. One portal (!portal).")
+            break
+    f.take_fixtures_out()
+    m.house_info[hid] = dict(tier="guest_house", portals=pads, door=m.houses[hid]["door"])
     return m.houses[hid]["door"]

@@ -158,7 +158,7 @@ SpireTest.add("Hearthgate v4.1: the Hearthstone inside the round Hearth, its arc
 			streets = streets + 1
 		end
 	end
-	SpireTest.eq(streets, 27, "twenty-seven homes in the town's streets (HB5: Crown Row's four corner houses are two gold mansions now)")
+	SpireTest.eq(streets, 26, "twenty-six homes in the town's streets (HB5: Crown Row's four corner houses are two gold mansions; HB11: Garden Row 1 is a manor guest house)")
 end)
 
 -- P3: Hearthgate's townsfolk are out in the square

@@ -132,6 +132,9 @@ function SpireNoticeText()
 		end
 		return out
 	end)
+	part(function() -- housing design 9: Spire Manor's guest houses to let
+		return SpireGuest and SpireGuest.boardLines(SpireGuest.lets()) or nil
+	end)
 	table.insert(lines, "Say !arena for the arena, !beacon for the beacons, !top for the climbers, !finds for your discoveries.")
 	return table.concat(lines, "\n")
 end

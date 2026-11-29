@@ -96,6 +96,14 @@ function SpirePaid.grant(player, house, entry, paid, how)
 	end
 	house:setHouseOwner(player:getGuid())
 	SpirePaid.syncSubowners(house, acc)
+	if SpireManor.is(house) and SpireGuest then -- the manor's guest houses come with it, kept
+		for n = 1, #SpireGuest.HOUSES do
+			local rec = SpireGuest.get(n)
+			rec.mode, rec.rent = "keep", nil
+			SpireGuest.set(n, rec)
+			SpireGuest.applyKeep(n)
+		end
+	end
 	SpirePaid.refreshSigns()
 	logger.info("[Spirebound] paid house: {} (account {}) took {} ({}, {} coins)", player:getName(), acc, house:getName(), how, paid)
 end
@@ -115,6 +123,13 @@ function SpirePaid.release(houseName, why)
 		h:setAccessList(SUBOWNER_LIST, "")
 		h:setAccessList(GUEST_LIST, "")
 		h:setHouseOwner(0)
+		if SpireManor.is(h) and SpireGuest then -- kept guest houses go with the manor; a tenant stays to the end of the let
+			for n = 1, #SpireGuest.HOUSES do
+				if SpireGuest.get(n).mode == "keep" then
+					SpireGuest.applyKeep(n)
+				end
+			end
+		end
 	end
 	kv.scoped(SpirePortals.STORE):remove(tostring(h and h:getId() or 0))
 	SpirePaid.refreshSigns()

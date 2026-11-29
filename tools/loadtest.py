@@ -1117,6 +1117,43 @@ HOUSING_CASES = [
 REVIEW_CASES += HOUSING_CASES
 
 
+# ---------------------------------------------------------------- Spire Manor's guest houses (housing design 9, HB11)
+# One character buys the manor and lets guest house 1; another rents it, pays, sets and uses its portal, and finds the
+# manor's own door shut to them (a real "use" of the door).
+MANOR_DOOR = (1261, 1301, 7, 1673)      # world_points.lua HouseDoors: Spire Manor's front door
+
+
+def _check_hg2(lines, everyone):
+    owner = _hs(everyone.get("HG1 the manor's owner lets guest house 1 for 5,000 a week", []), "house")
+    h, w = _hs(lines, "house")[0], _hs(lines, "where")
+    portal, door = w[0], w[1]
+    paid_owner = owner[-1]["bank"] if owner else -1
+    return (h["owner"] == 1 and h["bank"] == 15000 and paid_owner == 4250 and portal["house"] == 0 and portal["x"] == 1234
+            and door["house"] == 0,
+            "tenant owns it %s, tenant's bank %s (want 15000), owner's bank %s (want 4250: 15%% destroyed); portal -> (%s, %s); "
+            "after using the manor's door: house %s (0 = still outside)"
+            % (h["owner"], h["bank"], paid_owner, portal["x"], portal["y"], door["house"]))
+
+
+_check_hg2.needs_all = True
+
+GUEST_CASES = [
+    dict(name="HG1 the manor's owner lets guest house 1 for 5,000 a week", voc=4, level=30, stay=2,
+         logins=[[(3, "say", "/hs resetall"), (1, "say", "/hs coins 6000"), (1, "say", "/hs shop on"), (1, "say", "!shop buy spire_manor"),
+                  (1, "say", "/hs gold 0"), (1, "say", "!manor let 1 5000"), (1, "say", "/hs house 98"), (24, "say", "/hs house 99"),
+                  (1, "say", "/hs shop off")]],
+         check=lambda lines: ((lambda a, b: (a["owner"] == 0 and b["owner"] == 1, "guest house 1 vacant to let %s, manor owner %s, bank at the end %s"
+                                             % (a["owner"] == 0, b["owner"], b["bank"])))(_hs(lines, "house")[0], _hs(lines, "house")[-1]))),
+    dict(name="HG2 a tenant rents it, pays, uses its portal and can't open the manor's door", voc=4, level=30, stay=2, delay=8,
+         logins=[[(3, "say", "/hs reset"), (1, "say", "/hs gold 20000"), (1, "say", "/hs door 98"), (1, "say", "!rent"),
+                  (1, "say", "/hs house 98"), (1, "say", "/hs jumppt temple_hearthgate 2 3"), (1, "say", "!portal set 1"),
+                  (1, "say", "/hs inside 98"), (1, "say", "!portal 1"), (2, "say", "/hs where"),
+                  (1, "say", "/hs door 99"), (1, "use", "%d %d %d %d 1" % MANOR_DOOR), (2, "say", "/hs where")]],
+         check=_check_hg2),
+]
+REVIEW_CASES += GUEST_CASES
+
+
 async def review_test(only=None):
     e = env()
     db = config_value("mysqlDatabase")

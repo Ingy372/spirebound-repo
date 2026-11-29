@@ -6,7 +6,7 @@ For a hunter at the middle level of each floor, hunting by hand. Floor 1 in deta
 
 | Floor | Levels | Kills/h | Base XP/h | Gold/h | Supplies/h | Hours to climb | Typical house | Hours to afford it |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 9-35 | 296 | 12,477 | 2,236 | 480 | 15.3 | 26,000 | 14.8 |
+| 1 | 9-35 | 296 | 12,477 | 2,236 | 480 | 15.3 | 27,000 | 15.4 |
 | 2 | 35-60 | 216 | 39,559 | 11,000 | 1,282 | 14.0 | 77,400 | 8.0 |
 | 3 | 60-90 | 197 | 33,651 | 14,000 | 2,061 | 16.0 | 94,600 | 7.9 |
 | 4 | 90-120 | 185 | 79,480 | 18,000 | 3,540 | 18.0 | 116,100 | 8.0 |

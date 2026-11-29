@@ -1,5 +1,6 @@
 -- Spire Manor in the game (rules: lib/spirebound/manor.lua; map: maps/manor.py).
 --   !manor                 what the manor offers
+--   !manor let <1|2> <gold> / !manor keep <1|2>   the guest houses (scripts/spirebound/guest_houses.lua)
 --   !manor recall          the owner (any character of the owning account), at a hunting ground's gate: home to the
 --                          portal room after 3 seconds standing still, never in a fight
 
@@ -77,7 +78,14 @@ end
 local cmd = TalkAction("!manor")
 function cmd.onSay(player, words, param)
 	local p = (param or ""):lower()
-	if p:match("^%s*recall") then
+	if p:match("^%s*let") or p:match("^%s*keep") then -- the guest houses (scripts/spirebound/guest_houses.lua)
+		local ok, text = SpireGuest.command(player, p)
+		if ok then
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, text)
+		else
+			player:sendCancelMessage(text)
+		end
+	elseif p:match("^%s*recall") then
 		local ok, text = SpireManor.recall(player)
 		if ok then
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, text)

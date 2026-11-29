@@ -6,6 +6,7 @@ SpireHouseTier = {
 	-- mannequins, trophy stands (0 = the whole gallery), Open House hours and cooldown hours, Summoning Circle
 	-- ("sigil" = needs a Boss Sigil, "own" = the manor's own room, no sigil), fish pond, free Fortune Hall license
 	T = {
+		guest_house = { label = "guest house of Spire Manor", mannequins = 1, stands = 2, open = 2, openCooldown = 24, circle = nil, pond = false, freeLicense = false },
 		house = { label = "house", mannequins = 1, stands = 2, open = 2, openCooldown = 24, circle = nil, pond = false, freeLicense = false },
 		mansion = { label = "gold mansion", mannequins = 3, stands = 6, open = 2, openCooldown = 24, circle = "sigil", pond = false, freeLicense = false },
 		grand_mansion = { label = "grand gold mansion", mannequins = 3, stands = 6, open = 2, openCooldown = 24, circle = "sigil", pond = false, freeLicense = false, banker = true },

@@ -191,7 +191,7 @@ HOUSES = [
     ("Southgate Row", 1600, [(22, 84, 8, 8, "n", 2, "sand"), (31, 84, 8, 8, "n", 1, "timber"),
                              (40, 84, 8, 8, "n", 2, "brick")]),
     ("Manor Lane", 1800, [(71, 85, 8, 8, "n", 1, "timber"), (80, 85, 8, 8, "n", 2, "white")]),
-    ("Garden Row", 1800, [(101, 62, 8, 8, "w", 1, "sand")]),
+    ("Garden Row", 1800, [None]),                     # HB11: now Spire Manor's second guest house (GUEST_HOUSES)
 ]
 
 # what a player should reach quickly; the checker measures each one (the tile in front of the door)
@@ -217,4 +217,13 @@ MANSIONS = [
 ]
 MANSION_SIZE = (17, 8)
 MANSION_BANKER = "Banker Roswyn"
-MANOR_GATE_SIGN = (83, 61)       # beside the manor's gate: names its owner (scripts/spirebound/paid_houses.lua)
+MANOR_GATE_SIGN = (88, 51)       # beside the manor's gate: names its owner (scripts/spirebound/paid_houses.lua)
+
+# ------------------------------------------------------------------ the manor's guest houses (housing design 9, HB11)
+# Jay, 2026-11-28: "spire manor should also include 2 full guest houses that are located on the ground". The grounds' wall
+# takes in Manor Walk and the Spire Gardens' west end (north annex, the gate moves to the East High Road) and Garden Row
+# (east annex). (x, y, w, h) each; the wall runs round the whole shape.
+MANOR_ANNEXES = [(84, 52, 14, 10), (98, 61, 11, 12)]
+MANOR_GATE_N = [(84, 52), (85, 52), (86, 52)]
+# (house id, name, top-left, wall style, w, h): door on the west wall. Guest house 2 keeps Garden Row 1's number.
+GUEST_HOUSES = [(98, "Manor Guest House 1", (88, 54), "white", 8, 7), (29, "Manor Guest House 2", (100, 62), "white", 7, 9)]
