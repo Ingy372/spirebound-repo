@@ -8,6 +8,11 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q120. Which donation shop ideas should we keep? (2026-11-29)
+Eight ideas from my research into other servers' shops are now in DESIGN.md section 11 under "Shop ideas": Death Game memorial cosmetics, finisher and level-up effects, house servants, supporter milestones and loyalty titles, guild banners and Spire Siege skins, fishing cosmetics, name colours/titles/wings/auras, and seasonal limited cosmetics.
+- **Recommendation:** keep all eight. None of them gives power, and the shop doesn't open until public launch, so nothing gets built yet.
+- **Jay's answer:**
+
 ### Q119. The first custom house set is ready for your look (2026-11-28)
 Review sheet: `ART_FOR_JAY/house_set_review.png` (plus moving pictures `house_hearth_4x.gif`, `house_chandelier_4x.gif`, `house_songbird_4x.gif`, `house_cat_walk_S_4x.gif`). It shows each piece alone and Highcrest Estate's hall dressed with them: honey parquet with a dark border, the pale stone floor with the gold ring (manor hall), the Spire rug in green, red and blue, the house plate, a stone hearth with a moving fire, the Keeper's statue, a hanging ring chandelier, a songbird on a perch, and a ginger house cat with a blue collar.
 - **a. Do you approve the set (or which pieces to redo)?** Nothing goes on the map until you say so.

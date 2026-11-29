@@ -582,6 +582,19 @@ Jay, 2026-11-16: *"i think each spawn should be a little different. there should
 - Shop currency and shop items can never be gambled (7.5).
 - Account-wide cosmetics carry across seasons (4).
 
+**Shop ideas (suggested by Claude, not decided yet; from research into other OT servers' shops, 2026-11-29).** All of them follow the rule above: looks, comfort and convenience, never power.
+
+1. **Death Game memorial cosmetics:** a fancy gravestone, statue or epitaph for your character's spot on the Memorial wall (Hearthgate and the website) when a Death Game character dies.
+2. **Finisher and level-up effects:** a custom burst when you land a sword-skill finisher or gain a level. Looks only.
+3. **House servants:** an NPC who lives in your house and works as a banker, cook or seller (official Tibia's "hirelings" are among its best sellers), plus outfits for them.
+4. **Supporter milestones:** an exclusive outfit when an account's total shop spending passes a set amount (Gunzodus and Ezodus do this), and loyalty titles that grow with each month of support. Titles only, no skill bonus (Gunzodus's loyalty gives skills; ours must not).
+5. **Guild banners and Spire Siege skins:** banners for guild halls and a look for the castle while your guild holds it.
+6. **Fishing cosmetics:** glowing rods, mounted fish trophies and aquariums for houses.
+7. **Name colours, floating titles, wings and auras** (the client supports wings, auras and particle trails).
+8. **Seasonal limited cosmetics:** a few items sold only during one season, never again. Fits the season reset.
+
+Pricing notes from the research: other servers sell coin packs with a small bonus on bigger packs, and their biggest sales days are double-points weekends; a full special outfit sells for the equivalent of about €20-80. Avoid mystery boxes (gambling laws in some countries, and they break the no-gambling rule above).
+
 ---
 
 ## 12. Bots and automation
