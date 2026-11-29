@@ -67,6 +67,8 @@ Grok Bot (its cloud computer runs Linux; the setup script installs the client wi
    brief); its character is "Grok Tester".
 3. When the bot sends its report, save it in `docs\playtests\` or paste it to Claude.
 
+If Open-Friend-Access shows no prompt or your friend can't connect (Tailscale was off when the PC started), Share-Client also opens a *Tailscale relay* window that does the same job without administrator rights; leave it open while friends play.
+
 To shut it again: `windows\Close-Friend-Access.bat`.
 
 ## The website on a public https:// address (roadmap 7.1b; only when you decide to go public)
