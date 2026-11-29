@@ -63,6 +63,12 @@ Design: `docs/superpowers/specs/2026-11-28-housing-design.md` (assumptions Q116)
 - [ ] **HB18 Rugs for sale** (cut from HB16): Tibia's rolled carpets arrive wrapped as decoration kit 23398, which is our exercise dummy kit, so Orla sells no rug yet. Done when: a rug bought from Orla is laid in a real house.
 - [ ] **HB19 Banners in the manor owner's colours** (housing design 8, cut from the custom set's first placement). Done when: the great hall's banners take the owner's outfit colours, seen in the client.
 
+## Step 4f — AI as part of Spirebound (Jay, 2026-11-29: "We're fully and openly embracing AI as part of Spirebound's identity")
+Plan and priorities: `docs/design/ai-roadmap.md`. The tower's AI game master is **the Arbiter** (Claude's call, Jay can veto). Jay split the work across sessions (2026-11-29: "i would like you to just work on the wiki and i will pass the other jobs to another session").
+- [ ] **W1 The Spirebound wiki** (design `docs/design/wiki.md`): `tools/gen_wiki.py` builds an OSRS-style wiki into `website/public/wiki/` from the game's own data files (monsters, bosses, items, NPCs, quests, spells, floors and areas, mechanics), cross-linked, search box on every page, game version on every page; secret-flagged content (`data/wiki_secrets.json` + every secret in `secrets.lua`) never appears. Done when: `python tools/gen_wiki.py --check` passes (no broken links, no secret names in the output) and the wiki is reachable from the website's menu through `tools/login_server.py`.
+- [ ] **AI1 "Ask the Arbiter", the wiki's AI helper** (design `docs/design/wiki.md` section 6; needs W1): a box on every wiki page; answers only from `website/public/wiki/data/wiki.json`, links the pages it used, says "I don't know" when the data doesn't cover it, speaks briefly as the Arbiter; small low-cost model, key from the `SPIRE_AI_KEY` environment variable, friendly "offline" message without a key; guardrails (off-topic, offensive, trick prompts, never secret content); per-player daily cap, daily spending cap and answer cache in one commented config file; `POST /api/ask` in `tools/login_server.py`. Done when: a test asks a covered question (answer with page links), an uncovered one ("I don't know"), a secret one (refused, nothing leaked), an offensive trick (refused), and with no key set the box shows the offline message; the caps stop questions in a test.
+- [ ] **AI2 The Arbiter as game master: design document only** (`docs/design/ai-roadmap.md` section 2 lists what it must answer): the AI picks which world event fires, where and when, within hard limits in code; announcements in the Arbiter's voice; the old timer as fallback. Done when: `docs/design/ai-game-master.md` answers every point in section 2 and its open questions are in QUESTIONS.md. No code yet.
+
 ## Step 5 — Floor 2 is a real place
 **PAUSED (Jay, 2026-11-26: "didnt realize you were working on floor 2+ content. were still getting floor 1 finished and ready.").** Don't work on Floors 2 and up until Jay says so. What was done before the pause is in PROGRESS.md (2026-11-26 afternoon) and stays in the game; the client walk `r13b_floors23` was stopped part way and never finished.
 Winning Floor 1 must not lead to a placeholder.
@@ -100,6 +106,10 @@ Kept so nothing is lost. Several wait on Jay's answers to Q54-Q61 (the review's 
 - [ ] **FU2 Floor 1 teasers for what is above** (part of FU1): closed stalls in Hearthgate (an empty stable, a cold forge, a boarded-up kennel) whose keepers say which floor they wait for, and rare Floor 1 drops that cannot be used yet (a strange egg, a lump of ore "needs the forge on Floor 6"). Done when: a new player can name three things a later floor will bring without leaving Floor 1.
 - [ ] **FU3 The wait before a boss unseals becomes the preparation** (part of FU1): a server-wide effort anyone can add to in the days before each floor boss unseals (scouting the labyrinth, supplying the stair camp), paid out on opening day. Done when: it runs once on Floor 1 with a test through the real event.
 
+**AI features, later (Jay, 2026-11-29; plan `docs/design/ai-roadmap.md`)**
+- [ ] **AI3 The AI info broker**: an NPC (building on Vesper) who talks freely in character and sells secrets, hints and riddles through the secret system's own rules; the only AI that may see secret data, and only what it is selling. Done when: designed, Jay approves, and a player buys a secret from it in a test.
+- [ ] **AI4 Hireable AI companions**: a hired helper fills a party slot so solo players can do group content; weaker than a real player, never counts for first-kill credit. Done when: designed, Jay approves, and a solo character clears a group ground with one in a test.
+
 **Money monsters (Jay, 2026-11-25)**
 - [ ] **N6 The "money monsters"** (new; Jay: "monsters that vets will look forward to running into once in the game. Bosses, the fire boar, and a few others that haven't been made yet"; the fire boar is our red-crested Bristle Boar, already made): make the art for the rest of the list in ART_REQUESTS.md Batch 11 (the bosses first), and give each a website showcase render (a larger, sharp render from the Blender model, never a stretched sprite) for the banner. Possibly rename the Bristle Boar to something like Frenzied Boar (Q63). Done when: every boss on the list walks across the website banner.
 
@@ -125,7 +135,7 @@ Kept so nothing is lost. Several wait on Jay's answers to Q54-Q61 (the review's 
 - [ ] **6.5b Android client build.** **6.6 🧑 Phase 6 playtest.**
 
 **Website, shop and money**
-- [ ] **M2 Clean Count and Exile Ledger** (needs 7.1). **P12b Leaderboards on the website** (needs 7.1). **7.2b Website wiki pages**, boss cooldowns, event countdowns, Discord announcements.
+- [ ] **M2 Clean Count and Exile Ledger** (needs 7.1). **P12b Leaderboards on the website** (needs 7.1). **7.2b** (wiki pages: now W1 in Step 4f) boss cooldowns, event countdowns, Discord announcements.
 - [ ] **7.3 🧑 Jay picks shop prices and payment setup.** **7.4 Shop worth buying from** [REVIEW 6.2, 6.4]. **7.5 🧑 Before taking any money** [REVIEW 6.5]: policies, all CipSoft art gone, the trade/gambling question settled (Q15, Q17).
 
 **Going public** (only after Jay says testing is done)
