@@ -165,15 +165,12 @@ local function spireLoginScreen()
     local bm = modules.client_bottommenu and rootWidget:recursiveGetChildById('bottomMenu')
     if bm then
         pcall(function() bm:setImageSource('') end)
+        -- Jay (2026-11-28): the "Spirebound" title is now part of the animated login picture (client_background),
+        -- standing above the four heroes, so the bottom menu's own title is hidden too.
         for _, child in ipairs(bm:getChildren()) do
-            if child:getClassName() == 'UILabel' or child:getStyleName() == 'Label' then
-                child:setText('Spirebound')
-                pcall(function() child:setShader('') end)
-                child:setColor('#e8dcc0')
-            else
-                child:hide()
-            end
+            child:hide()
         end
+        bm:setPhantom(true)
     end
     for _, id in ipairs({ 'topLeftOnlinePlayers', 'topLeftDiscord', 'topLeftYoutube' }) do
         local w = rootWidget:recursiveGetChildById(id)

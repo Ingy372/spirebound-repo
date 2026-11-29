@@ -1,0 +1,19 @@
+Panel
+  id: background
+  background-color: #0b0d12
+  anchors.top: parent.top
+  anchors.left: parent.left
+  anchors.right: parent.right
+  anchors.bottom: parent.bottom
+  margin-top: 1
+  focusable: false
+  clipping: true
+
+  UILabel
+    id: clientVersionLabel
+    visible: false
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    text-auto-resize: true
+    color: #ffffff
+    font: verdana-11px-monochrome
