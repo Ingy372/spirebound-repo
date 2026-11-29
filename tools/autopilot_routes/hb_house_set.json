@@ -1,0 +1,100 @@
+{
+ "name": "hb_house_set",
+ "about": "Housing (HB12/HB20): the custom house set and the manor's new entrance, seen in the real client.",
+ "character": "Pilot Vanguard",
+ "timeout": 600,
+ "steps": [
+  {
+   "do": "jump",
+   "to": [
+    1268,
+    1290,
+    7
+   ],
+   "note": "Manor forecourt"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "hb_manor_forecourt"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1318,
+    1313,
+    7
+   ],
+   "note": "Ashcourt (town estate): parquet, chandelier, red rug"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "say",
+   "text": "!tour"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "shot",
+   "name": "hb_ashcourt_parquet"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1318,
+    1298,
+    7
+   ],
+   "note": "Highcrest (grand estate): songbird, cat, blue rug"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "say",
+   "text": "!tour"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "shot",
+   "name": "hb_highcrest_set"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1268,
+    1298,
+    7
+   ],
+   "note": "Spire Manor: gold-ring floor, chandeliers"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "say",
+   "text": "!tour"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "shot",
+   "name": "hb_manor_hall"
+  }
+ ]
+}
