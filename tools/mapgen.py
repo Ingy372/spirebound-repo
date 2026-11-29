@@ -355,7 +355,8 @@ class Map:
             self.flag(x0, y0, w, h, z, TILE_PZ)
         return door
 
-    def house_building(self, hid, name, x0, y0, w, h, z, town, rent, door_side="s", style="brick", floor="wood", storeys=1):
+    def house_building(self, hid, name, x0, y0, w, h, z, town, rent, door_side="s", style="brick", floor="wood", storeys=1,
+                       stair_spots=None):
         door = self.building(x0, y0, w, h, z, floor=floor, door_side=door_side, style=style, doors=True)
         tiles = []
         for y in range(y0 + 1, y0 + h - 1):
@@ -368,6 +369,8 @@ class Map:
             # the next flight in the back left corner, so the landings never meet
             sx = x0 + w - 2 if k % 2 == 1 else x0 + 2
             sy = y0 + h - 3 if door_side == "n" else y0 + 2
+            if stair_spots:                    # a house plan that puts its stairs where its rooms want them (maps/estates.py)
+                sx, sy = stair_spots[k - 1]
             self.stairs(sx, sy, z - k + 1, floor=floor, name=f"house_{hid}" + ("" if k == 1 else f"_{k}"))
             for y in range(y0 + 1, y0 + h - 1):
                 for x in range(x0 + 1, x0 + w - 1):
@@ -826,7 +829,8 @@ class Map:
                     col = tuple(min(255, c + 40) for c in col)
                 px[x - x0, y - y0] = col
             # HB5: the housing quarter and Crown Row's gold mansions, each level, at 6 pixels a tile
-            for name, (rx, ry, rw, rh), zs_ in (("housing_quarter", (1232, 1284, 60, 50), (7, 6, 5, 4)),
+            for name, (rx, ry, rw, rh), zs_ in (("housing_estates", (1286, 1281, 52, 55), (7, 6, 5)),
+                                                ("housing_manor_roof", (1250, 1301, 23, 17), (4,)),
                                                 ("housing_mansions", (1248, 1246, 36, 22), (7, 6)),
                                                 ("housing_manor_boss_room", (1160, 1008, 25, 23), (11,))):
                 if z in zs_:

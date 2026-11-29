@@ -1012,7 +1012,7 @@ def _check_hs3(lines):
 def _check_hs4(lines):
     d, ws = _hs(lines, "door")[0], _hs(lines, "where")
     a, b = ws[0], ws[1]
-    return (a["house"] == 102 and a["touring"] == 1 and b["touring"] == 0 and (b["x"], b["y"]) == (d["x"], d["y"]),
+    return (a["house"] == 40 and a["touring"] == 1 and b["touring"] == 0 and (b["x"], b["y"]) == (d["x"], d["y"]),
             "on !tour: house %s touring %s; after the time: touring %s at (%s, %s), door (%s, %s)"
             % (a["house"], a["touring"], b["touring"], b["x"], b["y"], d["x"], d["y"]))
 
@@ -1061,12 +1061,12 @@ HOUSING_CASES = [
          check=_check_hs1),
     dict(name="HS2 an estate bought for 1,500 coins: two free moves, then 550 gold, and its pad", voc=4, level=30, stay=2,
          logins=[[(3, "say", "/hs reset"), (1, "say", "/hs coins 2000"), (1, "say", "/hs shop on"), (1, "say", "/hs gold 10000"),
-                  (1, "say", "!shop buy estate_rosewater"), (1, "say", "/hs house 101"), (1, "say", "/hs sign estates_plaque")]
+                  (1, "say", "!shop buy estate_rosewater"), (1, "say", "/hs house 43"), (1, "say", "/hs sign estates_plaque")]
                  + [(1, "say", "/hs jumppt temple_hearthgate %d 3" % k) for k in (2,)] + [(1, "say", "!portal set 1")]
                  + [(1, "say", "/hs jumppt temple_hearthgate 3 3"), (1, "say", "!portal set 1"),
                     (1, "say", "/hs jumppt temple_hearthgate 4 3"), (1, "say", "!portal set 1"),
-                    (1, "say", "/hs jumppt temple_hearthgate 5 3"), (1, "say", "!portal set 1"), (1, "say", "/hs portal 101"),
-                    (1, "say", "/hs nextto 101 1"), (1, "walk", "s"), (2, "say", "/hs where"), (1, "say", "/hs shop off")]],
+                    (1, "say", "/hs jumppt temple_hearthgate 5 3"), (1, "say", "!portal set 1"), (1, "say", "/hs portal 43"),
+                    (1, "say", "/hs nextto 43 1"), (1, "walk", "s"), (2, "say", "/hs where"), (1, "say", "/hs shop off")]],
          check=_check_hs2),
     dict(name="HS3 Spire Manor: six portals, a pad, the recall from a gate, its boss room and the shared lock", voc=4, level=80, stay=2,
          logins=[[(3, "say", "/hs reset"), (1, "say", "/hs coins 6000"), (1, "say", "/hs shop on"), (1, "say", "!shop buy spire_manor"),
@@ -1078,13 +1078,13 @@ HOUSING_CASES = [
                     (1, "say", "/hs shop off")]],
          check=_check_hs3),
     dict(name="HS4 !tour: into an unsold estate for 5 minutes, then back at its door", voc=4, level=30, stay=2,
-         logins=[[(3, "say", "/hs reset"), (1, "say", "/hs door 102"), (3, "say", "!tour"), (1, "say", "/hs where"),
+         logins=[[(3, "say", "/hs reset"), (1, "say", "/hs door 40"), (3, "say", "!tour"), (1, "say", "/hs where"),
                   (1, "say", "/hs tourend"), (4, "say", "/hs where")]],
          check=_check_hs4),
     dict(name="HS5 trade up for the difference, then the 72-hour refund once a season", voc=4, level=30, stay=2,
          logins=[[(3, "say", "/hs reset"), (1, "say", "/hs coins 9000"), (1, "say", "/hs shop on"), (1, "say", "!shop buy estate_willowmere"),
-                  (1, "say", "!shop buy estate_highcrest"), (1, "say", "/hs house 27"), (1, "say", "/hs house 100"),
-                  (1, "say", "!house refund"), (1, "say", "/hs house 100"), (1, "say", "!house refund"), (1, "say", "/hs house 100"),
+                  (1, "say", "!shop buy estate_highcrest"), (1, "say", "/hs house 38"), (1, "say", "/hs house 41"),
+                  (1, "say", "!house refund"), (1, "say", "/hs house 41"), (1, "say", "!house refund"), (1, "say", "/hs house 41"),
                   (1, "say", "/hs shop off")]],
          check=_check_hs5),
     dict(name="HS6 portal guests: a gold house takes its first 2 guests, not the 3rd", voc=4, level=30, stay=2, charname="Housing Guest",
@@ -1097,9 +1097,9 @@ HOUSING_CASES = [
          check=_check_hs7),
     dict(name="HS8 an estate's features: 3 mannequins, a 4-hour Open House, a dummy, a Summoning Circle with a sigil", voc=4, level=60, stay=2,
          logins=[[(3, "say", "/hs reset"), (1, "say", "/hs coins 3000"), (1, "say", "/hs shop on"), (1, "say", "!shop buy estate_ashcourt"),
-                  (1, "say", "/hs inside 29"), (1, "say", "!mannequin save 3"), (1, "say", "!mannequin save 4"), (1, "say", "!openhouse"),
-                  (1, "say", "/hs fixtures 29"), (1, "say", "/hs sigil Gate Hound"), (1, "say", "!summon Gate Hound"), (2, "say", "/hs where"),
-                  (1, "say", "/hs inside 29"), (1, "say", "/hs shop off")]],
+                  (1, "say", "/hs inside 42"), (1, "say", "!mannequin save 3"), (1, "say", "!mannequin save 4"), (1, "say", "!openhouse"),
+                  (1, "say", "/hs fixtures 42"), (1, "say", "/hs sigil Gate Hound"), (1, "say", "!summon Gate Hound"), (2, "say", "/hs where"),
+                  (1, "say", "/hs inside 42"), (1, "say", "/hs shop off")]],
          check=lambda lines: ((lambda f, w: (f["mq3"] == 1 and f["mq4"] == 0 and f["open"] == 4 * 3600 and f["dummy"] == 1 and f["mailbox"] == 1 and f["stands"] == 6
                                              and f["shown"] == 7 and (w["x"], w["y"], w["z"]) == (1148, 1022, 11),
                                              "mannequin 3 %s, mannequin 4 %s (refused), Open House %s s (want 14400), dummy %s, mailbox %s, %s trophy stands "
@@ -1108,10 +1108,10 @@ HOUSING_CASES = [
     # the season reset needs the real wipe between two runs (tools: /root/hb_wipe.sh): HW1, then the wipe, then HW2
     dict(name="HW1 before the season wipe: an estate and a rope inside", voc=4, level=30, stay=2,
          logins=[[(3, "say", "/hs resetall"), (1, "say", "/hs coins 1500"), (1, "say", "/hs shop on"), (1, "say", "!shop buy estate_lindenhall"),
-                  (1, "say", "/hs drop 102"), (1, "say", "/hs tile 102"), (1, "say", "/hs house 102"), (1, "say", "/hs shop off")]],
+                  (1, "say", "/hs drop 40"), (1, "say", "/hs tile 40"), (1, "say", "/hs house 40"), (1, "say", "/hs shop off")]],
          check=_check_hw1),
     dict(name="HW2 after the season wipe: the account keeps the estate, the rope is gone", voc=4, level=30, stay=2,
-         logins=[[(4, "say", "/hs house 102"), (1, "say", "/hs tile 102"), (1, "say", "/hs seasonnext")]],
+         logins=[[(4, "say", "/hs house 40"), (1, "say", "/hs tile 40"), (1, "say", "/hs seasonnext")]],
          check=_check_hw2),
 ]
 REVIEW_CASES += HOUSING_CASES

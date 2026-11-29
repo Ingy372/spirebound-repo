@@ -1,18 +1,21 @@
-"""Estates and gold mansions (DESIGN.md 7.3-7.6; docs/superpowers/specs/2026-11-28-housing-design.md).
+"""Estates, the estate quarter and the gold mansions (DESIGN.md 7.3-7.6; docs/superpowers/specs/2026-11-28-housing-design.md).
 
 Jay, 2026-11-28: "make another paid for house that is still decent for a range of prices from 10$-50 per house. it wouldnt
-be a spire manor to any degree, but a good sized house varying in 1-3 stories"; gold mansions "dont have any special
-features except maybe a bank in the big expensive ones."
+be a spire manor to any degree, but a good sized house varying in 1-3 stories" and "it should be worth the money"; gold
+mansions "dont have any special features except maybe a bank in the big expensive ones."
 
-estate(m, ...)  a paid house (garden 1 storey / town 2 / grand 3): fully furnished with fixed furniture, its portal pads,
-                an exercise dummy, a mailbox, signs that say what each feature does (read on a !tour), and the spot a
-                tour starts on.
-mansion(m, ...) a gold mansion, 2 storeys, fixed furniture, one portal pad and one dummy; the grand one has a banker.
+quarter(m, ...)  the Estates of Hearthgate: a walled, safe quarter outside the east gate with a lane down the middle and
+                 six estates, each with a hedged front garden, a gate, a path, a lamp and flower beds.
+estate(m, ...)   one paid house from a PLAN: real rooms on every storey (hall, kitchen, bedrooms, a portal room with its
+                 pads side by side, a trophy corner, a study...), so no two estates are alike. Garden estates (1 storey)
+                 are clearly bigger than a big gold house, town estates (2) bigger again, Highcrest (3) the biggest.
+mansion(m, ...)  a gold mansion: 2 storeys of rooms, fixed furniture, one portal pad, one dummy; the grand one has a
+                 banker in his own office.
 
-Both use Map.house_building (walls, storeys, stairs, roof) and record the house's tier, pads and tour spot in
-m.house_info (HouseInfo in world_points.lua). Furniture the engine counts as movable (tables, chests, pots, the dummy)
-stands on a tile taken out of the house and carries the fixture lock (as in maps/manor.py), so it can't be carried off.
-Every house also gets a kitchen oven from Map.house_hearths.
+Plans are drawn with the front door on the WEST wall (x = 0) and mirrored for an east door. Coordinates are inside the
+house rectangle: walls at x = 0 and w - 1, y = 0 and h - 1. A room is (x0, y0, x1, y1) inclusive; an inner wall is
+("v", x, y0, y1, gaps) or ("h", y, x0, x1, gaps). Furniture the engine counts as movable (tables, chests, barrels, the
+dummy) stands on a tile taken out of the house and carries the fixture lock (as in maps/manor.py).
 """
 import struct
 
@@ -23,9 +26,10 @@ FIXTURE_AID = 59900                    # scripts/spirebound/manor.lua refuses to
 BED, BOOKCASE_N, BOOKCASE_W, DRESSER, BENCH, WARDROBE = 2487, 2437, 2438, 2427, 2370, 2441
 CHAIR_S, CHAIR_E, CHAIR_N, CHAIR_W = 2362, 2363, 2364, 2365
 TABLE, ROUND_TABLE, BIG_TABLE, CHEST, POT_A, POT_B, CLOCK, DRAWER = 2315, 2316, 2314, 2472, 316, 321, 2445, 2431
-DUMMY, MAILBOX, TROPHY_STAND, ARMOUR_RACK = 28559, 3501, 872, 6112
-MOVABLE = {TABLE, ROUND_TABLE, BIG_TABLE, CHEST, POT_A, POT_B, CLOCK, DRAWER, DUMMY, TROPHY_STAND, ARMOUR_RACK, WARDROBE,
-           *S.FLOWERS}
+DUMMY, MAILBOX, TROPHY_STAND, ARMOUR_RACK, WEAPON_RACK, BARREL, OVEN = 28559, 3501, 872, 6112, 6110, 2523, 2535
+HEDGE, FLAGSTONE, LAMP_POST = 3681, 416, 8660
+MOVABLE = {TABLE, ROUND_TABLE, BIG_TABLE, CHEST, POT_A, POT_B, CLOCK, DRAWER, DUMMY, TROPHY_STAND, ARMOUR_RACK, WEAPON_RACK,
+           WARDROBE, BARREL, *S.FLOWERS}
 LOCK = bytes([4]) + struct.pack("<H", FIXTURE_AID)          # OTBM_ATTR_ACTION_ID
 PAD_ATTR = bytes([4]) + struct.pack("<H", PAD_AID)
 
@@ -35,39 +39,101 @@ GRADES = {
     "estate_grand": dict(label="grand estate", portals=4, price=5000),
 }
 
+# ---------------------------------------------------------------- the plans (front door on the west wall)
+# Each storey: walls, rooms {role: rect}. Roles: hall, kitchen, bedroom, bedroom2, portals, trophy, study, lounge, dining,
+# office.
+PLANS = {
+    # garden estates, 13 x 11, one storey, door (0, 5)
+    "garden_a": dict(w=13, h=11, stairs=[], storeys=[dict(
+        walls=[("v", 5, 1, 9, (2, 7)), ("h", 4, 6, 11, (9,))],
+        rooms={"hall": (1, 1, 4, 9), "portals": (6, 1, 11, 3), "bedroom": (6, 5, 11, 9)})]),
+    "garden_b": dict(w=13, h=11, stairs=[], storeys=[dict(
+        walls=[("h", 4, 1, 11, (3, 9)), ("v", 6, 1, 3, ()), ("v", 7, 5, 9, (7,))],
+        rooms={"kitchen": (1, 1, 5, 3), "portals": (7, 1, 11, 3), "hall": (1, 5, 6, 9), "bedroom": (8, 5, 11, 9)})]),
+    "garden_c": dict(w=13, h=11, stairs=[], storeys=[dict(
+        walls=[("v", 7, 1, 9, (3, 8)), ("h", 6, 1, 6, (3,)), ("h", 5, 8, 11, (10,))],
+        rooms={"hall": (1, 1, 6, 5), "kitchen": (1, 7, 6, 9), "portals": (8, 1, 11, 4), "bedroom": (8, 6, 11, 9)})]),
+    # town estates, 13 x 12, two storeys, door (0, 6)
+    "town_a": dict(w=13, h=12, stairs=[(10, 2)], storeys=[
+        dict(walls=[("v", 6, 1, 10, (3, 8)), ("h", 5, 7, 11, (9,))],
+             rooms={"hall": (1, 1, 5, 10), "kitchen": (7, 1, 11, 4), "portals": (7, 6, 11, 10)}),
+        dict(walls=[("v", 6, 1, 10, (3, 8)), ("h", 6, 7, 11, (8,)), ("h", 5, 1, 5, (3,))],
+             rooms={"bedroom": (7, 1, 11, 5), "bedroom2": (7, 7, 11, 10), "study": (1, 1, 5, 4), "trophy": (1, 6, 5, 10)})]),
+    "town_b": dict(w=13, h=12, stairs=[(10, 2)], storeys=[
+        dict(walls=[("h", 4, 1, 11, (3, 8)), ("v", 6, 1, 3, ()), ("v", 5, 5, 10, (8,))],
+             rooms={"kitchen": (1, 1, 5, 3), "lounge": (7, 1, 11, 3), "hall": (1, 5, 4, 10), "portals": (6, 5, 11, 10)}),
+        dict(walls=[("h", 5, 1, 11, (2, 9)), ("v", 6, 1, 4, (3,)), ("v", 6, 6, 10, ())],
+             rooms={"bedroom": (1, 1, 5, 4), "trophy": (7, 1, 11, 4), "bedroom2": (1, 6, 5, 10), "study": (7, 6, 11, 10)})]),
+    # the grand estate, 15 x 13, three storeys, door (0, 6)
+    "grand": dict(w=15, h=13, stairs=[(12, 2), (2, 10)], storeys=[
+        dict(walls=[("v", 7, 1, 11, (3, 9)), ("h", 5, 8, 13, (10,))],
+             rooms={"hall": (1, 1, 6, 11), "kitchen": (8, 1, 13, 4), "portals": (8, 6, 13, 11)}),
+        dict(walls=[("v", 7, 1, 11, (2, 8)), ("h", 6, 1, 6, (4,)), ("h", 6, 8, 13, (11,))],
+             rooms={"study": (1, 1, 6, 5), "lounge": (1, 7, 6, 11), "bedroom": (8, 1, 13, 5), "bedroom2": (8, 7, 13, 11)}),
+        dict(walls=[("h", 6, 1, 13, (3, 11)), ("v", 7, 1, 5, (3,)), ("v", 7, 7, 11, (9,))],
+             rooms={"bedroom": (1, 1, 6, 5), "trophy": (8, 1, 13, 5), "lounge": (1, 7, 6, 11), "study": (8, 7, 13, 11)})]),
+    # gold mansions, 17 x 8: a south door (Crownhill, with the banker's office) and a north door (Oakridge)
+    "mansion_s": dict(w=17, h=8, stairs=[(14, 2)], door="s", storeys=[
+        dict(walls=[("v", 5, 1, 6, (5,)), ("v", 11, 1, 6, (5,))],
+             rooms={"office": (1, 1, 4, 6), "hall": (6, 1, 10, 6), "dining": (12, 1, 15, 6)}),
+        dict(walls=[("v", 5, 1, 6, (4,)), ("v", 11, 1, 6, (4,))],
+             rooms={"bedroom": (1, 1, 4, 6), "study": (6, 1, 10, 6), "bedroom2": (12, 1, 15, 6)})]),
+    "mansion_n": dict(w=17, h=8, stairs=[(14, 5)], door="n", storeys=[
+        dict(walls=[("v", 6, 1, 6, (2,)), ("v", 11, 1, 6, (2,))],
+             rooms={"lounge": (1, 1, 5, 6), "hall": (7, 1, 10, 6), "dining": (12, 1, 15, 6)}),
+        dict(walls=[("v", 6, 1, 6, (3,)), ("v", 11, 1, 6, (3,))],
+             rooms={"bedroom": (1, 1, 5, 6), "study": (7, 1, 10, 6), "bedroom2": (12, 1, 15, 6)})]),
+}
+
 
 class Fitter:
-    """Places furniture inside a house_building rectangle. (a, b) = a tiles along the door wall, b tiles deep."""
+    """Places walls and furniture inside a house_building rectangle, in the plan's own coordinates."""
 
-    def __init__(self, m, hid, x0, y0, w, h, z, side, storeys):
-        self.m, self.hid, self.z, self.side, self.storeys = m, hid, z, side, storeys
-        self.ix0, self.iy0, self.iw, self.ih = x0 + 1, y0 + 1, w - 2, h - 2
-        self.A, self.B = (self.iw, self.ih) if side in ("n", "s") else (self.ih, self.iw)
+    def __init__(self, m, hid, x0, y0, w, h, z, mirror):
+        self.m, self.hid, self.x0, self.y0, self.w, self.h, self.z, self.mirror = m, hid, x0, y0, w, h, z, mirror
         door = m.houses[hid]["door"]
         self.keep = {(door[0] + dx, door[1] + dy, z) for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
         self.keep |= {(door[0] + 2 * dx, door[1] + 2 * dy, z) for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0))}
-        sy = y0 + h - 3 if side == "n" else y0 + 2       # Map.house_building's stair corners and landings
-        for k in range(1, storeys):
-            sx = x0 + w - 2 if k % 2 == 1 else x0 + 2
-            zz = z - k + 1
-            self.keep |= {(sx + dx, sy + dy, zz) for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
-            self.keep |= {(sx + dx, sy + dy, zz - 1) for dx in (-1, 0, 1) for dy in (-2, -1, 0, 1)}
         self.fixed = []
+        self.stairkeep = set()
 
-    def at(self, a, b):
-        if self.side == "n":
-            return self.ix0 + a, self.iy0 + b
-        if self.side == "s":
-            return self.ix0 + a, self.iy0 + self.ih - 1 - b
-        if self.side == "w":
-            return self.ix0 + b, self.iy0 + a
-        return self.ix0 + self.iw - 1 - b, self.iy0 + a
+    def X(self, x):
+        return self.x0 + (self.w - 1 - x if self.mirror else x)
+
+    def P(self, x, y):
+        return self.X(x), self.y0 + y
+
+    def reserve_stairs(self, spots, z):
+        for k, (sx, sy) in enumerate(spots):
+            ax, ay = self.P(sx, sy)
+            zz = z - k
+            s = {(ax + dx, ay + dy, zz) for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
+            s |= {(ax + dx, ay + dy, zz - 1) for dx in (-1, 0, 1) for dy in (-2, -1, 0, 1)}
+            self.keep |= s
+            self.stairkeep |= s
+
+    def walls(self, walls, z, style):
+        tiles, gaps_at = [], []
+        for kind, a, b0, b1, gaps in walls:
+            for b in range(b0, b1 + 1):
+                x, y = (a, b) if kind == "v" else (b, a)
+                p = self.P(x, y)
+                if b in gaps:
+                    gaps_at.append((p, kind))
+                elif (p[0], p[1], z) not in self.stairkeep:     # never wall in a stair or its landing
+                    tiles.append(p)
+        self.m.autowall(tiles, z, style)
+        for p in tiles:
+            self.keep.add((p[0], p[1], z))
+        for (gx, gy), kind in gaps_at:          # a doorway and the tiles in front of and behind it stay clear
+            d = [(1, 0), (-1, 0)] if kind == "v" else [(0, 1), (0, -1)]
+            self.keep |= {(gx, gy, z)} | {(gx + dx, gy + dy, z) for dx, dy in d}
 
     def free(self, x, y, z):
         p = (x, y, z)
         return p in self.m.ground and not self.m.items.get(p) and p not in self.keep and self.m.house.get(p) == self.hid
 
-    def put(self, x, y, z, iid, attrs=b"", tall=False):
+    def put_abs(self, x, y, z, iid, attrs=b"", tall=False):
         spots = [(x, y)] + ([(x, y + 1)] if tall else [])
         if not all(self.free(sx, sy, z) for sx, sy in spots):
             return False
@@ -78,12 +144,10 @@ class Fitter:
         return True
 
     def first(self, cands, z, iid, attrs=b"", tall=False):
-        """Put iid on the first free spot of cands [(a, b)]; returns the (x, y) used or None."""
-        for a, b in cands:
-            if 0 <= a < self.A and 0 <= b < self.B:
-                x, y = self.at(a, b)
-                if self.put(x, y, z, iid, attrs, tall):
-                    return (x, y)
+        for x, y in cands:
+            ax, ay = self.P(x, y)
+            if self.put_abs(ax, ay, z, iid, attrs, tall):
+                return (ax, ay)
         return None
 
     def take_fixtures_out(self):
@@ -93,123 +157,280 @@ class Fitter:
         self.m.houses[self.hid]["size"] = sum(1 for v in self.m.house.values() if v == self.hid)
 
 
-def _pads(f, z, n):
-    """n portal pads in a row along the back wall of the entry level (a lit row of 'dimensional portals')."""
-    pads = []
-    row = f.B - 1
-    for b in (row, row - 1, row - 2):
-        for a in range(1, f.A - 1, 2):
-            if len(pads) < n:
-                x, y = f.at(a, b)
-                if f.put(x, y, z, PAD, PAD_ATTR):
-                    pads.append((x, y, z))
-        if len(pads) >= n:
-            break
-    if len(pads) < n:
-        raise ValueError(f"house {f.hid}: only {len(pads)} of {n} portal pads fit")
-    return pads
+def _edge(rect):
+    """The room's tiles along its walls, north row first, then west/east columns, then the south row."""
+    x0, y0, x1, y1 = rect
+    out = [(x, y0) for x in range(x0, x1 + 1)]
+    out += [(x0, y) for y in range(y0 + 1, y1 + 1)] + [(x1, y) for y in range(y0 + 1, y1 + 1)]
+    out += [(x, y1) for x in range(x0 + 1, x1)]
+    return out
 
 
-def _sign(f, z, cands, text):
-    """A sign on a free spot along a wall (b = 0 row first): what the feature beside it does."""
-    for a, b in cands:
-        if 0 <= a < f.A and 0 <= b < f.B:
-            x, y = f.at(a, b)
-            if f.free(x, y, z):
-                f.m.sign(x, y, z, text)
-                return (x, y)
+def _centre(rect):
+    x0, y0, x1, y1 = rect
+    return (x0 + x1) // 2, (y0 + y1) // 2
+
+
+def _oven(f, z, cands):
+    """The kitchen oven, a cooking station (QA1b); its point is what the cooking test and the dev checks look up."""
+    if f.m.points.get(f"house_oven_{f.hid}"):
+        return
+    d = f.first(cands, z, OVEN)
+    if d:
+        f.m.points[f"house_oven_{f.hid}"] = (d[0], d[1], z)
+
+
+def _furnish(f, z, role, rect, ctx):
+    x0, y0, x1, y1 = rect
+    cx, cy = _centre(rect)
+    edge = _edge(rect)
+    if role == "hall":
+        for dy in (0, 1):
+            f.first([(cx, cy + dy - 1)], z, TABLE)
+            f.first([(cx - 1, cy + dy - 1)], z, CHAIR_E)
+            f.first([(cx + 1, cy + dy - 1)], z, CHAIR_W)
+        for c in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)):
+            f.first([c], z, POT_A if c[0] == x0 else POT_B)
+        if ctx.get("ground") and ctx.get("mailbox", True) is not None:
+            ctx["mailbox"] = ctx.get("mailbox") or f.first([(x0, y0 + 1), (x0 + 1, y0), (x1, y0 + 1)], z, MAILBOX)
+        if ctx.get("ground") and not ctx.get("trophy_room"):
+            for c in edge[1:]:
+                if ctx.get("stands", 0) >= 2:
+                    break
+                if f.first([c], z, TROPHY_STAND):
+                    ctx["stands"] = ctx.get("stands", 0) + 1
+    elif role == "kitchen":
+        _oven(f, z, edge)
+        f.first([(cx, cy)], z, TABLE)
+        f.first([(cx - 1, cy)], z, CHAIR_E)
+        f.first([(cx + 1, cy)], z, CHAIR_W)
+        for c in edge[::-1][:4]:
+            f.first([c], z, BARREL)
+    elif role in ("bedroom", "bedroom2"):
+        beds = 1 if role == "bedroom" else 2
+        for i in range(beds):
+            f.first([(x, y0) for x in range(x0 + 1 + 2 * i, x1)] + [(x0, y0)], z, BED, tall=True)
+        f.first([c for c in edge if c[1] == y0], z, DRESSER)
+        f.first([c for c in edge if c[0] in (x0, x1)], z, WARDROBE)
+        f.first([(x1, y1), (x0, y1)], z, POT_B)
+    elif role == "portals":
+        n = ctx["portals"]
+        pads = []
+        for row in (cy, cy + 2, cy - 2, cy + 1, cy - 1):
+            if len(pads) >= n:
+                break
+            for x in range(x0 + 1, x1 + 1, 2):
+                if len(pads) < n:
+                    ax, ay = f.P(x, row)
+                    if f.free(ax, ay - 1, z) and f.put_abs(ax, ay, z, PAD, PAD_ATTR):
+                        pads.append((ax, ay, z))
+                        f.keep.add((ax, ay - 1, z))          # the way onto a pad stays open
+        ctx["pads"] = pads
+        for c in edge:
+            ax, ay = f.P(*c)
+            if f.free(ax, ay, z):
+                f.m.sign(ax, ay, z, f"{n} house portals. The owner points each one at a spot by standing there and saying "
+                         "!portal set <number>; step on a portal to travel. Two free moves per portal each season, then a "
+                         "rising fee. Up to 4 guests may use them.")
+                f.keep.add((ax, ay, z))
+                break
+    elif role == "trophy":
+        ctx["trophy_room"] = True
+        for c in edge[: max(1, len(edge) // 2)]:
+            if ctx.get("stands", 0) >= 6:
+                break
+            if f.first([c], z, TROPHY_STAND):
+                ctx["stands"] = ctx.get("stands", 0) + 1
+        for _ in range(3):
+            f.first(edge[::-1], z, ARMOUR_RACK)
+    elif role == "study":
+        for c in [c for c in edge if c[1] == y0][:3]:
+            f.first([c], z, BOOKCASE_N)
+        f.first([(cx, cy)], z, BIG_TABLE)
+        f.first([(cx - 1, cy)], z, CHAIR_E)
+        f.first([(cx + 2, cy)], z, CHAIR_W)
+        f.first([(x1, y1), (x0, y1)], z, CLOCK)
+    elif role == "lounge":
+        f.first([(cx, cy)], z, ROUND_TABLE)
+        f.first([(cx - 1, cy)], z, CHAIR_E)
+        f.first([(cx + 1, cy)], z, CHAIR_W)
+        f.first([(cx, cy + 1)], z, CHAIR_N)
+        f.first([c for c in edge if c[1] == y1], z, BENCH)
+        f.first([(x0, y0), (x1, y0)], z, POT_A)
+    elif role == "dining":                        # a long table where the stairs leave room for it, and the kitchen oven
+        _oven(f, z, [c for c in edge if c[1] == y0] + edge)
+        for row in (cy, y1 - 1, y0 + 1):
+            fits = [x for x in range(x0 + 1, x1) if all(f.free(*f.P(x, row + d), z) for d in (-1, 0, 1))]
+            if len(fits) >= 2:
+                for x in fits:
+                    f.first([(x, row)], z, TABLE)
+                    f.first([(x, row - 1)], z, CHAIR_S)
+                    f.first([(x, row + 1)], z, CHAIR_N)
+                break
+        f.first([(x0, y1), (x1, y1)], z, CLOCK)
+
+
+def _dummy(f, z, rooms):
+    for role in ("trophy", "hall", "lounge", "dining"):
+        if role in rooms:
+            for c in _edge(rooms[role]):
+                d = f.first([c], z, DUMMY)
+                if d:
+                    return d
     return None
 
 
-def estate(m, hid, name, x0, y0, w, h, z, side, style, storeys, grade, floor_no=1):
-    """A paid house. Returns the door position."""
-    g = GRADES[grade]
+def estate(m, hid, name, x0, y0, z, side, style, grade, plan, floor_no=1):
+    """A paid house built from PLANS[plan] with its front door on `side` ("w" or "e"). Returns the door position."""
+    g, P = GRADES[grade], PLANS[plan]
+    w, h, levels = P["w"], P["h"], len(P["storeys"])
+    mirror = side == "e"
     floor = "marble" if style == "white" else "wood"
-    m.house_building(hid, name, x0, y0, w, h, z, town=1, rent=0, door_side=side, style=style, floor=floor, storeys=storeys)
-    f = Fitter(m, hid, x0, y0, w, h, z, side, storeys)
-    A, B = f.A, f.B
-    pads = _pads(f, z, g["portals"])
-    _sign(f, z, [(0, B - 2), (A - 1, B - 2), (0, B - 3)],
-          f"{g['portals']} house portals. The owner points each one at a spot by standing there and saying !portal set <number>; "
-          "step on a portal to travel. Two free moves per portal each season, then a rising fee. Up to 4 guests may use them.")
-    # the front room: a long table with chairs, the dummy in a corner, the mailbox by the door
-    mid = A // 2
-    for b in (2, 3):
-        f.first([(mid - 1, b)], z, TABLE)
-        f.first([(mid, b)], z, TABLE)
-    f.first([(mid - 2, 2)], z, CHAIR_E)
-    f.first([(mid + 1, 2)], z, CHAIR_W)
-    f.first([(mid - 2, 3)], z, CHAIR_E)
-    f.first([(mid + 1, 3)], z, CHAIR_W)
-    d = f.first([(A - 1, 1), (0, 1), (A - 1, 2)], z, DUMMY)
-    _sign(f, z, [(A - 1, 0), (A - 2, 0), (0, 0)], "An exercise dummy: train your skills here at the town's rate (use it with a training weapon).")
-    f.first([(1, 0), (0, 0), (2, 0)], z, MAILBOX)
-    f.first([(0, 2), (0, 3)], z, TROPHY_STAND)
-    f.first([(A - 1, 3), (A - 1, 4)], z, TROPHY_STAND)
-    f.first([(0, 4), (A - 1, 5)], z, ARMOUR_RACK)
-    _sign(f, z, [(1, 0), (2, 0), (3, 0)], f"{name}, a {g['label']} ({g['price']} Spire Coins in the Spire Shop, no rent, kept by "
-          "your account across seasons). A mailbox, 3 mannequins (!mannequin), 6 trophy stands (!trophies), a Summoning "
-          "Circle (!summon with a Boss Sigil), a kitchen oven, Open House for 4 hours a day. Say !house inside for the list.")
-    # upstairs (or the back of a one-storey estate): beds, wardrobes, a reading corner
-    top = z - (storeys - 1)
-    for k in range(1, storeys):
+    stairs = [((x0 + (w - 1 - sx if mirror else sx)), y0 + sy) for sx, sy in P["stairs"]]
+    m.house_building(hid, name, x0, y0, w, h, z, town=1, rent=0, door_side=side, style=style, floor=floor, storeys=levels,
+                     stair_spots=stairs or None)
+    f = Fitter(m, hid, x0, y0, w, h, z, mirror)
+    f.reserve_stairs(P["stairs"], z)
+    ctx = {"portals": g["portals"]}
+    for k, st in enumerate(P["storeys"]):
         zz = z - k
-        f.first([(1, 1), (A - 2, 1), (1, 3)], zz, BED, tall=True)
-        f.first([(3, 1), (A - 4, 1)], zz, BED, tall=True)
-        f.first([(0, 1), (0, 2)], zz, DRESSER)
-        f.first([(A - 1, 1), (A - 1, 2)], zz, WARDROBE)
-        f.first([(2, B - 1), (3, B - 1)], zz, BOOKCASE_N if f.side in ("n", "s") else BOOKCASE_W)
-        f.first([(mid, B - 3), (mid, 3)], zz, ROUND_TABLE)
-        f.first([(mid - 1, B - 3), (mid - 1, 3)], zz, CHAIR_E)
-        f.first([(mid + 1, B - 3), (mid + 1, 3)], zz, CHAIR_W)
-        f.first([(A - 2, B - 1), (1, B - 1)], zz, POT_A)
-    if storeys == 1:
-        f.first([(A - 2, B - 4), (A - 2, B - 5), (1, B - 4)], z, BED, tall=True)
-        f.first([(A - 1, B - 4), (A - 1, B - 5)], z, DRESSER)
-    f.first([(0, 1), (A - 1, 1)], z, POT_B)
+        f.walls(st["walls"], zz, style)
+        ctx["ground"] = k == 0
+        for role in ("portals", "trophy", "kitchen", "hall", "bedroom", "bedroom2", "study", "lounge"):
+            if role in st["rooms"]:
+                _furnish(f, zz, role, st["rooms"][role], ctx)
+        if k == 0:
+            _dummy(f, zz, st["rooms"])
+    hall = P["storeys"][0]["rooms"]["hall"]
+    for c in _edge(hall):
+        ax, ay = f.P(*c)
+        if f.free(ax, ay, z):
+            m.sign(ax, ay, z, f"{name}, a {g['label']} ({g['price']} Spire Coins in the Spire Shop, no rent, kept by your account "
+                   f"across seasons). {levels} storey{'s' if levels > 1 else ''}, {g['portals']} portals, a mailbox, 3 mannequins "
+                   "(!mannequin), 6 trophy stands (!trophies), an exercise dummy, a kitchen oven, a Summoning Circle (!summon with "
+                   "a Boss Sigil), Open House for 4 hours a day. Say !house inside for the list.")
+            f.keep.add((ax, ay, z))
+            break
     f.take_fixtures_out()
     tour = None
-    for a, b in ((mid, 1), (mid - 1, 1), (mid, 4), (1, 1)):
-        x, y = f.at(a, b)
-        if (x, y, z) in m.ground and not m.items.get((x, y, z)) and m.house.get((x, y, z)) == hid:
-            tour = (x, y, z)
+    hx0, hy0, hx1, hy1 = hall
+    for c in [(x, y) for y in range(hy0, hy1 + 1) for x in range(hx0, hx1 + 1)]:
+        ax, ay = f.P(*c)
+        p = (ax, ay, z)
+        if p in m.ground and not m.items.get(p) and m.house.get(p) == hid and p not in f.keep:
+            tour = p
             break
-    m.house_info[hid] = dict(tier=grade, portals=pads, tour=tour, floor=floor_no, top=top, dummy=d, door=m.houses[hid]["door"])
+    if len(ctx.get("pads", [])) < g["portals"]:
+        raise ValueError(f"{name}: only {len(ctx.get('pads', []))} of {g['portals']} portal pads fit")
+    m.house_info[hid] = dict(tier=grade, portals=ctx["pads"], tour=tour, floor=floor_no, door=m.houses[hid]["door"])
     return m.houses[hid]["door"]
 
 
-def mansion(m, hid, name, x0, y0, w, h, z, side, style, rent, grand=False, banker=None, floor_no=1):
-    """A gold mansion: 2 storeys, fixed furniture, one portal pad, one dummy; the grand one has a banker by its door."""
+def front_garden(m, x0, y0, w, h, z, side, depth, rng):
+    """The hedged front garden between a house (walls x0..x0+w-1) and its lane, `depth` tiles deep: a hedge on the lane
+    side and both ends with a gate at the path, a flagstone path to the door, a lamp, flower beds and a tree. Nothing
+    stands within 1 tile of the house or 2 tiles in front of its door. side = the house's door side."""
+    door_y = y0 + h // 2
+    cols = list(range(x0 - depth, x0)) if side == "w" else list(range(x0 + w, x0 + w + depth))
+    lane_x = cols[0] if side == "w" else cols[-1]
+    near = cols[-1] if side == "w" else cols[0]            # the column against the house wall stays clear
+    for x in cols:
+        for y in range(y0, y0 + h):
+            m.ground[(x, y, z)] = m.pick("grass")
+            m.clear_items(x, y, z)
+        m.ground[(x, door_y, z)] = FLAGSTONE
+    for y in range(y0, y0 + h):
+        if y != door_y:
+            m.put(lane_x, y, z, HEDGE)
+    for x in cols:
+        if x not in (lane_x, near):
+            m.put(x, y0, z, HEDGE)
+            m.put(x, y0 + h - 1, z, HEDGE)
+    inner = [(x, y) for x in cols for y in range(y0 + 1, y0 + h - 1) if x not in (lane_x, near) and abs(y - door_y) >= 2]
+    step = 1 if side == "w" else -1
+    lamp = (lane_x + step, door_y - 2)
+    tree = (lane_x + step, door_y + 3)
+    if lamp in inner:
+        m.put(lamp[0], lamp[1], z, LAMP_POST)
+    if tree in inner:
+        m.put(tree[0], tree[1], z, rng.choice(S.TREES_BROAD[:3]))
+    for (x, y) in inner:
+        if (x, y) not in (lamp, tree) and (x + y) % 2 == 0:
+            m.put(x, y, z, rng.choice(S.FLOWERS))
+
+
+def quarter(m, x0, y0, w, h, z, estates, rng):
+    """The Estates of Hearthgate: a low white wall round a green quarter, a gate in its north wall on the lane, the lane
+    down the middle, and the estates with their front gardens either side. estates = [(hid, name, (hx, hy), side, style,
+    grade, plan)]. Returns the gate's middle (x, y)."""
+    for y in range(y0, y0 + h):
+        for x in range(x0, x0 + w):
+            m.ground[(x, y, z)] = m.pick("grass")
+            m.clear_items(x, y, z)
+    lane_x = x0 + w // 2 - 1
+    gate = {(lane_x + i, y0) for i in range(3)}
+    m.walls(x0, y0, w, h, z, gaps=gate, style="white")
+    for y in range(y0, y0 + h - 1):
+        for i in range(3):
+            m.ground[(lane_x + i, y, z)] = 870                           # a cobbled lane
+            m.road_tiles.add((lane_x + i, y, z))
+    for hid, name, (hx, hy), side, style, grade, plan in estates:
+        P = PLANS[plan]
+        estate(m, hid, name, hx, hy, z, side, style, grade, plan)
+        depth = (hx - (lane_x + 3)) if side == "w" else (lane_x - (hx + P["w"]))
+        front_garden(m, hx, hy, P["w"], P["h"], z, side, depth, rng)
+    plaque = (lane_x - 1, y0 + 1)
+    m.sign(plaque[0], plaque[1], z, "The Estates of Hearthgate")
+    m.points["estates_plaque"] = (plaque[0], plaque[1], z)
+    m.points["estates_gate"] = (lane_x + 1, y0 - 1, z)
+    for lvl in (z, z - 1, z - 2):
+        m.zone("town", x0, y0, w, h, lvl)
+    return lane_x + 1, y0
+
+
+def mansion(m, hid, name, x0, y0, z, style, rent, plan, grand=False, banker=None, floor_no=1):
+    """A gold mansion from PLANS[plan]: rooms on both storeys, one portal pad, one dummy; the grand one a banker's office."""
+    P = PLANS[plan]
+    w, h, side = P["w"], P["h"], P["door"]
     floor = "marble" if style == "white" else "wood"
-    m.house_building(hid, name, x0, y0, w, h, z, town=1, rent=rent, door_side=side, style=style, floor=floor, storeys=2)
-    f = Fitter(m, hid, x0, y0, w, h, z, side, 2)
-    A, B = f.A, f.B
-    pads = _pads(f, z, 1)
-    mid = A // 2
-    for a in range(mid - 2, mid + 2):
-        f.first([(a, 3)], z, TABLE)
-    for a in range(mid - 2, mid + 2):
-        f.first([(a, 2)], z, CHAIR_S)
-        f.first([(a, 4)], z, CHAIR_N)
-    f.first([(1, 1), (A - 2, 1)], z, DUMMY)
-    for a in (0, A - 1):
-        f.first([(a, 2), (a, 3)], z, TROPHY_STAND)
-    f.first([(2, 0), (3, 0)], z, BOOKCASE_N if side in ("n", "s") else BOOKCASE_W)
-    f.first([(A - 3, 0), (A - 4, 0)], z, CLOCK)
-    if grand and banker:
-        bx, by = f.at(A - 2, 2)
-        m.npcs.append((banker, (bx, by, z)))
-        m.points[f"house_banker_{hid}"] = (bx, by, z)
-        f.keep.add((bx, by, z))
-    zz = z - 1
-    for a in (1, 4, A - 5, A - 2):
-        f.first([(a, 1)], zz, BED, tall=True)
-    f.first([(0, 1), (0, 2)], zz, DRESSER)
-    f.first([(A - 1, 1), (A - 1, 2)], zz, WARDROBE)
-    f.first([(mid, B - 2)], zz, BIG_TABLE)
-    f.first([(mid - 1, B - 2)], zz, CHAIR_E)
-    f.first([(mid + 1, B - 2)], zz, CHAIR_W)
-    f.first([(2, B - 1), (3, B - 1)], zz, BOOKCASE_N if side in ("n", "s") else BOOKCASE_W)
+    stairs = [(x0 + sx, y0 + sy) for sx, sy in P["stairs"]]
+    m.house_building(hid, name, x0, y0, w, h, z, town=1, rent=rent, door_side=side, style=style, floor=floor, storeys=2,
+                     stair_spots=stairs)
+    f = Fitter(m, hid, x0, y0, w, h, z, False)
+    f.reserve_stairs(P["stairs"], z)
+    ctx = {"portals": 1, "mailbox": None}
+    pads = []
+    for k, st in enumerate(P["storeys"]):
+        zz = z - k
+        f.walls(st["walls"], zz, style)
+        ctx["ground"] = k == 0
+        rooms = st["rooms"]
+        if "office" in rooms and grand and banker:
+            ox0, oy0, ox1, oy1 = rooms["office"]
+            for x in range(ox0, ox1 + 1):                        # the counter across the office, the banker behind it
+                ax, ay = f.P(x, oy0 + 2)
+                f.keep.add((ax, ay, zz))
+                S.counter(m, ax, ay, 1, zz)
+            bx, by = f.P(ox0 + 1, oy0 + 1)
+            m.npcs.append((banker, (bx, by, zz)))
+            m.points[f"house_banker_{hid}"] = (bx, by, zz)
+            f.keep.add((bx, by, zz))
+            f.first([(ox1, oy0), (ox0, oy0)], zz, CHEST)
+            f.first([(ox0, oy1), (ox1, oy1)], zz, POT_A)
+            f.first([(ox1, oy1)], zz, POT_B)
+        elif "office" in rooms:
+            _furnish(f, zz, "study", rooms["office"], ctx)
+        if k == 0 and "hall" in rooms:
+            for c in _edge(rooms["hall"])[1:]:
+                ax, ay = f.P(*c)
+                if f.put_abs(ax, ay, zz, PAD, PAD_ATTR):
+                    pads = [(ax, ay, zz)]
+                    break
+        for role in ("hall", "dining", "lounge", "bedroom", "bedroom2", "study"):
+            if role in rooms:
+                _furnish(f, zz, role, rooms[role], ctx)
+        if k == 0:
+            _dummy(f, zz, rooms)
     f.take_fixtures_out()
     m.house_info[hid] = dict(tier="grand_mansion" if grand else "mansion", portals=pads, floor=floor_no)
     return m.houses[hid]["door"]

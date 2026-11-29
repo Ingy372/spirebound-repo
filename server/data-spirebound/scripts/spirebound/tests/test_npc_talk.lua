@@ -154,11 +154,11 @@ SpireTest.add("Hearthgate v4.1: the Hearthstone inside the round Hearth, its arc
 	for _, h in ipairs(Game.getHouses()) do
 		local n = h:getName()
 		if n:find("^Crown Row") or n:find("^Northside") or n:find("^Greenside") or n:find("^Lantern Row")
-			or n:find("^Manor Lane") or n:find("^Southgate Row") or n:find("^Garden Row") or n:find(" Estate$") or n:find(" Mansion$") then
+			or n:find("^Manor Lane") or n:find("^Southgate Row") or n:find("^Garden Row") or n:find(" Mansion$") then
 			streets = streets + 1
 		end
 	end
-	SpireTest.eq(streets, 29, "twenty-nine homes in the town's streets (HB5: six of them estates and two gold mansions)")
+	SpireTest.eq(streets, 27, "twenty-seven homes in the town's streets (HB5: Crown Row's four corner houses are two gold mansions now)")
 end)
 
 -- P3: Hearthgate's townsfolk are out in the square

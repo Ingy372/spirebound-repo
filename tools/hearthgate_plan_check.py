@@ -27,19 +27,21 @@ B["Spire Gardens"] = (P.SPIRE_GARDENS, "green", None)
 B["Coach Yard"] = (P.COACH_YARD["rect"], "yard", [P.COACH_YARD["gap"]])
 B["Old Well"] = (P.OLD_WELL, "green", None)
 B["The Green"] = (P.GREEN, "green", None)
+B["Pocket garden"] = (P.POCKET_GARDEN, "green", None)
 nh = 0
 for street, _rent, lots in P.HOUSES:
     for lot in lots:
         nh += 1
-        if lot is None:                    # HB5: became an estate or a gold mansion (below)
+        if lot is None:                    # HB5: became a gold mansion (below)
             continue
         (x, y, w, h, side, storeys, style) = lot
         door = {"s": (x + w // 2, y + h - 1), "n": (x + w // 2, y), "e": (x + w - 1, y + h // 2), "w": (x, y + h // 2)}[side]
         B[f"{street} {nh}"] = ((x, y, w, h), "house", [door])
-for hid, name, (x, y, w, h), side, *_r in list(P.ESTATES) + list(P.MANSIONS):
-    door = {"s": (x + w // 2, y + h - 1), "n": (x + w // 2, y), "e": (x + w - 1, y + h // 2), "w": (x, y + h // 2)}[side]
+for hid, name, (x, y), _style, plan, _grand in P.MANSIONS:
+    w, h = P.MANSION_SIZE
+    door = (x + w // 2, y + h - 1) if plan == "mansion_s" else (x + w // 2, y)
     B[name] = ((x, y, w, h), "house", [door])
-print("houses", nh, "estates", len(P.ESTATES), "mansions", len(P.MANSIONS))
+print("houses", nh, "mansions", len(P.MANSIONS))
 
 
 def ov(a, b):

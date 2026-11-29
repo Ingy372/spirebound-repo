@@ -376,8 +376,10 @@ def load_game():
     prices["_pairs"] = pairs
     houses = {}
     xml = (ROOT / "server/data-spirebound/world/spirebound-house.xml").read_text()
-    for town, size in re.findall(r'townid="(\d+)" size="(\d+)"', xml):
-        houses.setdefault(int(town), []).append(int(size))
+    # a typical ORDINARY house: estates, gold mansions and Spire Manor have their own prices (tools/house_ladder.py)
+    for name, town, size in re.findall(r'name="([^"]*)" houseid="\d+"[^>]*townid="(\d+)" size="(\d+)"', xml):
+        if not re.search(r"(Estate|Mansion|Spire Manor)$", name):
+            houses.setdefault(int(town), []).append(int(size))
     tasks = floor_tasks(monsters, floors)
     return monsters, floors, prices, houses, tasks
 

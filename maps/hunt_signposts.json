@@ -1,8 +1,16 @@
 [
  {
   "at": [
-   1320,
-   1285,
+   1313,
+   1283,
+   7
+  ],
+  "text": "Hunting grounds. Shard Fields: east. Smugglers' Ridge: east. The Bandit Road: east. The Fallen Bastion: east. Toad Pond: east."
+ },
+ {
+  "at": [
+   1319,
+   1284,
    7
   ],
   "text": "Hunting grounds. Shard Fields: east. Smugglers' Ridge: east. The Bandit Road: east. The Fallen Bastion: east. Toad Pond: north."
@@ -89,8 +97,8 @@
  },
  {
   "at": [
-   1334,
-   1283,
+   1333,
+   1286,
    7
   ],
   "text": "Hunting grounds. Shard Fields: south-east. Smugglers' Ridge: east. The Bandit Road: east. The Fallen Bastion: east."

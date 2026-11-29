@@ -97,14 +97,27 @@ def build(m):
 
     # ------------------------------------------------ housing outside the walls (cheaper, less safe)
     # Wallside Cabins: two clusters of ten small cabins beside the west and east roads. Fisher's Huts: ten on the river bank.
+    real_m = m
     for cluster, x_start in (("West", tx - 44), ("East", tx + tw + 5)):
+        if cluster == "East":
+            # HB5: the estate quarter stands here now (below). The eight east cabins are still built, on a scratch map that
+            # shares the random numbers, so everything drawn after them (scenery, spawns on every floor) stays where it was;
+            # their house numbers 38-45 go to the estates (38-43).
+            import mapgen as _mg
+            m = _mg.Map()
+            m.rng = real_m.rng
+            for yy in range(ty + 55, ty + 78):
+                for xx in range(x_start - 4, x_start + 46):
+                    m.ground[(xx, yy, Z)] = 4526
+            hid0 = hid
         for row_y in (60, 69):
             i = 0
             while i < 5:                                       # one double-width longhouse in every row, in a different place
                 long_ = i == (0 if row_y == 60 else 3)
                 cw = 15 if long_ else 7
                 hx, hy = x_start + i * 8, ty + row_y
-                claim(f"{cluster} cabin {hid}", hx, hy, cw, 6)
+                if cluster != "East":
+                    claim(f"{cluster} cabin {hid}", hx, hy, cw, 6)
                 plan = dict(HP.pick(hid), wall="along") if long_ else HP.pick(hid)
                 m.house_building(hid, f"Wallside {'Longhouse' if long_ else 'Cabin'} {hid}", hx, hy, cw, 6, Z, town=1,
                                  rent=HP.rent_for(600, cw, 6, plan, standard=20), door_side="n", style="timber" if long_ else "brick")
@@ -116,6 +129,35 @@ def build(m):
         lane0 = x_start - 2
         m.road((lane0, ty + 59), (lane0 + 43, ty + 59), Z, width=2, wind=False)
         m.road((lane0, ty + 68), (lane0 + 43, ty + 68), Z, width=2, wind=False)
+        if cluster == "East":
+            m, hid = real_m, hid0 + 8
+    # ------------------------------------------------ HB5: the Estates of Hearthgate, a walled quarter outside the east gate
+    # (Jay, 2026-11-28: "a good sized house varying in 1-3 stories", "it should be worth the money"). Six estates with
+    # front gardens along a lane; the gate opens onto the East High Road. House numbers 38-43 (the old east cabins').
+    import estates as EST
+    qx, qy, qw, qh = tx + tw + 1, ty + 53, 48, 46
+    claim("estate quarter", qx, qy, qw, qh)
+    lane = qx + qw // 2 - 1
+    left = lambda w: lane - 4 - w                              # noqa: E731  (a house door-east, 4 tiles of garden)
+    right = lane + 3 + 4
+    main_rng, m.rng = m.rng, __import__("random").Random(4242)   # the quarter draws its own random numbers
+    EST.quarter(m, qx, qy, qw, qh, Z, [
+        (38, "Willowmere Estate", (left(13), qy + 3), "e", "timber", "estate_garden", "garden_a"),
+        (39, "Brightwell Estate", (left(13), qy + 16), "e", "brick", "estate_town", "town_b"),
+        (40, "Lindenhall Estate", (left(13), qy + 30), "e", "stone", "estate_garden", "garden_c"),
+        (41, "Highcrest Estate", (right, qy + 3), "w", "white", "estate_grand", "grand"),
+        (42, "Ashcourt Estate", (right, qy + 18), "w", "sand", "estate_town", "town_a"),
+        (43, "Rosewater Estate", (right, qy + 32), "w", "white", "estate_garden", "garden_b"),
+    ], m.rng)
+    m.rng = main_rng
+    for x in range(lane, lane + 3):                            # the path from the East High Road to the quarter's gate
+        for y in range(ty + th // 2 + 2, qy):
+            m.ground[(x, y, Z)] = 870
+            m.clear_items(x, y, Z)
+            m.road_tiles.add((x, y, Z))
+    m.sign(lane - 1, qy - 1, Z, "The Estates of Hearthgate. Six estates sold in the Spire Shop; say !tour at the door of one "
+           "that is for sale to look inside.")
+
     fisher = []
     for col_x in (X0 + 134, X0 + 146):
         j = 0
