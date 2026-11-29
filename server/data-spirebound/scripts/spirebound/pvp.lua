@@ -47,8 +47,9 @@ function SpirePvP.attackResult(creature, victim)
 	end
 	local ra = recentAttacks[a:getGuid()] or {}
 	local ok, reason = SpirePvP.canAttack(
-		{ level = a:getLevel(), skull = a:getSkull(), sanctuaryVsTheirGuild = sanctuaryActive(a, guildId(v)), playSeconds = SpirePvP.playSeconds(a) },
-		{ level = v:getLevel(), skull = v:getSkull(), attackedMeRecently = (ra[v:getGuid()] or 0) > os.time() - 60,
+		{ level = a:getLevel(), skull = a:getSkull(), sanctuaryVsTheirGuild = sanctuaryActive(a, guildId(v)), playSeconds = SpirePvP.playSeconds(a),
+			optedOut = SpirePvP.optedOut(a) },
+		{ level = v:getLevel(), skull = v:getSkull(), attackedMeRecently = (ra[v:getGuid()] or 0) > os.time() - 60, optedOut = SpirePvP.optedOut(v),
 			sanctuaryVsMyGuild = sanctuaryActive(v, guildId(a)), aidedSkull = SpirePvP.aiding(v:getGuid(), os.time()),
 			playSeconds = SpirePvP.playSeconds(v) },
 		zone)
@@ -231,17 +232,17 @@ function tick.onThink(interval)
 			p:addHealth(-math.floor(p:getMaxHealth() * 0.25))
 		elseif zone == "bossroom" and murderer then
 			out = "Murderers may not challenge the tower's guardians."
-		elseif (zone == "contested" or zone == "deadzone") and p:getLevel() < SpirePvP.NEWBIE_LEVEL then
+		elseif (zone == "contested" or zone == "deadzone") and SpirePvP.isProtected(p:getLevel(), SpirePvP.optedOut(p), SpirePvP.protectedBelow()) then
 			-- 2026-11-25 (Jay's G9 test): the border used to turn everyone below 50 away, but each floor's apex ground
 			-- is Contested and Floors 1-4 are hunted below 50: nobody could reach the Old Watchtower (levels 28-40) or
 			-- its Stonehorn Ram, a piece of the Stair Key. Now they may enter; newbie protection still holds there
-			-- (SpirePvP.canAttack), so only players of 50 and above fight each other on Contested ground.
+			-- (SpirePvP.canAttack), so only players of the protected level and above fight each other on Contested ground.
 			local notes = p:kv():scoped("spirebound-notices")
 			if not notes:get("contestedYoung") then
 				notes:set("contestedYoung", os.time())
 				p:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Contested ground: players of level %d and above fight here "
 					.. "freely, with no skulls. Below level %d you are still protected: nobody can attack you, and you can't attack anyone.",
-					SpirePvP.NEWBIE_LEVEL, SpirePvP.NEWBIE_LEVEL))
+					SpirePvP.protectedBelow(), SpirePvP.protectedBelow()))
 			end
 		end
 		if out and lastSafe[pid] then

@@ -49,6 +49,11 @@ local function startEvent(kind, floor)
 		end
 	end
 	logger.info("[Spirebound] world event {} on floor {}", kind.id, floor)
+	if SpireArbiter and SpireArbiter.eventStarted then
+		-- recorded in the Arbiter's ledger too, so it can compare the timer's events with its own
+		local c = SpireArbiter.CATALOGUE[kind.id]
+		SpireArbiter.eventStarted(kind.id, c and c.level or 2, "floor" .. floor, "timer", 0, string.format(kind.text, floor), os.time())
+	end
 	addEvent(function()
 		Game.broadcastMessage(kind.name .. " on Floor " .. floor .. " has ended.", MESSAGE_EVENT_ADVANCE)
 		for _, id in ipairs(spawned) do
@@ -66,6 +71,10 @@ SpireEvents.start = startEvent
 -- Every 3 hours: announce, then start 10 minutes later
 local scheduler = GlobalEvent("SpireWorldEvents")
 function scheduler.onThink(interval)
+	-- The Arbiter runs world events while its helper is online and live; this timer is its fallback
+	if SpireArbiter and SpireArbiter.inCharge() then
+		return true
+	end
 	local kind, floor = SpireEvents.pick(math.random(), Floors.highestOpen())
 	Game.broadcastMessage(string.format("In 10 minutes: %s on Floor %d.", kind.name, floor), MESSAGE_EVENT_ADVANCE)
 	addEvent(startEvent, SpireEvents.WARNING * 1000, kind, floor)
@@ -84,8 +93,11 @@ function loot.monsterOnDropLoot(monster, corpse)
 	end
 	local mType = monster:getType()
 	local bonus = 0
-	if a.kind.id == "frenzy" and monster:getName() == apexOf(a.floor) and os.time() < a.untilTime then
-		bonus = bonus + 0.25
+	if a.kind.id == "frenzy" and os.time() < a.untilTime then
+		-- the timer's Frenzy boosts the floor's apex monster; the Arbiter's boosts every monster of its chosen ground
+		if (a.ground == nil and monster:getName() == apexOf(a.floor)) or (a.ground ~= nil and SpireArbiter.groundAt(monster:getPosition()) == a.ground) then
+			bonus = bonus + 0.25
+		end
 	end
 	if SpireEvents.factor("loot") > 1 then
 		bonus = bonus + 1.0

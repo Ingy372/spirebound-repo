@@ -8,6 +8,31 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q127. The Arbiter: which "predictable events" should it run? (2026-11-29)
+You said it should also be in charge of the more predictable events. Today these run on their own clocks: the weekend bonus (rotates every weekend), the Saturday Fishing Derby, the boosted creature of the day, and the old 3-hour world event (which now only runs when the Arbiter is offline). Players light the Beacons themselves.
+- **Recommendation:** the Arbiter picks the boosted creature of the day (from what is under-hunted) and announces the weekend bonus and the Derby in its own voice; the dates and rewards stay fixed so players can plan. The Beacons stay in players' hands.
+- **Jay's answer:**
+
+### Q126. The Arbiter: how should it punish players who hunt new players? (2026-11-29)
+It already watches for this: a kill counts when the victim is a new player (Floor 1: levels 20-26), the killer is 30% or more above them, the kill was unjust and not on Contested ground. Three such kills in a day makes a player a "predator", six in a day by two or more members makes a guild one. You see them in the daily report and with `/arbiter watch`. Nothing happens to them yet. Your two ideas were a kingdom's wizard sent after the guild, and a server-wide hunt.
+- **Recommendation:** both, in steps. First offence: the Arbiter warns the guild by name in a broadcast and puts a bounty on its predators, paid by the Arbiter. Again within a week: a "Hunt" event (level 4), where every predator glows on the map for 30 minutes and anyone who kills one gets a reward, with no skull for the hunters. Third time: the Warden-Mage (a new, very tough mage monster made with the art pipeline) spawns near the guild's members wherever they hunt, for an hour. A wrong judgment would hurt, so each punishment is logged with its evidence, and you can cancel one with `/arbiter end`.
+- **Jay's answer:**
+
+### Q125. The Arbiter: one-of-a-kind rare monsters (2026-11-29)
+Your third moment (a rare monster just above your level, with a great drop, that you will never see again) works today with the four existing rare roamers: when the Arbiter notices a lone hunter, it sends the roamer whose levels reach a little above the player's. True one-of-a-kind monsters need new monsters and art.
+- **Recommendation:** make a pool of 6 "once in a season" monsters for Floor 1 (one per level band, each with its own look, a signature attack and a unique drop that can only be earned from it). The Arbiter sends each one at most once a season, to one lone player, and it leaves after 10 minutes if not killed. Art made with the Blender pipeline as usual, sent to you for approval first.
+- **Jay's answer:**
+
+### Q124. The Arbiter: do the biggest events (level 5) need your OK each time? (2026-11-29)
+Level 4 (for example a held boss breaking out and walking toward town) and level 5 (part of the map changing for a week) don't exist yet: each needs content built first. The game already limits them (level 4 once a day with 6+ players online, level 5 once a week).
+- **Recommendation:** level 4 runs on its own; level 5 waits for your yes each time (the Arbiter suggests it in the daily report, you approve with one command), at least for the first season. Tell me which level-4 and level-5 events you want first; my picks: "the Breakout" (Floor 1's boss escapes and walks the road toward Hearthgate, players stop it before the gate) and "the Blight" (one hunting ground turns into a harder twisted version of itself for a week).
+- **Jay's answer:**
+
+### Q123. New-player protection: my math and the opt-out (2026-11-29)
+You set protection to level 20 with an opt-out, growing as floors open. What I built: protected below level 20 on Floor 1 (was 50); later it becomes a quarter of the highest open floor's top level, never below 20 (so it stays 20 until a floor's levels reach 80, and is about 75 when a floor tops out at 300). From level 10 a protected player can say `!pvp fight` to give up protection (and `!pvp safe` to take it back); each change locks for 24 hours so nobody flips it mid-fight. The first 2 hours of play stay protected at any level, as before.
+- **Recommendation:** keep this. One effect to know: Floor 1 now has PvP for levels 20-30 outside town and the Guarded land (before, nobody on Floor 1 could fight).
+- **Jay's answer:**
+
 ### Q122. Should the rare roamers and named ground monsters be on the wiki? (2026-11-29)
 The wiki hides every monster that is never placed on the map by itself: the rare roamers (Pale Stag, Goldback Toad, Glasswing, Elder Sproutling, Frenzied Boar, Nest Queen) and some named monsters that appear through scripts (Bandit Lieutenant, Deadeye Sorrel, Ironpurse, The Paymaster, Hollowfang, Briar Mother, Drowned Warden, The Page-Thief). They aren't secrets in the secret system, but you asked me to hide anything that looks like one, and veterans may enjoy discovering them.
 - **Recommendation:** keep them hidden for launch (finding them is part of the fun; the Info Broker can sell where they roam later). Name any you want shown and I add them to the wiki's reveal list.

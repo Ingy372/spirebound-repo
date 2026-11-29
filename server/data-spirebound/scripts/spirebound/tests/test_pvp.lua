@@ -13,11 +13,16 @@ SpireTest.add("pvp: newbie and level-range protection", function()
 		for k, x in pairs(extra or {}) do v[k] = x end
 		return (SpirePvP.canAttack({ level = al, skull = SKULL_NONE }, v, zone))
 	end
-	SpireTest.eq(can(200, 40, "open"), false, "level 40 is protected")
-	SpireTest.eq(can(40, 200, "open"), false, "a level 40 can't attack either")
-	SpireTest.eq(can(60, 40, "bossroom"), false, "QA7 (Q82): a level 40 is protected in boss rooms too")
-	SpireTest.eq(can(40, 60, "bossroom"), false, "and can't attack there either")
-	SpireTest.eq(can(55, 55, "bossroom"), true, "two level 55s can fight in a boss room")
+	-- Jay, 2026-11-29: protected below level 20 on Floor 1 (was 50), opt-out from level 10
+	SpireTest.eq(SpirePvP.protectedBelow(), 20, "Floor 1: protected below level 20")
+	SpireTest.eq(can(200, 15, "contested"), false, "level 15 is protected")
+	SpireTest.eq(can(15, 200, "contested"), false, "a level 15 can't attack either")
+	SpireTest.eq(can(60, 15, "bossroom"), false, "QA7 (Q82): a level 15 is protected in boss rooms too")
+	SpireTest.eq(can(15, 60, "bossroom"), false, "and can't attack there either")
+	SpireTest.eq(can(25, 25, "bossroom"), true, "two level 25s can fight in a boss room")
+	SpireTest.eq(can(40, 30, "contested"), true, "a level 30 is no longer protected (was below 50)")
+	SpireTest.eq(can(30, 15, "contested", { optedOut = true }), true, "a level 15 who chose to fight can be attacked")
+	SpireTest.eq(can(30, 9, "contested", { optedOut = true }), false, "below level 10 opting out does nothing")
 	-- RV6: the first 2 hours of play protect at any level, boss rooms included
 	SpireTest.eq(can(200, 190, "bossroom", { playSeconds = 3600 }), false, "a new climber (1 hour played) is protected even in a boss room")
 	SpireTest.eq(can(200, 190, "contested", { playSeconds = 7199 }), false, "and on Contested ground")

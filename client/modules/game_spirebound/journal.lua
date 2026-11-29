@@ -14,7 +14,7 @@ local COMMANDS = {
   { '!taskshop', 'Spend task points' }, { '!top', 'Top climbers' }, { '!memorial', 'The fallen of the Death Game' }, { '!beacon', 'Floor Beacon fires' },
   { '!path', 'Season Path goals' }, { '!chronicle', 'My Spire Chronicle (this season)' }, { '!trophies', 'My boss trophies' }, { '!openhouse', 'Open my house to visitors' }, { '!manor', 'Spire Manor: what it offers (!manor recall at a gate)' }, { '!house', 'What this house can do; my paid house' }, { '!tour', 'Tour an unsold estate or the manor (at its door)' }, { '!rent', 'Rent a manor guest house that is to let (at its door)' },
   { '!portal', 'My house portals (travel, or !portal set <n>)' }, { '!private', 'Private boss hall (party leader, top of a labyrinth)' },
-  { '!lfg', 'Show or hide me as looking for a group' }, { '!language', 'Change language (en, pt, es)' },
+  { '!pvp', 'My PvP protection (from level 10: !pvp fight or !pvp safe)' }, { '!lfg', 'Show or hide me as looking for a group' }, { '!language', 'Change language (en, pt, es)' },
   { '!arena join', 'Join the arena event' }, { '!siege join', 'Join the Spire Siege' },
   { '!buyhouse', 'Buy the house whose door I face' }, { '!report', 'Report a player (add: name, what happened)', true },
   { '!summon', 'Summoning Circle in my house (add: boss name)', true }, { '!dice', 'Bet in a Fortune Hall (add: amount high|low)', true },

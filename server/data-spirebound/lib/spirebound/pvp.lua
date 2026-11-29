@@ -2,7 +2,11 @@
 -- Pure rules first (tested in-game), game helpers after.
 
 SpirePvP = {
-	NEWBIE_LEVEL = 50, -- below this you can't attack or be attacked, boss rooms included (Jay, 2026-11-27, Q82: "yes")
+	-- Below the protected level you can't attack or be attacked, boss rooms included (Jay, 2026-11-27, Q82: "yes").
+	-- Jay, 2026-11-29: "level 50 is way to high ... have it as level 20 but players can opt out. also the protection
+	-- level can grow as the level cap grows". 20 on Floor 1; SpirePvP.protectedBelow() grows it with the open floors
+	-- (SpireArbiter.protectedBelow, Claude's math, Q123). From level 10 a protected player may opt out (!pvp).
+	NEWBIE_LEVEL = 20,
 	NEW_PLAY_TIME = 2 * 3600, -- DESIGN 6.4: a new character's first 2 hours of play are protected at any level, everywhere
 	LEVEL_RANGE = 0.70, -- can't start a fight with someone below 70% of your level (outside Contested/Deadzone/boss rooms)
 	BULLY_GAP = 30, -- unjust kill on someone 30+ levels lower counts double
@@ -148,12 +152,29 @@ end
 -- a = attacker, v = victim: { level, skull, guid, guildId, attackedMeRecently (bool), sanctuaryVsMyGuild (bool),
 --   aidedSkull (bool: healed a skulled player in the last 5 minutes, so lost the newbie and level-range protection) }
 -- returns true, or false + reason
+-- The level below which players are protected right now (grows as floors open)
+function SpirePvP.protectedBelow()
+	if SpireArbiter and SpireArbiter.currentProtection and SpireWilds and Floors then
+		return SpireArbiter.currentProtection()
+	end
+	return SpirePvP.NEWBIE_LEVEL
+end
+
+-- Pure: is someone of this level protected? (opted out from level 10: no)
+function SpirePvP.isProtected(level, optedOut, protectedBelow)
+	if level >= protectedBelow then
+		return false
+	end
+	return not (optedOut and level >= SpireArbiter.OPT_OUT_LEVEL)
+end
+
 function SpirePvP.canAttack(a, v, zone)
 	if zone == "town" then
 		return false, "You can't fight in town."
 	end
-	if not v.aidedSkull and (a.level < SpirePvP.NEWBIE_LEVEL or v.level < SpirePvP.NEWBIE_LEVEL) then
-		return false, "Players below level " .. SpirePvP.NEWBIE_LEVEL .. " are protected."
+	local prot = a.protectedBelow or v.protectedBelow or SpirePvP.protectedBelow()
+	if not v.aidedSkull and (SpirePvP.isProtected(a.level, a.optedOut, prot) or SpirePvP.isProtected(v.level, v.optedOut, prot)) then
+		return false, "Players below level " .. prot .. " are protected (unless they choose to fight with !pvp)."
 	end
 	-- RV6 (DESIGN 6.4): the first 2 hours of play protect a new character "regardless of level", boss rooms included.
 	-- playSeconds is nil for anything that isn't a tracked player (then it doesn't apply).

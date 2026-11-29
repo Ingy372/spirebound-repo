@@ -17,7 +17,7 @@ with its own original name. Never "Cardinal" or any other SAO name.
 | # | Feature | Status | Where the details live |
 |---|---|---|---|
 | 1 | Live game wiki with an AI helper ("Ask the Arbiter") | **Wiki: being built (2026-11-29).** Helper: designed, next to build | `docs/design/wiki.md` (wiki and helper), ROADMAP Step 4f (W1, AI1) |
-| 2 | AI game master that runs world events | Design document only, for now | ROADMAP Step 4f (AI2), this file section 2 |
+| 2 | AI game master that runs the server (Jay, 2026-11-29: "I want it to fully manage the server") | **First version built 2026-11-29** (ledger, events 1-3, Noticed, new-player watch); punishments and levels 4-5 wait for Jay | `docs/superpowers/specs/2026-11-29-arbiter-design.md`, ROADMAP Step 4f (AI2) |
 | 3 | AI info broker NPC that sells secrets | Later | ROADMAP "Later" (AI3), this file section 3 |
 | 4 | Hireable AI companions, so solo players can do group content | Later | ROADMAP "Later" (AI4), this file section 4 |
 
@@ -42,7 +42,7 @@ mechanics, cross-linked, with a search box on every page and the game version on
 box answers only from the wiki's own data (`website/public/wiki/data/wiki.json`), links the pages it used, and says
 "I don't know" when the data does not cover it.
 
-## 2. The AI game master (design document only for now)
+## 2. The AI game master (superseded: the full design is `docs/superpowers/specs/2026-11-29-arbiter-design.md`)
 
 Goal: the Arbiter decides what world event happens, where and when, instead of the fixed 3-hour timer
 (DESIGN.md 3.6), and announces it in character. The design document (to write, roadmap AI2) must answer:

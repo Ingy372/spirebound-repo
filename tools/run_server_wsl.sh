@@ -31,7 +31,13 @@ if [[ "$("${MY[@]}" -N -e "SELECT COUNT(*) FROM accounts")" == "0" ]]; then bash
 pkill -f login_server.py 2>/dev/null || true
 python3 tools/login_server.py 8080 &
 LOGIN_PID=$!
-trap 'kill $LOGIN_PID 2>/dev/null || true' EXIT
+# The Arbiter's helper (the AI game master's thinking part, tools/arbiter/arbiter.py). It reads the AI key from
+# SPIRE_AI_KEY or Jay's git-ignored server/local.env; without one it only writes daily reports into .local/arbiter.
+pkill -f tools/arbiter/arbiter.py 2>/dev/null || true
+python3 -c "import anthropic" 2>/dev/null || python3 -m pip install -q --break-system-packages --ignore-installed anthropic >/dev/null 2>&1 || true
+python3 tools/arbiter/arbiter.py --env-file "$WIN_REPO/server/local.env" --out-dir "$WIN_REPO/.local/arbiter" >/dev/null 2>&1 &
+ARBITER_PID=$!
+trap 'kill $LOGIN_PID $ARBITER_PID 2>/dev/null || true' EXIT
 cd "$B"
 echo "Starting the Spirebound server (wait for 'Spirebound server online!')..."
 mkdir -p "$WIN_REPO/.local"

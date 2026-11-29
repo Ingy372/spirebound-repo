@@ -1,0 +1,448 @@
+#!/usr/bin/env python3
+"""The Arbiter's helper: the part of the Spire's AI game master that thinks.
+
+Design: docs/superpowers/specs/2026-11-29-arbiter-design.md. Runs beside the game server (started by
+tools/run_server_wsl.sh). Every few minutes it reads the game's ledger (the arbiter_* database tables the server
+writes), asks the AI model what should happen, checks the answer, and writes one order the game may still refuse
+(the game holds the hard limits: server/data-spirebound/lib/spirebound/arbiter.lua). Once a day it writes a report
+for Jay (.local/arbiter/report_<date>.md): busiest and emptiest hunting grounds, how events went, players preying on
+new players, and the AI's suggestions.
+
+No AI key, no `anthropic` package, over the daily spending cap, or mode "dry": it sends no orders, and the game's old
+3-hour timer runs world events. The model only ever sees counts, hunting-ground names and levels: no player names,
+accounts or chat.
+
+    python3 tools/arbiter/arbiter.py                 # run forever (what the start script does)
+    python3 tools/arbiter/arbiter.py --once          # one decision now, then stop
+    python3 tools/arbiter/arbiter.py --report        # write today's report now
+    python3 tools/arbiter/arbiter.py --selftest      # checks without a database or the AI (run by test_boot.sh)
+Options: --dry-run (never send orders), --env-file PATH (where SPIRE_AI_KEY=... may be), --out-dir PATH (reports).
+"""
+import argparse
+import datetime as dt
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import tomllib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+import name_rules  # noqa: E402  rude-word filter and the banned (SAO/CipSoft) names
+
+DATA = ROOT / "server" / "data-spirebound" / "lib" / "spirebound"
+CONFIG = Path(__file__).resolve().parent / "config.toml"
+DB = dict(host=os.environ.get("MYSQL_HOST", "127.0.0.1"), user=os.environ.get("MYSQL_USER", "spire"),
+          pw=os.environ.get("MYSQL_PASS", "spiretest"), db=os.environ.get("MYSQL_DATABASE", "spirebound"))
+TEXT_MAX = 160
+
+VOICE = """You are the Arbiter, the mind that keeps the Spire: a tower of floors climbed by players ("climbers") in an
+online role-playing game. You open floors, stir the monsters and keep the ledger of every climber. Your voice: calm,
+brief, a little formal, never cruel, never a joke-machine. You speak of "climbers", "the Spire" and "the ledger".
+Example: "Recorded. The Bristle Boar roams the meadow south-west of Hearthgate. Bring a sharp edge." """
+
+DECIDE = """You run the Spire's world events. Every 20 minutes you read the ledger and choose AT MOST ONE event from
+the catalogue, or nothing. Aims, in order:
+1. Something should be happening for the climbers who are online, but not constantly: quiet stretches are fine.
+2. Draw climbers toward hunting grounds that are rarely visited but suit the levels of those online; sometimes reward
+   a busy ground instead. Never pick a ground far above or below the levels of the climbers online.
+3. Learn from the past events in the ledger: repeat what drew players and kills, avoid what nobody came to.
+4. Vary the kinds; never the same kind at the same ground twice in a row.
+With no climbers online, choose nothing. The game refuses anything that breaks its limits (shown below), so respect
+them. Write the announcement (at most 140 characters) in your voice; it is broadcast to every climber, must name the
+ground by its title, must not name any player, and must not promise rewards the catalogue does not give.
+You may also set noticed_chance (0.01 to 0.08): the chance per minute that a climber hunting alone, far from all
+others, meets a rare monster. Raise it when few climbers explore alone, lower it when many do.
+Answer in the JSON shape asked for. "reason" is one sentence for the game's owner."""
+
+REPORT = """You advise the owner of the Spire (an online role-playing game) on its world. Below is one day of the
+ledger: how many players were in each hunting ground, kills, deaths, the events that ran and how they went, and how
+often players were killed by much stronger players. The owner is not a programmer: write plain English, short.
+Give 3 to 6 concrete suggestions, most useful first: tuning (a ground too deadly or too empty, an event nobody
+joined), content (what to add or change), or events to try. For each, one line on what the numbers show. Do not
+invent numbers that are not in the ledger. No headings, just a numbered list."""
+
+
+# ---------------------------------------------------------------- reading the game's own data (single source)
+def catalogue():
+    """The event catalogue, read from the game's own rules so the two never disagree."""
+    src = (DATA / "arbiter.lua").read_text(encoding="utf-8")
+    block = re.search(r"CATALOGUE = \{(.*?)\n\t\},", src, re.S).group(1)
+    out = {}
+    for kind, level, minutes, ground, title in re.findall(
+            r'(\w+) = \{ level = (\d), minutes = (\d+), ground = (true|false), title = "([^"]+)" \}', block):
+        out[kind] = dict(level=int(level), minutes=int(minutes), ground=ground == "true", title=title)
+    return out
+
+
+def grounds(floors):
+    """The hunting grounds of the given floors: id, title, levels, type, starter (guarded) or not."""
+    src = (DATA / "wilds_data.lua").read_text(encoding="utf-8")
+    out = []
+    for m in re.finditer(r'\{ id = "([a-z0-9_]+)", title = "([^"]+)", type = "(\w+)",.*?guarded = (true|false),.*?'
+                         r'lo = (\d+), hi = (\d+),', src):
+        gid = m.group(1)
+        floor = int(re.match(r"f(\d+)_", gid).group(1)) if re.match(r"f(\d+)_", gid) else 1
+        if floor in floors:
+            out.append(dict(id=gid, title=m.group(2), type=m.group(3), guarded=m.group(4) == "true",
+                            lo=int(m.group(5)), hi=int(m.group(6)), floor=floor))
+    return out
+
+
+def load_config(path=CONFIG):
+    return tomllib.loads(path.read_text(encoding="utf-8"))
+
+
+def api_key(env_file=None):
+    key = os.environ.get("SPIRE_AI_KEY", "").strip()
+    if not key:
+        for f in [env_file, ROOT / "server" / "local.env"]:
+            if f and Path(f).exists():
+                for line in Path(f).read_text(encoding="utf-8", errors="ignore").splitlines():
+                    if line.strip().startswith("SPIRE_AI_KEY="):
+                        key = line.split("=", 1)[1].strip().strip('"')
+    return key if key and "paste" not in key else ""
+
+
+# ---------------------------------------------------------------- database
+def sql(query):
+    out = subprocess.run(["mysql", f"-h{DB['host']}", f"-u{DB['user']}", DB["db"], "-N", "-B", "-e", query],
+                         capture_output=True, text=True, timeout=20, env={**os.environ, "MYSQL_PWD": DB["pw"]})
+    if out.returncode != 0:
+        raise RuntimeError(out.stderr.strip())
+    return [line.split("\t") for line in out.stdout.splitlines() if line]
+
+
+def q(s):
+    """A text value as a database hex literal: no quote can break out of it."""
+    return "0x" + s.encode("utf-8").hex() if s else "''"
+
+
+def state(key, default=None):
+    rows = sql(f"SELECT v FROM arbiter_state WHERE k = {q(key)}")
+    return rows[0][0] if rows else default
+
+
+def set_state(key, value):
+    sql(f"INSERT INTO arbiter_state (k, v) VALUES ({q(key)}, {q(str(value))}) ON DUPLICATE KEY UPDATE v = VALUES(v)")
+
+
+# ---------------------------------------------------------------- the summary the model sees (numbers only)
+def summary(now, cfg, cat, gl):
+    day, hours2 = now - 86400, now - 7200
+    by = {g["id"]: dict(g, minutes_24h=0, players_24h=0, kills_24h=0, deaths_24h=0, minutes_2h=0) for g in gl}
+    places = {}
+    for hour, ground, pm, pl, k, d in sql(f"SELECT hour, ground, player_minutes, players, kills, deaths FROM "
+                                          f"arbiter_ground_hours WHERE hour >= {day - day % 3600}"):
+        rec = by.get(ground)
+        if rec is None:
+            places[ground] = places.get(ground, 0) + int(pm)
+            continue
+        rec["minutes_24h"] += int(pm)
+        rec["players_24h"] = max(rec["players_24h"], int(pl))
+        rec["kills_24h"] += int(k)
+        rec["deaths_24h"] += int(d)
+        if int(hour) >= hours2 - hours2 % 3600:
+            rec["minutes_2h"] += int(pm)
+    online = int((sql("SELECT COUNT(*) FROM players_online") or [["0"]])[0][0])
+    levels = [int(r[0]) for r in sql("SELECT p.level FROM players p JOIN players_online o ON o.player_id = p.id "
+                                     "WHERE p.group_id < 2")]
+    events = [dict(kind=k, level=int(lv), place=pl, source=src, minutes_ago=(now - int(at)) // 60, players=int(pp),
+                   kills=int(kk), deaths=int(dd), result=res)
+              for at, lv, k, pl, src, pp, kk, dd, res in sql(
+                  f"SELECT at, level, kind, place, source, players, kills, deaths, result FROM arbiter_events "
+                  f"WHERE at >= {now - 7 * 86400} ORDER BY at DESC LIMIT 30")]
+    refused = [dict(kind=k, why=w) for k, w in sql(f"SELECT kind, why FROM arbiter_orders WHERE status = 'refused' "
+                                                   f"AND created >= {day} ORDER BY id DESC LIMIT 10")]
+    pvp = sql(f"SELECT COUNT(*), COALESCE(SUM(preying), 0) FROM arbiter_pvp WHERE at >= {day}")[0]
+    t = dt.datetime.fromtimestamp(now)
+    return dict(
+        server_time=t.strftime("%A %H:%M"), climbers_online=online, levels_online=sorted(levels),
+        grounds=list(by.values()), other_places_minutes_24h=places, recent_events=events,
+        refused_orders_24h=refused, pvp_kills_24h=int(pvp[0]), preying_kills_24h=int(pvp[1]),
+        noticed_chance=float(state("noticed_chance", "0.04")),
+        catalogue={k: dict(level=v["level"], minutes=v["minutes"], title=v["title"], needs_ground=v["ground"])
+                   for k, v in cat.items()},
+        limits=("one event at a time; 30 minutes after any level-2+ event before the next; level 2 at most 12 a day, "
+                "level 3 at most 6 a day and 2 hours apart and needs 3 climbers online; level-3 events never on "
+                "starter (guarded) grounds; fishing is floor-wide (no ground)"))
+
+
+# ---------------------------------------------------------------- the decision
+def schema(cat, gl):
+    return {"type": "object", "additionalProperties": False,
+            "required": ["action", "kind", "ground", "announcement", "reason", "noticed_chance"],
+            "properties": {
+                "action": {"type": "string", "enum": ["event", "none"]},
+                "kind": {"type": "string", "enum": sorted(cat) + [""]},
+                "ground": {"type": "string", "enum": [g["id"] for g in gl] + [""]},
+                "announcement": {"type": "string"},
+                "reason": {"type": "string"},
+                "noticed_chance": {"type": "number"}}}
+
+
+def clean_text(t):
+    """A safe announcement, or "" (then the game uses its own fixed line)."""
+    if not isinstance(t, str):
+        return ""
+    t = re.sub(r"\s+", " ", re.sub(r"[\x00-\x1f\x7f]", " ", t)).strip()
+    if not t or len(t) > TEXT_MAX or "@" in t or "http" in t.lower():
+        return ""
+    if name_rules._rude(t):
+        return ""
+    banned, _, _, _ = name_rules.lists()
+    low = t.lower()
+    for b in banned:
+        if re.search(r"\b" + re.escape(b) + r"(s|'s)?\b", low):
+            return ""
+    return t
+
+
+def validate(decision, cat, gl):
+    """Check the model's answer. Returns (order or None, noticed_chance, note)."""
+    chance = decision.get("noticed_chance")
+    chance = min(0.08, max(0.01, float(chance))) if isinstance(chance, (int, float)) else None
+    if decision.get("action") != "event":
+        return None, chance, "nothing: " + str(decision.get("reason", ""))[:200]
+    kind = decision.get("kind")
+    if kind not in cat:
+        return None, chance, f"refused: unknown kind {kind!r}"
+    ground = decision.get("ground") or ""
+    ids = {g["id"]: g for g in gl}
+    if cat[kind]["ground"]:
+        if ground not in ids:
+            return None, chance, f"refused: {kind} needs a ground, got {ground!r}"
+        if cat[kind]["level"] >= 3 and ids[ground]["guarded"]:
+            return None, chance, f"refused: no level-3 events on the starter ground {ground}"
+    else:
+        ground = ""
+    order = dict(kind=kind, ground=ground, text=clean_text(decision.get("announcement")),
+                 reason=str(decision.get("reason", ""))[:250])
+    return order, chance, f"order: {kind} {ground}".strip()
+
+
+def spent_today(now):
+    return float(state("spend_" + dt.date.fromtimestamp(now).isoformat(), "0") or 0)
+
+
+def add_spend(now, cfg, model, usage):
+    pin, pout = cfg["prices"].get(model, [4.0, 20.0])
+    cost = (usage.input_tokens * pin + usage.output_tokens * pout) / 1_000_000
+    set_state("spend_" + dt.date.fromtimestamp(now).isoformat(), f"{spent_today(now) + cost:.6f}")
+    return cost
+
+
+def ask(client, model, system, content, fmt=None, max_tokens=4000):
+    """One call to the model. Returns (text, usage); raises on refusal."""
+    kwargs = dict(model=model, max_tokens=max_tokens, system=system, messages=[{"role": "user", "content": content}],
+                  output_config={"effort": "low", **({"format": fmt} if fmt else {})})
+    resp = client.messages.create(**kwargs)
+    if resp.stop_reason == "refusal":
+        raise RuntimeError("the model declined")
+    text = next((b.text for b in resp.content if b.type == "text"), "")
+    return text, resp.usage
+
+
+def client_or_none(key):
+    if not key:
+        return None, "no AI key (SPIRE_AI_KEY)"
+    try:
+        import anthropic
+    except ImportError:
+        return None, "the anthropic package is not installed (pip install anthropic)"
+    return anthropic.Anthropic(api_key=key, timeout=60.0, max_retries=2), None
+
+
+def decide_once(args, cfg, log):
+    now = int(time.time())
+    cat, gl = catalogue(), grounds(cfg.get("floors", [1]))
+    client, why = client_or_none(api_key(args.env_file))
+    over = spent_today(now) >= cfg["daily_spend_cap"]
+    live = cfg.get("mode") == "live" and not args.dry_run and client is not None and not over
+    set_state("helper_seen", now)
+    set_state("mode", "live" if live else ("dry" if client else "offline"))
+    if client is None:
+        log(f"offline: {why}; the game's old timer runs events")
+        return None
+    if over:
+        log(f"over today's spending cap (${cfg['daily_spend_cap']:.2f}); no AI until midnight")
+        return None
+    s = summary(now, cfg, cat, gl)
+    try:
+        text, usage = ask(client, cfg["decision_model"], VOICE + "\n" + DECIDE,
+                          "The ledger now:\n" + json.dumps(s, indent=1),
+                          fmt={"type": "json_schema", "schema": schema(cat, gl)})
+    except Exception as e:  # noqa: BLE001  any failure: no order this time, the game is unaffected
+        log(f"AI call failed: {type(e).__name__}: {e}")
+        return None
+    cost = add_spend(now, cfg, cfg["decision_model"], usage)
+    try:
+        decision = json.loads(text)
+    except json.JSONDecodeError:
+        log("AI answer was not JSON; ignored")
+        return None
+    order, chance, note = validate(decision, cat, gl)
+    if chance is not None and live:
+        set_state("noticed_chance", f"{chance:.3f}")
+    log(f"{'LIVE' if live else 'DRY'} {note} | {decision.get('announcement', '')!r} | {decision.get('reason', '')} "
+        f"| noticed {chance} | ${cost:.4f}")
+    if order and live:
+        sql(f"INSERT INTO arbiter_orders (created, kind, place, text, reason) VALUES ({now}, {q(order['kind'])}, "
+            f"{q(order['ground'])}, {q(order['text'])}, {q(order['reason'])})")
+    return order
+
+
+# ---------------------------------------------------------------- the daily report (for Jay; has player names)
+def report(args, cfg, log):
+    now = int(time.time())
+    day, week = now - 86400, now - 7 * 86400
+    gl = {g["id"]: g for g in grounds(cfg.get("floors", [1]))}
+    rows = sql(f"SELECT ground, SUM(player_minutes), MAX(players), SUM(kills), SUM(deaths) FROM arbiter_ground_hours "
+               f"WHERE hour >= {day - day % 3600} GROUP BY ground")
+    week_rows = {r[0]: int(r[1]) for r in sql(f"SELECT ground, SUM(player_minutes) FROM arbiter_ground_hours "
+                                              f"WHERE hour >= {week - week % 3600} GROUP BY ground")}
+    stats = {r[0]: dict(minutes=int(r[1]), players=int(r[2]), kills=int(r[3]), deaths=int(r[4])) for r in rows}
+    total = sum(v["minutes"] for k, v in stats.items() if k in gl)
+    hunting = total or 1
+    online = sql(f"SELECT hour, peak, player_minutes FROM arbiter_online WHERE hour >= {day - day % 3600} ORDER BY hour")
+    events = sql(f"SELECT at, level, kind, place, source, players, kills, deaths, result, text FROM arbiter_events "
+                 f"WHERE at >= {day} ORDER BY at")
+    refused = sql(f"SELECT kind, place, why FROM arbiter_orders WHERE status = 'refused' AND created >= {day}")
+    prey = sql(f"SELECT killer, killer_guild, COUNT(*) FROM arbiter_pvp WHERE preying = 1 AND at >= {week} "
+               f"GROUP BY killer, killer_guild ORDER BY COUNT(*) DESC LIMIT 15")
+    pvp = sql(f"SELECT COUNT(*), COALESCE(SUM(preying), 0) FROM arbiter_pvp WHERE at >= {day}")[0]
+    date = dt.date.fromtimestamp(now).isoformat()
+    L = [f"# The Arbiter's report, {date}", "",
+         "What happened in the last 24 hours, from the game's own records. Written by tools/arbiter/arbiter.py.", "",
+         "## Players", ""]
+    if online:
+        peak = max(int(r[1]) for r in online)
+        busiest = max(online, key=lambda r: int(r[1]))
+        L += [f"- Most online at once: **{peak}** (at {dt.datetime.fromtimestamp(int(busiest[0])):%H:00}).",
+              f"- Hours played in all: **{sum(int(r[2]) for r in online) / 60:.1f}**.", ""]
+    else:
+        L += ["- Nobody played (or the server was off).", ""]
+    L += ["## Hunting grounds (last 24 hours)", "",
+          "| Ground | Levels | Player-hours | Share | Most players | Kills | Deaths | Last 7 days (h) |",
+          "|---|---|---|---|---|---|---|---|"]
+    for gid, g in sorted(gl.items(), key=lambda kv: -stats.get(kv[0], {}).get("minutes", 0)):
+        s = stats.get(gid, dict(minutes=0, players=0, kills=0, deaths=0))
+        share = s["minutes"] / hunting
+        flag = " (rarely touched)" if total and share < 0.03 else ""
+        L.append(f"| {g['title']}{flag} | {g['lo']}-{g['hi']} | {s['minutes'] / 60:.1f} | {share:.0%} | {s['players']} "
+                 f"| {s['kills']} | {s['deaths']} | {week_rows.get(gid, 0) / 60:.1f} |")
+    other = {k: v for k, v in stats.items() if k not in gl}
+    if other:
+        L += ["", "Outside the hunting grounds: " + ", ".join(f"{k} {v['minutes'] / 60:.1f} h" for k, v in other.items())]
+    L += ["", "## Events (last 24 hours)", ""]
+    if events:
+        for at, lv, kind, place, src, pp, kk, dd, res, text in events:
+            L.append(f"- {dt.datetime.fromtimestamp(int(at)):%H:%M} level {lv} **{kind}** at {place} ({src}): "
+                     f"{pp} players, {kk} kills, {dd} deaths{', ' + res if res else ''}. {text}")
+    else:
+        L.append("- None.")
+    if refused:
+        L += ["", "Orders the game refused: " + "; ".join(f"{k} {p}: {w}" for k, p, w in refused)]
+    L += ["", "## Preying on new players (last 7 days)", "",
+          f"PvP kills in the last 24 hours: {pvp[0]}, of which {pvp[1]} on new players by much stronger players.", ""]
+    L += [f"- {k}{' (' + g + ')' if g else ''}: {n} kills" for k, g, n in prey] or ["- Nobody."]
+    # the AI's suggestions: numbers only, no player names
+    client, why = client_or_none(api_key(args.env_file))
+    L += ["", "## The Arbiter's suggestions", ""]
+    if client is None or spent_today(now) >= cfg["daily_spend_cap"]:
+        L.append(f"- (No AI suggestions today: {why or 'spending cap reached'}.)")
+    else:
+        ledger = dict(grounds={g["title"]: dict(levels=f"{g['lo']}-{g['hi']}", type=g["type"], **stats.get(gid, {}))
+                               for gid, g in gl.items()},
+                      events=[dict(level=e[1], kind=e[2], place=e[3], source=e[4], players=e[5], kills=e[6],
+                                   deaths=e[7], result=e[8]) for e in events],
+                      peak_online=max((int(r[1]) for r in online), default=0),
+                      pvp_kills=int(pvp[0]), preying_kills=int(pvp[1]))
+        try:
+            text, usage = ask(client, cfg["report_model"], REPORT, json.dumps(ledger, indent=1))
+            add_spend(now, cfg, cfg["report_model"], usage)
+            L.append(text.strip())
+        except Exception as e:  # noqa: BLE001
+            L.append(f"- (The AI could not be reached: {type(e).__name__}.)")
+    out = Path(args.out_dir) if args.out_dir else ROOT / ".local" / "arbiter"
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / f"report_{date}.md"
+    path.write_text("\n".join(L) + "\n", encoding="utf-8")
+    set_state("report_day", date)
+    log(f"report written: {path}")
+    return path
+
+
+# ---------------------------------------------------------------- self-test (no database, no AI)
+def selftest():
+    cat = catalogue()
+    assert set(cat) == {"frenzy", "fishing", "incursion", "champion"}, cat
+    assert cat["incursion"]["level"] == 3 and cat["fishing"]["ground"] is False
+    gl = grounds([1])
+    ids = {g["id"]: g for g in gl}
+    assert "boar_meadow" in ids and ids["starter_west"]["guarded"] and not any(g["floor"] != 1 for g in gl), ids.keys()
+    assert all(g["lo"] <= g["hi"] for g in gl)
+    sch = schema(cat, gl)
+    assert "boar_meadow" in sch["properties"]["ground"]["enum"] and sch["additionalProperties"] is False
+    o, c, _ = validate(dict(action="event", kind="frenzy", ground="boar_meadow", announcement="The meadow stirs.",
+                            reason="empty ground", noticed_chance=0.5), cat, gl)
+    assert o == dict(kind="frenzy", ground="boar_meadow", text="The meadow stirs.", reason="empty ground") and c == 0.08
+    assert validate(dict(action="event", kind="meteor", ground=""), cat, gl)[0] is None, "unknown kind"
+    assert validate(dict(action="event", kind="incursion", ground="starter_west"), cat, gl)[0] is None, "starter"
+    assert validate(dict(action="event", kind="frenzy", ground="the_moon"), cat, gl)[0] is None, "no such ground"
+    assert validate(dict(action="none", reason="quiet"), cat, gl)[0] is None
+    assert validate(dict(action="event", kind="fishing", ground="boar_meadow"), cat, gl)[0]["ground"] == ""
+    assert clean_text("  Recorded.\nThe Spire\tstirs. ") == "Recorded. The Spire stirs."
+    assert clean_text("x" * 200) == "", "too long"
+    assert clean_text("Kirito walks the meadow") == "", "banned name"
+    assert clean_text("visit http://spam") == "", "links"
+    assert clean_text("You stupid fuck") == "", "rude"
+    cfg = load_config()
+    assert cfg["mode"] in ("dry", "live") and cfg["daily_spend_cap"] > 0
+    assert cfg["decision_model"] in cfg["prices"] and cfg["report_model"] in cfg["prices"]
+    assert q("a'b") == "0x" + "a'b".encode().hex() and q("") == "''"
+    print("arbiter selftest: OK (catalogue, grounds, decision checks, announcement filter, config)")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--once", action="store_true")
+    ap.add_argument("--report", action="store_true")
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--env-file")
+    ap.add_argument("--out-dir")
+    args = ap.parse_args()
+    if args.selftest:
+        return selftest()
+    cfg = load_config()
+    out = Path(args.out_dir) if args.out_dir else ROOT / ".local" / "arbiter"
+    out.mkdir(parents=True, exist_ok=True)
+
+    def log(msg):
+        line = f"{dt.datetime.now():%Y-%m-%d %H:%M:%S} {msg}"
+        print(line, flush=True)
+        with open(out / "arbiter.log", "a", encoding="utf-8") as f:
+            f.write(line + "\n")
+
+    if args.report:
+        return report(args, cfg, log)
+    if args.once:
+        return decide_once(args, cfg, log)
+    log(f"the Arbiter's helper starts (mode {cfg['mode']}, every {cfg['every_minutes']} min)")
+    while True:
+        try:
+            decide_once(args, cfg, log)
+            today = dt.date.today().isoformat()
+            if dt.datetime.now().hour >= cfg["report"]["hour"] and state("report_day") != today:
+                report(args, cfg, log)
+        except Exception as e:  # noqa: BLE001  the database may be down for a moment (restart); try again later
+            log(f"error: {type(e).__name__}: {e}")
+        time.sleep(cfg["every_minutes"] * 60)
+
+
+if __name__ == "__main__":
+    main()

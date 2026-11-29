@@ -1,0 +1,31 @@
+# The Arbiter's helper settings (tools/arbiter/arbiter.py). Design: docs/superpowers/specs/2026-11-29-arbiter-design.md
+# Everything the AI may do is ALSO limited inside the game (server/data-spirebound/lib/spirebound/arbiter.lua):
+# these settings can make the Arbiter quieter or cheaper, never louder than the game allows.
+# The AI key is NOT here: it comes from the SPIRE_AI_KEY environment variable, or a line SPIRE_AI_KEY=... in the
+# git-ignored server/local.env. With no key the helper only writes the daily report and the old timer runs events.
+
+# "dry" = log what it would do and send nothing (the start: Jay sees a day of reports first, Claude's call)
+# "live" = send its orders to the game
+mode = "dry"
+
+# Minutes between decisions
+every_minutes = 20
+
+# Which floors' hunting grounds the Arbiter may use (Floor 1 first: Jay, 2026-11-26)
+floors = [1]
+
+# Models (Jay's plan: "a small, low-cost model"). The decisions are frequent and small; the report is once a day.
+decision_model = "claude-haiku-5-5"
+report_model = "claude-sonnet-5-5"
+
+# Money: the helper stops calling the AI for the rest of the day once this much (US dollars) is spent
+daily_spend_cap = 0.50
+# Prices per million tokens (input, output), to count the spending (check them when changing a model)
+[prices]
+"claude-haiku-5-5" = [0.10, 0.50]
+"claude-sonnet-5-5" = [2.00, 10.00]
+"claude-opus-5-5" = [4.00, 20.00]
+
+[report]
+# Hour of the day (server time) the daily report is written, into .local/arbiter/ (git-ignored: it has player names)
+hour = 6
