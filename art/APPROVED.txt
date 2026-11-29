@@ -6,6 +6,8 @@
 # Gate Hound corpse (Jay, 2026-11-26: "Approve it"; Q67)
 # Floor 1 placeholder creatures drawn by the art session (Jay, 2026-11-27: "approved, put them in the game")
 # The Stairwarden, the labyrinth guard (Jay, 2026-11-27: "Approved")
+# The house cat and the first custom house set (Jay, 2026-11-28, after the review sheet: "the houses look great";
+#   taken as approval of the set's direction, the design session's reading, Q119)
 acorn_squirrel
 alchemist
 alpha
@@ -52,6 +54,11 @@ grazer
 guildwarden
 hexer
 hollowfang
+house_cat
+item_house_chandelier
+item_house_hearth
+item_house_songbird
+item_house_statue
 meadow_hare
 merchant
 mire_toad

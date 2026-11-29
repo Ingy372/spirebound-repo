@@ -18,12 +18,12 @@ NAME = "item_house_chandelier"
 PALETTE = NAME
 globals().update(STANDING)
 WALK_FRAMES = 4                # the flames flicker
-SIZE = 1.0
-PARTS = ["none", "iron", "chain", "boss", "candle", "flame"]
+SIZE = 1.25                   # refined 2026-11-28: the first one read as a hanging hoop; the lit candles lead now
+PARTS = ["none", "iron", "chain", "boss", "candle", "flame", "halo"]
 PIXEL_RULES = {
-    "weight": {"flame": 3.5, "candle": 2.0, "boss": 2.5, "chain": 2.0},
+    "weight": {"flame": 4.0, "halo": 2.5, "candle": 2.5, "boss": 2.5, "chain": 1.5},
     "thin": {"flame": 2, "chain": 2, "candle": 2},
-    "no_outline": ["flame"],
+    "no_outline": ["flame", "halo"],
     "selout": ["iron"],
     "bands": BANDS,
 }
@@ -32,13 +32,14 @@ R, Z = 0.36, 0.95              # ring radius and height above the floor (it hang
 
 def build(model_cls, facing):
     m = model_cls(facing, PARTS)
-    torus(m, "ring", "iron", major=R, minor=0.03, segments=32, rings=8)
+    torus(m, "ring", "iron", major=R, minor=0.018, segments=32, rings=8)
     for i in range(3):
         m.capsule(f"chain{i}", "chain", segments=6)
     lathe(m, "boss", "boss", [(0, 0), (0.06, 0.02), (0.05, 0.08), (0, 0.10)], segments=14)
     for i in range(8):
-        lathe(m, f"candle{i}", "candle", [(0, 0), (0.028, 0), (0.028, 0.13), (0, 0.13)], segments=10)
+        lathe(m, f"candle{i}", "candle", [(0, 0), (0.042, 0), (0.042, 0.20), (0, 0.20)], segments=10)
         m.cone(f"flame{i}", "flame", segments=8)
+        m.ellipsoid(f"halo{i}", "halo", radii=(1, 1, 1), segments=10, rings=6)
     return m
 
 
@@ -58,6 +59,7 @@ def pose(m, t):
     for i in range(8):
         a = 2 * math.pi * i / 8
         x, y = R * math.cos(a), R * math.sin(a)
-        place(o[f"candle{i}"], (x, y, Z + 0.02))
+        place(o[f"candle{i}"], (x, y, Z + 0.01))
         flick = 1.0 + 0.25 * math.sin(2 * math.pi * (f * 2 + i * 0.37))
-        place(o[f"flame{i}"], (x, y, Z + 0.16), scale=(0.03, 0.03, 0.08 * flick))
+        place(o[f"flame{i}"], (x, y, Z + 0.22), scale=(0.045, 0.045, 0.13 * flick))
+        place(o[f"halo{i}"], (x, y, Z + 0.27), scale=(0.07 * flick, 0.07 * flick, 0.07 * flick))

@@ -67,7 +67,7 @@ STREETS = {
     "Coach Cut": ((70, 78, 2, 5), 870),
     "Manor Lane": ((70, 83, 20, 2), 870),            # the houses south of the manor's grounds
     "Garden Row": ((99, 61, 2, 10), 870),            # the house east of the manor's grounds
-    "Manor Walk": ((84, 51, 3, 11), 409),            # East High Road to the manor gate
+    "Manor Walk": ((93, 51, 3, 11), 409),            # East High Road to the manor gate, between the guest houses
 }
 
 # ------------------------------------------------------------------ the Hearth: the round hall at the plaza's centre
@@ -201,7 +201,7 @@ SERVICES = {
     "Runewright": (72, 41), "Fletcher": (72, 45), "Alchemist": (72, 53), "Tailor": (72, 58),
     "Housewright": (59, 67), "Post Office": (59, 71), "Inn": (54, 67),
     "Ascendancy": (73, 26), "Hunters' Hall": (73, 35), "Guild Hall": (90, 48), "Training Yard": (99, 48),
-    "Spire Manor": (85, 64), "Coach Yard": (59, 87), "Underkeep grate": (5, 67),
+    "Spire Manor": (94, 51), "Coach Yard": (59, 87), "Underkeep grate": (5, 67),
 }
 SHOP_GOAL, CROWN_GOAL = 25, 45
 CROWN = ("Ascendancy", "Hunters' Hall", "Guild Hall", "Training Yard")
@@ -217,13 +217,19 @@ MANSIONS = [
 ]
 MANSION_SIZE = (17, 8)
 MANSION_BANKER = "Banker Roswyn"
-MANOR_GATE_SIGN = (88, 51)       # beside the manor's gate: names its owner (scripts/spirebound/paid_houses.lua)
+MANOR_GATE_SIGN = (91, 51)       # beside the manor's gate: names its owner (scripts/spirebound/paid_houses.lua)
 
 # ------------------------------------------------------------------ the manor's guest houses (housing design 9, HB11)
 # Jay, 2026-11-28: "spire manor should also include 2 full guest houses that are located on the ground". The grounds' wall
 # takes in Manor Walk and the Spire Gardens' west end (north annex, the gate moves to the East High Road) and Garden Row
 # (east annex). (x, y, w, h) each; the wall runs round the whole shape.
-MANOR_ANNEXES = [(84, 52, 14, 10), (98, 61, 11, 12)]
-MANOR_GATE_N = [(84, 52), (85, 52), (86, 52)]
+# HB15 (Jay, 2026-11-28: "for the mannor i would like the two guest houses to be at the entrance ... try to make it
+# uniform and pretty"): the shop block west of the old Manor Walk leaves no room for a matching house on that side, so
+# the entrance moved east: a walled forecourt (x 84-104) centred on a new gate at x 94, the two guest houses mirror
+# images either side of the path, a fountain on the axis, matching flower beds and lamps; the old east annex is the
+# manor's garden with the pond.
+MANOR_AXIS = 94
+MANOR_ANNEXES = [(84, 52, 21, 10), (98, 61, 11, 12)]
+MANOR_GATE_N = [(93, 52), (94, 52), (95, 52)]
 # (house id, name, top-left, wall style, w, h): door on the west wall. Guest house 2 keeps Garden Row 1's number.
-GUEST_HOUSES = [(98, "Manor Guest House 1", (88, 54), "white", 8, 7), (29, "Manor Guest House 2", (100, 62), "white", 7, 9)]
+GUEST_HOUSES = [(98, "Manor Guest House 1", (86, 54), "white", "e"), (29, "Manor Guest House 2", (96, 54), "white", "w")]

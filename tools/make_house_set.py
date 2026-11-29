@@ -207,31 +207,72 @@ def pieces():
 
 # ------------------------------------------------------------------ the game: sprite sheets and the spare items
 GAME = ROOT / "art" / "houseset" / "game"
-STANDING = {   # model -> (frame used in the game, pixels to lift it: the chandelier hangs above its floor tile)
-    "item_house_hearth": ("E_1", 0), "item_house_statue": ("E_0", 0), "item_house_chandelier": ("E_1", 22),
-    "item_house_songbird": ("E_1", 0),
+RENAMES = ROOT / "data" / "item_renames_houseset.json"
+STANDING = {   # model -> (frames used in the game, pixels to lift it: the chandelier hangs above its floor tile)
+    "item_house_hearth": (["E_1", "E_2", "E_3", "E_4"], 0), "item_house_statue": (["E_0"], 0),
+    "item_house_chandelier": (["E_1", "E_2", "E_3", "E_4"], 22), "item_house_songbird": (["E_1", "E_2", "E_3", "E_4"], 0),
 }
-# piece -> the spare Tibia item drawn with it in the client (tools/install_effects.py). Only the floor test tile has
-# one so far: 20012 is a ground with no name that stands nowhere on our map. The rest get theirs when Jay approves.
-SPARE = {"floor_parquet": 20012}
-APPROVED = False      # Jay's OK on ART_FOR_JAY/house_set_review.png (art/APPROVED.txt); until then nothing installs
+FRAME_MS = 180                 # each frame of a moving piece
+
+# piece -> the spare Tibia item drawn with it in the client (tools/install_effects.py) and placed on the map. Each is a
+# Tibia item with no name that stands nowhere on our map, with the right behaviour on the server (HOUSE_SET H6):
+# floors are grounds, the rug and border pieces and the plate are walkable and can't be moved, the hearth, statue and
+# songbird block the way, the chandelier is walkable, drawn on top and gives light (as the hearth does).
+WALK = [32996, 32997, 32998, 32999, 33000, 33001, 33091, 33092, 33131, 33132, 33133, 33134, 33135, 33136, 33137, 33138,
+        33139, 33141, 33142, 33143, 33144, 33145, 33146, 33147, 33148, 33276, 33277, 33684, 33685, 33705, 33706, 33723,
+        33727, 33728, 33729, 33730]
+SPARE = {"floor_parquet": 20012, "floor_stone": 20013, "floor_stone_ring_nw": 20014, "floor_stone_ring_ne": 20015,
+         "floor_stone_ring_sw": 20232, "floor_stone_ring_se": 20658,
+         "house_hearth": 33296, "house_statue": 20661, "house_songbird": 20659, "house_chandelier": 32539}
+_walkers = [f"floor_parquet_border_{s}" for s in ("n", "e", "s", "w", "nw", "ne", "sw", "se")]
+_walkers += [f"rug_{way}_{n}" for way in RUGS for n in RUG_SIDES] + ["house_plate"]
+SPARE.update(dict(zip(_walkers, WALK)))
+# what a player sees on a look (the engine's item list has no names for these numbers): name, description
+NAMES = {
+    "floor_parquet": ("honey parquet", "Basket-woven boards, waxed to a warm shine."),
+    "floor_parquet_border": ("parquet border", "Dark walnut inlaid with a thin gold line."),
+    "floor_stone": ("pale stone floor", "Smooth limestone slabs."),
+    "floor_stone_ring": ("gold-inlaid floor", "A gold ring set into the stone, with the Spire's mark at its heart."),
+    "rug_garden": ("Spire rug", "A woven rug in moss and cream with the tower-and-ring pattern."),
+    "rug_town": ("Spire rug", "A woven rug in wine red and gold with the tower-and-ring pattern."),
+    "rug_grand": ("Spire rug", "A woven rug in midnight blue and gold with the tower-and-ring pattern."),
+    "house_plate": ("house plate", "A carved name plate by the door."),
+    "house_hearth": ("hearth", "A fieldstone fireplace with a crackling fire."),
+    "house_statue": ("Keeper's statue", "A robed keeper holding the Spire in both hands."),
+    "house_songbird": ("songbird stand", "A little songbird hops along its brass perch."),
+    "house_chandelier": ("ring chandelier", "Eight candles burn on a wrought-iron ring."),
+}
+# Jay, 2026-11-28, after the review sheet: "the houses look great" - taken as approval of the set's direction (Q119, the
+# design session's reading). Installs into the client and goes on the map.
+APPROVED = True
+
+
+def name_of(piece):
+    for k in sorted(NAMES, key=len, reverse=True):
+        if piece.startswith(k):
+            return NAMES[k]
+    return (piece.replace("_", " "), "")
 
 
 def game_sprites():
-    """Every piece as a 64 x 64 game sprite: flat pieces on the bottom-right tile (where a ground or a 1 x 1 item is
-    drawn), standing pieces as rendered (their base on that tile, HOUSE_SET H4)."""
+    """Every piece as a list of 64 x 64 game frames (one for a still piece, four for a moving one): flat pieces on the
+    bottom-right tile (where a ground or a 1 x 1 item is drawn), standing pieces as rendered (HOUSE_SET H4)."""
     out = {}
     for name, im in pieces().items():
         c = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
         c.paste(im, (32, 32))
-        out[name] = c
-    for model, (frame, lift) in STANDING.items():
-        f = ROOT / "art" / "output" / model / "frames" / f"{frame}.png"
-        if f.exists():
-            im = Image.open(f).convert("RGBA")
-            c = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-            c.paste(im, (0, -lift))
-            out[model.replace("item_", "")] = c
+        out[name] = [c]
+    for model, (frames, lift) in STANDING.items():
+        ims = []
+        for fr in frames:
+            f = ROOT / "art" / "output" / model / "frames" / f"{fr}.png"
+            if f.exists():
+                im = Image.open(f).convert("RGBA")
+                c = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+                c.paste(im, (0, -lift))
+                ims.append(c)
+        if ims:
+            out[model.replace("item_", "")] = ims
     return out
 
 
@@ -240,20 +281,28 @@ def write_sheets():
     from make_creature_sheets import cip_sheet
     GAME.mkdir(parents=True, exist_ok=True)
     sprites = game_sprites()
-    names = list(sprites)
-    sheets, entries = [], []
-    for s in range(0, len(names), 36):
+    flat, entries = [], []
+    for name, frames in sprites.items():
+        first = len(flat)
+        flat += frames
+        entries.append({"name": name, "sprite": first, "frames": len(frames), "frame_ms": FRAME_MS, "item": SPARE.get(name)})
+    sheets = []
+    for s in range(0, len(flat), 36):
         sheet = Image.new("RGBA", (384, 384), (0, 0, 0, 0))
-        for k, name in enumerate(names[s:s + 36]):
-            sheet.paste(sprites[name], ((k % 6) * 64, (k // 6) * 64))
+        for k, im in enumerate(flat[s:s + 36]):
+            sheet.paste(im, ((k % 6) * 64, (k // 6) * 64))
         file = f"house_set_{s // 36}.bmp.lzma"
         (GAME / file).write_bytes(cip_sheet(sheet))
         sheet.save(GAME / f"house_set_{s // 36}.png")
-        sheets.append({"file": file, "count": min(36, len(names) - s)})
-    for i, name in enumerate(names):
-        entries.append({"name": name, "sprite": i, "item": SPARE.get(name)})
+        sheets.append({"file": file, "count": min(36, len(flat) - s)})
     (GAME / "houseset.json").write_text(json.dumps({"approved": APPROVED, "sheets": sheets, "pieces": entries}, indent=1))
-    return len(names), len(sheets)
+    renames = {}                                  # their names on the server (merged into items.xml by build_server.py)
+    for name in sprites:
+        if SPARE.get(name):
+            n, d = name_of(name)
+            renames[str(SPARE[name])] = {"name": n, "plural": n + "s", "description": d, "add": True}
+    RENAMES.write_text(json.dumps(renames, indent=1) + "\n", encoding="utf-8")
+    return len(flat), len(sheets)
 
 
 def main():

@@ -59,8 +59,20 @@ class Renderer:
         self.pat = load_patterns()
         self.spr = sv.Sprites()
         self.cache = {}
+        # the custom house set (art/HOUSE_SET.md): its spare items drawn with our sprites (the client file on this PC
+        # still has the original Tibia pictures until tools/install_effects.py runs)
+        self.ours = {}
+        try:
+            import make_house_set as HS
+            for name, frames in HS.game_sprites().items():
+                if HS.SPARE.get(name):
+                    self.ours[HS.SPARE[name]] = frames[0]
+        except Exception as err:            # no art outputs on this PC: draw what the client has
+            print("maprender: house set not drawn:", err)
 
     def sprite(self, iid, x, y, z):
+        if iid in self.ours:
+            return self.ours[iid]
         info = self.pat.get(iid)
         if not info or not info["sprites"]:
             return None

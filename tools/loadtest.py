@@ -1154,6 +1154,59 @@ GUEST_CASES = [
 REVIEW_CASES += GUEST_CASES
 
 
+# ---------------------------------------------------------------- housing design 10: bare gold houses, owners' own things
+# HF1: the gold-coin furniture seller sells a wide range. HP1, then a server restart, then HP2: a rope thrown onto a gold
+# house's floor and one put on a paid house's fixed furniture are both still there after the restart.
+def _house_inside(hid):
+    """the tile just inside a north-door gold house (its entry tile + 2 south), from the map's house list"""
+    import re as _re
+    xml = (ROOT / "server" / "data-spirebound" / "world" / "spirebound-house.xml").read_text()
+    m = _re.search(r'houseid="%d" entryx="(\d+)" entryy="(\d+)" entryz="(\d+)"' % hid, xml)
+    return int(m.group(1)), int(m.group(2)) + 2, int(m.group(3))
+
+
+def _fixture(hid, i=0):
+    import re as _re
+    wp = (ROOT / "server" / "data-spirebound" / "lib" / "spirebound" / "world_points.lua").read_text()
+    line = next(ln for ln in wp.splitlines() if ln.strip().startswith("[%d] = " % hid))
+    fx = _re.search(r"fixtures = \{ (.*) \}", line).group(1)
+    return tuple(int(v) for v in _re.findall(r"\{ (\d+), (\d+), (\d+) \}", fx)[i])
+
+
+FLOOR30, FIX42 = _house_inside(30), _fixture(42)
+FLOOR30 = (FLOOR30[0], FLOOR30[1] + 1, FLOOR30[2])     # one tile deeper in the house than the tile inside its door
+DECOR = [(2785, "big table kit"), (2640, "picture"), (2985, "potted flower"), (872, "trophy stand"),
+         (2801, "pendulum clock kit")]
+
+DECOR_CASES = [
+    dict(name="HF1 Housewright Orla sells house decor for gold: a table, a picture, a plant, a trophy stand, a clock", voc=4, level=30, stay=2,
+         # (the trade window's buy packet fails for every shop in this harness, TC1 included: roadmap HB17. The purchase goes
+         # through the NPC's own sale instead, with its money and weight checks.)
+         logins=[[(3, "say", "/hs reset"), (1, "say", "/hs bag 50000"), (1, "say", "/hs goto Housewright Orla"), (1, "say", "hi")]
+                 + [(1, "say", "/hs npcbuy %d Housewright Orla" % i) for i, _n in DECOR]],
+         check=lambda lines: ((lambda c: (all(r["got"] == 1 for r in c) and len(c) == len(DECOR) and c[-1]["bag"] < 50000,
+                                          ", ".join("%s %s" % (n, r["got"]) for (_i, n), r in zip(DECOR, c)) + "; gold left %s" % c[-1]["bag"]))(_hs(lines, "npcbuy")))),
+    dict(name="HP1 a spear on a gold house floor and one on a paid house's fixed furniture (then restart)", voc=4, level=30, stay=2,
+         charname="Housing Keeper",
+         # a spear left on a gold house's floor and one on Ashcourt's fixed table (this harness's move packets don't move
+         # items, like its shop purchases: roadmap HB17; what is checked here is that both survive a restart)
+         logins=[[(3, "say", "/hs resetall"), (1, "say", "/hs owngold 30"), (1, "say", "/hs gold 100000"),
+                  (1, "say", "/hs jump %d %d %d" % (FLOOR30[0], FLOOR30[1] - 1, FLOOR30[2])),
+                  (1, "say", "/hs spawn %d %d %d 3277" % FLOOR30),
+                  (1, "say", "/hs coins 3000"), (1, "say", "/hs shop on"), (1, "say", "!shop buy estate_ashcourt"),
+                  (1, "say", "/hs spawn %d %d %d 3277" % FIX42),
+                  (1, "say", "/hs look %d %d %d 3277" % FLOOR30), (1, "say", "/hs look %d %d %d 3277" % FIX42), (1, "say", "/hs save"),
+                  (1, "say", "/hs shop off")]],
+         check=lambda lines: ((lambda l: (l[0]["n"] == 1 and l[1]["n"] == 1, "spear on the gold house floor %s, on Ashcourt's furniture %s"
+                                          % (l[0]["n"], l[1]["n"])))(_hs(lines, "look")))),
+    dict(name="HP2 after the restart both spears are still there", voc=4, level=30, stay=2, charname="Housing Keeper", keep=True,
+         logins=[[(4, "say", "/hs look %d %d %d 3277" % FLOOR30), (1, "say", "/hs look %d %d %d 3277" % FIX42)]],
+         check=lambda lines: ((lambda l: (l[0]["n"] == 1 and l[1]["n"] == 1, "after a restart: gold house floor %s, Ashcourt's furniture %s"
+                                          % (l[0]["n"], l[1]["n"])))(_hs(lines, "look")))),
+]
+REVIEW_CASES += DECOR_CASES
+
+
 async def review_test(only=None):
     e = env()
     db = config_value("mysqlDatabase")
@@ -1166,14 +1219,19 @@ async def review_test(only=None):
         c["index"] = 920 + i
         c["char"] = "Loadbot %03d" % c["index"]
         names.append(c["char"])
-    renamed = [c["charname"] for c in cases if c.get("charname")]
-    sql(e, db, "DELETE FROM players WHERE name IN (%s);" % ", ".join("'%s'" % n for n in names + renamed))
+    renamed = [c["charname"] for c in cases if c.get("charname") and not c.get("keep")]
+    kept = {c["char"] for c in cases if c.get("keep")}           # a case that goes on with the character of an earlier run
+    sql(e, db, "DELETE FROM players WHERE name IN (%s);" % ", ".join("'%s'" % n for n in [n for n in names if n not in kept] + renamed + ["''"]))
     tokens = {}
     for c in cases:   # one at a time: each has its own level and class
         _rows, logins = make_bots(e, db, [(c["index"], c.get("ground", "starter_west"))], level=c["level"], vocs=[c["voc"]] * 4)
         tokens[c["char"]] = logins[0][1]
         if c.get("charname"):   # a letters-only name (the engine refuses names with digits on house lists)
-            sql(e, db, "UPDATE players SET name = '%s' WHERE name = '%s';" % (c["charname"], c["char"]))
+            if c.get("keep"):   # the earlier run's character, still there: drop the fresh copy, keep the old one
+                sql(e, db, "DELETE FROM players WHERE name = '%s' AND EXISTS (SELECT 1 FROM (SELECT id FROM players WHERE name = '%s') k);"
+                    % (c["char"], c["charname"]))
+            else:
+                sql(e, db, "UPDATE players SET name = '%s' WHERE name = '%s';" % (c["charname"], c["char"]))
             names[names.index(c["char"])] = c["charname"]
             tokens[c["charname"]] = tokens.pop(c["char"])
             c["char"] = c["charname"]
@@ -1215,7 +1273,7 @@ async def review_test(only=None):
     srv.poll_log()
     seen = {}
     for _t, line in srv.lines:
-        m = re.search(r"\[LOADTEST\] rv (\w+) (Loadbot \d+|Housing Guest)(.*)", line)
+        m = re.search(r"\[LOADTEST\] rv (\w+) (Loadbot \d+|Housing Guest|Housing Keeper)(.*)", line)
         if m:
             kv = {k: (int(v) if re.fullmatch(r"-?\d+", v) else v) for k, v in re.findall(r"(\w+)=(\S+)", m.group(3))}
             seen.setdefault(m.group(2), []).append((m.group(1), kv))

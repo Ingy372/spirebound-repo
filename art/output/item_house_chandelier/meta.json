@@ -6,7 +6,8 @@
   "chain",
   "boss",
   "candle",
-  "flame"
+  "flame",
+  "halo"
  ],
  "palette": "item_house_chandelier",
  "walk_frames": 4,
@@ -39,10 +40,11 @@
  "depth_range": 3.0,
  "rules": {
   "weight": {
-   "flame": 3.5,
-   "candle": 2.0,
+   "flame": 4.0,
+   "halo": 2.5,
+   "candle": 2.5,
    "boss": 2.5,
-   "chain": 2.0
+   "chain": 1.5
   },
   "thin": {
    "flame": 2,
@@ -50,7 +52,8 @@
    "candle": 2
   },
   "no_outline": [
-   "flame"
+   "flame",
+   "halo"
   ],
   "selout": [
    "iron"

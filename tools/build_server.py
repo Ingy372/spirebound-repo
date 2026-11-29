@@ -154,6 +154,10 @@ def patch_core(build: Path) -> None:
             return (f'<item id="{item_id}" article="a" name="{name}" plural="{plural}">'
                     f'\n\t\t<attribute key="description" value="{desc}"/>' + body)
         text, n = re.subn(r'(<item id="%s"[^>]*>)(.*?</item>)' % item_id, fix, text, count=1, flags=re.S)
+        if n != 1 and r.get("add"):     # a Tibia item with no entry of its own (the custom house set's spare items)
+            entry = (f'\t<item id="{item_id}" article="a" name="{r["name"]}" plural="{r["plural"]}">\n'
+                     f'\t\t<attribute key="description" value="{r["description"]}"/>\n\t</item>\n')
+            text, n = re.subn(r"(</items>)", lambda m: entry + m.group(1), text, count=1)
         if n != 1:
             raise SystemExit(f"item {item_id} to rename is missing from items.xml")
     # where each Floor 1 material drops (tools/gen_material_sources.py -> data/item_descriptions.json)

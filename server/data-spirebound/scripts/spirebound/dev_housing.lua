@@ -24,6 +24,7 @@
 --   /hs drop <hid>                a rope on a free tile of house <hid> (a non-shop item), saved
 --   /hs tile <hid>                is that rope still there?
 --   /hs seasonnext                the season number +1 (as /season end does)
+--   /hs goto <npc> | count <id> | hand <id> | keeper <hid> | nearfix <hid> <i> | look x y z id | save
 if os.getenv("SPIRE_LOADTEST") ~= "1" then
 	return
 end
@@ -104,6 +105,16 @@ function hs.onSay(player, words, param)
 			local h = e.kind == "house" and SpirePaid.findHouse(e.house)
 			if h and (SpirePaid.record(e.house) or h:getOwnerGuid() ~= 0) then
 				SpirePaid.release(e.house, "test reset")
+			end
+		end
+		if cmd == "resetall" then -- the manor's guest houses back to kept, no tenants
+			for n, hid in ipairs(SpireGuest.HOUSES) do
+				kv.scoped(SpireGuest.STORE):remove(tostring(n))
+				local gh = House(hid)
+				if gh then
+					gh:setAccessList(GUEST_LIST, "")
+					gh:setHouseOwner(0)
+				end
 			end
 		end
 		local a = SpirePaid.accountKv(acc)
@@ -306,6 +317,82 @@ function hs.onSay(player, words, param)
 		s:set(rest, (s:get(rest) or 0) + 1)
 		player:kv():scoped("spirebound-bosslock"):remove("1")
 		out("hssigil", player, { n = s:get(rest) })
+	elseif cmd == "goto" then -- stand beside an NPC (by name)
+		local npc = Npc(rest)
+		if npc then
+			local q = npc:getPosition()
+			player:teleportTo(Position(q.x, q.y + 1, q.z), true)
+		end
+		out("hsgoto", player, { found = npc and 1 or 0 })
+	elseif cmd == "count" then -- how many of an item the character carries
+		out("hscount", player, { id = tonumber(args[1]), n = player:getItemCount(tonumber(args[1])) })
+	elseif cmd == "hand" then -- an item in the left hand (to throw it with a real move packet)
+		local old = player:getSlotItem(CONST_SLOT_RIGHT)
+		if old then
+			old:remove()
+		end
+		local it = Game.createItem(tonumber(args[1]), 1)
+		local rv = it and player:addItemEx(it, false, CONST_SLOT_RIGHT, FLAG_NOLIMIT)
+		out("hshand", player, { ok = rv == RETURNVALUE_NOERROR and 1 or 0, rv = tostring(rv), slot = tostring(CONST_SLOT_RIGHT), made = it and 1 or 0 })
+	elseif cmd == "keeper" then -- gold house <hid> belongs to Climber (a character the test never deletes); this one is its guest
+		local h = house(args[1])
+		local q = db.storeQuery("SELECT `id` FROM `players` WHERE `name` = 'Climber'")
+		local guid = q and Result.getNumber(q, "id") or 0
+		if q then
+			Result.free(q)
+		end
+		h:setHouseOwner(guid)
+		h:setAccessList(GUEST_LIST, player:getName())
+		db.query("UPDATE `players` SET `balance` = 1000000 WHERE `id` = " .. guid) -- the owner can pay the rent
+		out("hskeeper", player, { owner = guid, invited = h:isInvited(player) and 1 or 0 })
+	elseif cmd == "nearfix" then -- stand next to fixture tile <i> (0-based) of house <hid>
+		local info = SpirePortals.info(tonumber(args[1]))
+		local f = (info.fixtures or {})[(tonumber(args[2]) or 0) + 1]
+		local done = 0
+		for _, d in ipairs({ { 0, 1 }, { 1, 0 }, { -1, 0 }, { 0, -1 }, { 1, 1 }, { -1, 1 }, { 1, -1 }, { -1, -1 } }) do
+			local q = Position(f[1] + d[1], f[2] + d[2], f[3])
+			local tt = Tile(q)
+			if done == 0 and tt and tt:isWalkable() and not tt:getTopCreature() then
+				player:teleportTo(q, true)
+				done = 1
+			end
+		end
+		out("hsnearfix", player, { ok = done, fx = f[1], fy = f[2] })
+	elseif cmd == "look" then -- how many of an item lie on a tile: /hs look x y z id
+		local tt = Tile(Position(tonumber(args[1]), tonumber(args[2]), tonumber(args[3])))
+		local n = 0
+		for _, it in ipairs(tt and tt:getItems() or {}) do
+			if it:getId() == tonumber(args[4]) then
+				n = n + it:getCount()
+			end
+		end
+		out("hslook", player, { n = n, x = tonumber(args[1]), y = tonumber(args[2]) })
+	elseif cmd == "bag" then -- gold coins in the backpack (NPC shops take what is carried)
+		if not player:getSlotItem(CONST_SLOT_BACKPACK) then
+			local bp = Game.createItem(2854, 1)
+			player:addItemEx(bp, false, CONST_SLOT_BACKPACK, FLAG_NOLIMIT)
+		end
+		player:addMoney(tonumber(args[1]) or 0)
+		out("hsbag", player, { bag = player:getMoney() })
+	elseif cmd == "npcbuy" then -- buy through the NPC's own sale (the shop's money and weight checks): /hs npcbuy <id> <npc name>
+		local npc = Npc(table.concat(args, " ", 2))
+		local before = player:getItemCount(tonumber(args[1]))
+		if npc then
+			npc:sellItem(player, tonumber(args[1]), 1, 0, 0, false, false)
+		end
+		out("hsnpcbuy", player, { id = tonumber(args[1]), got = player:getItemCount(tonumber(args[1])) - before, bag = player:getMoney() })
+	elseif cmd == "spawn" then -- an item on a tile: /hs spawn x y z id (what is already lying there stays)
+		local it = Game.createItem(tonumber(args[4]), 1, Position(tonumber(args[1]), tonumber(args[2]), tonumber(args[3])))
+		local tt = Tile(Position(tonumber(args[1]), tonumber(args[2]), tonumber(args[3])))
+		out("hsspawn", player, { ok = it and 1 or 0, stack = it and tt and tt:getThingIndex(it) or -1 })
+	elseif cmd == "state" then -- money, capacity, the hand, position
+		local left = player:getSlotItem(CONST_SLOT_RIGHT)
+		local p = player:getPosition()
+		out("hsstate", player, { bag = player:getMoney(), bank = player:getBankBalance(), cap = player:getFreeCapacity(),
+			hand = left and left:getId() or 0, x = p.x, y = p.y, z = p.z })
+	elseif cmd == "save" then
+		SpireSave.now("housing test")
+		out("hssave", player, { fixtures = SpireFixtureItems.save() })
 	elseif cmd == "seasonnext" then
 		local s = kv.scoped("spirebound-season")
 		s:set("number", SpireSeason.current() + 1)

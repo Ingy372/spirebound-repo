@@ -245,6 +245,23 @@ def reskin_object(msg: bytes, sprite: int) -> bytes:
     return rebuild(msg, lambda num, wt, v: rebuild(v, group_fn) if num == 2 else None)
 
 
+def reskin_object_anim(msg: bytes, first: int, frames: int, ms: int) -> bytes:
+    """An item drawn with our moving picture (the house set's fire, candles, bird; ITEM_RULES I13): its frame group
+    gets `frames` sprites first, first+1, ... and an endless animation of `ms` per frame, out of step from item to item."""
+    anim = field(2, 0) + field(3, 1) + field(4, 0)                       # not synchronised, random start, loops forever
+    for _ in range(frames):
+        anim += field(6, field(1, ms) + field(2, ms))
+    info = field(1, 1) + field(2, 1) + field(3, 1) + field(4, 1)
+    for k in range(frames):
+        info += field(5, first + k)
+    info += field(6, anim) + field(7, 64)
+
+    def group_fn(num, wt, v):
+        return info if num == 3 else None
+
+    return rebuild(msg, lambda num, wt, v: rebuild(v, group_fn) if num == 2 else None)
+
+
 def manifest() -> dict:
     return json.loads((GAME / "effects.json").read_text())
 
@@ -316,8 +333,11 @@ def install_client(client: Path) -> None:
         (things / name).write_bytes((HOUSESET / sh["file"]).read_bytes())
         catalog.append({"type": "sprite", "file": name, "spritetype": 3, "firstspriteid": sid + 36 * i,
                         "lastspriteid": sid + 36 * i + sh["count"] - 1, "area": 0})
+    item_anim = {}
     for piece in hs.get("pieces", []):
-        if piece.get("item"):
+        if piece.get("item") and piece.get("frames", 1) > 1:
+            item_anim[int(piece["item"])] = (sid + piece["sprite"], piece["frames"], piece.get("frame_ms", 180))
+        elif piece.get("item"):
             item_sprite[int(piece["item"])] = sid + piece["sprite"]
     sid += 36 * len(hs.get("sheets", []))
     for old in things.glob(SHEET_PREFIX + "*"):
@@ -328,11 +348,13 @@ def install_client(client: Path) -> None:
     data = strip_effects((things / original).read_bytes(), ids)
     data = strip_outfits(data, {c["new_look"] for c in people})
     check_new_ids(data, people)
-    if creature_first or item_sprite:             # our approved creatures in place of the placeholder looks
+    if creature_first or item_sprite or item_anim:   # our approved creatures in place of the placeholder looks
         out = bytearray()
         for num, wt, v, raw in top_fields(data):
             look = next((x for n, w, x, _ in top_fields(v) if n == 1), None) if num in (1, 2) else None
-            if num == 1:
+            if num == 1 and look in item_anim:
+                out += field(1, reskin_object_anim(v, *item_anim[look]))
+            elif num == 1:
                 out += field(1, reskin_object(v, item_sprite[look])) if look in item_sprite else raw
             elif look in creature_first and sprite_counts(v) == [4, 32]:
                 out += field(2, reskin_outfit(v, creature_first[look]))

@@ -8,8 +8,10 @@ Identity (art/QUADRUPED_RULES.md step 1):
              the tip; both show from every direction (rule 8).
   Attitude:  unhurried: head a little up, short soft steps, tail up: a cat at home, not a hunter.
 
-Detail (art/DETAIL_RULES.md): round head, short muzzle, whisker pads, green eyes, small upright ears, stripes in two
-widths, the white bib.
+Detail (art/DETAIL_RULES.md, refinement pass 2026-11-28): (1) a cat: round head, short muzzle with whisker pads, small
+set-in green eyes, upright ears with pink insides, a long ringed tail, white bib and paws; (4) a mouth line under the
+muzzle; (5) marks in three sizes: back stripes and tail rings (big), the white bib (medium), the forehead "M" (small);
+(6) a house cat stands about a third of a wolf's height, its tail as long as its body; (7) the collar is the rim.
 Look-alike: Tibia's cat; ours is a ginger tabby with a belled collar and the tail-up walk.
 """
 from __future__ import annotations
@@ -24,17 +26,17 @@ PALETTE = "house_cat"
 HEIGHT_SHEAR = 0.30
 LEAN = 10.0
 REFERENCE = None
-SIZE = 1.05
+SIZE = 1.35                    # refined 2026-11-28: the first pass was too small to read (a cat is about two thirds of a wolf)
 GROUND_STRETCH = 1.25
 AUTO_PLACE = (1, 1)
 SIGNATURE = ["collar"]           # the bell is a detail under the chin; the collar shows from every side
 CHECK = {"eye": 1}
 
-PARTS = Q.PARTS + ["stripe", "pad", "collar", "bell", "bib"]
+PARTS = Q.PARTS + ["stripe", "pad", "collar", "bell", "bib", "ring", "mark", "line", "earin"]
 PIXEL_RULES = Q.pixel_rules(
-    weight={"stripe": 2.2, "pad": 1.6, "collar": 3.5, "bell": 5.0, "bib": 2.0, "eye": 9.0},
-    thin={"stripe": 2, "collar": 2, "bell": 2, "eye": 2},
-    soft=[["body", "stripe", "belly"], ["head", "pad", "eye"], ["tail_base", "tail_tip"]],
+    weight={"stripe": 2.2, "pad": 1.6, "collar": 3.5, "bell": 5.0, "bib": 2.0, "eye": 9.0, "ring": 2.4, "mark": 3.0, "line": 3.0, "earin": 2.5},
+    thin={"stripe": 2, "collar": 2, "bell": 2, "eye": 2, "ring": 2, "mark": 2, "line": 2, "earin": 2},
+    soft=[["body", "stripe", "belly", "bib"], ["head", "pad", "eye", "mark", "line"], ["tail_base", "tail_tip", "ring"], ["ear", "earin"]],
     texture={"body": [0.7, 0.2], "head": [0.5, 0.12]},
     selout=["body"],
 )
@@ -56,6 +58,7 @@ SPEC = Q.spec(
     tail_len=0.300, tail_r=(0.024, 0.018), tail_raise=1.35, tail_curl=0.30, tail_split=0.82,   # straight up, curled tip
 )
 STRIPES = [(0.08, 0.0), (0.03, 0.0), (-0.02, 0.0), (-0.07, 0.0), (-0.12, 0.0)]
+RINGS = 4
 
 
 def build(model_cls, facing):
@@ -67,6 +70,12 @@ def build(model_cls, facing):
     m.ellipsoid("collar", "collar", radii=(0.050, 0.086, 0.030), segments=14, rings=6)
     m.ellipsoid("bell", "bell", radii=(0.022, 0.022, 0.022), segments=10, rings=8)
     m.ellipsoid("bib", "bib", radii=(0.040, 0.050, 0.050), segments=10, rings=8)
+    for i in range(RINGS):
+        m.ellipsoid(f"ring{i}", "ring", radii=(0.016, 0.026, 0.026), segments=10, rings=6)
+    for k in ("l", "r"):
+        m.capsule(f"mark_{k}", "mark", segments=6)
+        m.cone(f"earin_{k}", "earin", segments=5)
+    m.capsule("line", "line", segments=6)
     return m
 
 
@@ -83,6 +92,18 @@ def pose(m, t):
     m.objects["collar"].location = neck + Vector((0, 0, 0.022))
     m.objects["bell"].location = neck + Vector((0.050, 0, -0.030))
     m.objects["bib"].location = chest + Vector((0.060, 0, -0.010))
+    pts = m.objects["tail_a"].data.splines[0].points            # tail rings, as on the Ridge Cat
+    n = len(pts)
+    for i in range(RINGS):
+        co = pts[int(n * (0.30 + 0.15 * i))].co
+        m.objects[f"ring{i}"].location = Vector((co[0], co[1], co[2] + 0.004))
+    for sign, k in ((1, "l"), (-1, "r")):                         # the forehead "M" and the pink inside of each ear
+        m.put_segment(f"mark_{k}", head + Vector((0.040, 0.004 * sign, s["head_r"][2] * 0.85)),
+                      head + Vector((0.000, 0.028 * sign, s["head_r"][2] * 0.95)), 0.007)
+        r1 = s["ear_tip"]
+        ear = head + Vector((r1[0] + 0.006, r1[1] * sign * 0.9, r1[2] * 0.75))
+        m.put_segment(f"earin_{k}", ear - Vector((0, 0, 0.030)), ear + Vector((0, 0, 0.020)), 0.014, 0.0)
+    m.put_segment("line", tip + Vector((-0.010, 0.014, -0.022)), tip + Vector((-0.010, -0.014, -0.022)), 0.006)
 
 
 def assign_depth_parts(m, depth_of):

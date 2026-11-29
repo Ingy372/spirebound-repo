@@ -454,25 +454,22 @@ def build(m, tx, ty, Z, claim, hid=1):
     mx0, my0 = R(*P.MANOR_AT)
     manor.build(m, mx0, my0, Z)
     dx_, dy_ = P.MANOR_AT[0] + 11, P.MANOR_AT[1]          # the manor's front door
-    paint(dx_ - 1, gy0 + 1, 3, dy_ - gy0 - 1, MARBLE)     # the forecourt: gate to door
-    paint(dx_ - 6, gy0 + 1, 13, 1, MARBLE)
-    lamps([(dx_ - 5, gy0 + 2), (dx_ + 5, gy0 + 2)])
-    for px in (dx_ - 3, dx_ + 3):
-        S.prop(m, *R(px, gy0 + 2), Z, POTS[px % 2])
-    for px, py in ((gx0 + 2, gy0 + 1), (gx0 + gw0 - 3, gy0 + 1)):   # a tree each side of the forecourt
+    paint(dx_ - 1, gy0 + 1, 3, dy_ - gy0 - 1, MARBLE)     # the manor's own doorstep
+    ax = P.MANOR_AXIS                                     # HB15: the entrance, symmetric about the gate's axis
+    paint(dx_ - 1, gy0 + 1, ax - dx_ + 2, 1, MARBLE)      # the walk from the axis to the manor's door
+    paint(ax - 1, gy0, 3, 1, MARBLE)                      # Manor Walk's last row, round the statue on the axis
+    for px, py in ((gx0 + 2, gy0 + 2), (gx0 + 2, gy0 + gh0 - 3)):   # trees in the west corners of the grounds
         S.prop(m, *R(px, py), Z, rng.choice(S.TREES_BROAD[:3]))
-    sgx, sgy, sgw, sgh = P.SPIRE_GARDENS                 # a public garden beside the way to the manor's gate
-    paint(sgx, sgy, sgw, sgh, 4526)
+    sgx, sgy, sgw, sgh = P.SPIRE_GARDENS                 # what is left of the public garden, east of the forecourt
+    paint(106, sgy, sgx + sgw - 106, sgh, 4526)
     paint(*P.STREETS["Manor Walk"][0], MARBLE)
-    garden_pond(m, R, Z, (103, 56), 3, 2, None, rng)
-    for px, py in ((89, 53), (90, 59), (95, 53), (107, 59), (94, 59), (107, 53)):
-        if free(px, py) and px > 98:
+    for px, py in ((107, 53), (107, 59)):
+        if free(px, py):
             S.prop(m, *R(px, py), Z, TREE)
-    for px, py in ((92, 56), (100, 53), (100, 59)):
-        if free(px, py) and px > 98:
-            S.prop(m, *R(px, py), Z, BENCH)
-    S.sprinkle(m, *R(99, sgy), sgx + sgw - 99, sgh, Z, S.FLOWERS, 0.1, seed=62)
-    m.sign(*R(87, 51), Z, "Spire Gardens. Manor Walk leads to the gate of Spire Manor.")
+    garden_pond(m, R, Z, (103, 67), 3, 2, None, rng)      # the pond, now in the manor's own garden (the east annex)
+    for px, py in ((100, 63), (106, 63), (100, 71), (106, 71)):
+        S.prop(m, *R(px, py), Z, TREE)
+    m.put(*R(103, 63), Z, BENCH)
 
     # ---------------------------------------------------------------- yards and green places
     c = P.COACH_YARD
@@ -555,16 +552,18 @@ def build(m, tx, ty, Z, claim, hid=1):
                         banker=P.MANSION_BANKER if grand else None)
     m.sign(*R(*P.MANOR_GATE_SIGN), Z, "Spire Manor. For sale in the Spire Shop (!shop). Say !tour at the door to look inside.")
     # HB11: the manor's two guest houses (maps/estates.py), and the paths to their doors
-    for ghid, name, (lx, ly), style, gw, gh in P.GUEST_HOUSES:
-        claim(name, *R(lx, ly), gw, gh)
-        estates.guest_house(m, ghid, name, *R(lx, ly), Z, style, gw, gh)
-    for x in range(87, 88):
-        m.ground[(tx + x, ty + 57, Z)] = 416
-    for x in range(87, 100):
-        if (tx + x, ty + 63, Z) not in m.items:
-            m.ground[(tx + x, ty + 63, Z)] = 416
-    for y in range(61, 67):
-        m.ground[(tx + 99, ty + y, Z)] = 416
+    for ghid, name, (lx, ly), style, side in P.GUEST_HOUSES:
+        claim(name, *R(lx, ly), estates.GUEST_W, estates.GUEST_H)
+        estates.guest_house(m, ghid, name, *R(lx, ly), Z, style, side)
+    ax = P.MANOR_AXIS                                     # the forecourt, mirrored about the axis
+    m.put(*R(ax, 62), Z, estates._set()["house_statue"])  # the Keeper's statue on the axis; the path parts round it
+    for d in range(3, 8):                                 # matching flower beds either side of the fountain
+        for px in (ax - d, ax + d):
+            m.put(*R(px, 62), Z, S.FLOWERS[d % len(S.FLOWERS)])
+    for px in (ax - 2, ax + 2):                           # lamps by the fountain and at the gate, in pairs
+        m.put(*R(px, 61), Z, estates.LAMP_POST)
+    for px in (ax - 3, ax + 3):
+        m.put(*R(px, 51), Z, estates.LAMP_POST)
     m.points["manor_gate_sign"] = R(*P.MANOR_GATE_SIGN) + (Z,)
 
     # ---------------------------------------------------------------- round the Hearth: the fountain, benches, lamps

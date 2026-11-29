@@ -137,8 +137,12 @@ class Fitter:
             self.keep |= {(gx, gy, z)} | {(gx + dx, gy + dy, z) for dx, dy in d}
 
     def free(self, x, y, z):
+        """Nothing stands here yet (a rug or a floor border is not in the way: furniture stands on it)."""
         p = (x, y, z)
-        return p in self.m.ground and not self.m.items.get(p) and p not in self.keep and self.m.house.get(p) == self.hid
+        its = self.m.items.get(p)
+        if its and not all(i in _floorlike() for i, _a in its):
+            return False
+        return p in self.m.ground and p not in self.keep and self.m.house.get(p) == self.hid
 
     def put_abs(self, x, y, z, iid, attrs=b"", tall=False):
         spots = [(x, y)] + ([(x, y + 1)] if tall else [])
@@ -316,6 +320,88 @@ def _dummy(f, z, rooms):
     return None
 
 
+# ---------------------------------------------------------------- the first custom house set on the map (housing design 8)
+def _set():
+    import make_house_set as HS
+    return HS.SPARE
+
+
+_FLOORLIKE = None
+
+
+def _floorlike():
+    """The rug and border pieces: furniture may stand on them."""
+    global _FLOORLIKE
+    if _FLOORLIKE is None:
+        _FLOORLIKE = {v for k, v in _set().items() if k.startswith(("rug_", "floor_parquet_border_"))}
+    return _FLOORLIKE
+
+
+def lay_rug(m, rect, z, way):
+    """A Spire rug of nine pieces over the absolute rect (x0, y0, x1, y1), under whatever stands there (HOUSE_SET H3)."""
+    sp = _set()
+    x0, y0, x1, y1 = rect
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            n = ("n" if y == y0 else "s" if y == y1 else "") + ("w" if x == x0 else "e" if x == x1 else "")
+            if (x, y, z) in m.ground:
+                m.items.setdefault((x, y, z), []).insert(0, (sp[f"rug_{way}_{n or 'c'}"], b""))
+
+
+def lay_floor(m, rect, z, base, border=True):
+    """A custom floor over the absolute rect; the parquet gets its dark border round the edge."""
+    sp = _set()
+    x0, y0, x1, y1 = rect
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            if (x, y, z) not in m.ground:
+                continue
+            m.ground[(x, y, z)] = sp[base]
+            side = ("n" if y == y0 else "s" if y == y1 else "") + ("w" if x == x0 else "e" if x == x1 else "")
+            if border and side:
+                m.items.setdefault((x, y, z), []).insert(0, (sp[f"floor_parquet_border_{side}"], b""))
+
+
+def _abs(f, rect):
+    xs = [f.P(rect[0], 0)[0], f.P(rect[2], 0)[0]]
+    return min(xs), f.y0 + rect[1], max(xs), f.y0 + rect[3]
+
+
+def dress_floor(m, f, z, grade, rooms):
+    """Before the furniture: the parquet (town and grand estates), the rug, and the hearth against the hall's north wall."""
+    sp = _set()
+    way = {"estate_garden": "garden", "estate_town": "town", "estate_grand": "grand"}[grade]
+    hall = _abs(f, rooms["hall"])
+    if grade != "estate_garden":
+        lay_floor(m, hall, z, "floor_parquet")
+    w, h = hall[2] - hall[0] + 1, hall[3] - hall[1] + 1
+    rw, rh = min(4, w - 2), min(3, h - 2)
+    if rw >= 2 and rh >= 2:
+        rx, ry = hall[0] + (w - rw) // 2, hall[3] - rh            # the rug in the hall's lower half
+        lay_rug(m, (rx, ry, rx + rw - 1, ry + rh - 1), z, way)
+    for x in range(hall[0] + 2, hall[2] + 1):                      # the hearth against the hall's north wall
+        if f.put_abs(x, hall[1], z, sp["house_hearth"]):
+            f.keep |= {(x - 1, hall[1], z), (x, hall[1] + 1, z), (x - 1, hall[1] + 1, z)}   # its left half and hearthstone
+            break
+
+
+def dress_set(m, f, z, grade, rooms, door, side, cat=None):
+    """Place the set in a paid house by grade: garden estates a hearth, a green rug and a house plate; town estates add
+    the parquet with its border, a chandelier and a red rug; the grand estate a blue rug, the songbird and the cat."""
+    sp = _set()
+    hall = _abs(f, rooms["hall"])
+    if grade != "estate_garden":                                   # the chandelier over the hall's middle
+        m.put((hall[0] + hall[2]) // 2, hall[1] + 2, z, sp["house_chandelier"])
+    if grade == "estate_grand":
+        for x, y in [(hall[2], yy) for yy in range(hall[1] + 1, hall[3])]:
+            if f.put_abs(x, y, z, sp["house_songbird"]):
+                break
+        if cat:
+            m.npcs.append((cat, ((hall[0] + hall[2]) // 2, hall[3] - 1, z)))
+    dx, dy, dz = door                                              # the house plate on the wall beside the front door
+    m.put(dx, dy - 1, dz, sp["house_plate"])
+
+
 def estate(m, hid, name, x0, y0, z, side, style, grade, plan, floor_no=1):
     """A paid house built from PLANS[plan] with its front door on `side` ("w" or "e"). Returns the door position."""
     g, P = GRADES[grade], PLANS[plan]
@@ -332,6 +418,8 @@ def estate(m, hid, name, x0, y0, z, side, style, grade, plan, floor_no=1):
         zz = z - k
         f.walls(st["walls"], zz, style)
         ctx["ground"] = k == 0
+        if k == 0:
+            dress_floor(m, f, zz, grade, st["rooms"])
         for role in ("portals", "trophy", "kitchen", "hall", "bedroom", "bedroom2", "study", "lounge"):
             if role in st["rooms"]:
                 _furnish(f, zz, role, st["rooms"][role], ctx)
@@ -351,18 +439,26 @@ def estate(m, hid, name, x0, y0, z, side, style, grade, plan, floor_no=1):
                    "a Boss Sigil), Open House for 4 hours a day. Say !house inside for the list.")
             f.keep.add((ax, ay, z))
             break
+    dress_set(m, f, z, grade, P["storeys"][0]["rooms"], m.houses[hid]["door"], side,
+              cat="Saffron" if grade == "estate_grand" else None)
     f.take_fixtures_out()
     tour = None
     hx0, hy0, hx1, hy1 = hall
     for c in [(x, y) for y in range(hy0, hy1 + 1) for x in range(hx0, hx1 + 1)]:
         ax, ay = f.P(*c)
         p = (ax, ay, z)
-        if p in m.ground and not m.items.get(p) and m.house.get(p) == hid and p not in f.keep:
+        its = m.items.get(p) or []
+        if p in m.ground and all(i in _floorlike() for i, _a in its) and m.house.get(p) == hid and p not in f.keep:
             tour = p
             break
+    if tour is None:                                    # a full hall: any open tile of the house on the ground storey
+        for p, v in sorted(m.house.items()):
+            if v == hid and p[2] == z and all(i in _floorlike() for i, _a in m.items.get(p, [])) and p not in f.keep:
+                tour = p
+                break
     if len(ctx.get("pads", [])) < g["portals"]:
         raise ValueError(f"{name}: only {len(ctx.get('pads', []))} of {g['portals']} portal pads fit")
-    m.house_info[hid] = dict(tier=grade, portals=ctx["pads"], tour=tour, floor=floor_no, door=m.houses[hid]["door"])
+    m.house_info[hid] = dict(tier=grade, portals=ctx["pads"], tour=tour, floor=floor_no, door=m.houses[hid]["door"], fixtures=f.fixed)
     return m.houses[hid]["door"]
 
 
@@ -398,6 +494,10 @@ def front_garden(m, x0, y0, w, h, z, side, depth, rng, fountain=False):
     if fountain and well in inner:
         m.put(well[0], well[1], z, FOUNTAIN)
         inner.remove(well)
+        keeper = (lane_x + 2 * step, y0 + h - 3)                   # the grand estate's garden: the Keeper's statue
+        if keeper in inner:
+            m.put(keeper[0], keeper[1], z, _set()["house_statue"])
+            inner.remove(keeper)
     if tree in inner:
         m.put(tree[0], tree[1], z, rng.choice(S.TREES_BROAD[:3]))
     for (x, y) in inner:
@@ -425,6 +525,7 @@ def quarter(m, x0, y0, w, h, z, estates, rng):
         estate(m, hid, name, hx, hy, z, side, style, grade, plan)
         depth = (hx - (lane_x + 3)) if side == "w" else (lane_x - (hx + P["w"]))
         front_garden(m, hx, hy, P["w"], P["h"], z, side, depth, rng, fountain=grade == "estate_grand")
+    _quarter_green(m, x0, y0, w, h, z, lane_x, rng)
     plaque = (lane_x - 1, y0 + 1)
     m.sign(plaque[0], plaque[1], z, "The Estates of Hearthgate")
     m.points["estates_plaque"] = (plaque[0], plaque[1], z)
@@ -432,6 +533,35 @@ def quarter(m, x0, y0, w, h, z, estates, rng):
     for lvl in (z, z - 1, z - 2):
         m.zone("town", x0, y0, w, h, lvl)
     return lane_x + 1, y0
+
+
+def _quarter_green(m, x0, y0, w, h, z, lane_x, rng):
+    """HB16: the quarter's lawn dressed: a paved square with a fountain, benches and lamps at the lane's south end, and
+    trees along the inside of the wall wherever nothing stands within a tile (CLAUDE.md clutter rules)."""
+    sq_y = y0 + h - 3                                       # the last two rows before the south wall
+    for yy in (sq_y, sq_y + 1):
+        for xx in range(lane_x - 4, lane_x + 7):
+            if (xx, yy, z) in m.ground and not m.items.get((xx, yy, z)):
+                m.ground[(xx, yy, z)] = FLAGSTONE
+                m.road_tiles.add((xx, yy, z))
+    m.put(lane_x + 1, sq_y, z, FOUNTAIN)
+    for xx in (lane_x - 3, lane_x + 5):
+        m.put(xx, sq_y + 1, z, BENCH)
+    for xx in (lane_x - 4, lane_x + 6):
+        m.put(xx, sq_y, z, LAMP_POST)
+
+    def clear_round(xx, yy):
+        for a in (-1, 0, 1):
+            for b in (-1, 0, 1):
+                p = (xx + a, yy + b, z)
+                if p in m.house or m.items.get(p) or p in m.road_tiles or m.ground.get(p) in (FLAGSTONE, 870):
+                    return False
+        return True
+    spots = [(x0 + 2, yy) for yy in range(y0 + 3, y0 + h - 3, 4)] + [(x0 + w - 3, yy) for yy in range(y0 + 3, y0 + h - 3, 4)]
+    spots += [(xx, y0 + h - 3) for xx in range(x0 + 3, x0 + w - 3, 4)]
+    for xx, yy in spots:
+        if clear_round(xx, yy):
+            m.put(xx, yy, z, rng.choice(S.TREES_BROAD[:3]))
 
 
 def mansion(m, hid, name, x0, y0, z, style, rent, plan, grand=False, banker=None, floor_no=1):
@@ -464,17 +594,21 @@ def mansion(m, hid, name, x0, y0, z, style, rent, plan, grand=False, banker=None
             f.first([(ox1, oy0), (ox0, oy0)], zz, CHEST)
             f.first([(ox0, oy1), (ox1, oy1)], zz, POT_A)
             f.first([(ox1, oy1)], zz, POT_B)
-        elif "office" in rooms:
-            _furnish(f, zz, "study", rooms["office"], ctx)
         if k == 0 and "hall" in rooms:
             for c in _edge(rooms["hall"])[1:]:
                 ax, ay = f.P(*c)
                 if f.put_abs(ax, ay, zz, PAD, PAD_ATTR):
                     pads = [(ax, ay, zz)]
                     break
-        for role in ("hall", "dining", "lounge", "bedroom", "bedroom2", "study"):
+        # housing design 10 (Jay, 2026-11-28: "the only ones you have to pre-furnish are the estates and manor"): a gold
+        # mansion keeps its rooms, its beds, the portal, the dummy, the oven and the banker's office; the owner decorates
+        for role in ("bedroom", "bedroom2"):
             if role in rooms:
-                _furnish(f, zz, role, rooms[role], ctx)
+                rx0, ry0, rx1, ry1 = rooms[role]
+                for i in range(1 if role == "bedroom" else 2):
+                    f.first([(x, ry0) for x in range(rx0 + 1 + 2 * i, rx1)], zz, BED, tall=True)
+        if "dining" in rooms:
+            _oven(f, zz, [c for c in _edge(rooms["dining"]) if c[1] == rooms["dining"][1]])
         if k == 0:
             _dummy(f, zz, rooms)
     f.take_fixtures_out()
@@ -482,29 +616,38 @@ def mansion(m, hid, name, x0, y0, z, style, rent, plan, grand=False, banker=None
     return m.houses[hid]["door"]
 
 
-def guest_house(m, hid, name, x0, y0, z, style, w, h):
-    """One of Spire Manor's two guest houses (housing design 9): a small furnished house inside the manor's walls with a
-    hall (table, oven, one blue portal) and a bedroom at the back; the door on its west wall. The manor's owner keeps it
-    or lets it for gold (scripts/spirebound/guest_houses.lua)."""
-    m.house_building(hid, name, x0, y0, w, h, z, town=1, rent=0, door_side="w", style=style, floor="wood")
-    f = Fitter(m, hid, x0, y0, w, h, z, False)
-    split = w - 4
-    f.walls([("v", split, 1, h - 2, (h // 2 + 1,))], z, style)
-    hall, bed = (1, 1, split - 1, h - 2), (split + 1, 1, w - 2, h - 2)
+GUEST_W, GUEST_H = 7, 7
+
+
+def guest_house(m, hid, name, x0, y0, z, style, side):
+    """One of Spire Manor's two guest houses at its entrance (housing design 9-10): two storeys, a hall downstairs
+    (hearth oven, table, one blue portal) and a bedroom upstairs, its door facing the gate path (side "e" or "w"; the
+    two are mirror images). The manor's owner keeps it or lets it for gold (scripts/spirebound/guest_houses.lua)."""
+    w, h = GUEST_W, GUEST_H
+    mirror = side == "e"
+    sx = w - 3 if not mirror else 2                       # the stairs in the back corner, away from the door (one tile in)
+    m.house_building(hid, name, x0, y0, w, h, z, town=1, rent=0, door_side=side, style=style, floor="wood", storeys=2,
+                     stair_spots=[(x0 + sx, y0 + 2)])
+    f = Fitter(m, hid, x0, y0, w, h, z, mirror)
+    f.reserve_stairs([(w - 3, 2)], z)
+    hall, bed = (1, 1, w - 2, h - 2), (1, 1, w - 2, h - 2)
     ctx = {"portals": 1, "mailbox": None}
     pads = []
-    for c in [(x, y) for y in (h - 2, 1) for x in range(1, split)]:
+    for c in [(x, h - 2) for x in range(2, w - 2)]:
         ax, ay = f.P(*c)
-        if f.free(ax, ay - 1 if ay > y0 + 1 else ay + 1, z) and f.put_abs(ax, ay, z, PAD, PAD_ATTR):
+        if f.free(ax, ay - 1, z) and f.put_abs(ax, ay, z, PAD, PAD_ATTR):
             pads = [(ax, ay, z)]
+            f.keep.add((ax, ay - 1, z))
             break
-    _oven(f, z, _edge(hall))
-    _furnish(f, z, "bedroom", bed, ctx)
-    f.first([(split - 1, 2), (1, 2)], z, TABLE)
-    f.first([(split - 2, 2), (2, 2)], z, CHAIR_E)
+    _oven(f, z, [(1, 1), (2, 1)] + _edge(hall))
+    for y in (1, 2):                                      # a small table with two chairs by the back wall
+        f.first([(3, y)], z, TABLE)
+    f.first([(2, 1), (2, 2)], z, CHAIR_E)
+    f.first([(4, 1), (4, 2)], z, CHAIR_W)
     _lay_table(f, z, hall)
     _hang_room(f, z, hall, 0)
-    _hang_room(f, z, bed, 1)
+    _furnish(f, z - 1, "bedroom", bed, ctx)
+    _hang_room(f, z - 1, bed, 1)
     for c in _edge(hall):
         ax, ay = f.P(*c)
         if f.free(ax, ay, z):

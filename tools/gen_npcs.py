@@ -77,6 +77,15 @@ NPCS = {
         name="Banker Roswyn", desc="the banker of Crownhill Mansion", look=(136, 78, 94, 94, 115, 0),
         greet="Welcome to Crownhill, |PLAYERNAME|. The house keeps its own bank: your {balance}, {deposit}, {withdraw} and your account {vault}.",
         kind="bank", voices=["The house accounts are kept."]),
+    # the house cats of the first custom house set (art/HOUSE_SET.md, housing design 8): Highcrest Estate and Spire Manor
+    "house_cat_highcrest": dict(
+        name="Saffron", desc="a ginger house cat", look=(2353, 0, 0, 0, 0, 0),
+        greet="Mrrrow. (Saffron winds round your ankles, then strolls off to sit by the hearth.)",
+        voices=["Mrrp.", "Purrrr..."]),
+    "house_cat_manor": dict(
+        name="Marmalade", desc="a ginger house cat", look=(2353, 0, 0, 0, 0, 0),
+        greet="Mrrrow. (Marmalade blinks slowly at you: the highest honour a cat gives.)",
+        voices=["Mrrp.", "Purrrr..."]),
     "hearthgate_banker_branch": dict(
         name="Banker Ansel", desc="the banker of the north wall", look=(132, 115, 76, 35, 116, 0),
         greet="The north-wall branch of the bank, |PLAYERNAME|. Your {balance}, {deposit}, {withdraw} and your account {vault}, all here too.",
@@ -136,13 +145,29 @@ NPCS = {
         shop=[("bread", 3600, 4, None), ("ham", 3582, 8, 3), ("meat", 3577, 5, 2), ("cheese", 3607, 6, None)]),
     "hearthgate_housewright": dict(
         name="Housewright Orla", desc="the housewright", look=(128, 58, 68, 109, 115, 0),
-        greet="A house should do things, |PLAYERNAME|. Furniture kits, tapestries and an exercise dummy for your own training room: ask for a {trade}. Kits are built by using them on your house floor.",
-        voices=["Furniture kits! Make your house a home!"],
+        # housing design 10 (Jay, 2026-11-28: "there is a shop that sells house decor and its a big thing for players to
+        # decorate their house their own way"): gold houses come bare, so Orla sells a wide range for gold. Ordinary Tibia
+        # furniture keeps its Tibia names.
+        greet="A house should feel like yours, |PLAYERNAME|. Chairs, tables, chests, clocks, plants, paintings, statues, trophy stands, bed covers and more: ask for a {trade}. Kits are built by using them on your house floor.",
+        voices=["Furniture kits! Make your house a home!", "Clocks, statues and paintings: make it yours!"],
         shop=[("exercise dummy kit", 23398, 250000, None),
-              ("sofa chair kit", 2779, 1200, None), ("wooden chair kit", 2777, 400, None), ("square table kit", 2784, 800, None),
-              ("small table kit", 2782, 600, None), ("dresser kit", 2790, 1500, None), ("locker kit", 2791, 1500, None),
-              ("table lamp kit", 2798, 900, None), ("indoor plant kit", 2811, 700, None), ("barrel kit", 2793, 500, None),
-              ("red tapestry", 2656, 1000, None), ("blue tapestry", 2659, 1000, None), ("green tapestry", 2647, 1000, None)]),
+              ("wooden chair kit", 2777, 400, None), ("red cushioned chair kit", 2775, 1000, None), ("green cushioned chair kit", 2776, 1000, None),
+              ("rocking chair kit", 2778, 900, None), ("sofa chair kit", 2779, 1200, None),
+              ("small table kit", 2782, 600, None), ("round table kit", 2783, 700, None), ("square table kit", 2784, 800, None),
+              ("big table kit", 2785, 1200, None), ("stone table kit", 2786, 1500, None),
+              ("drawer kit", 2789, 900, None), ("dresser kit", 2790, 1500, None), ("locker kit", 2791, 1500, None),
+              ("trunk kit", 2794, 1000, None), ("barrel kit", 2793, 500, None), ("bookcase kit", 6372, 2500, None),
+              ("table lamp kit", 2798, 900, None), ("pendulum clock kit", 2801, 2000, None), ("globe kit", 2797, 1500, None),
+              ("large amphora kit", 2805, 800, None), ("birdcage kit", 2796, 1200, None), ("coal basin kit", 2806, 800, None),
+              ("indoor plant kit", 2811, 700, None), ("potted flower", 2985, 300, None), ("vase", 2876, 300, None),
+              ("candlestick", 2917, 150, None), ("picture", 2640, 800, None), ("cuckoo clock", 2664, 1200, None),
+              # (no rugs yet: Tibia's rolled carpets come wrapped as decoration kit 23398, which is our exercise dummy kit;
+              # roadmap HB18)
+              ("red tapestry", 2656, 1000, None), ("blue tapestry", 2659, 1000, None), ("green tapestry", 2647, 1000, None),
+              ("trophy stand", 872, 2000, None), ("armor rack kit", 6114, 1500, None), ("weapon rack kit", 6115, 1500, None),
+              ("knight statue kit", 2802, 3000, None), ("goblin statue kit", 2804, 2000, None), ("minotaur statue kit", 2803, 2500, None),
+              ("green bed kit", 831, 500, None), ("yellow bed kit", 832, 500, None), ("red bed kit", 833, 500, None), ("blue bed kit", 834, 500, None),
+              ("harp kit", 2808, 5000, None), ("piano kit", 2807, 8000, None)]),
     "hearthgate_armorer": dict(
         name="Armorer Hesta", desc="the armorer", look=(139, 113, 38, 76, 96, 0),
         greet="Armor keeps climbers breathing, |PLAYERNAME|. Ask for a {trade}.",

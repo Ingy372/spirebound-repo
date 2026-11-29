@@ -132,6 +132,9 @@ function SpirePaid.release(houseName, why)
 		end
 	end
 	kv.scoped(SpirePortals.STORE):remove(tostring(h and h:getId() or 0))
+	if h and SpireFixtureItems then -- the next owner finds the fixed furniture bare
+		SpireFixtureItems.clear(h:getId())
+	end
 	SpirePaid.refreshSigns()
 	logger.info("[Spirebound] paid house: {} back on sale ({})", houseName, why or "")
 end

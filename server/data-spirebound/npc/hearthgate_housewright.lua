@@ -14,21 +14,53 @@ npcConfig.voices = {
 	interval = 45000, -- G12b: about once every 3 minutes, like the townsfolk (was every 30-50 s: the Hearth never went quiet)
 	chance = 25,
 	{ text = "Furniture kits! Make your house a home!" },
+	{ text = "Clocks, statues and paintings: make it yours!" },
 }
 npcConfig.shop = {
 	{ itemName = "exercise dummy kit", clientId = 23398, buy = 250000 },
-	{ itemName = "sofa chair kit", clientId = 2779, buy = 1200 },
 	{ itemName = "wooden chair kit", clientId = 2777, buy = 400 },
-	{ itemName = "square table kit", clientId = 2784, buy = 800 },
+	{ itemName = "red cushioned chair kit", clientId = 2775, buy = 1000 },
+	{ itemName = "green cushioned chair kit", clientId = 2776, buy = 1000 },
+	{ itemName = "rocking chair kit", clientId = 2778, buy = 900 },
+	{ itemName = "sofa chair kit", clientId = 2779, buy = 1200 },
 	{ itemName = "small table kit", clientId = 2782, buy = 600 },
+	{ itemName = "round table kit", clientId = 2783, buy = 700 },
+	{ itemName = "square table kit", clientId = 2784, buy = 800 },
+	{ itemName = "big table kit", clientId = 2785, buy = 1200 },
+	{ itemName = "stone table kit", clientId = 2786, buy = 1500 },
+	{ itemName = "drawer kit", clientId = 2789, buy = 900 },
 	{ itemName = "dresser kit", clientId = 2790, buy = 1500 },
 	{ itemName = "locker kit", clientId = 2791, buy = 1500 },
-	{ itemName = "table lamp kit", clientId = 2798, buy = 900 },
-	{ itemName = "indoor plant kit", clientId = 2811, buy = 700 },
+	{ itemName = "trunk kit", clientId = 2794, buy = 1000 },
 	{ itemName = "barrel kit", clientId = 2793, buy = 500 },
+	{ itemName = "bookcase kit", clientId = 6372, buy = 2500 },
+	{ itemName = "table lamp kit", clientId = 2798, buy = 900 },
+	{ itemName = "pendulum clock kit", clientId = 2801, buy = 2000 },
+	{ itemName = "globe kit", clientId = 2797, buy = 1500 },
+	{ itemName = "large amphora kit", clientId = 2805, buy = 800 },
+	{ itemName = "birdcage kit", clientId = 2796, buy = 1200 },
+	{ itemName = "coal basin kit", clientId = 2806, buy = 800 },
+	{ itemName = "indoor plant kit", clientId = 2811, buy = 700 },
+	{ itemName = "potted flower", clientId = 2985, buy = 300 },
+	{ itemName = "vase", clientId = 2876, buy = 300 },
+	{ itemName = "candlestick", clientId = 2917, buy = 150 },
+	{ itemName = "picture", clientId = 2640, buy = 800 },
+	{ itemName = "cuckoo clock", clientId = 2664, buy = 1200 },
 	{ itemName = "red tapestry", clientId = 2656, buy = 1000 },
 	{ itemName = "blue tapestry", clientId = 2659, buy = 1000 },
 	{ itemName = "green tapestry", clientId = 2647, buy = 1000 },
+	{ itemName = "trophy stand", clientId = 872, buy = 2000 },
+	{ itemName = "armor rack kit", clientId = 6114, buy = 1500 },
+	{ itemName = "weapon rack kit", clientId = 6115, buy = 1500 },
+	{ itemName = "knight statue kit", clientId = 2802, buy = 3000 },
+	{ itemName = "goblin statue kit", clientId = 2804, buy = 2000 },
+	{ itemName = "minotaur statue kit", clientId = 2803, buy = 2500 },
+	{ itemName = "green bed kit", clientId = 831, buy = 500 },
+	{ itemName = "yellow bed kit", clientId = 832, buy = 500 },
+	{ itemName = "red bed kit", clientId = 833, buy = 500 },
+	{ itemName = "blue bed kit", clientId = 834, buy = 500 },
+	{ itemName = "harp kit", clientId = 2808, buy = 5000 },
+	{ itemName = "piano kit", clientId = 2807, buy = 8000 },
 }
 
 local keywordHandler = KeywordHandler:new()
@@ -65,7 +97,7 @@ end
 
 keywordHandler:addKeyword({ "job" }, StdModule.say, { npcHandler = npcHandler, text = "The housewright. Ask me for a {trade}." })
 
-npcHandler:setMessage(MESSAGE_GREET, "A house should do things, |PLAYERNAME|. Furniture kits, tapestries and an exercise dummy for your own training room: ask for a {trade}. Kits are built by using them on your house floor.")
+npcHandler:setMessage(MESSAGE_GREET, "A house should feel like yours, |PLAYERNAME|. Chairs, tables, chests, clocks, plants, paintings, statues, trophy stands, bed covers and more: ask for a {trade}. Kits are built by using them on your house floor.")
 npcHandler:setMessage(MESSAGE_FAREWELL, "Good climbing, |PLAYERNAME|.")
 npcHandler:setMessage(MESSAGE_WALKAWAY, "Good climbing.")
 npcHandler:setCallback(CALLBACK_GREET, refuseMurderers)

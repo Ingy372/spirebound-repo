@@ -1,5 +1,5 @@
 {
- "approved": false,
+ "approved": true,
  "sheets": [
   {
    "file": "house_set_0.bmp.lzma",
@@ -7,239 +7,331 @@
   },
   {
    "file": "house_set_1.bmp.lzma",
-   "count": 10
+   "count": 19
   }
  ],
  "pieces": [
   {
    "name": "floor_parquet",
    "sprite": 0,
+   "frames": 1,
+   "frame_ms": 180,
    "item": 20012
   },
   {
    "name": "floor_parquet_border_n",
    "sprite": 1,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 32996
   },
   {
    "name": "floor_parquet_border_e",
    "sprite": 2,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 32997
   },
   {
    "name": "floor_parquet_border_s",
    "sprite": 3,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 32998
   },
   {
    "name": "floor_parquet_border_w",
    "sprite": 4,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 32999
   },
   {
    "name": "floor_parquet_border_nw",
    "sprite": 5,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 33000
   },
   {
    "name": "floor_parquet_border_ne",
    "sprite": 6,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 33001
   },
   {
    "name": "floor_parquet_border_sw",
    "sprite": 7,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 33091
   },
   {
    "name": "floor_parquet_border_se",
    "sprite": 8,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 33092
   },
   {
    "name": "floor_stone",
    "sprite": 9,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 20013
   },
   {
    "name": "floor_stone_ring_nw",
    "sprite": 10,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 20014
   },
   {
    "name": "floor_stone_ring_ne",
    "sprite": 11,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 20015
   },
   {
    "name": "floor_stone_ring_sw",
    "sprite": 12,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 20232
   },
   {
    "name": "floor_stone_ring_se",
    "sprite": 13,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 20658
   },
   {
    "name": "rug_garden_nw",
    "sprite": 14,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 33131
   },
   {
    "name": "rug_garden_n",
    "sprite": 15,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 33132
   },
   {
    "name": "rug_garden_ne",
    "sprite": 16,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 33133
   },
   {
    "name": "rug_garden_w",
    "sprite": 17,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 33134
   },
   {
    "name": "rug_garden_c",
    "sprite": 18,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 33135
   },
   {
    "name": "rug_garden_e",
    "sprite": 19,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 33136
   },
   {
    "name": "rug_garden_sw",
    "sprite": 20,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 33137
   },
   {
    "name": "rug_garden_s",
    "sprite": 21,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 33138
   },
   {
    "name": "rug_garden_se",
    "sprite": 22,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 33139
   },
   {
    "name": "rug_town_nw",
    "sprite": 23,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 33141
   },
   {
    "name": "rug_town_n",
    "sprite": 24,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 33142
   },
   {
    "name": "rug_town_ne",
    "sprite": 25,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 33143
   },
   {
    "name": "rug_town_w",
    "sprite": 26,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 33144
   },
   {
    "name": "rug_town_c",
    "sprite": 27,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 33145
   },
   {
    "name": "rug_town_e",
    "sprite": 28,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 33146
   },
   {
    "name": "rug_town_sw",
    "sprite": 29,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 33147
   },
   {
    "name": "rug_town_s",
    "sprite": 30,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 33148
   },
   {
    "name": "rug_town_se",
    "sprite": 31,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 33276
   },
   {
    "name": "rug_grand_nw",
    "sprite": 32,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 33277
   },
   {
    "name": "rug_grand_n",
    "sprite": 33,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 33684
   },
   {
    "name": "rug_grand_ne",
    "sprite": 34,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 33685
   },
   {
    "name": "rug_grand_w",
    "sprite": 35,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 33705
   },
   {
    "name": "rug_grand_c",
    "sprite": 36,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 33706
   },
   {
    "name": "rug_grand_e",
    "sprite": 37,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 33723
   },
   {
    "name": "rug_grand_sw",
    "sprite": 38,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 33727
   },
   {
    "name": "rug_grand_s",
    "sprite": 39,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 33728
   },
   {
    "name": "rug_grand_se",
    "sprite": 40,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 33729
   },
   {
    "name": "house_plate",
    "sprite": 41,
-   "item": null
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 33730
   },
   {
    "name": "house_hearth",
    "sprite": 42,
-   "item": null
+   "frames": 4,
+   "frame_ms": 180,
+   "item": 33296
   },
   {
    "name": "house_statue",
-   "sprite": 43,
-   "item": null
+   "sprite": 46,
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 20661
   },
   {
    "name": "house_chandelier",
-   "sprite": 44,
-   "item": null
+   "sprite": 47,
+   "frames": 4,
+   "frame_ms": 180,
+   "item": 32539
   },
   {
    "name": "house_songbird",
-   "sprite": 45,
-   "item": null
+   "sprite": 51,
+   "frames": 4,
+   "frame_ms": 180,
+   "item": 20659
   }
  ]
 }

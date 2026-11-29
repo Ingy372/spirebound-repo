@@ -2915,6 +2915,45 @@
    "size": 56
   },
   {
+   "name": "house_cat",
+   "file": "house_cat.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2353,
+   "shift": [
+    0,
+    0
+   ],
+   "boxes": [
+    [
+     39,
+     27,
+     23,
+     35
+    ],
+    [
+     26,
+     29,
+     37,
+     34
+    ],
+    [
+     38,
+     19,
+     24,
+     40
+    ],
+    [
+     30,
+     41,
+     33,
+     22
+    ]
+   ],
+   "addons": 0,
+   "size": 40
+  },
+  {
    "name": "stairwarden",
    "file": "stairwarden.bmp.lzma",
    "count": 36,

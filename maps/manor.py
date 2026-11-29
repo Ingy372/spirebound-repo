@@ -51,7 +51,7 @@ def build(m, x0, y0, z):
     _wall(m, x0, y0, z, [(14, y) for y in range(1, 7) if y not in (3, 4)])         # entrance hall | steward's office
     _wall(m, x0, y0, z, [(x, 7) for x in range(1, 8) if x not in (3, 4)])          # dining hall / great hall
     _wall(m, x0, y0, z, [(x, 7) for x in range(14, 21) if x not in (17, 18)])      # office / great hall
-    S.carpet(m, x0 + 10, y0 + 1, 2, 11, z)                                          # the runner, door to fountain
+    S.carpet(m, x0 + 10, y0 + 1, 2, 8, z)                                           # the runner, door to the gold ring
     for px, py in ((8, 1), (13, 1), (8, 6), (13, 6)):
         P(px, py, z, MARBLE_PILLAR)
     P(9, 2, z, HERO_STATUE)
@@ -99,6 +99,24 @@ def build(m, x0, y0, z):
     P(15, 11, z, CHAIR_W)
     DG.hang(m, x0, y0, W, H, z, every=3, h_item=TAPESTRY_RED, v_item=DG.LAMP_V, offset=2)
     m.stairs(x0 + 20, y0 + 3, z, floor="wood", name="spire_manor_1")
+    # the first custom house set (housing design 8): the great hall's pale stone floor with the gold ring before the
+    # fountain, ring chandeliers over the round tables, a hearth in the dining hall, the house plate by the front door,
+    # the songbird by the hall's west pillar and Marmalade the cat
+    import estates
+    sp = estates._set()
+    for yy in range(8, 14):
+        for xx in range(2, 20):
+            p = (x0 + xx, y0 + yy, z)
+            if m.ground.get(p) != BLACK_MARBLE and not any(i == 2576 for i, _a in m.items.get(p, [])):
+                m.ground[p] = sp["floor_stone"]
+    for k, n in enumerate(("nw", "ne", "sw", "se")):
+        m.ground[(x0 + 10 + k % 2, y0 + 9 + k // 2, z)] = sp["floor_stone_ring_" + n]
+    for xx in (7, 14):
+        m.put(x0 + xx, y0 + 10, z, sp["house_chandelier"])
+    m.put(x0 + 3, y0 + 1, z, sp["house_hearth"])
+    m.put(x0 + W // 2 - 1, y0, z, sp["house_plate"])
+    m.put(x0 + 5, y0 + 13, z, sp["house_songbird"])
+    m.npcs.append(("Marmalade", (x0 + 8, y0 + 12, z)))
 
     # ------------------------------------------------------------------ level 2: gallery, library, training hall
     z2 = z - 1
@@ -155,7 +173,7 @@ def build(m, x0, y0, z):
     P(15, 4, z3, CHAIR_W)
     P(13, 5, z3, CHAIR_N)
     P(11, 1, z3, BOOKCASE_N)
-    S.carpet(m, x0 + 12, y0 + 2, 5, 4, z3)
+    estates.lay_rug(m, (x0 + 12, y0 + 2, x0 + 16, y0 + 5), z3, "grand")      # the lounge's blue Spire rug
     # two guest rooms, a bed and a chest of drawers each
     for gx in (12, 18):
         P(gx, 10, z3, BED)
@@ -222,9 +240,11 @@ def build(m, x0, y0, z):
     # the manor's furniture is a fixture, it can never be carried off, sold or duplicated.
     import struct
     lock = bytes([4]) + struct.pack("<H", FIXTURE_AID)                  # OTBM_ATTR_ACTION_ID
+    fixed = []
     for pos in list(tiles):
         its = m.items.get(pos)
         if its and any(i in FIXTURES for i, _a in its):
+            fixed.append(pos)
             m.items[pos] = [(i, lock if i in FIXTURES else a_) for i, a_ in its]
             m.house.pop(pos, None)
             tiles.remove(pos)
@@ -232,7 +252,7 @@ def build(m, x0, y0, z):
     door = (x0 + W // 2, y0)
     m.house[(door[0], door[1], z)] = HOUSE_ID
     m.houses[HOUSE_ID] = {"name": "Spire Manor", "town": 1, "rent": 0, "entry": (door[0], door[1] - 1, z), "size": len(tiles) + 1}
-    m.house_info[HOUSE_ID] = dict(tier="manor", portals=pads, tour=(x0 + 10, y0 + 3, z), door=(door[0], door[1], z))
+    m.house_info[HOUSE_ID] = dict(tier="manor", portals=pads, tour=(x0 + 10, y0 + 3, z), door=(door[0], door[1], z), fixtures=fixed)
     m.points["spire_manor_plot"] = (x0, y0, z)
     m.points["spire_manor"] = (x0 + 10, y0 + 4, z)
     m.sign(x0 + 9, y0 - 1, z, "Spire Manor. Four floors: a great hall, a private depot and steward, a gallery, a library, "

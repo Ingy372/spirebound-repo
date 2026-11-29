@@ -779,7 +779,9 @@ class Map:
             tour = inf.get("tour")
             lua.append(f'\t[{hid}] = {{ tier = "{inf["tier"]}", portals = {{ {pads} }}'
                        + (f", tour = {{ {tour[0]}, {tour[1]}, {tour[2]} }}" if tour else "")
-                       + (", door = {{ {}, {}, {} }}".format(*inf["door"]) if inf.get("door") else "") + " },")
+                       + (", door = {{ {}, {}, {} }}".format(*inf["door"]) if inf.get("door") else "")
+                       + (", fixtures = { " + ", ".join("{ %d, %d, %d }" % p for p in inf["fixtures"]) + " }" if inf.get("fixtures") else "")
+                       + " },")
         lua.append("}")
         lua.append("HouseDoors = {")
         for p in sorted(self.house):
