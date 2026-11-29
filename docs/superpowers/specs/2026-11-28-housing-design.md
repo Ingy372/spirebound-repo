@@ -192,3 +192,12 @@ Claude's calls on how it works (Q118):
 - A tenant rents it like a gold house: it counts as their one gold house, they get its one portal under the gold-house rules, and they can't enter the manor itself.
 - Rent is capped at twice a big house's weekly rent on that floor; 15% of each payment is destroyed and the rest goes to the owner's bank. The cap keeps the manor from being a way to turn real money into a lot of gold.
 - The owner can end a let with 7 days' notice; a tenant who misses rent gets the usual 7 days' grace. Tenancies end at the season reset.
+
+## 10. Jay's direction after the second pass (2026-11-28, evening)
+
+**(Jay)** "the houses look great. the only ones you have to pre-furnish are the estates and manor. from my understand there is a shop that sells house decor and its a big thing for players to decorate their house their own way. a lot of players also liter the ground in their house as their personal treasure trove." "for the mannor i would like the two guest houses to be at the entrance. make those decent sized house so the manor owner makes some money off renting them. also try to make it uniform and pretty. i know with a circular shape that can be a little difficult, but please try."
+
+- **Gold houses and gold mansions are not pre-furnished.** They keep their rooms, a bed and the few fixed pieces they have today; the owner decorates. The planned gold-house styling pass is dropped. A gold-coin furniture seller in town must offer a good range (tables, chairs, rugs, plants, wall pieces, trophies' stands), and loose items left on a house floor must stay there.
+- **Paid houses stay pre-furnished**, and their owners can still add their own things on top.
+- **Guest houses move to the manor's entrance:** one on each side of the gate path, mirror images of each other, each a decent-sized house (about a big gold house: two rooms, a bed, a hearth, one portal) so the rent is worth having. The forecourt is laid out symmetrically around the path (matching hedges, lamps, flower beds), and the manor wall is squared or stepped where the town's round plaza would break the symmetry.
+- Claude takes "the houses look great" as approval of the custom set's direction (Q119): the pieces go into the estates and the manor, with the cat and the chandelier refined first.
