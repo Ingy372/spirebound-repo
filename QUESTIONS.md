@@ -15,7 +15,7 @@ Review sheet: `ART_FOR_JAY/house_set_review.png` (plus moving pictures `house_he
 - **c. Moving pieces:** the fire, the candles and the bird have 4 frames each; the game shows them still (frame 1) until I teach the installer to animate custom items, which I'll do after your approval.
 - **d. The cat is a first pass:** it passes the creature checker; it gets the full refinement pass (DETAIL_RULES) once you like the direction.
 - **Recommendation:** approve, then I place the pieces in the six estates and the manor and show them in the client.
-- **Jay (2026-11-28):** "the houses look great." The design session took this as approval of the set's direction (its reading, not Jay's explicit word); the pieces went into the estates and the manor after the cat and the chandelier were refined. Jay can still ask for any piece to be redone.
+- **Jay (2026-11-28):** "also art is approved. i like the new floor" (approved in his own words; this replaces the design session's earlier reading of "the houses look great"). The pieces are in the estates and the manor, placed after the cat and the chandelier were refined.
 
 ### Q118. Manor guest houses and the first custom house items: my calls (2026-11-28)
 You asked for two guest houses on the manor's grounds that the owner can rent out for gold, and for custom items to bring the paid houses to life. Details: `docs/superpowers/specs/2026-11-28-housing-design.md` sections 8 and 9. My calls:
