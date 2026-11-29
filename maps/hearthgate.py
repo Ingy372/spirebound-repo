@@ -430,46 +430,51 @@ def build(m, tx, ty, Z, claim, hid=1):
     m.points["training_yard"] = R(*ty_["point"]) + (Z,)
 
     # ---------------------------------------------------------------- Spire Manor in its walled grounds, Spire Gardens
+    # HB20: the forecourt, the two side gardens and the manor itself make one shape; a white wall runs round it except
+    # where the guest houses and the manor stand (their own walls close it), with the gate on the axis
+    import estates
     gx0, gy0, gw0, gh0 = P.MANOR_GROUNDS["rect"]
-    claim("manor grounds", *R(gx0, gy0), gw0, gh0)
-    for y in range(gy0, gy0 + gh0):
-        for x in range(gx0, gx0 + gw0):
-            m.ground[(tx + x, ty + y, Z)] = m.pick("grass")
-    # HB11: the grounds take in two annexes for the guest houses; one white wall runs round the whole shape, its gate
-    # on the East High Road at the top of Manor Walk
-    shape = {(x, y) for x in range(gx0, gx0 + gw0) for y in range(gy0, gy0 + gh0)}
-    for ax, ay, aw, ah in P.MANOR_ANNEXES:
-        shape |= {(x, y) for x in range(ax, ax + aw) for y in range(ay, ay + ah)}
-        for y in range(ay, ay + ah):
-            for x in range(ax, ax + aw):
-                m.ground[(tx + x, ty + y, Z)] = m.pick("grass")
-                m.clear_items(tx + x, ty + y, Z)
-    outline = sorted((x, y) for (x, y) in shape if any((x + a, y + b) not in shape for a in (-1, 0, 1) for b in (-1, 0, 1)))
+    ax = P.MANOR_AXIS
+    mx_, my_ = P.MANOR_AT
+    manor_fp = {(x, y) for x in range(mx_, mx_ + 22) for y in range(my_, my_ + 16)}
+    houses_fp = {(x, y) for _h, _n, (lx, ly), _s, _d in P.GUEST_HOUSES
+                 for x in range(lx, lx + estates.GUEST_W) for y in range(ly, ly + estates.GUEST_H)}
+    shape = {(x, y) for x in range(gx0, gx0 + gw0) for y in range(gy0, gy0 + gh0)} | manor_fp
+    for sx_, sy_, sw_, sh_ in P.MANOR_ANNEXES:
+        shape |= {(x, y) for x in range(sx_, sx_ + sw_) for y in range(sy_, sy_ + sh_)}
+    for k, r_ in enumerate(P.MANOR_ANNEXES):
+        claim(f"manor side garden {k + 1}", *R(r_[0], r_[1]), r_[2], r_[3])
+    for (x, y) in shape - manor_fp - houses_fp:
+        m.ground[(tx + x, ty + y, Z)] = m.pick("grass")
+        m.clear_items(tx + x, ty + y, Z)
+    outline = sorted((x, y) for (x, y) in shape if any((x + a_, y + b_) not in shape for a_ in (-1, 0, 1) for b_ in (-1, 0, 1)))
     gate_n = set(P.MANOR_GATE_N)
-    m.autowall([R(x, y) for (x, y) in outline if (x, y) not in gate_n], Z, "white")
-    for t in P.MANOR_GATE_N:
-        m.ground[(tx + t[0], ty + t[1], Z)] = MARBLE
+    m.autowall([R(x, y) for (x, y) in outline if (x, y) not in gate_n | manor_fp | houses_fp], Z, "white")
+    for t_ in P.MANOR_GATE_N:
+        m.ground[(tx + t_[0], ty + t_[1], Z)] = MARBLE
     m.zone_shape_manor = [(tx + x, ty + y) for (x, y) in shape]
     import manor                                         # the whole house is one movable piece (maps/manor.py)
-    mx0, my0 = R(*P.MANOR_AT)
-    manor.build(m, mx0, my0, Z)
-    dx_, dy_ = P.MANOR_AT[0] + 11, P.MANOR_AT[1]          # the manor's front door
-    paint(dx_ - 1, gy0 + 1, 3, dy_ - gy0 - 1, MARBLE)     # the manor's own doorstep
-    ax = P.MANOR_AXIS                                     # HB15: the entrance, symmetric about the gate's axis
-    paint(dx_ - 1, gy0 + 1, ax - dx_ + 2, 1, MARBLE)      # the walk from the axis to the manor's door
-    paint(ax - 1, gy0, 3, 1, MARBLE)                      # Manor Walk's last row, round the statue on the axis
-    for px, py in ((gx0 + 2, gy0 + 2), (gx0 + 2, gy0 + gh0 - 3)):   # trees in the west corners of the grounds
-        S.prop(m, *R(px, py), Z, rng.choice(S.TREES_BROAD[:3]))
-    sgx, sgy, sgw, sgh = P.SPIRE_GARDENS                 # what is left of the public garden, east of the forecourt
-    paint(106, sgy, sgx + sgw - 106, sgh, 4526)
-    paint(*P.STREETS["Manor Walk"][0], MARBLE)
-    for px, py in ((107, 53), (107, 59)):
-        if free(px, py):
+    manor.build(m, *R(mx_, my_), Z)
+    paint(ax - 1, gy0 + 1, 3, my_ - gy0 - 1, MARBLE)      # the walk: gate, statue, manor door, on one line
+    door_y = gy0 + estates.GUEST_H // 2
+    paint(ax - 2, door_y, 5, 1, MARBLE)                   # across to the two guest houses' doors
+    paint(gx0 + 1, my_ - 1, gw0 - 2, 1, MARBLE)          # along the manor's front, to the side gardens' gateways
+    for d in (-1, 1):                                     # the side gardens: mirror images
+        ex = ax + d * 14                                  # a small pond in each, a bench facing it, trees, a lamp
+        garden_pond(m, R, Z, (ex, 66), 1, 1, None, rng)
+        m.put(*R(ex, 69), Z, BENCH)
+        for px, py in ((ax + d * 16, 63), (ax + d * 16, 69)):
             S.prop(m, *R(px, py), Z, TREE)
-    garden_pond(m, R, Z, (103, 67), 3, 2, None, rng)      # the pond, now in the manor's own garden (the east annex)
-    for px, py in ((100, 63), (106, 63), (100, 71), (106, 71)):
-        S.prop(m, *R(px, py), Z, TREE)
-    m.put(*R(103, 63), Z, BENCH)
+        m.put(*R(ax + d * 12, 63), Z, LAMP_POST)
+    sgx, sgy, sgw, sgh = P.SPIRE_GARDENS                 # what is left of the public garden, east of the guest houses
+    paint(sgx, sgy, sgw, sgh, 4526)
+    paint(*P.STREETS["Manor Walk"][0], MARBLE)
+    for py in (54, 59):
+        if free(sgx + 2, py):
+            S.prop(m, *R(sgx + 2, py), Z, TREE)
+    for px, py in ((74, 72), (77, 74), (73, 77), (77, 79)):   # the lawn where the old grounds were, west of the manor
+        if free(px, py):
+            S.prop(m, *R(px, py), Z, rng.choice(S.TREES_BROAD[:3]))
 
     # ---------------------------------------------------------------- yards and green places
     c = P.COACH_YARD
@@ -551,19 +556,20 @@ def build(m, tx, ty, Z, claim, hid=1):
         estates.mansion(m, mhid, name, *R(lx, ly), Z, style, rent=g["rent"], plan=plan, grand=grand,
                         banker=P.MANSION_BANKER if grand else None)
     m.sign(*R(*P.MANOR_GATE_SIGN), Z, "Spire Manor. For sale in the Spire Shop (!shop). Say !tour at the door to look inside.")
-    # HB11: the manor's two guest houses (maps/estates.py), and the paths to their doors
+    # HB11/HB20: the manor's two guest houses (maps/estates.py), mirror images either side of the walk
     for ghid, name, (lx, ly), style, side in P.GUEST_HOUSES:
         claim(name, *R(lx, ly), estates.GUEST_W, estates.GUEST_H)
         estates.guest_house(m, ghid, name, *R(lx, ly), Z, style, side)
     ax = P.MANOR_AXIS                                     # the forecourt, mirrored about the axis
-    m.put(*R(ax, 62), Z, estates._set()["house_statue"])  # the Keeper's statue on the axis; the path parts round it
-    for d in range(3, 8):                                 # matching flower beds either side of the fountain
-        for px in (ax - d, ax + d):
-            m.put(*R(px, 62), Z, S.FLOWERS[d % len(S.FLOWERS)])
-    for px in (ax - 2, ax + 2):                           # lamps by the fountain and at the gate, in pairs
-        m.put(*R(px, 61), Z, estates.LAMP_POST)
-    for px in (ax - 3, ax + 3):
-        m.put(*R(px, 51), Z, estates.LAMP_POST)
+    gy0 = P.MANOR_GROUNDS["rect"][1]
+    door_y = gy0 + estates.GUEST_H // 2
+    m.put(*R(ax, door_y), Z, estates._set()["house_statue"])   # the Keeper's statue between the doors; the walk parts round it
+    for d in (-1, 1):
+        for py in range(gy0 + 1, gy0 + estates.GUEST_H):  # flower beds along the walk, lamps at the gate and the statue
+            if py not in (door_y, door_y - 1, door_y + 1):
+                m.put(*R(ax + 2 * d, py), Z, S.FLOWERS[py % len(S.FLOWERS)])
+        m.put(*R(ax + 2 * d, door_y - 1), Z, estates.LAMP_POST)
+        m.put(*R(ax + 3 * d, 51), Z, estates.LAMP_POST)
     m.points["manor_gate_sign"] = R(*P.MANOR_GATE_SIGN) + (Z,)
 
     # ---------------------------------------------------------------- round the Hearth: the fountain, benches, lamps
@@ -584,7 +590,7 @@ def build(m, tx, ty, Z, claim, hid=1):
     # ---------------------------------------------------------------- street lamps along the avenues and high roads
     lamps([(54, 3), (59, 8), (54, 9), (54, 70), (59, 80), (54, 90), (59, 92),
            (4, 47), (14, 47), (26, 47), (39, 51), (74, 47), (83, 51), (97, 47), (108, 51),
-           (41, 12), (72, 12), (16, 12), (95, 12), (30, 58), (15, 80), (30, 80), (59, 74), (69, 82), (99, 60)])
+           (41, 12), (72, 12), (16, 12), (95, 12), (30, 58), (15, 80), (30, 80), (59, 74), (69, 82)])
     import hearthgate_dress                               # the open cobble, the gates and the doors dressed
     hearthgate_dress.dress(m, tx, ty, W, H, Z, rng, streets=streets | {(x, y) for x in range(55, 59) for y in range(33, 67)},
                            campfires=((15, 28), (105, 44)), inside=P.inside_wall)

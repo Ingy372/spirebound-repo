@@ -995,6 +995,14 @@ def _check_hs2(lines):
             % (sign["named"], h["owner"], h["mine"], h["coins"], p["free"], p["paid"], p["bank"], w["x"], w["y"], p["t1x"], p["t1y"]))
 
 
+def _point(name):
+    """a named point from the generated world_points.lua (so a moved building never breaks a check)"""
+    import re as _re
+    wp = (ROOT / "server" / "data-spirebound" / "lib" / "spirebound" / "world_points.lua").read_text()
+    m = _re.search(r'\["%s"\] = Position\((\d+), (\d+), (\d+)\)' % name, wp)
+    return tuple(int(v) for v in m.groups())
+
+
 def _check_hs3(lines):
     h, p = _hs(lines, "house")[0], _hs(lines, "portal")[0]
     ws = _hs(lines, "where")
@@ -1002,7 +1010,7 @@ def _check_hs3(lines):
     locks = _hs(lines, "lock")
     sign = _hs(lines, "sign")[0]
     good = (sign["named"] == 1 and h["owner"] == 1 and p["set"] == 6 and p["count"] == 6 and pad["x"] == 1232 + 7 and pad["y"] == 1285 + 3
-            and (recall["x"], recall["y"], recall["z"]) == (1260, 1307, 4)
+            and (recall["x"], recall["y"], recall["z"]) == _point("manor_portal_room")
             and (boss["x"], boss["y"], boss["z"]) == (1172, 1024, 11) and locks[-1]["locked"] == 1 and again["z"] != 11)
     return (good, "gate sign names the keeper %s; manor owner %s; %s of %s portals set; pad 6 -> (%s, %s); recall -> (%s, %s, %s); summon -> (%s, %s, %s), lock %s; "
             "second summon left them at z %s (house %s)" % (sign["named"], h["owner"], p["set"], p["count"], pad["x"], pad["y"], recall["x"], recall["y"],

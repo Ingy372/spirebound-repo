@@ -616,44 +616,65 @@ def mansion(m, hid, name, x0, y0, z, style, rent, plan, grand=False, banker=None
     return m.houses[hid]["door"]
 
 
-GUEST_W, GUEST_H = 7, 7
+GUEST_W, GUEST_H = 9, 10          # HB20 (Jay: "make those decent sized house"): 7 x 8 inside, two storeys, two rooms each
+# in the plan's own coordinates, front door at (0, 5) on the west wall (mirrored for an east door)
+GUEST_PLAN = dict(stairs=[(6, 2)], storeys=[
+    dict(walls=[("h", 4, 1, 7, (2,))], rooms={"kitchen": (1, 1, 7, 3), "hall": (1, 5, 7, 8)}),
+    dict(walls=[("h", 4, 1, 7, (4,))], rooms={"lounge": (1, 1, 7, 3), "bedroom": (1, 5, 7, 8)})])
 
 
 def guest_house(m, hid, name, x0, y0, z, style, side):
-    """One of Spire Manor's two guest houses at its entrance (housing design 9-10): two storeys, a hall downstairs
-    (hearth oven, table, one blue portal) and a bedroom upstairs, its door facing the gate path (side "e" or "w"; the
-    two are mirror images). The manor's owner keeps it or lets it for gold (scripts/spirebound/guest_houses.lua)."""
+    """One of Spire Manor's two guest houses at its entrance (housing design 9-10): two storeys; downstairs a hall (the
+    hearth, a rug, a table, one blue portal) and a kitchen, upstairs a sitting room and a bedroom; its door faces the
+    walk (side "e" or "w"; the two are mirror images). The manor's owner keeps it or lets it for gold
+    (scripts/spirebound/guest_houses.lua)."""
     w, h = GUEST_W, GUEST_H
     mirror = side == "e"
-    sx = w - 3 if not mirror else 2                       # the stairs in the back corner, away from the door (one tile in)
+    f = None
+    sx, sy = GUEST_PLAN["stairs"][0]
     m.house_building(hid, name, x0, y0, w, h, z, town=1, rent=0, door_side=side, style=style, floor="wood", storeys=2,
-                     stair_spots=[(x0 + sx, y0 + 2)])
+                     stair_spots=[(x0 + (w - 1 - sx if mirror else sx), y0 + sy)])
     f = Fitter(m, hid, x0, y0, w, h, z, mirror)
-    f.reserve_stairs([(w - 3, 2)], z)
-    hall, bed = (1, 1, w - 2, h - 2), (1, 1, w - 2, h - 2)
+    f.reserve_stairs(GUEST_PLAN["stairs"], z)
+    sp = _set()
     ctx = {"portals": 1, "mailbox": None}
     pads = []
-    for c in [(x, h - 2) for x in range(2, w - 2)]:
-        ax, ay = f.P(*c)
-        if f.free(ax, ay - 1, z) and f.put_abs(ax, ay, z, PAD, PAD_ATTR):
-            pads = [(ax, ay, z)]
-            f.keep.add((ax, ay - 1, z))
-            break
-    _oven(f, z, [(1, 1), (2, 1)] + _edge(hall))
-    for y in (1, 2):                                      # a small table with two chairs by the back wall
-        f.first([(3, y)], z, TABLE)
-    f.first([(2, 1), (2, 2)], z, CHAIR_E)
-    f.first([(4, 1), (4, 2)], z, CHAIR_W)
-    _lay_table(f, z, hall)
-    _hang_room(f, z, hall, 0)
-    _furnish(f, z - 1, "bedroom", bed, ctx)
-    _hang_room(f, z - 1, bed, 1)
-    for c in _edge(hall):
+    for k, st in enumerate(GUEST_PLAN["storeys"]):
+        zz = z - k
+        f.walls(st["walls"], zz, style)
+        rooms = st["rooms"]
+        ctx["ground"] = k == 0
+        if k == 0:
+            hx, hy = f.P(4, 5)                            # the hearth in the middle of the hall's north wall
+            if f.put_abs(hx, hy, zz, sp["house_hearth"]):
+                f.keep |= {(hx - 1, hy, zz), (hx, hy + 1, zz), (hx - 1, hy + 1, zz)}
+            r0, r1 = f.P(3, 6), f.P(5, 7)                 # a green rug in front of it
+            lay_rug(m, (min(r0[0], r1[0]), r0[1], max(r0[0], r1[0]), r1[1]), zz, "garden")
+            px, py = f.P(4, 8)                            # the portal at the hall's south wall, facing the hearth
+            if f.put_abs(px, py, zz, PAD, PAD_ATTR):
+                pads = [(px, py, zz)]
+                f.keep.add((px, py - 1, zz))
+            for y in (6, 7):                              # a table with chairs by the far wall
+                f.first([(6, y)], zz, TABLE)
+                f.first([(7, y)], zz, CHAIR_W)
+            f.first([(1, 8)], zz, POT_A)
+            f.first([(7, 8)], zz, POT_B)
+            _furnish(f, zz, "kitchen", rooms["kitchen"], ctx)
+            _lay_table(f, zz, rooms["hall"])
+        else:
+            _furnish(f, zz, "bedroom", rooms["bedroom"], ctx)
+            _furnish(f, zz, "lounge", rooms["lounge"], ctx)
+        for rect in rooms.values():
+            _hang_room(f, zz, rect, k)
+    for c in [(1, 7), (1, 8), (2, 8)]:
         ax, ay = f.P(*c)
         if f.free(ax, ay, z):
             m.sign(ax, ay, z, f"{name}, part of Spire Manor. Its owner keeps it for guests, or lets it for gold with "
                    "!manor let; when it is to let, a tenant says !rent at its door. One portal (!portal).")
+            f.keep.add((ax, ay, z))
             break
+    dx, dy, dz = m.houses[hid]["door"]                    # the house plate beside the front door
+    m.put(dx, dy - 1, dz, sp["house_plate"])
     f.take_fixtures_out()
-    m.house_info[hid] = dict(tier="guest_house", portals=pads, door=m.houses[hid]["door"])
+    m.house_info[hid] = dict(tier="guest_house", portals=pads, door=m.houses[hid]["door"], fixtures=f.fixed)
     return m.houses[hid]["door"]

@@ -69,13 +69,13 @@
 	<npc centerx="1268" centery="1276" centerz="7" radius="1">
 		<npc name="Banker Ansel" x="0" y="0" z="7" spawntime="60" />
 	</npc>
-	<npc centerx="1266" centery="1305" centerz="7" radius="1">
+	<npc centerx="1273" centery="1303" centerz="7" radius="1">
 		<npc name="Steward Aldous" x="0" y="0" z="7" spawntime="60" />
 	</npc>
-	<npc centerx="1253" centery="1310" centerz="7" radius="1">
+	<npc centerx="1260" centery="1308" centerz="7" radius="1">
 		<npc name="Housekeeper Mirelle" x="0" y="0" z="7" spawntime="60" />
 	</npc>
-	<npc centerx="1258" centery="1313" centerz="7" radius="1">
+	<npc centerx="1265" centery="1311" centerz="7" radius="1">
 		<npc name="Marmalade" x="0" y="0" z="7" spawntime="60" />
 	</npc>
 	<npc centerx="1240" centery="1323" centerz="7" radius="1">

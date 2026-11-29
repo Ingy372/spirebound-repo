@@ -832,7 +832,8 @@ class Map:
                 px[x - x0, y - y0] = col
             # HB5: the housing quarter and Crown Row's gold mansions, each level, at 6 pixels a tile
             for name, (rx, ry, rw, rh), zs_ in (("housing_estates", (1286, 1281, 52, 55), (7, 6, 5)),
-                                                ("housing_manor_roof", (1250, 1301, 23, 17), (4,)),
+                                                ("housing_manor_roof", (1257, 1299, 23, 17), (4,)),
+                                                ("housing_manor_entrance", (1249, 1286, 37, 31), (7, 6)),
                                                 ("housing_mansions", (1248, 1246, 36, 22), (7, 6)),
                                                 ("housing_manor_boss_room", (1160, 1008, 25, 23), (11,))):
                 if z in zs_:

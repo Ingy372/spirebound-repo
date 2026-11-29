@@ -91,7 +91,7 @@ end)
 SpireTest.add("cooking: the Hearth, the inn's kitchen and the Spire Manor's dining hall are cooking stations", function()
 	SpireTest.eq(SpireCooking.fireNear(WorldPoints.temple_hearthgate, 6) ~= nil, true, "a hearth fire round the Hearthstone")
 	SpireTest.eq(SpireCooking.fireAt(Position(1222, 1302, 7)) ~= nil, true, "the oven behind the inn's bar")
-	SpireTest.eq(SpireCooking.fireAt(Position(1256, 1302, 7)) ~= nil, true, "the oven in the manor's dining hall")
+	SpireTest.eq(SpireCooking.fireAt(Position(1263, 1300, 7)) ~= nil, true, "the oven in the manor's dining hall")
 end)
 
 SpireTest.add("cooking: every house has a cooking station inside (QA1b)", function()

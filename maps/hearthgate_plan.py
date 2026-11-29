@@ -66,8 +66,7 @@ STREETS = {
     "Coach Lane": ((59, 75, 12, 3), 870),
     "Coach Cut": ((70, 78, 2, 5), 870),
     "Manor Lane": ((70, 83, 20, 2), 870),            # the houses south of the manor's grounds
-    "Garden Row": ((99, 61, 2, 10), 870),            # the house east of the manor's grounds
-    "Manor Walk": ((93, 51, 3, 11), 409),            # East High Road to the manor gate, between the guest houses
+    "Manor Walk": ((91, 51, 3, 1), 409),             # East High Road to the manor gate (the walk inside is the grounds)
 }
 
 # ------------------------------------------------------------------ the Hearth: the round hall at the plaza's centre
@@ -143,12 +142,13 @@ SHOP_BLOCKS = [
     dict(rect=(31, 51, 10, 10), style="sand", split=("y", 56), tall=False, rooms=[
         ("General Store", "Merchant Wenna", "general", (32, 52, 8, 4), (40, 53), "e"),
         ("Quartermaster's Stores", "Quartermaster Bryn", "general", (32, 57, 8, 3), (40, 58), "e")]),
-    dict(rect=(73, 39, 10, 9), style="stone", split=("y", 43), tall=True, rooms=[
-        ("Runewright", "Runewright Mael", "runes", (74, 40, 8, 3), (73, 41), "w"),
-        ("Fletcher", "Fletcher Tamsin", "fletcher", (74, 44, 8, 3), (73, 45), "w")]),
-    dict(rect=(73, 51, 10, 10), style="timber", split=("y", 56), tall=False, rooms=[
-        ("Alchemist", "Alchemist Ivo", "alchemist", (74, 52, 8, 4), (73, 53), "w"),
-        ("Tailor", "Tailor Quill", "tailor", (74, 57, 8, 3), (73, 58), "w")]),
+    # HB20: the two east shops are 7 wide (were 10), so Spire Manor's entrance has room for two matching guest houses
+    dict(rect=(73, 39, 7, 9), style="stone", split=("y", 43), tall=True, rooms=[
+        ("Runewright", "Runewright Mael", "runes", (74, 40, 5, 3), (73, 41), "w"),
+        ("Fletcher", "Fletcher Tamsin", "fletcher", (74, 44, 5, 3), (73, 45), "w")]),
+    dict(rect=(73, 51, 7, 10), style="timber", split=("y", 56), tall=False, rooms=[
+        ("Alchemist", "Alchemist Ivo", "alchemist", (74, 52, 5, 4), (73, 53), "w"),
+        ("Tailor", "Tailor Quill", "tailor", (74, 57, 5, 3), (73, 58), "w")]),
     dict(rect=(60, 65, 11, 10), style="brick", split=("y", 69), tall=True, rooms=[
         ("Housewright's Workshop", "Housewright Orla", "plain", (61, 66, 9, 3), (60, 67), "w"),
         ("Post Office", "Postmaster Hobb", "post", (61, 70, 9, 4), (60, 71), "w")]),
@@ -163,9 +163,14 @@ GUILD_HALL = dict(rect=(84, 39, 13, 9), door=(90, 47), side="s", stairs=(95, 41)
 TRAINING_YARD = dict(rect=(98, 37, 11, 11), gaps=[(99, 47), (100, 47)], point=(103, 42))
 
 # ------------------------------------------------------------------ Spire Manor in its own walled grounds (south-east)
-MANOR_GROUNDS = dict(rect=(72, 62, 26, 21), gate=[(84, 62), (85, 62), (86, 62)])
-MANOR_AT = (74, 65)              # maps/manor.py lays the 22 x 16 house here; its door is at (85, 65)
-SPIRE_GARDENS = (87, 52, 23, 9)  # a public garden beside Manor Walk, between the East High Road and the grounds
+# HB20 (2026-11-28, Jay: "make those decent sized house ... try to make it uniform and pretty"): everything on one
+# north-south line, x 92: the gate on the East High Road, the walk between the two guest houses, the Keeper's statue
+# between their doors, the manor's front door. The grounds are the forecourt (the guest houses are its two front
+# corners) and two matching side gardens, each with a small pond; the manor's own walls close it at the back (the
+# city wall's cut corner leaves no room for a wall behind it).
+MANOR_GROUNDS = dict(rect=(81, 52, 23, 11), gate=[(91, 52), (92, 52), (93, 52)])     # the forecourt
+MANOR_AT = (81, 63)              # maps/manor.py lays the 22 x 16 house here; its door is at (92, 63)
+SPIRE_GARDENS = (105, 52, 5, 10)  # a strip of public garden east of the guest houses
 
 # ------------------------------------------------------------------ yards and green places
 COACH_YARD = dict(rect=(60, 82, 10, 11), gap=(60, 87), ferro=(64, 87), carriage=(64, 86))
@@ -191,7 +196,7 @@ HOUSES = [
     ("Southgate Row", 1600, [(22, 84, 8, 8, "n", 2, "sand"), (31, 84, 8, 8, "n", 1, "timber"),
                              (40, 84, 8, 8, "n", 2, "brick")]),
     ("Manor Lane", 1800, [(71, 85, 8, 8, "n", 1, "timber"), (80, 85, 8, 8, "n", 2, "white")]),
-    ("Garden Row", 1800, [None]),                     # HB11: now Spire Manor's second guest house (GUEST_HOUSES)
+    ("Garden Row", 1800, [None]),                     # HB11: its number is Spire Manor's second guest house (GUEST_HOUSES)
 ]
 
 # what a player should reach quickly; the checker measures each one (the tile in front of the door)
@@ -201,7 +206,7 @@ SERVICES = {
     "Runewright": (72, 41), "Fletcher": (72, 45), "Alchemist": (72, 53), "Tailor": (72, 58),
     "Housewright": (59, 67), "Post Office": (59, 71), "Inn": (54, 67),
     "Ascendancy": (73, 26), "Hunters' Hall": (73, 35), "Guild Hall": (90, 48), "Training Yard": (99, 48),
-    "Spire Manor": (94, 51), "Coach Yard": (59, 87), "Underkeep grate": (5, 67),
+    "Spire Manor": (92, 51), "Coach Yard": (59, 87), "Underkeep grate": (5, 67),
 }
 SHOP_GOAL, CROWN_GOAL = 25, 45
 CROWN = ("Ascendancy", "Hunters' Hall", "Guild Hall", "Training Yard")
@@ -217,7 +222,7 @@ MANSIONS = [
 ]
 MANSION_SIZE = (17, 8)
 MANSION_BANKER = "Banker Roswyn"
-MANOR_GATE_SIGN = (91, 51)       # beside the manor's gate: names its owner (scripts/spirebound/paid_houses.lua)
+MANOR_GATE_SIGN = (90, 51)       # beside the manor's gate: names its owner (scripts/spirebound/paid_houses.lua)
 
 # ------------------------------------------------------------------ the manor's guest houses (housing design 9, HB11)
 # Jay, 2026-11-28: "spire manor should also include 2 full guest houses that are located on the ground". The grounds' wall
@@ -228,8 +233,8 @@ MANOR_GATE_SIGN = (91, 51)       # beside the manor's gate: names its owner (scr
 # the entrance moved east: a walled forecourt (x 84-104) centred on a new gate at x 94, the two guest houses mirror
 # images either side of the path, a fountain on the axis, matching flower beds and lamps; the old east annex is the
 # manor's garden with the pond.
-MANOR_AXIS = 94
-MANOR_ANNEXES = [(84, 52, 21, 10), (98, 61, 11, 12)]
-MANOR_GATE_N = [(93, 52), (94, 52), (95, 52)]
+MANOR_AXIS = 92
+MANOR_ANNEXES = [(75, 62, 6, 9), (103, 62, 7, 9)]   # HB20: the side gardens, west and east of the manor
+MANOR_GATE_N = [(91, 52), (92, 52), (93, 52)] + [(81, 62), (103, 62)]   # the main gate, and the side gardens' gateways
 # (house id, name, top-left, wall style, w, h): door on the west wall. Guest house 2 keeps Garden Row 1's number.
-GUEST_HOUSES = [(98, "Manor Guest House 1", (86, 54), "white", "e"), (29, "Manor Guest House 2", (96, 54), "white", "w")]
+GUEST_HOUSES = [(98, "Manor Guest House 1", (81, 52), "white", "e"), (29, "Manor Guest House 2", (95, 52), "white", "w")]
