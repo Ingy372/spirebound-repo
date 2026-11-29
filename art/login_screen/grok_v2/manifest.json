@@ -1,0 +1,913 @@
+{
+ "title": "Spirebound login screen background (v2)",
+ "target_file_in_client": "client/images/background.png (OTClient Redemption data/images/background.png). Not imported: Jay drops it in.",
+ "canvas_px": [
+  1920,
+  1080
+ ],
+ "pixel_scale": "painted layers are pixel art at 960x540, scaled up 2x nearest-neighbour (crisp, matches image-smooth: false)",
+ "also_exported": "composite_1280x720.png and layers_1280x720/ (same stack, scaled down)",
+ "stacking": "draw in ascending z, all layers top-left at (0,0), normal alpha blending. composite.png is the PEAK state (rings, bloom and logo glow at full strength, rocks at their t=0 spots)",
+ "safe_area": {
+  "login_box_native_1920x1080": [
+   820,
+   397,
+   1100,
+   682
+  ],
+  "calm_zone": [
+   660,
+   300,
+   1260,
+   760
+  ],
+  "client_version_label": "bottom-right corner"
+ },
+ "units": {
+  "speed": "px per second at 1920x1080",
+  "period": "milliseconds"
+ },
+ "pulse_clock": {
+  "period_ms": 3000,
+  "peak_at_ms": 1500,
+  "formula": "p(t) = (0.5 - 0.5*cos(2*pi*t/3000))^1.3  (0 = dim floor, 1 = peak; peak at t = 1500 ms, 4500 ms, ...)"
+ },
+ "orbit": {
+  "model": "each rock moves on a tilted circle seen in perspective: x = cx + rx*cos(a), y = cy - ry*sin(a), a = phase + 2*pi*t/period. depth = sin(a): > 0 is the NEAR side (upper arc, same as the rings) and < 0 is the FAR side.",
+  "z_rule": "depth > 0: draw ABOVE the spire (layer 12_rocks_front). depth <= 0: draw BEHIND the spire (layer 08_rocks_back). switch at the moment depth changes sign (the rock is then at the tower's left/right edge, so there is no visible pop).",
+  "scale_rule": "scale = base_scale * (1 + 0.20*depth)   (front 1.2x, back 0.8x)",
+  "dim_rule": "dim = (1 - depth)/2 ; rgb = rgb*(1 - 0.30*dim) + haze(226,206,160)*0.20*dim   (rocks behind the tower are darker and hazier)",
+  "centre_x_px": 1432,
+  "centre_note": "the orbit axis is the spire axis; cy is per rock",
+  "note": "cx is the spire axis; every rock has its own altitude cy and radii (rx, ry) so the ellipses clear the tower at that height; ry/rx = 0.10 + 0.24*(346-y)/346 in logical px, the same perspective as the rings",
+  "rocks": [
+   {
+    "sprite": "sprites/rock_01.png",
+    "cx": 1432,
+    "cy": 316,
+    "rx": 112.0,
+    "ry": 25.8,
+    "phase_deg": 0.0,
+    "period_ms": 20240,
+    "base_scale": 1.0,
+    "w": 72,
+    "h": 112,
+    "front_at_t0": false
+   },
+   {
+    "sprite": "sprites/rock_02.png",
+    "cx": 1432,
+    "cy": 200,
+    "rx": 105.0,
+    "ry": 28.4,
+    "phase_deg": 137.5,
+    "period_ms": 21120,
+    "base_scale": 1.0,
+    "w": 56,
+    "h": 100,
+    "front_at_t0": true
+   },
+   {
+    "sprite": "sprites/rock_03.png",
+    "cx": 1432,
+    "cy": 428,
+    "rx": 135.0,
+    "ry": 25.9,
+    "phase_deg": 275.0,
+    "period_ms": 22000,
+    "base_scale": 1.0,
+    "w": 48,
+    "h": 80,
+    "front_at_t0": false
+   },
+   {
+    "sprite": "sprites/rock_04.png",
+    "cx": 1432,
+    "cy": 256,
+    "rx": 88.0,
+    "ry": 22.1,
+    "phase_deg": 52.5,
+    "period_ms": 22880,
+    "base_scale": 1.0,
+    "w": 28,
+    "h": 44,
+    "front_at_t0": true
+   },
+   {
+    "sprite": "sprites/rock_05.png",
+    "cx": 1432,
+    "cy": 532,
+    "rx": 122.0,
+    "ry": 19.0,
+    "phase_deg": 190.0,
+    "period_ms": 23760,
+    "base_scale": 1.0,
+    "w": 20,
+    "h": 30,
+    "front_at_t0": false
+   },
+   {
+    "sprite": "sprites/rock_06.png",
+    "cx": 1432,
+    "cy": 584,
+    "rx": 135.0,
+    "ry": 18.6,
+    "phase_deg": 327.5,
+    "period_ms": 20240,
+    "base_scale": 1.0,
+    "w": 14,
+    "h": 28,
+    "front_at_t0": false
+   },
+   {
+    "sprite": "sprites/rock_07.png",
+    "cx": 1432,
+    "cy": 372,
+    "rx": 86.0,
+    "ry": 18.1,
+    "phase_deg": 105.0,
+    "period_ms": 21120,
+    "base_scale": 1.0,
+    "w": 6,
+    "h": 10,
+    "front_at_t0": true
+   },
+   {
+    "sprite": "sprites/rock_08.png",
+    "cx": 1432,
+    "cy": 140,
+    "rx": 74.0,
+    "ry": 21.6,
+    "phase_deg": 242.5,
+    "period_ms": 22000,
+    "base_scale": 1.0,
+    "w": 6,
+    "h": 10,
+    "front_at_t0": false
+   },
+   {
+    "sprite": "sprites/rock_09.png",
+    "cx": 1432,
+    "cy": 480,
+    "rx": 115.0,
+    "ry": 20.0,
+    "phase_deg": 20.0,
+    "period_ms": 22880,
+    "base_scale": 1.0,
+    "w": 4,
+    "h": 6,
+    "front_at_t0": true
+   },
+   {
+    "sprite": "sprites/rock_10.png",
+    "cx": 1432,
+    "cy": 600,
+    "rx": 118.0,
+    "ry": 15.6,
+    "phase_deg": 157.5,
+    "period_ms": 23760,
+    "base_scale": 1.0,
+    "w": 4,
+    "h": 6,
+    "front_at_t0": true
+   }
+  ]
+ },
+ "heroes_cloth": {
+  "frames": 6,
+  "frame_ms": 150,
+  "wind": "toward +x (same as the banner)",
+  "per_hero": [
+   {
+    "name": "knight",
+    "x_range": [
+     15,
+     50
+    ],
+    "pin_row": 50,
+    "hem_row": 66,
+    "amp_px_logical": 2.6,
+    "frame_offset": 0
+   },
+   {
+    "name": "archer",
+    "x_range": [
+     77,
+     104
+    ],
+    "pin_row": 55,
+    "hem_row": 68,
+    "amp_px_logical": 3.0,
+    "frame_offset": 1
+   },
+   {
+    "name": "mage",
+    "x_range": [
+     129,
+     171
+    ],
+    "pin_row": 50,
+    "hem_row": 83,
+    "amp_px_logical": 4.2,
+    "frame_offset": 3
+   },
+   {
+    "name": "healer",
+    "x_range": [
+     192,
+     229
+    ],
+    "pin_row": 56,
+    "hem_row": 85,
+    "amp_px_logical": 4.0,
+    "frame_offset": 4
+   }
+  ],
+  "box_px": [
+   548,
+   816,
+   1030,
+   1014
+  ]
+ },
+ "layers": [
+  {
+   "z": 1,
+   "file": "layers/01_sky.png",
+   "name": "sky",
+   "anim": {
+    "type": "static"
+   },
+   "note": "opaque base plate, sun at top-left"
+  },
+  {
+   "z": 2,
+   "file": "layers/02_sun_rays.png",
+   "name": "sun rays + sun glow",
+   "anim": {
+    "type": "pulse",
+    "property": "opacity",
+    "min": 0.75,
+    "max": 1.0,
+    "period_ms": 7000,
+    "easing": "sine",
+    "loop": true,
+    "extra": "optional: rotate +/-1.5 deg around pivot",
+    "pivot": [
+     178,
+     140
+    ]
+   }
+  },
+  {
+   "z": 3,
+   "file": "layers/03_clouds_far_TILE.png",
+   "name": "far clouds (seamless)",
+   "anim": {
+    "type": "drift",
+    "direction": "+x",
+    "speed_px_s": 6,
+    "loop": true,
+    "tile_width": 1920,
+    "how": "draw twice side by side, offset = (t*speed) mod 1920"
+   }
+  },
+  {
+   "z": 3.5,
+   "file": "layers/sprites/bird_sheet_4f.png",
+   "name": "birds (sprite, 4 frames)",
+   "anim": {
+    "type": "particles",
+    "kind": "flock",
+    "count": 5,
+    "direction": "+x",
+    "speed_px_s": 35,
+    "frame_ms": 110,
+    "frames": 4,
+    "frame_size_px": [
+     22,
+     12
+    ],
+    "y_band": [
+     150,
+     300
+    ],
+    "respawn_every_ms": 30000,
+    "loop": true
+   }
+  },
+  {
+   "z": 4,
+   "file": "layers/04_dragon.png",
+   "name": "distant dragon (single still image, haze-tinted, original design)",
+   "anim": {
+    "type": "static",
+    "note": "no animation, as asked. keep it OUT of the calm zone"
+   },
+   "box_px": [
+    1056,
+    200,
+    1240,
+    288
+   ],
+   "clear_of": [
+    "calm zone x660-1260 y300-760",
+    "spire (x>=1246)",
+    "logo (x96-984, y48-168)"
+   ]
+  },
+  {
+   "z": 5,
+   "file": "layers/05_mountains.png",
+   "name": "distant mountains",
+   "anim": {
+    "type": "parallax",
+    "factor": 0.15,
+    "note": "static, or move 0.15x with the mouse / a slow camera drift"
+   }
+  },
+  {
+   "z": 6,
+   "file": "layers/06_horizon_haze_TILE.png",
+   "name": "horizon haze (seamless)",
+   "anim": {
+    "type": "drift",
+    "direction": "+x",
+    "speed_px_s": 10,
+    "loop": true,
+    "tile_width": 1920
+   }
+  },
+  {
+   "z": 7,
+   "file": "layers/07_plains_river.png",
+   "name": "plains, river, windmill",
+   "anim": {
+    "type": "parallax",
+    "factor": 0.3,
+    "note": "static by default"
+   }
+  },
+  {
+   "z": 8,
+   "file": "layers/08_rocks_back.png",
+   "name": "floating rocks BEHIND the spire (state at t=0)",
+   "anim": {
+    "type": "orbit",
+    "side": "far (depth <= 0)",
+    "see": "orbit",
+    "note": "the file shows the far-side rocks at t=0; at run time draw the sprites rock_01..10 per the orbit rule instead of this file"
+   },
+   "box_px": "see orbit.rocks"
+  },
+  {
+   "z": 9,
+   "file": "layers/09_spire.png",
+   "name": "the spire",
+   "anim": {
+    "type": "parallax",
+    "factor": 0.35,
+    "note": "static by default; hero focal point"
+   }
+  },
+  {
+   "z": 10,
+   "file": "layers/10_spire_glow.png",
+   "name": "spire glow: ten floor rings + crown crystal",
+   "anim": {
+    "type": "pulse",
+    "property": "opacity",
+    "min": 0.1,
+    "max": 1.0,
+    "clock": "SHARED PULSE (see pulse)",
+    "in_sync_with": [
+     "11_spire_bloom",
+     "20_logo_glow",
+     "crystal_glow sprite"
+    ],
+    "note": "opacity = 0.10 + 0.90*p(t). the ten rings and the crown crystal live in this one layer, so they pulse as one",
+    "rings": [
+     {
+      "floor": 1,
+      "cx": 1432,
+      "cy": 688,
+      "rx": 132,
+      "ry": 13,
+      "base_brightness": 1.0,
+      "sprite": "sprites/ring_floor01.png",
+      "x": 1260,
+      "y": 635
+     },
+     {
+      "floor": 2,
+      "cx": 1432,
+      "cy": 644,
+      "rx": 116,
+      "ry": 13,
+      "base_brightness": 0.77,
+      "sprite": "sprites/ring_floor02.png",
+      "x": 1276,
+      "y": 591
+     },
+     {
+      "floor": 3,
+      "cx": 1432,
+      "cy": 594,
+      "rx": 114,
+      "ry": 15,
+      "base_brightness": 0.73,
+      "sprite": "sprites/ring_floor03.png",
+      "x": 1278,
+      "y": 539
+     },
+     {
+      "floor": 4,
+      "cx": 1432,
+      "cy": 504,
+      "rx": 102,
+      "ry": 16,
+      "base_brightness": 0.7,
+      "sprite": "sprites/ring_floor04.png",
+      "x": 1290,
+      "y": 448
+     },
+     {
+      "floor": 5,
+      "cx": 1432,
+      "cy": 420,
+      "rx": 91,
+      "ry": 17,
+      "base_brightness": 0.66,
+      "sprite": "sprites/ring_floor05.png",
+      "x": 1301,
+      "y": 363
+     },
+     {
+      "floor": 6,
+      "cx": 1432,
+      "cy": 350,
+      "rx": 81,
+      "ry": 17,
+      "base_brightness": 0.63,
+      "sprite": "sprites/ring_floor06.png",
+      "x": 1311,
+      "y": 293
+     },
+     {
+      "floor": 7,
+      "cx": 1432,
+      "cy": 276,
+      "rx": 72,
+      "ry": 17,
+      "base_brightness": 0.59,
+      "sprite": "sprites/ring_floor07.png",
+      "x": 1320,
+      "y": 219
+     },
+     {
+      "floor": 8,
+      "cx": 1432,
+      "cy": 210,
+      "rx": 65,
+      "ry": 17,
+      "base_brightness": 0.56,
+      "sprite": "sprites/ring_floor08.png",
+      "x": 1327,
+      "y": 153
+     },
+     {
+      "floor": 9,
+      "cx": 1432,
+      "cy": 146,
+      "rx": 57,
+      "ry": 16,
+      "base_brightness": 0.52,
+      "sprite": "sprites/ring_floor09.png",
+      "x": 1335,
+      "y": 90
+     },
+     {
+      "floor": 10,
+      "cx": 1432,
+      "cy": 98,
+      "rx": 55,
+      "ry": 16,
+      "base_brightness": 0.49,
+      "sprite": "sprites/ring_floor10.png",
+      "x": 1337,
+      "y": 42
+     }
+    ],
+    "crystal_box": [
+     1067,
+     0,
+     1798,
+     410
+    ]
+   }
+  },
+  {
+   "z": 11,
+   "file": "layers/11_spire_bloom.png",
+   "name": "spire bloom (heavy halo around the rings and crown)",
+   "anim": {
+    "type": "pulse",
+    "property": "opacity",
+    "min": 0.0,
+    "max": 1.0,
+    "clock": "SHARED PULSE (see pulse)",
+    "note": "opacity = p(t)^1.5: invisible at the dim floor, big soft cyan bloom at the peak. the file itself is the PEAK state"
+   }
+  },
+  {
+   "z": 11.5,
+   "file": "layers/sprites/crystal_glow.png",
+   "name": "crown crystal sprite (extra flare)",
+   "anim": {
+    "type": "pulse",
+    "property": "opacity+scale",
+    "clock": "SHARED PULSE",
+    "opacity": "p(t)",
+    "scale": "1.00 + 0.12*p(t) about the crystal centre",
+    "crystal_px": [
+     1432,
+     44
+    ],
+    "box_px": [
+     1067,
+     0,
+     1798,
+     410
+    ]
+   }
+  },
+  {
+   "z": 12,
+   "file": "layers/12_rocks_front.png",
+   "name": "floating rocks IN FRONT of the spire (state at t=0)",
+   "anim": {
+    "type": "orbit",
+    "side": "near (depth > 0)",
+    "see": "orbit",
+    "note": "the file shows the near-side rocks at t=0; at run time draw per the orbit rule"
+   }
+  },
+  {
+   "z": 12.5,
+   "file": "layers/sprites/spark_cyan_small.png",
+   "name": "cyan sparks (sprites spark_cyan_small/big)",
+   "anim": {
+    "type": "particles",
+    "kind": "rise",
+    "spawn": "at the crystal and along the ring arcs",
+    "rate_per_s": 6,
+    "speed_px_s": [
+     18,
+     32
+    ],
+    "drift_x_px_s": [
+     -4,
+     4
+    ],
+    "life_ms": [
+     1800,
+     3000
+    ],
+    "fade": "in 200 ms, out last 40%",
+    "loop": true,
+    "crystal": [
+     1432,
+     44
+    ]
+   }
+  },
+  {
+   "z": 13,
+   "file": "layers/13_town.png",
+   "name": "Hearthgate (town at the spire foot)",
+   "anim": {
+    "type": "static"
+   }
+  },
+  {
+   "z": 13.5,
+   "file": "layers/sprites/smoke_puff_0.png",
+   "name": "chimney smoke (sprites smoke_puff_0..2)",
+   "anim": {
+    "type": "particles",
+    "kind": "smoke",
+    "emitters_px": [
+     [
+      1220,
+      714
+     ],
+     [
+      1336,
+      710
+     ],
+     [
+      1580,
+      722
+     ],
+     [
+      1700,
+      724
+     ]
+    ],
+    "spawn_every_ms": 900,
+    "rise_px_s": [
+     10,
+     16
+    ],
+    "drift_x_px_s": 6,
+    "life_ms": [
+     4000,
+     6000
+    ],
+    "grow": "puff_0 -> puff_1 -> puff_2",
+    "fade": "out over life",
+    "loop": true
+   }
+  },
+  {
+   "z": 14,
+   "file": "layers/14_valley_mist_TILE.png",
+   "name": "valley mist (seamless)",
+   "anim": {
+    "type": "drift",
+    "direction": "+x",
+    "speed_px_s": 16,
+    "loop": true,
+    "tile_width": 1920,
+    "extra": "opacity breathes 0.8-1.0 every 9000 ms"
+   }
+  },
+  {
+   "z": 15,
+   "file": "layers/15_foreground.png",
+   "name": "foreground hill, standing stones, road (heroes REMOVED, hill repainted underneath)",
+   "anim": {
+    "type": "static"
+   }
+  },
+  {
+   "z": 16,
+   "file": "layers/16_heroes.png",
+   "name": "the four heroes (knight, archer, mage, healer), ~20% larger",
+   "anim": {
+    "type": "frame_loop",
+    "frames": 6,
+    "frame_ms": 150,
+    "loop_ms": 900,
+    "direction": "cloth streams toward +x, the same way as the banner",
+    "files": [
+     "layers/sprites/hero_cloth_f0.png",
+     "layers/sprites/hero_cloth_f1.png",
+     "layers/sprites/hero_cloth_f2.png",
+     "layers/sprites/hero_cloth_f3.png",
+     "layers/sprites/hero_cloth_f4.png",
+     "layers/sprites/hero_cloth_f5.png"
+    ],
+    "box_px": [
+     548,
+     816,
+     1030,
+     1014
+    ],
+    "placement": "each frame PNG is cropped to box_px; draw it at box_px[0], box_px[1]",
+    "note": "bodies, heads, arms, staffs, shield, bow and boots are pixel-identical in all frames; only the knight tabard, archer tunic, mage robe and healer robe move (hem moves most, waist is pinned). 16_heroes.png = frame 0",
+    "per_hero": [
+     {
+      "name": "knight",
+      "x_range": [
+       15,
+       50
+      ],
+      "pin_row": 50,
+      "hem_row": 66,
+      "amp_px_logical": 2.6,
+      "frame_offset": 0
+     },
+     {
+      "name": "archer",
+      "x_range": [
+       77,
+       104
+      ],
+      "pin_row": 55,
+      "hem_row": 68,
+      "amp_px_logical": 3.0,
+      "frame_offset": 1
+     },
+     {
+      "name": "mage",
+      "x_range": [
+       129,
+       171
+      ],
+      "pin_row": 50,
+      "hem_row": 83,
+      "amp_px_logical": 4.2,
+      "frame_offset": 3
+     },
+     {
+      "name": "healer",
+      "x_range": [
+       192,
+       229
+      ],
+      "pin_row": 56,
+      "hem_row": 85,
+      "amp_px_logical": 4.0,
+      "frame_offset": 4
+     }
+    ],
+    "seamless": true
+   }
+  },
+  {
+   "z": 17,
+   "file": "layers/17_banner_pole.png",
+   "name": "banner pole",
+   "anim": {
+    "type": "static"
+   }
+  },
+  {
+   "z": 18,
+   "file": "layers/18_banner_cloth.png",
+   "name": "banner cloth",
+   "anim": {
+    "type": "sway",
+    "how": "horizontal wave: dx(y) = A * (y - top)/h * sin(2*pi*t/T - k*(y - top)); top row (the crossbar) pinned",
+    "amplitude_px": 6,
+    "period_ms": 2200,
+    "k_rad_per_px": 0.02,
+    "pivot_top_px": [
+     176,
+     610
+    ],
+    "box": [
+     184,
+     630,
+     282,
+     830
+    ],
+    "loop": true
+   }
+  },
+  {
+   "z": 18.5,
+   "file": "layers/sprites/mote_gold_small.png",
+   "name": "gold motes + petals (sprites mote_gold_*, petal_0..3, leaf_0..3)",
+   "anim": {
+    "type": "particles",
+    "kind": "float",
+    "motes": {
+     "count": 40,
+     "region_px": [
+      0,
+      160,
+      1000,
+      1000
+     ],
+     "drift_x_px_s": 8,
+     "bob_px": 6,
+     "bob_period_ms": [
+      3000,
+      6000
+     ],
+     "twinkle_ms": [
+      1500,
+      3500
+     ]
+    },
+    "petals": {
+     "count": 7,
+     "enter": "off-screen left, y 560-980",
+     "speed_px_s": [
+      40,
+      70
+     ],
+     "wobble_px": 10,
+     "frame_ms": 150
+    },
+    "loop": true
+   }
+  },
+  {
+   "z": 19,
+   "file": "layers/19_vignette.png",
+   "name": "vignette + darker bottom fifth",
+   "anim": {
+    "type": "static"
+   },
+   "note": "sits above the scene (only the logo is above it); keeps the client version label (bottom-right) readable"
+  },
+  {
+   "z": 20,
+   "file": "layers/20_logo_glow.png",
+   "name": "logo glow (cyan bloom behind the title)",
+   "anim": {
+    "type": "pulse",
+    "property": "opacity",
+    "min": 0.12,
+    "max": 1.0,
+    "clock": "SHARED PULSE (see pulse)",
+    "note": "opacity = 0.12 + 0.88*p(t): same clock as the rings and the crown",
+    "copy_at_root": "logo_glow.png"
+   }
+  },
+  {
+   "z": 21,
+   "file": "layers/21_logo.png",
+   "name": "SPIREBOUND logo (gilded lettering, dark outline, cyan rim light + gem)",
+   "anim": {
+    "type": "static",
+    "optional": "a slow one-off glint: a 40 px wide white diagonal highlight sweeping left to right across the letters every 12 s; or fade in 600 ms on load"
+   },
+   "box_px": [
+    96,
+    48,
+    984,
+    168
+   ],
+   "gem_px": [
+    538,
+    154
+   ],
+   "copy_at_root": "logo.png",
+   "note": "top of the stack. approved as-is; upper-left (y < 190), clear of the calm zone and the spire"
+  }
+ ],
+ "sprites": {
+  "folder": "layers/sprites",
+  "files": [
+   "banner_cloth.png",
+   "bird_0.png",
+   "bird_1.png",
+   "bird_2.png",
+   "bird_3.png",
+   "bird_sheet_4f.png",
+   "crystal_glow.png",
+   "hero_cloth_f0.png",
+   "hero_cloth_f1.png",
+   "hero_cloth_f2.png",
+   "hero_cloth_f3.png",
+   "hero_cloth_f4.png",
+   "hero_cloth_f5.png",
+   "leaf_0.png",
+   "leaf_1.png",
+   "leaf_2.png",
+   "leaf_3.png",
+   "mote_gold_big.png",
+   "mote_gold_small.png",
+   "petal_0.png",
+   "petal_1.png",
+   "petal_2.png",
+   "petal_3.png",
+   "ring_floor01.png",
+   "ring_floor02.png",
+   "ring_floor03.png",
+   "ring_floor04.png",
+   "ring_floor05.png",
+   "ring_floor06.png",
+   "ring_floor07.png",
+   "ring_floor08.png",
+   "ring_floor09.png",
+   "ring_floor10.png",
+   "rock_01.png",
+   "rock_02.png",
+   "rock_03.png",
+   "rock_04.png",
+   "rock_05.png",
+   "rock_06.png",
+   "rock_07.png",
+   "rock_08.png",
+   "rock_09.png",
+   "rock_10.png",
+   "smoke_puff_0.png",
+   "smoke_puff_1.png",
+   "smoke_puff_2.png",
+   "spark_cyan_big.png",
+   "spark_cyan_small.png"
+  ],
+  "positions_note": "rock_*, ring_floor*, crystal_glow, hero_cloth_f* and banner_cloth have exact x/y in the entries above; drawn at those spots they line up with the full layers"
+ },
+ "logo": {
+  "text": "SPIREBOUND",
+  "font": "Cinzel Black (Google Fonts, OFL), rendered aliased on the 960x540 pixel grid then 2x",
+  "placement": "upper-left, above the calm zone and clear of the spire",
+  "box_px": [
+   96,
+   48,
+   984,
+   168
+  ]
+ },
+ "demo": {
+  "mp4": "parallax_demo.mp4",
+  "gif": "parallax_demo.gif",
+  "source": "_build/demo.py (reads _build/spec.py)"
+ }
+}
