@@ -158,6 +158,13 @@ function login.onLogin(player)
 	player:registerEvent("SpireArbiterAdvance")
 	player:registerEvent("SpireArbiterDeathDetail")
 	A.wallet[player:getGuid()] = wallet(player)
+	-- when this character was last seen (read before it is updated: the welcome-back moment needs it)
+	A.prevSeen = A.prevSeen or {}
+	local q = db.storeQuery("SELECT `last_seen` FROM `arbiter_players` WHERE `guid` = " .. player:getGuid())
+	if q then
+		A.prevSeen[player:getGuid()] = Result.getNumber(q, "last_seen")
+		Result.free(q)
+	end
 	if A.counts(player:getName(), player:getGroup():getAccess()) then
 		A.seen(player:getGuid(), player:getName(), player:getLevel(), A.placeOf(player:getPosition()), now())
 	end

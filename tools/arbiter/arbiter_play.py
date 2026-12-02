@@ -218,7 +218,74 @@ def dials():
     return all(p.results)
 
 
-MODES = {"brain": brain, "dials": dials}
+# ---------------------------------------------------------------- AI2f
+def moments():
+    p = Play()
+    try:
+        p.clean(["arbiter_moments", "arbiter_moves", "arbiter_events", "arbiter_state", "arbiter_deaths"])
+    except SystemExit:
+        pass
+    rows1, (b1,) = p.bots([(821, "boar_meadow")], level=15)               # back after a week, falls three times, a milestone
+    rows2, (b2, b3) = p.bots([(822, "starter_east"), (823, "starter_east")], level=12)   # too strong for Toad Pond: first steps
+    rows4, (b4, b5) = p.bots([(824, "starter_west"), (825, "starter_west")], level=2)    # two new climbers levelling together
+    # a fresh day for these characters: forget their moment counters (the Arbiter keeps them in the player's key-value
+    # store), and B1 was last seen eight days ago
+    ids = {r[0]: int(r[1]) for r in p.rows("SELECT name, id FROM players WHERE name LIKE 'Loadbot 82%'")}
+    keys = " OR ".join(f"key_name LIKE 'player.{v}.spirebound-arbiter.%'" for v in ids.values())
+    p.sql(f"DELETE FROM kv_store WHERE {keys};")
+    week = int(time.time()) - 8 * 86400
+    p.sql(f"INSERT INTO arbiter_players (guid, name, level, place, first_seen, last_seen) VALUES ({ids[b1]}, '{b1}', 15, "
+          f"'boar_meadow', {week - 86400}, {week}) ON DUPLICATE KEY UPDATE last_seen = {week};")
+    p.start(rows1 + rows2 + rows4)
+    pre = [(3, "say", "/arb lua waited 0")]
+
+    async def session():
+        async def first():
+            # welcome back; its count of Bristle Boars stands at 99, so its next boar is the hundredth (a milestone)
+            await p.play(b1, pre + [(1, "say", "/arb lua kills 99 Bristle Boar")] + [(20, "say", "/arb state")] * 6
+                         + [(2, "say", "/rv die")], 2)
+            for _ in range(2):
+                await asyncio.sleep(4)
+                await p.play(b1, [(3, "say", "/rv die")], 2)                                         # three falls
+            await asyncio.sleep(4)
+            await p.play(b1, [(20, "say", "/arb lua moments")] * 16, 5)
+
+        await asyncio.gather(
+            first(),
+            p.play(b2, [(3, "say", "/arb lua waited 48")] + [(25, "say", "/arb lua moments")] * 14, 5),
+            p.play(b3, [(3, "say", "/arb lua waited 1")] + [(25, "say", "/arb lua moments")] * 14, 5),
+            p.play(b4, pre + [(25, "say", "/arb lua moments")] * 14, 5),
+            p.play(b5, pre + [(25, "say", "/arb lua moments"), (0, "say", "!ledger")] * 14, 5))
+
+    try:
+        asyncio.run(session())
+        time.sleep(3)
+    finally:
+        p.stop()
+    log = p.log()
+    served = re.findall(r"Arbiter moment (\w+) for (Loadbot \d+) \(waited (\d+) min, (\d) today\)", log)
+    kinds = sorted({k for k, *_ in served})
+    p.check(len(kinds) >= 6, f"test characters triggered {len(kinds)} different moments through real play", kinds)
+    order = [n for k, n, *_ in served if k == "first_steps" and n in (b2, b3)]
+    p.check(order[:1] == [b2], "of two climbers waiting in the same minute, the one who waited longest was served first",
+            f"first steps went to {order} ({b2} waited 2 days, {b3} an hour)")
+    refused = re.findall(r"Arbiter moment (\w+) for (Loadbot \d+) refused: three moments today already", log)
+    most = {}
+    for k, n, w, c in served:
+        most[n] = max(most.get(n, 0), int(c))
+    p.check(refused and all(v <= 3 for v in most.values()), "nobody got a fourth in a day",
+            f"refused {refused[:2]}; most in a day {max(most.values()) if most else 0}")
+    led = {}
+    for n, kv in p.arb("moments"):
+        led[n] = kv
+    mine = {n: sum(1 for _, m, *_ in served if m == n) for n in led}
+    good = [n for n in led if led[n]["listed"] == mine[n] and mine[n] > 0]
+    p.check(good, "!ledger lists each character's moments", {n: (led[n]["listed"], mine[n]) for n in led})
+    p.check("!ledger" not in re.findall(r"error.*", log), "!ledger answered without errors")
+    return all(p.results)
+
+
+MODES = {"brain": brain, "dials": dials, "moments": moments}
 
 if __name__ == "__main__":
     if len(sys.argv) != 2 or sys.argv[1] not in MODES:

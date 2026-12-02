@@ -125,3 +125,28 @@ SpireArbiterDev.setfavour = function(player, arg)
 	A.writeDial("favour:" .. gid, tonumber(v), A.day(os.time()), "test")
 	return { ground = gid, favour = v }
 end
+
+-- AI2f checks
+local function mkv(p)
+	return p:kv():scoped("spirebound-arbiter")
+end
+SpireArbiterDev.kills = function(player, arg) -- "/arb lua kills <n> <monster name>": your count of that monster is n
+	local n, name = arg:match("^(%d+)%s+(.+)$")
+	mkv(player):set("k_" .. name, tonumber(n))
+	return { monster = name, count = n }
+end
+SpireArbiterDev.waited = function(player, arg) -- "/arb lua waited <hours>": your last moment was that long ago
+	mkv(player):set("mLast", os.time() - math.floor((tonumber(arg) or 1) * 3600))
+	return { hours = arg }
+end
+SpireArbiterDev.moments = function(player)
+	local count = mkv(player):get("mDay") == math.floor(os.time() / 86400) and (mkv(player):get("mCount") or 0) or 0
+	local lines = A.ledgerLines(player)
+	local listed = 0
+	for _, l in ipairs(lines) do
+		if l:match("^  %d%d %a%a%a %d%d:%d%d  ") then
+			listed = listed + 1
+		end
+	end
+	return { today = count, listed = listed, style = A.styleOf(player) }
+end
