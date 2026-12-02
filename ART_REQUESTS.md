@@ -373,3 +373,11 @@ and 4x walk loops on plain grey) are in `ART_FOR_JAY/<name>/`. Until Jay approve
 | [x] | `drain_matron` | The Drain Matron (Underkeep Wing 2 boss): the Mire Toads' bloated mother, plum-bruise skin with ochre mottling, a back honeycombed with pale glowing-green eggs, a swollen yellow throat sac, poison-green eyes; too heavy to hop, she heaves | approved 2026-11-27 ("approved, put them in the game"), in the game |
 | [ ] | `moss_crawler`, `mossback_warden`, `sleeping_trunk` | Floor 3 creatures (`maps/floors.py`): not drawn yet, because Floor 1 comes first (Jay, 2026-11-26) | later, when Floor 3 starts |
 | [x] | `stairwarden` | The Stairwarden (labyrinth guard, RV5): an empty suit of blackened plate with cold light in the gaps, a slate tabard and a halberd | approved 2026-11-27 ("Approved"), look 2214 |
+
+## Batch 14 (2026-12-02): the Arbiter's own creatures and things (Priority: low; placeholders work)
+Made by Claude with the Blender pipeline (`art/`) and sent to Jay to approve, as the art rules say. Until then each uses an existing look.
+
+| ✓ | File names | Size / frames | Note |
+|---|---|---|---|
+| [ ] | `warden_mage` (pipeline, humanoid) | 64×64, 12 | The Warden-Mage (roadmap AI2h, the third step of the Arbiter's justice ladder, Q126): a tall robed enforcer in slate and pale gold, a ledger chained to its belt, a staff tipped with a cold blue light; stern, not monstrous. Compare with Tibia's warlock and make it obviously different (no red, no hood, the chained ledger). Meanwhile it wears the Hedge Hexer's look (2209). |
+| [ ] | `wisp` (item icon, `art/ITEM_RULES.md`) | 32×32, still or 4 | The roll-call wisp (AI2h): a small floating mote of pale light with a faint ledger-page shape inside, clearly not a gem. Meanwhile a life crystal (2177) lies on the ground. |

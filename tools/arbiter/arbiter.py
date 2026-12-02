@@ -393,6 +393,20 @@ def ledger_sections(now, gl):
     return L, facts
 
 
+def alert_section(now):
+    """Tripwires, roll-call flags and night-watch notes: the top of the report (AI2h, AI2k), newest first."""
+    try:
+        rows = sql(f"SELECT at, kind, name, evidence FROM arbiter_alerts WHERE at >= {now - 86400} ORDER BY at DESC LIMIT 30")
+    except RuntimeError:
+        rows = []   # the game has not made the table yet
+    if not rows:
+        return []
+    out = ["## Alerts for Jay", "", "Things that should never happen, with the evidence. Nobody was banned; look and decide.", ""]
+    for at, kind, name, evidence in rows:
+        out.append(f"- {dt.datetime.fromtimestamp(int(at)):%H:%M} **{kind}** {name}: {evidence}")
+    return out + [""]
+
+
 # ---------------------------------------------------------------- the daily report (for Jay; has player names)
 def report(args, cfg, log):
     now = int(time.time())
@@ -414,8 +428,9 @@ def report(args, cfg, log):
     pvp = sql(f"SELECT COUNT(*), COALESCE(SUM(preying), 0) FROM arbiter_pvp WHERE at >= {day}")[0]
     date = dt.date.fromtimestamp(now).isoformat()
     L = [f"# The Arbiter's report, {date}", "",
-         "What happened in the last 24 hours, from the game's own records. Written by tools/arbiter/arbiter.py.", "",
-         "## Players", ""]
+         "What happened in the last 24 hours, from the game's own records. Written by tools/arbiter/arbiter.py.", ""]
+    L += alert_section(now)
+    L += ["## Players", ""]
     if online:
         peak = max(int(r[1]) for r in online)
         busiest = max(online, key=lambda r: int(r[1]))
@@ -501,12 +516,15 @@ def report_selftest():
         "FROM arbiter_money": [("in", "loot", 5200, 40), ("in", "rewards: quests", 800, 3), ("out", "NPC shops", 2600, 9)],
         "FROM arbiter_content": [("secret_found", "well_vein", 1), ("task_taken", "f1_rats", 4)],
         "FROM arbiter_company": [(1, 300), (3, 100)],
+        "FROM arbiter_alerts": [(now - 60, "tripwire_gold", "Loadbot 845", "500000 gold in 20 seconds")],
     })
     try:
         gl = {"wolf_copse": dict(title="Wolf Copse"), "wasp_fields": dict(title="Waspgrass Fields")}
         L, facts = ledger_sections(now, gl)
+        alerts = alert_section(now)
     finally:
         sql = real
+    assert alerts[0] == "## Alerts for Jay" and "**tripwire_gold** Loadbot 845" in alerts[4], alerts
     text = "\n".join(L)
     assert "9 at levels 7-9, last seen in Waspgrass Fields" in text, text
     assert "**Ember Wasp**: 5 deaths" in text and "In: 6,000 gold. Out: 2,600 gold." in text, text

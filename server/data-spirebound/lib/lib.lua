@@ -61,6 +61,7 @@ dofile(DATA_DIRECTORY .. "/lib/spirebound/arbiter_brain.lua") -- its version 2 (
 dofile(DATA_DIRECTORY .. "/lib/spirebound/arbiter_dials.lua")
 dofile(DATA_DIRECTORY .. "/lib/spirebound/arbiter_moments.lua")
 dofile(DATA_DIRECTORY .. "/lib/spirebound/arbiter_arcs.lua")
+dofile(DATA_DIRECTORY .. "/lib/spirebound/arbiter_justice.lua")
 dofile(DATA_DIRECTORY .. "/lib/spirebound/season.lua")
 dofile(DATA_DIRECTORY .. "/lib/spirebound/boards.lua")
 dofile(DATA_DIRECTORY .. "/lib/spirebound/journal.lua")

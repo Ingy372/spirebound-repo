@@ -166,3 +166,36 @@ SpireArbiterDev.arcstate = function(player)
 	return { kind = a and a.kind or "none", threat = a and math.floor(a.threat) or 0, stage = a and a.stage or 0, mood = A.mood(),
 		marching = a and a.leader and 1 or 0, scar = A.state("scar_pending") or "" }
 end
+
+-- AI2h checks
+SpireArbiterDev["goto"] = function(player, arg) -- "/arb lua goto <ground>": stand at that ground's first spot
+	-- (and count as having played three hours: test characters otherwise keep the new character's 2-hour shield)
+	SpirePvP.setPlayTime(player, 3 * 3600)
+	local g = A.ground(arg)
+	local s = g and g.spots[1]
+	if s then
+		player:teleportTo(Position(s.x, s.y, s.z))
+	end
+	return { ground = arg, zone = SpirePvP.zoneAt(player:getPosition()) }
+end
+SpireArbiterDev.slay = function(player, arg) -- "/arb lua slay <name>": one real blow from you that kills that player
+	local v = Player(arg)
+	if not v then
+		return { victim = arg, online = 0 }
+	end
+	local before = v:getHealth()
+	doTargetCombatHealth(player, v, COMBAT_PHYSICALDAMAGE, -v:getMaxHealth() * 3, -v:getMaxHealth() * 3, CONST_ME_DRAWBLOOD)
+	return { victim = arg, online = 1, before = before, after = Player(arg) and Player(arg):getHealth() or 0 }
+end
+SpireArbiterDev.flood = function(player, arg) -- "/arb lua flood <gold>": a fake flood of gold straight into the bank
+	player:setBankBalance(player:getBankBalance() + (tonumber(arg) or 100000))
+	return { gold = arg }
+end
+SpireArbiterDev.rc = function(player)
+	local k = player:kv():scoped("spirebound-arbiter")
+	return { misses = k:get("rcMiss") or 0, cut = A.rollcallCut[player:getGuid()] and 1 or 0, cavebot = SpireCavebot.active(player) and 1 or 0,
+		xp = SpireCavebot.xpFactor(player) }
+end
+SpireArbiterDev.standing = function(player)
+	return { standing = A.standingOf(player:getGuid()), warded = A.warded(player) and 1 or 0, skull = player:getSkull() }
+end

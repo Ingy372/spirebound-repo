@@ -335,7 +335,111 @@ def arcs():
     return all(p.results)
 
 
-MODES = {"brain": brain, "dials": dials, "moments": moments, "arcs": arcs}
+# ---------------------------------------------------------------- AI2h
+def justice():
+    p = Play()
+    try:
+        p.clean(["arbiter_pvp", "arbiter_justice", "arbiter_standing", "arbiter_standing_log", "arbiter_alerts", "arbiter_moves",
+                 "arbiter_state", "arbiter_arcs"])
+    except SystemExit:
+        pass
+    rk, (k1, k2, k3, k4) = p.bots([(841, "wolf_copse"), (842, "wolf_copse"), (846, "wolf_copse"), (847, "wolf_copse")],
+                                  level=40)   # the predator guild (k3 and k4 take over when k1 and k2 carry black skulls)
+    rv, victims = p.bots([(850 + i, "wolf_copse") for i in range(9)], level=21)                  # nine new climbers
+    rh, (hunter,) = p.bots([(843, "wolf_copse")], level=40)                                      # a climber answering the Hunt
+    rr, (rcbot,) = p.bots([(844, "boar_meadow")], level=15)                                      # a scripted bot that never answers
+    rt, (flood,) = p.bots([(845, "boar_meadow")], level=15)                                      # gold out of nowhere
+    ids = {r[0]: int(r[1]) for r in p.rows("SELECT name, id FROM players WHERE name LIKE 'Loadbot 8%'")}
+    # a clean slate for every test character: no skulls, kill records or wards from an earlier run
+    keys = " OR ".join(f"key_name LIKE 'player.{v}.%'" for v in ids.values())
+    p.sql(f"DELETE FROM kv_store WHERE {keys};")
+    p.sql("UPDATE players SET skull = 0, skulltime = 0 WHERE id IN (%s);" % ",".join(str(v) for v in ids.values()))
+    # the guild (the database makes its ranks itself)
+    p.sql("DELETE FROM guild_membership WHERE player_id IN (%s);" % ",".join(str(ids[k]) for k in (k1, k2, k3, k4)))
+    p.sql("DELETE FROM guilds WHERE name = 'Red Hand';")
+    p.sql("INSERT INTO guilds (name, ownerid, creationdata, motd) VALUES ('Red Hand', %d, %d, '');" % (ids[k1], int(time.time())))
+    gid = int(p.rows("SELECT id FROM guilds WHERE name = 'Red Hand'")[0][0])
+    rank = int(p.rows("SELECT id FROM guild_ranks WHERE guild_id = %d ORDER BY level LIMIT 1" % gid)[0][0])
+    p.sql("INSERT INTO guild_membership (player_id, guild_id, rank_id, nick) VALUES " +
+          ", ".join("(%d, %d, %d, '')" % (ids[k], gid, rank) for k in (k1, k2, k3, k4)) + ";")
+    p.start(rk + rv + rh + rr + rt, extra_env={})
+    goto = (2, "say", "/arb lua goto wolf_copse")
+    unsecure = (1, "unsecure", "")      # fight modes: secure mode off, so a blow at an unmarked player lands
+
+    def base(r):
+        return r * 40 if r < 6 else 340 + (r - 6) * 40
+
+    async def at(t, name, script, stay):
+        await asyncio.sleep(t)
+        await p.play(name, script, stay)
+
+    def slays(times_targets, start):
+        out, last = [], start
+        for t, target in times_targets:
+            while t - last > 30:     # never silent for long: the server drops a character that says nothing
+                out.append((25, "say", "/arb state"))
+                last += 25
+            out.append((t - last, "say", f"/arb lua slay {target}"))
+            last = t
+        return out
+
+    async def session():
+        jobs = []
+        for r, v in enumerate(victims):
+            b = base(r)
+            jobs.append(at(b, v, [goto], 8))
+            jobs.append(at(b + 14, v, [goto], 9))
+            if r == 0:
+                jobs.append(at(b + 30, v, [goto, (8, "say", "/arb lua standing")], 6))   # the ward should stop the third
+        k1a = [(base(r) + 8, victims[r]) for r in range(6)] + [(38, victims[0])]
+        k1a.sort()
+        jobs.append(at(0, k1, [unsecure, goto] + slays(k1a, 3) + [(5, "say", "/arb lua standing")] + [(20, "say", "/arb state")] * 5, 3))
+        jobs.append(at(0, k2, [unsecure, goto] + slays([(base(r) + 23, victims[r]) for r in range(6)], 3) + [(5, "say", "/arb lua standing")]
+                       + [(20, "say", "/arb state")] * 12, 3))
+        jobs.append(at(320, k3, [unsecure, goto] + slays([(base(r) + 8, victims[r]) for r in range(6, 9)], 323) + [(20, "say", "/arb state")] * 3, 3))
+        jobs.append(at(320, k4, [unsecure, goto] + slays([(base(r) + 23, victims[r]) for r in range(6, 9)], 323) + [(20, "say", "/arb state")] * 3, 3))
+        jobs.append(at(300, hunter, [unsecure, goto, (4, "say", f"/arb lua slay {k1}"), (3, "say", "/arb lua standing")], 8))
+        jobs.append(at(0, rcbot, [(1, "say", "/arb lua arcsauto off")] + [(25, "say", "/arb lua rc")] * 21, 5))
+        jobs.append(at(30, flood, [(25, "say", "/arb state"), (5, "say", "/arb lua flood 500000")] + [(25, "say", "/arb state")] * 4, 5))
+        await asyncio.gather(*jobs)
+
+    try:
+        asyncio.run(session())
+        time.sleep(3)
+    finally:
+        p.stop()
+    log = p.log()
+    steps = re.findall(r"Arbiter justice guild Red Hand step (\d): (.+)", log)
+    p.check([s for s, _ in steps] == ["1", "2", "3"], "the predator guild climbed the ladder through real kills (warning and bounty, the Hunt, the Warden-Mage)",
+            [s + ": " + e[:70] for s, e in steps])
+    first_ward = log.find("Arbiter ward for ")
+    first_step = log.find("Arbiter justice guild Red Hand step 1")
+    p.check(0 <= first_ward < first_step, "the victim got the ward before anything happened to the killers",
+            re.search(r"Arbiter ward for (Loadbot \d+) \(preyed on (\d) times today\)", log).group(0) if first_ward >= 0 else "no ward")
+    p.check(re.search(r"Arbiter ward blocked (Loadbot \d+) hitting " + re.escape(victims[0]), log), "and the ward stopped a third blow",
+            victims[0])
+    paid = re.search(r"Arbiter paid (\d+) gold to " + re.escape(hunter) + r" for " + re.escape(k1), log)
+    p.check(paid, "the climber who answered the Hunt was paid", paid.group(0) if paid else "")
+    hst = [kv for n, kv in p.arb("standing") if n == hunter]
+    p.check(hst and hst[-1]["skull"] == 0 and hst[-1]["standing"] > 0, "carries no skull for it and gained standing", hst[-1:] if hst else "")
+    kst = [kv for n, kv in p.arb("standing") if n == k2]
+    p.check(kst and kst[-1]["standing"] < 0, "the predators lost standing", kst[-1:] if kst else "")
+    moves = p.rows("SELECT why FROM arbiter_moves WHERE kind = 'justice' AND why LIKE 'step 3%'")
+    warden = moves and re.search(r"Warden-Mage \((\d+) sent\)", moves[0][0])
+    p.check(warden and int(warden.group(1)) >= 1, "the Warden-Mage came for the guild's members", warden.group(0) if warden else "")
+    calls = re.findall(r"Arbiter roll call (?:for|missed by) " + re.escape(rcbot) + r"(.*)", log)
+    misses = re.findall(r"Arbiter roll call missed by " + re.escape(rcbot) + r" \((\d) today\)", log)
+    rc = [kv for n, kv in p.arb("rc") if n == rcbot]
+    p.check(misses[-1:] == ["3"], "a scripted bot missed three roll calls", f"{len(calls)} roll-call lines, misses {misses}")
+    p.check(rc and rc[-1]["cut"] == 1 and rc[-1]["cavebot"] == 1, "and got the usual cavebot cut", rc[-1:] if rc else "")
+    text = p.report()
+    alerts = text.split("## Alerts for Jay", 1)[1].split("\n## ", 1)[0] if "## Alerts for Jay" in text else ""
+    p.check("tripwire_gold" in alerts and flood in alerts, "the gold tripwire's alert reached the report", alerts.strip()[:300])
+    p.check("rollcall" in alerts and rcbot in alerts, "and so did the roll-call flag", "")
+    return all(p.results)
+
+
+MODES = {"brain": brain, "dials": dials, "moments": moments, "arcs": arcs, "justice": justice}
 
 if __name__ == "__main__":
     if len(sys.argv) != 2 or sys.argv[1] not in MODES:
