@@ -62,6 +62,27 @@ The Arbiter runs the server day to day. Jay (or the community manager) can alway
 - [ ] **C16 Bots are obviously bots.** Hireable companions (AI4) and anything else the Arbiter controls are clearly marked (name tag and look) and are never counted in the online player number on the website or server lists. Done when: a test companion shows its mark in the client and the online count leaves it out.
 - [ ] **C17 Honest online count.** The server reports only real logged-in players to every server list. Done when: the server list's number matched the in-game who-is-online list at five random checks.
 
+## Which task builds each item (added 2026-12-02)
+
+Checked against the Arbiter's design (`docs/superpowers/specs/2026-11-29-arbiter-v2-design.md`, section 7b) so that
+no item is left without a builder. Roadmap task names are from `ROADMAP.md`.
+
+| Item | Built by | Can start |
+|---|---|---|
+| C1 load test on the real host, C2 soak, C6 security, C10 restore drill | hosting work after the friends test (needs the rented machine; `docs/16_SCALE_OPS_ANTICHEAT.md` is from the old pack: use its numbers, not its tools) | when Jay rents the host |
+| C3 crowd tests, C4 exploit review | CR5 | now (on Jay's PC) |
+| C5 tripwires | AI2h, alerts in AI2k | after Q131; Discord after Q132 |
+| C7 red-team | AI1 (wiki helper) and AI2j (petitions) | needs an AI key |
+| C8 AI-down fallback | AI2d (rule-based mode), proven in AI2j | AI2d now; proof needs a key |
+| C9 kill switch | AI2e (in game), AI2k (from Jay's phone) | AI2e now; phone after Q132 |
+| C11 night watch | AI2k | now; phone alerts after Q132 |
+| C12 Breach Reports | CR2 (uses the petition door from AI2j and standing from AI2h) | after Jay approves the design |
+| C13 the Arbiter's voice | AI2j (style guide and the public rules page) | after Q134 |
+| C14 scoreboard | CR4 (fed by AI2i and AI2j) | after those |
+| C15 final art | the art tasks and `ART_REQUESTS.md` | ongoing |
+| C16 marked bots | AI4, and the Arbiter's own creatures in AI2i | later |
+| C17 honest online count | 7.1b and the server-list setup at release (Pilot test characters never counted) | at release |
+
 ## The challenge itself (written later)
 
 Once C1-C17 are done, write the challenge announcement and its rules: what "beating the Arbiter" means (for example clearing the season's last floor), what the players win, and what counts as fair play versus an exploit (so Breach Reports and bans line up). That copy is for Jay to approve, and it goes out on release day.

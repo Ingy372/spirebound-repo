@@ -8,6 +8,11 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q134. The challenge: how should the Arbiter carry itself as the players' opponent? (2026-12-02)
+You decided the public release is "AI (gamemaster) vs players". The Arbiter's voice so far is calm, brief, a little formal and never cruel, and the upgrade has it thanking helpers and noticing good climbers. As the opponent it could be either a **fair opponent** (it keeps its own rules, publishes them, respects those who climb well, and its big events are its moves against the town) or a **menacing villain** (taunts, threats, gloating when players die).
+- **Recommendation:** the fair opponent. It fits the voice players will already know from alpha and beta, it can't be called rigged because its limits are published on the website, and a villain's taunts written by AI are the easiest thing for critics to mock. It can still be chilling when the mood turns Wrathful.
+- **Jay's answer:**
+
 ### Q133. The Arbiter: may its weekly findings become my work list? (2026-11-29)
 The upgraded design (`docs/superpowers/specs/2026-11-29-arbiter-v2-design.md`, 5.8) has the Arbiter write a ranked list each week of what it can't fix by itself (a ground too deadly, a level range with nowhere to hunt, a quest nobody finishes, bugs players reported), each with its evidence. I would read that list at the start of every session, like your playtest notes, build what is mine to decide, and bring you the rest as questions. Afterwards the Arbiter checks whether the change helped.
 - **Recommendation:** yes. Your playtest notes always come first; the Arbiter's list comes second.
@@ -15,7 +20,7 @@ The upgraded design (`docs/superpowers/specs/2026-11-29-arbiter-v2-design.md`, 5
 
 ### Q132. The Arbiter: may it restart a crashed server, and how should it reach you? (2026-11-29)
 A night watch beside the server would notice a crash, start the server again (backup first, as the start script does), and write down what happened. Three crashes in an hour and it stops trying.
-- **Recommendation:** yes to restarting. For reaching you: a note at the top of the daily report now; later a private Discord message to your phone (that needs you to make a Discord webhook address, which stays out of GitHub).
+- **Recommendation:** yes to restarting. For reaching you: a note at the top of the daily report now; later a private Discord message to your phone (that needs you to make a Discord webhook address, which stays out of GitHub). **Added 2026-12-02:** the challenge checklist now needs this before public release (alarms, crash notes and the off switch from your phone: items C5, C9, C11), so the Discord address is needed by then, not now.
 - **Jay's answer:**
 
 ### Q131. The Arbiter: roll call for hidden bots, and holds on suspicious trading (2026-11-29)

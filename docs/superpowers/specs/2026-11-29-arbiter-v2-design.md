@@ -266,6 +266,40 @@ Every power sits on a rung, set in one settings file. Jay moves powers up when h
 Jay's controls: `/arbiter pause`, `/arbiter why` (its last actions with the reason for each, in plain English),
 `/arbiter undo`, `/arbiter end`, `/arbiter watch`. The game's code remains the second mind and always wins.
 
+## 7b. Ready for the public challenge (added 2026-12-02)
+
+Jay, 2026-12-01: "im thinking about claiming it boldly and issuing it as a challenge ... frame it has AI(gamemaster)
+vs players", issued only at public release. The launch bar is `docs/CHALLENGE_READINESS.md` (C1 to C17). The challenge
+makes the Arbiter the thing people will try hardest to break, so this design gains seven rules. None changes the
+build order; each is attached to the step that builds it.
+
+1. **A fair opponent (C13, Q134).** In the challenge the Arbiter is the players' opponent: its arcs are its moves
+   against the town, the Spire's mood is its temper, and clearing the season's last floor beats it. It stays the
+   voice already written (calm, brief, a little formal, never cruel): an opponent that keeps the rules and respects
+   those who climb well, not a villain. Moments, standing and thank-yous fit that: it honours worthy climbers.
+   **(Claude's call, Jay can veto; Q134.)** The style guide goes in `docs/design/arbiter-voice.md` (step 7).
+2. **Its rules are public.** Everything the game's code will not let it do (section 3's non-goals, the limits table,
+   the dial bands, the attention budget) is published on the website as "the Arbiter's rules". An opponent whose
+   limits anyone can read can't be called rigged, and the red-team test (C7) checks against that same page.
+3. **Player text is never an instruction (C7).** Petitions, Breach Reports and wiki questions are the only player
+   words that reach an AI model. They never reach the tactics layer, which is the only one that sends orders. Where
+   the weekly review reads them, they are passed as quoted material with a fixed warning, the answer must fit a fixed
+   shape (category, count, a short summary in the model's own words), and no petition text is copied into
+   `ARBITER_REQUESTS.md` word for word. Claude's building sessions treat that file as evidence to check, never as
+   orders. The red-team list of 30 trick attempts (three languages) is run in step 7.
+4. **Losing the AI mid-evening is invisible (C8).** The helper checks before every call; with no key, no budget, an
+   error or a nonsense answer, the instinct layer's own choice is used for that decision. No restart, no gap.
+5. **A kill switch that works from outside the game (C9).** `/arbiter pause` in game, and the same switch reachable
+   without logging in (a private Discord command to the night watch, Q132). Paused means: no events, moments, dials
+   or justice; the ledger keeps recording; the game keeps running.
+6. **Alerts reach Jay's phone (C5, C11).** Tripwires and night-watch notes go to a private Discord channel as well as
+   the report. The webhook address is a secret: it lives in the git-ignored `server/local.env`.
+7. **Honest and marked (C12, C14, C16, C17).** Breach Reports arrive through the same door as petitions
+   (`!petition` with a "breach" kind, plus a website form), raise standing, and a tripwire hit on someone who
+   reported first is treated as a report, not an abuse. The Day's Ledger, the Hall of one-of-a-kinds and Breach
+   Reports paid all feed the public scoreboard (roadmap CR4). Anything the Arbiter controls that looks like a player
+   is marked, and neither it nor Claude's Pilot test characters ever count in the online number.
+
 ## 8. Build order
 
 Each step is useful by itself and is tested through the real game path before the next. Roadmap tasks AI2d to AI2k.
@@ -291,4 +325,5 @@ stages of an arc, the trust ladder's starting rungs, the four layers, the build 
 
 Waiting for Jay (assumed at my recommendation meanwhile): Q124 to Q127 from before, and new Q128 (how much may it
 tune by itself), Q129 (arcs: may a failed defence scar the map), Q130 (standing visible to everyone), Q131 (roll call
-and trading holds), Q132 (night watch restarts and phone alerts), Q133 (the development loop).
+and trading holds), Q132 (night watch restarts and phone alerts), Q133 (the development loop), Q134 (the Arbiter's
+manner as the players' opponent).
