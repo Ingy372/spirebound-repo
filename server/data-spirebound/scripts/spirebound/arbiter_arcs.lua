@@ -42,6 +42,7 @@ local function moodCheck()
 	local m = A.mood()
 	if m ~= lastMood then
 		logger.info("[Spirebound] Arbiter mood {} (threat {})", m, math.floor(A.threatNow()))
+		A.setState("mood_word", m) -- for the website (the Day's Ledger)
 		lastMood = m
 		for _, p in ipairs(A.climbers()) do
 			if A.sendLabel then

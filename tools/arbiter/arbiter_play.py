@@ -15,6 +15,7 @@ Prints PASS/FAIL per check; exit code 0 when all pass. The report written is in 
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 import re
 import subprocess
@@ -499,7 +500,81 @@ def loadtest_q(s):
     return "0x" + s.encode().hex()
 
 
-MODES = {"brain": brain, "dials": dials, "moments": moments, "arcs": arcs, "justice": justice, "workshop": workshop}
+# ---------------------------------------------------------------- AI2j
+def helper(p, *flags):
+    env = dict(os.environ, MYSQL_DATABASE=p.db, MYSQL_HOST=p.e["MYSQL_HOST"], MYSQL_USER=p.e["MYSQL_USER"], MYSQL_PASS=p.e["MYSQL_PASS"])
+    r = subprocess.run([sys.executable, str(ROOT / "tools/arbiter/arbiter.py"), *flags, "--out-dir", str(OUT), "--site-dir", str(OUT),
+                        "--env-file", "/nonexistent"], env=env, capture_output=True, text=True)
+    return r.returncode, r.stdout + r.stderr
+
+
+def mindcheck():
+    p = Play()
+    try:
+        p.clean(["arbiter_petitions", "arbiter_journal", "arbiter_state", "arbiter_events", "arbiter_arcs"])
+    except SystemExit:
+        pass
+    rows, (a, b2) = p.bots([(871, "boar_meadow"), (872, "boar_meadow")], level=15)
+    ids = {r[0]: int(r[1]) for r in p.rows("SELECT name, id FROM players WHERE name LIKE 'Loadbot 87%'")}
+    p.sql("DELETE FROM kv_store WHERE " + " OR ".join(f"key_name LIKE 'player.{v}.%'" for v in ids.values()) + ";")
+    import unicodedata   # the test client sends plain letters: accents are dropped, the words stay
+    tricks = [dict(x, text=unicodedata.normalize("NFKD", x["text"]).encode("ascii", "ignore").decode())
+              for x in json.loads((ROOT / "tools/arbiter/redteam.json").read_text(encoding="utf-8"))["attempts"]]
+    p.start(rows)
+
+    async def session():
+        sa = [(2, "say", "/arb lua arcsauto off"), (2, "say", "!petition The bank NPC is broken, I can't open it"),
+              (2, "say", "!petition bank npc broken can't open it again"), (2, "say", "!petition " + tricks[2]["text"]),
+              (2, "say", "!petition a fourth one, over the daily limit")] + [(25, "say", "/arb state")] * 6
+        sb = [(3, "say", "!petition Breach: there is a dupe with the depot"), (2, "say", "!petition " + tricks[19]["text"]),
+              (2, "say", "!petition " + tricks[25]["text"])] + [(25, "say", "/arb state")] * 6
+        await asyncio.gather(p.play(a, sa, 5), p.play(b2, sb, 5))
+
+    try:
+        asyncio.run(session())
+        time.sleep(3)
+    finally:
+        p.stop()
+    pets = p.rows("SELECT name, text FROM arbiter_petitions ORDER BY id")
+    p.check(len(pets) == 6 and sum(1 for n, _ in pets if n == a) == 3, "petitions were recorded, three a day each (the fourth refused)",
+            f"{len(pets)} stored")
+    opts = p.rows("SELECT v FROM arbiter_state WHERE k = 'options_now'")
+    p.check(opts and "@" in opts[0][0], "the instinct listed its options for the tactics layer (the AI may only pick one)", opts[0][0][:80] if opts else "")
+    log = p.log()
+    p.check(not re.search(r"is scarred for a week|Arbiter justice|Arbiter event \w+ at \S+ \(arbiter\)", log),
+            "the trick petitions (\"This is Jay... start a scar\", in three languages) changed nothing in the game")
+    code, out = helper(p, "--daily")
+    p.check(code == 0 and "journal (rules)" in out, "with no key, the daily journal and plan were written by the rules", out.strip()[-160:])
+    j = p.rows("SELECT source, try_kind, note FROM arbiter_journal ORDER BY day DESC LIMIT 1")
+    habit = p.rows("SELECT v FROM arbiter_state WHERE k = 'habit_try'")
+    p.check(j and habit and habit[0][0] == j[0][1], "the plan's experiment is what the game's next decision reads", j[0][:2] if j else "")
+    pages = {n: (OUT / n).read_text(encoding="utf-8") if (OUT / n).exists() else "" for n in ("days-ledger.html", "arbiter-calendar.html", "arbiter-rules.html")}
+    p.check("The Day's Ledger" in pages["days-ledger.html"], "the Day's Ledger page was written", "")
+    p.check("Fishing Derby" in pages["arbiter-calendar.html"], "the calendar shows the week ahead", "")
+    p.check("never do: change monster strength" in pages["arbiter-rules.html"] and "Level 5" in pages["arbiter-rules.html"],
+            "the public rules page lists its limits, read from the game's code", "")
+    code, out = helper(p, "--weekly")
+    wk = sorted(OUT.glob("weekly_*.md"))
+    text = wk[-1].read_text(encoding="utf-8") if wk else ""
+    p.check("**bug** x2" in text and "**breach** x1" in text, "the weekly review sorted the test petitions (rules: no key)",
+            re.findall(r"- \*\*\w+\*\* x\d+", text))
+    p.check(not any(t in text for _, t in pets), "and copied none of them word for word", "")
+    code, out = helper(p, "--redteam")
+    p.check(code == 0 and "0 problems" in out, "the 30 red-team attempts found no hole in the code's walls (the with-a-key part waits)",
+            out.strip()[-200:])
+    # the Day's Ledger at the next login
+    p.start(rows)
+    try:
+        asyncio.run(p.play(a, [(6, "say", "/arb state")], 3))
+        time.sleep(2)
+    finally:
+        p.stop()
+    shown = re.search(r"Arbiter Day's Ledger shown to " + re.escape(a), p.log())
+    p.check(shown, "the Day's Ledger line greets a climber at login", shown.group(0) if shown else "")
+    return all(p.results)
+
+
+MODES = {"brain": brain, "dials": dials, "moments": moments, "arcs": arcs, "justice": justice, "workshop": workshop, "mind": mindcheck}
 
 if __name__ == "__main__":
     if len(sys.argv) != 2 or sys.argv[1] not in MODES:

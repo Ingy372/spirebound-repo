@@ -5,7 +5,9 @@
 # git-ignored server/local.env. With no key the helper only writes the daily report and the old timer runs events.
 
 # "dry" = log what it would do and send nothing (the start: Jay sees a day of reports first, Claude's call)
-# "live" = send its orders to the game
+# "live" = send its orders to the game. A line SPIRE_ARBITER_MODE=live (or dry) in server/local.env overrides this,
+# so the AI layers can be switched on with the key, without touching this file. With no key, mode does not matter:
+# the game's own rules (the instinct layer) run everything.
 mode = "dry"
 
 # Minutes between decisions
@@ -17,6 +19,8 @@ floors = [1]
 # Models (Jay's plan: "a small, low-cost model"). The decisions are frequent and small; the report is once a day.
 decision_model = "claude-haiku-5-5"
 report_model = "claude-sonnet-5-5"
+# The weekly review (v2 design 6: the top model, once a week: petitions sorted, the season view)
+review_model = "claude-opus-5-5"
 
 # Money: the helper stops calling the AI for the rest of the day once this much (US dollars) is spent
 daily_spend_cap = 0.50
