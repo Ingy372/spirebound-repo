@@ -199,3 +199,28 @@ end
 SpireArbiterDev.standing = function(player)
 	return { standing = A.standingOf(player:getGuid()), warded = A.warded(player) and 1 or 0, skull = player:getSkull() }
 end
+
+-- AI2i checks
+SpireArbiterDev.bag = function(player) -- a backpack on the back (new test characters have none)
+	if not player:getSlotItem(CONST_SLOT_BACKPACK) then
+		player:addItem(2854, 1, true, 1, CONST_SLOT_BACKPACK)
+	end
+	return { bag = player:getSlotItem(CONST_SLOT_BACKPACK) and 1 or 0 }
+end
+SpireArbiterDev.oneofakind = function(player, arg) -- "/arb lua oneofakind <chance>": the one-of-a-kind's chance a minute
+	A.setState("oneofakind_chance", arg)
+	return { chance = arg }
+end
+SpireArbiterDev.trophy = function(player) -- the engraved trophy in your backpack, if any, and the next name in the pool
+	local bag = player:getSlotItem(CONST_SLOT_BACKPACK)
+	local text
+	if bag then
+		for _, it in ipairs(bag:getItems(true)) do
+			if it:getId() == A.WORKSHOP.trophyItem then
+				text = it:getAttribute(ITEM_ATTRIBUTE_DESCRIPTION)
+			end
+		end
+	end
+	return { found = text and 1 or 0, text = text or "-", next = A.pickName(A.usedNames()) or "-" }
+end
+

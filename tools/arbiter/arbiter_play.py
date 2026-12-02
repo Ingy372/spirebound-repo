@@ -439,7 +439,67 @@ def justice():
     return all(p.results)
 
 
-MODES = {"brain": brain, "dials": dials, "moments": moments, "arcs": arcs, "justice": justice}
+# ---------------------------------------------------------------- AI2i
+def workshop():
+    p = Play()
+    try:
+        p.clean(["arbiter_hall", "arbiter_bounties", "arbiter_moments", "arbiter_ground_hours", "arbiter_state", "arbiter_arcs"])
+    except SystemExit:
+        pass
+    rows, (lone,) = p.bots([(861, "boar_meadow")], level=12)
+    ids = {r[0]: int(r[1]) for r in p.rows("SELECT name, id FROM players WHERE name = '%s'" % lone)}
+    p.sql(f"DELETE FROM kv_store WHERE key_name LIKE 'player.{ids[lone]}.%';")
+    # every other ground that suits a level 12 was hunted today: Boar Meadow is the under-used one
+    hour = int(time.time()) // 3600 * 3600
+    others = [g["id"] for g in loadtest.grounds() if g["lo"] - 3 <= 12 <= g["hi"] + 3 and g["id"] != "boar_meadow"]
+    p.sql("INSERT INTO arbiter_ground_hours (hour, ground, player_minutes, players) VALUES "
+          + ", ".join(f"({hour}, '{g}', 300, 3)" for g in others) + ";")
+    p.start(rows)
+
+    async def session():
+        script = [(2, "say", "/arb lua arcsauto off"), (1, "say", "/arb lua bag"), (1, "say", "/arb lua oneofakind 1")]
+        script += [(20, "say", "/arb lua trophy")] * 24
+        await p.play(lone, script, 5)
+
+    try:
+        asyncio.run(session())
+        time.sleep(3)
+    finally:
+        p.stop()
+    log = p.log()
+    sent = re.search(r"Arbiter one-of-a-kind (.+?) \((.+?), (.+?)\) for " + re.escape(lone) + r" \(level 12\)", log)
+    p.check(sent, "a lone test hunter met a named one-of-a-kind", sent.group(0) if sent else "")
+    name = sent.group(1) if sent else "?"
+    slain = re.search(r"Arbiter one-of-a-kind " + re.escape(name) + r" slain by (Loadbot \d+) \(trophy (\w+)\)", log)
+    p.check(slain and slain.group(2) == "given", "the hunter brought it down and got its trophy", slain.group(0) if slain else "")
+    tro = [kv for n, kv in p.arb("trophy") if n == lone and kv.get("found") == 1]
+    desc = tro[-1]["text"].replace("_", " ") if tro else ""
+    p.check(name in desc and lone in desc, "the trophy carries its name and the killer's", desc)
+    hall = p.rows(f"SELECT outcome, killer FROM arbiter_hall WHERE name = {loadtest_q(name)}")
+    nxt = [kv for n, kv in p.arb("trophy") if n == lone]
+    p.check(hall and hall[0][0] == "killed" and nxt and nxt[-1]["next"].replace("_", " ") != name,
+            "the Hall has it, and that name can't appear again", f"{hall[:1]}; next name {nxt[-1]['next'] if nxt else '?'}")
+    posted = re.search(r"Arbiter bounty (\d+) posted: (\d+) (.+?) at (\w+) for (\d+) gold \((.+?); task (\d+) kills for (\d+) gold\)", log)
+    p.check(posted and posted.group(4) == "boar_meadow", "a bounty for the under-used ground was posted",
+            posted.group(0) if posted else "")
+    if posted:
+        n, task_n, task_g, pay = int(posted.group(2)), int(posted.group(7)), int(posted.group(8)), int(posted.group(5))
+        p.check(pay == int(task_g * n / task_n + 0.5), "its pay comes from the economy table (the hunting task's rate)",
+                f"{n} kills, the task pays {task_g} for {task_n}: {pay} gold")
+        paid = re.search(r"Arbiter bounty " + posted.group(1) + r" finished and paid: (.+)", log)
+        p.check(paid and lone in paid.group(1), "it was finished and paid", paid.group(0) if paid else "")
+    page = subprocess.run([sys.executable, str(ROOT / "tools/arbiter/arbiter.py"), "--hall", "--site-dir", str(OUT)],
+                          env=dict(os.environ, MYSQL_DATABASE=p.db), capture_output=True, text=True)
+    html = (OUT / "arbiter-hall.html").read_text(encoding="utf-8") if (OUT / "arbiter-hall.html").exists() else ""
+    p.check(name in html and f"slain by {lone}" in html, "the Hall page lists it", page.stdout.strip()[-120:])
+    return all(p.results)
+
+
+def loadtest_q(s):
+    return "0x" + s.encode().hex()
+
+
+MODES = {"brain": brain, "dials": dials, "moments": moments, "arcs": arcs, "justice": justice, "workshop": workshop}
 
 if __name__ == "__main__":
     if len(sys.argv) != 2 or sys.argv[1] not in MODES:

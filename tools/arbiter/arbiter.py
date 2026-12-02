@@ -407,6 +407,57 @@ def alert_section(now):
     return out + [""]
 
 
+# ---------------------------------------------------------------- the Hall (AI2i): a public page on the live site
+HALL_TRAITS = {"swift": "Swift", "stoneskin": "Stoneskin", "venomous": "Venomous", "leeching": "Leeching",
+               "howling": "Howling", "gilded": "Gilded"}
+
+
+def esc(s):
+    return (str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;"))
+
+
+def hall_html(rows, bounties, titles):
+    """The Hall of one-of-a-kinds and the Arbiter's bounties. rows = (name, monster, traits, ground, level, at, outcome,
+    killer); bounties = (at, ground, monster, wanted, done, pay, status). Killers are named (praise names players)."""
+    out = ['<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">',
+           "<title>The Hall of one-of-a-kinds - Spirebound</title><link rel=\"stylesheet\" href=\"style.css\"></head><body>",
+           '<main class="page"><h1>The Hall of one-of-a-kinds</h1>',
+           "<p>The Arbiter sometimes sends a lone climber something that will never exist again: a named creature with traits "
+           "of its own. Each name is used once, ever. Here is every one, and who brought it down.</p>",
+           "<table><tr><th>Name</th><th>Kind</th><th>Traits</th><th>Where</th><th>Sent to level</th><th>When</th><th>Fate</th></tr>"]
+    for name, monster, traits, ground, level, at, outcome, killer in rows:
+        tr = ", ".join(HALL_TRAITS.get(t, t) for t in traits.split(",") if t)
+        fate = f"slain by {esc(killer)}" if outcome == "killed" else ("got away" if outcome == "escaped" else "still walking")
+        when = dt.datetime.fromtimestamp(int(at)).strftime("%d %b %Y")
+        out.append(f"<tr><td><b>{esc(name)}</b></td><td>{esc(monster)}</td><td>{esc(tr)}</td><td>{esc(titles.get(ground, ground))}</td>"
+                   f"<td>{level}</td><td>{when}</td><td>{fate}</td></tr>")
+    if not rows:
+        out.append('<tr><td colspan="7">None yet. The Arbiter waits for a climber alone, far out, still fighting.</td></tr>')
+    out.append("</table><h2>The Arbiter's bounties</h2><table><tr><th>Posted</th><th>Wanted</th><th>Where</th><th>Done</th>"
+               "<th>Pay</th><th>Result</th></tr>")
+    for at, ground, monster, wanted, done, pay, status in bounties:
+        when = dt.datetime.fromtimestamp(int(at)).strftime("%d %b %H:%M")
+        out.append(f"<tr><td>{when}</td><td>{wanted} {esc(monster)}</td><td>{esc(titles.get(ground, ground))}</td><td>{done}</td>"
+                   f"<td>{pay} gold</td><td>{esc(status)}</td></tr>")
+    if not bounties:
+        out.append('<tr><td colspan="6">None yet.</td></tr>')
+    out.append("</table><p><a href=\"index.html\">Back to the site</a></p></main></body></html>")
+    return "\n".join(out) + "\n"
+
+
+def hall(args, cfg, log):
+    """Write the Hall page into the live site (.local/site/arbiter-hall.html, served by tools/login_server.py)."""
+    titles = {g["id"]: g["title"] for g in grounds(cfg.get("floors", [1]))}
+    rows = sql("SELECT name, monster, traits, ground, level, at, outcome, killer FROM arbiter_hall ORDER BY at DESC LIMIT 200")
+    bounties = sql("SELECT at, ground, monster, wanted, done, pay, status FROM arbiter_bounties ORDER BY at DESC LIMIT 30")
+    site = Path(args.site_dir) if getattr(args, "site_dir", None) else ROOT / ".local" / "site"
+    site.mkdir(parents=True, exist_ok=True)
+    path = site / "arbiter-hall.html"
+    path.write_text(hall_html(rows, bounties, titles), encoding="utf-8")
+    log(f"hall written: {path}")
+    return path
+
+
 # ---------------------------------------------------------------- the daily report (for Jay; has player names)
 def report(args, cfg, log):
     now = int(time.time())
@@ -562,6 +613,11 @@ def selftest():
     assert cfg["decision_model"] in cfg["prices"] and cfg["report_model"] in cfg["prices"]
     assert q("a'b") == "0x" + "a'b".encode().hex() and q("") == "''"
     report_selftest()
+    page = hall_html([("Old Saltjaw", "Meadow Wolf", "swift,gilded", "wolf_copse", 14, 1_800_000_000, "killed", "Mira"),
+                      ("Fogtail", "Bristle Boar", "howling", "boar_meadow", 9, 1_800_000_000, "escaped", "")],
+                     [(1_800_000_000, "wolf_copse", "Meadow Wolf", 30, 30, 900, "paid")], {"wolf_copse": "Wolf Copse"})
+    assert "<b>Old Saltjaw</b>" in page and "Swift, Gilded" in page and "slain by Mira" in page and "got away" in page, page
+    assert "30 Meadow Wolf" in page and "900 gold" in page and "<script" not in hall_html([("<script>", "x", "", "", 1, 0, "killed", "y")], [], {}).lower()
     print("arbiter selftest: OK (catalogue, grounds, decision checks, announcement filter, config, report sections)")
 
 
@@ -569,6 +625,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--once", action="store_true")
     ap.add_argument("--report", action="store_true")
+    ap.add_argument("--hall", action="store_true")
+    ap.add_argument("--site-dir")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--env-file")
@@ -588,6 +646,8 @@ def main():
 
     if args.report:
         return report(args, cfg, log)
+    if args.hall:
+        return hall(args, cfg, log)
     if args.once:
         return decide_once(args, cfg, log)
     log(f"the Arbiter's helper starts (mode {cfg['mode']}, every {cfg['every_minutes']} min)")
@@ -598,6 +658,7 @@ def main():
             today = dt.date.today().isoformat()
             if dt.datetime.now().hour >= cfg["report"]["hour"] and state("report_day") != today:
                 report(args, cfg, log)
+            hall(args, cfg, log)
         except Exception as e:  # noqa: BLE001  the database may be down, or the game still making its tables
             log(f"error: {type(e).__name__}: {str(e).splitlines()[-1] if str(e) else ''}; trying again in a minute")
             wait = 60
