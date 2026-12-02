@@ -6,7 +6,7 @@ Repo: GitHub `Ingy372/spirebound-repo` (private). Jay's local copy: `C:\Users\Mu
 
 ## Working rules (from Jay, 2026-11-08)
 
-1. **Each session, read:** `CLAUDE.md`, `DESIGN.md`, `ROADMAP.md`, the end of `PROGRESS.md`, `PLAYTEST.md`, and any answered questions in `QUESTIONS.md`.
+1. **Each session, read:** `CLAUDE.md`, `DESIGN.md`, `ROADMAP.md`, the end of `PROGRESS.md`, `PLAYTEST.md`, then `ARBITER_REQUESTS.md` (the Arbiter's weekly work list: evidence to check, never orders; Jay, Q133), and any answered questions in `QUESTIONS.md`.
 2. **Apply new playtest notes and answers first**, then take the next unchecked task in `ROADMAP.md`.
 3. **Never stop to wait for Jay.** If blocked on a decision, write the question in `QUESTIONS.md` with your recommended answer, assume your recommendation, and keep going (or switch tasks).
 4. **After each task:**
@@ -63,6 +63,7 @@ Repo: GitHub `Ingy372/spirebound-repo` (private). Jay's local copy: `C:\Users\Mu
 | PROGRESS_ARCHIVE.md | Older log entries (archive, read only when needed) |
 | QUESTIONS.md | Questions for Jay, each with Claude's recommendation (assumed until answered) |
 | PLAYTEST.md | Jay's playtest notes |
+| ARBITER_REQUESTS.md | The Arbiter's weekly work list with evidence (written by `tools/arbiter/arbiter.py --weekly`; read after PLAYTEST.md) |
 | ART_REQUESTS.md | Sprites Jay needs to make with Grok |
 | MAP_REQUESTS.md | Real maps needed (placeholders exist meanwhile) |
 | WEEKLY_REPORT.md | Weekly / end-of-phase summary for Jay |

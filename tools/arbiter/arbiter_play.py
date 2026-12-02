@@ -18,6 +18,7 @@ import asyncio
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -574,7 +575,74 @@ def mindcheck():
     return all(p.results)
 
 
-MODES = {"brain": brain, "dials": dials, "moments": moments, "arcs": arcs, "justice": justice, "workshop": workshop, "mind": mindcheck}
+# ---------------------------------------------------------------- AI2k
+def watch():
+    """The night watch on a test server: killed three times, it restarts twice and then stops trying; notes reach the
+    report; a weekly run writes ARBITER_REQUESTS.md with evidence; the off switch works from outside the game."""
+    p = Play()
+    try:
+        p.clean(["arbiter_alerts"])
+    except SystemExit:
+        pass
+    port = p.port
+    B = ROOT / ".build" / "server"
+    shutil.copy2(B / "canary", B / "canary-nw")
+    log = ROOT / ".build" / "nightwatch_server.log"
+    env = " ".join(f"{k}={p.e[k]}" for k in ("MYSQL_HOST", "MYSQL_USER", "MYSQL_PASS")) + f" MYSQL_DATABASE={p.db}"
+    start = f"cd {B} && {env} ./canary-nw >> {log} 2>&1"
+    up = lambda: subprocess.run(["bash", "-c", f"exec 3<>/dev/tcp/127.0.0.1/{port}"], capture_output=True).returncode == 0
+
+    def wait_up(seconds=240):
+        for _ in range(seconds):
+            if up():
+                return True
+            time.sleep(1)
+        return False
+
+    for f in ("pause", "nightwatch.log"):
+        (OUT / f).unlink(missing_ok=True)
+    subprocess.Popen(start, shell=True, start_new_session=True)
+    ok_up = wait_up()
+    p.check(ok_up, "the test server started", "")
+    w = subprocess.Popen([sys.executable, str(ROOT / "tools/arbiter/nightwatch.py"), "--proc", "canary-nw", "--start-cmd", start, "--db", p.db,
+                          "--out", str(OUT), "--every", "5", "--no-backup", "--log", str(log), "--stop-after", "900"],
+                         env=dict(os.environ, MYSQL_DATABASE=p.db, SPIRE_WIN_REPO=str(ROOT)),   # never Jay's own settings
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(8)
+    came_back = []
+    for i in range(3):
+        subprocess.run(["pkill", "-9", "-x", "canary-nw"])
+        time.sleep(3)
+        if i < 2:
+            came_back.append(wait_up())
+            time.sleep(12)   # let the watcher see it running again before the next crash
+        else:
+            time.sleep(30)
+    still_down = not up()
+    (OUT / "pause").write_text("Jay paused the Arbiter from outside the game\n")
+    time.sleep(12)
+    paused = p.rows("SELECT v FROM arbiter_state WHERE k = 'paused'")
+    (OUT / "pause").unlink(missing_ok=True)
+    w.terminate()
+    subprocess.run(["pkill", "-x", "canary-nw"])
+    nwlog = (OUT / "nightwatch.log").read_text(encoding="utf-8") if (OUT / "nightwatch.log").exists() else ""
+    p.check(came_back == [True, True], "a killed test server came back by itself, twice", came_back)
+    p.check("nightwatch_gave_up" in nwlog and still_down, "the third kill within the hour stopped the retries", nwlog.strip().splitlines()[-1:] if nwlog else "")
+    p.check(paused and paused[0][0] == "1", "the Arbiter was paused from outside the game (the file switch; Jay's phone waits for Discord)", paused[:1])
+    text = p.report()
+    alerts = text.split("## Alerts for Jay", 1)[1].split("\n## ", 1)[0] if "## Alerts for Jay" in text else ""
+    p.check(alerts.count("nightwatch_restart") == 2 and "nightwatch_gave_up" in alerts, "the notes are at the top of the report",
+            re.findall(r"\*\*(nightwatch_\w+)\*\*", alerts))
+    p.sql("UPDATE arbiter_state SET v = '0' WHERE k = 'paused';")
+    code, out = helper(p, "--weekly", "--requests-file", str(OUT / "ARBITER_REQUESTS.md"))
+    req = (OUT / "ARBITER_REQUESTS.md").read_text(encoding="utf-8") if (OUT / "ARBITER_REQUESTS.md").exists() else ""
+    first = re.search(r"### 1\. (.+)\n- Evidence: (.+)", req)
+    p.check(first, "a weekly run wrote a request with its evidence", first.group(0)[:220] if first else out[-200:])
+    return all(p.results)
+
+
+MODES = {"brain": brain, "dials": dials, "moments": moments, "arcs": arcs, "justice": justice, "workshop": workshop, "mind": mindcheck,
+         "watch": watch}
 
 if __name__ == "__main__":
     if len(sys.argv) != 2 or sys.argv[1] not in MODES:

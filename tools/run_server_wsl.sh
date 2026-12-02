@@ -37,6 +37,12 @@ pkill -f tools/arbiter/arbiter.py 2>/dev/null || true
 python3 -c "import anthropic" 2>/dev/null || python3 -m pip install -q --break-system-packages --ignore-installed anthropic >/dev/null 2>&1 || true
 python3 tools/arbiter/arbiter.py --env-file "$WIN_REPO/server/local.env" --out-dir "$WIN_REPO/.local/arbiter" >/dev/null 2>&1 &
 ARBITER_PID=$!
+# The Arbiter's night watch (tools/arbiter/nightwatch.py, roadmap AI2k): restarts a crashed server (backup first), stops
+# after three crashes in an hour, and leaves notes at the top of the Arbiter's report. Started only if not running: a
+# restart it makes itself runs this script again, and it must survive that. tools/stop_server_wsl.sh stops it first.
+if ! pgrep -f tools/arbiter/nightwatch.py >/dev/null; then
+  SPIRE_WIN_REPO="$WIN_REPO" setsid python3 "$WIN_REPO/tools/arbiter/nightwatch.py" >/dev/null 2>&1 < /dev/null &
+fi
 trap 'kill $LOGIN_PID $ARBITER_PID 2>/dev/null || true' EXIT
 cd "$B"
 echo "Starting the Spirebound server (wait for 'Spirebound server online!')..."

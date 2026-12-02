@@ -38,6 +38,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import name_rules  # noqa: E402  rude-word filter and the banned (SAO/CipSoft) names
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mind  # noqa: E402  the layered mind (AI2j): journal, Day's Ledger, petitions, calendar, rules page
+import work_list  # noqa: E402  ARBITER_REQUESTS.md (AI2k)
 
 DATA = ROOT / "server" / "data-spirebound" / "lib" / "spirebound"
 CONFIG = Path(__file__).resolve().parent / "config.toml"
@@ -612,9 +613,49 @@ def weekly(args, cfg, log):
     L += ["", "## The journal (last 7 days)", ""] + [f"- {dt.date.fromtimestamp(int(d) * 86400)} ({s}): {n}" for d, s, n in journal]
     path = out / f"weekly_{date}.md"
     path.write_text("\n".join(L) + "\n", encoding="utf-8")
+    req = requests_file(args, out)
+    md = write_requests(groups, req, out, now)
     set_state("weekly_day", date)
-    log(f"weekly review written: {path}")
-    return dict(groups=groups, source=source, path=path)
+    log(f"weekly review written: {path}; the work list: {req}")
+    return dict(groups=groups, source=source, path=path, requests=req, requests_md=md)
+
+
+def requests_file(args, out):
+    """Where ARBITER_REQUESTS.md goes: the repo Claude's sessions read. On Jay's PC the helper runs in a copy
+    (/root/sb) with --out-dir <the Windows repo>/.local/arbiter, so the file goes two folders up from there."""
+    if getattr(args, "requests_file", None):
+        return Path(args.requests_file)
+    if out.name == "arbiter" and out.parent.name == ".local":
+        return out.parent.parent / "ARBITER_REQUESTS.md"
+    return ROOT / "ARBITER_REQUESTS.md"
+
+
+def write_requests(groups, path, out, now):
+    """The week's evidence -> ARBITER_REQUESTS.md (v2 design 5.8, Q133), compared with last week's numbers."""
+    week = now - 7 * 86400
+    gl = {g["id"]: g for g in grounds([1])}
+    title = lambda gid: gl[gid]["title"] if gid in gl else gid
+    hours = {g: int(m) / 60 for g, m in sql(f"SELECT ground, SUM(player_minutes) FROM arbiter_ground_hours WHERE hour >= {week} GROUP BY ground")}
+    deaths_by_place = {p: int(n) for p, n in sql(f"SELECT place, COUNT(*) FROM arbiter_deaths WHERE at >= {week} GROUP BY place")}
+    rate = {title(p): n / max(hours.get(p, 0), 0.5) for p, n in deaths_by_place.items() if p in gl}
+    deaths = [(k, title(p), int(n), int(float(lv))) for k, p, n, lv in
+              sql(f"SELECT killer, place, COUNT(*), AVG(level) FROM arbiter_deaths WHERE at >= {week} GROUP BY killer, place ORDER BY COUNT(*) DESC LIMIT 20")]
+    quit_ = [(f"{int(lo)}-{int(lo) + 2}", title(p), int(n)) for lo, p, n in
+             sql(f"SELECT FLOOR((level - 1) / 3) * 3 + 1 AS lo, place, COUNT(*) FROM arbiter_players WHERE last_seen > 0 AND last_seen < {week} "
+                 f"GROUP BY lo, place ORDER BY COUNT(*) DESC LIMIT 5")]
+    total = sum(hours.get(g, 0) for g in gl) or 0
+    empty = [(g["title"], f"{g['lo']}-{g['hi']}", hours.get(gid, 0)) for gid, g in gl.items()
+             if total >= 5 and hours.get(gid, 0) < 0.03 * total and not g["guarded"]]
+    tasks = re.findall(r'id = "(t1_\w+)", floor = 1, monster = "([^"]+)"', (DATA / "tasks_floors.lua").read_text(encoding="utf-8"))
+    taken = {w for (w,) in sql(f"SELECT DISTINCT what FROM arbiter_content WHERE kind = 'task_taken' AND day >= {week // 86400}")}
+    never = [m for tid, m in tasks if tid not in taken] if taken else []
+    facts = dict(week=dt.date.fromtimestamp(now), death_rate=rate, deaths=deaths, quit=quit_, empty=empty, tasks_never=never, petitions=groups)
+    prev_file = out / "requests_numbers.json"
+    previous = json.loads(prev_file.read_text(encoding="utf-8")) if prev_file.exists() else None
+    md, numbers = work_list.build(facts, previous)
+    path.write_text(md, encoding="utf-8")
+    prev_file.write_text(json.dumps(numbers), encoding="utf-8")
+    return md
 
 
 def redteam(args, cfg, log):
@@ -816,6 +857,7 @@ def selftest():
     assert cfg["decision_model"] in cfg["prices"] and cfg["report_model"] in cfg["prices"]
     assert q("a'b") == "0x" + "a'b".encode().hex() and q("") == "''"
     report_selftest()
+    print(work_list.selftest())
     print(mind.selftest())
     assert validate(dict(action="event", kind="frenzy", ground="boar_meadow"), cat, gl, allowed={("frenzy", "wolf_copse")})[0] is None, \
         "the tactics layer may only pick the instinct's options"
@@ -837,6 +879,7 @@ def main():
     ap.add_argument("--daily", action="store_true")
     ap.add_argument("--weekly", action="store_true")
     ap.add_argument("--redteam", action="store_true")
+    ap.add_argument("--requests-file")
     ap.add_argument("--hall", action="store_true")
     ap.add_argument("--site-dir")
     ap.add_argument("--dry-run", action="store_true")
