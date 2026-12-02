@@ -1,0 +1,79 @@
+-- Real-character checks for the Arbiter, version 2 (tools/arbiter/arbiter_play.py). Like dev_review.lua: only when the
+-- server was started with SPIRE_LOADTEST=1 (the play tool does that on its own test copy; the live server never sets
+-- it), and only for the loadbotN@localhost test accounts. Each command does one thing to a real, logged-in character
+-- through the game's own code and logs a "[LOADTEST] arb <what> <name> key=value ..." line the tool reads.
+--   /arb state                  log level, money, place, the Arbiter's band and running events
+--   /arb pay <n>                put n gold in the bank (a starting balance, not income), then pay n for a service
+--                               through the game's shared payment (Player.removeMoneyBank): gold out
+--   /arb think                  the instinct layer decides now (as its 20-minute clock would); logs what it started
+--   /arb endall                 end every running event now (their scorecards are written)
+--   /arb lua <name>             run the named check from SpireArbiterDev (the later steps add theirs)
+if os.getenv("SPIRE_LOADTEST") ~= "1" then
+	return
+end
+
+local A = SpireArbiter
+SpireArbiterDev = SpireArbiterDev or {}
+
+local function isBot(player)
+	local q = db.storeQuery("SELECT `email` FROM `accounts` WHERE `id` = " .. player:getAccountId())
+	local email = q and Result.getString(q, "email")
+	if q then
+		Result.free(q)
+	end
+	return email and email:match("^loadbot%d*@localhost$") ~= nil
+end
+
+local function out(what, player, kv)
+	local parts = {}
+	for k, v in pairs(kv or {}) do
+		table.insert(parts, k .. "=" .. tostring(v):gsub("%s", "_"))
+	end
+	table.sort(parts)
+	logger.info("[LOADTEST] arb {} {} {}", what, player:getName(), table.concat(parts, " "))
+end
+SpireArbiterDev.out = out
+
+local cmd = TalkAction("/arb")
+function cmd.onSay(player, words, param)
+	if not isBot(player) then
+		return true
+	end
+	param = (param or ""):gsub("^%s+", ""):gsub("%s+$", "")
+	local sub, rest = param:match("^(%S*)%s*(.*)$")
+	if sub == "state" then
+		local pos = player:getPosition()
+		out("state", player, { level = player:getLevel(), money = player:getMoney() + player:getBankBalance(), place = A.placeOf(pos),
+			band = A.band(A.onlineCount()).id, runs = #A.runs, online = A.onlineCount() })
+	elseif sub == "pay" then
+		local n = tonumber(rest) or 100
+		player:setBankBalance(player:getBankBalance() + n)
+		local ok = player:removeMoneyBank(n)
+		out("pay", player, { ok = ok and 1 or 0, n = n })
+	elseif sub == "think" then
+		local run, why = A.think(true)
+		out("think", player, { kind = run and run.kind or "none", ground = run and run.ground or "-", why = why or "" })
+	elseif sub == "endall" then
+		local n = #A.runs
+		for i = #A.runs, 1, -1 do
+			A.endEvent(A.runs[i])
+		end
+		A.flush(os.time())
+		out("endall", player, { ended = n })
+	elseif sub == "lua" then
+		local name, arg = rest:match("^(%S+)%s*(.*)$")
+		local fn = name and SpireArbiterDev[name]
+		if not fn then
+			out("lua", player, { error = "no_check_" .. tostring(name) })
+		else
+			local ok, kv = pcall(fn, player, arg)
+			out(name, player, ok and kv or { error = tostring(kv) })
+		end
+	else
+		player:sendCancelMessage("/arb state | pay <n> | think | endall | lua <name>")
+	end
+	return true
+end
+cmd:separator(" ")
+cmd:groupType("normal")
+cmd:register()

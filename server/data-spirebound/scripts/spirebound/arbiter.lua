@@ -86,12 +86,15 @@ pvpCmd:groupType("normal")
 pvpCmd:register()
 
 -- Ground events (the director runs them) ---------------------------------------------------------------------
-local spawned = {}
+-- Version 2: several may run at once in the 31+ band (A.runs); A.running is the first (the one the shared event
+-- state, SpireEvents.active, describes). Each run keeps its own monsters and its scorecard.
+A.runs = A.runs or {}
 
 local function walkable(pos)
 	local t = Tile(pos)
 	return t and t:isWalkable(false, false, false, false, true) and not t:getTopCreature() and not t:hasFlag(TILESTATE_PROTECTIONZONE)
 end
+A.walkable = walkable
 
 local function spotPos(s)
 	return Position(s.x, s.y, s.z)
@@ -107,36 +110,43 @@ local function deepSpot(g)
 	end
 	return deep or (g.spots or {})[#(g.spots or {})]
 end
+A.deepSpot = deepSpot
 
-local function spawnGroup(group, pos, copies)
+local function spawnGroup(group, pos, copies, list)
 	for _ = 1, copies do
 		for _, e in ipairs(group or {}) do
 			for _ = 1, e[2] do
 				local m = Game.createMonster(e[1], pos, true, false)
 				if m then
-					table.insert(spawned, m:getId())
+					table.insert(list, m:getId())
 				end
 			end
 		end
 	end
 end
+A.spawnGroup = spawnGroup
 
-local function clearSpawned()
-	for _, id in ipairs(spawned) do
+local function clearSpawned(list)
+	for _, id in ipairs(list or {}) do
 		local c = Creature(id)
 		if c then
 			c:remove()
 		end
 	end
-	spawned = {}
 end
 
-local DEFAULT_TEXT = {
-	frenzy = "The Arbiter stirs %s: its monsters gather, and their spoils are richer for a while.",
-	fishing = "The Arbiter calls the fish of Floor %d to the surface: rare catches are three times as likely.",
-	incursion = "The Arbiter records an incursion: elite packs are pushing into %s.",
-	champion = "The Arbiter has loosed a champion in %s. Recorded: it will not wait long.",
-}
+local function climbers()
+	local out = {}
+	for _, p in ipairs(Game.getPlayers()) do
+		if A.counts(p:getName(), isStaff(p)) then
+			table.insert(out, p)
+		end
+	end
+	return out
+end
+A.climbers = climbers
+
+local lineN = 0
 
 -- Start an event from the catalogue at a ground (or a floor for fishing). Returns the running record.
 function A.startEvent(kind, gid, text, source, orderId)
@@ -144,39 +154,50 @@ function A.startEvent(kind, gid, text, source, orderId)
 	local g = gid and A.ground(gid)
 	local floor = g and A.floorOf(g.id) or 1
 	local title = g and g.title or ("Floor " .. floor)
-	local line = A.cleanText(text) or string.format(DEFAULT_TEXT[kind], kind == "fishing" and floor or title)
+	lineN = lineN + 1
+	local line = A.cleanText(text) or A.line(kind, kind == "fishing" and floor or title, lineN + math.random(0, 2))
 	local t = now()
-	local run = { kind = kind, level = c.level, ground = gid, at = t, untilTime = t + c.minutes * 60, players = {}, kills = 0, deaths = 0,
-		source = source or "arbiter" }
-	A.running = run
-	clearSpawned()
-	-- the shared event state, so the loot bonus, fishing luck and login line work as for the old timer's events
-	local row
-	for _, k in ipairs(SpireEvents.KINDS) do
-		if k.id == kind then
-			row = k
+	local minutes = A.FAST_MINUTES or c.minutes
+	local run = { kind = kind, level = c.level, ground = gid, at = t, untilTime = t + minutes * 60, players = {}, stay = {}, kills = 0,
+		deaths = 0, source = source or "arbiter", spawned = {} }
+	-- scorecard: who could have come (online climbers whose level suits the ground; everyone for floor-wide events)
+	local eligible = 0
+	for _, p in ipairs(climbers()) do
+		if not g or A.suits(g, { p:getLevel() }) > 0 then
+			eligible = eligible + 1
 		end
 	end
-	SpireEvents.active = { kind = row or { id = kind, name = c.title }, floor = floor, ground = gid, untilTime = run.untilTime }
+	run.eligible = eligible
+	local primary = #A.runs == 0
+	table.insert(A.runs, run)
+	A.running = A.runs[1]
+	if primary then
+		-- the shared event state, so the loot bonus, fishing luck and login line work as for the old timer's events
+		local row
+		for _, k in ipairs(SpireEvents.KINDS) do
+			if k.id == kind then
+				row = k
+			end
+		end
+		SpireEvents.active = { kind = row or { id = kind, name = c.title }, floor = floor, ground = gid, untilTime = run.untilTime }
+	end
 	if kind == "frenzy" and g then
-		local n = 0
 		for _, s in ipairs(g.spots or {}) do
-			if n < 30 then
-				spawnGroup(s.group, spotPos(s), 1)
-				n = #spawned
+			if #run.spawned < 30 then
+				spawnGroup(s.group, spotPos(s), 1, run.spawned)
 			end
 		end
 	elseif kind == "incursion" and g then
 		local d = deepSpot(g)
 		local spots = g.spots or {}
-		for i = 1, math.min(4, #spots) do
-			spawnGroup(d.group, spotPos(spots[math.random(#spots)]), 1)
+		for _ = 1, math.min(4, #spots) do
+			spawnGroup(d.group, spotPos(spots[math.random(#spots)]), 1, run.spawned)
 		end
 	elseif kind == "champion" and g then
 		local d = deepSpot(g)
 		local m = d and Game.createMonster(d.group[1][1], spotPos(d), true, false)
 		if m then
-			table.insert(spawned, m:getId())
+			table.insert(run.spawned, m:getId())
 			m:setMaxHealth(m:getMaxHealth() * 6)
 			m:addHealth(m:getMaxHealth())
 			m:say("I am the Wandering Champion! Who dares?", TALKTYPE_MONSTER_YELL)
@@ -184,13 +205,15 @@ function A.startEvent(kind, gid, text, source, orderId)
 		end
 	end
 	Game.broadcastMessage(line, MESSAGE_EVENT_ADVANCE)
+	run.text = line
 	run.id = A.eventStarted(kind, c.level, gid or ("floor" .. floor), run.source, orderId, line, t)
 	logger.info("[Spirebound] Arbiter event {} at {} ({})", kind, gid or ("floor " .. floor), run.source)
 	return run
 end
 
-function A.endEvent()
-	local run = A.running
+-- End a run (default: the first). Its scorecard is worked out and saved.
+function A.endEvent(run)
+	run = run or A.running
 	if not run then
 		return
 	end
@@ -199,41 +222,67 @@ function A.endEvent()
 	if run.champion then
 		result = Creature(run.champion) and "champion escaped" or "champion slain"
 	end
-	clearSpawned()
+	clearSpawned(run.spawned)
 	local n = 0
 	for _ in pairs(run.players) do
 		n = n + 1
 	end
 	A.eventEnded(run.id, n, run.kills, run.deaths, result, now())
+	local sc = A.scorecard({ eligible = run.eligible, came = n, stayMinutes = run.stay, deaths = run.deaths, kills = run.kills })
+	A.saveScorecard(run.id, sc)
+	run.scorecard = sc
+	logger.info("[Spirebound] Arbiter scorecard {} at {}: {} of {} came, stayed {} min, {} kills, {} deaths, score {}", run.kind,
+		run.ground or "floor", sc.came, sc.eligible, math.floor(sc.stay + 0.5), sc.kills, sc.deaths, sc.score)
 	Game.broadcastMessage(string.format("%s%s has ended.", c.title, run.ground and (" in " .. A.ground(run.ground).title) or ""), MESSAGE_EVENT_ADVANCE)
-	A.running = nil
-	SpireEvents.active = nil
-end
-
--- The director: carry out the helper's new orders, if the limits allow ------------------------------------------
-local function onlineCount()
-	local n = 0
-	for _, p in ipairs(Game.getPlayers()) do
-		if not isStaff(p) then
-			n = n + 1
+	local wasPrimary = A.runs[1] == run
+	for i, r in ipairs(A.runs) do
+		if r == run then
+			table.remove(A.runs, i)
+			break
 		end
 	end
-	return n
+	A.running = A.runs[1]
+	if wasPrimary then
+		SpireEvents.active = nil
+	end
+	return sc
+end
+
+-- The director: carry out an order (the helper's or the instinct layer's), if the limits allow -------------------
+local function onlineCount()
+	return #climbers()
+end
+A.onlineCount = onlineCount
+
+function A.directorState(level, online)
+	local grounds = {}
+	for _, r in ipairs(A.runs) do
+		if r.ground then
+			grounds[r.ground] = true
+		end
+	end
+	local timer = SpireEvents.active ~= nil and #A.runs == 0 and os.time() < (SpireEvents.active.untilTime or 0)
+	return {
+		now = now(),
+		online = online,
+		history = A.history,
+		running = #A.runs + (timer and 1 or 0),
+		runningGrounds = grounds,
+		band = A.band(online),
+		groundOk = function(gid)
+			return A.groundAllowed(A.ground(gid), level)
+		end,
+	}
 end
 
 function A.handleOrder(o)
+	if A.paused() then
+		return false, "the Arbiter is paused"
+	end
 	local c = A.CATALOGUE[o.kind]
-	local ok, why = A.check(o, {
-		now = now(),
-		online = o.forceOnline or onlineCount(),
-		history = A.history,
-		running = A.running ~= nil or (SpireEvents.active ~= nil and os.time() < (SpireEvents.active.untilTime or 0)),
-		groundOk = function(gid)
-			return A.groundAllowed(A.ground(gid), c and c.level or 2)
-		end,
-	})
+	local ok, why = A.check(o, A.directorState(c and c.level or 2, o.forceOnline or onlineCount()))
 	if ok then
-		A.startEvent(o.kind, c.ground and o.ground or nil, o.text, "arbiter", o.id)
+		A.startEvent(o.kind, c.ground and o.ground or nil, o.text, o.source or "arbiter", o.id)
 	end
 	return ok, why
 end
@@ -256,7 +305,9 @@ local function pollOrders()
 		local ok, why = A.handleOrder(o)
 		db.query(string.format("UPDATE `arbiter_orders` SET `status` = %s, `handled` = %d, `why` = %s WHERE `id` = %d",
 			db.escapeString(ok and "done" or "refused"), now(), db.escapeString(why or ""), o.id))
-		if not ok then
+		if ok then
+			A.setState("last_ai_order", now())
+		else
 			logger.info("[Spirebound] Arbiter order {} ({}) refused: {}", o.id, o.kind, why or "?")
 		end
 	end
@@ -267,9 +318,11 @@ A.pollOrders = pollOrders
 local orders = GlobalEvent("SpireArbiterOrders")
 function orders.onThink(interval)
 	pollOrders()
-	local run = A.running
-	if run and now() >= run.untilTime then
-		A.endEvent()
+	for i = #A.runs, 1, -1 do
+		local run = A.runs[i]
+		if run and now() >= run.untilTime then
+			A.endEvent(run)
+		end
 	end
 	return true
 end
@@ -329,7 +382,7 @@ local function tick()
 	local hour = A.hourOf(t)
 	local players = {}
 	for _, p in ipairs(Game.getPlayers()) do
-		if not isStaff(p) then
+		if A.counts(p:getName(), isStaff(p)) then
 			table.insert(players, p)
 		end
 	end
@@ -342,9 +395,11 @@ local function tick()
 		local pos = p:getPosition()
 		local place = A.placeOf(pos)
 		A.notePresence(hour, place, p:getGuid())
-		local run = A.running
-		if run and run.ground and place == run.ground then
-			run.players[p:getGuid()] = true
+		for _, run in ipairs(A.runs) do
+			if run.ground and place == run.ground then
+				run.players[p:getGuid()] = true
+				run.stay[p:getGuid()] = (run.stay[p:getGuid()] or 0) + 1
+			end
 		end
 		-- alone? (no other player within NOTICED.alone tiles, any level of the map)
 		local alone = true
@@ -419,9 +474,10 @@ SpireKills.on("arbiter", function(player, target)
 	local place = A.placeOf(target:getPosition())
 	A.noteKill(A.hourOf(t), place)
 	A.fought[player:getGuid()] = t
-	local run = A.running
-	if run and run.ground and place == run.ground then
-		run.kills = run.kills + 1
+	for _, run in ipairs(A.runs) do
+		if run.ground and place == run.ground then
+			run.kills = run.kills + 1
+		end
 	end
 end)
 
@@ -430,9 +486,10 @@ function death.onDeath(player, corpse, killer, mostDamageKiller, unjustified, mo
 	local t = now()
 	local pos = player:getPosition()
 	local place = A.placeOf(pos)
-	local run = A.running
-	if run and run.ground and place == run.ground then
-		run.deaths = run.deaths + 1
+	for _, run in ipairs(A.runs) do
+		if run.ground and place == run.ground then
+			run.deaths = run.deaths + 1
+		end
 	end
 	local k = killer and (killer:getPlayer() or (killer:getMaster() and killer:getMaster():getPlayer()))
 	if k and k ~= player then
@@ -460,8 +517,8 @@ function gm.onSay(player, words, param)
 		local seen = tonumber(A.state("helper_seen") or "0") or 0
 		local lines = {
 			"The Arbiter",
-			string.format("In charge of world events: %s (mode %s, helper last seen %s)", A.inCharge() and "yes" or "no (old timer runs)",
-				A.state("mode") or "none", seen > 0 and (math.floor((now() - seen) / 60) .. " min ago") or "never"),
+			string.format("In charge of world events: %s (AI layer %s, helper last seen %s)", A.paused() and "PAUSED" or (A.inCharge() and "yes" or "no (old timer runs)"),
+				A.aiLive() and "live" or ("off, rule-based: " .. (A.state("mode") or "no helper")), seen > 0 and (math.floor((now() - seen) / 60) .. " min ago") or "never"),
 			string.format("Protected below level %d. Noticed chance %.0f%% a minute.", SpirePvP.protectedBelow(), noticedChance() * 100),
 			A.running and string.format("Running: %s at %s, %d min left", A.running.kind, A.running.ground or "-", math.floor((A.running.untilTime - now()) / 60)) or "Running: nothing",
 			"Last events:",
@@ -506,7 +563,9 @@ function gm.onSay(player, words, param)
 		return false
 	end
 	if cmd == "end" then
-		A.endEvent()
+		for i = #A.runs, 1, -1 do
+			A.endEvent(A.runs[i])
+		end
 		return false
 	end
 	player:sendCancelMessage("Usage: /arbiter [watch | notice <name> | order <kind> <ground> | end]")

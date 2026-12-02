@@ -20,7 +20,7 @@ SpireArbiter = SpireArbiter or {
 	LEVELS = {
 		[1] = { perHour = 6 },
 		[2] = { gap = 30 * 60, perDay = 12, minOnline = 1 },
-		[3] = { gap = 2 * 3600, perDay = 6, minOnline = 3 },
+		[3] = { gap = 2 * 3600, perDay = 6, minOnline = 4 }, -- v2 design 5.10: level 3 from the 4-10 band up
 		[4] = { gap = 24 * 3600, perDay = 1, minOnline = 6, needsJay = false },
 		[5] = { gap = 7 * 86400, perDay = 1, minOnline = 6, needsJay = true },
 	},
@@ -31,6 +31,8 @@ SpireArbiter = SpireArbiter or {
 		incursion = { level = 3, minutes = 30, ground = true, title = "Incursion" },
 		champion = { level = 3, minutes = 60, ground = true, title = "Wandering Champion" },
 	},
+	-- kinds that use the shared event state (SpireEvents.active: the Frenzy loot bonus, the fishing luck)
+	SHARED = { frenzy = true, fishing = true },
 	TEXT_MAX = 160,
 
 	-- Noticed (design 4.3)
@@ -153,8 +155,21 @@ function A.check(order, s)
 	if L.needsJay and not order.approved then
 		return false, "level " .. level .. " needs Jay's approval"
 	end
-	if s.running then
-		return false, "an event is already running"
+	-- one event at a time, except in the 31+ band (v2 design 5.10): a second one on a different ground, of a kind that
+	-- doesn't use the shared event state (Frenzy and fishing bonuses read SpireEvents.active)
+	local running = s.running == true and 1 or (tonumber(s.running) or 0)
+	local band = s.band
+	if band and level > band.maxLevel then
+		return false, string.format("level %d is too big for %d climbers online (%s band)", level, s.online or 0, band.id)
+	end
+	if running > 0 then
+		local allowed = band and band.concurrent or 1
+		if running >= allowed then
+			return false, "an event is already running"
+		end
+		if A.SHARED[order.kind] or not c.ground or (s.runningGrounds or {})[order.ground or ""] then
+			return false, "only a different ground's incursion or champion may run beside another event"
+		end
 	end
 	if (s.online or 0) < (L.minOnline or 0) then
 		return false, string.format("level %d needs %d players online (%d)", level, L.minOnline, s.online or 0)
@@ -292,10 +307,21 @@ function A.setState(key, value)
 		.. ") ON DUPLICATE KEY UPDATE `v` = VALUES(`v`)")
 end
 
--- Is the Arbiter in charge of world events? (helper seen recently and in live mode). Otherwise the old timer runs.
+-- Is the Arbiter in charge of world events? Version 2: yes unless Jay switched its brain off (`/arbiter brain off`);
+-- with no AI key its instinct layer (lib/spirebound/arbiter_brain.lua) chooses. Only then does the old timer run.
+-- Paused still counts as in charge: a paused Arbiter starts nothing, and neither does the old timer.
 function A.inCharge(now)
+	return A.state("brain") ~= "off"
+end
+
+-- Is the AI layer live? (helper seen recently, in live mode, with a key)
+function A.aiLive(now)
 	local seen = tonumber(A.state("helper_seen") or "0") or 0
 	return A.state("mode") == "live" and (now or os.time()) - seen < A.HELPER_GONE
+end
+
+function A.paused()
+	return A.state("paused") == "1"
 end
 
 A.TABLES = {

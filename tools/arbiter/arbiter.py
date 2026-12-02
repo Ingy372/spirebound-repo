@@ -8,8 +8,9 @@ writes), asks the AI model what should happen, checks the answer, and writes one
 for Jay (.local/arbiter/report_<date>.md): busiest and emptiest hunting grounds, how events went, players preying on
 new players, and the AI's suggestions.
 
-No AI key, no `anthropic` package, over the daily spending cap, or mode "dry": it sends no orders, and the game's old
-3-hour timer runs world events. The model only ever sees counts, hunting-ground names and levels: no player names,
+No AI key, no `anthropic` package, over the daily spending cap, or mode "dry": it sends no orders, and the game's own
+rule-based brain (the instinct layer, server/data-spirebound/lib/spirebound/arbiter_brain.lua) runs world events by
+itself (version 2: docs/superpowers/specs/2026-11-29-arbiter-v2-design.md). The daily report needs no key. The model only ever sees counts, hunting-ground names and levels: no player names,
 accounts or chat.
 
     python3 tools/arbiter/arbiter.py                 # run forever (what the start script does)
@@ -265,7 +266,7 @@ def decide_once(args, cfg, log):
     set_state("helper_seen", now)
     set_state("mode", "live" if live else ("dry" if client else "offline"))
     if client is None:
-        log(f"offline: {why}; the game's old timer runs events")
+        log(f"offline: {why}; the game's rule-based brain runs events")
         return None
     if over:
         log(f"over today's spending cap (${cfg['daily_spend_cap']:.2f}); no AI until midnight")
@@ -293,6 +294,103 @@ def decide_once(args, cfg, log):
         sql(f"INSERT INTO arbiter_orders (created, kind, place, text, reason) VALUES ({now}, {q(order['kind'])}, "
             f"{q(order['ground'])}, {q(order['text'])}, {q(order['reason'])})")
     return order
+
+
+# ---------------------------------------------------------------- the wider ledger (v2 design 5.1), for the report
+def day_of(t):
+    return int(t) // 86400
+
+
+def ledger_sections(now, gl):
+    """The report's version 2 sections: who chose the events, scorecards, quit points, what kills climbers, gold in and
+    out, content use, company. Returns (markdown lines, numbers for the AI's suggestions: no player names)."""
+    day, week = now - 86400, now - 7 * 86400
+    title = {gid: g["title"] for gid, g in gl.items()}
+    name = lambda place: title.get(place, place)
+    L, facts = [], {}
+    src = sql(f"SELECT source, COUNT(*) FROM arbiter_events WHERE at >= {day} AND level >= 2 GROUP BY source")
+    who = {s: int(n) for s, n in src}
+    L += ["## Who ran the events (last 24 hours)", ""]
+    if who:
+        names = {"instinct": "the Arbiter's own rules (no AI)", "arbiter": "the Arbiter's AI layer", "timer": "the old 3-hour timer"}
+        L.append("- " + "; ".join(f"{names.get(s, s)}: {n}" for s, n in sorted(who.items())))
+    else:
+        L.append("- No world events.")
+    last = sql("SELECT v FROM arbiter_state WHERE k = 'last_decision'")
+    if last:
+        L.append(f"- Last decision: {last[0][0]}")
+    facts["events_by_source"] = who
+    cards = sql(f"SELECT kind, place, eligible, players, stay, kills, deaths, score FROM arbiter_events WHERE at >= {day} "
+                f"AND score >= 0 ORDER BY at")
+    L += ["", "## Event scorecards (worked out by the game)", ""]
+    if cards:
+        L += ["| Event | Where | Came / could have | Stayed (min) | Kills | Deaths | Score |", "|---|---|---|---|---|---|---|"]
+        for kind, place, el, pp, st, kk, dd, sc in cards:
+            L.append(f"| {kind} | {name(place)} | {pp} / {el} | {st} | {kk} | {dd} | {sc} |")
+    else:
+        L.append("- No event ended in the last 24 hours.")
+    facts["scorecards"] = [dict(kind=k, place=name(p), came=int(pp), eligible=int(el), stay=int(st), score=int(sc))
+                           for k, p, el, pp, st, kk, dd, sc in cards]
+    quit_rows = sql(f"SELECT FLOOR((level - 1) / 3) * 3 + 1 AS lo, place, COUNT(*) FROM arbiter_players WHERE last_seen > 0 "
+                    f"AND last_seen < {week} GROUP BY lo, place ORDER BY COUNT(*) DESC LIMIT 10")
+    total_quit = sum(int(r[2]) for r in quit_rows)
+    L += ["", "## Where climbers stop (not seen for 7 days)", ""]
+    if quit_rows:
+        for lo, place, n in quit_rows:
+            L.append(f"- {n} at levels {int(lo)}-{int(lo) + 2}, last seen in {name(place)}")
+    else:
+        L.append("- Nobody has been away a week yet.")
+    facts["quit_points"] = [dict(levels=f"{int(lo)}-{int(lo) + 2}", place=name(p), characters=int(n)) for lo, p, n in quit_rows]
+    pace = sql(f"SELECT FLOOR((level - 1) / 5) * 5 + 1 AS lo, AVG(seconds), COUNT(*) FROM arbiter_levels WHERE at >= {week} "
+               f"AND seconds > 0 GROUP BY lo ORDER BY lo")
+    if pace:
+        L += ["", "How long a level takes (last 7 days): " + "; ".join(
+            f"levels {int(lo)}-{int(lo) + 4}: {float(s) / 60:.0f} min ({n} level-ups)" for lo, s, n in pace)]
+    deaths = sql(f"SELECT killer, COUNT(*), ROUND(AVG(level)), GROUP_CONCAT(DISTINCT place) FROM arbiter_deaths "
+                 f"WHERE at >= {day} GROUP BY killer ORDER BY COUNT(*) DESC LIMIT 8")
+    L += ["", "## What kills climbers (last 24 hours)", ""]
+    if deaths:
+        for killer, n, lv, places in deaths:
+            L.append(f"- **{killer}**: {n} deaths, victims level {lv} on average, in " +
+                     ", ".join(name(x) for x in places.split(",")))
+    else:
+        L.append("- No deaths to monsters.")
+    facts["deadliest"] = [dict(monster=k, deaths=int(n), avg_level=int(float(lv)), places=[name(x) for x in pl.split(",")])
+                          for k, n, lv, pl in deaths]
+    money = sql(f"SELECT flow, source, SUM(amount), SUM(times) FROM arbiter_money WHERE day >= {day_of(day)} "
+                f"GROUP BY flow, source ORDER BY flow, SUM(amount) DESC")
+    gin = sum(int(r[2]) for r in money if r[0] == "in")
+    gout = sum(int(r[2]) for r in money if r[0] == "out")
+    L += ["", "## Gold in and out (today and yesterday)", ""]
+    if money:
+        L.append(f"- **In: {gin:,} gold. Out: {gout:,} gold.** "
+                 + ("More is coming in than going out." if gin > gout else "More is going out than coming in."))
+        for flow, source, amount, times in money:
+            L.append(f"  - {'in ' if flow == 'in' else 'out'} {source}: {int(amount):,} ({times} times)")
+    else:
+        L.append("- No gold moved.")
+    facts["gold"] = dict(gold_in=gin, gold_out=gout, by_source={f"{f} {s}": int(a) for f, s, a, _ in money})
+    content = sql(f"SELECT kind, what, SUM(n) FROM arbiter_content WHERE day >= {day_of(day)} GROUP BY kind, what "
+                  f"ORDER BY kind, SUM(n) DESC")
+    L += ["", "## Content used (today and yesterday)", ""]
+    if content:
+        per = {}
+        for kind, what, n in content:
+            per.setdefault(kind, []).append(f"{what} {n}" if what else str(n))
+        for kind, items in per.items():
+            L.append(f"- {kind.replace('_', ' ')}: " + ", ".join(items[:8]))
+    else:
+        L.append("- Nothing recorded.")
+    facts["content"] = {f"{k} {w}".strip(): int(n) for k, w, n in content}
+    comp = sql(f"SELECT size, SUM(minutes) FROM arbiter_company WHERE hour >= {day - day % 3600} GROUP BY size ORDER BY size")
+    if comp:
+        tot = sum(int(m) for _, m in comp) or 1
+        L += ["", "Company in the hunting grounds: " + "; ".join(
+            f"{'alone' if int(s) == 1 else f'groups of {s}'} {int(m) / tot:.0%}" for s, m in comp)]
+    restarts = sql(f"SELECT v FROM arbiter_state WHERE k = 'restarts_{day_of(now)}'")
+    if restarts:
+        L += [f"Server starts today: {restarts[0][0]}."]
+    return L, facts
 
 
 # ---------------------------------------------------------------- the daily report (for Jay; has player names)
@@ -346,6 +444,8 @@ def report(args, cfg, log):
         L.append("- None.")
     if refused:
         L += ["", "Orders the game refused: " + "; ".join(f"{k} {p}: {w}" for k, p, w in refused)]
+    more, facts = ledger_sections(now, gl)
+    L += [""] + more
     L += ["", "## Preying on new players (last 7 days)", "",
           f"PvP kills in the last 24 hours: {pvp[0]}, of which {pvp[1]} on new players by much stronger players.", ""]
     L += [f"- {k}{' (' + g + ')' if g else ''}: {n} kills" for k, g, n in prey] or ["- Nobody."]
@@ -360,7 +460,7 @@ def report(args, cfg, log):
                       events=[dict(level=e[1], kind=e[2], place=e[3], source=e[4], players=e[5], kills=e[6],
                                    deaths=e[7], result=e[8]) for e in events],
                       peak_online=max((int(r[1]) for r in online), default=0),
-                      pvp_kills=int(pvp[0]), preying_kills=int(pvp[1]))
+                      pvp_kills=int(pvp[0]), preying_kills=int(pvp[1]), **facts)
         try:
             text, usage = ask(client, cfg["report_model"], REPORT, json.dumps(ledger, indent=1))
             add_spend(now, cfg, cfg["report_model"], usage)
@@ -377,6 +477,45 @@ def report(args, cfg, log):
 
 
 # ---------------------------------------------------------------- self-test (no database, no AI)
+def fake_sql(answers):
+    """A stand-in for the database: the first answer whose key appears in the query."""
+    def run(query):
+        for key, rows in answers.items():
+            if key in query:
+                return [list(map(str, r)) for r in rows]
+        return []
+    return run
+
+
+def report_selftest():
+    global sql
+    real = sql
+    now = 1_800_000_000
+    sql = fake_sql({
+        "GROUP BY source": [("instinct", 3), ("timer", 0)],
+        "last_decision": [("Rule-based choice: frenzy at wolf_copse",)],
+        "score >= 0": [("frenzy", "wolf_copse", 4, 2, 15, 30, 1, 48)],
+        "FROM arbiter_players": [(7, "wasp_fields", 9), (13, "burrow_hills", 2)],
+        "FROM arbiter_levels": [(1, 600, 12)],
+        "FROM arbiter_deaths": [("Ember Wasp", 5, 9, "wasp_fields,starter_south")],
+        "FROM arbiter_money": [("in", "loot", 5200, 40), ("in", "rewards: quests", 800, 3), ("out", "NPC shops", 2600, 9)],
+        "FROM arbiter_content": [("secret_found", "well_vein", 1), ("task_taken", "f1_rats", 4)],
+        "FROM arbiter_company": [(1, 300), (3, 100)],
+    })
+    try:
+        gl = {"wolf_copse": dict(title="Wolf Copse"), "wasp_fields": dict(title="Waspgrass Fields")}
+        L, facts = ledger_sections(now, gl)
+    finally:
+        sql = real
+    text = "\n".join(L)
+    assert "9 at levels 7-9, last seen in Waspgrass Fields" in text, text
+    assert "**Ember Wasp**: 5 deaths" in text and "In: 6,000 gold. Out: 2,600 gold." in text, text
+    assert "the Arbiter's own rules (no AI): 3" in text and "| frenzy | Wolf Copse | 2 / 4 | 15 |" in text, text
+    assert facts["gold"]["gold_in"] == 6000 and facts["quit_points"][0]["characters"] == 9
+    assert "alone 75%" in text and "secret found: well_vein 1" in text, text
+    assert not any(k in json.dumps(facts) for k in ("Loadbot", "player")), "the AI's numbers carry no names"
+
+
 def selftest():
     cat = catalogue()
     assert set(cat) == {"frenzy", "fishing", "incursion", "champion"}, cat
@@ -404,7 +543,8 @@ def selftest():
     assert cfg["mode"] in ("dry", "live") and cfg["daily_spend_cap"] > 0
     assert cfg["decision_model"] in cfg["prices"] and cfg["report_model"] in cfg["prices"]
     assert q("a'b") == "0x" + "a'b".encode().hex() and q("") == "''"
-    print("arbiter selftest: OK (catalogue, grounds, decision checks, announcement filter, config)")
+    report_selftest()
+    print("arbiter selftest: OK (catalogue, grounds, decision checks, announcement filter, config, report sections)")
 
 
 def main():
