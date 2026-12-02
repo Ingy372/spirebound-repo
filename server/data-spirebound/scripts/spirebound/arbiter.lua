@@ -568,7 +568,12 @@ function gm.onSay(player, words, param)
 		end
 		return false
 	end
-	player:sendCancelMessage("Usage: /arbiter [watch | notice <name> | order <kind> <ground> | end]")
+	local extra = A.gmCommands and A.gmCommands[cmd]
+	if extra then
+		extra(player, rest)
+		return false
+	end
+	player:sendCancelMessage("Usage: /arbiter [watch | notice <name> | order <kind> <ground> | end | why | undo | pause | resume | brain on|off | trust | dial <name> <v> | favour <ground> <v>]")
 	return false
 end
 gm:separator(" ")

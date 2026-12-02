@@ -8,7 +8,10 @@
 --   /arb think                  the instinct layer decides now (as its 20-minute clock would); logs what it started
 --   /arb endall                 end every running event now (their scorecards are written)
 --   /arb lua <name>             run the named check from SpireArbiterDev (the later steps add theirs)
-if os.getenv("SPIRE_LOADTEST") ~= "1" then
+-- On Jay's PC (SPIRE_DEV=1) one more command, for Claude's client test characters only (the autopilot@localhost
+-- accounts, like /pilot): /arb gm <why|undo|pause|resume|favour|dial|trust> ..., the same as Jay's /arbiter, so a
+-- client test can see Jay's controls work without Jay's own account.
+if os.getenv("SPIRE_LOADTEST") ~= "1" and os.getenv("SPIRE_DEV") ~= "1" then
 	return
 end
 
@@ -24,6 +27,15 @@ local function isBot(player)
 	return email and email:match("^loadbot%d*@localhost$") ~= nil
 end
 
+local function isPilot(player)
+	local q = db.storeQuery("SELECT `email` FROM `accounts` WHERE `id` = " .. player:getAccountId())
+	local email = q and Result.getString(q, "email")
+	if q then
+		Result.free(q)
+	end
+	return email and email:match("^autopilot%d*@localhost$") ~= nil
+end
+
 local function out(what, player, kv)
 	local parts = {}
 	for k, v in pairs(kv or {}) do
@@ -36,11 +48,22 @@ SpireArbiterDev.out = out
 
 local cmd = TalkAction("/arb")
 function cmd.onSay(player, words, param)
-	if not isBot(player) then
-		return true
-	end
 	param = (param or ""):gsub("^%s+", ""):gsub("%s+$", "")
 	local sub, rest = param:match("^(%S*)%s*(.*)$")
+	if sub == "gm" and isPilot(player) then
+		local c, r = rest:match("^(%S*)%s*(.*)$")
+		local fn = A.gmCommands[c]
+		if fn then
+			fn(player, r)
+			logger.info("[Spirebound] Arbiter control /arbiter {} {} by test character {}", c, r, player:getName())
+		else
+			player:sendCancelMessage("/arb gm why | undo | pause | resume | favour <ground> <v> | dial <name> <v> | trust")
+		end
+		return true
+	end
+	if not isBot(player) or os.getenv("SPIRE_LOADTEST") ~= "1" then
+		return true
+	end
 	if sub == "state" then
 		local pos = player:getPosition()
 		out("state", player, { level = player:getLevel(), money = player:getMoney() + player:getBankBalance(), place = A.placeOf(pos),
@@ -77,3 +100,28 @@ end
 cmd:separator(" ")
 cmd:groupType("normal")
 cmd:register()
+
+-- AI2e checks
+SpireArbiterDev.favour = function(player)
+	local gid = A.groundAt(player:getPosition())
+	local paid = A.favourPaid[player:getGuid()] or {}
+	return { ground = gid or "-", favour = string.format("%.2f", gid and A.favourOf(gid) or 0), kills = paid.kills or 0,
+		extra = math.floor((paid.extra or 0) + 0.5), percent = string.format("%.2f", paid.percent or 0) }
+end
+SpireArbiterDev.grow = function(player)
+	return { grew = A.growFavour(os.time()) }
+end
+SpireArbiterDev.dial = function(player, arg)
+	local name, v = arg:match("^(%a+)%s+(%-?[%d.]+)$")
+	local nv, why = A.setDial(name or "", v, "test move")
+	return { name = name or "-", value = nv or "refused", why = why or "", now = name and A.dial(name) or "-" }
+end
+SpireArbiterDev.undo = function(player)
+	local line, why = A.undo()
+	return { undone = line or "nothing", why = why or "" }
+end
+SpireArbiterDev.setfavour = function(player, arg)
+	local gid, v = arg:match("^([%w_]+)%s+([%d.]+)$")
+	A.writeDial("favour:" .. gid, tonumber(v), A.day(os.time()), "test")
+	return { ground = gid, favour = v }
+end

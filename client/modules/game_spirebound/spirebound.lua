@@ -6,6 +6,7 @@ local floorLabel, diffLabel, bar, barTitle = nil, nil, nil, nil
 local floorText, zoneText, beaconText = '', '', '' -- beaconText: Floor Beacons (roadmap M1)
 local pvpLockText = '' -- M5: shown while helpers only heal
 local pvpLockOn = false
+local arbiterText = '' -- the Arbiter (v2 design 5.3/5.4): the Spire's mood word and the favour on this ground
 local ZONES = {
   town = { 'Safe zone', '#7fff7f' }, guarded = { 'Guarded', '#c8e6ff' }, open = { 'Open PvP', '#ffffff' },
   contested = { 'Contested', '#ffb347' }, deadzone = { 'DEADZONE', '#ff4040' }, bossroom = { 'Boss room: PvP on', '#ff7f7f' },
@@ -13,7 +14,7 @@ local ZONES = {
 
 local function updateFloorLabel()
   if floorLabel then
-    floorLabel:setText(floorText .. (zoneText ~= '' and ('   [' .. zoneText .. ']') or '') .. beaconText .. pvpLockText)
+    floorLabel:setText(floorText .. (zoneText ~= '' and ('   [' .. zoneText .. ']') or '') .. beaconText .. arbiterText .. pvpLockText)
   end
 end
 local buttons = {}
@@ -148,6 +149,10 @@ local function onMessage(protocol, opcode, data)
   end
   if data.t == 'floor' then
     floorText = (data.n and data.n > 0) and ('Floor ' .. data.n .. ' - ' .. (data.name or '')) or ''
+    updateFloorLabel()
+  elseif data.t == 'arbiter' then
+    -- the Spire's mood (Calm, Stirring, Restless, Wrathful) and the Arbiter's favour on the ground you stand in
+    arbiterText = '   The Spire: ' .. (data.mood or 'Calm') .. ((data.favour and data.favour > 0) and string.format("   Arbiter's favour +%d%%", data.favour) or '')
     updateFloorLabel()
   elseif data.t == 'pvplock' then
     -- M5 (DESIGN.md 12): in a fight with a player the built-in helpers only heal (client/modules/game_spirebound/bot/spirebound_pvp_guard.lua)

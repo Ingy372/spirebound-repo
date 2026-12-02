@@ -27,6 +27,9 @@ function A.think(force)
 	for _, p in ipairs(players) do
 		table.insert(levels, p:getLevel())
 	end
+	if A.dial and not A.FAST_MINUTES then
+		A.BRAIN.every = (20 - 5 * (A.dial("rhythm") or 0)) * 60 -- the event rhythm dial: 10 to 30 minutes
+	end
 	local okThink, why = A.mayThink({ now = t, online = #players, firstSeen = A.firstSeen, lastThought = tonumber(A.state("last_thought") or ""),
 		lastAiOrder = A.aiLive(t) and tonumber(A.state("last_ai_order") or "") or nil, paused = A.paused(), brainOff = not A.inCharge() })
 	if not okThink and not force then
@@ -54,14 +57,13 @@ function A.think(force)
 	local refused = {}
 	for i = 1, math.min(#opts, 8) do
 		local o = opts[i]
+		A.pendingWhy = string.format("rule-based: %s (%d online, %s band)", o.why, #players, band.id)
 		local ok, no = A.handleOrder({ kind = o.kind, ground = o.ground, source = "instinct" })
+		A.pendingWhy = nil
 		if ok then
 			local reason = string.format("Rule-based choice: %s%s (%s; %d online, %s band).", o.kind, o.ground and (" at " .. o.ground) or "", o.why,
 				#players, band.id)
 			A.setState("last_decision", reason:sub(1, 250))
-			if A.why then
-				A.why("event", reason)
-			end
 			logger.info("[Spirebound] Arbiter instinct: {}", reason)
 			return A.running and A.runs[#A.runs], reason
 		end

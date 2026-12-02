@@ -118,7 +118,7 @@ def brain():
     t0 = int(time.time())
 
     async def session():
-        jobs = [p.play(hunters[0], [(4, "say", "/arb state"), (2, "say", "/arb pay 250"), (200, "say", "/arb state")], 240),
+        jobs = [p.play(hunters[0], [(4, "say", "/arb state"), (2, "say", "/arb pay 250")] + [(25, "say", "/arb state")] * 9, 10),
                 p.play(hunters[1], [(6, "say", "/arb state")], 240),
                 # a real death: a real monster appears beside the climber and kills it (dev_review.lua /rv die)
                 p.play(low[0], [(3, "say", "/arb state"), (5, "say", "/rv die"), (30, "say", "/rv die")], 240)]
@@ -167,7 +167,58 @@ def brain():
     return all(p.results)
 
 
-MODES = {"brain": brain}
+# ---------------------------------------------------------------- AI2e
+def dials():
+    p = Play()
+    try:
+        p.clean(["arbiter_dials", "arbiter_moves", "arbiter_events", "arbiter_ground_hours", "arbiter_state"])
+    except SystemExit:
+        pass
+    rows_a, (h1,) = p.bots([(811, "boar_meadow")], level=15)
+    rows_b, (h2,) = p.bots([(812, "wolf_copse")], level=15)
+    p.start(rows_a + rows_b)
+
+    async def session():
+        async def late():
+            await asyncio.sleep(200)      # Wolf Copse is left empty for three minutes first
+            # a reading every 25 s (a long silent wait would let the server drop the character)
+            await p.play(h2, [(3, "say", "/arb lua favour")] + [(25, "say", "/arb lua favour")] * 6, 10)
+        await asyncio.gather(
+            p.play(h1, [(5, "say", "/arb lua dial noticed 20"), (2, "say", "/arb lua dial noticed 7"), (2, "say", "/arb lua undo"),
+                        (2, "say", "/arb lua dial bounty -40")] + [(25, "say", "/arb state")] * 14, 10),
+            late())
+
+    try:
+        asyncio.run(session())
+        time.sleep(3)
+    finally:
+        p.stop()
+    log = p.log()
+    grew = re.findall(r"favour\s+wolf_copse", log)
+    fav = [kv for n, kv in p.arb("favour") if n == h2]
+    fav = [fav[0], fav[-1]] if len(fav) >= 2 else fav
+    p.check(len(fav) == 2 and float(fav[0]["favour"]) > 0, "Wolf Copse, left empty, gained the Arbiter's favour",
+            fav[0] if fav else "no reading")
+    shown = re.findall(r"Arbiter favour shown to (Loadbot \d+) at wolf_copse \(\+(\d+)%\)", log)
+    p.check(shown, "the hunter was told on arriving", shown[:1])
+    if len(fav) == 2:
+        p.check(fav[1]["kills"] > 0 and fav[1]["extra"] > 0, "the test hunter got the bonus on its kills",
+                f"{fav[1]['kills']} kills, +{fav[1]['extra']} experience at +{fav[1]['percent']}%")
+        p.check(float(fav[1]["favour"]) < float(fav[0]["favour"]), "and the favour drained as it hunted",
+                f"{fav[0]['favour']}% -> {fav[1]['favour']}%")
+    d = [kv for n, kv in p.arb("dial") if n == h1]
+    p.check(d and d[0]["value"] == "refused" and "between_1_and_8" in d[0]["why"], "Noticed refused to leave its band (20%)",
+            d[0] if d else "")
+    p.check(len(d) > 1 and d[1]["value"] == 5, "a move inside the band takes one step (4 -> 5)", d[1] if len(d) > 1 else "")
+    p.check(len(d) > 2 and d[2]["value"] == "refused", "bounty pay refused -40%", d[2] if len(d) > 2 else "")
+    u = [kv for n, kv in p.arb("undo") if n == h1]
+    p.check(u and "from_5_to_4" in u[0]["undone"], "undo reversed the last move", u[0] if u else "")
+    moves = p.rows("SELECT kind, target, `before`, `after`, why FROM arbiter_moves WHERE kind = 'favour' AND target = 'wolf_copse' LIMIT 1")
+    p.check(moves, "the favour's growth is in the move log with its reason (/arbiter why)", moves[:1])
+    return all(p.results)
+
+
+MODES = {"brain": brain, "dials": dials}
 
 if __name__ == "__main__":
     if len(sys.argv) != 2 or sys.argv[1] not in MODES:
