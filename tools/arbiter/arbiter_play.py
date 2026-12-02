@@ -285,7 +285,57 @@ def moments():
     return all(p.results)
 
 
-MODES = {"brain": brain, "dials": dials, "moments": moments}
+# ---------------------------------------------------------------- AI2g
+def arcs():
+    p = Play()
+    try:
+        p.clean(["arbiter_arcs", "arbiter_moves", "arbiter_events", "arbiter_state"])
+    except SystemExit:
+        pass
+    rows_a, (a1, a2) = p.bots([(831, "boar_meadow"), (832, "boar_meadow")], level=15)
+    rows_b, (b1, b2) = p.bots([(833, "wolf_copse"), (834, "wolf_copse")], level=15)   # four online: the 4-10 band
+    p.start(rows_a + rows_b)
+    reads = [(20, "say", "/arb lua arcstate")]
+
+    async def session():
+        lead = ([(3, "say", "/arb lua arcsauto off"), (2, "say", "/arb lua arc blight boar_meadow 40")] + reads * 6
+                + [(2, "say", "/arb lua arc breakout - 0")] + reads * 33)
+        await asyncio.gather(p.play(a1, lead, 5), *[p.play(n, [(25, "say", "/arb state")] * 34, 5) for n in (a2, b1, b2)])
+
+    try:
+        asyncio.run(session())
+        time.sleep(3)
+    finally:
+        p.stop()
+    log = p.log()
+    moods = re.findall(r"Arbiter mood (\w+) \(threat (\d+)\)", log)
+    blight_end = re.search(r"Arbiter arc blight ended: (\w+)", log)
+    p.check(blight_end and blight_end.group(1) == "answered", "an answered arc (the Blight at Boar Meadow, hunters there) fell back",
+            blight_end.group(0) if blight_end else "no end")
+    seq = [m for m, _ in moods]
+    first_calm = seq.index("Calm") if "Calm" in seq else -1
+    p.check(seq[:1] in (["Stirring"], ["Restless"]) and first_calm > 0, "and the mood word followed it back to Calm", seq[:4])
+    stages = re.findall(r"Arbiter arc breakout stage (\d)", log)
+    p.check(stages == ["1", "2", "3", "4"], "an ignored arc (the Breakout) climbed all four stages", stages)
+    start = re.search(r"Arbiter march begins: (.+?) \((\d+) health for (\d+) defenders\) from (\d+),(\d+) to Hearthgate at (\d+),(\d+)", log)
+    p.check(start, "the breakout set out, its strength scaled to who could defend", start.group(0) if start else "")
+    wps = re.findall(r"Arbiter march waypoint (\d+)/(\d+) at (\d+),(\d+)", log)
+    reached = re.search(r"Arbiter march reached Hearthgate at (\d+),(\d+),(\d+)", log)
+    if start and wps:
+        gy = int(start.group(7))
+        ys = [int(y) for *_, y in wps]
+        p.check(all(ys[i] <= ys[i + 1] + 3 for i in range(len(ys) - 1)) and abs(gy - ys[-1]) < abs(gy - int(start.group(5))),
+                "it walked the road south toward Hearthgate", f"{len(wps)} waypoints, y {ys[0]} -> {ys[-1]} (gate at y {gy})")
+    p.check(reached, "and reached the gates (nobody defended)", reached.group(0) if reached else "")
+    p.check("Wrathful" in seq[first_calm:] or "Restless" in seq[first_calm:], "the mood word darkened as it climbed", seq)
+    scar = p.rows("SELECT v FROM arbiter_state WHERE k = 'scar_pending'")
+    p.check(scar and scar[0][0].startswith("breakout|"), "the scar waits for Jay's yes, not applied", scar[:1])
+    applied = re.search(r"is scarred for a week", log)
+    p.check(not applied, "no scar without the yes")
+    return all(p.results)
+
+
+MODES = {"brain": brain, "dials": dials, "moments": moments, "arcs": arcs}
 
 if __name__ == "__main__":
     if len(sys.argv) != 2 or sys.argv[1] not in MODES:

@@ -150,3 +150,19 @@ SpireArbiterDev.moments = function(player)
 	end
 	return { today = count, listed = listed, style = A.styleOf(player) }
 end
+
+-- AI2g checks
+SpireArbiterDev.arcsauto = function(player, arg) -- "/arb lua arcsauto off|on": the Arbiter's own arc starts
+	A.setState("arcs_auto", arg)
+	return { auto = arg }
+end
+SpireArbiterDev.arc = function(player, arg) -- "/arb lua arc <kind> <ground|-> <threat>": start an arc
+	local kind, ground, threat = arg:match("^(%a+)%s+(%S+)%s+(%d+)$")
+	local a, why = A.startArc(kind, ground ~= "-" and ground or nil, tonumber(threat))
+	return { kind = kind, ground = a and a.ground or "-", threat = threat, why = why or "" }
+end
+SpireArbiterDev.arcstate = function(player)
+	local a = A.arc
+	return { kind = a and a.kind or "none", threat = a and math.floor(a.threat) or 0, stage = a and a.stage or 0, mood = A.mood(),
+		marching = a and a.leader and 1 or 0, scar = A.state("scar_pending") or "" }
+end

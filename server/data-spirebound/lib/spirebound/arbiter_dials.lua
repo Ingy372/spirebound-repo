@@ -288,3 +288,4 @@ function A.undo()
 	return line
 end
 A.undoers = A.undoers or {}
+A.gmCommands = A.gmCommands or {} -- Jay's /arbiter controls, added by each step's script

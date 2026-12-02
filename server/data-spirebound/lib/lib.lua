@@ -60,6 +60,7 @@ dofile(DATA_DIRECTORY .. "/lib/spirebound/arbiter.lua") -- the AI game master (d
 dofile(DATA_DIRECTORY .. "/lib/spirebound/arbiter_brain.lua") -- its version 2 (docs/superpowers/specs/2026-11-29-arbiter-v2-design.md)
 dofile(DATA_DIRECTORY .. "/lib/spirebound/arbiter_dials.lua")
 dofile(DATA_DIRECTORY .. "/lib/spirebound/arbiter_moments.lua")
+dofile(DATA_DIRECTORY .. "/lib/spirebound/arbiter_arcs.lua")
 dofile(DATA_DIRECTORY .. "/lib/spirebound/season.lua")
 dofile(DATA_DIRECTORY .. "/lib/spirebound/boards.lua")
 dofile(DATA_DIRECTORY .. "/lib/spirebound/journal.lua")
