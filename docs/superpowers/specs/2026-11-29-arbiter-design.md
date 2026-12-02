@@ -1,6 +1,6 @@
 # The Arbiter: the AI that runs the Spire (design)
 
-Status: first design, 2026-11-29. Name is temporary (Jay: "we will rename it closer to the end of it being built and
+Status: first design, 2026-11-29. (2026-12-02: Jay made the name final, "the Arbiter system will be what we be calling it", and answered Q123-Q127 with "yes to all your recommendation"; the upgrade is the v2 design beside this file.) Name is temporary (Jay: "we will rename it closer to the end of it being built and
 have its name match closer to its functionality"). Jay went to bed with: "begin building on the aspects your sure of.
 anything your not sure on, just wait and ill assist when i wake up." The parts marked **built now** are the sure ones;
 **waits for Jay** parts are in QUESTIONS.md (Q123 onward).

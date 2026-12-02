@@ -8,74 +8,9 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
-### Q134. The challenge: how should the Arbiter carry itself as the players' opponent? (2026-12-02)
-You decided the public release is "AI (gamemaster) vs players". The Arbiter's voice so far is calm, brief, a little formal and never cruel, and the upgrade has it thanking helpers and noticing good climbers. As the opponent it could be either a **fair opponent** (it keeps its own rules, publishes them, respects those who climb well, and its big events are its moves against the town) or a **menacing villain** (taunts, threats, gloating when players die).
-- **Recommendation:** the fair opponent. It fits the voice players will already know from alpha and beta, it can't be called rigged because its limits are published on the website, and a villain's taunts written by AI are the easiest thing for critics to mock. It can still be chilling when the mood turns Wrathful.
-- **Jay's answer:**
-
-### Q133. The Arbiter: may its weekly findings become my work list? (2026-11-29)
-The upgraded design (`docs/superpowers/specs/2026-11-29-arbiter-v2-design.md`, 5.8) has the Arbiter write a ranked list each week of what it can't fix by itself (a ground too deadly, a level range with nowhere to hunt, a quest nobody finishes, bugs players reported), each with its evidence. I would read that list at the start of every session, like your playtest notes, build what is mine to decide, and bring you the rest as questions. Afterwards the Arbiter checks whether the change helped.
-- **Recommendation:** yes. Your playtest notes always come first; the Arbiter's list comes second.
-- **Jay's answer:**
-
-### Q132. The Arbiter: may it restart a crashed server, and how should it reach you? (2026-11-29)
-A night watch beside the server would notice a crash, start the server again (backup first, as the start script does), and write down what happened. Three crashes in an hour and it stops trying.
-- **Recommendation:** yes to restarting. For reaching you: a note at the top of the daily report now; later a private Discord message to your phone (that needs you to make a Discord webhook address, which stays out of GitHub). **Added 2026-12-02:** the challenge checklist now needs this before public release (alarms, crash notes and the off switch from your phone: items C5, C9, C11), so the Discord address is needed by then, not now.
-- **Jay's answer:**
-
-### Q131. The Arbiter: roll call for hidden bots, and holds on suspicious trading (2026-11-29)
-Two new watch-dog powers. **Roll call:** when a character moves like a hidden bot, a harmless wisp appears and waits to be clicked; three misses in a day and the character gets the normal cavebot cut (45% experience, 50% loot) and is flagged for you. No bans. **Tripwires:** if gold or levels arrive far faster than the best possible hunt, or the same rare item appears many times at once, the Arbiter alerts you with the evidence.
-- **Recommendation:** roll call on, with the cut applied automatically after three misses. Tripwires alert you only at first; after a season, let them also put that character's trading on hold until you look (stops a duplication bug from flooding the market overnight).
-- **Jay's answer:**
-
-### Q130. The Arbiter: a standing for every climber, visible to all? (2026-11-29)
-Each player would have a standing with the Arbiter: up for helping new players level, defending the gate, hunting a declared predator; down for preying on new players and deserting arena events. High standing earns titles and a warmer tone from the Arbiter, never power in a fight.
-- **Recommendation:** yes, and visible to everyone (on `!ledger` and when you look at a player), so doing good is seen and predators are known before the Arbiter punishes anyone.
-- **Jay's answer:**
-
-### Q129. The Arbiter: big events as a rising threat players can stop (2026-11-29)
-Instead of a level 4 or 5 simply happening, each would be the end of a story that climbs your 1-5 scale over three to seven days: omens, a ground stirring, elite packs, then the breakout marching on town. Players push the threat back by answering it; ignoring it lets it climb. If the town's defence fails, the level 5 is the result: part of the map changed for a week until players win it back. Small stand-alone surprises still happen in between.
-- **Recommendation:** yes. A level 5 becomes something the whole server saw coming and failed to stop, which is a better story than a random disaster, and nobody loses a house or items to it. You still approve each level 5 for the first season (Q124).
-- **Jay's answer:**
-
-### Q128. The Arbiter: how much may it tune by itself? (2026-11-29)
-"Keeping the balance" needs levers. The upgraded design gives it a few **dials** it may move a little at a time inside narrow limits: a bonus on hunting grounds nobody visits (up to +25% experience and loot, shown on the gate, fading as people come), which creature is boosted today, how often rare roamers appear, what its own bounties pay. It may never touch monster strength, drop tables, prices or experience rates; for those it can only ask.
-- **Recommendation:** yes, with those limits. Every move is logged with its reason (`/arbiter why`) and can be undone (`/arbiter undo`).
-- **Jay's answer:**
-
-### Q127. The Arbiter: which "predictable events" should it run? (2026-11-29)
-You said it should also be in charge of the more predictable events. Today these run on their own clocks: the weekend bonus (rotates every weekend), the Saturday Fishing Derby, the boosted creature of the day, and the old 3-hour world event (which now only runs when the Arbiter is offline). Players light the Beacons themselves.
-- **Recommendation:** the Arbiter picks the boosted creature of the day (from what is under-hunted) and announces the weekend bonus and the Derby in its own voice; the dates and rewards stay fixed so players can plan. The Beacons stay in players' hands.
-- **Jay's answer:**
-
-### Q126. The Arbiter: how should it punish players who hunt new players? (2026-11-29)
-It already watches for this: a kill counts when the victim is a new player (Floor 1: levels 20-26), the killer is 30% or more above them, the kill was unjust and not on Contested ground. Three such kills in a day makes a player a "predator", six in a day by two or more members makes a guild one. You see them in the daily report and with `/arbiter watch`. Nothing happens to them yet. Your two ideas were a kingdom's wizard sent after the guild, and a server-wide hunt.
-- **Recommendation:** both, in steps. First offence: the Arbiter warns the guild by name in a broadcast and puts a bounty on its predators, paid by the Arbiter. Again within a week: a "Hunt" event (level 4), where every predator glows on the map for 30 minutes and anyone who kills one gets a reward, with no skull for the hunters. Third time: the Warden-Mage (a new, very tough mage monster made with the art pipeline) spawns near the guild's members wherever they hunt, for an hour. A wrong judgment would hurt, so each punishment is logged with its evidence, and you can cancel one with `/arbiter end`.
-- **Jay's answer:**
-
-### Q125. The Arbiter: one-of-a-kind rare monsters (2026-11-29)
-Your third moment (a rare monster just above your level, with a great drop, that you will never see again) works today with the four existing rare roamers: when the Arbiter notices a lone hunter, it sends the roamer whose levels reach a little above the player's. True one-of-a-kind monsters need new monsters and art.
-- **Recommendation:** make a pool of 6 "once in a season" monsters for Floor 1 (one per level band, each with its own look, a signature attack and a unique drop that can only be earned from it). The Arbiter sends each one at most once a season, to one lone player, and it leaves after 10 minutes if not killed. Art made with the Blender pipeline as usual, sent to you for approval first.
-- **Jay's answer:**
-
-### Q124. The Arbiter: do the biggest events (level 5) need your OK each time? (2026-11-29)
-Level 4 (for example a held boss breaking out and walking toward town) and level 5 (part of the map changing for a week) don't exist yet: each needs content built first. The game already limits them (level 4 once a day with 6+ players online, level 5 once a week).
-- **Recommendation:** level 4 runs on its own; level 5 waits for your yes each time (the Arbiter suggests it in the daily report, you approve with one command), at least for the first season. Tell me which level-4 and level-5 events you want first; my picks: "the Breakout" (Floor 1's boss escapes and walks the road toward Hearthgate, players stop it before the gate) and "the Blight" (one hunting ground turns into a harder twisted version of itself for a week).
-- **Jay's answer:**
-
-### Q123. New-player protection: my math and the opt-out (2026-11-29)
-You set protection to level 20 with an opt-out, growing as floors open. What I built: protected below level 20 on Floor 1 (was 50); later it becomes a quarter of the highest open floor's top level, never below 20 (so it stays 20 until a floor's levels reach 80, and is about 75 when a floor tops out at 300). From level 10 a protected player can say `!pvp fight` to give up protection (and `!pvp safe` to take it back); each change locks for 24 hours so nobody flips it mid-fight. The first 2 hours of play stay protected at any level, as before.
-- **Recommendation:** keep this. One effect to know: Floor 1 now has PvP for levels 20-30 outside town and the Guarded land (before, nobody on Floor 1 could fight).
-- **Jay's answer:**
-
 ### Q122. Should the rare roamers and named ground monsters be on the wiki? (2026-11-29)
 The wiki hides every monster that is never placed on the map by itself: the rare roamers (Pale Stag, Goldback Toad, Glasswing, Elder Sproutling, Frenzied Boar, Nest Queen) and some named monsters that appear through scripts (Bandit Lieutenant, Deadeye Sorrel, Ironpurse, The Paymaster, Hollowfang, Briar Mother, Drowned Warden, The Page-Thief). They aren't secrets in the secret system, but you asked me to hide anything that looks like one, and veterans may enjoy discovering them.
 - **Recommendation:** keep them hidden for launch (finding them is part of the fun; the Info Broker can sell where they roam later). Name any you want shown and I add them to the wiki's reveal list.
-- **Jay's answer:**
-
-### Q121. The AI game master's name: "the Arbiter"? (2026-11-29)
-The in-story AI that runs the tower needs an original name (never "Cardinal"). It will speak on the wiki ("Ask the Arbiter") and later announce world events.
-- **Recommendation:** **the Arbiter**. Short, calm, sounds like something that keeps the rules of a world; used nowhere else in the game. Other options if you prefer: the Warden of the Spire, the Keeper's Mind, the Loom.
 - **Jay's answer:**
 
 ### Q120. Which donation shop ideas should we keep? (2026-11-29)
@@ -304,6 +239,70 @@ Outside the PvP zones and boss rooms: nobody can attack a player below level 50;
 
 ## Answered
 
+### Q134. The challenge: how should the Arbiter carry itself as the players' opponent? (2026-12-02)
+You decided the public release is "AI (gamemaster) vs players". The Arbiter's voice so far is calm, brief, a little formal and never cruel, and the upgrade has it thanking helpers and noticing good climbers. As the opponent it could be either a **fair opponent** (it keeps its own rules, publishes them, respects those who climb well, and its big events are its moves against the town) or a **menacing villain** (taunts, threats, gloating when players die).
+- **Recommendation:** the fair opponent. It fits the voice players will already know from alpha and beta, it can't be called rigged because its limits are published on the website, and a villain's taunts written by AI are the easiest thing for critics to mock. It can still be chilling when the mood turns Wrathful.
+- **Jay's answer:** Jay, 2026-12-02: "yes to all your recommendation." So the recommendation above is now the decision. Jay, same day, on the name: "friendly enough to be accepted as a manager and guide but challenging enough to fight": the fair opponent.
+
+### Q133. The Arbiter: may its weekly findings become my work list? (2026-11-29)
+The upgraded design (`docs/superpowers/specs/2026-11-29-arbiter-v2-design.md`, 5.8) has the Arbiter write a ranked list each week of what it can't fix by itself (a ground too deadly, a level range with nowhere to hunt, a quest nobody finishes, bugs players reported), each with its evidence. I would read that list at the start of every session, like your playtest notes, build what is mine to decide, and bring you the rest as questions. Afterwards the Arbiter checks whether the change helped.
+- **Recommendation:** yes. Your playtest notes always come first; the Arbiter's list comes second.
+- **Jay's answer:** Jay, 2026-12-02: "yes to all your recommendation." So the recommendation above is now the decision.
+
+### Q132. The Arbiter: may it restart a crashed server, and how should it reach you? (2026-11-29)
+A night watch beside the server would notice a crash, start the server again (backup first, as the start script does), and write down what happened. Three crashes in an hour and it stops trying.
+- **Recommendation:** yes to restarting. For reaching you: a note at the top of the daily report now; later a private Discord message to your phone (that needs you to make a Discord webhook address, which stays out of GitHub). **Added 2026-12-02:** the challenge checklist now needs this before public release (alarms, crash notes and the off switch from your phone: items C5, C9, C11), so the Discord address is needed by then, not now.
+- **Jay's answer:** Jay, 2026-12-02: "yes to all your recommendation." So the recommendation above is now the decision. The Discord address is only needed before public release.
+
+### Q131. The Arbiter: roll call for hidden bots, and holds on suspicious trading (2026-11-29)
+Two new watch-dog powers. **Roll call:** when a character moves like a hidden bot, a harmless wisp appears and waits to be clicked; three misses in a day and the character gets the normal cavebot cut (45% experience, 50% loot) and is flagged for you. No bans. **Tripwires:** if gold or levels arrive far faster than the best possible hunt, or the same rare item appears many times at once, the Arbiter alerts you with the evidence.
+- **Recommendation:** roll call on, with the cut applied automatically after three misses. Tripwires alert you only at first; after a season, let them also put that character's trading on hold until you look (stops a duplication bug from flooding the market overnight).
+- **Jay's answer:** Jay, 2026-12-02: "yes to all your recommendation." So the recommendation above is now the decision.
+
+### Q130. The Arbiter: a standing for every climber, visible to all? (2026-11-29)
+Each player would have a standing with the Arbiter: up for helping new players level, defending the gate, hunting a declared predator; down for preying on new players and deserting arena events. High standing earns titles and a warmer tone from the Arbiter, never power in a fight.
+- **Recommendation:** yes, and visible to everyone (on `!ledger` and when you look at a player), so doing good is seen and predators are known before the Arbiter punishes anyone.
+- **Jay's answer:** Jay, 2026-12-02: "yes to all your recommendation." So the recommendation above is now the decision.
+
+### Q129. The Arbiter: big events as a rising threat players can stop (2026-11-29)
+Instead of a level 4 or 5 simply happening, each would be the end of a story that climbs your 1-5 scale over three to seven days: omens, a ground stirring, elite packs, then the breakout marching on town. Players push the threat back by answering it; ignoring it lets it climb. If the town's defence fails, the level 5 is the result: part of the map changed for a week until players win it back. Small stand-alone surprises still happen in between.
+- **Recommendation:** yes. A level 5 becomes something the whole server saw coming and failed to stop, which is a better story than a random disaster, and nobody loses a house or items to it. You still approve each level 5 for the first season (Q124).
+- **Jay's answer:** Jay, 2026-12-02: "yes to all your recommendation." So the recommendation above is now the decision.
+
+### Q128. The Arbiter: how much may it tune by itself? (2026-11-29)
+"Keeping the balance" needs levers. The upgraded design gives it a few **dials** it may move a little at a time inside narrow limits: a bonus on hunting grounds nobody visits (up to +25% experience and loot, shown on the gate, fading as people come), which creature is boosted today, how often rare roamers appear, what its own bounties pay. It may never touch monster strength, drop tables, prices or experience rates; for those it can only ask.
+- **Recommendation:** yes, with those limits. Every move is logged with its reason (`/arbiter why`) and can be undone (`/arbiter undo`).
+- **Jay's answer:** Jay, 2026-12-02: "yes to all your recommendation." So the recommendation above is now the decision.
+
+### Q127. The Arbiter: which "predictable events" should it run? (2026-11-29)
+You said it should also be in charge of the more predictable events. Today these run on their own clocks: the weekend bonus (rotates every weekend), the Saturday Fishing Derby, the boosted creature of the day, and the old 3-hour world event (which now only runs when the Arbiter is offline). Players light the Beacons themselves.
+- **Recommendation:** the Arbiter picks the boosted creature of the day (from what is under-hunted) and announces the weekend bonus and the Derby in its own voice; the dates and rewards stay fixed so players can plan. The Beacons stay in players' hands.
+- **Jay's answer:** Jay, 2026-12-02: "yes to all your recommendation." So the recommendation above is now the decision.
+
+### Q126. The Arbiter: how should it punish players who hunt new players? (2026-11-29)
+It already watches for this: a kill counts when the victim is a new player (Floor 1: levels 20-26), the killer is 30% or more above them, the kill was unjust and not on Contested ground. Three such kills in a day makes a player a "predator", six in a day by two or more members makes a guild one. You see them in the daily report and with `/arbiter watch`. Nothing happens to them yet. Your two ideas were a kingdom's wizard sent after the guild, and a server-wide hunt.
+- **Recommendation:** both, in steps. First offence: the Arbiter warns the guild by name in a broadcast and puts a bounty on its predators, paid by the Arbiter. Again within a week: a "Hunt" event (level 4), where every predator glows on the map for 30 minutes and anyone who kills one gets a reward, with no skull for the hunters. Third time: the Warden-Mage (a new, very tough mage monster made with the art pipeline) spawns near the guild's members wherever they hunt, for an hour. A wrong judgment would hurt, so each punishment is logged with its evidence, and you can cancel one with `/arbiter end`.
+- **Jay's answer:** Jay, 2026-12-02: "yes to all your recommendation." So the recommendation above is now the decision.
+
+### Q125. The Arbiter: one-of-a-kind rare monsters (2026-11-29)
+Your third moment (a rare monster just above your level, with a great drop, that you will never see again) works today with the four existing rare roamers: when the Arbiter notices a lone hunter, it sends the roamer whose levels reach a little above the player's. True one-of-a-kind monsters need new monsters and art.
+- **Recommendation:** make a pool of 6 "once in a season" monsters for Floor 1 (one per level band, each with its own look, a signature attack and a unique drop that can only be earned from it). The Arbiter sends each one at most once a season, to one lone player, and it leaves after 10 minutes if not killed. Art made with the Blender pipeline as usual, sent to you for approval first.
+- **Jay's answer:** Jay, 2026-12-02: "yes to all your recommendation." So the recommendation above is now the decision.
+
+### Q124. The Arbiter: do the biggest events (level 5) need your OK each time? (2026-11-29)
+Level 4 (for example a held boss breaking out and walking toward town) and level 5 (part of the map changing for a week) don't exist yet: each needs content built first. The game already limits them (level 4 once a day with 6+ players online, level 5 once a week).
+- **Recommendation:** level 4 runs on its own; level 5 waits for your yes each time (the Arbiter suggests it in the daily report, you approve with one command), at least for the first season. Tell me which level-4 and level-5 events you want first; my picks: "the Breakout" (Floor 1's boss escapes and walks the road toward Hearthgate, players stop it before the gate) and "the Blight" (one hunting ground turns into a harder twisted version of itself for a week).
+- **Jay's answer:** Jay, 2026-12-02: "yes to all your recommendation." So the recommendation above is now the decision.
+
+### Q123. New-player protection: my math and the opt-out (2026-11-29)
+You set protection to level 20 with an opt-out, growing as floors open. What I built: protected below level 20 on Floor 1 (was 50); later it becomes a quarter of the highest open floor's top level, never below 20 (so it stays 20 until a floor's levels reach 80, and is about 75 when a floor tops out at 300). From level 10 a protected player can say `!pvp fight` to give up protection (and `!pvp safe` to take it back); each change locks for 24 hours so nobody flips it mid-fight. The first 2 hours of play stay protected at any level, as before.
+- **Recommendation:** keep this. One effect to know: Floor 1 now has PvP for levels 20-30 outside town and the Guarded land (before, nobody on Floor 1 could fight).
+- **Jay's answer:** Jay, 2026-12-02: "yes to all your recommendation." So the recommendation above is now the decision.
+
+### Q121. The AI game master's name: "the Arbiter"? (2026-11-29)
+The in-story AI that runs the tower needs an original name (never "Cardinal"). It will speak on the wiki ("Ask the Arbiter") and later announce world events.
+- **Recommendation:** **the Arbiter**. Short, calm, sounds like something that keeps the rules of a world; used nowhere else in the game. Other options if you prefer: the Warden of the Spire, the Keeper's Mind, the Loom.
+- **Jay's answer:** Jay, 2026-12-02: "the Arbiter system will be what we be calling it. it sounds friendly enough to be accepted as a manager and guide but challenging enough to fight." The name is final: the Arbiter.
 
 ### Q113. A summoner style? (2026-11-28)
 You asked: "one of the style choices could be a summoner? thoughts on this? this is a mechanic that already exists in tibia and we could have a lot of fun with it."

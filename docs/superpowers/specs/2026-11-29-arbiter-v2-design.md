@@ -5,8 +5,11 @@ make it stronger. i know ai can do much more for the server in the system that i
 upgrade the arbiter system?" This document reviews the first version
 (`docs/superpowers/specs/2026-11-29-arbiter-design.md`, built the same morning) and upgrades it. Everything Jay decided
 there still stands. New numbers and mechanisms here are **(Claude's call, Jay can veto)**; the decisions that are
-really Jay's are in QUESTIONS.md Q128 to Q133, each assumed at my recommendation until he answers. Nothing here is
-built yet.
+really Jay's were QUESTIONS.md Q123 to Q134. **Jay approved all of them on 2026-12-02 ("yes to all your
+recommendation"), so every recommendation in those questions is now his decision,** and the name is final (Jay:
+"the Arbiter system will be what we be calling it. it sounds friendly enough to be accepted as a manager and guide
+but challenging enough to fight"). The AI key comes after the build (Jay: "wait for the system to be fully built and
+running, then i will aquire the key"), so every step is built and tested on the free rules first.
 
 ## 1. Review of the first version
 
@@ -318,12 +321,12 @@ Each step is useful by itself and is tested through the real game path before th
 ## 9. Whose call is what
 
 Jay's (from the first design, unchanged): the 1-5 scale and its feel, the three moments, protection at 20 with
-opt-out growing with the floors, preying punished and PvP not, the name is temporary.
+opt-out growing with the floors, preying punished and PvP not. The name is final: the Arbiter (Jay, 2026-12-02).
 
 Claude's calls in this document (Jay can veto any): every number, the dial list and bands, the moment list, the
 stages of an arc, the trust ladder's starting rungs, the four layers, the build order.
 
-Waiting for Jay (assumed at my recommendation meanwhile): Q124 to Q127 from before, and new Q128 (how much may it
+Answered by Jay on 2026-12-02 ("yes to all your recommendation"; the recommendations are the decisions): Q124 to Q127 from before, and new Q128 (how much may it
 tune by itself), Q129 (arcs: may a failed defence scar the map), Q130 (standing visible to everyone), Q131 (roll call
 and trading holds), Q132 (night watch restarts and phone alerts), Q133 (the development loop), Q134 (the Arbiter's
 manner as the players' opponent).
