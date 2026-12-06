@@ -7,6 +7,11 @@ local A_ID, A_TIER, A_FAM, A_AWAKE = "sb_gear", "sb_tier", "sb_fam", "sb_awake"
 -- WA1 (Jay, 2026-11-27: familiarity "reset upon trade"; spec 2026-11-27-weapon-review.md 4): the character a weapon's
 -- familiarity belongs to (its database id). Tier and awakening stay with the weapon; familiarity stays with the fighter.
 local A_BOND = "sb_bond"
+-- QA5 weapon qualities (docs/superpowers/specs/2026-12-06-weapon-qualities-design.md): "poor", "average", "fine" or
+-- "masterwork", stored on the weapon beside its tier. A weapon made before qualities has none and counts as Average.
+-- Quality stays through trades, the depot, death and restarts; it never changes by itself.
+local A_QUAL = "sb_quality"
+SpireGear.A_QUAL = A_QUAL
 
 local defs = {}
 for _, w in ipairs(SpireGearData.weapons) do
@@ -64,6 +69,112 @@ function SpireGear.power(s)
 	end
 	local f = SpireGearData.floor[s.floor]
 	return (1 + f.base + (s.tier or 0) * f.step + (s.awakened and f.awaken or 0)) * (1 + SpireGearData.FAM_BONUS * (s.fam or 0))
+		* SpireGear.qualityFactor(s.quality)
+end
+
+-- ---------------------------------------------------------------- weapon qualities (QA5)
+-- Pure: a quality's multiplier (nil or unknown: Average)
+function SpireGear.qualityFactor(q)
+	return SpireGearData.QUALITY[q or "average"] or 1
+end
+
+-- Pure: a known quality, or "average"
+function SpireGear.qualityOf(q)
+	return SpireGearData.QUALITY[q or ""] and q or "average"
+end
+
+-- Pure: the weapon's name with its quality word in front (Average shows none)
+function SpireGear.qualityName(q, name)
+	local word = SpireGearData.QUALITY_WORD[SpireGear.qualityOf(q)] or ""
+	return word ~= "" and (word .. " " .. name) or name
+end
+
+-- Pure: the next quality up (nil at Masterwork)
+function SpireGear.nextQuality(q)
+	local order = SpireGearData.QUALITY_ORDER
+	for i, x in ipairs(order) do
+		if x == SpireGear.qualityOf(q) then
+			return order[i + 1]
+		end
+	end
+end
+
+-- Pure: chance that a counted dangerous kill gives an own-class Masterwork, with `count` the counted kills since the
+-- last one including this kill. It grows with the count and is certain at the cap (the limit on bad luck, spec 5;
+-- tools/gen_gear.py pity_expected solves the same sum).
+function SpireGear.masterworkChance(count)
+	local cap = SpireGearData.MASTERWORK_CAP
+	if count >= cap then
+		return 1
+	end
+	return math.min(1, SpireGearData.MASTERWORK_BASE * (1 + count / cap))
+end
+
+-- Pure: does this kill count towards the Masterwork hunt? name = the monster's name; level = the character's level.
+-- extra = true for the hidden beasts and the Arbiter's one-of-a-kind monsters (found in the game, not in the table).
+-- An elite counts only up to OVERLEVEL levels above its ground's top level (nothing farmed safely gives one).
+function SpireGear.isDangerous(name, level, extra)
+	if extra then
+		return true
+	end
+	local top = SpireGearData.masterworkFrom[name]
+	if not top then
+		return false
+	end
+	return top == 0 or level <= top + SpireGearData.OVERLEVEL
+end
+
+-- Pure: which class a weapon drop is for. own = the killer's class (1-4); roll in [0, 1). Half the time the killer's
+-- own class, otherwise one of the other three, evenly.
+function SpireGear.dropClass(own, roll)
+	local share = SpireGearData.OWN_CLASS_SHARE
+	if roll < share or own < 1 or own > 4 then
+		return own
+	end
+	local others = {}
+	for v = 1, 4 do
+		if v ~= own then
+			table.insert(others, v)
+		end
+	end
+	local i = math.min(3, math.floor((roll - share) / (1 - share) * 3) + 1)
+	return others[i]
+end
+
+-- Pure: one of a class's main weapons on a floor (roll in [0, 1)), its definition
+function SpireGear.mainOfClass(vocation, floor, roll)
+	local list = {}
+	for _, w in ipairs(SpireGearData.weapons) do
+		if w.vocation == vocation and w.floor == floor and w.source == "main" then
+			table.insert(list, w.id)
+		end
+	end
+	if #list == 0 then
+		return nil
+	end
+	return defs[list[math.min(#list, math.floor(roll * #list) + 1)]]
+end
+
+-- Pure: does an ordinary kill drop a quality weapon, and of which quality? r = { chance, quality } rolls in [0, 1).
+-- Returns "poor", "average", "fine" or nil.
+function SpireGear.ordinaryQuality(monsterName, r)
+	local kind = SpireGearData.qualityMonsters[monsterName]
+	if not kind or r.chance >= SpireGearData.QUALITY_CHANCE[kind] then
+		return nil
+	end
+	local q = r.quality
+	if kind == "hard" then
+		if q < SpireGearData.FINE_SHARE then
+			return "fine"
+		end
+		q = (q - SpireGearData.FINE_SHARE) / (1 - SpireGearData.FINE_SHARE)
+	end
+	return q < SpireGearData.POOR_SHARE and "poor" or "average"
+end
+
+-- Pure: a rare named weapon's quality (roll in [0, 1)): Fine, or Masterwork one time in five (Q135 call 5)
+function SpireGear.namedQuality(roll)
+	return roll < SpireGearData.NAMED_MASTERWORK_SHARE and "masterwork" or "fine"
 end
 
 -- ---------------------------------------------------------------- rare-drop weapon perks (spec 4.5; review B4-2)
@@ -170,12 +281,16 @@ function SpireGear.rareDrop(monsterName, own, chanceRoll, classRoll)
 	return SpireGear.find(pick, floor, "drop", "weapon")
 end
 
--- Pure: the attack written on a melee weapon of this definition at a tier (nil: the base item's own attack)
-function SpireGear.attackOf(d, tier)
+-- Pure: the attack written on a melee weapon of this definition at a tier and quality (nil: the base item's own
+-- attack). Quality multiplies it like the power number, rounded (tools/gen_gear.py melee_attack rounds the same way).
+function SpireGear.attackOf(d, tier, quality)
 	if not d or not d.attack then
 		return nil
 	end
-	return d.attack + (d.shop and 0 or (tier or 0) * SpireGearData.MELEE_ATTACK_PER_TIER)
+	if d.shop then
+		return d.attack
+	end
+	return math.floor((d.attack + (tier or 0) * SpireGearData.MELEE_ATTACK_PER_TIER) * SpireGear.qualityFactor(quality) + 0.5)
 end
 
 function SpireGear.defOf(item)
@@ -198,6 +313,7 @@ function SpireGear.state(item)
 		fam = d.kind == "weapon" and not d.shop and SpireGear.famLevel(points, d.floor) or 0,
 		awakened = (tonumber(item:getCustomAttribute(A_AWAKE)) or 0) == 1,
 		bond = tonumber(item:getCustomAttribute(A_BOND)),
+		quality = (d.kind == "weapon" and not d.shop) and SpireGear.qualityOf(item:getCustomAttribute(A_QUAL)) or nil,
 		scale = d.scale } -- adventure layer: a rare weapon's own picture may be a stronger base item, scaled back
 end
 
@@ -277,6 +393,12 @@ local function describe(item, d, s)
 	end
 	local name = d.kind == "weapon" and "weapon" or "armour"
 	local text = string.format("Spirebound %s, Floor %d. Tier %d/%d", name, d.floor, s.tier, SpireGearData.MAX_TIER)
+	if s.quality then -- QA5: the quality and what it is worth, in words a new player reads at once
+		local pct = math.floor((SpireGear.qualityFactor(s.quality) - 1) * 100 + 0.5)
+		text = string.format("Spirebound weapon, Floor %d, %s quality%s. Tier %d/%d", d.floor,
+			s.quality == "masterwork" and "Masterwork" or (s.quality:sub(1, 1):upper() .. s.quality:sub(2)),
+			pct ~= 0 and string.format(" (%+d%%)", pct) or "", s.tier, SpireGearData.MAX_TIER)
+	end
 	local need = SpireGear.levelFor(d.floor, s.tier)
 	if need > 0 then
 		text = text .. string.format(" (needs level %d to wear)", need)
@@ -315,9 +437,13 @@ function SpireGear.setState(item, new)
 		if new.awakened ~= nil then
 			item:setCustomAttribute(A_AWAKE, new.awakened and 1 or 0)
 		end
+		if new.quality ~= nil and d.kind == "weapon" then
+			item:setCustomAttribute(A_QUAL, SpireGear.qualityOf(new.quality))
+		end
 	end
 	local s = SpireGear.state(item)
-	item:setAttribute(ITEM_ATTRIBUTE_NAME, (s.awakened and d.awakenedName) or d.name)
+	local shown = (s.awakened and d.awakenedName) or d.name
+	item:setAttribute(ITEM_ATTRIBUTE_NAME, s.quality and SpireGear.qualityName(s.quality, shown) or shown)
 	if d.kind == "armour" then
 		local step = d.shop and 0 or SpireGearData.floor[d.floor].armorStep
 		item:setAttribute(ITEM_ATTRIBUTE_ARMOR, ItemType(d.base):getArmor() + d.bonus + s.tier * step)
@@ -325,22 +451,22 @@ function SpireGear.setState(item, new)
 	if d.kind == "weapon" and d.attack then
 		-- melee weapons carry their own attack and defence (Floor 1 review B4-1): one value per floor for sword, axe
 		-- and mace alike, +1 attack per tier, so no shop sword out-damages the barracks' weapon
-		item:setAttribute(ITEM_ATTRIBUTE_ATTACK, SpireGear.attackOf(d, s.tier))
+		item:setAttribute(ITEM_ATTRIBUTE_ATTACK, SpireGear.attackOf(d, s.tier, s.quality))
 		item:setAttribute(ITEM_ATTRIBUTE_DEFENSE, d.defense)
 	end
 	item:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, describe(item, d, s))
 	return true
 end
 
--- A new piece that is not anywhere yet (the caller places it)
-function SpireGear.create(id)
+-- A new piece that is not anywhere yet (the caller places it). quality: weapons only (default Average).
+function SpireGear.create(id, quality)
 	local d = defs[id]
 	local item = d and Game.createItem(d.base, 1)
 	if not item then
 		return nil
 	end
 	item:setCustomAttribute(A_ID, d.id)
-	SpireGear.setState(item, { tier = 0, famPoints = 0, awakened = false })
+	SpireGear.setState(item, { tier = 0, famPoints = 0, awakened = false, quality = (d.kind == "weapon" and not d.shop) and (quality or "average") or nil })
 	return item
 end
 
@@ -349,13 +475,13 @@ end
 -- their carrying limit, so quest armour and the barracks weapon silently lay at the player's feet and decayed. For a
 -- player the piece now ignores carrying weight (like the starter kit, lib/spirebound/give.lua); if the backpack has no
 -- free slot either, it goes to the Store Inbox (always carried, never on the floor). Second result: "bag" or "inbox".
-function SpireGear.make(into, id)
+function SpireGear.make(into, id, quality)
 	local d = defs[id]
 	if not d then
 		return nil
 	end
 	if into.isPlayer and into:isPlayer() then
-		local item = SpireGear.create(id)
+		local item = SpireGear.create(id, quality)
 		if not item then
 			return nil
 		end
@@ -382,7 +508,7 @@ function SpireGear.make(into, id)
 		return nil
 	end
 	item:setCustomAttribute(A_ID, d.id)
-	SpireGear.setState(item, { tier = 0, famPoints = 0, awakened = false })
+	SpireGear.setState(item, { tier = 0, famPoints = 0, awakened = false, quality = (d.kind == "weapon" and not d.shop) and (quality or "average") or nil })
 	return item
 end
 
@@ -506,16 +632,86 @@ function SpireGear.reforgeWith(item, family, wallet, into)
 	if wallet.money() < fee or not wallet.pay(fee) then
 		return nil, string.format("A reforge costs %d gold.", fee)
 	end
-	local new = SpireGear.make(into, target.id)
+	local new = SpireGear.make(into, target.id, s.quality) -- QA5: the quality goes with it (a reforge never improves it)
 	if not new then
 		if wallet.refund then
 			wallet.refund(fee) -- review item 10: the fee was kept when the new weapon could not be made
 		end
 		return nil, "You have no room for the new weapon. Your fee is back in your bank."
 	end
-	SpireGear.setState(new, { tier = s.tier, awakened = s.awakened })
+	SpireGear.setState(new, { tier = s.tier, awakened = s.awakened, quality = s.quality })
 	item:remove()
 	return new, string.format("Reforged into %s, tier %d. Its familiarity starts again.", new:getName(), s.tier)
+end
+
+-- ---------------------------------------------------------------- refine and salvage at the Weaponsmith (QA5, spec 6)
+-- Refine: Poor to Average, Average to Fine. Never fails. Masterwork is never made. Returns ok, { to, shard, count,
+-- gold } or false, message (nothing is taken here).
+function SpireGear.refineCheck(item, wallet)
+	local s, d = SpireGear.state(item), SpireGear.defOf(item)
+	if not s or d.kind ~= "weapon" or s.shop or not s.quality then
+		return false, "Only a Spirebound class weapon has a quality I can refine."
+	end
+	if s.quality == "masterwork" then
+		return false, item:getName() .. " is Masterwork already. Nothing I could do would make it better."
+	end
+	local cost = SpireGearData.REFINE[s.quality]
+	if not cost then
+		return false, "Fine is as far as my hammer goes. Masterwork is never made: only the Spire's most dangerous creatures carry one."
+	end
+	local shard, gold = SpireGearData.tokens[d.floor][cost.grade], cost.gold * d.floor
+	local have = wallet.count(shard)
+	if have < cost.count then
+		return false, string.format("Refining it to %s takes %d %s and %d gold; you have %d. %s", cost.to:sub(1, 1):upper() .. cost.to:sub(2),
+			cost.count, shardName(shard, cost.count), gold, have, SpireGearData.tokenWhere[shard])
+	end
+	if wallet.money() < gold then
+		return false, string.format("Refining it costs %d gold as well as the shards.", gold)
+	end
+	return true, { to = cost.to, shard = shard, count = cost.count, gold = gold }
+end
+
+function SpireGear.refineWith(item, wallet)
+	local ok, cost = SpireGear.refineCheck(item, wallet)
+	if not ok then
+		return false, cost
+	end
+	if not wallet.pay(cost.gold) then
+		return false, "You could not pay the fee."
+	end
+	wallet.remove(cost.shard, cost.count)
+	SpireGear.setState(item, { quality = cost.to })
+	return true, string.format("Done: it is now %s. Same tier, same familiarity, better steel.", item:getName())
+end
+
+-- Salvage: break a quality weapon down for shards (Poor: a rough one, Average: a cut one, Fine: a flawless one,
+-- Masterwork: two flawless, and only after asking twice). Tier is lost. Returns ok, { shard, count, quality } or
+-- false, message.
+function SpireGear.salvageCheck(item)
+	local s, d = SpireGear.state(item), SpireGear.defOf(item)
+	if not s or d.kind ~= "weapon" or s.shop or not s.quality then
+		return false, "I only break down Spirebound class weapons."
+	end
+	local out = SpireGearData.SALVAGE[s.quality]
+	return true, { shard = SpireGearData.tokens[d.floor][out.grade], count = out.count, quality = s.quality, tier = s.tier }
+end
+
+-- Takes the weapon and gives the shards to the player (never onto the floor). Returns ok, message.
+function SpireGear.salvageWith(item, player)
+	local ok, plan = SpireGear.salvageCheck(item)
+	if not ok then
+		return false, plan
+	end
+	local name = item:getName()
+	if not item:remove() then
+		return false, "I couldn't take it from you."
+	end
+	if SpireGive and SpireGive.reward then
+		SpireGive.reward(player, plan.shard, plan.count)
+	else
+		player:addItem(plan.shard, plan.count)
+	end
+	return true, string.format("Broken down: %s gave %d %s.", name, plan.count, shardName(plan.shard, plan.count))
 end
 
 function SpireGear.familiesOf(vocation, floor)

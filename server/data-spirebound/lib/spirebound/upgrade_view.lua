@@ -66,6 +66,19 @@ function SpireUpgrade.famBar(fam, pct)
 		string.rep("#", filled), string.rep("-", 10 - filled), pct, fam + 1)
 end
 
+-- Pure: the weapon-quality line (QA5, spec 7), shown only for a Spirebound class weapon (after the level 10 weapon)
+function SpireUpgrade.qualityLine(w)
+	if not w or w.shop or not w.quality then
+		return nil
+	end
+	if w.quality == "poor" or w.quality == "average" then
+		return "QUALITY  a finer copy drops on Wolf Copse and harder grounds (Garrick can {refine} too)"
+	elseif w.quality == "fine" then
+		return "QUALITY  Masterwork: only the Spire's most dangerous creatures carry one"
+	end
+	return "QUALITY  Masterwork: the best steel there is"
+end
+
 -- Pure: every line of the window
 function SpireUpgrade.lines(view)
 	local L = { SpireUpgrade.nextLine(view), "" }
@@ -77,6 +90,10 @@ function SpireUpgrade.lines(view)
 		table.insert(L, "WEAPON  " .. w.name .. extra)
 		if not w.shop then
 			table.insert(L, SpireUpgrade.famBar(w.fam, w.famPct))
+		end
+		local q = SpireUpgrade.qualityLine(w)
+		if q then
+			table.insert(L, q)
 		end
 		if not w.held then
 			table.insert(L, "      not in your hand: hold it, or familiarity and Mastery stop growing")
@@ -137,7 +154,7 @@ function SpireUpgrade.viewFor(player)
 	local item = SpireGear.mainWeapon(player) or SpireGear.floorWeapon(player, 1)
 	local s = item and SpireGear.state(item)
 	if s then
-		view.weapon = { name = item:getName(), floor = s.floor, tier = s.tier, fam = s.fam, awakened = s.awakened,
+		view.weapon = { name = item:getName(), floor = s.floor, tier = s.tier, fam = s.fam, awakened = s.awakened, quality = s.quality,
 			shop = s.shop, power = SpireGear.power(s), famPct = not s.shop and SpireGear.famProgress(s.famPoints, s.floor) or nil }
 		local held, hd = SpireGear.mainWeapon(player)
 		view.weapon.held = held ~= nil and hd.vocation == player:getVocation():getBaseId()

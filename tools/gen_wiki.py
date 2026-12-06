@@ -1015,10 +1015,75 @@ class Wiki:
                  f"After the first kill the boss can be fought again from a portal, once per character every {round(num(lock) / 3600)} hours.</p>",
                  "Mechanic", {"room_cap": cap, "credit_window_seconds": window, "repeat_lockout_hours": round(num(lock) / 3600)},
                  "boss labyrinth monument")
+        self.build_qualities()
         self.add("mechanics.html", "Mechanics", "<ul>" + "".join(
             f'<li><a href="wiki/{f}">{t}</a></li>' for f, t in [("mech-difficulty.html", "Difficulty modes"), ("mech-death.html", "Death"),
                                                                ("mech-pvp.html", "PvP, cursors and safe zones"),
-                                                               ("mech-floor-unlocks.html", "Floor unlocks"), ("mech-cavebot.html", "The cavebot")]) + "</ul>", "List")
+                                                               ("mech-floor-unlocks.html", "Floor unlocks"), ("mech-cavebot.html", "The cavebot"),
+                                                               ("mech-weapon-qualities.html", "Weapon qualities")]) + "</ul>", "List")
+
+    def build_qualities(self):
+        """QA5: each class weapon's four strengths and where each quality drops. The drop pace and the limit on bad
+        luck stay off the wiki (spec 7), and so do the hidden beasts' names (they are only called "hidden beasts")."""
+        sys.path.insert(0, str(ROOT / "tools"))
+        import gen_gear as g
+        words = {q: (g.QUALITY_WORD[q] or "Average") for q in g.QUALITIES}
+        voc = {g.VANGUARD: "Vanguard", g.RANGER: "Ranger", g.ARCANIST: "Arcanist", g.MYSTIC: "Mystic"}
+        rows, recs = [], []
+        for wid, name, fl, v, fam, src, _base, _awake in g.WEAPONS:
+            if fl != 1:
+                continue                                     # Floor 1 only, like the rest of the wiki
+            power = {q: round((g.quality_power(1, 0, 0, False, q) - 1) * 100) for q in g.QUALITIES}
+            atk = (g.MELEE_STATS.get(1) if fam in g.MELEE_FAMILIES else g.SPEAR_STATS.get(1) if fam == "spear" else None)
+            cells = [f"+{power[q]}%" + (f" (attack {g.melee_attack(atk[0], 0, q)})" if atk else "") for q in g.QUALITIES]
+            rows.append([e(name), voc[v], "rare" if src == "drop" else "class weapon"] + cells)
+            recs.append({"weapon": name, "class": voc[v], "rare": src == "drop",
+                         "damage_bonus_at_tier_0": {words[q]: power[q] for q in g.QUALITIES},
+                         "attack_at_tier_0": {words[q]: g.melee_attack(atk[0], 0, q) for q in g.QUALITIES} if atk else None})
+        tops = g.elite_tops()
+        elites = ", ".join(self.link_monster(n) for n in sorted(tops))
+        hard = sorted(n for n, k in g.quality_monsters().items() if k == "hard")
+        easy = sorted(n for n, k in g.quality_monsters().items() if k == "easy")
+        refine = {q: g.refine_cost(q) for q in g.QUALITIES}
+        def cost(q):
+            grade, n, gold = refine[q]
+            return f"{n} {grade} Hearth Shards and {gold:,} gold"
+        salv = "; ".join(f"{words[q]}: {n} {grade} Hearth Shard{'s' if n > 1 else ''}" for q, (grade, n) in g.SALVAGE.items())
+        body = ("<p>Every Spirebound class weapon (the ones Captain Dorrow gives, and the rare named weapons) has one of four "
+                "<b>qualities</b>. The quality is one word in front of the name and one number on the weapon's strength. "
+                "Armour, shields and ordinary shop weapons have no quality.</p><ul>"
+                f"<li><b>Poor</b>: {round((1 - g.QUALITY['poor']) * 100)}% weaker. Still better than any ordinary shop weapon.</li>"
+                "<li><b>Average</b>: the weapon as it is. Captain Dorrow's weapon and every replacement are Average. Average shows no word.</li>"
+                f"<li><b>Fine</b>: {round((g.QUALITY['fine'] - 1) * 100)}% stronger.</li>"
+                f"<li><b>Masterwork</b>: {round((g.QUALITY['masterwork'] - 1) * 100)}% stronger. Never made by any smith.</li></ul>"
+                "<p>The quality never changes by itself: it stays through trades, the depot, death and restarts, like the tier. "
+                "Tiers still matter more: Masterwork is worth about three tiers, so an Average weapon at tier 5 "
+                "beats a Masterwork one at tier 2. A weapon that changes hands keeps its quality, but its familiarity starts again "
+                "with the new owner.</p>"
+                "<h2>Strength of each weapon at tier 0</h2>"
+                + self.table(["Weapon", "Class", "Kind"] + [words[q] for q in g.QUALITIES], rows)
+                + "<h2>Where each quality drops</h2><ul>"
+                f"<li><b>Poor and Average</b>: the ordinary monsters of the hunting grounds from level {g.QUALITY_FROM_LEVEL} up: "
+                + ", ".join(self.link_monster(n) for n in easy + hard) + ".</li>"
+                f"<li><b>Fine</b>: the harder grounds and their caves: " + ", ".join(self.link_monster(n) for n in hard)
+                + ". The rare named weapons always come Fine (or Masterwork).</li>"
+                f"<li><b>Masterwork</b>: only the floor's dangerous creatures: the elites ({elites}), the "
+                + self.link_monster("Gate Hound") + ", the " + self.link_monster("Axe-Lord of the Stair")
+                + ", the hidden beasts and the Arbiter's one-of-a-kind monsters. Everyone who fought one has their own chance. "
+                "An elite hunted far above its level gives none.</li></ul>"
+                "<p>Half the weapons that drop are for your own class; the rest are for the other classes, and are worth trading "
+                "or selling to another player.</p>"
+                "<h2>At the Weaponsmith</h2><ul>"
+                f"<li><b>Refine</b> (say <i>refine</i> to Weaponsmith Garrick, weapon in hand): Poor to Average for {cost('poor')}; "
+                f"Average to Fine for {cost('average')}. It never fails, and the tier and familiarity stay. He cannot make Masterwork.</li>"
+                f"<li><b>Salvage</b> (say <i>salvage</i>): break a weapon down for shards. {salv}. The tier is lost "
+                "(retune it into another weapon first). For a Masterwork he asks twice.</li></ul>")
+        self.add("mech-weapon-qualities.html", "Weapon qualities", body, "Mechanic",
+                 {"qualities": {words[q]: g.QUALITY[q] for q in g.QUALITIES}, "weapons": recs,
+                  "drops": {"poor_average": easy + hard, "fine": hard, "masterwork": sorted(tops) + list(g.MASTERWORK_BOSSES) + ["hidden beasts", "one-of-a-kind monsters"]},
+                  "refine": {words[q]: {"grade": refine[q][0], "shards": refine[q][1], "gold": refine[q][2]} for q in g.QUALITIES if refine[q]},
+                  "salvage": {words[q]: {"grade": gr, "shards": n} for q, (gr, n) in g.SALVAGE.items()}},
+                 "quality poor average fine masterwork refine salvage weapon")
 
     def build_home(self):
         counts = collections.Counter(k for _t, _b, k in self.pages.values())

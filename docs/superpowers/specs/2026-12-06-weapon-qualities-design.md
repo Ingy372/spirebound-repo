@@ -146,3 +146,18 @@ The loot message for Fine and Masterwork is coloured, and a Masterwork drop is a
   bad-luck limit seen to pay out at the cap; refine and salvage at the NPC; a quality weapon traded hand to hand
   keeps its quality and resets familiarity; one of each seen in the client.
 - Floor 1 only. Floor 2's weapons take the same rule from the same table when Floor 2 work resumes.
+
+## 10. Builder's notes (2026-12-06, QA5; the smaller calls are Q136)
+
+- Masterwork sources in the build: the six named elites (`MASTERWORK_ELITES`), the Gate Hound, the Axe-Lord, the hidden
+  beasts (`SpireTrophies`) and the Arbiter's one-of-a-kind monsters (`SpireArbiter.ones`). Grey Alpha and Bandit
+  Captain lead packs on solo grounds with a 450 s respawn, so they drop Fine like the other harder-ground monsters.
+- An elite kill counts only up to `OVERLEVEL` (10) levels above its ground's top level (no safe farming).
+- Every fighter on a dangerous kill (the damage map) rolls with their own hidden count (`mw_count`); ordinary drops go
+  into the corpse for its owner, Masterwork straight to each fighter. A second, flat roll gives a Masterwork of another
+  class (for trading). The cavebot's penalty blocks both.
+- Section 7's ceiling check counts the fresh Floor 2 weapon with its free field temper (tier 1): on familiarity alone a
+  fresh Average Floor 2 weapon tops out at 1.71 against a maxed Masterwork Floor 1 weapon's 1.77. With the temper it
+  passes after 3.5 hours.
+- `tools/balance.py --check` reads the drop numbers back from `gear_data.lua`, so a stale or hand-edited table fails;
+  `--selftest` proves a too-strong Masterwork, a 3x bad-luck limit and a 4x drop table all fail.

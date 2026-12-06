@@ -111,6 +111,34 @@ DROP_FROM = {1: ["Bandit Captain", "Grey Alpha", "Stonehorn Ram"], 2: ["Herd Bul
 DROP_CHANCE = 0.005
 DROP_OWN_CLASS_WEIGHT = 2      # each other class counts 1
 
+# ---------------------------------------------------------------- weapon qualities (QA5)
+# docs/superpowers/specs/2026-12-06-weapon-qualities-design.md (Jay approved, Q135). Every class weapon in WEAPONS carries
+# one of four qualities, a single multiplier on its power number. Armour, shop gear and Tibia items have none.
+QUALITIES = ("poor", "average", "fine", "masterwork")
+QUALITY = {"poor": 0.95, "average": 1.00, "fine": 1.05, "masterwork": 1.10}
+QUALITY_WORD = {"poor": "Poor", "average": "", "fine": "Fine", "masterwork": "Masterwork"}   # Average shows no word
+# Where they drop (spec 5): Poor and Average from the ordinary monsters of every ground from level 6 up; Fine as well
+# on the harder half (the cut-shard grounds, from level 12); Masterwork only from the dangerous monsters below.
+QUALITY_FROM_LEVEL = 6
+FINE_FROM_LEVEL = 12
+OWN_CLASS_SHARE = 0.5          # half the drops are for the killer's class, the other half for one of the other three
+POOR_SHARE = 0.6               # of the Poor-or-Average drops, this share is Poor (Claude's call)
+PACE_HOURS = {"any": 2, "fine": 8, "masterwork": 40}   # hours of hunting per own-class drop (spec 5, Q135)
+PACE_TOLERANCE = 0.2           # balance.py --check: within 20% of the target
+# Masterwork sources: the six named elites (their ground's top level, for the over-level rule), the Gate Hound and the
+# Axe-Lord (0 = any level). The hidden beasts (lib/spirebound/trophies.lua) and the Arbiter's one-of-a-kind monsters
+# count too; they are found in the game, never named here (the wiki reads this file). Grey Alpha and Bandit Captain
+# lead packs on solo grounds (450 s respawn), so they drop Fine like other harder-ground monsters (Claude's call).
+MASTERWORK_ELITES = {"Old Bristleback": "boar_meadow", "Moonhowl": "wolf_copse", "Mossback Snapper": "reed_marsh",
+                     "Blackthorn": "thornsnap_hollow", "Prism Shardling": "shard_fields", "Granite Warden": "old_quarry"}
+MASTERWORK_BOSSES = ("Gate Hound", "Axe-Lord of the Stair")
+OVERLEVEL = 10                 # an elite kill counts only up to 10 levels above its ground's top level (no safe farming)
+DANGEROUS_PER_HOUR = 4         # the model: dangerous kills an hour of group or elite hunting at your level
+PITY_TIMES = 2                 # the limit on bad luck: the unluckiest wait is at most twice the average (spec 5)
+NAMED_MASTERWORK_SHARE = 0.2   # a rare named weapon is Fine, or one time in five Masterwork (spec 5, Q135 call 5)
+REFINE_FROM_TIER = {"poor": 2, "average": 5}   # refine costs what that tier costs (spec 6); Masterwork is never made
+SALVAGE = {"poor": ("rough", 1), "average": ("cut", 1), "fine": ("flawless", 1), "masterwork": ("flawless", 2)}
+
 # (id, name, floor, vocation, source, base item id, armour bonus)
 ARMOUR = [
     ("f1_vanguard_armour", "Hearthward Mail", 1, VANGUARD, "quest", 3359, 2),
@@ -378,6 +406,137 @@ def shard_tier5_level():
     return 99
 
 
+# ---------------------------------------------------------------- weapon qualities: the drop tables (QA5)
+def quality_power(floor, tier, fam, awakened, quality):
+    return weapon_power(floor, tier, fam, awakened) * QUALITY[quality]
+
+
+def melee_attack(base_attack, tier, quality):
+    """The attack written on a melee weapon (lib/spirebound/gear.lua attackOf rounds the same way)."""
+    import math
+    return math.floor((base_attack + tier * MELEE_ATTACK_PER_TIER) * QUALITY[quality] + 0.5)
+
+
+def ground_levels():
+    sys.path[:0] = [str(ROOT / "maps")]
+    from floor1_plan import CAMPS
+    return {c["id"]: c["levels"] for c in CAMPS}
+
+
+def quality_monsters():
+    """{monster: "easy" | "hard"}: the ordinary monsters that drop quality weapons (spec 5). easy = Poor or Average,
+    hard = Fine as well. From each monster's lowest ground (like the shards); never the dangerous ones, never the
+    Arrival Yard's rats."""
+    sys.path[:0] = [str(ROOT / "maps")]
+    from floor1_plan import CAMPS
+    lowest = {}
+    for c in CAMPS:
+        for name in {m[0] for m in c.get("mix", [])}:
+            lowest[name] = min(lowest.get(name, 99), c["levels"][0])
+    for name in FLAWLESS_MONSTERS[1]:
+        lowest.setdefault(name, 99)          # the Watchtower's Ram and others off the plain grounds: harder ones
+    out = {}
+    for name, lo in lowest.items():
+        if name in NO_SHARDS or name in MASTERWORK_ELITES or lo < QUALITY_FROM_LEVEL:
+            continue
+        out[name] = "hard" if lo >= FINE_FROM_LEVEL else "easy"
+    return out
+
+
+def quality_kph():
+    """Model kills an hour on the grounds that drop quality weapons: easy (from level 6) and hard (from level 12),
+    the median of the economy model's grounds (tools/balance.py floor1_camps)."""
+    b = _model()
+    camps = b.floor1_camps()
+    def median(xs):
+        xs = sorted(xs)
+        return xs[len(xs) // 2] if len(xs) % 2 else (xs[len(xs) // 2 - 1] + xs[len(xs) // 2]) / 2
+    easy = median([k for k, _g, lo in camps.values() if QUALITY_FROM_LEVEL <= lo < FINE_FROM_LEVEL])
+    hard = median([k for k, _g, lo in camps.values() if lo >= FINE_FROM_LEVEL])
+    return easy, hard
+
+
+def quality_chances(pace=None):
+    """Chance per kill that a quality weapon (of any class) drops, per kind of monster, and the Fine share of drops on
+    the harder grounds. Solved so a hunter gets one for their own class every PACE_HOURS["any"] and a Fine one every
+    PACE_HOURS["fine"]."""
+    pace = pace or PACE_HOURS
+    easy_kph, hard_kph = quality_kph()
+    return dict(easy=1 / (pace["any"] * easy_kph * OWN_CLASS_SHARE),
+                hard=1 / (pace["any"] * hard_kph * OWN_CLASS_SHARE),
+                fine_share=pace["any"] / pace["fine"])
+
+
+def pity_expected(p0, cap):
+    """Expected dangerous kills until an own-class Masterwork when kill k (counted since the last one) gives it with
+    chance p0 * (1 + k / cap), and kill `cap` always does (lib/spirebound/gear.lua masterworkChance)."""
+    alive, expected = 1.0, 0.0
+    for k in range(1, cap + 1):
+        p = 1.0 if k >= cap else min(1.0, p0 * (1 + k / cap))
+        expected += k * alive * p
+        alive *= 1 - p
+    return expected
+
+
+def pity_numbers(pace_hours=None, per_hour=None, times=None):
+    """(base chance, cap in kills, expected kills, expected hours) for an own-class Masterwork."""
+    pace_hours = pace_hours or PACE_HOURS["masterwork"]
+    per_hour = per_hour or DANGEROUS_PER_HOUR
+    times = times or PITY_TIMES
+    target = pace_hours * per_hour
+    cap = int(round(times * target))
+    lo, hi = 0.0, 1.0
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if pity_expected(mid, cap) > target:
+            lo = mid
+        else:
+            hi = mid
+    p0 = (lo + hi) / 2
+    e = pity_expected(p0, cap)
+    return p0, cap, e, e / per_hour
+
+
+def generated_quality():
+    """The quality numbers the game really loads, read back from gear_data.lua (so a stale or hand-edited table fails
+    tools/balance.py --check): easy, hard, fine_share, own_share, base, cap."""
+    import re
+    text = (ROOT / "server/data-spirebound/lib/spirebound/gear_data.lua").read_text(encoding="utf-8")
+    num = lambda pat: float(re.search(pat, text).group(1))  # noqa: E731
+    return dict(easy=num(r"QUALITY_CHANCE = \{ easy = ([\d.]+)"), hard=num(r"QUALITY_CHANCE = \{[^}]*hard = ([\d.]+)"),
+                fine_share=num(r"FINE_SHARE = ([\d.]+)"), own_share=num(r"OWN_CLASS_SHARE = ([\d.]+)"),
+                base=num(r"MASTERWORK_BASE = ([\d.]+)"), cap=int(num(r"MASTERWORK_CAP = (\d+)")))
+
+
+def quality_hours(gen=None):
+    """Model hours per own-class drop with the game's numbers (gen: generated_quality(), or the solver's own):
+    any quality on the easy and hard grounds, Fine on the hard ones, Masterwork (with the limit on bad luck)."""
+    if gen is None:
+        ch = quality_chances()
+        p0, cap, _e, _h = pity_numbers()
+        gen = dict(easy=ch["easy"], hard=ch["hard"], fine_share=ch["fine_share"], own_share=OWN_CLASS_SHARE, base=p0, cap=cap)
+    easy_kph, hard_kph = quality_kph()
+    own = gen["own_share"]
+    mw_kills = pity_expected(gen["base"], gen["cap"])
+    return dict(any_easy=1 / (gen["easy"] * easy_kph * own), any_hard=1 / (gen["hard"] * hard_kph * own),
+                fine=1 / (gen["hard"] * gen["fine_share"] * hard_kph * own), masterwork=mw_kills / DANGEROUS_PER_HOUR,
+                masterwork_kills=mw_kills, cap=gen["cap"])
+
+
+def refine_cost(quality):
+    """(grade, shards, gold) to refine a weapon of this quality one step (Floor 1), or None (Fine and Masterwork)."""
+    t = REFINE_FROM_TIER.get(quality)
+    if not t:
+        return None
+    grade, gold = TIER_COST[t]
+    return grade, SHARDS_PER_TIER, gold
+
+
+def elite_tops():
+    lv = ground_levels()
+    return {name: lv[g][1] for name, g in MASTERWORK_ELITES.items()}
+
+
 # ---------------------------------------------------------------- output
 def lua_str(s):
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
@@ -463,6 +622,37 @@ def main():
     L.append("SpireGearData.RETIRED_STYLE = { " + ", ".join(f'{k} = "{v}"' for k, v in RETIRED_KEYS.items()) + " }")
     L.append(f"SpireGearData.CC_CAP = {{ path = {CC_CAP['path']}, final = {CC_CAP['final']} }}")
     L.append("SpireGearData.STYLE_POINTS = { " + ", ".join(str(v) for v in style_thresholds()) + " }")
+    # weapon qualities (QA5)
+    L.append("SpireGearData.QUALITY_ORDER = { " + ", ".join(f'"{q}"' for q in QUALITIES) + " }")
+    L.append("SpireGearData.QUALITY = { " + ", ".join(f"{q} = {QUALITY[q]}" for q in QUALITIES) + " }")
+    L.append("SpireGearData.QUALITY_WORD = { " + ", ".join(f"{q} = {lua_str(QUALITY_WORD[q])}" for q in QUALITIES) + " }")
+    qc = quality_chances()
+    L.append(f"SpireGearData.QUALITY_CHANCE = {{ easy = {qc['easy']:.6f}, hard = {qc['hard']:.6f} }}")
+    L.append(f"SpireGearData.FINE_SHARE = {qc['fine_share']}")
+    L.append(f"SpireGearData.POOR_SHARE = {POOR_SHARE}")
+    L.append(f"SpireGearData.OWN_CLASS_SHARE = {OWN_CLASS_SHARE}")
+    L.append("SpireGearData.qualityMonsters = {")
+    for name, kind in sorted(quality_monsters().items()):
+        L.append(f'	[{lua_str(name)}] = "{kind}",')
+    L.append("}")
+    L.append("SpireGearData.masterworkFrom = {")
+    for name, top in sorted(elite_tops().items()):
+        L.append(f"	[{lua_str(name)}] = {top},")
+    for name in MASTERWORK_BOSSES:
+        L.append(f"	[{lua_str(name)}] = 0,")
+    L.append("}")
+    p0, cap, _e, _h = pity_numbers()
+    L.append(f"SpireGearData.MASTERWORK_BASE = {p0:.7f}")
+    L.append(f"SpireGearData.MASTERWORK_CAP = {cap}")
+    L.append(f"SpireGearData.OVERLEVEL = {OVERLEVEL}")
+    L.append(f"SpireGearData.NAMED_MASTERWORK_SHARE = {NAMED_MASTERWORK_SHARE}")
+    L.append("SpireGearData.REFINE = {")
+    for q in QUALITIES:
+        rc = refine_cost(q)
+        if rc:
+            L.append(f'	{q} = {{ to = "{QUALITIES[QUALITIES.index(q) + 1]}", grade = "{rc[0]}", count = {rc[1]}, gold = {rc[2]} }},')
+    L.append("}")
+    L.append("SpireGearData.SALVAGE = { " + ", ".join(f'{q} = {{ grade = "{g}", count = {n} }}' for q, (g, n) in SALVAGE.items()) + " }")
     L.append(f"SpireGearData.REFORGE_FEE = {REFORGE_FEE}")
     L.append(f"SpireGearData.REISSUE_FEE = {REISSUE_FEE}")
     L.append(f"SpireGearData.RETUNE_FEE = {RETUNE_FEE}")
@@ -511,6 +701,10 @@ def main():
     (ROOT / "data/item_renames.json").write_text(json.dumps(renames, indent=1) + "\n", encoding="utf-8")
     print(f"wrote {out.name}: {len(WEAPONS)} weapons, {len(ARMOUR)} armour, {len(SHOP)} shop sets; data/item_renames.json")
     print("shard chances per kill: " + ", ".join(f"{g} {v:.2%}" for g, v in ch.items()))
+    h = quality_hours()
+    print(f"quality weapons per kill: easy {qc['easy']:.3%}, hard {qc['hard']:.3%} (Fine {qc['fine_share']:.0%} of those); "
+          f"Masterwork base {p0:.4%}, sure at kill {cap}; own-class hours: any {h['any_easy']:.1f}/{h['any_hard']:.1f}, "
+          f"Fine {h['fine']:.1f}, Masterwork {h['masterwork']:.1f}")
 
 
 if __name__ == "__main__":

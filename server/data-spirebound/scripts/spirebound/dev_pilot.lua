@@ -34,6 +34,9 @@
 --   /pilot stairkey [off]  (boss tests) the Axe-Lord's hall opens without the Stair Key's three pieces
 --   /pilot newbie          (tutorial tests) become a brand-new character again: no path, no mode, the Proving not done,
 --                          a practice club in hand, at the Registrar
+--   /pilot qualities       (QA5) one of your class's weapons in each quality into the backpack, with their look texts
+--   /pilot qroll fine|poor|average|masterwork   (QA5) your next kill of an ordinary (or, for masterwork, dangerous)
+--                          monster drops that quality through the real loot path
 --   /pilot trace on|off    log what every spell you cast did (server log, [SPELLTRACE]); refills you after each
 --                          cast and lets you cast Lost Arts, so a test can try every spell
 -- Review A6-2: test commands load only on a server started as a test or dev server (SPIRE_DEV=1, which Jay's PC sets in
@@ -308,6 +311,20 @@ function pilot.onSay(player, words, param)
 			end
 		end
 		player:sendTextMessage(MESSAGE_STATUS, "pilot: cleared " .. n)
+	elseif cmd == "qualities" then -- (QA5) one weapon of each quality, and what a look at each says
+		local d = SpireGear.mainOfClass(player:getVocation():getBaseId(), 1, 0)
+		for _, q in ipairs(SpireGearData.QUALITY_ORDER) do
+			local item = d and SpireGear.make(player, d.id, q)
+			if item then
+				player:sendTextMessage(MESSAGE_LOOK, "You see " .. item:getName() .. ". " .. (item:getAttribute(ITEM_ATTRIBUTE_DESCRIPTION) or ""))
+			end
+		end
+		player:sendTextMessage(MESSAGE_STATUS, "pilot: four qualities given")
+	elseif cmd == "qroll" then -- (QA5) fix the dice for the next kill
+		local rolls = { poor = { chance = 0, quality = 0, class = 0 }, average = { chance = 0, quality = 0.99, class = 0 },
+			fine = { chance = 0, quality = 0, class = 0 }, masterwork = { mw = 0, other = 0.999 } }
+		SpireGear.testRolls[player:getId()] = rolls[rest] or rolls.fine
+		player:sendTextMessage(MESSAGE_STATUS, "pilot: next kill drops " .. (rolls[rest] and rest or "fine"))
 	elseif cmd == "give" then
 		local id, n = rest:match("(%d+)%D+(%d+)")
 		local before = player:getItemCount(tonumber(id))

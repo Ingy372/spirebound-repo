@@ -569,6 +569,69 @@ def gear_problems():
     return out
 
 
+def quality_problems(over=None):
+    """QA5 weapon qualities (docs/superpowers/specs/2026-12-06-weapon-qualities-design.md 5, 7, 9): the drop pace, the
+    limit on bad luck, the ceiling between floors, tier still worth more than quality, a Poor drop still beats the
+    NPC shops, and a melee weapon's attack at least 1 apart between neighbouring qualities. `over` replaces numbers in
+    tools/gen_gear.py for this check only (the selftest breaks one on purpose)."""
+    import gen_gear as g
+    missing = object()
+    saved = {k: getattr(g, k, missing) for k in (over or {})}
+    try:
+        for k, v in (over or {}).items():
+            setattr(g, k, v)
+        return _quality_problems(g)
+    finally:
+        for k, v in saved.items():
+            if v is missing:
+                delattr(g, k)
+            else:
+                setattr(g, k, v)
+
+
+def _quality_problems(g):
+    out = []
+    q = g.QUALITY
+    if not (q["poor"] < q["average"] == 1.0 < q["fine"] < q["masterwork"]):
+        out.append(f"quality: the four strengths must rise Poor < Average (1.0) < Fine < Masterwork, got {q}")
+    tol = g.PACE_TOLERANCE
+    gen = getattr(g, "_TEST_GENERATED", None) or g.generated_quality()   # what the game loads (gear_data.lua)
+    h = g.quality_hours(gen)
+    for key, want in (("any_easy", g.PACE_HOURS["any"]), ("any_hard", g.PACE_HOURS["any"]), ("fine", g.PACE_HOURS["fine"]),
+                      ("masterwork", g.PACE_HOURS["masterwork"])):
+        if not (1 - tol) * want <= h[key] <= (1 + tol) * want:
+            out.append(f"quality: an own-class {key.replace('_', ' ')} weapon takes {h[key]:.1f} h of hunting (want about {want} h; "
+                       "rerun tools/gen_gear.py?)")
+    if h["cap"] > 2 * h["masterwork_kills"] * 1.001:
+        out.append(f"quality: the Masterwork limit on bad luck is kill {h['cap']}, over twice the average wait ({h['masterwork_kills']:.0f} kills)")
+    if g.PITY_TIMES > 2:
+        out.append(f"quality: the limit on bad luck is {g.PITY_TIMES} times the average wait (want at most 2)")
+    # tier still matters more: an Average weapon at tier 5 beats a Masterwork one at tier 2 (same familiarity)
+    if not g.quality_power(1, 5, 0, False, "average") > g.quality_power(1, 2, 0, False, "masterwork"):
+        out.append("quality: a Masterwork weapon at tier 2 beats an Average one at tier 5 (tier must matter more)")
+    # the ceiling between floors (spec 7): measured Average against Average (gear_problems), and a fresh Average Floor 2
+    # weapon passes a maxed Masterwork Floor 1 weapon within 5 hours of Floor 2 hunting. On familiarity alone it never
+    # does (1.71 against 1.77), so the fresh weapon is counted with its free field temper (tier 1, SpireGear.temper),
+    # which every climber gets early on a floor (builder's note, 2026-12-06).
+    top = g.quality_power(1, g.MAX_TIER, 10, True, "masterwork")
+    hours = next((k * g.FAM_HOURS_PER_LEVEL for k in range(11) if g.quality_power(2, 1, k, False, "average") > top), 99)
+    if hours > 5:
+        out.append(f"quality: a fresh Average Floor 2 weapon (field-tempered) passes a maxed Masterwork Floor 1 weapon after {hours:.1f} h (want at most 5 h)")
+    # a Poor class weapon beats the NPC shops' plain weapons (power 1) but not the donation shop's starter
+    poor = g.quality_power(1, 0, 0, False, "poor")
+    if not 1.0 < poor < g.shop_power():
+        out.append(f"quality: a Poor class weapon is {poor:.3f}, want above the NPC shops (1.0) and below the shop starter ({g.shop_power():.3f})")
+    for fl, (atk, _d) in list(g.MELEE_STATS.items()) + list(g.SPEAR_STATS.items()):
+        for tier in range(g.MAX_TIER + 1):
+            vals = [g.melee_attack(atk, tier, x) for x in g.QUALITIES]
+            if any(b - a < 1 for a, b in zip(vals, vals[1:])):
+                out.append(f"quality: Floor {fl} melee attack at tier {tier} is {vals} by quality (want at least 1 apart)")
+    rc = [g.refine_cost(x) for x in g.QUALITIES]
+    if rc[2] is not None or rc[3] is not None:
+        out.append("quality: the Weaponsmith refines only up to Fine (Masterwork is never made)")
+    return out
+
+
 def reward_problems():
     """S1b: what a ground pays per person against its type (GROUND_TYPES reward), from tools/gen_economy.py's model.
     Solo grounds: experience and gold against the floor's smoothed solo ladder, within 0.75x-1.5x of the type's target.
@@ -600,11 +663,22 @@ def main(argv):
         greedy = tasks + [dict(id="t_greedy", monster=floors[2]["camp"][0], count=10, gold=10 ** 6)]
         _rows, probs = rows_and_problems(monsters, floors, prices, houses, greedy)
         assert any("t_greedy" in p for p in probs), "the check must fail on an overpaid task"
-        print("balance selftest: OK (a bad price and an overpaid task both fail the check)")
+        # QA5: broken weapon-quality entries must fail the check (and the real ones pass)
+        assert not quality_problems(), quality_problems()
+        broken = {"QUALITY": {"poor": 0.95, "average": 1.0, "fine": 1.05, "masterwork": 1.30}}   # Masterwork worth 7 tiers
+        assert any("tier must matter more" in p for p in quality_problems(broken)), "a too-strong Masterwork must fail"
+        assert any("limit on bad luck" in p for p in quality_problems({"PITY_TIMES": 3})), "a 3x bad-luck limit must fail"
+        import gen_gear as _g
+        hand = dict(_g.generated_quality(), hard=_g.generated_quality()["hard"] * 4)       # a hand-edited, 4x too generous table
+        assert any("any hard weapon takes" in p for p in quality_problems({"_TEST_GENERATED": hand})), "a broken drop table must fail"
+        cruel = dict(_g.generated_quality(), cap=_g.generated_quality()["cap"] * 3)         # the bad-luck limit set at 3x
+        assert any("limit on bad luck is kill" in p for p in quality_problems({"_TEST_GENERATED": cruel})), "a cruel cap must fail"
+        print("balance selftest: OK (a bad price, an overpaid task and broken weapon qualities all fail the check)")
         return 0
     rows, problems = rows_and_problems(monsters, floors, prices, houses, tasks)
     problems += spawn_rule_problems()
     problems += gear_problems()
+    problems += quality_problems()                 # QA5 weapon qualities
     problems += reward_problems()
     import house_ladder                            # the housing ladder rises by grade, by move and by floor
     problems += house_ladder.problems(house_ladder.ladder(rows))

@@ -127,6 +127,49 @@ SpireGearData.PASSIVES = {
 SpireGearData.RETIRED_STYLE = { aegis_warden = "bladeward", rootcaller = "blightcaller", wardkeeper = "briarmender" }
 SpireGearData.CC_CAP = { path = 0.2, final = 0.25 }
 SpireGearData.STYLE_POINTS = { 22857, 45715, 68572, 91429, 114287, 137144, 160001, 182859, 205716, 228573, 320632, 412691, 504749, 596808, 688867, 780925, 872984, 965043, 1057101, 1149160, 6827280, 12505399, 18183519, 23861639, 29539759, 35217878, 40895998, 46574118, 52252237, 57930357 }
+SpireGearData.QUALITY_ORDER = { "poor", "average", "fine", "masterwork" }
+SpireGearData.QUALITY = { poor = 0.95, average = 1.0, fine = 1.05, masterwork = 1.1 }
+SpireGearData.QUALITY_WORD = { poor = "Poor", average = "", fine = "Fine", masterwork = "Masterwork" }
+SpireGearData.QUALITY_CHANCE = { easy = 0.003788, hard = 0.004032 }
+SpireGearData.FINE_SHARE = 0.25
+SpireGearData.POOR_SHARE = 0.6
+SpireGearData.OWN_CLASS_SHARE = 0.5
+SpireGearData.qualityMonsters = {
+	["Bandit Captain"] = "hard",
+	["Bandit Crossbowman"] = "hard",
+	["Bristle Boar"] = "easy",
+	["Burrow Mole"] = "easy",
+	["Field Shardling"] = "hard",
+	["Grey Alpha"] = "hard",
+	["Hedge Hexer"] = "hard",
+	["Meadow Wasp"] = "easy",
+	["Meadow Wolf"] = "hard",
+	["Reed Snapper"] = "hard",
+	["Road Bandit"] = "hard",
+	["Ruin Archer"] = "hard",
+	["Ruin Sentinel"] = "hard",
+	["Stonehorn Ram"] = "hard",
+	["Thornsnap"] = "hard",
+}
+SpireGearData.masterworkFrom = {
+	["Blackthorn"] = 20,
+	["Granite Warden"] = 30,
+	["Moonhowl"] = 18,
+	["Mossback Snapper"] = 19,
+	["Old Bristleback"] = 15,
+	["Prism Shardling"] = 24,
+	["Gate Hound"] = 0,
+	["Axe-Lord of the Stair"] = 0,
+}
+SpireGearData.MASTERWORK_BASE = 0.0038942
+SpireGearData.MASTERWORK_CAP = 320
+SpireGearData.OVERLEVEL = 10
+SpireGearData.NAMED_MASTERWORK_SHARE = 0.2
+SpireGearData.REFINE = {
+	poor = { to = "average", grade = "rough", count = 3, gold = 1000 },
+	average = { to = "fine", grade = "flawless", count = 3, gold = 6000 },
+}
+SpireGearData.SALVAGE = { poor = { grade = "rough", count = 1 }, average = { grade = "cut", count = 1 }, fine = { grade = "flawless", count = 1 }, masterwork = { grade = "flawless", count = 2 } }
 SpireGearData.REFORGE_FEE = 1000
 SpireGearData.REISSUE_FEE = 2000
 SpireGearData.RETUNE_FEE = 1500

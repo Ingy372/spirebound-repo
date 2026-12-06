@@ -1,6 +1,124 @@
 -- Gear in the game: rare alternative weapons from each floor's harder monsters (gear progression spec 4.5).
 -- Rules: lib/spirebound/gear.lua. Data: lib/spirebound/gear_data.lua (tools/gen_gear.py).
 
+-- ---------------------------------------------------------------- weapon qualities in the loot (QA5)
+-- Rolls for one character's next kill can be fixed by the test server (scripts/spirebound/dev_quality.lua):
+-- SpireGear.testRolls[player id] = { chance = 0, quality = 0.9, class = 0, family = 0, mw = 0.999, other = 0.999 }
+SpireGear.testRolls = SpireGear.testRolls or {}
+SpireCleanup.add(function(pid) SpireGear.testRolls[pid] = nil end)
+
+function SpireGear.roll(player, what)
+	local t = player and SpireGear.testRolls[player:getId()]
+	if t and t[what] ~= nil then
+		return t[what]
+	end
+	return math.random()
+end
+
+-- The Arbiter's ledger (and its tripwire for a flood of Masterwork weapons)
+function SpireGear.noteQuality(player, quality, name)
+	if SpireArbiter and SpireArbiter.noteContent then
+		SpireArbiter.noteContent(os.time(), "weapon_" .. (quality or "average"), "")
+	end
+	if quality == "masterwork" and SpireArbiter and SpireArbiter.noteMasterwork then
+		SpireArbiter.noteMasterwork(player, name)
+	end
+	logger.info("[Spirebound] quality weapon {} for {}", name, player:getName())
+end
+
+-- Tell the finder (coloured for Fine and Masterwork) and, for Masterwork, the party
+function SpireGear.qualityLoot(player, item, quality, from, inCorpse)
+	local name = item:getName()
+	local where = inCorpse and "lies in the remains" or "is yours (it went into your backpack)"
+	if quality == "masterwork" then
+		player:getPosition():sendMagicEffect(CONST_ME_FIREWORK_YELLOW or CONST_ME_GIFT_WRAPS)
+		player:sendTextMessage(MESSAGE_LOOT, string.format("Masterwork! A %s %s, from the %s.", name, where, from))
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Masterwork! %s, from the %s.", name, from))
+		local party = player:getParty()
+		if party then
+			local members = party:getMembers() or {}
+			table.insert(members, party:getLeader())
+			for _, m in ipairs(members) do
+				if m and m:getId() ~= player:getId() then
+					m:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("%s found a Masterwork weapon: %s!", player:getName(), name))
+				end
+			end
+		end
+	elseif quality == "fine" then
+		player:sendTextMessage(MESSAGE_LOOT, string.format("A %s %s!", name, where))
+	else
+		player:sendTextMessage(MESSAGE_STATUS, string.format("A %s %s.", name, where))
+	end
+	SpireGear.noteQuality(player, quality, name)
+end
+
+-- One kill: an ordinary monster may leave a Poor, Average or Fine weapon in the corpse; a dangerous one rolls the
+-- Masterwork hunt for everyone who fought it (each with their own count: the limit on bad luck).
+function SpireGear.qualityDrops(monster, corpse, owner)
+	local name = monster:getName()
+	if not (SpireCavebot and SpireCavebot.blocksRewards(owner)) then
+		local q = SpireGear.ordinaryQuality(name, { chance = SpireGear.roll(owner, "chance"), quality = SpireGear.roll(owner, "quality") })
+		if q then
+			local d = SpireGear.mainOfClass(SpireGear.dropClass(owner:getVocation():getBaseId(), SpireGear.roll(owner, "class")), 1, SpireGear.roll(owner, "family"))
+			local item = d and SpireGear.make(corpse, d.id, q)
+			if item then
+				if q == "fine" then
+					corpse:getPosition():sendMagicEffect(CONST_ME_GIFT_WRAPS)
+				end
+				SpireGear.qualityLoot(owner, item, q, name, true)
+			end
+		end
+	end
+	local extra = (SpireTrophies and SpireTrophies.byBoss and SpireTrophies.byBoss(name) ~= nil)
+		or (SpireArbiter and SpireArbiter.ones and SpireArbiter.ones[monster:getId()] ~= nil)
+	if not extra and not SpireGearData.masterworkFrom[name] then
+		SpireGear.testRolls[owner:getId()] = nil
+		return
+	end
+	local fighters = SpireFinds and SpireFinds.creditList(monster) or {}
+	if #fighters == 0 then
+		fighters = { owner }
+	end
+	for _, p in ipairs(fighters) do
+		if SpireGear.isDangerous(name, p:getLevel(), extra) and not (SpireCavebot and SpireCavebot.blocksRewards(p)) then
+			SpireGear.masterworkRoll(p, name)
+		end
+	end
+	SpireGear.testRolls[owner:getId()] = nil
+end
+
+-- The Masterwork hunt for one fighter: own class with a chance that grows to certain at the cap, and a small flat
+-- chance of one for another class (to trade). The count is hidden: kv "mw_count".
+function SpireGear.masterworkRoll(p, from)
+	local k = p:kv():scoped("spirebound")
+	local count = (k:get("mw_count") or 0) + 1
+	local own = p:getVocation():getBaseId()
+	local given = {}
+	if SpireGear.roll(p, "mw") < SpireGear.masterworkChance(count) then
+		local d = SpireGear.mainOfClass(own, 1, SpireGear.roll(p, "family"))
+		local item = d and SpireGear.make(p, d.id, "masterwork")
+		if item then
+			table.insert(given, item)
+			count = 0
+		end
+	end
+	if SpireGear.roll(p, "other") < SpireGearData.MASTERWORK_BASE then
+		local d = SpireGear.mainOfClass(SpireGear.dropClass(own, 0.999 - SpireGear.roll(p, "class") * 0.4999), 1, SpireGear.roll(p, "family"))
+		local item = d and SpireGear.make(p, d.id, "masterwork")
+		if item then
+			table.insert(given, item)
+		end
+	end
+	k:set("mw_count", count)
+	for _, item in ipairs(given) do
+		SpireGear.qualityLoot(p, item, "masterwork", from, false)
+	end
+	if p:getId() ~= nil and SpireGear.testRolls[p:getId()] then
+		SpireGear.testRolls[p:getId()] = nil
+	end
+	return #given
+end
+
 local drops = EventCallback("SpireGearDrops")
 function drops.monsterOnDropLoot(monster, corpse)
 	local owner = Player(corpse:getCorpseOwner())
@@ -32,12 +150,19 @@ function drops.monsterOnDropLoot(monster, corpse)
 		local cls = ({ "arcanist", "mystic", "ranger", "vanguard" })[owner:getVocation():getBaseId()]
 		d = cls and SpireGear.def("f1_" .. cls .. "_drop") or d
 	end
-	if d and SpireGear.make(corpse, d.id) then
+	-- QA5: a rare named weapon always comes Fine or Masterwork (spec 5, Q135 call 5)
+	local named = d and SpireGear.make(corpse, d.id, SpireGear.namedQuality(SpireGear.roll(owner, "named")))
+	if named then
 		corpse:getPosition():sendMagicEffect(CONST_ME_GIFT_WRAPS)
-		owner:sendTextMessage(MESSAGE_EVENT_ADVANCE, "A rare weapon lies in the remains: " .. d.name .. "!")
+		owner:sendTextMessage(MESSAGE_EVENT_ADVANCE, "A rare weapon lies in the remains: " .. named:getName() .. "!")
+		SpireGear.noteQuality(owner, SpireGear.state(named).quality, named:getName())
 		if SpireFinds then -- adventure layer 4.2: the whole server hears it
-			SpireFinds.announce("rare_weapon", { owner }, { item = d.name, from = monster:getName() })
+			SpireFinds.announce("rare_weapon", { owner }, { item = named:getName(), from = monster:getName() })
 		end
+	end
+	-- QA5: quality weapons from ordinary monsters, and the Masterwork hunt on dangerous ones
+	if not monster:getMaster() then
+		SpireGear.qualityDrops(monster, corpse, owner)
 	end
 	-- adventure layer: elites count on the Discoveries page and for season firsts (everyone who hurt it)
 	if SpireFinds and SpireFinds.isElite(monster:getName()) and not monster:getMaster() then
@@ -175,6 +300,70 @@ function SpireGear.talk(npc, handler, player, msg, npcName)
 		end
 		say(string.format("I can move the tiers of your %s (tier %d) into the %s in your hand: it becomes tier %d, and the %s goes back to tier 0. Familiarity stays where it is. %d gold. Shall I? Say {yes}.",
 			plan.source:getName(), SpireGear.state(plan.source).tier, plan.target:getName(), plan.newTier, plan.source:getName(), plan.fee))
+		return true
+	end
+	if MsgContains(lower, "refine") then -- QA5: Poor to Average, Average to Fine (never Masterwork)
+		local item = SpireGear.mainWeapon(player)
+		if not item then
+			say("Hold the weapon you want refined in your hand. I can take a Poor one to Average, and an Average one to Fine.")
+			return true
+		end
+		local ok, cost = SpireGear.refineCheck(item, SpireGear.playerWallet(player))
+		if not ok then
+			say(cost)
+			return true
+		end
+		pending[pid] = function()
+			local done, text = SpireGear.refineWith(item, SpireGear.playerWallet(player))
+			if done then
+				player:getPosition():sendMagicEffect(CONST_ME_MAGIC_GREEN)
+				if SpireArbiter and SpireArbiter.noteContent then
+					SpireArbiter.noteContent(os.time(), "weapon_refined", cost.to)
+				end
+			end
+			return text
+		end
+		say(string.format("%s to %s quality: %d %s and %d gold. It never fails, and the tier and familiarity stay. Shall I? Say {yes}.",
+			item:getName(), cost.to:sub(1, 1):upper() .. cost.to:sub(2), cost.count, SpireGearData.tokenNames[cost.shard][2], cost.gold))
+		return true
+	end
+	if MsgContains(lower, "salvage") then -- QA5: break a weapon down for shards; Masterwork only after asking twice
+		local item = SpireGear.mainWeapon(player)
+		if not item then
+			say("Hold the weapon you want broken down in your hand. Poor gives a rough Hearth Shard, Average a cut one, Fine a flawless one.")
+			return true
+		end
+		local ok, plan = SpireGear.salvageCheck(item)
+		if not ok then
+			say(plan)
+			return true
+		end
+		local function finish()
+			local done, text = SpireGear.salvageWith(item, player)
+			if done and SpireArbiter and SpireArbiter.noteContent then
+				SpireArbiter.noteContent(os.time(), "weapon_salvaged", plan.quality)
+			end
+			return text
+		end
+		local shards = string.format("%d %s", plan.count, SpireGearData.tokenNames[plan.shard][plan.count == 1 and 1 or 2])
+		local tierNote = plan.tier > 0 and string.format(" Its tier %d is lost with it: {retune} first if you want to keep the tiers.", plan.tier) or ""
+		if plan.quality == "masterwork" then
+			pending[pid] = function()
+				pending[pid] = finish
+				return "Are you certain? A Masterwork is never made again; only the Spire's most dangerous creatures carry one. Say {yes} once more and I break it."
+			end
+			say(string.format("Break down %s? That is Masterwork steel. You would get %s.%s Say {yes} if you mean it.", item:getName(), shards, tierNote))
+			return true
+		end
+		pending[pid] = finish
+		say(string.format("Break down %s for %s?%s Say {yes}.", item:getName(), shards, tierNote))
+		return true
+	end
+	if MsgContains(lower, "masterwork") or MsgContains(lower, "quality") then
+		local count = player:kv():scoped("spirebound"):get("mw_count") or 0
+		local hint = count >= SpireGearData.MASTERWORK_CAP * 0.5 and " You've fought enough of them: the Spire owes you one."
+			or " Keep hunting the dangerous ones and one will come."
+		say("Every class weapon has a quality: Poor (5% weaker), Average, Fine (5% stronger) or Masterwork (10% stronger). I can {refine} up to Fine. Masterwork is never made: only elites, the bosses and the Spire's rarest creatures carry one." .. hint)
 		return true
 	end
 	if MsgContains(lower, "replace") then

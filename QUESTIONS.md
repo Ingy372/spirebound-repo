@@ -239,6 +239,17 @@ Outside the PvP zones and boss rooms: nobody can attack a player below level 50;
 
 ## Answered
 
+### Q136. Weapon qualities: smaller calls I made while building them (2026-12-06)
+Building your qualities (QA5) needed a few more numbers. All are mine to change if you disagree:
+- **Grey Alpha and Bandit Captain do not give Masterwork.** They lead packs on solo grounds and come back every few minutes, so a single player could farm them. They give Fine like the other harder-ground monsters. Masterwork comes from the six named elites, the Gate Hound, the Axe-Lord, the hidden beasts and the Arbiter's one-of-a-kind monsters.
+- **An elite hunted far above its level gives no Masterwork** (more than 10 levels above its ground's top level), so nobody farms them safely.
+- **The pace model** assumes about 4 dangerous kills an hour of elite or group hunting. That gives one Masterwork for your class about every 40 hours, and the limit on bad luck at kill 320 (twice the average).
+- **Of the Poor-or-Average drops, 6 in 10 are Poor.** A rare named weapon is Masterwork 1 time in 5, otherwise Fine.
+- **Refine prices:** Poor to Average costs what tier 2 costs (3 rough shards, 1,000 gold); Average to Fine what tier 5 costs (3 flawless shards, 6,000 gold). **Salvage:** Poor 1 rough shard, Average 1 cut, Fine 1 flawless, Masterwork 2 flawless (after asking twice).
+- **The Arbiter's alarm** goes off at 3 Masterwork weapons for one character in a day, or 25 on the whole server.
+- **A brand-new Floor 2 weapon passes a maxed Masterwork Floor 1 weapon after about 3.5 hours** once it has its free field temper (on familiarity alone it never quite does). This is the "worth keeping an hour or two longer, no more" rule from the design.
+- **Recommendation:** keep all of these. I am building with them now.
+
 ### Q135. Weapon qualities: the seven calls I made to finish your design (2026-12-06)
 You chose four qualities on weapons only: "i like the 4 categories oppose to 6 ... i dont want the game to hold your hand, i just want it to be balanced and fair." Design: `docs/superpowers/specs/2026-12-06-weapon-qualities-design.md`. My calls, each one yours to change:
 - **Strength:** Poor is 5% weaker, Average is the weapon as it is today, Fine 5% stronger, Masterwork 10% stronger. A tier still matters more (Masterwork is worth about three tiers).

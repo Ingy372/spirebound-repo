@@ -47,6 +47,10 @@ A.ROLLCALL = {
 A.TRIPWIRE = {
 	goldPerMinute = 20000, -- Floor 1's best hunt brings well under 1,000 gold a minute; 20 times that is impossible
 	expPerMinute = 40000, -- likewise for experience
+	-- QA5 weapon qualities: the model gives one Masterwork per 40 hours of elite or group hunting (limit on bad luck at
+	-- twice that), so three for one character in a day, or a server-wide flood, is treated like a flood of gold
+	masterworkPerDay = 3,
+	masterworkServerPerDay = 25,
 }
 
 -- Pure: the title and tone for a standing
@@ -113,6 +117,42 @@ function A.tripwires(goldDelta, expDelta, minutes)
 		table.insert(out, { kind = "experience", amount = expDelta })
 	end
 	return out
+end
+
+-- Pure: which Masterwork tripwires does a new drop set off? mine / server = drops today including this one
+function A.masterworkTrips(mine, server)
+	local out = {}
+	if (mine or 0) >= A.TRIPWIRE.masterworkPerDay then
+		table.insert(out, "masterwork")
+	end
+	if (server or 0) >= A.TRIPWIRE.masterworkServerPerDay then
+		table.insert(out, "masterwork_flood")
+	end
+	return out
+end
+
+-- A Masterwork weapon dropped (lib/spirebound/gear.lua callers): count it for the character and the server today,
+-- and alert Jay with the evidence when a tripwire is crossed (once per kind per day)
+A.mwDay = A.mwDay or { day = -1, server = 0, alerted = {} }
+function A.noteMasterwork(p, itemName)
+	local t = os.time()
+	local today = math.floor(t / 86400)
+	if A.mwDay.day ~= today then
+		A.mwDay = { day = today, server = 0, alerted = {} }
+	end
+	A.mwDay.server = A.mwDay.server + 1
+	local k = p:kv():scoped("spirebound")
+	local mine = (k:get("mw_day") == today and (k:get("mw_today") or 0) or 0) + 1
+	k:set("mw_day", today)
+	k:set("mw_today", mine)
+	for _, kind in ipairs(A.masterworkTrips(mine, A.mwDay.server)) do
+		local key = kind == "masterwork" and (kind .. p:getGuid()) or kind
+		if not A.mwDay.alerted[key] then
+			A.mwDay.alerted[key] = true
+			A.alert("tripwire_" .. kind, p:getGuid(), p:getName(), string.format("%d Masterwork weapons today for this character, %d on the server (latest: %s, level %d)",
+				mine, A.mwDay.server, tostring(itemName or "?"), p:getLevel()))
+		end
+	end
 end
 
 -- Database ------------------------------------------------------------------------------------------------------

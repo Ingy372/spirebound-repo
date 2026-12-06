@@ -961,6 +961,82 @@ STEP0_CASES += [
                                              "owner %s, oven %s at (%s, %s); fish %s -> %s, Cookbook %s, Cooking %s" % (h["owner"], h["id"], h["fx"], h["fy"],
                                                  s[0]["n3578"], s[1]["n3578"], s[1]["book"], s[1]["level"])))(_s0(lines, "houseoven")[0], _s0(lines, "cookstate")))),
 ]
+
+
+# ---------------------------------------------------------------- QA5 weapon qualities (Jay, Q105 and 2026-12-06)
+# Real kills through the loot path with the dice fixed by /q5 roll (scripts/spirebound/dev_quality.lua); refine and
+# salvage through Weaponsmith Garrick's own dialogue; a hand-to-hand trade through the trade window.
+def _q5(lines, what):
+    return [kv for w, kv in lines if w == "q5" + what]
+
+
+def _q5drop(k):
+    """What a kill left for its killer: still in the corpse, or already moved into the backpack by autoloot."""
+    return k["corpse"] if k["corpse"] != "none" else k["new"]
+
+
+QA5_CASES = [
+    dict(name="QA5 Poor from a Bristle Boar's corpse", voc=4, level=20, stay=2,
+         logins=[[(3, "say", "/q5 roll chance=0 quality=0 class=0 family=0"), (1, "say", "/q5 kill Bristle Boar"), (2, "say", "/q5 state")]],
+         check=lambda lines: ((lambda k: (_q5drop(k).endswith(":poor:t0") and _q5drop(k).startswith("f1_vanguard"), "left for the killer: %s (corpse %s)" % (_q5drop(k), k["corpse"])))(_q5(lines, "kill")[0]))),
+    dict(name="QA5 Average from a Bristle Boar's corpse", voc=3, level=20, stay=2,
+         logins=[[(3, "say", "/q5 roll chance=0 quality=0.99 class=0 family=0"), (1, "say", "/q5 kill Bristle Boar")]],
+         check=lambda lines: ((lambda k: (_q5drop(k).endswith(":average:t0") and _q5drop(k).startswith("f1_ranger"), "left for the killer: %s (corpse %s)" % (_q5drop(k), k["corpse"])))(_q5(lines, "kill")[0]))),
+    dict(name="QA5 Fine from a Ruin Sentinel's corpse, for another class", voc=1, level=25, stay=2,
+         logins=[[(3, "say", "/q5 roll chance=0 quality=0 class=0.9 family=0"), (1, "say", "/q5 kill Ruin Sentinel")]],
+         check=lambda lines: ((lambda k: (_q5drop(k).endswith(":fine:t0") and not _q5drop(k).startswith("f1_arcanist"), "an Arcanist's kill left: %s" % _q5drop(k)))(_q5(lines, "kill")[0]))),
+    dict(name="QA5 nothing from an unlucky roll", voc=4, level=20, stay=2,
+         logins=[[(3, "say", "/q5 roll chance=0.999 quality=0"), (1, "say", "/q5 kill Ruin Sentinel")]],
+         check=lambda lines: ((lambda k: (_q5drop(k) == "none", "left: %s" % _q5drop(k)))(_q5(lines, "kill")[0]))),
+    dict(name="QA5 Average from Captain Dorrow (the quest weapon)", voc=4, level=12, stay=2,
+         logins=[[(3, "say", "/s0 goto Captain Dorrow"), (1, "say", "hi"), (2, "npc", "weapon"), (2, "npc", "sword"), (2, "say", "/q5 hand")]],
+         check=lambda lines: ((lambda h: (h["gear"] == "f1_vanguard_sword" and h["quality"] == "average" and h["name"] == "Hearthguard_Sword",
+                                          "in hand: %(name)s, %(quality)s, attack %(attack)s" % h))(_q5(lines, "hand")[0]))),
+    dict(name="QA5 Masterwork from a lucky elite kill", voc=4, level=20, stay=2,
+         logins=[[(3, "say", "/q5 count 0"), (1, "say", "/q5 roll mw=0 other=0.999 family=0"), (1, "say", "/q5 kill Moonhowl")]],
+         check=lambda lines: ((lambda k: (k["masterwork"] == 1 and k["count"] == 0, "came to the hunter: %(new)s; count %(before)s -> %(count)s" % k))(_q5(lines, "kill")[0]))),
+    dict(name="QA5 the limit on bad luck pays out at the cap", voc=2, level=20, stay=2,
+         logins=[[(3, "say", "/q5 count %d" % (__import__("gen_gear").pity_numbers()[1] - 2)),
+                  (1, "say", "/q5 roll mw=0.9999 other=0.9999"), (1, "say", "/q5 kill Moonhowl"),
+                  (2, "say", "/q5 roll mw=0.9999 other=0.9999"), (1, "say", "/q5 kill Moonhowl")]],
+         check=lambda lines: ((lambda k: (k[0]["masterwork"] == 0 and k[1]["masterwork"] == 1 and k[1]["new"].startswith("f1_mystic") and k[1]["count"] == 0,
+                                          "one short of the cap: %s (count %s); at the cap: %s (count %s -> %s)" % (k[0]["new"], k[0]["count"], k[1]["new"], k[1]["before"], k[1]["count"])))(_q5(lines, "kill")))),
+    dict(name="QA5 an elite farmed far above its level gives nothing", voc=4, level=45, stay=2,
+         logins=[[(3, "say", "/q5 count 0"), (1, "say", "/q5 roll mw=0 other=0"), (1, "say", "/q5 kill Moonhowl")]],
+         check=lambda lines: ((lambda k: (k["masterwork"] == 0 and k["count"] == 0, "level %(level)s: came %(new)s, count %(count)s" % k))(_q5(lines, "kill")[0]))),
+    dict(name="QA5 refine at Garrick: Poor to Average to Fine, then no further", voc=4, level=20, stay=2,
+         logins=[[(3, "say", "/s0 goto Weaponsmith Garrick"), (1, "say", "/q5 prep f1_vanguard_sword poor 2"), (1, "say", "/q5 state"), (1, "say", "hi"),
+                  (2, "npc", "refine"), (2, "npc", "yes"), (2, "say", "/q5 hand"), (1, "npc", "refine"), (2, "npc", "yes"), (2, "say", "/q5 hand"),
+                  (1, "npc", "refine"), (2, "npc", "yes"), (2, "say", "/q5 hand"), (1, "say", "/q5 state")]],
+         check=lambda lines: ((lambda h, s: (h[0]["quality"] == "average" and h[1]["quality"] == "fine" and h[2]["quality"] == "fine" and h[1]["tier"] == 2
+                                             and s[0]["rough"] - s[1]["rough"] == 3 and s[0]["flawless"] - s[1]["flawless"] == 3
+                                             and s[0]["money"] - s[1]["money"] == 7000 and h[1]["attack"] > h[0]["attack"],
+                                             "%s -> %s -> %s (attack %s -> %s); rough %s -> %s, flawless %s -> %s, paid %s; look: %s" % (
+                                                 h[0]["name"], h[1]["name"], h[2]["name"], h[0]["attack"], h[1]["attack"], s[0]["rough"], s[1]["rough"],
+                                                 s[0]["flawless"], s[1]["flawless"], s[0]["money"] - s[1]["money"], h[1]["look"])))(_q5(lines, "hand"), _q5(lines, "state")))),
+    dict(name="QA5 salvage at Garrick: a Fine weapon for a flawless shard", voc=4, level=20, stay=2,
+         logins=[[(3, "say", "/s0 goto Weaponsmith Garrick"), (1, "say", "/q5 prep f1_vanguard_axe fine 1"), (1, "say", "/q5 state"), (1, "say", "hi"),
+                  (2, "npc", "salvage"), (2, "npc", "yes"), (2, "say", "/q5 state")]],
+         check=lambda lines: ((lambda s: (s[0]["weapons"] == "f1_vanguard_axe:fine:t1" and s[1]["weapons"] == "none" and s[1]["flawless"] - s[0]["flawless"] == 1,
+                                          "before %s (flawless %s); after %s (flawless %s)" % (s[0]["weapons"], s[0]["flawless"], s[1]["weapons"], s[1]["flawless"])))(_q5(lines, "state")))),
+    dict(name="QA5 salvage of a Masterwork asks twice", voc=4, level=20, stay=2,
+         logins=[[(3, "say", "/s0 goto Weaponsmith Garrick"), (1, "say", "/q5 prep f1_vanguard_club masterwork"), (1, "say", "/q5 state"), (1, "say", "hi"),
+                  (2, "npc", "salvage"), (2, "npc", "yes"), (2, "say", "/q5 state"), (1, "npc", "yes"), (2, "say", "/q5 state")]],
+         check=lambda lines: ((lambda s: (s[1]["weapons"] == s[0]["weapons"] != "none" and s[2]["weapons"] == "none" and s[2]["flawless"] - s[0]["flawless"] == 2,
+                                          "before %s; after the first yes %s; after the second %s (flawless %s -> %s)" % (
+                                              s[0]["weapons"], s[1]["weapons"], s[2]["weapons"], s[0]["flawless"], s[2]["flawless"])))(_q5(lines, "state")))),
+    dict(name="QA5 trade: the giver hands over a Fine sword at familiarity 10", voc=4, level=30, partner="QA5 trade: the taker keeps Fine, familiarity resets", stay=6,
+         logins=[[(3, "say", "/s0 jump 1250 1060 7"), (1, "say", "/q5 prep f1_vanguard_sword fine 3 10"), (1, "say", "/q5 hand"),
+                  (2, "trade", "65535 6 0 3264 0 {partner_id}"), (4, "accept", ""), (10, "say", "/q5 state")]],
+         check=lambda lines: ((lambda h, s: (h["quality"] == "fine" and h["fam"] == 10 and h["mine"] == 1 and s["weapons"] == "none",
+                                             "held %(name)s familiarity %(fam)s; " % h + "afterwards the giver has: %(weapons)s" % s))(_q5(lines, "hand")[0], _q5(lines, "state")[-1]))),
+    dict(name="QA5 trade: the taker keeps Fine, familiarity resets", voc=4, level=30, partner="QA5 trade: the giver hands over a Fine sword at familiarity 10", stay=3,
+         logins=[[(3, "say", "/s0 jump 1250 1061 7"), (1, "say", "/s0 offer"), (10, "trade", "65535 1 0 3355 0 {partner_id}"), (3, "accept", ""),
+                  (3, "say", "/q5 state"), (1, "use", "65535 3 0 2854 0"), (2, "move", "65535 64 0 3264 0 65535 6 0 1"), (2, "say", "/q5 hand")]],
+         check=lambda lines: ((lambda s, h: ("f1_vanguard_sword:fine:t3" in s["weapons"] and h["quality"] == "fine" and h["tier"] == 3 and h["fam"] == 0 and h["mine"] == 1,
+                                             "received %s; in hand: %s, tier %s, familiarity %s, bonded to the taker %s" % (s["weapons"], h["name"], h["tier"], h["fam"], h["mine"])))(_q5(lines, "state")[0], _q5(lines, "hand")[0]))),
+]
+STEP0_CASES += QA5_CASES
 REVIEW_CASES += STEP0_CASES
 
 
