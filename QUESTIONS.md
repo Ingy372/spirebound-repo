@@ -8,18 +8,6 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
-### Q135. Weapon qualities: the seven calls I made to finish your design (2026-12-06)
-You chose four qualities on weapons only: "i like the 4 categories oppose to 6 ... i dont want the game to hold your hand, i just want it to be balanced and fair." Design: `docs/superpowers/specs/2026-12-06-weapon-qualities-design.md`. My calls, each one yours to change:
-- **Strength:** Poor is 5% weaker, Average is the weapon as it is today, Fine 5% stronger, Masterwork 10% stronger. A tier still matters more (Masterwork is worth about three tiers).
-- **Masterwork only drops** (elites, mini-bosses, the Gate Hound, the Axe-Lord, the Arbiter's one-of-a-kind monsters). The Weaponsmith can refine a weapon up to Fine for a real price, never to Masterwork.
-- **A hidden limit on bad luck:** the unluckiest player waits at most twice as long as the average one for a Masterwork. Same idea as the shard timers already in the game.
-- **Half of weapon drops are for your own class**, half for other classes, so there is something to trade.
-- **The rare named weapons** (Briarguard Sabre and its sisters) always come Fine or Masterwork.
-- **Unwanted weapons can be broken down for shards** at the Weaponsmith.
-- **Average shows no word** in the name; you only see Poor, Fine or Masterwork.
-- Assumed until you answer: all seven as written.
-- Jay's answer:
-
 ### Q122. Should the rare roamers and named ground monsters be on the wiki? (2026-11-29)
 The wiki hides every monster that is never placed on the map by itself: the rare roamers (Pale Stag, Goldback Toad, Glasswing, Elder Sproutling, Frenzied Boar, Nest Queen) and some named monsters that appear through scripts (Bandit Lieutenant, Deadeye Sorrel, Ironpurse, The Paymaster, Hollowfang, Briar Mother, Drowned Warden, The Page-Thief). They aren't secrets in the secret system, but you asked me to hide anything that looks like one, and veterans may enjoy discovering them.
 - **Recommendation:** keep them hidden for launch (finding them is part of the fun; the Info Broker can sell where they roam later). Name any you want shown and I add them to the wiki's reveal list.
@@ -250,6 +238,17 @@ Outside the PvP zones and boss rooms: nobody can attack a player below level 50;
 ---
 
 ## Answered
+
+### Q135. Weapon qualities: the seven calls I made to finish your design (2026-12-06)
+You chose four qualities on weapons only: "i like the 4 categories oppose to 6 ... i dont want the game to hold your hand, i just want it to be balanced and fair." Design: `docs/superpowers/specs/2026-12-06-weapon-qualities-design.md`. My calls, each one yours to change:
+- **Strength:** Poor is 5% weaker, Average is the weapon as it is today, Fine 5% stronger, Masterwork 10% stronger. A tier still matters more (Masterwork is worth about three tiers).
+- **Masterwork only drops** (elites, mini-bosses, the Gate Hound, the Axe-Lord, the Arbiter's one-of-a-kind monsters). The Weaponsmith can refine a weapon up to Fine for a real price, never to Masterwork.
+- **A hidden limit on bad luck:** the unluckiest player waits at most twice as long as the average one for a Masterwork. Same idea as the shard timers already in the game.
+- **Half of weapon drops are for your own class**, half for other classes, so there is something to trade.
+- **The rare named weapons** (Briarguard Sabre and its sisters) always come Fine or Masterwork.
+- **Unwanted weapons can be broken down for shards** at the Weaponsmith.
+- **Average shows no word** in the name; you only see Poor, Fine or Masterwork.
+- **Jay's answer (2026-12-06):** "yes to all your calls, start the build"
 
 ### Q134. The challenge: how should the Arbiter carry itself as the players' opponent? (2026-12-02)
 You decided the public release is "AI (gamemaster) vs players". The Arbiter's voice so far is calm, brief, a little formal and never cruel, and the upgrade has it thanking helpers and noticing good climbers. As the opponent it could be either a **fair opponent** (it keeps its own rules, publishes them, respects those who climb well, and its big events are its moves against the town) or a **menacing villain** (taunts, threats, gloating when players die).

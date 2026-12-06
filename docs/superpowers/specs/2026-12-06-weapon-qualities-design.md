@@ -1,6 +1,6 @@
 # Weapon qualities (2026-12-06)
 
-Status: the shape is Jay's decision (quotes below). The numbers and the smaller rules are Claude's calls, listed in
+Status: approved by Jay, 2026-12-06 ("yes to all your calls, start the build"). The shape is Jay's decision (quotes below). The numbers and the smaller rules are Claude's calls, listed in
 section 8 and in `QUESTIONS.md` Q135; Jay can veto any of them. Roadmap task QA5. This replaces the six weapon kinds
 of `2026-11-27-weapon-review.md` sections 3.1 to 3.3 (WA3, WA4, WA7). Everything else in that review stays.
 
