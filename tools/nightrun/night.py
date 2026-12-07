@@ -5,7 +5,8 @@ No AI model is called while they play; the report is built from the records.
     python tools/nightrun/night.py run [--hours 8] [--classes vanguard,ranger,arcanist,mystic] [--fresh] [--until-level 15]
     python tools/nightrun/night.py fresh [--classes ...]       re-create the testers at level 1 in the Arrival Yard
     python tools/nightrun/night.py server start|stop|status|wipe
-    python tools/nightrun/night.py report [<run folder>]         (re)write the report of the last run
+    python tools/nightrun/night.py report [<run folder>] [--records]   (re)write a run's report (--records: rebuild its
+                                                                 deaths, levels and gold from the night server's database)
     python tools/nightrun/night.py stop                          ask a running night run to stop (the desktop stop button)
     python tools/nightrun/night.py selftest                      coverage list complete, watchdog kinds, report builder
 
@@ -34,6 +35,12 @@ TESTERS = {   # tag -> (character, account): "Pilot ..." on the autopilot test a
 RUNS = NC.OUT / "runs"
 STOP = NC.OUT / "STOP"
 STATE = NC.OUT / "climb.json"     # the climb carries on from night to night until the Axe-Lord falls
+
+
+def commit() -> str:
+    import subprocess
+    r = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"], capture_output=True, text=True)
+    return r.stdout.strip() or None
 
 
 def opt(argv, name, default=None):
@@ -67,6 +74,15 @@ def fresh(tags):
         if r.returncode != 0:
             raise SystemExit(f"nightrun: could not re-create {char}: {r.stderr.strip()}")
         print(f"nightrun: {char} re-created (level 1, Arrival Yard)")
+
+
+def write_ledger(out: Path, tags, start: float, until: float | None = None, snapshot: bool = True, begin=None):
+    """ledger.json: the run's deaths, levels and gold from the night server's own records (design 14.7)."""
+    chars = {t: TESTERS[t][0] for t in tags if t in TESTERS}
+    led = dict(source="night server database (player_deaths, players, player_items)", since=start, until=until or time.time(),
+               snapshot=snapshot, start=begin or {}, testers=NC.server_records(chars, start, until, snapshot))
+    (out / "ledger.json").write_text(json.dumps(led, indent=1), encoding="utf-8")
+    return led
 
 
 def keep_awake(on):
@@ -111,7 +127,10 @@ def run(argv):
         climb = {"started": time.strftime("%Y-%m-%d"), "runs": 0, "played": {}}
     out = RUNS / time.strftime("%Y-%m-%d_%H%M")
     out.mkdir(parents=True, exist_ok=True)
-    (out / "run.json").write_text(json.dumps(dict(start=time.time(), hours=hours, tags=tags, climb=climb)), encoding="utf-8")
+    begin = NC.server_records({t: TESTERS[t][0] for t in tags}, time.time(), snapshot=True)
+    (out / "run.json").write_text(json.dumps(dict(start=time.time(), hours=hours, tags=tags, climb=climb, commit=commit(),
+                                                   start_records={k: {x: v.get(x) for x in ("level", "experience", "gold")}
+                                                                  for k, v in begin.items()})), encoding="utf-8")
     wd = WD.Watchdog(out, NC.write_dir(), NC.OUT / "server.log")
     testers = [HD.Tester(t, *TESTERS[t], out, wd) for t in tags]
     for t in testers:
@@ -163,6 +182,8 @@ def run(argv):
                            died=t.total("died"), kills=t.total("kills"), potions=t.total("potions"),
                            manaPots=t.total("manaPots"), failures=t.failures) for t in testers}
     (out / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
+    meta = json.loads((out / "run.json").read_text(encoding="utf-8"))
+    write_ledger(out, tags, meta["start"], begin=meta.get("start_records"))
     path = RP.write(out)
     keep_awake(False)
     print(f"nightrun: report {path}")
@@ -232,10 +253,17 @@ def main(argv):
     if cmd == "report":
         import report as RP
         runs = sorted(p for p in RUNS.iterdir() if p.is_dir()) if RUNS.exists() else []
-        target = Path(rest[0]) if rest else (runs[-1] if runs else None)
+        args = [a for a in rest if not a.startswith("--")]
+        target = Path(args[0]) if args else (runs[-1] if runs else None)
         if not target:
             print("nightrun: no run yet")
             return 1
+        if "--records" in rest:   # rebuild ledger.json of an old run from the database (deaths in its time window)
+            meta = json.loads((target / "run.json").read_text(encoding="utf-8"))
+            ends = [target / n for n in ("summary.json", "troubles.jsonl", "laps.jsonl") if (target / n).exists()]
+            until = max(f.stat().st_mtime for f in ends) if ends else None
+            latest = target.resolve() == runs[-1].resolve()          # the database's levels and gold are this run's end only for the last run
+            write_ledger(target, meta.get("tags", list(TESTERS)), meta["start"], until, snapshot=latest)
         print(RP.write(target))
         return 0
     if cmd == "plant":

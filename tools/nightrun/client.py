@@ -192,3 +192,30 @@ def server(action: str) -> str:
     src = "/mnt/c/Users/Muth3/Desktop/spirebound-repo/tools/nightrun/sbnight.sh"
     r = wsl(f"tr -d '\\r' < {src} > /root/sbnight.sh && bash /root/sbnight.sh {action}", timeout=1800)
     return (r.stdout.strip().splitlines() or [r.stderr.strip()])[-1]
+
+
+COIN_VALUE = {3031: 1, 3035: 100, 3043: 10000}
+
+
+def server_records(chars: dict, since: float, until: float | None = None, snapshot: bool = True) -> dict:
+    """The run's own counts from the night server's database (design 14.7: one source for deaths, levels and gold):
+    per tester its deaths in [since, until] (time, level, killer) and, with snapshot, its level, experience and gold
+    (bank plus coins carried) now. chars: tag -> character name."""
+    out = {}
+    until = until or time.time()
+    for tag, name in chars.items():
+        safe = name.replace("'", "")
+        rec = {"name": name, "deaths": []}
+        for t_, lvl, killer in sql(f"SELECT d.time, d.level, d.killed_by FROM player_deaths d JOIN players p ON p.id = d.player_id "
+                                   f"WHERE p.name = '{safe}' AND d.time >= {int(since)} AND d.time <= {int(until)} ORDER BY d.time"):
+            rec["deaths"].append([int(t_), int(lvl), killer])
+        if snapshot:
+            row = sql(f"SELECT level, experience, balance FROM players WHERE name = '{safe}'")
+            if row:
+                rec["level"], rec["experience"], rec["bank"] = int(row[0][0]), int(row[0][1]), int(row[0][2])
+                coins = sql(f"SELECT itemtype, SUM(count) FROM player_items WHERE player_id = (SELECT id FROM players WHERE "
+                            f"name = '{safe}') AND itemtype IN (3031, 3035, 3043) GROUP BY itemtype")
+                rec["coins"] = sum(COIN_VALUE[int(i)] * int(n) for i, n in coins)
+                rec["gold"] = rec["bank"] + rec["coins"]
+        out[tag] = rec
+    return out

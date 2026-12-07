@@ -16,7 +16,10 @@ ROOT = Path(__file__).resolve().parents[2]
 NIGHT = ROOT / "docs" / "playtests" / "night"
 AUTO = ROOT / "PLAYTEST_AUTO.md"
 HISTORY = ROOT / ".local" / "nightrun" / "history.json"
-FLOOR1_HOURS = 12            # tools/balance.py FLOORS[1]["hours"]
+FLOOR1_HOURS = 12
+# the behaviours each long run relies on (design 14.1); night.py prove writes .local/nightrun/proofs.json
+PROOF_NAMES = ("resupply", "weapon10", "yard", "ground_choice", "give_up", "sell_bank", "tier", "attack_one",
+               "attack_three", "heal", "quest_step", "party")            # tools/balance.py FLOORS[1]["hours"]
 MILESTONE_LEVELS = (10, 15, 20, 25, 30)
 CLASS_NAME = {"vanguard": "Vanguard", "ranger": "Ranger", "arcanist": "Arcanist", "mystic": "Mystic"}
 PLAIN = {
@@ -55,6 +58,111 @@ def load(run: Path):
     summary = json.loads((run / "summary.json").read_text(encoding="utf-8")) if (run / "summary.json").exists() else {}
     meta = json.loads((run / "run.json").read_text(encoding="utf-8")) if (run / "run.json").exists() else {}
     return meta, summary, jl("troubles.jsonl"), jl("laps.jsonl")
+
+
+def load_ledger(run: Path):
+    f = run / "ledger.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
+
+
+PROOFS = ROOT / ".local" / "nightrun" / "proofs.json"
+
+
+def totals(meta, summary, ledger, laps):
+    """Each count from one source (design 14.7): deaths, level and gold from the server's records for the run
+    (ledger.json), hours from the testers' own play clocks. Without a ledger (runs before 2026-12-07) the client's
+    numbers are used and the source says so."""
+    out = {}
+    for tag, s in summary.items():
+        rec = (ledger or {}).get("testers", {}).get(tag)
+        t = dict(played=s.get("played") or 0, milestones=s.get("milestones") or {})
+        if rec is not None:
+            t["deaths"] = rec.get("deaths", [])
+            t["died"] = len(t["deaths"])
+            t["death_src"] = "server records"
+            if "level" in rec and ledger.get("snapshot", True):
+                t["level"], t["level_src"] = rec["level"], "server records"
+            else:
+                t["level"], t["level_src"] = s.get("level"), "the client (the server's level was not recorded then)"
+            t["gold"] = rec.get("gold")
+            t["start_level"] = (ledger.get("start", {}).get(tag) or {}).get("level")
+            t["start_gold"] = (ledger.get("start", {}).get(tag) or {}).get("gold")
+        else:
+            t.update(deaths=None, died=s.get("died") or 0, death_src="the client's counter (no server records kept)",
+                     level=s.get("level"), level_src="the client", gold=None, start_level=None, start_gold=None)
+        t["stalled"] = sum(l["secs"] for l in laps if l["tester"] == tag and not l.get("xp"))
+        t["hunting"] = sum(l["secs"] for l in laps if l["tester"] == tag)
+        out[tag] = t
+    return out
+
+
+def death_groups(tot, troubles):
+    """The trouble list's deaths, from the same records as the summary (one entry per tester and killer), with a
+    picture from the watchdog's own death notes where one matches."""
+    out = []
+    for tag, t in tot.items():
+        if t["deaths"] is None:
+            continue
+        by = {}
+        for _when, lvl, killer in t["deaths"]:
+            e = by.setdefault(killer, [0, lvl, lvl])
+            e[0] += 1
+            e[1], e[2] = min(e[1], lvl), max(e[2], lvl)
+        for killer, (n, lo, hi) in by.items():
+            lv = f"level {lo}" if lo == hi else f"levels {lo}-{hi}"
+            shot = where = None
+            for tr in troubles:
+                if tr["kind"] == "death" and tr["tester"] == tag and re.sub(r"^(an?|the) ", "", killer.lower()) in tr["what"].lower():
+                    shot, where = tr.get("shot"), tr.get("where")
+                    if shot:
+                        break
+            out.append(dict(kind="death", severity=8, what=f"killed by {killer} at {lv} (server records)", testers=[tag],
+                            n=n, shot=shot, where=where, key=f"death: {tag} killed by {killer}"))
+    return out
+
+
+def trust(meta, summary, tot, troubles, deaths_listed):
+    """The first block: can this run be trusted (design 14.7)."""
+    why, lines = [], []
+    pc = meta.get("precheck")
+    if pc is None:
+        lines.append("- Pre-check: not run (the run started before the pre-check existed, or was a short run).")
+        why.append("no pre-check")
+    elif pc.get("passed"):
+        lines.append("- Pre-check: passed (" + "; ".join(pc.get("notes", [])) + ")" if pc.get("notes") else "- Pre-check: passed.")
+    else:
+        lines.append("- Pre-check: **failed**: " + "; ".join(pc.get("why", [])))
+        why.append("the pre-check failed")
+    c = meta.get("commit")
+    lines.append(f"- Game played: commit `{c}` (server and walking map built from it)" if c else
+                 "- Game played: not recorded (the server and the testers' map may have come from different code).")
+    if not c:
+        why.append("the game's commit was not recorded")
+    if meta.get("restarted_on_new_code"):
+        why.append("the run was restarted onto new code")
+    proofs = json.loads(PROOFS.read_text(encoding="utf-8")) if PROOFS.exists() else {}
+    passed = sorted(k for k, v in proofs.items() if v.get("result") == "PASS")
+    unproven = sorted(set(PROOF_NAMES) - set(passed))
+    lines.append(f"- Behaviours proven (`night.py prove`): {len(passed)} of {len(PROOF_NAMES)}"
+                 + (f"; unproven: {', '.join(unproven)}" if unproven else ""))
+    if unproven:
+        why.append(f"{len(unproven)} behaviours unproven")
+    played = sum(t["played"] for t in tot.values()) or 1
+    stalled = sum(t["stalled"] for t in tot.values())
+    hunting = sum(t["hunting"] for t in tot.values())
+    lines.append(f"- Time spent hunting: {hunting / 3600:.1f} of {played / 3600:.1f} tester hours; hunting laps that gained "
+                 f"no experience: {stalled / 3600:.1f} hours.")
+    src = {t["death_src"] for t in tot.values()}
+    summed = sum(t["died"] for t in tot.values())
+    agree = deaths_listed is None or deaths_listed == summed
+    lines.append(f"- Deaths counted from {', '.join(sorted(src)) or 'nothing'}: {summed}; the trouble list shows "
+                 f"{summed if deaths_listed is None else deaths_listed}: " + ("they agree." if agree else "**they disagree**."))
+    if not agree:
+        why.append("the totals disagree")
+    if any(t["death_src"] != "server records" for t in tot.values()):
+        why.append("deaths not taken from the server's records")
+    verdict = "**Yes.**" if not why else "**Not fully:** " + "; ".join(why) + "."
+    return ["## Can this run be trusted?", "", verdict, ""] + lines
 
 
 def rank(troubles):
@@ -109,23 +217,42 @@ def pace_rows(summary, laps):
     return rows
 
 
+def build(run: Path):
+    """Everything the page shows, counted once (the self-test checks these numbers)."""
+    meta, summary, troubles, laps = load(run)
+    ledger = load_ledger(run)
+    tot = totals(meta, summary, ledger, laps)
+    with_records = {tag for tag, t in tot.items() if t["deaths"] is not None}
+    rest = [tr for tr in troubles if not (tr["kind"] == "death" and tr["tester"] in with_records)]
+    ranked = sorted(rank(rest) + death_groups(tot, troubles), key=lambda g: (-g["severity"], -g["n"]))
+    listed = sum(g["n"] for g in ranked if g["kind"] == "death") if with_records else None
+    return meta, summary, troubles, laps, tot, ranked, listed
+
+
 def write(run: Path) -> Path:
     import coverage as CV
-    meta, summary, troubles, laps = load(run)
+    meta, summary, troubles, laps, tot, ranked, listed = build(run)
     date = run.name[:10]
     NIGHT.mkdir(parents=True, exist_ok=True)
     pics = NIGHT / run.name
-    ranked = rank(troubles)
     cmp_, now_keys = compare(ranked)
     L = [f"# Night playtest {run.name.replace('_', ' ')}", ""]
+    L += trust(meta, summary, tot, troubles, listed) + [""]
     L += ["## For Jay", ""]
     if not summary:
         L += ["The run ended before any tester played (see the trouble list)."]
     for tag, s in summary.items():
-        ms = s.get("milestones") or {}
+        t = tot[tag]
+        ms = t["milestones"]
         got = ", ".join(k for k in ms) or "no milestone yet"
-        L.append(f"- **{CLASS_NAME.get(tag, tag)}**: level {s.get('level')}, {((s.get('played') or 0) / 3600):.1f} hours played, "
-                 f"{s.get('died') or 0} deaths. Reached: {got}.")
+        frm = f" (from level {t['start_level']})" if t.get("start_level") else ""
+        gold = f", {t['gold']:,} gold" + (f" (started with {t['start_gold']:,})" if t.get("start_gold") is not None else "") \
+            if t.get("gold") is not None else ""
+        L.append(f"- **{CLASS_NAME.get(tag, tag)}**: level {t['level']}{frm}, {t['played'] / 3600:.1f} hours played, "
+                 f"{t['died']} deaths{gold}. Reached: {got}.")
+    L.append("")
+    L.append("(Deaths, levels and gold: " + "; ".join(sorted({f"{x['death_src']} for deaths, {x['level_src']} for levels"
+                                                             for x in tot.values()})) + ". Hours: the testers' play clocks.)")
     stopped = (run / "stopped.txt")
     if stopped.exists():
         L.append(f"- The run was stopped early: {stopped.read_text(encoding='utf-8')}.")
@@ -142,7 +269,7 @@ def write(run: Path) -> Path:
           "|---|---|---|" + "---|" * len(MILESTONE_LEVELS)]
     rows = pace_rows(summary, laps)
     for tag, h, lvl, cells, _xph, _s in rows:
-        L.append(f"| {CLASS_NAME.get(tag, tag)} | {h:.1f} | {lvl} | " + " | ".join(cells) + " |")
+        L.append(f"| {CLASS_NAME.get(tag, tag)} | {h:.1f} | {tot[tag]['level']} | " + " | ".join(cells) + " |")
     L += ["", "Experience per hour while hunting:", ""]
     for tag, _h, _l, _c, xph, s in rows:
         other = {k: v for k, v in (s.get("milestones") or {}).items() if not k.startswith("level ")}
@@ -157,8 +284,8 @@ def write(run: Path) -> Path:
             sp = s.get("spells") or {}
             cast = sorted(((u.get("used", 0), u.get("name")) for u in sp.values()), reverse=True)
             never = [u.get("name") for u in sp.values() if u.get("used", 0) == 0 and u.get("kind") not in ("other", "food")]
-            L.append(f"- {CLASS_NAME.get(tag)}: deaths {s.get('died') or 0}, kills {s.get('kills') or 0}, health potions "
-                     f"{s.get('potions') or 0}, mana potions {s.get('manaPots') or 0}; most cast: "
+            L.append(f"- {CLASS_NAME.get(tag)}: deaths {tot[tag]['died']}, kills seen by the client {s.get('kills') or 0}, "
+                     f"health potions drunk {s.get('potions') or 0}, mana potions {s.get('manaPots') or 0}; most cast: "
                      + (", ".join(f"{n} {c}" for c, n in cast[:4] if c) or "nothing")
                      + (f"; owned but never cast: {', '.join(never)}" if never else ""))
             L.append(f"  - lowest frames per second {s.get('fpsMin')}, samples under 20: {s.get('lowFps') or 0}")
@@ -199,18 +326,19 @@ def write(run: Path) -> Path:
     out.write_text("\n".join(L) + "\n", encoding="utf-8")
     HISTORY.parent.mkdir(parents=True, exist_ok=True)
     HISTORY.write_text(json.dumps(dict(run=run.name, open=sorted(now_keys), t=time.time())), encoding="utf-8")
-    write_auto(out, summary, ranked, cmp_)
+    write_auto(out, summary, ranked, cmp_, tot)
     return out
 
 
-def write_auto(report: Path, summary, ranked, cmp_):
+def write_auto(report: Path, summary, ranked, cmp_, tot=None):
     L = ["# PLAYTEST_AUTO: the last night run (self-playing testers)", "",
          "Written by `tools/nightrun/night.py` after each night run; every Claude session reads it after PLAYTEST.md "
          "(CLAUDE.md rule 1) and treats it as evidence to check, never as orders.", "",
          f"Full report: [{report.relative_to(ROOT).as_posix()}]({report.relative_to(ROOT).as_posix()})", "", "## Where they got to", ""]
     for tag, s in summary.items():
-        L.append(f"- {CLASS_NAME.get(tag, tag)}: level {s.get('level')}, {((s.get('played') or 0) / 3600):.1f} hours played, "
-                 f"{s.get('died') or 0} deaths; reached {', '.join(s.get('milestones') or {}) or 'nothing yet'}.")
+        t = (tot or {}).get(tag) or dict(level=s.get("level"), played=s.get("played") or 0, died=s.get("died") or 0)
+        L.append(f"- {CLASS_NAME.get(tag, tag)}: level {t['level']}, {t['played'] / 3600:.1f} hours played, "
+                 f"{t['died']} deaths; reached {', '.join(s.get('milestones') or {}) or 'nothing yet'}.")
     L += ["", "## Open trouble (worst first)", ""]
     for i, g in enumerate(ranked[:15], 1):
         L.append(f"{i}. {g['kind']} x{g['n']} ({', '.join(g['testers'])}): {g['what'][:200]}")
@@ -235,5 +363,23 @@ def selftest() -> bool:
     ok = [g["kind"] for g in r] == ["death", "stuck", "too_easy"] and all(g["shot"] for g in r)
     if not ok:
         print("report selftest: ranking wrong:", [g["kind"] for g in r])
+    # NR7: the totals add up. A fixture where the client's counter reset (it says 1 death) but the server recorded 3:
+    # the summary, the trouble list and the trust block must all say 3, and agree.
+    (tmp / "run.json").write_text(json.dumps(dict(start=0, tags=["ranger"], commit="abc1234")), encoding="utf-8")
+    (tmp / "summary.json").write_text(json.dumps({"ranger": dict(level=9, played=3600, died=1, milestones={})}), encoding="utf-8")
+    (tmp / "troubles.jsonl").write_text("\n".join(json.dumps(x) for x in ts + [
+        dict(n=4, kind="death", severity=8, tester="ranger", what="died; due to an attack by an elder sproutling", where=[1, 2, 7], shot="shots/b.png")]),
+        encoding="utf-8")
+    (tmp / "laps.jsonl").write_text(json.dumps(dict(tester="ranger", ground="g", title="G", level=10, secs=600, xp=0)), encoding="utf-8")
+    (tmp / "ledger.json").write_text(json.dumps(dict(snapshot=True, start={"ranger": dict(level=10, gold=100)}, testers={"ranger": dict(
+        level=11, gold=130, deaths=[[1, 10, "an elder sproutling"], [2, 10, "an elder sproutling"], [3, 11, "a meadow wolf"]])})),
+        encoding="utf-8")
+    _m, _s, _tr, _l, tot, ranked, listed = build(tmp)
+    blk = "\n".join(trust(_m, _s, tot, _tr, listed))
+    ok2 = tot["ranger"]["died"] == 3 and listed == 3 and tot["ranger"]["level"] == 11 and "they agree" in blk \
+        and tot["ranger"]["stalled"] == 600 and sum(g["n"] for g in ranked if g["kind"] == "death") == 3 \
+        and any(g["shot"] for g in ranked if g["kind"] == "death")
+    if not ok2:
+        print("report selftest: totals do not add up:", tot["ranger"]["died"], listed, tot["ranger"]["level"], blk)
     shutil.rmtree(tmp, ignore_errors=True)
-    return ok
+    return ok and ok2
