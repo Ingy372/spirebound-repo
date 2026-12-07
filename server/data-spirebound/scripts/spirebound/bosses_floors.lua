@@ -3,7 +3,8 @@
 -- Floor 1's bosses are hand-scripted in bosses_floor1.lua.
 
 SpireFloorBosses = {
-	[2] = { field = "Horn Brute", fieldPattern = "stomp", boss = "Crowned Aurochs", bossPattern = "charge", elite = "Herd Bull" },
+	-- Floor 2's fights are hand-made (HL7, scripts/spirebound/bosses_floor2.lua): handMade keeps them out of the patterns
+	[2] = { field = "Horn Brute", fieldPattern = "stomp", boss = "Crowned Aurochs", bossPattern = "charge", elite = "Herd Bull", handMade = true },
 	[3] = { field = "Mossback Warden", fieldPattern = "root", boss = "Sleeping Trunk", bossPattern = "sleep", elite = "Moss Elder" },
 	[4] = { field = "Lake Knight", fieldPattern = "lance", boss = "Knight of the Closed Helm", bossPattern = "silence", elite = "Drowned Sergeant" },
 	[5] = { field = "Arena Warden", fieldPattern = "stances", boss = "Empty Colossus", bossPattern = "split", elite = "Deserter Lieutenant" },
@@ -245,6 +246,9 @@ PATTERNS.ruin = function(boss, state, now, def)
 end
 
 local function registerFloor(n, f)
+	if f.handMade then
+		return false -- its own script registers, opens and spawns it
+	end
 	local P = "f" .. n .. "_"
 	if not WorldPoints[P .. "boss_spawn"] then
 		return false -- this floor has no map yet

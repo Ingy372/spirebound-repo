@@ -3,16 +3,16 @@ local mType = Game.createMonsterType("Horn Brute")
 local monster = {}
 
 monster.description = "the Horn Brute"
-monster.experience = 4339
+monster.experience = 5000
 monster.outfit = {
 	lookType = 131, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }
 
-monster.health = 13050
-monster.maxHealth = 13050
+monster.health = 36000
+monster.maxHealth = 36000
 monster.race = "blood"
 monster.corpse = 18074
-monster.speed = 110
+monster.speed = 130
 monster.manaCost = 0
 
 monster.changeTarget = { interval = 4000, chance = 20 }
@@ -28,12 +28,11 @@ monster.flags = {
 monster.light = { level = 0, color = 0 }
 
 monster.voices = {
-	interval = 5000, chance = 0,
+	interval = 5000, chance = 10,
+	{ text = "HRRRAAAWNK!", yell = true },
+	{ text = "The Horn Brute paws the dirt.", yell = true },
 }
-monster.summon = { maxSummons = 2, summons = {
-	{ name = "Horned Grazer", chance = 10, interval = 2000, count = 2 },
-} }
-monster.events = { "SpireBuffDamage", "SpireTwinFangOffhand", "SpireBossHealth", "SpireBossDeath", "SpireBossThink" }
+monster.events = { "SpireBuffDamage", "SpireTwinFangOffhand", "SpireF2BossHurt", "SpireF2BossDeath", "SpireBossHealth", "SpireBossDeath", "SpireBossThink" }
 
 monster.loot = {
 	{ id = 3031, chance = 100000, maxCount = 100 },
@@ -43,15 +42,16 @@ monster.loot = {
 	{ id = 3352, chance = 30000, maxCount = 1 },
 	{ id = 3359, chance = 30000, maxCount = 1 },
 	{ id = 3282, chance = 30000, maxCount = 1 },
+	{ id = 10321, chance = 100000, maxCount = 2 },
 }
 
 monster.attacks = {
-	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -215 },
+	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -230 },
 }
 
 monster.defenses = {
-	defense = 16,
-	armor = 16,
+	defense = 30,
+	armor = 30,
 }
 
 monster.elements = {

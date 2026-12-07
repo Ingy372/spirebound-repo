@@ -3,19 +3,19 @@ local mType = Game.createMonsterType("Crowned Aurochs")
 local monster = {}
 
 monster.description = "the Crowned Aurochs"
-monster.experience = 11392
+monster.experience = 18500
 monster.outfit = {
 	lookType = 15, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }
 
-monster.health = 39162
-monster.maxHealth = 39162
+monster.health = 140000
+monster.maxHealth = 140000
 monster.race = "blood"
 monster.corpse = 5960
-monster.speed = 110
+monster.speed = 120
 monster.manaCost = 0
 
-monster.changeTarget = { interval = 4000, chance = 20 }
+monster.changeTarget = { interval = 6000, chance = 15 }
 monster.strategiesTarget = { nearest = 100 }
 
 monster.flags = {
@@ -28,12 +28,11 @@ monster.flags = {
 monster.light = { level = 0, color = 0 }
 
 monster.voices = {
-	interval = 5000, chance = 0,
+	interval = 5000, chance = 10,
+	{ text = "The Crowned Aurochs lowers its great crowned head.", yell = true },
+	{ text = "MMMMRRROOOOO!", yell = true },
 }
-monster.summon = { maxSummons = 2, summons = {
-	{ name = "Horned Grazer", chance = 10, interval = 2000, count = 2 },
-} }
-monster.events = { "SpireBuffDamage", "SpireTwinFangOffhand", "SpireBossHealth", "SpireBossDeath", "SpireBossThink" }
+monster.events = { "SpireBuffDamage", "SpireTwinFangOffhand", "SpireF2BossHurt", "SpireF2BossDeath", "SpireBossHealth", "SpireBossDeath", "SpireBossThink" }
 
 monster.loot = {
 	{ id = 3031, chance = 100000, maxCount = 100 },
@@ -43,19 +42,20 @@ monster.loot = {
 	{ id = 3352, chance = 30000, maxCount = 1 },
 	{ id = 3359, chance = 30000, maxCount = 1 },
 	{ id = 3282, chance = 30000, maxCount = 1 },
+	{ id = 19359, chance = 100000, maxCount = 3 },
 }
 
 monster.attacks = {
-	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -274 },
+	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -290 },
 }
 
 monster.defenses = {
-	defense = 16,
-	armor = 16,
+	defense = 40,
+	armor = 40,
 }
 
 monster.elements = {
-	{ type = COMBAT_PHYSICALDAMAGE, percent = 0 },
+	{ type = COMBAT_PHYSICALDAMAGE, percent = 10 },
 	{ type = COMBAT_ENERGYDAMAGE, percent = 0 },
 	{ type = COMBAT_EARTHDAMAGE, percent = 0 },
 	{ type = COMBAT_FIREDAMAGE, percent = 0 },

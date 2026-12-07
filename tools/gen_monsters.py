@@ -355,6 +355,7 @@ SPELL = {
     "howl": ('name = "combat", type = COMBAT_PHYSICALDAMAGE', None, "CONST_ME_SOUND_RED"),
     "cleave": ('name = "combat", type = COMBAT_PHYSICALDAMAGE', None, "CONST_ME_HITAREA"),
     "lance_": ('name = "combat", type = COMBAT_PHYSICALDAMAGE', None, "CONST_ME_HITAREA"),
+    "sling": ('name = "combat", type = COMBAT_PHYSICALDAMAGE', "CONST_ANI_SMALLSTONE", "CONST_ME_HITAREA"),
 }
 
 
@@ -476,6 +477,7 @@ def render(name, d):
 import sys as _sys
 _sys.path.insert(0, str(ROOT / "maps"))
 from floors import FLOORS  # noqa: E402
+import floor2_monsters as floor2  # noqa: E402
 
 # placeholder looks (Tibia outfits) with matching corpses; looks redrawn as our own animals in the client (boar 119,
 # shardling 122, thornsnap 28, sproutling 19, azhrakkar 61, ram 607) leave the corpse of the animal drawn (Jay: no boar
@@ -573,6 +575,9 @@ def floor_monsters():
                 m["loot"] = balance.coin_loot(coins * mult[role]) + [l for l in m["loot"] if l[0] not in (GOLD, PLAT)]
             for key, val in TWISTS.get(name, {}).items():   # S6: each floor's own twist (maps/floor<n>_plan.py)
                 m[key] = val(m) if callable(val) else val
+        if n == floor2.FLOOR:   # HL7: Floor 2's garrison, named elites, roamers, boss numbers and materials
+            out.update(floor2.extra_monsters(coins, scale, HUNT_DAMAGE["camp"]))
+            floor2.apply(out)
     return out
 
 
@@ -619,6 +624,8 @@ def main():
     extra = floor_monsters()
     for name, d in extra.items():
         (floors_dir / f"f{d['floor']}_{lua_name(name)}.lua").write_text(render(name, d))
+    import balance
+    floor2.write_outputs(extra, balance.TARGETS[floor2.FLOOR]["gold"])
     folder = OUT / "floor1"
     folder.mkdir(parents=True, exist_ok=True)
     for f in folder.glob("*.lua"):

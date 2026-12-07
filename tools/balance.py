@@ -80,6 +80,9 @@ HABITS = {
     "Tide Crab": ("colony", 0.8), "Reed Witch": ("sentry", 1.0), "Castle Hound": ("pack", 1.2),
     "Drowned Sergeant": ("loner", 2.5), "Siege Beast": ("loner", 3.0),
 }
+# Floor 2's garrison, named elites and roamers (HL7): their habits live with them in tools/floor2_monsters.py
+from floor2_monsters import HABITS as _FLOOR2_HABITS  # noqa: E402
+HABITS.update(_FLOOR2_HABITS)
 # Group shapes per habit: the sizes a group of that habit may have, by band (nest = the colony's nest or a den).
 HABIT_SIZES = {"loner": (1, 1), "pair": (1, 2), "pack": (3, 5), "swarm": (1, 8), "colony": (1, 12), "sentry": (1, 4)}
 # Every hunting ground has a type. budget = the most weight that may come at one player at once, by band;
@@ -677,6 +680,10 @@ def main(argv):
         assert any("any hard weapon takes" in p for p in quality_problems({"_TEST_GENERATED": hand})), "a broken drop table must fail"
         cruel = dict(_g.generated_quality(), cap=_g.generated_quality()["cap"] * 3)         # the bad-luck limit set at 3x
         assert any("limit on bad luck is kill" in p for p in quality_problems({"_TEST_GENERATED": cruel})), "a cruel cap must fail"
+        import floor2_monsters                     # HL7: Floor 2 materials ten times too dear must fail
+        dear = {k: v * 10 for k, v in floor2_monsters.material_prices(monsters).items()}
+        assert any("materials pay" in p for p in floor2_monsters.problems(monsters, dear)), "dear Floor 2 materials must fail"
+        assert not floor2_monsters.problems(monsters), floor2_monsters.problems(monsters)
         print("balance selftest: OK (a bad price, an overpaid task and broken weapon qualities all fail the check)")
         return 0
     rows, problems = rows_and_problems(monsters, floors, prices, houses, tasks)
@@ -699,6 +706,8 @@ def main(argv):
     problems += gen_teasers.problems()
     import gen_rewards                             # rewards worth keeping: armour ladder, no gold fountain, boss pity, quest keeps
     problems += gen_rewards.problems()
+    import floor2_monsters                         # HL7: every Floor 2 monster drops a material, priced to the floor's coins
+    problems += floor2_monsters.problems(monsters)
     # QA1 (cooking design 4: "food never beats gear"): a Masterwork Floor 1 meal's damage bonus stays under a share of
     # what Floor 1's best weapon adds over a fresh one
     import gen_gear as _gg
