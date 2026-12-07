@@ -442,11 +442,13 @@ class Wiki:
             self.monsters[name] = m
 
         # NPCs (townsfolk walk around town; their starting spot is in lib/spirebound/townsfolk.lua)
-        npc_where = {}
+        npc_where, npc_pos = {}, {}
         for name, x, y, z in re.findall(r'name = "([^"]+)", near = Position\((\d+), (\d+), (\d+)\)', read(LIB / "townsfolk.lua")):
             npc_where[name] = place_of(int(x), int(y), int(z), self.places)
+            npc_pos[name] = (int(x), int(y), int(z))
         for x, y, z, name, _st in npc_spawns:
             npc_where.setdefault(name, place_of(x, y, z, self.places))
+            npc_pos.setdefault(name, (x, y, z))
         self.npcs = {}
         for name, n in npcs.items():
             if n["floor"] not in self.released:
@@ -464,6 +466,7 @@ class Wiki:
             if word and self.hide("npcs", name, f"text looks like a secret ({word})"):
                 continue
             n["place"], n["level"] = pid, level
+            n["near"] = self.town_near(*npc_pos[name]) if pid is None and name in npc_pos else None
             self.npcs[name] = n
 
         # quests
@@ -572,6 +575,19 @@ class Wiki:
     def link_quest(self, qid):
         q = self.quests.get(qid)
         return f'<a href="wiki/quest-{slug(q["name"])}.html">{e(q["name"])}</a>' if q else e(qid)
+
+    def town_near(self, x, y, z, reach=60):
+        """A town within `reach` tiles of a surface spot outside every place (the waiting quarter, the Stair Camp's road)."""
+        if z != SURFACE:
+            return None
+        best = None
+        for p in self.places:
+            if p["kind"] == "town":
+                x0, y0, x1, y1 = p["rect"]
+                d = max(x0 - x, 0, x - x1 + 1) + max(y0 - y, 0, y - y1 + 1)   # steps outside its edge
+                if d <= reach and (best is None or d < best[0]):
+                    best = (d, p["id"])
+        return best[1] if best else None
 
     def link_place(self, pid):
         p = self.place_by_id.get(pid)
@@ -703,6 +719,7 @@ class Wiki:
                     + (f"<p><b>Immune to:</b> {e(', '.join(imm))}.</p>" if imm else "")
                     + "<h2>Where it lives</h2>" + (self.table(["Place", "Level", "Spawn points"], spawn_rows) if spawn_rows else
                                                    "<p>It appears through the boss fight itself, not on the open map.</p>")
+                    + (wiki_systems.boss_rewards_html(self, name) if m["boss"] else "")
                     + "<h2>Drops</h2>" + self.table(["Item", "Amount", "Chance"], loot))
             rec = {"name": name, "type": kind, "floor": m["floor"], "health": hp, "experience": xp, "hunting_levels": band,
                    "abilities": abil, "elements": res, "immunities": imm,
@@ -775,7 +792,8 @@ class Wiki:
         rows = []
         for name in sorted(self.npcs):
             n = self.npcs[name]
-            place = self.link_place(n["place"]) if n["place"] else "the open country"
+            place = (self.link_place(n["place"]) if n["place"] else
+                     "just outside " + self.link_place(n["near"]) if n.get("near") else "the open country")
             if n["level"] != "surface":
                 place += f" ({n['level']})"
             gives = [q for q in self.quests.values() if q.get("giver") == name]
@@ -785,13 +803,15 @@ class Wiki:
             buys = [[self.item_icon(s["clientId"]) + self.link_item(s["clientId"], s.get("itemName")), f"{s['sell']:,} gold"]
                     for s in n["shop"] if num(s.get("sell")) > 0 and isinstance(s.get("clientId"), int)]
             box = self.infobox(name, [("Job", e(n["description"])), ("Where", place), ("Floor", "1")], self.creature_img(n["outfit"]))
-            body = (box + f"<p><b>{e(name)}</b> is {e(n['description'] or 'a resident')} in {place}.</p>"
+            body = (box + f"<p><b>{e(name)}</b> is {e(n['description'] or 'a resident')} {'' if place.startswith('just outside') else 'in '}{place}.</p>"
                     + (f'<blockquote>"{e(greet)}"</blockquote>' if greet else "")
                     + (f"<p>{e(self.scrub(n['job'].replace('{', '').replace('}', '')))}</p>" if self.scrub(n["job"]) else "")
                     + ("<h2>Quests</h2><ul>" + "".join(f"<li>{self.link_quest(q['id'])}</li>" for q in gives) + "</ul>" if gives else "")
                     + ("<h2>Sells</h2>" + self.table(["Item", "Price"], sells) if sells else "")
                     + ("<h2>Buys</h2>" + self.table(["Item", "Pays"], buys) if buys else ""))
-            rec = {"name": name, "job": n["description"], "where": self.place_by_id.get(n["place"], {}).get("title", "open country"),
+            rec = {"name": name, "job": n["description"],
+                   "where": self.place_by_id.get(n["place"] or n.get("near"), {}).get("title", "open country")
+                   + (" (just outside)" if not n["place"] and n.get("near") else ""),
                    "greeting": greet, "quests": [q["name"] for q in gives],
                    "sells": [{"item": s.get("itemName"), "price": s["buy"]} for s in n["shop"] if num(s.get("buy")) > 0],
                    "buys": [{"item": s.get("itemName"), "pays": s["sell"]} for s in n["shop"] if num(s.get("sell")) > 0]}
@@ -817,7 +837,7 @@ class Wiki:
             if r.get("gear"):
                 rew.append("a piece of Spirebound gear")
             if isinstance(r.get("addonName"), str):
-                rew.append(f"the {e(r['addonName'])} outfit addon")
+                rew.append(f"the {e(re.sub(r'^the ', '', r['addonName']))} outfit addon")
             keep = KEEPS.get(qid)   # rewards worth keeping (tools/floor1_rewards.py): one thing to keep per quest
             if keep:
                 rew.append(keep_text(keep))

@@ -296,6 +296,7 @@ class Pages:
                   "(for example a sword into an axe). The tier stays; familiarity starts again.",
                   f"<b>Replacement</b> ({n(fees['REISSUE_FEE'])} gold): Captain Dorrow makes a lost class weapon again.",
                   'Refine and salvage: see <a href="wiki/mech-weapon-qualities.html">weapon qualities</a>.'])
+            + self.armour_html()
             + ("<h2>Your Floor 1 checklist</h2><p>The <i>Next upgrade</i> window (<code>!upgrade</code>) ticks these off:</p>"
                + ul(f"{e(s.get('text', ''))}" + (f" (level {s['level']})" if s.get("level") else "") for s in climb) if climb else "")
             + '<p>See also: <a href="wiki/mech-style.html">mastery and styles</a>.</p>')
@@ -306,6 +307,32 @@ class Pages:
                   "tier_level": dict(tier_level), "retune_gold": fees["RETUNE_FEE"], "reforge_gold": fees["REFORGE_FEE"],
                   "replacement_gold": fees["REISSUE_FEE"], "class_weapon_level": main_level},
                  "tier shard hearth familiarity awaken temper retune reforge upgrade weaponsmith")
+
+    def armour_html(self) -> str:
+        """Floor 1's armour chase (tools/floor1_rewards.py ARMOUR_LOOT, written to scripts/spirebound/reward_data.lua): which
+        ordinary Tibia pieces drop and from which monsters. Hidden beasts are never named; drop chances stay off the wiki."""
+        armour = tab("reward_data.lua", "SpireRewardData.armour =")
+        by_piece: dict = {}
+        hidden = 0
+        for name, rows in armour.items():
+            for r in L.array(rows):
+                iid = L.array(r)[0]
+                if name in self.w.monsters and not self.is_hidden(name):
+                    by_piece.setdefault(iid, []).append(name)
+                else:
+                    by_piece.setdefault(iid, [])
+                    hidden += 1
+        rows = []
+        for iid, names in sorted(by_piece.items(), key=lambda kv: (self.w.items.get(kv[0], {}).get("name") or "")):
+            who = ", ".join(self.mon(x) for x in sorted(set(names))) or "<i>only rarer creatures</i>"
+            rows.append([self.item(iid), who])
+        return ("<h2>Armour on Floor 1</h2><p>Your class weapon grows with you; your armour is found. Floor 1's monsters drop "
+                "ordinary armour that fits where they live: the animal grounds' leaders give fur and shell pieces, bandits and ruin "
+                "guards carry helmets, legs and shields, and the labyrinth's garrison wears plate. So a set comes together over the "
+                "floor, piece by piece. Trader Osric buys what you do not need. The best body piece, noble armor, comes only from "
+                "elites and rarer creatures.</p>"
+                + self.w.table(["Piece", "Dropped by"], rows)
+                + (f"<p>Some pieces also drop from creatures this wiki does not name.</p>" if hidden else ""))
 
     def style(self):
         style = tab("gear_data.lua", "SpireGearData.style =")
@@ -636,8 +663,11 @@ class Pages:
                 secret = any(re.search(r"\b%s\b" % re.escape(s), t, re.I) for s in self.w.secret_words())
                 goals.append("<i>a goal you will see in the game</i>" if secret else e(t))
             parts.append(f"<h3>Chapter {i}: {e(c['name'])}</h3><p>{e(c.get('text', ''))}</p>" + ul(goals))
-        body = ("<p>The <b>Spire Chronicle</b> is a five-chapter journey through each season, shared by every character on your "
-                "account (<code>!chronicle</code>). Chapters 1 and 2 teach the game; 3 to 5 ask for bosses and the tower's hidden places.</p>"
+        words = {5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten"}
+        body = (f"<p>The <b>Spire Chronicle</b> is a {words.get(len(chapters), str(len(chapters)))}-chapter journey through each season, "
+                "shared by every character on your account (<code>!chronicle</code>). Chapters 1 and 2 teach the game; 3 and 4 are "
+                "Floor 1's last levels (the story's end, the bestiary and the Dusk writs); the rest ask for bosses, higher floors and the "
+                "tower's hidden places.</p>"
                 "<p>Finishing it gives a seal and a title that grow with every season you finish, a line on the Monument, a house "
                 "trophy (the Chronicle Cup) and a mark in the Hall of Seasons. It gives no experience or power.</p>"
                 + "".join(parts)
@@ -843,7 +873,9 @@ class Pages:
                            {"sigil": "with a Boss Sigil", "own": "its own boss room"}.get(t.get("circle"), "no"),
                            ", ".join(x for x, on in (("fish pond", t.get("pond")), ("mailbox", t.get("mailbox")), ("depot", t.get("depot")),
                                                      ("banker", t.get("banker")), ("free Fortune Hall license", t.get("freeLicense"))) if on)])
-        body = ("<p>Houses do things. Every house has a bed and a kitchen oven for cooking at home. Buy the house whose door you face "
+        buy_level = val("server/config-overrides.lua", r"houseBuyLevel\s*=\s*(\d+)")
+        body = ("<p>Houses do things. Every house has a bed and a kitchen oven for cooking at home. From <b>level "
+                f"{buy_level}</b>, buy the house whose door you face "
                 "with <code>!buyhouse</code>; <code>!house</code> inside shows what it can do. See the "
                 '<a href="wiki/houses.html">list of houses</a>.</p>'
                 "<h2>The housing ladder (Floor 1 prices)</h2><p>Houses bought with gold come in these grades, by size. "
@@ -991,14 +1023,17 @@ class Pages:
                 + f"<h2>The Floor 1 bestiary</h2><p>Every open-world Floor 1 monster has an entry in your Journal's Bestiary tab "
                 f"(<code>!bestiary</code>) that fills by kills. {len(best)} entries; at each third of the page: "
                 + ", ".join(("the title <b>" + e(r["title"]) + "</b>") if r.get("title") else ("the aura <b>" + e(r["auraName"]) + "</b>") for r in rewards)
-                + ".</p><h2>Tonight</h2><p>The Journal opens on <b>Tonight</b>: your Dusk writ, hunting task, ground chests ready to open, "
+                + ".</p><h2>The trophy shelf</h2><p>The Journal's collections show a shelf of what a Floor 1 character can hold: the "
+                "hidden beasts' trophies, the rare roamers' keepsakes and the treasure-dig keepsakes, each as found out of how many there "
+                f"are. Fill all three and you earn the title <b>{e(d['shelfTitle'])}</b>. Finding every Floor 1 secret earns "
+                f"<b>{e(d['secretFloorTitle'] % 1)}</b>.</p><h2>Tonight</h2><p>The Journal opens on <b>Tonight</b>: your Dusk writ, hunting task, ground chests ready to open, "
                 "the story, what is out in the world right now (a rare roamer, a world event, the boosted creature), the Season Path's "
                 "dailies and your collections, on one page.</p>")
         self.add("Rewards", "mech-dusk.html", "Dusk writs and Floor 1's last levels", body,
                  {"min_level": d["minLevel"], "writ_minutes": d["writMinutes"], "fee": d["fee"], "elite_after": d["eliteAfter"],
                   "grounds": {g: {"elite": grounds[g]["elite"], "trick": grounds[g]["trick"]} for g in order},
                   "bestiary_entries": len(best)},
-                 "dusk writ mark elite evening reyne bestiary tonight duskwalker")
+                 "dusk writ mark elite evening reyne bestiary tonight duskwalker trophy shelf cartographer")
 
     def build_all(self):
         for fn in (self.gear, self.style, self.arbiter, self.cooking, self.fishing, self.crafting, self.waycrystals, self.parties,
@@ -1006,6 +1041,30 @@ class Pages:
                    self.housing, self.bounties, self.stair_camp, self.dusk, self.commands):
             fn()
         return self.index
+
+
+def boss_rewards_html(w, name: str) -> str:
+    """A boss's own rewards (scripts/spirebound/reward_data.lua, from tools/floor1_rewards.py BOSS): the items, auras and the
+    sidegrade shield each credited fighter can win. The chances and the limit on bad luck are pace numbers: off the wiki."""
+    boss = tab("reward_data.lua", "SpireRewardData.boss =")
+    rows = [r for r in L.array(boss.get(name)) if isinstance(r, dict)]
+    if not rows:
+        return ""
+    items = tab("reward_data.lua", "SpireRewardData.items =")
+    auras = {a["id"]: a for a in L.array(tab("reward_data.lua", "SpireRewardData.auras =")) if isinstance(a, dict)}
+    out = []
+    for r in rows:
+        if r["kind"] == "aura":
+            a = auras.get(r["id"], {})
+            out.append([f"<b>{e(a.get('name', r['id']))}</b>", "aura: a light around your character, kept for good (not traded)"])
+        else:
+            it = items.get(r["id"], {})
+            what = (f"shield (defence {it['defense']}, armour {it['armor']}): tradeable" if r["kind"] == "shield"
+                    else "keepsake for your house: tradeable")
+            out.append([f"<b>{e(it.get('name', r['id']))}</b>", what + (f". <i>{e(it['text'])}</i>" if it.get("text") else "")])
+    return ("<h2>Its own rewards</h2><p>Besides the loot below, every fighter credited with the kill rolls once for each of these. "
+            "The chance grows with every kill that missed it, so bad luck has a limit.</p>"
+            + w.table(["Reward", "What it is"], out))
 
 
 def extra_quests() -> list:

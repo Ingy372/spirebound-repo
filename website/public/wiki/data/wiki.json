@@ -1,6 +1,6 @@
 {
  "version": {
-  "commit": "903b2b5e",
+  "commit": "0d0e862d",
   "date": "2026-12-07",
   "built": "2026-12-07"
  },
@@ -8821,7 +8821,7 @@
   {
    "name": "Fisher Corwin",
    "job": "a fisher of the river bank",
-   "where": "Hearthgate (just outside)",
+   "where": "Millcross (just outside)",
    "greeting": "Corwin. I fish the river and the marsh. Ask me about a quest, report when you have finished, or where to hunt.",
    "quests": [
     "Snapper Season",
