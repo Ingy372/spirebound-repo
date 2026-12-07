@@ -99,3 +99,14 @@ which adds the grass-contrast rule and the body-plan settings for the checker.
   further facing north) before shrinking the whole animal; `GROUND_STRETCH` barely helps once the horn is the top.
 - **Horns and plates take the full dark outline**, never `selout`: the lit-side outline leaves the edge open
   (`bench.py lint` reports it as "gap") and a pale horn without a dark edge melts into a pale face plate.
+- **A mane is a ruff, not a crest (Horn Brute round 2, the lead 2026-12-07).** A row of equal lumps along the spine
+  reads as a caterpillar from the front and back; one big flat shape reads as a disc; small shapes read as orange
+  polka dots. What worked: about eight overlapping lumps of different sizes, NOT in a row (two or three along the
+  ridge, the rest draped down each shoulder at different heights), the hump lowered under them, and 20+ hanging locks
+  in a darker second ramp (`shag`) to break every edge. Lay the top locks back, never up, or the ruff towers.
+- **A gallop is a leg timing, not new code.** `quadruped.spec(phase={...})` sets each foot's moment in the cycle; the
+  Horn Brute uses front feet 0.00/0.14 and hind feet 0.50/0.64. With far legs two ramps darker than near legs, the gaps
+  between them read as a charge, not a slide.
+- **Boss mass.** For a bull's build put the size in a deep chest, thick shoulder muscles (`shoulder_r`) over short
+  legs and a towering hump, with a small rump (`hip_r` about 0.6 of `chest_r`): the canvas fills top-to-bottom instead
+  of only nose-to-tail.

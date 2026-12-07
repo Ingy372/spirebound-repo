@@ -44,6 +44,9 @@ DEFAULTS = {
     "shoulder_r": (0.055, 0.038, 0.075), "haunch_r": (0.062, 0.040, 0.075),
     # walk: a diagonal trot (front-left with hind-right)
     "stride": 0.105, "lift": 0.060, "stance": 0.55, "bob": 0.010, "nod": 0.010,
+    # leg timing: None = the diagonal trot in LEG_PHASE; a creature may pass its own {"fl", "fr", "hl", "hr"} (0..1),
+    # e.g. a gallop where the two front feet land close together, then the two hind feet (the Horn Brute's charge)
+    "phase": None,
     # tail: length, thickness at root and tip, how far it is raised (0 = hangs, 1 = straight back, 2 = upright)
     "tail_len": 0.22, "tail_r": (0.026, 0.012), "tail_raise": 0.6, "tail_curl": 0.07, "tail_split": 0.7,
 }
@@ -171,7 +174,7 @@ def pose(m, t):
         r0, r1 = s["ear_root"], s["ear_tip"]
         m.put_segment(f"ear_{k}", head + Vector((r0[0], r0[1] * sign, r0[2])),
                       head + Vector((r1[0], r1[1] * sign, r1[2])), s["ear_r"], s["ear_r"] * 0.55)
-    for leg, phase in LEG_PHASE.items():
+    for leg, phase in (s["phase"] or LEG_PHASE).items():
         front, sign = leg[0] == "f", (-1 if leg[1] == "l" else 1)
         body = chest if front else hip
         x = s["front_x"] if front else s["hind_x"]
