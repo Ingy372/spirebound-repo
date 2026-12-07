@@ -34,7 +34,7 @@ end
 SpireTest.add("party fixes P1-1: quest gear goes in the backpack, never the floor", function()
 	local p = gearPlayer(false)
 	local item, where = SpireGear.make(p, "f1_vanguard_sword")
-	SpireTest.eq(item ~= nil and item:getName(), "Hearthguard Sword", "made")
+	SpireTest.eq(item ~= nil and item:getName(), "Average Hearthguard Sword", "made")
 	SpireTest.eq(where, "bag", "in the backpack")
 	SpireTest.eq(p.bp:getSize(), 1, "one item in the backpack")
 	p:clear()
@@ -56,7 +56,7 @@ SpireTest.add("party fixes P1-5: Dorrow's weapon goes straight into the hand, th
 	p.hand:addItem(3270, 1) -- the starter club
 	local item, where = SpireGear.equip(p, "f1_vanguard_sword")
 	SpireTest.eq(where, "hand", "equipped")
-	SpireTest.eq(p:getSlotItem(CONST_SLOT_LEFT):getName(), "Hearthguard Sword", "the new weapon is in hand")
+	SpireTest.eq(p:getSlotItem(CONST_SLOT_LEFT):getName(), "Average Hearthguard Sword", "the new weapon is in hand")
 	SpireTest.eq(p.bp:getSize(), 1, "the old weapon moved to the backpack")
 	SpireTest.eq(p.bp:getItem(0):getId(), 3270, "and it is the club")
 	SpireTest.eq(SpireGear.whereLine("hand"):find("in your hand", 1, true) ~= nil, true, "Dorrow says where it went")

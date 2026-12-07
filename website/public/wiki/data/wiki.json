@@ -1,6 +1,6 @@
 {
  "version": {
-  "commit": "c0fec575",
+  "commit": "0edcad18",
   "date": "2026-12-06",
   "built": "2026-12-06"
  },
@@ -171,13 +171,18 @@
    "spawns": [
     {
      "place": "The Bandit Road",
+     "level": "surface",
+     "points": 18
+    },
+    {
+     "place": "The Bandit Road",
      "level": "underground: The Smugglers' Cellar",
      "points": 14
     },
     {
      "place": "Smugglers' Ridge",
      "level": "surface",
-     "points": 6
+     "points": 24
     },
     {
      "place": "Smugglers' Ridge",
@@ -443,12 +448,7 @@
     {
      "place": "open country",
      "level": "surface",
-     "points": 8
-    },
-    {
-     "place": "The Arrival Yard",
-     "level": "surface",
-     "points": 2
+     "points": 10
     }
    ],
    "drops": [
@@ -604,7 +604,7 @@
     {
      "place": "The Old Quarry",
      "level": "surface",
-     "points": 4
+     "points": 16
     },
     {
      "place": "The Old Quarry",
@@ -851,7 +851,7 @@
     {
      "place": "Smugglers' Ridge",
      "level": "surface",
-     "points": 4
+     "points": 22
     },
     {
      "place": "Smugglers' Ridge",
@@ -985,7 +985,12 @@
     {
      "place": "open country",
      "level": "surface",
-     "points": 15
+     "points": 13
+    },
+    {
+     "place": "The Arrival Yard",
+     "level": "surface",
+     "points": 2
     }
    ],
    "drops": [
@@ -1439,7 +1444,7 @@
     {
      "place": "The Bandit Road",
      "level": "surface",
-     "points": 14
+     "points": 44
     },
     {
      "place": "The Bandit Road",
@@ -1449,7 +1454,7 @@
     {
      "place": "Smugglers' Ridge",
      "level": "surface",
-     "points": 4
+     "points": 6
     },
     {
      "place": "Smugglers' Ridge",
@@ -1522,7 +1527,7 @@
     {
      "place": "The Old Quarry",
      "level": "surface",
-     "points": 7
+     "points": 9
     },
     {
      "place": "The Old Quarry",
@@ -1537,7 +1542,7 @@
     {
      "place": "The Fallen Bastion",
      "level": "surface",
-     "points": 8
+     "points": 12
     },
     {
      "place": "The Fallen Bastion",
@@ -1616,7 +1621,7 @@
     {
      "place": "The Old Quarry",
      "level": "surface",
-     "points": 9
+     "points": 21
     },
     {
      "place": "The Old Quarry",
@@ -1626,7 +1631,7 @@
     {
      "place": "The Fallen Bastion",
      "level": "surface",
-     "points": 8
+     "points": 20
     },
     {
      "place": "The Fallen Bastion",
@@ -1896,7 +1901,12 @@
     {
      "place": "open country",
      "level": "surface",
-     "points": 15
+     "points": 14
+    },
+    {
+     "place": "The Arrival Yard",
+     "level": "surface",
+     "points": 1
     }
    ],
    "drops": [
@@ -1940,7 +1950,7 @@
     {
      "place": "Thornsnap Hollow",
      "level": "surface",
-     "points": 14
+     "points": 46
     },
     {
      "place": "Thornsnap Hollow",
@@ -11195,7 +11205,7 @@
    "monsters": {
     "7": {
      "Blackthorn": 1,
-     "Thornsnap": 14
+     "Thornsnap": 46
     },
     "8": {
      "Thornsnap": 64
@@ -11238,7 +11248,8 @@
    "monsters": {
     "7": {
      "Bandit Captain": 3,
-     "Road Bandit": 14
+     "Bandit Crossbowman": 18,
+     "Road Bandit": 44
     },
     "8": {
      "Bandit Captain": 4,
@@ -11260,9 +11271,9 @@
    "note": "Stone sentinels and archers guard the old works. Tough, but arrows and gear sell well.",
    "monsters": {
     "7": {
-     "Field Shardling": 4,
-     "Ruin Archer": 7,
-     "Ruin Sentinel": 9
+     "Field Shardling": 16,
+     "Ruin Archer": 9,
+     "Ruin Sentinel": 21
     },
     "8": {
      "Field Shardling": 14,
@@ -11288,9 +11299,9 @@
    "monsters": {
     "7": {
      "Bandit Captain": 3,
-     "Bandit Crossbowman": 6,
-     "Hedge Hexer": 4,
-     "Road Bandit": 4
+     "Bandit Crossbowman": 24,
+     "Hedge Hexer": 22,
+     "Road Bandit": 6
     },
     "8": {
      "Bandit Captain": 4,
@@ -11317,8 +11328,8 @@
      "Ruin Sentinel": 20
     },
     "7": {
-     "Ruin Archer": 8,
-     "Ruin Sentinel": 8
+     "Ruin Archer": 12,
+     "Ruin Sentinel": 20
     }
    },
    "page": "wiki/area-fallen-bastion.html",
@@ -11367,8 +11378,9 @@
    "floor": 1,
    "about": "Where every new climber starts: a short guided start with the rats in the old granary's cellar and the Proving.",
    "monsters": {
-    "Dapple Fawn": 2,
-    "Pen Rat": 15
+    "Meadow Hare": 2,
+    "Pen Rat": 15,
+    "Thistle Hen": 1
    },
    "page": "wiki/area-arrival-yard.html",
    "kind": "Area",

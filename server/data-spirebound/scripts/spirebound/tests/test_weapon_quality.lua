@@ -31,7 +31,7 @@ SpireTest.add("quality: stored on the weapon, in the name and look text; old wea
 	old:removeCustomAttribute(SpireGear.A_QUAL) -- a weapon made before qualities
 	SpireTest.eq(SpireGear.state(old).quality, "average", "no attribute: Average")
 	SpireGear.setState(old, {})
-	SpireTest.eq(old:getName(), "Hearthguard Sword", "Average shows no word")
+	SpireTest.eq(old:getName(), "Average Hearthguard Sword", "Average shows its word too (Jay, 2026-12-06)")
 	local fine = SpireGear.make(b, "f1_vanguard_sword", "fine")
 	SpireGear.setState(fine, { tier = 3 })
 	SpireTest.eq(fine:getName(), "Fine Hearthguard Sword", "Fine in front of the name")
@@ -44,7 +44,7 @@ SpireTest.add("quality: stored on the weapon, in the name and look text; old wea
 	SpireTest.eq(mw:getName(), "Masterwork Stair-Iron Longbow", "the awakened name keeps the quality in front")
 	local axe = SpireGear.make(b, "f1_vanguard_axe", "fine")
 	SpireTest.eq(SpireGear.articleFor(axe:getName()), "a", "a Fine Hearthguard Axe")
-	SpireTest.eq(SpireGear.articleFor("Average"), "an", "an before a vowel")
+	SpireTest.eq(SpireGear.articleFor(SpireGear.make(b, "f1_vanguard_axe"):getName()), "an", "an Average Hearthguard Axe")
 	SpireTest.eq(ITEM_ATTRIBUTE_ARTICLE ~= nil, true, "the engine has the article attribute")
 	if ITEM_ATTRIBUTE_ARTICLE then
 		SpireTest.eq(axe:getAttribute(ITEM_ATTRIBUTE_ARTICLE), "a", "the axe's article follows its new name")

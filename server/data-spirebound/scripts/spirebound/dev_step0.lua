@@ -226,7 +226,7 @@ function s0.onSay(player, words, param)
 			end
 		end
 		table.sort(list)
-		out("s0tiers", player, { list = table.concat(list, ","), bank = player:getBankBalance() })
+		out("s0tiers", player, { list = table.concat(list, ","), bank = player:getBankBalance(), money = player:getBankBalance() + player:getMoney() })
 	elseif cmd == "kit" then -- a backpack and a full leather set (helmet, armour, legs, boots)
 		backpack(player)
 		wear(player, CONST_SLOT_HEAD, 3355)
@@ -558,22 +558,39 @@ function s0.onSay(player, words, param)
 		out("s0key", player, { key = SpireStairKey.has(player) and 1 or 0 })
 	elseif cmd == "spar" and rest ~= "end" then
 		-- out of town, a monster two tiles away, and this character attacking it with whatever is in hand
+		local name, here = rest:match("^(.-)%s+here$")
 		local spot = Position(1250, 1060, 7)
-		player:teleportTo(spot, true)
+		if here then
+			rest, spot = name, player:getPosition()
+		else
+			player:teleportTo(spot, true)
+		end
 		local m = Game.createMonster(rest, Position(spot.x + 2, spot.y, spot.z), true, true)
 		if m then
 			sparring[player:getId()] = { id = m:getId(), max = m:getMaxHealth() }
-			player:setTarget(m)
+			-- the bot attacks it with the client's own attack packet (loadbot "attackfile"): a target set from Lua alone
+			-- is dropped by the engine within a second when no client asked for it (found 2026-12-06)
+			local f = io.open("spar_" .. player:getName():gsub("%W", "_") .. ".txt", "w")
+			if f then
+				f:write(tostring(m:getId()))
+				f:close()
+			end
 		end
-		out("s0spar", player, { monster = m and 1 or 0 })
+		local t = player:getTarget()
+		out("s0spar", player, { monster = m and 1 or 0, target = t and t:getName() or "none" })
 	elseif cmd == "spar" then
 		local s = sparring[player:getId()]
 		local m = s and Creature(s.id)
 		local dealt = s and (m and (s.max - m:getHealth()) or s.max) or 0
+		local t = player:getTarget()
+		local mp, pp = m and m:getPosition(), player:getPosition()
+		local tile = Tile(pp)
+		out("s0sparend", player, { dealt = dealt, target = t and t:getName() or "none", alive = m and 1 or 0,
+			dist = mp and math.max(math.abs(mp.x - pp.x), math.abs(mp.y - pp.y)) or -1,
+			pz = tile and tile:hasFlag(TILESTATE_PROTECTIONZONE) and 1 or 0, zone = SpirePvP.zoneAt(pp) })
 		if m then
 			m:remove()
 		end
-		out("s0sparend", player, { dealt = dealt })
 	elseif cmd == "final" then -- ST1b: "path final": both choices made, the style finished (its abilities learned), full mana
 		local path, final = rest:match("^(%S+)%s+(%S+)")
 		local k = player:kv():scoped("spirebound")

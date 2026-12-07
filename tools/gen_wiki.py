@@ -1084,7 +1084,7 @@ class Wiki:
                 "<b>qualities</b>. The quality is one word in front of the name and one number on the weapon's strength. "
                 "Armour, shields and ordinary shop weapons have no quality.</p><ul>"
                 f"<li><b>Poor</b>: {round((1 - g.QUALITY['poor']) * 100)}% weaker. Still better than any ordinary shop weapon.</li>"
-                "<li><b>Average</b>: the weapon as it is. Captain Dorrow's weapon and every replacement are Average. Average shows no word.</li>"
+                "<li><b>Average</b>: the weapon as it is. Captain Dorrow's weapon and every replacement are Average.</li>"
                 f"<li><b>Fine</b>: {round((g.QUALITY['fine'] - 1) * 100)}% stronger.</li>"
                 f"<li><b>Masterwork</b>: {round((g.QUALITY['masterwork'] - 1) * 100)}% stronger. Never made by any smith.</li></ul>"
                 "<p>The quality never changes by itself: it stays through trades, the depot, death and restarts, like the tier. "

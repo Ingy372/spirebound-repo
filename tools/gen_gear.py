@@ -116,7 +116,7 @@ DROP_OWN_CLASS_WEIGHT = 2      # each other class counts 1
 # one of four qualities, a single multiplier on its power number. Armour, shop gear and Tibia items have none.
 QUALITIES = ("poor", "average", "fine", "masterwork")
 QUALITY = {"poor": 0.95, "average": 1.00, "fine": 1.05, "masterwork": 1.10}
-QUALITY_WORD = {"poor": "Poor", "average": "", "fine": "Fine", "masterwork": "Masterwork"}   # Average shows no word
+QUALITY_WORD = {"poor": "Poor", "average": "Average", "fine": "Fine", "masterwork": "Masterwork"}   # every quality shows its word (Jay, 2026-12-06)
 # Where they drop (spec 5): Poor and Average from the ordinary monsters of every ground from level 6 up; Fine as well
 # on the harder half (the cut-shard grounds, from level 12); Masterwork only from the dangerous monsters below.
 QUALITY_FROM_LEVEL = 6

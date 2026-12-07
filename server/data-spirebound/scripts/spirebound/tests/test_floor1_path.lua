@@ -43,7 +43,7 @@ SpireTest.add("path: the Gate Hound gives cut shards once, the Axe-Lord awakens"
 		local w = SpireGear.make(b, id)
 		SpireTest.eq(SpireGear.awaken(w), true, id .. " awakens")
 		local d = SpireGear.def(id)
-		SpireTest.eq(w:getName() .. "/" .. tostring(SpireGear.state(w).awakened), d.awakenedName .. "/true", "new name, awakened")
+		SpireTest.eq(w:getName() .. "/" .. tostring(SpireGear.state(w).awakened), "Average " .. d.awakenedName .. "/true", "new name, awakened")
 		SpireTest.eq(SpireGear.awaken(w), false, "only once")
 	end
 	b:remove()

@@ -458,6 +458,9 @@ tick:register()
 
 local startup = GlobalEvent("SpireArbiterArcsStartup")
 function startup.onStartup()
+	-- this file loads before arbiter.lua (alphabetical order), which makes the base tables: on a brand-new database
+	-- `arbiter_state` did not exist yet when the scar was read below (an error in the first boot test). Make them here too.
+	A.createTables()
 	A.createTables5()
 	local q = db.storeQuery("SELECT `id`, `kind`, `ground`, `threat`, `stage`, `top_stage` FROM `arbiter_arcs` WHERE `ended` = 0 ORDER BY `id` DESC LIMIT 1")
 	if q then

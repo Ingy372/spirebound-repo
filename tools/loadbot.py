@@ -148,7 +148,13 @@ class Bot:
             drainer = asyncio.create_task(drain_incoming())
             try:
                 for wait, kind, text in self.script:
-                    await asyncio.sleep(wait)
+                    # answer the server's pings while the script runs, as a real client does: after 7 s without an
+                    # answer the engine drops the character's attack target (found 2026-12-06: QA17's spar dealt 0)
+                    end_wait = time.time() + wait
+                    while time.time() < end_wait:
+                        await asyncio.sleep(min(2.0, end_wait - time.time()))
+                        self.send(b"\x1e")
+                        await self.writer.drain()
                     if drainer.done():
                         drainer.result()
                     if kind == "use":                 # use the item at "x y z itemid stackpos" (as a right click does)
@@ -184,6 +190,13 @@ class Bot:
                         self.send(bytes([0xA4]) + struct.pack("<I", int(text)))
                     elif kind == "attack":            # attack a creature by its id: "creatureid"
                         self.send(bytes([0xA1]) + struct.pack("<II", int(text), int(text)))
+                    elif kind == "attackfile":        # attack the creature whose id the server wrote into this file
+                        try:
+                            cid = int(Path(text).read_text().strip())
+                        except (OSError, ValueError):
+                            cid = 0
+                        if cid:
+                            self.send(bytes([0xA1]) + struct.pack("<II", cid, cid))
                     elif kind == "redfist":           # offensive, stand, secure mode off, PvP mode red fist (attacks anyone)
                         self.send(bytes([0xA0, 1, 0, 0, 3]))
                     elif kind == "unsecure":            # fight modes: offensive, stand, secure mode OFF (may attack

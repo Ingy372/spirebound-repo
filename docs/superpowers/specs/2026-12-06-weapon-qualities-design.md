@@ -70,7 +70,7 @@ shop's starter weapon.
 
 ### How the name reads
 
-Poor, Fine and Masterwork go in front of the name; Average shows no word. Look text: "You see a Fine Hearthguard
+The quality word goes in front of the name, Average too (Jay, 2026-12-06: "make average weapons say "average". it may be confusing to some players when they see no wording for the weapons quality"). Look text: "You see a Fine Hearthguard
 Sword (tier 3). Familiarity 6/10 with Aldra." An awakened weapon keeps its awakened name with the quality in front.
 The loot message for Fine and Masterwork is coloured, and a Masterwork drop is announced to the party.
 
@@ -130,7 +130,7 @@ The loot message for Fine and Masterwork is coloured, and a Masterwork drop is a
 4. Half of weapon drops are for your own class, half for others.
 5. The rare named weapons always come Fine or Masterwork.
 6. Salvage for shards.
-7. Average shows no word in the name.
+7. ~~Average shows no word in the name.~~ Changed by Jay, 2026-12-06: Average shows its word like the others.
 
 ## 9. For the builder
 

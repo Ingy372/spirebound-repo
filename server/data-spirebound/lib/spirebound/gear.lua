@@ -83,7 +83,7 @@ function SpireGear.qualityOf(q)
 	return SpireGearData.QUALITY[q or ""] and q or "average"
 end
 
--- Pure: the weapon's name with its quality word in front (Average shows none)
+-- Pure: the weapon's name with its quality word in front (every quality, Average too: Jay, 2026-12-06)
 function SpireGear.qualityName(q, name)
 	local word = SpireGearData.QUALITY_WORD[SpireGear.qualityOf(q)] or ""
 	return word ~= "" and (word .. " " .. name) or name

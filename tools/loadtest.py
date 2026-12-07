@@ -760,10 +760,11 @@ STEP0_CASES = [
     # QA17 (Q88): a Ranger gets the spear from Dorrow, fights with it and still holds it
     dict(name="QA17 a Ranger's Trailwarden Spear from Dorrow stays in hand after a fight", voc=3, level=12, stay=2,
          logins=[[(3, "say", "/s0 goto Captain Dorrow"), (1, "say", "hi"), (2, "npc", "weapon"), (2, "npc", "spear"),
-                  (2, "say", "/s0 hand"), (1, "say", "/s0 spar Field Rat"), (12, "say", "/s0 spar end"), (1, "say", "/s0 hand")]],
+                  (2, "say", "/s0 hand"), (1, "say", "/s0 spar Field Rat"), (0.5, "attackfile", "{sparfile}"), (12, "say", "/s0 spar end"),
+                  (1, "say", "/s0 hand")]],
          check=lambda lines: ((lambda h, s: (h[0]["gear"] == "f1_ranger_spear" and h[1]["gear"] == "f1_ranger_spear" and s["dealt"] > 0,
                                              "given %s, dealt %s damage, still in hand: %s" % (h[0]["gear"], s["dealt"], h[1]["gear"])))(
-             _s0(lines, "hand"), _s0(lines, "sparend")[0]))),
+             _s0(lines, "hand"), _s0(lines, "sparend")[0])) if _s0(lines, "sparend")[0]["dealt"] > 0 else (False, "dealt 0: %s" % _s0(lines, "sparend")[0])),
     # QA18 (Q59): with one player online, world events and the weekend rule still run; an arena event waits
     dict(name="QA18 one player online: world events run, the arena waits", voc=4, level=30, stay=2,
          logins=[[(3, "say", "/s0 events")]],
@@ -796,7 +797,7 @@ STEP0_CASES = [
          logins=[[(3, "say", "/s0 goto Weaponsmith Garrick"), (1, "say", "/s0 retuneprep"), (1, "say", "/s0 tiers"), (1, "say", "hi"),
                   (2, "npc", "retune"), (2, "npc", "yes"), (2, "say", "/s0 tiers")]],
          check=lambda lines: ((lambda t: ("f1_vanguard_axe:t3:a0:hand" in t[1]["list"] and "f1_vanguard_sword:t0:a0:bag" in t[1]["list"]
-                                          and t[0]["bank"] - t[1]["bank"] == 1500, "before %s; after %s; paid %d" % (t[0]["list"], t[1]["list"], t[0]["bank"] - t[1]["bank"])))(_s0(lines, "tiers")))),
+                                          and t[0]["money"] - t[1]["money"] == 1500, "before %s; after %s; paid %d" % (t[0]["list"], t[1]["list"], t[0]["money"] - t[1]["money"])))(_s0(lines, "tiers")))),
     dict(name="WA5h the Axe-Lord awakens the weapon in hand", voc=4, level=60, stay=4,
          logins=[[(3, "say", "/s0 retuneprep"), (1, "say", "/rv axelord"), (3, "say", "/s0 tiers")]],
          check=lambda lines: ((lambda t: ("f1_vanguard_axe:t1:a1:hand" in t["list"] and "f1_vanguard_sword:t4:a0:bag" in t["list"],
@@ -990,7 +991,7 @@ QA5_CASES = [
          check=lambda lines: ((lambda k: (_q5drop(k) == "none", "left: %s" % _q5drop(k)))(_q5(lines, "kill")[0]))),
     dict(name="QA5 Average from Captain Dorrow (the quest weapon)", voc=4, level=12, stay=2,
          logins=[[(3, "say", "/s0 goto Captain Dorrow"), (1, "say", "hi"), (2, "npc", "weapon"), (2, "npc", "sword"), (2, "say", "/q5 hand")]],
-         check=lambda lines: ((lambda h: (h["gear"] == "f1_vanguard_sword" and h["quality"] == "average" and h["name"] == "Hearthguard_Sword",
+         check=lambda lines: ((lambda h: (h["gear"] == "f1_vanguard_sword" and h["quality"] == "average" and h["name"] == "Average_Hearthguard_Sword",
                                           "in hand: %(name)s, %(quality)s, attack %(attack)s" % h))(_q5(lines, "hand")[0]))),
     dict(name="QA5 Masterwork from a lucky elite kill", voc=4, level=20, stay=2,
          logins=[[(3, "say", "/q5 count 0"), (1, "say", "/q5 roll mw=0 other=0.999 family=0"), (1, "say", "/q5 kill Moonhowl")]],
@@ -1338,6 +1339,8 @@ async def review_test(only=None):
     async def play(c):
         await asyncio.sleep(c.get("delay", 0))
         for script in c["logins"]:
+            sparfile = str(ROOT / ".build" / "server" / ("spar_" + re.sub(r"\W", "_", c["char"]) + ".txt"))
+            script = [(d, k, t.replace("{sparfile}", sparfile)) for d, k, t in script]
             if c.get("partner"):
                 partner = by_name.get(c["partner"], "nobody")
                 script = [(d, k, t.replace("{partner}", partner).replace("{partner_id}", str(ids.get(partner, 0))))
