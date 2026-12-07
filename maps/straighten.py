@@ -86,9 +86,10 @@ def build(m, passes=3):
                                 continue
                             m.put(bx, by, z, rng.choice(S.FLOWERS + [3737]))
                             done = True
-                    if not done:                              # else something set against the edge, where the
+                    if not done and not inside:               # else (never inside a ground: its trails are tuned) something set against the edge, where the
                         far = [(bx + dx * j, by + dy * j, z) for j in ((1, 2, 3, 4) if inside else (1, 2, 3))]   # open side is wide
-                        if all(walk(p) and not m.items.get(p) for p in far) and (o[0], o[1]) not in busy[z]:
+                        wide = [(o[0] + dy * w + dx * j, o[1] + dx * w + dy * j, z) for w in (-1, 1) for j in (0, 1, 2)]
+                        if all(walk(p) and not m.items.get(p) for p in far) and all(walk(p) for p in wide)                                 and (o[0], o[1]) not in busy[z]:      # open both ways: never a pinch on a causeway
                             iid = rng.choice(DG.STALAGMITES) if z > 7 else rng.choice(S.BUSHES + S.TREES_BROAD)
                             m.put(o[0], o[1], z, iid)
                             done = True

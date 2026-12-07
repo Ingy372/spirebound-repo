@@ -104,10 +104,10 @@ SpireWilds = { grounds = {
 	{ id = "reed_marsh", title = "Reedmarsh", type = "class", want = 23, guarded = false, respawn = 40, lo = 14, hi = 19, x1 = 1044, y1 = 1322, x2 = 1095, y2 = 1369, z = 7, zs = { [7] = true }, starts = { a = "calm", b = "calm", c = "middle", d = "deep" }, spots = {
 		{ n = 1, loop = "a", x = 1048, y = 1347, z = 7, group = { { "Reed Snapper", 1 } } },
 		{ n = 2, loop = "a", x = 1053, y = 1330, z = 7, group = { { "Reed Snapper", 1 } } },
-		{ n = 3, loop = "a", x = 1053, y = 1365, z = 7, group = { { "Reed Snapper", 1 } } },
+		{ n = 3, loop = "a", x = 1048, y = 1336, z = 7, group = { { "Reed Snapper", 1 } } },
 		{ n = 4, loop = "b", x = 1092, y = 1347, z = 7, group = { { "Reed Snapper", 1 } } },
 		{ n = 5, loop = "b", x = 1087, y = 1330, z = 7, group = { { "Reed Snapper", 1 } } },
-		{ n = 6, loop = "b", x = 1087, y = 1365, z = 7, group = { { "Reed Snapper", 1 } } },
+		{ n = 6, loop = "b", x = 1092, y = 1336, z = 7, group = { { "Reed Snapper", 1 } } },
 		{ n = 7, loop = "c", x = 1065, y = 1337, z = 7, group = { { "Reed Snapper", 1 } } },
 		{ n = 8, loop = "c", x = 1075, y = 1337, z = 7, group = { { "Reed Snapper", 1 } } },
 		{ n = 9, loop = "c", x = 1066, y = 1362, z = 7, group = { { "Reed Snapper", 1 } } },

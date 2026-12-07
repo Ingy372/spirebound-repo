@@ -26,10 +26,10 @@ from mapgen import RAMPS
 X0, Y0, Z = WI.X0, WI.Y0, WI.Z
 D4, D8 = WI.D4, WI.D8
 HOLE = 385                       # outdoors the way down is a stone-rimmed hole
-# 10.4 pass 4 (2026-12-06): group members now stand only on a ground's open tiles. Reedmarsh keeps the old placing for
-# now: ten of its snappers stand on the grass banks inside its wall where no one can reach them, and with them moved
-# onto the trail it breaks its danger limits; it needs its own retune (ROADMAP 10.4).
-OLD_PLACING = {"reed_marsh"}
+# 10.4 pass 4 (2026-12-06): group members now stand only on a ground's open tiles. Reedmarsh's retune (same night):
+# its snappers stand on the trail too; its south-west and south-east rest spots count as the middle stretch and two
+# crowd spots by the deep groups were dropped, so it keeps its danger limits. No ground opts out any more.
+OLD_PLACING = set()
 
 
 def _blobby(cx, cy, r, rng):
