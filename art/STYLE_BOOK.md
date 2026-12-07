@@ -83,3 +83,35 @@ looked at the Vanguard first and said to keep our own darkest tone, not a near-b
   skin beside it joins the outline it touches instead of becoming a lone skin pixel.
 - E8. After the touch-ups, `python tools/make_creature_sheets.py` packs them for the game.
 - Not done: the male and female variants and the addons (separate sprites), and Tibia's blink frame.
+
+## Lead's choice, pending Jay's word: the face around the dots (2026-12-07, round 3, stored on all four classes)
+
+Jay zoomed in on the one-dot eyes above: the dots match Tibia's, "but it looks odd and kinda awkward now", and he
+handed the choice to the lead ("im not an art guy. you do what you think will be best and if we cant dial it in,
+ill try"). The lead's reading: Tibia's dots sit in a broad, evenly lit patch of skin; ours sat on the hairline and
+in deep shadow among other dark pixels, so they read as holes. Of three drafts on the Vanguard (A even light, B
+forehead opened, C softer) the lead picked C with two tweaks, looked at all four, asked for a rounded jaw, and
+said to store it. It replaces the round-one edits above (their rules E1 to E4 on where the dots sit still hold;
+the dot colour and the skin around them are now as below). Touch-ups: `art/touchups/<class>.json`; picture:
+`art/stylebook/pending/sheets/all_four_faces_round3.png`.
+
+- G1. Eyes live in an evenly lit patch of skin with skin on every side: the whole face is one light skin tone
+  (tone 4), each dot has skin above, below, between (three pixels) and outside it, and no other dark pixel stays in
+  the face (no brow, no second eye pixel, no nose highlight).
+- G2. Dots are one step lighter than the outline (#382215, the Vanguard's second hair tone, the same on every
+  class), so they sit in the face instead of merging with the outline.
+- G3. Shape comes from four small things only: a one-pixel shadow row (tone 3) wherever hair, hood, hat or band
+  sits directly above skin; a one-pixel chin line (tone 2); one mid pixel (tone 3) under each dot for the cheek; a
+  lighter edge (tones 6 and 5) on the lit side of the dot row, and tone 3 on the far edge.
+- G4. Facing east: one dot with skin in front of, above and under it; brow and nose one tone lighter; the back
+  column by the hair tone 3, the two rows under the ear darker (tones 2 and 3), a tone 2 jaw row.
+- G5. Hair, hood, hat and band keep their shapes. They give way by one pixel only where a dot would otherwise have
+  no skin above it: the Vanguard's hairline (four pixels), the Ranger's lowest fringe row (four), the Mystic's
+  dark under-row of the leaf band (five, plus the outline pixel inside its face).
+- G6. The recipe is worked out in each frame from the face's own cells, so it follows the head through the walk.
+- G7. A face is never a rectangle: the lowest row of the face gives up one pixel each side to the outline, and the
+  row above it ends in the chin tone on both sides, so the jaw is round.
+- Stored with: #382215 added to the Ranger, Arcanist and Mystic as an eye colour (`palette add --part eye`; on the
+  Vanguard it is the hair's second tone, so the workbench counts each dot as a lone hair pixel, named in the note);
+  one edit per frame anchored to the eye; west views keep one dot in the same colour; north untouched. Checked:
+  outlines identical, no stale edit, no new lint fault on the other three.

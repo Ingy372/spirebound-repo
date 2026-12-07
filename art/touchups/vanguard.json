@@ -1,12 +1,12 @@
 {
  "sprite": "vanguard",
- "next_id": 28,
+ "next_id": 55,
  "extra": [],
  "edits": [
   {
-   "id": 1,
+   "id": 28,
    "date": "2026-12-07",
-   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "note": "Face round 3: eyes as one dot each in an evenly lit face, dots one step lighter than the outline, shadow under the hair, rounded jaw (lead's choice, Jay handed it over 2026-12-07: \"im not an art guy. you do what you think will be best\"). Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\" (stray: the dots are single pixels of the hair's dark brown, meant.)",
    "anchor": "eye",
    "frames": [
     "S_0"
@@ -14,6 +14,114 @@
    "ops": [
     {
      "op": "set",
+     "x": 2,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": -2,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": -2,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": -2,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": -1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": -1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
      "x": -1,
      "y": 0,
      "c": "skin:6"
@@ -21,53 +129,135 @@
     {
      "op": "set",
      "x": 0,
-     "y": 1,
-     "c": "skin:3"
+     "y": 0,
+     "c": "skin:5"
     },
     {
      "op": "set",
      "x": 4,
+     "y": 0,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 0,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 0,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 0,
      "y": 1,
      "c": "skin:2"
     },
     {
      "op": "set",
-     "x": 5,
+     "x": 2,
      "y": 1,
-     "c": "skin:1"
+     "c": "skin:4"
     },
     {
      "op": "set",
-     "x": 0,
-     "y": 0,
-     "c": "outline"
+     "x": 3,
+     "y": 1,
+     "c": "skin:4"
     },
     {
      "op": "set",
      "x": 4,
-     "y": 0,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 1,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 2,
      "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 2,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 2,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 2,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 2,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 0,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 0,
+     "c": "hair:1"
     }
    ],
    "under": {
     "S_0": {
      "dx": -2,
-     "dy": -1,
-     "w": 9,
-     "h": 4,
+     "dy": -4,
+     "w": 12,
+     "h": 8,
      "rows": [
-      "1e1411 e9bb9b d8a282 c78969 c78969 c78969 915a43 724333 542c22",
-      "1e1411 27170e 261612 c78969 c78969 c78969 261612 724333 542c22",
-      "6f7a91 1e1411 261612 af7154 af7154 af7154 261612 261612 542c22",
-      "8c97ad 1e2434 1e2434 1e1411 915a43 d8a282 542c22 542c22 542c22"
+      "9c683f b07648 885a37 885a37 603e26 24140c 603e26 382215 24140c 24140c 1e1411 1f3c9c",
+      "b07648 b07648 b07648 885a37 603e26 382215 af7154 724333 724333 542c22 542c22 1e1411",
+      "1e1411 1e1411 603e26 4c301d c78969 c78969 af7154 724333 724333 542c22 1e1411 ccd4e0",
+      "1e1411 e9bb9b d8a282 c78969 c78969 c78969 915a43 724333 542c22 542c22 542c22 ccd4e0",
+      "1e1411 27170e 261612 c78969 c78969 c78969 261612 724333 542c22 542c22 1e1411 434b5f",
+      "6f7a91 1e1411 261612 af7154 af7154 af7154 261612 261612 542c22 542c22 1e1411 181c2a",
+      "8c97ad 1e2434 1e2434 1e1411 915a43 d8a282 542c22 542c22 542c22 1e1411 181c2a 747d94",
+      "394153 1e2434 0e1646 4066c8 1e1411 1e1411 1e1411 1e1411 1e1411 4066c8 4066c8 4066c8"
      ]
     }
    }
   },
   {
-   "id": 2,
+   "id": 29,
    "date": "2026-12-07",
-   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "note": "Face round 3: eyes as one dot each in an evenly lit face, dots one step lighter than the outline, shadow under the hair, rounded jaw (lead's choice, Jay handed it over 2026-12-07: \"im not an art guy. you do what you think will be best\"). Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\" (stray: the dots are single pixels of the hair's dark brown, meant.)",
    "anchor": "eye",
    "frames": [
     "S_1"
@@ -75,66 +265,256 @@
    "ops": [
     {
      "op": "set",
+     "x": 2,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": -2,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": -2,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": -2,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": -1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": -1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
      "x": -1,
      "y": 0,
      "c": "skin:6"
     },
     {
      "op": "set",
-     "x": 5,
-     "y": 0,
-     "c": "skin:0"
-    },
-    {
-     "op": "set",
      "x": 0,
-     "y": 1,
-     "c": "skin:3"
+     "y": 0,
+     "c": "skin:5"
     },
     {
      "op": "set",
      "x": 4,
+     "y": 0,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 0,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 0,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 0,
      "y": 1,
      "c": "skin:2"
     },
     {
      "op": "set",
-     "x": 5,
+     "x": 2,
      "y": 1,
-     "c": "skin:1"
+     "c": "skin:4"
     },
     {
      "op": "set",
-     "x": 0,
-     "y": 0,
-     "c": "outline"
+     "x": 3,
+     "y": 1,
+     "c": "skin:4"
     },
     {
      "op": "set",
      "x": 4,
-     "y": 0,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 1,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 2,
      "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 2,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 2,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 2,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 2,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 0,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 0,
+     "c": "hair:1"
     }
    ],
    "under": {
     "S_1": {
      "dx": -2,
-     "dy": -1,
-     "w": 9,
-     "h": 4,
+     "dy": -4,
+     "w": 12,
+     "h": 8,
      "rows": [
-      "1e1411 e9bb9b d8a282 d8a282 c78969 c78969 915a43 724333 542c22",
-      "1e1411 27170e 261612 d8a282 c78969 c78969 27170e 27170e 542c22",
-      "6f7a91 1e1411 261612 af7154 af7154 af7154 261612 261612 542c22",
-      "8c97ad 1e2434 1e2434 1e1411 724333 d8a282 724333 542c22 542c22"
+      "9c683f 9c683f 9c683f 885a37 603e26 744c2e 744c2e 382215 24140c 24140c 1e1411 1f3c9c",
+      "b07648 b07648 9c683f 885a37 603e26 4c301d af7154 724333 724333 542c22 1e1411 1e1411",
+      "1e1411 1e1411 603e26 4c301d c78969 c78969 af7154 724333 724333 542c22 542c22 1e1411",
+      "1e1411 e9bb9b d8a282 d8a282 c78969 c78969 915a43 724333 542c22 542c22 542c22 ccd4e0",
+      "1e1411 27170e 261612 d8a282 c78969 c78969 27170e 27170e 542c22 542c22 1e1411 434b5f",
+      "6f7a91 1e1411 261612 af7154 af7154 af7154 261612 261612 542c22 542c22 181c2a 181c2a",
+      "8c97ad 1e2434 1e2434 1e1411 724333 d8a282 724333 542c22 542c22 1e1411 181c2a 747d94",
+      "394153 1e2434 1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 4066c8 4066c8 4066c8"
      ]
     }
    }
   },
   {
-   "id": 3,
+   "id": 30,
    "date": "2026-12-07",
-   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "note": "Face round 3: eyes as one dot each in an evenly lit face, dots one step lighter than the outline, shadow under the hair, rounded jaw (lead's choice, Jay handed it over 2026-12-07: \"im not an art guy. you do what you think will be best\"). Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\" (stray: the dots are single pixels of the hair's dark brown, meant.)",
    "anchor": "eye",
    "frames": [
     "S_2"
@@ -142,54 +522,251 @@
    "ops": [
     {
      "op": "set",
+     "x": 4,
+     "y": -4,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": -4,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": -3,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": -3,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": -2,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": -2,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
      "x": -1,
      "y": -1,
-     "c": "skin:5"
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": -1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": -1,
+     "c": "skin:4"
     },
     {
      "op": "set",
      "x": 4,
      "y": -1,
-     "c": "skin:2"
+     "c": "skin:4"
     },
     {
      "op": "set",
      "x": 5,
-     "y": 0,
-     "c": "skin:0"
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": -1,
+     "c": "skin:3"
     },
     {
      "op": "set",
      "x": 0,
      "y": 0,
-     "c": "outline"
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 0,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 0,
+     "c": "skin:4"
     },
     {
      "op": "set",
      "x": 4,
      "y": 0,
-     "c": "outline"
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 0,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 0,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 1,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 2,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 2,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 2,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 0,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 0,
+     "c": "hair:1"
     }
    ],
    "under": {
     "S_2": {
      "dx": -2,
-     "dy": -2,
-     "w": 9,
-     "h": 4,
+     "dy": -5,
+     "w": 11,
+     "h": 9,
      "rows": [
-      "1e1411 1e1411 1e1411 d8a282 c78969 c78969 915a43 724333 542c22",
-      "1e1411 27170e d8a282 d8a282 c78969 af7154 27170e 724333 542c22",
-      "acb5c7 1e1411 261612 c78969 af7154 af7154 261612 261612 542c22",
-      "545d72 545d72 1e1411 915a43 915a43 915a43 542c22 542c22 542c22"
+      "9c683f 9c683f 9c683f 603e26 603e26 382215 382215 4c301d 24140c 24140c 1e1411",
+      "b07648 9c683f 9c683f 744c2e 4c301d 382215 915a43 724333 24140c 1e1411 1e1411",
+      "b07648 885a37 885a37 744c2e 4c301d af7154 915a43 724333 724333 542c22 1e1411",
+      "1e1411 1e1411 1e1411 d8a282 c78969 c78969 915a43 724333 542c22 542c22 1e1411",
+      "1e1411 27170e d8a282 d8a282 c78969 af7154 27170e 724333 542c22 542c22 1e1411",
+      "acb5c7 1e1411 261612 c78969 af7154 af7154 261612 261612 542c22 542c22 1e1411",
+      "545d72 545d72 1e1411 915a43 915a43 915a43 542c22 542c22 542c22 542c22 2e3344",
+      "545d72 545d72 1e2434 1e1411 1e1411 af7154 542c22 542c22 1e1411 181c2a 596279",
+      "1e1411 1e1411 1e1411 181c2a 1e1411 1e1411 1e1411 1e1411 747d94 596279 596279"
      ]
     }
    }
   },
   {
-   "id": 4,
+   "id": 31,
    "date": "2026-12-07",
-   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "note": "Face round 3: eyes as one dot each in an evenly lit face, dots one step lighter than the outline, shadow under the hair, rounded jaw (lead's choice, Jay handed it over 2026-12-07: \"im not an art guy. you do what you think will be best\"). Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\" (stray: the dots are single pixels of the hair's dark brown, meant.)",
    "anchor": "eye",
    "frames": [
     "S_3"
@@ -197,9 +774,123 @@
    "ops": [
     {
      "op": "set",
+     "x": 3,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": -2,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": -2,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": -2,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": -1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": -1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
      "x": -1,
      "y": 0,
-     "c": "skin:5"
+     "c": "skin:3"
     },
     {
      "op": "set",
@@ -209,7 +900,31 @@
     },
     {
      "op": "set",
+     "x": 1,
+     "y": 0,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
      "x": 4,
+     "y": 0,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 0,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 0,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 8,
      "y": 0,
      "c": "skin:3"
     },
@@ -217,11 +932,23 @@
      "op": "set",
      "x": 0,
      "y": 1,
-     "c": "skin:5"
+     "c": "skin:2"
     },
     {
      "op": "set",
      "x": 1,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 4,
      "y": 1,
      "c": "skin:4"
     },
@@ -229,40 +956,86 @@
      "op": "set",
      "x": 5,
      "y": 1,
-     "c": "skin:1"
+     "c": "skin:4"
     },
     {
      "op": "set",
-     "x": 1,
-     "y": 0,
+     "x": 6,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 1,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 2,
      "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 2,
+     "c": "skin:2"
     },
     {
      "op": "set",
      "x": 5,
-     "y": 0,
+     "y": 2,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 2,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 2,
      "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 0,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 0,
+     "c": "hair:1"
     }
    ],
    "under": {
     "S_3": {
      "dx": -2,
-     "dy": -1,
-     "w": 9,
-     "h": 4,
+     "dy": -4,
+     "w": 12,
+     "h": 8,
      "rows": [
-      "acb5c7 1e1411 e9bb9b d8a282 d8a282 c78969 af7154 915a43 724333",
-      "1e1411 27170e 27170e d8a282 c78969 c78969 27170e 261612 542c22",
-      "acb5c7 1e1411 261612 261612 af7154 af7154 915a43 261612 542c22",
-      "acb5c7 394153 1e2434 1e1411 915a43 fad4b4 915a43 542c22 542c22"
+      "9c683f 9c683f 9c683f 9c683f 744c2e 382215 4c301d 603e26 382215 24140c 24140c 1e1411",
+      "b07648 b07648 9c683f 9c683f 744c2e 4c301d af7154 915a43 724333 542c22 542c22 1e1411",
+      "1e1411 1e1411 1e1411 4c301d d8a282 c78969 af7154 915a43 724333 542c22 542c22 1e1411",
+      "acb5c7 1e1411 e9bb9b d8a282 d8a282 c78969 af7154 915a43 724333 542c22 542c22 1e1411",
+      "1e1411 27170e 27170e d8a282 c78969 c78969 27170e 261612 542c22 542c22 542c22 1e1411",
+      "acb5c7 1e1411 261612 261612 af7154 af7154 915a43 261612 542c22 542c22 1e1411 747d94",
+      "acb5c7 394153 1e2434 1e1411 915a43 fad4b4 915a43 542c22 542c22 542c22 2e3344 596279",
+      "545d72 394153 394153 1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 434b5f 596279"
      ]
     }
    }
   },
   {
-   "id": 5,
+   "id": 32,
    "date": "2026-12-07",
-   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "note": "Face round 3: eyes as one dot each in an evenly lit face, dots one step lighter than the outline, shadow under the hair, rounded jaw (lead's choice, Jay handed it over 2026-12-07: \"im not an art guy. you do what you think will be best\"). Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\" (stray: the dots are single pixels of the hair's dark brown, meant.)",
    "anchor": "eye",
    "frames": [
     "S_4"
@@ -270,54 +1043,251 @@
    "ops": [
     {
      "op": "set",
+     "x": 4,
+     "y": -4,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": -4,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": -3,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": -3,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": -2,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": -2,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
      "x": -1,
      "y": -1,
-     "c": "skin:5"
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": -1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": -1,
+     "c": "skin:4"
     },
     {
      "op": "set",
      "x": 4,
      "y": -1,
-     "c": "skin:2"
+     "c": "skin:4"
     },
     {
      "op": "set",
      "x": 5,
-     "y": 0,
-     "c": "skin:0"
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": -1,
+     "c": "skin:3"
     },
     {
      "op": "set",
      "x": 0,
      "y": 0,
-     "c": "outline"
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 0,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 0,
+     "c": "skin:4"
     },
     {
      "op": "set",
      "x": 4,
      "y": 0,
-     "c": "outline"
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 0,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 0,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 1,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 2,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 2,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 2,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 0,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 0,
+     "c": "hair:1"
     }
    ],
    "under": {
     "S_4": {
      "dx": -2,
-     "dy": -2,
-     "w": 9,
-     "h": 4,
+     "dy": -5,
+     "w": 11,
+     "h": 9,
      "rows": [
-      "1e1411 1e1411 1e1411 d8a282 c78969 c78969 915a43 724333 542c22",
-      "1e1411 27170e d8a282 d8a282 c78969 af7154 27170e 724333 542c22",
-      "acb5c7 1e1411 261612 c78969 af7154 af7154 261612 261612 542c22",
-      "545d72 545d72 1e1411 915a43 915a43 915a43 542c22 542c22 542c22"
+      "9c683f 9c683f 9c683f 603e26 603e26 382215 382215 4c301d 24140c 24140c 1e1411",
+      "b07648 9c683f 9c683f 744c2e 4c301d 382215 915a43 724333 24140c 1e1411 1e1411",
+      "b07648 885a37 885a37 744c2e 4c301d af7154 915a43 724333 724333 542c22 1e1411",
+      "1e1411 1e1411 1e1411 d8a282 c78969 c78969 915a43 724333 542c22 542c22 1e1411",
+      "1e1411 27170e d8a282 d8a282 c78969 af7154 27170e 724333 542c22 542c22 1e1411",
+      "acb5c7 1e1411 261612 c78969 af7154 af7154 261612 261612 542c22 542c22 1e1411",
+      "545d72 545d72 1e1411 915a43 915a43 915a43 542c22 542c22 542c22 542c22 2e3344",
+      "545d72 545d72 1e2434 1e1411 1e1411 af7154 542c22 542c22 1e1411 181c2a 596279",
+      "1e1411 1e1411 1e1411 181c2a 1e1411 1e1411 1e1411 1e1411 747d94 596279 596279"
      ]
     }
    }
   },
   {
-   "id": 6,
+   "id": 33,
    "date": "2026-12-07",
-   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "note": "Face round 3: eyes as one dot each in an evenly lit face, dots one step lighter than the outline, shadow under the hair, rounded jaw (lead's choice, Jay handed it over 2026-12-07: \"im not an art guy. you do what you think will be best\"). Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\" (stray: the dots are single pixels of the hair's dark brown, meant.)",
    "anchor": "eye",
    "frames": [
     "S_5"
@@ -325,66 +1295,256 @@
    "ops": [
     {
      "op": "set",
+     "x": 2,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": -2,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": -2,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": -2,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": -1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": -1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
      "x": -1,
      "y": 0,
      "c": "skin:6"
     },
     {
      "op": "set",
-     "x": 5,
-     "y": 0,
-     "c": "skin:0"
-    },
-    {
-     "op": "set",
      "x": 0,
-     "y": 1,
-     "c": "skin:3"
+     "y": 0,
+     "c": "skin:5"
     },
     {
      "op": "set",
      "x": 4,
+     "y": 0,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 0,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 0,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 0,
      "y": 1,
      "c": "skin:2"
     },
     {
      "op": "set",
-     "x": 5,
+     "x": 2,
      "y": 1,
-     "c": "skin:1"
+     "c": "skin:4"
     },
     {
      "op": "set",
-     "x": 0,
-     "y": 0,
-     "c": "outline"
+     "x": 3,
+     "y": 1,
+     "c": "skin:4"
     },
     {
      "op": "set",
      "x": 4,
-     "y": 0,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 1,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 2,
      "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 2,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 2,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 2,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 2,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 0,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 0,
+     "c": "hair:1"
     }
    ],
    "under": {
     "S_5": {
      "dx": -2,
-     "dy": -1,
-     "w": 9,
-     "h": 4,
+     "dy": -4,
+     "w": 12,
+     "h": 8,
      "rows": [
-      "1e1411 e9bb9b d8a282 d8a282 c78969 c78969 915a43 724333 542c22",
-      "1e1411 27170e 261612 d8a282 c78969 c78969 27170e 27170e 542c22",
-      "6f7a91 1e1411 261612 af7154 af7154 af7154 261612 261612 542c22",
-      "8c97ad 1e2434 1e2434 1e1411 724333 d8a282 724333 542c22 542c22"
+      "9c683f 9c683f 9c683f 885a37 603e26 744c2e 744c2e 382215 24140c 24140c 1e1411 162b79",
+      "b07648 b07648 9c683f 885a37 603e26 4c301d af7154 724333 724333 542c22 1e1411 1e1411",
+      "1e1411 1e1411 603e26 4c301d c78969 c78969 af7154 724333 724333 542c22 542c22 1e1411",
+      "1e1411 e9bb9b d8a282 d8a282 c78969 c78969 915a43 724333 542c22 542c22 542c22 ccd4e0",
+      "1e1411 27170e 261612 d8a282 c78969 c78969 27170e 27170e 542c22 542c22 1e1411 434b5f",
+      "6f7a91 1e1411 261612 af7154 af7154 af7154 261612 261612 542c22 542c22 181c2a 181c2a",
+      "8c97ad 1e2434 1e2434 1e1411 724333 d8a282 724333 542c22 542c22 1e1411 181c2a 747d94",
+      "394153 1e2434 1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 4066c8 4066c8 4066c8"
      ]
     }
    }
   },
   {
-   "id": 7,
+   "id": 34,
    "date": "2026-12-07",
-   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "note": "Face round 3: eyes as one dot each in an evenly lit face, dots one step lighter than the outline, shadow under the hair, rounded jaw (lead's choice, Jay handed it over 2026-12-07: \"im not an art guy. you do what you think will be best\"). Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\" (stray: the dots are single pixels of the hair's dark brown, meant.)",
    "anchor": "eye",
    "frames": [
     "S_6"
@@ -392,15 +1552,117 @@
    "ops": [
     {
      "op": "set",
+     "x": 5,
+     "y": -4,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": -3,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": -3,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": -2,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": -2,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": -2,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
      "x": -1,
      "y": -1,
-     "c": "skin:5"
+     "c": "skin:3"
     },
     {
      "op": "set",
      "x": 0,
      "y": -1,
      "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": -1,
+     "c": "skin:4"
     },
     {
      "op": "set",
@@ -412,46 +1674,147 @@
      "op": "set",
      "x": 5,
      "y": -1,
-     "c": "skin:2"
+     "c": "skin:4"
     },
     {
      "op": "set",
-     "x": 5,
-     "y": 0,
-     "c": "skin:0"
+     "x": 6,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": -1,
+     "c": "skin:3"
     },
     {
      "op": "set",
      "x": 0,
      "y": 0,
-     "c": "outline"
+     "c": "skin:6"
     },
     {
      "op": "set",
      "x": 4,
      "y": 0,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 0,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 0,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 1,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 2,
      "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 2,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 2,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 2,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 0,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 0,
+     "c": "hair:1"
     }
    ],
    "under": {
     "S_6": {
      "dx": -2,
-     "dy": -2,
-     "w": 9,
-     "h": 4,
+     "dy": -5,
+     "w": 12,
+     "h": 9,
      "rows": [
-      "1e1411 1e1411 e9bb9b d8a282 d8a282 c78969 af7154 915a43 724333",
-      "1e1411 27170e 27170e d8a282 c78969 c78969 27170e 27170e 542c22",
-      "acb5c7 1e1411 261612 c78969 c78969 c78969 261612 261612 542c22",
-      "acb5c7 394153 1e1411 915a43 915a43 915a43 542c22 542c22 542c22"
+      "9c683f 9c683f 9c683f 885a37 603e26 382215 744c2e 4c301d 382215 24140c 1e1411 1f398e",
+      "b07648 b07648 9c683f 885a37 603e26 382215 af7154 915a43 24140c 24140c 1e1411 1e1411",
+      "b07648 b07648 885a37 885a37 603e26 382215 af7154 915a43 724333 542c22 542c22 1e1411",
+      "1e1411 1e1411 e9bb9b d8a282 d8a282 c78969 af7154 915a43 724333 542c22 542c22 1e1411",
+      "1e1411 27170e 27170e d8a282 c78969 c78969 27170e 27170e 542c22 542c22 542c22 1e1411",
+      "acb5c7 1e1411 261612 c78969 c78969 c78969 261612 261612 542c22 542c22 1e1411 434b5f",
+      "acb5c7 394153 1e1411 915a43 915a43 915a43 542c22 542c22 542c22 542c22 434b5f 434b5f",
+      "545d72 394153 394153 1e1411 1e1411 c78969 542c22 542c22 542c22 1e1411 596279 747d94",
+      "1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 747d94 596279 596279"
      ]
     }
    }
   },
   {
-   "id": 8,
+   "id": 35,
    "date": "2026-12-07",
-   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "note": "Face round 3: eyes as one dot each in an evenly lit face, dots one step lighter than the outline, shadow under the hair, rounded jaw (lead's choice, Jay handed it over 2026-12-07: \"im not an art guy. you do what you think will be best\"). Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\" (stray: the dots are single pixels of the hair's dark brown, meant.)",
    "anchor": "eye",
    "frames": [
     "S_7"
@@ -459,9 +1822,129 @@
    "ops": [
     {
      "op": "set",
+     "x": 3,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": -2,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": -2,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": -2,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
      "x": -1,
      "y": -1,
-     "c": "skin:6"
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": -1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": -1,
+     "c": "skin:3"
     },
     {
      "op": "set",
@@ -472,6 +1955,24 @@
     {
      "op": "set",
      "x": 4,
+     "y": 0,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 0,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 0,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 8,
      "y": 0,
      "c": "skin:3"
     },
@@ -479,11 +1980,23 @@
      "op": "set",
      "x": 0,
      "y": 1,
-     "c": "skin:6"
+     "c": "skin:2"
     },
     {
      "op": "set",
      "x": 1,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 4,
      "y": 1,
      "c": "skin:4"
     },
@@ -491,41 +2004,92 @@
      "op": "set",
      "x": 5,
      "y": 1,
-     "c": "skin:1"
+     "c": "skin:4"
     },
     {
      "op": "set",
-     "x": 1,
-     "y": 0,
+     "x": 6,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 1,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 2,
      "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 2,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 2,
+     "c": "skin:2"
     },
     {
      "op": "set",
      "x": 5,
-     "y": 0,
+     "y": 2,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 2,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 2,
      "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 0,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 0,
+     "c": "hair:1"
     }
    ],
    "under": {
     "S_7": {
      "dx": -2,
-     "dy": -2,
-     "w": 9,
-     "h": 5,
+     "dy": -4,
+     "w": 12,
+     "h": 8,
      "rows": [
-      "1e1411 1e1411 1e1411 4c301d d8a282 c78969 af7154 915a43 724333",
-      "1e1411 27170e e9bb9b d8a282 d8a282 c78969 af7154 915a43 724333",
-      "acb5c7 1e1411 27170e d8a282 c78969 c78969 27170e 261612 542c22",
-      "acb5c7 8c97ad 261612 261612 af7154 af7154 915a43 261612 542c22",
-      "8c97ad 1e2434 1e2434 1e1411 915a43 fad4b4 af7154 542c22 542c22"
+      "b07648 9c683f 9c683f 9c683f 744c2e 382215 4c301d 603e26 382215 24140c 24140c 1e1411",
+      "b07648 b07648 9c683f 9c683f 744c2e 603e26 af7154 915a43 724333 542c22 542c22 1e1411",
+      "1e1411 1e1411 1e1411 4c301d d8a282 c78969 af7154 915a43 724333 542c22 542c22 1e1411",
+      "1e1411 27170e e9bb9b d8a282 d8a282 c78969 af7154 915a43 724333 542c22 542c22 1e1411",
+      "acb5c7 1e1411 27170e d8a282 c78969 c78969 27170e 261612 542c22 542c22 542c22 1e1411",
+      "acb5c7 8c97ad 261612 261612 af7154 af7154 915a43 261612 542c22 542c22 1e1411 747d94",
+      "8c97ad 1e2434 1e2434 1e1411 915a43 fad4b4 af7154 542c22 542c22 542c22 2e3344 596279",
+      "394153 1e2434 1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 596279 596279"
      ]
     }
    }
   },
   {
-   "id": 9,
+   "id": 36,
    "date": "2026-12-07",
-   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "note": "Face round 3: eyes as one dot each in an evenly lit face, dots one step lighter than the outline, shadow under the hair, rounded jaw (lead's choice, Jay handed it over 2026-12-07: \"im not an art guy. you do what you think will be best\"). Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\" (stray: the dots are single pixels of the hair's dark brown, meant.)",
    "anchor": "eye",
    "frames": [
     "S_8"
@@ -533,15 +2097,117 @@
    "ops": [
     {
      "op": "set",
+     "x": 5,
+     "y": -4,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": -3,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": -3,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": -3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": -2,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": -2,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": -2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": -2,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
      "x": -1,
      "y": -1,
-     "c": "skin:5"
+     "c": "skin:3"
     },
     {
      "op": "set",
      "x": 0,
      "y": -1,
      "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": -1,
+     "c": "skin:4"
     },
     {
      "op": "set",
@@ -553,46 +2219,147 @@
      "op": "set",
      "x": 5,
      "y": -1,
-     "c": "skin:2"
+     "c": "skin:4"
     },
     {
      "op": "set",
-     "x": 5,
-     "y": 0,
-     "c": "skin:0"
+     "x": 6,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": -1,
+     "c": "skin:3"
     },
     {
      "op": "set",
      "x": 0,
      "y": 0,
-     "c": "outline"
+     "c": "skin:6"
     },
     {
      "op": "set",
      "x": 4,
      "y": 0,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 0,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 0,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 1,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 2,
      "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 2,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 2,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 2,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 0,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 0,
+     "c": "hair:1"
     }
    ],
    "under": {
     "S_8": {
      "dx": -2,
-     "dy": -2,
-     "w": 9,
-     "h": 4,
+     "dy": -5,
+     "w": 12,
+     "h": 9,
      "rows": [
-      "1e1411 1e1411 e9bb9b d8a282 d8a282 c78969 af7154 915a43 724333",
-      "1e1411 27170e 27170e d8a282 c78969 c78969 27170e 27170e 542c22",
-      "acb5c7 1e1411 261612 c78969 c78969 c78969 261612 261612 542c22",
-      "acb5c7 394153 1e1411 915a43 915a43 915a43 542c22 542c22 542c22"
+      "9c683f 9c683f 9c683f 885a37 603e26 382215 744c2e 4c301d 382215 24140c 1e1411 192f7f",
+      "b07648 b07648 9c683f 885a37 603e26 382215 af7154 915a43 24140c 24140c 1e1411 1e1411",
+      "b07648 b07648 885a37 885a37 603e26 382215 af7154 915a43 724333 542c22 542c22 1e1411",
+      "1e1411 1e1411 e9bb9b d8a282 d8a282 c78969 af7154 915a43 724333 542c22 542c22 1e1411",
+      "1e1411 27170e 27170e d8a282 c78969 c78969 27170e 27170e 542c22 542c22 542c22 1e1411",
+      "acb5c7 1e1411 261612 c78969 c78969 c78969 261612 261612 542c22 542c22 1e1411 434b5f",
+      "acb5c7 394153 1e1411 915a43 915a43 915a43 542c22 542c22 542c22 542c22 434b5f 434b5f",
+      "545d72 394153 394153 1e1411 1e1411 c78969 542c22 542c22 542c22 1e1411 596279 747d94",
+      "1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 747d94 596279 596279"
      ]
     }
    }
   },
   {
-   "id": 10,
+   "id": 37,
    "date": "2026-12-07",
-   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "note": "Face round 3: eyes as one dot each in an evenly lit face, dots one step lighter than the outline, shadow under the hair, rounded jaw (lead's choice, Jay handed it over 2026-12-07: \"im not an art guy. you do what you think will be best\"). Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\" (stray: the dots are single pixels of the hair's dark brown, meant.)",
    "anchor": "eye",
    "frames": [
     "E_0"
@@ -600,65 +2367,247 @@
    "ops": [
     {
      "op": "set",
+     "x": -1,
+     "y": -1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
      "x": 0,
      "y": -1,
-     "c": "skin:1"
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 0,
+     "c": "skin:3"
     },
     {
      "op": "set",
      "x": 0,
      "y": 0,
-     "c": "skin:1"
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 0,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 1,
+     "c": "skin:4"
     },
     {
      "op": "set",
      "x": 0,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 2,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 2,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 3,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 3,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 3,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": -3,
      "y": 4,
      "c": "skin:2"
     },
     {
      "op": "set",
-     "x": 1,
-     "y": 5,
-     "c": "skin:0"
+     "x": -1,
+     "y": 4,
+     "c": "skin:4"
     },
     {
      "op": "set",
-     "x": 1,
-     "y": 0,
-     "c": "outline"
+     "x": 0,
+     "y": 4,
+     "c": "skin:4"
     },
     {
      "op": "set",
      "x": 1,
      "y": 4,
-     "c": "outline"
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 4,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 5,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 5,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 6,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 6,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 6,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 6,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 6,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 3,
+     "c": "hair:1"
     }
    ],
    "under": {
     "E_0": {
-     "dx": -1,
+     "dx": -4,
      "dy": -2,
-     "w": 4,
-     "h": 9,
+     "w": 8,
+     "h": 11,
      "rows": [
-      "1e1411 1e1411 6f7a91 394153",
-      "724333 27170e 1e1411 394153",
-      "1e1411 261612 261612 1e2434",
-      "915a43 724333 542c22 1e1411",
-      "915a43 724333 542c22 542c22",
-      "915a43 724333 542c22 c78969",
-      "915a43 261612 261612 542c22",
-      "915a43 724333 261612 542c22",
-      "724333 542c22 542c22 542c22"
+      "744c2e 603e26 1e1411 1e1411 1e1411 6f7a91 394153 1e2434",
+      "603e26 744c2e 1e1411 724333 27170e 1e1411 394153 1e2434",
+      "885a37 885a37 382215 1e1411 261612 261612 1e2434 1e1411",
+      "885a37 9c683f 24140c 915a43 724333 542c22 1e1411 1e1411",
+      "9c683f 9c683f af7154 915a43 724333 542c22 542c22 1e1411",
+      "603e26 603e26 af7154 915a43 724333 542c22 c78969 1e1411",
+      "744c2e c78969 af7154 915a43 261612 261612 542c22 1e1411",
+      "744c2e c78969 af7154 915a43 724333 261612 542c22 1e1411",
+      "4c301d 915a43 724333 724333 542c22 542c22 542c22 1e1411",
+      "24140c 915a43 724333 724333 542c22 542c22 1e1411 4066c8",
+      "1e1411 542c22 1e1411 542c22 1e1411 1e1411 181c2a 2c4eb4"
      ]
     }
    }
   },
   {
-   "id": 11,
+   "id": 38,
    "date": "2026-12-07",
-   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "note": "Face round 3: eyes as one dot each in an evenly lit face, dots one step lighter than the outline, shadow under the hair, rounded jaw (lead's choice, Jay handed it over 2026-12-07: \"im not an art guy. you do what you think will be best\"). Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\" (stray: the dots are single pixels of the hair's dark brown, meant.)",
    "anchor": "eye",
    "frames": [
     "E_1"
@@ -666,71 +2615,247 @@
    "ops": [
     {
      "op": "set",
+     "x": -1,
+     "y": -1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
      "x": 0,
      "y": -1,
-     "c": "skin:1"
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 0,
+     "c": "skin:3"
     },
     {
      "op": "set",
      "x": 0,
      "y": 0,
-     "c": "skin:1"
-    },
-    {
-     "op": "set",
-     "x": 0,
-     "y": 4,
-     "c": "skin:2"
-    },
-    {
-     "op": "set",
-     "x": 0,
-     "y": 5,
-     "c": "skin:2"
-    },
-    {
-     "op": "set",
-     "x": 1,
-     "y": 5,
-     "c": "skin:1"
+     "c": "skin:4"
     },
     {
      "op": "set",
      "x": 1,
      "y": 0,
-     "c": "outline"
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 2,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 2,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 3,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 3,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 3,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 4,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 4,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 4,
+     "c": "skin:4"
     },
     {
      "op": "set",
      "x": 1,
      "y": 4,
-     "c": "outline"
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 4,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 5,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 5,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 6,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 6,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 6,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 6,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 6,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 3,
+     "c": "hair:1"
     }
    ],
    "under": {
     "E_1": {
-     "dx": -1,
+     "dx": -4,
      "dy": -2,
-     "w": 4,
-     "h": 9,
+     "w": 8,
+     "h": 11,
      "rows": [
-      "1e1411 1e1411 6f7a91 394153",
-      "724333 27170e 1e1411 394153",
-      "724333 261612 261612 1e2434",
-      "915a43 724333 542c22 1e1411",
-      "915a43 724333 542c22 542c22",
-      "915a43 724333 542c22 c78969",
-      "915a43 27170e 261612 542c22",
-      "915a43 27170e 261612 542c22",
-      "724333 542c22 542c22 542c22"
+      "744c2e 603e26 1e1411 1e1411 1e1411 6f7a91 394153 1e2434",
+      "603e26 744c2e 1e1411 724333 27170e 1e1411 394153 1e2434",
+      "885a37 885a37 382215 724333 261612 261612 1e2434 1e1411",
+      "885a37 9c683f 24140c 915a43 724333 542c22 1e1411 1e1411",
+      "9c683f 9c683f af7154 915a43 724333 542c22 542c22 1e1411",
+      "744c2e 744c2e af7154 915a43 724333 542c22 c78969 1e1411",
+      "744c2e c78969 af7154 915a43 27170e 261612 542c22 1e1411",
+      "744c2e c78969 af7154 915a43 27170e 261612 542c22 1e1411",
+      "4c301d 915a43 724333 724333 542c22 542c22 542c22 1e1411",
+      "24140c 915a43 724333 724333 542c22 542c22 1e1411 4066c8",
+      "1e1411 1e1411 542c22 542c22 1e1411 1e1411 181c2a 4066c8"
      ]
     }
    }
   },
   {
-   "id": 12,
+   "id": 39,
    "date": "2026-12-07",
-   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "note": "Face round 3: eyes as one dot each in an evenly lit face, dots one step lighter than the outline, shadow under the hair, rounded jaw (lead's choice, Jay handed it over 2026-12-07: \"im not an art guy. you do what you think will be best\"). Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\" (stray: the dots are single pixels of the hair's dark brown, meant.)",
    "anchor": "eye",
    "frames": [
     "E_2"
@@ -740,69 +2865,239 @@
      "op": "set",
      "x": -1,
      "y": -1,
-     "c": "skin:2"
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 0,
+     "c": "skin:3"
     },
     {
      "op": "set",
      "x": -1,
      "y": 0,
-     "c": "skin:2"
-    },
-    {
-     "op": "set",
-     "x": -1,
-     "y": 4,
-     "c": "skin:2"
-    },
-    {
-     "op": "set",
-     "x": -1,
-     "y": 5,
-     "c": "skin:2"
-    },
-    {
-     "op": "set",
-     "x": 0,
-     "y": 5,
-     "c": "skin:1"
+     "c": "skin:4"
     },
     {
      "op": "set",
      "x": 0,
      "y": 0,
-     "c": "outline"
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 2,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 2,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 3,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 3,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": -4,
+     "y": 4,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 4,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 4,
+     "c": "skin:4"
     },
     {
      "op": "set",
      "x": 0,
      "y": 4,
-     "c": "outline"
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 4,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 5,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 5,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 6,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 6,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 6,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 6,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 6,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 3,
+     "c": "hair:1"
     }
    ],
    "under": {
     "E_2": {
-     "dx": -2,
+     "dx": -5,
      "dy": -2,
-     "w": 4,
-     "h": 9,
+     "w": 8,
+     "h": 11,
      "rows": [
-      "1e1411 1e1411 6f7a91 545d72",
-      "1e1411 27170e 1e1411 394153",
-      "915a43 27170e 261612 1e1411",
-      "915a43 724333 724333 542c22",
-      "af7154 724333 724333 542c22",
-      "af7154 724333 724333 542c22",
-      "af7154 27170e 261612 542c22",
-      "915a43 27170e 261612 542c22",
-      "915a43 542c22 542c22 542c22"
+      "885a37 382215 382215 1e1411 1e1411 6f7a91 545d72 1e2434",
+      "885a37 603e26 4c301d 1e1411 27170e 1e1411 394153 1e2434",
+      "885a37 744c2e 4c301d 915a43 27170e 261612 1e1411 1e2434",
+      "885a37 9c683f 603e26 915a43 724333 724333 542c22 1e1411",
+      "885a37 9c683f 603e26 af7154 724333 724333 542c22 1e1411",
+      "744c2e 9c683f 4c301d af7154 724333 724333 542c22 af7154",
+      "744c2e d8a282 af7154 af7154 27170e 261612 542c22 542c22",
+      "744c2e 744c2e af7154 915a43 27170e 261612 542c22 542c22",
+      "4c301d 4c301d af7154 915a43 542c22 542c22 542c22 542c22",
+      "382215 24140c 724333 542c22 542c22 542c22 542c22 1e1411",
+      "1e1411 1e1411 724333 542c22 542c22 1e1411 2e3344 2e3344"
      ]
     }
    }
   },
   {
-   "id": 13,
+   "id": 40,
    "date": "2026-12-07",
-   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "note": "Face round 3: eyes as one dot each in an evenly lit face, dots one step lighter than the outline, shadow under the hair, rounded jaw (lead's choice, Jay handed it over 2026-12-07: \"im not an art guy. you do what you think will be best\"). Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\" (stray: the dots are single pixels of the hair's dark brown, meant.)",
    "anchor": "eye",
    "frames": [
     "E_3"
@@ -812,69 +3107,276 @@
      "op": "set",
      "x": -1,
      "y": -1,
-     "c": "skin:2"
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 0,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 0,
+     "c": "skin:4"
     },
     {
      "op": "set",
      "x": 0,
      "y": 0,
-     "c": "skin:2"
+     "c": "skin:3"
     },
     {
      "op": "set",
      "x": 1,
      "y": 0,
-     "c": "skin:2"
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 1,
+     "c": "skin:3"
     },
     {
      "op": "set",
      "x": 0,
-     "y": 4,
-     "c": "skin:1"
-    },
-    {
-     "op": "set",
-     "x": 0,
-     "y": 5,
-     "c": "skin:1"
+     "y": 1,
+     "c": "skin:4"
     },
     {
      "op": "set",
      "x": 1,
      "y": 1,
-     "c": "outline"
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 3,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 3,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 3,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 4,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 4,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 4,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 4,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 4,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 5,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 5,
+     "c": "skin:4"
     },
     {
      "op": "set",
      "x": 1,
      "y": 5,
-     "c": "outline"
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 6,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 6,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 6,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 6,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 6,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 7,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 7,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 7,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 8,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 8,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 8,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 8,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 4,
+     "c": "hair:1"
     }
    ],
    "under": {
     "E_3": {
-     "dx": -2,
+     "dx": -4,
      "dy": -2,
-     "w": 5,
-     "h": 9,
+     "w": 8,
+     "h": 12,
      "rows": [
-      "1e1411 1e1411 8c97ad 545d72 394153",
-      "1e1411 27170e 1e1411 545d72 394153",
-      "724333 915a43 27170e 261612 1e2434",
-      "24140c 915a43 724333 261612 1e2434",
-      "af7154 915a43 724333 542c22 1e1411",
-      "af7154 915a43 724333 542c22 c78969",
-      "af7154 915a43 27170e 542c22 af7154",
-      "af7154 915a43 261612 261612 542c22",
-      "af7154 915a43 542c22 542c22 542c22"
+      "744c2e 4c301d 1e1411 1e1411 8c97ad 545d72 394153 1e2434",
+      "744c2e 744c2e 1e1411 27170e 1e1411 545d72 394153 1e2434",
+      "744c2e 744c2e 724333 915a43 27170e 261612 1e2434 1e1411",
+      "885a37 885a37 24140c 915a43 724333 261612 1e2434 1e1411",
+      "885a37 885a37 af7154 915a43 724333 542c22 1e1411 1e1411",
+      "744c2e 885a37 af7154 915a43 724333 542c22 c78969 1e1411",
+      "744c2e c78969 af7154 915a43 27170e 542c22 af7154 1e1411",
+      "744c2e c78969 af7154 915a43 261612 261612 542c22 1e1411",
+      "603e26 c78969 af7154 915a43 542c22 542c22 542c22 1e1411",
+      "382215 af7154 724333 542c22 542c22 542c22 542c22 1e1411",
+      "24140c 724333 724333 542c22 542c22 1e1411 181c2a 2e3344",
+      "1e1411 1e1411 1e1411 1e1411 1e1411 434b5f 434b5f 434b5f"
      ]
     }
    }
   },
   {
-   "id": 14,
+   "id": 41,
    "date": "2026-12-07",
-   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "note": "Face round 3: eyes as one dot each in an evenly lit face, dots one step lighter than the outline, shadow under the hair, rounded jaw (lead's choice, Jay handed it over 2026-12-07: \"im not an art guy. you do what you think will be best\"). Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\" (stray: the dots are single pixels of the hair's dark brown, meant.)",
    "anchor": "eye",
    "frames": [
     "E_4"
@@ -884,69 +3386,239 @@
      "op": "set",
      "x": -1,
      "y": -1,
-     "c": "skin:2"
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 0,
+     "c": "skin:3"
     },
     {
      "op": "set",
      "x": -1,
      "y": 0,
-     "c": "skin:2"
-    },
-    {
-     "op": "set",
-     "x": -1,
-     "y": 4,
-     "c": "skin:2"
-    },
-    {
-     "op": "set",
-     "x": -1,
-     "y": 5,
-     "c": "skin:2"
-    },
-    {
-     "op": "set",
-     "x": 0,
-     "y": 5,
-     "c": "skin:1"
+     "c": "skin:4"
     },
     {
      "op": "set",
      "x": 0,
      "y": 0,
-     "c": "outline"
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 2,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 2,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 3,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 3,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": -4,
+     "y": 4,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 4,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 4,
+     "c": "skin:4"
     },
     {
      "op": "set",
      "x": 0,
      "y": 4,
-     "c": "outline"
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 4,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 5,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 5,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 6,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 6,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 6,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 6,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 6,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 3,
+     "c": "hair:1"
     }
    ],
    "under": {
     "E_4": {
-     "dx": -2,
+     "dx": -5,
      "dy": -2,
-     "w": 4,
-     "h": 9,
+     "w": 8,
+     "h": 11,
      "rows": [
-      "1e1411 1e1411 6f7a91 545d72",
-      "1e1411 27170e 1e1411 394153",
-      "915a43 27170e 261612 1e1411",
-      "915a43 724333 724333 542c22",
-      "af7154 724333 724333 542c22",
-      "af7154 724333 724333 542c22",
-      "af7154 27170e 261612 542c22",
-      "915a43 27170e 261612 542c22",
-      "915a43 542c22 542c22 542c22"
+      "885a37 382215 382215 1e1411 1e1411 6f7a91 545d72 1e2434",
+      "885a37 603e26 4c301d 1e1411 27170e 1e1411 394153 1e2434",
+      "885a37 744c2e 4c301d 915a43 27170e 261612 1e1411 1e2434",
+      "885a37 9c683f 603e26 915a43 724333 724333 542c22 1e1411",
+      "885a37 9c683f 603e26 af7154 724333 724333 542c22 1e1411",
+      "744c2e 9c683f 4c301d af7154 724333 724333 542c22 af7154",
+      "744c2e d8a282 af7154 af7154 27170e 261612 542c22 542c22",
+      "744c2e 744c2e af7154 915a43 27170e 261612 542c22 542c22",
+      "4c301d 4c301d af7154 915a43 542c22 542c22 542c22 542c22",
+      "382215 24140c 724333 542c22 542c22 542c22 542c22 1e1411",
+      "1e1411 1e1411 724333 542c22 542c22 1e1411 2e3344 2e3344"
      ]
     }
    }
   },
   {
-   "id": 15,
+   "id": 42,
    "date": "2026-12-07",
-   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "note": "Face round 3: eyes as one dot each in an evenly lit face, dots one step lighter than the outline, shadow under the hair, rounded jaw (lead's choice, Jay handed it over 2026-12-07: \"im not an art guy. you do what you think will be best\"). Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\" (stray: the dots are single pixels of the hair's dark brown, meant.)",
    "anchor": "eye",
    "frames": [
     "E_5"
@@ -954,71 +3626,247 @@
    "ops": [
     {
      "op": "set",
+     "x": -1,
+     "y": -1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
      "x": 0,
      "y": -1,
-     "c": "skin:1"
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 0,
+     "c": "skin:3"
     },
     {
      "op": "set",
      "x": 0,
      "y": 0,
-     "c": "skin:1"
-    },
-    {
-     "op": "set",
-     "x": 0,
-     "y": 4,
-     "c": "skin:2"
-    },
-    {
-     "op": "set",
-     "x": 0,
-     "y": 5,
-     "c": "skin:2"
-    },
-    {
-     "op": "set",
-     "x": 1,
-     "y": 5,
-     "c": "skin:1"
+     "c": "skin:4"
     },
     {
      "op": "set",
      "x": 1,
      "y": 0,
-     "c": "outline"
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 2,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 2,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 3,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 3,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 3,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 4,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 4,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 4,
+     "c": "skin:4"
     },
     {
      "op": "set",
      "x": 1,
      "y": 4,
-     "c": "outline"
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 4,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 5,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 5,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 6,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 6,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 6,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 6,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 6,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 3,
+     "c": "hair:1"
     }
    ],
    "under": {
     "E_5": {
-     "dx": -1,
+     "dx": -4,
      "dy": -2,
-     "w": 4,
-     "h": 9,
+     "w": 8,
+     "h": 11,
      "rows": [
-      "1e1411 1e1411 6f7a91 394153",
-      "724333 27170e 1e1411 394153",
-      "724333 261612 261612 1e2434",
-      "915a43 724333 542c22 1e1411",
-      "915a43 724333 542c22 542c22",
-      "915a43 724333 542c22 c78969",
-      "915a43 27170e 261612 542c22",
-      "915a43 27170e 261612 542c22",
-      "724333 542c22 542c22 542c22"
+      "744c2e 603e26 1e1411 1e1411 1e1411 6f7a91 394153 1e2434",
+      "603e26 744c2e 1e1411 724333 27170e 1e1411 394153 1e2434",
+      "885a37 885a37 382215 724333 261612 261612 1e2434 1e1411",
+      "885a37 9c683f 24140c 915a43 724333 542c22 1e1411 1e1411",
+      "9c683f 9c683f af7154 915a43 724333 542c22 542c22 1e1411",
+      "744c2e 744c2e af7154 915a43 724333 542c22 c78969 1e1411",
+      "744c2e c78969 af7154 915a43 27170e 261612 542c22 1e1411",
+      "744c2e c78969 af7154 915a43 27170e 261612 542c22 1e1411",
+      "4c301d 915a43 724333 724333 542c22 542c22 542c22 1e1411",
+      "24140c 915a43 724333 724333 542c22 542c22 1e1411 4066c8",
+      "1e1411 1e1411 542c22 542c22 1e1411 1e1411 181c2a 4066c8"
      ]
     }
    }
   },
   {
-   "id": 16,
+   "id": 43,
    "date": "2026-12-07",
-   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "note": "Face round 3: eyes as one dot each in an evenly lit face, dots one step lighter than the outline, shadow under the hair, rounded jaw (lead's choice, Jay handed it over 2026-12-07: \"im not an art guy. you do what you think will be best\"). Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\" (stray: the dots are single pixels of the hair's dark brown, meant.)",
    "anchor": "eye",
    "frames": [
     "E_6"
@@ -1028,57 +3876,257 @@
      "op": "set",
      "x": -1,
      "y": -1,
-     "c": "skin:1"
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 0,
+     "c": "skin:3"
     },
     {
      "op": "set",
      "x": -1,
-     "y": 4,
-     "c": "skin:2"
-    },
-    {
-     "op": "set",
-     "x": 0,
-     "y": 5,
-     "c": "skin:0"
+     "y": 0,
+     "c": "skin:4"
     },
     {
      "op": "set",
      "x": 0,
      "y": 0,
-     "c": "outline"
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 2,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 2,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 3,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 3,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 3,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": -4,
+     "y": 4,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 4,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 4,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 4,
+     "c": "skin:4"
     },
     {
      "op": "set",
      "x": 0,
      "y": 4,
-     "c": "outline"
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 4,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 5,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 5,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 6,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 6,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 6,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 6,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 6,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 3,
+     "c": "hair:1"
     }
    ],
    "under": {
     "E_6": {
-     "dx": -2,
+     "dx": -5,
      "dy": -2,
-     "w": 4,
-     "h": 9,
+     "w": 8,
+     "h": 11,
      "rows": [
-      "1e1411 1e1411 8c97ad 545d72",
-      "1e1411 27170e 1e1411 545d72",
-      "915a43 724333 261612 1e1411",
-      "915a43 724333 724333 542c22",
-      "af7154 724333 724333 542c22",
-      "af7154 724333 724333 542c22",
-      "af7154 27170e 261612 542c22",
-      "915a43 724333 261612 542c22",
-      "915a43 724333 542c22 542c22"
+      "744c2e 382215 382215 1e1411 1e1411 8c97ad 545d72 1e2434",
+      "9c683f 603e26 4c301d 1e1411 27170e 1e1411 545d72 1e2434",
+      "885a37 885a37 4c301d 915a43 724333 261612 1e1411 1e2434",
+      "9c683f 9c683f 603e26 915a43 724333 724333 542c22 1e1411",
+      "744c2e 885a37 603e26 af7154 724333 724333 542c22 1e1411",
+      "744c2e 885a37 c78969 af7154 724333 724333 542c22 af7154",
+      "744c2e c78969 c78969 af7154 27170e 261612 542c22 542c22",
+      "744c2e 744c2e af7154 915a43 724333 261612 542c22 542c22",
+      "4c301d 382215 af7154 915a43 724333 542c22 542c22 1e1411",
+      "24140c 1e1411 724333 724333 542c22 542c22 542c22 181c2a",
+      "1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 2e3344 2e3344"
      ]
     }
    }
   },
   {
-   "id": 17,
+   "id": 44,
    "date": "2026-12-07",
-   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "note": "Face round 3: eyes as one dot each in an evenly lit face, dots one step lighter than the outline, shadow under the hair, rounded jaw (lead's choice, Jay handed it over 2026-12-07: \"im not an art guy. you do what you think will be best\"). Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\" (stray: the dots are single pixels of the hair's dark brown, meant.)",
    "anchor": "eye",
    "frames": [
     "E_7"
@@ -1088,69 +4136,282 @@
      "op": "set",
      "x": 0,
      "y": -1,
-     "c": "skin:2"
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 0,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 0,
+     "c": "skin:3"
     },
     {
      "op": "set",
      "x": 0,
      "y": 0,
-     "c": "skin:2"
+     "c": "skin:4"
     },
     {
      "op": "set",
      "x": 1,
      "y": 0,
-     "c": "skin:2"
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 1,
+     "c": "skin:3"
     },
     {
      "op": "set",
      "x": 0,
-     "y": 4,
-     "c": "skin:1"
-    },
-    {
-     "op": "set",
-     "x": 0,
-     "y": 5,
-     "c": "skin:1"
+     "y": 1,
+     "c": "skin:4"
     },
     {
      "op": "set",
      "x": 1,
      "y": 1,
-     "c": "outline"
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 2,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 3,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 3,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 3,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 3,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 4,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 4,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 4,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 4,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 4,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 5,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 5,
+     "c": "skin:4"
     },
     {
      "op": "set",
      "x": 1,
      "y": 5,
-     "c": "outline"
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 6,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 6,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 6,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 6,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 6,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 7,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 7,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 7,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 8,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 8,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 8,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 8,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 4,
+     "c": "hair:1"
     }
    ],
    "under": {
     "E_7": {
-     "dx": -1,
+     "dx": -4,
      "dy": -2,
-     "w": 4,
-     "h": 9,
+     "w": 8,
+     "h": 12,
      "rows": [
-      "acb5c7 1e1411 6f7a91 394153",
-      "1e1411 27170e 1e1411 394153",
-      "915a43 27170e 261612 1e2434",
-      "915a43 724333 261612 1e1411",
-      "915a43 724333 542c22 542c22",
-      "915a43 724333 542c22 c78969",
-      "915a43 27170e 542c22 af7154",
-      "915a43 261612 261612 542c22",
-      "915a43 542c22 542c22 542c22"
+      "744c2e 4c301d 1e1411 acb5c7 1e1411 6f7a91 394153 1e2434",
+      "744c2e 744c2e 1e1411 1e1411 27170e 1e1411 394153 1e2434",
+      "744c2e 744c2e 724333 915a43 27170e 261612 1e2434 1e2434",
+      "744c2e 885a37 24140c 915a43 724333 261612 1e1411 1e1411",
+      "b07648 885a37 af7154 915a43 724333 542c22 542c22 1e1411",
+      "b07648 885a37 af7154 915a43 724333 542c22 c78969 1e1411",
+      "744c2e c78969 af7154 915a43 27170e 542c22 af7154 1e1411",
+      "744c2e c78969 af7154 915a43 261612 261612 542c22 1e1411",
+      "603e26 c78969 af7154 915a43 542c22 542c22 542c22 1e1411",
+      "382215 af7154 724333 542c22 542c22 542c22 542c22 1e1411",
+      "24140c 724333 724333 542c22 542c22 1e1411 181c2a 2e3344",
+      "1e1411 1e1411 1e1411 1e1411 939cb0 2e3344 434b5f 2e3344"
      ]
     }
    }
   },
   {
-   "id": 18,
+   "id": 45,
    "date": "2026-12-07",
-   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "note": "Face round 3: eyes as one dot each in an evenly lit face, dots one step lighter than the outline, shadow under the hair, rounded jaw (lead's choice, Jay handed it over 2026-12-07: \"im not an art guy. you do what you think will be best\"). Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\" (stray: the dots are single pixels of the hair's dark brown, meant.)",
    "anchor": "eye",
    "frames": [
     "E_8"
@@ -1160,57 +4421,257 @@
      "op": "set",
      "x": -1,
      "y": -1,
-     "c": "skin:1"
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 0,
+     "c": "skin:3"
     },
     {
      "op": "set",
      "x": -1,
-     "y": 4,
-     "c": "skin:2"
-    },
-    {
-     "op": "set",
-     "x": 0,
-     "y": 5,
-     "c": "skin:0"
+     "y": 0,
+     "c": "skin:4"
     },
     {
      "op": "set",
      "x": 0,
      "y": 0,
-     "c": "outline"
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 2,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 2,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 2,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 3,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 3,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 3,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 3,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": -4,
+     "y": 4,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 4,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 4,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 4,
+     "c": "skin:4"
     },
     {
      "op": "set",
      "x": 0,
      "y": 4,
-     "c": "outline"
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 4,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 5,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 5,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 6,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 6,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 6,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 6,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 6,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": -3,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 7,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 3,
+     "c": "hair:1"
     }
    ],
    "under": {
     "E_8": {
-     "dx": -2,
+     "dx": -5,
      "dy": -2,
-     "w": 4,
-     "h": 9,
+     "w": 8,
+     "h": 11,
      "rows": [
-      "1e1411 1e1411 8c97ad 545d72",
-      "1e1411 27170e 1e1411 545d72",
-      "915a43 724333 261612 1e1411",
-      "915a43 724333 724333 542c22",
-      "af7154 724333 724333 542c22",
-      "af7154 724333 724333 542c22",
-      "af7154 27170e 261612 542c22",
-      "915a43 724333 261612 542c22",
-      "915a43 724333 542c22 542c22"
+      "744c2e 382215 382215 1e1411 1e1411 8c97ad 545d72 1e2434",
+      "9c683f 603e26 4c301d 1e1411 27170e 1e1411 545d72 1e2434",
+      "885a37 885a37 4c301d 915a43 724333 261612 1e1411 1e2434",
+      "9c683f 9c683f 603e26 915a43 724333 724333 542c22 1e1411",
+      "744c2e 885a37 603e26 af7154 724333 724333 542c22 1e1411",
+      "744c2e 885a37 c78969 af7154 724333 724333 542c22 af7154",
+      "744c2e c78969 c78969 af7154 27170e 261612 542c22 542c22",
+      "744c2e 744c2e af7154 915a43 724333 261612 542c22 542c22",
+      "4c301d 382215 af7154 915a43 724333 542c22 542c22 1e1411",
+      "4c301d 1e1411 724333 724333 542c22 542c22 542c22 181c2a",
+      "1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 2e3344 2e3344"
      ]
     }
    }
   },
   {
-   "id": 19,
+   "id": 46,
    "date": "2026-12-07",
-   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "note": "Face round 3: eyes as one dot each in an evenly lit face, dots one step lighter than the outline, shadow under the hair, rounded jaw (lead's choice, Jay handed it over 2026-12-07: \"im not an art guy. you do what you think will be best\"). Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\" (stray: the dots are single pixels of the hair's dark brown, meant.)",
    "anchor": "eye",
    "frames": [
     "W_0"
@@ -1220,7 +4681,7 @@
      "op": "set",
      "x": 0,
      "y": 0,
-     "c": "outline"
+     "c": "hair:1"
     }
    ],
    "under": {
@@ -1238,9 +4699,9 @@
    }
   },
   {
-   "id": 20,
+   "id": 47,
    "date": "2026-12-07",
-   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "note": "Face round 3: eyes as one dot each in an evenly lit face, dots one step lighter than the outline, shadow under the hair, rounded jaw (lead's choice, Jay handed it over 2026-12-07: \"im not an art guy. you do what you think will be best\"). Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\" (stray: the dots are single pixels of the hair's dark brown, meant.)",
    "anchor": "eye",
    "frames": [
     "W_1"
@@ -1256,7 +4717,7 @@
      "op": "set",
      "x": 0,
      "y": 0,
-     "c": "outline"
+     "c": "hair:1"
     }
    ],
    "under": {
@@ -1274,9 +4735,9 @@
    }
   },
   {
-   "id": 21,
+   "id": 48,
    "date": "2026-12-07",
-   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "note": "Face round 3: eyes as one dot each in an evenly lit face, dots one step lighter than the outline, shadow under the hair, rounded jaw (lead's choice, Jay handed it over 2026-12-07: \"im not an art guy. you do what you think will be best\"). Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\" (stray: the dots are single pixels of the hair's dark brown, meant.)",
    "anchor": "eye",
    "frames": [
     "W_2"
@@ -1286,7 +4747,7 @@
      "op": "set",
      "x": 0,
      "y": 0,
-     "c": "outline"
+     "c": "hair:1"
     }
    ],
    "under": {
@@ -1304,9 +4765,9 @@
    }
   },
   {
-   "id": 22,
+   "id": 49,
    "date": "2026-12-07",
-   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "note": "Face round 3: eyes as one dot each in an evenly lit face, dots one step lighter than the outline, shadow under the hair, rounded jaw (lead's choice, Jay handed it over 2026-12-07: \"im not an art guy. you do what you think will be best\"). Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\" (stray: the dots are single pixels of the hair's dark brown, meant.)",
    "anchor": "eye",
    "frames": [
     "W_3"
@@ -1322,7 +4783,7 @@
      "op": "set",
      "x": 0,
      "y": 0,
-     "c": "outline"
+     "c": "hair:1"
     }
    ],
    "under": {
@@ -1340,9 +4801,9 @@
    }
   },
   {
-   "id": 23,
+   "id": 50,
    "date": "2026-12-07",
-   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "note": "Face round 3: eyes as one dot each in an evenly lit face, dots one step lighter than the outline, shadow under the hair, rounded jaw (lead's choice, Jay handed it over 2026-12-07: \"im not an art guy. you do what you think will be best\"). Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\" (stray: the dots are single pixels of the hair's dark brown, meant.)",
    "anchor": "eye",
    "frames": [
     "W_4"
@@ -1352,7 +4813,7 @@
      "op": "set",
      "x": 0,
      "y": 0,
-     "c": "outline"
+     "c": "hair:1"
     }
    ],
    "under": {
@@ -1370,9 +4831,9 @@
    }
   },
   {
-   "id": 24,
+   "id": 51,
    "date": "2026-12-07",
-   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "note": "Face round 3: eyes as one dot each in an evenly lit face, dots one step lighter than the outline, shadow under the hair, rounded jaw (lead's choice, Jay handed it over 2026-12-07: \"im not an art guy. you do what you think will be best\"). Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\" (stray: the dots are single pixels of the hair's dark brown, meant.)",
    "anchor": "eye",
    "frames": [
     "W_5"
@@ -1388,7 +4849,7 @@
      "op": "set",
      "x": 0,
      "y": 0,
-     "c": "outline"
+     "c": "hair:1"
     }
    ],
    "under": {
@@ -1406,9 +4867,9 @@
    }
   },
   {
-   "id": 25,
+   "id": 52,
    "date": "2026-12-07",
-   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "note": "Face round 3: eyes as one dot each in an evenly lit face, dots one step lighter than the outline, shadow under the hair, rounded jaw (lead's choice, Jay handed it over 2026-12-07: \"im not an art guy. you do what you think will be best\"). Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\" (stray: the dots are single pixels of the hair's dark brown, meant.)",
    "anchor": "eye",
    "frames": [
     "W_6"
@@ -1418,7 +4879,7 @@
      "op": "set",
      "x": 0,
      "y": 0,
-     "c": "outline"
+     "c": "hair:1"
     }
    ],
    "under": {
@@ -1436,9 +4897,9 @@
    }
   },
   {
-   "id": 26,
+   "id": 53,
    "date": "2026-12-07",
-   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "note": "Face round 3: eyes as one dot each in an evenly lit face, dots one step lighter than the outline, shadow under the hair, rounded jaw (lead's choice, Jay handed it over 2026-12-07: \"im not an art guy. you do what you think will be best\"). Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\" (stray: the dots are single pixels of the hair's dark brown, meant.)",
    "anchor": "eye",
    "frames": [
     "W_7"
@@ -1454,7 +4915,7 @@
      "op": "set",
      "x": 0,
      "y": 0,
-     "c": "outline"
+     "c": "hair:1"
     }
    ],
    "under": {
@@ -1472,9 +4933,9 @@
    }
   },
   {
-   "id": 27,
+   "id": 54,
    "date": "2026-12-07",
-   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "note": "Face round 3: eyes as one dot each in an evenly lit face, dots one step lighter than the outline, shadow under the hair, rounded jaw (lead's choice, Jay handed it over 2026-12-07: \"im not an art guy. you do what you think will be best\"). Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\" (stray: the dots are single pixels of the hair's dark brown, meant.)",
    "anchor": "eye",
    "frames": [
     "W_8"
@@ -1484,7 +4945,7 @@
      "op": "set",
      "x": 0,
      "y": 0,
-     "c": "outline"
+     "c": "hair:1"
     }
    ],
    "under": {
