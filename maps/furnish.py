@@ -116,7 +116,11 @@ def _purpose(m, rect, levels, names):
     for key, purpose in (("inn", "inn"), ("lark", "inn"), ("hunter", "hunters"), ("guild", "guild"), ("temple", "temple"),
                          ("priest", "temple"), ("registrar", "registrar"), ("bank", "office"), ("post", "office"),
                          ("smith", "workshop"), ("forge", "workshop"), ("tailor", "workshop"), ("shop", "shop"),
-                         ("trade", "gallery"), ("gallery", "gallery")):
+                         ("trade", "gallery"), ("gallery", "gallery"),
+                         # second look (2026-12-07): the buildings that came out as plain halls
+                         ("store", "shop"), ("merchant", "shop"), ("rune", "shop"), ("fletcher", "workshop"),
+                         ("alchemist", "shop"), ("guard", "barracks"), ("stable", "stable"), ("harbour", "office"),
+                         ("ascend", "temple")):
         if key in text:
             return purpose
     return "hall"
@@ -133,6 +137,8 @@ PLANS = {   # what goes where: (along the north wall, along the west wall, along
     "shop": ([SF.BOOKCASE_N], [SF.BOOKCASE_W], SF.CRATES + [SF.BARREL], "table"),
     "gallery": ([SF.BANNER], [SF.BASIN], [SF.BENCH], "trade"),
     "hall": ([SF.BOOKCASE_N], [SF.BOOKCASE_W], [SF.CHEST, SF.BARREL], "table"),
+    "barracks": ([SF.BED], [SF.WEAPON_RACK, SF.ARMOUR_RACK], [SF.CHEST], "table"),
+    "stable": ([SF.BARREL] + SF.CRATES, [SF.BARREL], SF.CRATES + [SF.BARREL], "table"),
 }
 
 
@@ -233,7 +239,7 @@ def _protect(m, z, rect):
     return out
 
 
-def furnish(m, box, min_area=16, max_share=0.12):
+def furnish(m, box, min_area=16, max_share=0.22):    # second look: rooms under a fifth full still read empty
     rng = random.Random(4471)
     block = _block_ids()
     x1, y1, x2, y2 = box
