@@ -11,3 +11,5 @@ fi
 BLENDER="${BLENDER:-/c/Program Files/Blender Foundation/Blender 5.3/blender.exe}"
 "$BLENDER" -b --factory-startup --python art/pipeline/render_creature.py -- "$@" 2>&1 | grep -E "rendered|Error|Traceback|File \"" || true
 python art/pipeline/pixelize.py "$1"
+# put the hand touch-ups back (art/workbench/README.md); stale ones are reported, never applied blind
+python art/workbench/bench.py apply "$1"

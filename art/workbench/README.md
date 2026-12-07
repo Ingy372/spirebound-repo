@@ -1,0 +1,158 @@
+# The pixel workbench (`art/workbench/bench.py`)
+
+Exact reading and exact drawing of any sprite, one pixel at a time (roadmap WB1; design
+`docs/superpowers/specs/2026-12-06-pixel-workbench-design.md`). The Blender pipeline still makes the body, the pose,
+the four directions and every frame; the workbench does the last tenth by hand, keeps those hand edits as a layer
+that every render puts back, and refuses edits that break the art rules. Every art session reads
+`art/STYLE_BOOK.md` first.
+
+Runs on Windows Python with Pillow and numpy. Every command: `python art/workbench/bench.py <command> ...`.
+Pictures for the session to look at go to `.local/bench/<name>/` (local only, never committed).
+
+## The rules it keeps
+
+- **No pixel of Tibia's art can get into ours.** Only `compare` reads `.local/artref`, for a picture and numbers.
+  Every colour an edit writes is one of the sprite's own ramp colours (`art/pipeline/palette.json`) or an extra
+  colour added with `palette add` and a reason. `copy` and `mirror` take pixels only from frames of the same sprite.
+- **Nothing is applied blind.** Each edit remembers the pixels it was drawn over. After a render, if more than a
+  fifth of them changed, the edit is left out and reported as stale with a picture (old beside new).
+- **Frozen stays frozen.** A sprite in `art/APPROVED.txt` is refused unless `FORCE=1`, as `render.sh` does.
+- **An edit that adds a fault is refused** unless its `--note` names the fault (see `lint`).
+
+## Reading
+
+`grid <name> <frame> [--region x y w h | --full]` prints a frame as text. Each pixel is two characters: a letter
+for the **part** (from the sprite's ramps; the render's id pass breaks ties when two parts share a colour) and a
+digit for the **tone** in that part's ramp (0 = darkest). `..` is empty, `##` the outline, `??` a colour that is in
+none of the sprite's ramps, `+0`, `+1`... extra colours added with `palette add`. Rulers give every pixel its x and
+y; the legend under the grid names each code, its part, its colour and how many pixels use it. Without `--region`
+it shows the figure with one empty pixel round it. Sprites with no part ramps (some icons, effects) get palette
+numbers (`00`, `01`... darkest first) instead.
+
+`show <name> <frame> [--region ...]` writes the same frame at 12 times size with grid lines and the same rulers
+(blue lines every 8 pixels), to `.local/bench/<name>/show_<frame>.png`.
+
+## Drawing
+
+```
+python art/workbench/bench.py edit <name> --frames <which> [--anchor <part>] [--from <frame>]
+       (--ops ops.json | --op '{"op": "set", ...}' (repeatable) | --grid edited_grid.txt) --note "why"
+```
+
+- `--frames`: one frame (`S_3`), a list (`S_1,S_2`), a whole direction (`S`, every frame 0-8), several (`S,E`),
+  or `all`.
+- Colours (`"c"`, `"from"`, `"to"`, `"fill"`): a grid code (`s5`), a part and tone (`skin:5`, or
+  `{"part": "skin", "tone": 5}`), `outline`, `empty` / `..`, or an extra colour (`+0`).
+- Coordinates are the grid's x and y.
+- **Anchored edits** (`--anchor head`): the coordinates you give are read from the grid of the first frame in
+  `--frames` (or of `--from`), and stored as an offset from the anchor part's top-left pixel in each frame. So a face
+  drawn once lands on the head in every frame of the walk, and stays on it when the model moves the head.
+
+The operations (a JSON list for `--ops`, or one object per `--op`):
+
+| op | fields | what it does |
+|---|---|---|
+| `set` | `x y c` | one pixel |
+| `line` | `x0 y0 x1 y1 c` | a straight pixel line |
+| `rect` | `x y w h c [fill: false]` | a filled rectangle (or just its border) |
+| `fill` | `x y c` | flood fill: every touching pixel of the same colour |
+| `replace` | `x y w h from to` | one colour by another inside a region |
+| `shift` | `x y w h dx dy [fill]` | move a region by whole pixels (what it leaves behind becomes `fill`, default empty) |
+| `copy` | `from x y w h to_x to_y [with_empty]` | pixels from another frame of the same sprite (`"from": "S_3"`), empty pixels skipped unless `with_empty` |
+| `mirror` | `from [x y w h] [dx dy]` | east onto west or west onto east (`"from": "E"` on a `W_` frame): the whole figure, or a region of it, lined up on the figure's box |
+| `erase` | `x y [w h]` | make pixels empty |
+
+`--grid edited_grid.txt`: print a grid to a file, change the codes you want in a text editor, and give it back:
+every changed cell becomes a `set`. The cleanest way to draw a small shape exactly.
+
+`undo <name>` removes the last edit. `history <name>` lists every edit (anchor, frames, operations, note), marks
+stale ones, and lists the extra colours.
+
+## The touch-up layer
+
+Edits live in `art/touchups/<name>.json` (in git: our own work). The frames as rendered are kept in
+`art/output/<name>/bench_base/`, and `art/output/<name>/bench_state.json` remembers which frames the bench wrote,
+so the bench can tell its own output from a fresh render. `art/pipeline/render.sh` ends with
+`bench.py apply <name>`: every render puts the touch-ups back on top, rewrites the frames, the sheet and the walk
+loops, and reports any stale edit (`STALE edit 3 on S_4 ... NOT applied (picture: ...)`): look at the picture, then
+redo the edit on the new render or `undo` it. A sprite with no touch-ups is untouched by `apply`.
+
+## Comparing and checking
+
+- `compare <name> [--ref ref_knight.png]`: ours beside a reference from `.local/artref` (made by
+  `tools/art_refs.py`, never committed) at 6x on grey, and the outfit review's numbers side by side
+  (`docs/reviews/class-outfits-art-review-2026-12-06.md`): pixels covered facing south, width, colour strength,
+  outline share, walk change per direction; plus our tones per part and whether a face reads facing south.
+  Default reference: the `ref` in the sprite's `meta.json`.
+- `motion <name> <dir>`: for each pair of neighbouring walk frames, the pixels that appeared, vanished, were
+  recoloured and stayed, and the share of the figure that changed (Tibia's outfits: 57 to 63%); names any part that
+  jumps 3 pixels or more in one step, or never moves at all. Picture: grey stayed, green appeared, red vanished,
+  yellow recoloured.
+- `sheet <name>`: the sheet on plain grey (3x) and 4x walk loops per direction and all four together, for Jay
+  (our art only; the lead session looks first).
+- `lint <name> [--strict]`: the guard. Fault names (also the words an edit's `--note` uses to say a fault is meant):
+  - `stray`: a lone pixel with no neighbour of its part (eyes, noses and thin parts are allowed);
+  - `gap`: a light pixel on the edge of the figure, where the dark outline is open;
+  - `off-ramp`: a colour in none of the sprite's ramps; `tones`: more tones in a part than the finish allows
+    (4 for the pixel finish);
+  - `crossing`: an arm, leg, hand or boot touching the body (or the other side's limb) with no dark line between;
+  - `mirror`: east and west views that disagree on more than 15% of the figure part by part;
+  - `outline`: a hand edit that changed the figure's outline (allowed, but the note must say so).
+  `edit` checks the frames it touches before and after and refuses new faults its note does not name; `apply`
+  prints a short count. `"lint": {...}` in a touch-up file can set `max_tones`, `mirror_share`, and lists of parts
+  that may be `stray_ok`, `gap_ok` or `tones_ok`.
+
+## Colours and the style book
+
+- `palette add <name> <rrggbb> --reason "why" [--part skin]`: a new colour for this sprite only, stored in its
+  touch-up file as `+0`, `+1`... A reason is required, so the colour count cannot creep.
+- `book add <entry> --sprite <name> --edits 3,4 --rule "one sentence" --jay "his words" [--piece] [--frames S_0,E_0]`:
+  only for what Jay approved. Writes `art/stylebook/<entry>/` (before and after at 6x and game size, our art only,
+  and `entry.json` with the operations) and adds the entry to `art/STYLE_BOOK.md`. `--piece` makes it a placeable
+  piece; a piece must be anchored.
+- `book list`: every entry, piece or lesson, with its rule and Jay's words.
+- `book use <entry> <name> --note "why" [--frames S]`: place an approved piece on another figure, by part name and
+  tone, anchored the same way, checked by the lint like any edit.
+
+## Self-test
+
+`python art/workbench/bench.py selftest` builds small made-up sprites in a temporary folder and checks: the grid
+round trip on every frame, every operation, anchoring through the walk and through 1 and 2 pixel moves of the
+model, survival of a re-render, stale detection with its picture, each lint fault when planted, the refusal of an
+edit that adds an unnamed fault, the frozen refusal, colours only from the ramps, the style book, and that no edit,
+apply, undo, book or grid path opens anything in `.local/artref`. It must print ALL PASS.
+
+## Worked example (2026-12-06, on a copy of the Climbers' Monument)
+
+A real, unfrozen sprite: `art/models/monument.py`, copied to a test name (`bench_demo`) so the real one was not
+re-rendered. Rendered with `sh art/pipeline/render.sh bench_demo` (the bench said `no touch-ups for bench_demo`).
+
+1. **Read.** `python art/workbench/bench.py grid bench_demo E_0 --region 20 16 8 9`:
+
+   ```
+     x| 20 21 22 23 24 25 26 27
+    18| s4 s4 s1 ## g1 ## S1 S1
+    19| s4 s4 s1 ## g1 g1 ## S1
+    20| s4 s4 s1 ## g2 g1 g0 ##
+    21| s4 s4 s1 ## g2 g1 g0 ##
+    22| s4 s4 s1 s1 ## g0 g0 ##
+   legend:
+     g0  gem tone 0    #0a286e      s1  step tone 1   #3c3c42
+     g1  gem tone 1    #184793      s4  step tone 4   #7e7e86
+     g2  gem tone 2    #2767b8      S1  stone tone 1  #4c4f57
+   ```
+   The blue crystal is the `g` part; pixel (24, 20) is gem tone 2.
+2. **Edit.** A glint on the crystal, anchored to it:
+   `python art/workbench/bench.py edit bench_demo --frames E_0 --anchor gem --op '{"op":"set","x":24,"y":20,"c":"g6"}' --note "a glint on the crystal"`
+   gave `edit 1 stored in art/touchups/bench_demo.json and drawn on 1 frame(s): E_0`. The grid now reads
+   `20| s4 s4 s1 ## g6 g1 g0 ##`. The stored edit is `{"op": "set", "x": 0, "y": 2, "c": "gem:6"}` (measured from
+   the crystal's top-left pixel) with the 3x3 patch of pixels it was drawn over.
+3. **Re-render.** `sh art/pipeline/render.sh bench_demo` rendered from Blender again and ended with
+   `bench: 1 touch-up(s) put back on bench_demo after a new render`; the grid still reads
+   `20| s4 s4 s1 ## g6 g1 g0 ##`. The hand edit survived the render.
+4. **Model changed.** The crystal was moved lower in the copy's model and rendered again. The new crystal is shaded
+   differently, so the bench did not paste the glint blind: `STALE edit 1 on E_0: 2 of 9 pixels under it changed --
+   NOT applied (picture: .local/bench/bench_demo/stale_edit1_E_0.png)`, with the old and new pixels side by side.
+   The session then redoes the glint on the new crystal or undoes it.
+
+The test copy and its files were deleted afterwards.

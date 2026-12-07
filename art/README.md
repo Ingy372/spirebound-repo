@@ -33,6 +33,18 @@ sh art/pipeline/render.sh rat          # Blender render + pixel cleanup, about 5
 Needs Blender 5.3 (free) at `C:\Program Files\Blender Foundation\Blender 5.3\` (or set `BLENDER=`), plus Python
 with Pillow and numpy.
 
+## Hand finish: the pixel workbench (2026-12-06)
+
+`art/workbench/bench.py` reads any frame as an exact text grid of part-and-tone codes (`grid`, `show`), draws on it
+pixel by pixel with the sprite's own colours only (`edit`: set, line, rect, fill, replace, shift, copy, mirror,
+erase; anchored to a part so an edit follows it through the walk), and keeps those edits in
+`art/touchups/<name>.json`. `render.sh` ends with `bench.py apply <name>`, so every render puts the hand edits
+back, and an edit whose underlying pixels changed is reported as stale with a picture instead of being applied
+blind. It also compares with a local reference in numbers (`compare`), shows what moves between walk frames
+(`motion`), makes plain-grey sheets for Jay (`sheet`) and checks the art rules (`lint`). Every choice Jay approves
+goes into the style book (`art/STYLE_BOOK.md`, `art/stylebook/`), which every art session reads first. All
+commands and a worked example: `art/workbench/README.md`.
+
 ## A new creature
 
 Copy `art/models/rat.py` (animals) or `art/models/vesper.py` (people), change the shapes, sizes and walk, add a ramp set to `palette.json`, render, and compare
