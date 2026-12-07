@@ -38,8 +38,26 @@ function SpireLootHint.talk(npc, handler, player, msg, npcName)
 end
 SpireCleanup.add(function(pid) SpireLootHint.last[pid] = nil end)
 
+-- "trade" is a keyword the NPC library answers itself (it never reaches SpireGear.talk, seen in the client
+-- 2026-12-07), so the hint also follows every shop window opened by NpcHandler:tradeRequest.
+function SpireLootHint.afterTrade(handler, npc, player)
+	local p = Player(player)
+	if p and npc and npc.isMerchant and npc:isMerchant() then
+		SpireLootHint.talk(npc, { say = function(_, text, n, pl) handler:say(text, n, pl, 1500) end }, p, "trade", npc:getName())
+	end
+end
+
 local startup = GlobalEvent("SpireLootHintStartup")
 function startup.onStartup()
+	if not SpireLootHint.tradeWrapped and NpcHandler and NpcHandler.tradeRequest then
+		SpireLootHint.tradeWrapped = true
+		local trade = NpcHandler.tradeRequest
+		NpcHandler.tradeRequest = function(self, npc, player, message, ...)
+			local r = { trade(self, npc, player, message, ...) }
+			pcall(SpireLootHint.afterTrade, self, npc, player)
+			return unpack(r)
+		end
+	end
 	if not SpireLootHint.wrapped and SpireGear and SpireGear.talk then
 		SpireLootHint.wrapped = true
 		local talk = SpireGear.talk

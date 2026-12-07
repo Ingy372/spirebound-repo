@@ -16,6 +16,7 @@ end
 
 SpireTest.add("NF7: Merchant Wenna sends a player with rat tails to Trader Osric (once in a while)", function()
 	SpireTest.eq(SpireLootHint.wrapped, true, "the shops' talk carries the hint")
+	SpireTest.eq(SpireLootHint.tradeWrapped, true, "and so does every shop window the NPC library opens")
 	SpireTest.eq(SpireMaterials.where[9668] ~= nil, true, "mutated rat tails are creature loot")
 	local said = {}
 	local handler = { say = function(_, text) table.insert(said, text) end }
