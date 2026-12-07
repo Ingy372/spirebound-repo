@@ -168,7 +168,7 @@ fixes or roadmap tasks. No AI writes the report: it is built from the records.
 
 ## 10. Where and when it runs
 
-- **Where:** on a separate test copy of the server on Jay's PC (`/root/sbtest`, its own ports and database, built
+- **Where:** on a separate test copy of the server on Jay's PC (its own folder `/root/sbnight`, its own ports and database, apart from both the live server and the boot-test copy `/root/sbtest`, built
   from the current code and wiped at the start of each fresh climb). The live world, its economy and the Arbiter's
   records are never touched. The test copy runs the Arbiter too, so its events are played.
 - **Jay's PC can do it.** Measured 2026-12-06: Ryzen 7 9700X (8 cores, 16 threads), 31 GB memory with 12 GB free,
