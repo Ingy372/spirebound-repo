@@ -909,6 +909,8 @@ def build(m):
     caves.dress_designed(m)                           # MW5: each cave's feature chamber (shapes: maps/designed.py)
     import outlines
     outlines.build(m)                                 # MW4: the grounds' borders grow out in wandering bulges
+    import glades
+    glades.build(m)                                   # MW4: places of their own inside the grounds that shared a plan
     import underkeep_dress
     underkeep_dress.build(m)                          # the Underkeep's wings 2-6: rooms with a purpose, boss chambers
     spire_foot.build(m)                               # MW1: the Pass, the gatehouse, the maze, the tower, both halls
