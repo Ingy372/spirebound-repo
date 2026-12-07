@@ -41,7 +41,7 @@ HEIGHT_SHEAR = 0.30
 LEAN = 14.0
 REFERENCE = "look_18.png"     # Tibia's Ghoul (comparison only, never shipped)
 SIZE = 2.00
-GROUND_STRETCH = 0.40     # shorter front-to-back so it stays low and crawling seen from behind or in front
+GROUND_STRETCH = 0.25     # shorter front-to-back so it stays low and crawling seen from behind or in front
 AUTO_PLACE = (1, 1)
 SIGNATURE = ["chain", "rib"]
 LEG_PARTS = ["leg_near", "leg_far", "paw_near", "paw_far", "claw"]
@@ -115,7 +115,7 @@ def build(model_cls, facing):
     m.frustum("collar", "iron", top_ratio=1.0, segments=12)
     m.frustum("hip_shackle", "iron", top_ratio=1.0, segments=10)
     for i in range(COLLAR_LINKS):
-        m.ellipsoid(f"clink{i}", "chain", radii=(0.026, 0.011, 0.018), segments=6, rings=4)
+        m.ellipsoid(f"clink{i}", "chain", radii=(0.029, 0.010, 0.022), segments=10, rings=6)   # flat rings, spaced apart
     for i in range(WRAP):
         m.ellipsoid(f"wrap{i}", "chain", radii=(0.024, 0.011, 0.016), segments=6, rings=4)
     for i in range(DRAG):
@@ -281,18 +281,43 @@ def pose(m, t):
             q = wrist + Vector((-0.024 * (j + 1), 0.010 * sign * j, -0.014 * (j + 1)))
             q.z = max(q.z, 0.010)
             _link(m, f"wlink_{k}{j}", q, Vector((-1, 0.2 * sign, -0.4)), j)
-    # the collar, and its broken chain swinging under the neck a beat late
+    # the collar, and its broken chain: down from the neck to the floor, then trailing back along the ground beside the
+    # forelegs on the side nearest the viewer, a frame late. Big flat links spaced apart, each turned to face the camera,
+    # so every one reads as a dark ring with a light pixel, not as a line or more dark leg.
     neck = chest + (head - chest) * 0.62 + Vector((0, 0, 0.012))
-    _band(m, "collar", neck, head - chest, 0.034, 0.026)
-    sw = 0.022 * math.sin(lag) if walking else 0.0
+    _band(m, "collar", neck, head - chest, 0.044, 0.042)
+    late = 2 * math.pi * ((t or 0.0) - 0.125)
+    sw = 0.020 * math.sin(late) if walking else 0.0
+    ny = {1: -1.0, -1: 1.0}.get(side, 1.0)                                # the near side (end views: one side)
+    floor = 0.020
+    drop = neck + Vector((0.030, 0.020 * ny, -0.040))
+    if side == 0:      # facing us: hangs from under the jaw toward the viewer, then lies on the floor to one side
+        path = [drop, Vector((neck.x + 0.110 + sw, 0.050 * ny, floor + 0.020)), Vector((neck.x + 0.150 + sw, 0.200 * ny, floor))]
+    else:              # side views and from behind: down in front of the near foreleg, then back along the floor outside it
+        path = [drop, Vector((drop.x + 0.020 + sw * 0.5, 0.170 * ny, floor + 0.010)),
+                Vector((chest.x - 0.220 + sw * 1.5, 0.230 * ny, floor))]
+    segs = [(path[j], path[j + 1]) for j in range(len(path) - 1)]
+    total = sum((b - a_).length for a_, b in segs)
     for i in range(COLLAR_LINKS):
-        near = -0.010 * (i + 1) * side if side in (1, -1) else 0.0      # swings out on the near side, never hidden by a leg
-        if side == 0:                                                        # facing us: out from under the jaw, onto the floor
-            q = neck + Vector((0.070 + 0.022 * i + sw * (i + 1) / COLLAR_LINKS, 0.030, -0.050 - 0.034 * i))
-        else:
-            q = neck + Vector((0.006 + sw * (i + 1) / COLLAR_LINKS, near, -0.036 - 0.030 * i))
-        q.z = max(q.z, 0.014)
-        _link(m, f"clink{i}", q, Vector((0.1, 0, -1)), i)
+        dist = min(total, 0.020 + 0.100 * i)                               # a fixed step: clear gaps between the links
+        for a_, b in segs:
+            L = (b - a_).length
+            if dist <= L:
+                break
+            dist -= L
+        q = a_ + (b - a_) * (dist / L)
+        q.z = max(q.z, floor)
+        d = (b - a_).normalized()
+        thin = Vector((0, 1, 0)) if side in (1, -1) else Vector((1, 0, 0))
+        if abs(d.dot(thin)) > 0.8:
+            thin = Vector((0, 0, 1))
+        thin = (thin - d * d.dot(thin)).normalized()
+        from mathutils import Matrix
+        rot = Matrix((d, thin, d.cross(thin))).transposed()
+        o = m.objects[f"clink{i}"]
+        o.location = q
+        o.rotation_mode = "QUATERNION"
+        o.rotation_quaternion = rot.to_quaternion()
     # a chain wound round the ribcage, link by link
     for i in range(WRAP):
         ang = 2 * math.pi * i / WRAP
@@ -303,7 +328,6 @@ def pose(m, t):
     # the hip shackle and the long chain dragging on the floor behind it, the broken end a frame late
     shackle = hip + Vector((-0.050, 0, 0.020))
     _band(m, "hip_shackle", shackle, Vector((1, 0, 0)), 0.026, 0.020)
-    late = 2 * math.pi * ((t or 0.0) - 0.125)
     prev = shackle
     for i in range(DRAG):
         u = (i + 1) / DRAG

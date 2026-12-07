@@ -95,7 +95,7 @@ PAL["trap_mimic"] = {
 # Grey-violet corpse skin, paler belly and jaw, ghost-green eyes, lank grey-white hair, black iron chains and bands,
 # old-bone spine knobs, teeth and claws. (Tibia's Ghoul is mud-brown and upright.)
 CORPSE = ((8, 6, 14), (238, 230, 228), (112, 98, 122))       # lit side two steps lighter, deep shadow
-IRONC = ((6, 6, 10), (206, 214, 230), (40, 42, 52))           # dark iron, one cold highlight per link: reads on the pale hide
+IRONC = ((6, 6, 10), (240, 246, 255), (34, 36, 46))           # dark iron, one cold highlight per link: reads on the pale hide
 PAL["chain_ghoul"] = {
     "body": ramp(*CORPSE), "head": ramp(*CORPSE),
     "belly": ramp((50, 44, 54), (226, 220, 220), (150, 142, 150)),
@@ -105,8 +105,13 @@ PAL["chain_ghoul"] = {
     "eye": ramp((60, 200, 90), (246, 255, 230), (160, 255, 170)),   # the brightest thing on it
     "leg_near": ramp((40, 34, 50), (226, 218, 224), (150, 140, 158)), "leg_far": ramp((30, 26, 38), (186, 178, 188), (116, 108, 126)),
     "paw_near": ramp((44, 38, 52), (230, 222, 224), (156, 146, 160)), "paw_far": ramp((32, 28, 40), (190, 182, 190), (120, 112, 128)),
-    "tail_base": ramp(*IRONC), "tail_tip": ramp(*IRONC), "chain": ramp(*IRONC),
-    "iron": ramp((6, 6, 10), (190, 196, 210), (46, 48, 58)),
+    "tail_base": ramp(*IRONC), "tail_tip": ramp(*IRONC),
+    # set by hand: five near-black tones for the link body, then three light ones, so the lit top of every link is
+    # one crisp light pixel instead of a mid-grey that reads as more dark leg (the lead, round 5)
+    "chain": [[6, 6, 10], [12, 12, 18], [20, 21, 28], [30, 32, 40], [46, 48, 58], [170, 176, 190], [214, 220, 232],
+              [244, 248, 255]],
+    "iron": [[6, 6, 10], [12, 12, 18], [20, 21, 28], [30, 32, 40], [46, 48, 58], [170, 176, 190], [214, 220, 232],
+             [244, 248, 255]],                                   # collar and manacles: the chain's highlight
     "bone": ramp((90, 84, 70), (246, 240, 218), (184, 176, 150)),
     "rib": ramp((110, 100, 86), (240, 232, 206), (190, 180, 152)),   # ribs showing through: pale bone ridges
     "claw": ramp((70, 64, 50), (236, 226, 196), (160, 150, 120)),

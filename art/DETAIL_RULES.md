@@ -108,3 +108,7 @@ Apply these as a self-check on the first render of every creature, BEFORE anyone
     Hound 0.50) and, facing north, sink the head behind the shoulders; facing south, lift it into the shoulders between
     the planted forelegs, so all four views show the same crawling animal.
 19. **Joint muscles read as loose balls on a thin frame.** Shrink them and mark the joint with a small sharp bone point.
+20. **Small links need gaps and a hand-set ramp.** Model links that touch each other or a leg render as one dark clump.
+    Space them a fixed step apart (the Ghoul: 0.10), turn each flat face to the camera, and give the part a ramp set
+    by hand (five near-black tones, then three light ones) so a link's lit top is one crisp light pixel, not a
+    mid-grey that reads as more dark leg. Measure it: count the links that have a light pixel in every frame.
