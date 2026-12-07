@@ -221,5 +221,71 @@ def manor_boss_room(m):
     return True
 
 
+def courtyard(m, z=7):
+    """Second look (2026-12-07): the Watchtower's courtyard was lawn between the wall and the keep. Three traces of the
+    siege, each on open grass, never on the road, a door, a spawn or a point: the defenders' graves by the west wall, a
+    wrecked siege cart and its spilled crates by the east breach, and a burnt-out camp of bedrolls in the south-west."""
+    import random
+    import scenery as S
+    import spire_foot as SF
+    rng = random.Random(4545)
+    ax, ay, _ = m.points["apex_watchtower"]
+    avoid = DG.keep_clear(m, z)
+
+    import wilds
+    block = wilds.blockers()
+
+    def free(x, y):                                     # open ground; small walkable bits on it are cleared away
+        p = (x, y, z)
+        return p in m.ground and p not in m.road_tiles and (x, y) not in avoid and wilds.walkable(m, p, block)             and m.ground[p] not in (103, 351, 352, 353, 354, 355) and all(i not in (2012, 1949) for i, _a in m.items.get(p, []))
+
+    real_put = m.put
+
+    def put(x, y, zz, iid):
+        m.clear_items(x, y, zz)
+        real_put(x, y, zz, iid)
+
+    inside = (ax - 21, ay - 38, ax + 20, ay - 4)            # the courtyard (the point is the south gate)
+
+    def spot(cx, cy, w, h, r=14):
+        for d in range(r + 1):
+            for dx in range(-d, d + 1):
+                for dy in range(-d, d + 1):
+                    x0, y0 = cx + dx, cy + dy
+                    if not (inside[0] <= x0 and x0 + w <= inside[2] and inside[1] <= y0 and y0 + h <= inside[3]):
+                        continue
+                    if all(free(x, y) for x in range(x0 - 1, x0 + w + 1) for y in range(y0 - 1, y0 + h + 1)):
+                        return x0, y0
+        return None
+    done = []
+    g = spot(ax - 18, ay - 30, 2, 7)                       # the graves: a row of stones on bare earth, flowers on two
+    if g:
+        for k in range(0, 7, 2):
+            m.ground[(g[0], g[1] + k, z)] = 103
+            put(g[0], g[1] + k, z, SF.STONE_BLOCK)
+            if rng.random() < 0.5:
+                put(g[0] + 1, g[1] + k, z, rng.choice(S.FLOWERS))
+        m.sign(g[0] + 1, g[1] + 7, z, "Here lie the last watch of the tower. They held the gate for nine days.")             if free(g[0] + 1, g[1] + 7) else None
+        done.append("graves")
+    c = next((q for q in (spot(ax + 14, ay - 18, 5, 4), spot(ax + 12, ay - 30, 5, 4), spot(ax + 12, ay - 8, 5, 4),
+                          spot(ax - 14, ay - 20, 5, 4)) if q), None)   # the siege cart, by the breach if there is room
+    if c:
+        put(c[0] + 2, c[1] + 1, z, 5543)
+        for k in range(4):
+            x, y = c[0] + rng.randint(0, 4), c[1] + rng.randint(0, 3)
+            if free(x, y):
+                put(x, y, z, rng.choice(SF.CRATES + [2264, 2290]))
+        done.append("cart")
+    f = spot(ax - 16, ay - 10, 5, 4)                        # the burnt-out camp
+    if f:
+        S.patch(m, f[0] + 2, f[1] + 2, 2, 2, z, "dirt", wobble=0.5)
+        put(f[0] + 2, f[1] + 2, z, rng.choice(DG.DEBRIS))
+        for x, y in ((f[0], f[1] + 1), (f[0] + 4, f[1] + 1), (f[0] + 1, f[1] + 3)):
+            if free(x, y):
+                put(x, y, z, rng.choice(SF.STRAW))
+        done.append("camp")
+    return done
+
+
 def build(m):
-    return dict(watchtower=old_watchtower(m), manor_boss=manor_boss_room(m))
+    return dict(watchtower=old_watchtower(m), manor_boss=manor_boss_room(m), courtyard=courtyard(m))
