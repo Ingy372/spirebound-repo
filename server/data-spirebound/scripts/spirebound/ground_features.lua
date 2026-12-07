@@ -290,8 +290,51 @@ local function growSeedling(pos, itemId)
 	end
 	it:remove()
 	local c = F.conf("starter_south", "seedling")
+	-- NF3: at most max_elders alive in the glade; a seedling that would make one more just withers
+	if #monstersIn("starter_south", pos.z, { [c.elder] = true }) >= (c.max_elders or 3) then
+		pos:sendMagicEffect(CONST_ME_POFF)
+		return
+	end
 	pos:sendMagicEffect(CONST_ME_SMALLPLANTS)
-	spawn(c.elder, pos)
+	local m = spawn(c.elder, pos)
+	if m then
+		F.watchElder(m:getId(), c.wither or 600)
+	end
+end
+
+-- NF3: an Elder Sproutling nobody fights withers. "Fought" = it has a target or a player stands within 5 tiles; checked
+-- every 30 seconds, and after `wither` seconds without that it crumbles back into the ground.
+F.elderSeen = F.elderSeen or {} -- creature id -> last time someone was at it
+function F.elderBusy(m)
+	if m:getTarget() then
+		return true
+	end
+	for _, c in ipairs(Game.getSpectators(m:getPosition(), false, true, 5, 5, 5, 5) or {}) do
+		if c:isPlayer() then
+			return true
+		end
+	end
+	return false
+end
+function F.watchElder(cid, wither)
+	F.elderSeen[cid] = now()
+	local function check()
+		local m = Monster(cid)
+		if not m then
+			F.elderSeen[cid] = nil
+			return
+		end
+		if F.elderBusy(m) then
+			F.elderSeen[cid] = now()
+		elseif now() - (F.elderSeen[cid] or now()) >= wither then
+			m:getPosition():sendMagicEffect(CONST_ME_POFF)
+			F.elderSeen[cid] = nil
+			m:remove()
+			return
+		end
+		addEvent(check, 30000)
+	end
+	addEvent(check, 30000)
 end
 
 -- a seedling where a sproutling fell; it grows into an elder unless stamped out
@@ -331,8 +374,14 @@ function deaths.monsterOnDropLoot(monster, corpse)
 	local pos = monster:getPosition()
 	if name == "Sproutling" and SpireRoamers.groundAt(pos) == "starter_south" then
 		local c = F.conf("starter_south", "seedling")
-		if math.random() < c.chance then
-			F.plantSeedling(pos)
+		local owner = Player(corpse:getCorpseOwner())
+		if math.random() < (F.testSeedChance or c.chance) and F.plantSeedling(pos) and owner then
+			-- NF3: the first seedling a character sees comes with a plain word on what to do
+			local k = owner:kv():scoped("spirebound")
+			if not k:get("seedling_told") then
+				k:set("seedling_told", now())
+				owner:sendTextMessage(MESSAGE_EVENT_ADVANCE, "A seedling sprouted where the sproutling fell. Use it to stamp it out within two minutes, or it grows into an Elder Sproutling.")
+			end
 		end
 	end
 	local owner = Player(corpse:getCorpseOwner())

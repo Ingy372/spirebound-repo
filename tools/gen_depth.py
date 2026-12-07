@@ -123,7 +123,10 @@ def dish_desc(d):
 FEATURES = [
     dict(id="starter_west", name="The Ratcatcher's Bell", bell=dict(cooldown=1200, rats=12, monster="Field Rat", seconds=60)),
     dict(id="starter_east", name="The night lilies", lilies=dict(toads=2, monster="Hopper Toad", luck=3)),
-    dict(id="starter_south", name="Seedlings", seedling=dict(chance=0.35, grow=120, elder="Elder Sproutling", item=3737)),
+    dict(id="starter_south", name="Seedlings", seedling=dict(chance=0.35, grow=120, elder="Elder Sproutling", item=3737,
+                                                     # NF3 (lead's call, Jay can veto): at most 3 elders at once; one nobody
+                                                     # fights for 10 minutes withers
+                                                     max_elders=3, wither=600)),
     dict(id="wasp_fields", name="The wasp nests", nests=dict(regrow=600, wasps=3, monster="Meadow Wasp", queen="Nest Queen", honey=2)),
     dict(id="boar_meadow", name="Truffles", truffles=dict(every=20, chance=0.12, root=8, lasts=180, item=6482)),
     dict(id="burrow_hills", name="The mole tunnels", moles=dict(collapse=60, closed=5708)),

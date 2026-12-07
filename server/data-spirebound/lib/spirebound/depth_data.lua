@@ -53,7 +53,7 @@ SpireDepthData.cooking = {
 SpireDepthData.features = {
 	{ id = "starter_west", name = "The Ratcatcher's Bell", bell = { cooldown = 1200, rats = 12, monster = "Field Rat", seconds = 60 } },
 	{ id = "starter_east", name = "The night lilies", lilies = { toads = 2, monster = "Hopper Toad", luck = 3 } },
-	{ id = "starter_south", name = "Seedlings", seedling = { chance = 0.35, grow = 120, elder = "Elder Sproutling", item = 3737 } },
+	{ id = "starter_south", name = "Seedlings", seedling = { chance = 0.35, grow = 120, elder = "Elder Sproutling", item = 3737, max_elders = 3, wither = 600 } },
 	{ id = "wasp_fields", name = "The wasp nests", nests = { regrow = 600, wasps = 3, monster = "Meadow Wasp", queen = "Nest Queen", honey = 2 } },
 	{ id = "boar_meadow", name = "Truffles", truffles = { every = 20, chance = 0.12, root = 8, lasts = 180, item = 6482 } },
 	{ id = "burrow_hills", name = "The mole tunnels", moles = { collapse = 60, closed = 5708 } },
