@@ -38,10 +38,15 @@ function SpireUpgrade.nextLine(view)
 		return "Next: choose " .. table.concat(view.style.options, " or ") .. ". Your class trainer runs the Path Trial for each, then you choose (say calling to them)."
 	end
 	local step = firstUndone(view, true)
+	local t = nextTier(view)
 	if step then
+		-- NF6: a tier Garrick would make right now comes first, then the quest step, in one line
+		if t and t.have >= SpireGearData.SHARDS_PER_TIER and view.level >= SpireGear.levelFor(view.weapon.floor, t.tier) then
+			return string.format("Next: tier %d is ready at Weaponsmith Garrick (%d %s, %d gold); then %s.", t.tier,
+				SpireGearData.SHARDS_PER_TIER, t.names, t.gold, step.where)
+		end
 		return "Next: " .. step.where .. "."
 	end
-	local t = nextTier(view)
 	if t then
 		local need = SpireGearData.SHARDS_PER_TIER - t.have
 		if need <= 0 then

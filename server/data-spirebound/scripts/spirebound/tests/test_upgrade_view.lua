@@ -21,6 +21,16 @@ SpireTest.add("upgrade: a ready story step comes first and says where", function
 	SpireTest.eq(SpireUpgrade.nextLine(v), "Next: hunt Meadow Wolves in Wolf Copse.", "the quest step")
 end)
 
+SpireTest.add("upgrade: a tier ready at Garrick is named first, beside an open quest step (NF6)", function()
+	local v = base({ weapon = weapon(1), shards = { rough = 3, cut = 0, flawless = 0 },
+		steps = { { key = "temper", level = 12, text = "Tempered in the Field", where = "hunt Meadow Wolves in Wolf Copse", done = false } } })
+	local line = SpireUpgrade.nextLine(v)
+	SpireTest.eq(line:find("tier 2 is ready at Weaponsmith Garrick", 1, true) == 7, true, "the ready tier first: " .. line)
+	SpireTest.eq(line:find("then hunt Meadow Wolves in Wolf Copse", 1, true) ~= nil, true, "and the quest step after it: " .. line)
+	v.shards = { rough = 1, cut = 0, flawless = 0 }
+	SpireTest.eq(SpireUpgrade.nextLine(v), "Next: hunt Meadow Wolves in Wolf Copse.", "no ready tier: the quest step alone")
+end)
+
 SpireTest.add("upgrade: with no step ready, the next tier's shards and where they drop", function()
 	local v = base({ weapon = weapon(1), shards = { rough = 1, cut = 0, flawless = 0 } })
 	local line = SpireUpgrade.nextLine(v)
