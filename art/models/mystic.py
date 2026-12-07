@@ -28,6 +28,7 @@ HEAD_PARTS = ["skin", "hair", "strand", "eye", "brow", "nose"]
 LEG_PARTS = ["boot_a", "boot_b", "sole"]
 # a floor-length robe hides the legs: only the sandals show; a face turned away shows one eye pixel
 CHECK = {"size": (0.85, 1.55), "head": 0.08, "legs_side": 0.0, "legs_updown": 0.0, "eye": 1}
+PERSON_CHECK = {"motion_report_only": True}   # a robe moves as one bell: its walk number is reported only (OA2)
 
 PARTS = H.PARTS + ["robe", "over", "leaf", "rib", "bead", "staff", "bud", "circlet"]
 PIXEL_RULES = H.pixel_rules(
@@ -39,8 +40,9 @@ PIXEL_RULES = H.pixel_rules(
     no_outline=["bud"],
 )
 
-SPEC = H.spec(robe=("robe", "over", 0.105), torso_r=(0.094, 0.142, 0.182), arm_r=0.050, leg_r=0.044, stride=0.10, lift=0.045, bob=0.012,
-              arm_swing=0.08, strands=(-1.2, -0.1, 1.0))
+SPEC = H.spec(robe=("robe", "over", 0.105), torso_r=(0.094, 0.142, 0.182), arm_r=0.050, leg_r=0.044, stride=0.13, stride_shift=0.05, robe_follow=0.35,
+              lift=0.055, bob=0.046, arm_swing=0.24, elbow_bend=0.06, sway=0.012,   # the walk (OA2); cream shins stay hidden
+              strands=(-1.2, -0.1, 1.0))
 BEADS = 7
 BRAID_N = 6
 
@@ -68,7 +70,7 @@ def build(model_cls, facing):
 
 
 def _staff_hand(sh, a, walking):
-    swing = 0.04 * math.sin(a) if walking else 0.0
+    swing = 0.03 * math.sin(a) if walking else 0.0      # the staff rocks a pixel with the step, never travels (OA2)
     return sh + Vector((0.110 + swing, -0.060, -0.230))
 
 
@@ -78,7 +80,7 @@ def pose(m, t):
     sway = 0.05 * math.sin(a) if walking else 0.0
     m.objects["fringe"].location = head + Vector((0.050, 0, 0.114))
     m.objects["backhair"].location = head + Vector((-0.100, 0, -0.050))
-    swing = 0.040 * math.sin(a) if walking else 0.0
+    swing = 0.060 * math.sin(p["lagged"]) if walking else 0.0      # the braid swings a frame behind (OA2)
     pts = [head + Vector((-0.120 - 0.020 * math.sin(i * 0.6), swing * i / 5, -0.110 - 0.075 * i)) for i in range(BRAID_N)]
     m.set_tube("braid", [tuple(q) for q in pts], [0.036 - 0.004 * i for i in range(BRAID_N)])
     H.frustum(m, "circlet", head + Vector((-0.010, 0, 0.060)), (0.122, 0.118), 0.022, (0, -0.25, 0))
@@ -90,7 +92,7 @@ def pose(m, t):
         o.location = Vector((x * (1 + step), 0, 0.640)) + up
     m.objects["mantle"].location = Vector((0.0, 0, 0.848)) + up
     # two leaves fanning out and up from each shoulder
-    flutter = 0.10 * math.sin(2 * a) if walking else 0.0
+    flutter = 0.16 * math.sin(2 * p["lagged"]) if walking else 0.0   # the shoulder leaves flutter a frame late (OA2)
     for sign, k in ((1, "l"), (-1, "r")):
         sh = p[f"shoulder_{k}"]
         for j, (yaw, roll, dx) in enumerate(((1.25, 0.45, 0.030), (1.85, 0.30, -0.040))):

@@ -39,6 +39,15 @@ LIMITS = {
     "walk": 0.06,              # share of pixels that change between neighbouring walk frames
     "grass": 0.60,             # share of the sprite whose colour is clearly unlike the grass it walks on
 }
+# People measured against Tibia's own knight, hunter, mage and druid (docs/reviews/class-outfits-art-review-2026-12-06.md).
+# A model opts in with PERSON_CHECK = {...} (literal, may be {}; {"motion_report_only": True} for robes, which move as
+# one bell and read better at 40-50% than flung to 60%). Only the walk is enforced: Jay judged the approved
+# designs stronger than a version shrunk and flattened to Tibia's numbers (2026-12-06: "The original design of what we
+# had is still stronger ... it's lost a lot of detail"), so size, width, outline and colour are reported, never failed.
+PERSON = {
+    "motion": (0.55, 0.65),    # share of the figure that visibly changes between walk frames facing S and E (Tibia 59-64%)
+    "motion_nw": (0.50, 0.65), # ...facing N and W: Tibia's own move less there (52-61%)
+}
 LEG_PARTS = {"leg_near", "leg_far", "paw_near", "paw_far", "leg", "foot", "claw"}
 HEAD_PARTS = {"head", "snout", "nose", "beak"}
 # A model file may set LEG_PARTS / HEAD_PARTS (lists of its own part names) when its parts are named differently;
@@ -49,7 +58,7 @@ def model_attrs(name):
     """Read SIGNATURE / CHECK from the model file without importing Blender."""
     src = (ROOT / "art" / "models" / f"{name}.py").read_text(encoding="utf-8")
     out = {}
-    for key in ("SIGNATURE", "CHECK", "LEG_PARTS", "HEAD_PARTS"):
+    for key in ("SIGNATURE", "CHECK", "LEG_PARTS", "HEAD_PARTS", "PERSON_CHECK"):
         for line in src.splitlines():
             if line.startswith(f"{key} ="):
                 out[key] = eval(line.split("=", 1)[1].split("#")[0].strip())   # noqa: S307 (our own file)
@@ -58,6 +67,32 @@ def model_attrs(name):
 
 def lum(rgb):
     return 0.299 * rgb[..., 0] + 0.587 * rgb[..., 1] + 0.114 * rgb[..., 2]
+
+
+def person_stats(fr):
+    """The review's measurements of a person, from frames {(dir, frame): RGBA array} (ours or Tibia's)."""
+    a = {d: fr[d, 0][..., 3] > 0 for d in "NESW"}
+    width = lambda m: int(np.ptp(np.nonzero(m.any(0))[0]) + 1)
+    out = {"cover": int(a["S"].sum()), "width": max(width(a[d]) for d in "NESW"), "width_S": width(a["S"])}
+    sats, edges = [], []
+    for d in "NESW":
+        px = fr[d, 0][..., :3][a[d]].astype(float)
+        lit = px[lum(px) > 50] / 255
+        mx = lit.max(1)
+        sats.append(float(np.mean((mx - lit.min(1)) / np.maximum(mx, 1e-6))))
+        pad = np.pad(a[d], 1)
+        edge = a[d] & ~(pad[:-2, 1:-1] & pad[2:, 1:-1] & pad[1:-1, :-2] & pad[1:-1, 2:])
+        edges.append(float((lum(fr[d, 0][..., :3].astype(float))[edge] < 60).mean()))
+    out["colour"], out["outline"] = float(np.mean(sats)), float(np.mean(edges))
+    for d in "NESW":                       # visibly changed: colour moved more than 40 or the pixel came or went
+        ch = []
+        for f in range(1, 9):
+            x, y = fr[d, f].astype(float), fr[d, f % 8 + 1].astype(float)
+            fx, fy = x[..., 3] > 0, y[..., 3] > 0
+            moved = (np.sqrt(((x[..., :3] - y[..., :3]) ** 2).sum(-1)) > 40) & fx & fy
+            ch.append(float(((fx ^ fy) | moved).sum() / max((fx | fy).sum(), 1)))
+        out[f"motion_{d}"] = float(np.mean(ch))
+    return out
 
 
 def main(name):
@@ -153,6 +188,21 @@ def main(name):
             ch.append((np.any(a != b, axis=-1) & filled).sum() / max(filled.sum(), 1))
         report(min(ch) >= lim["walk"], f"walk moves, facing {d}", f"least change {min(ch):.0%} per frame",
                "bigger stride/lift, more body bob, or moving extras (crest, tail, ears)")
+
+    # 8. people (PERSON_CHECK in the model): the review's numbers beside Tibia's, and the walk
+    if "PERSON_CHECK" in attrs:
+        pl = {**PERSON, **attrs["PERSON_CHECK"]}
+        st = person_stats(fr)
+        print(f"  info  size facing south {st['cover']} px (Tibia 598-638), width {st['width']} (33-36), "
+              f"outline {st['outline']:.0%} (98-100%), colour {st['colour']:.2f} (0.49-0.90): reported only")
+        if pl.get("motion_report_only"):          # a clean, readable step beats a high number (lead session, OA2)
+            print("  info  walk motion " + ", ".join(f"{d} {st[f'motion_{d}']:.0%}" for d in "NESW")
+                  + " (Tibia 52-64%): reported only, information not a target")
+        for d in ("" if pl.get("motion_report_only") else "NESW"):
+            lo, hi = pl["motion" if d in "SE" else "motion_nw"]
+            m = st[f"motion_{d}"]
+            report(lo <= m <= hi, f"walk motion facing {d} ({lo:.0%}-{hi:.0%})", f"{m:.0%} changes per frame",
+                   "too little: longer stride, more lift and arm swing, 1-px bob, lagging cloak/hair; too much: less")
 
     bad = results.count(False)
     print(f"{name}: {'ALL PASS' if not bad else str(bad) + ' FAILED'} ({len(results)} checks)")

@@ -27,7 +27,8 @@ CANVAS_OFFSET = H.CANVAS_OFFSET
 SIGNATURE = ["pauldron", "tabard"]
 HEAD_PARTS = ["skin", "hair", "strand", "eye", "brow", "nose"]
 LEG_PARTS = ["leg_a", "leg_b", "boot_a", "boot_b", "knee"]
-CHECK = {"size": (0.85, 1.45), "head": 0.08, "legs_side": 0.05, "eye": 1}   # gear adds to the measured size; a face turned away shows one eye pixel
+CHECK = {"size": (0.85, 1.45), "head": 0.08, "legs_side": 0.05, "eye": 1}
+PERSON_CHECK = {"motion_report_only": True}   # walk motion is information, not a target (lead session, OA2)   # gear adds to the measured size; a face turned away shows one eye pixel
 
 PARTS = H.PARTS + ["tabard", "trim", "cape", "pauldron", "gorget", "knee", "shield", "rim", "blade", "hilt"]
 PIXEL_RULES = H.pixel_rules(
@@ -39,7 +40,8 @@ PIXEL_RULES = H.pixel_rules(
 )
 
 SPEC = H.spec(torso_r=(0.108, 0.160, 0.188), arm_r=0.050, leg_r=0.054, shoulder_y=0.168,
-              stride=0.12, lift=0.055, bob=0.018, strands=(-1.2, -0.2, 0.9))
+              stride=0.18, stride_shift=0.06, lift=0.065, bob=0.042, arm_swing=0.22, elbow_bend=0.05, sway=0.012,   # the walk (OA2)
+              strands=(-1.2, -0.2, 0.9))
 
 
 def build(model_cls, facing):
@@ -67,12 +69,14 @@ def build(model_cls, facing):
 
 
 def _shield_hand(sh, a, walking):
-    return sh + Vector((0.115, 0.045, -0.250))
+    if not walking:
+        return sh + Vector((0.115, 0.045, -0.250))
+    return sh + Vector((0.115 + 0.012 * math.sin(a + math.pi), 0.045, -0.250 + 0.008 * abs(math.sin(a))))   # rocks a pixel, never travels
 
 
 def _sword_hand(sh, a, walking):
-    swing = 0.09 * math.sin(a) if walking else 0.0
-    return sh + Vector((swing + 0.040, -0.040, -0.315))
+    swing = 0.07 * math.sin(a) if walking else 0.0      # the sword rocks with the step, kept on the hand's path (OA2)
+    return sh + Vector((swing + 0.040, -0.040, -0.315 + (0.012 * abs(math.sin(a)) if walking else 0.0)))
 
 
 def pose(m, t):
@@ -80,7 +84,7 @@ def pose(m, t):
     up, head, a, walking = p["up"], p["head"], p["a"], p["walking"]
     m.objects["fringe"].location = head + Vector((0.050, 0, 0.116))
     m.objects["tuft"].location = head + Vector((0.030, 0.034, 0.128))
-    m.objects["nape"].location = head + Vector((-0.085, 0, -0.030))
+    m.objects["nape"].location = head + Vector((-0.085, 0.020 * math.sin(p["lagged"]) if walking else 0.0, -0.030))
     flap = 0.26 * abs(math.sin(a)) if walking else 0.0     # the tabard is pushed out by whichever leg is forward,
                                                            # so a knee never pokes through the cloth
     for side, x in (("f", 0.100), ("b", -0.100)):
@@ -93,7 +97,8 @@ def pose(m, t):
     m.objects["emblem"].location = Vector((0.110, 0, 0.730)) + up
     cape = m.objects["cape"]
     cape.rotation_mode = "XYZ"
-    cape.rotation_euler = Euler((0.0, 0.20 + (0.08 * abs(math.sin(a)) if walking else 0.0), 0.0))
+    al = p["lagged"]                                    # the cape follows a frame late and swings side to side (OA2)
+    cape.rotation_euler = Euler((0.20 * math.sin(al) if walking else 0.0, 0.20 + (0.20 * abs(math.sin(al)) if walking else 0.0), 0.0))
     cape.location = Vector((-0.135, 0, 0.690)) + up
     m.objects["gorget"].location = Vector((0.010, 0, 0.858)) + up
     for sign, k in ((1, "l"), (-1, "r")):

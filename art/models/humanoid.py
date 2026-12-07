@@ -40,6 +40,19 @@ DEFAULTS = {
     # Robes: None, or (cloth part, hem part, hem radius). The robe is cloth draped over EACH leg from the waist to
     # the ankle, so it swings with the stride like Tibia's robed outfits. Never a rigid cone the legs walk through.
     "robe": None,
+    # The walk (roadmap OA2). None of these touch the standing frame (t = None), so an approved figure stands exactly
+    # as approved: elbow_bend lifts the hand on the swing so it shows, sway shifts the weight sideways (keep it tiny:
+    # facing east or west it shows as the body jumping), lag is how late cloaks, hair and hanging gear follow
+    # (p["lagged"] in an outfit's pose), and knee_show draws the stepping shin under a robe while that foot is lifted.
+    "elbow_bend": 0.0, "sway": 0.0, "lag": 0.7854, "knee_show": 0.0,
+    # stride_shift moves the whole step backward: the front foot reaches no further than stride - stride_shift (the
+    # figure already touches the canvas's right and bottom edges, so a longer step forward would be cut off there),
+    # while the back foot swings further into the free space up and left
+    "stride_shift": 0.0,
+    # robe_follow: how far each half of a robe follows its own foot while walking (1.0 = the old drape, which splits
+    # into two lobes on a long step). A robe moves as ONE bell (lead session, OA2): about 0.2, so the hem shifts a pixel
+    # or two and the front edge lifts over the stepping foot while the silhouette above the knee barely changes
+    "robe_follow": 1.0,
 }
 
 
@@ -161,9 +174,19 @@ def pose(m, t, hands=None):
     hands = hands or {}
     a = 0.0 if t is None else 2 * math.pi * t
     walking = t is not None
-    up = Vector((0, 0, s["bob"] * (0.5 + 0.5 * math.cos(2 * a)) if walking else 0.0))
+    up = Vector((0, s["sway"] * math.sin(a) if walking else 0.0,
+                 s["bob"] * (0.5 + 0.5 * math.cos(2 * a)) if walking else 0.0))
     twist = 0.10 * math.sin(a) if walking else 0.0         # shoulders turn a little against the legs
-    out = {"a": a, "walking": walking, "up": up}
+    out = {"a": a, "walking": walking, "up": up, "lagged": a - s["lag"]}
+    # which way the step is shifted: always toward the canvas's free top-left (backward facing E or S, forward facing
+    # N or W), read from the rig's "Facing" empty that render_creature.py turns for each direction
+    shift_sign = 1.0
+    o = m.facing
+    while o is not None and not o.name.startswith("Facing"):
+        o = o.parent
+    if o is not None:
+        z = o.rotation_euler.z
+        shift_sign = 1.0 if math.cos(z) - math.sin(z) > 0 else -1.0
     torso = Vector((0, 0, s["torso_z"])) + up
     m.objects["torso"].location = torso
     m.objects["torso"].rotation_mode = "XYZ"
@@ -190,18 +213,26 @@ def pose(m, t, hands=None):
         m.set_tube(f"strand{i}", [tuple(p) for p in pts], [0.0050] * 5)
     out.update(torso=torso, head=head, cap=cap)
     # legs
+    mean_fx = 0.0                                          # the middle of the two feet, for a robe that moves as a bell
+    if walking:
+        mean_fx = (_foot(s, t, 0.0)[0] + _foot(s, t, 0.5)[0]) / 2 - s["stride_shift"] * shift_sign
     for sign, k, phase in ((1, "l", 0.0), (-1, "r", 0.5)):
         hip = Vector((0.0, s["hip_y"] * sign, s["hip_z"])) + up
         fx, fz = _foot(s, t, phase)
+        if walking:
+            fx -= s["stride_shift"] * shift_sign
         ankle = Vector((fx, s["hip_y"] * sign * 1.12, 0.058 + fz))
         knee, ankle = two_bone(hip, ankle, s["thigh"], s["shin"], Vector((1, 0, 0)))
         hide = 0.02 if s["robe"] else 1.0                  # under a robe the legs are not drawn at all
+        if s["robe"] and walking and s["knee_show"] and fz > 0.25 * s["lift"]:
+            hide = s["knee_show"]                          # ...except the stepping shin, as the hem swings open
         m.put_segment(f"thigh_{k}", hip, knee, s["leg_r"] * 1.08 * hide)
         m.put_segment(f"shin_{k}", knee, ankle, s["leg_r"] * 0.88 * hide)
         if s["robe"]:
             r = s["robe"][2]
             waist = Vector((0.0, s["hip_y"] * sign * 0.55, s["belt_z"] + 0.02)) + up
-            low = Vector((ankle.x * 1.10, ankle.y * 1.25, 0.075 + fz * 0.5))      # the hem follows the foot
+            rf = s["robe_follow"] if walking else 1.0
+            low = Vector(((mean_fx + (ankle.x - mean_fx) * rf) * 1.10, ankle.y * 1.25, 0.075 + fz * 0.5 * rf))   # the hem follows the foot
             m.put_segment(f"drape_{k}", low, waist, r, r * 1.05)
             m.put_segment(f"hem_{k}", low, low + (waist - low).normalized() * 0.040, r * 1.06, r * 1.11)
         m.put_segment(f"bootleg_{k}", ankle, ankle + Vector((0, 0, s["boot_h"])), s["boot_r"] * hide)
@@ -216,7 +247,7 @@ def pose(m, t, hands=None):
             hand = hands[k](sh, a, walking)
         else:
             swing = s["arm_swing"] * math.sin(a + math.pi * 2 * phase) if walking else 0.0
-            hand = sh + Vector((swing + 0.020, 0.036 * sign, -0.335 + 0.03 * abs(swing) / max(s["arm_swing"], 1e-3)))
+            hand = sh + Vector((swing + 0.020, 0.036 * sign, -0.335 + (0.03 + s["elbow_bend"]) * abs(swing) / max(s["arm_swing"], 1e-3)))
         elbow, hand = two_bone(sh, hand, s["upper_arm"], s["forearm"], Vector((-1, -0.3 * sign, 0)))
         m.put_segment(f"upper_{k}", sh, elbow, s["arm_r"] * 1.10)
         m.put_segment(f"fore_{k}", elbow, hand, s["arm_r"] * 0.90)

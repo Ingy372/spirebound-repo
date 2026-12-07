@@ -53,6 +53,23 @@ Worked examples: `art/models/vanguard.py`, `ranger.py`, `arcanist.py`, `mystic.p
 | O23 | **No bald crowns, no hair balls.** From above the crown is most of the head: bare skin there reads as a pink egg, and big round hair tufts read as a ball that hides the face. Use cropped hair with strand lines, a cap smaller than the head, or a hood set back. | Quartermaster, Runewright, Alchemist first renders |
 | O23 | **A boss's big weapon never crosses the face from any side.** Keep a great axe's head at shoulder height, out and a little behind the hand, and turn its blades about 55-60 degrees toward the front so the flats read facing south as well as east/west. Horns on a closed helm start high and back, or the near horn covers the visor in profile. | Axe-Lord (eyes hidden facing west until both moved) |
 
+## The walk (roadmap OA2, 2026-12-06)
+
+Jay's bar: "not just the outfit, the animations for it too". Tibia's own people change 59-64% of the figure between
+walk frames facing south and east; the first class outfits changed 29-43%. A first rebuild also shrank the figures to
+Tibia's size and flattened their tones, and Jay rejected it: "The original design of what we had is still stronger
+... it's lost a lot of detail." So the walk is improved on the approved designs, never by redrawing them.
+
+| # | Rule | How it is enforced |
+|---|---|---|
+| W1 | **The standing frame never changes.** Every walk setting acts only while walking (`t` is not None), so an approved figure stands exactly as approved. After a walk change, compare every `<dir>_0` frame with git: pixel-identical. | compare with `git show HEAD:art/output/<name>/frames/<dir>_0.png` |
+| W2 | **No detail lost in any walk frame.** Emblems, trim, hems, plates, leaves, the scalloped hem and the long sword stay as drawn; only the pose moves. | look at the walk sheet beside the old walk |
+| W3 | **A real step without leaving the canvas.** Figures already touch the canvas's right and bottom edges, so a longer step forward is cut off there. Lengthen the step backward instead (`stride_shift`, the step moves toward the free top-left in every direction): the front foot reaches no further than in the approved walk. Count the pixels on the last row and column of each walk frame: no more than the approved walk's. | edge count, walk sheet |
+| W4 | **Arms swing; gear rocks, never travels.** `arm_swing` about 0.20-0.30 with `elbow_bend` 0.05-0.07 on a free arm; a hand that holds a shield, sword, bow or staff moves one or two pixels with the step and stays on the hand's path (lead session: a shield swinging out "reads as coming loose from the arm"). `bob` 0.040-0.052 (about one pixel), `sway` 0.010-0.014. Watch the back leg too: a long backward step with a high lift raises the knee beside the shield and reads as loose gear. | look at the S walk |
+| W5 | **Cloaks, hair, hoods, braids, quivers, collars and leaves follow one frame late** (`p["lagged"]` in the outfit's pose), by a pixel or two. | look at the GIFs |
+| W6 | **A robe moves as ONE bell** (`robe_follow` about 0.35; 1.0 is the old drape that splits into two lobes on a long step and "looks like it is breaking apart"). The hem shifts a pixel or two, the shoe tip peeks out over the stepping foot, the silhouette above the knee barely changes, and the scalloped hem stays one continuous line in every frame. Under a robe keep the step short (`stride` about 0.13) and the shins hidden (`knee_show` 0). | look at the S and E walks |
+| W7 | **The motion number is information, not a target.** Tibia's own people change 52-64% between frames; a robed class at 40-50% with a clean, readable step is better than 60% with a broken outline. `PERSON_CHECK = {"motion_report_only": True}` reports it; leave the flag out to enforce 55-65% (S, E) and 50-65% (N, W). | checker info line |
+
 ## Addons: base, addon 1, addon 2 (Jay, 2026-11-25)
 
 Jay: "tibia has the base outfit, addon 1 and addon 2. Not every outfit needs one, but it'll give us more content for

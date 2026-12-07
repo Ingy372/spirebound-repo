@@ -28,6 +28,7 @@ HEAD_PARTS = ["skin", "hair", "strand", "eye", "brow", "nose"]
 LEG_PARTS = ["boot_a", "boot_b", "sole"]
 # a floor-length robe hides the legs: only the shoes show; a face turned away shows one eye pixel
 CHECK = {"size": (0.85, 1.45), "head": 0.08, "legs_side": 0.0, "legs_updown": 0.0, "eye": 1}
+PERSON_CHECK = {"motion_report_only": True}   # a robe moves as one bell: its walk number is reported only (OA2)
 
 PARTS = H.PARTS + ["robe", "trim", "collar", "rune", "ember"]
 PIXEL_RULES = H.pixel_rules(
@@ -39,8 +40,9 @@ PIXEL_RULES = H.pixel_rules(
     no_outline=["ember"],
 )
 
-SPEC = H.spec(robe=("robe", "trim", 0.105), torso_r=(0.096, 0.146, 0.182), arm_r=0.054, leg_r=0.044, stride=0.10, lift=0.045, bob=0.012,
-              arm_swing=0.08, strands=(-1.3, -0.3, 0.8))
+SPEC = H.spec(robe=("robe", "trim", 0.105), torso_r=(0.096, 0.146, 0.182), arm_r=0.054, leg_r=0.044, stride=0.13, stride_shift=0.05, lift=0.070, robe_follow=0.35, bob=0.046,
+              arm_swing=0.24, elbow_bend=0.06, sway=0.012,   # the walk (OA2): only the shoe tip shows under the hem
+              strands=(-1.3, -0.3, 0.8))
 
 
 def build(model_cls, facing):
@@ -60,7 +62,9 @@ def build(model_cls, facing):
 
 
 def _cast_hand(sh, a, walking):
-    return sh + Vector((0.170, -0.050, -0.130 + (0.012 * math.sin(2 * a) if walking else 0.0)))
+    if not walking:
+        return sh + Vector((0.170, -0.050, -0.130))
+    return sh + Vector((0.170 + 0.025 * math.sin(a), -0.050, -0.130 + 0.012 * math.sin(2 * a)))   # rocks a pixel with the step (OA2)
 
 
 def pose(m, t):
@@ -68,7 +72,9 @@ def pose(m, t):
     up, head, a, walking = p["up"], p["head"], p["a"], p["walking"]
     sway = 0.05 * math.sin(a) if walking else 0.0
     m.objects["fringe"].location = head + Vector((0.050, 0, 0.114))
-    m.objects["backhair"].location = head + Vector((-0.105, 0, -0.110))
+    al = p["lagged"]                                       # long hair swings a frame behind the body (OA2)
+    m.objects["backhair"].location = head + Vector((-0.105 - (0.030 * abs(math.sin(al)) if walking else 0.0),
+                                                    0.050 * math.sin(al) if walking else 0.0, -0.110))
     for sign, k in ((1, "l"), (-1, "r")):
         m.objects[f"lock_{k}"].location = head + Vector((0.010, 0.104 * sign, -0.060))
         elbow, d = p[f"elbow_{k}"], p[f"arm_dir_{k}"]
@@ -79,8 +85,8 @@ def pose(m, t):
     m.objects["seam"].rotation_mode = "XYZ"
     m.objects["seam"].rotation_euler = Euler((0, 0.0, 0))
     # a tall collar standing BEHIND the head (tilted well back, so it never rings the face)
-    tilt = -0.55
-    base = Vector((-0.060, 0, 0.850)) + up
+    tilt = -0.55 - (0.14 * abs(math.sin(al)) if walking else 0.0)     # the stiff collar nods a frame late (OA2)
+    base = Vector((-0.060, 0.012 * math.sin(al) if walking else 0.0, 0.850)) + up
     H.frustum(m, "collar", base, (0.070, 0.105), 0.170, (0, tilt, 0))
     # gold piping along the back half of the collar's top edge (a line, not a disc)
     pts = []
@@ -91,7 +97,7 @@ def pose(m, t):
         pts.append(tuple(base + v))
     m.set_tube("collar_edge", pts, [0.010] * 7)
     hand = p["hand_r"]
-    flick = 0.012 * math.sin(4 * a) if walking else 0.0
+    flick = 0.040 * math.sin(4 * a) if walking else 0.0
     m.objects["ember"].location = hand + Vector((0.020, 0, 0.075))
     m.put_segment("flame", hand + Vector((0.020, 0, 0.095)), hand + Vector((0.020 + flick, flick, 0.200)), 0.030)
 
