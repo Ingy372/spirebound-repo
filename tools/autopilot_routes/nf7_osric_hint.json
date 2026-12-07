@@ -1,0 +1,38 @@
+{
+ "name": "nf7_osric_hint",
+ "about": "NF7 (2026-12-07): a player carrying rat tails who asks Merchant Wenna for a trade is sent to Trader Osric (log line 'npc Merchant Wenna: I don't buy what monsters drop...').",
+ "character": "Pilot Ranger",
+ "timeout": 120,
+ "noSpells": true,
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot give 9668, 5"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1212,
+    1291,
+    7
+   ],
+   "note": "beside Merchant Wenna"
+  },
+  {
+   "do": "npc",
+   "text": "hi wenna"
+  },
+  {
+   "do": "npc",
+   "text": "trade"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "nf7_hint"
+  }
+ ]
+}
