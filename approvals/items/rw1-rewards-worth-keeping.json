@@ -1,0 +1,12 @@
+{
+  "id": "rw1-rewards-worth-keeping",
+  "title": "Rewards worth keeping on Floor 1 (armour drops, boss rewards, quest keepsakes)",
+  "kind": "design",
+  "date": "2026-12-07",
+  "status": "fyi",
+  "ask": "Built tonight on my calls; veto anything you dislike. Monsters drop ordinary Tibia armour by level band (noble armor at most; golden, crown, knight and magic plate stay on later floors). The Gate Hound and the Axe-Lord drop their own trophy, story keepsake and aura, with a limit on bad luck; the Axe-Lord also drops a shield as strong as the floor's best. Every quest that paid only gold now gives something to keep. Full list: docs/superpowers/specs/2026-12-07-rewards-worth-keeping-design.md",
+  "recommend": "Keep as built; the icons come for your approval once drawn (RW2).",
+  "old": [],
+  "new": [],
+  "pictures": []
+}
