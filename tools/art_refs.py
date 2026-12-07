@@ -169,6 +169,9 @@ LOOKALIKES = {
     "bramblejaw": [(380, "Boar")],
     "wolf_companion": [(27, "Wolf")],
     "drain_matron": [(222, "Toad"), (412, "Bog Frog")],
+    # N6 money monsters (2026-12-06): the Sealed Cut's boss and the oldest shardling
+    "the_unfinished": [(55, "Behemoth"), (67, "Stone Golem")],
+    "glasswing": [(294, "Wisp"), (263, "Crystal Spider")],
 }
 
 

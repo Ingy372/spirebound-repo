@@ -1,0 +1,135 @@
+{
+ "name": "glasswing",
+ "parts": [
+  "none",
+  "core",
+  "glow",
+  "body",
+  "crown",
+  "wing",
+  "wing2",
+  "rim",
+  "vein",
+  "tail",
+  "chip",
+  "eye"
+ ],
+ "palette": "glasswing",
+ "walk_frames": 8,
+ "order": [
+  "N",
+  "E",
+  "S",
+  "W"
+ ],
+ "supersample": 4,
+ "view_tiles": 4.0,
+ "y_stretch": 1.5798989873223328,
+ "world_linear": [
+  [
+   1.0,
+   0.0,
+   -0.3
+  ],
+  [
+   0.0,
+   1.5798989873223328,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "depth_range": 3.0,
+ "rules": {
+  "weight": {
+   "core": 4.0,
+   "glow": 1.2,
+   "eye": 9.0,
+   "chip": 3.0,
+   "vein": 3.0,
+   "rim": 2.6,
+   "crown": 2.0,
+   "tail": 1.8,
+   "body": 1.6,
+   "wing": 1.0,
+   "wing2": 1.0
+  },
+  "thin": {
+   "core": 3,
+   "eye": 2,
+   "chip": 2,
+   "vein": 2,
+   "rim": 2,
+   "crown": 2,
+   "tail": 2
+  },
+  "soft": [
+   [
+    "core",
+    "glow"
+   ],
+   [
+    "wing",
+    "vein"
+   ],
+   [
+    "wing2",
+    "vein"
+   ]
+  ],
+  "no_outline": [],
+  "fur": [],
+  "texture": {
+   "body": [
+    0.45,
+    0.0
+   ],
+   "wing": [
+    0.3,
+    0.0
+   ],
+   "wing2": [
+    0.3,
+    0.0
+   ],
+   "crown": [
+    0.4,
+    0.0
+   ],
+   "tail": [
+    0.4,
+    0.0
+   ]
+  },
+  "bands": [
+   0.34,
+   0.45,
+   0.55,
+   0.64,
+   0.73,
+   0.82,
+   0.9
+  ],
+  "selout": [
+   "body",
+   "crown",
+   "tail"
+  ]
+ },
+ "ref": "look_294.png",
+ "canvas_offset": [
+  0,
+  0
+ ],
+ "placed": [
+  0,
+  0
+ ],
+ "auto_place": [
+  1,
+  1
+ ]
+}
