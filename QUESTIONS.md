@@ -8,12 +8,6 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
-### Q138. More room on Floor 1 for a launch evening: widen the grounds? (2026-12-06, roadmap 10.4)
-The level 17-30 grounds are about 30 monsters short of holding a launch crowd, and the danger limits mean more monsters need more ground, not denser packs. This is about room to play, not looks (your Q93 answer on looks stands).
-- **My recommendation:** widen the five tight grounds (Thornsnap Hollow, the Bandit Road, the Old Quarry, Smugglers' Ridge, the Fallen Bastion) by about a third each, keeping their gates quiet. Since their edges get redrawn anyway, the new edges wander a little at no extra cost. No new area.
-- Assumed until you answer: widen the five grounds.
-- Jay's answer:
-
 ### Q122. Should the rare roamers and named ground monsters be on the wiki? (2026-11-29)
 The wiki hides every monster that is never placed on the map by itself: the rare roamers (Pale Stag, Goldback Toad, Glasswing, Elder Sproutling, Frenzied Boar, Nest Queen) and some named monsters that appear through scripts (Bandit Lieutenant, Deadeye Sorrel, Ironpurse, The Paymaster, Hollowfang, Briar Mother, Drowned Warden, The Page-Thief). They aren't secrets in the secret system, but you asked me to hide anything that looks like one, and veterans may enjoy discovering them.
 - **Recommendation:** keep them hidden for launch (finding them is part of the fun; the Info Broker can sell where they roam later). Name any you want shown and I add them to the wiki's reveal list.
@@ -210,6 +204,11 @@ Outside the PvP zones and boss rooms: nobody can attack a player below level 50;
 ---
 
 ## Answered
+
+### Q138. More room on Floor 1 for a launch evening: widen the grounds? (2026-12-06, roadmap 10.4)
+The level 17-30 grounds are about 30 monsters short of holding a launch crowd, and the danger limits mean more monsters need more ground, not denser packs. This is about room to play, not looks (your Q93 answer on looks stands).
+- **My recommendation:** widen the five tight grounds (Thornsnap Hollow, the Bandit Road, the Old Quarry, Smugglers' Ridge, the Fallen Bastion) by about a third each, keeping their gates quiet. Since their edges get redrawn anyway, the new edges wander a little at no extra cost. No new area.
+- **Jay's answer (2026-12-06):** "yes widen the five grounds"
 
 ### Q137. Weapon qualities: smaller calls I made while building them (2026-12-06)
 Building your qualities (QA5) needed a few more numbers. All are mine to change if you disagree:
