@@ -24,6 +24,9 @@ local function creatureSayCallback(npc, player, type, msg)
 	if not npcHandler:checkInteraction(npc, player) then
 		return false
 	end
+	if SpireCompany and SpireCompany.npcTalk(npc, npcHandler, player, msg, npcName) then
+		return true -- the Company Board (finding a group)
+	end
 	if SpireHunt and MsgContains(msg, "hunt") then
 		npcHandler:say(SpireHunt.advice(player:getLevel()), npc, player)
 		return true

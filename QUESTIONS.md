@@ -8,6 +8,13 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q144. The Company Board: may anyone join a listed group straight away? (2026-12-07, Floor 1 review gap 3)
+Floor 1 now has a Company Board (the notice board at the Stair Camp, `!company`, or the Journal): climbers list themselves for the Gate Hound, the Axe-Lord, the Stair Key's Stonehorn Ram, the Lost Patrol, the Old Watchtower, a party cave or hunting together, with a short note from a fixed list, and others press Join. When enough wait for one fight, the Arbiter tells Floor 1 climbers of a fitting level.
+- **Recommendation:** Join puts you straight into that group's party (listing yourself is the invitation), and the leader can remove anyone. If unwanted joiners become a problem in playtests, I add an "ask me first" choice to the listing.
+- **Other ways:** every Join asks the leader first (one more click for them, slower groups).
+- **Assumed until you answer:** straight in, as built.
+- **Jay's answer:**
+
 ### Q143. Sword skills never change between level 1 and 35: open the fourth skill on Floor 1? (2026-12-07, Floor 1 review gap 10)
 Every weapon family has 6 sword skills: 3 from the start, then one each at levels 60, 100 and 150. Floor 1 ends at level 35, so a player fights with the same three skills for the whole floor, about 10 to 14 real hours; only spells change. The level gates are written as Claude's call, but the skills are your system, so I have not changed them.
 - **Recommendation:** open the fourth skill of each family at **level 30, through a short trial with the class trainer after the Axe-Lord's story chapter** (a skill you earn, not one that just appears), and move the fifth and sixth to **60 and 100**, so each of the first floors brings one new skill. What it takes: change three numbers in the skill list, add one quest step to the class trainer, and rerun the balance check. The fourth skill hits about a quarter harder than the first three, so Floor 1's last band would go about 10% faster; I would add that much to the band's experience need, so the planned hours stay the same.

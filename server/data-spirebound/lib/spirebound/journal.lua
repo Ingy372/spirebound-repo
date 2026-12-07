@@ -106,7 +106,14 @@ function SpireJournal.quests(player)
 		local camp = SpireCamp.lines(player)
 		add(table.remove(camp, 1), camp)
 	end
-	add("Bring a group", SpireJournal.GROUP_LINES) -- review A5-1: say plainly where a party is needed
+	local group = {}
+	for _, l in ipairs(SpireJournal.GROUP_LINES) do
+		table.insert(group, l)
+	end
+	for _, l in ipairs(SpireCompany and SpireCompany.lines() or {}) do
+		table.insert(group, l) -- who is looking right now (the Company Board, review gap 3)
+	end
+	add("Bring a group", group) -- review A5-1: say plainly where a party is needed
 	return "Quests", lines
 end
 

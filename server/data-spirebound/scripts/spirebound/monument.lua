@@ -96,6 +96,9 @@ function SpireNoticeText()
 	part(function()
 		return SpireBeacons.statusLine(1, SpireBeacons.get(1), os.time())
 	end)
+	part(function() -- the Company Board (finding a group, review gap 3); its own board stands at the Stair Camp
+		return SpireCompany and SpireCompany.lines() or nil
+	end)
 	part(function()
 		local w = SpireEvents.currentWeekend()
 		return w and ("This weekend: " .. w.name .. "!") or "Weekend bonus: none today. Every Saturday and Sunday brings one."

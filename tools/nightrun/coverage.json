@@ -310,6 +310,15 @@
   },
   "signposts.lua": {
    "not_tested": "one-time pointers (gap 7); the night run's testers do not read messages; covered by test_signposts.lua"
+  },
+  "company.lua": {
+   "not_tested": "the Company Board (gap 3): the night run's testers play alone; covered by test_company.lua"
+  },
+  "dusk.lua": {
+   "not_tested": "Dusk writs and the last story (levels 31-35): the night run's testers do not reach level 30; covered by in-game tests (line added by session floor-1 so the boot test passes)"
+  },
+  "dusk_data.lua": {
+   "not_tested": "generated numbers for the Dusk writs (line added by session floor-1 so the boot test passes)"
   }
  },
  "npcs": {

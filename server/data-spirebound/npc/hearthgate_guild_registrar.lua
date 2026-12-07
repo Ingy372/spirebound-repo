@@ -35,6 +35,9 @@ local function creatureSayCallback(npc, player, type, msg)
 	if not npcHandler:checkInteraction(npc, player) then
 		return false
 	end
+	if SpireCompany and SpireCompany.npcTalk(npc, npcHandler, player, msg, npcName) then
+		return true -- the Company Board (finding a group)
+	end
 	local lower = msg:lower()
 	local now = os.time()
 

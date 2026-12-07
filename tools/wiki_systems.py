@@ -53,7 +53,7 @@ COVERAGE = {
     "moderation.lua": "commands.html", "offhand.lua": "mech-style.html", "paid_houses.lua": "mech-housing.html",
     "perks.lua": "mech-style.html", "progress.lua": "mech-parties.html", "pvp.lua": "mech-pvp.html",
     "quests.lua": "quests.html", "roamers.lua": "mech-finds.html", "rumours.lua": "mech-finds.html",
-    "season.lua": "mech-chronicle.html", "stair_camp.lua": "mech-stair-camp.html", "teasers.lua": "mech-stair-camp.html", "season_path.lua": "mech-daily.html", "secrets.lua": "mech-finds.html",
+    "season.lua": "mech-chronicle.html", "stair_camp.lua": "mech-stair-camp.html", "company.lua": "mech-parties.html", "teasers.lua": "mech-stair-camp.html", "season_path.lua": "mech-daily.html", "secrets.lua": "mech-finds.html",
     "siege.lua": "mech-world-events.html", "spells.lua": "spells.html", "style.lua": "mech-style.html",
     "sword_skills.lua": "sword-skills.html", "tasks.lua": "mech-tasks.html", "tasks_floors.lua": "mech-tasks.html",
     "townsfolk.lua": "npcs.html", "treasure_maps.lua": "mech-finds.html", "trophies.lua": "mech-finds.html",
@@ -78,6 +78,8 @@ NOT_FOR_WIKI = {
     "save.lua": "when the server saves",
     "scope.lua": "the owner's switches for the friends test",
     "shop.lua": "the Spire Shop is switched off until the public launch",
+    "facts.lua": "the levels other texts state, read from the rules (no system of its own)",
+    "signposts.lua": "one-time pointers to other systems, each of which has its own page",
     "teasers_data.lua": "generated numbers for the Stair Camp and the teasers (tools/gen_teasers.py), shown on mech-stair-camp.html",
     "test_api.lua": "test helpers",
     "world_points.lua": "map coordinates for scripts: they would give secret places away",
@@ -107,6 +109,35 @@ def val(f: str, pattern: str):
         return L.value_at(m.group(1), 0, ENV)
     except ValueError as ex:
         raise Missing(f"{f}: {pattern!r} gave {m.group(1)!r}") from ex
+
+
+def company_rows():
+    """The Company Board's group content (lib/spirebound/company.lua): name, climbers, starting level. Sizes and levels
+    the board reads from other rules at run time are read here from the same rules."""
+    facts = {
+        "gate_party": val("climb.lua", r'key = "gate_hound"[^}]*?party = (\d+)'),
+        "gate_level": val("climb.lua", r'key = "gate_hound", level = (\d+)'),
+        "axe_party": val("climb.lua", r'key = "axe_lord"[^}]*?party = (\d+)'),
+        "axe_level": val("climb.lua", r'key = "axe_lord", level = (\d+)'),
+        "oath": val("oathroom.lua", r"O\.LEVEL = (\d+)"),
+    }
+    rows = []
+    for m in re.finditer(r'\{ key = "(\w+)", name = "([^"]+)", need = ([^,]+), max = (\d+), level = ([^}]+?) \}', src("company.lua")):
+        def num(expr):
+            m2 = re.search(r"v\.(\w+)", expr)
+            if m2 and m2.group(1) in facts:
+                return facts[m2.group(1)]
+            m3 = re.search(r"(\d+)\s*\)?\s*$", expr)
+            return int(m3.group(1)) if m3 else None
+        need, mx, lvl = num(m.group(3)), int(m.group(4)), num(m.group(5))
+        if m.group(1) == "lost_patrol":
+            lvl = val("quests.lua", r'id = "q1_2".*?minLevel = (\d+)')
+        if m.group(1) == "watchtower":
+            lvl = val("hunting_guide.lua", r'id = "apex_watchtower", title = "[^"]+", lo = (\d+)')
+        rows.append([e(m.group(2)), f"{need} to {mx}" if need != mx else str(mx), str(lvl)])
+    if not rows:
+        raise Missing("company.lua: no group content found")
+    return rows
 
 
 def nums(f: str, pattern: str) -> tuple:
@@ -518,21 +549,34 @@ class Pages:
 
     def parties(self):
         rng = val("progress.lua", r"PARTY_RANGE\s*=\s*(\d+)")
+        entry_hours = val("company.lua", r"ENTRY_TIME\s*=\s*(\d+)\s*\*\s*3600")
+        list_gap = val("company.lua", r"LIST_GAP\s*=\s*(\d+)")
         team = None
         body = ("<p>Hunting together is how the best grounds are meant to be hunted: the group grounds and the deep caves need "
                 "three or more, and some quests (and the floor boss) need a party.</p><h2>Experience</h2>"
                 "<p>In a party, a kill's experience is split evenly between the members who were part of the fight and within "
                 f"<b>{rng} tiles</b>, so nobody loses by helping. Each member's kills still count for their own weapon's familiarity "
                 "and mastery, and for hunting tasks.</p>"
-                "<h2>Finding a group</h2>" + ul(["<code>!lfg</code> shows or hides you as looking for a group.",
-                                                 "The Arbiter gives standing for helping newer climbers (see the Arbiter's page)."])
+                "<h2>Finding a group: the Company Board</h2>"
+                "<p>Use the notice board at the Stair Camp, say <code>!company</code>, or press its button in the Journal. "
+                "<b>List me</b> asks what you are looking for and a short note from a fixed list; <b>Join</b> puts you straight "
+                "into that company's party. The Journal's quests tab and the Hearthgate notice board say who is looking.</p>"
+                + self.w.table(["Looking for", "Climbers", "From level"], company_rows())
+                + ul([f"An entry ends when its leader logs out, unlists, joins someone else's party, the company is full, or after "
+                      f"{entry_hours} hours.",
+                      f"One listing change every {list_gap} seconds. Nothing is paid for listing.",
+                      "When enough climbers wait for one fight, the Arbiter tells Floor 1 climbers of a fitting level.",
+                      "Captain Dorrow, Hunter Brannoch, Archivist Maren and Guildwarden Sela point to it when asked about a group.",
+                      "<code>!lfg</code> is for guilds: it lists you for guild leaders at Guildwarden Sela.",
+                      "The Arbiter gives standing for helping newer climbers (see the Arbiter's page)."])
                 + "<h2>The floor boss's private hall</h2><p>A party leader at the top of the labyrinth can say <code>!private</code> "
                 "to fight the floor boss in a hall of the party's own, after the first kill (see "
                 '<a href="wiki/mech-floor-unlocks.html">floor unlocks</a>).</p>'
                 "<h2>Crowded grounds</h2><p>When many players share a ground, more monsters come out (see "
                 '<a href="wiki/mech-ground-features.html">ground features</a>).</p>')
         self.add("Getting around", "mech-parties.html", "Parties and group hunting", body,
-                 {"share_range_tiles": rng, "split": "even between members in the fight"}, "party group share experience lfg")
+                 {"share_range_tiles": rng, "split": "even between members in the fight", "company_board": [r[0] for r in company_rows()]},
+                 "party group share experience lfg company board join list")
 
     # ------------------------------------------------------------------------------------------ rewards
     def tasks(self):
