@@ -1,0 +1,47 @@
+id,ground,type,kind,levels,level,vocation,kills_h,base_xp_h,gold_h,loot_npc_h,materials_market_h,supplies_h,net_npc_h,net_with_trading_h,supply_share
+f2_downs,Grazing Downs,training,solo,35-41,38,Vanguard,224,43456,11386,2381,2352,1863,11904,14256,0.14
+f2_downs,Grazing Downs,training,solo,35-41,38,Ranger (arrows),253,49153,12879,2693,2660,3981,11591,14252,0.26
+f2_downs,Grazing Downs,training,solo,35-41,38,Ranger (spears),253,49153,12879,2693,2660,1857,13715,16375,0.12
+f2_downs,Grazing Downs,training,solo,35-41,38,Arcanist/Mystic,244,47426,12426,2599,2567,5280,9745,12312,0.35
+f2_flats,Strider Flats,class,solo,37-44,40,Vanguard,200,50400,10166,2036,2016,1868,10334,12350,0.15
+f2_flats,Strider Flats,class,solo,37-44,40,Ranger (arrows),229,57812,11661,2335,2312,4295,9701,12014,0.31
+f2_flats,Strider Flats,class,solo,37-44,40,Ranger (spears),229,57812,11661,2335,2312,1913,12084,14396,0.14
+f2_flats,Strider Flats,class,solo,37-44,40,Arcanist/Mystic,220,55543,11203,2244,2222,5263,8184,10405,0.39
+f2_crags,Ridgecat Crags,class,solo,42-50,46,Vanguard,228,51038,11582,2422,2803,1688,12315,15118,0.12
+f2_crags,Ridgecat Crags,class,solo,42-50,46,Ranger (arrows),257,57600,13071,2733,3163,3780,12024,15187,0.24
+f2_crags,Ridgecat Crags,class,solo,42-50,46,Ranger (spears),257,57600,13071,2733,3163,1697,14107,17270,0.11
+f2_crags,Ridgecat Crags,class,solo,42-50,46,Arcanist/Mystic,248,55614,12620,2639,3054,4858,10401,13455,0.32
+f2_gully,Blighthive Gully,class,solo,44-52,48,Vanguard,195,60772,9933,2009,1915,1935,10007,11922,0.16
+f2_gully,Blighthive Gully,class,solo,44-52,48,Ranger (arrows),225,69897,11424,2310,2203,4415,9320,11522,0.32
+f2_gully,Blighthive Gully,class,solo,44-52,48,Ranger (spears),225,69897,11424,2310,2203,1982,11752,13955,0.14
+f2_gully,Blighthive Gully,class,solo,44-52,48,Arcanist/Mystic,216,67099,10967,2218,2114,5424,7761,9875,0.41
+f2_gully_cave,Blighthive Gully: The Blighthive,group,party of 4,44-52,48,Vanguard,513,107689,6519,1318,1257,270,7567,8824,0.03
+f2_gully_cave,Blighthive Gully: The Blighthive,group,party of 4,44-52,48,Ranger (arrows),513,107689,6519,1318,1257,697,7140,8397,0.09
+f2_gully_cave,Blighthive Gully: The Blighthive,group,party of 4,44-52,48,Arcanist/Mystic,513,107689,6519,1318,1257,1110,6728,7984,0.14
+f2_ridge,Hornpath Ridge,mixed,solo,40-48,44,Vanguard,211,55553,11915,2576,2546,2076,12414,14959,0.14
+f2_ridge,Hornpath Ridge,mixed,solo,40-48,44,Ranger (arrows),240,63314,13579,2936,2901,4335,12179,15081,0.26
+f2_ridge,Hornpath Ridge,mixed,solo,40-48,44,Ranger (spears),240,63314,13579,2936,2901,2072,14443,17344,0.13
+f2_ridge,Hornpath Ridge,mixed,solo,40-48,44,Arcanist/Mystic,231,60949,13072,2826,2793,5788,10109,12902,0.36
+f2_ridge_cave,Hornpath Ridge: Hornpath Hollow,group,party of 4,40-48,44,Vanguard,463,132499,8452,2349,1768,482,10319,12086,0.04
+f2_ridge_cave,Hornpath Ridge: Hornpath Hollow,group,party of 4,40-48,44,Ranger (arrows),463,132499,8452,2349,1768,999,9801,11569,0.09
+f2_ridge_cave,Hornpath Ridge: Hornpath Hollow,group,party of 4,40-48,44,Arcanist/Mystic,463,132499,8452,2349,1768,1640,9160,10928,0.15
+f2_steppe,Dustwind Steppe,mixed,solo,46-54,50,Vanguard,219,57131,11134,2230,2176,1780,11584,13760,0.13
+f2_steppe,Dustwind Steppe,mixed,solo,46-54,50,Ranger (arrows),248,64806,12630,2529,2468,3971,11188,13656,0.26
+f2_steppe,Dustwind Steppe,mixed,solo,46-54,50,Ranger (spears),248,64806,12630,2529,2468,1795,13364,15832,0.12
+f2_steppe,Dustwind Steppe,mixed,solo,46-54,50,Arcanist/Mystic,240,62475,12175,2438,2379,5070,9543,11923,0.35
+f2_steppe_cave,Dustwind Steppe: The Dry Wells,group,party of 4,46-54,50,Vanguard,543,97616,6896,1381,1335,244,8032,9367,0.03
+f2_steppe_cave,Dustwind Steppe: The Dry Wells,group,party of 4,46-54,50,Ranger (arrows),543,97616,6896,1381,1335,618,7659,8994,0.07
+f2_steppe_cave,Dustwind Steppe: The Dry Wells,group,party of 4,46-54,50,Arcanist/Mystic,543,97616,6896,1381,1335,1063,7214,8549,0.13
+f2_mesa,Cutthroat Mesa,class,solo,48-56,52,Vanguard,215,60330,10913,2186,2061,1940,11159,13220,0.15
+f2_mesa,Cutthroat Mesa,class,solo,48-56,52,Ranger (arrows),244,68609,12411,2486,2344,4167,10729,13073,0.28
+f2_mesa,Cutthroat Mesa,class,solo,48-56,52,Ranger (spears),244,68609,12411,2486,2344,1944,12952,15296,0.13
+f2_mesa,Cutthroat Mesa,class,solo,48-56,52,Arcanist/Mystic,235,66089,11955,2394,2258,5457,8892,11150,0.38
+f2_canyon,Bullrun Canyon,group,party of 4,52-60,56,Vanguard,504,139816,8773,2368,1829,393,10748,12577,0.04
+f2_canyon,Bullrun Canyon,group,party of 4,52-60,56,Ranger (arrows),504,139816,8773,2368,1829,836,10306,12135,0.08
+f2_canyon,Bullrun Canyon,group,party of 4,52-60,56,Arcanist/Mystic,504,139816,8773,2368,1829,1433,9709,11538,0.13
+f2_canyon_cave,Bullrun Canyon: The Stampede Deeps,group,party of 4,52-60,56,Vanguard,498,144342,8892,2421,1830,415,10898,12728,0.04
+f2_canyon_cave,Bullrun Canyon: The Stampede Deeps,group,party of 4,52-60,56,Ranger (arrows),498,144342,8892,2421,1830,869,10443,12273,0.08
+f2_canyon_cave,Bullrun Canyon: The Stampede Deeps,group,party of 4,52-60,56,Arcanist/Mystic,498,144342,8892,2421,1830,1487,9826,11656,0.13
+f2_roost,The Mesa Wyrm's Roost,large,party of 6,55-60,57,Vanguard,388,314255,9743,1948,2039,587,11104,13143,0.05
+f2_roost,The Mesa Wyrm's Roost,large,party of 6,55-60,57,Ranger (arrows),388,314255,9743,1948,2039,1021,10670,12709,0.09
+f2_roost,The Mesa Wyrm's Roost,large,party of 6,55-60,57,Arcanist/Mystic,388,314255,9743,1948,2039,1769,9922,11961,0.15

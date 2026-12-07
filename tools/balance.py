@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # (before supplies). Floor 1 comes from ECONOMY.md (about 9.5 model hours to level 35, about 7k gold/h at the top).
 TARGETS = {
     1: dict(hours=12, gold=7000),
-    2: dict(hours=14, gold=11000),
+    2: dict(hours=16, gold=11000),   # HL8: Q149 (assumed), Floor 2 lasts 16-20 hours of real play
     3: dict(hours=16, gold=14000),
     4: dict(hours=18, gold=18000),
     5: dict(hours=22, gold=22000),
@@ -708,6 +708,8 @@ def main(argv):
     problems += gen_rewards.problems()
     import floor2_monsters                         # HL7: every Floor 2 monster drops a material, priced to the floor's coins
     problems += floor2_monsters.problems(monsters)
+    import economy_floor2                          # HL8: Floor 2's supply check, materials' uses and hours (Q149)
+    problems += economy_floor2.problems()
     # QA1 (cooking design 4: "food never beats gear"): a Masterwork Floor 1 meal's damage bonus stays under a share of
     # what Floor 1's best weapon adds over a fresh one
     import gen_gear as _gg

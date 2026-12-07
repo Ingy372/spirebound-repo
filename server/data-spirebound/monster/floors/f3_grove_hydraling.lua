@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Grove Hydraling")
 local monster = {}
 
 monster.description = "a grove hydraling"
-monster.experience = 887
+monster.experience = 972
 monster.outfit = {
 	lookType = 197, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

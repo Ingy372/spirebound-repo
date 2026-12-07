@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Mesa Wyrmling")
 local monster = {}
 
 monster.description = "a mesa wyrmling"
-monster.experience = 951
+monster.experience = 1312
 monster.outfit = {
 	lookType = 129, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

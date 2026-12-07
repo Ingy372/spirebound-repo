@@ -267,7 +267,8 @@ Bonus percentages are **(Claude's call, Jay can veto)**.
 | 1–8 | 10× |
 | 9–20 | 4× |
 | 21–50 | 3× |
-| 51–100 | 15× |
+| 51–60 | 3× (Floor 2 on one stage: HL8, Q149 assumed) |
+| 61–100 | 15× |
 | 101–150 | 10× |
 | 151–200 | 7× |
 | 201–300 | 5× |

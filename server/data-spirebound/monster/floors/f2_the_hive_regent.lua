@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("The Hive Regent")
 local monster = {}
 
 monster.description = "the Hive Regent"
-monster.experience = 1147
+monster.experience = 1583
 monster.outfit = {
 	lookType = 2302, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

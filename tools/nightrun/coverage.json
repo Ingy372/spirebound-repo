@@ -74,6 +74,9 @@
   "crafting.lua": {
    "not_tested": "crafting: not yet built (roadmap PT2b)"
   },
+  "crafting_floor2.lua": {
+   "not_tested": "Floor 2's crafting at the Quartermaster of Highrest (HL8): no night tester plays Floor 2 yet; rules come with HL13 (checked by tools/loadtest.py review --only HL8)"
+  },
   "crowd.lua": {
    "not_tested": "crowding rules: met only on busy grounds"
   },

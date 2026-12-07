@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Greymane")
 local monster = {}
 
 monster.description = "Greymane"
-monster.experience = 1297
+monster.experience = 1790
 monster.outfit = {
 	lookType = 2303, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

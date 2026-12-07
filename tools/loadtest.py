@@ -1349,6 +1349,39 @@ NR6_CASES = [   # in offensive fight mode (full attack, the least defence): the 
 REVIEW_CASES += NR6_CASES
 
 
+# HL8: Floor 2's economy through the real Highrest NPCs (dev_review.lua /rv econprep): a level-45 Ranger sells grazer
+# horns to the Outfitter of Highrest, buys strong health potions from the Quartermaster, then has him craft onyx arrows
+# from strider plumes and a slinger's cord. Prices come from the generators (tools/floor2_monsters.py, economy_floor2.py).
+def _check_econ(lines):
+    import economy_floor2 as e2
+    start, sold, bought, made = (_rv(lines, w) for w in ("econprep", "econstate", "econstate", "econstate"))
+    start, (sold, bought, made) = start[0], sold[:3]
+    horn = e2.NPC_PRICE["grazer horn"]
+    pot = e2.PRICE[e2.HP_POT]
+    onyx = next(r for r in e2.RECIPE_ROWS if r["say"] == "onyx arrows")
+    ok_sell = sold["horn"] == 0 and sold["gold"] - start["gold"] == 3 * horn
+    ok_buy = bought["hppot"] - sold["hppot"] == 5 and sold["gold"] + 1000 - bought["gold"] == 5 * pot   # /rv goto adds 1,000
+    ok_craft = (made["onyx"] == onyx["count"] and made["plume"] == 0 and made["cord"] == 0
+                and bought["gold"] - made["gold"] == onyx["gold"])
+    return (start["floortwo"] == 1 and ok_sell and ok_buy and ok_craft,
+            "Floor 2 open %d; sold 3 grazer horns: gold %d -> %d (want +%d); bought 5 strong health potions: %d -> %d potions, "
+            "gold %d -> %d (want -%d); crafted: %d onyx arrows, plumes %d, cord %d, gold %d -> %d (want -%d)" % (
+                start["floortwo"], start["gold"], sold["gold"], 3 * horn, sold["hppot"], bought["hppot"], sold["gold"] + 1000,
+                bought["gold"], 5 * pot, made["onyx"], made["plume"], made["cord"], bought["gold"], made["gold"], onyx["gold"]))
+
+
+ECON_CASES = [
+    dict(name="HL8 Floor 2 trade: sell a material, buy potions, craft arrows at Highrest", voc=3, level=45, stay=3,
+         logins=[[(3, "say", "/rv econprep"), (2, "say", "hi"), (2, "npc", "trade"), (2, "npcsell", "12312 3"),
+                  (2, "say", "/rv econstate"), (1, "npc", "bye"), (2, "say", "/rv goto Quartermaster of Highrest"),
+                  (2, "say", "hi"), (2, "npc", "trade"), (2, "buy", "236 5"), (2, "say", "/rv econstate"),
+                  (1, "npc", "craft"), (2, "npc", "onyx arrows"), (2, "say", "/rv econstate"), (1, "npc", "bye"),
+                  (1, "say", "/rv floorsreset")]],
+         check=_check_econ),
+]
+REVIEW_CASES += ECON_CASES
+
+
 async def review_test(only=None):
     e = env()
     db = config_value("mysqlDatabase")

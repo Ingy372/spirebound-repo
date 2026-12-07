@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Scarback")
 local monster = {}
 
 monster.description = "Scarback"
-monster.experience = 1496
+monster.experience = 2065
 monster.outfit = {
 	lookType = 2210, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

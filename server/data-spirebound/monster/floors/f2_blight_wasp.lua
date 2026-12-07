@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Blight Wasp")
 local monster = {}
 
 monster.description = "a blight wasp"
-monster.experience = 225
+monster.experience = 311
 monster.outfit = {
 	lookType = 2302, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

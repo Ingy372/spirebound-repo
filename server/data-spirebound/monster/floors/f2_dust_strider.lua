@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Dust Strider")
 local monster = {}
 
 monster.description = "a dust strider"
-monster.experience = 183
+monster.experience = 252
 monster.outfit = {
 	lookType = 2307, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

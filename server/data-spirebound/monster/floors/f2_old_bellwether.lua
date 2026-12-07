@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Old Bellwether")
 local monster = {}
 
 monster.description = "the Old Bellwether"
-monster.experience = 931
+monster.experience = 1285
 monster.outfit = {
 	lookType = 2306, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

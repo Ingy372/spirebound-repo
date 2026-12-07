@@ -167,6 +167,9 @@ class Bot:
                     elif kind == "buy":               # buy from the open NPC trade window: "itemid amount"
                         iid, amount = (int(v) for v in text.split())
                         self.send(bytes([0x7A]) + struct.pack("<HBHBB", iid, 1, amount, 0, 0))
+                    elif kind == "npcsell":           # sell to the open NPC trade window: "itemid amount" (OTClient sendSellItem)
+                        iid, amount = (int(v) for v in text.split())
+                        self.send(bytes([0x7B]) + struct.pack("<HBHB", iid, 0, amount, 1))
                     elif kind == "modal":             # answer a menu window: "windowid button choice"
                         wid, button, choice = (int(v) for v in text.split())
                         self.send(bytes([0xF9]) + struct.pack("<IBB", wid, button, choice))

@@ -6,7 +6,8 @@ One table, read by the other generators (never hand-edit their output):
   * GARRISON   the labyrinth's garrison: Hornguards and their slingers, posted at the labyrinth's stairs
   * ELITES     three named elites, one in each of three grounds, out again 15 minutes after a kill
   * ROAMERS    two rare roamers that come out on Floor 2's grounds now and then (like Floor 1's, AD4)
-  * MATERIALS  a trade material on every Floor 2 monster; the Outfitter of Highrest buys them until HL8 gives them uses
+  * MATERIALS  a trade material on every Floor 2 monster; the Outfitter of Highrest buys them, and the Quartermaster
+               of Highrest turns them into ammunition and potions (HL8: tools/economy_floor2.py RECIPES)
 tools/gen_monsters.py merges them into Floor 2's monster files; tools/balance.py checks the materials' prices;
 tools/gen_floor_content.py puts them on the Outfitter's list; write_lua() writes lib/spirebound/floor2_data.lua.
 Looks are placeholders (borrowed outfits) until our own art: ART_REQUESTS.md lists each one.
@@ -247,8 +248,11 @@ def renames():
         iid, name, plural = MATERIAL_ITEMS[mat]
         labels = [_label(w) for w in who]
         names = labels[0] if len(labels) == 1 else ", ".join(labels[:-1]) + " and " + labels[-1]
-        out[str(iid)] = dict(name=name, plural=plural,
-                             description=f"Dropped on Floor 2 by {names}. The Outfitter of Highrest buys it.")
+        import economy_floor2                      # HL8: what the Quartermaster of Highrest makes from it
+        made = [r["say"] for r in economy_floor2.RECIPES if any(m == mat for m, _c in r["needs"])]
+        use = (f" The Quartermaster of Highrest makes {made[0]} from it; the Outfitter buys it." if made
+               else " The Outfitter of Highrest buys it.")
+        out[str(iid)] = dict(name=name, plural=plural, description=f"Dropped on Floor 2 by {names}.{use}")
     for r in ROAMERS.values():
         iid, name, plural, desc = r["keepsake"]
         out[str(iid)] = dict(name=name, plural=plural, description=desc)

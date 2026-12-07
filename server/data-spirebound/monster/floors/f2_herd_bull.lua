@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Herd Bull")
 local monster = {}
 
 monster.description = "a herd bull"
-monster.experience = 549
+monster.experience = 758
 monster.outfit = {
 	lookType = 2304, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

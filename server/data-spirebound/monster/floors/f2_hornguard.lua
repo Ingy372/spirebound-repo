@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Hornguard")
 local monster = {}
 
 monster.description = "a hornguard"
-monster.experience = 549
+monster.experience = 757
 monster.outfit = {
 	lookType = 131, lookHead = 79, lookBody = 57, lookLegs = 57, lookFeet = 79, lookAddons = 1, lookMount = 0,
 }

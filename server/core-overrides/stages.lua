@@ -7,7 +7,11 @@ experienceStages = {
 	{ minlevel = 1, maxlevel = 8, multiplier = 10 },
 	{ minlevel = 9, maxlevel = 20, multiplier = 4 },
 	{ minlevel = 21, maxlevel = 50, multiplier = 3 },
-	{ minlevel = 51, maxlevel = 100, multiplier = 15 },
+	-- Floor 2 (levels 35-60) runs on one stage, so level 51 no longer goes five times faster than level 50 (HL8; Q149,
+	-- assumed until Jay answers: Floor 2 lasts 16-20 hours with the jump smoothed). Floor 2's monsters give the
+	-- experience that makes it last that long (tools/balance.py TARGETS, tools/gen_monsters.py).
+	{ minlevel = 51, maxlevel = 60, multiplier = 3 },
+	{ minlevel = 61, maxlevel = 100, multiplier = 15 },
 	{ minlevel = 101, maxlevel = 150, multiplier = 10 },
 	{ minlevel = 151, maxlevel = 200, multiplier = 7 },
 	{ minlevel = 201, maxlevel = 300, multiplier = 5 },

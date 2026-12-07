@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Spore Bat")
 local monster = {}
 
 monster.description = "a spore bat"
-monster.experience = 131
+monster.experience = 144
 monster.outfit = {
 	lookType = 22, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

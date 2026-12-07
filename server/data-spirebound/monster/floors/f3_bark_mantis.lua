@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Bark Mantis")
 local monster = {}
 
 monster.description = "a bark mantis"
-monster.experience = 190
+monster.experience = 208
 monster.outfit = {
 	lookType = 240, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

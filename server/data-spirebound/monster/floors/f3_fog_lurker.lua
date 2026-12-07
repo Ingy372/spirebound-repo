@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Fog Lurker")
 local monster = {}
 
 monster.description = "a fog lurker"
-monster.experience = 171
+monster.experience = 187
 monster.outfit = {
 	lookType = 55, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

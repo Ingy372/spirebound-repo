@@ -49,7 +49,7 @@ function SpireCraft.describe(r)
 	for _, need in ipairs(r.needs) do
 		table.insert(parts, itemName(need[1], need[2]))
 	end
-	local what = r.addon and ("the " .. r.name .. " (an outfit addon)") or (r.count .. " " .. r.name)
+	local what = r.addon and ("the " .. r.name .. " (an outfit addon)") or (r.label or (r.count .. " " .. r.name))
 	return what .. " for " .. table.concat(parts, ", ") .. " and " .. r.gold .. " gold"
 end
 
@@ -83,7 +83,7 @@ function SpireCraft.talk(npc, npcHandler, player, msg, npcName)
 			if #miss > 0 then
 				local parts = {}
 				for _, m in ipairs(miss) do
-					local where = m[1] ~= "gold" and SpireMaterials and SpireMaterials.where[m[1]]
+					local where = m[1] ~= "gold" and ((SpireMaterials and SpireMaterials.where[m[1]]) or (SpireCraft.where2 and SpireCraft.where2[m[1]]))
 					table.insert(parts, m[1] == "gold" and (m[2] .. " gold") or (itemName(m[1], m[2]) .. (where and (" (" .. where:gsub("%.$", "") .. ")") or "")))
 				end
 				npcHandler:say("For that I still need " .. table.concat(parts, ", ") .. ". Hunters sell materials on the market.", npc, player)
@@ -99,7 +99,7 @@ function SpireCraft.talk(npc, npcHandler, player, msg, npcName)
 				npcHandler:say("There: your " .. r.name .. ". Wear it well. Change your outfit to see it.", npc, player)
 			else
 				player:addItem(r.item, r.count)
-				npcHandler:say("Here you are: " .. r.count .. " " .. r.name .. ".", npc, player)
+				npcHandler:say("Here you are: " .. (r.label or (r.count .. " " .. r.name)) .. ".", npc, player)
 			end
 			return true
 		end

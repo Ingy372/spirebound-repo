@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Horned Grazer")
 local monster = {}
 
 monster.description = "a horned grazer"
-monster.experience = 140
+monster.experience = 194
 monster.outfit = {
 	lookType = 2306, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

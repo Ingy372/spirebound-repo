@@ -7,8 +7,8 @@ For a hunter at the middle level of each floor, hunting by hand. Floor 1 in deta
 | Floor | Levels | Kills/h | Base XP/h | Gold/h | Supplies/h | Hours to climb | Typical house | Hours to afford it |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 9-35 | 296 | 12,477 | 2,236 | 480 | 15.3 | 31,000 | 17.7 |
-| 2 | 35-60 | 216 | 39,559 | 11,000 | 1,282 | 14.0 | 77,400 | 8.0 |
-| 3 | 60-90 | 197 | 33,651 | 14,000 | 2,061 | 16.0 | 94,600 | 7.9 |
+| 2 | 35-60 | 216 | 54,621 | 11,000 | 1,282 | 16.0 | 78,200 | 8.0 |
+| 3 | 60-90 | 197 | 36,847 | 14,000 | 2,061 | 16.0 | 94,600 | 7.9 |
 | 4 | 90-120 | 185 | 79,480 | 18,000 | 3,540 | 18.0 | 116,100 | 8.0 |
 | 5 | 120-160 | 179 | 193,460 | 22,000 | 4,694 | 22.0 | 137,600 | 8.0 |
 | 6 | 160-200 | 176 | 349,345 | 26,487 | 6,204 | 26.0 | 161,250 | 8.0 |
@@ -17,7 +17,7 @@ For a hunter at the middle level of each floor, hunting by hand. Floor 1 in deta
 | 9 | 300-350 | 173 | 2,161,686 | 43,351 | 10,968 | 40.0 | 258,000 | 8.0 |
 | 10 | 350-400 | 171 | 2,580,063 | 51,481 | 10,408 | 45.0 | 328,950 | 8.0 |
 
-Climbing all ten floors by hand: about 261 hours by the model (real play is slower).
+Climbing all ten floors by hand: about 263 hours by the model (real play is slower).
 
 ## What the real game changes (review A3-1 and E-1, 2026-11-26)
 The engine adds 1.5x more experience while stamina is above 39 hours (Tibia's rested bonus, the first 3 hours of a day) and multiplies every drop chance by 1 (capped at 100%). Its hidden 1.5x below level 50 is taken back out on every kill (Q83, Jay 2026-11-27: Floor 1 should take 11-15 hours). The table above uses the plain numbers; this column is what a fully rested character gets. Loot waits on Q84.
@@ -25,7 +25,7 @@ The engine adds 1.5x more experience while stamina is above 39 hours (Tibia's re
 | Floor | Hours to climb (plan) | With the engine's bonuses | Gold/h (plan) | With loot rate |
 |---|---|---|---|---|
 | 1 | 15.3 | 10.2 | 2,236 | 2,236 |
-| 2 | 14.0 | 9.3 | 11,000 | 11,000 |
+| 2 | 16.0 | 10.7 | 11,000 | 11,000 |
 | 3 | 16.0 | 10.7 | 14,000 | 14,000 |
 | 4 | 18.0 | 12.0 | 18,000 | 18,000 |
 | 5 | 22.0 | 14.7 | 22,000 | 22,000 |
@@ -35,7 +35,7 @@ The engine adds 1.5x more experience while stamina is above 39 hours (Tibia's re
 | 9 | 40.0 | 26.7 | 43,351 | 43,351 |
 | 10 | 45.0 | 30.0 | 51,481 | 51,481 |
 
-No longer within 15% of the hours target once the bonuses are counted: Floor 2 (9.3 h against 14), Floor 3 (10.7 h against 16), Floor 4 (12.0 h against 18), Floor 5 (14.7 h against 22), Floor 6 (17.3 h against 26), Floor 7 (20.0 h against 30), Floor 8 (23.3 h against 35), Floor 9 (26.7 h against 40), Floor 10 (30.0 h against 45).
+No longer within 15% of the hours target once the bonuses are counted: Floor 2 (10.7 h against 16), Floor 3 (10.7 h against 16), Floor 4 (12.0 h against 18), Floor 5 (14.7 h against 22), Floor 6 (17.3 h against 26), Floor 7 (20.0 h against 30), Floor 8 (23.3 h against 35), Floor 9 (26.7 h against 40), Floor 10 (30.0 h against 45).
 
 ## Waycrystals (a gold sink, DESIGN.md 3.7)
 Each floor's crystal costs about 4 minutes of that floor's hunting income (a trip there and back about 8): Floor 1 150, Floor 2 730, Floor 3 930, Floor 4 1,200, Floor 5 1,470, Floor 6 1,770, Floor 7 2,330, Floor 8 2,330, Floor 9 2,890, Floor 10 3,430.

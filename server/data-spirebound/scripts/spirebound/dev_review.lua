@@ -29,6 +29,9 @@
 --   /rv pvpdmg <other player>              tester: the other player hits you; logs the PvP damage the credit rules saw
 --   /rv privprep [key]                     tester: by the private hall's door with Floor 2 open, with or without the key
 --   /rv where                              log your position
+--   /rv econprep | econstate               HL8: Floor 2 open, beside the Outfitter of Highrest with 3 grazer horns, 4
+--                                          strider plumes, 1 slinger's woven cord and 1,000 gold (no other money); then
+--                                          log the gold and those items, strong health potions and onyx arrows
 --   /rv goto <npc>                         stand beside that NPC (and get 1,000 gold)
 --   /rv crystalfloor <mode> x y z          TC1: stand at x,y,z with the Amber Waycrystal on the tile west of you (so a
 --                                          test can right-click it); mode "fight": a wolf bites you first
@@ -379,6 +382,27 @@ function rv.onSay(player, words, param)
 			Floors.reset(n)
 		end
 		logger.info("[LOADTEST] rv floorsreset {} floor2={}", player:getName(), Floors.isOpen(2) and 1 or 0)
+	elseif cmd == "econprep" or cmd == "econstate" then -- HL8: Floor 2's economy through the real Highrest NPCs
+		if cmd == "econprep" then
+			if not Floors.get(1).bossDeadAt then
+				Floors.recordClear(1, { "Loadbot" }, nil, 0) -- Floor 2 open on this test copy (floorsreset undoes it)
+			end
+			player:removeMoney(player:getMoney())
+			player:setBankBalance(0)
+			player:addMoney(1000)
+			for _, it in ipairs({ { 12312, 3 }, { 11684, 4 }, { 11448, 1 } }) do
+				player:addItem(it[1], it[2])
+			end
+			local n = Npc("Outfitter of Highrest")
+			if n then
+				local p = n:getPosition()
+				player:teleportTo(Game.getClosestFreeTile and Game.getClosestFreeTile(player, p) or Position(p.x, p.y + 1, p.z), true)
+			end
+		end
+		local p = player:getPosition()
+		logger.info("[LOADTEST] rv {} {} gold={} horn={} plume={} cord={} hppot={} onyx={} floortwo={} x={} y={} z={}", cmd, player:getName(),
+			player:getMoney() + player:getBankBalance(), player:getItemCount(12312), player:getItemCount(11684), player:getItemCount(11448),
+			player:getItemCount(236), player:getItemCount(7365), Floors.isOpen(2) and 1 or 0, p.x, p.y, p.z)
 	elseif cmd == "where" then
 		local p = player:getPosition()
 		logger.info("[LOADTEST] rv where {} x={} y={} z={}", player:getName(), p.x, p.y, p.z)

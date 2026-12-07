@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Sunscale")
 local monster = {}
 
 monster.description = "Sunscale"
-monster.experience = 1263
+monster.experience = 1744
 monster.outfit = {
 	lookType = 129, lookHead = 79, lookBody = 79, lookLegs = 79, lookFeet = 79, lookAddons = 0, lookMount = 0,
 }
