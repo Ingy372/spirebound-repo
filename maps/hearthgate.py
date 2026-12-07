@@ -180,6 +180,14 @@ def build(m, tx, ty, Z, claim, hid=1):
            "one. Say !arena for the schedule.")
     m.put(*R(*P.NOTICE_BOARD), Z, 2597)                    # the notice board (live news, scripts/spirebound/monument.lua)
     m.points["hearth_notice_board"] = R(*P.NOTICE_BOARD) + (Z,)
+    # FG1 (2026-12-07, the floor-1 session's request): the Company Board beside it, the same board, its own point
+    nbx, nby = R(*P.NOTICE_BOARD)
+    for dx_, dy_ in ((1, 0), (-1, 0), (2, 0), (-2, 0), (0, 1), (0, -1)):
+        q = (nbx + dx_, nby + dy_, Z)
+        if q in m.ground and not m.items.get(q):
+            m.put(*q, 2597)
+            m.points["company_board"] = q
+            break
     for k, (sx_, sy_) in enumerate(P.STALLS):             # free trading stalls
         S.counter(m, *R(sx_, sy_), 3, Z)
         S.prop(m, *R(sx_ + 1, sy_ - 1 if sy_ < 49 else sy_ + 1), Z, (2519, 116, 2523, 117)[k])

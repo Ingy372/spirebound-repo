@@ -129,6 +129,16 @@ if WorldPoints and WorldPoints.stair_camp_board then
 	board:register()
 end
 
+-- Hearthgate's Company Board, beside the town notice board (FG1, map point company_board)
+if WorldPoints and WorldPoints.company_board then
+	local townBoard = Action()
+	function townBoard.onUse(player, item)
+		return C.openBoard(player)
+	end
+	townBoard:position(WorldPoints.company_board)
+	townBoard:register()
+end
+
 -- Every 5 seconds: entries that ended, and the Arbiter's notice to Floor 1 climbers of a fitting level
 local function tellFloor(c, line)
 	for _, p in ipairs(Game.getPlayers()) do
