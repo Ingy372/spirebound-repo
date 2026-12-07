@@ -176,7 +176,9 @@ def _furnish_room(m, room, z, purpose, rng, block, protect):
             try_put(max(xs), y, rest[k % len(rest)]); k += 1
     # the middle: table groups on a grid with aisles between them
     W, H = max(xs) - min(xs) + 1, max(ys) - min(ys) + 1
-    if W >= 7 and H >= 6:
+    if group == "none":
+        pass                                           # a room whose middle stays open (a fight is had there)
+    elif W >= 7 and H >= 6:
         for gy in range(min(ys) + 3, max(ys) - 1, 5):
             for gx in range(min(xs) + 3, max(xs) - 1, 6):
                 if group == "benches":

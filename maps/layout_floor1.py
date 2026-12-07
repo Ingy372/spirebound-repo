@@ -907,6 +907,8 @@ def build(m):
     # its place by named points, never moves a point, spawn, teleport or door, and uses its own random numbers
     import caves, spire_foot, rock, landmarks, outskirts, millcross, country, furnish
     caves.dress_designed(m)                           # MW5: each cave's feature chamber (shapes: maps/designed.py)
+    import underkeep_dress
+    underkeep_dress.build(m)                          # the Underkeep's wings 2-6: rooms with a purpose, boss chambers
     spire_foot.build(m)                               # MW1: the Pass, the gatehouse, the maze, the tower, both halls
     rock.raise_rock(m)                                # MW2: flat rock becomes mountain tops
     landmarks.build(m)                                # MW2: the Old Watchtower

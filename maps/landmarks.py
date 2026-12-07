@@ -123,6 +123,23 @@ def old_watchtower(m, z=7):
         SF._place(m, x, y, z - 2, SF.BASIN, roof)
     for x in (kx + 6, kx + 13):
         SF._place(m, x, ky + 1, z - 2, SF.BANNER, roof)
+    # the beacon in the middle of the roof (a fire ring of bordered stone), and a stretch of the parapet fallen in on
+    # the north-east, its stones lying where they fell
+    for y in range(ky + 8, ky + 12):
+        for x in range(kx + 8, kx + 12):
+            m.ground[(x, y, z - 2)] = SF.BORDER_TILE if x in (kx + 8, kx + 11) or y in (ky + 8, ky + 11) else STONE
+    SF._place(m, kx + 9, ky + 9, z - 2, 1997); SF._place(m, kx + 10, ky + 10, z - 2, 1998)
+    for x, y in ((kx + 9, ky + 8), (kx + 10, ky + 11)):
+        SF._place(m, x, y, z - 2, SF.BASIN)
+    fallen_roof = [(kx + 19, y) for y in range(ky + 3, ky + 7)]
+    for x, y in fallen_roof:
+        m.items[(x, y, z - 2)] = [t for t in m.items.get((x, y, z - 2), []) if t[0] not in SF._wall_pieces()]
+        if not m.items[(x, y, z - 2)]:
+            del m.items[(x, y, z - 2)]
+    ring = [(x, y) for x in range(kx, kx + 20) for y in (ky, ky + 19)] + [(x, y) for y in range(ky + 1, ky + 19) for x in (kx, kx + 19)]
+    SF._rewall(m, [t for t in ring if t not in fallen_roof], z - 2)
+    for x, y in ((kx + 18, ky + 4), (kx + 18, ky + 6), (kx + 17, ky + 5)):
+        SF._place(m, x, y, z - 2, 1822)
     m.sign(kx + 9, ky + 1, z - 2, "The lookout of the Old Watchtower. East, over the trees, the Spire's foot; south, the "
            "smoke of Hearthgate. Whoever held this tower saw every climber coming.")
     for _ in range(12):
@@ -175,5 +192,34 @@ def old_watchtower(m, z=7):
     return builds
 
 
+def manor_boss_room(m):
+    """Spire Manor's own boss room (z 11): the fighting pit gets a worn ring where the guest of honour paces, white
+    pillars and banners round its rim, the manor's blue tapestries and lamps on the walls, and what the last party
+    dropped. Points, the exit and the pit's open middle stay as they are."""
+    nw, se = m.points.get("manor_boss_nw"), m.points.get("manor_boss_se")
+    if not nw:
+        return False
+    rng = random.Random(1111)
+    z = nw[2]
+    x0, y0, x1, y1 = nw[0], nw[1], se[0], se[1]
+    avoid = DG.keep_clear(m, z)
+    cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+    for y in range(y0 + 2, y1 - 1):
+        for x in range(x0 + 2, x1 - 1):
+            d = ((x - cx) / 6.5) ** 2 + ((y - cy) / 5.5) ** 2
+            if 0.7 < d < 1.0 and m.ground.get((x, y, z)) in (351, 352, 353, 354, 355):
+                m.ground[(x, y, z)] = rng.choice([352, 353, 354])
+            elif d <= 0.25 and m.ground.get((x, y, z)) in (351, 352, 353, 354, 355):
+                m.ground[(x, y, z)] = SF.BORDER_TILE
+    for qx, qy, i in ((x0 + 1, y0 + 1, SF.PILLAR_WHITE), (x1 - 1, y0 + 1, SF.PILLAR_WHITE), (x0 + 1, y1 - 1, SF.PILLAR_WHITE),
+                      (x1 - 1, y1 - 1, SF.PILLAR_WHITE), (x0 + 5, y0 + 1, SF.BANNER), (x1 - 5, y0 + 1, SF.BANNER),
+                      (x0 + 1, y0 + 7, SF.BASIN), (x1 - 1, y0 + 7, SF.BASIN)):
+        SF._place(m, qx, qy, z, i, avoid)
+    SF._hang(m, x0, y0, x1, y1, z, 3, [(SF.TAPESTRY["blue"][0], SF.TAPESTRY["blue"][1]), (DG.LAMP_H, DG.LAMP_V)])
+    for _ in range(10):
+        SF._place(m, rng.randint(x0 + 2, x1 - 2), rng.randint(y0 + 2, y1 - 3), z, rng.choice(DG.BONES + DG.DEBRIS), avoid)
+    return True
+
+
 def build(m):
-    return dict(watchtower=old_watchtower(m))
+    return dict(watchtower=old_watchtower(m), manor_boss=manor_boss_room(m))
