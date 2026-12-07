@@ -13,7 +13,7 @@ FOLK = [
     dict(file="town_crier", name="Crier Halsey", desc="the town crier of Hearthgate", look=(128, 78, 94, 114, 95, 1),
          near=(1233, 1275, 7), radius=3, crier=True,
          chatter=["Hear ye! The tower stands sealed! Who will climb?", "News of the Spire, every hour on the hour!",
-                  "Lost a friend in the wilds? The Priest in the Climbers' Temple heals for free below level 50!"],
+                  "Lost a friend in the wilds? The Priest in the Climbers' Temple heals for free below level #priest_heal#!"],
          tips=["Say !hunt and the tower will tell you where to fight at your level.",
                "Every hour one lucky climber gets gold in the bank. Be online and be lucky!",
                "Climbers who read the old stones in the wilds sell the story to Vesper. Ask her for a quest."]),
@@ -48,14 +48,14 @@ FOLK = [
          chatter=["Keep the peace in town.", "Captain Dorrow wants more climbers on the north road.",
                   "No fighting in town. Take it outside the walls."],
          tips=["Inside Hearthgate nobody can attack you. Out in the Guarded lands, only players of 50 and up fight each other.",
-               "Captain Dorrow at the north gate hands out a real weapon to climbers who reach level 10.",
-               "Bandits on the east road hit hard. Don't go there before level 19."]),
+               "Captain Dorrow at the north gate hands out a real weapon to climbers who reach level #weapon#.",
+               "Bandits on the east road hit hard. Don't go there before level #bandits#."]),
     dict(file="town_porter", name="Porter Gimble", desc="a porter who carries climbers' crates to the lockers",
          look=(128, 95, 58, 58, 76, 0), near=(1226, 1286, 7), radius=4,
          chatter=["Mind your backs! Crate coming through!", "Twenty lockers and every one of them full of junk...",
                   "Who packs a whole boar in a backpack? Climbers, that's who."],
          tips=["Your depot lockers are shared: whatever you leave here is waiting at every depot in the tower.",
-               "Coins you loot go straight to the bank. Banker Tolliver at the west counter will tell you your balance.",
+               "Coins you loot stay in your backpack. Banker Tolliver at the west counter keeps them safe: say deposit all.",
                "Sell your loot to Trader Osric at the west counter, or put it on the market from any locker."]),
     dict(file="town_florist", name="Lysa the Florist", desc="a girl selling flowers she never seems to sell",
          look=(136, 79, 86, 86, 95, 0), near=(1226, 1270, 7), radius=3,
@@ -108,7 +108,7 @@ npcType.onSay = function(npc, creature, type, message) npcHandler:onSay(npc, cre
 npcType.onCloseChannel = function(npc, player) npcHandler:onCloseChannel(npc, player) end
 
 local function greet(npc, player)
-	npcHandler:say(TIPS[math.random(#TIPS)], npc, player)
+	npcHandler:say({tip_say}, npc, player)
 	return true
 end
 
@@ -147,13 +147,20 @@ def lua_str(s):
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
+def facts(s):
+    """A Lua string; one holding a #fact# is filled from SpireFacts when the file loads."""
+    return f"SpireFacts.fill({lua_str(s)})" if "#" in s else lua_str(s)
+
+
 def main():
     for f in FOLK:
         look = list(f["look"]) + [0] * (6 - len(f["look"]))
         text = TEMPLATE.format(
             name=f["name"], desc=f["desc"], radius=f["radius"], l0=look[0], l1=look[1], l2=look[2], l3=look[3],
             l4=look[4], l5=look[5],
-            voices="\n".join(f"\t{{ text = {lua_str(v)} }}," for v in f["chatter"]),
+            voices="\n".join(f"\t{{ text = {facts(v)} }}," for v in f["chatter"]),
+            # a #fact# in a tip is filled from SpireFacts (lib/spirebound/facts.lua) when said, so a level never goes stale
+            tip_say="SpireFacts.fill(TIPS[math.random(#TIPS)])" if any("#" in t for t in f["tips"] + f["chatter"]) else "TIPS[math.random(#TIPS)]",
             tips="\n".join(f"\t{lua_str(t)}," for t in f["tips"]),
             crier_think=CRIER.format() if f.get("crier") else "")
         (OUT / f"{f['file']}.lua").write_text(text, encoding="utf-8", newline="\n")

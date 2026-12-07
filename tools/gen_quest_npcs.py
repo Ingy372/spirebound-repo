@@ -7,7 +7,8 @@ OUT = Path(__file__).resolve().parent.parent / "server" / "data-spirebound" / "n
 
 NPCS = {
     "quest_brannoch": dict(name="Hunter Brannoch", desc="a hunter of the Hunters' Hall", look=(2022, 0, 0, 0, 0, 0),
-                           greet="Brannoch, of the Hunters' Hall. Ask me about a {quest}, {report} when one is done, or where to {hunt}."),
+                           greet="Brannoch, of the Hunters' Hall. Ask me about a {quest}, {report} when one is done, or where to {hunt}.",
+                           company=True),  # the Company Board (scripts/spirebound/company.lua): finding a group
     "quest_corwin": dict(name="Fisher Corwin", desc="a fisher of the river bank", look=(2016, 0, 0, 0, 0, 0),
                          greet="Corwin. I fish the river and the marsh. Ask me about a {quest}, {report} when you have finished, or where to {hunt}."),
     # P9 delivery with a choice (Flour for the Gate): stands by the Bandit Road's gate, spawned at start-up by
@@ -41,7 +42,7 @@ npcType.onCloseChannel = function(npc, player) npcHandler:onCloseChannel(npc, pl
 local function creatureSayCallback(npc, player, type, msg)
 	if not npcHandler:checkInteraction(npc, player) then
 		return false
-	end
+	end{company}
 	if SpireHunt and MsgContains(msg, "hunt") then
 		npcHandler:say(SpireHunt.advice(player:getLevel()), npc, player)
 		return true
@@ -57,8 +58,13 @@ npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 npcType:register(npcConfig)
 '''
 
+COMPANY = '''
+	if SpireCompany and SpireCompany.npcTalk(npc, npcHandler, player, msg, npcName) then
+		return true -- the Company Board (finding a group)
+	end'''
+
 for fname, d in NPCS.items():
     look = list(d["look"]) + [0] * (6 - len(d["look"]))
-    text = TEMPLATE.format(name=d["name"], desc=d["desc"], greet=d["greet"], l0=look[0], l1=look[1], l2=look[2], l3=look[3], l4=look[4], l5=look[5])
+    text = TEMPLATE.format(company=COMPANY if d.get("company") else "", name=d["name"], desc=d["desc"], greet=d["greet"], l0=look[0], l1=look[1], l2=look[2], l3=look[3], l4=look[4], l5=look[5])
     (OUT / f"{fname}.lua").write_text(text, encoding="utf-8", newline="\n")
 print(f"wrote {len(NPCS)} quest NPCs")

@@ -126,8 +126,10 @@ NPCS = {
         voices=["Buy low, sell to a climber in a hurry."]),
     "hearthgate_innkeeper": dict(
         name="Innkeeper Roan", desc="the innkeeper of Hearthgate", look=(128, 78, 96, 59, 115, 0),
-        greet="Welcome to the Lantern & Lark, |PLAYERNAME|. Food and drink, or ask me where to {hunt}. Ask for a {trade}: I'll buy the meat and ham you bring back from the hunt, too.",
+        greet="Welcome to the Lantern & Lark, |PLAYERNAME|. Food and drink, a word on {cooking}, or ask me where to {hunt}. Ask for a {trade}: I'll buy the meat and ham you bring back from the hunt, too.",
         voices=["Hot food! Cold ale!"],
+        # words this NPC answers before the hunt advice: (words that trigger it, what it says)
+        talk=[(("cook", "recipe", "meal"), "Cook it yourself, climber, and it'll do more for you than anything I sell. Any fire works: the Hearth, a camp fire, the oven in a house. Keep the meat, ham and fish in your backpack, use the fire and try them together. What works goes in your Cookbook, and a good meal hits harder for half an hour. Say !cooking to see yours.")],
         # party playtest 2026-11-26 (hand-off P2-6): looted meat and ham filled a tank's capacity and nobody bought it
         shop=[("bread", 3600, 4, None), ("ham", 3582, 8, 3), ("meat", 3577, 5, 2), ("cheese", 3607, 6, None), ("fish", 3578, 6, None)]),
     "hearthgate_coachman": dict(
@@ -227,7 +229,7 @@ end
 '''
 
 PRIEST = '''
-local HEAL_LEVEL = 50 -- free healing below this level (catch-up for new climbers)
+local HEAL_LEVEL = SpireFacts.PRIEST_HEAL_LEVEL -- free healing below this level (catch-up for new climbers)
 
 local function creatureSayCallback(npc, player, type, msg)
 	if not npcHandler:checkInteraction(npc, player) then
@@ -373,7 +375,11 @@ def render(d):
                      "\tif SpireCraft and SpireCraft.talk(npc, npcHandler, player, msg, npcConfig.name) then\n"
                      "\t\treturn false\n"
                      "\tend\n"
-                     "\tif SpireHunt and MsgContains(msg, \"hunt\") then\n"
+                     + "".join("\tif " + " or ".join(f'MsgContains(msg, "{w}")' for w in words) + " then\n"
+                               "\t\tnpcHandler:say(\"" + said.replace('"', '\\"') + "\", npc, player)\n"
+                               "\t\treturn false\n"
+                               "\tend\n" for words, said in d.get("talk", []))
+                     + "\tif SpireHunt and MsgContains(msg, \"hunt\") then\n"
                      "\t\tnpcHandler:say(SpireHunt.advice(player:getLevel()), npc, player)\n"
                      "\t\treturn false\n"
                      "\tend\n"
