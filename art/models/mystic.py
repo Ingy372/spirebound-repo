@@ -41,7 +41,8 @@ PIXEL_RULES = H.pixel_rules(
 )
 
 SPEC = H.spec(robe=("robe", "over", 0.105), torso_r=(0.094, 0.142, 0.182), arm_r=0.050, leg_r=0.044, stride=0.13, stride_shift=0.05, robe_follow=0.35,
-              lift=0.055, bob=0.046, arm_swing=0.24, elbow_bend=0.06, sway=0.012,   # the walk (OA2); cream shins stay hidden
+              lift=0.055, bob=0.046, arm_swing=0.17, elbow_bend=0.034, sway=0.012,   # the walk (OA2); cream shins stay hidden;
+              # arms swing about 30% less (Jay, 2026-12-07: "the arm swing on the mystic and arcanist are both slightly exaggerated")
               strands=(-1.2, -0.1, 1.0))
 BEADS = 7
 BRAID_N = 6
@@ -70,7 +71,7 @@ def build(model_cls, facing):
 
 
 def _staff_hand(sh, a, walking):
-    swing = 0.03 * math.sin(a) if walking else 0.0      # the staff rocks a pixel with the step, never travels (OA2)
+    swing = 0.021 * math.sin(a) if walking else 0.0     # the staff rocks a pixel with the step, never travels (OA2), 30% less (Jay)
     return sh + Vector((0.110 + swing, -0.060, -0.230))
 
 
