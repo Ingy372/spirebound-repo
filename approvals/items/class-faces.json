@@ -1,0 +1,18 @@
+{
+  "id": "class-faces",
+  "title": "Faces for the four class outfits (Q139)",
+  "kind": "art",
+  "date": "2026-12-06",
+  "status": "open",
+  "ask": "Pick a face for each class: A (lightest touch), B (hair frames the face) or C (fuller, with a mouth). Only the head changes; nothing is applied until you choose.",
+  "recommend": "B for all four: the eyes still show at game size and the fringe fixes the bare forehead. C is prettier close up.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    "ART_FOR_JAY/faces/all_four_faces.png",
+    "ART_FOR_JAY/faces/vanguard_faces.png",
+    "ART_FOR_JAY/faces/ranger_faces.png",
+    "ART_FOR_JAY/faces/arcanist_faces.png",
+    "ART_FOR_JAY/faces/mystic_faces.png"
+  ]
+}

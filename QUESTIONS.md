@@ -8,6 +8,16 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q139. Which face for each of the four class outfits? (2026-12-07, roadmap WB2 and OA1)
+The approved outfits are untouched. I drew three face choices per class by hand, pixel by pixel, on copies: only the head changes (20 to 46 pixels each), in the sprite's own colours, with the outline and everything below the neck exactly as approved. Why the faces did not read before: facing south the eyes sat against the left edge of the face and inside its dark side, so they merged into the outline and shadow; facing east the front of the face was its darkest part. The Ranger also had bright bare skin above the fringe, and the Mystic's leaf band had a dark row where the forehead should be.
+- **A, the lightest touch:** eyes moved so skin shows on both sides, the dark side of the face lifted. Hair untouched.
+- **B, hair frames the face:** A, plus a fringe over the forehead (the Ranger: the hood's shadow, then the fringe; the Mystic: a forehead under the leaf band and a blond lock), so the eyes sit mid-face.
+- **C, fuller:** B with one-pixel eyes, lit cheeks, a mouth hint and a darker jaw.
+- Pictures (on your PC): `ART_FOR_JAY/faces/all_four_faces.png` (original beside my pick for all four), then `vanguard_faces.png`, `ranger_faces.png`, `arcanist_faces.png`, `mystic_faces.png` in the same folder (original, A, B, C; head close up, whole figure at six times size, and game size).
+- **Recommendation:** B for all four. Its two-pixel-tall eyes still show at game size, where C's single-pixel eyes and mouth mostly vanish, and the fringe fixes the bare forehead that A leaves. C is the prettiest close up; pick it if you care more about the zoomed look. You can mix (for example "Vanguard C, the rest B").
+- Nothing is applied until you choose. Your pick is then drawn onto the standing frame and carried through the walk frames with the workbench, and becomes the style book's first entry. One thing I noticed that is not part of this choice: facing east, the Mystic's three choices are close to each other, because the leaf band leaves the face only three pixels wide.
+- **Jay's answer:**
+
 ### Q122. Should the rare roamers and named ground monsters be on the wiki? (2026-11-29)
 The wiki hides every monster that is never placed on the map by itself: the rare roamers (Pale Stag, Goldback Toad, Glasswing, Elder Sproutling, Frenzied Boar, Nest Queen) and some named monsters that appear through scripts (Bandit Lieutenant, Deadeye Sorrel, Ironpurse, The Paymaster, Hollowfang, Briar Mother, Drowned Warden, The Page-Thief). They aren't secrets in the secret system, but you asked me to hide anything that looks like one, and veterans may enjoy discovering them.
 - **Recommendation:** keep them hidden for launch (finding them is part of the fun; the Info Broker can sell where they roam later). Name any you want shown and I add them to the wiki's reveal list.

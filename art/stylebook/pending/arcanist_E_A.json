@@ -1,0 +1,183 @@
+{
+ "sprite": "arcanist",
+ "frame": "E_0",
+ "variant": "A",
+ "note": "lightest touch: the front of the face lifted out of the dark, the far eye becomes a brow shadow, one eye at mid-face with skin on both sides",
+ "status": "pending Jay's choice",
+ "ops": [
+  {
+   "op": "set",
+   "x": 36,
+   "y": 34,
+   "c": "skin:2"
+  },
+  {
+   "op": "set",
+   "x": 37,
+   "y": 34,
+   "c": "skin:1"
+  },
+  {
+   "op": "set",
+   "x": 38,
+   "y": 34,
+   "c": "skin:2"
+  },
+  {
+   "op": "set",
+   "x": 36,
+   "y": 35,
+   "c": "skin:3"
+  },
+  {
+   "op": "set",
+   "x": 37,
+   "y": 35,
+   "c": "skin:3"
+  },
+  {
+   "op": "set",
+   "x": 38,
+   "y": 35,
+   "c": "skin:2"
+  },
+  {
+   "op": "set",
+   "x": 35,
+   "y": 36,
+   "c": "skin:4"
+  },
+  {
+   "op": "set",
+   "x": 36,
+   "y": 36,
+   "c": "skin:3"
+  },
+  {
+   "op": "set",
+   "x": 37,
+   "y": 36,
+   "c": "skin:4"
+  },
+  {
+   "op": "set",
+   "x": 38,
+   "y": 36,
+   "c": "skin:3"
+  },
+  {
+   "op": "set",
+   "x": 39,
+   "y": 36,
+   "c": "skin:2"
+  },
+  {
+   "op": "set",
+   "x": 35,
+   "y": 37,
+   "c": "skin:4"
+  },
+  {
+   "op": "set",
+   "x": 36,
+   "y": 37,
+   "c": "skin:3"
+  },
+  {
+   "op": "set",
+   "x": 37,
+   "y": 37,
+   "c": "skin:4"
+  },
+  {
+   "op": "set",
+   "x": 38,
+   "y": 37,
+   "c": "eye:0"
+  },
+  {
+   "op": "set",
+   "x": 39,
+   "y": 37,
+   "c": "skin:3"
+  },
+  {
+   "op": "set",
+   "x": 35,
+   "y": 38,
+   "c": "skin:4"
+  },
+  {
+   "op": "set",
+   "x": 36,
+   "y": 38,
+   "c": "skin:3"
+  },
+  {
+   "op": "set",
+   "x": 37,
+   "y": 38,
+   "c": "skin:4"
+  },
+  {
+   "op": "set",
+   "x": 38,
+   "y": 38,
+   "c": "skin:4"
+  },
+  {
+   "op": "set",
+   "x": 39,
+   "y": 38,
+   "c": "skin:4"
+  },
+  {
+   "op": "set",
+   "x": 36,
+   "y": 39,
+   "c": "skin:3"
+  },
+  {
+   "op": "set",
+   "x": 37,
+   "y": 39,
+   "c": "skin:3"
+  },
+  {
+   "op": "set",
+   "x": 38,
+   "y": 39,
+   "c": "skin:2"
+  },
+  {
+   "op": "set",
+   "x": 39,
+   "y": 39,
+   "c": "skin:2"
+  },
+  {
+   "op": "set",
+   "x": 36,
+   "y": 40,
+   "c": "skin:2"
+  },
+  {
+   "op": "set",
+   "x": 37,
+   "y": 40,
+   "c": "skin:2"
+  },
+  {
+   "op": "set",
+   "x": 38,
+   "y": 40,
+   "c": "skin:1"
+  },
+  {
+   "op": "set",
+   "x": 37,
+   "y": 41,
+   "c": "skin:1"
+  }
+ ]
+}

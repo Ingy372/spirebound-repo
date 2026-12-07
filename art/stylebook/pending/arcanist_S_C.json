@@ -1,0 +1,213 @@
+{
+ "sprite": "arcanist",
+ "frame": "S_0",
+ "variant": "C",
+ "note": "fuller rework: dark fringe, one-pixel eyes with lit cheeks, mouth hint and jaw shadow",
+ "status": "pending Jay's choice",
+ "ops": [
+  {
+   "op": "set",
+   "x": 35,
+   "y": 37,
+   "c": "hair:3"
+  },
+  {
+   "op": "set",
+   "x": 36,
+   "y": 37,
+   "c": "hair:2"
+  },
+  {
+   "op": "set",
+   "x": 33,
+   "y": 38,
+   "c": "hair:4"
+  },
+  {
+   "op": "set",
+   "x": 34,
+   "y": 38,
+   "c": "hair:3"
+  },
+  {
+   "op": "set",
+   "x": 35,
+   "y": 38,
+   "c": "hair:2"
+  },
+  {
+   "op": "set",
+   "x": 36,
+   "y": 38,
+   "c": "hair:1"
+  },
+  {
+   "op": "set",
+   "x": 37,
+   "y": 38,
+   "c": "hair:1"
+  },
+  {
+   "op": "set",
+   "x": 30,
+   "y": 39,
+   "c": "skin:5"
+  },
+  {
+   "op": "set",
+   "x": 32,
+   "y": 39,
+   "c": "skin:5"
+  },
+  {
+   "op": "set",
+   "x": 35,
+   "y": 39,
+   "c": "skin:3"
+  },
+  {
+   "op": "set",
+   "x": 36,
+   "y": 39,
+   "c": "skin:2"
+  },
+  {
+   "op": "set",
+   "x": 37,
+   "y": 39,
+   "c": "skin:2"
+  },
+  {
+   "op": "set",
+   "x": 38,
+   "y": 39,
+   "c": "skin:1"
+  },
+  {
+   "op": "set",
+   "x": 30,
+   "y": 40,
+   "c": "skin:3"
+  },
+  {
+   "op": "set",
+   "x": 31,
+   "y": 40,
+   "c": "skin:5"
+  },
+  {
+   "op": "set",
+   "x": 32,
+   "y": 40,
+   "c": "eye:0"
+  },
+  {
+   "op": "set",
+   "x": 33,
+   "y": 40,
+   "c": "skin:5"
+  },
+  {
+   "op": "set",
+   "x": 35,
+   "y": 40,
+   "c": "skin:3"
+  },
+  {
+   "op": "set",
+   "x": 36,
+   "y": 40,
+   "c": "eye:0"
+  },
+  {
+   "op": "set",
+   "x": 37,
+   "y": 40,
+   "c": "skin:2"
+  },
+  {
+   "op": "set",
+   "x": 38,
+   "y": 40,
+   "c": "skin:1"
+  },
+  {
+   "op": "set",
+   "x": 31,
+   "y": 41,
+   "c": "skin:4"
+  },
+  {
+   "op": "set",
+   "x": 32,
+   "y": 41,
+   "c": "skin:5"
+  },
+  {
+   "op": "set",
+   "x": 33,
+   "y": 41,
+   "c": "skin:4"
+  },
+  {
+   "op": "set",
+   "x": 34,
+   "y": 41,
+   "c": "skin:4"
+  },
+  {
+   "op": "set",
+   "x": 35,
+   "y": 41,
+   "c": "skin:3"
+  },
+  {
+   "op": "set",
+   "x": 36,
+   "y": 41,
+   "c": "skin:3"
+  },
+  {
+   "op": "set",
+   "x": 37,
+   "y": 41,
+   "c": "skin:2"
+  },
+  {
+   "op": "set",
+   "x": 38,
+   "y": 41,
+   "c": "skin:1"
+  },
+  {
+   "op": "set",
+   "x": 33,
+   "y": 42,
+   "c": "skin:3"
+  },
+  {
+   "op": "set",
+   "x": 34,
+   "y": 42,
+   "c": "skin:1"
+  },
+  {
+   "op": "set",
+   "x": 35,
+   "y": 42,
+   "c": "skin:1"
+  },
+  {
+   "op": "set",
+   "x": 36,
+   "y": 42,
+   "c": "skin:2"
+  },
+  {
+   "op": "set",
+   "x": 37,
+   "y": 42,
+   "c": "skin:1"
+  }
+ ]
+}

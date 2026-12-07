@@ -1,0 +1,201 @@
+{
+ "sprite": "vanguard",
+ "frame": "E_0",
+ "variant": "C",
+ "note": "fuller side face: as B, plus a lit cheek, an ear shadow by the hair, a mouth hint and a darker jaw",
+ "status": "pending Jay's choice",
+ "ops": [
+  {
+   "op": "set",
+   "x": 36,
+   "y": 33,
+   "c": "hair:4"
+  },
+  {
+   "op": "set",
+   "x": 37,
+   "y": 33,
+   "c": "hair:1"
+  },
+  {
+   "op": "set",
+   "x": 37,
+   "y": 34,
+   "c": "hair:3"
+  },
+  {
+   "op": "set",
+   "x": 38,
+   "y": 34,
+   "c": "hair:1"
+  },
+  {
+   "op": "set",
+   "x": 36,
+   "y": 35,
+   "c": "skin:4"
+  },
+  {
+   "op": "set",
+   "x": 37,
+   "y": 35,
+   "c": "skin:4"
+  },
+  {
+   "op": "set",
+   "x": 38,
+   "y": 35,
+   "c": "skin:3"
+  },
+  {
+   "op": "set",
+   "x": 36,
+   "y": 36,
+   "c": "skin:4"
+  },
+  {
+   "op": "set",
+   "x": 37,
+   "y": 36,
+   "c": "skin:5"
+  },
+  {
+   "op": "set",
+   "x": 38,
+   "y": 36,
+   "c": "eye:0"
+  },
+  {
+   "op": "set",
+   "x": 39,
+   "y": 36,
+   "c": "skin:4"
+  },
+  {
+   "op": "set",
+   "x": 35,
+   "y": 37,
+   "c": "skin:2"
+  },
+  {
+   "op": "set",
+   "x": 36,
+   "y": 37,
+   "c": "skin:4"
+  },
+  {
+   "op": "set",
+   "x": 37,
+   "y": 37,
+   "c": "skin:5"
+  },
+  {
+   "op": "set",
+   "x": 38,
+   "y": 37,
+   "c": "skin:5"
+  },
+  {
+   "op": "set",
+   "x": 39,
+   "y": 37,
+   "c": "skin:5"
+  },
+  {
+   "op": "set",
+   "x": 34,
+   "y": 38,
+   "c": "hair:3"
+  },
+  {
+   "op": "set",
+   "x": 36,
+   "y": 38,
+   "c": "skin:4"
+  },
+  {
+   "op": "set",
+   "x": 37,
+   "y": 38,
+   "c": "skin:4"
+  },
+  {
+   "op": "set",
+   "x": 38,
+   "y": 38,
+   "c": "skin:3"
+  },
+  {
+   "op": "set",
+   "x": 39,
+   "y": 38,
+   "c": "skin:3"
+  },
+  {
+   "op": "set",
+   "x": 34,
+   "y": 39,
+   "c": "hair:2"
+  },
+  {
+   "op": "set",
+   "x": 36,
+   "y": 39,
+   "c": "skin:3"
+  },
+  {
+   "op": "set",
+   "x": 37,
+   "y": 39,
+   "c": "skin:3"
+  },
+  {
+   "op": "set",
+   "x": 38,
+   "y": 39,
+   "c": "skin:1"
+  },
+  {
+   "op": "set",
+   "x": 39,
+   "y": 39,
+   "c": "skin:2"
+  },
+  {
+   "op": "set",
+   "x": 34,
+   "y": 40,
+   "c": "hair:1"
+  },
+  {
+   "op": "set",
+   "x": 35,
+   "y": 40,
+   "c": "skin:2"
+  },
+  {
+   "op": "set",
+   "x": 36,
+   "y": 40,
+   "c": "skin:2"
+  },
+  {
+   "op": "set",
+   "x": 37,
+   "y": 40,
+   "c": "skin:1"
+  },
+  {
+   "op": "set",
+   "x": 38,
+   "y": 40,
+   "c": "skin:1"
+  },
+  {
+   "op": "set",
+   "x": 34,
+   "y": 41,
+   "c": "hair:1"
+  }
+ ]
+}
