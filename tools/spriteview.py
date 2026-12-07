@@ -12,6 +12,7 @@ This is also the first piece of roadmap 6.4 (custom assets): it decodes the spri
 from __future__ import annotations
 
 import json
+import os
 import lzma
 import struct
 import sys
@@ -20,7 +21,10 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
-THINGS = ROOT / ".local" / "client" / "data" / "things" / "1511"
+# SPIRE_LOCAL: where the real client files are (set by `tools/board.py snapshot`, which runs from a copy of the last
+# commit that has no .local of its own).
+LOCAL = Path(os.environ["SPIRE_LOCAL"]) if os.environ.get("SPIRE_LOCAL") else ROOT / ".local"
+THINGS = LOCAL / "client" / "data" / "things" / "1511"
 SHEET_GEOMETRY = {0: (32, 32, 12, 12), 1: (32, 64, 12, 6), 2: (64, 32, 6, 12), 3: (64, 64, 6, 6)}  # w, h, columns, rows
 
 

@@ -1,7 +1,17 @@
 # Restarts the Spirebound server without opening the game client (for Claude's tests; Jay, 2026-11-24, CLAUDE.md 6a).
 # Saves and stops the server, backs up the world, starts it again in the background and waits until it is online.
+param([switch]$Force)   # -Force: restart even if the traffic board says no (only after checking why)
 $ErrorActionPreference = "Continue"
 $Root = Split-Path -Parent $PSScriptRoot
+# Ask the traffic board first (tools/board.py, roadmap TB1): nobody logged in, nobody holding live-server or map-build.
+if (-not $Force) {
+    $py = Get-Command python -ErrorAction SilentlyContinue
+    if (-not $py) { $py = Get-Command py -ErrorAction SilentlyContinue }
+    if ($py) {
+        & $py.Source (Join-Path $Root "tools\board.py") can-restart-live
+        if ($LASTEXITCODE -ne 0) { Write-Host "Not restarting (the board said no). Use -Force only after checking why."; exit 1 }
+    } else { Write-Host "(Python not found: could not ask the traffic board first.)" }
+}
 function PortOpen($port) {
     try { $c = New-Object Net.Sockets.TcpClient; $r = $c.BeginConnect("127.0.0.1", $port, $null, $null)
           $ok = $r.AsyncWaitHandle.WaitOne(1500) -and $c.Connected; $c.Close(); return $ok } catch { return $false }

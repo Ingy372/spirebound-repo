@@ -10,6 +10,7 @@ Usage:  python tools/maprender.py out.png x y w h [z] [scale] [top]   (x y = wor
 """
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -144,8 +145,17 @@ def build_map(floors=()):
     return m
 
 
+def local_path(out):
+    """A picture path under .local/ goes to SPIRE_LOCAL when it is set (tools/board.py snapshot runs from a copy of the
+    last commit, which has no .local; the picture must land in the real one)."""
+    p = out.replace("\\", "/")
+    if os.environ.get("SPIRE_LOCAL") and p.startswith(".local/"):
+        return str(Path(os.environ["SPIRE_LOCAL"]) / p[len(".local/"):])
+    return out
+
+
 if __name__ == "__main__":
-    out = sys.argv[1]
+    out = local_path(sys.argv[1])
     fl = ()
     if sys.argv[2] != "town" and int(sys.argv[2]) >= 2000:
         fl = ((int(sys.argv[2]) - 2000) // 400 + 2,)
