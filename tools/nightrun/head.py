@@ -654,14 +654,84 @@ class StopRun(Exception):
     pass
 
 
-def yard_selftest() -> bool:
+def yard_selftest(text=None, journal=None) -> bool:
     """Every gate in the yard's real list has a way through here, and the Journal step presses a tab that exists."""
-    text = (ROOT / "server/data-spirebound/scripts/spirebound/tutorial.lua").read_text(encoding="utf-8")
+    text = text if text is not None else (ROOT / "server/data-spirebound/scripts/spirebound/tutorial.lua").read_text(encoding="utf-8")
     m = re.search(r"STEPS\s*=\s*\{([^}]*)\}", text)
     gates = re.findall(r'"(\w+)"', m.group(1)) if m else []
     unknown = [g for g in gates if g not in YARD_GATES]
-    tabs = re.findall(r"\{ '\w+', '([^']+)' \}", (ROOT / "client/modules/game_spirebound/journal.lua").read_text(encoding="utf-8"))
+    journal = journal if journal is not None else (ROOT / "client/modules/game_spirebound/journal.lua").read_text(encoding="utf-8")
+    tabs = re.findall(r"\{ '\w+', '([^']+)' \}", journal)
     ok = bool(gates) and not unknown and JOURNAL_STEP["tab"] in tabs
     if not ok:
         print(f"nightrun yard selftest: gates {gates}, not handled {unknown}, Journal tab {JOURNAL_STEP['tab']!r} in {tabs[:3]}...")
     return ok
+
+
+# ------------------------------------------------------------------ NR11: testers keep up with the game (design 14.5)
+# What the testers can answer when an NPC offers {choices}: converse() follows the {keyword} that fits its goals, and
+# PREFER picks a weapon kind. A question in the game whose choices hold none of these has no answer here.
+KNOWN_ANSWERS = {"yes", "no", "normal", "vanguard", "ranger", "arcanist", "mystic", "quest", "report", "mission", "task",
+                 "trade", "weapon", "upgrade", "tier", "temper", "deposit", "balance", "withdraw", "hunt"} \
+    | {k for kinds in PREFER.values() for k in kinds}
+# questions the testers rightly never answer, each with its reason (a new entry needs one)
+NOT_FOR_TESTERS = {
+    "supplies or shards": "the Stair Camp quartermaster (FU3): not on the map yet",
+    "board or bounty": "bounties: not built into the night run yet (coverage: Bounty Warden Cass)",
+    "tasks or cancel or shop": "tasks: not built into the night run yet (coverage: taskmasters, roadmap PT2b)",
+    "kennel or errand": "the kennel keeper (FU2): not on the map yet",
+}
+QUESTION_FILES = ("server/data-spirebound/npc", "server/data-spirebound/scripts/spirebound", "server/data-spirebound/lib/spirebound")
+
+
+def npc_questions(files=None):
+    """(file, text, choices) for every English line in the game that asks a question with {choices}."""
+    out = []
+    if files is None:
+        files = []
+        for d in QUESTION_FILES:
+            files += [f for f in sorted((ROOT / d).glob("*.lua")) if not f.name.startswith(("i18n_", "test_"))]
+    for f in files:
+        text = f.read_text(encoding="utf-8", errors="replace") if isinstance(f, Path) else f
+        for s in re.findall(r'"((?:[^"\\\n]|\\.)*)"', text):
+            if "?" not in s or " ou {" in s:              # questions only; the Portuguese and Spanish lines are copies
+                continue
+            choices = re.findall(r"\{([a-z' -]+)\}", s)
+            if len(choices) >= 2:
+                out.append((getattr(f, "name", "planted"), s, choices))
+    return out
+
+
+def question_selftest(files=None) -> bool:
+    """Every NPC question with {choices} offers at least one the testers can answer, and every Floor 1 weapon kind
+    Captain Dorrow can offer a class (gear_data.lua) has an answer in PREFER."""
+    bad = []
+    for name, s, choices in npc_questions(files):
+        key = " or ".join(choices)
+        if not set(choices) & KNOWN_ANSWERS and key not in NOT_FOR_TESTERS:
+            bad.append(f"{name}: {s[:90]!r} (choices {choices})")
+    if files is None:
+        gd = (ROOT / "server/data-spirebound/lib/spirebound/gear_data.lua").read_text(encoding="utf-8")
+        voc = {1: "Arcanist", 2: "Mystic", 3: "Ranger", 4: "Vanguard"}
+        for v, fam in re.findall(r'floor = 1, vocation = (\d), family = "(\w+)", source = "main"', gd):
+            if fam not in PREFER.get(voc[int(v)], ()):
+                bad.append(f"gear_data.lua: Captain Dorrow can offer a {voc[int(v)]} a {fam}, PREFER has no answer for it")
+    if bad:
+        print("nightrun question selftest: questions the testers cannot answer (add the answer in tools/nightrun/head.py, "
+              "or the question to NOT_FOR_TESTERS with its reason):\n  " + "\n  ".join(bad))
+    return not bad
+
+
+def keepup_selftest() -> bool:
+    """NR11: the real game passes, and a planted new yard gate and a planted new NPC question both fail."""
+    ok = yard_selftest() and question_selftest()
+    real = (ROOT / "server/data-spirebound/scripts/spirebound/tutorial.lua").read_text(encoding="utf-8")
+    planted_gate = re.sub(r"(STEPS\s*=\s*\{)", r'\1 "ring_the_bell",', real, count=1)
+    planted_q = 'say("The bridge is out. Will you {swim} or {climb} round it?")'
+    print("nightrun keep-up selftest: planting a new yard gate and a new NPC question (both must be caught)...")
+    caught_gate = not yard_selftest(text=planted_gate)
+    caught_q = not question_selftest(files=[planted_q])
+    if not (caught_gate and caught_q):
+        print(f"nightrun keep-up selftest: the planted gate was {'caught' if caught_gate else 'MISSED'}, the planted "
+              f"question {'caught' if caught_q else 'MISSED'}")
+    return ok and caught_gate and caught_q

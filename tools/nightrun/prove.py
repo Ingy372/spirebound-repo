@@ -146,6 +146,30 @@ def prepare(cls=None, level=None, bank=None, coins=None, pos=None, drop=(), add=
     return "prepared on the night server (database, character offline): " + "; ".join(said)
 
 
+def set_level(char, cls, level, supplies=((266, 15), (268, 30))):
+    """NR10: put one night tester at a level in place (its own gear and progress), with potions, in town, offline.
+    Returns the sentence the report carries."""
+    for _ in range(40):
+        rows = NC.sql(f"SELECT COUNT(*) FROM players_online o JOIN players p ON p.id = o.player_id WHERE p.name = '{char}'")
+        if not rows or rows[0][0] in ("0", ""):
+            break
+        time.sleep(3)
+    hp, mp, cap = stats_for(cls, level)
+    pid = NC.sql(f"SELECT id FROM players WHERE name = '{char}'")[0][0]
+    mysql(f"UPDATE players SET level={level}, experience={exp_for(level)}, healthmax={hp}, health={hp}, manamax={mp}, "
+          f"mana={mp}, cap={cap}, posx=0, posy=0, posz=0 WHERE id={pid};")
+    bp = NC.sql(f"SELECT sid FROM player_items WHERE player_id={pid} AND pid=3")
+    top = NC.sql(f"SELECT MAX(sid) FROM player_items WHERE player_id={pid}")
+    if bp:
+        sid = int(top[0][0] or 100)
+        vals = []
+        for item, n in supplies:
+            sid += 1
+            vals.append(f"({pid}, {bp[0][0]}, {sid}, {item}, {n}, '')")
+        mysql(f"INSERT INTO player_items (player_id, pid, sid, itemtype, count, attributes) VALUES {', '.join(vals)};")
+    return f"{char}: set to level {level} in the night server's database (own gear kept; 15 health and 30 mana potions; at the temple)"
+
+
 # ---------------------------------------------------------------------------------------------- one proof
 class Proof:
     def __init__(self, name, cls):

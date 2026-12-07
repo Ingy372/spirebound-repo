@@ -29,4 +29,4 @@ Full report: [docs/playtests/night/2026-12-07.md](docs/playtests/night/2026-12-0
 14. deadly x3 (mystic): two deaths in 20 minutes (The Bramble Run hunt)
 15. death x3 (mystic): killed by a grey alpha at level 21 (server records)
 
-Against the run before: 0 fixed, 68 still there, 0 new.
+Against the run before: 11 fixed, 24 still there, 44 new.

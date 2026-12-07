@@ -39,6 +39,7 @@ python3 "$ROOT/tools/check_dev_gates.py" || { echo "FAIL: a test-only script loa
 python3 "$ROOT/tools/check_npc_text.py" || { echo "FAIL: an NPC line would vanish in the client"; exit 1; }
 python3 "$ROOT/tools/check_stated_numbers.py" >/dev/null || { echo "FAIL: a text states a level the game does not use (python tools/check_stated_numbers.py)"; exit 1; }
 python3 "$ROOT/tools/nightrun/coverage.py" --selftest || { echo "FAIL: a system or NPC has no line in tools/nightrun/coverage.json"; exit 1; }
+python3 "$ROOT/tools/nightrun/night.py" selftest >/dev/null || { echo "FAIL: the night testers cannot play something the game now has: a yard gate, an NPC question or a system (python tools/nightrun/night.py selftest)"; exit 1; }
 # R4: a normal start must never touch the GM test account (only the dev-only step does)
 if grep -q "dev_accounts.sql" "$ROOT/tools/run_server_wsl.sh" "$ROOT/windows/Start-Spirebound.ps1"; then
   echo "FAIL: a normal start re-creates the test accounts"; exit 1; fi

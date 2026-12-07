@@ -280,6 +280,16 @@ def write(run: Path) -> Path:
     rows = pace_rows(summary, laps)
     for tag, h, lvl, cells, _xph, _s in rows:
         L.append(f"| {CLASS_NAME.get(tag, tag)} | {h:.1f} | {tot[tag]['level']} | " + " | ".join(cells) + " |")
+    if meta.get("from_level"):
+        n = meta["from_level"]
+        L += ["", f"**Band run from level {n}** (design 14.6: the testers were set to level {n} first; "
+              + "; ".join(meta.get("prepared") or []) + ")", "",
+              "| Class | Hours played | Level reached | The plan's hours from level " + str(n) + " to that level | Off by |", "|---|---|---|---|---|"]
+        for tag, h, _lvl, _cells, _xph, _s in rows:
+            lv = tot[tag]["level"] or n
+            plan = (target_hours(lv) or 0) - (target_hours(n) or 0)
+            off = f"{(h - plan) / plan:+.0%}" if plan > 0 else "no level gained"
+            L.append(f"| {CLASS_NAME.get(tag, tag)} | {h:.2f} | {lv} | {plan:.2f} | {off} |")
     L += ["", "Experience per hour while hunting:", ""]
     for tag, _h, _l, _c, xph, s in rows:
         other = {k: v for k, v in (s.get("milestones") or {}).items() if not k.startswith("level ")}
@@ -334,9 +344,13 @@ def write(run: Path) -> Path:
     if out.exists() and f"runs/{run.name}" not in out.read_text(encoding="utf-8"):
         out = NIGHT / f"{run.name}.md"
     out.write_text("\n".join(L) + "\n", encoding="utf-8")
-    HISTORY.parent.mkdir(parents=True, exist_ok=True)
-    HISTORY.write_text(json.dumps(dict(run=run.name, open=sorted(now_keys), t=time.time())), encoding="utf-8")
-    write_auto(out, summary, ranked, cmp_, tot)
+    # PLAYTEST_AUTO.md ("the last night run" every session reads) and the history behind "against last time": never a
+    # planted check, a failed pre-check or a short check
+    pc = meta.get("precheck") or {}
+    if not meta.get("planted") and pc.get("passed", True) and float(meta.get("hours") or 0) >= 1:
+        HISTORY.parent.mkdir(parents=True, exist_ok=True)
+        HISTORY.write_text(json.dumps(dict(run=run.name, open=sorted(now_keys), t=time.time())), encoding="utf-8")
+        write_auto(out, summary, ranked, cmp_, tot)
     return out
 
 

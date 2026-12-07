@@ -3,7 +3,9 @@
 No AI model is called while they play; the report is built from the records.
 
     python tools/nightrun/night.py run [--hours 8] [--classes vanguard,ranger,arcanist,mystic] [--fresh] [--until-level 15]
-                                       [--precheck-only] [--no-precheck] [--plant no-potion-seller]
+                                       [--precheck-only] [--no-precheck] [--plant no-potion-seller] [--from-level 20]
+        --from-level N: the testers are first set to level N (night server database), so one band of Floor 1 is
+        measured in an hour without the climb (which stays the long run's job); the climb's clock is not touched.
         Every run plays ONE commit (exported to .local/nightrun/frozen/<commit>, server and testers' map from it) and
         starts with a 15-minute pre-check; a failed pre-check ends the run with a report that says why.
     python tools/nightrun/night.py fresh [--classes ...]       re-create the testers at level 1 in the Arrival Yard
@@ -188,15 +190,26 @@ def run(argv):
         HD.places()
         HD._places["NPC Alchemist Ivo"] = UNREACHABLE
         HD._places["NPC Quartermaster Bryn"] = UNREACHABLE
-    climb = json.loads(STATE.read_text()) if STATE.exists() else {}
-    if "--fresh" in argv or not climb.get("started") or climb.get("finished") or climb.get("runs", 0) >= 6:
+    from_level = opt(argv, "--from-level")
+    prepared = []
+    if from_level:                               # NR10: one band of Floor 1 measured without climbing to it first
+        import prove as PV
+        for tg in tags:
+            prepared.append(PV.set_level(TESTERS[tg][0], HD.CLASSES[tg], int(from_level)))
+        climb = {}                               # a band run never joins the climb (its clock and milestones)
+    else:
+        climb = json.loads(STATE.read_text()) if STATE.exists() else {}
+    if from_level:
+        pass
+    elif "--fresh" in argv or not climb.get("started") or climb.get("finished") or climb.get("runs", 0) >= 6:
         fresh(tags)
         climb = {"started": time.strftime("%Y-%m-%d"), "runs": 0, "played": {}}
     out = RUNS / time.strftime("%Y-%m-%d_%H%M")
     out.mkdir(parents=True, exist_ok=True)
     begin = NC.server_records({t: TESTERS[t][0] for t in tags}, time.time(), snapshot=True)
     (out / "run.json").write_text(json.dumps(dict(start=time.time(), hours=hours, tags=tags, climb=climb, commit=game,
-                                                   frozen=True, planted=plant,
+                                                   frozen=True, planted=plant, from_level=int(from_level) if from_level else None,
+                                                   prepared=prepared,
                                                    start_records={k: {x: v.get(x) for x in ("level", "experience", "gold")}
                                                                   for k, v in begin.items()})), encoding="utf-8")
     wd = WD.Watchdog(out, NC.write_dir(), NC.OUT / "server.log")
@@ -212,7 +225,7 @@ def run(argv):
         (out / "run.json").write_text(json.dumps(meta), encoding="utf-8")
         print("nightrun: pre-check", "PASSED" if pc["passed"] else "FAILED: " + "; ".join(pc["why"]), flush=True)
         if not pc["passed"] or "--precheck-only" in argv:
-            finish(out, testers, tags, climb, RP, count_run=False)
+            finish(out, testers, tags, climb, RP, count_run=False, save_climb=not from_level)
             keep_awake(False)
             return 0 if pc["passed"] else 4
         hours = max(0.0, hours - pc["minutes"] / 60)
@@ -249,13 +262,13 @@ def run(argv):
         time.sleep(30)
     for th in threads:
         th.join(60)
-    path = finish(out, testers, tags, climb, RP)
+    path = finish(out, testers, tags, climb, RP, save_climb=not from_level)
     keep_awake(False)
     print(f"nightrun: report {path}")
     return 0
 
 
-def finish(out, testers, tags, climb, RP, count_run=True):
+def finish(out, testers, tags, climb, RP, count_run=True, save_climb=True):
     """The end of a run (or of a failed pre-check): logs kept, the climb saved, the records and the report written."""
     for t in testers:                            # keep each client's own log with the run (coverage reads them)
         f = NC.path(t.tag, 2)
@@ -265,7 +278,8 @@ def finish(out, testers, tags, climb, RP, count_run=True):
         climb["runs"] = climb.get("runs", 0) + 1     # only a real night counts toward "6 runs without the Axe-Lord"
     climb["played"] = {t.tag: t.played for t in testers}
     climb["milestones"] = {t.tag: t.milestones for t in testers}
-    STATE.write_text(json.dumps(climb), encoding="utf-8")
+    if save_climb:
+        STATE.write_text(json.dumps(climb), encoding="utf-8")
     summary = {t.tag: dict(level=t.st.get("level"), played=t.played, milestones=t.milestones, grounds=t.ground_stats,
                            spells=t.st.get("spells"), kit=t.st.get("kit"), fpsMin=t.st.get("fpsMin"), lowFps=t.st.get("lowFps"),
                            died=t.total("died"), kills=t.total("kills"), potions=t.total("potions"),
@@ -362,7 +376,7 @@ def main(argv):
         import report as RP
         import watchdog as WD
         import head as HD
-        ok = CV.selftest() and RP.selftest() and WD.selftest() and HD.yard_selftest()
+        ok = CV.selftest() and RP.selftest() and WD.selftest() and HD.keepup_selftest()
         print("nightrun selftest:", "ok" if ok else "FAILED")
         return 0 if ok else 1
     print(__doc__)
