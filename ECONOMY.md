@@ -19,14 +19,14 @@
 | The Ratwarren | 1-4 | Ranger (arrows) | 300 | 27,000 | 1,065 | 536 | 529 | 529 |
 | The Ratwarren | 1-4 | Ranger (spears) | 300 | 27,000 | 1,065 | 255 | 810 | 810 |
 | The Ratwarren | 1-4 | Arcanist/Mystic | 300 | 27,000 | 1,065 | 200 | 865 | 865 |
-| Toad Pond | 3-7 | Vanguard | 300 | 37,125 | 1,087 | 156 | 932 | 1,989 |
-| Toad Pond | 3-7 | Ranger (arrows) | 300 | 37,125 | 1,087 | 489 | 599 | 1,656 |
-| Toad Pond | 3-7 | Ranger (spears) | 300 | 37,125 | 1,087 | 246 | 842 | 1,899 |
-| Toad Pond | 3-7 | Arcanist/Mystic | 300 | 37,125 | 1,087 | 206 | 882 | 1,939 |
-| Sproutling Glade | 5-10 | Vanguard | 300 | 54,000 | 1,354 | 171 | 1,182 | 2,847 |
-| Sproutling Glade | 5-10 | Ranger (arrows) | 300 | 54,000 | 1,354 | 520 | 834 | 2,499 |
-| Sproutling Glade | 5-10 | Ranger (spears) | 300 | 54,000 | 1,354 | 266 | 1,088 | 2,753 |
-| Sproutling Glade | 5-10 | Arcanist/Mystic | 300 | 54,000 | 1,354 | 227 | 1,127 | 2,792 |
+| Toad Pond | 3-7 | Vanguard | 300 | 37,125 | 1,267 | 156 | 1,112 | 2,874 |
+| Toad Pond | 3-7 | Ranger (arrows) | 300 | 37,125 | 1,267 | 489 | 779 | 2,541 |
+| Toad Pond | 3-7 | Ranger (spears) | 300 | 37,125 | 1,267 | 246 | 1,022 | 2,784 |
+| Toad Pond | 3-7 | Arcanist/Mystic | 300 | 37,125 | 1,267 | 206 | 1,062 | 2,824 |
+| Sproutling Glade | 5-10 | Vanguard | 300 | 54,000 | 1,560 | 171 | 1,389 | 3,289 |
+| Sproutling Glade | 5-10 | Ranger (arrows) | 300 | 54,000 | 1,560 | 520 | 1,040 | 2,940 |
+| Sproutling Glade | 5-10 | Ranger (spears) | 300 | 54,000 | 1,560 | 266 | 1,294 | 3,194 |
+| Sproutling Glade | 5-10 | Arcanist/Mystic | 300 | 54,000 | 1,560 | 227 | 1,333 | 3,233 |
 | Waspgrass Fields | 7-12 | Vanguard | 300 | 30,600 | 1,763 | 314 | 1,448 | 3,448 |
 | Waspgrass Fields | 7-12 | Ranger (arrows) | 300 | 30,600 | 1,763 | 713 | 1,049 | 3,049 |
 | Waspgrass Fields | 7-12 | Ranger (spears) | 300 | 30,600 | 1,763 | 422 | 1,341 | 3,341 |
@@ -39,42 +39,42 @@
 | Burrow Hills | 11-16 | Ranger (arrows) | 261 | 60,166 | 3,791 | 1,806 | 1,985 | 3,520 |
 | Burrow Hills | 11-16 | Ranger (spears) | 261 | 60,166 | 3,791 | 1,255 | 2,536 | 4,071 |
 | Burrow Hills | 11-16 | Arcanist/Mystic | 252 | 58,134 | 3,663 | 1,390 | 2,273 | 3,756 |
-| Wolf Copse | 12-18 | Vanguard | 277 | 66,444 | 2,026 | 704 | 1,322 | 6,750 |
-| Wolf Copse | 12-18 | Ranger (arrows) | 300 | 71,900 | 2,192 | 1,279 | 913 | 6,786 |
-| Wolf Copse | 12-18 | Ranger (spears) | 300 | 71,900 | 2,192 | 859 | 1,333 | 7,206 |
-| Wolf Copse | 12-18 | Arcanist/Mystic | 296 | 70,986 | 2,164 | 1,763 | 402 | 6,200 |
+| Wolf Copse | 12-18 | Vanguard | 277 | 66,444 | 2,264 | 704 | 1,560 | 7,549 |
+| Wolf Copse | 12-18 | Ranger (arrows) | 300 | 71,900 | 2,449 | 1,279 | 1,171 | 7,651 |
+| Wolf Copse | 12-18 | Ranger (spears) | 300 | 71,900 | 2,449 | 859 | 1,591 | 8,071 |
+| Wolf Copse | 12-18 | Arcanist/Mystic | 296 | 70,986 | 2,418 | 1,763 | 656 | 7,054 |
 | Reedmarsh | 14-19 | Vanguard | 232 | 54,348 | 4,747 | 1,251 | 3,496 | 15,088 |
 | Reedmarsh | 14-19 | Ranger (arrows) | 261 | 61,180 | 5,344 | 2,005 | 3,339 | 16,387 |
 | Reedmarsh | 14-19 | Ranger (spears) | 261 | 61,180 | 5,344 | 1,455 | 3,889 | 16,938 |
 | Reedmarsh | 14-19 | Arcanist/Mystic | 253 | 59,116 | 5,164 | 2,352 | 2,812 | 15,420 |
-| The Bramble Run | 14-20 | Vanguard | 267 | 76,216 | 2,586 | 852 | 1,734 | 6,908 |
-| The Bramble Run | 14-20 | Ranger (arrows) | 294 | 84,120 | 2,855 | 1,475 | 1,380 | 7,091 |
-| The Bramble Run | 14-20 | Ranger (spears) | 294 | 84,120 | 2,855 | 1,020 | 1,834 | 7,545 |
-| The Bramble Run | 14-20 | Arcanist/Mystic | 286 | 81,764 | 2,775 | 1,928 | 847 | 6,398 |
-| Thornsnap Hollow | 14-20 | Vanguard | 252 | 77,702 | 2,795 | 1,021 | 1,774 | 3,485 |
-| Thornsnap Hollow | 14-20 | Ranger (arrows) | 281 | 86,470 | 3,110 | 1,698 | 1,412 | 3,316 |
-| Thornsnap Hollow | 14-20 | Ranger (spears) | 281 | 86,470 | 3,110 | 1,204 | 1,906 | 3,811 |
-| Thornsnap Hollow | 14-20 | Arcanist/Mystic | 272 | 83,842 | 3,016 | 2,108 | 908 | 2,755 |
-| Shard Fields | 17-24 | Vanguard | 277 | 96,369 | 5,795 | 523 | 5,271 | 6,517 |
-| Shard Fields | 17-24 | Ranger (arrows) | 300 | 104,400 | 6,277 | 1,100 | 5,177 | 6,527 |
-| Shard Fields | 17-24 | Ranger (spears) | 300 | 104,400 | 6,277 | 679 | 5,598 | 6,948 |
-| Shard Fields | 17-24 | Arcanist/Mystic | 296 | 102,970 | 6,192 | 1,523 | 4,668 | 6,000 |
-| The Bandit Road | 19-27 | Vanguard | 248 | 65,133 | 9,711 | 1,452 | 8,259 | 10,307 |
-| The Bandit Road | 19-27 | Ranger (arrows) | 277 | 72,664 | 10,833 | 2,145 | 8,688 | 10,973 |
-| The Bandit Road | 19-27 | Ranger (spears) | 277 | 72,664 | 10,833 | 1,639 | 9,195 | 11,479 |
-| The Bandit Road | 19-27 | Arcanist/Mystic | 268 | 70,403 | 10,497 | 2,664 | 7,833 | 10,046 |
-| The Old Quarry | 23-30 | Vanguard | 233 | 85,573 | 10,000 | 1,206 | 8,794 | 9,664 |
-| The Old Quarry | 23-30 | Ranger (arrows) | 262 | 96,314 | 11,255 | 1,959 | 9,297 | 10,275 |
-| The Old Quarry | 23-30 | Ranger (spears) | 262 | 96,314 | 11,255 | 1,409 | 9,846 | 10,825 |
-| The Old Quarry | 23-30 | Arcanist/Mystic | 253 | 93,069 | 10,876 | 2,292 | 8,584 | 9,529 |
-| Smugglers' Ridge | 19-26 | Vanguard | 238 | 71,875 | 9,101 | 1,211 | 7,889 | 9,980 |
-| Smugglers' Ridge | 19-26 | Ranger (arrows) | 267 | 80,634 | 10,210 | 1,942 | 8,267 | 10,612 |
-| Smugglers' Ridge | 19-26 | Ranger (spears) | 267 | 80,634 | 10,210 | 1,409 | 8,801 | 11,146 |
-| Smugglers' Ridge | 19-26 | Arcanist/Mystic | 258 | 77,994 | 9,875 | 2,316 | 7,559 | 9,827 |
-| The Fallen Bastion | 23-30 | Vanguard | 218 | 87,087 | 10,775 | 1,450 | 9,325 | 10,094 |
-| The Fallen Bastion | 23-30 | Ranger (arrows) | 248 | 98,818 | 12,226 | 2,258 | 9,968 | 10,841 |
-| The Fallen Bastion | 23-30 | Ranger (spears) | 248 | 98,818 | 12,226 | 1,668 | 10,558 | 11,431 |
-| The Fallen Bastion | 23-30 | Arcanist/Mystic | 239 | 95,254 | 11,786 | 2,574 | 9,212 | 10,053 |
+| The Bramble Run | 14-20 | Vanguard | 267 | 76,216 | 2,875 | 852 | 2,023 | 7,549 |
+| The Bramble Run | 14-20 | Ranger (arrows) | 294 | 84,120 | 3,174 | 1,475 | 1,699 | 7,798 |
+| The Bramble Run | 14-20 | Ranger (spears) | 294 | 84,120 | 3,174 | 1,020 | 2,153 | 8,252 |
+| The Bramble Run | 14-20 | Arcanist/Mystic | 286 | 81,764 | 3,084 | 1,928 | 1,156 | 7,085 |
+| Thornsnap Hollow | 14-20 | Vanguard | 252 | 77,702 | 3,110 | 1,021 | 2,089 | 3,800 |
+| Thornsnap Hollow | 14-20 | Ranger (arrows) | 281 | 86,470 | 3,461 | 1,698 | 1,763 | 3,667 |
+| Thornsnap Hollow | 14-20 | Ranger (spears) | 281 | 86,470 | 3,461 | 1,204 | 2,257 | 4,162 |
+| Thornsnap Hollow | 14-20 | Arcanist/Mystic | 272 | 83,842 | 3,356 | 2,108 | 1,248 | 3,095 |
+| Shard Fields | 17-24 | Vanguard | 277 | 96,369 | 6,224 | 523 | 5,700 | 6,947 |
+| Shard Fields | 17-24 | Ranger (arrows) | 300 | 104,400 | 6,742 | 1,100 | 5,642 | 6,992 |
+| Shard Fields | 17-24 | Ranger (spears) | 300 | 104,400 | 6,742 | 679 | 6,063 | 7,413 |
+| Shard Fields | 17-24 | Arcanist/Mystic | 296 | 102,970 | 6,650 | 1,523 | 5,127 | 6,459 |
+| The Bandit Road | 19-27 | Vanguard | 248 | 65,133 | 10,121 | 1,452 | 8,669 | 10,717 |
+| The Bandit Road | 19-27 | Ranger (arrows) | 277 | 72,664 | 11,291 | 2,145 | 9,146 | 11,430 |
+| The Bandit Road | 19-27 | Ranger (spears) | 277 | 72,664 | 11,291 | 1,639 | 9,652 | 11,936 |
+| The Bandit Road | 19-27 | Arcanist/Mystic | 268 | 70,403 | 10,940 | 2,664 | 8,276 | 10,489 |
+| The Old Quarry | 23-30 | Vanguard | 233 | 85,573 | 10,548 | 1,206 | 9,343 | 10,212 |
+| The Old Quarry | 23-30 | Ranger (arrows) | 262 | 96,314 | 11,872 | 1,959 | 9,913 | 10,892 |
+| The Old Quarry | 23-30 | Ranger (spears) | 262 | 96,314 | 11,872 | 1,409 | 10,463 | 11,441 |
+| The Old Quarry | 23-30 | Arcanist/Mystic | 253 | 93,069 | 11,472 | 2,292 | 9,180 | 10,125 |
+| Smugglers' Ridge | 19-26 | Vanguard | 238 | 71,875 | 9,554 | 1,211 | 8,343 | 10,433 |
+| Smugglers' Ridge | 19-26 | Ranger (arrows) | 267 | 80,634 | 10,719 | 1,942 | 8,776 | 11,121 |
+| Smugglers' Ridge | 19-26 | Ranger (spears) | 267 | 80,634 | 10,719 | 1,409 | 9,310 | 11,655 |
+| Smugglers' Ridge | 19-26 | Arcanist/Mystic | 258 | 77,994 | 10,368 | 2,316 | 8,051 | 10,319 |
+| The Fallen Bastion | 23-30 | Vanguard | 218 | 87,087 | 11,340 | 1,450 | 9,890 | 10,659 |
+| The Fallen Bastion | 23-30 | Ranger (arrows) | 248 | 98,818 | 12,867 | 2,258 | 10,609 | 11,482 |
+| The Fallen Bastion | 23-30 | Ranger (spears) | 248 | 98,818 | 12,867 | 1,668 | 11,199 | 12,072 |
+| The Fallen Bastion | 23-30 | Arcanist/Mystic | 239 | 95,254 | 12,404 | 2,574 | 9,830 | 10,671 |
 
 Net with trading counts what the materials are worth when sold to other players (the gold a crafted item saves).
 
@@ -123,30 +123,30 @@ Each class kills at its measured speed (against a Vanguard: Ranger 1.3x, Arcanis
 
 | Ground | Kind | Type | Base XP/h per person | Gold/h per person | Ratio | Party vs solo |
 |---|---|---|---|---|---|---|
-| The Ratwarren | solo | training | 1,800 | 1,065 | 0.98 |  |
-| Toad Pond | solo | training | 2,475 | 1,087 | 0.87 |  |
-| Sproutling Glade | solo | training | 3,600 | 1,354 | 0.9 |  |
-| Waspgrass Fields | solo | class | 5,100 | 1,763 | 0.99 |  |
-| Boar Meadow | solo | class | 7,924 | 2,774 | 1.2 |  |
-| Burrow Hills | solo | mixed | 9,663 | 3,653 | 1.29 |  |
-| Burrow Hills: The Deep Molework | party | group | 15,403 | 2,086 | 1.41 | 1.59 |
-| Wolf Copse | solo | mixed | 11,718 | 2,144 | 1.0 |  |
-| Wolf Copse: The Alpha's Den | party | group | 17,347 | 1,151 | 1.18 | 1.48 |
-| Reedmarsh | solo | class | 9,826 | 5,150 | 1.14 |  |
-| The Bramble Run | solo | mixed | 13,592 | 2,768 | 0.98 |  |
-| Thornsnap Hollow | solo | class | 13,937 | 3,008 | 1.02 |  |
-| Thornsnap Hollow: The Rootcellar | party | group | 22,694 | 1,641 | 1.28 | 1.63 |
-| Shard Fields | solo | mixed | 17,006 | 6,135 | 1.07 |  |
-| Shard Fields: The Shard Grotto | party | group | 25,018 | 3,224 | 1.1 | 1.47 |
-| The Bandit Road | solo | mixed | 15,604 | 10,468 | 1.06 |  |
-| The Bandit Road: The Smugglers' Cellar | party | group | 29,301 | 5,388 | 1.1 | 1.88 |
-| The Old Quarry | solo | mixed | 20,626 | 10,846 | 0.84 |  |
-| The Old Quarry: The Lower Works | party | group | 32,335 | 5,991 | 0.85 | 1.57 |
-| Smugglers' Ridge | solo | mixed | 17,286 | 9,849 | 1.13 |  |
-| Smugglers' Ridge: The Ridge Tunnels | party | group | 29,170 | 5,364 | 1.16 | 1.69 |
-| The Fallen Bastion | solo | mixed | 21,110 | 11,753 | 0.89 |  |
-| The Fallen Bastion: The Bastion Cellars | party | group | 32,148 | 5,993 | 0.85 | 1.52 |
-| The Old Watchtower (a party of six) | party | large | 105,376 | 6,157 | 1.04 | 1.84 |
+| The Ratwarren | solo | training | 1,800 | 1,065 | 0.94 |  |
+| Toad Pond | solo | training | 2,475 | 1,267 | 0.92 |  |
+| Sproutling Glade | solo | training | 3,600 | 1,560 | 0.94 |  |
+| Waspgrass Fields | solo | class | 5,100 | 1,763 | 0.96 |  |
+| Boar Meadow | solo | class | 7,924 | 2,774 | 1.16 |  |
+| Burrow Hills | solo | mixed | 9,663 | 3,653 | 1.26 |  |
+| Burrow Hills: The Deep Molework | party | group | 15,403 | 2,086 | 1.38 | 1.59 |
+| Wolf Copse | solo | mixed | 11,718 | 2,395 | 1.02 |  |
+| Wolf Copse: The Alpha's Den | party | group | 17,347 | 1,284 | 1.19 | 1.48 |
+| Reedmarsh | solo | class | 9,826 | 5,150 | 1.11 |  |
+| The Bramble Run | solo | mixed | 13,592 | 3,077 | 1.0 |  |
+| Thornsnap Hollow | solo | class | 13,937 | 3,347 | 1.04 |  |
+| Thornsnap Hollow: The Rootcellar | party | group | 22,694 | 1,858 | 1.29 | 1.63 |
+| Shard Fields | solo | mixed | 17,006 | 6,590 | 1.08 |  |
+| Shard Fields: The Shard Grotto | party | group | 25,018 | 3,462 | 1.11 | 1.47 |
+| The Bandit Road | solo | mixed | 15,604 | 10,911 | 1.05 |  |
+| The Bandit Road: The Smugglers' Cellar | party | group | 29,301 | 5,698 | 1.1 | 1.88 |
+| The Old Quarry | solo | mixed | 20,626 | 11,441 | 0.84 |  |
+| The Old Quarry: The Lower Works | party | group | 32,335 | 6,343 | 0.85 | 1.57 |
+| Smugglers' Ridge | solo | mixed | 17,286 | 10,340 | 1.12 |  |
+| Smugglers' Ridge: The Ridge Tunnels | party | group | 29,170 | 5,672 | 1.16 | 1.69 |
+| The Fallen Bastion | solo | mixed | 21,110 | 12,370 | 0.89 |  |
+| The Fallen Bastion: The Bastion Cellars | party | group | 32,148 | 6,321 | 0.85 | 1.52 |
+| The Old Watchtower (a party of six) | party | large | 105,376 | 6,208 | 1.03 | 1.84 |
 
 Hours of hunting by hand to reach each level, by the model (real play is about 40% slower, the cavebot a little over twice as slow). "Plan" counts our stages only; the engine also adds 1.5x more while stamina is above 39 hours (Tibia's rested bonus). Its hidden 1.5x below level 50 is taken back out on every kill (Q83, Jay 2026-11-27: "Yes, 11-15 hours").
 
@@ -170,20 +170,20 @@ Coins and NPC loot an hour for a Vanguard, plain tables against the real game (l
 | Ground | Gold/h (plan) | Gold/h (real) | NPC loot/h (plan) | NPC loot/h (real) |
 |---|---|---|---|---|
 | The Ratwarren | 525 | 525 | 540 | 540 |
-| Toad Pond | 682 | 682 | 405 | 405 |
-| Sproutling Glade | 859 | 859 | 495 | 495 |
+| Toad Pond | 682 | 682 | 585 | 585 |
+| Sproutling Glade | 859 | 859 | 701 | 701 |
 | Waspgrass Fields | 945 | 945 | 818 | 818 |
 | Boar Meadow | 1,797 | 1,797 | 793 | 793 |
 | Burrow Hills | 2,750 | 2,750 | 617 | 617 |
-| Wolf Copse | 1,324 | 1,324 | 702 | 702 |
+| Wolf Copse | 1,324 | 1,324 | 940 | 940 |
 | Reedmarsh | 3,948 | 3,948 | 799 | 799 |
-| The Bramble Run | 1,855 | 1,855 | 731 | 731 |
-| Thornsnap Hollow | 2,341 | 2,341 | 454 | 454 |
-| Shard Fields | 2,472 | 2,472 | 3,323 | 3,323 |
-| The Bandit Road | 8,596 | 8,596 | 1,115 | 1,115 |
-| The Old Quarry | 8,807 | 8,807 | 1,193 | 1,193 |
-| Smugglers' Ridge | 8,083 | 8,083 | 1,018 | 1,018 |
-| The Fallen Bastion | 10,082 | 10,082 | 693 | 693 |
+| The Bramble Run | 1,855 | 1,855 | 1,020 | 1,020 |
+| Thornsnap Hollow | 2,341 | 2,341 | 769 | 769 |
+| Shard Fields | 2,472 | 2,472 | 3,752 | 3,752 |
+| The Bandit Road | 8,596 | 8,596 | 1,525 | 1,525 |
+| The Old Quarry | 8,807 | 8,807 | 1,741 | 1,741 |
+| Smugglers' Ridge | 8,083 | 8,083 | 1,471 | 1,471 |
+| The Fallen Bastion | 10,082 | 10,082 | 1,258 | 1,258 |
 
 ## Checks
 All checks pass.

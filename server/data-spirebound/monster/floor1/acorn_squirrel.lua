@@ -33,6 +33,8 @@ monster.voices = {
 monster.events = { "SpireBuffDamage", "SpireTwinFangOffhand" }
 
 monster.loot = {
+	{ id = 10296, chance = 30000, maxCount = 2 },
+	{ id = 836, chance = 10000, maxCount = 1 },
 }
 
 monster.attacks = {

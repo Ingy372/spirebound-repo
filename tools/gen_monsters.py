@@ -8,6 +8,7 @@ Usage: python3 tools/gen_monsters.py
 from __future__ import annotations
 
 from pathlib import Path
+import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "server" / "data-spirebound" / "monster"
@@ -335,6 +336,12 @@ MONSTERS = {
     "Patrolman Teodric": dict(desc="Patrolman Teodric", look=(134, 95, 94, 94, 95, 0), corpse=0, hp=900, xp=0, speed=230,
                               race="blood", attacks=[("melee", 0, -20)], armor=25, defense=25, summon=True, loot=[]),
 }
+
+# Rewards worth keeping (2026-12-07): Floor 1's ordinary Tibia armour drops and the thin tables' extra lines live in
+# tools/floor1_rewards.py (one table with their prices and checks); merged here so every reader of MONSTERS sees them.
+sys.path.insert(0, str(ROOT / "tools"))
+from floor1_rewards import merge_loot  # noqa: E402
+merge_loot(MONSTERS)
 
 ELEMENTS = ["physical", "energy", "earth", "fire", "lifedrain", "manadrain", "drown", "ice", "holy", "death"]
 SPELL = {

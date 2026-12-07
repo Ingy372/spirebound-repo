@@ -56,6 +56,11 @@ JUNK = [
     ("compound eye", 14083, 25),
     ("bunch of reed", 30975, 8),
 ]
+# Rewards worth keeping (2026-12-07): the Floor 1 armour ladder and the thin tables' extra lines bring their own prices
+# (tools/floor1_rewards.py PRICES); rows already above keep theirs.
+from floor1_rewards import PRICES as _NEW  # noqa: E402
+_have = {i for _n, i, _v in JUNK}
+JUNK += [(n, i, v) for i, (n, v) in sorted(_NEW.items()) if i not in _have]
 
 
 # FD4b (design 4.4, "NPCs buy them for little"): the cooked dishes, at DISH_SELL (a tenth) of what their ingredients
