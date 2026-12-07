@@ -542,8 +542,11 @@ def _temple(T):
     T.sign(P.RAMP[0] - 2, P.RAMP[1] + 1, "The Crown. Highrest Temple and the Floor Beacon above.")
     # the forecourt's edge: benches looking over the town, pots of heather, a cairn of climbers' stones
     fx, fy, fw, fh = P.FORECOURT
-    for (x, y) in ((fx + 1, fy + 4), (fx + fw - 2, fy + 4)):
+    for (x, y) in ((fx + 1, fy + 4), (fx + fw - 4, fy + 4), (fx + 5, fy + 5), (fx + fw - 8, fy + 5)):
         put(x, y, BENCH)
+    dx, dy = T.temple_door                                 # coal basins either side of the temple door
+    for x in (dx - 2, dx + 2):
+        put(x, dy + 1, COAL)
     for (x, y) in ((fx + 2, fy), (fx + fw - 3, fy), (fx + 1, fy + 2), (fx + fw - 2, fy + 2)):
         put(x, y, T.rng.choice(S.FLOWERS))
     put(fx + 3, fy + 4, TELESCOPE)
@@ -902,9 +905,12 @@ def _paint_yard(T, x0, y0, x1, y1, seed, thr, scale=2.0):
             p = T.p(x, y)
             if (x, y) in T.streets or (x, y) in T.solid or (x, y) in T.rock or p not in T.m.ground:
                 continue
-            if T.m.ground[p] == MOUNTAIN or _noise(x, y, seed, scale) <= thr:
+            if T.m.ground[p] == MOUNTAIN:
                 continue
-            T.m.ground[p] = 103
+            if _noise(x, y, seed, scale) > thr:
+                T.m.ground[p] = 103
+            elif T.m.ground[p] in ROCKSOIL:                   # no grey rock showing through a yard
+                T.m.ground[p] = T.rng.choice(GRASS_T)
 
 
 def _wool_yard(T):
