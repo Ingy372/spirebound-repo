@@ -54,7 +54,7 @@ ROCK_RECTS = [
     (4, 25, 20, 3),                # between legs B and C
     (19, 25, 5, 16),               # the east shoulder: closes legs A and B
 ]
-CLIFF_DEPTH = (3, 6)               # the crags along the cliff edges: this many tiles deep (by noise)
+CLIFF_DEPTH = (2, 4)               # the crags along the cliff edges: this many tiles deep (by noise)
 CLIFF_FROM = {"west": 37, "east": 34}   # the west and east edges are cliff south of their gates; the south edge all along
 
 # ------------------------------------------------------------------ the Crown: the rock round the temple
@@ -86,7 +86,7 @@ STREETS = [
     ("Winch Lane", SETTS, [(51, 38), (51, 46), (50, 54), (50, 60)], [3, 3, 3, 3]),
     ("Rimside", LANE, [(4, 60), (14, 61), (28, 61), (40, 60), (50, 60), (60, 59), (70, 58), (80, 56), (85, 52)],
      [2, 2, 3, 2, 3, 2, 2, 3, 2]),
-    ("Forge Lane", LANE, [(65, 32), (65, 40), (64, 48), (66, 54), (70, 58)], [2, 2, 2, 2, 2]),
+    ("Forge Lane", LANE, [(65, 32), (65, 40), (64, 48), (66, 54), (67, 58)], [2, 2, 2, 2, 2]),
     ("Wool Lane", LANE, [(49, 48), (43, 48), (36, 48), (30, 49)], [2, 2, 2, 2]),
     ("Crown Steps", SLABS, [(63, 23), (60, 25), (57, 27)], [3, 3, 3]),
 ]

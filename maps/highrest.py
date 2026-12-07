@@ -193,7 +193,7 @@ def _ground(T):
     for y in range(P.H):
         for x in range(P.W):
             v, u = _noise(x, y, 31, 7.0), _noise(x, y, 37, 3.0)
-            g = ROCKSOIL if (v > 0.6 and u > 0.45) or u > 0.8 else DRIED if v < 0.12 else GRASS_T
+            g = ROCKSOIL if v > 0.68 and u > 0.55 else DRIED if v < 0.12 else GRASS_T
             m.ground[T.p(x, y)] = T.rng.choice(g)
             m.clear_items(*T.p(x, y))
 
@@ -468,9 +468,48 @@ def _street(T, pts, widths, gid, nudge=True):
                 _lay(T, tx, ty, gid)
 
 
+def _lane(T, pts):
+    """An earth lane: one tile wide with a second tile beside it now and then, wandering a tile either way, and fading
+    into the grass at an end that meets no street (a few patchy tiles, then nothing)."""
+    m = T.m
+    core = []
+    for a, b in zip(pts, pts[1:]):
+        n = max(abs(b[0] - a[0]), abs(b[1] - a[1]), 1)
+        horiz = abs(b[0] - a[0]) >= abs(b[1] - a[1])
+        for i in range(n + (1 if b == pts[-1] else 0)):
+            t = i / n
+            x, y = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+            off = int(round(1.1 * math.sin((x + y) / 4.3 + pts[0][0])))
+            if i <= 1 or i >= n - 1:
+                off = 0
+            cx, cy = int(round(x)) + (0 if horiz else off), int(round(y)) + (off if horiz else 0)
+            if core and abs(cx - core[-1][0]) + abs(cy - core[-1][1]) == 2 and cx != core[-1][0] and cy != core[-1][1]:
+                core.append((cx, core[-1][1]))            # no diagonal step: keep the lane joined edge to edge
+            if not core or core[-1] != (cx, cy):
+                core.append((cx, cy))
+
+    def meets_street(pt):
+        return any((pt[0] + a, pt[1] + b) in T.streets for a in range(-2, 3) for b in range(-2, 3))
+    fade_a, fade_b = not meets_street(core[0]), not meets_street(core[-1])
+    L = len(core)
+    for i, (cx, cy) in enumerate(core):
+        k = min(i if fade_a else 99, (L - 1 - i) if fade_b else 99)
+        if k < 4 and T.rng.random() > (k + 1) / 5.0:
+            continue                                         # the fading end: patchy, then gone
+        _lay(T, cx, cy, P.LANE)
+        if k >= 4 and _noise(cx, cy, 111, 2.5) > 0.55:      # widened here and there to two
+            nx = core[min(i + 1, L - 1)][0] - core[max(i - 1, 0)][0]
+            side = (0, 1) if abs(nx) >= 1 else (1, 0)
+            _lay(T, cx + side[0], cy + side[1], P.LANE)
+
+
 def _streets(T):
+    for name, gid, pts, widths in P.STREETS:               # the streets first, then the lanes that leave them
+        if gid != P.LANE:
+            _street(T, pts, widths, gid, nudge=name not in ("the Switchback", "Crown Steps"))
     for name, gid, pts, widths in P.STREETS:
-        _street(T, pts, widths, gid, nudge=name not in ("the Switchback", "Crown Steps"))
+        if gid == P.LANE:
+            _lane(T, pts)
     for g in [g for gs in P.GATES.values() for g in gs]:  # the gateways show the street
         T.m.ground[T.p(*g)] = P.SETTS
         T.m.road_tiles.add(T.p(*g))
@@ -634,9 +673,8 @@ def _interiors(T):
 
 
 def _beside(T, sx, sy, side):
-    """A free tile beside a door's step, off the street, for its sign."""
-    cands = [(sx - 1, sy), (sx + 1, sy)] if side in ("n", "s") else [(sx, sy - 1), (sx, sy + 1)]
-    cands += [(sx - 2, sy), (sx + 2, sy)] if side in ("n", "s") else [(sx, sy - 2), (sx, sy + 2)]
+    """A free tile for a door's sign: on the step's row, two or three tiles to the side (never in front of the door)."""
+    cands = [(sx - 2, sy), (sx + 2, sy), (sx - 3, sy), (sx + 3, sy)] if side in ("n", "s") else         [(sx, sy - 2), (sx, sy + 2), (sx, sy - 3), (sx, sy + 3)]
     for c in cands:
         if T.inside(*c) and c not in T.streets and c not in T.solid and T.free(*c):
             return c
@@ -647,23 +685,39 @@ def _inn(T, b):
     """The Tethered Ram: a bar along the east wall, kegs, a hearth with the soup kettle, tables; guest rooms upstairs."""
     m = T.m
     x0, y0, w, h = b["rect"]
-    # the bar: counter along the east side of the room, kegs behind it
-    S.counter(m, *T.w(x0 + w - 4, y0 + 2), 5, Z, vertical=True)
-    _col(T, x0 + w - 2, y0 + 3, y0 + 7, BARRELS)
-    T.put(x0 + w - 3, y0 + 2, BARRELS[0], force=True)
-    # the hearth in the north-west corner, the kettle on it, a fur before it
+    # the hearth in the north-west corner: fire, the soup kettle, a fur before it, the woodpile beside
     T.put(x0 + 1, y0 + 1, FIRE_PIT, force=True)
     T.put(x0 + 2, y0 + 1, KETTLE, force=True)
     T.put(x0 + 1, y0 + 3, FURS[0], force=True)
-    # tables
-    for (tx, ty) in ((x0 + 3, y0 + 5), (x0 + 6, y0 + 8), (x0 + 3, y0 + 9), (x0 + 7, y0 + 4)):
-        if T.put(tx, ty, TABLE, force=True):
-            T.put(tx - 1, ty, CHAIR_E, force=True)
-            T.put(tx + 1, ty, CHAIR_W, force=True)
-            T.put(tx, ty + 1, CHAIR_N, force=True)
-    m.put(*T.w(x0 + 4, y0), Z, 2910)                       # lamps and a horned skull on the walls
-    m.put(*T.w(x0 + 9, y0), Z, 2910)
-    m.put(*T.w(x0, y0 + 6), Z, 2908)
+    T.put(x0 + 3, y0 + 1, 2742, force=True)
+    # a round table by the fire
+    T.put(x0 + 5, y0 + 2, TABLE, force=True)
+    T.put(x0 + 4, y0 + 2, CHAIR_E, force=True); T.put(x0 + 6, y0 + 2, CHAIR_W, force=True)
+    T.put(x0 + 5, y0 + 3, CHAIR_N, force=True)
+    # the bar: a counter down the east side, kegs stacked behind it, the climbers' board by the stairs
+    S.counter(m, *T.w(x0 + 9, y0 + 6), 5, Z, vertical=True)
+    _col(T, x0 + 11, y0 + 6, y0 + 10, [BARRELS[0], BARRELS[1], BARRELS[0], BARRELS[0], BARRELS[1]])
+    _col(T, x0 + 12, y0 + 7, y0 + 10, [BARRELS[0], CRATES[0], BARRELS[1], BASKET])
+    T.put(x0 + 10, y0 + 10, 2873, force=True)
+    # the long table down the middle of the common room, benches either side
+    for x in range(x0 + 2, x0 + 7):
+        T.put(x, y0 + 7, TABLE, force=True)
+    for x in (x0 + 2, x0 + 4, x0 + 6):
+        T.put(x, y0 + 6, CHAIR_S, force=True)
+        T.put(x, y0 + 8, CHAIR_N, force=True)
+    for (x, y, iid) in ((x0 + 3, y0 + 7, 2905), (x0 + 5, y0 + 7, 3582)):  # a plate, a ham
+        m.put(*T.w(x, y), Z, iid)
+    # a corner table by the door, a rug under it
+    T.put(x0 + 1, y0 + 10, FURS[2], force=True)
+    T.put(x0 + 4, y0 + 10, TABLE, force=True)
+    T.put(x0 + 3, y0 + 10, CHAIR_E, force=True)
+    T.put(x0 + 4, y0 + 9, CHAIR_S, force=True)
+    # the walls: lamps, a green hanging, pictures, a trophy stand by the bar
+    for x, iid in ((x0 + 4, 2910), (x0 + 7, GREEN_TAPESTRY[0]), (x0 + 9, 2910), (x0 + 11, 2642)):
+        m.put(*T.w(x, y0), Z, iid)
+    for y, iid in ((y0 + 5, 2908), (y0 + 8, 2601)):
+        m.put(*T.w(x0, y), Z, iid)
+    T.put(x0 + 8, y0 + 1, TROPHY, force=True)
     # upstairs: three guest rooms off a landing
     z = UP
     m.autowall([T.w(x, y0 + 6) for x in range(x0 + 1, x0 + w - 4) if x != x0 + 4], z, b["style"])
@@ -689,12 +743,36 @@ def _wool_hall(T, b):
     for k in range(2, 2 * 7 + 1, 2):                        # keep the booths' standing tiles open
         T.keep.add((x0 + 1 + k, y0 + 2))
     T.put(x0 + w - 2, y0 + 1, 3501, force=True)             # the mailbox
-    _col(T, x0 + 1, y0 + 6, y0 + h - 3, [BALE_WHITE, BALE_YELLOW, BALE_WHITE])
-    _row(T, x0 + 2, x0 + 7, y0 + h - 2, [BALE_WHITE, BALE_WHITE, BALE_YELLOW, SPOOL, BALE_WHITE, BASKET])
-    T.put(x0 + 11, y0 + 7, TABLE, force=True)               # the old weighing table, a ledger on it
-    T.put(x0 + 12, y0 + 7, TABLE, force=True)
-    T.put(x0 + 11, y0 + 8, CHAIR_N, force=True)
-    m.put(*T.w(x0 + 11, y0 + 7), Z, 2816)
+    # fleeces stacked two deep along the west wall
+    for y in range(y0 + 5, y0 + h - 1):
+        T.put(x0 + 1, y, BALE_WHITE if y % 3 else BALE_YELLOW, force=True)
+        if y % 2:
+            T.put(x0 + 2, y, BALE_WHITE, force=True)
+    # two sorting tables with fleece on them, a basket at each end
+    for ty in (y0 + 6, y0 + 8):
+        for x in range(x0 + 5, x0 + 8):
+            T.put(x, ty, TABLE, force=True)
+            m.put(*T.w(x, ty), Z, 10319)
+        T.put(x0 + 4, ty, BASKET, force=True)
+        T.put(x0 + 8, ty, SPOOL, force=True)
+    # the weighing beam: a big table with weights (lumps of iron) and a bucket, a sign naming it
+    T.put(x0 + 11, y0 + 6, SF.BIG_TABLE, force=True)
+    m.put(*T.w(x0 + 11, y0 + 6), Z, ORE)
+    m.put(*T.w(x0 + 12, y0 + 6), Z, ORE)
+    T.put(x0 + 11, y0 + 8, 2873, force=True)
+    T.sign(x0 + 10, y0 + 5, "The weighing beam. Every fleece that went down the winch was weighed here and written in "
+                            "the clerk's book.")
+    # sacks and baskets along the south wall, either side of the door
+    _row(T, x0 + 3, x0 + 7, y0 + h - 2, [BACK_BASKET, BALE_YELLOW, BASKET, 12671, BALE_WHITE])
+    _row(T, x0 + 11, x0 + 13, y0 + h - 2, [12671, BASKET, BALE_WHITE])
+    # the clerk's corner: a desk with the wool book and a candle, a chair, shelves and the strongbox
+    T.put(x0 + 14, y0 + 5, TABLE, force=True)
+    m.put(*T.w(x0 + 14, y0 + 5), Z, 2816)
+    T.put(x0 + 15, y0 + 5, TABLE, force=True)
+    m.put(*T.w(x0 + 15, y0 + 5), Z, 2932)
+    T.put(x0 + 14, y0 + 6, CHAIR_N, force=True)
+    _col(T, x0 + w - 2, y0 + 4, y0 + 6, [BOOKCASE_W, CHEST, BOOKCASE_W])
+    T.put(x0 + 13, y0 + 9, FURS[1], force=True)               # an old fleece rug before the clerk's desk
     for x in range(x0 + 3, x0 + w - 2, 4):
         m.put(*T.w(x, y0), Z, 2910)
     T.sign(x0 + 9, y0 + h - 2, "The Old Wool Hall. Fleeces were weighed here before the climbers came; now your depot "
@@ -753,7 +831,16 @@ def _tally(T, b):
     T.m.put(*T.w(x0 + 3, y0 + 3), Z, 2816)
     T.put(x0 + 2, y0 + 3, CHAIR_E, force=True)
     T.put(x0 + 2, y0 + h - 2, T.rng.choice(SF.CRATES), force=True)
-    T.sign(x0 + 4, y0 + h - 2, "The Tally House. Every beast brought down on the Highlands is counted here. Taskmaster "
+    T.put(x0 + 1, y0 + 1, WEAPON_RACK2, force=True)
+    T.put(x0 + 4, y0 + h - 2, BENCH, force=True)              # hunters wait their turn to be paid
+    T.put(x0 + 6, y0 + h - 2, BENCH, force=True)
+    T.put(x0 + 2, y0 + 6, FURS[2], force=True)
+    T.put(x0 + 7, y0 + 7, SF.BIG_TABLE, force=True)           # the map of the Highlands' grounds
+    m = T.m
+    m.put(*T.w(x0 + 7, y0 + 7), Z, 2816)
+    m.put(*T.w(x0 + 5, y0), Z, 2910)
+    m.put(*T.w(x0, y0 + 3), Z, 2908)
+    T.sign(x0 + 4, y0 + h - 3, "The Tally House. Every beast brought down on the Highlands is counted here. Taskmaster "
                                "Doral pays for the count.")
 
 
@@ -825,6 +912,12 @@ def _ropewalk(T, b):
     T.put(x0 + w - 3, mid, LOOM_A, force=True)
     _row(T, x0 + 1, x0 + 6, y0 + 1, [SPOOL, BALE_WHITE, SPOOL, HEMP_ROPE], step=2)
     _row(T, x0 + w - 8, x0 + w - 2, y0 + h - 2, [HEMP_ROPE, ROPE_LADDER, HEMP_ROPE, BASKET], step=2)
+    for x in range(x0 + 4, x0 + w - 3, 3):                  # coils and spools along both walls, clear of the doors
+        if all(abs(x - (d[0])) > 1 for d in [b["at"]] + b.get("gaps", [])):
+            T.put(x, y0 + 1, (HEMP_ROPE, SPOOL, BARRELS[0], 3003)[(x // 3) % 4], force=True)
+        T.put(x + 1, y0 + h - 2, (CRATES[0], HEMP_ROPE, BASKET, BALE_WHITE)[(x // 3) % 4], force=True)
+    for x in range(x0 + 3, x0 + w - 3, 5):
+        T.m.put(*T.w(x, y0), Z, 2910)
     T.sign(x0 + 10, y0 + h - 2, "The Ropewalk. A climber's rope is laid here, forty paces of it at a time. Ask anyone "
                                 "in Highrest: buy the rope before the boots.")
 
@@ -879,6 +972,8 @@ def _outside(T):
     _fallens_rest(T)
     _lookouts(T)
     _yards(T)
+    _scree(T)
+    _door_fronts(T)
     _verges(T)
 
 
@@ -934,8 +1029,10 @@ def _square_dress(T):
                    "HIRING climbers for the labyrinth road, ask at the Tally House.")
 
 
-def _paint_yard(T, x0, y0, x1, y1, seed, thr, scale=2.0):
-    """Trodden earth in a yard (inclusive box), painted before anything stands in it, never on a street or a wall."""
+def _paint_yard(T, x0, y0, x1, y1, seed, thr, scale=2.0, round_=False):
+    """Trodden earth in a yard (inclusive box), painted before anything stands in it, never on a street or a wall.
+    round_: worn into a rough oval with a ragged edge instead of filling the box."""
+    cx, cy, rx, ry = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2 + 0.5, (y1 - y0) / 2 + 0.5
     for y in range(y0, y1 + 1):
         for x in range(x0, x1 + 1):
             p = T.p(x, y)
@@ -943,7 +1040,8 @@ def _paint_yard(T, x0, y0, x1, y1, seed, thr, scale=2.0):
                 continue
             if T.m.ground[p] == MOUNTAIN:
                 continue
-            if _noise(x, y, seed, scale) > thr:
+            d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 if round_ else 0.0
+            if d + 0.45 * _noise(x, y, seed + 1, 2.0) < 0.95 and _noise(x, y, seed, scale) > thr:
                 T.m.ground[p] = 103
             elif T.m.ground[p] in ROCKSOIL:                   # no grey rock showing through a yard
                 T.m.ground[p] = T.rng.choice(GRASS_T)
@@ -951,7 +1049,7 @@ def _paint_yard(T, x0, y0, x1, y1, seed, thr, scale=2.0):
 
 def _wool_yard(T):
     """Between the wool hall and Gate Street: carts, bales waiting to go down the winch, a hide rack."""
-    _paint_yard(T, 36, 9, 41, 20, 91, 0.4)
+    _paint_yard(T, 36, 9, 41, 20, 91, 0.3, round_=True)
     for (x, y, iid) in ((37, 11, CART), (38, 14, BALE_WHITE), (39, 14, BALE_WHITE), (38, 15, BALE_YELLOW),
                         (37, 18, HIDE_RACKS[1]), (40, 18, HIDE_RACKS[3]), (40, 10, BARRELS[0]), (37, 16, BASKET)):
         T.put(x, y, iid)
@@ -991,7 +1089,7 @@ def _drying_green(T):
 
 
 def _forge_yard(T):
-    _paint_yard(T, 67, 46, 87, 55, 97, 0.5, 2.5)
+    _paint_yard(T, 67, 46, 87, 55, 97, 0.3, 2.5, round_=True)
     for (x, y, iid) in ((69, 48, ORE_WAGON), (72, 47, ORE), (73, 48, ORE), (76, 47, COAL), (79, 48, TROUGH),
                         (82, 47, 2742), (83, 47, 2742), (84, 48, 2743), (71, 51, CART), (78, 51, BARRELS[0]),
                         (80, 52, CRATES[0]), (81, 52, CRATES[1]), (86, 47, WEAPON_RACK2)):
@@ -1091,6 +1189,63 @@ def _yards(T):
             T.put(x0 + w, y0 + 1, TROUGH); T.put(x0 + w, y0 + 3, BUCKET)
 
 
+def _scree(T):
+    """Below the crags: ledges of rock soil and gravel, loose stones, a boulder where it can never close a way, a few
+    hardy firs. Rimside is the path along the south ledge."""
+    m = T.m
+    rock = T.rock
+    near_rock = {}
+    for (x, y) in rock:
+        for a in range(-4, 5):
+            for b in range(-4, 5):
+                q = (x + a, y + b)
+                d = max(abs(a), abs(b))
+                if d and (q not in near_rock or near_rock[q] > d):
+                    near_rock[q] = d
+    busy = set()
+    for (x, y) in T.streets | T.solid | T.keep | T.platform:
+        busy |= {(x + a, y + b) for a in (-1, 0, 1) for b in (-1, 0, 1)}
+    cells = sorted(q for q, d in near_rock.items() if T.inside(*q) and q not in rock and q not in T.knoll
+                   and q not in T.solid and q not in T.streets and q not in T.platform and q[1] >= 34
+                   and T.p(*q) in m.ground and m.ground[T.p(*q)] != MOUNTAIN)
+    track = set()                                         # Rimside itself is the path along the ledge
+    for q in cells:
+        if q in track:
+            continue
+        d = near_rock[q]
+        v = _noise(q[0], q[1], 131, 2.5)
+        if d <= 2:                                            # the ledge under the crag: rock soil and gravel
+            m.ground[T.p(*q)] = T.rng.choice(ROCKSOIL + [4584]) if v > 0.58 else T.rng.choice(GRASS_T)
+        elif d == 3 and v > 0.75:
+            m.ground[T.p(*q)] = T.rng.choice(ROCKSOIL)
+        if not T.free(*q) or q in busy or any((q[0] + a, q[1] + b) in track for a in (-1, 0, 1) for b in (-1, 0, 1)):
+            continue
+        r = T.rng.random()
+        if d <= 2 and r < 0.28:
+            T.put(*q, T.rng.choice(S.STONES + [3737]))
+        elif d <= 3 and r < 0.33 and all(T.free(q[0] + a, q[1] + b) and (q[0] + a, q[1] + b) not in busy
+                                          for a in (-1, 0, 1, 2) for b in (-1, 0, 1, 2)):
+            T.put(*q, T.rng.choice(S.BOULDERS))
+        elif d <= 4 and r < 0.37 and all(T.free(q[0] + a, q[1] + b) for a in (-1, 0, 1) for b in (-1, 0, 1)):
+            T.put(*q, T.rng.choice(LARCH))
+
+
+def _door_fronts(T):
+    """Nothing stands within two tiles in front of a door (three wide): a sign goes beside, never in front."""
+    walls = SF._wall_pieces() | MV._doors()
+    T.fronts = set()
+    for (x, y, side) in T.doors:
+        dx, dy = {"s": (0, 1), "n": (0, -1), "e": (1, 0), "w": (-1, 0)}[side]
+        for k in (1, 2):
+            for d in (-1, 0, 1):
+                q = (x + dx * k + dy * d, y + dy * k + dx * d)
+                T.fronts.add(q)
+                p = T.p(*q)
+                its = T.m.items.get(p)
+                if its and not any(i in walls or i in (FENCE_H, FENCE_V, FENCE_GATE) for i, _a in its):
+                    T.m.clear_items(*p)
+
+
 def _verges(T):
     """What is still bare between the buildings and streets: tufts, stones and heather (walkable), the odd larch
     where it stands clear of every street, door and wall."""
@@ -1098,10 +1253,12 @@ def _verges(T):
     near = set()
     for (x, y) in T.streets | T.solid | T.keep:
         near |= {(x + a, y + b) for a in (-2, -1, 0, 1, 2) for b in (-2, -1, 0, 1, 2)}
+    near |= T.fronts
     walk = S.FLOWERS + S.STONES + [3737]
     for y in range(P.H):
         for x in range(P.W):
-            if (x, y) in T.streets or (x, y) in T.solid or (x, y) in T.keep or (x, y) in T.knoll or (x, y) in T.rock:
+            if (x, y) in T.streets or (x, y) in T.solid or (x, y) in T.keep or (x, y) in T.knoll or (x, y) in T.rock \
+                    or (x, y) in T.fronts:
                 continue
             if not T.free(x, y):
                 continue
@@ -1117,6 +1274,6 @@ def _verges(T):
 def _lights(T):
     """Every street bright (a light within 3 tiles), the forecourt too (lighting.light_paths)."""
     m = T.m
-    banned = {T.w(x, y) for (x, y) in T.solid | T.rock | T.knoll | T.platform}
+    banned = {T.w(x, y) for (x, y) in T.solid | T.rock | T.knoll | T.platform | T.fronts}
     doors = LI._door_ids()
     T.lamps = LI.light_paths(m, {T.w(x, y) for (x, y) in T.streets}, Z, LI.REACH_TOWN, banned=banned, doors=doors)
