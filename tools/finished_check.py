@@ -45,6 +45,10 @@ FLAT_ITEMS = {2576, 2577, 2578, 2579, 2580, 2581, 2582, 2583, 2584, 2585, 2586, 
 # things that make an outline "natural" (rule 4): trees, bushes, thorns, ferns, rocks, reeds, dirt-wall pieces
 NATURAL_GROUNDS = {1128, 101, 4680, 4740, 4741} | set(range(4597, 4645))
 STRAIGHT_LIMIT = 15
+# what tools/mapgen.py allows before it fails the build (MW8, 2026-12-06). Bare stretches and shared plans are at zero.
+# The 15 straight edges left are trails running along a ground's outer wall: breaking them needs the trails reshaped
+# (an alcove would open the wall, a bush would stand on the trail). Lower STRAIGHT to 0 when that is done.
+LIMITS = {"BARE": 0, "TWIN": 0, "STRAIGHT": 15}
 TWIN_LIMIT = 0.6                     # walkable shapes overlapping this much (after turning) = one plan
 
 

@@ -915,9 +915,13 @@ def main(argv):
         print(f"hunt routes: {len(routes)} grounds, {posts} signposts")
         wilds.lua_data(m, LIB / "wilds_data.lua")
         import finished_check               # MW8: the finished-place standard (docs/reviews/floor1-map-review-2026-12-06.md)
-        found = finished_check.run(m)       # reported, not yet failing: it fails the build once Floor 1 reaches zero
-        print("finished-place check: " + ", ".join(f"{sum(1 for f in found if f['rule'] == r)} {r.lower()}"
-                                                   for r in ("BARE", "STRAIGHT", "TWIN")) + " (python tools/finished_check.py)")
+        found = finished_check.run(m)       # MW8: the build fails if Floor 1 slides back past these limits
+        counts = {r: sum(1 for f in found if f["rule"] == r) for r in ("BARE", "STRAIGHT", "TWIN")}
+        print("finished-place check: " + ", ".join(f"{counts[r]} {r.lower()}" for r in counts) + " (python tools/finished_check.py)")
+        over = [r for r, limit in finished_check.LIMITS.items() if counts[r] > limit]
+        if over:
+            sys.exit("FAIL: finished-place check over its limits (" + ", ".join(f"{r}: {counts[r]} > {finished_check.LIMITS[r]}"
+                                                                                for r in over) + "): python tools/finished_check.py")
     out = m.write()
     m.preview()
     print(f"map: {len(m.ground)} tiles, {sum(len(v) for v in m.items.values())} items, {len(m.houses)} houses, "
