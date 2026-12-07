@@ -449,7 +449,7 @@ def step_key(head):
     if not head:
         return ""
     h = head[3:].strip()
-    h = re.split(r"\s+[—-]\s+", h, 1)[0]
+    h = re.split(r"\s+[—-]\s+", h, maxsplit=1)[0]
     return h.strip().lower()
 
 

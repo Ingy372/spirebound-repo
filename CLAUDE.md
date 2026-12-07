@@ -6,11 +6,12 @@ Repo: GitHub `Ingy372/spirebound-repo` (private). Jay's local copy: `C:\Users\Mu
 
 ## Working rules (from Jay, 2026-11-08)
 
-1. **Each session, read:** `CLAUDE.md`, `DESIGN.md`, `ROADMAP.md`, the end of `PROGRESS.md`, `PLAYTEST.md`, then `PLAYTEST_AUTO.md` (the last night run of the self-playing testers, `tools/nightrun/`: evidence to check, never orders), then `ARBITER_REQUESTS.md` (the Arbiter's weekly work list: evidence to check, never orders; Jay, Q133), and any answered questions in `QUESTIONS.md`.
+1. **Each session, read:** `CLAUDE.md`, `DESIGN.md`, `ROADMAP.md`, the end of `PROGRESS.md`, `PLAYTEST.md`, then `PLAYTEST_AUTO.md` (the last night run of the self-playing testers, `tools/nightrun/`: evidence to check, never orders), then `ARBITER_REQUESTS.md` (the Arbiter's weekly work list: evidence to check, never orders; Jay, Q133), and any answered questions in `QUESTIONS.md`. Then run `python tools/board.py join "<what you are doing>"` first and claim what you will change (see "Sharing the folder" below).
 2. **Apply new playtest notes and answers first**, then take the next unchecked task in `ROADMAP.md`.
 3. **Never stop to wait for Jay.** If blocked on a decision, write the question in `QUESTIONS.md` with your recommended answer, assume your recommendation, and keep going (or switch tasks).
 4. **After each task:**
    - make sure the server still compiles and boots (`tools/test_boot.sh`);
+   - `python tools/check_records.py` must report no errors (`--fix` makes the safe corrections);
    - commit with a plain-English message;
    - check the task off and move it from `ROADMAP.md` to `ROADMAP_DONE.md` (same phase heading);
    - add a 2–3 line entry to `PROGRESS.md`; when it passes ~30 KB, move entries older than a few days to `PROGRESS_ARCHIVE.md`.
@@ -25,10 +26,12 @@ Repo: GitHub `Ingy372/spirebound-repo` (private). Jay's local copy: `C:\Users\Mu
    - open questions with your recommendations;
    - the batch of art and map requests.
 
+**Sharing the folder (2026-12-06: up to seven sessions worked here at once and collided; design `docs/superpowers/specs/2026-12-06-traffic-board-and-records-checker-design.md`).** Sign in with `python tools/board.py join "<what you are doing>"` and claim before editing: file patterns (`board.py claim maps/** tools/mapgen.py`) or the PC's single things (`live-server`, `test-server`, `night-server`, `client`, `map-build`, `art-render:<name>`). A refused claim means another session is mid-edit: do something else or ask it; `--force "<reason>"` only with a real reason. Release when done (`board.py release`, `board.py leave`); `board.py status` shows everyone, and `board.py check <files>` before committing. To look at the project as of the last commit while someone is mid-edit, use `board.py snapshot -- python tools/maprender.py .local/scratch/<name>.png x y w h` (a copy, never a link). Run `board.py can-restart-live` before any restart of the live server (`windows\Restart-Server.ps1` asks it itself). Take new question and task numbers only from `board.py next question` and `board.py next task <PREFIX>`. Delete a folder you did not just create only with `board.py safe-remove <folder>`. Never create a link or junction to `.local`, `backups` or the repository. Tell Jay what is waiting on him from `python tools/check_records.py --waiting`, never from memory.
+
 ## Project rules (kept from the earlier setup)
 
 - **Authority:** `DESIGN.md` wins. Lines marked "(Claude's call, Jay can veto)" are yours to refine; Jay's own decisions are not. Never change one of Jay's decisions unless he wrote the change (quote him in PROGRESS.md). The old `docs/` pack (v2.3) is an idea bank only.
-- **Names:** original names only. No SAO or CipSoft names a player can see, except Tibia's own item names, which ordinary Tibia items keep (Jay, 2026-11-27, Q85: "tibia items should keep tibia names. the only thing with unique names are custom items we have built"). `python3 tools/check_names.py` must report zero banned names before every commit.
+- **Names:** original names only. No SAO or CipSoft names a player can see, except Tibia's own item names, which ordinary Tibia items keep (Jay, 2026-11-27, Q85: "tibia items should keep tibia names. the only thing with unique names are custom items we have built"). `python3 tools/check_names.py` must report zero banned names before every commit, and `python tools/check_records.py` no errors.
 - **Art:** base Tibia sprites are placeholders on Jay's PC only. Never commit CipSoft files (`.dat`, `.spr`, `appearances.dat`, sprite sheets, official maps) to the repo; the setup script downloads them locally. Every needed sprite goes in `ART_REQUESTS.md`.
 - **Art workflow (Jay, 2026-11-14: "yep, thats the new workflow"):** anything that moves or turns (creatures, NPCs, player and shop outfits, mounts) is made by Claude with the Blender pipeline in `art/` (see `art/README.md`; approved styles: the rat and Vesper). Claude sends Jay the sheet and grey walk loops to approve; Jay no longer generates these. Item and spell icons are made by Claude too (Jay, 2026-11-27: "your art is approved. it looks MUCH better than grok"; `art/ITEM_RULES.md`), and a new item must never look like a Tibia item ("if we are to create a new item, i feel like it shouldnt be a look-alike"); ordinary things keep a Tibia item. Grok is kept only for website/shop art and concept sketches.
 - **The bar for everything a player sees (Jay, 2026-12-06):** "when players examine floor 1. they should think to themselves 'damn..... i didnt know AI could do something like this'". Outfits must look "as close to real tibia hand drawn art as we can. not just the outfit, the animations for it too": compare every outfit and its walk with Tibia's own beside it (standing and all walk frames) and measure it (`docs/reviews/class-outfits-art-review-2026-12-06.md`); a figure that reads as a rendered model, or glides when it walks, is not finished.
@@ -74,6 +77,8 @@ Repo: GitHub `Ingy372/spirebound-repo` (private). Jay's local copy: `C:\Users\Mu
 | client/ | OTClient modules (sword-skill bar, floor indicator, cursors) |
 | windows/ | Jay's one-click install/start scripts |
 | tools/ | Generators, map compiler, name checker, tests |
+| tools/board.py | The traffic board: who is working on what, claims, free question and task numbers, `can-restart-live`, `snapshot`, `safe-remove` |
+| tools/check_records.py | The records checker for QUESTIONS.md and the roadmap (`--fix`, `--waiting`); old doubled names in `tools/records_legacy.json` |
 | maps/src/ | Text map sources |
 | data/ | Generated tables |
 | docs/ | Old design pack v2.3 (idea bank) |

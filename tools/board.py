@@ -601,7 +601,8 @@ def safe_remove_reasons(path, data, root, yes):
     registered = any(same_path(path, t["path"]) for t in data["temp_dirs"])
     real = os.path.realpath(path)
     parts = [p for p in re.split(r"[\\/]+", os.path.abspath(path)) if p]
-    if len(parts) < 3:
+    in_temp = inside(path, tempfile.gettempdir()) and not same_path(path, tempfile.gettempdir())
+    if len(parts) < (2 if registered or in_temp else 3):
         reasons.append("it is too near the top of the disk")
     home = os.path.expanduser("~")
     if same_path(path, home) or same_path(path, tempfile.gettempdir()):
@@ -894,8 +895,8 @@ def selftest(real_render=True):
         c, out = run("safe-remove", os.path.join(side, "j2"))
         ok(c == 1 and "itself a link" in out and os.path.exists(os.path.join(b_dir, "keep.txt")),
            "safe-remove refuses the junction itself", out)
-        os.rmdir(os.path.join(a_dir, "sub", "j"))  # the links only; their target stays
-        os.rmdir(os.path.join(side, "j2")) if not os.path.islink(os.path.join(side, "j2")) else os.unlink(os.path.join(side, "j2"))
+        for link in (os.path.join(a_dir, "sub", "j"), os.path.join(side, "j2")):  # the links only; the target stays
+            os.unlink(link) if os.path.islink(link) else os.rmdir(link)
         ok(os.path.exists(os.path.join(b_dir, "keep.txt")), "removing the test junctions left their target alone")
         real_root = repo_root()
         c, out = run("safe-remove", os.path.join(real_root, "tools"))
@@ -985,7 +986,7 @@ def real_snapshot_render(run, base):
         env = dict(os.environ, SPIRE_LOCAL=local)
         direct = subprocess.run([sys.executable, "tools/maprender.py", out_png, "1000", "1000", "12", "10"],
                                 cwd=wt, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
-        c, out = run("snapshot", "--only", "maps", "--only", "tools", "--only", "data", "--only", "server", "--",
+        c, out = run("snapshot", "--",
                      "python", "tools/maprender.py", ".local/scratch/board_selftest_snapshot.png",
                      "1000", "1000", "12", "10", cwd=wt, extra_env={"SPIRE_REPO": wt})
         made = os.path.exists(out_png)
