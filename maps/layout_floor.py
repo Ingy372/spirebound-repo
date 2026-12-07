@@ -147,6 +147,8 @@ def _build(m, n, hk):
     for zn in ctx["zones"]:
         m.zone(*zn)
     m.zone("town", tx, ty, tw, th, Z)
+    for zz in getattr(hk.get("town"), "UPPER", ()):        # a town module's upper storeys, knoll and roofs are town too
+        m.zone("town", tx, ty, tw, th, zz)
     if land:
         land.finish(ctx)
 
