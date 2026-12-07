@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# The night run's own server (design 10): /root/sbnight, its own ports and database, apart from Jay's live server
+# (/root/sb, 7171/7172/8080, database spirebound) and the boot-test copies (/root/sbtest*). Run inside WSL as root.
+#
+#   bash tools/nightrun/sbnight.sh start     copy today's code, build, start the server and its login service
+#   bash tools/nightrun/sbnight.sh stop      stop both
+#   bash tools/nightrun/sbnight.sh status    "online" or "offline"
+#   bash tools/nightrun/sbnight.sh wipe      empty the night database (a fresh climb), then start
+#
+# Ports: game 7572, login/status 7571, login service (HTTP) 8580. Database: spirebound_night.
+# SPIRE_DEV=0: the test-only commands (/pilot ...) are not even loaded, so a tester cannot use a shortcut.
+# The Arbiter's AI helper (tools/arbiter/arbiter.py) is never started here: no AI model runs during a night run.
+set -euo pipefail
+W="${SPIRE_WIN_REPO:-/mnt/c/Users/Muth3/Desktop/spirebound-repo}"
+T=/root/sbnight
+DB=spirebound_night
+LOGDIR="$W/.local/nightrun"
+mkdir -p "$LOGDIR"
+export MYSQL_HOST=127.0.0.1 MYSQL_USER=spire MYSQL_PASS=spiretest MYSQL_DATABASE=$DB SPIRE_DEV=0
+
+stop() {
+  pkill -f "$T/.build/server/canary" 2>/dev/null || true
+  pkill -f "night_login.py 8580" 2>/dev/null || true
+  for _ in $(seq 1 30); do pgrep -f "$T/.build/server/canary" >/dev/null || break; sleep 1; done
+  pkill -9 -f "$T/.build/server/canary" 2>/dev/null || true
+}
+
+status() {
+  if pgrep -f "$T/.build/server/canary" >/dev/null && ss -ltn | grep -q ':7572 ' && ss -ltn | grep -q ':8580 '; then
+    echo online; else echo offline; fi
+}
+
+start() {
+  stop
+  mkdir -p "$T"
+  rsync -a --delete --exclude .git --exclude .claude --exclude .build --exclude .cache --exclude .local --exclude backups \
+    --exclude screenshots --exclude 'server/local.env' "$W/" "$T/" --exclude '.build/'
+  mkdir -p "$T/.cache"; rsync -a /root/sb/.cache/ "$T/.cache/" 2>/dev/null || true
+  cd "$T"
+  find tools -name '*.sh' -o -name '*.py' | xargs sed -i 's/\r$//'
+  service mariadb start >/dev/null 2>&1 || true
+  for _ in $(seq 1 20); do mysqladmin ping >/dev/null 2>&1 && break; sleep 1; done
+  mysql -uroot -hlocalhost --protocol=socket -e "CREATE DATABASE IF NOT EXISTS \`$DB\`; GRANT ALL ON \`$DB\`.* TO 'spire'@'localhost'; GRANT ALL ON \`$DB\`.* TO 'spire'@'127.0.0.1'; FLUSH PRIVILEGES;"
+  python3 tools/build_server.py --offline > "$LOGDIR/build.log" 2>&1 || python3 tools/build_server.py >> "$LOGDIR/build.log" 2>&1
+  B="$T/.build/server"
+  sed -i -E 's/^loginProtocolPort = 7171/loginProtocolPort = 7571/; s/^statusProtocolPort = 7171/statusProtocolPort = 7571/; s/^gameProtocolPort = 7172/gameProtocolPort = 7572/' "$B/config.lua"
+  grep -q '^gameProtocolPort = 7572' "$B/config.lua" || { echo "FAIL: could not move the night server's ports"; exit 1; }
+  grep -q "mysqlDatabase = \"$DB\"" "$B/config.lua" || sed -i -E "s/^mysqlDatabase = \".*\"/mysqlDatabase = \"$DB\"/" "$B/config.lua"
+  grep -q "mysqlDatabase = \"$DB\"" "$B/config.lua" || { echo "FAIL: the night server is not on its own database"; exit 1; }
+  MY=(mysql -h127.0.0.1 -uspire -pspiretest "$DB")
+  if ! "${MY[@]}" -N -e "SHOW TABLES LIKE 'server_config'" 2>/dev/null | grep -q server_config; then "${MY[@]}" < "$B/schema.sql"; fi
+  "${MY[@]}" < "$T/server/sql/dev_accounts.sql"     # the autopilot test accounts (their e-mails mark them as test characters)
+  cp "$T/tools/login_server.py" "$T/tools/night_login.py"   # its own name: Jay's server start stops every login_server.py
+  cd "$T/tools"
+  SPIRE_GAME_PORT=7572 setsid python3 night_login.py 8580 > "$LOGDIR/login.log" 2>&1 < /dev/null &
+  cd "$B"
+  setsid "$B/canary" > "$LOGDIR/server.log" 2>&1 < /dev/null &
+  for _ in $(seq 1 180); do grep -q "server online!" "$LOGDIR/server.log" 2>/dev/null && break; sleep 1; done
+  status
+}
+
+case "${1:-status}" in
+  start) start ;;
+  stop) stop; echo stopped ;;
+  status) status ;;
+  wipe) stop; mysql -uroot -hlocalhost --protocol=socket -e "DROP DATABASE IF EXISTS \`$DB\`"; start ;;
+  *) echo "usage: sbnight.sh start|stop|status|wipe"; exit 2 ;;
+esac

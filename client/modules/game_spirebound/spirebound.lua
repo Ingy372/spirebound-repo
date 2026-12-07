@@ -446,6 +446,11 @@ function init()
 end
 
 -- asked by the bot guard (client/modules/game_spirebound/bot/spirebound_pvp_guard.lua): is a player fight on?
+-- the weapon skills on the bar (the night-run testers read what a player sees: client/modules/game_autopilot/hands.lua)
+function skillBar()
+  return skills
+end
+
 function pvpLocked()
   return pvpLockOn
 end

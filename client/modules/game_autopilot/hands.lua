@@ -1,0 +1,408 @@
+-- The night run's hands (tools/nightrun, design docs/superpowers/specs/2026-12-06-night-run-playtesters-design.md 6.1).
+-- Used by autopilot.lua when the run file says "fair": true. Everything here comes from what a player can see:
+--   * the spells: the client's own spellbook (gamelib/spells.lua, the window a player opens) for this class and level,
+--     plus the weapon-skill bar under the map (game_spirebound) - never the server's test command "/pilot fightkit";
+--   * a spell it has not learned yet is found out the way a player finds out: the server says no, and it stops trying
+--     until its next level;
+--   * gear: the "You see ..." line a Look gives (attack, armour, who may wield it, weight);
+--   * prices: what the shops' trade windows offered (remembered in nightrun_prices.json in the client's folder).
+-- Nothing here reads damage or loot numbers from the server.
+NightHands = {}
+local H = NightHands
+
+local VOCN = { [1] = 'Arcanist', [2] = 'Mystic', [3] = 'Ranger', [4] = 'Vanguard',
+    [5] = 'Arcanist', [6] = 'Mystic', [7] = 'Ranger', [8] = 'Vanguard' }
+H.VOCN = VOCN
+H.use = {}          -- words -> { considered, used, refused, kind, name }
+H.unlearned = {}    -- words the server refused as not learned / not this class (until the next level)
+H.lastCast = nil    -- { words, t }
+H.combo = nil       -- { tag, t } the last weapon skill (opener -> link -> finisher within 4 s)
+H.looks = {}        -- item key -> parsed look
+H.lookQueue = {}
+H.pendingLook = nil
+H.prices = {}       -- lower-case item name -> best sell price seen in a trade window
+H.notes = {}        -- things for the head (equip made, refusals...), emptied into each state
+
+local function clock() return g_clock.millis() / 1000 end
+
+function H.note(s)
+    H.notes[#H.notes + 1] = s
+    if #H.notes > 30 then table.remove(H.notes, 1) end
+end
+
+-- ------------------------------------------------------------------------------------------------ the spell kit
+local function learnLevel(s, voc)
+    local name = VOCN[voc]
+    local lv = name and (s.description or ''):match('(%d+) %(' .. name .. '%)')
+    return tonumber(lv) or s.level or 1
+end
+
+-- what the spellbook's one-line description says the spell does
+function H.kindOf(s)
+    local d = (s.description or ''):lower()
+    if s.type == 'Sword skill' then return 'skill' end
+    if d:find('^heals you and your party') then return 'heal_party' end
+    if d:find('^heals everyone of your party') or d:find('^a heal that jumps') then return 'ally_party' end
+    if d:find('^heals a friend %(say the name') then return 'heal_target' end
+    if d:find('^heals a friend a little') then return 'ally_target' end
+    if d:find('^heals you') or d:find('^a burst of healing') then return 'heal' end
+    if d:find('^a big heal') then return 'heal_last' end
+    if d:find('^strikes your target') then return 'attack_target' end
+    if d:find('^a heavy melee blow') then return 'strike' end
+    if d:find('^hits every monster') then return 'attack_area' end
+    if d:find('^makes nearby monsters attack you') then return 'taunt' end
+    if d:find('^strengthens you and your party') then return 'party_buff' end
+    if d:find('^your party takes less damage') then return 'dr_party' end
+    if d:find('^you take less damage') then return 'dr_self' end
+    if d:find('^makes food') then return 'food' end
+    return 'other'
+end
+
+local function track(words, name, kind)
+    local u = H.use[words]
+    if not u then
+        u = { considered = 0, used = 0, refused = 0, kind = kind, name = name }
+        H.use[words] = u
+    end
+    return u
+end
+
+-- the kit in the same shape autopilot.lua's useKit reads ("/pilot fightkit" used to fill it)
+function H.buildKit(player)
+    local voc, lvl, maxMana = player:getVocation(), player:getLevel(), player:getMaxMana()
+    local k = { attack = {}, heal = {}, skills = {}, ally = {}, buff = {}, food = {}, owned = {} }
+    local book = SpellInfo and SpellInfo.Default or {}
+    for name, s in pairs(book) do
+        if s.type ~= 'Sword skill' and table.contains(s.vocations or {}, voc) and learnLevel(s, voc) <= lvl
+                and (s.mana or 0) <= maxMana and not H.unlearned[s.words] then
+            local kind = H.kindOf(s)
+            local cd = math.max(1, (s.exhaustion or 2000) / 1000)
+            local e = { words = s.words, mana = s.mana or 0, cd = cd, name = name }
+            track(s.words, name, kind)
+            k.owned[#k.owned + 1] = name
+            if kind == 'attack_target' then
+                e.range = 4; table.insert(k.attack, e)
+            elseif kind == 'strike' or kind == 'attack_area' then
+                e.range = 1; e.area = kind == 'attack_area'; table.insert(k.attack, e)
+            elseif kind == 'heal' or kind == 'heal_last' then
+                e.last = kind == 'heal_last'; table.insert(k.heal, e)
+            elseif kind == 'heal_target' then -- no name heals yourself
+                table.insert(k.heal, { words = s.words, mana = e.mana, cd = cd, name = name })
+                table.insert(k.ally, { words = s.words, mana = e.mana, cd = cd, kind = 'target', name = name })
+            elseif kind == 'heal_party' then
+                table.insert(k.heal, { words = s.words, mana = e.mana, cd = cd, name = name })
+                table.insert(k.ally, { words = s.words, mana = e.mana, cd = cd, kind = 'party', name = name })
+            elseif kind == 'ally_party' then
+                e.kind = 'party'; table.insert(k.ally, e)
+            elseif kind == 'ally_target' then
+                e.kind = 'target'; table.insert(k.ally, e)
+            elseif kind == 'taunt' or kind == 'party_buff' or kind == 'dr_party' or kind == 'dr_self' then
+                e.kind = kind; e.dur = 0; table.insert(k.buff, e)
+            elseif kind == 'food' then
+                table.insert(k.food, e)
+            end
+        end
+    end
+    -- cheapest heal first (useKit casts the first it can afford), the big last-stand heal last
+    table.sort(k.heal, function(a, b)
+        if (a.last or false) ~= (b.last or false) then return not a.last end
+        return a.mana < b.mana
+    end)
+    -- the weapon-skill bar a player sees under the map
+    local bar = modules.game_spirebound and modules.game_spirebound.skillBar and modules.game_spirebound.skillBar() or {}
+    for _, s in ipairs(bar) do
+        if not H.unlearned[s.words] then
+            table.insert(k.skills, { words = s.words, mana = 0, cd = math.max(1, (s.cd or 4000) / 1000), range = 1, tag = s.tag, name = s.name })
+            track(s.words, s.name, 'skill (' .. tostring(s.tag) .. ')')
+            k.owned[#k.owned + 1] = s.name
+        end
+    end
+    return k
+end
+
+function H.describeKit(k)
+    local function names(list)
+        local out = {}
+        for _, e in ipairs(list) do out[#out + 1] = e.name or e.words end
+        return table.concat(out, ', ')
+    end
+    return string.format('attack [%s] heal [%s] skills [%s] ally [%s] buff [%s] food [%s]', names(k.attack), names(k.heal),
+        names(k.skills), names(k.ally), names(k.buff), names(k.food))
+end
+
+-- class thresholds (design 6.1: "by health thresholds that depend on the class")
+local HEAL_AT = { Vanguard = 0.5, Ranger = 0.6, Arcanist = 0.65, Mystic = 0.65 }
+local POTION_AT = { Vanguard = 35, Ranger = 45, Arcanist = 50, Mystic = 50 }
+local HOLD = { Vanguard = 4, Ranger = 2, Arcanist = 2, Mystic = 2 }   -- monsters next to it before it backs off when hurt
+function H.healAt(voc) return HEAL_AT[VOCN[voc] or ''] or 0.6 end
+function H.potionAt(voc) return POTION_AT[VOCN[voc] or ''] or 45 end
+function H.hold(voc) return HOLD[VOCN[voc] or ''] or 2 end
+
+function H.considered(e)
+    local u = H.use[e.words]
+    if u then u.considered = u.considered + 1 end
+end
+
+function H.cast(e)
+    local u = H.use[e.words]
+    if u then u.used = u.used + 1 end
+    H.lastCast = { words = e.words, t = clock() }
+    if e.tag then H.combo = { tag = e.tag, t = clock() } end
+end
+
+-- a weapon skill that carries the combo on gets a bonus: opener, then link, then finisher within 4 s (+30% damage)
+function H.comboBonus(e)
+    if not e.tag then return 0 end
+    local c = H.combo
+    local live = c and clock() - c.t < 4
+    if e.tag == 'opener' and not live then return 6 end
+    if live and c.tag == 'opener' and e.tag == 'link' then return 40 end
+    if live and c.tag == 'link' and e.tag == 'finisher' then return 60 end
+    return 0
+end
+
+-- the server's answer to a cast it refused
+local NOT_LEARNED = { 'learn this spell', 'vocation cannot', 'do not have enough level', 'need to learn', 'not learned',
+    'mastery reaches', 'style ability' }
+function H.onText(text)
+    local lc = H.lastCast
+    if lc and clock() - lc.t < 1.5 then
+        local low = text:lower()
+        for _, p in ipairs(NOT_LEARNED) do
+            if low:find(p, 1, true) then
+                H.unlearned[lc.words] = true
+                local u = H.use[lc.words]
+                if u then u.refused = u.refused + 1 end
+                H.note('the server refused "' .. lc.words .. '": ' .. text)
+                H.lastCast = nil
+                return 'unlearned'
+            end
+        end
+        if low:find('you are exhausted') or low:find('not enough mana') or low:find('you need a') then
+            local u = H.use[lc.words]
+            if u then u.refused = u.refused + 1 end
+        end
+    end
+    if text:find('^You see ') and H.pendingLook then
+        H.readLook(text)
+    end
+    if text:find('You advanced') then H.unlearned = {} end
+end
+
+-- ------------------------------------------------------------------------------------------------ gear (Look)
+local SLOTNAME = { [InventorySlotHead] = 'head', [InventorySlotBody] = 'body', [InventorySlotLeg] = 'legs',
+    [InventorySlotFeet] = 'feet', [InventorySlotLeft] = 'left', [InventorySlotRight] = 'right', [InventorySlotAmmo] = 'ammo' }
+local WORDSLOT = { { 'helmet', InventorySlotHead }, { 'hat', InventorySlotHead }, { 'cap', InventorySlotHead }, { 'hood', InventorySlotHead },
+    { 'coif', InventorySlotHead }, { 'legs', InventorySlotLeg }, { 'trousers', InventorySlotLeg }, { 'boots', InventorySlotFeet },
+    { 'sandals', InventorySlotFeet }, { 'shoes', InventorySlotFeet }, { 'armor', InventorySlotBody }, { 'armour', InventorySlotBody },
+    { 'robe', InventorySlotBody }, { 'coat', InventorySlotBody }, { 'tunic', InventorySlotBody }, { 'mail', InventorySlotBody },
+    { 'shield', InventorySlotRight }, { 'arrow', InventorySlotAmmo }, { 'bolt', InventorySlotAmmo }, { 'spear', InventorySlotLeft } }
+
+local function keyOf(it)
+    return tostring(it:getId())
+end
+
+-- "You see a fine iron sword (Atk:15, Def:12 +1). It can only be wielded properly by vanguards of level 10 or higher.
+--  It weighs 35.00 oz."
+function H.readLook(text)
+    local it = H.pendingLook
+    H.pendingLook = nil
+    if not it then return end
+    local low = text:lower()
+    local L = { text = text }
+    L.atk = tonumber(text:match('Atk:%s*(%d+)')) or tonumber(text:match('Attack:%s*(%d+)'))
+    L.def = tonumber(text:match('Def:%s*(%d+)'))
+    L.arm = tonumber(text:match('Arm:%s*(%d+)'))
+    L.weight = tonumber(text:match('weighs ([%d%.]+) oz'))
+    L.name = text:match('^You see an? (.-)[%.%(]') or text:match('^You see (.-)[%.%(]')
+    local who, lv = low:match('wielded properly by (.-) of level (%d+)')
+    L.who, L.level = who, tonumber(lv)
+    if not who then L.who = low:match('can only be wielded by (.-)[%.,]') or low:match('only (%a+s) can') end
+    L.slot = nil
+    local cs = it.getClothSlot and select(2, pcall(function() return it:getClothSlot() end))
+    if type(cs) == 'number' and cs > 0 then L.slot = cs end
+    if not L.slot and L.name then
+        for _, w in ipairs(WORDSLOT) do
+            if L.name:lower():find(w[1], 1, true) then L.slot = w[2] break end
+        end
+    end
+    if not L.slot and L.atk then L.slot = InventorySlotLeft end
+    H.looks[it.__key] = L
+end
+
+function H.canWear(player, L)
+    if L.level and L.level > player:getLevel() then return false end
+    if L.who then
+        local mine = (VOCN[player:getVocation()] or ''):lower()
+        if mine == '' or not L.who:find(mine, 1, true) then return false end
+    end
+    return true
+end
+
+local function score(L, slot)
+    if not L then return nil end
+    if slot == InventorySlotLeft then return (L.atk or 0) + 0.2 * (L.def or 0) end
+    if slot == InventorySlotRight then return (L.def or 0) + (L.arm or 0) end
+    if slot == InventorySlotAmmo then return L.atk or 0 end
+    return L.arm or 0
+end
+
+-- every few seconds out of a fight: look at one unknown item (bag or worn), then wear what is plainly better
+function H.gearTick(player, log)
+    if g_game.isAttacking() then return end
+    local t = clock()
+    if H.pendingLook and t - (H.pendingLook.__t or 0) > 3 then H.pendingLook = nil end
+    if H.pendingLook or t - (H.lastGear or 0) < 2.5 then return end
+    H.lastGear = t
+    -- a quiver (or any bag) worn in the ammo slot is kept open, so its arrows can be counted like a player sees them
+    local quiver = player:getInventoryItem(InventorySlotAmmo)
+    if quiver and quiver:isContainer() and not H.quiverOpen then
+        H.quiverOpen = true
+        g_game.open(quiver, nil)
+    end
+    -- what is worn
+    local worn = {}
+    for slot, _ in pairs(SLOTNAME) do
+        local it = player:getInventoryItem(slot)
+        if it then
+            it.__key = keyOf(it)
+            worn[slot] = it
+            if not H.looks[it.__key] then
+                it.__t = t; H.pendingLook = it; g_game.look(it); return
+            end
+        end
+    end
+    -- what is carried
+    for _, c in pairs(g_game.getContainers()) do
+        for _, it in ipairs(c:getItems()) do
+            it.__key = keyOf(it)
+            if not H.looks[it.__key] and not H.skipLook[it:getId()] and not it:isStackable() then
+                it.__t = t; H.pendingLook = it; g_game.look(it); return
+            end
+        end
+    end
+    for _, c in pairs(g_game.getContainers()) do
+        for _, it in ipairs(c:getItems()) do
+            local L = H.looks[keyOf(it)]
+            if L and L.slot and SLOTNAME[L.slot] and (L.atk or L.arm or L.def) and H.canWear(player, L) then
+                local cur = worn[L.slot]
+                local mine = score(L, L.slot)
+                local theirs = cur and score(H.looks[keyOf(cur)], L.slot) or -1
+                if mine and theirs and mine > theirs + 0.5 then
+                    g_game.move(it, { x = 65535, y = L.slot, z = 0 }, it:getCount())
+                    local msg = string.format('equip: put on %s (%s %.0f over %.0f)', L.name or keyOf(it), SLOTNAME[L.slot], mine, theirs)
+                    log(msg); H.note(msg)
+                    H.looks[keyOf(it)] = nil -- look again once worn
+                    if cur then H.looks[keyOf(cur)] = nil end
+                    return
+                end
+            end
+        end
+    end
+    -- carrying too much: drop what is worth least for its weight, as a player does (surplus food first, then loot no
+    -- shop has offered money for); never coins, potions, ammunition, quest things or what it could wear
+    if player:getFreeCapacity() < 30 then
+        local worst, wv
+        local food = 0
+        for _, c in pairs(g_game.getContainers()) do
+            for _, it in ipairs(c:getItems()) do
+                local id = it:getId()
+                if H.FOOD[id] then
+                    food = food + it:getCount()
+                    if food > 12 then worst, wv = it, -1 end
+                elseif not H.KEEP[id] and not worst then
+                    local L = H.looks[keyOf(it)]
+                    local ok, md = pcall(function() return it:getMarketData() end)
+                    local name = ((ok and md and md.name ~= '' and md.name) or (L and L.name) or ''):lower()
+                    local price = H.prices[name]
+                    if price ~= nil and price <= 2 and not (L and (L.atk or L.arm)) then worst, wv = it, price end
+                end
+            end
+        end
+        if worst then
+            g_game.move(worst, player:getPosition(), worst:getCount())
+            local msg = string.format('dropped item %d x%d (too heavy to carry, worth little)', worst:getId(), worst:getCount())
+            log(msg); H.note(msg)
+            return
+        end
+    end
+    -- a ranger keeps its quiver slot filled
+    if VOCN[player:getVocation()] == 'Ranger' and not player:getInventoryItem(InventorySlotAmmo) then
+        for _, c in pairs(g_game.getContainers()) do
+            for _, it in ipairs(c:getItems()) do
+                local L = H.looks[keyOf(it)]
+                local name = L and L.name or ''
+                if it:isStackable() and (it:getId() == 3447 or it:getId() == 3446 or it:getId() == 3448 or name:find('arrow')) then
+                    g_game.move(it, { x = 65535, y = InventorySlotAmmo, z = 0 }, it:getCount())
+                    log('equip: arrows into the quiver slot'); H.note('arrows into the quiver slot')
+                    return
+                end
+            end
+        end
+    end
+end
+H.skipLook = {}
+H.FOOD = { [3577] = true, [3578] = true, [3582] = true, [3585] = true, [3586] = true, [3587] = true, [3588] = true,
+    [3589] = true, [3590] = true, [3591] = true, [3592] = true, [3593] = true, [3595] = true, [3600] = true, [3601] = true,
+    [3606] = true, [3607] = true, [3725] = true }
+H.KEEP = { [3031] = true, [3035] = true, [3043] = true, [266] = true, [268] = true, [236] = true, [237] = true, [238] = true,
+    [239] = true, [3447] = true, [3446] = true, [3448] = true, [3277] = true, [3003] = true, [3457] = true, [3483] = true }
+
+-- ------------------------------------------------------------------------------------------------ prices (trade window)
+local PRICES = '/nightrun_prices.json'
+function H.loadPrices()
+    if g_resources.fileExists(PRICES) then
+        local ok, p = pcall(json.decode, g_resources.readFileContents(PRICES))
+        if ok and type(p) == 'table' then H.prices = p end
+    end
+end
+
+-- tradeList rows: { item, name, weight, buy price, sell price }
+function H.learnPrices(list)
+    local changed = false
+    for _, it in pairs(list or {}) do
+        local name, sell = it[2] and it[2]:lower(), it[5] or 0
+        if name and sell > 0 and (H.prices[name] or 0) < sell then
+            H.prices[name] = sell
+            changed = true
+        end
+    end
+    if changed then pcall(function() g_resources.writeFileContents(PRICES, json.encode(H.prices)) end) end
+end
+
+-- carried loot by what a shop would pay for it (the head reads this to decide on a town trip)
+function H.lootValue()
+    local v = 0
+    for _, c in pairs(g_game.getContainers()) do
+        for _, it in ipairs(c:getItems()) do
+            local L = H.looks[keyOf(it)]
+            local ok, md = pcall(function() return it:getMarketData() end)
+            local name = (ok and md and md.name ~= '' and md.name) or (L and L.name)
+            if name then v = v + (H.prices[name:lower()] or 0) * math.max(1, it:getCount()) end
+        end
+    end
+    return v
+end
+
+-- the spell report: every spell and skill it owns, how often it was weighed up, cast and refused
+function H.report()
+    local rows = {}
+    for words, u in pairs(H.use) do
+        rows[#rows + 1] = { words = words, u = u }
+    end
+    table.sort(rows, function(a, b) return a.words < b.words end)
+    local out = {}
+    for _, r in ipairs(rows) do
+        out[#out + 1] = string.format('%s [%s]: considered %d, cast %d, refused %d', r.u.name or r.words, r.u.kind or '?',
+            r.u.considered, r.u.used, r.u.refused)
+    end
+    return out
+end
+
+function H.spellTable()
+    local t = {}
+    for words, u in pairs(H.use) do
+        t[words] = { name = u.name, kind = u.kind, considered = u.considered, used = u.used, refused = u.refused }
+    end
+    return t
+end

@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+"""The night run: four self-playing playtesters (design docs/superpowers/specs/2026-12-06-night-run-playtesters-design.md).
+No AI model is called while they play; the report is built from the records.
+
+    python tools/nightrun/night.py run [--hours 8] [--classes vanguard,ranger,arcanist,mystic] [--fresh] [--until-level 15]
+    python tools/nightrun/night.py fresh [--classes ...]       re-create the testers at level 1 in the Arrival Yard
+    python tools/nightrun/night.py server start|stop|status|wipe
+    python tools/nightrun/night.py report [<run folder>]         (re)write the report of the last run
+    python tools/nightrun/night.py stop                          ask a running night run to stop (the desktop stop button)
+    python tools/nightrun/night.py selftest                      coverage list complete, watchdog kinds, report builder
+
+A run writes .local/nightrun/runs/<date_time>/ (logs, troubles.jsonl, laps.jsonl, pictures) and the report
+docs/playtests/night/<date>.md plus PLAYTEST_AUTO.md. It never touches Jay's server: its own server copy /root/sbnight
+(ports 7571/7572/8580, database spirebound_night) and its own client copy .local/client_night.
+"""
+from __future__ import annotations
+
+import json
+import sys
+import threading
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT / "tools" / "nightrun")]
+import client as NC  # noqa: E402
+
+TESTERS = {   # tag -> (character, account): "Pilot ..." on the autopilot test accounts, two per account (Canary's limit)
+    "vanguard": ("Pilot Dusk Vanguard", "autopilot2"),
+    "ranger": ("Pilot Dusk Ranger", "autopilot2"),
+    "arcanist": ("Pilot Dusk Arcanist", "autopilot3"),
+    "mystic": ("Pilot Dusk Mystic", "autopilot3"),
+}
+RUNS = NC.OUT / "runs"
+STOP = NC.OUT / "STOP"
+STATE = NC.OUT / "climb.json"     # the climb carries on from night to night until the Axe-Lord falls
+
+
+def opt(argv, name, default=None):
+    if name in argv:
+        i = argv.index(name)
+        v = argv[i + 1]
+        del argv[i:i + 2]
+        return v
+    return default
+
+
+def fresh(tags):
+    """A new character as the website makes one: level 1, no class, in the Arrival Yard."""
+    names = ",".join(f"'{TESTERS[t][0]}'" for t in tags)
+    online = NC.sql(f"SELECT COUNT(*) FROM players_online o JOIN players p ON p.id=o.player_id WHERE p.name IN ({names})")
+    if online and online[0][0] not in ("0", ""):
+        # a tester is still in the game (a client closed mid-fight): the server would keep saving the old character
+        print("nightrun: a tester is still logged in on the night server: restarting it first")
+        print("nightrun:", NC.server("start"))
+    for tag in tags:
+        char, account = TESTERS[tag]
+        q = (f"SET @acc=(SELECT id FROM accounts WHERE name='{account}'); "
+             f"SET @old=(SELECT id FROM players WHERE name='{char}'); "
+             f"DELETE FROM kv_store WHERE @old IS NOT NULL AND key_name LIKE CONCAT('player.', @old, '.%'); "
+             f"DELETE FROM player_items WHERE player_id=@old; DELETE FROM player_depotitems WHERE player_id=@old; "
+             f"DELETE FROM players WHERE name='{char}'; "
+             f"INSERT INTO players (name, group_id, account_id, level, vocation, health, healthmax, experience, lookbody, lookfeet, "
+             f"lookhead, looklegs, looktype, mana, manamax, town_id, conditions, cap, sex) VALUES ('{char}', 1, @acc, 1, 0, "
+             f"150, 150, 0, 68, 76, 78, 58, 128, 55, 55, 1, '', 400, 1);")
+        r = NC.wsl(f"mysql -h127.0.0.1 -uspire -pspiretest spirebound_night -e \"{q}\"")
+        if r.returncode != 0:
+            raise SystemExit(f"nightrun: could not re-create {char}: {r.stderr.strip()}")
+        print(f"nightrun: {char} re-created (level 1, Arrival Yard)")
+
+
+def keep_awake(on):
+    """Keep the PC from sleeping only while a run plays (design 10)."""
+    try:
+        import ctypes
+        ES_CONTINUOUS, ES_SYSTEM_REQUIRED = 0x80000000, 0x00000001
+        ctypes.windll.kernel32.SetThreadExecutionState(ES_CONTINUOUS | (ES_SYSTEM_REQUIRED if on else 0))
+    except Exception:
+        pass
+
+
+def run(argv):
+    import head as HD
+    import watchdog as WD
+    import report as RP
+    hours = float(opt(argv, "--hours", 8))
+    tags = (opt(argv, "--classes", "vanguard,ranger,arcanist,mystic")).split(",")
+    until = opt(argv, "--until-level")
+    stop_at = opt(argv, "--stop-at")             # "07:00": never play past this clock time (the scheduled night)
+    if stop_at:
+        import datetime as _dt
+        now = _dt.datetime.now()
+        hh, mm = (int(x) for x in stop_at.split(":"))
+        end_at = now.replace(hour=hh, minute=mm, second=0, microsecond=0)
+        if end_at <= now:
+            end_at += _dt.timedelta(days=1)
+        hours = min(hours, (end_at - now).total_seconds() / 3600)
+    keep_awake(True)
+    STOP.unlink(missing_ok=True)
+    if NC.jay_playing():
+        print("nightrun: Jay's own game client is open: not starting")
+        return 3
+    print("nightrun: night server:", NC.server("status"))
+    if NC.server("status") != "online":
+        print("nightrun: starting the night server (today's code)...", flush=True)
+        print("nightrun:", NC.server("start"))
+    NC.setup()
+    climb = json.loads(STATE.read_text()) if STATE.exists() else {}
+    if "--fresh" in argv or not climb.get("started") or climb.get("finished") or climb.get("runs", 0) >= 6:
+        fresh(tags)
+        climb = {"started": time.strftime("%Y-%m-%d"), "runs": 0, "played": {}}
+    climb["runs"] = climb.get("runs", 0) + 1
+    out = RUNS / time.strftime("%Y-%m-%d_%H%M")
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "run.json").write_text(json.dumps(dict(start=time.time(), hours=hours, tags=tags, climb=climb)), encoding="utf-8")
+    wd = WD.Watchdog(out, NC.write_dir(), NC.OUT / "server.log")
+    testers = [HD.Tester(t, *TESTERS[t], out, wd) for t in tags]
+    for t in testers:
+        t.played = climb.get("played", {}).get(t.tag, 0.0)
+    threads = []
+    for i, t in enumerate(testers):
+        th = threading.Thread(target=t.run, args=(hours * 3600,), kwargs=dict(until_level=int(until) if until else None),
+                              daemon=True, name=t.tag)
+        th.start()
+        threads.append(th)
+        time.sleep(25)                           # one client at a time reads the run file
+    end = time.time() + hours * 3600 + 600
+    while any(th.is_alive() for th in threads) and time.time() < end:
+        if STOP.exists() or NC.jay_playing():
+            why = "the stop button" if STOP.exists() else "Jay opened his own game client"
+            print(f"nightrun: stopping ({why})", flush=True)
+            (out / "stopped.txt").write_text(why, encoding="utf-8")
+            for t in testers:
+                t.stop_flag.set()
+            for t in testers:
+                t.client.stop()
+            break
+        if NC.server("status") != "online":
+            wd.trouble(None, "server_error", "the night server went down: restarting it", {})
+            fails = climb.setdefault("server_restarts", 0) + 1
+            climb["server_restarts"] = fails
+            if fails > 3:
+                for t in testers:
+                    t.stop_flag.set()
+                break
+            NC.server("start")
+        time.sleep(30)
+    for th in threads:
+        th.join(60)
+    for t in testers:                            # keep each client's own log with the run (coverage reads them)
+        f = NC.path(t.tag, 2)
+        if f.exists():
+            (out / f"client_{t.tag}.txt").write_bytes(f.read_bytes())
+    climb["played"] = {t.tag: t.played for t in testers}
+    climb["milestones"] = {t.tag: t.milestones for t in testers}
+    STATE.write_text(json.dumps(climb), encoding="utf-8")
+    summary = {t.tag: dict(level=t.st.get("level"), played=t.played, milestones=t.milestones, grounds=t.ground_stats,
+                           spells=t.st.get("spells"), kit=t.st.get("kit"), fpsMin=t.st.get("fpsMin"), lowFps=t.st.get("lowFps"),
+                           died=t.st.get("died"), kills=t.st.get("kills"), potions=t.st.get("potions"),
+                           manaPots=t.st.get("manaPots"), failures=t.failures) for t in testers}
+    (out / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
+    path = RP.write(out)
+    keep_awake(False)
+    print(f"nightrun: report {path}")
+    return 0
+
+
+def main(argv):
+    if not argv:
+        print(__doc__)
+        return 2
+    cmd, rest = argv[0], list(argv[1:])
+    if cmd == "run":
+        return run(rest)
+    if cmd == "fresh":
+        fresh((opt(rest, "--classes", "vanguard,ranger,arcanist,mystic")).split(","))
+        return 0
+    if cmd == "server":
+        print(NC.server(rest[0] if rest else "status"))
+        return 0
+    if cmd == "setup":
+        print(NC.setup(force="--force" in rest))
+        return 0
+    if cmd == "stop":
+        NC.OUT.mkdir(parents=True, exist_ok=True)
+        STOP.write_text(time.strftime("%H:%M:%S"), encoding="utf-8")
+        print("nightrun: asked the night run to stop")
+        return 0
+    if cmd == "report":
+        import report as RP
+        runs = sorted(p for p in RUNS.iterdir() if p.is_dir()) if RUNS.exists() else []
+        target = Path(rest[0]) if rest else (runs[-1] if runs else None)
+        if not target:
+            print("nightrun: no run yet")
+            return 1
+        print(RP.write(target))
+        return 0
+    if cmd == "selftest":
+        import coverage as CV
+        import report as RP
+        ok = CV.selftest() and RP.selftest()
+        print("nightrun selftest:", "ok" if ok else "FAILED")
+        return 0 if ok else 1
+    print(__doc__)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

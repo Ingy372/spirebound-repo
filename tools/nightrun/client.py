@@ -1,0 +1,194 @@
+"""The night run's game clients (design 10): a copy of the test client in .local/client_night that talks only to the
+night server (login service 8580, game 7572), keeps its own settings folder (%APPDATA%/otcr/otclient_night) and runs
+the autopilot module in "fair" live mode (client/modules/game_autopilot/hands.lua): no test commands, no AI.
+
+One client per tester tag (vanguard, ranger, arcanist, mystic). The planner sends a batch of steps; the client plays
+them and writes its state (position, health, bag, spells used, frames per second...) when the batch is done.
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SRC_CLIENT = ROOT / ".local" / "client"
+CLIENT = ROOT / ".local" / "client_night"
+NAME = "otclient_night"
+LOGIN_PORT, GAME_PORT = 8580, 7572
+PASSWORD = "spirebound"      # the public LOCAL test accounts (server/sql/dev_accounts.sql)
+OUT = ROOT / ".local" / "nightrun"
+
+
+def write_dir() -> Path:
+    base = Path(os.environ.get("APPDATA", "")) / "otcr" / NAME
+    return base / NAME if (base / NAME).exists() or not base.exists() else base   # OTClient nests it once more
+
+
+def setup(force: bool = False) -> str:
+    """Copy the test client once and point it at the night server."""
+    if not SRC_CLIENT.exists():
+        raise SystemExit("nightrun: the test client is not installed (.local/client)")
+    if force and CLIENT.exists():
+        shutil.rmtree(CLIENT)
+    if not CLIENT.exists():
+        shutil.copytree(SRC_CLIENT, CLIENT, ignore=shutil.ignore_patterns("*.pdb", "*.ilk", "*.log"))
+    init = CLIENT / "init.lua"
+    t = init.read_text(encoding="utf-8")
+    t = t.replace('["127.0.0.1"] = { port = 8080,', f'["127.0.0.1"] = {{ port = {LOGIN_PORT},')
+    t = t.replace('g_app.setCompactName("otclient");', f'g_app.setCompactName("{NAME}");')
+    if f"port = {LOGIN_PORT}" not in t or NAME not in t:
+        raise SystemExit("nightrun: could not point the night client at the night server (init.lua changed?)")
+    init.write_text(t, encoding="utf-8")
+    shutil.copytree(ROOT / "client" / "modules", CLIENT / "modules", dirs_exist_ok=True)   # today's modules
+    # 30 frames a second (design 10: cool and quiet); the autopilot module also sets it
+    return str(CLIENT)
+
+
+def files(tag):
+    return f"autopilot_state_{tag}.json", f"autopilot_cmd_{tag}.json", f"autopilot_log_{tag}.txt"
+
+
+def path(tag, i):
+    return write_dir() / files(tag)[i]
+
+
+def running_pids():
+    """The night clients' process ids (by their folder), and every other game client (Jay's)."""
+    ps = ("Get-Process otclient -ErrorAction SilentlyContinue | ForEach-Object { \"$($_.Id)|$($_.Path)|$($_.MainWindowTitle)\" }")
+    r = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True)
+    night, other = [], []
+    for ln in r.stdout.splitlines():
+        if "|" not in ln:
+            continue
+        pid, exe, _title = (ln.split("|", 2) + [""])[:3]
+        (night if "client_night" in exe.lower() else other).append((int(pid), exe))
+    return night, other
+
+
+def jay_playing() -> bool:
+    """Jay's own client is open: any game client that is not a night client and not a Claude test client."""
+    _, other = running_pids()
+    return any(".local" not in exe.lower() for _, exe in other)
+
+
+class Client:
+    """One night-run game client in live mode."""
+
+    def __init__(self, tag, character, account):
+        self.tag, self.character, self.account = tag, character, account
+        self.seq = 0
+        self.proc = None
+        self.state = None
+
+    def ended(self):
+        log = path(self.tag, 2)
+        if not log.exists():
+            return None
+        for ln in log.read_text(encoding="utf-8", errors="replace").splitlines()[-40:]:
+            if " DONE " in ln or ln.rstrip().endswith("DONE"):
+                return ln.strip()
+        return None
+
+    def start(self, timeout=240):
+        for i in range(3):
+            path(self.tag, i).unlink(missing_ok=True)
+        run = CLIENT / "modules" / "game_autopilot" / "run.json"
+        plan = {"name": f"nightrun_{self.tag}", "account": f"{self.account}@localhost", "password": PASSWORD,
+                "character": self.character, "exit": True, "live": True, "fair": True, "home": False,
+                "tag": self.tag, "log": files(self.tag)[2], "steps": []}
+        run.write_text(json.dumps(plan), encoding="utf-8")
+        self.proc = subprocess.Popen([str(CLIENT / "otclient.exe")], cwd=str(CLIENT), stdout=subprocess.DEVNULL,
+                                     stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
+        self.seq = 0
+        try:
+            s = self.wait(timeout)
+        finally:
+            run.unlink(missing_ok=True)       # read: Jay's own client must never start the autopilot
+        return s
+
+    def alive(self):
+        return self.proc is not None and self.proc.poll() is None
+
+    def read(self):
+        f = path(self.tag, 0)
+        if not f.exists():
+            return None
+        try:
+            s = json.loads(f.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            return None
+        return s if s.get("seq") == self.seq else None
+
+    def wait(self, limit=900):
+        end = time.time() + limit
+        while time.time() < end:
+            e = self.ended()
+            if e:
+                raise ClientGone(f"{self.tag}: the client stopped: {e}")
+            if self.proc is not None and self.proc.poll() is not None:
+                raise ClientGone(f"{self.tag}: the client closed (exit {self.proc.returncode})")
+            s = self.read()
+            if s:
+                time.sleep(0.5)
+                self.state = s
+                return s
+            time.sleep(0.5)
+        raise ClientStuck(f"{self.tag}: no answer for {limit} s")
+
+    def send(self, steps):
+        self.seq += 1
+        path(self.tag, 1).write_text(json.dumps({"seq": self.seq, "steps": steps}), encoding="utf-8")
+
+    def play(self, steps, limit=1200):
+        self.send(steps)
+        return self.wait(limit)
+
+    def stop(self):
+        try:
+            path(self.tag, 1).write_text(json.dumps({"seq": self.seq + 1, "stop": True}), encoding="utf-8")
+        except OSError:
+            pass
+        if self.proc is not None:
+            try:
+                self.proc.wait(20)
+            except subprocess.TimeoutExpired:
+                self.proc.kill()
+
+    def kill(self):
+        if self.proc is not None and self.proc.poll() is None:
+            self.proc.kill()
+
+    def log_lines(self, last=4000):
+        f = path(self.tag, 2)
+        return f.read_text(encoding="utf-8", errors="replace").splitlines()[-last:] if f.exists() else []
+
+
+class ClientGone(Exception):
+    pass
+
+
+class ClientStuck(Exception):
+    pass
+
+
+def wsl(cmd: str, timeout=900):
+    """Run a command in WSL as root (the night server lives there)."""
+    env = dict(os.environ, MSYS_NO_PATHCONV="1")
+    return subprocess.run(["wsl", "-u", "root", "--", "bash", "-c", cmd], capture_output=True, text=True, env=env,
+                          timeout=timeout)
+
+
+def sql(query: str):
+    r = wsl(f"mysql -h127.0.0.1 -uspire -pspiretest spirebound_night -N -e \"{query}\" 2>/dev/null")
+    return [ln.split("\t") for ln in r.stdout.splitlines() if ln.strip()]
+
+
+def server(action: str) -> str:
+    """start | stop | status | wipe the night server (tools/nightrun/sbnight.sh)."""
+    src = "/mnt/c/Users/Muth3/Desktop/spirebound-repo/tools/nightrun/sbnight.sh"
+    r = wsl(f"tr -d '\\r' < {src} > /root/sbnight.sh && bash /root/sbnight.sh {action}", timeout=1800)
+    return (r.stdout.strip().splitlines() or [r.stderr.strip()])[-1]

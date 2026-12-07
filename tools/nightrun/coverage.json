@@ -1,0 +1,758 @@
+{
+ "about": "One line for every system file in server/data-spirebound/lib/spirebound/ and every NPC (design 7). 'test' says what the night run does with it and 'evidence' is a pattern in the run's logs that proves it worked; 'not_tested' says why a player bot cannot or does not test it yet. tools/nightrun/coverage.py --selftest fails when a file or NPC has no line.",
+ "systems": {
+  "adventure_data.lua": {
+   "not_tested": "Floor 1 adventures (side quests): not yet built (roadmap PT2b)"
+  },
+  "arbiter.lua": {
+   "test": "the test copy runs the Arbiter (its mood and favour lines reach the client)",
+   "evidence": "[Aa]rbiter"
+  },
+  "arbiter_arcs.lua": {
+   "not_tested": "the Arbiter's inner workings: its events and favour are played when they happen, judged by its own tests (tools/arbiter)"
+  },
+  "arbiter_brain.lua": {
+   "not_tested": "the Arbiter's inner workings: its events and favour are played when they happen, judged by its own tests (tools/arbiter)"
+  },
+  "arbiter_dials.lua": {
+   "not_tested": "the Arbiter's inner workings: its events and favour are played when they happen, judged by its own tests (tools/arbiter)"
+  },
+  "arbiter_justice.lua": {
+   "not_tested": "the Arbiter's inner workings: its events and favour are played when they happen, judged by its own tests (tools/arbiter)"
+  },
+  "arbiter_moments.lua": {
+   "not_tested": "the Arbiter's inner workings: its events and favour are played when they happen, judged by its own tests (tools/arbiter)"
+  },
+  "arbiter_workshop.lua": {
+   "not_tested": "the Arbiter's inner workings: its events and favour are played when they happen, judged by its own tests (tools/arbiter)"
+  },
+  "arena.lua": {
+   "not_tested": "the arena: player fights, not built yet"
+  },
+  "auras.lua": {
+   "not_tested": "auras: shop cosmetics"
+  },
+  "beacons.lua": {
+   "not_tested": "Floor Beacons: not yet built (roadmap PT2b)"
+  },
+  "boards.lua": {
+   "not_tested": "the bounty board: not yet built (roadmap PT2b)"
+  },
+  "boost.lua": {
+   "not_tested": "boosted monsters: met only if boosted that day"
+  },
+  "bosses.lua": {
+   "not_tested": "the Gate Hound and the Axe-Lord: the party part (roadmap PT4)"
+  },
+  "bounty_war.lua": {
+   "not_tested": "bounty wars between players: not built yet"
+  },
+  "cavebot.lua": {
+   "not_tested": "the built-in bot: a separate system with its own checks (M5); the testers play by hand"
+  },
+  "chests.lua": {
+   "not_tested": "chests: not yet built (roadmap PT2b)"
+  },
+  "chronicle.lua": {
+   "not_tested": "the Chronicle: not yet built (roadmap PT2b)"
+  },
+  "cleanup.lua": {
+   "test": "logging out and back in cleanly",
+   "evidence": "in game as"
+  },
+  "client_link.lua": {
+   "test": "reads the weapon-skill bar the server sends to the client",
+   "evidence": "skills \\[[^\\]]+\\]"
+  },
+  "climb.lua": {
+   "test": "follows the First Climb steps through the Next upgrade line",
+   "evidence": "Next upgrade: "
+  },
+  "cooking.lua": {
+   "not_tested": "cooking: not yet built into the night run (roadmap PT2b)"
+  },
+  "crafting.lua": {
+   "not_tested": "crafting: not yet built (roadmap PT2b)"
+  },
+  "crowd.lua": {
+   "not_tested": "crowding rules: met only on busy grounds"
+  },
+  "crystals.lua": {
+   "not_tested": "Waycrystals: not yet built into the night run"
+  },
+  "crystals_data.lua": {
+   "not_tested": "Waycrystals: not yet built into the night run"
+  },
+  "daily.lua": {
+   "not_tested": "daily and weekly rewards: not yet built (roadmap PT2b)"
+  },
+  "deathgame.lua": {
+   "not_tested": "the Death Game mode: the testers live on Normal"
+  },
+  "depth_data.lua": {
+   "not_tested": "Floors 2-10 depth content: not open"
+  },
+  "difficulty.lua": {
+   "test": "chooses Normal at the Registrar",
+   "evidence": "living by the"
+  },
+  "discoveries.lua": {
+   "not_tested": "discoveries: hidden places, secrets (design 6.4)"
+  },
+  "events.lua": {
+   "not_tested": "world events: played only if one happens during a run"
+  },
+  "finds.lua": {
+   "not_tested": "rare finds: only if one drops"
+  },
+  "first_climb.lua": {
+   "test": "the story steps of the First Climb, from the Next upgrade line",
+   "evidence": "talked to (Captain Dorrow|Hunter Brannoch)"
+  },
+  "fishing.lua": {
+   "not_tested": "fishing: not yet built into the night run (roadmap PT2b)"
+  },
+  "floor1_adventure.lua": {
+   "not_tested": "Floor 1 adventures (side quests): not yet built (roadmap PT2b)"
+  },
+  "floor_content.lua": {
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floors.lua": {
+   "test": "Pilot test characters can never open a floor (their e-mails mark them)",
+   "evidence": "hunting .+ \\(levels"
+  },
+  "gear.lua": {
+   "test": "gets the level 10 weapon and tiers it; wears better gear it finds",
+   "evidence": "MILESTONE level 10 weapon|equip: put on|tier \\d"
+  },
+  "gear_data.lua": {
+   "test": "tier costs read from the Next upgrade line",
+   "evidence": "Weaponsmith Garrick: tier|tier \\d"
+  },
+  "give.lua": {
+   "not_tested": "giving items to players: staff only"
+  },
+  "ground_features.lua": {
+   "not_tested": "ground features: only if met on a ground"
+  },
+  "guest_houses.lua": {
+   "not_tested": "houses: not yet built into the night run (roadmap PT2b)"
+  },
+  "hooks.lua": {
+   "test": "server hooks under kills and logins",
+   "evidence": "loot: Loot of"
+  },
+  "house_ladder.lua": {
+   "not_tested": "houses: not yet built into the night run (roadmap PT2b)"
+  },
+  "house_portals.lua": {
+   "not_tested": "houses: not yet built into the night run (roadmap PT2b)"
+  },
+  "house_prices.lua": {
+   "not_tested": "houses: not yet built into the night run (roadmap PT2b)"
+  },
+  "house_tiers.lua": {
+   "not_tested": "houses: not yet built into the night run (roadmap PT2b)"
+  },
+  "houses.lua": {
+   "not_tested": "houses: not yet built into the night run (roadmap PT2b)"
+  },
+  "hunting_guide.lua": {
+   "test": "picks grounds by the hunting guide's levels",
+   "evidence": "hunting .+ \\(levels"
+  },
+  "i18n.lua": {
+   "test": "English text everywhere it reads",
+   "evidence": "Next upgrade: "
+  },
+  "i18n_es.lua": {
+   "not_tested": "Spanish text: the testers play in English"
+  },
+  "i18n_pt.lua": {
+   "not_tested": "Portuguese text: the testers play in English"
+  },
+  "journal.lua": {
+   "test": "!upgrade opens the Journal's Upgrade tab (closed again)",
+   "evidence": "Next upgrade: "
+  },
+  "kills.lua": {
+   "test": "kills monsters and gets their loot",
+   "evidence": "loot: Loot of"
+  },
+  "manor.lua": {
+   "not_tested": "Spire Manor: an endgame house, not reachable on Floor 1 by a new character"
+  },
+  "material_sources.lua": {
+   "test": "shards drop while hunting",
+   "evidence": "shard"
+  },
+  "moderation.lua": {
+   "not_tested": "moderation: staff only"
+  },
+  "oathroom.lua": {
+   "not_tested": "the Oathroom: needs its level and a party (roadmap PT4)"
+  },
+  "offhand.lua": {
+   "not_tested": "the off-hand: not yet built into the gear rules"
+  },
+  "paid_houses.lua": {
+   "not_tested": "paid houses: real money, never for a test"
+  },
+  "perks.lua": {
+   "not_tested": "floor perks: chosen after all of a floor's story quests (roadmap PT4)"
+  },
+  "progress.lua": {
+   "test": "levels and milestones",
+   "evidence": "MILESTONE level"
+  },
+  "pvp.lua": {
+   "not_tested": "player fights: one tester hitting another is not built yet (roadmap PT4b)"
+  },
+  "quests.lua": {
+   "test": "autoloot is on for new characters; quest talk from the Next upgrade line",
+   "evidence": "loot: Loot of"
+  },
+  "remix.lua": {
+   "not_tested": "remix events: not yet built"
+  },
+  "roamers.lua": {
+   "not_tested": "roaming bosses: fought only if met"
+  },
+  "rumours.lua": {
+   "not_tested": "rumours: a riddle hint system (design 6.4)"
+  },
+  "save.lua": {
+   "test": "the character is saved and logs back in on the next night",
+   "evidence": "in game as"
+  },
+  "scope.lua": {
+   "test": "per-character storage used by every system",
+   "evidence": "in game as"
+  },
+  "season.lua": {
+   "not_tested": "seasons: the season reset, not a player action"
+  },
+  "season_path.lua": {
+   "not_tested": "the season path: not yet built"
+  },
+  "secrets.lua": {
+   "not_tested": "secrets: found by solving riddle hints, which rules cannot do (design 6.4)"
+  },
+  "shop.lua": {
+   "not_tested": "the store: real money, never for a test"
+  },
+  "siege.lua": {
+   "not_tested": "sieges: a group event, not built"
+  },
+  "spells.lua": {
+   "test": "casts attack and healing spells chosen from its spellbook",
+   "evidence": "\\] cast: |heal spell: "
+  },
+  "style.lua": {
+   "test": "the style line in the Next upgrade window",
+   "evidence": "Next upgrade: "
+  },
+  "sword_skills.lua": {
+   "test": "casts the weapon skills on its skill bar, finishing combos",
+   "evidence": "skills \\[[^\\]]+\\]"
+  },
+  "tasks.lua": {
+   "not_tested": "tasks: not yet built into the night run (roadmap PT2b)"
+  },
+  "tasks_floors.lua": {
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "test_api.lua": {
+   "not_tested": "test helpers: not a game system"
+  },
+  "townsfolk.lua": {
+   "test": "walks past the townsfolk in Hearthgate",
+   "evidence": "town trip: "
+  },
+  "treasure_maps.lua": {
+   "not_tested": "treasure maps: used only if found; not yet built (roadmap PT2b)"
+  },
+  "trophies.lua": {
+   "not_tested": "trophies: only if a rare monster dies"
+  },
+  "upgrade_view.lua": {
+   "test": "reads !upgrade and acts on it",
+   "evidence": "Next upgrade: "
+  },
+  "vault.lua": {
+   "not_tested": "houses' vaults: needs a house first"
+  },
+  "wilds_data.lua": {
+   "not_tested": "the wilds of Floors 2-10: not open"
+  },
+  "works.lua": {
+   "not_tested": "Town Works: not yet built (roadmap PT2b)"
+  },
+  "works_pieces.lua": {
+   "not_tested": "Town Works: not yet built (roadmap PT2b)"
+  },
+  "world_points.lua": {
+   "test": "walks the town and the grounds by the public map",
+   "evidence": "hunting .+ \\(levels"
+  }
+ },
+ "npcs": {
+  "archivist_maren": {
+   "name": "Archivist Maren",
+   "not_tested": "the Chronicle's archivist: not yet built (roadmap PT2b)"
+  },
+  "floor10_banker": {
+   "name": "Banker of Bluegate",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor10_elder": {
+   "name": "Elder of Bluegate",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor10_merchant": {
+   "name": "Merchant of Bluegate",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor10_outfitter": {
+   "name": "Outfitter of Bluegate",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor10_priest": {
+   "name": "Priest of Bluegate",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor10_quartermaster": {
+   "name": "Quartermaster of Bluegate",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor10_scout": {
+   "name": "Scout of Bluegate",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor2_banker": {
+   "name": "Banker of Highrest",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor2_elder": {
+   "name": "Elder of Highrest",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor2_merchant": {
+   "name": "Merchant of Highrest",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor2_outfitter": {
+   "name": "Outfitter of Highrest",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor2_priest": {
+   "name": "Priest of Highrest",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor2_quartermaster": {
+   "name": "Quartermaster of Highrest",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor2_scout": {
+   "name": "Scout of Highrest",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor3_banker": {
+   "name": "Banker of Rootwell",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor3_elder": {
+   "name": "Elder of Rootwell",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor3_merchant": {
+   "name": "Merchant of Rootwell",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor3_outfitter": {
+   "name": "Outfitter of Rootwell",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor3_priest": {
+   "name": "Priest of Rootwell",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor3_quartermaster": {
+   "name": "Quartermaster of Rootwell",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor3_scout": {
+   "name": "Scout of Rootwell",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor4_banker": {
+   "name": "Banker of Lakehold",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor4_elder": {
+   "name": "Elder of Lakehold",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor4_merchant": {
+   "name": "Merchant of Lakehold",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor4_outfitter": {
+   "name": "Outfitter of Lakehold",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor4_priest": {
+   "name": "Priest of Lakehold",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor4_quartermaster": {
+   "name": "Quartermaster of Lakehold",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor4_scout": {
+   "name": "Scout of Lakehold",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor5_banker": {
+   "name": "Banker of Ringhold",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor5_elder": {
+   "name": "Elder of Ringhold",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor5_merchant": {
+   "name": "Merchant of Ringhold",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor5_outfitter": {
+   "name": "Outfitter of Ringhold",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor5_priest": {
+   "name": "Priest of Ringhold",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor5_quartermaster": {
+   "name": "Quartermaster of Ringhold",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor5_scout": {
+   "name": "Scout of Ringhold",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor6_banker": {
+   "name": "Banker of Cinderhold",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor6_elder": {
+   "name": "Elder of Cinderhold",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor6_merchant": {
+   "name": "Merchant of Cinderhold",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor6_outfitter": {
+   "name": "Outfitter of Cinderhold",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor6_priest": {
+   "name": "Priest of Cinderhold",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor6_quartermaster": {
+   "name": "Quartermaster of Cinderhold",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor6_scout": {
+   "name": "Scout of Cinderhold",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor7_banker": {
+   "name": "Banker of Reedhaven",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor7_elder": {
+   "name": "Elder of Reedhaven",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor7_merchant": {
+   "name": "Merchant of Reedhaven",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor7_outfitter": {
+   "name": "Outfitter of Reedhaven",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor7_priest": {
+   "name": "Priest of Reedhaven",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor7_quartermaster": {
+   "name": "Quartermaster of Reedhaven",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor7_scout": {
+   "name": "Scout of Reedhaven",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor8_banker": {
+   "name": "Banker of Rimewatch",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor8_elder": {
+   "name": "Elder of Rimewatch",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor8_merchant": {
+   "name": "Merchant of Rimewatch",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor8_outfitter": {
+   "name": "Outfitter of Rimewatch",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor8_priest": {
+   "name": "Priest of Rimewatch",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor8_quartermaster": {
+   "name": "Quartermaster of Rimewatch",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor8_scout": {
+   "name": "Scout of Rimewatch",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor9_banker": {
+   "name": "Banker of Last Market",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor9_elder": {
+   "name": "Elder of Last Market",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor9_merchant": {
+   "name": "Merchant of Last Market",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor9_outfitter": {
+   "name": "Outfitter of Last Market",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor9_priest": {
+   "name": "Priest of Last Market",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor9_quartermaster": {
+   "name": "Quartermaster of Last Market",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "floor9_scout": {
+   "name": "Scout of Last Market",
+   "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "guide_pell": {
+   "name": "Guide Pell",
+   "not_tested": "Guide Pell: a newcomer's guide the testers do not need (they read the Next upgrade line)"
+  },
+  "hearthgate_alchemist": {
+   "name": "Alchemist Ivo",
+   "test": "Alchemist Ivo: buys potions",
+   "evidence": "trade: bought \\d+ (health|mana) potion"
+  },
+  "hearthgate_armorer": {
+   "name": "Armorer Hesta",
+   "test": "Armorer Hesta: sells armour loot",
+   "evidence": "sell at Armorer Hesta"
+  },
+  "hearthgate_banker": {
+   "name": "Banker Tolliver",
+   "test": "the banks: deposit all, balance",
+   "evidence": "npc Banker \\w+: .*(balance|deposit)"
+  },
+  "hearthgate_banker_branch": {
+   "name": "Banker Ansel",
+   "test": "the second bank branch (the nearest bank is used)",
+   "evidence": "npc Banker \\w+: .*(balance|deposit)"
+  },
+  "hearthgate_bounty_warden": {
+   "name": "Bounty Warden Cass",
+   "not_tested": "bounties: not yet built (roadmap PT2b)"
+  },
+  "hearthgate_broker": {
+   "name": "Broker Nell",
+   "not_tested": "the broker (market): not yet built"
+  },
+  "hearthgate_coachman": {
+   "name": "Coachman Ferro",
+   "not_tested": "coaches: walking only, not yet built"
+  },
+  "hearthgate_fletcher": {
+   "name": "Fletcher Tamsin",
+   "test": "Fletcher Tamsin: arrows (Ranger) and selling",
+   "evidence": "trade: bought \\d+ arrow|sell at Fletcher Tamsin"
+  },
+  "hearthgate_guild_registrar": {
+   "name": "Guildwarden Sela",
+   "not_tested": "guilds: not a solo-test system"
+  },
+  "hearthgate_housewright": {
+   "name": "Housewright Orla",
+   "not_tested": "houses: not yet built (roadmap PT2b)"
+  },
+  "hearthgate_innkeeper": {
+   "name": "Innkeeper Roan",
+   "test": "Innkeeper Roan: buys food",
+   "evidence": "trade: bought \\d+ ham"
+  },
+  "hearthgate_junk_trader": {
+   "name": "Trader Osric",
+   "not_tested": "the junk trader: not used yet (sells go to the merchants)"
+  },
+  "hearthgate_merchant": {
+   "name": "Merchant Wenna",
+   "test": "Merchant Wenna: sells loot",
+   "evidence": "sell at Merchant Wenna"
+  },
+  "hearthgate_postmaster": {
+   "name": "Postmaster Hobb",
+   "not_tested": "mail: not a test system"
+  },
+  "hearthgate_priest": {
+   "name": "Priest Odran",
+   "not_tested": "the priest: blessings, not yet built"
+  },
+  "hearthgate_promoter": {
+   "name": "Ascendant Veyra",
+   "not_tested": "promotion: a level the testers do not reach on Floor 1"
+  },
+  "hearthgate_quartermaster": {
+   "name": "Quartermaster Bryn",
+   "not_tested": "the quartermaster: not yet built"
+  },
+  "hearthgate_runewright": {
+   "name": "Runewright Mael",
+   "not_tested": "runes: not yet built (roadmap PT2b)"
+  },
+  "hearthgate_tailor": {
+   "name": "Tailor Quill",
+   "not_tested": "outfits: cosmetic"
+  },
+  "hearthgate_vesper": {
+   "name": "Vesper",
+   "not_tested": "Vesper: not yet built (roadmap PT2b)"
+  },
+  "hearthgate_weaponsmith": {
+   "name": "Weaponsmith Garrick",
+   "test": "Weaponsmith Garrick: sells to him, tiers the weapon",
+   "evidence": "talked to Weaponsmith Garrick|sell at Weaponsmith Garrick"
+  },
+  "house_cat_highcrest": {
+   "name": "Saffron",
+   "not_tested": "house pets: needs a house"
+  },
+  "house_cat_manor": {
+   "name": "Marmalade",
+   "not_tested": "house pets: needs a house"
+  },
+  "manor_housekeeper": {
+   "name": "Housekeeper Mirelle",
+   "not_tested": "Spire Manor: endgame"
+  },
+  "manor_steward": {
+   "name": "Steward Aldous",
+   "not_tested": "Spire Manor: endgame"
+  },
+  "mansion_banker": {
+   "name": "Banker Roswyn",
+   "not_tested": "mansions: endgame"
+  },
+  "millcross_coachman": {
+   "name": "Coachwoman Dara",
+   "not_tested": "coaches: not yet built"
+  },
+  "millcross_innkeeper": {
+   "name": "Innkeeper Bess",
+   "not_tested": "Millcross inn: Hearthgate's inn is used"
+  },
+  "quest_agna": {
+   "name": "Miller Agna",
+   "not_tested": "Miller Agna's side quest: not yet built (roadmap PT2b)"
+  },
+  "quest_brannoch": {
+   "name": "Hunter Brannoch",
+   "test": "Hunter Brannoch: Iron for the Stair",
+   "evidence": "talked to Hunter Brannoch"
+  },
+  "quest_corwin": {
+   "name": "Fisher Corwin",
+   "not_tested": "Fisher Corwin: fishing, not yet built (roadmap PT2b)"
+  },
+  "quest_dorrow": {
+   "name": "Captain Dorrow",
+   "test": "Captain Dorrow: the level 10 weapon and the temper quest",
+   "evidence": "talked to Captain Dorrow"
+  },
+  "quest_marrow": {
+   "name": "Fence Marrow",
+   "not_tested": "a side quest: not yet built (roadmap PT2b)"
+  },
+  "quest_teodric": {
+   "name": "Patrolman Teodric",
+   "not_tested": "a side quest: not yet built (roadmap PT2b)"
+  },
+  "registrar": {
+   "name": "Registrar Maelis",
+   "test": "Registrar Maelis: class and difficulty through her {keywords}",
+   "evidence": "talked to Registrar Maelis"
+  },
+  "taskmasters": {
+   "name": "taskmasters",
+   "not_tested": "tasks: not yet built (roadmap PT2b)"
+  },
+  "town_baker": {
+   "name": "Baker Wenna",
+   "not_tested": "townsfolk who only chat: nothing to test by rules"
+  },
+  "town_child": {
+   "name": "Little Bix",
+   "not_tested": "townsfolk who only chat: nothing to test by rules"
+  },
+  "town_crier": {
+   "name": "Crier Halsey",
+   "not_tested": "townsfolk who only chat: nothing to test by rules"
+  },
+  "town_elder": {
+   "name": "Old Teodric",
+   "not_tested": "townsfolk who only chat: nothing to test by rules"
+  },
+  "town_florist": {
+   "name": "Lysa the Florist",
+   "not_tested": "townsfolk who only chat: nothing to test by rules"
+  },
+  "town_guard": {
+   "name": "Guard Ressa",
+   "not_tested": "townsfolk who only chat: nothing to test by rules"
+  },
+  "town_lamplighter": {
+   "name": "Lamplighter Odo",
+   "not_tested": "townsfolk who only chat: nothing to test by rules"
+  },
+  "town_minstrel": {
+   "name": "Corwin the Minstrel",
+   "not_tested": "townsfolk who only chat: nothing to test by rules"
+  },
+  "town_porter": {
+   "name": "Porter Gimble",
+   "not_tested": "townsfolk who only chat: nothing to test by rules"
+  },
+  "warden_ketta": {
+   "name": "Warden Ketta",
+   "test": "Warden Ketta watches the Proving the tester fights through",
+   "evidence": "Bramblejaw|the Proving"
+  }
+ }
+}

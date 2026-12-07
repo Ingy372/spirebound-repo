@@ -46,6 +46,15 @@ local kit, kitAsked, lastAttackCast, lastHealCast, lastManaPotion = nil, 0, 0, 0
 local ready = {}
 local finished = false
 
+-- (night run) every say goes through talk(): a fair run never sends a test command ("/pilot ...")
+local function talk(text)
+    if plan and plan.fair and text:sub(1, 1) == '/' then
+        if lines then lines[#lines + 1] = 'FAIRNESS: refused to send ' .. text end
+        return
+    end
+    g_game.talk(text)
+end
+
 local function now()
     return g_clock.millis() / 1000
 end
@@ -120,13 +129,17 @@ local function finish(reason)
         log(summary(st, '   step ' .. idx))
     end
     log(summary(total, 'WHOLE RUN'))
+    if plan.fair then
+        for _, l in ipairs(NightHands.report()) do log('spell use: ' .. l) end
+        log(string.format('frames: lowest %s per second, %d samples under 20', tostring(total.fpsMin), total.lowFps or 0))
+    end
     log('DONE ' .. reason)
     if tickEvent then removeEvent(tickEvent) tickEvent = nil end
     -- a character still in a fight stays in the game after its client closes (and spoils the next test run), so test
     -- characters first jump home to Hearthgate (a safe zone) and log out from there
     local name = g_game.isOnline() and g_game.getCharacterName() or ''
-    local home = plan.home ~= false and (name:find('^Pilot ') or name:find('^Spell '))
-    if home then g_game.talk('/pilot jump 1225, 1279, 7') end
+    local home = plan.home ~= false and not plan.fair and (name:find('^Pilot ') or name:find('^Spell '))
+    if home then talk('/pilot jump 1225, 1279, 7') end
     scheduleEvent(function() if g_game.isOnline() then g_game.safeLogout() end end, home and 1500 or 0)
     if plan.exit ~= false then
         scheduleEvent(function() g_app.exit() end, home and 4500 or 3000)
@@ -197,6 +210,18 @@ local function writeState(reason)
         level = p:getLevel(), experience = p:getExperience(), vocation = p:getVocation(), soul = p:getSoul(),
         attacking = g_game.isAttacking(), around = around, backpack = bag, worn = worn, messages = recent, screenshot = shot,
         shield = p:getShield(), died = diedCount, food = foodEaten }
+    if plan.fair then
+        local ids = {}
+        for _, c in pairs(g_game.getContainers()) do
+            for _, it in ipairs(c:getItems()) do ids[#ids + 1] = { it:getId(), it:getCount() } end
+        end
+        state.bagIds, state.cap, state.fps = ids, p:getFreeCapacity(), g_app.getFps and g_app.getFps() or 0
+        state.spells, state.notes, state.lootValue = NightHands.spellTable(), NightHands.notes, NightHands.lootValue()
+        state.kit = kit and NightHands.describeKit(kit) or ''
+        state.fpsMin, state.lowFps, state.kills = total.fpsMin, total.lowFps or 0, total.kills
+        state.potions, state.manaPots, state.casts = total.potions, total.manaPots, total.casts
+        NightHands.notes = {}
+    end
     recent = {}
     g_resources.writeFileContents(STATE, json.encode(state))
     log('live: state ' .. liveSeq .. ' written (' .. tostring(reason) .. ')')
@@ -236,7 +261,7 @@ local function fight(player, radius)
         -- casters (Arcanist, Mystic) hold their ground and cast from range instead of walking into melee
         local voc = player:getVocation()
         local caster = voc == 1 or voc == 2 or voc == 5 or voc == 6
-        g_game.setChaseMode((caster or plan.ranged) and DontChase or ChaseOpponent)
+        g_game.setChaseMode((caster or plan.ranged or (step and step.stand)) and DontChase or ChaseOpponent)
         g_game.attack(list[1].c)
         return true
     end
@@ -304,7 +329,7 @@ handlers["until"] = function(player)
         if step.hold then
             local h = toPos(step.hold)
             local p = player:getPosition()
-            if dist(p, h) ~= 0 or p.z ~= h.z then g_game.talk(string.format('/pilot jump %d, %d, %d', h.x, h.y, h.z)) end
+            if dist(p, h) ~= 0 or p.z ~= h.z then talk(string.format('/pilot jump %d, %d, %d', h.x, h.y, h.z)) end
         end
         if step.use then
             local tile = g_map.getTile(toPos(step.use))
@@ -317,7 +342,7 @@ end
 function handlers.jump(player)
     local to = toPos(step.to)
     if not stepData.sent then
-        g_game.talk(string.format('/pilot jump %d, %d, %d', to.x, to.y, to.z))
+        talk(string.format('/pilot jump %d, %d, %d', to.x, to.y, to.z))
         stepData.sent = true
     elseif dist(player:getPosition(), to) == 0 and player:getPosition().z == to.z then
         nextStep()
@@ -353,7 +378,7 @@ end
 
 function handlers.heal()
     if not stepData.sent then
-        g_game.talk('/pilot heal')
+        talk('/pilot heal')
         stepData.sent = true
     elseif now() - stepT > 1 then
         nextStep()
@@ -362,7 +387,7 @@ end
 
 function handlers.say()
     if not stepData.sent then
-        g_game.talk(step.text)
+        talk(step.text)
         stepData.sent = true
     elseif now() - stepT > 1.5 then
         nextStep()
@@ -465,7 +490,7 @@ function handlers.cast(player)
             end
         end
         stepData.sent, stepData.shot = now(), 1
-        g_game.talk(step.text)
+        talk(step.text)
         return
     end
     local shots = step.shots or {}
@@ -570,7 +595,7 @@ end
 function handlers.react(player)
     stepData.last = stepData.last or 0
     if PlayerStates and bit.band(player:getStates(), PlayerStates.Paralyze) > 0 and now() - stepData.last > 2.2 then
-        g_game.talk(step.text)
+        talk(step.text)
         stepData.last = now()
         log('held: said ' .. step.text)
     end
@@ -799,6 +824,16 @@ function handlers.live_wait()
     nextStep()
 end
 
+-- (night run) close the Journal and task windows a command opened, as a player closes them: { "do": "closeui" }
+function handlers.closeui()
+    local m = modules.game_spirebound
+    if m then
+        if m.hideJournal then pcall(m.hideJournal) end
+        if m.hideTasks then pcall(m.hideTasks) end
+    end
+    nextStep()
+end
+
 function handlers.shot()
     local name = 'autopilot_' .. (step.name or idx) .. '.png'
     g_app.doScreenshot(name)
@@ -807,6 +842,26 @@ function handlers.shot()
 end
 
 function handlers.hunt(player)
+    if plan.fair then
+        local hp = player:getHealth() / math.max(1, player:getMaxHealth())
+        local list, adj = monsters(player), 0
+        for _, m in ipairs(list) do if m.d <= 1 then adj = adj + 1 end end
+        local canHeal = false
+        for _, e in ipairs(kit and kit.heal or {}) do if player:getMana() >= e.mana then canHeal = true end end
+        local losing = (hp < 0.3 and not canHeal) or (hp < 0.55 and adj > NightHands.hold(player:getVocation()))
+        if losing and step.home and now() - (stepData.retreat or 0) > 8 then
+            stepData.retreat = now()
+            st.retreats, total.retreats = (st.retreats or 0) + 1, (total.retreats or 0) + 1
+            if g_game.isAttacking() then g_game.cancelAttack() end
+            player:autoWalk(toPos(step.home))
+            log(string.format('retreat: health %d%%, %d monsters next to you: backing off', math.floor(hp * 100), adj))
+            remember('backed off from a fight it was losing')
+        end
+        if stepData.retreat and now() - stepData.retreat < 5 then
+            if now() - stepT >= (step.seconds or 30) then nextStep() end
+            return
+        end
+    end
     if not fight(player, step.radius or 7) and not stepData.idleSince then
         stepData.idleSince = now()
     elseif g_game.isAttacking() then
@@ -949,11 +1004,13 @@ local FOOD = { [3577] = true, [3578] = true, [3582] = true, [3585] = true, [3586
     [3589] = true, [3590] = true, [3591] = true, [3592] = true, [3593] = true, [3595] = true, [3600] = true, [3601] = true,
     [3606] = true, [3607] = true, [3725] = true }
 local tradeList
-local KEEP = { [266] = true, [268] = true, [236] = true, [237] = true, [3447] = true, [3446] = true, [3448] = true }
+local KEEP = { [266] = true, [268] = true, [236] = true, [237] = true, [3447] = true, [3446] = true, [3448] = true,
+    [3003] = true, [3457] = true, [3483] = true, [3277] = true, [2920] = true } -- (night run) and what a player keeps: rope, shovel, fishing rod, spears, torch
 local function onOpenTrade(...)
     for _, a in ipairs({ ... }) do
         if type(a) == 'table' then tradeList = a end
     end
+    if plan and plan.fair then NightHands.learnPrices(tradeList) end
 end
 local function bagCount(id)
     local n = 0
@@ -967,7 +1024,7 @@ end
 function handlers.trade(player)
     if not stepData.t0 then
         stepData.t0, tradeList = now(), nil
-        g_game.talk('hi')
+        talk('hi')
         return
     end
     if not stepData.asked and now() - stepData.t0 > 1.5 then
@@ -1098,12 +1155,20 @@ function handlers.walk(player)
         log('TIMEOUT walking to ' .. fmtPos(to) .. ', stopped at ' .. fmtPos(pos))
         return nextStep()
     end
-    if step.fight ~= false and fight(player, NEAR) then
+    -- (night run) a player walks on past monsters and fights only what blocks the way: one that has kept it from
+    -- moving for 2 seconds (or the one it is already fighting)
+    local blocked = not plan.fair or g_game.isAttacking() or now() - (stepData.lastStep or stepT) > 2
+    if plan.fair and player:getHealth() < 0.35 * player:getMaxHealth() and now() - (stepData.lastStep or stepT) < 4 then
+        blocked = false -- badly hurt and still moving: keep going, do not stop to fight
+        if g_game.isAttacking() then g_game.cancelAttack() end
+    end
+    if step.fight ~= false and blocked and fight(player, NEAR) then
         stepData.lastMove = now()
+        if plan.fair then stepT = stepT + TICK / 1000 end -- (night run) time spent fighting is not time lost walking
         return
     end
     if not stepData.lastPos or dist(stepData.lastPos, pos) > 0 or stepData.lastPos.z ~= pos.z then
-        stepData.lastPos, stepData.lastMove = pos, now()
+        stepData.lastPos, stepData.lastMove, stepData.lastStep = pos, now(), now()
     end
     if not player:isWalking() and now() - (stepData.lastWalk or 0) > 1 then
         stepData.lastWalk = now()
@@ -1112,6 +1177,21 @@ function handlers.walk(player)
             if openDoorToward(player, to) then
                 stepData.lastDoor = now()
                 return
+            end
+            if plan.fair then
+                local pos = player:getPosition()
+                local dx = to.x > pos.x and 1 or (to.x < pos.x and -1 or 0)
+                local dy = to.y > pos.y and 1 or (to.y < pos.y and -1 or 0)
+                for _, d in ipairs({ { dx, dy }, { dx, 0 }, { 0, dy } }) do
+                    local tile = (d[1] ~= 0 or d[2] ~= 0) and g_map.getTile({ x = pos.x + d[1], y = pos.y + d[2], z = pos.z })
+                    local top = tile and tile:getTopUseThing()
+                    if top and top:isItem() and not top:isPickupable() and not tile:isWalkable() then
+                        g_game.use(top)
+                        stepData.lastDoor = now()
+                        log('walk: used the thing in the way at ' .. fmtPos(tile:getPosition()) .. ' (a door?)')
+                        return
+                    end
+                end
             end
             local front = frontOfGate(player, to)
             if front and dist(front, player:getPosition()) > 0 and player:autoWalk(front) then
@@ -1155,11 +1235,20 @@ local function sample(player)
     end
     if now() - lastSample >= 2 then
         lastSample = now()
-        log(string.format('   at %s  health %d%%  in sight %d  next to you %d%s', fmtPos(player:getPosition()), hp, #list, nextTo,
-            g_game.isAttacking() and '  fighting' or ''))
+        local fps = g_app.getFps and g_app.getFps() or 0
+        -- (night run) 30 frames a second, as design 10 asks; the options window's own limit loads after this module
+        if plan.fair and fps > 36 then pcall(function() g_app.setMaxFps(30) end) end
+        for _, s in ipairs({ st, total }) do
+            s.fpsMin = math.min(s.fpsMin or 999, fps > 0 and fps or 999)
+            if fps > 0 and fps < 20 then s.lowFps = (s.lowFps or 0) + 1 end
+        end
+        log(string.format('   at %s  health %d%%  in sight %d  next to you %d%s  fps %d', fmtPos(player:getPosition()), hp, #list, nextTo,
+            g_game.isAttacking() and '  fighting' or '', fps))
     end
-    if hp < 45 and not plan.noPotions and now() - lastPotion > 2 then -- PvP tests of killing blows turn this off
+    local potionAt = plan.fair and NightHands.potionAt(player:getVocation()) or 45
+    if hp < potionAt and not plan.noPotions and now() - lastPotion > 2 then -- PvP tests of killing blows turn this off
         lastPotion = now()
+        if plan.fair and bagCount(bestPotion(HEALTH_POTIONS)) == 0 then return end -- (night run) none left: nothing to drink
         local ok = pcall(function() lastPotionTried = bestPotion(HEALTH_POTIONS); g_game.useInventoryItemWith(lastPotionTried, player) end)
         st.potions, total.potions = st.potions + 1, total.potions + 1
         log('health ' .. hp .. '%: drinking a potion' .. (ok and '' or ' (failed)'))
@@ -1192,7 +1281,7 @@ local function eat(player)
     end
     if kit and kit.food and kit.food[1] and not g_game.isAttacking()
             and player:getMana() >= kit.food[1].mana + 40 then
-        g_game.talk(kit.food[1].words)
+        talk(kit.food[1].words)
         log('no food: casting ' .. kit.food[1].words)
     end
 end
@@ -1232,7 +1321,8 @@ local function parseKit(text)
 end
 
 local function cast(e, kind)
-    g_game.talk(e.words)
+    talk(e.words)
+    if plan.fair then NightHands.cast(e) end
     ready[e.key or e.words] = now() + math.max(e.cd, (e.dur or 0) - 5) + 0.2
     for _, s in ipairs({ st, total }) do
         s.casts, s.mana = s.casts + 1, s.mana + (e.mana or 0)
@@ -1246,9 +1336,11 @@ local function useKit(player)
     local hp = player:getHealth() / math.max(1, player:getMaxHealth())
     local mana, maxMana = player:getMana(), math.max(1, player:getMaxMana())
     local t = now()
-    if hp < 0.6 and t - lastHealCast >= 1.1 then
+    local healAt = plan.fair and NightHands.healAt(player:getVocation()) or 0.6
+    if hp < healAt and t - lastHealCast >= 1.1 then
         for _, e in ipairs(kit.heal) do
-            if mana >= e.mana and t >= (ready[e.words] or 0) then
+            if plan.fair then NightHands.considered(e) end
+            if mana >= e.mana and t >= (ready[e.words] or 0) and (not e.last or hp < 0.35) then
                 lastHealCast = t
                 return cast(e, 'heal spell')
             end
@@ -1328,8 +1420,9 @@ local function useKit(player)
             local aligned = not e.dir or tp.x == me.x or tp.y == me.y -- a beam or wave only hits along its line
             local ok = t >= (ready[e.words] or 0) and mana >= e.mana and d <= math.max(1, e.range) and aligned
                 and (e.mana == 0 or mana - e.mana >= reserve)
+            if plan.fair then NightHands.considered(e) end
             if ok then
-                local score = e.mana == 0 and 18 or e.mana
+                local score = e.mana == 0 and (18 + (plan.fair and NightHands.comboBonus(e) or 0)) or e.mana
                 if short and list == kit.attack then -- waves, bursts and strikes: worth it on a crowd
                     score = close >= 2 and (e.mana + 60) or (d <= 1 and e.mana * 0.5 or -1)
                 elseif e.dir then -- a beam or wave lined up on the target from range (P0-23)
@@ -1357,9 +1450,20 @@ local function tick()
     -- a character's first login opens the outfit window; it would cover every screenshot
     if modules.game_outfit and modules.game_outfit.destroy then pcall(modules.game_outfit.destroy) end
     sample(player)
-    if not plan.noSpells and not kit and now() - kitAsked > 10 then
+    if plan.fair then
+        -- (night run) the kit from the spellbook a player opens and the weapon-skill bar, rebuilt every 20 s and after
+        -- each level or refusal
+        if not plan.noSpells and (not kit or now() - kitAsked > 20) then
+            kitAsked = now()
+            local old = kit and NightHands.describeKit(kit)
+            kit = NightHands.buildKit(player)
+            local desc = NightHands.describeKit(kit)
+            if desc ~= old then log('fight kit (from the spellbook and the skill bar): ' .. desc) end
+        end
+        NightHands.gearTick(player, log)
+    elseif not plan.noSpells and not kit and now() - kitAsked > 10 then
         kitAsked = now()
-        g_game.talk('/pilot fightkit')
+        talk('/pilot fightkit')
     end
     useKit(player)
     eat(player)
@@ -1407,6 +1511,7 @@ end
 
 local function onText(mode, text)
     if not st then return end
+    if plan.fair and NightHands.onText(text) == 'unlearned' then kit = nil end
     if plan.live then remember(text) end
     if lastPotionTried and (text:find('can only be') or text:find('only be consumed')) then
         refusedPotion[lastPotionTried] = true
@@ -1419,7 +1524,7 @@ local function onText(mode, text)
         log(string.format('fight kit: %d attack spells, %d heals, %d weapon skills (%s)', #kit.attack, #kit.heal, #kit.skills, text))
         return
     elseif text:find('^pilot: level') or text:find('You advanced') or text:find('[Mm]astery') or text:find('^You are now an?') then
-        kit, kitAsked = nil, 0 -- a new level may unlock spells: ask again
+        if plan.fair then kitAsked = 0 else kit, kitAsked = nil, 0 end -- a new level may unlock spells: ask again
     end
     if text:find('^Loot of') then
         st.kills, total.kills = st.kills + 1, total.kills + 1
@@ -1588,6 +1693,7 @@ function Autopilot.init()
         return
     end
     plan = p
+    if plan.fair then NightHands.loadPrices(); plan.home = false end
     if p.log then LOG = '/' .. p.log end -- two clients at once (PvP tests) each keep their own log
     if p.tag then -- several live clients at once (claude_play --as): each has its own command and state files
         CMD, STATE = '/autopilot_cmd_' .. p.tag .. '.json', '/autopilot_state_' .. p.tag .. '.json'
