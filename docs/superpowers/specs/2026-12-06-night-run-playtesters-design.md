@@ -220,3 +220,55 @@ fixes or roadmap tasks. No AI writes the report: it is built from the records.
 
 Anything that cannot be proven in play becomes its own open roadmap task. The older tools (`tools/autopilot.py`
 routes, `tools/claude_play.py`) stay for short targeted checks.
+
+## 14. Tightening after the first night (2026-12-07)
+
+Approved by Jay, 2026-12-07: "Completely understand now. Sounds good. Make the changes and tighten up the play test."
+
+**What went wrong.** The first night runs (2026-12-06 22:30 to 2026-12-07 07:00) left the testers at levels 11 to 21
+after about 7.5 hours, against a plan of about 12 hours to level 35. The design above said what a tester should do,
+but not how each behaviour is proven before a long run is trusted. Because Jay did not want a full playtest during
+the build, each behaviour was only ever checked for minutes, so the night run was the first real test. One early
+failure (no potions) then hid everything after it; a tester repeated what was killing it for hours; the testers did
+not know content added that evening (a weapon question, a new gate); they planned walks from a newer map than the
+server ran; the run was restarted twice onto changed code; and the report's own totals disagreed.
+
+**The changes.**
+
+1. **Proof runs, one behaviour each, a few minutes each.** `night.py prove <name>` puts one tester in a prepared
+   state on the night server (a set level, gear, gold and place, made with the test server's own means and said so
+   in the result) and checks that it does one thing by itself through the real path. At least: resupply (level 11,
+   no potions, gold in the bank: goes to town, has the gold where the shop needs it, buys enough for the next trip);
+   the level 10 weapon (answers Captain Dorrow's question); every Arrival Yard gate; choosing a ground for its
+   level and moving on when it outlevels it; giving up a ground that keeps killing it; selling and banking; taking
+   a tier when it has the shards; using its best attack on one and on three monsters; healing itself; one quest
+   step from the log; forming the party of four. Each prints PASS or FAIL with the reason and a picture.
+   `night.py prove all` runs them in turn. A behaviour without a passing proof is listed as unproven in every
+   report.
+2. **The pre-check.** Every long run starts with 15 minutes in which all four testers must pass the yard, buy
+   potions, get the level 10 weapon when they reach level 10 (or prove it from a prepared level 10 state) and gain a
+   level. If any fails, the long run does not start, the report says why, and the night is not wasted.
+3. **No wasted hours.** A tester with no level or quest progress for 30 minutes of play changes content; after a
+   second stall it is put back to a sensible state (in town, supplied) and carries on. Each stall is noted once.
+   More than three deaths in one ground in an hour ends that ground for the rest of the run.
+4. **One map.** The run builds its server and the testers' walking map from the same commit at the start and
+   records that commit in the report. The game the run plays is frozen: nothing restarts a run to pick up new code.
+5. **Testers keep up with the game.** A change that adds a gate, a question an NPC asks, a shop, a ground or a
+   system is not finished until the testers can play it: its builder adds the tester rule and the coverage line, and
+   `night.py selftest` fails when the game contains an NPC question, a yard gate or a system the testers have no
+   answer for (new rule in `CLAUDE.md`).
+6. **Short runs by day, the long run only after they pass.** `night.py run --from-level N --hours 1` starts the
+   four testers from a prepared level (10, 20, 28) so each band of Floor 1 is measured without first climbing to it.
+   The climb from level 1 stays the long run's job.
+7. **A report that adds up.** Deaths, levels, hours and gold are each counted from one source (the server's
+   records for the run), the summary and the trouble list must agree, and a self-test builds the report from a
+   fixture and checks the totals. The report starts with "can this run be trusted": the pre-check's result, the
+   commit, how many behaviours are proven, how much of the time was spent stalled.
+8. **Who watches.** While a long run goes, nothing else may open the normal game client, restart the night server
+   or change its code; the board's `night-server` claim says so, and the run itself, not a session, decides when to
+   stop.
+
+**Build order.** NR7 the report's counting and the "can it be trusted" header; NR8 proof runs; NR9 the pre-check,
+stall handling and the frozen game; NR10 runs from a prepared level; NR11 the self-test that fails on unknown
+content. Each is proven in minutes, by day, with at most two client windows unless Jay is away.
+
