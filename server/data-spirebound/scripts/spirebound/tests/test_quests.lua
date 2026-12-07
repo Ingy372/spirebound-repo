@@ -11,7 +11,7 @@ SpireTest.add("quests: floor 1 story quests with a next step for every state", f
 			if not q.kind and not MonsterType(q.target) then error(q.id .. " targets unknown monster " .. tostring(q.target)) end
 		end
 	end
-	SpireTest.eq(n, 36, "thirty-six floor 1 quests: the eight chapters of The First Climb (FD1), the Oathroom (FD3), nine jobs (the old story quests), nine side (five not about killing: stones, sluice, flour, the Stair Key, the escort), the tutorial quest and the eight outfit-addon quests (6.5c)")
+	SpireTest.eq(n, 39, "thirty-nine floor 1 quests: the eight chapters of The First Climb (FD1), the Oathroom (FD3), nine jobs (the old story quests), nine side (five not about killing: stones, sluice, flour, the Stair Key, the escort), the tutorial quest, the eight outfit-addon quests (6.5c) and the three of After the Last Page (levels 31-35)")
 	local story = 0
 	for _, q in ipairs(SpireQuests.list) do
 		if q.floor == 1 and not q.side then story = story + 1 end

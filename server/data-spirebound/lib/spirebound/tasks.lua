@@ -71,6 +71,9 @@ function SpireTasks.take(player, id)
 	local master, floor = SpireTasks.nearMaster(player)
 	if not master then return false, "Stand next to a taskmaster to take a task." end
 	if not t or t.floor ~= floor then return false, master .. " has no such task." end
+	if t.minLevel and player:getLevel() < t.minLevel then -- the level-30 Dusk tasks (lib/spirebound/dusk.lua)
+		return false, string.format("That one is for climbers of level %d or more.", t.minLevel)
+	end
 	local s = SpireTasks.scope(player)
 	local ok, why = SpireTasks.canTake(s:get("active"), s:get("done_" .. t.id), os.time())
 	if not ok then return false, why end
@@ -114,7 +117,7 @@ function SpireTasks.menu(player, floor)
 		local wait = last and math.max(0, SpireTasks.COOLDOWN - (now - last)) or 0
 		local status = (activeTask and activeTask.id == t.id) and "active" or (wait > 0 and "wait" or "open")
 		local look = { 0, 0, 0, 0, 0 } -- the monster's outfit, so the window can show it
-		local mt = MonsterType(t.monster)
+		local mt = MonsterType(t.dusk and "Duskfang" or t.monster) -- a Dusk task shows a Dusk elite's look
 		local o = mt and mt:outfit()
 		if o then
 			look = { o.lookType or 0, o.lookHead or 0, o.lookBody or 0, o.lookLegs or 0, o.lookFeet or 0 }

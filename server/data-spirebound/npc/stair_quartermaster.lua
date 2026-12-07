@@ -26,10 +26,13 @@ local function creatureSayCallback(npc, player, type, msg)
 	if not npcHandler:checkInteraction(npc, player) then
 		return false
 	end
+	if SpireDusk and (SpireDusk.writTalk(npc, npcHandler, player, msg) or SpireDusk.errandTalk(npc, npcHandler, player, msg, npcName)) then
+		return true -- Dusk writs and the last story's report (lib/spirebound/dusk.lua)
+	end
 	return SpireCamp.talk(npc, npcHandler, player, msg)
 end
 
-npcHandler:setMessage(MESSAGE_GREET, "Stair Camp, |PLAYERNAME|. Quartermaster Reyne. Ask about the {camp}, hand in {supplies} or {shards}, or bring a scouting {report}.")
+npcHandler:setMessage(MESSAGE_GREET, "Stair Camp, |PLAYERNAME|. Quartermaster Reyne. Ask about the {camp}, hand in {supplies} or {shards}, bring a scouting {report}, or from level 30 buy a {dusk} writ.")
 npcHandler:setMessage(MESSAGE_FAREWELL, "The stair won't take itself. Back to it.")
 npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)

@@ -597,6 +597,11 @@ def adventure_drops():
                 loot.append((item, int(round(chance * 100000)), 1))
 
 
+# Floor 1's last levels (tools/gen_dusk.py): the eight Dusk elites, existing looks, out only during a Dusk writ
+import gen_dusk as _gen_dusk  # noqa: E402
+MONSTERS.update(_gen_dusk.elite_monsters())
+
+
 def main():
     _sys.path.insert(0, str(ROOT / "tools"))
     adventure_drops()

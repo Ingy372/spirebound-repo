@@ -10,7 +10,7 @@ end)
 
 SpireTest.add("tasks: list, one at a time, daily repeat", function()
 	for _, t in ipairs(SpireTasks.list) do
-		if not MonsterType(t.monster) then error(t.id .. " targets unknown " .. t.monster) end
+		if not t.dusk and not MonsterType(t.monster) then error(t.id .. " targets unknown " .. t.monster) end -- (Dusk tasks count Dusk kills)
 	end
 	SpireTest.eq((SpireTasks.canTake(nil, nil, 1000000)), true, "free to take")
 	SpireTest.eq((SpireTasks.canTake("t1_meadowwolf", nil, 1000000)), false, "one task at a time")

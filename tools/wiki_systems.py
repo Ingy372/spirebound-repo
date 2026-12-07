@@ -40,7 +40,7 @@ COVERAGE = {
     "beacons.lua": "mech-world-events.html", "boards.lua": "commands.html", "boost.lua": "mech-world-events.html",
     "bosses.lua": "mech-floor-unlocks.html", "bounty_war.lua": "mech-bounties.html", "cavebot.lua": "mech-cavebot.html",
     "chests.lua": "mech-finds.html", "chronicle.lua": "mech-chronicle.html", "climb.lua": "mech-gear.html",
-    "cooking.lua": "mech-cooking.html", "crafting.lua": "mech-crafting.html", "crowd.lua": "mech-ground-features.html",
+    "cooking.lua": "mech-cooking.html", "dusk.lua": "mech-dusk.html", "dusk_data.lua": "mech-dusk.html", "crafting.lua": "mech-crafting.html", "crowd.lua": "mech-ground-features.html",
     "crystals.lua": "mech-waycrystals.html", "crystals_data.lua": "mech-waycrystals.html", "daily.lua": "mech-daily.html",
     "deathgame.lua": "mech-death.html", "depth_data.lua": "mech-cooking.html", "difficulty.lua": "mech-difficulty.html",
     "discoveries.lua": "mech-finds.html", "events.lua": "mech-world-events.html", "finds.lua": "mech-finds.html",
@@ -912,10 +912,54 @@ class Pages:
                   "milestones": [m["name"] for m in miles], "places": sorted(k)},
                  "stair camp quartermaster reyne supplies shards scouting report milestone ration keeper stable kennel harbour forge")
 
+    def dusk(self):
+        """Floor 1's last levels (lib/spirebound/dusk.lua, numbers tools/gen_dusk.py): Dusk writs, the Dusk elites, the band's
+        tasks, the last story and the Floor 1 bestiary."""
+        d = tab("dusk_data.lua", "SpireDuskData = ")
+        order = [g for g in L.array(d["order"])]
+        grounds = d["grounds"]
+        week = [s for s in L.array(d["week"]) if isinstance(s, dict)]
+        titles = [t for t in L.array(d["markTitles"])]
+        tasks = [t for t in L.array(d["tasks"]) if isinstance(t, dict)]
+        best = [b for b in L.array(d["bestiary"]) if isinstance(b, dict)]
+        rewards = [r for r in L.array(d["bestiaryRewards"]) if isinstance(r, dict)]
+        rows = [[self.ground(g), e(grounds[g]["trickText"][0].upper() + grounds[g]["trickText"][1:]), self.mon(grounds[g]["elite"]),
+                 f"health x{grounds[g]['hpTimes']:g}, hits x{grounds[g]['hitTimes']:g}"] for g in order]
+        body = (f"<p>From level {d['minLevel']} the wilds have an evening side. {self.npc('Quartermaster Reyne')} at the Stair Camp sells a "
+                f"<b>Dusk writ</b> (say <i>dusk</i>) once every {mins(d['cooldown'])}, for {n(d['fee'])} gold. You choose one of eight "
+                f"grounds; for {d['writMinutes']} minutes it turns to its evening self for you and your party.</p>"
+                "<ul><li>Past the ground's gate, packs of <b>Dusk-touched</b> monsters come out near you every so often: the ground's own "
+                f"kinds, tougher and harder-hitting, scaled to about level {d['level']}. The gate itself stays quiet.</li>"
+                "<li>Every Dusk kill pays extra experience and extra coins, and can drop rough or cut Hearth Shards, a Beacon Ember or a "
+                "Tattered map.</li>"
+                f"<li>After {d['eliteAfter']} Dusk kills by your party, the ground's <b>Dusk elite</b> comes out. Bring it down and "
+                "everyone of level " + str(d["minLevel"]) + " or more who helped earns a <b>Dusk Mark</b>. If the time runs out first, "
+                "there is no Mark (you keep the loot).</li></ul>"
+                + self.w.table(["Ground", "The packs' trick", "Dusk elite", "Dusk monsters"], rows)
+                + "<h2>Dusk Marks</h2><p>Marks add up each week (the week starts on Monday): "
+                + "; ".join(f"{s['marks']} Marks pay {e(s['text'])}" for s in week) + ". For Marks in all: "
+                + ", ".join(f"the title <b>{e(t[1])}</b> at {t[0]}" for t in titles) + ". Say <code>!dusk</code> to see your writ and Marks.</p>"
+                + "<h2>Tasks for levels 30 and up</h2>"
+                + self.w.table(["Task", "Count", "Pays", "Task points"], [[e(t["monster"] + "s"), str(t["count"]), f"{n(t['gold'])} gold", str(t["points"])] for t in tasks])
+                + "<h2>After the Last Page</h2><p>Three last quests from " + self.npc("Archivist Maren") + " for levels 31, 33 and 35, after "
+                "The First Climb: a Dusk writ of your own, Linnet Marsh's warning, and the First Climb's last watch, which ends at the "
+                "Stair Camp before the Axe-Lord. See the quest list for the steps.</p>"
+                + f"<h2>The Floor 1 bestiary</h2><p>Every open-world Floor 1 monster has an entry in your Journal's Bestiary tab "
+                f"(<code>!bestiary</code>) that fills by kills. {len(best)} entries; at each third of the page: "
+                + ", ".join(("the title <b>" + e(r["title"]) + "</b>") if r.get("title") else ("the aura <b>" + e(r["auraName"]) + "</b>") for r in rewards)
+                + ".</p><h2>Tonight</h2><p>The Journal opens on <b>Tonight</b>: your Dusk writ, hunting task, ground chests ready to open, "
+                "the story, what is out in the world right now (a rare roamer, a world event, the boosted creature), the Season Path's "
+                "dailies and your collections, on one page.</p>")
+        self.add("Rewards", "mech-dusk.html", "Dusk writs and Floor 1's last levels", body,
+                 {"min_level": d["minLevel"], "writ_minutes": d["writMinutes"], "fee": d["fee"], "elite_after": d["eliteAfter"],
+                  "grounds": {g: {"elite": grounds[g]["elite"], "trick": grounds[g]["trick"]} for g in order},
+                  "bestiary_entries": len(best)},
+                 "dusk writ mark elite evening reyne bestiary tonight duskwalker")
+
     def build_all(self):
         for fn in (self.gear, self.style, self.arbiter, self.cooking, self.fishing, self.crafting, self.waycrystals, self.parties,
                    self.tasks, self.daily, self.chronicle, self.works, self.features, self.events, self.finds, self.bank,
-                   self.housing, self.bounties, self.stair_camp, self.commands):
+                   self.housing, self.bounties, self.stair_camp, self.dusk, self.commands):
             fn()
         return self.index
 
@@ -946,6 +990,17 @@ def extra_quests() -> list:
                     "requires": chapters[i - 2]["id"] if i > 1 else None, "count": len(steps),
                     "reward": {"exp": c.get("exp"), "gold": c.get("gold"), "title": c.get("rewardTitle")},
                     "offer": c.get("offer", ""), "steps": steps, "step": steps[0] if steps else "", "report": report})
+    # Floor 1's last story (dusk.lua): three quests built in a loop from K.ERRANDS and the numbers in dusk_data.lua
+    dd = L.table_after(src("dusk_data.lua"), "SpireDuskData = ", ENV) or {}
+    for i, x in enumerate([x for x in L.array(L.table_after(src("dusk.lua"), "K.ERRANDS =", ENV)) if isinstance(x, dict)], 1):
+        num = (dd.get("errands") or {}).get(x["id"], {})
+        steps = [s.get("text", "") for s in L.array(x.get("steps")) if isinstance(s, dict)]
+        out.append({"id": x["id"], "floor": 1, "kind": "errand", "giver": "Archivist Maren", "side": True,
+                    "name": f"After the Last Page ({i} of 3): {x['title']}", "minLevel": num.get("level"), "requires": x.get("requires"),
+                    "count": len(steps), "reward": {"exp": num.get("exp"), "gold": num.get("gold"), "title": num.get("title")},
+                    "offer": x.get("offer", ""), "steps": steps, "step": steps[0] if steps else "",
+                    "report": "Report to Quartermaster Reyne at the Stair Camp and say 'report'." if x.get("reportTo")
+                    else "Return to Archivist Maren and say 'report'."})
     oq = L.table_after(src("oathroom.lua"), "O.QUEST =", ENV)
     if isinstance(oq, dict):
         oq = dict(oq)

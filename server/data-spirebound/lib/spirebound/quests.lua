@@ -266,6 +266,8 @@ function SpireQuests.progress(player, q)
 		return SpireStairKey.count(player)
 	elseif q.kind == "chapter" or q.kind == "oath" then
 		return SpireFirstClimb.progress(player, q)
+	elseif q.kind == "errand" then
+		return SpireDusk.errandProgress(player, q)
 	end
 	return math.max(0, player:getStorageValue(q.killStorage))
 end
@@ -326,6 +328,9 @@ function SpireQuests.logText(q, state, kills)
 		end
 		if q.kind == "chapter" or q.kind == "oath" then
 			return SpireFirstClimb.stepLine(q, kills)
+		end
+		if q.kind == "errand" then
+			return SpireDusk.stepLine(q, kills) -- Floor 1's last story (lib/spirebound/dusk.lua)
 		end
 		return string.format(q.step, math.min(kills, q.count), q.count)
 	elseif state == 2 then
@@ -434,6 +439,9 @@ function SpireQuests.talk(npc, npcHandler, player, msg, giver)
 	if SpireFirstClimb and SpireFirstClimb.talk and SpireFirstClimb.talk(npc, npcHandler, player, msg, giver) then
 		return true -- FD1: chapter steps said to a townsperson (Agna), and every giver's line on the First Climb
 	end
+	if SpireDusk and SpireDusk.errandTalk(npc, npcHandler, player, msg, giver) then
+		return true -- Floor 1's last story: a step said to someone (Dorrow's "dusk"), a report to someone else
+	end
 	if MsgContains(lower, "report") then
 		for _, q in ipairs(SpireQuests.list) do
 			local choice = q.choices and q.choices[giver]
@@ -457,7 +465,7 @@ function SpireQuests.talk(npc, npcHandler, player, msg, giver)
 		-- finished quests first: a giver with one quest done and another still running pays out the finished one
 		local order = {}
 		for _, q in ipairs(SpireQuests.list) do
-			if q.giver == giver and SpireQuests.state(player, q) == 2 then
+			if q.giver == giver and not q.reportTo and SpireQuests.state(player, q) == 2 then
 				table.insert(order, q)
 			end
 		end
@@ -488,6 +496,8 @@ function SpireQuests.talk(npc, npcHandler, player, msg, giver)
 					if q.reward.temper then SpireGear.temperFor(player, q.floor) end -- gear progression: +1 tier
 					if q.reward.addon then ClassOutfits.giveAddon(player, q.reward.addon) end -- 6.5c: outfit addon
 					if q.id == "q1_iron2" then SpireStairKey.update(player) end
+					if q.kind == "errand" then SpireChronicle.reach(player, "errand", SpireDusk.errandsDone(player)) end
+					if q.kind == "chapter" and SpireFirstClimb.isHeir then SpireChronicle.reach(player, "heir", SpireFirstClimb.isHeir(player) and 1 or 0) end
 					npcHandler:say(thanks, npc, player)
 					SpireQuests.markGivers(player) -- the next quest may be with someone new
 					if SpireQuests.floorStoryDone(player, q.floor) then
@@ -528,7 +538,13 @@ function SpireQuests.talk(npc, npcHandler, player, msg, giver)
 			npcHandler:say("My outfit work is for " .. (names[other.vocation] or "another path") .. " only.", npc, player)
 			return true
 		elseif other or SpireQuests.anyAddonQuest(giver, ctx.vocation) then
-			npcHandler:say("No outfit work for you right now. Some of it needs more experience (level 14 for the first piece), or the first piece done; finished ones I can't give twice.", npc, player)
+			local first = 14 -- the first piece's real level for this giver and this path (o_arc1 is 17)
+			for _, q in ipairs(SpireQuests.list) do
+				if q.giver == giver and q.addon == 1 and q.vocation == ctx.vocation and q.minLevel then
+					first = q.minLevel
+				end
+			end
+			npcHandler:say("No outfit work for you right now. Some of it needs more experience (level " .. first .. " for the first piece), or the first piece done; finished ones I can't give twice.", npc, player)
 			return true
 		end
 	end
@@ -697,3 +713,4 @@ end
 -- FD1: The First Climb's eight chapters join the list here, before the client's quest catalog is built
 dofile(DATA_DIRECTORY .. "/lib/spirebound/first_climb.lua")
 dofile(DATA_DIRECTORY .. "/lib/spirebound/oathroom.lua") -- FD3: the Oathroom's rules and its quest-log entry
+dofile(DATA_DIRECTORY .. "/lib/spirebound/dusk.lua") -- Floor 1's last levels: Dusk writs and "After the Last Page"

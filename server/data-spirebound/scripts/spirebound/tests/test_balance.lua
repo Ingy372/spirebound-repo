@@ -18,7 +18,7 @@ SpireTest.add("balance: every floor has hunting tasks, and task points buy somet
 	local floors = {}
 	for _, t in ipairs(SpireTasks.list) do
 		floors[t.floor] = (floors[t.floor] or 0) + 1
-		SpireTest.eq(MonsterType(t.monster) ~= nil, true, "task " .. t.id .. " hunts a real monster")
+		SpireTest.eq(t.dusk ~= nil or MonsterType(t.monster) ~= nil, true, "task " .. t.id .. " hunts a real monster (or Dusk-touched ones)")
 	end
 	for n = 1, 10 do
 		SpireTest.eq((floors[n] or 0) >= 8, true, "Floor " .. n .. " has a full task menu")

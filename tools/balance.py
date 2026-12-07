@@ -63,6 +63,10 @@ HABITS = {
     "Blackthorn": ("loner", 2.5), "Prism Shardling": ("loner", 2.5), "Granite Warden": ("loner", 2.5),
     # AD4 rare roamers (tools/gen_adventure.py): out one at a time for 15 minutes; the toad flees, so it is light
     "Goldback Toad": ("loner", 1.5), "Frenzied Boar": ("loner", 2.5), "Pale Stag": ("loner", 2.5), "The Paymaster": ("loner", 2.5),
+    # Floor 1's last levels (tools/gen_dusk.py): the Dusk elites, out only during a Dusk writ, one at a time per writ
+    "The Undermother": ("loner", 3.0), "Duskfang": ("loner", 3.0), "Old Siltjaw": ("loner", 3.0), "Gloamthorn": ("loner", 3.0),
+    "The Dimming Prism": ("loner", 3.0), "Lanternless Kett": ("loner", 3.0), "The Grey Foreman": ("loner", 3.0),
+    "Vigil-Captain Ossery": ("loner", 3.0),
     # Floor 2 (maps/floor2_plan.py, R13b/S6): every habit once, weights against Floor 2's ordinary monster
     "Horned Grazer": ("pair", 1.0), "Dust Strider": ("swarm", 0.5), "Ridge Cat": ("loner", 1.6),
     "Blight Wasp": ("colony", 0.6), "Hill Cutthroat": ("sentry", 1.1), "Stonehide Bull": ("pack", 1.5),
@@ -687,6 +691,9 @@ def main(argv):
     import gen_depth                               # QA1/FD2/FD5: meals stay small next to gear, features stay small, Works sink gold
     gen_depth.build()
     problems += gen_depth.problems()
+    import gen_dusk                                # Floor 1's last levels: Dusk keeps the band's hours and the danger budgets
+    gen_dusk.build()
+    problems += gen_dusk.problems()
     import gen_teasers                             # FU2/FU3: teasers stay rare and unsellable, the Stair Camp stays fair
     gen_teasers.build()
     problems += gen_teasers.problems()
