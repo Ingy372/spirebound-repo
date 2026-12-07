@@ -941,4 +941,5 @@ def build(m):
     country.finish(m)                                 # MW6: whatever lawn is still bare becomes a meadow
     import straighten
     straighten.build(m)                               # MW4/MW8: no straight natural edge longer than a screen
+    country.finish(m)                                 # second look: the straight-edge pass can open new bare lawn
     m.rng.setstate(detail_rng)
