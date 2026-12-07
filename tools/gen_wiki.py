@@ -86,7 +86,8 @@ def plural(n, word, many=None):
 
 def version() -> dict:
     def git(*a):
-        for where in (ROOT, os.environ.get("SPIRE_WIN_REPO")):
+        # the live copy (/root/sb) is rsynced without .git but may hold an old one: the real repository wins when named
+        for where in (os.environ.get("SPIRE_WIN_REPO"), ROOT):
             if not where or not Path(where, ".git").exists():
                 continue
             try:
