@@ -559,7 +559,8 @@ def check_seals(m, home):
         x0, y0, x1, y1 = sl["box"]
         near = [(x, y, Z) for x in range(x0 - 12, x1 + 12) for y in range(y0 - 12, y1 + 12)
                 if not (x0 <= x < x1 and y0 <= y < y1)]             # every meadow tile round the Pass and the maze
-        world = flood(m, [home], block, limit=floor_box(1))
+        start = m.points[sl["home"]] if "home" in sl else home        # floors 2+ walk from their own temple (MR1)
+        world = flood(m, [start], block, limit=floor_box(sl.get("floor", 1)))
         starts = [p for p in near if p in world]
         if not starts:
             problems.append(f"{sl['name']}: the ground round it cannot be reached from the temple")

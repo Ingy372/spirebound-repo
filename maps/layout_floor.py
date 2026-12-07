@@ -131,6 +131,9 @@ def build(m, n):
     # the Pass + labyrinth + boss room (north centre)
     px, py = cx - 12, Y0 + 70
     m.fill(px, py, 24, 20, Z, "stonefloor")
+    for yy in range(py, py + 20):                          # no trees or bushes left standing in the arena (as Floor 1)
+        for xx in range(px, px + 24):
+            m.clear_items(xx, yy, Z)
     m.walls(px, py, 24, 20, Z, gaps={(px + 12, py + 19), (px + 13, py + 19), (px + 12, py), (px + 13, py)})
     m.points[P + "field_spawn"] = (px + 12, py + 9, Z)
     m.points[P + "pass_arena"] = (px + 12, py + 10, Z)
@@ -141,13 +144,25 @@ def build(m, n):
     e1, x1 = m.maze(labx, laby, 16, 11, Z, seed=100 + n)
     H = 11 * 3 + 1
     entry_col = (px + 12 - labx) // 3 * 3 + 1
-    for yy in range(laby + H - 1, py):
-        for xx in (labx + entry_col, labx + entry_col + 1):
-            m.ground[(xx, yy, Z)] = 416
+    # corridor from the Pass to the maze, walled on both sides as Floor 1's is (map review M1 / MR1: it was open ground,
+    # so the maze could be entered past the arena without beating the field boss). The two-tile opening in the maze's
+    # south wall, then a stone-floored lane wide enough to cover it and both boulders; left wall on the open ground,
+    # right wall on the floor, the Pass's own north wall closing the south end.
+    for xx in (labx + entry_col, labx + entry_col + 1):
+        m.ground[(xx, laby + H - 1, Z)] = 416
+        m.clear_items(xx, laby + H - 1, Z)
+    c0 = min(labx + entry_col, px + 12) - 1                # the lane's west wall
+    c1 = max(labx + entry_col + 1, px + 13) + 1            # the lane's east wall
+    m.fill(c0 + 1, laby + H, c1 - c0 - 1, py - (laby + H), Z, "stonefloor")
+    for yy in range(laby + H, py):                         # the lane, its walls and one tile of open ground either side
+        for xx in range(c0 - 1, c1 + 2):
             m.clear_items(xx, yy, Z)
-    for xx in range(min(labx + entry_col, px + 12), max(labx + entry_col + 2, px + 14)):
-        m.ground[(xx, py - 1, Z)] = 416
-        m.clear_items(xx, py - 1, Z)
+    m.autowall([(xx, yy) for yy in range(laby + H, py) for xx in (c0, c1)], Z, "stone")
+    # the seal test (tools/mapgen.py): with the boulders in place, no walk from this floor's temple may reach the maze
+    m.seals = getattr(m, "seals", []) + [dict(name=f"Floor {n} Pass", floor=n, home=P + "temple",
+                                              boulders=[(px + 12, py, Z), (px + 13, py, Z)],
+                                              inside=(labx + entry_col, laby + H - 2, Z),
+                                              box=(labx, laby, labx + 16 * 3 + 1, py + 20))]
     e2, x2 = m.maze(labx, laby, 16, 11, 6, seed=200 + n)
     e3, x3 = m.maze(labx, laby, 16, 11, 5, seed=300 + n)
     m.teleport(x1, (e2[0] + 1, e2[1], 6), P + "lab1_up")
