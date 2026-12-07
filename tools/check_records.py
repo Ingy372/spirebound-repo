@@ -381,15 +381,31 @@ def short(s, n=60):
 
 # ---------------------------------------------------------------- --fix
 
+def raw_lines(root, name):
+    """Lines that keep their own ending ('...\\r' for CRLF lines), and the ending new lines should get."""
+    path = os.path.join(root, name)
+    if not os.path.exists(path):
+        return None, ""
+    with open(path, "rb") as f:
+        lines = f.read().decode("utf-8").split("\n")
+    crlf = sum(1 for l in lines if l.endswith("\r"))
+    return lines, ("\r" if crlf and crlf * 2 >= len(lines) - 1 else "")
+
+
+def raw_write(root, name, lines):
+    with open(os.path.join(root, name), "wb") as f:
+        f.write("\n".join(lines).encode("utf-8"))
+
+
 def fix(root, today=None):
-    """Safe corrections only. Returns a list of plain-English lines saying what was done."""
+    """Safe corrections only. Returns a list of plain-English lines saying what was done.
+    Each line keeps its own line ending (some records mix CRLF and LF)."""
     today = today or datetime.date.today().isoformat()
     done = []
     # 1. answered questions out of the open list (text kept as is, put at the top of Answered)
-    qtext, qnl = read(root, QUESTIONS)
-    if qtext is not None:
-        lines = qtext.split("\n")
-        qs = parse_questions(qtext)
+    lines, qcr = raw_lines(root, QUESTIONS)
+    if lines is not None:
+        qs = parse_questions("\n".join(l.rstrip("\r") for l in lines))
         move = [q for q in qs if q["section"].lower().startswith("open") and q["settled"] and not q["still_open"]]
         if move:
             ans_at = next((i for i, l in enumerate(lines) if l.startswith("## ") and
@@ -410,22 +426,20 @@ def fix(root, today=None):
                     insert += 1
                 new = []
                 for b in blocks:
-                    new.extend(b + [""])
+                    new.extend(b + [qcr])
                 lines[insert:insert] = new
-                write(root, QUESTIONS, "\n".join(lines), qnl)
+                raw_write(root, QUESTIONS, lines)
     # 2. ticked tasks out of ROADMAP.md, under the same step heading in ROADMAP_DONE.md
-    rtext, rnl = read(root, ROADMAP)
-    dtext, dnl = read(root, DONE)
-    if rtext is not None and dtext is not None:
-        rlines = rtext.split("\n")
-        dlines = dtext.split("\n")
+    rlines, _ = raw_lines(root, ROADMAP)
+    dlines, dcr = raw_lines(root, DONE)
+    if rlines is not None and dlines is not None:
         moved = []
         for i in range(len(rlines) - 1, -1, -1):
             m = TASK.match(rlines[i])
             if m and m.group(1).lower() == "x":
                 moved.insert(0, (heading_of(rlines, i), rlines[i]))
                 del rlines[i]
-        for head, line in moved:
+        for head, line in reversed(moved):  # each goes just under its heading, so the last goes first
             key = step_key(head)
             at = None
             for j, l in enumerate(dlines):
@@ -435,13 +449,13 @@ def fix(root, today=None):
             if at is None:
                 top = next((j for j, l in enumerate(dlines) if l.strip() == "---"), 0)
                 title = (head or "## Other").split(" (Jay")[0].rstrip()
-                dlines[top + 1:top + 1] = ["", "%s (%s)" % (title, today)]
+                dlines[top + 1:top + 1] = [dcr, "%s (%s)%s" % (title.rstrip("\r"), today, dcr)]
                 at = top + 2
-            dlines.insert(at + 1, line)
+            dlines.insert(at + 1, line.rstrip("\r") + dcr)
             done.append("Moved ticked task '%s' to %s." % (short(TASK.match(line).group(2)), DONE))
         if moved:
-            write(root, ROADMAP, "\n".join(rlines), rnl)
-            write(root, DONE, "\n".join(dlines), dnl)
+            raw_write(root, ROADMAP, rlines)
+            raw_write(root, DONE, dlines)
     return done
 
 
