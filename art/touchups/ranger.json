@@ -1,0 +1,1879 @@
+{
+ "sprite": "ranger",
+ "next_id": 28,
+ "extra": [],
+ "edits": [
+  {
+   "id": 1,
+   "date": "2026-12-07",
+   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "anchor": "eye",
+   "frames": [
+    "S_0"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": -1,
+     "y": 0,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 1,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 0,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 0,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 0,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "S_0": {
+     "dx": -2,
+     "dy": -1,
+     "w": 9,
+     "h": 4,
+     "rows": [
+      "1e1411 1e1411 ad8e55 997a45 997a45 997a45 915a43 724333 542c22",
+      "1e1411 4d381b 261612 c78969 c78969 af7154 261612 724333 542c22",
+      "1e1411 1e1411 261612 af7154 af7154 af7154 261612 261612 542c22",
+      "1e1411 081a0e 174023 1e1411 915a43 d8a282 542c22 542c22 542c22"
+     ]
+    }
+   }
+  },
+  {
+   "id": 2,
+   "date": "2026-12-07",
+   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "anchor": "eye",
+   "frames": [
+    "S_1"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": -1,
+     "y": -1,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": -1,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": -1,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 0,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 0,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 0,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 0,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "S_1": {
+     "dx": -2,
+     "dy": -2,
+     "w": 10,
+     "h": 5,
+     "rows": [
+      "5a3c18 eccc82 eccc82 d7b773 d7b773 ad8e55 6f5127 915a43 724333 542c22",
+      "1e1411 4d381b 4d381b d8a282 d8a282 c78969 4d381b 4d381b 724333 542c22",
+      "1e1411 1e1411 261612 261612 af7154 af7154 af7154 261612 542c22 542c22",
+      "1e1411 1e1411 326437 261612 af7154 915a43 915a43 261612 542c22 542c22",
+      "- 1e1411 081a0e 174023 1e1411 1e1411 af7154 542c22 542c22 1e1411"
+     ]
+    }
+   }
+  },
+  {
+   "id": 3,
+   "date": "2026-12-07",
+   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "anchor": "eye",
+   "frames": [
+    "S_2"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 5,
+     "y": -1,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 0,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 1,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 0,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 0,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 0,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "S_2": {
+     "dx": -1,
+     "dy": -2,
+     "w": 9,
+     "h": 5,
+     "rows": [
+      "eccc82 eccc82 d7b773 d7b773 c2a364 846536 915a43 724333 542c22",
+      "1e1411 4d381b 997a45 6f5127 6f5127 af7154 4d381b 724333 542c22",
+      "4e7c33 261612 261612 c78969 c78969 af7154 261612 724333 542c22",
+      "3b6628 427843 261612 af7154 af7154 af7154 261612 261612 542c22",
+      "1e1411 1e1411 174023 1e1411 1e1411 af7154 542c22 542c22 542c22"
+     ]
+    }
+   }
+  },
+  {
+   "id": 4,
+   "date": "2026-12-07",
+   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "anchor": "eye",
+   "frames": [
+    "S_3"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": -1,
+     "y": 0,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 1,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 0,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 0,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 0,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "S_3": {
+     "dx": -2,
+     "dy": -1,
+     "w": 9,
+     "h": 4,
+     "rows": [
+      "1e1411 1e1411 ad8e55 997a45 997a45 997a45 915a43 724333 542c22",
+      "1e1411 4d381b 261612 c78969 c78969 af7154 261612 724333 542c22",
+      "4e7c33 1e1411 261612 af7154 af7154 af7154 261612 261612 542c22",
+      "1e1411 1e1411 174023 1e1411 915a43 d8a282 542c22 542c22 542c22"
+     ]
+    }
+   }
+  },
+  {
+   "id": 5,
+   "date": "2026-12-07",
+   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "anchor": "eye",
+   "frames": [
+    "S_4"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 5,
+     "y": -1,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 0,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 1,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 0,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 0,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 0,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "S_4": {
+     "dx": -1,
+     "dy": -2,
+     "w": 9,
+     "h": 5,
+     "rows": [
+      "eccc82 eccc82 d7b773 d7b773 c2a364 846536 915a43 724333 542c22",
+      "1e1411 4d381b 997a45 6f5127 6f5127 af7154 4d381b 724333 542c22",
+      "4e7c33 261612 261612 c78969 c78969 af7154 261612 724333 542c22",
+      "3b6628 427843 261612 af7154 af7154 af7154 261612 261612 542c22",
+      "1e1411 1e1411 174023 1e1411 1e1411 af7154 542c22 542c22 542c22"
+     ]
+    }
+   }
+  },
+  {
+   "id": 6,
+   "date": "2026-12-07",
+   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "anchor": "eye",
+   "frames": [
+    "S_5"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": -1,
+     "y": -1,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": -1,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": -1,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 0,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 0,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 0,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 0,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "S_5": {
+     "dx": -2,
+     "dy": -2,
+     "w": 10,
+     "h": 5,
+     "rows": [
+      "5a3c18 eccc82 eccc82 d7b773 d7b773 ad8e55 6f5127 915a43 724333 542c22",
+      "1e1411 4d381b 4d381b d8a282 d8a282 c78969 4d381b 4d381b 724333 542c22",
+      "1e1411 1e1411 261612 261612 af7154 af7154 af7154 261612 542c22 542c22",
+      "1e1411 1e1411 326437 261612 af7154 915a43 915a43 261612 542c22 542c22",
+      "- 1e1411 081a0e 174023 1e1411 1e1411 af7154 542c22 542c22 1e1411"
+     ]
+    }
+   }
+  },
+  {
+   "id": 7,
+   "date": "2026-12-07",
+   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "anchor": "eye",
+   "frames": [
+    "S_6"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 5,
+     "y": -1,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 0,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 1,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 0,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 0,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 0,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "S_6": {
+     "dx": -1,
+     "dy": -2,
+     "w": 9,
+     "h": 5,
+     "rows": [
+      "eccc82 eccc82 d7b773 d7b773 c2a364 846536 915a43 724333 542c22",
+      "1e1411 4d381b 997a45 6f5127 6f5127 af7154 4d381b 724333 542c22",
+      "427843 261612 261612 c78969 c78969 af7154 261612 724333 542c22",
+      "081a0e 427843 261612 af7154 af7154 af7154 261612 261612 542c22",
+      "- 081a0e 174023 1e1411 1e1411 af7154 542c22 542c22 542c22"
+     ]
+    }
+   }
+  },
+  {
+   "id": 8,
+   "date": "2026-12-07",
+   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "anchor": "eye",
+   "frames": [
+    "S_7"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": -1,
+     "y": 0,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 1,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": -2,
+     "y": 0,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 0,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 0,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 0,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "S_7": {
+     "dx": -3,
+     "dy": -1,
+     "w": 10,
+     "h": 4,
+     "rows": [
+      "1e1411 1e1411 1e1411 ad8e55 997a45 997a45 997a45 915a43 724333 542c22",
+      "1e1411 4d381b 4d381b 261612 c78969 c78969 af7154 261612 724333 542c22",
+      "- 1e1411 1e1411 261612 af7154 af7154 af7154 261612 261612 542c22",
+      "- - 081a0e 174023 1e1411 915a43 d8a282 542c22 542c22 542c22"
+     ]
+    }
+   }
+  },
+  {
+   "id": 9,
+   "date": "2026-12-07",
+   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "anchor": "eye",
+   "frames": [
+    "S_8"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 5,
+     "y": -1,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 0,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 1,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": -1,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 0,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 1,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 0,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 0,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "S_8": {
+     "dx": -1,
+     "dy": -2,
+     "w": 9,
+     "h": 5,
+     "rows": [
+      "eccc82 eccc82 d7b773 d7b773 c2a364 846536 915a43 724333 542c22",
+      "1e1411 4d381b 997a45 6f5127 6f5127 af7154 4d381b 724333 542c22",
+      "427843 261612 261612 c78969 c78969 af7154 261612 724333 542c22",
+      "081a0e 427843 261612 af7154 af7154 af7154 261612 261612 542c22",
+      "- 081a0e 174023 1e1411 1e1411 af7154 542c22 542c22 542c22"
+     ]
+    }
+   }
+  },
+  {
+   "id": 10,
+   "date": "2026-12-07",
+   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "anchor": "eye",
+   "frames": [
+    "E_0"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 0,
+     "y": 0,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 4,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 5,
+     "c": "skin:0"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": -1,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 4,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 3,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 0,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 4,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "E_0": {
+     "dx": -1,
+     "dy": -2,
+     "w": 5,
+     "h": 9,
+     "rows": [
+      "1e1411 1e1411 122810 1e1411 -",
+      "1e1411 4d381b 1e1411 1e1411 -",
+      "6f5127 261612 261612 081a0e 1e1411",
+      "6f5127 724333 542c22 1e1411 1e1411",
+      "6f5127 724333 542c22 542c22 1e1411",
+      "5a3c18 724333 542c22 c78969 1e1411",
+      "915a43 261612 261612 542c22 1e1411",
+      "915a43 724333 261612 542c22 1e1411",
+      "724333 542c22 542c22 542c22 1e1411"
+     ]
+    }
+   }
+  },
+  {
+   "id": 11,
+   "date": "2026-12-07",
+   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "anchor": "eye",
+   "frames": [
+    "E_1"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": -1,
+     "y": 0,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 0,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 1,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 4,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 5,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 5,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": -1,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 5,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 4,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 1,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 5,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "E_1": {
+     "dx": -2,
+     "dy": -2,
+     "w": 6,
+     "h": 9,
+     "rows": [
+      "1e1411 1e1411 1e1411 1e1411 - -",
+      "6f5127 4d381b 1e1411 1e1411 1e1411 -",
+      "997a45 4d381b 261612 0d2715 1e1411 -",
+      "997a45 724333 261612 261612 0d2715 1e1411",
+      "ad8e55 724333 724333 542c22 1e1411 1e1411",
+      "ad8e55 724333 724333 542c22 1e1411 1e1411",
+      "997a45 4d381b 724333 542c22 af7154 1e1411",
+      "af7154 4d381b 261612 261612 542c22 1e1411",
+      "915a43 724333 542c22 542c22 542c22 1e1411"
+     ]
+    }
+   }
+  },
+  {
+   "id": 12,
+   "date": "2026-12-07",
+   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "anchor": "eye",
+   "frames": [
+    "E_2"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 0,
+     "y": 1,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 5,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 5,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 6,
+     "c": "skin:0"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 0,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 5,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 4,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 1,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 5,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "E_2": {
+     "dx": -2,
+     "dy": -1,
+     "w": 6,
+     "h": 9,
+     "rows": [
+      "846536 1e1411 1e1411 1e1411 - -",
+      "997a45 1e1411 261612 0d2715 1e1411 -",
+      "ad8e55 5a3c18 261612 261612 0d2715 1e1411",
+      "ad8e55 5a3c18 724333 542c22 1e1411 1e1411",
+      "c2a364 5a3c18 724333 542c22 1e1411 1e1411",
+      "c2a364 915a43 724333 542c22 af7154 1e1411",
+      "af7154 4d381b 261612 261612 542c22 1e1411",
+      "af7154 724333 542c22 261612 542c22 1e1411",
+      "724333 724333 542c22 542c22 542c22 1e1411"
+     ]
+    }
+   }
+  },
+  {
+   "id": 13,
+   "date": "2026-12-07",
+   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "anchor": "eye",
+   "frames": [
+    "E_3"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 0,
+     "y": 0,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 4,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 5,
+     "c": "skin:0"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": -1,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 4,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 3,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 0,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 4,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "E_3": {
+     "dx": -1,
+     "dy": -2,
+     "w": 5,
+     "h": 9,
+     "rows": [
+      "1e1411 1e1411 1e1411 - -",
+      "1e1411 4d381b 1e1411 1e1411 -",
+      "6f5127 261612 261612 081a0e 1e1411",
+      "6f5127 724333 542c22 1e1411 1e1411",
+      "6f5127 724333 542c22 542c22 1e1411",
+      "5a3c18 724333 542c22 c78969 1e1411",
+      "915a43 261612 261612 542c22 1e1411",
+      "915a43 724333 261612 542c22 1e1411",
+      "724333 542c22 542c22 542c22 1e1411"
+     ]
+    }
+   }
+  },
+  {
+   "id": 14,
+   "date": "2026-12-07",
+   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "anchor": "eye",
+   "frames": [
+    "E_4"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 0,
+     "y": 1,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 5,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 5,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 6,
+     "c": "skin:0"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 0,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 5,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 4,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 1,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 5,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "E_4": {
+     "dx": -2,
+     "dy": -1,
+     "w": 6,
+     "h": 9,
+     "rows": [
+      "846536 1e1411 1e1411 1e1411 - -",
+      "997a45 1e1411 261612 0d2715 1e1411 -",
+      "ad8e55 5a3c18 261612 261612 0d2715 1e1411",
+      "ad8e55 5a3c18 724333 542c22 1e1411 1e1411",
+      "c2a364 5a3c18 724333 542c22 1e1411 1e1411",
+      "c2a364 915a43 724333 542c22 af7154 1e1411",
+      "af7154 4d381b 261612 261612 542c22 1e1411",
+      "af7154 724333 542c22 261612 542c22 1e1411",
+      "724333 724333 542c22 542c22 542c22 1e1411"
+     ]
+    }
+   }
+  },
+  {
+   "id": 15,
+   "date": "2026-12-07",
+   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "anchor": "eye",
+   "frames": [
+    "E_5"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": -1,
+     "y": 0,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 0,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 1,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 4,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 5,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 5,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": -1,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 5,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 4,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 1,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 5,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "E_5": {
+     "dx": -2,
+     "dy": -2,
+     "w": 6,
+     "h": 9,
+     "rows": [
+      "1e1411 1e1411 1e1411 1e1411 - -",
+      "6f5127 4d381b 1e1411 1e1411 1e1411 -",
+      "997a45 4d381b 261612 0d2715 1e1411 -",
+      "997a45 724333 261612 261612 0d2715 1e1411",
+      "ad8e55 724333 724333 542c22 1e1411 1e1411",
+      "ad8e55 724333 724333 542c22 1e1411 1e1411",
+      "997a45 4d381b 724333 542c22 af7154 1e1411",
+      "af7154 4d381b 261612 261612 542c22 1e1411",
+      "915a43 724333 542c22 542c22 542c22 1e1411"
+     ]
+    }
+   }
+  },
+  {
+   "id": 16,
+   "date": "2026-12-07",
+   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "anchor": "eye",
+   "frames": [
+    "E_6"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 0,
+     "y": 1,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 5,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 5,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 6,
+     "c": "skin:0"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 0,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 5,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 4,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 1,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 5,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "E_6": {
+     "dx": -2,
+     "dy": -1,
+     "w": 6,
+     "h": 9,
+     "rows": [
+      "846536 1e1411 203d18 122810 1e1411 -",
+      "997a45 1e1411 261612 0d2715 1e1411 1e1411",
+      "ad8e55 5a3c18 261612 261612 0d2715 1e1411",
+      "ad8e55 5a3c18 724333 542c22 1e1411 1e1411",
+      "c2a364 5a3c18 724333 542c22 1e1411 1e1411",
+      "c2a364 915a43 724333 542c22 af7154 1e1411",
+      "af7154 4d381b 261612 261612 542c22 1e1411",
+      "af7154 724333 542c22 261612 542c22 1e1411",
+      "724333 724333 542c22 542c22 542c22 1e1411"
+     ]
+    }
+   }
+  },
+  {
+   "id": 17,
+   "date": "2026-12-07",
+   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "anchor": "eye",
+   "frames": [
+    "E_7"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 0,
+     "y": 0,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 4,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 5,
+     "c": "skin:0"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": -1,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 4,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 3,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 0,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 4,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "E_7": {
+     "dx": -1,
+     "dy": -2,
+     "w": 5,
+     "h": 9,
+     "rows": [
+      "1e1411 1e1411 122810 1e1411 -",
+      "1e1411 4d381b 1e1411 1e1411 1e1411",
+      "6f5127 261612 261612 081a0e 1e1411",
+      "6f5127 724333 542c22 1e1411 1e1411",
+      "6f5127 724333 542c22 542c22 1e1411",
+      "5a3c18 724333 542c22 c78969 1e1411",
+      "915a43 261612 261612 542c22 1e1411",
+      "915a43 724333 261612 542c22 1e1411",
+      "724333 542c22 542c22 542c22 1e1411"
+     ]
+    }
+   }
+  },
+  {
+   "id": 18,
+   "date": "2026-12-07",
+   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "anchor": "eye",
+   "frames": [
+    "E_8"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 0,
+     "y": 1,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 5,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 5,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 6,
+     "c": "skin:0"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 0,
+     "c": "skin:1"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 5,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 4,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 1,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 5,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "E_8": {
+     "dx": -2,
+     "dy": -1,
+     "w": 6,
+     "h": 9,
+     "rows": [
+      "846536 1e1411 203d18 122810 1e1411 -",
+      "997a45 1e1411 261612 0d2715 1e1411 1e1411",
+      "ad8e55 5a3c18 261612 261612 0d2715 1e1411",
+      "ad8e55 5a3c18 724333 542c22 1e1411 1e1411",
+      "c2a364 5a3c18 724333 542c22 1e1411 1e1411",
+      "c2a364 915a43 724333 542c22 af7154 1e1411",
+      "af7154 4d381b 261612 261612 542c22 1e1411",
+      "af7154 724333 542c22 261612 542c22 1e1411",
+      "724333 724333 542c22 542c22 542c22 1e1411"
+     ]
+    }
+   }
+  },
+  {
+   "id": 19,
+   "date": "2026-12-07",
+   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "anchor": "eye",
+   "frames": [
+    "W_0"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": -1,
+     "y": 0,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 1,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 0,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "W_0": {
+     "dx": -2,
+     "dy": -1,
+     "w": 4,
+     "h": 4,
+     "rows": [
+      "5a3c18 c2a364 c2a364 e9bb9b",
+      "1e1411 4d381b 261612 e9bb9b",
+      "- 1e1411 261612 d8a282",
+      "- - 542c22 c78969"
+     ]
+    }
+   }
+  },
+  {
+   "id": 20,
+   "date": "2026-12-07",
+   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "anchor": "eye",
+   "frames": [
+    "W_1"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": -1,
+     "y": -1,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 0,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": -1,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "W_1": {
+     "dx": -2,
+     "dy": -2,
+     "w": 4,
+     "h": 4,
+     "rows": [
+      "5a3c18 c2a364 846536 427843",
+      "1e1411 4d381b d8a282 d8a282",
+      "- 1e1411 261612 d8a282",
+      "- - 542c22 af7154"
+     ]
+    }
+   }
+  },
+  {
+   "id": 21,
+   "date": "2026-12-07",
+   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "anchor": "eye",
+   "frames": [
+    "W_2"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": -1,
+     "y": 0,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 1,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 1,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 0,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "W_2": {
+     "dx": -2,
+     "dy": -1,
+     "w": 4,
+     "h": 4,
+     "rows": [
+      "5a3c18 c2a364 997a45 528c4e",
+      "1e1411 4d381b 261612 e9bb9b",
+      "1e1411 4d381b 261612 d8a282",
+      "- 1e1411 542c22 af7154"
+     ]
+    }
+   }
+  },
+  {
+   "id": 22,
+   "date": "2026-12-07",
+   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "anchor": "eye",
+   "frames": [
+    "W_3"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": -1,
+     "y": 0,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 1,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 0,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "W_3": {
+     "dx": -2,
+     "dy": -1,
+     "w": 4,
+     "h": 4,
+     "rows": [
+      "5a3c18 c2a364 c2a364 e9bb9b",
+      "1e1411 4d381b 261612 e9bb9b",
+      "- 1e1411 261612 d8a282",
+      "- - 542c22 c78969"
+     ]
+    }
+   }
+  },
+  {
+   "id": 23,
+   "date": "2026-12-07",
+   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "anchor": "eye",
+   "frames": [
+    "W_4"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": -1,
+     "y": 0,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 1,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 1,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 0,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "W_4": {
+     "dx": -2,
+     "dy": -1,
+     "w": 4,
+     "h": 4,
+     "rows": [
+      "5a3c18 c2a364 997a45 528c4e",
+      "1e1411 4d381b 261612 e9bb9b",
+      "1e1411 4d381b 261612 d8a282",
+      "- 1e1411 542c22 af7154"
+     ]
+    }
+   }
+  },
+  {
+   "id": 24,
+   "date": "2026-12-07",
+   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "anchor": "eye",
+   "frames": [
+    "W_5"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": -1,
+     "y": -1,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 0,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": -1,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "W_5": {
+     "dx": -2,
+     "dy": -2,
+     "w": 4,
+     "h": 4,
+     "rows": [
+      "5a3c18 c2a364 846536 427843",
+      "1e1411 4d381b d8a282 d8a282",
+      "- 1e1411 261612 d8a282",
+      "- - 542c22 af7154"
+     ]
+    }
+   }
+  },
+  {
+   "id": 25,
+   "date": "2026-12-07",
+   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "anchor": "eye",
+   "frames": [
+    "W_6"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": -1,
+     "y": 0,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 1,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 1,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 0,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "W_6": {
+     "dx": -2,
+     "dy": -1,
+     "w": 4,
+     "h": 4,
+     "rows": [
+      "5a3c18 c2a364 997a45 528c4e",
+      "1e1411 4d381b 261612 e9bb9b",
+      "1e1411 4d381b 261612 d8a282",
+      "- 1e1411 542c22 af7154"
+     ]
+    }
+   }
+  },
+  {
+   "id": 26,
+   "date": "2026-12-07",
+   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "anchor": "eye",
+   "frames": [
+    "W_7"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": -1,
+     "y": 0,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 1,
+     "c": "skin:2"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 0,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "W_7": {
+     "dx": -2,
+     "dy": -1,
+     "w": 4,
+     "h": 4,
+     "rows": [
+      "5a3c18 c2a364 c2a364 e9bb9b",
+      "1e1411 4d381b 261612 e9bb9b",
+      "- 1e1411 261612 d8a282",
+      "- - 542c22 c78969"
+     ]
+    }
+   }
+  },
+  {
+   "id": 27,
+   "date": "2026-12-07",
+   "note": "Eyes as one dark dot each, brow and second eye pixels back to skin. Jay 2026-12-07: \"on a tibia character, it looks like they use 1 black dot to represent the eyes. please replicate that exactly for our art work.\"",
+   "anchor": "eye",
+   "frames": [
+    "W_8"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": -1,
+     "y": 0,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": -1,
+     "y": 1,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 1,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 0,
+     "y": 0,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "W_8": {
+     "dx": -2,
+     "dy": -1,
+     "w": 4,
+     "h": 4,
+     "rows": [
+      "5a3c18 c2a364 997a45 528c4e",
+      "1e1411 4d381b 261612 e9bb9b",
+      "1e1411 4d381b 261612 d8a282",
+      "- 1e1411 542c22 af7154"
+     ]
+    }
+   }
+  }
+ ]
+}
