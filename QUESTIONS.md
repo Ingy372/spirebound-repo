@@ -8,6 +8,34 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q150. How finished must Floor 2 be before the friends test? (2026-12-07, Floor 2 plan)
+The audit (`docs/reviews/floor2-state-2026-12-07.md`) found Floor 2 is a working skeleton: about a fifth of what a player meets is finished. Floor 1 takes 11 to 15 hours, so friends will not reach Floor 2 on the first evenings.
+- **Recommendation:** the friends test does not wait for Floor 2. Floor 2 is built now in this order: the land, the town, the tower part (Pass, labyrinth, boss hall), then people, secrets, houses and mounts. It must be at Floor 1's standard before public launch.
+- **Other ways:** hold the friends test until Floor 2 is finished (weeks later); or launch with Floor 2 sealed "under construction" (breaks "winning Floor 1 must not lead to a placeholder").
+- **Assumed until you answer:** build Floor 2 now, the friends test does not wait for it.
+- **Jay's answer:**
+
+### Q149. How long should Floor 2 last? (2026-12-07, Floor 2 plan)
+You set Floor 1 at about 11 to 15 hours (Q30). Floor 2 (levels 35 to 60) is aimed at 14 hours, but with the game's rested bonus it comes out near 9, and experience jumps from 3x to 15x at level 51, so levels 51 to 60 pass about five times faster than 35 to 50.
+- **Recommendation:** 16 to 20 hours for Floor 2 (each floor a little longer than the last), with the jump at level 51 smoothed out so the last ten levels take as long as they should.
+- **Other ways:** the same 11 to 15 hours as Floor 1; or leave it as it is (about 9 hours, a fast finish).
+- **Assumed until you answer:** 16 to 20 hours; nothing is retuned until the Floor 2 economy task (HL8).
+- **Jay's answer:**
+
+### Q148. What may a mount give its rider? (2026-12-07, Floor 2 plan)
+In Tibia a mount gives speed. Your rule is that firsts and paid things stay cosmetic.
+- **Recommendation:** every mount gives the same small travel speed, and you are off its back the moment you attack or are hit, so it never helps in a fight or an escape. Mounts differ only in looks: common ones tamed from the herds, rare ones from secrets and bosses, shop ones for looks only.
+- **Other ways:** looks only, no speed at all (safest, but less to hurry up the tower for); or Tibia's way, faster mounts are better (pay or luck buys power).
+- **Assumed until you answer:** one small travel speed for all, none in a fight. Nothing is built before you answer.
+- **Jay's answer:**
+
+### Q147. Is Floor 2's new feature mounts, tamed from the Highlands herds? (2026-12-07, roadmap FU1)
+You wanted each floor to switch something on for the whole server ("come on guys we have to hurry and push to the next floor so we can...."). My first list said Floor 2 = mounts, and Hearthgate's stable keeper already tells players so.
+- **Recommendation:** yes. Mounts open for everyone when Floor 2 opens; you tame your first from the herds on the Downs with a short quest from Highrest's stable.
+- **Other ways:** something else for Floor 2 (then the stable keeper's lines change) and mounts later.
+- **Assumed until you answer:** yes, mounts. The design is written first and shown to you; nothing is built before that.
+- **Jay's answer:**
+
 ### Q144. The Company Board: may anyone join a listed group straight away? (2026-12-07, Floor 1 review gap 3)
 Floor 1 now has a Company Board (the notice board at the Stair Camp, `!company`, or the Journal): climbers list themselves for the Gate Hound, the Axe-Lord, the Stair Key's Stonehorn Ram, the Lost Patrol, the Old Watchtower, a party cave or hunting together, with a short note from a fixed list, and others press Join. When enough wait for one fight, the Arbiter tells Floor 1 climbers of a fitting level.
 - **Recommendation:** Join puts you straight into that group's party (listing yourself is the invitation), and the leader can remove anyone. If unwanted joiners become a problem in playtests, I add an "ask me first" choice to the listing.

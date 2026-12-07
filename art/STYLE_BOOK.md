@@ -134,7 +134,9 @@ Tibia's face is a small bright shield 5 to 6 pixels wide inside a 9 to 10 wide h
 lit down the middle, tapering to the chin. The eye dots were never the problem; the face around them was.
 
 **Facing south (the nine agree):**
-- H1. The head is 11 rows tall and 9 to 10 pixels wide: 6 rows of hair, then 5 rows of face. Hair is more than half
+- H1. Tibia's head is 11 rows tall and 9 to 10 pixels wide: 6 rows of hair, then 5 rows of face. Ours keeps the
+  5-row face exactly but our figure is bigger, so the hair cap keeps its height (about 8 rows; the head is never
+  shrunk, lead 2026-12-07 after the first draft). Hair is more than half
   of the head.
 - H2. The face is a shield, by row from the top: 4 skin pixels, 5 to 6, the eye row (eye, 3 skin, eye), 5, then a
   3-pixel chin. Under the chin a 3-pixel dark line, darker than the outline's neighbours, separates head and chest.
