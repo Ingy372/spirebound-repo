@@ -656,12 +656,29 @@ function handlers.spellbook()
     if not stepData.sent then
         if m and m.toggle then m.toggle() end
         stepData.sent = now()
+    elseif step.myclass and not stepData.filtered and now() - stepData.sent > 0.8 then
+        -- NF4: tick the list's "Vocation" button (hide other classes' spells), as a player would
+        local w = m and m.spelllistWindow
+        local b = w and w:getChildById('buttonFilterVocation')
+        if b and m.toggleFilter then m.toggleFilter(b) end
+        stepData.filtered = true
     elseif now() - stepData.sent > 1.5 and not stepData.shot then
         local list, shown = m and m.spellList, {}
         for _, child in ipairs(list and list:getChildren() or {}) do
             if child:isVisible() then table.insert(shown, child:getId()) end
         end
         log('spellbook: ' .. #shown .. ' shown: ' .. table.concat(shown, ', ', 1, math.min(#shown, 12)))
+        if step.myclass then -- NF4: whose spells are they? (the server's class numbers each shown spell lists)
+            local lp, owners = g_game.getLocalPlayer(), {}
+            for _, id in ipairs(shown) do
+                local info = SpellInfo and SpellInfo[m.SpelllistProfile or 'Default'] and SpellInfo[m.SpelllistProfile or 'Default'][id]
+                for _, v in ipairs(info and info.vocations or {}) do owners[v] = (owners[v] or 0) + 1 end
+            end
+            local parts = {}
+            for v, n in pairs(owners) do parts[#parts + 1] = v .. '=' .. n end
+            table.sort(parts)
+            log('spellbook myclass: client vocation ' .. tostring(lp and lp:getVocation()) .. ', shown spells by server class ' .. table.concat(parts, ' '))
+        end
         g_app.doScreenshot('autopilot_' .. (step.name or 'spellbook') .. '.png')
         stepData.shot = now()
     elseif stepData.shot and now() - stepData.shot > 1 then

@@ -1,0 +1,11 @@
+{
+ "name": "nf4_spellbook_myclass",
+ "about": "NF4 (2026-12-07): the spell list with its 'Vocation' filter ticked shows only the player's own class's spells. Run once per class: --char \"Pilot Vanguard\" / \"Pilot Ranger\" / \"Pilot Arcanist\" / \"Pilot Mystic\"; the log line 'spellbook myclass' lists the server class of every spell shown (Arcanist 1, Mystic 2, Ranger 3, Vanguard 4; +4 promoted).",
+ "character": "Pilot Ranger",
+ "timeout": 90,
+ "noSpells": true,
+ "steps": [
+  {"do": "wait", "seconds": 2},
+  {"do": "spellbook", "myclass": true, "name": "nf4_spellbook"}
+ ]
+}

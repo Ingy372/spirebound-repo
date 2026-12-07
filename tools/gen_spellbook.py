@@ -200,7 +200,26 @@ def build():
         o = o.replace(f"!text: tr('{old}')", f"!text: tr('{new}')")
     if "    !text: tr('Monk')\n    visible: false\n" not in o:
         o = o.replace("    !text: tr('Monk')\n", "    !text: tr('Monk')\n    visible: false\n")
-    return {OUT / "gamelib" / "spells.lua": s, OUT / "game_spelllist" / "spelllist.otui": o}
+    # NF4 (second night run): the "my class" filter compared the client's class number (Knight 1, Paladin 2,
+    # Sorcerer 3, Druid 4) with the server's numbers the spells are listed under (Sorcerer 1, Druid 2, Paladin 3,
+    # Knight 4), so a Ranger saw the Mystic's spells. Translate the client's number first.
+    m = (STOCK / "game_spelllist" / "spelllist.lua").read_text(encoding="utf-8")
+    old = "table.find(info.vocations, localPlayer:getVocation())"
+    if old in m:
+        m = m.replace(old, "table.find(info.vocations, serverVocation(localPlayer:getVocation()))")
+        m = m.replace("function updateSpelllist()", SERVER_VOCATION + "\nfunction updateSpelllist()", 1)
+    return {OUT / "gamelib" / "spells.lua": s, OUT / "game_spelllist" / "spelllist.otui": o,
+            OUT / "game_spelllist" / "spelllist.lua": m}
+
+
+# the client's class number -> the server's (Spirebound: Vanguard = Knight, Ranger = Paladin, Arcanist = Sorcerer,
+# Mystic = Druid; promoted ones too)
+SERVER_VOCATION = """-- Spirebound (tools/gen_spellbook.py, NF4): the client's class number -> the server's, which the spell list uses
+local CLIENT_TO_SERVER = { [1] = 4, [2] = 3, [3] = 1, [4] = 2, [11] = 8, [12] = 7, [13] = 5, [14] = 6 }
+function serverVocation(id)
+    return CLIENT_TO_SERVER[id] or id
+end
+"""
 
 
 def main():
