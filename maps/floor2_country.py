@@ -62,7 +62,7 @@ RIVER = [(240, 141), (226, 140), (205, 141), (178, 139), (150, 135), (124, 131),
 LAKE = (266, 142, 25, 16)                    # centre and radii
 TARN = (279, 58, 7, 9)
 LIP_X, LIP_Y = 268, 104                      # the waterfall: 4 tiles wide, falling south from the Falls Mesa
-GORGE = (268, 272, 112, 124)                 # x1, x2, y1, y2 of the water between the walls
+GORGE = (268, 272, 112, 128)                 # x1, x2, y1, y2 of the water between the walls
 BRIDGE_Y = 117
 
 
@@ -92,10 +92,34 @@ def vnoise(x, y, seed, scale):
     return (a + (b - a) * tx) * (1 - ty) + (c + (d - c) * tx) * ty
 
 
+_ROT = [(math.cos(a), math.sin(a)) for a in (0.0, 0.61, 1.27, 2.03)]
+
+
 def fbm(x, y, seed, scale=22.0):
-    """Ragged natural patches: three layers of value noise, big shapes with small frayed edges. 0..1."""
-    return (0.55 * vnoise(x, y, seed, scale) + 0.30 * vnoise(x, y, seed + 7, scale / 2.6) +
-            0.15 * vnoise(x, y, seed + 13, scale / 6.0))
+    """Ragged natural patches: layers of value noise, each turned to its own angle and the whole pushed about by a
+    slower noise, so outlines wander in every direction instead of running along the tile grid. 0..1."""
+    wx = x + (vnoise(x, y, seed + 31, scale * 0.8) - 0.5) * scale * 0.7
+    wy = y + (vnoise(x, y, seed + 37, scale * 0.8) - 0.5) * scale * 0.7
+    out = 0.0
+    for (c, s_), (w, k, sd) in zip(_ROT, ((0.52, 1.0, 0), (0.28, 2.6, 7), (0.14, 5.5, 13), (0.06, 9.0, 19))):
+        rx, ry = wx * c - wy * s_, wx * s_ + wy * c
+        out += w * vnoise(rx, ry, seed + sd, scale / k)
+    return out
+
+
+def soften(cells, rounds=2, keep=frozenset()):
+    """Round off a shape on the tile grid: a tile joins it when most of its eight neighbours are in it and leaves it
+    when most are not (no one-tile notches, spikes or square steps). `keep` tiles stay in whatever happens."""
+    cells = set(cells)
+    for _ in range(rounds):
+        cand = {(x + a, y + b) for x, y in cells for a in (-1, 0, 1) for b in (-1, 0, 1)}
+        new = set()
+        for (x, y) in cand:
+            n = sum((x + a, y + b) in cells for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b)
+            if n >= 5 or ((x, y) in cells and n >= 4):
+                new.add((x, y))
+        cells = new | set(keep)
+    return cells
 
 
 def blob(cx, cy, rx, ry, seed, wob=0.22):
@@ -139,17 +163,20 @@ def base(ctx):
     bare earth, the Mesas' lowland dry and stony. Patches follow smooth noise, so no edge is straight."""
     m, X0, Y0 = ctx["m"], ctx["X0"], ctx["Y0"]
     rng = random.Random(2207)
+    other = set()                   # the tiles of each step's second ground (dirt, dry grass), the rest grass
     for ly in range(300):
         for lx in range(300):
             st = step_of(lx, ly)
             n = fbm(lx, ly, 21, 18.0)
-            if st == "downs":
-                g = DIRT if n > 0.70 else GRASS
-            elif st == "shelf":
-                g = DRIED if n > 0.64 else GRASS
-            else:
-                g = GRASS if n > 0.66 else DRIED
+            if (st == "downs" and n > 0.66) or (st == "shelf" and n > 0.6) or (st == "mesas" and n <= 0.62):
+                other.add((lx, ly))
+    other = soften(other, 3)
+    for ly in range(300):
+        for lx in range(300):
+            st = step_of(lx, ly)
+            g = (DIRT if st == "downs" else DRIED) if (lx, ly) in other else GRASS
             m.ground[(X0 + lx, Y0 + ly, Z)] = rng.choice(g)
+    ctx["base_ground"] = {(x, y): m.ground[(X0 + x, Y0 + y, Z)] for y in range(300) for x in range(300)}
 
 
 # --------------------------------------------------------------------------------------------------------- build
@@ -226,8 +253,15 @@ class Land:
         cells |= fblob(cx, cy, rx, ry, 5, 0.22)
         x1, x2, y1, y2 = GORGE
         cells |= {(x, y) for x in range(x1, x2 + 1) for y in range(y1, y2 + 1)}
-        cells |= blob(268, 108, 6, 4, 9, wob=0.15)                # the pool at the foot of the falls
-        cells |= {(x, y) for x in range(LIP_X, LIP_X + 4) for y in range(LIP_Y + 1, LIP_Y + 4)}
+        cells |= fblob(268, 107, 6, 5, 9, 0.2)                    # the pool at the foot of the falls
+        # the pool narrows into the gorge on a slant, never a square step
+        cells |= {(x, y) for y in range(110, 116) for x in range(x1 - max(0, 115 - y) // 2, x2 + 1)}
+        keep = {(x, y) for x in range(x1, x2 + 1) for y in range(BRIDGE_Y - 1, BRIDGE_Y + 2)}   # under the bridge
+        keep |= {(x, y) for x in range(x1 + 1, x2) for y in range(y1, y2 + 1)}                # the gorge's channel
+        keep |= {(x, y) for x in range(LIP_X, LIP_X + 4) for y in range(LIP_Y + 1, LIP_Y + 4)}
+        keep |= {(x, y) for x in range(0, 3) for y in range(160, 195) if (x, y) in cells}   # where it leaves the edge
+        cells = soften(cells | keep, 2, keep=keep)          # no square notches or steps in any bank
+        cells = {(x, y) for (x, y) in cells if not (x >= 255 and y <= LIP_Y)}      # the falls' lip stays rock
         cells = {(x, y) for (x, y) in cells if 0 <= x < 300 and 0 <= y < 300}
         return cells
 
@@ -268,16 +302,22 @@ class Land:
         return {c for c in cells if c not in self.reserved and c not in taken and c not in walk and c not in self.rock}
 
 
-def _rim_cells():
-    """The edge of the plateau: 3 to 8 tiles of raised rock all round, its inner side wandering."""
+def _rim_cells(L):
+    """The edge of the plateau: 2 to 8 tiles of raised rock all round, its inner side wandering. Where something keeps
+    it thinner (a ground, the labyrinth, a mesa), it still wanders below that limit instead of running flat along it."""
     out = set()
-    for t in range(300):
-        for side in range(4):
-            d = int(round(5.2 + wave(t, side + 3, (1.6, 7.3), (1.3, 3.1), (0.9, 17.0))))
-            d = max(3, min(8, d))
-            for k in range(d):
-                out.add([(t, k), (299 - k, t), (t, 299 - k), (k, t)][side])
-    return out
+    for side in range(4):
+        cell = lambda t, k: [(t, k), (299 - k, t), (t, 299 - k), (k, t)][side]
+        for t in range(300):
+            d = int(round(5.4 + wave(t, side + 3, (1.6, 7.3), (1.3, 3.1), (0.9, 17.0))))
+            allowed = 0
+            while allowed < 9 and L.free({cell(t, allowed)}, gap=2):
+                allowed += 1
+            jitter = int(round(1.0 + wave(t, side + 9, (0.7, 4.3), (0.5, 2.2))))
+            d = min(max(2, min(8, d)), allowed - max(0, jitter) if allowed < 9 else 8)
+            for k in range(max(0, d)):
+                out.add(cell(t, k))
+    return soften(out, 1, keep={c for c in out if min(c[0], c[1], 299 - c[0], 299 - c[1]) == 0})
 
 
 def _band(x_from, x_to, top, thick, seed):
@@ -294,7 +334,41 @@ def _band(x_from, x_to, top, thick, seed):
     return out
 
 
+def _wind_spurs(ctx):
+    """The plan's road spurs are laid dead straight (maps/layout_floor.py, shared with Floor 3). On Floor 2 every spur
+    long enough to wander is taken up again and laid with the same gentle wander as the main roads; its ends stay where
+    they were (each at its ground's gate and on the road it leaves), and no tile of another road is touched."""
+    import mapgen
+    import floor2_plan as F
+    m, X0, Y0 = ctx["m"], ctx["X0"], ctx["Y0"]
+    tx, ty, tw, th = ctx["town_rect"]
+    cx, cy = tx + tw // 2, ty + th // 2
+
+    def tiles(pairs, wind):
+        g = mapgen.Map()
+        for y in range(Y0, Y0 + 300):
+            for x in range(X0, X0 + 300):
+                g.ground[(x, y, Z)] = 4526
+        for a, b in pairs:
+            g.road(a, b, Z, key="dirt", wind=wind)
+        return g.road_tiles
+    keep = tiles([((X0 + 20, cy), (cx, cy)), ((cx, cy), (X0 + 280, cy)), ((cx, Y0 + 90), (cx, ty))], True)
+    long_, short = [], []
+    for gid, pts in F.SPURS.items():
+        segs = [((X0 + a[0], Y0 + a[1]), (X0 + b[0], Y0 + b[1])) for a, b in zip(pts, pts[1:])]
+        (long_ if any(max(abs(a[0] - b[0]), abs(a[1] - b[1])) >= 16 for a, b in segs) else short).extend(segs)
+    keep |= tiles(short, False)
+    old = tiles(long_, False) - keep
+    for p in old:
+        if p in m.road_tiles and m.ground.get(p) is not None:
+            m.road_tiles.discard(p)
+            m.ground[p] = ctx["base_ground"].get((p[0] - X0, p[1] - Y0), m.ground[p])
+    for a, b in long_:
+        m.road(a, b, Z, key=ctx["path"], wind=True)
+
+
 def build(ctx):
+    _wind_spurs(ctx)
     L = Land(ctx)
     ctx["land"] = L
     m_ = ctx["m"]
@@ -319,12 +393,16 @@ def build(ctx):
 
 
 # ------------------------------------------------------------------------------------------------- the three mesas
-def _mesa_ground(kind):
-    """The climbable mesas are pale: sand and dry earth with thin grass (grass only, so every join has an edge)."""
-    def g(x, y):
-        n = fbm(x, y, 31 + len(kind), 9.0)
-        return GRASS if n > (0.60 if kind != "falls" else 0.55) else SAND
-    return g
+def _mesa_ground(kind, cells):
+    """The climbable mesas: pale sand broken by thin grass, and inside the grass islands of darker cracked rock soil.
+    Only grass draws an edge over another ground, so the rock soil only ever touches grass, and every outline is
+    softened (no square steps)."""
+    cells = set(cells)
+    grass = soften({c for c in cells if fbm(c[0], c[1], 31 + len(kind), 9.0) > (0.42 if kind == "chime" else 0.47)}, 2)
+    grass &= cells
+    cand = soften({c for c in grass if fbm(c[0], c[1], 41 + len(kind), 7.0) > 0.53}, 2)
+    stone = {c for c in cand if c in grass and all((c[0] + a, c[1] + b) in grass for a, b in D8)}
+    return lambda x, y: ROCKSOIL if (x, y) in stone else GRASS if (x, y) in grass else SAND
 
 
 def _falls_mesa(L):
@@ -332,14 +410,17 @@ def _falls_mesa(L):
     runs down beside the gorge to the bridge; no ramp, so the rope bridge is the only way up. The west wall of the
     gorge is a small hill of its own with a ramp up from the pool path."""
     m = L.m
-    cells = fblob(280, 52, 18, 47, 13, 0.18) | fblob(279, 90, 16, 15, 14, 0.2)
-    cells |= {(x, y) for x in range(LIP_X - 4, LIP_X + 8) for y in range(LIP_Y - 10, LIP_Y + 1)}
-    cells |= {(x, y) for x in range(GORGE[1] + 1, 293) for y in range(LIP_Y, GORGE[3] - 1)
-              if x < 293 - int(2 + 2 * math.sin(y / 3.0))}
-    cells = {(x, y) for (x, y) in cells if x >= 262 and 6 <= y <= GORGE[3] - 2 and x <= 296}
-    cells -= {(x, y) for (x, y) in cells if y > LIP_Y and x <= GORGE[1]}       # the gorge and the pool stay low
+    lip = {(x, y) for x in range(LIP_X - 2, LIP_X + 6) for y in range(LIP_Y - 6, LIP_Y + 1)}
+    bank = {(x, y) for x in range(GORGE[1] + 1, GORGE[1] + 4) for y in range(BRIDGE_Y - 2, BRIDGE_Y + 3)}
+    cells = fblob(277, 52, 13, 47, 13, 0.2) | fblob(277, 90, 12, 15, 14, 0.25) | lip
+    cells |= fblob(281, 116, 9, 13, 15, 0.3) | {(x, y) for x in range(GORGE[1] + 1, GORGE[1] + 6)
+                                                 for y in range(LIP_Y, GORGE[3] + 1)}
+    cells = {(x, y) for (x, y) in cells if 262 <= x <= 289 + int(round(wave(y, 23, (1.5, 9), (1.0, 4))))
+             and 6 <= y <= GORGE[3] and not (y > LIP_Y and x <= GORGE[1])}
+    cells = soften(cells - L.water, 2, keep=(lip | bank) - L.water)
+    cells = {(x, y) for (x, y) in cells if x <= 291 and not (y > LIP_Y and x <= GORGE[1])}
     cells = _smooth(L.free(cells), L)
-    L.raise_cells(cells, _mesa_ground("falls"), walk="falls")
+    L.raise_cells(cells, _mesa_ground("falls", cells), walk="falls")
     # the tarn and the channel to the lip: water on top (z 6), not part of the walkable top
     tx, ty, rx, ry = TARN
     tarn = {c for c in blob(tx, ty, rx, ry, 4, wob=0.2) if c in cells}
@@ -361,6 +442,12 @@ def _falls_mesa(L):
         m.hilltops.discard((wx, wy, UP))
     L.walk_hills["falls"] -= tarn | chan
     L.tarn = (tarn | chan) & cells
+    # a plank footbridge over the stream, so both halves of the top can be walked
+    ford = sorted(c for c in chan & cells if c[1] == 86)
+    for (x, y) in ford:
+        m.ground[(*L.w(x, y), UP)] = 408
+    L.tarn -= set(ford)
+    L.walk_hills["falls"] |= set(ford)
     # the lip: foam on the water above, the falling sheet on the rock face, spray where it lands
     for x in range(LIP_X, LIP_X + 4):
         wx, wy = L.w(x, LIP_Y)
@@ -369,10 +456,14 @@ def _falls_mesa(L):
         if m.ground.get((wx, wy + 1, Z)) in WATERS:
             m.put(wx, wy + 1, Z, FALL_SPRAY)
     # the west wall of the gorge: a hill reached by a ramp from the pool path, the bridge's west end
-    wall = {(x, y) for x in range(257, GORGE[0]) for y in range(112, 122)
-            if not (x == 257 and y in (112, 113, 120, 121)) and not (x == 258 and y in (112, 121))}
-    wall = L.free(wall - L.water)
-    L.raise_cells(wall, _mesa_ground("falls"), walk="gorge_wall")
+    keepw = {(x, y) for x in range(GORGE[0] - 3, GORGE[0]) for y in range(BRIDGE_Y - 2, BRIDGE_Y + 3)}
+    keepw |= {(259, 112), (260, 112), (259, 113), (260, 113)}               # where the ramp lands
+    wall = fblob(261, 121, 5, 9, 16, 0.3) | {(x, y) for x in range(263, GORGE[0]) for y in range(112, GORGE[3] + 1)}
+    wall = {(x, y) for (x, y) in wall if 112 <= y and x < GORGE[0]}
+    wall = soften(wall - L.water, 2, keep=keepw) - L.water
+    wall = {(x, y) for (x, y) in wall if y >= 112 and x < GORGE[0]}
+    wall = L.free(wall)
+    L.raise_cells(wall, _mesa_ground("falls", wall), walk="gorge_wall")
     _rope_bridge(L, GORGE[0] - 1, GORGE[1] + 1, BRIDGE_Y)
     L.ramps.append((259, 111, "s", "gorge_wall"))
 
@@ -401,7 +492,7 @@ def _bone_mesa(L):
     biggest bone field on top. A ramp up its south face from the Mesa path."""
     cells = fblob(94, 33, 24, 21, 7, 0.3) | fblob(110, 22, 9, 8, 8, 0.3)
     cells = _smooth(L.free({(x, y) for (x, y) in cells if y <= 58}), L)
-    L.raise_cells(cells, _mesa_ground("bone"), walk="bone")
+    L.raise_cells(cells, _mesa_ground("bone", cells), walk="bone")
     L.ramps.append((92, None, "n", "bone"))
 
 
@@ -410,7 +501,7 @@ def _chime_mesa(L):
     summit. A ramp up its south face from the Mesa road."""
     cells = fblob(190, 50, 10, 33, 11, 0.3) | fblob(186, 72, 9, 12, 12, 0.3)
     cells = _smooth(L.free({(x, y) for (x, y) in cells if 179 <= x <= 201 and y <= 88}), L)
-    L.raise_cells(cells, _mesa_ground("chime"), walk="chime")
+    L.raise_cells(cells, _mesa_ground("chime", cells), walk="chime")
     L.ramps.append((189, None, "n", "chime"))
 
 
@@ -623,18 +714,20 @@ def _bone_chime(L):
         m.sign(*L.w(cx, sy), UP, "The bone chime. Long bones hung on sinew from an old totem; when the wind comes "
                                  "off the mesas they knock together like slow bells.")
     m.points["f2_bone_chime"] = (*L.w(cx, cy), UP)
-    _bone_field(L, cells, 188, cy + 18, 6, UP, seed=11)
+    for k, yy in enumerate(range(cy + 14, 86, 14)):          # the long mesa: bone fields down its length
+        _bone_field(L, cells, 186 + (k % 2) * 6, yy, 5, UP, seed=11 + k)
 
 
 def _falls_top(L):
     """On the Falls Mesa: the tarn the falls spill from, a cairn at the lip, a bone field."""
     m = L.m
     cells = L.walk_hills["falls"]
-    cx, cy = LIP_X - 2, LIP_Y - 3
+    cx, cy = LIP_X + 7, LIP_Y - 3                            # a cairn on the east side of the lip
     if (cx, cy) in cells:
         for dx, dy in ((0, 0), (1, 0), (0, -1)):
+            m.clear_items(*L.w(cx + dx, cy + dy), UP)
             m.put(*L.w(cx + dx, cy + dy), UP, S.STONES[(dx + dy) % 3])
-        m.points["f2_falls_lip"] = (*L.w(cx - 2, cy), UP)
+    m.points["f2_falls_lip"] = (*L.w(LIP_X + 5, LIP_Y - 1), UP)
     _bone_field(L, cells, 287, 30, 7, UP, seed=13)
     _bone_field(L, cells, 270, 85, 5, UP, seed=14)
     x, y = TARN[0] - TARN[2] - 2, TARN[1]
@@ -801,7 +894,7 @@ def _cliffs(L):
         for side, xs in ((0, range(tl - 9, tl - 2)), (1, range(tr + 3, tr + 10))):
             off = int(round(wave(y, 10 + side, (1.4, 6.1))))
             first |= {(x + off, y) for x in xs}
-    rim = _rim_cells()
+    rim = _rim_cells(L)
     tors = set()
     for (cx, cy, rx, ry, sd) in ((112, 196, 6, 4, 1), (25, 105, 6, 4, 3), (40, 140, 5, 3, 4)):
         tors |= fblob(cx, cy, rx, ry, sd, 0.4)
@@ -809,7 +902,7 @@ def _cliffs(L):
     for cells, name in ((second, "second"), (first, "first"), (rim, "rim"), (tors, "tors")):
         cells = L.free(cells, gap=2)
         cells = _smooth(cells, L)
-        L.raise_cells(cells, _rock_ground(name))
+        L.raise_cells(cells, _rock_ground(name, cells))
         if name == "tors":
             L.tors = cells
 
@@ -821,12 +914,12 @@ def _smooth(cells, L):
     return cells
 
 
-def _rock_ground(name):
-    """Rock tops seen from below: grey rock soil with grass in the hollows (more grass on the green Downs side)."""
-    def g(x, y):
-        n = fbm(x, y, 50 + len(name), 10.0)
-        return GRASS if n > {"first": 0.5, "tors": 0.72}.get(name, 0.6) else ROCKSOIL
-    return g
+def _rock_ground(name, cells):
+    """Rock tops seen from below: grey rock soil with grass in the hollows (more grass on the green Downs side),
+    outlines softened."""
+    t = {"first": 0.5, "tors": 0.72}.get(name, 0.6)
+    grass = soften({c for c in cells if fbm(c[0], c[1], 50 + len(name), 10.0) > t}, 2) & set(cells)
+    return lambda x, y: GRASS if (x, y) in grass else ROCKSOIL
 
 
 def _seal_walkable(L):
@@ -865,6 +958,8 @@ def _dress_tops(L):
             m.put(*p[:2], UP, rng.choice(S.TREES_FIR + S.BUSHES))
         elif r < (0.16 if (x, y) in L.tors else 0.07):
             m.put(*p[:2], UP, rng.choice(S.STONES + S.FERNS + ([1822] if (x, y) in L.tors else [])))
+    import wilds
+    block = wilds.blockers()
     walk = set().union(*L.walk_hills.values())
     edge_ok = lambda x, y: all((x + a, y + b) in walk for a, b in D8)
     for (x, y) in walk:
@@ -873,11 +968,15 @@ def _dress_tops(L):
             continue
         if m.ground.get(p) in WATERS:
             continue
-        n = S.noise(x * 1.2, y * 1.2, 62)
+        scrub = fbm(x, y, 62, 7.0)
+        stony = fbm(x, y, 63, 8.0)
         r = rng.random()
-        if n > 0.64 and r < 0.10 and edge_ok(x, y):
-            m.put(*p[:2], UP, rng.choice(S.BUSHES + S.TREES_DEAD))
-        elif r < 0.045:
+        lone = edge_ok(x, y) and not any(i in block for a, b in D8 for i, _a in m.items.get((p[0] + a, p[1] + b, UP), []))
+        if scrub > 0.6 and r < 0.22 and lone:
+            m.put(*p[:2], UP, rng.choice(S.BUSHES * 2 + S.TREES_DEAD + S.FERNS[:1]))
+        elif stony > 0.6 and r < 0.26:
+            m.put(*p[:2], UP, rng.choice(S.STONES * 2 + ([1822, 1783] if lone else [])))
+        elif r < 0.05:
             m.put(*p[:2], UP, rng.choice(S.STONES + SKULLS[:2] + [3674]))
 
 

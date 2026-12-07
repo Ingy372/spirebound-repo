@@ -4007,50 +4007,201 @@
 		<monster name="Stonehide Bull" x="-1" y="-1" z="8" spawntime="80" />
 		<monster name="Hill Cutthroat" x="-1" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="2028" centery="1052" centerz="7" radius="3">
-		<monster name="Mesa Wyrmling" x="-1" y="-1" z="7" spawntime="90" />
-		<monster name="Mesa Wyrmling" x="0" y="-1" z="7" spawntime="90" />
-		<monster name="Mesa Wyrmling" x="1" y="-1" z="7" spawntime="90" />
+	<monster centerx="2174" centery="1041" centerz="7" radius="2">
+		<monster name="Stonehide Bull" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
+		<monster name="Stonehide Bull" x="0" y="-1" z="7" spawntime="75" />
 	</monster>
-	<monster centerx="2040" centery="1040" centerz="7" radius="4">
-		<monster name="Mesa Wyrmling" x="-1" y="-1" z="7" spawntime="90" />
-		<monster name="Mesa Wyrmling" x="0" y="-1" z="7" spawntime="90" />
-		<monster name="Mesa Wyrmling" x="1" y="-1" z="7" spawntime="90" />
-		<monster name="Mesa Wyrmling" x="-1" y="0" z="7" spawntime="90" />
-		<monster name="Mesa Wyrmling" x="0" y="0" z="7" spawntime="90" />
-		<monster name="Mesa Wyrmling" x="1" y="0" z="7" spawntime="90" />
-		<monster name="Mesa Wyrmling" x="-1" y="1" z="7" spawntime="90" />
+	<monster centerx="2133" centery="1042" centerz="7" radius="2">
+		<monster name="Stonehide Bull" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
+		<monster name="Stonehide Bull" x="0" y="1" z="7" spawntime="75" />
 	</monster>
-	<monster centerx="2040" centery="1040" centerz="8" radius="5">
-		<monster name="Mesa Wyrmling" x="-1" y="-1" z="8" spawntime="90" />
-		<monster name="Mesa Wyrmling" x="0" y="-1" z="8" spawntime="90" />
-		<monster name="Mesa Wyrmling" x="1" y="-1" z="8" spawntime="90" />
-		<monster name="Mesa Wyrmling" x="-1" y="0" z="8" spawntime="90" />
-		<monster name="Mesa Wyrmling" x="0" y="0" z="8" spawntime="90" />
-		<monster name="Mesa Wyrmling" x="1" y="0" z="8" spawntime="90" />
-		<monster name="Mesa Wyrmling" x="-1" y="1" z="8" spawntime="90" />
-		<monster name="Mesa Wyrmling" x="0" y="1" z="8" spawntime="90" />
+	<monster centerx="2147" centery="1013" centerz="7" radius="2">
+		<monster name="Stonehide Bull" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
+		<monster name="Stonehide Bull" x="0" y="-1" z="7" spawntime="75" />
 	</monster>
-	<monster centerx="2150" centery="1024" centerz="7" radius="5">
-		<monster name="Stonehide Bull" x="-1" y="-1" z="7" spawntime="90" />
-		<monster name="Stonehide Bull" x="0" y="-1" z="7" spawntime="90" />
-		<monster name="Stonehide Bull" x="1" y="-1" z="7" spawntime="90" />
-		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="90" />
-		<monster name="Stonehide Bull" x="0" y="0" z="7" spawntime="90" />
+	<monster centerx="2167" centery="1027" centerz="7" radius="2">
+		<monster name="Stonehide Bull" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
+		<monster name="Stonehide Bull" x="0" y="-1" z="7" spawntime="75" />
 	</monster>
-	<monster centerx="2150" centery="1024" centerz="6" radius="5">
-		<monster name="Stonehide Bull" x="-1" y="-1" z="6" spawntime="90" />
-		<monster name="Stonehide Bull" x="0" y="-1" z="6" spawntime="90" />
-		<monster name="Stonehide Bull" x="1" y="-1" z="6" spawntime="90" />
-		<monster name="Stonehide Bull" x="-1" y="0" z="6" spawntime="90" />
-		<monster name="Stonehide Bull" x="0" y="0" z="6" spawntime="90" />
+	<monster centerx="2129" centery="1014" centerz="7" radius="2">
+		<monster name="Stonehide Bull" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
+		<monster name="Stonehide Bull" x="0" y="-1" z="7" spawntime="75" />
 	</monster>
-	<monster centerx="2150" centery="1024" centerz="5" radius="5">
-		<monster name="Stonehide Bull" x="-1" y="-1" z="5" spawntime="90" />
-		<monster name="Stonehide Bull" x="0" y="-1" z="5" spawntime="90" />
-		<monster name="Stonehide Bull" x="1" y="-1" z="5" spawntime="90" />
-		<monster name="Stonehide Bull" x="-1" y="0" z="5" spawntime="90" />
-		<monster name="Stonehide Bull" x="0" y="0" z="5" spawntime="90" />
+	<monster centerx="2144" centery="1019" centerz="6" radius="2">
+		<monster name="Stonehide Bull" x="0" y="0" z="6" spawntime="75" />
+		<monster name="Stonehide Bull" x="-1" y="0" z="6" spawntime="75" />
+		<monster name="Stonehide Bull" x="0" y="1" z="6" spawntime="75" />
+	</monster>
+	<monster centerx="2160" centery="1035" centerz="6" radius="2">
+		<monster name="Stonehide Bull" x="0" y="0" z="6" spawntime="75" />
+		<monster name="Stonehide Bull" x="-1" y="0" z="6" spawntime="75" />
+		<monster name="Stonehide Bull" x="0" y="1" z="6" spawntime="75" />
+	</monster>
+	<monster centerx="2140" centery="1027" centerz="6" radius="2">
+		<monster name="Stonehide Bull" x="0" y="0" z="6" spawntime="75" />
+		<monster name="Stonehide Bull" x="-1" y="0" z="6" spawntime="75" />
+		<monster name="Stonehide Bull" x="0" y="-1" z="6" spawntime="75" />
+	</monster>
+	<monster centerx="2160" centery="1028" centerz="6" radius="2">
+		<monster name="Stonehide Bull" x="0" y="0" z="6" spawntime="75" />
+		<monster name="Stonehide Bull" x="-1" y="0" z="6" spawntime="75" />
+		<monster name="Stonehide Bull" x="0" y="-1" z="6" spawntime="75" />
+	</monster>
+	<monster centerx="2162" centery="1041" centerz="6" radius="2">
+		<monster name="Stonehide Bull" x="0" y="0" z="6" spawntime="75" />
+		<monster name="Stonehide Bull" x="-1" y="0" z="6" spawntime="75" />
+		<monster name="Stonehide Bull" x="0" y="-1" z="6" spawntime="75" />
+	</monster>
+	<monster centerx="2144" centery="1017" centerz="5" radius="2">
+		<monster name="Stonehide Bull" x="0" y="0" z="5" spawntime="75" />
+		<monster name="Stonehide Bull" x="-1" y="0" z="5" spawntime="75" />
+		<monster name="Stonehide Bull" x="0" y="-1" z="5" spawntime="75" />
+	</monster>
+	<monster centerx="2158" centery="1017" centerz="5" radius="2">
+		<monster name="Stonehide Bull" x="0" y="0" z="5" spawntime="75" />
+		<monster name="Stonehide Bull" x="-1" y="0" z="5" spawntime="75" />
+		<monster name="Stonehide Bull" x="0" y="-1" z="5" spawntime="75" />
+	</monster>
+	<monster centerx="2142" centery="1027" centerz="5" radius="2">
+		<monster name="Stonehide Bull" x="0" y="0" z="5" spawntime="75" />
+		<monster name="Stonehide Bull" x="-1" y="0" z="5" spawntime="75" />
+		<monster name="Stonehide Bull" x="0" y="-1" z="5" spawntime="75" />
+	</monster>
+	<monster centerx="2172" centery="1040" centerz="5" radius="2">
+		<monster name="Stonehide Bull" x="0" y="0" z="5" spawntime="75" />
+		<monster name="Stonehide Bull" x="-1" y="0" z="5" spawntime="75" />
+		<monster name="Stonehide Bull" x="0" y="-1" z="5" spawntime="75" />
+	</monster>
+	<monster centerx="2136" centery="1042" centerz="5" radius="2">
+		<monster name="Stonehide Bull" x="0" y="0" z="5" spawntime="75" />
+		<monster name="Stonehide Bull" x="-1" y="0" z="5" spawntime="75" />
+		<monster name="Stonehide Bull" x="0" y="-1" z="5" spawntime="75" />
+	</monster>
+	<monster centerx="2028" centery="1025" centerz="8" radius="2">
+		<monster name="Dust Strider" x="0" y="0" z="8" spawntime="45" />
+		<monster name="Dust Strider" x="-1" y="0" z="8" spawntime="45" />
+		<monster name="Dust Strider" x="0" y="-1" z="8" spawntime="45" />
+		<monster name="Dust Strider" x="0" y="1" z="8" spawntime="45" />
+	</monster>
+	<monster centerx="2030" centery="1027" centerz="8" radius="2">
+		<monster name="Dust Strider" x="0" y="0" z="8" spawntime="45" />
+		<monster name="Dust Strider" x="-1" y="0" z="8" spawntime="45" />
+		<monster name="Dust Strider" x="0" y="-1" z="8" spawntime="45" />
+	</monster>
+	<monster centerx="2027" centery="1035" centerz="8" radius="2">
+		<monster name="Dust Strider" x="0" y="0" z="8" spawntime="45" />
+		<monster name="Dust Strider" x="-1" y="0" z="8" spawntime="45" />
+		<monster name="Dust Strider" x="0" y="-1" z="8" spawntime="45" />
+		<monster name="Dust Strider" x="0" y="1" z="8" spawntime="45" />
+	</monster>
+	<monster centerx="2030" centery="1038" centerz="8" radius="2">
+		<monster name="Dust Strider" x="0" y="0" z="8" spawntime="45" />
+		<monster name="Dust Strider" x="-1" y="0" z="8" spawntime="45" />
+		<monster name="Dust Strider" x="0" y="-1" z="8" spawntime="45" />
+	</monster>
+	<monster centerx="2045" centery="1037" centerz="8" radius="2">
+		<monster name="Blight Wasp" x="0" y="0" z="8" spawntime="45" />
+		<monster name="Blight Wasp" x="-1" y="0" z="8" spawntime="45" />
+		<monster name="Blight Wasp" x="0" y="-1" z="8" spawntime="45" />
+		<monster name="Blight Wasp" x="0" y="1" z="8" spawntime="45" />
+	</monster>
+	<monster centerx="2059" centery="1036" centerz="6" radius="2">
+		<monster name="Mesa Wyrmling" x="0" y="0" z="6" spawntime="90" />
+	</monster>
+	<monster centerx="2014" centery="1047" centerz="6" radius="2">
+		<monster name="Mesa Wyrmling" x="0" y="0" z="6" spawntime="90" />
+	</monster>
+	<monster centerx="2050" centery="1017" centerz="6" radius="2">
+		<monster name="Mesa Wyrmling" x="0" y="0" z="6" spawntime="90" />
+	</monster>
+	<monster centerx="2057" centery="1052" centerz="6" radius="2">
+		<monster name="Mesa Wyrmling" x="0" y="0" z="6" spawntime="90" />
+	</monster>
+	<monster centerx="2015" centery="1032" centerz="6" radius="2">
+		<monster name="Mesa Wyrmling" x="0" y="0" z="6" spawntime="90" />
+	</monster>
+	<monster centerx="2029" centery="1048" centerz="6" radius="2">
+		<monster name="Mesa Wyrmling" x="0" y="0" z="6" spawntime="90" />
+	</monster>
+	<monster centerx="2043" centery="1050" centerz="6" radius="2">
+		<monster name="Mesa Wyrmling" x="0" y="0" z="6" spawntime="90" />
+	</monster>
+	<monster centerx="2038" centery="1027" centerz="5" radius="2">
+		<monster name="Mesa Wyrmling" x="0" y="0" z="5" spawntime="60" />
+	</monster>
+	<monster centerx="2025" centery="1035" centerz="5" radius="2">
+		<monster name="Mesa Wyrmling" x="0" y="0" z="5" spawntime="60" />
+	</monster>
+	<monster centerx="2034" centery="1036" centerz="5" radius="2">
+		<monster name="Mesa Wyrmling" x="0" y="0" z="5" spawntime="60" />
+	</monster>
+	<monster centerx="2043" centery="1036" centerz="5" radius="2">
+		<monster name="Mesa Wyrmling" x="0" y="0" z="5" spawntime="60" />
+	</monster>
+	<monster centerx="2028" centery="1041" centerz="5" radius="2">
+		<monster name="Mesa Wyrmling" x="0" y="0" z="5" spawntime="60" />
+	</monster>
+	<monster centerx="2031" centery="1030" centerz="5" radius="2">
+		<monster name="Mesa Wyrmling" x="0" y="0" z="5" spawntime="60" />
+	</monster>
+	<monster centerx="2033" centery="1041" centerz="5" radius="2">
+		<monster name="Mesa Wyrmling" x="0" y="0" z="5" spawntime="60" />
+	</monster>
+	<monster centerx="2038" centery="1041" centerz="5" radius="2">
+		<monster name="Mesa Wyrmling" x="0" y="0" z="5" spawntime="60" />
+	</monster>
+	<monster centerx="2054" centery="1042" centerz="7" radius="2">
+		<monster name="Mesa Wyrmling" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Mesa Wyrmling" x="-1" y="0" z="7" spawntime="75" />
+		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="75" />
+		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="75" />
+	</monster>
+	<monster centerx="2021" centery="1040" centerz="7" radius="2">
+		<monster name="Mesa Wyrmling" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Mesa Wyrmling" x="-1" y="0" z="7" spawntime="75" />
+		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="75" />
+		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="75" />
+	</monster>
+	<monster centerx="2035" centery="1052" centerz="7" radius="2">
+		<monster name="Mesa Wyrmling" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Mesa Wyrmling" x="-1" y="0" z="7" spawntime="75" />
+		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="75" />
+		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="75" />
+	</monster>
+	<monster centerx="2047" centery="1054" centerz="7" radius="2">
+		<monster name="Mesa Wyrmling" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Mesa Wyrmling" x="-1" y="0" z="7" spawntime="75" />
+		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="75" />
+		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="75" />
+	</monster>
+	<monster centerx="2041" centery="1027" centerz="7" radius="2">
+		<monster name="Mesa Wyrmling" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Mesa Wyrmling" x="-1" y="0" z="7" spawntime="75" />
+		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="75" />
+		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="75" />
+	</monster>
+	<monster centerx="2025" centery="1049" centerz="7" radius="2">
+		<monster name="Mesa Wyrmling" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Mesa Wyrmling" x="-1" y="0" z="7" spawntime="75" />
+		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="75" />
+		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="75" />
+	</monster>
+	<monster centerx="2045" centery="1036" centerz="7" radius="2">
+		<monster name="Mesa Wyrmling" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Mesa Wyrmling" x="-1" y="0" z="7" spawntime="75" />
+		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="75" />
+		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="75" />
+	</monster>
+	<monster centerx="2045" centery="1045" centerz="7" radius="2">
+		<monster name="Mesa Wyrmling" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Mesa Wyrmling" x="-1" y="0" z="7" spawntime="75" />
+		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="75" />
+		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="75" />
 	</monster>
 	<monster centerx="2616" centery="1263" centerz="7" radius="2">
 		<monster name="Bark Mantis" x="0" y="0" z="7" spawntime="50" />

@@ -126,28 +126,28 @@
 	<npc centerx="1240" centery="1234" centerz="7" radius="1">
 		<npc name="Quartermaster Reyne" x="0" y="0" z="7" spawntime="60" />
 	</npc>
-	<npc centerx="2155" centery="1238" centerz="7" radius="1">
-		<npc name="Priest of Highrest" x="0" y="0" z="7" spawntime="60" />
-	</npc>
-	<npc centerx="2114" centery="1222" centerz="7" radius="1">
-		<npc name="Quartermaster of Highrest" x="0" y="0" z="7" spawntime="60" />
-	</npc>
-	<npc centerx="2122" centery="1222" centerz="7" radius="1">
-		<npc name="Taskmaster Doral" x="0" y="0" z="7" spawntime="60" />
-	</npc>
-	<npc centerx="2139" centery="1220" centerz="7" radius="1">
-		<npc name="Banker of Highrest" x="0" y="0" z="7" spawntime="60" />
-	</npc>
-	<npc centerx="2153" centery="1220" centerz="7" radius="1">
-		<npc name="Merchant of Highrest" x="0" y="0" z="7" spawntime="60" />
-	</npc>
-	<npc centerx="2167" centery="1220" centerz="7" radius="1">
-		<npc name="Outfitter of Highrest" x="0" y="0" z="7" spawntime="60" />
-	</npc>
-	<npc centerx="2179" centery="1240" centerz="7" radius="1">
+	<npc centerx="2129" centery="1213" centerz="7" radius="1">
 		<npc name="Elder of Highrest" x="0" y="0" z="7" spawntime="60" />
 	</npc>
-	<npc centerx="2153" centery="1213" centerz="7" radius="1">
+	<npc centerx="2188" centery="1215" centerz="7" radius="1">
+		<npc name="Taskmaster Doral" x="0" y="0" z="7" spawntime="60" />
+	</npc>
+	<npc centerx="2175" centery="1248" centerz="7" radius="1">
+		<npc name="Banker of Highrest" x="0" y="0" z="7" spawntime="60" />
+	</npc>
+	<npc centerx="2146" centery="1253" centerz="7" radius="1">
+		<npc name="Quartermaster of Highrest" x="0" y="0" z="7" spawntime="60" />
+	</npc>
+	<npc centerx="2163" centery="1253" centerz="7" radius="1">
+		<npc name="Merchant of Highrest" x="0" y="0" z="7" spawntime="60" />
+	</npc>
+	<npc centerx="2162" centery="1261" centerz="7" radius="1">
+		<npc name="Outfitter of Highrest" x="0" y="0" z="7" spawntime="60" />
+	</npc>
+	<npc centerx="2168" centery="1219" centerz="7" radius="1">
+		<npc name="Priest of Highrest" x="0" y="0" z="7" spawntime="60" />
+	</npc>
+	<npc centerx="2152" centery="1213" centerz="7" radius="1">
 		<npc name="Scout of Highrest" x="0" y="0" z="7" spawntime="60" />
 	</npc>
 	<npc centerx="2555" centery="1238" centerz="7" radius="1">

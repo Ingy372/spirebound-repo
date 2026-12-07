@@ -59,12 +59,12 @@
 	<house name="Millcross Cottage 61" houseid="61" entryx="1088" entryy="1210" entryz="7" rent="650" townid="2" size="31" clientid="61" guildhall="false" beds="2" />
 	<house name="Manor Guest House 1" houseid="98" entryx="1266" entryy="1293" entryz="7" rent="0" townid="1" size="101" clientid="98" guildhall="false" beds="2" />
 	<house name="Spire Manor" houseid="99" entryx="1268" entryy="1298" entryz="7" rent="0" townid="1" size="1171" clientid="99" guildhall="false" beds="2" />
-	<house name="Highrest House 1" houseid="200" entryx="2117" entryy="1253" entryz="7" rent="4000" townid="3" size="43" clientid="200" guildhall="false" beds="2" />
-	<house name="Highrest House 2" houseid="201" entryx="2141" entryy="1253" entryz="7" rent="4500" townid="3" size="43" clientid="201" guildhall="false" beds="2" />
-	<house name="Highrest House 3" houseid="202" entryx="2165" entryy="1253" entryz="7" rent="5000" townid="3" size="43" clientid="202" guildhall="false" beds="2" />
-	<house name="Highrest House 4" houseid="203" entryx="2117" entryy="1265" entryz="7" rent="5500" townid="3" size="43" clientid="203" guildhall="false" beds="2" />
-	<house name="Highrest House 5" houseid="204" entryx="2141" entryy="1265" entryz="7" rent="6000" townid="3" size="43" clientid="204" guildhall="false" beds="2" />
-	<house name="Highrest House 6" houseid="205" entryx="2165" entryy="1265" entryz="7" rent="6500" townid="3" size="43" clientid="205" guildhall="false" beds="2" />
+	<house name="Ledge Row 1" houseid="200" entryx="2110" entryy="1255" entryz="7" rent="5150" townid="3" size="43" clientid="200" guildhall="false" beds="2" />
+	<house name="Ledge Row 2" houseid="201" entryx="2120" entryy="1255" entryz="7" rent="4500" townid="3" size="73" clientid="201" guildhall="false" beds="2" />
+	<house name="Rimside 1" houseid="202" entryx="2111" entryy="1268" entryz="7" rent="5550" townid="3" size="41" clientid="202" guildhall="false" beds="2" />
+	<house name="Ledge Row 3" houseid="203" entryx="2123" entryy="1257" entryz="7" rent="6900" townid="3" size="46" clientid="203" guildhall="false" beds="2" />
+	<house name="Rimside 2" houseid="204" entryx="2135" entryy="1269" entryz="7" rent="5000" townid="3" size="61" clientid="204" guildhall="false" beds="2" />
+	<house name="Rimside 3" houseid="205" entryx="2143" entryy="1259" entryz="7" rent="3200" townid="3" size="17" clientid="205" guildhall="false" beds="2" />
 	<house name="Rootwell House 1" houseid="300" entryx="2517" entryy="1253" entryz="7" rent="6000" townid="4" size="43" clientid="300" guildhall="false" beds="2" />
 	<house name="Rootwell House 2" houseid="301" entryx="2541" entryy="1253" entryz="7" rent="6500" townid="4" size="43" clientid="301" guildhall="false" beds="2" />
 	<house name="Rootwell House 3" houseid="302" entryx="2565" entryy="1253" entryz="7" rent="7000" townid="4" size="43" clientid="302" guildhall="false" beds="2" />
