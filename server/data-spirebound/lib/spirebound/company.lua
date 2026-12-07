@@ -223,6 +223,12 @@ function C.join(player, leaderId, now, find)
 	if C.partyOf(player) then
 		return false, "Leave your current party first."
 	end
+	-- exploit review part 2: the board lets anyone in without the leader's say, so someone removed from the company (or
+	-- who left it) cannot walk straight back in from the same listing; the leader can still invite them by hand
+	e.joined = e.joined or {}
+	if e.joined[pid] then
+		return false, "You were in this company already. Ask its leader to invite you."
+	end
 	local c = C.content(e.content)
 	if c and C.partySize(leader) >= c.max then
 		return false, "That company is full."
@@ -230,6 +236,7 @@ function C.join(player, leaderId, now, find)
 	if not C.joinParty(leader, player) then
 		return false, "The invitation did not go through. Try again in a moment."
 	end
+	e.joined[pid] = true
 	C.entries[pid] = nil
 	leader:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("%s (level %d) joined your company from the Company Board.", player:getName(), player:getLevel()))
 	return true, string.format("You joined %s's company for %s.", e.name, c and c.name or "the climb")

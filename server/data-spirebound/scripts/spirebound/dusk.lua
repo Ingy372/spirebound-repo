@@ -38,6 +38,34 @@ local function group(owner)
 end
 K.group = group
 
+-- Exploit review part 2 (2026-12-07): a writ is "for you and your party" only. Is this creature (a player, or a
+-- player's summon) the writ's owner or in a party with the owner? Strangers in the same ground fight ordinary monsters:
+-- no harder hits or tricks on them, and no extra experience, coins, task counts or Marks from a writ they did not buy.
+local function inWrit(creature, ownerGuid)
+	if creature and creature.getMaster and creature:getMaster() then
+		creature = creature:getMaster()
+	end
+	if not creature or not creature.isPlayer or not creature:isPlayer() then
+		return false
+	end
+	if creature:getGuid() == ownerGuid then
+		return true
+	end
+	local party = creature.getParty and creature:getParty()
+	if not party then
+		return false
+	end
+	local members = party:getMembers() or {}
+	table.insert(members, party:getLeader())
+	for _, m in ipairs(members) do
+		if m and m:getGuid() == ownerGuid then
+			return true
+		end
+	end
+	return false
+end
+K.inWrit = inWrit
+
 local function inGroundPastGate(player, gid)
 	local pos = player:getPosition()
 	if SpireRoamers.groundAt(pos) ~= gid then
@@ -303,6 +331,20 @@ function K.writTalk(npc, npcHandler, player, msg)
 end
 
 -- ---------------------------------------------------------------- kills
+-- The players (summons count as their owner) who hurt a monster, from the engine's damage map (the tests replace it)
+function K.damagers(target)
+	local out = {}
+	local okMap, map = pcall(function() return target:getDamageMap() end)
+	for cid in pairs(okMap and map or {}) do
+		local c = Creature(cid)
+		local p = c and (c:getMaster() or c)
+		if p and p:isPlayer() then
+			table.insert(out, p)
+		end
+	end
+	return out
+end
+
 -- A Dusk kill: extra experience for the sharers, the band's tasks, the last story, and the elite's count.
 function K.onKill(player, target)
 	if not target or not target:isMonster() then
@@ -314,7 +356,12 @@ function K.onKill(player, target)
 	end
 	local w = K.active[tag.owner]
 	local g = D.grounds[tag.ground]
-	local members = SpireProgress.killCredit("dusk", player, target)
+	local members = {}
+	for _, m in ipairs(SpireProgress.killCredit("dusk", player, target)) do
+		if inWrit(m, tag.owner) then
+			table.insert(members, m)
+		end
+	end
 	if not tag.elite then
 		for _, m in ipairs(members) do
 			local share = K.bonusShare(g.bonusXp, stageFor(m:getLevel()), #members)
@@ -344,6 +391,17 @@ function K.onKill(player, target)
 		end
 	end
 	inGroup[tag.owner] = true
+	-- the writ's group who hurt the elite share it even when a stranger landed the last blow (no sniping a writ's Mark)
+	local seen = {}
+	for _, m in ipairs(members) do
+		seen[m:getId()] = true
+	end
+	for _, p in ipairs(K.damagers(target)) do
+		if not seen[p:getId()] and inWrit(p, tag.owner) then
+			seen[p:getId()] = true
+			table.insert(members, p)
+		end
+	end
 	for _, m in ipairs(members) do
 		SpireTasks.countKill(m, "Dusk elite")
 		K.errandEvent(m, "elites", target:getName())
@@ -380,7 +438,7 @@ local function sameWritNear(pos, owner, radius)
 end
 
 local death = CreatureEvent("SpireDuskDeath")
-function death.onDeath(creature, corpse)
+local function onDuskDeath(creature, corpse, killer, mostDamageKiller)
 	local cid = creature:getId()
 	local tag = K.tag[cid]
 	if not tag then
@@ -389,7 +447,9 @@ function death.onDeath(creature, corpse)
 	addEvent(function() K.tag[cid] = nil end, 2000) -- the kill counters read the tag after this
 	local g = D.grounds[tag.ground]
 	local pos = creature:getPosition()
-	if not tag.elite and corpse and corpse:isContainer() then
+	-- the extra coins and the loot line are the writ's: only when its group made the kill (exploit review part 2)
+	local ours = inWrit(killer, tag.owner) or inWrit(mostDamageKiller, tag.owner)
+	if not tag.elite and ours and corpse and corpse:isContainer() then
 		coins(corpse, math.random(math.floor(g.bonusGold * 0.5), math.floor(g.bonusGold * 1.5)))
 		for _, row in ipairs(D.lootLine) do
 			if math.random() < row.chance then
@@ -410,7 +470,9 @@ function death.onDeath(creature, corpse)
 					end
 				end
 				for _, p in ipairs(Game.getSpectators(here, false, true, 1, 1, 1, 1)) do
-					doTargetCombatHealth(0, p, COMBAT_EARTHDAMAGE, -25 * i, -45 * i, CONST_ME_HITBYPOISON or CONST_ME_POISONAREA)
+					if inWrit(p, tag.owner) then
+						doTargetCombatHealth(0, p, COMBAT_EARTHDAMAGE, -25 * i, -45 * i, CONST_ME_HITBYPOISON or CONST_ME_POISONAREA)
+					end
 				end
 			end, delay)
 		end
@@ -425,7 +487,9 @@ function death.onDeath(creature, corpse)
 	end
 	return true
 end
+death.onDeath = onDuskDeath
 death:register()
+K.deathEvent = onDuskDeath -- (the tests call it with a real Dusk monster)
 
 -- The elite's own event name (its monster file lists it): nothing to do but exist; its death is a kill like any other
 local eliteEvent = CreatureEvent("SpireDuskElite")
@@ -495,8 +559,8 @@ hurt:register()
 local hit = CreatureEvent("SpireDuskHit")
 local function onHit(creature, attacker, primaryDamage, primaryType, secondaryDamage, secondaryType, origin)
 	local tag = attacker and attacker:isMonster() and K.tag[attacker:getId()]
-	if not tag or tag.elite or primaryType == COMBAT_HEALING then
-		return primaryDamage, primaryType, secondaryDamage, secondaryType
+	if not tag or tag.elite or primaryType == COMBAT_HEALING or not inWrit(creature, tag.owner) then
+		return primaryDamage, primaryType, secondaryDamage, secondaryType -- a stranger in the ground: an ordinary hit
 	end
 	local g = D.grounds[tag.ground]
 	primaryDamage = math.floor(primaryDamage * g.hitTimes)
@@ -520,7 +584,7 @@ local think = CreatureEvent("SpireDuskThink")
 function think.onThink(creature, interval)
 	local tag = K.tag[creature:getId()]
 	local target = creature:getTarget()
-	if not tag or not target or not target:isPlayer() then
+	if not tag or not target or not target:isPlayer() or not inWrit(target, tag.owner) then
 		return true
 	end
 	local cid = creature:getId()
@@ -535,7 +599,9 @@ function think.onThink(creature, interval)
 		local here = Position(spot.x, spot.y, spot.z)
 		here:sendMagicEffect(CONST_ME_STONES or CONST_ME_HITAREA)
 		for _, p in ipairs(Game.getSpectators(here, false, true, 0, 0, 0, 0)) do
-			doTargetCombatHealth(0, p, COMBAT_PHYSICALDAMAGE, -math.floor(50 * g.hitTimes), -math.floor(100 * g.hitTimes), CONST_ME_HITAREA)
+			if inWrit(p, tag.owner) then
+				doTargetCombatHealth(0, p, COMBAT_PHYSICALDAMAGE, -math.floor(50 * g.hitTimes), -math.floor(100 * g.hitTimes), CONST_ME_HITAREA)
+			end
 		end
 	end, 1600)
 	return true

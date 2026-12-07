@@ -165,7 +165,8 @@ SpireTest.add("dusk: a Dusk kill pays extra, hits harder, counts the band's task
 	SpireTest.eq(SpireTasks.scope(p):get("kills"), 1, "the Dusk task counted it")
 	SpireTest.eq(w.kills, 1, "the writ counted it")
 	-- harder hits: the player's damage event scales a Dusk monster's hit
-	local victim = { addCondition = function() end, getPosition = function() return spot end }
+	local victim = { addCondition = function() end, getPosition = function() return spot end,
+		isPlayer = function() return true end, getGuid = function() return p.guid end, getParty = function() return nil end }
 	local dmg = K.hitEvent(victim, m, -100, COMBAT_PHYSICALDAMAGE, 0, COMBAT_NONE, ORIGIN_MELEE)
 	SpireTest.eq(dmg, math.floor(-100 * D.grounds.old_quarry.hitTimes), "a Dusk hit is harder")
 	local plain = Game.createMonster("Ruin Sentinel", spot, true, false)
