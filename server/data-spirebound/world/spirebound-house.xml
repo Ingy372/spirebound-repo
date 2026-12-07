@@ -49,14 +49,14 @@
 	<house name="Fisher's Hut 51" houseid="51" entryx="1145" entryy="1203" entryz="7" rent="500" townid="1" size="21" clientid="51" guildhall="false" beds="2" />
 	<house name="Fisher's Hut 52" houseid="52" entryx="1145" entryy="1211" entryz="7" rent="500" townid="1" size="21" clientid="52" guildhall="false" beds="2" />
 	<house name="Fisher's Boathouse 53" houseid="53" entryx="1145" entryy="1223" entryz="7" rent="1500" townid="1" size="61" clientid="53" guildhall="false" beds="2" />
-	<house name="Millcross Cottage 54" houseid="54" entryx="1042" entryy="1218" entryz="7" rent="800" townid="2" size="43" clientid="54" guildhall="false" beds="2" />
-	<house name="Millcross Cottage 55" houseid="55" entryx="1057" entryy="1218" entryz="7" rent="550" townid="2" size="29" clientid="55" guildhall="false" beds="2" />
-	<house name="Millcross Cottage 56" houseid="56" entryx="1072" entryy="1218" entryz="7" rent="900" townid="2" size="43" clientid="56" guildhall="false" beds="2" />
-	<house name="Millcross Cottage 57" houseid="57" entryx="1087" entryy="1218" entryz="7" rent="800" townid="2" size="43" clientid="57" guildhall="false" beds="2" />
-	<house name="Millcross Cottage 58" houseid="58" entryx="1042" entryy="1228" entryz="7" rent="800" townid="2" size="43" clientid="58" guildhall="false" beds="2" />
-	<house name="Millcross Cottage 59" houseid="59" entryx="1057" entryy="1228" entryz="7" rent="650" townid="2" size="36" clientid="59" guildhall="false" beds="2" />
-	<house name="Millcross Cottage 60" houseid="60" entryx="1072" entryy="1228" entryz="7" rent="550" townid="2" size="29" clientid="60" guildhall="false" beds="2" />
-	<house name="Millcross Cottage 61" houseid="61" entryx="1087" entryy="1228" entryz="7" rent="900" townid="2" size="43" clientid="61" guildhall="false" beds="2" />
+	<house name="Millcross Cottage 54" houseid="54" entryx="1043" entryy="1212" entryz="7" rent="850" townid="2" size="45" clientid="54" guildhall="false" beds="2" />
+	<house name="Millcross Cottage 55" houseid="55" entryx="1046" entryy="1222" entryz="7" rent="750" townid="2" size="43" clientid="55" guildhall="false" beds="2" />
+	<house name="Millcross Cottage 56" houseid="56" entryx="1048" entryy="1231" entryz="7" rent="350" townid="2" size="17" clientid="56" guildhall="false" beds="2" />
+	<house name="Millcross Cottage 57" houseid="57" entryx="1058" entryy="1228" entryz="7" rent="700" townid="2" size="73" clientid="57" guildhall="false" beds="2" />
+	<house name="Millcross Cottage 58" houseid="58" entryx="1068" entryy="1221" entryz="7" rent="550" townid="2" size="31" clientid="58" guildhall="false" beds="2" />
+	<house name="Millcross Cottage 59" houseid="59" entryx="1082" entryy="1231" entryz="7" rent="650" townid="2" size="36" clientid="59" guildhall="false" beds="2" />
+	<house name="Millcross Cottage 60" houseid="60" entryx="1089" entryy="1228" entryz="7" rent="750" townid="2" size="40" clientid="60" guildhall="false" beds="2" />
+	<house name="Millcross Cottage 61" houseid="61" entryx="1088" entryy="1210" entryz="7" rent="650" townid="2" size="31" clientid="61" guildhall="false" beds="2" />
 	<house name="Manor Guest House 1" houseid="98" entryx="1266" entryy="1293" entryz="7" rent="0" townid="1" size="101" clientid="98" guildhall="false" beds="2" />
 	<house name="Spire Manor" houseid="99" entryx="1268" entryy="1298" entryz="7" rent="0" townid="1" size="1171" clientid="99" guildhall="false" beds="2" />
 	<house name="Highrest House 1" houseid="200" entryx="2117" entryy="1253" entryz="7" rent="4000" townid="3" size="43" clientid="200" guildhall="false" beds="2" />

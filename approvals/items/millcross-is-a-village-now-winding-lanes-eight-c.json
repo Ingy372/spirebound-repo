@@ -1,0 +1,16 @@
+{
+  "id": "millcross-is-a-village-now-winding-lanes-eight-c",
+  "title": "Millcross is a village now: winding lanes, eight cottages of different shapes",
+  "kind": "map",
+  "date": "2026-12-07",
+  "status": "fyi",
+  "ask": "",
+  "recommend": "",
+  "old": [
+    ".local/map_review_2026-12-06/second_look/millcross_village_before_crop.png"
+  ],
+  "new": [
+    ".local/map_review_2026-12-06/second_look/millcross_village_after_crop.png"
+  ],
+  "pictures": []
+}

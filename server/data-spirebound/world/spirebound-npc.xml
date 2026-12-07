@@ -93,7 +93,7 @@
 	<npc centerx="1063" centery="1204" centerz="7" radius="1">
 		<npc name="Innkeeper Bess" x="0" y="0" z="7" spawntime="60" />
 	</npc>
-	<npc centerx="1085" centery="1214" centerz="7" radius="1">
+	<npc centerx="1095" centery="1216" centerz="7" radius="1">
 		<npc name="Coachwoman Dara" x="0" y="0" z="7" spawntime="60" />
 	</npc>
 	<npc centerx="1082" centery="1185" centerz="7" radius="1">

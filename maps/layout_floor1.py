@@ -263,13 +263,6 @@ def build(m):
     for yy in range(my, my + mh):
         for xx in range(mx, mx + mw):
             m.clear_items(xx, yy, Z)
-    m.fill(mx + 1, my + 16, mw - 2, 5, Z, "dirt")                      # the main street
-    for i in range(4):
-        m.fill(mx + 6 + i * 15, my + 21, 3, 3, Z, "dirt")             # paths to the front-row cottage doors
-    m.fill(mx + 1, my + 32, mw - 2, 2, Z, "dirt")                     # the back lane, for the back-row cottage doors
-    m.fill(mx + 1, my + 21, 2, 13, Z, "dirt")                         # ... joined to the main street at both ends
-    m.fill(mx + 59, my + 21, 2, 13, Z, "dirt")
-    m.fill(mx + 23, my + 14, 4, 3, Z, "dirt")                         # the inn's front path
     S.sprinkle(m, mx, my, mw, mh, Z, S.FLOWERS, 0.05, seed=50)                # flowers only: bushes block the way
     m.flag(mx, my, mw, mh, Z, 0x0001)
     m.building(mx + 18, my + 4, 14, 10, Z, floor="wood", door_side="s", style="white", doors=True)  # inn
@@ -286,27 +279,16 @@ def build(m):
     S.prop(m, mx + 21, my + 5, Z, 2523)
     m.sign(mx + 25, my + 15, Z, "Millcross Inn")
     m.npcs.append(("Innkeeper Bess", (mx + 28, my + 9, Z)))
-    for row_y in (24, 34):
-        for i in range(4):
-            claim(f"cottage {hid}", mx + 3 + i * 15, my + row_y, 9, 8)
-            cst = ["timber", "sand", "timber", "brick"][(i + (row_y // 10)) % 4]
-            cx0, cy0, cw, ch, plan = HP.footprint(hid, mx + 3 + i * 15, my + row_y, 9, 8, "n")
-            m.house_building(hid, f"Millcross Cottage {hid}", cx0, cy0, cw, ch, Z, town=2, rent=HP.rent_for(800, cw, ch, plan, standard=42),
-                             door_side="n", style=cst)
-            HP.fit(m, hid, cx0, cy0, cw, ch, Z, "n", cst, plan)
-            if (cw, ch) != (9, 8):
-                HP.yard(m, (mx + 3 + i * 15, my + row_y, 9, 8), (cx0, cy0, cw, ch), Z, S, rng)
-            S.prop(m, mx + 5 + i * 15, my + row_y - 1, Z, 316)
-            hid += 1
-    for px, py in ((mx + 10, my + 14), (mx + 45, my + 14)):                       # shade trees beside the street
-        S.prop(m, px, py, Z, 3619)
-    # the Watch Road comes down from the north and stopped at the village edge (map review M5): carry it to the street
-    m.road((X0 + 76, Y0 + 194), (X0 + 76, my + 16), Z, width=2, wind=False)
+    # the cottages and lanes (second look, 2026-12-07: the old 4-by-2 grid on a straight ring road became a village that
+    # grew: maps/millcross_village.py). The well on the square and the temple spot stay where they were.
+    import millcross_village
+    hid = millcross_village.build(m, mx, my, Z, hid, claim)
     S.prop(m, mx + 25, my + 19, Z, 1922)
     m.towns.append((2, "Millcross", (mx + 25, my + 18, Z)))
-    m.npcs.append(("Coachwoman Dara", (mx + 50, my + 19, Z)))                      # carriages to Hearthgate
-    m.points["carriage_millcross"] = (mx + 48, my + 18, Z)
-    m.sign(mx + 52, my + 17, Z, "Carriage stop. Coachwoman Dara drives to Hearthgate.")
+    m.npcs.append(("Coachwoman Dara", (mx + 60, my + 21, Z)))                      # carriages to Hearthgate, where the
+    m.points["carriage_millcross"] = (mx + 58, my + 23, Z)                          # main lane leaves for the river road
+    m.sign(mx + 61, my + 20, Z, "Carriage stop. Coachwoman Dara drives to Hearthgate.")
+    _pin("after_millcross")                           # the old village's draws: everything after it stays as it was
     # the mill fields north of the village: wheat inside a fence
     fx, fy, fw, fh = mx + 4, my - 26, 30, 18
     S.patch(m, fx + fw // 2, fy + fh // 2, fw // 2, fh // 2, Z, "dirt", wobble=0.1)

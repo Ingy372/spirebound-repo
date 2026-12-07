@@ -161,10 +161,18 @@
  },
  {
   "at": [
-   1083,
-   1217,
+   1084,
+   1219,
    7
   ],
   "text": "Hunting grounds. The Old Watchtower: north-west."
+ },
+ {
+  "at": [
+   1078,
+   1212,
+   7
+  ],
+  "text": "Hunting grounds. The Old Watchtower: north."
  }
 ]
