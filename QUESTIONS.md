@@ -8,17 +8,6 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
-### Q136. The night run (self-playing playtesters): the six calls I made (2026-12-06)
-You asked for testers that play by themselves at no extra cost, all four classes every few nights. Design: `docs/superpowers/specs/2026-12-06-night-run-playtesters-design.md`. Your PC can do it (measured: four clients need about a third of the processor and 2 GB of memory). My calls, each yours to change:
-- **When:** every third night, 23:00 to 07:00. It never starts while your own game is open and stops if you open it. The PC has to be left on those nights.
-- **Where:** on a separate test copy of the server, so your real world, its economy and the Arbiter's records are never touched.
-- **Alone and together:** each class hunts alone on the solo grounds; the four form a party for the group grounds and the bosses.
-- **No cheating:** a tester only knows what a player can know. That means secrets (riddles) are not tested by it.
-- **Frames capped at 30** during a run, to keep the PC cool and quiet.
-- **A fresh start** only after the four beat the Axe-Lord; if they have not after 6 runs, that is the report's top problem.
-- Assumed until you answer: all six as written.
-- Jay's answer:
-
 ### Q122. Should the rare roamers and named ground monsters be on the wiki? (2026-11-29)
 The wiki hides every monster that is never placed on the map by itself: the rare roamers (Pale Stag, Goldback Toad, Glasswing, Elder Sproutling, Frenzied Boar, Nest Queen) and some named monsters that appear through scripts (Bandit Lieutenant, Deadeye Sorrel, Ironpurse, The Paymaster, Hollowfang, Briar Mother, Drowned Warden, The Page-Thief). They aren't secrets in the secret system, but you asked me to hide anything that looks like one, and veterans may enjoy discovering them.
 - **Recommendation:** keep them hidden for launch (finding them is part of the fun; the Info Broker can sell where they roam later). Name any you want shown and I add them to the wiki's reveal list.
@@ -249,6 +238,16 @@ Outside the PvP zones and boss rooms: nobody can attack a player below level 50;
 ---
 
 ## Answered
+
+### Q136. The night run (self-playing playtesters): the six calls I made (2026-12-06)
+You asked for testers that play by themselves at no extra cost, all four classes every few nights. Design: `docs/superpowers/specs/2026-12-06-night-run-playtesters-design.md`. Your PC can do it (measured: four clients need about a third of the processor and 2 GB of memory). My calls, each yours to change:
+- **When:** every third night, 23:00 to 07:00. It never starts while your own game is open and stops if you open it. The PC has to be left on those nights.
+- **Where:** on a separate test copy of the server, so your real world, its economy and the Arbiter's records are never touched.
+- **Alone and together:** each class hunts alone on the solo grounds; the four form a party for the group grounds and the bosses.
+- **No cheating:** a tester only knows what a player can know. That means secrets (riddles) are not tested by it.
+- **Frames capped at 30** during a run, to keep the PC cool and quiet.
+- **A fresh start** only after the four beat the Axe-Lord; if they have not after 6 runs, that is the report's top problem.
+- **Jay's answer (2026-12-06):** "yes to all your calls"
 
 ### Q136. Weapon qualities: smaller calls I made while building them (2026-12-06)
 Building your qualities (QA5) needed a few more numbers. All are mine to change if you disagree:
