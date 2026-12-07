@@ -382,6 +382,33 @@ function rv.onSay(player, words, param)
 	elseif cmd == "where" then
 		local p = player:getPosition()
 		logger.info("[LOADTEST] rv where {} x={} y={} z={}", player:getName(), p.x, p.y, p.z)
+	elseif cmd == "npcspot" then -- NF1: stand next to pair n's (or "A|B"'s) first NPC, facing it, in hearing of the second
+		local pr = SpireNpcPick.floor1Pairs()[tonumber(rest) or 0]
+		local wantA, wantB = rest:match("^(.-)|(.+)$")
+		if wantA then
+			for _, x in ipairs(SpireNpcPick.floor1Pairs()) do
+				if x.a.name == wantA and x.b.name == wantB then
+					pr = x
+				end
+			end
+		end
+		if pr then
+			local a, b = Npc(pr.a.name), Npc(pr.b.name)
+			a = a and a:getPosition() or pr.a.pos
+			local spot, dir = pr.spot, pr.dir
+			if b then -- the NPCs walk a step: stand where the first one is now
+				local s2, d2 = SpireNpcPick.spotNear(Npc(pr.a.name) or Npc(pr.b.name), b)
+				if s2 then
+					spot, dir = s2, d2
+				end
+			end
+			player:teleportTo(spot, true)
+			player:setDirection(dir)
+			logger.info("[LOADTEST] rv npcspot {} a={} b={} bword={}", player:getName(), (pr.a.name:gsub(" ", "_")), (pr.b.name:gsub(" ", "_")),
+				SpireNpcPick.nameWords(pr.b.name)[#SpireNpcPick.nameWords(pr.b.name)])
+		else
+			logger.info("[LOADTEST] rv npcspot {} a=none", player:getName())
+		end
 	elseif cmd == "goto" then
 		local n = Npc(rest)
 		if n then
@@ -516,3 +543,16 @@ end
 rv:separator(" ")
 rv:groupType("normal")
 rv:register()
+
+-- NF1: which NPC answered a test character's greeting, and whose shop window opened (scripts/spirebound/npc_pick.lua)
+SpireNpcPick = SpireNpcPick or { bids = {}, handlers = {}, listeners = {}, tradeListeners = {} } -- (npc_pick.lua loads after this file)
+SpireNpcPick.listeners.review = function(player, winner, bids, why)
+	if isBot(player) then
+		logger.info("[LOADTEST] rv npcgreet {} winner={} bids={} why={}", player:getName(), (tostring(winner):gsub(" ", "_")), bids, why)
+	end
+end
+SpireNpcPick.tradeListeners.review = function(player, npcName)
+	if isBot(player) then
+		logger.info("[LOADTEST] rv npcshop {} npc={}", player:getName(), (npcName:gsub(" ", "_")))
+	end
+end

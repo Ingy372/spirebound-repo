@@ -1292,6 +1292,38 @@ DECOR_CASES = [
 REVIEW_CASES += DECOR_CASES
 
 
+# NF1 (Jay's first night run): neighbouring NPCs answered one "hi" together and opened two shop windows. One case per
+# pair of Floor 1 NPCs in hearing of each other (scripts/spirebound/npc_pick.lua lists them; the server picks pair n):
+# the character stands next to the first, facing it, says "hi" and "trade": the first must answer alone and only its
+# shop may open. Then the night run's three pairs once more, saying the other one's name: that one must answer.
+def _check_npc(expect):
+    def check(lines):
+        spot = _rv(lines, "npcspot")[0]
+        if spot.get("a") == "none":
+            return True, "no pair with this number (fewer pairs on the map)"
+        want = spot[expect]
+        greet = _rv(lines, "npcgreet")
+        shops = [x["npc"] for x in _rv(lines, "npcshop")]
+        ok = len(greet) == 1 and greet[0]["winner"] == want and shops == [want]
+        return ok, "%s next to %s (hearing %s): answered by %s (%s), shops opened %s" % (
+            "facing" if expect == "a" else "naming the other", spot["a"], spot["b"],
+            ",".join(g["winner"] for g in greet) or "nobody", ",".join(g["why"] for g in greet), ",".join(shops) or "none")
+    return check
+
+
+NF1_CASES = []
+for _i in range(1, 31):
+    NF1_CASES.append(dict(name=f"NF1 pair {_i}: the NPC you face answers alone", voc=4, level=20, delay=(_i - 1) * 6,
+                          logins=[[(3, "say", f"/rv npcspot {_i}"), (1, "say", "hi"), (2, "npc", "trade"), (2, "npc", "bye")]],
+                          stay=2, check=_check_npc("a")))
+for _k, (_a, _b, _word) in enumerate([("Alchemist Ivo", "Tailor Quill", "quill"), ("Merchant Wenna", "Quartermaster Bryn", "bryn"),
+                                      ("Weaponsmith Garrick", "Armorer Hesta", "hesta")]):
+    NF1_CASES.append(dict(name=f"NF1 named: at {_a}, 'hi {_word}' gets {_b}", voc=4, level=20, delay=(30 + _k) * 6,
+                          logins=[[(3, "say", f"/rv npcspot {_a}|{_b}"), (1, "say", f"hi {_word}"), (2, "npc", "trade"),
+                                   (2, "npc", "bye")]], stay=2, check=_check_npc("b")))
+REVIEW_CASES += NF1_CASES
+
+
 async def review_test(only=None):
     e = env()
     db = config_value("mysqlDatabase")
