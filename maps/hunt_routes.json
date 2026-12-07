@@ -130,7 +130,7 @@
    ]
   ],
   "gate": [
-   1354,
+   1359,
    1219,
    7
   ],
@@ -147,7 +147,7 @@
    ],
    [
     "west",
-    10,
+    5,
     true
    ],
    [
@@ -156,8 +156,8 @@
     true
    ]
   ],
-  "steps": 209,
-  "text": "leave Hearthgate by the east gate, follow the road east about 75 steps, then follow the road north about 60 steps, then follow the road west about 10 steps, then follow the road north about 5 steps to its south entrance",
+  "steps": 204,
+  "text": "leave Hearthgate by the east gate, follow the road east about 75 steps, then follow the road north about 60 steps, then follow the road west about 5 steps, then follow the road north about 5 steps to its south entrance",
   "title": "The Bandit Road",
   "turns": [
    [
@@ -171,7 +171,7 @@
     7
    ],
    [
-    1356,
+    1361,
     1226,
     7
    ]
@@ -291,6 +291,14 @@
     [
      1230,
      1149,
+     7
+    ],
+    "north"
+   ],
+   [
+    [
+     1230,
+     1132,
      7
     ],
     "north"
@@ -473,7 +481,7 @@
    ],
    [
     [
-     1387,
+     1392,
      1164,
      7
     ],
@@ -481,7 +489,7 @@
    ]
   ],
   "gate": [
-   1360,
+   1351,
    1157,
    7
   ],
@@ -493,17 +501,17 @@
    ],
    [
     "north",
-    135,
+    140,
     true
    ],
    [
     "west",
-    30,
+    45,
     true
    ]
   ],
-  "steps": 301,
-  "text": "leave Hearthgate by the east gate, follow the road east about 80 steps, then follow the road north about 135 steps, then follow the road west about 30 steps to its south entrance",
+  "steps": 320,
+  "text": "leave Hearthgate by the east gate, follow the road east about 80 steps, then follow the road north about 140 steps, then follow the road west about 45 steps to its south entrance",
   "title": "The Fallen Bastion",
   "turns": [
    [
@@ -512,7 +520,7 @@
     7
    ],
    [
-    1387,
+    1392,
     1164,
     7
    ]
@@ -550,17 +558,22 @@
    ],
    [
     1387,
-    1224,
+    1226,
     7
    ],
    [
-    1387,
-    1194,
+    1392,
+    1199,
     7
    ],
    [
-    1387,
-    1164,
+    1392,
+    1169,
+    7
+   ],
+   [
+    1367,
+    1163,
     7
    ]
   ]
@@ -579,7 +592,7 @@
    [
     [
      1230,
-     1145,
+     1137,
      7
     ],
     "east"
@@ -587,13 +600,13 @@
   ],
   "gate": [
    1240,
-   1142,
+   1135,
    7
   ],
   "legs": [
    [
     "north",
-    90,
+    100,
     true
    ],
    [
@@ -602,13 +615,13 @@
     true
    ]
   ],
-  "steps": 150,
-  "text": "leave Hearthgate by the north gate, follow the road north about 90 steps, then follow the road east about 10 steps to its west entrance",
+  "steps": 158,
+  "text": "leave Hearthgate by the north gate, follow the road north about 100 steps, then follow the road east about 10 steps to its west entrance",
   "title": "The Old Quarry",
   "turns": [
    [
     1230,
-    1145,
+    1137,
     7
    ]
   ],
@@ -631,6 +644,11 @@
    [
     1235,
     1165,
+    7
+   ],
+   [
+    1232,
+    1135,
     7
    ]
   ]
@@ -839,15 +857,7 @@
    ],
    [
     [
-     1387,
-     1164,
-     7
-    ],
-    "north"
-   ],
-   [
-    [
-     1358,
+     1349,
      1060,
      7
     ],
@@ -855,38 +865,38 @@
    ]
   ],
   "gate": [
-   1357,
+   1348,
    1055,
    7
   ],
   "legs": [
    [
-    "east",
-    75,
+    "north-east",
+    160,
     true
    ],
    [
     "north",
-    240,
+    165,
     true
    ],
    [
     "west",
-    35,
+    50,
     true
    ]
   ],
-  "steps": 410,
-  "text": "leave Hearthgate by the east gate, follow the road east about 75 steps, then follow the road north about 240 steps, then follow the road west about 35 steps to its south entrance",
+  "steps": 426,
+  "text": "leave Hearthgate by the east gate, follow the road north-east about 160 steps, then follow the road north about 165 steps, then follow the road west about 50 steps to its south entrance",
   "title": "Smugglers' Ridge",
   "turns": [
    [
-    1365,
-    1285,
+    1392,
+    1224,
     7
    ],
    [
-    1390,
+    1392,
     1061,
     7
    ]
@@ -924,36 +934,41 @@
    ],
    [
     1387,
-    1224,
+    1226,
     7
    ],
    [
-    1387,
-    1194,
+    1392,
+    1199,
     7
    ],
    [
-    1387,
-    1164,
+    1392,
+    1169,
     7
    ],
    [
-    1390,
-    1134,
+    1392,
+    1139,
     7
    ],
    [
-    1390,
-    1104,
+    1392,
+    1109,
     7
    ],
    [
-    1390,
-    1074,
+    1392,
+    1079,
     7
    ],
    [
-    1373,
+    1380,
+    1060,
+    7
+   ],
+   [
+    1350,
     1060,
     7
    ]

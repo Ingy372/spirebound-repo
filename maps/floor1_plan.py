@@ -25,8 +25,8 @@ MILLCROSS = dict(x=35, y=195, w=64, h=44)       # the village west of the river
 # builder (maps/layout_floor1.py) and the plan checker (tools/wilds_plan_check.py), so the two can't drift apart.
 NEW_GROUND_TRAILS = {
     "Bramble Trail": [(169, 78), (169, 100), (233, 100)],                                   # from the Pass Road, west
-    "Bastion Trail": [(360, 158), (360, 163), (388, 163), (388, 226), (368, 226)],          # down the east edge to the Bandit Track
-    "Ridge Trail": [(355, 56), (355, 60), (391, 60), (391, 163), (388, 163)],               # joins the Bastion Trail
+    "Bastion Trail": [(351, 158), (351, 163), (393, 163), (393, 226), (368, 226)],          # down the east edge to the Bandit Track
+    "Ridge Trail": [(346, 56), (346, 60), (393, 60), (393, 163)],                            # joins the Bastion Trail
 }
 
 # The loop skeleton (plan Part 5.1): loop box (w, h), cross trail width, hub depth, groups and crowd spots per loop.
@@ -100,7 +100,7 @@ CAMPS = [
          groups=[G(("Meadow Wolf", 3)), G(("Thornsnap", 1)), G(("Meadow Wolf", 3)), G(("Thornsnap", 2)),
                  G(("Grey Alpha", 1), ("Meadow Wolf", 2)), G(("Thornsnap", 1))], respawn=100,
          note="Wolf packs and thornsnaps share the bramble trails. North of Thornsnap Hollow, below the Pass."),
-    dict(id="thornsnap_hollow", type="class", cls="Mystic", title="Thornsnap Hollow", x=158, y=132, w=60, h=40, gate="e", size="std", zone="open",
+    dict(id="thornsnap_hollow", type="class", cls="Mystic", title="Thornsnap Hollow", x=138, y=132, w=80, h=40, gate="e", size="std", zone="open",
          levels=(14, 20), role="xp", wall="thorns", core="thorns", trail="dirt", decor="thorns",
          groups=same(5, "Thornsnap") + same(1, "Bristle Boar"), respawn=70, design="THORNS",
          den="The Rootcellar", den_groups=same(8, "Thornsnap", 4),
@@ -110,13 +110,13 @@ CAMPS = [
          groups=same(6, "Field Shardling"), respawn=100, design="SHARDS",
          den="Shard Grotto", den_groups=same(8, "Field Shardling", 4),
          note="Shardlings hit with energy and resist it; wands are weak here. Strong experience."),
-    dict(id="bandit_road", type="mixed", title="The Bandit Road", x=328, y=172, w=52, h=48, gate="s", size="std", zone="open",
+    dict(id="bandit_road", type="mixed", title="The Bandit Road", x=328, y=166, w=63, h=54, gate="s", size="std", zone="open",
          levels=(19, 27), role="money", wall="broadleaf", core="banditcamp", trail="dirt", decor="bandits",
          groups=same(5, "Road Bandit") + [G(("Bandit Captain", 1), ("Road Bandit", 2))], respawn=140, design="BANDITS",
          den="Smugglers' Cellar", den_groups=[G(("Road Bandit", 2), ("Bandit Crossbowman", 1), ("Hedge Hexer", 1))] * 5
          + [G(("Bandit Captain", 1), ("Road Bandit", 1), ("Bandit Crossbowman", 1), ("Hedge Hexer", 1))] * 2,
          note="Bandits carry coins and gear you can sell. Captains lead them and drop platinum. Best early money."),
-    dict(id="old_quarry", type="mixed", title="The Old Quarry", x=240, y=124, w=60, h=40, gate="w", size="std", zone="open",
+    dict(id="old_quarry", type="mixed", title="The Old Quarry", x=240, y=111, w=60, h=53, gate="w", size="std", zone="open",
          levels=(23, 30), role="money", wall="boulders", core="cutstone", trail="gravel", decor="quarry",
          groups=[G(("Ruin Sentinel", 1), ("Ruin Archer", 1), ("Field Shardling", 1))] * 4
          + [G(("Ruin Sentinel", 1), ("Ruin Archer", 2))] * 2, respawn=150, design="QUARRY",
@@ -125,7 +125,7 @@ CAMPS = [
          note="Stone sentinels and archers guard the old works. Tough, but arrows and gear sell well."),
     # 10.4 (N2, docs/N2_capacity.md): three more grounds for the levels where Floor 1 ran short (14-30), built on the
     # same skeleton with Floor 1's own monsters, in open land that held nothing but scenery.
-    dict(id="smugglers_ridge", type="mixed", title="Smugglers' Ridge", x=330, y=8, w=52, h=48, gate="s", size="std", design="SMUGGLERS",
+    dict(id="smugglers_ridge", type="mixed", title="Smugglers' Ridge", x=312, y=8, w=70, h=48, gate="s", size="std", design="SMUGGLERS",
          zone="open", levels=(19, 26), role="money", wall="firs", core="banditcamp", trail="dirt",
          groups=[G(("Road Bandit", 2), ("Bandit Crossbowman", 1)), G(("Hedge Hexer", 1), ("Road Bandit", 1)),
                  G(("Road Bandit", 3)), G(("Bandit Crossbowman", 2)), G(("Bandit Captain", 1), ("Road Bandit", 2)),
@@ -133,7 +133,7 @@ CAMPS = [
          den="The Ridge Tunnels", den_groups=[G(("Road Bandit", 2), ("Bandit Crossbowman", 1), ("Hedge Hexer", 1))] * 5
          + [G(("Bandit Captain", 1), ("Road Bandit", 1), ("Bandit Crossbowman", 1), ("Hedge Hexer", 1))] * 2,
          note="The bandits' second camp, up in the north-east firs. Coins, crossbows and hexers who mend their friends."),
-    dict(id="fallen_bastion", type="mixed", title="The Fallen Bastion", x=335, y=110, w=52, h=48, gate="s", size="std", design="BASTION",
+    dict(id="fallen_bastion", type="mixed", title="The Fallen Bastion", x=317, y=110, w=70, h=48, gate="s", size="std", design="BASTION",
          zone="open", levels=(23, 30), role="money", wall="boulders", core="cutstone", trail="gravel", ruin_walls=True,
          groups=[G(("Ruin Archer", 1)), G(("Ruin Sentinel", 1)), G(("Ruin Archer", 1)),
                  G(("Ruin Sentinel", 1), ("Ruin Archer", 1)), G(("Ruin Sentinel", 1)), G(("Ruin Archer", 1))],
@@ -799,6 +799,93 @@ BASTION = dict(
 _bl = BASTION["levels"][7]
 _bl["clearings"] = list(_bl["clearings"]) + _KEEP
 _bl["paths"] = list(_bl["paths"]) + [("rf", "e1", 3), ("e1", "e2", 3), ("e2", "e3", 3), ("e3", "qb", 3)]
+
+
+# 10.4 pass 4 (Jay, 2026-12-06, Q138: "yes widen the five grounds"): the five level 14-30 grounds that still fed fewer
+# than four hunters are a third bigger, into the open land beside them (no new area). _widen stretches a whole design
+# (every level: clearings, crowd spots, ruins, stairs, ramps, level boxes) by sx, sy from its corner; ruins keep their
+# size and move with their middle. The longer trails it makes then get new monster spots at their middles (_infill), so
+# the ground holds more monsters at the same walk between groups. Gate-side trails stay quiet (DESIGN.md 9.4).
+def _widen(d, sx, sy):
+    fx = lambda x: int(round(x * sx))          # noqa: E731
+    fy = lambda y: int(round(y * sy))          # noqa: E731
+    levels = {}
+    for z, lv in d["levels"].items():
+        bx, by, bw, bh = lv["box"]
+        out = dict(lv, clearings=[(n, fx(x), fy(y), r, band, route, content)
+                                  for n, x, y, r, band, route, content in lv["clearings"]],
+                   box=(fx(bx), fy(by), fx(bx + bw - 1) - fx(bx) + 1, fy(by + bh - 1) - fy(by) + 1))
+        if lv.get("ruins"):
+            rr = []
+            for rx, ry, rw, rh, gaps in lv["ruins"]:
+                nx, ny = fx(rx + rw / 2) - rw // 2, fy(ry + rh / 2) - rh // 2
+                rr.append((nx, ny, rw, rh, [(a + nx - rx, b + ny - ry) for a, b in gaps]))
+            out["ruins"] = rr
+        levels[z] = out
+    links = []
+    for link in d["links"]:
+        kind, x, y, zl = link[:4]
+        links.append((kind, fx(x), fy(y), zl) + tuple(link[4:]))
+        if kind == "stairs":                       # open floor round the stairs on both levels, whatever the rounding did
+            for zz in (zl, zl - 1):
+                cl = levels[zz]["clearings"]
+                near = min(cl, key=lambda q: (q[1] - fx(x)) ** 2 + (q[2] - fy(y)) ** 2)
+                cl.append((f"st{len(links)}_{zz}", fx(x), fy(y) + (1 if zz == zl else -1), 2, near[4], None, None))
+                levels[zz]["paths"] = list(levels[zz]["paths"]) + [(cl[-1][0], near[0], 2)]
+    return dict(d, gate=(fx(d["gate"][0]), fy(d["gate"][1])), levels=levels, links=links)
+
+
+def _infill(d, spots):
+    """New monster spots at the middle of the surface trails named in spots: (from, to, band, groups). The trail is split
+    in two through the spot; the spot belongs to the trail's hunting route and is repeated by band like any other."""
+    lv = d["levels"][7]
+    cl = {c[0]: c for c in lv["clearings"]}
+    want = {frozenset((a, b)): (band, groups) for a, b, band, groups in spots}
+    paths, added = [], []
+    for a, b, w in lv["paths"]:
+        if frozenset((a, b)) not in want:
+            paths.append((a, b, w))
+            continue
+        band, groups = want.pop(frozenset((a, b)))
+        A, B = cl[a], cl[b]
+        n = f"f_{a}_{b}"
+        added.append((n, (A[1] + B[1]) // 2, (A[2] + B[2]) // 2, 2, band, A[5] or B[5], groups))
+        paths += [(a, n, w), (n, b, w)]
+    assert not want, ("no such trail", want)
+    return dict(d, levels={**d["levels"], 7: dict(lv, clearings=list(lv["clearings"]) + added, paths=paths)})
+
+
+# design: (sx, sy, new monster spots on the stretched trails, clearings moved) -- the ground's new w and h are in CAMPS. About eight more
+# monsters each (15-19 before): the spots' bands repeat them (N2_DENSITY), sentries stay in ones and twos.
+WIDEN = {
+    "THORNS": (79 / 59, 1, [("a1", "qa", "calm", [_T1]), ("qb", "b1", "calm", [_T1]),
+                            ("qa", "a2", "deep", [_T1]), ("b2", "qb", "deep", [_T1])], {}),
+    "BANDITS": (62 / 51, 53 / 47, [("qa", "a1", "calm", [_RB1]), ("b1", "qb", "calm", [_RB1]),
+                                   ("dq", "d1", "deep", [_RB1]), ("d1", "de", "deep", [_RB1])], {}),
+    "QUARRY": (1, 52 / 39, [("a1", "qa", "calm", [_A1]), ("qb", "b1", "calm", [_QS1]),
+                            ("d1", "se", "deep", [_A1])],
+               {"qa": "middle", "qb": "middle", "f_d1_se": (55, 32)}),
+    "SMUGGLERS": (69 / 51, 1, [("sw", "qa", "calm", [_RB1]), ("qb", "se", "calm", [_RB1]),
+                               ("dq", "d1", "deep", [_RB1])], {}),
+    "BASTION": (69 / 51, 1, [("s0", "b2", "deep", [_RS1]), ("n0", "a1", "calm", [_RA1]),
+                             ("e2", "e3", "deep", [_RA1])], {"f_e2_e3": (62, 28), "f_s0_b2": (21, 4), "e1": (59, 12), "kc1": (56, 5),
+                                                                            "qb": "deep"}),   # the Inner Yard rest: past b1, next to b2
+}
+
+
+def _move(d, where):
+    """Fix up named surface clearings the widening left too close to a quiet one: name -> (x, y), or name -> a band
+    (the quiet pit rest spots of the Old Quarry sit between a calm and a deep spot: they count as the middle now)."""
+    lv = d["levels"][7]
+    cl = [(n, *(where[n] if isinstance(where.get(n), tuple) else (x, y)), r,
+           where[n] if isinstance(where.get(n), str) else band, route, content)
+          for n, x, y, r, band, route, content in lv["clearings"]]
+    return dict(d, levels={**d["levels"], 7: dict(lv, clearings=cl)})
+
+
+THORNS, BANDITS, QUARRY, SMUGGLERS, BASTION = (_move(_infill(_widen(dd, *WIDEN[k][:2]), WIDEN[k][2]), WIDEN[k][3])
+                                               for k, dd in (("THORNS", THORNS), ("BANDITS", BANDITS), ("QUARRY", QUARRY),
+                                                             ("SMUGGLERS", SMUGGLERS), ("BASTION", BASTION)))
 DESIGNS_NEW = {"BRAMBLE": BRAMBLE, "SMUGGLERS": SMUGGLERS, "BASTION": BASTION}
 
 DESIGNS = {"RATWARREN": RATWARREN, "BURROW": BURROW, "TOADPOND": TOADPOND, "GLADE": GLADE, "WASPS": WASPS, "BOARS": BOARS, "WOLVES": WOLVES, "MARSH": MARSH, "THORNS": THORNS, "SHARDS": SHARDS,
@@ -811,7 +898,8 @@ N2_DENSITY = {
     "BOARS": dict(calm=1, middle=1, deep=1, nest=1), "WOLVES": dict(deep=3),   # QA14: boars are pairs now (two to a glade, not repeats)
     "THORNS": dict(middle=3, deep=3, nest=3), "SHARDS": dict(calm=2, middle=2, deep=2),
     "BANDITS": dict(middle=2, deep=3, nest=3), "QUARRY": dict(middle=3, deep=3, nest=3),
-    "SMUGGLERS": dict(middle=2, deep=3, nest=3), "BASTION": dict(calm=2, middle=2, deep=2),
+    "SMUGGLERS": dict(middle=2, deep=3, nest=3),
+    "BASTION": dict(calm=2, middle=2, deep=3),   # 10.4 pass 4: deep 3 (was 2); it stayed under 200 a hunter after widening
 }
 for _k, _d in N2_DENSITY.items():
     DESIGNS[_k]["density"] = dict(DESIGNS[_k].get("density", {}), **_d)

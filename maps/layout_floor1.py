@@ -187,8 +187,8 @@ def build(m):
     m.road((tx + tw // 2, Y0 + 368), (X0 + 304, Y0 + 368), Z)               # Shrine Path, to the toppled shrine
     m.road((X0 + 303, Y0 + 368), (X0 + 303, Y0 + 371), Z, width=2, wind=False)   # ... up to its broken north door (M5)
     # from East Cross: the Bandit Track north and the Shard Track south (2-wide trails)
-    for a, b in (((338, 285), (368, 285)), ((368, 285), (368, 226)), ((368, 226), (354, 224)), ((354, 224), (354, 220)),
-                 ((338, 285), (338, 292)), ((338, 292), (366, 296)), ((366, 296), (366, 299)), ((234, 144), (239, 144))):
+    for a, b in (((338, 285), (368, 285)), ((368, 285), (368, 226)), ((368, 226), (359, 224)), ((359, 224), (359, 220)),
+                 ((338, 285), (338, 292)), ((338, 292), (366, 296)), ((366, 296), (366, 299)), ((234, 136), (239, 136))):
         m.road((X0 + a[0], Y0 + a[1]), (X0 + b[0], Y0 + b[1]), Z, width=2, wind=False)
     # gate trails (2 wide) from the roads to the hunting grounds' gates (FLOOR1_WILDS_PLAN.md 4.2)
     for a, b in (((153, 284), (153, 282)), ((323, 284), (323, 282)), ((231, 335), (206, 335)), ((206, 335), (206, 337)), ((230, 205), (228, 205)),
@@ -211,9 +211,22 @@ def build(m):
         m.road((X0 + a[0], Y0 + a[1]), (X0 + b[0], Y0 + b[1]), Z, width=2, wind=False)
 
     # ------------------------------------------------ the rebuilt hunting grounds (maps/wilds.py): walls, hub, four loops
+    # 10.4 pass 4 (2026-12-06): the five widened grounds dig their caves with the map's random numbers, so a bigger ground
+    # would shift everything drawn after it (other grounds' caves, scenery, houses' yards, spawns on every floor). The
+    # numbers are put back where the old grounds left them (maps/rng_after_grounds.json, saved once from the old map;
+    # it never needs updating), so the widening changes nothing outside these grounds.
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "rng_after_grounds.json")) as f:
+        _pins = json.load(f)
+
+    def _pin(key):
+        st = _pins[key]
+        m.rng.setstate((st["version"], tuple(st["state"]), st["gauss"]))
+
     for c in CAMPS:
         if c.get("design"):                                   # FLOOR1_HUNTING_PLAN.md: drawn from clearings, several levels
             designed.build(m, c)
+            if c["id"] in _pins:
+                _pin(c["id"])
             continue
         L = wilds.build(m, c)
         if c["den"]:
@@ -876,7 +889,7 @@ def build(m):
     # ------------------------------------------------ landmarks, lakes and forests (the world between the camps)
     S.pond(m, X0 + 330, Y0 + 92, 20, 12, Z, ring="mud")           # a lake in the north-east
     S.pond(m, X0 + 96, Y0 + 130, 11, 7, Z, ring="mud")            # a pond across the river
-    S.ruin(m, X0 + 312, Y0 + 125, 14, 11, Z)                       # ruined watchtower by the lake
+    S.ruin(m, X0 + 268, Y0 + 95, 14, 11, Z)                        # ruined watchtower west of the lake (10.4: was in the Bastion's way)
     S.ruin(m, X0 + 60, Y0 + 150, 11, 9, Z)                         # a roofless farmhouse across the river
     S.ruin(m, X0 + 300, Y0 + 372, 10, 8, Z, door=[(X0 + 302, Y0 + 372), (X0 + 303, Y0 + 372)])   # a toppled shrine (south-east)
     S.standing_stones(m, X0 + 382, Y0 + 262, Z)                    # a ring of standing stones east of the city (moved twice for Toad Pond)
@@ -887,3 +900,4 @@ def build(m):
     keep = [p for p in m.points.values() if p[2] == Z] + [pos for _n, pos, *_r in m.monsters if pos[2] == Z] + [pos for _n, pos in m.npcs if pos[2] == Z]
     grounds = [(X0 + c["x"] - 2, Y0 + c["y"] - 2, c["w"] + 4, c["h"] + 4) for c in CAMPS]
     S.forest(m, X0 + 4, Y0 + 4, SIZE - 8, SIZE - 8, Z, keep=keep, avoid=grounds)
+    _pin("end_of_floor1")                             # (see _pin above: the forest's draws depend on the grounds' size)

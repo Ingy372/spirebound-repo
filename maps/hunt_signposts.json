@@ -77,15 +77,23 @@
    1195,
    7
   ],
-  "text": "Hunting grounds. The Bramble Run: north. The Old Quarry: north. Thornsnap Hollow: north."
+  "text": "Hunting grounds. Burrow Hills: east. The Bramble Run: north. The Old Quarry: north. Thornsnap Hollow: north."
  },
  {
   "at": [
    1231,
-   1149,
+   1148,
    7
   ],
-  "text": "Hunting grounds. The Bramble Run: north. The Old Quarry: north-east."
+  "text": "Hunting grounds. The Bramble Run: north. The Old Quarry: north."
+ },
+ {
+  "at": [
+   1229,
+   1131,
+   7
+  ],
+  "text": "Hunting grounds. The Bramble Run: north."
  },
  {
   "at": [
@@ -129,32 +137,24 @@
  },
  {
   "at": [
-   1365,
-   1227,
+   1366,
+   1228,
    7
   ],
-  "text": "Hunting grounds. Smugglers' Ridge: east. The Bandit Road: west. The Fallen Bastion: east."
+  "text": "Hunting grounds. Smugglers' Ridge: east. The Bandit Road: north-west. The Fallen Bastion: east."
  },
  {
   "at": [
-   1231,
-   1144,
+   1228,
+   1136,
    7
   ],
   "text": "Hunting grounds. The Bramble Run: north. The Old Quarry: east."
  },
  {
   "at": [
-   1386,
-   1164,
-   7
-  ],
-  "text": "Hunting grounds. Smugglers' Ridge: north. The Fallen Bastion: west."
- },
- {
-  "at": [
-   1356,
-   1058,
+   1348,
+   1061,
    7
   ],
   "text": "Hunting grounds. Smugglers' Ridge: north."
@@ -166,6 +166,14 @@
    7
   ],
   "text": "Hunting grounds. Shard Fields: east. Smugglers' Ridge: east. The Bandit Road: east. The Fallen Bastion: east."
+ },
+ {
+  "at": [
+   1391,
+   1164,
+   7
+  ],
+  "text": "Hunting grounds. Smugglers' Ridge: north. The Fallen Bastion: west."
  },
  {
   "at": [

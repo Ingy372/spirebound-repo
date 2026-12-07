@@ -30,11 +30,11 @@ Level ranges overlap on purpose, so there is always a choice. Type `!hunt` in ga
 | 9 | 14-20 | **The Bramble Run** | experience | Meadow Wolf, Thornsnap, Grey Alpha | leave Hearthgate by the north gate, follow the road north about 135 steps, then follow the road west about 65 steps, then follow the road north about 25 steps to its south entrance |
 | 10 | 14-20 | **Thornsnap Hollow** | experience | Thornsnap, Bristle Boar | leave Hearthgate by the north gate, follow the road north about 70 steps, then follow the road north-west about 15 steps, then follow the road west about 10 steps to its east entrance |
 | 11 | 17-24 | **Shard Fields** | experience | Field Shardling | leave Hearthgate by the east gate, follow the road east about 45 steps, then follow the road south-east about 5 steps, then follow the road east about 25 steps, then follow the road south about 10 steps to its north entrance |
-| 12 | 19-26 | **Smugglers' Ridge** | money | Road Bandit, Bandit Crossbowman, Hedge Hexer, Bandit Captain | leave Hearthgate by the east gate, follow the road east about 75 steps, then follow the road north about 240 steps, then follow the road west about 35 steps to its south entrance |
-| 13 | 19-27 | **The Bandit Road** | money | Road Bandit, Bandit Captain | leave Hearthgate by the east gate, follow the road east about 80 steps, then follow the road north about 55 steps, then follow the road west about 10 steps, then follow the road north about 5 steps to its south entrance |
-| 14 | 23-30 | **The Old Quarry** | money | Ruin Sentinel, Ruin Archer, Field Shardling | leave Hearthgate by the north gate, follow the road north about 90 steps, then follow the road east about 10 steps to its west entrance |
-| 15 | 23-30 | **The Fallen Bastion** | money | Ruin Archer, Ruin Sentinel | leave Hearthgate by the east gate, follow the road east about 80 steps, then follow the road north about 135 steps, then follow the road west about 30 steps to its south entrance |
-| 16 | 28-40 | **The Old Watchtower** | experience and money | Stonehorn Ram | leave Hearthgate by the west gate, follow the road west about 60 steps, then follow the road north about 245 steps to its south entrance |
+| 12 | 19-26 | **Smugglers' Ridge** | money | Road Bandit, Bandit Crossbowman, Hedge Hexer, Bandit Captain | leave Hearthgate by the east gate, follow the road north-east about 160 steps, then follow the road north about 165 steps, then follow the road west about 50 steps to its south entrance |
+| 13 | 19-27 | **The Bandit Road** | money | Road Bandit, Bandit Captain | leave Hearthgate by the east gate, follow the road east about 75 steps, then follow the road north about 60 steps, then follow the road west about 5 steps, then follow the road north about 5 steps to its south entrance |
+| 14 | 23-30 | **The Old Quarry** | money | Ruin Sentinel, Ruin Archer, Field Shardling | leave Hearthgate by the north gate, follow the road north about 100 steps, then follow the road east about 10 steps to its west entrance |
+| 15 | 23-30 | **The Fallen Bastion** | money | Ruin Archer, Ruin Sentinel | leave Hearthgate by the east gate, follow the road east about 80 steps, then follow the road north about 140 steps, then follow the road west about 45 steps to its south entrance |
+| 16 | 28-40 | **The Old Watchtower** | experience and money | Stonehorn Ram | leave Hearthgate by the west gate, follow the road west about 60 steps, then follow the road north about 260 steps to its south entrance |
 
 ### The suggested route
 
@@ -194,7 +194,9 @@ Shardlings hit with energy and resist it; wands are weak here. Strong experience
 - **Field Shardling:** Hits with energy and shrugs off energy: Arcanist wands do little here. Use fire or melee.
 
 ### Smugglers' Ridge  (levels 19-26, money)
-*leave Hearthgate by the east gate, follow the road east about 75 steps, then follow the road north about 240 steps, then follow the road west about 35 steps to its south entrance. Safety: open. Who it is for: mixed, fine alone and better as a pair.*
+*leave Hearthgate by the east gate, follow the road north-east about 160 steps, then follow the road north about 165 steps, then follow the road west about 50 steps to its south entrance. Safety: open. Who it is for: mixed, fine alone and better as a pair.*
+
+Its party cave, The Ridge Tunnels, is a group ground: bring 3 or 4 players.
 
 The bandits' second camp, up in the north-east firs. Coins, crossbows and hexers who mend their friends.
 
@@ -209,7 +211,7 @@ The bandits' second camp, up in the north-east firs. Coins, crossbows and hexers
 - **Bandit Captain:** A tough leader who calls two bandits. Drops platinum coins. Take friends the first time.
 
 ### The Bandit Road  (levels 19-27, money)
-*leave Hearthgate by the east gate, follow the road east about 80 steps, then follow the road north about 55 steps, then follow the road west about 10 steps, then follow the road north about 5 steps to its south entrance. Safety: open. Who it is for: mixed, fine alone and better as a pair.*
+*leave Hearthgate by the east gate, follow the road east about 75 steps, then follow the road north about 60 steps, then follow the road west about 5 steps, then follow the road north about 5 steps to its south entrance. Safety: open. Who it is for: mixed, fine alone and better as a pair.*
 
 Its party cave, Smugglers' Cellar, is a group ground: bring 3 or 4 players.
 
@@ -224,7 +226,7 @@ Bandits carry coins and gear you can sell. Captains lead them and drop platinum.
 - **Bandit Captain:** A tough leader who calls two bandits. Drops platinum coins. Take friends the first time.
 
 ### The Old Quarry  (levels 23-30, money)
-*leave Hearthgate by the north gate, follow the road north about 90 steps, then follow the road east about 10 steps to its west entrance. Safety: open. Who it is for: mixed, fine alone and better as a pair.*
+*leave Hearthgate by the north gate, follow the road north about 100 steps, then follow the road east about 10 steps to its west entrance. Safety: open. Who it is for: mixed, fine alone and better as a pair.*
 
 Its party cave, The Lower Works, is a group ground: bring 3 or 4 players.
 
@@ -241,7 +243,9 @@ Stone sentinels and archers guard the old works. Tough, but arrows and gear sell
 - **Field Shardling:** Hits with energy and shrugs off energy: Arcanist wands do little here. Use fire or melee.
 
 ### The Fallen Bastion  (levels 23-30, money)
-*leave Hearthgate by the east gate, follow the road east about 80 steps, then follow the road north about 135 steps, then follow the road west about 30 steps to its south entrance. Safety: open. Who it is for: mixed, fine alone and better as a pair.*
+*leave Hearthgate by the east gate, follow the road east about 80 steps, then follow the road north about 140 steps, then follow the road west about 45 steps to its south entrance. Safety: open. Who it is for: mixed, fine alone and better as a pair.*
+
+Its party cave, The Bastion Cellars, is a group ground: bring 3 or 4 players.
 
 An old fort's broken walls, held by stone sentinels and their archers. North of the Bandit Road.
 
@@ -254,7 +258,7 @@ An old fort's broken walls, held by stone sentinels and their archers. North of 
 - **Ruin Sentinel:** Slow, hits hard, takes little damage from plain weapons. Holy damage works best.
 
 ### The Old Watchtower  (levels 28-40, experience and money)
-*leave Hearthgate by the west gate, follow the road west about 60 steps, then follow the road north about 245 steps to its south entrance. Safety: contested. Who it is for: a big group of 4 to 8 players.*
+*leave Hearthgate by the west gate, follow the road west about 60 steps, then follow the road north about 260 steps to its south entrance. Safety: contested. Who it is for: a big group of 4 to 8 players.*
 
 The floor's apex spawn, for 4 to 8: an easy outer ring of rams, then bandits with their rams in the inner room and a hidden cave. Contested: players can fight here.
 
