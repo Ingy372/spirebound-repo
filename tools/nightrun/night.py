@@ -8,6 +8,7 @@ No AI model is called while they play; the report is built from the records.
     python tools/nightrun/night.py report [<run folder>] [--records]   (re)write a run's report (--records: rebuild its
                                                                  deaths, levels and gold from the night server's database)
     python tools/nightrun/night.py stop                          ask a running night run to stop (the desktop stop button)
+    python tools/nightrun/night.py prove <name>|all|list         one behaviour each from a prepared state (design 14.1)
     python tools/nightrun/night.py selftest                      coverage list complete, watchdog kinds, report builder
 
 A run writes .local/nightrun/runs/<date_time>/ (logs, troubles.jsonl, laps.jsonl, pictures) and the report
@@ -268,6 +269,9 @@ def main(argv):
         return 0
     if cmd == "plant":
         return plant(rest)
+    if cmd == "prove":
+        import prove as PV
+        return PV.main(rest)
     if cmd == "selftest":
         import coverage as CV
         import report as RP

@@ -248,7 +248,7 @@ class Tester:
         self.play([dict(JOURNAL_STEP), {"do": "wait", "seconds": 1}], "open the Journal (the yard's fifth gate)")
         reg = places()["tutorial registrar"]
         self.walk(reg, label="to the Registrar")
-        said = self.converse("Registrar Maelis", [self.tag, "yes", "normal"], first=[self.tag, "yes", "normal", "yes"])
+        said = self.converse("Registrar Maelis", [self.cls.lower(), "yes", "normal"], first=[self.cls.lower(), "yes", "normal", "yes"])
         st = self.st
         if st.get("vocation", 0) == 0:
             self.wd.trouble(self, "refused", "the Registrar did not give a class: " + " | ".join(said[-3:]))
@@ -388,7 +388,7 @@ class Tester:
         tries = self.__dict__.setdefault("tries", {})
         if "captain dorrow" in line and "ask for a weapon" in line and lvl >= 10 and tries.get("weapon", 0) < 3:
             tries["weapon"] = tries.get("weapon", 0) + 1
-            said = self.converse("Captain Dorrow", ["weapon", "yes", self.tag], first=["weapon"])
+            said = self.converse("Captain Dorrow", ["weapon", "yes", self.cls.lower()], first=["weapon"])
             self.read_upgrade()
             if "ask for a weapon" in self.upgrade_line.lower():
                 self.wd.trouble(self, "refused", "Captain Dorrow did not give the level 10 weapon: " + " | ".join(said[-3:]))
