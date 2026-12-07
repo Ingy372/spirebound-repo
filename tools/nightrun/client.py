@@ -28,8 +28,12 @@ def write_dir() -> Path:
     return base / NAME if (base / NAME).exists() or not base.exists() else base   # OTClient nests it once more
 
 
+FROZEN = None    # NR9: the exported commit a night run plays (a Windows path), or None for today's working folder
+
+
 def setup(force: bool = False) -> str:
-    """Copy the test client once and point it at the night server."""
+    """Copy the test client once and point it at the night server (with the client modules of the frozen commit
+    when a night run has one)."""
     if not SRC_CLIENT.exists():
         raise SystemExit("nightrun: the test client is not installed (.local/client)")
     if force and CLIENT.exists():
@@ -43,7 +47,7 @@ def setup(force: bool = False) -> str:
     if f"port = {LOGIN_PORT}" not in t or NAME not in t:
         raise SystemExit("nightrun: could not point the night client at the night server (init.lua changed?)")
     init.write_text(t, encoding="utf-8")
-    shutil.copytree(ROOT / "client" / "modules", CLIENT / "modules", dirs_exist_ok=True)   # today's modules
+    shutil.copytree(Path(FROZEN or ROOT) / "client" / "modules", CLIENT / "modules", dirs_exist_ok=True)
     # 30 frames a second (design 10: cool and quiet); the autopilot module also sets it
     return str(CLIENT)
 
@@ -190,7 +194,11 @@ def sql(query: str):
 def server(action: str) -> str:
     """start | stop | status | wipe the night server (tools/nightrun/sbnight.sh)."""
     src = "/mnt/c/Users/Muth3/Desktop/spirebound-repo/tools/nightrun/sbnight.sh"
-    r = wsl(f"tr -d '\\r' < {src} > /root/sbnight.sh && bash /root/sbnight.sh {action}", timeout=1800)
+    env = ""
+    if FROZEN:
+        rel = Path(FROZEN).resolve().relative_to(ROOT)
+        env = f"NIGHT_SRC=/mnt/c/Users/Muth3/Desktop/spirebound-repo/{rel.as_posix()} "
+    r = wsl(f"tr -d '\\r' < {src} > /root/sbnight.sh && {env}bash /root/sbnight.sh {action}", timeout=1800)
     return (r.stdout.strip().splitlines() or [r.stderr.strip()])[-1]
 
 

@@ -12,6 +12,9 @@
 # The Arbiter's AI helper (tools/arbiter/arbiter.py) is never started here: no AI model runs during a night run.
 set -euo pipefail
 W="${SPIRE_WIN_REPO:-/mnt/c/Users/Muth3/Desktop/spirebound-repo}"
+# NR9 (design 14.4): a night run builds from ONE recorded commit, exported to .local/nightrun/frozen/<commit> (a copy,
+# never a link); NIGHT_SRC points there. Without it, today's working folder is copied (proofs, checks by day).
+SRC="${NIGHT_SRC:-$W}"
 T=/root/sbnight
 DB=spirebound_night
 LOGDIR="$W/.local/nightrun"
@@ -34,7 +37,7 @@ start() {
   stop
   mkdir -p "$T"
   rsync -a --delete --exclude .git --exclude .claude --exclude .build --exclude .cache --exclude .local --exclude backups \
-    --exclude screenshots --exclude 'server/local.env' "$W/" "$T/" --exclude '.build/'
+    --exclude screenshots --exclude 'server/local.env' "$SRC/" "$T/" --exclude '.build/'
   mkdir -p "$T/.cache"; rsync -a /root/sb/.cache/ "$T/.cache/" 2>/dev/null || true
   cd "$T"
   find tools -name '*.sh' -o -name '*.py' | xargs sed -i 's/\r$//'

@@ -28,7 +28,8 @@ PLAIN = {
     "too_easy": "found a ground too easy", "deadly": "found a ground deadly", "supplies_cost": "spent more on supplies than it earned",
     "spell_unused": "owns a spell never worth casting", "client": "client trouble", "server_lag": "server lag",
     "server_error": "server error", "head": "a bug in the tester itself", "npc_missing": "could not find an NPC",
-    "fps": "the game ran under 20 frames a second",
+    "fps": "the game ran under 20 frames a second", "stall": "made no progress for 30 minutes of play",
+    "precheck": "failed the pre-check",
 }
 
 
@@ -134,10 +135,19 @@ def trust(meta, summary, tot, troubles, deaths_listed):
         lines.append("- Pre-check: **failed**: " + "; ".join(pc.get("why", [])))
         why.append("the pre-check failed")
     c = meta.get("commit")
-    lines.append(f"- Game played: commit `{c}` (server and walking map built from it)" if c else
-                 "- Game played: not recorded (the server and the testers' map may have come from different code).")
-    if not c:
+    if c and meta.get("frozen"):
+        lines.append(f"- Game played: commit `{c}`, frozen for the whole run (the night server, the client's modules and "
+                     f"the testers' walking map were all built from that one export).")
+    elif c:
+        lines.append(f"- Game played: commit `{c}` recorded, but not frozen (the server copied the working folder, so it "
+                     f"may hold changes that were never committed).")
+        why.append("the game was not frozen to its commit")
+    else:
+        lines.append("- Game played: not recorded (the server and the testers' map may have come from different code).")
         why.append("the game's commit was not recorded")
+    if meta.get("planted"):
+        lines.append(f"- A planted fault for checking the run itself: {meta['planted']}.")
+        why.append("a planted fault")
     if meta.get("restarted_on_new_code"):
         why.append("the run was restarted onto new code")
     proofs = json.loads(PROOFS.read_text(encoding="utf-8")) if PROOFS.exists() else {}

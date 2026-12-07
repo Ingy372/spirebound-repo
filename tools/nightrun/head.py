@@ -33,6 +33,7 @@ ARROWS = (3447, 3446, 3448)
 SHARDS_PER_TIER = 3
 TIER_GRADE = {1: "rough", 2: "rough", 3: "cut", 4: "cut", 5: "flawless"}
 TIER_GOLD = {1: 500, 2: 1000, 3: 2000, 4: 3500, 5: 6000}
+STALL_SECONDS = 1800      # design 14.3: 30 minutes of play without level or quest progress
 COUNTERS = ("died", "kills", "potions", "manaPots")
 FOOD_IDS = {3577, 3578, 3582, 3585, 3586, 3587, 3588, 3589, 3590, 3591, 3592, 3593, 3595, 3600, 3601, 3606, 3607, 3725}
 # never sold, so they do not make the bag "full": coins, potions, empty flasks, arrows, spears, rope, shovel, rod, torch
@@ -128,6 +129,12 @@ class Tester:
         self.avoid = {}                # ground id -> seconds of play until which it is not chosen
         self.death_times = {}          # ground id -> [seconds of play of each death there]
         self.last_town_why = None
+        # NR9 (design 14.3): no wasted hours
+        self.progress_mark = None      # (level, Next line, milestones) at the last progress
+        self.progress_at = 0.0         # seconds of play at the last progress
+        self.stalls = 0
+        self.current_ground = None
+        self.bought_potions = 0        # health and mana potions bought this run (the pre-check asks for some)
 
     # ------------------------------------------------------------------ plumbing
     @property
@@ -334,6 +341,13 @@ class Tester:
         return None
 
     def town(self, why):
+        before = count(self.st, HP_POTIONS) + count(self.st, MANA_POTIONS)
+        try:
+            self._town(why)
+        finally:
+            self.bought_potions += max(0, count(self.st, HP_POTIONS) + count(self.st, MANA_POTIONS) - before)
+
+    def _town(self, why):
         self.note(f"town trip: {why}")
         st = self.st
         start_gold = coins(st)
@@ -499,6 +513,7 @@ class Tester:
         st = self.st
         b_xp, b_gold, b_dead, t = st.get("experience", 0), coins(st), self.total("died"), self.played
         gate = wp().get(f"gate_{g['id']}") or wp()[f"camp_{g['id']}"]
+        self.current_ground = g["id"]
         self.note(f"hunting {g['title']} (levels {g['lo']}-{g['hi']}) at level {st.get('level')}")
         for kind, p in PP.lap_plan(g["id"]):
             st = self.st
@@ -524,7 +539,11 @@ class Tester:
         if died > 0:
             times = [x for x in self.death_times.get(g["id"], []) if self.played - x < 3600] + [self.played] * died
             self.death_times[g["id"]] = times
-            if len(times) >= 2:
+            if len(times) > 3:                           # design 14.3: more than three in an hour ends it for the run
+                self.avoid[g["id"]] = 1e12
+                self.note(f"done with {g['title']} for the rest of the run: {len(times)} deaths there within an hour")
+                self.wd.trouble(self, "deadly", f"{len(times)} deaths in {g['title']} within an hour: left for the rest of the run")
+            elif len(times) >= 2:
                 self.avoid[g["id"]] = self.played + 2700
                 self.note(f"leaving {g['title']} for 45 minutes of play: {len(times)} deaths there within an hour")
         self.wd.hunt_done(self, g, s, self.played - t, st.get("experience", 0) - b_xp)
@@ -555,6 +574,8 @@ class Tester:
             return self.surface()
         if time.time() - self.last_upgrade_check > 900 or not self.upgrade_line:
             self.read_upgrade()
+        if self.stalled():
+            return
         why = self.town_due()
         if why:
             self.last_town = self.played
@@ -562,6 +583,34 @@ class Tester:
         if self.upgrade_errand():
             return
         self.hunt_lap(self.pick_ground())
+
+    def stalled(self):
+        """Design 14.3: no level or quest progress for 30 minutes of play: change content; after a second stall, back to
+        town and resupplied, and carry on. Each stall is noted once."""
+        mark = (self.st.get("level"), self.upgrade_line, tuple(sorted(self.milestones)))
+        if mark != self.progress_mark:
+            self.progress_mark, self.progress_at = mark, self.played
+            return False
+        if self.played - self.progress_at < STALL_SECONDS:
+            return False
+        self.stalls += 1
+        self.progress_at = self.played
+        where = self.current_ground
+        if self.stalls == 1:
+            if where:
+                self.avoid[where] = self.played + 3600
+            self.upgrade_line = ""                       # a quest that names a ground no longer holds it there
+            self.wd.trouble(self, "stall", f"no level or quest progress for {STALL_SECONDS // 60} minutes of play at level "
+                            f"{self.st.get('level')} ({where or 'no ground'}): trying other content")
+            return False
+        self.wd.trouble(self, "stall", f"a second stall at level {self.st.get('level')} ({where or 'no ground'}): back to "
+                        f"town, resupplied, carrying on")
+        self.stalls = 0
+        if where:
+            self.avoid[where] = self.played + 3600
+        self.last_town = self.played
+        self.town("a reset after a second stall")
+        return True
 
     def run(self, seconds, until_level=None):
         self.t0 = time.time()

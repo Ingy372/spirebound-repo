@@ -3,6 +3,9 @@
 No AI model is called while they play; the report is built from the records.
 
     python tools/nightrun/night.py run [--hours 8] [--classes vanguard,ranger,arcanist,mystic] [--fresh] [--until-level 15]
+                                       [--precheck-only] [--no-precheck] [--plant no-potion-seller]
+        Every run plays ONE commit (exported to .local/nightrun/frozen/<commit>, server and testers' map from it) and
+        starts with a 15-minute pre-check; a failed pre-check ends the run with a report that says why.
     python tools/nightrun/night.py fresh [--classes ...]       re-create the testers at level 1 in the Arrival Yard
     python tools/nightrun/night.py server start|stop|status|wipe
     python tools/nightrun/night.py report [<run folder>] [--records]   (re)write a run's report (--records: rebuild its
@@ -96,8 +99,64 @@ def keep_awake(on):
         pass
 
 
+def freeze():
+    """Design 14.4: the game a run plays is one commit. Export it (git archive: a copy, never a link) to
+    .local/nightrun/frozen/<commit>; the night server, the client's modules and the testers' walking map and code all
+    come from there, and nothing restarts the run to pick up newer code."""
+    import io
+    import subprocess
+    import tarfile
+    c = commit()
+    dst = NC.OUT / "frozen" / c
+    if not (dst / "tools" / "nightrun" / "head.py").exists():
+        data = subprocess.run(["git", "-C", str(ROOT), "archive", "--format=tar", c], capture_output=True, check=True).stdout
+        dst.mkdir(parents=True, exist_ok=True)
+        with tarfile.open(fileobj=io.BytesIO(data)) as tf:
+            tf.extractall(dst)
+    return c, dst
+
+
+UNREACHABLE = (1270, 1336, 7)    # the Arrival Yard's corner post: no one stands there (the planted-problems check)
+
+
+def precheck(testers, out, wd, seconds=900):
+    """Design 14.2: before a long run, every tester must, within 15 minutes: be through the Arrival Yard (have a class),
+    buy potions, have the level 10 weapon once it is level 10 (or a passing weapon10 proof), and gain a level (a tester
+    that starts at level 15 or more must at least gain experience; a level takes longer there). Returns the verdict."""
+    import prove as PV
+    start = {t.tag: (t.st.get("level") or 0, t.st.get("experience") or 0) for t in testers}
+    threads = []
+    for t in testers:
+        th = threading.Thread(target=t.run, args=(seconds,), daemon=True, name=f"pre_{t.tag}")
+        th.start()
+        threads.append(th)
+        time.sleep(25)
+    for th in threads:
+        th.join(seconds + 600)
+    weapon_proof = PV.results().get("weapon10", {}).get("result") == "PASS"
+    why, notes = [], []
+    for t in testers:
+        st = t.st or {}
+        lv0, xp0 = start[t.tag]
+        lvl, xp = st.get("level") or 0, st.get("experience") or 0
+        name = t.tag.capitalize()
+        if t.failures:
+            why.append(f"{name}: its client failed {t.failures} time(s)")
+        if not st.get("vocation"):
+            why.append(f"{name}: did not get through the Arrival Yard (no class)")
+        if t.bought_potions <= 0:
+            why.append(f"{name}: bought no potions")
+        if lvl >= 10 and "level 10 weapon" not in t.milestones and not weapon_proof:
+            why.append(f"{name}: level {lvl} without the level 10 weapon")
+        if lvl <= lv0 and not (lv0 >= 15 and xp > xp0):
+            why.append(f"{name}: gained no level in {seconds // 60} minutes (level {lv0})")
+        notes.append(f"{name} level {lv0} to {lvl}, {t.bought_potions} potions bought")
+    for w in why:
+        wd.trouble(None, "precheck", w, {})
+    return dict(passed=not why, why=why, notes=notes, minutes=seconds // 60)
+
+
 def run(argv):
-    import head as HD
     import watchdog as WD
     import report as RP
     hours = float(opt(argv, "--hours", 8))
@@ -117,11 +176,18 @@ def run(argv):
     if NC.jay_playing():
         print("nightrun: Jay's own game client is open: not starting")
         return 3
-    print("nightrun: night server:", NC.server("status"))
-    if NC.server("status") != "online":
-        print("nightrun: starting the night server (today's code)...", flush=True)
-        print("nightrun:", NC.server("start"))
+    game, frozen = freeze()
+    NC.FROZEN = str(frozen)
+    sys.path[:0] = [str(frozen / "tools" / "nightrun"), str(frozen / "tools")]   # the testers and their map: same commit
+    import head as HD
+    print(f"nightrun: playing commit {game} (exported to {frozen}); starting the night server from it...", flush=True)
+    print("nightrun:", NC.server("start"))
     NC.setup()
+    plant = opt(argv, "--plant")
+    if plant == "no-potion-seller":              # NR9's check: a run that cannot buy potions must refuse to start
+        HD.places()
+        HD._places["NPC Alchemist Ivo"] = UNREACHABLE
+        HD._places["NPC Quartermaster Bryn"] = UNREACHABLE
     climb = json.loads(STATE.read_text()) if STATE.exists() else {}
     if "--fresh" in argv or not climb.get("started") or climb.get("finished") or climb.get("runs", 0) >= 6:
         fresh(tags)
@@ -129,7 +195,8 @@ def run(argv):
     out = RUNS / time.strftime("%Y-%m-%d_%H%M")
     out.mkdir(parents=True, exist_ok=True)
     begin = NC.server_records({t: TESTERS[t][0] for t in tags}, time.time(), snapshot=True)
-    (out / "run.json").write_text(json.dumps(dict(start=time.time(), hours=hours, tags=tags, climb=climb, commit=commit(),
+    (out / "run.json").write_text(json.dumps(dict(start=time.time(), hours=hours, tags=tags, climb=climb, commit=game,
+                                                   frozen=True, planted=plant,
                                                    start_records={k: {x: v.get(x) for x in ("level", "experience", "gold")}
                                                                   for k, v in begin.items()})), encoding="utf-8")
     wd = WD.Watchdog(out, NC.write_dir(), NC.OUT / "server.log")
@@ -137,8 +204,21 @@ def run(argv):
     for t in testers:
         t.played = climb.get("played", {}).get(t.tag, 0.0)
         t.milestones = dict(climb.get("milestones", {}).get(t.tag, {}))   # the climb goes on from the last run
+    if "--no-precheck" not in argv:
+        print("nightrun: the 15-minute pre-check (design 14.2)...", flush=True)
+        pc = precheck(testers, out, wd)
+        meta = json.loads((out / "run.json").read_text(encoding="utf-8"))
+        meta["precheck"] = pc
+        (out / "run.json").write_text(json.dumps(meta), encoding="utf-8")
+        print("nightrun: pre-check", "PASSED" if pc["passed"] else "FAILED: " + "; ".join(pc["why"]), flush=True)
+        if not pc["passed"] or "--precheck-only" in argv:
+            finish(out, testers, tags, climb, RP, count_run=False)
+            keep_awake(False)
+            return 0 if pc["passed"] else 4
+        hours = max(0.0, hours - pc["minutes"] / 60)
     threads = []
     for i, t in enumerate(testers):
+        t.stop_flag.clear()
         th = threading.Thread(target=t.run, args=(hours * 3600,), kwargs=dict(until_level=int(until) if until else None),
                               daemon=True, name=t.tag)
         th.start()
@@ -169,11 +249,19 @@ def run(argv):
         time.sleep(30)
     for th in threads:
         th.join(60)
+    path = finish(out, testers, tags, climb, RP)
+    keep_awake(False)
+    print(f"nightrun: report {path}")
+    return 0
+
+
+def finish(out, testers, tags, climb, RP, count_run=True):
+    """The end of a run (or of a failed pre-check): logs kept, the climb saved, the records and the report written."""
     for t in testers:                            # keep each client's own log with the run (coverage reads them)
         f = NC.path(t.tag, 2)
         if f.exists():
             (out / f"client_{t.tag}.txt").write_bytes(f.read_bytes())
-    if time.time() - json.loads((out / "run.json").read_text(encoding="utf-8"))["start"] >= 2 * 3600:
+    if count_run and time.time() - json.loads((out / "run.json").read_text(encoding="utf-8"))["start"] >= 2 * 3600:
         climb["runs"] = climb.get("runs", 0) + 1     # only a real night counts toward "6 runs without the Axe-Lord"
     climb["played"] = {t.tag: t.played for t in testers}
     climb["milestones"] = {t.tag: t.milestones for t in testers}
@@ -185,10 +273,7 @@ def run(argv):
     (out / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
     meta = json.loads((out / "run.json").read_text(encoding="utf-8"))
     write_ledger(out, tags, meta["start"], begin=meta.get("start_records"))
-    path = RP.write(out)
-    keep_awake(False)
-    print(f"nightrun: report {path}")
-    return 0
+    return RP.write(out)
 
 
 def plant(argv):
