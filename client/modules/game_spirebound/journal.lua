@@ -3,7 +3,7 @@
 SpireJournalUi = {}
 local win = nil
 local TABS = {
-  { 'upgrade', 'Upgrade' }, { 'secrets', 'Secrets' }, { 'discoveries', 'Discoveries' }, { 'fishing', 'Fishing' }, { 'cooking', 'Cooking' }, { 'quests', 'Quests' },
+  { 'tonight', 'Tonight' }, { 'upgrade', 'Upgrade' }, { 'secrets', 'Secrets' }, { 'discoveries', 'Discoveries' }, { 'bestiary', 'Bestiary' }, { 'fishing', 'Fishing' }, { 'cooking', 'Cooking' }, { 'quests', 'Quests' },
   { 'task', 'Task' }, { 'chronicle', 'Chronicle' }, { 'top', 'Top' }, { 'memorial', 'Memorial' }, { 'howto', 'How do I' }, { 'commands', 'Commands' },
 }
 -- Roadmap R19: every chat command a player needs, one click away (the Commands tab sends it for you)
@@ -20,12 +20,13 @@ local COMMANDS = {
   { '!summon', 'Summoning Circle in my house (add: boss name)', true }, { '!dice', 'Bet in a Fortune Hall (add: amount high|low)', true },
   { '!fortune', 'Make my house a Fortune Hall (add: license)', true }, { '!mannequin', 'Show my outfit on a house mannequin' },
   { '!cooking', 'My Cooking skill and the cooking window' }, { '!pond', 'My house pond' }, { '!answer', 'Answer the Tower Quiz (add: your answer)', true }, { '!warroom', 'My guild war room' }, { '!journal', 'Open this Journal' },
+  { '!dusk', 'My Dusk writ and Dusk Marks (from level 30)' }, { '!bestiary', 'My Floor 1 bestiary' },
   { '!finds', 'My Floor 1 Discoveries' }, { '!finds anonymous', 'Hide or show my name in find announcements' }, { '!aura', 'My auras (add: name or off)', true }, { '!title', 'My titles: choose the one others see (add: name or off)', true },
 }
-local current = 'upgrade'
+local current = 'tonight'
 local LABELS = {
-  pt = { upgrade = 'Melhoria', secrets = 'Segredos', discoveries = 'Descobertas', fishing = 'Pesca', quests = 'Missões', task = 'Tarefa', chronicle = 'Crônica', top = 'Top', memorial = 'Memorial', howto = 'Como faço', commands = 'Comandos', close = 'Fechar', journal = 'Diário', loading = 'carregando...' },
-  es = { upgrade = 'Mejora', secrets = 'Secretos', discoveries = 'Descubrimientos', fishing = 'Pesca', quests = 'Misiones', task = 'Tarea', chronicle = 'Crónica', top = 'Top', memorial = 'Memorial', howto = 'Cómo hago', commands = 'Comandos', close = 'Cerrar', journal = 'Diario', loading = 'cargando...' },
+  pt = { tonight = 'Esta noite', bestiary = 'Bestiário', upgrade = 'Melhoria', secrets = 'Segredos', discoveries = 'Descobertas', fishing = 'Pesca', quests = 'Missões', task = 'Tarefa', chronicle = 'Crônica', top = 'Top', memorial = 'Memorial', howto = 'Como faço', commands = 'Comandos', close = 'Fechar', journal = 'Diário', loading = 'carregando...' },
+  es = { tonight = 'Esta noche', bestiary = 'Bestiario', upgrade = 'Mejora', secrets = 'Secretos', discoveries = 'Descubrimientos', fishing = 'Pesca', quests = 'Misiones', task = 'Tarea', chronicle = 'Crónica', top = 'Top', memorial = 'Memorial', howto = 'Cómo hago', commands = 'Comandos', close = 'Cerrar', journal = 'Diario', loading = 'cargando...' },
 }
 SpireJournalUi.lang = 'en'
 local function label(key, english)

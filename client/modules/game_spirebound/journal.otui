@@ -7,7 +7,7 @@ SpireTabButton < Button
 MainWindow
   id: spireJournal
   !text: 'Journal'
-  size: 930 460
+  size: 1080 460
   @onEscape: modules.game_spirebound.hideJournal()
 
   Panel

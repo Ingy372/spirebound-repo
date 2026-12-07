@@ -89,6 +89,22 @@ function SpireSecrets.titleFor(count)
 	return t
 end
 
+-- Pure-ish: the floor's Cartographer title when this character has found every secret of that floor, else nil
+function SpireSecrets.floorTitle(player, floor)
+	local total, found = 0, 0
+	for _, s in ipairs(SpireSecrets.list) do
+		if s.floor == floor then
+			total = total + 1
+			if SpireSecrets.hasFound(player, s.id) then
+				found = found + 1
+			end
+		end
+	end
+	if total > 0 and found == total then
+		return string.format("Cartographer of Floor %d", floor)
+	end
+end
+
 function SpireSecrets.isNight(hour)
 	return hour >= 20 or hour < 5
 end
@@ -163,6 +179,11 @@ function SpireSecrets.record(player, secret)
 	local title = SpireSecrets.titleFor(count)
 	if title then
 		player:kv():scoped("spirebound-titles"):set(title, os.time())
+	end
+	-- DESIGN.md 8.1: "Cartographer" for finding every secret on a floor (2026-12-07: per floor, so Floor 1 alone reaches it)
+	local floorTitle = SpireSecrets.floorTitle(player, secret.floor)
+	if floorTitle then
+		player:kv():scoped("spirebound-titles"):set(floorTitle, os.time())
 	end
 	return count
 end

@@ -12,6 +12,8 @@ SpireAuras.LIST = {
 	{ id = "dyers_drift", name = "Dyer's Drift", every = 4, effects = { CONST_ME_PURPLEENERGY or 48, CONST_ME_GREENSMOKE or 46, CONST_ME_YELLOWENERGY or 49, CONST_ME_ENERGYHIT or 12 } },
 	{ id = "trailblazers_wake", name = "Trailblazer's Wake", every = 3, effects = { CONST_ME_HITBYFIRE or 16 } },
 	{ id = "cartographers_compass", name = "Cartographer's Compass", every = 4, effects = { CONST_ME_YELLOW_RINGS or 33 } },
+	-- the Floor 1 bestiary's second third (scripts/spirebound/evening.lua)
+	{ id = "hunters_tally", name = "Hunter's Tally", every = 4, effects = { CONST_ME_SOUND_WHITE or 21, CONST_ME_MAGIC_GREEN or 14 } },
 }
 
 function SpireAuras.get(id)

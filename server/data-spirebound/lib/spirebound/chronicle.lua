@@ -1,5 +1,6 @@
--- Spire Chronicle (DESIGN.md 4; roadmap M3; Jay 2026-11-25: "love the idea"). A five-chapter journey per season, shared
--- by every character on an account. Chapters 1-2 teach the game; 3-5 ask for bosses, the Underkeep and secrets.
+-- Spire Chronicle (DESIGN.md 4; roadmap M3; Jay 2026-11-25: "love the idea"). A seven-chapter journey per season, shared
+-- by every character on an account. Chapters 1-2 teach the game; 3-4 finish Floor 1 (the story, Dusk writs, the
+-- bestiary); 5-7 ask for bosses, the Underkeep and secrets.
 -- Finishing it gives a permanent seal and title (they grow with every season finished), a line on the Monument, a
 -- house trophy and a mark in the Hall of Seasons. No experience or power: it is cosmetic, and seasons stay a fair race.
 --
@@ -9,7 +10,7 @@
 SpireChronicle = {
 	TROPHY = 5805, -- renamed "Chronicle Cup" by tools/gen_gear.py
 	-- "add" tracks count up across all the account's characters; "max" tracks keep the best any character reached
-	MAX_TRACKS = { level = true, floor = true, path = true },
+	MAX_TRACKS = { level = true, floor = true, path = true, heir = true, bestiary = true, errand = true },
 	CHAPTERS = {
 		{ name = "Arrival", text = "Learn the ways of the tower.", goals = {
 			{ track = "level", need = 8, text = "Reach level 8" },
@@ -22,6 +23,20 @@ SpireChronicle = {
 			{ track = "task", need = 1, text = "Finish a hunting task" },
 			{ track = "fish", need = 5, text = "Catch 5 fish" },
 			{ track = "secret", need = 1, text = "Discover a secret" },
+		} },
+		-- Floor 1's own chapters (design 2026-12-07-floor1-last-levels-design.md 6; Claude's call, Jay can veto): the
+		-- Chronicle no longer stops at chapter 2 for a player who has only Floor 1
+		{ name = "Hearthgate's Own", text = "Finish what the First Climb began.", goals = {
+			{ track = "level", need = 30, text = "Reach level 30" },
+			{ track = "heir", need = 1, text = "Finish The First Climb (Archivist Maren)" },
+			{ track = "task", need = 10, text = "Finish 10 hunting tasks" },
+			{ track = "bestiary", need = 10, text = "Complete 10 Floor 1 bestiary entries" },
+		} },
+		{ name = "Dusk on the Wilds", text = "Hunt the wilds when the light goes.", goals = {
+			{ track = "dusk", need = 3, text = "Earn 3 Dusk Marks (Dusk writs, Quartermaster Reyne)" },
+			{ track = "level", need = 35, text = "Reach level 35" },
+			{ track = "bestiary", need = 20, text = "Complete 20 Floor 1 bestiary entries" },
+			{ track = "errand", need = 3, text = "Finish After the Last Page (Archivist Maren)" },
 		} },
 		{ name = "Through the Pass", text = "Break the guardians and climb.", goals = {
 			{ track = "fieldboss", need = 1, text = "Defeat a field boss" },
@@ -107,7 +122,7 @@ function SpireChronicle.lines(rec, season, legacy)
 	if chapter > #SpireChronicle.CHAPTERS then
 		table.insert(out, "You finished this season's Chronicle. Your name is on the Monument.")
 	else
-		table.insert(out, "Finish all five for the Chronicle seal, a title, a line on the Monument and a Chronicle Cup for your house.")
+		table.insert(out, string.format("Finish all %d for the Chronicle seal, a title, a line on the Monument and a Chronicle Cup for your house.", #SpireChronicle.CHAPTERS))
 	end
 	return out
 end
@@ -117,8 +132,27 @@ local function accountStore(accountId)
 	return kv.scoped("account"):scoped(tostring(accountId)):scoped("spirebound-chronicle")
 end
 
+SpireChronicle.VERSION = 2 -- 2: Floor 1's two chapters went in after chapter 2 (2026-12-07)
+
+-- Pure: a record made before the chapters changed is read again from its counts, so nobody skips a new chapter or loses
+-- one already done (a finished Chronicle stays finished)
+function SpireChronicle.upgrade(rec)
+	if rec.v == SpireChronicle.VERSION or rec.finishedAt then
+		rec.v = SpireChronicle.VERSION
+		return rec
+	end
+	rec.chapter = 1
+	SpireChronicle.step(rec, "level", 0, os.time())
+	rec.v = SpireChronicle.VERSION
+	return rec
+end
+
 function SpireChronicle.get(accountId, season)
-	return accountStore(accountId):get("season-" .. (season or SpireSeason.current())) or { counts = {}, chapter = 1 }
+	local rec = accountStore(accountId):get("season-" .. (season or SpireSeason.current()))
+	if not rec then
+		return { counts = {}, chapter = 1, v = SpireChronicle.VERSION }
+	end
+	return SpireChronicle.upgrade(rec)
 end
 
 function SpireChronicle.put(accountId, rec, season)

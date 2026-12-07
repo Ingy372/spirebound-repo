@@ -8,6 +8,13 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q143. Sword skills never change between level 1 and 35: open the fourth skill on Floor 1? (2026-12-07, Floor 1 review gap 10)
+Every weapon family has 6 sword skills: 3 from the start, then one each at levels 60, 100 and 150. Floor 1 ends at level 35, so a player fights with the same three skills for the whole floor, about 10 to 14 real hours; only spells change. The level gates are written as Claude's call, but the skills are your system, so I have not changed them.
+- **Recommendation:** open the fourth skill of each family at **level 30, through a short trial with the class trainer after the Axe-Lord's story chapter** (a skill you earn, not one that just appears), and move the fifth and sixth to **60 and 100**, so each of the first floors brings one new skill. What it takes: change three numbers in the skill list, add one quest step to the class trainer, and rerun the balance check. The fourth skill hits about a quarter harder than the first three, so Floor 1's last band would go about 10% faster; I would add that much to the band's experience need, so the planned hours stay the same.
+- **Other ways:** keep 60/100/150 as they are (the floor has spells, Dusk writs and gear tiers for variety); or give the three starting skills a "rank 2" at level 25 (same skill, a bigger effect and a new look), which keeps the six-skill plan untouched.
+- **Assumed until you answer:** nothing changes; the skills stay at 60, 100 and 150.
+- **Jay's answer:**
+
 ### Q142. Floor 1 teasers: rare finds and the four closed places (2026-12-07, roadmap FU2)
 I built four closed places in Hearthgate (an empty stable for Floor 2's mounts, a boarded-up kennel for Floor 3's pets, a harbour office with no boats for Floor 4, the cold Great Forge for Floor 6), each with a keeper who talks about the climb and has one errand for a title. Four rare finds drop on Floor 1 that nothing can use yet: a strange warm egg (Burrow Moles), a lump of star-iron (Field Shardlings), an oversized bridle (Bandit Captains) and a sea-chart (Smugglers' Ridge crossbowmen).
 - **Recommendation:** keep it as built: one find per about 8 hours of hunting its ground, they can be traded but no NPC buys them, and the keepsakes are titles only. If you want the finds to do something later (hatch the egg into a Floor 3 pet, forge the star-iron on Floor 6), I write it into those floors' designs.

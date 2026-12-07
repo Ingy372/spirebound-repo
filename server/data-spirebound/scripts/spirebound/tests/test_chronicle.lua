@@ -38,9 +38,14 @@ SpireTest.add("chronicle: chapters open in order, levels keep the best, counts a
 	local lines = C.lines(rec, 1, 0)
 	local found = false
 	for _, l in ipairs(lines) do
-		if l:find("Defeat a field boss", 1, true) then found = true end
+		if l:find("Finish The First Climb", 1, true) then found = true end
 	end
-	SpireTest.eq(found, true, "the Journal lists chapter 3's goals")
+	SpireTest.eq(found, true, "the Journal lists chapter 3's goals (Floor 1's own chapter)")
+	-- a record made before Floor 1's chapters went in is read again from its counts
+	local old = { counts = { level = 50, path = 1, kill = 100, quest = 1, task = 1, fish = 5, secret = 1 }, chapter = 3 }
+	SpireTest.eq(C.upgrade(old).chapter, 3, "an old chapter-3 record now stands at Floor 1's chapter 3")
+	local done = { counts = {}, chapter = 6, finishedAt = 5 }
+	SpireTest.eq(C.upgrade(done).finishedAt, 5, "a finished Chronicle stays finished")
 end)
 
 SpireTest.add("chronicle: shared by the account, finishing gives seal, title, Monument line and cup; nothing else carries", function()
@@ -56,7 +61,8 @@ SpireTest.add("chronicle: shared by the account, finishing gives seal, title, Mo
 		C.add(b, "task", 1) C.add(b, "fish", 5) C.add(b, "secret", 5)
 		C.add(a, "fieldboss", 1) C.add(a, "floorboss", 1) C.add(b, "floor", 2) C.add(b, "beacon", 1)
 		C.add(b, "underkeep", 1) C.add(a, "miniboss", 1)
-		SpireTest.eq(C.get(acc, season).chapter, 5, "two characters together reach chapter 5")
+		C.add(a, "heir", 1) C.add(b, "task", 9) C.add(a, "bestiary", 20) C.add(b, "dusk", 3) C.add(a, "errand", 3)
+		SpireTest.eq(C.get(acc, season).chapter, 7, "two characters together reach the last chapter")
 		C.add(b, "floor", 4) C.add(a, "floorboss", 4) C.add(b, "secret", 7)
 		SpireTest.eq(C.get(acc, season).finishedAt, nil, "not done before level 100")
 		C.add(b, "level", 100)
