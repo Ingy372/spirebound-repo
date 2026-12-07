@@ -125,7 +125,7 @@ def layout(cid, x0, y0, w, h, entry, built):
 
 def dress_feature(m, kind, spot, z, cells, dark, avoid):
     """The cave's own thing, in its far chamber."""
-    rng = random.Random(hash(kind) % 9973 + spot[0])
+    rng = random.Random(sum(map(ord, kind)) * 31 + spot[0])     # (hash() of a word changes every run)
     fx, fy = spot
     room = [(x, y) for x, y in cells if abs(x - fx) <= 4 and abs(y - fy) <= 3]
 
