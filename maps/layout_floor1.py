@@ -917,6 +917,9 @@ def build(m):
     # ------------------------------------------------ the map detail pass (roadmap Step 6b, MW1-MW7): each builder finds
     # its place by named points, never moves a point, spawn, teleport or door, and uses its own random numbers
     import caves, spire_foot, rock, landmarks, outskirts, millcross, country, furnish
+    detail_rng = m.rng.getstate()                     # the detail pass never moves anything built after it (floors 2-10)
+    import teasers
+    teasers.build(m)                                  # FU2/FU3: the waiting quarter and the Stair Camp (first: their ground)
     caves.dress_designed(m)                           # MW5: each cave's feature chamber (shapes: maps/designed.py)
     import outlines
     outlines.build(m)                                 # MW4: the grounds' borders grow out in wandering bulges
@@ -938,3 +941,4 @@ def build(m):
     country.finish(m)                                 # MW6: whatever lawn is still bare becomes a meadow
     import straighten
     straighten.build(m)                               # MW4/MW8: no straight natural edge longer than a screen
+    m.rng.setstate(detail_rng)

@@ -111,6 +111,21 @@
 	<npc centerx="1229" centery="1277" centerz="7" radius="1">
 		<npc name="Archivist Maren" x="0" y="0" z="7" spawntime="60" />
 	</npc>
+	<npc centerx="1237" centery="1380" centerz="7" radius="1">
+		<npc name="Stablemaster Odell" x="0" y="0" z="7" spawntime="60" />
+	</npc>
+	<npc centerx="1245" centery="1377" centerz="7" radius="1">
+		<npc name="Kennelwarden Isla" x="0" y="0" z="7" spawntime="60" />
+	</npc>
+	<npc centerx="1259" centery="1381" centerz="7" radius="1">
+		<npc name="Forgemistress Brannagh" x="0" y="0" z="7" spawntime="60" />
+	</npc>
+	<npc centerx="1268" centery="1380" centerz="7" radius="1">
+		<npc name="Harbour-master Corlo" x="0" y="0" z="7" spawntime="60" />
+	</npc>
+	<npc centerx="1240" centery="1234" centerz="7" radius="1">
+		<npc name="Quartermaster Reyne" x="0" y="0" z="7" spawntime="60" />
+	</npc>
 	<npc centerx="2155" centery="1238" centerz="7" radius="1">
 		<npc name="Priest of Highrest" x="0" y="0" z="7" spawntime="60" />
 	</npc>
