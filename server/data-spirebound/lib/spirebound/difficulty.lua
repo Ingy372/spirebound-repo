@@ -143,6 +143,7 @@ function Difficulty.playerInfo(player)
 	local guild = player:getGuild()
 	return {
 		guid = player:getGuid(),
+		account = player:getAccountId(), -- CR5: two characters of one account may not collect bounties on each other
 		ip = player:getIp(),
 		guildId = guild and guild:getId() or 0,
 		partyId = party and party:getLeader():getGuid() or nil,

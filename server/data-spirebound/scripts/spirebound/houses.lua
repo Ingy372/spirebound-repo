@@ -221,6 +221,71 @@ end
 openhouse:groupType("normal")
 openhouse:register()
 
+-- CR5 exploit review: an open house puts everyone on its guest list ("*"), and the engine lets any guest pick up the
+-- house's things. So while a house is open, only its owner (and the owner's account) and its sub-owners may move
+-- anything into, out of or inside it; visitors look, but don't touch.
+function SpireHouses.isOpenNow(house, now)
+	local rec = house and kv.scoped("spirebound-openhouse"):get(tostring(house:getId()))
+	return type(rec) == "table" and (rec.closesAt or 0) > (now or os.time())
+end
+
+-- Pure: is this name on a house access list (one name per line; "#" lines are notes)?
+function SpireHouses.listHas(list, name)
+	name = (name or ""):lower()
+	for line in ((list or "") .. "\n"):gmatch("([^\n]*)\n") do
+		local n = line:gsub("^%s+", ""):gsub("%s+$", ""):lower()
+		if n ~= "" and n:sub(1, 1) ~= "#" and n == name then
+			return true
+		end
+	end
+	return false
+end
+
+-- Pure: the refusal for a move in an open house, or nil. a = { open, owner, subowner }
+function SpireHouses.openHouseRefusal(a)
+	if a.open and not a.owner and not a.subowner then
+		return "This house is open to look around. Only its owner can move things here."
+	end
+	return nil
+end
+
+-- the house a container or tile belongs to (a container on a house floor counts; one a player carries does not)
+local function houseOfCylinder(cyl)
+	local c, steps = cyl, 0
+	while c and c.isItem and c:isItem() and steps < 50 do
+		c, steps = c:getParent(), steps + 1
+	end
+	if c and c.getGround and c.getHouse then
+		return c:getHouse()
+	end
+	return nil
+end
+
+function SpireHouses.openHouseMoveCheck(player, fromCylinder, toCylinder, now)
+	for i = 1, 2 do -- (not ipairs: a missing first cylinder must not skip the second)
+		local house = houseOfCylinder(i == 1 and fromCylinder or toCylinder)
+		if house and SpireHouses.isOpenNow(house, now) then
+			local why = SpireHouses.openHouseRefusal({ open = true, owner = SpirePaid.isOwner(player, house),
+				subowner = SpireHouses.listHas(house:getAccessList(SUBOWNER_LIST), player:getName()) })
+			if why then
+				return why
+			end
+		end
+	end
+	return nil
+end
+
+local openHands = EventCallback("SpireOpenHouseHands")
+function openHands.playerOnMoveItem(player, item, count, fromPosition, toPosition, fromCylinder, toCylinder)
+	local why = SpireHouses.openHouseMoveCheck(player, fromCylinder, toCylinder)
+	if why then
+		player:sendCancelMessage(why)
+		return false
+	end
+	return true
+end
+openHands:register()
+
 -- every minute (and right after a restart) open houses whose time is up get their own guest list back
 function SpireHouses.closeOpenHouses(now)
 	local store = kv.scoped("spirebound-openhouse")

@@ -24,6 +24,18 @@ function SpirePvP.optedOut(p)
 	return scope(p):get("optedOut") == true
 end
 
+-- CR5 exploit review: "!pvp safe" worked mid-fight, so an opted-in fighter could strike first and switch protection on
+-- before anyone hit back. Pure: why switching to safe is refused now, or nil. f = { inFight, pzLocked, skulled }
+function SpirePvP.safeRefusal(f)
+	if f.skulled then
+		return "Not while you carry a skull. Let it fade first."
+	end
+	if f.inFight or f.pzLocked then
+		return "Not in the middle of a fight. Wait until the fight is over."
+	end
+	return nil
+end
+
 local pvpCmd = TalkAction("!pvp")
 function pvpCmd.onSay(player, words, param)
 	param = (param or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
@@ -73,6 +85,12 @@ function pvpCmd.onSay(player, words, param)
 	else
 		if not opted then
 			player:sendCancelMessage("You are already protected.")
+			return false
+		end
+		local refusal = SpirePvP.safeRefusal({ inFight = player:getCondition(CONDITION_INFIGHT) ~= nil, pzLocked = player:isPzLocked(),
+			skulled = SpirePvP.isSkulled and SpirePvP.isSkulled(player:getSkull()) or false })
+		if refusal then
+			player:sendCancelMessage(refusal)
 			return false
 		end
 		s:remove("optedOut")

@@ -10,6 +10,9 @@ function SpireBounty.validClaimer(target, killer)
 	if not killer or killer.guid == target.guid then
 		return false, "self"
 	end
+	if target.account and target.account ~= 0 and killer.account == target.account then
+		return false, "same account" -- CR5: two of an account's characters can be online at once, from two computers
+	end
 	if target.ip and target.ip ~= 0 and killer.ip == target.ip then
 		return false, "same computer"
 	end

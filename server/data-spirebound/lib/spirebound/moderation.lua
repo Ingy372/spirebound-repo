@@ -81,10 +81,38 @@ function SpireMod.recentLog(n)
 end
 
 -- Reports from players: kept until a GM clears them
+-- CR5 exploit review: one player could say !report thousands of times. Every report rewrote the whole open list
+-- (slower each time) and flashed on every gamemaster's screen. Now: at most REPORT_PER_HOUR reports an hour, one a
+-- minute, and the open list keeps the newest REPORT_KEEP.
+SpireMod.REPORT_PER_HOUR = 5
+SpireMod.REPORT_GAP = 60
+SpireMod.REPORT_KEEP = 300
+
+-- Pure: may a player with these earlier report times report now? Returns ok, the times to keep, why
+function SpireMod.reportAllowed(times, now)
+	local kept = {}
+	for _, t in ipairs(times or {}) do
+		if now - t < 3600 then
+			table.insert(kept, t)
+		end
+	end
+	if #kept > 0 and now - kept[#kept] < SpireMod.REPORT_GAP then
+		return false, kept, "One report a minute, please. Gamemasters read every one."
+	end
+	if #kept >= SpireMod.REPORT_PER_HOUR then
+		return false, kept, "You have sent " .. SpireMod.REPORT_PER_HOUR .. " reports this hour. Please wait before sending more."
+	end
+	table.insert(kept, now)
+	return true, kept
+end
+
 function SpireMod.addReport(from, about, text)
 	local store = kv.scoped("spirebound-reports")
 	local list = store:get("open") or {}
 	table.insert(list, { t = os.time(), from = from, about = about, text = text })
+	while #list > SpireMod.REPORT_KEEP do
+		table.remove(list, 1)
+	end
 	store:set("open", list)
 	return #list
 end
@@ -99,5 +127,5 @@ function SpireMod.parseReport(param)
 	if not name or #what < 5 then
 		return nil
 	end
-	return name:gsub("%s+$", ""), what:sub(1, 300)
+	return (name:gsub("%s+$", "")):sub(1, 30), what:sub(1, 300)
 end

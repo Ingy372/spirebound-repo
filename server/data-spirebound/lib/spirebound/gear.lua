@@ -650,6 +650,9 @@ function SpireGear.reforgeWith(item, family, wallet, into)
 		return nil, "You have no room for the new weapon. Your fee is back in your bank."
 	end
 	SpireGear.setState(new, { tier = s.tier, awakened = s.awakened, quality = s.quality })
+	if SpireGear.isReissued(item) then
+		SpireGear.markReissued(new) -- CR5: a reforged replacement is still a replacement
+	end
 	item:remove()
 	return new, string.format("Reforged into %s, tier %d. Its familiarity starts again.", new:getName(), s.tier)
 end
@@ -702,8 +705,26 @@ function SpireGear.salvageCheck(item)
 	if not s or d.kind ~= "weapon" or s.shop or not s.quality then
 		return false, "I only break down Spirebound class weapons."
 	end
+	if SpireGear.isReissued(item) then
+		return false, "I made that one for you to replace a lost weapon. There's nothing in it worth breaking down."
+	end
 	local out = SpireGearData.SALVAGE[s.quality]
 	return true, { shard = SpireGearData.tokens[d.floor][out.grade], count = out.count, quality = s.quality, tier = s.tier }
+end
+
+-- CR5 exploit review: "replace" a lost weapon is easy to repeat (put the weapon in the depot or on the floor first),
+-- and a replacement is Average steel, which salvage turned into a cut Hearth Shard: 2,000 gold became a shard as
+-- often as anyone liked, skipping the hunt that shards are for. A replacement is marked; salvage refuses it, and a
+-- reforge passes the mark on to the new weapon.
+local A_REISSUED = "sb_reissued"
+function SpireGear.markReissued(item)
+	if item then
+		item:setCustomAttribute(A_REISSUED, 1)
+	end
+end
+
+function SpireGear.isReissued(item)
+	return item ~= nil and (tonumber(item:getCustomAttribute(A_REISSUED)) or 0) == 1
 end
 
 -- Takes the weapon and gives the shards to the player (never onto the floor). Returns ok, message.

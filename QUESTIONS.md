@@ -8,6 +8,11 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q140. Should party members who did nothing still get task and quest kills? (2026-12-06, roadmap CR5)
+The exploit review (`reviews/exploit-review-2026-12-06.md`) found one thing that is a design choice, not a bug. Since the party playtest (P1-3) every party member within reach of a kill gets it counted for hunting tasks and kill quests, whatever their level and whether they fought. That fixed the tank-takes-all problem, but it also lets a strong character carry low-level friends or extra characters: they stand nearby, collect each task's gold and points (720 to 2,400 gold a task on Floor 1, every day, on every character), and finish kill quests, including the Stair Key's pieces, without fighting.
+- **Recommendation:** count a party member only if they would also share the kill's experience (the engine's shared-experience rule: within the party's level range and active in the last minute). Real parties keep working exactly as now; a level 100 dragging level 10s along stops paying out. Nothing is changed until you answer.
+- **Jay's answer:**
+
 ### Q139. Which face for each of the four class outfits? (2026-12-07, roadmap WB2 and OA1)
 The approved outfits are untouched. I drew three face choices per class by hand, pixel by pixel, on copies: only the head changes (20 to 46 pixels each), in the sprite's own colours, with the outline and everything below the neck exactly as approved. Why the faces did not read before: facing south the eyes sat against the left edge of the face and inside its dark side, so they merged into the outline and shadow; facing east the front of the face was its darkest part. The Ranger also had bright bare skin above the fringe, and the Mystic's leaf band had a dark row where the forehead should be.
 - **A, the lightest touch:** eyes moved so skin shows on both sides, the dark side of the face lifted. Hair untouched.

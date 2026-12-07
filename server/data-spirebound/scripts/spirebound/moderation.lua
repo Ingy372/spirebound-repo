@@ -8,6 +8,13 @@ function report.onSay(player, words, param)
 		player:sendCancelMessage("Say: !report <name>, <what happened>   (for example: !report Bad Guy, kept blocking the cave)")
 		return false
 	end
+	local mine = player:kv():scoped("spirebound-mod")
+	local ok, kept, why = SpireMod.reportAllowed(mine:get("reportTimes"), os.time())
+	mine:set("reportTimes", kept)
+	if not ok then
+		player:sendCancelMessage(why)
+		return false
+	end
 	local n = SpireMod.addReport(player:getName(), about, what)
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Thank you. A gamemaster will read your report.")
 	for _, p in ipairs(Game.getPlayers()) do

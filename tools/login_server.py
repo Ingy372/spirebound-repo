@@ -199,6 +199,10 @@ def login(email, password, game_host=None, token=""):
 NAME_RULE = re.compile(r"^[A-Za-z0-9]{3,20}\Z")
 EMAIL_RULE = re.compile(r"^[A-Za-z0-9._+\-]{1,60}@[A-Za-z0-9.\-]{1,60}\.[A-Za-z]{2,10}\Z")
 _signups = {}
+# CR5 exploit review: only successful sign-ups were counted, so one address could try names and e-mails without end
+# and learn from "already taken" which e-mail addresses have an account here. Every attempt counts now.
+SIGNUP_TRIES = 20          # sign-up attempts per address per hour, right or wrong
+_signup_tries = {}
 
 
 # A character name: 1-3 capitalised words of letters, 3-20 characters in all (e.g. "Mira", "Tom Reed")
@@ -214,6 +218,10 @@ def signup(name, email, password, password2, addr, now=None, character="", sex="
     """Make a new account with its first character (a new account had no way to make one: the client has no
     create-character button). Returns (ok, message)."""
     now = now or time.time()
+    tries = [t for t in _signup_tries.get(addr, []) if now - t < 3600]
+    if len(tries) >= SIGNUP_TRIES:
+        return False, "Too many sign-up attempts from here. Please wait an hour."
+    _signup_tries[addr] = tries + [now]
     recent = [t for t in _signups.get(addr, []) if now - t < 3600]
     if len(recent) >= 3:
         return False, "You have made three accounts in the last hour. Please wait."
@@ -479,6 +487,10 @@ def signup_page(msg="", name="", email="", character=""):
 
 
 class Handler(BaseHTTPRequestHandler):
+    # CR5 exploit review: without a time limit a client could open connections and send nothing (or one byte a
+    # minute), keeping one thread each busy for ever. A request must arrive within this many seconds.
+    timeout = 20
+
     def log_message(self, fmt, *args):
         pass
 
@@ -738,6 +750,13 @@ def selftest():
     assert game_host_for("127.0.0.1:8080") == GAME_HOST and game_host_for("evil.example.com") == GAME_HOST, "anything else: this PC"
     assert game_host_for("100.200.1.1:8080") == GAME_HOST, "only Tailscale's 100.64.0.0/10"
     selftest_security()
+    # CR5: sign-up attempts are limited per address, wrong ones included (no endless "is this e-mail taken?" probing)
+    _signup_tries.pop("probe", None)
+    for _ in range(SIGNUP_TRIES):
+        signup("x", "bad", "", "", "probe")              # wrong on purpose: refused before the database is asked
+    assert "Too many sign-up attempts" in signup("Goodname1", "a@b.cd", "x", "x", "probe")[1], "the 21st try is refused"
+    _signup_tries.pop("probe", None)
+    assert Handler.timeout and Handler.timeout <= 60, "slow clients are cut off"
     print("login_server selftest: OK (with two-step login)")
 
 

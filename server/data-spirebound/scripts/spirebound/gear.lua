@@ -190,6 +190,24 @@ local function armourPiece(player)
 	end
 end
 
+-- CR5 exploit review: an offer is made for one item, but the "yes" can come later. Between the two a player could
+-- trade, drop or sell that item, then say "yes" and have the Weaponsmith break down or remake a weapon that now
+-- belongs to someone else (and pay the shards or the new weapon to the one who sold it). So every "yes" first checks
+-- that the very same item is still in this player's hands (or worn, for armour).
+function SpireGear.stillHeld(player, item)
+	if not item then
+		return false
+	end
+	for _, slot in ipairs({ CONST_SLOT_LEFT, CONST_SLOT_RIGHT, CONST_SLOT_ARMOR, CONST_SLOT_LEGS, CONST_SLOT_HEAD, CONST_SLOT_FEET }) do
+		local it = player:getSlotItem(slot)
+		if it and it == item then
+			return true
+		end
+	end
+	return false
+end
+local GONE = "You're not holding that piece any more. Hold it again and ask me once more."
+
 -- Pure-ish: the weapon this player earned on a floor and whether it carries one now
 function SpireGear.earnedMain(player, floor)
 	return player:kv():scoped("spirebound"):get("gear_main_" .. floor)
@@ -236,6 +254,9 @@ function SpireGear.talk(npc, handler, player, msg, npcName)
 			return true
 		end
 		pending[pid] = function()
+			if not SpireGear.stillHeld(player, item) then
+				return GONE
+			end
 			local done, text = SpireGear.upgradeWith(item, SpireGear.playerWallet(player))
 			if done then
 				player:getPosition():sendMagicEffect(CONST_ME_MAGIC_GREEN)
@@ -259,6 +280,9 @@ function SpireGear.talk(npc, handler, player, msg, npcName)
 			return true
 		end
 		pending[pid] = function()
+			if not SpireGear.stillHeld(player, item) then
+				return GONE
+			end
 			local new, text = SpireGear.reforgeWith(item, family, SpireGear.playerWallet(player), player)
 			return text
 		end
@@ -314,6 +338,9 @@ function SpireGear.talk(npc, handler, player, msg, npcName)
 			return true
 		end
 		pending[pid] = function()
+			if not SpireGear.stillHeld(player, item) then
+				return GONE
+			end
 			local done, text = SpireGear.refineWith(item, SpireGear.playerWallet(player))
 			if done then
 				player:getPosition():sendMagicEffect(CONST_ME_MAGIC_GREEN)
@@ -339,6 +366,9 @@ function SpireGear.talk(npc, handler, player, msg, npcName)
 			return true
 		end
 		local function finish()
+			if not SpireGear.stillHeld(player, item) then
+				return GONE
+			end
 			local done, text = SpireGear.salvageWith(item, player)
 			if done and SpireArbiter and SpireArbiter.noteContent then
 				SpireArbiter.noteContent(os.time(), "weapon_salvaged", plan.quality)
@@ -378,6 +408,9 @@ function SpireGear.talk(npc, handler, player, msg, npcName)
 		end
 		local fee = SpireGearData.REISSUE_FEE
 		pending[pid] = function()
+			if SpireGear.carriesMain(player, 1) then -- CR5: checked again at the "yes" (it may have come back meanwhile)
+				return "You still carry your weapon. I only replace a lost one."
+			end
 			if not SpireGear.playerWallet(player).pay(fee) then
 				return string.format("A new one costs %d gold.", fee)
 			end
@@ -386,6 +419,7 @@ function SpireGear.talk(npc, handler, player, msg, npcName)
 				player:setBankBalance(player:getBankBalance() + fee) -- never keep the money for nothing
 				return "You have no room for it. I've put your gold back in your bank account."
 			end
+			SpireGear.markReissued(item) -- CR5: a replacement can't be broken down for shards
 			return "Here: a new " .. item:getName() .. ", tier 0. Look after this one." .. SpireGear.whereLine(where)
 		end
 		say(string.format("Lost it? I can make you a new one, tier 0, for %d gold. Say {yes}.", fee))
