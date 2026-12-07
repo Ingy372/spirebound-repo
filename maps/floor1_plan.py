@@ -868,7 +868,7 @@ WIDEN = {
     "SMUGGLERS": (69 / 51, 1, [("sw", "qa", "calm", [_RB1]), ("qb", "se", "calm", [_RB1]),
                                ("dq", "d1", "deep", [_RB1])], {}),
     "BASTION": (69 / 51, 1, [("s0", "b2", "deep", [_RS1]), ("n0", "a1", "calm", [_RA1]),
-                             ("e2", "e3", "deep", [_RA1])], {"f_e2_e3": (62, 28), "f_s0_b2": (21, 4), "e1": (59, 12), "kc1": (56, 5),
+                             ("e2", "e3", "deep", [_RA1])], {"f_e2_e3": (62, 28), "f_s0_b2": (21, 4), "e1": (59, 12, "deep"), "kc1": (56, 5),
                                                                             "qb": "deep"}),   # the Inner Yard rest: past b1, next to b2
 }
 
@@ -877,9 +877,14 @@ def _move(d, where):
     """Fix up named surface clearings the widening left too close to a quiet one: name -> (x, y), or name -> a band
     (the quiet pit rest spots of the Old Quarry sit between a calm and a deep spot: they count as the middle now)."""
     lv = d["levels"][7]
-    cl = [(n, *(where[n] if isinstance(where.get(n), tuple) else (x, y)), r,
-           where[n] if isinstance(where.get(n), str) else band, route, content)
-          for n, x, y, r, band, route, content in lv["clearings"]]
+    def pos(n, x, y):
+        w = where.get(n)
+        return tuple(w[:2]) if isinstance(w, tuple) else (x, y)
+
+    def bnd(n, band):
+        w = where.get(n)
+        return w if isinstance(w, str) else w[2] if isinstance(w, tuple) and len(w) == 3 else band
+    cl = [(n, *pos(n, x, y), r, bnd(n, band), route, content) for n, x, y, r, band, route, content in lv["clearings"]]
     return dict(d, levels={**d["levels"], 7: dict(lv, clearings=cl)})
 
 

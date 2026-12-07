@@ -26,6 +26,10 @@ from mapgen import RAMPS
 X0, Y0, Z = WI.X0, WI.Y0, WI.Z
 D4, D8 = WI.D4, WI.D8
 HOLE = 385                       # outdoors the way down is a stone-rimmed hole
+# 10.4 pass 4 (2026-12-06): group members now stand only on a ground's open tiles. Reedmarsh keeps the old placing for
+# now: ten of its snappers stand on the grass banks inside its wall where no one can reach them, and with them moved
+# onto the trail it breaks its danger limits; it needs its own retune (ROADMAP 10.4).
+OLD_PLACING = {"reed_marsh"}
 
 
 def _blobby(cx, cy, r, rng):
@@ -319,7 +323,8 @@ def build(m, c):
                         dx, dy = -dx, -dy
                     if (wx + dx, wy + dy) not in cells:      # neither side is open: stand by the centre
                         dx, dy = 0, 0
-                    WI.group(m, (wx + dx, wy + dy, z), list(members), CAVE_RESPAWN if z == party_z else c["respawn"])
+                    WI.group(m, (wx + dx, wy + dy, z), list(members), CAVE_RESPAWN if z == party_z else c["respawn"],
+                             open_=None if c["id"] in OLD_PLACING else cells)   # 10.4: on the trail, never in the rock
                     if route in routes:
                         routes[route]["groups"].append((wx + dx, wy + dy, z))
                     else:                          # the party cave's groups belong to no hunting route

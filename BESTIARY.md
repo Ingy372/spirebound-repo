@@ -23,7 +23,7 @@ Level ranges overlap on purpose, so there is always a choice. Type `!hunt` in ga
 | 2 | 3-7 | **Toad Pond** | experience | Hopper Toad, Field Rat | leave Hearthgate by the east gate, follow the road east about 40 steps to its south entrance |
 | 3 | 5-10 | **Sproutling Glade** | experience | Sproutling, Hopper Toad | leave Hearthgate by the south gate, follow the road west about 30 steps to its north entrance |
 | 4 | 7-12 | **Waspgrass Fields** | experience | Meadow Wasp | leave Hearthgate by the north gate, follow the road north about 35 steps to its east entrance |
-| 5 | 9-15 | **Boar Meadow** | experience | Bristle Boar | leave Hearthgate by the west gate, walk south about 25 steps, then follow the road west about 15 steps, then follow the road south about 25 steps to its north entrance |
+| 5 | 9-15 | **Boar Meadow** | experience | Bristle Boar | leave Hearthgate by the west gate, walk south about 30 steps, then follow the road west about 10 steps, then follow the road south about 25 steps to its north entrance |
 | 6 | 11-16 | **Burrow Hills** | experience | Burrow Mole, Bristle Boar | leave Hearthgate by the north gate, follow the road north about 35 steps, then follow the road east about 10 steps to its west entrance |
 | 7 | 12-18 | **Wolf Copse** | experience | Meadow Wolf, Grey Alpha | leave Hearthgate by the west gate, follow the road west about 55 steps, then follow the road north about 25 steps, then walk west about 20 steps, then follow the road south about 25 steps to its east entrance |
 | 8 | 14-19 | **Reedmarsh** | money | Reed Snapper | leave Hearthgate by the west gate, follow the road west about 100 steps, then follow the road south about 75 steps to its north entrance |
@@ -99,7 +99,7 @@ Fast and stingy, little health. Just north of the city gate, beside the Pass roa
 - **Meadow Wasp:** Fast, low health, poisons. Kill it quickly and let the poison wear off.
 
 ### Boar Meadow  (levels 9-15, experience)
-*leave Hearthgate by the west gate, walk south about 25 steps, then follow the road west about 15 steps, then follow the road south about 25 steps to its north entrance. Safety: open. Who it is for: best for a Vanguard; other classes can hunt it, just slower.*
+*leave Hearthgate by the west gate, walk south about 30 steps, then follow the road west about 10 steps, then follow the road south about 25 steps to its north entrance. Safety: open. Who it is for: best for a Vanguard; other classes can hunt it, just slower.*
 
 Where most climbers spend their first real hours. Boars drop ham. Old Tusk wallows somewhere in here.
 

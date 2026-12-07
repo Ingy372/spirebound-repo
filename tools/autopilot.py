@@ -263,7 +263,10 @@ def main(argv):
                 run.unlink(missing_ok=True)           # the client has read it: Jay's own client must never autopilot
                 removed = True
             if log:
-                text = log.read_text(encoding="utf-8", errors="replace").splitlines()
+                try:
+                    text = log.read_text(encoding="utf-8", errors="replace").splitlines()
+                except OSError:                    # the client is rewriting the log this instant: read it next time
+                    continue
                 for line in text[seen:]:
                     if "DONE" in line or "STUCK" in line or "TIMEOUT" in line or "DEATH" in line or "no path" in line:
                         print(line, flush=True)

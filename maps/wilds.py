@@ -396,13 +396,16 @@ def build(m, c, extra_points=True):
     return L
 
 
-def group(m, centre, members, respawn, z=None):
+def group(m, centre, members, respawn, z=None, open_=None):
     """One fixed monster group outside the loop skeleton (the Old Watchtower, caves): its members stand on free tiles
-    round the centre, nearest first."""
+    round the centre, nearest first. open_: the tiles a player can walk (a designed ground's trails): members stand only
+    there (10.4, 2026-12-06: bare rock ground looked free here, and its wall pieces only came later, so a few members
+    stood inside the rock where no player could reach them)."""
     x, y, z = centre
     names = [mon for mon, n in members for _ in range(n)]
     spots = sorted(((x + a, y + b) for a in range(-2, 3) for b in range(-2, 3)
                     if (x + a, y + b, z) in m.ground and not m.items.get((x + a, y + b, z))
+                    and (open_ is None or (x + a, y + b) in open_)
                     and m.ground[(x + a, y + b, z)] not in (4597, 4609, 4610, MOUNTAIN, 101)),
                    key=lambda t: (abs(t[0] - x) + abs(t[1] - y), t))
     if len(spots) < len(names):

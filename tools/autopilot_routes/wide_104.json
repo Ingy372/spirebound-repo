@@ -2,7 +2,7 @@
  "name": "wide_104",
  "character": "Pilot Vanguard",
  "timeout": 3000,
- "about": "10.4 pass 4: in through the gate of each of the five widened grounds, round its trails past the new monster spots, and down each cave stair.",
+ "about": "10.4 pass 4: in through the gate of each of the five widened grounds, round its trails past the new monster spots, and down each cave stair. Thornsnap's vine walls are burned with fire runes first (they block the trails by design).",
  "steps": [
   {
    "do": "say",
@@ -45,6 +45,312 @@
    "do": "watch",
    "seconds": 3,
    "note": "Thornsnap Hollow: the hub (quiet)"
+  },
+  {
+   "do": "say",
+   "text": "/pilot give 3191, 20",
+   "note": "Thornsnap Hollow: fire runes for the vine walls"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1149,
+    1155,
+    7
+   ],
+   "note": "Thornsnap Hollow: vine wall 1"
+  },
+  {
+   "do": "usewith",
+   "id": 3191,
+   "at": [
+    1148,
+    1155,
+    7
+   ],
+   "note": "Thornsnap Hollow: burn vine wall 1"
+  },
+  {
+   "do": "usewith",
+   "id": 3191,
+   "at": [
+    1148,
+    1156,
+    7
+   ],
+   "note": "Thornsnap Hollow: burn vine wall 1"
+  },
+  {
+   "do": "usewith",
+   "id": 3191,
+   "at": [
+    1148,
+    1157,
+    7
+   ],
+   "note": "Thornsnap Hollow: burn vine wall 1"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1153,
+    1165,
+    7
+   ],
+   "note": "Thornsnap Hollow: vine wall 2"
+  },
+  {
+   "do": "usewith",
+   "id": 3191,
+   "at": [
+    1152,
+    1165,
+    7
+   ],
+   "note": "Thornsnap Hollow: burn vine wall 2"
+  },
+  {
+   "do": "usewith",
+   "id": 3191,
+   "at": [
+    1152,
+    1166,
+    7
+   ],
+   "note": "Thornsnap Hollow: burn vine wall 2"
+  },
+  {
+   "do": "usewith",
+   "id": 3191,
+   "at": [
+    1152,
+    1167,
+    7
+   ],
+   "note": "Thornsnap Hollow: burn vine wall 2"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1165,
+    1168,
+    7
+   ],
+   "note": "Thornsnap Hollow: vine wall 3"
+  },
+  {
+   "do": "usewith",
+   "id": 3191,
+   "at": [
+    1164,
+    1168,
+    7
+   ],
+   "note": "Thornsnap Hollow: burn vine wall 3"
+  },
+  {
+   "do": "usewith",
+   "id": 3191,
+   "at": [
+    1164,
+    1169,
+    7
+   ],
+   "note": "Thornsnap Hollow: burn vine wall 3"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1172,
+    1151,
+    7
+   ],
+   "note": "Thornsnap Hollow: vine wall 4"
+  },
+  {
+   "do": "usewith",
+   "id": 3191,
+   "at": [
+    1171,
+    1151,
+    7
+   ],
+   "note": "Thornsnap Hollow: burn vine wall 4"
+  },
+  {
+   "do": "usewith",
+   "id": 3191,
+   "at": [
+    1171,
+    1152,
+    7
+   ],
+   "note": "Thornsnap Hollow: burn vine wall 4"
+  },
+  {
+   "do": "usewith",
+   "id": 3191,
+   "at": [
+    1171,
+    1153,
+    7
+   ],
+   "note": "Thornsnap Hollow: burn vine wall 4"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1173,
+    1135,
+    7
+   ],
+   "note": "Thornsnap Hollow: vine wall 5"
+  },
+  {
+   "do": "usewith",
+   "id": 3191,
+   "at": [
+    1172,
+    1135,
+    7
+   ],
+   "note": "Thornsnap Hollow: burn vine wall 5"
+  },
+  {
+   "do": "usewith",
+   "id": 3191,
+   "at": [
+    1172,
+    1136,
+    7
+   ],
+   "note": "Thornsnap Hollow: burn vine wall 5"
+  },
+  {
+   "do": "usewith",
+   "id": 3191,
+   "at": [
+    1172,
+    1137,
+    7
+   ],
+   "note": "Thornsnap Hollow: burn vine wall 5"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1181,
+    1150,
+    7
+   ],
+   "note": "Thornsnap Hollow: vine wall 6"
+  },
+  {
+   "do": "usewith",
+   "id": 3191,
+   "at": [
+    1180,
+    1150,
+    7
+   ],
+   "note": "Thornsnap Hollow: burn vine wall 6"
+  },
+  {
+   "do": "usewith",
+   "id": 3191,
+   "at": [
+    1180,
+    1151,
+    7
+   ],
+   "note": "Thornsnap Hollow: burn vine wall 6"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1183,
+    1167,
+    7
+   ],
+   "note": "Thornsnap Hollow: vine wall 7"
+  },
+  {
+   "do": "usewith",
+   "id": 3191,
+   "at": [
+    1182,
+    1167,
+    7
+   ],
+   "note": "Thornsnap Hollow: burn vine wall 7"
+  },
+  {
+   "do": "usewith",
+   "id": 3191,
+   "at": [
+    1182,
+    1168,
+    7
+   ],
+   "note": "Thornsnap Hollow: burn vine wall 7"
+  },
+  {
+   "do": "usewith",
+   "id": 3191,
+   "at": [
+    1182,
+    1169,
+    7
+   ],
+   "note": "Thornsnap Hollow: burn vine wall 7"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1190,
+    1136,
+    7
+   ],
+   "note": "Thornsnap Hollow: vine wall 8"
+  },
+  {
+   "do": "usewith",
+   "id": 3191,
+   "at": [
+    1189,
+    1136,
+    7
+   ],
+   "note": "Thornsnap Hollow: burn vine wall 8"
+  },
+  {
+   "do": "usewith",
+   "id": 3191,
+   "at": [
+    1189,
+    1137,
+    7
+   ],
+   "note": "Thornsnap Hollow: burn vine wall 8"
+  },
+  {
+   "do": "usewith",
+   "id": 3191,
+   "at": [
+    1189,
+    1138,
+    7
+   ],
+   "note": "Thornsnap Hollow: burn vine wall 8"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1210,
+    1152,
+    7
+   ],
+   "note": "Thornsnap Hollow: back to the hub"
   },
   {
    "do": "walk",

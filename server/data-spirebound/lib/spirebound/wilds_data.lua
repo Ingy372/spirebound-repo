@@ -208,7 +208,7 @@ SpireWilds = { grounds = {
 		{ n = 14, loop = "d", x = 1334, y = 1016, z = 8, group = { { "Road Bandit", 1 } } },
 		{ n = 15, loop = "d", x = 1336, y = 1048, z = 8, group = { { "Road Bandit", 1 } } },
 	} },
-	{ id = "fallen_bastion", title = "The Fallen Bastion", type = "mixed", want = 29, guarded = false, respawn = 60, lo = 23, hi = 30, x1 = 1317, y1 = 1110, x2 = 1386, y2 = 1157, z = 7, zs = { [7] = true }, starts = { a = "calm", b = "calm", c = "deep", d = "deep" }, spots = {
+	{ id = "fallen_bastion", title = "The Fallen Bastion", type = "mixed", want = 30, guarded = false, respawn = 60, lo = 23, hi = 30, x1 = 1317, y1 = 1110, x2 = 1386, y2 = 1157, z = 7, zs = { [7] = true }, starts = { a = "calm", b = "calm", c = "deep", d = "deep" }, spots = {
 		{ n = 1, loop = "a", x = 1321, y = 1149, z = 7, group = { { "Ruin Archer", 1 } } },
 		{ n = 2, loop = "a", x = 1328, y = 1130, z = 7, group = { { "Ruin Archer", 1 } } },
 		{ n = 3, loop = "a", x = 1329, y = 1112, z = 7, group = { { "Ruin Archer", 1 } } },
