@@ -136,7 +136,7 @@ class Tester:
         self.progress_at = 0.0         # seconds of play at the last progress
         self.stalls = 0
         self.current_ground = None
-        self.ran_low = False           # it needed potions at some point (a town trip for them was due)
+        self.ran_low = 0               # seconds of play when it first needed potions (a town trip for them was due)
         self.bought_potions = 0        # health and mana potions bought this run (the pre-check asks for some)
 
     # ------------------------------------------------------------------ plumbing
@@ -308,10 +308,10 @@ class Tester:
         if sum(1 for i, _ in st.get("bagIds", []) if i not in KEEP_IDS) >= 14:
             return "backpack nearly full"
         if hp < max(3, want[0] // 5):
-            self.ran_low = True
+            self.ran_low = self.ran_low or self.played
             return "low on health potions"
         if want[1] >= 20 and mp < want[1] // 5:
-            self.ran_low = True
+            self.ran_low = self.ran_low or self.played
             return "low on mana potions"
         if want[3] and count(st, ARROWS) < 40:
             return "low on arrows"
