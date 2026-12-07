@@ -115,6 +115,9 @@
   "floor1_adventure.lua": {
    "not_tested": "Floor 1 adventures (side quests): not yet built (roadmap PT2b)"
   },
+  "floor2_data.lua": {
+   "not_tested": "Floor 2's labyrinth garrison, named elites and roamers (HL7): no night tester plays Floor 2 yet; rules come with HL13"
+  },
   "floor_content.lua": {
    "not_tested": "Floors 2-10: not open (Floor 1 first)"
   },
