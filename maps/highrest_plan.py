@@ -14,9 +14,11 @@ How it is laid out (town coordinates: x 0..89 west to east, y 0..69 north to sou
   * The Switchback: inside the West Gate the road climbs the last rise in three legs between rock shoulders and comes
     out at the inn, the Tethered Ram, at its top. (Floor 2's steps are cliff lines of raised rock and roads go through
     cuts in them, HL1; the climb is drawn the same way, so the legs are walked on one level.)
-  * The Crown: a rock knoll north of the market, the highest point in town, with the temple on top. A broad ramp climbs
-    its south face from the market to the temple forecourt, where the Floor Beacon's four fire bowls stand. Climbers
-    arriving from Floor 1 come out in the temple and see the whole town below them.
+  * The Crown: the highest rock in town, north of the market. The temple stands in its lap, the rock rising behind it
+    and on both sides, its slab forecourt (the Floor Beacon's four fire bowls) opening south onto the market. Climbers
+    arriving from Floor 1 come out in the temple and step straight out into the town. (The temple stays on the street
+    level: Floor 2's walk test and seal check walk from f2_temple on one level; a temple up on the rock would need them
+    to follow ramps, a change for every floor.)
   * The Market (Shearing Square): an irregular square where the three streets meet, with the draw well, the climbers'
     cairn, wool and hide stalls, and the cracked flagstone (a secret's hint, HL6).
   * Around it: the Old Wool Hall (the depot, with the old wool loft upstairs), the Forge (bank, smithy and armoury under
@@ -55,17 +57,15 @@ ROCK_RECTS = [
 CLIFF_DEPTH = (3, 6)               # the crags along the cliff edges: this many tiles deep (by noise)
 CLIFF_FROM = {"west": 37, "east": 34}   # the west and east edges are cliff south of their gates; the south edge all along
 
-# ------------------------------------------------------------------ the Crown: the temple's knoll
-KNOLL_C, KNOLL_R = (63, 11), (11.5, 10.5)
-KNOLL_KEEP = (53, 2, 21, 19)       # always part of the knoll: the temple, its forecourt and the ramp's top
-KNOLL_Y = (2, 20)                  # the knoll's rows (the wall is at y 0; the ramp stands at y 21)
-TEMPLE = (55, 3, 17, 12)           # on the knoll (level 6); door south at (63, 14)
-FORECOURT = (54, 15, 20, 6)        # level 6, flagstones; the Beacon's bowls stand here
-BEACONS = [(58, 17), (60, 17), (66, 17), (68, 17)]
-RAMP = (62, 21, 3)                 # three tiles wide at y 21 (level 7), facing north onto the forecourt
-TEMPLE_SPOT = (63, 9)              # f2_temple: where climbers arrive and come back to life
-ALTAR = (63, 5)
-PORTAL_DOWN = (57, 12)             # f2_down_src: the way back down to Floor 1
+# ------------------------------------------------------------------ the Crown: the rock round the temple
+KNOLL_C, KNOLL_R = (63, 9), (12.5, 10.0)
+KNOLL_X, KNOLL_Y = (50, 74), (2, 19)   # the rock's columns and rows (Gate Street and Tally Lane run either side)
+TEMPLE = (55, 6, 17, 12)           # in the Crown's lap, one tile of ground round it; door south at (63, 17)
+FORECOURT = (54, 18, 20, 5)        # slabs from the temple door to the market; the Beacon's bowls stand here
+BEACONS = [(58, 20), (60, 20), (66, 20), (68, 20)]
+TEMPLE_SPOT = (63, 12)             # f2_temple: where climbers arrive and come back to life
+ALTAR = (63, 8)
+PORTAL_DOWN = (57, 15)             # f2_down_src: the way back down to Floor 1
 
 # ------------------------------------------------------------------ the market
 SQUARE_C, SQUARE_R = (50, 30), (13.5, 8.0)

@@ -96,6 +96,12 @@ class Town:
             return False
         if not self.free(x, y, z):
             return False
+        for dx, dy, _piece in _parts().get(iid, []):   # a bench, a fur, a well: all its tiles free and on one ground
+            q = (x + dx, y + dy)
+            if not self.free(*q, z) or (z == Z and (q in self.streets or q in self.keep) and not force):
+                return False
+        for dx, dy, _piece in _parts().get(iid, []):
+            self.m.ground[self.p(x + dx, y + dy, z)] = self.m.ground[self.p(x, y, z)]
         SF._put(self.m, *self.w(x, y), z, iid)
         return True
 
@@ -104,6 +110,19 @@ class Town:
         self.m.clear_items(*p)
         self.m.sign(*p, text)
         self.keep.add((x, y))
+
+
+_PARTS = {}
+
+
+def _parts():
+    """Multi-piece objects (tools/object_parts.json): item id -> [[dx, dy, piece], ...]."""
+    if not _PARTS:
+        import json
+        from pathlib import Path
+        path = Path(__file__).resolve().parent.parent / "tools" / "object_parts.json"
+        _PARTS.update({int(k): v for k, v in json.loads(path.read_text())["parts"].items()})
+    return _PARTS
 
 
 def _noise(x, y, seed, scale=6.0):
@@ -137,7 +156,7 @@ def build(ctx):
     box = (T.ox, T.oy, T.ox + P.W, T.oy + P.H)
     T.furnished = FU.furnish(m, box)
     FU.carpets(m, box)
-    temple = T.p(*P.TEMPLE_SPOT, UP)
+    temple = T.p(*P.TEMPLE_SPOT)
     return dict(rect=(T.ox, T.oy, P.W, P.H), temple=temple)
 
 
@@ -257,32 +276,46 @@ def _commit_rock(T):
 
 
 def _knoll(T):
-    """The Crown: the temple's knoll (level 6), reached by the ramp from the market."""
+    """The Crown: a rock outcrop north of the market, the highest ground in town. The temple stands in its lap at street
+    level, the rock rising behind it and on both sides, its forecourt opening south onto the market. (The temple stays
+    on the street level: the walk test and the seal check walk Floor 2 from f2_temple on one level.)"""
     cx, cy = P.KNOLL_C
     rx, ry = P.KNOLL_R
-    kx, ky, kw, kh = P.KNOLL_KEEP
+    tx, ty, tw, th = P.TEMPLE
+    fx, fy, fw, fh = P.FORECOURT
+    lap = {(x, y) for x in range(tx - 1, tx + tw + 1) for y in range(ty - 1, ty + th + 1)}       # a walk round the temple
+    lap |= {(x, y) for x in range(fx, fx + fw) for y in range(fy, fy + fh)}
     cells = set()
     for y in range(P.KNOLL_Y[0], P.KNOLL_Y[1] + 1):
-        for x in range(int(cx - rx - 1), int(cx + rx + 2)):
+        for x in range(P.KNOLL_X[0], P.KNOLL_X[1] + 1):
             d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
-            if d <= 1.0 - 0.18 * _noise(x, y, 61, 3.0) or (kx <= x < kx + kw and ky <= y < ky + kh):
+            if d <= 1.0 - 0.18 * _noise(x, y, 61, 3.0) and (x, y) not in lap:
                 cells.add((x, y))
+    for _ in range(2):                                        # no slivers of rock
+        cells = {c for c in cells if sum((c[0] + a, c[1] + b) in cells for a in (-1, 0, 1) for b in (-1, 0, 1)
+                                         if (a, b) != (0, 0)) >= 3}
     T.knoll = cells
+    T.lap = lap
     m = T.m
-    m.hill([T.w(x, y) for x, y in sorted(cells)], UP, ground="grass")
-    for (x, y) in cells:
-        v = _noise(x, y, 67, 4.0)
-        m.ground[T.p(x, y, UP)] = T.rng.choice(GRASS_T if v > 0.25 else ROCKSOIL)
-    fx, fy, fw, fh = P.FORECOURT
-    for y in range(fy, fy + fh):
+
+    def top(x, y):
+        return GRASS_T if _noise(x, y, 67, 4.0) > 0.3 else ROCKSOIL
+    _raise(T, cells, top)
+    rng = random.Random(2304)
+    for (x, y) in sorted(cells):                              # the Crown's top: wind-bent firs, stones, heather
+        r = rng.random()
+        if r < 0.12 and all((x + a, y + b) in cells for a in (-1, 0, 1) for b in (-1, 0, 1)):
+            m.put(*T.w(x, y), UP, rng.choice(LARCH))
+        elif r < 0.3:
+            m.put(*T.w(x, y), UP, rng.choice(S.STONES + S.FERNS + S.FLOWERS))
+    for y in range(fy, fy + fh):                              # the forecourt: slabs, one kind (benches need one ground)
         for x in range(fx, fx + fw):
-            if (x, y) in cells:
-                m.ground[T.p(x, y, UP)] = SLAB if (x + y) % 3 else SLAB2
-    rx_, ry_, rw = P.RAMP
-    m.ramp(*T.w(rx_, ry_), Z, facing="n", width=rw, name="highrest_crown")
-    for x in range(rx_, rx_ + rw):
-        T.keep |= {(x, ry_), (x, ry_ + 1)}
-        T.streets.add((x, ry_ + 1))
+            m.ground[T.p(x, y)] = SLAB
+            T.streets.add((x, y))
+            m.road_tiles.add(T.p(x, y))
+    for (x, y) in lap - {(x, y) for x in range(fx, fx + fw) for y in range(fy, fy + fh)}:
+        if T.inside(x, y):
+            m.ground[T.p(x, y)] = T.rng.choice(GRASS_T)
 
 
 def _wall(T):
@@ -337,13 +370,15 @@ def _buildings(T):
             m.points[nm] = T.p(sx, sy)
             T.keep.add((sx, sy))
     T.sign_at = {}
-    # the temple on the knoll (level 6): its roof is laid here, since Map.finish only roofs the street level
+    # the temple in the Crown's lap
     tx, ty, tw, th = P.TEMPLE
-    m.building(*T.w(tx, ty), tw, th, UP, floor="stonetile", door_side="s", style="stone", doors=True)
+    m.building(*T.w(tx, ty), tw, th, Z, floor="stonetile", door_side="s", style="stone", doors=True)
     m.buildings[-1]["roof"] = "shingle"
     m.claimed.append(("Highrest Temple", *T.w(tx, ty), tw, th))
-    m.roof(*T.w(tx, ty), tw, th, UP, "shingle")
+    T.solid |= {(x, y) for x in range(tx, tx + tw) for y in range(ty, ty + th)}
     T.temple_door = (tx + tw // 2, ty + th - 1)
+    T.doors.append((*T.temple_door, "s"))
+    T.keep |= {T.temple_door, (T.temple_door[0], T.temple_door[1] + 1)}
     # the goods winch's platform: planks out to the cliff edge
     wx, wy, ww, wh = P.WINCH
     T.platform = {(x, y) for x in range(wx, wx + ww) for y in range(wy, wy + wh)}
@@ -505,24 +540,24 @@ def _temple(T):
     m, ctx = T.m, T.ctx
     n, spec, Pn = ctx["n"], ctx["spec"], ctx["P"]
     tx, ty, tw, th = P.TEMPLE
-    temple = T.p(*P.TEMPLE_SPOT, UP)
+    temple = T.p(*P.TEMPLE_SPOT, Z)
     m.towns.append((ctx["town_id"], spec["town"], temple))
     m.points[Pn + "temple"] = temple
-    m.points[f"floor{n}_landing"] = T.p(P.TEMPLE_SPOT[0], P.TEMPLE_SPOT[1] + 2, UP)
-    m.points[Pn + "down_src"] = T.p(*P.PORTAL_DOWN, UP)          # the portal back down (linked in tools/mapgen.py)
-    T.sign(P.PORTAL_DOWN[0] - 1, P.PORTAL_DOWN[1], f"Portal down to Floor {n - 1}, Hearthgate.", UP)
-    put = lambda x, y, iid: T.put(x, y, iid, UP, force=True)
+    m.points[f"floor{n}_landing"] = T.p(P.TEMPLE_SPOT[0], P.TEMPLE_SPOT[1] + 2, Z)
+    m.points[Pn + "down_src"] = T.p(*P.PORTAL_DOWN, Z)          # the portal back down (linked in tools/mapgen.py)
+    T.sign(P.PORTAL_DOWN[0] - 1, P.PORTAL_DOWN[1], f"Portal down to Floor {n - 1}, Hearthgate.", Z)
+    put = lambda x, y, iid: T.put(x, y, iid, Z, force=True)
     put(*P.ALTAR, ALTAR)
-    m.npcs.append((f"Priest of {spec['town']}", T.p(P.ALTAR[0], P.ALTAR[1] + 1, UP)))
+    m.npcs.append((f"Priest of {spec['town']}", T.p(P.ALTAR[0], P.ALTAR[1] + 1, Z)))
     for x in (P.ALTAR[0] - 2, P.ALTAR[0] + 2):
         put(x, P.ALTAR[1], COAL)
     for x in (tx + 2, tx + tw - 3):                             # green hangings on the north wall
-        m.put(*T.w(x, ty), UP, GREEN_TAPESTRY[0])
+        m.put(*T.w(x, ty), Z, GREEN_TAPESTRY[0])
     for x in range(tx + 4, tx + tw - 4, 3):
         if abs(x - P.ALTAR[0]) > 2:
-            m.put(*T.w(x, ty), UP, 2910)
+            m.put(*T.w(x, ty), Z, 2910)
     for y in (ty + 4, ty + 8):                                 # lamps on the west wall, a hanging on the east
-        m.put(*T.w(tx, y), UP, 2908)
+        m.put(*T.w(tx, y), Z, 2908)
     # pews either side of the aisle, a red runner from the door to the altar
     for y in range(ty + 5, ty + th - 3, 2):                  # a bench is two tiles: pairs either side of the aisle
         for x in (tx + 2, tx + 4, tx + tw - 7, tx + tw - 5):
@@ -531,15 +566,16 @@ def _temple(T):
         if (P.ALTAR[0], y) != P.ALTAR and y > P.ALTAR[1] + 1:
             put(P.ALTAR[0], y, 2576)
     T.sign(tx + tw - 3, ty + th - 2, f"Highrest Temple, on the Crown. Floor {n}: {spec['name']}. Climbers who fall on "
-                                     "this floor wake here.", UP)
+                                     "this floor wake here.", Z)
     # the Floor Beacon on the forecourt
     for i, (bx, by) in enumerate(P.BEACONS):
-        m.clear_items(*T.p(bx, by, UP))
-        m.put(*T.w(bx, by), UP, FIRE_BOWL)
-        m.points[f"beacon_{n}_{i + 1}"] = T.p(bx, by, UP)
+        m.clear_items(*T.p(bx, by, Z))
+        m.put(*T.w(bx, by), Z, FIRE_BOWL)
+        m.points[f"beacon_{n}_{i + 1}"] = T.p(bx, by, Z)
     T.sign(P.BEACONS[1][0] + 1, P.BEACONS[1][1] + 2, f"The Floor {n} Beacon. Light a fire bowl with a Beacon Ember: "
-                                                    "+5% experience and loot on this floor for an hour.", UP)
-    T.sign(P.RAMP[0] - 2, P.RAMP[1] + 1, "The Crown. Highrest Temple and the Floor Beacon above.")
+                                                    "+5% experience and loot on this floor for an hour.", Z)
+    T.sign(P.FORECOURT[0] + 8, P.FORECOURT[1] + P.FORECOURT[3] - 1,
+           "The Crown, the highest rock in Highrest. The temple stands in its lap; the Floor Beacon burns before it.")
     # the forecourt's edge: benches looking over the town, pots of heather, a cairn of climbers' stones
     fx, fy, fw, fh = P.FORECOURT
     for (x, y) in ((fx + 1, fy + 4), (fx + fw - 4, fy + 4), (fx + 5, fy + 5), (fx + fw - 8, fy + 5)):
@@ -1076,10 +1112,6 @@ def _verges(T):
                 T.put(x, y, T.rng.choice(walk))
             elif T.rng.random() < 0.03:
                 T.put(x, y, T.rng.choice(walk))
-    # the knoll's slopes round the forecourt
-    for (x, y) in T.knoll:
-        if T.free(x, y, UP) and T.m.ground.get(T.p(x, y, UP)) not in (SLAB, SLAB2) and T.rng.random() < 0.12:
-            T.put(x, y, T.rng.choice(S.FLOWERS + S.STONES), UP, force=True)
 
 
 def _lights(T):
@@ -1088,6 +1120,3 @@ def _lights(T):
     banned = {T.w(x, y) for (x, y) in T.solid | T.rock | T.knoll | T.platform}
     doors = LI._door_ids()
     T.lamps = LI.light_paths(m, {T.w(x, y) for (x, y) in T.streets}, Z, LI.REACH_TOWN, banned=banned, doors=doors)
-    fx, fy, fw, fh = P.FORECOURT
-    court = {T.w(x, y) for x in range(fx, fx + fw) for y in range(fy, fy + fh) if (x, y) in T.knoll}
-    T.lamps += LI.light_paths(m, court, UP, LI.REACH_TOWN, banned=banned, doors=doors)
