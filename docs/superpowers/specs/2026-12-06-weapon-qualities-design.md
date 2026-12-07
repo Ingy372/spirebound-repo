@@ -147,7 +147,7 @@ The loot message for Fine and Masterwork is coloured, and a Masterwork drop is a
   keeps its quality and resets familiarity; one of each seen in the client.
 - Floor 1 only. Floor 2's weapons take the same rule from the same table when Floor 2 work resumes.
 
-## 10. Builder's notes (2026-12-06, QA5; the smaller calls are Q136)
+## 10. Builder's notes (2026-12-06, QA5; the smaller calls are Q137)
 
 - Masterwork sources in the build: the six named elites (`MASTERWORK_ELITES`), the Gate Hound, the Axe-Lord, the hidden
   beasts (`SpireTrophies`) and the Arbiter's one-of-a-kind monsters (`SpireArbiter.ones`). Grey Alpha and Bandit

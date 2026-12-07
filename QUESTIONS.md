@@ -8,6 +8,19 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q137. Weapon qualities: smaller calls I made while building them (2026-12-06)
+Building your qualities (QA5) needed a few more numbers. All are mine to change if you disagree:
+- **Grey Alpha and Bandit Captain do not give Masterwork.** They lead packs on solo grounds and come back every few minutes, so a single player could farm them. They give Fine like the other harder-ground monsters. Masterwork comes from the six named elites, the Gate Hound, the Axe-Lord, the hidden beasts and the Arbiter's one-of-a-kind monsters.
+- **An elite hunted far above its level gives no Masterwork** (more than 10 levels above its ground's top level), so nobody farms them safely.
+- **The pace model** assumes about 4 dangerous kills an hour of elite or group hunting. That gives one Masterwork for your class about every 40 hours, and the limit on bad luck at kill 320 (twice the average).
+- **Of the Poor-or-Average drops, 6 in 10 are Poor.** A rare named weapon is Masterwork 1 time in 5, otherwise Fine.
+- **Refine prices:** Poor to Average costs what tier 2 costs (3 rough shards, 1,000 gold); Average to Fine what tier 5 costs (3 flawless shards, 6,000 gold). **Salvage:** Poor 1 rough shard, Average 1 cut, Fine 1 flawless, Masterwork 2 flawless (after asking twice).
+- **The Arbiter's alarm** goes off at 3 Masterwork weapons for one character in a day, or 25 on the whole server.
+- **A brand-new Floor 2 weapon passes a maxed Masterwork Floor 1 weapon after about 3.5 hours** once it has its free field temper (on familiarity alone it never quite does). This is the "worth keeping an hour or two longer, no more" rule from the design.
+- **Recommendation:** keep all of these. I am building with them now.
+- Assumed until you answer: all as written.
+- Jay's answer:
+
 ### Q122. Should the rare roamers and named ground monsters be on the wiki? (2026-11-29)
 The wiki hides every monster that is never placed on the map by itself: the rare roamers (Pale Stag, Goldback Toad, Glasswing, Elder Sproutling, Frenzied Boar, Nest Queen) and some named monsters that appear through scripts (Bandit Lieutenant, Deadeye Sorrel, Ironpurse, The Paymaster, Hollowfang, Briar Mother, Drowned Warden, The Page-Thief). They aren't secrets in the secret system, but you asked me to hide anything that looks like one, and veterans may enjoy discovering them.
 - **Recommendation:** keep them hidden for launch (finding them is part of the fun; the Info Broker can sell where they roam later). Name any you want shown and I add them to the wiki's reveal list.
@@ -248,17 +261,6 @@ You asked for testers that play by themselves at no extra cost, all four classes
 - **Frames capped at 30** during a run, to keep the PC cool and quiet.
 - **A fresh start** only after the four beat the Axe-Lord; if they have not after 6 runs, that is the report's top problem.
 - **Jay's answer (2026-12-06):** "yes to all your calls"
-
-### Q136. Weapon qualities: smaller calls I made while building them (2026-12-06)
-Building your qualities (QA5) needed a few more numbers. All are mine to change if you disagree:
-- **Grey Alpha and Bandit Captain do not give Masterwork.** They lead packs on solo grounds and come back every few minutes, so a single player could farm them. They give Fine like the other harder-ground monsters. Masterwork comes from the six named elites, the Gate Hound, the Axe-Lord, the hidden beasts and the Arbiter's one-of-a-kind monsters.
-- **An elite hunted far above its level gives no Masterwork** (more than 10 levels above its ground's top level), so nobody farms them safely.
-- **The pace model** assumes about 4 dangerous kills an hour of elite or group hunting. That gives one Masterwork for your class about every 40 hours, and the limit on bad luck at kill 320 (twice the average).
-- **Of the Poor-or-Average drops, 6 in 10 are Poor.** A rare named weapon is Masterwork 1 time in 5, otherwise Fine.
-- **Refine prices:** Poor to Average costs what tier 2 costs (3 rough shards, 1,000 gold); Average to Fine what tier 5 costs (3 flawless shards, 6,000 gold). **Salvage:** Poor 1 rough shard, Average 1 cut, Fine 1 flawless, Masterwork 2 flawless (after asking twice).
-- **The Arbiter's alarm** goes off at 3 Masterwork weapons for one character in a day, or 25 on the whole server.
-- **A brand-new Floor 2 weapon passes a maxed Masterwork Floor 1 weapon after about 3.5 hours** once it has its free field temper (on familiarity alone it never quite does). This is the "worth keeping an hour or two longer, no more" rule from the design.
-- **Recommendation:** keep all of these. I am building with them now.
 
 ### Q135. Weapon qualities: the seven calls I made to finish your design (2026-12-06)
 You chose four qualities on weapons only: "i like the 4 categories oppose to 6 ... i dont want the game to hold your hand, i just want it to be balanced and fair." Design: `docs/superpowers/specs/2026-12-06-weapon-qualities-design.md`. My calls, each one yours to change:
