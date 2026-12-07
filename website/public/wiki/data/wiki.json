@@ -1,6 +1,6 @@
 {
  "version": {
-  "commit": "f8f61d58",
+  "commit": "c0fec575",
   "date": "2026-12-06",
   "built": "2026-12-06"
  },
@@ -463,6 +463,41 @@
    "title": "Dapple Fawn"
   },
   {
+   "name": "Deadeye Sorrel",
+   "type": "Monster",
+   "floor": 1,
+   "health": 900,
+   "experience": 380,
+   "hunting_levels": "",
+   "abilities": [
+    "Melee hit, 0-25 damage",
+    "Physical attack (40-95 damage), range 7"
+   ],
+   "elements": [],
+   "immunities": [],
+   "spawns": [],
+   "drops": [
+    {
+     "item": "gold coin",
+     "chance_percent": 100.0,
+     "max": 90
+    },
+    {
+     "item": "platinum coin",
+     "chance_percent": 60.0,
+     "max": 2
+    },
+    {
+     "item": "bolt",
+     "chance_percent": 100.0,
+     "max": 20
+    }
+   ],
+   "page": "wiki/monster-deadeye-sorrel.html",
+   "kind": "Monster",
+   "title": "Deadeye Sorrel"
+  },
+  {
    "name": "Ember Sprite",
    "type": "Monster",
    "floor": 1,
@@ -643,6 +678,44 @@
    "page": "wiki/monster-gate-hound.html",
    "kind": "Monster",
    "title": "Gate Hound"
+  },
+  {
+   "name": "Glasswing",
+   "type": "Monster",
+   "floor": 1,
+   "health": 1000,
+   "experience": 380,
+   "hunting_levels": "",
+   "abilities": [
+    "Melee hit, 0-35 damage",
+    "Energy attack (40-85 damage), range 4"
+   ],
+   "elements": [
+    "Energy +50% (resists)",
+    "Earth -10% (weak)"
+   ],
+   "immunities": [],
+   "spawns": [],
+   "drops": [
+    {
+     "item": "gold coin",
+     "chance_percent": 100.0,
+     "max": 90
+    },
+    {
+     "item": "platinum coin",
+     "chance_percent": 60.0,
+     "max": 2
+    },
+    {
+     "item": "mana potion",
+     "chance_percent": 60.0,
+     "max": 2
+    }
+   ],
+   "page": "wiki/monster-glasswing.html",
+   "kind": "Monster",
+   "title": "Glasswing"
   },
   {
    "name": "Granite Warden",
@@ -1771,6 +1844,45 @@
    "title": "Stonehorn Ram"
   },
   {
+   "name": "The Page-Thief",
+   "type": "Monster",
+   "floor": 1,
+   "health": 850,
+   "experience": 380,
+   "hunting_levels": "",
+   "abilities": [
+    "Melee hit, 0-20 damage",
+    "Earth attack (40-90 damage), range 4",
+    "Drunk, range 3"
+   ],
+   "elements": [
+    "Earth +30% (resists)",
+    "Fire -10% (weak)"
+   ],
+   "immunities": [],
+   "spawns": [],
+   "drops": [
+    {
+     "item": "gold coin",
+     "chance_percent": 100.0,
+     "max": 90
+    },
+    {
+     "item": "platinum coin",
+     "chance_percent": 60.0,
+     "max": 2
+    },
+    {
+     "item": "sling herb",
+     "chance_percent": 100.0,
+     "max": 2
+    }
+   ],
+   "page": "wiki/monster-the-page-thief.html",
+   "kind": "Monster",
+   "title": "The Page-Thief"
+  },
+  {
    "name": "Thistle Hen",
    "type": "Monster",
    "floor": 1,
@@ -2254,6 +2366,10 @@
     {
      "monster": "Bandit Crossbowman",
      "chance_percent": 30.0
+    },
+    {
+     "monster": "Deadeye Sorrel",
+     "chance_percent": 100.0
     }
    ],
    "sold_by": [
@@ -3259,6 +3375,10 @@
      "chance_percent": 90.0
     },
     {
+     "monster": "Deadeye Sorrel",
+     "chance_percent": 100.0
+    },
+    {
      "monster": "Field Rat",
      "chance_percent": 70.0
     },
@@ -3268,6 +3388,10 @@
     },
     {
      "monster": "Gate Hound",
+     "chance_percent": 100.0
+    },
+    {
+     "monster": "Glasswing",
      "chance_percent": 100.0
     },
     {
@@ -3340,6 +3464,10 @@
     },
     {
      "monster": "Stonehorn Ram",
+     "chance_percent": 100.0
+    },
+    {
+     "monster": "The Page-Thief",
      "chance_percent": 100.0
     },
     {
@@ -4384,6 +4512,10 @@
      "chance_percent": 6.0
     },
     {
+     "monster": "Glasswing",
+     "chance_percent": 60.0
+    },
+    {
      "monster": "Prism Shardling",
      "chance_percent": 30.0
     },
@@ -4727,8 +4859,16 @@
      "chance_percent": 30.0
     },
     {
+     "monster": "Deadeye Sorrel",
+     "chance_percent": 60.0
+    },
+    {
      "monster": "Gate Hound",
      "chance_percent": 100.0
+    },
+    {
+     "monster": "Glasswing",
+     "chance_percent": 60.0
     },
     {
      "monster": "Granite Warden",
@@ -4777,6 +4917,10 @@
     {
      "monster": "Stonehorn Ram",
      "chance_percent": 30.0
+    },
+    {
+     "monster": "The Page-Thief",
+     "chance_percent": 60.0
     }
    ],
    "sold_by": [],
@@ -5192,6 +5336,10 @@
     {
      "monster": "Sproutling",
      "chance_percent": 14.0
+    },
+    {
+     "monster": "The Page-Thief",
+     "chance_percent": 100.0
     }
    ],
    "sold_by": [],
@@ -6429,7 +6577,16 @@
    "job": "the keeper of Hearthgate's records",
    "where": "Hearthgate",
    "greeting": "",
-   "quests": [],
+   "quests": [
+    "The First Climb (1 of 8): The Missing Names",
+    "The First Climb (2 of 8): The Quartermaster's Trail",
+    "The First Climb (3 of 8): Bread for the Climb",
+    "The First Climb (4 of 8): The One Who Turned Back",
+    "The First Climb (5 of 8): The Pay Chest",
+    "The First Climb (6 of 8): The Watch That Never Ended",
+    "The First Climb (7 of 8): The Rearguard",
+    "The First Climb (8 of 8): The Last Page"
+   ],
    "sells": [],
    "buys": [],
    "page": "wiki/npc-archivist-maren.html",
@@ -6647,7 +6804,9 @@
     "Tempered in the Field",
     "The Lost Patrol",
     "The Last of the Patrol",
-    "Wasp Nest"
+    "Wasp Nest",
+    "Outfit: Crested Helm",
+    "Outfit: Knight's Mantle"
    ],
    "sells": [],
    "buys": [],
@@ -6722,7 +6881,9 @@
    "greeting": "Corwin. I fish the river and the marsh. Ask me about a quest, report when you have finished, or where to hunt.",
    "quests": [
     "Snapper Season",
-    "The Old Sluice"
+    "The Old Sluice",
+    "Outfit: Antler Crown",
+    "Outfit: Owl Companion"
    ],
    "sells": [],
    "buys": [],
@@ -7272,7 +7433,9 @@
     "Pelts for the Hall",
     "Quarry Watch",
     "The Alpha",
-    "Shard Hunt"
+    "Shard Hunt",
+    "Outfit: Hawk-Feather Hood",
+    "Outfit: Huntsman's Horn"
    ],
    "sells": [],
    "buys": [],
@@ -8013,7 +8176,9 @@
    "where": "Hearthgate",
    "greeting": "",
    "quests": [
-    "The Builders' Stones"
+    "The Builders' Stones",
+    "Outfit: Orbiting Runestones",
+    "Outfit: Floating Grimoire"
    ],
    "sells": [],
    "buys": [],
@@ -8550,6 +8715,377 @@
    "page": "wiki/quest-flour-for-the-gate.html",
    "kind": "Quest",
    "title": "Flour for the Gate"
+  },
+  {
+   "name": "Outfit: Crested Helm",
+   "giver": "Captain Dorrow",
+   "floor": 1,
+   "requirements": [
+    "level 14"
+   ],
+   "target": "Moonhowl",
+   "count": 1,
+   "steps": [
+    "Talk to Captain Dorrow and accept: Every watch captain before me earned a crested helm on one beast: the great wolf the trappers call Moonhowl, leader of the Wolf Copse packs. Bring it down and the helm is yours. Will you?",
+    "Defeat Moonhowl, the great wolf that leads the packs in Wolf Copse (west of Hearthgate, across the river): 0 of 1.",
+    "Return to Captain Dorrow and say 'report'."
+   ],
+   "rewards": [
+    "6,000 experience",
+    "the the Crested Helm outfit addon"
+   ],
+   "page": "wiki/quest-outfit-crested-helm.html",
+   "kind": "Quest",
+   "title": "Outfit: Crested Helm"
+  },
+  {
+   "name": "Outfit: Knight's Mantle",
+   "giver": "Captain Dorrow",
+   "floor": 1,
+   "requirements": [
+    "level 24",
+    "finish Outfit: Crested Helm first"
+   ],
+   "target": "Granite Warden",
+   "count": 1,
+   "steps": [
+    "Talk to Captain Dorrow and accept: The mantle is for those who have held a line against stone itself. In the Old Quarry a Granite Warden still guards the ruins. Break it, and the knight's mantle is yours. Will you?",
+    "Break the Granite Warden that guards the Old Quarry (north of Hearthgate, off the Pass Road): 0 of 1.",
+    "Return to Captain Dorrow and say 'report'."
+   ],
+   "rewards": [
+    "12,000 experience",
+    "the the Knight's Mantle outfit addon"
+   ],
+   "page": "wiki/quest-outfit-knights-mantle.html",
+   "kind": "Quest",
+   "title": "Outfit: Knight's Mantle"
+  },
+  {
+   "name": "Outfit: Hawk-Feather Hood",
+   "giver": "Hunter Brannoch",
+   "floor": 1,
+   "requirements": [
+    "level 14"
+   ],
+   "target": "Blackthorn",
+   "count": 1,
+   "steps": [
+    "Talk to Hunter Brannoch and accept: A ranger's hood carries the feathers of a hunt worth telling. Here's one: Blackthorn, the oldest snapping thorn in Thornsnap Hollow. Cut it down and I'll stitch you a hawk-feather hood. Will you?",
+    "Cut down Blackthorn, the oldest thornsnap in Thornsnap Hollow (north-west of Hearthgate): 0 of 1.",
+    "Return to Hunter Brannoch and say 'report'."
+   ],
+   "rewards": [
+    "6,000 experience",
+    "the the Hawk-Feather Hood outfit addon"
+   ],
+   "page": "wiki/quest-outfit-hawk-feather-hood.html",
+   "kind": "Quest",
+   "title": "Outfit: Hawk-Feather Hood"
+  },
+  {
+   "name": "Outfit: Huntsman's Horn",
+   "giver": "Hunter Brannoch",
+   "floor": 1,
+   "requirements": [
+    "level 20",
+    "finish Outfit: Hawk-Feather Hood first"
+   ],
+   "target": "Deadeye Sorrel",
+   "count": 1,
+   "steps": [
+    "Talk to Hunter Brannoch and accept: A crossbow ace leads the bandits on Smugglers' Ridge. They call her Deadeye Sorrel, and she only shows herself once her crew starts falling. Drop fifteen of her crossbowmen, then outshoot her, and the huntsman's horn of the Hall is yours. Will you?",
+    "Drop 15 Bandit Crossbowmen on Smugglers' Ridge (far north-east of Hearthgate) until Deadeye Sorrel comes out, then outshoot her: 0 of 1.",
+    "Return to Hunter Brannoch and say 'report'."
+   ],
+   "rewards": [
+    "12,000 experience",
+    "the the Huntsman's Horn outfit addon"
+   ],
+   "page": "wiki/quest-outfit-huntsmans-horn.html",
+   "kind": "Quest",
+   "title": "Outfit: Huntsman's Horn"
+  },
+  {
+   "name": "Outfit: Orbiting Runestones",
+   "giver": "Vesper",
+   "floor": 1,
+   "requirements": [
+    "level 17"
+   ],
+   "target": "Prism Shardling",
+   "count": 1,
+   "steps": [
+    "Talk to Vesper and accept: The builders' stones answer to light. In the Shard Fields lives a prism shardling, grown huge on the tower's light. Shatter it and bring me its heart: I'll set its pieces circling you. Will you?",
+    "Shatter the Prism Shardling in the Shard Fields (south-east of Hearthgate): 0 of 1.",
+    "Return to Vesper and say 'report'."
+   ],
+   "rewards": [
+    "7,000 experience",
+    "the the Orbiting Runestones outfit addon"
+   ],
+   "page": "wiki/quest-outfit-orbiting-runestones.html",
+   "kind": "Quest",
+   "title": "Outfit: Orbiting Runestones"
+  },
+  {
+   "name": "Outfit: Floating Grimoire",
+   "giver": "Vesper",
+   "floor": 1,
+   "requirements": [
+    "level 22",
+    "finish Outfit: Orbiting Runestones first"
+   ],
+   "target": "The Page-Thief",
+   "count": 1,
+   "steps": [
+    "Talk to Vesper and accept: One hexer on the Bandit Road carries a stolen book of the builders. The others call her the Page-Thief, and she hides behind them until they start to fall. Bring down fifteen hexers, then take the book from her, and I'll bind it for you. Will you?",
+    "Bring down 15 Hedge Hexers on the Bandit Road (north-east of Hearthgate) until the Page-Thief comes out, then take the book from her: 0 of 1.",
+    "Return to Vesper and say 'report'."
+   ],
+   "rewards": [
+    "12,000 experience",
+    "the the Floating Grimoire outfit addon"
+   ],
+   "page": "wiki/quest-outfit-floating-grimoire.html",
+   "kind": "Quest",
+   "title": "Outfit: Floating Grimoire"
+  },
+  {
+   "name": "Outfit: Antler Crown",
+   "giver": "Fisher Corwin",
+   "floor": 1,
+   "requirements": [
+    "level 14"
+   ],
+   "target": "Mossback Snapper",
+   "count": 1,
+   "steps": [
+    "Talk to Fisher Corwin and accept: The marsh folk crown a healer who frees the reeds. An old mossback snapper has choked Reedmarsh for years. Free the marsh of it and I'll weave you the antler crown. Will you?",
+    "Free Reedmarsh of the old Mossback Snapper (west of Hearthgate): 0 of 1.",
+    "Return to Fisher Corwin and say 'report'."
+   ],
+   "rewards": [
+    "6,000 experience",
+    "the the Antler Crown outfit addon"
+   ],
+   "page": "wiki/quest-outfit-antler-crown.html",
+   "kind": "Quest",
+   "title": "Outfit: Antler Crown"
+  },
+  {
+   "name": "Outfit: Owl Companion",
+   "giver": "Fisher Corwin",
+   "floor": 1,
+   "requirements": [
+    "level 19",
+    "finish Outfit: Antler Crown first"
+   ],
+   "target": "Glasswing",
+   "count": 1,
+   "steps": [
+    "Talk to Fisher Corwin and accept: The owls left the Shard Fields when the oldest shardling woke. Glasswing, the trappers call it, and it only stirs when its brood is thinned. Calm fifteen shardlings, then calm Glasswing itself, and one owl will come back to you, and stay. Will you?",
+    "Calm 15 Field Shardlings in the Shard Fields (south-east of Hearthgate) until Glasswing stirs, then calm it: 0 of 1.",
+    "Return to Fisher Corwin and say 'report'."
+   ],
+   "rewards": [
+    "11,000 experience",
+    "the the Owl Companion outfit addon"
+   ],
+   "page": "wiki/quest-outfit-owl-companion.html",
+   "kind": "Quest",
+   "title": "Outfit: Owl Companion"
+  },
+  {
+   "name": "The First Climb (1 of 8): The Missing Names",
+   "giver": "Archivist Maren",
+   "floor": 1,
+   "requirements": [
+    "level 4"
+   ],
+   "target": null,
+   "count": 2,
+   "steps": [
+    "Talk to Archivist Maren and accept: Everyone in Hearthgate came here to win the Summit Wish. But we were not the first. A company called the First Climb built this town's oldest walls, went up the stair, and never came down. Their names were on the Monument once; someone chiselled the top rows off, and nobody will say who. Help me prove they were real? Start by reading those scraped rows, right here on the Monument.",
+    "Read the scraped top rows of the Monument in Hearthgate's plaza (use the Monument, beside Archivist Maren).",
+    "Find the First Climb's supply mark on Hearthgate's oldest wall, beside the north gate where Captain Dorrow stands (use the marked stone).",
+    "Return to Archivist Maren at the Monument in Hearthgate's plaza and say 'report'."
+   ],
+   "rewards": [
+    "800 experience",
+    "150 gold"
+   ],
+   "page": "wiki/quest-the-first-climb-1-of-8-the-missing-names.html",
+   "kind": "Quest",
+   "title": "The First Climb (1 of 8): The Missing Names"
+  },
+  {
+   "name": "The First Climb (2 of 8): The Quartermaster's Trail",
+   "giver": "Archivist Maren",
+   "floor": 1,
+   "requirements": [
+    "level 8",
+    "finish The First Climb (1 of 8): The Missing Names first"
+   ],
+   "target": null,
+   "count": 1,
+   "steps": [
+    "Talk to Archivist Maren and accept: The First Climb's quartermaster left a supply stone at every camp they used. Three should still stand in the training grounds: the Ratwarren (west gate), Toad Pond (east gate) and the Sproutling Glade (south gate). Read all three for me?",
+    "Read the First Climb's supply stones in the Ratwarren (west of town), Toad Pond (east) and the Sproutling Glade (south): 3 in all.",
+    "Return to Archivist Maren at the Monument in Hearthgate's plaza and say 'report'."
+   ],
+   "rewards": [
+    "2,400 experience",
+    "400 gold"
+   ],
+   "page": "wiki/quest-the-first-climb-2-of-8-the-quartermasters-trail.html",
+   "kind": "Quest",
+   "title": "The First Climb (2 of 8): The Quartermaster's Trail"
+  },
+  {
+   "name": "The First Climb (3 of 8): Bread for the Climb",
+   "giver": "Archivist Maren",
+   "floor": 1,
+   "requirements": [
+    "level 12",
+    "finish The First Climb (2 of 8): The Quartermaster&#x27;s Trail first"
+   ],
+   "target": null,
+   "count": 4,
+   "steps": [
+    "Talk to Archivist Maren and accept: The tally says the Millcross mill baked for the First Climb, and \"the miller's girl keeps the book\". That girl was Miller Agna's grandmother. Go and ask Agna about the first climb?",
+    "Ask Miller Agna at the mill in Millcross, far to the west, about the first climb (say 'climb').",
+    "Find the old flour store on the mill road in Thornsnap Hollow (north-west of Hearthgate) and open the flour bin where the ledger was kept.",
+    "Thornsnaps burst out of the flour bin. Defeat them: 3 in all.",
+    "Open the flour bin in Thornsnap Hollow again and take the ledger.",
+    "Return to Archivist Maren at the Monument in Hearthgate's plaza and say 'report'."
+   ],
+   "rewards": [
+    "5,000 experience",
+    "600 gold"
+   ],
+   "page": "wiki/quest-the-first-climb-3-of-8-bread-for-the-climb.html",
+   "kind": "Quest",
+   "title": "The First Climb (3 of 8): Bread for the Climb"
+  },
+  {
+   "name": "The First Climb (4 of 8): The One Who Turned Back",
+   "giver": "Archivist Maren",
+   "floor": 1,
+   "requirements": [
+    "level 15",
+    "finish The First Climb (3 of 8): Bread for the Climb first"
+   ],
+   "target": null,
+   "count": 2,
+   "steps": [
+    "Talk to Archivist Maren and accept: Brother Tam, the First Climb's healer, came down alone, and the marsh folk buried him in Reedmarsh, across the river south-west of town. Find his grave. Miller Agna sent this wreath of wheat for him, if you want to lay it there. Will you go?",
+    "Find Brother Tam's grave in Reedmarsh (south-west of Hearthgate, across the river) and use it.",
+    "Choose: take Tam's pendant to Archivist Maren for the archive (use the grave again), or leave it with him and lay Agna's wheat wreath (use the wreath on the grave).",
+    "Return to Archivist Maren at the Monument in Hearthgate's plaza and say 'report'."
+   ],
+   "rewards": [
+    "6,000 experience",
+    "800 gold"
+   ],
+   "page": "wiki/quest-the-first-climb-4-of-8-the-one-who-turned-back.html",
+   "kind": "Quest",
+   "title": "The First Climb (4 of 8): The One Who Turned Back"
+  },
+  {
+   "name": "The First Climb (5 of 8): The Pay Chest",
+   "giver": "Archivist Maren",
+   "floor": 1,
+   "requirements": [
+    "level 19",
+    "finish The First Climb (4 of 8): The One Who Turned Back first"
+   ],
+   "target": null,
+   "count": 1,
+   "steps": [
+    "Talk to Archivist Maren and accept: Ione Castellan kept the First Climb's record, and the bandits on the Bandit Road (east, then north of town) pass her pages around: their captains carry them. Captain Dorrow's lost patrol was following the same trail. The captains never ride alone, so take friends. Bring me two pages?",
+    "Defeat Bandit Captains on the Bandit Road (north-east of Hearthgate, a group ground) and take the pages of Ione's record they carry: 2 in all.",
+    "Return to Archivist Maren at the Monument in Hearthgate's plaza and say 'report'."
+   ],
+   "rewards": [
+    "9,000 experience",
+    "1,500 gold"
+   ],
+   "page": "wiki/quest-the-first-climb-5-of-8-the-pay-chest.html",
+   "kind": "Quest",
+   "title": "The First Climb (5 of 8): The Pay Chest"
+  },
+  {
+   "name": "The First Climb (6 of 8): The Watch That Never Ended",
+   "giver": "Archivist Maren",
+   "floor": 1,
+   "requirements": [
+    "level 24",
+    "finish The First Climb (5 of 8): The Pay Chest first"
+   ],
+   "target": null,
+   "count": 2,
+   "steps": [
+    "Talk to Archivist Maren and accept: The First Climb quarried the stair's stone in the Old Quarry and kept watch from the Old Watchtower, and the Ruin Guards there still stand at their posts. Read their standing order, carved in the Old Quarry, then their watch log in the Old Watchtower's keep?",
+    "In the Old Quarry (north of Hearthgate, off the Pass Road), read the garrison's standing order, carved on a stone beside the four oath stones just outside the quarry's gate (use it).",
+    "In the Old Watchtower (far north-west, up the Watch Road from Millcross), reach the keep at its heart and read the watch log on the captain's table.",
+    "Return to Archivist Maren at the Monument in Hearthgate's plaza and say 'report'."
+   ],
+   "rewards": [
+    "12,000 experience",
+    "2,000 gold"
+   ],
+   "page": "wiki/quest-the-first-climb-6-of-8-the-watch-that-never-ended.html",
+   "kind": "Quest",
+   "title": "The First Climb (6 of 8): The Watch That Never Ended"
+  },
+  {
+   "name": "The First Climb (7 of 8): The Rearguard",
+   "giver": "Archivist Maren",
+   "floor": 1,
+   "requirements": [
+    "level 28",
+    "finish The First Climb (6 of 8): The Watch That Never Ended first"
+   ],
+   "target": null,
+   "count": 1,
+   "steps": [
+    "Talk to Archivist Maren and accept: Captain Aldric Vane's field desk stands at the foot of the labyrinth, past the Gate Hound's Pass. Its drawer is locked, and the lock was made for the same key that opens the Axe-Lord's hall. Make the Stair Key and read what's in the drawer?",
+    "Find Aldric Vane's field desk at the foot of the labyrinth, past the Gate Hound's Pass, and open it with the Stair Key (the Stair Key quest in your log says how to make it).",
+    "Return to Archivist Maren at the Monument in Hearthgate's plaza and say 'report'."
+   ],
+   "rewards": [
+    "15,000 experience",
+    "2,500 gold"
+   ],
+   "page": "wiki/quest-the-first-climb-7-of-8-the-rearguard.html",
+   "kind": "Quest",
+   "title": "The First Climb (7 of 8): The Rearguard"
+  },
+  {
+   "name": "The First Climb (8 of 8): The Last Page",
+   "giver": "Archivist Maren",
+   "floor": 1,
+   "requirements": [
+    "level 30",
+    "finish The First Climb (7 of 8): The Rearguard first"
+   ],
+   "target": null,
+   "count": 1,
+   "steps": [
+    "Talk to Archivist Maren and accept: The Axe-Lord of the Stair is Aldric Vane, the First Climb's rearguard. Defeat him at the top of the labyrinth, with a party, and bring me whatever he carries. This is the end of their trail on our floor. Will you?",
+    "Defeat the Axe-Lord of the Stair at the top of the labyrinth (a party fight). The last page of Ione's record is on him.",
+    "Return to Archivist Maren at the Monument in Hearthgate's plaza and say 'report'."
+   ],
+   "rewards": [
+    "20,000 experience",
+    "the choice of a Floor 1 perk (see floor perks)",
+    "3,000 gold",
+    "the title \"Heir to the First Climb\""
+   ],
+   "page": "wiki/quest-the-first-climb-8-of-8-the-last-page.html",
+   "kind": "Quest",
+   "title": "The First Climb (8 of 8): The Last Page"
   },
   {
    "vocation": "Vanguard",
@@ -11808,6 +12344,714 @@
    "page": "wiki/mech-weapon-qualities.html",
    "kind": "Mechanic",
    "title": "Weapon qualities"
+  },
+  {
+   "tiers": 5,
+   "damage_per_tier": 0.04,
+   "base_bonus": 0.1,
+   "awakening": 0.1,
+   "familiarity_levels": 10,
+   "damage_per_familiarity_level": 0.015,
+   "familiarity_resets_on_new_owner": true,
+   "tier_cost": {
+    "1": {
+     "shards": 3,
+     "grade": "rough",
+     "gold": 500
+    },
+    "2": {
+     "shards": 3,
+     "grade": "rough",
+     "gold": 1000
+    },
+    "3": {
+     "shards": 3,
+     "grade": "cut",
+     "gold": 2000
+    },
+    "4": {
+     "shards": 3,
+     "grade": "cut",
+     "gold": 3500
+    },
+    "5": {
+     "shards": 3,
+     "grade": "flawless",
+     "gold": 6000
+    }
+   },
+   "tier_level": {
+    "3": 20,
+    "4": 25,
+    "5": 30
+   },
+   "retune_gold": 1500,
+   "reforge_gold": 1000,
+   "replacement_gold": 2000,
+   "class_weapon_level": 10,
+   "page": "wiki/mech-gear.html",
+   "kind": "Mechanic",
+   "title": "Gear: tiers, shards and familiarity"
+  },
+  {
+   "paths": {
+    "Vanguard": [
+     "Bulwark",
+     "Reaver"
+    ],
+    "Ranger": [
+     "Marksman",
+     "Huntwarden"
+    ],
+    "Arcanist": [
+     "Emberwright",
+     "Stormbinder"
+    ],
+    "Mystic": [
+     "Wildcaller",
+     "Lifebinder"
+    ]
+   },
+   "floor1_perks": [
+    "Thick Skin",
+    "Light Step"
+   ],
+   "page": "wiki/mech-style.html",
+   "kind": "Mechanic",
+   "title": "Mastery, paths and styles"
+  },
+  {
+   "favour": {
+    "per_day_percent": 2,
+    "max_percent": 25,
+    "drain_per_player_minute_percent": 0.1
+   },
+   "moods": [
+    "Calm",
+    "Stirring",
+    "Restless",
+    "Wrathful"
+   ],
+   "arc_stages": [
+    10,
+    30,
+    55,
+    80
+   ],
+   "standing": {
+    "helped": 2,
+    "defended": 3,
+    "hunted": 5,
+    "breach": 5,
+    "petition": 3,
+    "preyed": -5,
+    "deserted": -2
+   },
+   "standing_titles": [
+    "Honoured by the Arbiter",
+    "Trusted of the Arbiter",
+    "Marked by the Arbiter"
+   ],
+   "protected_below_level": 20,
+   "opt_out_from_level": 10,
+   "petitions_per_day": 3,
+   "moments_per_day": 3,
+   "traits": [
+    "Swift",
+    "Stoneskin",
+    "Venomous",
+    "Leeching",
+    "Howling",
+    "Gilded"
+   ],
+   "page": "wiki/mech-arbiter.html",
+   "kind": "Mechanic",
+   "title": "The Arbiter"
+  },
+  {
+   "max_level": 100,
+   "meal_minutes": 30,
+   "dishes": [
+    "Grilled Minnow",
+    "Seared Meat",
+    "Smoked Perch",
+    "Boar Roast",
+    "Roast Truffle",
+    "Baked Turtle Egg",
+    "Carp Steak",
+    "Honey-Glazed Ham",
+    "Hunter's Roast",
+    "Herb-Crusted Perch",
+    "Truffle Omelette",
+    "Bramble Tart",
+    "Whiskers Pie"
+   ],
+   "page": "wiki/mech-cooking.html",
+   "kind": "Mechanic",
+   "title": "Cooking"
+  },
+  {
+   "bite_window_seconds": 3,
+   "catches": [
+    {
+     "name": "Hearth Minnow",
+     "weight": 50
+    },
+    {
+     "name": "River Perch",
+     "weight": 25
+    },
+    {
+     "name": "Silver Carp",
+     "weight": 12
+    },
+    {
+     "name": "Mudskipper",
+     "weight": 6
+    },
+    {
+     "name": "Golden Trout",
+     "weight": 4
+    },
+    {
+     "name": "Moonscale Eel",
+     "weight": 4
+    },
+    {
+     "name": "Old Whiskers",
+     "weight": 0.3
+    },
+    {
+     "name": "a sunken purse",
+     "weight": 1
+    },
+    {
+     "name": "a white pearl",
+     "weight": 1
+    },
+    {
+     "name": "a message in a bottle",
+     "weight": 1
+    },
+    {
+     "name": "old boots",
+     "weight": 8
+    }
+   ],
+   "page": "wiki/mech-fishing.html",
+   "kind": "Mechanic",
+   "title": "Fishing"
+  },
+  {
+   "recipes": [
+    {
+     "npc": "Fletcher Tamsin",
+     "makes": "sniper arrows",
+     "count": 50,
+     "fee": 60
+    },
+    {
+     "npc": "Fletcher Tamsin",
+     "makes": "piercing bolts",
+     "count": 50,
+     "fee": 80
+    },
+    {
+     "npc": "Alchemist Ivo",
+     "makes": "strong health potions",
+     "count": 5,
+     "fee": 250
+    },
+    {
+     "npc": "Alchemist Ivo",
+     "makes": "strong mana potions",
+     "count": 5,
+     "fee": 230
+    },
+    {
+     "npc": "Runewright Mael",
+     "makes": "blank runes",
+     "count": 20,
+     "fee": 50
+    },
+    {
+     "npc": "Tailor Quill",
+     "makes": "hunter hat",
+     "count": 1,
+     "fee": 1000
+    },
+    {
+     "npc": "Tailor Quill",
+     "makes": "hunter cloak",
+     "count": 1,
+     "fee": 2000
+    }
+   ],
+   "page": "wiki/mech-crafting.html",
+   "kind": "Mechanic",
+   "title": "Crafting orders"
+  },
+  {
+   "price": 150,
+   "cast_seconds": 3,
+   "fight_lock_seconds": 10,
+   "destinations": [
+    "The Ratwarren",
+    "Toad Pond",
+    "Sproutling Glade",
+    "Waspgrass Fields",
+    "Boar Meadow",
+    "Burrow Hills",
+    "Wolf Copse",
+    "Reedmarsh",
+    "The Bramble Run",
+    "Thornsnap Hollow",
+    "Shard Fields",
+    "Smugglers' Ridge",
+    "The Bandit Road",
+    "The Fallen Bastion",
+    "The Old Quarry",
+    "The Old Watchtower"
+   ],
+   "page": "wiki/mech-waycrystals.html",
+   "kind": "Mechanic",
+   "title": "Waycrystals"
+  },
+  {
+   "share_range_tiles": 30,
+   "split": "even between members in the fight",
+   "page": "wiki/mech-parties.html",
+   "kind": "Mechanic",
+   "title": "Parties and group hunting"
+  },
+  {
+   "taskmaster": "Taskmaster Rhen",
+   "repeat_hours": 20,
+   "tasks": [
+    {
+     "monster": "Field Rat",
+     "count": 75,
+     "gold": 30,
+     "points": 1
+    },
+    {
+     "monster": "Hopper Toad",
+     "count": 75,
+     "gold": 40,
+     "points": 1
+    },
+    {
+     "monster": "Sproutling",
+     "count": 75,
+     "gold": 50,
+     "points": 1
+    },
+    {
+     "monster": "Meadow Wasp",
+     "count": 75,
+     "gold": 50,
+     "points": 1
+    },
+    {
+     "monster": "Meadow Wolf",
+     "count": 65,
+     "gold": 70,
+     "points": 1
+    },
+    {
+     "monster": "Bristle Boar",
+     "count": 65,
+     "gold": 100,
+     "points": 1
+    },
+    {
+     "monster": "Field Shardling",
+     "count": 65,
+     "gold": 130,
+     "points": 2
+    },
+    {
+     "monster": "Burrow Mole",
+     "count": 55,
+     "gold": 150,
+     "points": 1
+    },
+    {
+     "monster": "Thornsnap",
+     "count": 60,
+     "gold": 130,
+     "points": 1
+    },
+    {
+     "monster": "Reed Snapper",
+     "count": 55,
+     "gold": 220,
+     "points": 1
+    },
+    {
+     "monster": "Road Bandit",
+     "count": 60,
+     "gold": 490,
+     "points": 2
+    },
+    {
+     "monster": "Hedge Hexer",
+     "count": 50,
+     "gold": 330,
+     "points": 2
+    },
+    {
+     "monster": "Bandit Crossbowman",
+     "count": 50,
+     "gold": 350,
+     "points": 2
+    },
+    {
+     "monster": "Ruin Archer",
+     "count": 50,
+     "gold": 550,
+     "points": 2
+    },
+    {
+     "monster": "Grey Alpha",
+     "count": 20,
+     "gold": 160,
+     "points": 2
+    },
+    {
+     "monster": "Ruin Sentinel",
+     "count": 55,
+     "gold": 490,
+     "points": 2
+    },
+    {
+     "monster": "Bandit Captain",
+     "count": 50,
+     "gold": 590,
+     "points": 2
+    },
+    {
+     "monster": "Stairwarden",
+     "count": 20,
+     "gold": 320,
+     "points": 2
+    },
+    {
+     "monster": "Stonehorn Ram",
+     "count": 50,
+     "gold": 990,
+     "points": 2
+    }
+   ],
+   "shop": [
+    {
+     "reward": "a temple teleport scroll",
+     "points": 3
+    },
+    {
+     "reward": "10 strong health potions",
+     "points": 2
+    },
+    {
+     "reward": "one hour of Hunting Focus (+20% experience)",
+     "points": 5
+    },
+    {
+     "reward": "the title Seasoned Hunter",
+     "points": 25
+    }
+   ],
+   "page": "wiki/mech-tasks.html",
+   "kind": "Mechanic",
+   "title": "Hunting tasks"
+  },
+  {
+   "streak_gold_per_day": 100,
+   "streak_top_day": 7,
+   "streak_top_reward": {
+    "gold": 1000,
+    "potions": 5
+   },
+   "lucky_climber": {
+    "min_level": 8,
+    "gold_per_level": 20,
+    "max": 5000
+   },
+   "season_path_goals": [
+    "Defeat 300 monsters",
+    "Land 25 sword-skill combos",
+    "Catch 5 fish",
+    "Defeat 3,000 monsters",
+    "Defeat 3 bosses",
+    "Finish 2 hunting tasks",
+    "Discover a secret"
+   ],
+   "season_path_tier_points": 100,
+   "page": "wiki/mech-daily.html",
+   "kind": "Mechanic",
+   "title": "Daily and weekly rewards"
+  },
+  {
+   "chapters": [
+    "Arrival",
+    "The Climber's Trade",
+    "Through the Pass",
+    "Under the Keep",
+    "The Season's Climb"
+   ],
+   "titles": [
+    "Chronicler",
+    "Seasoned Chronicler",
+    "Elder Chronicler",
+    "Grand Chronicler"
+   ],
+   "page": "wiki/mech-chronicle.html",
+   "kind": "Mechanic",
+   "title": "The Spire Chronicle and seasons"
+  },
+  {
+   "projects": [
+    {
+     "name": "The River Bridge",
+     "title": "Bridgewright",
+     "done": "The broken bridge south of the Fisher's Huts is rebuilt: a short way across the river to the marsh side."
+    },
+    {
+     "name": "The Road Lanterns",
+     "title": "Lamplighter",
+     "done": "The lamp posts on the road to Millcross are lit."
+    },
+    {
+     "name": "The Stair Camp",
+     "title": "Campmaster",
+     "done": "The Stair Camp stands at the foot of the labyrinth: a fire to cook on, a healer's shrine and a supply crate."
+    },
+    {
+     "name": "The Watchtower Gate",
+     "title": "Stairwright",
+     "done": "The fallen north gate of the Old Watchtower's keep is cleared: a second way into the keep."
+    },
+    {
+     "name": "The Monument Garden",
+     "title": "Gardener",
+     "done": "Flower beds and benches round the Monument, and a plaque with every giver's name."
+    }
+   ],
+   "min_size_gold": 20000,
+   "daily_cap_share": 0.25,
+   "page": "wiki/mech-town-works.html",
+   "kind": "Mechanic",
+   "title": "Town Works"
+  },
+  {
+   "features": [
+    {
+     "ground": "starter_west",
+     "name": "The Ratcatcher's Bell"
+    },
+    {
+     "ground": "starter_east",
+     "name": "The night lilies"
+    },
+    {
+     "ground": "starter_south",
+     "name": "Seedlings"
+    },
+    {
+     "ground": "wasp_fields",
+     "name": "The wasp nests"
+    },
+    {
+     "ground": "boar_meadow",
+     "name": "Truffles"
+    },
+    {
+     "ground": "burrow_hills",
+     "name": "The mole tunnels"
+    },
+    {
+     "ground": "wolf_copse",
+     "name": "The Howling Stone"
+    },
+    {
+     "ground": "reed_marsh",
+     "name": "The tide"
+    },
+    {
+     "ground": "thornsnap_hollow",
+     "name": "The vine walls"
+    },
+    {
+     "ground": "shard_fields",
+     "name": "The chimes"
+    },
+    {
+     "ground": "bandit_road",
+     "name": "The wanted poster"
+    },
+    {
+     "ground": "old_quarry",
+     "name": "The lift"
+    },
+    {
+     "ground": "apex_watchtower",
+     "name": "The signal fire"
+    },
+    {
+     "ground": "bramble_run",
+     "name": "Bramble berries"
+    },
+    {
+     "ground": "smugglers_ridge",
+     "name": "The contraband stashes"
+    },
+    {
+     "ground": "fallen_bastion",
+     "name": "The old ballista"
+    }
+   ],
+   "crowd": {
+    "busy_from": 5,
+    "packed_from": 8
+   },
+   "page": "wiki/mech-ground-features.html",
+   "kind": "Mechanic",
+   "title": "Ground features"
+  },
+  {
+   "interval_hours": 3,
+   "events": [
+    "Frenzy",
+    "Incursion",
+    "Fishing Frenzy",
+    "Wandering Champion"
+   ],
+   "weekend": [
+    "Double Experience",
+    "Double Loot",
+    "Double Skill Training",
+    "Double Fishing Luck",
+    "Rapid Respawn"
+   ],
+   "boosted_creature_xp_percent": 50,
+   "page": "wiki/mech-world-events.html",
+   "kind": "Mechanic",
+   "title": "World events, Beacons and the Arena"
+  },
+  {
+   "roamer_every_minutes": [
+    25,
+    45
+   ],
+   "roamer_stays_minutes": 15,
+   "dig_spots": 24,
+   "rumour_hours": 20,
+   "chest_daily_hours": 20,
+   "page": "wiki/mech-finds.html",
+   "kind": "Mechanic",
+   "title": "Discoveries, treasure and rare finds"
+  },
+  {
+   "vault": "account-wide gold at any banker",
+   "page": "wiki/mech-bank.html",
+   "kind": "Mechanic",
+   "title": "The bank and the account vault"
+  },
+  {
+   "grades_floor1": {
+    "small": {
+     "buy": 7000,
+     "rent": 1000
+    },
+    "medium": {
+     "buy": 14000,
+     "rent": 2000
+    },
+    "big": {
+     "buy": 28000,
+     "rent": 3500
+    },
+    "mansion": {
+     "buy": 140000,
+     "rent": 10500
+    },
+    "grand_mansion": {
+     "buy": 260000,
+     "rent": 17500
+    }
+   },
+   "portal_move_fees_floor1": [
+    550,
+    1700,
+    6700,
+    17900,
+    33500
+   ],
+   "fortune_license_floor1": 17900,
+   "head_start_minutes": 60,
+   "page": "wiki/mech-housing.html",
+   "kind": "Mechanic",
+   "title": "The housing ladder and house features"
+  },
+  {
+   "fine_per_level": 1000,
+   "min_player_bounty": 1000,
+   "tower_bounty": {
+    "min_level": 50,
+    "per_level": 100,
+    "max": 50000
+   },
+   "page": "wiki/mech-bounties.html",
+   "kind": "Mechanic",
+   "title": "Bounties and guild wars"
+  },
+  {
+   "commands": [
+    "<code>!upgrade</code>",
+    "<code>!style</code>",
+    "<code>!hunt</code>",
+    "<code>!guide</code>",
+    "<code>!spells</code>",
+    "<code>!rules</code>",
+    "<code>!taskshop</code>",
+    "<code>!top</code>",
+    "<code>!memorial</code>",
+    "<code>!beacon</code>",
+    "<code>!ledger</code>",
+    "<code>!petition</code>",
+    "<code>!path</code>",
+    "<code>!chronicle</code>",
+    "<code>!trophies</code>",
+    "<code>!openhouse</code>",
+    "<code>!manor</code>",
+    "<code>!house</code>",
+    "<code>!tour</code>",
+    "<code>!rent</code>",
+    "<code>!portal</code>",
+    "<code>!private</code>",
+    "<code>!pvp</code>",
+    "<code>!lfg</code>",
+    "<code>!language</code>",
+    "<code>!arena join</code>",
+    "<code>!siege join</code>",
+    "<code>!report</code>",
+    "<code>!summon</code>",
+    "<code>!dice</code>",
+    "<code>!fortune</code>",
+    "<code>!mannequin</code>",
+    "<code>!cooking</code>",
+    "<code>!pond</code>",
+    "<code>!answer</code>",
+    "<code>!warroom</code>",
+    "<code>!journal</code>",
+    "<code>!finds</code>",
+    "<code>!finds anonymous</code>",
+    "<code>!aura</code>",
+    "<code>!title</code>"
+   ],
+   "page": "wiki/commands.html",
+   "kind": "List",
+   "title": "Player commands"
   }
  ]
 }

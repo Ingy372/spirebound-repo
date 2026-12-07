@@ -33,6 +33,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "maps"))
 
 import lua_data as L  # noqa: E402
+import wiki_systems  # noqa: E402
 import floor1_plan as P  # noqa: E402
 from floors import FLOORS  # noqa: E402
 
@@ -85,10 +86,17 @@ def plural(n, word, many=None):
 
 def version() -> dict:
     def git(*a):
-        try:
-            return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True, timeout=20).stdout.strip()
-        except OSError:
-            return ""
+        for where in (ROOT, os.environ.get("SPIRE_WIN_REPO")):
+            if not where or not Path(where, ".git").exists():
+                continue
+            try:
+                out = subprocess.run(["git", "-c", f"safe.directory={Path(where).as_posix()}", *a], cwd=where,
+                                     capture_output=True, text=True, timeout=20).stdout.strip()
+            except OSError:
+                out = ""
+            if out:
+                return out
+        return ""
     return {"commit": git("rev-parse", "--short", "HEAD") or "unknown",
             "date": git("log", "-1", "--format=%cs") or datetime.date.today().isoformat(),
             "built": datetime.date.today().isoformat()}
@@ -123,7 +131,8 @@ def low(xs) -> set:
 def read_items_xml() -> dict:
     """id -> {name, plural, article, attrs{}} from the server's items.xml (if found) + our renames."""
     cands = [os.environ.get("SPIRE_ITEMS_XML", ""), ROOT / "server" / "build" / "data" / "items" / "items.xml",
-             ROOT / "server" / "data" / "items" / "items.xml", ROOT / ".local" / "scratch" / "ref" / "items.xml"]
+             ROOT / "server" / "data" / "items" / "items.xml", ROOT / ".local" / "scratch" / "ref" / "items.xml",
+             ROOT / ".build" / "server" / "data" / "items" / "items.xml"]
     path = next((Path(c) for c in cands if c and Path(c).is_file()), None)
     items = {}
     if path:
@@ -372,12 +381,15 @@ class Wiki:
         npcs = read_npcs()
         qt = lua_table("quests.lua", "SpireQuests = ")
         quest_list = [q for q in L.array(qt.get("list") if isinstance(qt, dict) else []) if isinstance(q, dict) and isinstance(q.get("name"), str)]
+        known = {q.get("id") for q in quest_list}
+        quest_list += [q for q in wiki_systems.extra_quests() if q.get("id") not in known]
         sp = lua_table("spells.lua", "SpireSpells.list =", {"A": 1, "M": 2, "R": 3, "V": 4})
         # what the game says openly (released NPCs' words, quest texts, spells): a name it mentions is not a secret,
         # unless it is listed as one; this keeps quest NPCs, bounty targets and summons on the wiki
         public = [n["greet"] + " " + n["job"] for n in npcs.values() if n["floor"] in self.released]
         public += [" ".join(str(q.get(k, "")) for k in ("giver", "target", "offer", "step", "report"))
-                   for q in quest_list if num(q.get("floor"), 1) in self.released]
+                   for q in quest_list if num(q.get("floor"), 1) in self.released
+                   and q["name"].lower() not in low(f["quests"]) and not self.looks_secret(q["name"], q.get("offer"), q.get("step"))]
         public += [str(s.get("monster", "")) for s in L.array(sp) if isinstance(s, dict)]
         self.public_text = " ".join(public).lower()
         spawns = read_spawns(DATA / "world" / "spirebound-monster.xml", "monster")
@@ -575,7 +587,10 @@ class Wiki:
     def creature_img(self, outfit):
         look = outfit.get("lookType") if isinstance(outfit, dict) else None
         name = self.art.get(look)
-        return f'<img class="portrait" src="img/stand_{name}.png" alt="">' if name else ""
+        if name:
+            return f'<img class="portrait" src="img/stand_{name}.png" alt="">'
+        f = creature_file(outfit)
+        return f'<img class="portrait" src="wiki/img/{f}" alt="">' if f in CREATURES else ""
 
     # ---- pages
     def add(self, fname, title, body, kind, record=None, words=""):
@@ -776,6 +791,8 @@ class Wiki:
             rew = []
             if num(r.get("exp")):
                 rew.append(f"{r['exp']:,} experience")
+            if q.get("kind") == "chapter" and q.get("chapter") == max((x.get("chapter", 0) for x in self.quests.values()), default=0):
+                rew.append('the choice of a Floor 1 perk (see <a href="wiki/mech-style.html">floor perks</a>)')
             if num(r.get("gold")):
                 rew.append(f"{r['gold']:,} gold")
             if isinstance(r.get("title"), str):
@@ -797,14 +814,18 @@ class Wiki:
             if q.get("requiresWeapon"):
                 req.append("a Spirebound weapon below tier 2")
             count = num(q.get("count"), 1)
-            step = q.get("step") if isinstance(q.get("step"), str) else ""
-            step = step.replace("%d of %d", f"0 of {count}").replace("(%d of %d)", "")
-            steps = [s for s in [f"Talk to {self.link_npc(q['giver'])} and accept: <i>{e(self.scrub(q.get('offer', '')))}</i>" if q.get("giver") else "",
-                                 e(self.scrub(step)), e(self.scrub(q.get("report", "")))] if s]
-            target = f"<p><b>Target:</b> {count} x {self.link_monster(q['target'])}</p>" if isinstance(q.get("target"), str) else ""
+            if isinstance(q.get("steps"), list) and q["steps"]:
+                middle = [re.sub(r"%d of (\d+)", r"\1 in all", s) for s in q["steps"] if isinstance(s, str)]
+            else:
+                step = q.get("step") if isinstance(q.get("step"), str) else ""
+                middle = [step.replace("%d of %d", f"0 of {count}").replace("(%d of %d)", "")]
+            steps = [s for s in [f"Talk to {self.link_npc(q['giver'])} and accept: <i>{e(self.scrub(q.get('offer', '')))}</i>" if q.get("giver") else ""]
+                     + [e(self.scrub(s)) for s in middle] + [e(self.scrub(q.get("report", "")))] if s]
+            target = (f"<p><b>Target:</b> {count} x {self.link_monster(q['target'])}</p>"
+                      if isinstance(q.get("target"), str) and q.get("kind") != "chapter" else "")
             box = self.infobox(q["name"], [("Floor", f'<a href="wiki/floor-1.html">Floor {q.get("floor", 1)}</a>'),
                                            ("Given by", self.link_npc(q.get("giver", "")) if q.get("giver") else ""),
-                                           ("Kind", "Side quest" if q.get("side") else "Escort" if q.get("kind") == "escort" else "Quest")])
+                                           ("Kind", QUEST_KIND.get(q.get("kind")) or ("Side quest" if q.get("side") else "Quest"))])
             body = (box + "<h2>Requirements</h2>" + ("<ul>" + "".join(f"<li>{x}</li>" for x in req) + "</ul>" if req else "<p>None.</p>")
                     + target + "<h2>Steps</h2><ol>" + "".join(f"<li>{s}</li>" for s in steps) + "</ol>"
                     + "<h2>Rewards</h2>" + ("<ul>" + "".join(f"<li>{x}</li>" for x in rew) + "</ul>" if rew else "<p>None listed.</p>"))
@@ -814,7 +835,8 @@ class Wiki:
             self.add(f"quest-{slug(q['name'])}.html", q["name"], body, "Quest", rec, f"{q.get('giver', '')} {q.get('target', '')}")
             rows.append([self.link_quest(qid), self.link_npc(q.get("giver", "")) if q.get("giver") else "",
                          f"{q['minLevel']}+" if num(q.get("minLevel")) else ""])
-        self.add("quests.html", "Quests", "<p>Every quest shows its next step in the client's quest log too.</p>"
+        self.add("quests.html", "Quests", "<p>Every quest shows its next step in the client's quest log too. "
+                 "Floor 1's story is <b>The First Climb</b>, eight chapters from Archivist Maren at the Monument.</p>"
                  + self.table(["Quest", "Given by", "Level"], rows), "List")
 
     def spell_unlock(self, s, voc):
@@ -963,11 +985,16 @@ class Wiki:
                  + self.table(["Mode", "Extra experience", "Extra loot", "When you die", "Dying deletes the character"], modes),
                  "Mechanic", {"modes": [dict(zip(["mode", "extra_experience", "extra_loot", "death", "deletes_character"], r)) for r in modes],
                               "move_down_only": True}, "Normal Hardcore Death Game")
+        dg_share = round(num(lua_num("deathgame.lua", r"at least (\d+)% of max health", 15)))
+        dg_window = round(num(lua_num("deathgame.lua", r"in the last (\d+) s", 60)))
         self.add("mech-death.html", "Death",
                  f"<p>When you die you lose some experience and may drop items, like in classic Tibia.</p><ul>"
                  f"<li><b>Normal</b> characters below <b>level {free}</b> lose nothing when they die.</li>"
                  f"<li><b>Hardcore</b> characters lose {loss.get(2, 1.5):g} times the normal amount.</li>"
-                 "<li><b>Death Game</b> characters are deleted when they die. Their names go on the Memorial.</li></ul>"
+                 "<li><b>Death Game</b> characters are deleted when they die. Their names go on the Memorial "
+                 "(<code>!memorial</code>). Only a fair death counts: if another player (not your party, guild or IP) did "
+                 f"{dg_share}% of your health in damage in the last {dg_window} seconds, or dragged the monster onto you, "
+                 "you are not deleted.</li></ul>"
                  '<p>See <a href="wiki/mech-difficulty.html">difficulty modes</a>.</p>', "Mechanic",
                  {"free_death_below_level": free, "hardcore_loss_multiplier": loss.get(2), "death_game": "character deleted"})
         pv = lambda pat, default=None: lua_num("pvp.lua", pat, default)  # noqa: E731
@@ -1016,11 +1043,15 @@ class Wiki:
                  "Mechanic", {"room_cap": cap, "credit_window_seconds": window, "repeat_lockout_hours": round(num(lock) / 3600)},
                  "boss labyrinth monument")
         self.build_qualities()
-        self.add("mechanics.html", "Mechanics", "<ul>" + "".join(
-            f'<li><a href="wiki/{f}">{t}</a></li>' for f, t in [("mech-difficulty.html", "Difficulty modes"), ("mech-death.html", "Death"),
-                                                               ("mech-pvp.html", "PvP, cursors and safe zones"),
-                                                               ("mech-floor-unlocks.html", "Floor unlocks"), ("mech-cavebot.html", "The cavebot"),
-                                                               ("mech-weapon-qualities.html", "Weapon qualities")]) + "</ul>", "List")
+        groups = collections.OrderedDict()
+        for grp, f, t in [("Your character", "mech-difficulty.html", "Difficulty modes"), ("Your character", "mech-death.html", "Death"),
+                          ("Your character", "mech-weapon-qualities.html", "Weapon qualities"),
+                          ("Fighting", "mech-pvp.html", "PvP, cursors and safe zones"), ("Fighting", "mech-cavebot.html", "The cavebot"),
+                          ("The Spire", "mech-floor-unlocks.html", "Floor unlocks")] + wiki_systems.Pages(self).build_all():
+            groups.setdefault(grp, []).append((f, t))
+        self.add("mechanics.html", "Mechanics", "".join(
+            f"<h2>{e(g)}</h2><ul>" + "".join(f'<li><a href="wiki/{f}">{e(t)}</a></li>' for f, t in sorted(items, key=lambda x: x[1])) + "</ul>"
+            for g, items in groups.items()) + '<p>Every chat command: <a href="wiki/commands.html">player commands</a>.</p>', "List")
 
     def build_qualities(self):
         """QA5: each class weapon's four strengths and where each quality drops. The drop pace and the limit on bad
@@ -1099,7 +1130,8 @@ class Wiki:
                     ("quests.html", "Quests", f"{counts['Quest']} quests"),
                     ("spells.html", "Spells", "four vocations"),
                     ("houses.html", "Houses", f"{len(self.houses)} houses"),
-                    ("mechanics.html", "Mechanics", "how things work")])
+                    ("mechanics.html", "Mechanics", "how things work"),
+                    ("commands.html", "Commands", "every ! command")])
                 + '</div><h2>Every page, A to Z</h2><noscript><p>Search needs JavaScript; this list has every page.</p></noscript>'
                 '<ul id="wiki-all" class="wiki-all">'
                 + "".join(f'<li data-k="{e(s["k"])}"><a href="{e(s["u"])}">{e(s["t"])}</a> <span class="k">{e(s["k"])}</span></li>'
@@ -1108,6 +1140,82 @@ class Wiki:
 
 
 ICONS: set = set()
+CREATURES: set = set()
+QUEST_KIND = {"chapter": "Story chapter", "outfit": "Outfit quest", "escort": "Escort", "collect": "Collection",
+              "deliver": "Delivery", "key": "Key quest", "oath": "Group quest"}
+
+
+def creature_file(outfit) -> str:
+    """The file name of a borrowed look's picture: c<look>[_head_body_legs_feet].png"""
+    if not isinstance(outfit, dict) or not isinstance(outfit.get("lookType"), int):
+        return ""
+    cols = [outfit.get(k) for k in ("lookHead", "lookBody", "lookLegs", "lookFeet")]
+    tail = "_" + "_".join(str(c) for c in cols) if all(isinstance(c, int) for c in cols) and any(cols) else ""
+    return f"c{outfit['lookType']}{tail}.png"
+
+
+def render_creatures(outfits, out: Path) -> set:
+    """W1b(b): monsters and NPCs on a borrowed Tibia look get its standing picture (facing you), drawn from the client's
+    files on Jay's PC into the git-ignored wiki/img/. Without the client files: whatever pictures are already there."""
+    out.mkdir(parents=True, exist_ok=True)
+    have = {p.name for p in out.glob("c*.png")}
+    want = {creature_file(o): o for o in outfits if creature_file(o)}
+    todo = {f: o for f, o in want.items() if f not in have}
+    if not todo:
+        return have
+    try:
+        import spriteview
+        import art_refs
+        if not spriteview.THINGS.is_dir():
+            return have
+        sprites = spriteview.Sprites()
+        looks = {}
+        data = next(spriteview.THINGS.glob("appearances-*.dat")).read_bytes()
+        needed = {o["lookType"] for o in todo.values()}
+        for num_, _wt, v in spriteview.fields(data):
+            if num_ != 2:
+                continue
+            oid, first = None, None
+            for n2, _w2, v2 in spriteview.fields(v):
+                if n2 == 1:
+                    oid = v2
+                elif n2 == 2 and first is None:
+                    for n3, _w3, v3 in spriteview.fields(v2):
+                        if n3 == 3:
+                            info, spr = {}, []
+                            for n4, w4, v4 in spriteview.fields(v3):
+                                if n4 == 5:
+                                    spr += spriteview.packed(v4) if w4 == 2 else [v4]
+                                elif w4 == 0:
+                                    info[n4] = v4
+                            first = (info, spr)
+            if oid in needed and first:
+                looks[oid] = first
+    except Exception as ex:  # noqa: BLE001  no client files or no Pillow: keep the pictures already drawn
+        print(f"wiki: no creature pictures drawn ({ex.__class__.__name__})")
+        return have
+    for f, o in todo.items():
+        got = looks.get(o["lookType"])
+        if not got:
+            continue
+        info, spr = got
+        width, layers = info.get(1, 1), info.get(4, 1)
+        idx = (min(2, width - 1)) * layers                  # standing, facing south (towards you), base look
+        if idx >= len(spr):
+            continue
+        im = sprites.get(spr[idx])
+        if im is None:
+            continue
+        im = im.convert("RGBA")
+        cols = [o.get(k) for k in ("lookHead", "lookBody", "lookLegs", "lookFeet")]
+        if layers > 1 and all(isinstance(c, int) for c in cols) and idx + 1 < len(spr):
+            try:
+                im = art_refs.tint(im, sprites.get(spr[idx + 1]), cols)
+            except Exception:  # noqa: BLE001  no numpy: the grey look
+                pass
+        im.crop(im.getbbox() or (0, 0, im.width, im.height)).save(out / f)
+        have.add(f)
+    return have
 
 
 def render_icons(ids, out: Path) -> set:
@@ -1115,11 +1223,11 @@ def render_icons(ids, out: Path) -> set:
     try:
         import spriteview
         if not spriteview.THINGS.is_dir():
-            return set()
+            return {int(p.stem[1:]) for p in out.glob("i*.png") if p.stem[1:].isdigit()}
         items, sprites = spriteview.load_items(), spriteview.Sprites()
-    except Exception as ex:  # noqa: BLE001  no client files or no Pillow: the wiki works without pictures
-        print(f"wiki: no item pictures ({ex.__class__.__name__})")
-        return set()
+    except Exception as ex:  # noqa: BLE001  no client files or no Pillow: the pictures already drawn, if any
+        print(f"wiki: no item pictures drawn ({ex.__class__.__name__})")
+        return {int(p.stem[1:]) for p in out.glob("i*.png") if p.stem[1:].isdigit()}
     out.mkdir(parents=True, exist_ok=True)
     done = set()
     for iid in ids:
@@ -1195,9 +1303,11 @@ def frame(w: Wiki, fname: str, title: str, body: str, kind: str) -> str:
 
 
 def build(out: Path) -> Wiki:
-    global ICONS
+    global ICONS, CREATURES
     w = Wiki()
     ICONS = render_icons(sorted(w.item_use), out / "img")
+    CREATURES = render_creatures([m.get("outfit") for m in w.monsters.values() if not w.art.get((m.get("outfit") or {}).get("lookType"))]
+                                 + [n["outfit"] for n in w.npcs.values() if not w.art.get(n["outfit"].get("lookType"))], out / "img")
     w.build_monsters()
     w.build_items()
     w.build_npcs()
@@ -1238,13 +1348,14 @@ def check(out: Path, w: Wiki) -> list:
             for href in re.findall(r'(?:href|src)="([^"#?]+)', text):
                 if href.startswith(("http:", "https:", "mailto:")):
                     problems.append(f"{f.name}: outside link {href}")
-                elif not (site / href).exists() and not href.startswith(("img/", "wiki/img/")):
+                elif not (site / href).exists() and not href.startswith(("img/", "wiki/img/")) and href not in wiki_systems.LIVE_PAGES:
                     if not (PUBLIC / href).exists():
                         problems.append(f"{f.name}: broken link {href}")
         plain = re.sub(r"<[^>]+>", " ", html.unescape(text))
         for x, pat in pats:
             if pat.search(plain):
                 problems.append(f"{f.name}: secret or hidden name '{x}' appears")
+    problems += wiki_systems.coverage_problems({f.name for f in out.glob("*.html")})
     return problems
 
 
@@ -1262,6 +1373,9 @@ def main() -> int:
     if "--check" in sys.argv:
         with tempfile.TemporaryDirectory() as d:
             out = Path(d) / "wiki"
+            if (PUBLIC / "wiki" / "img").is_dir():
+                import shutil
+                shutil.copytree(PUBLIC / "wiki" / "img", out / "img")
             w = build(out)
             report(w)
             problems = check(out, w)

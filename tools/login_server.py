@@ -438,6 +438,8 @@ def site_file(path):
     path = path.split("?", 1)[0]
     if path == "/":
         path = "/index.html"
+    if path in ("/wiki", "/wiki/"):            # the wiki's front page (its pages use <base href="../">, right from both)
+        path = "/wiki/index.html"
     m = PAGE_NAME.match(path)
     if not m:
         return None
@@ -723,6 +725,11 @@ def selftest():
             assert site_file(bad) is None, bad
         assert site_file("/") and site_file("/rules.html")[1].startswith("text/html") and site_file("/style.css")[1] == "text/css"
         assert site_file("/img/walk_wolf.png")[1] == "image/png" and site_file("/img/../style.css") is None
+        if (PUBLIC_DIR / "wiki" / "index.html").is_file():  # the wiki's bare address shows its front page, not JSON
+            for bare in ("/wiki", "/wiki/", "/wiki?q=rat", "/wiki/index.html"):
+                got = site_file(bare)
+                assert got and got[1].startswith("text/html") and b"Spirebound Wiki" in got[0], bare
+            assert site_file("/wikix") is None and site_file("/wiki/../config.lua") is None
         assert 'href="style.css"' in signup_page() and "Create your account" in signup_page(), "sign-up wears the website's look"
     finally:
         sql = real

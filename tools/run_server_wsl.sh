@@ -28,6 +28,11 @@ if ! "${MY[@]}" -N -e "SHOW TABLES LIKE 'server_config'" | grep -q server_config
 # The test accounts are NOT re-created here any more (roadmap R4): run windows\Make-Test-Accounts.bat when needed.
 # First start on a fresh database only: make them once so the PC has a way in.
 if [[ "$("${MY[@]}" -N -e "SELECT COUNT(*) FROM accounts")" == "0" ]]; then bash tools/dev_accounts_wsl.sh "$SB"; fi
+# The player wiki (roadmap W1b(c)): rebuilt from this copy's game files at every start, so it always matches the game.
+# Item and creature pictures come from the client files on Windows (drawn by `python tools/gen_wiki.py` there, kept in
+# the git-ignored website/public/wiki/img/ and copied here by the rsync above). A failed build keeps the last wiki.
+SPIRE_WIN_REPO="$WIN_REPO" python3 tools/gen_wiki.py >/dev/null 2>&1 && echo "Wiki rebuilt from the game's files." \
+  || echo "Wiki rebuild failed: the last built wiki is served (run python tools/gen_wiki.py --check to see why)."
 pkill -f login_server.py 2>/dev/null || true
 python3 tools/login_server.py 8080 &
 LOGIN_PID=$!

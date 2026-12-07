@@ -49,7 +49,13 @@ area, floor, mechanic), drops everything secret or unreleased, cross-links the r
 writes the pages. `python tools/gen_wiki.py --check` builds into a temporary folder and fails if a link is broken,
 a page is missing its version line, or a secret name appears anywhere in the output.
 
-Re-run it after every patch (it is fast and needs no server).
+The systems' pages (gear, the Arbiter, cooking, fishing, housing, every player command and the rest) are built by
+`tools/wiki_systems.py`. Its `COVERAGE` list names the page that covers each file in `lib/spirebound/`, and `NOT_FOR_WIKI`
+says why the others stay off (secrets, sealed floors, server internals); `--check` fails when a lib file is in neither,
+so a new system cannot be forgotten. A number it can no longer find in the game's files stops the build (`Missing`).
+
+The server rebuilds the wiki at every start (`tools/run_server_wsl.sh`); run it by hand after a patch too (it is fast
+and needs no server). The login service shows the front page at `/wiki` and `/wiki/`.
 
 ## 3. Page types
 
