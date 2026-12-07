@@ -24,6 +24,19 @@ SpireTest.add("review B4-1: the three barracks weapons hit alike, and harder wit
 	b:remove()
 end)
 
+SpireTest.add("RV4: Floor 2's sword, axe and warhammer hit alike, starting where a maxed Floor 1 weapon ends", function()
+	local b = Game.createItem(2853, 1, HERE)
+	local f1max = SpireGear.def("f1_vanguard_sword").attack + SpireGearData.MAX_TIER * SpireGearData.MELEE_ATTACK_PER_TIER
+	for _, id in ipairs({ "f2_vanguard_main", "f2_vanguard_axe", "f2_vanguard_drop" }) do
+		local w = SpireGear.make(b, id)
+		SpireTest.eq(w:getAttribute(ITEM_ATTRIBUTE_ATTACK), f1max, id .. " attack at tier 0")
+		SpireTest.eq(w:getAttribute(ITEM_ATTRIBUTE_DEFENSE), SpireGear.def(id).defense, id .. " defence")
+		SpireGear.setState(w, { tier = 2 })
+		SpireTest.eq(w:getAttribute(ITEM_ATTRIBUTE_ATTACK), f1max + 2 * SpireGearData.MELEE_ATTACK_PER_TIER, id .. " attack at tier 2")
+	end
+	b:remove()
+end)
+
 SpireTest.add("review B4-1: no Floor 1 shop sells a weapon that out-damages the tier-0 barracks weapon of its class", function()
 	local barracks = SpireGear.def("f1_vanguard_sword").attack
 	local p = io.popen("ls data-spirebound/npc/*.lua 2>/dev/null")

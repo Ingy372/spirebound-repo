@@ -4,6 +4,9 @@ Ticked tasks moved out of `ROADMAP.md` so each session reads less. Same phase he
 
 ---
 
+## Step 3 — The milestone: a real party clears Floor 1 (2026-12-07)
+- [x] **RV4 Floor 2 melee weapons get their own attack** (cut from review fix B4-1; Floor 2 is paused): the Hornbreaker Axe is built on a plain axe (attack 12) and the Mesa Warhammer on a mace (16) against the Highland Edge's 24. Add a Floor 2 entry to `MELEE_STATS` in `tools/gen_gear.py` when Floor 2 work resumes. *(Done 2026-12-07: `MELEE_STATS[2] = (25, 19)`: the Highland Edge, Hornbreaker Axe and Mesa Warhammer start at attack 25, defence 19, +1 attack per tier; `balance.py --check` passes; an in-game test makes all three through `SpireGear.make` and checks the attack at tier 0 and 2.)*
+
 ## Step 5 — Floor 2 is a real place (2026-12-07)
 - [x] **MR1 Floors 2-10: the field boss's seal can be walked around** (map review M1, fixed on Floor 1 only because Floor 2+ is paused): in `maps/layout_floor.py` the corridor from the Pass to the maze is open ground. Wall it as Floor 1 does and add each floor to `m.seals` (the check in `wilds.check_seals`). Done when: `tools/mapgen.py` passes the seal check on every built floor. *(Done 2026-12-07: the lane is walled with stone on every built floor (2-10) and each floor's Pass is in `m.seals`, walked from that floor's own temple; the map build passes the seal check on all ten, and knocking one wall piece out makes it fail. Rendered on Floor 2.)*
 

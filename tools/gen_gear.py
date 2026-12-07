@@ -83,7 +83,10 @@ WEAPONS = [
 # 2026-11-26; Claude's call, Jay can veto: QUESTIONS.md). floor: (attack at tier 0, defence); +1 attack per tier.
 # Floors without an entry keep their base item's numbers.
 MELEE_FAMILIES = ("sword", "axe", "club")
-MELEE_STATS = {1: (20, 15)}
+# Floor 2 (RV4, 2026-12-07; Claude's call, Jay can veto): attack 25 = a maxed Floor 1 weapon's (20 + 5 tiers), so the
+# ceiling rule still holds in real hits: the power number above already puts a fresh Floor 2 weapon at about 92.5% of
+# a maxed Floor 1 one, and equal attack keeps it there. Defence 19 keeps Floor 1's 3 : 4 to attack (18.75, rounded).
+MELEE_STATS = {1: (20, 15), 2: (25, 19)}
 MELEE_ATTACK_PER_TIER = 1
 # The Ranger's spear (QA17) carries its own attack the same way: a plain spear's 25 (an arrow's too), +1 per tier.
 SPEAR_STATS = {1: (25, 0)}
