@@ -79,3 +79,11 @@ Jay judges the result: a sheet beside Tibia's and the walk loops on plain grey, 
 Jay: "once we have these details nailed down, i want to start working on the premium shop and some of the special
 effects players can purchase." The shop's outfits and effects are built with the same pipeline, so the finish above
 must be right first.
+
+## Correction (2026-12-06, later the same day)
+
+Jay rejected the rebuild that followed this review: "The original design of what we had is still stronger than what is being made. It was more detailed even if the color scale wasn't exact. The color on them might be closer but it's lost a lot of detail."
+He is right. Sections A1 (Tibia's size) and A2 (three or four flat tones) were the wrong prescription: shrinking the
+figures and flattening their shading removed the detail that made the originals good. They are withdrawn. What
+stands: A5 (a real walk, on the original designs with standing frames unchanged) and hand finishing of faces with
+the pixel workbench on top of the originals. The measurements above are information, not targets.
