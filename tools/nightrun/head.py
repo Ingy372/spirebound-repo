@@ -33,6 +33,8 @@ ARROWS = (3447, 3446, 3448)
 SHARDS_PER_TIER = 3
 TIER_GRADE = {1: "rough", 2: "rough", 3: "cut", 4: "cut", 5: "flawless"}
 TIER_GOLD = {1: 500, 2: 1000, 3: 2000, 4: 3500, 5: 6000}
+# what a thing costs in town (the dearer shop where two sell it: Quartermaster Bryn, Fletcher Tamsin)
+PRICE = {"health potion": 50, "mana potion": 56, "ham": 8, "arrow": 2}
 STALL_SECONDS = 1800      # design 14.3: 30 minutes of play without level or quest progress
 COUNTERS = ("died", "kills", "potions", "manaPots")
 FOOD_IDS = {3577, 3578, 3582, 3585, 3586, 3587, 3588, 3589, 3590, 3591, 3592, 3593, 3595, 3600, 3601, 3606, 3607, 3725}
@@ -318,20 +320,34 @@ class Tester:
         return None
 
     def wants(self, money):
-        """What it still needs from town, within the money it has (potions, food, arrows)."""
+        """What it still needs from town, within the money it has, shared out as a player would: food first (without it
+        nobody heals between fights), a few health potions, arrows (at most two fifths of the money), then the rest on
+        potions. (Pre-check 2026-12-07: wanting 300 arrows at an assumed 3 gold each spent all 660 gold on arrows and
+        left none for potions.)"""
         st, want = self.st, SUPPLY[self.cls]
-        each = {"health potion": 50, "mana potion": 56, "ham": 8, "arrow": 3}   # the dearest shop's prices (Bryn)
-        # food first (without it nobody heals between fights: the Ranger sat at 6% health for minutes), then arrows
-        need = [["ham", want[2] - sum(n for i, n in st.get("bagIds", []) if i in FOOD_IDS)], ["arrow", want[3] - count(st, ARROWS)],
-                ["health potion", want[0] - count(st, HP_POTIONS)], ["mana potion", want[1] - count(st, MANA_POTIONS)]]
-        out, budget = [], max(0, money - min(100, money // 5))   # a poor player still buys food and a few potions
-        for n, k in need:
-            cap = budget if budget >= 500 or "potion" in n else budget // 2   # poor: food and arrows leave room for a potion
-            k = min(k, cap // each[n])
+        each = PRICE
+        need = {"ham": want[2] - sum(n for i, n in st.get("bagIds", []) if i in FOOD_IDS),
+                "health potion": want[0] - count(st, HP_POTIONS), "mana potion": want[1] - count(st, MANA_POTIONS),
+                "arrow": want[3] - count(st, ARROWS)}
+        budget = max(0, money - min(100, money // 5))   # a poor player still buys food and a few potions
+        plan = {}
+
+        def take(name, k, cap=None):
+            nonlocal budget
+            room = budget if cap is None else min(budget, cap)
+            k = min(k, need[name] - plan.get(name, 0), room // each[name])
             if k > 0:
-                out.append([n, k])
-                budget -= k * each[n]
-        return out
+                plan[name] = plan.get(name, 0) + k
+                budget -= k * each[name]
+
+        take("ham", need["ham"], cap=max(3 * each["ham"], budget * 15 // 100))
+        take("health potion", 5)
+        take("arrow", need["arrow"], cap=budget * 40 // 100)
+        if want[1] >= 20:                                # a caster lives on mana: its potions before more health ones
+            take("mana potion", need["mana potion"], cap=budget * 70 // 100)
+        take("health potion", need["health potion"])
+        take("mana potion", need["mana potion"])
+        return [[n, k] for n, k in plan.items() if k > 0]
 
     def town_due(self):
         """A town trip now? Not again within 20 minutes for supplies it could not afford last time."""
@@ -378,28 +394,16 @@ class Tester:
                 if mm:
                     funds = int(mm.group(1).replace(",", ""))
             self.funds = funds
-        want = SUPPLY[self.cls]
-        st = self.st
-        buys = {"Innkeeper Roan": [["ham", want[2] - sum(n for i, n in st.get("bagIds", []) if i in FOOD_IDS)]],
-                "Fletcher Tamsin": [["arrow", want[3] - count(st, ARROWS)]],
-                "Alchemist Ivo": [["health potion", want[0] - count(st, HP_POTIONS)], ["mana potion", want[1] - count(st, MANA_POTIONS)]]}
-        budget = max(0, funds - min(100, funds // 5))
-        for npc, items in buys.items():
-            items = [[n, k] for n, k in items if k > 0]
-            each = {"health potion": 50, "mana potion": 56, "ham": 8, "arrow": 3}
-            fit = []
-            for n, k in items:
-                k = min(k, budget // each[n])
-                budget -= k * each[n]
-                if k > 0:
-                    fit.append([n, k])
-            if not fit:
+        plan = self.wants(funds + coins(self.st))          # the shops take coins from the bank as well
+        for npc, sells in (("Innkeeper Roan", ("ham",)), ("Fletcher Tamsin", ("arrow",)),
+                           ("Alchemist Ivo", ("health potion", "mana potion"))):
+            buy = [[n, k] for n, k in plan if n in sells]
+            if not buy:
                 continue
             pos = npc_named(npc)
             if pos:
                 self.to_npc(pos, f"to {npc}")
-                self.play([{"do": "trade", "buy": self.wants(budget + sum(k * each[n] for n, k in fit) + 100),
-                            "sell": ["empty potion flask"] if "Alchemist" in npc else []},
+                self.play([{"do": "trade", "buy": buy, "sell": ["empty potion flask"] if "Alchemist" in npc else []},
                            {"do": "wait", "seconds": 1}], f"buy at {npc}")
         end = self.st
         self.wd.town_trip(self, start_gold, funds, end)
