@@ -1,0 +1,17 @@
+{
+ "name": "lc1c_vanguard_walk",
+ "about": "Live check (2026-12-07): the Vanguard's approved walk in the real client, nothing open on screen; long straight walks so frames can be grabbed mid-stride.",
+ "character": "Pilot Vanguard",
+ "timeout": 150,
+ "noSpells": true,
+ "steps": [
+  {"do": "jump", "to": [1250, 1060, 7], "note": "open meadow for the walk"},
+  {"do": "wait", "seconds": 6},
+  {"do": "shot", "name": "lc1c_stand"},
+  {"do": "walk", "to": [1258, 1060, 7], "fight": false, "timeout": 25},
+  {"do": "walk", "to": [1258, 1066, 7], "fight": false, "timeout": 25},
+  {"do": "walk", "to": [1250, 1066, 7], "fight": false, "timeout": 25},
+  {"do": "walk", "to": [1250, 1060, 7], "fight": false, "timeout": 25},
+  {"do": "shot", "name": "lc1c_end"}
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "name": "lc1b_nf1_trade",
+ "about": "Live check (2026-12-07): beside Tailor Quill with Alchemist Ivo also in hearing, one greeting and 'trade' in the NPC channel must open exactly one shop, Quill's (NF1).",
+ "character": "Pilot Vanguard",
+ "timeout": 120,
+ "noSpells": true,
+ "steps": [
+  {"do": "jump", "to": [1253, 1293, 7], "note": "beside Tailor Quill, Alchemist Ivo two tiles north"},
+  {"do": "wait", "seconds": 2},
+  {"do": "trade", "sell": [], "buy": []},
+  {"do": "shot", "name": "lc1b_after_trade"}
+ ]
+}
