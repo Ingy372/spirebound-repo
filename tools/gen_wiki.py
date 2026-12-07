@@ -318,6 +318,21 @@ def place_of(x, y, z, places) -> tuple:
 
 
 # --------------------------------------------------------------------------------------------- the model
+
+# rewards worth keeping (2026-12-07): the thing each quest gives to keep, from tools/floor1_rewards.py
+import floor1_rewards as _rewards  # noqa: E402
+KEEPS = _rewards.QUESTS
+
+
+def keep_text(keep):
+    if keep["kind"] == "keepsake":
+        return "the keepsake " + e(_rewards.KEEPSAKES[keep["id"]]["name"]) + " (for your house)"
+    if keep["kind"] == "title":
+        return f'the title "{e(keep["title"])}"'
+    if keep["kind"] == "aura":
+        return "the aura " + e(_rewards.AURAS[keep["id"]]["name"])
+    return "a " + e(keep["name"])
+
 class Wiki:
     def __init__(self):
         self.ver = version()
@@ -803,6 +818,9 @@ class Wiki:
                 rew.append("a piece of Spirebound gear")
             if isinstance(r.get("addonName"), str):
                 rew.append(f"the {e(r['addonName'])} outfit addon")
+            keep = KEEPS.get(qid)   # rewards worth keeping (tools/floor1_rewards.py): one thing to keep per quest
+            if keep:
+                rew.append(keep_text(keep))
             for it in L.array(r.get("items")):
                 if isinstance(it, list) and it and isinstance(it[0], int) and it[0] in self.item_use:
                     rew.append(f"{it[1] if len(it) > 1 else 1}x {self.link_item(it[0])}")
