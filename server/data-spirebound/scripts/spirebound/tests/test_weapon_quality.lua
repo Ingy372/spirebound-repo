@@ -42,6 +42,13 @@ SpireTest.add("quality: stored on the weapon, in the name and look text; old wea
 	local mw = SpireGear.make(b, "f1_ranger_bow", "masterwork")
 	SpireGear.setState(mw, { awakened = true })
 	SpireTest.eq(mw:getName(), "Masterwork Stair-Iron Longbow", "the awakened name keeps the quality in front")
+	local axe = SpireGear.make(b, "f1_vanguard_axe", "fine")
+	SpireTest.eq(SpireGear.articleFor(axe:getName()), "a", "a Fine Hearthguard Axe")
+	SpireTest.eq(SpireGear.articleFor("Average"), "an", "an before a vowel")
+	SpireTest.eq(ITEM_ATTRIBUTE_ARTICLE ~= nil, true, "the engine has the article attribute")
+	if ITEM_ATTRIBUTE_ARTICLE then
+		SpireTest.eq(axe:getAttribute(ITEM_ATTRIBUTE_ARTICLE), "a", "the axe's article follows its new name")
+	end
 	SpireTest.eq(SpireGear.state(SpireGear.make(b, "f1_vanguard_armour")).quality, nil, "armour has no quality")
 	SpireTest.eq(SpireGear.state(SpireGear.make(b, "shop_weapon_4")).quality, nil, "shop gear has no quality")
 	b:remove()

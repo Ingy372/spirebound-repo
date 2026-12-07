@@ -89,6 +89,11 @@ function SpireGear.qualityName(q, name)
 	return word ~= "" and (word .. " " .. name) or name
 end
 
+-- Pure: "a" or "an" for a name
+function SpireGear.articleFor(name)
+	return (name or ""):match("^[AEIOUaeiou]") and "an" or "a"
+end
+
 -- Pure: the next quality up (nil at Masterwork)
 function SpireGear.nextQuality(q)
 	local order = SpireGearData.QUALITY_ORDER
@@ -443,7 +448,12 @@ function SpireGear.setState(item, new)
 	end
 	local s = SpireGear.state(item)
 	local shown = (s.awakened and d.awakenedName) or d.name
-	item:setAttribute(ITEM_ATTRIBUTE_NAME, s.quality and SpireGear.qualityName(s.quality, shown) or shown)
+	local full = s.quality and SpireGear.qualityName(s.quality, shown) or shown
+	item:setAttribute(ITEM_ATTRIBUTE_NAME, full)
+	-- the article follows the new name ("a Fine Hearthguard Axe", not the plain axe's "an"), seen in the loot line
+	if ITEM_ATTRIBUTE_ARTICLE then
+		pcall(item.setAttribute, item, ITEM_ATTRIBUTE_ARTICLE, SpireGear.articleFor(full))
+	end
 	if d.kind == "armour" then
 		local step = d.shop and 0 or SpireGearData.floor[d.floor].armorStep
 		item:setAttribute(ITEM_ATTRIBUTE_ARMOR, ItemType(d.base):getArmor() + d.bonus + s.tier * step)
