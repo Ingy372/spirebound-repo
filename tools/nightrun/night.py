@@ -135,7 +135,7 @@ def run(argv):
             for t in testers:
                 t.client.stop()
             break
-        if NC.server("status") != "online":
+        if NC.server("status") != "online" and (time.sleep(20) or NC.server("status") != "online"):   # twice in a row
             wd.trouble(None, "server_error", "the night server went down: restarting it", {})
             fails = climb.setdefault("server_restarts", 0) + 1
             climb["server_restarts"] = fails
@@ -144,6 +144,8 @@ def run(argv):
                     t.stop_flag.set()
                 break
             NC.server("start")
+            for t in testers:                         # their clients lost the server: restart them, do not wait 15 minutes
+                t.client.kill()
         time.sleep(30)
     for th in threads:
         th.join(60)

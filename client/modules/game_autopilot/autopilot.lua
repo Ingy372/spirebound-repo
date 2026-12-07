@@ -1214,24 +1214,7 @@ function handlers.walk(player)
                 stepData.lastDoor = now()
                 return
             end
-            if plan.fair then
-                local pos = player:getPosition()
-                local dx = to.x > pos.x and 1 or (to.x < pos.x and -1 or 0)
-                local dy = to.y > pos.y and 1 or (to.y < pos.y and -1 or 0)
-                for _, d in ipairs({ { dx, dy }, { dx, 0 }, { 0, dy } }) do
-                    local tile = (d[1] ~= 0 or d[2] ~= 0) and g_map.getTile({ x = pos.x + d[1], y = pos.y + d[2], z = pos.z })
-                    local top = tile and tile:getTopUseThing()
-                    local key = tile and (tile:getPosition().x .. ',' .. tile:getPosition().y)
-                    stepData.doorTried = stepData.doorTried or {}
-                    if top and top:isItem() and not top:isPickupable() and not tile:isWalkable() and not stepData.doorTried[key] then
-                        stepData.doorTried[key] = true -- once per tile: a wall is not a door
-                        g_game.use(top)
-                        stepData.lastDoor = now()
-                        log('walk: used the thing in the way at ' .. fmtPos(tile:getPosition()) .. ' (a door?)')
-                        return
-                    end
-                end
-            end
+            -- (night run, triage 2026-12-06: using whatever stood in the way read signs and clicked trees; removed)
             local front = frontOfGate(player, to)
             if front and dist(front, player:getPosition()) > 0 and player:autoWalk(front) then
                 stepData.lastDoor = now()

@@ -135,7 +135,8 @@ class Watchdog:
                 h["last_xp_t"] = time.time()
             if st.get("potions", 0) > before.get("potions", 0) or st.get("manaPots", 0) > before.get("manaPots", 0):
                 h["last_potion_t"] = time.time()
-            elif time.time() - h["last_potion_t"] > 1200 and st.get("level", 0) >= 8:
+            elif time.time() - h["last_potion_t"] > 1200 and st.get("level", 0) >= 8 and \
+                    sum(n for i, n in st.get("bagIds", []) if i in (266, 236, 239, 268, 237, 238)) > 0:   # (none carried: says nothing)
                 self.trouble(tester, "too_easy", f"no potion needed for 20 minutes ({label}, level {st.get('level')})", st)
                 h["last_potion_t"] = time.time()
         # frames
@@ -220,7 +221,7 @@ def selftest() -> bool:
     wd.hunt["vanguard"]["last_xp_t"] = time.time() - 700
     batch("Boar Meadow hunt")                                          # no_progress
     wd.hunt["vanguard"]["last_potion_t"] = time.time() - 1300
-    batch("Boar Meadow hunt", experience=2000)                         # too_easy
+    batch("Boar Meadow hunt", experience=2000, bagIds=[[266, 5]])      # too_easy (it carries potions)
     wd.earned["vanguard"] = 300
     wd.town_trip(t, 0, 2000, dict(base, bagIds=[]))                    # supplies_cost
     batch("hunt", spells={"frost strike": {"name": "Frost Strike", "kind": "attack_target", "considered": 400, "used": 0}})  # spell_unused

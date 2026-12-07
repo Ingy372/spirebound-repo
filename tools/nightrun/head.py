@@ -34,6 +34,8 @@ FOOD_IDS = {3577, 3578, 3582, 3585, 3586, 3587, 3588, 3589, 3590, 3591, 3592, 35
 SUPPLY = {"Vanguard": (25, 8, 10, 0), "Ranger": (20, 15, 10, 300), "Arcanist": (12, 35, 10, 0), "Mystic": (12, 35, 10, 0)}
 # How the tester passes each Arrival Yard gate (scripts/spirebound/tutorial.lua SpireTutorial.STEPS). The self-test
 # (night.py selftest) fails when the yard gets a gate this table does not know, so a new gate is never met at night.
+PREFER = {"Vanguard": ("sword", "axe", "club", "mace"), "Ranger": ("bow", "crossbow", "spear"),
+          "Arcanist": ("wand",), "Mystic": ("rod",)}       # the weapon kind each class picks when an NPC asks
 YARD_GATES = {
     "kill": "beats a rat in the granary cellar",
     "loot": "keeps the rat's cheese (autoloot) and does not eat it before the gate",
@@ -185,6 +187,12 @@ class Tester:
             if not words:
                 offered = braces(" ".join(heard))
                 words = next((g for g in goals if g in offered), None)
+                if not words and re.search(r"which (kind|one)|\bor\b.*\?", " ".join(heard[-1:]).lower()):
+                    # a question with choices ("Which kind: {bow} or {crossbow} or {spear}?"): what this class prefers,
+                    # else the first one offered, as a player answers
+                    pref = [w for w in PREFER.get(self.cls, ()) if w in offered]
+                    choices = [o for o in braces(heard[-1]) if o not in ("quest", "report", "trade", "bye", "no", "hunt")]
+                    words = (pref or choices or [None])[0]
                 if not words:
                     break
             st = self.play([{"do": "npc", "text": words}, {"do": "wait", "seconds": 2}], f"{npc_name}: {words}")
@@ -273,6 +281,20 @@ class Tester:
             return "carrying loot worth selling"
         return None
 
+    def wants(self, money):
+        """What it still needs from town, within the money it has (potions, food, arrows)."""
+        st, want = self.st, SUPPLY[self.cls]
+        each = {"health potion": 45, "mana potion": 50, "ham": 8, "arrow": 3}
+        need = [["health potion", want[0] - count(st, HP_POTIONS)], ["mana potion", want[1] - count(st, MANA_POTIONS)],
+                ["ham", want[2] - sum(n for i, n in st.get("bagIds", []) if i in FOOD_IDS)], ["arrow", want[3] - count(st, ARROWS)]]
+        out, budget = [], max(0, money - 100)
+        for n, k in need:
+            k = min(k, budget // each[n])
+            if k > 0:
+                out.append([n, k])
+                budget -= k * each[n]
+        return out
+
     def town_due(self):
         """A town trip now? Not again within 20 minutes for supplies it could not afford last time."""
         why = self.needs_town()
@@ -290,7 +312,10 @@ class Tester:
             pos = npc_named(seller)
             if pos:
                 self.to_npc(pos, f"to {seller}")
-                self.play([{"do": "trade", "sell": ["*"]}, {"do": "wait", "seconds": 1}], f"sell at {seller}")
+                # neighbouring shopkeepers answer together and the last window opened wins (triage 2026-12-06):
+                # so it also asks every window for the supplies it still needs, as a player buys where it sees them
+                self.play([{"do": "trade", "sell": ["*"], "buy": self.wants(coins(self.st) + getattr(self, "funds", 0))},
+                           {"do": "wait", "seconds": 1}], f"sell at {seller}")
         bank_name, bank = nearest_npc("Banker", self.st and here(self.st))
         funds = coins(self.st)
         if bank:
@@ -324,7 +349,8 @@ class Tester:
             pos = npc_named(npc)
             if pos:
                 self.to_npc(pos, f"to {npc}")
-                self.play([{"do": "trade", "buy": fit, "sell": ["empty potion flask"] if "Alchemist" in npc else []},
+                self.play([{"do": "trade", "buy": self.wants(budget + sum(k * each[n] for n, k in fit) + 100),
+                            "sell": ["empty potion flask"] if "Alchemist" in npc else []},
                            {"do": "wait", "seconds": 1}], f"buy at {npc}")
         end = self.st
         self.wd.town_trip(self, start_gold, funds, end)
