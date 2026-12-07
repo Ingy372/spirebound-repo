@@ -905,6 +905,10 @@ def main(argv):
         problems += wilds.check_seals(m, m.points["temple_hearthgate"])     # map review M1
         for fl in sorted({L["c"].get("floor", 1) for L in m.wilds} - {1}):   # R13b/S6: planned floors, from their temple
             problems += wilds.check(m, m.points[f"f{fl}_temple"], floor=fl)
+        for fl in BUILT_FLOORS:             # HL1: a floor's own land (maps/layout_floor.py hooks) checks its landmarks
+            for mod in layout_floor.hooks(fl).values():
+                if hasattr(mod, "walk_check"):
+                    problems += mod.walk_check(m, m.points[f"f{fl}_temple"])
         if problems:
             sys.exit("FAIL: hunting-ground walk test:\n" + "\n".join(problems))
         print(f"walk test: {len(m.wilds)} hunting grounds pass")
@@ -922,6 +926,15 @@ def main(argv):
         if over:
             sys.exit("FAIL: finished-place check over its limits (" + ", ".join(f"{r}: {counts[r]} > {finished_check.LIMITS[r]}"
                                                                                 for r in over) + "): python tools/finished_check.py")
+        for fl, limits in finished_check.FLOOR_LIMITS.items():     # HL1: the other floors never slide back either
+            found = finished_check.run(m, floor=fl)
+            counts = {r: sum(1 for f in found if f["rule"] == r) for r in ("BARE", "STRAIGHT", "TWIN")}
+            print(f"finished-place check, Floor {fl}: " + ", ".join(f"{counts[r]} {r.lower()}" for r in counts) +
+                  f" (python tools/finished_check.py --floor {fl})")
+            over = [r for r, limit in limits.items() if counts[r] > limit]
+            if over:
+                sys.exit(f"FAIL: Floor {fl} finished-place check over its limits (" +
+                         ", ".join(f"{r}: {counts[r]} > {limits[r]}" for r in over) + ")")
     out = m.write()
     m.preview()
     print(f"map: {len(m.ground)} tiles, {sum(len(v) for v in m.items.values())} items, {len(m.houses)} houses, "

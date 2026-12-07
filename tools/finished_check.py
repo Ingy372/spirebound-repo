@@ -10,6 +10,9 @@ Water, deep swamp, cave rock and the black "nothing" ground are never counted as
 Roads and streets are not natural, so a straight road is rule 5's business (the winding routine), not rule 4's.
 
 Usage:  python tools/finished_check.py              report every finding on Floor 1 (builds the map in memory)
+        python tools/finished_check.py --floor 2    the same for another floor (builds the whole map, as the server
+                                                    gets it); each finding says whether it is on the open land or in a
+                                                    place of its own (a hunting ground, the town, the tower part, a cave)
         python tools/finished_check.py --strict     exit with an error if anything is found
         python tools/finished_check.py --summary    counts only
         python tools/finished_check.py --plant      self-test: plants a bare room and checks that it is caught
@@ -50,6 +53,9 @@ STRAIGHT_LIMIT = 15
 # cuts alcoves there (a bush it once set by Reedmarsh's island path cut a route off), and an alcove may not open an outer
 # wall. Breaking them needs the trails reshaped; lower STRAIGHT to 0 when that is done.
 LIMITS = {"BARE": 0, "TWIN": 0, "STRAIGHT": 29}
+# the other floors' limits (HL1, 2026-12-07): never more than this, lowered as each part of the floor is rebuilt.
+# Floor 2's open land is at zero bare stretches; what is left is in the boxes HL2 to HL4 replace (grounds, town, tower).
+FLOOR_LIMITS = {2: {"BARE": 8, "STRAIGHT": 70, "TWIN": 9}}
 TWIN_LIMIT = 0.6                     # walkable shapes overlapping this much (after turning) = one plan
 
 
@@ -261,19 +267,29 @@ def _likeness(a, b):
     return float(best)
 
 
-def twins(m, limit=TWIN_LIMIT):
+def floor_box(n):
+    """The x1, y1, x2, y2 box of floor n (Floor 1's is bigger; floors 2 and up are 300 x 300 at maps/floors.py origin)."""
+    if n == 1:
+        return FLOOR1
+    from floors import origin, SIZE
+    x, y = origin(n)
+    return (x, y, x + SIZE, y + SIZE)
+
+
+def twins(m, limit=TWIN_LIMIT, floor=1):
     """Pairs of hunting grounds or caves whose walkable shapes match (after turning and mirroring)."""
     import wilds
     block = wilds.blockers()
     areas = []
+    B = floor_box(floor)
     for L in getattr(m, "wilds", []):
         xs = [p[0] for p in L["rect"]]; ys = [p[1] for p in L["rect"]]
-        if L["c"].get("floor", 1) != 1 or not (FLOOR1[0] <= min(xs) < FLOOR1[2] and FLOOR1[1] <= min(ys) < FLOOR1[3]):
+        if L["c"].get("floor", 1) != floor or not (B[0] <= min(xs) < B[2] and B[1] <= min(ys) < B[3]):
             continue
         areas.append(("ground", L["c"].get("title", L["id"]), (min(xs), min(ys), max(xs) - min(xs) + 1, max(ys) - min(ys) + 1), 7))
     for cv in getattr(m, "caves", []):
         bx, by = cv["box"][:2]
-        if FLOOR1[0] <= bx < FLOOR1[2] and FLOOR1[1] <= by < FLOOR1[3]:      # Floor 1's caves only
+        if B[0] <= bx < B[2] and B[1] <= by < B[3]:                          # this floor's caves only
             areas.append(("cave", cv["id"], cv["box"], cv["landing"][2]))
     masks = [(kind, name, _mask(m, b, z, block)) for kind, name, b, z in areas]
     out = []
@@ -287,8 +303,37 @@ def twins(m, limit=TWIN_LIMIT):
     return out
 
 
-def run(m, box=FLOOR1, levels=None):
-    return bare_stretches(m, box, levels) + straight_outlines(m, box, levels) + twins(m)
+def run(m, box=FLOOR1, levels=None, floor=1):
+    if floor != 1:
+        box = floor_box(floor)
+    return bare_stretches(m, box, levels) + straight_outlines(m, box, levels) + twins(m, floor=floor)
+
+
+def area_of(m, f, floor=1):
+    """Where a finding is: "open land", or the place of its own it is in (hunting ground, town, tower part, cave,
+    upper level), for the floors whose parts are built by separate tasks."""
+    if f["rule"] == "TWIN":
+        return f["kind"] + "s"
+    x1, y1, x2, y2 = f["box"]
+    cx, cy = (x1 + x2) // 2, (y1 + y2) // 2
+    if f["z"] > 7:
+        return "cave"
+    for L in getattr(m, "wilds", []):
+        xs = [p[0] for p in L["rect"]]; ys = [p[1] for p in L["rect"]]
+        if min(xs) - 3 <= cx <= max(xs) + 3 and min(ys) - 3 <= cy <= max(ys) + 3:
+            return "ground"
+    for tier, a, b, c, d, z in m.zones:
+        if z in (None, f["z"]) and a <= cx <= c and b <= cy <= d:
+            if tier == "town":
+                return "town"
+            if tier in ("bossroom", "deadzone", "contested"):
+                return "tower part"
+    seals = [s["box"] for s in getattr(m, "seals", []) if s.get("floor", 1) == floor]
+    if any(a <= cx <= c and b <= cy <= d for a, b, c, d in seals):
+        return "tower part"
+    if f["z"] < 7:
+        return "upper level"
+    return "open land"
 
 
 def describe(f):
@@ -310,7 +355,27 @@ def build_floor1():
     return m
 
 
+def build_world():
+    """The whole map as tools/mapgen.py builds it (floors after the first share its random numbers)."""
+    import mapgen
+    import layout_floor1
+    import layout_floor
+    import lighting
+    m = mapgen.Map()
+    layout_floor1.build(m)
+    lighting.build(m, (layout_floor1.X0, layout_floor1.Y0, layout_floor1.SIZE, layout_floor1.SIZE),
+                   (layout_floor1.X0 + layout_floor1.TOWN["x"], layout_floor1.Y0 + layout_floor1.TOWN["y"]))
+    for n in mapgen.BUILT_FLOORS:
+        layout_floor.build(m, n)
+    mapgen.link_floors(m)
+    m.finish()
+    return m
+
+
 def main(argv):
+    floor = int(argv[argv.index("--floor") + 1]) if "--floor" in argv else 1
+    if floor != 1:
+        return main_floor(floor, argv)
     m = build_floor1()
     if "--plant" in argv:                                  # self-test: a bare 20 x 14 stone room in the far corner
         for y in range(1380, 1394):
@@ -333,6 +398,27 @@ def main(argv):
             print("  " + describe(f))
     if "--strict" in argv and found:
         sys.exit("FAIL: Floor 1 is not finished (docs/reviews/floor1-map-review-2026-12-06.md, the standard)")
+
+
+def main_floor(floor, argv):
+    m = build_world()
+    found = run(m, floor=floor)
+    by = {}
+    for f in found:
+        by.setdefault(f["rule"], []).append(f)
+    print(f"finished-place check (Floor {floor}): {len(by.get('BARE', []))} bare stretches, "
+          f"{len(by.get('STRAIGHT', []))} straight natural outlines, {len(by.get('TWIN', []))} shared plans")
+    places = {}
+    for f in found:
+        places.setdefault(area_of(m, f, floor), {}).setdefault(f["rule"], 0)
+        places[area_of(m, f, floor)][f["rule"]] += 1
+    for a in sorted(places):
+        print(f"  {a}: " + ", ".join(f"{v} {k.lower()}" for k, v in sorted(places[a].items())))
+    if "--summary" not in argv:
+        for f in found:
+            print(f"  [{area_of(m, f, floor)}] " + describe(f))
+    if "--strict" in argv and found:
+        sys.exit(f"FAIL: Floor {floor} is not finished")
 
 
 if __name__ == "__main__":
