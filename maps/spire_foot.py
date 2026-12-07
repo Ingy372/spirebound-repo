@@ -357,6 +357,9 @@ def gatehouse(m, gx, gy, gw, gh, cx0, maze, z=7):
     door_e1, door_e2 = (cw_r, gy + gh // 4), (cw_r, mid + gh // 4)
     gate = {(x, y1) for x in range(cw_l + 1, cw_r)}
     walls = (outline | inner | corridor | _maze_walls(m, *maze, z)) - {door_w1, door_w2, door_e1, door_e2} - gate
+    for x, y in corridor | outline | inner:              # walls indoors stand on the floor, never on the meadow
+        if (x, y, z) in m.ground and m.ground[(x, y, z)] in __import__("scenery").GRASS_IDS:
+            m.ground[(x, y, z)] = 416
     for p in (door_w1, door_w2, door_e1, door_e2):
         m.ground[(p[0], p[1], z)] = GREY_TILE
     _rewall(m, walls, z)
@@ -532,6 +535,28 @@ def stair_hall(m, bx, by, z=4):
     for _ in range(14):
         _place(m, rng.randint(cx - 7, cx + 7), rng.randint(y0 + 4, y0 + 10), z, rng.choice(DG.BONES), avoid)
     _place(m, cx + 4, y0 + 5, z, BLOODY_BLOCK, avoid)
+    # layered detail: a grey inlay round each pillar pair, the beaten hung in chains between the archers, the wreck of
+    # the last party's gear by the way in, and the Axe-Lord's own words cut into the front of the dais
+    for qy in (y0 + 7, y0 + 13):
+        for px_ in (cx - 8, cx + 7):
+            for y in range(qy - 1, qy + 2):
+                for x in range(px_ - 1, px_ + 3):
+                    if m.ground.get((x, y, z)) == BLACK_MARBLE:
+                        m.ground[(x, y, z)] = GREY_TILE
+    for qy in range(y0 + 7, y1 - 1, 4):
+        for wx, piece in ((x0 - 1, CHAINS_V), (x1 + 1, None)):
+            if piece and any(i in _wall_pieces() for i in _items(m, wx, qy, z)):
+                m.put(wx, qy, z, piece)
+            _place(m, wx + (1 if wx < x0 else -1), qy, z, rng.choice(DG.BONES), avoid)
+    for dx, dy, i in ((-6, -2, rng.choice(SPEAR_RACKS)), (-5, -1, 3114), (5, -2, STONE_BLOCK), (6, -1, rng.choice(DG.BONES)),
+                      (-7, -1, rng.choice(DG.DEBRIS)), (7, -2, rng.choice(DG.DEBRIS))):
+        _place(m, cx + dx, y1 + dy, z, i, avoid)
+    for x in range(cx - 8, cx + 9):
+        if m.ground.get((x, y0 + 3, z)) == DIAMOND_TILE and x not in range(cx - 2, cx + 3):
+            m.ground[(x, y0 + 3, z)] = GOLD_TILE
+    if _free(m, cx - 2, y0 + 4, z):
+        m.sign(cx - 2, y0 + 4, z, "Cut into the front of the dais: 'Every climber reaches this step. I am the reason so few "
+               "reach the next.'")
 
 
 def private_hall(m, qx, qy, z=4):
@@ -550,7 +575,7 @@ def private_hall(m, qx, qy, z=4):
                 m.ground[(x, y, z)] = WHITE_MARBLE if d > 0.8 else BORDER_TILE if (x == cx or y == cy) else BLACK_MARBLE
     import math
     for k in range(10):                                        # ten pillars round the ring, gaps between them
-        a = 2 * math.pi * (k + 0.5) / 10
+        a = 2 * math.pi * k / 10                      # none on the middle line: the way to the exit stays open
         _place(m, int(round(cx + 11.5 * math.cos(a))), int(round(cy + 8.8 * math.sin(a))), z, PILLAR_WHITE, avoid)
     for qx_, qy_ in ((x0 + 1, y0 + 1), (x1 - 1, y0 + 1), (x0 + 1, y1 - 1), (x1 - 1, y1 - 1)):
         _place(m, qx_, qy_, z, FIRE_BOX, avoid)

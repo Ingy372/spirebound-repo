@@ -262,12 +262,14 @@ def twins(m, limit=TWIN_LIMIT):
     block = wilds.blockers()
     areas = []
     for L in getattr(m, "wilds", []):
-        if L["c"].get("floor", 1) != 1:
-            continue
         xs = [p[0] for p in L["rect"]]; ys = [p[1] for p in L["rect"]]
+        if L["c"].get("floor", 1) != 1 or not (FLOOR1[0] <= min(xs) < FLOOR1[2] and FLOOR1[1] <= min(ys) < FLOOR1[3]):
+            continue
         areas.append(("ground", L["c"].get("title", L["id"]), (min(xs), min(ys), max(xs) - min(xs) + 1, max(ys) - min(ys) + 1), 7))
     for cv in getattr(m, "caves", []):
-        areas.append(("cave", cv["id"], cv["box"], cv["landing"][2]))
+        bx, by = cv["box"][:2]
+        if FLOOR1[0] <= bx < FLOOR1[2] and FLOOR1[1] <= by < FLOOR1[3]:      # Floor 1's caves only
+            areas.append(("cave", cv["id"], cv["box"], cv["landing"][2]))
     masks = [(kind, name, _mask(m, b, z, block)) for kind, name, b, z in areas]
     out = []
     for i in range(len(masks)):

@@ -51,7 +51,9 @@ def build(m, z=7):
         for yy in range(gy, gy + 9):
             for xx in range(gx, gx + 11):
                 m.items.pop((xx, yy, z), None)
-        S.patch(m, gx + 5, gy + 4, 1, 1, z, "dirt", wobble=0.2)
+        S.patch(m, gx + 5, gy + 4, 3, 3, z, "dirt", wobble=0.2)
+        for xx, yy in ((gx + 5, gy + 4), (gx + 6, gy + 4), (gx + 5, gy + 5), (gx + 6, gy + 5)):
+            m.ground[(xx, yy, z)] = 4526                  # plain grass under all four pieces (no edge pieces), or the well is dropped
         m.put(gx + 5, gy + 4, z, 1922)                     # the well (Map.finish adds its other pieces)
         for dx, dy in ((2, 4), (8, 4), (5, 1), (5, 7)):
             SF._place(m, gx + dx, gy + dy, z, SF.BENCH)
@@ -85,10 +87,12 @@ def build(m, z=7):
         if spot:
             px, py = spot
             S.patch(m, px + 4, py + 3, 4, 3, z, "water", wobble=0.25)
-            for xx in range(x0 + w + 1, px + 1):                  # the race: water from the pond to the mill wall
-                if (xx, y0 + h // 2, z) in m.ground and (xx, y0 + h // 2, z) not in m.road_tiles:
-                    m.ground[(xx, y0 + h // 2, z)] = m.pick("water")
-                    m.items.pop((xx, y0 + h // 2, z), None)
+            for xx in range(x0 + w, px + 3):                      # the race: water from the pond to the mill wall
+                for yy in (y0 + h // 2, y0 + h // 2 + 1):          # two wide, or the coast tidying dries it up
+                    if (xx, yy, z) in m.ground and (xx, yy, z) not in m.road_tiles and not any(
+                            i in SF._wall_pieces() for i, _a in m.items.get((xx, yy, z), [])):
+                        m.ground[(xx, yy, z)] = m.pick("water")
+                        m.items.pop((xx, yy, z), None)
             m.sign(x0 + w, y0 + h + 1, z, "The mill of Millcross. The race turns the stones; the miller takes a tenth.") \
                 if not m.items.get((x0 + w, y0 + h + 1, z)) and (x0 + w, y0 + h + 1, z) in m.ground else None
             done.append("millpond")

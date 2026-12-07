@@ -118,11 +118,11 @@ function login.onLogin(player)
 end
 login:register()
 
--- The manor's furniture is a fixture: tables, racks, the exercise dummies and the rest stay where the map put them
+-- Fixed furniture (the manor's, and the public rooms and halls of maps/furnish.py and maps/spire_foot.py): tables, racks, the exercise dummies and the rest stay where the map put them
 local fixed = EventCallback("SpireManorFixtures")
 function fixed.playerOnMoveItem(player, item, count, fromPosition, toPosition, fromCylinder, toCylinder)
 	if item:getActionId() == SpireManor.FIXTURE_AID then
-		player:sendCancelMessage("That belongs to Spire Manor.")
+		player:sendCancelMessage("That is fixed in place.")
 		return false
 	end
 	return true

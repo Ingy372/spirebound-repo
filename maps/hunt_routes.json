@@ -214,8 +214,8 @@
   "forks": [
    [
     [
-     1175,
-     1285,
+     1170,
+     1287,
      7
     ],
     "south"
@@ -229,12 +229,12 @@
   "legs": [
    [
     "south",
-    25,
+    30,
     false
    ],
    [
     "west",
-    15,
+    10,
     true
    ],
    [
@@ -243,13 +243,13 @@
     true
    ]
   ],
-  "steps": 119,
-  "text": "leave Hearthgate by the west gate, walk south about 25 steps, then follow the road west about 15 steps, then follow the road south about 25 steps to its north entrance",
+  "steps": 122,
+  "text": "leave Hearthgate by the west gate, walk south about 30 steps, then follow the road west about 10 steps, then follow the road south about 25 steps to its north entrance",
   "title": "Boar Meadow",
   "turns": [
    [
-    1172,
-    1311,
+    1171,
+    1312,
     7
    ],
    [
@@ -265,12 +265,12 @@
     7
    ],
    [
-    1174,
-    1288,
+    1172,
+    1285,
     7
    ],
    [
-    1165,
+    1168,
     1313,
     7
    ]
@@ -1079,7 +1079,7 @@
     true
    ]
   ],
-  "steps": 80,
+  "steps": 81,
   "text": "leave Hearthgate by the west gate, follow the road west about 25 steps to its south entrance",
   "title": "The Ratwarren",
   "turns": [],

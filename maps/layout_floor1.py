@@ -55,6 +55,7 @@ def build(m):
             if x < a + c and a < x + w and y < b + d and b < y + h:
                 raise ValueError(f"{name} overlaps {n}")
         claimed.append((name, x, y, w, h))
+    m.claimed = claimed                               # MW3: maps/furnish.py reads what each building is
 
     # ------------------------------------------------ the plain, river, border of trees
     m.fill(X0, Y0, SIZE, SIZE, Z, "grass")
@@ -901,3 +902,16 @@ def build(m):
     grounds = [(X0 + c["x"] - 2, Y0 + c["y"] - 2, c["w"] + 4, c["h"] + 4) for c in CAMPS]
     S.forest(m, X0 + 4, Y0 + 4, SIZE - 8, SIZE - 8, Z, keep=keep, avoid=grounds)
     _pin("end_of_floor1")                             # (see _pin above: the forest's draws depend on the grounds' size)
+
+    # ------------------------------------------------ the map detail pass (roadmap Step 6b, MW1-MW7): each builder finds
+    # its place by named points, never moves a point, spawn, teleport or door, and uses its own random numbers
+    import caves, spire_foot, rock, landmarks, outskirts, millcross, country, furnish
+    caves.dress_designed(m)                           # MW5: each cave's feature chamber (shapes: maps/designed.py)
+    spire_foot.build(m)                               # MW1: the Pass, the gatehouse, the maze, the tower, both halls
+    rock.raise_rock(m)                                # MW2: flat rock becomes mountain tops
+    landmarks.build(m)                                # MW2: the Old Watchtower
+    outskirts.build(m, (tx, ty))                      # MW3: paths, gardens, street trees, towers on the town wall
+    millcross.build(m)                                # MW7: the green, the barn, the millpond, gardens, cottage fronts
+    country.build(m)                                  # MW6: things to find, lake shores, rest spots at road ends
+    furnish.carpets(m, (tx - 80, ty - 60, tx + tw + 80, ty + th + 60))       # MW3: woven carpets
+    furnish.furnish(m, (tx - 80, ty - 60, tx + tw + 80, ty + th + 60))       # MW3: public rooms with a purpose

@@ -105,6 +105,9 @@ def _carve(c, d, z, lv, rng, below=None):
         for ramp, _foot, approach, _land in _ramp_tiles(d, ox, oy, Z):
             cells |= ramp | approach                 # a straight 2-wide way up to each ramp
     cells = (cells & inner) | gate
+    if z > Z:                                        # MW5: a shape of its own (caves.vary only digs, never moves a spot)
+        import caves
+        cells = caves.vary(c, d, z, lv, named, cells, inner, (ox, oy))
     if z < Z and below is not None:
         # a hill: fill its little bays so it reads as one raised mass, then keep its top 2 tiles clear of the valleys
         # (one tile of rock face, then mountain under the rim), except at the ramps

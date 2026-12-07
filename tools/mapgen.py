@@ -908,6 +908,10 @@ def main(argv):
             sys.exit("FAIL: hunting directions:\n" + "\n".join(problems))
         print(f"hunt routes: {len(routes)} grounds, {posts} signposts")
         wilds.lua_data(m, LIB / "wilds_data.lua")
+        import finished_check               # MW8: the finished-place standard (docs/reviews/floor1-map-review-2026-12-06.md)
+        found = finished_check.run(m)       # reported, not yet failing: it fails the build once Floor 1 reaches zero
+        print("finished-place check: " + ", ".join(f"{sum(1 for f in found if f['rule'] == r)} {r.lower()}"
+                                                   for r in ("BARE", "STRAIGHT", "TWIN")) + " (python tools/finished_check.py)")
     out = m.write()
     m.preview()
     print(f"map: {len(m.ground)} tiles, {sum(len(v) for v in m.items.values())} items, {len(m.houses)} houses, "

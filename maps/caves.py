@@ -269,6 +269,8 @@ PENDING = []
 
 
 def vary(c, d, z, lv, named, cells, inner, origin):
+    if not lv.get("party"):                           # only the party caves were the ring; the hunting levels keep
+        return cells                                  # their plans (their monster pull is tuned: tools/hunt_check.py)
     rng = random.Random(sum(map(ord, c["id"])) * 101 + z * 7)
     # the plan's passages were as wide as its chambers (a fat ring): keep the chambers, dig the passages again narrower
     radius = {name: r for (name, x, y, r, band, route, content) in lv["clearings"]}
@@ -312,7 +314,7 @@ def vary(c, d, z, lv, named, cells, inner, origin):
         if made >= 2:
             break
         d = abs(a[0] - b[0]) + abs(a[1] - b[1])
-        if 8 <= d <= 22 and rng.random() < 0.5:
+        if lv.get("party") and 8 <= d <= 22 and rng.random() < 0.5:     # only where groups stand fixed (hunt_check)
             add |= _tunnel(a, b, rng, 1, True)
             made += 1
     # side pockets off the open ground

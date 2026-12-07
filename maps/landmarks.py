@@ -163,6 +163,8 @@ def old_watchtower(m, z=7):
         if clear_of_spawns(wx - 1, wy - 1, 3, 3) and all(SF._free(m, wx + a, wy + b, z) and (wx + a, wy + b) not in avoid
                                                          for a in (-1, 0, 1, 2) for b in (-1, 0, 1, 2)):
             S.patch(m, wx, wy, 2, 2, z, "dirt")
+            for a_, b_ in ((0, 0), (1, 0), (0, 1), (1, 1)):
+                m.ground[(wx + a_, wy + b_, z)] = 4526        # plain grass under all four pieces (no edge pieces)
             m.put(wx, wy, z, 1922)                          # the well (Map.finish adds its other pieces)
             SF._place(m, wx + 2, wy, z, SF.BARREL)
             builds.append("well")
