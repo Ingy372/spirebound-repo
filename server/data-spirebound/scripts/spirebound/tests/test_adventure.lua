@@ -77,10 +77,16 @@ end)
 SpireTest.add("adventure AD2: secrets pay a purse and keepsakes; riddles name no place", function()
 	SpireTest.eq(SpireSecrets.purse(1), 1000, "Floor 1 purse (Jay: always a medium gold reward)")
 	local gear, banned = 0, { "Hearthgate", "Millcross", "Vesper", "north", "south", "east", "west", "Floor" }
-	for _, g in ipairs(SpireWilds.grounds) do table.insert(banned, (g.title:gsub("^The ", ""))) end
+	for _, g in ipairs(SpireWilds.grounds) do table.insert(banned, (g.title:gsub("^[Tt]he ", ""))) end
+	-- AD8: Floor 2's riddles too (Floors 3-10 still have the old directions): its town, its people and its roles
+	for _, word in ipairs({ "Highrest", "Doral", "Priest", "Quartermaster", "Taskmaster", "Banker", "Merchant", "Outfitter",
+		"Elder", "Scout" }) do
+		table.insert(banned, word)
+	end
+	local riddled = { [1] = true, [2] = true }
 	for _, s in ipairs(SpireSecrets.list) do
 		if s.floor == 1 and type(s.reward) == "table" and s.reward.gear then gear = gear + 1 end
-		if s.floor == 1 then
+		if riddled[s.floor] then
 			for _, word in ipairs(banned) do
 				if s.hint:lower():find(word:lower(), 1, true) then error(s.id .. "'s riddle names " .. word) end
 			end

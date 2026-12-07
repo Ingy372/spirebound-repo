@@ -39,6 +39,27 @@ SECRET_WORDS = ["Hidden Cache", "Whispering Stone", "Lost Shrine", "Old Camp", "
                 "Hollow Tree", "Broken Statue", "Smuggler's Nook", "Silent Pool", "Last Lookout"]
 
 
+# AD8 (Jay, 2026-11-27: "the only hints i want for the secrets need to be coded in thick riddles"): a floor listed here
+# gets riddles in place of the old directions, one per secret in order, in the voice of Floor 1's thirteen
+# (lib/spirebound/secrets.lua). A riddle names no place, direction or NPC (test_adventure.lua AD2 checks it).
+# Floors 3-10 still use the old hints until they are written.
+RIDDLES = {
+    2: [
+        "Where the townsfolk stand and haggle, one stone is thirstier than the rest. The water left long ago. The room it filled did not.",
+        "The pack runs where the carts run. Their mother does not. Climb where no wheel could follow, carry a rope, and meet who leads the leaders.",
+        "The faithful wore it smooth with their palms. Wear it a little more, and the stones will remember the order they knelt in.",
+        "Something small is crying for a herd it will never see again. Walk where it wanders, as slowly as it does, and the land will fold open for you both.",
+        "Someone painted a warning where the land gives up. Warnings are for the careful. Be the other kind, once.",
+        "The wind plays an instrument made from the last herd that stayed too long. Play it yourself, and see who comes to listen.",
+        "A great one lay down and was eaten from the inside out, until only its shape was left. Something lives in that shape now. Go in anyway.",
+        "A trader who pays no rent keeps no hours and no roof. Look where the animals sleep and the people do not, and bring coin.",
+        "One tree in a thousand wears a scar on purpose. Whoever cut it wanted to be followed, but only by the patient.",
+        "Someone drew the herd on stone before anyone climbed this high. The pictures sleep in the dark. Bring them a little fire.",
+        "An army that lost its war left its colours folded under canvas that gave up standing. Lift what has fallen.",
+        "Count your steps where ropes hold the wood over nothing. Whoever built it hid something under the step that creaks.",
+    ],
+}
+
 HINTS = {
     "Hidden Cache": "Someone hid supplies where the {land} meets the woods, far from {town}'s walls.",
     "Whispering Stone": "A stone hums when you stand beside it. Listen along the edges of {name}.",
@@ -196,6 +217,8 @@ def main():
                         "rocksoil": "ashlands", "swamp": "marsh", "snow": "snowfields", "cobble": "streets",
                         "stonefloor": "halls"}.get(f["biome"][0], "wilds")
                 hint = HINTS[SECRET_WORDS[k]].format(land=land, town=f["town"], name=f["name"])
+            if n in RIDDLES:
+                hint = RIDDLES[n][k]
             reward_gold = {"small": 300, "medium": 900, "large": 2000}[tier] * n
             lua.append(f"table.insert(SpireSecrets.list, {{ id = \"f{n}s{k + 1}\", floor = {n}, tier = {lua_str(tier)}, name = {lua_str(nm)}, "
                        f"hint = {lua_str(hint)}, point = \"f{n}_secret_{k + 1}\", reward = {{ gold = {reward_gold} }} }})")
