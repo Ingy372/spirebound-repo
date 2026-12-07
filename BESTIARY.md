@@ -20,7 +20,7 @@ Level ranges overlap on purpose, so there is always a choice. Type `!hunt` in ga
 | # | Level | Ground | Role | Monsters | Where |
 |---|---|---|---|---|---|
 | 1 | 1-4 | **The Ratwarren** | experience | Field Rat | leave Hearthgate by the west gate, follow the road west about 25 steps to its south entrance |
-| 2 | 3-7 | **Toad Pond** | experience | Hopper Toad, Field Rat | leave Hearthgate by the east gate, follow the road east about 40 steps to its south entrance |
+| 2 | 3-7 | **Toad Pond** | experience | Hopper Toad, Field Rat | leave Hearthgate by the east gate, follow the road east about 25 steps, then follow the road south-east about 10 steps, then follow the road north about 5 steps to its south entrance |
 | 3 | 5-10 | **Sproutling Glade** | experience | Sproutling, Hopper Toad | leave Hearthgate by the south gate, follow the road west about 30 steps to its north entrance |
 | 4 | 7-12 | **Waspgrass Fields** | experience | Meadow Wasp | leave Hearthgate by the north gate, follow the road north about 35 steps to its east entrance |
 | 5 | 9-15 | **Boar Meadow** | experience | Bristle Boar | leave Hearthgate by the west gate, walk south about 30 steps, then follow the road west about 10 steps, then follow the road south about 25 steps to its north entrance |
@@ -31,7 +31,7 @@ Level ranges overlap on purpose, so there is always a choice. Type `!hunt` in ga
 | 10 | 14-20 | **Thornsnap Hollow** | experience | Thornsnap, Bristle Boar | leave Hearthgate by the north gate, follow the road north about 70 steps, then follow the road north-west about 15 steps, then follow the road west about 10 steps to its east entrance |
 | 11 | 17-24 | **Shard Fields** | experience | Field Shardling | leave Hearthgate by the east gate, follow the road east about 45 steps, then follow the road south-east about 5 steps, then follow the road east about 25 steps, then follow the road south about 10 steps to its north entrance |
 | 12 | 19-26 | **Smugglers' Ridge** | money | Road Bandit, Bandit Crossbowman, Hedge Hexer, Bandit Captain | leave Hearthgate by the east gate, follow the road north-east about 160 steps, then follow the road north about 165 steps, then follow the road west about 50 steps to its south entrance |
-| 13 | 19-27 | **The Bandit Road** | money | Road Bandit, Bandit Captain | leave Hearthgate by the east gate, follow the road east about 75 steps, then follow the road north about 60 steps, then follow the road west about 5 steps, then follow the road north about 5 steps to its south entrance |
+| 13 | 19-27 | **The Bandit Road** | money | Road Bandit, Bandit Captain | leave Hearthgate by the east gate, follow the road east about 80 steps, then follow the road north about 55 steps, then follow the road north-west about 15 steps to its south entrance |
 | 14 | 23-30 | **The Old Quarry** | money | Ruin Sentinel, Ruin Archer, Field Shardling | leave Hearthgate by the north gate, follow the road north about 100 steps, then follow the road east about 10 steps to its west entrance |
 | 15 | 23-30 | **The Fallen Bastion** | money | Ruin Archer, Ruin Sentinel | leave Hearthgate by the east gate, follow the road east about 80 steps, then follow the road north about 140 steps, then follow the road west about 45 steps to its south entrance |
 | 16 | 28-40 | **The Old Watchtower** | experience and money | Stonehorn Ram | leave Hearthgate by the west gate, follow the road west about 60 steps, then follow the road north about 260 steps to its south entrance |
@@ -62,13 +62,13 @@ Your first fights. Hit it, loot it, hit the next. Safe: no one can attack you he
 - **Field Rat:** Weakest thing in the tower. Perfect for your first three levels.
 
 ### Toad Pond  (levels 3-7, experience)
-*leave Hearthgate by the east gate, follow the road east about 40 steps to its south entrance. Safety: guarded. Who it is for: training ground, good for every class alone.*
+*leave Hearthgate by the east gate, follow the road east about 25 steps, then follow the road south-east about 10 steps, then follow the road north about 5 steps to its south entrance. Safety: guarded. Who it is for: training ground, good for every class alone.*
 
 Toads hit a little harder and give a little more. Five ponds, five loops; fishing works here.
 
 | Monster | Health | Experience | Kills per level (start / end) | Drops |
 |---|---|---|---|---|
-| Hopper Toad | 28 | 9 | 1 / 7 | gold (up to 6), item 9640 (rare, 12%) |
+| Hopper Toad | 28 | 9 | 1 / 7 | gold (up to 6), item 9640 (rare, 12%), item 30975 (rare, 8%), item 3723 (rare, 8%) |
 | Field Rat | 20 | 6 | 1 / 11 | gold (up to 4), cheese (30%), item 9668 (rare, 15%) |
 
 - **Hopper Toad:** Hits a little harder than a rat. Still safe for a fresh climber.
@@ -81,8 +81,8 @@ Sproutlings spit a little poison-green magic. Still inside the Guarded ring arou
 
 | Monster | Health | Experience | Kills per level (start / end) | Drops |
 |---|---|---|---|---|
-| Sproutling | 35 | 13 | 2 / 11 | gold (up to 7), meat (20%), item 3738 (rare, 14%) |
-| Hopper Toad | 28 | 9 | 3 / 16 | gold (up to 6), item 9640 (rare, 12%) |
+| Sproutling | 35 | 13 | 2 / 11 | gold (up to 7), meat (20%), item 3738 (rare, 14%), item 10195 (rare, 8%), item 647 (rare, 5%) |
+| Hopper Toad | 28 | 9 | 3 / 16 | gold (up to 6), item 9640 (rare, 12%), item 30975 (rare, 8%), item 3723 (rare, 8%) |
 
 - **Sproutling:** Spits an earth blast from a few tiles away; step up to it and it stops spitting.
 - **Hopper Toad:** Hits a little harder than a rat. Still safe for a fresh climber.
@@ -133,7 +133,7 @@ Wolves hunt in packs, and one pack in each loop follows a Grey Alpha. Across the
 
 | Monster | Health | Experience | Kills per level (start / end) | Drops |
 |---|---|---|---|---|
-| Meadow Wolf | 85 | 36 | 6 / 15 | gold (up to 10), wolf paws (rare, 10%), meat (30%) |
+| Meadow Wolf | 85 | 36 | 6 / 15 | gold (up to 10), wolf paws (rare, 10%), meat (30%), ham (rare, 8%) |
 | Grey Alpha | 260 | 107 | 2 / 5 | gold (up to 40), wolf paws (50%), health potions (rare, 8%), item 3012 (rare, 6%) |
 
 - **Meadow Wolf:** Comes in packs and fights in a crowd. Fight with your back to a wall.
@@ -157,8 +157,8 @@ Wolf packs and thornsnaps share the bramble trails. North of Thornsnap Hollow, b
 
 | Monster | Health | Experience | Kills per level (start / end) | Drops |
 |---|---|---|---|---|
-| Meadow Wolf | 85 | 36 | 9 / 19 | gold (up to 10), wolf paws (rare, 10%), meat (30%) |
-| Thornsnap | 140 | 56 | 6 / 12 | gold (up to 22), health potions (rare, 5%), item 5879 (rare, 13%) |
+| Meadow Wolf | 85 | 36 | 9 / 19 | gold (up to 10), wolf paws (rare, 10%), meat (30%), ham (rare, 8%) |
+| Thornsnap | 140 | 56 | 6 / 12 | gold (up to 22), health potions (rare, 5%), item 5879 (rare, 13%), item 9643 (rare, 6%), item 10300 (rare, 3%) |
 | Grey Alpha | 260 | 107 | 3 / 6 | gold (up to 40), wolf paws (50%), health potions (rare, 8%), item 3012 (rare, 6%) |
 
 - **Meadow Wolf:** Comes in packs and fights in a crowd. Fight with your back to a wall.
@@ -174,7 +174,7 @@ Poison bites; bring antidotes or healing. Good experience for the effort.
 
 | Monster | Health | Experience | Kills per level (start / end) | Drops |
 |---|---|---|---|---|
-| Thornsnap | 140 | 56 | 6 / 12 | gold (up to 22), health potions (rare, 5%), item 5879 (rare, 13%) |
+| Thornsnap | 140 | 56 | 6 / 12 | gold (up to 22), health potions (rare, 5%), item 5879 (rare, 13%), item 9643 (rare, 6%), item 10300 (rare, 3%) |
 | Bristle Boar | 90 | 28 | 11 / 25 | gold (up to 15), meat (40%), ham (rare, 15%), item 903 (rare, 12%) |
 
 - **Thornsnap:** Poisons you. Carry a health potion or two, or the Cleanse spell.
@@ -189,7 +189,7 @@ Shardlings hit with energy and resist it; wands are weak here. Strong experience
 
 | Monster | Health | Experience | Kills per level (start / end) | Drops |
 |---|---|---|---|---|
-| Field Shardling | 120 | 58 | 8 / 18 | gold (up to 20), mana potions (rare, 6%), item 3033 (rare, 6%) |
+| Field Shardling | 120 | 58 | 8 / 18 | gold (up to 20), mana potions (rare, 6%), item 3033 (rare, 6%), item 16124 (rare, 5%) |
 
 - **Field Shardling:** Hits with energy and shrugs off energy: Arcanist wands do little here. Use fire or melee.
 
@@ -205,13 +205,13 @@ The bandits' second camp, up in the north-east firs. Coins, crossbows and hexers
 | Road Bandit | 160 | 50 | 12 / 24 | gold (up to 60), platinum coins (rare, 6%), short swords (rare, 5%), leather armor (rare, 4%), maces (rare, 5%), item 11492 (rare, 13%), item 5913 (rare, 6%) |
 | Bandit Crossbowman | 190 | 72 | 9 / 17 | gold (up to 55), platinum coins (rare, 5%), item 3446 (30%), item 11492 (rare, 10%) |
 | Hedge Hexer | 170 | 78 | 8 / 15 | gold (up to 55), platinum coins (rare, 6%), strong health potions (rare, 12%), item 5879 (rare, 8%), item 3738 (rare, 15%) |
-| Bandit Captain | 450 | 201 | 3 / 6 | gold (up to 80), platinum coins (rare, 15%), brass armor (rare, 4%), chain helmets (rare, 5%), health potions (rare, 15%), item 5909 (rare, 12%) |
+| Bandit Captain | 450 | 201 | 3 / 6 | gold (up to 80), platinum coins (rare, 15%), brass armor (rare, 4%), chain helmets (rare, 5%), health potions (rare, 15%), item 5909 (rare, 12%), item 3353 (rare, 3%) |
 
 - **Road Bandit:** Carries coins and gear you can sell. Often in groups of three or four.
 - **Bandit Captain:** A tough leader who calls two bandits. Drops platinum coins. Take friends the first time.
 
 ### The Bandit Road  (levels 19-27, money)
-*leave Hearthgate by the east gate, follow the road east about 75 steps, then follow the road north about 60 steps, then follow the road west about 5 steps, then follow the road north about 5 steps to its south entrance. Safety: open. Who it is for: mixed, fine alone and better as a pair.*
+*leave Hearthgate by the east gate, follow the road east about 80 steps, then follow the road north about 55 steps, then follow the road north-west about 15 steps to its south entrance. Safety: open. Who it is for: mixed, fine alone and better as a pair.*
 
 Its party cave, Smugglers' Cellar, is a group ground: bring 3 or 4 players.
 
@@ -220,7 +220,7 @@ Bandits carry coins and gear you can sell. Captains lead them and drop platinum.
 | Monster | Health | Experience | Kills per level (start / end) | Drops |
 |---|---|---|---|---|
 | Road Bandit | 160 | 50 | 12 / 26 | gold (up to 60), platinum coins (rare, 6%), short swords (rare, 5%), leather armor (rare, 4%), maces (rare, 5%), item 11492 (rare, 13%), item 5913 (rare, 6%) |
-| Bandit Captain | 450 | 201 | 3 / 6 | gold (up to 80), platinum coins (rare, 15%), brass armor (rare, 4%), chain helmets (rare, 5%), health potions (rare, 15%), item 5909 (rare, 12%) |
+| Bandit Captain | 450 | 201 | 3 / 6 | gold (up to 80), platinum coins (rare, 15%), brass armor (rare, 4%), chain helmets (rare, 5%), health potions (rare, 15%), item 5909 (rare, 12%), item 3353 (rare, 3%) |
 
 - **Road Bandit:** Carries coins and gear you can sell. Often in groups of three or four.
 - **Bandit Captain:** A tough leader who calls two bandits. Drops platinum coins. Take friends the first time.
@@ -236,7 +236,7 @@ Stone sentinels and archers guard the old works. Tough, but arrows and gear sell
 |---|---|---|---|---|
 | Ruin Sentinel | 300 | 96 | 10 / 17 | gold (up to 85), platinum coins (rare, 6%), chain helmets (rare, 6%), axes (rare, 5%), item 5880 (rare, 8%) |
 | Ruin Archer | 220 | 83 | 11 / 20 | gold (up to 75), platinum coins (rare, 6%), arrows (30%), bows (rare, 3%), item 11492 (rare, 8%) |
-| Field Shardling | 120 | 58 | 16 / 28 | gold (up to 20), mana potions (rare, 6%), item 3033 (rare, 6%) |
+| Field Shardling | 120 | 58 | 16 / 28 | gold (up to 20), mana potions (rare, 6%), item 3033 (rare, 6%), item 16124 (rare, 5%) |
 
 - **Ruin Sentinel:** Slow, hits hard, takes little damage from plain weapons. Holy damage works best.
 - **Ruin Archer:** Keeps its distance and shoots. Close the gap or fight around corners.

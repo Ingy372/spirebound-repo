@@ -891,6 +891,40 @@ def _move(d, where):
 THORNS, BANDITS, QUARRY, SMUGGLERS, BASTION = (_move(_infill(_widen(dd, *WIDEN[k][:2]), WIDEN[k][2]), WIDEN[k][3])
                                                for k, dd in (("THORNS", THORNS), ("BANDITS", BANDITS), ("QUARRY", QUARRY),
                                                              ("SMUGGLERS", SMUGGLERS), ("BASTION", BASTION)))
+# Ground variety (2026-12-07, the lead's list; content inventory gap 9: eight grounds had one main monster kind): each
+# gets a second Floor 1 creature in one corner of its own, chosen for its level band and its place, in groups that follow
+# the creature's habit (tools/balance.py HABITS) and about the weight of the groups they replace (the danger limits).
+#   Ratwarren: toad pairs in the wet Deep Warren.  Waspgrass Fields: sproutlings rooted in the South Meadow's flowers.
+#   Boar Meadow: moles digging the East Glades.  Burrow Hills: a wolf pack hunting the moles of the South Hollow.
+#   Wolf Copse: a boar pair rooting in the South Firs.  Thornsnap Hollow: hedge hexers gathering thorn on the North Rim.
+#   Shard Fields: old ruin sentinels standing among the shards of the Middle Flats.
+#   The Bandit Road: crossbowmen with the bandits on the Old Road and in the East Woods.
+MIX = {
+    "RATWARREN": {"DR0": [(("Hopper Toad", 2), ("Field Rat", 4))]},
+    "WASPS": {"b3": [(("Sproutling", 3),)], "b4": [(("Sproutling", 1),)]},
+    "BOARS": {"b2": [(("Burrow Mole", 1),)], "se": [(("Burrow Mole", 2),)]},
+    "BURROW": {"b6": [(("Meadow Wolf", 3),)], "b7": [(("Meadow Wolf", 3),)]},
+    "WOLVES": {"b1": [(("Bristle Boar", 2),)]},
+    "THORNS": {"a2": [(("Hedge Hexer", 1), ("Thornsnap", 1))], "f_qa_a2": [(("Hedge Hexer", 1),)]},
+    "SHARDS": {"b2": [(("Ruin Sentinel", 1), ("Field Shardling", 1))]},
+    "BANDITS": {"c1": [(("Road Bandit", 1), ("Bandit Crossbowman", 1))],
+                "b2": [(("Bandit Crossbowman", 1), ("Road Bandit", 1))]},
+}
+
+
+def _mix(d, swaps):
+    levels = {}
+    for z, lv in d["levels"].items():
+        if lv.get("party"):
+            levels[z] = lv
+            continue
+        levels[z] = dict(lv, clearings=[(n, x, y, r, band, route, swaps.get(n, c)) for n, x, y, r, band, route, c in lv["clearings"]])
+    return dict(d, levels=levels)
+
+
+RATWARREN, WASPS, BOARS, BURROW, WOLVES, THORNS, SHARDS, BANDITS = (
+    _mix(dd, MIX[k]) for k, dd in (("RATWARREN", RATWARREN), ("WASPS", WASPS), ("BOARS", BOARS), ("BURROW", BURROW),
+                                   ("WOLVES", WOLVES), ("THORNS", THORNS), ("SHARDS", SHARDS), ("BANDITS", BANDITS)))
 DESIGNS_NEW = {"BRAMBLE": BRAMBLE, "SMUGGLERS": SMUGGLERS, "BASTION": BASTION}
 
 DESIGNS = {"RATWARREN": RATWARREN, "BURROW": BURROW, "TOADPOND": TOADPOND, "GLADE": GLADE, "WASPS": WASPS, "BOARS": BOARS, "WOLVES": WOLVES, "MARSH": MARSH, "THORNS": THORNS, "SHARDS": SHARDS,
