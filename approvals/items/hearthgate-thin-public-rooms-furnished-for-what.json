@@ -1,0 +1,16 @@
+{
+  "id": "hearthgate-thin-public-rooms-furnished-for-what",
+  "title": "Hearthgate: thin public rooms furnished for what they are",
+  "kind": "map",
+  "date": "2026-12-07",
+  "status": "open",
+  "ask": "Do the guardhouse, store and halls now read as what they are?",
+  "recommend": "Yes; homes for sale stay bare for their owners",
+  "old": [
+    ".local/map_review_2026-12-06/second_look/town_ne_before.png"
+  ],
+  "new": [
+    ".local/map_review_2026-12-06/second_look/town_ne_after.png"
+  ],
+  "pictures": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "boar-meadow-mud-wallows-and-a-trough",
+  "title": "Boar Meadow: mud wallows and a trough",
+  "kind": "map",
+  "date": "2026-12-07",
+  "status": "open",
+  "ask": "Do these side places fit Boar Meadow?",
+  "recommend": "Yes",
+  "old": [
+    ".local/map_review_2026-12-06/second_look/gl_boar_before.png"
+  ],
+  "new": [
+    ".local/map_review_2026-12-06/second_look/gl_boar_after.png"
+  ],
+  "pictures": []
+}

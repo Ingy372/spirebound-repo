@@ -1,0 +1,16 @@
+{
+  "id": "reedmarsh-hunters-blinds-and-a-wreck-in-the-reed",
+  "title": "Reedmarsh: hunters' blinds and a wreck in the reeds",
+  "kind": "map",
+  "date": "2026-12-07",
+  "status": "open",
+  "ask": "Do these side places fit Reedmarsh?",
+  "recommend": "Yes",
+  "old": [
+    ".local/map_review_2026-12-06/second_look/gl_marsh_before.png"
+  ],
+  "new": [
+    ".local/map_review_2026-12-06/second_look/gl_marsh_after.png"
+  ],
+  "pictures": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "manor-great-hall-four-banners-for-the-owner-s-co",
+  "title": "Manor great hall: four banners for the owner's colours",
+  "kind": "map",
+  "date": "2026-12-07",
+  "status": "open",
+  "ask": "Are the banners in the right place? (They will take the owner's outfit colours once the server side is built.)",
+  "recommend": "Yes",
+  "old": [
+    ".local/map_review_2026-12-06/second_look/manor_hall_before.png"
+  ],
+  "new": [
+    ".local/map_review_2026-12-06/second_look/manor_hall_after.png"
+  ],
+  "pictures": []
+}

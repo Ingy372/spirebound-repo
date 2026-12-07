@@ -1,0 +1,16 @@
+{
+  "id": "fallen-bastion-the-defenders-graves-and-an-armou",
+  "title": "Fallen Bastion: the defenders' graves and an armoury",
+  "kind": "map",
+  "date": "2026-12-07",
+  "status": "open",
+  "ask": "Do these side places fit the Bastion?",
+  "recommend": "Yes",
+  "old": [
+    ".local/map_review_2026-12-06/second_look/gl_bastion_before.png"
+  ],
+  "new": [
+    ".local/map_review_2026-12-06/second_look/gl_bastion_after.png"
+  ],
+  "pictures": []
+}
