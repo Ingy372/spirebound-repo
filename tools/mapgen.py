@@ -600,6 +600,7 @@ class Map:
         water = set(ID["water"]) | set(range(4597, 4626))
         under_grass = {g for k in ("dirt", "mud", "gravel", "sand", "cobble", "pave", "earth", "rocksoil", "dried", "swamp")
                        for g in ID[k]}
+        under_grass |= {430, 436, 6388}          # HL1: Floor 2's town stones and scorched earth (on no other floor by grass)
         no_shore = {408, 409} | water            # bridges, marble and water itself never get a shoreline
         # tidy the coastline first: a bit of land almost surrounded by water becomes water, a lone water tile becomes
         # land (shorelines cannot be drawn around single-tile islands and puddles)

@@ -55,7 +55,7 @@ STRAIGHT_LIMIT = 15
 LIMITS = {"BARE": 0, "TWIN": 0, "STRAIGHT": 29}
 # the other floors' limits (HL1, 2026-12-07): never more than this, lowered as each part of the floor is rebuilt.
 # Floor 2's open land is at zero bare stretches; what is left is in the boxes HL2 to HL4 replace (grounds, town, tower).
-FLOOR_LIMITS = {2: {"BARE": 3, "STRAIGHT": 70, "TWIN": 9}}   # HL3: Highrest's 5 bare stretches are gone
+FLOOR_LIMITS = {2: {"BARE": 0, "STRAIGHT": 70, "TWIN": 9}}   # HL3: Highrest's 5 bare stretches are gone
 TWIN_LIMIT = 0.6                     # walkable shapes overlapping this much (after turning) = one plan
 
 
