@@ -1,0 +1,22 @@
+{
+  "id": "mystic-walk",
+  "title": "The Mystic's new walk",
+  "kind": "art",
+  "date": "2026-12-06",
+  "status": "answered",
+  "ask": "Does the Mystic's new walk read right next to the old one?",
+  "recommend": "Approve: a new walk on the approved design (roadmap OA2).",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/mystic_walk_round.png",
+    ".local/review/mystic_walk_old_new_S_4x.gif",
+    ".local/review/mystic_walk_old_new_E_4x.gif",
+    ".local/review/mystic_walk_old_new_N_4x.gif",
+    ".local/review/mystic_walk_old_new_W_4x.gif"
+  ],
+  "answer": {
+    "words": "3/4 strides look good",
+    "date": "2026-12-06"
+  }
+}

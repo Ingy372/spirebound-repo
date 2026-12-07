@@ -1,0 +1,18 @@
+{
+  "id": "ranger-walk",
+  "title": "The Ranger's walk, with a shorter stride",
+  "kind": "art",
+  "date": "2026-12-07",
+  "status": "open",
+  "ask": "You said the Ranger's stride \"looks a little too long and almost awkward\". Does the shorter stride look right now? Each moving picture shows, left to right: the approved walk, the stride you sent back, the new shorter one.",
+  "recommend": "Approve if it now walks like the Vanguard, Arcanist and Mystic you passed (\"3/4 strides look good\"); otherwise say what still looks off. (The lead session checks every art round before it is yours to approve.)",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/ranger_walk_round.png",
+    ".local/review/ranger_walk_old_long_new_S_4x.gif",
+    ".local/review/ranger_walk_old_long_new_E_4x.gif",
+    ".local/review/ranger_walk_old_long_new_N_4x.gif",
+    ".local/review/ranger_walk_old_long_new_W_4x.gif"
+  ]
+}

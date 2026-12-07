@@ -1,0 +1,22 @@
+{
+  "id": "floor1-map-detail-before-after",
+  "title": "Floor 1 map detail pass: before and after",
+  "kind": "map",
+  "date": "2026-12-06",
+  "status": "fyi",
+  "ask": "Four places from the Floor 1 map review, before and after tonight's detail pass (the labyrinth, the Old Watchtower, the rock grounds and the boss halls). Nothing to decide; a look when you have time.",
+  "recommend": "",
+  "old": [
+    ".local/map_review_2026-12-06/labyrinth.jpg",
+    ".local/map_review_2026-12-06/old_watchtower.jpg",
+    ".local/map_review_2026-12-06/rock_grounds.jpg",
+    ".local/map_review_2026-12-06/boss_halls.jpg"
+  ],
+  "new": [
+    ".local/map_review_2026-12-06/after/labyrinth.jpg",
+    ".local/map_review_2026-12-06/after/watchtower.jpg",
+    ".local/map_review_2026-12-06/after/rock.jpg",
+    ".local/map_review_2026-12-06/after/halls_z10.jpg"
+  ],
+  "pictures": []
+}
