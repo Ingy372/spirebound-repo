@@ -414,9 +414,31 @@ end
 
 -- C3 (Claude's playtest 2026-11-25): speech bubbles stayed on screen after a teleport (Registrar Maelis's lines
 -- floated in the Proving). A jump to another floor or far away clears them, as Esc does.
+-- NF8 (live check 2026-12-07): the Company Board's windows stayed on screen after the player walked away from the
+-- board. They are server windows the client keeps until answered, so the client closes them itself once the player
+-- is more than 2 tiles from where the window opened (or changes floor).
+local BOARD_TITLES = { ["Company Board"] = true, ["List me for..."] = true, ["A word for the board"] = true }
+local boardWindowAt = nil
+local function onModalDialog(id, title)
+  local p = g_game.getLocalPlayer()
+  boardWindowAt = (BOARD_TITLES[title] and p) and p:getPosition() or nil
+end
+local function closeBoardWindow()
+  boardWindowAt = nil
+  local m = modules.game_modaldialog
+  local c = m and m.controllerModal
+  if c and c.ui then
+    c:unloadHtml()
+  end
+end
+
 local function onPositionChange(player, newPos, oldPos)
   if oldPos and newPos and (newPos.z ~= oldPos.z or math.max(math.abs(newPos.x - oldPos.x), math.abs(newPos.y - oldPos.y)) > 8) then
     g_map.cleanTexts()
+  end
+  local at = boardWindowAt
+  if at and newPos and (newPos.z ~= at.z or math.max(math.abs(newPos.x - at.x), math.abs(newPos.y - at.y)) > 2) then
+    closeBoardWindow()
   end
 end
 
@@ -439,7 +461,7 @@ function init()
     SpireJournalUi.button = modules.client_topmenu.addRightGameToggleButton('spireJournal', 'Journal (J): quests, secrets, commands',
       '/images/topbuttons/questlog', SpireJournalUi.toggle)
   end)
-  connect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd })
+  connect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd, onModalDialog = onModalDialog })
   if g_game.isOnline() then
     onGameStart()
   end
@@ -474,6 +496,6 @@ function terminate()
     Creature.onSkullChange = originalOnSkullChange
   end
   disconnect(LocalPlayer, { onPositionChange = onPositionChange, onExperienceRateChange = hideXpRate })
-  disconnect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd })
+  disconnect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd, onModalDialog = onModalDialog })
   onGameEnd()
 end

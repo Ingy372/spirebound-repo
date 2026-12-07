@@ -1,0 +1,17 @@
+{
+ "name": "nf8_board_window",
+ "about": "NF8 (2026-12-07): the Company Board's window closes by itself once the player walks more than 2 tiles away. Opens it at the Stair Camp board, screenshots it open, walks 5 tiles off, screenshots again (the window should be gone).",
+ "character": "Pilot Ranger",
+ "timeout": 120,
+ "noSpells": true,
+ "steps": [
+  {"do": "jump", "to": [1242, 1236, 7], "note": "beside the Stair Camp board"},
+  {"do": "wait", "seconds": 1},
+  {"do": "use", "at": [1242, 1234, 7], "note": "read the board"},
+  {"do": "wait", "seconds": 1},
+  {"do": "shot", "name": "nf8_open"},
+  {"do": "walk", "to": [1242, 1241, 7], "fight": false, "timeout": 20},
+  {"do": "wait", "seconds": 1},
+  {"do": "shot", "name": "nf8_walked_away"}
+ ]
+}
