@@ -942,4 +942,29 @@ def build(m):
     import straighten
     straighten.build(m)                               # MW4/MW8: no straight natural edge longer than a screen
     country.finish(m)                                 # second look: the straight-edge pass can open new bare lawn
+    # NF2 (night run, 2026-12-06; run last, so nothing is put on them later): two secrets that wake a mini-boss had
+    # been snapped onto main trails (Hollowfang in Wolf
+    # Copse killed level-12 hunters who only walked past). They go into a side place that fits them instead, off the trail:
+    # the bedroll in the hunter's lost camp, the Briar Mother's ring in a thorn-choked hollow.
+    import wilds as _WI
+    _block = _WI.blockers()
+    _PLAIN = set(S.GRASS_IDS) | {g for k in ("dirt", "grass", "mud", "gravel") for g in
+                                 (m.pick(k) if False else __import__("mapgen").ID.get(k, []) if isinstance(__import__("mapgen").ID.get(k), list) else [__import__("mapgen").ID.get(k)])} | {103}
+
+    def _plain(x, y):                                   # open, plain ground: grass or a trail, nothing on it
+        return m.ground.get((x, y, Z)) in _PLAIN and not m.items.get((x, y, Z)) and _WI.walkable(m, (x, y, Z), _block)
+    for _sid, _gid, _kind in (("s9", "wolf_copse", "camp"), ("s11", "thornsnap_hollow", "hollow")):
+        _L = next((l for l in m.wilds if l["id"] == _gid), None)
+        _pl = next((p for p in (_L or {}).get("places", []) if p[0] == _kind), None)
+        if not _pl:
+            raise ValueError(f"secret {_sid}: {_gid} has no {_kind} side place to hold it")
+        _cx, _cy = _pl[1], _pl[2]
+        _spot = next((_cx + a_, _cy + b_) for a_, b_ in sorted(((a_, b_) for a_ in range(-3, 4) for b_ in range(-3, 4)),
+                                                                key=lambda t: (m.ground.get((_cx + t[0], _cy + t[1], Z)) in S.GRASS_IDS, abs(t[0]) + abs(t[1]), t))
+                     if _plain(_cx + a_, _cy + b_) and all(_plain(_cx + a_ + c_, _cy + b_ + d_) or
+                                                           not m.items.get((_cx + a_ + c_, _cy + b_ + d_, Z)) and
+                                                           m.ground.get((_cx + a_ + c_, _cy + b_ + d_, Z)) in _PLAIN
+                                                           for c_ in (-1, 0, 1) for d_ in (-1, 0, 1)))
+        m.clear_items(_spot[0], _spot[1], Z)               # trigger tiles must stay walkable
+        m.points["secret_" + _sid] = (_spot[0], _spot[1], Z)
     m.rng.setstate(detail_rng)

@@ -20,7 +20,7 @@ from wilds import REEDS
 
 PLACES = {   # ground: [(where in the ground, as a fraction across and down its rectangle), size, what]
     "smugglers_ridge": [((0.25, 0.3), 4, "cache"), ((0.72, 0.62), 3, "lookout"), ((0.5, 0.82), 3, "cache")],
-    "bandit_road": [((0.7, 0.25), 4, "toll"), ((0.3, 0.7), 4, "waggon"), ((0.5, 0.45), 3, "camp")],
+    "bandit_road": [((0.7, 0.25), 4, "toll"), ((0.3, 0.7), 4, "waggon"), ((0.5, 0.45), 3, "camp"), ((0.25, 0.3), 3, "toll")],
     "bramble_run": [((0.35, 0.35), 4, "berries"), ((0.68, 0.72), 4, "berries"), ((0.2, 0.75), 3, "berries")],
     "thornsnap_hollow": [((0.3, 0.6), 4, "hollow"), ((0.75, 0.35), 3, "hollow")],
     "wolf_copse": [((0.65, 0.3), 4, "den"), ((0.3, 0.68), 3, "camp")],
@@ -37,6 +37,7 @@ PLACES = {   # ground: [(where in the ground, as a fraction across and down its 
     "fallen_bastion": [((0.3, 0.55), 3, "graves"), ((0.7, 0.4), 3, "armoury"), ((0.5, 0.6), 3, "graves")],
 }
 MUD = 17238
+GRASSY = set(S.GRASS_IDS)                              # open ground the edge pass leaves alone
 CUT_BLOCK = 1822                                       # a cut stone block (the quarry office's rubble)
 
 
@@ -193,6 +194,12 @@ def _build(m, z=7):
         x0, y0, x1, y1 = min(xs), min(ys), max(xs), max(ys)
         gate = list(L["gate"])
         groups = [(p[0], p[1]) for _n, p, *_r in m.monsters if p[2] == z and x0 <= p[0] <= x1 and y0 <= p[1] <= y1]
+        fixed = [(a_[0], a_[1]) for pair in L.get("landings", []) for a_ in pair] +             [(q[0], q[1]) for k_, q in m.points.items() if len(q) == 3 and q[2] in (z - 1, z, z + 1)
+             and x0 <= q[0] <= x1 and y0 <= q[1] <= y1
+             and k_.startswith(("stairs", "ramp", "den_", "teleport"))]
+        near = [(q[0], q[1], 0 if k_.startswith("feat_tide") else 1 if k_.startswith(("crowd_", "loop_")) else 2)
+                for k_, q in m.points.items() if len(q) == 3 and q[2] == z and x0 <= q[0] <= x1 and y0 <= q[1] <= y1
+                and k_.startswith(("chest_", "feat_", "crowd_", "loop_"))]
         # a side place is a breather: a player in it must not face more than the ground's calm limit (tools/hunt_check.py)
         from balance import budget, weight
         homes = []
@@ -227,6 +234,10 @@ def _build(m, z=7):
                 continue
             if any(abs(x - sx) <= 3 and abs(y - sy) <= 3 for x, y in blob for sx, sy in groups):
                 continue
+            # never on or beside a ramp, stair or any named spot the game uses (a spoil heap once sat on Burrow Hills'
+            # ramp up to the Crown, 2026-12-07)
+            if any(abs(x - q[0]) <= 4 and abs(y - q[1]) <= 4 for x, y in blob for q in fixed) or                     any(abs(x - q[0]) <= q[2] and abs(y - q[1]) <= q[2] for x, y in blob for q in near):
+                continue
             if max(sum(w for hx, hy, w in homes if abs(hx - x) <= 10 and abs(hy - y) <= 10) for x, y in blob) > calm:
                 continue
             solid = [t for t in blob if not wilds.walkable(m, (t[0], t[1], z), block)]
@@ -241,40 +252,47 @@ def _build(m, z=7):
             tx, ty = min(trail, key=lambda t: (t[0] - cx) ** 2 + (t[1] - cy) ** 2)
             # a straight passage two tiles wide from the trail to the middle of the place (second look: the old one
             # could stop short, and the dressing could block where it met the place)
-            steps_ = max(abs(cx - tx), abs(cy - ty), 1)
-            path = set()
-            for k in range(steps_ + 1):
-                px, py = round(tx + (cx - tx) * k / steps_), round(ty + (cy - ty) * k / steps_)
-                side = (1, 0) if abs(cy - ty) >= abs(cx - tx) else (0, 1)
-                path |= {(px - side[0], py - side[1]), (px, py), (px + side[0], py + side[1])}
-            if len(path) > 45:
-                continue
-            cells = blob | path
-            ground = m.ground.get((tx, ty, z))
-            saved = {(x, y): (m.ground.get((x, y, z)), list(m.items.get((x, y, z), []))) for x, y in cells}
-            for x, y in cells:
-                m.items.pop((x, y, z), None)
-                g = m.ground.get((x, y, z))
-                if g is None or g in (1128, 4597, 4609, 4610) or g in range(4597, 4645) or g in (4680, 4740, 4741):
-                    m.ground[(x, y, z)] = ground if ground else m.pick("grass")
-            keepway = {(x + a, y + b) for x, y in path for a in (-1, 0, 1) for b in (-1, 0, 1)}
-            _dress(m, kind, sorted(t for t in blob if t not in keepway) or sorted(blob), z, rng)
-            for x, y in path:                                  # nothing solid on the way in
-                if m.items.get((x, y, z)) and not wilds.walkable(m, (x, y, z), block):
+            # one wide first; three wide where the map's last pass would draw blocking shore or rock edges along it
+            done_here = False
+            for edged in (False, True):
+                steps_ = max(abs(cx - tx), abs(cy - ty), 1)
+                path = set()
+                for k in range(steps_ + 1):
+                    px, py = round(tx + (cx - tx) * k / steps_), round(ty + (cy - ty) * k / steps_)
+                    side = (1, 0) if abs(cy - ty) >= abs(cx - tx) else (0, 1)
+                    path |= {(px - side[0], py - side[1]), (px, py), (px + side[0], py + side[1])} if edged else {(px, py)}
+                if len(path) > 45:
+                    break
+                cells = blob | path
+                ground = m.ground.get((tx, ty, z))
+                saved = {(x, y): (m.ground.get((x, y, z)), list(m.items.get((x, y, z), []))) for x, y in cells}
+                for x, y in cells:
                     m.items.pop((x, y, z), None)
-            # the map's last pass draws shore and rock edges on every tile next to water or rock, and those block: so
-            # only tiles with open ground all round count as a way in
-            was_open = set(L["open"])
-            core = {t for t in cells if all((t[0] + a, t[1] + b) in cells or (t[0] + a, t[1] + b) in was_open
-                                            for a in (-1, 0, 1) for b in (-1, 0, 1))}
-            way = wilds.flood(m, [(tx, ty, z)], block, inside=core | {(tx, ty)})
-            if not any((x, y, z) in way for x, y in blob):
-                for (x, y), (g, its) in saved.items():         # cannot be reached after all: put the core back
+                    g = m.ground.get((x, y, z))
+                    if g is None or g in (1128, 4597, 4609, 4610) or g in range(4597, 4645) or g in (4680, 4740, 4741):
+                        m.ground[(x, y, z)] = ground if ground else m.pick("grass")
+                keepway = {(x + a, y + b) for x, y in path for a in (-1, 0, 1) for b in (-1, 0, 1)}
+                _dress(m, kind, sorted(t for t in blob if t not in keepway) or sorted(blob), z, rng)
+                for x, y in path:                              # nothing solid on the way in
+                    if m.items.get((x, y, z)) and not wilds.walkable(m, (x, y, z), block):
+                        m.items.pop((x, y, z), None)
+                # the map's last pass draws shore and rock edges on every tile next to water or rock, and those block:
+                # so only tiles with open ground all round count as a way in
+                was_open = set(L["open"])
+                core = {t for t in cells if all((t[0] + a, t[1] + b) in cells or (t[0] + a, t[1] + b) in was_open
+                                                or m.ground.get((t[0] + a, t[1] + b, z)) in GRASSY
+                                                for a in (-1, 0, 1) for b in (-1, 0, 1))}
+                way = wilds.flood(m, [(tx, ty, z)], block, inside=core | {(tx, ty)})
+                if any((x, y, z) in way for x, y in blob):
+                    done_here = True
+                    break
+                for (x, y), (g, its) in saved.items():         # cannot be reached this way: put the core back
                     if g is not None:
                         m.ground[(x, y, z)] = g
                     m.items[(x, y, z)] = its
                     if not its:
                         m.items.pop((x, y, z), None)
+            if not done_here:
                 continue
             L["open"] |= cells
             opened += 1
