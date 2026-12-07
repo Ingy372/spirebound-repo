@@ -41,7 +41,7 @@ HEIGHT_SHEAR = 0.30
 LEAN = 14.0
 REFERENCE = "look_18.png"     # Tibia's Ghoul (comparison only, never shipped)
 SIZE = 2.00
-GROUND_STRETCH = 1.0
+GROUND_STRETCH = 0.40     # shorter front-to-back so it stays low and crawling seen from behind or in front
 AUTO_PLACE = (1, 1)
 SIGNATURE = ["chain", "rib"]
 LEG_PARTS = ["leg_near", "leg_far", "paw_near", "paw_far", "claw"]
@@ -78,9 +78,9 @@ SPEC = Q.spec(
 )
 RIBS = 4
 KNOBS = 8
-WRAP = 11
+WRAP = 9
 DRAG = 6
-COLLAR_LINKS = 4
+COLLAR_LINKS = 5
 WRIST_LINKS = 3
 
 
@@ -99,9 +99,10 @@ def build(model_cls, facing):
         for j in range(3):
             m.cone(f"claw_{k}{j}", "claw", segments=4)
         for j in range(WRIST_LINKS):
-            m.ellipsoid(f"wlink_{k}{j}", "chain", radii=(0.020, 0.008, 0.013), segments=6, rings=4)
+            m.ellipsoid(f"wlink_{k}{j}", "chain", radii=(0.023, 0.010, 0.016), segments=6, rings=4)
     for leg in Q.LEG_PHASE:
-        m.ellipsoid(f"{leg}_joint", "bone", radii=(0.020, 0.018, 0.020), segments=6, rings=4)
+        m.ellipsoid(f"{leg}_joint", "bone", radii=(0.016, 0.015, 0.016), segments=6, rings=4)
+        m.cone(f"{leg}_spur", "bone", segments=5)                                     # sharp bone point at shoulder/hip
     m.tube("spine", "bone", points=6)
     for i in range(KNOBS):
         m.ellipsoid(f"knob{i}", "bone", radii=(0.016, 0.014, 0.018), segments=6, rings=4)
@@ -114,11 +115,11 @@ def build(model_cls, facing):
     m.frustum("collar", "iron", top_ratio=1.0, segments=12)
     m.frustum("hip_shackle", "iron", top_ratio=1.0, segments=10)
     for i in range(COLLAR_LINKS):
-        m.ellipsoid(f"clink{i}", "chain", radii=(0.020, 0.008, 0.014), segments=6, rings=4)
+        m.ellipsoid(f"clink{i}", "chain", radii=(0.026, 0.011, 0.018), segments=6, rings=4)
     for i in range(WRAP):
-        m.ellipsoid(f"wrap{i}", "chain", radii=(0.020, 0.010, 0.014), segments=6, rings=4)
+        m.ellipsoid(f"wrap{i}", "chain", radii=(0.024, 0.011, 0.016), segments=6, rings=4)
     for i in range(DRAG):
-        m.ellipsoid(f"drag{i}", "chain", radii=(0.022, 0.010, 0.015), segments=6, rings=4)
+        m.ellipsoid(f"drag{i}", "chain", radii=(0.027, 0.012, 0.018), segments=6, rings=4)
     return m
 
 
@@ -182,6 +183,10 @@ def _legs(m, t, chest, hip):
         m.put_segment(f"{leg}_lo", knee, foot, s["leg_r"] * 0.85)
         m.objects[f"{leg}_paw"].location = foot + Vector((0.012, 0, 0))
         m.objects[f"{leg}_muscle"].location = top + Vector((0, sign * 0.004, 0.010))
+        mr = s["shoulder_r"] if front else s["haunch_r"]
+        m.objects[f"{leg}_muscle"].scale = tuple(r * 0.45 for r in mr)    # no loose balls: the bone spur shows the joint
+        tip = top + Vector((-0.030 if front else -0.034, sign * 0.012, 0.050 if front else 0.040))
+        m.put_segment(f"{leg}_spur", top + Vector((0, 0, 0.004)), tip, 0.014)
         m.objects[f"{leg}_joint"].location = knee
         joints[leg] = (top, knee, foot)
     return joints
@@ -191,6 +196,14 @@ def pose(m, t):
     p = Q.pose(m, t)
     chest, hip, head, a, walking = p["chest"], p["hip"], p["head"], p["a"], p["walking"]
     s = SPEC
+    side = _far_side(m)
+    # Seen end-on the long low body foreshortens into a column. Facing away, the skull sinks behind the shoulders so the
+    # back and hips are nearest; facing us, it comes up into the shoulders between the planted forelegs.
+    shift = {2: Vector((-0.130, 0, -0.035)), 0: Vector((-0.120, 0, 0.120))}.get(side)
+    if shift is not None:
+        for nm in ("head", "snout", "nose", "eye_l", "eye_r", "ear_l", "ear_r"):
+            m.objects[nm].location = m.objects[nm].location + shift
+        head = head + shift
     # the quadruped's round body is replaced by a slim core, a rib cage and a pelvis
     for nm in ("chest", "hip", "belly"):
         m.objects[nm].scale = (0.001, 0.001, 0.001)
@@ -223,13 +236,12 @@ def pose(m, t):
     # the skull: brow ridge over black sockets with the green eyes deep in them, cheekbones, the hanging jaw
     m.put_segment("neck", chest + Vector((0.080, 0, 0.060)), head - Vector((0.040, 0, -0.004)), 0.018)
     m.objects["brow"].location = head + Vector((0.042, 0, 0.050))
-    side = _far_side(m)
     for sign, k in ((1, "l"), (-1, "r")):
         far = side == sign or side == 2
         sock = head + Vector((0.050, 0.027 * sign, 0.026))
         m.objects[f"socket_{k}"].location = sock
         m.objects[f"socket_{k}"].scale = (0.0005,) * 3 if side == 2 else (0.024, 0.024, 0.021)
-        m.objects[f"eye_{k}"].location = sock + Vector((0.012, 0.0, 0.0))
+        m.objects[f"eye_{k}"].location = sock + Vector((0.017, 0.004 * sign, 0.0))
         m.objects[f"eye_{k}"].scale = (0.0005,) * 3 if far else (s["eye_r"],) * 3
         m.objects[f"cheek_{k}"].location = head + Vector((0.040, 0.046 * sign, -0.020))
     hinge = head + Vector((0.010, 0, -0.045))
@@ -274,7 +286,12 @@ def pose(m, t):
     _band(m, "collar", neck, head - chest, 0.034, 0.026)
     sw = 0.022 * math.sin(lag) if walking else 0.0
     for i in range(COLLAR_LINKS):
-        q = neck + Vector((0.006 + sw * (i + 1) / COLLAR_LINKS, 0.0, -0.034 - 0.026 * i))
+        near = -0.010 * (i + 1) * side if side in (1, -1) else 0.0      # swings out on the near side, never hidden by a leg
+        if side == 0:                                                        # facing us: out from under the jaw, onto the floor
+            q = neck + Vector((0.070 + 0.022 * i + sw * (i + 1) / COLLAR_LINKS, 0.030, -0.050 - 0.034 * i))
+        else:
+            q = neck + Vector((0.006 + sw * (i + 1) / COLLAR_LINKS, near, -0.036 - 0.030 * i))
+        q.z = max(q.z, 0.014)
         _link(m, f"clink{i}", q, Vector((0.1, 0, -1)), i)
     # a chain wound round the ribcage, link by link
     for i in range(WRAP):

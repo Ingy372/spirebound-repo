@@ -101,3 +101,10 @@ Apply these as a self-check on the first render of every creature, BEFORE anyone
 15. **Eyes are the brightest pixels on a dark creature,** set in a darker socket so they glow, not float.
 16. **Long trailing parts count toward the canvas.** A dragging chain or tail behind the body sets the north view's
     height; keep it short enough that every direction clears the canvas edge.
+17. **A signature in the body's own value is invisible.** Light chains on a pale hide vanished (the lead: "there is no
+    chain"); dark iron with one bright highlight tone reads. Put the signature where every view sees it: the Ghoul's
+    collar chain swings out on the near side seen from the side and drapes toward the viewer seen from the front.
+18. **A long low body seen end-on becomes a standing column.** Lower `GROUND_STRETCH` (the Ghoul uses 0.40, the Gate
+    Hound 0.50) and, facing north, sink the head behind the shoulders; facing south, lift it into the shoulders between
+    the planted forelegs, so all four views show the same crawling animal.
+19. **Joint muscles read as loose balls on a thin frame.** Shrink them and mark the joint with a small sharp bone point.
