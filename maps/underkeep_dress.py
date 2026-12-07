@@ -31,7 +31,7 @@ FU.PLANS.update({
     "barracks": ([SF.BED], [SF.CHEST], [SF.CHEST], "table"),
     "guard": ([SF.WEAPON_RACK], [SF.ARMOUR_RACK], [SF.BARREL], "table"),
     "ossuary": ([SF.STONE_BLOCK], [SF.STONE_BLOCK], [SF.STONE_BLOCK], "none"),
-    "boss": ([SF.BASIN], [SF.BASIN], [SF.BASIN], "none"),
+    "boss": (SF.SPEAR_RACKS + [SF.BANNER], [SF.STONE_BLOCK], [3114, SF.CHEST], "none"),   # trophies, not a wall of fires
 })
 D4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 SIZES = {2: (60, 40), 3: (60, 50), 4: (50, 40), 5: (40, 40), 6: (45, 40)}
@@ -153,6 +153,9 @@ def dress_wing(m, wid, wx, wy, wz, ww, wh, rng):
                 for x in range(bx - 1, bx + 2):
                     if (x, by + 3) in room and (x, by + 3) not in protect:
                         m.ground[(x, by + 3, wz)] = m.pick("water")
+        if purpose in ("guard", "barracks"):              # no two guard rooms laid out alike
+            FU.PLANS[purpose] = (FU.PLANS[purpose][0], FU.PLANS[purpose][1], FU.PLANS[purpose][2],
+                                 rng.choice(["table", "desks", "map", "council", "none"]))
         FU._furnish_room(m, room, wz, purpose, rng, block, protect)
         if purpose in ("vault", "store"):              # the hoard in rows (the Trap Mimics hide among the chests)
             ids = [SF.CHEST, SF.CHEST, SF.BARREL] if purpose == "vault" else SF.CRATES + [SF.BARREL]
