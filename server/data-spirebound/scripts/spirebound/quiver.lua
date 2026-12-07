@@ -18,6 +18,59 @@ function SpireQuiver.give(player, arrows)
 	return q
 end
 
+-- NF5 (second night run, checked in the client 2026-12-07): arrows bought from Fletcher Tamsin or Quartermaster Bryn
+-- landed in the backpack, and the bow fires only from the quiver, so a new Ranger's bow fell silent with arrows in the
+-- bag. Now ammunition bought from any shop goes on into the quiver worn in the shield hand (as much as fits).
+SpireQuiver.AMMO = { [3447] = true, [3446] = true } -- arrows, bolts
+
+-- Moves every stack of `id` out of `from` (a container, searched deeply) into `quiver`; returns how many moved
+function SpireQuiver.stowFrom(from, quiver, id)
+	local moved = 0
+	for _ = 1, 20 do
+		local stack
+		for _, it in ipairs(from:getItems(true) or {}) do
+			if it:getId() == id and it:getParent() ~= quiver then
+				stack = it
+				break
+			end
+		end
+		if not stack then
+			break
+		end
+		local n = stack:getCount()
+		if not stack:moveTo(quiver) then
+			break
+		end
+		moved = moved + n
+	end
+	return moved
+end
+
+-- After a purchase: the bought ammunition from the backpack into the worn quiver
+function SpireQuiver.stow(player, id)
+	if not SpireQuiver.AMMO[id] then
+		return 0
+	end
+	local q = player:getSlotItem(CONST_SLOT_RIGHT)
+	local bag = player:getSlotItem(CONST_SLOT_BACKPACK)
+	if not (q and q:isContainer() and (q:getId() == SpireQuiver.ID or (WEAPON_QUIVER and ItemType(q:getId()):getWeaponType() == WEAPON_QUIVER)) and bag and bag:isContainer()) then
+		return 0
+	end
+	return SpireQuiver.stowFrom(bag, q, id)
+end
+
+if Npc and Npc.sellItem and not SpireQuiver.sellWrapped then
+	SpireQuiver.sellWrapped = true
+	local sell = Npc.sellItem
+	Npc.sellItem = function(npc, player, itemId, amount, ...)
+		local r = { sell(npc, player, itemId, amount, ...) }
+		if SpireQuiver.AMMO[itemId] then
+			pcall(SpireQuiver.stow, player, itemId)
+		end
+		return unpack(r)
+	end
+end
+
 local login = CreatureEvent("SpireQuiverLogin")
 function login.onLogin(player)
 	local s = player:kv():scoped("spirebound")

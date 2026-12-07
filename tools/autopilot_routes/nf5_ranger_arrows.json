@@ -1,0 +1,96 @@
+{
+ "name": "nf5_ranger_arrows",
+ "about": "NF5 (2026-12-07): where arrows bought from Fletcher Tamsin and Quartermaster Bryn land for a Ranger wearing a quiver. Before the fix (live server, 2026-12-07) all 60 landed in the backpack. After it they go into the quiver in the shield hand: the last 'inventory' line for the quiver container should hold them.",
+ "character": "Pilot Ranger",
+ "timeout": 300,
+ "noSpells": true,
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot emptybag"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "say",
+   "text": "/pilot give 35562, 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "equip",
+   "id": 35562,
+   "slot": "right"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "inventory",
+   "note": "before"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1253,
+    1283,
+    7
+   ],
+   "note": "beside Fletcher Tamsin"
+  },
+  {
+   "do": "trade",
+   "buy": [
+    [
+     "arrow",
+     30
+    ]
+   ],
+   "note": "30 arrows from Tamsin"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "inventory",
+   "note": "after Tamsin"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1212,
+    1296,
+    7
+   ],
+   "note": "beside Quartermaster Bryn"
+  },
+  {
+   "do": "trade",
+   "buy": [
+    [
+     "arrow",
+     30
+    ]
+   ],
+   "note": "30 arrows from Bryn"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "inventory",
+   "note": "after Bryn"
+  },
+  {
+   "do": "shot",
+   "name": "nf5_after"
+  }
+ ]
+}
