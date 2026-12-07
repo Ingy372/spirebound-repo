@@ -174,6 +174,8 @@ LOOKALIKES = {
     "glasswing": [(294, "Wisp"), (263, "Crystal Spider")],
     "trap_mimic": [(197, "look 197 (its current borrowed look)")],
     "chain_ghoul": [(18, "Ghoul"), (33, "Skeleton")],
+    # HL9 Floor 2 Pass boss (2026-12-07): the closest bull-beasts and horned brutes in Tibia
+    "horn_brute": [(199, "Mammoth"), (523, "Water Buffalo"), (25, "Minotaur"), (55, "Behemoth")],
 }
 
 

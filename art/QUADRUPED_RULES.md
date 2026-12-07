@@ -61,6 +61,7 @@ which adds the grass-contrast rule and the body-plan settings for the checker.
 | Grey Alpha | moonlit teal-silver (Tibia war wolf: grey) | near-black mane, cheek scars, ice-blue eyes | dominant |
 | Burrow Mole | mouse-grey (Tibia: near-black) | ivory spade-claws, pink snout | hunched digger |
 | Stonehorn Ram | russet fleece, charcoal face (Tibia sheep: white) | pale stone curled horns | ready to butt |
+| Horn Brute (F2 boss) | dusty blue-slate, rust mane (Tibia water buffalo: warm grey-brown) | one great ivory horn, a snapped stump, a cracked bone brow plate | always about to charge |
 
 ## Lessons from the rollout
 
@@ -84,3 +85,17 @@ which adds the grass-contrast rule and the body-plan settings for the checker.
   swallowed by the fur and the checker finds 0-2 px of it from the back and side. Make it a little wider than the neck
   and lift it so its top shows above the fur; a bell or tag hanging under the chin cannot show from behind, so it is a
   detail, never the signature.
+- **One big horn on a side-view animal (Horn Brute, 2026-12-07).** A horn that sweeps OUT sideways lands on the face
+  in the view where that side faces the camera (it drops down the screen and reads as a tusk under the snout), and
+  climbs off the canvas where it is on the far side. Read the facing the way `art/models/glasswing.py` does and pose
+  the horn per view: keep it close to the head and give it the full forward reach where its side faces the camera,
+  trim its reach where it climbs (`art/models/horn_brute.py` `_facing`). The front view keeps the wide sweep: that is
+  where a party first sees it.
+- **A boss fills the canvas; it cannot outgrow it.** A 64x64 look caps every creature: the Horn Brute, Old Tusk and the
+  Gate Hound all end up 56-62 px on their long side. Make a boss read bigger by mass (pixel count, a taller hump,
+  thicker legs) and by placing the long extras (horn, tail) where each view has room, and set `CHECK["size"]` to what
+  the canvas allows (1.15-1.6 against a one-tile look-alike), saying why in a comment.
+- **Facing north, a raised head or horn sets the height.** Lower it in that view only (the Horn Brute drops its head
+  further facing north) before shrinking the whole animal; `GROUND_STRETCH` barely helps once the horn is the top.
+- **Horns and plates take the full dark outline**, never `selout`: the lit-side outline leaves the edge open
+  (`bench.py lint` reports it as "gap") and a pale horn without a dark edge melts into a pale face plate.

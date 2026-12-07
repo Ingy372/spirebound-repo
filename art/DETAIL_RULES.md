@@ -112,3 +112,12 @@ Apply these as a self-check on the first render of every creature, BEFORE anyone
     Space them a fixed step apart (the Ghoul: 0.10), turn each flat face to the camera, and give the part a ramp set
     by hand (five near-black tones, then three light ones) so a link's lit top is one crisp light pixel, not a
     mid-grey that reads as more dark leg. Measure it: count the links that have a light pixel in every frame.
+
+## Lessons from the Horn Brute (HL9, 2026-12-07)
+
+21. **Parts that share a ramp make false "lone pixels".** The workbench reads part from colour, so with head, hump and
+    body on one ramp the lint reported a dozen "strays" that were only head pixels read as body. Give each big part its
+    own ramp (a darker face, a dustier hump top) before cleaning strays; then clean the real ones with one `set` per
+    pixel to the colour around it, and run the clean-up twice (filling one pixel can leave its neighbour alone).
+22. **Clean strays last.** Touch-ups are stored per pixel; any later change to size, ramps or pose makes them stale.
+    Undo them all (`bench.py undo`, repeated) before re-rendering a changed model, and redo the clean-up on the final one.

@@ -140,7 +140,30 @@ UNDERKEEPER = {
     "key": ramp((60, 44, 14), (240, 210, 124), (152, 118, 48)), "rib": ramp((90, 84, 66), (240, 234, 210), (180, 170, 140)),
 }
 
-BOSSES = {"gate_hound": GATE_HOUND, "axe_lord": AXE_LORD, "axe_lord_blade": AXE_LORD_BLADE, "old_tusk": OLD_TUSK,
+# Horn Brute (Floor 2 boss, guards the Pass, HL9): dusty blue-slate hide (Tibia's water buffalo is warm dark
+# grey-brown, its mammoth orange; our Floor 1 boar is charcoal, our herd bull russet), a rust mane, pale bone plates
+# on the brow and shoulders cracked from hitting walls, one great ivory horn, pale gold eyes.
+DUST_SLATE = ((30, 36, 52), (178, 188, 202), (92, 104, 124))
+HORN_BRUTE = {
+    "body": ramp(*DUST_SLATE), "tail_base": ramp(*DUST_SLATE),
+    # own ramps for head and hump (DETAIL_RULES lesson 10): a darker face under the plate, dust on the hump's top
+    "head": ramp((22, 26, 40), (148, 158, 176), (70, 80, 100)), "hump": ramp((36, 42, 58), (194, 202, 214), (106, 116, 136)),
+    "belly": ramp((22, 26, 38), (118, 126, 140), (58, 64, 80)), "snout": ramp((28, 30, 40), (150, 150, 158), (78, 80, 92)),
+    "nose": ramp((8, 8, 12), (70, 66, 72), (28, 26, 32)), "ear": ramp((20, 24, 36), (120, 128, 146), (56, 64, 82)),
+    "eye": [[255, 214, 92]],
+    "leg_near": ramp((20, 24, 36), (130, 140, 158), (62, 70, 90)), "leg_far": ramp((10, 12, 20), (70, 76, 92), (32, 36, 50)),
+    "paw_near": ramp((14, 12, 12), (96, 88, 80), (44, 40, 36)), "paw_far": ramp((8, 7, 7), (52, 48, 44), (24, 22, 20)),
+    "tail_tip": ramp((54, 18, 8), (236, 150, 86), (156, 62, 26)),
+    "mane": ramp((54, 18, 8), (236, 150, 86), (156, 62, 26)),          # rust: the only warm colour on the hide
+    "plate": ramp((96, 84, 62), (252, 246, 226), (204, 192, 164)),     # pale bone
+    "horn": ramp((90, 72, 46), (255, 248, 222), (214, 196, 150)),      # ivory, a little warmer than the plates
+    "stump": ramp((90, 72, 46), (255, 248, 222), (214, 196, 150)),
+    "ring": ramp((40, 30, 22), (120, 96, 70), (74, 58, 42)),          # dark growth rings at the horn's root
+    "crack": ramp((24, 20, 18), (90, 78, 64)), "line": ramp((8, 8, 12), (44, 40, 46)),
+    "scar": ramp((96, 100, 116), (226, 228, 236), (164, 170, 186)),    # old pale scars on the slate
+}
+
+BOSSES = {"gate_hound": GATE_HOUND, "horn_brute": HORN_BRUTE, "axe_lord": AXE_LORD, "axe_lord_blade": AXE_LORD_BLADE, "old_tusk": OLD_TUSK,
           "hollowfang": HOLLOWFANG, "briar_mother": BRIAR_MOTHER, "underkeeper": UNDERKEEPER,
           "vault_wraith": {
               # a spectral violet shroud (Tibia's ghost is white), a dark hood, amber eyes, bound to an iron strongbox
