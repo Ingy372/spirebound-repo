@@ -132,8 +132,8 @@ Art, not code, sets the launch date: only 13 monsters are ours.
 ## Step 8 — Accounts, then the friends test
 - [~] **7.1b The website on a secure public address** *(2026-11-26: ready but off: `windows\Open-Public-Website.bat` puts the website (only) on a free https:// `.ts.net` address through Tailscale Funnel; steps in windows/README.md. Waiting on Jay's go (Q70).)* (split from 7.1, 2026-11-25): the site, sign-up and make-another-character pages are served by the login service on port 8080 without HTTPS. Friends over Tailscale are already encrypted; a public launch needs a real web address with HTTPS (free certificate) in front of it. Done when: a player off Jay's network opens the site over https:// and signs up.
 - [~] **10.5 Stronger passwords and two-step login** [REVIEW 7.4], through the website package. *(2026-11-25: built in the login service: passwords stored as slow salted hashes (old ones upgrade at the next login), the commonest passwords and ones containing your own names refused, optional two-step login with an authenticator app plus six backup codes, and a change-password form, all on the new Account security page (/security). Checked against the real database with a test copy of the login service: no code, wrong code, right code, backup code, switching off. To tick: after the next restart, Jay switches it on with his phone and logs in once with the game client, which asks for the code (about 2 minutes).)*
-- [~] **9.1 Remote friend access on Jay's PC** 🧑 *(2026-11-24: built over Tailscale and checked with the shared client package. To tick: a player connects from another machine. 2026-11-25: the Windows path for friends is built: a one-line PowerShell installer (desktop shortcut, updates when run again), a download page on port 8090 and a ready-to-send invite in .local/friend_invite.txt; the installer was tested on this PC with a stand-in package (install, update, server unreachable).)*
-- [ ] **9.3 🧑 Friends playtest weekend + fixes** (invite-only, Floors 1-2, wiped afterwards).
+- [~] **9.1 Remote friend access on Jay's PC** 🧑 *(2026-11-24: built over Tailscale and checked with the shared client package. To tick: a player connects from another machine. 2026-11-25: the Windows path for friends is built: a one-line PowerShell installer (desktop shortcut, updates when run again), a download page on port 8090 and a ready-to-send invite in .local/friend_invite.txt; the installer was tested on this PC with a stand-in package (install, update, server unreachable).)* Done when: Jay (or a friend he sends the invite to) logs in from another machine.
+- [ ] **9.3 🧑 Friends playtest weekend + fixes** (invite-only, Floors 1-2, wiped afterwards). Done when: Jay has held the weekend with his friends and their notes are in PLAYTEST.md, the fixes are made and the world is wiped.
 
 ---
 
@@ -163,9 +163,9 @@ Kept so nothing is lost. Several wait on Jay's answers to Q54-Q61 (the review's 
 - [ ] **N6 The "money monsters"** (new; Jay: "monsters that vets will look forward to running into once in the game. Bosses, the fire boar, and a few others that haven't been made yet"; the fire boar is our red-crested Bristle Boar, already made): make the art for the rest of the list in ART_REQUESTS.md Batch 11 (the bosses first), and give each a website showcase render (a larger, sharp render from the Blender model, never a stretched sprite) for the banner. Possibly rename the Bristle Boar to something like Frenzied Boar (Q63). Done when: every boss on the list walks across the website banner.
 
 **Floors and seasons**
-- [ ] **4.7 🧑 Phase 4 playtest** (Floors 2 to 5). **5.8 🧑 Phase 5 playtest** (Floors 6 to 10 and Azhrakkar). *(How many floors open at launch: Q54.)*
+- [ ] **4.7 🧑 Phase 4 playtest** (Floors 2 to 5). **5.8 🧑 Phase 5 playtest** (Floors 6 to 10 and Azhrakkar). *(How many floors open at launch: Q54.)* Done when: Jay has played each phase's checklist and written his notes (or "fine") in PLAYTEST.md.
 - [ ] **8.4 Secrets move each season, plus a few weekly rotating secrets** [REVIEW 3.10].
-- [ ] **J10 Forge for Floor 3 and up** (waiting on Q27).
+- **J10 dropped (Jay, 2026-11-27, Q27: "off sounds good"):** the engine's Forge stays off; weapon tiers and qualities are the one way to upgrade gear.
 
 **Systems waiting on a decision**
 - [ ] **N5 One Journal page for daily and weekly rewards** (new; Q58): fold the overlapping reward loops into three or four, shown in one place.
@@ -174,18 +174,18 @@ Kept so nothing is lost. Several wait on Jay's answers to Q54-Q61 (the review's 
 - [~] **J9 Ten-minute mini events** *(the Tower Quiz is built. Still to do: snowball fight, last man standing)* (Q59: events wait for players).
 - [ ] **J15c Wild PvP verdict**: after a few weeks of the weekly event, ask the players.
 - [ ] **R10b Missing gold sinks** (cut from R10): item repairs (design first) and travel fees between floor towns. Done when: one exists in game with a test, and `tools/balance.py` counts it.
-- [ ] **2.13 🧑 Phase 2 playtest** (core systems). **3.7 🧑 Phase 3 playtest** (houses and gambling; Q56).
+- [ ] **2.13 🧑 Phase 2 playtest** (core systems). **3.7 🧑 Phase 3 playtest** (houses and gambling; Q56). Done when: Jay has played each phase's checklist and written his notes (or "fine") in PLAYTEST.md.
 
 **Small spell and item jobs**
 - **J15b** done 2026-11-27 (FD2b). **J14b Dawnpiercer light arrow** (a projectile of our own). **J13c Spirebound names for the rune items** (Q36).
 
 **Client and languages** (on hold until the text stops changing)
 - [ ] **6.3 / 6.3b Portuguese and Spanish**: server messages and the Registrar are done; the other 75 NPCs, quest text, secret hints, item and monster names are not.
-- [ ] **6.5b Android client build.** **6.6 🧑 Phase 6 playtest.**
+- [ ] **6.5b Android client build.** **6.6 🧑 Phase 6 playtest.** Done when: an Android build installs and logs in, and Jay has played the Phase 6 checklist and written his notes in PLAYTEST.md.
 
 **Website, shop and money**
 - [ ] **M2 Clean Count and Exile Ledger** (needs 7.1). **P12b Leaderboards on the website** (needs 7.1). **7.2b** (wiki pages: now W1 in Step 4f) boss cooldowns, event countdowns, Discord announcements.
-- [ ] **7.3 🧑 Jay picks shop prices and payment setup.** **7.4 Shop worth buying from** [REVIEW 6.2, 6.4]. **7.5 🧑 Before taking any money** [REVIEW 6.5]: policies, all CipSoft art gone, the trade/gambling question settled (Q15, Q17).
+- [ ] **7.3 🧑 Jay picks shop prices and payment setup.** **7.4 Shop worth buying from** [REVIEW 6.2, 6.4]. **7.5 🧑 Before taking any money** [REVIEW 6.5]: policies, all CipSoft art gone, the trade/gambling question settled (Q15, Q17). Done when: Jay has picked the prices and a payment provider, and has said yes to the policies and to Q15 and Q17.
 
 **Going public** (only after Jay says testing is done)
-- [ ] **10.1 🧑 Jay picks a host.** **10.2 Server setup scripts, backups, monitoring** *(done for Jay's PC)*. **10.3 Launch checklist** (placeholders replaced, rules page, Discord, countdown, open beta that gets wiped, staffed first week, update/rollback routine, off-server backups).
+- [ ] **10.1 🧑 Jay picks a host** (Done when: Jay has chosen and rented it; Claude never pays for one.) **10.2 Server setup scripts, backups, monitoring** *(done for Jay's PC)*. **10.3 Launch checklist** (placeholders replaced, rules page, Discord, countdown, open beta that gets wiped, staffed first week, update/rollback routine, off-server backups).
