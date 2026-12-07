@@ -165,9 +165,8 @@ Ours keep what the model shows, with the same hair cap rules.
 
 **Walking:** the whole head moves as one piece with the bob; nothing inside it changes from frame to frame.
 
-**The whole figure (a finding, not yet a rule; Jay has not been asked):** Tibia's figure leans: the head stands 8 to
-12 pixels left of the feet facing south, because height is drawn up and to the left. Ours stand straight up. This
-may be part of "still looks off" and is noted for Jay; nothing is changed for it.
+**The whole figure:** Tibia's figure leans (head up and to the left of the feet), and so does ours: the lead first
+wrote that ours stands straight, which was wrong (checked on the 6x figure, 2026-12-07). Nothing to change there.
 
 **How it is applied:** the head (hair cap, face, chin line, both views) is drawn by hand as ONE piece with the
 workbench in our own palette, first on the Vanguard only, standing and all walk frames. The lead looks at it beside
