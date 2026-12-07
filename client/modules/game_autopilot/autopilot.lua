@@ -1146,6 +1146,42 @@ end
 
 function handlers.walk(player)
     local to, pos = toPos(step.to), player:getPosition()
+    -- (night run) on the way to an NPC: once the NPC is on screen, walk to the free tile next to where it really
+    -- stands (the client's own pathfinder knows the doors); within talking range is there
+    local seen
+    if step.npc then
+        for _, c in ipairs(g_map.getSpectators(pos, false) or {}) do
+            if c:isNpc() and c:getName() == step.npc and c:getPosition().z == pos.z then seen = c:getPosition() end
+        end
+        if seen and dist(pos, seen) <= 3 then -- NPCs hear you from 3 tiles
+            local name = step.npc
+            while step and step['do'] == 'walk' and step.npc == name do nextStep() end
+            return
+        end
+        if seen and not player:isWalking() and now() - (stepData.npcWalk or 0) > 1.5 then
+            stepData.npcWalk = now()
+            for _, d in ipairs({ { 0, 1 }, { 0, -1 }, { 1, 0 }, { -1, 0 }, { 1, 1 }, { -1, 1 }, { 1, -1 }, { -1, -1 },
+                    { 0, 2 }, { 2, 0 }, { -2, 0 }, { 0, -2 } }) do
+                local t = { x = seen.x + d[1], y = seen.y + d[2], z = seen.z }
+                local tile = g_map.getTile(t)
+                if tile and tile:isWalkable() and player:autoWalk(t) then
+                    stepData.lastMove = now()
+                    return
+                end
+            end
+        end
+        if seen then
+            stepData.seenSince = stepData.seenSince or now()
+            if now() - stepData.seenSince < 8 then return end -- (then the planned walk below, with its time limit)
+        end
+    end
+    if step.near and pos.z == step.near[3] and dist(pos, toPos(step.near)) <= (step.within or 2) then
+        local near = step.near
+        while step and step['do'] == 'walk' and step.near and step.near[1] == near[1] and step.near[2] == near[2] do
+            nextStep()
+        end
+        return
+    end
     local arrived = (step.arrive_z and pos.z == step.arrive_z) or (pos.z == to.z and dist(pos, to) == 0)
     if arrived then
         if g_game.isAttacking() and step.fight ~= false and fight(player, NEAR) then return end
@@ -1185,7 +1221,10 @@ function handlers.walk(player)
                 for _, d in ipairs({ { dx, dy }, { dx, 0 }, { 0, dy } }) do
                     local tile = (d[1] ~= 0 or d[2] ~= 0) and g_map.getTile({ x = pos.x + d[1], y = pos.y + d[2], z = pos.z })
                     local top = tile and tile:getTopUseThing()
-                    if top and top:isItem() and not top:isPickupable() and not tile:isWalkable() then
+                    local key = tile and (tile:getPosition().x .. ',' .. tile:getPosition().y)
+                    stepData.doorTried = stepData.doorTried or {}
+                    if top and top:isItem() and not top:isPickupable() and not tile:isWalkable() and not stepData.doorTried[key] then
+                        stepData.doorTried[key] = true -- once per tile: a wall is not a door
                         g_game.use(top)
                         stepData.lastDoor = now()
                         log('walk: used the thing in the way at ' .. fmtPos(tile:getPosition()) .. ' (a door?)')
@@ -1200,6 +1239,17 @@ function handlers.walk(player)
             end
         end
         local ok = player:autoWalk(to)
+        if not ok and plan.fair then
+            -- (night run) the client found no path: one step toward the goal by hand, as a player taps an arrow key
+            local dx = to.x > pos.x and 1 or (to.x < pos.x and -1 or 0)
+            local dy = to.y > pos.y and 1 or (to.y < pos.y and -1 or 0)
+            local dirs = { ['1,0'] = East, ['-1,0'] = West, ['0,1'] = South, ['0,-1'] = North, ['1,1'] = SouthEast,
+                ['1,-1'] = NorthEast, ['-1,1'] = SouthWest, ['-1,-1'] = NorthWest }
+            local tries = { dx .. ',' .. dy, dx .. ',0', '0,' .. dy }
+            local k = tries[((stepData.tap or 0) % 3) + 1]
+            stepData.tap = (stepData.tap or 0) + 1
+            if dirs[k] then g_game.walk(dirs[k]) end
+        end
         if not ok and not stepData.noPath then
             stepData.noPath = true
             log('no path from ' .. fmtPos(pos) .. ' to ' .. fmtPos(to) .. ' (too far, or blocked)')
@@ -1271,7 +1321,8 @@ local function eat(player)
     lastEat = t
     for _, c in pairs(g_game.getContainers()) do
         for _, it in ipairs(c:getItems()) do
-            if FOOD[it:getId()] then
+            -- (night run) the Arrival Yard's loot gate wants the rat's cheese carried: no eating it before a class
+            if FOOD[it:getId()] and not (plan.fair and it:getId() == 3607 and player:getVocation() == 0) then
                 g_game.use(it)
                 foodEaten = foodEaten + 1
                 log('ate item ' .. it:getId())
@@ -1693,7 +1744,15 @@ function Autopilot.init()
         return
     end
     plan = p
-    if plan.fair then NightHands.loadPrices(); plan.home = false end
+    if plan.fair then
+        NightHands.loadPrices(); plan.home = false
+        -- (night run) keep the window off Jay's screen: moved past the desktop's edge, still drawing, so the
+        -- watchdog's pictures still come out (a minimised client stops drawing)
+        if plan.hide ~= false then
+            pcall(function() g_window.resize({ width = 1024, height = 700 }) end)
+            pcall(function() g_window.move({ x = -3000, y = 40 }) end)
+        end
+    end
     if p.log then LOG = '/' .. p.log end -- two clients at once (PvP tests) each keep their own log
     if p.tag then -- several live clients at once (claude_play --as): each has its own command and state files
         CMD, STATE = '/autopilot_cmd_' .. p.tag .. '.json', '/autopilot_state_' .. p.tag .. '.json'

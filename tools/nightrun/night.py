@@ -109,7 +109,6 @@ def run(argv):
     if "--fresh" in argv or not climb.get("started") or climb.get("finished") or climb.get("runs", 0) >= 6:
         fresh(tags)
         climb = {"started": time.strftime("%Y-%m-%d"), "runs": 0, "played": {}}
-    climb["runs"] = climb.get("runs", 0) + 1
     out = RUNS / time.strftime("%Y-%m-%d_%H%M")
     out.mkdir(parents=True, exist_ok=True)
     (out / "run.json").write_text(json.dumps(dict(start=time.time(), hours=hours, tags=tags, climb=climb)), encoding="utf-8")
@@ -117,6 +116,7 @@ def run(argv):
     testers = [HD.Tester(t, *TESTERS[t], out, wd) for t in tags]
     for t in testers:
         t.played = climb.get("played", {}).get(t.tag, 0.0)
+        t.milestones = dict(climb.get("milestones", {}).get(t.tag, {}))   # the climb goes on from the last run
     threads = []
     for i, t in enumerate(testers):
         th = threading.Thread(target=t.run, args=(hours * 3600,), kwargs=dict(until_level=int(until) if until else None),
@@ -151,6 +151,8 @@ def run(argv):
         f = NC.path(t.tag, 2)
         if f.exists():
             (out / f"client_{t.tag}.txt").write_bytes(f.read_bytes())
+    if time.time() - json.loads((out / "run.json").read_text(encoding="utf-8"))["start"] >= 2 * 3600:
+        climb["runs"] = climb.get("runs", 0) + 1     # only a real night counts toward "6 runs without the Axe-Lord"
     climb["played"] = {t.tag: t.played for t in testers}
     climb["milestones"] = {t.tag: t.milestones for t in testers}
     STATE.write_text(json.dumps(climb), encoding="utf-8")
@@ -163,6 +165,45 @@ def run(argv):
     keep_awake(False)
     print(f"nightrun: report {path}")
     return 0
+
+
+def plant(argv):
+    """PT3's check: a short run of one extra tester with three planted problems (design 13). The report must list all
+    three, ranked, with pictures: a walk to a place no one can reach (stuck), an NPC who is not there (npc_silent),
+    and a wall used like a lever (item_refused)."""
+    import head as HD
+    import watchdog as WD
+    import report as RP
+    NC.setup()
+    TESTERS["planted"] = ("Pilot Dusk Planted", "autopilot")
+    HD.CLASSES["planted"] = "Vanguard"
+    fresh(["planted"])
+    out = RUNS / (time.strftime("%Y-%m-%d_%H%M") + "_planted")
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "run.json").write_text(json.dumps(dict(start=time.time(), hours=0.2, tags=["planted"], planted=True)), encoding="utf-8")
+    wd = WD.Watchdog(out, NC.write_dir(), NC.OUT / "server.log")
+    t = HD.Tester("planted", *TESTERS["planted"], out, wd)
+    t.client.start()
+    wd.started(t)
+    yard_wall = (1270, 1336, 7)                  # the Arrival Yard's north-west corner post: no one stands there
+    t.note("PLANTED 1: walk into the yard's corner post")
+    t.play([{"do": "walk", "to": list(yard_wall), "timeout": 25}], "planted: walk into a wall")
+    t.note("PLANTED 2: talk to an NPC where there is none")
+    HD._places = dict(HD.places(), **{"NPC Planted Nobody": (1276, 1347, 7)})
+    t.converse("Planted Nobody", ["trade"])
+    t.note("PLANTED 3: use a wall like a lever")
+    t.play([{"do": "use", "at": [1270, 1347, 7]}, {"do": "wait", "seconds": 2}], "planted: use a wall")
+    t.client.stop()
+    f = NC.path("planted", 2)
+    if f.exists():
+        (out / "client_planted.txt").write_bytes(f.read_bytes())
+    (out / "summary.json").write_text(json.dumps({"planted": dict(level=t.st.get("level"), played=t.played, milestones={},
+                                                                   died=t.st.get("died"))}), encoding="utf-8")
+    path = RP.write(out)
+    kinds = [json.loads(x)["kind"] for x in (out / "troubles.jsonl").read_text(encoding="utf-8").splitlines()]         if (out / "troubles.jsonl").exists() else []
+    ok = all(k in kinds for k in ("stuck", "npc_silent", "item_refused"))
+    print(f"nightrun plant: troubles {kinds}; report {path}; {'ALL THREE FOUND' if ok else 'MISSING SOME'}")
+    return 0 if ok else 1
 
 
 def main(argv):
@@ -195,10 +236,13 @@ def main(argv):
             return 1
         print(RP.write(target))
         return 0
+    if cmd == "plant":
+        return plant(rest)
     if cmd == "selftest":
         import coverage as CV
         import report as RP
-        ok = CV.selftest() and RP.selftest()
+        import watchdog as WD
+        ok = CV.selftest() and RP.selftest() and WD.selftest()
         print("nightrun selftest:", "ok" if ok else "FAILED")
         return 0 if ok else 1
     print(__doc__)

@@ -114,7 +114,7 @@ class Tester:
         with open(self.out / f"{self.tag}_head.log", "a", encoding="utf-8") as f:
             f.write(line + "\n")
 
-    def play(self, steps, label, limit=1500):
+    def play(self, steps, label, limit=900):
         if self.stop_flag.is_set():
             raise StopRun()
         before = dict(self.st)
@@ -130,6 +130,16 @@ class Tester:
         if not st:
             return st
         steps = PP.walk_steps(here(st), tuple(goal), fight=fight)
+        return self.play(steps, label)
+
+    def to_npc(self, pos, label, name=None):
+        """Walk until the NPC is within talking range (2 tiles), as a player stops at a shop counter: the map gets it
+        close, then it walks to where it sees the NPC standing."""
+        st = self.st
+        name = name or label.replace("to ", "", 1)
+        steps = PP.walk_steps(here(st), tuple(PP.beside(pos)), fight=True)
+        for s_ in steps:
+            s_["near"], s_["npc"] = list(pos), name
         return self.play(steps, label)
 
     def say(self, text, wait=2):
@@ -152,7 +162,7 @@ class Tester:
         if not pos:
             self.wd.trouble(self, "npc_missing", f"no {npc_name} on the town map")
             return []
-        self.walk(PP.beside(pos), label=f"to {npc_name}")
+        self.to_npc(pos, f"to {npc_name}")
         st = self.play([{"do": "say", "text": "hi"}, {"do": "wait", "seconds": 2}], f"hi {npc_name}")
         heard = [m for m in self.messages(st) if m.startswith(npc_name)]
         if not heard:
@@ -187,7 +197,7 @@ class Tester:
             # what comes next to it, and steps back into the safe room to rest when hurt
             self.play([{"do": "walk", "to": list(YARD["door"]), "fight": True, "timeout": 30}], "to the cellar doorway")
             for _ in range(8):
-                st = self.play([{"do": "hunt", "seconds": 20, "radius": 1, "stand": True, "home": list(YARD["cellar_up"])}], "rats")
+                st = self.play([{"do": "hunt", "seconds": 20, "radius": 3, "stand": True, "home": list(YARD["cellar_up"])}], "rats")
                 if count(st, 3607) > 0 or "Well done" in " ".join(self.messages(st)):
                     break
                 if st["health"] < 0.6 * st["maxHealth"]:
@@ -209,8 +219,12 @@ class Tester:
         self.note("the Proving: rats, then Bramblejaw in a pit")
         w = wp()
         self.play([{"do": "hunt", "seconds": 40, "radius": 8, "home": list(w["proving_arrival"])}], "proving rats")
+        if self.st["z"] != 9:
+            return                                   # the Proving is already won: on to Hearthgate
         self.walk(w["proving_entry"], label="onto the glowing stone")
         for _ in range(8):
+            if self.st["z"] != 9:
+                break
             st = self.play([{"do": "hunt", "seconds": 40, "radius": 9}], "Bramblejaw")
             if st["z"] != 9:
                 break
@@ -248,6 +262,13 @@ class Tester:
             return "carrying loot worth selling"
         return None
 
+    def town_due(self):
+        """A town trip now? Not again within 20 minutes for supplies it could not afford last time."""
+        why = self.needs_town()
+        if why and (self.played - getattr(self, "last_town", -1e9) > 1200 or "carrying" in why or "full" in why):
+            return why
+        return None
+
     def town(self, why):
         self.note(f"town trip: {why}")
         st = self.st
@@ -257,12 +278,12 @@ class Tester:
         for seller in ("Merchant Wenna", "Armorer Hesta", "Weaponsmith Garrick", "Fletcher Tamsin"):
             pos = npc_named(seller)
             if pos:
-                self.walk(PP.beside(pos), label=f"to {seller}")
+                self.to_npc(pos, f"to {seller}")
                 self.play([{"do": "trade", "sell": ["*"]}, {"do": "wait", "seconds": 1}], f"sell at {seller}")
         bank_name, bank = nearest_npc("Banker", self.st and here(self.st))
         funds = coins(self.st)
         if bank:
-            self.walk(PP.beside(bank), label="to the bank")
+            self.to_npc(bank, "to the bank", bank_name.replace("NPC ", ""))
             talk = [{"do": "say", "text": "hi"}, {"do": "wait", "seconds": 2}]
             for w in ("deposit all", "yes", "balance", "bye"):
                 talk += [{"do": "npc", "text": w}, {"do": "wait", "seconds": 2}]
@@ -291,7 +312,7 @@ class Tester:
                 continue
             pos = npc_named(npc)
             if pos:
-                self.walk(PP.beside(pos), label=f"to {npc}")
+                self.to_npc(pos, f"to {npc}")
                 self.play([{"do": "trade", "buy": fit, "sell": ["empty potion flask"] if "Alchemist" in npc else []},
                            {"do": "wait", "seconds": 1}], f"buy at {npc}")
         end = self.st
@@ -301,8 +322,9 @@ class Tester:
         """Do what the "Next upgrade" line says, when it can be done now."""
         line = self.upgrade_line.lower()
         lvl = self.st.get("level", 1)
-        if "captain dorrow" in line and "ask for a weapon" in line and lvl >= 10 and "weapon" not in self.talked:
-            self.talked.add("weapon")
+        tries = self.__dict__.setdefault("tries", {})
+        if "captain dorrow" in line and "ask for a weapon" in line and lvl >= 10 and tries.get("weapon", 0) < 3:
+            tries["weapon"] = tries.get("weapon", 0) + 1
             said = self.converse("Captain Dorrow", ["weapon", "yes", self.tag], first=["weapon"])
             self.read_upgrade()
             if "ask for a weapon" in self.upgrade_line.lower():
@@ -311,8 +333,8 @@ class Tester:
                 self.milestones.setdefault("level 10 weapon", round(self.played))
             return True
         m = re.search(r"take (\d+) (.+?) and (\d+) gold to weaponsmith garrick: tier (\d+)", line)
-        if m and f"tier{m.group(4)}" not in self.talked:
-            self.talked.add(f"tier{m.group(4)}")
+        if m and tries.get(f"tier{m.group(4)}", 0) < 3:
+            tries[f"tier{m.group(4)}"] = tries.get(f"tier{m.group(4)}", 0) + 1
             said = self.converse("Weaponsmith Garrick", ["tier", "upgrade", "yes", "temper"], first=["tier"])
             self.read_upgrade()
             if f"tier {m.group(4)}" in self.upgrade_line.lower() and "take" in self.upgrade_line.lower():
@@ -362,7 +384,7 @@ class Tester:
                 if s.get("do") == "hunt":
                     s["seconds"], s["home"] = 90, list(gate)
             self.play(steps, f"{g['title']} {kind}")
-            if self.needs_town() or self.st.get("died", 0) > b_dead:
+            if self.town_due() or self.st.get("died", 0) > b_dead or time.time() > getattr(self, "end", 1e18):
                 break
         st = self.st
         s = self.ground_stats.setdefault(g["id"], dict(secs=0, xp=0, gold=0, deaths=0, laps=0, title=g["title"]))
@@ -372,6 +394,16 @@ class Tester:
         s["deaths"] += st.get("died", 0) - b_dead
         s["laps"] += 1
         self.wd.hunt_done(self, g, s, self.played - t, st.get("experience", 0) - b_xp)
+
+    def surface(self):
+        st = self.st
+        ups = [v for k, v in wp().items() if k.startswith("stairs_") and v[2] == st["z"]]
+        if not ups:
+            self.wd.trouble(self, "stuck", f"underground at {here(st)} and no known way up")
+            raise StopRun()
+        up = min(ups, key=lambda p: abs(p[0] - st["x"]) + abs(p[1] - st["y"]))
+        self.note(f"in a cave at {here(st)}: up the stairs at {up}")
+        self.play(PP.segment_steps("up", up, here(st)), "up to the surface")
 
     # ------------------------------------------------------------------ the loop
     def step(self):
@@ -385,11 +417,13 @@ class Tester:
                 return self.yard()
         if st["z"] == 9 and 1270 <= st["x"] <= 1310 and 1336 <= st["y"] <= 1360:
             return self.proving()
+        if st["z"] != 7:                             # in a cave (it logged out there): back up the nearest stairs
+            return self.surface()
         if time.time() - self.last_upgrade_check > 900 or not self.upgrade_line:
             self.read_upgrade()
-        why = self.needs_town()
-        if why and (self.played - getattr(self, "last_town", -1e9) > 1200 or "carrying" in why or "full" in why):
-            self.last_town = self.played           # (just back from town and still short: it could not afford more)
+        why = self.town_due()
+        if why:
+            self.last_town = self.played
             return self.town(why)
         if self.upgrade_errand():
             return
@@ -397,7 +431,7 @@ class Tester:
 
     def run(self, seconds, until_level=None):
         self.t0 = time.time()
-        end = time.time() + seconds
+        end = self.end = time.time() + seconds
         while time.time() < end and not self.stop_flag.is_set():
             try:
                 if not self.client.alive():
@@ -412,6 +446,8 @@ class Tester:
             except StopRun:
                 break
             except (NC.ClientGone, NC.ClientStuck) as e:
+                if self.stop_flag.is_set():
+                    break                            # the stop button closed it
                 self.failures += 1
                 self.wd.trouble(self, "client", str(e))
                 self.client.kill()

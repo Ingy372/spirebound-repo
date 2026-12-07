@@ -133,7 +133,7 @@ class Client:
                 raise ClientGone(f"{self.tag}: the client closed (exit {self.proc.returncode})")
             s = self.read()
             if s:
-                time.sleep(0.5)
+                time.sleep(1.5)                      # the screenshot is written just after the state
                 self.state = s
                 return s
             time.sleep(0.5)

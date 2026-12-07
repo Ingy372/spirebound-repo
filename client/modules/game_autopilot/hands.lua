@@ -256,9 +256,17 @@ function H.gearTick(player, log)
     H.lastGear = t
     -- a quiver (or any bag) worn in the ammo slot is kept open, so its arrows can be counted like a player sees them
     local quiver = player:getInventoryItem(InventorySlotAmmo)
-    if quiver and quiver:isContainer() and not H.quiverOpen then
-        H.quiverOpen = true
-        g_game.open(quiver, nil)
+    if quiver and quiver:isContainer() and t - (H.quiverTry or 0) > 10 then
+        local open = false
+        for _, c in pairs(g_game.getContainers()) do
+            local ci = c.getContainerItem and c:getContainerItem()
+            if ci and ci:getId() == quiver:getId() then open = true end
+        end
+        if not open then
+            H.quiverTry = t
+            g_game.open(quiver, nil)
+            return
+        end
     end
     -- what is worn
     local worn = {}

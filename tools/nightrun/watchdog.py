@@ -36,6 +36,15 @@ ITEM_REFUSALS = ("you cannot use this object", "you can't use", "cannot be used"
 LAG = ("lag", "server is overloaded")
 
 
+def dark(png):
+    """True when a picture is (nearly) all black, None when it cannot be read."""
+    try:
+        from PIL import Image, ImageStat
+        return ImageStat.Stat(Image.open(png).convert("L")).mean[0] < 3
+    except Exception:
+        return None
+
+
 class Watchdog:
     def __init__(self, out: Path, write_dir: Path, server_log: Path | None = None):
         self.out, self.write_dir, self.server_log = out, write_dir, server_log
@@ -60,7 +69,11 @@ class Watchdog:
                 if f.exists():
                     shot = self.out / "shots" / f"{self.n:04d}_{kind}_{tester.tag if tester else 'server'}.png"
                     try:
-                        shutil.copyfile(f, shot)
+                        for _ in range(4):               # a picture still being written comes out black: wait for it
+                            shutil.copyfile(f, shot)
+                            if dark(shot) is False:
+                                break
+                            time.sleep(1)
                     except OSError:
                         shot = None
             rec = dict(n=self.n, t=time.strftime("%Y-%m-%d %H:%M:%S"), kind=kind, severity=SEVERITY.get(kind, 4),
@@ -87,6 +100,9 @@ class Watchdog:
         stuck = [ln for ln in log if ("STUCK at" in ln or "TIMEOUT walking" in ln) and ln not in h.setdefault("seen", set())]
         for ln in stuck:
             h["seen"].add(ln)
+        # (a walk cut short by a teleport, e.g. winning the Proving, ends on another floor: not stuck)
+        stuck = [ln for ln in stuck if not (re.search(r"reach \(\d+, \d+, (\d+)\)", ln)
+                                            and int(re.search(r"reach \(\d+, \d+, (\d+)\)", ln).group(1)) != st.get("z"))]
         if stuck:
             self.trouble(tester, "stuck", f"{label}: {stuck[-1].strip()}", st)
         # death
@@ -98,8 +114,12 @@ class Watchdog:
             if len(h["deaths"]) >= 2:
                 self.trouble(tester, "deadly", f"two deaths in 20 minutes ({label})", st)
                 h["deaths"] = []
-        # refusals
+        # refusals (each different line once per batch)
+        seen = set()
         for m, l in zip(msgs, low):
+            if m in seen:
+                continue
+            seen.add(m)
             if any(r in l for r in ITEM_REFUSALS):
                 self.trouble(tester, "item_refused", f"{label}: {m}", st)
             elif any(r in l for r in REFUSALS) and ":" not in m[:30] and not l.startswith("you see"):
@@ -150,3 +170,72 @@ class Watchdog:
         for ln in new:
             if "[error]" in ln and not re.search(r"key\.pem|boosted boss|Sweeping Takedown", ln):
                 self.trouble(None, "server_error", ln.strip()[:300], {})
+
+
+# ---------------------------------------------------------------------- the self-test: every kind, caused on purpose
+class _FakeClient:
+    def __init__(self):
+        self.lines = []
+
+    def log_lines(self, last=300):
+        return self.lines[-last:]
+
+
+class _FakeTester:
+    def __init__(self, tag="vanguard"):
+        self.tag, self.st, self.client, self.played = tag, {}, _FakeClient(), 0
+
+    def note(self, s):
+        pass
+
+
+def selftest() -> bool:
+    """Feed the watchdog states that each show one kind of trouble; every kind in the list must come out."""
+    import tempfile
+    tmp = Path(tempfile.mkdtemp())
+    log = tmp / "server.log"
+    log.write_text("start\n", encoding="utf-8")
+    wd = Watchdog(tmp, tmp, log)
+    t = _FakeTester()
+    base = dict(x=1, y=2, z=7, level=12, experience=1000, died=0, potions=0, manaPots=0, lowFps=0, messages=[], bagIds=[])
+
+    def batch(label, **kw):
+        st = dict(base, **kw)
+        t.st = st
+        wd.after_batch(t, label, dict(base), st)
+
+    t.client.lines = ["  12.0  STUCK at (1, 2, 7) trying to reach (5, 5, 7)"]
+    batch("walk to the gate")                                           # stuck
+    t.client.lines = []
+    batch("hunt", died=1, messages=["You lose 30 hitpoints due to an attack by a meadow wolf."])   # death
+    wd.hunt["vanguard"]["deaths"].append(time.time())
+    batch("hunt", died=1, messages=[])                                 # (a second death within 20 minutes)
+    base_d = dict(base)
+    t.st = dict(base, died=2)
+    wd.after_batch(t, "hunt", dict(base, died=1), dict(base, died=2))   # deadly
+    wd.trouble(t, "npc_silent", "Alchemist Ivo did not answer 'hi'")   # npc_silent (the head writes it)
+    batch("door", messages=["The door is locked."])                    # refused
+    batch("use", messages=["You cannot use this object."])             # item_refused
+    wd.trouble(t, "no_next_step", "!upgrade gave no 'Next' line")      # no_next_step (the head writes it)
+    wd.hunt["vanguard"]["last_xp_t"] = time.time() - 700
+    batch("Boar Meadow hunt")                                          # no_progress
+    wd.hunt["vanguard"]["last_potion_t"] = time.time() - 1300
+    batch("Boar Meadow hunt", experience=2000)                         # too_easy
+    wd.earned["vanguard"] = 300
+    wd.town_trip(t, 0, 2000, dict(base, bagIds=[]))                    # supplies_cost
+    batch("hunt", spells={"frost strike": {"name": "Frost Strike", "kind": "attack_target", "considered": 400, "used": 0}})  # spell_unused
+    wd.trouble(t, "client", "vanguard: the client closed (exit 1)")    # client (the head writes it on a crash)
+    batch("hunt", lowFps=9, fps=12)                                    # fps
+    batch("hunt", messages=["Server is overloaded, lag ahead"])        # server_lag
+    with open(log, "a", encoding="utf-8") as f:
+        f.write("[2026-12-06 20:00:00.000] [error] Lua script error: something broke\n")
+    wd.check_server(t)                                                 # server_error
+    wd.trouble(t, "head", "ValueError: planted")                       # head
+    kinds = {json.loads(x)["kind"] for x in (tmp / "troubles.jsonl").read_text(encoding="utf-8").splitlines()}
+    want = {"stuck", "death", "deadly", "npc_silent", "refused", "item_refused", "no_next_step", "no_progress", "too_easy",
+            "supplies_cost", "spell_unused", "client", "fps", "server_lag", "server_error", "head"}
+    missing = want - kinds
+    if missing:
+        print("watchdog selftest: these kinds never came out:", ", ".join(sorted(missing)))
+    shutil.rmtree(tmp, ignore_errors=True)
+    return not missing
