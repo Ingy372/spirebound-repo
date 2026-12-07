@@ -57,7 +57,7 @@ end
 
 keywordHandler:addKeyword({ "job" }, StdModule.say, { npcHandler = npcHandler, text = "The innkeeper of hearthgate. Ask me for a {trade}." })
 
-npcHandler:setMessage(MESSAGE_GREET, "Welcome to the Lantern & Lark, |PLAYERNAME|. Food and drink, or ask me where to {hunt}. Ask for a {trade}: I'll buy the meat and ham you bring back from the hunt, too.")
+npcHandler:setMessage(MESSAGE_GREET, "Welcome to the Lantern & Lark, |PLAYERNAME|. Food and drink, a word on {cooking}, or ask me where to {hunt}. Ask for a {trade}: I'll buy the meat and ham you bring back from the hunt, too.")
 npcHandler:setMessage(MESSAGE_FAREWELL, "Good climbing, |PLAYERNAME|.")
 npcHandler:setMessage(MESSAGE_WALKAWAY, "Good climbing.")
 npcHandler:setCallback(CALLBACK_GREET, refuseMurderers)
@@ -66,6 +66,10 @@ npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, function(npc, player, type, msg
 		return false
 	end
 	if SpireCraft and SpireCraft.talk(npc, npcHandler, player, msg, npcConfig.name) then
+		return false
+	end
+	if MsgContains(msg, "cook") or MsgContains(msg, "recipe") or MsgContains(msg, "meal") then
+		npcHandler:say("Cook it yourself, climber, and it'll do more for you than anything I sell. Any fire works: the Hearth, a camp fire, the oven in a house. Keep the meat, ham and fish in your backpack, use the fire and try them together. What works goes in your Cookbook, and a good meal hits harder for half an hour. Say !cooking to see yours.", npc, player)
 		return false
 	end
 	if SpireHunt and MsgContains(msg, "hunt") then

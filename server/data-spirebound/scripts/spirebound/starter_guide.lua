@@ -13,8 +13,8 @@ SpireGuide.TEXT = table.concat({
 	"1. Hunt rats and wolves in the fields just outside town. Press J at any time for your Journal.",
 	"2. Visit Banker Tolliver (your gold) and Quartermaster Bryn (potions). Taskmaster Rhen hands out hunting tasks.",
 	"3. From level 4, Archivist Maren at the Monument tells the story of the First Climb, the company that tried before us. Miller Agna in Millcross and Captain Dorrow have paid jobs.",
-	"4. At level 8 you learn your first spells on your own. No one sells spells. Type !spells to see them all.",
-	"5. Around level 20, face the Gate Hound at the Pass. Its fall opens the labyrinth beyond.",
+	"4. Spells come on their own: one with your path, a heal at level #first_heal#. Type !spells.",
+	"5. From level #gate_level#, bring #gate_party# or more to face the Gate Hound at the Pass. Its fall opens the labyrinth.",
 	"6. Look off the beaten path. Vesper, the Info Broker, pays well for secrets.",
 	"",
 	"Type !guide to read this again.",
@@ -23,7 +23,7 @@ SpireGuide.TEXT = table.concat({
 function SpireGuide.giveLetter(player)
 	local letter = player:addItem(LETTER_ID, 1)
 	if letter then
-		letter:setAttribute(ITEM_ATTRIBUTE_TEXT, SpireGuide.TEXT)
+		letter:setAttribute(ITEM_ATTRIBUTE_TEXT, SpireFacts.fill(SpireGuide.TEXT))
 		letter:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, "A letter for new climbers. Read it to find your first steps.")
 	end
 	return letter
@@ -94,7 +94,7 @@ end
 
 local guide = TalkAction("!guide")
 function guide.onSay(player, words, param)
-	player:showTextDialog(LETTER_ID, SpireGuide.TEXT)
+	player:showTextDialog(LETTER_ID, SpireFacts.fill(SpireGuide.TEXT))
 	return false
 end
 guide:separator(" ")

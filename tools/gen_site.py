@@ -36,6 +36,17 @@ import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def lua_number(rel, name):
+    """A number the server's Lua sets (NAME = 20), so a page states the real rule (Floor 1 review gap 6)."""
+    text = (ROOT / "server" / "data-spirebound" / rel).read_text(encoding="utf-8")
+    m = re.search(r"(?<![A-Za-z_])" + re.escape(name) + r"\s*=\s*(\d+)", text)
+    if not m:
+        raise SystemExit(f"gen_site: {name} not found in {rel}")
+    return int(m.group(1))
+
+
 sys.path.insert(0, str(ROOT / "maps"))
 from floors import FLOORS  # noqa: E402
 
@@ -421,7 +432,7 @@ def pvp() -> str:
         ["Contested", "Each floor's apex spawn. Kills give no skull; killers earn Blood Marks. Victims drop more."],
         ["Deadzone", "The deepest areas. Contested rules, bigger losses, the best experience and loot."],
     ]) + "<h2>Protections</h2><ol>" + "".join(f"<li>{e(x)}</li>" for x in [
-        "Newbie protection: below level 50 you cannot attack players and they cannot attack you anywhere, boss rooms included, even on Contested and Deadzone ground, where only players of 50 and above fight. New characters also get 2 hours of play-time protection.",
+        f"Newbie protection: below level {lua_number('lib/spirebound/pvp.lua', 'NEWBIE_LEVEL')} you cannot attack players and they cannot attack you anywhere, boss rooms included, even on Contested and Deadzone ground. From level {lua_number('lib/spirebound/arbiter.lua', 'OPT_OUT_LEVEL')} you may give that up with !pvp fight. The line rises as more floors open. New characters also get 2 hours of play-time protection.",
         "Level-range protection: you cannot start a fight with a player below 70% of your level, outside Contested, Deadzone and boss rooms. They can still defend themselves.",
         "Outnumbered shield: if 3 or more different players hit you within 10 seconds, you take 10% less player damage per attacker beyond 2 (up to 40% less).",
         "Guild-farming shield: if the same guild kills you twice within 6 hours outside a war, you get a 30-minute Sanctuary against that guild.",

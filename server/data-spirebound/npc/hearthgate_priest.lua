@@ -49,7 +49,7 @@ local function refuseMurderers(npc, player)
 	return true
 end
 
-local HEAL_LEVEL = 50 -- free healing below this level (catch-up for new climbers)
+local HEAL_LEVEL = SpireFacts.PRIEST_HEAL_LEVEL -- free healing below this level (catch-up for new climbers)
 
 local function creatureSayCallback(npc, player, type, msg)
 	if not npcHandler:checkInteraction(npc, player) then

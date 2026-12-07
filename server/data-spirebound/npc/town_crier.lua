@@ -16,7 +16,7 @@ npcConfig.voices = {
 	chance = 25,
 	{ text = "Hear ye! The tower stands sealed! Who will climb?" },
 	{ text = "News of the Spire, every hour on the hour!" },
-	{ text = "Lost a friend in the wilds? The Priest in the Climbers' Temple heals for free below level 50!" },
+	{ text = SpireFacts.fill("Lost a friend in the wilds? The Priest in the Climbers' Temple heals for free below level #priest_heal#!") },
 }
 
 local TIPS = {
@@ -44,7 +44,7 @@ npcType.onSay = function(npc, creature, type, message) npcHandler:onSay(npc, cre
 npcType.onCloseChannel = function(npc, player) npcHandler:onCloseChannel(npc, player) end
 
 local function greet(npc, player)
-	npcHandler:say(TIPS[math.random(#TIPS)], npc, player)
+	npcHandler:say(SpireFacts.fill(TIPS[math.random(#TIPS)]), npc, player)
 	return true
 end
 

@@ -57,6 +57,11 @@ for floor, npcName in pairs(SpireTasks.MASTERS) do
 			openMenu(player, floor)
 			return true
 		end
+		if MsgContains(lower, "shop") or MsgContains(lower, "points") then
+			local pts = SpireTasks.scope(player):get("points") or 0
+			npcHandler:say(string.format("Every task I pay also earns task points. You have %d. Spend them in my shop: say !taskshop and pick what you want.", pts), npc, player)
+			return true
+		end
 		if MsgContains(lower, "cancel") then
 			local _, text = SpireTasks.cancel(player)
 			npcHandler:say(text, npc, player)
@@ -74,7 +79,7 @@ for floor, npcName in pairs(SpireTasks.MASTERS) do
 		return true
 	end
 
-	npcHandler:setMessage(MESSAGE_GREET, "Looking for work, |PLAYERNAME|? Here are my {tasks}. {Report} when you're done, or {cancel} a task.")
+	npcHandler:setMessage(MESSAGE_GREET, "Looking for work, |PLAYERNAME|? Here are my {tasks}. {Report} when you're done, or {cancel} a task. Task points buy things in my {shop}.")
 	npcHandler:setMessage(MESSAGE_FAREWELL, "Good hunting.")
 	npcHandler:setCallback(CALLBACK_GREET, greet)
 	npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)

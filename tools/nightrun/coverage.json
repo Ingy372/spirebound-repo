@@ -304,6 +304,12 @@
   "world_points.lua": {
    "test": "walks the town and the grounds by the public map",
    "evidence": "hunting .+ \\(levels"
+  },
+  "facts.lua": {
+   "not_tested": "the levels texts state (gap 6): read from the rules; checked by tools/check_stated_numbers.py and test_facts.lua"
+  },
+  "signposts.lua": {
+   "not_tested": "one-time pointers (gap 7); the night run's testers do not read messages; covered by test_signposts.lua"
   }
  },
  "npcs": {

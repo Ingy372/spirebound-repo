@@ -21,8 +21,8 @@ npcConfig.voices = {
 
 local TIPS = {
 	"Inside Hearthgate nobody can attack you. Out in the Guarded lands, only players of 50 and up fight each other.",
-	"Captain Dorrow at the north gate hands out a real weapon to climbers who reach level 10.",
-	"Bandits on the east road hit hard. Don't go there before level 19.",
+	"Captain Dorrow at the north gate hands out a real weapon to climbers who reach level #weapon#.",
+	"Bandits on the east road hit hard. Don't go there before level #bandits#.",
 }
 
 local keywordHandler = KeywordHandler:new()
@@ -37,7 +37,7 @@ npcType.onSay = function(npc, creature, type, message) npcHandler:onSay(npc, cre
 npcType.onCloseChannel = function(npc, player) npcHandler:onCloseChannel(npc, player) end
 
 local function greet(npc, player)
-	npcHandler:say(TIPS[math.random(#TIPS)], npc, player)
+	npcHandler:say(SpireFacts.fill(TIPS[math.random(#TIPS)]), npc, player)
 	return true
 end
 

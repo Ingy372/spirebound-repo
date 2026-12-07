@@ -25,12 +25,18 @@ local ANSWERS = {
 	{ { "wish", "summit", "spire", "tower", "why", "story" }, SpireFirstClimb.PREMISE .. " Archivist Maren, at the Monument in Hearthgate, tells the story of the first company that tried: the {first climb}." },
 	{ { "fight", "fighting", "attack", "combat" }, "To attack, click the monster's name in the Battle List (Ctrl+B opens it), or right-click the monster and choose Attack. When it falls, right-click the body to loot. Your health is the red bar: when it runs low, drink a health potion or step back into the safe square here. Use the practice club in your hand until the Registrar gives you real gear." },
 	{ { "skill", "skills", "sword", "bar" }, "Your weapon skills sit on the row of buttons at the bottom of the screen: press Ctrl+1, 2 and 3 or click them, once the Registrar gives you a path. Press J at any time to open the Journal: secrets, fishing, quests, tasks and the list of climbers." },
-	{ { "spell", "spells", "magic" }, "Spells are learned on their own when you reach their level: no teacher, no cost. Your first attack spell comes the moment you choose your path, a healing spell at level 4. Say !spells to read your list." },
+	{ { "spell", "spells", "magic" }, "Spells are learned on their own when you reach their level: no teacher, no cost. Your first attack spell comes the moment you choose your path, a healing spell at level #first_heal#. Say !spells to read your list." },
 	{ { "gold", "money", "coin", "shop", "sell" }, "Monsters drop coins and gear. Sell gear to the merchants, keep coins safe with Banker Tolliver, buy potions from Alchemist Ivo and arrows from Fletcher Tamsin. Anything you want to sell to other climbers goes on the market in any depot." },
 	{ { "quest", "quests", "mission" }, "Townsfolk ask for help: Captain Dorrow at Hearthgate's north gate, Hunter Brannoch in the Hunters' Hall, Vesper just south of the temple, Fisher Corwin on the river bank north-west of town and Miller Agna at the mill in Millcross. Say 'quest' to them and 'report' when you finish. A '!' on your minimap marks anyone with work for you, and the Journal (J) says how to find them." },
-	{ { "death", "die", "dying" }, "Dying costs experience and some items, unless you wear the blessings Priest Odran sells. Hardcore costs more. In Death Game, a death at the hands of a monster ends the character for good. Choose carefully." },
+	{ { "death", "die", "dying" }, "On Normal, a death costs you nothing below level #free_death#. From level #free_death# it costs experience and can cost items, unless you wear the blessings Priest Odran sells. Hardcore costs more. In Death Game, a death at the hands of a monster ends the character for good. Choose carefully." },
 	{ { "registrar", "mode", "normal", "hardcore", "path", "vocation" }, "Registrar Maelis waits at the end of the path. She will ask your path (Vanguard, Ranger, Arcanist or Mystic) and how hard you will live (Normal, Hardcore or Death Game). Then you are sent to Hearthgate." },
-	{ { "house", "houses", "home" }, "Houses are for sale in Hearthgate, Millcross and beside the river. You need level 20. Housewright Orla in Hearthgate sells furniture." },
+	{ { "house", "houses", "home" }, "Houses are for sale in Hearthgate, Millcross and beside the river. You need level #house#. Housewright Orla in Hearthgate sells furniture." },
+	{ { "cook", "cooking", "food", "meal" }, "Don't just eat the meat you loot: cook it. Any fire will do, the Hearth in Hearthgate, a camp fire, an oven. Try ingredients together; a good meal makes you hit harder for half an hour. Innkeeper Roan knows more. Say !cooking." },
+	{ { "season", "rewards", "reward" }, "Everything you do this season moves you along the Season Path: hunts, catches, tasks. Its rewards are free. Say !path to see them." },
+	{ { "treasure", "map", "dig" }, "Monsters sometimes carry tattered treasure maps. Use one to read its clue, use it again inside the right ground to hear how close you are, then dig with a shovel from Merchant Wenna." },
+	{ { "familiarity", "weapon" }, "The weapon Captain Dorrow gives you at level #weapon# learns your hand: every kill adds familiarity, up to 10. Say !upgrade to see how it's coming along." },
+	{ { "title", "titles", "aura", "auras" }, "Titles and auras are earned, never bought: quests, bosses, rare catches. Say !title to wear a title above your name, !aura to light an aura." },
+	{ { "arbiter", "ledger", "petition", "bug" }, "The Arbiter watches over the tower. Once it opens a page on you, !ledger shows what it has written. Found something broken, or a wish it should hear? Say !petition and one sentence." },
 	{ { "walk", "move" }, "Click the ground to walk, or use the arrow keys. Hold Ctrl and click to look at things." },
 }
 
@@ -46,7 +52,7 @@ local function creatureSayCallback(npc, player, type, msg)
 		if player:getLevel() < 10 then  -- newcomers can be patched up before they reach the temple (2026-11-12 playthrough)
 			player:addHealth(player:getMaxHealth() - player:getHealth())
 			player:getPosition():sendMagicEffect(CONST_ME_MAGIC_BLUE)
-			npcHandler:say("There, good as new. Priest Odran in Hearthgate heals climbers for free until level 50.", npc, player)
+			npcHandler:say(SpireFacts.fill("There, good as new. Priest Odran in Hearthgate heals climbers for free until level #priest_heal#."), npc, player)
 		else
 			npcHandler:say("You have outgrown my bandages. Priest Odran in the Hearthgate temple can help you.", npc, player)
 		end
@@ -58,12 +64,12 @@ local function creatureSayCallback(npc, player, type, msg)
 	for _, row in ipairs(ANSWERS) do
 		for _, word in ipairs(row[1]) do
 			if MsgContains(msg, word) then
-				npcHandler:say(row[2], npc, player)
+				npcHandler:say(SpireFacts.fill(row[2]), npc, player)
 				return true
 			end
 		end
 	end
-	npcHandler:say("Ask me about the {wish}, {fighting}, {skills}, {spells}, {gold}, {quests}, {death}, {registrar}, {house} or where to {hunt}.", npc, player)
+	npcHandler:say("Ask me about the {wish}, {fighting}, {skills}, {spells}, {gold}, {quests}, {death}, {cooking}, the {season} rewards, {treasure} maps, {titles}, the {arbiter}, {registrar}, {house} or where to {hunt}.", npc, player)
 	return true
 end
 

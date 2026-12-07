@@ -157,15 +157,21 @@ SpireJournal.HOWTO = {
 	"What are hunting tasks? Every town has a taskmaster (Floor 1: Taskmaster Rhen) with a task menu of that floor's monsters. Each task pays gold and task points once a day. Spend points with !taskshop.",
 	"How do I get home fast? An Amber Waycrystal (Runewright Mael) takes you to Hearthgate, or to the gate of a hunting ground you have the level for. Hold still 3 seconds; not in a fight.",
 	"What is a secret? Hidden places on every floor. Find one and sell word of it to Vesper, the Info Broker, or keep it.",
-	"What does dying cost? On Normal, nothing below level 30. From level 30 a death costs experience and can cost items; Priest Odran sells blessings that soften it. Hardcore costs more, Death Game ends the character.",
-	"Why can't I attack that player? Players below level 50 are protected, and so are players far below your level.",
+	"What does dying cost? On Normal, nothing below level #free_death#. From level #free_death# a death costs experience and can cost items; Priest Odran sells blessings that soften it. Hardcore costs more, Death Game ends the character.",
+	"Why can't I attack that player? Players below level #pvp# are protected (from level #pvp_opt_out# they may choose to fight with !pvp fight), and so are players far below your level.",
+	"How do I cook? Use any fire (the Hearth, a camp fire, an oven) with ingredients in your backpack and try them together. A meal boosts you for 30 minutes of play. Say !cooking, or ask Innkeeper Roan.",
+	"What is the Season Path? A free reward track: hunts, catches and tasks this season move you along it. Say !path.",
+	"I found a treasure map! Use it to read the clue, use it again inside that ground to hear how close you are, then dig with a shovel (Merchant Wenna).",
+	"What is familiarity? Your Spirebound weapon learns your hand with every kill, up to 10. Say !upgrade to see it.",
+	"How do I wear a title or an aura? Say !title or !aura. Both are earned in play, never bought.",
+	"Something is broken, or I have a wish for the tower? Say !petition and one sentence; the Arbiter reads them. !ledger shows your page in its ledger.",
 	"How do floors open? When anyone beats a floor's boss, the way up opens for the whole server.",
 }
 
 function SpireJournal.howto()
 	local copy = {}
 	for i, l in ipairs(SpireJournal.HOWTO) do
-		copy[i] = l
+		copy[i] = SpireFacts.fill(l)
 	end
 	return "How do I...", copy -- a copy: the reply is translated in place
 end

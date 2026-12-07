@@ -233,6 +233,9 @@ function SpireProgress.credit(player, target, share)
 		local after = SpireGear.state(item).fam
 		if after > before then
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("%s: familiarity %d/10.", item:getName(), after))
+			if SpireSignposts then
+				SpireSignposts.once(player, "familiarity") -- the first time only: what familiarity is (review gap 7)
+			end
 			player:getPosition():sendMagicEffect(CONST_ME_MAGIC_GREEN) -- seen, not just read (F1-41)
 		end
 	end

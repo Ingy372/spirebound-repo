@@ -20,7 +20,7 @@ npcType.onMove = function(npc, creature, from, to) npcHandler:onMove(npc, creatu
 npcType.onSay = function(npc, creature, type, message) npcHandler:onSay(npc, creature, type, message) end
 npcType.onCloseChannel = function(npc, player) npcHandler:onCloseChannel(npc, player) end
 
-local PROMOTION_LEVEL = 20
+local PROMOTION_LEVEL = SpireFacts.PROMOTION_LEVEL
 local PROMOTION_PRICE = 20000
 
 local function creatureSayCallback(npc, player, type, msg)
@@ -63,7 +63,7 @@ local function creatureSayCallback(npc, player, type, msg)
 	return true
 end
 
-npcHandler:setMessage(MESSAGE_GREET, "Welcome to the Ascendancy, |PLAYERNAME|. Climbers of level 20 may be {promoted} here, for a fee.")
+npcHandler:setMessage(MESSAGE_GREET, "Welcome to the Ascendancy, |PLAYERNAME|. Climbers of level " .. PROMOTION_LEVEL .. " may be {promoted} here, for a fee.")
 npcHandler:setMessage(MESSAGE_FAREWELL, "Climb well.")
 npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)

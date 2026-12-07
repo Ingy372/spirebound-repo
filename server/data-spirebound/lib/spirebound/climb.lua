@@ -28,10 +28,10 @@ SpireClimb.FLOOR1 = {
 	{ key = "iron2", level = 19, text = "Iron for the Stair, part 2: your Floor 1 armour (Hunter Brannoch)",
 		where = "hunt Road Bandits on the Bandit Road (north-east), then report to Hunter Brannoch",
 		done = questDone("q1_iron2") },
-	{ key = "gate_hound", level = 24, text = "Defeat the Gate Hound",
+	{ key = "gate_hound", level = 24, party = 3, text = "Defeat the Gate Hound",
 		where = "gather a party of 3 or more and fight the Gate Hound at the Pass, the way into the Floor 1 labyrinth",
 		done = bossDone("Gate Hound") },
-	{ key = "axe_lord", level = 30, text = "Defeat the Axe-Lord of the Stair: your weapon awakens",
+	{ key = "axe_lord", level = 30, party = 4, text = "Defeat the Axe-Lord of the Stair: your weapon awakens",
 		where = "bring a party of 4 or more up the Floor 1 labyrinth behind the Pass to the Axe-Lord's hall",
 		done = bossDone("Axe-Lord of the Stair") },
 }
