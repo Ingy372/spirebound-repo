@@ -53,7 +53,7 @@ COVERAGE = {
     "moderation.lua": "commands.html", "offhand.lua": "mech-style.html", "paid_houses.lua": "mech-housing.html",
     "perks.lua": "mech-style.html", "progress.lua": "mech-parties.html", "pvp.lua": "mech-pvp.html",
     "quests.lua": "quests.html", "roamers.lua": "mech-finds.html", "rumours.lua": "mech-finds.html",
-    "season.lua": "mech-chronicle.html", "season_path.lua": "mech-daily.html", "secrets.lua": "mech-finds.html",
+    "season.lua": "mech-chronicle.html", "stair_camp.lua": "mech-stair-camp.html", "teasers.lua": "mech-stair-camp.html", "season_path.lua": "mech-daily.html", "secrets.lua": "mech-finds.html",
     "siege.lua": "mech-world-events.html", "spells.lua": "spells.html", "style.lua": "mech-style.html",
     "sword_skills.lua": "sword-skills.html", "tasks.lua": "mech-tasks.html", "tasks_floors.lua": "mech-tasks.html",
     "townsfolk.lua": "npcs.html", "treasure_maps.lua": "mech-finds.html", "trophies.lua": "mech-finds.html",
@@ -78,6 +78,7 @@ NOT_FOR_WIKI = {
     "save.lua": "when the server saves",
     "scope.lua": "the owner's switches for the friends test",
     "shop.lua": "the Spire Shop is switched off until the public launch",
+    "teasers_data.lua": "generated numbers for the Stair Camp and the teasers (tools/gen_teasers.py), shown on mech-stair-camp.html",
     "test_api.lua": "test helpers",
     "world_points.lua": "map coordinates for scripts: they would give secret places away",
 }
@@ -876,10 +877,45 @@ class Pages:
         self.w.add("commands.html", "Player commands", body, "List", {"commands": [r[0] for r in rows]},
                    " ".join(c for c, _ in buttons))
 
+    def stair_camp(self):
+        c = tab("teasers_data.lua", "SpireCampData = ")
+        k = tab("teasers_data.lua", "SpireTeaserData = ")["keepers"]
+        # places, not keepers' names: an NPC not yet standing on the map stays off the wiki
+        PLACES = {"stable": "the empty stable", "kennel": "the boarded-up kennel", "harbour": "the harbour office with no boats",
+                  "forge": "the cold Great Forge"}
+        miles = L.array(c["milestones"])
+        titles = L.array(c["titles"])
+        rows = [[self.item(iid, r["name"]), r["kind"], str(r["points"])] for iid, r in sorted(c["points"].items(), key=lambda x: (x[1]["kind"], -x[1]["points"]))]
+        rows.append(["a labyrinth sector you walked today (scouting report)", "scouting", str(c["sectorPoints"])])
+        body = (f"<h2>The Stair Camp</h2><p>From the season's start until the Axe-Lord of the Stair falls for the first time, every "
+                f"climber of level {c['minLevel']} or more can help <b>{e(c['quartermaster'])}</b> in Hearthgate fill one bar for the whole "
+                f"server. Hand in supplies or shards (say <i>supplies</i> or <i>shards</i>), or walk the labyrinth and bring a scouting "
+                f"<i>report</i>: each of its three levels is split into {c['sectorsX'] * c['sectorsY']} sectors. <code>!camp</code>, the "
+                f"Journal and the camp's notice board show the bar.</p>"
+                + self.w.table(["Hand in", "Kind", "Points"], rows)
+                + f"<p><b>Fair for everyone:</b> at most {c['dailyCap']} points a day per character and {c['accountCap']} per account. "
+                  "What does not fit stays in your bag. Points never buy anything.</p>"
+                + f"<h2>Milestones</h2><p>The bar is {c['target']:,} points. Each milestone readies a benefit for <b>everyone</b>; they all "
+                  f"switch on together on opening day, the Axe-Lord's first kill, for {c['benefitHours']} hours. If the Axe-Lord falls "
+                  "before the bar is full, only the milestones reached pay out.</p>"
+                + self.w.table(["Milestone", "At", "On opening day"], [[e(m["name"]), f"{m['at']:,}", e(m["text"])] for m in miles])
+                + "<h2>Keepsakes</h2><p>On opening day every helper gets a title by their total: "
+                + ", ".join(f"<b>{e(x['title'])}</b> ({x['at']}+ points)" for x in sorted(titles, key=lambda x: x["at"])) + ".</p>"
+                + "<h2>The waiting quarter</h2><p>Four places in Hearthgate are closed, kept ready for what the tower brings higher up. "
+                  "Their keepers will tell you which floor they wait for, how the climb is going, and have one errand each (a title, "
+                  "nothing more). Rare finds on Floor 1 that nothing can use yet are worth showing them.</p>"
+                + self.w.table(["Place", "Waits for", "Errand", "Keepsake"],
+                               [[PLACES.get(key, key), f"{e(v['brings'])} (Floor {v['floor']})", f"{v['count']} {e(v['itemName'])}", e(v["title"])]
+                                for key, v in k.items()]))
+        self.add("The Spire", "mech-stair-camp.html", "The Stair Camp and the waiting quarter", body,
+                 {"target": c["target"], "daily_cap": c["dailyCap"], "account_cap": c["accountCap"],
+                  "milestones": [m["name"] for m in miles], "places": sorted(k)},
+                 "stair camp quartermaster reyne supplies shards scouting report milestone ration keeper stable kennel harbour forge")
+
     def build_all(self):
         for fn in (self.gear, self.style, self.arbiter, self.cooking, self.fishing, self.crafting, self.waycrystals, self.parties,
                    self.tasks, self.daily, self.chronicle, self.works, self.features, self.events, self.finds, self.bank,
-                   self.housing, self.bounties, self.commands):
+                   self.housing, self.bounties, self.stair_camp, self.commands):
             fn()
         return self.index
 

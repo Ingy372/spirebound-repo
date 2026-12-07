@@ -687,6 +687,9 @@ def main(argv):
     import gen_depth                               # QA1/FD2/FD5: meals stay small next to gear, features stay small, Works sink gold
     gen_depth.build()
     problems += gen_depth.problems()
+    import gen_teasers                             # FU2/FU3: teasers stay rare and unsellable, the Stair Camp stays fair
+    gen_teasers.build()
+    problems += gen_teasers.problems()
     # QA1 (cooking design 4: "food never beats gear"): a Masterwork Floor 1 meal's damage bonus stays under a share of
     # what Floor 1's best weapon adds over a fresh one
     import gen_gear as _gg

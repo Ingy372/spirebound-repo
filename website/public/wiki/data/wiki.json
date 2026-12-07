@@ -1,6 +1,6 @@
 {
  "version": {
-  "commit": "040da900",
+  "commit": "b9ed0f0f",
   "date": "2026-12-06",
   "built": "2026-12-06"
  },
@@ -6947,6 +6947,18 @@
    "title": "Fletcher Tamsin"
   },
   {
+   "name": "Forgemistress Brannagh",
+   "job": "the mistress of a cold forge",
+   "where": "open country",
+   "greeting": "",
+   "quests": [],
+   "sells": [],
+   "buys": [],
+   "page": "wiki/npc-forgemistress-brannagh.html",
+   "kind": "NPC",
+   "title": "Forgemistress Brannagh"
+  },
+  {
    "name": "Guard Ressa",
    "job": "a guard of Hearthgate",
    "where": "Hearthgate",
@@ -6983,6 +6995,18 @@
    "page": "wiki/npc-guildwarden-sela.html",
    "kind": "NPC",
    "title": "Guildwarden Sela"
+  },
+  {
+   "name": "Harbour-master Corlo",
+   "job": "the harbour-master of a harbour with no boats",
+   "where": "open country",
+   "greeting": "",
+   "quests": [],
+   "sells": [],
+   "buys": [],
+   "page": "wiki/npc-harbour-master-corlo.html",
+   "kind": "NPC",
+   "title": "Harbour-master Corlo"
   },
   {
    "name": "Housekeeper Mirelle",
@@ -7529,6 +7553,18 @@
    "title": "Innkeeper Roan"
   },
   {
+   "name": "Kennelwarden Isla",
+   "job": "the warden of a boarded-up kennel",
+   "where": "open country",
+   "greeting": "",
+   "quests": [],
+   "sells": [],
+   "buys": [],
+   "page": "wiki/npc-kennelwarden-isla.html",
+   "kind": "NPC",
+   "title": "Kennelwarden Isla"
+  },
+  {
    "name": "Lamplighter Odo",
    "job": "the lamplighter",
    "where": "Hearthgate",
@@ -7779,10 +7815,22 @@
    "title": "Quartermaster Bryn"
   },
   {
+   "name": "Quartermaster Reyne",
+   "job": "the quartermaster of the Stair Camp",
+   "where": "Hearthgate",
+   "greeting": "Stair Camp, climber. Quartermaster Reyne. Ask about the camp, hand in supplies or shards, or bring a scouting report.",
+   "quests": [],
+   "sells": [],
+   "buys": [],
+   "page": "wiki/npc-quartermaster-reyne.html",
+   "kind": "NPC",
+   "title": "Quartermaster Reyne"
+  },
+  {
    "name": "Registrar Maelis",
    "job": "the Registrar of Hearthgate",
    "where": "The Arrival Yard",
-   "greeting": "Welcome to Hearthgate, climber. Before you climb, choose your path: vanguard, ranger, arcanist or mystic?",
+   "greeting": "Welcome to Hearthgate, climber. See the row of buttons at the bottom of your screen? Whichever path you choose fills it with that weapon's skills (Ctrl+1, 2, 3). So choose: vanguard, ranger, arcanist or mystic?",
    "quests": [],
    "sells": [],
    "buys": [],
@@ -7839,6 +7887,18 @@
    "page": "wiki/npc-saffron.html",
    "kind": "NPC",
    "title": "Saffron"
+  },
+  {
+   "name": "Stablemaster Odell",
+   "job": "the keeper of an empty stable",
+   "where": "open country",
+   "greeting": "",
+   "quests": [],
+   "sells": [],
+   "buys": [],
+   "page": "wiki/npc-stablemaster-odell.html",
+   "kind": "NPC",
+   "title": "Stablemaster Odell"
   },
   {
    "name": "Steward Aldous",
@@ -11415,6 +11475,7 @@
     "Postmaster Hobb",
     "Priest Odran",
     "Quartermaster Bryn",
+    "Quartermaster Reyne",
     "Runewright Mael",
     "Steward Aldous",
     "Tailor Quill",
@@ -13012,6 +13073,25 @@
    "title": "Bounties and guild wars"
   },
   {
+   "target": 2400,
+   "daily_cap": 120,
+   "account_cap": 180,
+   "milestones": [
+    "Stocked",
+    "Charted",
+    "Forged"
+   ],
+   "places": [
+    "forge",
+    "harbour",
+    "kennel",
+    "stable"
+   ],
+   "page": "wiki/mech-stair-camp.html",
+   "kind": "Mechanic",
+   "title": "The Stair Camp and the waiting quarter"
+  },
+  {
    "commands": [
     "<code>!upgrade</code>",
     "<code>!style</code>",
@@ -13023,6 +13103,7 @@
     "<code>!top</code>",
     "<code>!memorial</code>",
     "<code>!beacon</code>",
+    "<code>!camp</code>",
     "<code>!ledger</code>",
     "<code>!petition</code>",
     "<code>!path</code>",

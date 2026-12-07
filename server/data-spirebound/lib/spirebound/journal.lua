@@ -102,6 +102,10 @@ function SpireJournal.quests(player)
 	if #lines == 0 then
 		table.insert(lines, "No quests yet. Talk to the people of Hearthgate.")
 	end
+	if SpireCamp then -- FU3: the server-wide Stair Camp, until it has paid out
+		local camp = SpireCamp.lines(player)
+		add(table.remove(camp, 1), camp)
+	end
 	add("Bring a group", SpireJournal.GROUP_LINES) -- review A5-1: say plainly where a party is needed
 	return "Quests", lines
 end

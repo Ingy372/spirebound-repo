@@ -1,0 +1,22 @@
+{
+ "4839": {
+  "name": "strange warm egg",
+  "plural": "strange warm eggs",
+  "description": "Dug up deep in the Burrow Hills. It is warm, and when you hold it to your ear something inside taps back. Nothing on this floor hatches it; the Kennelwarden in Hearthgate says the kennels open on Floor 3."
+ },
+ "5888": {
+  "name": "lump of star-iron",
+  "plural": "lumps of star-iron",
+  "description": "Fallen with the shards. No forge on this floor burns hot enough to work it; the cold Great Forge in Hearthgate waits for the fire of Floor 6."
+ },
+ "12308": {
+  "name": "oversized bridle",
+  "plural": "oversized bridles",
+  "description": "Stolen from a caravan that never came. Far too large for any horse in Hearthgate; Stablemaster Odell says the beasts that wear these graze on Floor 2."
+ },
+ "24947": {
+  "name": "sea-chart of unknown water",
+  "plural": "sea-charts of unknown water",
+  "description": "A smuggler's chart of a coast and islands. None of this water is on Floor 1; the Harbour-master says boats sail again on Floor 4."
+ }
+}

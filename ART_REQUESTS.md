@@ -380,10 +380,21 @@ Made by Claude with the Blender pipeline (`art/`) and sent to Jay to approve, as
 | ✓ | File names | Size / frames | Note |
 |---|---|---|---|
 | [ ] | `warden_mage` (pipeline, humanoid) | 64×64, 12 | The Warden-Mage (roadmap AI2h, the third step of the Arbiter's justice ladder, Q126): a tall robed enforcer in slate and pale gold, a ledger chained to its belt, a staff tipped with a cold blue light; stern, not monstrous. Compare with Tibia's warlock and make it obviously different (no red, no hood, the chained ledger). Meanwhile it wears the Hedge Hexer's look (2209). |
-| [ ] | `wisp` (item icon, `art/ITEM_RULES.md`) | 32×32, still or 4 | The roll-call wisp (AI2h): a small floating mote of pale light with a faint ledger-page shape inside, clearly not a gem. Meanwhile a life crystal (2177) lies on the ground. |
+| [ ] | `wisp` (item icon, `art/ITEM_RULES.md`) | 32×32, still or 4 | The roll-call wisp (AI2h): a small floating mote of pale light with a faint ledger-page shape inside, clearly not a gem. Meanwhile a life crystal (3061, fixed in place) lies on the ground. |
 
 ## Map pieces (MW7, 2026-12-06)
 
 | Done | Sprite | Size | Notes |
 |---|---|---|---|
 | [ ] | Millcross water wheel (map object, 2x2, turning) | 64x64, 4 frames | A wooden undershot mill wheel standing in the race on the east wall of the Millcross mill; Claude draws it (art/ITEM_RULES.md), not a Tibia look-alike. |
+
+## Batch FU (2026-12-07): Floor 1 teasers and the Stair Camp (roadmap FU2, FU3; Priority: low, placeholders work)
+Item icons by Claude (`art/ITEM_RULES.md`), never a look-alike of a Tibia item; NPCs through the pipeline (`art/OUTFIT_RULES.md`). Until then each uses the placeholder named.
+
+| ✓ | File names | Size / frames | Note |
+|---|---|---|---|
+| [ ] | `strange_warm_egg` (item icon) | 32×32, still or 4 | A rare Floor 1 find for Floor 3's kennel: a mottled, faintly glowing egg, warm amber under a cracked slate-blue shell, a hairline crack with light behind it. Not Tibia's hydra or dragon egg. Meanwhile 4839. |
+| [ ] | `star_iron` (item icon) | 32×32, still | Floor 6's forge metal, fallen with the shards: a heavy dark lump with silver-white flecks like stars and a glassy blue rim, clearly not ore or a gem. Meanwhile 5888. |
+| [ ] | `oversized_bridle` (item icon) | 32×32, still | Tack for Floor 2's Highland beasts: a huge bridle of thick braided leather and brass rings, one ring as wide as a shield boss, too big for a horse. Not Tibia's reins. Meanwhile 12308. |
+| [ ] | `sea_chart` (item icon) | 32×32, still | Floor 4's water: a rolled sea-chart, half open, sea-green ink with islands and a compass rose, a smuggler's red seal. Not Tibia's old map or treasure map. Meanwhile 24947. |
+| [ ] | `stablemaster_odell`, `kennelwarden_isla`, `harbourmaster_corlo`, `forgemistress_brannagh`, `quartermaster_reyne` (pipeline, humanoid) | 64×64, 12 | The waiting quarter's keepers and the Stair Camp's quartermaster: a weathered stableman with a pitchfork and empty halter; a kennel warden with a whistle and leather apron; a harbour-master in a faded sea coat with a spyglass; a broad forgemistress with soot-black gloves and a cold tongs; a camp quartermaster in practical armour with a ledger board. Meanwhile Tibia outfits. |

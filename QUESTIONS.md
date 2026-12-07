@@ -8,6 +8,16 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q142. Floor 1 teasers: rare finds and the four closed places (2026-12-07, roadmap FU2)
+I built four closed places in Hearthgate (an empty stable for Floor 2's mounts, a boarded-up kennel for Floor 3's pets, a harbour office with no boats for Floor 4, the cold Great Forge for Floor 6), each with a keeper who talks about the climb and has one errand for a title. Four rare finds drop on Floor 1 that nothing can use yet: a strange warm egg (Burrow Moles), a lump of star-iron (Field Shardlings), an oversized bridle (Bandit Captains) and a sea-chart (Smugglers' Ridge crossbowmen).
+- **Recommendation:** keep it as built: one find per about 8 hours of hunting its ground, they can be traded but no NPC buys them, and the keepsakes are titles only. If you want the finds to do something later (hatch the egg into a Floor 3 pet, forge the star-iron on Floor 6), I write it into those floors' designs.
+- **Jay's answer:**
+
+### Q141. The Stair Camp: how big should the bar be? (2026-12-07, roadmap FU3)
+The Stair Camp is the server-wide effort before the Axe-Lord falls: supplies, shards and scouting reports of the labyrinth fill one bar; three milestones each switch on a small benefit for everyone on opening day. The bar's size decides how long the server prepares.
+- **Recommendation:** 2,400 points, capped at 120 a day per character and 180 per account: four active players fill it in about five days, twenty in a day. For your own playtests I can shrink it with one command. If the friends test has only two or three players, I'd set it to 1,200 for that weekend.
+- **Jay's answer:**
+
 ### Q140. Should party members who did nothing still get task and quest kills? (2026-12-06, roadmap CR5)
 The exploit review (`reviews/exploit-review-2026-12-06.md`) found one thing that is a design choice, not a bug. Since the party playtest (P1-3) every party member within reach of a kill gets it counted for hunting tasks and kill quests, whatever their level and whether they fought. That fixed the tank-takes-all problem, but it also lets a strong character carry low-level friends or extra characters: they stand nearby, collect each task's gold and points (720 to 2,400 gold a task on Floor 1, every day, on every character), and finish kill quests, including the Stair Key's pieces, without fighting.
 - **Recommendation:** count a party member only if they would also share the kill's experience (the engine's shared-experience rule: within the party's level range and active in the last minute). Real parties keep working exactly as now; a level 100 dragging level 10s along stops paying out. Nothing is changed until you answer.

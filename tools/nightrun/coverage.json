@@ -249,6 +249,9 @@
    "test": "casts attack and healing spells chosen from its spellbook",
    "evidence": "\\] cast: |heal spell: "
   },
+  "stair_camp.lua": {
+   "not_tested": "the Stair Camp (FU3): its quartermaster is not on the map yet (fu2-map-request); covered by in-game tests"
+  },
   "style.lua": {
    "test": "the style line in the Next upgrade window",
    "evidence": "Next upgrade: "
@@ -262,6 +265,12 @@
   },
   "tasks_floors.lua": {
    "not_tested": "Floors 2-10: not open (Floor 1 first)"
+  },
+  "teasers.lua": {
+   "not_tested": "Floor 1 teasers (FU2): the keepers are not on the map yet; the drops are too rare for a night run; covered by in-game tests"
+  },
+  "teasers_data.lua": {
+   "not_tested": "generated numbers for the teasers and the Stair Camp (tools/gen_teasers.py)"
   },
   "test_api.lua": {
    "not_tested": "test helpers: not a game system"
@@ -658,6 +667,22 @@
    "name": "Marmalade",
    "not_tested": "house pets: needs a house"
   },
+  "keeper_forge": {
+   "name": "Forgemistress Brannagh",
+   "not_tested": "FU2/FU3: not on the map yet (waits on the map session); talk covered by in-game tests"
+  },
+  "keeper_harbour": {
+   "name": "Harbour-master Corlo",
+   "not_tested": "FU2/FU3: not on the map yet (waits on the map session); talk covered by in-game tests"
+  },
+  "keeper_kennel": {
+   "name": "Kennelwarden Isla",
+   "not_tested": "FU2/FU3: not on the map yet (waits on the map session); talk covered by in-game tests"
+  },
+  "keeper_stable": {
+   "name": "Stablemaster Odell",
+   "not_tested": "FU2/FU3: not on the map yet (waits on the map session); talk covered by in-game tests"
+  },
   "manor_housekeeper": {
    "name": "Housekeeper Mirelle",
    "not_tested": "Spire Manor: endgame"
@@ -708,6 +733,10 @@
    "name": "Registrar Maelis",
    "test": "Registrar Maelis: class and difficulty through her {keywords}",
    "evidence": "talked to Registrar Maelis"
+  },
+  "stair_quartermaster": {
+   "name": "Quartermaster Reyne",
+   "not_tested": "FU2/FU3: not on the map yet (waits on the map session); talk covered by in-game tests"
   },
   "taskmasters": {
    "name": "taskmasters",
