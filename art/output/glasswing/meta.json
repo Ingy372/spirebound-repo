@@ -12,7 +12,10 @@
   "vein",
   "tail",
   "chip",
-  "eye"
+  "eye",
+  "edge",
+  "glint",
+  "claw"
  ],
  "palette": "glasswing",
  "walk_frames": 8,
@@ -49,13 +52,16 @@
    "glow": 1.2,
    "eye": 9.0,
    "chip": 3.0,
-   "vein": 3.0,
+   "vein": 3.2,
    "rim": 2.6,
    "crown": 2.0,
    "tail": 1.8,
    "body": 1.6,
    "wing": 1.0,
-   "wing2": 1.0
+   "wing2": 1.0,
+   "edge": 3.6,
+   "glint": 7.0,
+   "claw": 3.0
   },
   "thin": {
    "core": 3,
@@ -64,7 +70,10 @@
    "vein": 2,
    "rim": 2,
    "crown": 2,
-   "tail": 2
+   "tail": 2,
+   "edge": 2,
+   "glint": 2,
+   "claw": 2
   },
   "soft": [
    [
@@ -73,18 +82,24 @@
    ],
    [
     "wing",
-    "vein"
+    "vein",
+    "edge",
+    "glint"
    ],
    [
     "wing2",
-    "vein"
+    "vein",
+    "edge",
+    "glint"
    ]
   ],
-  "no_outline": [],
+  "no_outline": [
+   "glint"
+  ],
   "fur": [],
   "texture": {
    "body": [
-    0.45,
+    0.4,
     0.0
    ],
    "wing": [

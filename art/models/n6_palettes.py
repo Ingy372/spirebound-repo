@@ -25,11 +25,12 @@ flat = lambda c: [list(c)] * 8   # noqa: E731
 # Tibia's Stone Golem is grey-brown lumps; the Granite Warden is pink-grey granite with gold; the Ruin Sentinel cold grey.
 CARVED = ((58, 56, 66), (246, 244, 232), (188, 184, 172))
 RAW = ((48, 26, 20), (226, 164, 112), (156, 92, 58))
-HEWN = ((40, 34, 34), (204, 190, 168), (134, 118, 102))
+HEWN = ((26, 22, 24), (176, 158, 136), (98, 86, 78))
 GLOW = ((130, 46, 8), (255, 244, 180), (250, 162, 40))
 IRON = ((20, 22, 26), (176, 182, 192), (78, 82, 92))
 PAL["the_unfinished"] = {
-    "skin": ramp(*CARVED), "hand": ramp(*CARVED), "torso": ramp(*CARVED), "arm_b": ramp(*CARVED),
+    "skin": ramp((30, 30, 42), (236, 234, 224), (150, 148, 144)),   # the helm: deep shadow
+    "hand": ramp(*CARVED), "torso": ramp(*CARVED), "arm_b": ramp(*CARVED),
     "nose": ramp((90, 80, 72), (255, 248, 228), (210, 196, 170)),
     "brow": ramp((34, 30, 30), (150, 136, 118), (90, 80, 72)),
     "eye": ramp(*GLOW), "mark": ramp(*GLOW),
@@ -41,7 +42,10 @@ PAL["the_unfinished"] = {
     "cuff": ramp((40, 34, 32), (214, 200, 174), (140, 126, 106)),
     "belt": ramp((44, 32, 18), (222, 196, 136), (146, 114, 68)),      # the hoisting rope
     "buckle": ramp(*IRON), "tool": ramp(*IRON),
-    "haft": ramp((38, 22, 12), (196, 144, 84), (118, 76, 40)),
+    "haft": ramp((44, 28, 16), (226, 190, 130), (150, 108, 62)),        # pale new timber: the prop
+    "plate": ramp((34, 34, 46), (232, 230, 220), (150, 148, 142)),      # the dressed plates: strong light and shadow
+    "rim": ramp((150, 150, 150), (255, 255, 250), (232, 232, 226)),     # pale edge highlights on the plates
+    "torso": ramp((40, 38, 48), (214, 210, 198), (140, 136, 128)),
 }
 
 # ---------------------------------------------------------------- Glasswing (the oldest shardling, Shard Fields)
@@ -52,10 +56,13 @@ PAL["glasswing"] = {
     "core": ramp((150, 60, 50), (255, 246, 226), (255, 170, 120)),
     "glow": ramp((120, 70, 70), (255, 226, 200), (240, 160, 140)),
     "body": ramp((30, 52, 64), (244, 252, 255), (150, 196, 210)),
-    "crown": ramp((40, 60, 74), (255, 255, 255), (180, 214, 226)),
+    "crown": ramp((30, 50, 64), (236, 248, 252), (128, 170, 186)),
     "wing": ramp(*SEA), "wing2": ramp((34, 72, 76), (214, 250, 242), (112, 184, 176)),
     "rim": ramp((8, 22, 26), (60, 110, 110), (24, 56, 60)),
-    "vein": flat((18, 44, 48)),
+    "vein": flat((10, 30, 34)),
+    "edge": ramp((170, 220, 214), (255, 255, 255), (232, 255, 250)),   # the bright leading edge of each pane
+    "glint": flat((255, 255, 255)),
+    "claw": ramp((14, 30, 36), (130, 170, 176), (48, 84, 92)),         # beak and talons: dark teal crystal
     "tail": ramp((28, 48, 60), (232, 246, 255), (130, 176, 196)),
     "chip": ramp((120, 150, 160), (255, 255, 255), (220, 240, 245)),
     "eye": ramp((120, 40, 30), (255, 250, 230), (255, 190, 120)),

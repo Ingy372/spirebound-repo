@@ -24,7 +24,9 @@
   "seam",
   "mark",
   "tool",
-  "haft"
+  "haft",
+  "plate",
+  "rim"
  ],
  "palette": "the_unfinished",
  "walk_frames": 8,
@@ -69,10 +71,12 @@
    "boot_a": 1.4,
    "boot_b": 1.4,
    "mark": 5.0,
-   "seam": 2.6,
-   "tool": 3.0,
-   "haft": 2.4,
-   "rough": 1.2
+   "seam": 2.8,
+   "tool": 3.2,
+   "haft": 2.2,
+   "rough": 1.2,
+   "plate": 1.6,
+   "rim": 3.5
   },
   "thin": {
    "eye": 3,
@@ -87,7 +91,8 @@
    "mark": 2,
    "seam": 2,
    "tool": 2,
-   "haft": 2
+   "haft": 2,
+   "rim": 2
   },
   "soft": [
    [
@@ -123,17 +128,25 @@
     "mark"
    ],
    [
+    "plate",
+    "rim",
+    "seam",
+    "mark"
+   ],
+   [
     "rough",
     "seam"
    ],
    [
     "arm_a",
-    "rough"
+    "rough",
+    "seam"
    ],
    [
     "skin",
     "hair",
-    "strand"
+    "strand",
+    "seam"
    ],
    [
     "tool",
@@ -147,11 +160,11 @@
   "texture": {
    "torso": [
     0.3,
-    0.2
+    0.15
    ],
    "arm_a": [
-    0.65,
-    0.45
+    0.55,
+    0.35
    ],
    "arm_b": [
     0.3,
@@ -159,15 +172,15 @@
    ],
    "leg_a": [
     0.55,
-    0.35
+    0.4
    ],
    "leg_b": [
     0.55,
-    0.35
+    0.4
    ],
    "hair": [
-    0.65,
-    0.45
+    0.6,
+    0.4
    ],
    "boot_a": [
     0.6,
@@ -177,13 +190,21 @@
     0.6,
     0.4
    ],
-   "skin": [
+   "plate": [
     0.25,
+    0.12
+   ],
+   "skin": [
+    0.22,
     0.1
    ],
    "rough": [
-    0.65,
-    0.45
+    0.6,
+    0.4
+   ],
+   "haft": [
+    0.5,
+    0.0
    ]
   },
   "bands": [
@@ -201,7 +222,8 @@
    "hair",
    "rough",
    "arm_a",
-   "torso"
+   "torso",
+   "plate"
   ]
  },
  "ref": "look_55.png",
