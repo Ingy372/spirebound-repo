@@ -184,4 +184,6 @@ def build(m, town_xy, z=7):
     rep = dict(paths=house_paths(m, outside), gardens=gardens(m, outside, rng=rng))
     rep["trees"] = street_trees(m, (tx - 80, ty - 40, tx + P.W + 80, ty + P.H + 40), rng=rng)
     rep["towers"] = wall_towers(m, tx, ty)
+    import millcross                                   # second look: a front of its own by every cabin and hut door
+    millcross.fronts(m, [hid for hid in outside if m.houses[hid].get("town") == 1], start=3)
     return rep

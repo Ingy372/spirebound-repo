@@ -938,6 +938,7 @@ def build(m):
     stories.build(m)                                  # small stories: spilled carts, abandoned meals, graves, poachers
     furnish.carpets(m, (tx - 80, ty - 60, tx + tw + 80, ty + th + 60))       # MW3: woven carpets
     furnish.furnish(m, (tx - 80, ty - 60, tx + tw + 80, ty + th + 60))       # MW3: public rooms with a purpose
+    furnish.furnish(m, (mx - 4, my - 30, mx + mw + 30, my + mh + 4))       # second look: the Millcross inn and mill
     country.finish(m)                                 # MW6: whatever lawn is still bare becomes a meadow
     import straighten
     straighten.build(m)                               # MW4/MW8: no straight natural edge longer than a screen

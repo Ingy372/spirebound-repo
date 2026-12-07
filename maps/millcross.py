@@ -96,17 +96,71 @@ def build(m, z=7):
             m.sign(x0 + w, y0 + h + 1, z, "The mill of Millcross. The race turns the stones; the miller takes a tenth.") \
                 if not m.items.get((x0 + w, y0 + h + 1, z)) and (x0 + w, y0 + h + 1, z) in m.ground else None
             done.append("millpond")
+    # second look (2026-12-07): the empty lawn by the field becomes an orchard; a woodcutter's shed by the east road
+    if orchard(m, mx + 14, my - 2, z, rng):
+        done.append("orchard")
+    if woodshed(m, mx + 70, my + 4, z, rng):
+        done.append("woodshed")
     # gardens behind the cottages, and a front of its own for each
     done.append(f"gardens {OS.gardens(m, cottages, z, rng)}")
-    fronts = [[SF.BENCH], [2264, 2290], [316, 321], [SF.BARREL], [SF.BENCH, 316], [2264], [321, 321], [SF.BARREL, 316]]
-    for k, hid in enumerate(sorted(cottages)):
+    fronts(m, cottages)
+    done.append(f"fronts {len(cottages)}")
+    return done
+
+
+FRONTS = [[SF.BENCH], [2264, 2290], [316, 321], [SF.BARREL], [SF.BENCH, 316], [2264], [321, 321], [SF.BARREL, 316]]
+
+
+def fronts(m, houses, start=0):
+    """A front of its own for each house, either side of its door: a bench, a woodpile, flower pots, a rain barrel."""
+    for k, hid in enumerate(sorted(houses)):
         h = m.houses[hid]
         ex, ey, ez = h["entry"]
         dx, dy = ex - h["door"][0], ey - h["door"][1]
-        side = [(ex + dy * s, ey + dx * s) for s in (2, -2, 3, -3)]
-        items = fronts[k % len(fronts)]
+        side = [(ex + dy * s_, ey + dx * s_) for s_ in (2, -2, 3, -3)]
+        items = FRONTS[(k + start) % len(FRONTS)]
         for (sx, sy), iid in zip([p for p in side if (p[0], p[1], ez) in m.ground and not m.items.get((p[0], p[1], ez))
                                   and (p[0], p[1], ez) not in m.road_tiles and (p[0], p[1], ez) not in m.house], items):
             SF._place(m, sx, sy, ez, iid)
-    done.append(f"fronts {len(cottages)}")
-    return done
+
+
+def orchard(m, cx, cy, z, rng, w=13, h=9):
+    """A fenced orchard: fruit trees in rows with a gap for a gate, windfalls in the grass, a ladder against one tree."""
+    spot = _near(m, cx, cy, w, h, z, r=12)
+    if not spot:
+        return False
+    ox, oy = spot
+    gate = ox + w // 2
+    for xx in range(ox, ox + w):
+        for yy in (oy, oy + h - 1):
+            if not (yy == oy + h - 1 and xx in (gate, gate + 1)):
+                m.put(xx, yy, z, 17233)
+    for yy in range(oy + 1, oy + h - 1):
+        for xx in (ox, ox + w - 1):
+            m.put(xx, yy, z, 17232)
+    for yy in range(oy + 2, oy + h - 2, 2):
+        for xx in range(ox + 2, ox + w - 2, 3):
+            m.put(xx, yy, z, rng.choice(S.TREES_BROAD[:3]))
+    for _ in range(6):
+        xx, yy = rng.randint(ox + 1, ox + w - 2), rng.randint(oy + 1, oy + h - 2)
+        if not m.items.get((xx, yy, z)):
+            m.put(xx, yy, z, rng.choice(S.FLOWERS))
+    m.sign(gate - 1, oy + h, z, "The Millcross orchard. Windfalls are free; the rest go to the inn.")         if not m.items.get((gate - 1, oy + h, z)) and (gate - 1, oy + h, z) in m.ground else None
+    return True
+
+
+def woodshed(m, cx, cy, z, rng):
+    """The woodcutter's shed: a small timber building, logs stacked along its wall, a chopping stump with an axe mark."""
+    spot = _near(m, cx, cy, 10, 7, z, r=12)
+    if not spot:
+        return False
+    bx, by = spot
+    m.building(bx + 1, by + 1, 6, 5, z, floor="wood", door_side="s", pz=False, style="timber")
+    for xx in range(bx + 2, bx + 6):
+        if not m.items.get((xx, by + 2, z)):
+            m.put(xx, by + 2, z, rng.choice([2264, 2290]))
+    for yy in range(by + 1, by + 6):
+        if not m.items.get((bx + 8, yy, z)):
+            m.put(bx + 8, yy, z, rng.choice([2264, 2290]))
+    m.put(bx + 8, by + 6, z, S.TREES_DEAD[0])
+    return True
