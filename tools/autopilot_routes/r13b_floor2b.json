@@ -1,0 +1,501 @@
+{
+ "name": "r13b_floor2b",
+ "about": "R13b, second half: the six grounds after Strider Flats and the apex, each at its middle level, in tier 5 Floor 1 gear (the first half's Vanguard died in Strider Flats).",
+ "character": "Pilot Vanguard",
+ "timeout": 2400,
+ "floors": [
+  2
+ ],
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot emptybag"
+  },
+  {
+   "do": "say",
+   "text": "/pilot give 266, 80"
+  },
+  {
+   "do": "say",
+   "text": "/pilot gear 3"
+  },
+  {
+   "do": "say",
+   "text": "/pilot level 38"
+  },
+  {
+   "do": "say",
+   "text": "/pilot gear 5"
+  },
+  {
+   "do": "say",
+   "text": "/pilot level 46"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "camp_f2_crags",
+   "note": "f2_crags: the hub inside the gate (level 46)"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "f2_crags: hub (should be quiet)"
+  },
+  {
+   "do": "shot",
+   "name": "r13b2_f2_crags_hub"
+  },
+  {
+   "do": "walk",
+   "to": "loop_f2_crags_nw",
+   "note": "f2_crags: nw loop mouth",
+   "timeout": 90
+  },
+  {
+   "do": "walk",
+   "to": "loop_f2_crags_ne",
+   "note": "f2_crags: ne loop mouth",
+   "timeout": 90
+  },
+  {
+   "do": "walk",
+   "to": "loop_f2_crags_sw",
+   "note": "f2_crags: sw loop mouth",
+   "timeout": 90
+  },
+  {
+   "do": "walk",
+   "to": "loop_f2_crags_se",
+   "note": "f2_crags: se loop mouth",
+   "timeout": 90
+  },
+  {
+   "do": "shot",
+   "name": "r13b2_f2_crags_loop"
+  },
+  {
+   "do": "say",
+   "text": "/pilot level 48"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "camp_f2_gully",
+   "note": "f2_gully: the hub inside the gate (level 48)"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "f2_gully: hub (should be quiet)"
+  },
+  {
+   "do": "shot",
+   "name": "r13b2_f2_gully_hub"
+  },
+  {
+   "do": "walk",
+   "to": "loop_f2_gully_nw",
+   "note": "f2_gully: nw loop mouth",
+   "timeout": 90
+  },
+  {
+   "do": "walk",
+   "to": "loop_f2_gully_ne",
+   "note": "f2_gully: ne loop mouth",
+   "timeout": 90
+  },
+  {
+   "do": "walk",
+   "to": "loop_f2_gully_sw",
+   "note": "f2_gully: sw loop mouth",
+   "timeout": 90
+  },
+  {
+   "do": "walk",
+   "to": "loop_f2_gully_se",
+   "note": "f2_gully: se loop mouth",
+   "timeout": 90
+  },
+  {
+   "do": "shot",
+   "name": "r13b2_f2_gully_loop"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "den_f2_gully",
+   "note": "f2_gully: cave entrance"
+  },
+  {
+   "do": "down",
+   "at": "stairs_den_f2_gully",
+   "note": "f2_gully: down into the party cave"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "f2_gully: in the party cave"
+  },
+  {
+   "do": "shot",
+   "name": "r13b2_f2_gully_cave"
+  },
+  {
+   "do": "up",
+   "at": "stairs_den_f2_gully",
+   "note": "f2_gully: back up"
+  },
+  {
+   "do": "say",
+   "text": "/pilot level 44"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "camp_f2_ridge",
+   "note": "f2_ridge: the hub inside the gate (level 44)"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "f2_ridge: hub (should be quiet)"
+  },
+  {
+   "do": "shot",
+   "name": "r13b2_f2_ridge_hub"
+  },
+  {
+   "do": "walk",
+   "to": "loop_f2_ridge_nw",
+   "note": "f2_ridge: nw loop mouth",
+   "timeout": 90
+  },
+  {
+   "do": "walk",
+   "to": "loop_f2_ridge_ne",
+   "note": "f2_ridge: ne loop mouth",
+   "timeout": 90
+  },
+  {
+   "do": "walk",
+   "to": "loop_f2_ridge_sw",
+   "note": "f2_ridge: sw loop mouth",
+   "timeout": 90
+  },
+  {
+   "do": "walk",
+   "to": "loop_f2_ridge_se",
+   "note": "f2_ridge: se loop mouth",
+   "timeout": 90
+  },
+  {
+   "do": "shot",
+   "name": "r13b2_f2_ridge_loop"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "den_f2_ridge",
+   "note": "f2_ridge: cave entrance"
+  },
+  {
+   "do": "down",
+   "at": "stairs_den_f2_ridge",
+   "note": "f2_ridge: down into the party cave"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "f2_ridge: in the party cave"
+  },
+  {
+   "do": "shot",
+   "name": "r13b2_f2_ridge_cave"
+  },
+  {
+   "do": "up",
+   "at": "stairs_den_f2_ridge",
+   "note": "f2_ridge: back up"
+  },
+  {
+   "do": "say",
+   "text": "/pilot level 50"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "camp_f2_steppe",
+   "note": "f2_steppe: the hub inside the gate (level 50)"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "f2_steppe: hub (should be quiet)"
+  },
+  {
+   "do": "shot",
+   "name": "r13b2_f2_steppe_hub"
+  },
+  {
+   "do": "walk",
+   "to": "loop_f2_steppe_nw",
+   "note": "f2_steppe: nw loop mouth",
+   "timeout": 90
+  },
+  {
+   "do": "walk",
+   "to": "loop_f2_steppe_ne",
+   "note": "f2_steppe: ne loop mouth",
+   "timeout": 90
+  },
+  {
+   "do": "walk",
+   "to": "loop_f2_steppe_sw",
+   "note": "f2_steppe: sw loop mouth",
+   "timeout": 90
+  },
+  {
+   "do": "walk",
+   "to": "loop_f2_steppe_se",
+   "note": "f2_steppe: se loop mouth",
+   "timeout": 90
+  },
+  {
+   "do": "shot",
+   "name": "r13b2_f2_steppe_loop"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "den_f2_steppe",
+   "note": "f2_steppe: cave entrance"
+  },
+  {
+   "do": "down",
+   "at": "stairs_den_f2_steppe",
+   "note": "f2_steppe: down into the party cave"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "f2_steppe: in the party cave"
+  },
+  {
+   "do": "shot",
+   "name": "r13b2_f2_steppe_cave"
+  },
+  {
+   "do": "up",
+   "at": "stairs_den_f2_steppe",
+   "note": "f2_steppe: back up"
+  },
+  {
+   "do": "say",
+   "text": "/pilot level 52"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "camp_f2_mesa",
+   "note": "f2_mesa: the hub inside the gate (level 52)"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "f2_mesa: hub (should be quiet)"
+  },
+  {
+   "do": "shot",
+   "name": "r13b2_f2_mesa_hub"
+  },
+  {
+   "do": "walk",
+   "to": "loop_f2_mesa_nw",
+   "note": "f2_mesa: nw loop mouth",
+   "timeout": 90
+  },
+  {
+   "do": "walk",
+   "to": "loop_f2_mesa_ne",
+   "note": "f2_mesa: ne loop mouth",
+   "timeout": 90
+  },
+  {
+   "do": "walk",
+   "to": "loop_f2_mesa_sw",
+   "note": "f2_mesa: sw loop mouth",
+   "timeout": 90
+  },
+  {
+   "do": "walk",
+   "to": "loop_f2_mesa_se",
+   "note": "f2_mesa: se loop mouth",
+   "timeout": 90
+  },
+  {
+   "do": "shot",
+   "name": "r13b2_f2_mesa_loop"
+  },
+  {
+   "do": "say",
+   "text": "/pilot level 56"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "camp_f2_canyon",
+   "note": "f2_canyon: the hub inside the gate (level 56)"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "f2_canyon: hub (should be quiet)"
+  },
+  {
+   "do": "shot",
+   "name": "r13b2_f2_canyon_hub"
+  },
+  {
+   "do": "walk",
+   "to": "loop_f2_canyon_nw",
+   "note": "f2_canyon: nw loop mouth",
+   "timeout": 90
+  },
+  {
+   "do": "walk",
+   "to": "loop_f2_canyon_ne",
+   "note": "f2_canyon: ne loop mouth",
+   "timeout": 90
+  },
+  {
+   "do": "walk",
+   "to": "loop_f2_canyon_sw",
+   "note": "f2_canyon: sw loop mouth",
+   "timeout": 90
+  },
+  {
+   "do": "walk",
+   "to": "loop_f2_canyon_se",
+   "note": "f2_canyon: se loop mouth",
+   "timeout": 90
+  },
+  {
+   "do": "shot",
+   "name": "r13b2_f2_canyon_loop"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "den_f2_canyon",
+   "note": "f2_canyon: cave entrance"
+  },
+  {
+   "do": "down",
+   "at": "stairs_den_f2_canyon",
+   "note": "f2_canyon: down into the party cave"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "f2_canyon: in the party cave"
+  },
+  {
+   "do": "shot",
+   "name": "r13b2_f2_canyon_cave"
+  },
+  {
+   "do": "up",
+   "at": "stairs_den_f2_canyon",
+   "note": "f2_canyon: back up"
+  },
+  {
+   "do": "say",
+   "text": "/pilot level 63"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "say",
+   "text": "/pilot level 58"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "f2_apex",
+   "note": "f2_roost: inside the apex's gate (level 58)"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "f2_roost: the apex's outer ring"
+  },
+  {
+   "do": "shot",
+   "name": "r13b2_f2_roost_gate"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2025,
+    1045,
+    7
+   ],
+   "note": "f2_roost: the outer ring, west side",
+   "timeout": 120
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "f2_roost: outer ring"
+  },
+  {
+   "do": "shot",
+   "name": "r13b2_f2_roost_ring"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "f2_temple",
+   "note": "back to Highrest"
+  }
+ ]
+}
