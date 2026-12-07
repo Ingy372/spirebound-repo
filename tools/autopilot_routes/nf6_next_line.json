@@ -1,0 +1,17 @@
+{
+ "name": "nf6_next_line",
+ "about": "NF6 (2026-12-07): with a tier ready at Garrick (a tier 1 weapon, 3 rough Hearth Shards) and Tempered in the Field open, '!upgrade' names the ready tier first and the quest step after it.",
+ "character": "Pilot Ranger",
+ "timeout": 90,
+ "noSpells": true,
+ "steps": [
+  {"do": "say", "text": "/pilot emptybag"},
+  {"do": "say", "text": "/pilot gear 1"},
+  {"do": "say", "text": "/pilot quest q1_temper 1"},
+  {"do": "say", "text": "/pilot give 16124, 3"},
+  {"do": "wait", "seconds": 1},
+  {"do": "say", "text": "!upgrade"},
+  {"do": "wait", "seconds": 2},
+  {"do": "shot", "name": "nf6_next_line"}
+ ]
+}

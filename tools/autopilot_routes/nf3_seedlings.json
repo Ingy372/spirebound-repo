@@ -1,0 +1,19 @@
+{
+ "name": "nf3_seedlings",
+ "about": "NF3 (2026-12-07): in Sproutling Glade, sproutlings killed by the player leave seedlings (35%); the first one comes with a tip on stamping it out, and two minutes later no more than 3 Elder Sproutlings stand in the glade. The 'watch' lines list every monster in view after the seedlings have grown.",
+ "character": "Pilot Ranger",
+ "timeout": 600,
+ "steps": [
+  {"do": "say", "text": "/pilot heal"},
+  {"do": "jump", "to": [1219, 1366, 7], "note": "the middle of Sproutling Glade"},
+  {"do": "say", "text": "/pilot spawn Sproutling, 8, 35"},
+  {"do": "hunt", "seconds": 60, "radius": 6},
+  {"do": "say", "text": "/pilot spawn Sproutling, 8, 35"},
+  {"do": "hunt", "seconds": 60, "radius": 6},
+  {"do": "say", "text": "/pilot spawn Sproutling, 8, 35"},
+  {"do": "hunt", "seconds": 45, "radius": 6},
+  {"do": "shot", "name": "nf3_seedlings"},
+  {"do": "watch", "seconds": 140, "note": "let the seedlings grow; who stands here after"},
+  {"do": "shot", "name": "nf3_after_growing"}
+ ]
+}

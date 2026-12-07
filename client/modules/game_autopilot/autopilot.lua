@@ -712,6 +712,8 @@ function handlers.inventory(player)
     if not stepData.opened then
         local bp = player:getInventoryItem(InventorySlotBack)
         if bp then g_game.open(bp, nil) end
+        local rh = player:getInventoryItem(InventorySlotRight) -- NF5: a worn quiver's contents too
+        if rh and rh:isContainer() then g_game.open(rh, nil) end
         stepData.opened = true
         return
     end

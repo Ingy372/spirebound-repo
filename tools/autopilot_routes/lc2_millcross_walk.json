@@ -1,0 +1,19 @@
+{
+ "name": "lc2_millcross_walk",
+ "about": "Live check (2026-12-07, after the 13:00 restart): a Pilot walks Millcross's new lanes, into two cottages through their doors and out again, and past the inn's well square. Two screenshots.",
+ "character": "Pilot Ranger",
+ "timeout": 300,
+ "noSpells": true,
+ "steps": [
+  {"do": "jump", "to": [1066, 1210, 7], "note": "the square in front of the inn"},
+  {"do": "wait", "seconds": 2},
+  {"do": "shot", "name": "lc2_millcross_square"},
+  {"do": "walk", "to": [1068, 1221, 7], "fight": false, "timeout": 40, "note": "into Cottage 58"},
+  {"do": "walk", "to": [1066, 1214, 7], "fight": false, "timeout": 40, "note": "back out to the lane"},
+  {"do": "walk", "to": [1082, 1231, 7], "fight": false, "timeout": 60, "note": "into Cottage 59"},
+  {"do": "walk", "to": [1078, 1226, 7], "fight": false, "timeout": 40, "note": "back out"},
+  {"do": "walk", "to": [1046, 1222, 7], "fight": false, "timeout": 60, "note": "along the west lane to Cottage 55"},
+  {"do": "wait", "seconds": 1},
+  {"do": "shot", "name": "lc2_millcross_lane"}
+ ]
+}
