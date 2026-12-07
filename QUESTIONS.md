@@ -62,6 +62,7 @@ You liked a "hero" in each class: Twin Fang for the Reaver, a hero weapon for ea
 - **Jay (2026-11-28):** "im loving the hero weapon idea ... but i dont want to see a good handful of players throw a fit and quit because they didnt get the hero weapon. im weighing whether the benefits of weapons outweigh the risks." **My input (style design 9.5):** add two guards to the plan above: (1) everyone who beats a trial after the first gets an **echo** (same look and special moves, no extra power, no rally), so nobody is locked out, only the first is the hero; (2) at most one hero weapon per guild and per account each season, so one guild can't sweep all four. With those, I think the benefits clearly win.
 - **Parked (2026-11-28):** "record what we have discussed about the hero weapons. ill come back to this idea at a later time and continue to refine it." Everything so far is in style design 9.6. Nothing is built meanwhile.
 - Jay's answer:
+- **Still open:** Jay parked it and will come back to it.
 
 ### Q101. The story I wrote for the tower, and my calls on Floor 1 depth (2026-11-27)
 You said: "i would lean in the direction of a place to conquer with a grand prize waiting at the top of the tower kinda thing. does that sound good, not the best story teller." This is what I built on it. Change anything.
@@ -72,6 +73,7 @@ You said: "i would lean in the direction of a place to conquer with a grand priz
 - **Town Works:** gold given is destroyed; the top giver of each project gets a title for the season, nothing else.
 - **Recommendation:** keep all of it. Assumed until you answer. Full design: `docs/superpowers/specs/2026-11-27-floor1-depth-design.md`.
 - **Jay's answer (2026-11-27):** "ill check it out"
+- **Still open:** Jay is looking at it first.
 
 ### Q95. Waycrystals: the name and the rules I chose (2026-11-26, from your idea in Q94)
 You asked for teleport crystals, one colour per floor. What I am building, my call until you say otherwise:
@@ -92,6 +94,7 @@ You asked for the manor to "feel premium" and have "features that players would 
 - Assumed until you answer: as built.
 - **Jay's answer (2026-11-27):** "need to talk about this one more" Stays as built until we talk.
 - **Jay (2026-11-28), talk in progress:** wants a Spire Manor on every floor; finds today's perks not enough ("the waystone feature under that currently logic is a little pointless ... the features should feel more premium"); "i want to try to avoid the player having buyers remorse for the spire manor. it should be worth the money and loaded with features." Examples from other servers he gave: private boss summoning with normal cooldowns (guaranteed fight, no stolen loot); house-only monsters that gave the best experience in the game, whose kills and spawn times owners sold to others; 6 house portals the owner points anywhere, 2 changes then locked; an NPC-run casino whose winnings went to the house owner, with item bets against live hosts. Claude's answer: three levels (no power / time and certainty but no stronger character / real power), recommending the middle one. Full write-up: `docs/superpowers/specs/2026-11-28-spire-manor-ideas.md`.
+- **Still open:** the talk is not finished.
 
 ### Q96. One manor, one buyer: sell it once a season, or let more people pay? (2026-11-26)
 There is one Spire Manor and one owner, so it can be sold once per season (the last owner gets first refusal next season). That keeps it special, but it is one sale. Options: (a) keep it as the single trophy house; (b) auction it for Spire Coins at each season start; (c) add two or three smaller "estate" houses with a few of the manor's comforts (depot, steward) at a lower price.
@@ -883,7 +886,7 @@ A level-30 party of three in upgraded Floor 1 gear killed the Gate Hound in a mi
 - Assumed until you answer: a party boss for 4-6 (tuning waits for your answer; task PT5).
 - Jay's answer (2026-11-27, asked again because you may test alone or as a pair): "Keep him a raid". So the Axe-Lord stays a fight for a large group (about 8-10 level-30s). RV1 re-measures him with the weapon bonuses working and keeps him at raid size; a solo or pair playtest stops at the Gate Hound or brings Pilot test characters.
 
-### Q67. Approve the Gate Hound's own corpse? (2026-11-26, art)
+### Q67b. Approve the Gate Hound's own corpse? (2026-11-26, art; renumbered from Q67 on 2026-12-06, the number was used twice)
 You asked for it: Tibia's dead hellhound has three heads but is red, yellow and green, and our hound is slate-blue. Drawn the way Tibia does animal corpses: slumped with its three heads flopped on the ground, gashes and a blood pool, then rotting with the ribs showing, then its three-skulled skeleton. Sheet: `ART_FOR_JAY/gate_hound_corpse.png`.
 - **Recommendation:** approve. Until then it keeps the Tibia hellhound corpse.
 - Jay's answer (2026-11-26): "Approve it". Installed as N7b.

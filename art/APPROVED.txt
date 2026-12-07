@@ -3,7 +3,7 @@
 # To change one on purpose (only when Jay asks), run:  FORCE=1 sh art/pipeline/render.sh <name>
 # Keep this list in step with the folder: python tools/art_approved.py
 # Corpses for the three monsters with no fitting Tibia corpse (Jay, 2026-11-26: "Approve all three"; art/CORPSE_RULES.md)
-# Gate Hound corpse (Jay, 2026-11-26: "Approve it"; Q67)
+# Gate Hound corpse (Jay, 2026-11-26: "Approve it"; Q67b)
 # Floor 1 placeholder creatures drawn by the art session (Jay, 2026-11-27: "approved, put them in the game")
 # The Stairwarden, the labyrinth guard (Jay, 2026-11-27: "Approved")
 # The house cat and the first custom house set (Jay, 2026-11-28, after the review sheet: "the houses look great";

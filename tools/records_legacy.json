@@ -1,0 +1,8 @@
+{
+  "about": "Names used twice before 2026-12-06. The records checker reports these as warnings, not errors. Never add a new name here: rename the newer task instead.",
+  "tasks": [
+    {"name": "6.5c", "why": "Both finished: 'Outfit addons as quest rewards' and 'Season Path' (ROADMAP_DONE.md), doubled before 2026-11-17."},
+    {"name": "W1", "why": "Both finished: 'Put the new ground table into maps/floor1_plan.py' and 'The Spirebound wiki' (ROADMAP_DONE.md), doubled 2026-11-29."}
+  ],
+  "questions": []
+}

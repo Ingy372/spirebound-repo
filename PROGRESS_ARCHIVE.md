@@ -801,7 +801,7 @@ Overnight the lead session finished Step 2 except one small measurement: H14 (bu
 - The client walk found Floor 2's ordinary monsters far too strong once a whole loop wakes (a level 60 test Vanguard died in the level 35-41 ground). Floors 2-10's hunting monsters now hit at 60%; bosses unchanged. Q67.
 - Hearthgate dressed (N3, P3b): market parasols and goods, flower pots, a well, a covered wagon, braziers at the gates, two campfires, and a notice board in the Hearth Square with live news. Server restarted at 11:33 and 11:41 (backups taken).
 
-- Drew the Gate Hound its own corpse (Jay asked): slumped with its three heads on the ground, blood, then rotting with ribs showing, then a three-skulled skeleton. Waiting for Jay (Q67); installing it is N7b.
+- Drew the Gate Hound its own corpse (Jay asked): slumped with its three heads on the ground, blood, then rotting with ribs showing, then a three-skulled skeleton. Waiting for Jay (Q67b); installing it is N7b.
 - **Paused all Floor 2+ work (Jay, 2026-11-26: "didnt realize you were working on floor 2+ content. were still getting floor 1 finished and ready.").** State at the pause, all committed and pushed:
   - Built: `maps/floor2_plan.py`, `floor3_plan.py`, `floor4_plan.py` (eight walled grounds each, via `maps/wilds.py`, which now works on any floor), the recipe check (`balance.floor_recipe_problems`), the twists (`TWISTS` in `tools/gen_monsters.py`), Floor 2-10 hunting monster damage at 60% (`HUNT_DAMAGE`). Boot test passes (265 tests). Nothing here changes Floor 1's monsters or grounds.
   - Not finished: the client walk `r13b_floors23` (first run: the test Vanguard died in Grazing Downs, which led to the damage cut; the rerun was stopped part way). R13b, S6 stay `[~]`; Floors 5-10 not started.
