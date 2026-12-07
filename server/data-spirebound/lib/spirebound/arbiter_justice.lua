@@ -40,7 +40,10 @@ A.ROLLCALL = {
 	answer = 60, -- seconds to touch the wisp
 	every = 30 * 60, -- at most one roll call each half hour
 	misses = 3,
-	wispItem = 2177, -- a life crystal on the ground (a harmless glowing thing), actionid below
+	-- CR5 open item O7: was 2177, which in this engine version is a closed fence gate (it blocked its tile). 3061 is the
+	-- life crystal the comment meant; a crystal with the action id below can't be picked up or moved (the move guard in
+	-- scripts/spirebound/arbiter_justice.lua). Its own picture is ART_REQUESTS.md "wisp".
+	wispItem = 3061,
 	wispAction = 48120,
 }
 

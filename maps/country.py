@@ -81,15 +81,18 @@ def _clear(m, x, y, w, h, z):
 
 def _find(m, kind, x, y, z, rng):
     """Build one find in the 9 x 7 box at x, y. Returns the sign spot."""
-    if kind == "hut":
-        _clear(m, x - 1, y - 1, 9, 8, z)
-        m.building(x + 1, y + 1, 6, 5, z, floor="wood", door_side="s", pz=False, style="timber")
-        SF._place(m, x + 2, y + 2, z, SF.BED); SF._place(m, x + 5, y + 2, z, SF.BARREL)
-        for xx in range(x, x + 8):
-            if not m.items.get((xx, y + 6, z)) and xx != x + 4:
-                pass
-        S.patch(m, x + 4, y + 7, 1, 0, z, "dirt")
-        return (x + 6, y + 7)
+    if kind == "hut":                                      # every hut its own size, facing, walls and life inside
+        w, h = rng.randint(5, 7), rng.randint(4, 6)
+        side = rng.choice("sewn")
+        style = rng.choice(["timber", "timber", "sand", "brick"])
+        _clear(m, x - 1, y - 1, w + 3, h + 3, z)
+        m.building(x + 1, y + 1, w, h, z, floor="wood", door_side=side, pz=False, style=style)
+        inside = [(xx, yy) for xx in range(x + 2, x + w) for yy in range(y + 2, y + h)]
+        rng.shuffle(inside)
+        for (xx, yy), i in zip(inside, rng.sample([SF.BED, SF.TABLE, SF.BARREL, SF.CHEST, SF.CHAIR_S, 2535, SF.CRATES[0]], 3)):
+            SF._place(m, xx, yy, z, i)
+        return {"s": (x + 1 + w // 2 + 2, y + h + 2), "n": (x + 1 + w // 2 + 2, y - 1), "e": (x + w + 2, y + 1 + h // 2 + 1),
+                "w": (x - 1, y + 1 + h // 2 + 1)}[side]
     if kind == "stones":
         S.standing_stones(m, x + 4, y + 3, z, n=6, radius=3)
         return (x + 8, y + 3)
@@ -109,28 +112,34 @@ def _find(m, kind, x, y, z, rng):
             SF._place(m, x + 1, y + dy, z, rng.choice(S.BUSHES)); SF._place(m, x + 6, y + dy, z, rng.choice(S.BUSHES))
         SF._place(m, x + 3, y + 3, z, BENCH)
         return (x + 8, y + 6)
-    if kind == "shrine":
-        S.patch(m, x + 4, y + 3, 3, 2, z, "dirt", wobble=0.3)
+    if kind == "shrine":                                   # an altar, a golden figure or an old stone, each kept by someone
+        S.patch(m, x + 4, y + 3, rng.randint(2, 3), rng.randint(1, 2), z, rng.choice(["dirt", "gravel"]), wobble=0.5)
         _clear(m, x + 1, y + 1, 7, 5, z)
-        m.put(x + 4, y + 2, z, SF.ALTAR)
-        for dx, dy in ((2, 2), (6, 2), (2, 4), (6, 4), (3, 5), (5, 5)):
-            SF._place(m, x + dx, y + dy, z, rng.choice(S.FLOWERS))
-        return (x + 4, y + 4)
-    if kind == "farm":
-        S.patch(m, x + 4, y + 3, 4, 3, z, "dirt", wobble=0.1)
-        _clear(m, x, y, 9, 7, z)
-        for xx in range(x, x + 9):
-            for yy in (y, y + 6):
-                if (xx, yy) != (x + 4, y + 6):
-                    m.put(xx, yy, z, FENCE_H)
-        for yy in range(y + 1, y + 6):
-            for xx in (x, x + 8):
-                m.put(xx, yy, z, FENCE_V)
-        for yy in range(y + 1, y + 6):
-            for xx in range(x + 1, x + 8):
-                if (xx + yy) % 2 == 0 and rng.random() < 0.8:
-                    m.put(xx, yy, z, WHEAT)
-        return (x + 5, y + 7)
+        centre = rng.choice([SF.ALTAR, SF.GOLD_STATUE, 3520, SF.PILLAR_WHITE])
+        m.put(x + 4, y + 2, z, centre)
+        for dx, dy in rng.sample([(2, 2), (6, 2), (2, 4), (6, 4), (3, 5), (5, 5), (4, 4), (3, 3)], rng.randint(2, 5)):
+            SF._place(m, x + dx, y + dy, z, rng.choice(S.FLOWERS + [SF.BASIN] if centre != SF.ALTAR else S.FLOWERS))
+        return (x + rng.choice((2, 6)), y + 5)
+    if kind == "farm":                                     # plots of different sizes and crops, fenced or hedged
+        fw, fh = rng.randint(7, 10), rng.randint(5, 7)
+        S.patch(m, x + fw // 2, y + fh // 2, fw // 2, fh // 2, z, "dirt", wobble=0.1)
+        _clear(m, x, y, fw, fh, z)
+        hedge = rng.random() < 0.35
+        gate = (x + rng.randint(1, fw - 2), y + fh - 1)
+        for xx in range(x, x + fw):
+            for yy in (y, y + fh - 1):
+                if (xx, yy) != gate:
+                    m.put(xx, yy, z, rng.choice(S.BUSHES) if hedge else FENCE_H)
+        for yy in range(y + 1, y + fh - 1):
+            for xx in (x, x + fw - 1):
+                m.put(xx, yy, z, rng.choice(S.BUSHES) if hedge else FENCE_V)
+        crop = rng.choice([[WHEAT], [WHEAT, WHEAT, 3681], S.FLOWERS[:4], [WHEAT] + S.FLOWERS[4:]])
+        rows = rng.choice((1, 2))
+        for yy in range(y + 1, y + fh - 1):
+            for xx in range(x + 1, x + fw - 1):
+                if (yy - y) % rows == 0 and rng.random() < 0.8:
+                    m.put(xx, yy, z, rng.choice(crop))
+        return (gate[0] + 1, gate[1] + 1)
     if kind == "woodcut":
         S.patch(m, x + 4, y + 3, 3, 2, z, "dirt", wobble=0.6)
         _clear(m, x + 1, y + 1, 7, 5, z)
@@ -148,7 +157,7 @@ def _find(m, kind, x, y, z, rng):
     return (x + 7, y + 5)
 
 
-def finds(m, box, z=7, spacing=18):
+def finds(m, box, z=7, spacing=30):
     """One find in each open stretch of lawn (scanned on a grid), far enough from each other."""
     rng = random.Random(5150)
     busy = _busy(m, z)

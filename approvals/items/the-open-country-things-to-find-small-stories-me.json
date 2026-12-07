@@ -1,0 +1,16 @@
+{
+  "id": "the-open-country-things-to-find-small-stories-me",
+  "title": "The open country: things to find, small stories, meadows, winding roads (west of the river)",
+  "kind": "map",
+  "date": "2026-12-06",
+  "status": "fyi",
+  "ask": "",
+  "recommend": "",
+  "old": [
+    ".local/map_review_2026-12-06/second_look/sl_west_before.png"
+  ],
+  "new": [
+    ".local/map_review_2026-12-06/second_look/sl_west_after.png"
+  ],
+  "pictures": []
+}

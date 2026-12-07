@@ -931,6 +931,8 @@ def build(m):
     outskirts.build(m, (tx, ty))                      # MW3: paths, gardens, street trees, towers on the town wall
     millcross.build(m)                                # MW7: the green, the barn, the millpond, gardens, cottage fronts
     country.build(m)                                  # MW6: things to find, lake shores, rest spots at road ends
+    import stories
+    stories.build(m)                                  # small stories: spilled carts, abandoned meals, graves, poachers
     furnish.carpets(m, (tx - 80, ty - 60, tx + tw + 80, ty + th + 60))       # MW3: woven carpets
     furnish.furnish(m, (tx - 80, ty - 60, tx + tw + 80, ty + th + 60))       # MW3: public rooms with a purpose
     country.finish(m)                                 # MW6: whatever lawn is still bare becomes a meadow
