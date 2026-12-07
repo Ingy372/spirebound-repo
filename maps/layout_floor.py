@@ -1,7 +1,9 @@
 """Generic placeholder layout for floors 2-10 (roadmap phases 4-5). Content comes from maps/floors.py.
 Each floor: a town (temple, depot, shops, houses, quest givers), roads, 6 hunting camps, a lake, an apex spawn with a
 cave below (Contested/Deadzone), the Pass (field boss), a 3-level maze labyrinth (z 6, 5) and the boss room (z 4).
-Named points are prefixed f<N>_ so scripts can find them. The real maps are MAP_REQUESTS.md M3."""
+Named points are prefixed f<N>_ so scripts can find them. The real maps are MAP_REQUESTS.md M3.
+A floor's real parts plug in through the hook points (HOOKS below): Floor 2's land, town, tower part and grounds each get
+a module of their own, and the placeholder part is built only until that module exists."""
 
 from floors import FLOORS, SIZE, origin
 
@@ -15,7 +17,51 @@ BIOME_KEYS = {"grass": "grass", "dried": "dried", "dirt": "dirt", "jungle": "jun
 TASKMASTERS = {2: "Taskmaster Doral", 3: "Taskmaster Ilsa", 4: "Taskmaster Varn", 5: "Taskmaster Kesh", 6: "Taskmaster Brenna",
                7: "Taskmaster Otho", 8: "Taskmaster Sigra", 9: "Taskmaster Marlo", 10: "Taskmaster Quillan"}
 
+# Hook points (roadmap HL1, docs/superpowers/specs/2026-12-07-floor2-plan.md section 7). A floor's real map is built in
+# modules of its own, one per part, so the sessions building them never edit the same file. When a hook's module exists
+# it replaces that part of the placeholder below; until it does, the old box is built and the map and every test keep
+# working. Each module is imported from maps/ by name; every hook gets one argument, `ctx` (see _build):
+#   "land"     maps/floor<n>_country.py  the open land. base(ctx): paints the ground in place of the flat lawn, its
+#              accent blotches and the tree border. build(ctx): after the town, roads, grounds and tower part stand:
+#              relief, water, landmarks, paths. finish(ctx): last of all (after the secrets and zones), dresses what is
+#              still bare. While a land module exists the placeholder lake and the grounds' copse scatter are left out.
+#   "town"     maps/highrest.py (Floor 2) the town, in place of the cobbled box. build(ctx) -> dict(rect=(tx, ty, tw, th),
+#              temple=(x, y, z)) and sets the same points, NPCs and houses the box does (f<n>_temple, floor<n>_landing,
+#              f<n>_down_src, beacon_<n>_1..4, the taskmaster). With LAYS_ROADS = True it lays its own main roads too.
+#   "tower"    maps/floor<n>_spire.py    the apex, the Pass, the labyrinth and the boss room. build(ctx) sets the same
+#              points (f<n>_apex*, f<n>_field_spawn, f<n>_pass_arena, f<n>_gate_pass_1/2, f<n>_lab*, f<n>_boss_*,
+#              f<n>_gate_next, stair_floor<n+1>_src), the seal (m.seals) and the zones of the parts it builds.
+#   "grounds"  maps/floor<n>_grounds.py  the hunting grounds and party caves, in place of wilds.py's shared skeleton.
+#              build(ctx) -> the grounds' rectangles [(x, y, w, h)] in world coordinates.
+HOOKS = {2: dict(land="floor2_country", town="highrest", tower="floor2_spire", grounds="floor2_grounds")}
+
+
+def hooks(n):
+    """The hook modules that exist for floor n: {part: module}."""
+    import importlib
+    import importlib.util
+    out = {}
+    for part, name in HOOKS.get(n, {}).items():
+        if importlib.util.find_spec(name) is not None:
+            out[part] = importlib.import_module(name)
+    return out
+
+
 def build(m, n):
+    found = hooks(n)
+    if not found:
+        return _build(m, n, {})
+    # The floors built after this one keep exactly the random numbers they had (one shared m.rng): the old placeholder
+    # build is run on a scratch map from the same starting state, and its end state is carried on after the real build.
+    import mapgen
+    ghost = mapgen.Map()
+    ghost.rng.setstate(m.rng.getstate())
+    _build(ghost, n, {})
+    _build(m, n, found)
+    m.rng.setstate(ghost.rng.getstate())
+
+
+def _build(m, n, hk):
     spec = FLOORS[n]
     X0, Y0 = origin(n)
     Z = 7
@@ -23,8 +69,126 @@ def build(m, n):
     base, accent, path = (BIOME_KEYS[k] for k in spec["biome"])
     P = f"f{n}_"
     town_id = n + 1
+    ctx = dict(m=m, n=n, spec=spec, X0=X0, Y0=Y0, Z=Z, P=P, path=path, town_id=town_id, hooks=hk)
+    land = hk.get("land")
+    if land:
+        land.base(ctx)
+    else:
+        _base(m, X0, Y0, Z, base, accent, rng)
+    if hk.get("town"):
+        _town = hk["town"].build(ctx)
+        tx, ty, tw, th = ctx["town_rect"] = _town["rect"]
+    else:
+        tx, ty, tw, th = ctx["town_rect"] = _town_box(m, n, spec, X0, Y0, Z, P, town_id)
+    cx, cy = tx + tw // 2, ty + th // 2
 
-    # ground, accent patches, tree border
+    # roads
+    if not getattr(hk.get("town"), "LAYS_ROADS", False):
+        m.road((X0 + 20, cy), (cx, cy), Z, key=path)
+        m.road((cx, cy), (X0 + SIZE - 20, cy), Z, key=path)
+        m.road((cx, Y0 + 90), (cx, ty), Z, key=path)
+
+    # a lake for fishing (east); a land module makes the floor's own water
+    if not land:
+        lx, ly = X0 + SIZE - 70, Y0 + 120
+        m.fill(lx, ly, 26, 14, Z, "water")
+        m.points[P + "lake"] = (lx - 1, ly + 7, Z)
+
+    grounds = []
+    if hk.get("grounds"):
+        grounds = hk["grounds"].build(ctx)
+    elif has_plan(n):                                      # R13b/S6: the floor's real hunting grounds (maps/floor<n>_plan.py)
+        grounds = _planned_grounds(m, n, X0, Y0, Z, path, scatter=not land)
+    ctx["grounds"] = grounds
+    # camps (placeholder; floors 3-10 until each gets its own plan)
+    camps = [] if grounds else [(X0 + 20, Y0 + 150), (X0 + 70, Y0 + 210), (X0 + SIZE - 80, Y0 + 200), (X0 + SIZE - 70, Y0 + 40),
+             (X0 + 160, Y0 + 130), (X0 + 40, Y0 + 90)]
+    for i, (sx, sy) in enumerate(camps):
+        m.scatter(sx, sy, 40, 35, Z, "bush" if base != "snow" else "boulder", 0.04)
+        mons = spec["camp"]
+        for j in range(3):
+            mon = mons[(i + j) % len(mons)]
+            px, py = sx + rng.randint(5, 34), sy + rng.randint(5, 29)
+            for a in (-1, 0, 1):
+                for b in (-1, 0, 1):
+                    m.clear_items(px + a, py + b, Z)
+            m.monsters.append((mon, (px, py, Z), 3, 4, 60))
+        if i in (1, 3):
+            m.monsters.append((spec["elite"], (sx + 20, sy + 17, Z), 2, 1, 300))
+        m.points[P + f"camp{i + 1}"] = (sx + 20, sy + 17, Z)
+
+    # the apex, the Pass, the labyrinth and the boss room; their zones are set below, in the old order
+    ctx["zones"] = []
+    if hk.get("tower"):
+        hk["tower"].build(ctx)
+    else:
+        _tower_box(m, ctx, cx)
+    if land:                                               # relief, water, landmarks, once everything else stands
+        land.build(ctx)
+
+    # secrets: 12 trigger tiles spread over the camps and wilds
+    spots = [(X0 + 15 + (k * 23) % 260, Y0 + 100 + (k * 37) % 150) for k in range(40)]
+    placed = 0
+    for (sx, sy) in spots:
+        if placed == 12:
+            break
+        p = (sx, sy, Z)
+        in_ground = any(gx - 2 <= sx < gx + gw + 2 and gy - 2 <= sy < gy + gh + 2 for gx, gy, gw, gh in grounds)
+        if in_ground or p in m.road_tiles or (land and not land.secret_spot_ok(ctx, p)):
+            continue
+        if p in m.ground and m.ground[p] not in (4597, 4609) and not m.house.get(p) and not (tx <= sx < tx + tw and ty <= sy < ty + th):
+            m.clear_items(*p)
+            placed += 1
+            m.points[P + f"secret_{placed}"] = p
+
+    # zones
+    m.zone("open", X0, Y0, SIZE, SIZE)
+    m.zone("guarded", tx - 40, ty - 40, tw + 80, th + 60, Z)
+    for zn in ctx["zones"]:
+        m.zone(*zn)
+    m.zone("town", tx, ty, tw, th, Z)
+    if land:
+        land.finish(ctx)
+
+
+def has_plan(n):
+    import importlib.util
+    return importlib.util.find_spec(f"floor{n}_plan") is not None
+
+
+def _planned_grounds(m, n, X0, Y0, Z, path, scatter=True):
+    """A floor's walled hunting grounds (maps/floor<n>_plan.py), their party caves, the road spurs to their gates and
+    the open land between. Returns the grounds' rectangles (world coordinates) so nothing else is placed on them."""
+    import importlib
+    import wilds
+    plan = importlib.import_module(f"floor{n}_plan")
+    CAMPS, SPURS = plan.CAMPS, plan.SPURS
+    rects = []
+    for c in CAMPS:
+        L = wilds.build(m, c)
+        if c.get("den"):
+            wilds.cave(m, L)
+        rects.append((X0 + c["x"], Y0 + c["y"], c["w"], c["h"]))
+        pts = [(X0 + x, Y0 + y) for x, y in SPURS[c["id"]]]
+        for a, b in zip(pts, pts[1:]):
+            m.road(a, b, Z, key=path, wind=False)
+
+    def busy(x, y):
+        if (x, y, Z) in m.road_tiles:
+            return True
+        return any(gx - 2 <= x < gx + gw + 2 and gy - 2 <= y < gy + gh + 2 for gx, gy, gw, gh in rects)
+    if not scatter:                                        # a land module dresses the open land itself
+        return rects
+    # the highland between the grounds: copses and stones, never on a road or against a ground's wall
+    m.scatter(X0 + 4, Y0 + 4, 292, 200, Z, "tree", 0.025, avoid=lambda x, y: busy(x, y) or any(
+        (x + a, y + b, Z) in m.road_tiles for a in (-1, 0, 1) for b in (-1, 0, 1)))
+    m.scatter(X0 + 4, Y0 + 4, 292, 200, Z, "bush", 0.015, avoid=lambda x, y: busy(x, y) or any(
+        (x + a, y + b, Z) in m.road_tiles for a in (-1, 0, 1) for b in (-1, 0, 1)))
+    return rects
+
+
+def _base(m, X0, Y0, Z, base, accent, rng):
+    """The placeholder land: one ground, accent patches, a tree border."""
     m.fill(X0, Y0, SIZE, SIZE, Z, base)
     for _ in range(25):                                    # accent patches: ragged blobs, never hard-edged squares
         ax, ay = X0 + rng.randint(15, SIZE - 15), Y0 + rng.randint(15, SIZE - 15)
@@ -39,7 +203,9 @@ def build(m, n):
             if x < X0 + 3 or y < Y0 + 3 or x >= X0 + SIZE - 3 or y >= Y0 + SIZE - 3:
                 m.put(x, y, Z, m.pick("tree"))
 
-    # town (south centre)
+
+def _town_box(m, n, spec, X0, Y0, Z, P, town_id):
+    """The placeholder town (south centre): a cobbled box with a wall, temple, depot, shops and houses."""
     tw, th = 90, 70
     tx, ty = X0 + (SIZE - tw) // 2, Y0 + SIZE - th - 20
     m.fill(tx, ty, tw, th, Z, "cobble")
@@ -83,37 +249,13 @@ def build(m, n):
         hx, hy = tx + 8 + (i % 3) * 24, ty + 44 + (i // 3) * 12
         m.house_building(hid0 + i, f"{spec['town']} House {i + 1}", hx, hy, 9, 8, Z, town=town_id, rent=2000 * n + 500 * i, door_side="n")
 
-    # roads
-    cx, cy = tx + tw // 2, ty + th // 2
-    m.road((X0 + 20, cy), (cx, cy), Z, key=path)
-    m.road((cx, cy), (X0 + SIZE - 20, cy), Z, key=path)
-    m.road((cx, Y0 + 90), (cx, ty), Z, key=path)
+    return tx, ty, tw, th
 
-    # a lake for fishing (east)
-    lx, ly = X0 + SIZE - 70, Y0 + 120
-    m.fill(lx, ly, 26, 14, Z, "water")
-    m.points[P + "lake"] = (lx - 1, ly + 7, Z)
 
-    grounds = []
-    if has_plan(n):                                        # R13b/S6: the floor's real hunting grounds (maps/floor<n>_plan.py)
-        grounds = _planned_grounds(m, n, X0, Y0, Z, path)
-    # camps (placeholder; floors 3-10 until each gets its own plan)
-    camps = [] if grounds else [(X0 + 20, Y0 + 150), (X0 + 70, Y0 + 210), (X0 + SIZE - 80, Y0 + 200), (X0 + SIZE - 70, Y0 + 40),
-             (X0 + 160, Y0 + 130), (X0 + 40, Y0 + 90)]
-    for i, (sx, sy) in enumerate(camps):
-        m.scatter(sx, sy, 40, 35, Z, "bush" if base != "snow" else "boulder", 0.04)
-        mons = spec["camp"]
-        for j in range(3):
-            mon = mons[(i + j) % len(mons)]
-            px, py = sx + rng.randint(5, 34), sy + rng.randint(5, 29)
-            for a in (-1, 0, 1):
-                for b in (-1, 0, 1):
-                    m.clear_items(px + a, py + b, Z)
-            m.monsters.append((mon, (px, py, Z), 3, 4, 60))
-        if i in (1, 3):
-            m.monsters.append((spec["elite"], (sx + 20, sy + 17, Z), 2, 1, 300))
-        m.points[P + f"camp{i + 1}"] = (sx + 20, sy + 17, Z)
-
+def _tower_box(m, ctx, cx):
+    """The placeholder tower part: the apex spawn (north-west) with a cave below, the Pass, a three-level maze and the
+    boss room. Its zones go to ctx["zones"] (set after "guarded", in the order they always were)."""
+    n, spec, X0, Y0, Z, P = ctx["n"], ctx["spec"], ctx["X0"], ctx["Y0"], ctx["Z"], ctx["P"]
     # apex spawn (north-west) + cave below
     ax, ay = X0 + 20, Y0 + 20
     m.fill(ax, ay, 40, 40, Z, "stonefloor")
@@ -193,63 +335,5 @@ def build(m, n):
         tf = (ax + 30, ay + 30, 8)
         m.clear_items(*tf)
         m.points["twin_fang_trial"] = tf
-
-    # secrets: 12 trigger tiles spread over the camps and wilds
-    spots = [(X0 + 15 + (k * 23) % 260, Y0 + 100 + (k * 37) % 150) for k in range(40)]
-    placed = 0
-    for (sx, sy) in spots:
-        if placed == 12:
-            break
-        p = (sx, sy, Z)
-        in_ground = any(gx - 2 <= sx < gx + gw + 2 and gy - 2 <= sy < gy + gh + 2 for gx, gy, gw, gh in grounds)
-        if in_ground or p in m.road_tiles:
-            continue
-        if p in m.ground and m.ground[p] not in (4597, 4609) and not m.house.get(p) and not (tx <= sx < tx + tw and ty <= sy < ty + th):
-            m.clear_items(*p)
-            placed += 1
-            m.points[P + f"secret_{placed}"] = p
-
-    # zones
-    m.zone("open", X0, Y0, SIZE, SIZE)
-    m.zone("guarded", tx - 40, ty - 40, tw + 80, th + 60, Z)
-    m.zone("contested", ax - 5, ay - 5, 50, 50, Z)
-    m.zone("deadzone", ax + 10, ay + 10, 20, 20, Z)
-    m.zone("deadzone", ax, ay, 40, 40, 8)
-    m.zone("bossroom", px, py, 24, 20, Z)
-    m.zone("bossroom", bx, by, 30, 24, bz)
-    m.zone("town", tx, ty, tw, th, Z)
-
-
-def has_plan(n):
-    import importlib.util
-    return importlib.util.find_spec(f"floor{n}_plan") is not None
-
-
-def _planned_grounds(m, n, X0, Y0, Z, path):
-    """A floor's walled hunting grounds (maps/floor<n>_plan.py), their party caves, the road spurs to their gates and
-    the open land between. Returns the grounds' rectangles (world coordinates) so nothing else is placed on them."""
-    import importlib
-    import wilds
-    plan = importlib.import_module(f"floor{n}_plan")
-    CAMPS, SPURS = plan.CAMPS, plan.SPURS
-    rects = []
-    for c in CAMPS:
-        L = wilds.build(m, c)
-        if c.get("den"):
-            wilds.cave(m, L)
-        rects.append((X0 + c["x"], Y0 + c["y"], c["w"], c["h"]))
-        pts = [(X0 + x, Y0 + y) for x, y in SPURS[c["id"]]]
-        for a, b in zip(pts, pts[1:]):
-            m.road(a, b, Z, key=path, wind=False)
-
-    def busy(x, y):
-        if (x, y, Z) in m.road_tiles:
-            return True
-        return any(gx - 2 <= x < gx + gw + 2 and gy - 2 <= y < gy + gh + 2 for gx, gy, gw, gh in rects)
-    # the highland between the grounds: copses and stones, never on a road or against a ground's wall
-    m.scatter(X0 + 4, Y0 + 4, 292, 200, Z, "tree", 0.025, avoid=lambda x, y: busy(x, y) or any(
-        (x + a, y + b, Z) in m.road_tiles for a in (-1, 0, 1) for b in (-1, 0, 1)))
-    m.scatter(X0 + 4, Y0 + 4, 292, 200, Z, "bush", 0.015, avoid=lambda x, y: busy(x, y) or any(
-        (x + a, y + b, Z) in m.road_tiles for a in (-1, 0, 1) for b in (-1, 0, 1)))
-    return rects
-
+    ctx["zones"] += [("contested", ax - 5, ay - 5, 50, 50, Z), ("deadzone", ax + 10, ay + 10, 20, 20, Z),
+                     ("deadzone", ax, ay, 40, 40, 8), ("bossroom", px, py, 24, 20, Z), ("bossroom", bx, by, 30, 24, bz)]
