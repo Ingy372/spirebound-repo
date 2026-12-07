@@ -12,12 +12,14 @@ import math
 import random
 
 import dungeon as DG
+from wilds import REEDS
+import scenery as S
 
 FEATURES = {
     "reed_marsh": "pool", "boar_meadow": "wallow", "wasp_fields": "hive", "wolf_copse": "den", "burrow_hills": "nest",
     "shard_fields": "grotto", "thornsnap_hollow": "shaft", "bandit_road": "store", "old_quarry": "camp",
-    "smugglers_ridge": "store", "fallen_bastion": "crypt", "starter_west": "pool", "starter_east": "shaft",
-    "starter_south": "den",
+    "smugglers_ridge": "counting", "fallen_bastion": "crypt", "starter_west": "midden", "starter_east": "spring",
+    "starter_south": "roots",            # second look (2026-12-07): no two caves share a feature any more
 }
 FEATURE_WORDS = {
     "pool": "A still pool in the dark; something has worn a path round its edge.",
@@ -30,6 +32,10 @@ FEATURE_WORDS = {
     "store": "Somebody's store: crates stacked against the wall, a lantern long gone out.",
     "camp": "The miners' last camp: a cart, their tools, their cold fire.",
     "crypt": "A crypt of the old fort, its niches broken open.",
+    "midden": "The warren's midden: everything the rats ever dragged down here, and what they left of it.",
+    "spring": "A spring wells up through the floor, cold and clear. Reeds grow round it in the dark.",
+    "roots": "The roots of the glade's great trees break through the roof here, thick as a man.",
+    "counting": "The smugglers' counting room: a table, a ledger with the pages torn out, a strongbox prised open.",
 }
 
 
@@ -136,13 +142,45 @@ def dress_feature(m, kind, spot, z, cells, dark, avoid):
         if kind == "wallow":
             for x, y in room[::5]:
                 put(x, y, rng.choice(DG.BONES))
-    elif kind in ("hive", "nest", "den"):
+    elif kind == "hive":                                   # old comb on the walls: webs and wax, no bones
         for x, y in room:
-            if rng.random() < 0.35:
+            if rng.random() < 0.3:
+                put(x, y, rng.choice(DG.COBWEBS))
+        put(fx, fy, 5497)
+    elif kind == "nest":                                   # torn roots and bedding, dug deep
+        for x, y in room:
+            if rng.random() < 0.4:
                 put(x, y, rng.choice([5484, 5485, 5486, 5487, 5488, 5489, 5490]))
         put(fx, fy, 5497); put(fx + 2, fy, 5498)
-        for x, y in room[::4]:
-            put(x, y, rng.choice(DG.BONES))
+        for x, y in room[1::6]:
+            put(x, y, rng.choice(S.TREES_DEAD))
+    elif kind == "den":                                    # bones everywhere, gnawed clean
+        for x, y in room:
+            if rng.random() < 0.4:
+                put(x, y, rng.choice(DG.BONES))
+        put(fx, fy, 5498)
+    elif kind == "midden":
+        for x, y in room:
+            if rng.random() < 0.45:
+                put(x, y, rng.choice(DG.DEBRIS + DG.BONES + [2905, 117]))
+    elif kind == "spring":
+        m.ground[(fx, fy, z)] = m.pick("water")
+        m.items.pop((fx, fy, z), None)
+        for a_, b_ in ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (1, 1)):
+            put(fx + a_, fy + b_, rng.choice(REEDS))
+        for x, y in room[::5]:
+            put(x, y, rng.choice(S.STONES))
+    elif kind == "roots":
+        for x, y in room:
+            if rng.random() < 0.18 and all((x + a, y + b) in cells for a in (-1, 0, 1) for b in (-1, 0, 1)):
+                put(x, y, rng.choice(S.TREES_DEAD))
+            elif rng.random() < 0.25:
+                put(x, y, 3737)
+    elif kind == "counting":
+        put(fx, fy, 2315); put(fx, fy + 1, 2364); put(fx + 2, fy, 2472)
+        put(fx - 1, fy, 2912)
+        for x, y in room[::6]:
+            put(x, y, rng.choice([2519, 117, 118]))
     elif kind == "grotto":
         for x, y in room:
             if rng.random() < 0.25 and all((x + a, y + b) in cells for a in (-1, 0, 1) for b in (-1, 0, 1)):
@@ -270,7 +308,16 @@ PENDING = []
 
 def vary(c, d, z, lv, named, cells, inner, origin):
     if not lv.get("party"):                           # only the party caves were the ring; the hunting levels keep
-        return cells                                  # their plans (their monster pull is tuned: tools/hunt_check.py)
+        # their plans (their monster pull is tuned: tools/hunt_check.py), but their deepest quiet clearing gets the
+        # ground's feature, dressed in place (second look, 2026-12-07), once per ground
+        if c["id"] in FEATURES and not any(f["id"] == c["id"] for f in PENDING) and                 not any(lv2.get("party") for lv2 in d["levels"].values()):
+            order = ["calm", "middle", "deep", "nest"]
+            rests = [(order.index(band) if band in order else 0, r, n) for n, x, y, r, band, route, content in lv["clearings"]
+                     if content == "rest" and r >= 3 and n in named]
+            if rests:
+                _o, _r, n = max(rests)
+                PENDING.append(dict(id=c["id"], z=z, spot=named[n], kind=FEATURES[c["id"]]))
+        return cells
     rng = random.Random(sum(map(ord, c["id"])) * 101 + z * 7)
     # the plan's passages were as wide as its chambers (a fat ring): keep the chambers, dig the passages again narrower
     radius = {name: r for (name, x, y, r, band, route, content) in lv["clearings"]}
