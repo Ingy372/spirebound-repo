@@ -828,6 +828,16 @@ end
 
 -- (night run) close the Journal and task windows a command opened, as a player closes them: { "do": "closeui" }
 function handlers.closeui()
+    -- read what the window shows first, as a player reads the Upgrade tab before closing it (NR8 proof tier: the
+    -- weapon's tier and the shards carried are only in the window, never in a chat line)
+    local win = g_ui.getRootWidget():recursiveGetChildById('spireJournal')
+    local body = win and win:recursiveGetChildById('body')
+    if body then
+        for _, l in ipairs(body:getChildren()) do
+            local s = l.getText and l:getText() or ''
+            if s ~= '' then remember('window: ' .. s); log('window: ' .. s) end
+        end
+    end
     local m = modules.game_spirebound
     if m then
         if m.hideJournal then pcall(m.hideJournal) end

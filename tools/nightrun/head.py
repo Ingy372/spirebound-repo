@@ -29,6 +29,10 @@ CLASSES = {"vanguard": "Vanguard", "ranger": "Ranger", "arcanist": "Arcanist", "
 COINS = {3031: 1, 3035: 100, 3043: 10000}
 HP_POTIONS, MANA_POTIONS = (266, 236, 239), (268, 237, 238)
 ARROWS = (3447, 3446, 3448)
+# tier costs as Weaponsmith Garrick and the Upgrade window state them (lib/spirebound/gear_data.lua, Floor 1)
+SHARDS_PER_TIER = 3
+TIER_GRADE = {1: "rough", 2: "rough", 3: "cut", 4: "cut", 5: "flawless"}
+TIER_GOLD = {1: 500, 2: 1000, 3: 2000, 4: 3500, 5: 6000}
 COUNTERS = ("died", "kills", "potions", "manaPots")
 FOOD_IDS = {3577, 3578, 3582, 3585, 3586, 3587, 3588, 3589, 3590, 3591, 3592, 3593, 3595, 3600, 3601, 3606, 3607, 3725}
 # never sold, so they do not make the bag "full": coins, potions, empty flasks, arrows, spears, rope, shovel, rod, torch
@@ -272,6 +276,7 @@ class Tester:
     # ------------------------------------------------------------------ town errands
     def read_upgrade(self):
         st = self.play([{"do": "say", "text": "!upgrade"}, {"do": "wait", "seconds": 2}, {"do": "closeui"}], "!upgrade")
+        self.upgrade_window = list(self.messages(st))
         lines = [m for m in self.messages(st) if m.startswith(("Next", "Reach level", "Floor 1 is done"))]
         self.last_upgrade_check = time.time()
         if lines:
@@ -342,6 +347,7 @@ class Tester:
                 # so it also asks every window for the supplies it still needs, as a player buys where it sees them
                 self.play([{"do": "trade", "sell": ["*"], "buy": self.wants(coins(self.st) + getattr(self, "funds", 0))},
                            {"do": "wait", "seconds": 1}], f"sell at {seller}")
+        self.sell_upstairs()
         bank_name, bank = nearest_npc("Banker", self.st and here(self.st))
         funds = coins(self.st)
         if bank:
@@ -381,6 +387,46 @@ class Tester:
         end = self.st
         self.wd.town_trip(self, start_gold, funds, end)
 
+    def sell_upstairs(self):
+        """Trader Osric buys the creature loot (rat tails, slime, herbs...) no shop downstairs takes. He stands on The
+        Hearth's upper floor (the sign there: "Trader Osric buys your loot"); up the west stairs, sell, back down.
+        (NR8 proof sell_bank, 2026-12-07: without him the bag filled with loot nobody else buys.)"""
+        st = self.st
+        if not st or not any(i not in KEEP_IDS for i, _ in st.get("bagIds", [])):
+            return
+        w = wp()
+        trader, stairs = w.get("hearth_trader"), w.get("stairs_hearth_up_west")
+        if not trader or not stairs:
+            return
+        self.play(PP.segment_steps("up", stairs, here(st)), "up to The Hearth's bank floor")
+        if self.st.get("z") != stairs[2] - 1:
+            self.wd.trouble(self, "stuck", f"could not climb The Hearth's west stairs at {stairs} to Trader Osric")
+            return
+        steps = PP.walk_steps(here(self.st), tuple(trader), fight=False)
+        for s_ in steps:
+            s_["near"], s_["npc"] = [1222, 1284, 6], "Trader Osric"
+        self.play(steps, "to Trader Osric")
+        self.play([{"do": "trade", "sell": ["*"]}, {"do": "wait", "seconds": 1}], "sell at Trader Osric")
+        self.play(PP.segment_steps("down", stairs, here(self.st)), "down from The Hearth's bank floor")
+
+    def tier_ready(self):
+        """What the Upgrade window (!upgrade) shows a player: the weapon's tier and the shards carried. A tier is ready
+        when the shards for it are in the bag, whatever the Next line puts first (NR8 proof tier: a quest step came
+        first and the tier was never taken; NF6 is the game side)."""
+        text = chr(10).join(getattr(self, "upgrade_window", []))
+        m, s = re.search(r"tier (\d)/(\d)", text), re.search(r"SHARDS\s+rough (\d+), cut (\d+), flawless (\d+)", text)
+        if not m or not s or "WEAPON  none" in text or "WEAPON  lost" in text:
+            return None
+        tier, top = int(m.group(1)), int(m.group(2))
+        if tier >= top:
+            return None
+        grade = TIER_GRADE[tier + 1]
+        have = {"rough": int(s.group(1)), "cut": int(s.group(2)), "flawless": int(s.group(3))}[grade]
+        gold = TIER_GOLD[tier + 1]
+        if have >= SHARDS_PER_TIER and coins(self.st) + getattr(self, "funds", 0) >= gold:
+            return tier + 1
+        return None
+
     def upgrade_errand(self):
         """Do what the "Next upgrade" line says, when it can be done now."""
         line = self.upgrade_line.lower()
@@ -396,14 +442,16 @@ class Tester:
                 self.milestones.setdefault("level 10 weapon", round(self.played))
             return True
         m = re.search(r"take (\d+) (.+?) and (\d+) gold to weaponsmith garrick: tier (\d+)", line)
-        if m and tries.get(f"tier{m.group(4)}", 0) < 3:
-            tries[f"tier{m.group(4)}"] = tries.get(f"tier{m.group(4)}", 0) + 1
-            said = self.converse("Weaponsmith Garrick", ["tier", "upgrade", "yes", "temper"], first=["tier"])
+        ready = int(m.group(4)) if m else self.tier_ready()
+        if ready and tries.get(f"tier{ready}", 0) < 3:
+            tries[f"tier{ready}"] = tries.get(f"tier{ready}", 0) + 1
+            said = self.converse("Weaponsmith Garrick", ["tier", "upgrade", "yes", "temper"], first=["upgrade"])
             self.read_upgrade()
-            if f"tier {m.group(4)}" in self.upgrade_line.lower() and "take" in self.upgrade_line.lower():
-                self.wd.trouble(self, "refused", f"Weaponsmith Garrick did not make tier {m.group(4)}: " + " | ".join(said[-3:]))
+            text = chr(10).join(getattr(self, "upgrade_window", []))
+            if re.search(rf"tier {ready}/\d", text):
+                self.milestones.setdefault(f"tier {ready}", round(self.played))
             else:
-                self.milestones.setdefault(f"tier {m.group(4)}", round(self.played))
+                self.wd.trouble(self, "refused", f"Weaponsmith Garrick did not make tier {ready}: " + " | ".join(said[-3:]))
             return True
         for npc in ("Hunter Brannoch", "Captain Dorrow", "Miller Agna", "Fisher Corwin"):
             key = f"quest {npc} {line[:40]}"
