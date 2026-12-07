@@ -1,0 +1,222 @@
+# The night run: self-playing playtesters (2026-12-06)
+
+Status: asked for and approved in outline by Jay, 2026-12-06. The details are Claude's calls (section 12, Q136).
+Roadmap Step 4g, tasks PT1 to PT5.
+
+## 1. What Jay asked for
+
+- "im not satisfied with the play test system we have. i need to to upgraded so its closer to a real play tester."
+- "if its going to cost something extra im not interested."
+- "your play tests just take so long ... 5-6 hours passed and the amount of progress was not equal to the amount of
+  usage that was burned."
+- "make sure it uses and tests all systems the game has. make sure it uses the best appropriate spell, it heals,
+  sells, uses potions and items available, gets better weapons when available. every factor that would effect xp per
+  hour and how quickly a player could complete the first floor needs to be built into it."
+- "check my computer and see if it could handle 4 clients running at once with no lag. if so, we will plan on it
+  running all 4 classes every few nights."
+
+## 2. Why the old playtests were slow
+
+In `tools/claude_play.py` and `tools/grok_tester.py` an AI chooses every single move from a screenshot. A player makes
+thousands of moves an hour; thinking about each one is slow and burns usage the whole time. A better model does not
+fix that. The fix is to take the AI out of the playing and keep it for the reading.
+
+## 3. The idea in one paragraph
+
+Four test characters, one per class, play Floor 1 from a brand-new character to the Axe-Lord in four real game
+clients, at real speed, through the real path, steered by plain rules with **no AI and no cost while they play**. A
+watchdog writes down every sign of trouble with a picture. In the morning there is one short report. A Claude session
+reads that report once (minutes of usage) and fixes what it found. Jay can also read the top of it himself.
+
+## 4. Goals, non-goals, anti-goals
+
+**Goals**
+- Play the way a competent player would, using everything the game gives a player.
+- Measure the real pace: experience and gold per hour by level and ground, and hours to finish Floor 1, per class.
+- Touch every system a player can touch on Floor 1, and say plainly which ones it could not reach.
+- Find where a player gets stuck, dies unfairly, is refused, or is left with no next step.
+- Cost nothing extra and use almost none of Jay's plan.
+
+**Non-goals**
+- Judging fun, looks or feel. That stays with Jay and the friends test.
+- Replacing the 15-minute hand-played check of a brand-new feature.
+- Load testing (that is `tools/loadtest.py`).
+- Floors 2 and up, until Jay opens them.
+
+**Anti-goals** (it has failed if any is true)
+- An AI model is called while the characters play.
+- The testers use anything a player cannot: GM commands, `/pilot` shortcuts, teleports, server-side knowledge of
+  secrets, or damage and loot numbers read from the server.
+- A run changes the live world: its economy, its records, the Arbiter's ledger, a first clear or a floor unlock.
+- The report says "all good" when the tester simply did not try something.
+- Jay has to do anything technical to run it or read it.
+
+## 5. Approaches considered
+
+- **A. An AI picks every move** (what we have). Closest to a confused newcomer, but hours of usage for minutes of
+  play. Rejected by Jay's cost and time limits.
+- **B. Bots without a client** (`tools/loadbot.py` with the server doing the hunting). Fast and hundreds at once, but
+  they never see the client, the windows, the hotkeys or the walking, and the server-side brain knows things a
+  player does not. Good for load, wrong for a playtest.
+- **C. Rule-driven testers in the real client, AI only reads the report (chosen).** Real path, real speed, no cost.
+  Its weakness: rules do not get confused the way people do. Section 8 turns that weakness into a signal.
+
+## 6. How a tester is built
+
+Two parts, both plain code. Most of the hands already exist in `client/modules/game_autopilot` (hunt, heal, cast,
+trade, npc, party, pickup, equip, useitem) and `tools/party_play.py` (hunting laps and town trips).
+
+### 6.1 The hands (in the client, many times a second)
+
+- **Attack choice.** Before each cast it scores every spell and sword skill the character really has (read from the
+  client's own spell list and action bar, never from the server) by expected damage for the monsters in reach, its
+  mana cost and its cooldown, and uses the best one: area spells when three or more are close, single-target
+  otherwise, the strong cooldown when a tough monster appears. Sword-skill combos are finished inside their window.
+- **Staying alive.** Heals itself with the best healing spell it has, then potions, by health thresholds that depend
+  on the class; drinks mana potions to keep casting; eats and uses the food and cooked meals it carries; backs off
+  from a fight it is losing and from more monsters than its class can hold; in a party the Mystic heals others and
+  the Vanguard holds the monsters.
+- **Looting and carrying.** Opens every corpse, takes what is worth carrying by value for its weight, watches its
+  carrying limit, and uses what it finds if it is better (a better weapon, armour, a shield, ammunition).
+- **Every item the game hands it.** Runes, ammunition and quivers, tools (rope, shovel, fishing rod), Waycrystals,
+  keys, treasure maps, quest items.
+
+### 6.2 The head (outside the client, once every few minutes)
+
+A planner in Python decides what a sensible player would do next and hands the client its next errand. In order:
+1. **Stay supplied.** Low on potions, ammunition or food, or bag nearly full: go to town, sell the loot to the right
+   buyer, put the coins in the bank (coins in the backpack are at risk, Q76), buy supplies sized to the next trip.
+2. **Take the upgrade that is ready.** Whatever the "Next upgrade" window says is available now: the level 10 quest
+   weapon, the temper quest, a tier at the Weaponsmith when it has the shards and gold, an armour piece, and, once
+   built, a finer weapon found or refined (weapon qualities) with retune.
+3. **Do the quest step that is ready.** The First Climb story, then side quests and tasks that fit its level and its
+   current ground, read from the quest log and the Journal.
+4. **Hunt the best ground for its level.** Chosen as a player would: the hunting guide and the grounds' posted
+   levels, corrected by its own measured experience per hour and deaths there. It tries each fitting ground at least
+   once so every ground gets measured.
+5. **Use the side systems on a timetable** so every one of them is exercised (section 7).
+
+### 6.3 Solo and together
+
+Each tester plays alone on the solo grounds. For what the design says needs a group (the group grounds, the Stair
+Key, the Gate Hound, the labyrinth and the Axe-Lord) the four form a real party through the party window, at the
+levels the design expects. All four are named "Pilot ..." so they can never open a floor or take a first clear.
+
+### 6.4 What it may know (the fairness rule)
+
+Only what a player can know: what is on its screen, its quest log, the Journal, the "Next upgrade" window, what NPCs
+say, and the public wiki. It may use the map it has already walked and the roads; it may not walk straight to a place
+nothing in the game has told it about. Secrets are found only by solving the riddle hints, which rules cannot do, so
+secrets are listed honestly as "not tested by the night run".
+
+## 7. Using every system
+
+The builder writes `tools/nightrun/coverage.json`: one line for **every** file in
+`server/data-spirebound/lib/spirebound/` and every NPC, saying either what the tester does with it and how it knows
+it worked, or why a player bot cannot test it. A self-test fails when a new system has no line, so the list cannot
+fall behind the game. The report prints it as three columns: used and worked, used and failed, not reached.
+
+At least these must be played through the real path, per class:
+- Arrival Yard gates, the Registrar, class choice, the starter letter and kit.
+- Spells and sword skills as they unlock; the action bar and hotkeys the client offers.
+- The First Climb, side quests, tasks, daily and weekly rewards, the Journal, the Chronicle.
+- Every shop and service NPC it needs: sell, buy, bank, depot, the Weaponsmith (tiers, retune, refine, salvage).
+- Shards, tiers, familiarity, the boss awakening, weapon qualities once built.
+- Cooking and fishing (a set stretch each, then use what was made), Waycrystals, ground features, Town Works,
+  chests and treasure maps it comes across.
+- Bounties (the board's and the Arbiter's), the Arbiter's favour on empty grounds, world events that happen while
+  it plays, `!ledger`, one `!petition`, the roll call for hidden bots (answered like a player would).
+- Party forming, sharing, healing each other.
+- Death: dying where a player would, the walk back, what was lost.
+- Buying the first house it can afford, with a bed and one placed item.
+- The Underkeep and the Oathroom when its level allows; the Stair Key, the Gate Hound, the labyrinth, the Axe-Lord.
+- New-player protection and `!pvp`: one tester tries to hit another at the levels where it should and should not work.
+
+## 8. The watchdog: what counts as trouble
+
+Written the moment it happens, with a screenshot, the place and the last minute of chat:
+- stuck (no movement toward the errand for 60 seconds), or walked in a circle;
+- a death, with what did it and whether the tester had played it right;
+- an NPC that did not answer, a door or gate that refused, an item that could not be used;
+- **no next step:** the quest log, Journal and "Next upgrade" window together offer nothing to do. This is the
+  stand-in for a confused newcomer;
+- no experience or gold gained for 10 minutes while hunting;
+- a ground that is too easy (no potion used in 20 minutes) or deadly (two deaths in 20 minutes);
+- supplies that cost more than the hunt earned;
+- a best spell that is never the best choice, or a spell or skill never worth casting (a balance signal);
+- client trouble: a crash, a frozen window, frames per second under 20, a server "lag" line;
+- any new error in the server log during the run.
+
+Server truth (kills, gold, level-ups, deaths) is read afterwards from the database and the log to confirm what the
+client saw, as `tools/party_play.py` already does. It is never used to steer the tester.
+
+## 9. The report
+
+`docs/playtests/night/<date>.md`, one page first, details after:
+1. **For Jay, in plain English:** how far each class got, hours played, and the three worst problems.
+2. **Pace table:** per class and level band, experience and gold per hour, hours to each milestone (level 10 weapon,
+   level 15, 20, 25, the Gate Hound, the Axe-Lord), beside the targets in `tools/balance.py` (Floor 1: about 12
+   hours). Anything more than 20% off is flagged.
+3. **Class comparison:** which class is fastest and slowest, and why (deaths, supply cost, spell use).
+4. **Trouble list, ranked,** each with its picture and where it happened.
+5. **Coverage** (section 7).
+6. **Against last time:** fixed, still broken, new. The tool keeps its own history, so it remembers.
+
+`PLAYTEST_AUTO.md` in the repo root holds the latest summary and the open trouble list. Claude's sessions read it
+after `PLAYTEST.md` (a new line in `CLAUDE.md` rule 1), treat it as evidence to check, and turn real problems into
+fixes or roadmap tasks. No AI writes the report: it is built from the records.
+
+## 10. Where and when it runs
+
+- **Where:** on a separate test copy of the server on Jay's PC (`/root/sbtest`, its own ports and database, built
+  from the current code and wiped at the start of each fresh climb). The live world, its economy and the Arbiter's
+  records are never touched. The test copy runs the Arbiter too, so its events are played.
+- **Jay's PC can do it.** Measured 2026-12-06: Ryzen 7 9700X (8 cores, 16 threads), 31 GB memory with 12 GB free,
+  RTX 5070. One running client used about 1.3 threads, 500 MB of memory and 7% of the graphics card. Four clients:
+  about a third of the processor, 2 GB of memory. The builder must still prove it with four at once: 30 frames a
+  second or better in every client for an hour, capped at 30 to keep the PC cool and quiet.
+- **When (Claude's call):** every third night, 23:00 to 07:00, started by Windows' own scheduler. It does not start
+  if Jay's own client is open, and it stops at once if he opens it. A climb that is not finished by morning carries
+  on at the next run; when the Axe-Lord falls, the next run starts four fresh characters. A desktop button
+  (`windows\Run-Night-Playtest.bat`) starts one by hand, and another stops it.
+- **The PC must be on.** It is kept awake only for the hours of the run.
+- **If something breaks** (a client crashes, the test server dies), the run restarts that piece, notes it as
+  trouble, and after three failures stops and says so in the report.
+
+## 11. What it cannot do
+
+- It is a competent player by rules, not a person. It will not misread a tooltip or wander off bored.
+- It cannot solve riddles, so secrets stay untested.
+- It cannot judge art, sound, feel or fun.
+- Its pace is a steady player's pace with no breaks; real evenings are slower. The report says "hours played".
+
+## 12. Claude's calls (Jay can veto; Q136)
+
+1. Every third night, 23:00 to 07:00, never while Jay is playing.
+2. It runs on a separate test copy, not the live world.
+3. Solo on solo grounds, a party of the four for group content and bosses.
+4. The tester may only know what a player can know; secrets are left untested.
+5. Frames capped at 30 during a run.
+6. A fresh climb starts only after the last one beat the Axe-Lord (or after 6 runs without it, which is itself
+   reported as the top problem).
+
+## 13. Build order
+
+- **PT1 The hands:** best-attack choice, healing, potions, food, looting by value, equipping what is better, for all
+  four classes. Done when: each class hunts a ground at its level for an hour on the test copy with no AI, and the
+  log shows every spell and skill it owns was considered and the sensible ones used.
+- **PT2 The head:** supplies, selling, banking, upgrades from the "Next upgrade" window, quests from the log, ground
+  choice, and the fairness rule. Done when: one fresh character of each class reaches level 15 with its level 10
+  weapon and at least tier 1, by itself, through the real path.
+- **PT3 Coverage, watchdog and report:** `coverage.json` with its self-test, every trouble kind in section 8 (each
+  proven by causing it on purpose), the report and `PLAYTEST_AUTO.md` with the comparison against the last run.
+  Done when: a run with three planted problems reports all three, ranked, with pictures.
+- **PT4 Four at once and together:** four clients on the test copy for an hour at 30 frames a second, the party for
+  the group grounds, the Stair Key, the Gate Hound, the labyrinth and the Axe-Lord. Done when: four fresh testers
+  finish Floor 1 with no shortcut and the report gives hours per class.
+- **PT5 The schedule:** the scheduled task, the two desktop buttons, the "Jay is playing" check, restarts after a
+  failure, and the `CLAUDE.md` line. Done when: a scheduled run starts by itself, stops when a client is opened by
+  hand, and the next session reads its report.
+
+Anything that cannot be proven in play becomes its own open roadmap task. The older tools (`tools/autopilot.py`
+routes, `tools/claude_play.py`) stay for short targeted checks.
