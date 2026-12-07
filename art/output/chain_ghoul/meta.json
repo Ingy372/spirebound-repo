@@ -21,7 +21,8 @@
   "iron",
   "claw",
   "teeth",
-  "hair"
+  "hair",
+  "socket"
  ],
  "palette": "chain_ghoul",
  "walk_frames": 8,
@@ -54,31 +55,32 @@
  "depth_range": 3.0,
  "rules": {
   "weight": {
-   "eye": 9.0,
+   "eye": 10.0,
    "nose": 3.0,
-   "tail_tip": 2.6,
-   "tail_base": 2.6,
+   "tail_tip": 3.0,
+   "tail_base": 2.0,
    "paw_near": 2.2,
    "paw_far": 1.6,
-   "leg_near": 1.7,
-   "leg_far": 1.2,
+   "leg_near": 2.0,
+   "leg_far": 1.6,
    "ear": 2.2,
    "snout": 1.3,
-   "chain": 2.6,
+   "chain": 3.0,
    "iron": 3.0,
    "bone": 2.6,
-   "rib": 3.0,
+   "rib": 3.2,
    "claw": 3.0,
    "teeth": 3.4,
-   "hair": 2.0
+   "hair": 2.0,
+   "socket": 4.0
   },
   "thin": {
    "eye": 3,
    "tail_tip": 3,
    "tail_base": 3,
    "nose": 3,
-   "leg_near": 4,
-   "leg_far": 4,
+   "leg_near": 2,
+   "leg_far": 2,
    "paw_near": 3,
    "paw_far": 4,
    "ear": 4,
@@ -88,7 +90,8 @@
    "rib": 2,
    "claw": 2,
    "teeth": 2,
-   "hair": 2
+   "hair": 2,
+   "socket": 2
   },
   "soft": [
    [
@@ -121,7 +124,8 @@
    ],
    [
     "head",
-    "hair"
+    "hair",
+    "snout"
    ],
    [
     "chain",
@@ -132,31 +136,31 @@
   "fur": [],
   "texture": {
    "body": [
-    0.45,
-    0.25
+    0.4,
+    0.2
    ],
    "belly": [
     0.5,
     0.1
    ],
    "head": [
-    0.35,
-    0.15
+    0.3,
+    0.1
    ],
    "snout": [
     0.3,
     0.0
    ],
    "leg_near": [
-    0.35,
+    0.2,
     0.0
    ],
    "leg_far": [
-    0.25,
+    0.2,
     0.0
    ],
    "tail_base": [
-    0.0,
+    0.5,
     0.0
    ],
    "chain": [
@@ -180,7 +184,8 @@
    "ear",
    "body",
    "head",
-   "chain"
+   "chain",
+   "rib"
   ]
  },
  "ref": "look_18.png",

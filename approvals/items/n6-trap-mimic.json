@@ -1,0 +1,18 @@
+{
+  "id": "n6-trap-mimic",
+  "title": "Trap Mimic (the Underkeep's chest that bites): new look",
+  "kind": "art",
+  "date": "2026-12-07",
+  "status": "open",
+  "ask": "Approve this look for the Trap Mimic?",
+  "recommend": "Yes",
+  "old": [],
+  "new": [],
+  "pictures": [
+    "art/stylebook/pending/sheets/trap_mimic_sheet.png",
+    "art/stylebook/pending/sheets/trap_mimic_walk_all_4x.gif",
+    "art/stylebook/pending/sheets/trap_mimic_walk_S_4x.gif",
+    "art/stylebook/pending/sheets/trap_mimic_walk_E_4x.gif",
+    ".local/review/trap_mimic_round.png"
+  ]
+}

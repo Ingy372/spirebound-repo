@@ -60,6 +60,8 @@ Worked examples: `art/models/toad.py`, `wasp.py`, `snapper.py`, `thornsnap.py`.
 | Thornsnap | a decent flytrap, plain leaves | a pale midrib on each leaf, a collar of sepals behind the head, a pale lip on each jaw rim |
 | The Unfinished (round 1) | smooth lumps, a blank white dome for a head | an empty helm with one lit eye and a crooked jaw plate, flat-faceted plates with pale rims, iron rivets and cramps at the joins, armature rods, a hanging plate, a timber prop for the uncarved shin, a sinewed arm with knuckles, a dragging walk |
 | Glasswing (round 1) | a flat butterfly; then a small grey lump under big wings | an upright body of faceted segments with feather shards, a beaked owl head with lit eyes, talons, a bright leading edge and a sliding glint on every pane, a deeper breathing beat |
+| Trap Mimic (round 1) | a pale box on spider legs, the mouth hidden | the lid opened about 66 degrees so the red mouth, both rows of teeth and the tongue face the viewer; glowing knot-hole eyes on the lid; darker wood; from behind it stays a plain chest (the trap) |
+| Chain Ghoul (rounds 1-2) | a dark purple mass of round lumps; chains the same value as the body | a slim core under eight pale ribs, a spine of knobs, thin jointed limbs with knuckle joints, a skull with black sockets and the green eyes as its brightest pixels, chains as separate light cold-grey links with a highlight each, a dragging gait |
 
 ## Lessons from the money monsters (N6, 2026-12-07; the lead session's two review rounds)
 
@@ -88,3 +90,14 @@ Apply these as a self-check on the first render of every creature, BEFORE anyone
 10. **Shared ramps confuse the workbench.** Two parts with identical ramps (eye and glowing marks, two iron parts)
     are told apart only by the id pass, so `motion`'s "jumps" lines can name the wrong part. Give each part that
     matters its own ramp, or read those lines with care.
+11. **Value separates parts, not colour.** A chain, strap or limb the same darkness as the body vanishes at game
+    size. Gear meant to read goes two or more tones lighter (or darker) than what it lies on, with its own highlight.
+12. **Build gaunt things from a frame, not from lumps.** For a starved or skeletal creature, hide the round body
+    shapes and build a slim core with ribs, a spine ridge and joint knobs on thin limbs (`art/models/chain_ghoul.py`).
+13. **Chains are separate links.** A tube reads as a hose; a run of small flat ellipsoids, every other one turned a
+    quarter, with a light cold-grey ramp, reads as iron. Trailing ends follow a frame late in the walk.
+14. **Show the face from where players stand.** A mouth or face that opens upward is hidden by the camera's angle:
+    open a jaw or lid far enough that its inside faces the viewer (the Trap Mimic's lid at about 66 degrees).
+15. **Eyes are the brightest pixels on a dark creature,** set in a darker socket so they glow, not float.
+16. **Long trailing parts count toward the canvas.** A dragging chain or tail behind the body sets the north view's
+    height; keep it short enough that every direction clears the canvas edge.

@@ -94,15 +94,15 @@ PAL["trap_mimic"] = {
 # ---------------------------------------------------------------- Chain Ghoul (the Underkeep's chained dead)
 # Grey-violet corpse skin, paler belly and jaw, ghost-green eyes, lank grey-white hair, black iron chains and bands,
 # old-bone spine knobs, teeth and claws. (Tibia's Ghoul is mud-brown and upright.)
-CORPSE = ((12, 8, 18), (196, 184, 190), (78, 66, 88))
-IRONC = ((14, 14, 20), (236, 240, 250), (96, 100, 114))
+CORPSE = ((8, 6, 14), (238, 230, 228), (112, 98, 122))       # lit side two steps lighter, deep shadow
+IRONC = ((30, 34, 44), (248, 252, 255), (134, 142, 160))     # cold light iron: each link catches light
 PAL["chain_ghoul"] = {
     "body": ramp(*CORPSE), "head": ramp(*CORPSE),
     "belly": ramp((50, 44, 54), (226, 220, 220), (150, 142, 150)),
     "snout": ramp((44, 38, 50), (214, 206, 206), (134, 124, 136)),
     "nose": flat((20, 14, 22)),
     "ear": ramp((50, 50, 56), (226, 226, 220), (140, 140, 140)), "hair": ramp((50, 50, 56), (226, 226, 220), (140, 140, 140)),
-    "eye": ramp((30, 110, 50), (230, 255, 210), (120, 240, 140)),
+    "eye": ramp((60, 200, 90), (246, 255, 230), (160, 255, 170)),   # the brightest thing on it
     "leg_near": ramp((24, 20, 32), (190, 182, 190), (104, 96, 112)), "leg_far": ramp((16, 14, 22), (140, 132, 142), (74, 68, 82)),
     "paw_near": ramp((30, 26, 36), (200, 194, 196), (116, 108, 122)), "paw_far": ramp((20, 18, 26), (150, 144, 150), (84, 78, 90)),
     "tail_base": ramp(*IRONC), "tail_tip": ramp(*IRONC), "chain": ramp(*IRONC),
@@ -111,6 +111,7 @@ PAL["chain_ghoul"] = {
     "rib": ramp((110, 100, 86), (240, 232, 206), (190, 180, 152)),   # ribs showing through: pale bone ridges
     "claw": ramp((70, 64, 50), (236, 226, 196), (160, 150, 120)),
     "teeth": ramp((100, 92, 70), (255, 248, 222), (214, 204, 170)),
+    "socket": flat((6, 4, 10)),                                   # black eye sockets and mouth
 }
 
 
