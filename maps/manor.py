@@ -14,7 +14,6 @@ and convenience (lib/spirebound/manor.lua has the rules).
 """
 import scenery as S
 import dungeon as DG
-from spire_foot import TAPESTRY as SF_TAPESTRY
 
 W, H, HOUSE_ID = 22, 16, 99      # house 99: clear of every other floor's numbers
 MARBLE_PILLAR, HERO_STATUE, ANGEL_STATUE = 2153, 2027, 2031
@@ -99,15 +98,13 @@ def build(m, x0, y0, z):
     P(13, 11, z, CHAIR_E)
     P(15, 11, z, CHAIR_W)
     DG.hang(m, x0, y0, W, H, z, every=3, h_item=TAPESTRY_RED, v_item=DG.LAMP_V, offset=2)
-    # HB19 (map side): the great hall's tapestries are named points, so the server can hang them in the owner's colours
-    # (scripts/spirebound/manor.lua swaps each for the same piece in the colour nearest the owner's outfit)
-    k = 0
-    for yy in range(7, H):
-        for xx in range(W):
-            p = (x0 + xx, y0 + yy, z)
-            if any(i in (TAPESTRY_RED,) + tuple(c for pair in SF_TAPESTRY.values() for c in pair) for i, _a in m.items.get(p, [])):
-                k += 1
-                m.points[f"manor_banner_{k}"] = p
+    # HB19 (map side): four banners on the great hall's north wall, either side of its two doorways, as named points
+    # (manor_banner_1..4) so the server can hang them in the owner's outfit colours (scripts/spirebound/manor.lua swaps
+    # each for the same tapestry in the colour nearest the owner's: red, blue, green or white)
+    for k, bx in enumerate((2, 6, 15, 19), 1):
+        p = (x0 + bx, y0 + 7, z)
+        m.put(*p, TAPESTRY_RED)
+        m.points[f"manor_banner_{k}"] = p
     m.stairs(x0 + 20, y0 + 3, z, floor="wood", name="spire_manor_1")
     # the first custom house set (housing design 8): the great hall's pale stone floor with the gold ring before the
     # fountain, ring chandeliers over the round tables, a hearth in the dining hall, the house plate by the front door,
