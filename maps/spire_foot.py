@@ -586,6 +586,16 @@ def private_hall(m, qx, qy, z=4):
     for qx_ in (x0 + 4, x1 - 4):
         _place(m, qx_, y1, z, BANNER, avoid)
     _hang(m, x0, y0, x1, y1, z, 3, [(TAPESTRY["blue"][0], TAPESTRY["blue"][1]), (DG.TORCH_H, DG.TORCH_V)], offset=1)
+    # second look (2026-12-07): the duelling floor was bare. What earlier challengers left on it, all walked over (the
+    # fight keeps its room), and along the side walls the arms of those who lost, racked as trophies
+    for y in range(y0 + 1, y1):
+        for x in range(x0 + 1, x1):
+            d = ((x - cx) / 10.5) ** 2 + ((y - cy) / 8.0) ** 2
+            if d <= 0.8 and x != cx and y != cy and (x, y) not in avoid and not m.items.get((x, y, z)) and rng.random() < 0.07:
+                m.put(x, y, z, rng.choice(DG.BONES + DG.DEBRIS))
+    for y in range(y0 + 3, y1 - 2, 3):
+        _place(m, x0, y, z, rng.choice([ARMOUR_RACK, WEAPON_RACK] + SPEAR_RACKS[:2]), avoid)
+        _place(m, x1, y, z, rng.choice([ARMOUR_RACK, WEAPON_RACK] + SPEAR_RACKS[2:4]), avoid)
 
 
 # ------------------------------------------------------------------------------------------------ everything
