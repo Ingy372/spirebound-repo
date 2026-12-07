@@ -242,7 +242,8 @@ def main(argv):
         import coverage as CV
         import report as RP
         import watchdog as WD
-        ok = CV.selftest() and RP.selftest() and WD.selftest()
+        import head as HD
+        ok = CV.selftest() and RP.selftest() and WD.selftest() and HD.yard_selftest()
         print("nightrun selftest:", "ok" if ok else "FAILED")
         return 0 if ok else 1
     print(__doc__)

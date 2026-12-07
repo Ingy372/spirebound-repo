@@ -173,8 +173,8 @@
    "not_tested": "Portuguese text: the testers play in English"
   },
   "journal.lua": {
-   "test": "!upgrade opens the Journal's Upgrade tab (closed again)",
-   "evidence": "Next upgrade: "
+   "test": "opens the Journal for the Arrival Yard's fifth gate and reads !upgrade (the Upgrade tab), closing it again",
+   "evidence": "Next upgrade: |journaltab: pressed Upgrade"
   },
   "kills.lua": {
    "test": "kills monsters and gets their loot",

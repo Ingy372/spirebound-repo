@@ -32,6 +32,16 @@ ARROWS = (3447, 3446, 3448)
 FOOD_IDS = {3577, 3578, 3582, 3585, 3586, 3587, 3588, 3589, 3590, 3591, 3592, 3593, 3595, 3600, 3601, 3606, 3607, 3725}
 # what to carry out of town, by class: (health potions, mana potions, food, arrows)
 SUPPLY = {"Vanguard": (25, 8, 10, 0), "Ranger": (20, 15, 10, 300), "Arcanist": (12, 35, 10, 0), "Mystic": (12, 35, 10, 0)}
+# How the tester passes each Arrival Yard gate (scripts/spirebound/tutorial.lua SpireTutorial.STEPS). The self-test
+# (night.py selftest) fails when the yard gets a gate this table does not know, so a new gate is never met at night.
+YARD_GATES = {
+    "kill": "beats a rat in the granary cellar",
+    "loot": "keeps the rat's cheese (autoloot) and does not eat it before the gate",
+    "spells": "says !spells",
+    "potion": "drinks the yard's health potion",
+    "journal": "opens the Journal and clicks its Upgrade tab, as a player presses J and a tab",
+}
+JOURNAL_STEP = {"do": "journaltab", "tab": "Upgrade", "name": "yard_journal"}
 YARD = dict(hole=(1285, 1340, 7), cellar_up=(1285, 1340, 8), door=(1285, 1346, 8), pen=(1294, 1348, 8))   # maps/layout_floor1.py granary stairs
 
 _lock = threading.Lock()
@@ -189,7 +199,7 @@ class Tester:
     # ------------------------------------------------------------------ the Arrival Yard, the Registrar, the Proving
     def yard(self):
         st = self.st
-        self.note("Arrival Yard: the rat cellar, loot, !spells, a potion, the Registrar")
+        self.note("Arrival Yard: the rat cellar, loot, !spells, a potion, the Journal, the Registrar")
         if st["z"] == 7:   # the granary's stairs: walk onto them and arrive one floor down
             self.play(PP.segment_steps("down", YARD["cellar_up"], here(st)), "down the granary stairs")
         if self.st["z"] == 8:
@@ -208,6 +218,7 @@ class Tester:
         self.say("!spells")
         if count(self.st, 266):                      # (it may already have drunk it in the cellar fight)
             self.play([{"do": "drink", "id": 266}, {"do": "wait", "seconds": 2}], "drink the yard potion")
+        self.play([dict(JOURNAL_STEP), {"do": "wait", "seconds": 1}], "open the Journal (the yard's fifth gate)")
         reg = places()["tutorial registrar"]
         self.walk(reg, label="to the Registrar")
         said = self.converse("Registrar Maelis", [self.tag, "yes", "normal"], first=[self.tag, "yes", "normal", "yes"])
@@ -469,3 +480,16 @@ class Tester:
 
 class StopRun(Exception):
     pass
+
+
+def yard_selftest() -> bool:
+    """Every gate in the yard's real list has a way through here, and the Journal step presses a tab that exists."""
+    text = (ROOT / "server/data-spirebound/scripts/spirebound/tutorial.lua").read_text(encoding="utf-8")
+    m = re.search(r"STEPS\s*=\s*\{([^}]*)\}", text)
+    gates = re.findall(r'"(\w+)"', m.group(1)) if m else []
+    unknown = [g for g in gates if g not in YARD_GATES]
+    tabs = re.findall(r"\{ '\w+', '([^']+)' \}", (ROOT / "client/modules/game_spirebound/journal.lua").read_text(encoding="utf-8"))
+    ok = bool(gates) and not unknown and JOURNAL_STEP["tab"] in tabs
+    if not ok:
+        print(f"nightrun yard selftest: gates {gates}, not handled {unknown}, Journal tab {JOURNAL_STEP['tab']!r} in {tabs[:3]}...")
+    return ok
