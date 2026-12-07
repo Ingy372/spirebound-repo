@@ -259,8 +259,10 @@ local function fight(player, radius)
     local list = monsters(player)
     if list[1] and list[1].d <= radius then
         -- casters (Arcanist, Mystic) hold their ground and cast from range instead of walking into melee
-        local voc = player:getVocation()
-        local caster = voc == 1 or voc == 2 or voc == 5 or voc == 6
+        -- (triage 2026-12-07) by class NAME: getVocation() is the client's number (Vanguard 1, Ranger 2, Arcanist 3,
+        -- Mystic 4), and the old server-number test made the Vanguard stand still and walked the casters into melee
+        local cls = NightHands and NightHands.VOCN[player:getVocation()]
+        local caster = cls == 'Arcanist' or cls == 'Mystic' or (plan.fair and cls == 'Ranger')
         g_game.setChaseMode((caster or plan.ranged or (step and step.stand)) and DontChase or ChaseOpponent)
         g_game.attack(list[1].c)
         return true
@@ -1237,6 +1239,13 @@ function handlers.walk(player)
             stepData.noPath = true
             log('no path from ' .. fmtPos(pos) .. ' to ' .. fmtPos(to) .. ' (too far, or blocked)')
         end
+    end
+    -- (night run, triage 2026-12-07) a planned waypoint nobody can stand on (the plaza on the way to Merchant Wenna):
+    -- after 4 s without a step, go on to the next waypoint, as a player clicks a bit further on
+    local nxt = plan.steps[idx + 1]
+    if plan.fair and nxt and nxt['do'] == 'walk' and dist(pos, to) <= 8 and now() - (stepData.lastMove or stepT) > 4 then
+        log('waypoint skipped at ' .. fmtPos(pos) .. ': cannot reach ' .. fmtPos(to))
+        return nextStep()
     end
     if now() - (stepData.lastMove or stepT) > 10 then
         log('STUCK at ' .. fmtPos(pos) .. ' trying to reach ' .. fmtPos(to))

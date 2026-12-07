@@ -29,7 +29,10 @@ CLASSES = {"vanguard": "Vanguard", "ranger": "Ranger", "arcanist": "Arcanist", "
 COINS = {3031: 1, 3035: 100, 3043: 10000}
 HP_POTIONS, MANA_POTIONS = (266, 236, 239), (268, 237, 238)
 ARROWS = (3447, 3446, 3448)
+COUNTERS = ("died", "kills", "potions", "manaPots")
 FOOD_IDS = {3577, 3578, 3582, 3585, 3586, 3587, 3588, 3589, 3590, 3591, 3592, 3593, 3595, 3600, 3601, 3606, 3607, 3725}
+# never sold, so they do not make the bag "full": coins, potions, empty flasks, arrows, spears, rope, shovel, rod, torch
+KEEP_IDS = {3031, 3035, 3043, 266, 236, 239, 268, 237, 238, 283, 284, 285, 3447, 3446, 3448, 3277, 3003, 3457, 3483, 2920} | FOOD_IDS
 # what to carry out of town, by class: (health potions, mana potions, food, arrows)
 SUPPLY = {"Vanguard": (25, 8, 10, 0), "Ranger": (20, 15, 10, 300), "Arcanist": (12, 35, 10, 0), "Mystic": (12, 35, 10, 0)}
 # How the tester passes each Arrival Yard gate (scripts/spirebound/tutorial.lua SpireTutorial.STEPS). The self-test
@@ -112,13 +115,24 @@ class Tester:
         self.last_upgrade_check = 0
         self.errands = []
         self.talked = set()
+        self.reported = {}             # quest "Next" line -> seconds of play of the last visit
         self.stop_flag = threading.Event()
         self.failures = 0
+        # the client's counters start again from 0 when it restarts: the head keeps the night's totals (triage
+        # 2026-12-07: the report said 4 Ranger deaths, the database 265)
+        self.base, self.last_raw = {}, {}
+        self.avoid = {}                # ground id -> seconds of play until which it is not chosen
+        self.death_times = {}          # ground id -> [seconds of play of each death there]
+        self.last_town_why = None
 
     # ------------------------------------------------------------------ plumbing
     @property
     def st(self):
         return self.client.state or {}
+
+    def total(self, k):
+        """The night's total of a client counter (deaths, kills, potions...), across client restarts."""
+        return self.base.get(k, 0) + (self.st.get(k) or 0)
 
     def note(self, s):
         line = f"{time.strftime('%H:%M:%S')} [{self.tag}] {s}"
@@ -133,6 +147,11 @@ class Tester:
         t = time.time()
         st = self.client.play(steps, limit)
         self.played += time.time() - t
+        for k in COUNTERS:
+            raw = st.get(k) or 0
+            if raw < self.last_raw.get(k, 0):            # a new client: what the old one counted stays counted
+                self.base[k] = self.base.get(k, 0) + self.last_raw[k]
+            self.last_raw[k] = raw
         self.wd.after_batch(self, label, before, st)
         self.check_milestones(st)
         return st
@@ -269,7 +288,9 @@ class Tester:
         want = SUPPLY[self.cls]
         if st.get("cap", 999) < 40:
             return "carrying too much"
-        if len(st.get("bagIds", [])) >= 18:
+        # only stacks it would sell count: potions, food, arrows, coins and tools stay whatever happens (triage
+        # 2026-12-07: the Vanguard's bag of keepers sent it to town every 3 minutes all night)
+        if sum(1 for i, _ in st.get("bagIds", []) if i not in KEEP_IDS) >= 14:
             return "backpack nearly full"
         if hp < max(3, want[0] // 5):
             return "low on health potions"
@@ -284,12 +305,14 @@ class Tester:
     def wants(self, money):
         """What it still needs from town, within the money it has (potions, food, arrows)."""
         st, want = self.st, SUPPLY[self.cls]
-        each = {"health potion": 45, "mana potion": 50, "ham": 8, "arrow": 3}
-        need = [["health potion", want[0] - count(st, HP_POTIONS)], ["mana potion", want[1] - count(st, MANA_POTIONS)],
-                ["ham", want[2] - sum(n for i, n in st.get("bagIds", []) if i in FOOD_IDS)], ["arrow", want[3] - count(st, ARROWS)]]
-        out, budget = [], max(0, money - 100)
+        each = {"health potion": 50, "mana potion": 56, "ham": 8, "arrow": 3}   # the dearest shop's prices (Bryn)
+        # food first (without it nobody heals between fights: the Ranger sat at 6% health for minutes), then arrows
+        need = [["ham", want[2] - sum(n for i, n in st.get("bagIds", []) if i in FOOD_IDS)], ["arrow", want[3] - count(st, ARROWS)],
+                ["health potion", want[0] - count(st, HP_POTIONS)], ["mana potion", want[1] - count(st, MANA_POTIONS)]]
+        out, budget = [], max(0, money - min(100, money // 5))   # a poor player still buys food and a few potions
         for n, k in need:
-            k = min(k, budget // each[n])
+            cap = budget if budget >= 500 or "potion" in n else budget // 2   # poor: food and arrows leave room for a potion
+            k = min(k, cap // each[n])
             if k > 0:
                 out.append([n, k])
                 budget -= k * each[n]
@@ -298,7 +321,10 @@ class Tester:
     def town_due(self):
         """A town trip now? Not again within 20 minutes for supplies it could not afford last time."""
         why = self.needs_town()
-        if why and (self.played - getattr(self, "last_town", -1e9) > 1200 or "carrying" in why or "full" in why):
+        recent = self.played - getattr(self, "last_town", -1e9) < 1200
+        # a full bag or too much weight sends it at once, unless the last trip was for the same thing and did not fix it
+        if why and (not recent or (("carrying" in why or "full" in why) and why != self.last_town_why)):
+            self.last_town_why = why
             return why
         return None
 
@@ -331,13 +357,13 @@ class Tester:
             self.funds = funds
         want = SUPPLY[self.cls]
         st = self.st
-        buys = {"Alchemist Ivo": [["health potion", want[0] - count(st, HP_POTIONS)], ["mana potion", want[1] - count(st, MANA_POTIONS)]],
-                "Innkeeper Roan": [["ham", want[2] - sum(n for i, n in st.get("bagIds", []) if i in FOOD_IDS)]],
-                "Fletcher Tamsin": [["arrow", want[3] - count(st, ARROWS)]]}
-        budget = max(0, funds - 100)
+        buys = {"Innkeeper Roan": [["ham", want[2] - sum(n for i, n in st.get("bagIds", []) if i in FOOD_IDS)]],
+                "Fletcher Tamsin": [["arrow", want[3] - count(st, ARROWS)]],
+                "Alchemist Ivo": [["health potion", want[0] - count(st, HP_POTIONS)], ["mana potion", want[1] - count(st, MANA_POTIONS)]]}
+        budget = max(0, funds - min(100, funds // 5))
         for npc, items in buys.items():
             items = [[n, k] for n, k in items if k > 0]
-            each = {"health potion": 50, "mana potion": 55, "ham": 8, "arrow": 3}
+            each = {"health potion": 50, "mana potion": 56, "ham": 8, "arrow": 3}
             fit = []
             for n, k in items:
                 k = min(k, budget // each[n])
@@ -381,8 +407,12 @@ class Tester:
             return True
         for npc in ("Hunter Brannoch", "Captain Dorrow", "Miller Agna", "Fisher Corwin"):
             key = f"quest {npc} {line[:40]}"
-            if npc.lower() in line and key not in self.talked and ("see " + npc.lower() in line or "report to " + npc.lower() in line):
-                self.talked.add(key)
+            # once per "Next" line, but a "then report to" line is tried again every 20 minutes of play: the first
+            # visit is often before the hunt is done (triage 2026-12-07: the Arcanist reported once, too early, and
+            # then hunted Wolf Copse for the quest until level 19)
+            last = self.reported.get(key)
+            if npc.lower() in line and (last is None or ("report to" in line and self.played - last > 1200))                     and ("see " + npc.lower() in line or "report to " + npc.lower() in line):
+                self.reported[key] = self.played
                 self.converse(npc, ["quest", "mission", "task", "report", "yes", "iron", "temper"], first=["quest"])
                 self.read_upgrade()
                 return True
@@ -392,10 +422,18 @@ class Tester:
         """A player's choice: the guide's grounds for its level (own class grounds and open ones), corrected by what
         it measured there itself; every fitting ground gets tried at least once."""
         lvl = self.st.get("level", 1)
-        fits = [g for g in grounds() if g["lo"] <= lvl <= g["hi"] + 2 and (g["cls"] in (None, self.cls))
-                and g["type"] in ("training", "class", "mixed")]
+        solo = [g for g in grounds() if g["cls"] in (None, self.cls) and g["type"] in ("training", "class", "mixed")]
+        fits = [g for g in solo if g["lo"] <= lvl <= g["hi"] + 2]
         if not fits:
             fits = [g for g in grounds() if g["lo"] <= lvl] or grounds()[:1]
+        # a ground that keeps killing it or holding it up is left alone for a while, as a player goes elsewhere
+        # (triage 2026-12-07: the Ranger went back to Sproutling Glade 268 times and died 265 times)
+        ok = [g for g in fits if self.avoid.get(g["id"], 0) <= self.played]
+        if not ok:
+            easier = [g for g in solo if g["hi"] < lvl and self.avoid.get(g["id"], 0) <= self.played]
+            ok = [max(easier, key=lambda g: g["lo"])] if easier else \
+                [min(fits, key=lambda g: self.avoid.get(g["id"], 0))]
+        fits = ok
         line = self.upgrade_line.lower()
         for g in fits:                                       # a quest that names a ground goes first
             if g["title"].lower() in line:
@@ -411,7 +449,7 @@ class Tester:
 
     def hunt_lap(self, g):
         st = self.st
-        b_xp, b_gold, b_dead, t = st.get("experience", 0), coins(st), st.get("died", 0), self.played
+        b_xp, b_gold, b_dead, t = st.get("experience", 0), coins(st), self.total("died"), self.played
         gate = wp().get(f"gate_{g['id']}") or wp()[f"camp_{g['id']}"]
         self.note(f"hunting {g['title']} (levels {g['lo']}-{g['hi']}) at level {st.get('level')}")
         for kind, p in PP.lap_plan(g["id"]):
@@ -421,15 +459,26 @@ class Tester:
                 if s.get("do") == "hunt":
                     s["seconds"], s["home"] = 90, list(gate)
             self.play(steps, f"{g['title']} {kind}")
-            if self.town_due() or self.st.get("died", 0) > b_dead or time.time() > getattr(self, "end", 1e18):
+            if self.town_due() or self.total("died") > b_dead or time.time() > getattr(self, "end", 1e18):
+                break
+            if self.played - t > 1500:                       # 25 minutes on one lap: something holds it up
+                self.avoid[g["id"]] = self.played + 1800
+                self.note(f"giving up on {g['title']} for 30 minutes of play: the lap took over 25 minutes")
                 break
         st = self.st
         s = self.ground_stats.setdefault(g["id"], dict(secs=0, xp=0, gold=0, deaths=0, laps=0, title=g["title"]))
         s["secs"] += self.played - t
         s["xp"] += st.get("experience", 0) - b_xp
         s["gold"] += coins(st) - b_gold
-        s["deaths"] += st.get("died", 0) - b_dead
+        died = self.total("died") - b_dead
+        s["deaths"] += died
         s["laps"] += 1
+        if died > 0:
+            times = [x for x in self.death_times.get(g["id"], []) if self.played - x < 3600] + [self.played] * died
+            self.death_times[g["id"]] = times
+            if len(times) >= 2:
+                self.avoid[g["id"]] = self.played + 2700
+                self.note(f"leaving {g['title']} for 45 minutes of play: {len(times)} deaths there within an hour")
         self.wd.hunt_done(self, g, s, self.played - t, st.get("experience", 0) - b_xp)
 
     def surface(self):

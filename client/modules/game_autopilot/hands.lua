@@ -10,9 +10,15 @@
 NightHands = {}
 local H = NightHands
 
-local VOCN = { [1] = 'Arcanist', [2] = 'Mystic', [3] = 'Ranger', [4] = 'Vanguard',
-    [5] = 'Arcanist', [6] = 'Mystic', [7] = 'Ranger', [8] = 'Vanguard' }
+-- player:getVocation() in the client is the CLIENT number of the class (server/core-overrides/XML/vocations.xml,
+-- clientid=), not the server's: Vanguard 1, Ranger 2, Arcanist 3, Mystic 4 (promoted 11-14). The spellbook's
+-- "vocations" lists hold the SERVER numbers (Arcanist 1, Mystic 2, Ranger 3, Vanguard 4, promoted +4).
+-- (triage 2026-12-07: mixing the two gave every tester another class's spells, heal level and ammo rule)
+local VOCN = { [1] = 'Vanguard', [2] = 'Ranger', [3] = 'Arcanist', [4] = 'Mystic',
+    [11] = 'Vanguard', [12] = 'Ranger', [13] = 'Arcanist', [14] = 'Mystic' }
+local SERVER_VOC = { [1] = 4, [2] = 3, [3] = 1, [4] = 2, [11] = 8, [12] = 7, [13] = 5, [14] = 6 }
 H.VOCN = VOCN
+function H.serverVoc(clientVoc) return SERVER_VOC[clientVoc] or clientVoc end
 H.use = {}          -- words -> { considered, used, refused, kind, name }
 H.unlearned = {}    -- words the server refused as not learned / not this class (until the next level)
 H.lastCast = nil    -- { words, t }
@@ -73,7 +79,7 @@ function H.buildKit(player)
     local k = { attack = {}, heal = {}, skills = {}, ally = {}, buff = {}, food = {}, owned = {} }
     local book = SpellInfo and SpellInfo.Default or {}
     for name, s in pairs(book) do
-        if s.type ~= 'Sword skill' and table.contains(s.vocations or {}, voc) and learnLevel(s, voc) <= lvl
+        if s.type ~= 'Sword skill' and table.contains(s.vocations or {}, H.serverVoc(voc)) and learnLevel(s, voc) <= lvl
                 and (s.mana or 0) <= maxMana and not H.unlearned[s.words] then
             local kind = H.kindOf(s)
             local cd = math.max(1, (s.exhaustion or 2000) / 1000)
@@ -254,8 +260,9 @@ function H.gearTick(player, log)
     if H.pendingLook and t - (H.pendingLook.__t or 0) > 3 then H.pendingLook = nil end
     if H.pendingLook or t - (H.lastGear or 0) < 2.5 then return end
     H.lastGear = t
-    -- a quiver (or any bag) worn in the ammo slot is kept open, so its arrows can be counted like a player sees them
-    local quiver = player:getInventoryItem(InventorySlotAmmo)
+    -- a quiver (or any bag) worn in the ammo slot or in a hand is kept open, so its arrows can be counted like a player
+    -- sees them (triage 2026-12-07: the Ranger wears its quiver in the right hand)
+    local quiver = H.wornQuiver(player)
     if quiver and quiver:isContainer() and t - (H.quiverTry or 0) > 10 then
         local open = false
         for _, c in pairs(g_game.getContainers()) do
@@ -334,20 +341,53 @@ function H.gearTick(player, log)
             return
         end
     end
-    -- a ranger keeps its quiver slot filled
-    if VOCN[player:getVocation()] == 'Ranger' and not player:getInventoryItem(InventorySlotAmmo) then
-        for _, c in pairs(g_game.getContainers()) do
-            for _, it in ipairs(c:getItems()) do
-                local L = H.looks[keyOf(it)]
-                local name = L and L.name or ''
-                if it:isStackable() and (it:getId() == 3447 or it:getId() == 3446 or it:getId() == 3448 or name:find('arrow')) then
-                    g_game.move(it, { x = 65535, y = InventorySlotAmmo, z = 0 }, it:getCount())
-                    log('equip: arrows into the quiver slot'); H.note('arrows into the quiver slot')
-                    return
+    -- a ranger keeps its arrows where the bow takes them from: inside the quiver it wears, or else in the ammo slot
+    -- (moving them onto a torch there swaps the torch into the bag). (triage 2026-12-07: a quiver in the right hand
+    -- and a torch in the ammo slot left 9 arrows in the backpack all night, so the bow never shot)
+    if VOCN[player:getVocation()] == 'Ranger' and t - (H.arrowTry or 0) > 5 then
+        local q = H.wornQuiver(player)
+        local ammo = player:getInventoryItem(InventorySlotAmmo)
+        local target
+        if q and q:isContainer() then
+            target = q
+        elseif not ammo or not H.isArrow(ammo) then
+            target = { x = 65535, y = InventorySlotAmmo, z = 0 }
+        end
+        if target then
+            for _, c in pairs(g_game.getContainers()) do
+                local ci = c.getContainerItem and c:getContainerItem()
+                if not (q and ci and ci:getId() == q:getId()) then
+                    for _, it in ipairs(c:getItems()) do
+                        if H.isArrow(it) then
+                            H.arrowTry = t
+                            local to = target.getPosition and target:getPosition() or target
+                            g_game.move(it, to, it:getCount())
+                            log('equip: arrows into the ' .. (q and 'quiver' or 'ammo slot')); H.note('arrows ready to shoot')
+                            return
+                        end
+                    end
                 end
             end
         end
     end
+end
+-- the quiver a player wears: in the ammo slot, or (as Spirebound's rangers do) in a hand
+function H.wornQuiver(player)
+    for _, slot in ipairs({ InventorySlotAmmo, InventorySlotRight, InventorySlotLeft }) do
+        local it = player:getInventoryItem(slot)
+        if it and it:isContainer() then
+            local L = H.looks[keyOf(it)]
+            if slot == InventorySlotAmmo or (L and (L.name or ''):find('quiver')) or it:getId() == 35562 or it:getId() == 35848 then
+                return it
+            end
+        end
+    end
+end
+function H.isArrow(it)
+    local id = it:getId()
+    local L = H.looks[keyOf(it)]
+    return it:isStackable() and (id == 3447 or id == 3446 or id == 3448 or id == 3449 or ((L and L.name or ''):find('arrow') ~= nil)
+        or ((L and L.name or ''):find('bolt') ~= nil))
 end
 H.skipLook = {}
 H.FOOD = { [3577] = true, [3578] = true, [3582] = true, [3585] = true, [3586] = true, [3587] = true, [3588] = true,

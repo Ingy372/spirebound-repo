@@ -160,8 +160,8 @@ def run(argv):
     STATE.write_text(json.dumps(climb), encoding="utf-8")
     summary = {t.tag: dict(level=t.st.get("level"), played=t.played, milestones=t.milestones, grounds=t.ground_stats,
                            spells=t.st.get("spells"), kit=t.st.get("kit"), fpsMin=t.st.get("fpsMin"), lowFps=t.st.get("lowFps"),
-                           died=t.st.get("died"), kills=t.st.get("kills"), potions=t.st.get("potions"),
-                           manaPots=t.st.get("manaPots"), failures=t.failures) for t in testers}
+                           died=t.total("died"), kills=t.total("kills"), potions=t.total("potions"),
+                           manaPots=t.total("manaPots"), failures=t.failures) for t in testers}
     (out / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
     path = RP.write(out)
     keep_awake(False)
@@ -200,7 +200,7 @@ def plant(argv):
     if f.exists():
         (out / "client_planted.txt").write_bytes(f.read_bytes())
     (out / "summary.json").write_text(json.dumps({"planted": dict(level=t.st.get("level"), played=t.played, milestones={},
-                                                                   died=t.st.get("died"))}), encoding="utf-8")
+                                                                   died=t.total("died"))}), encoding="utf-8")
     path = RP.write(out)
     kinds = [json.loads(x)["kind"] for x in (out / "troubles.jsonl").read_text(encoding="utf-8").splitlines()]         if (out / "troubles.jsonl").exists() else []
     ok = all(k in kinds for k in ("stuck", "npc_silent", "item_refused"))
