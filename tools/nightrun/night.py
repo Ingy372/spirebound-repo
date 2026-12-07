@@ -121,12 +121,14 @@ def freeze():
 UNREACHABLE = (1270, 1336, 7)    # the Arrival Yard's corner post: no one stands there (the planted-problems check)
 
 
-def precheck(testers, out, wd, seconds=900):
+def precheck(testers, out, wd, seconds=900, begin=None):
     """Design 14.2: before a long run, every tester must, within 15 minutes: be through the Arrival Yard (have a class),
     buy potions, have the level 10 weapon once it is level 10 (or a passing weapon10 proof), and gain a level (a tester
     that starts at level 15 or more must at least gain experience; a level takes longer there). Returns the verdict."""
     import prove as PV
-    start = {t.tag: (t.st.get("level") or 0, t.st.get("experience") or 0) for t in testers}
+    begin = begin or {}               # the server's records at the start (the clients are not logged in yet)
+    start = {t.tag: ((begin.get(t.tag) or {}).get("level") or t.st.get("level") or 0,
+                     (begin.get(t.tag) or {}).get("experience") or t.st.get("experience") or 0) for t in testers}
     threads = []
     for t in testers:
         th = threading.Thread(target=t.run, args=(seconds,), daemon=True, name=f"pre_{t.tag}")
@@ -223,7 +225,7 @@ def run(argv):
         t.milestones = dict(climb.get("milestones", {}).get(t.tag, {}))   # the climb goes on from the last run
     if "--no-precheck" not in argv:
         print("nightrun: the 15-minute pre-check (design 14.2)...", flush=True)
-        pc = precheck(testers, out, wd)
+        pc = precheck(testers, out, wd, begin=json.loads((out / "run.json").read_text(encoding="utf-8")).get("start_records"))
         meta = json.loads((out / "run.json").read_text(encoding="utf-8"))
         meta["precheck"] = pc
         (out / "run.json").write_text(json.dumps(meta), encoding="utf-8")

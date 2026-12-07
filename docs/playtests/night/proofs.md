@@ -38,7 +38,7 @@ proof), and gain a level (experience, from level 15 on). Stall rule: 30 minutes 
 changes content; a second stall sends the tester back to town resupplied; each noted once. More than three deaths in one
 ground within an hour ends that ground for the run. Checked: the planted run (`--plant no-potion-seller`, Alchemist Ivo
 and Quartermaster Bryn moved out of reach) refused to start with "Ranger: bought no potions" (report
-`2026-12-07_1037.md`). The clean pre-check: see the result below.
+`2026-12-07_1037.md`). The clean pre-check (Vanguard and Ranger, two windows) passed: report `2026-12-07_1200.md`. On the way it found a real tester fault: with 660 gold the Ranger spent everything on arrows and bought no potions; the tester now shares its money out (food, a few health potions, arrows at most two fifths, mana for casters, then the rest). Also noticed, not yet fixed: the Vanguard never casts its heal Second Wind (weighed 329 times), and a tester got stuck in the Wolf Copse cave at (1074, 1283, 8).
 
 **NR10 (runs from a set level):** built: `night.py run --from-level N --hours 1` sets the testers to level N in the
 night server's database first and keeps the climb's clock out of it; the report shows the band's hours beside the plan's.

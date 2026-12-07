@@ -1,0 +1,36 @@
+## Status from the night-run session (2026-12-07, for the lead)
+
+**Proofs: 11 of 12 pass.** The only failure is `party`: the testers have no party behaviour yet (NR4), and a proof of
+four needs four client windows, which wait for a time Jay is away. So NR8 stays open until NR4.
+
+What the proofs found (reported to the lead before anything was fixed):
+- `sell_bank` failed: creature loot (rat tails, slime, herbs) is bought only by Trader Osric upstairs in The Hearth, and
+  the tester never went there. Tester fixed (it now climbs to Osric and sells); proof passes (64 stacks sold, bank
+  100 -> 1,176). Game question recorded as **NF7** (can a new player find out about Osric?).
+- `tier` failed: the Next line puts any open quest step before a ready tier, and the tester only followed that line.
+  Tester fixed (it reads the Upgrade window's tier and shards and goes to Garrick); proof passes. Game side recorded
+  as **NF6** (the Next line should also mention a ready tier). `upgrade_view.lua` was not touched.
+
+**NR9 (pre-check, no wasted hours, frozen game):** built. A run exports one commit (`git archive`, a copy) to
+`.local/nightrun/frozen/<commit>`; the night server, the client's modules and the testers' code and walking map all come
+from it, and the report's "Can this run be trusted?" block names that commit. A 15-minute pre-check comes first: every
+tester must have a class, buy potions when it runs low, have the level 10 weapon at level 10 (or a passing weapon10
+proof), and gain a level (experience, from level 15 on). Stall rule: 30 minutes of play without level or quest progress
+changes content; a second stall sends the tester back to town resupplied; each noted once. More than three deaths in one
+ground within an hour ends that ground for the run. Checked: the planted run (`--plant no-potion-seller`, Alchemist Ivo
+and Quartermaster Bryn moved out of reach) refused to start with "Ranger: bought no potions" (report
+`2026-12-07_1037.md`). The clean pre-check (Vanguard and Ranger, two windows) passed: report `2026-12-07_1200.md`. On the way it found a real tester fault: with 660 gold the Ranger spent everything on arrows and bought no potions; the tester now shares its money out (food, a few health potions, arrows at most two fifths, mana for casters, then the rest). Also noticed, not yet fixed: the Vanguard never casts its heal Second Wind (weighed 329 times), and a tester got stuck in the Wolf Copse cave at (1074, 1283, 8).
+
+**NR10 (runs from a set level):** built: `night.py run --from-level N --hours 1` sets the testers to level N in the
+night server's database first and keeps the climb's clock out of it; the report shows the band's hours beside the plan's.
+Its three one-hour runs (levels 10, 20, 28) need four windows for an hour each, so they wait for a lead's word and a
+time Jay is away. Not ticked.
+
+**NR11 (testers keep up with the game):** done. `night.py selftest` (now also in `tools/test_boot.sh`) fails when the
+tutorial has a gate the testers cannot pass, when an NPC asks a question with {choices} none of which the testers can
+answer, or when Captain Dorrow can offer a weapon kind the testers have no answer for. It plants a new gate and a new
+question every time and must catch both. Three NPC menus the testers rightly skip are listed with their reasons
+(bounties, tasks, the kennel keeper).
+
+No long run has been started. Everything ran on the night server with at most two minimised client windows, each
+closed after its check.
