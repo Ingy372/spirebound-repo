@@ -86,7 +86,7 @@ end
 
 local function greetCallback(npc, player)
 	if Difficulty.get(player) == Difficulty.NONE then
-		npcHandler:setMessage(MESSAGE_GREET, "Welcome to Hearthgate, |PLAYERNAME|. Before you climb, choose your path: {vanguard}, {ranger}, {arcanist} or {mystic}?")
+		npcHandler:setMessage(MESSAGE_GREET, "Welcome to Hearthgate, |PLAYERNAME|. See the row of buttons at the bottom of your screen? Whichever path you choose fills it with that weapon's skills (Ctrl+1, 2, 3). So choose: {vanguard}, {ranger}, {arcanist} or {mystic}?")
 	else
 		npcHandler:setMessage(MESSAGE_GREET, "Back again, |PLAYERNAME|? If the tower weighs too heavy, I can let you {step down} to an easier way of living.")
 	end

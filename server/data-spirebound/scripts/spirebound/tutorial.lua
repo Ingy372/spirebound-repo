@@ -1,9 +1,9 @@
--- The Arrival Yard tutorial (roadmap R11, REVIEW 1.2). Four gates on the path; each opens once the new character has
+-- The Arrival Yard tutorial (roadmap R11, REVIEW 1.2; the Journal gate P7/Q115). Five gates on the path; each opens once the new character has
 -- done one small thing: beaten a rat, looted it, read the list of skills and spells (sword skills themselves need a
--- vocation, which only the Registrar at the end gives), and drunk a potion. Characters with no vocation can't
+-- vocation, which only the Registrar at the end gives), drunk a potion, and opened the Journal. Characters with no vocation can't
 -- leave the yard: the Registrar sends them to Hearthgate once they choose a path.
 
-SpireTutorial = { STEPS = { "kill", "loot", "spells", "potion" } }
+SpireTutorial = { STEPS = { "kill", "loot", "spells", "potion", "journal" } }
 SpireTutorial.HELP = {
 	kill = "Beat a rat first: they are in the cellar of the Old Granary, the timber house just before this gate (take its stairs down). Click a rat in the Battle List (Ctrl+B) or right-click it and choose Attack.",
 	loot = "Open a rat's body (right-click it, then drag the cheese into your backpack) before you go on. If the body is gone, beat another rat.",

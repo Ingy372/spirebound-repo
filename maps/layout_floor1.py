@@ -382,6 +382,17 @@ def build(m):
     m.autowall([(x_, yy + 3) for x_ in range(yx + 2, yx + 11) if x_ != yx + 6], Z, "stone")   # the tower's foot
     m.put(yx + 6, yy + 3, Z, 1772)                      # the sealed door: a boulder that never moves
     m.points["yard_spire_door"] = (yx + 6, yy + 3, Z)
+    # P7 (Jay, 2026-12-06, Q115): a fifth gate, "open your Journal", just before the Registrar's hall. Laid after the
+    # yard's flowers on cleared tiles, so the shared random scenery elsewhere doesn't shift.
+    jx = yx + 48
+    for y2 in range(yy + 1, yy + YH - 1):
+        m.clear_items(jx, y2, Z)
+    m.autowall([(jx, y2) for y2 in range(yy + 1, yy + YH - 1) if y2 not in (yy + 11, yy + 12)], Z, "timber")
+    for y2 in (yy + 11, yy + 12):
+        m.points[f"tutorial_gate_journal_{y2 - yy - 10}"] = (jx, y2, Z)
+    m.clear_items(jx - 1, yy + 9, Z)
+    m.sign(jx - 1, yy + 9, Z, "Gate 5: press J (or the book button) to open your Journal once, then click the gate. It keeps "
+           "your quests, secrets, fishing log, hunting task and the top climbers.")
     m.sign(yx + 6, yy + 5, Z, "The Spire. Its doors stay sealed until someone breaks each floor's guardian. "
            "Read the stone beside it: the names of everyone who opened a floor first.")
     S.prop(m, yx + 10, yy + 5, Z, 2199)                 # the first-clears stone

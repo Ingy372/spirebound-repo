@@ -6,6 +6,12 @@ function opcode.onExtendedOpcode(player, op, buffer)
 	end
 	local tab = SpireJournal.tabFromRequest(buffer)
 	if tab then
+		-- the Arrival Yard's fifth gate (P7, Q115): opening the Journal counts once the four gates before it are passed
+		if SpireTutorial and player:getVocation():getId() == 0 and SpireTutorial.gateOpen("potion", function(s)
+				return SpireTutorial.done(player, s)
+			end) then
+			SpireTutorial.mark(player, "journal")
+		end
 		local reply = SpireJournal.build(player, tab)
 		if reply then
 			SpireClient.send(player, reply)

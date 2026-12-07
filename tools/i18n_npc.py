@@ -51,9 +51,9 @@ EXACT = [
 ]
 
 RULES = [
-    ("^Welcome to Hearthgate, (.-)%. Before you climb, choose your path: {vanguard}, {ranger}, {arcanist} or {mystic}%?$",
-     "Bem-vindo a Hearthgate, %1. Antes de subir, escolha seu caminho: {vanguard}, {ranger}, {arcanist} ou {mystic}?",
-     "Bienvenido a Hearthgate, %1. Antes de subir, elige tu camino: {vanguard}, {ranger}, {arcanist} o {mystic}."),
+    ("^Welcome to Hearthgate, (.-)%. See the row of buttons at the bottom of your screen%? Whichever path you choose fills it with that weapon's skills %(Ctrl%+1, 2, 3%)%. So choose: {vanguard}, {ranger}, {arcanist} or {mystic}%?$",
+     "Bem-vindo a Hearthgate, %1. Vê a fileira de botões na parte de baixo da tela? O caminho que você escolher a enche com as habilidades da sua arma (Ctrl+1, 2, 3). Então escolha: {vanguard}, {ranger}, {arcanist} ou {mystic}?",
+     "Bienvenido a Hearthgate, %1. ¿Ves la fila de botones en la parte de abajo de la pantalla? El camino que elijas la llena con las habilidades de su arma (Ctrl+1, 2, 3). Así que elige: {vanguard}, {ranger}, {arcanist} o {mystic}."),
     ("^Back again, (.-)%? If the tower weighs too heavy, I can let you {step down} to an easier way of living%.$",
      "De volta, %1? Se a torre pesar demais, posso deixar você {step down} para um jeito de viver mais fácil.",
      "¿Otra vez por aquí, %1? Si la torre pesa demasiado, puedo dejarte {step down} a una forma de vivir más fácil."),
