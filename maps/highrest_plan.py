@@ -97,7 +97,7 @@ SQUARE_GROUND = SETTS              # the market: setts, with a ring of slabs rou
 # that side), upper storeys, who works there (an NPC the server has) or the spot kept for one HL5 adds
 BUILDINGS = [
     dict(key="inn", name="The Tethered Ram, inn", rect=(2, 9, 14, 13), style="timber", roof="moss", door="s",
-         at=(9, 21), storeys=2, stairs=(13, 12), spot=("f2_npc_innkeeper", (6, 12))),
+         at=(9, 21), storeys=2, stairs=(13, 12), spot=("f2_npc_innkeeper", (12, 16))),
     dict(key="depot", name="The Old Wool Hall", rect=(17, 9, 19, 13), style="stone", roof="shingle", door="s",
          at=(26, 21), storeys=2, stairs=(33, 19)),
     dict(key="moot", name="The Moot House", rect=(18, 1, 14, 6), style="stone", roof="moss", door="s", at=(24, 6),
@@ -118,7 +118,7 @@ BUILDINGS = [
     dict(key="outfitter", name="Outfitter and tailor's shop", rect=(54, 49, 9, 8), style="timber", roof="moss",
          door="w", at=(54, 52), storeys=2, stairs=(60, 54), npc=("Outfitter of Highrest", (57, 51))),
     dict(key="rune", name="The Runewright's shop", rect=(41, 49, 7, 8), style="stone", roof="shingle", door="e",
-         at=(47, 52), spot=("f2_npc_runewright", (44, 52))),
+         at=(47, 52), spot=("f2_npc_runewright", (44, 51))),
     dict(key="ropewalk", name="The Ropewalk, rope-makers' shed", rect=(56, 61, 24, 5), style="timber", roof="moss",
          door="n", at=(66, 61), gaps=[(74, 61)]),
 ]
