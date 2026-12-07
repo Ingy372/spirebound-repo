@@ -8,17 +8,10 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
-### Q137. Weapon qualities: smaller calls I made while building them (2026-12-06)
-Building your qualities (QA5) needed a few more numbers. All are mine to change if you disagree:
-- **Grey Alpha and Bandit Captain do not give Masterwork.** They lead packs on solo grounds and come back every few minutes, so a single player could farm them. They give Fine like the other harder-ground monsters. Masterwork comes from the six named elites, the Gate Hound, the Axe-Lord, the hidden beasts and the Arbiter's one-of-a-kind monsters.
-- **An elite hunted far above its level gives no Masterwork** (more than 10 levels above its ground's top level), so nobody farms them safely.
-- **The pace model** assumes about 4 dangerous kills an hour of elite or group hunting. That gives one Masterwork for your class about every 40 hours, and the limit on bad luck at kill 320 (twice the average).
-- **Of the Poor-or-Average drops, 6 in 10 are Poor.** A rare named weapon is Masterwork 1 time in 5, otherwise Fine.
-- **Refine prices:** Poor to Average costs what tier 2 costs (3 rough shards, 1,000 gold); Average to Fine what tier 5 costs (3 flawless shards, 6,000 gold). **Salvage:** Poor 1 rough shard, Average 1 cut, Fine 1 flawless, Masterwork 2 flawless (after asking twice).
-- **The Arbiter's alarm** goes off at 3 Masterwork weapons for one character in a day, or 25 on the whole server.
-- **A brand-new Floor 2 weapon passes a maxed Masterwork Floor 1 weapon after about 3.5 hours** once it has its free field temper (on familiarity alone it never quite does). This is the "worth keeping an hour or two longer, no more" rule from the design.
-- **Recommendation:** keep all of these. I am building with them now.
-- Assumed until you answer: all as written.
+### Q138. More room on Floor 1 for a launch evening: widen the grounds? (2026-12-06, roadmap 10.4)
+The level 17-30 grounds are about 30 monsters short of holding a launch crowd, and the danger limits mean more monsters need more ground, not denser packs. This is about room to play, not looks (your Q93 answer on looks stands).
+- **My recommendation:** widen the five tight grounds (Thornsnap Hollow, the Bandit Road, the Old Quarry, Smugglers' Ridge, the Fallen Bastion) by about a third each, keeping their gates quiet. Since their edges get redrawn anyway, the new edges wander a little at no extra cost. No new area.
+- Assumed until you answer: widen the five grounds.
 - Jay's answer:
 
 ### Q122. Should the rare roamers and named ground monsters be on the wiki? (2026-11-29)
@@ -30,15 +23,6 @@ The wiki hides every monster that is never placed on the map by itself: the rare
 Eight ideas from my research into other servers' shops are now in DESIGN.md section 11 under "Shop ideas": Death Game memorial cosmetics, finisher and level-up effects, house servants, supporter milestones and loyalty titles, guild banners and Spire Siege skins, fishing cosmetics, name colours/titles/wings/auras, and seasonal limited cosmetics.
 - **Recommendation:** keep all eight. None of them gives power, and the shop doesn't open until public launch, so nothing gets built yet.
 - **Jay's answer:**
-
-### Q119. The first custom house set is ready for your look (2026-11-28)
-Review sheet: `ART_FOR_JAY/house_set_review.png` (plus moving pictures `house_hearth_4x.gif`, `house_chandelier_4x.gif`, `house_songbird_4x.gif`, `house_cat_walk_S_4x.gif`). It shows each piece alone and Highcrest Estate's hall dressed with them: honey parquet with a dark border, the pale stone floor with the gold ring (manor hall), the Spire rug in green, red and blue, the house plate, a stone hearth with a moving fire, the Keeper's statue, a hanging ring chandelier, a songbird on a perch, and a ginger house cat with a blue collar.
-- **a. Do you approve the set (or which pieces to redo)?** Nothing goes on the map until you say so.
-- **b. Custom floors work.** The parquet was packed into the game's own picture format and put on a spare floor number in a copy of the client files: the client decodes it exactly as drawn. The last step, seeing it on screen, needs one floor tile placed on your server, so it waits for your yes on (a) (no restart needed then).
-- **c. Moving pieces:** the fire, the candles and the bird have 4 frames each; the game shows them still (frame 1) until I teach the installer to animate custom items, which I'll do after your approval.
-- **d. The cat is a first pass:** it passes the creature checker; it gets the full refinement pass (DETAIL_RULES) once you like the direction.
-- **Recommendation:** approve, then I place the pieces in the six estates and the manor and show them in the client.
-- **Jay (2026-11-28):** "also art is approved. i like the new floor" (approved in his own words; this replaces the design session's earlier reading of "the houses look great"). The pieces are in the estates and the manor, placed after the cat and the chandelier were refined.
 
 ### Q118. Manor guest houses and the first custom house items: my calls (2026-11-28)
 You asked for two guest houses on the manor's grounds that the owner can rent out for gold, and for custom items to bring the paid houses to life. Details: `docs/superpowers/specs/2026-11-28-housing-design.md` sections 8 and 9. My calls:
@@ -72,12 +56,6 @@ Your housing decisions from today (a manor on every floor with rising price and 
 - **Recommendation:** yes to all. Assumed until you answer.
 - Jay's answer:
 
-### Q115. Three more Arrival Yard gates: what should they teach? (2026-11-28, roadmap P7)
-The yard's gates already teach: beat a rat, loot it, read your spells (!spells), drink a potion. P7 also lists gates for "cursors, the Journal and skills", but not what each should ask.
-- **My recommendation:** one more gate, "open your Journal" (press its button once; the server sees it), and no cursor or skill gate: weapon skills need a class, which you only choose at the Registrar at the end of the yard, and the cursors explain themselves on the first hover. The Registrar's first line can then point at the weapon-skill bar.
-- Assumed until you answer: nothing is built yet (it needs a gate on the yard map).
-- Jay's answer:
-
 ### Q114. Twin Fang and a hero weapon for each class: how do they work? (2026-11-28; parked, Jay will come back to it)
 You liked a "hero" in each class: Twin Fang for the Reaver, a hero weapon for each other class, one holder per season, power that creates FOMO but "nothing crazy or game breaking", and a PvP limit. My suggestion, combining your two ideas:
 - **Four hero weapons:** Twin Fang (the Vanguard's paired blades), plus one each for the Ranger, Arcanist and Mystic (I name and draw them).
@@ -90,19 +68,6 @@ You liked a "hero" in each class: Twin Fang for the Reaver, a hero weapon for ea
 - **Jay (2026-11-28):** "im loving the hero weapon idea ... but i dont want to see a good handful of players throw a fit and quit because they didnt get the hero weapon. im weighing whether the benefits of weapons outweigh the risks." **My input (style design 9.5):** add two guards to the plan above: (1) everyone who beats a trial after the first gets an **echo** (same look and special moves, no extra power, no rally), so nobody is locked out, only the first is the hero; (2) at most one hero weapon per guild and per account each season, so one guild can't sweep all four. With those, I think the benefits clearly win.
 - **Parked (2026-11-28):** "record what we have discussed about the hero weapons. ill come back to this idea at a later time and continue to refine it." Everything so far is in style design 9.6. Nothing is built meanwhile.
 - Jay's answer:
-
-### Q109. Which caves are pitch dark at night and day? (2026-11-27)
-You asked for torches in some dungeons and others completely dark. I chose by level: the deeper caves are dark (Shard
-Grotto, the Lower Works, the Bastion Cellars, and the secret Sealed Cut); the starter and early caves (Ratwarren,
-Molework, Alpha's Den, Rootcellar, Ridge Tunnels, Smugglers' Cellar), boss halls, story rooms and the Underkeep keep
-their torches. Each dark cave's hub sign says "Below is pitch dark: no torches. Bring a light."
-Also: the Millcross road stretch with the Town Works' Road Lanterns stays dark until players light them (the deed).
-**My recommendation (assumed until you answer):** keep it this way. Tell me any cave you want flipped.
-
-### Q107. Is the Oathroom hard enough? (2026-11-27)
-Four level-30 test characters in a party cleared it on the second tuning in about 12 minutes with no deaths; the first tuning was impossible for them. Test characters fight in a scripted way (two of them always put the braziers out), so real players may find it harder or easier.
-**My recommendation (assumed until you answer):** keep these numbers until a real group of four tries it; if they clear it on the first try, give the Oathkeeper about 25% more health.
-- **Jay's answer (2026-11-27):** "i will test it"
 
 ### Q101. The story I wrote for the tower, and my calls on Floor 1 depth (2026-11-27)
 You said: "i would lean in the direction of a place to conquer with a grand prize waiting at the top of the tower kinda thing. does that sound good, not the best story teller." This is what I built on it. Change anything.
@@ -144,12 +109,6 @@ There is one Spire Manor and one owner, so it can be sold once per season (the l
 The scripts are ready (`windows\Open-Public-Website.bat`, steps in `windows\README.md`): free, through Tailscale Funnel, an address ending in `.ts.net` with a real certificate, no domain to buy. Only the website (sign-up and account pages) goes public; the game itself still needs Tailscale. Anyone on the internet could then make accounts on your PC.
 - **Recommendation:** wait until the friends test (9.3) is close; switch it on that day, and off again after. A proper domain name comes with picking a host (10.1).
 - Assumed until you answer: wait; nothing is public.
-- Jay's answer:
-
-### Q68. More tutorial gates in the Arrival Yard (cursors, the Journal, skills)? (2026-11-26, P7)
-The roadmap asks for three more gates in the yard (learn the cursors, open the Journal, use a skill). Every tester so far has got stuck somewhere in the first 30 minutes, and each new gate is one more place to get stuck.
-- **Recommendation:** don't add them until you've played the first hour yourself (R0). If you find yourself not knowing the Journal or the skill keys, I add those two as signs plus one gate.
-- Assumed until you answer: no new gates for now.
 - Jay's answer:
 
 ### Q63. Class outfits: only your own class, and for women too? (2026-11-25, art)
@@ -252,6 +211,59 @@ Outside the PvP zones and boss rooms: nobody can attack a player below level 50;
 
 ## Answered
 
+### Q137. Weapon qualities: smaller calls I made while building them (2026-12-06)
+Building your qualities (QA5) needed a few more numbers. All are mine to change if you disagree:
+- **Grey Alpha and Bandit Captain do not give Masterwork.** They lead packs on solo grounds and come back every few minutes, so a single player could farm them. They give Fine like the other harder-ground monsters. Masterwork comes from the six named elites, the Gate Hound, the Axe-Lord, the hidden beasts and the Arbiter's one-of-a-kind monsters.
+- **An elite hunted far above its level gives no Masterwork** (more than 10 levels above its ground's top level), so nobody farms them safely.
+- **The pace model** assumes about 4 dangerous kills an hour of elite or group hunting. That gives one Masterwork for your class about every 40 hours, and the limit on bad luck at kill 320 (twice the average).
+- **Of the Poor-or-Average drops, 6 in 10 are Poor.** A rare named weapon is Masterwork 1 time in 5, otherwise Fine.
+- **Refine prices:** Poor to Average costs what tier 2 costs (3 rough shards, 1,000 gold); Average to Fine what tier 5 costs (3 flawless shards, 6,000 gold). **Salvage:** Poor 1 rough shard, Average 1 cut, Fine 1 flawless, Masterwork 2 flawless (after asking twice).
+- **The Arbiter's alarm** goes off at 3 Masterwork weapons for one character in a day, or 25 on the whole server.
+- **A brand-new Floor 2 weapon passes a maxed Masterwork Floor 1 weapon after about 3.5 hours** once it has its free field temper (on familiarity alone it never quite does). This is the "worth keeping an hour or two longer, no more" rule from the design.
+- **Recommendation:** keep all of these. I am building with them now.
+- **Jay's answer (2026-12-06):** "yes to your recommendations on all those questions". All the builder's numbers stay.
+
+### Q115. Three more Arrival Yard gates: what should they teach? (2026-11-28, roadmap P7)
+The yard's gates already teach: beat a rat, loot it, read your spells (!spells), drink a potion. P7 also lists gates for "cursors, the Journal and skills", but not what each should ask.
+- **My recommendation:** one more gate, "open your Journal" (press its button once; the server sees it), and no cursor or skill gate: weapon skills need a class, which you only choose at the Registrar at the end of the yard, and the cursors explain themselves on the first hover. The Registrar's first line can then point at the weapon-skill bar.
+- **Jay's answer (2026-12-06):** "yes to your recommendations on all those questions". So: one more gate, "open your Journal"; no cursor or skill gate; the Registrar's first line points at the weapon-skill bar (roadmap P7).
+
+### Q68. More tutorial gates in the Arrival Yard (cursors, the Journal, skills)? (2026-11-26, P7)
+The roadmap asks for three more gates in the yard (learn the cursors, open the Journal, use a skill). Every tester so far has got stuck somewhere in the first 30 minutes, and each new gate is one more place to get stuck.
+- **Recommendation:** don't add them until you've played the first hour yourself (R0). If you find yourself not knowing the Journal or the skill keys, I add those two as signs plus one gate.
+- **Jay's answer (2026-12-06):** "yes to your recommendations on all those questions". So: no gates beyond the Journal gate of Q115 unless Jay's own first hour shows one is needed.
+
+### Q109. Which caves are pitch dark at night and day? (2026-11-27)
+You asked for torches in some dungeons and others completely dark. I chose by level: the deeper caves are dark (Shard
+Grotto, the Lower Works, the Bastion Cellars, and the secret Sealed Cut); the starter and early caves (Ratwarren,
+Molework, Alpha's Den, Rootcellar, Ridge Tunnels, Smugglers' Cellar), boss halls, story rooms and the Underkeep keep
+their torches. Each dark cave's hub sign says "Below is pitch dark: no torches. Bring a light."
+Also: the Millcross road stretch with the Town Works' Road Lanterns stays dark until players light them (the deed).
+**My recommendation (assumed until you answer):** keep it this way. Tell me any cave you want flipped.
+- **Jay's answer (2026-12-06):** "yes to your recommendations on all those questions". The dark caves stay as chosen.
+
+### Q93. How hand-made should Floor 1 look before friends see it? (2026-11-26, map review M3, M4, M7, M8, M10-M15)
+The map is tidy and correct, but it looks generated: every hunting ground is a box, most roads are straight with square corners, all ~80 homes are the same empty square, and the public halls (Hunters' Hall, Registrar, the inns, Spire Manor) are big rooms with little in them.
+- **Recommendation:** two jobs before the friends test, each in the generator so Floors 2-10 inherit them: (1) wandering outlines and winding roads for every ground (roadmap MR3); (2) five or six house plans with beds and furniture, and furnished public halls (roadmap MR4). The smaller polish (MR5) is left for the Cowork finishing pass you planned.
+- Jay's answer (2026-11-26): "im not worried about the game feeling hand made, im worried about it being fun and functional. currently the housing options are boring and all the same. unique housing options with 1 grand mansion house that a player can buy for real money is what i was going for. i wanted the town to have somewhat of a resemblance to sword art onlines town of beginnings. but at the same time dont want anything having restrictions on it to hold to that hope." So: the pure looks (box-shaped grounds, straight roads, the labyrinth and watchtower looks: MR3, MR5) wait in "Later"; housing and Spire Manor went to the review session at Jay's request; a nod to that kind of town only where it costs nothing (the central plaza), with original names and layout as always.
+- (Moved here 2026-12-06: Jay answered this on 2026-11-26 and that answer stands; the room for more monsters is now its own question, Q138.)
+
+### Q119. The first custom house set is ready for your look (2026-11-28)
+Review sheet: `ART_FOR_JAY/house_set_review.png` (plus moving pictures `house_hearth_4x.gif`, `house_chandelier_4x.gif`, `house_songbird_4x.gif`, `house_cat_walk_S_4x.gif`). It shows each piece alone and Highcrest Estate's hall dressed with them: honey parquet with a dark border, the pale stone floor with the gold ring (manor hall), the Spire rug in green, red and blue, the house plate, a stone hearth with a moving fire, the Keeper's statue, a hanging ring chandelier, a songbird on a perch, and a ginger house cat with a blue collar.
+- **a. Do you approve the set (or which pieces to redo)?** Nothing goes on the map until you say so.
+- **b. Custom floors work.** The parquet was packed into the game's own picture format and put on a spare floor number in a copy of the client files: the client decodes it exactly as drawn. The last step, seeing it on screen, needs one floor tile placed on your server, so it waits for your yes on (a) (no restart needed then).
+- **c. Moving pieces:** the fire, the candles and the bird have 4 frames each; the game shows them still (frame 1) until I teach the installer to animate custom items, which I'll do after your approval.
+- **d. The cat is a first pass:** it passes the creature checker; it gets the full refinement pass (DETAIL_RULES) once you like the direction.
+- **Recommendation:** approve, then I place the pieces in the six estates and the manor and show them in the client.
+- **Jay (2026-11-28):** "also art is approved. i like the new floor" (approved in his own words; this replaces the design session's earlier reading of "the houses look great"). The pieces are in the estates and the manor, placed after the cat and the chandelier were refined.
+- (Moved here 2026-12-06: answered and built on 2026-11-28.)
+
+### Q107. Is the Oathroom hard enough? (2026-11-27)
+Four level-30 test characters in a party cleared it on the second tuning in about 12 minutes with no deaths; the first tuning was impossible for them. Test characters fight in a scripted way (two of them always put the braziers out), so real players may find it harder or easier.
+**My recommendation (assumed until you answer):** keep these numbers until a real group of four tries it; if they clear it on the first try, give the Oathkeeper about 25% more health.
+- **Jay's answer (2026-11-27):** "i will test it"
+- (Moved here 2026-12-06: Jay will test it himself; the numbers stay until then.)
+
 ### Q136. The night run (self-playing playtesters): the six calls I made (2026-12-06)
 You asked for testers that play by themselves at no extra cost, all four classes every few nights. Design: `docs/superpowers/specs/2026-12-06-night-run-playtesters-design.md`. Your PC can do it (measured: four clients need about a third of the processor and 2 GB of memory). My calls, each yours to change:
 - **When:** every third night, 23:00 to 07:00. It never starts while your own game is open and stops if you open it. The PC has to be left on those nights.
@@ -270,7 +282,7 @@ You chose four qualities on weapons only: "i like the 4 categories oppose to 6 .
 - **Half of weapon drops are for your own class**, half for other classes, so there is something to trade.
 - **The rare named weapons** (Briarguard Sabre and its sisters) always come Fine or Masterwork.
 - **Unwanted weapons can be broken down for shards** at the Weaponsmith.
-- **Average shows no word** in the name; you only see Poor, Fine or Masterwork.
+- **Average shows no word** in the name; you only see Poor, Fine or Masterwork. **Changed by Jay (2026-12-06):** "make average weapons say "average". it may be confusing to some players when they see no wording for the weapons quality." Average weapons now say Average.
 - **Jay's answer (2026-12-06):** "yes to all your calls, start the build"
 
 ### Q134. The challenge: how should the Arbiter carry itself as the players' opponent? (2026-12-02)
@@ -860,11 +872,6 @@ The engine quietly adds 1.5x experience below level 50 and another 1.5x for fres
 The Underkeep under the city is six big bare halls; Wing 1 holds about 18 monsters in one 70 by 50 room. It reads as a warehouse, not a secret dungeon.
 - **Recommendation:** rebuild Wing 1 first as a real dungeon: corridors, guard rooms, cells, a collapsed and a flooded part, a loop and a dead end with a reward, about 50 monsters of three kinds, one mini-boss and the promised secret. The other wings follow with their floors. It is several days of work, so it waits for your yes (roadmap MR2).
 - Jay's answer (2026-11-26): "yes. being honest i dont know how many people im going to get to help me play test. i may end up just being my self or maybe myself and one other person." Being built (MR2). For all planning: Floor 1 must be testable alone or as a pair.
-
-### Q93. How hand-made should Floor 1 look before friends see it? (2026-11-26, map review M3, M4, M7, M8, M10-M15)
-The map is tidy and correct, but it looks generated: every hunting ground is a box, most roads are straight with square corners, all ~80 homes are the same empty square, and the public halls (Hunters' Hall, Registrar, the inns, Spire Manor) are big rooms with little in them.
-- **Recommendation:** two jobs before the friends test, each in the generator so Floors 2-10 inherit them: (1) wandering outlines and winding roads for every ground (roadmap MR3); (2) five or six house plans with beds and furniture, and furnished public halls (roadmap MR4). The smaller polish (MR5) is left for the Cowork finishing pass you planned.
-- Jay's answer (2026-11-26): "im not worried about the game feeling hand made, im worried about it being fun and functional. currently the housing options are boring and all the same. unique housing options with 1 grand mansion house that a player can buy for real money is what i was going for. i wanted the town to have somewhat of a resemblance to sword art onlines town of beginnings. but at the same time dont want anything having restrictions on it to hold to that hope." So: the pure looks (box-shaped grounds, straight roads, the labyrinth and watchtower looks: MR3, MR5) wait in "Later"; housing and Spire Manor went to the review session at Jay's request; a nod to that kind of town only where it costs nothing (the central plaza), with original names and layout as always.
 
 ### Q94. The empty land on Floor 1 (2026-11-26, map review M11)
 About a third of the 400 by 400 floor is open lawn with nothing to find (south-east, south-west, far west, north-west).
