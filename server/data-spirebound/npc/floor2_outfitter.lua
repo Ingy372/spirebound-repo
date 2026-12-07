@@ -18,6 +18,20 @@ npcConfig.shop = {
 	{ itemName = "chain helmet", clientId = 3352, sell = 17 },
 	{ itemName = "brass armor", clientId = 3359, sell = 150 },
 	{ itemName = "morning star", clientId = 3282, sell = 800 },
+	{ itemName = "grazer horn", clientId = 12312, sell = 35 },
+	{ itemName = "ridge cat pelt", clientId = 10293, sell = 35 },
+	{ itemName = "strider plume", clientId = 11684, sell = 40 },
+	{ itemName = "cutthroat's knife belt", clientId = 17846, sell = 40 },
+	{ itemName = "blight stinger", clientId = 9651, sell = 35 },
+	{ itemName = "herd bull hide", clientId = 10307, sell = 35 },
+	{ itemName = "stonehide plate", clientId = 10452, sell = 40 },
+	{ itemName = "wyrmling scale", clientId = 9665, sell = 35 },
+	{ itemName = "hornguard's helm horn", clientId = 15827, sell = 50 },
+	{ itemName = "slinger's woven cord", clientId = 11448, sell = 50 },
+	{ itemName = "brute horn", clientId = 10321, sell = 75 },
+	{ itemName = "aurochs crown-horn", clientId = 19359, sell = 55 },
+	{ itemName = "bellwether fleece", clientId = 10319, sell = 90 },
+	{ itemName = "sunscale shard", clientId = 11550, sell = 120 },
 }
 
 local keywordHandler = KeywordHandler:new()
@@ -54,7 +68,7 @@ end
 
 keywordHandler:addKeyword({ "job" }, StdModule.say, { npcHandler = npcHandler, text = "The outfitter. Ask me for a {trade}." })
 
-npcHandler:setMessage(MESSAGE_GREET, "I buy the gear you find on this floor, |PLAYERNAME|. Ask for a {trade}.")
+npcHandler:setMessage(MESSAGE_GREET, "I buy the gear and the hides, horns and stings you bring off this floor, |PLAYERNAME|. Ask for a {trade}.")
 npcHandler:setMessage(MESSAGE_FAREWELL, "Good climbing, |PLAYERNAME|.")
 npcHandler:setMessage(MESSAGE_WALKAWAY, "Good climbing.")
 npcHandler:setCallback(CALLBACK_GREET, refuseMurderers)

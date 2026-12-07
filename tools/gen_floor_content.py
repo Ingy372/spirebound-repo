@@ -123,8 +123,11 @@ def npc_defs(n, f):
         if g in town_buy:
             price = min(price, max(1, town_buy[g] // 3))  # never more than Hearthgate sells it for
         shop.append((gear_names.get(g, "item"), g, None, price))  # buys only: floor gear is earned by hunting
+    if n == gen_monsters.floor2.FLOOR:   # HL7: Floor 2's trade materials, until HL8 gives them uses
+        shop += gen_monsters.floor2.outfitter_rows(gen_monsters.floor_monsters())
     out[f"floor{n}_outfitter"] = dict(name=f"Outfitter of {town}", desc="the outfitter", look=(139, 113, 38, 76, 96, 0),
-                                      greet="I buy the gear you find on this floor, |PLAYERNAME|. Ask for a {trade}.", voices=[],
+                                      greet=("I buy the gear and the hides, horns and stings you bring off this floor, |PLAYERNAME|. Ask for a {trade}."
+                                             if n == gen_monsters.floor2.FLOOR else "I buy the gear you find on this floor, |PLAYERNAME|. Ask for a {trade}."), voices=[],
                                       shop=shop)
     return out
 

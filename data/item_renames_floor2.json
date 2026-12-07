@@ -1,0 +1,82 @@
+{
+ "12312": {
+  "name": "grazer horn",
+  "plural": "grazer horns",
+  "description": "Dropped on Floor 2 by Horned Grazers. The Outfitter of Highrest buys it."
+ },
+ "10293": {
+  "name": "ridge cat pelt",
+  "plural": "ridge cat pelts",
+  "description": "Dropped on Floor 2 by Ridge Cats and Greymane. The Outfitter of Highrest buys it."
+ },
+ "11684": {
+  "name": "strider plume",
+  "plural": "strider plumes",
+  "description": "Dropped on Floor 2 by Dust Striders. The Outfitter of Highrest buys it."
+ },
+ "17846": {
+  "name": "cutthroat's knife belt",
+  "plural": "cutthroat's knife belts",
+  "description": "Dropped on Floor 2 by Hill Cutthroats and Scarback. The Outfitter of Highrest buys it."
+ },
+ "9651": {
+  "name": "blight stinger",
+  "plural": "blight stingers",
+  "description": "Dropped on Floor 2 by Blight Wasps and the Hive Regent. The Outfitter of Highrest buys it."
+ },
+ "10307": {
+  "name": "herd bull hide",
+  "plural": "herd bull hides",
+  "description": "Dropped on Floor 2 by Herd Bulls. The Outfitter of Highrest buys it."
+ },
+ "10452": {
+  "name": "stonehide plate",
+  "plural": "stonehide plates",
+  "description": "Dropped on Floor 2 by Stonehide Bulls. The Outfitter of Highrest buys it."
+ },
+ "9665": {
+  "name": "wyrmling scale",
+  "plural": "wyrmling scales",
+  "description": "Dropped on Floor 2 by Mesa Wyrmlings. The Outfitter of Highrest buys it."
+ },
+ "15827": {
+  "name": "hornguard's helm horn",
+  "plural": "hornguard's helm horns",
+  "description": "Dropped on Floor 2 by Hornguards. The Outfitter of Highrest buys it."
+ },
+ "11448": {
+  "name": "slinger's woven cord",
+  "plural": "slinger's woven cords",
+  "description": "Dropped on Floor 2 by Hornguard Slingers. The Outfitter of Highrest buys it."
+ },
+ "10319": {
+  "name": "bellwether fleece",
+  "plural": "bellwether fleeces",
+  "description": "Dropped on Floor 2 by the Old Bellwether. The Outfitter of Highrest buys it."
+ },
+ "11550": {
+  "name": "sunscale shard",
+  "plural": "sunscale shards",
+  "description": "Dropped on Floor 2 by Sunscale. The Outfitter of Highrest buys it."
+ },
+ "10321": {
+  "name": "brute horn",
+  "plural": "brute horns",
+  "description": "Dropped on Floor 2 by the Horn Brute. The Outfitter of Highrest buys it."
+ },
+ "19359": {
+  "name": "aurochs crown-horn",
+  "plural": "aurochs crown-horns",
+  "description": "Dropped on Floor 2 by the Crowned Aurochs. The Outfitter of Highrest buys it."
+ },
+ "21204": {
+  "name": "Bellwether's Bell",
+  "plural": "Bellwether's Bells",
+  "description": "A cracked bronze bell from the Old Bellwether's throat. A keepsake for a house shelf."
+ },
+ "5920": {
+  "name": "Sunscale's Golden Scale",
+  "plural": "Sunscale's Golden Scales",
+  "description": "A scale from Sunscale's back, gold all the way through. A keepsake for a house wall."
+ }
+}
