@@ -69,6 +69,51 @@ PAL["glasswing"] = {
 }
 
 
+# ---------------------------------------------------------------- Trap Mimic (the Underkeep's chest that bites)
+# Cold grey-green damp oak, verdigris copper bands, a black iron lock, a deep red maw, bone teeth, a purple tongue,
+# acid-yellow eyes, dark chitin legs with pale claw tips, gold coins, dull green moss. (Tibia's chests: brown oak and gold.)
+PAL["trap_mimic"] = {
+    "box": ramp((22, 16, 12), (164, 136, 98), (92, 70, 48)),        # damp dark oak
+    "plank": flat((16, 18, 16)),
+    "band": ramp((14, 40, 36), (176, 232, 200), (62, 136, 114)),
+    "rivet": ramp((30, 60, 52), (230, 255, 240), (120, 190, 160)),
+    "lock": ramp((12, 12, 16), (150, 150, 160), (56, 56, 64)),
+    "maw": ramp((26, 2, 8), (180, 46, 52), (96, 12, 22)),
+    "lip": ramp((90, 30, 40), (250, 170, 170), (190, 90, 100)),
+    "teeth": ramp((96, 88, 70), (255, 250, 228), (214, 204, 172)),
+    "tongue": ramp((44, 10, 36), (236, 140, 206), (150, 52, 118)),
+    "eye": ramp((110, 100, 0), (255, 255, 200), (240, 226, 40)),
+    "leg_a": ramp((12, 10, 16), (150, 128, 140), (62, 50, 60)),
+    "leg_b": ramp((10, 8, 14), (120, 102, 112), (48, 38, 46)),
+    "claw": ramp((90, 80, 70), (246, 236, 214), (180, 166, 140)),
+    "coin": ramp((120, 70, 10), (255, 244, 160), (240, 186, 40)),
+    "moss": ramp((20, 28, 14), (150, 170, 100), (70, 92, 46)),
+}
+
+
+# ---------------------------------------------------------------- Chain Ghoul (the Underkeep's chained dead)
+# Grey-violet corpse skin, paler belly and jaw, ghost-green eyes, lank grey-white hair, black iron chains and bands,
+# old-bone spine knobs, teeth and claws. (Tibia's Ghoul is mud-brown and upright.)
+CORPSE = ((12, 8, 18), (196, 184, 190), (78, 66, 88))
+IRONC = ((14, 14, 20), (236, 240, 250), (96, 100, 114))
+PAL["chain_ghoul"] = {
+    "body": ramp(*CORPSE), "head": ramp(*CORPSE),
+    "belly": ramp((50, 44, 54), (226, 220, 220), (150, 142, 150)),
+    "snout": ramp((44, 38, 50), (214, 206, 206), (134, 124, 136)),
+    "nose": flat((20, 14, 22)),
+    "ear": ramp((50, 50, 56), (226, 226, 220), (140, 140, 140)), "hair": ramp((50, 50, 56), (226, 226, 220), (140, 140, 140)),
+    "eye": ramp((30, 110, 50), (230, 255, 210), (120, 240, 140)),
+    "leg_near": ramp((24, 20, 32), (190, 182, 190), (104, 96, 112)), "leg_far": ramp((16, 14, 22), (140, 132, 142), (74, 68, 82)),
+    "paw_near": ramp((30, 26, 36), (200, 194, 196), (116, 108, 122)), "paw_far": ramp((20, 18, 26), (150, 144, 150), (84, 78, 90)),
+    "tail_base": ramp(*IRONC), "tail_tip": ramp(*IRONC), "chain": ramp(*IRONC),
+    "iron": ramp((16, 16, 22), (210, 212, 222), (86, 88, 100)),
+    "bone": ramp((90, 84, 70), (246, 240, 218), (184, 176, 150)),
+    "rib": ramp((110, 100, 86), (240, 232, 206), (190, 180, 152)),   # ribs showing through: pale bone ridges
+    "claw": ramp((70, 64, 50), (236, 226, 196), (160, 150, 120)),
+    "teeth": ramp((100, 92, 70), (255, 248, 222), (214, 204, 170)),
+}
+
+
 def main():
     path = PIPE / "palette.json"
     data = json.loads(path.read_text(encoding="utf-8"))

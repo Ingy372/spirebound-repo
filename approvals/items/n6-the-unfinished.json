@@ -1,0 +1,18 @@
+{
+  "id": "n6-the-unfinished",
+  "title": "The Unfinished (the Sealed Cut's hidden boss): new look",
+  "kind": "art",
+  "date": "2026-12-07",
+  "status": "open",
+  "ask": "Approve this look for The Unfinished?",
+  "recommend": "Yes",
+  "old": [],
+  "new": [],
+  "pictures": [
+    "art/stylebook/pending/sheets/the_unfinished_sheet.png",
+    "art/stylebook/pending/sheets/the_unfinished_walk_all_4x.gif",
+    "art/stylebook/pending/sheets/the_unfinished_walk_S_4x.gif",
+    "art/stylebook/pending/sheets/the_unfinished_walk_E_4x.gif",
+    ".local/review/the_unfinished_round.png"
+  ]
+}

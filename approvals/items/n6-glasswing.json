@@ -1,0 +1,18 @@
+{
+  "id": "n6-glasswing",
+  "title": "Glasswing (the oldest shardling, Mystic addon hunt): new look",
+  "kind": "art",
+  "date": "2026-12-07",
+  "status": "open",
+  "ask": "Approve this look for Glasswing?",
+  "recommend": "Yes",
+  "old": [],
+  "new": [],
+  "pictures": [
+    "art/stylebook/pending/sheets/glasswing_sheet.png",
+    "art/stylebook/pending/sheets/glasswing_walk_all_4x.gif",
+    "art/stylebook/pending/sheets/glasswing_walk_S_4x.gif",
+    "art/stylebook/pending/sheets/glasswing_walk_E_4x.gif",
+    ".local/review/glasswing_round.png"
+  ]
+}

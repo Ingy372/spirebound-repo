@@ -58,3 +58,33 @@ Worked examples: `art/models/toad.py`, `wasp.py`, `snapper.py`, `thornsnap.py`.
 | Meadow Wasp | a bee with stubby wings | wings 2x longer with a dark leading-edge vein, a thin waist, six tapering abdomen bands, jaws, elbowed antennae, two-part legs |
 | Reed Snapper | a turtle with crab pincers glued on | one animal: a snapping turtle with plate seams, three rows of horn knobs, a hooked two-part beak, thick clawed legs, a ridged tail |
 | Thornsnap | a decent flytrap, plain leaves | a pale midrib on each leaf, a collar of sepals behind the head, a pale lip on each jaw rim |
+| The Unfinished (round 1) | smooth lumps, a blank white dome for a head | an empty helm with one lit eye and a crooked jaw plate, flat-faceted plates with pale rims, iron rivets and cramps at the joins, armature rods, a hanging plate, a timber prop for the uncarved shin, a sinewed arm with knuckles, a dragging walk |
+| Glasswing (round 1) | a flat butterfly; then a small grey lump under big wings | an upright body of faceted segments with feather shards, a beaked owl head with lit eyes, talons, a bright leading edge and a sliding glint on every pane, a deeper breathing beat |
+
+## Lessons from the money monsters (N6, 2026-12-07; the lead session's two review rounds)
+
+Apply these as a self-check on the first render of every creature, BEFORE anyone else looks at it:
+
+1. **The head carries the attitude.** A big creature with a plain round head reads as a toy, however detailed its body.
+   Give the head one strong idea (an empty helm with ONE lit eye, a jaw that does not fit, a beak and lit eyes) and
+   shade it with a ramp whose dark end is really dark: a light ramp turns a dome into a white blob.
+2. **Show how it is made.** Seams, rivets, cramps, straps, bands, rods and props where pieces meet. Construction
+   detail is what a veteran reads as "someone thought about this", and it is the cheapest way past "smooth lumps".
+3. **Flat planes catch light; balls don't.** Plates, lames and shards built as boxes and low-facet shapes (6 to 8
+   segments) get a lit face and a shadow face. Smooth ellipsoids in a pale ramp render as white balls.
+4. **A rim highlight on every plate and pane.** A thin pale tube ("rim" or "edge" part, weight 3.5) along the upper or
+   leading edge. Glass also needs one glint pixel that moves through the frames.
+5. **Hands and feet are pieces, not tubes.** A hand is a palm, knuckles, fingers and a thumb; a foot has toes or
+   talons. Check them in `bench.py grid`, not by eye at 3x.
+6. **The lower body is darker and more varied than the top.** A light lower body merges the legs into one mass; a
+   darker ramp with grain lets each leg read.
+7. **A walk with weight is uneven.** Heavy or broken creatures drag one side (that foot lifts less) and the body dips
+   onto it. A hover breathes: the wings open and close, the body bobs a pixel, the trailing bits drift.
+8. **Side views under the boss camera (HEIGHT_SHEAR 0.30):** anything that sticks up or out to the far side climbs
+   the canvas, and anything wide across the body stretches down the face. Keep tall extras (rods, chisels, shoulder
+   plates) pointing backward or low, and check the canvas edge in all four directions.
+9. **The far eye in side views** sits on the skyline as a stray dot, and both eyes peek over the head facing north.
+   Hide them by facing (read the rig's "Facing" empty, as `art/models/glasswing.py` `_far_side` does).
+10. **Shared ramps confuse the workbench.** Two parts with identical ramps (eye and glowing marks, two iron parts)
+    are told apart only by the id pass, so `motion`'s "jumps" lines can name the wrong part. Give each part that
+    matters its own ramp, or read those lines with care.

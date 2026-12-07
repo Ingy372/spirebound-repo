@@ -172,6 +172,8 @@ LOOKALIKES = {
     # N6 money monsters (2026-12-06): the Sealed Cut's boss and the oldest shardling
     "the_unfinished": [(55, "Behemoth"), (67, "Stone Golem")],
     "glasswing": [(294, "Wisp"), (263, "Crystal Spider")],
+    "trap_mimic": [(197, "look 197 (its current borrowed look)")],
+    "chain_ghoul": [(18, "Ghoul"), (33, "Skeleton")],
 }
 
 

@@ -1,0 +1,148 @@
+{
+ "name": "trap_mimic",
+ "parts": [
+  "none",
+  "box",
+  "plank",
+  "band",
+  "rivet",
+  "lock",
+  "maw",
+  "lip",
+  "teeth",
+  "tongue",
+  "eye",
+  "leg_a",
+  "leg_b",
+  "claw",
+  "coin",
+  "moss"
+ ],
+ "palette": "trap_mimic",
+ "walk_frames": 8,
+ "order": [
+  "N",
+  "E",
+  "S",
+  "W"
+ ],
+ "supersample": 4,
+ "view_tiles": 4.0,
+ "y_stretch": 1.414213562373095,
+ "world_linear": [
+  [
+   1.0,
+   0.0,
+   -0.3
+  ],
+  [
+   0.0,
+   1.414213562373095,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "depth_range": 3.0,
+ "rules": {
+  "weight": {
+   "eye": 9.0,
+   "teeth": 3.4,
+   "tongue": 2.0,
+   "maw": 1.6,
+   "band": 2.6,
+   "rivet": 3.5,
+   "lock": 3.0,
+   "plank": 3.0,
+   "coin": 4.0,
+   "moss": 1.6,
+   "claw": 3.0,
+   "leg_a": 1.4,
+   "leg_b": 1.4,
+   "box": 1.2,
+   "lip": 3.0
+  },
+  "thin": {
+   "eye": 2,
+   "teeth": 2,
+   "band": 2,
+   "rivet": 2,
+   "lock": 2,
+   "plank": 2,
+   "coin": 2,
+   "claw": 2,
+   "lip": 2
+  },
+  "soft": [
+   [
+    "box",
+    "plank",
+    "moss"
+   ],
+   [
+    "band",
+    "rivet"
+   ],
+   [
+    "maw",
+    "tongue",
+    "lip"
+   ]
+  ],
+  "no_outline": [],
+  "fur": [],
+  "texture": {
+   "box": [
+    0.55,
+    0.35
+   ],
+   "moss": [
+    0.7,
+    0.4
+   ],
+   "leg_a": [
+    0.3,
+    0.0
+   ],
+   "leg_b": [
+    0.3,
+    0.0
+   ],
+   "band": [
+    0.25,
+    0.0
+   ]
+  },
+  "bands": [
+   0.34,
+   0.45,
+   0.55,
+   0.64,
+   0.73,
+   0.82,
+   0.9
+  ],
+  "selout": [
+   "box",
+   "band",
+   "leg_a",
+   "leg_b"
+  ]
+ },
+ "ref": "look_197.png",
+ "canvas_offset": [
+  0,
+  0
+ ],
+ "placed": [
+  0,
+  0
+ ],
+ "auto_place": [
+  1,
+  1
+ ]
+}
