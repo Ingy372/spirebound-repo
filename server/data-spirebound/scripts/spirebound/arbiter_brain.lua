@@ -147,6 +147,10 @@ local flush1 = A.flush
 function A.flush(t)
 	flush1(t)
 	A.flush2()
+	local ok, err = pcall(A.snapshotPrices, math.min(t, now())) -- AI2d2: the market's going prices
+	if not ok then
+		logger.error("[Spirebound] Arbiter ledger: market prices failed: {}", tostring(err))
+	end
 	for _, p in ipairs(A.climbers()) do
 		A.seen(p:getGuid(), p:getName(), p:getLevel(), A.placeOf(p:getPosition()), math.min(t, now()))
 	end
@@ -283,6 +287,78 @@ local function listenAll()
 	A.listen(SpireQuests, "payGold", function(_, player)
 		A.noteContent(now(), "quest_reward", "")
 	end)
+	-- AI2d2: quests started. A quest starts in its giver's talk (the "yes"), so the ledger looks at the giver's quests
+	-- before and after each line said to them: one that moved from "not started" to "started" is counted.
+	if type(SpireQuests.talk) == "function" and not A.questTalkWrapped then
+		A.questTalkWrapped = true
+		local talk = SpireQuests.talk
+		local unpack = table.unpack or unpack
+		SpireQuests.talk = function(npc, handler, player, msg, giver)
+			local before = {}
+			local okBefore = pcall(function()
+				for _, q in ipairs(SpireQuests.list) do
+					if q.giver == giver then
+						before[q.id] = player:getStorageValue(q.storage)
+					end
+				end
+			end)
+			local r = (function(...) return { n = select("#", ...), ... } end)(talk(npc, handler, player, msg, giver))
+			if okBefore then
+				local ok, err = pcall(function()
+					for _, q in ipairs(SpireQuests.list) do
+						if q.giver == giver and (before[q.id] or -1) < 1 and player:getStorageValue(q.storage) == 1 then
+							A.noteContent(now(), "quest_started", q.id)
+						end
+					end
+				end)
+				if not ok then
+					logger.error("[Spirebound] Arbiter ledger: quest start listener failed: {}", tostring(err))
+				end
+			end
+			return unpack(r, 1, r.n)
+		end
+	end
+	-- AI2d2: boss attempts. A fight's first recorded hit is an attempt; a fight the boss shrugs off (it recovers, or a
+	-- private hall empties) is a failed one. Wins are counted as before (boss_beaten).
+	A.listen(SpireBoss, "recordHit", function(_, state)
+		if type(state) ~= "table" or state.ledgerAttempt ~= nil then
+			return
+		end
+		local name
+		for id, st in pairs(SpireBoss.fights or {}) do
+			if st == state then
+				local c = Creature(id)
+				name = c and c:getName() or nil
+			end
+		end
+		state.ledgerAttempt = name or false -- a fight record no boss owns (a rules test) is not an attempt
+		if name then
+			A.noteContent(now(), "boss_attempt", name)
+		end
+	end)
+	A.listen(SpireBoss, "shouldReset", function(result, state)
+		if result and type(state) == "table" and state.ledgerAttempt and not state.ledgerFailed then
+			state.ledgerFailed = true
+			A.noteContent(now(), "boss_failed", state.ledgerAttempt)
+		end
+	end)
+	-- AI2d2: health. Every save, timed.
+	if SpireSave and type(SpireSave.now) == "function" and not A.saveWrapped then
+		A.saveWrapped = true
+		local save = SpireSave.now
+		SpireSave.now = function(reason)
+			local t0 = systemTime and systemTime() or os.time() * 1000
+			local did = save(reason)
+			if did then
+				local ms = (systemTime and systemTime() or os.time() * 1000) - t0
+				local ok, err = pcall(A.noteSave, now(), ms)
+				if not ok then
+					logger.error("[Spirebound] Arbiter ledger: save timing failed: {}", tostring(err))
+				end
+			end
+			return did
+		end
+	end
 end
 
 local startup = GlobalEvent("SpireArbiterBrainStartup")

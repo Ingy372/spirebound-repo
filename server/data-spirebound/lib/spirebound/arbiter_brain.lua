@@ -227,6 +227,10 @@ A.TABLES2 = {
 		ENGINE=InnoDB DEFAULT CHARSET=utf8mb4]],
 	[[CREATE TABLE IF NOT EXISTS `arbiter_content` (`day` INT NOT NULL, `kind` VARCHAR(24) NOT NULL, `what` VARCHAR(64) NOT NULL,
 		`n` INT NOT NULL DEFAULT 0, PRIMARY KEY (`day`, `kind`, `what`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4]],
+	-- AI2d2: the market's going price for a short list of key goods, once a day per item and side (sell or buy offers)
+	[[CREATE TABLE IF NOT EXISTS `arbiter_prices` (`day` INT NOT NULL, `item` INT NOT NULL, `name` VARCHAR(64) NOT NULL,
+		`sale` TINYINT NOT NULL, `offers` INT NOT NULL DEFAULT 0, `amount` INT NOT NULL DEFAULT 0, `low` BIGINT NOT NULL DEFAULT 0,
+		`high` BIGINT NOT NULL DEFAULT 0, `avg` BIGINT NOT NULL DEFAULT 0, PRIMARY KEY (`day`, `item`, `sale`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4]],
 	[[CREATE TABLE IF NOT EXISTS `arbiter_company` (`hour` INT NOT NULL, `ground` VARCHAR(32) NOT NULL, `size` TINYINT NOT NULL,
 		`minutes` INT NOT NULL DEFAULT 0, PRIMARY KEY (`hour`, `ground`, `size`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4]],
 }
@@ -298,6 +302,62 @@ function A.flush2()
 	A.company = {}
 end
 
+-- AI2d2 (v2 design 5.1, "the market's going price for a short list of key goods"): potions, the Hearth Shards and the
+-- Waycrystals. Spirebound gear never reaches the market (scripts/spirebound/market_guard.lua), so it is not listed.
+A.KEY_GOODS = { 266, 236, 268, 237, 16124, 16119, 16120 }
+
+function A.keyGoods()
+	local list, seen = {}, {}
+	for _, id in ipairs(A.KEY_GOODS) do
+		list[#list + 1], seen[id] = id, true
+	end
+	for id in pairs((SpireCrystalData or {}).byItem or {}) do
+		if not seen[id] then
+			list[#list + 1], seen[id] = id, true
+		end
+	end
+	table.sort(list)
+	return list
+end
+
+-- Today's offers for the key goods, written over today's row (the flush runs every 5 minutes). Returns rows written.
+function A.snapshotPrices(t)
+	local ids = A.keyGoods()
+	if #ids == 0 then
+		return 0
+	end
+	local d, n = A.day(t), 0
+	local q = db.storeQuery("SELECT `itemtype`, `sale`, COUNT(*) AS `n`, SUM(`amount`) AS `amt`, MIN(`price`) AS `lo`, MAX(`price`) AS `hi`, "
+		.. "ROUND(AVG(`price`)) AS `av` FROM `market_offers` WHERE `itemtype` IN (" .. table.concat(ids, ",") .. ") GROUP BY `itemtype`, `sale`")
+	if not q then
+		return 0
+	end
+	repeat
+		local item, sale = Result.getNumber(q, "itemtype"), Result.getNumber(q, "sale")
+		local it = ItemType(item)
+		db.query(string.format("REPLACE INTO `arbiter_prices` (`day`, `item`, `name`, `sale`, `offers`, `amount`, `low`, `high`, `avg`) "
+			.. "VALUES (%d, %d, %s, %d, %d, %d, %d, %d, %d)", d, item, db.escapeString(it and it:getName() or tostring(item)), sale,
+			Result.getNumber(q, "n"), Result.getNumber(q, "amt"), Result.getNumber(q, "lo"), Result.getNumber(q, "hi"), Result.getNumber(q, "av")))
+		n = n + 1
+	until not Result.next(q)
+	Result.free(q)
+	return n
+end
+
+-- AI2d2 health: every save the game makes on its own schedule or at a big moment, timed. Kept per day in the state
+-- table (count, slowest in milliseconds, how many took a second or more); the report adds the server log's own lines.
+A.SLOW_SAVE_MS = 1000
+function A.noteSave(t, ms)
+	local d = A.day(t)
+	A.setState("saves_" .. d, (tonumber(A.state("saves_" .. d) or "0") or 0) + 1)
+	if A.state("save_max_" .. d) == nil or ms > (tonumber(A.state("save_max_" .. d)) or 0) then
+		A.setState("save_max_" .. d, math.floor(ms))
+	end
+	if ms >= A.SLOW_SAVE_MS then
+		A.setState("save_slow_" .. d, (tonumber(A.state("save_slow_" .. d) or "0") or 0) + 1)
+	end
+end
+
 -- a character seen (every flush for those online, and at logout)
 function A.seen(guid, name, level, place, t)
 	db.query(string.format("INSERT INTO `arbiter_players` (`guid`, `name`, `level`, `place`, `first_seen`, `last_seen`, `level_at`) "
@@ -334,6 +394,7 @@ function A.pruneMore(now)
 	db.query("DELETE FROM `arbiter_money` WHERE `day` < " .. A.day(cut))
 	db.query("DELETE FROM `arbiter_content` WHERE `day` < " .. A.day(cut))
 	db.query("DELETE FROM `arbiter_company` WHERE `hour` < " .. cut)
+	db.query("DELETE FROM `arbiter_prices` WHERE `day` < " .. A.day(cut))
 	db.query("DELETE FROM `arbiter_levels` WHERE `at` < " .. (now - 180 * 86400)) -- journeys are kept a season
 end
 

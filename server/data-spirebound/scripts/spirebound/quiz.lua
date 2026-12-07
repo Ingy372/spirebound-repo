@@ -79,11 +79,28 @@ function startup.onStartup()
 end
 startup:register()
 
+-- CR5 open item O10: !answer had no limit, so a script could fire every answer in the list at each question. Three
+-- guesses per climber per question. Pure: may this climber guess? (counts the guess when allowed)
+SpireQuiz.GUESSES = 3
+function SpireQuiz.guessAllowed(open, guid)
+	open.guesses = open.guesses or {}
+	local n = open.guesses[guid] or 0
+	if n >= SpireQuiz.GUESSES then
+		return false
+	end
+	open.guesses[guid] = n + 1
+	return true
+end
+
 local answer = TalkAction("!answer")
 function answer.onSay(player, words, param)
 	local open = SpireQuiz.open
 	if not open or os.time() > open.untilTime then
 		player:sendTextMessage(MESSAGE_STATUS, "There is no Tower Quiz right now. One comes every few hours.")
+		return false
+	end
+	if not SpireQuiz.guessAllowed(open, player:getGuid()) then
+		player:sendTextMessage(MESSAGE_STATUS, "You've had your three guesses at this one. Wait for the next quiz.")
 		return false
 	end
 	local row = SpireQuiz.QUESTIONS[open.index]

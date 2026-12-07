@@ -238,8 +238,9 @@ def main():
                 last_daily = now
                 try:
                     tail = subprocess.run(["tail", "-n", "4000", a.log], capture_output=True, text=True).stdout.splitlines()
-                    cut = (dt.datetime.now() - dt.timedelta(minutes=10)).strftime("%Y-%m-%d %H:%M")
-                    recent = [l for l in tail if "[error]" in l and l[1:17] >= cut]
+                    # (the engine writes its dates year-day-month: read them as dates, never compare them as text)
+                    cut = time.time() - 600
+                    recent = [l for l in tail if "[error]" in l and (engine_time(l[1:20]) or 0) >= cut]
                     if errors_piling(len(recent)):
                         alert(a.db, "nightwatch_errors", f"{len(recent)} errors in the server log in 10 minutes", log, post)
                 except OSError:
@@ -251,7 +252,18 @@ def main():
     log("night watch stops (test run over)")
 
 
+def engine_time(stamp):
+    """Canary's log date as Unix time, or None. It writes year-day-month: "2026-06-12 23:17:31" is 6 December (until
+    2026-12-07 the hourly error check compared these as year-month-day text and could miss a pile of errors)."""
+    try:
+        return time.mktime(time.strptime(stamp[:19], "%Y-%d-%m %H:%M:%S"))
+    except ValueError:
+        return None
+
+
 def selftest():
+    assert engine_time("2026-06-12 23:17:31") == time.mktime((2026, 12, 6, 23, 17, 31, 0, 0, -1)), "6 December, not 12 June"
+    assert engine_time("garbage") is None
     w = Watch()
     t = 1_000_000
     assert [w.on_down(t), w.on_down(t + 600)] == ["restart"] * 2

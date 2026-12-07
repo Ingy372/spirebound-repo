@@ -434,3 +434,23 @@ function startup.onStartup()
 	return true
 end
 startup:register()
+
+-- CR5 open item O7: a roll-call wisp stays where it appeared (nobody can carry it off or push it away to make its
+-- climber miss the roll call)
+function A.wispMoveRefusal(item)
+	if item and item.getActionId and item:getActionId() == A.ROLLCALL.wispAction then
+		return "The wisp can't be moved. Touch it (use it) if it waits for you."
+	end
+	return nil
+end
+
+local wispHands = EventCallback("SpireArbiterWispHands")
+function wispHands.playerOnMoveItem(player, item, count, fromPosition, toPosition, fromCylinder, toCylinder)
+	local why = A.wispMoveRefusal(item)
+	if why then
+		player:sendCancelMessage(why)
+		return false
+	end
+	return true
+end
+wispHands:register()

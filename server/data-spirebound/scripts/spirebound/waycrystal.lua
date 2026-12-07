@@ -62,6 +62,13 @@ for itemId in pairs(SpireCrystalData.byItem) do
 end
 crystal:register()
 
+-- AI2d2: where Waycrystals take people, for the Arbiter's ledger (counted per destination; never shown to players)
+function SpireCrystals.noteTrip(def, go)
+	if SpireArbiter and SpireArbiter.noteContent then
+		SpireArbiter.noteContent(os.time(), "crystal_trip", tostring(go and go.id or "?"))
+	end
+end
+
 local function finish(pid, startPos, startHealth, step)
 	local player = Player(pid)
 	local p = player and pending[pid]
@@ -100,6 +107,9 @@ local function finish(pid, startPos, startHealth, step)
 	here:sendMagicEffect(CONST_ME_TELEPORT)
 	player:teleportTo(dest)
 	dest:sendMagicEffect(CONST_ME_TELEPORT)
+	if SpireCrystals.noteTrip then
+		SpireCrystals.noteTrip(p.def, p.go)
+	end
 	logger.info("[Spirebound] {} used a {} to {}", player:getName(), p.def.name, p.go.id)
 end
 

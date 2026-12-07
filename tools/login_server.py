@@ -92,8 +92,36 @@ def too_many_fails(addr, now=None):
 
 
 def note_fail(addr, now=None):
+    now = now or time.time()
     with _fails_lock:
-        _fails.setdefault(addr, []).append(now or time.time())
+        _fails.setdefault(addr, []).append(now)
+        prune_counters(_fails, FAIL_WINDOW, now)
+
+
+PRUNE_AT = 5000            # addresses remembered before old ones are forgotten (CR5: the lists grew for ever)
+
+
+def prune_counters(table, window, now):
+    """Forget addresses whose last entry is older than the window, once the table is large."""
+    if len(table) > PRUNE_AT:
+        for a in [a for a, ts in table.items() if not ts or now - ts[-1] >= window]:
+            table.pop(a, None)
+
+
+# CR5 (open item O5): behind an HTTPS proxy on the rented host every request comes from the proxy's own address, so
+# one person's wrong passwords would lock everybody out. With SPIRE_TRUST_PROXY=1 (set only when the service sits
+# behind our own proxy) the player's address is read from the proxy's X-Forwarded-For line, and only from a proxy on
+# this machine; anyone else sending that line is ignored.
+TRUST_PROXY = os.environ.get("SPIRE_TRUST_PROXY") == "1"
+
+
+def client_addr(peer, forwarded, trust=None):
+    trust = TRUST_PROXY if trust is None else trust
+    if trust and peer in ("127.0.0.1", "::1") and forwarded:
+        last = forwarded.split(",")[-1].strip()
+        if re.fullmatch(r"[0-9a-fA-F:.]{2,45}", last):
+            return last
+    return peer
 
 
 def new_session(acc, now=None):
@@ -222,6 +250,7 @@ def signup(name, email, password, password2, addr, now=None, character="", sex="
     if len(tries) >= SIGNUP_TRIES:
         return False, "Too many sign-up attempts from here. Please wait an hour."
     _signup_tries[addr] = tries + [now]
+    prune_counters(_signup_tries, 3600, now)
     recent = [t for t in _signups.get(addr, []) if now - t < 3600]
     if len(recent) >= 3:
         return False, "You have made three accounts in the last hour. Please wait."
@@ -357,6 +386,8 @@ def security_post(form, addr, now=None):
     now = now or time.time()
     do, account = form.get("do", ""), form.get("account", "")
     if do == "confirm":
+        if too_many_fails(addr, now):              # CR5: guessing the six digits is limited like passwords are
+            return security_page("Too many wrong tries. Wait a few minutes and try again.")
         token = form.get("setup", "")
         pending = _pending.get(token)
         if not pending or pending[3] < now:
@@ -511,7 +542,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_POST(self):
-        addr = self.client_address[0]
+        addr = client_addr(self.client_address[0], self.headers.get("X-Forwarded-For"))
         if self.path.split("?", 1)[0] in ("/newchar", "/newchar/"):
             try:
                 size = int(self.headers.get("Content-Length", 0))
@@ -757,6 +788,35 @@ def selftest():
     assert "Too many sign-up attempts" in signup("Goodname1", "a@b.cd", "x", "x", "probe")[1], "the 21st try is refused"
     _signup_tries.pop("probe", None)
     assert Handler.timeout and Handler.timeout <= 60, "slow clients are cut off"
+    # CR5 second pass: the proxy line is believed only from our own proxy, and only when switched on
+    assert client_addr("203.0.113.9", "1.2.3.4", trust=True) == "203.0.113.9", "a stranger can't pick their own address"
+    assert client_addr("127.0.0.1", "1.2.3.4", trust=False) == "127.0.0.1", "off unless switched on"
+    assert client_addr("127.0.0.1", "9.9.9.9, 1.2.3.4", trust=True) == "1.2.3.4", "the proxy's own entry (the last) counts"
+    assert client_addr("127.0.0.1", "1.2.3.4'; DROP", trust=True) == "127.0.0.1", "nonsense is ignored"
+    # the two-step setup code can't be guessed without limit
+    for i in range(MAX_FAILS):
+        note_fail("guess", time.time())
+    assert "Too many wrong tries" in security_post({"do": "confirm", "setup": "x", "code": "123456"}, "guess"), "confirm is limited"
+    _fails.pop("guess", None)
+    # the address lists forget old entries once large
+    table = {f"a{i}": [0] for i in range(PRUNE_AT + 5)}
+    prune_counters(table, 60, 1000)
+    assert not table, "old addresses are forgotten"
+    # hostile form values never reach the database: every refusal below happens before any query
+    seen2 = []
+    globals()["sql"], keep = (lambda q: seen2.append(q) or []), sql
+    try:
+        for name, mail, char in (("x' OR '1'='1", "a@b.cd", "Mira"), ("Goodname", "a@b.cd' --", "Mira"),
+                                 ("Goodname", "a@b.cd", "Mira'); DROP TABLE players; --"), ("Goodname", "a@b.cd", "M" * 5000)):
+            ok, _ = signup(name, mail, "long enough pass 1", "long enough pass 1", "hostile", character=char, agree=True)
+            assert not ok, (name, mail, char[:20])
+        assert not seen2, seen2
+        ok, _ = new_character("x' OR 1=1 --", "pw", "Mira", "1", "hostile2", agree=True)
+        assert not ok and not seen2, "a hostile account name is refused before the database"
+        assert not new_character("jay", "x" * 500, "Mira", "1", "hostile3", agree=True)[0], "a huge password is refused"
+    finally:
+        globals()["sql"] = keep
+    _signup_tries.pop("hostile", None)
     print("login_server selftest: OK (with two-step login)")
 
 

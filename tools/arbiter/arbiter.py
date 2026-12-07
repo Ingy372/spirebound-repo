@@ -407,6 +407,8 @@ def ledger_sections(now, gl):
     if content:
         per = {}
         for kind, what, n in content:
+            if kind in SENSE_KINDS:
+                continue  # these have their own sections (AI2d2)
             per.setdefault(kind, []).append(f"{what} {n}" if what else str(n))
         for kind, items in per.items():
             L.append(f"- {kind.replace('_', ' ')}: " + ", ".join(items[:8]))
@@ -421,6 +423,109 @@ def ledger_sections(now, gl):
     restarts = sql(f"SELECT v FROM arbiter_state WHERE k = 'restarts_{day_of(now)}'")
     if restarts:
         L += [f"Server starts today: {restarts[0][0]}."]
+    return L, facts
+
+
+# ---------------------------------------------------------------- the ledger's last senses (AI2d2, v2 design 5.1)
+SENSE_KINDS = ("quest_started", "boss_attempt", "boss_failed", "boss_beaten", "crystal_trip")
+LOG_NOISE = ("key.pem not found", "executed as root", "Lua API documentation", "loadBoostedCreature", "loadBoostedBoss",
+             "registerWheelSpellTable", "Connection::onWriteOperation")
+LOG_TIME = re.compile(r"^\[(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)")
+SAVE_LINE = re.compile(r"Server saved in ([\d.]+) milliseconds")
+
+
+def engine_log_time(stamp):
+    """The engine (Canary) writes its log dates year-day-month: "2026-06-12 23:17:31" is 6 December. Unix time or None."""
+    try:
+        return time.mktime(time.strptime(stamp[:19], "%Y-%d-%m %H:%M:%S"))
+    except ValueError:
+        return None
+
+
+def log_health(path, since):
+    """From the server log: script errors and the engine's own save times since `since` (a Unix time).
+    Returns (error count, [(message, times)] most common first, save count, slowest save in ms, saves of 1 s or more)."""
+    errors, saves = {}, []
+    try:
+        lines = Path(path).read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return None
+    for line in lines:
+        m = LOG_TIME.match(line)
+        if not m:
+            continue
+        at = engine_log_time(m.group(1))
+        if at is None or at < since:
+            continue
+        if "[error]" in line or "[critical]" in line:
+            if any(n in line for n in LOG_NOISE):
+                continue
+            msg = re.sub(r"^\[[^]]*\] \[[a-z]+\] ", "", line).strip()[:140]
+            errors[msg] = errors.get(msg, 0) + 1
+        sm = SAVE_LINE.search(line)
+        if sm:
+            saves.append(float(sm.group(1)))
+    top = sorted(errors.items(), key=lambda kv: -kv[1])
+    return sum(errors.values()), top, len(saves), max(saves, default=0.0), sum(1 for x in saves if x >= 1000)
+
+
+def senses_sections(now, log_path=None):
+    """Bosses tried and beaten, quests started, where Waycrystals take people, the market's going prices, and health.
+    Returns (markdown lines, numbers for the AI: counts and names of places, items and bosses only)."""
+    since = day_of(now - 86400)
+    L, facts = [], {}
+    rows = sql(f"SELECT kind, what, SUM(n) FROM arbiter_content WHERE day >= {since} AND kind IN "
+               f"({', '.join(repr(k) for k in SENSE_KINDS)}) GROUP BY kind, what ORDER BY SUM(n) DESC")
+    by = {}
+    for kind, what, n in rows:
+        by.setdefault(kind, {})[what] = int(n)
+    L += ["## Bosses tried and beaten (today and yesterday)", ""]
+    bosses = sorted(set(by.get("boss_attempt", {})) | set(by.get("boss_beaten", {})))
+    if bosses:
+        for b in bosses:
+            t, f, w = by.get("boss_attempt", {}).get(b, 0), by.get("boss_failed", {}).get(b, 0), by.get("boss_beaten", {}).get(b, 0)
+            L.append(f"- **{b}**: {t} tries, {f} failed, {w} beaten")
+    else:
+        L.append("- Nobody fought a boss.")
+    facts["bosses"] = {b: dict(tries=by.get("boss_attempt", {}).get(b, 0), failed=by.get("boss_failed", {}).get(b, 0),
+                               beaten=by.get("boss_beaten", {}).get(b, 0)) for b in bosses}
+    started = by.get("quest_started", {})
+    L += ["", "## Quests started (today and yesterday)", ""]
+    L.append("- " + (", ".join(f"{q} {n}" for q, n in list(started.items())[:12]) if started else "None."))
+    facts["quests_started"] = started
+    trips = by.get("crystal_trip", {})
+    L += ["", "## Where Waycrystals took people (today and yesterday)", ""]
+    L.append("- " + (", ".join(f"{d} {n}" for d, n in trips.items()) if trips else "Nobody used one."))
+    facts["crystal_trips"] = trips
+    try:
+        prices = sql(f"SELECT name, sale, offers, amount, low, high, avg FROM arbiter_prices WHERE day = "
+                     f"(SELECT MAX(day) FROM arbiter_prices) ORDER BY name, sale DESC")
+    except RuntimeError:
+        prices = []  # the game has not made the table yet
+    L += ["", "## Market prices for key goods (latest day)", ""]
+    if prices:
+        for nm, sale, offers, amount, low, high, avg in prices:
+            side = "for sale" if str(sale) == "1" else "wanted"
+            L.append(f"- {nm} ({side}): {offers} offers, {amount} in all, {int(low):,}-{int(high):,} gold, about {int(avg):,} each")
+    else:
+        L.append("- Nothing listed on the market.")
+    facts["market"] = {f"{nm} {'sell' if str(sale) == '1' else 'buy'}": dict(offers=int(o), low=int(lo), high=int(hi), avg=int(av))
+                       for nm, sale, o, _a, lo, hi, av in prices}
+    L += ["", "## Health (last 24 hours)", ""]
+    d = day_of(now)
+    st = {k: v for k, v in sql(f"SELECT k, v FROM arbiter_state WHERE k IN ('restarts_{d}', 'saves_{d}', 'save_max_{d}', 'save_slow_{d}')")}
+    L.append(f"- Server starts today: {st.get(f'restarts_{d}', '0')}. Saves the game made today: {st.get(f'saves_{d}', '0')}, "
+             f"slowest {st.get(f'save_max_{d}', '0')} ms, {st.get(f'save_slow_{d}', '0')} took a second or more.")
+    h = log_health(log_path, now - 86400) if log_path else None
+    if h is None:
+        L.append("- (The server log was not readable, so script errors are not counted.)")
+        facts["health"] = dict(restarts=int(st.get(f"restarts_{d}", 0)), slow_saves=int(st.get(f"save_slow_{d}", 0)))
+    else:
+        n, top, saves, slowest, slow = h
+        L.append(f"- Script errors in the server log: **{n}**" + (": " + "; ".join(f"{m} ({c}x)" for m, c in top[:3]) if n else "."))
+        L.append(f"- The engine's own saves in the log: {saves}, slowest {slowest:.0f} ms, {slow} of a second or more.")
+        facts["health"] = dict(restarts=int(st.get(f"restarts_{d}", 0)), script_errors=n, slow_saves=int(st.get(f"save_slow_{d}", 0)) + slow,
+                               slowest_save_ms=max(slowest, float(st.get(f"save_max_{d}", 0) or 0)))
     return L, facts
 
 
@@ -756,6 +861,9 @@ def report(args, cfg, log):
         L += ["", "Orders the game refused: " + "; ".join(f"{k} {p}: {w}" for k, p, w in refused)]
     more, facts = ledger_sections(now, gl)
     L += [""] + more
+    senses, sfacts = senses_sections(now, getattr(args, "log", None) or str(ROOT / ".local" / "server.log"))
+    L += [""] + senses
+    facts.update(sfacts)
     L += ["", "## Preying on new players (last 7 days)", "",
           f"PvP kills in the last 24 hours: {pvp[0]}, of which {pvp[1]} on new players by much stronger players.", ""]
     L += [f"- {k}{' (' + g + ')' if g else ''}: {n} kills" for k, g, n in prey] or ["- Nobody."]
@@ -797,6 +905,43 @@ def fake_sql(answers):
     return run
 
 
+def senses_selftest():
+    """AI2d2: the senses' report sections from a pretend database and a small pretend log."""
+    global sql
+    import tempfile
+    real = sql
+    now = int(time.time())
+    d = day_of(now)
+    sql = fake_sql({
+        "kind IN": [("boss_attempt", "Gate Hound", 3), ("boss_failed", "Gate Hound", 2), ("boss_beaten", "Gate Hound", 1),
+                    ("quest_started", "first_blood", 4), ("crystal_trip", "hearthgate", 5)],
+        "FROM arbiter_prices": [("strong health potion", 1, 2, 15, 100, 120, 110)],
+        "FROM arbiter_state": [(f"restarts_{d}", "2"), (f"saves_{d}", "6"), (f"save_max_{d}", "1500"), (f"save_slow_{d}", "1")],
+    })
+    stamp = time.strftime("%Y-%d-%m %H:%M:%S", time.localtime(now - 60))      # the engine's own order: year-day-month
+    old = time.strftime("%Y-%d-%m %H:%M:%S", time.localtime(now - 3 * 86400))
+    with tempfile.NamedTemporaryFile("w", suffix=".log", delete=False, encoding="utf-8") as f:
+        f.write(f"[{stamp}.1] [error] Lua Script Error: boom\n[{stamp}.2] [error] Lua Script Error: boom\n"
+                f"[{stamp}.3] [error] File key.pem not found or valid\n[{old}.0] [error] an old error\n"
+                f"[{stamp}.4] [info] Server saved in 1250.5 milliseconds.\n[{stamp}.5] [info] Server saved in 3.2 milliseconds.\n")
+        logp = f.name
+    try:
+        L, facts = senses_sections(now, logp)
+        none, _ = senses_sections(now, logp + ".missing")
+    finally:
+        sql = real
+        os.unlink(logp)
+    text = "\n".join(L)
+    assert "**Gate Hound**: 3 tries, 2 failed, 1 beaten" in text, text
+    assert "first_blood 4" in text and "hearthgate 5" in text, text
+    assert "strong health potion (for sale): 2 offers, 15 in all, 100-120 gold, about 110 each" in text, text
+    assert "Script errors in the server log: **2**: Lua Script Error: boom (2x)" in text, text
+    assert "saves in the log: 2, slowest 1250 ms, 1 of a second or more" in text and "Server starts today: 2" in text, text
+    assert facts["health"]["script_errors"] == 2 and facts["bosses"]["Gate Hound"]["failed"] == 2
+    assert "not readable" in "\n".join(none)
+    assert engine_log_time("2026-06-12 23:17:31") == time.mktime((2026, 12, 6, 23, 17, 31, 0, 0, -1)), "6 December, not 12 June"
+
+
 def report_selftest():
     global sql
     real = sql
@@ -827,6 +972,7 @@ def report_selftest():
     assert facts["gold"]["gold_in"] == 6000 and facts["quit_points"][0]["characters"] == 9
     assert "alone 75%" in text and "secret found: well_vein 1" in text, text
     assert not any(k in json.dumps(facts) for k in ("Loadbot", "player")), "the AI's numbers carry no names"
+    senses_selftest()
 
 
 def selftest():
@@ -886,6 +1032,7 @@ def main():
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--env-file")
     ap.add_argument("--out-dir")
+    ap.add_argument("--log", help="the server log the health section reads (default .local/server.log)")
     args = ap.parse_args()
     if args.selftest:
         return selftest()

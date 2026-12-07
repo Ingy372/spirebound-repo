@@ -20,6 +20,40 @@ A.TABLES8 = {
 		`days_ledger` VARCHAR(1000) NOT NULL DEFAULT '') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4]],
 }
 
+-- CR5 open item O12: the petition was cut at 200 bytes, which could split an accented letter in half, and a client
+-- sending old-style (Latin-1) letters gave text the database refuses: the petition was lost while the player read
+-- "Recorded.". Pure: the text as clean UTF-8 of at most `max` bytes, cut only between whole letters.
+function A.cleanPetition(s, max)
+	local out, n, i = {}, 0, 1
+	while i <= #s do
+		local c = s:byte(i)
+		local len = c < 0x80 and 1 or (c >= 0xC2 and c <= 0xDF and 2) or (c >= 0xE0 and c <= 0xEF and 3) or (c >= 0xF0 and c <= 0xF4 and 4) or 0
+		local piece
+		if len > 1 then
+			piece = s:sub(i, i + len - 1)
+			for k = 2, len do
+				local b = piece:byte(k)
+				if not b or b < 0x80 or b > 0xBF then
+					piece, len = nil, 0
+					break
+				end
+			end
+		elseif len == 1 then
+			piece = string.char(c)
+		end
+		if not piece then -- not UTF-8: read the byte as a Latin-1 letter
+			piece, len = string.char(0xC0 + math.floor(c / 64), 0x80 + c % 64), 1 -- (LuaJIT has no utf8 library)
+		end
+		if n + #piece > max then
+			break
+		end
+		table.insert(out, piece)
+		n = n + #piece
+		i = i + len
+	end
+	return table.concat(out)
+end
+
 local petition = TalkAction("!petition")
 function petition.onSay(player, words, param)
 	local text = (param or ""):gsub("[%c]", " "):gsub("%s+", " "):gsub("^%s+", ""):gsub("%s+$", "")
@@ -37,7 +71,7 @@ function petition.onSay(player, words, param)
 	k:set("petDay", today)
 	k:set("petCount", n + 1)
 	db.query(string.format("INSERT INTO `arbiter_petitions` (`at`, `guid`, `name`, `text`) VALUES (%d, %d, %s, %s)", now(), player:getGuid(),
-		db.escapeString(player:getName()), db.escapeString(text:sub(1, A.PETITION.max))))
+		db.escapeString(player:getName()), db.escapeString(A.cleanPetition(text, A.PETITION.max))))
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Recorded.")
 	return true
 end

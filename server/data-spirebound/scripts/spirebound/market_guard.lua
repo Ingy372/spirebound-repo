@@ -5,7 +5,20 @@
 -- datapack's market item, removed by tools/build_server.py). Everything of ours in the depot moves to the Store Inbox,
 -- which the market never sells from, and while the market is open nothing of ours can be put in the depot.
 SpireMarket = SpireMarket or { open = {} }
-SpireMarket.OPEN_TIME = 15 * 60 -- the market counts as open this long after it was opened (it closes when you walk away)
+SpireMarket.OPEN_TIME = 15 * 60 -- (kept for older callers; the guard below no longer runs out after a time)
+-- CR5 open item O4: the guard used to end 15 minutes after the market opened, and a parcel mailed into the depot while
+-- the market stood open was never swept. The market closes when you walk away, so the guard now lasts exactly as long
+-- as you stand where you opened it, and every 2 seconds anything of ours that arrived in the depot meanwhile is moved
+-- to the Store Inbox too.
+SpireMarket.SWEEP_MS = 2000
+
+-- Pure: is the market still open for this record ({ at, pos }) with the player standing at `here`?
+function SpireMarket.stillOpen(rec, here)
+	if type(rec) ~= "table" or not rec.pos or not here then
+		return false
+	end
+	return here.z == rec.pos.z and math.abs(here.x - rec.pos.x) <= 1 and math.abs(here.y - rec.pos.y) <= 1
+end
 SpireMarket.TEXT = "Spirebound gear can't be sold on the market: it would lose its tier, familiarity and name. Trade it hand to hand. Yours was moved to your Store Inbox."
 
 -- an item of ours: Spirebound gear, secret gear, or anything with its own name or text written on it
@@ -56,7 +69,8 @@ function SpireMarket.openFor(player)
 	if moved > 0 then
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, SpireMarket.TEXT)
 	end
-	SpireMarket.open[player:getGuid()] = os.time()
+	local pos = player:getPosition()
+	SpireMarket.open[player:getGuid()] = { at = os.time(), pos = { x = pos.x, y = pos.y, z = pos.z } }
 	player:openMarket()
 	return moved
 end
@@ -91,8 +105,7 @@ end
 
 local move = EventCallback("SpireMarketGuardMove")
 function move.playerOnMoveItem(player, item, count, fromPosition, toPosition, fromCylinder, toCylinder)
-	local at = SpireMarket.open[player:getGuid()]
-	if at and os.time() - at < SpireMarket.OPEN_TIME and toCylinder and toCylinder.isItem and toCylinder:isItem()
+	if SpireMarket.stillOpen(SpireMarket.open[player:getGuid()], player:getPosition()) and toCylinder and toCylinder.isItem and toCylinder:isItem()
 		and inDepot(toCylinder) then
 		local holds = SpireMarket.ours(item)
 		if not holds and item:isContainer() then
@@ -111,3 +124,19 @@ function move.playerOnMoveItem(player, item, count, fromPosition, toPosition, fr
 	return true
 end
 move:register()
+
+-- every 2 seconds: players who still stand at an open market get anything of ours that arrived (by mail) swept out
+local sweeper = GlobalEvent("SpireMarketSweep")
+function sweeper.onThink(interval)
+	for guid, rec in pairs(SpireMarket.open) do
+		local p = Player(guid)
+		if not p or not SpireMarket.stillOpen(rec, p:getPosition()) then
+			SpireMarket.open[guid] = nil
+		elseif SpireMarket.sweep(p) > 0 then
+			p:sendTextMessage(MESSAGE_EVENT_ADVANCE, SpireMarket.TEXT)
+		end
+	end
+	return true
+end
+sweeper:interval(SpireMarket.SWEEP_MS)
+sweeper:register()
