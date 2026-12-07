@@ -115,3 +115,60 @@ the dot colour and the skin around them are now as below). Touch-ups: `art/touch
   Vanguard it is the hair's second tone, so the workbench counts each dot as a lone hair pixel, named in the note);
   one edit per frame anchored to the eye; west views keep one dot in the same colour; north untouched. Checked:
   outlines identical, no stale edit, no new lint fault on the other three.
+
+## The head is built first, the way Tibia builds it (Jay, 2026-12-07; study by the lead, first head not yet drawn)
+
+Jay, on the round-3 faces: "no its still not there. it still looks off. i think we should attempt to build the face
+first and construct it EXACTLY the way tibia does. examine 5-6 outfits and look at the face to create a set of rules.
+hopefully the face will be the exact same through the sample outfits, but even if its not its fine. then we will build
+the outfit around the face."
+
+**The study.** Nine Tibia outfits (citizen, hunter, mage, knight, noble, warrior; female citizen, hunter, knight),
+standing, facing south and east, read pixel by pixel from the client files on Jay's PC (`.local/review/face_study/`,
+local only, never committed). The face is very nearly the same drawing on all nine (the mage's is a smaller version
+under a hat). We copy the construction, never a pixel, and paint it in our own colours.
+
+**Why ours looked off (Vanguard, standing, south):** our face is a flat band 9 pixels wide across the whole head with
+one skin tone, bare at both sides, and a 3-pixel chin stuck under it; our hair cap is 8 rows over a 12-wide head.
+Tibia's face is a small bright shield 5 to 6 pixels wide inside a 9 to 10 wide head, framed by hair on both sides,
+lit down the middle, tapering to the chin. The eye dots were never the problem; the face around them was.
+
+**Facing south (the nine agree):**
+- H1. The head is 11 rows tall and 9 to 10 pixels wide: 6 rows of hair, then 5 rows of face. Hair is more than half
+  of the head.
+- H2. The face is a shield, by row from the top: 4 skin pixels, 5 to 6, the eye row (eye, 3 skin, eye), 5, then a
+  3-pixel chin. Under the chin a 3-pixel dark line, darker than the outline's neighbours, separates head and chest.
+- H3. Hair comes down BOTH sides of the face to the eye row (2 to 3 hair pixels on the light side, 1 to 2 dark hair
+  pixels on the shadow side). Skin never touches the outline on the top three face rows.
+- H4. The eyes are one outline-dark pixel each, on the third face row, exactly 3 skin pixels apart (2 under a wide
+  hat). The eye on the lean side sits against the dark hair or the dark cheek edge; the other may have 1 or 2 cheek
+  pixels beside it (an ear or cheek, two tones down).
+- H5. Light: ONE column of the lightest skin tone runs down the middle of the face from the second row to the
+  fourth (the nose and brow ridge). The pixels beside it are one tone down, the face's edge two or three tones down.
+  Between the eyes the three pixels read mid, light, mid. Four to five skin tones in all, no speckle.
+- H6. The face slides with the lean of the body: each of the last two rows starts one pixel further right than the
+  row above (chin centre one to two pixels right of the forehead centre). The head is upright otherwise.
+- H7. No mouth, no nose pixel, no brow line, no eye white.
+
+**Facing east:**
+- H8. The face is a strip at the front of the head, 2 pixels wide at the top, 4 to 5 at the nose row in the middle,
+  2 at the chin, 7 to 8 rows tall; the hair takes the back 6 to 7 columns and wraps one pixel under the far eye row.
+- H9. Both eyes show as single dark dots in ONE column, 4 rows apart (rows 2 and 6 of the strip), with one skin
+  pixel behind them and one or two in front. The front edge of the face is a dark outline column.
+- H10. The lightest tone sits in the middle rows between the eyes (two to three pixels, the nose), darker toward the
+  hair.
+
+**West and north:** west is the east head mirrored only when a face shows; Tibia's west and north show hair only.
+Ours keep what the model shows, with the same hair cap rules.
+
+**Walking:** the whole head moves as one piece with the bob; nothing inside it changes from frame to frame.
+
+**The whole figure (a finding, not yet a rule; Jay has not been asked):** Tibia's figure leans: the head stands 8 to
+12 pixels left of the feet facing south, because height is drawn up and to the left. Ours stand straight up. This
+may be part of "still looks off" and is noted for Jay; nothing is changed for it.
+
+**How it is applied:** the head (hair cap, face, chin line, both views) is drawn by hand as ONE piece with the
+workbench in our own palette, first on the Vanguard only, standing and all walk frames. The lead looks at it beside
+the current head before anything goes to Jay or to the other three classes. This replaces rule F7 for the head: the
+head's own outline may change (it gets narrower); nothing below the chin line does. Hoods, hats and leaf bands are
+drawn over the same head afterwards.
