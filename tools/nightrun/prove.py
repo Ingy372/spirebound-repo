@@ -479,6 +479,9 @@ def write_page(res):
             L.append(f"| {name} | not run | | | |")
             continue
         L.append(f"| {name} | **{r['result']}** | {r['at']} ({r.get('commit')}) | {r['minutes']} | {r['reason'].replace('|', '/')} |")
+    status = PAGE.parent / "proofs_status.md"           # the night-run session's latest report for the lead (kept by hand)
+    if status.exists():
+        L += ["", status.read_text(encoding="utf-8").strip()]
     PAGE.parent.mkdir(parents=True, exist_ok=True)
     PAGE.write_text("\n".join(L) + "\n", encoding="utf-8")
 

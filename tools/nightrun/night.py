@@ -136,6 +136,7 @@ def precheck(testers, out, wd, seconds=900):
     for th in threads:
         th.join(seconds + 600)
     weapon_proof = PV.results().get("weapon10", {}).get("result") == "PASS"
+    resupply_proof = PV.results().get("resupply", {}).get("result") == "PASS"
     why, notes = [], []
     for t in testers:
         st = t.st or {}
@@ -146,8 +147,10 @@ def precheck(testers, out, wd, seconds=900):
             why.append(f"{name}: its client failed {t.failures} time(s)")
         if not st.get("vocation"):
             why.append(f"{name}: did not get through the Arrival Yard (no class)")
-        if t.bought_potions <= 0:
-            why.append(f"{name}: bought no potions")
+        if t.bought_potions <= 0 and (t.ran_low or not resupply_proof):
+            why.append(f"{name}: bought no potions" + (" although it ran low" if t.ran_low else ""))
+        elif t.bought_potions <= 0:
+            notes.append(f"{name} never ran low on potions, so bought none (buying is proven by the resupply proof)")
         if lvl >= 10 and "level 10 weapon" not in t.milestones and not weapon_proof:
             why.append(f"{name}: level {lvl} without the level 10 weapon")
         if lvl <= lv0 and not (lv0 >= 15 and xp > xp0):
