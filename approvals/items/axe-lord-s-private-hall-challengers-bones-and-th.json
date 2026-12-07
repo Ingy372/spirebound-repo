@@ -1,0 +1,16 @@
+{
+  "id": "axe-lord-s-private-hall-challengers-bones-and-th",
+  "title": "Axe-Lord's private hall: challengers' bones and the losers' arms on the walls",
+  "kind": "map",
+  "date": "2026-12-07",
+  "status": "open",
+  "ask": "Is the private hall dressed enough, with the duelling floor still clear?",
+  "recommend": "Yes",
+  "old": [
+    ".local/map_review_2026-12-06/second_look/hall_private_before.png"
+  ],
+  "new": [
+    ".local/map_review_2026-12-06/second_look/hall_private_after.png"
+  ],
+  "pictures": []
+}

@@ -1,0 +1,22 @@
+{
+  "id": "caves-a-feature-no-other-cave-has-counting-room",
+  "title": "Caves: a feature no other cave has (counting room, midden, roots, spring)",
+  "kind": "map",
+  "date": "2026-12-07",
+  "status": "open",
+  "ask": "Do these four cave chambers read as their own places?",
+  "recommend": "Yes",
+  "old": [
+    ".local/map_review_2026-12-06/second_look/cave_counting_before.png",
+    ".local/map_review_2026-12-06/second_look/cave_midden_before.png",
+    ".local/map_review_2026-12-06/second_look/cave_roots_before.png",
+    ".local/map_review_2026-12-06/second_look/cave_spring_before.png"
+  ],
+  "new": [
+    ".local/map_review_2026-12-06/second_look/cave_counting_after.png",
+    ".local/map_review_2026-12-06/second_look/cave_midden_after.png",
+    ".local/map_review_2026-12-06/second_look/cave_roots_after.png",
+    ".local/map_review_2026-12-06/second_look/cave_spring_after.png"
+  ],
+  "pictures": []
+}

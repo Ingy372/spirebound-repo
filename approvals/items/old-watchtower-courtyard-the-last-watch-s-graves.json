@@ -1,0 +1,16 @@
+{
+  "id": "old-watchtower-courtyard-the-last-watch-s-graves",
+  "title": "Old Watchtower courtyard: the last watch's graves, a siege cart, a burnt camp",
+  "kind": "map",
+  "date": "2026-12-07",
+  "status": "open",
+  "ask": "Do these traces of the siege fit the Watchtower?",
+  "recommend": "Yes",
+  "old": [
+    ".local/map_review_2026-12-06/second_look/watchtower_before.png"
+  ],
+  "new": [
+    ".local/map_review_2026-12-06/second_look/watchtower_after.png"
+  ],
+  "pictures": []
+}

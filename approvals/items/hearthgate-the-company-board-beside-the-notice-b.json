@@ -1,0 +1,16 @@
+{
+  "id": "hearthgate-the-company-board-beside-the-notice-b",
+  "title": "Hearthgate: the Company Board beside the notice board",
+  "kind": "map",
+  "date": "2026-12-07",
+  "status": "open",
+  "ask": "Is the Company Board in the right place?",
+  "recommend": "Yes",
+  "old": [
+    ".local/map_review_2026-12-06/second_look/company_board_before.png"
+  ],
+  "new": [
+    ".local/map_review_2026-12-06/second_look/company_board_after.png"
+  ],
+  "pictures": []
+}
