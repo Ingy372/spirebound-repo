@@ -127,3 +127,30 @@ def build(m, z=7):
             opened += 1
         done[L["id"]] = opened
     return done
+
+
+def trails(m, z=7, share=0.045):
+    """The trails were plain ribbons of one ground: a light scatter of walkable things along every ground's open tiles
+    (pebbles and old bones on dirt and gravel, wild flowers on grass, a fern at the edges), never at the gate, a sign,
+    a named point or a monster group's spot."""
+    import wilds
+    rng = random.Random(7338)
+    block = wilds.blockers()
+    n = 0
+    for L in getattr(m, "wilds", []):
+        if L["c"].get("floor", 1) != 1:
+            continue
+        keep = set()
+        for gx, gy in L["gate"]:
+            keep |= {(gx + a, gy + b) for a in range(-4, 5) for b in range(-4, 5)}
+        keep |= set(DG.keep_clear(m, z, spawn_r=1))
+        pool = wilds.WALKOVER.get(wilds.TRAIL_GROUND.get(L["c"].get("trail"), "dirt"), S.STONES)
+        for x, y in sorted(L["open"]):
+            p = (x, y, z)
+            if (x, y) in keep or m.items.get(p) or p not in m.ground:
+                continue
+            edge = any(not wilds.walkable(m, (x + a, y + b, z), block) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            if rng.random() < (share * 2 if edge else share):
+                m.put(x, y, z, rng.choice((S.FLOWERS + [3737]) if edge and rng.random() < 0.5 else pool))
+                n += 1
+    return n
