@@ -382,6 +382,8 @@ function rv.onSay(player, words, param)
 	elseif cmd == "where" then
 		local p = player:getPosition()
 		logger.info("[LOADTEST] rv where {} x={} y={} z={}", player:getName(), p.x, p.y, p.z)
+	elseif cmd == "yardfight" then -- NR6: a new, classless character at the rat cellar's doorway with the practice club
+		SpireYardFight.start(player, rest)
 	elseif cmd == "npcspot" then -- NF1: stand next to pair n's (or "A|B"'s) first NPC, facing it, in hearing of the second
 		local pr = SpireNpcPick.floor1Pairs()[tonumber(rest) or 0]
 		local wantA, wantB = rest:match("^(.-)|(.+)$")
@@ -555,4 +557,140 @@ SpireNpcPick.tradeListeners.review = function(player, npcName)
 	if isBot(player) then
 		logger.info("[LOADTEST] rv npcshop {} npc={}", player:getName(), (npcName:gsub(" ", "_")))
 	end
+end
+
+-- NR6: the Arrival Yard's rat cellar, fought for real. "/rv yardfight <seconds> <careful|careless> [potion]": the
+-- character becomes what a new player is in the yard (level 1, no class, 150 health, the practice club in hand, the
+-- yard's one health potion), stands on the tile in front of the stair room's safe doorway and fights the real rats with
+-- the engine's own melee. Careful: it only fights what reaches it, drinks the potion at a third of its health (when it
+-- has one), and steps back into the safe stair room below 40% to rest until 90%. Careless: it stands and fights.
+SpireYardFight = SpireYardFight or { runs = {} }
+local YF = SpireYardFight
+
+local function ratsNextTo(pos)
+	local out = {}
+	for _, c in ipairs(Game.getSpectators(pos, false, false, 1, 1, 1, 1) or {}) do
+		if c:isMonster() and c:getName() == "Pen Rat" then
+			out[#out + 1] = c
+		end
+	end
+	return out
+end
+
+local yfDeath = CreatureEvent("SpireYardFightDeath")
+function yfDeath.onDeath(player)
+	local r = YF.runs[player:getId()]
+	if r then
+		r.died = r.died + 1
+	end
+	return true
+end
+yfDeath:register()
+
+function YF.start(player, rest)
+	local secs, mode, pot = rest:match("^(%d+)%s+(%a+)%s*(%a*)")
+	local door = WorldPoints.tutorial_cellar_door
+	local front = Position(door.x, door.y + 1, door.z)
+	local safe = WorldPoints.stairs_granary and Position(WorldPoints.stairs_granary.x, WorldPoints.stairs_granary.y + 2, door.z) or door
+	player:setVocation(Vocation(0))
+	player:setMaxHealth(150)
+	player:addHealth(150)
+	for slot = CONST_SLOT_FIRST, CONST_SLOT_LAST do
+		local it = player:getSlotItem(slot)
+		if it and slot ~= CONST_SLOT_BACKPACK then
+			it:remove()
+		end
+	end
+	local bp = player:getSlotItem(CONST_SLOT_BACKPACK)
+	if bp then
+		for i = bp:getSize() - 1, 0, -1 do
+			local it = bp:getItem(i)
+			if it then
+				it:remove()
+			end
+		end
+	end
+	player:addItem(3270, 1, true, 1, CONST_SLOT_LEFT)
+	if pot == "potion" then
+		player:addItem(266, 1)
+	end
+	player:registerEvent("SpireYardFightDeath")
+	player:teleportTo(front, true)
+	local r = { careful = mode == "careful", idle = mode == "idle", untilT = os.time() + (tonumber(secs) or 120), died = 0, kills = 0, minhp = 150,
+		maxadj = 0, rests = 0, potions = 0, front = front, safe = safe, resting = false, hits = 0, startExp = player:getExperience() }
+	YF.runs[player:getId()] = r
+	local pid = player:getId()
+	local function tick()
+		local p = Player(pid)
+		if not p then
+			return
+		end
+		local pos = p:getPosition()
+		if os.time() >= r.untilT then
+			p:setTarget(nil)
+			logger.info("[LOADTEST] rv yardfight {} careful={} died={} kills={} minhp={} maxadj={} rests={} potions={} level={} hp={} exp={} taken={}",
+				p:getName(), r.careful and 1 or 0, r.died, r.kills, r.minhp, r.maxadj, r.rests, r.potions, p:getLevel(), p:getHealth(),
+				p:getExperience() - r.startExp, r.taken or 0)
+			YF.runs[pid] = nil
+			return
+		end
+		addEvent(tick, 500)
+		local hp, max = p:getHealth(), p:getMaxHealth()
+		r.minhp = math.min(r.minhp, hp)
+		if r.lasthp and hp < r.lasthp then
+			r.taken = (r.taken or 0) + (r.lasthp - hp)
+		end
+		r.lasthp = hp
+		if r.died > (r.seenDeaths or 0) then -- respawned in town: back to the doorway, as a player would come back
+			r.seenDeaths = r.died
+			r.resting = false
+			p:teleportTo(r.front, true)
+			return
+		end
+		local adj = ratsNextTo(pos)
+		r.maxadj = math.max(r.maxadj, #adj)
+		if r.careful then
+			if not r.resting and hp < max / 3 and p:getItemCount(266) > 0 then
+				p:removeItem(266, 1) -- the yard's health potion (what it heals: the potion's own numbers)
+				p:addHealth(math.random(125, 175))
+				r.potions = r.potions + 1
+				return
+			end
+			if not r.resting and hp < max * 0.4 then
+				r.resting = true
+				r.rests = r.rests + 1
+				p:setTarget(nil)
+				p:teleportTo(r.safe, true) -- (a step through the doorway into the safe room)
+				return
+			end
+			if r.resting then
+				if hp >= max * 0.9 then
+					r.resting = false
+					p:teleportTo(r.front, true)
+				end
+				return
+			end
+		end
+		if r.idle then
+			return
+		end
+		local t = p:getTarget()
+		if t and t:getHealth() <= 0 then
+			t = nil
+		end
+		local tc = r.target and Creature(r.target)
+		if r.target and (not tc or tc:getHealth() <= 0) then
+			if not tc or tc:getPosition():getDistance(pos) <= 1 then
+				r.kills = r.kills + 1
+			end
+			r.target = nil
+		end
+		if not t and #adj > 0 then
+			table.sort(adj, function(x, y) return x:getHealth() < y:getHealth() end)
+			p:setTarget(adj[1])
+			r.target = adj[1]:getId()
+			r.hits = r.hits + 1
+		end
+	end
+	addEvent(tick, 500)
 end

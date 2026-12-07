@@ -1324,6 +1324,31 @@ for _k, (_a, _b, _word) in enumerate([("Alchemist Ivo", "Tailor Quill", "quill")
 REVIEW_CASES += NF1_CASES
 
 
+# NR6: the Arrival Yard's rat cellar fought for real (scripts/spirebound/dev_review.lua, /rv yardfight): a new
+# classless level 1 with the practice club and the yard's potion holds the safe doorway. Careful (rests in the safe
+# room when hurt) must never die; the careless one (stands and fights everything) shows how hard the cellar is.
+def _check_yard(careful):
+    def check(lines):
+        r = _rv(lines, "yardfight")[0]
+        detail = ("died %(died)s times, %(kills)s rats beaten, lowest health %(minhp)s, at most %(maxadj)s rats next to it, "
+                  "rested %(rests)s times, drank %(potions)s potions, took %(taken)s damage in all, gained %(exp)s experience, ended at level %(level)s") % r
+        return (r["died"] == 0 if careful else True), detail
+    return check
+
+
+NR6_CASES = [   # in offensive fight mode (full attack, the least defence): the worst case for a newcomer
+    dict(name="NR6 a careful newcomer holds the cellar doorway for 4 minutes (offensive mode)", voc=1, level=1, stay=250,
+         logins=[[(2, "unsecure", ""), (1, "say", "/rv yardfight 240 careful potion")]], check=_check_yard(True)),
+    dict(name="NR6 a careless newcomer stands and fights for 3 minutes (offensive mode; how hard the cellar is)", voc=1,
+         level=1, stay=190, delay=260, logins=[[(2, "unsecure", ""), (1, "say", "/rv yardfight 180 careless potion")]],
+         check=_check_yard(False)),
+    dict(name="NR6 a newcomer who stands still without fighting for 3 minutes (offensive mode, a stuck player)", voc=1,
+         level=1, stay=190, delay=460, logins=[[(2, "unsecure", ""), (1, "say", "/rv yardfight 180 idle")]],
+         check=_check_yard(False)),
+]
+REVIEW_CASES += NR6_CASES
+
+
 async def review_test(only=None):
     e = env()
     db = config_value("mysqlDatabase")
