@@ -5,7 +5,7 @@
    [
     [
      1117,
-     1222,
+     1221,
      7
     ],
     "west"
@@ -36,7 +36,7 @@
     true
    ]
   ],
-  "steps": 375,
+  "steps": 377,
   "text": "leave Hearthgate by the west gate, follow the road west about 60 steps, then follow the road north about 260 steps to its south entrance",
   "title": "The Old Watchtower",
   "turns": [
@@ -59,7 +59,7 @@
    ],
    [
     1142,
-    1283,
+    1282,
     7
    ],
    [
@@ -68,43 +68,43 @@
     7
    ],
    [
-    1114,
-    1248,
+    1113,
+    1249,
     7
    ],
    [
-    1113,
+    1115,
     1219,
     7
    ],
    [
-    1083,
+    1085,
     1218,
     7
    ],
    [
     1076,
-    1188,
+    1190,
     7
    ],
    [
     1076,
-    1158,
+    1160,
     7
    ],
    [
     1076,
-    1128,
+    1130,
     7
    ],
    [
-    1062,
+    1064,
     1110,
     7
    ],
    [
     1052,
-    1088,
+    1090,
     7
    ]
   ]
@@ -114,11 +114,19 @@
   "forks": [
    [
     [
-     1365,
-     1285,
+     1316,
+     1287,
      7
     ],
-    "north"
+    "east"
+   ],
+   [
+    [
+     1323,
+     1288,
+     7
+    ],
+    "north-east"
    ],
    [
     [
@@ -137,42 +145,32 @@
   "legs": [
    [
     "east",
-    75,
+    80,
     true
    ],
    [
     "north",
-    60,
+    55,
     true
    ],
    [
-    "west",
-    5,
-    true
-   ],
-   [
-    "north",
-    5,
+    "north-west",
+    15,
     true
    ]
   ],
   "steps": 204,
-  "text": "leave Hearthgate by the east gate, follow the road east about 75 steps, then follow the road north about 60 steps, then follow the road west about 5 steps, then follow the road north about 5 steps to its south entrance",
+  "text": "leave Hearthgate by the east gate, follow the road east about 80 steps, then follow the road north about 55 steps, then follow the road north-west about 15 steps to its south entrance",
   "title": "The Bandit Road",
   "turns": [
    [
-    1365,
-    1285,
+    1366,
+    1284,
     7
    ],
    [
     1367,
     1227,
-    7
-   ],
-   [
-    1361,
-    1226,
     7
    ]
   ],
@@ -189,12 +187,12 @@
    ],
    [
     1322,
-    1286,
+    1288,
     7
    ],
    [
     1352,
-    1285,
+    1284,
     7
    ],
    [
@@ -214,7 +212,7 @@
   "forks": [
    [
     [
-     1170,
+     1171,
      1287,
      7
     ],
@@ -243,7 +241,7 @@
     true
    ]
   ],
-  "steps": 122,
+  "steps": 121,
   "text": "leave Hearthgate by the west gate, walk south about 30 steps, then follow the road west about 10 steps, then follow the road south about 25 steps to its north entrance",
   "title": "Boar Meadow",
   "turns": [
@@ -266,11 +264,11 @@
    ],
    [
     1172,
-    1285,
+    1286,
     7
    ],
    [
-    1168,
+    1167,
     1313,
     7
    ]
@@ -449,27 +447,19 @@
   "forks": [
    [
     [
-     1313,
-     1284,
+     1316,
+     1287,
      7
     ],
     "east"
    ],
    [
     [
-     1326,
-     1286,
+     1323,
+     1288,
      7
     ],
-    "east"
-   ],
-   [
-    [
-     1365,
-     1285,
-     7
-    ],
-    "north"
+    "north-east"
    ],
    [
     [
@@ -538,12 +528,12 @@
    ],
    [
     1322,
-    1286,
+    1288,
     7
    ],
    [
     1352,
-    1285,
+    1284,
     7
    ],
    [
@@ -690,7 +680,7 @@
     true
    ]
   ],
-  "steps": 234,
+  "steps": 235,
   "text": "leave Hearthgate by the west gate, follow the road west about 100 steps, then follow the road south about 75 steps to its north entrance",
   "title": "Reedmarsh",
   "turns": [
@@ -713,7 +703,7 @@
    ],
    [
     1142,
-    1283,
+    1282,
     7
    ],
    [
@@ -722,17 +712,17 @@
     7
    ],
    [
-    1101,
+    1102,
     1261,
     7
    ],
    [
     1093,
-    1284,
+    1283,
     7
    ],
    [
-    1085,
+    1086,
     1309,
     7
    ]
@@ -743,11 +733,19 @@
   "forks": [
    [
     [
-     1335,
-     1285,
+     1316,
+     1287,
      7
     ],
-    "south-east"
+    "east"
+   ],
+   [
+    [
+     1323,
+     1288,
+     7
+    ],
+    "north-east"
    ],
    [
     [
@@ -798,8 +796,8 @@
   "title": "Shard Fields",
   "turns": [
    [
-    1335,
-    1285,
+    1334,
+    1284,
     7
    ],
    [
@@ -826,7 +824,7 @@
    ],
    [
     1322,
-    1286,
+    1288,
     7
    ],
    [
@@ -841,11 +839,19 @@
   "forks": [
    [
     [
-     1365,
-     1285,
+     1316,
+     1287,
      7
     ],
-    "north"
+    "east"
+   ],
+   [
+    [
+     1323,
+     1288,
+     7
+    ],
+    "north-east"
    ],
    [
     [
@@ -914,12 +920,12 @@
    ],
    [
     1322,
-    1286,
+    1288,
     7
    ],
    [
     1352,
-    1285,
+    1284,
     7
    ],
    [
@@ -979,16 +985,16 @@
   "forks": [
    [
     [
-     1313,
-     1284,
+     1316,
+     1287,
      7
     ],
     "east"
    ],
    [
     [
-     1321,
-     1286,
+     1324,
+     1285,
      7
     ],
     "north"
@@ -1002,14 +1008,35 @@
   "legs": [
    [
     "east",
-    40,
+    25,
+    true
+   ],
+   [
+    "south-east",
+    10,
+    true
+   ],
+   [
+    "north",
+    5,
     true
    ]
   ],
-  "steps": 94,
-  "text": "leave Hearthgate by the east gate, follow the road east about 40 steps to its south entrance",
+  "steps": 96,
+  "text": "leave Hearthgate by the east gate, follow the road east about 25 steps, then follow the road south-east about 10 steps, then follow the road north about 5 steps to its south entrance",
   "title": "Toad Pond",
-  "turns": [],
+  "turns": [
+   [
+    1311,
+    1282,
+    7
+   ],
+   [
+    1321,
+    1288,
+    7
+   ]
+  ],
   "via": [
    [
     1262,
@@ -1019,6 +1046,11 @@
    [
     1292,
     1285,
+    7
+   ],
+   [
+    1322,
+    1287,
     7
    ]
   ]
@@ -1079,7 +1111,7 @@
     true
    ]
   ],
-  "steps": 81,
+  "steps": 80,
   "text": "leave Hearthgate by the west gate, follow the road west about 25 steps to its south entrance",
   "title": "The Ratwarren",
   "turns": [],
@@ -1272,7 +1304,7 @@
     true
    ]
   ],
-  "steps": 180,
+  "steps": 181,
   "text": "leave Hearthgate by the west gate, follow the road west about 55 steps, then follow the road north about 25 steps, then walk west about 20 steps, then follow the road south about 25 steps to its east entrance",
   "title": "Wolf Copse",
   "turns": [
@@ -1305,7 +1337,7 @@
    ],
    [
     1142,
-    1283,
+    1282,
     7
    ],
    [
@@ -1314,7 +1346,7 @@
     7
    ],
    [
-    1101,
+    1102,
     1261,
     7
    ]

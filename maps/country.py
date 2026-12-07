@@ -266,3 +266,38 @@ def road_ends(m, box, z=7):
 
 def build(m, box=(1000, 1000, 1400, 1400)):
     return dict(finds=len(finds(m, box)), ends=road_ends(m, box), **shores(m, box))
+
+
+def finish(m, box=(1000, 1000, 1400, 1400)):
+    """Run last, after every other builder: the meadows fill only what is still bare."""
+    return meadows(m, box)
+
+
+def meadows(m, box=(1000, 1000, 1400, 1400), z=7):
+    """Every stretch of lawn the finished-place checker still finds bare becomes a meadow: clumps of wild flowers,
+    loose stones and low ferns (all walkable, so nothing is blocked, not even in the town or the tutorial yard), with a
+    shrub or young tree here and there where it stands well clear of every path, wall, door, point and spawn."""
+    import finished_check as FC
+    rng = random.Random(5152)
+    busy = _busy(m, z)
+    walkable = S.FLOWERS + S.STONES + [3737]
+    n = 0
+    for f in FC.bare_stretches(m, box, levels=[z]):
+        x1, y1, x2, y2 = f["box"]
+        seed = x1 * 7 + y1
+        for y in range(y1, y2 + 1):
+            for x in range(x1, x2 + 1):
+                p = (x, y, z)
+                if p not in m.ground or m.items.get(p) or m.ground[p] not in S.GRASS_IDS or p in m.road_tiles:
+                    continue
+                v = S.noise(x * 1.6, y * 1.6, seed)
+                if v > 0.58 and rng.random() < 0.35:
+                    m.put(x, y, z, rng.choice(walkable))
+                    n += 1
+                elif v > 0.7 and (x, y) not in busy and rng.random() < 0.06:
+                    m.put(x, y, z, rng.choice(S.BUSHES + S.TREES_BROAD[:2]))
+                    n += 1
+                elif rng.random() < 0.03:
+                    m.put(x, y, z, rng.choice(walkable))
+                    n += 1
+    return n

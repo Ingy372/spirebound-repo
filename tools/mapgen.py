@@ -413,9 +413,9 @@ class Map:
                 self.road_tiles.add(p)
 
         def wob(length, t, seed):
-            if not wind or length < 40:
+            if not wind or length < 16:                   # MW6 (review F9): shorter roads wind too
                 return 0
-            amp = min(4.0, length / 22.0)
+            amp = min(4.0, length / 12.0)
             return int(round(amp * math.sin(math.pi * t) * math.sin((2 + seed % 3) * math.pi * t)))
 
         n = abs(x2 - x1)
@@ -430,6 +430,12 @@ class Map:
             off = wob(n, i / max(n, 1), x2 + y2)
             for d in range(width):
                 lay(x2 + d - width // 2 + off, y)
+        if wind and x1 != x2 and y1 != y2:              # MW6: a rounded bend instead of a square corner
+            sx, sy = (1 if x1 < x2 else -1), (1 if y2 > y1 else -1)
+            for i in range(-2, 3):
+                for j in range(-2, 3):
+                    if i * i + j * j <= 5:
+                        lay(x2 - sx * abs(i) + (0 if i else 0), y1 + sy * abs(j))
 
     def zone(self, tier, x, y, w, h, z=None):
         self.zones.append((tier, x, y, x + w - 1, y + h - 1, z))

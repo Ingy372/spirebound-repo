@@ -175,7 +175,9 @@ def forest(m, x0, y0, w, h, z, keep=(), thresh=0.6, density=0.5, seed=7, cell=4,
     kinds = TREES_FIR + TREES_BROAD + TREES_BROAD
     for y in range(y0, y0 + h):
         for x in range(x0, x0 + w):
-            if (x // cell, y // cell) in dilated or not free(m, x, y, z):
+            jx = int(round((noise(x * 0.9, y * 0.9, seed + 3) - 0.5) * 2 * cell))    # MW6: ragged wood edges, not
+            jy = int(round((noise(y * 0.9, x * 0.9, seed + 5) - 0.5) * 2 * cell))    # 4 x 4 blocks
+            if ((x + jx) // cell, (y + jy) // cell) in dilated or not free(m, x, y, z):
                 continue
             if any(ax <= x < ax + aw and ay <= y < ay + ah for ax, ay, aw, ah in avoid):
                 continue

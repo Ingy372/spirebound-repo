@@ -14,8 +14,8 @@ SpireWorksPieces = {
 	},
 	[2] = {
 		{ x = 1098, y = 1217, z = 7, op = "transform", id = 8660, src = 8659 },
-		{ x = 1104, y = 1216, z = 7, op = "transform", id = 8660, src = 8659 },
-		{ x = 1110, y = 1216, z = 7, op = "transform", id = 8660, src = 8659 },
+		{ x = 1104, y = 1215, z = 7, op = "transform", id = 8660, src = 8659 },
+		{ x = 1110, y = 1215, z = 7, op = "transform", id = 8660, src = 8659 },
 		{ x = 1116, y = 1216, z = 7, op = "transform", id = 8660, src = 8659 },
 		{ x = 1122, y = 1217, z = 7, op = "transform", id = 8660, src = 8659 },
 	},
