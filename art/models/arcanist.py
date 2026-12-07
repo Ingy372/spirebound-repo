@@ -41,7 +41,8 @@ PIXEL_RULES = H.pixel_rules(
 )
 
 SPEC = H.spec(robe=("robe", "trim", 0.105), torso_r=(0.096, 0.146, 0.182), arm_r=0.054, leg_r=0.044, stride=0.13, stride_shift=0.05, lift=0.070, robe_follow=0.35, bob=0.046,
-              arm_swing=0.24, elbow_bend=0.06, sway=0.012,   # the walk (OA2): only the shoe tip shows under the hem
+              arm_swing=0.17, elbow_bend=0.034, sway=0.012,   # the walk (OA2): only the shoe tip shows under the hem;
+              # arms swing about 30% less (Jay, 2026-12-07: "the arm swing on the mystic and arcanist are both slightly exaggerated")
               strands=(-1.3, -0.3, 0.8))
 
 
@@ -64,7 +65,7 @@ def build(model_cls, facing):
 def _cast_hand(sh, a, walking):
     if not walking:
         return sh + Vector((0.170, -0.050, -0.130))
-    return sh + Vector((0.170 + 0.025 * math.sin(a), -0.050, -0.130 + 0.012 * math.sin(2 * a)))   # rocks a pixel with the step (OA2)
+    return sh + Vector((0.170 + 0.018 * math.sin(a), -0.050, -0.130 + 0.012 * math.sin(2 * a)))   # rocks a pixel with the step (OA2), 30% less (Jay)
 
 
 def pose(m, t):
