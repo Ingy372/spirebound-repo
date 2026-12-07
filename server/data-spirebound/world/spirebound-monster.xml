@@ -2807,575 +2807,424 @@
 	<monster centerx="1136" centery="1106" centerz="7" radius="3">
 		<monster name="Acorn Squirrel" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="2059" centery="1262" centerz="7" radius="2">
+	<monster centerx="2058" centery="1265" centerz="7" radius="2">
 		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="50" />
 		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="50" />
 	</monster>
-	<monster centerx="2061" centery="1267" centerz="7" radius="2">
+	<monster centerx="2059" centery="1269" centerz="7" radius="2">
 		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="50" />
 	</monster>
-	<monster centerx="2056" centery="1270" centerz="7" radius="2">
-		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="50" />
-		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="50" />
+	<monster centerx="2063" centery="1271" centerz="7" radius="2">
+		<monster name="Horned Grazer" x="0" y="-1" z="7" spawntime="50" />
+		<monster name="Horned Grazer" x="-1" y="-1" z="7" spawntime="50" />
 	</monster>
-	<monster centerx="2054" centery="1264" centerz="7" radius="2">
-		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="50" />
-		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="50" />
-	</monster>
-	<monster centerx="2079" centery="1263" centerz="7" radius="2">
+	<monster centerx="2085" centery="1263" centerz="7" radius="2">
 		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="50" />
 		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="50" />
 	</monster>
-	<monster centerx="2083" centery="1268" centerz="7" radius="2">
+	<monster centerx="2085" centery="1267" centerz="7" radius="2">
+		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="50" />
+		<monster name="Horned Grazer" x="-2" y="0" z="7" spawntime="50" />
+	</monster>
+	<monster centerx="2081" centery="1270" centerz="7" radius="2">
 		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="50" />
 	</monster>
-	<monster centerx="2076" centery="1270" centerz="7" radius="2">
+	<monster centerx="2061" centery="1279" centerz="7" radius="2">
 		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="50" />
 		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="50" />
 	</monster>
-	<monster centerx="2073" centery="1265" centerz="7" radius="2">
+	<monster centerx="2067" centery="1276" centerz="7" radius="2">
 		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="50" />
 		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="50" />
 	</monster>
-	<monster centerx="2061" centery="1282" centerz="7" radius="2">
+	<monster centerx="2066" centery="1283" centerz="7" radius="2">
 		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="50" />
 		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="50" />
 	</monster>
-	<monster centerx="2064" centery="1287" centerz="7" radius="2">
+	<monster centerx="2081" centery="1276" centerz="7" radius="2">
 		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="50" />
 	</monster>
-	<monster centerx="2058" centery="1289" centerz="7" radius="2">
-		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="50" />
-		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="50" />
-	</monster>
-	<monster centerx="2054" centery="1284" centerz="7" radius="2">
+	<monster centerx="2083" centery="1281" centerz="7" radius="2">
 		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="50" />
 		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="50" />
 	</monster>
-	<monster centerx="2078" centery="1280" centerz="7" radius="2">
+	<monster centerx="2079" centery="1281" centerz="7" radius="2">
 		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="50" />
 		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="50" />
 	</monster>
-	<monster centerx="2082" centery="1285" centerz="7" radius="2">
-		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="50" />
-	</monster>
-	<monster centerx="2075" centery="1287" centerz="7" radius="2">
+	<monster centerx="2064" centery="1286" centerz="7" radius="2">
 		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="50" />
 		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="50" />
 	</monster>
-	<monster centerx="2072" centery="1282" centerz="7" radius="2">
+	<monster centerx="2068" centery="1287" centerz="7" radius="2">
+		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="50" />
+	</monster>
+	<monster centerx="2077" centery="1287" centerz="7" radius="2">
 		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="50" />
 		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="50" />
 	</monster>
-	<monster centerx="2216" centery="1262" centerz="7" radius="2">
+	<monster centerx="2081" centery="1285" centerz="7" radius="2">
+		<monster name="Horned Grazer" x="0" y="-1" z="7" spawntime="50" />
+		<monster name="Horned Grazer" x="-1" y="-1" z="7" spawntime="50" />
+	</monster>
+	<monster centerx="2213" centery="1265" centerz="7" radius="2">
 		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="55" />
 		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="55" />
 		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="55" />
 		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="55" />
 		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="-2" y="0" z="7" spawntime="55" />
+	</monster>
+	<monster centerx="2211" centery="1277" centerz="7" radius="2">
+		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="55" />
+	</monster>
+	<monster centerx="2219" centery="1287" centerz="7" radius="2">
+		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="-2" y="0" z="7" spawntime="55" />
+	</monster>
+	<monster centerx="2213" centery="1286" centerz="7" radius="2">
+		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="1" y="-1" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="1" y="1" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="2" y="0" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="1" y="-2" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="2" y="-1" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="2" y="1" z="7" spawntime="55" />
+	</monster>
+	<monster centerx="2241" centery="1265" centerz="7" radius="2">
+		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="55" />
+	</monster>
+	<monster centerx="2242" centery="1277" centerz="7" radius="2">
+		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="-2" y="0" z="7" spawntime="55" />
 		<monster name="Dust Strider" x="-1" y="-1" z="7" spawntime="55" />
 	</monster>
-	<monster centerx="2219" centery="1267" centerz="7" radius="2">
+	<monster centerx="2234" centery="1287" centerz="7" radius="2">
 		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="55" />
 		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="55" />
 		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="55" />
 		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="55" />
 		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="-2" y="0" z="7" spawntime="55" />
 	</monster>
-	<monster centerx="2213" centery="1270" centerz="7" radius="2">
+	<monster centerx="2240" centery="1286" centerz="7" radius="2">
 		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="55" />
 		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="55" />
 		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="-1" y="-1" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="-1" y="1" z="7" spawntime="55" />
-	</monster>
-	<monster centerx="2209" centery="1264" centerz="7" radius="2">
-		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="-1" y="-1" z="7" spawntime="55" />
-	</monster>
-	<monster centerx="2235" centery="1264" centerz="7" radius="2">
-		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="-1" y="-1" z="7" spawntime="55" />
-	</monster>
-	<monster centerx="2238" centery="1269" centerz="7" radius="2">
-		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="55" />
-	</monster>
-	<monster centerx="2232" centery="1271" centerz="7" radius="2">
-		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="-1" y="-1" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="-1" y="1" z="7" spawntime="55" />
-	</monster>
-	<monster centerx="2230" centery="1266" centerz="7" radius="2">
-		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="-1" y="-1" z="7" spawntime="55" />
-	</monster>
-	<monster centerx="2216" centery="1281" centerz="7" radius="2">
-		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="-1" y="-1" z="7" spawntime="55" />
-	</monster>
-	<monster centerx="2219" centery="1286" centerz="7" radius="2">
-		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="55" />
-	</monster>
-	<monster centerx="2213" centery="1288" centerz="7" radius="2">
-		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="-2" y="0" z="7" spawntime="55" />
 		<monster name="Dust Strider" x="-1" y="-1" z="7" spawntime="55" />
 		<monster name="Dust Strider" x="-1" y="1" z="7" spawntime="55" />
 	</monster>
-	<monster centerx="2210" centery="1283" centerz="7" radius="2">
+	<monster centerx="2223" centery="1274" centerz="7" radius="2">
 		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="55" />
 		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="55" />
 		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="55" />
 		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="55" />
 		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="-2" y="0" z="7" spawntime="55" />
 		<monster name="Dust Strider" x="-1" y="-1" z="7" spawntime="55" />
 	</monster>
-	<monster centerx="2234" centery="1278" centerz="7" radius="2">
+	<monster centerx="2231" centery="1275" centerz="7" radius="2">
 		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="55" />
 		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="55" />
 		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="55" />
 		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="55" />
 		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="-2" y="0" z="7" spawntime="55" />
+	</monster>
+	<monster centerx="2227" centery="1280" centerz="7" radius="2">
+		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="55" />
+		<monster name="Dust Strider" x="-2" y="0" z="7" spawntime="55" />
 		<monster name="Dust Strider" x="-1" y="-1" z="7" spawntime="55" />
 	</monster>
-	<monster centerx="2238" centery="1283" centerz="7" radius="2">
-		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="55" />
-	</monster>
-	<monster centerx="2231" centery="1285" centerz="7" radius="2">
-		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="-1" y="-1" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="-1" y="1" z="7" spawntime="55" />
-	</monster>
-	<monster centerx="2228" centery="1280" centerz="7" radius="2">
-		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="55" />
-		<monster name="Dust Strider" x="-1" y="-1" z="7" spawntime="55" />
-	</monster>
-	<monster centerx="2044" centery="1226" centerz="7" radius="2">
+	<monster centerx="2021" centery="1225" centerz="7" radius="2">
 		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="2038" centery="1224" centerz="7" radius="2">
+	<monster centerx="2018" centery="1227" centerz="7" radius="2">
+		<monster name="Ridge Cat" x="0" y="-1" z="7" spawntime="45" />
+	</monster>
+	<monster centerx="2045" centery="1225" centerz="7" radius="2">
 		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="2039" centery="1217" centerz="7" radius="2">
+	<monster centerx="2048" centery="1227" centerz="7" radius="2">
 		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="2047" centery="1217" centerz="7" radius="2">
+	<monster centerx="2015" centery="1213" centerz="7" radius="2">
 		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="2053" centery="1219" centerz="7" radius="2">
+	<monster centerx="2017" centery="1217" centerz="7" radius="2">
 		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="2052" centery="1226" centerz="7" radius="2">
+	<monster centerx="2026" centery="1218" centerz="7" radius="2">
 		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="2021" centery="1226" centerz="7" radius="2">
+	<monster centerx="2029" centery="1220" centerz="7" radius="2">
+		<monster name="Ridge Cat" x="-1" y="0" z="7" spawntime="45" />
+	</monster>
+	<monster centerx="2040" centery="1218" centerz="7" radius="2">
 		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="2015" centery="1224" centerz="7" radius="2">
+	<monster centerx="2043" centery="1220" centerz="7" radius="2">
 		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="2016" centery="1217" centerz="7" radius="2">
+	<monster centerx="2051" centery="1213" centerz="7" radius="2">
 		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="2024" centery="1216" centerz="7" radius="2">
+	<monster centerx="2053" centery="1217" centerz="7" radius="2">
 		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="2030" centery="1219" centerz="7" radius="2">
+	<monster centerx="2017" centery="1201" centerz="7" radius="2">
 		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="2029" centery="1226" centerz="7" radius="2">
+	<monster centerx="2021" centery="1203" centerz="7" radius="2">
 		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="2047" centery="1202" centerz="7" radius="2">
+	<monster centerx="2031" centery="1198" centerz="7" radius="2">
 		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="2041" centery="1200" centerz="7" radius="2">
+	<monster centerx="2037" centery="1198" centerz="7" radius="2">
 		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="2042" centery="1193" centerz="7" radius="2">
+	<monster centerx="2034" centery="1200" centerz="7" radius="2">
 		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="2050" centery="1193" centerz="7" radius="2">
+	<monster centerx="2047" centery="1201" centerz="7" radius="2">
 		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="2056" centery="1195" centerz="7" radius="2">
+	<monster centerx="2051" centery="1203" centerz="7" radius="2">
 		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="2055" centery="1202" centerz="7" radius="2">
+	<monster centerx="2028" centery="1209" centerz="7" radius="2">
 		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="2021" centery="1206" centerz="7" radius="2">
+	<monster centerx="2040" centery="1209" centerz="7" radius="2">
 		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="2015" centery="1204" centerz="7" radius="2">
+	<monster centerx="2034" centery="1204" centerz="7" radius="2">
 		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="2016" centery="1197" centerz="7" radius="2">
+	<monster centerx="2034" centery="1214" centerz="7" radius="2">
 		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="2024" centery="1197" centerz="7" radius="2">
+	<monster centerx="2039" centery="1214" centerz="7" radius="2">
 		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="2030" centery="1199" centerz="7" radius="2">
-		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="45" />
+	<monster centerx="2284" centery="1218" centerz="8" radius="2">
+		<monster name="Blight Wasp" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="1" y="0" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="-2" y="0" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="-1" y="-1" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="-1" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="2029" centery="1206" centerz="7" radius="2">
-		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="45" />
+	<monster centerx="2252" centery="1218" centerz="8" radius="2">
+		<monster name="Blight Wasp" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="1" y="0" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="-2" y="0" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="-1" y="-1" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="-1" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="2277" centery="1226" centerz="7" radius="2">
+	<monster centerx="2248" centery="1197" centerz="8" radius="2">
+		<monster name="Blight Wasp" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="1" y="0" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="-2" y="0" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="-1" y="-1" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="-1" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="2248" centery="1211" centerz="8" radius="2">
+		<monster name="Blight Wasp" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="1" y="0" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="-2" y="0" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="-1" y="-1" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="-1" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="2284" centery="1204" centerz="8" radius="2">
+		<monster name="Blight Wasp" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="1" y="0" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="-2" y="0" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="-1" y="-1" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="-1" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="2276" centery="1218" centerz="8" radius="2">
+		<monster name="Blight Wasp" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="1" y="0" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="-2" y="0" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="-1" y="-1" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="-1" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="2260" centery="1218" centerz="8" radius="2">
+		<monster name="Blight Wasp" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="1" y="0" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="-2" y="0" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="-1" y="-1" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="-1" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="2252" centery="1204" centerz="8" radius="2">
+		<monster name="Blight Wasp" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="1" y="0" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="-2" y="0" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="-1" y="-1" z="8" spawntime="80" />
+		<monster name="Blight Wasp" x="-1" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="2248" centery="1223" centerz="7" radius="2">
 		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
-	</monster>
-	<monster centerx="2272" centery="1224" centerz="7" radius="2">
-		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="0" y="-1" z="7" spawntime="55" />
-	</monster>
-	<monster centerx="2272" centery="1217" centerz="7" radius="2">
-		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="0" y="-1" z="7" spawntime="55" />
 		<monster name="Blight Wasp" x="0" y="1" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="1" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="-1" y="-1" z="7" spawntime="55" />
-	</monster>
-	<monster centerx="2280" centery="1217" centerz="7" radius="2">
-		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="0" y="-1" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="0" y="1" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="1" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="-1" y="-1" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="-1" y="1" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="1" y="-1" z="7" spawntime="55" />
-	</monster>
-	<monster centerx="2286" centery="1219" centerz="7" radius="2">
-		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="0" y="-1" z="7" spawntime="55" />
-	</monster>
-	<monster centerx="2285" centery="1226" centerz="7" radius="2">
-		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
 	</monster>
 	<monster centerx="2251" centery="1227" centerz="7" radius="2">
 		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
 		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="0" y="-1" z="7" spawntime="55" />
 	</monster>
-	<monster centerx="2245" centery="1225" centerz="7" radius="2">
+	<monster centerx="2253" centery="1222" centerz="7" radius="2">
+		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
+	</monster>
+	<monster centerx="2281" centery="1221" centerz="7" radius="2">
+		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
+	</monster>
+	<monster centerx="2278" centery="1226" centerz="7" radius="2">
 		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
 		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
 		<monster name="Blight Wasp" x="0" y="-1" z="7" spawntime="55" />
 	</monster>
-	<monster centerx="2246" centery="1218" centerz="7" radius="2">
+	<monster centerx="2283" centery="1225" centerz="7" radius="2">
+		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="-2" y="0" z="7" spawntime="55" />
+	</monster>
+	<monster centerx="2253" centery="1213" centerz="7" radius="2">
+		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="0" y="-1" z="7" spawntime="55" />
+	</monster>
+	<monster centerx="2248" centery="1214" centerz="7" radius="2">
+		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="0" y="-1" z="7" spawntime="55" />
+	</monster>
+	<monster centerx="2250" centery="1209" centerz="7" radius="2">
 		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
 		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
 		<monster name="Blight Wasp" x="0" y="-1" z="7" spawntime="55" />
 		<monster name="Blight Wasp" x="0" y="1" z="7" spawntime="55" />
 		<monster name="Blight Wasp" x="1" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="-1" y="-1" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="-2" y="0" z="7" spawntime="55" />
 	</monster>
-	<monster centerx="2254" centery="1218" centerz="7" radius="2">
+	<monster centerx="2284" centery="1213" centerz="7" radius="2">
+		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="0" y="-1" z="7" spawntime="55" />
+	</monster>
+	<monster centerx="2279" centery="1214" centerz="7" radius="2">
+		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="0" y="-1" z="7" spawntime="55" />
+	</monster>
+	<monster centerx="2281" centery="1209" centerz="7" radius="2">
 		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
 		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
 		<monster name="Blight Wasp" x="0" y="-1" z="7" spawntime="55" />
 		<monster name="Blight Wasp" x="0" y="1" z="7" spawntime="55" />
 		<monster name="Blight Wasp" x="1" y="0" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="-2" y="0" z="7" spawntime="55" />
+	</monster>
+	<monster centerx="2255" centery="1201" centerz="7" radius="2">
+		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="0" y="-1" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="0" y="1" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="1" y="0" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="-2" y="0" z="7" spawntime="55" />
+	</monster>
+	<monster centerx="2249" centery="1199" centerz="7" radius="2">
+		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="0" y="-1" z="7" spawntime="55" />
+	</monster>
+	<monster centerx="2285" centery="1201" centerz="7" radius="2">
+		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="0" y="-1" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="0" y="1" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="1" y="0" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="-2" y="0" z="7" spawntime="55" />
+	</monster>
+	<monster centerx="2279" centery="1199" centerz="7" radius="2">
+		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="0" y="-1" z="7" spawntime="55" />
+	</monster>
+	<monster centerx="2261" centery="1198" centerz="7" radius="2">
+		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="0" y="-1" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="0" y="1" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="1" y="0" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="-1" y="1" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="0" y="2" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="1" y="-1" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="1" y="1" z="7" spawntime="55" />
+	</monster>
+	<monster centerx="2273" centery="1198" centerz="7" radius="2">
+		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="-2" y="0" z="7" spawntime="55" />
 		<monster name="Blight Wasp" x="-1" y="-1" z="7" spawntime="55" />
 		<monster name="Blight Wasp" x="-1" y="1" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="1" y="-1" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="-2" y="-1" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="-2" y="1" z="7" spawntime="55" />
 	</monster>
-	<monster centerx="2260" centery="1220" centerz="7" radius="2">
-		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="0" y="-1" z="7" spawntime="55" />
-	</monster>
-	<monster centerx="2259" centery="1227" centerz="7" radius="2">
-		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
-	</monster>
-	<monster centerx="2279" centery="1206" centerz="7" radius="2">
-		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
-	</monster>
-	<monster centerx="2273" centery="1204" centerz="7" radius="2">
-		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="0" y="-1" z="7" spawntime="55" />
-	</monster>
-	<monster centerx="2274" centery="1197" centerz="7" radius="2">
+	<monster centerx="2267" centery="1201" centerz="7" radius="2">
 		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
 		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
 		<monster name="Blight Wasp" x="0" y="-1" z="7" spawntime="55" />
 		<monster name="Blight Wasp" x="0" y="1" z="7" spawntime="55" />
 		<monster name="Blight Wasp" x="1" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="-1" y="-1" z="7" spawntime="55" />
-	</monster>
-	<monster centerx="2282" centery="1196" centerz="7" radius="2">
-		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="0" y="-1" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="0" y="1" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="1" y="0" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="-2" y="0" z="7" spawntime="55" />
 		<monster name="Blight Wasp" x="-1" y="-1" z="7" spawntime="55" />
 		<monster name="Blight Wasp" x="-1" y="1" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="1" y="-1" z="7" spawntime="55" />
 	</monster>
-	<monster centerx="2288" centery="1199" centerz="7" radius="2">
-		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="0" y="-1" z="7" spawntime="55" />
-	</monster>
-	<monster centerx="2287" centery="1206" centerz="7" radius="2">
-		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
-	</monster>
-	<monster centerx="2252" centery="1203" centerz="7" radius="2">
-		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
-	</monster>
-	<monster centerx="2245" centery="1201" centerz="7" radius="2">
-		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="0" y="-1" z="7" spawntime="55" />
-	</monster>
-	<monster centerx="2247" centery="1194" centerz="7" radius="2">
-		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="0" y="-1" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="0" y="1" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="1" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="-1" y="-1" z="7" spawntime="55" />
-	</monster>
-	<monster centerx="2256" centery="1194" centerz="7" radius="2">
-		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="0" y="-1" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="0" y="1" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="1" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="-1" y="-1" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="-1" y="1" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="1" y="-1" z="7" spawntime="55" />
-	</monster>
-	<monster centerx="2261" centery="1196" centerz="7" radius="2">
-		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="0" y="-1" z="7" spawntime="55" />
-	</monster>
-	<monster centerx="2260" centery="1203" centerz="7" radius="2">
-		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
-	</monster>
-	<monster centerx="2277" centery="1213" centerz="8" radius="2">
-		<monster name="Blight Wasp" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="0" y="1" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="1" y="0" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="-2" y="0" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="-1" y="-1" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="-1" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="2271" centery="1217" centerz="8" radius="2">
-		<monster name="Blight Wasp" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="0" y="1" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="1" y="0" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="-2" y="0" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="-1" y="-1" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="-1" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="2261" centery="1217" centerz="8" radius="2">
-		<monster name="Blight Wasp" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="0" y="1" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="1" y="0" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="-2" y="0" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="-1" y="-1" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="-1" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="2255" centery="1213" centerz="8" radius="2">
-		<monster name="Blight Wasp" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="0" y="1" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="1" y="0" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="-2" y="0" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="-1" y="-1" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="-1" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="2255" centery="1207" centerz="8" radius="2">
-		<monster name="Blight Wasp" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="0" y="1" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="1" y="0" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="-2" y="0" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="-1" y="-1" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="-1" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="2261" centery="1203" centerz="8" radius="2">
-		<monster name="Blight Wasp" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="0" y="1" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="1" y="0" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="-2" y="0" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="-1" y="-1" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="-1" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="2271" centery="1203" centerz="8" radius="2">
-		<monster name="Blight Wasp" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="0" y="1" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="1" y="0" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="-2" y="0" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="-1" y="-1" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="-1" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="2277" centery="1207" centerz="8" radius="2">
-		<monster name="Blight Wasp" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="0" y="1" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="1" y="0" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="-2" y="0" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="-1" y="-1" z="8" spawntime="80" />
-		<monster name="Blight Wasp" x="-1" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="2178" centery="1180" centerz="7" radius="2">
-		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="60" />
-		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="2183" centery="1177" centerz="7" radius="2">
-		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="2192" centery="1177" centerz="7" radius="2">
-		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="60" />
-		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="2193" centery="1183" centerz="7" radius="2">
-		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="2188" centery="1185" centerz="7" radius="2">
-		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="60" />
-		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="2180" centery="1186" centerz="7" radius="2">
-		<monster name="Herd Bull" x="0" y="0" z="7" spawntime="450" />
-	</monster>
-	<monster centerx="2179" centery="1160" centerz="7" radius="2">
-		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="60" />
-		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="2184" centery="1157" centerz="7" radius="2">
-		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="2192" centery="1157" centerz="7" radius="2">
-		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="60" />
-		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="2194" centery="1163" centerz="7" radius="2">
-		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="2189" centery="1166" centerz="7" radius="2">
-		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="60" />
-		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="2180" centery="1166" centerz="7" radius="2">
-		<monster name="Herd Bull" x="0" y="0" z="7" spawntime="450" />
-	</monster>
-	<monster centerx="2202" centery="1177" centerz="7" radius="2">
-		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="60" />
-		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="2207" centery="1174" centerz="7" radius="2">
-		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="2215" centery="1174" centerz="7" radius="2">
-		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="60" />
-		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="2218" centery="1180" centerz="7" radius="2">
-		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="2212" centery="1183" centerz="7" radius="2">
-		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="60" />
-		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="2204" centery="1184" centerz="7" radius="2">
-		<monster name="Herd Bull" x="0" y="0" z="7" spawntime="450" />
-	</monster>
-	<monster centerx="2205" centery="1159" centerz="7" radius="2">
-		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="60" />
-		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="2210" centery="1156" centerz="7" radius="2">
-		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="2219" centery="1156" centerz="7" radius="2">
-		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="60" />
-		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="2220" centery="1162" centerz="7" radius="2">
-		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="2215" centery="1165" centerz="7" radius="2">
-		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="60" />
-		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="60" />
-	</monster>
-	<monster centerx="2207" centery="1165" centerz="7" radius="2">
-		<monster name="Herd Bull" x="0" y="0" z="7" spawntime="450" />
-	</monster>
-	<monster centerx="2209" centery="1173" centerz="8" radius="2">
+	<monster centerx="2174" centery="1162" centerz="8" radius="2">
 		<monster name="Stonehide Bull" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Stonehide Bull" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Stonehide Bull" x="0" y="-1" z="8" spawntime="80" />
@@ -3385,7 +3234,7 @@
 		<monster name="Stonehide Bull" x="-1" y="-1" z="8" spawntime="80" />
 		<monster name="Horned Grazer" x="-1" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="2203" centery="1177" centerz="8" radius="2">
+	<monster centerx="2181" centery="1179" centerz="8" radius="2">
 		<monster name="Stonehide Bull" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Stonehide Bull" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Stonehide Bull" x="0" y="-1" z="8" spawntime="80" />
@@ -3395,7 +3244,7 @@
 		<monster name="Stonehide Bull" x="-1" y="-1" z="8" spawntime="80" />
 		<monster name="Horned Grazer" x="-1" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="2193" centery="1177" centerz="8" radius="2">
+	<monster centerx="2188" centery="1161" centerz="8" radius="2">
 		<monster name="Stonehide Bull" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Stonehide Bull" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Stonehide Bull" x="0" y="-1" z="8" spawntime="80" />
@@ -3405,7 +3254,7 @@
 		<monster name="Stonehide Bull" x="-1" y="-1" z="8" spawntime="80" />
 		<monster name="Horned Grazer" x="-1" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="2187" centery="1173" centerz="8" radius="2">
+	<monster centerx="2194" centery="1180" centerz="8" radius="2">
 		<monster name="Stonehide Bull" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Stonehide Bull" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Stonehide Bull" x="0" y="-1" z="8" spawntime="80" />
@@ -3415,7 +3264,7 @@
 		<monster name="Stonehide Bull" x="-1" y="-1" z="8" spawntime="80" />
 		<monster name="Horned Grazer" x="-1" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="2187" centery="1167" centerz="8" radius="2">
+	<monster centerx="2210" centery="1161" centerz="8" radius="2">
 		<monster name="Stonehide Bull" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Stonehide Bull" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Stonehide Bull" x="0" y="-1" z="8" spawntime="80" />
@@ -3425,7 +3274,7 @@
 		<monster name="Stonehide Bull" x="-1" y="-1" z="8" spawntime="80" />
 		<monster name="Horned Grazer" x="-1" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="2193" centery="1163" centerz="8" radius="2">
+	<monster centerx="2215" centery="1179" centerz="8" radius="2">
 		<monster name="Stonehide Bull" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Stonehide Bull" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Stonehide Bull" x="0" y="-1" z="8" spawntime="80" />
@@ -3435,7 +3284,7 @@
 		<monster name="Stonehide Bull" x="-1" y="-1" z="8" spawntime="80" />
 		<monster name="Horned Grazer" x="-1" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="2203" centery="1163" centerz="8" radius="2">
+	<monster centerx="2220" centery="1162" centerz="8" radius="2">
 		<monster name="Herd Bull" x="0" y="0" z="8" spawntime="450" />
 		<monster name="Stonehide Bull" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Stonehide Bull" x="0" y="-1" z="8" spawntime="80" />
@@ -3445,7 +3294,7 @@
 		<monster name="Stonehide Bull" x="-1" y="-1" z="8" spawntime="80" />
 		<monster name="Stonehide Bull" x="-1" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="2209" centery="1167" centerz="8" radius="2">
+	<monster centerx="2171" centery="1179" centerz="8" radius="2">
 		<monster name="Herd Bull" x="0" y="0" z="8" spawntime="450" />
 		<monster name="Stonehide Bull" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Stonehide Bull" x="0" y="-1" z="8" spawntime="80" />
@@ -3455,557 +3304,583 @@
 		<monster name="Stonehide Bull" x="-1" y="-1" z="8" spawntime="80" />
 		<monster name="Stonehide Bull" x="-1" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="2124" centery="1150" centerz="7" radius="2">
-		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="65" />
-		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="65" />
-		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="65" />
-		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="65" />
-		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="65" />
+	<monster centerx="2179" centery="1157" centerz="7" radius="2">
+		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="60" />
 	</monster>
-	<monster centerx="2119" centery="1153" centerz="7" radius="2">
+	<monster centerx="2184" centery="1156" centerz="7" radius="2">
+		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="2183" centery="1160" centerz="7" radius="2">
+		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="2195" centery="1157" centerz="7" radius="2">
+		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="2201" centery="1157" centerz="7" radius="2">
+		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="2198" centery="1159" centerz="7" radius="2">
+		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="2211" centery="1156" centerz="7" radius="2">
+		<monster name="Herd Bull" x="0" y="0" z="7" spawntime="450" />
+	</monster>
+	<monster centerx="2208" centery="1158" centerz="7" radius="2">
+		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="2214" centery="1159" centerz="7" radius="2">
+		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="2180" centery="1183" centerz="7" radius="2">
+		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="2186" centery="1184" centerz="7" radius="2">
+		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="2184" centery="1180" centerz="7" radius="2">
+		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="2193" centery="1184" centerz="7" radius="2">
+		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="2199" centery="1185" centerz="7" radius="2">
+		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="2196" centery="1181" centerz="7" radius="2">
+		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="2211" centery="1185" centerz="7" radius="2">
+		<monster name="Herd Bull" x="0" y="0" z="7" spawntime="450" />
+	</monster>
+	<monster centerx="2208" centery="1182" centerz="7" radius="2">
+		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="2213" centery="1181" centerz="7" radius="2">
+		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="2189" centery="1165" centerz="7" radius="2">
+		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="2188" centery="1173" centerz="7" radius="2">
+		<monster name="Ridge Cat" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="2219" centery="1165" centerz="7" radius="2">
+		<monster name="Herd Bull" x="0" y="0" z="7" spawntime="450" />
+	</monster>
+	<monster centerx="2217" centery="1173" centerz="7" radius="2">
+		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="2220" centery="1171" centerz="7" radius="2">
+		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="60" />
+		<monster name="Horned Grazer" x="0" y="-1" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="2216" centery="1167" centerz="7" radius="2">
+		<monster name="Ridge Cat" x="-1" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="2082" centery="1152" centerz="8" radius="2">
+		<monster name="Hill Cutthroat" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Dust Strider" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Dust Strider" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="1" y="0" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="-2" y="0" z="8" spawntime="80" />
+		<monster name="Dust Strider" x="-1" y="-1" z="8" spawntime="80" />
+		<monster name="Dust Strider" x="-1" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="2090" centery="1168" centerz="8" radius="2">
+		<monster name="Hill Cutthroat" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Dust Strider" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Dust Strider" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="1" y="0" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="-2" y="0" z="8" spawntime="80" />
+		<monster name="Dust Strider" x="-1" y="-1" z="8" spawntime="80" />
+		<monster name="Dust Strider" x="-1" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="2099" centery="1150" centerz="8" radius="2">
+		<monster name="Hill Cutthroat" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Dust Strider" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Dust Strider" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="1" y="0" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="-2" y="0" z="8" spawntime="80" />
+		<monster name="Dust Strider" x="-1" y="-1" z="8" spawntime="80" />
+		<monster name="Dust Strider" x="-1" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="2115" centery="1169" centerz="8" radius="2">
+		<monster name="Hill Cutthroat" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Dust Strider" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Dust Strider" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="1" y="0" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="-2" y="0" z="8" spawntime="80" />
+		<monster name="Dust Strider" x="-1" y="-1" z="8" spawntime="80" />
+		<monster name="Dust Strider" x="-1" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="2122" centery="1152" centerz="8" radius="2">
+		<monster name="Hill Cutthroat" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Dust Strider" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Dust Strider" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="1" y="0" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="-2" y="0" z="8" spawntime="80" />
+		<monster name="Dust Strider" x="-1" y="-1" z="8" spawntime="80" />
+		<monster name="Dust Strider" x="-1" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="2129" centery="1166" centerz="8" radius="2">
+		<monster name="Hill Cutthroat" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Dust Strider" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Dust Strider" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="1" y="0" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="-2" y="0" z="8" spawntime="80" />
+		<monster name="Dust Strider" x="-1" y="-1" z="8" spawntime="80" />
+		<monster name="Dust Strider" x="-1" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="2085" centery="1171" centerz="8" radius="2">
+		<monster name="Hill Cutthroat" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Dust Strider" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Dust Strider" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="1" y="0" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="-2" y="0" z="8" spawntime="80" />
+		<monster name="Dust Strider" x="-1" y="-1" z="8" spawntime="80" />
+		<monster name="Dust Strider" x="-1" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="2127" centery="1147" centerz="8" radius="2">
+		<monster name="Hill Cutthroat" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Dust Strider" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Dust Strider" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="1" y="0" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="-2" y="0" z="8" spawntime="80" />
+		<monster name="Dust Strider" x="-1" y="-1" z="8" spawntime="80" />
+		<monster name="Dust Strider" x="-1" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="2084" centery="1149" centerz="7" radius="2">
 		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="65" />
 		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="65" />
 	</monster>
-	<monster centerx="2111" centery="1153" centerz="7" radius="2">
-		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="65" />
-		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="65" />
-		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="65" />
-		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="65" />
-		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="65" />
-	</monster>
-	<monster centerx="2109" centery="1147" centerz="7" radius="2">
+	<monster centerx="2087" centery="1151" centerz="7" radius="2">
 		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="65" />
 		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="65" />
 	</monster>
-	<monster centerx="2114" centery="1143" centerz="7" radius="2">
+	<monster centerx="2099" centery="1148" centerz="7" radius="2">
 		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="65" />
 		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="65" />
 		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="65" />
 		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="65" />
 		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="65" />
-		<monster name="Dust Strider" x="-1" y="-1" z="7" spawntime="65" />
 	</monster>
-	<monster centerx="2123" centery="1144" centerz="7" radius="2">
+	<monster centerx="2102" centery="1149" centerz="7" radius="2">
 		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="65" />
 		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="65" />
 		<monster name="Hill Cutthroat" x="0" y="-1" z="7" spawntime="65" />
 	</monster>
-	<monster centerx="2122" centery="1171" centerz="7" radius="2">
+	<monster centerx="2114" centery="1148" centerz="7" radius="2">
 		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="65" />
 		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="65" />
 		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="65" />
 		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="65" />
 		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="65" />
 	</monster>
-	<monster centerx="2117" centery="1175" centerz="7" radius="2">
+	<monster centerx="2117" centery="1149" centerz="7" radius="2">
 		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="65" />
 		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="65" />
 	</monster>
-	<monster centerx="2109" centery="1174" centerz="7" radius="2">
+	<monster centerx="2091" centery="1159" centerz="7" radius="2">
 		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="65" />
 		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="65" />
 		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="65" />
 		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="65" />
 		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="65" />
+		<monster name="Dust Strider" x="-2" y="0" z="7" spawntime="65" />
 	</monster>
-	<monster centerx="2108" centery="1168" centerz="7" radius="2">
+	<monster centerx="2093" centery="1161" centerz="7" radius="2">
 		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="65" />
 		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="65" />
 	</monster>
-	<monster centerx="2112" centery="1165" centerz="7" radius="2">
-		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="65" />
-		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="65" />
-		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="65" />
-		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="65" />
-		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="65" />
-		<monster name="Dust Strider" x="-1" y="-1" z="7" spawntime="65" />
-	</monster>
-	<monster centerx="2121" centery="1165" centerz="7" radius="2">
-		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="65" />
-		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="65" />
-		<monster name="Hill Cutthroat" x="0" y="-1" z="7" spawntime="65" />
-	</monster>
-	<monster centerx="2097" centery="1149" centerz="7" radius="2">
+	<monster centerx="2109" centery="1161" centerz="7" radius="2">
 		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="65" />
 		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="65" />
 		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="65" />
 		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="65" />
 		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="65" />
 	</monster>
-	<monster centerx="2092" centery="1153" centerz="7" radius="2">
+	<monster centerx="2111" centery="1163" centerz="7" radius="2">
 		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="65" />
 		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="65" />
 	</monster>
-	<monster centerx="2083" centery="1152" centerz="7" radius="2">
+	<monster centerx="2115" centery="1159" centerz="7" radius="2">
 		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="65" />
 		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="65" />
 		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="65" />
 		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="65" />
 		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="65" />
 	</monster>
-	<monster centerx="2081" centery="1146" centerz="7" radius="2">
-		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="65" />
-		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="65" />
-	</monster>
-	<monster centerx="2087" centery="1143" centerz="7" radius="2">
-		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="65" />
-		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="65" />
-		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="65" />
-		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="65" />
-		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="65" />
-		<monster name="Dust Strider" x="-1" y="-1" z="7" spawntime="65" />
-	</monster>
-	<monster centerx="2095" centery="1143" centerz="7" radius="2">
+	<monster centerx="2117" centery="1162" centerz="7" radius="2">
 		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="65" />
 		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="65" />
 		<monster name="Hill Cutthroat" x="0" y="-1" z="7" spawntime="65" />
 	</monster>
-	<monster centerx="2095" centery="1172" centerz="7" radius="2">
-		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="65" />
-		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="65" />
-		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="65" />
-		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="65" />
-		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="65" />
-	</monster>
-	<monster centerx="2090" centery="1175" centerz="7" radius="2">
+	<monster centerx="2084" centery="1168" centerz="7" radius="2">
 		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="65" />
 		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="65" />
 	</monster>
-	<monster centerx="2081" centery="1175" centerz="7" radius="2">
+	<monster centerx="2087" centery="1169" centerz="7" radius="2">
+		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="65" />
+		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="65" />
+		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="65" />
+		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="65" />
+		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="65" />
+		<monster name="Dust Strider" x="-2" y="0" z="7" spawntime="65" />
+	</monster>
+	<monster centerx="2099" centery="1170" centerz="7" radius="2">
 		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="65" />
 		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="65" />
 		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="65" />
 		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="65" />
 		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="65" />
 	</monster>
-	<monster centerx="2079" centery="1169" centerz="7" radius="2">
+	<monster centerx="2102" centery="1170" centerz="7" radius="2">
+		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="65" />
+		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="65" />
+		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="65" />
+		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="65" />
+		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="65" />
+	</monster>
+	<monster centerx="2114" centery="1170" centerz="7" radius="2">
 		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="65" />
 		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="65" />
 	</monster>
-	<monster centerx="2085" centery="1166" centerz="7" radius="2">
-		<monster name="Dust Strider" x="0" y="0" z="7" spawntime="65" />
-		<monster name="Dust Strider" x="-1" y="0" z="7" spawntime="65" />
-		<monster name="Dust Strider" x="0" y="-1" z="7" spawntime="65" />
-		<monster name="Dust Strider" x="0" y="1" z="7" spawntime="65" />
-		<monster name="Dust Strider" x="1" y="0" z="7" spawntime="65" />
-		<monster name="Dust Strider" x="-1" y="-1" z="7" spawntime="65" />
-	</monster>
-	<monster centerx="2093" centery="1166" centerz="7" radius="2">
+	<monster centerx="2117" centery="1170" centerz="7" radius="2">
 		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="65" />
 		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="65" />
 		<monster name="Hill Cutthroat" x="0" y="-1" z="7" spawntime="65" />
 	</monster>
-	<monster centerx="2112" centery="1162" centerz="8" radius="2">
-		<monster name="Hill Cutthroat" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Dust Strider" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Dust Strider" x="0" y="1" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="1" y="0" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="-2" y="0" z="8" spawntime="80" />
-		<monster name="Dust Strider" x="-1" y="-1" z="8" spawntime="80" />
-		<monster name="Dust Strider" x="-1" y="1" z="8" spawntime="80" />
+	<monster centerx="2213" centery="1045" centerz="7" radius="2">
+		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
+		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
 	</monster>
-	<monster centerx="2106" centery="1166" centerz="8" radius="2">
-		<monster name="Hill Cutthroat" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Dust Strider" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Dust Strider" x="0" y="1" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="1" y="0" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="-2" y="0" z="8" spawntime="80" />
-		<monster name="Dust Strider" x="-1" y="-1" z="8" spawntime="80" />
-		<monster name="Dust Strider" x="-1" y="1" z="8" spawntime="80" />
+	<monster centerx="2211" centery="1037" centerz="7" radius="2">
+		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
+		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
+		<monster name="Hill Cutthroat" x="0" y="-1" z="7" spawntime="70" />
 	</monster>
-	<monster centerx="2096" centery="1166" centerz="8" radius="2">
-		<monster name="Hill Cutthroat" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Dust Strider" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Dust Strider" x="0" y="1" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="1" y="0" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="-2" y="0" z="8" spawntime="80" />
-		<monster name="Dust Strider" x="-1" y="-1" z="8" spawntime="80" />
-		<monster name="Dust Strider" x="-1" y="1" z="8" spawntime="80" />
+	<monster centerx="2214" centery="1029" centerz="7" radius="2">
+		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
+		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
 	</monster>
-	<monster centerx="2090" centery="1162" centerz="8" radius="2">
-		<monster name="Hill Cutthroat" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Dust Strider" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Dust Strider" x="0" y="1" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="1" y="0" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="-2" y="0" z="8" spawntime="80" />
-		<monster name="Dust Strider" x="-1" y="-1" z="8" spawntime="80" />
-		<monster name="Dust Strider" x="-1" y="1" z="8" spawntime="80" />
+	<monster centerx="2248" centery="1045" centerz="7" radius="2">
+		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
+		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
+		<monster name="Hill Cutthroat" x="0" y="-1" z="7" spawntime="70" />
+		<monster name="Hill Cutthroat" x="0" y="1" z="7" spawntime="70" />
 	</monster>
-	<monster centerx="2090" centery="1156" centerz="8" radius="2">
-		<monster name="Hill Cutthroat" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Dust Strider" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Dust Strider" x="0" y="1" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="1" y="0" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="-2" y="0" z="8" spawntime="80" />
-		<monster name="Dust Strider" x="-1" y="-1" z="8" spawntime="80" />
-		<monster name="Dust Strider" x="-1" y="1" z="8" spawntime="80" />
+	<monster centerx="2250" centery="1037" centerz="7" radius="2">
+		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
+		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
 	</monster>
-	<monster centerx="2096" centery="1152" centerz="8" radius="2">
-		<monster name="Hill Cutthroat" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Dust Strider" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Dust Strider" x="0" y="1" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="1" y="0" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="-2" y="0" z="8" spawntime="80" />
-		<monster name="Dust Strider" x="-1" y="-1" z="8" spawntime="80" />
-		<monster name="Dust Strider" x="-1" y="1" z="8" spawntime="80" />
+	<monster centerx="2247" centery="1029" centerz="7" radius="2">
+		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
+		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
+		<monster name="Hill Cutthroat" x="0" y="-1" z="7" spawntime="70" />
 	</monster>
-	<monster centerx="2106" centery="1152" centerz="8" radius="2">
-		<monster name="Hill Cutthroat" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Dust Strider" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Dust Strider" x="0" y="1" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="1" y="0" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="-2" y="0" z="8" spawntime="80" />
-		<monster name="Dust Strider" x="-1" y="-1" z="8" spawntime="80" />
-		<monster name="Dust Strider" x="-1" y="1" z="8" spawntime="80" />
+	<monster centerx="2222" centery="1021" centerz="7" radius="2">
+		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
+		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
 	</monster>
-	<monster centerx="2112" centery="1156" centerz="8" radius="2">
-		<monster name="Hill Cutthroat" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Dust Strider" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Dust Strider" x="0" y="1" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="1" y="0" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="-2" y="0" z="8" spawntime="80" />
-		<monster name="Dust Strider" x="-1" y="-1" z="8" spawntime="80" />
-		<monster name="Dust Strider" x="-1" y="1" z="8" spawntime="80" />
+	<monster centerx="2231" centery="1019" centerz="7" radius="2">
+		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
+		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
+		<monster name="Hill Cutthroat" x="0" y="-1" z="7" spawntime="70" />
+	</monster>
+	<monster centerx="2240" centery="1021" centerz="7" radius="2">
+		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
+		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
+	</monster>
+	<monster centerx="2218" centery="1050" centerz="7" radius="2">
+		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
+		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
+		<monster name="Hill Cutthroat" x="0" y="-1" z="7" spawntime="70" />
+		<monster name="Hill Cutthroat" x="0" y="1" z="7" spawntime="70" />
 	</monster>
 	<monster centerx="2242" centery="1050" centerz="7" radius="2">
 		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
 		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
 	</monster>
-	<monster centerx="2235" centery="1048" centerz="7" radius="2">
-		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="0" y="-1" z="7" spawntime="70" />
-	</monster>
-	<monster centerx="2237" centery="1041" centerz="7" radius="2">
+	<monster centerx="2217" centery="1025" centerz="7" radius="2">
 		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
 		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
 	</monster>
-	<monster centerx="2245" centery="1041" centerz="7" radius="2">
+	<monster centerx="2244" centery="1025" centerz="7" radius="2">
 		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
 		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
 		<monster name="Hill Cutthroat" x="0" y="-1" z="7" spawntime="70" />
 		<monster name="Hill Cutthroat" x="0" y="1" z="7" spawntime="70" />
 	</monster>
-	<monster centerx="2251" centery="1043" centerz="7" radius="2">
-		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
+	<monster centerx="2227" centery="1036" centerz="6" radius="2">
+		<monster name="Hill Cutthroat" x="0" y="0" z="6" spawntime="70" />
+		<monster name="Hill Cutthroat" x="-1" y="0" z="6" spawntime="70" />
+		<monster name="Hill Cutthroat" x="0" y="-1" z="6" spawntime="70" />
+		<monster name="Hill Cutthroat" x="0" y="1" z="6" spawntime="70" />
 	</monster>
-	<monster centerx="2250" centery="1050" centerz="7" radius="2">
-		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="0" y="-1" z="7" spawntime="70" />
+	<monster centerx="2235" centery="1037" centerz="6" radius="2">
+		<monster name="Hill Cutthroat" x="0" y="0" z="6" spawntime="70" />
+		<monster name="Hill Cutthroat" x="-1" y="0" z="6" spawntime="70" />
 	</monster>
-	<monster centerx="2217" centery="1050" centerz="7" radius="2">
-		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
+	<monster centerx="2223" centery="1032" centerz="6" radius="2">
+		<monster name="Hill Cutthroat" x="0" y="2" z="6" spawntime="70" />
+		<monster name="Hill Cutthroat" x="1" y="1" z="6" spawntime="70" />
+		<monster name="Hill Cutthroat" x="1" y="2" z="6" spawntime="70" />
 	</monster>
-	<monster centerx="2211" centery="1048" centerz="7" radius="2">
-		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="0" y="-1" z="7" spawntime="70" />
+	<monster centerx="2222" centery="1038" centerz="6" radius="2">
+		<monster name="Hill Cutthroat" x="0" y="-2" z="6" spawntime="70" />
+		<monster name="Hill Cutthroat" x="1" y="-1" z="6" spawntime="70" />
+		<monster name="Hill Cutthroat" x="2" y="0" z="6" spawntime="70" />
 	</monster>
-	<monster centerx="2212" centery="1041" centerz="7" radius="2">
-		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
+	<monster centerx="2238" centery="1032" centerz="6" radius="2">
+		<monster name="Hill Cutthroat" x="-1" y="0" z="6" spawntime="70" />
+		<monster name="Hill Cutthroat" x="0" y="1" z="6" spawntime="70" />
 	</monster>
-	<monster centerx="2220" centery="1041" centerz="7" radius="2">
-		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="0" y="-1" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="0" y="1" z="7" spawntime="70" />
+	<monster centerx="2239" centery="1038" centerz="6" radius="2">
+		<monster name="Hill Cutthroat" x="0" y="0" z="6" spawntime="70" />
+		<monster name="Hill Cutthroat" x="-1" y="0" z="6" spawntime="70" />
 	</monster>
-	<monster centerx="2226" centery="1043" centerz="7" radius="2">
-		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
+	<monster centerx="2227" centery="1031" centerz="6" radius="2">
+		<monster name="Hill Cutthroat" x="0" y="1" z="6" spawntime="70" />
+		<monster name="Hill Cutthroat" x="1" y="0" z="6" spawntime="70" />
 	</monster>
-	<monster centerx="2225" centery="1050" centerz="7" radius="2">
-		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="0" y="-1" z="7" spawntime="70" />
+	<monster centerx="2234" centery="1031" centerz="6" radius="2">
+		<monster name="Hill Cutthroat" x="0" y="1" z="6" spawntime="70" />
+		<monster name="Hill Cutthroat" x="-1" y="1" z="6" spawntime="70" />
+		<monster name="Hill Cutthroat" x="0" y="2" z="6" spawntime="70" />
 	</monster>
-	<monster centerx="2243" centery="1029" centerz="7" radius="2">
-		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
+	<monster centerx="2084" centery="1082" centerz="8" radius="2">
+		<monster name="Stonehide Bull" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="1" y="0" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="-2" y="0" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="-1" y="-1" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="-1" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="2237" centery="1027" centerz="7" radius="2">
-		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="0" y="-1" z="7" spawntime="70" />
+	<monster centerx="2096" centery="1092" centerz="8" radius="2">
+		<monster name="Stonehide Bull" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="1" y="0" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="-2" y="0" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="-1" y="-1" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="-1" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="2238" centery="1020" centerz="7" radius="2">
-		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
+	<monster centerx="2108" centery="1083" centerz="8" radius="2">
+		<monster name="Stonehide Bull" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="1" y="0" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="-2" y="0" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="-1" y="-1" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="-1" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="2246" centery="1020" centerz="7" radius="2">
-		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="0" y="-1" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="0" y="1" z="7" spawntime="70" />
+	<monster centerx="2119" centery="1092" centerz="8" radius="2">
+		<monster name="Stonehide Bull" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="1" y="0" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="-2" y="0" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="-1" y="-1" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="-1" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="2253" centery="1022" centerz="7" radius="2">
-		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
+	<monster centerx="2084" centery="1102" centerz="8" radius="2">
+		<monster name="Stonehide Bull" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="1" y="0" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="-2" y="0" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="-1" y="-1" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="-1" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="2251" centery="1029" centerz="7" radius="2">
-		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="0" y="-1" z="7" spawntime="70" />
+	<monster centerx="2108" centery="1102" centerz="8" radius="2">
+		<monster name="Stonehide Bull" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="1" y="0" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="-2" y="0" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="-1" y="-1" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="-1" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="2217" centery="1028" centerz="7" radius="2">
-		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
+	<monster centerx="2119" centery="1082" centerz="8" radius="2">
+		<monster name="Herd Bull" x="0" y="0" z="8" spawntime="450" />
+		<monster name="Stonehide Bull" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Herd Bull" x="1" y="0" z="8" spawntime="450" />
+		<monster name="Stonehide Bull" x="-2" y="0" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="-1" y="-1" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="-1" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="2211" centery="1026" centerz="7" radius="2">
-		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="0" y="-1" z="7" spawntime="70" />
+	<monster centerx="2119" centery="1102" centerz="8" radius="2">
+		<monster name="Herd Bull" x="0" y="0" z="8" spawntime="450" />
+		<monster name="Stonehide Bull" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Herd Bull" x="1" y="0" z="8" spawntime="450" />
+		<monster name="Stonehide Bull" x="-2" y="0" z="8" spawntime="80" />
+		<monster name="Stonehide Bull" x="-1" y="-1" z="8" spawntime="80" />
+		<monster name="Hill Cutthroat" x="-1" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="2212" centery="1019" centerz="7" radius="2">
-		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
-	</monster>
-	<monster centerx="2220" centery="1019" centerz="7" radius="2">
-		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="0" y="-1" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="0" y="1" z="7" spawntime="70" />
-	</monster>
-	<monster centerx="2226" centery="1021" centerz="7" radius="2">
-		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
-	</monster>
-	<monster centerx="2225" centery="1028" centerz="7" radius="2">
-		<monster name="Hill Cutthroat" x="0" y="0" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="-1" y="0" z="7" spawntime="70" />
-		<monster name="Hill Cutthroat" x="0" y="-1" z="7" spawntime="70" />
-	</monster>
-	<monster centerx="2111" centery="1083" centerz="7" radius="2">
+	<monster centerx="2093" centery="1076" centerz="7" radius="2">
 		<monster name="Stonehide Bull" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Stonehide Bull" x="0" y="-1" z="7" spawntime="75" />
+		<monster name="Ridge Cat" x="0" y="1" z="7" spawntime="75" />
+		<monster name="Hill Cutthroat" x="1" y="0" z="7" spawntime="75" />
+	</monster>
+	<monster centerx="2099" centery="1076" centerz="7" radius="2">
+		<monster name="Herd Bull" x="0" y="0" z="7" spawntime="450" />
 		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
 		<monster name="Stonehide Bull" x="0" y="-1" z="7" spawntime="75" />
-		<monster name="Hill Cutthroat" x="0" y="1" z="7" spawntime="75" />
 	</monster>
-	<monster centerx="2106" centery="1086" centerz="7" radius="2">
-		<monster name="Stonehide Bull" x="0" y="0" z="7" spawntime="75" />
-		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
-		<monster name="Ridge Cat" x="0" y="-1" z="7" spawntime="75" />
-		<monster name="Hill Cutthroat" x="0" y="1" z="7" spawntime="75" />
-	</monster>
-	<monster centerx="2097" centery="1086" centerz="7" radius="2">
+	<monster centerx="2073" centery="1080" centerz="7" radius="2">
 		<monster name="Stonehide Bull" x="0" y="0" z="7" spawntime="75" />
 		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
 		<monster name="Stonehide Bull" x="0" y="-1" z="7" spawntime="75" />
 		<monster name="Blight Wasp" x="0" y="1" z="7" spawntime="75" />
 	</monster>
-	<monster centerx="2097" centery="1080" centerz="7" radius="2">
-		<monster name="Stonehide Bull" x="0" y="0" z="7" spawntime="75" />
-		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
-		<monster name="Hill Cutthroat" x="0" y="-1" z="7" spawntime="75" />
-		<monster name="Hill Cutthroat" x="0" y="1" z="7" spawntime="75" />
-	</monster>
-	<monster centerx="2101" centery="1077" centerz="7" radius="2">
-		<monster name="Herd Bull" x="0" y="0" z="7" spawntime="450" />
-		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
-		<monster name="Stonehide Bull" x="0" y="-1" z="7" spawntime="75" />
-	</monster>
-	<monster centerx="2109" centery="1077" centerz="7" radius="2">
+	<monster centerx="2077" centery="1082" centerz="7" radius="2">
 		<monster name="Stonehide Bull" x="0" y="0" z="7" spawntime="75" />
 		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
 		<monster name="Stonehide Bull" x="0" y="-1" z="7" spawntime="75" />
 		<monster name="Ridge Cat" x="0" y="1" z="7" spawntime="75" />
 	</monster>
-	<monster centerx="2114" centery="1104" centerz="7" radius="2">
+	<monster centerx="2087" centery="1108" centerz="7" radius="2">
+		<monster name="Stonehide Bull" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
+		<monster name="Hill Cutthroat" x="0" y="-1" z="7" spawntime="75" />
+		<monster name="Hill Cutthroat" x="1" y="0" z="7" spawntime="75" />
+	</monster>
+	<monster centerx="2093" centery="1108" centerz="7" radius="2">
 		<monster name="Stonehide Bull" x="0" y="0" z="7" spawntime="75" />
 		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
 		<monster name="Stonehide Bull" x="0" y="-1" z="7" spawntime="75" />
-		<monster name="Hill Cutthroat" x="0" y="1" z="7" spawntime="75" />
+		<monster name="Hill Cutthroat" x="1" y="0" z="7" spawntime="75" />
 	</monster>
 	<monster centerx="2109" centery="1107" centerz="7" radius="2">
-		<monster name="Stonehide Bull" x="0" y="0" z="7" spawntime="75" />
-		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
-		<monster name="Ridge Cat" x="0" y="-1" z="7" spawntime="75" />
-		<monster name="Hill Cutthroat" x="0" y="1" z="7" spawntime="75" />
-	</monster>
-	<monster centerx="2100" centery="1107" centerz="7" radius="2">
-		<monster name="Stonehide Bull" x="0" y="0" z="7" spawntime="75" />
-		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
-		<monster name="Stonehide Bull" x="0" y="-1" z="7" spawntime="75" />
-		<monster name="Blight Wasp" x="0" y="1" z="7" spawntime="75" />
-	</monster>
-	<monster centerx="2098" centery="1101" centerz="7" radius="2">
-		<monster name="Stonehide Bull" x="0" y="0" z="7" spawntime="75" />
-		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
-		<monster name="Hill Cutthroat" x="0" y="-1" z="7" spawntime="75" />
-		<monster name="Hill Cutthroat" x="0" y="1" z="7" spawntime="75" />
-	</monster>
-	<monster centerx="2104" centery="1098" centerz="7" radius="2">
 		<monster name="Herd Bull" x="0" y="0" z="7" spawntime="450" />
 		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
 		<monster name="Stonehide Bull" x="0" y="-1" z="7" spawntime="75" />
 	</monster>
-	<monster centerx="2112" centery="1097" centerz="7" radius="2">
+	<monster centerx="2072" centery="1089" centerz="7" radius="2">
 		<monster name="Stonehide Bull" x="0" y="0" z="7" spawntime="75" />
 		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
 		<monster name="Stonehide Bull" x="0" y="-1" z="7" spawntime="75" />
 		<monster name="Ridge Cat" x="0" y="1" z="7" spawntime="75" />
 	</monster>
-	<monster centerx="2085" centery="1084" centerz="7" radius="2">
+	<monster centerx="2072" centery="1097" centerz="7" radius="2">
+		<monster name="Stonehide Bull" x="0" y="-1" z="7" spawntime="75" />
+		<monster name="Stonehide Bull" x="1" y="0" z="7" spawntime="75" />
+		<monster name="Ridge Cat" x="-1" y="-1" z="7" spawntime="75" />
+		<monster name="Hill Cutthroat" x="0" y="-2" z="7" spawntime="75" />
+	</monster>
+	<monster centerx="2104" centery="1083" centerz="7" radius="2">
 		<monster name="Stonehide Bull" x="0" y="0" z="7" spawntime="75" />
 		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
 		<monster name="Stonehide Bull" x="0" y="-1" z="7" spawntime="75" />
 		<monster name="Hill Cutthroat" x="0" y="1" z="7" spawntime="75" />
 	</monster>
-	<monster centerx="2080" centery="1087" centerz="7" radius="2">
-		<monster name="Stonehide Bull" x="0" y="0" z="7" spawntime="75" />
-		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
-		<monster name="Ridge Cat" x="0" y="-1" z="7" spawntime="75" />
-		<monster name="Hill Cutthroat" x="0" y="1" z="7" spawntime="75" />
-	</monster>
-	<monster centerx="2072" centery="1087" centerz="7" radius="2">
+	<monster centerx="2108" centery="1085" centerz="7" radius="2">
 		<monster name="Stonehide Bull" x="0" y="0" z="7" spawntime="75" />
 		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
 		<monster name="Stonehide Bull" x="0" y="-1" z="7" spawntime="75" />
 		<monster name="Blight Wasp" x="0" y="1" z="7" spawntime="75" />
 	</monster>
-	<monster centerx="2070" centery="1081" centerz="7" radius="2">
+	<monster centerx="2095" centery="1081" centerz="7" radius="2">
 		<monster name="Stonehide Bull" x="0" y="0" z="7" spawntime="75" />
 		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
 		<monster name="Hill Cutthroat" x="0" y="-1" z="7" spawntime="75" />
 		<monster name="Hill Cutthroat" x="0" y="1" z="7" spawntime="75" />
 	</monster>
-	<monster centerx="2075" centery="1078" centerz="7" radius="2">
+	<monster centerx="2099" centery="1083" centerz="7" radius="2">
+		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
+		<monster name="Stonehide Bull" x="0" y="-1" z="7" spawntime="75" />
+		<monster name="Ridge Cat" x="0" y="1" z="7" spawntime="75" />
+		<monster name="Hill Cutthroat" x="1" y="0" z="7" spawntime="75" />
+	</monster>
+	<monster centerx="2082" centery="1084" centerz="7" radius="2">
 		<monster name="Herd Bull" x="0" y="0" z="7" spawntime="450" />
 		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
 		<monster name="Stonehide Bull" x="0" y="-1" z="7" spawntime="75" />
 	</monster>
-	<monster centerx="2084" centery="1078" centerz="7" radius="2">
-		<monster name="Stonehide Bull" x="0" y="0" z="7" spawntime="75" />
-		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
-		<monster name="Stonehide Bull" x="0" y="-1" z="7" spawntime="75" />
-		<monster name="Ridge Cat" x="0" y="1" z="7" spawntime="75" />
-	</monster>
-	<monster centerx="2088" centery="1101" centerz="7" radius="2">
+	<monster centerx="2086" centery="1086" centerz="7" radius="2">
 		<monster name="Stonehide Bull" x="0" y="0" z="7" spawntime="75" />
 		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
 		<monster name="Stonehide Bull" x="0" y="-1" z="7" spawntime="75" />
 		<monster name="Hill Cutthroat" x="0" y="1" z="7" spawntime="75" />
 	</monster>
-	<monster centerx="2083" centery="1104" centerz="7" radius="2">
-		<monster name="Stonehide Bull" x="0" y="0" z="7" spawntime="75" />
-		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
-		<monster name="Ridge Cat" x="0" y="-1" z="7" spawntime="75" />
-		<monster name="Hill Cutthroat" x="0" y="1" z="7" spawntime="75" />
-	</monster>
-	<monster centerx="2075" centery="1104" centerz="7" radius="2">
+	<monster centerx="2075" centery="1093" centerz="7" radius="2">
 		<monster name="Stonehide Bull" x="0" y="0" z="7" spawntime="75" />
 		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
 		<monster name="Stonehide Bull" x="0" y="-1" z="7" spawntime="75" />
 		<monster name="Blight Wasp" x="0" y="1" z="7" spawntime="75" />
 	</monster>
-	<monster centerx="2073" centery="1098" centerz="7" radius="2">
+	<monster centerx="2079" centery="1095" centerz="7" radius="2">
 		<monster name="Stonehide Bull" x="0" y="0" z="7" spawntime="75" />
 		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
 		<monster name="Hill Cutthroat" x="0" y="-1" z="7" spawntime="75" />
 		<monster name="Hill Cutthroat" x="0" y="1" z="7" spawntime="75" />
 	</monster>
-	<monster centerx="2078" centery="1095" centerz="7" radius="2">
-		<monster name="Herd Bull" x="0" y="0" z="7" spawntime="450" />
-		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
-		<monster name="Stonehide Bull" x="0" y="-1" z="7" spawntime="75" />
-	</monster>
-	<monster centerx="2087" centery="1095" centerz="7" radius="2">
+	<monster centerx="2081" centery="1099" centerz="7" radius="2">
 		<monster name="Stonehide Bull" x="0" y="0" z="7" spawntime="75" />
 		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
 		<monster name="Stonehide Bull" x="0" y="-1" z="7" spawntime="75" />
 		<monster name="Ridge Cat" x="0" y="1" z="7" spawntime="75" />
 	</monster>
-	<monster centerx="2103" centery="1094" centerz="8" radius="2">
-		<monster name="Stonehide Bull" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="0" y="1" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="1" y="0" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="-2" y="0" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="-1" y="-1" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="-1" y="1" z="8" spawntime="80" />
+	<monster centerx="2085" centery="1101" centerz="7" radius="2">
+		<monster name="Herd Bull" x="0" y="0" z="7" spawntime="450" />
+		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
+		<monster name="Stonehide Bull" x="0" y="-1" z="7" spawntime="75" />
 	</monster>
-	<monster centerx="2097" centery="1098" centerz="8" radius="2">
-		<monster name="Stonehide Bull" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="0" y="1" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="1" y="0" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="-2" y="0" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="-1" y="-1" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="-1" y="1" z="8" spawntime="80" />
+	<monster centerx="2094" centery="1102" centerz="7" radius="2">
+		<monster name="Stonehide Bull" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
+		<monster name="Stonehide Bull" x="0" y="-1" z="7" spawntime="75" />
+		<monster name="Hill Cutthroat" x="0" y="1" z="7" spawntime="75" />
 	</monster>
-	<monster centerx="2087" centery="1098" centerz="8" radius="2">
-		<monster name="Stonehide Bull" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="0" y="1" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="1" y="0" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="-2" y="0" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="-1" y="-1" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="-1" y="1" z="8" spawntime="80" />
+	<monster centerx="2098" centery="1104" centerz="7" radius="2">
+		<monster name="Stonehide Bull" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
+		<monster name="Ridge Cat" x="0" y="-1" z="7" spawntime="75" />
+		<monster name="Hill Cutthroat" x="0" y="1" z="7" spawntime="75" />
 	</monster>
-	<monster centerx="2081" centery="1094" centerz="8" radius="2">
-		<monster name="Stonehide Bull" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="0" y="1" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="1" y="0" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="-2" y="0" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="-1" y="-1" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="-1" y="1" z="8" spawntime="80" />
+	<monster centerx="2104" centery="1099" centerz="7" radius="2">
+		<monster name="Stonehide Bull" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
+		<monster name="Stonehide Bull" x="0" y="-1" z="7" spawntime="75" />
+		<monster name="Blight Wasp" x="0" y="1" z="7" spawntime="75" />
 	</monster>
-	<monster centerx="2081" centery="1088" centerz="8" radius="2">
-		<monster name="Stonehide Bull" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="0" y="1" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="1" y="0" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="-2" y="0" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="-1" y="-1" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="-1" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="2087" centery="1084" centerz="8" radius="2">
-		<monster name="Stonehide Bull" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="0" y="1" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="1" y="0" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="-2" y="0" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="-1" y="-1" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="-1" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="2097" centery="1084" centerz="8" radius="2">
-		<monster name="Herd Bull" x="0" y="0" z="8" spawntime="450" />
-		<monster name="Stonehide Bull" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="0" y="1" z="8" spawntime="80" />
-		<monster name="Herd Bull" x="1" y="0" z="8" spawntime="450" />
-		<monster name="Stonehide Bull" x="-2" y="0" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="-1" y="-1" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="-1" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="2103" centery="1088" centerz="8" radius="2">
-		<monster name="Herd Bull" x="0" y="0" z="8" spawntime="450" />
-		<monster name="Stonehide Bull" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="0" y="1" z="8" spawntime="80" />
-		<monster name="Herd Bull" x="1" y="0" z="8" spawntime="450" />
-		<monster name="Stonehide Bull" x="-2" y="0" z="8" spawntime="80" />
-		<monster name="Stonehide Bull" x="-1" y="-1" z="8" spawntime="80" />
-		<monster name="Hill Cutthroat" x="-1" y="1" z="8" spawntime="80" />
+	<monster centerx="2108" centery="1101" centerz="7" radius="2">
+		<monster name="Stonehide Bull" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Stonehide Bull" x="-1" y="0" z="7" spawntime="75" />
+		<monster name="Stonehide Bull" x="0" y="-1" z="7" spawntime="75" />
+		<monster name="Ridge Cat" x="0" y="1" z="7" spawntime="75" />
 	</monster>
 	<monster centerx="2174" centery="1041" centerz="7" radius="2">
 		<monster name="Stonehide Bull" x="0" y="0" z="7" spawntime="75" />

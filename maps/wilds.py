@@ -760,7 +760,7 @@ def lua_data(m, path):
         starts = ""
         if L.get("design"):
             from floor1_plan import DESIGNS
-            d = DESIGNS[c["design"]]
+            d = L.get("plan") or DESIGNS[c["design"]]       # HL2: Floor 2's grounds carry their own plan table
             band = {cl[0]: cl[4] for lv in d["levels"].values() for cl in lv["clearings"]}
             starts = ", starts = { " + ", ".join('%s = "%s"' % (r, band[n]) for r, n in sorted(d["routes"].items())) + " }"
         out.append('\t{ id = "%s", title = "%s", type = "%s", want = %d, guarded = %s, respawn = %d, lo = %d, hi = %d, x1 = %d, y1 = %d, x2 = %d, y2 = %d, z = %d%s%s, spots = {'
@@ -768,7 +768,7 @@ def lua_data(m, path):
                       min(xs), min(ys), max(xs), max(ys), Z, zs, starts))
         if L.get("design"):
             from floor1_plan import DESIGNS
-            g = DESIGNS[c["design"]]["crowd_group"]
+            g = (L.get("plan") or DESIGNS[c["design"]])["crowd_group"]
             n = 0
             for r in sorted(L["routes"]):
                 for (x, y, z) in L["routes"][r]["crowd"]:
