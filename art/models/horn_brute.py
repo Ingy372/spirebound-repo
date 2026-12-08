@@ -4,11 +4,11 @@ herd (server/data-spirebound/scripts/spirebound/bosses_floor2.lua). A party shou
 
 Identity (art/QUADRUPED_RULES.md step 1):
   Coat:      dusty blue-slate hide (Tibia's water buffalo is warm dark grey-brown, its mammoth orange-brown; our
-             herd bull is russet, the Floor 1 boar charcoal), a rust-red shaggy ruff over the hump, shoulders and neck,
+             herd bull is russet, the Floor 1 boar charcoal), a deep-rust shaggy mane over the hump and neck,
              pale bone brow plate, ivory horn, pale gold eyes.
   Signature: ONE enormous horn swept forward like a lance from the right side of the brow, the left one snapped to a
-             pale jagged stump; a bone plate over the brow, cracked from the walls it has hit. The rust ruff spills
-             over the hump.
+             pale jagged stump; a bone plate over the brow, cracked from the walls it has hit. The rust mane drapes
+             the front of the hump.
   Attitude:  always about to charge: head carried BELOW a towering shoulder hump, a deep chest on thick short
              forelegs, a small rump; walking, the head drops lower still, the horn levels like a lance and the legs
              gallop (front feet together, then hind feet), shown inside the normal walk, no new animation.
@@ -16,13 +16,15 @@ Identity (art/QUADRUPED_RULES.md step 1):
 Detail (art/DETAIL_RULES.md): a bison-built bull: a high hump of muscle, a deep chest and a dewlap, thick forearms over
 short forelegs, a narrow waist and a small rump; hide folds on the neck and behind the shoulder; a broad blunt muzzle
 with nostrils and a mouth line; small eyes set under the plate; short ears pinned back; two-part legs with dark cloven
-hooves; a tufted tail. Marks in three sizes: the ruff and the brow plate (big), the pale scars raked across the flanks
+hooves; a tufted tail. Marks in three sizes: the mane and the brow plate (big), the pale scars raked across the flanks
 and the hide folds (medium), the brow cracks, growth rings on the horn and the stump's jagged end (small).
 Real proportion: a bison stands about as tall at the hump as it is long from chest to rump, the hump is the highest
 point, the forelegs carry most of the weight and are thicker than the hind legs; the great horn is longer than the head.
 
 Round 2 (the lead, 2026-12-07): a third bigger to fill the 64 cell like Tibia's mammoth, the bull's mass (high hump,
 deep chest, thick short forelegs, small rump), a ruff instead of a crest, a stump that reads, darker hooves, a gallop.
+Round 3 (the lead): the mane only: one connected shell of fur over the front of the hump and the back of the neck,
+darker, a ragged hanging edge and strokes running down and back; under a quarter of the sprite from every side.
 """
 from __future__ import annotations
 
@@ -54,7 +56,7 @@ PIXEL_RULES = Q.pixel_rules(
     thin={"plate": 3, "horn": 2, "stump": 2, "ring": 2, "crack": 2, "line": 2, "scar": 2, "fold": 2, "shag": 3},
     soft=[["body", "belly", "hump", "scar", "fold"], ["head", "eye", "line"], ["plate", "crack"], ["horn", "ring"],
           ["mane", "shag"]],
-    texture={"body": [0.85, 0.20], "hump": [0.85, 0.20], "mane": [1.2, 0.45], "shag": [1.0, 0.3],
+    texture={"body": [0.85, 0.20], "hump": [0.85, 0.20], "mane": [0.9, 0.25], "shag": [1.0, 0.3],
              "plate": [0.6, 0.15], "horn": [0.5, 0.0]},
     selout=["mane"],          # horn and plates keep a full dark outline (no open outline, they read against the face)
 )
@@ -80,14 +82,13 @@ SPEC = Q.spec(
 HEAD_GROUP = ["head", "snout", "nose", "eye_l", "eye_r", "ear_l", "ear_r"]
 CHARGE = Vector((0.014, 0.0, -0.026))     # walking: the head drops and the horn levels
 HORN_N = 10
-# the ruff: (along nape->hump 0..1, sideways, down, radii x, y, z) -- wider than it is long, spilling down both sides
-# One wide cape over the hump (few big overlapping shapes: a row of equal lumps reads as a caterpillar), lopsided
-# drapes down each shoulder, then loose locks (SHAG) to break every edge.
-RUFF = [(0.05, 0.000, 0.000, 0.066, 0.090, 0.050), (0.45, 0.030, -0.012, 0.088, 0.116, 0.058),
-        (0.85, -0.040, -0.008, 0.096, 0.110, 0.060), (1.22, 0.045, 0.018, 0.078, 0.094, 0.052),
-        (0.40, 0.104, 0.060, 0.090, 0.050, 0.075), (0.48, -0.110, 0.070, 0.080, 0.050, 0.080),
-        (0.90, 0.096, 0.072, 0.066, 0.046, 0.066), (0.86, -0.090, 0.060, 0.072, 0.046, 0.062)]
-SHAG = 24
+# The mane (round 3, the lead): ONE connected mass of fur that follows the body, not lumps. A mantle shell over
+# the top of the hump and a ridge down the back of the neck (both mostly sunk into the body, so only a cap shows),
+# dark directional strokes lying on it running down and back, and a ragged lower edge of hanging strands over the
+# shoulders. It stops behind the skull so the brow plate, horn bases and eyes stay clear facing south.
+MANTLE_R = (0.112, 0.130, 0.104)      # a shell over the FRONT of the hump: its lower edge follows the hump's curve
+SHAG = 22          # hanging strands along the lower edge
+STROKES = 20       # strokes lying on the mantle, down and back
 FOLDS = 4
 
 
@@ -95,10 +96,12 @@ def build(model_cls, facing):
     m = Q.build(model_cls, facing, SPEC, PARTS)
     m.ellipsoid("hump", "hump", radii=(0.135, 0.122, 0.110), segments=16, rings=8)
     m.ellipsoid("dewlap", "belly", radii=(0.066, 0.056, 0.070), segments=12, rings=8)
-    for i, (_u, _s, _d, rx, ry, rz) in enumerate(RUFF):
-        m.ellipsoid(f"ruff{i}", "mane", radii=(rx * 0.96, ry * 1.00, rz * 0.92), segments=12, rings=7)
+    m.ellipsoid("mantle", "mane", radii=MANTLE_R, segments=18, rings=9)
+    m.capsule("mane_neck", "mane", segments=10)
     for i in range(SHAG):
-        m.cone(f"shag{i}", "shag", segments=6)
+        m.cone(f"shag{i}", "shag", segments=5)
+    for i in range(STROKES):
+        m.capsule(f"stroke{i}", "shag", segments=5)
     m.box("brow_plate", "plate", size=(0.074, 0.124, 0.028))
     for k in ("l", "r"):
         m.capsule(f"mouth_{k}", "line", segments=6)
@@ -159,27 +162,48 @@ def pose(m, t):
     # the towering hump of muscle over the shoulders, and the dewlap under the throat
     m.objects["hump"].location = chest + Vector((-0.020, 0, 0.118))
     m.objects["dewlap"].location = chest + Vector((0.115, 0, -0.090)) + shift * 0.4
-    # the ruff: a wide shaggy mass from the back of the skull over the hump, spilling down both shoulders
-    nape = head + Vector((-0.040, 0, hr[2] * 0.85))
-    top = chest + Vector((-0.050, 0, 0.215))
-    for i, (u, side, down, _rx, _ry, _rz) in enumerate(RUFF):
-        q = nape.lerp(top, u) + Vector((0, 0, 0.025 * math.sin(math.pi * min(u, 1.0))))
-        wob = 0.006 * math.sin(a * 2 + i) if walking else 0.0
-        m.objects[f"ruff{i}"].location = q + Vector((wob, side, -down))
-        m.objects[f"ruff{i}"].rotation_euler = (0.30 * (1 if side > 0 else -1 if side < 0 else 0), -0.12, 0.08 * (i - 2))
+    # the mane: a saddle along the top of the hump and a ridge down the back of the neck, one connected mass
+    hump = chest + Vector((-0.020, 0, 0.118))
+    HR = (0.135, 0.122, 0.110)
+    wob = 0.004 * math.sin(a * 2) if walking else 0.0
+    cap = hump + Vector((0.058 + wob, 0, 0.030))                     # forward: the back of the hump stays slate
+    m.objects["mantle"].location = cap
+    m.objects["mantle"].rotation_mode = "XYZ"
+    m.objects["mantle"].rotation_euler = (0.0, 0.22, 0.0)          # tipped down toward the neck
+    neck0 = head + Vector((-0.085, 0, hr[2] * 0.70))          # starts behind the skull, never over the brow
+    neck1 = cap + Vector((0.040, 0, 0.000))
+    m.put_segment("mane_neck", neck0, neck1, 0.056, 0.068)
+    rng = [math.sin(i * 12.9898) * 0.5 + 0.5 for i in range(64)]     # fixed jitter, the same every frame
+    R = MANTLE_R
+    # the ragged lower edge: strands from the shell's rim, hanging down and back over both shoulders and the back
     for i in range(SHAG):
-        # broken edges: locks hanging down the shoulders and neck on both sides, a few tossed up off the ridge
         sign = 1 if i % 2 else -1
-        u = 0.05 + 1.15 * (i // 2) / (SHAG // 2 - 1)
-        q = nape.lerp(top, u) + Vector((0, 0, 0.040 * math.sin(math.pi * u)))
-        flick = 0.014 * math.sin(a * 2 + i * 1.3) if walking else 0.0
-        if i % 3 == 2:      # locks tossed up and back off the crown, so the top edge is broken too
-            q = q + Vector((0.030 * math.sin(i), sign * 0.040 * math.cos(i * 1.9), 0.015))
-            m.put_segment(f"shag{i}", q, q + Vector((-0.075 + flick, sign * 0.040, 0.012 + 0.010 * (i % 2))), 0.022, 0.008)
+        k = i // 2
+        u = k / (SHAG // 2 - 1)                                    # 0 = the neck, 1 = the back of the shell
+        if u < 0.20:
+            base = neck0.lerp(neck1, 0.35 + u * 3.0) + Vector((0, sign * 0.054, -0.020))
+            down = Vector((-0.20, sign * 0.55, -1.0))
         else:
-            q = q + Vector((0.020 * math.sin(i * 2.3), sign * (0.115 + 0.025 * math.sin(i * 1.7)), -0.050 - 0.015 * (i % 3)))
-            m.put_segment(f"shag{i}", q, q + Vector((-0.025 + flick, sign * 0.035, -0.070 - 0.025 * (i % 3))),
-                          0.026, 0.008)
+            th = math.pi * (0.20 + 0.78 * (u - 0.20) / 0.80)        # round the shell from the front to the back
+            el = -0.22 + 0.22 * rng[i]
+            d = Vector((math.cos(th) * math.cos(el), sign * math.sin(th) * math.cos(el), math.sin(el)))
+            base = cap + Vector((R[0] * d.x, R[1] * d.y, R[2] * d.z)) * 0.99
+            down = Vector((-0.45 + 0.6 * math.cos(th), sign * 0.60 * math.sin(th), -1.0))
+        L = 0.044 + 0.036 * rng[i]
+        flick = 0.008 * math.sin(a * 2 + i * 1.3) if walking else 0.0
+        down = (down + Vector((flick, 0, 0))).normalized()
+        m.put_segment(f"shag{i}", base, base + down * L, 0.018 + 0.006 * rng[i + 40], 0.009)
+    # fur texture: short dark strokes lying on the shell, running down and back
+    for i in range(STROKES):
+        # rows across the shell from its front to its back, each stroke flowing down the side and back
+        row, col = divmod(i, 5)
+        sx = 0.62 - 0.40 * row + 0.08 * rng[i + 10]
+        ty = -0.70 + 0.35 * col + 0.10 * (rng[i + 30] - 0.5)
+        h = math.sqrt(max(0.04, 1 - sx * sx - ty * ty))
+        q = cap + Vector((R[0] * sx, R[1] * ty, R[2] * h + 0.003))
+        side = 1 if ty > 0 else -1
+        m.put_segment(f"stroke{i}", q, q + Vector((-0.032, side * 0.030 * (0.3 + abs(ty)), -0.016 - 0.040 * abs(ty))),
+                      0.0068)
     # bone plate over the brow, tipped forward: the battering face
     brow = m.objects["brow_plate"]
     brow.rotation_mode = "XYZ"

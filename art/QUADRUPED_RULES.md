@@ -99,11 +99,14 @@ which adds the grass-contrast rule and the body-plan settings for the checker.
   further facing north) before shrinking the whole animal; `GROUND_STRETCH` barely helps once the horn is the top.
 - **Horns and plates take the full dark outline**, never `selout`: the lit-side outline leaves the edge open
   (`bench.py lint` reports it as "gap") and a pale horn without a dark edge melts into a pale face plate.
-- **A mane is a ruff, not a crest (Horn Brute round 2, the lead 2026-12-07).** A row of equal lumps along the spine
-  reads as a caterpillar from the front and back; one big flat shape reads as a disc; small shapes read as orange
-  polka dots. What worked: about eight overlapping lumps of different sizes, NOT in a row (two or three along the
-  ridge, the rest draped down each shoulder at different heights), the hump lowered under them, and 20+ hanging locks
-  in a darker second ramp (`shag`) to break every edge. Lay the top locks back, never up, or the ruff towers.
+- **A mane is ONE shell of fur, never lumps (Horn Brute round 3, the lead 2026-12-07).** Separate shapes read as
+  a caterpillar (in a row), a disc (one flat one), polka dots (small ones) or boulders piled on the back (eight big
+  ones, round 2). What worked: one ellipsoid shell just outside the FRONT of the hump (so its lower edge follows the
+  hump's curve and the back of the hump stays hide), joined to one ridge down the back of the neck that starts behind
+  the skull; hanging strands in a darker second ramp (`shag`) set ON the shell's rim (inside it they vanish) for a
+  ragged lower edge; and rows of short dark strokes lying on the shell's surface, running down and back, for the fur
+  grain (keep the mane's `texture` noise low so the strokes, not speckle, carry it). Keep the warm colour under a
+  quarter of the sprite from every side (measure it), and keep the face, brow and horn roots clear of it facing south.
 - **A gallop is a leg timing, not new code.** `quadruped.spec(phase={...})` sets each foot's moment in the cycle; the
   Horn Brute uses front feet 0.00/0.14 and hind feet 0.50/0.64. With far legs two ramps darker than near legs, the gaps
   between them read as a charge, not a slide.
