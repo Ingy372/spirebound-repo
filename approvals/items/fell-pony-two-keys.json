@@ -1,0 +1,14 @@
+{
+  "id": "fell-pony-two-keys",
+  "title": "Fell Pony: lighter coat (round 4) or deeper coat (round 5)?",
+  "kind": "art",
+  "date": "2026-12-08",
+  "status": "open",
+  "ask": "Which coat has the depth you want: the lighter one, the deeper golden one, or neither yet?",
+  "recommend": "The deeper one. A dark body with bright trim is where Tibia's horses get their depth, and it still reads as a dun. Its legs are a little dark at game size, which I would lift slightly.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/hl10/fell_pony_drawn_standing_E_r4_vs_r5.png"
+  ]
+}
