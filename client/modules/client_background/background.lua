@@ -1,6 +1,6 @@
--- Spirebound login screen (Jay, 2026-11-28): Grok's layered spire picture, fully animated ("Switch them all on").
--- tools/build_login_bg.py makes the images and layers.lua; the motion follows Grok's notes
--- (art/login_screen/grok_v2/ANIMATION_NOTES.md). Positions are pixels of the 1920x1080 picture; the picture fills
+-- Spirebound login screen. Jay, 2026-12-08: the real artwork, "motion and visual heavy"; one picture he made with
+-- Grok, cut into moving layers by tools/make_login_art.py (images and layers.lua). The builders below are the ones
+-- from the 2026-11-28 screen ("Switch them all on"). Positions are pixels of the 1920x1080 picture; the picture fills
 -- the screen (cropped at the edges if the screen is not 16:9) and every layer is scaled and placed the same way.
 
 local background
@@ -183,13 +183,16 @@ local function pool(count, img, size, spawn, move)
 end
 
 -- cyan sparks rise from the crown and along the rings, brighter on the pulse
-function builders.sparks()
+function builders.sparks(d)
     local function spawn(P, t, first)
         if math.random() < 0.25 then
             P.x, P.y = CRYSTAL[1] + rand(-8, 8), CRYSTAL[2] + rand(-4, 8)
         else
             local ring = RINGS[math.random(#RINGS)]
             local a = rand(0, math.pi)                            -- the near (upper) arc
+            if d and d.lower then
+                a = -a                                            -- below the centre: sparks rise through the map
+            end
             P.x, P.y = ring.cx + ring.rx * math.cos(a), ring.cy - ring.ry * math.sin(a)
         end
         P.vy, P.vx = rand(18, 32), rand(-4, 4)
@@ -284,10 +287,11 @@ function builders.dragon(d)
 end
 
 -- gold motes float in the sunlit left half: drift right, bob and twinkle
-function builders.motes()
+function builders.motes(d)
+    local X1, Y0, Y1 = d.x1 or 1000, d.y0 or 160, d.y1 or 1000
     local function spawn(P, t, first)
-        P.x0 = first and rand(0, 1000) or rand(-20, 200)
-        P.y0 = rand(160, 1000)
+        P.x0 = first and rand(0, X1) or rand(-20, 200)
+        P.y0 = rand(Y0, Y1)
         P.life = rand(10, 25)
         P.age = first and rand(0, P.life) or 0
         P.bob = rand(3, 6)
@@ -301,18 +305,18 @@ function builders.motes()
         P.L.x = P.x0 + 8 * P.age
         P.L.y = P.y0 + 6 * math.sin(2 * math.pi * P.age / P.bob + P.phase)
         local u = P.age / P.life
-        local edge = math.min(1, u / 0.1, (1 - u) / 0.1, (1000 - P.L.x) / 80)
+        local edge = math.min(1, u / 0.1, (1 - u) / 0.1, (X1 - P.L.x) / 80)
         return edge * (0.55 + 0.45 * math.sin(2 * math.pi * P.age / P.twinkle + P.phase))
     end
     pool(40, 'mote_gold_small', 6, spawn, move)
 end
 
 -- petals and leaves blow across the foreground, tumbling
-function builders.petals()
+function builders.petals(d)
     local function spawn(P, t, first)
         P.kind = (P.i % 2 == 0) and 'leaf' or 'petal'
         P.speed = rand(40, 70)
-        P.y0 = rand(560, 980)
+        P.y0 = rand(d.y0 or 560, d.y1 or 980)
         P.life = (PW + 60) / P.speed
         P.age = first and rand(0, P.life) or 0
         P.phase = rand(0, 6.28)
