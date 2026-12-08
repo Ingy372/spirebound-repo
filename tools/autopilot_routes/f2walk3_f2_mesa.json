@@ -1,0 +1,168 @@
+{
+ "name": "f2walk3_f2_mesa",
+ "about": "Floor 2 third walk (2026-12-08): f2_mesa alone at level 52 with Pilot Ranger",
+ "character": "Pilot Ranger",
+ "timeout": 2000,
+ "floors": [
+  2
+ ],
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot emptybag"
+  },
+  {
+   "do": "say",
+   "text": "/pilot give 236, 80"
+  },
+  {
+   "do": "say",
+   "text": "/pilot give 237, 80"
+  },
+  {
+   "do": "say",
+   "text": "/pilot gear 5"
+  },
+  {
+   "do": "say",
+   "text": "/pilot level 52"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "inventory",
+   "note": "open the bag after the gear is handed out (the autopilot only drinks potions it can see)"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2230,
+    1064,
+    7
+   ],
+   "note": "f2_mesa: outside the gate (level 52)"
+  },
+  {
+   "do": "watch",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "w3_f2_mesa_1gate"
+  },
+  {
+   "do": "walk",
+   "to": "camp_f2_mesa",
+   "note": "f2_mesa: hub inside the gate",
+   "timeout": 60
+  },
+  {
+   "do": "watch",
+   "seconds": 8,
+   "note": "f2_mesa: hub (should be quiet)"
+  },
+  {
+   "do": "shot",
+   "name": "w3_f2_mesa_2hub"
+  },
+  {
+   "do": "walk",
+   "to": "loop_f2_mesa_nw",
+   "note": "f2_mesa: first screen, nw loop mouth",
+   "timeout": 90
+  },
+  {
+   "do": "walk",
+   "to": "loop_f2_mesa_ne",
+   "note": "f2_mesa: first screen, ne loop mouth",
+   "timeout": 90
+  },
+  {
+   "do": "shot",
+   "name": "w3_f2_mesa_3first"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_mesa_nw_2",
+   "note": "f2_mesa: nw route, second crowd spot",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "w3_f2_mesa_4nw"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_mesa_ne_2",
+   "note": "f2_mesa: ne route, second crowd spot",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "w3_f2_mesa_4ne"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_mesa_se_2",
+   "note": "f2_mesa: se route, second crowd spot",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "w3_f2_mesa_4se"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_mesa_sw_2",
+   "note": "f2_mesa: sw route, second crowd spot",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "w3_f2_mesa_4sw"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "f2_temple",
+   "note": "back to Highrest"
+  }
+ ]
+}

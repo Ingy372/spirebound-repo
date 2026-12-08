@@ -764,9 +764,34 @@ def question_selftest(files=None) -> bool:
     return not bad
 
 
+def dodge_selftest(bosses_text=None) -> bool:
+    """The testers step off warned tiles (Floor 2 second walk, 2026-12-08): the effect the server draws on a boss's
+    telegraphed tiles (SpireBoss.markTiles in lib/spirebound/bosses.lua) must be one the autopilot dodges (WARN_EFFECTS
+    in client/modules/game_autopilot/autopilot.lua). Effect numbers come from the engine's own list (Canary keeps the
+    TFS numbering: legacy/tfs-1.4.2/server/src/const.h)."""
+    lib = bosses_text if bosses_text is not None else (ROOT / "server/data-spirebound/lib/spirebound/bosses.lua").read_text(encoding="utf-8")
+    body = lib.split("function SpireBoss.markTiles", 1)[1].split("\nend", 1)[0] if "function SpireBoss.markTiles" in lib else ""
+    used = re.findall(r"sendMagicEffect\((CONST_ME_\w+)\)", body.split("addEvent", 1)[0])
+    nums = {k: int(v) for k, v in re.findall(r"(CONST_ME_\w+)\s*=\s*(\d+)",
+                                             (ROOT / "legacy/tfs-1.4.2/server/src/const.h").read_text(encoding="utf-8"))}
+    pilot = (ROOT / "client/modules/game_autopilot/autopilot.lua").read_text(encoding="utf-8")
+    m = re.search(r"WARN_EFFECTS\s*=\s*\{([^}]*)\}", pilot)
+    dodged = {int(x) for x in re.findall(r"\[(\d+)\]", m.group(1))} if m else set()
+    ok = bool(used) and all(nums.get(c) in dodged for c in used) and "dodge(player)" in pilot
+    if not ok:
+        print(f"nightrun dodge selftest: boss warnings drawn with {used or 'nothing found'} "
+              f"({[nums.get(c) for c in used]}), the autopilot dodges effects {sorted(dodged)}")
+    return ok
+
+
 def keepup_selftest() -> bool:
     """NR11: the real game passes, and a planted new yard gate and a planted new NPC question both fail."""
-    ok = yard_selftest() and question_selftest()
+    ok = yard_selftest() and question_selftest() and dodge_selftest()
+    lib = (ROOT / "server/data-spirebound/lib/spirebound/bosses.lua").read_text(encoding="utf-8")
+    print("nightrun dodge selftest: planting a boss warning drawn with another effect (must be caught)...")
+    if dodge_selftest(bosses_text=lib.replace("CONST_ME_REDSMOKE", "CONST_ME_POFF")):
+        print("nightrun dodge selftest: the planted warning effect was MISSED")
+        ok = False
     real = (ROOT / "server/data-spirebound/scripts/spirebound/tutorial.lua").read_text(encoding="utf-8")
     planted_gate = re.sub(r"(STEPS\s*=\s*\{)", r'\1 "ring_the_bell",', real, count=1)
     planted_q = 'say("The bridge is out. Will you {swim} or {climb} round it?")'

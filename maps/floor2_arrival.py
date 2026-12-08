@@ -6,7 +6,7 @@ Gate and the Switchback up to the inn and the temple: the first-arrival moment. 
 (death, the Verdant Waycrystal: f2_temple).
 
 The ledge: a platform of rock soil, low stones along its back, the stair head (where the climber stands on arriving),
-a marker stone with the sign, a herders' lantern, a bench, and a short path down to the West road.
+a marker stone with the sign, a herders' lantern, a bench, and a short path down to the West road. The ledge is a safe zone (the "town" tier); the road is not.
 
 Hooked in by maps/layout_floor.py (HOOKS[2]["arrival"]) last of all, after the land and the houses are finished, so
 nothing scattered later lands on it. Sets floor2_landing (tools/mapgen.py points the stair from Floor 1 at it).
@@ -46,5 +46,9 @@ def build(ctx):
     m.put(ax + 2, ay, Z, LANTERN)
     m.put(ax + 2, ay + 1, Z, BENCH)
     m.road((X0 + PATH[0][0], Y0 + PATH[0][1]), (X0 + PATH[1][0], Y0 + PATH[1][1]), Z, key=ctx["path"], wind=False)
+    # the ledge itself is a safe place, as the old landing by the temple was (lead's call after the second walk,
+    # 2026-12-08: an arriving climber must not be killable on landing); the road beyond stays as the land has it.
+    # Zones listed later win, and this hook runs after the land's and the town's.
+    m.zone("town", X0 + lx, Y0 + ly, lw, lh, Z)
     m.points["floor2_landing"] = (ax, ay, Z)
     m.points["f2_arrival_ledge"] = (ax, ay, Z)

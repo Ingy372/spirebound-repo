@@ -1,0 +1,223 @@
+{
+ "name": "f2walk3_caves",
+ "about": "Floor 2 third walk: walk into each moved party-cave entrance and down",
+ "character": "Pilot Vanguard",
+ "timeout": 900,
+ "floors": [
+  2
+ ],
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot emptybag"
+  },
+  {
+   "do": "say",
+   "text": "/pilot give 236, 60"
+  },
+  {
+   "do": "say",
+   "text": "/pilot gear 5"
+  },
+  {
+   "do": "say",
+   "text": "/pilot level 60"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "inventory"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2199,
+    1160,
+    7
+   ],
+   "note": "cave ridge: the mouth of the new passage"
+  },
+  {
+   "do": "shot",
+   "name": "w3_cave_ridge_mouth"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2199,
+    1162,
+    7
+   ],
+   "note": "cave ridge: down the passage",
+   "timeout": 30
+  },
+  {
+   "do": "down",
+   "at": "stairs_den_f2_ridge",
+   "note": "cave ridge: down the stairs"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "cave ridge: the foot of the stairs (quiet?)"
+  },
+  {
+   "do": "shot",
+   "name": "w3_cave_ridge_foot"
+  },
+  {
+   "do": "up",
+   "at": "stairs_den_f2_ridge",
+   "note": "cave ridge: back up"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2264,
+    1204,
+    7
+   ],
+   "note": "cave gully: the mouth of the new passage"
+  },
+  {
+   "do": "shot",
+   "name": "w3_cave_gully_mouth"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2264,
+    1206,
+    7
+   ],
+   "note": "cave gully: down the passage",
+   "timeout": 30
+  },
+  {
+   "do": "down",
+   "at": "stairs_den_f2_gully",
+   "note": "cave gully: down the stairs"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "cave gully: the foot of the stairs (quiet?)"
+  },
+  {
+   "do": "shot",
+   "name": "w3_cave_gully_foot"
+  },
+  {
+   "do": "up",
+   "at": "stairs_den_f2_gully",
+   "note": "cave gully: back up"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2101,
+    1152,
+    7
+   ],
+   "note": "cave steppe: the mouth of the new passage"
+  },
+  {
+   "do": "shot",
+   "name": "w3_cave_steppe_mouth"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2101,
+    1154,
+    7
+   ],
+   "note": "cave steppe: down the passage",
+   "timeout": 30
+  },
+  {
+   "do": "down",
+   "at": "stairs_den_f2_steppe",
+   "note": "cave steppe: down the stairs"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "cave steppe: the foot of the stairs (quiet?)"
+  },
+  {
+   "do": "shot",
+   "name": "w3_cave_steppe_foot"
+  },
+  {
+   "do": "up",
+   "at": "stairs_den_f2_steppe",
+   "note": "cave steppe: back up"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2071,
+    1096,
+    7
+   ],
+   "note": "cave canyon: the mouth of the new passage"
+  },
+  {
+   "do": "shot",
+   "name": "w3_cave_canyon_mouth"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2071,
+    1098,
+    7
+   ],
+   "note": "cave canyon: down the passage",
+   "timeout": 30
+  },
+  {
+   "do": "down",
+   "at": "stairs_den_f2_canyon",
+   "note": "cave canyon: down the stairs"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "cave canyon: the foot of the stairs (quiet?)"
+  },
+  {
+   "do": "shot",
+   "name": "w3_cave_canyon_foot"
+  },
+  {
+   "do": "up",
+   "at": "stairs_den_f2_canyon",
+   "note": "cave canyon: back up"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "f2_temple",
+   "note": "back"
+  }
+ ]
+}

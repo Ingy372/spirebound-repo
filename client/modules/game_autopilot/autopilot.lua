@@ -1522,6 +1522,55 @@ local function useKit(player)
     end
 end
 
+-- Step off a warned tile before the hit lands (Floor 2 second walk, 2026-12-08: a four-Pilot party stood in every
+-- boss warning and its casters died in two hits). The server marks each telegraphed tile with a warning effect
+-- (SpireBoss.markTiles: CONST_ME_REDSMOKE, effect 167) and hits it a second or two later; a player sees the smoke and
+-- moves. When the Pilot's own tile shows it, it walks to the nearest clear neighbour, away from the biggest monster
+-- near it if it can, and stops chasing for a moment so it does not walk straight back in. Checked by
+-- tools/nightrun/head.py dodge_selftest (the server's warnings must use the effect listed here).
+local WARN_EFFECTS = { [167] = true }
+local dodgeUntil = 0
+
+local function warned(pos)
+    local tile = g_map.getTile(pos)
+    if not tile or not tile.getEffects then return false end
+    for _, e in ipairs(tile:getEffects() or {}) do
+        if WARN_EFFECTS[e:getId()] then return true end
+    end
+    return false
+end
+
+local function dodge(player)
+    local me = player:getPosition()
+    if not warned(me) then return now() < dodgeUntil end
+    local away
+    local big = 0
+    for _, m in ipairs(monsters(player)) do
+        local hp = m.c:getHealthPercent() or 0
+        if m.d <= 8 and (not away or m.c:isMonster() and hp >= big) then away, big = m.c:getPosition(), hp end
+    end
+    local best, score
+    for dx = -2, 2 do
+        for dy = -2, 2 do
+            local to = { x = me.x + dx, y = me.y + dy, z = me.z }
+            local tile = (dx ~= 0 or dy ~= 0) and g_map.getTile(to)
+            if tile and tile:isWalkable() and not tile:getTopCreature() and not warned(to) then
+                local s = math.max(math.abs(dx), math.abs(dy)) * 10
+                if away then s = s - (math.abs(to.x - away.x) + math.abs(to.y - away.y)) end
+                if not score or s < score then best, score = to, s end
+            end
+        end
+    end
+    if best then
+        pcall(function() g_game.cancelFollow() end)
+        g_game.setChaseMode(DontChase)
+        player:autoWalk(best)
+        dodgeUntil = now() + 1.2
+        log('dodging a warned tile: ' .. fmtPos(me) .. ' -> ' .. fmtPos(best))
+    end
+    return true
+end
+
 local function tick()
     tickEvent = scheduleEvent(tick, TICK)
     local player = g_game.getLocalPlayer()
@@ -1557,6 +1606,7 @@ local function tick()
             log('defending against ' .. list[1].c:getName())
         end
     end
+    if not plan.noDodge and dodge(player) then return end
     local h = handlers[step['do']]
     if not h then
         log('unknown step "' .. tostring(step['do']) .. '"')
