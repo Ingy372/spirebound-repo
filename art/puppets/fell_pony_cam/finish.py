@@ -100,10 +100,16 @@ SHAPES["barrel"] = (Mask().ellipse(23, 40.5, 7.5, 7.8).ellipse(40, 41, 8.5, 8.0)
                     .poly([(22, 33), (31, 33.6), (40, 33), (46, 36), (46, 47), (31, 48.6), (22, 48)]).get())
 SHAPES["neck"] = Mask().poly([(37, 35), (39, 29.5), (42.5, 25), (46.5, 21.6), (50, 21), (51.5, 25), (52, 30),
                                (52.5, 35), (51.5, 41), (48, 46), (41, 45)]).get()
-SHAPES["head"] = (Mask().poly([(47.5, 24), (50, 20.4), (54.5, 20), (58, 22.4), (60.6, 27), (62.2, 31.4), (62.2, 35),
-                               (60.4, 37), (56.6, 37), (54.4, 34.6), (51.6, 32.4)]).ellipse(51.8, 28.2, 4.2, 4.4).get())
-SHAPES["near_ear"] = Mask().poly([(50.2, 21.2), (51.6, 15.6), (53.6, 20.4)]).get()
-SHAPES["far_ear"] = Mask().poly([(48.0, 22.2), (47.8, 17.0), (50.0, 21.0)]).get()
+# The head study (Horse 435, east, standing): a compact wedge seen from above and in front, pointing steeply down
+# (the nose line about 65 degrees from level), about 9 px wide and 17 tall, its length along the face about twice the
+# neck's width; a broad forehead (about 5 px) tapering to a narrower muzzle (about 4); the eye high and well back at
+# the head's rear edge; one tall ear standing up with the far ear's tip behind it. Ours keeps that construction about
+# 10% bigger (the pony's big head): about 10 px wide and 18 tall.
+SHAPES["head"] = (Mask().poly([(50.6, 21.0), (53.0, 18.6), (56.6, 18.4), (58.8, 21.0), (60.6, 25.0), (61.8, 29.4),
+                               (62.0, 33.0), (60.8, 36.2), (58.0, 37.0), (55.2, 36.2), (53.4, 33.6), (51.4, 29.0)])
+                   .ellipse(53.4, 26.0, 2.8, 4.6).get())
+SHAPES["near_ear"] = Mask().poly([(52.0, 20.6), (52.8, 13.2), (54.8, 19.4)]).get()      # tall, standing up
+SHAPES["far_ear"] = Mask().poly([(55.6, 19.6), (57.0, 15.4), (58.2, 19.8)]).get()       # its tip behind
 SHAPES["tail"] = Mask().poly([(19.5, 34.5), (15.6, 35.4), (13.0, 39.5), (12.0, 46), (12.4, 52.5), (14.0, 57.5),
                               (17.0, 60.6), (20.2, 59.4), (19.6, 53), (19.4, 46), (20.4, 40.5), (21.6, 36.5)]).get()
 # legs: ON THE UNDERLAY'S OWN POSITIONS (the lead, after the legs fell back to plumb posts on one ground line: "put
@@ -152,10 +158,29 @@ def underlay_legs():
 
 
 ULEGS = underlay_legs()
+# The leg study (Horse 435, east, standing): wide upper legs (gaskin about 10-12 px, forearm about 8-10) tapering
+# smoothly to a knee or hock of about 4-5 px, short cannons of about 3-4 px, big hooves of about 5-6 px with pale
+# feathering round the top; the lifted foreleg tucked at the chest with the knee up and a pale-feathered hoof. Ours
+# keeps those widths (a pony's legs are about 8% stockier and a little shorter: same widths over shorter segments) on
+# the underlay's own hoof and joint positions (the camera is right; the forms between the points were wrong).
+# leg: (top, knee or hock, fetlock, hoof centre), (width at top, joint, fetlock), hoof width, lifted
+HAND_LEGS = {
+    "near_hind": ((24.6, 46.6), (22.9, 56.2), (25.0, 58.6), (25.3, 60.4), (11.0, 5.0, 3.8), 5.8, False),
+    "far_hind": ((32.2, 48.6), (31.8, 54.4), (33.4, 57.8), (33.9, 59.5), (8.6, 4.4, 3.4), 5.2, False),
+    "far_fore": ((48.6, 46.4), (53.2, 56.1), (55.6, 59.4), (56.2, 61.0), (9.4, 4.8, 3.6), 5.6, False),
+    "near_fore": ((47.6, 38.6), (53.8, 42.9), (51.9, 46.6), (51.7, 48.3), (8.6, 4.6, 3.4), 5.0, True),
+}
 LEGS = {}
-for _nm, (_up, _lo, _hoof, _lifted) in ULEGS.items():
-    SHAPES[f"{_nm}_upper"], SHAPES[f"{_nm}_lower"], SHAPES[f"{_nm}_hoof"] = _up, _lo, _hoof
-    LEGS[_nm] = (_lifted,)
+for _nm, (top, joint, fet, hoof_c, (w0, w1, w2), hw, lifted) in HAND_LEGS.items():
+    up = leg_mask([top, joint], [w0, w1])
+    lo = leg_mask([joint, fet], [w1, w2]) & ~up
+    hx, hy = hoof_c
+    hb = hy + (1.6 if lifted else 2.4)
+    hoof = Mask().poly([(hx - hw / 2, hy - 1.4), (hx + hw / 2 - 0.4, hy - 1.4), (hx + hw / 2 + 0.6, hb),
+                        (hx - hw / 2, hb)]).get()
+    lo = lo & ~hoof
+    SHAPES[f"{_nm}_upper"], SHAPES[f"{_nm}_lower"], SHAPES[f"{_nm}_hoof"] = up, lo, hoof
+    LEGS[_nm] = (lifted,)
 
 
 def joints(up, lo, hoof):
@@ -177,7 +202,7 @@ for i, (x, y) in enumerate(CREST):
 for x, y, l in ((40.6, 30.6, 4.0), (43.4, 28.0, 4.6), (46.2, 25.6, 4.2)):   # near-side tufts down the neck
     mane.poly([(x - 1.0, y), (x + 1.2, y), (x + 0.6, y + l), (x - 0.4, y + l + 0.6)])
 SHAPES["mane"] = mane.get()
-SHAPES["forelock"] = Mask().poly([(51.4, 19.8), (54.0, 19.6), (55.2, 23.2), (53.4, 24.0), (52.0, 22.0)]).get()
+SHAPES["forelock"] = Mask().poly([(53.6, 18.8), (56.0, 18.6), (57.0, 22.0), (55.4, 22.8), (54.2, 21.0)]).get()
 
 ORDER = ["far_hind_upper", "far_hind_lower", "far_hind_hoof", "far_fore_upper", "far_fore_lower", "far_fore_hoof",
          "far_ear", "tail", "barrel", "near_hind_upper", "near_hind_lower", "near_hind_hoof", "neck",
@@ -264,30 +289,38 @@ def draw():
             canvas[y, x, :3] = HOOF[3 if far else 5]
             if y == hy.min():
                 canvas[y, x, :3] = HOOF[7 if far else 10]
-        if len(hy):                                                 # feathering just above the hoof
-            fy = hy.min() - 1
+        if len(hy):                                                 # pale feathering round the hoof's top
+            fy = hy.min()
             for x in range(hx.min(), hx.max() + 1):
-                if 0 <= fy < 64 and owner[fy, x] >= 0 and ORDER[owner[fy, x]].startswith(nm) and (x + fy) % 2 == 0:
-                    canvas[fy, x, :3] = PALE if not far else SOCK[8]
-    # head: light forehead and nose bridge, the mid cheek, the under-jaw in shadow (coat colour)
+                for yy in (fy, fy + 1):
+                    if 0 <= yy < 64 and owner[yy, x] == ORDER.index(f"{nm}_hoof") and (x + yy) % 2 == (0 if yy == fy else 1):
+                        canvas[yy, x, :3] = PALE if not far else SOCK[8]
+    # head (the study's construction): the forehead's top plane lit, the face plane down the front a step lighter
+    # than the cheek, the cheek behind the eye mid, the jaw and throat in shadow (coat colour, never a dark mass)
     hm = owner == ORDER.index("head")
     for y, x in zip(*np.nonzero(hm)):
-        forehead = (y <= 24 and x >= 50) or (y - 20.5) < (x - 51) * 0.95 - 1.5      # the plane facing up and forward
-        jaw = (y >= 31 and x <= 55) or (y >= 33.5 and x <= 57.5)
-        canvas[y, x, :3] = COAT[LIT + 2 if forehead else (SHADE if jaw else MID + 2)]
-    for x, y in ((53, 21), (54, 21), (55, 22), (56, 23), (57, 24), (58, 25), (59, 27)):   # the brightest line
+        if y <= 21:
+            c = LIT + 3                                              # the forehead's top plane, seen from above
+        elif x >= 57.5 - (y - 22) * 0.12 and y <= 31:
+            c = LIT                                                  # the face plane, down the front to the muzzle
+        elif y >= 31 and x <= 57:
+            c = SHADE                                                # the jaw's underside
+        else:
+            c = MID + 2                                              # the cheek
+        canvas[y, x, :3] = COAT[c]
+    for x, y in ((55, 19), (56, 19), (57, 20), (58, 21), (59, 23), (60, 25), (60, 27), (61, 29)):   # the bright nose line
         if hm[y, x]:
             canvas[y, x, :3] = COAT[HIGH]
-    muz = Mask().ellipse(60.2, 34.0, 2.6, 2.6).get() & hm            # the pale mealy muzzle tip
+    muz = Mask().ellipse(59.4, 34.2, 2.6, 2.6).get() & hm            # the pale mealy muzzle, narrower than the forehead
     for y, x in zip(*np.nonzero(muz)):
         canvas[y, x, :3] = MUZ[9 if y < 34 else 7]
-    for x, y, c in ((61, 33, (22, 13, 8)), (58, 36, (70, 40, 20)), (59, 36, (70, 40, 20))):  # nostril, mouth line
+    for x, y, c in ((61, 33, (22, 13, 8)), (57, 36, (70, 40, 20)), (58, 36, (70, 40, 20))):  # nostril, mouth line
         if owner[y, x] >= 0:
             canvas[y, x, :3] = c
-    for x, y in ((53, 27), (54, 27), (53, 28), (54, 28)):            # the eye: a clear dark shape
+    for x, y in ((53, 24), (54, 24), (53, 25), (54, 25)):            # the eye, high and well back
         canvas[y, x, :3] = (14, 8, 5)
-    canvas[27, 54, :3] = (255, 252, 240)                             # its catch-light
-    for x, y in ((52, 26), (53, 26), (54, 26)):                      # the brow over it
+    canvas[24, 54, :3] = (255, 252, 240)                             # its catch-light
+    for x, y in ((52, 23), (53, 23), (54, 23), (55, 23)):            # the brow ridge over it
         if hm[y, x]:
             canvas[y, x, :3] = COAT[SHADE + 2]
     for nm in ("near_ear", "far_ear"):                               # ears: coat outside, dark inside
