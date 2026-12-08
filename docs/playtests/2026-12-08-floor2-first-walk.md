@@ -407,3 +407,53 @@ Jay's server. They are loaded on live. The helper that sets up and runs the raid
 boss fight was run, and whether the PC can run ten clients is untested. (The Horn Brute is designed for 3 to 5 players
 at about level 45, about 2.5 minutes by the model; the Aurochs for a raid of about ten at 55, 3.1 minutes.)
 
+### Round 6, continued (after the usage limit reset)
+
+**Strider Flats: the tester, not the scrape.** Every drink the Arcanist tried was refused ("Sorry, not possible"), and
+it first reached for health at 40% with 5 Striders on it, two seconds before it died. Its first try went on a great
+health potion it does not carry. A separate fault showed on my fresh test copy: the walk routes handed out potions
+before setting the level, so at level 2 the Pilot could not carry them and they "fell on the floor". On live the
+Pilots were already high level, which hid it. Fixed in the tester (7f995845):
+- drink at 70% when 3 or more monsters are on you;
+- a refused potion costs no turn while another kind is left to try;
+- the routes set the level first.
+
+Round 5's Flats change had turned round 4's pass (130 kills, no death) into a death after 19 kills, so round 4's
+scrapes are back.
+
+**Cutthroat Mesa: why the leash did not hold.** The sentry script called `Monster:clearTargetList`, which this engine's
+Lua does not have. Every time a Cutthroat went past its leash, the script logged the give-up and stopped there with a
+script error, so it never did anything. That explains the logs of one Cutthroat "giving up" at 9, 10, 12 and 16 tiles,
+a second apart. Two other first tries were wrong as well:
+- putting the monster to sleep: an idle monster stops thinking and wakes again with the climber in view;
+- walking it home: the engine puts a climber back on its target list each time the climber moves.
+
+Now a Cutthroat or Blight Wasp pulled more than 8 tiles from its post drops the chase and slips back to the free tile
+nearest its post. On my test copy that happened 23 times in one Mesa walk, with no script error. The colony habit
+(Blight Wasps) uses the same leash: in the Gully's east bay 19 wasps were in sight where only 9 had homes in view, and
+the rest had followed the Mystic in. A new in-game test checks every engine method the leash calls on a real Hill
+Cutthroat.
+
+**Where the Mesa's 7 and 8 came from:**
+- At the north-west bend, three posts stood within 8 tiles of each other: the west flat's north post, the bend's own
+  post, and the north flat's west post. The bend's pair now stands on the mesa top's north rim.
+- On the north flat, three posts and the north crowd spot stood within 10 tiles of its middle. The flat now has two
+  posts at its far ends, and the middle pair stands on the east rim.
+
+With all of this on my test copy the Ranger still died near the bend: at most 6 on it (it was 8), 3 on average, 27
+kills in 11 minutes, and 90 potions used. It ran out of potions. A lone Ranger in this autopilot stands and shoots
+rather than stepping back, so how hard the Mesa is depends on how the Ranger is played. Still open.
+
+**The raid, on live (with tools/raid_play.py, committed; accounts by tools/raid_accounts.sh)**
+
+| Fight | Party | Result |
+|---|---|---|
+| Horn Brute, from full health, no test command | 5 Pilots at level 45 (its design: 3 to 5 at about 45) | **Killed in 428 s (7.1 min)** against the model's 2.5 min. One death: the Healer, two hits (149 and 156) right after a warning yell |
+| Crowned Aurochs | 10 Pilots at level 55 | **Not killed:** six minutes, and the boss was at full health afterwards. The Vanguard had it out of sight 78% of the time; its charges and its "vanish" trick scatter the Pilots. Deaths: Sage 1 (right after a warning), Healer 1, Magus 1, Mender 1 |
+
+The PC runs ten clients: about 5.3 GB of memory between them (4.6 GB free of 32) and CPU about 57% while idle. The
+Pilots, not the PC, are the limit on the Aurochs: they cannot keep a charging, vanishing boss in sight. Its kill time
+can only be measured with real players, or with an autopilot that chases the boss across its whole hall.
+
+**Needs a live restart:** 2a1a2dd5. The tester fixes and the raid tool are client-side and need none.
+

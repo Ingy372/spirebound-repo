@@ -90,3 +90,12 @@ Started: HL2 (eight grounds and four caves of their own, with FW1 and FW2), HL8 
   haunch, hock, knee and feathered hoof. The parts Jay accepted (5a37f869) are unchanged, pixel for pixel. Waiting
   for the lead's look; not sent to Jay, not in the game.
 - 2026-12-08: Fell Pony standing east, second pass on the legs (the lead's notes): the pony now stands square, with the near foreleg under the shoulder instead of braced out in front; lower legs are thicker, the feather flares over each hoof, the hooves are lighter, and a dark notch with a light point marks the hock against the tail. Ears and every part Jay accepted are unchanged (proof: 0 of 1,022 pixels). Waiting for the lead's look; not sent to Jay, not in the game.
+
+- **2026-12-08, Floor 2 round 6 (f2walk):**
+  - The sentry leash now works. It had called an engine method that doesn't exist and stopped every time.
+  - The Mesa's crowded posts are spread out, and Blight Wasps are leashed too.
+  - The Flats' scrapes are back to round 4's, and the testers drink in time.
+  - Ten raid Pilots and `tools/raid_play.py` exist.
+  - On live: Horn Brute killed from full by five level-45 Pilots in 7.1 min (model 2.5); the Aurochs not killed by ten,
+    who keep losing it.
+  - Needs a restart: 2a1a2dd5.
