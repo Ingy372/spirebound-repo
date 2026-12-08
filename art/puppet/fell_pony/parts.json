@@ -1,0 +1,248 @@
+{
+ "view": "E",
+ "cell": 64,
+ "order": [
+  "hind_far_upper",
+  "hind_far_lower",
+  "hind_far_hoof",
+  "fore_far_upper",
+  "fore_far_lower",
+  "fore_far_hoof",
+  "tail",
+  "ear_far",
+  "barrel",
+  "hind_near_upper",
+  "hind_near_lower",
+  "hind_near_hoof",
+  "fore_near_upper",
+  "fore_near_lower",
+  "fore_near_hoof",
+  "neck",
+  "mane",
+  "head",
+  "ear_near",
+  "forelock"
+ ],
+ "parts": {
+  "hind_far_upper": {
+   "file": "parts/hind_far_upper.png",
+   "at": [
+    21,
+    41
+   ],
+   "pivot": [
+    27,
+    43
+   ]
+  },
+  "hind_far_lower": {
+   "file": "parts/hind_far_lower.png",
+   "at": [
+    23,
+    53
+   ],
+   "pivot": [
+    24,
+    53
+   ]
+  },
+  "hind_far_hoof": {
+   "file": "parts/hind_far_hoof.png",
+   "at": [
+    24,
+    59
+   ],
+   "pivot": [
+    26,
+    58
+   ]
+  },
+  "fore_far_upper": {
+   "file": "parts/fore_far_upper.png",
+   "at": [
+    35,
+    45
+   ],
+   "pivot": [
+    39,
+    45
+   ]
+  },
+  "fore_far_lower": {
+   "file": "parts/fore_far_lower.png",
+   "at": [
+    34,
+    52
+   ],
+   "pivot": [
+    38,
+    52
+   ]
+  },
+  "fore_far_hoof": {
+   "file": "parts/fore_far_hoof.png",
+   "at": [
+    35,
+    59
+   ],
+   "pivot": [
+    37,
+    58
+   ]
+  },
+  "tail": {
+   "file": "parts/tail.png",
+   "at": [
+    9,
+    33
+   ],
+   "pivot": [
+    15,
+    34
+   ]
+  },
+  "ear_far": {
+   "file": "parts/ear_far.png",
+   "at": [
+    48,
+    11
+   ],
+   "pivot": [
+    48,
+    17
+   ]
+  },
+  "barrel": {
+   "file": "parts/barrel.png",
+   "at": [
+    12,
+    30
+   ],
+   "pivot": [
+    30,
+    40
+   ]
+  },
+  "hind_near_upper": {
+   "file": "parts/hind_near_upper.png",
+   "at": [
+    15,
+    41
+   ],
+   "pivot": [
+    21,
+    43
+   ]
+  },
+  "hind_near_lower": {
+   "file": "parts/hind_near_lower.png",
+   "at": [
+    17,
+    53
+   ],
+   "pivot": [
+    18,
+    53
+   ]
+  },
+  "hind_near_hoof": {
+   "file": "parts/hind_near_hoof.png",
+   "at": [
+    18,
+    59
+   ],
+   "pivot": [
+    20,
+    58
+   ]
+  },
+  "fore_near_upper": {
+   "file": "parts/fore_near_upper.png",
+   "at": [
+    42,
+    45
+   ],
+   "pivot": [
+    44,
+    45
+   ]
+  },
+  "fore_near_lower": {
+   "file": "parts/fore_near_lower.png",
+   "at": [
+    42,
+    52
+   ],
+   "pivot": [
+    45,
+    52
+   ]
+  },
+  "fore_near_hoof": {
+   "file": "parts/fore_near_hoof.png",
+   "at": [
+    43,
+    59
+   ],
+   "pivot": [
+    45,
+    58
+   ]
+  },
+  "neck": {
+   "file": "parts/neck.png",
+   "at": [
+    32,
+    17
+   ],
+   "pivot": [
+    38,
+    38
+   ]
+  },
+  "mane": {
+   "file": "parts/mane.png",
+   "at": [
+    34,
+    11
+   ],
+   "pivot": [
+    42,
+    26
+   ]
+  },
+  "head": {
+   "file": "parts/head.png",
+   "at": [
+    47,
+    14
+   ],
+   "pivot": [
+    50,
+    18
+   ]
+  },
+  "ear_near": {
+   "file": "parts/ear_near.png",
+   "at": [
+    51,
+    9
+   ],
+   "pivot": [
+    51,
+    16
+   ]
+  },
+  "forelock": {
+   "file": "parts/forelock.png",
+   "at": [
+    52,
+    14
+   ],
+   "pivot": [
+    53,
+    14
+   ]
+  }
+ }
+}
