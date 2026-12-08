@@ -1,0 +1,16 @@
+{
+  "id": "fell-pony-first-mount",
+  "title": "The Fell Pony, Floor 2's first mount (three coats, no saddle or rider yet)",
+  "kind": "art",
+  "date": "2026-12-08",
+  "status": "open",
+  "ask": "Approve this pony as the first mount? The saddle and each class's riding pose come after.",
+  "recommend": "Yes for the side views, which are stocky and clear. From the front it now has a face; from behind it is still the weakest view, a tall shape with ears and a tail. Say if that view bothers you and it gets another round.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/hl10/fell_pony_sheet.png",
+    ".local/review/hl10/fell_pony_coats.png",
+    ".local/review/hl10/fell_pony_compare.png"
+  ]
+}
