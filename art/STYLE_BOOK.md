@@ -7,7 +7,7 @@ an approved piece can be placed on another figure with `python art/workbench/ben
 Only what Jay approved goes here; the pipeline never invents and stamps a piece by itself. When a lesson becomes
 automatic (moved into the model, the pixel cleanup or the lint), its entry says where it went.
 
-No entries yet. The first will be the Vanguard's face facing south and east (roadmap WB2, the lead session with Jay).
+First entry: `vanguard_head` (2026-12-07), the Vanguard's head built the way Tibia builds a face. It is at the end of this file with the exact pattern; rules H1 to H10 above it are now approved rules. The older sections in between (F, G) are kept as history: where they disagree with H1 to H10 or the approved pattern, the pattern wins.
 
 ## Pending Jay's choice (draft rules, not yet approved)
 
@@ -116,7 +116,7 @@ the dot colour and the skin around them are now as below). Touch-ups: `art/touch
   one edit per frame anchored to the eye; west views keep one dot in the same colour; north untouched. Checked:
   outlines identical, no stale edit, no new lint fault on the other three.
 
-## The head is built first, the way Tibia builds it (Jay, 2026-12-07; study by the lead, first head not yet drawn)
+## The head is built first, the way Tibia builds it (Jay, 2026-12-07; study by the lead; APPROVED by Jay on the Vanguard the same day, entry `vanguard_head`)
 
 Jay, on the round-3 faces: "no its still not there. it still looks off. i think we should attempt to build the face
 first and construct it EXACTLY the way tibia does. examine 5-6 outfits and look at the face to create a set of rules.
@@ -173,3 +173,78 @@ workbench in our own palette, first on the Vanguard only, standing and all walk 
 the current head before anything goes to Jay or to the other three classes. This replaces rule F7 for the head: the
 head's own outline may change (it gets narrower); nothing below the chin line does. Hoods, hats and leaf bands are
 drawn over the same head afterwards.
+
+## vanguard_head (2026-12-07, vanguard)
+
+- Rule: The head is built first, the way Tibia builds a face (rules H1 to H10): a small lit shield of skin framed by hair on both sides, one dark dot per eye on the third face row, a round hair cap of clear locks; the outfit is built around it.
+- Jay: "yes!! that is it. we finally got the tibia face down. everything is approved and looking great."
+- Pictures: `art/stylebook/vanguard_head/` (before and after, 6x and game size: S_0, E_0)
+- A lesson, not a piece
+
+**The approved pattern (stored on the Vanguard, all four directions, standing and the eight walk frames).** Codes as
+the workbench prints them: `h` hair and `s` skin with the tone number (0 = darkest), `##` outline, `bb` whatever the
+body has there, `..` empty. Every other class's head is this construction in its own hair, hood or hat colours.
+
+Facing south (standing frame, x 27 to 41, rows 30 to 43):
+
+```
+ 30| .. .. .. .. .. h0 h0 h0 h0 h0 .. .. .. .. ..
+ 31| .. .. .. h0 h6 h7 h6 h2 h4 h4 h2 h0 .. .. ..
+ 32| .. .. h0 h7 h7 h6 h6 h2 h4 h4 h2 h1 h0 .. ..
+ 33| .. h0 h6 h7 h1 h6 h6 h4 h2 h4 h2 h1 h1 ## ..
+ 34| .. h0 h6 h6 h6 h1 h6 h4 h2 h4 h4 h1 h1 ## bb
+ 35| bb h0 h4 h6 h6 h6 h1 h4 h4 h2 h2 h1 h1 ## bb
+ 36| bb h0 h4 h4 h6 h6 h4 h1 h4 h2 h1 h1 h0 ## ##
+ 37| bb bb h0 h6 h4 h4 h2 h4 h2 h2 h4 h1 ## ## bb
+ 38| bb bb h0 h4 h2 s5 s6 s6 s5 h2 h4 h0 ## bb bb
+ 39| bb bb h0 h2 s3 s5 s6 s5 s5 s3 h2 h0 ## bb bb
+ 40| bb bb bb h0 h6 ## s5 s6 s5 ## s5 s3 ## bb bb
+ 41| bb bb bb bb ## s3 s5 s6 s5 s5 s3 ## bb bb bb
+ 42| bb bb bb bb bb ## ## s5 s5 s5 ## ## bb bb ##
+ 43| ## bb bb bb bb bb ## ## ## ## ## bb bb bb ##
+```
+
+- P1. **The face** is rows 38 to 42: 4 skin pixels, then 6, then the eye row, then 6, then a 3-pixel chin. The eyes
+  are the two `##` on the third row, three skin pixels apart. Mid skin is tone 5, the ridge down the middle is tone 6
+  (ONE tone lighter, so it only shows zoomed in; a two-tone jump reads as a bright stripe for a nose), the face's
+  edges are tone 3. No mouth, nose, brow or eye white.
+- P2. **Both eye dots must read as dots.** The left dot has a light hair pixel (tone 6) beside it and one shadow-skin
+  pixel (tone 3) under it; with dark hair beside it or the outline under it, it sinks into a dark hook. The right
+  dot has two cheek pixels (tones 5 and 3) beside it.
+- P3. **The hair cap** is seven rows of hair under one row of outline, round, widest just above the face (13 pixels
+  with its outline on rows 33 to 36), and it overhangs the face by one pixel on each side. The head is never shrunk
+  to Tibia's size: the cap scales with our figure, the face does not.
+- P4. **Hair is locks, not a gradient:** lightest at the top left (tones 6 and 7), tone 4 in the middle, 2 and 1 on
+  the right, with single darker pixels stepping down diagonally as the gaps between locks, and a fringe one tone
+  darker (tone 2) on the row that meets the forehead.
+- P5. **The chin line** is the dark row under the chin (row 43); the face slides one pixel right on each of its last
+  two rows (rule H6).
+
+Facing east (standing frame, x 28 to 40, rows 30 to 42):
+
+```
+ 30| .. .. h0 h0 h0 ## bb bb bb bb bb bb bb
+ 31| .. h0 h4 h6 h4 h4 ## bb bb bb bb bb bb
+ 32| h0 h4 h6 h6 h6 h4 h2 ## ## ## bb bb bb
+ 33| h0 h6 h6 h1 h6 h4 h4 h2 h1 ## ## bb bb
+ 34| h0 h6 h6 h6 h1 h4 h4 h2 s3 h1 ## bb ##
+ 35| h0 h6 h6 h6 h4 h1 h2 s4 s5 ## ## ## ##
+ 36| h0 h6 h1 h6 h4 h4 h2 s5 s6 s5 s4 ## ##
+ 37| h0 h4 h6 h1 h4 h4 h2 s5 s5 s6 s6 s4 ##
+ 38| h0 h4 h6 h6 h1 h4 h2 s5 s5 s4 s5 s4 ##
+ 39| h0 h4 h4 h6 h4 h2 h4 h2 s3 ## s5 s4 ##
+ 40| .. h0 h2 h4 h4 h2 h2 h2 h1 s5 s3 ## ##
+ 41| .. .. h0 h2 h2 h1 h1 h0 s3 s3 ## ## bb
+ 42| .. .. .. ## ## ## ## ## ## ## ## bb bb
+```
+
+- P6. The face is the strip at the front: both eyes are single dots in one column (x 37, rows 35 and 39), dark
+  hair sits directly above the upper dot, the lightest skin (tone 6) is in the two rows between them, and the front
+  outline runs unbroken from the brow to the chin. The hair takes the back seven columns, with the same locks.
+- P7. **North** is the south cap from behind (same top row, same width, same locks, running down to the collar).
+  **West** shows hair with only the little of the face the model shows; it is not a mirrored east.
+- P8. **Walking:** the head is one piece. In each walk frame it is the standing head moved by whole pixels with the
+  bob (the offsets are measured from the old head in that frame); nothing inside it changes.
+- P9. **Stored as touch-ups** (`art/touchups/vanguard.json`, edits 55 to 90, one per frame, anchored to the hair), on
+  top of the model's render; nothing below the chin line was changed except where the wider cap covers the collar.
+  The top left corner pixel of the cap is light on the figure's edge on purpose (the lint calls it a gap).
