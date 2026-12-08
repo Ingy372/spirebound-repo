@@ -148,3 +148,72 @@ All on main in one commit, built from a clean copy and boot-tested on my own tes
 - **Fleecegate (226):** the Pilot left the house in the game ("You have successfully left your house."). The database
   still shows owner 823 until the server saves; the restart's save should clear it. If the houses table still shows
   an owner for 226 after the restart, set it to 0 there.
+
+## Second walk (after the 02:22 restart, live at 2f6e799a)
+
+Walked with the autopilot (`tools/autopilot_routes/f2walk2_*.json`), each ground alone with a Pilot at that ground's
+middle level, and move by move with `tools/claude_play.py` for the arrival, the herds, the evening and the party.
+Screenshots: `.local/review/f2walk/w2_*` (Jay's PC only).
+
+### The grounds (R13b: one lone character per ground at its level)
+
+| Ground | Who | Gate and first screen | Deeper in |
+|---|---|---|---|
+| Grazing Downs (training) | Vanguard 38 | Quiet | **Passed:** at most 5 in sight, 3 next to it, lowest health 71%, no death |
+| Ridgecat Crags (Vanguard) | Vanguard 46 | Quiet | **Passed, twice:** lowest health 40% and 54%, 39 to 157 kills, no death |
+| Hornpath Ridge (mixed) | Vanguard 44 | Quiet | Not proven: the autopilot never drank (see below) and died with only 868 damage taken |
+| Strider Flats (Arcanist) | Arcanist 40 | Quiet | **Failed:** 6 to 8 Dust Striders on it at the first route; died after 19 to 46 kills |
+| Blighthive Gully (Mystic) | Mystic 48 | Quiet | **Failed:** 18 to 34 wasps in sight all the way (they keep their distance and shoot); reached the west way round, died coming back |
+| Dustwind Steppe (mixed) | Vanguard 50 | Quiet | Fair: 24 minutes of hunting, 234 kills, then a death deep in the south-east route |
+| Cutthroat Mesa (Ranger) | Ranger 52 | Quiet | **Failed:** 4 Hill Cutthroats reached it 12 tiles out on the first route; dead in 10 seconds |
+| Bullrun Canyon (group, alone) | Vanguard 56 | Quiet | A group ground walked alone: died at its first route (15 in sight), as expected for one player |
+
+**Every gate is now quiet:** no monster came into sight at any hub, and no death in the first screen on any ground.
+The deaths deeper in are about how many monsters stand together, not where. Measured as the most monsters in any one
+screen of a ground's open floor: Floor 1's class and mixed grounds hold 4 to 12; the two Floor 2 grounds that walked
+fairly hold 6 (Crags) and 9 (Ridge); the Flats held 19, the Gully 24, the Mesa 13, the Steppe 19.
+*Fixed on main (05622bf5, needs a restart):* a class ground now lets groups go until no screen outside its nest holds
+more than 9, a mixed ground 10, like the Downs' 5. The nests (the Dust Bowl, the Hive Tree) stay thick for parties.
+Flats 67 to 41, Gully 78 to 51, Steppe 65 to 38, Mesa 35 to 27 on the ground (its top unchanged). `balance.py --check`
+passes.
+
+**A test flaw found and fixed (e8cc470d):** in a fresh client the autopilot's bag stayed shut, so its Pilots reached for
+plain potions they did not carry ("Sorry, not possible") and died with 80 strong ones. It now tries the others,
+strongest first. The Ridge result above, and the first walk's ground results below level 50, were made without potions.
+
+### The rest
+
+- **The moved cave entrances:** in place in the map (checked in the build and by tile); not walked into in the client.
+- **The Gully's way round:** the Mystic walked the west way round to the high west bay; the wasps along the whole
+  gully, not the Hive Tree, are what kill a lone Mystic (see the table).
+- **The arrival:** walked by day from the ledge at (2061, 1239), along the road to the West Gate, up the Switchback and
+  into the inn. The ledge reads well in the client. **For the lead:** the ledge is in an Open PvP zone (the old landing
+  by the temple was a safe zone), so a first arrival can be attacked by players there.
+- **The Switchback at dusk:** seen lit at dusk, every lamp glowing. At sunrise the herders' fire was cold and the light
+  still dim orange: the lamps went out at 07:00 while Canary's light is full only at 08:00. *Fixed on main (e8cc470d,
+  needs a restart):* they stay lit until 08:00.
+- **A herd bolting:** a Fell Wether hurt among four; "The flock scatters, bleating!" and the whole flock was out of
+  sight within 3 seconds. Works.
+- **An evening event:** not seen happen. The lamps were already lit when I arrived at dusk, and the herders' supper
+  fire was cold at sunrise, so the dusk messages were not caught live.
+- **The Pass to the hall on foot:** a Pilot kill never opens the Pass gate (by design: test characters must never
+  open a floor), so I jumped just past it and walked the labyrinth. Level 1 (the Byre) was walked to its stairs; the
+  landing above them was a one-tile pocket walled on both sides whose only way out was back down the stairs (2172,
+  1008, level 6). *Fixed on main (e8cc470d, needs a restart):* the upper levels wall only beside each hole. The second
+  and third levels and the hall could not be walked on live because of it.
+- **The bosses, with a four-Pilot party at level 58 to 60** (Vanguard, Mystic healer, Ranger, Arcanist): against the
+  Horn Brute (36,000 health) and the Crowned Aurochs, the three ranged Pilots died within about a minute each time
+  (their 430 to 710 health goes in two of the bosses' charges and horn swings) and the Vanguard stood. The autopilot
+  does not spread out or step aside when the boss warns ("Spread out!", "lowers its crown"), so this is **not a fair
+  test**; a real party would. Worth a look by the lead: two hits kill a level 58 caster.
+
+### Still failing, and what needs another restart
+
+| What | State | Restart? |
+|---|---|---|
+| Strider Flats, Blighthive Gully, Cutthroat Mesa alone by their own class | Capped on main (05622bf5) | Yes, then walk again |
+| The labyrinth past its first stair | Opened on main (e8cc470d) | Yes, then walk again |
+| Switchback lamps until 08:00 | On main (e8cc470d) | Yes |
+| The bosses as fair fights | Needs a party that dodges (real players, or autopilot work) | No |
+| Hornpath Ridge alone | Rerun with the fixed autopilot | No |
+| The arrival ledge in Open PvP | The lead's call | Depends |
