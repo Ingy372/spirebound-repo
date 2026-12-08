@@ -159,19 +159,19 @@ end
 -- it'll give us more content for quests"). Two quests per class, only for that class (vocation = base vocation id:
 -- 1 Arcanist, 2 Mystic, 3 Ranger, 4 Vanguard), each from a townsperson who fits the class. Addon 1 hunts a ground's
 -- elite (the rare lone leader), addon 2 needs addon 1 and a harder ground. The reward unlocks the addon on both the
--- man's and the woman's body of the class outfit (ClassOutfits.giveAddon). Art approved by Jay 2026-11-25/26.
+-- man's and the woman's body of the class outfit (ClassOutfits.giveAddon). Art approved by Jay 2026-11-25/26; the Vanguard's pair replaced 2026-12-08 (Jay: "Love it.").
 -- Levels and targets are Claude's call (Jay can veto).
 for _, q in ipairs({
-	{ id = "o_van1", vocation = 4, addon = 1, addonName = "the Crested Helm", giver = "Captain Dorrow", storage = 51201, killStorage = 51211,
+	{ id = "o_van1", vocation = 4, addon = 1, addonName = "the Commander's Cape", giver = "Captain Dorrow", storage = 51201, killStorage = 51211,
 		target = "Moonhowl", count = 1, minLevel = 14, exp = 6000,
-		offer = "Every watch captain before me earned a crested helm on one beast: the great wolf the trappers call Moonhowl, leader of the Wolf Copse packs. Bring it down and the helm is yours. Will you?",
+		offer = "Every watch captain before me earned the commander's cape on one beast: the great wolf the trappers call Moonhowl, leader of the Wolf Copse packs. Bring it down and the cape is yours, fur collar, gold chain and all. Will you?",
 		step = "Defeat Moonhowl, the great wolf that leads the packs in Wolf Copse (west of Hearthgate, across the river): %d of %d.",
-		thanks = "Moonhowl, by your own hand! Here: the Crested Helm of the watch. Wear it, Vanguard (open your outfit window)." },
-	{ id = "o_van2", vocation = 4, addon = 2, addonName = "the Knight's Mantle", giver = "Captain Dorrow", storage = 51202, killStorage = 51212,
+		thanks = "Moonhowl, by your own hand! Here: the Commander's Cape of the watch. Wear it, Vanguard (open your outfit window)." },
+	{ id = "o_van2", vocation = 4, addon = 2, addonName = "the Plumed Great Helm", giver = "Captain Dorrow", storage = 51202, killStorage = 51212,
 		target = "Granite Warden", count = 1, minLevel = 24, requires = "o_van1", exp = 12000,
-		offer = "The mantle is for those who have held a line against stone itself. In the Old Quarry a Granite Warden still guards the ruins. Break it, and the knight's mantle is yours. Will you?",
+		offer = "The great helm is for those who have held a line against stone itself. In the Old Quarry a Granite Warden still guards the ruins. Break it, and the plumed great helm is yours. Will you?",
 		step = "Break the Granite Warden that guards the Old Quarry (north of Hearthgate, off the Pass Road): %d of %d.",
-		thanks = "Stone gave way before you did. The Knight's Mantle: you've earned it twice over." },
+		thanks = "Stone gave way before you did. The Plumed Great Helm: you've earned it twice over." },
 	{ id = "o_ran1", vocation = 3, addon = 1, addonName = "the Hawk-Feather Hood", giver = "Hunter Brannoch", storage = 51203, killStorage = 51213,
 		target = "Blackthorn", count = 1, minLevel = 14, exp = 6000,
 		offer = "A ranger's hood carries the feathers of a hunt worth telling. Here's one: Blackthorn, the oldest snapping thorn in Thornsnap Hollow. Cut it down and I'll stitch you a hawk-feather hood. Will you?",

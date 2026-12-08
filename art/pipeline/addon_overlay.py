@@ -11,6 +11,7 @@ for Jay to judge. The base is never re-rendered (approved sprites are frozen).
 """
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -20,6 +21,7 @@ ART = Path(__file__).resolve().parent.parent
 OUT = ART / "output"
 GREY = (196, 194, 188, 255)
 DIRS = ("S", "E", "N", "W")
+CONF = json.loads((ART / "addons" / "addons.json").read_text(encoding="utf-8")) if (ART / "addons" / "addons.json").exists() else {}
 
 
 def overlay(base: Image.Image, full: Image.Image) -> Image.Image:
@@ -33,7 +35,117 @@ def overlay(base: Image.Image, full: Image.Image) -> Image.Image:
 
 
 def addons_of(base: str) -> list[str]:
-    return [f"{base}_a{k}" for k in (1, 2) if (OUT / f"{base}_a{k}" / "frames").exists()]
+    return [f"{base}_a{k}" for k in (1, 2) if (OUT / f"{base}_a{k}" / "frames").exists() or "hand" in CONF.get(f"{base}_a{k}", {})]
+
+
+# ---- the 2026-12-08 addons (Jay: "a nice a style upgrade that people chase after"): settings in art/addons/addons.json
+# "keep_head": a rendered body addon is cut against the base's RAW render (art/output/<base>/bench_base), so the
+#              hand-made head stored as touch-ups is never repainted by the model, and facing south, east and west no
+#              addon pixel lands on the head.
+# "hand":      a headpiece drawn by hand as text patterns (art/addons/<hand>/S.helm, E.helm, N.helm; west is east
+#              mirrored unless W.helm exists) and moved with the head in every frame ("shifts"); no render at all.
+HEAD = {"hair", "skin", "eye", "brow", "nose", "strand"}
+
+
+def _np(path):
+    import numpy as np
+    return np.array(Image.open(path).convert("RGBA"))
+
+
+def _sprite(base, _c={}):
+    if base not in _c:
+        sys.path.insert(0, str(ART / "workbench"))
+        import bench
+        _c[base] = bench.Sprite(base)
+    return _c[base]
+
+
+def head_mask(base: str, key: str):
+    """The hand-made head on today's frame: hair and skin inside the hair's box, and the outline round them."""
+    import numpy as np
+    from scipy import ndimage
+    sp = _sprite(base)
+    now = _np(OUT / base / "frames" / f"{key}.png")
+    parts = sp.parts_of(sp.codes(now, key))
+    hp = np.isin(parts, list(HEAD))
+    ys, xs = np.nonzero(parts == "hair")
+    box = np.zeros(hp.shape, bool)
+    if len(ys):
+        box[max(ys.min() - 2, 0):ys.max() + 3, max(xs.min() - 2, 0):xs.max() + 3] = True
+    hp &= box                                   # hands are skin too: keep to the head's box
+    ring = ndimage.binary_dilation(hp, structure=np.ones((3, 3))) & (parts == "#") & box
+    return hp | ring, parts
+
+
+def render_overlay(base: str, name: str, key: str):
+    import numpy as np
+    full = _np(OUT / name / "frames" / f"{key}.png")
+    raw_p = OUT / base / "bench_base" / f"{key}.png"
+    raw = _np(raw_p if raw_p.exists() else OUT / base / "frames" / f"{key}.png")
+    m = (full != raw).any(-1) & (full[..., 3] > 0)
+    if key[0] != "N":
+        m &= ~head_mask(base, key)[0]
+    ov = np.zeros_like(full)
+    ov[m] = full[m]
+    return Image.fromarray(ov)
+
+
+def _pattern(folder: Path, d: str, colour) -> dict:
+    px = {}
+    for ln in (folder / f"{d}.helm").read_text(encoding="utf-8").splitlines():
+        if ln.lstrip().startswith("# ") or not ln.strip():
+            continue
+        t = ln.split()
+        y, x = int(t[0]), int(t[1])
+        for j, c in enumerate(t[2:]):
+            if c != "--":
+                px[(x + j, y)] = colour(c)
+    return px
+
+
+def hand_overlays(base: str, name: str) -> dict:
+    """{frame id: overlay} for a hand-drawn headpiece. Tokens: ## outline, kk the seam's darkest tone, -- nothing,
+    else a letter from "tokens" (a palette ramp of the class) and a tone number."""
+    import numpy as np
+    conf = CONF[name]
+    folder = ART / "addons" / conf["hand"]
+    ramps = json.loads((ART / "pipeline" / "palette.json").read_text(encoding="utf-8"))["ramps"][conf["ramps"]]
+    sp = _sprite(base)
+    outline = tuple(sp.rgba(sp.colour("outline")))
+
+    def colour(tok):
+        if tok == "##":
+            return outline
+        if tok == "kk":
+            return tuple(ramps["seam"][0][:3]) + (255,)
+        return tuple(ramps[conf["tokens"][tok[0]]][int(tok[1])][:3]) + (255,)
+
+    pat = {d: _pattern(folder, d, colour) for d in "SEN"}
+    pat["W"] = (_pattern(folder, "W", colour) if (folder / "W.helm").exists()
+                else {(conf["mirror_w"] - x, y): c for (x, y), c in pat["E"].items()})
+    out = {}
+    for d in "SENW":
+        sway = conf.get("sway", {}).get(d)
+        for i in range(9):
+            key = f"{d}_{i}"
+            dx, dy = conf["shifts"][d][i] if conf.get("shifts") else (0, 0)
+            ov = np.zeros((64, 64, 4), np.uint8)
+            for (x, y), c in pat[d].items():
+                sx = sy = 0
+                if sway and all((x >= sway.get("xmin", 0), x <= sway.get("xmax", 63), y >= sway.get("ymin", 0), y <= sway.get("ymax", 63))):
+                    sx, sy = sway["shift"][i]           # the top of a plume follows a frame late
+                ov[y + dy + sy, x + dx + sx] = c
+            hm, parts = head_mask(base, key)
+            unc = hm & (ov[..., 3] == 0)
+            if "hair_shows_below" in conf:               # her locks and braid may show under the helm; skin may not
+                yy = np.arange(64)[:, None]
+                unc &= np.isin(parts, ["skin", "eye", "brow", "nose"]) | (yy <= conf["hair_shows_below"] + dy)
+            cov = ov[..., 3] > 0
+            for y, x in zip(*np.nonzero(unc)):           # stragglers: closed into the piece (outline at its edge)
+                edge = any((not hm[y + j, x + k]) and (not cov[y + j, x + k]) for j, k in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                ov[y, x] = outline if edge else colour(conf["fill"])
+            out[key] = Image.fromarray(ov)
+    return out
 
 
 def main(base: str) -> None:
@@ -42,7 +154,18 @@ def main(base: str) -> None:
         sys.exit(f"addon_overlay: no rendered addons for {base} (render {base}_a1 / {base}_a2 first)")
     bdir = OUT / base / "frames"
     for name in names:
-        (OUT / name / "overlay").mkdir(exist_ok=True)
+        (OUT / name / "overlay").mkdir(parents=True, exist_ok=True)
+        conf = CONF.get(name, {})
+        if "hand" in conf:
+            for key, ov in hand_overlays(base, name).items():
+                ov.save(OUT / name / "overlay" / f"{key}.png")
+            print(f"addon_overlay: {name}: drawn by hand (art/addons/{conf['hand']})")
+            continue
+        if conf.get("keep_head"):
+            for f in sorted(bdir.glob("*.png")):
+                render_overlay(base, name, f.stem).save(OUT / name / "overlay" / f.name)
+            print(f"addon_overlay: {name}: cut against the base's raw render, head kept")
+            continue
         lost = 0
         for f in sorted(bdir.glob("*.png")):
             b = Image.open(f).convert("RGBA")

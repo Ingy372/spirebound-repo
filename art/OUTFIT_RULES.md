@@ -73,8 +73,11 @@ Tibia's size and flattened their tones, and Jay rejected it: "The original desig
 ## Addons: base, addon 1, addon 2 (Jay, 2026-11-25)
 
 Jay: "tibia has the base outfit, addon 1 and addon 2. Not every outfit needs one, but it'll give us more content for
-quests for certain outfits." Worked examples: the Vanguard's Crested Helm and Knight's Mantle (`vanguard_a1.py`, `vanguard_a2.py`, approved by
-Jay 2026-11-25: "Looks good to me"), and the Ranger's, Arcanist's and Mystic's pairs. `art/models/addon_kit.py` gives
+quests for certain outfits." The first pairs (the Vanguard's Crested Helm and Knight's Mantle, and the Ranger's, Arcanist's and Mystic's) were
+withdrawn by Jay on 2026-12-08: "the addons looks kinda dumb or silly. it should be a nice a style upgrade that people
+chase after or are excited about." The worked example now is the Vanguard's Commander's Cape (`vanguard_a1.py`) and
+Plumed Great Helm (drawn by hand, `art/addons/vanguard_helm/`), approved by Jay 2026-12-08: "Love it." Rules A10 to
+A13 below come from that pair; the brief is `docs/superpowers/specs/2026-12-08-class-addons-redesign.md`. `art/models/addon_kit.py` gives
 an addon file the base's moving anchors (head, shoulders, belt, hands).
 
 | # | Rule | How it is enforced |
@@ -82,15 +85,21 @@ an addon file the base's moving anchors (head, shoulders, belt, hands).
 | A1 | **Plan addons with the outfit.** Every new player outfit's docstring says "Addons:" with what addon 1 and addon 2 are, or "none" and why. Player and shop outfits normally get both; NPCs never need them. | docstring |
 | A2 | **An addon only adds.** In the client it is an overlay drawn on top of the base, so it can cover the base but never remove or reshape it. Good addons: headgear, a mantle or cloak, shoulder pieces, a back item, a held prop in a free hand. Never: a different weapon in a hand that already holds one, or anything that needs the base's part gone. | `addon_overlay.py` stops if an addon would need to erase more than 12 base pixels |
 | A3 | **Addons never touch the frozen base.** The addon file imports the base model, adds its parts after the base's part list (so the base's part numbers stay the same) and renders as `<base>_a1` / `<base>_a2`. Its colours are NEW keys in the base's palette; the base's own keys never change. | `render.sh` still refuses the approved base; compare palette.json before committing |
-| A4 | **Each addon reads alone and with the other.** Addon 1 at the head or front, addon 2 at the back or shoulders, so both can be worn together without one hiding the other. Judge `art/output/<base>_addons_preview.png` (base, addon 1, addon 2, both) and the both-on walk loops. | look at the preview |
+| A4 | **Each addon reads alone and with the other.** Addon 1 is worn on the body and addon 2 is the crown of the look (A10), so both can be worn together without one hiding the other. Judge `art/output/<base>_addons_preview.png` (base, addon 1, addon 2, both) and the both-on walk loops. | look at the preview |
 | A5 | **Checker on each addon render** (`check_creature.py <base>_a1`): its SIGNATURE is the addon's own parts, and headgear counts as the head (put helm parts in HEAD_PARTS). Literal values only in SIGNATURE/CHECK/HEAD_PARTS/LEG_PARTS: the checker reads those lines without importing the model. | ALL PASS before Jay sees it |
 | A6 | **Stay inside the canvas.** Addons widen the figure; nothing may be cut by the 64x64 canvas's right edge (the mantle was narrowed for that). | look at the west view |
 | A7 | **Into the game only when approved.** `tools/make_creature_sheets.py` packs `<base>_a1` (and `_a2`, only together with `_a1`) as the look's addon rows once they are in `art/APPROVED.txt`; a player then needs the addon itself (`player:addOutfitAddon(look, 1 or 2)`), normally from a quest. | approval list |
 | A8 | **Headgear goes over or outside the hair, never inside it.** A circlet and gem on the Arcanist's brow sat under her fringe and showed 0 pixels from every side. Big hair (fringes, buns, hoods) hides anything on the head's surface: rise above it (antlers, a crest) or float beside it (runestones), and check after the first render. Small things (horns, books, owls) need to be bigger than feels right: the first owl, book and antlers all vanished at game size. | lesson from the Arcanist, Mystic and Ranger addons |
 | A9 | **Signature parts must face every way; one-sided details are checked only where they face.** An owl's face or a horn at the front hip cannot show from behind: put the whole owl, or the shoulder guard, in SIGNATURE and write why in a comment. A pale animal on a pale-haired figure, or a tan one on sandy hair, merges with the head: give a companion its own colour. | Mystic's owl (tan on sandy hair read as a second head) |
 
-How to make them: `sh art/pipeline/render.sh vanguard_a1`, `sh art/pipeline/render.sh vanguard_a2`, the checker on
-both, then `python art/pipeline/addon_overlay.py vanguard` (overlays, preview, walk loops).
+| A10 | **An addon is a step up in rank, never an extra** (Jay, 2026-12-08). Addon 1 is worn on the body and changes the outline from every side (a cape, mantle, stole, pauldrons); addon 2 is the crown of the look (a grand headpiece, or a great item on the back). No pets, no floating things, no props, nothing comic. Each uses the class's colours plus one richer material the base lacks (gold work, fur, embroidery, feathers, a gem). Each class's pair must look unlike the other classes' and unlike Tibia's addons for the matching vocation. | the sheet beside the old addons and Tibia's closest outfit |
+| A11 | **A headpiece is drawn by hand, not rendered.** The model-made great helm read as a bird's head at game size. Draw it as text patterns on the head grid (`art/addons/<piece>/S.helm`, `E.helm`, `N.helm`; west is east mirrored unless `W.helm` exists), list it in `art/addons/addons.json` with the head's shift in every frame, and `addon_overlay.py` moves it with the head and closes stragglers. A closed helm covers every skin pixel; a woman's braid may show below it. | `art/addons/addons.json` (`hand`) |
+| A12 | **A rendered body addon never repaints the hand-made head.** Its overlay is cut against the base's raw render (`art/output/<base>/bench_base/`), and facing south, east and west no addon pixel lands on the head (`keep_head` in `art/addons/addons.json`). | `addon_overlay.py` |
+| A13 | **A cape is as long as the canvas allows, built from separate hanging folds.** The body runs down-right on the 64x64 canvas, so anything behind it heads for the right and bottom edges: the Commander's Cape stops at the calves. Nine fold tubes with a dark crease line between them give cloth the light can draw; a single sheet renders flat. The checker's "legs show" facing north and west fails by design under a long cape; say so when reporting. | look at the north and west views |
+
+How to make them: `FORCE=1 sh art/pipeline/render.sh vanguard_a1` (the rendered piece), the checker on it, then
+`python art/pipeline/addon_overlay.py vanguard` (overlays for both addons, preview, walk loops), then
+`python tools/make_creature_sheets.py`.
 
 ## Still to do
 

@@ -171,7 +171,7 @@ SpireTest.add("quests: two outfit-addon quests per class, for that class only, a
 		SpireTest.eq(SpireQuests.available(a2, -1, { [a1.id] = true }, { vocation = voc, level = 30 }), true, "then opens")
 		SpireTest.eq(SpireQuests.anyAddonQuest(a1.giver, voc), true, "the giver knows")
 	end
-	SpireTest.eq(SpireQuests.rewardText({ exp = 6000, addon = 1, addonName = "the Crested Helm" }),
-		"Reward: 6,000 experience, the Crested Helm (outfit addon 1).", "the reward line names the addon")
+	SpireTest.eq(SpireQuests.rewardText({ exp = 6000, addon = 1, addonName = "the Commander's Cape" }),
+		"Reward: 6,000 experience, the Commander's Cape (outfit addon 1).", "the reward line names the addon")
 	SpireTest.eq(type(ClassOutfits.giveAddon), "function", "the reward can be handed out")
 end)

@@ -1,0 +1,25 @@
+# east: facing right. The plume sweeps up and back (left). Face strip at the right: brow band, slit column, nose bar.
+19 22 ## ## ## ## ##
+20 20 ## ## w6 w7 w7 w7 w6 ## ##
+21 19 ## w6 w7 w7 w3 w7 w7 w7 w6 w6 ##
+22 18 ## w6 w7 w3 w7 w7 w6 w3 w7 w7 w6 w5 ##
+23 17 ## w5 w7 w3 w7 w6 b5 b5 w6 w3 w7 w7 w6 w5 ##
+24 17 ## w5 w3 w6 b5 b4 ## ## b5 w6 w7 w3 w7 w6 ##
+25 17 ## w4 w5 b4 ## ## -- -- ## b5 w6 w7 w6 w3 ##
+26 17 ## w4 b3 ## -- -- -- -- -- ## b4 w6 w7 w6 w5 ##
+27 18 ## ## -- -- -- -- -- -- -- ## b4 w5 w6 w6 ##
+28 28 ## b4 w5 w6 ##
+29 29 ## b4 w5 g5 ##
+30 29 ## ## g4 g7 g5 ##
+31 29 ## m5 m6 g6 m6 g5 ##
+32 28 ## m5 m7 m7 g6 m6 m5 g4 ## ## ##
+33 28 ## m6 m7 m7 m6 g5 m5 m4 g4 ## ##
+34 28 ## m6 m7 m6 m6 m5 g5 g4 m4 g3 ##
+35 28 ## m5 m6 m6 m5 m5 m4 g6 m5 kk ## ## ##
+36 28 ## m5 m6 m5 m5 m4 m4 g7 m6 kk m5 ## ##
+37 28 ## m4 m5 m5 m4 m4 m3 g6 g6 g7 g6 g5 ##
+38 28 ## m4 m5 m4 m4 m3 m3 g6 m5 kk m5 m3 ##
+39 28 ## m3 m4 m4 m3 m3 m2 g5 m4 kk m4 m2 ##
+40 29 ## m3 m3 m3 m2 m2 g4 m4 m4 m3 ## ##
+41 30 ## g3 g4 g4 g3 g3 g5 g5 ## ##
+42 31 ## ## ## ## ## ## ## ##

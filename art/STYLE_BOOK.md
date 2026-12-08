@@ -7,7 +7,7 @@ an approved piece can be placed on another figure with `python art/workbench/ben
 Only what Jay approved goes here; the pipeline never invents and stamps a piece by itself. When a lesson becomes
 automatic (moved into the model, the pixel cleanup or the lint), its entry says where it went.
 
-Entries: `vanguard_head` (2026-12-07), the Vanguard's head built the way Tibia builds a face, and `class_heads` (2026-12-08), the same face on every other class look. They are at the end of this file, the first with the exact pattern; rules H1 to H10 above it are now approved rules. The older sections in between (F, G) are kept as history: where they disagree with H1 to H10 or the approved pattern, the pattern wins.
+Entries: `vanguard_head` (2026-12-07), the Vanguard's head built the way Tibia builds a face, and `class_heads` (2026-12-08), the same face on every other class look. `vanguard_addons` (2026-12-08) is the first approved pair of the redesigned class addons. They are at the end of this file, the first with the exact pattern; rules H1 to H10 above it are now approved rules. The older sections in between (F, G) are kept as history: where they disagree with H1 to H10 or the approved pattern, the pattern wins.
 
 ## Pending Jay's choice (draft rules, not yet approved)
 
@@ -283,3 +283,33 @@ What each look does round it (rules C1 to C8):
 
 Not yet matched to these heads: the eight looks' addon overlays, which were cut for the old heads (new addons are
 being designed, brief `docs/superpowers/specs/2026-12-08-class-addons-redesign.md`).
+
+## vanguard_addons (2026-12-08: vanguard, vanguard_f)
+
+- Kind: lesson, and the worked example for every class's addons (the pieces themselves belong to the Vanguard)
+- Rule: an addon is a visible step up in rank in the class's own style. Addon 1 is worn on the body and changes the
+  outline from every side; addon 2 is the crown of the look. No pets, props or floating things.
+- Jay (2026-12-08, withdrawing the first addons of all four classes): "the addons looks kinda dumb or silly. it should
+  be a nice a style upgrade that people chase after or are excited about."
+- Jay (2026-12-08, on the Vanguard's new pair): "Love it."
+- Pictures: `art/stylebook/vanguard_addons/` (the withdrawn pair on top, the approved pair below; rows are base,
+  addon 1, addon 2, both; 4x and game size)
+- Where it lives: addon 1 is `art/models/vanguard_a1.py` (and `vanguard_f_a1.py`), addon 2 is the hand-drawn patterns
+  in `art/addons/vanguard_helm/` with its settings in `art/addons/addons.json`; `art/pipeline/addon_overlay.py`
+  builds both overlays. Rules A10 to A13 in `art/OUTFIT_RULES.md`.
+
+What made the pair work:
+
+- V1. **The Commander's Cape (addon 1):** class blue, nine hanging folds with a dark crease between each, flaring
+  wider than the shoulders and ending at the calves; a gold border all round; a thick pale fur collar over both
+  shoulders with drawn tufts; a gold chain across the chest between two clasps; gold bosses on the pauldrons; a gold
+  three-spire mark on the back. Fur and gold embroidery are the richer materials the base does not have.
+- V2. **The Plumed Great Helm (addon 2):** a closed steel helm covering the whole head, with a gold crown band, a gold
+  cross on the face, dark eye slits, a gold chin rim, and a tall white plume with a blue underside that sways a pixel
+  behind the walk. Drawn by hand: the rendered version read as a bird's head.
+- V3. **Each reads alone and together:** the cape frames the body and leaves the head alone; the helm changes only the
+  head. Together the fur collar sits under the helm's chin rim.
+- V4. **The second look wears the same pair;** her braid shows below the helm, her ponytail is hidden by the cape from
+  behind.
+- V5. **Known limits Jay accepted with the pair:** the cape stops at the calves (the canvas cuts anything longer), the
+  pauldron bosses are plain gold at game size, and the west helm is the east one mirrored.
