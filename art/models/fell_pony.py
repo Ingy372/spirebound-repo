@@ -126,9 +126,9 @@ def pose(m, t):
     p = Q.pose(m, t)
     view = _facing(m)
     # Facing north a raised head climbs off the top of the canvas (QUADRUPED_RULES): there it is drawn back a little
-    # facing south the head is carried a little to one side, as Tibia's horses are, so the face, the chest and both
-    # forelegs all show instead of the head covering the chest
-    shift = {"N": Vector((-0.050, 0, 0.000)), "S": Vector((-0.100, -0.010, 0.080))}.get(view, Vector((0, 0, 0)))
+    # facing south the head is lowered in front of the chest, face to the viewer (round 3, the lead: as Tibia's horse);
+    # facing north it sinks behind the withers so the figure foreshortens and only the ears show over the back
+    shift = {"N": Vector((-0.085, 0, -0.075)), "S": Vector((0.030, 0.035, -0.095))}.get(view, Vector((0, 0, 0)))
     for n in HEAD_GROUP:
         m.objects[n].location = m.objects[n].location + shift
     chest, hip, head = p["chest"], p["hip"], p["head"] + shift
@@ -136,8 +136,9 @@ def pose(m, t):
     a, walking = p["a"], p["walking"]
     # a short thick neck from the top of the chest to the back of the skull
     withers = chest + Vector((-0.030, 0, cr[2] * 0.88))
-    poll = head + Vector((-0.030, 0, hr[2] * 0.92))
-    m.put_segment("neck", chest + Vector((0.040, 0, 0.030)), head + Vector((-0.030, 0, -0.006)), 0.074, 0.064)
+    poll = head + Vector((-0.012, 0, hr[2] * 1.02))
+    n0, n1 = chest + Vector((0.040, 0, 0.030)), head + Vector((-0.030, 0, -0.006))
+    m.put_segment("neck", n0, n1, 0.074, 0.064)
     # the jaw and cheek under the back of the head, the mealy muzzle and the nostrils
     m.objects["jaw"].location = head + Vector((-0.004, 0, -0.030))
     nose = m.objects["nose"].location
@@ -149,12 +150,18 @@ def pose(m, t):
                                             else head)        # facing north the eyes would peek over the head       # the catch-light
         er = m.objects[f"ear_{k}"].location
         m.put_segment(f"rim_{k}", er + Vector((0, 0, 0.018)), er + Vector((0.002, sign * 0.004, 0.064)), 0.012, 0.007)
+    if view == "N":
+        # from behind the face is out of sight: the eyes, muzzle and nostrils would peek round the head (lesson 9)
+        for n in ("eye_l", "eye_r", "muzzle", "nostril_l", "nostril_r", "glint_l", "glint_r"):
+            m.objects[n].location = head
     # the upright brush mane along the whole crest, poll to withers, uneven bristle tips; the forelock
-    m.put_segment("mane_base", withers, poll, 0.024, 0.018)
+    # the crest: withers to poll, arched over the thick neck (a straight line runs inside it and hides the tufts)
+    crest = lambda u: withers.lerp(poll, u) + Vector((0, 0, 0.012 + 0.040 * math.sin(math.pi * min(1.0, u * 1.15))))
+    m.put_segment("mane_base", crest(0.0), crest(1.0) + Vector((0.004, 0, 0.010)), 0.024, 0.018)
     sway = 0.003 * math.sin(a * 2) if walking else 0.0
     for i in range(MANE_N):
         u = i / (MANE_N - 1)
-        base = withers.lerp(poll, u) + Vector((0, 0, 0.012))
+        base = crest(u) + Vector((0, 0, 0.008))
         h = 0.046 + 0.012 * math.sin(u * math.pi) + 0.010 * ((i * 7) % 3 - 1)
         up = Vector((-0.25 + sway * 10, 0, 1.0)).normalized()
         m.put_segment(f"mane{i}", base, base + up * h, 0.016, 0.009)
