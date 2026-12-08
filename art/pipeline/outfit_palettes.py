@@ -96,6 +96,16 @@ _ADDON_KEYS_2 = {
         "barring": [[44, 22, 10]] * 8, "gilt": ramp(*GOLD),
         "down": ramp((120, 96, 62), (250, 236, 200), (206, 176, 124)),         # the pale under-tier
     },
+    "arcanist": {
+        "vestment": ramp((22, 6, 22), (164, 70, 110), (84, 24, 56)),            # wine-black velvet, darker than the robe
+        "gilt": ramp(*GOLD), "sigil": [[190, 250, 255]] * 8,
+        "emberstone": ramp((200, 70, 10), (255, 248, 190), (255, 170, 50)),
+    },
+    "mystic": {
+        "stole": ramp((16, 60, 50), (150, 226, 196), (44, 132, 108)),          # jade silk
+        "gilt": ramp(*GOLD), "pearl": ramp((150, 156, 170), (255, 255, 255), (232, 238, 246)),
+        "veil": ramp((150, 176, 170), (244, 255, 250), (214, 238, 230)),
+    },
 }
 for _name, _keys in _ADDON_KEYS_2.items():
     assert not set(_keys) & set(OUTFITS[_name]), f"{_name}: an addon colour would replace an existing colour"
