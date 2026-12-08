@@ -38,8 +38,10 @@ TASKMASTERS = {2: "Taskmaster Doral", 3: "Taskmaster Ilsa", 4: "Taskmaster Varn"
 #   "houses"   maps/floor<n>_houses.py   the estates, gold mansions and the floor's Spire Manor (HL11). build(ctx): after
 #              the secrets; returns the town zones (x, y, w, h, z) its houses need on every storey. finish(ctx): after the
 #              land's finish, clears what it scattered on the houses' door fronts, walks and gateways.
+#   "arrival"  maps/floor<n>_arrival.py  where the stair from the floor below comes out (2026-12-08: Floor 2's ledge on the
+#              Downs). build(ctx): last of all; sets floor<n>_landing.
 HOOKS = {2: dict(land="floor2_country", town="highrest", tower="floor2_spire", grounds="floor2_grounds",
-                 secrets="floor2_secrets", houses="floor2_houses")}
+                 secrets="floor2_secrets", houses="floor2_houses", arrival="floor2_arrival")}
 
 
 def hooks(n):
@@ -165,6 +167,8 @@ def _build(m, n, hk):
         land.finish(ctx)
     if hk.get("houses"):
         hk["houses"].finish(ctx)
+    if hk.get("arrival"):                                  # the stair from below comes out here (sets floor<n>_landing)
+        hk["arrival"].build(ctx)
 
 
 def has_plan(n):

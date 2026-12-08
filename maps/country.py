@@ -143,7 +143,7 @@ def _find(m, kind, x, y, z, rng):
     if kind == "woodcut":
         S.patch(m, x + 4, y + 3, 3, 2, z, "dirt", wobble=0.6)
         _clear(m, x + 1, y + 1, 7, 5, z)
-        m.put(x + 4, y + 3, z, CAMPFIRE)
+        m.put(x + 4, y + 3, z, 2003)      # the woodcutters' fire burns (a kettle over the flames); CAMPFIRE is a cold ring
         for dx, dy in ((1, 1), (7, 2), (2, 5), (6, 5)):
             SF._place(m, x + dx, y + dy, z, rng.choice([2264, 2290, 3605]))
         SF._place(m, x + 2, y + 3, z, BENCH)

@@ -25,8 +25,9 @@ import scenery as S
 LAMP_POST = 8660
 WALL_LAMP_H, WALL_LAMP_V = 2910, 2908                # lit wall lamps (on a horizontal / vertical wall piece)
 # brightness of the lights our builders place (read from appearances.dat: street lamp 7, wall lamps and torch bearers 6,
-# coal basin 8, campfire). Fixed here so the map comes out the same with or without the client files.
-LIGHT = {8660: 7, 2910: 6, 2908: 6, 2941: 6, 2931: 6, 2113: 8, 2117: 7, 1996: 7}
+# coal basin 8, a kettle over a campfire 5; the bare stone fire ring 1996 gives none and is not here: Floor 2 first walk,
+# 2026-12-08). Fixed here so the map comes out the same with or without the client files.
+LIGHT = {8660: 7, 2910: 6, 2908: 6, 2941: 6, 2931: 6, 2113: 8, 2117: 7, 2003: 5}
 DARK_ONLY = {2910, 2908, 2941, 2931, 2113, 2117}    # what a dark level must not have (decorative lights only)
 LAMP_UNLIT = 8659                                  # the Road Lanterns deed (maps/floor1_features.py)
 

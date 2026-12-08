@@ -2807,10 +2807,6 @@
 	<monster centerx="1136" centery="1106" centerz="7" radius="3">
 		<monster name="Acorn Squirrel" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="2072" centery="1272" centerz="7" radius="2">
-		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="50" />
-		<monster name="Horned Grazer" x="0" y="-1" z="7" spawntime="50" />
-	</monster>
 	<monster centerx="2071" centery="1281" centerz="7" radius="2">
 		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="50" />
 	</monster>
@@ -2818,50 +2814,18 @@
 		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="50" />
 		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="50" />
 	</monster>
-	<monster centerx="2086" centery="1276" centerz="7" radius="2">
-		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="50" />
-		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="50" />
-	</monster>
-	<monster centerx="2080" centery="1272" centerz="7" radius="2">
-		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="50" />
-		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="50" />
-	</monster>
 	<monster centerx="2075" centery="1276" centerz="7" radius="2">
 		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="50" />
 	</monster>
-	<monster centerx="2061" centery="1279" centerz="7" radius="2">
-		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="50" />
-		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="50" />
-	</monster>
 	<monster centerx="2067" centery="1276" centerz="7" radius="2">
-		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="50" />
-		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="50" />
-	</monster>
-	<monster centerx="2066" centery="1283" centerz="7" radius="2">
 		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="50" />
 		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="50" />
 	</monster>
 	<monster centerx="2081" centery="1276" centerz="7" radius="2">
 		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="50" />
 	</monster>
-	<monster centerx="2083" centery="1281" centerz="7" radius="2">
-		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="50" />
-		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="50" />
-	</monster>
-	<monster centerx="2079" centery="1281" centerz="7" radius="2">
-		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="50" />
-		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="50" />
-	</monster>
-	<monster centerx="2064" centery="1286" centerz="7" radius="2">
-		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="50" />
-		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="50" />
-	</monster>
 	<monster centerx="2068" centery="1287" centerz="7" radius="2">
 		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="50" />
-	</monster>
-	<monster centerx="2077" centery="1287" centerz="7" radius="2">
-		<monster name="Horned Grazer" x="0" y="0" z="7" spawntime="50" />
-		<monster name="Horned Grazer" x="-1" y="0" z="7" spawntime="50" />
 	</monster>
 	<monster centerx="2081" centery="1285" centerz="7" radius="2">
 		<monster name="Horned Grazer" x="0" y="-1" z="7" spawntime="50" />
@@ -3130,9 +3094,9 @@
 		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
 		<monster name="Blight Wasp" x="0" y="-1" z="7" spawntime="55" />
 	</monster>
-	<monster centerx="2266" centery="1196" centerz="7" radius="2">
-		<monster name="Blight Wasp" x="0" y="-1" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="0" y="1" z="7" spawntime="55" />
+	<monster centerx="2286" centery="1208" centerz="7" radius="2">
+		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
 	</monster>
 	<monster centerx="2253" centery="1213" centerz="7" radius="2">
 		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
@@ -3196,23 +3160,23 @@
 		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
 		<monster name="Blight Wasp" x="0" y="-1" z="7" spawntime="55" />
 	</monster>
-	<monster centerx="2261" centery="1198" centerz="7" radius="2">
-		<monster name="Blight Wasp" x="0" y="0" z="7" spawntime="55" />
+	<monster centerx="2264" centery="1198" centerz="7" radius="2">
+		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
 		<monster name="Blight Wasp" x="0" y="-1" z="7" spawntime="55" />
 		<monster name="Blight Wasp" x="0" y="1" z="7" spawntime="55" />
 		<monster name="Blight Wasp" x="1" y="0" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="-1" y="1" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="0" y="2" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="1" y="-1" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="2" y="0" z="7" spawntime="55" />
-	</monster>
-	<monster centerx="2273" centery="1198" centerz="7" radius="2">
-		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
 		<monster name="Blight Wasp" x="-2" y="0" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="-1" y="1" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="0" y="-2" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="0" y="2" z="7" spawntime="55" />
+	</monster>
+	<monster centerx="2270" centery="1198" centerz="7" radius="2">
+		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="0" y="-1" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="0" y="1" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="1" y="0" z="7" spawntime="55" />
 		<monster name="Blight Wasp" x="-1" y="-1" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="-2" y="1" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="-1" y="2" z="7" spawntime="55" />
-		<monster name="Blight Wasp" x="-2" y="-2" z="7" spawntime="55" />
+		<monster name="Blight Wasp" x="-1" y="1" z="7" spawntime="55" />
 	</monster>
 	<monster centerx="2267" centery="1201" centerz="7" radius="2">
 		<monster name="Blight Wasp" x="-1" y="0" z="7" spawntime="55" />

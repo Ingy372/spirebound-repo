@@ -7,6 +7,13 @@ local LOOKS = {
 	{ lookType = 137, lookHead = 95, lookBody = 76, lookLegs = 114, lookFeet = 115, lookAddons = 1 },
 }
 
+-- each taskmaster's own answer to "job" (Floor 2 first walk, 2026-12-08: Doral had none)
+local JOBS = {
+	[1] = "I keep the Hearth's task board: who hunts what, and who gets paid for it.",
+	[2] = "I keep Highrest's task board. The herders tell me what's thinning their flocks, and I pay climbers to thin it back.",
+}
+local JOB_DEFAULT = "I keep this floor's task board: what needs hunting, and who gets paid for it."
+
 local function openMenu(player, floor)
 	SpireClient.send(player, SpireTasks.menu(player, floor))
 end
@@ -42,6 +49,10 @@ for floor, npcName in pairs(SpireTasks.MASTERS) do
 			return false
 		end
 		local lower = msg:lower()
+		if MsgContains(lower, "job") then
+			npcHandler:say(JOBS[floor] or JOB_DEFAULT, npc, player)
+			return true
+		end
 		if MsgContains(lower, "tasks") or MsgContains(lower, "list") or MsgContains(lower, "menu") then
 			openMenu(player, floor)
 			local names = {}

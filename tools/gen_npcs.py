@@ -94,6 +94,7 @@ NPCS = {
     "mansion_banker_f2": dict(
         name="Banker Odran", desc="the banker of Ramsfold Mansion", look=(132, 95, 38, 76, 115, 0),
         greet="Ramsfold keeps its own strongbox, |PLAYERNAME|: your {balance}, {deposit}, {withdraw} and your account {vault}.",
+        job="I keep Ramsfold's strongbox. The family's coin, the tenants' rents, and yours, if you bank here: herders pay in fleeces, I pay in gold.",
         kind="bank", voices=["Count twice, herd once."]),
     # the house cats of the first custom house set (art/HOUSE_SET.md, housing design 8): Highcrest Estate and Spire Manor
     "house_cat_highcrest": dict(
@@ -382,6 +383,9 @@ def render(d):
         callbacks = "npcHandler:setCallback(CALLBACK_GREET, refuseMurderers)\nnpcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)\n"
     elif d.get("kind") == "bank":
         logic = MURDERER + BANK
+        if d.get("job"):                 # its own answer to "job" (Floor 2 first walk: Odran gave the stock bank line)
+            job = d["job"].replace('"', '\\"')
+            logic = logic.replace("\tnpc:parseBank(msg", '\tif MsgContains(msg, "job") then\n\t\tnpcHandler:say("' + job + '", npc, player)\n\t\treturn true\n\tend\n\tnpc:parseBank(msg', 1)
         callbacks = ("npcHandler:setCallback(CALLBACK_GREET, function(npc, player) return refuseMurderers(npc, player) and NpcBankGreetCallback(npc, player) end)\n"
                      "npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)\n")
     elif d.get("shop"):

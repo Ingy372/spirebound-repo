@@ -55,6 +55,10 @@ local function creatureSayCallback(npc, player, type, msg)
 	if SpireVault and SpireVault.talk(npc, npcHandler, player, msg) then
 		return true
 	end
+	if MsgContains(msg, "job") then
+		npcHandler:say("I keep Ramsfold's strongbox. The family's coin, the tenants' rents, and yours, if you bank here: herders pay in fleeces, I pay in gold.", npc, player)
+		return true
+	end
 	npc:parseBank(msg, npc, player, npcHandler)
 	npc:parseGuildBank(msg, npc, player, player:getId(), npcHandler)
 	npc:parseBankMessages(msg, npc, player, npcHandler)

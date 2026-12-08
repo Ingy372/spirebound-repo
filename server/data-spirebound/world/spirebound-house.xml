@@ -73,7 +73,7 @@
 	<house name="Larchgate Estate" houseid="225" entryx="2087" entryy="1232" entryz="7" rent="0" townid="3" size="218" clientid="225" guildhall="false" beds="2" />
 	<house name="Fleecegate Mansion" houseid="226" entryx="2210" entryy="1220" entryz="7" rent="58500" townid="3" size="167" clientid="226" guildhall="false" beds="2" />
 	<house name="Ramsfold Mansion" houseid="227" entryx="2209" entryy="1231" entryz="7" rent="97000" townid="3" size="204" clientid="227" guildhall="false" beds="2" />
-	<house name="Hornwater Manor" houseid="229" entryx="2035" entryy="1130" entryz="7" rent="0" townid="3" size="1302" clientid="229" guildhall="false" beds="2" />
+	<house name="Hornwater Manor" houseid="229" entryx="2035" entryy="1130" entryz="7" rent="0" townid="3" size="1305" clientid="229" guildhall="false" beds="2" />
 	<house name="Rootwell House 1" houseid="300" entryx="2517" entryy="1253" entryz="7" rent="6000" townid="4" size="43" clientid="300" guildhall="false" beds="2" />
 	<house name="Rootwell House 2" houseid="301" entryx="2541" entryy="1253" entryz="7" rent="6500" townid="4" size="43" clientid="301" guildhall="false" beds="2" />
 	<house name="Rootwell House 3" houseid="302" entryx="2565" entryy="1253" entryz="7" rent="7000" townid="4" size="43" clientid="302" guildhall="false" beds="2" />

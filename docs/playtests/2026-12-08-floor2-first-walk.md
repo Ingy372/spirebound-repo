@@ -114,3 +114,37 @@ given back with a GM command if a real player should have the first chance at it
 - **An evening event and full night in town.** I saw Highrest at dusk but no evening event happened while I was there.
 - **A herd bolting when one is hurt.** Herds were seen at all 11 spots, and the autopilot killed a few animals in
   passing, but I did not watch the rest of a herd run off.
+
+## Second batch of fixes (after the lead's calls, same night)
+
+All on main in one commit, built from a clean copy and boot-tested on my own test copy. **Needs a live restart.**
+
+- **Blighthive Gully, a way round the Hive Tree (fault 3):** a three-wide ravine now climbs each side wall from the
+  middle bays to the high bays, 14 or more tiles from the nest's groups, which now sit round the tree itself. A lone
+  Mystic can reach every route without passing the nest; the Hive Tree is a place a party chooses to go into. The nest
+  keeps its numbers.
+- **Grazing Downs plays like a training ground (fault 4):** measured as the most monsters in any one screen of a
+  ground's open floor, Floor 1's three training grounds hold 3, 4 and 6; the Downs held 12. The build now lets a
+  training ground's groups go, busiest screen first, until no screen holds more than 5. Horned Grazers on the Downs:
+  **28 before, 10 after** (still in pairs, every route keeps a group). `balance.py --check` passes.
+- **The Switchback is never dark (fault 6):** the lamplighter now climbs at 17:00 game time, before the light starts to
+  fade at 18:00, and the lamps stay lit until 07:00, when it is light again; the herders' fire and the roe at the
+  water keep the same hours. A server that starts in those hours has them lit at once. The one-by-one lighting stays.
+- **The cold fire ring is no longer counted as a light (fault 7):** item 1996 is out of `maps/lighting.py`'s table; the
+  lit fire (2003) is in at its real strength. Floor 1's hub fires (the designed grounds) and its woodcutters' camps now
+  burn. Floor 1's lamps: 2 added where a cold ring had stood in for one, 3 no longer needed where a lit fire now covers
+  the road (843 in all, was 844; Hearthgate 35 lamp posts, was 34). Floor 1 finished check unchanged (0 bare, 29
+  straight), Floor 2 lighting 0 problems. Before and after pictures: `.local/review/f2walk/lamps_before_*` and
+  `lamps_after_*` (1185, 1262 and 1235, 1137).
+- **The arrival ledge (fault 9):** new `maps/floor2_arrival.py` (a hook of its own, run last). The stair from Floor 1
+  now comes out on a rock ledge on the Downs beside the West road (2061, 1239): low stones along its back, a marker
+  stone and sign, a herders' lantern, a bench, and a path down to the road. From there the road runs east to the West
+  Gate and the Switchback up to the inn (where the Herd Road starts, at the climbers' board) and the temple. The temple
+  stays the home point. The first-arrival story (the Calling's first choice) fires anywhere on Floor 2, so it still
+  fires on the ledge. Picture: `.local/review/f2walk/arrival_ledge.png`.
+- **Small ones (fault 10):** Taskmaster Doral and Banker Odran now answer "job" in their own words. **The Roost is not
+  empty:** 31 Mesa Wyrmlings spawn there; the apex point I jumped to is the quiet ramp head, and the nearest lone
+  wyrmling on the shelf stands about 14 tiles in, out of sight. Nothing to fix.
+- **Fleecegate (226):** the Pilot left the house in the game ("You have successfully left your house."). The database
+  still shows owner 823 until the server saves; the restart's save should clear it. If the houses table still shows
+  an owner for 226 after the restart, set it to 0 there.

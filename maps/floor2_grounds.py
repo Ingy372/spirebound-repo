@@ -35,6 +35,7 @@ import floor2_plan as P
 from floor1_plan import CAVE_RESPAWN, den_level
 
 Z = 7
+TRAINING_SCREEN = 5          # a training ground: at most this many monsters in any one screen of its open floor
 QUIET_X, QUIET_Y = 16, 13     # no group this near a ground's hub or gate (place(): the gate stays quiet)
 D4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 D8 = D4 + ((1, 1), (1, -1), (-1, 1), (-1, -1))
@@ -184,6 +185,7 @@ class Ground:
         self.named = {}
         self.clearings = []          # (name, u, v, r, band, route, content) like designed.py, local
         self.spots = {}              # clearing name -> [local spots] for its groups
+        self.thinned = 0             # monsters a training ground let go (_thin_training)
         self.moved = []              # (clearing, from, to): groups moved out of the quiet round the hub and gate
         self.routes = {}             # route -> name of its first clearing
         self.patches = []            # (cells, ground key or id)
@@ -392,6 +394,42 @@ class Ground:
         if self.hill:
             keep |= {(t[0] + a, t[1] + b) for t in self.hill["ways"] for a in range(-2, 3) for b in range(-2, 3)}
         return keep
+
+    def _thin_training(self, m, routes, mine):
+        """A training ground plays like Floor 1's (Floor 2 first walk, 2026-12-08: a level 38 met 18 Horned Grazers in sight
+        on Grazing Downs; Floor 1's training grounds hold at most 3 to 6 in any one screen). While some screen (15 x 11)
+        on the ground's open floor holds more than TRAINING_SCREEN monsters, the group with most monsters in the busiest
+        such screen goes, never leaving a route with no group. The habits stay; only the count drops."""
+        opn = [self.W(*t) for t in self.opn]
+
+        def homes():
+            return [(x + k[1], y + k[2], e) for e, _r, _g in mine for kids, (x, y, z), *_ in [e] for k in kids if z == Z]
+
+        removed = 0
+        while True:
+            hs = homes()
+            best, at = 0, None
+            for (x, y) in opn:
+                n = sum(1 for a, b, _e in hs if abs(a - x) <= 7 and abs(b - y) <= 5)
+                if n > best:
+                    best, at = n, (x, y)
+            if best <= TRAINING_SCREEN:
+                break
+            inside = {}
+            for a, b, e in hs:
+                if abs(a - at[0]) <= 7 and abs(b - at[1]) <= 5:
+                    inside[id(e)] = inside.get(id(e), 0) + 1
+            cand = [(inside.get(id(e), 0), -k, k) for k, (e, r, g) in enumerate(mine)
+                    if inside.get(id(e)) and len(routes[r]["groups"]) > 1]
+            if not cand:
+                break
+            k = max(cand)[2]
+            e, r, g = mine.pop(k)
+            m.monsters.remove(e)
+            routes[r]["groups"].remove(g)
+            self._groups -= 1
+            removed += len(e[0])
+        self.thinned = removed
 
     def _den_alcove(self, opn, solid):
         """The way down to the party cave in a dead end of its own (Floor 2 first walk, 2026-12-08: a Vanguard backing up
@@ -616,6 +654,7 @@ class Ground:
         def room(x, y, z, n):
             return sum(1 for a in range(-2, 3) for b in range(-2, 3) if (x + a, y + b) in self.levels[z]
                        and not m.items.get((x + a, y + b, z))) >= n
+        mine = []                                               # (the spawn entry, its route, its spot) of this ground
         for (name, u, v, r, band, route, content) in self.clearings:
             z = self.hill_z(name)
             wx, wy = W(u, v)
@@ -646,11 +685,14 @@ class Ground:
                     if any(max(abs(g[0] - a), abs(g[1] - b)) < 9 for a, b in gates):
                         raise ValueError(f"{gid}: group {name} #{k} at {(su, sv)} is within 8 tiles of a gate")
                     WI.group(m, g, list(c["groups"][gi]), c["respawn"], z=z, open_=self.levels[z])
+                    mine.append((m.monsters[-1], route, g))
                     routes[route]["groups"].append(g)
                     self._groups += 1
             elif content == "crowd":
                 routes[route]["crowd"].append((wx, wy, z))
                 m.points[f"crowd_{gid}_{route}_{len(routes[route]['crowd'])}"] = (wx, wy, z)
+        if c["type"] == "training":
+            self._thin_training(m, routes, mine)
         # every route gets three crowd spots (Part 7, the in-game test): the plan's own first, then open spots near the
         # route's groups, never within 10 of the hub or 8 of a gate, 5 apart, with open ground all round
         hub_w = W(hx, hy)
@@ -1086,7 +1128,13 @@ def gully(g):
                 spots=fixed.get(name) or _ring_spots(u, v, r + 0.6, len(grp)))
         g.path([mouth, (u, v)], 4, sway=1.4)
     head = g.clear("the Hive Tree", 27, 9, 7, 4.5, band="nest", route="nw", groups=[3, 2, 3],
-                   spots=[(21, 8), (33, 8), (27, 11)])
+                   spots=[(24, 8), (30, 8), (27, 11)])
+    # the ways round (Floor 2 first walk, 2026-12-08: a lone Mystic died twice at the Hive Tree, which stood across the
+    # only way north): a narrower ravine up each side wall from the middle bays to the high bays, out of the nest's sight
+    # for its whole length (the nest's groups sit round the tree and see 8 tiles across, the ravines keep 14 or more from
+    # them), so the Hive Tree is a place a party chooses to go into
+    g.path([(10, 22), (6, 18), (5, 14), (8, 11), (12, 10)], 3, sway=0.9)
+    g.path([(41, 22), (46, 18), (47, 14), (45, 11), (42, 10)], 3, sway=0.9)
     g.routes["nw"] = "high west bay"
     g.thing(27, 7, DEAD_TREE)
     for k, (u, v) in enumerate(((25, 6), (29, 6), (24, 8), (30, 8), (26, 9))):   # the hive mounds round the tree
@@ -1481,6 +1529,9 @@ def build(ctx):
         m.wilds.append(L)
     for g in made:
         g.dress()
+    for g in made:
+        if g.thinned:
+            print(f"floor 2 grounds: {g.gid} (training) let {g.thinned} monsters go to stay at {TRAINING_SCREEN} or fewer a screen")
     moved = [f"{g.gid} {n} {a}->{b}" for g in made for n, a, b in g.moved]
     if moved:
         print(f"floor 2 grounds: {len(moved)} groups moved out of the quiet round a hub or gate: " + "; ".join(moved))

@@ -118,6 +118,14 @@ SpireTest.add("floor2 life: the Switchback's lamps, the herders' fire and the dr
 	SpireTest.eq(WorldPoints.f2_dusk_drink ~= nil, true, "the Hornwater's drinking place")
 end)
 
+SpireTest.add("floor2 life: pure, the lamps are lit before the light fades and stay lit until it is light again", function()
+	SpireTest.eq(E.eveningHour(16), false, "afternoon: out")
+	SpireTest.eq(E.eveningHour(17), true, "17:00, before the light fades at 18:00: lit")
+	SpireTest.eq(E.eveningHour(23), true, "night: lit")
+	SpireTest.eq(E.eveningHour(6), true, "06:00, the light still rising: lit")
+	SpireTest.eq(E.eveningHour(7), false, "07:00: out")
+end)
+
 SpireTest.add("floor2 life: pure, supper once a night", function()
 	SpireTest.eq(E.supperDue(nil, 1000), true, "never eaten")
 	SpireTest.eq(E.supperDue(1000, 1000 + E.SUPPER_EVERY - 1), false, "same night")

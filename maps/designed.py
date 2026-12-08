@@ -380,7 +380,7 @@ def build(m, c):
                     break
     for x, y, z in d.get("nest_signs", []):
         m.sign(ox + x, oy + y, z, "A nest. Not alone.")
-    m.put(hx - 3, hy - 2, Z, 1996)
+    m.put(hx - 3, hy - 2, Z, 2003)        # the hub's fire burns (a kettle over the flames, a light): 1996 is a cold ring
     m.put(hx + 3, hy + 2, Z, 2370)
     # ---- decoration below ground: stalagmites in open space only, bones and pebbles, never on a spawn, stair or sign
     land = {(a[0] + i, a[1] + j, a[2]) for pair in L["landings"] for a in pair for i in (-1, 0, 1) for j in (-1, 0, 1)}
