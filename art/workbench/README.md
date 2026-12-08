@@ -156,3 +156,49 @@ re-rendered. Rendered with `sh art/pipeline/render.sh bench_demo` (the bench sai
    The session then redoes the glint on the new crystal or undoes it.
 
 The test copy and its files were deleted afterwards.
+
+## The construction study (`art/workbench/construct.py`) and the mount stage (`art/workbench/stage.py`)
+
+Two measuring tools added for mounts and creatures (Jay, 2026-12-08, after the Fell Pony: "if we need ANY tools to
+help dial in accuracy in creating these sprites, animations or anything else. we should build them"). Both write only
+under `.local/review/tools/` (their pictures can hold Tibia's sprites, which are for comparison only and never
+committed), refuse any other folder, and give numbers as **information for the artist, never a pass or a fail**.
+
+A *look* is `tibia:392` (any look id in the client files on this PC), `tibia:128:mounted` (an outfit's riding pose),
+`ours:fell_pony` (our render), `ours:fell_pony@HEAD` or `ours:fell_pony@<commit>` (our render as committed then: study
+a sprite another session is reworking without touching its files), or `sheet:path.png` (a 9 x 4 sheet, rows N E S W).
+
+**Construction study.** `python art/workbench/construct.py study <look>` and
+`python art/workbench/construct.py compare <ours> <reference> [<reference> ...]`. For each view and every frame:
+
+- the outline box, width to height, pixels covered, and `silhouette.png` (every frame black on white: the readability test);
+- the masses: the thick core (body, and the head: through a narrow neck, or else the front quarter of the core along
+  the facing) and the thin parts it leaves (legs reaching below the body, top = mane, ears or horns, tail behind,
+  front bits), each with its box, share of the figure and tones, and how they stack top to bottom facing S and N;
+- the feet in every walk frame (red dot down, blue lifted), fore to hind spacing as a share of body length, how far the
+  fore and hind feet travel through the walk, how much the top bobs, and the share of pixels that change per frame;
+- colours grouped by clustering (no part tags, so ours and Tibia's are measured the same way), outline share and
+  darkness, highlight share, and lone pixels (a colour group no neighbour shares; the brightest pixel around, a glint
+  or an eye, is not counted);
+- how much of the S view is the E view mirrored across the diagonal (and N the W view). **Every Tibia look tested
+  (horses, wolves, a demon, the citizen) is 100%:** in Tibia's view height runs up the diagonal, so one drawing
+  serves two directions.
+
+`study` writes `study.png` (every frame at 4x with the boxes and feet drawn on), `silhouette.png` and `study.json`.
+`compare` writes the same per look, `compare.png` (stand, walk 2, walk 4 of each look side by side), and
+`compare.txt`/`compare.json`: every departure in plain words, largest first, e.g. "facing W: hind feet stand 41% of
+body length behind the fore feet; the reference 52%". Hand-drawn texture makes many colours and lone pixels, so
+those count for less in the order than shape, feet and motion.
+
+**Mount stage.** `python art/workbench/stage.py show --mount <look> [--rider placeholder|none|tibia:128|ours:<outfit>]
+[--ref-mount tibia:392] [--ref-rider tibia:128] [--ground grass,road,dirt,highlands] [--scales 1,2,4] [--mount-shift X Y]`.
+Draws the mount and rider as the client does (mount at the tile minus twice the mount's displacement, the rider's
+riding pose at the tile minus the mount's displacement; checked against Tibia's War Horse with its citizen, who lands
+on the saddle), on our map's own ground tiles, every direction, standing and every walk frame, at each scale:
+`sheet_<ground>_<s>x.png` (ours on top, the Tibia mount and rider below at the same scale) and `walk_<ground>_<s>x.gif`.
+The placeholder rider is a plain seated stand-in drawn inside the box a Tibia riding pose fills (measured once for its
+box only), so it shows where any rider drawn to Tibia's rules would sit on our mount. Our outfits have no riding pose
+yet: `ours:<outfit>` shows their standing frames and the sheet says so. `--rider none` shows the mount alone.
+
+Self-tests (made-up sprites only): `python art/workbench/construct.py selftest` and
+`python art/workbench/stage.py selftest` must print ALL PASS.

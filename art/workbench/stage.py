@@ -1,0 +1,338 @@
+#!/usr/bin/env python3
+"""The mount stage: shows a mount with a rider the way the game client draws them, on our real ground, beside a
+Tibia mount and rider at the same scale (Jay, 2026-12-08, after the Fell Pony: our mounts must be "on par with
+something of this caliber", and any tool that helps dial in accuracy should be built).
+
+  python art/workbench/stage.py show --mount ours:fell_pony [--rider placeholder] [options]
+  python art/workbench/stage.py selftest
+
+  --mount LOOK        the mount (a look as art/workbench/construct.py reads them: ours:fell_pony, ours:fell_pony@HEAD,
+                      tibia:392, sheet:path.png)
+  --rider WHO         none (the mount alone), placeholder (a plain seated stand-in, the default), tibia:128 (a Tibia
+                      outfit in its riding pose), or ours:arcanist (one of our outfits; ours have no riding pose yet,
+                      so its standing frames are used and the sheet says so)
+  --ref-mount LOOK    the Tibia mount shown beside it (default tibia:392, the War Horse); --ref-mount none hides it
+  --ref-rider WHO     its rider (default tibia:128, a citizen, in the riding pose)
+  --ground LIST       grass, road, dirt, highlands, or several: grass,road,highlands (default)
+  --scales LIST       1,2,4 (default)
+  --mount-shift X Y   override the mount's displacement (the client's "shift"; see below)
+  --out NAME          folder name under .local/review/tools/stage/ (default: the mount's name)
+
+How the client draws a rider (OTClient Redemption, Creature::internalDraw, checked here against Tibia's own War Horse
+and citizen): the tile point is moved up-left by the mount's displacement, the mount is drawn there (and its own
+draw subtracts its displacement again), then the point is moved back by the outfit's displacement and the outfit is
+drawn in its riding pose (pattern z = 1). For a sprite whose bottom-right sits at the tile's bottom-right:
+    mount drawn at   tile - 2 x mount shift
+    rider drawn at   tile - mount shift
+Tibia's mounts have no displacement and its outfits (8, 8), so a Tibia rider is drawn level with its mount and its
+riding pose is drawn to sit on the saddle. Our renders carry the shift meta.json implies (0, 0 for placed renders).
+
+Writes, under .local/review/tools/stage/<name>/ (local only: they hold Tibia's sprites beside ours):
+  sheet_<ground>_<s>x.png   ours on top, the reference below; rows S E N W; columns stand + every walk frame
+  walk_<ground>_<s>x.gif    the walk looping, four directions, ours on top and the reference below
+"""
+from __future__ import annotations
+
+import argparse
+import math
+import sys
+import tempfile
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import construct as C  # noqa: E402
+
+ROOT = C.ROOT
+OUT_BASE = C.LOCAL / "review" / "tools" / "stage"
+DIRS = "SENW"
+TILE = 32
+GROUNDS = {"grass": 4526, "road": 870, "dirt": 103, "highlands": 970}     # our map's ground items (tools/mapgen.py ID)
+FALLBACK = {"grass": (86, 132, 60), "road": (128, 124, 116), "dirt": (122, 96, 66), "highlands": (150, 140, 84)}
+FRAME_MS = 110
+
+# Where a riding pose sits inside its 64 px canvas, per direction (x0, y0, x1, y1): measured once from Tibia's citizen
+# (outfit 128, riding pose) for its box only, never its pixels. The placeholder rider is drawn inside these boxes so it
+# lands where any rider drawn to Tibia's rules would.
+RIDER_BOX = {"S": (26, 15, 56, 43), "E": (15, 26, 43, 56), "N": (22, 24, 54, 48), "W": (24, 22, 48, 54)}
+
+
+# ================================================================ riders
+class Rider:
+    def __init__(self, label, frames, shift, note=""):
+        self.label, self.frames, self.shift, self.note = label, frames, tuple(shift), note
+
+    def frame(self, d, k, n_mount_walk):
+        seq = self.frames[d]
+        if k == 0 or len(seq) == 1:
+            return seq[0]
+        n = len(seq) - 1
+        return seq[1 + ((k - 1) * n) // max(n_mount_walk, 1)]
+
+
+def placeholder_frame(d, size=64):
+    """A plain seated stand-in: head, leaning torso, thigh and shin, one flat cool grey with a dark outline. Height runs
+    up-left in the game's view, so the head sits up-left of the seat in every direction."""
+    x0, y0, x1, y1 = RIDER_BOX[d]
+    w, h = x1 - x0, y1 - y0
+    im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(im)
+    body, dark = (150, 160, 178, 255), (24, 26, 34, 255)
+    seat = (x0 + 0.62 * w, y0 + 0.66 * h)
+    neck = (x0 + 0.30 * w, y0 + 0.30 * h)
+    knee = (x0 + 0.86 * w, y0 + 0.74 * h) if d in "SE" else (x0 + 0.46 * w, y0 + 0.86 * h)
+    foot = (x0 + 0.90 * w, y1 - 1) if d in "SE" else (x0 + 0.62 * w, y1 - 1)
+    for a, b, wd in ((seat, neck, 9), (seat, knee, 6), (knee, foot, 5)):
+        dr.line([a, b], fill=body, width=wd)
+    r = 5.5
+    hc = (x0 + 0.20 * w, y0 + 0.17 * h)
+    dr.ellipse([hc[0] - r, hc[1] - r, hc[0] + r, hc[1] + r], fill=body)
+    a = np.array(im)
+    m = a[..., 3] > 0
+    edge = m & ~C.erode(m, 1)
+    a[edge] = dark
+    return a
+
+
+def load_rider(spec):
+    if spec in (None, "", "none"):
+        return None
+    if spec == "placeholder":
+        fr = {d: [placeholder_frame(d)] for d in DIRS}
+        return Rider("placeholder rider", fr, (8, 8), "placeholder: a plain stand-in placed where a Tibia-style riding pose sits")
+    if spec.startswith("tibia:") or spec.split(":")[0].isdigit():
+        lid = int(spec.split(":")[-1] if spec.startswith("tibia:") else spec.split(":")[0])
+        lk = C.tibia_look(lid, mounted=True)
+        return Rider(f"Tibia outfit {lid} (riding pose)", lk.frames, lk.shift)
+    lk = C.load_look(spec)
+    return Rider(f"{lk.label} (standing frames: ours have no riding pose yet)", lk.frames, lk.shift,
+                 "our outfits have no riding pose yet: their standing frames are shown")
+
+
+# ================================================================ ground
+def ground_tile(kind):
+    """One 32 px tile of the ground item our map uses (client art, local only), or a flat colour without the client."""
+    try:
+        sys.path.insert(0, str(ROOT / "tools"))
+        from spriteview import Sprites, load_items
+        items = load_items()
+        spr = Sprites().get(items[GROUNDS[kind]]["sprites"][0]).convert("RGBA")
+        return np.array(spr.resize((TILE, TILE), Image.NEAREST) if spr.size != (TILE, TILE) else spr)
+    except Exception:          # noqa: BLE001 - no client files here (the cloud workspace): a flat stand-in
+        t = np.zeros((TILE, TILE, 4), np.uint8)
+        t[..., :3] = FALLBACK[kind]
+        t[..., 3] = 255
+        return t
+
+
+# ================================================================ composing
+def placements(mount_size, mount_shift, rider_size, rider_shift, tile_xy):
+    """Top-left corners (x, y) of the mount and the rider for a creature standing on the tile whose top-left is tile_xy,
+    following the client: mount at tile - 2 x mount shift, rider at tile - mount shift (both sprites anchored by their
+    bottom-right corner to the tile's bottom-right)."""
+    tx, ty = tile_xy
+    mx, my = mount_shift
+    m = (tx + TILE - mount_size - 2 * mx, ty + TILE - mount_size - 2 * my)
+    r = None
+    if rider_size:
+        r = (tx + TILE - rider_size - mx, ty + TILE - rider_size - my)
+    return m, r
+
+
+def cell_layout(mount, rider, mount_shift):
+    """How many tiles a cell needs above and to the left of the standing tile so nothing is cut off."""
+    msize = mount.frames["S"][0].shape[0]
+    rsize = rider.frames["S"][0].shape[0] if rider else 0
+    m, r = placements(msize, mount_shift, rsize, rider.shift if rider else (0, 0), (0, 0))
+    lo = min(m[0], m[1], *(r if r else (0, 0)))
+    extra = max(1, math.ceil(-lo / TILE)) if lo < 0 else 1
+    return extra, extra + 2          # tiles before the standing tile, tiles per side
+
+
+def compose(mount, rider, d, k, ground, mount_shift):
+    extra, n = cell_layout(mount, rider, mount_shift)
+    cell = np.zeros((n * TILE, n * TILE, 4), np.uint8)
+    for ty in range(n):
+        for tx in range(n):
+            cell[ty * TILE:(ty + 1) * TILE, tx * TILE:(tx + 1) * TILE] = ground
+    img = Image.fromarray(cell)
+    tile = (extra * TILE, extra * TILE)
+    mf = mount.frames[d][min(k, len(mount.frames[d]) - 1)]
+    rf = rider.frame(d, k, mount.n_walk) if rider else None
+    m, r = placements(mf.shape[0], mount_shift, rf.shape[0] if rf is not None else 0,
+                      rider.shift if rider else (0, 0), tile)
+    img.alpha_composite(Image.fromarray(mf), m)
+    if rf is not None:
+        img.alpha_composite(Image.fromarray(rf), r)
+    return img
+
+
+def block(mount, rider, ground, mount_shift, scale, label):
+    cols = len(mount.frames["S"])
+    cells = [[compose(mount, rider, d, k, ground, mount_shift) for k in range(cols)] for d in DIRS]
+    cw = cells[0][0].width * scale
+    pad, lab = 4 * scale, 18
+    out = Image.new("RGB", (cols * (cw + pad) + pad + 20, lab + 4 * (cw + pad) + pad), (36, 40, 38))
+    dr = ImageDraw.Draw(out)
+    dr.text((20, 3), label, fill=(230, 230, 230), font=C._font(12))
+    for r, d in enumerate(DIRS):
+        dr.text((5, lab + r * (cw + pad) + cw // 2), d, fill=(230, 230, 230), font=C._font(12))
+        for c in range(cols):
+            out.paste(cells[r][c].convert("RGB").resize((cw, cw), Image.NEAREST),
+                      (20 + pad + c * (cw + pad), lab + pad + r * (cw + pad)))
+    return out
+
+
+def walk_gif(rows, ground, scale, path):
+    """rows: [(mount, rider, shift)]; one row of four directions each, looping through the walk frames."""
+    n = max(r[0].n_walk for r in rows)
+    frames = []
+    for k in range(1, n + 1):
+        strip = []
+        for mount, rider, shift in rows:
+            kk = 1 + ((k - 1) * mount.n_walk) // n
+            cells = [compose(mount, rider, d, kk, ground, shift).convert("RGB") for d in DIRS]
+            row = Image.new("RGB", (sum(c.width for c in cells), max(c.height for c in cells)))
+            x = 0
+            for c in cells:
+                row.paste(c, (x, 0))
+                x += c.width
+            strip.append(row)
+        im = Image.new("RGB", (max(s.width for s in strip), sum(s.height for s in strip)))
+        y = 0
+        for s in strip:
+            im.paste(s, (0, y))
+            y += s.height
+        frames.append(im.resize((im.width * scale, im.height * scale), Image.NEAREST))
+    frames[0].save(path, save_all=True, append_images=frames[1:], duration=FRAME_MS, loop=0)
+
+
+def run(mount_spec, rider_spec="placeholder", ref_mount="tibia:392", ref_rider="tibia:128", grounds=("grass",),
+        scales=(1, 2, 4), mount_shift=None, out_dir=None):
+    mount = C.load_look(mount_spec)
+    rider = load_rider(rider_spec)
+    shift = tuple(mount_shift) if mount_shift else mount.shift
+    refm = C.load_look(ref_mount) if ref_mount and ref_mount != "none" else None
+    refr = load_rider(ref_rider) if refm else None
+    out = C.guard_out(out_dir or OUT_BASE / mount.label)
+    out.mkdir(parents=True, exist_ok=True)
+    written = []
+    for g in grounds:
+        tile = ground_tile(g)
+        for s in scales:
+            top = block(mount, rider, tile, shift, s,
+                        f"{mount.label} (shift {shift[0]},{shift[1]}) + {rider.label if rider else 'no rider'} on {g}, {s}x"
+                        + (f"  [{rider.note}]" if rider and rider.note else ""))
+            parts = [top]
+            if refm:
+                parts.append(block(refm, refr, tile, refm.shift, s,
+                                   f"reference: {refm.source} + {refr.label if refr else 'no rider'}, same scale"))
+            sheet = Image.new("RGB", (max(p.width for p in parts), sum(p.height for p in parts)), (36, 40, 38))
+            y = 0
+            for p in parts:
+                sheet.paste(p, (0, y))
+                y += p.height
+            sp = out / f"sheet_{g}_{s}x.png"
+            sheet.save(sp)
+            rows = [(mount, rider, shift)] + ([(refm, refr, refm.shift)] if refm else [])
+            gp = out / f"walk_{g}_{s}x.gif"
+            walk_gif(rows, tile, s, gp)
+            written += [sp, gp]
+    return written
+
+
+def cmd_show(a):
+    written = run(a.mount, a.rider, a.ref_mount, a.ref_rider, a.ground.split(","), [int(s) for s in a.scales.split(",")],
+                  a.mount_shift, Path(a.out_dir) if a.out_dir else (OUT_BASE / a.out if a.out else None))
+    for p in written:
+        print("wrote", p)
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("show")
+    s.add_argument("--mount", required=True)
+    s.add_argument("--rider", default="placeholder")
+    s.add_argument("--ref-mount", default="tibia:392")
+    s.add_argument("--ref-rider", default="tibia:128")
+    s.add_argument("--ground", default="grass,road,highlands")
+    s.add_argument("--scales", default="1,2,4")
+    s.add_argument("--mount-shift", type=int, nargs=2)
+    s.add_argument("--out")
+    s.add_argument("--out-dir")
+    s.set_defaults(fn=cmd_show)
+    t = sub.add_parser("selftest")
+    t.set_defaults(fn=lambda a: sys.exit(selftest()))
+    a = p.parse_args(argv)
+    a.fn(a)
+
+
+# ================================================================ self-test (made-up sprites only)
+def selftest():
+    results = []
+
+    def check(ok, what, detail=""):
+        results.append(bool(ok))
+        print(f"  {'pass' if ok else 'FAIL'}  {what}" + (f"  ({detail})" if detail else ""))
+
+    # the client's arithmetic
+    m, r = placements(64, (0, 0), 64, (8, 8), (64, 64))
+    check(m == (32, 32) and r == (32, 32), "no mount shift: mount and rider share the sprite corner", (m, r))
+    m, r = placements(64, (6, 4), 64, (8, 8), (64, 64))
+    check(m == (20, 24) and r == (26, 28), "a mount shift moves the mount twice and the rider once", (m, r))
+    m, r = placements(32, (0, 0), 0, (0, 0), (64, 64))
+    check(m == (64, 64) and r is None, "a 32 px sprite sits on its tile; no rider means none drawn", (m, r))
+
+    toy = C.Look("toy", {d: [C._toy_horse(d, p) for p in range(9)] for d in DIRS})
+    ph = load_rider("placeholder")
+    check(all(ph.frames[d][0][..., 3].any() for d in DIRS), "the placeholder rider has a figure facing every way")
+    for d in DIRS:
+        a = ph.frames[d][0][..., 3] > 0
+        ys, xs = np.nonzero(a)
+        x0, y0, x1, y1 = RIDER_BOX[d]
+        if not (xs.min() >= x0 - 3 and xs.max() <= x1 + 3 and ys.min() >= y0 - 5 and ys.max() <= y1 + 1):
+            check(False, f"placeholder inside its riding box facing {d}", (xs.min(), ys.min(), xs.max(), ys.max()))
+            break
+    else:
+        check(True, "the placeholder sits inside the riding boxes")
+    g = np.zeros((TILE, TILE, 4), np.uint8)
+    g[..., 1] = 120
+    g[..., 3] = 255
+    cell = np.array(compose(toy, ph, "E", 3, g, (0, 0)))
+    check(cell.shape[0] % TILE == 0 and cell[..., 3].min() == 255, "a cell is whole tiles of ground", cell.shape)
+    cell_alone = np.array(compose(toy, None, "E", 3, g, (0, 0)))
+    check(not np.array_equal(cell, cell_alone), "with a rider the cell differs from the mount alone")
+    extra, n = cell_layout(toy, ph, (20, 20))
+    check(extra >= 2, "a big shift grows the cell so nothing is cut off", (extra, n))
+    with tempfile.TemporaryDirectory() as tmp:
+        tdir = Path(tmp)
+        orig = C.load_look
+        C.load_look = lambda spec: toy if spec == "toy" else orig(spec)
+        try:
+            w = run("toy", "placeholder", "toy", "placeholder", ["grass"], [1, 2], None, tdir / "a")
+            w2 = run("toy", "none", "none", None, ["road"], [1], None, tdir / "b")
+        finally:
+            C.load_look = orig
+        check(len(w) == 4 and all(p.exists() for p in w), "sheets and walk loops are written at each scale", len(w))
+        with Image.open(w[1]) as gif:
+            nf = getattr(gif, "n_frames", 1)
+        check(nf == 8, "the walk loop has one picture per walk frame", nf)
+        with Image.open(w[0]) as i1, Image.open(w[2]) as i2:
+            s1, s2 = i1.size, i2.size
+        check(s2[0] > 1.8 * s1[0], "the 2x sheet is twice the 1x one", (s1, s2))
+        check(len(w2) == 2 and all(p.exists() for p in w2), "a mount alone, with no reference, works")
+    try:
+        C.guard_out(ROOT / "art" / "output" / "stage")
+        check(False, "writing outside .local is refused")
+    except SystemExit:
+        check(True, "writing outside .local is refused")
+    bad = results.count(False)
+    print(f"stage selftest: {'ALL PASS' if not bad else str(bad) + ' FAILED'} ({len(results)} checks)")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    main()
