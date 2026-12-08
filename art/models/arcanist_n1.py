@@ -78,8 +78,8 @@ def pose(m, t):
         ring.append(Vector((-0.012 - 0.132 * math.cos(ang), 0.218 * math.sin(ang), 0.826)) + up)
     m.set_tube("yoke_edge", [tuple(q) for q in ring], [0.012] * 11)
     for sign, k in ((1, "l"), (-1, "r")):
-        root = Vector((-0.010, 0.150 * sign, 0.860)) + up
-        tip = Vector((-0.030, 0.315 * sign, 0.935)) + up
+        root = Vector((-0.010, 0.150 * sign, 0.846)) + up
+        tip = Vector((-0.050, 0.305 * sign, 0.868)) + up          # out, not up: a raised point stood behind the head facing east (the lead)
         m.put_segment(f"point_{k}", root, tip, 0.088, 0.016)
         m.objects[f"ptip_{k}"].location = tip
         m.set_tube(f"pedge_{k}", [tuple(root + Vector((0.050, 0.030 * sign, -0.030))), tuple(root.lerp(tip, 0.55) + Vector((0.040, 0, -0.020))),

@@ -32,7 +32,7 @@ def cap(c, x0, x1, y0, rows=2):
 
 def stone(c, x, y):
     """The ember stone, 3 by 3 with a hot middle, held between two gilt prongs; (x, y) is its middle."""
-    for dx, dy, t in ((0, -1, 5), (-1, 0, 3), (0, 0, 7), (1, 0, 4), (0, 1, 2), (-1, -1, 4), (1, -1, 3), (-1, 1, 1), (1, 1, 1)):
+    for dx, dy, t in ((0, -1, 7), (-1, 0, 6), (0, 0, 7), (1, 0, 6), (0, 1, 5), (-1, -1, 6), (1, -1, 5), (-1, 1, 3), (1, 1, 3)):
         c.put(x + dx, y + dy, c.col("emberstone", t))
     c.dots("gilt", 6, [(x - 2, y + 1), (x + 2, y + 1), (x - 2, y), (x + 2, y)])     # the prongs
 
@@ -86,13 +86,22 @@ def north():
     return c
 
 
+SEAT = 2          # the whole crown sits this many pixels lower than first drawn: on the hair, not on top of it
+
+
+def seated(c):
+    import numpy as np
+    c.px = np.roll(c.px, SEAT, axis=0)
+    return c
+
+
 if __name__ == "__main__":
     for d, c in (("S", south()), ("E", side(36, -1, 0)), ("N", north()), ("W", side(28, 1, 0))):
-        c.save(HERE, d)
-    boxes = {"S": (28, 29, 38, 37), "E": (26, 30, 35, 38), "N": (27, 30, 35, 40), "W": (27, 31, 33, 40)}
+        seated(c).save(HERE, d)
+    # she bobs a pixel with the step; he does not move a whole pixel (bob 0.012). Placed as the approved faces are.
     conf_p = HERE.parent / "addons.json"
     conf = json.loads(conf_p.read_text(encoding="utf-8"))
-    for base in ("arcanist", "arcanist_m"):
-        conf[f"{base}_n2"] = {"hand": "arcanist_crown", "ramps": base, "covers_head": False, "shifts": D.head_shifts(base, boxes)}
+    conf["arcanist_n2"] = {"hand": "arcanist_crown", "ramps": "arcanist", "covers_head": False, "shifts": D.anchor_shifts("arcanist", "hair")}
+    conf["arcanist_m_n2"] = {"hand": "arcanist_crown", "ramps": "arcanist_m", "covers_head": False, "shifts": D.STILL}
     conf_p.write_bytes(json.dumps(conf, indent=1).encode())
-    print("arcanist_crown: drawn; shifts", conf["arcanist_n2"]["shifts"]["S"], conf["arcanist_m_n2"]["shifts"]["S"])
+    print("drawn")
