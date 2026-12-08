@@ -1324,6 +1324,9 @@ local function sample(player)
             g_game.isAttacking() and '  fighting' or '', fps))
     end
     local potionAt = plan.fair and NightHands.potionAt(player:getVocation()) or 45
+    -- round 6 (2026-12-08): under a swarm, drink sooner (an Arcanist with 5 Dust Striders on it first reached for a
+    -- potion at 40% and was dead two seconds later)
+    if not plan.fair and nextTo >= 3 then potionAt = math.max(potionAt, 70) end
     if hp < potionAt and not plan.noPotions and now() - lastPotion > 2 then -- PvP tests of killing blows turn this off
         lastPotion = now()
         if plan.fair and bagCount(bestPotion(HEALTH_POTIONS)) == 0 then return end -- (night run) none left: nothing to drink
@@ -1701,6 +1704,12 @@ local function onText(mode, text)
     if lastPotionTried and (text:find('can only be') or text:find('only be consumed') or text:find('may drink')
             or (text:find('Sorry, not possible') and now() - lastPotionAt < 1 and bagCount(lastPotionTried) == 0)) then
         refusedPotion[lastPotionTried] = true
+        -- round 6: a refused drink costs no turn while an untried potion of that kind is left; the next one goes at once
+        for _, list in ipairs({ HEALTH_POTIONS, MANA_POTIONS }) do
+            if table.contains(list, lastPotionTried) then
+                for _, id in ipairs(list) do if not refusedPotion[id] then lastPotion = 0 end end
+            end
+        end
     end
     if text:find('You are full') then
         fullUntil, foodEaten = now() + 240, math.max(0, foodEaten - 1)

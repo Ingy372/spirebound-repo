@@ -17,6 +17,11 @@
   },
   {
    "do": "say",
+   "text": "/pilot level 52",
+   "note": "level first: at level 2 the potions weigh more than a Pilot can carry and fall on the floor"
+  },
+  {
+   "do": "say",
    "text": "/pilot give 236, 80"
   },
   {
@@ -31,10 +36,6 @@
    "do": "say",
    "text": "/pilot kit",
    "note": "the quiver of arrows (the third walk's Ranger had none)"
-  },
-  {
-   "do": "say",
-   "text": "/pilot level 52"
   },
   {
    "do": "say",

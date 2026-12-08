@@ -17,6 +17,11 @@
   },
   {
    "do": "say",
+   "text": "/pilot level 48",
+   "note": "level first: at level 2 the potions weigh more than a Pilot can carry and fall on the floor"
+  },
+  {
+   "do": "say",
    "text": "/pilot give 266, 80"
   },
   {
@@ -26,10 +31,6 @@
   {
    "do": "say",
    "text": "/pilot gear 3 2"
-  },
-  {
-   "do": "say",
-   "text": "/pilot level 48"
   },
   {
    "do": "say",
