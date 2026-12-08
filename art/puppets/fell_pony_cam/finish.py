@@ -108,8 +108,9 @@ SHAPES["neck"] = Mask().poly([(37, 35), (39, 29.5), (42.5, 25), (46.5, 21.6), (5
 SHAPES["head"] = (Mask().poly([(50.6, 21.0), (53.0, 18.6), (56.6, 18.4), (58.8, 21.0), (60.6, 25.0), (61.8, 29.4),
                                (62.0, 33.0), (60.8, 36.2), (58.0, 37.0), (55.2, 36.2), (53.4, 33.6), (51.4, 29.0)])
                    .ellipse(53.4, 26.0, 2.8, 4.6).get())
-SHAPES["near_ear"] = Mask().poly([(52.0, 20.6), (52.8, 13.2), (54.8, 19.4)]).get()      # tall, standing up
-SHAPES["far_ear"] = Mask().poly([(55.6, 19.6), (57.0, 15.4), (58.2, 19.8)]).get()       # its tip behind
+# ears a pixel taller and wider at the base (Jay, 2026-12-08: "its ears can be slightly bigger"), still pricked
+SHAPES["near_ear"] = Mask().poly([(50.8, 21.0), (52.2, 11.4), (54.0, 12.4), (56.0, 20.0)]).get()   # tall, standing up
+SHAPES["far_ear"] = Mask().poly([(54.8, 20.0), (56.8, 13.4), (58.4, 14.4), (59.8, 20.2)]).get()    # its tip behind
 SHAPES["tail"] = Mask().poly([(19.5, 34.5), (15.6, 35.4), (13.0, 39.5), (12.0, 46), (12.4, 52.5), (14.0, 57.5),
                               (17.0, 60.6), (20.2, 59.4), (19.6, 53), (19.4, 46), (20.4, 40.5), (21.6, 36.5)]).get()
 # legs: ON THE UNDERLAY'S OWN POSITIONS (the lead, after the legs fell back to plumb posts on one ground line: "put
@@ -203,20 +204,26 @@ def joints(up, lo, hoof):
 
 
 # the mane: an upright brush along the crest (breaking the top outline) and tufts falling on the near side
-CREST = [(38.6, 30.2), (40.4, 27.8), (42.2, 25.8), (44.2, 24.0), (46.2, 22.4), (48.2, 21.2)]
+# Jay, 2026-12-08: "the mane isnt comeplete and makes the horses head look a little funny": it now runs unbroken from
+# the withers over the whole crest to the poll between the ears, where the forelock falls onto the forehead, and hangs
+# down the near side of the neck, framing the head as Horse 435's mane does (ours a dark brush with pale tips)
+CREST = [(34.4, 32.8), (36.4, 31.6), (38.6, 30.2), (40.4, 27.8), (42.2, 25.8), (44.2, 24.0), (46.2, 22.4),
+         (48.2, 21.2), (50.0, 19.8), (51.6, 18.8)]
 mane = Mask()
 for i, (x, y) in enumerate(CREST):
-    h = 3.6 + (i % 2) * 1.4 + (0.8 if 1 <= i <= 4 else 0)
+    h = 3.6 + (i % 2) * 1.4 + (0.8 if 3 <= i <= 6 else 0) - (1.2 if i < 2 else 0) - (0.6 if i >= 8 else 0)
     mane.poly([(x - 1.4, y + 1.4), (x - 2.2, y - h), (x + 0.4, y - h - 0.6), (x + 1.8, y + 1.4)])
-for x, y, l in ((40.6, 30.6, 4.0), (43.4, 28.0, 4.6), (46.2, 25.6, 4.2)):   # near-side tufts down the neck
+for x, y, l in ((37.4, 32.4, 3.0), (40.6, 30.6, 4.0), (43.4, 28.0, 4.6), (46.2, 25.6, 4.2),
+                (49.0, 22.8, 3.8)):                                         # near-side tufts down the neck
     mane.poly([(x - 1.0, y), (x + 1.2, y), (x + 0.6, y + l), (x - 0.4, y + l + 0.6)])
 SHAPES["mane"] = mane.get()
-SHAPES["forelock"] = Mask().poly([(53.6, 18.8), (56.0, 18.6), (57.0, 22.0), (55.4, 22.8), (54.2, 21.0)]).get()
+SHAPES["forelock"] = Mask().poly([(52.8, 17.4), (55.0, 16.8), (56.6, 18.6), (57.4, 22.4), (56.0, 23.4),
+                                   (54.8, 21.4), (53.6, 21.8)]).get()       # falling onto the forehead
 
 ORDER = ["far_hind_upper", "far_hind_lower", "far_hind_hoof", "far_fore_upper", "far_fore_lower", "far_fore_hoof",
          "far_ear", "tail", "barrel", "near_hind_upper", "near_hind_lower", "near_hind_hoof", "neck",
          "near_fore_upper", "near_fore_lower", "near_fore_hoof", "mane", "head", "near_ear", "forelock"]
-BODY_FROZEN = ("barrel", "neck", "head", "mane", "tail", "far_ear", "near_ear", "forelock")
+BODY_FROZEN = ("barrel", "neck", "head", "tail")          # the mane, forelock and ears were redrawn on Jay's word
 SKIN = {"barrel", "neck", "head", "near_hind_upper", "near_fore_upper"}
 LINE = {"mane": HAIR_LINE, "forelock": HAIR_LINE, "tail": HAIR_LINE}
 
@@ -360,7 +367,12 @@ def draw():
         m = owner == ORDER.index(nm)
         inner = ndimage.binary_erosion(m)
         canvas[m & ~inner, :3] = COAT[MID if nm == "near_ear" else SHADE]
-        canvas[inner, :3] = EAR_IN
+        # the ear's back in coat colour (so it reads against the dark mane), the hollow a dark line down its front
+        canvas[inner, :3] = COAT[LIT if nm == "near_ear" else MID]
+        for y in set(np.nonzero(inner)[0]):
+            xs_ = np.nonzero(inner[y])[0]
+            if len(xs_) >= 2 and y >= np.nonzero(m)[0].min() + 2:
+                canvas[y, xs_.max(), :3] = EAR_IN
     # mane and forelock: dark tufts with pale tips; tail: dark with pale strands on its lit (left) side
     for nm in ("mane", "forelock", "tail"):
         m = owner == ORDER.index(nm)

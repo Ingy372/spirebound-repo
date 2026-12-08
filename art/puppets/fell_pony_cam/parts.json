@@ -94,12 +94,12 @@
   "far_ear": {
    "file": "parts/far_ear.png",
    "at": [
-    56,
-    16
+    55,
+    14
    ],
    "pivot": [
     57,
-    16
+    14
    ]
   },
   "tail": {
@@ -204,12 +204,12 @@
   "mane": {
    "file": "parts/mane.png",
    "at": [
-    36,
-    16
+    32,
+    14
    ],
    "pivot": [
-    43,
-    16
+    42,
+    14
    ]
   },
   "head": {
@@ -226,23 +226,23 @@
   "near_ear": {
    "file": "parts/near_ear.png",
    "at": [
-    52,
-    15
+    51,
+    11
    ],
    "pivot": [
     53,
-    15
+    11
    ]
   },
   "forelock": {
    "file": "parts/forelock.png",
    "at": [
-    54,
-    19
+    53,
+    17
    ],
    "pivot": [
     55,
-    19
+    17
    ]
   }
  }
