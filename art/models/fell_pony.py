@@ -34,7 +34,7 @@ PALETTE = "fell_pony"
 HEIGHT_SHEAR = 0.30
 LEAN = 14.0
 REFERENCE = "look_392.png"    # Tibia's War Horse, the closest mount (size and walk only; never shipped)
-SIZE = 2.38
+SIZE = 2.32
 GROUND_STRETCH = 0.50
 AUTO_PLACE = (1, 1)
 # South is east turned about the diagonal and north is west, as in every Tibia sprite (QUADRUPED_RULES "How Tibia
@@ -73,8 +73,8 @@ SPEC = Q.spec(
     hip=(-0.104, 0.262), hip_r=(0.106, 0.094, 0.098),               # a round croup
     chest=(0.092, 0.268), chest_r=(0.112, 0.096, 0.104),            # the chest at the front end of the barrel
     belly_r=(0.170, 0.094, 0.094), belly_drop=0.018,                # the barrel, about twice as long as deep
-    head=(0.240, 0.514), head_r=(0.096, 0.070, 0.084),              # up over the front legs on a steep neck
-    snout_tip=(0.384, 0.398), snout_r=(0.064, 0.058), snout_blunt=False,   # the face angled down, as a horse's
+    head=(0.250, 0.488), head_r=(0.096, 0.070, 0.084),              # up over the front legs on a steep neck
+    snout_tip=(0.392, 0.372), snout_r=(0.064, 0.058), snout_blunt=False,   # the face angled down, as a horse's
     nose_r=(0.016, 0.040, 0.018),
     eye=(0.040, 0.052, 0.024), eye_r=0.012,
     ear_root=(-0.040, 0.034, 0.048), ear_tip=(-0.040, 0.040, 0.112), ear_r=0.017,   # pricked straight up
@@ -82,7 +82,7 @@ SPEC = Q.spec(
     front_y=0.066, hind_y=0.066, front_feet_y=0.090, hind_feet_y=0.090,
     upper=0.108, lower=0.100, leg_r=0.035, paw_r=(0.031, 0.027, 0.018),
     shoulder_r=(0.050, 0.030, 0.070), haunch_r=(0.060, 0.032, 0.076),
-    stride=0.092, lift=0.056, stance=0.58, bob=0.024, nod=0.016,    # Tibia's horse: front feet travel ~20 px, the body bobs ~4 px
+    stride=0.112, lift=0.066, stance=0.56, bob=0.040, nod=0.020, hoofed=True,    # Tibia's horse: front feet travel ~20 px, the body bobs ~4 px
     tail_len=0.240, tail_r=(0.032, 0.038), tail_raise=0.22, tail_curl=0.02, tail_split=0.25,   # full, to the ground
 )
 FAR_E = "l"        # which eye is on the far side facing east

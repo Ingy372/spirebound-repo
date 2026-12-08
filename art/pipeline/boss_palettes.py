@@ -349,7 +349,7 @@ def _pony(coat, belly, points, mane, stripe):
 
 
 MOUNTS = {
-    "fell_pony": _pony(((34, 24, 12), (232, 200, 140), (156, 120, 68)),             # dun: sand with black points
+    "fell_pony": _pony(((38, 22, 8), (244, 202, 128), (172, 118, 54)),             # dun: sand with black points
                        ((70, 60, 44), (252, 242, 214), (210, 194, 160)),
                        ((12, 10, 9), (110, 98, 86), (44, 38, 32)),
                        ((8, 7, 6), (80, 70, 58), (32, 27, 23)),

@@ -47,6 +47,9 @@ DEFAULTS = {
     # leg timing: None = the diagonal trot in LEG_PHASE; a creature may pass its own {"fl", "fr", "hl", "hr"} (0..1),
     # e.g. a gallop where the two front feet land close together, then the two hind feet (the Horn Brute's charge)
     "phase": None,
+    # hoofed legs: a horse's (or bull's) foreleg knee bends FORWARD and its hind hock points BACKWARD, the reverse of
+    # a dog's or cat's elbow and knee (the default). Measured on Tibia's Horse 435 walk (QUADRUPED_RULES).
+    "hoofed": False,
     # tail: length, thickness at root and tip, how far it is raised (0 = hangs, 1 = straight back, 2 = upright)
     "tail_len": 0.22, "tail_r": (0.026, 0.012), "tail_raise": 0.6, "tail_curl": 0.07, "tail_split": 0.7,
 }
@@ -137,7 +140,10 @@ def _leg(m, s, leg, top, foot, front):
     d.normalize()
     side = Vector((0, 0, 1)).cross(d) if abs(d.z) < 0.99 else Vector((0, 1, 0))
     bend = d.cross(side).normalized()
-    if bend.x * (-1 if front else 1) < 0:            # front elbows point back, hind knees point forward
+    back = -1 if front else 1                        # paws: front elbows point back, hind knees point forward
+    if s.get("hoofed"):
+        back = -back                                 # hooves: the front knee forward, the hind hock backward
+    if bend.x * back < 0:
         bend = -bend
     a = (s["upper"] ** 2 + dist ** 2 - s["lower"] ** 2) / (2 * dist)
     h = math.sqrt(max(s["upper"] ** 2 - a ** 2, 0.0))

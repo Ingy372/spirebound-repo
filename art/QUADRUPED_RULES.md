@@ -176,3 +176,14 @@ the body bobs about 4 px (outline height 46-50). Ours: `stride` about 0.09, `lif
 **4. Our Fell Pony to this construction:** `art/models/fell_pony.py` round 4 (east 47 x 46, 13 rows of daylight, hind
 feet 0.26-0.36 and front 0.77-0.91 of the width; DIAGONAL_VIEWS).
 
+**5. Hoofed legs and riders (2026-12-08, with the construction study and the mount stage).**
+- A horse's foreleg knee bends forward and folds the cannon back when it lifts; its hock points backward. The
+  four-legged walk's default bends paws the other way (a dog's elbow and knee), which is what Jay saw as legs "bent in
+  awkward angles". Set `hoofed=True` in `quadruped.spec` for every hoofed animal (the Fell Pony, the Aurochs).
+- Tibia's horse walk bobs about 4 px and its hind feet travel about 34% of the body length; check with
+  `python art/workbench/construct.py compare ours:<name> tibia:435 tibia:392`.
+- A mount needs a rider's seat: put it on the stage (`python art/workbench/stage.py show --mount ours:<name>_tacked
+  --rider tibia:128 --ref-mount tibia:392`) and find the shift that lands the seat on the saddle cloth. The Fell Pony
+  needs `--mount-shift -5 -5` (equal in x and y, so the same shift is right facing every way); set it as the look's
+  displacement when it is installed, never by moving the sprite.
+
