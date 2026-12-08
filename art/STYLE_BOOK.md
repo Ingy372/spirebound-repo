@@ -7,7 +7,7 @@ an approved piece can be placed on another figure with `python art/workbench/ben
 Only what Jay approved goes here; the pipeline never invents and stamps a piece by itself. When a lesson becomes
 automatic (moved into the model, the pixel cleanup or the lint), its entry says where it went.
 
-First entry: `vanguard_head` (2026-12-07), the Vanguard's head built the way Tibia builds a face. It is at the end of this file with the exact pattern; rules H1 to H10 above it are now approved rules. The older sections in between (F, G) are kept as history: where they disagree with H1 to H10 or the approved pattern, the pattern wins.
+Entries: `vanguard_head` (2026-12-07), the Vanguard's head built the way Tibia builds a face, and `class_heads` (2026-12-08), the same face on every other class look. They are at the end of this file, the first with the exact pattern; rules H1 to H10 above it are now approved rules. The older sections in between (F, G) are kept as history: where they disagree with H1 to H10 or the approved pattern, the pattern wins.
 
 ## Pending Jay's choice (draft rules, not yet approved)
 
@@ -248,3 +248,38 @@ Facing east (standing frame, x 28 to 40, rows 30 to 42):
 - P9. **Stored as touch-ups** (`art/touchups/vanguard.json`, edits 55 to 90, one per frame, anchored to the hair), on
   top of the model's render; nothing below the chin line was changed except where the wider cap covers the collar.
   The top left corner pixel of the cap is light on the figure's edge on purpose (the lint calls it a gap).
+
+## class_heads (2026-12-08: ranger, ranger_f, arcanist, arcanist_m, mystic, mystic_m, vanguard_f)
+
+- Kind: lesson (not a placeable piece: each look's head is its own hand-made piece)
+- Rule: every class look carries the approved Vanguard face (pattern P1, P2, P5, P6), and its own hair, hood, band or beard is drawn round that face; headgear frames the face, it never hides it.
+- Jay (2026-12-08, on the sheets of all four classes with their second looks): "everything in approval is approved except for the outfit addons for the 4 vocational classes."
+- Pictures: `art/stylebook/class_heads/` (before on top, after below, facing south and east for each look, 6x and game size)
+- Stored as touch-ups, one edit per frame, facing south and east (the female Vanguard in all four directions):
+  `ranger` 55 to 72 and `ranger_f` 1 to 18 (anchored to the hood), `arcanist` 51 to 68, `arcanist_m` 1 to 18,
+  `mystic` 43 to 60, `mystic_m` 1 to 18, `vanguard_f` 1 to 36 (anchored to the hair).
+
+What is the same on every look (south): the face is five rows, 4 skin pixels, 6, the eye row, 6, a 3-pixel chin; eyes
+are two outline dots three skin pixels apart; mid skin tone 5, the ridge tone 6, the edges tone 3; a dark chin line.
+East: the face is the front strip, both eye dots in one column four rows apart, lightest skin between them.
+
+What each look does round it (rules C1 to C8):
+
+- C1. **A hood frames the face (Ranger).** The hood comes down both sides of the face as two columns (dark outside,
+  one tone lighter inside), and a fringe of hair one row deep shows under the rim, so the brow is hair, not shadow.
+  The hood's outer outline is not changed. Female Ranger: the same, fringe in her red, her braids kept.
+- C2. **Dark hair cannot set off the left eye dot (Arcanist).** Where the hair is too dark for P2's light pixel beside
+  the left dot, a cheek pixel (skin tone 3) goes there instead, and the dot still has skin under it.
+- C3. **A band or wreath moves up, the face does not shrink (Mystic).** The leaf band was one row too low for a
+  five-row face; the band moved up one row. Headgear gives way to the face, never the other way round.
+- C4. **A beard is drawn over the last face rows (male Arcanist and Mystic):** a moustache row under the eye row and
+  the beard over the chin rows, in the hair's own tones; the eye row and the row above it stay as in P1.
+- C5. **Second looks keep what makes them theirs:** the female Vanguard has the approved cap in her auburn with one
+  side lock by the right cheek and her braid behind; nothing else of a look's hair or headgear is redesigned.
+- C6. **Old skin left above a narrower face** is recoloured to the hair or hood beside it, never left as a pale patch.
+- C7. **Facing west and north** are untouched on the Ranger, Arcanist and Mystic (hood and hair views); the female
+  Vanguard's are the narrowed cap from behind, with her outline closed by hand where the narrower cap opened it.
+- C8. **Walking:** as P8, the head is one piece moved by whole pixels with each frame's bob.
+
+Not yet matched to these heads: the eight looks' addon overlays, which were cut for the old heads (new addons are
+being designed, brief `docs/superpowers/specs/2026-12-08-class-addons-redesign.md`).

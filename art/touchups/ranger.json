@@ -1,6 +1,6 @@
 {
  "sprite": "ranger",
- "next_id": 55,
+ "next_id": 73,
  "extra": [
   {
    "rgb": [
@@ -4835,6 +4835,6888 @@
       "1e1411 4d381b 261612 e9bb9b",
       "1e1411 4d381b 261612 d8a282",
       "- 1e1411 542c22 af7154"
+     ]
+    }
+   }
+  },
+  {
+   "id": 55,
+   "date": "2026-12-08",
+   "note": "Head built the way Tibia builds a face (style book H1-H10, P1-P9), approved by Jay 2026-12-08 ('everything in approval is approved except for the outfit addons'): face, eyes and the hair, hood or band round it redrawn by hand as one piece on this look; outline may change by a pixel beside the face (outline meant)",
+   "anchor": "hood",
+   "frames": [
+    "E_0"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 10,
+     "y": 2,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 2,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 3,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 3,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 3,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 3,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 3,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 4,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 4,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 4,
+     "c": "hair:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 4,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 4,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 4,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 5,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 5,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 5,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 5,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 5,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 6,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 6,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 6,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 6,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 6,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 6,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 15,
+     "y": 6,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 7,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 7,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 7,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 7,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 7,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 7,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 15,
+     "y": 7,
+     "c": "nose:2"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 8,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 8,
+     "c": "hair:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 8,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 8,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 8,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 9,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 9,
+     "c": "hair:2"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 9,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 9,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 15,
+     "y": 9,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 10,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 10,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 10,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 15,
+     "y": 10,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 11,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 11,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 11,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 11,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 12,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "E_0": {
+     "dx": 8,
+     "dy": 1,
+     "w": 9,
+     "h": 13,
+     "rows": [
+      "174023 0d2715 1e1411 1e1411 1e1411 1e1411 1e1411 - -",
+      "174023 0d2715 af7154 846536 1e1411 1e1411 122810 1e1411 -",
+      "174023 c78969 c78969 ad8e55 1e1411 af7154 1e1411 1e1411 -",
+      "22502c d8a282 c2a364 ad8e55 6f5127 c78969 af7154 081a0e 1e1411",
+      "22502c d8a282 af7154 c2a364 6f5127 c78969 c78969 1e1411 1e1411",
+      "326437 d8a282 af7154 d7b773 6f5127 c78969 d8a282 af7154 1e1411",
+      "326437 d8a282 af7154 d7b773 5a3c18 c78969 382215 d8a282 1e1411",
+      "326437 326437 915a43 af7154 af7154 c78969 af7154 c78969 1e1411",
+      "326437 326437 174023 915a43 af7154 c78969 c78969 af7154 1e1411",
+      "22502c 12331c 12331c 915a43 af7154 af7154 af7154 915a43 1e1411",
+      "12331c 12331c 0d2715 915a43 915a43 915a43 915a43 174023 081a0e",
+      "0d2715 0d2715 0d2715 1e1411 542c22 1e1411 326437 174023 081a0e",
+      "1e1411 528c4e 528c4e 427843 427843 326437 326437 081a0e 081a0e"
+     ]
+    }
+   }
+  },
+  {
+   "id": 56,
+   "date": "2026-12-08",
+   "note": "Head built the way Tibia builds a face (style book H1-H10, P1-P9), approved by Jay 2026-12-08 ('everything in approval is approved except for the outfit addons'): face, eyes and the hair, hood or band round it redrawn by hand as one piece on this look; outline may change by a pixel beside the face (outline meant)",
+   "anchor": "hood",
+   "frames": [
+    "E_1"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 9,
+     "y": 2,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 2,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 2,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 2,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 3,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 3,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 3,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 3,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 3,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 4,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 4,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 4,
+     "c": "hair:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 4,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 4,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 4,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 5,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 5,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 5,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 5,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 5,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 6,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 6,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 6,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 6,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 6,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 6,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 7,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 7,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 7,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 7,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 7,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 7,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 15,
+     "y": 7,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 8,
+     "c": "hair:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 8,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 8,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 8,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 9,
+     "c": "hair:2"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 9,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 9,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 9,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 15,
+     "y": 9,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 10,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 10,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 10,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 10,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 10,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 10,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 16,
+     "y": 10,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 11,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 11,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 11,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 11,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 12,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 1,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "E_1": {
+     "dx": 8,
+     "dy": 0,
+     "w": 10,
+     "h": 14,
+     "rows": [
+      "081a0e 1e1411 - - - - - - - -",
+      "174023 0d2715 5a3c18 1e1411 1e1411 1e1411 1e1411 - - -",
+      "174023 af7154 ad8e55 6f5127 af7154 1e1411 1e1411 1e1411 - -",
+      "174023 c78969 c2a364 997a45 c78969 af7154 0d2715 1e1411 - -",
+      "22502c c78969 c2a364 997a45 af7154 c78969 af7154 0d2715 1e1411 1e1411",
+      "22502c d8a282 d7b773 ad8e55 af7154 c78969 c78969 1e1411 1e1411 4e7c33",
+      "22502c d8a282 d7b773 ad8e55 af7154 c78969 d8a282 1e1411 1e1411 4e7c33",
+      "22502c d8a282 d7b773 997a45 af7154 c78969 382215 af7154 1e1411 1e1411",
+      "22502c 22502c 915a43 af7154 c78969 c78969 af7154 c78969 1e1411 1e1411",
+      "22502c 22502c 915a43 af7154 c78969 c78969 af7154 915a43 1e1411 1e1411",
+      "0d2715 0d2715 0d2715 915a43 af7154 af7154 915a43 1e1411 081a0e 1e1411",
+      "0d2715 0d2715 0d2715 915a43 915a43 915a43 22502c 12331c 081a0e 1e1411",
+      "22502c 22502c 427843 1e1411 1e1411 326437 22502c 081a0e 081a0e 1e1411",
+      "427843 528c4e 427843 528c4e 528c4e 326437 174023 081a0e 1e1411 203d18"
+     ]
+    }
+   }
+  },
+  {
+   "id": 57,
+   "date": "2026-12-08",
+   "note": "Head built the way Tibia builds a face (style book H1-H10, P1-P9), approved by Jay 2026-12-08 ('everything in approval is approved except for the outfit addons'): face, eyes and the hair, hood or band round it redrawn by hand as one piece on this look; outline may change by a pixel beside the face (outline meant)",
+   "anchor": "hood",
+   "frames": [
+    "E_2"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 9,
+     "y": 2,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 2,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 2,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 3,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 3,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 3,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 3,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 3,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 4,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 4,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 4,
+     "c": "hair:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 4,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 4,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 4,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 5,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 5,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 5,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 5,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 5,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 6,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 6,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 6,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 6,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 6,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 6,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 7,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 7,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 7,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 7,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 7,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 7,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 15,
+     "y": 7,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 8,
+     "c": "hair:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 8,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 8,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 8,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 9,
+     "c": "hair:2"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 9,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 9,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 9,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 15,
+     "y": 9,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 10,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 10,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 10,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 10,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 10,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 15,
+     "y": 10,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 11,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 11,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 11,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 11,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 11,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 12,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 1,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "E_2": {
+     "dx": 8,
+     "dy": 0,
+     "w": 9,
+     "h": 14,
+     "rows": [
+      "081a0e 1e1411 - - - - - - aaa496",
+      "174023 0d2715 5a3c18 1e1411 1e1411 1e1411 - - -",
+      "174023 af7154 ad8e55 846536 1e1411 1e1411 1e1411 - -",
+      "174023 c78969 c2a364 997a45 1e1411 af7154 0d2715 1e1411 -",
+      "22502c c78969 c2a364 ad8e55 5a3c18 c78969 af7154 0d2715 1e1411",
+      "22502c d8a282 d7b773 ad8e55 5a3c18 c78969 c78969 1e1411 1e1411",
+      "22502c d8a282 eccc82 c2a364 5a3c18 c78969 d8a282 1e1411 1e1411",
+      "22502c d8a282 eccc82 c2a364 af7154 c78969 382215 af7154 1e1411",
+      "22502c 22502c 915a43 af7154 c78969 c78969 af7154 c78969 1e1411",
+      "22502c 22502c 915a43 af7154 c78969 c78969 c78969 af7154 1e1411",
+      "22502c 0d2715 0d2715 915a43 af7154 af7154 af7154 915a43 1e1411",
+      "12331c 12331c 12331c 915a43 915a43 915a43 915a43 12331c 081a0e",
+      "12331c 12331c 12331c 1e1411 1e1411 326437 326437 12331c 081a0e",
+      "1e1411 528c4e 528c4e 528c4e 326437 326437 326437 0d2715 1e1411"
+     ]
+    }
+   }
+  },
+  {
+   "id": 58,
+   "date": "2026-12-08",
+   "note": "Head built the way Tibia builds a face (style book H1-H10, P1-P9), approved by Jay 2026-12-08 ('everything in approval is approved except for the outfit addons'): face, eyes and the hair, hood or band round it redrawn by hand as one piece on this look; outline may change by a pixel beside the face (outline meant)",
+   "anchor": "hood",
+   "frames": [
+    "E_3"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 10,
+     "y": 2,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 2,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 3,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 3,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 3,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 3,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 3,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 4,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 4,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 4,
+     "c": "hair:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 4,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 4,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 4,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 5,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 5,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 5,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 5,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 5,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 6,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 6,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 6,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 6,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 6,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 6,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 15,
+     "y": 6,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 7,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 7,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 7,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 7,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 7,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 7,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 15,
+     "y": 7,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 8,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 8,
+     "c": "hair:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 8,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 8,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 8,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 9,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 9,
+     "c": "hair:2"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 9,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 9,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 15,
+     "y": 9,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 10,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 10,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 10,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 15,
+     "y": 10,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 11,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 11,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 11,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 11,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 12,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "E_3": {
+     "dx": 8,
+     "dy": 1,
+     "w": 9,
+     "h": 13,
+     "rows": [
+      "174023 0d2715 1e1411 1e1411 1e1411 1e1411 - - -",
+      "174023 0d2715 af7154 846536 1e1411 1e1411 1e1411 - -",
+      "174023 c78969 c78969 ad8e55 1e1411 af7154 1e1411 1e1411 -",
+      "22502c d8a282 c2a364 ad8e55 6f5127 c78969 af7154 081a0e 1e1411",
+      "22502c d8a282 af7154 c2a364 6f5127 c78969 c78969 1e1411 1e1411",
+      "326437 d8a282 af7154 d7b773 6f5127 c78969 d8a282 af7154 1e1411",
+      "326437 d8a282 af7154 d7b773 5a3c18 c78969 382215 d8a282 1e1411",
+      "326437 326437 915a43 af7154 af7154 c78969 af7154 c78969 1e1411",
+      "326437 326437 174023 915a43 af7154 c78969 c78969 af7154 1e1411",
+      "22502c 12331c 12331c 915a43 af7154 af7154 af7154 915a43 1e1411",
+      "12331c 12331c 0d2715 915a43 915a43 915a43 915a43 174023 081a0e",
+      "0d2715 0d2715 0d2715 1e1411 542c22 1e1411 326437 174023 081a0e",
+      "1e1411 528c4e 528c4e 427843 427843 326437 326437 081a0e 081a0e"
+     ]
+    }
+   }
+  },
+  {
+   "id": 59,
+   "date": "2026-12-08",
+   "note": "Head built the way Tibia builds a face (style book H1-H10, P1-P9), approved by Jay 2026-12-08 ('everything in approval is approved except for the outfit addons'): face, eyes and the hair, hood or band round it redrawn by hand as one piece on this look; outline may change by a pixel beside the face (outline meant)",
+   "anchor": "hood",
+   "frames": [
+    "E_4"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 9,
+     "y": 2,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 2,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 2,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 3,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 3,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 3,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 3,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 3,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 4,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 4,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 4,
+     "c": "hair:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 4,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 4,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 4,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 5,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 5,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 5,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 5,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 5,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 6,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 6,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 6,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 6,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 6,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 6,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 7,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 7,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 7,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 7,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 7,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 7,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 15,
+     "y": 7,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 8,
+     "c": "hair:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 8,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 8,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 8,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 9,
+     "c": "hair:2"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 9,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 9,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 9,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 15,
+     "y": 9,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 10,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 10,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 10,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 10,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 10,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 15,
+     "y": 10,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 11,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 11,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 11,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 11,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 11,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 12,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 1,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "E_4": {
+     "dx": 8,
+     "dy": 0,
+     "w": 9,
+     "h": 14,
+     "rows": [
+      "081a0e 1e1411 - - - - - - aaa496",
+      "174023 0d2715 5a3c18 1e1411 1e1411 1e1411 - - -",
+      "174023 af7154 ad8e55 846536 1e1411 1e1411 1e1411 - -",
+      "174023 c78969 c2a364 997a45 1e1411 af7154 0d2715 1e1411 -",
+      "22502c c78969 c2a364 ad8e55 5a3c18 c78969 af7154 0d2715 1e1411",
+      "22502c d8a282 d7b773 ad8e55 5a3c18 c78969 c78969 1e1411 1e1411",
+      "22502c d8a282 eccc82 c2a364 5a3c18 c78969 d8a282 1e1411 1e1411",
+      "22502c d8a282 eccc82 c2a364 af7154 c78969 382215 af7154 1e1411",
+      "22502c 22502c 915a43 af7154 c78969 c78969 af7154 c78969 1e1411",
+      "22502c 22502c 915a43 af7154 c78969 c78969 c78969 af7154 1e1411",
+      "22502c 0d2715 0d2715 915a43 af7154 af7154 af7154 915a43 1e1411",
+      "12331c 12331c 12331c 915a43 915a43 915a43 915a43 12331c 081a0e",
+      "12331c 12331c 12331c 1e1411 1e1411 326437 326437 12331c 081a0e",
+      "1e1411 528c4e 528c4e 528c4e 326437 326437 326437 0d2715 1e1411"
+     ]
+    }
+   }
+  },
+  {
+   "id": 60,
+   "date": "2026-12-08",
+   "note": "Head built the way Tibia builds a face (style book H1-H10, P1-P9), approved by Jay 2026-12-08 ('everything in approval is approved except for the outfit addons'): face, eyes and the hair, hood or band round it redrawn by hand as one piece on this look; outline may change by a pixel beside the face (outline meant)",
+   "anchor": "hood",
+   "frames": [
+    "E_5"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 9,
+     "y": 2,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 2,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 2,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 2,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 3,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 3,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 3,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 3,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 3,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 4,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 4,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 4,
+     "c": "hair:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 4,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 4,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 4,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 5,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 5,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 5,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 5,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 5,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 6,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 6,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 6,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 6,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 6,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 6,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 7,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 7,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 7,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 7,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 7,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 7,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 15,
+     "y": 7,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 8,
+     "c": "hair:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 8,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 8,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 8,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 9,
+     "c": "hair:2"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 9,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 9,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 9,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 15,
+     "y": 9,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 10,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 10,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 10,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 10,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 10,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 10,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 16,
+     "y": 10,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 11,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 11,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 11,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 11,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 12,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 1,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "E_5": {
+     "dx": 8,
+     "dy": 0,
+     "w": 10,
+     "h": 14,
+     "rows": [
+      "081a0e 1e1411 - - - - - - - -",
+      "174023 0d2715 5a3c18 1e1411 1e1411 1e1411 1e1411 - - -",
+      "174023 af7154 ad8e55 6f5127 af7154 1e1411 1e1411 1e1411 - -",
+      "174023 c78969 c2a364 997a45 c78969 af7154 0d2715 1e1411 - -",
+      "22502c c78969 c2a364 997a45 af7154 c78969 af7154 0d2715 1e1411 1e1411",
+      "22502c d8a282 d7b773 ad8e55 af7154 c78969 c78969 1e1411 1e1411 4e7c33",
+      "22502c d8a282 d7b773 ad8e55 af7154 c78969 d8a282 1e1411 1e1411 4e7c33",
+      "22502c d8a282 d7b773 997a45 af7154 c78969 382215 af7154 1e1411 1e1411",
+      "22502c 22502c 915a43 af7154 c78969 c78969 af7154 c78969 1e1411 1e1411",
+      "22502c 22502c 915a43 af7154 c78969 c78969 af7154 915a43 1e1411 1e1411",
+      "0d2715 0d2715 0d2715 915a43 af7154 af7154 915a43 1e1411 081a0e 1e1411",
+      "0d2715 0d2715 0d2715 915a43 915a43 915a43 22502c 12331c 081a0e 1e1411",
+      "22502c 22502c 427843 1e1411 1e1411 326437 22502c 081a0e 081a0e 1e1411",
+      "427843 528c4e 427843 528c4e 528c4e 326437 174023 081a0e 1e1411 203d18"
+     ]
+    }
+   }
+  },
+  {
+   "id": 61,
+   "date": "2026-12-08",
+   "note": "Head built the way Tibia builds a face (style book H1-H10, P1-P9), approved by Jay 2026-12-08 ('everything in approval is approved except for the outfit addons'): face, eyes and the hair, hood or band round it redrawn by hand as one piece on this look; outline may change by a pixel beside the face (outline meant)",
+   "anchor": "hood",
+   "frames": [
+    "E_6"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 9,
+     "y": 2,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 2,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 2,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 3,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 3,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 3,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 3,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 3,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 4,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 4,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 4,
+     "c": "hair:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 4,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 4,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 4,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 5,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 5,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 5,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 5,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 5,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 6,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 6,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 6,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 6,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 6,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 6,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 7,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 7,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 7,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 7,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 7,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 7,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 15,
+     "y": 7,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 8,
+     "c": "hair:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 8,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 8,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 8,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 9,
+     "c": "hair:2"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 9,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 9,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 9,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 15,
+     "y": 9,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 10,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 10,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 10,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 10,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 10,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 15,
+     "y": 10,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 11,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 11,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 11,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 11,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 11,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 12,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 1,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "E_6": {
+     "dx": 8,
+     "dy": 0,
+     "w": 9,
+     "h": 14,
+     "rows": [
+      "081a0e 1e1411 - - - - - - -",
+      "174023 0d2715 5a3c18 1e1411 1e1411 1e1411 1e1411 - -",
+      "174023 af7154 ad8e55 846536 1e1411 203d18 122810 1e1411 -",
+      "174023 c78969 c2a364 997a45 1e1411 af7154 0d2715 1e1411 1e1411",
+      "22502c c78969 c2a364 ad8e55 5a3c18 c78969 af7154 0d2715 1e1411",
+      "22502c d8a282 d7b773 ad8e55 5a3c18 c78969 c78969 1e1411 1e1411",
+      "22502c d8a282 eccc82 c2a364 5a3c18 c78969 d8a282 1e1411 1e1411",
+      "22502c d8a282 eccc82 c2a364 af7154 c78969 382215 af7154 1e1411",
+      "22502c 22502c 915a43 af7154 c78969 c78969 af7154 c78969 1e1411",
+      "22502c 22502c 915a43 af7154 c78969 c78969 c78969 af7154 1e1411",
+      "22502c 0d2715 0d2715 915a43 af7154 af7154 af7154 915a43 1e1411",
+      "12331c 12331c 12331c 915a43 915a43 915a43 915a43 12331c 081a0e",
+      "12331c 12331c 12331c 1e1411 1e1411 326437 326437 12331c 081a0e",
+      "1e1411 528c4e 528c4e 528c4e 326437 326437 326437 0d2715 1e1411"
+     ]
+    }
+   }
+  },
+  {
+   "id": 62,
+   "date": "2026-12-08",
+   "note": "Head built the way Tibia builds a face (style book H1-H10, P1-P9), approved by Jay 2026-12-08 ('everything in approval is approved except for the outfit addons'): face, eyes and the hair, hood or band round it redrawn by hand as one piece on this look; outline may change by a pixel beside the face (outline meant)",
+   "anchor": "hood",
+   "frames": [
+    "E_7"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 10,
+     "y": 2,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 2,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 3,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 3,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 3,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 3,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 3,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 4,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 4,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 4,
+     "c": "hair:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 4,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 4,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 4,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 5,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 5,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 5,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 5,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 5,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 6,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 6,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 6,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 6,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 6,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 6,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 15,
+     "y": 6,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 7,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 7,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 7,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 7,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 7,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 7,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 15,
+     "y": 7,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 8,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 8,
+     "c": "hair:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 8,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 8,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 8,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 9,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 9,
+     "c": "hair:2"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 9,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 9,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 15,
+     "y": 9,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 10,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 10,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 10,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 15,
+     "y": 10,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 11,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 11,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 11,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 11,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 12,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "E_7": {
+     "dx": 8,
+     "dy": 1,
+     "w": 9,
+     "h": 13,
+     "rows": [
+      "174023 0d2715 1e1411 1e1411 1e1411 1e1411 1e1411 - -",
+      "174023 0d2715 af7154 846536 1e1411 1e1411 122810 1e1411 -",
+      "174023 c78969 c78969 ad8e55 1e1411 af7154 1e1411 1e1411 1e1411",
+      "22502c d8a282 c2a364 ad8e55 6f5127 c78969 af7154 081a0e 1e1411",
+      "22502c d8a282 af7154 c2a364 6f5127 c78969 c78969 1e1411 1e1411",
+      "326437 d8a282 af7154 d7b773 6f5127 c78969 d8a282 af7154 1e1411",
+      "326437 d8a282 af7154 d7b773 5a3c18 c78969 382215 d8a282 1e1411",
+      "326437 326437 915a43 af7154 af7154 c78969 af7154 c78969 1e1411",
+      "326437 326437 174023 915a43 af7154 c78969 c78969 af7154 1e1411",
+      "22502c 12331c 12331c 915a43 af7154 af7154 af7154 915a43 1e1411",
+      "12331c 12331c 0d2715 915a43 915a43 915a43 915a43 174023 081a0e",
+      "0d2715 0d2715 0d2715 1e1411 542c22 1e1411 326437 174023 081a0e",
+      "1e1411 528c4e 528c4e 427843 427843 326437 326437 081a0e 081a0e"
+     ]
+    }
+   }
+  },
+  {
+   "id": 63,
+   "date": "2026-12-08",
+   "note": "Head built the way Tibia builds a face (style book H1-H10, P1-P9), approved by Jay 2026-12-08 ('everything in approval is approved except for the outfit addons'): face, eyes and the hair, hood or band round it redrawn by hand as one piece on this look; outline may change by a pixel beside the face (outline meant)",
+   "anchor": "hood",
+   "frames": [
+    "E_8"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 9,
+     "y": 2,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 2,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 2,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 3,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 3,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 3,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 3,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 3,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 4,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 4,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 4,
+     "c": "hair:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 4,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 4,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 4,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 5,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 5,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 5,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 5,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 5,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 5,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 6,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 6,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 6,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 6,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 6,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 6,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 7,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 7,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 7,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 7,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 7,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 7,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 15,
+     "y": 7,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 8,
+     "c": "hair:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 8,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 8,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 8,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 9,
+     "c": "hair:2"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 9,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 9,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 9,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 15,
+     "y": 9,
+     "c": "skin:4"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 10,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 10,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 10,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 10,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 10,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 15,
+     "y": 10,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 11,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 11,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 11,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 11,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 14,
+     "y": 11,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 13,
+     "y": 12,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 1,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "E_8": {
+     "dx": 8,
+     "dy": 0,
+     "w": 9,
+     "h": 14,
+     "rows": [
+      "081a0e 1e1411 - - - - - - -",
+      "174023 0d2715 5a3c18 1e1411 1e1411 1e1411 1e1411 - -",
+      "174023 af7154 ad8e55 846536 1e1411 203d18 122810 1e1411 -",
+      "174023 c78969 c2a364 997a45 1e1411 af7154 0d2715 1e1411 1e1411",
+      "22502c c78969 c2a364 ad8e55 5a3c18 c78969 af7154 0d2715 1e1411",
+      "22502c d8a282 d7b773 ad8e55 5a3c18 c78969 c78969 1e1411 1e1411",
+      "22502c d8a282 eccc82 c2a364 5a3c18 c78969 d8a282 1e1411 1e1411",
+      "22502c d8a282 eccc82 c2a364 af7154 c78969 382215 af7154 1e1411",
+      "22502c 22502c 915a43 af7154 c78969 c78969 af7154 c78969 1e1411",
+      "22502c 22502c 915a43 af7154 c78969 c78969 c78969 af7154 1e1411",
+      "22502c 0d2715 0d2715 915a43 af7154 af7154 af7154 915a43 1e1411",
+      "12331c 12331c 12331c 915a43 915a43 915a43 915a43 12331c 081a0e",
+      "12331c 12331c 12331c 1e1411 1e1411 326437 326437 12331c 081a0e",
+      "1e1411 528c4e 528c4e 528c4e 326437 326437 326437 0d2715 1e1411"
+     ]
+    }
+   }
+  },
+  {
+   "id": 64,
+   "date": "2026-12-08",
+   "note": "Head built the way Tibia builds a face (style book H1-H10, P1-P9), approved by Jay 2026-12-08 ('everything in approval is approved except for the outfit addons'): face, eyes and the hair, hood or band round it redrawn by hand as one piece on this look; outline may change by a pixel beside the face (outline meant)",
+   "anchor": "hood",
+   "frames": [
+    "S_0"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 2,
+     "y": 9,
+     "c": "hood:6"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 9,
+     "c": "hood:5"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 9,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 10,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 10,
+     "c": "hood:6"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 10,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 10,
+     "c": "hair:2"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 10,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 10,
+     "c": "hair:6"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 10,
+     "c": "hair:5"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 10,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 10,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 10,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 11,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 11,
+     "c": "hood:6"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 11,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 11,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 11,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 11,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 11,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 11,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 11,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 11,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 11,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 12,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 12,
+     "c": "hood:5"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 12,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 12,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 12,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 12,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 12,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 12,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 12,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 12,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 12,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 13,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 13,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 13,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 13,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 13,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 13,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 13,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 13,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 14,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 14,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 14,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 14,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 14,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 14,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 14,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 14,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 15,
+     "c": "nose:3"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 15,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 15,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 13,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "S_0": {
+     "dx": 0,
+     "dy": 8,
+     "w": 14,
+     "h": 9,
+     "rows": [
+      "081a0e 528c4e 528c4e 528c4e 528c4e 326437 326437 326437 174023 12331c 12331c 081a0e 081a0e 12331c",
+      "081a0e 528c4e 528c4e af7154 af7154 af7154 af7154 af7154 174023 12331c 12331c 081a0e 081a0e 174023",
+      "- 542c22 af7154 c78969 ad8e55 c78969 c78969 c78969 af7154 12331c 12331c 081a0e 081a0e 326437",
+      "- 5a3c18 eccc82 eccc82 d7b773 d7b773 997a45 997a45 c78969 af7154 af7154 af7154 1e1411 326437",
+      "- 1e1411 1e1411 1e1411 af7154 af7154 af7154 af7154 c78969 c78969 c78969 c78969 af7154 326437",
+      "- 1e1411 1e1411 af7154 d8a282 382215 c78969 c78969 c78969 382215 c78969 af7154 1e1411 427843",
+      "- 1e1411 1e1411 1e1411 915a43 af7154 c78969 c78969 c78969 af7154 c78969 915a43 326437 326437",
+      "- - 1e1411 081a0e 174023 1e1411 1e1411 915a43 915a43 915a43 1e1411 326437 326437 326437",
+      "- - - - 1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 0d2715 0d2715 081a0e"
+     ]
+    }
+   }
+  },
+  {
+   "id": 65,
+   "date": "2026-12-08",
+   "note": "Head built the way Tibia builds a face (style book H1-H10, P1-P9), approved by Jay 2026-12-08 ('everything in approval is approved except for the outfit addons'): face, eyes and the hair, hood or band round it redrawn by hand as one piece on this look; outline may change by a pixel beside the face (outline meant)",
+   "anchor": "hood",
+   "frames": [
+    "S_1"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 2,
+     "y": 9,
+     "c": "hood:6"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 9,
+     "c": "hood:5"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 9,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 9,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 9,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 9,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 10,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 10,
+     "c": "hood:6"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 10,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 10,
+     "c": "hair:2"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 10,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 10,
+     "c": "hair:6"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 10,
+     "c": "hair:5"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 10,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 10,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 10,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 10,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 11,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 11,
+     "c": "hood:6"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 11,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 11,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 11,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 11,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 11,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 11,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 11,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 11,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 11,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 12,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 12,
+     "c": "hood:5"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 12,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 12,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 12,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 12,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 12,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 12,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 12,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 12,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 12,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 13,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 13,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 13,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 13,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 13,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 13,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 13,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 13,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 13,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 14,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 14,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 14,
+     "c": "nose:3"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 14,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 14,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 14,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 14,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 14,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 15,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 15,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 15,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 13,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "S_1": {
+     "dx": 0,
+     "dy": 8,
+     "w": 14,
+     "h": 9,
+     "rows": [
+      "081a0e 528c4e 528c4e 528c4e 427843 326437 326437 22502c 174023 12331c 0d2715 081a0e 12331c 12331c",
+      "081a0e 528c4e af7154 af7154 af7154 af7154 af7154 af7154 174023 0d2715 0d2715 081a0e 0d2715 22502c",
+      "- 5a3c18 eccc82 eccc82 c2a364 c2a364 ad8e55 846536 af7154 af7154 081a0e 081a0e 174023 22502c",
+      "- 5a3c18 eccc82 eccc82 d7b773 d7b773 ad8e55 6f5127 c78969 c78969 af7154 af7154 1e1411 326437",
+      "- 1e1411 af7154 af7154 af7154 af7154 af7154 af7154 c78969 c78969 c78969 af7154 326437 326437",
+      "- 1e1411 1e1411 e9bb9b d8a282 382215 c78969 c78969 c78969 382215 c78969 af7154 427843 427843",
+      "- 1e1411 1e1411 326437 915a43 af7154 af7154 c78969 c78969 af7154 915a43 326437 427843 427843",
+      "- - 1e1411 081a0e 174023 1e1411 1e1411 915a43 915a43 915a43 1e1411 174023 174023 0d2715",
+      "- - - - 1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 081a0e 081a0e 081a0e 1e1411"
+     ]
+    }
+   }
+  },
+  {
+   "id": 66,
+   "date": "2026-12-08",
+   "note": "Head built the way Tibia builds a face (style book H1-H10, P1-P9), approved by Jay 2026-12-08 ('everything in approval is approved except for the outfit addons'): face, eyes and the hair, hood or band round it redrawn by hand as one piece on this look; outline may change by a pixel beside the face (outline meant)",
+   "anchor": "hood",
+   "frames": [
+    "S_2"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 2,
+     "y": 9,
+     "c": "hood:6"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 9,
+     "c": "hood:5"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 9,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 9,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 9,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 10,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 10,
+     "c": "hood:6"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 10,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 10,
+     "c": "hair:2"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 10,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 10,
+     "c": "hair:6"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 10,
+     "c": "hair:5"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 10,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 10,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 10,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 11,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 11,
+     "c": "hood:6"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 11,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 11,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 11,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 11,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 11,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 11,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 11,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 11,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 11,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 12,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 12,
+     "c": "hood:5"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 12,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 12,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 12,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 12,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 12,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 12,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 12,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 12,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 13,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 13,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 13,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 13,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 13,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 13,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 13,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 13,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 13,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 14,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 14,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 14,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 14,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 14,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 14,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 14,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 14,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 14,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 15,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 15,
+     "c": "nose:3"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 15,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 15,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 13,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "S_2": {
+     "dx": 0,
+     "dy": 8,
+     "w": 14,
+     "h": 9,
+     "rows": [
+      "081a0e 528c4e 528c4e 528c4e 528c4e 326437 326437 22502c 174023 12331c 0d2715 081a0e 0d2715 0d2715",
+      "081a0e 528c4e af7154 af7154 af7154 af7154 af7154 af7154 174023 12331c 0d2715 081a0e 0d2715 174023",
+      "- 5a3c18 d7b773 d7b773 c2a364 c2a364 c2a364 846536 af7154 af7154 0d2715 081a0e 0d2715 427843",
+      "- 5a3c18 eccc82 eccc82 d7b773 d7b773 c2a364 846536 c78969 c78969 af7154 af7154 1e1411 326437",
+      "- 1e1411 1e1411 af7154 af7154 af7154 af7154 af7154 c78969 c78969 c78969 af7154 1e1411 326437",
+      "- 1e1411 4e7c33 e9bb9b d8a282 382215 c78969 c78969 c78969 382215 c78969 af7154 427843 326437",
+      "- 1e1411 3b6628 427843 915a43 af7154 af7154 c78969 c78969 af7154 c78969 915a43 326437 174023",
+      "- - 1e1411 1e1411 174023 1e1411 1e1411 1e1411 915a43 915a43 1e1411 22502c 22502c 174023",
+      "- - - 1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 0d2715 081a0e 1e1411"
+     ]
+    }
+   }
+  },
+  {
+   "id": 67,
+   "date": "2026-12-08",
+   "note": "Head built the way Tibia builds a face (style book H1-H10, P1-P9), approved by Jay 2026-12-08 ('everything in approval is approved except for the outfit addons'): face, eyes and the hair, hood or band round it redrawn by hand as one piece on this look; outline may change by a pixel beside the face (outline meant)",
+   "anchor": "hood",
+   "frames": [
+    "S_3"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 2,
+     "y": 9,
+     "c": "hood:6"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 9,
+     "c": "hood:5"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 9,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 10,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 10,
+     "c": "hood:6"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 10,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 10,
+     "c": "hair:2"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 10,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 10,
+     "c": "hair:6"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 10,
+     "c": "hair:5"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 10,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 10,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 10,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 11,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 11,
+     "c": "hood:6"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 11,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 11,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 11,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 11,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 11,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 11,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 11,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 11,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 11,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 12,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 12,
+     "c": "hood:5"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 12,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 12,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 12,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 12,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 12,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 12,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 12,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 12,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 12,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 13,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 13,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 13,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 13,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 13,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 13,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 13,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 13,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 14,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 14,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 14,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 14,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 14,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 14,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 14,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 14,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 14,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 15,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 15,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 15,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 15,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 13,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "S_3": {
+     "dx": 0,
+     "dy": 8,
+     "w": 14,
+     "h": 9,
+     "rows": [
+      "081a0e 528c4e 528c4e 528c4e 528c4e 326437 326437 326437 174023 12331c 12331c 081a0e 081a0e 12331c",
+      "081a0e 528c4e 528c4e af7154 af7154 af7154 af7154 af7154 174023 12331c 12331c 081a0e 081a0e 174023",
+      "- 542c22 af7154 c78969 ad8e55 c78969 c78969 c78969 af7154 12331c 12331c 081a0e 081a0e 326437",
+      "- 5a3c18 eccc82 eccc82 d7b773 d7b773 997a45 997a45 c78969 af7154 af7154 af7154 1e1411 326437",
+      "- 1e1411 1e1411 1e1411 af7154 af7154 af7154 af7154 c78969 c78969 c78969 c78969 af7154 326437",
+      "- 1e1411 1e1411 af7154 d8a282 382215 c78969 c78969 c78969 382215 c78969 af7154 1e1411 427843",
+      "- 1e1411 4e7c33 1e1411 915a43 af7154 c78969 c78969 c78969 af7154 c78969 915a43 326437 326437",
+      "- - 1e1411 1e1411 174023 1e1411 1e1411 915a43 915a43 915a43 1e1411 326437 326437 326437",
+      "- - - 1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 0d2715 0d2715 081a0e"
+     ]
+    }
+   }
+  },
+  {
+   "id": 68,
+   "date": "2026-12-08",
+   "note": "Head built the way Tibia builds a face (style book H1-H10, P1-P9), approved by Jay 2026-12-08 ('everything in approval is approved except for the outfit addons'): face, eyes and the hair, hood or band round it redrawn by hand as one piece on this look; outline may change by a pixel beside the face (outline meant)",
+   "anchor": "hood",
+   "frames": [
+    "S_4"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 2,
+     "y": 9,
+     "c": "hood:6"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 9,
+     "c": "hood:5"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 9,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 9,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 9,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 10,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 10,
+     "c": "hood:6"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 10,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 10,
+     "c": "hair:2"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 10,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 10,
+     "c": "hair:6"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 10,
+     "c": "hair:5"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 10,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 10,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 10,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 11,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 11,
+     "c": "hood:6"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 11,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 11,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 11,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 11,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 11,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 11,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 11,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 11,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 11,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 12,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 12,
+     "c": "hood:5"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 12,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 12,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 12,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 12,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 12,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 12,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 12,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 12,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 13,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 13,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 13,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 13,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 13,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 13,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 13,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 13,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 13,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 14,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 14,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 14,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 14,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 14,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 14,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 14,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 14,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 14,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 15,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 15,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 15,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 15,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 13,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "S_4": {
+     "dx": 0,
+     "dy": 8,
+     "w": 14,
+     "h": 9,
+     "rows": [
+      "081a0e 528c4e 528c4e 528c4e 528c4e 326437 326437 22502c 174023 12331c 0d2715 081a0e 0d2715 0d2715",
+      "081a0e 528c4e af7154 af7154 af7154 af7154 af7154 af7154 174023 12331c 0d2715 081a0e 0d2715 174023",
+      "- 5a3c18 d7b773 d7b773 c2a364 c2a364 c2a364 846536 af7154 af7154 0d2715 081a0e 0d2715 427843",
+      "- 5a3c18 eccc82 eccc82 d7b773 d7b773 c2a364 846536 c78969 c78969 af7154 af7154 1e1411 326437",
+      "- 1e1411 1e1411 af7154 af7154 af7154 af7154 af7154 c78969 c78969 c78969 af7154 1e1411 326437",
+      "- 1e1411 4e7c33 e9bb9b d8a282 382215 c78969 c78969 c78969 382215 c78969 af7154 427843 326437",
+      "- 1e1411 3b6628 427843 915a43 af7154 af7154 c78969 c78969 af7154 c78969 915a43 326437 174023",
+      "- - 1e1411 1e1411 174023 1e1411 1e1411 1e1411 915a43 915a43 1e1411 22502c 22502c 174023",
+      "- - - 1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 0d2715 081a0e 1e1411"
+     ]
+    }
+   }
+  },
+  {
+   "id": 69,
+   "date": "2026-12-08",
+   "note": "Head built the way Tibia builds a face (style book H1-H10, P1-P9), approved by Jay 2026-12-08 ('everything in approval is approved except for the outfit addons'): face, eyes and the hair, hood or band round it redrawn by hand as one piece on this look; outline may change by a pixel beside the face (outline meant)",
+   "anchor": "hood",
+   "frames": [
+    "S_5"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 2,
+     "y": 9,
+     "c": "hood:6"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 9,
+     "c": "hood:5"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 9,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 9,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 9,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 9,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 10,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 10,
+     "c": "hood:6"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 10,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 10,
+     "c": "hair:2"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 10,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 10,
+     "c": "hair:6"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 10,
+     "c": "hair:5"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 10,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 10,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 10,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 10,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 11,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 11,
+     "c": "hood:6"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 11,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 11,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 11,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 11,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 11,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 11,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 11,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 11,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 11,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 12,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 12,
+     "c": "hood:5"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 12,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 12,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 12,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 12,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 12,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 12,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 12,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 12,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 12,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 13,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 13,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 13,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 13,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 13,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 13,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 13,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 13,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 13,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 14,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 14,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 14,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 14,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 14,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 14,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 14,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 14,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 15,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 15,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 15,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 13,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "S_5": {
+     "dx": 0,
+     "dy": 8,
+     "w": 14,
+     "h": 9,
+     "rows": [
+      "081a0e 528c4e 528c4e 528c4e 427843 326437 326437 22502c 174023 12331c 0d2715 081a0e 12331c 12331c",
+      "081a0e 528c4e af7154 af7154 af7154 af7154 af7154 af7154 174023 0d2715 0d2715 081a0e 0d2715 22502c",
+      "- 5a3c18 eccc82 eccc82 c2a364 c2a364 ad8e55 846536 af7154 af7154 081a0e 081a0e 174023 22502c",
+      "- 5a3c18 eccc82 eccc82 d7b773 d7b773 ad8e55 6f5127 c78969 c78969 af7154 af7154 1e1411 326437",
+      "- 1e1411 af7154 af7154 af7154 af7154 af7154 af7154 c78969 c78969 c78969 af7154 326437 326437",
+      "- 1e1411 1e1411 e9bb9b d8a282 382215 c78969 c78969 c78969 382215 c78969 af7154 427843 427843",
+      "- 1e1411 1e1411 326437 915a43 af7154 af7154 c78969 c78969 af7154 915a43 326437 427843 427843",
+      "- - 1e1411 081a0e 174023 1e1411 1e1411 915a43 915a43 915a43 1e1411 174023 174023 0d2715",
+      "- - - - 1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 081a0e 081a0e 081a0e 1e1411"
+     ]
+    }
+   }
+  },
+  {
+   "id": 70,
+   "date": "2026-12-08",
+   "note": "Head built the way Tibia builds a face (style book H1-H10, P1-P9), approved by Jay 2026-12-08 ('everything in approval is approved except for the outfit addons'): face, eyes and the hair, hood or band round it redrawn by hand as one piece on this look; outline may change by a pixel beside the face (outline meant)",
+   "anchor": "hood",
+   "frames": [
+    "S_6"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 2,
+     "y": 9,
+     "c": "hood:6"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 9,
+     "c": "hood:5"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 9,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 9,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 9,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 10,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 10,
+     "c": "hood:6"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 10,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 10,
+     "c": "hair:2"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 10,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 10,
+     "c": "hair:6"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 10,
+     "c": "hair:5"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 10,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 10,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 10,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 11,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 11,
+     "c": "hood:6"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 11,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 11,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 11,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 11,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 11,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 11,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 11,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 11,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 11,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 12,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 12,
+     "c": "hood:5"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 12,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 12,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 12,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 12,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 12,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 12,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 12,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 12,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 13,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 13,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 13,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 13,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 13,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 13,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 13,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 13,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 13,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 13,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 14,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 14,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 14,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 14,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 14,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 14,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 14,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 14,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 14,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 14,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 15,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 15,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 15,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 15,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 13,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "S_6": {
+     "dx": 0,
+     "dy": 8,
+     "w": 14,
+     "h": 9,
+     "rows": [
+      "081a0e 528c4e 528c4e 528c4e 528c4e 326437 326437 22502c 174023 12331c 0d2715 081a0e 0d2715 0d2715",
+      "081a0e 528c4e af7154 af7154 af7154 af7154 af7154 af7154 174023 12331c 0d2715 081a0e 0d2715 174023",
+      "- 5a3c18 d7b773 d7b773 c2a364 c2a364 c2a364 846536 af7154 af7154 0d2715 081a0e 0d2715 427843",
+      "- 5a3c18 eccc82 eccc82 d7b773 d7b773 c2a364 846536 c78969 c78969 af7154 af7154 1e1411 326437",
+      "- 1e1411 1e1411 af7154 af7154 af7154 af7154 af7154 c78969 c78969 c78969 af7154 1e1411 326437",
+      "- 081a0e 427843 e9bb9b d8a282 382215 c78969 c78969 c78969 382215 c78969 af7154 427843 326437",
+      "- - 081a0e 427843 915a43 af7154 af7154 c78969 c78969 af7154 c78969 915a43 326437 174023",
+      "- - - 081a0e 174023 1e1411 1e1411 1e1411 915a43 915a43 1e1411 22502c 22502c 174023",
+      "- - - - 1e1411 081a0e 174023 1e1411 1e1411 1e1411 1e1411 0d2715 081a0e 1e1411"
+     ]
+    }
+   }
+  },
+  {
+   "id": 71,
+   "date": "2026-12-08",
+   "note": "Head built the way Tibia builds a face (style book H1-H10, P1-P9), approved by Jay 2026-12-08 ('everything in approval is approved except for the outfit addons'): face, eyes and the hair, hood or band round it redrawn by hand as one piece on this look; outline may change by a pixel beside the face (outline meant)",
+   "anchor": "hood",
+   "frames": [
+    "S_7"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 2,
+     "y": 9,
+     "c": "hood:6"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 9,
+     "c": "hood:5"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 9,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 10,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 10,
+     "c": "hood:6"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 10,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 10,
+     "c": "hair:2"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 10,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 10,
+     "c": "hair:6"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 10,
+     "c": "hair:5"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 10,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 10,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 10,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 11,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 11,
+     "c": "hood:6"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 11,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 11,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 11,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 11,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 11,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 11,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 11,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 11,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 11,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 12,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 12,
+     "c": "hood:5"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 12,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 12,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 12,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 12,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 12,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 12,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 12,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 12,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 12,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 13,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 13,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 13,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 13,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 13,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 13,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 13,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 13,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 14,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 14,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 14,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 14,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 14,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 14,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 14,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 14,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 14,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 15,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 15,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 15,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 15,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 13,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "S_7": {
+     "dx": 0,
+     "dy": 8,
+     "w": 14,
+     "h": 9,
+     "rows": [
+      "081a0e 528c4e 528c4e 528c4e 528c4e 326437 326437 326437 174023 12331c 12331c 081a0e 081a0e 12331c",
+      "081a0e 528c4e 528c4e af7154 af7154 af7154 af7154 af7154 174023 12331c 12331c 081a0e 081a0e 174023",
+      "- 542c22 af7154 c78969 ad8e55 c78969 c78969 c78969 af7154 12331c 12331c 081a0e 081a0e 326437",
+      "- 5a3c18 eccc82 eccc82 d7b773 d7b773 997a45 997a45 c78969 af7154 af7154 af7154 1e1411 326437",
+      "- 1e1411 1e1411 1e1411 af7154 af7154 af7154 af7154 c78969 c78969 c78969 c78969 af7154 326437",
+      "- 1e1411 af7154 af7154 c78969 382215 c78969 c78969 c78969 382215 c78969 af7154 1e1411 427843",
+      "- - 1e1411 1e1411 915a43 af7154 c78969 c78969 c78969 af7154 c78969 915a43 326437 326437",
+      "- - - 081a0e 174023 1e1411 1e1411 915a43 915a43 915a43 1e1411 326437 326437 326437",
+      "- - - - 1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 1e1411 0d2715 0d2715 081a0e"
+     ]
+    }
+   }
+  },
+  {
+   "id": 72,
+   "date": "2026-12-08",
+   "note": "Head built the way Tibia builds a face (style book H1-H10, P1-P9), approved by Jay 2026-12-08 ('everything in approval is approved except for the outfit addons'): face, eyes and the hair, hood or band round it redrawn by hand as one piece on this look; outline may change by a pixel beside the face (outline meant)",
+   "anchor": "hood",
+   "frames": [
+    "S_8"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 2,
+     "y": 9,
+     "c": "hood:6"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 9,
+     "c": "hood:5"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 9,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 9,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 9,
+     "c": "hood:2"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 9,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 10,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 10,
+     "c": "hood:6"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 10,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 10,
+     "c": "hair:2"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 10,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 10,
+     "c": "hair:6"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 10,
+     "c": "hair:5"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 10,
+     "c": "hair:3"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 10,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 10,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 11,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 11,
+     "c": "hood:6"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 11,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 11,
+     "c": "hair:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 11,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 11,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 11,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 11,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 11,
+     "c": "hair:1"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 11,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 11,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 12,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 12,
+     "c": "hood:5"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 12,
+     "c": "hood:4"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 12,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 12,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 12,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 12,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 12,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 12,
+     "c": "hood:1"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 12,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 13,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 13,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 13,
+     "c": "hood:3"
+    },
+    {
+     "op": "set",
+     "x": 5,
+     "y": 13,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 13,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 13,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 13,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 13,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 13,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 12,
+     "y": 13,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 1,
+     "y": 14,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 14,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 3,
+     "y": 14,
+     "c": "hood:0"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 14,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 6,
+     "y": 14,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 14,
+     "c": "skin:6"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 14,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 14,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 10,
+     "y": 14,
+     "c": "skin:3"
+    },
+    {
+     "op": "set",
+     "x": 11,
+     "y": 14,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 2,
+     "y": 15,
+     "c": "outline"
+    },
+    {
+     "op": "set",
+     "x": 7,
+     "y": 15,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 8,
+     "y": 15,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 9,
+     "y": 15,
+     "c": "skin:5"
+    },
+    {
+     "op": "set",
+     "x": 4,
+     "y": 13,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "S_8": {
+     "dx": 0,
+     "dy": 8,
+     "w": 14,
+     "h": 9,
+     "rows": [
+      "081a0e 528c4e 528c4e 528c4e 528c4e 326437 326437 22502c 174023 12331c 0d2715 081a0e 0d2715 0d2715",
+      "081a0e 528c4e af7154 af7154 af7154 af7154 af7154 af7154 174023 12331c 0d2715 081a0e 0d2715 174023",
+      "- 5a3c18 d7b773 d7b773 c2a364 c2a364 c2a364 846536 af7154 af7154 0d2715 081a0e 0d2715 427843",
+      "- 5a3c18 eccc82 eccc82 d7b773 d7b773 c2a364 846536 c78969 c78969 af7154 af7154 1e1411 326437",
+      "- 1e1411 1e1411 af7154 af7154 af7154 af7154 af7154 c78969 c78969 c78969 af7154 1e1411 326437",
+      "- 081a0e 427843 e9bb9b d8a282 382215 c78969 c78969 c78969 382215 c78969 af7154 427843 326437",
+      "- - 081a0e 427843 915a43 af7154 af7154 c78969 c78969 af7154 c78969 915a43 326437 174023",
+      "- - - 081a0e 174023 1e1411 1e1411 1e1411 915a43 915a43 1e1411 22502c 22502c 174023",
+      "- - - - 1e1411 081a0e 174023 1e1411 1e1411 1e1411 1e1411 0d2715 081a0e 1e1411"
      ]
     }
    }
