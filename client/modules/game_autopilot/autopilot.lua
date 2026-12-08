@@ -1522,41 +1522,86 @@ local function useKit(player)
     end
 end
 
--- Step off a warned tile before the hit lands (Floor 2 second walk, 2026-12-08: a four-Pilot party stood in every
--- boss warning and its casters died in two hits). The server marks each telegraphed tile with a warning effect
--- (SpireBoss.markTiles: CONST_ME_REDSMOKE, effect 167) and hits it a second or two later; a player sees the smoke and
--- moves. When the Pilot's own tile shows it, it walks to the nearest clear neighbour, away from the biggest monster
--- near it if it can, and stops chasing for a moment so it does not walk straight back in. Checked by
--- tools/nightrun/head.py dodge_selftest (the server's warnings must use the effect listed here).
-local WARN_EFFECTS = { [167] = true }
-local dodgeUntil = 0
+-- Step out of a boss's warned attack before it lands (Floor 2 second walk, 2026-12-08: a four-Pilot party stood in
+-- every boss warning and its casters died in two hits). The server marks the tiles with smoke, but this client cannot
+-- read effects off a tile, so the Pilot goes by what the boss yells as it winds up, as a player who reads the chat would
+-- (scripts/spirebound/bosses_floor2.lua). WARN_WORDS: words in a warning yell -> how to get clear. Checked by
+-- tools/nightrun/head.py dodge_selftest: every Floor 2 boss attack that marks tiles yells one of these first.
+local WARN_WORDS = {
+    ['lowers its horns at'] = 'charge', ['lowers its crown at'] = 'charge',   -- a charge down a lane at someone
+    ['Spread out'] = 'spread',                                                 -- a 3 x 3 stamp round every player
+    ['swings its horns'] = 'back',                                             -- a sweep round the boss
+    ['Step in behind the ring'] = 'close',                                     -- a ring well away from the boss
+    ['stampedes from'] = 'none',                                               -- the herd's rows: no safe spot by words
+}
+-- the stamp is laid round wherever each player stands 1.2 s after the yell (F2.bruteStamp), so stepping at once only
+-- moves the square: wait for it to be laid, then step out of it before it lands
+local DODGE_DELAY = { spread = 1.3 }
+local dodgeUntil, pendingDodge, pendingStamp = 0, nil, nil   -- a stamp waits apart: a charge yelled meanwhile must not replace it
 
-local function warned(pos)
-    local tile = g_map.getTile(pos)
-    if not tile or not tile.getEffects then return false end
-    for _, e in ipairs(tile:getEffects() or {}) do
-        if WARN_EFFECTS[e:getId()] then return true end
+local function creatureNamed(player, name)                 -- any creature in view (namedInSight only knows players)
+    if not name then return nil end
+    for _, c in ipairs(g_map.getSpectators(player:getPosition(), false)) do
+        if c:getName() == name then return c end
     end
-    return false
+    return nil
+end
+
+local function heardWarning(name, text)
+    for words, kind in pairs(WARN_WORDS) do
+        if text:find(words, 1, true) then
+            local target = text:match(words .. ' (.-)!')
+            local d = { kind = kind, boss = name, target = target, at = now() }
+            if kind == 'spread' then pendingStamp = d else pendingDodge = d end
+            return
+        end
+    end
 end
 
 local function dodge(player)
+    local d = pendingDodge
+    if pendingStamp and now() - pendingStamp.at >= DODGE_DELAY.spread then d, pendingStamp = pendingStamp, nil
+    elseif d then pendingDodge = nil end
+    if not d then return now() < dodgeUntil end
+    local wait = DODGE_DELAY[d.kind] or 0
+    if d.kind == 'none' or now() - d.at > wait + 1.5 then return false end
     local me = player:getPosition()
-    if not warned(me) then return now() < dodgeUntil end
-    local away
-    local big = 0
-    for _, m in ipairs(monsters(player)) do
-        local hp = m.c:getHealthPercent() or 0
-        if m.d <= 8 and (not away or m.c:isMonster() and hp >= big) then away, big = m.c:getPosition(), hp end
+    local boss = creatureNamed(player, d.boss)
+    local bp = boss and boss:getPosition()
+    if bp and bp.z ~= me.z then return false end
+    -- the stamp is laid round the player, so a ranged Pilot standing back with the boss off its screen still gets out
+    if not bp and d.kind ~= 'spread' then return false end
+    local others = {}
+    for _, c in ipairs(g_map.getSpectators(me, false)) do
+        if c:isPlayer() and c ~= player then others[#others + 1] = c:getPosition() end
     end
+    local function dist(a, b) return math.max(math.abs(a.x - b.x), math.abs(a.y - b.y)) end
+    local function onLine(p)                  -- within one tile of the straight line from the boss through the target
+        local tp = creatureNamed(player, d.target)
+        tp = tp and tp:getPosition() or me
+        local vx, vy = tp.x - bp.x, tp.y - bp.y
+        local len = math.max(1, math.sqrt(vx * vx + vy * vy))
+        local px, py = p.x - bp.x, p.y - bp.y
+        local along = (px * vx + py * vy) / len
+        return along > -1 and math.abs(px * vy - py * vx) / len <= 1.5
+    end
+    if d.kind == 'charge' and d.target ~= g_game.getCharacterName() and not onLine(me) then return false end
+    if d.kind == 'back' and dist(me, bp) > 2 then return false end   -- (bp is known for every kind but the stamp)
+    if d.kind == 'close' and dist(me, bp) <= 1 then return false end
     local best, score
-    for dx = -2, 2 do
-        for dy = -2, 2 do
+    for dx = -3, 3 do
+        for dy = -3, 3 do
             local to = { x = me.x + dx, y = me.y + dy, z = me.z }
             local tile = (dx ~= 0 or dy ~= 0) and g_map.getTile(to)
-            if tile and tile:isWalkable() and not tile:getTopCreature() and not warned(to) then
-                local s = math.max(math.abs(dx), math.abs(dy)) * 10
-                if away then s = s - (math.abs(to.x - away.x) + math.abs(to.y - away.y)) end
+            if tile and tile:isWalkable() and not tile:getTopCreature() then
+                local s = math.max(math.abs(dx), math.abs(dy))             -- a short step is best
+                if d.kind == 'charge' and onLine(to) then s = s + 100 end
+                if d.kind == 'spread' then
+                    if dist(to, me) < 2 then s = s + 100 end
+                    for _, o in ipairs(others) do if dist(to, o) < 3 then s = s + 50 end end
+                end
+                if d.kind == 'back' and dist(to, bp) < 3 then s = s + 100 end
+                if d.kind == 'close' then s = s + 10 * dist(to, bp) end
                 if not score or s < score then best, score = to, s end
             end
         end
@@ -1565,8 +1610,8 @@ local function dodge(player)
         pcall(function() g_game.cancelFollow() end)
         g_game.setChaseMode(DontChase)
         player:autoWalk(best)
-        dodgeUntil = now() + 1.2
-        log('dodging a warned tile: ' .. fmtPos(me) .. ' -> ' .. fmtPos(best))
+        dodgeUntil = now() + 1.5
+        log('dodging the ' .. d.kind .. ' warned by ' .. d.boss .. ': ' .. fmtPos(me) .. ' -> ' .. fmtPos(best))
     end
     return true
 end
@@ -1716,6 +1761,7 @@ local function onTalk(name, level, mode, text)
         log('npc ' .. name .. ': ' .. text)
     elseif name ~= g_game.getCharacterName() then
         log('talk (' .. tostring(mode) .. ') ' .. name .. ': ' .. text) -- monster tricks announce themselves (P6)
+        if not plan.noDodge then heardWarning(name, text) end
     end
 end
 

@@ -45,7 +45,7 @@
   },
   {
    "do": "shot",
-   "name": "w2_lab_0lane"
+   "name": "w3_lab_0lane"
   },
   {
    "do": "up",
@@ -55,7 +55,7 @@
   },
   {
    "do": "shot",
-   "name": "w2_lab_1"
+   "name": "w3_lab_1"
   },
   {
    "do": "say",
@@ -69,7 +69,7 @@
   },
   {
    "do": "shot",
-   "name": "w2_lab_2"
+   "name": "w3_lab_2"
   },
   {
    "do": "say",
@@ -83,7 +83,7 @@
   },
   {
    "do": "shot",
-   "name": "w2_lab_3_hall"
+   "name": "w3_lab_3_hall"
   },
   {
    "do": "watch",
