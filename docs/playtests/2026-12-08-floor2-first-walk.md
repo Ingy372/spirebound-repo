@@ -217,3 +217,57 @@ strongest first. The Ridge result above, and the first walk's ground results bel
 | The bosses as fair fights | Needs a party that dodges (real players, or autopilot work) | No |
 | Hornpath Ridge alone | Rerun with the fixed autopilot | No |
 | The arrival ledge in Open PvP | The lead's call | Depends |
+
+## Third walk (after the 05:09 restart, live with the per-screen caps and the open landings)
+
+Screenshots: `.local/review/f2walk/w3_*` (Jay's PC only).
+
+### The grounds, alone, own class, with working potions
+
+| Ground | Who | Result |
+|---|---|---|
+| Dustwind Steppe (mixed) | Vanguard 50 | **Passed:** 22 minutes, 202 kills, no death, lowest health 37%, at most 9 monsters in sight |
+| Hornpath Ridge (mixed) | Vanguard 44 | **Passed:** every route, 45 kills, no death, lowest health 52% |
+| Strider Flats (Arcanist) | Arcanist 40 | **Better, still failing:** walked the north-west and north-east routes, died on the south-east one after 45 kills; at most 9 striders in sight now, but 5 to 7 reach an Arcanist at once (a swarm) |
+| Blighthive Gully (Mystic) | Mystic 48 | **Failing:** died at the high west bay (2252, 1196) with up to 34 wasps in sight; that bay is about 12 tiles from the Hive Tree, so the nest's wasps (kept thick) see the bay |
+| Cutthroat Mesa (Ranger) | Ranger 52 | **Failing differently:** held one spot 8 minutes, 83 potions, but only 5 kills: the Ranger cannot outdamage four Hill Cutthroats |
+
+With the Downs and the Crags from the second walk, five of the eight grounds now pass alone (the Canyon is a group
+ground). What is left is the Arcanist against swarms, the Gully's high bays beside the nest, and the Ranger's damage
+against Hill Cutthroats: balance and layout calls for the lead, not placement.
+
+### The rest
+
+- **The moved party-cave entrances:** walked into all four through their new passages and down the stairs. At the
+  foot: the Ridge's and the Steppe's quiet; in the Canyon, monsters that followed from the surface came down too.
+- **The labyrinth:** walked on foot from beyond the Pass gate through all three levels and the fixed landing at
+  (2172, 1008, 6) to the boss hall, no stuck spot. (A Pilot kill never opens the Pass gate, so the walk starts beyond it.)
+- **The party:** on live only the first Pilot could join a party; every other join was refused as "That party is full
+  (8 players)" in a party of two. Fix on main (1a0bedd7, **needs a restart**): the cap counts from the member list and
+  logs what it saw on a refusal. If real players hit this, no party bigger than two can form on live today.
+- **The bosses, with the dodging autopilot:** the client cannot read the warning smoke off a tile, so the autopilot
+  now dodges by the boss's warning yell. Horn Brute: 40 dodges by the Vanguard and 39 by the Ranger, but the casters
+  still died, mostly in the "rears up! Spread out!" stamp. **Design finding:** the stamp's biggest hit (220) is under
+  the long-warning line (250), so it lands 600 ms after the marks appear, and stepping out of a 3 x 3 square takes two
+  steps, about 0.7 s at level 58: no one, player or Pilot, can get out in time. Recommended: give the stamp the long
+  warning (1 s) or make it a single tile. Crowned Aurochs: all four Pilots alive after 7 minutes (7 to 8 dodges each),
+  but only about 6,000 of its 140,000 health came off: four Pilots cannot kill a raid boss. Not killed.
+- **The bosses' numbers beside the Axe-Lord** (the biggest hit as a share of a caster's health at the boss's level):
+
+  | Boss | Caster health | Biggest unwarned hit | Biggest warned hit |
+  |---|---|---|---|
+  | Axe-Lord (raid, level 30-35) | 300 at 32 | 240 (80%) | 360 (120%) |
+  | Horn Brute (level 50) | 390 | 230 (59%) | 380 (97%) |
+  | Crowned Aurochs (level 58) | 430 | 290 (67%) | 460 (107%) |
+
+  Two unwarned hits kill a caster on every boss, the Axe-Lord included, and both Floor 2 bosses already sit gentler
+  than the Axe-Lord's ratio: by the lead's rule they stay as they are, nothing changed. (The comment in
+  `bosses_floor2.lua` that a level 50 caster has about 500 health is out of date: about 390.)
+- **An evening event, seen happening:** at the Switchback at game dusk: "Dusk: the lamplighter climbs the Switchback,
+  and the lamps come on one by one."
+- **The Switchback between 07:00 and 08:00:** not proved. The dawn screenshots never came (the watching client stopped
+  taking them), so no picture shows the lamps in that hour. The log does show the dawn line, "Dawn: the lamplighter comes
+  back down the Switchback, putting the lamps out." Left open for the next walk.
+- **Not run this round:** the labyrinth with the four-Pilot party (the live party cannot grow past two until the party
+  fix is live; the Vanguard walked it alone instead) and a Crowned Aurochs kill. Both stay open.
+- **The arrival ledge as a safe zone:** built and boot-tested (c5ed8889, new in-game test), **needs a restart**.
