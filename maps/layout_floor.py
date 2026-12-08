@@ -33,7 +33,10 @@ TASKMASTERS = {2: "Taskmaster Doral", 3: "Taskmaster Ilsa", 4: "Taskmaster Varn"
 #              f<n>_gate_next, stair_floor<n+1>_src), the seal (m.seals) and the zones of the parts it builds.
 #   "grounds"  maps/floor<n>_grounds.py  the hunting grounds and party caves, in place of wilds.py's shared skeleton.
 #              build(ctx) -> the grounds' rectangles [(x, y, w, h)] in world coordinates.
-HOOKS = {2: dict(land="floor2_country", town="highrest", tower="floor2_spire", grounds="floor2_grounds")}
+#   "secrets"  maps/floor<n>_secrets.py  the floor's secrets as real places (HL6), in place of the 12 bare trigger tiles.
+#              build(ctx): after the land is built; sets f<n>_secret_1..12 and the points its script reads.
+HOOKS = {2: dict(land="floor2_country", town="highrest", tower="floor2_spire", grounds="floor2_grounds",
+                 secrets="floor2_secrets")}
 
 
 def hooks(n):
@@ -126,8 +129,10 @@ def _build(m, n, hk):
     if land:                                               # relief, water, landmarks, once everything else stands
         land.build(ctx)
 
-    # secrets: 12 trigger tiles spread over the camps and wilds
-    spots = [(X0 + 15 + (k * 23) % 260, Y0 + 100 + (k * 37) % 150) for k in range(40)]
+    # secrets: 12 trigger tiles spread over the camps and wilds (a secrets module builds real places instead)
+    if hk.get("secrets"):
+        hk["secrets"].build(ctx)
+    spots = [] if hk.get("secrets") else [(X0 + 15 + (k * 23) % 260, Y0 + 100 + (k * 37) % 150) for k in range(40)]
     placed = 0
     for (sx, sy) in spots:
         if placed == 12:

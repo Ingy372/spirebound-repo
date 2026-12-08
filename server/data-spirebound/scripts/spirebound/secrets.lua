@@ -212,13 +212,25 @@ local function trigger(player, secret)
 		SpireTrophies.onSecret(player, secret, first)
 	end
 end
+-- HL6: secrets found by doing something at their place (Floor 2's, scripts/spirebound/floor2_secrets.lua) record
+-- the find through the same path; returns whether it was this character's first time
+function SpireSecrets.trigger(player, secret)
+	if SpireCavebot and SpireCavebot.blocksRewards(player) then
+		return false
+	end
+	local first = not SpireSecrets.hasFound(player, secret.id)
+	trigger(player, secret)
+	return first
+end
 
 local startup = GlobalEvent("SpireSecretsStartup")
 function startup.onStartup()
 	SpireRemix.applySecrets(SpireSecrets.list, SpireSeason.current()) -- season remix (roadmap 8.2)
 	for _, s in ipairs(SpireSecrets.list) do
 		local pos = WorldPoints[s.point or ("secret_" .. s.id)]
-		if pos then
+		if pos and s.act then
+			-- found by doing something at its place (HL6), never by stepping on its tile
+		elseif pos then
 			SpireSecrets.byPos[key(pos)] = s
 		elseif s.floor == 1 then
 			logger.warn("[Spirebound] secret {} has no trigger point on the map", s.id)
@@ -247,8 +259,14 @@ function step.onStepIn(creature, item, position, fromPosition)
 	return true
 end
 local registered = 0
+local byDoing = {} -- HL6: secrets found by doing something at their place have their own step events, if any
+for _, s in ipairs(SpireSecrets.list) do
+	if s.act and s.point then
+		byDoing[s.point] = true
+	end
+end
 for name, pos in pairs(WorldPoints) do
-	if name:find("^secret_") or name:find("^f%d+_secret_") then
+	if (name:find("^secret_") or name:find("^f%d+_secret_")) and not byDoing[name] then
 		step:position(pos)
 		registered = registered + 1
 	end

@@ -157,6 +157,29 @@ class Bot:
                         await self.writer.drain()
                     if drainer.done():
                         drainer.result()
+                    if kind == "walkfile":            # walk the steps the server wrote into this file (n/e/s/w), one
+                        try:                          # every "pace" seconds: "file" or "file pace" (HL6)
+                            fname, *pace = text.split()
+                            letters = Path(fname).read_text().strip()
+                        except (OSError, ValueError):
+                            letters, pace = "", []
+                        gap = float(pace[0]) if pace else 0.6
+                        for i, ch in enumerate(letters):
+                            if ch in "nesw":
+                                self.send(bytes([{"n": 0x65, "e": 0x66, "s": 0x67, "w": 0x68}[ch]]))
+                                await self.writer.drain()
+                                await asyncio.sleep(gap)
+                                if i % 3 == 2:
+                                    self.send(b"")
+                        continue
+                    if kind in ("usefile", "usewithfile"):   # the same, with the line the server wrote into this file (HL5)
+                        try:
+                            text = Path(text).read_text().strip()
+                        except OSError:
+                            text = ""
+                        kind = "use" if kind == "usefile" else "usewith"
+                        if len(text.split()) != (5 if kind == "use" else 8):   # the server had nothing to write
+                            continue
                     if kind == "use":                 # use the item at "x y z itemid stackpos" (as a right click does)
                         x, y, z, iid, stack = (int(v) for v in text.split())
                         self.send(bytes([0x82]) + struct.pack("<HHBHBB", x, y, z, iid, stack, 0))

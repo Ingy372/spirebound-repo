@@ -80,6 +80,7 @@ dofile(DATA_DIRECTORY .. "/lib/spirebound/remix.lua")
 dofile(DATA_DIRECTORY .. "/lib/spirebound/finds.lua") -- adventure layer: finds, firsts, Discoveries, auras
 dofile(DATA_DIRECTORY .. "/lib/spirebound/discoveries.lua")
 dofile(DATA_DIRECTORY .. "/lib/spirebound/auras.lua")
+dofile(DATA_DIRECTORY .. "/lib/spirebound/floor2_secrets.lua") -- HL6: Floor 2's secrets as real places (after floor_content and auras)
 dofile(DATA_DIRECTORY .. "/lib/spirebound/rumours.lua")
 dofile(DATA_DIRECTORY .. "/lib/spirebound/teasers_data.lua") -- FU2/FU3 (tools/gen_teasers.py)
 dofile(DATA_DIRECTORY .. "/lib/spirebound/teasers.lua")

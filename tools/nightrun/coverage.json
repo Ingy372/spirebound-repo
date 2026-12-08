@@ -325,6 +325,9 @@
   },
   "dusk_data.lua": {
    "not_tested": "generated numbers for the Dusk writs (line added by session floor-1 so the boot test passes)"
+  },
+  "floor2_secrets.lua": {
+   "not_tested": "Floor 2's secrets (HL6): found by solving riddles, which rules cannot do (design 6.4), and Floor 2 (level 35+) is not reached by a night tester yet; each is found by a real character in tools/loadtest.py review --only HL6 on a test copy"
   }
  },
  "npcs": {
@@ -803,6 +806,14 @@
    "name": "Warden Ketta",
    "test": "Warden Ketta watches the Proving the tester fights through",
    "evidence": "Bramblejaw|the Proving"
+  },
+  "f2_lost_lamb": {
+   "name": "Lost Lamb",
+   "not_tested": "a Floor 2 secret (HL6): found by solving riddles, which rules cannot do (design 6.4), and Floor 2 (level 35+) is not reached by a night tester yet; each is found by a real character in tools/loadtest.py review --only HL6 on a test copy"
+  },
+  "f2_pedlar": {
+   "name": "Pedlar Ysolde",
+   "not_tested": "a Floor 2 secret (HL6): found by solving riddles, which rules cannot do (design 6.4), and Floor 2 (level 35+) is not reached by a night tester yet; each is found by a real character in tools/loadtest.py review --only HL6 on a test copy"
   }
  }
 }

@@ -1382,6 +1382,89 @@ ECON_CASES = [
 REVIEW_CASES += ECON_CASES
 
 
+# HL6: Floor 2's twelve secrets found by real characters (scripts/spirebound/dev_hl6.lua). Each case sets the scene a
+# few steps from the place; then the client walks there and does the thing (digs, ropes, touches, follows, steps off,
+# strikes, crawls, buys, waits, holds a torch, lifts, prises) and the find must be recorded by the game's own path.
+def _hl6(n, extra=None, why=""):
+    def check(lines):
+        prep, found = _rv(lines, "hlsixprep")[0], _rv(lines, "hlsixfound")
+        last = found[-1]
+        ok = prep["found"] == 0 and last["found"] == 1 and (extra(found) if extra else True)
+        return ok, "f2s%d: found %d -> %d; ends at %d,%d,%d, health %d/%d, %d monsters near%s; walks %s" % (
+            n, prep["found"], last["found"], last["x"], last["y"], last["z"], last["hp"], last["maxhp"], last["monsters"],
+            why, ",".join(str(w["steps"]) for w in _rv(lines, "hlsixwalk")))
+    return check
+
+
+_W, _U = "{sparfile}.w", "{sparfile}.u"
+
+
+def _walk(point, onto=False, pace=0.6):
+    return [(1, "say", "/hl6 %s %s %s" % ("onto" if onto else "walk", point, _W)), (1, "walkfile", "%s %s" % (_W, pace))]
+
+
+def _use(point, gap=1):
+    return [(1, "say", "/hl6 use %s %s" % (point, _U)), (gap, "usefile", _U)]
+
+
+def _usewith(point):
+    return [(1, "say", "/hl6 open x %s" % _U), (1, "usefile", _U),
+            (1, "say", "/hl6 usewith %s %s" % (point, _U)), (1, "usewithfile", _U)]
+
+
+def _prep(n):
+    return [(3, "say", "/hl6 prep %d x" % n)]
+
+
+def _found(n, wait=2):
+    return [(wait, "say", "/hl6 found %d" % n)]
+
+
+HL6_CASES = [
+    dict(name="HL6 1 Dry Cistern: dig the cracked flagstone, climb down", voc=4, level=60, stay=3,
+         logins=[_prep(1) + _walk("secret_1") + _usewith("secret_1") + _found(1)],
+         check=_hl6(1, lambda f: f[-1]["z"] == 8, " (want level 8)")),
+    dict(name="HL6 2 Strider Nest: a rope on the pegs, the nest wakes, climb back down", voc=4, level=60, stay=3,
+         logins=[_prep(2) + _walk("nest_foot", onto=True) + _usewith("secret_2") + _found(2) + _use("nest_rope") + _found(2)],
+         check=_hl6(2, lambda f: f[0]["z"] == 6 and f[0]["monsters"] >= 3 and f[-1]["z"] == 7, " (want up on 6 with the nest awake, then back on 7)")),
+    dict(name="HL6 3 Kneeling Stones: the five worn stones in order", voc=4, level=60, stay=3,
+         logins=[_prep(3) + sum((_walk("kneel_%d" % k) + _use("kneel_%d" % k) for k in range(1, 6)), []) + _found(3)],
+         check=_hl6(3)),
+    dict(name="HL6 4 Lost Lamb: walk beside it to its herd's bones", voc=4, level=60, stay=3,
+         logins=[_prep(4) + [(4, "say", "/hl6 walk lamb_dell " + _W), (1, "walkfile", _W + " 1.3")] + _found(4, 6)],
+         check=_hl6(4)),
+    dict(name="HL6 5 Rotten Lip: step out past the warning, fall into the pool", voc=4, level=60, stay=3,
+         logins=[_prep(5) + _walk("secret_5", onto=True) + _found(5)],
+         check=_hl6(5, lambda f: f[-1]["z"] == 7 and f[-1]["hp"] < f[-1]["maxhp"], " (want down on 7 and hurt)")),
+    dict(name="HL6 6 Bone Chime: strike it three times, the listener comes", voc=4, level=60, stay=3,
+         logins=[_prep(6) + _walk("secret_6") + _use("secret_6") + _use("secret_6") + _use("secret_6") + _found(6, 5)],
+         check=_hl6(6, lambda f: f[-1]["monsters"] >= 1, " (want the listener)")),
+    dict(name="HL6 7 Hollow Bull: crawl in through the bone pile, the wasps wake", voc=4, level=60, stay=3,
+         logins=[_prep(7) + _walk("bull_outside", onto=True) + _use("secret_7") + _found(7)],
+         check=_hl6(7, lambda f: f[-1]["monsters"] >= 2, " (want the wasps)")),
+    dict(name="HL6 8 Barn Pedlar: buy a torch behind the barn", voc=4, level=60, stay=3,
+         logins=[_prep(8) + _walk("pedlar") + [(2, "say", "hi"), (2, "npc", "trade"), (2, "buy", "2920 1")] + _found(8)],
+         check=_hl6(8)),
+    dict(name="HL6 9 Blazed Firs: follow the blazes, wait at the last", voc=4, level=60, stay=3,
+         logins=[_prep(9) + sum((_walk("blaze_%d" % k) + _use("blaze_%d" % k) for k in range(1, 6)), []) + _found(9, 11)],
+         check=_hl6(9)),
+    dict(name="HL6 10 Herd Pictures: down beside the falls, a torch to the wall", voc=4, level=60, stay=3,
+         logins=[_prep(10) + _walk("grotto_stair", onto=True) + _walk("secret_10") + _use("secret_10") + _found(10)],
+         check=_hl6(10, lambda f: f[-1]["z"] == 8, " (want level 8)")),
+    dict(name="HL6 11 Fallen Colours: lift the fallen tent", voc=4, level=60, stay=3,
+         logins=[_prep(11) + _walk("secret_11") + _use("secret_11") + _found(11)],
+         check=_hl6(11)),
+    dict(name="HL6 12 Creaking Plank: count the planks, prise up the third", voc=4, level=60, stay=3,
+         logins=[_prep(12) + _walk("secret_12", onto=True) + [(1, "walk", "e")] + _use("secret_12") + _found(12)],
+         check=_hl6(12)),
+    # last: close the floors again (Floor 2 was opened for the cases; the test database is shared)
+    dict(name="HL6 last: the floors closed again", voc=4, level=60, stay=2, delay=150,
+         logins=[[(3, "say", "/hl6 reset x")]],
+         check=lambda lines: (_rv(lines, "hlsixreset")[0]["floortwo"] == 0, "Floor 2 open: %d" % _rv(lines, "hlsixreset")[0]["floortwo"])),
+]
+REVIEW_CASES += HL6_CASES
+
+
 async def review_test(only=None):
     e = env()
     db = config_value("mysqlDatabase")
