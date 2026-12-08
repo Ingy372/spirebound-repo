@@ -99,6 +99,7 @@ def main():
             "order": rig.ORDER, "supersample": rig.SUPERSAMPLE, "view_tiles": rig.VIEW_TILES,
             "y_stretch": rig.Y_STRETCH, "world_linear": rig.world_linear(shear, projection), "depth_range": rig.DEPTH_RANGE,
             "rules": getattr(creature, "PIXEL_RULES", {}), "ref": getattr(creature, "REFERENCE", None),
+            "diagonal_views": bool(getattr(creature, "DIAGONAL_VIEWS", False)),
             "canvas_offset": [0, 0], "placed": off, "auto_place": list(auto_place) if auto_place is not None else None}
     (out.parent / "meta.json").write_text(json.dumps(meta, indent=1))
 

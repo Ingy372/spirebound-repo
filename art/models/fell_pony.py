@@ -34,9 +34,12 @@ PALETTE = "fell_pony"
 HEIGHT_SHEAR = 0.30
 LEAN = 14.0
 REFERENCE = "look_392.png"    # Tibia's War Horse, the closest mount (size and walk only; never shipped)
-SIZE = 2.42
+SIZE = 2.46
 GROUND_STRETCH = 0.50
 AUTO_PLACE = (1, 1)
+# South is east turned about the diagonal and north is west, as in every Tibia sprite (QUADRUPED_RULES "How Tibia
+# builds a horse"); only the side views are modelled.
+DIAGONAL_VIEWS = True
 SIGNATURE = ["mane", "stripe"]
 CHECK = {"eye": 1, "size": (0.75, 1.15)}   # a pony: a little smaller than Tibia's war horse, never bigger
 HEAD_PARTS = ["head", "snout", "nose", "muzzle", "eye", "ear"]
@@ -50,31 +53,34 @@ PIXEL_RULES = Q.pixel_rules(
     # one hide: body, belly, neck and the shoulder/haunch muscles shade into each other (form, not outlines)
     soft=[["body", "belly", "neck", "stripe", "muscle"], ["head", "jaw", "muzzle", "eye", "rim", "glint", "line"], ["mane"],
           ["leg_near", "sock_near", "paw_near", "bar"], ["leg_far", "sock_far", "paw_far"]],
-    texture={"body": [0.22, 0.05], "neck": [0.22, 0.05], "muscle": [0.2, 0.04], "belly": [0.2, 0.04],
-             "head": [0.2, 0.04], "jaw": [0.2, 0.04], "mane": [1.1, 0.30], "tail_base": [0.9, 0.25],
-             "tail_tip": [0.9, 0.25]},
-    selout=["body", "neck", "muscle"],
+    # Tibia's horses: clean tone steps, no grain, a solid dark outline all round (no coloured lit-side outline)
+    texture={"body": [0.06, 0.0], "neck": [0.06, 0.0], "muscle": [0.06, 0.0], "belly": [0.06, 0.0],
+             "head": [0.06, 0.0], "jaw": [0.06, 0.0], "snout": [0.0, 0.0], "leg_near": [0.0, 0.0], "leg_far": [0.0, 0.0],
+             "mane": [0.6, 0.15], "tail_base": [0.6, 0.15], "tail_tip": [0.6, 0.15]},
 )
+PIXEL_RULES["selout"] = []
+PIXEL_RULES["fur"] = []
 
-# Round 2 (the lead, 2026-12-08): stocky, not lean -- a deep barrel, a short thick neck and short legs; a bigger,
-# blockier head with a jaw, nostrils and pricked ears; a face that looks at the player facing south; the brush mane
-# along the whole crest with a forelock; a full swinging tail; jointed legs (knee, hock, fetlock) with a lighter upper
-# leg into a dark stocking and darker hooves; a walk that keeps the legs under the body.
+# Round 4 (the lead and Jay, 2026-12-08: "the back legs come too close to the front"): built to Tibia's horse
+# construction, measured on its Horse 435 east view in the 64 px cell: a barrel about 40 px long and 17 deep, about
+# 14 px of leg showing under it, the hind feet under the rump and the front feet under the chest at the two ends of the
+# barrel, the neck rising steeply from the withers so the head (about 0.4 of the barrel) sits above the front legs with
+# its top about 14 px over the back line, the tail full to the ground. A pony keeps a slightly deeper barrel.
 SPEC = Q.spec(
-    hip=(-0.094, 0.262), hip_r=(0.112, 0.106, 0.112),               # a round croup
-    chest=(0.050, 0.270), chest_r=(0.118, 0.104, 0.122),            # a deep chest
-    belly_r=(0.136, 0.108, 0.094), belly_drop=0.034,                # the barrel
-    head=(0.208, 0.424), head_r=(0.074, 0.058, 0.066),              # a big head on a short thick neck
-    snout_tip=(0.348, 0.330), snout_r=(0.048, 0.042), snout_blunt=True,   # the face angled down, as a horse's
+    hip=(-0.104, 0.262), hip_r=(0.106, 0.094, 0.098),               # a round croup
+    chest=(0.092, 0.268), chest_r=(0.112, 0.096, 0.104),            # the chest at the front end of the barrel
+    belly_r=(0.170, 0.094, 0.094), belly_drop=0.018,                # the barrel, about twice as long as deep
+    head=(0.240, 0.512), head_r=(0.084, 0.064, 0.074),              # up over the front legs on a steep neck
+    snout_tip=(0.352, 0.414), snout_r=(0.060, 0.052), snout_blunt=False,   # the face angled down, as a horse's
     nose_r=(0.016, 0.040, 0.018),
     eye=(0.040, 0.052, 0.024), eye_r=0.012,
-    ear_root=(-0.040, 0.034, 0.048), ear_tip=(-0.036, 0.040, 0.112), ear_r=0.017,   # pricked straight up
-    front_x=0.066, hind_x=-0.106, leg_top_z=0.200,
-    front_y=0.074, hind_y=0.076, front_feet_y=0.104, hind_feet_y=0.118,
-    upper=0.104, lower=0.096, leg_r=0.031, paw_r=(0.031, 0.027, 0.018),
-    shoulder_r=(0.060, 0.036, 0.088), haunch_r=(0.074, 0.038, 0.094),
-    stride=0.062, lift=0.042, stance=0.60, bob=0.010, nod=0.014,    # a walk: feet under the body, never flung out
-    tail_len=0.200, tail_r=(0.036, 0.028), tail_raise=0.36, tail_curl=0.02, tail_split=0.25,
+    ear_root=(-0.040, 0.034, 0.048), ear_tip=(-0.040, 0.040, 0.112), ear_r=0.017,   # pricked straight up
+    front_x=0.120, hind_x=-0.126, leg_top_z=0.196,                 # the feet at the two ends of the barrel
+    front_y=0.066, hind_y=0.066, front_feet_y=0.090, hind_feet_y=0.090,
+    upper=0.108, lower=0.100, leg_r=0.035, paw_r=(0.031, 0.027, 0.018),
+    shoulder_r=(0.050, 0.030, 0.070), haunch_r=(0.060, 0.032, 0.076),
+    stride=0.092, lift=0.056, stance=0.58, bob=0.024, nod=0.016,    # Tibia's horse: front feet travel ~20 px, the body bobs ~4 px
+    tail_len=0.240, tail_r=(0.032, 0.038), tail_raise=0.22, tail_curl=0.02, tail_split=0.25,   # full, to the ground
 )
 MANE_N = 16        # bristle tufts along the whole crest, poll to withers: the upright brush
 FORELOCK = 3       # the forelock, falling over the forehead between the ears
@@ -125,20 +131,28 @@ def _facing(m):
 def pose(m, t):
     p = Q.pose(m, t)
     view = _facing(m)
-    # Facing north a raised head climbs off the top of the canvas (QUADRUPED_RULES): there it is drawn back a little
-    # facing south the head is lowered in front of the chest, face to the viewer (round 3, the lead: as Tibia's horse);
-    # facing north it sinks behind the withers so the figure foreshortens and only the ears show over the back
-    shift = {"N": Vector((-0.085, 0, -0.075)), "S": Vector((0.030, 0.035, -0.095))}.get(view, Vector((0, 0, 0)))
-    for n in HEAD_GROUP:
-        m.objects[n].location = m.objects[n].location + shift
-    chest, hip, head = p["chest"], p["hip"], p["head"] + shift
+    # north and south are made from west and east (DIAGONAL_VIEWS): no per-view poses
+    chest, hip, head = p["chest"], p["hip"], p["head"]
+    if not p["walking"]:
+        # standing, each pair is staggered as Tibia's horse stands (left fore a step forward, left hind a step back),
+        # so the far legs show beside the near ones instead of hiding exactly behind them
+        s = SPEC
+        for leg, dx in (("fl", 0.034), ("fr", -0.006), ("hl", -0.030), ("hr", 0.012)):
+            front, sign = leg[0] == "f", (-1 if leg[1] == "l" else 1)
+            body = chest if front else hip
+            x = s["front_x"] if front else s["hind_x"]
+            top = Vector((x + (body.x - (s["chest"][0] if front else s["hip"][0])), sign * (s["front_y"] if front else s["hind_y"]),
+                          s["leg_top_z"] + (body.z - (s["chest"][1] if front else s["hip"][1]))))
+            foot = Vector((x + (0.012 if front else -0.004) + dx, sign * (s["front_feet_y"] if front else s["hind_feet_y"]),
+                           s["paw_r"][2]))
+            Q._leg(m, s, leg, top, foot, front)
     hr, cr = SPEC["head_r"], SPEC["chest_r"]
     a, walking = p["a"], p["walking"]
     # a short thick neck from the top of the chest to the back of the skull
     withers = chest + Vector((-0.030, 0, cr[2] * 0.88))
     poll = head + Vector((-0.012, 0, hr[2] * 1.02))
-    n0, n1 = chest + Vector((0.040, 0, 0.030)), head + Vector((-0.030, 0, -0.006))
-    m.put_segment("neck", n0, n1, 0.074, 0.064)
+    n0, n1 = chest + Vector((0.040, 0, 0.040)), head + Vector((-0.036, 0, -0.012))
+    m.put_segment("neck", n0, n1, 0.078, 0.066)
     # the jaw and cheek under the back of the head, the mealy muzzle and the nostrils
     m.objects["jaw"].location = head + Vector((-0.004, 0, -0.030))
     nose = m.objects["nose"].location
@@ -146,14 +160,9 @@ def pose(m, t):
     for sign, k in ((1, "l"), (-1, "r")):
         m.objects[f"nostril_{k}"].location = nose + Vector((0.010, sign * 0.020, 0.004))
         e = m.objects[f"eye_{k}"].location
-        m.objects[f"glint_{k}"].location = (e + Vector((0.004, sign * 0.005, 0.004)) if view != "N"
-                                            else head)        # facing north the eyes would peek over the head       # the catch-light
+        m.objects[f"glint_{k}"].location = e + Vector((0.004, sign * 0.005, 0.004))      # the catch-light
         er = m.objects[f"ear_{k}"].location
         m.put_segment(f"rim_{k}", er + Vector((0, 0, 0.018)), er + Vector((0.002, sign * 0.004, 0.064)), 0.012, 0.007)
-    if view == "N":
-        # from behind the face is out of sight: the eyes, muzzle and nostrils would peek round the head (lesson 9)
-        for n in ("eye_l", "eye_r", "muzzle", "nostril_l", "nostril_r", "glint_l", "glint_r"):
-            m.objects[n].location = head
     # the upright brush mane along the whole crest, poll to withers, uneven bristle tips; the forelock
     # the crest: withers to poll, arched over the thick neck (a straight line runs inside it and hides the tufts)
     crest = lambda u: withers.lerp(poll, u) + Vector((0, 0, 0.012 + 0.040 * math.sin(math.pi * min(1.0, u * 1.15))))

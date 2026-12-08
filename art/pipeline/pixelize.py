@@ -257,6 +257,16 @@ class Creature:
             for f, im in enumerate(ims):
                 im.save(fdir / f"{d}_{f}.png")
                 self.frames[d, f] = im
+        if self.meta.get("diagonal_views"):
+            # Tibia's camera leans height up-left at 45 degrees and treats east-west and north-south the same, so its
+            # south sprite is exactly its east sprite turned about the diagonal and north is west turned the same way,
+            # in every walk frame (measured on its horses, buffalo, mammoth, minotaur and behemoth: art/QUADRUPED_RULES.md
+            # "How Tibia builds a horse"). DIAGONAL_VIEWS = True in a model builds its north and south views that way.
+            for d, src in (("S", "E"), ("N", "W")):
+                for f in range(self.n_frames):
+                    im = self.frames[src, f].transpose(Image.Transpose.TRANSPOSE)
+                    im.save(fdir / f"{d}_{f}.png")
+                    self.frames[d, f] = im
         # show just the creature's own tile when everything fits in it (small animals), else the whole canvas
         boxes = [im.getbbox() for im in self.frames.values() if im.getbbox()]
         fits = all(b[0] >= 32 and b[1] >= 32 for b in boxes)

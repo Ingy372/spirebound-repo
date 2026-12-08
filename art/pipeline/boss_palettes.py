@@ -332,7 +332,7 @@ def _pony(coat, belly, points, mane, stripe):
     return {"body": ramp(*coat), "neck": ramp(*coat), "head": ramp(*coat), "ear": ramp(*coat), "jaw": ramp(*lift(coat, 0.92)),
             "muscle": ramp(*lift(coat, 1.06)),                       # shoulder and haunch: a touch lighter, so they read
             "belly": ramp(*lift(coat, 0.82)),                        # the barrel's underside in shadow
-            "snout": ramp(*coat), "muzzle": ramp(*belly),             # pale only at the mealy muzzle
+            "snout": ramp(*coat), "muzzle": ramp(*lift(belly, 0.74)),   # pale only at the mealy muzzle: pale tan, not white
             "nose": ramp((6, 5, 5), (70, 60, 56), (26, 22, 20)), "eye": ramp((4, 3, 3), (60, 44, 34), (20, 14, 10)),
             "glint": [[250, 248, 240]] * 8,
             # the upper leg is the coat a little darker, blending into the dark stocking; hooves darker still

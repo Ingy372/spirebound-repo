@@ -127,3 +127,45 @@ which adds the grass-contrast rule and the body-plan settings for the checker.
 - **Boss mass.** For a bull's build put the size in a deep chest, thick shoulder muscles (`shoulder_r`) over short
   legs and a towering hump, with a small rump (`hip_r` about 0.6 of `chest_r`): the canvas fills top-to-bottom instead
   of only nose-to-tail.
+
+## How Tibia builds a horse (measured 2026-12-08 on Horse 435, War Horse 392 and Donkey 387; local references only)
+
+Measured with the extracted references in `.local/artref/` (never shipped; no pixel or colour of theirs is used).
+
+**1. North and south are the side views turned about the diagonal.** In every Tibia creature checked (the three
+horses, the Water Buffalo, the Mammoth, the Minotaur and the Behemoth) the south sprite is pixel for pixel the east
+sprite transposed (x and y swapped), and north is west transposed, in all nine frames, stand and walk. Tibia's camera
+shifts height up-left at 45 degrees and treats east-west and north-south the same, so this is not a trick but the
+projection. Consequences: the south view is the horse "rearing" along the diagonal (face lower-left of the body, rump
+upper-right), north the same from behind; a south or north view modelled on its own never matches. **Build only east
+and west, and set `DIAGONAL_VIEWS = True`** (pixelize writes S = E transposed and N = W transposed, every frame).
+
+**2. Side view proportions (Horse 435 east, standing, in the 64 px cell).**
+
+| What | Horse 435 | War Horse 392 | Donkey 387 |
+|---|---|---|---|
+| outline, east (w x h) | 51 x 49 | 51 x 49 | 47 x 45 |
+| outline, west (w x h) | 59 x 40 | 58 x 40 | 60 x 43 |
+| covered pixels, east | 1,462 | 1,576 | 1,268 |
+| rows of daylight under the barrel (east) | 15 | 13 | 10 |
+| hind feet, as a share of the east width | 0.35-0.49 | 0.33-0.49 | 0.43-0.53 |
+| front feet, as a share of the east width | 0.80-0.96 | 0.80-0.96 | 0.85-0.94 |
+| colours | 133 | 258 | 41 |
+| outline pixels that are dark | 100% | 100% | 100% |
+
+- The barrel is about 40 px long and 17 deep (about 2.3 to 1); about 14 px of leg shows under it (0.8 of its depth).
+- The feet stand at the two ends of the barrel: the hind pair under the rump, the front pair under the chest. A horse
+  whose front feet stand at 0.65-0.7 of its width reads as "the back legs come too close to the front" (Jay).
+- The neck rises steeply from the withers; the head (about 16 px, 0.4 of the barrel) sits above the front legs, not
+  ahead of them, its top about 14 px above the back line, the face angled down. The tail hangs full to the ground.
+- Standing, each pair of legs is staggered (one a step ahead of the other), so all four legs show.
+- Shading: smooth tone steps with no grain, light from the upper left on the back, croup and face; a one-pixel dark
+  outline all the way round and dark lines between the legs and the body. No coloured lit-side outline.
+
+**3. The walk (Horse 435 east, eight frames).** A diagonal trot: the front feet travel about 20 px, from far forward
+(x 57-63 at frame 2) to tucked under the barrel (x 34-41 at frames 5-6); the hind feet stay in x 16-36 under the rump;
+the body bobs about 4 px (outline height 46-50). Ours: `stride` about 0.09, `lift` 0.056, `bob` 0.024 at the pony's size.
+
+**4. Our Fell Pony to this construction:** `art/models/fell_pony.py` round 4 (east 47 x 46, 13 rows of daylight, hind
+feet 0.26-0.36 and front 0.77-0.91 of the width; DIAGONAL_VIEWS).
+
