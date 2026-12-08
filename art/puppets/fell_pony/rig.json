@@ -1,0 +1,490 @@
+{
+ "name": "fell_pony",
+ "canvas": 64,
+ "root": "barrel",
+ "root_at": [
+  32,
+  40
+ ],
+ "walk_frames": 8,
+ "replace_tolerance": 10,
+ "outline": [
+  34,
+  20,
+  10
+ ],
+ "outline_side": "inside",
+ "groups": {
+  "coat": {
+   "parts": [
+    "barrel",
+    "neck",
+    "head",
+    "near_fore_upper",
+    "near_hind_upper"
+   ],
+   "outline": [
+    34,
+    20,
+    10
+   ]
+  },
+  "hair": {
+   "parts": [
+    "mane",
+    "forelock",
+    "tail"
+   ],
+   "outline": [
+    14,
+    10,
+    8
+   ]
+  },
+  "near_fore_lower": {
+   "parts": [
+    "near_fore_lower"
+   ],
+   "outline": [
+    34,
+    20,
+    10
+   ]
+  },
+  "near_fore_hoof": {
+   "parts": [
+    "near_fore_hoof"
+   ],
+   "outline": [
+    34,
+    20,
+    10
+   ]
+  },
+  "near_hind_lower": {
+   "parts": [
+    "near_hind_lower"
+   ],
+   "outline": [
+    34,
+    20,
+    10
+   ]
+  },
+  "near_hind_hoof": {
+   "parts": [
+    "near_hind_hoof"
+   ],
+   "outline": [
+    34,
+    20,
+    10
+   ]
+  },
+  "far_fore_upper": {
+   "parts": [
+    "far_fore_upper"
+   ],
+   "outline": [
+    34,
+    20,
+    10
+   ]
+  },
+  "far_fore_lower": {
+   "parts": [
+    "far_fore_lower"
+   ],
+   "outline": [
+    34,
+    20,
+    10
+   ]
+  },
+  "far_fore_hoof": {
+   "parts": [
+    "far_fore_hoof"
+   ],
+   "outline": [
+    34,
+    20,
+    10
+   ]
+  },
+  "far_hind_upper": {
+   "parts": [
+    "far_hind_upper"
+   ],
+   "outline": [
+    34,
+    20,
+    10
+   ]
+  },
+  "far_hind_lower": {
+   "parts": [
+    "far_hind_lower"
+   ],
+   "outline": [
+    34,
+    20,
+    10
+   ]
+  },
+  "far_hind_hoof": {
+   "parts": [
+    "far_hind_hoof"
+   ],
+   "outline": [
+    34,
+    20,
+    10
+   ]
+  },
+  "near_ear": {
+   "parts": [
+    "near_ear"
+   ],
+   "outline": [
+    27,
+    19,
+    13
+   ]
+  },
+  "far_ear": {
+   "parts": [
+    "far_ear"
+   ],
+   "outline": [
+    27,
+    19,
+    13
+   ]
+  }
+ },
+ "parts": {
+  "far_hind_upper": {
+   "image": "far_hind_upper.png",
+   "pivot": [
+    3,
+    3
+   ],
+   "z": -8,
+   "parent": "barrel",
+   "at": [
+    13,
+    11
+   ]
+  },
+  "far_hind_lower": {
+   "image": "far_hind_lower.png",
+   "pivot": [
+    2,
+    2
+   ],
+   "z": -7,
+   "parent": "far_hind_upper",
+   "at": [
+    3,
+    13
+   ]
+  },
+  "far_hind_hoof": {
+   "image": "far_hind_hoof.png",
+   "pivot": [
+    2,
+    -1
+   ],
+   "z": -6,
+   "parent": "far_hind_lower",
+   "at": [
+    6,
+    7
+   ]
+  },
+  "far_fore_upper": {
+   "image": "far_fore_upper.png",
+   "pivot": [
+    3,
+    3
+   ],
+   "z": -5,
+   "parent": "barrel",
+   "at": [
+    27,
+    13
+   ]
+  },
+  "far_fore_lower": {
+   "image": "far_fore_lower.png",
+   "pivot": [
+    2,
+    2
+   ],
+   "z": -4,
+   "parent": "far_fore_upper",
+   "at": [
+    4,
+    10
+   ]
+  },
+  "far_fore_hoof": {
+   "image": "far_fore_hoof.png",
+   "pivot": [
+    2,
+    -1
+   ],
+   "z": -3,
+   "parent": "far_fore_lower",
+   "at": [
+    3,
+    8
+   ]
+  },
+  "tail": {
+   "image": "tail.png",
+   "pivot": [
+    4,
+    1
+   ],
+   "z": -2,
+   "parent": "barrel",
+   "at": [
+    2,
+    4
+   ]
+  },
+  "far_ear": {
+   "image": "far_ear.png",
+   "pivot": [
+    1,
+    6
+   ],
+   "z": -1,
+   "parent": "head",
+   "at": [
+    -1,
+    1
+   ]
+  },
+  "barrel": {
+   "image": "barrel.png",
+   "pivot": [
+    18,
+    10
+   ],
+   "z": 0
+  },
+  "near_hind_upper": {
+   "image": "near_hind_upper.png",
+   "pivot": [
+    3,
+    3
+   ],
+   "z": 1,
+   "parent": "barrel",
+   "at": [
+    9,
+    13
+   ]
+  },
+  "near_hind_lower": {
+   "image": "near_hind_lower.png",
+   "pivot": [
+    2,
+    2
+   ],
+   "z": 2,
+   "parent": "near_hind_upper",
+   "at": [
+    4,
+    13
+   ]
+  },
+  "near_hind_hoof": {
+   "image": "near_hind_hoof.png",
+   "pivot": [
+    1,
+    0
+   ],
+   "z": 3,
+   "parent": "near_hind_lower",
+   "at": [
+    7,
+    7
+   ]
+  },
+  "near_fore_upper": {
+   "image": "near_fore_upper.png",
+   "pivot": [
+    3,
+    3
+   ],
+   "z": 4,
+   "parent": "barrel",
+   "at": [
+    34,
+    15
+   ]
+  },
+  "near_fore_lower": {
+   "image": "near_fore_lower.png",
+   "pivot": [
+    2,
+    2
+   ],
+   "z": 5,
+   "parent": "near_fore_upper",
+   "at": [
+    6,
+    10
+   ]
+  },
+  "near_fore_hoof": {
+   "image": "near_fore_hoof.png",
+   "pivot": [
+    2,
+    -1
+   ],
+   "z": 6,
+   "parent": "near_fore_lower",
+   "at": [
+    4,
+    8
+   ]
+  },
+  "neck": {
+   "image": "neck.png",
+   "pivot": [
+    6,
+    23
+   ],
+   "z": 7,
+   "parent": "barrel",
+   "at": [
+    26,
+    10
+   ]
+  },
+  "mane": {
+   "image": "mane.png",
+   "pivot": [
+    8,
+    15
+   ],
+   "z": 8,
+   "parent": "neck",
+   "at": [
+    5,
+    9
+   ]
+  },
+  "head": {
+   "image": "head.png",
+   "pivot": [
+    3,
+    3
+   ],
+   "z": 9,
+   "parent": "neck",
+   "at": [
+    11,
+    1
+   ]
+  },
+  "near_ear": {
+   "image": "near_ear.png",
+   "pivot": [
+    0,
+    6
+   ],
+   "z": 10,
+   "parent": "head",
+   "at": [
+    3,
+    1
+   ]
+  },
+  "forelock": {
+   "image": "forelock.png",
+   "pivot": [
+    1,
+    0
+   ],
+   "z": 11,
+   "parent": "head",
+   "at": [
+    5,
+    -1
+   ]
+  }
+ },
+ "frames": {
+  "stand": {
+   "root": [
+    0,
+    0
+   ],
+   "angles": {}
+  },
+  "walk": [
+   {
+    "root": [
+     0,
+     0
+    ],
+    "angles": {}
+   },
+   {
+    "root": [
+     0,
+     0
+    ],
+    "angles": {}
+   },
+   {
+    "root": [
+     0,
+     0
+    ],
+    "angles": {}
+   },
+   {
+    "root": [
+     0,
+     0
+    ],
+    "angles": {}
+   },
+   {
+    "root": [
+     0,
+     0
+    ],
+    "angles": {}
+   },
+   {
+    "root": [
+     0,
+     0
+    ],
+    "angles": {}
+   },
+   {
+    "root": [
+     0,
+     0
+    ],
+    "angles": {}
+   },
+   {
+    "root": [
+     0,
+     0
+    ],
+    "angles": {}
+   }
+  ]
+ },
+ "layout": "parts.json"
+}

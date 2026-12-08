@@ -329,6 +329,7 @@ def assemble(parts=None, order=None):
         if len(col) > 4 and col.min() < 40 and (col.min() == 0 or owner[col.min() - 1, x] < 0):   # the back's top only
             canvas[col[1], x, :3] = STRIPE[11]
             canvas[col[2], x, :3] = COAT[13]
+    FINISHED.update(canvas=canvas.copy(), owner=owner.copy(), v=v, order=list(order))
     # the outline: on the silhouette, and where a front part meets a different part behind it (none inside the coat)
     out = canvas.copy()
     for y in range(64):
@@ -348,10 +349,32 @@ def assemble(parts=None, order=None):
     return out
 
 
+FINISHED = {}
+
+
+def bake():
+    """Carry the finish done on the assembled figure (the coat shaded as one surface, hair strokes, the muzzle, the face
+    marks, the spine stripe, clean-up) back into the part images, so the puppet rig's posed frames keep it: each
+    visible pixel takes its finished colour; a coat pixel hidden under another part takes the coat's light at that
+    spot, so it matches if a pose uncovers it."""
+    canvas, owner, v, order = FINISHED["canvas"], FINISHED["owner"], FINISHED["v"], FINISHED["order"]
+    n = len(COAT)
+    for i, name in enumerate(order):
+        layer = PARTS[name]
+        m = layer[..., 3] > 0
+        if name in SKIN:
+            for y, x in zip(*np.nonzero(m)):
+                layer[y, x, :3] = COAT[int(np.clip(round(v[y, x] * (n - 1)), 0, n - 1))]
+        vis = m & (owner == i)
+        layer[vis, :3] = canvas[vis, :3]
+
+
 if __name__ == "__main__":
     (HERE / "parts").mkdir(exist_ok=True)
     for old in (HERE / "parts").glob("*.png"):
         old.unlink()
+    standing = assemble()
+    bake()
     meta = {"view": "E", "cell": 64, "lean": LEAN, "order": ORDER, "parts": {}}
     for name in ORDER:
         layer = PARTS[name]
@@ -359,6 +382,6 @@ if __name__ == "__main__":
         x0, y0, x1, y1 = int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
         Image.fromarray(layer[y0:y1, x0:x1]).save(HERE / "parts" / f"{name}.png")
         meta["parts"][name] = {"file": f"parts/{name}.png", "at": [x0, y0], "pivot": list(PIVOTS[name])}
-    Image.fromarray(assemble()).save(HERE / "standing_E.png")
+    Image.fromarray(standing).save(HERE / "standing_E.png")
     (HERE / "parts.json").write_text(json.dumps(meta, indent=1) + "\n")
     print("wrote", len(ORDER), "parts, parts.json and standing_E.png")
