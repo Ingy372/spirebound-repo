@@ -1725,6 +1725,128 @@ HL6_CASES = [
 REVIEW_CASES += HL6_CASES
 
 
+# HL10: Floor 2's mounts on real characters (scripts/spirebound/dev_mounts.lua, lib/spirebound/mounts.lua). A fresh
+# character plays The First Saddle from Stablehand Wyn to riding out (the halter from Ropemaker Iwan, three calm oat-cake
+# offerings a minute apart at the week's herd, the pony led home and spooked on the way, the saddle, the mount key);
+# another checks every riding rule (design section 9), and a second character on its account finds the mount there.
+def _m(lines, what):
+    return _rv(lines, what)
+
+
+def _hl10_quest(lines):
+    st = _m(lines, "hl10state")
+    prep = _m(lines, "hl10prep")[0]
+    stages = [r["stage"] for r in st]
+    offers = list(dict.fromkeys(r["offers"] for r in st if r["stage"] in ("herd", "lead")))
+    after = [r for r in st if r["stage"] == "lead"]
+    spook, calm = (after[1], after[2]) if len(after) >= 3 else ({"ledspeed": -1}, {"ledspeed": -1})
+    end = st[-1]
+    rode = [r for r in st if r["riding"] == 1 and r["settled"] == 1]
+    stalls = _m(lines, "hl10stalls")[-1]
+    good = (prep["open"] == 1 and "halter" in stages and "herd" in stages and "lead" in stages and end["stage"] == "done"
+            and offers[:4] == [0, 1, 2, 3] and spook["ledspeed"] <= 5 and calm["ledspeed"] > 50
+            and end["has1"] + end["owned"] >= 2 and end["title"] == 1 and bool(rode) and rode[-1]["bonus"] == 10
+            and rode[-1]["speed"] == rode[-1]["base"] + 10 and stalls["stalls"] >= 1 and stalls["riding"] == 0)
+    return good, ("stages %s; offers seen %s; spooked pony speed %s, calm %s; end: stage %s, mounts owned %s, has the dun "
+                  "%s, title %s; riding %s (speed %s on base %s, bonus %s); stable doors %s, signs %s; in the stable: %s of "
+                  "your mounts in the stalls, riding %s"
+                  % ("->".join(dict.fromkeys(stages)), offers, spook["ledspeed"], calm["ledspeed"], end["stage"], end["owned"],
+                     end["has1"], end["title"], rode[-1]["riding"] if rode else 0, rode[-1]["speed"] if rode else "-",
+                     rode[-1]["base"] if rode else "-", rode[-1]["bonus"] if rode else "-", prep["doors"], prep["signs"],
+                     stalls["stalls"], stalls["riding"]))
+
+
+def _hl10_rules(lines):
+    tagged = [(k, kv) for k, kv in lines if k.startswith("hl10")]
+    marks = [kv for k, kv in tagged if k == "hl10state"]
+    # the script logs a state after each step, in this order:
+    names = ["mounted", "hit", "refused", "remounted", "attacked", "under", "town", "lab", "boss_town", "boss"] + \
+        ["speed_%d" % i for i in range(1, 8)]
+    got = dict(zip(names, marks))
+    calf = _m(lines, "hl10calf")[-1]
+    trail = _m(lines, "hl10trail")[-1]
+    scan = _m(lines, "hl10scan")[-1]
+    sl = _m(lines, "hl10speedlevel")[-1]
+    speeds = [got["speed_%d" % i]["speed"] - got["speed_%d" % i]["base"] for i in range(1, 8) if "speed_%d" % i in got]
+    checks = {
+        "riding gives +10 once settled": got["mounted"]["riding"] == 1 and got["mounted"]["speed"] == got["mounted"]["base"] + 10,
+        "a hit puts you on foot": got["hit"]["riding"] == 0 and got["hit"]["speed"] == got["hit"]["base"],
+        "no mounting within 10 s of a blow": got["refused"]["riding"] == 0 and got["refused"]["lock"] > 0,
+        "on again after 10 s": got["remounted"]["riding"] == 1,
+        "attacking puts you on foot": got["attacked"]["riding"] == 0,
+        "no riding underground": got["under"]["riding"] == 0 and got["under"]["z"] == 8,
+        "riding in town": got["town"]["riding"] == 1,
+        "off in the labyrinth": got["lab"]["riding"] == 0,
+        "off in a boss hall": got["boss"]["riding"] == 0 and got["boss_town"]["riding"] == 1,
+        "every mount the same speed": len(speeds) == 7 and set(speeds) == {10},
+        "trail meal and mount: the larger counts": trail["bonus"] == max(0, 10 - trail["trail"]) and trail["speed"] == trail["base"] + max(10, trail["trail"]),
+        "labyrinths covered": scan["lab1walk"] > 50 and scan["lab2walk"] > 50 and scan["lab1open"] == 0 and scan["lab2open"] == 0,
+        "a level is 1 speed (riding = 10 levels)": sl["base2"] - sl["base"] == 1 and sl["level2"] == sl["level"] + 1,
+        "calf: a miss waits, the limit gives it, owners never roll, the longest wait wins": calf["miss"] == "none" and calf["waited"] == 1
+            and calf["pity"] != "none" and calf["again"] == "none" and calf["share"] == "B" and calf["has7"] == 1,
+    }
+    bad = [k for k, v in checks.items() if not v]
+    return not bad, ("%d of %d rules hold%s; speeds over base per mount %s; labyrinth tiles walkable/rideable %s/%s and "
+                     "%s/%s; trail %s -> bonus %s" % (len(checks) - len(bad), len(checks), ("; FAILED: " + ", ".join(bad)) if bad else "",
+                                                       speeds, scan["lab1walk"], scan["lab1open"], scan["lab2walk"], scan["lab2open"],
+                                                       trail["trail"], trail["bonus"]))
+
+
+def _hl10_alt(lines):
+    st = _m(lines, "hl10state")
+    first, last = st[0], st[-1]
+    good = first["has1"] == 1 and first["owned"] >= 1 and last["riding"] == 1 and last["speed"] == last["base"] + 10
+    return good, "second character of the account: has the dun pony %s (account owns %s), rides %s at speed %s on base %s" % (
+        first["has1"], first["owned"], last["riding"], last["speed"], last["base"])
+
+
+_S = (1, "say", "/hl10 state")
+_CAKE = [(2, "say", "/hl10 goto meadow"), (1, "say", "/hl10 cake {sparfile}"), (2, "say", "/hl10 state")]
+FIRST_SADDLE = ([(3, "say", "/hl10 prep"), (2, "say", "/hl10 goto wyn"), (1, "say", "hi"), (2, "npc", "first saddle"),
+                 (2, "npc", "yes"), (1, "npc", "bye"), _S,
+                 (2, "say", "/hl10 goto iwan"), (1, "say", "hi"), (2, "npc", "trade"), (2, "buy", "3003 1"), (2, "npc", "halter"),
+                 (2, "npc", "yes"), (1, "npc", "bye"), _S]
+                + _CAKE + [(50, "say", "/hl10 state")] + _CAKE + [(50, "say", "/hl10 state")] + _CAKE
+                + [(2, "say", "/hl10 prowl"), (3, "say", "/hl10 state"), (1, "say", "/hl10 calm"), (3, "say", "/hl10 state"),
+                   (2, "say", "/hl10 goto nearhome"),
+                   (1, "say", "/hl10 walkwyn {sparfile}"), (1, "walkfile", "{sparfile} 0.7"), (4, "say", "/hl10 state"),
+                   (1, "say", "hi"), (2, "npc", "saddle"), (1, "npc", "bye"), _S,
+                   (3, "say", "/hl10 ride"), (4, "say", "/hl10 state"), (1, "walk", "s"), (1, "walk", "s"), (2, "say", "/hl10 state"),
+                   (1, "say", "/hl10 goto stable"), (3, "say", "/hl10 stalls")])
+
+_ON, _OFF = (3, "say", "/hl10 ride"), (1, "mount", "0")   # on: the mount shown (the game's mount path); off: the mount key        # (the engine refuses the mount key within 3 s of the last press)
+RIDING_RULES = ([(3, "say", "/hl10 prep"), (1, "say", "/hl10 grant all"),
+                 (1, "say", "/hl10 goto town"),
+                 _ON, (4, "say", "/hl10 state"),                                                         # mounted
+                 (1, "say", "/hl10 hitme"), (1, "say", "/hl10 state"),                                   # hit
+                 _ON, (2, "say", "/hl10 state"),                                                         # refused
+                 (11, "say", "/hl10 ride"), (4, "say", "/hl10 state"),                                          # remounted
+                 (1, "say", "/hl10 roe {sparfile}"), (1, "attackfile", "{sparfile}"), (2, "say", "/hl10 state"),   # attacked
+                 (1, "attack", "0"), (12, "say", "/hl10 goto under"), _ON, (2, "say", "/hl10 state"),   # under
+                 (1, "say", "/hl10 goto town"), _ON, (4, "say", "/hl10 state"),                          # town
+                 (1, "say", "/hl10 goto lab1"), (3, "say", "/hl10 state"),                               # lab
+                 (1, "say", "/hl10 goto town"), (11, "say", "/hl10 calm"), _ON, (4, "say", "/hl10 state"),                          # boss_town
+                 (1, "say", "/hl10 goto boss"), (3, "say", "/hl10 state"),                               # boss
+                 (1, "say", "/hl10 goto town"), (11, "say", "/hl10 calm")]
+                + [st for key in ("fell_pony_dun", "fell_pony_grulla", "fell_pony_red", "grazer_yearling", "hornwater_steer",
+                                  "chime_hart", "crowned_calf")
+                   for st in [(3, "say", "/hl10 ride " + key), (4, "say", "/hl10 state"), _OFF]]           # speed_1..7
+                + [_ON, (4, "say", "/hl10 trail"), (3, "say", "/hl10 calf"), (1, "say", "/hl10 scan"), (1, "say", "/hl10 speedlevel")])
+
+HL10_CASES = [
+    dict(name="HL10 The First Saddle on a fresh character, from Wyn to riding out", voc=3, level=40, stay=3,
+         logins=[FIRST_SADDLE], check=_hl10_quest),
+    dict(name="HL10 the riding rules (design 9)", voc=4, level=50, stay=3, delay=4, logins=[RIDING_RULES], check=_hl10_rules),
+    dict(name="HL10 a second character on the same account has the mount", voc=1, level=45, stay=3, delay=150,
+         same_account="HL10 the riding rules (design 9)",
+         logins=[[(3, "say", "/hl10 state"), (1, "say", "/hl10 goto town"), _ON,
+                  (4, "say", "/hl10 state")]], check=_hl10_alt),
+    dict(name="HL10 clean-up: Floor 2 sealed again on the test copy", voc=1, level=40, stay=2, delay=330,
+         logins=[[(2, "say", "/rv floorsreset")]], check=lambda lines: (True, "done")),
+]
+REVIEW_CASES += HL10_CASES
+
+
 async def review_test(only=None):
     e = env()
     db = config_value("mysqlDatabase")
@@ -1753,6 +1875,12 @@ async def review_test(only=None):
             names[names.index(c["char"])] = c["charname"]
             tokens[c["charname"]] = tokens.pop(c["char"])
             c["char"] = c["charname"]
+    for c in cases:   # HL10: a second character on an earlier case's account (logs in with that account's session)
+        other = next((x for x in cases if x["name"] == c.get("same_account")), None)
+        if other:
+            sql(e, db, "UPDATE players SET account_id = (SELECT a FROM (SELECT account_id AS a FROM players WHERE name = '%s') k) "
+                "WHERE name = '%s';" % (other["char"], c["char"]))
+            tokens[c["char"]] = tokens[other["char"]]
     plan_file = ROOT / ".build" / "loadtest_plan.txt"
     plan_file.write_text("")
     srv = Server(e, plan_file)

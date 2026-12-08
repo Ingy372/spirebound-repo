@@ -1,0 +1,105 @@
+-- HL10: Floor 2's mounts (lib/spirebound/mounts.lua, scripts/spirebound/mounts.lua; numbers from tools/gen_mounts.py).
+-- Real characters play the rules and The First Saddle in tools/loadtest.py review --only HL10.
+local M, D = SpireMounts, SpireMountData
+
+SpireTest.add("mounts: one speed for every mount, about ten levels' worth", function()
+	SpireTest.eq(D.SPEED, 10, "riding adds 10 speed (a level is 1 speed in this engine)")
+	SpireTest.eq(#D.MOUNTS, 7, "seven mounts: the Fell Pony in three coats and four more")
+	for _, m in ipairs(D.MOUNTS) do
+		SpireTest.eq(m.speed == nil, true, m.name .. " has no speed of its own")
+		SpireTest.eq(type(m.hint) == "string" and #m.hint > 20, true, m.name .. " has a hint on Wyn's board")
+	end
+	SpireTest.eq(M.bonusFor(0), 10, "no meal: the mount's 10")
+	SpireTest.eq(M.bonusFor(4), 6, "a small Trail meal: the larger counts, never both")
+	SpireTest.eq(M.bonusFor(22), 0, "a big Trail meal beats the mount: nothing added")
+end)
+
+SpireTest.add("mounts: never in a fight, never underground, under a roof or in a boss hall", function()
+	SpireTest.eq(M.mayMount(nil, 50000), true, "never fought: may ride")
+	SpireTest.eq(M.mayMount(45000, 50000), false, "5 s after a blow: not yet")
+	SpireTest.eq(M.lockLeft(45000, 50000), 5, "5 seconds left")
+	SpireTest.eq(M.mayMount(40000, 50000), true, "10 s after a blow: on again")
+	SpireTest.eq(M.placeReason(7, false, "open"), nil, "open land")
+	SpireTest.eq(M.placeReason(7, false, "town"), nil, "town streets")
+	SpireTest.eq(M.placeReason(8, false, nil) ~= nil, true, "underground")
+	SpireTest.eq(M.placeReason(7, true, "town") ~= nil, true, "indoors (a roof over you)")
+	SpireTest.eq(M.placeReason(4, false, "bossroom") ~= nil, true, "a boss hall")
+	SpireTest.eq(M.zoneTier(Position(1230, 1025, 4)), "bossroom", "the Axe-Lord's hall is a boss hall")
+	SpireTest.eq(M.placeReasonAt(Position(1230, 1025, 4)) ~= nil, true, "so nobody rides in it")
+end)
+
+SpireTest.add("mounts: three calm offerings always work, rushing bolts the herd, nothing is left to luck", function()
+	local calm = { riding = false, lockLeft = 0, hostileNear = false, dist = 1, bolting = false }
+	SpireTest.eq(M.offerResult({ offers = 0 }, calm, 1000), "ok", "the first")
+	SpireTest.eq(M.offerResult({ offers = 1, last = 1000 }, calm, 1000 + D.OFFER_RUSH - 1), "rush", "too soon: the herd bolts")
+	SpireTest.eq(M.offerResult({ offers = 1, last = 1000 }, calm, 1000 + D.OFFER_GAP), "ok", "a minute later: the second")
+	SpireTest.eq(M.offerResult({ offers = 2, last = 1000 }, calm, 1000 + D.OFFER_GAP), "done", "the third: gentled")
+	local function with(k, v)
+		local c = {}
+		for kk, vv in pairs(calm) do
+			c[kk] = vv
+		end
+		c[k] = v
+		return c
+	end
+	SpireTest.eq(M.offerResult({ offers = 0 }, with("riding", true), 1000), "riding", "not from the saddle")
+	SpireTest.eq(M.offerResult({ offers = 0 }, with("dist", 5), 1000), "far", "standing by it")
+	SpireTest.eq(M.offerResult({ offers = 0 }, with("lockLeft", 3), 1000), "fight", "not straight after a fight")
+	SpireTest.eq(M.offerResult({ offers = 0 }, with("hostileNear", true), 1000), "prowler", "no monster near")
+	SpireTest.eq(M.offerResult({ offers = 0 }, with("bolting", true), 1000), "bolting", "not while it runs")
+	SpireTest.eq(D.OFFERINGS, 3, "three offerings")
+	for t = 0, 3 do
+		SpireTest.eq(M.weekHerd(t * M.WEEK + 100) == t % 3 + 1, true, "week " .. t .. ": herd " .. (t % 3 + 1))
+	end
+end)
+
+SpireTest.add("mounts: the Crowned Calf's roll, shared by the party, with a limit on bad luck", function()
+	SpireTest.eq(M.calfWinner({ a = 0 }, 0.99), nil, "a missed roll: no calf")
+	SpireTest.eq(M.calfWinner({ a = 0 }, D.CALF_CHANCE / 2), "a", "a lucky roll: the calf")
+	SpireTest.eq(M.calfWinner({ a = D.CALF_PITY - 1 }, 0.99), "a", "at the limit: the calf whatever the roll")
+	SpireTest.eq(M.calfWinner({ a = 2, b = 7, c = 0 }, 0.0), "b", "the party's calf goes to the longest wait")
+	SpireTest.eq(M.calfWinner({}, 0.0), nil, "nobody without one: nobody rolls")
+end)
+
+SpireTest.add("mounts: the Fell Pony herds and Wyn's three coats", function()
+	for herd = 1, 3 do
+		local m = M.ponyOfHerd(herd)
+		SpireTest.eq(m ~= nil and m.how == "saddle", true, "coat " .. herd .. " comes from The First Saddle")
+		SpireTest.eq(M.herdOfName(m.name), herd, m.name .. " is herd " .. herd)
+		SpireTest.eq(MonsterType(m.name) ~= nil, true, m.name .. " grazes on the Downs (a monster file)")
+		SpireTest.eq(SpireHerds.KINDS[m.name] ~= nil, true, m.name .. " bolts with its herd")
+	end
+	SpireTest.eq(MonsterType(M.LED_NAME) ~= nil, true, "the haltered pony exists")
+	SpireTest.eq(M.herdOfName("Highland Roe"), nil, "a roe is no pony")
+end)
+
+SpireTest.add("mounts: the stable keepers' words as the tower stands", function()
+	local said
+	local h = { say = function(self, t) said = t end }
+	local store = {}
+	local fake = {
+		getId = function() return 999001 end, getAccountId = function() return 999001 end,
+		kv = function() return { scoped = function() return { get = function(_, k) return store[k] end,
+			set = function(_, k, v) store[k] = v end, remove = function(_, k) store[k] = nil end } end } end,
+		addItem = function() end, getItemCount = function() return 0 end,
+	}
+	M.testOpen = false
+	SpireTest.eq(M.wynTalk(nil, h, fake, "stable"), true, "Wyn answers about the stable while it is shut")
+	SpireTest.eq(said == M.TEXT.wynShut, true, "shut")
+	SpireTest.eq(M.odellLine("stable"), nil, "Odell keeps his waiting lines")
+	M.testOpen = true
+	M.wynTalk(nil, h, fake, "stable")
+	SpireTest.eq(said == M.TEXT.wynOpen, true, "open once Floor 2 is")
+	M.wynTalk(nil, h, fake, "first saddle")
+	SpireTest.eq(said == M.TEXT.offer, true, "Wyn offers The First Saddle")
+	M.wynTalk(nil, h, fake, "yes")
+	SpireTest.eq((store.state or {}).stage, "halter", "taken: off to the ropemaker")
+	SpireTest.eq(M.odellLine("stable") == M.TEXT.odellOpen, true, "Odell talks about the open stable")
+	SpireTest.eq(M.odellLine("mounts") == M.TEXT.odellMounts, true, "and points new players up the tower")
+	SpireTest.eq(M.mayBuy(fake, D.OAT_CAKE), false, "no oat cake before riding out")
+	store.state = { stage = "done" }
+	SpireTest.eq(M.mayBuy(fake, D.OAT_CAKE), true, "oat cake for riders")
+	M.testOpen = nil
+	M.offered[999001] = nil
+	M.gentling[999001] = nil
+end)

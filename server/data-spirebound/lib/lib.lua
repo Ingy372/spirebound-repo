@@ -84,5 +84,7 @@ dofile(DATA_DIRECTORY .. "/lib/spirebound/floor2_secrets.lua") -- HL6: Floor 2's
 dofile(DATA_DIRECTORY .. "/lib/spirebound/rumours.lua")
 dofile(DATA_DIRECTORY .. "/lib/spirebound/teasers_data.lua") -- FU2/FU3 (tools/gen_teasers.py)
 dofile(DATA_DIRECTORY .. "/lib/spirebound/teasers.lua")
+dofile(DATA_DIRECTORY .. "/lib/spirebound/mounts_data.lua") -- HL10: Floor 2's mounts (tools/gen_mounts.py)
+dofile(DATA_DIRECTORY .. "/lib/spirebound/mounts.lua")
 dofile(DATA_DIRECTORY .. "/lib/spirebound/stair_camp.lua")
 dofile(DATA_DIRECTORY .. "/lib/core/load.lua")

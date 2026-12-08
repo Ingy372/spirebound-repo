@@ -77,7 +77,7 @@ def _game():
     from gen_npcs import NPCS
     import highrest_people
     monsters = floor_monsters()
-    highrest = highrest_people.shops()                       # Highrest's shops (HL5): what a Floor 2 hunter pays
+    highrest = highrest_people.shops(mounts=False)                       # Highrest's shops (HL5): what a Floor 2 hunter pays
     price, buyback, cheapest = {}, {}, {}
     for rows in highrest.values():
         for _n, cid, buy, sell in rows:
@@ -247,6 +247,22 @@ def rows():
     out += party_rows(APEX["id"], APEX["title"][0].upper() + APEX["title"][1:], "large", f"{lo}-{hi}", mix, 10 ** 6,
                       ROOST_PARTY, (lo + hi) // 2)
     return out
+
+
+# HL10 mounts (design docs/superpowers/specs/2026-12-07-floor2-mounts-design.md section 5): what The First Saddle
+# costs. A halter is "a few coins and a coil of rope" (about a minute of hunting on Floor 2's first ground, solo, at
+# the price the poorest class earns); an oat cake, which Wyn sells to riders afterwards, a quarter of that.
+HALTER_MINUTES = 1.0
+OAT_CAKE_MINUTES = 0.25
+
+
+def mount_prices():
+    """{'halter': gold the ropemaker asks besides the rope, 'oat_cake': Wyn's price}: from the first ground's solo rows."""
+    first = min(r["levels"][0] for r in rows())
+    low = min(r["net_npc_h"] for r in rows() if r["kind"] == "solo" and r["levels"][0] == first)
+    def per(minutes, step):
+        return max(step, int(round(low * minutes / 60 / step)) * step)
+    return {"halter": per(HALTER_MINUTES, 10), "oat_cake": per(OAT_CAKE_MINUTES, 5)}
 
 
 def FLOOR2_APEX():

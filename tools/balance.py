@@ -685,6 +685,16 @@ def main(argv):
         dear = {k: v * 10 for k, v in floor2_monsters.material_prices(monsters).items()}
         assert any("materials pay" in p for p in floor2_monsters.problems(monsters, dear)), "dear Floor 2 materials must fail"
         assert not floor2_monsters.problems(monsters), floor2_monsters.problems(monsters)
+        import gen_mounts                          # HL10: a mount faster than the rest, or riding worth 30 levels, must fail
+        _keep = gen_mounts.MOUNTS[0].get("speed")
+        gen_mounts.MOUNTS[0]["speed"] = gen_mounts.MOUNT_SPEED + 5
+        assert any("its own speed" in p for p in gen_mounts.problems()), "a faster mount must fail"
+        gen_mounts.MOUNTS[0].pop("speed")
+        _ms = gen_mounts.MOUNT_SPEED
+        gen_mounts.MOUNT_SPEED = 30 * gen_mounts.SPEED_PER_LEVEL
+        assert any("levels of speed" in p for p in gen_mounts.problems()), "riding worth 30 levels must fail"
+        gen_mounts.MOUNT_SPEED = _ms
+        assert not gen_mounts.problems(), gen_mounts.problems()
         print("balance selftest: OK (a bad price, an overpaid task and broken weapon qualities all fail the check)")
         return 0
     rows, problems = rows_and_problems(monsters, floors, prices, houses, tasks)
@@ -711,6 +721,8 @@ def main(argv):
     problems += floor2_monsters.problems(monsters)
     import economy_floor2                          # HL8: Floor 2's supply check, materials' uses and hours (Q149)
     problems += economy_floor2.problems()
+    import gen_mounts                              # HL10: one riding speed for every mount (ten levels' worth), the calf's limit
+    problems += gen_mounts.problems()
     # QA1 (cooking design 4: "food never beats gear"): a Masterwork Floor 1 meal's damage bonus stays under a share of
     # what Floor 1's best weapon adds over a fresh one
     import gen_gear as _gg

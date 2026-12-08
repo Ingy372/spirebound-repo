@@ -180,6 +180,28 @@ class Bot:
                         kind = "use" if kind == "usefile" else "usewith"
                         if len(text.split()) not in ((5,) if kind == "use" else (8, 10)):   # the server wrote nothing
                             continue
+                    if kind == "useoncfile":          # HL10: use an item on a creature, "x y z itemid stackpos creatureid"
+                        try:                          # from the file the server wrote (as a crosshair on a creature does)
+                            v = [int(x) for x in Path(text).read_text().split()]
+                        except (OSError, ValueError):
+                            v = []
+                        if len(v) == 6:
+                            self.send(bytes([0x84]) + struct.pack("<HHBHBI", *v))
+                            await self.writer.drain()
+                        continue
+                    if kind == "rawfile":             # HL10: send the packet body the server wrote into this file (hex)
+                        try:
+                            body = bytes.fromhex(Path(text).read_text().strip())
+                        except (OSError, ValueError):
+                            body = b""
+                        if body:
+                            self.send(body)
+                            await self.writer.drain()
+                        continue
+                    if kind == "mount":               # HL10: the mount key: "1" to get on, "0" to get off
+                        self.send(bytes([0xD4, int(text)]))
+                        await self.writer.drain()
+                        continue
                     if kind == "use":                 # use the item at "x y z itemid stackpos" (as a right click does)
                         x, y, z, iid, stack = (int(v) for v in text.split())
                         self.send(bytes([0x82]) + struct.pack("<HHBHBB", x, y, z, iid, stack, 0))
