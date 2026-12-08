@@ -89,3 +89,4 @@ Started: HL2 (eight grounds and four caves of their own, with FW1 and FW2), HL8 
   (`art/puppets/fell_pony_cam/hand_E.py`): leaf-shaped ears three pixels wide, each leg one unbroken shape with a
   haunch, hock, knee and feathered hoof. The parts Jay accepted (5a37f869) are unchanged, pixel for pixel. Waiting
   for the lead's look; not sent to Jay, not in the game.
+- 2026-12-08: Fell Pony standing east, second pass on the legs (the lead's notes): the pony now stands square, with the near foreleg under the shoulder instead of braced out in front; lower legs are thicker, the feather flares over each hoof, the hooves are lighter, and a dark notch with a light point marks the hock against the tail. Ears and every part Jay accepted are unchanged (proof: 0 of 1,022 pixels). Waiting for the lead's look; not sent to Jay, not in the game.

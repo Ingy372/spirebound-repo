@@ -12,12 +12,14 @@ What the grids hold (Jay: "ears are too skinny ... tibias are a lot wider"; "the
 a complete leg all the way down"):
 - ears: leaves three pixels of fill wide through the middle with a one-pixel tip; the near ear's lower half tucks
   behind the forelock, the far ear is lower, a step darker and leans away;
-- legs: one unbroken outline down each side from body to hoof. Hind legs: the front of the gaskin slopes back to the
-  hock, the point of the hock stands out behind, the cannon drops plumb, the pastern carries the hoof forward.
-  Forelegs: the forearm slopes forward from the breast, a knee that bulges to the front, the cannon on to the fetlock.
-  One light band runs the length of each leg through coat and stocking; the stocking starts at the joint through one
-  row of dark coat (no dither); the feather widens the foot and hangs over the hoof. Far legs a step darker.
-Hoof and joint positions are the underlay's (art/models/fell_pony_cam.py through finish.py's underlay_legs()).
+- legs: one unbroken outline down each side from body to hoof. Hind legs: the front of the gaskin slopes back from
+  the stifle to the hock, a dark notch and a light point mark the hock against the tail, the cannon drops plumb, the
+  hoof sits a pixel forward. Forelegs stand square under the shoulder: a broad forearm tapering to a knee that bulges
+  forward, a plumb cannon. Cannons are five pixels of fill wide. One light band runs the length of each leg through
+  coat and stocking; the stocking starts at the joint through one row of dark coat (no dither). The feather (our
+  mark against Tibia's horse) flares to seven pixels over the hoof; the hoof has a light top and a dark line under it.
+  Far legs are a step darker and stand one pixel higher.
+Hind hoof and hock positions are the underlay's (art/models/fell_pony_cam.py through finish.py's underlay_legs()).
 """
 from __future__ import annotations
 
@@ -35,83 +37,84 @@ PAL = {
     "G": (118, 100, 80), "H": (78, 64, 52), "I": (46, 37, 30),                # stocking
     "h": (62, 50, 40), "i": (38, 30, 24),                                     # far-side stocking
     "P": (200, 182, 146), "Q": (155, 140, 113), "q": (110, 98, 80),           # feather
-    "N": (20, 17, 16), "n": (70, 62, 54),                                     # hoof
+    "N": (30, 25, 22), "n": (78, 68, 58), "m": (128, 114, 96),                # hoof
 }
 # the underlay's hoof centre and knee or hock (None where the underlay hides it), from finish.py's check
-TARGET = {"near_fore": ((58.1, 60.7), (53.4, 55.8)), "far_fore": ((48.1, 58.9), None),
+# The forelegs no longer follow the underlay in this frame (the lead, 2026-12-08: the underlay braced the near foreleg
+# far out in front like a prop; it now stands under the shoulder), so only the hind legs are checked.
+TARGET = {
           "near_hind": ((25.3, 60.3), (23.1, 55.0)), "far_hind": ((33.9, 59.4), None)}
 
 # each leg: last row of the upper leg, first row of the foot, then {row: (first column, letters)}
 LEGS = {
-    "far_hind": (55, 58, {
+    "far_hind": (53, 57, {
         48: (33, "eee"),
-        49: (31, "dcccddK"),
-        50: (30, "dcccddK"),
-        51: (29, "KdcccddK"),
-        52: (29, "KdccddK"),
-        53: (29, "KdccddK"),
-        54: (29, "KdcdddK"),
-        55: (30, "KdddeK"),
-        56: (31, "KhhiK"),
-        57: (31, "KhhiK"),
-        58: (31, "KQqhhqK"),
-        59: (31, "KQqhqQK"),
-        60: (32, "KNnNNK"),
-        61: (33, "KKKK"),
+        49: (32, "dcccdK"),
+        50: (31, "dcccddK"),
+        51: (30, "KdcccdK"),
+        52: (30, "KcccdeK"),
+        53: (30, "KdddeeK"),
+        54: (30, "KhHhhiK"),
+        55: (30, "KhHhhiK"),
+        56: (30, "KhHhhiK"),
+        57: (30, "KQQQQqqK"),
+        58: (30, "KQQQqqqK"),
+        59: (30, "KqnnnnNK"),
+        60: (31, "KNnnNNK"),
+        61: (32, "KKKKK"),
     }),
-    "far_fore": (55, 58, {
-        48: (44, "K"),
-        49: (41, "Kdccd"),
-        50: (41, "Kdccde"),
-        51: (41, "KdccdK"),
-        52: (41, "KdccdK"),
-        53: (42, "KdccdK"),
-        54: (43, "KdccdK"),
-        55: (44, "KdddK"),
-        56: (45, "KhhiK"),
-        57: (45, "KhhiK"),
-        58: (45, "KQqhhqK"),
-        59: (45, "KQqhqQK"),
-        60: (46, "KNnNNK"),
-        61: (47, "KKKK"),
+    "far_fore": (53, 57, {
+        49: (40, "Kdcccdd"),
+        50: (40, "Kdcccdd"),
+        51: (40, "KdccddK"),
+        52: (40, "KdcccdK"),
+        53: (40, "KddddeK"),
+        54: (40, "KhHhhiK"),
+        55: (40, "KhHhhiK"),
+        56: (40, "KhHhhiK"),
+        57: (39, "KQQQQqqK"),
+        58: (39, "KQQQqqqK"),
+        59: (40, "KnnnnNK"),
+        60: (40, "KNnnNNK"),
+        61: (41, "KKKKK"),
     }),
-    "near_hind": (55, 59, {
+    "near_hind": (54, 58, {
         46: (19, "DCCCC"),
         47: (19, "DCABCCCCDDE"),
         48: (19, "DCABCCCCCDD"),
-        49: (19, "DCABCCCCCDDK"),
-        50: (19, "DCABCCCCDDK"),
-        51: (19, "DCABCCCDDK"),
-        52: (19, "DCBBCCCDK"),
-        53: (19, "DCBBCCDK"),
-        54: (20, "DBBCCDK"),
-        55: (20, "DDCDDEK"),
-        56: (20, "KKGHHIK"),
-        57: (21, "KGHHIK"),
-        58: (21, "KGHHIK"),
-        59: (21, "KPPQHQK"),
-        60: (21, "KPPQHQPK"),
-        61: (22, "KNNnNNK"),
-        62: (23, "KKKKK"),
+        49: (19, "DCABBCCCCCDDK"),
+        50: (19, "KDCABBCCCCDK"),
+        51: (19, "KKDCABCCCDK"),
+        52: (19, "KKKDABCCDK"),
+        53: (19, "KBAABCCDK"),
+        54: (20, "KCBCDDDK"),
+        55: (21, "KHGGHIK"),
+        56: (21, "KHGGHIK"),
+        57: (21, "KHGGHIK"),
+        58: (20, "KQPPPPQqK"),
+        59: (20, "KPPPPQQqK"),
+        60: (20, "KPPnmmnnNK"),
+        61: (22, "KnnnnNNK"),
+        62: (23, "KKKKKK"),
     }),
-    "near_fore": (56, 59, {
-        46: (47, "DCBK"),
-        47: (45, "EDCABCCK"),
-        48: (45, "KDCABCCDK"),
-        49: (46, "KDCABCDK"),
-        50: (47, "KDCABCDK"),
-        51: (48, "KCABCDK"),
-        52: (49, "KCABCDK"),
-        53: (50, "KCBCDK"),
-        54: (51, "KCBCDK"),
-        55: (51, "KCABCDK"),
-        56: (51, "KDDCDDK"),
-        57: (53, "KGHHIK"),
-        58: (54, "KGHHIK"),
-        59: (54, "KPQHHQK"),
-        60: (55, "KPPQQPK"),
-        61: (56, "KNNnNNK"),
-        62: (57, "KKKKK"),
+    "near_fore": (54, 58, {
+        46: (47, "DCBCK"),
+        47: (45, "KDCABCCK"),
+        48: (44, "KDCBABCCDK"),
+        49: (45, "KDCBABCCDK"),
+        50: (46, "KDCBABCDK"),
+        51: (47, "KDCABCDK"),
+        52: (48, "KDCABCDK"),
+        53: (49, "KCAABCDK"),
+        54: (49, "KDCBCDDK"),
+        55: (49, "KHGGHIK"),
+        56: (49, "KHGGHIK"),
+        57: (49, "KHGGHIK"),
+        58: (48, "KQPPPPQqK"),
+        59: (48, "KPPPPQQqK"),
+        60: (48, "KPPnmmnNK"),
+        61: (49, "KnnnnNNK"),
+        62: (50, "KKKKKK"),
     }),
 }
 EARS = {
