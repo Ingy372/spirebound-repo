@@ -1,0 +1,124 @@
+{
+ "name": "f2walk_caves",
+ "about": "Floor 2 first walk (2026-12-08): the foot of each party cave's stairs, to see the light (the Dry Wells and the Stampede Deeps should be pitch dark)",
+ "character": "Pilot Vanguard",
+ "timeout": 600,
+ "floors": [
+  2
+ ],
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot emptybag"
+  },
+  {
+   "do": "say",
+   "text": "/pilot give 236, 80"
+  },
+  {
+   "do": "say",
+   "text": "/pilot gear 5"
+  },
+  {
+   "do": "say",
+   "text": "/pilot level 70"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2267,
+    1205,
+    8
+   ],
+   "note": "cave gully: the foot of the stairs"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "cave gully: dark?"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_cave_gully"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2204,
+    1170,
+    8
+   ],
+   "note": "cave ridge: the foot of the stairs"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "cave ridge: dark?"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_cave_ridge"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2106,
+    1159,
+    8
+   ],
+   "note": "cave steppe: the foot of the stairs"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "cave steppe: dark?"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_cave_steppe"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2073,
+    1094,
+    8
+   ],
+   "note": "cave canyon: the foot of the stairs"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "cave canyon: dark?"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_cave_canyon"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "f2_temple",
+   "note": "back to Highrest"
+  }
+ ]
+}

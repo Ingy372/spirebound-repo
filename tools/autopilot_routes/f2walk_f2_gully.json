@@ -1,0 +1,195 @@
+{
+ "name": "f2walk_f2_gully",
+ "about": "Floor 2 first walk (2026-12-08): f2_gully at level 48 with Pilot Mystic: gate, hub, centre, a crowd spot on each route, party cave",
+ "character": "Pilot Mystic",
+ "timeout": 1800,
+ "floors": [
+  2
+ ],
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot emptybag"
+  },
+  {
+   "do": "say",
+   "text": "/pilot give 236, 80"
+  },
+  {
+   "do": "say",
+   "text": "/pilot give 237, 80"
+  },
+  {
+   "do": "say",
+   "text": "/pilot gear 4"
+  },
+  {
+   "do": "say",
+   "text": "/pilot level 48"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2265,
+    1239,
+    7
+   ],
+   "note": "f2_gully: outside the gate (level 48)"
+  },
+  {
+   "do": "watch",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "f2w_f2_gully_1gate"
+  },
+  {
+   "do": "walk",
+   "to": "camp_f2_gully",
+   "note": "f2_gully: hub inside the gate",
+   "timeout": 60
+  },
+  {
+   "do": "watch",
+   "seconds": 8,
+   "note": "f2_gully: hub (should be quiet)"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_f2_gully_2hub"
+  },
+  {
+   "do": "walk",
+   "to": "centre_f2_gully",
+   "note": "f2_gully: the centre (feature)",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "f2_gully: at the centre"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_f2_gully_3centre"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_gully_nw_2",
+   "note": "f2_gully: nw route, second crowd spot",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "f2_gully: at nw crowd spot"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_f2_gully_4nw"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_gully_ne_2",
+   "note": "f2_gully: ne route, second crowd spot",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "f2_gully: at ne crowd spot"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_f2_gully_4ne"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_gully_se_2",
+   "note": "f2_gully: se route, second crowd spot",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "f2_gully: at se crowd spot"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_f2_gully_4se"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_gully_sw_2",
+   "note": "f2_gully: sw route, second crowd spot",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "f2_gully: at sw crowd spot"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_f2_gully_4sw"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "den_f2_gully",
+   "note": "f2_gully: cave entrance"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_f2_gully_5den"
+  },
+  {
+   "do": "down",
+   "at": "stairs_den_f2_gully",
+   "note": "f2_gully: down into the party cave"
+  },
+  {
+   "do": "watch",
+   "seconds": 5,
+   "note": "f2_gully: in the party cave"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_f2_gully_6cave"
+  },
+  {
+   "do": "up",
+   "at": "stairs_den_f2_gully",
+   "note": "f2_gully: back up"
+  },
+  {
+   "do": "jump",
+   "to": "f2_temple",
+   "note": "back to Highrest"
+  }
+ ]
+}

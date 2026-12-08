@@ -1,0 +1,195 @@
+{
+ "name": "f2walk_f2_ridge",
+ "about": "Floor 2 first walk (2026-12-08): f2_ridge at level 44 with Pilot Vanguard: gate, hub, centre, a crowd spot on each route, party cave",
+ "character": "Pilot Vanguard",
+ "timeout": 1800,
+ "floors": [
+  2
+ ],
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot emptybag"
+  },
+  {
+   "do": "say",
+   "text": "/pilot give 236, 80"
+  },
+  {
+   "do": "say",
+   "text": "/pilot give 237, 80"
+  },
+  {
+   "do": "say",
+   "text": "/pilot gear 4"
+  },
+  {
+   "do": "say",
+   "text": "/pilot level 44"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2162,
+    1169,
+    7
+   ],
+   "note": "f2_ridge: outside the gate (level 44)"
+  },
+  {
+   "do": "watch",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "f2w_f2_ridge_1gate"
+  },
+  {
+   "do": "walk",
+   "to": "camp_f2_ridge",
+   "note": "f2_ridge: hub inside the gate",
+   "timeout": 60
+  },
+  {
+   "do": "watch",
+   "seconds": 8,
+   "note": "f2_ridge: hub (should be quiet)"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_f2_ridge_2hub"
+  },
+  {
+   "do": "walk",
+   "to": "centre_f2_ridge",
+   "note": "f2_ridge: the centre (feature)",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "f2_ridge: at the centre"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_f2_ridge_3centre"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_ridge_nw_2",
+   "note": "f2_ridge: nw route, second crowd spot",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "f2_ridge: at nw crowd spot"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_f2_ridge_4nw"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_ridge_ne_2",
+   "note": "f2_ridge: ne route, second crowd spot",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "f2_ridge: at ne crowd spot"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_f2_ridge_4ne"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_ridge_se_2",
+   "note": "f2_ridge: se route, second crowd spot",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "f2_ridge: at se crowd spot"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_f2_ridge_4se"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_ridge_sw_2",
+   "note": "f2_ridge: sw route, second crowd spot",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "f2_ridge: at sw crowd spot"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_f2_ridge_4sw"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "den_f2_ridge",
+   "note": "f2_ridge: cave entrance"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_f2_ridge_5den"
+  },
+  {
+   "do": "down",
+   "at": "stairs_den_f2_ridge",
+   "note": "f2_ridge: down into the party cave"
+  },
+  {
+   "do": "watch",
+   "seconds": 5,
+   "note": "f2_ridge: in the party cave"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_f2_ridge_6cave"
+  },
+  {
+   "do": "up",
+   "at": "stairs_den_f2_ridge",
+   "note": "f2_ridge: back up"
+  },
+  {
+   "do": "jump",
+   "to": "f2_temple",
+   "note": "back to Highrest"
+  }
+ ]
+}

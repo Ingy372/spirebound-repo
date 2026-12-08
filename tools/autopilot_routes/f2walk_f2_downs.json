@@ -1,0 +1,167 @@
+{
+ "name": "f2walk_f2_downs",
+ "about": "Floor 2 first walk (2026-12-08): f2_downs at level 38 with Pilot Vanguard: gate, hub, centre, a crowd spot on each route",
+ "character": "Pilot Vanguard",
+ "timeout": 1800,
+ "floors": [
+  2
+ ],
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot emptybag"
+  },
+  {
+   "do": "say",
+   "text": "/pilot give 236, 80"
+  },
+  {
+   "do": "say",
+   "text": "/pilot give 237, 80"
+  },
+  {
+   "do": "say",
+   "text": "/pilot gear 3"
+  },
+  {
+   "do": "say",
+   "text": "/pilot level 38"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2072,
+    1249,
+    7
+   ],
+   "note": "f2_downs: outside the gate (level 38)"
+  },
+  {
+   "do": "watch",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "f2w_f2_downs_1gate"
+  },
+  {
+   "do": "walk",
+   "to": "camp_f2_downs",
+   "note": "f2_downs: hub inside the gate",
+   "timeout": 60
+  },
+  {
+   "do": "watch",
+   "seconds": 8,
+   "note": "f2_downs: hub (should be quiet)"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_f2_downs_2hub"
+  },
+  {
+   "do": "walk",
+   "to": "centre_f2_downs",
+   "note": "f2_downs: the centre (feature)",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "f2_downs: at the centre"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_f2_downs_3centre"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_downs_nw_2",
+   "note": "f2_downs: nw route, second crowd spot",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "f2_downs: at nw crowd spot"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_f2_downs_4nw"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_downs_ne_2",
+   "note": "f2_downs: ne route, second crowd spot",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "f2_downs: at ne crowd spot"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_f2_downs_4ne"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_downs_se_2",
+   "note": "f2_downs: se route, second crowd spot",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "f2_downs: at se crowd spot"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_f2_downs_4se"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_downs_sw_2",
+   "note": "f2_downs: sw route, second crowd spot",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "f2_downs: at sw crowd spot"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_f2_downs_4sw"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "f2_temple",
+   "note": "back to Highrest"
+  }
+ ]
+}

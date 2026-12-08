@@ -1,0 +1,608 @@
+{
+ "name": "f2walk_land",
+ "about": "Floor 2 first walk (2026-12-08): the open land's landmarks, every herd spot, and the Pass to the Roost, looked at from each point (jumps)",
+ "character": "Pilot Vanguard",
+ "timeout": 1500,
+ "floors": [
+  2
+ ],
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot emptybag"
+  },
+  {
+   "do": "say",
+   "text": "/pilot give 236, 80"
+  },
+  {
+   "do": "say",
+   "text": "/pilot give 237, 60"
+  },
+  {
+   "do": "say",
+   "text": "/pilot gear 5"
+  },
+  {
+   "do": "say",
+   "text": "/pilot level 58"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "f2_rope_bridge",
+   "note": "land: rope_bridge"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "land: at rope_bridge"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_land_rope_bridge"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "f2_waterfall_pool",
+   "note": "land: waterfall_pool"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "land: at waterfall_pool"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_land_waterfall_pool"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "f2_falls_lip",
+   "note": "land: falls_lip"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "land: at falls_lip"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_land_falls_lip"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "f2_lake_jetty",
+   "note": "land: lake_jetty"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "land: at lake_jetty"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_land_lake_jetty"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "f2_chime_listener",
+   "note": "land: bone_chime"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "land: at bone_chime"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_land_bone_chime"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "f2_kneel_2",
+   "note": "land: standing_stones"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "land: at standing_stones"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_land_standing_stones"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "f2_waystation",
+   "note": "land: waystation"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "land: at waystation"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_land_waystation"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "f2_herders_camp",
+   "note": "land: herders_camp"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "land: at herders_camp"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_land_herders_camp"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "f2_barn_lane",
+   "note": "land: barn"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "land: at barn"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_land_barn"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "f2_bull_outside",
+   "note": "land: scorched_hollow"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "land: at scorched_hollow"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_land_scorched_hollow"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "f2_winch",
+   "note": "land: winch"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "land: at winch"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_land_winch"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "f2_grotto_stair",
+   "note": "land: grotto"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "land: at grotto"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_land_grotto"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "f2_herd_1",
+   "note": "herd 1"
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "herd 1: what grazes here"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_herd_1"
+  },
+  {
+   "do": "jump",
+   "to": "f2_herd_2",
+   "note": "herd 2"
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "herd 2: what grazes here"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_herd_2"
+  },
+  {
+   "do": "jump",
+   "to": "f2_herd_3",
+   "note": "herd 3"
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "herd 3: what grazes here"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_herd_3"
+  },
+  {
+   "do": "jump",
+   "to": "f2_herd_4",
+   "note": "herd 4"
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "herd 4: what grazes here"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_herd_4"
+  },
+  {
+   "do": "jump",
+   "to": "f2_herd_5",
+   "note": "herd 5"
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "herd 5: what grazes here"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_herd_5"
+  },
+  {
+   "do": "jump",
+   "to": "f2_herd_6",
+   "note": "herd 6"
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "herd 6: what grazes here"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_herd_6"
+  },
+  {
+   "do": "jump",
+   "to": "f2_herd_7",
+   "note": "herd 7"
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "herd 7: what grazes here"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_herd_7"
+  },
+  {
+   "do": "jump",
+   "to": "f2_herd_8",
+   "note": "herd 8"
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "herd 8: what grazes here"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_herd_8"
+  },
+  {
+   "do": "jump",
+   "to": "f2_herd_9",
+   "note": "herd 9"
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "herd 9: what grazes here"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_herd_9"
+  },
+  {
+   "do": "jump",
+   "to": "f2_herd_10",
+   "note": "herd 10"
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "herd 10: what grazes here"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_herd_10"
+  },
+  {
+   "do": "jump",
+   "to": "f2_herd_11",
+   "note": "herd 11"
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "herd 11: what grazes here"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_herd_11"
+  },
+  {
+   "do": "jump",
+   "to": "f2_gate_pass_1",
+   "note": "pass: pass_road"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "pass: at pass_road"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_pass_pass_road"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "f2_pass_arena",
+   "note": "pass: pass_arena"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "pass: at pass_arena"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_pass_pass_arena"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "f2_lab1_up",
+   "note": "pass: lab1"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "pass: at lab1"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_pass_lab1"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "f2_lab2_down",
+   "note": "pass: lab2"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "pass: at lab2"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_pass_lab2"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "f2_lab2_up",
+   "note": "pass: lab2_up"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "pass: at lab2_up"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_pass_lab2_up"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "f2_lab3_down",
+   "note": "pass: lab3"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "pass: at lab3"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_pass_lab3"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "f2_lab3_up",
+   "note": "pass: lab3_up"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "pass: at lab3_up"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_pass_lab3_up"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "f2_boss_exit",
+   "note": "pass: boss_hall_exit"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "pass: at boss_hall_exit"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_pass_boss_hall_exit"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "f2_apex",
+   "note": "pass: roost"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "pass: at roost"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_pass_roost"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "f2_apex_rope",
+   "note": "pass: roost_rope"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "pass: at roost_rope"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_pass_roost_rope"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "f2_brood_cellar",
+   "note": "pass: brood_cellar"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "pass: at brood_cellar"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_pass_brood_cellar"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "f2_temple",
+   "note": "back to Highrest"
+  }
+ ]
+}

@@ -1,0 +1,167 @@
+{
+ "name": "f2walk_f2_flats",
+ "about": "Floor 2 first walk (2026-12-08): f2_flats at level 40 with Pilot Arcanist: gate, hub, centre, a crowd spot on each route",
+ "character": "Pilot Arcanist",
+ "timeout": 1800,
+ "floors": [
+  2
+ ],
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot emptybag"
+  },
+  {
+   "do": "say",
+   "text": "/pilot give 236, 80"
+  },
+  {
+   "do": "say",
+   "text": "/pilot give 237, 80"
+  },
+  {
+   "do": "say",
+   "text": "/pilot gear 3"
+  },
+  {
+   "do": "say",
+   "text": "/pilot level 40"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2227,
+    1249,
+    7
+   ],
+   "note": "f2_flats: outside the gate (level 40)"
+  },
+  {
+   "do": "watch",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "f2w_f2_flats_1gate"
+  },
+  {
+   "do": "walk",
+   "to": "camp_f2_flats",
+   "note": "f2_flats: hub inside the gate",
+   "timeout": 60
+  },
+  {
+   "do": "watch",
+   "seconds": 8,
+   "note": "f2_flats: hub (should be quiet)"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_f2_flats_2hub"
+  },
+  {
+   "do": "walk",
+   "to": "centre_f2_flats",
+   "note": "f2_flats: the centre (feature)",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "f2_flats: at the centre"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_f2_flats_3centre"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_flats_nw_2",
+   "note": "f2_flats: nw route, second crowd spot",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "f2_flats: at nw crowd spot"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_f2_flats_4nw"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_flats_ne_2",
+   "note": "f2_flats: ne route, second crowd spot",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "f2_flats: at ne crowd spot"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_f2_flats_4ne"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_flats_se_2",
+   "note": "f2_flats: se route, second crowd spot",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "f2_flats: at se crowd spot"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_f2_flats_4se"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_flats_sw_2",
+   "note": "f2_flats: sw route, second crowd spot",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "f2_flats: at sw crowd spot"
+  },
+  {
+   "do": "shot",
+   "name": "f2w_f2_flats_4sw"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "f2_temple",
+   "note": "back to Highrest"
+  }
+ ]
+}
