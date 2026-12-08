@@ -34,6 +34,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import os
 import sys
 import tempfile
@@ -727,6 +728,373 @@ def compare_picture(looks, studies, out_path, zoom=4):
     img.save(out_path)
 
 
+# ================================================================ leg poses (side views of four-legged looks)
+# Jay, 2026-12-08: "its also leg positioning. there are a lot of details with which way the leg needs to be bent as
+# it moving. sometimes its bent in awkward angles and throws it off"
+LEG_COLOURS = {"near fore": (230, 40, 40), "far fore": (255, 160, 40), "near hind": (40, 110, 255),
+               "far hind": (60, 220, 230), "fore": (255, 110, 110), "hind": (110, 160, 255), "leg": (170, 170, 170)}
+JOINT_NAMES = {"fore": ("knee", "fetlock"), "hind": ("hock", "fetlock")}
+STRAIGHT = 12          # a joint bent less than this many degrees counts as straight
+
+
+def _runs(row):
+    xs = np.nonzero(row)[0]
+    if not len(xs):
+        return []
+    out, start = [], xs[0]
+    for a_, b_ in zip(xs[:-1], xs[1:]):
+        if b_ != a_ + 1:
+            out.append((int(start), int(a_)))
+            start = b_
+    out.append((int(start), int(xs[-1])))
+    return out
+
+
+def _fit(points, k):
+    """Best polyline with k segments through the points (top to bottom): (error, [break indices])."""
+    P = np.array(points, float)
+    n = len(P)
+
+    def err(i, j):
+        a_, b_ = P[i], P[j]
+        d = b_ - a_
+        L = math.hypot(*d) or 1.0
+        seg = P[i:j + 1] - a_
+        return float((((seg[:, 0] * d[1] - seg[:, 1] * d[0]) / L) ** 2).sum())
+    if k == 1:
+        return err(0, n - 1), [0, n - 1]
+    best = (float("inf"), None)
+    if k == 2:
+        for m in range(2, n - 2):
+            e = err(0, m) + err(m, n - 1)
+            if e < best[0]:
+                best = (e, [0, m, n - 1])
+        return best
+    for m1 in range(2, n - 4):
+        for m2 in range(m1 + 2, n - 2):
+            e = err(0, m1) + err(m1, m2) + err(m2, n - 1)
+            if e < best[0]:
+                best = (e, [0, m1, m2, n - 1])
+    return best
+
+
+def trace_legs(img, facing, sep=False):
+    """The legs of a side view, each traced from where it leaves the body down to the foot. Returns (legs, notes):
+    legs are dicts with the centre line, segments, joints, foot and hoof; notes say plainly what could not be traced."""
+    fig = img[..., 3] > 0
+    if not fig.any() or facing not in "EW":
+        return [], []
+    sign = 1 if facing == "E" else -1
+    # the drawn dark lines between a leg and the body or the other leg count as gaps, as an artist reads them
+    L = luminance(img[..., :3])
+    cut = min(OUTLINE_LUM, float(np.percentile(L[fig], 12)))
+    a = fig & ~(L <= cut) if sep else fig
+    a = a if a.any() else fig
+    ys, xs = np.nonzero(fig)
+    x0, y0, x1, y1 = box_of(ys, xs)
+    blen = x1 - x0 + 1
+    widest = max(1, max((b_ - a_ + 1 for y in range(y0, y1 + 1) for a_, b_ in _runs(a[y])), default=1))
+    leg_max = max(4, round(0.28 * blen))
+    chains, notes = [], []
+    for y in range(y1, y0 - 1, -1):
+        runs = _runs(a[y])
+        open_ = [c for c in chains if c["open"]]
+        hits = {i: [c for c in open_ if r[0] - 1 <= c["run"][1] and r[1] + 1 >= c["run"][0]] for i, r in enumerate(runs)}
+        for c in open_:
+            ups = [r for r in runs if r[0] - 1 <= c["run"][1] and r[1] + 1 >= c["run"][0]]
+            if len(ups) >= 2:
+                c["open"], c["end"] = False, "split"
+            elif not ups:
+                c["open"], c["end"] = False, "top"
+        for i, r in enumerate(runs):
+            w = r[1] - r[0] + 1
+            cs = [c for c in hits[i] if c["open"]]
+            if not cs:
+                if w <= leg_max and not hits[i]:
+                    chains.append({"open": True, "run": r, "pts": [((r[0] + r[1]) / 2, y)], "widths": [w], "end": None,
+                                   "bottom_run": r})
+                continue
+            if len(cs) >= 2:
+                for c in cs:
+                    c["open"], c["end"] = False, ("touch" if w <= 2 * leg_max else "body")
+                continue
+            c = cs[0]
+            med = float(np.median(c["widths"]))
+            if w > max(leg_max, 2.2 * med):
+                c["open"], c["end"] = False, "body"
+                continue
+            c["run"] = r
+            c["pts"].append(((r[0] + r[1]) / 2, y))
+            c["widths"].append(w)
+    body_cx = (x0 + x1) / 2
+    legs = []
+    for c in chains:
+        pts = c["pts"][::-1]                         # top to bottom
+        if len(pts) < 5 or c["end"] in ("top", None):
+            continue
+        mx = np.mean([p[0] for p in pts])
+        if (body_cx - mx) * sign > 0.42 * blen:      # far behind the body: the tail, not a leg
+            continue
+        hgt = y1 - y0 + 1
+        if pts[-1][1] < y0 + 0.72 * hgt or pts[0][1] < y0 + 0.35 * hgt:
+            continue                                 # a hanging muzzle, mane or tail end, not a leg reaching the ground
+        n = len(pts)
+        e1, b1 = _fit(pts, 1)
+        e2, b2 = _fit(pts, 2) if n >= 6 else (e1, b1)
+        e3, b3 = _fit(pts, 3) if n >= 9 else (e2, b2)
+        brk = b1
+        if n >= 6 and e2 < 0.55 * e1 and e1 > 1.0:
+            brk = b2
+            if n >= 9 and e3 < 0.6 * e2 and e2 > 1.0:
+                brk = b3
+        segs = []
+        for i, j in zip(brk[:-1], brk[1:]):
+            (ax, ay), (bx, by) = pts[i], pts[j]
+            segs.append({"from": [round(ax, 1), ay], "to": [round(bx, 1), by],
+                         "angle": round(math.degrees(math.atan2((bx - ax) * sign, by - ay)), 1)})
+        joints = []
+        for s1, s2 in zip(segs[:-1], segs[1:]):
+            A, Pj, B = np.array(s1["from"]), np.array(s1["to"]), np.array(s2["to"])
+            t = (Pj[1] - A[1]) / max(B[1] - A[1], 1e-9)
+            ahead = (Pj[0] - (A[0] + t * (B[0] - A[0]))) * sign
+            bend = abs(s1["angle"] - s2["angle"])
+            joints.append({"at": [round(float(Pj[0]), 1), int(Pj[1])], "bend": round(bend, 1),
+                           "points": "straight" if bend < STRAIGHT else ("forward" if ahead > 0 else "backward")})
+        br = c["bottom_run"]
+        foot_x = (br[0] + br[1]) / 2
+        axis_x = pts[max(0, n - 4)][0]
+        toe = (br[1] if sign > 0 else br[0]) - foot_x
+        heel = foot_x - (br[0] if sign > 0 else br[1])
+        legs.append({"pts": [[round(p[0], 1), int(p[1])] for p in pts], "segments": segs, "joints": joints,
+                     "foot": [round(foot_x, 1), int(pts[-1][1])], "top_end": c["end"],
+                     "hoof": "toe forward" if (foot_x - axis_x) * sign > 0.6 or toe > heel + 0.5 else
+                             ("toe back" if (foot_x - axis_x) * sign < -0.6 else "flat")})
+        if c["end"] == "split":
+            notes.append(f"a leg at x {round(foot_x)} splits in two going up (two legs overlapping lower down): "
+                         f"traced only to y {pts[0][1]}")
+        elif c["end"] == "touch":
+            notes.append(f"the leg at x {round(foot_x)} runs into another leg at y {pts[0][1]}: traced only that far")
+    ground = max((l["foot"][1] for l in legs), default=y1)
+    for l in legs:
+        l["down"] = ground - l["foot"][1] <= 2
+    # fore and hind: split the feet along the facing at the widest gap (the head pulls the figure's centre forward,
+    # so the centre alone mislabels legs); with one leg, compare with the middle of the lower body
+    order = sorted(legs, key=lambda l: l["foot"][0] * sign)
+    if len(order) >= 2:
+        gaps = [order[i + 1]["foot"][0] * sign - order[i]["foot"][0] * sign for i in range(len(order) - 1)]
+        cut_i = int(np.argmax(gaps))
+        low = fig[int(y0 + 0.6 * (y1 - y0)):]
+        lx = np.nonzero(low)[1]
+        mid = (lx.min() + lx.max()) / 2 if len(lx) else body_cx
+        if max(gaps) < 0.18 * blen:                        # all feet close together: one group, judged by the middle
+            ahead = [l for l in order if (l["foot"][0] - mid) * sign > 0]
+            hind = [l for l in order if l not in ahead]
+            fore = ahead
+        else:
+            hind, fore = order[:cut_i + 1], order[cut_i + 1:]
+    else:
+        low = fig[int(y0 + 0.6 * (y1 - y0)):]
+        lx = np.nonzero(low)[1]
+        mid = (lx.min() + lx.max()) / 2 if len(lx) else body_cx
+        fore = [l for l in order if (l["foot"][0] - mid) * sign > 0]
+        hind = [l for l in order if l not in fore]
+    fore = sorted(fore, key=lambda l: -l["foot"][1])
+    hind = sorted(hind, key=lambda l: -l["foot"][1])
+    for group, name in ((fore, "fore"), (hind, "hind")):
+        if len(group) >= 2:
+            group[0]["role"], group[1]["role"] = f"near {name}", f"far {name}"
+            for l in group[2:]:
+                l["role"] = name
+        elif group:
+            group[0]["role"] = name
+            notes.append(f"only one {name} leg could be traced (the other is hidden or runs into it), so it is not "
+                         f"called near or far and is compared with the reference's {name} legs as a group")
+        for l in group:
+            names = JOINT_NAMES[name]
+            for i, j in enumerate(l["joints"]):
+                j["name"] = names[i] if len(l["joints"]) == 2 else (names[0] if i == 0 else f"joint {i + 1}")
+    return legs, notes
+
+
+def leg_study(look):
+    out = {}
+    for d in "EW":
+        frames = []
+        for f in look.frames[d]:
+            legs, notes = trace_legs(f, d)
+            frames.append({"legs": legs, "notes": notes})
+        out[d] = frames
+    return out
+
+
+def _fore_signal(frames, facing):
+    """Per walk frame, where the fore feet are (for lining up the step phase between two looks)."""
+    sign = 1 if facing == "E" else -1
+    sig = []
+    for fr in frames[1:]:
+        xs = [l["foot"][0] for l in fr["legs"] if l.get("role", "").endswith("fore")]
+        sig.append(np.mean(xs) * sign if xs else np.nan)
+    sig = np.array(sig, float)
+    if np.isnan(sig).all():
+        return np.zeros(len(sig))
+    sig = np.where(np.isnan(sig), np.nanmean(sig), sig)
+    return (sig - sig.mean()) / (sig.std() or 1.0)
+
+
+def phase_offset(ours, ref, facing):
+    a_, b_ = _fore_signal(ours[facing], facing), _fore_signal(ref[facing], facing)
+    n = min(len(a_), len(b_))
+    if n < 2:
+        return 0
+    b_ = np.interp(np.linspace(0, len(b_) - 1, n), np.arange(len(b_)), b_)
+    a_ = a_[:n]
+    return int(min(range(n), key=lambda k: float(((a_ - np.roll(b_, -k)) ** 2).sum())))
+
+
+def leg_differences(ours, ref, label_ref):
+    """[(weight, sentence)] about leg poses: opposite bends in the same phase of the step, bends past anything the
+    reference does, stiff joints where the reference folds, and legs that could not be traced. Legs are compared
+    within their group (fore with fore, hind with hind; near and far are named where both could be traced): a
+    knee or hock bends the same way on the near and the far leg. Information, not a verdict."""
+    out = []
+    for d in "EW":
+        off = phase_offset(ours, ref, d)
+        o_fr, r_fr = ours[d], ref[d]
+        n, rn = len(o_fr) - 1, len(r_fr) - 1
+        grouped = {}
+        for k in range(1, len(o_fr)):
+            for nt in o_fr[k]["notes"]:
+                grouped.setdefault(re.sub(r"(x|y) \d+", r" ..", nt), []).append(k)
+        for nt, ks in grouped.items():
+            out.append((0.6, f"facing {d}, frame{'s' if len(ks) > 1 else ''} {', '.join(map(str, ks))} (ours): {nt}"))
+
+        def joints(frames, group):
+            res = {}                                # joint index -> [(frame, role, joint)]
+            for kk in range(1, len(frames)):
+                for l in frames[kk]["legs"]:
+                    role = l.get("role", "")
+                    if role.endswith(group):
+                        for i, j in enumerate(l["joints"]):
+                            res.setdefault(i, []).append((kk, role, j))
+            return res
+        for group in ("fore", "hind"):
+            rj_all, oj_all = joints(r_fr, group), joints(o_fr, group)
+            for i in sorted(set(rj_all) | set(oj_all)):
+                rj, oj = rj_all.get(i, []), oj_all.get(i, [])
+                name = (oj or rj)[0][2].get("name", f"joint {i + 1}")
+                if not rj:
+                    continue
+                r_max = max(j["bend"] for _, _, j in rj)
+                if not oj:
+                    if r_max >= 25:
+                        out.append((1.2, f"facing {d}, {group} legs: no {name} shows in our traced legs (drawn "
+                                         f"straight, or not traced); the reference folds it up to {r_max:.0f} degrees"))
+                    continue
+                r_dirs = {j["points"] for _, _, j in rj if j["points"] != "straight"}
+                for k, role, j in oj:
+                    kk = 1 + ((k - 1) * rn // max(n, 1) + off) % rn
+                    match = [jj for f2, r2, jj in rj if f2 == kk and (r2 == role or role == group or r2 == group)]
+                    who = role if role != group else f"{group} leg (near or far not known)"
+                    if j["points"] != "straight" and len(r_dirs) == 1 and j["points"] not in r_dirs:
+                        out.append((2.5, f"facing {d}, frame {k}, {who}: {name} bends {j['points']}; the reference "
+                                         f"bends {next(iter(r_dirs))} in every frame it is traced ({len(rj)})"))
+                    elif j["points"] != "straight" and match and all(m["points"] not in ("straight", j["points"])
+                                                                    for m in match):
+                        out.append((2.0, f"facing {d}, frame {k}, {who}: {name} bends {j['points']}; the reference "
+                                         f"bends {match[0]['points']} in its matching frame {kk}"))
+                    if j["bend"] > r_max + 15:
+                        out.append((1.5 + (j["bend"] - r_max) / 30, f"facing {d}, frame {k}, {who}: {name} bends "
+                                   f"{j['bend']:.0f} degrees; the reference never bends more than {r_max:.0f}"))
+                    if match and max(m["bend"] for m in match) >= 30 and j["bend"] < STRAIGHT:
+                        out.append((1.3, f"facing {d}, frame {k}, {who}: {name} is straight; the reference folds "
+                                         f"{max(m['bend'] for m in match):.0f} degrees in its matching frame {kk}"))
+                o_max = max(j["bend"] for _, _, j in oj)
+                if o_max < STRAIGHT and r_max >= 30:
+                    out.append((2.2, f"facing {d}, {group} legs: {name} stays straight through the walk (at most "
+                                     f"{o_max:.0f} degrees); the reference folds it up to {r_max:.0f}"))
+        if off:
+            out.append((0.1, f"facing {d}: frames lined up by where the fore feet are, ours frame k against the "
+                             f"reference's frame k+{off}"))
+    # one line per finding: the same finding in several frames is listed once with all its frames
+    merged, order = {}, []
+    for w, t in out:
+        m = re.match(r"(facing [EW]), frame (\d+), (.*)", t)
+        if not m:
+            merged[t] = (w, None)
+            order.append(t)
+            continue
+        key = (m.group(1), re.sub(r"in its matching frame \d+", "in the matching frames", m.group(3)))
+        if key not in merged:
+            merged[key] = (w, [])
+            order.append(key)
+        merged[key][1].append(int(m.group(2)))
+    res = []
+    for key in order:
+        w, frames = merged[key]
+        if frames is None:
+            res.append((w, key))
+        else:
+            fs = sorted(set(frames))
+            res.append((round(w + 0.05 * (len(fs) - 1), 2), f"{key[0]}, frame{'s' if len(fs) > 1 else ''} "
+                        f"{', '.join(map(str, fs))}, {key[1]}"))
+    res.sort(key=lambda t: -t[0])
+    return res
+
+
+def leg_rows(look, legs, zoom=4):
+    """One strip per side view: every frame with the silhouette faint and each traced leg drawn over it."""
+    rows = []
+    for d in "EW":
+        cells = []
+        for img, fr in zip(look.frames[d], legs[d]):
+            h, w = img.shape[:2]
+            base = np.full((h, w, 3), 236, np.uint8)
+            base[img[..., 3] > 0] = (190, 190, 186)
+            cell = Image.fromarray(base).resize((w * zoom, h * zoom), Image.NEAREST)
+            dr = ImageDraw.Draw(cell)
+            z = zoom
+            P = lambda p: (p[0] * z + z / 2, p[1] * z + z / 2)      # noqa: E731
+            for l in fr["legs"]:
+                col = LEG_COLOURS.get(l.get("role", "leg"), (170, 170, 170))
+                dr.line([P(p) for p in l["pts"]], fill=tuple(int(c * 0.55 + 100) for c in col), width=1)
+                for s in l["segments"]:
+                    dr.line([P(s["from"]), P(s["to"])], fill=col, width=3)
+                for j in l["joints"]:
+                    cx, cy = P(j["at"])
+                    fill = {"forward": (255, 255, 255), "backward": (0, 0, 0), "straight": (150, 150, 150)}[j["points"]]
+                    dr.ellipse([cx - 5, cy - 5, cx + 5, cy + 5], fill=fill, outline=col, width=2)
+                fx, fy = P(l["foot"])
+                dr.rectangle([fx - 4, fy - 2, fx + 4, fy + 4], fill=col if l["down"] else None, outline=col)
+            if fr["notes"]:
+                dr.text((3, 3), "!", fill=(220, 0, 0), font=_font(16))
+            cells.append(cell)
+        rows.append((d, cells))
+    return rows
+
+
+def leg_chart(looks, leg_sets, path, zoom=4):
+    """Ours in one row and each reference under it, for the east and the west view."""
+    pad, lab = 6, 20
+    allrows = []
+    for d in "EW":
+        for lk, ls in zip(looks, leg_sets):
+            allrows.append((f"{lk.label} facing {d}", dict(leg_rows(lk, ls, zoom))[d]))
+    cw = max(c.width for _, cells in allrows for c in cells)
+    cols = max(len(cells) for _, cells in allrows)
+    img = Image.new("RGB", (cols * (cw + pad) + pad, 34 + len(allrows) * (cw + lab + pad)), (36, 40, 38))
+    dr = ImageDraw.Draw(img)
+    dr.text((pad, 4), "leg poses: red near fore, orange far fore, blue near hind, cyan far hind; joint white = points "
+            "forward, black = points backward, grey = straight; filled box = foot down; ! = a leg not traced",
+            fill=(230, 230, 230), font=_font(12))
+    y = 34
+    for label, cells in allrows:
+        dr.text((pad, y), label, fill=(230, 230, 230), font=_font(12))
+        for c, cell in enumerate(cells):
+            img.paste(cell, (pad + c * (cw + pad), y + lab))
+        y += cw + lab + pad
+    img.save(path)
+
+
 # ================================================================ commands
 def guard_out(path):
     """Studies can hold Tibia pixels: they may only be written under .local (or a temporary folder in the self-test)."""
@@ -751,7 +1119,14 @@ def cmd_study(a):
               + f"  outline {s['outline_share']:.0%}  hi {s['highlight_share']:.0%}  lone {s['strays']}")
     for line in diagonal_lines(st["diagonal"]):
         print(line)
-    print(f"wrote {out / 'study.png'}, silhouette.png, study.json")
+    legs = leg_study(look)
+    leg_chart([look], [legs], out / "leg_chart.png")
+    (out / "legs.json").write_text(json.dumps(legs, indent=1), encoding="utf-8")
+    for d in "EW":
+        traced = [len(fr["legs"]) for fr in legs[d][1:]]
+        print(f"legs facing {d}: {min(traced)}-{max(traced)} traced per walk frame"
+              + (f"; {sum(bool(fr['notes']) for fr in legs[d][1:])} frame(s) with a leg not traced" if any(fr["notes"] for fr in legs[d][1:]) else ""))
+    print(f"wrote {out / 'study.png'}, silhouette.png, study.json, leg_chart.png, legs.json")
     return st
 
 
@@ -767,6 +1142,9 @@ def cmd_compare(a):
     for r, s in zip(refs, srs):
         write_pictures(r, s, out / r.label)
     compare_picture([ours] + refs, [so] + srs, out / "compare.png")
+    lo = leg_study(ours)
+    lrs = [leg_study(r) for r in refs]
+    leg_chart([ours] + refs, [lo] + lrs, out / "leg_chart.png")
     lines, report = [], {"ours": ours.label, "references": {}}
     lines.append(f"Construction study: {ours.label} beside " + ", ".join(r.label for r in refs))
     lines.append("Information for the artist, never a pass or a fail. Largest departures first.")
@@ -779,11 +1157,16 @@ def cmd_compare(a):
             lines.append(f"  {who}: " + "; ".join(diagonal_lines(st_["diagonal"])))
         for w, t in diffs[:a.top]:
             lines.append(f"  [{w:4.1f}] {t}")
+        ld = leg_differences(lo, lrs[refs.index(r)], r.label)
+        report["references"][r.label + " legs"] = [{"weight": w, "text": t} for w, t in ld]
+        lines.append(f"  -- leg poses (side views; see leg_chart.png) --")
+        for w, t in ld[:a.top] or [(0, "no leg differences found")]:
+            lines.append(f"  [{w:4.1f}] {t}")
     text = "\n".join(lines)
     (out / "compare.txt").write_text(text + "\n", encoding="utf-8")
     (out / "compare.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
     print(text)
-    print(f"\nwrote {out / 'compare.png'}, compare.txt, compare.json and a study folder per look")
+    print(f"\nwrote {out / 'compare.png'}, leg_chart.png, compare.txt, compare.json and a study folder per look")
     return report
 
 
@@ -912,6 +1295,36 @@ def selftest():
         lk = sheet_look(Path(tmp) / "s.png")
         check(all(np.array_equal(lk.frames[d][c], frames[d][c]) for d in DIRS for c in range(9)),
               "a 9 x 4 reference sheet is read back frame for frame")
+    # leg poses: a made-up horse whose knees point forward and hocks backward, and one with the hocks reversed
+    def legs_toy(hock=-1, overlap=False):
+        im = np.zeros((64, 64, 4), np.uint8)
+        im[20:35, 14:48] = (150, 110, 60, 255)
+        pil = Image.fromarray(im)
+        d_ = ImageDraw.Draw(pil)
+        for x, foot_y, bend in ((42, 56, 1), (36 if not overlap else 42, 53, 1), (22, 56, hock), (16, 53, hock)):
+            d_.line([(x, 34), (x + 3 * bend, 44), (x, foot_y)], fill=(150, 110, 60, 255), width=3)
+        out = np.array(pil)
+        m = out[..., 3] > 0
+        out[m & ~erode(m, 1)] = (20, 14, 10, 255)
+        return out
+    good, notes = trace_legs(legs_toy(), "E")
+    roles = sorted(l.get("role", "?") for l in good)
+    check(roles == ["far fore", "far hind", "near fore", "near hind"], "four legs traced and named near or far", roles)
+    kn = [j["points"] for l in good if l["role"].endswith("fore") for j in l["joints"]]
+    hk = [j["points"] for l in good if l["role"].endswith("hind") for j in l["joints"]]
+    check(kn and set(kn) == {"forward"} and hk and set(hk) == {"backward"},
+          "knees point forward and hocks backward on the made-up horse", (kn, hk))
+    check(all(l["down"] for l in good if l["role"].startswith("near")), "the near feet are down")
+    good_set = {"E": [{"legs": good, "notes": notes}] * 9, "W": [{"legs": [], "notes": []}] * 9}
+    bad_legs, bad_notes = trace_legs(legs_toy(hock=1), "E")
+    bad_set = {"E": [{"legs": bad_legs, "notes": bad_notes}] * 9, "W": [{"legs": [], "notes": []}] * 9}
+    ld = leg_differences(bad_set, good_set, "toy")
+    hit = [t for _, t in ld if "hock bends forward; the reference bends backward" in t]
+    check(hit, "compare names a hock bending the wrong way", ld[:2])
+    check(hit and "frames 1, 2, 3" in hit[0], "the same finding is listed once with all its frames", hit[:1])
+    _, ov = trace_legs(legs_toy(overlap=True), "E")
+    check(any("only one fore leg" in nt or "runs into" in nt or "splits" in nt for nt in ov),
+          "overlapping legs are reported as not traced, not guessed", ov)
     bad = results.count(False)
     print(f"construct selftest: {'ALL PASS' if not bad else str(bad) + ' FAILED'} ({len(results)} checks)")
     return 1 if bad else 0

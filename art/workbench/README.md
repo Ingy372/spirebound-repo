@@ -211,8 +211,27 @@ about the diagonal: yes" or "no, N pixels differ". Run it on our sprites too: th
   (horses, wolves, a demon, the citizen) is 100%:** in Tibia's view height runs up the diagonal, so one drawing
   serves two directions.
 
-`study` writes `study.png` (every frame at 4x with the boxes and feet drawn on), `silhouette.png` and `study.json`.
-`compare` writes the same per look, `compare.png` (stand, walk 2, walk 4 of each look side by side), and
+**Leg poses** (four-legged looks, side views; Jay, 2026-12-08: "there are a lot of details with which way the leg
+needs to be bent as it moving. sometimes its bent in awkward angles and throws it off"). In every east and west frame
+each leg is traced from where it comes out of the body's outline down to the foot (row by row, the thin runs under the
+body), fitted with one to three straight segments, and recorded in `legs.json`: each segment's angle (degrees from
+straight down, plus = toward the way it faces), each joint (knee or hock, then fetlock) with which way it points
+(forward, backward, or straight under 12 degrees) and how far it bends, whether the foot is down, and the hoof's
+direction. Fore and hind are told apart by the widest gap between the feet; near and far by which foot is lower.
+`leg_chart.png` draws every frame with each leg in its own colour (red near fore, orange far fore, blue near hind,
+cyan far hind), its segments, and its joints (white = points forward, black = backward); `compare` puts ours in one
+row and each reference under it. Compare then lists, once per finding with all its frames: a joint bending the other
+way from the reference (in every frame it is traced, or in the matching frame of the step, lined up by where the
+fore feet are), a joint bending further than the reference ever does, and a joint that stays straight where the
+reference folds. Legs are compared within their group (fore with fore, hind with hind), since a knee or hock bends the
+same way on the near and far leg. Where legs run into each other or one hides the other, it says so ("only one fore
+leg could be traced ...", "runs into another leg at y 53: traced only that far") and does not guess. The upper leg
+inside the body's mass is not seen, and the number of reference frames behind each finding is given: few frames means
+weak evidence.
+
+`study` writes `study.png` (every frame at 4x with the boxes and feet drawn on), `silhouette.png`, `study.json`,
+`leg_chart.png` and `legs.json`.
+`compare` writes the same per look, `compare.png` (stand, walk 2, walk 4 of each look side by side), `leg_chart.png`, and
 `compare.txt`/`compare.json`: every departure in plain words, largest first, e.g. "facing W: hind feet stand 41% of
 body length behind the fore feet; the reference 52%". Hand-drawn texture makes many colours and lone pixels, so
 those count for less in the order than shape, feet and motion.
