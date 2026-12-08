@@ -29,7 +29,7 @@
 --   /rv pvpdmg <other player>              tester: the other player hits you; logs the PvP damage the credit rules saw
 --   /rv privprep [key]                     tester: by the private hall's door with Floor 2 open, with or without the key
 --   /rv where                              log your position
---   /rv econprep | econstate               HL8: Floor 2 open, beside the Outfitter of Highrest with 3 grazer horns, 4
+--   /rv econprep | econstate               HL8: Floor 2 open, beside Outfitter Rhosyn of Highrest with 3 grazer horns, 4
 --                                          strider plumes, 1 slinger's woven cord and 1,000 gold (no other money); then
 --                                          log the gold and those items, strong health potions and onyx arrows
 --   /rv goto <npc>                         stand beside that NPC (and get 1,000 gold)
@@ -41,6 +41,17 @@
 --   /rv taskdone                           tester: a finished Field Rat task, a full backpack, then report it
 --   /rv bossreload                         review A4-5: fight the real Gate Hound, lose its fight record (as a script
 --                                          reload does), kill it; logs whether you were still credited
+--   /rv hlprep | hlstate                   HL5: Floor 2 open and 1,000 gold; then log every Herd Road chapter (state:step),
+--                                          Highrest's errands, titles, the Floor 2 perk, Verdant Waycrystals and gold
+--   /rv hlspot <object>                    HL5: stand beside that Herd Road object; the "use" line for it goes into
+--                                          hl_<name>.txt (loadbot "usefile")
+--   /rv hlcarry <item> <object>            HL5: beside the object, with the story item (coil, bell) on your own tile; the
+--                                          "use with" line goes into hl_<name>.txt (loadbot "usewithfile")
+--   /rv hlgoto <npc>                       HL5: stand within talking distance of that NPC (no gold)
+--   /rv hlskip <n>                         HL5: chapters 1 to n-1 of the Herd Road done, chapter n taken (one chapter alone)
+--   /rv hlkill                             HL5: hit every monster the burnt pack let out, next to you, as you
+--   /rv hlboss <name>                      HL5: beside the real Horn Brute or Crowned Aurochs; one killing hit as you
+--   (and every answer a Highrest person gives a test character is logged as "rv hltalk")
 if os.getenv("SPIRE_LOADTEST") ~= "1" then
 	return
 end
@@ -393,7 +404,7 @@ function rv.onSay(player, words, param)
 			for _, it in ipairs({ { 12312, 3 }, { 11684, 4 }, { 11448, 1 } }) do
 				player:addItem(it[1], it[2])
 			end
-			local n = Npc("Outfitter of Highrest")
+			local n = Npc("Outfitter Rhosyn") -- (HL5: the Outfitter of Highrest has a name)
 			if n then
 				local p = n:getPosition()
 				player:teleportTo(Game.getClosestFreeTile and Game.getClosestFreeTile(player, p) or Position(p.x, p.y + 1, p.z), true)
@@ -544,6 +555,128 @@ function rv.onSay(player, words, param)
 					p:kv():scoped("spirebound"):get("boss_credit_Gate Hound") ~= nil and 1 or 0)
 			end
 		end, 1000)
+	elseif cmd == "hlprep" or cmd == "hlstate" then -- HL5: the Herd Road and Highrest's errands through the real NPCs
+		if cmd == "hlprep" then
+			if not Floors.get(1).bossDeadAt then
+				Floors.recordClear(1, { "Loadbot" }, nil, 0) -- Floor 2 open on this test copy (floorsreset undoes it)
+			end
+			player:removeMoney(player:getMoney())
+			player:setBankBalance(0)
+			player:addMoney(1000)
+		end
+		local parts = {}
+		for _, q in ipairs(SpireHighrest.CHAPTERS) do
+			table.insert(parts, string.format("%s=%d:%d", q.id, SpireQuests.state(player, q), math.max(0, player:getStorageValue(q.killStorage))))
+		end
+		for _, q in ipairs(SpireQuests.list) do
+			if q.floor == 2 and q.kind ~= "herd" then
+				table.insert(parts, string.format("%s=%d", q.id, SpireQuests.state(player, q)))
+			end
+		end
+		local titles = player:kv():scoped("spirebound-titles")
+		local p = player:getPosition()
+		logger.info("[LOADTEST] rv {} {} {} perk={} walker={} moot={} rest={} records={} crystal={} gold={} level={} x={} y={} z={} floortwo={}",
+			cmd, player:getName(), table.concat(parts, " "), SpirePerks.get(player, 2) or "none",
+			titles:get(SpireHighrest.TITLE) and 1 or 0, titles:get("Keeper of the Moot") and 1 or 0,
+			titles:get("Bellringer of the Fallen") and 1 or 0, (function()
+				local n = 0
+				for _, r in ipairs(SpireHighrest.RECORDS) do
+					if player:kv():scoped("spirebound-hr"):get("has_" .. r.id) then
+						n = n + 1
+					end
+				end
+				return n
+			end)(), player:getItemCount(11454), player:getMoney() + player:getBankBalance(), player:getLevel(), p.x, p.y, p.z,
+			Floors.isOpen(2) and 1 or 0)
+	elseif cmd == "hlspot" or cmd == "hlcarry" then
+		local what, object = rest:match("^(%a+)%s*(%a*)$")
+		local key = cmd == "hlspot" and what or object
+		local at = SpireHighrest.placed and SpireHighrest.placed[key]
+		local file = "hl_" .. player:getName():gsub("%W", "_") .. ".txt"
+		if at then
+			local stand
+			for _, d in ipairs({ { 1, 0 }, { 0, 1 }, { -1, 0 }, { 0, -1 }, { 1, 1 }, { -1, 1 }, { 1, -1 }, { -1, -1 } }) do
+				local t = Tile(Position(at.x + d[1], at.y + d[2], at.z))
+				if not stand and t and t:getGround() and t:isWalkable(false, false, false, false, true) and not t:getTopCreature() then
+					stand = Position(at.x + d[1], at.y + d[2], at.z)
+				end
+			end
+			player:teleportTo(stand or at, true)
+			local obj = Tile(at):getItemById(SpireHighrest.OBJECTS[key].item)
+			local line
+			if cmd == "hlspot" then
+				line = string.format("%d %d %d %d %d", at.x, at.y, at.z, obj:getId(), Tile(at):getThingIndex(obj))
+			else
+				local d = SpireHighrest.ITEMS[what]
+				local it = player:getItemById(d.id, true)
+				if it and it:getActionId() == SpireHighrest.AID[what] then
+					local here = player:getPosition()
+					it:moveTo(here)
+					local dropped = Tile(here):getItemById(d.id)
+					line = string.format("%d %d %d %d %d %d %d %d %d %d", here.x, here.y, here.z, d.id, Tile(here):getThingIndex(dropped),
+						at.x, at.y, at.z, obj:getId(), Tile(at):getThingIndex(obj))
+				end
+			end
+			local f = line and io.open(file, "w")
+			if f then
+				f:write(line .. "\n")
+				f:close()
+			end
+			logger.info("[LOADTEST] rv {} {} key={} line={}", cmd, player:getName(), key, line and line:gsub(" ", ",") or "none")
+		else
+			logger.info("[LOADTEST] rv {} {} key={} line=none", cmd, player:getName(), tostring(key))
+		end
+	elseif cmd == "hlgoto" then -- HL5: stand within talking distance of that NPC (behind a counter too: the nearest open tile)
+		local n = Npc(rest)
+		local spot
+		if n then
+			local c = n:getPosition()
+			for d = 1, 2 do
+				for dy = -d, d do
+					for dx = -d, d do
+						local t = not spot and math.max(math.abs(dx), math.abs(dy)) == d and Tile(Position(c.x + dx, c.y + dy, c.z))
+						if t and t:getGround() and t:isWalkable(false, false, false, false, true) and not t:getTopCreature() then
+							spot = Position(c.x + dx, c.y + dy, c.z)
+						end
+					end
+				end
+			end
+			player:teleportTo(spot or Position(c.x, c.y + 1, c.z), true)
+		end
+		local p = player:getPosition()
+		logger.info("[LOADTEST] rv hlgoto {} npc={} found={} x={} y={} z={}", player:getName(), (rest:gsub("%W", "_")), n and 1 or 0, p.x, p.y, p.z)
+	elseif cmd == "hlskip" then -- HL5: the Herd Road's chapters before hr<n> done, hr<n> just taken (to test one chapter alone)
+		local want = tonumber(rest) or 1
+		for i, q in ipairs(SpireHighrest.CHAPTERS) do
+			player:setStorageValue(q.storage, i < want and 3 or (i == want and 1 or -1))
+			player:setStorageValue(q.killStorage, i == want and 0 or -1)
+		end
+		logger.info("[LOADTEST] rv hlskip {} chapter={}", player:getName(), want)
+	elseif cmd == "hlkill" then
+		local n = 0
+		for _, c in ipairs(Game.getSpectators(player:getPosition(), false, false, 4, 4, 4, 4)) do
+			if c:isMonster() and c:getName() == "Mesa Wyrmling" then
+				doTargetCombatHealth(player, c, COMBAT_PHYSICALDAMAGE, -c:getMaxHealth() * 3, -c:getMaxHealth() * 3, CONST_ME_NONE)
+				n = n + 1
+			end
+		end
+		logger.info("[LOADTEST] rv hlkill {} hit={}", player:getName(), n)
+	elseif cmd == "hlboss" then
+		local spot = WorldPoints[rest == "Horn Brute" and "f2_field_spawn" or "f2_boss_spawn"]
+		local boss
+		for _, c in ipairs(Game.getSpectators(spot, false, false, 14, 14, 14, 14)) do
+			if c:getName() == rest then
+				boss = c
+			end
+		end
+		boss = boss or SpireBoss.spawn(rest)
+		if boss then
+			local bp = boss:getPosition()
+			player:teleportTo(Game.getClosestFreeTile and Game.getClosestFreeTile(player, bp) or Position(bp.x, bp.y + 2, bp.z), true)
+			local hp = boss:getMaxHealth() * 3
+			doTargetCombatHealth(player, boss, COMBAT_PHYSICALDAMAGE, -hp, -hp, CONST_ME_NONE, ORIGIN_MELEE)
+		end
+		logger.info("[LOADTEST] rv hlboss {} boss={}", player:getName(), boss and 1 or 0)
 	elseif cmd == "loot" then -- "/rv loot <monster> <n>": kill n real monsters; how many coins reached the bank and the bag?
 		local name, n = rest:match("^(.-)%s+(%d+)$")
 		n = tonumber(n) or 1
@@ -569,6 +702,19 @@ end
 rv:separator(" ")
 rv:groupType("normal")
 rv:register()
+
+-- HL5: every answer a Highrest person gives a test character (lib/spirebound/highrest.lua), for tools/loadtest.py
+if SpireHighrest and SpireHighrest.talk then
+	local realTalk = SpireHighrest.talk
+	SpireHighrest.talk = function(npc, handler, player, msg, name)
+		local handled = realTalk(npc, handler, player, msg, name)
+		if player and isBot(player) then
+			logger.info("[LOADTEST] rv hltalk {} npc={} word={} handled={}", player:getName(), (tostring(name):gsub("%W", "_")),
+				(tostring(msg):gsub("%W", "_")), handled and 1 or 0)
+		end
+		return handled
+	end
+end
 
 -- NF1: which NPC answered a test character's greeting, and whose shop window opened (scripts/spirebound/npc_pick.lua)
 SpireNpcPick = SpireNpcPick or { bids = {}, handlers = {}, listeners = {}, tradeListeners = {} } -- (npc_pick.lua loads after this file)

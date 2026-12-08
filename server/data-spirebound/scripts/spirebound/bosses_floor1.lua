@@ -232,6 +232,9 @@ function death.onDeath(creature, corpse, killer, mostDamageKiller, unjustified, 
 	if SpireFirstClimb and SpireFirstClimb.onBossKill then
 		SpireFirstClimb.onBossKill(creature:getName(), credit) -- FD1: the Last Page (chapter 8)
 	end
+	if SpireHighrest and SpireHighrest.onBossKill then
+		SpireHighrest.onBossKill(creature:getName(), credit) -- HL5: the Herd Road's Horn Brute and Crowned Aurochs
+	end
 	local lastHit = nil
 	if killer then
 		local kp = killer:getPlayer() or (killer:getMaster() and killer:getMaster():getPlayer())

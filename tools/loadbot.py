@@ -178,15 +178,17 @@ class Bot:
                         except OSError:
                             text = ""
                         kind = "use" if kind == "usefile" else "usewith"
-                        if len(text.split()) != (5 if kind == "use" else 8):   # the server had nothing to write
+                        if len(text.split()) not in ((5,) if kind == "use" else (8, 10)):   # the server wrote nothing
                             continue
                     if kind == "use":                 # use the item at "x y z itemid stackpos" (as a right click does)
                         x, y, z, iid, stack = (int(v) for v in text.split())
                         self.send(bytes([0x82]) + struct.pack("<HHBHBB", x, y, z, iid, stack, 0))
                     elif kind == "usewith":           # use an item lying at one place on another: "fx fy fz itemid stackpos tx ty tz"
-                        fx, fy, fz, iid, fs, tx, ty, tz = (int(v) for v in text.split())
+                        v = [int(x) for x in text.split()]  # (+ " targetid targetstackpos" to aim at an item, not the ground)
+                        fx, fy, fz, iid, fs, tx, ty, tz = v[:8]
+                        tid, ts = (v[8], v[9]) if len(v) >= 10 else (0, 0)
                         self.send(bytes([0x83]) + struct.pack("<HHBHB", fx, fy, fz, iid, fs)
-                                  + struct.pack("<HHBHB", tx, ty, tz, 0, 0))
+                                  + struct.pack("<HHBHB", tx, ty, tz, tid, ts))
                     elif kind == "buy":               # buy from the open NPC trade window: "itemid amount"
                         iid, amount = (int(v) for v in text.split())
                         self.send(bytes([0x7A]) + struct.pack("<HBHBB", iid, 1, amount, 0, 0))

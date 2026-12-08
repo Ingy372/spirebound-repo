@@ -1373,13 +1373,134 @@ def _check_econ(lines):
 ECON_CASES = [
     dict(name="HL8 Floor 2 trade: sell a material, buy potions, craft arrows at Highrest", voc=3, level=45, stay=3,
          logins=[[(3, "say", "/rv econprep"), (2, "say", "hi"), (2, "npc", "trade"), (2, "npcsell", "12312 3"),
-                  (2, "say", "/rv econstate"), (1, "npc", "bye"), (2, "say", "/rv goto Quartermaster of Highrest"),
+                  (2, "say", "/rv econstate"), (1, "npc", "bye"), (2, "say", "/rv goto Quartermaster Tavish"),
                   (2, "say", "hi"), (2, "npc", "trade"), (2, "buy", "236 5"), (2, "say", "/rv econstate"),
                   (1, "npc", "craft"), (2, "npc", "onyx arrows"), (2, "say", "/rv econstate"), (1, "npc", "bye"),
                   (1, "say", "/rv floorsreset")]],
          check=_check_econ),
 ]
 REVIEW_CASES += ECON_CASES
+
+
+# HL5: Highrest's people and the Herd Road through the real NPCs, objects, kills and bosses (dev_review.lua /rv hl*).
+# A fresh character talks its way through all eight chapters, the errands to each kind of ground and the jobs, buys a
+# Verdant Waycrystal, and greets every person in Highrest; the checks read the server's own record of what happened.
+def _hl(npc, *words):
+    """Stand by a Highrest person, greet them, say each word, say goodbye."""
+    return [(2, "say", "/rv hlgoto " + npc), (1, "say", "hi")] + [(2, "npc", w) for w in words] + [(1, "npc", "bye")]
+
+
+HL_STATE = (2, "say", "/rv hlstate")
+
+
+def _hl_use(obj):
+    return [(2, "say", "/rv hlspot " + obj), (2, "usefile", "{hlfile}"), HL_STATE]
+
+
+HERD_ROAD = ([(3, "say", "/rv hlprep")]
+             + _hl("Elder Odila", "quest", "yes") + _hl_use("board") + _hl("Innkeeper Morwen", "climb") + [HL_STATE]
+             + _hl("Elder Odila", "report", "quest", "yes") + _hl_use("hearth")
+             + _hl("Elder Odila", "report", "quest", "yes") + _hl("Ropemaker Iwan", "climb") + [HL_STATE]
+             + [(2, "say", "/rv hlcarry coil pool"), (2, "usewithfile", "{hlfile}"), HL_STATE]
+             + _hl("Elder Odila", "report", "quest", "yes")
+             + [(2, "say", "/rv hlspot hearth"), (2, "say", "/rv loot Herd Bull 2"), (3, "say", "/rv hlstate")]
+             + _hl("Elder Odila", "report", "quest", "yes") + _hl_use("oathstone")
+             + [(2, "say", "/rv loot Hill Cutthroat 2"), (3, "say", "/rv hlstate")]
+             + _hl("Elder Odila", "report", "quest", "yes") + _hl_use("pack") + [(2, "say", "/rv hlkill"), HL_STATE]
+             + _hl_use("pack") + _hl("Elder Odila", "report", "quest", "yes")
+             + [(2, "say", "/rv hlboss Horn Brute"), (3, "say", "/rv hlstate")] + _hl("Elder Odila", "report", "quest", "yes")
+             + [(2, "say", "/rv hlboss Crowned Aurochs"), (3, "say", "/rv hlstate")]
+             + _hl("Elder Odila", "report", "perk", "field medic") + [HL_STATE])
+
+
+def _check_herd(lines):
+    rows = _rv(lines, "hlstate")
+    last = rows[-1]
+    chapters = ["hr%d" % i for i in range(1, 9)]
+    done = all(str(last.get(c, "")).startswith("3:") for c in chapters)
+    seen = {c: next((i for i, r in enumerate(rows) if str(r.get(c, "")).startswith("3:")), None) for c in chapters}
+    in_order = all(seen[a] is not None and seen[b] is not None and seen[a] <= seen[b] for a, b in zip(chapters, chapters[1:]))
+    good = done and in_order and last["perk"] == "field_medic" and last["walker"] == 1 and last["moot"] == 1 and last["records"] == 10
+    return good, ("chapters %s; perk %s, Walker of the Herd Road %s, Keeper of the Moot %s, records kept %s of 10; "
+                  "%d state lines" % (" ".join("%s=%s" % (c, last.get(c)) for c in chapters), last["perk"], last["walker"],
+                                       last["moot"], last["records"], len(rows)))
+
+
+HL_ERRANDS = ([(3, "say", "/rv hlprep"), (2, "say", "/rv hlgoto Runewright Tesk"), (1, "say", "hi"), (2, "npc", "trade"),
+               (2, "buy", "11454 1"), (2, "npc", "bye")]   # (first, with an empty bag and 1,000 gold: 730 for the crystal)
+              + _hl("Innkeeper Morwen", "quest", "yes") + [(2, "say", "/rv hlspot hearth"), (2, "say", "/rv loot Horned Grazer 15")]
+              + _hl("Innkeeper Morwen", "report")
+              + _hl("Armourer Brisa", "quest", "yes") + [(2, "say", "/rv hlspot hearth"), (2, "say", "/rv loot Hill Cutthroat 15")]
+              + _hl("Armourer Brisa", "report")
+              + _hl("Herdsman Cadoc", "quest", "yes") + [(2, "say", "/rv hlspot hearth"), (2, "say", "/rv loot Ridge Cat 10")]
+              + _hl("Herdsman Cadoc", "report")
+              + _hl("Winchmaster Bryce", "quest", "yes") + [(2, "say", "/rv hlspot hearth"), (3, "say", "/rv loot Stonehide Bull 12")]
+              + _hl("Winchmaster Bryce", "report")
+              + _hl("Runewright Tesk", "quest", "yes") + [(2, "say", "/rv hlspot hearth"), (2, "say", "/rv loot Mesa Wyrmling 8")]
+              + _hl("Runewright Tesk", "report")
+              + _hl("Woolfactor Petrin", "quest", "yes") + [(2, "say", "/rv hlspot hearth"), (6, "say", "/rv loot Horned Grazer 30")]
+              + _hl("Woolfactor Petrin", "report")
+              + _hl("Trader Gethin", "quest", "yes") + [(2, "say", "/rv hlspot hearth"), (6, "say", "/rv loot Dust Strider 30")]
+              + _hl("Trader Gethin", "report")
+              + _hl("Scout Lowen", "quest", "yes") + [(2, "say", "/rv hlspot hearth"), (2, "say", "/rv loot Herd Bull 3")]
+              + _hl("Scout Lowen", "report") + [HL_STATE])
+
+
+def _check_errands(lines):
+    last = _rv(lines, "hlstate")[-1]
+    want = ["h2_downs", "h2_class_ran", "h2_ridge", "h2_canyon", "h2_roost", "q2_1", "q2_2", "q2_3"]
+    good = all(last.get(k) == 3 for k in want) and last["crystal"] == 1
+    return good, " ".join("%s=%s" % (k, last.get(k)) for k in want) + "; Verdant Waycrystals bought: %s" % last["crystal"]
+
+
+def _class_errand(voc, monster, n):
+    return dict(name="HL5 Armourer Brisa's errand for class %d: %d %ss on its own ground" % (voc, n, monster), voc=voc, level=55,
+                stay=3, logins=[[(3, "say", "/rv hlprep")] + _hl("Armourer Brisa", "quest", "yes")
+                                + [(2, "say", "/rv hlspot hearth"), (4, "say", "/rv loot %s %d" % (monster, n))]
+                                + _hl("Armourer Brisa", "report") + [HL_STATE]],
+                check=lambda lines, key={1: "h2_class_arc", 2: "h2_class_mys", 4: "h2_class_van"}[voc]: (
+                    _rv(lines, "hlstate")[-1].get(key) == 3, "%s=%s" % (key, _rv(lines, "hlstate")[-1].get(key))))
+
+
+def _people():
+    import highrest_people
+    return [d["name"] for d in highrest_people.CAST.values()]
+
+
+def _check_people(lines):
+    said = {}
+    for kv in _rv(lines, "hltalk"):
+        said.setdefault(kv["npc"].replace("_", " "), set()).update([kv["word"]] if kv["handled"] == 1 else [])
+    missing = [n for n in _people() if not {"climb", "highlands", "job"} <= said.get(n, set())]
+    return not missing, ("%d of %d people answered 'climb', 'highlands' and 'job' themselves" % (len(_people()) - len(missing),
+                                                                                              len(_people()))
+                         + ("; silent: " + ", ".join(missing) if missing else ""))
+
+
+def _check_bell_rest(r):
+    return (r["hr4"] == "3:1" and r["rest"] == 1 and r["moot"] == 0,
+            "hr4=%s, Bellringer of the Fallen %s, Keeper of the Moot %s" % (r["hr4"], r["rest"], r["moot"]))
+
+
+HL5_CASES = [
+    dict(name="HL5 the Herd Road from chapter 1 to the Floor 2 perk, on a fresh character", voc=3, level=58, stay=3,
+         logins=[HERD_ROAD], check=_check_herd),
+    dict(name="HL5 Highrest's errands (one to each kind of ground) and jobs, and a Verdant Waycrystal", voc=3, level=58,
+         stay=3, delay=2, logins=[HL_ERRANDS], check=_check_errands),
+    dict(name="HL5 the Herd Road's chapter 4, the other choice: the bell hung at the Fallen's Rest", voc=2, level=50, stay=3,
+         delay=6, logins=[[(3, "say", "/rv hlprep"), (1, "say", "/rv hlskip 4"), (2, "say", "/rv hlspot hearth"),
+                           (2, "say", "/rv loot Herd Bull 2"), (3, "say", "/rv hlspot marker"),
+                           (2, "usefile", "{hlfile}"), HL_STATE] + _hl("Elder Odila", "report") + [HL_STATE]],
+         check=lambda lines: _check_bell_rest(_rv(lines, "hlstate")[-1])),
+    _class_errand(1, "Dust Strider", 30), _class_errand(2, "Blight Wasp", 20), _class_errand(4, "Ridge Cat", 12),
+    dict(name="HL5 every person in Highrest answers in their own voice", voc=1, level=40, stay=3, delay=4,
+         logins=[[(3, "say", "/rv hlprep")] + [st for n in _people() for st in _hl(n, "climb", "highlands", "job")]],
+         check=_check_people),
+    # the test database is shared by every case: Floor 2 stays open until all of them are done, then is sealed again
+    dict(name="HL5 clean-up: Floor 2 sealed again on the test copy", voc=1, level=40, stay=2, delay=480,
+         logins=[[(2, "say", "/rv floorsreset")]], check=lambda lines: (True, "done")),
+]
+REVIEW_CASES += HL5_CASES
 
 
 # HL6: Floor 2's twelve secrets found by real characters (scripts/spirebound/dev_hl6.lua). Each case sets the scene a
@@ -1513,7 +1634,8 @@ async def review_test(only=None):
         await asyncio.sleep(c.get("delay", 0))
         for script in c["logins"]:
             sparfile = str(ROOT / ".build" / "server" / ("spar_" + re.sub(r"\W", "_", c["char"]) + ".txt"))
-            script = [(d, k, t.replace("{sparfile}", sparfile)) for d, k, t in script]
+            hlfile = str(ROOT / ".build" / "server" / ("hl_" + re.sub(r"\W", "_", c["char"]) + ".txt"))   # HL5
+            script = [(d, k, t.replace("{sparfile}", sparfile).replace("{hlfile}", hlfile)) for d, k, t in script]
             if c.get("partner"):
                 partner = by_name.get(c["partner"], "nobody")
                 script = [(d, k, t.replace("{partner}", partner).replace("{partner_id}", str(ids.get(partner, 0))))

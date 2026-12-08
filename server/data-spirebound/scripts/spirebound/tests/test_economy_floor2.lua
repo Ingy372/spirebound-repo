@@ -1,7 +1,7 @@
--- HL8: Floor 2's economy. Every Floor 2 material has a use at the Quartermaster of Highrest (crafting_floor2.lua,
+-- HL8: Floor 2's economy. Every Floor 2 material has a use at Quartermaster Tavish of Highrest (crafting_floor2.lua,
 -- written by tools/economy_floor2.py), and Floor 2 runs on one experience stage (no jump at level 51).
-SpireTest.add("floor 2 economy: the Quartermaster of Highrest turns every Floor 2 material into supplies", function()
-	local list = SpireCraft.forNpc("Quartermaster of Highrest")
+SpireTest.add("floor 2 economy: Quartermaster Tavish of Highrest turns every Floor 2 material into supplies", function()
+	local list = SpireCraft.forNpc("Quartermaster Tavish")
 	SpireTest.eq(#list >= 9, true, "Floor 2's recipes are loaded")
 	local used = {}
 	for _, r in ipairs(list) do
@@ -18,7 +18,7 @@ SpireTest.add("floor 2 economy: the Quartermaster of Highrest turns every Floor 
 	end
 	local said
 	local handler = { say = function(_, text) said = text end }
-	SpireTest.eq(SpireCraft.talk(nil, handler, nil, "craft", "Quartermaster of Highrest"), true, "the Quartermaster answers 'craft'")
+	SpireTest.eq(SpireCraft.talk(nil, handler, nil, "craft", "Quartermaster Tavish"), true, "the Quartermaster answers 'craft'")
 	SpireTest.eq(said:find("onyx arrows", 1, true) ~= nil and said:find("20 strong health potions", 1, true) ~= nil, true,
 		"and lists the onyx arrows and the horn brew by what they make")
 end)

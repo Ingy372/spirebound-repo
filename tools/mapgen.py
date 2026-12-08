@@ -750,7 +750,9 @@ class Map:
         (out / "spirebound-monster.xml").write_text("\n".join(lines) + "\n")
 
         lines = ['<?xml version="1.0"?>', "<npcs>"]
+        from highrest_people import NPC_RENAMES   # HL5: Highrest's placeholder names are named people now
         for name, (x, y, z) in self.npcs:
+            name = NPC_RENAMES.get(name, name)
             lines.append(f'\t<npc centerx="{x}" centery="{y}" centerz="{z}" radius="1">')
             lines.append(f'\t\t<npc name="{name}" x="0" y="0" z="{z}" spawntime="60" />')
             lines.append("\t</npc>")

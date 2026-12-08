@@ -127,28 +127,28 @@
 		<npc name="Quartermaster Reyne" x="0" y="0" z="7" spawntime="60" />
 	</npc>
 	<npc centerx="2129" centery="1213" centerz="7" radius="1">
-		<npc name="Elder of Highrest" x="0" y="0" z="7" spawntime="60" />
+		<npc name="Elder Odila" x="0" y="0" z="7" spawntime="60" />
 	</npc>
 	<npc centerx="2188" centery="1215" centerz="7" radius="1">
 		<npc name="Taskmaster Doral" x="0" y="0" z="7" spawntime="60" />
 	</npc>
 	<npc centerx="2175" centery="1248" centerz="7" radius="1">
-		<npc name="Banker of Highrest" x="0" y="0" z="7" spawntime="60" />
+		<npc name="Banker Hollis" x="0" y="0" z="7" spawntime="60" />
 	</npc>
 	<npc centerx="2146" centery="1253" centerz="7" radius="1">
-		<npc name="Quartermaster of Highrest" x="0" y="0" z="7" spawntime="60" />
+		<npc name="Quartermaster Tavish" x="0" y="0" z="7" spawntime="60" />
 	</npc>
 	<npc centerx="2163" centery="1253" centerz="7" radius="1">
-		<npc name="Merchant of Highrest" x="0" y="0" z="7" spawntime="60" />
+		<npc name="Trader Gethin" x="0" y="0" z="7" spawntime="60" />
 	</npc>
 	<npc centerx="2162" centery="1261" centerz="7" radius="1">
-		<npc name="Outfitter of Highrest" x="0" y="0" z="7" spawntime="60" />
+		<npc name="Outfitter Rhosyn" x="0" y="0" z="7" spawntime="60" />
 	</npc>
 	<npc centerx="2168" centery="1219" centerz="7" radius="1">
-		<npc name="Priest of Highrest" x="0" y="0" z="7" spawntime="60" />
+		<npc name="Keeper Anwen" x="0" y="0" z="7" spawntime="60" />
 	</npc>
 	<npc centerx="2152" centery="1213" centerz="7" radius="1">
-		<npc name="Scout of Highrest" x="0" y="0" z="7" spawntime="60" />
+		<npc name="Scout Lowen" x="0" y="0" z="7" spawntime="60" />
 	</npc>
 	<npc centerx="2555" centery="1238" centerz="7" radius="1">
 		<npc name="Priest of Rootwell" x="0" y="0" z="7" spawntime="60" />

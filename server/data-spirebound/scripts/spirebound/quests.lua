@@ -29,6 +29,9 @@ function kill.onKill(player, target)
 		if SpireFirstClimb and SpireFirstClimb.onKill then
 			SpireFirstClimb.onKill(member, target) -- FD1: chapter 3's thornsnaps, chapter 5's pages
 		end
+		if SpireHighrest and SpireHighrest.onKill then
+			SpireHighrest.onKill(member, target) -- HL5: the Herd Road's bulls, pages and wyrmlings
+		end
 	end
 	return true
 end

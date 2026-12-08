@@ -195,8 +195,8 @@ def main():
         x0, y0 = origin(n)
         lua.append(f"table.insert(Floors.areas, {{ floor = {n}, x1 = {x0}, y1 = {y0}, x2 = {x0 + SIZE - 1}, y2 = {y0 + SIZE - 1} }})")
         lua.append(f"SpireHouses.floorTown[{n}] = {n + 1}")
-        # quests
-        for q in quest_rows(n, f):
+        # quests (Floor 2's are Highrest's own: tools/highrest_people.py, HL5)
+        for q in (quest_rows(n, f) if n != 2 else []):
             fields = [f"id = {lua_str(q['id'])}", f"floor = {n}", f"name = {lua_str(q['name'])}", f"giver = {lua_str(q['giver'])}",
                       f"storage = {q['storage']}", f"killStorage = {q['killStorage']}", f"target = {lua_str(q['target'])}",
                       f"count = {q['count']}", f"reward = {{ gold = {q['gold']} }}", f"offer = {lua_str(q['offer'])}",
@@ -237,7 +237,10 @@ def main():
         rows.append(f"{{ id = \"f{n}_purse\", name = \"a sunken purse\", item = 3035, count = {3 + n}, weight = 2, treasure = true }}")
         rows.append("{ id = \"junk\", name = \"old boots\", item = 3123, weight = 8, junk = true }")
         lua.append(f"SpireFishing.tables[{n}] = {{ " + ", ".join(rows) + " }")
-        # NPCs
+        # NPCs (Floor 2's town has named people instead: tools/highrest_people.py, HL5; npc_defs(2) stays the
+        # source of Floor 2's priced rows, which tools/economy_floor2.py models)
+        if n == 2:
+            continue
         for key, d in npc_defs(n, f).items():
             (NPC_DIR / f"{key}.lua").write_text(gen_npcs.render(d))
         for role, nm in (("elder", f"Elder of {f['town']}"), ("scout", f"Scout of {f['town']}")):

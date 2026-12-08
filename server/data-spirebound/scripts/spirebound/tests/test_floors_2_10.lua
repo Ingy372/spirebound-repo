@@ -37,10 +37,11 @@ SpireTest.add("floors 2-10: quests and perks generated", function()
 		for _, row in ipairs(SpireQuests.list) do
 			if row.floor == n and not row.side then
 				q = q + 1
-				if not MonsterType(row.target) then error(row.id .. " targets unknown " .. row.target) end
+				if row.kind ~= "herd" and not MonsterType(row.target) then error(row.id .. " targets unknown " .. tostring(row.target)) end
 			end
 		end
-		SpireTest.eq(q, 3, "story quests on floor " .. n)
+		-- (HL5: Floor 2's story is the Herd Road's eight chapters; the floors above keep three generated ones)
+		SpireTest.eq(q, n == 2 and 8 or 3, "story quests on floor " .. n)
 		SpireTest.eq(#SpireQuests.PERKS[n], 2, "perk options on floor " .. n)
 	end
 end)

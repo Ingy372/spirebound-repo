@@ -250,8 +250,9 @@ def renames():
         names = labels[0] if len(labels) == 1 else ", ".join(labels[:-1]) + " and " + labels[-1]
         import economy_floor2                      # HL8: what the Quartermaster of Highrest makes from it
         made = [r["say"] for r in economy_floor2.RECIPES if any(m == mat for m, _c in r["needs"])]
-        use = (f" The Quartermaster of Highrest makes {made[0]} from it; the Outfitter buys it." if made
-               else " The Outfitter of Highrest buys it.")
+        from highrest_people import QUARTERMASTER, OUTFITTER   # HL5: Highrest's people have names
+        use = (f" {QUARTERMASTER} of Highrest makes {made[0]} from it; {OUTFITTER} buys it." if made
+               else f" {OUTFITTER} of Highrest buys it.")
         out[str(iid)] = dict(name=name, plural=plural, description=f"Dropped on Floor 2 by {names}.{use}")
     for r in ROAMERS.values():
         iid, name, plural, desc = r["keepsake"]

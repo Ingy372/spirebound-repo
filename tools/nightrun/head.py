@@ -24,6 +24,11 @@ import party_play as PP  # noqa: E402
 from floor1_plan import CAMPS  # noqa: E402
 import client as NC  # noqa: E402
 import watchdog as WD  # noqa: E402
+import highrest_people as HP  # noqa: E402  (HL5: Floor 2's town, its quest givers)
+
+# who hands out quests, by floor: a "Next" line that says "see X" or "report to X" sends the tester to X with the quest
+# words (HL5 adds Highrest's people, the Herd Road's Elder Odila first; testers reach Floor 2 with HL13)
+QUEST_GIVERS = ("Hunter Brannoch", "Captain Dorrow", "Miller Agna", "Fisher Corwin") +     tuple(d["name"] for d in HP.CAST.values() if d.get("giver"))
 
 CLASSES = {"vanguard": "Vanguard", "ranger": "Ranger", "arcanist": "Arcanist", "mystic": "Mystic"}
 COINS = {3031: 1, 3035: 100, 3043: 10000}
@@ -474,7 +479,7 @@ class Tester:
             else:
                 self.wd.trouble(self, "refused", f"Weaponsmith Garrick did not make tier {ready}: " + " | ".join(said[-3:]))
             return True
-        for npc in ("Hunter Brannoch", "Captain Dorrow", "Miller Agna", "Fisher Corwin"):
+        for npc in QUEST_GIVERS:
             key = f"quest {npc} {line[:40]}"
             # once per "Next" line, but a "then report to" line is tried again every 20 minutes of play: the first
             # visit is often before the hunt is done (triage 2026-12-07: the Arcanist reported once, too early, and
@@ -482,7 +487,7 @@ class Tester:
             last = self.reported.get(key)
             if npc.lower() in line and (last is None or ("report to" in line and self.played - last > 1200))                     and ("see " + npc.lower() in line or "report to " + npc.lower() in line):
                 self.reported[key] = self.played
-                self.converse(npc, ["quest", "mission", "task", "report", "yes", "iron", "temper"], first=["quest"])
+                self.converse(npc, ["quest", "mission", "task", "report", "yes", "iron", "temper", "climb"], first=["quest"])
                 self.read_upgrade()
                 return True
         return False

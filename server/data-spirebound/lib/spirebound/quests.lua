@@ -52,18 +52,7 @@ SpireQuests = {
 			step = "Defeat Road Bandits on the Bandit Road (north-east of Hearthgate): %d of %d.",
 			report = "Return to Hunter Brannoch in the Hunters' Hall and say 'report'.",
 			thanks = "The iron's back! The armourer made this for you. Wear it well, climber." },
-		{ id = "q2_horn1", floor = 2, side = true, name = "The Hornbreaker's Due (1 of 2)", giver = "Scout of Highrest", storage = 50231, killStorage = 50232,
-			target = "Ridge Cat", count = 40, reward = { gold = 1000 },
-			offer = "Ridge cats stalk our herders. Forty of them, and the herders will trust you. Will you?",
-			step = "Hunt Ridge Cats on Floor 2: %d of %d.",
-			report = "Return to Scout of Highrest and say 'report'.",
-			thanks = "The herders are talking about you. Ask me again: there is one more thing." },
-		{ id = "q2_horn2", floor = 2, side = true, name = "The Hornbreaker's Due (2 of 2)", giver = "Scout of Highrest", storage = 50233, killStorage = 50234,
-			target = "Stonehide Bull", count = 5, reward = { gear = true }, requires = "q2_horn1",
-			offer = "The stonehide bulls in the labyrinth wear horns tougher than steel. Five of them, and our smith will forge you gear from what they leave.",
-			step = "Defeat Stonehide Bulls on Floor 2: %d of %d.",
-			report = "Return to Scout of Highrest and say 'report'.",
-			thanks = "The smith outdid herself. This is yours." },
+		-- (Floor 2's quests, the Hornbreaker's Due among them: lib/spirebound/highrest_quests.lua, HL5)
 		{ id = "t1_1", floor = 1, side = true, name = "First Blood", giver = "Guide Pell", storage = 50121, killStorage = 50122,
 			target = "Pen Rat", count = 3, reward = { exp = 100, gold = 100 }, -- G7: was 300 (level 4 before leaving the yard)
 			offer = "Let's find out what you can do. Rats have taken the cellar of the Old Granary, the house just along the path: go in and take the stairs down. Defeat three of them, and open a body to take the cheese it carries: the gate after the granary won't open without one. Ready?",
@@ -268,6 +257,8 @@ function SpireQuests.progress(player, q)
 		return SpireFirstClimb.progress(player, q)
 	elseif q.kind == "errand" then
 		return SpireDusk.errandProgress(player, q)
+	elseif q.kind == "herd" then
+		return SpireHighrest.progress(player, q) -- HL5: the Herd Road (Floor 2's story)
 	end
 	return math.max(0, player:getStorageValue(q.killStorage))
 end
@@ -332,6 +323,9 @@ function SpireQuests.logText(q, state, kills)
 		if q.kind == "errand" then
 			return SpireDusk.stepLine(q, kills) -- Floor 1's last story (lib/spirebound/dusk.lua)
 		end
+		if q.kind == "herd" then
+			return SpireHighrest.stepLine(q, kills) -- HL5: the Herd Road (lib/spirebound/highrest.lua)
+		end
 		return string.format(q.step, math.min(kills, q.count), q.count)
 	elseif state == 2 then
 		return q.report
@@ -379,6 +373,9 @@ end
 function SpireQuests.floorStoryDone(player, floor)
 	if floor == 1 and SpireFirstClimb and SpireFirstClimb.CHAPTERS then -- FD1: Floor 1's story is The First Climb
 		return SpireQuests.state(player, SpireFirstClimb.CHAPTERS[#SpireFirstClimb.CHAPTERS]) == 3
+	end
+	if floor == 2 and SpireHighrest and SpireHighrest.CHAPTERS then -- HL5: Floor 2's story is the Herd Road
+		return SpireQuests.state(player, SpireHighrest.CHAPTERS[#SpireHighrest.CHAPTERS]) == 3
 	end
 	for _, q in ipairs(SpireQuests.list) do
 		if q.floor == floor and not q.side and SpireQuests.state(player, q) ~= 3 then
@@ -488,6 +485,8 @@ function SpireQuests.talk(npc, npcHandler, player, msg, giver)
 					local thanks = q.thanks
 					if (q.kind == "chapter" or q.kind == "oath") and SpireFirstClimb.onReport then
 						thanks = SpireFirstClimb.onReport(player, q) or thanks -- FD1: chapter 4's choice, chapter 8's heir
+					elseif q.kind == "herd" and SpireHighrest.onReport then
+						thanks = SpireHighrest.onReport(player, q) or thanks -- HL5: the Herd Road's bell choice and its end
 					end
 					if q.reward.gold then SpireQuests.payGold(player, q.reward.gold) end
 					if q.reward.exp then player:addExperience(q.reward.exp, true) end -- FLOOR1_REVIEW.md F1-21: about 10 minutes of hunting
@@ -501,7 +500,7 @@ function SpireQuests.talk(npc, npcHandler, player, msg, giver)
 					npcHandler:say(thanks, npc, player)
 					SpireQuests.markGivers(player) -- the next quest may be with someone new
 					if SpireQuests.floorStoryDone(player, q.floor) then
-						if q.floor ~= 1 then -- (Floor 1: Archivist Maren grants the perk, and says so herself)
+						if q.floor > 2 then -- (Floor 1: Archivist Maren grants the perk, Floor 2: Elder Odila; each says so herself)
 							player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You finished every story quest on Floor " .. q.floor .. ". Registrar Maelis in Hearthgate can grant you a perk: say 'perk'.")
 						end
 					end
@@ -571,6 +570,8 @@ function SpireQuests.talk(npc, npcHandler, player, msg, giver)
 		end
 		if q.kind == "chapter" and SpireFirstClimb.onStart then
 			SpireFirstClimb.onStart(player, q) -- FD1: a chapter's first item (chapter 4: Agna's marker)
+		elseif q.kind == "herd" and SpireHighrest.onStart then
+			SpireHighrest.onStart(player, q) -- HL5: a Herd Road chapter starts counting from nothing
 		end
 		npcHandler:say("Thank you! It's in your quest log.", npc, player)
 		if q.kind == "collect" then
@@ -661,6 +662,13 @@ function SpireQuests.giverPos(giver)
 	if giver == "Fence Marrow" and SpireQuestObjects and SpireQuestObjects.placed then
 		return SpireQuestObjects.placed.marrow
 	end
+	if w and w.live then -- HL5: Highrest's people, wherever they stand now
+		local n = Npc(giver)
+		if n then
+			return n:getPosition()
+		end
+		return SpireHighrest and SpireHighrest.placed and SpireHighrest.placed[giver]
+	end
 end
 
 -- Pure: "about 41 steps north of the temple"
@@ -682,7 +690,7 @@ function SpireQuests.whereText(giver)
 	if not w then
 		return giver
 	end
-	local pos, temple = SpireQuests.giverPos(giver), WorldPoints and WorldPoints.temple_hearthgate
+	local pos, temple = SpireQuests.giverPos(giver), WorldPoints and (w.floor and w.floor > 1 and WorldPoints["f" .. w.floor .. "_temple"] or WorldPoints.temple_hearthgate)
 	if pos and temple and pos.z == temple.z then
 		return string.format("%s (%s: %s)", giver, w.place, SpireQuests.compass(temple, pos))
 	end
@@ -714,3 +722,7 @@ end
 dofile(DATA_DIRECTORY .. "/lib/spirebound/first_climb.lua")
 dofile(DATA_DIRECTORY .. "/lib/spirebound/oathroom.lua") -- FD3: the Oathroom's rules and its quest-log entry
 dofile(DATA_DIRECTORY .. "/lib/spirebound/dusk.lua") -- Floor 1's last levels: Dusk writs and "After the Last Page"
+-- HL5: Highrest's people (generated by tools/highrest_people.py), Floor 2's jobs and errands, and the Herd Road
+dofile(DATA_DIRECTORY .. "/lib/spirebound/highrest_people.lua")
+dofile(DATA_DIRECTORY .. "/lib/spirebound/highrest_quests.lua")
+dofile(DATA_DIRECTORY .. "/lib/spirebound/highrest.lua")
