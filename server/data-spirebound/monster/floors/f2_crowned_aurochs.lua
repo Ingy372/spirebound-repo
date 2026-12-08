@@ -3,13 +3,13 @@ local mType = Game.createMonsterType("Crowned Aurochs")
 local monster = {}
 
 monster.description = "the Crowned Aurochs"
-monster.experience = 18500
+monster.experience = 14700
 monster.outfit = {
 	lookType = 15, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }
 
-monster.health = 140000
-monster.maxHealth = 140000
+monster.health = 110000
+monster.maxHealth = 110000
 monster.race = "blood"
 monster.corpse = 5960
 monster.speed = 120

@@ -314,3 +314,12 @@ SpireTest.add("floor 2 materials: every Floor 2 monster drops one, named, sold t
 	end
 	SpireTest.eq(count >= 17, true, "a material on all " .. count .. " Floor 2 monsters")
 end)
+
+-- Lead's call after the Floor 2 third walk (2026-12-08): every warned hit on both Floor 2 bosses gives at least 1 s.
+SpireTest.add("floor 2 bosses: every warned hit gives at least a second, even the lighter stamp and rings", function()
+	local here = { Position(10, 10, 7) }
+	for name, d in pairs(F2.DMG) do
+		SpireTest.eq(SpireBoss.markWarningMs(here, d[1], d[2], F2.WARN_MS) >= 1000, true, name .. " waits at least 1 s")
+	end
+	SpireTest.eq(SpireBoss.markWarningMs(here, -120, -220) < 1000, true, "the floor is Floor 2's own: other callers keep theirs")
+end)

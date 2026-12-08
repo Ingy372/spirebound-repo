@@ -31,6 +31,10 @@ F2.HERD_CAP = 8 -- the Brute never has more than this many grazers out at once
 
 -- Damage of each telegraphed hit (min, max). At level 50 a caster has about 500 health and a Vanguard about 900.
 -- Every one of these is avoidable; only the stamp hits twice where squares overlap.
+-- Every warned hit on Floor 2 waits at least this long between its red tiles and the hit (lead's call after the third
+-- walk, 2026-12-08: the Horn Brute's stamp gave 0.6 s, shorter than two steps). Damage is unchanged.
+F2.WARN_MS = 1000
+
 F2.DMG = {
 	brute_charge = { -240, -380 }, brute_stamp = { -140, -220 },
 	sweep = { -200, -320 }, aurochs_charge = { -300, -460 }, stampede = { -260, -400 }, ring = { -180, -240 },
@@ -258,7 +262,7 @@ function F2.bruteCharge(boss, state, target, now)
 	end
 	local d = F2.DMG.brute_charge
 	boss:say("The Horn Brute lowers its horns at " .. target:getName() .. "!", TALKTYPE_MONSTER_YELL)
-	SpireBoss.markTiles(boss:getId(), tiles, d[1], d[2])
+	SpireBoss.markTiles(boss:getId(), tiles, d[1], d[2], F2.WARN_MS)
 	state.flags.busyUntil = now + 3
 	trace(state, "charge", { tiles = #tiles, blocked = blocked, target = target:getName() })
 	local id = boss:getId()
@@ -269,7 +273,7 @@ function F2.bruteCharge(boss, state, target, now)
 				F2.landBruteCharge(b, st, blocked, os.time())
 			end
 		end)
-	end, SpireBoss.markWarningMs(tiles, d[1], d[2]))
+	end, SpireBoss.markWarningMs(tiles, d[1], d[2], F2.WARN_MS))
 	return tiles, blocked
 end
 
@@ -289,7 +293,7 @@ function F2.bruteStamp(boss, state, now)
 		end
 		if #at > 0 then
 			local d = F2.DMG.brute_stamp
-			SpireBoss.markTiles(id, F2.stampTiles(at), d[1], d[2])
+			SpireBoss.markTiles(id, F2.stampTiles(at), d[1], d[2], F2.WARN_MS)
 		end
 	end, 1200)
 end
@@ -398,13 +402,13 @@ function F2.aurochsCharge(boss, state, target, now)
 	end
 	local d = F2.DMG.aurochs_charge
 	boss:say("The Crowned Aurochs lowers its crown at " .. target:getName() .. "!", TALKTYPE_MONSTER_YELL)
-	SpireBoss.markTiles(boss:getId(), all, d[1], d[2])
+	SpireBoss.markTiles(boss:getId(), all, d[1], d[2], F2.WARN_MS)
 	state.flags.busyUntil = now + 3
 	trace(state, "charge", { tiles = #all, middle = #middle, target = target:getName() })
 	local id = boss:getId()
 	addEvent(function()
 		rush(id, middle)
-	end, SpireBoss.markWarningMs(all, d[1], d[2]))
+	end, SpireBoss.markWarningMs(all, d[1], d[2], F2.WARN_MS))
 	return all, middle
 end
 
@@ -437,7 +441,7 @@ function F2.stampede(boss, state, now)
 	local d = F2.DMG.stampede
 	addEvent(function()
 		if Creature(id) then
-			SpireBoss.markTiles(id, tiles, d[1], d[2])
+			SpireBoss.markTiles(id, tiles, d[1], d[2], F2.WARN_MS)
 		end
 	end, 1500)
 	return bands, tiles
@@ -452,7 +456,7 @@ function F2.quakeRings(boss, state, now)
 	for r = 1, 4 do
 		addEvent(function()
 			if Creature(id) then
-				SpireBoss.markTiles(id, F2.ring(c, r), d[1], d[2])
+				SpireBoss.markTiles(id, F2.ring(c, r), d[1], d[2], F2.WARN_MS)
 			end
 		end, (r - 1) * 700)
 	end
@@ -532,7 +536,7 @@ function F2.aurochsThink(boss, state, now)
 		local tiles = F2.sweepTiles(boss:getPosition(), t:getPosition())
 		local d = F2.DMG.sweep
 		boss:say("The Crowned Aurochs swings its horns!", TALKTYPE_MONSTER_SAY)
-		SpireBoss.markTiles(boss:getId(), tiles, d[1], d[2])
+		SpireBoss.markTiles(boss:getId(), tiles, d[1], d[2], F2.WARN_MS)
 		trace(state, "sweep", { tiles = #tiles })
 	end
 end

@@ -71,7 +71,10 @@ CAMPS = [
          note="Strider flocks and Cutthroat camps on the open steppe. Cutthroats carry coins."),
     dict(id="f2_mesa", type="class", cls="Ranger", title="Cutthroat Mesa", x=205, y=15, w=52, h=48, gate="s",
          size="std", zone="open", levels=(48, 56), role="money", wall="boulders", core="cutstone", trail="gravel",
-         groups=[G((CUT, 2)), G((CUT, 3)), G((CUT, 2)), G((CUT, 4)), G((CUT, 2)), G((CUT, 3))], respawn=140,
+         # posts of two, one of three (round 4, 2026-12-08: a lone Ranger at level 52 met posts of 3 and 4 and drank 83
+         # potions for 5 kills; one by one a Cutthroat is no harder for its level than Floor 1's Reed Snapper, which
+         # come in pairs: a post of four cost a Ranger about two and a half full health bars, a pair under one)
+         groups=[G((CUT, 2)), G((CUT, 2)), G((CUT, 2)), G((CUT, 3)), G((CUT, 2)), G((CUT, 2))], respawn=140,
          note="Cutthroats hold the mesa ledges. Open ground and long sight lines: room to shoot and keep your distance."),
     dict(id="f2_canyon", type="group", title="Bullrun Canyon", x=66, y=72, w=60, h=40, gate="e", size="std",
          zone="open", levels=(52, 60), role="xp", wall="boulders", core="gravelmound", trail="gravel",

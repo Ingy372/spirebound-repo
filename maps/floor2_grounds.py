@@ -40,6 +40,11 @@ TRAINING_SCREEN = 5          # a training ground: at most this many monsters in 
 # Flats, the Gully, the Mesa and the Steppe held 13 to 24 and killed their own class alone; Floor 1's class and mixed
 # grounds hold 4 to 12, and Floor 2's two grounds that walked fairly, the Crags and the Ridge, 6 and 9)
 SCREEN_CAP = {"training": TRAINING_SCREEN, "class": 9, "mixed": 10}
+# the first part of a class or mixed ground (its calm band, next to the hub) holds what Floor 1's do there: at most 4 on
+# a screen (round 4, 2026-12-08: a lone Ranger died on Cutthroat Mesa's first screen with 5 Cutthroats on it; Floor 1's
+# class and mixed grounds hold 1 to 4 in their calm parts). Class grounds only: the mixed ones walked fairly.
+CALM_CAP = 4
+CALM_REACH = 18               # ...within this many tiles of the hub: the first screens a climber walks into
 QUIET_X, QUIET_Y = 16, 13     # no group this near a ground's hub or gate (place(): the gate stays quiet)
 D4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 D8 = D4 + ((1, 1), (1, -1), (-1, 1), (-1, -1))
@@ -411,14 +416,25 @@ class Ground:
             return [(x + k[1], y + k[2], e) for e, _r, _g, _b in mine for kids, (x, y, z), *_ in [e] for k in kids if z == Z]
 
         removed = 0
+        calm = [(self.W(u, v), band) for _n, u, v, _r, band, _rt, _g in self.clearings if band not in ("approach",)]
+        lid = {}
+
+        def cap_at(x, y):                                               # the band of the nearest clearing sets the cap
+            if (x, y) not in lid:
+                band = min(calm, key=lambda q: (q[0][0] - x) ** 2 + (q[0][1] - y) ** 2)[1] if calm else None
+                hub = self.named.get("hub")
+                first = hub is not None and max(abs(x - self.W(*hub)[0]), abs(y - self.W(*hub)[1])) <= CALM_REACH
+                lid[(x, y)] = min(cap, CALM_CAP) if band == "calm" and first and self.c["type"] == "class" else cap
+            return lid[(x, y)]
+
         while True:
             hs = homes()
             best, at = 0, None
             for (x, y) in opn:
-                n = sum(1 for a, b, _e in hs if abs(a - x) <= 7 and abs(b - y) <= 5)
+                n = sum(1 for a, b, _e in hs if abs(a - x) <= 7 and abs(b - y) <= 5) - cap_at(x, y)
                 if n > best:
                     best, at = n, (x, y)
-            if best <= cap:
+            if best <= 0:
                 break
             inside = {}
             for a, b, e in hs:
@@ -1050,7 +1066,9 @@ def flats(g):
     g.clear("north-east scrape", 35, 13, 4, 3.5, band="calm", route="ne", groups=[1], spots=[(36, 13)])
     g.clear("east scrape", 36, 25, 4, 4, band="middle", route="ne", groups=[2], spots=[(37, 25)])
     g.clear("south-east scrape", 31, 34, 4.5, 3.5, band="deep", route="se", groups=[0, 3], spots=[(29, 35), (35, 34)])
-    bowl = g.clear("the Dust Bowl", 22, 24, 6.5, 5, band="nest", route="sw", groups=[2, 3, 0], spots=[(18, 22), (26, 23), (22, 28)])
+    # the bowl's three flocks keep to its north half (round 4, 2026-12-08: an Arcanist died in the south-east scrape with
+    # the bowl's south flock on the same screen as the scrape's two): the far scrapes see none of the bowl from inside
+    bowl = g.clear("the Dust Bowl", 22, 24, 6.5, 5, band="nest", route="sw", groups=[2, 3, 0], spots=[(18, 22), (26, 22), (22, 20)])
     g.path([(9, 13), (7, 19), (7, 25)], 3)
     g.path([(7, 25), (9, 30), (12, 34)], 3)
     g.path([(35, 13), (36, 19), (36, 25)], 3)
@@ -1125,21 +1143,25 @@ def gully(g):
             ("east mouth bay", 39, 33, 4.5, "calm", "se", [5, 4, 0], (24, 32)),
             ("west bay", 10, 22, 5, "middle", "sw", [1, 4, 2], (22, 25)),
             ("east bay", 41, 22, 5, "middle", "se", [4, 1, 2], (28, 22)),
-            ("high west bay", 12, 10, 5, "deep", "nw", [2, 1], (22, 12)),
-            ("high east bay", 42, 10, 5, "deep", "ne", [2, 4], (31, 14))]
+            # the high bays open only onto the ways round, never onto the gully head (round 4, 2026-12-08: a lone Mystic
+            # walking into the high west bay went by its mouth beside the Hive Tree and met 19 of the nest's wasps on
+            # one screen); they sit far enough out that no tile of theirs has the nest on its screen
+            ("high west bay", 10, 10, 4.5, "deep", "nw", [2, 1], None),
+            ("high east bay", 44, 10, 4.5, "deep", "ne", [2, 4], None)]
     fixed = {"west mouth bay": [(8, 33), (11, 37), (13, 32)], "east mouth bay": [(41, 31), (38, 36), (43, 35)]}
     for name, u, v, r, band, route, grp, mouth in bays:
         g.clear(name, u, v, r, r * 0.85, band=band, route=route, groups=grp, rough=0.32,
                 spots=fixed.get(name) or _ring_spots(u, v, r + 0.6, len(grp)))
-        g.path([mouth, (u, v)], 4, sway=1.4)
+        if mouth:
+            g.path([mouth, (u, v)], 4, sway=1.4)
     head = g.clear("the Hive Tree", 27, 9, 7, 4.5, band="nest", route="nw", groups=[3, 2, 3],
                    spots=[(24, 8), (30, 8), (27, 11)])
     # the ways round (Floor 2 first walk, 2026-12-08: a lone Mystic died twice at the Hive Tree, which stood across the
     # only way north): a narrower ravine up each side wall from the middle bays to the high bays, out of the nest's sight
     # for its whole length (the nest's groups sit round the tree and see 8 tiles across, the ravines keep 14 or more from
     # them), so the Hive Tree is a place a party chooses to go into
-    g.path([(10, 22), (6, 18), (5, 14), (8, 11), (12, 10)], 3, sway=0.9)
-    g.path([(41, 22), (46, 18), (47, 14), (45, 11), (42, 10)], 3, sway=0.9)
+    g.path([(10, 22), (6, 18), (5, 14), (7, 11), (10, 10)], 3, sway=0.9)
+    g.path([(41, 22), (46, 18), (47, 14), (46, 11), (44, 10)], 3, sway=0.9)
     g.routes["nw"] = "high west bay"
     g.thing(27, 7, DEAD_TREE)
     for k, (u, v) in enumerate(((25, 6), (29, 6), (24, 8), (30, 8), (26, 9))):   # the hive mounds round the tree
@@ -1154,8 +1176,8 @@ def gully(g):
     g.crowd("north-east crowd", 46, 5, "ne", to="high east bay")
     g.path([(10, 22), (6, 28)], 3)
     g.path([(41, 22), (45, 28)], 3)
-    g.path([(12, 10), (8, 5)], 3)
-    g.path([(42, 10), (46, 5)], 3)
+    g.path([(10, 10), (8, 5)], 3)
+    g.path([(44, 10), (46, 5)], 3)
     # the Blighthive (party cave): a comb of round cells joined by short necks, under the whole gully
     rng = random.Random(g.seed + 1)
     rows = [7, 14, 21, 28, 35, 41]

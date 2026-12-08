@@ -1,0 +1,250 @@
+{
+ "name": "f2walk4_f2_gully",
+ "about": "Floor 2 round 4 walk (test copy) (2026-12-08): f2_gully alone at level 48 with Pilot Mystic ; casters carry plain health potions (266: strong ones are Vanguard and Ranger only), Floor 2 gear",
+ "character": "Pilot Mystic",
+ "timeout": 2000,
+ "floors": [
+  2
+ ],
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot openfloor"
+  },
+  {
+   "do": "say",
+   "text": "/pilot emptybag"
+  },
+  {
+   "do": "say",
+   "text": "/pilot give 266, 80"
+  },
+  {
+   "do": "say",
+   "text": "/pilot give 237, 80"
+  },
+  {
+   "do": "say",
+   "text": "/pilot gear 3 2"
+  },
+  {
+   "do": "say",
+   "text": "/pilot level 48"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "inventory",
+   "note": "open the bag after the gear is handed out (the autopilot only drinks potions it can see)"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2265,
+    1239,
+    7
+   ],
+   "note": "f2_gully: outside the gate (level 48)"
+  },
+  {
+   "do": "watch",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "w4_f2_gully_1gate"
+  },
+  {
+   "do": "walk",
+   "to": "camp_f2_gully",
+   "note": "f2_gully: hub inside the gate",
+   "timeout": 60
+  },
+  {
+   "do": "watch",
+   "seconds": 8,
+   "note": "f2_gully: hub (should be quiet)"
+  },
+  {
+   "do": "shot",
+   "name": "w4_f2_gully_2hub"
+  },
+  {
+   "do": "walk",
+   "to": "loop_f2_gully_nw",
+   "note": "f2_gully: first screen, nw loop mouth",
+   "timeout": 90
+  },
+  {
+   "do": "walk",
+   "to": "loop_f2_gully_ne",
+   "note": "f2_gully: first screen, ne loop mouth",
+   "timeout": 90
+  },
+  {
+   "do": "shot",
+   "name": "w4_f2_gully_3first"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_gully_sw_2",
+   "note": "f2_gully: sw route",
+   "timeout": 240
+  },
+  {
+   "do": "shot",
+   "name": "w4_f2_gully_4sw"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2250,
+    1212,
+    7
+   ],
+   "note": "f2_gully: west way round",
+   "timeout": 240
+  },
+  {
+   "do": "walk",
+   "to": [
+    2245,
+    1204,
+    7
+   ],
+   "note": "f2_gully: west way round",
+   "timeout": 240
+  },
+  {
+   "do": "walk",
+   "to": [
+    2250,
+    1200,
+    7
+   ],
+   "note": "f2_gully: west way round",
+   "timeout": 240
+  },
+  {
+   "do": "shot",
+   "name": "w4_f2_gully_5westway"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_gully_nw_2",
+   "note": "f2_gully: nw route (past the nest?)",
+   "timeout": 240
+  },
+  {
+   "do": "shot",
+   "name": "w4_f2_gully_6nw"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2250,
+    1200,
+    7
+   ],
+   "note": "f2_gully: back down the west way",
+   "timeout": 240
+  },
+  {
+   "do": "walk",
+   "to": [
+    2245,
+    1204,
+    7
+   ],
+   "note": "f2_gully: back down the west way",
+   "timeout": 240
+  },
+  {
+   "do": "walk",
+   "to": [
+    2250,
+    1212,
+    7
+   ],
+   "note": "f2_gully: back down the west way",
+   "timeout": 240
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_gully_se_2",
+   "note": "f2_gully: se route",
+   "timeout": 240
+  },
+  {
+   "do": "shot",
+   "name": "w4_f2_gully_7se"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2281,
+    1212,
+    7
+   ],
+   "note": "f2_gully: east way round",
+   "timeout": 240
+  },
+  {
+   "do": "walk",
+   "to": [
+    2287,
+    1204,
+    7
+   ],
+   "note": "f2_gully: east way round",
+   "timeout": 240
+  },
+  {
+   "do": "walk",
+   "to": [
+    2284,
+    1200,
+    7
+   ],
+   "note": "f2_gully: east way round",
+   "timeout": 240
+  },
+  {
+   "do": "shot",
+   "name": "w4_f2_gully_8eastway"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_gully_ne_2",
+   "note": "f2_gully: ne route",
+   "timeout": 240
+  },
+  {
+   "do": "shot",
+   "name": "w4_f2_gully_9ne"
+  },
+  {
+   "do": "jump",
+   "to": "f2_temple",
+   "note": "back to Highrest"
+  }
+ ]
+}

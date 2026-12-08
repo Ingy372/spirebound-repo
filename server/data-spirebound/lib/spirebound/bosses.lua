@@ -240,8 +240,10 @@ function SpireBoss.pathfinderNear(pos)
 end
 
 -- Pure-ish: the warning before this marked hit (a Pathfinder near the first tile adds its share)
-function SpireBoss.markWarningMs(tiles, minDmg, maxDmg)
-	local ms = SpireBoss.warningMs(math.max(math.abs(minDmg or 0), math.abs(maxDmg or 0)))
+-- minMs (optional): a boss's own floor under the warning (Floor 2's bosses: never less than 1 s, lead's call after the
+-- Floor 2 third walk, 2026-12-08: a 0.6 s warning is shorter than two steps).
+function SpireBoss.markWarningMs(tiles, minDmg, maxDmg, minMs)
+	local ms = math.max(SpireBoss.warningMs(math.max(math.abs(minDmg or 0), math.abs(maxDmg or 0))), minMs or 0)
 	if SpireBoss.pathfinderNear(tiles[1]) then
 		ms = ms + SpireBoss.PATHFINDER_WARN_MS
 	end
@@ -249,7 +251,7 @@ function SpireBoss.markWarningMs(tiles, minDmg, maxDmg)
 end
 
 -- Telegraphed hit: show a warning on the tiles, damage whoever still stands there after the warning (warningMs).
-function SpireBoss.markTiles(bossId, tiles, minDmg, maxDmg)
+function SpireBoss.markTiles(bossId, tiles, minDmg, maxDmg, minMs)
 	for _, pos in ipairs(tiles) do
 		pos:sendMagicEffect(CONST_ME_REDSMOKE)
 	end
@@ -269,7 +271,7 @@ function SpireBoss.markTiles(bossId, tiles, minDmg, maxDmg)
 				end
 			end
 		end
-	end, SpireBoss.markWarningMs(tiles, minDmg, maxDmg))
+	end, SpireBoss.markWarningMs(tiles, minDmg, maxDmg, minMs))
 end
 
 function SpireBoss.spawn(name)

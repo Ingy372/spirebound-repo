@@ -1538,6 +1538,10 @@ local WARN_WORDS = {
 -- moves the square: wait for it to be laid, then step out of it before it lands
 local DODGE_DELAY = { spread = 1.3 }
 local dodgeUntil, pendingDodge, pendingStamp = 0, nil, nil   -- a stamp waits apart: a charge yelled meanwhile must not replace it
+-- the stamp's squares once laid (where everyone stood when it was laid) and when they land: no later dodge may step back
+-- into one before then (round 4, 2026-12-08: a charge yelled half a second after the stamp sent a Sage's second dodge
+-- back into the square it had just left; a player sees the red tiles, the client cannot)
+local stampSquares, stampUntil = {}, 0
 
 local function creatureNamed(player, name)                 -- any creature in view (namedInSight only knows players)
     if not name then return nil end
@@ -1588,6 +1592,10 @@ local function dodge(player)
     if d.kind == 'charge' and d.target ~= g_game.getCharacterName() and not onLine(me) then return false end
     if d.kind == 'back' and dist(me, bp) > 2 then return false end   -- (bp is known for every kind but the stamp)
     if d.kind == 'close' and dist(me, bp) <= 1 then return false end
+    if d.kind == 'spread' then
+        stampSquares, stampUntil = { me }, now() + 1.6
+        for _, o in ipairs(others) do stampSquares[#stampSquares + 1] = o end
+    end
     local best, score
     for dx = -3, 3 do
         for dy = -3, 3 do
@@ -1601,6 +1609,9 @@ local function dodge(player)
                     for _, o in ipairs(others) do if dist(to, o) < 3 then s = s + 50 end end
                 end
                 if d.kind == 'back' and dist(to, bp) < 3 then s = s + 100 end
+                if d.kind ~= 'spread' and now() < stampUntil then
+                    for _, q in ipairs(stampSquares) do if dist(to, q) <= 1 then s = s + 200 end end
+                end
                 if d.kind == 'close' then s = s + 10 * dist(to, bp) end
                 if not score or s < score then best, score = to, s end
             end

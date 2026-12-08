@@ -780,7 +780,9 @@ def dodge_selftest(bosses_text=None) -> bool:
         said = " ".join(re.findall(r'say\(\s*(?:rows and )?"([^"]*)', chunk) + re.findall(r'or "([^"]*)"', chunk))
         if not any(w in said for w in words):
             silent.append(chunk.split("(", 1)[0].strip())
-    ok = bool(words) and not silent and "heardWarning(name, text)" in pilot and "dodge(player)" in pilot
+    # round 4 (2026-12-08): a later dodge keeps out of a laid stamp's squares until it lands
+    ok = (bool(words) and not silent and "heardWarning(name, text)" in pilot and "dodge(player)" in pilot
+          and "stampSquares" in pilot)
     if not ok:
         print(f"nightrun dodge selftest: boss attacks that mark tiles without a warning the autopilot knows: {silent or '-'}"
               f" (warning words: {words})")

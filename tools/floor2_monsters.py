@@ -26,8 +26,8 @@ FLOOR = 2
 # the model's 4 + level gives about 50 at level 45 and 60 at level 55).
 # Horn Brute: a party boss for 3 to 5 at about level 45. Five deal about 275 a second: 36,000 is a little over two
 # minutes, plus the time spent dodging charges and the windows where it is dazed. A crowd at the Pass makes it shorter.
-# Crowned Aurochs: a raid boss like the Axe-Lord (up to 20 in the hall). About ten level-55s deal 650 a second;
-# 140,000 is about three and a half minutes, longer while its herd shields it. Experience as the Axe-Lord's (8,000 for
+# Crowned Aurochs: a raid boss like the Axe-Lord (up to 20 in the hall). About ten level-55s deal 590 a second;
+# 110,000 is about three minutes (round 4; it was 140,000), longer while its herd shields it. Experience as the Axe-Lord's (8,000 for
 # 60,000 health) at the same rate.
 BOSSES = {
     # own look 2354 (art/models/horn_brute.py; Jay approved round 4, 2026-12-08) and a bull's corpse, as the Herd Bull's
@@ -35,7 +35,10 @@ BOSSES = {
                        look=(2354, 0, 0, 0, 0, 0), corpse=17422,
                        voices=["HRRRAAAWNK!", "The Horn Brute paws the dirt."],
                        events=["SpireF2BossHurt", "SpireF2BossDeath"]),
-    "Crowned Aurochs": dict(hp=140000, xp=18500, speed=120, armor=40, defense=40, melee=-290, summons=[],
+    # round 4 (2026-12-08, the lead's call): a raid of about ten level-55s (Jay, Q78: floor bosses stay raids) deals about
+    # 10 x 59 = 590 a second by tools/balance.py's model (4 + level); 140,000 took them about 4 minutes, the Axe-Lord's
+    # raid of nine level-32s needs about 3 (60,000 / 324). 110,000 is about 3.1 minutes, as his. Experience at his rate.
+    "Crowned Aurochs": dict(hp=110000, xp=14700, speed=120, armor=40, defense=40, melee=-290, summons=[],
                             change_target=(6000, 15), elements={"physical": 10},
                             voices=["The Crowned Aurochs lowers its great crowned head.", "MMMMRRROOOOO!"],
                             events=["SpireF2BossHurt", "SpireF2BossDeath"]),

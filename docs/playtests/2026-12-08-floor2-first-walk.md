@@ -271,3 +271,72 @@ against Hill Cutthroats: balance and layout calls for the lead, not placement.
 - **Not run this round:** the labyrinth with the four-Pilot party (the live party cannot grow past two until the party
   fix is live; the Vanguard walked it alone instead) and a Crowned Aurochs kill. Both stay open.
 - **The arrival ledge as a safe zone:** built and boot-tested (c5ed8889, new in-game test), **needs a restart**.
+
+## Round 4 (2026-12-08, my own test copy, not live)
+
+Played on my own copy of the server (game port 7962, its own database, its own client copy), built from main plus this
+round's changes. Live was not touched. Screenshots: `.local/review/f2walk/autopilot_w4_*`.
+
+**What I changed (the lead's calls)**
+
+- **Warned boss hits wait at least a second.** Every warned attack of the Horn Brute and the Crowned Aurochs now waits
+  at least 1 second between its red tiles and the hit (it was 0.6 s for the stamp and the rings). Damage is unchanged.
+  The Axe-Lord's lighter cleave (120-220) still gets 0.6 s; his heavier hits get 1 s. **Not changed, for the lead to
+  decide.** New in-game test line.
+- **The Crowned Aurochs' health: 140,000 to 110,000** (experience 18,500 to 14,700, the Axe-Lord's rate). The numbers:
+
+  | | Raid | Damage a second (balance.py: 4 + level each) | Health | Kill time |
+  |---|---|---|---|---|
+  | Axe-Lord | about 9 at level 32 (Jay, Q78: "Keep him a raid") | 9 x 36 = 324 | 60,000 | about 3.1 min |
+  | Crowned Aurochs, before | about 10 at level 55 | 10 x 59 = 590 | 140,000 | about 4.0 min |
+  | Crowned Aurochs, after | about 10 at level 55 | 590 | 110,000 | about 3.1 min |
+
+  The intended party is a raid, as for the Axe-Lord, not four players. Four Pilots cannot be the yardstick. Four level-32
+  Pilots wiped on the Axe-Lord within 3 minutes. Four level-58 Pilots took the Aurochs down only 419 health a minute
+  (about 7 a second for the whole party). They lose sight of it after every charge, and it heals to full after 60
+  seconds unhurt. So the Pilots measure how well the autopilot fights a charging boss, not the boss's health. A new test
+  command, `/pilot bossdmg`, reads the damage per minute.
+- **Blighthive Gully:** the high bays no longer open onto the Hive Tree. The lone Mystic had walked into the high west
+  bay by its mouth beside the nest, with 19 of the nest's wasps on the same screen. The bays now open only onto the side
+  ravines (the ways round) and sit far enough out that the nest is never on their screen. Busiest lone-route screen: 9
+  wasps (Floor 1's Mystic ground: 9).
+- **Strider Flats:** the Dust Bowl's three flocks keep to its north half, so the far scrapes never have the bowl on
+  their screen. Busiest lone-route screen: 11 (Floor 1's Arcanist ground: 12).
+- **Cutthroat Mesa:** posts of two (one of three) instead of 2, 3, 2, 4, 2, 3. One by one, a Cutthroat is no harder for
+  its level than Floor 1's Reed Snapper: about 9 s to kill against 7, and about 3% of a Ranger's health a second
+  against 3.5%. The difference is the group: Snappers come in pairs. A post of four cost a lone Ranger about two and a
+  half full health bars; a pair costs under one.
+- **The first screens of a class ground** (its calm part, within 18 tiles of the hub) hold at most 4 monsters a screen,
+  as Floor 1's do. This applies to class grounds only; the mixed grounds walked fairly.
+- **Tester fixes (the earlier rounds were unfair to casters and Rangers):**
+  - The caster walks carried strong health potions, which only Vanguards and Rangers can drink, so the Arcanist and
+    the Mystic had no health potions at all. They now carry plain ones.
+  - The Ranger had no arrows (`/pilot kit` was never used). It now does.
+  - Every Pilot wore Floor 1 gear. `/pilot gear 3 2` now gives Floor 2's.
+  - The dodging autopilot now remembers the stamp's squares until it lands. Before, a charge yelled half a second later
+    sent a Sage's second dodge back into the square it had just left. Night self-test line added.
+
+**What the test copy proved**
+
+| Test | Result |
+|---|---|
+| Strider Flats (Arcanist 40, right potions, Floor 2 gear) | **Much better, still died:** 93 kills in 11 minutes, 82 potions, then death in the far south-east scrape with up to 8 striders on it (third walk: 45 kills, no usable potions) |
+| Blighthive Gully (Mystic 48) | **Failing:** died on the first screen. About 12 wasps in sight the whole time, all shooting from range, never more than 2 next to it; no kills in 6 minutes |
+| Cutthroat Mesa (Ranger 52, arrows, pairs, calm cap) | **Better, still died:** 23 kills in 9 minutes (third walk: 5 kills in 8 minutes), 84 potions, then up to 8 Cutthroats on it: more follow in from beyond the first screen than stand on it |
+| Party of four | **Fixed:** all three joined the Vanguard's party (1a0bedd7 works) |
+| Labyrinth with the four-Pilot party | **Half:** the party formed beyond the Pass gate; the Vanguard walked all three levels to the boss hall on foot; the Scout reached level 3; the Sage and the Healer died in the garrison on the way |
+| Horn Brute, party of four at level 50, 1 s warnings, new dodge | Vanguard and Scout dodged all 14 stamps and lived; the Sage and the Healer each died to one big hit (183 and 247) from 6 to 7 tiles away (the first try, before the dodge fix: 3 of 4 died) |
+| Horn Brute kill | **Killed** (brought to 4% with the test command, then finished by the party); the Boss Sigil was earned |
+| Crowned Aurochs kill | **Not killed:** brought to 3%, the party lost its target after its charges and it walked off at 2% |
+
+**Still open**
+
+- The Gully's ranged wasps: about 12 in sight on the first screen, and the Mystic cannot kill them. This needs line
+  of sight broken (thorn or rock between bays, or wasps that close in), not more moved groups.
+- The Mesa's followers: the map holds 4 on the first screen, but 8 reach the Ranger.
+- The Flats' far scrapes: two flocks, 8 at once at the end.
+- The autopilot against a charging boss: it loses its target after charges and "vanish" tricks, so neither a full
+  Aurochs fight nor a fair kill time can come from Pilots yet.
+- Five old clients from my third walk are still logged in to live, started 06:11 to 06:44. They did not answer a stop,
+  and closing them by force was refused; they can be closed by hand.
+

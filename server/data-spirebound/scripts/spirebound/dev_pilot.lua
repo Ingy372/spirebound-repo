@@ -249,13 +249,16 @@ function pilot.onSay(player, words, param)
 			end
 		end
 		player:sendTextMessage(MESSAGE_STATUS, "pilot: quest " .. tostring(id) .. " " .. tostring(st))
-	elseif cmd == "gear" then -- (boss tests) "/pilot gear n": wear the class's Floor 1 weapon and armour at tier n, familiarity full
-		local t = tonumber(rest:match("%d+")) or 3
+	elseif cmd == "gear" then -- (boss tests) "/pilot gear n [floor]": wear the class's weapon and armour of that floor (Floor 1
+		-- unless given) at tier n, familiarity full. Floor 2 round 4 (2026-12-08): Pilots on Floor 2 had worn Floor 1's gear.
+		local tn, fl = rest:match("(%d+)%s*(%d*)")
+		local t = tonumber(tn) or 3
+		local floorN = tonumber(fl) or 1
 		local voc = player:getVocation():getBaseId()
 		local worn = {}
 		local family = ({ [4] = "sword", [3] = "bow" })[voc] -- the weapon the fight kit's skills need
 		for _, spec in ipairs({ { src = "main", slot = CONST_SLOT_LEFT }, { src = "quest", slot = voc == 3 and CONST_SLOT_LEGS or CONST_SLOT_ARMOR } }) do
-			local d = spec.src == "main" and family and SpireGear.mainFor(voc, 1, family) or SpireGear.find(voc, 1, spec.src)
+			local d = spec.src == "main" and family and SpireGear.mainFor(voc, floorN, family) or SpireGear.find(voc, floorN, spec.src)
 			if d then
 				local old = player:getSlotItem(spec.slot)
 				if old then
@@ -374,6 +377,35 @@ function pilot.onSay(player, words, param)
 			end
 		end
 		player:sendTextMessage(MESSAGE_STATUS, "pilot: bosshp " .. pct .. "% on " .. n .. " boss(es)")
+	elseif cmd == "openfloor" then -- (walk tests on a fresh test database) "/pilot openfloor": Floor 1's guardian counts as
+		-- fallen, so Floor 2 is open, as the loadbots' own commands do; /rv floorsreset undoes it
+		if not Floors.get(1).bossDeadAt then
+			Floors.recordClear(1, { "Loadbot" }, nil, 0)
+		end
+		player:sendTextMessage(MESSAGE_STATUS, "pilot: floor 2 " .. (Floors.isOpen(2) and "open" or "still sealed"))
+	elseif cmd == "bossdmg" then -- (boss tests) "/pilot bossdmg start" marks a boss within 9 tiles; "/pilot bossdmg" says how much
+		-- health it has lost since, per minute (the Floor 2 round 4 measure of what a party really deals: herd shield included)
+		SpirePilotBossDmg = SpirePilotBossDmg or {}
+		local said = 0
+		for _, c in ipairs(Game.getSpectators(player:getPosition(), false, false, 9, 9, 9, 9)) do
+			if c:isMonster() and SpireBoss and SpireBoss.defs[c:getName()] then
+				local id = c:getId()
+				if rest:find("start") or not SpirePilotBossDmg[id] then
+					SpirePilotBossDmg[id] = { hp = c:getHealth(), t = os.time() }
+					player:sendTextMessage(MESSAGE_STATUS, "pilot: bossdmg start on " .. c:getName() .. " at " .. c:getHealth())
+				else
+					local m = SpirePilotBossDmg[id]
+					local lost, secs = m.hp - c:getHealth(), math.max(1, os.time() - m.t)
+					player:sendTextMessage(MESSAGE_STATUS, string.format("pilot: bossdmg %s lost %d in %d s = %d a minute (%d%% left)",
+						c:getName(), lost, secs, math.floor(lost * 60 / secs), math.floor(100 * c:getHealth() / c:getMaxHealth())))
+					logger.info("[pilot] bossdmg {} lost {} in {} s", c:getName(), lost, secs)
+				end
+				said = said + 1
+			end
+		end
+		if said == 0 then
+			player:sendTextMessage(MESSAGE_STATUS, "pilot: bossdmg: no boss within 9 tiles")
+		end
 	elseif cmd == "hp" then
 		-- (PvP tests) set your health, to test what saves you from a killing blow
 		local n = tonumber(rest:match("(%d+)")) or player:getMaxHealth()
