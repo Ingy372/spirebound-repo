@@ -440,11 +440,13 @@ def assemble(parts=None, order=None):
                 # shadow edge on its lower and rear side (not a line all round)
                 if other < o and (me, order[other]) in SHADOW_EDGES and (dy, dx) in ((1, 0), (0, -1)):
                     out[y, x, :3] = COAT[6]
+                    SHADOW_PX.setdefault(me, []).append((y, x))
                     break
     return out
 
 
 FINISHED = {}
+SHADOW_PX = {}          # the soft shadow edges, per front part (baked into it so the rig's poses keep them)
 
 
 def bake():
@@ -462,6 +464,8 @@ def bake():
                 layer[y, x, :3] = COAT[int(np.clip(round(v[y, x] * (n - 1)), 0, n - 1))]
         vis = m & (owner == i)
         layer[vis, :3] = canvas[vis, :3]
+        for y, x in SHADOW_PX.get(name, []):
+            layer[y, x, :3] = COAT[6]
 
 
 if __name__ == "__main__":

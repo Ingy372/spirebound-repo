@@ -166,7 +166,7 @@
   "far_hind_upper": {
    "image": "far_hind_upper.png",
    "pivot": [
-    3,
+    5,
     3
    ],
    "z": -8,
@@ -180,32 +180,32 @@
    "image": "far_hind_lower.png",
    "pivot": [
     2,
-    2
+    1
    ],
    "z": -7,
    "parent": "far_hind_upper",
    "at": [
-    3,
+    5,
     13
    ]
   },
   "far_hind_hoof": {
    "image": "far_hind_hoof.png",
    "pivot": [
-    2,
+    3,
     -1
    ],
    "z": -6,
    "parent": "far_hind_lower",
    "at": [
     6,
-    7
+    6
    ]
   },
   "far_fore_upper": {
    "image": "far_fore_upper.png",
    "pivot": [
-    3,
+    5,
     3
    ],
    "z": -5,
@@ -218,34 +218,34 @@
   "far_fore_lower": {
    "image": "far_fore_lower.png",
    "pivot": [
-    2,
-    2
+    3,
+    0
    ],
    "z": -4,
    "parent": "far_fore_upper",
    "at": [
-    4,
+    6,
     10
    ]
   },
   "far_fore_hoof": {
    "image": "far_fore_hoof.png",
    "pivot": [
-    2,
+    3,
     -1
    ],
    "z": -3,
    "parent": "far_fore_lower",
    "at": [
-    3,
-    8
+    4,
+    6
    ]
   },
   "tail": {
    "image": "tail.png",
    "pivot": [
-    4,
-    1
+    7,
+    2
    ],
    "z": -2,
    "parent": "barrel",
@@ -263,8 +263,8 @@
    "z": -1,
    "parent": "head",
    "at": [
-    -1,
-    1
+    0,
+    2
    ]
   },
   "barrel": {
@@ -278,8 +278,8 @@
   "near_hind_upper": {
    "image": "near_hind_upper.png",
    "pivot": [
-    3,
-    3
+    8,
+    14
    ],
    "z": 1,
    "parent": "barrel",
@@ -291,34 +291,34 @@
   "near_hind_lower": {
    "image": "near_hind_lower.png",
    "pivot": [
-    2,
-    2
+    1,
+    1
    ],
    "z": 2,
    "parent": "near_hind_upper",
    "at": [
-    4,
-    13
+    9,
+    24
    ]
   },
   "near_hind_hoof": {
    "image": "near_hind_hoof.png",
    "pivot": [
     1,
-    0
+    -1
    ],
    "z": 3,
    "parent": "near_hind_lower",
    "at": [
-    7,
-    7
+    6,
+    6
    ]
   },
   "near_fore_upper": {
    "image": "near_fore_upper.png",
    "pivot": [
-    3,
-    3
+    9,
+    15
    ],
    "z": 4,
    "parent": "barrel",
@@ -331,26 +331,26 @@
    "image": "near_fore_lower.png",
    "pivot": [
     2,
-    2
+    0
    ],
    "z": 5,
    "parent": "near_fore_upper",
    "at": [
-    6,
-    10
+    12,
+    22
    ]
   },
   "near_fore_hoof": {
    "image": "near_fore_hoof.png",
    "pivot": [
-    2,
+    3,
     -1
    ],
    "z": 6,
    "parent": "near_fore_lower",
    "at": [
     4,
-    8
+    6
    ]
   },
   "neck": {
@@ -382,8 +382,8 @@
   "head": {
    "image": "head.png",
    "pivot": [
-    3,
-    3
+    4,
+    4
    ],
    "z": 9,
    "parent": "neck",
@@ -401,8 +401,8 @@
    "z": 10,
    "parent": "head",
    "at": [
-    3,
-    1
+    4,
+    2
    ]
   },
   "forelock": {
@@ -414,8 +414,8 @@
    "z": 11,
    "parent": "head",
    "at": [
-    5,
-    -1
+    6,
+    0
    ]
   }
  },
