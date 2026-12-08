@@ -35,6 +35,7 @@ import floor2_plan as P
 from floor1_plan import CAVE_RESPAWN, den_level
 
 Z = 7
+QUIET_X, QUIET_Y = 16, 13     # no group this near a ground's hub or gate (place(): the gate stays quiet)
 D4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 D8 = D4 + ((1, 1), (1, -1), (-1, 1), (-1, -1))
 HOLE = 385
@@ -182,6 +183,7 @@ class Ground:
         self.named = {}
         self.clearings = []          # (name, u, v, r, band, route, content) like designed.py, local
         self.spots = {}              # clearing name -> [local spots] for its groups
+        self.moved = []              # (clearing, from, to): groups moved out of the quiet round the hub and gate
         self.routes = {}             # route -> name of its first clearing
         self.patches = []            # (cells, ground key or id)
         self.things = []             # (u, v, item, z) put after painting
@@ -556,6 +558,30 @@ class Ground:
         # ---- groups
         routes = {r: dict(name=r, groups=[], crowd=[]) for r in self.routes}
         gates = self.all_gates
+        # the gate stays quiet (Floor 2 first walk, 2026-12-08: a Dust Strider pack 6 tiles past the Flats hub killed a
+        # lone Arcanist on its first steps out). A monster notices a player anywhere on its screen (8 tiles across, 6 up or
+        # down) and a group stands within 2 of its spot, so no group may stand within QUIET_X tiles across or QUIET_Y up or
+        # down of the hub or this ground's own gate: one that would is moved to the nearest open spot beyond that, on its
+        # own level, 5 from the other groups (the count, the habits and the routes stay as the plan has them).
+        hub_w0 = W(hx, hy)
+        quiet_from = [hub_w0] + [W(*t) for t in self.gate]
+        placed = []
+
+        def too_near(x, y):
+            return any(abs(x - a) < QUIET_X and abs(y - b) < QUIET_Y for a, b in quiet_from)
+
+        planned = []                                            # every group's own spot, before any is moved
+        for (name_, u_, v_, r_, band_, route_, content_) in self.clearings:
+            if isinstance(content_, list):
+                z_ = self.hill_z(name_)
+                for su_, sv_ in (self.spots.get(name_) or _ring_spots(u_, v_, r_, len(content_)))[:len(content_)]:
+                    q_ = (*W(su_, sv_), z_)
+                    if not (z_ == Z and too_near(q_[0], q_[1])):
+                        planned.append(q_)
+
+        def room(x, y, z, n):
+            return sum(1 for a in range(-2, 3) for b in range(-2, 3) if (x + a, y + b) in self.levels[z]
+                       and not m.items.get((x + a, y + b, z))) >= n
         for (name, u, v, r, band, route, content) in self.clearings:
             z = self.hill_z(name)
             wx, wy = W(u, v)
@@ -565,6 +591,24 @@ class Ground:
                 for k, gi in enumerate(content):
                     su, sv = spots[k]
                     g = (*W(su, sv), z)
+                    size = sum(n for _mon, n in c["groups"][gi])
+                    if z == Z and too_near(g[0], g[1]):
+                        starts = [W(*self.named[s]) for s in self.routes.values()]
+                        cand = []
+                        for clear_start, gap in ((11, 5), (8, 5), (0, 5), (0, 4)):   # best: also clear of the route starts
+                            cand = sorted(((x, y) for (x, y) in self.levels[z] if not too_near(x, y)
+                                           and all(max(abs(x - a), abs(y - b)) >= clear_start for a, b in starts)
+                                           and all(max(abs(x - p[0]), abs(y - p[1])) >= gap for p in placed + planned if p[2] == z)
+                                           and not any(max(abs(x - a), abs(y - b)) < 9 for a, b in gates)
+                                           and room(x, y, z, size)),
+                                          key=lambda q: (max(abs(q[0] - g[0]), abs(q[1] - g[1])), q))
+                            if cand:
+                                break
+                        if not cand:
+                            raise ValueError(f"{gid}: group {name} #{k} is too near the hub and has nowhere quieter to go")
+                        self.moved.append((name, (su, sv), (cand[0][0] - self.ox, cand[0][1] - self.oy)))
+                        g = (*cand[0], z)
+                    placed.append(g)
                     if any(max(abs(g[0] - a), abs(g[1] - b)) < 9 for a, b in gates):
                         raise ValueError(f"{gid}: group {name} #{k} at {(su, sv)} is within 8 tiles of a gate")
                     WI.group(m, g, list(c["groups"][gi]), c["respawn"], z=z, open_=self.levels[z])
@@ -1388,6 +1432,9 @@ def build(ctx):
         m.wilds.append(L)
     for g in made:
         g.dress()
+    moved = [f"{g.gid} {n} {a}->{b}" for g in made for n, a, b in g.moved]
+    if moved:
+        print(f"floor 2 grounds: {len(moved)} groups moved out of the quiet round a hub or gate: " + "; ".join(moved))
     problems = [p for g in made for p in g.problems]
     if problems:
         raise ValueError("Floor 2 grounds: " + "; ".join(problems))

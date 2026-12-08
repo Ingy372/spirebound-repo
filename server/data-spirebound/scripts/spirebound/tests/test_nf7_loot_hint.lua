@@ -34,4 +34,13 @@ SpireTest.add("NF7: Merchant Wenna sends a player with rat tails to Trader Osric
 	pcall(SpireGear.talk, nil, handler, clean, "trade", "Quartermaster Bryn")
 	SpireTest.eq(said[1], nil, "no creature loot carried: no hint")
 	SpireLootHint.last[p:getId()] = nil
+	-- Floor 2 (first walk, 2026-12-08): Highrest's shops name Highrest's buyer, and she just trades
+	said = {}
+	pcall(SpireGear.talk, nil, handler, p, "trade", "Runewright Tesk")
+	SpireTest.eq(said[1], SpireLootHint.LINE2, "Runewright Tesk names Outfitter Rhosyn, not Floor 1's Osric")
+	SpireLootHint.last[p:getId()] = nil
+	said = {}
+	pcall(SpireGear.talk, nil, handler, p, "trade", "Outfitter Rhosyn")
+	SpireTest.eq(said[1], nil, "Rhosyn herself just trades")
+	SpireLootHint.last[p:getId()] = nil
 end)
