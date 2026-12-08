@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""The Fell Pony's east walk, posed from the settled standing frame (commit dc7c8fce) without redrawing a pixel.
+"""SUPERSEDED (2026-12-08): walk_hand_E.py now writes walk_E/E_1..E_8.png; do not run this, it would overwrite them.
+
+The Fell Pony's east walk, posed from the settled standing frame (commit dc7c8fce) without redrawing a pixel.
 
     python art/puppets/fell_pony_cam/walk_E.py          writes walk_E/E_1.png .. E_8.png and walk_E/report.txt
 

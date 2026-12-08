@@ -105,3 +105,4 @@ Started: HL2 (eight grounds and four caves of their own, with FW1 and FW2), HL8 
   to the far end alone by their own class without dying. The tester now kites: Rangers and casters step back from 2 or
   more monsters next to them. The Horn Brute's stamp hits a climber once (ea73b2bf, needs a restart). FW4 is opened for
   the Aurochs' kill time.
+- 2026-12-08: Fell Pony east walk, second pass: every leg is now drawn fresh in each of the 8 frames (`art/puppets/fell_pony_cam/walk_hand_E.py`) instead of turning the standing frame's parts. Stride doubled to 8 px, lifted front hoof 5 px up with a folded knee, hind 3 px. Body, head, mane and ears unchanged (proof in `.local/review/hl10/walk_fable/`). Waiting for the lead's look; not sent to Jay, not in the game.
