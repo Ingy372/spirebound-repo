@@ -33,18 +33,24 @@ from mathutils import Vector  # noqa: E402
 SIZE = 2.42                                                         # about a fifth taller: Horse 435 is 51x49
 
 
+FORE_NEAR_X, FORE_FAR_X, FORE_FAR_Y = 0.075, -0.040, -0.055
+
+
 def pose(m, t):
     _base.pose(m, t)
     if t is not None:
         return
-    # standing: the near foreleg lifted and forward, the knee bent (Horse 435 stands with one foreleg raised)
+    # standing: the near foreleg planted a step forward of the far one (the lead, 2026-12-08: lifted, it crossed the
+    # far foreleg into one dark knot under the chest; planted, the two forelegs are two legs with background between).
+    # In this camera +y (the far side) climbs the screen steeply, so the far fore's foot is set in under the body to
+    # land a little above and behind the near one, as Horse 435's far feet do.
     s = _base.SPEC
     chest = m.objects["chest"].location
-    leg = "fr"
-    top = Vector((s["front_x"] + (chest.x - s["chest"][0]), s["front_y"], s["leg_top_z"] + (chest.z - s["chest"][1])))
-    # the knee comes up and forward, the cannon hangs down under it (not a kick)
-    foot = Vector((s["front_x"] + 0.040, s["front_feet_y"], s["paw_r"][2] + 0.075))
-    Q._leg(m, s, leg, top, foot, True)
+    for leg, sign, fx, fy in (("fl", -1, FORE_NEAR_X, s["front_feet_y"]), ("fr", 1, FORE_FAR_X, FORE_FAR_Y)):
+        top = Vector((s["front_x"] + (chest.x - s["chest"][0]), sign * s["front_y"],
+                      s["leg_top_z"] + (chest.z - s["chest"][1])))
+        foot = Vector((s["front_x"] + fx, sign * fy, s["paw_r"][2]))
+        Q._leg(m, s, leg, top, foot, True)
     # the far hind stands a step forward of the near one, so both hind legs show
     hip = m.objects["hip"].location
     top = Vector((s["hind_x"] + (hip.x - s["hip"][0]), -s["hind_y"], s["leg_top_z"] + (hip.z - s["hip"][1])))
