@@ -15,7 +15,7 @@ its last frame does not match its first. This makes it real:
      shimmering), and a moving pixel keeps its colour until the picture really changes (no flicker between two
      near colours).
 
-Usage: python tools/make_login_pixel_loop.py [clip] [colours]
+Usage: python tools/make_login_pixel_loop.py [clip] [colours] [fade_frames]
   -> .local/scratch/login/pixel_loop.mp4 (three loops at full size) and pixel_loop_frames/000.png ...
 """
 from __future__ import annotations
@@ -37,6 +37,7 @@ FREEZE, HOLD = 20.0, 16.0             # colour distances: frozen below FREEZE ov
 def main():
     clip = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "art" / "login" / "pixel_clip_v1.mp4"
     colours = int(sys.argv[2]) if len(sys.argv) > 2 else 128
+    fade = int(sys.argv[3]) if len(sys.argv) > 3 else FADE      # frames blended at the join; fewer for a clip made to loop
     v = cv2.VideoCapture(str(clip))
     fps = v.get(cv2.CAP_PROP_FPS)
     src = []
@@ -45,11 +46,11 @@ def main():
         if not ok:
             break
         src.append(cv2.cvtColor(f, cv2.COLOR_BGR2RGB).astype(np.float32))
-    n = len(src) - FADE
+    n = len(src) - fade
     loop = []
     for k in range(n):
-        if k < FADE:
-            w = k / FADE
+        if k < fade:
+            w = k / fade
             w = w * w * (3 - 2 * w)
             loop.append(src[k] * w + src[n + k] * (1 - w))
         else:
