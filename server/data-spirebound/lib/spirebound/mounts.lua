@@ -762,6 +762,7 @@ M.TEXT = {
 	done = "You've ridden out already. Ask me about the {board} if you want to know what else on this floor will take a saddle.",
 	cakes = "Here: oat cakes. You'll want three.",
 	notOpen = "Not yet. The stair to this floor has to be won first.",
+	noMeadows = "The Fell Ponies haven't come down onto the Downs yet. Give them a few days, and ask me again.",
 	iwanAsk = "A halter for Wyn's ponies? A coil of rope and %d gold, and I'll lay you one now. Say {yes}.",
 	iwanNoRope = "I need a coil of rope to lay it from, and %d gold. I sell rope: ask for a {trade}.",
 	iwanNoGold = "That's %d gold for the laying, climber.",
@@ -847,6 +848,8 @@ function M.wynTalk(npc, handler, player, msg)
 			say(string.format(M.TEXT.halterWait, D.HALTER_GOLD))
 		elseif s.stage == "done" then
 			say(M.TEXT.done)
+		elseif not M.meadowPos(1, 1) then
+			say(M.TEXT.noMeadows) -- (a map without the ponies' meadows yet: nobody starts a quest they cannot finish)
 		else
 			M.offered[pid] = "wyn"
 			say(M.TEXT.offer)

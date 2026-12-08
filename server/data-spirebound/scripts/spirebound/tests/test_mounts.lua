@@ -91,6 +91,12 @@ SpireTest.add("mounts: the stable keepers' words as the tower stands", function(
 	M.wynTalk(nil, h, fake, "stable")
 	SpireTest.eq(said == M.TEXT.wynOpen, true, "open once Floor 2 is")
 	M.wynTalk(nil, h, fake, "first saddle")
+	if not M.meadowPos(1, 1) then
+		SpireTest.eq(said == M.TEXT.noMeadows, true, "no meadows on this map yet: Wyn does not start a quest nobody can finish")
+		WorldPoints.f2_pony_1_1 = Position(2100, 1100, 7) -- (for the rest of this test only)
+		M.wynTalk(nil, h, fake, "first saddle")
+		WorldPoints.f2_pony_1_1 = nil
+	end
 	SpireTest.eq(said == M.TEXT.offer, true, "Wyn offers The First Saddle")
 	M.wynTalk(nil, h, fake, "yes")
 	SpireTest.eq((store.state or {}).stage, "halter", "taken: off to the ropemaker")
