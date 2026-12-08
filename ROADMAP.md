@@ -156,6 +156,13 @@ Art, not code, sets the launch date: only 13 monsters are ours.
 
 ---
 
+## Step 4i — From Jay's answers of 2026-12-08 ("ill take your recommendation for all 36 open questions")
+
+- [ ] **QA22 The fourth sword skill at level 30** (Q143): opened by a short trial with the class trainer after the Axe-Lord's story chapter; the fifth and sixth move to 60 and 100; the last Floor 1 band's experience need rises about 10% so the planned hours stay the same. Done when: a fresh character earns the skill through the trial in the client, and `python tools/balance.py --check` passes.
+- [ ] **QA23 Party kill credit only for members who would share the experience** (Q140): task and quest kills count for a party member only inside the party's level range and active in the last minute. Done when: a scripted party proves both cases on the real kill event.
+- [ ] **QA24 About three times more houses, and rentable inn rooms** (Q20): more ordinary houses on the real maps, plus cheap rooms in each town's inn that give the portal, workshop and Fortune Hall table. Done when: designed, built on Floor 1, and a room is rented by a real character.
+- [ ] **QA25 Azhrakkar's own look** (Q24): deep red and black, no goat head, a chained halberd; size and sweep kept. Done when: drawn with the art tools, approved by Jay and in the game.
+
 ## Later — after the friends test (not ordered yet)
 Kept so nothing is lost. Several wait on Jay's answers to Q54-Q61 (the review's cuts).
 
