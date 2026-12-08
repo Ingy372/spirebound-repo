@@ -1280,7 +1280,7 @@ HL11_CASES = [
                     (2, "say", "/hs where"), (1, "say", "/hs shop off"), (1, "say", "/hs sealall")]],
          check=_hl11_manor),
     dict(name="HL11 Ramsfold, Floor 2's grand gold mansion, bought with !buyhouse at 1,450,000", voc=4, level=30, stay=2, delay=275,
-         logins=[[(3, "say", "/hs reset"), (1, "say", "/hs opentwo 90000"), (1, "say", "/hs gold 1500000"), (1, "say", "/hs facedoor 227"),
+         logins=[[(3, "say", "/hs reset"), (1, "say", "/hs opentwo 90000"), (1, "say", "/hs gold 1500000"), (1, "say", "/hs freehouse 227"), (1, "say", "/hs facedoor 227"),
                   (1, "say", "/hs buywhy"), (1, "say", "!buyhouse"), (2, "say", "/hs house 227"), (1, "say", "/hs sealall")]],
          check=lambda lines: ((lambda h: (h["owner"] == 1 and h["bank"] == 50000,
                                           "Ramsfold Mansion owner %s, bank %s (want 50000)" % (h["owner"], h["bank"])))(_hs(lines, "house")[0]))),

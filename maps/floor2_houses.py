@@ -192,54 +192,6 @@ PICTURES = {
         "WllllllllllllllW",
         "WllllllllllllllW",
         "WWWWWWWWWWWWWWWW"]]),
-    # Fleecegate, a gold mansion, door to the east: the hall along the front, a dining room and a sitting room behind;
-    # two bedrooms and a study upstairs (14 x 10)
-    "f2_fleecegate": dict(grade="mansion", storeys=[[
-        "WWWWWWWWWWWWWW",
-        "Wddddd#llllllW",
-        "Wddddd#lllllSW",
-        "Wddddd:llllllW",
-        "W##:#####:###W",
-        "WhhhhhhhhhhhhD",
-        "WhhhhhhhhhhhhW",
-        "WhhhhhhhhhhhhW",
-        "WhhhhhhhhhhhhW",
-        "WWWWWWWWWWWWWW"], [
-        "WWWWWWWWWWWWWW",
-        "Wbbbbbb#BBBBBW",
-        "Wbbbbbb#BBBBBW",
-        "Wbbbbbb#BBBBBW",
-        "W##:#####:###W",
-        "WssssssssssssW",
-        "WssssssssssssW",
-        "WssssssssssssW",
-        "WssssssssssssW",
-        "WWWWWWWWWWWWWW"]]),
-    # Ramsfold, the grand gold mansion, door to the east: Banker Odran's office behind its counter, the dining room
-    # with the stair, the hall; two bedrooms and a study upstairs (13 x 11)
-    "f2_ramsfold": dict(grade="grand_mansion", storeys=[[
-        "WWWWWWWWWWWWW",
-        "Wooooo#dddddW",
-        "Wooooo#ddddSW",
-        "Wooooo#dddddW",
-        "W###:####:##W",
-        "WhhhhhhhhhhhD",
-        "WhhhhhhhhhhhW",
-        "WhhhhhhhhhhhW",
-        "WhhhhhhhhhhhW",
-        "WhhhhhhhhhhhW",
-        "WWWWWWWWWWWWW"], [
-        "WWWWWWWWWWWWW",
-        "Wbbbbbb#BBBBW",
-        "Wbbbbbb#BBBBW",
-        "Wbbbbbb#BBBBW",
-        "W###:####:##W",
-        "WsssssssssssW",
-        "WsssssssssssW",
-        "WsssssssssssW",
-        "WsssssssssssW",
-        "WsssssssssssW",
-        "WWWWWWWWWWWWW"]]),
 }
 ROLES = {"h": "hall", "k": "kitchen", "d": "dining", "o": "office", "b": "bedroom", "B": "bedroom2", "p": "portals",
          "t": "trophy", "s": "study", "l": "lounge"}
@@ -318,9 +270,9 @@ ESTATES = [
     (HAYBARN, "Haybarn Estate", "estate_garden", "f2_haybarn", (2089, 1212), "w", "timber"),
     (LARCHGATE, "Larchgate Estate", "estate_town", "f2_larchgate", (2088, 1226), "w", "stone"),
 ]
-MANSIONS = [   # (hid, name, plan, (x0, y0), style, grand)
-    (FLEECEGATE, "Fleecegate Mansion", "f2_fleecegate", (2196, 1214), "timber", False),
-    (RAMSFOLD, "Ramsfold Mansion", "f2_ramsfold", (2196, 1227), "stone", True),
+MANSIONS = [   # (hid, name, shape, (x0, y0), style, grand, rows of its garden across the track)
+    (FLEECEGATE, "Fleecegate Mansion", "fleecegate", (2196, 1212), "timber", False, (1216, 1222)),
+    (RAMSFOLD, "Ramsfold Mansion", "ramsfold", (2196, 1226), "stone", True, (1227, 1237)),
 ]
 ROOF = {"stone": "shingle", "timber": "moss"}        # slate on stone, turf on timber (Highrest's look)
 MANOR_AT = (2009, 1123)                              # the manor's top-left wall corner
@@ -467,22 +419,248 @@ def _estate(T, hid, name, grade, plan, at, side, style):
     T.zones += [(x0, y0, P["w"], P["h"], Z - k) for k in range(len(P["storeys"]))]
 
 
-def _mansion(T, hid, name, plan, at, style, grand, grades):
-    P = PLANS[plan]
+# ------------------------------------------------------------------------------------------------ the gold mansions
+# HL11 pass 2 (the lead, 2026-12-07: plain rectangles with two bare plank rooms "look poorer than an 8,500-coin estate
+# next door"): each gold mansion has an outline of its own, drawn as a picture of its bounding box (' ' = outside): W
+# outer wall, D the door, # an inner wall, : a doorway, S stairs up, the rooms k kitchen (a built-in hearth and the
+# oven), r store room, h hall, m loom room, o the banker's office, d dining room, b / B bedrooms, s sitting room. Like
+# Floor 1's gold mansions it starts with the built-in pieces only (beds, the oven, one portal pad, the exercise dummy,
+# the banker's counter; here also the kitchen hearth and Fleecegate's loom); the owner furnishes the rest.
+#   parts = the rectangles (x, y, w, h, storeys, roof) the outline is made of, for the roofs (None = open above).
+SHAPES = {
+    # Fleecegate: a herder's mansion, an L: the loom room in its own north wing, the fold yard in the angle of the L
+    "fleecegate": dict(parts=[(0, 0, 8, 5, 1, "moss"), (0, 4, 14, 8, 2, "moss")], storeys=[[
+        "WWWWWWWW      ",
+        "WmmmmmmW      ",
+        "WmmmmmmW      ",
+        "WmmmmmmW      ",
+        "W###:##WWWWWWW",
+        "Wkkkk#hhhhhhhW",
+        "Wkkkk:hhhhhShW",
+        "Wkkkk#hhhhhhhW",
+        "W#:###hhhhhhhD",
+        "Wrrrr:hhhhhhhW",
+        "Wrrrr#hhhhhhhW",
+        "WWWWWWWWWWWWWW"], [
+        "              ",
+        "              ",
+        "              ",
+        "              ",
+        "WWWWWWWWWWWWWW",
+        "Wbbbbb#BBBBBBW",
+        "Wbbbbb:BBBBBBW",
+        "Wbbbbb#BBBBBBW",
+        "Wbbbbb#BBBBBBW",
+        "Wbbbbb#BBBBBBW",
+        "Wbbbbb#BBBBBBW",
+        "WWWWWWWWWWWWWW"]]),
+    # Ramsfold: the richest house on the floor, an L: the banker's office and the dining room in the main block, the
+    # kitchen and store in a south wing whose roof is a balcony off the upstairs sitting room, and in the angle a walled
+    # garden with a well, its wall joined to the house's
+    "ramsfold": dict(parts=[(0, 0, 13, 8, 2, "shingle"), (0, 7, 8, 6, 1, None)], balcony=(0, 7, 8, 6),
+                     garden=(8, 8, 12, 12, (12, 10)), storeys=[[
+        "WWWWWWWWWWWWW",
+        "Wooooo#dddddW",
+        "Wooooo#ddddSW",
+        "Wooooo#dddddW",
+        "W###:###:###W",
+        "WhhhhhhhhhhhD",
+        "WhhhhhhhhhhhW",
+        "W#:#####WWWWW",
+        "Wkkk#rrW     ",
+        "Wkkk:rrW     ",
+        "Wkkk#rrW     ",
+        "Wkkk#rrW     ",
+        "WWWWWWWW     "], [
+        "WWWWWWWWWWWWW",
+        "Wbbbbbb#BBBBW",
+        "Wbbbbbb#BBBBW",
+        "Wbbbbbb:BBBBW",
+        "W###:####:##W",
+        "WsssssssssssW",
+        "WsssssssssssW",
+        "W##:####WWWWW"]]),
+}
+SHAPE_ROLES = {"h": "hall", "k": "kitchen", "r": "store", "m": "loom", "o": "office", "d": "dining", "b": "bedroom",
+               "B": "bedroom2", "s": "sitting"}
+
+
+def _shape_cells(rows):
+    return {(x, y): c for y, r in enumerate(rows) for x, c in enumerate(r) if c != " "}
+
+
+def _shaped_mansion(T, hid, name, shape, at, style, grand, grades):
+    """A gold mansion from SHAPES[shape], top-left corner at `at`: on each level the outline, the inner walls, the
+    doorways (and Ramsfold's garden wall) go through one Map.autowall so every corner and junction takes its proper
+    piece; the upper storey over the two-storey part; roofs per part; the house's tiles; then the built-in pieces."""
+    import mapgen
+    m = T.m
+    S_ = SHAPES[shape]
     x0, y0 = at
-    T.need(x0 - 1, y0 - 1, P["w"] + 2, P["h"] + 2, name)
-    T.clear(x0 - 1, y0 - 1, P["w"] + 2, P["h"] + 2)
+    fam = mapgen.FAMILIES[style]
+    for (px, py, pw, ph, _n, _r) in S_["parts"]:
+        T.need(x0 + px - 1, y0 + py - 1, pw + 2, ph + 2, name)
+    for (px, py, pw, ph, _n, _r) in S_["parts"]:
+        T.clear(x0 + px - 1, y0 + py - 1, pw + 2, ph + 2)
+    tiles_house, stairs_abs, door = [], [], None
+    for k, rows in enumerate(S_["storeys"]):
+        z = Z - k
+        cells = _shape_cells(rows)
+        walls, gaps = [], []
+        for (x, y), c in cells.items():
+            ax, ay = x0 + x, y0 + y
+            outside_nw = (x, y - 1) not in cells or (x - 1, y) not in cells
+            m.clear_items(ax, ay, z)
+            if c in "WD":
+                walls.append((ax, ay))
+                if c == "D":
+                    door = (ax, ay)
+                    tiles_house.append((ax, ay, z))
+                if c == "D" or not outside_nw:       # top and left walls stand on the outside ground (upstairs: in the air)
+                    m.ground[(ax, ay, z)] = m.pick("wood")
+                continue
+            m.ground[(ax, ay, z)] = m.pick("wood")
+            tiles_house.append((ax, ay, z))
+            if c == "#":
+                walls.append((ax, ay))
+            elif c == ":":
+                gaps.append((ax, ay))
+            elif c == "S":
+                stairs_abs.append((ax, ay, z))
+        extra, gate = [], None
+        if k == 0 and S_.get("garden"):                      # the garden wall, joined to the house's own walls
+            gx0, gy0, gx1, gy1, gt = S_["garden"]
+            extra = [(x0 + gx1, y0 + y) for y in range(gy0, gy1 + 1)] + [(x0 + x, y0 + gy1) for x in range(gx0, gx1)]
+            gate = (x0 + gt[0], y0 + gt[1])
+            for (ax, ay) in extra:
+                m.clear_items(ax, ay, z)
+        m.autowall(walls + gaps + extra, z, style)
+        for g in gaps + ([door] if k == 0 and door else []) + ([gate] if gate else []):   # doorways open
+            m.clear_items(g[0], g[1], z)
+        if k == 0 and door:
+            ws = set(walls)
+            vertical = (door[0], door[1] - 1) in ws and (door[0], door[1] + 1) in ws
+            m.put(door[0], door[1], z, fam["door_v"] if vertical else fam["door_h"])
+        if gate:
+            m.put(gate[0], gate[1], z, fam["door_v"])
+        m.flag(x0, y0, max(len(r) for r in rows), len(rows), z, mapgen.TILE_PZ)
+    if S_.get("balcony"):                                    # the open balcony over the one-storey wing
+        bx, by, bw, bh = S_["balcony"]
+        bz = Z - 1
+        for yy in range(by + 1, by + bh):
+            for xx in range(bx + 1, bx + bw):
+                p = (x0 + xx, y0 + yy, bz)
+                m.ground[p] = 416
+                m.clear_items(*p)
+                tiles_house.append(p)
+                if yy == by + bh - 1:
+                    m.put(p[0], p[1], bz, 9273)
+                elif xx in (bx + 1, bx + bw - 1):
+                    m.put(p[0], p[1], bz, 9272)
+        m.flag(x0 + bx + 1, y0 + by + 1, bw - 1, bh - 1, bz, mapgen.TILE_PZ)
+    for (px, py, pw, ph, n, roof) in S_["parts"]:
+        m.buildings.append(dict(rect=(x0 + px, y0 + py, pw, ph), z=Z, style=style, top=Z - n + 1, roof=roof))
+    for (sx, sy, z) in stairs_abs:
+        m.stairs(sx, sy, z, floor="wood", name=f"house_{hid}" + ("" if z == Z else f"_{Z - z + 1}"))
+    for p in tiles_house:
+        m.house[p] = hid
+    dx, dy = door
+    W_ = max(len(r) for r in S_["storeys"][0])
+    H_ = len(S_["storeys"][0])
     g = grades["grand_mansion" if grand else "mansion"]
-    EST.mansion(T.m, hid, name, x0, y0, Z, style, rent=g["rent"], plan=plan, grand=grand, banker=BANKER if grand else None,
-                floor_no=2, town=T.ctx["town_id"])
-    T.m.buildings[-1]["roof"] = ROOF[style]
+    m.houses[hid] = {"name": name, "town": T.ctx["town_id"], "rent": g["rent"], "entry": (dx + 1, dy, Z),
+                     "rect": (x0, y0, W_, H_, Z), "door": (dx, dy, Z)}
+    rects = []                                               # each level's rooms as rectangles, for the fitter
+    for rows in S_["storeys"]:
+        cells = _shape_cells(rows)
+        rr = {}
+        for (x, y), c in cells.items():
+            if c == "S":
+                c = next(cells[q] for q in ((x - 1, y), (x + 1, y), (x, y + 1)) if cells.get(q) in SHAPE_ROLES)
+            if c in SHAPE_ROLES:
+                rr.setdefault(SHAPE_ROLES[c], []).append((x, y))
+        rects.append({role: (min(p[0] for p in ps), min(p[1] for p in ps), max(p[0] for p in ps), max(p[1] for p in ps))
+                      for role, ps in rr.items()})
+    f = EST.Fitter(m, hid, x0, y0, W_, H_, Z, False)
+    f.reserve_stairs([(sx - x0, sy - y0) for (sx, sy, _z) in stairs_abs], Z)
+    sp = EST._set()
+    pads = []
+    for k, rr in enumerate(rects):
+        z = Z - k
+        for role in ("bedroom", "bedroom2"):                 # the beds, as in Floor 1's gold mansions
+            if role in rr:
+                rx0, ry0, rx1, ry1 = rr[role]
+                for i in range(1 if role == "bedroom" else 2):
+                    f.first([(x, ry0) for x in range(rx0 + 1 + 2 * i, rx1)] + [(rx0, ry0)], z, EST.BED, tall=True)
+        if "kitchen" in rr:                                  # the kitchen: a built-in hearth and the oven
+            kx0, ky0, kx1, ky1 = rr["kitchen"]
+            for x in range(kx0 + 1, kx1 + 1):
+                ax, ay = f.P(x, ky0)
+                if f.put_abs(ax, ay, z, sp["house_hearth"]):
+                    f.keep |= {(ax - 1, ay, z), (ax, ay + 1, z), (ax - 1, ay + 1, z)}
+                    break
+            EST._oven(f, z, [(x, y) for y in range(ky0, ky1 + 1) for x in (kx1, kx0)])
+        if "office" in rr and grand:                         # the banker behind his counter (as at Crownhill)
+            ox0, oy0, ox1, oy1 = rr["office"]
+            for x in range(ox0, ox1 + 1):
+                ax, ay = f.P(x, oy0 + 2)
+                f.keep.add((ax, ay, z))
+                S.counter(m, ax, ay, 1, z)
+            bx, by = f.P(ox0 + 1, oy0 + 1)
+            m.npcs.append((BANKER, (bx, by, z)))
+            m.points[f"house_banker_{hid}"] = (bx, by, z)
+            f.keep.add((bx, by, z))
+        if k == 0 and "hall" in rr:                          # one portal pad by the hall's wall, and the dummy
+            for c in EST._edge(rr["hall"])[1:]:
+                ax, ay = f.P(*c)
+                if f.put_abs(ax, ay, z, EST.PAD, EST.PAD_ATTR):
+                    pads = [(ax, ay, z)]
+                    break
+            EST._dummy(f, z, {"hall": rr["hall"]})
+        if "loom" in rr:                                     # Fleecegate's loom room: the house's own loom
+            lx0, ly0, lx1, ly1 = rr["loom"]
+            ax, ay = f.P(lx0 + 2, ly0)
+            m.put(ax, ay, z, 21821, EST.LOCK)
+            f.fixed.append((ax, ay, z))
+            f.keep.add((ax, ay, z))
+    f.take_fixtures_out()
+    m.house.pop(m.points.get(f"house_banker_{hid}"), None)
+    m.houses[hid]["size"] = sum(1 for v in m.house.values() if v == hid)
+    m.house_info[hid] = dict(tier="grand_mansion" if grand else "mansion", portals=pads, floor=2)
+    T.zones += [(x0, y0, W_ + 1, H_ + 1, Z - k) for k in range(len(S_["storeys"]))]
     _door_front(T, hid)
-    T.zones += [(x0, y0, P["w"], P["h"], Z - k) for k in range(2)]
-    # the mansion's sign by its door (gold mansions come bare: the owner furnishes them)
-    dx, dy, _ = T.m.houses[hid]["door"]
-    T.m.sign(dx + 1, dy - 2, Z, f"{name}, a {'grand ' if grand else ''}gold mansion of Highrest. Two storeys, one portal, an "
-             f"exercise dummy, a kitchen oven{', Banker Odran in his office' if grand else ''}. Stand at the door and say "
-             "!buyhouse; weekly rent from the bank.")
+    m.sign(dx + 1, dy - 2, Z, f"{name}, a {'grand ' if grand else ''}gold mansion of Highrest. Two storeys, "
+           + ("a loom room in its own wing and a fold yard, " if shape == "fleecegate" else
+              "a balcony over the kitchen wing, a walled garden with a well, Banker Odran in his office, ")
+           + "a kitchen with its hearth and oven, one portal, an exercise dummy. Stand at the door and say !buyhouse; "
+           "weekly rent from the bank.")
+
+
+def _fold_yard(T, rng, x0, y0):
+    """Fleecegate's fold yard in the angle of its L: a rail fence, a gate to the track, hay, fleece bales, a trough."""
+    m = T.m
+    gx0, gy0, gx1, gy1 = x0 + 8, y0, x0 + 13, y0 + 3
+    T.need(gx0, gy0, gx1 - gx0 + 1, gy1 - gy0 + 1, "Fleecegate's fold yard")
+    T.clear(gx0, gy0, gx1 - gx0 + 1, gy1 - gy0 + 1, lambda x, y: 103 if (x + y) % 3 else m.pick("grass"))
+    _fence(T, gx0, gy0, gx1, gy1, gaps={(gx1, gy0 + 2)})
+    T.keep |= {(gx1 - 1, gy0 + 2)}
+    for (x, y, iid) in ((gx0 + 1, gy0 + 1, 143), (gx0 + 2, gy0 + 1, 142), (gx0 + 1, gy0 + 2, 142), (gx1 - 1, gy0 + 1, TROUGH)):
+        T.put(x, y, iid)
+    m.sign(gx1 + 1, gy0 + 1, Z, "Fleecegate's fold yard.")
+
+
+def _walled_garden(T, rng, x0, y0):
+    """Ramsfold's walled garden in the angle of its L (the wall is laid with the house's): a well, beds, a bench."""
+    m = T.m
+    gx0, gy0, gx1, gy1 = x0 + 8, y0 + 8, x0 + 11, y0 + 11
+    for y in range(gy0, gy1 + 1):
+        for x in range(gx0, gx1 + 1):
+            m.ground[(x, y, Z)] = m.pick("grass")
+    T.keep |= {(gx1, y0 + 10)}
+    T.put(gx0 + 1, gy0, WELL)
+    T.put(gx0, gy1, BENCH)
+    _beds(T, gx0 + 2, gy0 + 2, gx1, gy1, rng)
+    m.sign(x0 + 13, y0 + 9, Z, "Ramsfold's walled garden.")
 
 
 # ------------------------------------------------------------------------------------------------ the sites
@@ -633,8 +811,14 @@ def _herders_row(T, rng, grades):
     """Outside Highrest's east wall, on the track to the herders' camp: the two gold mansions (doors east), their walled
     gardens across the track."""
     m = T.m
-    for hid, name, plan, at, style, grand in MANSIONS:
-        _mansion(T, hid, name, plan, at, style, grand, grades)
+    for hid, name, shape, at, style, grand, (ry0, ry1) in MANSIONS:
+        if shape == "ramsfold":
+            T.need(at[0] + 8, at[1] + 8, 5, 5, "Ramsfold's walled garden")
+        _shaped_mansion(T, hid, name, shape, at, style, grand, grades)
+        if shape == "fleecegate":
+            _fold_yard(T, rng, *at)
+        else:
+            _walled_garden(T, rng, *at)
         dx, dy, _ = m.houses[hid]["door"]
         tx = next(x for x in range(dx + 1, dx + 10) if (x, dy, Z) in m.road_tiles)
         for x in range(dx + 1, tx):
@@ -642,9 +826,8 @@ def _herders_row(T, rng, grades):
             T.keep.add((x, dy))
         _lamps(T, [(tx - 1, dy - 2), (tx - 1, dy + 2)])
         # the garden across the track: a fence with a gate opposite the door, a lawn, beds, a tree, a bench
-        x0, y0, w, h, _z = m.houses[hid]["rect"]
-        far = max(x for x in range(tx, tx + 8) for y in range(y0 + 1, y0 + h) if (x, y, Z) in m.road_tiles) + 1
-        g = (far + 1, y0 + 1, far + 12, y0 + h - 1)
+        far = max(x for x in range(tx, tx + 8) for y in range(ry0, ry1 + 1) if (x, y, Z) in m.road_tiles) + 1
+        g = (far + 1, ry0, far + 12, ry1)
         for x in range(tx, g[0]):                          # the walk crosses the track to the garden gate
             if (x, dy, Z) not in m.road_tiles:
                 m.ground[(x, dy, Z)] = 416

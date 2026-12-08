@@ -411,6 +411,10 @@ function hs.onSay(player, words, param)
 			level = player:getLevel(), need = configManager.getNumber(configKeys.HOUSE_BUY_LEVEL),
 			atEntry = h and (player:getPosition() == h:getExitPosition()) and 1 or 0, items = h and h:hasItemOnTile() and 1 or 0,
 			price = h and SpireHouses.housePrice(h) or 0, bank = player:getBankBalance() })
+	elseif cmd == "freehouse" then -- a gold house for sale again (an earlier run's character may still own it)
+		local h = house(args[1])
+		h:setHouseOwner(0)
+		out("hsfreehouse", player, { owner = h:getOwnerGuid() })
 	elseif cmd == "opentwo" then -- HL11/HB9: Floor 2 opened <seconds> ago on this test copy (its sale broadcasts unsaid)
 		if not Floors.get(1).bossDeadAt then
 			Floors.recordClear(1, { "Loadbot" }, nil, 0)
