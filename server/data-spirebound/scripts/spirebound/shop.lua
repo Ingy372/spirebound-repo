@@ -36,10 +36,16 @@ function SpireShop.buyHouse(player, e)
 		return false, "That house is not on this map."
 	end
 	local acc = player:getAccountId()
+	local floor = e.floor or 1
+	local onSale, notYet = SpirePaid.onSale(floor, Floors.isOpen(floor) and Floors.get(floor).openedAt or nil, os.time())
+	if not onSale then -- HB9: a new floor's paid houses go on sale 24 hours after it opens
+		return false, notYet
+	end
 	local held = SpirePaid.held(acc)
 	local coins = SpireShop.coinsOf(player)
 	local ok, why, cost, how = SpirePaid.buyCheck({ taken = h:getOwnerGuid() ~= 0 or SpirePaid.record(e.house) ~= nil,
-		price = e.price, grade = e.grade, held = held, deed = SpirePaid.accountKv(acc):get("deed"), coins = coins })
+		price = e.price, grade = e.grade, held = held, deed = SpirePaid.accountKv(acc):get("deed"), coins = coins,
+		floor = floor, moveFree = SpirePaid.accountKv(acc):get("movedFor") ~= (floor .. ":" .. SpireSeason.current()) })
 	if not ok then
 		return false, why
 	end
@@ -47,7 +53,7 @@ function SpireShop.buyHouse(player, e)
 	SpirePaid.grant(player, h, e, cost, how)
 	SpireSave.now("shop house purchase")
 	logger.info("[Spirebound] shop: {} took {} ({}) for {}", player:getName(), e.id, how, cost)
-	local said = ({ new = "You bought ", tradeup = "You traded up to ", deed = "Your deed buys you " })[how]
+	local said = ({ new = "You bought ", tradeup = "You traded up to ", deed = "Your deed buys you ", move = "Your estate moves, free this once, to " })[how]
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, said .. e.house .. (cost > 0 and (" for " .. cost .. " " .. SpireShop.CURRENCY) or "")
 		.. ". It belongs to your account: every character on it can live there. Say !house inside to see what it can do.")
 	return true

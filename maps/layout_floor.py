@@ -35,8 +35,11 @@ TASKMASTERS = {2: "Taskmaster Doral", 3: "Taskmaster Ilsa", 4: "Taskmaster Varn"
 #              build(ctx) -> the grounds' rectangles [(x, y, w, h)] in world coordinates.
 #   "secrets"  maps/floor<n>_secrets.py  the floor's secrets as real places (HL6), in place of the 12 bare trigger tiles.
 #              build(ctx): after the land is built; sets f<n>_secret_1..12 and the points its script reads.
+#   "houses"   maps/floor<n>_houses.py   the estates, gold mansions and the floor's Spire Manor (HL11). build(ctx): after
+#              the secrets; returns the town zones (x, y, w, h, z) its houses need on every storey. finish(ctx): after the
+#              land's finish, clears what it scattered on the houses' door fronts, walks and gateways.
 HOOKS = {2: dict(land="floor2_country", town="highrest", tower="floor2_spire", grounds="floor2_grounds",
-                 secrets="floor2_secrets")}
+                 secrets="floor2_secrets", houses="floor2_houses")}
 
 
 def hooks(n):
@@ -132,6 +135,8 @@ def _build(m, n, hk):
     # secrets: 12 trigger tiles spread over the camps and wilds (a secrets module builds real places instead)
     if hk.get("secrets"):
         hk["secrets"].build(ctx)
+    if hk.get("houses"):                                   # HL11: estates, gold mansions and the manor
+        ctx["house_zones"] = hk["houses"].build(ctx)
     spots = [] if hk.get("secrets") else [(X0 + 15 + (k * 23) % 260, Y0 + 100 + (k * 37) % 150) for k in range(40)]
     placed = 0
     for (sx, sy) in spots:
@@ -154,8 +159,12 @@ def _build(m, n, hk):
     m.zone("town", tx, ty, tw, th, Z)
     for zz in getattr(hk.get("town"), "UPPER", ()):        # a town module's upper storeys, knoll and roofs are town too
         m.zone("town", tx, ty, tw, th, zz)
+    for zn in ctx.get("house_zones", ()):                  # every storey of every house outside the town is town too
+        m.zone("town", *zn)
     if land:
         land.finish(ctx)
+    if hk.get("houses"):
+        hk["houses"].finish(ctx)
 
 
 def has_plan(n):

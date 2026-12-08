@@ -7418,14 +7418,14 @@
 		<monster name="Highland Roe" x="0" y="-1" z="7" spawntime="75" />
 		<monster name="Highland Roe" x="0" y="1" z="7" spawntime="75" />
 	</monster>
-	<monster centerx="2052" centery="1120" centerz="7" radius="4">
+	<monster centerx="2160" centery="1126" centerz="7" radius="4">
 		<monster name="Fell Wether" x="0" y="0" z="7" spawntime="75" />
 		<monster name="Fell Wether" x="-1" y="0" z="7" spawntime="75" />
 		<monster name="Fell Wether" x="0" y="-1" z="7" spawntime="75" />
 		<monster name="Fell Wether" x="0" y="1" z="7" spawntime="75" />
 		<monster name="Fell Wether" x="1" y="0" z="7" spawntime="75" />
 	</monster>
-	<monster centerx="2168" centery="1126" centerz="7" radius="4">
+	<monster centerx="2030" centery="1148" centerz="7" radius="4">
 		<monster name="Heath Grouse" x="0" y="0" z="7" spawntime="75" />
 		<monster name="Heath Grouse" x="-1" y="0" z="7" spawntime="75" />
 		<monster name="Heath Grouse" x="0" y="-1" z="7" spawntime="75" />
@@ -7448,14 +7448,14 @@
 		<monster name="Heath Grouse" x="-1" y="0" z="7" spawntime="75" />
 		<monster name="Heath Grouse" x="0" y="-1" z="7" spawntime="75" />
 	</monster>
-	<monster centerx="2022" centery="1180" centerz="7" radius="4">
+	<monster centerx="2222" centery="1120" centerz="7" radius="4">
 		<monster name="Fell Wether" x="0" y="0" z="7" spawntime="75" />
 		<monster name="Fell Wether" x="-1" y="0" z="7" spawntime="75" />
 		<monster name="Fell Wether" x="0" y="-1" z="7" spawntime="75" />
 		<monster name="Fell Wether" x="0" y="1" z="7" spawntime="75" />
 		<monster name="Fell Wether" x="1" y="0" z="7" spawntime="75" />
 	</monster>
-	<monster centerx="2110" centery="1122" centerz="7" radius="4">
+	<monster centerx="2070" centery="1200" centerz="7" radius="4">
 		<monster name="Heath Grouse" x="0" y="0" z="7" spawntime="75" />
 		<monster name="Heath Grouse" x="-1" y="0" z="7" spawntime="75" />
 		<monster name="Heath Grouse" x="0" y="-1" z="7" spawntime="75" />

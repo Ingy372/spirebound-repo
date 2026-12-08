@@ -24,6 +24,10 @@
 --   /hs drop <hid>                a rope on a free tile of house <hid> (a non-shop item), saved
 --   /hs tile <hid>                is that rope still there?
 --   /hs seasonnext                the season number +1 (as /season end does)
+--   /hs opentwo <s> | sealall     HL11: Floor 2 opened <s> seconds ago (sale broadcasts unsaid) / every floor sealed again
+--   /hs sale                      HL11: Floor 2's sale broadcasts sent so far, and whether its paid houses are on sale
+--   /hs quiet                     HB10: this account quiet for 61 days, then the daily sweep (its house, the deed)
+--   /hs reachedset <n> | otherhigh <hid>   the highest floor reached / a gold house whose portal 1 points at Highrest
 --   /hs goto <npc> | count <id> | hand <id> | keeper <hid> | nearfix <hid> <i> | look x y z id | save
 if os.getenv("SPIRE_LOADTEST") ~= "1" then
 	return
@@ -121,6 +125,7 @@ function hs.onSay(player, words, param)
 		a:remove("refundSeason")
 		a:remove("deed")
 		a:remove("house")
+		a:remove("movedFor") -- HL11: this season's free move to a newly opened floor
 		SpireShop.setCoins(player, 0)
 		player:setBankBalance(0)
 		player:kv():scoped("spirebound-bosslock"):remove("1")
@@ -194,8 +199,12 @@ function hs.onSay(player, words, param)
 			paid = paid + n
 		end
 		local t1 = rec.t["1"] or {}
+		local op = 0
+		for _, n in pairs(rec.opening or {}) do
+			op = math.max(op, n)
+		end
 		out("hsportal", player, { tier = tier, set = set, free = free, paid = paid, bank = player:getBankBalance(), t1x = t1.x or 0, t1y = t1.y or 0,
-			count = SpirePortals.count(tier, 1) })
+			count = SpirePortals.count(tier, SpirePortals.floorAt(h:getExitPosition())), opening = op })
 	elseif cmd == "where" then
 		local p = player:getPosition()
 		local t = Tile(p)
@@ -393,6 +402,67 @@ function hs.onSay(player, words, param)
 	elseif cmd == "save" then
 		SpireSave.now("housing test")
 		out("hssave", player, { fixtures = SpireFixtureItems.save() })
+	elseif cmd == "buywhy" then -- diagnosis: what !buyhouse sees from here
+		local pos = player:getPosition()
+		pos:getNextPosition(player:getDirection())
+		local t = Tile(pos)
+		local h = t and t:getHouse()
+		out("hsbuywhy", player, { facing = h and h:getId() or 0, dir = player:getDirection(), premium = player:isPremium() and 1 or 0,
+			level = player:getLevel(), need = configManager.getNumber(configKeys.HOUSE_BUY_LEVEL),
+			atEntry = h and (player:getPosition() == h:getExitPosition()) and 1 or 0, items = h and h:hasItemOnTile() and 1 or 0,
+			price = h and SpireHouses.housePrice(h) or 0, bank = player:getBankBalance() })
+	elseif cmd == "opentwo" then -- HL11/HB9: Floor 2 opened <seconds> ago on this test copy (its sale broadcasts unsaid)
+		if not Floors.get(1).bossDeadAt then
+			Floors.recordClear(1, { "Loadbot" }, nil, 0)
+		end
+		local rec = Floors.get(2)
+		rec.openedAt = os.time() - (tonumber(args[1]) or 0)
+		kv.scoped("spirebound-floors"):set("floor-2", rec)
+		kv.scoped(SpirePaid.SALE_STORE):remove("floor-2")
+		kv.scoped("spirebound-headstart"):remove("3") -- the boot test's boss kill leaves Highrest's head-start hour running
+		out("hsf2open", player, { open = Floors.isOpen(2) and 1 or 0, openedAt = rec.openedAt,
+			saleIn = SpirePaid.saleOpensAt(2, rec.openedAt) - os.time() })
+	elseif cmd == "sealall" then -- undo opentwo (the test database is shared by every case)
+		for n = 1, 10 do
+			Floors.reset(n)
+		end
+		kv.scoped(SpirePaid.SALE_STORE):remove("floor-2")
+		player:kv():scoped("spirebound-house"):remove("reached")
+		out("hsf2close", player, { open = Floors.isOpen(2) and 1 or 0 })
+	elseif cmd == "sale" then -- the stored state of Floor 2's two sale broadcasts (the minute event sends them)
+		local r = kv.scoped(SpirePaid.SALE_STORE):get("floor-2") or {}
+		local onSale = SpirePaid.onSale(2, Floors.isOpen(2) and Floors.get(2).openedAt or nil, os.time())
+		out("hssale", player, { announced = r.announced and 1 or 0, opened = r.opened and 1 or 0, onsale = onSale and 1 or 0 })
+	elseif cmd == "quiet" then -- HB10: this account quiet for 61 days, then the daily sweep
+		local held = SpirePaid.held(acc)
+		local old = os.time() - 61 * 86400
+		db.query("UPDATE `players` SET `lastlogin` = " .. old .. " WHERE `account_id` = " .. acc)
+		SpirePaid.accountKv(acc):set("lastSeen", old)
+		if held then
+			local rec = SpirePaid.record(held.house)
+			rec.boughtAt = old
+			SpirePaid.registry():set(held.house, rec)
+		end
+		local freed = SpirePaid.sweepQuiet(os.time())
+		SpirePaid.accountKv(acc):set("lastSeen", os.time())
+		out("hsquiet", player, { freed = #freed, deed = SpirePaid.accountKv(acc):get("deed") or "none", held = SpirePaid.held(acc) and 1 or 0 })
+	elseif cmd == "reachedset" then -- the highest floor this character has stood on
+		player:kv():scoped("spirebound-house"):set("reached", tonumber(args[1]) or 1)
+		out("hsreached", player, { reached = player:kv():scoped("spirebound-house"):get("reached") })
+	elseif cmd == "otherhigh" then -- gold house <hid> belongs to Climber, its portal 1 set at Highrest's temple; this character its first guest
+		local h = house(args[1])
+		local q = db.storeQuery("SELECT `id` FROM `players` WHERE `name` = 'Climber'")
+		local guid = q and Result.getNumber(q, "id") or 0
+		if q then
+			Result.free(q)
+		end
+		h:setHouseOwner(guid)
+		local rec = SpirePortals.normalise(nil, SpireSeason.current(), "g" .. guid)
+		local tp = WorldPoints.f2_temple
+		rec.t["1"] = { x = tp.x, y = tp.y + 2, z = tp.z }
+		SpirePortals.save(h, rec)
+		h:setAccessList(GUEST_LIST, player:getName())
+		out("hsotherf2", player, { owner = guid, tier = SpirePortals.tierOf(h:getId()) })
 	elseif cmd == "seasonnext" then
 		local s = kv.scoped("spirebound-season")
 		s:set("number", SpireSeason.current() + 1)

@@ -117,3 +117,48 @@ SpireTest.add("housing: Spire Manor's guest houses and their letting rules (hous
 		SpireTest.eq(SpireShop.SHOP_HOUSES[h:getName()], nil, "a gold house, not a shop house")
 	end
 end)
+
+-- HL11 / HB9: Floor 2's paid houses (maps/floor2_houses.py) and their sale 24 hours after the floor opens
+SpireTest.add("housing: a new floor's paid houses go on sale 24 hours after it opens (HB9)", function()
+	local t0 = 2000000
+	SpireTest.eq(SpirePaid.saleOpensAt(1, nil), 0, "Floor 1's are on sale from launch")
+	SpireTest.eq(SpirePaid.saleOpensAt(2, nil), nil, "a closed floor's are not on sale")
+	SpireTest.eq((SpirePaid.onSale(2, t0, t0 + 24 * 3600 - 60)), false, "a minute before the 24 hours: not yet")
+	SpireTest.eq((SpirePaid.onSale(2, t0, t0 + 24 * 3600)), true, "at the announced hour: on sale")
+	local text, rec = SpirePaid.saleNews(2, t0, t0 + 30, nil)
+	SpireTest.eq(text ~= nil and text:find("Highrest", 1, true) ~= nil and rec.announced, true, "the opening announces the sale hour")
+	SpireTest.eq((SpirePaid.saleNews(2, t0, t0 + 90, rec)), nil, "once")
+	text, rec = SpirePaid.saleNews(2, t0, t0 + 24 * 3600 + 30, rec)
+	SpireTest.eq(text ~= nil and rec.opened, true, "then the sale itself is announced")
+	SpireTest.eq((SpirePaid.saleNews(2, t0, t0 + 25 * 3600, rec)), nil, "once")
+	local ok, _w, cost, how = SpirePaid.buyCheck({ price = 1500, grade = "estate_garden", coins = 0, floor = 2, moveFree = true,
+		held = { house = "Willowmere Estate", price = 1500, floor = 1 } })
+	SpireTest.eq(tostring(ok) .. tostring(cost) .. tostring(how), "true0move", "the same-price estate on a newly opened floor: a free move")
+	SpireTest.eq((SpirePaid.buyCheck({ price = 1500, grade = "estate_garden", coins = 0, floor = 2, moveFree = false,
+		held = { house = "Willowmere Estate", price = 1500, floor = 1 } })), false, "only once per opening")
+	SpireTest.eq((SpirePaid.buyCheck({ price = 1500, grade = "estate_garden", coins = 0, floor = 2, moveFree = true,
+		held = { house = "Reedbank Estate", price = 1500, floor = 2 } })), false, "never sideways on the same floor")
+end)
+
+SpireTest.add("housing: Floor 2's houses are on the map (HL11)", function()
+	local want = { [220] = "estate_grand", [221] = "estate_garden", [222] = "estate_town", [223] = "estate_garden", [224] = "estate_garden",
+		[225] = "estate_town", [226] = "mansion", [227] = "grand_mansion", [229] = "manor" }
+	for hid, tier in pairs(want) do
+		local h = House(hid)
+		SpireTest.eq(h ~= nil and SpirePortals.tierOf(hid), tier, "house " .. hid)
+		if h then
+			SpireTest.eq(#(SpirePortals.info(hid).portals or {}), SpirePortals.count(tier, 2), h:getName() .. ": its portal pads")
+			SpireTest.eq(SpireHouses.floorOfTown(h:getTown():getId()), 2, h:getName() .. " belongs to Highrest")
+			if SpirePortals.isPaid(tier) then
+				SpireTest.eq(SpireShop.HOUSE_FLOOR[h:getName()], 2, h:getName() .. " is sold in the Spire Shop as a Floor 2 house")
+			end
+		end
+	end
+	SpireTest.eq(SpireHouses.housePrice(House(226)), SpireLadder.GRADES[2].mansion.buy, "Fleecegate at Floor 2's gold mansion price")
+	SpireTest.eq(SpireHouses.housePrice(House(227)), SpireLadder.GRADES[2].grand_mansion.buy, "Ramsfold at Floor 2's grand price")
+	SpireTest.eq(SpireShop.get("spire_manor_2").price, SpireShop.MANOR_PRICES[2], "Hornwater Manor at Floor 2's manor price")
+	SpireTest.eq(SpireManor.is(House(229)), true, "Hornwater Manor is a Spire Manor")
+	SpireTest.eq(SpireManor.point(House(229), "manor_portal_room") ~= nil and SpireManor.point(House(229), "manor_portal_room").x < 3000, true,
+		"its own portal room")
+	SpireTest.eq(SpireManor.point(House(229), "manor_boss_room") ~= WorldPoints.manor_boss_room, true, "its own boss room")
+end)

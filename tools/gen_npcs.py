@@ -77,6 +77,24 @@ NPCS = {
         name="Banker Roswyn", desc="the banker of Crownhill Mansion", look=(136, 78, 94, 94, 115, 0),
         greet="Welcome to Crownhill, |PLAYERNAME|. The house keeps its own bank: your {balance}, {deposit}, {withdraw} and your account {vault}.",
         kind="bank", voices=["The house accounts are kept."]),
+    # HL11: Floor 2's manor (Hornwater Manor) and its grand gold mansion (Ramsfold), maps/floor2_houses.py: the same
+    # services as Floor 1's, their own people and voices
+    "manor_steward_f2": dict(
+        name="Steward Bramwell", desc="the steward of Hornwater Manor", look=(128, 78, 58, 58, 76, 0),
+        greet="You're home, |PLAYERNAME|, and the river's high. The accounts stand ready: your {balance}, {deposit} and {withdraw} gold, and your account {vault}.",
+        kind="bank", voices=["The books balance. The river doesn't care, but the books do."]),
+    "manor_housekeeper_f2": dict(
+        name="Housekeeper Tansy", desc="the housekeeper of Hornwater Manor", look=(136, 59, 86, 76, 115, 0),
+        greet="Mind the flagstones, |PLAYERNAME|, they're fresh-scrubbed. The pantry's full and I'll take what the hunt left you: ask for a {trade}.",
+        voices=["Herbs from the kitchen garden, potions from the cellar."],
+        shop=[("health potion", 266, 50, None), ("mana potion", 268, 56, None),
+              ("strong health potion", 236, 115, None), ("strong mana potion", 237, 108, None),
+              ("arrow", 3447, 1, None), ("bolt", 3446, 2, None), ("bread", 3600, 4, None)]
+        + [(n, i, None, v) for n, i, v in JUNK if i not in (266, 268, 236, 237, 3447, 3446, 3600)]),
+    "mansion_banker_f2": dict(
+        name="Banker Odran", desc="the banker of Ramsfold Mansion", look=(132, 95, 38, 76, 115, 0),
+        greet="Ramsfold keeps its own strongbox, |PLAYERNAME|: your {balance}, {deposit}, {withdraw} and your account {vault}.",
+        kind="bank", voices=["Count twice, herd once."]),
     # the house cats of the first custom house set (art/HOUSE_SET.md, housing design 8): Highcrest Estate and Spire Manor
     "house_cat_highcrest": dict(
         name="Saffron", desc="a ginger house cat", look=(2353, 0, 0, 0, 0, 0),

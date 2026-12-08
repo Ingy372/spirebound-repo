@@ -863,6 +863,18 @@
   "f2_pedlar": {
    "name": "Pedlar Ysolde",
    "not_tested": "a Floor 2 secret (HL6): found by solving riddles, which rules cannot do (design 6.4), and Floor 2 (level 35+) is not reached by a night tester yet; each is found by a real character in tools/loadtest.py review --only HL6 on a test copy"
+  },
+  "manor_steward_f2": {
+   "name": "Steward Bramwell",
+   "not_tested": "Floor 2's Spire Manor (Hornwater Manor): endgame"
+  },
+  "manor_housekeeper_f2": {
+   "name": "Housekeeper Tansy",
+   "not_tested": "Floor 2's Spire Manor (Hornwater Manor): endgame"
+  },
+  "mansion_banker_f2": {
+   "name": "Banker Odran",
+   "not_tested": "Floor 2's grand gold mansion (Ramsfold): endgame"
   }
  }
 }

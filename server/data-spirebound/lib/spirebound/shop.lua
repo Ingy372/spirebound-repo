@@ -36,16 +36,35 @@ SpireShop.catalog = {
 	{ id = "estate_ashcourt", kind = "house", grade = "estate_town", name = "the deed to Ashcourt Estate (Hearthgate, town estate)", price = 3000, house = "Ashcourt Estate" },
 	{ id = "estate_brightwell", kind = "house", grade = "estate_town", name = "the deed to Brightwell Estate (Hearthgate, town estate)", price = 3000, house = "Brightwell Estate" },
 	{ id = "estate_highcrest", kind = "house", grade = "estate_grand", name = "the deed to Highcrest Estate (Hearthgate, grand estate)", price = 5000, house = "Highcrest Estate" },
+	-- Floor 2 (HL11, maps/floor2_houses.py): Highrest's manor and six estates. On sale 24 hours after Floor 2 opens
+	-- (DESIGN.md 7.3, HB9: SpirePaid.saleOpensAt); the same estate prices as every floor, the manor at Floor 2's price.
+	{ id = "spire_manor_2", kind = "house", grade = "manor", floor = 2, name = "the deed to Hornwater Manor (Floor 2's Spire Manor, Highrest)", price = 8500, house = "Hornwater Manor" },
+	{ id = "estate_reedbank", kind = "house", grade = "estate_garden", floor = 2, name = "the deed to Reedbank Estate (Highrest, garden estate)", price = 1500, house = "Reedbank Estate" },
+	{ id = "estate_mesashade", kind = "house", grade = "estate_garden", floor = 2, name = "the deed to Mesashade Estate (Highrest, garden estate)", price = 1500, house = "Mesashade Estate" },
+	{ id = "estate_haybarn", kind = "house", grade = "estate_garden", floor = 2, name = "the deed to Haybarn Estate (Highrest, garden estate)", price = 1500, house = "Haybarn Estate" },
+	{ id = "estate_chimefoot", kind = "house", grade = "estate_town", floor = 2, name = "the deed to Chimefoot Estate (Highrest, town estate)", price = 3000, house = "Chimefoot Estate" },
+	{ id = "estate_larchgate", kind = "house", grade = "estate_town", floor = 2, name = "the deed to Larchgate Estate (Highrest, town estate)", price = 3000, house = "Larchgate Estate" },
+	{ id = "estate_tarnside", kind = "house", grade = "estate_grand", floor = 2, name = "the deed to Tarnside Estate (Highrest, grand estate)", price = 5000, house = "Tarnside Estate" },
 }
 SpireShop.ESTATE_PRICES = { estate_garden = 1500, estate_town = 3000, estate_grand = 5000 }
 -- The manor's price on each floor (Jay: Floor 1 "$50-60", Floor 2 "$75-100", "continues to increase"; spec 5)
 SpireShop.MANOR_PRICES = { 5500, 8500, 11000, 13500, 16000, 19000, 22000, 26000, 30000, 37500 }
 
--- Houses that only the shop can hand out (!buyhouse refuses them): house name -> grade
-SpireShop.SHOP_HOUSES = {}
+-- Houses that only the shop can hand out (!buyhouse refuses them): house name -> grade; and the floor each stands on
+SpireShop.SHOP_HOUSES, SpireShop.HOUSE_FLOOR = {}, {}
 for _, e in ipairs(SpireShop.catalog) do
 	if e.kind == "house" then
 		SpireShop.SHOP_HOUSES[e.house] = e.grade
+		SpireShop.HOUSE_FLOOR[e.house] = e.floor or 1
+	end
+end
+
+-- The shop entry for a house name
+function SpireShop.houseEntry(name)
+	for _, e in ipairs(SpireShop.catalog) do
+		if e.kind == "house" and e.house == name then
+			return e
+		end
 	end
 end
 

@@ -402,14 +402,14 @@ def dress_set(m, f, z, grade, rooms, door, side, cat=None):
     m.put(dx, dy - 1, dz, sp["house_plate"])
 
 
-def estate(m, hid, name, x0, y0, z, side, style, grade, plan, floor_no=1):
+def estate(m, hid, name, x0, y0, z, side, style, grade, plan, floor_no=1, town=1, cat=None):
     """A paid house built from PLANS[plan] with its front door on `side` ("w" or "e"). Returns the door position."""
     g, P = GRADES[grade], PLANS[plan]
     w, h, levels = P["w"], P["h"], len(P["storeys"])
     mirror = side == "e"
     floor = "marble" if style == "white" else "wood"
     stairs = [((x0 + (w - 1 - sx if mirror else sx)), y0 + sy) for sx, sy in P["stairs"]]
-    m.house_building(hid, name, x0, y0, w, h, z, town=1, rent=0, door_side=side, style=style, floor=floor, storeys=levels,
+    m.house_building(hid, name, x0, y0, w, h, z, town=town, rent=0, door_side=side, style=style, floor=floor, storeys=levels,
                      stair_spots=stairs or None)
     f = Fitter(m, hid, x0, y0, w, h, z, mirror)
     f.reserve_stairs(P["stairs"], z)
@@ -440,7 +440,7 @@ def estate(m, hid, name, x0, y0, z, side, style, grade, plan, floor_no=1):
             f.keep.add((ax, ay, z))
             break
     dress_set(m, f, z, grade, P["storeys"][0]["rooms"], m.houses[hid]["door"], side,
-              cat="Saffron" if grade == "estate_grand" else None)
+              cat=cat or ("Saffron" if grade == "estate_grand" and floor_no == 1 else None))
     f.take_fixtures_out()
     tour = None
     hx0, hy0, hx1, hy1 = hall
@@ -564,13 +564,13 @@ def _quarter_green(m, x0, y0, w, h, z, lane_x, rng):
             m.put(xx, yy, z, rng.choice(S.TREES_BROAD[:3]))
 
 
-def mansion(m, hid, name, x0, y0, z, style, rent, plan, grand=False, banker=None, floor_no=1):
+def mansion(m, hid, name, x0, y0, z, style, rent, plan, grand=False, banker=None, floor_no=1, town=1):
     """A gold mansion from PLANS[plan]: rooms on both storeys, one portal pad, one dummy; the grand one a banker's office."""
     P = PLANS[plan]
     w, h, side = P["w"], P["h"], P["door"]
     floor = "marble" if style == "white" else "wood"
     stairs = [(x0 + sx, y0 + sy) for sx, sy in P["stairs"]]
-    m.house_building(hid, name, x0, y0, w, h, z, town=1, rent=rent, door_side=side, style=style, floor=floor, storeys=2,
+    m.house_building(hid, name, x0, y0, w, h, z, town=town, rent=rent, door_side=side, style=style, floor=floor, storeys=2,
                      stair_spots=stairs)
     f = Fitter(m, hid, x0, y0, w, h, z, False)
     f.reserve_stairs(P["stairs"], z)

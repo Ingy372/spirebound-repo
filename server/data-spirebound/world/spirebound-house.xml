@@ -65,6 +65,15 @@
 	<house name="Ledge Row 3" houseid="203" entryx="2123" entryy="1257" entryz="7" rent="6900" townid="3" size="46" clientid="203" guildhall="false" beds="2" />
 	<house name="Rimside 2" houseid="204" entryx="2135" entryy="1269" entryz="7" rent="5000" townid="3" size="61" clientid="204" guildhall="false" beds="2" />
 	<house name="Rimside 3" houseid="205" entryx="2143" entryy="1259" entryz="7" rent="3200" townid="3" size="17" clientid="205" guildhall="false" beds="2" />
+	<house name="Tarnside Estate" houseid="220" entryx="2271" entryy="1176" entryz="7" rent="0" townid="3" size="431" clientid="220" guildhall="false" beds="2" />
+	<house name="Reedbank Estate" houseid="221" entryx="2265" entryy="1173" entryz="7" rent="0" townid="3" size="81" clientid="221" guildhall="false" beds="2" />
+	<house name="Chimefoot Estate" houseid="222" entryx="2213" entryy="1085" entryz="7" rent="0" townid="3" size="191" clientid="222" guildhall="false" beds="2" />
+	<house name="Mesashade Estate" houseid="223" entryx="2210" entryy="1085" entryz="7" rent="0" townid="3" size="91" clientid="223" guildhall="false" beds="2" />
+	<house name="Haybarn Estate" houseid="224" entryx="2088" entryy="1218" entryz="7" rent="0" townid="3" size="87" clientid="224" guildhall="false" beds="2" />
+	<house name="Larchgate Estate" houseid="225" entryx="2087" entryy="1232" entryz="7" rent="0" townid="3" size="218" clientid="225" guildhall="false" beds="2" />
+	<house name="Fleecegate Mansion" houseid="226" entryx="2210" entryy="1219" entryz="7" rent="58500" townid="3" size="192" clientid="226" guildhall="false" beds="2" />
+	<house name="Ramsfold Mansion" houseid="227" entryx="2209" entryy="1232" entryz="7" rent="97000" townid="3" size="197" clientid="227" guildhall="false" beds="2" />
+	<house name="Hornwater Manor" houseid="229" entryx="2035" entryy="1130" entryz="7" rent="0" townid="3" size="1302" clientid="229" guildhall="false" beds="2" />
 	<house name="Rootwell House 1" houseid="300" entryx="2517" entryy="1253" entryz="7" rent="6000" townid="4" size="43" clientid="300" guildhall="false" beds="2" />
 	<house name="Rootwell House 2" houseid="301" entryx="2541" entryy="1253" entryz="7" rent="6500" townid="4" size="43" clientid="301" guildhall="false" beds="2" />
 	<house name="Rootwell House 3" houseid="302" entryx="2565" entryy="1253" entryz="7" rent="7000" townid="4" size="43" clientid="302" guildhall="false" beds="2" />

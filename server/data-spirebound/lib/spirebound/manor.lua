@@ -11,8 +11,17 @@ SpireManor = {
 	FIXTURE_AID = 59900, -- the manor's own furniture (maps/manor.py): it can't be moved, taken or sold
 }
 
+-- Every floor has its Spire Manor (HL11: Floor 2's is Hornwater Manor): a house of the "manor" tier
 function SpireManor.is(house)
-	return house ~= nil and house:getName() == SpireManor.HOUSE
+	return house ~= nil and (house:getName() == SpireManor.HOUSE or (SpirePortals and SpirePortals.tierOf(house:getId()) == "manor"))
+end
+
+-- The named point of one manor: Floor 1's keep their old names (manor_portal_room), the others end in their house id
+function SpireManor.point(house, name)
+	if house and house:getName() ~= SpireManor.HOUSE then
+		return WorldPoints[name .. "_" .. house:getId()] or WorldPoints[name]
+	end
+	return WorldPoints[name]
 end
 
 -- Pure: how many mannequins a house holds
@@ -32,20 +41,42 @@ end
 -- hunting ground's gate do that job now (lib/spirebound/house_portals.lua).
 
 -- What the manor offers, for the !manor window and the shop page
-function SpireManor.lines()
-	return {
-		"SPIRE MANOR, Hearthgate. One account at a time. Sold only in the Spire Shop (" .. ((SpireShop.get and SpireShop.get("spire_manor") or {}).price or 5500) .. " coins); no rent.",
-		"",
-		"The house: four floors and nearly 900 tiles (an ordinary house has about 40).",
-		"  1  Great hall with a fountain, dining hall, steward's office",
-		"  2  Trophy and mannequin gallery, library, training hall",
-		"  3  Master suite, lounge, two guest rooms",
-		"  4  Roof garden with a fish pond, a telescope and the portal room (six portals)",
-		"     Below the house: the manor's own boss room",
-		"",
-		"Only at the manor:",
-		"- A private depot (two lockers) and mailbox in the steward's office.",
-		"- Steward Aldous: your bank, at home. Housekeeper Mirelle: sells supplies and buys loot at the town's prices.",
+function SpireManor.lines(house)
+	local name = house and house:getName() or SpireManor.HOUSE
+	local e = (SpireShop.houseEntry and SpireShop.houseEntry(name)) or (SpireShop.get and SpireShop.get("spire_manor")) or {}
+	local out
+	if name == "Hornwater Manor" then -- Floor 2's (HL11, maps/floor2_houses.py)
+		out = {
+			"HORNWATER MANOR, Floor 2's Spire Manor, on the Hornwater by Highrest. One account at a time. Sold only in the Spire Shop (" .. (e.price or 8500) .. " coins); no rent.",
+			"",
+			"The house: four floors and about 1,300 tiles (an ordinary house has about 40).",
+			"  1  Great hall with a fountain, kitchen and dining hall (a back door to the kitchen garden), steward's office, pantry",
+			"  2  Trophy and mannequin gallery, library, training hall",
+			"  3  Master suite, sitting room, day room and the guest wing (two guest rooms)",
+			"  4  Roof garden with a fish pond, a telescope and the portal room (six portals)",
+			"     Outside: a walled forecourt, the larger kitchen garden, a landing stage on the river; its own boss room",
+			"",
+			"Only at the manor:",
+			"- A private depot (two lockers) and mailbox in the steward's office.",
+			"- Steward Bramwell: your bank, at home. Housekeeper Tansy: sells supplies and buys loot at the town's prices.",
+		}
+	else
+		out = {
+			"SPIRE MANOR, Hearthgate. One account at a time. Sold only in the Spire Shop (" .. (e.price or 5500) .. " coins); no rent.",
+			"",
+			"The house: four floors and nearly 900 tiles (an ordinary house has about 40).",
+			"  1  Great hall with a fountain, dining hall, steward's office",
+			"  2  Trophy and mannequin gallery, library, training hall",
+			"  3  Master suite, lounge, two guest rooms",
+			"  4  Roof garden with a fish pond, a telescope and the portal room (six portals)",
+			"     Below the house: the manor's own boss room",
+			"",
+			"Only at the manor:",
+			"- A private depot (two lockers) and mailbox in the steward's office.",
+			"- Steward Aldous: your bank, at home. Housekeeper Mirelle: sells supplies and buys loot at the town's prices.",
+		}
+	end
+	for _, l in ipairs({
 		"- Three exercise dummies in the training hall (the same training as the town's).",
 		"- " .. SpireManor.MANNEQUINS .. " mannequins for your outfits (other houses: 3).",
 		"- A Fortune Hall license at no cost.",
@@ -53,10 +84,13 @@ function SpireManor.lines()
 		"- Six portals on the roof: point each where you stand with !portal set <1-6> (2 free moves each a season, then a",
 		"  rising fee). Up to 10 guests on your guest list may use them, to floors they have reached.",
 		"- !manor recall at any hunting ground's gate: 3 seconds standing still, out of a fight, and you are home.",
-		"- Your own boss room below the house: !summon <boss> in the manor, no sigil needed (one fight per boss lock).",
+		"- Your own boss room: !summon <boss> in the manor, no sigil needed (one fight per boss lock).",
 		"- The title \"" .. SpireManor.TITLE .. "\", yours for good.",
 		"",
 		"Everything a house can do works here too: !portal, !summon, !trophies, !pond, !mannequin, !openhouse, !house.",
 		"No experience, damage, defence or loot is sold with it.",
-	}
+	}) do
+		table.insert(out, l)
+	end
+	return out
 end

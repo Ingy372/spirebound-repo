@@ -1202,6 +1202,122 @@ HOUSING_CASES = [
 REVIEW_CASES += HOUSING_CASES
 
 
+# ---------------------------------------------------------------- HL11: Floor 2's houses (maps/floor2_houses.py), HB9's
+# sale 24 hours after a floor opens and HB10's checks, on real characters through real packets (!shop buy, !buyhouse,
+# !sellhouse, !portal, !manor recall, !summon). The cases share the test world, so each starts after the last ends.
+def _hl11_estate(lines):
+    hs, sale = _hs(lines, "house"), _hs(lines, "sale")
+    before, after = hs[0], hs[1]
+    return (before["owner"] == 0 and sale[0]["onsale"] == 0 and sale[1]["announced"] == 1 and sale[1]["opened"] == 1
+            and sale[1]["onsale"] == 1 and after["owner"] == 1 and after["mine"] == 1 and after["coins"] == 4500,
+            "a minute before the sale: Reedbank owner %s, on sale %s; after it: broadcasts announced %s opened %s, on sale %s; "
+            "bought: owner %s, account %s, coins %s (want 4500)" % (before["owner"], sale[0]["onsale"], sale[1]["announced"],
+                                                                   sale[1]["opened"], sale[1]["onsale"], after["owner"], after["mine"], after["coins"]))
+
+
+def _hl11_manor(lines):
+    h, p, sign = _hs(lines, "house")[0], _hs(lines, "portal")[0], _hs(lines, "sign")[0]
+    pad, recall, boss = _hs(lines, "where")[:3]
+    t = _point("temple_hearthgate")
+    good = (h["owner"] == 1 and h["coins"] == 500 and sign["named"] == 1 and p["set"] == 6 and p["count"] == 6
+            and (pad["x"], pad["y"]) == (t[0] + 7, t[1] + 3)
+            and (recall["x"], recall["y"], recall["z"]) == _point("manor_portal_room_229")
+            and (boss["x"], boss["y"], boss["z"]) == _point("manor_boss_entry_229"))
+    return (good, "Hornwater Manor owner %s, coins %s (want 500); gate sign names the keeper %s; %s of %s portals set; pad 6 -> (%s, %s); "
+            "recall -> (%s, %s, %s); summon -> (%s, %s, %s)" % (h["owner"], h["coins"], sign["named"], p["set"], p["count"], pad["x"], pad["y"],
+                                                                recall["x"], recall["y"], recall["z"], boss["x"], boss["y"], boss["z"]))
+
+
+def _hl11_move(lines):
+    will, will2, reed, hay = _hs(lines, "house")[:4]
+    return (will["owner"] == 1 and will["coins"] == 0 and will2["owner"] == 0 and reed["owner"] == 1 and reed["mine"] == 1
+            and reed["coins"] == 0 and hay["owner"] == 0,
+            "Willowmere bought (owner %s, coins %s); after Floor 2 opened: Willowmere owner %s, Reedbank owner %s account %s coins %s "
+            "(the free move); a second same-price estate: Haybarn owner %s (refused)" % (will["owner"], will["coins"], will2["owner"],
+                                                                                       reed["owner"], reed["mine"], reed["coins"], hay["owner"]))
+
+
+def _hl11_quiet(lines):
+    kept, freed, hay = _hs(lines, "house")[:3]
+    q = _hs(lines, "quiet")[0]
+    return (kept["owner"] == 1 and q["freed"] >= 1 and q["deed"] == "estate_garden" and freed["owner"] == 0 and hay["owner"] == 1
+            and hay["coins"] == 0,
+            "after !sellhouse: Mesashade owner %s (kept); 60 quiet days: freed %s, deed %s, Mesashade owner %s; the deed buys Haybarn: "
+            "owner %s, coins %s" % (kept["owner"], q["freed"], q["deed"], freed["owner"], hay["owner"], hay["coins"]))
+
+
+def _hl11_guest(lines):
+    ws = _hs(lines, "where")
+    refused, allowed = ws[0], ws[1]
+    t = _point("f2_temple")
+    return (refused["house"] == 30 and allowed["house"] == 0 and (allowed["x"], allowed["y"], allowed["z"]) == (t[0], t[1] + 2, t[2]),
+            "a guest who has not reached Floor 2: still in house %s; once reached: house %s at (%s, %s, %s)"
+            % (refused["house"], allowed["house"], allowed["x"], allowed["y"], allowed["z"]))
+
+
+def _hl11_opening(lines):
+    p = _hs(lines, "portal")[0]
+    return (p["paid"] == 2 and p["bank"] == 100000 - 550 - 1700 and p["opening"] == 2,
+            "a gold house's portal: paid moves %s, bank %s (want 97750: 550, then the floor's free move, then 1,700), "
+            "opening move used for Floor %s" % (p["paid"], p["bank"], p["opening"]))
+
+
+HL11_CASES = [
+    dict(name="HL11 a Floor 2 estate goes on sale 24 hours after the floor opens, and is bought", voc=4, level=30, stay=4, delay=0,
+         logins=[[(3, "say", "/hs resetall"), (1, "say", "/hs coins 6000"), (1, "say", "/hs shop on"), (1, "say", "/hs opentwo 86340"),
+                  (1, "say", "!shop buy estate_reedbank"), (1, "say", "/hs house 221"), (1, "say", "/hs sale"),
+                  (130, "say", "/hs sale"), (1, "say", "!shop buy estate_reedbank"), (1, "say", "/hs house 221"),
+                  (1, "say", "/hs shop off"), (1, "say", "/hs sealall")]],
+         check=_hl11_estate),
+    dict(name="HL11 Hornwater Manor: bought, six portals, a pad, the recall to its roof and its own boss room", voc=4, level=80, stay=3,
+         delay=175,
+         logins=[[(3, "say", "/hs resetall"), (1, "say", "/hs coins 9000"), (1, "say", "/hs shop on"), (1, "say", "/hs opentwo 90000"),
+                  (1, "say", "!shop buy spire_manor_2"), (1, "say", "/hs house 229"), (1, "say", "/hs sign manor_gate_sign_229")]
+                 + _sets(2, 7)
+                 + [(1, "say", "/hs portal 229"), (1, "say", "/hs nextto 229 6"), (1, "walk", "s"), (2, "say", "/hs where"),
+                    (1, "say", "/hs jumppt gate_boar_meadow 0 1"), (1, "say", "/hs peace"), (0.5, "say", "!manor recall"),
+                    (4.5, "say", "/hs where"), (1, "say", "/hs lock clear"), (1, "say", "/hs inside 229"), (1, "say", "!summon Gate Hound"),
+                    (2, "say", "/hs where"), (1, "say", "/hs shop off"), (1, "say", "/hs sealall")]],
+         check=_hl11_manor),
+    dict(name="HL11 Ramsfold, Floor 2's grand gold mansion, bought with !buyhouse at 1,450,000", voc=4, level=30, stay=2, delay=275,
+         logins=[[(3, "say", "/hs reset"), (1, "say", "/hs opentwo 90000"), (1, "say", "/hs gold 1500000"), (1, "say", "/hs facedoor 227"),
+                  (1, "say", "/hs buywhy"), (1, "say", "!buyhouse"), (2, "say", "/hs house 227"), (1, "say", "/hs sealall")]],
+         check=lambda lines: ((lambda h: (h["owner"] == 1 and h["bank"] == 50000,
+                                          "Ramsfold Mansion owner %s, bank %s (want 50000)" % (h["owner"], h["bank"])))(_hs(lines, "house")[0]))),
+    dict(name="HL11 HB9: an estate moves free to the same grade on a newly opened floor, once", voc=4, level=30, stay=2, delay=320,
+         logins=[[(3, "say", "/hs resetall"), (1, "say", "/hs sealall"), (1, "say", "/hs coins 1500"), (1, "say", "/hs shop on"),
+                  (1, "say", "!shop buy estate_willowmere"), (1, "say", "/hs house 38"), (1, "say", "/hs opentwo 90000"),
+                  (1, "say", "!shop buy estate_reedbank"), (1, "say", "/hs house 38"), (1, "say", "/hs house 221"),
+                  (1, "say", "!shop buy estate_haybarn"), (1, "say", "/hs house 224"), (1, "say", "/hs shop off"), (1, "say", "/hs sealall")]],
+         check=_hl11_move),
+    dict(name="HL11 HB10: !sellhouse refused for a paid house, the 60-day release with its deed, the deed spent", voc=4, level=30,
+         stay=2, delay=365, partner="HL11 a trade partner for !sellhouse",
+         logins=[[(3, "say", "/hs resetall"), (1, "say", "/hs coins 1500"), (1, "say", "/hs shop on"), (1, "say", "/hs opentwo 90000"),
+                  (1, "say", "!shop buy estate_mesashade"), (1, "say", "/hs inside 223"), (1, "say", "!sellhouse {partner}"),
+                  (1, "say", "/hs house 223"), (1, "say", "/hs quiet"), (1, "say", "/hs house 223"), (1, "say", "!shop buy estate_haybarn"),
+                  (1, "say", "/hs house 224"), (1, "say", "/hs reset"), (1, "say", "/hs shop off"), (1, "say", "/hs sealall")]],
+         check=_hl11_quiet),
+    dict(name="HL11 a trade partner for !sellhouse", voc=4, level=30, stay=2, delay=360,
+         logins=[[(2, "say", "/hs where")]], check=lambda lines: (True, "partner")),
+    dict(name="HL11 HB10: a portal guest is refused at a floor not reached, let through once reached", voc=4, level=30, stay=2,
+         delay=410, charname="Highrest Guest",
+         logins=[[(3, "say", "/hs reset"), (1, "say", "/hs opentwo 90000"), (1, "say", "/hs reachedset 1"), (1, "say", "/hs otherhigh 30"),
+                  (1, "say", "/hs inside 30"), (1, "say", "!portal 1"), (1, "say", "/hs where"), (1, "say", "/hs reachedset 2"),
+                  (1, "say", "!portal 1"), (2, "say", "/hs where"), (1, "say", "/hs sealall")]],
+         check=_hl11_guest),
+    dict(name="HL11 HB10: every portal gets one free move when a floor opens", voc=4, level=30, stay=2, delay=450,
+         logins=[[(3, "say", "/hs resetall"), (1, "say", "/hs sealall"), (1, "say", "/hs owngold 30"), (1, "say", "/hs gold 100000"),
+                  (1, "say", "/hs jumppt temple_hearthgate 2 3"), (1, "say", "!portal set 1"),
+                  (1, "say", "/hs jumppt temple_hearthgate 3 3"), (1, "say", "!portal set 1"), (1, "say", "/hs opentwo 90000"),
+                  (1, "say", "/hs jumppt temple_hearthgate 4 3"), (1, "say", "!portal set 1"),
+                  (1, "say", "/hs jumppt temple_hearthgate 5 3"), (1, "say", "!portal set 1"), (1, "say", "/hs portal 30"), (1, "say", "/hs sealall")]],
+         check=_hl11_opening),
+    dict(name="HL11 clean-up: every paid house free, Floor 2 sealed again on the test copy", voc=4, level=30, stay=2, delay=500,
+         logins=[[(2, "say", "/hs resetall"), (1, "say", "/hs sealall"), (1, "say", "/hs shop off")]], check=lambda lines: (True, "done")),
+]
+REVIEW_CASES += HL11_CASES
+
+
 # ---------------------------------------------------------------- Spire Manor's guest houses (housing design 9, HB11)
 # One character buys the manor and lets guest house 1; another rents it, pays, sets and uses its portal, and finds the
 # manor's own door shut to them (a real "use" of the door).
@@ -1678,7 +1794,7 @@ async def review_test(only=None):
     srv.poll_log()
     seen = {}
     for _t, line in srv.lines:
-        m = re.search(r"\[LOADTEST\] rv (\w+) (Loadbot \d+|Housing Guest|Housing Keeper)(.*)", line)
+        m = re.search(r"\[LOADTEST\] rv (\w+) (Loadbot \d+|Housing Guest|Housing Keeper|Highrest Guest)(.*)", line)
         if m:
             kv = {k: (int(v) if re.fullmatch(r"-?\d+", v) else v) for k, v in re.findall(r"(\w+)=(\S+)", m.group(3))}
             seen.setdefault(m.group(2), []).append((m.group(1), kv))

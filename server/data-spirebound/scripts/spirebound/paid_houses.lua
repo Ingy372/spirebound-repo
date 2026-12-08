@@ -75,7 +75,7 @@ function SpirePaid.held(accountId)
 	local name = SpirePaid.accountKv(accountId):get("house")
 	local rec = name and SpirePaid.record(name)
 	if rec and rec.account == accountId then
-		return { house = name, price = rec.listPrice or rec.price, grade = rec.grade }
+		return { house = name, price = rec.listPrice or rec.price, grade = rec.grade, floor = SpireShop.HOUSE_FLOOR[name] or 1 }
 	end
 	return nil
 end
@@ -84,11 +84,14 @@ end
 function SpirePaid.grant(player, house, entry, paid, how)
 	local acc = player:getAccountId()
 	local old = SpirePaid.held(acc)
-	if old and how == "tradeup" then
-		SpirePaid.release(old.house, "traded up")
+	if old and (how == "tradeup" or how == "move") then
+		SpirePaid.release(old.house, how == "move" and "moved to a new floor" or "traded up")
+	end
+	if how == "move" then -- HB9: the free same-price move is used for this floor's opening
+		SpirePaid.accountKv(acc):set("movedFor", (entry.floor or 1) .. ":" .. SpireSeason.current())
 	end
 	SpirePaid.registry():set(house:getName(), { account = acc, price = paid, listPrice = entry.price, grade = entry.grade,
-		boughtAt = os.time(), season = SpireSeason.current(), refundable = how ~= "deed" })
+		boughtAt = os.time(), season = SpireSeason.current(), refundable = how ~= "deed" and how ~= "move" })
 	local a = SpirePaid.accountKv(acc)
 	a:set("house", house:getName())
 	if how == "deed" then
@@ -96,7 +99,7 @@ function SpirePaid.grant(player, house, entry, paid, how)
 	end
 	house:setHouseOwner(player:getGuid())
 	SpirePaid.syncSubowners(house, acc)
-	if SpireManor.is(house) and SpireGuest then -- the manor's guest houses come with it, kept
+	if house:getName() == SpireManor.HOUSE and SpireGuest then -- Floor 1's manor: its guest houses come with it, kept
 		for n = 1, #SpireGuest.HOUSES do
 			local rec = SpireGuest.get(n)
 			rec.mode, rec.rent = "keep", nil
@@ -123,7 +126,7 @@ function SpirePaid.release(houseName, why)
 		h:setAccessList(SUBOWNER_LIST, "")
 		h:setAccessList(GUEST_LIST, "")
 		h:setHouseOwner(0)
-		if SpireManor.is(h) and SpireGuest then -- kept guest houses go with the manor; a tenant stays to the end of the let
+		if h:getName() == SpireManor.HOUSE and SpireGuest then -- kept guest houses go with the manor; a tenant stays to the end of the let
 			for n = 1, #SpireGuest.HOUSES do
 				if SpireGuest.get(n).mode == "keep" then
 					SpireGuest.applyKeep(n)
@@ -156,21 +159,68 @@ local function setSign(point, text)
 end
 
 function SpirePaid.refreshSigns()
-	local rows = {}
+	local byFloor = {}
 	for _, e in ipairs(SpireShop.catalog) do
 		if e.kind == "house" and e.grade ~= "manor" then
 			local h = findHouse(e.house)
 			local owner = h and h:getOwnerGuid() ~= 0 and nameOf(h:getOwnerGuid()) or nil
-			table.insert(rows, { house = e.house, owner = owner })
+			local f = e.floor or 1
+			byFloor[f] = byFloor[f] or {}
+			table.insert(byFloor[f], { house = e.house, owner = owner })
 		end
 	end
-	setSign(SpirePaid.PLAQUE_POINT, SpirePaid.plaqueText(rows))
+	for f, rows in pairs(byFloor) do -- Floor 1: the Manor Lane plaque; Floor 2 on: estates_plaque_<n>
+		setSign(f == 1 and SpirePaid.PLAQUE_POINT or ("estates_plaque_" .. f), SpirePaid.plaqueText(rows, SpirePaid.TOWNS[f]))
+	end
 	local m = findHouse("Spire Manor")
 	local keeper = m and m:getOwnerGuid() ~= 0 and nameOf(m:getOwnerGuid()) or nil
 	setSign("manor_gate_sign", keeper and ("Spire Manor. The home of " .. keeper .. ", Keeper of Spire Manor.")
 		or "Spire Manor. For sale in the Spire Shop (!shop). Say !tour at the door to look inside.")
-	return rows
+	for _, e in ipairs(SpireShop.catalog) do -- the other floors' manors: their own gate signs
+		local h = e.kind == "house" and e.grade == "manor" and e.house ~= SpireManor.HOUSE and findHouse(e.house)
+		if h then
+			local k = h:getOwnerGuid() ~= 0 and nameOf(h:getOwnerGuid()) or nil
+			setSign("manor_gate_sign_" .. h:getId(), k and (e.house .. ". The home of " .. k .. ", Keeper of Spire Manor.")
+				or (e.house .. ", Floor " .. (e.floor or 1) .. "'s Spire Manor. For sale in the Spire Shop (!shop). Say !tour at the door to look inside."))
+		end
+	end
+	return byFloor[1] or {}
 end
+
+-- HB9: each new floor's manor and estates go on sale 24 hours after the floor opens; two broadcasts per floor (the
+-- hour when it opens, then "on sale now"), each once. Checked every minute.
+function SpirePaid.saleTick(now)
+	local said = {}
+	for f = 2, Floors.LAUNCH_FLOORS do
+		local has = false
+		for _, e in ipairs(SpireShop.catalog) do
+			if e.kind == "house" and (e.floor or 1) == f then
+				has = true
+				break
+			end
+		end
+		local openedAt = Floors.isOpen(f) and Floors.get(f).openedAt or nil
+		if has and openedAt then
+			local store = kv.scoped(SpirePaid.SALE_STORE)
+			local text, rec = SpirePaid.saleNews(f, openedAt, now, store:get("floor-" .. f))
+			if text then
+				store:set("floor-" .. f, rec)
+				Game.broadcastMessage(text, MESSAGE_EVENT_ADVANCE)
+				logger.info("[Spirebound] paid houses: {}", text)
+				table.insert(said, text)
+			end
+		end
+	end
+	return said
+end
+
+local saleTick = GlobalEvent("SpirePaidSale")
+function saleTick.onThink(interval)
+	SpirePaid.saleTick(os.time())
+	return true
+end
+saleTick:interval(60 * 1000)
+saleTick:register()
 
 -- Login: restore after a season wipe, and share with the account's characters
 local login = CreatureEvent("SpirePaidLogin")

@@ -56,13 +56,13 @@ function summon.onSay(player, words, param)
 		return false
 	end
 	-- R16: a fight can't happen inside a safe house, so the circle opens onto a small private arena
-	local spot = own and WorldPoints.manor_boss_room or WorldPoints.summon_circle
-	local entry = own and WorldPoints.manor_boss_entry or WorldPoints.summon_circle_entry
+	local spot = own and SpireManor.point(house, "manor_boss_room") or WorldPoints.summon_circle
+	local entry = own and SpireManor.point(house, "manor_boss_entry") or WorldPoints.summon_circle_entry
 	if not spot or not entry then
 		player:sendCancelMessage("The Summoning Circle is not ready.")
 		return false
 	end
-	local busyKey = own and "manor" or "circle"
+	local busyKey = own and ("manor" .. house:getId()) or "circle"
 	SpireHouses.circleBusy = SpireHouses.circleBusy or {}
 	if type(SpireHouses.circleBusy) ~= "table" then
 		SpireHouses.circleBusy = {}
