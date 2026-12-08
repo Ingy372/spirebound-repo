@@ -90,6 +90,16 @@ class Canvas:
         for i, (x, y) in enumerate(seen):
             self.put(x, y, self.col(key, tones[min(len(tones) - 1, i * len(tones) // len(seen))]))
 
+    def crescent(self, cx, cy, r, key, bite=0.96, lift=0.42, squeeze=1.0):
+        """A crescent moon lying on its back (horns up): a disc of radius r with a smaller disc bitten out of its
+        top. squeeze narrows it sideways (the same moon seen partly from the side). Lit from the upper left."""
+        for y in range(int(cy - r) - 1, int(cy + r) + 2):
+            for x in range(int(cx - r) - 1, int(cx + r) + 2):
+                u, v = (x - cx) / squeeze, y - cy
+                if u * u + v * v <= r * r and u * u + (v + r * lift) ** 2 > (r * bite) ** 2:
+                    lit = (-u * 0.6 - v * 0.2) / r * 0.5 + 0.5
+                    self.put(x, y, self.col(key, 4 + round(3 * max(0.0, min(1.0, lit)))))
+
     def outline(self, keep_inside=None):
         """A dark outline on every empty pixel that touches the piece (4 neighbours)."""
         a = self.px[..., 3] > 0
