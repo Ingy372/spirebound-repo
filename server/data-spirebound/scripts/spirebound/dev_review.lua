@@ -48,6 +48,7 @@
 --   /rv hlcarry <item> <object>            HL5: beside the object, with the story item (coil, bell) on your own tile; the
 --                                          "use with" line goes into hl_<name>.txt (loadbot "usewithfile")
 --   /rv hlgoto <npc>                       HL5: stand within talking distance of that NPC (no gold)
+--   /rv hlcount <ids>                      HL5: how many of each item you carry, and your bank balance
 --   /rv hlskip <n>                         HL5: chapters 1 to n-1 of the Herd Road done, chapter n taken (one chapter alone)
 --   /rv hlkill                             HL5: hit every monster the burnt pack let out, next to you, as you
 --   /rv hlboss <name>                      HL5: beside the real Horn Brute or Crowned Aurochs; one killing hit as you
@@ -652,6 +653,12 @@ function rv.onSay(player, words, param)
 			player:setStorageValue(q.killStorage, i == want and 0 or -1)
 		end
 		logger.info("[LOADTEST] rv hlskip {} chapter={}", player:getName(), want)
+	elseif cmd == "hlcount" then -- HL5: how many of each item (by id) you carry, and your bank balance
+		local parts = {}
+		for id in rest:gmatch("%d+") do
+			table.insert(parts, "c" .. id .. "=" .. player:getItemCount(tonumber(id)))
+		end
+		logger.info("[LOADTEST] rv hlcount {} {} bank={}", player:getName(), table.concat(parts, " "), player:getBankBalance())
 	elseif cmd == "hlkill" then
 		local n = 0
 		for _, c in ipairs(Game.getSpectators(player:getPosition(), false, false, 4, 4, 4, 4)) do

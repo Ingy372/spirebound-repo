@@ -1443,14 +1443,30 @@ HL_ERRANDS = ([(3, "say", "/rv hlprep"), (2, "say", "/rv hlgoto Runewright Tesk"
               + _hl("Trader Gethin", "quest", "yes") + [(2, "say", "/rv hlspot hearth"), (6, "say", "/rv loot Dust Strider 30")]
               + _hl("Trader Gethin", "report")
               + _hl("Scout Lowen", "quest", "yes") + [(2, "say", "/rv hlspot hearth"), (2, "say", "/rv loot Herd Bull 3")]
+              + _hl("Scout Lowen", "report")
+              + _hl("Scout Lowen", "quest", "yes") + [(2, "say", "/rv hlspot hearth"), (5, "say", "/rv loot Ridge Cat 40"), (8, "say", "/rv hlstate")]   # (40 kills take 6 s)
+              + _hl("Scout Lowen", "report", "quest", "yes") + [(2, "say", "/rv hlspot hearth"), (2, "say", "/rv loot Stonehide Bull 5")]
               + _hl("Scout Lowen", "report") + [HL_STATE])
 
 
 def _check_errands(lines):
     last = _rv(lines, "hlstate")[-1]
-    want = ["h2_downs", "h2_class_ran", "h2_ridge", "h2_canyon", "h2_roost", "q2_1", "q2_2", "q2_3"]
+    want = ["h2_downs", "h2_class_ran", "h2_ridge", "h2_canyon", "h2_roost", "q2_1", "q2_2", "q2_3", "q2_horn1", "q2_horn2"]
     good = all(last.get(k) == 3 for k in want) and last["crystal"] == 1
     return good, " ".join("%s=%s" % (k, last.get(k)) for k in want) + "; Verdant Waycrystals bought: %s" % last["crystal"]
+
+
+# one thing bought from each Highrest shop that sells (Tesk's crystal is in the errands case, Rhosyn only buys: HL8),
+# and 100 gold paid into Banker Hollis's bank
+HL_SHOPS = [("Quartermaster Tavish", 266), ("Trader Gethin", 2920), ("Innkeeper Morwen", 3600), ("Smith Garrow", 3264),
+            ("Armourer Brisa", 3355), ("Ropemaker Iwan", 3003), ("Shepherdess Nessa", 3607)]
+
+
+def _check_shops(lines):
+    c = _rv(lines, "hlcount")[-1]
+    got = {n: c.get("c%d" % i, 0) for n, i in HL_SHOPS}
+    good = all(v >= 1 for v in got.values()) and c["bank"] >= 100
+    return good, "bought: " + ", ".join("%s %s" % (n, v) for n, v in got.items()) + "; bank %s" % c["bank"]
 
 
 def _class_errand(voc, monster, n):
@@ -1493,6 +1509,13 @@ HL5_CASES = [
                            (2, "usefile", "{hlfile}"), HL_STATE] + _hl("Elder Odila", "report") + [HL_STATE]],
          check=lambda lines: _check_bell_rest(_rv(lines, "hlstate")[-1])),
     _class_errand(1, "Dust Strider", 30), _class_errand(2, "Blight Wasp", 20), _class_errand(4, "Ridge Cat", 12),
+    dict(name="HL5 every Highrest shop sells, and the bank takes a deposit", voc=4, level=40, stay=3, delay=8,
+         logins=[[(3, "say", "/rv hlprep")]
+                 + [st for n, i in HL_SHOPS for st in [(2, "say", "/rv hlgoto " + n), (1, "say", "hi"), (2, "npc", "trade"),
+                                                      (2, "buy", "%d 1" % i), (1, "npc", "bye")]]
+                 + [(2, "say", "/rv hlgoto Banker Hollis"), (1, "say", "hi"), (2, "npc", "deposit 100"), (2, "npc", "yes"),
+                    (1, "npc", "bye"), (2, "say", "/rv hlcount " + " ".join(str(i) for _n, i in HL_SHOPS))]],
+         check=_check_shops),
     dict(name="HL5 every person in Highrest answers in their own voice", voc=1, level=40, stay=3, delay=4,
          logins=[[(3, "say", "/rv hlprep")] + [st for n in _people() for st in _hl(n, "climb", "highlands", "job")]],
          check=_check_people),
