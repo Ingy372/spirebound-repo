@@ -306,12 +306,19 @@ ROAMERS = {"goldback_toad": GOLDBACK_TOAD, "pale_stag": PALE_STAG, "paymaster": 
 # or dappled grey with flaxen manes; ours keep dark points, a dark upright brush mane, a dorsal stripe and a mealy
 # muzzle on every coat.
 def _pony(coat, belly, points, mane, stripe):
-    return {"body": ramp(*coat), "neck": ramp(*coat), "head": ramp(*coat), "ear": ramp(*coat), "tail_base": ramp(*mane),
-            "belly": ramp(*coat), "snout": ramp(*coat), "muzzle": ramp(*belly),     # pale only at the muzzle
-            "nose": ramp((6, 5, 5), (70, 60, 56), (26, 22, 20)), "eye": [[24, 18, 14]] * 8,
-            "leg_near": ramp(*points), "leg_far": ramp(*(tuple(int(c * 0.6) for c in a) for a in points)),
-            "paw_near": ramp((6, 5, 5), (62, 56, 52), (24, 22, 20)), "paw_far": ramp((4, 3, 3), (36, 32, 30), (14, 12, 11)),
-            "tail_tip": ramp(*mane), "mane": ramp(*mane), "stripe": ramp(*stripe), "rim": ramp(*stripe)}
+    lift = lambda tr, k: tuple(tuple(min(255, int(c * k)) for c in a) for a in tr)
+    return {"body": ramp(*coat), "neck": ramp(*coat), "head": ramp(*coat), "ear": ramp(*coat), "jaw": ramp(*lift(coat, 0.92)),
+            "muscle": ramp(*lift(coat, 1.06)),                       # shoulder and haunch: a touch lighter, so they read
+            "belly": ramp(*lift(coat, 0.82)),                        # the barrel's underside in shadow
+            "snout": ramp(*coat), "muzzle": ramp(*belly),             # pale only at the mealy muzzle
+            "nose": ramp((6, 5, 5), (70, 60, 56), (26, 22, 20)), "eye": ramp((4, 3, 3), (60, 44, 34), (20, 14, 10)),
+            "glint": [[250, 248, 240]] * 8,
+            # the upper leg is the coat a little darker, blending into the dark stocking; hooves darker still
+            "leg_near": ramp(*lift(coat, 0.86)), "leg_far": ramp(*lift(coat, 0.56)),
+            "sock_near": ramp(*points), "sock_far": ramp(*lift(points, 0.6)),
+            "paw_near": ramp((3, 3, 3), (52, 46, 42), (18, 16, 15)), "paw_far": ramp((2, 2, 2), (30, 27, 25), (10, 9, 8)),
+            "tail_base": ramp(*mane), "tail_tip": ramp(*mane), "mane": ramp(*mane), "stripe": ramp(*stripe),
+            "rim": ramp(*stripe), "line": ramp((6, 5, 5), (60, 50, 44)), "bar": ramp(*lift(points, 1.35))}
 
 
 MOUNTS = {

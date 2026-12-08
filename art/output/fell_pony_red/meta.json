@@ -19,7 +19,14 @@
   "mane",
   "stripe",
   "muzzle",
-  "rim"
+  "rim",
+  "muscle",
+  "sock_near",
+  "sock_far",
+  "glint",
+  "jaw",
+  "line",
+  "bar"
  ],
  "palette": "fell_pony_red",
  "walk_frames": 8,
@@ -31,7 +38,7 @@
  ],
  "supersample": 4,
  "view_tiles": 4.0,
- "y_stretch": 1.3727922061357853,
+ "y_stretch": 1.2071067811865475,
  "world_linear": [
   [
    1.0,
@@ -40,7 +47,7 @@
   ],
   [
    0.0,
-   1.3727922061357853,
+   1.2071067811865475,
    0.0
   ],
   [
@@ -54,18 +61,25 @@
   "weight": {
    "eye": 9.0,
    "nose": 3.0,
-   "tail_tip": 3.0,
-   "tail_base": 2.0,
+   "tail_tip": 2.4,
+   "tail_base": 2.4,
    "paw_near": 2.2,
    "paw_far": 1.6,
    "leg_near": 1.7,
    "leg_far": 1.2,
    "ear": 2.2,
    "snout": 1.3,
-   "mane": 2.4,
+   "mane": 2.6,
    "stripe": 3.0,
-   "muzzle": 1.8,
-   "rim": 4.0
+   "muzzle": 2.0,
+   "rim": 4.0,
+   "glint": 12.0,
+   "sock_near": 1.8,
+   "sock_far": 1.4,
+   "muscle": 1.1,
+   "jaw": 1.3,
+   "line": 3.0,
+   "bar": 3.0
   },
   "thin": {
    "eye": 2,
@@ -79,7 +93,12 @@
    "ear": 4,
    "mane": 2,
    "stripe": 2,
-   "rim": 2
+   "rim": 2,
+   "glint": 1,
+   "sock_near": 3,
+   "sock_far": 3,
+   "line": 2,
+   "bar": 2
   },
   "soft": [
    [
@@ -108,16 +127,31 @@
     "body",
     "belly",
     "neck",
-    "stripe"
+    "stripe",
+    "muscle"
    ],
    [
     "head",
+    "jaw",
     "muzzle",
     "eye",
-    "rim"
+    "rim",
+    "glint",
+    "line"
    ],
    [
     "mane"
+   ],
+   [
+    "leg_near",
+    "sock_near",
+    "paw_near",
+    "bar"
+   ],
+   [
+    "leg_far",
+    "sock_far",
+    "paw_far"
    ]
   ],
   "no_outline": [],
@@ -127,16 +161,16 @@
   ],
   "texture": {
    "body": [
-    0.35,
-    0.08
+    0.22,
+    0.05
    ],
    "belly": [
-    0.5,
-    0.1
+    0.2,
+    0.04
    ],
    "head": [
-    0.35,
-    0.08
+    0.2,
+    0.04
    ],
    "snout": [
     0.3,
@@ -151,19 +185,27 @@
     0.0
    ],
    "tail_base": [
-    0.5,
-    0.0
+    0.9,
+    0.25
    ],
    "neck": [
-    0.35,
-    0.08
+    0.22,
+    0.05
+   ],
+   "muscle": [
+    0.2,
+    0.04
+   ],
+   "jaw": [
+    0.2,
+    0.04
    ],
    "mane": [
     1.1,
     0.3
    ],
    "tail_tip": [
-    1.0,
+    0.9,
     0.25
    ]
   },
@@ -182,7 +224,8 @@
    "snout",
    "ear",
    "body",
-   "neck"
+   "neck",
+   "muscle"
   ]
  },
  "ref": "look_392.png",
