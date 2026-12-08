@@ -388,3 +388,22 @@ it lands; his heavier hits get 1 s. Jay has fought and approved that fight, so i
 | Raid size | **Five Pilots at most:** three test accounts, two online each, and the third account has one Pilot. A real raid of ten cannot be fielded without more test accounts |
 
 Ticked by the client this round: **HL4** (the party to the boss hall), **FW1** (the Flats by its own class, the Steppe by a lone climber in the third walk), **FW2** (every loop of the Gully alone). Still open: the Mesa (R13b, HL2), and both Floor 2 boss kills from full health by a real-sized party.
+
+## Round 6 (2026-12-08, live after the 12:23 restart with 49eca056), cut short by the usage limit
+
+**The re-walks on round 5's layout all died, so the FW1 and FW2 ticks (earned on round 4's layout) do not hold for it.**
+
+| Ground | Result on the new layout |
+|---|---|
+| Cutthroat Mesa (Ranger 52) | Died at (2219, 1026), the north-west bend, after 39 kills and 86 potions, with up to 7 on it. The sentry leash did not stop the pile-up there; still to find where they came from |
+| Blighthive Gully (Mystic 48) | Died at (2280, 1208), the east bay and east way round, after 11 kills, with up to 19 wasps in sight and never more than 3 next to it: the wasps still stack from range further in |
+| Strider Flats (Arcanist 40) | Died at (2217, 1283), the south-west scrape, after 19 kills in 2.5 minutes, drinking only 2 potions (round 4's layout: 130 kills, no death). Why it drank so few needs a look first |
+
+**Raid of ten: accounts made, fights not run.** Ten Pilots can now be online on live: `autopilot4` and `autopilot5`
+plus a second Pilot on `autopilot3` (Pilot Bulwark, Archer, Seer, Magus, Mender). They are made the way the other Pilot
+accounts were, with the same public local test password and e-mails no player can sign up with. The block lives in
+`server/sql/dev_accounts.sql` ("RAID PILOTS"), and `tools/raid_accounts.sh` loads only that block, which is safe on
+Jay's server. They are loaded on live. The helper that sets up and runs the raid is not in the repository yet. Neither
+boss fight was run, and whether the PC can run ten clients is untested. (The Horn Brute is designed for 3 to 5 players
+at about level 45, about 2.5 minutes by the model; the Aurochs for a raid of about ten at 55, 3.1 minutes.)
+

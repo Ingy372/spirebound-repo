@@ -96,3 +96,28 @@ VALUES
  ('Pilot Sage', 1, @pilot2, 2, 1, 150, 150, 100, 68, 76, 78, 58, 130, 70, 70, @town, '', 410, 1),
  ('Pilot Healer', 1, @pilot3, 2, 2, 150, 150, 100, 68, 76, 78, 58, 131, 70, 70, @town, '', 410, 1)
 ON DUPLICATE KEY UPDATE `account_id` = VALUES(`account_id`), `town_id` = @town, `posx` = 0, `posy` = 0, `posz` = 0;
+
+-- Raid Pilots (Floor 2 walk round 6, 2026-12-08): a floor boss is a raid of about ten (Jay, Q78), and the server lets 2
+-- characters per account be online, so ten Pilots need two more test accounts and a second Pilot on autopilot3. Same
+-- rules as the accounts above: the same public LOCAL test password, e-mails without a real domain, which the sign-up page
+-- never accepts. Level 2; the raid test sets their level and gear with /pilot.
+-- On a server that already holds real data (Jay's own), load only this block, never the whole file: the jay rows at the
+-- top reset his characters' positions. tools/raid_accounts.sh does exactly that.
+-- RAID PILOTS BEGIN
+SET @town = 1;
+INSERT INTO `accounts` (`name`, `email`, `password`, `type`, `creation`)
+VALUES ('autopilot4', 'autopilot4@localhost', '581b7c21c14889b414d7c1cb77e8deb69f7292b6', 1, UNIX_TIMESTAMP()),
+       ('autopilot5', 'autopilot5@localhost', '581b7c21c14889b414d7c1cb77e8deb69f7292b6', 1, UNIX_TIMESTAMP())
+ON DUPLICATE KEY UPDATE `password` = VALUES(`password`), `type` = 1;
+SET @pilot3 = (SELECT `id` FROM `accounts` WHERE `name` = 'autopilot3');
+SET @pilot4 = (SELECT `id` FROM `accounts` WHERE `name` = 'autopilot4');
+SET @pilot5 = (SELECT `id` FROM `accounts` WHERE `name` = 'autopilot5');
+INSERT INTO `players` (`name`, `group_id`, `account_id`, `level`, `vocation`, `health`, `healthmax`, `experience`, `lookbody`, `lookfeet`, `lookhead`, `looklegs`, `looktype`, `mana`, `manamax`, `town_id`, `conditions`, `cap`, `sex`)
+VALUES
+ ('Pilot Bulwark', 1, @pilot3, 2, 4, 165, 165, 100, 68, 76, 78, 58, 128, 60, 60, @town, '', 425, 1),
+ ('Pilot Archer', 1, @pilot4, 2, 3, 160, 160, 100, 68, 76, 78, 58, 129, 70, 70, @town, '', 420, 1),
+ ('Pilot Seer', 1, @pilot4, 2, 2, 150, 150, 100, 68, 76, 78, 58, 131, 70, 70, @town, '', 410, 1),
+ ('Pilot Magus', 1, @pilot5, 2, 1, 150, 150, 100, 68, 76, 78, 58, 130, 70, 70, @town, '', 410, 1),
+ ('Pilot Mender', 1, @pilot5, 2, 2, 150, 150, 100, 68, 76, 78, 58, 131, 70, 70, @town, '', 410, 1)
+ON DUPLICATE KEY UPDATE `account_id` = VALUES(`account_id`), `town_id` = @town, `posx` = 0, `posy` = 0, `posz` = 0;
+-- RAID PILOTS END
