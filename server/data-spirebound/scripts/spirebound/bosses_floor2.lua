@@ -100,14 +100,20 @@ function F2.wideLane(from, to, len, isOpen)
 	return all, middle
 end
 
--- Pure: the 3 x 3 square round each position, all in one list. Where two squares overlap the tile is listed twice, so
--- SpireBoss.markTiles hits a climber standing there twice: the reason to spread out.
+-- Pure: the 3 x 3 square round each position, each tile once. Round 7 (2026-12-08): until now a tile where two squares
+-- overlapped was listed twice and hit twice, and a level 45 Healer (about 365 health) died to two stamp hits (149 and
+-- 156) in one warning; two hits of up to 220 could kill one from full. Standing together still costs: the squares
+-- join into one wider patch that is harder to step out of.
 function F2.stampTiles(positions)
-	local t = {}
+	local t, seen = {}, {}
 	for _, c in ipairs(positions) do
 		for dx = -1, 1 do
 			for dy = -1, 1 do
-				table.insert(t, Position(c.x + dx, c.y + dy, c.z))
+				local k = (c.x + dx) .. ":" .. (c.y + dy) .. ":" .. c.z
+				if not seen[k] then
+					seen[k] = true
+					table.insert(t, Position(c.x + dx, c.y + dy, c.z))
+				end
 			end
 		end
 	end

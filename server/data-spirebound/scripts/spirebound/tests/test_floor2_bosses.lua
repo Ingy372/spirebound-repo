@@ -82,7 +82,8 @@ SpireTest.add("floor 2 bosses: lanes, squares, rings and stampede bands", functi
 	for _, p in ipairs(sq) do
 		if p.x == 100 and p.y == 100 then under = under + 1 end
 	end
-	SpireTest.eq(under, 2, "standing together means two hits")
+	SpireTest.eq(under, 1, "one stamp hits a climber once, even where two squares overlap (round 7)")
+	SpireTest.eq(#sq, 12, "two squares side by side make one patch of 12 tiles")
 	SpireTest.eq(#F2.ring(o, 1), 8, "first quake ring")
 	SpireTest.eq(#F2.ring(o, 4), 32, "fourth quake ring")
 	for roll = 0, 3 do
