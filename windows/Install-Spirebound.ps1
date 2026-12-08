@@ -164,6 +164,8 @@ Expand-Archive -Path $otcExeZip -DestinationPath $Cli -Force
 Remove-Item -Recurse -Force $tmp
 # Spirebound client modules (floor indicator, sword-skill bar, cursors) arrive in roadmap task 1.20
 if (Test-Path (Join-Path $Root "client\modules")) { Copy-Item -Recurse -Force (Join-Path $Root "client\modules\*") (Join-Path $Cli "modules") }
+# the login screen's moving picture: its frames are made here from the small video kept in git (about 200 MB, too big to keep)
+try { & python (Join-Path $Root "tools\make_login_loop.py") --install | Out-Null } catch { Write-Host "Login screen frames were not made: $_" }
 
 # Built-in bot (vBot): report cavebot use to the server, remove the external bot server and the floor spy, keep one config
 $botCfg = Join-Path $Cli "mods\game_bot\default_configs"
