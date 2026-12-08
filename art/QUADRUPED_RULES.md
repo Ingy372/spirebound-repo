@@ -62,6 +62,7 @@ which adds the grass-contrast rule and the body-plan settings for the checker.
 | Burrow Mole | mouse-grey (Tibia: near-black) | ivory spade-claws, pink snout | hunched digger |
 | Stonehorn Ram | russet fleece, charcoal face (Tibia sheep: white) | pale stone curled horns | ready to butt |
 | Horn Brute (F2 boss) | dusty blue-slate, rust mane (Tibia water buffalo: warm grey-brown) | one great ivory horn, a snapped stump, a cracked bone brow plate | always about to charge |
+| Crowned Aurochs (F2 floor boss) | ox-blood black, cream spine stripe and muzzle ring (Tibia water buffalo: warm grey-brown) | a crown of seven amber horn tines between ivory lyre horns, one tine cracked | a king: head carried level and high |
 
 ## Lessons from the rollout
 
@@ -117,6 +118,9 @@ which adds the grass-contrast rule and the body-plan settings for the checker.
     nothing else in it wobbles.
   - **Measure it:** the warm colour was 22-29% of the sprite (from the north to the south view); the face, eyes and
     horn roots stay clear facing south.
+- **A crown or second signature needs its own value (Crowned Aurochs, 2026-12-08).** Ivory tines vanished into the ivory
+  horns and dark tines into the dark coat; a middle value in a different hue (honey-amber) reads from all four sides.
+  Also: a crown on a head carried below the hump is hidden facing south; carry the head up to show it.
 - **A gallop is a leg timing, not new code.** `quadruped.spec(phase={...})` sets each foot's moment in the cycle; the
   Horn Brute uses front feet 0.00/0.14 and hind feet 0.50/0.64. With far legs two ramps darker than near legs, the gaps
   between them read as a charge, not a slide.

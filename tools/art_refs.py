@@ -154,6 +154,7 @@ LOOKALIKES = {
     "pale_stag": [(31, "Deer")],
     # Floor 2's first mount: the closest Tibia mounts, for size and walk only (mounts design section 8)
     "fell_pony": [(392, "War Horse"), (387, "Donkey"), (435, "Horse")],
+    "crowned_aurochs": [(523, "Water Buffalo"), (199, "Mammoth"), (55, "Behemoth"), (25, "Minotaur")],
     "paymaster": [(129, "Hunter (outfit)"), (128, "Citizen (outfit)")],
     # RV5 labyrinth guard (2026-11-27)
     "stairwarden": [(298, "Skeleton Warrior"), (131, "Knight (outfit)")],

@@ -168,7 +168,29 @@ HORN_BRUTE = {
     "scar": ramp((96, 100, 116), (226, 228, 236), (164, 170, 186)),    # old pale scars on the slate
 }
 
-BOSSES = {"gate_hound": GATE_HOUND, "horn_brute": HORN_BRUTE, "axe_lord": AXE_LORD, "axe_lord_blade": AXE_LORD_BLADE, "old_tusk": OLD_TUSK,
+# The Crowned Aurochs (Floor 2's floor boss, HL9): near-black with an ox-blood red sheen (the real aurochs bull), a cream
+# spine stripe and muzzle ring, ivory lyre horns, a crown of old bone with pale tips and a dark bronze band, amber eyes.
+AUROCHS_COAT = ((12, 5, 5), (156, 78, 62), (56, 22, 18))
+CROWNED_AUROCHS = {
+    "body": ramp(*AUROCHS_COAT), "tail_base": ramp(*AUROCHS_COAT), "ear": ramp(*AUROCHS_COAT),
+    "head": ramp((14, 6, 6), (166, 88, 70), (62, 26, 21)), "hump": ramp((18, 8, 7), (176, 96, 74), (70, 30, 24)),
+    "belly": ramp((6, 3, 3), (96, 48, 40), (32, 13, 11)), "snout": ramp((14, 7, 6), (140, 80, 66), (52, 24, 20)),
+    "nose": ramp((5, 4, 4), (60, 50, 46), (22, 18, 16)), "eye": [[255, 188, 70]],
+    "leg_near": ramp((8, 4, 4), (112, 56, 46), (38, 16, 14)), "leg_far": ramp((4, 2, 2), (58, 28, 24), (20, 9, 8)),
+    "paw_near": ramp((3, 3, 3), (44, 40, 38), (14, 12, 12)), "paw_far": ramp((2, 2, 2), (26, 24, 22), (9, 8, 8)),
+    "tail_tip": ramp((6, 3, 3), (90, 46, 38), (30, 13, 11)), "curl": ramp((6, 3, 3), (110, 56, 44), (34, 15, 12)),
+    "muzzle": ramp((90, 78, 60), (240, 228, 202), (190, 174, 146)),     # the pale ring round the muzzle
+    "stripe": ramp((100, 84, 58), (246, 232, 196), (200, 178, 136)),    # the cream spine stripe
+    "horn": ramp((80, 66, 46), (252, 244, 222), (208, 192, 154)),       # ivory lyre horns
+    "ring": ramp((40, 30, 22), (124, 100, 74), (76, 60, 44)),
+    "crown": ramp((70, 38, 10), (252, 206, 120), (192, 128, 48)),      # honey-amber horn: apart from the ivory horns AND the dark coat
+    "tip": ramp((140, 130, 110), (255, 252, 238), (232, 224, 204)),
+    "band": ramp((36, 22, 10), (204, 152, 82), (122, 82, 36)),          # dark bronze
+    "crack": ramp((16, 12, 10), (70, 58, 46)), "line": ramp((4, 4, 4), (40, 34, 30)),
+    "scar": ramp((70, 60, 52), (196, 182, 166), (132, 120, 106)),
+}
+
+BOSSES = {"gate_hound": GATE_HOUND, "horn_brute": HORN_BRUTE, "crowned_aurochs": CROWNED_AUROCHS, "axe_lord": AXE_LORD, "axe_lord_blade": AXE_LORD_BLADE, "old_tusk": OLD_TUSK,
           "hollowfang": HOLLOWFANG, "briar_mother": BRIAR_MOTHER, "underkeeper": UNDERKEEPER,
           "vault_wraith": {
               # a spectral violet shroud (Tibia's ghost is white), a dark hood, amber eyes, bound to an iron strongbox

@@ -1,0 +1,776 @@
+{
+ "sprite": "crowned_aurochs",
+ "next_id": 23,
+ "extra": [],
+ "edits": [
+  {
+   "id": 1,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "N_0"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 44,
+     "y": 17,
+     "c": "horn:0"
+    },
+    {
+     "op": "set",
+     "x": 45,
+     "y": 17,
+     "c": "head:0"
+    },
+    {
+     "op": "set",
+     "x": 32,
+     "y": 20,
+     "c": "hump:6"
+    }
+   ],
+   "under": {
+    "N_0": {
+     "dx": 31,
+     "dy": 16,
+     "w": 16,
+     "h": 6,
+     "rows": [
+      "c98b3a 1e1411 582c23 1e0d0b 43211a 1e0d0b 2d1511 1e0d0b 0e0606 0e0606 1e1411 1e1411 50422e 1e1411 1e1411 -",
+      "1e1411 1e1411 2d1511 2d1511 2d1511 2d1511 2d1511 1e0d0b 160a08 0e0606 1e1411 190a09 1e1411 0e0606 0c0505 -",
+      "50422e 1e1411 6e382c 2d1511 2d1511 160a08 1e0d0b 1e0d0b 160a08 0e0606 1e1411 301511 190a09 1e1411 461e18 1e1411",
+      "1e1411 1e1411 1e1411 2d1511 2d1511 1e0d0b cfba91 1e0d0b 1e0d0b 0e0606 301511 301511 210e0c 190a09 1e1411 0c0505",
+      "1e1411 321410 55271f 733a2d 733a2d 733a2d dcc9a2 9d8a67 733a2d 3f1b16 3f1b16 301511 210e0c 210e0c 190a09 1e1411",
+      "1e1411 924d3c 924d3c 924d3c 733a2d 733a2d dcc9a2 baa57d 3f1b16 3f1b16 3f1b16 3f1b16 301511 301511 210e0c 0c0505"
+     ]
+    }
+   }
+  },
+  {
+   "id": 2,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "N_1"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 44,
+     "y": 16,
+     "c": "horn:0"
+    }
+   ],
+   "under": {
+    "N_1": {
+     "dx": 43,
+     "dy": 15,
+     "w": 3,
+     "h": 3,
+     "rows": [
+      "50422e 1e1411 1e1411",
+      "1e1411 0e0606 1e1411",
+      "190a09 1e1411 250f0c"
+     ]
+    }
+   }
+  },
+  {
+   "id": 3,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "N_2"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 45,
+     "y": 17,
+     "c": "ear:3"
+    }
+   ],
+   "under": {
+    "N_2": {
+     "dx": 44,
+     "dy": 16,
+     "w": 3,
+     "h": 3,
+     "rows": [
+      "1e1411 1e1411 -",
+      "1e1411 0c0505 -",
+      "1e1411 321410 1e1411"
+     ]
+    }
+   }
+  },
+  {
+   "id": 4,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "N_5"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 44,
+     "y": 16,
+     "c": "horn:0"
+    }
+   ],
+   "under": {
+    "N_5": {
+     "dx": 43,
+     "dy": 15,
+     "w": 3,
+     "h": 3,
+     "rows": [
+      "50422e 1e1411 1e1411",
+      "1e1411 0e0606 1e1411",
+      "190a09 1e1411 250f0c"
+     ]
+    }
+   }
+  },
+  {
+   "id": 5,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "N_6"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 45,
+     "y": 17,
+     "c": "ear:3"
+    },
+    {
+     "op": "set",
+     "x": 46,
+     "y": 48,
+     "c": "tail_tip:0"
+    }
+   ],
+   "under": {
+    "N_6": {
+     "dx": 44,
+     "dy": 16,
+     "w": 4,
+     "h": 34,
+     "rows": [
+      "1e1411 1e1411 - -",
+      "1e1411 0c0505 - -",
+      "1e1411 321410 1e1411 1e1411",
+      "190a09 1e1411 0c0505 1e1411",
+      "210e0c 210e0c 1e1411 1e1411",
+      "301511 210e0c 190a09 1e1411",
+      "301511 120807 210e0c 0c0505",
+      "301511 120807 210e0c 120807",
+      "301511 210e0c 120807 120807",
+      "301511 210e0c 210e0c 120807",
+      "3f1b16 210e0c 210e0c 120807",
+      "301511 210e0c 120807 120807",
+      "301511 210e0c 120807 120807",
+      "210e0c 120807 120807 120807",
+      "210e0c 120807 120807 120807",
+      "120807 120807 120807 120807",
+      "120807 120807 190a09 190a09",
+      "321410 321410 250f0c 190a09",
+      "461e18 321410 250f0c 190a09",
+      "461e18 321410 250f0c 190a09",
+      "321410 321410 321410 190a09",
+      "321410 321410 250f0c 190a09",
+      "321410 250f0c 250f0c 250f0c",
+      "321410 250f0c 190a09 190a09",
+      "321410 321410 190a09 190a09",
+      "461e18 190a09 190a09 190a09",
+      "461e18 190a09 190a09 0c0505",
+      "461e18 250f0c 0c0505 0c0505",
+      "321410 250f0c 0c0505 1e1411",
+      "1e1411 250f0c 0c0505 0c0505",
+      "1e1411 250f0c 190a09 0c0505",
+      "1e1411 250f0c 190a09 0c0505",
+      "1e1411 1e1411 0d0605 060303",
+      "080404 080404 1e1411 060303"
+     ]
+    }
+   }
+  },
+  {
+   "id": 6,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "N_8"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 46,
+     "y": 48,
+     "c": "tail_tip:0"
+    }
+   ],
+   "under": {
+    "N_8": {
+     "dx": 45,
+     "dy": 47,
+     "w": 3,
+     "h": 3,
+     "rows": [
+      "250f0c 190a09 0c0505",
+      "1e1411 0d0605 060303",
+      "- 1e1411 060303"
+     ]
+    }
+   }
+  },
+  {
+   "id": 7,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "E_2"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 38,
+     "y": 27,
+     "c": "curl:3"
+    },
+    {
+     "op": "set",
+     "x": 17,
+     "y": 40,
+     "c": "body:4"
+    }
+   ],
+   "under": {
+    "E_2": {
+     "dx": 16,
+     "dy": 26,
+     "w": 24,
+     "h": 16,
+     "rows": [
+      "- - - - 1e1411 733a2d 733a2d 733a2d cfba91 dcc9a2 dcc9a2 dcc9a2 cfba91 baa57d 1e0d0b 1e0d0b 2d1511 2d1511 1e0d0b 0e0606 1e1411 1e0d0b 1e0d0b 1e0d0b",
+      "- - - 1e1411 733a2d 733a2d 924d3c 924d3c baa57d baa57d baa57d cfba91 cfba91 1e0d0b 1e0d0b 0e0606 1e1411 2d1511 1e0d0b 0e0606 1e1411 1e1411 060303 1e1411",
+      "- - - 1e1411 733a2d 924d3c 924d3c b0604a b0604a b0604a 733a2d 733a2d 924d3c 1e0d0b 1e0d0b 0e0606 3f1b16 1e1411 1e1411 1e1411 461e18 250f0c 1e1411 6b352a",
+      "- - 0c0505 3f1b16 733a2d 733a2d 924d3c b0604a 924d3c 733a2d 733a2d 733a2d 733a2d 1e0d0b 1e0d0b 1e0d0b 3f1b16 3f1b16 632e25 632e25 461e18 250f0c 1e1411 4d231c",
+      "- 0c0505 461e18 3f1b16 733a2d 733a2d b0604a 733a2d 924d3c 924d3c 733a2d 733a2d 55271f 55271f 6e382c 3f1b16 3f1b16 3f1b16 3f1b16 461e18 461e18 250f0c 321410 1e1411",
+      "0c0505 461e18 7f3e31 7f3e31 733a2d 733a2d b0604a 733a2d 733a2d 733a2d 733a2d 733a2d 55271f 55271f 3f1b16 55271f 3f1b16 3f1b16 3f1b16 461e18 461e18 321410 250f0c 1e1411",
+      "321410 9c4e3e 7f3e31 7f3e31 3f1b16 733a2d b0604a 733a2d 924d3c 924d3c 924d3c 924d3c 924d3c 3f1b16 3f1b16 55271f 3f1b16 301511 301511 461e18 321410 321410 321410 250f0c",
+      "632e25 632e25 7f3e31 7f3e31 3f1b16 301511 55271f 733a2d 733a2d 55271f 3f1b16 3f1b16 924d3c 55271f 55271f 55271f 3f1b16 301511 301511 461e18 321410 321410 321410 321410",
+      "632e25 7f3e31 7f3e31 7f3e31 632e25 301511 55271f 733a2d 55271f 55271f 3f1b16 3f1b16 55271f 55271f 55271f 301511 3f1b16 301511 210e0c 461e18 461e18 321410 250f0c 250f0c",
+      "632e25 7f3e31 632e25 632e25 632e25 632e25 3f1b16 3f1b16 3f1b16 55271f 3f1b16 55271f 55271f 55271f 301511 301511 301511 210e0c 210e0c 461e18 461e18 321410 250f0c 250f0c",
+      "632e25 632e25 632e25 632e25 632e25 461e18 632e25 3f1b16 3f1b16 3f1b16 3f1b16 301511 301511 301511 301511 210e0c 210e0c 210e0c 321410 321410 321410 250f0c 250f0c 250f0c",
+      "321410 632e25 461e18 632e25 321410 461e18 321410 120807 210e0c 210e0c 210e0c 210e0c 210e0c 210e0c 120807 210e0c 120807 120807 321410 321410 321410 250f0c 250f0c 250f0c",
+      "1e1411 461e18 461e18 461e18 321410 461e18 321410 321410 321410 120807 120807 120807 120807 120807 120807 120807 120807 250f0c 321410 321410 321410 250f0c 250f0c 190a09",
+      "1e1411 461e18 461e18 321410 321410 461e18 321410 321410 250f0c 250f0c 190a09 190a09 250f0c 120807 120807 250f0c 250f0c 250f0c 250f0c 321410 250f0c 250f0c 250f0c 190a09",
+      "1e1411 060303 250f0c 321410 250f0c 250f0c 321410 321410 250f0c 190a09 190a09 190a09 250f0c 250f0c 250f0c 190a09 190a09 250f0c 250f0c 584d43 190a09 190a09 190a09 190a09",
+      "- 1e1411 190a09 190a09 250f0c 250f0c 250f0c 321410 250f0c 190a09 0c0505 0c0505 190a09 190a09 190a09 190a09 190a09 190a09 190a09 584d43 584d43 584d43 584d43 190a09"
+     ]
+    }
+   }
+  },
+  {
+   "id": 8,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "E_4"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 17,
+     "y": 40,
+     "c": "body:4"
+    }
+   ],
+   "under": {
+    "E_4": {
+     "dx": 16,
+     "dy": 39,
+     "w": 3,
+     "h": 3,
+     "rows": [
+      "1e1411 461e18 461e18",
+      "1e1411 060303 250f0c",
+      "- 1e1411 190a09"
+     ]
+    }
+   }
+  },
+  {
+   "id": 9,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "E_6"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 38,
+     "y": 27,
+     "c": "curl:3"
+    }
+   ],
+   "under": {
+    "E_6": {
+     "dx": 37,
+     "dy": 26,
+     "w": 3,
+     "h": 3,
+     "rows": [
+      "1e0d0b 1e0d0b 1e0d0b",
+      "1e1411 060303 1e1411",
+      "250f0c 1e1411 6b352a"
+     ]
+    }
+   }
+  },
+  {
+   "id": 10,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "S_1"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 33,
+     "y": 23,
+     "c": "curl:2"
+    }
+   ],
+   "under": {
+    "S_1": {
+     "dx": 32,
+     "dy": 22,
+     "w": 3,
+     "h": 3,
+     "rows": [
+      "733a2d 1e1411 1e1411",
+      "1e1411 0e0606 160a08",
+      "1e0d0b 1e0d0b 160a08"
+     ]
+    }
+   }
+  },
+  {
+   "id": 11,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "S_2"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 34,
+     "y": 23,
+     "c": "curl:3"
+    }
+   ],
+   "under": {
+    "S_2": {
+     "dx": 33,
+     "dy": 22,
+     "w": 3,
+     "h": 3,
+     "rows": [
+      "733a2d 1e1411 1e1411",
+      "1e1411 0e0606 1e0d0b",
+      "1e0d0b 160a08 1e0d0b"
+     ]
+    }
+   }
+  },
+  {
+   "id": 12,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "S_3"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 40,
+     "y": 25,
+     "c": "curl:0"
+    }
+   ],
+   "under": {
+    "S_3": {
+     "dx": 39,
+     "dy": 24,
+     "w": 3,
+     "h": 3,
+     "rows": [
+      "060303 1e1411 3f1b16",
+      "1e0d0b 0e0606 1e1411",
+      "060303 060303 1e1411"
+     ]
+    }
+   }
+  },
+  {
+   "id": 13,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "S_4"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 39,
+     "y": 24,
+     "c": "curl:3"
+    }
+   ],
+   "under": {
+    "S_4": {
+     "dx": 38,
+     "dy": 23,
+     "w": 3,
+     "h": 3,
+     "rows": [
+      "1e1411 1e1411 55271f",
+      "1e0d0b 0e0606 1e1411",
+      "1e0d0b 1e0d0b 1e1411"
+     ]
+    }
+   }
+  },
+  {
+   "id": 14,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "S_5"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 33,
+     "y": 23,
+     "c": "curl:2"
+    }
+   ],
+   "under": {
+    "S_5": {
+     "dx": 32,
+     "dy": 22,
+     "w": 3,
+     "h": 3,
+     "rows": [
+      "733a2d 1e1411 1e1411",
+      "1e1411 0e0606 160a08",
+      "1e0d0b 1e0d0b 160a08"
+     ]
+    }
+   }
+  },
+  {
+   "id": 15,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "S_6"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 34,
+     "y": 23,
+     "c": "curl:3"
+    }
+   ],
+   "under": {
+    "S_6": {
+     "dx": 33,
+     "dy": 22,
+     "w": 3,
+     "h": 3,
+     "rows": [
+      "733a2d 1e1411 1e1411",
+      "1e1411 0e0606 1e0d0b",
+      "1e0d0b 160a08 1e0d0b"
+     ]
+    }
+   }
+  },
+  {
+   "id": 16,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "S_7"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 40,
+     "y": 25,
+     "c": "curl:0"
+    }
+   ],
+   "under": {
+    "S_7": {
+     "dx": 39,
+     "dy": 24,
+     "w": 3,
+     "h": 3,
+     "rows": [
+      "060303 1e1411 3f1b16",
+      "1e0d0b 0e0606 1e1411",
+      "060303 060303 1e1411"
+     ]
+    }
+   }
+  },
+  {
+   "id": 17,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "S_8"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 39,
+     "y": 24,
+     "c": "curl:3"
+    }
+   ],
+   "under": {
+    "S_8": {
+     "dx": 38,
+     "dy": 23,
+     "w": 3,
+     "h": 3,
+     "rows": [
+      "1e1411 1e1411 55271f",
+      "1e0d0b 0e0606 1e1411",
+      "1e0d0b 1e0d0b 1e1411"
+     ]
+    }
+   }
+  },
+  {
+   "id": 18,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "W_2"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 25,
+     "y": 26,
+     "c": "curl:0"
+    },
+    {
+     "op": "set",
+     "x": 56,
+     "y": 42,
+     "c": "tail_base:1"
+    }
+   ],
+   "under": {
+    "W_2": {
+     "dx": 24,
+     "dy": 25,
+     "w": 34,
+     "h": 19,
+     "rows": [
+      "060303 060303 1e0d0b 160a08 0e0606 2d1511 2d1511 160a08 733a2d baa57d cfba91 9d8a67 55271f 55271f 301511 301511 210e0c 1e1411 - - - - - - - - - - - - - - - -",
+      "1e1411 0e0606 43211a 43211a 1e0d0b 060303 43211a e9d9b3 e9d9b3 e9d9b3 e9d9b3 816f50 816f50 55271f 301511 3f1b16 210e0c 210e0c 1e1411 - - - - - - - - - - - - - - -",
+      "1e1411 1e1411 43211a 43211a 160a08 060303 1e1411 e9d9b3 e9d9b3 cfba91 9d8a67 816f50 816f50 55271f 3f1b16 3f1b16 301511 210e0c 210e0c 1e1411 - - - - - - - - - - - - - -",
+      "632e25 1e1411 160a08 1e0d0b 0e0606 0e0606 1e1411 b0604a 924d3c 924d3c 733a2d 733a2d 733a2d 55271f 3f1b16 301511 301511 210e0c 210e0c 120807 1e1411 0c0505 1e1411 - - - - - - - - - - -",
+      "7f3e31 7f3e31 1e1411 060303 060303 1e1411 b0604a b0604a 733a2d 733a2d 733a2d 733a2d 55271f 55271f 3f1b16 3f1b16 3f1b16 210e0c 210e0c 120807 120807 321410 190a09 1e1411 1e1411 - - - - - - - - -",
+      "7f3e31 7f3e31 632e25 1e1411 1e1411 924d3c 924d3c b0604a 733a2d 733a2d 733a2d 55271f 3f1b16 3f1b16 301511 301511 301511 210e0c 210e0c 210e0c 120807 321410 250f0c 250f0c 190a09 1e1411 1e1411 - - - - - - -",
+      "7f3e31 632e25 632e25 632e25 924d3c 924d3c 924d3c 924d3c b0604a 55271f 55271f 55271f 55271f 55271f 301511 301511 301511 301511 210e0c 210e0c 120807 461e18 461e18 250f0c 190a09 190a09 190a09 1e1411 - - - - - -",
+      "632e25 7f3e31 7f3e31 632e25 733a2d 55271f 924d3c b0604a b0604a 733a2d 733a2d 733a2d 55271f 3f1b16 3f1b16 301511 301511 301511 210e0c 120807 120807 461e18 461e18 461e18 190a09 190a09 0c0505 0c0505 1e1411 - - - - -",
+      "632e25 461e18 7f3e31 632e25 55271f 55271f 733a2d 733a2d 733a2d 55271f 55271f 55271f 55271f 3f1b16 3f1b16 3f1b16 301511 210e0c 210e0c 120807 120807 461e18 461e18 461e18 250f0c 190a09 190a09 0c0505 0c0505 1e1411 - - - -",
+      "461e18 461e18 461e18 632e25 632e25 55271f 733a2d 733a2d 3f1b16 733a2d 733a2d 733a2d 733a2d 301511 301511 210e0c 210e0c 210e0c 120807 120807 120807 461e18 461e18 321410 250f0c 250f0c 190a09 190a09 1e1411 1e1411 - - - -",
+      "461e18 461e18 632e25 461e18 461e18 461e18 55271f 55271f 3f1b16 3f1b16 301511 301511 3f1b16 301511 301511 210e0c 210e0c 120807 120807 120807 9c4e3e 461e18 461e18 321410 321410 190a09 190a09 190a09 190a09 1e1411 1e1411 - - -",
+      "461e18 321410 321410 461e18 461e18 461e18 301511 301511 301511 301511 301511 301511 3f1b16 301511 210e0c 210e0c 120807 120807 120807 120807 632e25 632e25 461e18 321410 250f0c 190a09 190a09 190a09 1e1411 190a09 1e1411 - - -",
+      "461e18 461e18 461e18 321410 461e18 461e18 461e18 210e0c 210e0c 210e0c 210e0c 301511 210e0c 210e0c 210e0c 120807 120807 120807 120807 461e18 632e25 632e25 461e18 250f0c 250f0c 190a09 190a09 0c0505 0c0505 190a09 0c0505 1e1411 - -",
+      "321410 461e18 321410 321410 461e18 461e18 321410 321410 250f0c 210e0c 210e0c 120807 120807 120807 120807 120807 120807 120807 461e18 461e18 461e18 321410 321410 321410 190a09 190a09 0c0505 0c0505 0c0505 250f0c 0c0505 1e1411 - -",
+      "321410 321410 321410 321410 321410 321410 321410 250f0c 250f0c 250f0c 250f0c 250f0c 120807 120807 0c0505 0c0505 0c0505 250f0c 461e18 461e18 461e18 321410 321410 321410 190a09 190a09 190a09 0c0505 0c0505 1e1411 0c0505 0c0505 1e1411 -",
+      "190a09 190a09 250f0c 250f0c 250f0c 250f0c 250f0c 250f0c 250f0c 250f0c 250f0c 250f0c 190a09 190a09 0c0505 0c0505 0c0505 0c0505 321410 461e18 250f0c 250f0c 321410 190a09 190a09 0c0505 0c0505 0c0505 0c0505 1e1411 321410 0c0505 1e1411 -",
+      "1c0c0a 190a09 190a09 8d8173 8d8173 463c34 463c34 250f0c 250f0c 190a09 190a09 190a09 190a09 190a09 0c0505 0c0505 0c0505 0c0505 190a09 250f0c 250f0c 250f0c 190a09 190a09 190a09 0c0505 0c0505 0c0505 0c0505 1e1411 321410 190a09 1e1411 1e1411",
+      "1c0c0a 150908 0c0505 8d8173 695e53 584d43 250f0c 250f0c 190a09 190a09 190a09 190a09 0c0505 190a09 0c0505 0c0505 0c0505 29120f 29120f 190a09 190a09 632e25 7f3e31 461e18 461e18 461e18 190a09 0c0505 1e1411 1e1411 321410 190a09 0c0505 1e1411",
+      "150908 150908 9f9384 584d43 584d43 463c34 632e25 632e25 321410 321410 190a09 190a09 0c0505 0c0505 0c0505 29120f 29120f 29120f 150908 150908 461e18 632e25 7f3e31 461e18 461e18 461e18 190a09 190a09 1e1411 1e1411 1b0c0a 0d0605 060303 1e1411"
+     ]
+    }
+   }
+  },
+  {
+   "id": 19,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "W_4"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 19,
+     "y": 33,
+     "c": "head:0"
+    },
+    {
+     "op": "set",
+     "x": 18,
+     "y": 35,
+     "c": "head:0"
+    }
+   ],
+   "under": {
+    "W_4": {
+     "dx": 17,
+     "dy": 32,
+     "w": 4,
+     "h": 5,
+     "rows": [
+      "1e1411 1c0c0a 1c0c0a 0e0606",
+      "632e25 632e25 190a09 0e0606",
+      "632e25 632e25 250f0c 0e0606",
+      "0e0606 321410 250f0c 0e0606",
+      "0e0606 0e0606 0e0606 0c0505"
+     ]
+    }
+   }
+  },
+  {
+   "id": 20,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "W_6"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 25,
+     "y": 26,
+     "c": "curl:0"
+    }
+   ],
+   "under": {
+    "W_6": {
+     "dx": 24,
+     "dy": 25,
+     "w": 3,
+     "h": 3,
+     "rows": [
+      "060303 060303 1e0d0b",
+      "1e1411 0e0606 43211a",
+      "1e1411 1e1411 43211a"
+     ]
+    }
+   }
+  },
+  {
+   "id": 21,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "W_8"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 19,
+     "y": 33,
+     "c": "head:0"
+    },
+    {
+     "op": "set",
+     "x": 18,
+     "y": 35,
+     "c": "head:0"
+    }
+   ],
+   "under": {
+    "W_8": {
+     "dx": 17,
+     "dy": 32,
+     "w": 4,
+     "h": 5,
+     "rows": [
+      "1e1411 1c0c0a 1c0c0a 0e0606",
+      "632e25 632e25 190a09 0e0606",
+      "632e25 632e25 250f0c 0e0606",
+      "0e0606 321410 250f0c 0e0606",
+      "0e0606 0e0606 0e0606 0c0505"
+     ]
+    }
+   }
+  },
+  {
+   "id": 22,
+   "date": "2026-12-08",
+   "note": "one lone pixel on the outline by the ear, set to the outline by hand",
+   "anchor": null,
+   "frames": [
+    "N_0"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 45,
+     "y": 17,
+     "c": "outline"
+    }
+   ],
+   "under": {
+    "N_0": {
+     "dx": 44,
+     "dy": 16,
+     "w": 3,
+     "h": 3,
+     "rows": [
+      "1e1411 1e1411 -",
+      "50422e 0e0606 -",
+      "1e1411 461e18 1e1411"
+     ]
+    }
+   }
+  }
+ ]
+}
