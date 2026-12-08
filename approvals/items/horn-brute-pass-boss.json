@@ -1,0 +1,14 @@
+{
+  "id": "horn-brute-pass-boss",
+  "title": "The Horn Brute, Floor 2's Pass boss (our own art, round 4)",
+  "kind": "art",
+  "date": "2026-12-07",
+  "status": "open",
+  "ask": "Round 3 is on top, round 4 below: a slate-grey bull-beast with one great sweeping horn and a shaggy rust mane. Good enough to go in the game?",
+  "recommend": "Yes. Four rounds: size and legs fixed in round 2, the mane made one shaggy mass in rounds 3 and 4. It is not in the game until you say so.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/hl9/horn_brute_sheet_r4.png"
+  ]
+}
