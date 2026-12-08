@@ -337,6 +337,14 @@
   },
   "floor2_secrets.lua": {
    "not_tested": "Floor 2's secrets (HL6): found by solving riddles, which rules cannot do (design 6.4), and Floor 2 (level 35+) is not reached by a night tester yet; each is found by a real character in tools/loadtest.py review --only HL6 on a test copy"
+  },
+  "floor2_herds.lua": {
+   "test": "a tester on Floor 2 hunts a herd for a moment (tools/nightrun/head.py floor2_life; testers reach Floor 2 with HL13)",
+   "evidence": "roe bound away|flock scatters|covey bursts"
+  },
+  "floor2_evening.lua": {
+   "test": "a tester on Floor 2 uses the herders' fire (a supper at night, cold by day; head.py floor2_life, from HL13)",
+   "evidence": "herders make room|herders' fire is cold"
   }
  },
  "npcs": {
