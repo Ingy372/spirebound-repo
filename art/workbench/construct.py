@@ -379,6 +379,24 @@ def analyse(img, facing, k=6):
         masses.append((kind, cy, cx))
 
     total = a.sum()
+    bodym = [m for m in masses if m[0] == "body"]
+    if bodym and len(bodym[0][1]) >= 8:
+        keep = ~edge[bodym[0][1], bodym[0][2]]                 # inside the outline only
+        bl = L[bodym[0][1][keep], bodym[0][2][keep]] / 255.0 if keep.sum() >= 8 else L[bodym[0][1], bodym[0][2]] / 255.0
+        res["body_value"] = [round(float(np.percentile(bl, 5)), 3), round(float(np.percentile(bl, 95)), 3)]
+        # light across the form: the body's third nearest the light (upper left) against its third furthest away
+        by_, bx_ = bodym[0][1][keep], bodym[0][2][keep]
+        if len(by_) >= 12:
+            proj = -(bx_ * 0.62 + by_ * 0.78)
+            lo_c, hi_c = np.percentile(proj, [33, 67])
+            lit_side = L[by_[proj >= hi_c], bx_[proj >= hi_c]].mean() / 255.0
+            dark_side = L[by_[proj <= lo_c], bx_[proj <= lo_c]].mean() / 255.0
+            res["form_light"] = round(float(lit_side - dark_side), 3)
+        # surface detail: how far each body pixel sits from the average of its neighbours (planes, muscles, hair)
+        Lp = np.pad(L, 1, mode="edge")
+        avg = sum(Lp[1 + dy:1 + dy + L.shape[0], 1 + dx:1 + dx + L.shape[1]]
+                  for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dy or dx) / 8.0
+        res["surface_detail"] = round(float(np.abs(L - avg)[by_, bx_].mean() / 255.0), 3) if len(by_) else 0.0
     share = {}
     for kind, cy, cx in masses:
         share[kind] = share.get(kind, 0) + len(cy) / total
@@ -524,11 +542,36 @@ def study(look):
         hind = [v for p in walk for v in p.get("hind", [])]
         summ["stride_fore"] = round(max(fore) - min(fore), 3) if len(fore) > 1 else None
         summ["stride_hind"] = round(max(hind) - min(hind), 3) if len(hind) > 1 else None
+        sd = [p["surface_detail"] for p in per if p and "surface_detail" in p]
+        if sd:
+            summ["surface_detail"] = round(float(np.mean(sd)), 3)
+        fl = [p["form_light"] for p in per if p and "form_light" in p]
+        if fl:
+            summ["form_light"] = round(float(np.mean(fl)), 3)
+        bv = [p["body_value"] for p in per if p and "body_value" in p]
+        if bv:
+            summ["body_value_lo"] = round(float(np.mean([b[0] for b in bv])), 3)
+            summ["body_value_hi"] = round(float(np.mean([b[1] for b in bv])), 3)
+        lo_v, hi_v = value_range(fr)
+        summ["value_lo"], summ["value_hi"] = round(lo_v, 3), round(hi_v, 3)
+        summ["value_hist"] = value_hist(fr)
         bob = [p["box"][1] for p in walk]
         summ["bob"] = int(max(bob) - min(bob)) if bob else 0
         out["views"][d] = {"summary": summ, "frames": per}
     out["diagonal"] = diagonal(look)
     return out
+
+
+def value_range(frames):
+    """Brightness range of a figure over frames: 5th and 95th percentile of its pixels, as shares of full scale."""
+    lum = np.concatenate([luminance(f[..., :3])[f[..., 3] > 0] for f in frames]) / 255.0
+    return float(np.percentile(lum, 5)), float(np.percentile(lum, 95))
+
+
+def value_hist(frames, bins=16):
+    lum = np.concatenate([luminance(f[..., :3])[f[..., 3] > 0] for f in frames]) / 255.0
+    h, _ = np.histogram(lum, bins=bins, range=(0, 1))
+    return [round(float(v), 3) for v in h / max(h.sum(), 1)]
 
 
 def diagonal(look):
@@ -691,6 +734,24 @@ def differences(ours, ref):
             f"(of {a['feet_seen']:.1f} seen); the reference {b['feet_down']:.1f} (of {b['feet_seen']:.1f})")
         add(abs(a["outline_share"] - b["outline_share"]) / 0.10, f"{a['outline_share']:.0%} of the edge is dark outline "
             f"(average brightness {a['outline_dark']:.0f}); the reference {b['outline_share']:.0%} ({b['outline_dark']:.0f})")
+        if "value_lo" in a and "value_lo" in b:
+            span_a, span_b = a["value_hi"] - a["value_lo"], b["value_hi"] - b["value_lo"]
+            add((abs(span_a - span_b) + 0.5 * abs((a["value_hi"] + a["value_lo"]) - (b["value_hi"] + b["value_lo"]))) / 0.08,
+                f"it uses {a['value_lo']:.0%} to {a['value_hi']:.0%} of the brightness range; the reference "
+                f"{b['value_lo']:.0%} to {b['value_hi']:.0%} (see compare_grey.png)")
+        if "body_value_lo" in a and "body_value_lo" in b:
+            sa, sb = a["body_value_hi"] - a["body_value_lo"], b["body_value_hi"] - b["body_value_lo"]
+            add(abs(sa - sb) / 0.06, f"the body's own light runs {a['body_value_lo']:.0%} to {a['body_value_hi']:.0%} "
+                f"of the brightness range ({sa:.0%} wide); the reference {b['body_value_lo']:.0%} to "
+                f"{b['body_value_hi']:.0%} ({sb:.0%} wide): a narrow band reads flat")
+        if "surface_detail" in a and "surface_detail" in b:
+            add(abs(a["surface_detail"] - b["surface_detail"]) / max(0.25 * b["surface_detail"], 0.005),
+                f"surface detail inside the body (how far a pixel's brightness differs from its neighbours': planes, "
+                f"muscles, hair) is {a['surface_detail']:.1%}; the reference {b['surface_detail']:.1%}")
+        if "form_light" in a and "form_light" in b:
+            add(abs(a["form_light"] - b["form_light"]) / 0.05, f"across the body, the side toward the light (upper left) "
+                f"is {a['form_light']:+.0%} brighter than the side away from it; the reference {b['form_light']:+.0%} "
+                f"(how much the light turns round the form)")
         add(abs(a["highlight_share"] - b["highlight_share"]) / 0.04, f"highlights are {a['highlight_share']:.0%} of the "
             f"figure; the reference {b['highlight_share']:.0%}")
         if a["colours"] and b["colours"]:
@@ -1095,6 +1156,33 @@ def leg_chart(looks, leg_sets, path, zoom=4):
     img.save(path)
 
 
+def grey_picture(looks, out_path, zoom=4):
+    """The stand frame of every view in greyscale, ours and each reference side by side, with each one's brightness
+    histogram underneath (the value check: how much of the range from black to white a figure uses)."""
+    cw = 64 * zoom
+    img = Image.new("RGB", (30 + len(looks) * 4 * (cw + 6), 40 + cw + 110), (36, 40, 38))
+    dr = ImageDraw.Draw(img)
+    for i, lk in enumerate(looks):
+        x0 = 30 + i * 4 * (cw + 6)
+        frames = [f for d in DIRS for f in lk.frames[d]]
+        lo, hi = value_range(frames)
+        dr.text((x0, 6), f"{lk.label}: brightness {lo:.0%} to {hi:.0%}", fill=(230, 230, 230), font=_font(13))
+        for j, d in enumerate(DIRS):
+            f = lk.frames[d][0]
+            g = luminance(f[..., :3]).round().clip(0, 255).astype(np.uint8)
+            rgba = np.dstack([g, g, g, f[..., 3]])
+            img.paste(_on_grey(rgba, zoom), (x0 + j * (cw + 6), 26))
+        hist = value_hist(frames, 32)
+        top = max(hist) or 1
+        hx, hy, hw = x0, 40 + cw, 4 * (cw + 6) - 6
+        bw = hw / len(hist)
+        for k, v in enumerate(hist):
+            shade = int(255 * (k + 0.5) / len(hist))
+            dr.rectangle([hx + k * bw, hy + 90 - 90 * v / top, hx + (k + 1) * bw - 1, hy + 90], fill=(shade,) * 3,
+                         outline=(90, 90, 90))
+    img.save(out_path)
+
+
 # ================================================================ commands
 def guard_out(path):
     """Studies can hold Tibia pixels: they may only be written under .local (or a temporary folder in the self-test)."""
@@ -1142,6 +1230,7 @@ def cmd_compare(a):
     for r, s in zip(refs, srs):
         write_pictures(r, s, out / r.label)
     compare_picture([ours] + refs, [so] + srs, out / "compare.png")
+    grey_picture([ours] + refs, out / "compare_grey.png")
     lo = leg_study(ours)
     lrs = [leg_study(r) for r in refs]
     leg_chart([ours] + refs, [lo] + lrs, out / "leg_chart.png")
@@ -1166,7 +1255,7 @@ def cmd_compare(a):
     (out / "compare.txt").write_text(text + "\n", encoding="utf-8")
     (out / "compare.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
     print(text)
-    print(f"\nwrote {out / 'compare.png'}, leg_chart.png, compare.txt, compare.json and a study folder per look")
+    print(f"\nwrote {out / 'compare.png'}, compare_grey.png, leg_chart.png, compare.txt, compare.json and a study folder per look")
     return report
 
 

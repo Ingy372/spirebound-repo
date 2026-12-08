@@ -170,6 +170,7 @@ class Puppet:
         self.canvas = int(self.rig.get("canvas", 64))
         self.tol = float(self.rig.get("replace_tolerance", 10))
         self.parts = self.rig["parts"]
+        self._shade_preview = False
         self.root = self.rig.get("root") or next(p for p, d in self.parts.items() if not d.get("parent"))
         self.sets = {"E": self._load_set(self.dir / "parts", False)}
         self.has_west = (self.dir / "parts_w").is_dir()
@@ -205,8 +206,17 @@ class Puppet:
                 img = img[:, ::-1].copy()
                 piv = [w - 1 - piv[0], piv[1]]
                 alts = {-k: (v[0][:, ::-1].copy(), [v[0].shape[1] - 1 - v[1][0], v[1][1]]) for k, v in alts.items()}
+            hp = (shade_settings(self.rig).get("height") or {}).get(part)
+            height_img = None
+            if hp and (self.dir / hp).exists():
+                g = np.array(Image.open(self.dir / hp).convert("L"))
+                height_img = np.zeros((*g.shape, 4), np.uint8)
+                height_img[..., 0] = g
+                height_img[..., 3] = np.where(img[..., 3] > 0, 255, 0) if g.shape == img.shape[:2] else 255
+                if flip:
+                    height_img = height_img[:, ::-1].copy()
             own = self.own_outline(part)
-            out[part] = {"img": img, "pivot": piv, "alts": alts,
+            out[part] = {"img": img, "pivot": piv, "alts": alts, "height": height_img,
                          "outline": (edge_colour(img) or (tuple(self.rig["outline"]) if self.rig.get("outline") else None))
                          if own else None}
         return out
@@ -330,6 +340,9 @@ class Puppet:
         wd = self.world(i)
         img = np.zeros((self.canvas, self.canvas, 4), np.uint8)
         idmap = np.zeros((self.canvas, self.canvas), np.int32)
+        sh = shade_settings(self.rig) if (self.rig.get("shading") or self._shade_preview) else None
+        heights = np.zeros((self.canvas, self.canvas))
+        gmasks, painted = {}, []
         names = list(self.parts)
         order = sorted(names, key=lambda p: (self.parts[p].get("z", 0), names.index(p)))
         for part in order:
@@ -345,14 +358,36 @@ class Puppet:
                     src, piv = P["alts"][deg]
                     turn_by = on_screen - deg
             t, tp = turn(src, turn_by, piv, P["outline"])
-            ox = int(round(pos[0] - tp[0]))
-            oy = int(round(pos[1] - tp[1]))
+            ox = int(math.floor(pos[0] - tp[0] + 0.5))      # always round half up: Python's round() rounds half
+            oy = int(math.floor(pos[1] - tp[1] + 0.5))      # to even, which would jitter a part as the body moves
             h, w = t.shape[:2]
             ys, xs = np.nonzero(t[..., 3] > 0)
             Y, X = ys + oy, xs + ox
             ok = (Y >= 0) & (X >= 0) & (Y < self.canvas) & (X < self.canvas)
             img[Y[ok], X[ok]] = t[ys[ok], xs[ok]]
             idmap[Y[ok], X[ok]] = names.index(part) + 1
+            if sh is not None:
+                g = self.group_of(part)
+                gmasks.setdefault(g, np.zeros((self.canvas, self.canvas), bool))[Y[ok], X[ok]] = True
+                if P.get("height") is not None and src is P["img"]:
+                    extra, _ = turn(P["height"], turn_by, piv)
+                    if extra.shape == t.shape:
+                        hf = part_height(self, part, t, extra, sh)
+                        painted.append((names.index(part) + 1, Y[ok], X[ok], hf[ys[ok], xs[ok]]))
+        if sh is not None:
+            # one height field per skin group, from the whole group's outline (parts that join without a line are
+            # one surface, so no seam of light where the neck meets the barrel); hand-painted heights win
+            for g, gmask in gmasks.items():
+                members = [p for p in names if self.group_of(p) == g]
+                r = (sh["roundness"].get(g) if g in sh["roundness"] else
+                     float(np.mean([roundness_of(p, sh) for p in members])))
+                hf = inflate(gmask, float(r))
+                sel = np.isin(idmap, [names.index(p) + 1 for p in members])
+                heights[sel] = hf[sel]
+            for pid, Ys, Xs, hv in painted:
+                keep = idmap[Ys, Xs] == pid
+                heights[Ys[keep], Xs[keep]] = hv[keep]
+            img = shade_frame(self, img, idmap, heights, sh)
         if self.assembled:
             img, idmap = self.outline_figure(img, idmap)
         return (img, idmap) if ids else img
@@ -362,6 +397,179 @@ class Puppet:
         wd = self.world(i)
         return [(wd[d["parent"]][1], wd[p][1]) for p, d in self.parts.items() if d.get("parent")], \
                [wd[p][1] for p in self.parts]
+
+
+# ================================================================ volume shading (Jay: "tibias horse looks drawn but it somehow has depth")
+SHADE_DEFAULTS = {"strength": 0.7, "light": [-0.62, -0.78, 0.75], "roundness": {"default": 0.6}, "cast": 0.22,
+                  "cast_offset": 2, "bounce": 0.10, "depth": 0.12, "highlight": 0.08, "widen": {}, "height": {}}
+ROUND_HINTS = {"barrel": 0.95, "haunch": 0.95, "muzzle": 0.9, "head": 0.8, "neck": 0.75, "mane": 0.2, "tail": 0.25,
+               "forelock": 0.2, "hoof": 0.4, "ear": 0.4}
+
+
+def shade_settings(rig):
+    s = {**SHADE_DEFAULTS, **(rig.get("shading") or {})}
+    s["roundness"] = {**SHADE_DEFAULTS["roundness"], **(s.get("roundness") or {})}
+    return s
+
+
+def roundness_of(part, sh):
+    r = sh["roundness"]
+    if part in r:
+        return float(r[part])
+    for key, v in ROUND_HINTS.items():             # sensible starting values by name; the rig overrides them
+        if key in part:
+            return v
+    return float(r.get("default", 0.6))
+
+
+def inflate(mask, roundness):
+    """A height field from a part's outline: distance to the edge, shaped toward a dome by `roundness` (0 flat
+    ridge, 1 round). Returns heights in pixels (the dome's height is its radius times the roundness)."""
+    d = np.zeros(mask.shape, float)
+    if not mask.any():
+        return d
+    # true (Euclidean) distance to the outside, so the light has no diamond-shaped bands
+    pad = np.pad(mask, 1)
+    outside = np.argwhere(~pad)
+    border = outside[[pad[max(y - 1, 0):y + 2, max(x - 1, 0):x + 2].any() for y, x in outside]] - 1
+    inside = np.argwhere(mask)
+    dist = np.sqrt(((inside[:, None, :] - border[None, :, :]) ** 2).sum(-1)).min(1) if len(border) else         np.ones(len(inside))
+    d[mask] = dist
+    k = float(d.max())
+    # a light blur inside the outline smooths the steps between pixel distances
+    acc, wsum = np.zeros_like(d), np.zeros_like(d)
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            acc += np.roll(np.roll(d * mask, dy, 0), dx, 1)
+            wsum += np.roll(np.roll(mask.astype(float), dy, 0), dx, 1)
+    d = np.where(mask, acc / np.maximum(wsum, 1e-9), 0)
+    t = np.clip(d / k, 0, 1)                         # small at the edge, 1 at the core
+    dome = np.sqrt(np.clip(1 - (1 - t) ** 2, 0, 1))
+    return k * (roundness * dome + (1 - roundness) * 0.35 * t)
+
+
+def shade_frame(pp, img, idmap, heights, sh):
+    """Light the assembled figure: per part normals from its own height field, light from the upper left, a core
+    shadow before the lower edge with a thin bounce light, shadows cast by front parts on the parts behind, far
+    parts darker by depth, a highlight on top planes. The light is turned into each colour's brightness and the
+    nearest colour of the part's own group palette is used, so hand-drawn strokes and markings stay (only their
+    surrounding light changes) and no colour is invented."""
+    names = list(pp.parts)
+    H, W = idmap.shape
+    fig = idmap > 0
+    if not fig.any():
+        return img
+    L = np.array(sh["light"], float)
+    L /= np.linalg.norm(L)
+    # normals, each part from its own heights only (no slope across a seam between parts)
+    nx = np.zeros((H, W))
+    ny = np.zeros((H, W))
+    gnum0 = {g: i for i, g in enumerate(dict.fromkeys(pp.group_of(p) for p in names))}
+    gsurf = np.array([-1] + [gnum0[pp.group_of(p)] for p in names])[idmap]
+    for y, x in zip(*np.nonzero(fig)):
+        pid = gsurf[y, x]
+        h0 = heights[y, x]
+
+        def hv(yy, xx):
+            if 0 <= yy < H and 0 <= xx < W and idmap[yy, xx] and gsurf[yy, xx] == pid:
+                return heights[yy, xx]
+            return None
+        l_, r_, u_, d_ = hv(y, x - 1), hv(y, x + 1), hv(y - 1, x), hv(y + 1, x)
+        gx = ((r_ if r_ is not None else h0) - (l_ if l_ is not None else h0)) / (2 if (l_ is not None and r_ is not None) else 1)
+        gy = ((d_ if d_ is not None else h0) - (u_ if u_ is not None else h0)) / (2 if (u_ is not None and d_ is not None) else 1)
+        if l_ is None and r_ is not None:
+            gx = max(gx, 0.6)                       # the part's own left edge falls away to the left
+        if r_ is None and l_ is not None:
+            gx = min(gx, -0.6)
+        if u_ is None and d_ is not None:
+            gy = max(gy, 0.6)
+        if d_ is None and u_ is not None:
+            gy = min(gy, -0.6)
+        nx[y, x], ny[y, x] = -gx, -gy
+    nz = np.ones((H, W))
+    norm = np.sqrt(nx ** 2 + ny ** 2 + nz ** 2)
+    lam = (nx * L[0] + ny * L[1] + nz * L[2]) / norm          # -1..1
+    flat = L[2]                                               # a plane facing the viewer: the part's middle tone
+    v = 0.5 + 0.5 * np.where(lam >= flat, (lam - flat) / max(1 - flat, 1e-6), (lam - flat) / (1 + flat))
+    zarr = np.array([-1e9] + [float(pp.parts[p].get("z", 0)) for p in names])
+    gnum = {g: i for i, g in enumerate(dict.fromkeys(pp.group_of(p) for p in names))}
+    garr = np.array([-1] + [gnum[pp.group_of(p)] for p in names])
+    zm, gm = zarr[idmap], garr[idmap]
+    # thin bounce light on the shadowed lower edge, core shadow just inside it
+    edge = fig & ~C.erode(fig, 1)
+    near_edge = fig & ~C.erode(fig, 2) & ~edge
+    away = lam < 0.1
+    v[near_edge & away] -= sh["bounce"] * 0.6                 # core shadow sits before the edge...
+    v[edge & away] += sh["bounce"]                            # ...and the reflected light on the rim itself
+    # shadows cast by front parts on parts behind (a near leg on the barrel, the jaw on the neck)
+    off = int(sh["cast_offset"])
+    for y, x in zip(*np.nonzero(fig)):
+        yy, xx = y + int(np.sign(L[1])) * off, x + int(np.sign(L[0])) * off     # a step toward the light
+        if 0 <= yy < H and 0 <= xx < W and idmap[yy, xx] and zm[yy, xx] > zm[y, x] and gm[yy, xx] != gm[y, x]:
+            v[y, x] -= sh["cast"]
+    # far parts darker by depth; a highlight on the top planes
+    v[fig & (zm < 0)] -= sh["depth"]
+    v[fig & (v > 0.85)] += sh["highlight"]
+    v = np.clip(v, 0, 1)
+    # into each part's own palette: the light moves each pixel's brightness, the nearest own colour is used
+    out = img.copy()
+    palettes = {}
+    for g in gnum:
+        cols = set()
+        for p in names:
+            if pp.group_of(p) == g and p in pp.sets["E"]:
+                im = pp.sets["E"][p]["img"]
+                cols |= {tuple(int(c) for c in q) for q in im[im[..., 3] > 0][:, :3]}
+        cols |= {tuple(c) for c in (sh.get("widen") or {}).get(g, [])}
+        outl = tuple(pp.group_colour(g))
+        cols.discard(outl)
+        if cols:
+            arr = np.array(sorted(cols), float)
+            palettes[gnum[g]] = (arr, C.luminance(arr))
+    lum_img = C.luminance(img[..., :3])
+    # the light the drawing already has, smoothed: what the volume shading replaces (strokes are what is left over)
+    smooth = np.zeros((H, W))
+    for y, x in zip(*np.nonzero(fig)):
+        win = gm[max(0, y - 2):y + 3, max(0, x - 2):x + 3] == gm[y, x]
+        smooth[y, x] = lum_img[max(0, y - 2):y + 3, max(0, x - 2):x + 3][win].mean()
+    st = float(sh["strength"])
+    # each part keeps its own average brightness (from its drawing, the same in every frame); only the light across
+    # it changes: the drawing's smooth light is taken out and the volume's light put in, over the part's own range
+    base, span = {}, {}
+    for g, gi in gnum.items():
+        lm = np.concatenate([C.luminance(pp.sets["E"][p]["img"][..., :3])[pp.sets["E"][p]["img"][..., 3] > 0]
+                             for p in names if pp.group_of(p) == g and p in pp.sets["E"]] or [np.zeros(0)])
+        if len(lm):
+            base[gi] = float(lm.mean())
+            span[gi] = float(max(np.percentile(lm, 95) - np.percentile(lm, 5), 40.0)) * 1.4
+    for y, x in zip(*np.nonzero(fig)):
+        g = gm[y, x]
+        k = int(g)
+        if g not in palettes or k not in base:
+            continue
+        arr, lums = palettes[g]
+        target = lum_img[y, x] + st * ((base[k] + (v[y, x] - 0.5) * span[k]) - smooth[y, x])
+        c = img[y, x, :3].astype(float)
+        want = c * (target / max(lum_img[y, x], 1.0))             # same hue, new brightness
+        want = np.clip(want, 0, 255)
+        dist = ((arr - want) ** 2).sum(1) + 4.0 * (lums - target) ** 2
+        out[y, x, :3] = arr[int(dist.argmin())].astype(np.uint8)
+    return out
+
+
+def part_height(pp, part, turned_img, turned_extra, sh):
+    """The part's height field in its turned position: a hand-painted height (grey PNG) if the rig names one,
+    otherwise its outline inflated by its roundness."""
+    m = turned_img[..., 3] > 0
+    if turned_extra is not None:
+        hmap = turned_extra[..., 0].astype(float) / 255.0
+        k = 0
+        mm = m.copy()
+        while mm.any():
+            k += 1
+            mm = C.erode(mm, 1)
+        return hmap * max(k, 1) * 1.2
+    return inflate(m, roundness_of(part, sh))
 
 
 # ================================================================ building the frames
@@ -707,6 +915,148 @@ def new_rig(name, root=None):
     return d / "rig.json"
 
 
+def value_range(frames):
+    """Brightness range of the figure over frames: (5th, 95th percentile) as shares of full scale."""
+    return C.value_range(frames)
+
+
+def grey(img):
+    g = C.luminance(img[..., :3]).round().clip(0, 255).astype(np.uint8)
+    out = np.zeros_like(img)
+    out[..., 0] = out[..., 1] = out[..., 2] = g
+    out[..., 3] = img[..., 3]
+    return out
+
+
+def shade_preview(pp, settings, ref_spec=None, out_dir=None, frames=(0, 3, 6)):
+    """Before | after (colour and greyscale) for a few east frames and the south stand, with the brightness range."""
+    out = C.guard_out(Path(out_dir) if out_dir else VIEW_OUT / pp.name)
+    out.mkdir(parents=True, exist_ok=True)
+    keep = pp.rig.get("shading")
+    pp.rig.pop("shading", None)
+    pp._shade_preview = False
+    before = [pp.pose(i) for i in frames]
+    pp.rig["shading"] = settings
+    after = [pp.pose(i) for i in frames]
+    if keep is None:
+        pp.rig.pop("shading", None)
+    else:
+        pp.rig["shading"] = keep
+    before.append(before[0].transpose(1, 0, 2).copy())
+    after.append(after[0].transpose(1, 0, 2).copy())
+    labels = [f"E_{i}" for i in frames] + ["S_0"]
+    ref = C.load_look(ref_spec) if ref_spec else None
+    z = 4
+    cw = pp.canvas * z
+    rows = [("before", before), ("after", after), ("before, grey", [grey(f) for f in before]),
+            ("after, grey", [grey(f) for f in after])]
+    if ref:
+        rf = [ref.frames["E"][min(i, len(ref.frames["E"]) - 1)] for i in frames] + [ref.frames["S"][0]]
+        rows += [("reference, grey", [grey(f) for f in rf])]
+    img = Image.new("RGB", (120 + len(labels) * (cw + 8), len(rows) * (cw + 8) + 60), (40, 44, 40))
+    dr = ImageDraw.Draw(img)
+    b0, b1 = value_range(before)
+    a0, a1 = value_range(after)
+    line = f"brightness used: before {b0:.0%} to {b1:.0%}, after {a0:.0%} to {a1:.0%}"
+    if ref:
+        r0, r1 = value_range(rf)
+        line += f"; the reference {r0:.0%} to {r1:.0%}"
+    dr.text((10, 6), f"{pp.name}: volume shading preview. {line}", fill=(230, 230, 220))
+    for j, lab in enumerate(labels):
+        dr.text((120 + j * (cw + 8), 24), lab, fill=(230, 230, 220))
+    for r, (lab, fr) in enumerate(rows):
+        y = 40 + r * (cw + 8)
+        dr.text((10, y + cw // 2), lab, fill=(230, 230, 220))
+        for j, f in enumerate(fr):
+            img.paste(cell(f, z), (120 + j * (cw + 8), y))
+    path = out / "shade_preview.png"
+    img.save(path)
+    return path, (b0, b1), (a0, a1)
+
+
+def cmd_shade(a):
+    pp = Puppet(a.name)
+    st = shade_settings(pp.rig)
+    for k in ("strength", "cast", "depth", "bounce", "highlight"):
+        if getattr(a, k) is not None:
+            st[k] = getattr(a, k)
+    if a.light:
+        st["light"] = list(a.light)
+    for kv in a.roundness or []:
+        part, _, val = kv.partition("=")
+        st["roundness"][part] = float(val)
+    for kv in a.height or []:
+        part, _, path = kv.partition("=")
+        st.setdefault("height", {})[part] = path
+    path, b, af = shade_preview(pp, st, a.ref)
+    print(f"preview: {path}")
+    print(f"brightness used: before {b[0]:.0%} to {b[1]:.0%}, after {af[0]:.0%} to {af[1]:.0%}")
+    if not a.apply:
+        print("nothing stored: look at the preview, then run again with --apply to save these settings in rig.json")
+        return
+    pp.rig["shading"] = {k: v for k, v in st.items()}
+    (pp.dir / "rig.json").write_bytes((json.dumps(pp.rig, indent=1) + "\n").encode("utf-8"))
+    print(f"saved the shading settings in {pp.dir / 'rig.json'}: every build repeats them")
+
+
+def cmd_height_from(a):
+    """Cut a rendered frame's depth pass into per-part height maps (grey PNGs beside the parts), lined up by the
+    figure's box. Only useful where the render stands like the drawing: the overlap is reported."""
+    pp = Puppet(a.name)
+    src, _, key = a.render.partition(":")
+    key = key or "E_0"
+    rdir = OUTPUT / src
+    meta = json.loads((rdir / "meta.json").read_text(encoding="utf-8"))
+    ss = int(meta.get("supersample", 1))
+    dep = np.array(Image.open(rdir / "passes" / f"{key}_depth.png").convert("RGBA"))
+    d = _srgb_to_lin(dep[..., 0]) * float(meta.get("depth_range", 1.0))
+    alpha = dep[..., 3] > 127
+    h, w = d.shape[0] // ss, d.shape[1] // ss
+    blk = lambda m: m[:h * ss, :w * ss].reshape(h, ss, w, ss).swapaxes(1, 2).reshape(h, w, ss * ss)   # noqa: E731
+    am = blk(alpha)
+    dm = np.where(am, blk(d), np.nan)
+    with np.errstate(all="ignore"):
+        depth = np.nanmean(dm, -1)
+    rmask = am.mean(-1) >= 0.5
+    rend = np.array(Image.open(rdir / "frames" / f"{key}.png").convert("RGBA"))[..., 3] > 0
+    ours, idm = pp.pose(0, ids=True)
+    om = ours[..., 3] > 0
+    ry, rx = np.nonzero(rmask)
+    oy, ox = np.nonzero(om)
+    dy, dx = int(oy.max() - ry.max()), int(ox.max() - rx.max())
+    rmask = np.roll(np.roll(rmask, dy, 0), dx, 1)
+    depth = np.roll(np.roll(depth, dy, 0), dx, 1)
+    overlap = float((rmask & om).sum() / max((rmask | om).sum(), 1))
+    print(f"render {src} {key} lined up by its box: {overlap:.0%} of the two figures overlap"
+          + ("" if overlap > 0.75 else " (low: the render does not stand like the drawing; the heights will be off)"))
+    names = list(pp.parts)
+    written = []
+    for part in names:
+        sel = (idm == names.index(part) + 1) & rmask & ~np.isnan(depth)
+        if sel.sum() < 4:
+            continue
+        P = pp.sets["E"][part]
+        wd = pp.world(0)
+        ang, pos = wd[part]
+        if abs(ang) > 0.5:
+            continue                                  # only parts drawn as they stand in frame 0
+        ph, pw = P["img"].shape[:2]
+        ox0 = int(round(pos[0] - P["pivot"][0]))
+        oy0 = int(round(pos[1] - P["pivot"][1]))
+        hmap = np.zeros((ph, pw), np.uint8)
+        dvals = depth[sel]
+        lo, hi = float(np.nanmin(dvals)), float(np.nanmax(dvals))
+        for y, x in zip(*np.nonzero(sel)):
+            yy, xx = y - oy0, x - ox0
+            if 0 <= yy < ph and 0 <= xx < pw:
+                hmap[yy, xx] = int(255 * (hi - depth[y, x]) / max(hi - lo, 1e-6))
+        rel = f"parts/{part}.height.png"
+        Image.fromarray(hmap, "L").save(pp.dir / rel)
+        written.append((part, rel))
+    print("wrote " + ", ".join(r for _, r in written) if written else "no part overlapped the render")
+    print("use them with: puppet.py shade " + a.name + " " + " ".join(f"--height {p}={r}" for p, r in written))
+
+
 # ================================================================ commands
 def cmd_palette(a):
     pp = Puppet(a.name)
@@ -734,6 +1084,17 @@ def main(argv=None):
     p.add_argument("--out")
     p = sub.add_parser("palette")
     p.add_argument("name")
+    p = sub.add_parser("shade")
+    p.add_argument("name")
+    for k in ("strength", "cast", "depth", "bounce", "highlight"):
+        p.add_argument(f"--{k}", type=float)
+    p.add_argument("--light", type=float, nargs=3, metavar=("X", "Y", "Z"))
+    p.add_argument("--roundness", nargs="*", help="part=value, 0 flat to 1 round")
+    p.add_argument("--height", nargs="*", help="part=parts/<part>.height.png (hand-painted or cut from a render)")
+    p.add_argument("--ref")
+    p.add_argument("--apply", action="store_true")
+    p = sub.add_parser("height-from")
+    p.add_argument("name"), p.add_argument("--render", required=True, help="fell_pony:E_0 (a render's frame)")
     sub.add_parser("demo")
     sub.add_parser("selftest")
     a = ap.parse_args(argv)
@@ -753,6 +1114,10 @@ def main(argv=None):
             print("wrote", p)
     elif a.cmd == "palette":
         cmd_palette(a)
+    elif a.cmd == "shade":
+        cmd_shade(a)
+    elif a.cmd == "height-from":
+        cmd_height_from(a)
     elif a.cmd == "demo":
         print("wrote", make_demo(PUPPETS / "puppet_demo"))
     elif a.cmd == "selftest":
@@ -939,6 +1304,45 @@ def selftest():
         img_o = pp.pose(0)
         check(int((img_o[..., 3] > 0).sum()) > int(fig.sum()), "outline_side outside grows the figure by its line")
         pp.rig["outline_side"] = "inside"
+        # volume shading: own colours only, the same light in every frame, front parts cast shadows, far parts darker
+        pp.rig["frames"]["walk"][4]["angles"].update({"neck": 0, "near_fore_upper": 0})
+        plain = pp.pose(0)
+        pp.rig["shading"] = shade_settings({})
+        lit, lid = pp.pose(0, ids=True)
+        own_cols = set()
+        for P_ in pp.sets["E"].values():
+            own_cols |= {tuple(int(c) for c in q) for q in P_["img"][P_["img"][..., 3] > 0][:, :3]}
+        own_cols |= {tuple(pp.group_colour(g)) for g in (pp.rig.get("groups") or {})} | {tuple(pp.rig["outline"])}
+        check({tuple(int(c) for c in q) for q in lit[lit[..., 3] > 0][:, :3]} <= own_cols,
+              "shading uses only the parts' own colours")
+        check(not np.array_equal(plain, lit) and np.array_equal(lit[..., 3] > 0, plain[..., 3] > 0),
+              "shading changes the light, never the silhouette")
+        pp.rig["frames"]["stand"]["root"] = [-3, -2]
+        moved = pp.pose(0)
+        check(np.array_equal(np.roll(np.roll(lit, -2, 0), -3, 1)[4:60, 4:60], moved[4:60, 4:60]),
+              "the same pose moved gives the same shading moved (nothing flickers)")
+        pp.rig["frames"]["stand"]["root"] = [0, 0]
+        lumL = C.luminance(lit[..., :3])
+        barrel = lid == nm.index("barrel") + 1
+        under = barrel & np.roll(np.roll(np.isin(lid, [nm.index(p) + 1 for p in ("near_fore_lower",)]), 2, 0), 2, 1)
+        pp.rig["shading"] = {**shade_settings({}), "cast": 0.0}
+        nocast = C.luminance(pp.pose(0)[..., :3])
+        check(not under.any() or lumL[under].mean() < nocast[under].mean() + 0.01,
+              "a front part casts its shadow down and right onto the part behind")
+        pp.rig["shading"] = {**shade_settings({}), "depth": 0.0}
+        nodepth = C.luminance(pp.pose(0)[..., :3])
+        farm = np.isin(lid, [nm.index(p) + 1 for p in nm if p.startswith("far_")]) & (lit[..., 3] > 0)
+        farm &= ~np.all(lit[..., :3] == (24, 16, 14), -1)
+        check(farm.any() and lumL[farm].mean() <= nodepth[farm].mean(), "far parts are darker by depth")
+        pv, b0, a0 = shade_preview(pp, shade_settings({}), None, Path(tempfile.gettempdir()) / "puppet_shade_selftest")
+        check(pv.exists() and "shading" not in json.loads((root / "puppet_demo" / "rig.json").read_text()),
+              "the shading preview writes a picture and stores nothing")
+        pp.rig["shading"] = shade_settings({})
+        e_lit = pp.pose(2)
+        out_s, _ = build(pp, root / "out_shaded")
+        s2 = np.array(Image.open(out_s / "frames" / "S_2.png"))
+        check(np.array_equal(s2, e_lit.transpose(1, 0, 2)), "south = east turned survives shading")
+        pp.rig.pop("shading")
         # a parts.json layout (the pony's drawing script) becomes a rig
         lay = {"cell": 64, "order": ["far_fore_upper", "barrel", "near_fore_upper", "neck"],
                "parts": {"barrel": {"file": "parts/barrel.png", "at": [10, 30], "pivot": [24, 37]},

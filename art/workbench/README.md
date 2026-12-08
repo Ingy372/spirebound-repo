@@ -205,6 +205,11 @@ a sprite another session is reworking without touching its files), or `sheet:pat
 - colours grouped by clustering (no part tags, so ours and Tibia's are measured the same way), outline share and
   darkness, highlight share, and lone pixels (a colour group no neighbour shares; the brightest pixel around, a glint
   or an eye, is not counted);
+- the value check: the brightness range the figure uses (5th to 95th percentile), the body's own light range, how
+  much brighter the body's side toward the light (upper left) is than the side away from it, and surface detail (how
+  far a pixel's brightness differs from its neighbours'); `compare` adds `compare_grey.png` (every view's stand frame in
+  grey, ours beside each reference, with brightness histograms) and words the differences ("it uses 6% to 72% of the
+  brightness range; the reference 0% to 52%");
 - whether the S view is the E view turned about the diagonal (and N the W view), printed as "south = east turned
 about the diagonal: yes" or "no, N pixels differ". Run it on our sprites too: the pipeline builds them that way now
 (DIAGONAL_VIEWS). **Every Tibia look tested
@@ -303,6 +308,35 @@ Commands:
 - `python art/workbench/puppet.py view <name> [--ref tibia:435] [--bones]`: sheet and looping GIF at 1x and 4x under
   `.local/review/tools/puppet/<name>/`, ours above the reference frame by frame, the rig's bones drawn on the east
   view at 4x with `--bones`.
+
+**Volume shading** (Jay, 2026-12-08, on the first hand-drawn pony frame: "tibias horse looks drawn but it somehow
+has depth. the horse im seeing looks totally flat"):
+
+```
+python art/workbench/puppet.py shade <name> [--strength 0.7] [--roundness barrel=0.95 mane=0.2 ...]
+       [--cast 0.22] [--depth 0.12] [--bounce 0.1] [--highlight 0.08] [--light -0.62 -0.78 0.75]
+       [--height part=parts/<part>.height.png ...] [--ref tibia:435] [--apply]
+python art/workbench/puppet.py height-from <name> --render fell_pony:E_0
+```
+
+In every frame, after the parts are put together and before the outline is drawn:
+- a height field per skin group (a group is one surface, so no seam of light where the neck meets the barrel): the
+  group's whole outline inflated by its roundness (0 flat, 1 round; starting values by name: barrel, haunch and muzzle
+  round, hair flat; `--roundness` per part or group), or a hand-painted grey height map per part (`--height`);
+- light from Tibia's upper left: normals from the height, a core shadow just inside the edge facing away from the
+  light with a thin bounce light on the rim itself, shadows cast by a front part of another group onto the part behind
+  it (two pixels down and right of the near leg on the barrel, the jaw on the neck), far parts (z below the barrel)
+  darker by `--depth`, a highlight on the top planes;
+- each pixel keeps its drawn colour's hue and detail: the drawing's own smooth light is taken out and the volume's
+  light put in, around the group's average brightness, and the nearest colour of the group's own palette is used, so
+  hair strokes and markings stay and no colour is invented (`"widen"` in the rig's shading settings adds colours to a
+  group's palette on purpose).
+The same rules in every frame (parts land with consistent rounding), and south = east turned survives.
+`shade` without `--apply` only writes `.local/review/tools/puppet/<name>/shade_preview.png` (east frames 0, 3, 6 and
+the south stand: before, after, both in grey, and the reference in grey with `--ref`) and prints the brightness used;
+`--apply` saves the settings in rig.json under `"shading"`, so every build repeats them.
+`height-from` cuts a render's depth pass into per-part height maps (lined up by the figure's box, the overlap
+reported: useful only where the render stands like the drawing).
 
 Turning keeps pixel art clean: the part is enlarged 8x with Scale2x (three passes, so diagonal edges stay crisp),
 turned by point sampling the enlarged copy (RotSprite's method), so every pixel is one of the part's own colours and
