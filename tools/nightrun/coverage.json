@@ -345,6 +345,13 @@
   "floor2_evening.lua": {
    "test": "a tester on Floor 2 uses the herders' fire (a supper at night, cold by day; head.py floor2_life, from HL13)",
    "evidence": "herders make room|herders' fire is cold"
+  },
+  "mounts.lua": {
+   "test": "a tester on Floor 2 plays The First Saddle (tools/nightrun/saddle.py, from head.py once HL13 brings testers to Floor 2): Wyn, Iwan's halter, three oat cakes, the pony led home, the saddle. Riding rules on real characters: tools/loadtest.py review --only HL10",
+   "evidence": "The First Saddle|Rider of the Downs|takes the cake from your hand"
+  },
+  "mounts_data.lua": {
+   "not_tested": "the mounts' numbers (tools/gen_mounts.py), read by mounts.lua; checked by balance.py --check"
   }
  },
  "npcs": {
@@ -710,7 +717,8 @@
   },
   "highrest_ropemaker": {
    "name": "Ropemaker Iwan",
-   "not_tested": "Highrest's ropemaker (shop): Floor 2 (level 35+): no night tester reaches it yet (rules come with HL13); played through by tools/loadtest.py review --only HL5 on a test copy"
+   "test": "a rope and the halter for The First Saddle (tools/nightrun/saddle.py, once testers reach Floor 2 with HL13)",
+   "evidence": "talked to Ropemaker Iwan"
   },
   "highrest_runewright": {
    "name": "Runewright Tesk",
@@ -730,7 +738,8 @@
   },
   "highrest_stablehand": {
    "name": "Stablehand Wyn",
-   "not_tested": "Highrest's keeper (talk): Floor 2 (level 35+): no night tester reaches it yet (rules come with HL13); played through by tools/loadtest.py review --only HL5 on a test copy"
+   "test": "The First Saddle's start and the saddle (tools/nightrun/saddle.py, once testers reach Floor 2 with HL13)",
+   "evidence": "talked to Stablehand Wyn"
   },
   "highrest_winchmaster": {
    "name": "Winchmaster Bryce",
@@ -762,7 +771,7 @@
   },
   "keeper_stable": {
    "name": "Stablemaster Odell",
-   "not_tested": "FU2/FU3: not on the map yet (waits on the map session); talk covered by in-game tests"
+   "not_tested": "FU2/FU3 and HL10: Hearthgate's stable keeper (talk only, waiting and open lines covered by in-game tests); no tester errand for him"
   },
   "manor_housekeeper": {
    "name": "Housekeeper Mirelle",

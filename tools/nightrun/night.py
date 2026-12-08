@@ -382,7 +382,8 @@ def main(argv):
         import report as RP
         import watchdog as WD
         import head as HD
-        ok = CV.selftest() and RP.selftest() and WD.selftest() and HD.keepup_selftest()
+        import saddle as SD                      # HL10: the testers' First Saddle rule still matches the quest
+        ok = CV.selftest() and RP.selftest() and WD.selftest() and HD.keepup_selftest() and SD.selftest()
         print("nightrun selftest:", "ok" if ok else "FAILED")
         return 0 if ok else 1
     print(__doc__)
