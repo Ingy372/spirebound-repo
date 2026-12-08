@@ -9,6 +9,64 @@
  "walk_frames": 8,
  "replace_tolerance": 10,
  "ref": "look_435.png",
+ "outline": [
+  30,
+  20,
+  17
+ ],
+ "outline_side": "inside",
+ "groups": {
+  "coat": {
+   "parts": [
+    "barrel",
+    "neck",
+    "head",
+    "near_fore_upper",
+    "near_hind_upper"
+   ],
+   "outline": [
+    30,
+    20,
+    17
+   ]
+  },
+  "near_fore_leg": {
+   "parts": [
+    "near_fore_lower",
+    "near_fore_hoof"
+   ]
+  },
+  "near_hind_leg": {
+   "parts": [
+    "near_hind_lower",
+    "near_hind_hoof"
+   ]
+  },
+  "far_fore_leg": {
+   "parts": [
+    "far_fore_upper",
+    "far_fore_lower",
+    "far_fore_hoof"
+   ],
+   "outline": [
+    24,
+    16,
+    14
+   ]
+  },
+  "far_hind_leg": {
+   "parts": [
+    "far_hind_upper",
+    "far_hind_lower",
+    "far_hind_hoof"
+   ],
+   "outline": [
+    24,
+    16,
+    14
+   ]
+  }
+ },
  "parts": {
   "barrel": {
    "image": "barrel.png",
@@ -56,7 +114,8 @@
     1,
     4
    ],
-   "z": -1
+   "z": -1,
+   "outline": "own"
   },
   "near_fore_upper": {
    "image": "near_fore_upper.png",

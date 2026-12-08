@@ -205,9 +205,83 @@ class Puppet:
                 img = img[:, ::-1].copy()
                 piv = [w - 1 - piv[0], piv[1]]
                 alts = {-k: (v[0][:, ::-1].copy(), [v[0].shape[1] - 1 - v[1][0], v[1][1]]) for k, v in alts.items()}
+            own = self.own_outline(part)
             out[part] = {"img": img, "pivot": piv, "alts": alts,
-                         "outline": tuple(self.rig["outline"]) if self.rig.get("outline") else edge_colour(img)}
+                         "outline": (edge_colour(img) or (tuple(self.rig["outline"]) if self.rig.get("outline") else None))
+                         if own else None}
         return out
+
+    # ---------------------------------------------------------- outlines: per part, or drawn on the assembled figure
+    @property
+    def assembled(self):
+        """Outline drawn after assembly when the rig names skin groups (parts then come without outlines)."""
+        return bool(self.rig.get("groups"))
+
+    def group_of(self, part):
+        for g, spec in (self.rig.get("groups") or {}).items():
+            if part in (spec.get("parts", []) if isinstance(spec, dict) else spec):
+                return g
+        return part                                   # a part in no group is a group of its own
+
+    def own_outline(self, part):
+        """A part that brings its own drawn outline (hair, ears): its pixels are kept as drawn and its outline is
+        closed again after turning. Without skin groups every part is drawn this way."""
+        if not self.assembled:
+            return True
+        return self.parts[part].get("outline") == "own"
+
+    def group_colour(self, g):
+        spec = (self.rig.get("groups") or {}).get(g)
+        if isinstance(spec, dict) and spec.get("outline"):
+            return tuple(spec["outline"])
+        return tuple(self.rig.get("outline", (30, 20, 17)))
+
+    def outline_figure(self, img, idmap):
+        """Draw the outline on the assembled figure: on its silhouette, and wherever a part in front meets a part of
+        a different skin group behind it; parts of one group join with no line. Lines take the front group's outline
+        colour. "outline_side": "inside" (default: the line replaces the front part's edge pixel, the silhouette stays
+        as drawn) or "outside" (the line goes on the pixel next to it, so the figure grows by one pixel)."""
+        names = list(self.parts)
+        n = len(names)
+        z = np.array([-1e9] + [float(self.parts[p].get("z", 0)) + names.index(p) * 1e-3 for p in names])
+        groups = [""] + [self.group_of(p) for p in names]
+        gid = {g: i for i, g in enumerate(dict.fromkeys(groups))}
+        gnum = np.array([gid[g] for g in groups])
+        own = np.array([False] + [self.own_outline(p) for p in names])
+        colour = {i: self.group_colour(groups[i]) for i in range(1, n + 1)}
+        zm, gm = z[idmap], gnum[idmap]
+        H, W = idmap.shape
+        out, ids = img.copy(), idmap.copy()
+        inside = self.rig.get("outline_side", "inside") != "outside"
+        pad_id = np.pad(idmap, 1)
+        pad_z = np.pad(zm, 1, constant_values=-1e9)
+        pad_g = np.pad(gm, 1, constant_values=-1)
+        shifts = ((0, 1), (2, 1), (1, 0), (1, 2))
+        if inside:
+            line = np.zeros((H, W), bool)
+            for sy, sx in shifts:
+                nz, ng = pad_z[sy:sy + H, sx:sx + W], pad_g[sy:sy + H, sx:sx + W]
+                nid = pad_id[sy:sy + H, sx:sx + W]
+                line |= (idmap > 0) & ((nid == 0) | ((nz < zm) & (ng != gm)))
+            line &= ~own[idmap]
+            for y, x in zip(*np.nonzero(line)):
+                out[y, x, :3] = colour[int(idmap[y, x])]
+                out[y, x, 3] = 255
+        else:
+            best_z = np.full((H, W), -1e9)
+            best_id = np.zeros((H, W), int)
+            for sy, sx in shifts:
+                nz, ng = pad_z[sy:sy + H, sx:sx + W], pad_g[sy:sy + H, sx:sx + W]
+                nid = pad_id[sy:sy + H, sx:sx + W]
+                cand = (nid > 0) & ~own[nid] & (nz > zm) & (ng != gm) & (nz > best_z)
+                best_z = np.where(cand, nz, best_z)
+                best_id = np.where(cand, nid, best_id)
+            for y, x in zip(*np.nonzero(best_id)):
+                out[y, x, :3] = colour[int(best_id[y, x])]
+                out[y, x, 3] = 255
+                if idmap[y, x] == 0:
+                    ids[y, x] = best_id[y, x]
+        return out, ids
 
     def frame_spec(self, i):
         fr = self.rig.get("frames", {})
@@ -279,6 +353,8 @@ class Puppet:
             ok = (Y >= 0) & (X >= 0) & (Y < self.canvas) & (X < self.canvas)
             img[Y[ok], X[ok]] = t[ys[ok], xs[ok]]
             idmap[Y[ok], X[ok]] = names.index(part) + 1
+        if self.assembled:
+            img, idmap = self.outline_figure(img, idmap)
         return (img, idmap) if ids else img
 
     def bones(self, i):
@@ -550,8 +626,61 @@ def _draw_bones(c, pp, f, zoom, d):
 
 
 # ================================================================ a starting rig
+PARENTS = {"neck": "barrel", "head": "neck", "mane": "neck", "forelock": "head", "near_ear": "head",
+           "far_ear": "head", "ear": "head", "tail": "barrel", "bridle": "head", "reins": "head", "saddle": "barrel",
+           "blanket": "barrel"}
+
+
+def parent_for(part, root):
+    m = LEG.match(part)
+    if m:
+        return root if m.group(3) == "upper" else f"{m.group(1)}_{m.group(2)}_{'upper' if m.group(3) == 'lower' else 'lower'}"
+    return PARENTS.get(part, root)
+
+
+def rig_from_layout(d, layout):
+    """A rig from an assembled layout (parts.json: each part's top-left "at" and its "pivot", both in the 64 px
+    canvas of the standing east frame, plus a back-to-front "order"), as the pony's drawing script writes it."""
+    parts = layout["parts"]
+    order = layout.get("order") or list(parts)
+    root = "barrel" if "barrel" in parts else order[0]
+    zero = order.index(root)
+    rig = {"name": d.name, "canvas": int(layout.get("cell", 64)), "root": root, "root_at": list(parts[root]["pivot"]),
+           "walk_frames": 8, "replace_tolerance": 10, "outline": [34, 20, 10], "outline_side": "inside",
+           "groups": {"coat": {"parts": [p for p in ("barrel", "neck", "head", "near_fore_upper", "near_hind_upper")
+                                         if p in parts], "outline": [34, 20, 10]},
+                      "hair": {"parts": [p for p in ("mane", "forelock", "tail") if p in parts], "outline": [14, 10, 8]}},
+           "parts": {}, "frames": {"stand": {"root": [0, 0], "angles": {}},
+                                   "walk": [{"root": [0, 0], "angles": {}} for _ in range(8)]},
+           "layout": "parts.json"}
+    for side in ("near", "far"):
+        for grp in ("fore", "hind"):
+            names = [f"{side}_{grp}_{k}" for k in ("upper", "lower", "hoof")
+                     if f"{side}_{grp}_{k}" in parts and not (side == "near" and k == "upper")]
+            if names:
+                rig["groups"][f"{side}_{grp}_leg"] = {"parts": names}
+    for p, spec in parts.items():
+        ax, ay = spec["at"]
+        px, py = spec["pivot"]
+        entry = {"image": Path(spec.get("file", f"parts/{p}.png")).name, "pivot": [px - ax, py - ay],
+                 "z": order.index(p) - zero if p in order else 0}
+        if p != root:
+            par = parent_for(p, root)
+            if par not in parts:
+                par = root
+            pax, pay = parts[par]["at"]
+            entry["parent"] = par
+            entry["at"] = [px - pax, py - pay]
+        rig["parts"][p] = entry
+    return rig
+
+
 def new_rig(name, root=None):
     d = (root or PUPPETS) / name
+    if (d / "parts.json").exists():
+        rig = rig_from_layout(d, json.loads((d / "parts.json").read_text(encoding="utf-8")))
+        (d / "rig.json").write_bytes((json.dumps(rig, indent=1) + "\n").encode("utf-8"))
+        return d / "rig.json"
     parts = sorted(p.stem for p in (d / "parts").glob("*.png") if "@" not in p.stem)
     if not parts:
         raise SystemExit(f"put the part images in {d / 'parts'} first")
@@ -631,7 +760,7 @@ def main(argv=None):
 
 
 # ================================================================ the demo animal (plain shapes, our own)
-def _shape(w, h, fill, dark, kind="rect", shade=None):
+def _shape(w, h, fill, dark, kind="rect", shade=None, outline=True):
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     dr = ImageDraw.Draw(img)
     if kind == "ellipse":
@@ -646,8 +775,9 @@ def _shape(w, h, fill, dark, kind="rect", shade=None):
         band = (np.arange(h)[:, None] - top) / max(bot - top, 1)
         a[m & (band < 0.3)] = (*shade[0], 255)
         a[m & (band > 0.72)] = (*shade[1], 255)
-    edge = m & ~C.erode(m, 1)
-    a[edge] = (*dark, 255)
+    if outline:
+        edge = m & ~C.erode(m, 1)
+        a[edge] = (*dark, 255)
     return a
 
 
@@ -657,23 +787,26 @@ def make_demo(d):
     (d / "parts").mkdir(parents=True, exist_ok=True)
     coat, light, shadow, dark = (150, 112, 70), (190, 150, 100), (112, 80, 48), (30, 20, 17)
     hoof = (60, 48, 40)
-    shapes = {"barrel": _shape(28, 14, coat, dark, "ellipse", (light, shadow)),
-              "neck": _shape(7, 12, coat, dark, "rect", (light, shadow)),
-              "head": _shape(12, 7, coat, dark, "ellipse", (light, shadow)),
-              "tail": _shape(4, 12, (70, 50, 34), dark),
-              "near_fore_upper": _shape(5, 8, coat, dark), "near_fore_lower": _shape(4, 8, coat, dark),
-              "near_fore_hoof": _shape(5, 3, hoof, dark)}
+    # coat parts come WITHOUT outlines: the rig draws the line on the assembled figure (skin groups); the tail brings
+    # its own outline, to show both ways
+    shapes = {"barrel": _shape(28, 14, coat, dark, "ellipse", (light, shadow), outline=False),
+              "neck": _shape(7, 12, coat, dark, "rect", (light, shadow), outline=False),
+              "head": _shape(12, 7, coat, dark, "ellipse", (light, shadow), outline=False),
+              "tail": _shape(4, 12, (70, 50, 34), (14, 10, 8)),
+              "near_fore_upper": _shape(5, 8, coat, dark, outline=False),
+              "near_fore_lower": _shape(4, 8, coat, dark, outline=False),
+              "near_fore_hoof": _shape(5, 3, hoof, dark, outline=False)}
     for k, v in shapes.items():
         Image.fromarray(v).save(d / "parts" / f"{k}.png")
     # a folded-cannon replacement: the lower leg drawn bent, used near -60 degrees
-    alt = _shape(4, 8, coat, dark)
+    alt = _shape(4, 8, coat, dark, outline=False)
     alt[2:4, 1:3] = (*light, 255)
     Image.fromarray(alt).save(d / "parts" / "near_fore_lower@-60.png")
     parts = {
         "barrel": {"image": "barrel.png", "pivot": [14, 7], "z": 0},
         "neck": {"image": "neck.png", "pivot": [3, 11], "parent": "barrel", "at": [24, 4], "z": 1, "rest": 0},
         "head": {"image": "head.png", "pivot": [2, 3], "parent": "neck", "at": [4, 1], "z": 2},
-        "tail": {"image": "tail.png", "pivot": [2, 0], "parent": "barrel", "at": [1, 4], "z": -1},
+        "tail": {"image": "tail.png", "pivot": [2, 0], "parent": "barrel", "at": [1, 4], "z": -1, "outline": "own"},
     }
     for side, z, dk in (("near", 5, 1.0), ("far", -5, 0.8)):
         for grp, x in (("fore", 22), ("hind", 6)):
@@ -684,7 +817,16 @@ def make_demo(d):
             parts[f"{side}_{grp}_hoof"] = {"image": "near_fore_hoof.png", "pivot": [2, 0],
                                            "parent": f"{side}_{grp}_lower", "at": [2, 7], "z": z, "darken": dk}
     rig = {"name": "puppet_demo", "canvas": 64, "root": "barrel", "root_at": [36, 36], "walk_frames": 8,
-           "replace_tolerance": 10, "ref": "look_435.png", "parts": parts,
+           "replace_tolerance": 10, "ref": "look_435.png", "outline": list(dark), "outline_side": "inside",
+           "groups": {"coat": {"parts": ["barrel", "neck", "head", "near_fore_upper", "near_hind_upper"],
+                               "outline": list(dark)},
+                      "near_fore_leg": {"parts": ["near_fore_lower", "near_fore_hoof"]},
+                      "near_hind_leg": {"parts": ["near_hind_lower", "near_hind_hoof"]},
+                      "far_fore_leg": {"parts": ["far_fore_upper", "far_fore_lower", "far_fore_hoof"],
+                                       "outline": [24, 16, 14]},
+                      "far_hind_leg": {"parts": ["far_hind_upper", "far_hind_lower", "far_hind_hoof"],
+                                       "outline": [24, 16, 14]}},
+           "parts": parts,
            "frames": {"stand": {"root": [0, 0], "angles": {"neck": -20, "head": 30, "tail": -15}},
                       "walk": [{"root": [0, 0], "angles": {"neck": -20, "head": 30, "tail": -15}} for _ in range(8)]}}
     (d / "rig.json").write_bytes((json.dumps(rig, indent=1) + "\n").encode("utf-8"))
@@ -758,6 +900,56 @@ def selftest():
         check(-60.0 in alt, "a part@deg.png replacement is found", list(alt))
         img2 = pp.pose(2)
         check((img2[..., :3] == (190, 150, 100)).all(-1).any(), "the replacement is drawn near its angle")
+        # outline drawn on the assembled figure: none between coat parts, one where a leg of another group is in
+        # front of the barrel, on the silhouette in the group's colour; the tail keeps its own drawn outline
+        img0, idm0 = pp.pose(0, ids=True)
+        nm = list(pp.parts)
+        pid = lambda p: nm.index(p) + 1                                     # noqa: E731
+        dark = (30, 20, 17)
+        isline = np.all(img0[..., :3] == dark, -1) & (img0[..., 3] > 0)
+        bar, nec = idm0 == pid("barrel"), idm0 == pid("neck")
+        touch = nec & (np.roll(bar, 1, 0) | np.roll(bar, -1, 0) | np.roll(bar, 1, 1) | np.roll(bar, -1, 1))
+        inner = touch & ~np.roll(idm0 == 0, 1, 0) & ~np.roll(idm0 == 0, -1, 0) & ~np.roll(idm0 == 0, 1, 1) \
+            & ~np.roll(idm0 == 0, -1, 1)
+        check(inner.any() and not (isline & inner).any(), "no line where two coat parts meet (one skin group)")
+        nb = lambda m: np.roll(m, 1, 0) | np.roll(m, -1, 0) | np.roll(m, 1, 1) | np.roll(m, -1, 1)   # noqa: E731
+        farl = np.isin(idm0, [pid(p) for p in nm if p.startswith("far_")])
+        bar_over_far = bar & nb(farl)
+        low = idm0 == pid("near_fore_lower")
+        low_over_up = low & nb(idm0 == pid("near_fore_upper"))
+        check(bar_over_far.any() and isline[bar_over_far].all() and low_over_up.any() and isline[low_over_up].all(),
+              "a line where a front part meets a different group behind it (barrel over far legs, lower leg over upper)")
+        fig = idm0 > 0
+        sil = fig & ~C.erode(fig, 1) & ~(idm0 == pid("tail"))
+        coat_sil = sil & np.isin(idm0, [pid(p) for p in ("barrel", "neck", "head")])
+        check(coat_sil.any() and isline[coat_sil].all(), "the coat's silhouette is outlined in its group colour")
+        far = np.isin(idm0, [pid(p) for p in ("far_fore_upper", "far_fore_lower", "far_hind_upper")]) & sil
+        check(far.any() and np.all(img0[far][:, :3] == (24, 16, 14), -1).all(), "each group has its own outline colour")
+        tail_src = pp.sets["E"]["tail"]["img"]
+        tl = idm0 == pid("tail")
+        check({tuple(c) for c in img0[tl][:, :3]} <= {tuple(c) for c in tail_src[tail_src[..., 3] > 0][:, :3]},
+              "a part that brings its own outline is kept as drawn")
+        pp.rig["frames"]["walk"][4]["angles"].update({"neck": 25, "near_fore_upper": 40})
+        img4, idm4 = pp.pose(5, ids=True)
+        f4 = idm4 > 0
+        s4 = f4 & ~C.erode(f4, 1) & ~(idm4 == pid("tail"))
+        check(np.all(img4[s4][:, :3] == dark, -1).sum() + np.all(img4[s4][:, :3] == (24, 16, 14), -1).sum() == s4.sum(),
+              "after turning parts the assembled outline is closed all round")
+        pp.rig["outline_side"] = "outside"
+        img_o = pp.pose(0)
+        check(int((img_o[..., 3] > 0).sum()) > int(fig.sum()), "outline_side outside grows the figure by its line")
+        pp.rig["outline_side"] = "inside"
+        # a parts.json layout (the pony's drawing script) becomes a rig
+        lay = {"cell": 64, "order": ["far_fore_upper", "barrel", "near_fore_upper", "neck"],
+               "parts": {"barrel": {"file": "parts/barrel.png", "at": [10, 30], "pivot": [24, 37]},
+                         "neck": {"file": "parts/neck.png", "at": [30, 20], "pivot": [33, 31]},
+                         "near_fore_upper": {"file": "parts/near_fore_upper.png", "at": [30, 40], "pivot": [32, 40]},
+                         "far_fore_upper": {"file": "parts/near_fore_upper.png", "at": [27, 39], "pivot": [29, 39]}}}
+        rg = rig_from_layout(root / "puppet_demo", lay)
+        check(rg["root_at"] == [24, 37] and rg["parts"]["neck"]["pivot"] == [3, 11]
+              and rg["parts"]["neck"]["at"] == [23, 1] and rg["parts"]["far_fore_upper"]["z"] < 0
+              and rg["parts"]["near_fore_upper"]["z"] > 0 and "coat" in rg["groups"],
+              "a parts.json layout becomes a rig (pivots, at points, order, skin groups)", rg["parts"]["neck"])
         out, warn = build(pp, root / "out")
         e = np.array(Image.open(out / "frames" / "E_1.png"))
         s = np.array(Image.open(out / "frames" / "S_1.png"))

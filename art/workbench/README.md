@@ -257,8 +257,8 @@ rig poses it for every frame. Worked example: `art/puppets/puppet_demo/` (a plai
 walking with timing seeded from Tibia's Horse 435).
 
 A puppet is a folder `art/puppets/<name>/`:
-- `parts/<part>.png`: one part each, drawn in the EAST view as seen in game (lean included), with its own closed
-  dark outline. Names the seeder knows: `barrel` (the root), `neck`, `head`, `mane`, `forelock`, `tail`, and each leg
+- `parts/<part>.png`: one part each, drawn in the EAST view as seen in game (lean included): without an outline
+  when the rig uses skin groups (below), otherwise with its own closed dark outline. Names the seeder knows: `barrel` (the root), `neck`, `head`, `mane`, `forelock`, `tail`, and each leg
   as `<near|far>_<fore|hind>_<upper|lower|hoof>`; tack and anything else may be added.
 - `parts/<part>@<deg>.png`: a hand-drawn replacement used when the part's angle on screen is within
   `replace_tolerance` (10) degrees of `<deg>`, turned only by the difference. Use it where turning looks bad (a folded leg).
@@ -270,9 +270,25 @@ A puppet is a folder `art/puppets/<name>/`:
   near leg's image). Frames: `stand` and `walk` (8 entries), each `{"root": [dx, dy], "angles": {part: degrees}}`,
   angles relative to the parent, positive = counter-clockwise on screen (a hanging leg swings forward, a neck lifts).
 
+**Outlines on the assembled figure (skin groups).** A closed outline on every part brings back seams between coat
+parts (the rendered pony looked strung together), so a rig with `"groups"` draws the outline after the parts are put
+together: `"groups": {"coat": {"parts": ["barrel", "neck", "head", "near_fore_upper", "near_hind_upper"],
+"outline": [r, g, b]}, ...}`. Parts then come with no outline. The line goes on the figure's silhouette and wherever a
+part in front meets a part of a DIFFERENT group behind it (a near lower leg over the upper, the barrel over the far
+legs, the tail over the haunch, tack over the coat), in the front group's outline colour; parts of one group join with
+no line. A part in no group is a group of its own (default colour `"outline"`). `"outline_side": "inside"` (default:
+the line replaces the edge pixel, so the silhouette stays as drawn) or `"outside"` (the line is added next to it).
+A part marked `"outline": "own"` (hair, ears drawn with their own line) is kept exactly as drawn and closed again after
+turning. Because the line is drawn after every pose, turned parts stay outlined all round. Without `"groups"` every
+part keeps its own outline (the first way).
+
 Commands:
-- `python art/workbench/puppet.py new <name>`: a starting rig.json for the images in `parts/` (pivots guessed,
-  leg chains linked, near legs over and far legs under the barrel); then set pivots and `at` points by hand.
+- `python art/workbench/puppet.py new <name>`: a starting rig.json. With a `parts.json` layout in the folder (the
+  pony's drawing script writes one: each part's top-left `at` and its `pivot` in the standing east frame's canvas,
+  and a back-to-front `order`) the rig is made from it: pivots, `at` points, parents (legs chained, neck and tail on
+  the barrel, head on the neck, mane on the neck, forelock and ears on the head), draw order, and starting skin
+  groups (coat = barrel, neck, head, near upper legs; hair = mane, forelock, tail; one group per remaining leg).
+  Without one it guesses pivots from the images; then set pivots and `at` points by hand.
 - `python art/workbench/puppet.py seed <name> --from tibia:435`: fills the leg parts' walk angles and the body's bob
   from the reference's traced legs (the construction study's leg view): angles and timing only, never pixels. A near
   leg missing in a frame borrows its group's other traced leg; the far leg runs half a step behind the near one; gaps
