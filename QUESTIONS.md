@@ -8,6 +8,13 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q151. Must Floor 2's story wait until a player has finished Floor 1's? (2026-12-07, roadmap HL5)
+Floor 2's story, the Herd Road, carries the First Climb on from where Floor 1's ended (Elder Odila of Highrest was the herders' girl who guided them as a child). A player can stand on Floor 2 without having finished Floor 1's story, because the floor opens for everyone once a party beats the Axe-Lord.
+- **Recommendation:** no wait. Anyone on Floor 2 can start the Herd Road at level 36; it makes sense on its own, and players who did Floor 1's story recognise the names.
+- **Other ways:** chapter 1 only after Floor 1's last chapter (a tidier story, but it blocks people who skipped it and makes them go back down).
+- **Assumed until you answer:** no wait.
+- **Jay's answer:**
+
 ### Q150. How finished must Floor 2 be before the friends test? (2026-12-07, Floor 2 plan)
 The audit (`docs/reviews/floor2-state-2026-12-07.md`) found Floor 2 is a working skeleton: about a fifth of what a player meets is finished. Floor 1 takes 11 to 15 hours, so friends will not reach Floor 2 on the first evenings.
 - **Recommendation:** the friends test does not wait for Floor 2. Floor 2 is built now in this order: the land, the town, the tower part (Pass, labyrinth, boss hall), then people, secrets, houses and mounts. It must be at Floor 1's standard before public launch.
