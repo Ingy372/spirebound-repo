@@ -3,7 +3,7 @@ local npcName = "Stablehand Wyn"
 local npcType = Game.createNpcType(npcName)
 local npcConfig = {}
 npcConfig.name = npcName
-npcConfig.description = "the keeper of Highrest's shut stable"
+npcConfig.description = "the keeper of Highrest's stable"
 npcConfig.health = 100
 npcConfig.maxHealth = npcConfig.health
 npcConfig.walkInterval = 2000
@@ -13,8 +13,11 @@ npcConfig.flags = { floorchange = false }
 npcConfig.voices = {
 	interval = 45000,
 	chance = 25,
-	{ text = "Stalls swept, nobody to fill them." },
+	{ text = "Stalls swept, water fresh." },
 	{ text = "One day this yard will be the busiest in town." },
+}
+npcConfig.shop = {
+	{ itemName = "oat cake", clientId = 11685, buy = 35 },
 }
 
 local keywordHandler = KeywordHandler:new()
@@ -26,6 +29,10 @@ npcType.onMove = function(npc, creature, from, to) npcHandler:onMove(npc, creatu
 npcType.onSay = function(npc, creature, type, message) npcHandler:onSay(npc, creature, type, message) end
 npcType.onCloseChannel = function(npc, player) npcHandler:onCloseChannel(npc, player) end
 npcType.onBuyItem = function(npc, player, itemId, subType, amount, ignore, inBackpacks, totalCost)
+	if SpireMounts and not SpireMounts.mayBuy(player, itemId) then -- HL10: oat cake is for riders (The First Saddle first)
+		player:sendCancelMessage("Wyn keeps the oat cake for riders. Ask about the first saddle.")
+		return
+	end
 	-- (as Hearthgate's shops: "ignore capacity" is never passed on; a purchase too heavy to carry is refused in words)
 	local it = ItemType(itemId)
 	if it and it:getWeight(amount) > player:getFreeCapacity() then
@@ -52,6 +59,10 @@ local function creatureSayCallback(npc, player, type, msg)
 	if not npcHandler:checkInteraction(npc, player) then
 		return false
 	end
+	-- HL10: the stable, The First Saddle and the halter (lib/spirebound/mounts.lua)
+	if SpireMounts and SpireMounts.talk(npc, npcHandler, player, msg, npcName) then
+		return false
+	end
 	-- what this person says and does (lib/spirebound/highrest.lua): the First Climb, the Highlands, quests, the forge
 	if SpireHighrest and SpireHighrest.talk(npc, npcHandler, player, msg, npcName) then
 		return false
@@ -62,7 +73,7 @@ end
 npcHandler:setMessage(MESSAGE_GREET, "Oh! A visitor. Hello, |PLAYERNAME|. The {stable}'s shut, I'm afraid. I keep it swept anyway.")
 npcHandler:setMessage(MESSAGE_FAREWELL, "Good climbing, |PLAYERNAME|.")
 npcHandler:setMessage(MESSAGE_WALKAWAY, "Good climbing.")
-npcHandler:setCallback(CALLBACK_GREET, refuseMurderers)
+npcHandler:setCallback(CALLBACK_GREET, function(npc, player) npcHandler:setMessage(MESSAGE_GREET, (SpireMounts and SpireMounts.ridingOpen()) and SpireMounts.TEXT.wynGreet or "Oh! A visitor. Hello, |PLAYERNAME|. The {stable}'s shut, I'm afraid. I keep it swept anyway.") return refuseMurderers(npc, player) end)
 npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 npcType:register(npcConfig)

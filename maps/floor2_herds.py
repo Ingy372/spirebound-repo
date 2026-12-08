@@ -21,6 +21,12 @@ HERDS = [  # (name, how many in a herd, the step it grazes on: "downs", "shelf" 
     ("Heath Grouse", 3, None),
 ]
 PER_KIND = 4            # herds of each kind
+# HL10 (The First Saddle, design docs/superpowers/specs/2026-12-07-floor2-mounts-design.md section 5): the Fell Pony
+# herds, one coat per herd, each grazing two meadows on the Downs (when a herd bolts, a gentler finds it again at its
+# other meadow). Placed after the other herds, so none of theirs moves; named points f2_pony_<coat>_<meadow>.
+PONIES = [("Dun Fell Pony", 3), ("Grulla Fell Pony", 3), ("Red Dun Fell Pony", 3)]
+PONY_MEADOWS = 2
+PONY_GAPS = (20, 16, 12, 9, 6)  # tiles between a pony herd and any other herd (GAP first): the widest that still finds room
 GAP = 20                # tiles between two herds
 AWAY_GROUND = 8         # from a walled ground's wall
 AWAY_GATE = 16          # from a ground's gate (the gate stays quiet)
@@ -128,6 +134,26 @@ def place(m):
     drink = drinking_place(m, spots)
     if drink:
         m.points["f2_dusk_drink"] = drink
+    m.f2_ponies = []
+    for meadow in range(1, PONY_MEADOWS + 1):
+        for coat, (name, n) in enumerate(PONIES, 1):
+            pool = []
+            for steps in (("downs",), ("downs", "shelf")):   # the Downs first; the Shelf's edge if they are full
+                for gap in PONY_GAPS:   # the Downs are already well grazed: the ponies take the widest room still free
+                    pool = [c for c in cands if c[2] in steps and all(max(abs(c[0] - a), abs(c[1] - b)) >= gap for a, b in spots)]
+                    if pool:
+                        break
+                if pool:
+                    break
+            if not pool:
+                continue
+            best = max(pool, key=lambda c: (min([max(abs(c[0] - a), abs(c[1] - b)) for a, b in spots] or [0]), -c[1], -c[0]))
+            offs = _herd_offsets(m, best[0], best[1], Z, n)
+            kids = [(name, a, b, spawn_time(RESPAWN)) for a, b in offs]
+            m.monsters.append((kids, (best[0], best[1], Z), RADIUS, len(kids), spawn_time(RESPAWN)))
+            spots.append(best[:2])
+            m.f2_ponies.append((name, (best[0], best[1], Z), len(kids)))
+            m.points[f"f2_pony_{coat}_{meadow}"] = (best[0], best[1], Z)
     return placed
 
 
@@ -175,6 +201,10 @@ def check(m):
     for name, _n, _s in HERDS:
         if not any(p[0] == name for p in placed):
             out.append(f"Floor 2 herds: no herd of {name} found room on the open land")
+    for coat in range(1, len(PONIES) + 1):
+        for meadow in range(1, PONY_MEADOWS + 1):
+            if f"f2_pony_{coat}_{meadow}" not in m.points:
+                out.append(f"Floor 2 herds: no meadow {meadow} for the {PONIES[coat - 1][0]} herd (HL10)")
     if "f2_dusk_drink" not in m.points:
         out.append("Floor 2 herds: no open bank on the Hornwater for the herd that drinks at dusk")
     return out

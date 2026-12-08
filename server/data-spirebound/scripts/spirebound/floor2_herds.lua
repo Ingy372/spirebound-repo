@@ -6,7 +6,10 @@
 SpireHerds = SpireHerds or { bolting = {} }
 local H = SpireHerds
 H.KINDS = { ["Highland Roe"] = "The roe bound away, white tails up!", ["Fell Wether"] = "The flock scatters, bleating!",
-	["Heath Grouse"] = "The covey bursts up with a whirr of wings!" }
+	["Heath Grouse"] = "The covey bursts up with a whirr of wings!",
+	-- HL10: the Fell Pony herds (one per coat), the ones The First Saddle gentles (lib/spirebound/mounts.lua)
+	["Dun Fell Pony"] = "The ponies wheel and gallop off, manes up!", ["Grulla Fell Pony"] = "The ponies wheel and gallop off, manes up!",
+	["Red Dun Fell Pony"] = "The ponies wheel and gallop off, manes up!" }
 H.RANGE = 7          -- herd mates this close bolt with the one that is hurt
 H.BURST = 220        -- speed added while bolting
 H.BOLT_MS = 6000     -- how long a bolt lasts
@@ -71,6 +74,10 @@ function H.startle(hurt)
 	if n > 0 and (H.alarmAt[hurt:getId()] or 0) <= now then
 		H.alarmAt[hurt:getId()] = now + H.ALARM_MS
 		hurt:say(H.KINDS[hurt:getName()] or "The herd bolts!", TALKTYPE_MONSTER_SAY)
+	end
+	local herd = SpireMounts and SpireMounts.herdOfName(hurt:getName())
+	if herd then -- HL10: whoever was gentling this pony herd sees it bolt (progress kept)
+		SpireMounts.onPonyBolt(herd, p)
 	end
 	return n
 end

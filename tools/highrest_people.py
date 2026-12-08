@@ -61,15 +61,16 @@ def _rows(d, ids=None):
     return [r for r in d.get("shop", []) if ids is None or r[1] in ids]
 
 
-def shops():
-    """Each shop's rows (name, client id, buy, sell)."""
+def shops(mounts=True):
+    """Each shop's rows (name, client id, buy, sell). mounts=False leaves out Wyn's oat cake (tools/economy_floor2.py
+    prices it, so it reads the shops without it)."""
     import crystals
     import gen_floor_content
     from floors import FLOORS
     from gen_npcs import NPCS as HG
     base = gen_floor_content.npc_defs(2, FLOORS[2])        # Floor 2's priced rows: what tools/economy_floor2.py models
     flasks = _rows(HG["hearthgate_alchemist"], {283, 284, 285})
-    return {
+    out = {
         # great potions need level 80 (potions.lua): nobody on Floor 2 can drink one, so Highrest does not stock them
         "quartermaster": [r for r in base["floor2_quartermaster"]["shop"] if r[1] not in (238, 239)] + flasks,
         "merchant": base["floor2_merchant"]["shop"] + _rows(HG["hearthgate_merchant"], {2920, 2853, 3600}),
@@ -82,6 +83,10 @@ def shops():
         "rope": _rows(HG["hearthgate_merchant"], {3003}),
         "stall": _rows(HG["hearthgate_innkeeper"], {3607, 3582, 3577}),
     }
+    if mounts:   # HL10: Wyn sells oat cake once you have ridden out (lib/spirebound/mounts.lua mayBuy); price from the Floor 2 economy
+        import gen_mounts
+        out["stable"] = [("oat cake", gen_mounts.OAT_CAKE_ITEM[0], gen_mounts.prices()["oat_cake"], None)]
+    return out
 
 
 # ---------------------------------------------------------------- the cast
@@ -179,10 +184,10 @@ CAST = {
         climb="They carried no crystals; there were none then. Imagine climbing this high with no way home. Then imagine choosing it.",
         highlands="Hold a Verdant Waycrystal still for three breaths and it takes you to Highrest, or to the gate of a ground you're strong enough for. It does nothing in a fight. Nothing at all. I've had complaints."),
     "highrest_stablehand": dict(
-        name="Stablehand Wyn", desc="the keeper of Highrest's shut stable", look=(137, 58, 68, 109, 115, 0),
+        name="Stablehand Wyn", desc="the keeper of Highrest's stable", look=(137, 58, 68, 109, 115, 0),
         place=("point", "f2_npc_stablemaster"), where="the stable yard on Tally Lane",
         greet="Oh! A visitor. Hello, |PLAYERNAME|. The {stable}'s shut, I'm afraid. I keep it swept anyway.",
-        voices=["Stalls swept, nobody to fill them.", "One day this yard will be the busiest in town."],
+        voices=["Stalls swept, water fresh.", "One day this yard will be the busiest in town."],
         job="I keep Highrest's stable. It's shut: the stalls stand empty. I sweep them every morning all the same.",
         climb="They walked. Everybody walked, back then. The herders still do.",
         highlands="No Highland beast has ever carried a rider. Not yet. Some of the herders swear a grazer could be gentled to it, if anyone had the patience.",
@@ -357,7 +362,11 @@ def lua_val(v):
 
 SHOP_OF = {"highrest_quartermaster": "quartermaster", "highrest_merchant": "merchant", "highrest_outfitter": "outfitter",
            "highrest_runewright": "runewright", "highrest_innkeeper": "inn", "highrest_smith": "smith",
-           "highrest_armourer": "armourer", "highrest_ropemaker": "rope", "highrest_shepherdess": "stall"}
+           "highrest_armourer": "armourer", "highrest_ropemaker": "rope", "highrest_shepherdess": "stall",
+           "highrest_stablehand": "stable"}
+# HL10: these people hand their words to the mounts first (lib/spirebound/mounts.lua SpireMounts.talk): Wyn's stable and
+# The First Saddle, Iwan's halter
+MOUNT_TALK = {"highrest_stablehand", "highrest_ropemaker"}
 
 
 def check_prices(sh):
@@ -399,6 +408,10 @@ npcType.onMove = function(npc, creature, from, to) npcHandler:onMove(npc, creatu
 npcType.onSay = function(npc, creature, type, message) npcHandler:onSay(npc, creature, type, message) end
 npcType.onCloseChannel = function(npc, player) npcHandler:onCloseChannel(npc, player) end
 npcType.onBuyItem = function(npc, player, itemId, subType, amount, ignore, inBackpacks, totalCost)
+	if SpireMounts and not SpireMounts.mayBuy(player, itemId) then -- HL10: oat cake is for riders (The First Saddle first)
+		player:sendCancelMessage("Wyn keeps the oat cake for riders. Ask about the first saddle.")
+		return
+	end
 	-- (as Hearthgate's shops: "ignore capacity" is never passed on; a purchase too heavy to carry is refused in words)
 	local it = ItemType(itemId)
 	if it and it:getWeight(amount) > player:getFreeCapacity() then
@@ -425,7 +438,7 @@ local function creatureSayCallback(npc, player, type, msg)
 	if not npcHandler:checkInteraction(npc, player) then
 		return false
 	end
-	-- what this person says and does (lib/spirebound/highrest.lua): the First Climb, the Highlands, quests, the forge
+{pre_call}	-- what this person says and does (lib/spirebound/highrest.lua): the First Climb, the Highlands, quests, the forge
 	if SpireHighrest and SpireHighrest.talk(npc, npcHandler, player, msg, npcName) then
 		return false
 	end
@@ -518,9 +531,16 @@ def render(key, d, sh):
     elif kind == "bank":
         kind_call = BANK_CALL
         greet_cb = "function(npc, player) return refuseMurderers(npc, player) and NpcBankGreetCallback(npc, player) end"
+    pre_call = ""
+    if key == "highrest_stablehand":   # HL10: once riding is open Wyn greets you from an open yard
+        greet_cb = ("function(npc, player) npcHandler:setMessage(MESSAGE_GREET, (SpireMounts and SpireMounts.ridingOpen()) "
+                    "and SpireMounts.TEXT.wynGreet or " + lua_str(d["greet"]) + ") return refuseMurderers(npc, player) end")
+    if key in MOUNT_TALK:
+        pre_call = ("\t-- HL10: the stable, The First Saddle and the halter (lib/spirebound/mounts.lua)\n"
+                    "\tif SpireMounts and SpireMounts.talk(npc, npcHandler, player, msg, npcName) then\n\t\treturn false\n\tend\n")
     return NPC_TEMPLATE.format(name=lua_str(d["name"]), desc=lua_str(d["desc"]), l0=look[0], l1=look[1], l2=look[2],
                                l3=look[3], l4=look[4], l5=look[5], voices=voices, shop=shop, kind_logic=kind_logic,
-                               kind_call=kind_call, greet=lua_str(d["greet"]), greet_cb=greet_cb)
+                               kind_call=kind_call, greet=lua_str(d["greet"]), greet_cb=greet_cb, pre_call=pre_call)
 
 
 def people_lua():

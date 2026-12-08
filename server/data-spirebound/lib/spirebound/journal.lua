@@ -99,6 +99,9 @@ function SpireJournal.quests(player)
 	add("In progress", active)
 	add("Available", open)
 	add("Completed", done)
+	if SpireMounts and SpireMounts.journalLines then -- HL10: The First Saddle and your stable
+		add("Riding", SpireMounts.journalLines(player))
+	end
 	if #lines == 0 then
 		table.insert(lines, "No quests yet. Talk to the people of Hearthgate.")
 	end

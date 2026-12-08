@@ -154,6 +154,13 @@ function T.talk(npc, handler, player, msg, npcName)
 	end
 	local text = T.TEXT[keeper]
 	local lower = msg:lower()
+	if keeper == "stable" and SpireMounts and SpireMounts.odellLine then -- HL10: the stable is open once Floor 2 is
+		local line = SpireMounts.odellLine(lower)
+		if line then
+			handler:say(line, npc, player)
+			return true
+		end
+	end
 	local pid = player:getId()
 	local key, t = T.teaserOfKeeper(keeper)
 	if lower:find("show", 1, true) or (ITEM_WORDS[key] and lower:find(ITEM_WORDS[key], 1, true)) then

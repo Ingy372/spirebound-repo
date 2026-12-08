@@ -445,3 +445,13 @@ Built with the Blender pipeline (`art/README.md`), checked with `check_creature.
 | [ ] | `highland_roe` (pipeline, quadruped) | 64×64, 12 | A small highland deer, grey-brown with a pale rump and a white flag of a tail, short spiked antlers on the bucks, long ears turned back. Herds of four on the Downs. Meanwhile the Dapple Fawn's look (2343). |
 | [ ] | `fell_wether` (pipeline, quadruped) | 64×64, 12 | The herders' half-wild woolly wether: a heavy dun fleece matted with burrs, a black face and legs, two short curled horns, a herder's red raddle mark on its flank. Flocks of five on the Shelf. Meanwhile the Stonehorn Ram's look (607). |
 | [ ] | `heath_grouse` (pipeline, small bird) | 32×32, 8 | A plump moorland grouse, mottled red-brown with a red comb over the eye and feathered white feet; it runs low through the grass and bursts up when startled. Coveys of three. Meanwhile the Thistle Hen's look (2344). |
+
+## Batch HL10 (2026-12-08): Floor 2's mounts (Priority: medium; placeholders work, Tibia mount pictures on Jay's PC)
+Design: `docs/superpowers/specs/2026-12-07-floor2-mounts-design.md` section 8. Mounts are built with the Blender pipeline on the four-legged model and compared with the closest Tibia mount for size and walk only; the Fell Pony is in progress (`art/models/fell_pony*.py`). Install a finished look by changing `look` in `tools/gen_mounts.py` (it writes `server/core-overrides/XML/mounts.xml`) and the herd animals' `look` in `tools/floor2_monsters.py`.
+
+| Done | Name | Size / frames | Description |
+|---|---|---|---|
+| [ ] | `fell_pony`, `fell_pony_grulla`, `fell_pony_red` (pipeline, quadruped, mount + herd animal) | mount sheet, 4 directions | The Fell Pony in its three herd coats (dun, grulla, red dun). Mount ids 1, 2, 3; herd animals Dun / Grulla / Red Dun Fell Pony. Meanwhile Tibia's rented horses (421, 437, 438). |
+| [ ] | `grazer_yearling`, `hornwater_steer`, `chime_hart`, `crowned_calf` (pipeline, quadruped, mounts) | mount sheet, 4 directions | The other four Floor 2 mounts (design 6). Mount ids 4 to 7. Meanwhile Tibia mount pictures 673, 1673, 685, 1672. |
+| [ ] | riding pose for each class look (outfit session) | outfit frames, 4 directions, with addons | A rider sits: legs apart, hands on the reins, the approved head unchanged (design 8). Without it the client draws the walking figure standing on the beast. |
+| [ ] | `halter`, `oat_cake` (item icons) | 32×32 each, still | A coiled rope halter with a lead; a round, hard honey-oat cake. None may look like a Tibia item. Meanwhile 12307 and 11685. |

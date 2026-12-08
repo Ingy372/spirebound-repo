@@ -130,6 +130,12 @@ HERDS = {
     "Heath Grouse": dict(desc="a heath grouse", look=(2344, 0, 0, 0, 0, 0), corpse=4330, hp=55, xp=6, speed=170,
                          loot=[(3606, 25000, 1), (5890, 40000, 2)], voices=["Go-bak, go-bak, go-bak!"]),
 }
+# HL10: the Fell Pony herds (one coat per herd, two meadows each: maps/floor2_herds.py PONIES), the beasts The First
+# Saddle gentles (lib/spirebound/mounts.lua). Looks: Tibia horses as placeholders until the Fell Pony art
+# (tools/gen_mounts.py MOUNTS keeps the same pictures for the mounts).
+for _name, _look in (("Dun Fell Pony", 421), ("Grulla Fell Pony", 437), ("Red Dun Fell Pony", 438)):
+    HERDS[_name] = dict(desc="a " + _name.lower(), look=(_look, 0, 0, 0, 0, 0), corpse=4016, hp=160, xp=10, speed=200,
+                        loot=[(3577, 30000, 2)], voices=["Hrrmph.", "*stamps*"], tame=True)
 
 
 def herd_monsters():
@@ -137,7 +143,7 @@ def herd_monsters():
     out = {}
     for name, d in HERDS.items():
         out[name] = dict(desc=d["desc"], look=d["look"], corpse=d["corpse"], hp=d["hp"], xp=d["xp"], speed=d["speed"],
-                         race="blood", hostile=False, attacks=[], armor=2, defense=3, run=d["hp"], loot=list(d["loot"]),
+                         race="blood", hostile=False, attacks=[], armor=2, defense=3, run=0 if d.get("tame") else d["hp"], loot=list(d["loot"]),
                          dist=1, floor=FLOOR, voices=list(d["voices"]), events=[HERD_EVENT, "SpireHerdGone"])
     return out
 
@@ -379,7 +385,8 @@ def problems(monsters, prices=None):
         if not h:
             out.append(f"Floor 2 herds: {name} has no monster file")
             continue
-        if h.get("hostile", True) or h["attacks"] or h.get("run", 0) < h["hp"]:
+        shy = not HERDS[name].get("tame")      # HL10: the Fell Ponies let a calm player stand by them (design 5)
+        if h.get("hostile", True) or h["attacks"] or (shy and h.get("run", 0) < h["hp"]):
             out.append(f"Floor 2 herds: {name} must be harmless and shy (no attacks, not hostile, runs at full health)")
         if balance.coin_value(h["loot"]):
             out.append(f"Floor 2 herds: {name} drops coins")

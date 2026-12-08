@@ -30,6 +30,12 @@ local function creatureSayCallback(npc, player, type, msg)
 end
 
 npcHandler:setMessage(MESSAGE_GREET, SpireTeasers.TEXT.stable.greet)
+-- HL10: once Floor 2 is open the stable is open, and Odell greets you as its keeper (lib/spirebound/mounts.lua)
+npcHandler:setCallback(CALLBACK_GREET, function(npc, player)
+	local open = SpireMounts and SpireMounts.ridingOpen()
+	npcHandler:setMessage(MESSAGE_GREET, open and SpireMounts.TEXT.odellGreet or SpireTeasers.TEXT.stable.greet)
+	return true
+end)
 npcHandler:setMessage(MESSAGE_FAREWELL, "Good day. The stalls will keep.")
 npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)

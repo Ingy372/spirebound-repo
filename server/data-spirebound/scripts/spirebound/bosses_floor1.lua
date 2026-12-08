@@ -235,6 +235,12 @@ function death.onDeath(creature, corpse, killer, mostDamageKiller, unjustified, 
 	if SpireHighrest and SpireHighrest.onBossKill then
 		SpireHighrest.onBossKill(creature:getName(), credit) -- HL5: the Herd Road's Horn Brute and Crowned Aurochs
 	end
+	if SpireMounts then -- HL10: the Crowned Calf, and the day riding opens (the Axe-Lord's first fall)
+		pcall(SpireMounts.onBossKill, creature:getName(), credit)
+		if SpireMounts.onAxeLord then
+			SpireMounts.onAxeLord(creature:getName())
+		end
+	end
 	local lastHit = nil
 	if killer then
 		local kp = killer:getPlayer() or (killer:getMaster() and killer:getMaster():getPlayer())
