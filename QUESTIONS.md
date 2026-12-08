@@ -8,107 +8,149 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
-### Q152. Highrest has only six gold houses next to its seven paid houses (2026-12-07, roadmap HL11)
-Floor 2's houses are built: six estates (three garden, two town, one grand, sold in the Spire Shop at the same prices as Floor 1's), two gold mansions (Fleecegate 780,000 gold, Ramsfold with its banker 1,450,000) and Hornwater Manor (8,500 coins). Highrest itself has only six ordinary gold houses, so paid houses would be more than half of the town's homes; the housing design caps them at about one in five.
-- **Recommendation:** keep all six estates and the manor (they stand in their own places round Highrest, not in its streets) and give Highrest about thirty more ordinary gold houses on new lanes outside its walls, the way Hearthgate has its outskirts, as a task of its own.
-- **Other ways:** fewer estates on Floor 2 (three, one of each grade); or count only Highrest's walled streets and leave it small on purpose.
-- **Assumed until you answer:** all seven paid houses stay; more gold houses for Highrest become a roadmap task.
-- **Jay's answer:**
+---
 
-### Q151. Must Floor 2's story wait until a player has finished Floor 1's? (2026-12-07, roadmap HL5)
-Floor 2's story, the Herd Road, carries the First Climb on from where Floor 1's ended (Elder Odila of Highrest was the herders' girl who guided them as a child). A player can stand on Floor 2 without having finished Floor 1's story, because the floor opens for everyone once a party beats the Axe-Lord.
-- **Recommendation:** no wait. Anyone on Floor 2 can start the Herd Road at level 36; it makes sense on its own, and players who did Floor 1's story recognise the names.
-- **Other ways:** chapter 1 only after Floor 1's last chapter (a tidier story, but it blocks people who skipped it and makes them go back down).
-- **Assumed until you answer:** no wait.
-- **Jay's answer:**
+---
 
-### Q150. How finished must Floor 2 be before the friends test? (2026-12-07, Floor 2 plan)
-The audit (`docs/reviews/floor2-state-2026-12-07.md`) found Floor 2 is a working skeleton: about a fifth of what a player meets is finished. Floor 1 takes 11 to 15 hours, so friends will not reach Floor 2 on the first evenings.
-- **Recommendation:** the friends test does not wait for Floor 2. Floor 2 is built now in this order: the land, the town, the tower part (Pass, labyrinth, boss hall), then people, secrets, houses and mounts. It must be at Floor 1's standard before public launch.
-- **Other ways:** hold the friends test until Floor 2 is finished (weeks later); or launch with Floor 2 sealed "under construction" (breaks "winning Floor 1 must not lead to a placeholder").
-- **Assumed until you answer:** build Floor 2 now, the friends test does not wait for it.
-- **Jay's answer:**
+---
 
-### Q144. The Company Board: may anyone join a listed group straight away? (2026-12-07, Floor 1 review gap 3)
-Floor 1 now has a Company Board (the notice board at the Stair Camp, `!company`, or the Journal): climbers list themselves for the Gate Hound, the Axe-Lord, the Stair Key's Stonehorn Ram, the Lost Patrol, the Old Watchtower, a party cave or hunting together, with a short note from a fixed list, and others press Join. When enough wait for one fight, the Arbiter tells Floor 1 climbers of a fitting level.
-- **Recommendation:** Join puts you straight into that group's party (listing yourself is the invitation), and the leader can remove anyone. If unwanted joiners become a problem in playtests, I add an "ask me first" choice to the listing.
-- **Other ways:** every Join asks the leader first (one more click for them, slower groups).
-- **Assumed until you answer:** straight in, as built.
-- **Jay's answer:**
+## Answered
 
-### Q143. Sword skills never change between level 1 and 35: open the fourth skill on Floor 1? (2026-12-07, Floor 1 review gap 10)
-Every weapon family has 6 sword skills: 3 from the start, then one each at levels 60, 100 and 150. Floor 1 ends at level 35, so a player fights with the same three skills for the whole floor, about 10 to 14 real hours; only spells change. The level gates are written as Claude's call, but the skills are your system, so I have not changed them.
-- **Recommendation:** open the fourth skill of each family at **level 30, through a short trial with the class trainer after the Axe-Lord's story chapter** (a skill you earn, not one that just appears), and move the fifth and sixth to **60 and 100**, so each of the first floors brings one new skill. What it takes: change three numbers in the skill list, add one quest step to the class trainer, and rerun the balance check. The fourth skill hits about a quarter harder than the first three, so Floor 1's last band would go about 10% faster; I would add that much to the band's experience need, so the planned hours stay the same.
-- **Other ways:** keep 60/100/150 as they are (the floor has spells, Dusk writs and gear tiers for variety); or give the three starting skills a "rank 2" at level 25 (same skill, a bigger effect and a new look), which keeps the six-skill plan untouched.
-- **Assumed until you answer:** nothing changes; the skills stay at 60, 100 and 150.
-- **Jay's answer:**
+### Q9. Protection from stronger players (rewritten 2026-11-27)
+Outside the PvP zones and boss rooms: nobody can attack a player below level 50; you can't start a fight with anyone below 70% of your level; and you take less damage when three or more players attack you at once.
+- **My recommendation:** keep. (This is separate from your Q77 answer: free deaths now stop at 30, but other players still can't attack you until 50.)
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
 
-### Q142. Floor 1 teasers: rare finds and the four closed places (2026-12-07, roadmap FU2)
-I built four closed places in Hearthgate (an empty stable for Floor 2's mounts, a boarded-up kennel for Floor 3's pets, a harbour office with no boats for Floor 4, the cold Great Forge for Floor 6), each with a keeper who talks about the climb and has one errand for a title. Four rare finds drop on Floor 1 that nothing can use yet: a strange warm egg (Burrow Moles), a lump of star-iron (Field Shardlings), an oversized bridle (Bandit Captains) and a sea-chart (Smugglers' Ridge crossbowmen).
-- **Recommendation:** keep it as built: one find per about 8 hours of hunting its ground, they can be traded but no NPC buys them, and the keepsakes are titles only. If you want the finds to do something later (hatch the egg into a Floor 3 pet, forge the star-iron on Floor 6), I write it into those floors' designs.
-- **Jay's answer:**
+### Q8. Death Game bonus (rewritten 2026-11-27)
+Death Game characters are deleted when they die, so they earn more: +50% experience and +30% loot. (Hardcore, which stays (Q110), gets +25% experience and +15% loot.)
+- **My recommendation:** keep these numbers.
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
 
-### Q141. The Stair Camp: how big should the bar be? (2026-12-07, roadmap FU3)
-The Stair Camp is the server-wide effort before the Axe-Lord falls: supplies, shards and scouting reports of the labyrinth fill one bar; three milestones each switch on a small benefit for everyone on opening day. The bar's size decides how long the server prepares.
-- **Recommendation:** 2,400 points, capped at 120 a day per character and 180 per account: four active players fill it in about five days, twenty in a day. For your own playtests I can shrink it with one command. If the friends test has only two or three players, I'd set it to 1,200 for that weekend.
-- **Jay's answer:**
+### Q7. Modern Tibia systems: off at launch? (rewritten 2026-11-27)
+The engine comes with Tibia's newer systems: Prey, Imbuements, the Forge, the Wheel of Destiny, Charms and Tibia's own coin store. They add complexity and some are pay-to-win paths.
+- **My recommendation:** all off at launch (weapon proficiency stays, our sword skills use it). Any can be switched on later.
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
 
-### Q140. Should party members who did nothing still get task and quest kills? (2026-12-06, roadmap CR5)
-The exploit review (`reviews/exploit-review-2026-12-06.md`) found one thing that is a design choice, not a bug. Since the party playtest (P1-3) every party member within reach of a kill gets it counted for hunting tasks and kill quests, whatever their level and whether they fought. That fixed the tank-takes-all problem, but it also lets a strong character carry low-level friends or extra characters: they stand nearby, collect each task's gold and points (720 to 2,400 gold a task on Floor 1, every day, on every character), and finish kill quests, including the Stair Key's pieces, without fighting.
-- **Recommendation:** count a party member only if they would also share the kill's experience (the engine's shared-experience rule: within the party's level range and active in the last minute). Real parties keep working exactly as now; a level 100 dragging level 10s along stops paying out. Nothing is changed until you answer.
-- **Jay's answer:**
+### Q12. Features from the research on top servers (rewritten 2026-11-27)
+The big servers all have these, so they're in our plan: auto-loot, scheduled events, weekend experience bonuses, guild castle wars, offline training, livestreaming, boss timers, an Android client, and a free "Season Path" (daily goals that pay cosmetics). Two to think about:
+- hunting tasks from NPCs (kill X monsters for gold and cosmetic points) are back in, in a simpler form than Canary's;
+- players can **not** sell whole characters for shop coins (that feeds real-money trading).
+- **My recommendation:** keep the whole list and both points.
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
 
-### Q139. Which face for each of the four class outfits? (2026-12-07, roadmap WB2 and OA1)
-The approved outfits are untouched. I drew three face choices per class by hand, pixel by pixel, on copies: only the head changes (20 to 46 pixels each), in the sprite's own colours, with the outline and everything below the neck exactly as approved. Why the faces did not read before: facing south the eyes sat against the left edge of the face and inside its dark side, so they merged into the outline and shadow; facing east the front of the face was its darkest part. The Ranger also had bright bare skin above the fringe, and the Mystic's leaf band had a dark row where the forehead should be.
-- **A, the lightest touch:** eyes moved so skin shows on both sides, the dark side of the face lifted. Hair untouched.
-- **B, hair frames the face:** A, plus a fringe over the forehead (the Ranger: the hood's shadow, then the fringe; the Mystic: a forehead under the leaf band and a blond lock), so the eyes sit mid-face.
-- **C, fuller:** B with one-pixel eyes, lit cheeks, a mouth hint and a darker jaw.
-- Pictures (on your PC): `ART_FOR_JAY/faces/all_four_faces.png` (original beside my pick for all four), then `vanguard_faces.png`, `ranger_faces.png`, `arcanist_faces.png`, `mystic_faces.png` in the same folder (original, A, B, C; head close up, whole figure at six times size, and game size).
-- **Recommendation:** B for all four. Its two-pixel-tall eyes still show at game size, where C's single-pixel eyes and mouth mostly vanish, and the fringe fixes the bare forehead that A leaves. C is the prettiest close up; pick it if you care more about the zoomed look. You can mix (for example "Vanguard C, the rest B").
-- Nothing is applied until you choose. Your pick is then drawn onto the standing frame and carried through the walk frames with the workbench, and becomes the style book's first entry. One thing I noticed that is not part of this choice: facing east, the Mystic's three choices are close to each other, because the leaf band leaves the face only three pixels wide.
-- **Jay's answer:**
+### Q2. A stray copy of old Spirebound work is in your Dojo-game repo
+Your PC's Spirebound folder was pointed at your **Dojo-game** GitHub repo, so an older session uploaded a branch called `phase-0-toolchain` there. Claude fixed the folder so it now points at `spirebound-repo`. Nothing in Dojo-game was changed besides that extra branch.
+- **Recommendation:** delete the `phase-0-toolchain` branch from the Dojo-game repo on GitHub (Branches page → trash icon). Everything in it is also in spirebound-repo.
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
 
-### Q122. Should the rare roamers and named ground monsters be on the wiki? (2026-11-29)
-The wiki hides every monster that is never placed on the map by itself: the rare roamers (Pale Stag, Goldback Toad, Glasswing, Elder Sproutling, Frenzied Boar, Nest Queen) and some named monsters that appear through scripts (Bandit Lieutenant, Deadeye Sorrel, Ironpurse, The Paymaster, Hollowfang, Briar Mother, Drowned Warden, The Page-Thief). They aren't secrets in the secret system, but you asked me to hide anything that looks like one, and veterans may enjoy discovering them.
-- **Recommendation:** keep them hidden for launch (finding them is part of the fun; the Info Broker can sell where they roam later). Name any you want shown and I add them to the wiki's reveal list.
-- **Jay's answer:**
+### Q25. Money: business, policies and tax before the shop opens? [6.5]
+- **Recommendation:** launch the first season **without a shop**. Open it only once you've registered what you need to, have refund/privacy policies, and have checked tax with a professional.
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
 
-### Q120. Which donation shop ideas should we keep? (2026-11-29)
-Eight ideas from my research into other servers' shops are now in DESIGN.md section 11 under "Shop ideas": Death Game memorial cosmetics, finisher and level-up effects, house servants, supporter milestones and loyalty titles, guild banners and Spire Siege skins, fishing cosmetics, name colours/titles/wings/auras, and seasonal limited cosmetics.
-- **Recommendation:** keep all eight. None of them gives power, and the shop doesn't open until public launch, so nothing gets built yet.
-- **Jay's answer:**
+### Q24. Azhrakkar's look [8.4]
+He's too close to the boss that inspired him (giant blue horned fiend with a huge sword).
+- **Recommendation:** change colour (deep red/black), no goat head, a different weapon (a chained halberd). Keep the size and the sweep attack.
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
 
-### Q118. Manor guest houses and the first custom house items: my calls (2026-11-28)
-You asked for two guest houses on the manor's grounds that the owner can rent out for gold, and for custom items to bring the paid houses to life. Details: `docs/superpowers/specs/2026-11-28-housing-design.md` sections 8 and 9. My calls:
-- **a. Guest house rent is capped** at twice a big house's weekly rent, and 15% of each payment is destroyed. Without a cap, buying the manor would be a way to turn real money into gold.
-- **b. A tenant's guest house counts as their one gold house**, with one portal, and they can't enter the manor itself. The owner can end it with 7 days' notice.
-- **c. The first custom set is eight pieces:** a hearth with a moving fire, a Spire rug in three colours, a Keeper's statue, two inlaid floors, a ring chandelier, a house name plate, a songbird stand and a house cat. You get a review sheet before anything is placed.
-- **d. The house cat and songbird are only in the Grand Estate and the manor**, as something the cheaper houses don't have.
-- **Recommendation:** yes to all. Assumed until you answer.
-- Jay's answer:
+### Q23. Who moderates at launch, in which languages? [§4]
+- **Recommendation:** you plus 2 trusted friends as GMs (ideally one Portuguese and one Spanish speaker), with the report command and GM log from R14.
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
 
-### Q117. Housing build: where the estates went, and five small rules I had to pick (2026-11-28)
-The housing ladder is built on Floor 1 (DESIGN.md 7.3-7.6). To fit it I made these calls. A yes/no on each is enough:
-- **a. Where (redone 2026-11-28 evening, after the design session's review: the first estates were the size of an ordinary house and all alike):** the six estates now stand in a walled, safe quarter of their own just outside the east gate, where the eight east cabins were (those cabins are gone; the west cabins and fisher's huts stay). Each estate has its own plan with real rooms and a hedged front garden; garden estates are bigger than any gold house, Highcrest the biggest home after the manor. Manor Lane, Garden Row and the Carriage Station inside the walls are back as they were. The two gold mansions replaced four houses on Crown Row; the grand one (with Banker Roswyn in his own office) is Crownhill Mansion.
-- **b. Only Spire Manor has a fish pond** (your table gave the pond to the manor only). Until now `!pond stock` and `!pond bait` worked in every house; now only in the manor. Anyone can still read a pond's list.
-- **c. Every house keeps its kitchen oven** (your answer to Q111 gave every house one; the new table had kitchens only for estates and the manor).
-- **d. "A ground the guest has unlocked" means "has the level for it"**, the same rule the Waycrystal menu uses, plus a floor the guest has stood on.
-- **e. The boss cooldown a house shares is the private hall's 20-hour lock** (the open world has no per-character cooldown, only the boss's respawn). One house summon or one private-hall kill per boss floor every 20 hours.
-- **Recommendation:** yes to all. Assumed until you answer.
-- Jay's answer:
+### Q21. Art: make everything with Grok, or start from an open sprite pack? [8.1]
+A public launch needs every tile, wall, tree, item and effect replaced, not just the ~150 pieces in ART_REQUESTS.md: thousands of sprites.
+- **Recommendation:** start from an open-licence Tibia-style sprite pack for tiles and items; make monsters, bosses, outfits and the UI yourself with Grok. I'll first prove the pipeline with one sprite (R22) so we know the real cost.
+- *Updated 2026-11-25 (N4, full count in `ART_COUNT.md`): Floors 1-3 show about 900 borrowed looks (65 monster kinds, 47 NPCs, the outfits, 142 items, 79 wall pieces, 42 grounds, 186 map objects, about 100 effects); about 265 hours to make them all. New recommendation: mix. Keep making everything that moves (monsters, NPCs, outfits, mounts) with the Blender pipeline and effects with our effect maker (about 100 hours). For the still world (ground, walls, map objects: about 300 looks, about 100 hours) start from the OpenTibia Sprite Pack, the one open-licence Tibia-style pack (free with credit to the artists, Creative Commons Attribution 4.0). It is small and old, so first check which of our 300 map looks it covers, then make the gaps in a matching style. Items: Grok or Claude still renders, either works.*
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
 
-### Q116. Housing: the calls I made to finish your design (2026-11-28)
-Your housing decisions from today (a manor on every floor with rising price and features, paid estates, gold mansions, portal counts, paid portal moves) are written up in `docs/superpowers/specs/2026-11-28-housing-design.md`. To make it complete I assumed these. A yes/no on each is enough:
-- **a. Gold houses' one portal can also point to higher floors** (you named estates and manors; you also gave gold houses a free move when a floor opens, which only helps if they can).
-- **b. Portal move fees:** 15 minutes of the floor's hunting income, then 45 minutes, 3 hours, 8 hours, 15 hours (Floor 1: about 550, 1,700, 6,700, 17,900, 33,500 gold). Estates and manors get 2 free moves per portal first.
-- **c. Real-money prices:** manors $55, $85, $110, $135, $160, $190, $220, $260, $300, $375 (Floors 1 to 10); estates $15, $30 and $50, the same on every floor; 100 Spire Coins = $1.
-- **d. Gold prices:** small, medium and big houses at about 4, 8 and 16 hours of hunting; gold mansions 80 hours, the one with a banker 150 hours; weekly rent about an eighth of an hour's price per hour of value (30 minutes to 10 hours of hunting).
-- **e. One paid house per account**, kept between seasons, but anything inside that was not bought in the shop is wiped at the season reset; an account quiet for 60 days hands the house back and gets a deed for an equal one.
-- **f. Private boss rooms share the open-world boss cooldown**, so a house never gives more kills.
-- **g. A 72-hour refund, trade-up for the difference, and no selling paid houses between players.**
-- **h. The private hunting ground waits** until Floor 4's manor and gets its own question first.
-- **Recommendation:** yes to all. Assumed until you answer.
-- Jay's answer:
+### Q20. Houses: many more, or rentable rooms? [3.7]
+There are 63 houses on the whole server, and most house features need one.
+- **Recommendation:** both: about 3× more houses on the real maps, plus cheap rentable rooms in each town's inn that give access to the portal, workshop and Fortune Hall table.
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
+
+### Q47. Floor 1's first impression: rebuild the Arrival Yard and Hearthgate before the alpha? (2026-11-23)
+From the overnight Floor 1 review (`FLOOR1_REVIEW.md` sections 2 and 7): the Arrival Yard is a plain rectangle with four wall-gates, and Hearthgate is a strict grid of same-sized buildings. These are the first screenshots any tester or streamer sees.
+- **Recommendation:** yes. Rebuild the yard as an arrival at the foot of the tower (sealed Floor 2 gate in view, a plaque of first clears) and give Hearthgate a market square, varied buildings, walking townsfolk and ambient effects, before inviting alpha testers (roadmap P3 and P7).
+- Assumed until you answer: yes, do it before the alpha.
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
+
+### Q58. Too many small reward loops (2026-11-25)
+A player now has nine things handing out small rewards: hunting tasks, the Season Path, the Spire Chronicle, the daily login streak, the hourly lucky climber, the Tower Quiz, Floor Beacons, the boosted creature of the day and world events. Each has its own command. It reads as clutter, and the review of other servers shows that piles of systems don't hold players (Halera: 50+ systems, about 5 online).
+- **Recommendation:** keep the ones you chose (Beacons, Chronicle) plus hunting tasks and world events. Fold the daily streak into the Season Path, and drop the lucky climber, the quiz and the boosted creature, or keep them as rare weekend extras. Show everything on one Journal page (roadmap N5).
+- Assumed until you answer: fold as recommended, after the friends test.
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
+
+### Q57. Shrink crafting to arrows and potions? (2026-11-25)
+You said on 23 Nov you're "not a fan of crafting", and the gear path has replaced it for weapons and armour. What's left is four crafters (Fletcher, Alchemist, Runewright, Tailor) and a material from every monster.
+- **Recommendation:** keep the Fletcher and Alchemist (special arrows and cheaper potions give monster materials a use, so hunters trade), drop the Tailor's and Runewright's recipes, and cut the house workshop bench and garden (roadmap 3.5b).
+- Other options: cut crafting completely (materials just sell to a trader); or keep all of it.
+- Assumed until you answer: shrink it as recommended (not built yet; nothing is removed before the friends test).
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
+
+### Q56. Twin Fang and the Fortune Hall (2026-11-25; also Q17 and Q18)
+- **Twin Fang** goes to the first 3 characters each season. That is a power prize for the fastest guild, which pulls against your "no bullying" pillar. **Recommendation:** make it a style anyone can earn through the trial (hard, but open), or make it look-only.
+- **Fortune Hall** (gambling with gold) is a legal risk once gold can be bought indirectly through shop items sold on the market. **Recommendation:** leave it out of season 1 and decide after talking to a professional (roadmap 7.5).
+- Assumed until you answer: both stay as designed; neither gets more work.
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
+- **Twin Fang part moved to Q114 (2026-11-28).** The Fortune Hall part is still open here.
+
+### Q54. Launch with 3 finished floors instead of 10? (2026-11-25)
+The design says 10 floors at launch. But floors unlock about 6 days apart (the calendar gate), so Floor 4 isn't needed until about week 3 and Floor 10 until about week 8. Ten floors of our own maps and art before launch is most of a year's work; three is a few months.
+- **Recommendation:** launch with Floors 1-3 finished to the standard Floor 1 is getting, and add a floor every week or two during the season. Say "new floors every week" instead of "10 floors".
+- Other option: keep 10 at launch and accept a much later launch date.
+- Assumed until you answer: the design stays at 10, but I work on Floors 1-3 first either way.
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
+
+### Q63. Class outfits: only your own class, and for women too? (2026-11-25, art)
+Your four approved class outfits are going into the game (task 6.5). My calls:
+- each class can wear only its own outfit (Vanguards the Vanguard outfit...), given when you pick the class and put on once; you can still change back to the other outfits. A glance then tells the classes apart in PvP;
+- women's characters wear the same outfit until a women's version is made (four more models, next in the art queue if you want them);
+- the outfit colours you pick do nothing on these four yet (that needs a colour layer, a later art job).
+- **Recommendation:** yes to all three. Also: should every floor's priest and banker share the Hearthgate priest and banker looks, or wait for their own art? I recommend **wait** (each town feels different).
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
+
+### Q70. Put the website on a public https:// address now, or wait? (2026-11-26, 7.1b)
+The scripts are ready (`windows\Open-Public-Website.bat`, steps in `windows\README.md`): free, through Tailscale Funnel, an address ending in `.ts.net` with a real certificate, no domain to buy. Only the website (sign-up and account pages) goes public; the game itself still needs Tailscale. Anyone on the internet could then make accounts on your PC.
+- **Recommendation:** wait until the friends test (9.3) is close; switch it on that day, and off again after. A proper domain name comes with picking a host (10.1).
+- Assumed until you answer: wait; nothing is public.
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
+
+### Q96. One manor, one buyer: sell it once a season, or let more people pay? (2026-11-26)
+There is one Spire Manor and one owner, so it can be sold once per season (the last owner gets first refusal next season). That keeps it special, but it is one sale. Options: (a) keep it as the single trophy house; (b) auction it for Spire Coins at each season start; (c) add two or three smaller "estate" houses with a few of the manor's comforts (depot, steward) at a lower price.
+- **Recommendation:** (a) for the friends test, then (b) at public launch: an auction makes the one house worth far more than a fixed price, and losing bidders keep their coins for cosmetics.
+- Assumed until you answer: (a).
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
+
+### Q95b. Spire Manor: are these the right things to sell with it? (2026-11-26)
+You asked for the manor to "feel premium" and have "features that players would want to pay for, but not be totally game breaking". It is rebuilt (four furnished floors) and comes with: a private depot and mailbox, a steward who is your bank, a housekeeper who sells supplies and buys loot at the town's own prices, three training dummies, 10 mannequins, a free Fortune Hall license, longer Open House, a permanent title, and the Waystone on the roof (travel to any open floor's town; the owner can be called home from inside any town; every 30 minutes, never in a fight). Nothing gives experience, damage, defence or loot. Full list: DESIGN.md 7.6, or `!manor` in game.
+- **Recommendation:** keep all of it. The Waystone is the one to think about: it saves the owner (and guests) walking and, later, teleport crystals. I think that is exactly the kind of comfort worth paying for, and it can't be used to escape a fight. If you'd rather it not replace crystals at all, I'd make it owner-only or once an hour.
+- Assumed until you answer: as built.
+- **Jay's answer (2026-11-27):** "need to talk about this one more" Stays as built until we talk.
+- **Jay (2026-11-28), talk in progress:** wants a Spire Manor on every floor; finds today's perks not enough ("the waystone feature under that currently logic is a little pointless ... the features should feel more premium"); "i want to try to avoid the player having buyers remorse for the spire manor. it should be worth the money and loaded with features." Examples from other servers he gave: private boss summoning with normal cooldowns (guaranteed fight, no stolen loot); house-only monsters that gave the best experience in the game, whose kills and spawn times owners sold to others; 6 house portals the owner points anywhere, 2 changes then locked; an NPC-run casino whose winnings went to the house owner, with item bets against live hosts. Claude's answer: three levels (no power / time and certainty but no stronger character / real power), recommending the middle one. Full write-up: `docs/superpowers/specs/2026-11-28-spire-manor-ideas.md`.
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
+
+### Q95. Waycrystals: the name and the rules I chose (2026-11-26, from your idea in Q94)
+You asked for teleport crystals, one colour per floor. What I am building, my call until you say otherwise:
+- **Name:** "Waycrystal" (for example "Amber Waycrystal (Floor 1)"). "Teleport Crystal" is the exact item name in Sword Art Online, and our rule is no SAO names players can see.
+- **Use:** right-click it: a small menu offers that floor's town, or any of its hunting grounds your level has reached (you arrive at the ground's gate). It is used up when the teleport happens.
+- **Not an escape:** you stand still for 3 seconds (moving or being hit cancels it); refused while in a fight, in boss rooms, arenas, the tutorial and party caves, and for floors that are not open yet. This matters most for Death Game characters.
+- **Where to buy:** each floor's Runewright, never the donation shop. It replaces the Runewright's old 300-gold temple scroll.
+- **Price:** about 4 minutes of that floor's hunting income each (there and back costs about 8 minutes); Floor 1's is 150 gold.
+- **Recommendation:** keep all of the above.
+- Assumed until you answer: as above.
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
+
+*Q82-Q94 come from the Floor 1 review and the map review (2026-11-26). Nothing is built for them until you answer.*
+
+### Q101. The story I wrote for the tower, and my calls on Floor 1 depth (2026-11-27)
+You said: "i would lean in the direction of a place to conquer with a grand prize waiting at the top of the tower kinda thing. does that sound good, not the best story teller." This is what I built on it. Change anything.
+- **The prize:** the **Summit Wish**. One wish, for whoever reaches the top of the Spire. Nobody is trapped; everyone came by choice to win it.
+- **Floor 1's mystery:** a company called the **First Climb** went up long ago and never came down. Their names are chiselled off the Monument. The ruins, quarry and watchtower are theirs, the ruin guards are their garrison still at their posts, and the Axe-Lord was their rearguard captain, ordered to let nobody follow. The last page says the Wish is real and costs something, and that they went on to the Highlands anyway.
+- **The big quest's rewards:** take one of four chests, once a season: one free weapon tier step, a backpack with its own look, 10,000 gold, or a mantle. Only the first is power, and it stays inside the gear system.
+- **Cooking:** no bench and no recipe window. You use food on a fire. Dishes never help in a fight.
+- **Town Works:** gold given is destroyed; the top giver of each project gets a title for the season, nothing else.
+- **Recommendation:** keep all of it. Assumed until you answer. Full design: `docs/superpowers/specs/2026-11-27-floor1-depth-design.md`.
+- **Jay's answer (2026-11-27):** "ill check it out"
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
 
 ### Q114. Twin Fang and a hero weapon for each class: how do they work? (2026-11-28; parked, Jay will come back to it)
 You liked a "hero" in each class: Twin Fang for the Reaver, a hero weapon for each other class, one holder per season, power that creates FOMO but "nothing crazy or game breaking", and a PvP limit. My suggestion, combining your two ideas:
@@ -121,152 +163,109 @@ You liked a "hero" in each class: Twin Fang for the Reaver, a hero weapon for ea
 - Assumed until you answer: as above.
 - **Jay (2026-11-28):** "im loving the hero weapon idea ... but i dont want to see a good handful of players throw a fit and quit because they didnt get the hero weapon. im weighing whether the benefits of weapons outweigh the risks." **My input (style design 9.5):** add two guards to the plan above: (1) everyone who beats a trial after the first gets an **echo** (same look and special moves, no extra power, no rally), so nobody is locked out, only the first is the hero; (2) at most one hero weapon per guild and per account each season, so one guild can't sweep all four. With those, I think the benefits clearly win.
 - **Parked (2026-11-28):** "record what we have discussed about the hero weapons. ill come back to this idea at a later time and continue to refine it." Everything so far is in style design 9.6. Nothing is built meanwhile.
-- Jay's answer:
-- **Still open:** Jay parked it and will come back to it.
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
 
-### Q101. The story I wrote for the tower, and my calls on Floor 1 depth (2026-11-27)
-You said: "i would lean in the direction of a place to conquer with a grand prize waiting at the top of the tower kinda thing. does that sound good, not the best story teller." This is what I built on it. Change anything.
-- **The prize:** the **Summit Wish**. One wish, for whoever reaches the top of the Spire. Nobody is trapped; everyone came by choice to win it.
-- **Floor 1's mystery:** a company called the **First Climb** went up long ago and never came down. Their names are chiselled off the Monument. The ruins, quarry and watchtower are theirs, the ruin guards are their garrison still at their posts, and the Axe-Lord was their rearguard captain, ordered to let nobody follow. The last page says the Wish is real and costs something, and that they went on to the Highlands anyway.
-- **The big quest's rewards:** take one of four chests, once a season: one free weapon tier step, a backpack with its own look, 10,000 gold, or a mantle. Only the first is power, and it stays inside the gear system.
-- **Cooking:** no bench and no recipe window. You use food on a fire. Dishes never help in a fight.
-- **Town Works:** gold given is destroyed; the top giver of each project gets a title for the season, nothing else.
-- **Recommendation:** keep all of it. Assumed until you answer. Full design: `docs/superpowers/specs/2026-11-27-floor1-depth-design.md`.
-- **Jay's answer (2026-11-27):** "ill check it out"
-- **Still open:** Jay is looking at it first.
+### Q116. Housing: the calls I made to finish your design (2026-11-28)
+Your housing decisions from today (a manor on every floor with rising price and features, paid estates, gold mansions, portal counts, paid portal moves) are written up in `docs/superpowers/specs/2026-11-28-housing-design.md`. To make it complete I assumed these. A yes/no on each is enough:
+- **a. Gold houses' one portal can also point to higher floors** (you named estates and manors; you also gave gold houses a free move when a floor opens, which only helps if they can).
+- **b. Portal move fees:** 15 minutes of the floor's hunting income, then 45 minutes, 3 hours, 8 hours, 15 hours (Floor 1: about 550, 1,700, 6,700, 17,900, 33,500 gold). Estates and manors get 2 free moves per portal first.
+- **c. Real-money prices:** manors $55, $85, $110, $135, $160, $190, $220, $260, $300, $375 (Floors 1 to 10); estates $15, $30 and $50, the same on every floor; 100 Spire Coins = $1.
+- **d. Gold prices:** small, medium and big houses at about 4, 8 and 16 hours of hunting; gold mansions 80 hours, the one with a banker 150 hours; weekly rent about an eighth of an hour's price per hour of value (30 minutes to 10 hours of hunting).
+- **e. One paid house per account**, kept between seasons, but anything inside that was not bought in the shop is wiped at the season reset; an account quiet for 60 days hands the house back and gets a deed for an equal one.
+- **f. Private boss rooms share the open-world boss cooldown**, so a house never gives more kills.
+- **g. A 72-hour refund, trade-up for the difference, and no selling paid houses between players.**
+- **h. The private hunting ground waits** until Floor 4's manor and gets its own question first.
+- **Recommendation:** yes to all. Assumed until you answer.
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
 
-### Q95. Waycrystals: the name and the rules I chose (2026-11-26, from your idea in Q94)
-You asked for teleport crystals, one colour per floor. What I am building, my call until you say otherwise:
-- **Name:** "Waycrystal" (for example "Amber Waycrystal (Floor 1)"). "Teleport Crystal" is the exact item name in Sword Art Online, and our rule is no SAO names players can see.
-- **Use:** right-click it: a small menu offers that floor's town, or any of its hunting grounds your level has reached (you arrive at the ground's gate). It is used up when the teleport happens.
-- **Not an escape:** you stand still for 3 seconds (moving or being hit cancels it); refused while in a fight, in boss rooms, arenas, the tutorial and party caves, and for floors that are not open yet. This matters most for Death Game characters.
-- **Where to buy:** each floor's Runewright, never the donation shop. It replaces the Runewright's old 300-gold temple scroll.
-- **Price:** about 4 minutes of that floor's hunting income each (there and back costs about 8 minutes); Floor 1's is 150 gold.
-- **Recommendation:** keep all of the above.
-- Assumed until you answer: as above.
-- Jay's answer:
+### Q117. Housing build: where the estates went, and five small rules I had to pick (2026-11-28)
+The housing ladder is built on Floor 1 (DESIGN.md 7.3-7.6). To fit it I made these calls. A yes/no on each is enough:
+- **a. Where (redone 2026-11-28 evening, after the design session's review: the first estates were the size of an ordinary house and all alike):** the six estates now stand in a walled, safe quarter of their own just outside the east gate, where the eight east cabins were (those cabins are gone; the west cabins and fisher's huts stay). Each estate has its own plan with real rooms and a hedged front garden; garden estates are bigger than any gold house, Highcrest the biggest home after the manor. Manor Lane, Garden Row and the Carriage Station inside the walls are back as they were. The two gold mansions replaced four houses on Crown Row; the grand one (with Banker Roswyn in his own office) is Crownhill Mansion.
+- **b. Only Spire Manor has a fish pond** (your table gave the pond to the manor only). Until now `!pond stock` and `!pond bait` worked in every house; now only in the manor. Anyone can still read a pond's list.
+- **c. Every house keeps its kitchen oven** (your answer to Q111 gave every house one; the new table had kitchens only for estates and the manor).
+- **d. "A ground the guest has unlocked" means "has the level for it"**, the same rule the Waycrystal menu uses, plus a floor the guest has stood on.
+- **e. The boss cooldown a house shares is the private hall's 20-hour lock** (the open world has no per-character cooldown, only the boss's respawn). One house summon or one private-hall kill per boss floor every 20 hours.
+- **Recommendation:** yes to all. Assumed until you answer.
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
 
-*Q82-Q94 come from the Floor 1 review and the map review (2026-11-26). Nothing is built for them until you answer.*
+### Q118. Manor guest houses and the first custom house items: my calls (2026-11-28)
+You asked for two guest houses on the manor's grounds that the owner can rent out for gold, and for custom items to bring the paid houses to life. Details: `docs/superpowers/specs/2026-11-28-housing-design.md` sections 8 and 9. My calls:
+- **a. Guest house rent is capped** at twice a big house's weekly rent, and 15% of each payment is destroyed. Without a cap, buying the manor would be a way to turn real money into gold.
+- **b. A tenant's guest house counts as their one gold house**, with one portal, and they can't enter the manor itself. The owner can end it with 7 days' notice.
+- **c. The first custom set is eight pieces:** a hearth with a moving fire, a Spire rug in three colours, a Keeper's statue, two inlaid floors, a ring chandelier, a house name plate, a songbird stand and a house cat. You get a review sheet before anything is placed.
+- **d. The house cat and songbird are only in the Grand Estate and the manor**, as something the cheaper houses don't have.
+- **Recommendation:** yes to all. Assumed until you answer.
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
 
-### Q95b. Spire Manor: are these the right things to sell with it? (2026-11-26)
-You asked for the manor to "feel premium" and have "features that players would want to pay for, but not be totally game breaking". It is rebuilt (four furnished floors) and comes with: a private depot and mailbox, a steward who is your bank, a housekeeper who sells supplies and buys loot at the town's own prices, three training dummies, 10 mannequins, a free Fortune Hall license, longer Open House, a permanent title, and the Waystone on the roof (travel to any open floor's town; the owner can be called home from inside any town; every 30 minutes, never in a fight). Nothing gives experience, damage, defence or loot. Full list: DESIGN.md 7.6, or `!manor` in game.
-- **Recommendation:** keep all of it. The Waystone is the one to think about: it saves the owner (and guests) walking and, later, teleport crystals. I think that is exactly the kind of comfort worth paying for, and it can't be used to escape a fight. If you'd rather it not replace crystals at all, I'd make it owner-only or once an hour.
-- Assumed until you answer: as built.
-- **Jay's answer (2026-11-27):** "need to talk about this one more" Stays as built until we talk.
-- **Jay (2026-11-28), talk in progress:** wants a Spire Manor on every floor; finds today's perks not enough ("the waystone feature under that currently logic is a little pointless ... the features should feel more premium"); "i want to try to avoid the player having buyers remorse for the spire manor. it should be worth the money and loaded with features." Examples from other servers he gave: private boss summoning with normal cooldowns (guaranteed fight, no stolen loot); house-only monsters that gave the best experience in the game, whose kills and spawn times owners sold to others; 6 house portals the owner points anywhere, 2 changes then locked; an NPC-run casino whose winnings went to the house owner, with item bets against live hosts. Claude's answer: three levels (no power / time and certainty but no stronger character / real power), recommending the middle one. Full write-up: `docs/superpowers/specs/2026-11-28-spire-manor-ideas.md`.
-- **Still open:** the talk is not finished.
+### Q120. Which donation shop ideas should we keep? (2026-11-29)
+Eight ideas from my research into other servers' shops are now in DESIGN.md section 11 under "Shop ideas": Death Game memorial cosmetics, finisher and level-up effects, house servants, supporter milestones and loyalty titles, guild banners and Spire Siege skins, fishing cosmetics, name colours/titles/wings/auras, and seasonal limited cosmetics.
+- **Recommendation:** keep all eight. None of them gives power, and the shop doesn't open until public launch, so nothing gets built yet.
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
 
-### Q96. One manor, one buyer: sell it once a season, or let more people pay? (2026-11-26)
-There is one Spire Manor and one owner, so it can be sold once per season (the last owner gets first refusal next season). That keeps it special, but it is one sale. Options: (a) keep it as the single trophy house; (b) auction it for Spire Coins at each season start; (c) add two or three smaller "estate" houses with a few of the manor's comforts (depot, steward) at a lower price.
-- **Recommendation:** (a) for the friends test, then (b) at public launch: an auction makes the one house worth far more than a fixed price, and losing bidders keep their coins for cosmetics.
-- Assumed until you answer: (a).
-- Jay's answer:
+### Q122. Should the rare roamers and named ground monsters be on the wiki? (2026-11-29)
+The wiki hides every monster that is never placed on the map by itself: the rare roamers (Pale Stag, Goldback Toad, Glasswing, Elder Sproutling, Frenzied Boar, Nest Queen) and some named monsters that appear through scripts (Bandit Lieutenant, Deadeye Sorrel, Ironpurse, The Paymaster, Hollowfang, Briar Mother, Drowned Warden, The Page-Thief). They aren't secrets in the secret system, but you asked me to hide anything that looks like one, and veterans may enjoy discovering them.
+- **Recommendation:** keep them hidden for launch (finding them is part of the fun; the Info Broker can sell where they roam later). Name any you want shown and I add them to the wiki's reveal list.
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
 
-### Q70. Put the website on a public https:// address now, or wait? (2026-11-26, 7.1b)
-The scripts are ready (`windows\Open-Public-Website.bat`, steps in `windows\README.md`): free, through Tailscale Funnel, an address ending in `.ts.net` with a real certificate, no domain to buy. Only the website (sign-up and account pages) goes public; the game itself still needs Tailscale. Anyone on the internet could then make accounts on your PC.
-- **Recommendation:** wait until the friends test (9.3) is close; switch it on that day, and off again after. A proper domain name comes with picking a host (10.1).
-- Assumed until you answer: wait; nothing is public.
-- Jay's answer:
+### Q139. Which face for each of the four class outfits? (2026-12-07, roadmap WB2 and OA1)
+The approved outfits are untouched. I drew three face choices per class by hand, pixel by pixel, on copies: only the head changes (20 to 46 pixels each), in the sprite's own colours, with the outline and everything below the neck exactly as approved. Why the faces did not read before: facing south the eyes sat against the left edge of the face and inside its dark side, so they merged into the outline and shadow; facing east the front of the face was its darkest part. The Ranger also had bright bare skin above the fringe, and the Mystic's leaf band had a dark row where the forehead should be.
+- **A, the lightest touch:** eyes moved so skin shows on both sides, the dark side of the face lifted. Hair untouched.
+- **B, hair frames the face:** A, plus a fringe over the forehead (the Ranger: the hood's shadow, then the fringe; the Mystic: a forehead under the leaf band and a blond lock), so the eyes sit mid-face.
+- **C, fuller:** B with one-pixel eyes, lit cheeks, a mouth hint and a darker jaw.
+- Pictures (on your PC): `ART_FOR_JAY/faces/all_four_faces.png` (original beside my pick for all four), then `vanguard_faces.png`, `ranger_faces.png`, `arcanist_faces.png`, `mystic_faces.png` in the same folder (original, A, B, C; head close up, whole figure at six times size, and game size).
+- **Recommendation:** B for all four. Its two-pixel-tall eyes still show at game size, where C's single-pixel eyes and mouth mostly vanish, and the fringe fixes the bare forehead that A leaves. C is the prettiest close up; pick it if you care more about the zoomed look. You can mix (for example "Vanguard C, the rest B").
+- Nothing is applied until you choose. Your pick is then drawn onto the standing frame and carried through the walk frames with the workbench, and becomes the style book's first entry. One thing I noticed that is not part of this choice: facing east, the Mystic's three choices are close to each other, because the leaf band leaves the face only three pixels wide.
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
 
-### Q63. Class outfits: only your own class, and for women too? (2026-11-25, art)
-Your four approved class outfits are going into the game (task 6.5). My calls:
-- each class can wear only its own outfit (Vanguards the Vanguard outfit...), given when you pick the class and put on once; you can still change back to the other outfits. A glance then tells the classes apart in PvP;
-- women's characters wear the same outfit until a women's version is made (four more models, next in the art queue if you want them);
-- the outfit colours you pick do nothing on these four yet (that needs a colour layer, a later art job).
-- **Recommendation:** yes to all three. Also: should every floor's priest and banker share the Hearthgate priest and banker looks, or wait for their own art? I recommend **wait** (each town feels different).
-- Jay's answer:
+### Q140. Should party members who did nothing still get task and quest kills? (2026-12-06, roadmap CR5)
+The exploit review (`reviews/exploit-review-2026-12-06.md`) found one thing that is a design choice, not a bug. Since the party playtest (P1-3) every party member within reach of a kill gets it counted for hunting tasks and kill quests, whatever their level and whether they fought. That fixed the tank-takes-all problem, but it also lets a strong character carry low-level friends or extra characters: they stand nearby, collect each task's gold and points (720 to 2,400 gold a task on Floor 1, every day, on every character), and finish kill quests, including the Stair Key's pieces, without fighting.
+- **Recommendation:** count a party member only if they would also share the kill's experience (the engine's shared-experience rule: within the party's level range and active in the last minute). Real parties keep working exactly as now; a level 100 dragging level 10s along stops paying out. Nothing is changed until you answer.
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
 
-### Q54. Launch with 3 finished floors instead of 10? (2026-11-25)
-The design says 10 floors at launch. But floors unlock about 6 days apart (the calendar gate), so Floor 4 isn't needed until about week 3 and Floor 10 until about week 8. Ten floors of our own maps and art before launch is most of a year's work; three is a few months.
-- **Recommendation:** launch with Floors 1-3 finished to the standard Floor 1 is getting, and add a floor every week or two during the season. Say "new floors every week" instead of "10 floors".
-- Other option: keep 10 at launch and accept a much later launch date.
-- Assumed until you answer: the design stays at 10, but I work on Floors 1-3 first either way.
-- Jay's answer:
+### Q141. The Stair Camp: how big should the bar be? (2026-12-07, roadmap FU3)
+The Stair Camp is the server-wide effort before the Axe-Lord falls: supplies, shards and scouting reports of the labyrinth fill one bar; three milestones each switch on a small benefit for everyone on opening day. The bar's size decides how long the server prepares.
+- **Recommendation:** 2,400 points, capped at 120 a day per character and 180 per account: four active players fill it in about five days, twenty in a day. For your own playtests I can shrink it with one command. If the friends test has only two or three players, I'd set it to 1,200 for that weekend.
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
 
-### Q56. Twin Fang and the Fortune Hall (2026-11-25; also Q17 and Q18)
-- **Twin Fang** goes to the first 3 characters each season. That is a power prize for the fastest guild, which pulls against your "no bullying" pillar. **Recommendation:** make it a style anyone can earn through the trial (hard, but open), or make it look-only.
-- **Fortune Hall** (gambling with gold) is a legal risk once gold can be bought indirectly through shop items sold on the market. **Recommendation:** leave it out of season 1 and decide after talking to a professional (roadmap 7.5).
-- Assumed until you answer: both stay as designed; neither gets more work.
-- Jay's answer:
-- **Twin Fang part moved to Q114 (2026-11-28).** The Fortune Hall part is still open here.
+### Q142. Floor 1 teasers: rare finds and the four closed places (2026-12-07, roadmap FU2)
+I built four closed places in Hearthgate (an empty stable for Floor 2's mounts, a boarded-up kennel for Floor 3's pets, a harbour office with no boats for Floor 4, the cold Great Forge for Floor 6), each with a keeper who talks about the climb and has one errand for a title. Four rare finds drop on Floor 1 that nothing can use yet: a strange warm egg (Burrow Moles), a lump of star-iron (Field Shardlings), an oversized bridle (Bandit Captains) and a sea-chart (Smugglers' Ridge crossbowmen).
+- **Recommendation:** keep it as built: one find per about 8 hours of hunting its ground, they can be traded but no NPC buys them, and the keepsakes are titles only. If you want the finds to do something later (hatch the egg into a Floor 3 pet, forge the star-iron on Floor 6), I write it into those floors' designs.
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
 
-### Q57. Shrink crafting to arrows and potions? (2026-11-25)
-You said on 23 Nov you're "not a fan of crafting", and the gear path has replaced it for weapons and armour. What's left is four crafters (Fletcher, Alchemist, Runewright, Tailor) and a material from every monster.
-- **Recommendation:** keep the Fletcher and Alchemist (special arrows and cheaper potions give monster materials a use, so hunters trade), drop the Tailor's and Runewright's recipes, and cut the house workshop bench and garden (roadmap 3.5b).
-- Other options: cut crafting completely (materials just sell to a trader); or keep all of it.
-- Assumed until you answer: shrink it as recommended (not built yet; nothing is removed before the friends test).
-- Jay's answer:
+### Q143. Sword skills never change between level 1 and 35: open the fourth skill on Floor 1? (2026-12-07, Floor 1 review gap 10)
+Every weapon family has 6 sword skills: 3 from the start, then one each at levels 60, 100 and 150. Floor 1 ends at level 35, so a player fights with the same three skills for the whole floor, about 10 to 14 real hours; only spells change. The level gates are written as Claude's call, but the skills are your system, so I have not changed them.
+- **Recommendation:** open the fourth skill of each family at **level 30, through a short trial with the class trainer after the Axe-Lord's story chapter** (a skill you earn, not one that just appears), and move the fifth and sixth to **60 and 100**, so each of the first floors brings one new skill. What it takes: change three numbers in the skill list, add one quest step to the class trainer, and rerun the balance check. The fourth skill hits about a quarter harder than the first three, so Floor 1's last band would go about 10% faster; I would add that much to the band's experience need, so the planned hours stay the same.
+- **Other ways:** keep 60/100/150 as they are (the floor has spells, Dusk writs and gear tiers for variety); or give the three starting skills a "rank 2" at level 25 (same skill, a bigger effect and a new look), which keeps the six-skill plan untouched.
+- **Assumed until you answer:** nothing changes; the skills stay at 60, 100 and 150.
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
 
-### Q58. Too many small reward loops (2026-11-25)
-A player now has nine things handing out small rewards: hunting tasks, the Season Path, the Spire Chronicle, the daily login streak, the hourly lucky climber, the Tower Quiz, Floor Beacons, the boosted creature of the day and world events. Each has its own command. It reads as clutter, and the review of other servers shows that piles of systems don't hold players (Halera: 50+ systems, about 5 online).
-- **Recommendation:** keep the ones you chose (Beacons, Chronicle) plus hunting tasks and world events. Fold the daily streak into the Season Path, and drop the lucky climber, the quiz and the boosted creature, or keep them as rare weekend extras. Show everything on one Journal page (roadmap N5).
-- Assumed until you answer: fold as recommended, after the friends test.
-- Jay's answer:
+### Q144. The Company Board: may anyone join a listed group straight away? (2026-12-07, Floor 1 review gap 3)
+Floor 1 now has a Company Board (the notice board at the Stair Camp, `!company`, or the Journal): climbers list themselves for the Gate Hound, the Axe-Lord, the Stair Key's Stonehorn Ram, the Lost Patrol, the Old Watchtower, a party cave or hunting together, with a short note from a fixed list, and others press Join. When enough wait for one fight, the Arbiter tells Floor 1 climbers of a fitting level.
+- **Recommendation:** Join puts you straight into that group's party (listing yourself is the invitation), and the leader can remove anyone. If unwanted joiners become a problem in playtests, I add an "ask me first" choice to the listing.
+- **Other ways:** every Join asks the leader first (one more click for them, slower groups).
+- **Assumed until you answer:** straight in, as built.
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
 
-### Q47. Floor 1's first impression: rebuild the Arrival Yard and Hearthgate before the alpha? (2026-11-23)
-From the overnight Floor 1 review (`FLOOR1_REVIEW.md` sections 2 and 7): the Arrival Yard is a plain rectangle with four wall-gates, and Hearthgate is a strict grid of same-sized buildings. These are the first screenshots any tester or streamer sees.
-- **Recommendation:** yes. Rebuild the yard as an arrival at the foot of the tower (sealed Floor 2 gate in view, a plaque of first clears) and give Hearthgate a market square, varied buildings, walking townsfolk and ambient effects, before inviting alpha testers (roadmap P3 and P7).
-- Assumed until you answer: yes, do it before the alpha.
-- Jay's answer:
+### Q150. How finished must Floor 2 be before the friends test? (2026-12-07, Floor 2 plan)
+The audit (`docs/reviews/floor2-state-2026-12-07.md`) found Floor 2 is a working skeleton: about a fifth of what a player meets is finished. Floor 1 takes 11 to 15 hours, so friends will not reach Floor 2 on the first evenings.
+- **Recommendation:** the friends test does not wait for Floor 2. Floor 2 is built now in this order: the land, the town, the tower part (Pass, labyrinth, boss hall), then people, secrets, houses and mounts. It must be at Floor 1's standard before public launch.
+- **Other ways:** hold the friends test until Floor 2 is finished (weeks later); or launch with Floor 2 sealed "under construction" (breaks "winning Floor 1 must not lead to a placeholder").
+- **Assumed until you answer:** build Floor 2 now, the friends test does not wait for it.
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
 
-### Q20. Houses: many more, or rentable rooms? [3.7]
-There are 63 houses on the whole server, and most house features need one.
-- **Recommendation:** both: about 3× more houses on the real maps, plus cheap rentable rooms in each town's inn that give access to the portal, workshop and Fortune Hall table.
-- Jay's answer:
+### Q151. Must Floor 2's story wait until a player has finished Floor 1's? (2026-12-07, roadmap HL5)
+Floor 2's story, the Herd Road, carries the First Climb on from where Floor 1's ended (Elder Odila of Highrest was the herders' girl who guided them as a child). A player can stand on Floor 2 without having finished Floor 1's story, because the floor opens for everyone once a party beats the Axe-Lord.
+- **Recommendation:** no wait. Anyone on Floor 2 can start the Herd Road at level 36; it makes sense on its own, and players who did Floor 1's story recognise the names.
+- **Other ways:** chapter 1 only after Floor 1's last chapter (a tidier story, but it blocks people who skipped it and makes them go back down).
+- **Assumed until you answer:** no wait.
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
 
-### Q21. Art: make everything with Grok, or start from an open sprite pack? [8.1]
-A public launch needs every tile, wall, tree, item and effect replaced, not just the ~150 pieces in ART_REQUESTS.md: thousands of sprites.
-- **Recommendation:** start from an open-licence Tibia-style sprite pack for tiles and items; make monsters, bosses, outfits and the UI yourself with Grok. I'll first prove the pipeline with one sprite (R22) so we know the real cost.
-- *Updated 2026-11-25 (N4, full count in `ART_COUNT.md`): Floors 1-3 show about 900 borrowed looks (65 monster kinds, 47 NPCs, the outfits, 142 items, 79 wall pieces, 42 grounds, 186 map objects, about 100 effects); about 265 hours to make them all. New recommendation: mix. Keep making everything that moves (monsters, NPCs, outfits, mounts) with the Blender pipeline and effects with our effect maker (about 100 hours). For the still world (ground, walls, map objects: about 300 looks, about 100 hours) start from the OpenTibia Sprite Pack, the one open-licence Tibia-style pack (free with credit to the artists, Creative Commons Attribution 4.0). It is small and old, so first check which of our 300 map looks it covers, then make the gaps in a matching style. Items: Grok or Claude still renders, either works.*
-- Jay's answer:
-
-### Q23. Who moderates at launch, in which languages? [§4]
-- **Recommendation:** you plus 2 trusted friends as GMs (ideally one Portuguese and one Spanish speaker), with the report command and GM log from R14.
-- Jay's answer:
-
-### Q24. Azhrakkar's look [8.4]
-He's too close to the boss that inspired him (giant blue horned fiend with a huge sword).
-- **Recommendation:** change colour (deep red/black), no goat head, a different weapon (a chained halberd). Keep the size and the sweep attack.
-- Jay's answer:
-
-### Q25. Money: business, policies and tax before the shop opens? [6.5]
-- **Recommendation:** launch the first season **without a shop**. Open it only once you've registered what you need to, have refund/privacy policies, and have checked tax with a professional.
-- Jay's answer:
-
-### Q2. A stray copy of old Spirebound work is in your Dojo-game repo
-Your PC's Spirebound folder was pointed at your **Dojo-game** GitHub repo, so an older session uploaded a branch called `phase-0-toolchain` there. Claude fixed the folder so it now points at `spirebound-repo`. Nothing in Dojo-game was changed besides that extra branch.
-- **Recommendation:** delete the `phase-0-toolchain` branch from the Dojo-game repo on GitHub (Branches page → trash icon). Everything in it is also in spirebound-repo.
-- Jay's answer:
-
-### Q12. Features from the research on top servers (rewritten 2026-11-27)
-The big servers all have these, so they're in our plan: auto-loot, scheduled events, weekend experience bonuses, guild castle wars, offline training, livestreaming, boss timers, an Android client, and a free "Season Path" (daily goals that pay cosmetics). Two to think about:
-- hunting tasks from NPCs (kill X monsters for gold and cosmetic points) are back in, in a simpler form than Canary's;
-- players can **not** sell whole characters for shop coins (that feeds real-money trading).
-- **My recommendation:** keep the whole list and both points.
-- Jay's answer:
-
-### Q7. Modern Tibia systems: off at launch? (rewritten 2026-11-27)
-The engine comes with Tibia's newer systems: Prey, Imbuements, the Forge, the Wheel of Destiny, Charms and Tibia's own coin store. They add complexity and some are pay-to-win paths.
-- **My recommendation:** all off at launch (weapon proficiency stays, our sword skills use it). Any can be switched on later.
-- Jay's answer:
-
-### Q8. Death Game bonus (rewritten 2026-11-27)
-Death Game characters are deleted when they die, so they earn more: +50% experience and +30% loot. (Hardcore, which stays (Q110), gets +25% experience and +15% loot.)
-- **My recommendation:** keep these numbers.
-- Jay's answer:
-
-### Q9. Protection from stronger players (rewritten 2026-11-27)
-Outside the PvP zones and boss rooms: nobody can attack a player below level 50; you can't start a fight with anyone below 70% of your level; and you take less damage when three or more players attack you at once.
-- **My recommendation:** keep. (This is separate from your Q77 answer: free deaths now stop at 30, but other players still can't attack you until 50.)
-- Jay's answer:
-
----
-
----
-
----
-
-## Answered
+### Q152. Highrest has only six gold houses next to its seven paid houses (2026-12-07, roadmap HL11)
+Floor 2's houses are built: six estates (three garden, two town, one grand, sold in the Spire Shop at the same prices as Floor 1's), two gold mansions (Fleecegate 780,000 gold, Ramsfold with its banker 1,450,000) and Hornwater Manor (8,500 coins). Highrest itself has only six ordinary gold houses, so paid houses would be more than half of the town's homes; the housing design caps them at about one in five.
+- **Recommendation:** keep all six estates and the manor (they stand in their own places round Highrest, not in its streets) and give Highrest about thirty more ordinary gold houses on new lanes outside its walls, the way Hearthgate has its outskirts, as a task of its own.
+- **Other ways:** fewer estates on Floor 2 (three, one of each grade); or count only Highrest's walled streets and leave it small on purpose.
+- **Assumed until you answer:** all seven paid houses stay; more gold houses for Highrest become a roadmap task.
+- **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
 
 ### Q149. How long should Floor 2 last? (2026-12-07, Floor 2 plan)
 You set Floor 1 at about 11 to 15 hours (Q30). Floor 2 (levels 35 to 60) is aimed at 14 hours, but with the game's rested bonus it comes out near 9, and experience jumps from 3x to 15x at level 51, so levels 51 to 60 pass about five times faster than 35 to 50.
