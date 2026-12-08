@@ -1,0 +1,19 @@
+{
+  "id": "class-addons-ranger-arcanist-mystic",
+  "title": "New addons for the Ranger, Arcanist and Mystic",
+  "kind": "art",
+  "date": "2026-12-08",
+  "status": "open",
+  "ask": "Are these the same kind of style upgrade as the Vanguard's? Answer per class if they differ.",
+  "recommend": "Ranger (pine cloak with gilt leaf hem, broad hat with a long plume) and Arcanist (velvet mantle with chain and train, ember crown): yes. Mystic (jade stole with pearls, tall crescent moon crown): yes, but the crown is the one I am least sure of.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/addons/ranger_addons.png",
+    ".local/review/addons/ranger_n1_n2_walk_4x.gif",
+    ".local/review/addons/arcanist_addons.png",
+    ".local/review/addons/arcanist_n1_n2_walk_4x.gif",
+    ".local/review/addons/mystic_addons.png",
+    ".local/review/addons/mystic_n1_n2_walk_4x.gif"
+  ]
+}
