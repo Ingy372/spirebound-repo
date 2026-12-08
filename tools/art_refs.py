@@ -152,6 +152,8 @@ LOOKALIKES = {
     # AD4 rare roamers (2026-11-27)
     "goldback_toad": [(222, "Toad"), (412, "Bog Frog")],
     "pale_stag": [(31, "Deer")],
+    # Floor 2's first mount: the closest Tibia mounts, for size and walk only (mounts design section 8)
+    "fell_pony": [(392, "War Horse"), (387, "Donkey"), (435, "Horse")],
     "paymaster": [(129, "Hunter (outfit)"), (128, "Citizen (outfit)")],
     # RV5 labyrinth guard (2026-11-27)
     "stairwarden": [(298, "Skeleton Warrior"), (131, "Knight (outfit)")],

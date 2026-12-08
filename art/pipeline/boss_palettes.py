@@ -300,14 +300,47 @@ PAYMASTER = {**_BANDIT,
 ROAMERS = {"goldback_toad": GOLDBACK_TOAD, "pale_stag": PALE_STAG, "paymaster": PAYMASTER}
 
 
+
+# ---- Floor 2's mounts (docs/superpowers/specs/2026-12-07-floor2-mounts-design.md section 8)
+# The Fell Pony: a dun hill pony with "primitive" markings in three coats, one per herd. Tibia's horses are bay, brown
+# or dappled grey with flaxen manes; ours keep dark points, a dark upright brush mane, a dorsal stripe and a mealy
+# muzzle on every coat.
+def _pony(coat, belly, points, mane, stripe):
+    return {"body": ramp(*coat), "neck": ramp(*coat), "head": ramp(*coat), "ear": ramp(*coat), "tail_base": ramp(*mane),
+            "belly": ramp(*coat), "snout": ramp(*coat), "muzzle": ramp(*belly),     # pale only at the muzzle
+            "nose": ramp((6, 5, 5), (70, 60, 56), (26, 22, 20)), "eye": [[24, 18, 14]] * 8,
+            "leg_near": ramp(*points), "leg_far": ramp(*(tuple(int(c * 0.6) for c in a) for a in points)),
+            "paw_near": ramp((6, 5, 5), (62, 56, 52), (24, 22, 20)), "paw_far": ramp((4, 3, 3), (36, 32, 30), (14, 12, 11)),
+            "tail_tip": ramp(*mane), "mane": ramp(*mane), "stripe": ramp(*stripe), "rim": ramp(*stripe)}
+
+
+MOUNTS = {
+    "fell_pony": _pony(((34, 24, 12), (232, 200, 140), (156, 120, 68)),             # dun: sand with black points
+                       ((70, 60, 44), (252, 242, 214), (210, 194, 160)),
+                       ((12, 10, 9), (110, 98, 86), (44, 38, 32)),
+                       ((8, 7, 6), (118, 104, 86), (36, 30, 26)),
+                       ((20, 14, 10), (120, 96, 66), (58, 44, 30))),
+    "fell_pony_grulla": _pony(((18, 22, 34), (178, 190, 210), (96, 108, 132)),     # grulla: blue mouse-slate, black points
+                              ((54, 60, 74), (232, 236, 244), (166, 174, 190)),
+                              ((10, 10, 11), (96, 92, 90), (38, 36, 36)),
+                              ((6, 6, 7), (100, 96, 94), (30, 28, 28)),
+                              ((12, 12, 14), (84, 80, 78), (40, 38, 38))),
+    "fell_pony_red": _pony(((38, 14, 8), (236, 170, 112), (164, 88, 48)),         # red dun: copper, liver points
+                           ((76, 50, 36), (252, 232, 200), (216, 176, 136)),
+                           ((24, 10, 6), (128, 66, 40), (66, 30, 16)),
+                           ((20, 8, 5), (150, 72, 40), (70, 28, 14)),
+                           ((30, 12, 7), (140, 70, 40), (80, 34, 18))),
+}
+
 def main():
     path = Path(__file__).resolve().parent / "palette.json"
     data = json.loads(path.read_text(encoding="utf-8"))
     data["ramps"].update(BOSSES)
     data["ramps"].update(ELITES)
     data["ramps"].update(ROAMERS)
+    data["ramps"].update(MOUNTS)
     path.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
-    print("wrote", ", ".join(list(BOSSES) + list(ELITES) + list(ROAMERS)), "into", path.name)
+    print("wrote", ", ".join(list(BOSSES) + list(ELITES) + list(ROAMERS) + list(MOUNTS)), "into", path.name)
 
 
 if __name__ == "__main__":
