@@ -100,3 +100,8 @@ Started: HL2 (eight grounds and four caves of their own, with FW1 and FW2), HL8 
     who keep losing it.
   - Needs a restart: 2a1a2dd5.
 - 2026-12-08: Fell Pony standing east, Jay's two leg fixes ("This is much much closer"): the gap above the near front leg is closed, so the chest runs straight down into the leg; the rearmost leg is one pixel slimmer below the hock. Everything else unchanged (proof: 0 of 1,022 accepted pixels). Waiting for the lead's look.
+
+- **2026-12-08, Floor 2 round 7 (f2walk):** FW3 is done. On live, the Flats, the Gully and the Mesa were each walked
+  to the far end alone by their own class without dying. The tester now kites: Rangers and casters step back from 2 or
+  more monsters next to them. The Horn Brute's stamp hits a climber once (ea73b2bf, needs a restart). FW4 is opened for
+  the Aurochs' kill time.

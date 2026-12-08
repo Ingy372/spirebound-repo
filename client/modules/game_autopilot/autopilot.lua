@@ -1631,7 +1631,7 @@ local function dodge(player)
     return true
 end
 
--- Round 7 (2026-12-08): a Ranger kites, as a real one does. With 2 or more monsters next to it, it steps to a free tile
+-- Round 7 (2026-12-08): a Ranger (and a caster) kites, as a real one does. With 2 or more monsters next to it, it steps to a free tile
 -- up to 2 away that it has already stood on (so never out of the ground, never towards a post it has not passed),
 -- the one farthest from the monsters next to it, then keeps shooting. A Pilot Ranger on Cutthroat Mesa had stood
 -- and shot with 6 to 8 Cutthroats on it until its potions ran out.
@@ -1641,7 +1641,8 @@ local function kite(player)
     local me = player:getPosition()
     visited[posKey(me)] = true
     local cls = NightHands and NightHands.VOCN[player:getVocation()]
-    if cls ~= 'Ranger' or now() - kiteAt < 1.5 then return false end
+    -- the casters too (round 7: an Arcanist died in Strider Flats with 5 Dust Striders on it, standing to cast)
+    if (cls ~= 'Ranger' and cls ~= 'Arcanist' and cls ~= 'Mystic') or now() - kiteAt < 1.5 then return false end
     local adj = {}
     for _, m in ipairs(monsters(player)) do
         if m.d <= 1 then adj[#adj + 1] = m.c:getPosition() end

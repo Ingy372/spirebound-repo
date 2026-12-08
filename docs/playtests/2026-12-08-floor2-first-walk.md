@@ -457,3 +457,28 @@ can only be measured with real players, or with an autopilot that chases the bos
 
 **Needs a live restart:** 2a1a2dd5. The tester fixes and the raid tool are client-side and need none.
 
+## Round 7 (2026-12-08, live after the 14:57 restart with 2a1a2dd5)
+
+**FW3 passed: all three class grounds walked alone to the far end on the live layout, in the real client.**
+
+| Ground | Result |
+|---|---|
+| Blighthive Gully (Mystic 48) | **Passed:** full route, 24 kills, no potions needed, lowest health 45% |
+| Cutthroat Mesa (Ranger 52, kiting) | **Passed:** full route, 31 kills, 9 potions, lowest health 39%, stepped back 35 times |
+| Strider Flats (Arcanist 40, kiting) | **Passed:** full route, 59 kills, 16 potions, lowest health 52%, stepped back 48 times. The first try, with the Arcanist standing to cast, died in the south-west scrape after 114 kills |
+
+**The tester kites (6380c1a4 and the casters' rule after it).** A Ranger shoots from range in every mode; before, it
+chased into melee unless on a night run. With 2 or more monsters next to it, a Ranger, an Arcanist or a Mystic steps to
+a free tile up to 2 away that it has already stood on, the one farthest from them, then fights on. Because it only uses
+tiles it has stood on, it never steps out of the ground or towards a post it has not passed. The night self-test and
+the coverage list check it. The Mesa passed with it, so the Mesa was not thinned further.
+
+**The Horn Brute's stamp (ea73b2bf, needs a restart).** The warning gap holds: the yell, the red tiles 1.2 s later,
+and the hit 1.0 s after the tiles (the Healer's log: yell, tiles, hit at 2.0 s). But its 149 and 156 landed at the
+same instant: where two players' squares overlapped, the tile was listed twice and hit twice. Two stamp hits of up to
+220 could kill a level 45 Healer (about 365 health) from full inside one warning. A stamp now hits a climber once,
+whatever the overlap. Standing together still costs: the squares join into one wider patch. Boot test on a fresh
+database: 504 passed, 0 errors.
+
+**The Aurochs** is left for real players, or a Pilot that chases across the hall: roadmap FW4.
+
