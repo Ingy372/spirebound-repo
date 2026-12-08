@@ -197,4 +197,8 @@ the body's width, the rump sits higher than the chest. A drawn part never starts
 by hand, keeping where they sit and how they turn. Check with `construct.py compare` that the outline box, width to
 height, mass stacking and foot positions show no departure from the Tibia look-alike. The underlay model must already
 carry the right silhouette in that camera (its neck, head and body size): the finish cannot fix the form.
+Legs above all: drawn legs fall back to plumb posts on one ground line unless each hoof and each knee and hock sit
+exactly where the underlay's do (`art/puppets/fell_pony_cam/finish.py` prints the four hooves and joints, underlay
+against drawn, and the largest difference; nothing over 1 px). In Tibia's camera the far feet stand up and to the left
+of the near feet, fore and hind feet lie along the diagonal, and the legs are angled forms.
 

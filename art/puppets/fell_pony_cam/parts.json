@@ -25,70 +25,59 @@
   "forelock"
  ],
  "parts": {
-  "far_hind_upper": {
-   "file": "parts/far_hind_upper.png",
-   "at": [
-    27,
-    44
-   ],
-   "pivot": [
-    30,
-    44
-   ]
-  },
   "far_hind_lower": {
    "file": "parts/far_hind_lower.png",
    "at": [
-    27,
-    53
+    29,
+    54
    ],
    "pivot": [
-    30,
-    53
+    31,
+    54
    ]
   },
   "far_hind_hoof": {
    "file": "parts/far_hind_hoof.png",
    "at": [
-    29,
-    58
+    32,
+    49
    ],
    "pivot": [
-    32,
-    58
+    34,
+    49
    ]
   },
   "far_fore_upper": {
    "file": "parts/far_fore_upper.png",
    "at": [
-    40,
-    46
+    42,
+    45
    ],
    "pivot": [
-    43,
-    46
+    49,
+    45
    ]
   },
   "far_fore_lower": {
    "file": "parts/far_fore_lower.png",
    "at": [
-    42,
-    53
+    50,
+    54
    ],
    "pivot": [
-    44,
-    53
+    53,
+    54
    ]
   },
   "far_fore_hoof": {
    "file": "parts/far_fore_hoof.png",
    "at": [
-    42,
-    59
+    55,
+    60
    ],
    "pivot": [
-    45,
-    59
+    56,
+    60
    ]
   },
   "far_ear": {
@@ -127,33 +116,33 @@
   "near_hind_upper": {
    "file": "parts/near_hind_upper.png",
    "at": [
-    19,
-    45
+    18,
+    46
    ],
    "pivot": [
     23,
-    45
+    46
    ]
   },
   "near_hind_lower": {
    "file": "parts/near_hind_lower.png",
    "at": [
     19,
-    54
+    51
    ],
    "pivot": [
-    22,
-    54
+    24,
+    51
    ]
   },
   "near_hind_hoof": {
    "file": "parts/near_hind_hoof.png",
    "at": [
-    21,
+    23,
     60
    ],
    "pivot": [
-    24,
+    26,
     60
    ]
   },
@@ -171,34 +160,34 @@
   "near_fore_upper": {
    "file": "parts/near_fore_upper.png",
    "at": [
-    45,
-    43
+    42,
+    33
    ],
    "pivot": [
-    50,
-    43
+    49,
+    33
    ]
   },
   "near_fore_lower": {
    "file": "parts/near_fore_lower.png",
    "at": [
-    52,
-    51
+    48,
+    37
    ],
    "pivot": [
-    54,
-    51
+    52,
+    37
    ]
   },
   "near_fore_hoof": {
    "file": "parts/near_fore_hoof.png",
    "at": [
     51,
-    56
+    48
    ],
    "pivot": [
-    54,
-    56
+    52,
+    48
    ]
   },
   "mane": {

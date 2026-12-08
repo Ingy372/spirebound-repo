@@ -106,19 +106,68 @@ SHAPES["near_ear"] = Mask().poly([(50.2, 21.2), (51.6, 15.6), (53.6, 20.4)]).get
 SHAPES["far_ear"] = Mask().poly([(48.0, 22.2), (47.8, 17.0), (50.0, 21.0)]).get()
 SHAPES["tail"] = Mask().poly([(19.5, 34.5), (15.6, 35.4), (13.0, 39.5), (12.0, 46), (12.4, 52.5), (14.0, 57.5),
                               (17.0, 60.6), (20.2, 59.4), (19.6, 53), (19.4, 46), (20.4, 40.5), (21.6, 36.5)]).get()
-# legs: (joints top -> knee/hock -> fetlock -> hoof top, widths); the hoof is drawn separately below
-LEGS = {
-    "far_hind": ([(31, 45), (29.5, 52.5), (31.4, 57.4)], [7.4, 4.4, 3.8], (31.4, 57.4), False),
-    "far_fore": ([(43.5, 46), (44.2, 53), (44.4, 58.4)], [6.6, 4.4, 3.8], (44.4, 58.4), False),
-    "near_hind": ([(24.5, 46), (21.6, 54), (23.4, 59.2)], [8.6, 5.0, 4.4], (23.4, 59.2), False),
-    "near_fore": ([(47.5, 45.5), (54.4, 50.6), (54.0, 55.6)], [7.6, 5.0, 4.4], (54.0, 55.6), True),   # lifted
-}
-for nm, (pts, ws, (fx, fy), lifted) in LEGS.items():
-    SHAPES[f"{nm}_upper"] = leg_mask(pts[:2], ws[:2])
-    SHAPES[f"{nm}_lower"] = leg_mask(pts[1:], ws[1:]) & ~SHAPES[f"{nm}_upper"]
-    bottom = fy + 3.2 if lifted else 62.6
-    SHAPES[f"{nm}_hoof"] = Mask().poly([(fx - 2.6, fy + 0.8), (fx + 2.2, fy + 0.8), (fx + 3.4, bottom),
-                                        (fx - 2.6, bottom)]).get()
+# legs: ON THE UNDERLAY'S OWN POSITIONS (the lead, after the legs fell back to plumb posts on one ground line: "put
+# each hoof exactly where the underlay's hoof is ... each joint where the underlay's joint is"). Each leg's upper, lower
+# and hoof footprints come from the posed underlay's part pass, assigned to legs by hand from its components (the
+# renderer's near/far labels are unreliable on the lifted leg), then cleaned into one smooth form in place.
+def underlay_legs():
+    import importlib.util
+    import sys as _s
+    argv, _s.argv = _s.argv, ["x"]
+    spec = importlib.util.spec_from_file_location("cam_draw", HERE / "draw.py")
+    d = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(d)
+    _s.argv = argv
+    P, k = d.PART, d.k
+    has = lambda *n: np.isin(P, [k[x] for x in n if x in k])
+    yy, xx = np.mgrid[0:64, 0:64]
+    up_all = has("leg_near", "leg_far", "muscle")
+    lo_all = has("sock_mid", "sock_near", "sock_far", "bar")
+    paw = has("paw_near", "paw_far")
+    fore, hind = xx >= 40, xx < 40
+    lifted_zone = fore & (yy < 50)
+    legs = {
+        "near_fore": (up_all & lifted_zone & (yy >= 32), (lo_all | paw) & lifted_zone, True),
+        "far_fore": (up_all & fore & (yy >= 45), lo_all & fore & (yy >= 50), False),
+        "near_hind": (up_all & hind & (xx <= 28), lo_all & hind & (xx <= 28), False),
+        "far_hind": (up_all & hind & (xx > 28) & (yy >= 50), lo_all & hind & (xx > 28), False),
+    }
+    out = {}
+    for nm, (up, lo, lifted) in legs.items():
+        clean = lambda m: ndimage.binary_closing(m, iterations=1) & ndimage.binary_dilation(m, iterations=1)
+        up = clean(up)
+        lo = clean(lo) & ~up
+        if nm == "far_fore":
+            hoof = paw & fore & (yy >= 56)
+        elif nm == "far_hind":
+            hoof = paw & hind & (xx > 28)
+        elif nm == "near_hind":                                   # its hoof hides in the pass: the lowest rows
+            hoof = lo & (yy >= 60)
+        else:                                                     # the lifted hoof: the bottom of the hanging cannon
+            ly = np.nonzero(lo)[0]
+            hoof = lo & (yy >= (ly.max() - 1 if len(ly) else 99))
+        lo = lo & ~hoof
+        out[nm] = (up, lo, hoof, lifted)
+    return out
+
+
+ULEGS = underlay_legs()
+LEGS = {}
+for _nm, (_up, _lo, _hoof, _lifted) in ULEGS.items():
+    SHAPES[f"{_nm}_upper"], SHAPES[f"{_nm}_lower"], SHAPES[f"{_nm}_hoof"] = _up, _lo, _hoof
+    LEGS[_nm] = (_lifted,)
+
+
+def joints(up, lo, hoof):
+    """(hoof centre, knee/hock centre) of a leg: the joint is where the upper leg meets the lower."""
+    hy, hx = np.nonzero(hoof)
+    touch = up & ndimage.binary_dilation(lo)
+    jy, jx = np.nonzero(touch)
+    h = (round(float(hx.mean()), 1), round(float(hy.mean()), 1)) if len(hy) else None
+    j = (round(float(jx.mean()), 1), round(float(jy.mean()), 1)) if len(jy) else None
+    return h, j
+
+
 # the mane: an upright brush along the crest (breaking the top outline) and tufts falling on the near side
 CREST = [(38.6, 30.2), (40.4, 27.8), (42.2, 25.8), (44.2, 24.0), (46.2, 22.4), (48.2, 21.2)]
 mane = Mask()
@@ -185,40 +234,41 @@ def draw():
         if all(0 <= a < 64 and 0 <= b < 64 and inner[a, b] and zone[a, b] == z for a, b in run):
             for a, b in run:
                 canvas[a, b, :3] = COAT[dark]
-    # legs: one clean form each, a single shadow side (away from the light: the right), small joint highlights
-    for nm, (pts, ws, (fx, fy), lifted) in LEGS.items():
+    # legs: one clean form each on the underlay's positions, a single shadow side (away from the light), a small
+    # highlight at the knee or hock, pale-edged feathering over a hoof with a lit top plane
+    for nm, (lifted,) in LEGS.items():
         far = nm.startswith("far")
-        for piece, ramp_up in (("upper", True), ("lower", False)):
+        for piece in ("upper", "lower"):
             key = f"{nm}_{piece}"
-            m = (owner == ORDER.index(key))
+            m = owner == ORDER.index(key)
             near_up = piece == "upper" and key in SKIN
             ys, xs = np.nonzero(m)
             for y, x in zip(ys, xs):
                 row = xs[ys == y]
                 rightish = x >= (row.min() + row.max()) / 2 + 0.5
-                if near_up:                                           # near forearm or gaskin: lit front, one shadow side
+                if near_up:
                     c = COAT[MID if rightish else LIT - 2]
                 elif piece == "upper":
                     c = COAT[(SHADE if rightish else MID) - FAR_SHIFT]
-                else:                                                 # the stocking: dark, lit down its front edge
+                else:
                     c = SOCK[(5 if rightish else 9) - (3 if far else 0)]
                 canvas[y, x, :3] = c
-        for (jx, jy) in pts[1:2]:                                      # the knee or hock catches the light
-            jx_, jy_ = int(round(jx - 1)), int(round(jy - 1))
+        h, j = joints(SHAPES[f"{nm}_upper"], SHAPES[f"{nm}_lower"], SHAPES[f"{nm}_hoof"])
+        if j:
+            jx_, jy_ = int(round(j[0])), int(round(j[1]))
             if owner[jy_, jx_] >= 0:
-                canvas[jy_, jx_, :3] = COAT[HIGH - (FAR_SHIFT + 6 if far else 0)] if not far else COAT[MID]
+                canvas[jy_, jx_, :3] = COAT[HIGH] if not far else COAT[MID]
         hm = owner == ORDER.index(f"{nm}_hoof")
         hy, hx = np.nonzero(hm)
         for y, x in zip(hy, hx):
             canvas[y, x, :3] = HOOF[3 if far else 5]
             if y == hy.min():
-                canvas[y, x, :3] = HOOF[7 if far else 10]           # the lit top plane
-        # feathering: pale-edged strands falling over the hoof's top
-        fyi = int(round(fy + 0.6))
-        for x in range(int(round(fx - 2)), int(round(fx + 2)) + 1):
-            for y in (fyi, fyi + 1):
-                if 0 <= y < 64 and owner[y, x] >= 0 and (x + y) % 2 == 0:
-                    canvas[y, x, :3] = PALE if not far else SOCK[8]
+                canvas[y, x, :3] = HOOF[7 if far else 10]
+        if len(hy):                                                 # feathering just above the hoof
+            fy = hy.min() - 1
+            for x in range(hx.min(), hx.max() + 1):
+                if 0 <= fy < 64 and owner[fy, x] >= 0 and ORDER[owner[fy, x]].startswith(nm) and (x + fy) % 2 == 0:
+                    canvas[fy, x, :3] = PALE if not far else SOCK[8]
     # head: light forehead and nose bridge, the mid cheek, the under-jaw in shadow (coat colour)
     hm = owner == ORDER.index("head")
     for y, x in zip(*np.nonzero(hm)):
@@ -311,4 +361,15 @@ if __name__ == "__main__":
         Image.fromarray(L[y0:y1, x0:x1]).save(HERE / "parts" / f"{nm}.png")
         meta["parts"][nm] = {"file": f"parts/{nm}.png", "at": [x0, y0], "pivot": [x0 + (x1 - x0) // 2, y0]}
     (HERE / "parts.json").write_text(json.dumps(meta, indent=1) + "\n")
+    # the check (the lead): each hoof and knee/hock of the drawn frame against the underlay's, nothing over 1 px
+    print("leg        hoof: underlay -> drawn (px)         knee/hock: underlay -> drawn (px)")
+    worst = 0.0
+    for nm, (up, lo, hoof, _l) in ULEGS.items():
+        uh, uj = joints(up, lo, hoof)
+        dm = lambda part: owner == ORDER.index(f"{nm}_{part}")
+        dh, dj = joints(dm("upper") | (SHAPES[f"{nm}_upper"] & False), dm("lower"), dm("hoof"))
+        dist = lambda a, b: round(math.hypot(a[0] - b[0], a[1] - b[1]), 1) if a and b else 0.0
+        worst = max(worst, dist(uh, dh), dist(uj, dj))
+        print(f"{nm:10s} {uh} -> {dh} ({dist(uh, dh)})    {uj} -> {dj} ({dist(uj, dj)})")
+    print("largest difference:", worst, "px", "(ok)" if worst <= 1.0 else "(OVER 1 px)")
     print("wrote", len(meta["parts"]), "parts, parts.json and standing_E.png")
