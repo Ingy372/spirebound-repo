@@ -13,3 +13,5 @@ BLENDER="${BLENDER:-/c/Program Files/Blender Foundation/Blender 5.3/blender.exe}
 python art/pipeline/pixelize.py "$1"
 # put the hand touch-ups back (art/workbench/README.md); stale ones are reported, never applied blind
 python art/workbench/bench.py apply "$1"
+# DIAGONAL_VIEWS models: north and south are the touched-up west and east turned about the diagonal
+python art/pipeline/diagonal.py "$1"

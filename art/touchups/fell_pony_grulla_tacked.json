@@ -1,0 +1,397 @@
+{
+ "sprite": "fell_pony_grulla_tacked",
+ "next_id": 14,
+ "extra": [],
+ "edits": [
+  {
+   "id": 1,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "E_0"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 58,
+     "y": 32,
+     "c": "muzzle:5"
+    }
+   ],
+   "under": {
+    "E_0": {
+     "dx": 57,
+     "dy": 31,
+     "w": 3,
+     "h": 3,
+     "rows": [
+      "692715 1e1411 7d8ba6",
+      "1e1411 121622 98a6c0",
+      "1e1411 b3c1d9 98a6c0"
+     ]
+    }
+   }
+  },
+  {
+   "id": 2,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "E_1"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 41,
+     "y": 47,
+     "c": "body:1"
+    }
+   ],
+   "under": {
+    "E_1": {
+     "dx": 40,
+     "dy": 46,
+     "w": 3,
+     "h": 3,
+     "rows": [
+      "282f3e 282f3e 282f3e",
+      "1e1411 0e121b 59657c",
+      "1e1411 1e1411 424b5f"
+     ]
+    }
+   }
+  },
+  {
+   "id": 3,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "E_3"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 58,
+     "y": 32,
+     "c": "muzzle:4"
+    }
+   ],
+   "under": {
+    "E_3": {
+     "dx": 57,
+     "dy": 31,
+     "w": 3,
+     "h": 3,
+     "rows": [
+      "692715 1e1411 7d8ba6",
+      "1e1411 121622 7d8ba6",
+      "1e1411 b3c1d9 7d8ba6"
+     ]
+    }
+   }
+  },
+  {
+   "id": 4,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "E_4"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 58,
+     "y": 32,
+     "c": "muzzle:5"
+    }
+   ],
+   "under": {
+    "E_4": {
+     "dx": 57,
+     "dy": 31,
+     "w": 3,
+     "h": 3,
+     "rows": [
+      "81351e 1e1411 7d8ba6",
+      "1e1411 121622 98a6c0",
+      "1e1411 b3c1d9 98a6c0"
+     ]
+    }
+   }
+  },
+  {
+   "id": 5,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "E_5"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 41,
+     "y": 47,
+     "c": "body:1"
+    }
+   ],
+   "under": {
+    "E_5": {
+     "dx": 40,
+     "dy": 46,
+     "w": 3,
+     "h": 3,
+     "rows": [
+      "282f3e 282f3e 282f3e",
+      "1e1411 0e121b 59657c",
+      "1e1411 1e1411 424b5f"
+     ]
+    }
+   }
+  },
+  {
+   "id": 6,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "E_7"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 58,
+     "y": 32,
+     "c": "muzzle:4"
+    }
+   ],
+   "under": {
+    "E_7": {
+     "dx": 57,
+     "dy": 31,
+     "w": 3,
+     "h": 3,
+     "rows": [
+      "692715 1e1411 7d8ba6",
+      "1e1411 121622 7d8ba6",
+      "1e1411 b3c1d9 7d8ba6"
+     ]
+    }
+   }
+  },
+  {
+   "id": 7,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "E_8"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 58,
+     "y": 32,
+     "c": "muzzle:5"
+    }
+   ],
+   "under": {
+    "E_8": {
+     "dx": 57,
+     "dy": 31,
+     "w": 3,
+     "h": 3,
+     "rows": [
+      "81351e 1e1411 7d8ba6",
+      "1e1411 121622 98a6c0",
+      "1e1411 b3c1d9 98a6c0"
+     ]
+    }
+   }
+  },
+  {
+   "id": 8,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "W_1"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 14,
+     "y": 31,
+     "c": "head:1"
+    }
+   ],
+   "under": {
+    "W_1": {
+     "dx": 13,
+     "dy": 30,
+     "w": 3,
+     "h": 3,
+     "rows": [
+      "282f3e 282f3e 282f3e",
+      "121622 252b39 6c788f",
+      "1e1411 1e1411 1e1411"
+     ]
+    }
+   }
+  },
+  {
+   "id": 9,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "W_2"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 7,
+     "y": 29,
+     "c": "rope:3"
+    }
+   ],
+   "under": {
+    "W_2": {
+     "dx": 6,
+     "dy": 28,
+     "w": 3,
+     "h": 3,
+     "rows": [
+      "1e1411 556076 faf8f0",
+      "692715 838fa5 3f475a",
+      "692715 692715 1e1411"
+     ]
+    }
+   }
+  },
+  {
+   "id": 10,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "W_4"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 8,
+     "y": 31,
+     "c": "rope:3"
+    }
+   ],
+   "under": {
+    "W_4": {
+     "dx": 7,
+     "dy": 30,
+     "w": 3,
+     "h": 3,
+     "rows": [
+      "1e1411 556076 faf8f0",
+      "692715 6c788f 3f475a",
+      "692715 692715 1e1411"
+     ]
+    }
+   }
+  },
+  {
+   "id": 11,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "W_5"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 14,
+     "y": 31,
+     "c": "head:1"
+    }
+   ],
+   "under": {
+    "W_5": {
+     "dx": 13,
+     "dy": 30,
+     "w": 3,
+     "h": 3,
+     "rows": [
+      "282f3e 282f3e 282f3e",
+      "121622 252b39 6c788f",
+      "1e1411 1e1411 1e1411"
+     ]
+    }
+   }
+  },
+  {
+   "id": 12,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "W_6"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 7,
+     "y": 29,
+     "c": "rope:3"
+    }
+   ],
+   "under": {
+    "W_6": {
+     "dx": 6,
+     "dy": 28,
+     "w": 3,
+     "h": 3,
+     "rows": [
+      "1e1411 556076 faf8f0",
+      "692715 838fa5 3f475a",
+      "692715 692715 1e1411"
+     ]
+    }
+   }
+  },
+  {
+   "id": 13,
+   "date": "2026-12-08",
+   "note": "lone pixels cleaned by hand: each set to the colour around it (chosen by colour, not part)",
+   "anchor": null,
+   "frames": [
+    "W_8"
+   ],
+   "ops": [
+    {
+     "op": "set",
+     "x": 8,
+     "y": 31,
+     "c": "rope:3"
+    }
+   ],
+   "under": {
+    "W_8": {
+     "dx": 7,
+     "dy": 30,
+     "w": 3,
+     "h": 3,
+     "rows": [
+      "1e1411 556076 faf8f0",
+      "692715 6c788f 3f475a",
+      "692715 692715 1e1411"
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -140,6 +140,13 @@ projection. Consequences: the south view is the horse "rearing" along the diagon
 upper-right), north the same from behind; a south or north view modelled on its own never matches. **Build only east
 and west, and set `DIAGONAL_VIEWS = True`** (pixelize writes S = E transposed and N = W transposed, every frame).
 
+**The rule (the lead, 2026-12-08):** `DIAGONAL_VIEWS = True` for the Crowned Aurochs and every new quadruped. Model
+and pose only the east and west views; never add per-view poses for north or south. `render.sh` runs
+`art/pipeline/diagonal.py` after the workbench touch-ups, so hand edits are made on east and west frames only and carry
+to south and north by the same turn (edit S or N frames never). Approved sprites (the Horn Brute) stay as they are
+unless Jay asks. Eyes: hide the far eye in each side view in the model (`FAR_E` in `art/models/fell_pony.py`), not with
+anchored touch-ups: an anchor on a two-eye cluster jumps between frames and goes stale.
+
 **2. Side view proportions (Horse 435 east, standing, in the 64 px cell).**
 
 | What | Horse 435 | War Horse 392 | Donkey 387 |

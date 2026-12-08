@@ -11,4 +11,4 @@ PALETTE = "fell_pony_grulla"
 SIGNATURE = ["mane", "stripe"]
 CHECK = {"eye": 1, "size": (0.75, 1.15)}
 HEAD_PARTS = ["head", "snout", "nose", "muzzle", "eye", "ear"]
-LEG_PARTS = ["leg_near", "leg_far", "paw_near", "paw_far", "sock_near", "sock_far"]   # the stockings are legs too
+LEG_PARTS = ["leg_near", "leg_far", "paw_near", "paw_far", "sock_near", "sock_far", "sock_mid"]   # the stockings are legs too

@@ -332,7 +332,7 @@ def _pony(coat, belly, points, mane, stripe):
     return {"body": ramp(*coat), "neck": ramp(*coat), "head": ramp(*coat), "ear": ramp(*coat), "jaw": ramp(*lift(coat, 0.92)),
             "muscle": ramp(*lift(coat, 1.06)),                       # shoulder and haunch: a touch lighter, so they read
             "belly": ramp(*lift(coat, 0.82)),                        # the barrel's underside in shadow
-            "snout": ramp(*coat), "muzzle": ramp(*lift(belly, 0.74)),   # pale only at the mealy muzzle: pale tan, not white
+            "snout": ramp(*coat), "muzzle": ramp(*lift(coat, 1.16)),    # the mealy muzzle: a lighter tan of the coat itself
             "nose": ramp((6, 5, 5), (70, 60, 56), (26, 22, 20)), "eye": ramp((4, 3, 3), (60, 44, 34), (20, 14, 10)),
             "glint": [[250, 248, 240]] * 8,
             # the upper leg is the coat a little darker, blending into the dark stocking; hooves darker still
@@ -340,7 +340,12 @@ def _pony(coat, belly, points, mane, stripe):
             "sock_near": ramp(*points), "sock_far": ramp(*lift(points, 0.6)),
             "paw_near": ramp((3, 3, 3), (52, 46, 42), (18, 16, 15)), "paw_far": ramp((2, 2, 2), (30, 27, 25), (10, 9, 8)),
             "tail_base": ramp(*mane), "tail_tip": ramp(*mane), "mane": ramp(*mane), "stripe": ramp(*stripe),
-            "rim": ramp(*stripe), "line": ramp((6, 5, 5), (60, 50, 44)), "bar": ramp(*lift(points, 1.35))}
+            "rim": ramp(*stripe), "line": ramp((6, 5, 5), (60, 50, 44)), "bar": ramp(*lift(points, 1.35)),
+            "mane_hi": ramp(*lift(mane, 2.1)),                         # the light edge of the hair strands
+            "sock_mid": ramp(*lift(points, 1.15)),                    # the stocking, a step lighter where it meets the coat
+            # the herder's tack: a deep green blanket with a cream border, a dark leather girth, a red-brown rope halter
+            "pad": ramp((6, 26, 16), (78, 168, 104), (22, 86, 50)), "pad_rim": ramp((90, 76, 46), (250, 236, 196), (204, 182, 130)),
+            "strap": ramp((14, 9, 6), (120, 84, 54), (54, 36, 22)), "rope": ramp((30, 10, 6), (196, 104, 64), (118, 44, 24))}
 
 
 MOUNTS = {
