@@ -340,3 +340,51 @@ round's changes. Live was not touched. Screenshots: `.local/review/f2walk/autopi
 - Five old clients from my third walk are still logged in to live, started 06:11 to 06:44. They did not answer a stop,
   and closing them by force was refused; they can be closed by hand.
 
+## Round 5 (2026-12-08, live after the 11:06 restart with c5ed8889, 1a0bedd7 and b806c287)
+
+**On record: the Axe-Lord's warnings stay as they are.** His lighter cleave (120 to 220 damage) is marked 0.6 s before
+it lands; his heavier hits get 1 s. Jay has fought and approved that fight, so it is left alone (the lead's call,
+2026-12-08). Only Floor 2's bosses wait at least 1 s.
+
+**What I changed (49eca056, on main, needs a restart)**
+
+- **The 60-second "recovers" reset, for Floor 2's bosses.** The reset is real, not a Pilot quirk: a boss nobody has
+  hit for 60 seconds heals to full and starts over. A charge alone (two seconds) cannot set it off, but a small party
+  whose damage dealers are down while the tank holds could lose the whole fight to it. On live this round, five Pilots
+  lost the Crowned Aurochs for a minute after its charges, and it came back to full from 3%. Now the Horn Brute and the
+  Aurochs count as still fighting while they have a climber in their sights within their hall. They reset only when
+  nobody fights them. The Axe-Lord keeps the shared rule. New in-game test.
+- **Blighthive Gully, line of sight:**
+  - Every bay opens onto the gully floor through a bent neck, 3 wide, instead of a straight 4-wide mouth. Wasps must
+    come out to the lane, one at a time, to see a climber.
+  - Groups moved out of the quiet round the hub no longer land on a lane. The Gully's mouth-bay groups had been
+    dropped onto the gully floor itself.
+  - Every screen within 18 tiles of a class ground's hub holds 4 monsters or fewer, in the middle part as well as the
+    calm one. Floor 1's Mystic ground holds 1 to 3 there.
+  - The Gully's screens near the hub now hold 4 or fewer. Its busy screens are the Hive Tree (the party place) and the
+    far high bays (9).
+- **Strider Flats:** the far scrapes hold one flock each and the middle scrapes two. The far south-east scrape went from
+  12 to 6, and the total is unchanged.
+- **Cutthroat Mesa, the sentry habit:** the engine had no leash, and follow behaviour is the same on both floors.
+  Speeds are close too: Striders and Cutthroats 110, Floor 1's swarm wasp 130, its bandit 100. The difference was the
+  habit. A "sentry" is meant to hold its post, but nothing made it do so. Now a Hill Cutthroat pulled more than 8
+  tiles from its spawn gives up the chase and walks home. It never turns its back on a climber standing next to it.
+  This is new behaviour for the sentry habit (`monster_sentry.lua`, wired by `tools/gen_monsters.py` HABIT_EVENTS),
+  with an in-game test.
+- Boot test on a fresh database: 503 passed, 0 errors. Floor 2's finished check: 0/0/0. Lighting: 0 problems. Night
+  self-test: ok.
+
+**What the live client proved (round 4's layout; round 5's changes are not live yet)**
+
+| Test | Result |
+|---|---|
+| Party | **Passed:** a party of five formed on live (the party fix works there) |
+| Labyrinth on foot with the party | **Passed:** the Vanguard, the Scout, the Sage and the Healer walked from beyond the Pass gate through all three levels to the boss hall in under 5 minutes, no deaths (the Ranger stood stuck at its start spot). HL4 ticked |
+| Strider Flats (Arcanist 40) | **Passed:** the whole route to the far end, 130 kills, 45 potions, lowest health 24%, no death |
+| Blighthive Gully (Mystic 48) | **Passed, slowly:** the whole route, every loop and both ways round to the far end, no death, lowest health 35%; at most 16 wasps in sight but never more than 2 next to it, and only 3 kills: the wasps wear a Mystic down rather than kill it |
+| Cutthroat Mesa (Ranger 52) | **Better, still died:** 44 kills in 9 minutes (third walk: 5), 86 potions, died at the far north with 8 Cutthroats on it. The sentry leash is the answer and is not live yet |
+| Horn Brute, five Pilots at level 50 | 82% to 52% in 4 minutes. The Vanguard lived; three ranged Pilots died. **Killed** after I brought it to 5% with the test command; the Boss Sigil was earned |
+| Crowned Aurochs, five Pilots at level 58 | About 1,300 damage a minute (four Pilots in round 4: 419). **Not killed:** set to 3%, it recovered to full when the Pilots lost it for a minute. That is the reset fixed above |
+| Raid size | **Five Pilots at most:** three test accounts, two online each, and the third account has one Pilot. A real raid of ten cannot be fielded without more test accounts |
+
+Ticked by the client this round: **HL4** (the party to the boss hall), **FW1** (the Flats by its own class, the Steppe by a lone climber in the third walk), **FW2** (every loop of the Gully alone). Still open: the Mesa (R13b, HL2), and both Floor 2 boss kills from full health by a real-sized party.
