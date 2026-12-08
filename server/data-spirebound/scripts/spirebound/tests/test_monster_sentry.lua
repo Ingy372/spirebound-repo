@@ -6,3 +6,17 @@ SpireTest.add("sentry habit: a Hill Cutthroat gives up a chase far from its post
 	local mt = MonsterType("Hill Cutthroat")
 	SpireTest.eq(mt ~= nil, true, "the Hill Cutthroat exists")
 end)
+
+-- Round 6: the leash once called a method this engine lacks (Monster:clearTargetList) and stopped with a script error
+-- every time; this checks the methods it calls on a real Hill Cutthroat
+SpireTest.add("sentry habit: every engine method the leash calls exists on a real monster", function()
+	local land = WorldPoints.floor2_landing
+	local m = land and Game.createMonster("Hill Cutthroat", Position(land.x, land.y + 3, land.z), false, true)
+	SpireTest.eq(m ~= nil, true, "a Hill Cutthroat can be made")
+	if m then
+		for _, f in ipairs({ "getSpawnPosition", "getTarget", "teleportTo", "removeTarget", "setFollowCreature" }) do
+			SpireTest.eq(type(m[f]), "function", "the leash's " .. f .. " exists")
+		end
+		m:remove()
+	end
+end)

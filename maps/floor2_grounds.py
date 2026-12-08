@@ -1069,14 +1069,14 @@ def flats(g):
     g.path([(22, 5), (15, 7), (10, 11)], 3)
     g.path([(22, 5), (29, 7), (34, 11)], 3)
     g.clear("north-west scrape", 9, 13, 4, 3.5, band="calm", route="nw", groups=[0], spots=[(8, 13)])
-    # round 5 (2026-12-08): the far scrapes hold one flock each and the middle scrapes two (an Arcanist died in the far
-    # south-east scrape with its two flocks, 8 on it at once; Floor 1's Arcanist ground holds 12 a screen in its middle
-    # and 4 at its far end); each far scrape keeps a way back along the outer edge
-    g.clear("west scrape", 7, 25, 4, 4, band="middle", route="nw", groups=[1, 2], spots=[(6, 23), (8, 28)])
-    g.clear("south-west scrape", 12, 34, 4.5, 3.5, band="deep", route="sw", groups=[3], spots=[(13, 35)])
+    # (round 5 moved the far scrapes' second flocks into the middle scrapes; on live the Arcanist then died in the
+    # south-west scrape after 19 kills, where round 4's layout had let it walk the whole route with 130 kills and no
+    # death, so round 6 put round 4's flocks back)
+    g.clear("west scrape", 7, 25, 4, 4, band="middle", route="nw", groups=[1], spots=[(6, 25)])
+    g.clear("south-west scrape", 12, 34, 4.5, 3.5, band="deep", route="sw", groups=[3, 2], spots=[(14, 35), (8, 34)])
     g.clear("north-east scrape", 35, 13, 4, 3.5, band="calm", route="ne", groups=[1], spots=[(36, 13)])
-    g.clear("east scrape", 36, 25, 4, 4, band="middle", route="ne", groups=[2, 3], spots=[(37, 23), (35, 28)])
-    g.clear("south-east scrape", 31, 34, 4.5, 3.5, band="deep", route="se", groups=[0], spots=[(31, 35)])
+    g.clear("east scrape", 36, 25, 4, 4, band="middle", route="ne", groups=[2], spots=[(37, 25)])
+    g.clear("south-east scrape", 31, 34, 4.5, 3.5, band="deep", route="se", groups=[0, 3], spots=[(29, 35), (35, 34)])
     # the bowl's three flocks keep to its north half (round 4, 2026-12-08: an Arcanist died in the south-east scrape with
     # the bowl's south flock on the same screen as the scrape's two): the far scrapes see none of the bowl from inside
     bowl = g.clear("the Dust Bowl", 22, 24, 6.5, 5, band="nest", route="sw", groups=[2, 3, 0], spots=[(18, 22), (26, 22), (22, 20)])
@@ -1367,9 +1367,14 @@ def mesa(g):
     g.path(ring, 7, sway=2.5)
     g.clear("west flat", 7, 22, 4, 6, band="calm", route="sw", groups=[0, 1, 2], spots=[(8, 30), (6, 22), (9, 14)], rough=0.45)
     g.clear("east flat", 45, 23, 4, 6, band="calm", route="se", groups=[3, 4, 5], spots=[(43, 30), (45, 22), (42, 14)], rough=0.45)
-    g.clear("north flat", 26, 5, 7, 3, band="middle", route="nw", groups=[0, 1, 2], spots=[(17, 6), (26, 4), (35, 6)], rough=0.45)
+    # round 6 (2026-12-08): two posts at the flat's far ends, not three across it (a lone Ranger died in its middle with
+    # 8 Cutthroats on it: all three posts and the north crowd within 10 tiles); the middle pair watches from the east rim
+    g.clear("north flat", 26, 5, 7, 3, band="middle", route="nw", groups=[0, 2], spots=[(15, 6), (37, 6)], rough=0.45)
     g.clear("south flat", 25, 37, 6, 3, band="calm", route="sw", groups=[3, 4], spots=[(13, 35), (37, 35)], rough=0.45)
-    g.clear("north-west bend", 12, 10, 2, 2, band="middle", route="nw", groups=[2], spots=[(12, 10)], shape=set())
+    # round 6 (2026-12-08): the bend keeps no post of its own. A lone Ranger died there with 7 Cutthroats on it: the west
+    # flat's north post (9, 14), the bend's (12, 10) and the north flat's west post (17, 6) all stood within 8 tiles. The
+    # bend's pair now keeps watch on the mesa top's north rim
+    g.clear("north-west bend", 12, 10, 2, 2, band="middle", route="nw", groups=[], spots=[], shape=set())
     g.clear("north-east bend", 39, 10, 2, 2, band="middle", route="se", groups=[3], spots=[(39, 10)], shape=set())
     base = blob(25.5, 21.5, 12, 9, 91, 0.2)
     top = {t for t in base if all((t[0] + a, t[1] + b) in base for a in (-2, -1, 0, 1, 2) for b in (-2, -1, 0, 1, 2))}
@@ -1382,8 +1387,8 @@ def mesa(g):
                   names={"Scarback's Lookout", "west rim", "east rim", "north rim"})
     g.clear("Scarback's Lookout", 26, 21, 3, 2, band="deep", route="ne", groups=[3, 0], spots=[(22, 21), (30, 22)], shape=set())
     g.clear("west rim", 18, 19, 2, 2, band="deep", route="ne", groups=[1, 5], spots=[(18, 17), (17, 23)], shape=set())
-    g.clear("east rim", 33, 20, 2, 2, band="deep", route="ne", groups=[2, 4], spots=[(33, 17), (34, 23)], shape=set())
-    g.clear("north rim", 25, 16, 2, 2, band="deep", route="ne", groups=[0, 5], spots=[(22, 16), (29, 16)], shape=set())
+    g.clear("east rim", 33, 20, 2, 2, band="deep", route="ne", groups=[2, 4, 1], spots=[(33, 17), (34, 23), (33, 20)], shape=set())
+    g.clear("north rim", 25, 16, 2, 2, band="deep", route="ne", groups=[0, 5, 2], spots=[(22, 16), (29, 16), (25, 17)], shape=set())
     g.routes = {"sw": "west flat", "se": "east flat", "nw": "north flat", "ne": "Scarback's Lookout"}
     g.crowd("west crowd", 5, 9, "sw", to=(9, 14))
     g.crowd("east crowd", 46, 9, "se", to=(42, 14))

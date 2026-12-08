@@ -596,7 +596,9 @@ HUNT_DAMAGE = {"camp": 0.6, "elite": 0.6, "labyrinth": 0.6, "apex": 0.6}
 # Habits the engine has no setting for (round 5, 2026-12-08): a sentry holds its post, so a Hill Cutthroat pulled more
 # than SpireSentry.LEASH tiles from its spawn gives up the chase and walks back (scripts/spirebound/monster_sentry.lua).
 # On Cutthroat Mesa a lone Ranger died twice with 8 Cutthroats on it, followers from posts beyond its screen.
-HABIT_EVENTS = {"Hill Cutthroat": ["SpireSentry"]}
+# A colony keeps to its hive the same way (round 6: a lone Mystic died in Blighthive Gully's east bay with 19 wasps in
+# sight where 9 had homes in its view: the rest followed it in from further off).
+HABIT_EVENTS = {"Hill Cutthroat": ["SpireSentry"], "Blight Wasp": ["SpireSentry"]}
 
 TWISTS = {
     "Horned Grazer": dict(run=lambda m: m["hp"] // 6), "Dust Strider": dict(run=lambda m: m["hp"] // 5),
