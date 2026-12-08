@@ -3,7 +3,7 @@
   "title": "Fell Pony: wide ears and whole legs, drawn by Fable (one standing frame)",
   "kind": "art",
   "date": "2026-12-08",
-  "status": "open",
+  "status": "answered",
   "ask": "Is this standing frame right now? If yes, the walk and the other three views get drawn the same way.",
   "recommend": "Yes, with one thing to watch: the legs are short and sturdy, which suits a Fell Pony but is a different build from Tibia's long-legged horse. The ears are now wide leaf shapes, each leg is one unbroken shape from body to a feathered hoof, and the pony stands square. Body, mane, eye and tail are untouched.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/hl10/fable/fell_pony_fable_E.png",
     ".local/review/hl10/fable/fell_pony_fable_12x.png",
     ".local/review/hl10/fable/legs_8x.png"
-  ]
+  ],
+  "answer": {
+    "words": "This is causing the front leg to look broken [a notch of background where the chest meets the top of the near front leg], and the very back leg is a little bit to thick. This is much much closer. I would also like to see the gif of it walking.",
+    "date": "2026-12-08"
+  }
 }
