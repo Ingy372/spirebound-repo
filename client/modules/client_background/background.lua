@@ -119,14 +119,16 @@ function builders.drift(d)
     end)
 end
 
+-- d.digits (default 2) and d.ext (default none, so .png) name the frame files; d.smooth scales them softly
 function builders.frames(d)
-    local L = addLayer(d.img .. '00', d.x, d.y, d.w, d.h)
+    local fmt = '%s%0' .. (d.digits or 2) .. 'd%s'
+    local L = addLayer(string.format(fmt, d.img, 0, d.ext or ''), d.x, d.y, d.w, d.h, d.smooth)
     local cur = 0
     table.insert(updaters, function(t)
         local i = math.floor(t * d.fps) % d.frames
         if i ~= cur then
             cur = i
-            L.widget:setImageSource(string.format('%s%s%02d', IMG, d.img, i))
+            L.widget:setImageSource(IMG .. string.format(fmt, d.img, i, d.ext or ''))
         end
     end)
 end
