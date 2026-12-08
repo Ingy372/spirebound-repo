@@ -3,7 +3,7 @@
   "title": "Vanguard head, built the way Tibia builds a face (one class first)",
   "kind": "art",
   "date": "2026-12-07",
-  "status": "open",
+  "status": "answered",
   "ask": "Is this head right? If yes, the other three classes, the male and female looks and the addons get the same head, and the outfits are built around it.",
   "recommend": "Yes: at game size the face now sits inside the hair with two eyes, as Tibia's does. Top = today's head, bottom = the new one. A draft only: nothing in the game has changed.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/head_first/vanguard_head_first.png",
     ".local/review/head_first/vanguard_head_first_walk_S_4x.gif",
     ".local/review/head_first/vanguard_head_first_walk_E_4x.gif"
-  ]
+  ],
+  "answer": {
+    "words": "yes!! that is it. we finally got the tibia face down. everything is approved and looking great.",
+    "date": "2026-12-07"
+  }
 }
