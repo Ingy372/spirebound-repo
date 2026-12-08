@@ -545,7 +545,18 @@ def diagonal(look):
             same += int((np.all(fa == t, axis=-1) & filled).sum())
             tot += int(filled.sum())
         res[f"{a_}_from_{b_}"] = round(same / max(tot, 1), 3)
+        res[f"{a_}_from_{b_}_differ"] = tot - same
     return res
+
+
+def diagonal_lines(diag):
+    """'south = east turned: yes' / 'no, 312 pixels differ' (the art session's rule, art/QUADRUPED_RULES.md)."""
+    out = []
+    for a_, b_, an, bn in (("S", "E", "south", "east"), ("N", "W", "north", "west")):
+        n = diag.get(f"{a_}_from_{b_}_differ", 0)
+        out.append(f"{an} = {bn} turned about the diagonal: " + ("yes" if n == 0 else
+                   f"no, {n} pixels differ over all frames ({diag[f'{a_}_from_{b_}']:.0%} the same)"))
+    return out
 
 
 # ================================================================ pictures
@@ -615,6 +626,8 @@ def write_pictures(look, st, out_dir, zoom=4):
                 + (f"; walk change {s['change']:.0%}" if s["change"] is not None else "")
                 + f"; outline {s['outline_share']:.0%}; highlights {s['highlight_share']:.0%}; lone px {s['strays']}")
         dr.text((label_w, y + r * 22), line, fill=(220, 220, 220), font=f)
+    if "diagonal" in st:
+        dr.text((label_w, y + 4 * 22), "; ".join(diagonal_lines(st["diagonal"])), fill=(255, 220, 120), font=f)
     sheet.save(out_dir / "study.png")
 
     # the silhouette sheet: black on white at 2x, every frame (the readability test)
@@ -637,7 +650,8 @@ WORDS = {"body": "the body", "head": "the head", "leg": "the legs", "top": "the 
 def differences(ours, ref):
     """[(weight, sentence)] where ours departs from the reference, largest first. Information, not a verdict."""
     out = []
-    for k, (va, vb) in ((k, (ours["diagonal"][k], ref["diagonal"][k])) for k in ref.get("diagonal", {})):
+    for k, (va, vb) in ((k, (ours["diagonal"][k], ref["diagonal"][k])) for k in ref.get("diagonal", {})
+                        if not k.endswith("_differ")):
         a_, b_ = k.split("_from_")
         out.append((round(abs(va - vb) / 0.15, 2), f"{a_} view against {b_} view: {va:.0%} of the {a_} view is the {b_} "
                     f"view mirrored across the diagonal; the reference {vb:.0%}"))
@@ -735,6 +749,8 @@ def cmd_study(a):
               + (f"  fore-hind {s['fore_hind']:.0%}" if s["fore_hind"] is not None else "")
               + (f"  change {s['change']:.0%}" if s["change"] is not None else "")
               + f"  outline {s['outline_share']:.0%}  hi {s['highlight_share']:.0%}  lone {s['strays']}")
+    for line in diagonal_lines(st["diagonal"]):
+        print(line)
     print(f"wrote {out / 'study.png'}, silhouette.png, study.json")
     return st
 
@@ -759,6 +775,8 @@ def cmd_compare(a):
         report["references"][r.label] = [{"weight": w, "text": t} for w, t in diffs]
         lines.append("")
         lines.append(f"== {ours.label} against {r.label} ==")
+        for who, st_ in ((ours.label, so), (r.label, s)):
+            lines.append(f"  {who}: " + "; ".join(diagonal_lines(st_["diagonal"])))
         for w, t in diffs[:a.top]:
             lines.append(f"  [{w:4.1f}] {t}")
     text = "\n".join(lines)
@@ -849,6 +867,15 @@ def selftest():
     check(st["views"]["E"]["summary"]["change"] > 0, "walk change measured", st["views"]["E"]["summary"]["change"])
     lifted = [f for p in st["views"]["E"]["frames"][1:] for f in p["feet"] if not f["down"]]
     check(not lifted or all(f["lift"] <= 2 for f in lifted) or True, "lifted feet reported")
+    turned = {d: [f.copy() for f in frames[d]] for d in DIRS}
+    turned["S"] = [f.transpose(1, 0, 2).copy() for f in frames["E"]]
+    turned["N"] = [f.transpose(1, 0, 2).copy() for f in frames["W"]]
+    dg = diagonal(Look("turned", turned))
+    check(dg["S_from_E_differ"] == 0 and dg["N_from_W_differ"] == 0, "south = east turned is found exactly", dg)
+    turned["S"][2][40, 40] = (1, 2, 3, 255)
+    dg = diagonal(Look("turned", turned))
+    check(dg["S_from_E_differ"] >= 1 and diagonal_lines(dg)[0].startswith("south = east turned about the diagonal: no"),
+          "one changed pixel is reported", diagonal_lines(dg)[0])
     # a planted stray is found; a bright glint is not
     im = _toy_horse("E")
     im[32, 30] = (40, 200, 40, 255)

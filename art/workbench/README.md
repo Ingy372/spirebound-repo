@@ -102,6 +102,31 @@ redo the edit on the new render or `undo` it. A sprite with no touch-ups is unto
   prints a short count. `"lint": {...}` in a touch-up file can set `max_tones`, `mirror_share`, and lists of parts
   that may be `stray_ok`, `gap_ok` or `tones_ok`.
 
+## Tone smoothing (`smooth`)
+
+```
+python art/workbench/bench.py smooth <name> --parts body,neck,muscle --strength 0.5 [--frames all] [--gradient 1.5]
+       [--light -1 -1] [--dither none|edges] [--include-edge] [--apply --note "why"]
+```
+
+Turns flat shaded planes of the chosen parts into Tibia-like gradients. Each pixel of those parts whose colour is a
+tone of its own part's ramp moves toward the average tone around it (inside the chosen parts) plus a slope along the
+light (`--gradient` tones across the parts, lighter toward `--light`, default from the upper left), by `--strength`
+(0 to 1). Hard steps between flat planes soften into more steps. Tones come only from each part's own ramp. Never
+touched: the outline, other parts, colours outside the ramps, and (unless `--include-edge`) the figure's edge pixels.
+The slope is measured on the parts' own box and the window is the same everywhere, so the walk does not flicker.
+`--dither edges` puts a 2x2 checker only where the new value falls half-way between two tones on a wide plane (never
+next to another part or the edge), anchored to the parts' corner so it moves with the body; `none` rounds and folds
+back any lone tone. Light from the upper left, the window and the checker are all symmetric about the diagonal, so a
+sprite whose south view is its east view turned (art/QUADRUPED_RULES.md) keeps that after smoothing.
+
+It never runs on a guess: the parts and the strength are required, and without `--apply` it only writes
+`.local/bench/<name>/smooth_preview.png` (before | after at 6x, stand and walk frame 3 of each direction, with the
+number of changed pixels) and prints the tones each part now uses. `--apply --note "why"` stores it as a normal
+touch-up (`undo`, `history` and `apply` work as for any edit); the note is extended to name the extra tones for the
+lint. A stored smoothing is worked out again from the new pixels after every render, so it is not a blind paste and
+is not reported as stale when the model changes.
+
 ## Colours and the style book
 
 - `palette add <name> <rrggbb> --reason "why" [--part skin]`: a new colour for this sprite only, stored in its
@@ -180,7 +205,9 @@ a sprite another session is reworking without touching its files), or `sheet:pat
 - colours grouped by clustering (no part tags, so ours and Tibia's are measured the same way), outline share and
   darkness, highlight share, and lone pixels (a colour group no neighbour shares; the brightest pixel around, a glint
   or an eye, is not counted);
-- how much of the S view is the E view mirrored across the diagonal (and N the W view). **Every Tibia look tested
+- whether the S view is the E view turned about the diagonal (and N the W view), printed as "south = east turned
+about the diagonal: yes" or "no, N pixels differ". Run it on our sprites too: the pipeline builds them that way now
+(DIAGONAL_VIEWS). **Every Tibia look tested
   (horses, wolves, a demon, the citizen) is 100%:** in Tibia's view height runs up the diagonal, so one drawing
   serves two directions.
 

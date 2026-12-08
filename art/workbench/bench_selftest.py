@@ -72,7 +72,7 @@ def build_world(root):
            "ramps": {n: {p: [list(c) for c in r] for p, r in RAMPS.items()} for n in ("benchtest", "benchtwo")}}
     (root / "art" / "pipeline" / "palette.json").write_text(json.dumps(pal))
     (root / "art" / "APPROVED.txt").write_text("# frozen\nsomething_else\n")
-    for name in ("benchtest", "benchtwo", "benchanchor"):
+    for name in ("benchtest", "benchtwo", "benchanchor", "benchsmooth"):
         out = root / "art" / "output" / name
         out.mkdir(parents=True)
         meta = {"name": name, "parts": ["none", "body", "head", "arm", "eye"], "walk_frames": 8,
@@ -384,6 +384,50 @@ def run(B):
         check("no edit, apply, undo, book or grid path opens .local/artref; copying from it is refused",
               opened and not bad and r_a and r_b and r_c, f"{bad[:3]} {r_a} {r_b} {r_c}")
 
+        # -------------------------------------------------- tone smoothing (`smooth`)
+        name = "benchsmooth"
+        frames_before = {k: v.copy() for k, v in B.Sprite(name).current().items()}
+        r_none = refused(B.cmd_smooth, _Args(name=name, parts="", strength=0.5))
+        r_str = refused(B.cmd_smooth, _Args(name=name, parts="body", strength=0))
+        r_part = refused(B.cmd_smooth, _Args(name=name, parts="tail", strength=0.5))
+        check("smooth refuses to run without parts, without a strength, or on a part the sprite lacks",
+              r_none and r_str and r_part, f"{r_none} {r_str} {r_part}")
+        with _redirect(quiet):
+            rc = B.cmd_smooth(_Args(name=name, parts="body", strength=0.8))
+        sp2 = B.Sprite(name)
+        same = all(np.array_equal(frames_before[k], v) for k, v in sp2.current().items())
+        check("without --apply smooth only writes the before | after preview",
+              rc == 0 and same and not sp2.touch["edits"] and (B.BENCH_OUT / name / "smooth_preview.png").exists())
+        r_note = refused(B.cmd_smooth, _Args(name=name, parts="body", strength=0.8, apply=True))
+        check("storing a smoothing needs a note", r_note)
+        with _redirect(quiet):
+            rc = B.cmd_smooth(_Args(name=name, parts="body", strength=0.8, apply=True, note="soften the body"))
+        sp2 = B.Sprite(name)
+        after = sp2.current()
+        bt = lambda img: {tuple(int(v) for v in c) for c in img[(sp2.base_parts("S_0") == "body") & (img[..., 3] > 0)][:, :3]}
+        before_t, after_t = bt(frames_before["S_0"]), bt(after["S_0"])
+        ring = np.all(frames_before["S_0"][..., :3] == OUTLINE, axis=-1) & (frames_before["S_0"][..., 3] > 0)
+        check("smoothing stores an edit and gives the body more tone steps", rc == 0 and len(sp2.touch["edits"]) == 1
+              and len(after_t) > len(before_t), f"{len(before_t)} -> {len(after_t)}")
+        check("every colour it writes is one of the part's own ramp tones",
+              after_t <= {tuple(c) for c in RAMPS["body"]})
+        check("the outline and the other parts are untouched",
+              np.array_equal(after["S_0"][ring], frames_before["S_0"][ring])
+              and all(np.array_equal(after[k][sp2.base_parts(k) != "body"], frames_before[k][sp2.base_parts(k) != "body"])
+                      for k in ("S_0", "E_3")))
+        moved = B.smooth_frame(sp2, "S_2", frames_before["S_2"], ["body"], 0.8)
+        check("the same body gives the same result in every frame (nothing flickers)",
+              np.array_equal(moved[30:50, 26:38], after["S_2"][30:50, 26:38])
+              and np.array_equal(after["S_0"][30:50, 26:38], after["S_4"][30:50, 26:38]))
+        render(tmp, name)
+        with _redirect(quiet):
+            B.main(["apply", name])
+        check("a re-render gets the smoothing back, computed from the new pixels",
+              np.array_equal(B.Sprite(name).current()["S_0"], after["S_0"]))
+        dith = B.smooth_frame(sp2, "S_0", frames_before["S_0"], ["body"], 1.0, dither="edges")
+        check("dither=edges stays inside the ramp and off the outline",
+              bt(dith) <= {tuple(c) for c in RAMPS["body"]} and np.array_equal(dith[ring], frames_before["S_0"][ring]))
+
         # -------------------------------------------------- the looking commands run
         with _redirect(quiet):
             rcs = [B.main(["compare", "benchtest", "--ref", "ref_knight.png"]),
@@ -407,6 +451,15 @@ def run(B):
     failed = [r for r in results if not r[1]]
     print(f"{len(results) - len(failed)} of {len(results)} checks passed" + ("" if failed else ": ALL PASS"))
     return 1 if failed else 0
+
+
+class _Args:
+    """Stand-in for the parsed command line of `smooth`."""
+
+    def __init__(self, **kw):
+        self.frames, self.gradient, self.light, self.dither = "all", 1.5, None, "none"
+        self.include_edge, self.apply, self.note = False, False, None
+        self.__dict__.update(kw)
 
 
 class _redirect:

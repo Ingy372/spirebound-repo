@@ -14,6 +14,8 @@ Design: docs/superpowers/specs/2026-12-06-pixel-workbench-design.md. How to use 
   python art/workbench/bench.py motion  <name> <dir>
   python art/workbench/bench.py sheet   <name>
   python art/workbench/bench.py lint    <name> [--strict]
+  python art/workbench/bench.py smooth  <name> --parts body,neck --strength 0.5 [--frames all] [--gradient 1.5]
+                                        [--light -1 -1] [--dither none|edges] [--apply --note "why"]
   python art/workbench/bench.py palette add <name> <rrggbb> --reason "why" [--part skin]
   python art/workbench/bench.py book add <entry> --sprite <name> --edits 3,4 --rule "..." --jay "his words" [--piece]
   python art/workbench/bench.py book list
@@ -35,6 +37,7 @@ import argparse
 import datetime as _dt
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -444,6 +447,85 @@ def line_points(x0, y0, x1, y1):
             y0 += sy
 
 
+BAYER2 = ((0.3, 0.7), (0.7, 0.3))       # a 2x2 checker, the same turned about the diagonal (south = east turned survives)
+
+
+def smooth_frame(sp, key, img, parts, strength, light=(-1.0, -1.0), gradient=1.5, dither="none", keep_edge=True):
+    """Turn flat shaded planes of the chosen parts into a gradient (the `smooth` operation).
+
+    Every pixel of the chosen parts whose colour is a tone of its own part's ramp gets a new tone:
+      tone + strength x ((the average tone around it inside the chosen parts - tone) + a slope along the light)
+    so hard steps between flat planes soften into more steps, and the side facing the light is lighter. The slope
+    spans `gradient` tones across the parts, measured on the parts' own box, so it is the same in every frame and the
+    walk does not flicker. The outline, other parts, colours outside the ramps and (with keep_edge) the figure's edge
+    pixels are never touched. Tones come only from each part's own ramp. dither="edges" puts a 2x2 checker only where
+    the new value falls half-way between two tones on a wide plane (where Tibia's artists dither), anchored to the
+    parts' top-left corner so it moves with the body; "none" rounds."""
+    bp = sp.base_parts(key)
+    fig = img[..., 3] > 0
+    tone = np.full(img.shape[:2], -1.0)
+    owner = np.full(img.shape[:2], "", object)
+    for part in parts:
+        ramp = sp.ramps[part]
+        lookup = {rgb: t for t, rgb in enumerate(ramp)}
+        for y, x in zip(*np.nonzero((bp == part) & fig)):
+            t = lookup.get(tuple(int(v) for v in img[y, x, :3]))
+            if t is not None:
+                tone[y, x], owner[y, x] = t, part
+    sel = tone >= 0
+    if keep_edge:
+        pad = np.pad(fig, 1)
+        inner = pad[:-2, 1:-1] & pad[2:, 1:-1] & pad[1:-1, :-2] & pad[1:-1, 2:]
+        sel &= inner
+    if sel.sum() < 4:
+        return img
+    # the average tone around each pixel, from the chosen parts only (a 5x5 window, nearer pixels count more)
+    val = np.where(tone >= 0, tone, 0.0)
+    w = (tone >= 0).astype(float)
+    acc, wsum = np.zeros_like(val), np.zeros_like(val)
+    for dy in range(-2, 3):
+        for dx in range(-2, 3):
+            k = 1.0 / (1 + abs(dy) + abs(dx))
+            acc += k * np.roll(np.roll(val * w, dy, 0), dx, 1)
+            wsum += k * np.roll(np.roll(w, dy, 0), dx, 1)
+    avg = acc / np.maximum(wsum, 1e-9)
+    ys, xs = np.nonzero(tone >= 0)
+    lx, ly = light
+    norm = math.hypot(lx, ly) or 1.0
+    lx, ly = lx / norm, ly / norm
+    proj = xs * lx + ys * ly                       # larger = nearer the light
+    lo, hi = proj.min(), proj.max()
+    slope = np.zeros_like(val)
+    slope[ys, xs] = ((proj - lo) / max(hi - lo, 1e-9) - 0.5) * gradient
+    target = tone + strength * ((avg - tone) + slope)
+    ox, oy = int(xs.min()), int(ys.min())
+    out = img.copy()
+    for y, x in zip(*np.nonzero(sel)):
+        part = owner[y, x]
+        top = len(sp.ramps[part]) - 1
+        v = min(max(target[y, x], 0.0), top)
+        lo_t = math.floor(v)
+        f = v - lo_t
+        if dither == "edges" and 0.35 <= f <= 0.65 and lo_t < top:
+            around = tone[max(0, y - 2):y + 3, max(0, x - 2):x + 3]
+            wide = (around >= 0).all()             # only on a wide plane, never next to another part or the edge
+            t = lo_t + (1 if wide and f >= BAYER2[(y - oy) % 2][(x - ox) % 2] else (1 if not wide and f >= 0.5 else 0))
+        else:
+            t = int(round(v))
+        out[y, x, :3] = sp.ramps[part][min(max(t, 0), top)]
+    # a lone tone with all four neighbours agreeing on another is folded back in (smoothing must not speckle)
+    if dither == "none":
+        res = out.copy()
+        for y, x in zip(*np.nonzero(sel)):
+            nb = [tuple(out[y + dy, x + dx, :3]) for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1))
+                  if 0 <= y + dy < out.shape[0] and 0 <= x + dx < out.shape[1] and sel[y + dy, x + dx]
+                  and owner[y + dy, x + dx] == owner[y, x]]
+            if len(nb) == 4 and len(set(nb)) == 1 and nb[0] != tuple(out[y, x, :3]):
+                res[y, x, :3] = nb[0]
+        out = res
+    return out
+
+
 def run_op(sp, op, cv, key, frames, anchor):
     """Carry out one operation on one frame. Colours are canonical names (checked when the edit was made)."""
     kind = op["op"]
@@ -539,8 +621,13 @@ def run_op(sp, op, cv, key, frames, anchor):
             for X in xs:
                 if 0 <= X < src.shape[1] and 0 <= Y < src.shape[0]:
                     cv.put_abs(tL + (sR - X) + op.get("dx", 0), Y + (tB - sB) + op.get("dy", 0), src[Y, X].copy())
+    elif kind == "smooth":
+        new = smooth_frame(sp, key, cv.img, op["parts"], op["strength"], tuple(op.get("light", (-1, -1))),
+                           op.get("gradient", 1.5), op.get("dither", "none"), op.get("keep_edge", True))
+        for y, x in zip(*np.nonzero(np.any(new != cv.img, axis=-1))):
+            cv.put_abs(int(x), int(y), new[y, x])
     else:
-        raise Refused(f"unknown operation '{kind}' (set, line, rect, fill, replace, shift, copy, mirror, erase)")
+        raise Refused(f"unknown operation '{kind}' (set, line, rect, fill, replace, shift, copy, mirror, erase, smooth)")
 
 
 class StaleOp(Exception):
@@ -721,8 +808,12 @@ def make_edit(sp, frames_arg, ops, note, anchor=None, ref=None, convert=True):
     clean = []
     for op in ops:
         op = dict(op)
-        if op.get("op") not in ("set", "line", "rect", "fill", "replace", "shift", "copy", "mirror", "erase"):
+        if op.get("op") not in ("set", "line", "rect", "fill", "replace", "shift", "copy", "mirror", "erase", "smooth"):
             raise Refused(f"unknown operation {op.get('op')!r}")
+        if op["op"] == "smooth":
+            check_smooth(sp, op)
+            clean.append(op)
+            continue
         for f in ("c", "from", "to", "fill"):
             if f in op and not (op["op"] in ("copy", "mirror") and f == "from") and not \
                     (op["op"] == "rect" and f == "fill"):
@@ -774,7 +865,7 @@ def make_edit(sp, frames_arg, ops, note, anchor=None, ref=None, convert=True):
         except StaleOp as err:
             raise Refused(str(err))
         after[key] = img
-        if cv.touched:
+        if cv.touched and not all(op["op"] == "smooth" for op in clean):
             xs = [p[0] for p in cv.touched]
             ys = [p[1] for p in cv.touched]
             x0, y0 = min(xs) - 1, min(ys) - 1
@@ -1064,6 +1155,87 @@ def cmd_edit(a):
     e = make_edit(sp, a.frames, ops, a.note, a.anchor, a.ref)
     print(f"edit {e['id']} stored in art/touchups/{sp.name}.json and drawn on {len(e['frames'])} frame(s): "
           f"{', '.join(e['frames'])}")
+
+
+def check_smooth(sp, op):
+    """A smoothing op names the parts and the strength itself: nothing runs on a guess."""
+    parts = op.get("parts")
+    if isinstance(parts, str):
+        parts = op["parts"] = [p.strip() for p in parts.split(",") if p.strip()]
+    if not parts or sp.palette_mode:
+        raise Refused("smooth needs the parts to work on (--parts body,neck), from the sprite's ramps")
+    bad = [p for p in parts if p not in sp.ramps]
+    if bad:
+        raise Refused(f"{', '.join(bad)} not a part of {sp.name} ({', '.join(sp.ramps)})")
+    st = op.get("strength")
+    if not isinstance(st, (int, float)) or not 0 < st <= 1:
+        raise Refused("smooth needs a --strength between 0 and 1 (the artist picks it)")
+    if op.get("dither", "none") not in ("none", "edges"):
+        raise Refused("dither is none or edges")
+    op["strength"] = float(st)
+    op["gradient"] = float(op.get("gradient", 1.5))
+    op["light"] = [float(v) for v in op.get("light", (-1, -1))]
+    op["keep_edge"] = bool(op.get("keep_edge", True))
+
+
+def smooth_preview(sp, before, after, keys, path):
+    """Before | after for the chosen frames at 6x on grey, one row per frame, with the changed share."""
+    z = 6
+    rows = []
+    for k in keys:
+        b, a = before[k], after[k]
+        L, T, R, B = sp.bbox(b)
+        view = (max(L - 2, 0), max(T - 2, 0), min(R + 3, 64), min(B + 3, 64))
+        changed = int(np.any(a != b, axis=-1).sum())
+        rows.append((k, grey_cell(b, z, view), grey_cell(a, z, view), changed, int((b[..., 3] > 0).sum())))
+    W = max(r[1].width for r in rows) * 2 + 40
+    H = sum(r[1].height + 20 for r in rows) + 24
+    out = Image.new("RGB", (W, H), (40, 44, 40))
+    dr = ImageDraw.Draw(out)
+    dr.text((8, 4), f"{sp.name}: before | after smoothing", fill=(230, 230, 220), font=font())
+    y = 24
+    for k, b, a, ch, tot in rows:
+        dr.text((8, y), f"{k}: {ch} of {tot} pixels changed", fill=(230, 230, 220), font=font())
+        out.paste(b.convert("RGB"), (8, y + 14))
+        out.paste(a.convert("RGB"), (24 + b.width, y + 14))
+        y += b.height + 20
+    path.parent.mkdir(parents=True, exist_ok=True)
+    out.save(path)
+
+
+def cmd_smooth(a):
+    """Preview (default) or store a tone smoothing of chosen parts. Never runs without the artist's parts and strength."""
+    sp = Sprite(a.name)
+    guard_frozen(sp.name)
+    op = {"op": "smooth", "parts": a.parts, "strength": a.strength, "gradient": a.gradient,
+          "light": a.light or [-1, -1], "dither": a.dither, "keep_edge": not a.include_edge}
+    check_smooth(sp, op)
+    targets = parse_frames(sp, a.frames)
+    before, stale = sp.compose()
+    if stale:
+        raise Refused(f"{len(stale)} stored edit(s) are stale; run `apply` and redo or `undo` them first")
+    after = {k: v.copy() for k, v in before.items()}
+    for k in targets:
+        cv = Canvas(after[k].copy(), (0, 0))
+        run_op(sp, op, cv, k, after, None)
+        after[k] = cv.img
+    show = [k for k in (f"{d}_{i}" for d in SHEET_ROWS for i in (0, 3)) if k in targets] or targets[:4]
+    path = BENCH_OUT / sp.name / "smooth_preview.png"
+    smooth_preview(sp, before, after, show, path)
+    tones = {p: sorted({tuple(c) for k in targets for c in after[k][(sp.base_parts(k) == p) & (after[k][..., 3] > 0)][:, :3]
+                        if tuple(c) in sp.ramps[p]}) for p in op["parts"]}
+    print(f"preview: {path}")
+    print("tones used after: " + ", ".join(f"{p} {len(v)}" for p, v in tones.items()))
+    if not a.apply:
+        print("nothing stored: look at the preview, then run again with --apply --note \"why\" to keep it")
+        return 0
+    if not a.note:
+        raise Refused("--apply needs a --note saying why")
+    note = a.note.strip() + " (smoothing adds tone steps: tones)"
+    e = make_edit(sp, a.frames, [op], note)
+    print(f"edit {e['id']} stored in art/touchups/{sp.name}.json: smoothing on {len(e['frames'])} frame(s); "
+          f"every render puts it back, computed from the new pixels; `undo` removes it")
+    return 0
 
 
 def cmd_undo(a):
@@ -1436,6 +1608,17 @@ def main(argv=None):
     p.add_argument("--op", action="append")
     p.add_argument("--grid")
     p.add_argument("--note", required=True)
+    p = sub.add_parser("smooth")
+    p.add_argument("name")
+    p.add_argument("--parts", required=True, help="part names, comma separated (body,neck,muscle)")
+    p.add_argument("--strength", type=float, required=True, help="0 to 1")
+    p.add_argument("--frames", default="all")
+    p.add_argument("--gradient", type=float, default=1.5, help="tones the light slope spans across the parts")
+    p.add_argument("--light", type=float, nargs=2, metavar=("DX", "DY"), help="direction the light comes from (-1 -1)")
+    p.add_argument("--dither", choices=("none", "edges"), default="none")
+    p.add_argument("--include-edge", action="store_true", help="also change the figure's edge pixels")
+    p.add_argument("--apply", action="store_true", help="store it (otherwise only the preview is written)")
+    p.add_argument("--note")
     for c in ("undo", "history", "apply", "sheet"):
         sub.add_parser(c).add_argument("name")
     p = sub.add_parser("lint")
@@ -1463,7 +1646,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     fn = {"grid": cmd_grid, "show": cmd_show, "edit": cmd_edit, "undo": cmd_undo, "history": cmd_history,
           "apply": cmd_apply, "lint": cmd_lint, "compare": cmd_compare, "motion": cmd_motion, "sheet": cmd_sheet,
-          "selftest": cmd_selftest}.get(a.cmd)
+          "selftest": cmd_selftest, "smooth": cmd_smooth}.get(a.cmd)
     if a.cmd == "palette":
         fn = cmd_palette_add
     elif a.cmd == "book":
