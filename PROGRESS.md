@@ -99,3 +99,4 @@ Started: HL2 (eight grounds and four caves of their own, with FW1 and FW2), HL8 
   - On live: Horn Brute killed from full by five level-45 Pilots in 7.1 min (model 2.5); the Aurochs not killed by ten,
     who keep losing it.
   - Needs a restart: 2a1a2dd5.
+- 2026-12-08: Fell Pony standing east, Jay's two leg fixes ("This is much much closer"): the gap above the near front leg is closed, so the chest runs straight down into the leg; the rearmost leg is one pixel slimmer below the hock. Everything else unchanged (proof: 0 of 1,022 accepted pixels). Waiting for the lead's look.

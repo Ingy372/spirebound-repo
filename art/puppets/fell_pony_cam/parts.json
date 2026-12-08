@@ -138,11 +138,11 @@
   "near_hind_lower": {
    "file": "parts/near_hind_lower.png",
    "at": [
-    21,
+    22,
     55
    ],
    "pivot": [
-    24,
+    25,
     55
    ]
   },
@@ -172,11 +172,11 @@
    "file": "parts/near_fore_upper.png",
    "at": [
     44,
-    46
+    42
    ],
    "pivot": [
     50,
-    46
+    42
    ]
   },
   "near_fore_lower": {

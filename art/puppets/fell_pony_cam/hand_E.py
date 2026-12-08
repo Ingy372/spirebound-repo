@@ -15,7 +15,8 @@ a complete leg all the way down"):
 - legs: one unbroken outline down each side from body to hoof. Hind legs: the front of the gaskin slopes back from
   the stifle to the hock, a dark notch and a light point mark the hock against the tail, the cannon drops plumb, the
   hoof sits a pixel forward. Forelegs stand square under the shoulder: a broad forearm tapering to a knee that bulges
-  forward, a plumb cannon. Cannons are five pixels of fill wide. One light band runs the length of each leg through
+  forward, a plumb cannon; the chest's outline runs straight down into the forearm's front edge (rows 42 to 46), so
+  shoulder and leg are one shape. Cannons are five pixels of fill wide (four on the near hind: Jay, "a little bit to thick"). One light band runs the length of each leg through
   coat and stocking; the stocking starts at the joint through one row of dark coat (no dither). The feather (our
   mark against Tibia's horse) flares to seven pixels over the hoof; the hoof has a light top and a dark line under it.
   Far legs are a step darker and stand one pixel higher.
@@ -86,11 +87,11 @@ LEGS = {
         50: (19, "KDCABBCCCCDK"),
         51: (19, "KKDCABCCCDK"),
         52: (19, "KKKDABCCDK"),
-        53: (19, "KBAABCCDK"),
-        54: (20, "KCBCDDDK"),
-        55: (21, "KHGGHIK"),
-        56: (21, "KHGGHIK"),
-        57: (21, "KHGGHIK"),
+        53: (19, "KKBABCCDK"),
+        54: (20, "KKCBCDDK"),
+        55: (22, "KGGHIK"),
+        56: (22, "KGGHIK"),
+        57: (22, "KGGHIK"),
         58: (20, "KQPPPPQqK"),
         59: (20, "KPPPPQQqK"),
         60: (20, "KPPnmmnnNK"),
@@ -98,7 +99,11 @@ LEGS = {
         62: (23, "KKKKKK"),
     }),
     "near_fore": (54, 58, {
-        46: (47, "DCBCK"),
+        42: (51, "K"),
+        43: (50, "DK"),
+        44: (49, "DCK"),
+        45: (49, "DCCK"),
+        46: (47, "DCBBCK"),
         47: (45, "KDCABCCK"),
         48: (44, "KDCBABCCDK"),
         49: (45, "KDCBABCCDK"),
