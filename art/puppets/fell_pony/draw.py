@@ -26,8 +26,14 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 
-HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent.parent.parent
+import sys
+
+SRC = Path(__file__).resolve().parent
+ROOT = SRC.parent.parent.parent
+# --deep: round 5, written beside round 4 to art/puppets/fell_pony_r5/ (the lead, 2026-12-08: a deeper key, as Tibia's
+# horses get their depth from a dark body with bright accents: body medians 14-23% brightness, light only on rims)
+DEEP = "--deep" in sys.argv
+HERE = SRC.parent / "fell_pony_r5" if DEEP else SRC
 RAMPS = json.loads((ROOT / "art" / "pipeline" / "palette.json").read_text())["ramps"]["fell_pony"]
 OUTLINE = (34, 20, 10)
 HAIR_LINE = (14, 10, 8)
@@ -55,7 +61,7 @@ def tones(name, n=15, dark=0.0):
 
 COAT, HAIR, SOCK, HOOF, MUZ, STRIPE = (tones("body"), tones("mane"), tones("sock_near"), tones("paw_near"),
                                        tones("muzzle"), tones("stripe"))
-SOCK = [tuple(min(255, int(c * 1.45)) for c in t) for t in SOCK]          # stockings dark, but not black sticks
+SOCK = [tuple(min(255, int(c * (1.05 if "--deep" in sys.argv else 1.45))) for c in t) for t in SOCK]   # dark stockings
 
 
 def wide(colours, n=21, dark=None, light=None):
@@ -75,7 +81,7 @@ HAIR = wide(RAMPS["mane"], n=15, dark=(5, 4, 3), light=(112, 98, 80))
 MUZ = wide(RAMPS["muzzle"], n=15, light=(255, 244, 214))
 COAT_FAR = [COAT[0]] * 8 + COAT[:-8]                              # far legs and ear: much darker, clearly behind
 SOCK_FAR, HOOF_FAR = SOCK[:1] * 4 + SOCK[:-4], tones("paw_near", dark=0.15)
-HAIR_PALE = (136, 120, 98)
+HAIR_PALE = (196, 178, 142) if DEEP else (136, 120, 98)       # round 5: brighter rims to set the dark body off
 
 
 # ---------------------------------------------------------------- shapes in flat coordinates, rasterized leaned
@@ -212,7 +218,10 @@ def leg(name, top, knee, fetlock, hoof_x, far, hind, tip=False):
 
 
 # the stand: far legs first; the near hind rests on its toe, the forelegs a step apart
-leg("far_hind", (31, 43), (28, 53), (30, 58), 30, far=True, hind=True)
+if DEEP:                                 # round 5: the far hind stands clear of the near one (each foot reads)
+    leg("far_hind", (34, 43), (32, 53), (34.5, 58), 34.5, far=True, hind=True)
+else:
+    leg("far_hind", (31, 43), (28, 53), (30, 58), 30, far=True, hind=True)
 leg("far_fore", (44, 45), (43, 52), (42, 58), 42, far=True, hind=False)
 leg("near_hind", (25, 43), (23, 53), (26, 57.5), 27, far=False, hind=True, tip=True)
 leg("near_fore", (49, 45), (50, 52), (50, 58), 50, far=False, hind=False)
@@ -299,6 +308,9 @@ ORDER = ["far_hind_upper", "far_hind_lower", "far_hind_hoof", "far_fore_upper", 
 SKIN = {"barrel", "neck", "head", "near_hind_upper", "near_fore_upper"}
 SHADOW_EDGES = {("near_fore_upper", "barrel"), ("near_hind_upper", "barrel"), ("head", "neck")}
 BUMPS = [(lean(44, 37), 6.0, 0.22), (lean(26, 37), 6.5, 0.24), (lean(55.5, 25), 3.5, 0.16)]
+if DEEP:                                 # round 5: the shoulder and haunch stand out as forms with a lit top plane
+    BUMPS = [(lean(43, 37), 4.8, 0.30), (lean(26, 35), 5.0, 0.36), (lean(55.5, 25), 3.5, 0.18),
+             (lean(25.5, 47), 2.8, 0.30), (lean(49.5, 48), 2.6, 0.26)]   # the near gaskin and forearm catch the light
 
 
 def coat_field(mask):
@@ -329,6 +341,16 @@ def coat_field(mask):
     return ndimage.gaussian_filter(v, 1.0)                           # tones in clusters, not stipple
 
 
+def key(value):
+    """The coat tone for a light value. Round 5 (DEEP) bends the mid-tones down, so the shadow side, belly and upper legs
+    sit in rich dark golden brown and only the brightest light (back line, croup, face, knees) stays pale."""
+    n = len(COAT)
+    t = float(np.clip(value, 0, 1))
+    if DEEP:
+        t = t ** 1.9
+    return int(np.clip(round(t * (n - 1)), 0, n - 1))
+
+
 def hair_strokes(canvas, coat, v):
     """Short hair strokes in the coat following the form (along the body, down the neck and legs): a darker stroke
     in the light, a lighter one in the shadow, never on the outline."""
@@ -338,7 +360,7 @@ def hair_strokes(canvas, coat, v):
     ys_, xs_ = np.nonzero(inner)
     for i in r.permutation(len(ys_))[: len(ys_) // 28]:
         y, x = ys_[i], xs_[i]
-        k = int(np.clip(round(v[y, x] * (n - 1)), 0, n - 1))
+        k = key(v[y, x])
         if k < 3 or k > n - 3:
             continue
         neck_zone = x > lean(40, y)[0] + 6 and y < 38
@@ -362,8 +384,8 @@ def assemble(parts=None, order=None):
     v = coat_field(skin)
     n = len(COAT)
     for y, x in zip(*np.nonzero(skin & ~MUZZLE)):
-        canvas[y, x, :3] = COAT[int(np.clip(round(v[y, x] * (n - 1)), 0, n - 1))]
-    mz = shade(MUZZLE, MUZ, bias=-0.08, flat=0.3)                    # the mealy muzzle, pale enough for game size
+        canvas[y, x, :3] = COAT[key(v[y, x])]
+    mz = shade(MUZZLE, MUZ, bias=0.10 if DEEP else -0.08, flat=0.3)                    # the mealy muzzle, pale enough for game size
     canvas[MUZZLE] = mz[MUZZLE]
     hair_strokes(canvas, skin & ~MUZZLE, v)
     # clean-up: a pixel unlike all eight neighbours inside the coat (a far part peeking through, a stroke gone too dark)
@@ -439,7 +461,7 @@ def assemble(parts=None, order=None):
                 # overlap inside the coat: where the near shoulder, haunch, neck or jaw lies over the part behind, a
                 # shadow edge on its lower and rear side (not a line all round)
                 if other < o and (me, order[other]) in SHADOW_EDGES and (dy, dx) in ((1, 0), (0, -1)):
-                    out[y, x, :3] = COAT[6]
+                    out[y, x, :3] = COAT[3 if DEEP else 6]
                     SHADOW_PX.setdefault(me, []).append((y, x))
                     break
     return out
@@ -461,15 +483,15 @@ def bake():
         m = layer[..., 3] > 0
         if name in SKIN:
             for y, x in zip(*np.nonzero(m)):
-                layer[y, x, :3] = COAT[int(np.clip(round(v[y, x] * (n - 1)), 0, n - 1))]
+                layer[y, x, :3] = COAT[key(v[y, x])]
         vis = m & (owner == i)
         layer[vis, :3] = canvas[vis, :3]
         for y, x in SHADOW_PX.get(name, []):
-            layer[y, x, :3] = COAT[6]
+            layer[y, x, :3] = COAT[3 if DEEP else 6]
 
 
 if __name__ == "__main__":
-    (HERE / "parts").mkdir(exist_ok=True)
+    (HERE / "parts").mkdir(parents=True, exist_ok=True)
     for old in (HERE / "parts").glob("*.png"):
         old.unlink()
     standing = assemble()
