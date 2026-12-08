@@ -119,9 +119,41 @@ function builders.drift(d)
     end)
 end
 
--- d.digits (default 2) and d.ext (default none, so .png) name the frame files; d.smooth scales them softly
+-- d.digits (default 2) and d.ext (default none, so .png) name the frame files; d.smooth scales them softly.
+-- d.keep: one widget per frame, loaded once and kept, and only shown or hidden afterwards. Swapping one widget's
+-- picture every frame made the big login loop flicker (Jay, 2026-12-08: "the login background is flickering"): each
+-- swap could show a blank moment while the picture loaded, and pictures no widget held could be dropped and loaded
+-- again. Frames load one a tick at the start; until a frame is loaded the last loaded one stays up.
 function builders.frames(d)
     local fmt = '%s%0' .. (d.digits or 2) .. 'd%s'
+    if d.keep then
+        local frames, loaded, cur = {}, 0, nil
+        local function load()
+            local L = addLayer(string.format(fmt, d.img, loaded, d.ext or ''), d.x, d.y, d.w, d.h, d.smooth)
+            L.widget:hide()
+            L.widget:lower()                                  -- behind the logo and everything added before
+            frames[loaded] = L
+            loaded = loaded + 1
+        end
+        load()
+        frames[0].widget:show()
+        cur = 0
+        table.insert(updaters, function(t)
+            if loaded < d.frames then
+                load()
+            end
+            local i = math.floor(t * d.fps) % d.frames
+            if i >= loaded then
+                i = loaded - 1
+            end
+            if i ~= cur then
+                frames[i].widget:show()                       -- the new one first, so there is never a gap
+                frames[cur].widget:hide()
+                cur = i
+            end
+        end)
+        return
+    end
     local L = addLayer(string.format(fmt, d.img, 0, d.ext or ''), d.x, d.y, d.w, d.h, d.smooth)
     local cur = 0
     table.insert(updaters, function(t)
