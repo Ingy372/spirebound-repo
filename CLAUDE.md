@@ -85,6 +85,8 @@ Repo: GitHub `Ingy372/spirebound-repo` (private). Jay's local copy: `C:\Users\Mu
 | tools/board.py | The traffic board: who is working on what, claims, free question and task numbers, `can-restart-live`, `snapshot`, `safe-remove` |
 | tools/check_records.py | The records checker for QUESTIONS.md and the roadmap (`--fix`, `--waiting`); old doubled names in `tools/records_legacy.json` |
 | tools/approvals.py | The approvals page for Jay (`build`, `add`, `answer`, `serve` on port 8095, `selftest`): open questions, roadmap tasks marked 🧑 and the items in `approvals/items/*.json`, written to `.local/approvals/index.html` (local only) |
+| art/workbench/construct.py | The construction study (Jay, 2026-12-08: build any tool that dials in sprite accuracy): measures any Tibia look or ours view by view and says in words where ours departs (`study`, `compare`, `selftest`); output under `.local/review/tools/` only |
+| art/workbench/stage.py | The mount stage: a mount with its rider drawn as the client draws them, on our ground, beside a Tibia mount (`show`, `selftest`) |
 | maps/src/ | Text map sources |
 | data/ | Generated tables |
 | docs/ | Old design pack v2.3 (idea bank) |
