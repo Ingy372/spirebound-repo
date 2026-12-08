@@ -7394,4 +7394,70 @@
 		<monster name="Cobalt Warden" x="-1" y="0" z="5" spawntime="90" />
 		<monster name="Cobalt Warden" x="0" y="0" z="5" spawntime="90" />
 	</monster>
+	<monster centerx="2028" centery="1254" centerz="7" radius="4">
+		<monster name="Highland Roe" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Highland Roe" x="-1" y="0" z="7" spawntime="75" />
+		<monster name="Highland Roe" x="0" y="-1" z="7" spawntime="75" />
+		<monster name="Highland Roe" x="0" y="1" z="7" spawntime="75" />
+	</monster>
+	<monster centerx="2284" centery="1130" centerz="7" radius="4">
+		<monster name="Fell Wether" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Fell Wether" x="-1" y="0" z="7" spawntime="75" />
+		<monster name="Fell Wether" x="0" y="-1" z="7" spawntime="75" />
+		<monster name="Fell Wether" x="0" y="1" z="7" spawntime="75" />
+		<monster name="Fell Wether" x="1" y="0" z="7" spawntime="75" />
+	</monster>
+	<monster centerx="2278" centery="1274" centerz="7" radius="4">
+		<monster name="Heath Grouse" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Heath Grouse" x="-1" y="0" z="7" spawntime="75" />
+		<monster name="Heath Grouse" x="0" y="-1" z="7" spawntime="75" />
+	</monster>
+	<monster centerx="2014" centery="1284" centerz="7" radius="4">
+		<monster name="Highland Roe" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Highland Roe" x="-1" y="0" z="7" spawntime="75" />
+		<monster name="Highland Roe" x="0" y="-1" z="7" spawntime="75" />
+		<monster name="Highland Roe" x="0" y="1" z="7" spawntime="75" />
+	</monster>
+	<monster centerx="2052" centery="1120" centerz="7" radius="4">
+		<monster name="Fell Wether" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Fell Wether" x="-1" y="0" z="7" spawntime="75" />
+		<monster name="Fell Wether" x="0" y="-1" z="7" spawntime="75" />
+		<monster name="Fell Wether" x="0" y="1" z="7" spawntime="75" />
+		<monster name="Fell Wether" x="1" y="0" z="7" spawntime="75" />
+	</monster>
+	<monster centerx="2168" centery="1126" centerz="7" radius="4">
+		<monster name="Heath Grouse" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Heath Grouse" x="-1" y="0" z="7" spawntime="75" />
+		<monster name="Heath Grouse" x="0" y="-1" z="7" spawntime="75" />
+	</monster>
+	<monster centerx="2268" centery="1254" centerz="7" radius="4">
+		<monster name="Highland Roe" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Highland Roe" x="-1" y="0" z="7" spawntime="75" />
+		<monster name="Highland Roe" x="0" y="-1" z="7" spawntime="75" />
+		<monster name="Highland Roe" x="0" y="1" z="7" spawntime="75" />
+	</monster>
+	<monster centerx="2124" centery="1200" centerz="7" radius="4">
+		<monster name="Fell Wether" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Fell Wether" x="-1" y="0" z="7" spawntime="75" />
+		<monster name="Fell Wether" x="0" y="-1" z="7" spawntime="75" />
+		<monster name="Fell Wether" x="0" y="1" z="7" spawntime="75" />
+		<monster name="Fell Wether" x="1" y="0" z="7" spawntime="75" />
+	</monster>
+	<monster centerx="2200" centery="1200" centerz="7" radius="4">
+		<monster name="Heath Grouse" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Heath Grouse" x="-1" y="0" z="7" spawntime="75" />
+		<monster name="Heath Grouse" x="0" y="-1" z="7" spawntime="75" />
+	</monster>
+	<monster centerx="2022" centery="1180" centerz="7" radius="4">
+		<monster name="Fell Wether" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Fell Wether" x="-1" y="0" z="7" spawntime="75" />
+		<monster name="Fell Wether" x="0" y="-1" z="7" spawntime="75" />
+		<monster name="Fell Wether" x="0" y="1" z="7" spawntime="75" />
+		<monster name="Fell Wether" x="1" y="0" z="7" spawntime="75" />
+	</monster>
+	<monster centerx="2110" centery="1122" centerz="7" radius="4">
+		<monster name="Heath Grouse" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Heath Grouse" x="-1" y="0" z="7" spawntime="75" />
+		<monster name="Heath Grouse" x="0" y="-1" z="7" spawntime="75" />
+	</monster>
 </monsters>
