@@ -49,6 +49,7 @@ BONE_TOTEM = 6972
 TENTS = [22462, 22463, 22470]
 FENCE_H, FENCE_V = 17233, 17232
 CAMPFIRE, BENCH, CART, TROUGH, STRAW = 1996, 2370, 5543, 2524, 5484
+HUB_FIRE = 2003                # a kettle over a burning campfire: gives light, burns no one (1996 is a cold stone ring)
 DEAD_TREE = 3623
 STUMPS = [7957, 7960]
 LONG_GRASS = 106
@@ -317,6 +318,8 @@ class Ground:
                 break
             opn |= thin
             solid -= thin
+        if self.den:
+            opn, solid = self._den_alcove(opn, solid)
         self.solid = solid
         # pass 2: sight breaks (solid things standing in the open, never on a lane's middle or by a spot) and the
         # ground's own mix of grounds under it
@@ -389,6 +392,37 @@ class Ground:
         if self.hill:
             keep |= {(t[0] + a, t[1] + b) for t in self.hill["ways"] for a in range(-2, 3) for b in range(-2, 3)}
         return keep
+
+    def _den_alcove(self, opn, solid):
+        """The way down to the party cave in a dead end of its own (Floor 2 first walk, 2026-12-08: a Vanguard backing up
+        in a fight on Hornpath Ridge's spine path stepped onto the cave's stairs in the middle of the path and died below
+        among the party's monsters). The stairs move to the end of a one-wide passage, three deep, cut south into the rock
+        beside a lane: rock on both sides and behind, the lane at its mouth, the nearest such spot to the plan's own. The
+        cave below grows a gallery to the new foot of the stairs."""
+        d = self.den
+        su, sv = d["stairs"]
+
+        def fits(u, v):
+            if not (3 <= u <= self.w - 4 and 4 <= v <= self.h - 4):
+                return False
+            if (u, v - 3) not in opn or any((u + a, v - 3) in self.gate for a in (-1, 0, 1)):
+                return False
+            need = {(u + a, v + b) for a in (-1, 0, 1) for b in (-2, -1, 0, 1)}
+            return need <= solid and not (need & set(self.forced))
+
+        cand = sorted(((u, v) for u in range(su - 12, su + 13) for v in range(sv - 12, sv + 13) if fits(u, v)),
+                      key=lambda q: (max(abs(q[0] - su), abs(q[1] - sv)), q))
+        if not cand:
+            raise ValueError(f"{self.gid}: no rock beside a lane near the cave's stairs to cut their alcove into")
+        u, v = cand[0]
+        cut = {(u, v - 2), (u, v - 1), (u, v)}
+        opn = opn | cut
+        solid = solid - cut
+        cave = set(d["cells"]) | {(u, v), (u, v + 1)}
+        cave |= trail([(su, sv + 1), (u, sv + 1), (u, v + 1)], 3, self.seed + 77, sway=0)
+        d["cells"] = {q for q in cave if 2 <= q[0] <= self.w - 3 and 2 <= q[1] <= self.h - 3}
+        d["old_stairs"], d["stairs"], d["mouth"] = (su, sv), (u, v), (u, v - 3)
+        return opn, solid
 
     @staticmethod
     def _reach(cells, start):
@@ -567,8 +601,8 @@ class Ground:
         quiet_from = [hub_w0] + [W(*t) for t in self.gate]
         placed = []
 
-        def too_near(x, y):
-            return any(abs(x - a) < QUIET_X and abs(y - b) < QUIET_Y for a, b in quiet_from)
+        def too_near(x, y):                                     # a group's members stand up to 2 from its spot
+            return any(abs(x - a) < QUIET_X + 2 and abs(y - b) < QUIET_Y + 2 for a, b in quiet_from)
 
         planned = []                                            # every group's own spot, before any is moved
         for (name_, u_, v_, r_, band_, route_, content_) in self.clearings:
@@ -708,7 +742,9 @@ class Ground:
         m.clear_items(*W(hx + 2, hy - 2), Z)
         m.sign(*W(hx + 2, hy - 2), Z, f"{c['title']}. Levels {lo} to {hi}. Calm near the gate; the deeper you go, the more of "
                f"them there are. Hunting routes: {names}." + (f" {self.feature_hint}" if getattr(self, "feature_hint", "") else ""))
-        for (u, v, item) in ((hx - 2, hy - 1, CAMPFIRE), (hx + 2, hy + 1, BENCH)):
+        # the hub's fire burns (a kettle over the flames, a real light): the gate is a safe place you can see at night,
+        # while the ground beyond stays dark (Floor 2 first walk, 2026-12-08: the hubs' stone rings were cold and unlit)
+        for (u, v, item) in ((hx - 2, hy - 1, HUB_FIRE), (hx + 2, hy + 1, BENCH)):
             if (u, v) in self.opn:
                 m.clear_items(*W(u, v), Z)
                 m.put(*W(u, v), Z, item)
@@ -828,14 +864,27 @@ class Ground:
         m.points[f"den_{gid}_se"] = (x1, y1, z)
         L["levels"][z] = cells
         L["boxes"][z] = {(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)}
-        sign = next(((sx + a, sy + b) for a, b in ((1, -1), (-1, -1), (2, -1), (-2, -1)) if (sx + a - self.ox, sy + b - self.oy) in self.opn), None)
+        sign = next(((sx + a, sy + b) for a, b in ((1, -3), (-1, -3), (1, -4), (-1, -4), (1, -1), (-1, -1), (2, -1), (-2, -1))
+                     if (sx + a - self.ox, sy + b - self.oy) in self.opn), None)
         if sign:
             m.clear_items(*sign, Z)
             m.sign(*sign, Z, f"{c['den']}. For a party. Levels {den_level(c)} and up. Bots are refused below.")
             self.keep.add((sign[0] - self.ox, sign[1] - self.oy))
         groups = []
+        foot = (sx, sy + 1)
         for k, (u, v) in enumerate(d["groups"]):
             g = (*W(u, v), z)
+            # nothing within a screen of the foot of the stairs, so a wrong step down can be climbed back
+            if abs(g[0] - foot[0]) < 11 and abs(g[1] - foot[1]) < 9:      # members stand up to 2 from the spot
+                others = [W(*q) for q in d["groups"]]
+                cand = sorted((q for q in cells if not (abs(q[0] - foot[0]) < 11 and abs(q[1] - foot[1]) < 9)
+                               and all(max(abs(q[0] - o[0]), abs(q[1] - o[1])) >= 5 for o in others + [p[:2] for p in groups])
+                               and sum((q[0] + a, q[1] + b) in cells for a in range(-2, 3) for b in range(-2, 3)) >= 12),
+                              key=lambda q: (max(abs(q[0] - g[0]), abs(q[1] - g[1])), q))
+                if not cand:
+                    raise ValueError(f"{gid}: a party-cave group stands within a screen of the stairs and has nowhere to go")
+                self.moved.append(("cave chamber", (u, v), (cand[0][0] - self.ox, cand[0][1] - self.oy)))
+                g = (*cand[0], z)
             WI.group(m, g, list(c["den_groups"][k % len(c["den_groups"])]) * c.get("den_repeat", 1), CAVE_RESPAWN, z=z, open_=cells)
             groups.append(g)
         L["party_groups"] = groups
