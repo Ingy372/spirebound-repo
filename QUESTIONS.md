@@ -8,6 +8,13 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q152. Highrest has only six gold houses next to its seven paid houses (2026-12-07, roadmap HL11)
+Floor 2's houses are built: six estates (three garden, two town, one grand, sold in the Spire Shop at the same prices as Floor 1's), two gold mansions (Fleecegate 780,000 gold, Ramsfold with its banker 1,450,000) and Hornwater Manor (8,500 coins). Highrest itself has only six ordinary gold houses, so paid houses would be more than half of the town's homes; the housing design caps them at about one in five.
+- **Recommendation:** keep all six estates and the manor (they stand in their own places round Highrest, not in its streets) and give Highrest about thirty more ordinary gold houses on new lanes outside its walls, the way Hearthgate has its outskirts, as a task of its own.
+- **Other ways:** fewer estates on Floor 2 (three, one of each grade); or count only Highrest's walled streets and leave it small on purpose.
+- **Assumed until you answer:** all seven paid houses stay; more gold houses for Highrest become a roadmap task.
+- **Jay's answer:**
+
 ### Q151. Must Floor 2's story wait until a player has finished Floor 1's? (2026-12-07, roadmap HL5)
 Floor 2's story, the Herd Road, carries the First Climb on from where Floor 1's ended (Elder Odila of Highrest was the herders' girl who guided them as a child). A player can stand on Floor 2 without having finished Floor 1's story, because the floor opens for everyone once a party beats the Axe-Lord.
 - **Recommendation:** no wait. Anyone on Floor 2 can start the Herd Road at level 36; it makes sense on its own, and players who did Floor 1's story recognise the names.
@@ -20,27 +27,6 @@ The audit (`docs/reviews/floor2-state-2026-12-07.md`) found Floor 2 is a working
 - **Recommendation:** the friends test does not wait for Floor 2. Floor 2 is built now in this order: the land, the town, the tower part (Pass, labyrinth, boss hall), then people, secrets, houses and mounts. It must be at Floor 1's standard before public launch.
 - **Other ways:** hold the friends test until Floor 2 is finished (weeks later); or launch with Floor 2 sealed "under construction" (breaks "winning Floor 1 must not lead to a placeholder").
 - **Assumed until you answer:** build Floor 2 now, the friends test does not wait for it.
-- **Jay's answer:**
-
-### Q149. How long should Floor 2 last? (2026-12-07, Floor 2 plan)
-You set Floor 1 at about 11 to 15 hours (Q30). Floor 2 (levels 35 to 60) is aimed at 14 hours, but with the game's rested bonus it comes out near 9, and experience jumps from 3x to 15x at level 51, so levels 51 to 60 pass about five times faster than 35 to 50.
-- **Recommendation:** 16 to 20 hours for Floor 2 (each floor a little longer than the last), with the jump at level 51 smoothed out so the last ten levels take as long as they should.
-- **Other ways:** the same 11 to 15 hours as Floor 1; or leave it as it is (about 9 hours, a fast finish).
-- **Assumed until you answer:** 16 to 20 hours; nothing is retuned until the Floor 2 economy task (HL8).
-- **Jay's answer:**
-
-### Q148. What may a mount give its rider? (2026-12-07, Floor 2 plan)
-In Tibia a mount gives speed. Your rule is that firsts and paid things stay cosmetic.
-- **Recommendation:** every mount gives the same small travel speed, and you are off its back the moment you attack or are hit, so it never helps in a fight or an escape. Mounts differ only in looks: common ones tamed from the herds, rare ones from secrets and bosses, shop ones for looks only.
-- **Other ways:** looks only, no speed at all (safest, but less to hurry up the tower for); or Tibia's way, faster mounts are better (pay or luck buys power).
-- **Assumed until you answer:** one small travel speed for all, none in a fight. Nothing is built before you answer.
-- **Jay's answer:**
-
-### Q147. Is Floor 2's new feature mounts, tamed from the Highlands herds? (2026-12-07, roadmap FU1)
-You wanted each floor to switch something on for the whole server ("come on guys we have to hurry and push to the next floor so we can...."). My first list said Floor 2 = mounts, and Hearthgate's stable keeper already tells players so.
-- **Recommendation:** yes. Mounts open for everyone when Floor 2 opens; you tame your first from the herds on the Downs with a short quest from Highrest's stable.
-- **Other ways:** something else for Floor 2 (then the stable keeper's lines change) and mounts later.
-- **Assumed until you answer:** yes, mounts. The design is written first and shown to you; nothing is built before that.
 - **Jay's answer:**
 
 ### Q144. The Company Board: may anyone join a listed group straight away? (2026-12-07, Floor 1 review gap 3)
@@ -281,6 +267,27 @@ Outside the PvP zones and boss rooms: nobody can attack a player below level 50;
 ---
 
 ## Answered
+
+### Q149. How long should Floor 2 last? (2026-12-07, Floor 2 plan)
+You set Floor 1 at about 11 to 15 hours (Q30). Floor 2 (levels 35 to 60) is aimed at 14 hours, but with the game's rested bonus it comes out near 9, and experience jumps from 3x to 15x at level 51, so levels 51 to 60 pass about five times faster than 35 to 50.
+- **Recommendation:** 16 to 20 hours for Floor 2 (each floor a little longer than the last), with the jump at level 51 smoothed out so the last ten levels take as long as they should.
+- **Other ways:** the same 11 to 15 hours as Floor 1; or leave it as it is (about 9 hours, a fast finish).
+- **Assumed until you answer:** 16 to 20 hours; nothing is retuned until the Floor 2 economy task (HL8).
+- **Jay's answer:** (2026-12-07) "this is fine. it should take longer than floor 1."
+
+### Q148. What may a mount give its rider? (2026-12-07, Floor 2 plan)
+In Tibia a mount gives speed. Your rule is that firsts and paid things stay cosmetic.
+- **Recommendation:** every mount gives the same small travel speed, and you are off its back the moment you attack or are hit, so it never helps in a fight or an escape. Mounts differ only in looks: common ones tamed from the herds, rare ones from secrets and bosses, shop ones for looks only.
+- **Other ways:** looks only, no speed at all (safest, but less to hurry up the tower for); or Tibia's way, faster mounts are better (pay or luck buys power).
+- **Assumed until you answer:** one small travel speed for all, none in a fight. Nothing is built before you answer.
+- **Jay's answer:** (2026-12-07) "mounts sound good to me." (said to the lead's summary: a small travel speed and nothing in a fight)
+
+### Q147. Is Floor 2's new feature mounts, tamed from the Highlands herds? (2026-12-07, roadmap FU1)
+You wanted each floor to switch something on for the whole server ("come on guys we have to hurry and push to the next floor so we can...."). My first list said Floor 2 = mounts, and Hearthgate's stable keeper already tells players so.
+- **Recommendation:** yes. Mounts open for everyone when Floor 2 opens; you tame your first from the herds on the Downs with a short quest from Highrest's stable.
+- **Other ways:** something else for Floor 2 (then the stable keeper's lines change) and mounts later.
+- **Assumed until you answer:** yes, mounts. The design is written first and shown to you; nothing is built before that.
+- **Jay's answer:** (2026-12-07) "mounts sound good to me."
 
 ### Q138. More room on Floor 1 for a launch evening: widen the grounds? (2026-12-06, roadmap 10.4)
 The level 17-30 grounds are about 30 monsters short of holding a launch crowd, and the danger limits mean more monsters need more ground, not denser packs. This is about room to play, not looks (your Q93 answer on looks stands).
