@@ -173,9 +173,34 @@ class Puppet:
         self._shade_preview = False
         self.root = self.rig.get("root") or next(p for p, d in self.parts.items() if not d.get("parent"))
         self.sets = {"E": self._load_set(self.dir / "parts", False)}
+        self.stale = self._stale_check()
         self.has_west = (self.dir / "parts_w").is_dir()
         if self.has_west:
             self.sets["W"] = self._load_set(self.dir / "parts_w", True)
+
+    def _stale_check(self):
+        """Parts redrawn since the rig was made: a part image whose size differs from the size the rig recorded, or
+        a parts.json layout whose positions no longer match the rig (re-run `puppet.py new`, then set groups again)."""
+        notes = []
+        for part, d in self.parts.items():
+            P = self.sets["E"].get(part)
+            if P is not None and d.get("size") and list(d["size"]) != [int(P["img"].shape[1]), int(P["img"].shape[0])]:
+                notes.append(f"{part} is {P['img'].shape[1]}x{P['img'].shape[0]} px now; the rig was made for "
+                             f"{d['size'][0]}x{d['size'][1]}")
+        lay = self.dir / "parts.json"
+        if self.rig.get("layout") == "parts.json" and lay.exists():
+            fresh = rig_from_layout(self.dir, json.loads(lay.read_text(encoding="utf-8")))
+            for part, d in fresh["parts"].items():
+                old = self.parts.get(part)
+                if old is None:
+                    notes.append(f"{part} is in parts.json but not in the rig")
+                    continue
+                if old.get("pivot") != d.get("pivot") or old.get("at", None) != d.get("at", None):
+                    notes.append(f"{part}: pivot or position in parts.json differs from the rig")
+            for part in self.parts:
+                if part not in fresh["parts"]:
+                    notes.append(f"{part} is in the rig but no longer in parts.json")
+        return notes
 
     def _load_set(self, folder, flip):
         """{part: {"img", "pivot", "outline", "alts": {deg: (img, pivot)}}}; west sets are flipped to face east."""
@@ -611,6 +636,9 @@ def build(pp, out_dir=None):
         frames["W", i], idmaps["W", i] = w, wi
         frames["S", i], idmaps["S", i] = e.transpose(1, 0, 2).copy(), ei.T.copy()
         frames["N", i], idmaps["N", i] = w.transpose(1, 0, 2).copy(), wi.T.copy()
+    if pp.stale:
+        warn.append("the rig looks STALE (parts changed since it was made; re-run `puppet.py new <name>` and set the "
+                    "groups again): " + "; ".join(pp.stale[:6]) + (" ..." if len(pp.stale) > 6 else ""))
     if not pp.has_west:
         warn.append("no west part set (parts_w/): west is the east frame flipped, a stand-in only")
     cut = [f"{d}_{i}" for (d, i), a in frames.items() if a[0, :, 3].any() or a[:, 0, 3].any()]
@@ -872,6 +900,10 @@ def rig_from_layout(d, layout):
         px, py = spec["pivot"]
         entry = {"image": Path(spec.get("file", f"parts/{p}.png")).name, "pivot": [px - ax, py - ay],
                  "z": order.index(p) - zero if p in order else 0}
+        ip = d / "parts" / entry["image"]
+        if ip.exists():
+            with Image.open(ip) as im_:
+                entry["size"] = list(im_.size)
         if p != root:
             par = parent_for(p, root)
             if par not in parts:
@@ -902,7 +934,7 @@ def new_rig(name, root=None):
         m = LEG.match(p)
         piv = [int((xs.min() + xs.max()) // 2), int(ys.min())] if m else [int((xs.min() + xs.max()) // 2),
                                                                          int((ys.min() + ys.max()) // 2)]
-        entry = {"image": f"{p}.png", "pivot": piv, "z": 0}
+        entry = {"image": f"{p}.png", "pivot": piv, "z": 0, "size": [int(img.shape[1]), int(img.shape[0])]}
         if p != rig["root"]:
             if m and m.group(3) != "upper":
                 entry["parent"] = f"{m.group(1)}_{m.group(2)}_{'upper' if m.group(3) == 'lower' else 'lower'}"
@@ -1110,7 +1142,10 @@ def main(argv=None):
             print("note:", w)
         print(f"wrote {out}: frames, passes, meta.json, {a.name}_sheet.png, walk loops")
     elif a.cmd == "view":
-        for p in view(Puppet(a.name), a.ref, a.bones, a.out):
+        pv = Puppet(a.name)
+        for note in pv.stale:
+            print("STALE rig:", note)
+        for p in view(pv, a.ref, a.bones, a.out):
             print("wrote", p)
     elif a.cmd == "palette":
         cmd_palette(a)
@@ -1194,6 +1229,9 @@ def make_demo(d):
            "parts": parts,
            "frames": {"stand": {"root": [0, 0], "angles": {"neck": -20, "head": 30, "tail": -15}},
                       "walk": [{"root": [0, 0], "angles": {"neck": -20, "head": 30, "tail": -15}} for _ in range(8)]}}
+    for spec in rig["parts"].values():
+        with Image.open(d / "parts" / spec["image"]) as im_:
+            spec["size"] = list(im_.size)
     (d / "rig.json").write_bytes((json.dumps(rig, indent=1) + "\n").encode("utf-8"))
     return d
 
@@ -1368,6 +1406,14 @@ def selftest():
         _, idm1 = pp.pose(1, ids=True)
         check(np.array_equal(back, idm1), "the id pass reads back to the part map the pipeline expects")
         check(any("west" in w for w in warn), "a missing west set is reported as a stand-in")
+        rp = root / "puppet_demo" / "rig.json"
+        rg_ = json.loads(rp.read_text())
+        keep_size = rg_["parts"]["neck"]["size"]
+        rg_["parts"]["neck"]["size"] = [99, 99]
+        rp.write_text(json.dumps(rg_))
+        check(any("neck" in n for n in Puppet("puppet_demo", root).stale), "a part redrawn at another size is reported")
+        rg_["parts"]["neck"]["size"] = keep_size
+        rp.write_text(json.dumps(rg_))
         meta = json.loads((out / "meta.json").read_text())
         check(meta["parts"][0] == "none" and meta["diagonal_views"], "meta lists the parts and the diagonal rule")
         try:

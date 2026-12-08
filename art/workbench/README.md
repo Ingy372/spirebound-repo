@@ -301,7 +301,9 @@ Commands:
 - `python art/workbench/puppet.py build <name> [--out DIR]`: writes `art/output/<name>/` exactly like the Blender
   pipeline: `frames/<D>_<i>.png` (S = E turned and N = W turned about the diagonal), `passes/<D>_<i>_id|normal|depth.png`
   (the part map, so the workbench and check_creature.py see parts), `meta.json` (`diagonal_views`, `puppet`),
-  `<name>_sheet.png` and the walk loops. It warns when west is a stand-in or a frame touches the canvas edge, and
+  `<name>_sheet.png` and the walk loops. It warns when the rig is STALE (a part image no longer the size the rig
+  recorded when `new` made it, or a `parts.json` position or part that no longer matches the rig: re-run `new` and set
+  the groups again; `view` prints the same), when west is a stand-in, or when a frame touches the canvas edge, and
   writes each part's colours to `art/puppets/<name>/ramps.json`.
 - `python art/workbench/puppet.py palette <name>`: adds those colours to `art/pipeline/palette.json` as the
   puppet's own ramp set (check_creature.py needs one; it adds only its own entry).
