@@ -29,10 +29,8 @@
   "pouch",
   "clasp",
   "greatcloak",
-  "pinion",
   "barring",
-  "gilt",
-  "down"
+  "gilt"
  ],
  "palette": "ranger",
  "walk_frames": 8,
@@ -83,8 +81,6 @@
    "pouch": 2.0,
    "clasp": 5.0,
    "quiver": 1.8,
-   "pinion": 2.2,
-   "down": 2.0,
    "barring": 2.4,
    "gilt": 4.0
   },
@@ -156,18 +152,6 @@
     "barring"
    ],
    [
-    "pinion",
-    "down"
-   ],
-   [
-    "pinion",
-    "barring"
-   ],
-   [
-    "down",
-    "barring"
-   ],
-   [
     "greatcloak",
     "gilt"
    ]
@@ -224,10 +208,6 @@
    "greatcloak": [
     0.35,
     0.18
-   ],
-   "pinion": [
-    0.5,
-    0.25
    ]
   },
   "bands": [
@@ -245,9 +225,7 @@
    "hair",
    "hood",
    "cloak",
-   "greatcloak",
-   "pinion",
-   "down"
+   "greatcloak"
   ]
  },
  "ref": "outfit_128.png",

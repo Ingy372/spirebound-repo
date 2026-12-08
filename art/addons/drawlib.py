@@ -90,15 +90,43 @@ class Canvas:
         for i, (x, y) in enumerate(seen):
             self.put(x, y, self.col(key, tones[min(len(tones) - 1, i * len(tones) // len(seen))]))
 
-    def crescent(self, cx, cy, r, key, bite=0.96, lift=0.42, squeeze=1.0):
+    def crescent(self, cx, cy, r, key, bite=0.96, lift=0.42, squeeze=1.0, tall=1.0):
         """A crescent moon lying on its back (horns up): a disc of radius r with a smaller disc bitten out of its
         top. squeeze narrows it sideways (the same moon seen partly from the side). Lit from the upper left."""
-        for y in range(int(cy - r) - 1, int(cy + r) + 2):
+        for y in range(int(cy - r * tall) - 1, int(cy + r * tall) + 2):
             for x in range(int(cx - r) - 1, int(cx + r) + 2):
-                u, v = (x - cx) / squeeze, y - cy
+                u, v = (x - cx) / squeeze, (y - cy) / tall         # tall stretches it upward: longer horns
                 if u * u + v * v <= r * r and u * u + (v + r * lift) ** 2 > (r * bite) ** 2:
                     lit = (-u * 0.6 - v * 0.2) / r * 0.5 + 0.5
                     self.put(x, y, self.col(key, 4 + round(3 * max(0.0, min(1.0, lit)))))
+
+    def quill(self, pts, key, tone=6, spine_key=None, spine_tone=3, side=1):
+        """A slim feather along a path of points: a darker spine one pixel wide with one row of vane beside it
+        (side +1 or -1 picks which side), the last pixels vane only, so the tip is soft. Two pixels wide at most."""
+        path = []
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            n = int(max(abs(x1 - x0), abs(y1 - y0)))
+            for i in range(n + (1 if (x1, y1) == pts[-1] else 0)):
+                q = (round(x0 + (x1 - x0) * i / max(1, n)), round(y0 + (y1 - y0) * i / max(1, n)))
+                if not path or path[-1] != q:
+                    path.append(q)
+        for i, (x, y) in enumerate(path):
+            j = min(i + 1, len(path) - 1)
+            dx, dy = path[j][0] - path[max(0, j - 1)][0], path[j][1] - path[max(0, j - 1)][1]
+            nx, ny = (-dy, dx) if side > 0 else (dy, -dx)
+            if abs(nx) + abs(ny) == 2:                   # a diagonal step: keep the vane beside, not corner to corner
+                nx = 0
+            if 1 <= i < len(path) - 2:
+                self.put(x + nx, y + ny, self.col(key, tone if i % 4 else tone - 1))
+            self.put(x, y, self.col(spine_key or key, spine_tone) if i < len(path) - 2 else self.col(key, tone))
+
+    def beads(self, x, y0, y1, pattern):
+        """A hanging strand at column x from y0 down to y1: pattern is a list of (key, tone) or None (a gap),
+        repeated down the strand. Drawn after outline(), so beads stay single pixels."""
+        for i, y in enumerate(range(y0, y1 + 1)):
+            b = pattern[i % len(pattern)]
+            if b:
+                self.put(x, y, self.col(*b))
 
     def outline(self, keep_inside=None):
         """A dark outline on every empty pixel that touches the piece (4 neighbours)."""
@@ -139,3 +167,22 @@ def head_shifts(base: str, boxes: dict, reach: int = 3) -> dict:
             row.append([best[1], best[2]])
         out[d] = row
     return out
+
+
+def anchor_shifts(base: str, part: str) -> dict:
+    """How far the head has moved in every frame from the standing frame, measured the way the approved hand-made
+    heads are placed (art/workbench/bench.py: the top-left of a part in the rendered frame). This is the measure to
+    use: a crown placed by it moves exactly with the face. head_shifts() above (patch matching) disagreed with it by a
+    pixel in some frames and is kept only for comparison."""
+    import sys
+    sys.path.insert(0, str(ART / "workbench"))
+    import bench
+    sp = bench.Sprite(base)
+    out = {}
+    for d in "SENW":
+        o0 = sp.origin(f"{d}_0", part)
+        out[d] = [[sp.origin(f"{d}_{i}", part)[0] - o0[0], sp.origin(f"{d}_{i}", part)[1] - o0[1]] for i in range(9)]
+    return out
+
+
+STILL = {d: [[0, 0]] * 9 for d in "SENW"}      # a head that does not move a whole pixel in the walk

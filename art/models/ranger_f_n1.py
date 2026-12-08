@@ -14,7 +14,7 @@ NAME = "ranger_f_n1"
 BASE = "ranger_f"
 PALETTE = G.PALETTE                     # the same colours as the figure under it, or the overlay repaints the hair
 # literal values: check_creature.py reads these lines without importing the model
-SIGNATURE = ["greatcloak", "pinion"]              # the addon itself must show
+SIGNATURE = ["greatcloak", "gilt"]                # the addon itself must show
 HEAD_PARTS = ["skin", "hair", "strand", "eye", "brow", "nose", "hood"]
 LEG_PARTS = ["leg_a", "leg_b", "boot_a", "boot_b"]
 CHECK = {"size": (0.85, 1.75), "head": 0.06, "legs_side": 0.03, "eye": 1}
