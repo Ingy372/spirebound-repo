@@ -1284,9 +1284,16 @@ end
 
 -- the best potion of a kind in the bag (strongest first); one the server refused (level or class) is not tried again
 local HEALTH_POTIONS, MANA_POTIONS, refusedPotion, lastPotionTried = { 239, 236, 266 }, { 238, 237, 268 }, {}, nil
+local lastPotionAt = 0
 local function bestPotion(list)
     for _, id in ipairs(list) do
         if not refusedPotion[id] and bagCount(id) > 0 then return id end
+    end
+    -- nothing seen in an open container (Floor 2 walk, 2026-12-08: in a fresh client the bag stayed shut, so the Pilot
+    -- kept reaching for a plain potion it did not carry and died with 80 strong ones): try the others, strongest first;
+    -- one the game refuses ("Sorry, not possible": not carried) is skipped from then on
+    for _, id in ipairs(list) do
+        if not refusedPotion[id] then return id end
     end
     return list[#list]
 end
@@ -1320,7 +1327,7 @@ local function sample(player)
     if hp < potionAt and not plan.noPotions and now() - lastPotion > 2 then -- PvP tests of killing blows turn this off
         lastPotion = now()
         if plan.fair and bagCount(bestPotion(HEALTH_POTIONS)) == 0 then return end -- (night run) none left: nothing to drink
-        local ok = pcall(function() lastPotionTried = bestPotion(HEALTH_POTIONS); g_game.useInventoryItemWith(lastPotionTried, player) end)
+        local ok = pcall(function() lastPotionTried, lastPotionAt = bestPotion(HEALTH_POTIONS), now(); g_game.useInventoryItemWith(lastPotionTried, player) end)
         st.potions, total.potions = st.potions + 1, total.potions + 1
         log('health ' .. hp .. '%: drinking a potion' .. (ok and '' or ' (failed)'))
     end
@@ -1451,7 +1458,7 @@ local function useKit(player)
         or (hp < 0.5 and mana < cheapestHeal and maxMana >= cheapestHeal)
     if wantMana and not plan.noPotions and t - lastManaPotion > 2 and t - lastPotion > 1 then
         lastManaPotion = t
-        pcall(function() lastPotionTried = bestPotion(MANA_POTIONS); g_game.useInventoryItemWith(lastPotionTried, player) end)
+        pcall(function() lastPotionTried, lastPotionAt = bestPotion(MANA_POTIONS), now(); g_game.useInventoryItemWith(lastPotionTried, player) end)
         st.manaPots, total.manaPots = st.manaPots + 1, total.manaPots + 1
         log('mana ' .. math.floor(100 * mana / maxMana) .. '%: drinking a mana potion')
     end
@@ -1585,7 +1592,8 @@ local function onText(mode, text)
     if not st then return end
     if plan.fair and NightHands.onText(text) == 'unlearned' then kit = nil end
     if plan.live then remember(text) end
-    if lastPotionTried and (text:find('can only be') or text:find('only be consumed')) then
+    if lastPotionTried and (text:find('can only be') or text:find('only be consumed') or text:find('may drink')
+            or (text:find('Sorry, not possible') and now() - lastPotionAt < 1 and bagCount(lastPotionTried) == 0)) then
         refusedPotion[lastPotionTried] = true
     end
     if text:find('You are full') then

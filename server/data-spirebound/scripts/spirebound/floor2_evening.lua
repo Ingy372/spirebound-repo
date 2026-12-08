@@ -204,9 +204,10 @@ end
 -- ---------------------------------------------------------------- the clock
 -- The evening comes before the dark (Floor 2 first walk, 2026-12-08: the Switchback, the main road into town, was dark at
 -- dusk, because the clock waited for the secrets' night at 20:00 while the light starts to fade at 18:00). The lamps, the
--- fire and the roe now come at 17:00 and go at 07:00, when it is light again; a server that starts in those hours has
+-- fire and the roe now come at 17:00 and go at 08:00, when the morning light is full (second walk: at 07:00 the road
+-- was still in the dim orange of sunrise); a server that starts in those hours has
 -- them lit at once (the first tick, E.night == nil).
-E.DUSK_HOUR, E.DAWN_HOUR = 17, 7
+E.DUSK_HOUR, E.DAWN_HOUR = 17, 8
 
 function E.eveningHour(hour)
 	return hour >= E.DUSK_HOUR or hour < E.DAWN_HOUR

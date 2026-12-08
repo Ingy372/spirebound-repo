@@ -407,10 +407,14 @@ def _tower(ctx, rng):
             if its and all(i in S.SCENERY for i, _a in its):
                 m.items.pop((x, y, Z), None)
     alcove = lambda s: [(s[0] - 1, s[1] - 1), (s[0] - 1, s[1]), (s[0] + 1, s[1] - 1), (s[0] + 1, s[1])]
+    # on the level above, the stair's way down only: walls beside the hole, the landing north of it left open to its row
+    # (Floor 2 second walk, 2026-12-08: walled on both sides too, the landing was a one-tile pocket whose only way out
+    # was back down the stairs, so nobody could get past the labyrinth's first stair)
+    hole = lambda s: [(s[0] - 1, s[1]), (s[0] + 1, s[1])]
     t.lay(7, Z7_ROOMS, rng, extra_walls=alcove(STAIR_A))
-    t.lay(6, Z6_ROOMS, rng, extra_walls=alcove(STAIR_A) + alcove(STAIR_B))
+    t.lay(6, Z6_ROOMS, rng, extra_walls=hole(STAIR_A) + alcove(STAIR_B))
     sc = STAIR_C
-    t.lay(5, Z5_ROOMS, rng, extra_walls=alcove(STAIR_B) + [(sc[0] - 1, sc[1] - 1), (sc[0] - 1, sc[1]),
+    t.lay(5, Z5_ROOMS, rng, extra_walls=hole(STAIR_B) + [(sc[0] - 1, sc[1] - 1), (sc[0] - 1, sc[1]),
                                                             (sc[0] + 1, sc[1] - 1), (sc[0] + 1, sc[1]), (sc[0], sc[1] - 1)])
     # z 4: the hall and its antechamber stand inside a walled roof (the parapet runs round the tower's edge)
     hall_cells = {(c, r) for c in range(HALL[0], HALL[2] + 1) for r in range(HALL[1], HALL[3] + 1)}

@@ -1,0 +1,99 @@
+{
+ "name": "f2walk2_pass",
+ "about": "Floor 2 second walk: from beyond the Pass gate through the labyrinth's three levels to the boss hall on foot",
+ "character": "Pilot Vanguard",
+ "timeout": 1500,
+ "floors": [
+  2
+ ],
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot emptybag"
+  },
+  {
+   "do": "say",
+   "text": "/pilot give 236, 80"
+  },
+  {
+   "do": "say",
+   "text": "/pilot give 237, 60"
+  },
+  {
+   "do": "say",
+   "text": "/pilot gear 5"
+  },
+  {
+   "do": "say",
+   "text": "/pilot level 60"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "inventory"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2156,
+    1051,
+    7
+   ],
+   "note": "pass: north of the shut Pass gate (jumped past it: a Pilot kill never opens it)"
+  },
+  {
+   "do": "shot",
+   "name": "w2_lab_0lane"
+  },
+  {
+   "do": "up",
+   "at": "f2_lab1_up",
+   "note": "labyrinth 1 (the Byre): on foot to its stairs up",
+   "timeout": 300
+  },
+  {
+   "do": "shot",
+   "name": "w2_lab_1"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "up",
+   "at": "f2_lab2_up",
+   "note": "labyrinth 2: on foot to its stairs up",
+   "timeout": 300
+  },
+  {
+   "do": "shot",
+   "name": "w2_lab_2"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "up",
+   "at": "f2_lab3_up",
+   "note": "labyrinth 3: on foot to the stairs up to the hall",
+   "timeout": 300
+  },
+  {
+   "do": "shot",
+   "name": "w2_lab_3_hall"
+  },
+  {
+   "do": "watch",
+   "seconds": 5,
+   "note": "the boss hall"
+  },
+  {
+   "do": "jump",
+   "to": "f2_temple",
+   "note": "back to Highrest"
+  }
+ ]
+}
