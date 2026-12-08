@@ -85,3 +85,7 @@ Started: HL2 (eight grounds and four caves of their own, with FW1 and FW2), HL8 
   from 5%); the Aurochs reset from 3%. On main (49eca056, needs a restart): a Floor 2 boss still fighting never resets,
   the Gully's bays open through bent necks, near-hub screens hold 4 or fewer, Hill Cutthroats hold their post. The
   Axe-Lord's 0.6 s cleave stays as Jay approved it.
+- **2026-12-08, Fell Pony standing east frame (Fable):** the ears and all four legs redrawn pixel by pixel
+  (`art/puppets/fell_pony_cam/hand_E.py`): leaf-shaped ears three pixels wide, each leg one unbroken shape with a
+  haunch, hock, knee and feathered hoof. The parts Jay accepted (5a37f869) are unchanged, pixel for pixel. Waiting
+  for the lead's look; not sent to Jay, not in the game.

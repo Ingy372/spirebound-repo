@@ -28,56 +28,56 @@
   "far_hind_upper": {
    "file": "parts/far_hind_upper.png",
    "at": [
-    28,
+    29,
     48
    ],
    "pivot": [
-    32,
+    33,
     48
    ]
   },
   "far_hind_lower": {
    "file": "parts/far_hind_lower.png",
    "at": [
-    29,
-    54
+    31,
+    56
    ],
    "pivot": [
     33,
-    54
+    56
    ]
   },
   "far_hind_hoof": {
    "file": "parts/far_hind_hoof.png",
    "at": [
-    30,
-    59
+    31,
+    58
    ],
    "pivot": [
     34,
-    59
+    58
    ]
   },
   "far_fore_upper": {
    "file": "parts/far_fore_upper.png",
    "at": [
     41,
-    44
+    48
    ],
    "pivot": [
-    46,
-    44
+    45,
+    48
    ]
   },
   "far_fore_lower": {
    "file": "parts/far_fore_lower.png",
    "at": [
-    41,
-    53
+    45,
+    56
    ],
    "pivot": [
-    45,
-    53
+    47,
+    56
    ]
   },
   "far_fore_hoof": {
@@ -94,12 +94,12 @@
   "far_ear": {
    "file": "parts/far_ear.png",
    "at": [
-    55,
-    14
+    56,
+    15
    ],
    "pivot": [
-    57,
-    14
+    58,
+    15
    ]
   },
   "tail": {
@@ -131,30 +131,30 @@
     46
    ],
    "pivot": [
-    24,
+    25,
     46
    ]
   },
   "near_hind_lower": {
    "file": "parts/near_hind_lower.png",
    "at": [
-    19,
+    20,
     56
    ],
    "pivot": [
-    24,
+    23,
     56
    ]
   },
   "near_hind_hoof": {
    "file": "parts/near_hind_hoof.png",
    "at": [
-    22,
-    60
+    21,
+    59
    ],
    "pivot": [
     25,
-    60
+    59
    ]
   },
   "neck": {
@@ -172,33 +172,33 @@
    "file": "parts/near_fore_upper.png",
    "at": [
     45,
-    45
+    46
    ],
    "pivot": [
-    50,
-    45
+    51,
+    46
    ]
   },
   "near_fore_lower": {
    "file": "parts/near_fore_lower.png",
    "at": [
-    50,
+    53,
     57
    ],
    "pivot": [
-    55,
+    56,
     57
    ]
   },
   "near_fore_hoof": {
    "file": "parts/near_fore_hoof.png",
    "at": [
-    53,
-    60
+    54,
+    59
    ],
    "pivot": [
-    57,
-    60
+    58,
+    59
    ]
   },
   "mane": {
@@ -226,7 +226,7 @@
   "near_ear": {
    "file": "parts/near_ear.png",
    "at": [
-    50,
+    51,
     13
    ],
    "pivot": [
