@@ -1,0 +1,40 @@
+frame 1 far_hind  down hoof (32.0,60.0) target (32.0,60.0) upper +6 lower -26 hock angle 157 (bend -32)
+frame 1 far_fore  down hoof (43.0,60.0) target (43.0,60.0) upper +1 lower -1 knee angle 178 (bend -2)  (stretched: hoof short 0.0 px)
+frame 1 near_hind down hoof (27.0,61.0) target (27.0,61.0) upper +7 lower +19 hock angle 94 (bend +12)
+frame 1 near_fore air  hoof (52.5,57.0) target (52.5,57.0) upper +27 lower +6 knee angle 111 (bend -21)
+frame 1: background holes inside the figure: 7
+frame 2 far_hind  air  hoof (33.0,58.2) target (33.0,58.2) upper -26 lower +11 hock angle 87 (bend +37)
+frame 2 far_fore  down hoof (42.0,60.0) target (42.0,60.0) upper -2 lower -4 knee angle 178 (bend -2)  (stretched: hoof short 0.0 px)
+frame 2 near_hind down hoof (26.0,61.0) target (26.0,61.0) upper +3 lower +10 hock angle 99 (bend +7)
+frame 2 near_fore air  hoof (53.5,58.2) target (53.5,58.2) upper +22 lower +7 knee angle 117 (bend -15)
+frame 2: background holes inside the figure: 35
+frame 3 far_hind  air  hoof (34.0,57.5) target (34.0,57.5) upper -25 lower +29 hock angle 71 (bend +54)
+frame 3 far_fore  down hoof (41.0,59.9) target (41.0,60.0) upper -6 lower -7 knee angle 178 (bend -2)  (stretched: hoof short 0.1 px)
+frame 3 near_hind down hoof (25.0,61.0) target (25.0,61.0) upper +0 lower +0 hock angle 106 (bend +0)
+frame 3 near_fore down hoof (54.5,61.0) target (54.5,61.0) upper +0 lower +11 knee angle 143 (bend +11)
+frame 3: background holes inside the figure: 10
+frame 4 far_hind  air  hoof (35.0,58.2) target (35.0,58.2) upper -12 lower +32 hock angle 79 (bend +45)
+frame 4 far_fore  air  hoof (42.0,58.2) target (42.0,58.2) upper +48 lower -24 knee angle 109 (bend -71)
+frame 4 near_hind down hoof (24.0,61.0) target (24.0,61.0) upper -2 lower -11 hock angle 115 (bend -9)
+frame 4 near_fore down hoof (53.5,61.0) target (53.5,61.0) upper +0 lower +5 knee angle 137 (bend +5)
+frame 4: background holes inside the figure: 31
+frame 5 far_hind  down hoof (36.0,60.0) target (36.0,60.0) upper +9 lower +19 hock angle 114 (bend +10)
+frame 5 far_fore  air  hoof (43.0,57.5) target (43.0,57.5) upper +62 lower -18 knee angle 100 (bend -80)
+frame 5 near_hind down hoof (23.0,61.0) target (23.0,61.0) upper -2 lower -23 hock angle 127 (bend -21)
+frame 5 near_fore down hoof (52.5,61.0) target (52.5,61.0) upper +0 lower +0 knee angle 132 (bend +0)
+frame 5: background holes inside the figure: 6
+frame 6 far_hind  down hoof (35.0,60.0) target (35.0,60.0) upper +3 lower +10 hock angle 117 (bend +7)
+frame 6 far_fore  air  hoof (44.0,58.2) target (44.0,58.2) upper +53 lower -14 knee angle 112 (bend -68)
+frame 6 near_hind air  hoof (24.0,59.2) target (24.0,59.2) upper -12 lower +13 hock angle 81 (bend +25)
+frame 6 near_fore down hoof (51.5,61.0) target (51.5,61.0) upper -1 lower -5 knee angle 127 (bend -4)
+frame 6: background holes inside the figure: 0
+frame 7 far_hind  down hoof (34.0,60.0) target (34.0,60.0) upper +0 lower +0 hock angle 124 (bend +0)
+frame 7 far_fore  down hoof (45.0,59.9) target (45.0,60.0) upper +8 lower +6 knee angle 178 (bend -2)  (stretched: hoof short 0.1 px)
+frame 7 near_hind air  hoof (25.0,58.5) target (25.0,58.5) upper -9 lower +33 hock angle 64 (bend +42)
+frame 7 near_fore down hoof (50.5,61.0) target (50.5,61.0) upper -2 lower -10 knee angle 124 (bend -8)
+frame 7: background holes inside the figure: 13
+frame 8 far_hind  down hoof (33.0,60.0) target (33.0,60.0) upper +0 lower -11 hock angle 136 (bend -11)
+frame 8 far_fore  down hoof (44.0,60.0) target (44.0,60.0) upper +4 lower +3 knee angle 178 (bend -2)  (stretched: hoof short 0.0 px)
+frame 8 near_hind air  hoof (26.0,59.2) target (26.0,59.2) upper -2 lower +35 hock angle 69 (bend +37)
+frame 8 near_fore air  hoof (51.5,58.2) target (51.5,58.2) upper +22 lower -4 knee angle 107 (bend -25)
+frame 8: background holes inside the figure: 15
