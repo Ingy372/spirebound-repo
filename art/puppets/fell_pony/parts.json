@@ -28,8 +28,8 @@
   "far_hind_upper": {
    "file": "parts/far_hind_upper.png",
    "at": [
-    24,
-    38
+    23,
+    39
    ],
    "pivot": [
     27,
@@ -39,8 +39,8 @@
   "far_hind_lower": {
    "file": "parts/far_hind_lower.png",
    "at": [
-    25,
-    49
+    26,
+    50
    ],
    "pivot": [
     27,
@@ -62,7 +62,7 @@
    "file": "parts/far_fore_upper.png",
    "at": [
     38,
-    40
+    41
    ],
    "pivot": [
     41,
@@ -73,7 +73,7 @@
    "file": "parts/far_fore_lower.png",
    "at": [
     40,
-    48
+    50
    ],
    "pivot": [
     42,
@@ -94,8 +94,8 @@
   "tail": {
    "file": "parts/tail.png",
    "at": [
-    12,
-    33
+    9,
+    32
    ],
    "pivot": [
     16,
@@ -127,8 +127,8 @@
   "near_hind_upper": {
    "file": "parts/near_hind_upper.png",
    "at": [
-    20,
-    40
+    15,
+    29
    ],
    "pivot": [
     23,
@@ -138,8 +138,8 @@
   "near_hind_lower": {
    "file": "parts/near_hind_lower.png",
    "at": [
-    22,
-    51
+    24,
+    52
    ],
    "pivot": [
     24,
@@ -160,8 +160,8 @@
   "near_fore_upper": {
    "file": "parts/near_fore_upper.png",
    "at": [
-    45,
-    42
+    39,
+    30
    ],
    "pivot": [
     48,
@@ -172,7 +172,7 @@
    "file": "parts/near_fore_lower.png",
    "at": [
     49,
-    50
+    52
    ],
    "pivot": [
     51,
@@ -215,8 +215,8 @@
   "head": {
    "file": "parts/head.png",
    "at": [
-    42,
-    15
+    41,
+    14
    ],
    "pivot": [
     45,

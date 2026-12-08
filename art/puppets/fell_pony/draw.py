@@ -56,8 +56,26 @@ def tones(name, n=15, dark=0.0):
 COAT, HAIR, SOCK, HOOF, MUZ, STRIPE = (tones("body"), tones("mane"), tones("sock_near"), tones("paw_near"),
                                        tones("muzzle"), tones("stripe"))
 SOCK = [tuple(min(255, int(c * 1.45)) for c in t) for t in SOCK]          # stockings dark, but not black sticks
-COAT_FAR, SOCK_FAR, HOOF_FAR = tones("body", dark=0.22), SOCK[:1] * 3 + SOCK[:-3], tones("paw_near", dark=0.15)
-HAIR_PALE = (126, 110, 90)
+
+
+def wide(colours, n=21, dark=None, light=None):
+    """A ramp stretched to a wide value range (Jay, round 3: ours "looks totally flat"; Horse 435 runs from near-white
+    highlights to near-black shadows): the palette's tones with a near-black and a near-white anchor added."""
+    a = ([dark] if dark else []) + [tuple(c) for c in colours] + ([light] if light else [])
+    r = np.array(a, float)
+    out = []
+    for x in np.linspace(0, len(r) - 1, n):
+        i = int(math.floor(x)); j = min(i + 1, len(r) - 1)
+        out.append(tuple(int(v) for v in r[i] * (1 - (x - i)) + r[j] * (x - i)))
+    return out
+
+
+COAT = wide(RAMPS["body"], dark=(16, 9, 4), light=(255, 246, 216))
+HAIR = wide(RAMPS["mane"], n=15, dark=(5, 4, 3), light=(112, 98, 80))
+MUZ = wide(RAMPS["muzzle"], n=15, light=(255, 244, 214))
+COAT_FAR = [COAT[0]] * 8 + COAT[:-8]                              # far legs and ear: much darker, clearly behind
+SOCK_FAR, HOOF_FAR = SOCK[:1] * 4 + SOCK[:-4], tones("paw_near", dark=0.15)
+HAIR_PALE = (136, 120, 98)
 
 
 # ---------------------------------------------------------------- shapes in flat coordinates, rasterized leaned
@@ -122,6 +140,17 @@ def put(layer, pts, colour):
 
 
 PARTS, PIVOTS, LINES = {}, {}, {}
+KNEES = []                               # where the near knees and hocks catch the light
+
+
+def taper(p0, p1, w0, w1):
+    """A limb segment from p0 (width w0) to p1 (width w1)."""
+    (x0, y0), (x1, y1) = p0, p1
+    dx, dy = x1 - x0, y1 - y0
+    ln = max(math.hypot(dx, dy), 1e-6)
+    nx, ny = -dy / ln, dx / ln
+    return [(x0 + nx * w0 / 2, y0 + ny * w0 / 2), (x1 + nx * w1 / 2, y1 + ny * w1 / 2),
+            (x1 - nx * w1 / 2, y1 - ny * w1 / 2), (x0 - nx * w0 / 2, y0 - ny * w0 / 2)]
 FAR = (-2.0, -2.0)                       # the far side sits up and to the left
 
 
@@ -130,14 +159,21 @@ def leg(name, top, knee, fetlock, hoof_x, far, hind, tip=False):
     """Upper leg, lower leg (the stocking) and hoof; tip rests the leg on the toe of its hoof, heel raised."""
     dx, dy = FAR if far else (0.0, 0.0)
     coat, sock, hoofr = (COAT_FAR, SOCK_FAR, HOOF_FAR) if far else (COAT, SOCK, HOOF)
-    up = Shape().line([top, knee], 6.5 if hind else 5.6).ellipse(knee[0], knee[1], 2.6, 2.6)
+    # a muscled forearm or gaskin tapering to the knee or hock (built forms, not even strips)
+    up = Shape().poly(taper(top, knee, 7.6 if hind else 6.6, 3.8)).ellipse(knee[0], knee[1], 2.4, 2.4)
     if hind:
-        up.ellipse(top[0] + 0.6, top[1] + 2.2, 3.8, 3.8)               # the gaskin swells under the haunch
+        up.ellipse(top[0] + 0.8, top[1] + 2.6, 4.2, 4.4)               # the gaskin swells under the haunch
     else:
-        up.ellipse(top[0] + 0.2, top[1] + 1.5, 3.0, 3.2)               # the forearm's muscle
+        up.ellipse(top[0] + 0.3, top[1] + 2.0, 3.4, 3.8)               # the forearm's muscle
+    if not far:                                                     # the near shoulder and haunch, over the barrel
+        if hind:
+            up.ellipse(top[0] + 0.5, top[1] - 6.0, 7.0, 8.0)
+        else:
+            up.ellipse(top[0] - 1.5, top[1] - 6.5, 5.0, 8.6)
+        KNEES.append(lean(knee[0] + (1.4 if not hind else -0.6), knee[1] - 0.8))
     PARTS[f"{name}_upper"] = shade(up.mask(dx, dy), coat, bias=-0.04 if far else 0.0, flat=0.3)
     PIVOTS[f"{name}_upper"] = lean(*top, dx, dy)
-    lo = Shape().line([knee, fetlock], 3.6).ellipse(fetlock[0], fetlock[1], 2.2, 1.9)
+    lo = Shape().poly(taper(knee, fetlock, 3.6, 2.8)).ellipse(fetlock[0], fetlock[1], 2.3, 2.0)   # the narrow cannon
     s = shade(lo.mask(dx, dy), sock, bias=0.06, flat=0.5)
     ys = np.nonzero(s[..., 3])[0]
     for y, x in zip(*np.nonzero(s[..., 3])):                        # the stocking blends up into the coat
@@ -154,6 +190,9 @@ def leg(name, top, knee, fetlock, hoof_x, far, hind, tip=False):
                            (hoof_x - 2.2, GROUND + 0.6)])
     h = shade(hm.mask(dx, dy), hoofr, bias=0.12, flat=0.6)
     hy, hxs = np.nonzero(h[..., 3])
+    for y, x in zip(hy, hxs):                                       # the hoof's top plane catches the light
+        if y == hy.min():
+            h[y, x, :3] = hoofr[9]
     if len(hy):                                                     # a highlight on the hoof's front wall
         i = int(np.argmax(hxs - 2 * hy))
         put(h, [(int(hxs[i]) - 1, int(hy[i]) + 1)], hoofr[11])
@@ -171,6 +210,7 @@ leg("near_fore", (49, 45), (50, 52), (50, 58), 50, far=False, hind=False)
 barrel = (Shape().ellipse(26, 39, 8.8, 8.6).ellipse(44, 40, 8.6, 9.0)
           .poly([(26, 30.6), (35, 31.6), (44, 31.2), (44, 49), (35, 48.6), (26, 47.6)]).mask())
 PARTS["barrel"] = shade(barrel, COAT, flat=0.9)
+BARREL = barrel
 PIVOTS["barrel"] = lean(35, 40)
 
 # neck: arched, rising steeply from the withers; the throat curving into the jaw
@@ -180,15 +220,20 @@ PARTS["neck"] = shade(neck, COAT, flat=0.4)
 PIVOTS["neck"] = lean(43, 40)
 
 # head: carried a little forward; broad forehead, the face sloping to a mealy muzzle, a round cheek and jaw
-head = (Shape().poly([(51, 19), (54.5, 15), (58.5, 14.5), (61.5, 17.5), (64.5, 23), (66.8, 28.5), (66.8, 33),
-                      (64.5, 35.4), (60, 35.4), (56.5, 31), (52.5, 27)]).ellipse(55.5, 25, 4.3, 4.8).mask())
+_HP = [(51, 19), (54.5, 15), (58.5, 14.5), (61.5, 17.5), (64.5, 23), (66.8, 28.5), (66.8, 33), (64.5, 35.4), (60, 35.4),
+       (56.5, 31), (52.5, 27)]
+_HP = [(57 + (x - 57) * 1.1, 23 + (y - 23) * 1.1) for x, y in _HP]          # a little bigger: the face needs the room
+head = Shape().poly(_HP).ellipse(55.2, 25.4, 4.8, 5.3).mask()
 PARTS["head"] = shade(head, COAT, bias=0.06, flat=0.2)
 PIVOTS["head"] = lean(54, 18)
-MUZZLE = Shape().ellipse(64.3, 31.8, 3.4, 3.7).mask() & head
+MUZZLE = Shape().ellipse(64.8, 32.4, 3.6, 3.9).mask() & head
 
 for nm, pts, ramp, d in (("far_ear", [(52.5, 17.5), (52.8, 10.5), (55.2, 16)], COAT_FAR, FAR),
                          ("near_ear", [(55, 16.5), (56.4, 9), (58.6, 15.5)], COAT, (0.0, 0.0))):
-    PARTS[nm] = shade(Shape().poly(pts).mask(*d), ramp, bias=0.04)
+    e = shade(Shape().poly(pts).mask(*d), ramp, bias=0.04)
+    ein = ndimage.binary_erosion(e[..., 3] > 0)
+    e[ein, :3] = STRIPE[5]                                          # the dark inside of the ear
+    PARTS[nm] = e
     LINES[nm] = tuple(STRIPE[2])
     PIVOTS[nm] = lean(*pts[0], *d)
 
@@ -220,16 +265,18 @@ LINES["forelock"] = HAIR_LINE
 PIVOTS["forelock"] = lean(57.5, 14.5)
 
 # the tail: full, hanging in a curve from the croup to the ground, strands with a pale edge
-tail = Shape().poly([(20, 33), (16.8, 34), (14.6, 38.5), (13.8, 45), (14.3, 51), (15.8, 57), (18.6, 61.2), (20.6, 59.4),
-                     (19.0, 54), (18.6, 47), (19.6, 41), (21, 36.5)]).mask()
-t = shade(tail, HAIR, bias=0.08, flat=0.3, soft=0.7)
+tailS = Shape().poly([(22, 32.4), (16.4, 33.2), (12.6, 37.6), (11.4, 44.5), (11.8, 51.5), (13.4, 57.4), (16.8, 61.8),
+                      (21.2, 61.0), (21.0, 55.5), (21.2, 48.5), (22.4, 41.5), (23.2, 36.0)])
+for sx, sy, ex, ey in ((12.0, 50.0, 10.6, 56.5), (14.0, 57.0, 13.2, 62.0), (20.8, 57.0, 22.4, 62.0)):
+    tailS.line([(sx, sy), (ex, ey)], 1.2)                           # strands breaking the edge
+tail = tailS.mask()
+t = shade(tail, HAIR, bias=-0.02, flat=0.25, soft=1.2)
 ys, xs = np.nonzero(tail)
-for y in range(ys.min(), ys.max() + 1):
-    row = xs[ys == y]
-    if len(row) >= 3:
-        x0 = row.min()
-        put(t, [(x0 + 1, y)], HAIR_PALE if (y // 3) % 2 == 0 else HAIR[9])
-        put(t, [(x0 + 3, y)], HAIR[2] if (y // 2) % 2 else HAIR[7])
+for y in range(ys.min(), ys.max() + 1):                             # strands down the lit side, partings in the dark side
+    row = np.sort(xs[ys == y])
+    if len(row) >= 4:
+        put(t, [(row[1], y)], HAIR_PALE if (y // 3) % 2 == 0 else HAIR[11])
+        put(t, [(row[len(row) // 2], y)], HAIR[1] if (y // 2) % 2 else HAIR[5])
 PARTS["tail"] = t
 LINES["tail"] = HAIR_LINE
 PIVOTS["tail"] = lean(20, 34)
@@ -238,6 +285,7 @@ ORDER = ["far_hind_upper", "far_hind_lower", "far_hind_hoof", "far_fore_upper", 
          "tail", "far_ear", "barrel", "near_hind_upper", "near_hind_lower", "near_hind_hoof", "near_fore_upper",
          "near_fore_lower", "near_fore_hoof", "neck", "mane", "head", "near_ear", "forelock"]
 SKIN = {"barrel", "neck", "head", "near_hind_upper", "near_fore_upper"}
+SHADOW_EDGES = {("near_fore_upper", "barrel"), ("near_hind_upper", "barrel"), ("head", "neck")}
 BUMPS = [(lean(44, 37), 6.0, 0.22), (lean(26, 37), 6.5, 0.24), (lean(55.5, 25), 3.5, 0.16)]
 
 
@@ -254,7 +302,18 @@ def coat_field(mask):
     lit = (-gx * LIGHT[0] - gy * LIGHT[1]) * 3.0
     ys_ = np.nonzero(mask)[0]
     fall = 1.0 - (yy - ys_.min()) / max(ys_.max() - ys_.min(), 1)
-    return 0.40 + lit + 0.28 * h + 0.34 * (fall - 0.5)
+    v = 0.40 + lit + 0.28 * h + 0.34 * (fall - 0.5)
+    # the barrel is a cylinder: lit along the top, falling into deep shadow, darkest just above the belly line, a little
+    # bounce light on the very bottom edge
+    for x in range(64):
+        col = np.nonzero(BARREL[:, x] & mask[:, x])[0]
+        if len(col) < 4:
+            continue
+        t = (np.arange(64) - col.min()) / max(col.max() - col.min(), 1)
+        cyl = np.where(t < 0.84, 1.06 - 1.30 * t, -0.03 + 0.9 * (t - 0.84))
+        sel = BARREL[:, x] & mask[:, x]
+        v[sel, x] = 0.62 * cyl[sel] + 0.38 * v[sel, x]
+    return v
 
 
 def hair_strokes(canvas, coat, v):
@@ -313,12 +372,16 @@ def assemble(parts=None, order=None):
                 nb = np.array([canvas[y + j, x + i, :3] for j in (-1, 0, 1) for i in (-1, 0, 1) if skin[y + j, x + i]])
                 canvas[y, x, :3] = nb[len(nb) // 2]
                 owner[y, x] = order.index("barrel")
-    marks = [(lean(57, 19), (16, 10, 7)), (lean(57, 20), (16, 10, 7)), (lean(58, 19), (252, 248, 236))]   # the eye
+    marks = [(lean(x, y), COAT[9]) for x, y in ((56, 18.5), (56, 20.5), (58, 20.5), (59, 19.5))]   # the eye socket
+    marks += [(lean(57, 19), (12, 7, 5)), (lean(57, 20), (12, 7, 5)), (lean(58, 19), (255, 252, 240))]  # eye, catch-light
+    marks += [(lean(x, y), COAT[10]) for x, y in ((55, 23), (56, 23), (55.5, 24), (54.5, 24))]   # the cheek hollow
+    marks += [(p, COAT[19]) for p in KNEES]                          # knees and hocks catching the light
     marks += [(lean(x, 18), COAT[4]) for x in (56, 57, 58)]         # the brow over the eye
     marks += [(lean(65.6, 30.6), (22, 13, 8)), (lean(64.8, 30.6), MUZ[5])]    # nostril
     marks += [(lean(x, 34.4), (70, 40, 20)) for x in (61, 62, 63)]  # mouth line
     marks += [(lean(x, 29), COAT[4]) for x in (55.5, 56.5, 57.5)]   # the cheek's lower edge
-    marks += [(lean(x, 17.6 + (x - 57) * 0.55), COAT[13]) for x in (58, 59, 60, 61, 62)]   # light down the face
+    marks += [(lean(x, 16.8 + (x - 57) * 0.62), COAT[19]) for x in (57, 58, 59, 60, 61, 62, 63)]   # forehead and nose bridge
+    marks += [(lean(x, 15.6), COAT[20]) for x in (55, 56)]          # the brightest light, on the forehead
     for (x, y), c in marks:
         if 0 <= x < 64 and 0 <= y < 64 and canvas[y, x, 3]:
             canvas[y, x, :3] = c
@@ -328,7 +391,7 @@ def assemble(parts=None, order=None):
         col = np.nonzero(owner[:, x] == bi)[0]
         if len(col) > 4 and col.min() < 40 and (col.min() == 0 or owner[col.min() - 1, x] < 0):   # the back's top only
             canvas[col[1], x, :3] = STRIPE[11]
-            canvas[col[2], x, :3] = COAT[13]
+            canvas[col[2], x, :3] = COAT[20]
     FINISHED.update(canvas=canvas.copy(), owner=owner.copy(), v=v, order=list(order))
     # the outline: on the silhouette, and where a front part meets a different part behind it (none inside the coat)
     out = canvas.copy()
@@ -345,6 +408,11 @@ def assemble(parts=None, order=None):
                     continue
                 if other < 0 or (other < o and not (me in SKIN and order[other] in SKIN)):
                     out[y, x, :3] = LINES.get(me, OUTLINE)
+                    break
+                # overlap inside the coat: where the near shoulder, haunch, neck or jaw lies over the part behind, a
+                # shadow edge on its lower and rear side (not a line all round)
+                if other < o and (me, order[other]) in SHADOW_EDGES and (dy, dx) in ((1, 0), (0, -1)):
+                    out[y, x, :3] = COAT[6]
                     break
     return out
 
