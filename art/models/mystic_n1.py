@@ -3,7 +3,7 @@
 Jay, 2026-12-08: the old addons "looks kinda dumb or silly. it should be a nice a style upgrade that people chase
 after or are excited about." Brief: docs/superpowers/specs/2026-12-08-class-addons-redesign.md; rules A10 to A13 in
 art/OUTFIT_RULES.md (worked example: vanguard_a1.py).
-  Addon:   a short shoulder cape of jade silk with a gilt edge and a row of hanging pearls, and over it a long
+  Addon:   a short shoulder cape of jade silk lying over the shoulder leaves, with a gilt edge and a row of hanging pearls, and over it a long
            ceremonial stole: two bands down the front to the knees and a broad panel down the back to the calves,
            each gilt-edged, crossed by gilt bars and ending in a gilt point with a pearl.
   Details: the gilt edge of the cape, the pearls on its rim, the two front bands and their ends, the back panel,
@@ -49,7 +49,7 @@ def build(model_cls, facing):
     m.tube("cape", "stole", points=RIM)
     m.tube("cape_edge", "gilt", points=RIM)
     for i in range(RIM):
-        m.ellipsoid(f"drop{i}", "pearl", radii=(0.016, 0.016, 0.020), segments=8, rings=6)
+        m.ellipsoid(f"drop{i}", "pearl", radii=(0.020, 0.020, 0.026), segments=8, rings=6)
     m.tube("panel", "stole", points=N_PTS)
     for k in ("l", "r"):
         m.tube(f"panel_edge_{k}", "gilt", points=N_PTS)
@@ -75,12 +75,12 @@ def pose(m, t):
     for i in range(RIM):
         ang = -2.45 + 4.90 * i / (RIM - 1)              # 0 = straight behind; open at the throat
         out = Vector((-math.cos(ang), math.sin(ang), 0))
-        c = Vector((-0.006, 0, 0.812)) + up
-        ring.append(c + Vector((out.x * 0.118, out.y * 0.190, 0)))
-        rim = c + Vector((out.x * 0.170, out.y * 0.248, -0.050))
+        c = Vector((-0.006, 0, 0.892)) + up            # high enough to lie over the base's shoulder leaves (the lead)
+        ring.append(c + Vector((out.x * 0.122, out.y * 0.196, 0)))
+        rim = c + Vector((out.x * 0.176, out.y * 0.256, -0.046))
         edge.append(rim)
         m.objects[f"drop{i}"].location = rim + Vector((out.x * 0.006, out.y * 0.006, -0.036 + (0.008 * sw if i % 2 else -0.008 * sw)))
-    m.set_tube("cape", [tuple(q) for q in ring], [0.040] + [0.058] * (RIM - 2) + [0.040])
+    m.set_tube("cape", [tuple(q) for q in ring], [0.042] + [0.064] * (RIM - 2) + [0.042])
     m.set_tube("cape_edge", [tuple(q) for q in edge], [0.011] * RIM)
     # the broad panel down the back, swinging from the top
     pts = []
