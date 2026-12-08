@@ -55,6 +55,30 @@ FLOWERS = [102, 6225, 6226, 6227, 6228, 6229, 6230, 3656]
 PEBBLES = [1780, 1781, 1782]
 THORNS = [3703, 3704, 3705, 3706]
 REEDS = [3688, 3690, 3685]
+# theme dressing (HL2 pass 2): picked from the client's own sprites; none of them decays or can be picked up
+HIVE_MOUNDS = [5750, 5751, 5752, 5753, 5754]                  # red earth heaps: the wasps' mounds (block)
+HIVE_PORES = [14064, 14171]                                   # dark holes in the ground round a mound (walk over)
+BLIGHT_TREES = [9584, 9588, 9589]                             # red, withered: the blight (block)
+DEAD_TREES = [3623, 3624, 3631, 3632, 3633, 3634, 7753, 8036]
+ROT_STUMPS = [25362, 25363, 25364, 25365]                     # stumps grown over with yellow rot (walk over)
+ROT_LOGS = [25366, 25367]                                     # (block)
+WEBS = [182, 183, 184, 185, 186, 187, 190, 191]               # webbing (block)
+COBWEBS = [2699, 2700, 2701]                                  # (walk over)
+BLIGHT_SPOTS = [15393, 15394, 15395, 15396, 15397]            # dark resin and blight on the ground (walk over)
+LICHEN = [4569, 4570, 4571, 4572, 4573, 4574, 4575]           # grey lichen on stony ground (walk over)
+MUD_MOUNDS = [17226, 17227]                                   # (block)
+BONE_HEAPS = [20179, 20180, 10434, 10435, 10436, 10437]       # a carcass picked clean (block)
+BONES_FLAT = [6407, 6408, 6409, 6410, 6411]                   # long bones lying flat (walk over)
+CAIRNS = [1822, 8503, 8504, 8505, 8506]                       # herders' cairns and big stone piles (block)
+WIND_STONES = [18621, 18622, 18624, 18625]                    # pale stones the wind has carved (block)
+TRACKS = [2753, 2754, 2755, 2756, 2757, 2758]                 # hoof and paw prints (walk over)
+DRY_TUFTS = [9820, 9821, 9822, 9823]                          # (walk over)
+GRASS_TUFTS = [6215, 6216, 6217, 6218]                        # (walk over)
+CRACKS = [6284, 6285, 6290, 6291, 6292, 6293, 6294, 6295, 6296, 6297, 6298]   # (walk over)
+TALL_GRASS = [3696, 9817]                                     # (block)
+NESTS = [12676, 12677, 22885]                                 # strider nests (block)
+BRANCHES = [3627, 3628, 3629, 3630]                           # fallen dead branches (block)
+CACTI = [3642, 3643, 3644, 3645, 3646]                        # (block)
 
 # solid masses: (ground under it, things on its rim, things inside it, edge kind) as in wilds.SOLID
 MASS = {
@@ -167,6 +191,8 @@ class Ground:
         self.feature = ""
         self._groups = 0
         self.problems = []
+        self.lanes = []              # (points, seed, sway) of every path: its 3-wide middle is never blocked
+        self.theme = {}              # the place's dressing (set by the plan; see _dress_theme)
         self.gate = self._gate()
         self.open |= self.gate
 
@@ -204,7 +230,9 @@ class Ground:
 
     def path(self, pts, width=3, sway=1.4):
         pts = [self.named[p] if isinstance(p, str) else p for p in pts]
-        cells = trail(pts, width, self.seed + len(self.open) % 97, sway)
+        seed = self.seed + len(self.open) % 97
+        cells = trail(pts, width, seed, sway)
+        self.lanes.append((pts, seed, sway))
         self.open |= cells
         return cells
 
@@ -245,6 +273,13 @@ class Ground:
             if t in self.forced or t in gate_zone or t in hill_zone:
                 return False
             lim = b0 + (b1 - b0) * noise(t[0], t[1], self.seed + 5, 5.0)
+            # pass 2: the wall is never a band of even thickness: thin in places (a fallen gap of boulders), broad
+            # shoulders in others
+            n2 = noise(t[0], t[1], self.seed + 9, 8.0)
+            if n2 < 0.2:
+                lim = 1.5                                    # a thin place: a fallen gap, boulders across it
+            elif n2 > 0.62:
+                lim += (n2 - 0.62) * 9                       # a broad shoulder of rock (or thicket)
             return dist.get(t, 99) > lim
         edge = [t for t in self.rect if (t[0] in (0, self.w - 1) or t[1] in (0, self.h - 1)) and far(t)]
         outside, todo = set(edge), list(edge)
@@ -280,8 +315,13 @@ class Ground:
                 break
             opn |= thin
             solid -= thin
-        self.opn = opn
         self.solid = solid
+        # pass 2: sight breaks (solid things standing in the open, never on a lane's middle or by a spot) and the
+        # ground's own mix of grounds under it
+        self.breaks = self._sight_breaks(opn)
+        opn -= set(self.breaks)
+        self.opn = opn
+        mix = self._ground_mix(opn | set(self.breaks))
         # ---- paint: outside (the land's own ground, dressed lightly), the masses, the open places
         W = self.W
         for t in self.rect:
@@ -292,11 +332,14 @@ class Ground:
         rect_w = {W(*t) for t in self.rect}
         for kind, cells in sorted(groups_of.items()):
             WI._mass(m, cells, rect_w, MASS[kind], self.rng)
-        for t in opn:
-            m.ground[(*W(*t), Z)] = m.pick(self.trail_key)
+        for t, key in mix.items():
+            m.ground[(*W(*t), Z)] = m.pick(key)
         for cells, key in self.patches:
             for t in cells & opn:
                 m.ground[(*W(*t), Z)] = key if isinstance(key, int) else m.pick(key)
+        self._dress_walls(solid)
+        for t, item in sorted(self.breaks.items()):
+            m.put(*W(*t), Z, item)
         # ---- the raised level (a mesa top), its ramps
         self.levels = {Z: {W(*t) for t in opn}}
         self.landings = []
@@ -317,6 +360,180 @@ class Ground:
                 m.clear_items(*p)
                 m.put(*p, item)
         return self
+
+    # -- pass 2: the dressing (the lead's look, 2026-12-07: "the insides are bare")
+    def _never_block(self):
+        """Open cells no sight break may stand on: each lane's 3-wide middle, 3 round every group and crowd spot, the
+        hub, the gate, the plan's own things, the way down, the mesa's ramps."""
+        keep = set()
+        for pts, seed, sway in self.lanes:
+            keep |= trail(pts, 3, seed, sway)
+        for (name, u, v, r, band, route, content) in self.clearings:
+            sp = []
+            if isinstance(content, list):
+                sp = (self.spots.get(name) or _ring_spots(u, v, r, len(content)))[:len(content)]
+            elif content in ("crowd", "hub"):
+                sp = [(u, v)]
+            for (a, b) in sp:
+                keep |= {(a + i, b + j) for i in range(-2, 3) for j in range(-2, 3)}
+        hx, hy = self.named["hub"]
+        keep |= {(hx + a, hy + b) for a in range(-5, 6) for b in range(-5, 6)}
+        keep |= {(u + a, v + b) for (u, v) in self.gate for a in range(-5, 6) for b in range(-5, 6)}
+        keep |= {(t[0] + a, t[1] + b) for t in self.keep for a in (-1, 0, 1) for b in (-1, 0, 1)}
+        keep |= {(u + a, v + b) for (u, v, _i, _z) in self.things for a in (-1, 0, 1) for b in (-1, 0, 1)}
+        if self.den:
+            su, sv = self.den["stairs"]
+            keep |= {(su + a, sv + b) for a in range(-3, 4) for b in range(-3, 4)}
+        if self.hill:
+            keep |= {(t[0] + a, t[1] + b) for t in self.hill["ways"] for a in range(-2, 3) for b in range(-2, 3)}
+        return keep
+
+    @staticmethod
+    def _reach(cells, start):
+        seen, todo = {start}, [start]
+        while todo:
+            x, y = todo.pop()
+            for a, b in D4:
+                q = (x + a, y + b)
+                if q in cells and q not in seen:
+                    seen.add(q)
+                    todo.append(q)
+        return seen
+
+    def _sight_breaks(self, opn):
+        """Small solid clumps (a mound, a thicket, a spur of rock, a carcass) standing in the open places and on the
+        broad lanes' sides: a lane is never one straight open corridor (FW2) and a flock is never in plain sight of the
+        next across open ground (FW1). Each stays clear of the lane's middle and of every spot, and is only kept if
+        everything open is still joined to the gate. Returns {cell: item}."""
+        kinds = self.theme.get("breaks")
+        if not kinds:
+            return {}
+        keep = self._never_block() | self.extra_keep
+        rng = random.Random(self.seed + 77)
+        gap = self.theme.get("break_gap", 5)
+        n = int(len(opn) * self.theme.get("break_rate", 1 / 100))
+        start = min(self.gate)
+        base = self._reach(opn, start)
+        cand = sorted(t for t in opn - keep if t in base)
+        rng.shuffle(cand)
+        placed, centres, around = {}, [], []
+        for t in cand:
+            if len(centres) >= n:
+                break
+            if any(max(abs(t[0] - c[0]), abs(t[1] - c[1])) < gap for c in centres):
+                continue
+            k = kinds[len(centres) % len(kinds)]
+            items, size = k[0], k[1]
+            cells = [t]
+            for _ in range(size - 1):
+                nb = sorted({(c[0] + a, c[1] + b) for c in cells for a, b in D4} & opn - keep - set(cells) - set(placed))
+                if nb:
+                    cells.append(rng.choice(nb))
+            rest = base - set(placed) - set(cells)
+            if len(self._reach(rest, start)) != len(rest):
+                continue
+            for c in cells:
+                placed[c] = rng.choice(items)
+            if len(k) > 2:
+                around.append((t, k[2]))
+            centres.append(t)
+        self.break_around = around
+        self.break_count = (len(centres), n)
+        return placed
+    extra_keep = set()
+    break_around = ()
+
+    def _ground_mix(self, opn):
+        """Two or three grounds over the trail ground (theme "mix": key, share, patch size, pull to the wall's foot):
+        each kind is laid as small rough-edged blobs (never squares) at scattered places until it covers its share;
+        grass spills its edges over the others (Map.edge_grounds)."""
+        kind = {t: self.trail_key for t in opn}
+        mix = self.theme.get("mix")
+        if not mix:
+            return kind
+        rng = random.Random(self.seed + 303)
+        dist = dist_map(self.rect - opn, self.rect)
+        cells = sorted(opn)
+        for k, (key, share, size, bias) in enumerate(mix):
+            want, got, tries = int(len(opn) * share), 0, 0
+            while got < want and tries < 4000:
+                tries += 1
+                u, v = rng.choice(cells)
+                if bias and dist.get((u, v), 9) > 2 and rng.random() < bias * 2:
+                    continue                                 # pulled to the wall's foot: most patches start there
+                rx, ry = size * rng.uniform(0.6, 1.4), size * rng.uniform(0.5, 1.1)
+                for t in blob(u + rng.random(), v + rng.random(), rx, ry, self.seed + 400 + tries, 0.4):
+                    if kind.get(t) == self.trail_key:
+                        kind[t] = key
+                        got += 1
+        seen = set()
+        for t in cells:                                      # specks under five tiles go back to the trail ground
+            if t in seen or kind[t] == self.trail_key:
+                continue
+            comp, todo = {t}, [t]
+            while todo:
+                x, y = todo.pop()
+                for a, b in D4:
+                    q = (x + a, y + b)
+                    if q in kind and q not in comp and kind[q] == kind[t]:
+                        comp.add(q)
+                        todo.append(q)
+            seen |= comp
+            if len(comp) < 5:
+                for q in comp:
+                    kind[q] = self.trail_key
+        return kind
+
+    def _dress_walls(self, solid):
+        """The walls are not all one stuff: at their foot the theme's own blocking things among the rocks (rim), and
+        on the broad rock tops a tree, a bush or a bone here and there (ledge)."""
+        m, W, rng = self.m, self.W, random.Random(self.seed + 91)
+        # where the wall thins to a line of loose boulders (a fallen gap), they lie on the ground round them, not on a
+        # strip of gravel
+        for t in sorted(solid):
+            p = (*W(*t), Z)
+            if m.ground.get(p) in mapgen_ids("gravel") and m.items.get(p) and                     not any(m.ground.get((p[0] + a, p[1] + b, Z)) == WI.MOUNTAIN for a, b in D8):
+                m.ground[p] = m.pick(self.trail_key)
+                if rng.random() < 0.6:
+                    m.clear_items(*p)
+                    m.put(*p, rng.choice(self.theme.get("gap", BIG_STONES + [1822, 3698, DEAD_TREE])))
+        rim = self.theme.get("rim")
+        if rim:
+            items, share = rim
+            for t in sorted(solid):
+                p = (*W(*t), Z)
+                if m.ground.get(p) == WI.MOUNTAIN or t in self.forced:
+                    continue
+                if not any((t[0] + a, t[1] + b) in self.opn for a, b in D4) or rng.random() > share:
+                    continue
+                m.clear_items(*p)
+                m.put(*p, rng.choice(items))
+        inner = self.theme.get("inner")
+        if inner:                                            # inside a thicket: a bigger tree, a bare patch, a stump
+            items, share = inner
+            for t in sorted(solid):
+                p = (*W(*t), Z)
+                if m.ground.get(p) == WI.MOUNTAIN or not m.items.get(p) or t in self.forced:
+                    continue
+                if not all((t[0] + a, t[1] + b) in solid for a, b in D8):
+                    continue
+                r = rng.random()
+                if r < share:
+                    m.clear_items(*p)
+                    m.put(*p, rng.choice(items))
+                elif r < share * 2.2:
+                    m.clear_items(*p)
+                    if r < share * 1.6:
+                        m.put(*p, rng.choice(GRASS_TUFTS + DRY_TUFTS + PEBBLES))
+        ledge = self.theme.get("ledge")
+        if ledge:
+            items, share = ledge
+            for t in sorted(solid):
+                p = (*W(*t), Z)
+                if m.ground.get(p) != WI.MOUNTAIN or m.items.get(p) or rng.random() > share:
+                    continue
+                if all((t[0] + a, t[1] + b) in solid for a, b in D8):
+                    m.put(*p, rng.choice(items))
 
     def place(self):
         """Groups, signs, the party cave and the named points (after build)."""
@@ -481,6 +698,22 @@ class Ground:
         walk = {"grass": FLOWERS + PEBBLES, "dried": PEBBLES + SKULLS[:1], "dirt": PEBBLES + WI.WALKOVER["dirt"],
                 "gravel": PEBBLES + [6475], "sand": PEBBLES + SKULLS[:2]}
         hub = {(self.named["hub"][0] + a, self.named["hub"][1] + b) for a in range(-3, 4) for b in range(-3, 4)}
+        if self.hill and self.theme.get("top"):           # the raised level's own things (the mesa top's camp)
+            solid_items, walk_items = self.theme["top"]
+            top = self.levels[6]
+            busy6 = {(p[0] + i, p[1] + j) for (a, b) in self.landings for p in (a, b) for i in range(-2, 3) for j in range(-2, 3)}
+            busy6 |= {(x + i, y + j) for (x, y, z) in m.points.values() if z == 6 for i in (-1, 0, 1) for j in (-1, 0, 1)}
+            busy6 |= {(x + k[1] + i, y + k[2] + j) for kids, (x, y, z), *_r in m.monsters if z == 6 and not isinstance(kids, str)
+                      for k in kids for i in (-1, 0, 1) for j in (-1, 0, 1)}
+            for (x, y) in sorted(top):
+                if (x, y) in busy6 or m.items.get((x, y, 6)):
+                    continue
+                r = rng.random()
+                if r < 0.035 and all((x + a, y + b) in top and (x + a, y + b) not in busy6 and not m.items.get((x + a, y + b, 6))
+                                     for a in range(-2, 3) for b in range(-2, 3)):
+                    m.put(x, y, 6, rng.choice(solid_items))
+                elif r < 0.16:
+                    m.put(x, y, 6, rng.choice(walk_items))
         # now and then a bush or a stone out in the open (only where 5 x 5 round it is open: it can never close a way)
         spr = getattr(self, "sprinkle", None) or {"grass": [3681, 3699, 1772], "dried": [1772, 1843, 3698],
                                                    "dirt": [1772, 1843, 1851]}.get(self.trail_key, [1772])
@@ -490,11 +723,23 @@ class Ground:
                 continue
             if all((t[0] + a, t[1] + b) in self.opn for a in range(-2, 3) for b in range(-2, 3)):
                 m.put(*p, Z, rng.choice(spr))
+        for (t, pool) in self.break_around:                # round a mound its pores, round a carcass its bones...
+            for (a, b) in rng.sample(D8, 3):
+                q = (t[0] + a, t[1] + b)
+                p = W(*q)
+                if q in self.opn and p not in busy and not m.items.get((*p, Z)):
+                    m.put(*p, Z, rng.choice(pool))
+        # the theme's walk-over things: each ground ground under them gets its own (theme "walk": {ground key: items})
+        own = self.theme.get("walk", {})
+        rate = self.theme.get("walk_rate", self.dress_rate)
         for t in sorted(self.opn):
             p = W(*t)
-            if p in busy or t in hub or t in self.gate or m.items.get((*p, Z)) or rng.random() > self.dress_rate:
+            if p in busy or t in hub or t in self.gate or m.items.get((*p, Z)) or rng.random() > rate:
                 continue
-            m.put(*p, Z, rng.choice(walk.get(self.trail_key, PEBBLES)))
+            g = m.ground.get((*p, Z))
+            key = next((k for k in own if k != "*" and g in mapgen_ids(k)), "*")
+            pool = own.get(key) or own.get("*") or walk.get(self.trail_key, PEBBLES)
+            m.put(*p, Z, rng.choice(pool))
         for t in sorted(self.outside):                       # the land inside the box: a little of everything
             p = W(*t)
             if m.items.get((*p, Z)):
@@ -554,12 +799,30 @@ class Ground:
         avoid = DG.keep_clear(m, z) | {(sx + a, sy + b) for a in (-2, -1, 0, 1, 2) for b in (-1, 0, 1, 2, 3)}
         avoid |= {W(*t) for t in d.get("entry", ())}
         w_, h_ = x1 - x0 + 1, y1 - y0 + 1
-        DG.scatter(m, x0, y0, w_, h_, z, d.get("solid", DG.STALAGMITES), len(cells) // 75, solid=True, avoid=avoid)
-        DG.scatter(m, x0, y0, w_, h_, z, d.get("loose", DG.BONES + DG.DEBRIS), len(cells) // 45, avoid=avoid)
+        # pass 2: the cave's own floor in patches (dirt and earth among the cave dirt) and its own things, more of them
+        free = sorted(c_ for c_ in cells - avoid if not m.items.get((*c_, z)))
+        rng = random.Random(self.seed + 500)
+        for k, (key, share) in enumerate(d.get("floors", [("dirt", 0.14)])):
+            got, tries = 0, 0
+            while got < len(free) * share and tries < 2000:
+                tries += 1
+                u, v = rng.choice(free)
+                for t in blob(u + rng.random(), v + rng.random(), rng.uniform(1.2, 2.6), rng.uniform(1.0, 2.0), self.seed + 600 + tries, 0.4):
+                    if t in cells and t not in avoid and not m.items.get((*t, z)) and m.ground.get((*t, z)) in DG.DIRT_FLOOR:
+                        m.ground[(*t, z)] = m.pick(key)
+                        got += 1
+        DG.scatter(m, x0, y0, w_, h_, z, d.get("solid", DG.STALAGMITES), len(cells) // 50, solid=True, avoid=avoid)
+        DG.scatter(m, x0, y0, w_, h_, z, d.get("loose", DG.BONES + DG.DEBRIS), len(cells) // 18, avoid=avoid)
         DG.hang_cave(m, x0, y0, w_, h_, z, spacing=6)
         if not hasattr(m, "caves"):
             m.caves = []
         m.caves.append(dict(id=gid, landing=(sx, sy + 1, z), groups=groups, box=(x0, y0, w_, h_)))
+
+
+def mapgen_ids(key):
+    from mapgen import ID
+    v = ID[key]
+    return set(v) if isinstance(v, list) else {v}
 
 
 def _ring_spots(u, v, r, n):
@@ -734,7 +997,11 @@ def gully(g):
     g.routes["nw"] = "high west bay"
     g.thing(27, 7, DEAD_TREE)
     for k, (u, v) in enumerate(((25, 6), (29, 6), (24, 8), (30, 8), (26, 9))):   # the hive mounds round the tree
-        g.thing(u, v, THORNS[k % len(THORNS)])
+        g.thing(u, v, HIVE_MOUNDS[k % len(HIVE_MOUNDS)])
+    for k, (u, v) in enumerate(((26, 6), (28, 6), (28, 8))):                     # webbing strung between them
+        g.thing(u, v, WEBS[k])
+    for k, (u, v) in enumerate(((23, 7), (31, 7), (25, 10), (29, 10), (22, 9), (32, 9), (27, 11))):
+        g.thing(u, v, (HIVE_PORES + BLIGHT_SPOTS)[k % 4])
     g.crowd("west crowd", 6, 28, "sw", to="west bay")
     g.crowd("east crowd", 45, 28, "se", to="east bay")
     g.crowd("north-west crowd", 8, 5, "nw", to="high west bay")
@@ -769,7 +1036,8 @@ def gully(g):
     cave = _joined(cave, stairs)
     far = sorted((p for p in cells_at if p in cave), key=lambda p: -((p[0] - 27) ** 2 + (p[1] - 14) ** 2))
     pick = [p for p in far if abs(p[0] - 27) + abs(p[1] - 14) > 9][:8]
-    g.den = dict(stairs=stairs, cells=cave, groups=pick, entry=entry, solid=DG.STALAGMITES, loose=DG.BONES + DG.COBWEBS)
+    g.den = dict(stairs=stairs, cells=cave, groups=pick, entry=entry, solid=DG.STALAGMITES + HIVE_MOUNDS + MUD_MOUNDS + WEBS,
+                 loose=DG.BONES + COBWEBS + HIVE_PORES * 2 + BLIGHT_SPOTS * 2, floors=[("dirt", 0.16)])
     g.clear("way down", 27, 14, 1.5, rough=0.1, band="nest", groups="rest")
     g.path([(27, 12), (27, 15)], 3, sway=0)
     g.patch(head, "dirt")
@@ -827,7 +1095,8 @@ def ridge(g):
     cave |= entry | trail([(39, 19), (39, 22)], 3, 4, sway=0)
     cave = {t for t in cave if 2 <= t[0] <= g.w - 3 and 2 <= t[1] <= g.h - 3}
     cave = _joined(cave, stairs)
-    g.den = dict(stairs=stairs, cells=cave, groups=chambers, entry=entry)
+    g.den = dict(stairs=stairs, cells=cave, groups=chambers, entry=entry, solid=DG.STALAGMITES + BONE_HEAPS + [1822],
+                 loose=DG.BONES + SKULLS + BONES_FLAT + LICHEN, floors=[("dirt", 0.14)])
     g.feature_hint = "The Horned Saddle is at the far east end; the way down to Hornpath Hollow is in the middle saddle."
     g.outside_things = [3615, 3617, 3619, 3681, 3699]
     g.sprinkle = [3681, 3699, 1772, 3615]
@@ -893,7 +1162,8 @@ def steppe(g):
     cave |= trail([(31, 22), near], 3, 6, sway=0.4)
     cave = {t for t in cave if 2 <= t[0] <= g.w - 3 and 2 <= t[1] <= g.h - 3}
     cave = _joined(cave, stairs)
-    g.den = dict(stairs=stairs, cells=cave, groups=wells, entry=entry, loose=DG.BONES + DG.DEBRIS + PEBBLES)
+    g.den = dict(stairs=stairs, cells=cave, groups=wells, entry=entry, solid=DG.STALAGMITES + WIND_STONES + BRANCHES,
+                 loose=DG.BONES + DG.DEBRIS + PEBBLES + CRACKS * 2, floors=[("sand", 0.12), ("dirt", 0.08)])
     g.clear("the great well", 31, 18, 1.2, rough=0.05, band="middle", groups="rest", shape=disc(31, 18, 1.5))
     g.patch(blob(30, 20, 7, 3, 71, 0.5) | blob(14, 9, 6, 2, 72, 0.5) | blob(42, 31, 7, 2, 73, 0.5), "dried")
     g.feature_hint = "The Dry Wells are in the middle lane; the great well between the four stones is the way down."
@@ -939,7 +1209,8 @@ def mesa(g):
         g.mass(blob(u, v, rx, ry, 100 + k, 0.2) - ways, "bones")
     for (u, v) in ((8, 26), (11, 18), (40, 18), (44, 29), (22, 6), (30, 36), (20, 37), (14, 9), (37, 9)):
         g.thing(u, v, SKULLS[(u + v) % len(SKULLS)])
-    for (u, v, it) in ((24, 18, TENTS[0]), (28, 18, TENTS[1]), (20, 23, TENTS[2]), (26, 21, CAMPFIRE), (31, 24, BONE_TOTEM)):
+    for (u, v, it) in ((24, 18, TENTS[0]), (28, 18, TENTS[1]), (20, 23, TENTS[2]), (26, 21, CAMPFIRE), (31, 24, BONE_TOTEM),
+                       (23, 21, STRAW), (29, 23, STRAW), (27, 23, SKULLS[1]), (25, 19, BENCH)):
         g.thing(u, v, it, z=6)
     g.feature_hint = "Scarback's Lookout is on the mesa top: ramps up from the south and north flats."
     g.outside_things = [1772, 1843, 6415, 3681]
@@ -1007,10 +1278,76 @@ def canyon(g):
     cave = {t for t in cave if 2 <= t[0] <= g.w - 3 and 2 <= t[1] <= g.h - 3}
     cave = _joined(cave, stairs)
     g.den = dict(stairs=stairs, cells=cave, groups=[(18, 10), (30, 20), (42, 11), (53, 20), (18, 30), (42, 30), (53, 10), (53, 30)],
-                 entry=entry, solid=DG.STALAGMITES + DG.RUBBLE)
+                 entry=entry, solid=DG.STALAGMITES + DG.RUBBLE + BIG_STONES + BONE_HEAPS, loose=TRACKS * 2 + DG.BONES + DG.DEBRIS,
+                 floors=[("dirt", 0.15)])
     g.clear("the way down", 7, 21, 1.3, rough=0.05, band="nest", groups="rest", shape=set())
     g.feature_hint = "The Stampede Ribs lie across the north channel; the way down to the Stampede Deeps is in the west bowl."
     g.outside_things = [1772, 1843, 1851, 6415]
+
+
+BUSHES = [3681, 3699, 3700]
+OAKS = [3615, 3617, 3619]
+FIRS = [3614, 7024]
+BOULDERS = [1772, 1843, 1851]
+BIG_STONES = [8503, 8504, 8505, 8506]
+# each place's dressing (pass 2): mix = grounds in patches over the trail ground (key, share, patch size, pull to the
+# wall's foot); walk = walk-over things by the ground under them; breaks = (blocking things, tiles, things round it);
+# rim = blocking things at the wall's foot (share); ledge = things on the broad rock tops (share)
+THEMES = {
+    "f2_downs": dict(   # sheep country: worn bare patches where the herds stand, hoof prints, cairns, lone oaks
+        mix=[("dirt", 0.24, 2.0, 0.0)],
+        walk={"grass": FLOWERS * 2 + GRASS_TUFTS + TRACKS, "dirt": TRACKS * 2 + PEBBLES + FLOWERS, "*": PEBBLES},
+        walk_rate=0.15,
+        breaks=[(CAIRNS[:1] + BIG_STONES, 1, GRASS_TUFTS), (OAKS, 1, FLOWERS), (BUSHES, 2), (BUSHES + [3615], 3, TRACKS)],
+        break_rate=1 / 22, break_gap=3, rim=(BUSHES + OAKS, 0.25), inner=(OAKS + [3696], 0.08)),
+    "f2_flats": dict(   # strider country: dust scrapes, nests in the tall grass, carcasses, cracked earth
+        mix=[("grass", 0.26, 1.9, 0.15)],
+        walk={"dried": DRY_TUFTS * 2 + CRACKS + TRACKS, "dirt": TRACKS + CRACKS + PEBBLES, "grass": DRY_TUFTS + GRASS_TUFTS},
+        walk_rate=0.12,
+        breaks=[(NESTS, 1, DRY_TUFTS), (TALL_GRASS, 2), (BONE_HEAPS, 1, BONES_FLAT + DG.BONES), (THORNS + [3698], 2)],
+        break_rate=1 / 25, break_gap=3, rim=([9817, 3698, DEAD_TREE] + THORNS, 0.3), inner=([9817, DEAD_TREE, 3696] + NESTS, 0.08)),
+    "f2_crags": dict(   # cat country: scree at the cliff foot, lichen, firs on the ledges, the cats' kills
+        mix=[("grass", 0.28, 1.9, 0.15)],
+        walk={"dirt": PEBBLES + LICHEN + TRACKS, "gravel": LICHEN * 2 + PEBBLES, "grass": GRASS_TUFTS + FLOWERS},
+        walk_rate=0.105,
+        breaks=[(BOULDERS, 2), (BIG_STONES, 1), (FIRS, 1), (BONE_HEAPS, 1, DG.BONES + BONES_FLAT)], break_rate=1 / 60,
+        rim=(FIRS + BUSHES + BIG_STONES, 0.22), ledge=(FIRS + BUSHES + [1822], 0.09)),
+    "f2_gully": dict(   # the blight: hive mounds and their pores, withered red trees, rot, webbing, resin on the ground
+        mix=[("grass", 0.24, 1.9, 0.15)],
+        walk={"dirt": BLIGHT_SPOTS + COBWEBS + HIVE_PORES + ROT_STUMPS + DG.BONES[:3], "grass": BLIGHT_SPOTS + ROT_STUMPS + COBWEBS},
+        walk_rate=0.135,
+        breaks=[(HIVE_MOUNDS, 1, HIVE_PORES + BLIGHT_SPOTS), (BLIGHT_TREES, 1, BLIGHT_SPOTS + ROT_STUMPS),
+                (DEAD_TREES, 1, COBWEBS), (MUD_MOUNDS, 2, BLIGHT_SPOTS), (ROT_LOGS, 1, ROT_STUMPS)],
+        break_rate=1 / 22, break_gap=3, gap=HIVE_MOUNDS + BLIGHT_TREES + MUD_MOUNDS + [1822], rim=(WEBS + BLIGHT_TREES + HIVE_MOUNDS, 0.35), ledge=(BLIGHT_TREES + DEAD_TREES + HIVE_MOUNDS, 0.1)),
+    "f2_ridge": dict(   # the herd's ridge: hoof-worn paths, scree under the spine, cairns, horned skulls
+        mix=[("dirt", 0.18, 2.0, 0.0), ("dried", 0.1, 1.9, 0.4)],
+        walk={"grass": GRASS_TUFTS + FLOWERS + TRACKS + SKULLS + BONES_FLAT, "dirt": TRACKS * 2 + PEBBLES + SKULLS, "dried": DRY_TUFTS + SKULLS},
+        walk_rate=0.15,
+        breaks=[(CAIRNS, 1, GRASS_TUFTS), (FIRS + OAKS, 1), (BONE_HEAPS, 1, BONES_FLAT + SKULLS), (BUSHES, 2)], break_rate=1 / 25,
+        break_gap=3, inner=(FIRS + [3696, 1822], 0.08),
+        ledge=(FIRS + BUSHES + [1822], 0.09)),
+    "f2_steppe": dict(  # the windy steppe: dry grass, cracked earth, tall grass and thorn, the herders' old cairns
+        mix=[("dried", 0.24, 2.0, 0.0), ("dirt", 0.07, 2.0, 0.3)],
+        walk={"grass": GRASS_TUFTS + DRY_TUFTS * 2 + TRACKS, "dried": DRY_TUFTS * 2 + CRACKS + TRACKS, "dirt": TRACKS + PEBBLES},
+        walk_rate=0.12,
+        breaks=[(TALL_GRASS, 2, DRY_TUFTS), (CAIRNS, 1, GRASS_TUFTS), ([3698] + THORNS, 2), (BUSHES + [3696], 3), (BONE_HEAPS, 1, BONES_FLAT)],
+        break_rate=1 / 22, break_gap=3, rim=(TALL_GRASS + [3698], 0.3), inner=(TALL_GRASS + [DEAD_TREE, 1822], 0.1)),
+    "f2_mesa": dict(    # the bone fields: wind-carved stones, cacti, cracked pale ground, bones everywhere
+        mix=[("grass", 0.28, 1.9, 0.15)],
+        walk={"dried": CRACKS * 2 + DRY_TUFTS + BONES_FLAT, "dirt": CRACKS + PEBBLES + BONES_FLAT, "grass": DRY_TUFTS},
+        walk_rate=0.12,
+        breaks=[(WIND_STONES, 1, CRACKS), (BONE_HEAPS, 1, BONES_FLAT + DG.BONES), (CACTI, 1), ([9817], 1), (BONES_BIG, 1, SKULLS)],
+        break_rate=1 / 25, break_gap=3, gap=WIND_STONES + BONES_BIG + [9817],
+        top=(WIND_STONES + BONE_HEAPS + BONES_BIG + [9817], CRACKS * 2 + BONES_FLAT + SKULLS + DRY_TUFTS + DG.BONES[:3]),
+        rim=(WIND_STONES + [9817], 0.3), ledge=(WIND_STONES + CACTI, 0.08)),
+    "f2_canyon": dict(  # the stampede's canyon: hoof prints everywhere, fallen boulders, carcasses, dead trees
+        mix=[("grass", 0.28, 1.9, 0.15)],
+        walk={"dried": TRACKS * 3 + CRACKS + BONES_FLAT, "dirt": TRACKS * 2 + PEBBLES, "gravel": LICHEN + PEBBLES},
+        walk_rate=0.12,
+        breaks=[(BIG_STONES, 1), (BOULDERS, 2), (BONE_HEAPS, 1, BONES_FLAT + DG.BONES), (DEAD_TREES, 1, BRANCHES[:0] + PEBBLES)],
+        break_rate=1 / 25, break_gap=3, gap=BIG_STONES + DEAD_TREES + BONE_HEAPS, rim=(BIG_STONES + DEAD_TREES, 0.22),
+        ledge=(FIRS + DEAD_TREES[:3] + [1822], 0.08)),
+}
 
 
 PLANS = {
@@ -1034,6 +1371,7 @@ def build(ctx):
     for c in P.CAMPS:
         plan, edge, inner, trail_key, band = PLANS[c["id"]]
         g = Ground(ctx, c, edge, inner, trail_key, band)
+        g.theme = dict(THEMES.get(c["id"], {}))
         plan(g)
         g.build()
         made.append(g)
