@@ -1,0 +1,14 @@
+{
+  "id": "fell-pony-drawn-frame-depth",
+  "title": "Fell Pony, hand-drawn frame with depth (one standing view, round 4)",
+  "kind": "art",
+  "date": "2026-12-08",
+  "status": "open",
+  "ask": "Does it have the depth you were missing? If yes, the walk and the other views get drawn.",
+  "recommend": "Close. It now has a lit back, a dark underside, sturdy legs with feathered hooves and a face in the coat's colour. I would still untangle the two hind legs, which cross and are hard to read, and make the shoulder and haunch stand out more from the body.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/hl10/fell_pony_drawn_standing_E_r4.png"
+  ]
+}
