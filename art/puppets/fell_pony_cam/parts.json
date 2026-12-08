@@ -24,32 +24,32 @@
   "near_ear"
  ],
  "parts": {
-  "far_hind_lower": {
-   "file": "parts/far_hind_lower.png",
-   "at": [
-    29,
-    49
-   ],
-   "pivot": [
-    29,
-    49
-   ]
-  },
   "far_fore_upper": {
    "file": "parts/far_fore_upper.png",
    "at": [
     47,
-    39
+    33
    ],
    "pivot": [
-    50,
-    39
+    52,
+    33
    ]
   },
   "far_fore_lower": {
    "file": "parts/far_fore_lower.png",
    "at": [
-    30,
+    48,
+    37
+   ],
+   "pivot": [
+    53,
+    37
+   ]
+  },
+  "far_fore_hoof": {
+   "file": "parts/far_fore_hoof.png",
+   "at": [
+    32,
     45
    ],
    "pivot": [
@@ -57,147 +57,136 @@
     45
    ]
   },
-  "far_fore_hoof": {
-   "file": "parts/far_fore_hoof.png",
+  "far_ear": {
+   "file": "parts/far_ear.png",
    "at": [
-    30,
-    48
+    44,
+    23
    ],
    "pivot": [
-    41,
-    48
+    44,
+    23
    ]
   },
   "tail": {
    "file": "parts/tail.png",
    "at": [
-    13,
-    35
+    12,
+    34
    ],
    "pivot": [
-    20,
-    35
+    22,
+    34
    ]
   },
   "barrel": {
    "file": "parts/barrel.png",
    "at": [
-    18,
-    33
+    16,
+    32
    ],
    "pivot": [
-    33,
-    33
+    32,
+    32
    ]
   },
   "near_hind_upper": {
    "file": "parts/near_hind_upper.png",
    "at": [
-    18,
+    17,
     46
    ],
    "pivot": [
-    24,
+    23,
     46
    ]
   },
   "near_hind_lower": {
    "file": "parts/near_hind_lower.png",
    "at": [
-    20,
-    56
+    18,
+    51
    ],
    "pivot": [
-    25,
-    56
-   ]
-  },
-  "near_hind_hoof": {
-   "file": "parts/near_hind_hoof.png",
-   "at": [
-    28,
-    58
-   ],
-   "pivot": [
-    29,
-    58
+    23,
+    51
    ]
   },
   "near_fore_upper": {
    "file": "parts/near_fore_upper.png",
    "at": [
-    39,
-    46
+    41,
+    36
    ],
    "pivot": [
-    46,
-    46
+    49,
+    36
    ]
   },
   "near_fore_lower": {
    "file": "parts/near_fore_lower.png",
    "at": [
-    47,
+    28,
     54
    ],
    "pivot": [
-    51,
+    43,
     54
    ]
   },
   "near_fore_hoof": {
    "file": "parts/near_fore_hoof.png",
    "at": [
-    30,
+    32,
     58
    ],
    "pivot": [
-    43,
+    45,
     58
    ]
   },
   "neck": {
    "file": "parts/neck.png",
    "at": [
-    35,
-    31
-   ],
-   "pivot": [
-    41,
-    31
-   ]
-  },
-  "mane": {
-   "file": "parts/mane.png",
-   "at": [
-    28,
-    22
-   ],
-   "pivot": [
     36,
-    22
-   ]
-  },
-  "head": {
-   "file": "parts/head.png",
-   "at": [
-    39,
-    22
-   ],
-   "pivot": [
-    50,
-    22
-   ]
-  },
-  "near_ear": {
-   "file": "parts/near_ear.png",
-   "at": [
-    41,
     27
    ],
    "pivot": [
     42,
     27
+   ]
+  },
+  "mane": {
+   "file": "parts/mane.png",
+   "at": [
+    31,
+    18
+   ],
+   "pivot": [
+    39,
+    18
+   ]
+  },
+  "head": {
+   "file": "parts/head.png",
+   "at": [
+    42,
+    19
+   ],
+   "pivot": [
+    51,
+    19
+   ]
+  },
+  "near_ear": {
+   "file": "parts/near_ear.png",
+   "at": [
+    43,
+    18
+   ],
+   "pivot": [
+    43,
+    18
    ]
   }
  }

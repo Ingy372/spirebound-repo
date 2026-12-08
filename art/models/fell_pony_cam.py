@@ -11,15 +11,45 @@ from __future__ import annotations
 
 import fell_pony as _base
 
+# Round 2 of the underlay (the lead: pose it until its silhouette lies over Horse 435's): the forehand stands tall,
+# neck arched up and forward with the head high and the nose tucked; a deep chest; a high round croup; a full tail
+# to the hocks; longer legs; the near foreleg lifted; about a fifth taller overall.
 _base.SPEC.update(
-    head_r=(0.108, 0.078, 0.094), snout_r=(0.074, 0.066),          # a bigger head and face
+    head=(0.300, 0.548), head_r=(0.108, 0.078, 0.094),             # high, over the chest
+    snout_tip=(0.402, 0.452), snout_r=(0.074, 0.066),              # the nose tucked down
+    chest=(0.092, 0.290), chest_r=(0.116, 0.096, 0.122),           # a deep chest, a heavy forehand
+    hip=(-0.104, 0.278), hip_r=(0.110, 0.096, 0.104),              # a high, round croup
+    front_x=0.148, leg_top_z=0.214, upper=0.120, lower=0.112,                     # longer legs
     leg_r=0.044, paw_r=(0.040, 0.034, 0.022),                       # sturdy legs and big hooves
-    tail_len=0.300, tail_r=(0.050, 0.064), tail_raise=0.24,         # a full tail to the ground
+    tail_len=0.330, tail_r=(0.052, 0.066), tail_raise=0.14, tail_curl=0.05,   # a full tail hanging to the hocks
 )
 _base.PIXEL_RULES["texture"] = {}                                   # no grain in the light: the hand draws the hair
 
 from fell_pony import *  # noqa: F401,F403,E402
-from fell_pony import build, pose, assign_depth_parts  # noqa: F401,E402
+from fell_pony import build, assign_depth_parts  # noqa: F401,E402
+import quadruped as Q  # noqa: E402
+from mathutils import Vector  # noqa: E402
+
+SIZE = 2.42                                                         # about a fifth taller: Horse 435 is 51x49
+
+
+def pose(m, t):
+    _base.pose(m, t)
+    if t is not None:
+        return
+    # standing: the near foreleg lifted and forward, the knee bent (Horse 435 stands with one foreleg raised)
+    s = _base.SPEC
+    chest = m.objects["chest"].location
+    leg = "fr"
+    top = Vector((s["front_x"] + (chest.x - s["chest"][0]), s["front_y"], s["leg_top_z"] + (chest.z - s["chest"][1])))
+    # the knee comes up and forward, the cannon hangs down under it (not a kick)
+    foot = Vector((s["front_x"] + 0.040, s["front_feet_y"], s["paw_r"][2] + 0.075))
+    Q._leg(m, s, leg, top, foot, True)
+    # the far hind stands a step forward of the near one, so both hind legs show
+    hip = m.objects["hip"].location
+    top = Vector((s["hind_x"] + (hip.x - s["hip"][0]), -s["hind_y"], s["leg_top_z"] + (hip.z - s["hip"][1])))
+    foot = Vector((s["hind_x"] + 0.050, -s["hind_feet_y"], s["paw_r"][2]))
+    Q._leg(m, s, "hl", top, foot, False)
 
 NAME = "fell_pony_cam"
 PALETTE = "fell_pony"

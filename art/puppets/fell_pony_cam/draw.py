@@ -47,9 +47,9 @@ def wide(colours, n=21, dark=None, light=None):
     return out
 
 
-COAT = wide(RAMPS["body"], dark=(16, 9, 4), light=(255, 246, 216))
-COAT_FAR = [COAT[0]] * 8 + COAT[:-8]
-HAIR = wide(RAMPS["mane"], n=15, dark=(5, 4, 3), light=(112, 98, 80))
+COAT = wide(RAMPS["body"], n=32, dark=(16, 9, 4), light=(255, 246, 216))    # long ramps: as many tones as the forms need
+COAT_FAR = [COAT[0]] * 12 + COAT[:-12]
+HAIR = wide(RAMPS["mane"], n=24, dark=(5, 4, 3), light=(112, 98, 80))
 HAIR_PALE = (196, 178, 142)
 SOCK = wide(RAMPS["sock_near"], n=15)
 SOCK_FAR = [SOCK[0]] * 4 + SOCK[:-4]
@@ -80,7 +80,13 @@ def footprints():
                for oy in range(part.shape[0] - 63) for ox in range(part.shape[1] - 63))
     _, ox, oy = best
     sl = (slice(oy, oy + 64), slice(ox, ox + 64))
-    return c.parts, part[sl], val[sl], dep[sl]
+    # placed where Tibia places its horse: the standing silhouette lies best over Horse 435's 3 px right, 2 px down
+    # (the render's window is set over the whole walk); the puppet rig sets its own root later
+    sh = lambda a: np.roll(np.roll(a, SHIFT[1], 0), SHIFT[0], 1)
+    return c.parts, sh(part[sl]), sh(val[sl]), sh(dep[sl])
+
+
+SHIFT = (3, 2)
 
 
 NAMES, PART, VAL, DEP = footprints()
@@ -163,7 +169,7 @@ def build():
             if nm in SKIN:
                 c = key(v[y, x])
             elif nm in ("mane", "tail"):
-                c = HAIR[int(np.clip(round(v[y, x] * 10), 1, 12))]
+                c = HAIR[int(np.clip(round(v[y, x] * 16), 1, 19))]
             elif nm.endswith("_lower"):
                 c = key(v[y, x] * 0.9 + 0.1, SOCK_FAR if far else SOCK)
             elif nm.endswith("_hoof"):
@@ -210,7 +216,7 @@ def build():
     for y in range(tys.min(), tys.max() + 1) if len(tys) else []:
         row = np.sort(txs[tys == y])
         if len(row) >= 2:
-            tl[y, row[0] + (1 if len(row) > 2 else 0), :3] = HAIR_PALE if (y // 3) % 2 == 0 else HAIR[11]
+            tl[y, row[0] + (1 if len(row) > 2 else 0), :3] = HAIR_PALE if (y // 3) % 2 == 0 else HAIR[18]
     # hair strokes in the coat: short runs along the form, darker in the light, lighter in shadow
     r = np.random.default_rng(11)
     inner = ndimage.binary_erosion(coat, iterations=2)
