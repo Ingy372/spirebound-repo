@@ -187,3 +187,14 @@ feet 0.26-0.36 and front 0.77-0.91 of the width; DIAGONAL_VIEWS).
   needs `--mount-shift -5 -5` (equal in x and y, so the same shift is right facing every way); set it as the look's
   displacement when it is installed, never by moving the sprite.
 
+**6. Drawn creatures: the model gives the camera, the hand gives the finish (the lead and Jay, 2026-12-08).** Five
+hand-drawn rounds of the Fell Pony were side profiles (later with a slant added) and Jay said "the camera angle is wrong
+... its still off". Tibia's east view looks down on the animal from above and in front of its near side: the back and
+croup are a broad surface, the body is foreshortened (about as tall as it is wide), the far legs stand up and left by
+the body's width, the rump sits higher than the chest. A drawn part never starts from a side profile. Its footprint
+(shape, position, overlap) comes from a model render in that pose, cut from the renderer's part-ID pass
+(`art/puppets/fell_pony_cam/draw.py` shows how), and the finished pixel art is drawn onto it. Lumpy joins are corrected
+by hand, keeping where they sit and how they turn. Check with `construct.py compare` that the outline box, width to
+height, mass stacking and foot positions show no departure from the Tibia look-alike. The underlay model must already
+carry the right silhouette in that camera (its neck, head and body size): the finish cannot fix the form.
+

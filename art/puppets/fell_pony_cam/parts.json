@@ -1,0 +1,204 @@
+{
+ "view": "E",
+ "cell": 64,
+ "camera": "art/models/fell_pony_cam.py render (part-ID pass), E_0",
+ "order": [
+  "far_hind_upper",
+  "far_hind_lower",
+  "far_hind_hoof",
+  "far_fore_upper",
+  "far_fore_lower",
+  "far_fore_hoof",
+  "far_ear",
+  "tail",
+  "barrel",
+  "near_hind_upper",
+  "near_hind_lower",
+  "near_hind_hoof",
+  "near_fore_upper",
+  "near_fore_lower",
+  "near_fore_hoof",
+  "neck",
+  "mane",
+  "head",
+  "near_ear"
+ ],
+ "parts": {
+  "far_hind_lower": {
+   "file": "parts/far_hind_lower.png",
+   "at": [
+    29,
+    49
+   ],
+   "pivot": [
+    29,
+    49
+   ]
+  },
+  "far_fore_upper": {
+   "file": "parts/far_fore_upper.png",
+   "at": [
+    47,
+    39
+   ],
+   "pivot": [
+    50,
+    39
+   ]
+  },
+  "far_fore_lower": {
+   "file": "parts/far_fore_lower.png",
+   "at": [
+    30,
+    45
+   ],
+   "pivot": [
+    42,
+    45
+   ]
+  },
+  "far_fore_hoof": {
+   "file": "parts/far_fore_hoof.png",
+   "at": [
+    30,
+    48
+   ],
+   "pivot": [
+    41,
+    48
+   ]
+  },
+  "tail": {
+   "file": "parts/tail.png",
+   "at": [
+    13,
+    35
+   ],
+   "pivot": [
+    20,
+    35
+   ]
+  },
+  "barrel": {
+   "file": "parts/barrel.png",
+   "at": [
+    18,
+    33
+   ],
+   "pivot": [
+    33,
+    33
+   ]
+  },
+  "near_hind_upper": {
+   "file": "parts/near_hind_upper.png",
+   "at": [
+    18,
+    46
+   ],
+   "pivot": [
+    24,
+    46
+   ]
+  },
+  "near_hind_lower": {
+   "file": "parts/near_hind_lower.png",
+   "at": [
+    20,
+    56
+   ],
+   "pivot": [
+    25,
+    56
+   ]
+  },
+  "near_hind_hoof": {
+   "file": "parts/near_hind_hoof.png",
+   "at": [
+    28,
+    58
+   ],
+   "pivot": [
+    29,
+    58
+   ]
+  },
+  "near_fore_upper": {
+   "file": "parts/near_fore_upper.png",
+   "at": [
+    39,
+    46
+   ],
+   "pivot": [
+    46,
+    46
+   ]
+  },
+  "near_fore_lower": {
+   "file": "parts/near_fore_lower.png",
+   "at": [
+    47,
+    54
+   ],
+   "pivot": [
+    51,
+    54
+   ]
+  },
+  "near_fore_hoof": {
+   "file": "parts/near_fore_hoof.png",
+   "at": [
+    30,
+    58
+   ],
+   "pivot": [
+    43,
+    58
+   ]
+  },
+  "neck": {
+   "file": "parts/neck.png",
+   "at": [
+    35,
+    31
+   ],
+   "pivot": [
+    41,
+    31
+   ]
+  },
+  "mane": {
+   "file": "parts/mane.png",
+   "at": [
+    28,
+    22
+   ],
+   "pivot": [
+    36,
+    22
+   ]
+  },
+  "head": {
+   "file": "parts/head.png",
+   "at": [
+    39,
+    22
+   ],
+   "pivot": [
+    50,
+    22
+   ]
+  },
+  "near_ear": {
+   "file": "parts/near_ear.png",
+   "at": [
+    41,
+    27
+   ],
+   "pivot": [
+    42,
+    27
+   ]
+  }
+ }
+}
