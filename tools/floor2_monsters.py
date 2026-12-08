@@ -30,7 +30,9 @@ FLOOR = 2
 # 140,000 is about three and a half minutes, longer while its herd shields it. Experience as the Axe-Lord's (8,000 for
 # 60,000 health) at the same rate.
 BOSSES = {
+    # own look 2354 (art/models/horn_brute.py; Jay approved round 4, 2026-12-08) and a bull's corpse, as the Herd Bull's
     "Horn Brute": dict(hp=36000, xp=5000, speed=130, armor=30, defense=30, melee=-230, summons=[],
+                       look=(2354, 0, 0, 0, 0, 0), corpse=17422,
                        voices=["HRRRAAAWNK!", "The Horn Brute paws the dirt."],
                        events=["SpireF2BossHurt", "SpireF2BossDeath"]),
     "Crowned Aurochs": dict(hp=140000, xp=18500, speed=120, armor=40, defense=40, melee=-290, summons=[],
@@ -248,7 +250,7 @@ def apply(monsters):
         m["attacks"] = [("melee", 0, b["melee"])]          # everything else is the hand-made fight
         # first, so the herd is cleared before the shared death handler forgets the fight
         m["events"] = b["events"] + [e for e in m.get("events", []) if e not in b["events"]]
-        for k in ("change_target", "elements"):
+        for k in ("change_target", "elements", "look", "corpse"):
             if k in b:
                 m[k] = b[k]
     for mname, (mat, chance, mx) in MATERIALS.items():

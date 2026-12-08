@@ -5,13 +5,13 @@ local monster = {}
 monster.description = "the Horn Brute"
 monster.experience = 5000
 monster.outfit = {
-	lookType = 131, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
+	lookType = 2354, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }
 
 monster.health = 36000
 monster.maxHealth = 36000
 monster.race = "blood"
-monster.corpse = 18074
+monster.corpse = 17422
 monster.speed = 130
 monster.manaCost = 0
 

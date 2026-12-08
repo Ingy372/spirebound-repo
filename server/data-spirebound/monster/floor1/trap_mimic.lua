@@ -5,7 +5,7 @@ local monster = {}
 monster.description = "a trap mimic"
 monster.experience = 1100
 monster.outfit = {
-	lookType = 197, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
+	lookType = 2358, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }
 
 monster.health = 2200

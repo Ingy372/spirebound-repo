@@ -8,6 +8,8 @@
 # The Stairwarden, the labyrinth guard (Jay, 2026-11-27: "Approved")
 # The house cat and the first custom house set (Jay, 2026-11-28, after the review sheet: "the houses look great";
 #   taken as approval of the set's direction, the design session's reading, Q119)
+# The Horn Brute (round 4) and the four N6 looks (Jay, 2026-12-08: "everything in approval is approved except for the
+#   outfit addons for the 4 vocational classes")
 acorn_squirrel
 alchemist
 alpha
@@ -35,6 +37,7 @@ briar_mother
 bristleback
 bull
 captain
+chain_ghoul
 corpse_gate_hound
 corpse_sentinel
 corpse_underkeeper
@@ -48,12 +51,14 @@ dorrow
 drain_matron
 elder_sproutling
 gate_hound
+glasswing
 goldback_toad
 granite_warden
 grazer
 guildwarden
 hexer
 hollowfang
+horn_brute
 house_cat
 item_house_chandelier
 item_house_hearth
@@ -101,9 +106,11 @@ sproutling
 stairwarden
 stonebull
 strider
+the_unfinished
 thistle_hen
 thornsnap
 toad
+trap_mimic
 underkeeper
 vanguard
 vanguard_a1
