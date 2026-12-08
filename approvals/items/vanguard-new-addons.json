@@ -1,0 +1,16 @@
+{
+  "id": "vanguard-new-addons",
+  "title": "Vanguard's new addons: a fur-collared cape and a plumed great helm",
+  "kind": "art",
+  "date": "2026-12-08",
+  "status": "open",
+  "ask": "Is this the kind of style upgrade you meant? If yes, the other three classes get theirs the same way.",
+  "recommend": "Yes. Left is new, middle is the old pair, right is Tibia's knight for comparison. The cape and helm change the whole outline and read as rank. I would still tone the plume down slightly if you find it too big.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/addons/vanguard_addons.png",
+    ".local/review/addons/vanguard_f_addons.png",
+    ".local/review/addons/vanguard_n1_n2_walk_4x.gif"
+  ]
+}
