@@ -541,12 +541,25 @@ function F2.aurochsThink(boss, state, now)
 	end
 end
 
+-- A fight is on while the boss has a climber in its sights in its own arena or hall: it does not "recover" (the 60 s
+-- unhurt reset, SpireBoss.RESET_NO_DAMAGE) while it is still fighting someone, only when nobody fights it any more
+-- (round 5, 2026-12-08: a charge or a vanish trick carries the boss out of everyone's reach for a moment, and a small
+-- party whose damage dealers are down while the tank holds would otherwise lose the whole fight). The Axe-Lord keeps
+-- the shared rule.
+function F2.stillFighting(boss, state, now)
+	local t = boss:getTarget()
+	if t and t:isPlayer() and t:getPosition().z == boss:getPosition().z
+		and math.max(math.abs(t:getPosition().x - boss:getPosition().x), math.abs(t:getPosition().y - boss:getPosition().y)) <= 16 then
+		state.lastPlayerDamage = now
+	end
+end
+
 -- ------------------------------------------------------------------ registration
 
 SpireBoss.register("Horn Brute", {
 	floor = FLOOR, kind = "field", spawnPoint = "f2_field_spawn",
 	room = { nw = "f2_pass_arena", radius = 12 },
-	onThink = function(boss, state, now) F2.bruteThink(boss, state, now) end,
+	onThink = function(boss, state, now) F2.stillFighting(boss, state, now); F2.bruteThink(boss, state, now) end,
 	onFirstKill = function(credit)
 		if not Floors.onlyTesters(credit) and Floors.markFieldBoss(FLOOR, credit) then
 			SpireGates.open("f2_gate_pass")
@@ -560,7 +573,7 @@ SpireBoss.register("Horn Brute", {
 SpireBoss.register("Crowned Aurochs", {
 	floor = FLOOR, kind = "floor", spawnPoint = "f2_boss_spawn",
 	roomNW = "f2_boss_nw", roomSE = "f2_boss_se",
-	onThink = function(boss, state, now) F2.aurochsThink(boss, state, now) end,
+	onThink = function(boss, state, now) F2.stillFighting(boss, state, now); F2.aurochsThink(boss, state, now) end,
 	-- the first kill does exactly what bosses_floors.lua did for Floor 2 before HL7
 	onFirstKill = function(credit, lastHit, duration)
 		local n = FLOOR

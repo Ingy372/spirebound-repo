@@ -575,6 +575,8 @@ def floor_monsters():
                 m["loot"] = balance.coin_loot(coins * mult[role]) + [l for l in m["loot"] if l[0] not in (GOLD, PLAT)]
             for key, val in TWISTS.get(name, {}).items():   # S6: each floor's own twist (maps/floor<n>_plan.py)
                 m[key] = val(m) if callable(val) else val
+            if name in HABIT_EVENTS:                        # a habit the engine has no word for (see HABIT_EVENTS)
+                m["events"] = list(m.get("events", [])) + [e for e in HABIT_EVENTS[name] if e not in m.get("events", [])]
         if n == floor2.FLOOR:   # HL7: Floor 2's garrison, named elites, roamers, boss numbers and materials
             out.update(floor2.extra_monsters(coins, scale, HUNT_DAMAGE["camp"]))
             floor2.apply(out)
@@ -591,6 +593,11 @@ HUNT_DAMAGE = {"camp": 0.6, "elite": 0.6, "labyrinth": 0.6, "apex": 0.6}
 #   Floor 2: the herd animals run when badly hurt and come back once recovered (the engine's runHealth).
 #   Floor 3: the plant creatures regrow: they heal 3% of their health every 4 seconds.
 #   Floor 4: the Reed Witches mend the hurt monsters around them, any kind (Floor 1's Hedge Hexer trick).
+# Habits the engine has no setting for (round 5, 2026-12-08): a sentry holds its post, so a Hill Cutthroat pulled more
+# than SpireSentry.LEASH tiles from its spawn gives up the chase and walks back (scripts/spirebound/monster_sentry.lua).
+# On Cutthroat Mesa a lone Ranger died twice with 8 Cutthroats on it, followers from posts beyond its screen.
+HABIT_EVENTS = {"Hill Cutthroat": ["SpireSentry"]}
+
 TWISTS = {
     "Horned Grazer": dict(run=lambda m: m["hp"] // 6), "Dust Strider": dict(run=lambda m: m["hp"] // 5),
     "Moss Crawler": dict(heal=(0.03, 4000)), "Rootbound Husk": dict(heal=(0.03, 4000)),

@@ -424,7 +424,9 @@ class Ground:
                 band = min(calm, key=lambda q: (q[0][0] - x) ** 2 + (q[0][1] - y) ** 2)[1] if calm else None
                 hub = self.named.get("hub")
                 first = hub is not None and max(abs(x - self.W(*hub)[0]), abs(y - self.W(*hub)[1])) <= CALM_REACH
-                lid[(x, y)] = min(cap, CALM_CAP) if band == "calm" and first and self.c["type"] == "class" else cap
+                # round 5: every band near the hub, not just the calm one (a Mystic died beside the Gully's west bay,
+                # a middle-band bay 16 tiles from the hub, with 12 wasps in sight; Floor 1's Mystic ground holds 1)
+                lid[(x, y)] = min(cap, CALM_CAP) if band in ("calm", "middle") and first and self.c["type"] == "class" else cap
             return lid[(x, y)]
 
         while True:
@@ -689,8 +691,14 @@ class Ground:
                     if z == Z and too_near(g[0], g[1]):
                         starts = [W(*self.named[s]) for s in self.routes.values()]
                         cand = []
-                        for clear_start, gap in ((11, 5), (8, 5), (0, 5), (0, 4)):   # best: also clear of the route starts
+                        if not hasattr(self, "_lane_band"):            # round 5: a moved group keeps off the lanes
+                            self._lane_band = {W(*t) for pts, seed, sway in self.lanes for t in trail(pts, 5, seed, sway)}
+                        # best: off the lanes (round 5, 2026-12-08: the Gully's mouth-bay groups, moved out of the quiet,
+                        # landed on the gully floor itself and stood on the climbers' way in), and clear of the route starts
+                        for clear_start, gap, off in ((11, 5, True), (8, 5, True), (0, 5, True), (11, 5, False), (8, 5, False),
+                                                      (0, 5, False), (0, 4, False)):
                             cand = sorted(((x, y) for (x, y) in self.levels[z] if not too_near(x, y)
+                                           and not (off and (x, y) in self._lane_band)
                                            and all(max(abs(x - a), abs(y - b)) >= clear_start for a, b in starts)
                                            and all(max(abs(x - p[0]), abs(y - p[1])) >= gap for p in placed + planned if p[2] == z)
                                            and not any(max(abs(x - a), abs(y - b)) < 9 for a, b in gates)
@@ -1061,11 +1069,14 @@ def flats(g):
     g.path([(22, 5), (15, 7), (10, 11)], 3)
     g.path([(22, 5), (29, 7), (34, 11)], 3)
     g.clear("north-west scrape", 9, 13, 4, 3.5, band="calm", route="nw", groups=[0], spots=[(8, 13)])
-    g.clear("west scrape", 7, 25, 4, 4, band="middle", route="nw", groups=[1], spots=[(6, 25)])
-    g.clear("south-west scrape", 12, 34, 4.5, 3.5, band="deep", route="sw", groups=[3, 2], spots=[(14, 35), (8, 34)])
+    # round 5 (2026-12-08): the far scrapes hold one flock each and the middle scrapes two (an Arcanist died in the far
+    # south-east scrape with its two flocks, 8 on it at once; Floor 1's Arcanist ground holds 12 a screen in its middle
+    # and 4 at its far end); each far scrape keeps a way back along the outer edge
+    g.clear("west scrape", 7, 25, 4, 4, band="middle", route="nw", groups=[1, 2], spots=[(6, 23), (8, 28)])
+    g.clear("south-west scrape", 12, 34, 4.5, 3.5, band="deep", route="sw", groups=[3], spots=[(13, 35)])
     g.clear("north-east scrape", 35, 13, 4, 3.5, band="calm", route="ne", groups=[1], spots=[(36, 13)])
-    g.clear("east scrape", 36, 25, 4, 4, band="middle", route="ne", groups=[2], spots=[(37, 25)])
-    g.clear("south-east scrape", 31, 34, 4.5, 3.5, band="deep", route="se", groups=[0, 3], spots=[(29, 35), (35, 34)])
+    g.clear("east scrape", 36, 25, 4, 4, band="middle", route="ne", groups=[2, 3], spots=[(37, 23), (35, 28)])
+    g.clear("south-east scrape", 31, 34, 4.5, 3.5, band="deep", route="se", groups=[0], spots=[(31, 35)])
     # the bowl's three flocks keep to its north half (round 4, 2026-12-08: an Arcanist died in the south-east scrape with
     # the bowl's south flock on the same screen as the scrape's two): the far scrapes see none of the bowl from inside
     bowl = g.clear("the Dust Bowl", 22, 24, 6.5, 5, band="nest", route="sw", groups=[2, 3, 0], spots=[(18, 22), (26, 22), (22, 20)])
@@ -1153,7 +1164,12 @@ def gully(g):
         g.clear(name, u, v, r, r * 0.85, band=band, route=route, groups=grp, rough=0.32,
                 spots=fixed.get(name) or _ring_spots(u, v, r + 0.6, len(grp)))
         if mouth:
-            g.path([mouth, (u, v)], 4, sway=1.4)
+            # a bent neck, 3 wide, not a straight 4-wide mouth (round 5, 2026-12-08: wasps keep their distance and
+            # shoot, and a straight mouth let a whole bay shoot into the gully floor): the elbow puts rock between
+            # the bay and the lane, so wasps come out to the lane one at a time to see a climber
+            ex = mouth[0] + (u - mouth[0]) // 2
+            elbow = (ex, mouth[1] + (2 if v >= mouth[1] else -2))
+            g.path([mouth, elbow, (u, v)], 3, sway=0.3)
     head = g.clear("the Hive Tree", 27, 9, 7, 4.5, band="nest", route="nw", groups=[3, 2, 3],
                    spots=[(24, 8), (30, 8), (27, 11)])
     # the ways round (Floor 2 first walk, 2026-12-08: a lone Mystic died twice at the Hive Tree, which stood across the

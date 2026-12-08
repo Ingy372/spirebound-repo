@@ -1,0 +1,8 @@
+-- Round 5 of the Floor 2 walk (2026-12-08): a sentry holds its post (scripts/spirebound/monster_sentry.lua)
+SpireTest.add("sentry habit: a Hill Cutthroat gives up a chase far from its post, never a fight in its face", function()
+	SpireTest.eq(SpireSentry.giveUp(5, 3), false, "near its post it chases")
+	SpireTest.eq(SpireSentry.giveUp(9, 4), true, "pulled past its leash it walks back")
+	SpireTest.eq(SpireSentry.giveUp(12, 1), false, "but not while a climber stands next to it")
+	local mt = MonsterType("Hill Cutthroat")
+	SpireTest.eq(mt ~= nil, true, "the Hill Cutthroat exists")
+end)

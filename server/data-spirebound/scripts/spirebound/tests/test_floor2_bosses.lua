@@ -323,3 +323,19 @@ SpireTest.add("floor 2 bosses: every warned hit gives at least a second, even th
 	end
 	SpireTest.eq(SpireBoss.markWarningMs(here, -120, -220) < 1000, true, "the floor is Floor 2's own: other callers keep theirs")
 end)
+
+-- Round 5 (2026-12-08): a Floor 2 boss with a climber in its sights is still fighting, so it never "recovers" mid-fight
+SpireTest.add("floor 2 bosses: a boss still fighting someone does not count as unhurt", function()
+	local fake = function(tx, ty)
+		local me = Position(100, 100, 7)
+		local tgt = { isPlayer = function() return true end, getPosition = function() return Position(tx, ty, 7) end }
+		return { getTarget = function() return tgt end, getPosition = function() return me end }
+	end
+	local state = { lastPlayerDamage = 1000 }
+	SpireF2Bosses.stillFighting(fake(105, 100), state, 1070)
+	SpireTest.eq(state.lastPlayerDamage, 1070, "a target in reach keeps the fight on")
+	SpireTest.eq(SpireBoss.shouldReset({ started = 1, lastPlayerDamage = state.lastPlayerDamage }, 1080, 3), false, "no reset while fighting")
+	local far = { lastPlayerDamage = 1000 }
+	SpireF2Bosses.stillFighting(fake(140, 100), far, 1070)
+	SpireTest.eq(far.lastPlayerDamage, 1000, "a target out of the hall does not")
+end)
