@@ -3,12 +3,16 @@
   "title": "Fell Pony, new method: the first hand-drawn frame (one standing view only)",
   "kind": "art",
   "date": "2026-12-08",
-  "status": "open",
+  "status": "answered",
   "ask": "Is this the right direction for mounts? Nothing else is drawn until you say.",
   "recommend": "Yes to the direction: it is drawn, not rendered, and sits in Tibia's leaning view. Before the rest is drawn I would make it stockier and shorter in the leg (it reads as a lean horse, and it should be a hill pony) and give it an eye that shows.",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/hl10/fell_pony_drawn_standing_E_r2.png"
-  ]
+  ],
+  "answer": {
+    "words": "its still not there. tibias horse looks \"drawn\" but it somehow has depth. the horse im seeing looks totally flat. outside of depth, the body looks right, the tail is weak, arms are weak, mane is ok, face is weak",
+    "date": "2026-12-08"
+  }
 }
