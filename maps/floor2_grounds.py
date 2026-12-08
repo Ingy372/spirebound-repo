@@ -36,6 +36,10 @@ from floor1_plan import CAVE_RESPAWN, den_level
 
 Z = 7
 TRAINING_SCREEN = 5          # a training ground: at most this many monsters in any one screen of its open floor
+# the most monsters in any one screen of a ground's open floor, outside its nest (Floor 2 second walk, 2026-12-08: the
+# Flats, the Gully, the Mesa and the Steppe held 13 to 24 and killed their own class alone; Floor 1's class and mixed
+# grounds hold 4 to 12, and Floor 2's two grounds that walked fairly, the Crags and the Ridge, 6 and 9)
+SCREEN_CAP = {"training": TRAINING_SCREEN, "class": 9, "mixed": 10}
 QUIET_X, QUIET_Y = 16, 13     # no group this near a ground's hub or gate (place(): the gate stays quiet)
 D4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 D8 = D4 + ((1, 1), (1, -1), (-1, 1), (-1, -1))
@@ -395,15 +399,16 @@ class Ground:
             keep |= {(t[0] + a, t[1] + b) for t in self.hill["ways"] for a in range(-2, 3) for b in range(-2, 3)}
         return keep
 
-    def _thin_training(self, m, routes, mine):
-        """A training ground plays like Floor 1's (Floor 2 first walk, 2026-12-08: a level 38 met 18 Horned Grazers in sight
-        on Grazing Downs; Floor 1's training grounds hold at most 3 to 6 in any one screen). While some screen (15 x 11)
-        on the ground's open floor holds more than TRAINING_SCREEN monsters, the group with most monsters in the busiest
-        such screen goes, never leaving a route with no group. The habits stay; only the count drops."""
+    def _thin_training(self, m, routes, mine, cap):
+        """A ground plays like Floor 1's of its type (Floor 2 walks, 2026-12-08: a level 38 met 18 Horned Grazers in sight on
+        Grazing Downs, and the class grounds killed their own class alone; see SCREEN_CAP). While some screen (15 x 11)
+        on the ground's open floor holds more than `cap` monsters outside its nest, the group with most monsters in the
+        busiest such screen goes, never leaving a route with no group. The habits stay; only the count drops."""
         opn = [self.W(*t) for t in self.opn]
+        mine[:] = [q for q in mine if q[3] != "nest"]                  # a nest stays thick: a place a party chooses
 
         def homes():
-            return [(x + k[1], y + k[2], e) for e, _r, _g in mine for kids, (x, y, z), *_ in [e] for k in kids if z == Z]
+            return [(x + k[1], y + k[2], e) for e, _r, _g, _b in mine for kids, (x, y, z), *_ in [e] for k in kids if z == Z]
 
         removed = 0
         while True:
@@ -413,18 +418,18 @@ class Ground:
                 n = sum(1 for a, b, _e in hs if abs(a - x) <= 7 and abs(b - y) <= 5)
                 if n > best:
                     best, at = n, (x, y)
-            if best <= TRAINING_SCREEN:
+            if best <= cap:
                 break
             inside = {}
             for a, b, e in hs:
                 if abs(a - at[0]) <= 7 and abs(b - at[1]) <= 5:
                     inside[id(e)] = inside.get(id(e), 0) + 1
-            cand = [(inside.get(id(e), 0), -k, k) for k, (e, r, g) in enumerate(mine)
+            cand = [(inside.get(id(e), 0), -k, k) for k, (e, r, g, _b) in enumerate(mine)
                     if inside.get(id(e)) and len(routes[r]["groups"]) > 1]
             if not cand:
                 break
             k = max(cand)[2]
-            e, r, g = mine.pop(k)
+            e, r, g, _b = mine.pop(k)
             m.monsters.remove(e)
             routes[r]["groups"].remove(g)
             self._groups -= 1
@@ -685,14 +690,14 @@ class Ground:
                     if any(max(abs(g[0] - a), abs(g[1] - b)) < 9 for a, b in gates):
                         raise ValueError(f"{gid}: group {name} #{k} at {(su, sv)} is within 8 tiles of a gate")
                     WI.group(m, g, list(c["groups"][gi]), c["respawn"], z=z, open_=self.levels[z])
-                    mine.append((m.monsters[-1], route, g))
+                    mine.append((m.monsters[-1], route, g, band))
                     routes[route]["groups"].append(g)
                     self._groups += 1
             elif content == "crowd":
                 routes[route]["crowd"].append((wx, wy, z))
                 m.points[f"crowd_{gid}_{route}_{len(routes[route]['crowd'])}"] = (wx, wy, z)
-        if c["type"] == "training":
-            self._thin_training(m, routes, mine)
+        if c["type"] in SCREEN_CAP:
+            self._thin_training(m, routes, mine, SCREEN_CAP[c["type"]])
         # every route gets three crowd spots (Part 7, the in-game test): the plan's own first, then open spots near the
         # route's groups, never within 10 of the hub or 8 of a gate, 5 apart, with open ground all round
         hub_w = W(hx, hy)
@@ -1531,7 +1536,7 @@ def build(ctx):
         g.dress()
     for g in made:
         if g.thinned:
-            print(f"floor 2 grounds: {g.gid} (training) let {g.thinned} monsters go to stay at {TRAINING_SCREEN} or fewer a screen")
+            print(f"floor 2 grounds: {g.gid} ({g.c['type']}) let {g.thinned} monsters go to stay at {SCREEN_CAP[g.c['type']]} or fewer a screen")
     moved = [f"{g.gid} {n} {a}->{b}" for g in made for n, a, b in g.moved]
     if moved:
         print(f"floor 2 grounds: {len(moved)} groups moved out of the quiet round a hub or gate: " + "; ".join(moved))

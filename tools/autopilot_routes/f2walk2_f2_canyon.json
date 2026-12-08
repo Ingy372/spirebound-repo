@@ -1,0 +1,96 @@
+{
+ "name": "f2walk2_f2_canyon",
+ "about": "Floor 2 second walk (2026-12-08): f2_canyon alone at level 56 with Pilot Vanguard",
+ "character": "Pilot Vanguard",
+ "timeout": 2000,
+ "floors": [
+  2
+ ],
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot emptybag"
+  },
+  {
+   "do": "say",
+   "text": "/pilot give 236, 80"
+  },
+  {
+   "do": "say",
+   "text": "/pilot give 237, 80"
+  },
+  {
+   "do": "inventory",
+   "note": "open the bag (the autopilot only drinks potions it can see)"
+  },
+  {
+   "do": "say",
+   "text": "/pilot gear 5"
+  },
+  {
+   "do": "say",
+   "text": "/pilot level 56"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2127,
+    1092,
+    7
+   ],
+   "note": "f2_canyon: outside the gate (level 56)"
+  },
+  {
+   "do": "watch",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "w2_f2_canyon_1gate"
+  },
+  {
+   "do": "walk",
+   "to": "camp_f2_canyon",
+   "note": "f2_canyon: hub inside the gate",
+   "timeout": 60
+  },
+  {
+   "do": "watch",
+   "seconds": 8,
+   "note": "f2_canyon: hub (should be quiet)"
+  },
+  {
+   "do": "shot",
+   "name": "w2_f2_canyon_2hub"
+  },
+  {
+   "do": "walk",
+   "to": "loop_f2_canyon_nw",
+   "note": "f2_canyon: first screen, nw loop mouth",
+   "timeout": 90
+  },
+  {
+   "do": "walk",
+   "to": "loop_f2_canyon_ne",
+   "note": "f2_canyon: first screen, ne loop mouth",
+   "timeout": 90
+  },
+  {
+   "do": "shot",
+   "name": "w2_f2_canyon_3first"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": "f2_temple",
+   "note": "back to Highrest"
+  }
+ ]
+}
