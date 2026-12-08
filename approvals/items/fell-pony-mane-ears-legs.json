@@ -3,7 +3,7 @@
   "title": "Fell Pony: full mane, bigger ears, new legs (one standing frame)",
   "kind": "art",
   "date": "2026-12-08",
-  "status": "open",
+  "status": "answered",
   "ask": "Is this standing frame right now? If yes, the walk and the other three views get drawn the same way.",
   "recommend": "Yes. The mane now runs from the forelock to the withers and frames the head, the ears are bigger, and the legs are coat-coloured with dark stockings and feathered hooves. It is still simpler than Tibia's horse (37 colours against 168).",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/hl10/fell_pony_legs2_E.png",
     ".local/review/hl10/mane_after_8x.png",
     ".local/review/hl10/fell_pony_legs2_8x.png"
-  ]
+  ],
+  "answer": {
+    "words": "ears are too skinny. compar them, tibias are a lot wider. mane looks good. eyes look good. the legs are choppy and broken. its not a complete leg all the way down",
+    "date": "2026-12-08"
+  }
 }
