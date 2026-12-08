@@ -155,8 +155,10 @@ HORN_BRUTE = {
     "leg_near": ramp((24, 28, 42), (150, 160, 178), (74, 84, 104)), "leg_far": ramp((8, 10, 16), (56, 60, 74), (24, 28, 38)),
     "paw_near": ramp((6, 5, 5), (64, 56, 50), (26, 22, 20)), "paw_far": ramp((4, 3, 3), (36, 32, 28), (14, 12, 11)),
     "tail_tip": ramp((54, 18, 8), (236, 150, 86), (156, 62, 26)),
-    "mane": ramp((34, 12, 7), (196, 112, 66), (116, 42, 20)),          # deep rust: the only warm colour on the hide
-    "shag": ramp((26, 10, 6), (150, 76, 42), (84, 32, 15)),             # hanging strands and fur strokes: a darker rust-brown
+    "mane": ramp((30, 10, 6), (210, 112, 58), (132, 46, 20)),          # rust: the only warm colour on the hide
+    "lock": ramp((44, 16, 8), (236, 150, 86), (166, 68, 28)),          # the hanging locks, a step lighter
+    "crest": ramp((130, 60, 26), (255, 214, 150), (230, 156, 88)),     # highlight strokes on the crest
+    "shag": ramp((12, 5, 3), (92, 40, 22), (46, 16, 8)),               # deep shadow: the gaps between the locks
     "fold": ramp((12, 14, 22), (70, 76, 92), (34, 38, 52)),            # deep hide creases
     "plate": ramp((96, 84, 62), (252, 246, 226), (204, 192, 164)),     # pale bone
     "horn": ramp((90, 72, 46), (255, 248, 222), (214, 196, 150)),      # ivory, a little warmer than the plates

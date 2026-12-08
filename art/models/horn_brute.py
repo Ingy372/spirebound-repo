@@ -23,8 +23,8 @@ point, the forelegs carry most of the weight and are thicker than the hind legs;
 
 Round 2 (the lead, 2026-12-07): a third bigger to fill the 64 cell like Tibia's mammoth, the bull's mass (high hump,
 deep chest, thick short forelegs, small rump), a ruff instead of a crest, a stump that reads, darker hooves, a gallop.
-Round 3 (the lead): the mane only: one connected shell of fur over the front of the hump and the back of the neck,
-darker, a ragged hanging edge and strokes running down and back; under a quarter of the sprite from every side.
+Round 3 (the lead): the mane only: one connected shell of fur over the front of the hump and the back of the neck.
+Round 4 (the lead): the mane only: a shaggy hump of hair above the back line, four tones, hanging locks, a fringe.
 """
 from __future__ import annotations
 
@@ -48,15 +48,15 @@ SIGNATURE = ["horn", "mane"]             # the brow plate is seen from S/E/W; fr
 # A floor boss, far bigger than Tibia's buffalo (46 px): it fills the 64 px cell like Tibia's mammoth does.
 CHECK = {"size": (1.15, 1.60)}
 
-PARTS = Q.PARTS + ["hump", "mane", "shag", "plate", "horn", "stump", "ring", "crack", "line", "scar", "fold"]
+PARTS = Q.PARTS + ["hump", "mane", "lock", "crest", "shag", "plate", "horn", "stump", "ring", "crack", "line", "scar", "fold"]
 PIXEL_RULES = Q.pixel_rules(
     bands=[0.38, 0.50, 0.60, 0.69, 0.78, 0.86, 0.93],
-    weight={"hump": 1.2, "mane": 1.5, "shag": 1.8, "plate": 3.0, "horn": 5.0, "stump": 5.0, "ring": 4.0,
+    weight={"hump": 1.2, "mane": 1.5, "lock": 1.8, "crest": 3.0, "shag": 1.8, "plate": 3.0, "horn": 5.0, "stump": 5.0, "ring": 4.0,
             "crack": 3.5, "line": 3.0, "scar": 3.5, "fold": 3.0, "nose": 2.0},
-    thin={"plate": 3, "horn": 2, "stump": 2, "ring": 2, "crack": 2, "line": 2, "scar": 2, "fold": 2, "shag": 3},
+    thin={"plate": 3, "horn": 2, "stump": 2, "ring": 2, "crack": 2, "line": 2, "scar": 2, "fold": 2, "shag": 3, "crest": 2},
     soft=[["body", "belly", "hump", "scar", "fold"], ["head", "eye", "line"], ["plate", "crack"], ["horn", "ring"],
-          ["mane", "shag"]],
-    texture={"body": [0.85, 0.20], "hump": [0.85, 0.20], "mane": [0.9, 0.25], "shag": [1.0, 0.3],
+          ["mane"], ["lock"], ["shag"], ["crest"]],     # separate: dark gaps between the locks
+    texture={"body": [0.85, 0.20], "hump": [0.85, 0.20], "mane": [0.9, 0.25], "lock": [0.9, 0.25], "shag": [1.0, 0.3],
              "plate": [0.6, 0.15], "horn": [0.5, 0.0]},
     selout=["mane"],          # horn and plates keep a full dark outline (no open outline, they read against the face)
 )
@@ -82,13 +82,20 @@ SPEC = Q.spec(
 HEAD_GROUP = ["head", "snout", "nose", "eye_l", "eye_r", "ear_l", "ear_r"]
 CHARGE = Vector((0.014, 0.0, -0.026))     # walking: the head drops and the horn levels
 HORN_N = 10
-# The mane (round 3, the lead): ONE connected mass of fur that follows the body, not lumps. A mantle shell over
-# the top of the hump and a ridge down the back of the neck (both mostly sunk into the body, so only a cap shows),
-# dark directional strokes lying on it running down and back, and a ragged lower edge of hanging strands over the
-# shoulders. It stops behind the skull so the brow plate, horn bases and eyes stay clear facing south.
-MANTLE_R = (0.112, 0.130, 0.104)      # a shell over the FRONT of the hump: its lower edge follows the hump's curve
-SHAG = 22          # hanging strands along the lower edge
-STROKES = 20       # strokes lying on the mantle, down and back
+# The mane (round 4, the lead): a shaggy hump of hair rising clearly above the back line over the shoulders and
+# neck, in four tones: a deep-shadow ramp (shag) for the gaps and the locks behind, the base (mane) shell, lighter
+# hanging locks (lock) and a few highlight strokes on the crest (crest) following the fall of the hair. Each tone is its
+# own part, so the pixelizer draws a dark line where they meet: hair, not cloth. 3 to 5 hanging locks of uneven
+# length break the lower edge on each side; a fringe falls between the horns over the brow. Walking, only the lock
+# tips move: they trail one frame behind the body (about one pixel).
+MANTLE_R = (0.120, 0.134, 0.124)
+# hanging locks per side: (round the shell 0=front..1=back, height on the shell, length, part)
+LOCKS = [(0.05, -0.22, 0.120, "lock"), (0.30, -0.36, 0.084, "mane"), (0.52, -0.26, 0.136, "lock"),
+         (0.74, -0.40, 0.070, "mane"), (0.95, -0.10, 0.100, "lock")]
+GAPS = 6           # deep-shadow locks between the lit ones, per side
+FRINGE = 3         # the forelock between the horns
+CREST = 6          # highlight strokes on the crest
+TUFTS = 5          # tufts tossed back off the crest: a ragged top outline
 FOLDS = 4
 
 
@@ -98,10 +105,16 @@ def build(model_cls, facing):
     m.ellipsoid("dewlap", "belly", radii=(0.066, 0.056, 0.070), segments=12, rings=8)
     m.ellipsoid("mantle", "mane", radii=MANTLE_R, segments=18, rings=9)
     m.capsule("mane_neck", "mane", segments=10)
-    for i in range(SHAG):
-        m.cone(f"shag{i}", "shag", segments=5)
-    for i in range(STROKES):
-        m.capsule(f"stroke{i}", "shag", segments=5)
+    for i, (_u, _e, _L, part) in enumerate(LOCKS * 2):
+        m.cone(f"lock{i}", part, segments=6)
+    for i in range(GAPS * 2):
+        m.cone(f"gap{i}", "shag", segments=5)
+    for i in range(FRINGE):
+        m.cone(f"fringe{i}", "lock", segments=5)
+    for i in range(CREST):
+        m.capsule(f"crest{i}", "crest", segments=5)
+    for i in range(TUFTS):
+        m.cone(f"tuft{i}", "lock" if i % 2 else "mane", segments=6)
     m.box("brow_plate", "plate", size=(0.074, 0.124, 0.028))
     for k in ("l", "r"):
         m.capsule(f"mouth_{k}", "line", segments=6)
@@ -162,48 +175,64 @@ def pose(m, t):
     # the towering hump of muscle over the shoulders, and the dewlap under the throat
     m.objects["hump"].location = chest + Vector((-0.020, 0, 0.118))
     m.objects["dewlap"].location = chest + Vector((0.115, 0, -0.090)) + shift * 0.4
-    # the mane: a saddle along the top of the hump and a ridge down the back of the neck, one connected mass
+    # the mane: a tall shell over the front of the hump and a ridge down the back of the neck, one connected mass
     hump = chest + Vector((-0.020, 0, 0.118))
-    HR = (0.135, 0.122, 0.110)
-    wob = 0.004 * math.sin(a * 2) if walking else 0.0
-    cap = hump + Vector((0.058 + wob, 0, 0.030))                     # forward: the back of the hump stays slate
+    cap = hump + Vector((0.050, 0, 0.062))                           # rises well above the hump: the back line
     m.objects["mantle"].location = cap
     m.objects["mantle"].rotation_mode = "XYZ"
     m.objects["mantle"].rotation_euler = (0.0, 0.22, 0.0)          # tipped down toward the neck
-    neck0 = head + Vector((-0.085, 0, hr[2] * 0.70))          # starts behind the skull, never over the brow
-    neck1 = cap + Vector((0.040, 0, 0.000))
-    m.put_segment("mane_neck", neck0, neck1, 0.056, 0.068)
-    rng = [math.sin(i * 12.9898) * 0.5 + 0.5 for i in range(64)]     # fixed jitter, the same every frame
+    neck0 = head + Vector((-0.080, 0, hr[2] * 0.80))          # starts behind the skull
+    neck1 = cap + Vector((0.040, 0, 0.010))
+    m.put_segment("mane_neck", neck0, neck1, 0.060, 0.076)
     R = MANTLE_R
-    # the ragged lower edge: strands from the shell's rim, hanging down and back over both shoulders and the back
-    for i in range(SHAG):
+    # walking, a lock tip hangs where the body was one frame ago: the body's move this frame, reversed
+    if walking:
+        da = 2 * math.pi / 8
+        st = lambda x: 0.35 * math.cos(2 * x)
+        bb = lambda x: SPEC["bob"] * (0.5 + 0.5 * math.cos(2 * x))
+        lag = Vector((0.016 * (st(a - da) - st(a)), 0, bb(a - da) - bb(a))) * 0.6
+    else:
+        lag = Vector((0, 0, 0))
+
+    def on_shell(u, el, sign, out=1.0):
+        th = math.pi * (0.10 + 0.85 * u)
+        d = Vector((math.cos(th) * math.cos(el), sign * math.sin(th) * math.cos(el), math.sin(el)))
+        return cap + Vector((R[0] * d.x, R[1] * d.y, R[2] * d.z)) * out, th
+
+    # the lit hanging locks: uneven lengths, thick at the root, breaking the lower edge on both sides
+    for i, (u, el, L, _part) in enumerate(LOCKS * 2):
+        sign = 1 if i < len(LOCKS) else -1
+        if sign < 0:                                   # the other side is not a mirror: shifted and re-cut
+            u, L = min(1.0, u + 0.08), L * (0.85 if i % 2 else 1.12)
+        base, th = on_shell(u, el, sign, 1.00)
+        down = Vector((-0.35 + 0.45 * math.cos(th), sign * 0.65 * math.sin(th), -1.0)).normalized()
+        m.put_segment(f"lock{i}", base, base + down * L + lag, 0.032, 0.022)
+    # deep-shadow locks between and behind them: the dark gaps that make it read as hair
+    for i in range(GAPS * 2):
+        sign = 1 if i < GAPS else -1
+        u = (i % GAPS + 0.5) / GAPS
+        base, th = on_shell(u, -0.38, sign, 0.97)
+        down = Vector((-0.30 + 0.40 * math.cos(th), sign * 0.55 * math.sin(th), -1.0)).normalized()
+        m.put_segment(f"gap{i}", base, base + down * (0.070 + 0.020 * (i % 3)) + lag, 0.022, 0.016)
+    # the forelock: falls forward between the horn roots over the top of the brow plate
+    for i in range(FRINGE):
+        side = (i - 1) * 0.030
+        f0 = head + Vector((-0.040, side, hr[2] * 1.30))
+        m.put_segment(f"fringe{i}", f0, f0 + Vector((0.085 + 0.014 * (i == 1), side * 0.8, -0.030 - 0.014 * (i == 1))) + lag * 0.5,
+                      0.024, 0.016)
+    # highlight strokes on the crest, following the fall of the hair down and back
+    for i in range(CREST):
         sign = 1 if i % 2 else -1
-        k = i // 2
-        u = k / (SHAG // 2 - 1)                                    # 0 = the neck, 1 = the back of the shell
-        if u < 0.20:
-            base = neck0.lerp(neck1, 0.35 + u * 3.0) + Vector((0, sign * 0.054, -0.020))
-            down = Vector((-0.20, sign * 0.55, -1.0))
-        else:
-            th = math.pi * (0.20 + 0.78 * (u - 0.20) / 0.80)        # round the shell from the front to the back
-            el = -0.22 + 0.22 * rng[i]
-            d = Vector((math.cos(th) * math.cos(el), sign * math.sin(th) * math.cos(el), math.sin(el)))
-            base = cap + Vector((R[0] * d.x, R[1] * d.y, R[2] * d.z)) * 0.99
-            down = Vector((-0.45 + 0.6 * math.cos(th), sign * 0.60 * math.sin(th), -1.0))
-        L = 0.044 + 0.036 * rng[i]
-        flick = 0.008 * math.sin(a * 2 + i * 1.3) if walking else 0.0
-        down = (down + Vector((flick, 0, 0))).normalized()
-        m.put_segment(f"shag{i}", base, base + down * L, 0.018 + 0.006 * rng[i + 40], 0.009)
-    # fur texture: short dark strokes lying on the shell, running down and back
-    for i in range(STROKES):
-        # rows across the shell from its front to its back, each stroke flowing down the side and back
-        row, col = divmod(i, 5)
-        sx = 0.62 - 0.40 * row + 0.08 * rng[i + 10]
-        ty = -0.70 + 0.35 * col + 0.10 * (rng[i + 30] - 0.5)
-        h = math.sqrt(max(0.04, 1 - sx * sx - ty * ty))
-        q = cap + Vector((R[0] * sx, R[1] * ty, R[2] * h + 0.003))
-        side = 1 if ty > 0 else -1
-        m.put_segment(f"stroke{i}", q, q + Vector((-0.032, side * 0.030 * (0.3 + abs(ty)), -0.016 - 0.040 * abs(ty))),
-                      0.0068)
+        u = 0.15 + 0.14 * (i // 2)
+        q, th = on_shell(u, 1.00, sign, 1.01)
+        q2, _ = on_shell(u + 0.16, 0.42, sign, 1.02)
+        m.put_segment(f"crest{i}", q, q2, 0.0060)
+    # tufts tossed back off the top of the crest, uneven, so the outline is never one smooth curve
+    for i in range(TUFTS):
+        sgn = (-1) ** i
+        q, _ = on_shell(0.05 + 0.20 * i, 1.05, sgn, 0.97)
+        L = (0.062, 0.088, 0.050, 0.078, 0.064)[i]
+        m.put_segment(f"tuft{i}", q, q + Vector((-0.70, sgn * 0.30, 0.62 - 0.12 * i)).normalized() * L + lag, 0.030, 0.022)
     # bone plate over the brow, tipped forward: the battering face
     brow = m.objects["brow_plate"]
     brow.rotation_mode = "XYZ"

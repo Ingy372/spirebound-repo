@@ -17,6 +17,8 @@
   "tail_tip",
   "hump",
   "mane",
+  "lock",
+  "crest",
   "shag",
   "plate",
   "horn",
@@ -70,6 +72,8 @@
    "snout": 1.3,
    "hump": 1.2,
    "mane": 1.5,
+   "lock": 1.8,
+   "crest": 3.0,
    "shag": 1.8,
    "plate": 3.0,
    "horn": 5.0,
@@ -98,7 +102,8 @@
    "line": 2,
    "scar": 2,
    "fold": 2,
-   "shag": 3
+   "shag": 3,
+   "crest": 2
   },
   "soft": [
    [
@@ -144,8 +149,16 @@
     "ring"
    ],
    [
-    "mane",
+    "mane"
+   ],
+   [
+    "lock"
+   ],
+   [
     "shag"
+   ],
+   [
+    "crest"
    ]
   ],
   "no_outline": [],
@@ -187,6 +200,10 @@
     0.2
    ],
    "mane": [
+    0.9,
+    0.25
+   ],
+   "lock": [
     0.9,
     0.25
    ],

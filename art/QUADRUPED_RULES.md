@@ -99,14 +99,24 @@ which adds the grass-contrast rule and the body-plan settings for the checker.
   further facing north) before shrinking the whole animal; `GROUND_STRETCH` barely helps once the horn is the top.
 - **Horns and plates take the full dark outline**, never `selout`: the lit-side outline leaves the edge open
   (`bench.py lint` reports it as "gap") and a pale horn without a dark edge melts into a pale face plate.
-- **A mane is ONE shell of fur, never lumps (Horn Brute round 3, the lead 2026-12-07).** Separate shapes read as
-  a caterpillar (in a row), a disc (one flat one), polka dots (small ones) or boulders piled on the back (eight big
-  ones, round 2). What worked: one ellipsoid shell just outside the FRONT of the hump (so its lower edge follows the
-  hump's curve and the back of the hump stays hide), joined to one ridge down the back of the neck that starts behind
-  the skull; hanging strands in a darker second ramp (`shag`) set ON the shell's rim (inside it they vanish) for a
-  ragged lower edge; and rows of short dark strokes lying on the shell's surface, running down and back, for the fur
-  grain (keep the mane's `texture` noise low so the strokes, not speckle, carry it). Keep the warm colour under a
-  quarter of the sprite from every side (measure it), and keep the face, brow and horn roots clear of it facing south.
+- **A big quadruped's mane: one mass, four tones, a ragged edge (Horn Brute rounds 2-4, the lead 2026-12-07).**
+  Separate shapes read as a caterpillar, a disc, polka dots or boulders (round 2); one smooth shell in one ramp reads
+  as a flat brown cap (round 3). What worked (round 4, `art/models/horn_brute.py`):
+  - **One mass:** one ellipsoid shell over the FRONT of the hump, rising clearly above the back line, joined to one
+    ridge down the back of the neck. The back of the hump stays hide.
+  - **Four tones, each its own part and its own `soft` group**, so the pixelizer draws a dark line where they meet:
+    deep shadow (`shag`, the gap locks between and behind), base (`mane`, the shell), mid (`lock`, the hanging locks,
+    a step lighter) and highlight (`crest`, a few thin strokes from the crest down and back along the fall of the
+    hair). Keep the shell's `texture` noise low: the strokes carry the grain, not speckle.
+  - **A ragged outline:** about five hanging locks per side, uneven lengths (0.07-0.14), set ON the shell (inside it
+    they vanish), the two sides shifted and re-cut, never mirrored; five tufts tossed back and up off the crest so
+    the top is never one smooth curve. A small forelock (three cones) falls forward between the horn roots over the
+    top of the brow plate.
+  - **Sway:** walking, only the lock tips move: each tip hangs where the body was one frame earlier (the body's
+    stretch and bob for frame t-1 minus frame t, times about 0.6: one pixel). The shell moves with the body and
+    nothing else in it wobbles.
+  - **Measure it:** the warm colour was 22-29% of the sprite (from the north to the south view); the face, eyes and
+    horn roots stay clear facing south.
 - **A gallop is a leg timing, not new code.** `quadruped.spec(phase={...})` sets each foot's moment in the cycle; the
   Horn Brute uses front feet 0.00/0.14 and hind feet 0.50/0.64. With far legs two ramps darker than near legs, the gaps
   between them read as a charge, not a slide.
