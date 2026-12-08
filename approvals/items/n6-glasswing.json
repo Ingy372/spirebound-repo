@@ -3,7 +3,7 @@
   "title": "Glasswing (the oldest shardling, Mystic addon hunt): new look",
   "kind": "art",
   "date": "2026-12-07",
-  "status": "open",
+  "status": "answered",
   "ask": "Approve this look for Glasswing?",
   "recommend": "Yes",
   "old": [],
@@ -13,5 +13,9 @@
     "art/stylebook/pending/sheets/glasswing_walk_all_4x.gif",
     "art/stylebook/pending/sheets/glasswing_walk_S_4x.gif",
     "art/stylebook/pending/sheets/glasswing_walk_E_4x.gif"
-  ]
+  ],
+  "answer": {
+    "words": "everything in approval is approved except for the outfit addons for the 4 vocational classes. the addons looks kinda dumb or silly. it should be a nice a style upgrade that people chase after or are excited about.",
+    "date": "2026-12-08"
+  }
 }

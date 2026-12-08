@@ -3,10 +3,14 @@
   "title": "Floor 1's last levels: Dusk writs, the last story, the bestiary and Tonight",
   "kind": "design",
   "date": "2026-12-07",
-  "status": "open",
+  "status": "answered",
   "ask": "Levels 31-35 had nothing new. From level 30 Quartermaster Reyne now sells a 45-minute Dusk writ (2,000 gold, once a day): one ground of your choice turns to its evening version for you and your party (tougher packs with one new trick per ground, eight named Dusk elites on existing looks, Dusk Marks with a weekly track and two titles). Archivist Maren has three last quests (levels 31, 33, 35), Taskmaster Rhen two level-30 tasks, the Chronicle two Floor 1 chapters (seven in all), and the Journal a Floor 1 bestiary and a Tonight page. Do the names and the shape feel right? Full write-up: docs/superpowers/specs/2026-12-07-floor1-last-levels-design.md",
   "recommend": "Keep it as built and try one writ yourself at level 30 (Wolf Copse or the Old Quarry). The elites reuse existing looks; if you want them to look different, that is an art request for later.",
   "old": [],
   "new": [],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "everything in approval is approved except for the outfit addons for the 4 vocational classes. the addons looks kinda dumb or silly. it should be a nice a style upgrade that people chase after or are excited about.",
+    "date": "2026-12-08"
+  }
 }

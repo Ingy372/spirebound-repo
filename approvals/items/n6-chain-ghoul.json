@@ -3,7 +3,7 @@
   "title": "Chain Ghoul (the Underkeep's chained dead): new look",
   "kind": "art",
   "date": "2026-12-07",
-  "status": "open",
+  "status": "answered",
   "ask": "Approve this look for the Chain Ghoul?",
   "recommend": "Yes",
   "old": [],
@@ -15,5 +15,9 @@
     "art/stylebook/pending/sheets/chain_ghoul_walk_E_4x.gif",
     "art/stylebook/pending/sheets/chain_ghoul_walk_N_4x.gif",
     "art/stylebook/pending/sheets/chain_ghoul_walk_W_4x.gif"
-  ]
+  ],
+  "answer": {
+    "words": "everything in approval is approved except for the outfit addons for the 4 vocational classes. the addons looks kinda dumb or silly. it should be a nice a style upgrade that people chase after or are excited about.",
+    "date": "2026-12-08"
+  }
 }

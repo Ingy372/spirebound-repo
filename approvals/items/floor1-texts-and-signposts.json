@@ -1,12 +1,16 @@
 {
- "id": "floor1-texts-and-signposts",
- "title": "Floor 1: wrong levels fixed, and pointers to eight hidden systems",
- "kind": "design",
- "date": "2026-12-07",
- "status": "fyi",
- "ask": "Six texts gave levels the game does not use (PvP protection said 50, the real limit is 20; first spells said 8, they come with your path; the Gate Hound said around 20, it is 24 with 3 or more players; Guide Pell said every death costs experience, it is free below 30 on Normal; the website said 50; and the outfit quests say 14 where Arcanists need 17, which is waiting on another session's file). The others now read the real number from the game, and the boot test fails if a text and the game disagree again. Cooking, the Season Path, treasure maps, weapon familiarity, the Arbiter's ledger and petitions, titles, auras and the task shop each get one line the first time a player needs them, and Guide Pell, Innkeeper Roan, the taskmasters and the Journal mention them.",
- "recommend": "",
- "old": [],
- "new": [],
- "pictures": []
+  "id": "floor1-texts-and-signposts",
+  "title": "Floor 1: wrong levels fixed, and pointers to eight hidden systems",
+  "kind": "design",
+  "date": "2026-12-07",
+  "status": "answered",
+  "ask": "Six texts gave levels the game does not use (PvP protection said 50, the real limit is 20; first spells said 8, they come with your path; the Gate Hound said around 20, it is 24 with 3 or more players; Guide Pell said every death costs experience, it is free below 30 on Normal; the website said 50; and the outfit quests say 14 where Arcanists need 17, which is waiting on another session's file). The others now read the real number from the game, and the boot test fails if a text and the game disagree again. Cooking, the Season Path, treasure maps, weapon familiarity, the Arbiter's ledger and petitions, titles, auras and the task shop each get one line the first time a player needs them, and Guide Pell, Innkeeper Roan, the taskmasters and the Journal mention them.",
+  "recommend": "",
+  "old": [],
+  "new": [],
+  "pictures": [],
+  "answer": {
+    "words": "everything in approval is approved except for the outfit addons for the 4 vocational classes. the addons looks kinda dumb or silly. it should be a nice a style upgrade that people chase after or are excited about.",
+    "date": "2026-12-08"
+  }
 }

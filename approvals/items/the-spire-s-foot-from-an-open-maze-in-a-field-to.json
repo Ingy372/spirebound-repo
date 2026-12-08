@@ -3,7 +3,7 @@
   "title": "The Spire's foot: from an open maze in a field to a fort with a roof walk and the Spire rising",
   "kind": "map",
   "date": "2026-12-06",
-  "status": "fyi",
+  "status": "answered",
   "ask": "",
   "recommend": "",
   "old": [
@@ -12,5 +12,9 @@
   "new": [
     ".local/map_review_2026-12-06/second_look/spire_after.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "everything in approval is approved except for the outfit addons for the 4 vocational classes. the addons looks kinda dumb or silly. it should be a nice a style upgrade that people chase after or are excited about.",
+    "date": "2026-12-08"
+  }
 }

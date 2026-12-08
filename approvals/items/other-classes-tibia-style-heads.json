@@ -3,7 +3,7 @@
   "title": "The other three classes get the approved Tibia-style head (Ranger, Arcanist, Mystic, with their second looks and addons)",
   "kind": "art",
   "date": "2026-12-07",
-  "status": "open",
+  "status": "answered",
   "ask": "Same head construction you approved on the Vanguard, drawn onto every other look. Today's is on top, the new one below. OK to store them in the game sprites?",
   "recommend": "Yes. The lead looked at all three sheets: faces read clearly facing south and east, hoods, hats, beards and addons are kept.",
   "old": [],
@@ -13,5 +13,9 @@
     ".local/review/heads/arcanist_heads.png",
     ".local/review/heads/mystic_heads.png",
     ".local/review/heads/vanguard_heads.png"
-  ]
+  ],
+  "answer": {
+    "words": "everything in approval is approved except for the outfit addons for the 4 vocational classes. the addons looks kinda dumb or silly. it should be a nice a style upgrade that people chase after or are excited about.",
+    "date": "2026-12-08"
+  }
 }

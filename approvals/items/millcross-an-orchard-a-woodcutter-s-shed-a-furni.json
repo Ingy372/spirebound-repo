@@ -3,7 +3,7 @@
   "title": "Millcross: an orchard, a woodcutter's shed, a furnished inn and mill",
   "kind": "map",
   "date": "2026-12-07",
-  "status": "open",
+  "status": "answered",
   "ask": "Does Millcross read more like a village now?",
   "recommend": "Yes; moving the cottages onto a winding lane is still open",
   "old": [
@@ -12,5 +12,9 @@
   "new": [
     ".local/map_review_2026-12-06/second_look/millcross_after.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "everything in approval is approved except for the outfit addons for the 4 vocational classes. the addons looks kinda dumb or silly. it should be a nice a style upgrade that people chase after or are excited about.",
+    "date": "2026-12-08"
+  }
 }

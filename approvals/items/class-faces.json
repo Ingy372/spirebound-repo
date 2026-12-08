@@ -3,7 +3,7 @@
   "title": "Faces for the four class outfits (Q139)",
   "kind": "art",
   "date": "2026-12-06",
-  "status": "open",
+  "status": "answered",
   "ask": "Pick a face for each class: A (lightest touch), B (hair frames the face) or C (fuller, with a mouth). Only the head changes; nothing is applied until you choose.",
   "recommend": "B for all four: the eyes still show at game size and the fringe fixes the bare forehead. C is prettier close up.",
   "old": [],
@@ -14,5 +14,9 @@
     "ART_FOR_JAY/faces/ranger_faces.png",
     "ART_FOR_JAY/faces/arcanist_faces.png",
     "ART_FOR_JAY/faces/mystic_faces.png"
-  ]
+  ],
+  "answer": {
+    "words": "everything in approval is approved except for the outfit addons for the 4 vocational classes. the addons looks kinda dumb or silly. it should be a nice a style upgrade that people chase after or are excited about.",
+    "date": "2026-12-08"
+  }
 }
