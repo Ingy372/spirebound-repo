@@ -1,0 +1,42 @@
+{
+ "name": "puppet_demo",
+ "parts": [
+  "none",
+  "barrel",
+  "neck",
+  "head",
+  "tail",
+  "near_fore_upper",
+  "near_fore_lower",
+  "near_fore_hoof",
+  "near_hind_upper",
+  "near_hind_lower",
+  "near_hind_hoof",
+  "far_fore_upper",
+  "far_fore_lower",
+  "far_fore_hoof",
+  "far_hind_upper",
+  "far_hind_lower",
+  "far_hind_hoof"
+ ],
+ "palette": "puppet_demo",
+ "walk_frames": 8,
+ "order": [
+  "N",
+  "E",
+  "S",
+  "W"
+ ],
+ "supersample": 1,
+ "view_tiles": 2.0,
+ "y_stretch": 1.0,
+ "depth_range": 1.0,
+ "diagonal_views": true,
+ "puppet": "art/puppets/puppet_demo",
+ "rules": {},
+ "ref": "look_435.png",
+ "auto_place": [
+  1,
+  1
+ ]
+}

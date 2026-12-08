@@ -1,0 +1,430 @@
+{
+ "name": "puppet_demo",
+ "canvas": 64,
+ "root": "barrel",
+ "root_at": [
+  36,
+  36
+ ],
+ "walk_frames": 8,
+ "replace_tolerance": 10,
+ "ref": "look_435.png",
+ "parts": {
+  "barrel": {
+   "image": "barrel.png",
+   "pivot": [
+    14,
+    7
+   ],
+   "z": 0
+  },
+  "neck": {
+   "image": "neck.png",
+   "pivot": [
+    3,
+    11
+   ],
+   "parent": "barrel",
+   "at": [
+    24,
+    4
+   ],
+   "z": 1,
+   "rest": 0
+  },
+  "head": {
+   "image": "head.png",
+   "pivot": [
+    2,
+    3
+   ],
+   "parent": "neck",
+   "at": [
+    4,
+    1
+   ],
+   "z": 2
+  },
+  "tail": {
+   "image": "tail.png",
+   "pivot": [
+    2,
+    0
+   ],
+   "parent": "barrel",
+   "at": [
+    1,
+    4
+   ],
+   "z": -1
+  },
+  "near_fore_upper": {
+   "image": "near_fore_upper.png",
+   "pivot": [
+    2,
+    0
+   ],
+   "parent": "barrel",
+   "at": [
+    22,
+    11
+   ],
+   "z": 5,
+   "darken": 1.0
+  },
+  "near_fore_lower": {
+   "image": "near_fore_lower.png",
+   "pivot": [
+    2,
+    0
+   ],
+   "parent": "near_fore_upper",
+   "at": [
+    2,
+    7
+   ],
+   "z": 5,
+   "darken": 1.0
+  },
+  "near_fore_hoof": {
+   "image": "near_fore_hoof.png",
+   "pivot": [
+    2,
+    0
+   ],
+   "parent": "near_fore_lower",
+   "at": [
+    2,
+    7
+   ],
+   "z": 5,
+   "darken": 1.0
+  },
+  "near_hind_upper": {
+   "image": "near_fore_upper.png",
+   "pivot": [
+    2,
+    0
+   ],
+   "parent": "barrel",
+   "at": [
+    6,
+    11
+   ],
+   "z": 5,
+   "darken": 1.0
+  },
+  "near_hind_lower": {
+   "image": "near_fore_lower.png",
+   "pivot": [
+    2,
+    0
+   ],
+   "parent": "near_hind_upper",
+   "at": [
+    2,
+    7
+   ],
+   "z": 5,
+   "darken": 1.0
+  },
+  "near_hind_hoof": {
+   "image": "near_fore_hoof.png",
+   "pivot": [
+    2,
+    0
+   ],
+   "parent": "near_hind_lower",
+   "at": [
+    2,
+    7
+   ],
+   "z": 5,
+   "darken": 1.0
+  },
+  "far_fore_upper": {
+   "image": "near_fore_upper.png",
+   "pivot": [
+    2,
+    0
+   ],
+   "parent": "barrel",
+   "at": [
+    20,
+    11
+   ],
+   "z": -5,
+   "darken": 0.8
+  },
+  "far_fore_lower": {
+   "image": "near_fore_lower.png",
+   "pivot": [
+    2,
+    0
+   ],
+   "parent": "far_fore_upper",
+   "at": [
+    2,
+    7
+   ],
+   "z": -5,
+   "darken": 0.8
+  },
+  "far_fore_hoof": {
+   "image": "near_fore_hoof.png",
+   "pivot": [
+    2,
+    0
+   ],
+   "parent": "far_fore_lower",
+   "at": [
+    2,
+    7
+   ],
+   "z": -5,
+   "darken": 0.8
+  },
+  "far_hind_upper": {
+   "image": "near_fore_upper.png",
+   "pivot": [
+    2,
+    0
+   ],
+   "parent": "barrel",
+   "at": [
+    4,
+    11
+   ],
+   "z": -5,
+   "darken": 0.8
+  },
+  "far_hind_lower": {
+   "image": "near_fore_lower.png",
+   "pivot": [
+    2,
+    0
+   ],
+   "parent": "far_hind_upper",
+   "at": [
+    2,
+    7
+   ],
+   "z": -5,
+   "darken": 0.8
+  },
+  "far_hind_hoof": {
+   "image": "near_fore_hoof.png",
+   "pivot": [
+    2,
+    0
+   ],
+   "parent": "far_hind_lower",
+   "at": [
+    2,
+    7
+   ],
+   "z": -5,
+   "darken": 0.8
+  }
+ },
+ "frames": {
+  "stand": {
+   "root": [
+    0,
+    0
+   ],
+   "angles": {
+    "neck": -20,
+    "head": 30,
+    "tail": -15
+   }
+  },
+  "walk": [
+   {
+    "root": [
+     0,
+     -3
+    ],
+    "angles": {
+     "neck": -20,
+     "head": 30,
+     "tail": -15,
+     "near_fore_upper": 63.4,
+     "near_fore_lower": -52.1,
+     "near_fore_hoof": 0.0,
+     "near_hind_upper": 22.6,
+     "near_hind_lower": 14.3,
+     "near_hind_hoof": -46.4,
+     "far_fore_upper": 11.3,
+     "far_fore_lower": 0.0,
+     "far_fore_hoof": 0.0,
+     "far_hind_upper": -16.7,
+     "far_hind_lower": 61.7,
+     "far_hind_hoof": 0.0
+    }
+   },
+   {
+    "root": [
+     0,
+     -1
+    ],
+    "angles": {
+     "neck": -20,
+     "head": 30,
+     "tail": -15,
+     "near_fore_upper": 63.4,
+     "near_fore_lower": -39.8,
+     "near_fore_hoof": 0.0,
+     "near_hind_upper": 2.6,
+     "near_hind_lower": 0.0,
+     "near_hind_hoof": 0.0,
+     "far_fore_upper": -5.2,
+     "far_fore_lower": -9.0,
+     "far_fore_hoof": 0.0,
+     "far_hind_upper": 4.9,
+     "far_hind_lower": 30.9,
+     "far_hind_hoof": 0.0
+    }
+   },
+   {
+    "root": [
+     0,
+     1
+    ],
+    "angles": {
+     "neck": -20,
+     "head": 30,
+     "tail": -15,
+     "near_fore_upper": 50.2,
+     "near_fore_lower": -50.2,
+     "near_fore_hoof": 22.6,
+     "near_hind_upper": 22.6,
+     "near_hind_lower": 0.0,
+     "near_hind_hoof": 0.0,
+     "far_fore_upper": -21.8,
+     "far_fore_lower": -18.0,
+     "far_fore_hoof": 0.0,
+     "far_hind_upper": 26.6,
+     "far_hind_lower": 0.0,
+     "far_hind_hoof": 0.0
+    }
+   },
+   {
+    "root": [
+     0,
+     0
+    ],
+    "angles": {
+     "neck": -20,
+     "head": 30,
+     "tail": -15,
+     "near_fore_upper": 51.3,
+     "near_fore_lower": -30.0,
+     "near_fore_hoof": 0.0,
+     "near_hind_upper": 3.0,
+     "near_hind_lower": 30.8,
+     "near_hind_hoof": 0.0,
+     "far_fore_upper": 56.3,
+     "far_fore_lower": -82.9,
+     "far_fore_hoof": 0.0,
+     "far_hind_upper": -36.9,
+     "far_hind_lower": 50.9,
+     "far_hind_hoof": 22.9
+    }
+   },
+   {
+    "root": [
+     0,
+     0
+    ],
+    "angles": {
+     "neck": -20,
+     "head": 30,
+     "tail": -15,
+     "near_fore_upper": 26.6,
+     "near_fore_lower": -40.6,
+     "near_fore_hoof": 26.1,
+     "near_hind_upper": -16.7,
+     "near_hind_lower": 61.7,
+     "near_hind_hoof": 0.0,
+     "far_fore_upper": 63.4,
+     "far_fore_lower": -52.1,
+     "far_fore_hoof": 0.0,
+     "far_hind_upper": 22.6,
+     "far_hind_lower": 14.3,
+     "far_hind_hoof": -46.4
+    }
+   },
+   {
+    "root": [
+     0,
+     0
+    ],
+    "angles": {
+     "neck": -20,
+     "head": 30,
+     "tail": -15,
+     "near_fore_upper": 2.4,
+     "near_fore_lower": -29.3,
+     "near_fore_hoof": 13.1,
+     "near_hind_upper": 4.9,
+     "near_hind_lower": 30.9,
+     "near_hind_hoof": 0.0,
+     "far_fore_upper": 63.4,
+     "far_fore_lower": -39.8,
+     "far_fore_hoof": 0.0,
+     "far_hind_upper": 2.6,
+     "far_hind_lower": 0.0,
+     "far_hind_hoof": 0.0
+    }
+   },
+   {
+    "root": [
+     0,
+     1
+    ],
+    "angles": {
+     "neck": -20,
+     "head": 30,
+     "tail": -15,
+     "near_fore_upper": -21.8,
+     "near_fore_lower": -18.0,
+     "near_fore_hoof": 0.0,
+     "near_hind_upper": 26.6,
+     "near_hind_lower": 0.0,
+     "near_hind_hoof": 0.0,
+     "far_fore_upper": 50.2,
+     "far_fore_lower": -50.2,
+     "far_fore_hoof": 22.6,
+     "far_hind_upper": 14.0,
+     "far_hind_lower": 0.0,
+     "far_hind_hoof": 0.0
+    }
+   },
+   {
+    "root": [
+     0,
+     -1
+    ],
+    "angles": {
+     "neck": -20,
+     "head": 30,
+     "tail": -15,
+     "near_fore_upper": 56.3,
+     "near_fore_lower": -82.9,
+     "near_fore_hoof": 0.0,
+     "near_hind_upper": -36.9,
+     "near_hind_lower": 50.9,
+     "near_hind_hoof": 22.9,
+     "far_fore_upper": 51.3,
+     "far_fore_lower": -30.0,
+     "far_fore_hoof": 0.0,
+     "far_hind_upper": -1.3,
+     "far_hind_lower": 30.8,
+     "far_hind_hoof": 0.0
+    }
+   }
+  ]
+ },
+ "seeded_from": "tibia:435: leg angles and body bob from its traced legs (construct.py), to adjust by hand"
+}

@@ -248,3 +248,49 @@ yet: `ours:<outfit>` shows their standing frames and the sheet says so. `--rider
 
 Self-tests (made-up sprites only): `python art/workbench/construct.py selftest` and
 `python art/workbench/stage.py selftest` must print ALL PASS.
+
+## The 2D puppet rig (`art/workbench/puppet.py`)
+
+For creatures and mounts that read lumpy when rendered from a 3D model (the Fell Pony after five rounds: "rough in
+comparison", legs "bent in awkward angles"): each body part is drawn ONCE as finished pixel art at final size, and a
+rig poses it for every frame. Worked example: `art/puppets/puppet_demo/` (a plain test animal of simple shapes,
+walking with timing seeded from Tibia's Horse 435).
+
+A puppet is a folder `art/puppets/<name>/`:
+- `parts/<part>.png`: one part each, drawn in the EAST view as seen in game (lean included), with its own closed
+  dark outline. Names the seeder knows: `barrel` (the root), `neck`, `head`, `mane`, `forelock`, `tail`, and each leg
+  as `<near|far>_<fore|hind>_<upper|lower|hoof>`; tack and anything else may be added.
+- `parts/<part>@<deg>.png`: a hand-drawn replacement used when the part's angle on screen is within
+  `replace_tolerance` (10) degrees of `<deg>`, turned only by the difference. Use it where turning looks bad (a folded leg).
+- `parts_w/`: an optional WEST part set. Without it west is the east frame flipped, which is only a stand-in:
+  Tibia's west is its own drawing (a flip of its east matches 48-60% on the horses, because the lean changes side).
+- `rig.json`: per part `image`, `pivot` (the pixel it turns about), `parent`, `at` (where the pivot sits in the
+  parent's image; the root uses `root_at` in the 64 px canvas), `z` (draw order, higher on top: far legs under the
+  barrel, near legs over it), optional `rest` (the angle it is drawn at) and `darken` (far legs a tone darker from the
+  near leg's image). Frames: `stand` and `walk` (8 entries), each `{"root": [dx, dy], "angles": {part: degrees}}`,
+  angles relative to the parent, positive = counter-clockwise on screen (a hanging leg swings forward, a neck lifts).
+
+Commands:
+- `python art/workbench/puppet.py new <name>`: a starting rig.json for the images in `parts/` (pivots guessed,
+  leg chains linked, near legs over and far legs under the barrel); then set pivots and `at` points by hand.
+- `python art/workbench/puppet.py seed <name> --from tibia:435`: fills the leg parts' walk angles and the body's bob
+  from the reference's traced legs (the construction study's leg view): angles and timing only, never pixels. A near
+  leg missing in a frame borrows its group's other traced leg; the far leg runs half a step behind the near one; gaps
+  are filled between neighbours. Other parts are left as they are. Adjust by hand afterwards.
+- `python art/workbench/puppet.py build <name> [--out DIR]`: writes `art/output/<name>/` exactly like the Blender
+  pipeline: `frames/<D>_<i>.png` (S = E turned and N = W turned about the diagonal), `passes/<D>_<i>_id|normal|depth.png`
+  (the part map, so the workbench and check_creature.py see parts), `meta.json` (`diagonal_views`, `puppet`),
+  `<name>_sheet.png` and the walk loops. It warns when west is a stand-in or a frame touches the canvas edge, and
+  writes each part's colours to `art/puppets/<name>/ramps.json`.
+- `python art/workbench/puppet.py palette <name>`: adds those colours to `art/pipeline/palette.json` as the
+  puppet's own ramp set (check_creature.py needs one; it adds only its own entry).
+- `python art/workbench/puppet.py view <name> [--ref tibia:435] [--bones]`: sheet and looping GIF at 1x and 4x under
+  `.local/review/tools/puppet/<name>/`, ours above the reference frame by frame, the rig's bones drawn on the east
+  view at 4x with `--bones`.
+
+Turning keeps pixel art clean: the part is enlarged 8x with Scale2x (three passes, so diagonal edges stay crisp),
+turned by point sampling the enlarged copy (RotSprite's method), so every pixel is one of the part's own colours and
+nothing is blended; then the turned part's edge is set to its outline colour, so the outline stays closed.
+The output works unchanged with `construct.py`, `stage.py` and `bench.py`. `check_creature.py` also wants
+`art/models/<name>.py` for its SIGNATURE and CHECK lines; a puppet without one needs a two-line stub there.
+`python art/workbench/puppet.py selftest` must print ALL PASS.
