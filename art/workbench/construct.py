@@ -513,6 +513,72 @@ def changed(a, b):
     return float((np.any(a != b, axis=-1) & filled).sum() / max(filled.sum(), 1))
 
 
+def foot_points(img):
+    """The feet seen along the figure's bottom edge: every bump of the lowest-pixel profile that stands 2 px or more
+    below its surroundings, in the lowest third of the figure. Returns [(x, y)] (centre of the bump's flat bottom)."""
+    a = img[..., 3] > 0
+    if not a.any():
+        return []
+    ys, xs = np.nonzero(a)
+    y0, y1 = ys.min(), ys.max()
+    cols = np.arange(a.shape[1])
+    bottom = np.full(a.shape[1], -1)
+    for x in range(a.shape[1]):
+        col = np.nonzero(a[:, x])[0]
+        if len(col):
+            bottom[x] = col.max()
+    floor = y0 + 0.62 * (y1 - y0)
+    feet = []
+    x = 0
+    W = a.shape[1]
+    while x < W:
+        if bottom[x] < floor:
+            x += 1
+            continue
+        # a plateau of equal bottoms
+        x2 = x
+        while x2 + 1 < W and bottom[x2 + 1] == bottom[x]:
+            x2 += 1
+        yb = bottom[x]
+        left = bottom[max(0, x - 4):x]
+        right = bottom[x2 + 1:x2 + 5]
+        lo_l = left.min() if len(left) else -1
+        lo_r = right.min() if len(right) else -1
+        higher_l = (not len(left)) or left.max() <= yb
+        higher_r = (not len(right)) or right.max() <= yb
+        if higher_l and higher_r and (yb - lo_l >= 2 or yb - lo_r >= 2 or lo_l < 0 or lo_r < 0):
+            feet.append(((x + x2) / 2, int(yb)))
+        x = x2 + 1
+    return feet
+
+
+def near_far_offsets(img):
+    """Pairs of feet standing close together along the bottom edge (a near foot and the far foot of the same pair):
+    for each pair, how far the higher (far) foot stands up and to the left of the lower (near) one, in pixels.
+    Only feet within 8 px of the lowest foot count, so a foot lifted in the step is not taken for a far foot.
+    Returns (pairs [(left, up)], spread: how far apart the planted feet's ground lines are)."""
+    pts = foot_points(img)
+    if not pts:
+        return [], 0
+    ground = max(p[1] for p in pts)
+    pts = sorted(p for p in pts if ground - p[1] <= 8)
+    a = img[..., 3] > 0
+    xs = np.nonzero(a.any(0))[0]
+    width = (xs.max() - xs.min() + 1) if len(xs) else 64
+    pairs = []
+    used = set()
+    for i in range(len(pts) - 1):
+        if i in used:
+            continue
+        p, q = pts[i], pts[i + 1]
+        if q[0] - p[0] <= 0.25 * width:
+            near, far = (p, q) if (p[1] > q[1] or (p[1] == q[1] and p[0] > q[0])) else (q, p)   # level: right is near
+            pairs.append((round(near[0] - far[0], 1), int(near[1] - far[1])))
+            used |= {i, i + 1}
+    spread = int(max(p[1] for p in pts) - min(p[1] for p in pts)) if pts else 0
+    return pairs, spread
+
+
 # ================================================================ a whole look
 def study(look):
     out = {"label": look.label, "source": look.source, "shift": list(look.shift), "walk_frames": look.n_walk,
@@ -555,6 +621,14 @@ def study(look):
         lo_v, hi_v = value_range(fr)
         summ["value_lo"], summ["value_hi"] = round(lo_v, 3), round(hi_v, 3)
         summ["value_hist"] = value_hist(fr)
+        if d in "EW":
+            nf = [near_far_offsets(f) for f in fr]
+            prs = [pp_ for p_, _s in nf for pp_ in p_]
+            summ["feet_pairs"] = len(prs)
+            summ["far_left"] = round(float(np.mean([p_[0] for p_ in prs])), 1) if prs else 0.0
+            summ["far_up"] = round(float(np.mean([p_[1] for p_ in prs])), 1) if prs else 0.0
+            summ["ground_spread"] = round(float(np.mean([s_ for _p, s_ in nf])), 1)
+            summ["stand_spread"] = nf[0][1]
         bob = [p["box"][1] for p in walk]
         summ["bob"] = int(max(bob) - min(bob)) if bob else 0
         out["views"][d] = {"summary": summ, "frames": per}
@@ -744,6 +818,22 @@ def differences(ours, ref):
             add(abs(sa - sb) / 0.06, f"the body's own light runs {a['body_value_lo']:.0%} to {a['body_value_hi']:.0%} "
                 f"of the brightness range ({sa:.0%} wide); the reference {b['body_value_lo']:.0%} to "
                 f"{b['body_value_hi']:.0%} ({sb:.0%} wide): a narrow band reads flat")
+        if d in "EW" and "far_up" in a and "far_up" in b:
+            flat_a = abs(a["far_up"]) < 1 and a["stand_spread"] <= 1          # nothing raised: one ground line
+            deep_b = b["far_up"] >= 1.5 or b["stand_spread"] >= 2
+            side = lambda v: f"{abs(v):.0f} px {'left' if v >= 0 else 'right'}"          # noqa: E731
+            ref_txt = (f"the reference's far feet stand {b['far_up']:.0f} px higher and {side(b['far_left'])} of "
+                       f"its near feet (over {b['feet_pairs']} pairs seen), its standing feet on ground lines "
+                       f"{b['stand_spread']} px apart")
+            if flat_a and deep_b:
+                add(3.0, f"all four feet stand on one ground line (far feet {a['far_up']:.0f} px higher, "
+                         f"{side(a['far_left'])}; standing feet {a['stand_spread']} px apart): a side profile; "
+                    + ref_txt)
+            else:
+                add((abs(a["far_up"] - b["far_up"]) + abs(a["far_left"] - b["far_left"]) / 2) / 1.5,
+                    f"near and far feet: our far feet stand {a['far_up']:.0f} px higher and {side(a['far_left'])} "
+                    f"of the near feet (over {a['feet_pairs']} pairs seen), standing feet {a['stand_spread']} px apart; "
+                    + ref_txt)
         if "surface_detail" in a and "surface_detail" in b:
             add(abs(a["surface_detail"] - b["surface_detail"]) / max(0.25 * b["surface_detail"], 0.005),
                 f"surface detail inside the body (how far a pixel's brightness differs from its neighbours': planes, "
@@ -1414,6 +1504,21 @@ def selftest():
     _, ov = trace_legs(legs_toy(overlap=True), "E")
     check(any("only one fore leg" in nt or "runs into" in nt or "splits" in nt for nt in ov),
           "overlapping legs are reported as not traced, not guessed", ov)
+    # near and far feet: a made-up horse with its far feet 3 px up and 2 px left, and one on a single ground line
+    def feet_toy(up, left):
+        im = np.zeros((64, 64, 4), np.uint8)
+        im[24:40, 14:50] = (150, 110, 60, 255)
+        for x in (40, 20):                                   # near legs
+            im[40:58, x:x + 4] = (150, 110, 60, 255)
+            im[40:58 - up, x - 6 - left:x - 2 - left] = (120, 90, 50, 255)   # far leg, 6 px behind, raised
+        return im
+    deep = Look("deep", {d: [feet_toy(3, 2)] * 9 for d in DIRS})
+    flat = Look("flat", {d: [feet_toy(0, 0)] * 9 for d in DIRS})
+    pr, spread = near_far_offsets(feet_toy(3, 2))
+    check(pr and all(p_[1] == 3 for p_ in pr) and spread == 3, "far feet found 3 px above the near feet", (pr, spread))
+    dd = differences(study(flat), study(deep))
+    hit = [t_ for _w, t_ in dd if "all four feet stand on one ground line" in t_]
+    check(hit, "a side profile on one ground line is named against a reference with raised far feet", hit[:1])
     bad = results.count(False)
     print(f"construct selftest: {'ALL PASS' if not bad else str(bad) + ' FAILED'} ({len(results)} checks)")
     return 1 if bad else 0

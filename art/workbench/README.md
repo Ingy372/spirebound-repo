@@ -210,6 +210,12 @@ a sprite another session is reworking without touching its files), or `sheet:pat
   far a pixel's brightness differs from its neighbours'); `compare` adds `compare_grey.png` (every view's stand frame in
   grey, ours beside each reference, with brightness histograms) and words the differences ("it uses 6% to 72% of the
   brightness range; the reference 0% to 52%");
+- near and far feet (side views): along the figure's bottom edge, feet standing close together are paired, and the
+  higher (far) foot's offset from the lower (near) one is measured (px up, px left), with how far apart the standing
+  feet's ground lines are in the stand frame. Only feet within 8 px of the lowest count, so a lifted foot is not taken
+  for a far one, and only pairs the silhouette shows can be measured (the number of pairs is given). Compare names it
+  when ours stands on one ground line (a side profile) while the reference's far feet are raised, and otherwise lists
+  the difference. Measured on Tibia's horses: where a pair shows, their far feet stand about 1 px higher;
 - whether the S view is the E view turned about the diagonal (and N the W view), printed as "south = east turned
 about the diagonal: yes" or "no, N pixels differ". Run it on our sprites too: the pipeline builds them that way now
 (DIAGONAL_VIEWS). **Every Tibia look tested
