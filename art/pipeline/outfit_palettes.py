@@ -87,6 +87,20 @@ for _name, _keys in _ADDON_KEYS.items():
     assert not set(_keys) & set(OUTFITS[_name]), f"{_name}: an addon colour would replace a base colour"
     OUTFITS[_name].update(_keys)
 
+# The redesigned addons (Jay, 2026-12-08: "a nice a style upgrade that people chase after"; rules A10 to A13): new
+# keys only, the base colours and the first addons' keys stay untouched.
+_ADDON_KEYS_2 = {
+    "ranger": {
+        "greatcloak": ramp((4, 26, 22), (92, 160, 112), (20, 82, 56)),          # deep pine, richer than the base cloak
+        "pinion": ramp((66, 36, 14), (214, 156, 92), (138, 86, 42)),            # russet pheasant feathers
+        "barring": [[44, 22, 10]] * 8, "gilt": ramp(*GOLD),
+        "down": ramp((120, 96, 62), (250, 236, 200), (206, 176, 124)),         # the pale under-tier
+    },
+}
+for _name, _keys in _ADDON_KEYS_2.items():
+    assert not set(_keys) & set(OUTFITS[_name]), f"{_name}: an addon colour would replace an existing colour"
+    OUTFITS[_name].update(_keys)
+
 # Men's and women's versions of the class outfits (2026-11-25): the base colours plus their own hair, so the
 # version reads at game size. Their addons use these palettes too (the addon keys are copied with the rest).
 def _with_hair(name, hair):

@@ -2,6 +2,7 @@
 """Turn an outfit's addon renders into Tibia-style addon overlays (Jay, 2026-11-25: base outfit, addon 1, addon 2).
 
   python art/pipeline/addon_overlay.py vanguard
+  python art/pipeline/addon_overlay.py ranger --draft     (drafts <base>_n1 / <base>_n2: overlays and preview only)
 
 For each addon model <base>_a1 / <base>_a2 (art/models/, rendered like any sprite: the whole figure WITH the addon)
 this keeps only the pixels that differ from the approved base frames and writes art/output/<base>_aN/overlay/.
@@ -34,8 +35,9 @@ def overlay(base: Image.Image, full: Image.Image) -> Image.Image:
     return out
 
 
-def addons_of(base: str) -> list[str]:
-    return [f"{base}_a{k}" for k in (1, 2) if (OUT / f"{base}_a{k}" / "frames").exists() or "hand" in CONF.get(f"{base}_a{k}", {})]
+def addons_of(base: str, tag: str = "a") -> list[str]:
+    """tag "a": the addons in the game; tag "n": drafts of new ones (<base>_n1, <base>_n2), never packed."""
+    return [f"{base}_{tag}{k}" for k in (1, 2) if (OUT / f"{base}_{tag}{k}" / "frames").exists() or "hand" in CONF.get(f"{base}_{tag}{k}", {})]
 
 
 # ---- the 2026-12-08 addons (Jay: "a nice a style upgrade that people chase after"): settings in art/addons/addons.json
@@ -120,8 +122,14 @@ def hand_overlays(base: str, name: str) -> dict:
             return tuple(ramps["seam"][0][:3]) + (255,)
         return tuple(ramps[conf["tokens"][tok[0]]][int(tok[1])][:3]) + (255,)
 
-    pat = {d: _pattern(folder, d, colour) for d in "SEN"}
-    pat["W"] = (_pattern(folder, "W", colour) if (folder / "W.helm").exists()
+    def view(d):
+        if (folder / f"{d}.png").exists():           # a picture drawn by the piece's own draw.py
+            im = _np(folder / f"{d}.png")
+            return {(int(x), int(y)): tuple(int(v) for v in im[y, x]) for y, x in zip(*np.nonzero(im[..., 3]))}
+        return _pattern(folder, d, colour)
+
+    pat = {d: view(d) for d in "SEN"}
+    pat["W"] = (view("W") if (folder / "W.helm").exists() or (folder / "W.png").exists()
                 else {(conf["mirror_w"] - x, y): c for (x, y), c in pat["E"].items()})
     out = {}
     for d in "SENW":
@@ -129,6 +137,14 @@ def hand_overlays(base: str, name: str) -> dict:
         for i in range(9):
             key = f"{d}_{i}"
             dx, dy = conf["shifts"][d][i] if conf.get("shifts") else (0, 0)
+            if not conf.get("covers_head", True):        # a crown or crest: it sits on the head and hides none of it
+                ov = np.zeros((64, 64, 4), np.uint8)
+                for (x, y), c in pat[d].items():
+                    sx, sy = (sway["shift"][i] if sway and all((x >= sway.get("xmin", 0), x <= sway.get("xmax", 63), y >= sway.get("ymin", 0), y <= sway.get("ymax", 63))) else (0, 0))
+                    if 0 <= y + dy + sy < 64 and 0 <= x + dx + sx < 64:
+                        ov[y + dy + sy, x + dx + sx] = c
+                out[key] = Image.fromarray(ov)
+                continue
             ov = np.zeros((64, 64, 4), np.uint8)
             for (x, y), c in pat[d].items():
                 sx = sy = 0
@@ -148,8 +164,9 @@ def hand_overlays(base: str, name: str) -> dict:
     return out
 
 
-def main(base: str) -> None:
-    names = addons_of(base)
+def main(base: str, tag: str = "a") -> None:
+    names = addons_of(base, tag)
+    label = "addons" if tag == "a" else "drafts"
     if not names:
         sys.exit(f"addon_overlay: no rendered addons for {base} (render {base}_a1 / {base}_a2 first)")
     bdir = OUT / base / "frames"
@@ -197,16 +214,17 @@ def main(base: str) -> None:
         for c, d in enumerate(DIRS):
             im = dressed(f"{d}_0", which).resize((C * Z, C * Z), Image.NEAREST)
             sheet.alpha_composite(im, (c * C * Z, r * C * Z))
-    sheet.convert("RGB").save(OUT / f"{base}_addons_preview.png")
+    sheet.convert("RGB").save(OUT / f"{base}_{label}_preview.png")
     for d in DIRS:
         frames = []
         for k in range(1, 9):
             bg = Image.new("RGBA", (C, C), GREY)
             bg.alpha_composite(dressed(f"{d}_{k}", names))
             frames.append(bg.convert("RGB").resize((C * Z, C * Z), Image.NEAREST))
-        frames[0].save(OUT / f"{base}_addons_walk_{d}_4x.gif", save_all=True, append_images=frames[1:], duration=120, loop=0)
-    print(f"addon_overlay: {base}: overlays for {', '.join(names)}; preview art/output/{base}_addons_preview.png")
+        frames[0].save(OUT / f"{base}_{label}_walk_{d}_4x.gif", save_all=True, append_images=frames[1:], duration=120, loop=0)
+    print(f"addon_overlay: {base}: overlays for {', '.join(names)}; preview art/output/{base}_{label}_preview.png")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "vanguard")
+    _args = [a for a in sys.argv[1:] if a != "--draft"]
+    main(_args[0] if _args else "vanguard", "n" if "--draft" in sys.argv else "a")
