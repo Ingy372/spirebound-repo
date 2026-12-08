@@ -352,6 +352,10 @@
   },
   "mounts_data.lua": {
    "not_tested": "the mounts' numbers (tools/gen_mounts.py), read by mounts.lua; checked by balance.py --check"
+  },
+  "monster_sentry.lua": {
+   "test": "the class-ground walks (Cutthroat Mesa, Blighthive Gully): a Hill Cutthroat or Blight Wasp pulled more than 8 tiles from its post slips back to it, and the Ranger tester kites (steps back from 2 or more next to it) instead of standing in melee",
+   "evidence": "\\[sentry\\]|kiting:"
   }
  },
  "npcs": {

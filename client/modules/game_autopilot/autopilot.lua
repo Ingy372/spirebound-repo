@@ -262,7 +262,8 @@ local function fight(player, radius)
         -- (triage 2026-12-07) by class NAME: getVocation() is the client's number (Vanguard 1, Ranger 2, Arcanist 3,
         -- Mystic 4), and the old server-number test made the Vanguard stand still and walked the casters into melee
         local cls = NightHands and NightHands.VOCN[player:getVocation()]
-        local caster = cls == 'Arcanist' or cls == 'Mystic' or (plan.fair and cls == 'Ranger')
+        -- round 7 (2026-12-08): a Ranger shoots from range in every mode (it chased into melee unless on a night run)
+        local caster = cls == 'Arcanist' or cls == 'Mystic' or cls == 'Ranger'
         g_game.setChaseMode((caster or plan.ranged or (step and step.stand)) and DontChase or ChaseOpponent)
         g_game.attack(list[1].c)
         return true
@@ -1630,6 +1631,43 @@ local function dodge(player)
     return true
 end
 
+-- Round 7 (2026-12-08): a Ranger kites, as a real one does. With 2 or more monsters next to it, it steps to a free tile
+-- up to 2 away that it has already stood on (so never out of the ground, never towards a post it has not passed),
+-- the one farthest from the monsters next to it, then keeps shooting. A Pilot Ranger on Cutthroat Mesa had stood
+-- and shot with 6 to 8 Cutthroats on it until its potions ran out.
+local visited, kiteAt = {}, 0
+local function posKey(p) return p.x .. ':' .. p.y .. ':' .. p.z end
+local function kite(player)
+    local me = player:getPosition()
+    visited[posKey(me)] = true
+    local cls = NightHands and NightHands.VOCN[player:getVocation()]
+    if cls ~= 'Ranger' or now() - kiteAt < 1.5 then return false end
+    local adj = {}
+    for _, m in ipairs(monsters(player)) do
+        if m.d <= 1 then adj[#adj + 1] = m.c:getPosition() end
+    end
+    if #adj < 2 then return false end
+    local best, score
+    for dx = -2, 2 do
+        for dy = -2, 2 do
+            local to = { x = me.x + dx, y = me.y + dy, z = me.z }
+            local tile = (dx ~= 0 or dy ~= 0) and visited[posKey(to)] and g_map.getTile(to)
+            if tile and tile:isWalkable() and not tile:getTopCreature() then
+                local s = 99
+                for _, a in ipairs(adj) do s = math.min(s, math.max(math.abs(to.x - a.x), math.abs(to.y - a.y))) end
+                if s >= 2 and (not score or s > score) then best, score = to, s end
+            end
+        end
+    end
+    if not best then return false end
+    kiteAt = now()
+    g_game.setChaseMode(DontChase)
+    player:autoWalk(best)
+    st.kites, total.kites = (st.kites or 0) + 1, (total.kites or 0) + 1
+    log('kiting: ' .. #adj .. ' next to you, stepping back ' .. fmtPos(me) .. ' -> ' .. fmtPos(best))
+    return true
+end
+
 local function tick()
     tickEvent = scheduleEvent(tick, TICK)
     local player = g_game.getLocalPlayer()
@@ -1666,6 +1704,7 @@ local function tick()
         end
     end
     if not plan.noDodge and dodge(player) then return end
+    if not plan.noKite and kite(player) then return end
     local h = handlers[step['do']]
     if not h then
         log('unknown step "' .. tostring(step['do']) .. '"')
