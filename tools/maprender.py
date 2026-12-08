@@ -139,6 +139,9 @@ def build_map(floors=()):
     layout_floor1.build(m)
     for n in floors:
         layout_floor.build(m, n)
+    if 2 in floors:                        # HL12: Floor 2's lamps, as tools/mapgen.py places them
+        import lighting
+        lighting.build_floor2(m)
     m.finish()
     import hunt_routes                     # the !hunt signposts (G9) are placed after the map is finished
     hunt_routes.run(m, write=False)

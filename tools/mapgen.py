@@ -899,8 +899,15 @@ def main(argv):
                    (layout_floor1.X0 + layout_floor1.TOWN["x"], layout_floor1.Y0 + layout_floor1.TOWN["y"]))
     for n in BUILT_FLOORS:
         layout_floor.build(m, n)
+    lighting.build_floor2(m)                # HL12: Floor 2's roads, lanes, Highrest and the Pass lit at night
+    import floor2_herds                     # HL12: Floor 2's small game, herds of grazers on the Downs and the Shelf
+    floor2_herds.place(m)
     link_floors(m)
     m.finish()
+    unlit = lighting.check_floor2(m)        # HL12: the build fails while a Floor 2 road tile is left in the dark
+    if unlit:
+        more = f"\n... and {len(unlit) - 40} more" if len(unlit) > 40 else ""
+        sys.exit("FAIL: Floor 2 lighting:\n" + "\n".join(unlit[:40]) + more)
     if getattr(m, "wilds", None):           # the walk test for the hunting grounds (FLOOR1_WILDS_PLAN.md 5.2.9)
         import wilds
         import designed

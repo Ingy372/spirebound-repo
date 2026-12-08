@@ -367,6 +367,9 @@ def build_world():
                    (layout_floor1.X0 + layout_floor1.TOWN["x"], layout_floor1.Y0 + layout_floor1.TOWN["y"]))
     for n in mapgen.BUILT_FLOORS:
         layout_floor.build(m, n)
+    lighting.build_floor2(m)                  # HL12, as tools/mapgen.py
+    import floor2_herds
+    floor2_herds.place(m)
     mapgen.link_floors(m)
     m.finish()
     return m

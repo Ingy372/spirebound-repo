@@ -41,6 +41,18 @@ TIER_GOLD = {1: 500, 2: 1000, 3: 2000, 4: 3500, 5: 6000}
 # what a thing costs in town (the dearer shop where two sell it: Quartermaster Bryn, Fletcher Tamsin)
 PRICE = {"health potion": 50, "mana potion": 56, "ham": 8, "arrow": 2}
 STALL_SECONDS = 1800      # design 14.3: 30 minutes of play without level or quest progress
+# HL12: Floor 2's small game and evening (scripts/spirebound/floor2_herds.lua, floor2_evening.lua). Testers reach Floor 2
+# with HL13; a tester standing on Floor 2 then, once every two hours of play, hunts a herd on the open land for a moment
+# (one hit makes the whole herd bolt, and its alarm line reaches the client log) and uses the herders' fire (a supper
+# and a tale at night, "the fire is cold" by day: either line proves the evening works). Coverage: floor2_herds.lua,
+# floor2_evening.lua in tools/nightrun/coverage.json.
+FLOOR2_BOX = (2000, 1000, 300)
+FLOOR2_LIFE_EVERY = 7200
+
+
+def on_floor2(st):
+    x0, y0, size = FLOOR2_BOX
+    return bool(st) and x0 <= st.get("x", 0) < x0 + size and y0 <= st.get("y", 0) < y0 + size
 COUNTERS = ("died", "kills", "potions", "manaPots")
 FOOD_IDS = {3577, 3578, 3582, 3585, 3586, 3587, 3588, 3589, 3590, 3591, 3592, 3593, 3595, 3600, 3601, 3606, 3607, 3725}
 # never sold, so they do not make the bag "full": coins, potions, empty flasks, arrows, spears, rope, shovel, rod, torch
@@ -594,7 +606,25 @@ class Tester:
             return self.town(why)
         if self.upgrade_errand():
             return
+        if on_floor2(st) and self.played - getattr(self, "f2_life_at", -1e12) > FLOOR2_LIFE_EVERY:
+            return self.floor2_life()
         self.hunt_lap(self.pick_ground())
+
+    def floor2_life(self):
+        """HL12: a herd on the open land and the herders' fire (see FLOOR2_LIFE_EVERY)."""
+        self.f2_life_at = self.played
+        w, st = wp(), self.st
+        herds = [v for k, v in w.items() if k.startswith("f2_herd_")]
+        if herds:
+            h = min(herds, key=lambda p: abs(p[0] - st["x"]) + abs(p[1] - st["y"]))
+            self.note(f"Floor 2: a herd grazing at {tuple(h)}: hunting it for a moment (it should bolt)")
+            self.walk(h, label="to a herd")
+            self.play([{"do": "hunt", "seconds": 20, "radius": 5, "home": list(h)}], "a Floor 2 herd")
+        camp = w.get("f2_herders_camp")
+        if camp:
+            self.note("Floor 2: to the herders' fire")
+            self.walk((camp[0], camp[1] - 1, camp[2]), label="to the herders' camp")
+            self.play([{"do": "use", "at": [camp[0], camp[1] - 2, camp[2]]}, {"do": "wait", "seconds": 2}], "the herders' fire")
 
     def stalled(self):
         """Design 14.3: no level or quest progress for 30 minutes of play: change content; after a second stall, back to

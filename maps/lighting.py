@@ -56,9 +56,14 @@ def _lights(m, z):
     return {(x, y) for (x, y, zz), items in m.items.items() if zz == z and any(i in LIGHT for i, _a in items)}
 
 
-def light_paths(m, tiles, z, reach, banned=frozenset(), doors=frozenset()):
+def light_paths(m, tiles, z, reach, banned=frozenset(), doors=frozenset(), post=LAMP_POST, walls=True, first=(),
+                squares=False, open_sky=False):
     """Put lamp posts beside the path tiles (a set of (x, y)) so each lies within `reach` tiles of a light. Returns the
-    number of lamps placed."""
+    number of lamps placed. post: what stands on the verge (Floor 2's country has its own lanterns); walls: also hang
+    lamps on street-facing walls where no post fits; first: (x, y, item) lights placed before the rest, each on the
+    free verge tile nearest that spot (Floor 2's cairn lamps at the road junctions); squares: a post may stand out in
+    a wide open square (Floor 2's towns); open_sky: never under raised rock or on a rock face (Floor 2's cliffs and
+    mesas)."""
     lights = _lights(m, z)
     tiles = set(tiles)
     inb = set()                                           # inside a building (walls included): never
@@ -88,8 +93,11 @@ def light_paths(m, tiles, z, reach, banned=frozenset(), doors=frozenset()):
     def blocked(x, y):
         return (x, y, z) not in m.ground or bool(m.items.get((x, y, z))) or (x, y) in lights
 
+    def under_rock(x, y):
+        return open_sky and ((x, y, z - 1) in m.ground or m.ground.get((x, y, z)) in ROCK_FACE)
+
     def ok(x, y):
-        if (x, y) in tiles or (x, y) in banned or not S.free(m, x, y, z):
+        if (x, y) in tiles or (x, y) in banned or not S.free(m, x, y, z) or under_rock(x, y):
             return False
         if not any((x + a, y + b) in tiles for a in (-1, 0, 1) for b in (-1, 0, 1)):
             return False                                  # only on the verge, right beside the path
@@ -103,6 +111,13 @@ def light_paths(m, tiles, z, reach, banned=frozenset(), doors=frozenset()):
         return True
 
     placed = 0
+    for (fx, fy, item) in first:
+        spots = sorted(((max(abs(a), abs(b)), abs(a) + abs(b), fx + a, fy + b) for a in range(-3, 4) for b in range(-3, 4)))
+        spot = next(((x, y) for _d, _e, x, y in spots if ok(x, y)), None)
+        if spot and not any(max(abs(spot[0] - u), abs(spot[1] - v)) <= 4 for u, v in near(spot, 4)):
+            m.put(spot[0], spot[1], z, item)
+            add(spot)
+            placed += 1
     for t in sorted(tiles, key=lambda p: (p[1], p[0])):
         if lit(t):
             continue
@@ -118,7 +133,33 @@ def light_paths(m, tiles, z, reach, banned=frozenset(), doors=frozenset()):
                 if best is None or s > score:
                     best, score = (x, y), s
         if best:
-            m.put(best[0], best[1], z, LAMP_POST)
+            m.put(best[0], best[1], z, post)
+            add(best)
+            placed += 1
+    # a square too wide to light from its edges (Highrest's market): a post out in the open, on a tile whose eight
+    # neighbours are all open paving, so it never narrows a way
+    def open_spot(x, y):
+        if (x, y) not in tiles or (x, y) in banned or not S.free(m, x, y, z) or (x, y) in lights or under_rock(x, y):
+            return False
+        if any(max(abs(x - u), abs(y - v)) <= 2 for u, v in near((x, y), 2)):
+            return False
+        return all((x + a, y + b) in tiles and S.free(m, x + a, y + b, z) for a in (-1, 0, 1) for b in (-1, 0, 1))
+
+    for t in (sorted(tiles, key=lambda p: (p[1], p[0])) if squares else ()):
+        if lit(t):
+            continue
+        best, score = None, 0
+        for a in range(-reach, reach + 1):
+            for b in range(-reach, reach + 1):
+                x, y = t[0] + a, t[1] + b
+                if not open_spot(x, y):
+                    continue
+                sc = sum(1 for u in range(-reach, reach + 1) for v in range(-reach, reach + 1)
+                         if (x + u, y + v) in tiles and not lit((x + u, y + v))) * 100 - (abs(a) + abs(b))
+                if best is None or sc > score:
+                    best, score = (x, y), sc
+        if best:
+            m.put(best[0], best[1], z, post)
             add(best)
             placed += 1
     # where no post fits (a street squeezed between buildings): a lamp on a wall that faces the street. Seen from
@@ -127,7 +168,7 @@ def light_paths(m, tiles, z, reach, banned=frozenset(), doors=frozenset()):
     from mapgen import FAMILIES
     plain_h = {f["h"] for f in FAMILIES.values()}
     plain_v = {f["v"] for f in FAMILIES.values()}
-    for t in sorted(tiles, key=lambda p: (p[1], p[0])):
+    for t in (sorted(tiles, key=lambda p: (p[1], p[0])) if walls else ()):
         if lit(t):
             continue
         best = None
@@ -241,3 +282,226 @@ def build(m, bounds, town, Z=7):
     n_road = light_roads(m, bounds, (tx, ty, HP.W, HP.H))
     print(f"lighting: {n_main} lamp posts in Hearthgate, {n_poor} in Lantern Row, {n_road} along the roads; "
           f"{dark} lights taken out of the dark caves; {len(getattr(m, 'dark_left', []))} path tiles left unlit")
+
+
+# ===================================================================================================== Floor 2 (HL12)
+# Floor 2, the Highlands (roadmap HL12; Jay's rule above holds on every floor). Run by tools/mapgen.py after every floor
+# is built, so it reads the roads as they finally stand: a road, spur, lane or street added later (the houses' lanes,
+# a new path to a landmark) is in m.road_tiles and gets its lights on the next build, with no list to keep.
+#   * Highrest and the houses' grounds (every "town" zone): a light within 3 tiles (the town's own gold lamp posts, and
+#     wall lamps where the street is squeezed between houses).
+#   * The country's roads, spurs and paths: within 5, plainer and sparser than in town: herders' lanterns on poles on
+#     the verge, and a cairn lamp (a stone fire basin) at every road junction first.
+#   * The Pass: coal basins along the canyon up to the Horn Brute's basin, torches on the lane's wall to the tower.
+#   * Never inside a hunting ground (the walled grounds' rectangles), never in a dark cave.
+# check_floor2() fails the map build when a Floor 2 road tile is left unlit or a light stands in a dark cave.
+F2_POLE = 2109          # a lantern on a pole (Tibia's plain "street lamp"): the herders' lanterns along the country roads
+F2_CAIRN = 2115         # a stone coal basin: the cairn lamps at the junctions
+F2_BASIN = 2113         # coal basins up the Pass's canyon
+TORCH_H, TORCH_V = 2941, 2931
+LIGHT.update({F2_POLE: 7, F2_CAIRN: 7})
+DARK_ONLY |= {F2_POLE, F2_CAIRN}
+REACH_COUNTRY = 5
+ROCK_FACE = {1128}      # the cliff and rock ground under the raised land
+JUNCTION_RING = 4       # a road tile is at a junction when the road leaves the ring this far round it three or more ways
+JUNCTION_GAP = 10       # junctions closer than this are one crossing
+
+# Floor 2's party caves (Claude's call, Jay can veto): the two deepest are pitch dark, the two shallower keep torches.
+DARK.update({
+    "f2_steppe": "The Dry Wells",           # under Dustwind Steppe (46-54): a dry riverbed of well shafts, no fire down there
+    "f2_canyon": "The Stampede Deeps",      # under Bullrun Canyon (52-60), the floor's hardest ground: the herds' dark
+})
+
+
+def _floor_box(n):
+    from floors import origin, SIZE
+    x0, y0 = origin(n)
+    return x0, y0, SIZE
+
+
+def _in_rect(x, y, r):
+    return r[0] <= x <= r[2] and r[1] <= y <= r[3]
+
+
+def junctions(tiles, ring=JUNCTION_RING):
+    """The middles of the road junctions among `tiles` (a set of (x, y)): places where, on the square ring `ring` tiles
+    round a road tile, the road crosses it in three or more separate stretches."""
+    order = ([(a, -ring) for a in range(-ring, ring)] + [(ring, b) for b in range(-ring, ring)] +
+             [(a, ring) for a in range(ring, -ring, -1)] + [(-ring, b) for b in range(ring, -ring, -1)])
+    hits = set()
+    for (x, y) in tiles:
+        on = [(x + a, y + b) in tiles for a, b in order]
+        if all(on) or not any(on):
+            continue
+        k = on.index(False)
+        on = on[k:] + on[:k]
+        runs = sum(1 for i in range(len(on)) if on[i] and not on[i - 1])
+        if runs >= 3:
+            hits.add((x, y))
+    out, seen = [], set()
+    for h in sorted(hits):
+        if h in seen:
+            continue
+        grp, todo = [], [h]
+        seen.add(h)
+        while todo:
+            c = todo.pop()
+            grp.append(c)
+            for a in (-1, 0, 1):
+                for b in (-1, 0, 1):
+                    q = (c[0] + a, c[1] + b)
+                    if q in hits and q not in seen:
+                        seen.add(q)
+                        todo.append(q)
+        cx = sum(p[0] for p in grp) / len(grp)
+        cy = sum(p[1] for p in grp) / len(grp)
+        out.append((len(grp), min(grp, key=lambda p: ((p[0] - cx) ** 2 + (p[1] - cy) ** 2, p))))
+    # one junction, one cairn: places closer than JUNCTION_GAP are the same crossing seen twice (wide roads)
+    keep = []
+    for _n, p in sorted(out, key=lambda t: (-t[0], t[1])):
+        if all(max(abs(p[0] - q[0]), abs(p[1] - q[1])) >= JUNCTION_GAP for q in keep):
+            keep.append(p)
+    return sorted(keep)
+
+
+def _f2_areas(m, n=2):
+    """(country road tiles, town road tiles, ground rect tiles) of floor n at the surface, by z: {z: (country, town)}."""
+    x0, y0, size = _floor_box(n)
+    grounds = set()
+    for L in getattr(m, "wilds", []):
+        if L["c"].get("floor", 1) == n:
+            grounds |= L["rect"]
+    towns = [zn[1:5] for zn in m.zones if zn[0] == "town" and zn[5] in (7, None)
+             and x0 <= zn[1] < x0 + size and y0 <= zn[2] < y0 + size]
+    out = {}
+    for (x, y, z) in m.road_tiles:
+        if not (x0 <= x < x0 + size and y0 <= y < y0 + size) or (x, y) in grounds:
+            continue
+        country, town = out.setdefault(z, (set(), set()))
+        (town if any(_in_rect(x, y, r) for r in towns) else country).add((x, y))
+    return out, grounds
+
+
+def _pass_paths(m, n=2):
+    """The Pass's canyon and lane (world (x, y) at z 7), if the tower part built them."""
+    sp = getattr(m, "floor2_spire", None)
+    if n != 2 or not sp or "pass_" not in sp:
+        return set(), set(), set()
+    x0, y0, _s = _floor_box(n)
+    w = lambda cells: {(x0 + x, y0 + y) for (x, y) in cells}
+    return w(sp["pass_"]["canyon"]), w(sp["pass_"]["lane"]), w(sp["pass_"]["arena"])
+
+
+def build_floor2(m, n=2):
+    """Floor 2's night lighting (see above). Returns a dict of counts and prints one line."""
+    from floor1_features import _hub_line
+    dark = darken(m)
+    signs = 0
+    for L in getattr(m, "wilds", []):
+        if L["c"].get("floor", 1) == n and L["id"] in DARK and any(z > 7 for z in L["levels"]):
+            signs += bool(_hub_line(m, L, DARK_SIGN))
+    areas, grounds = _f2_areas(m, n)
+    doors = _door_ids()
+    counts = dict(town=0, country=0, cairns=0, pass_=0, dark=dark, signs=signs)
+    for z, (country, town) in sorted(areas.items()):
+        houses = {(x, y) for (x, y, zz) in m.house if zz == z}
+        ramps = {(x, y) for (x, y, zz) in getattr(m, "ramp_tiles", ()) if zz == z}
+        banned = grounds | houses | ramps
+        counts["town"] += light_paths(m, town, z, REACH_TOWN, banned=banned, doors=doors, squares=True, open_sky=True)
+        cairns = [(x, y, F2_CAIRN) for (x, y) in junctions(country | town) if (x, y) in country]
+        counts["country"] += light_paths(m, country, z, REACH_COUNTRY, banned=banned, doors=doors, post=F2_POLE,
+                                         walls=False, first=cairns, open_sky=True)
+    canyon, lane, arena = _pass_paths(m, n)
+    if canyon:
+        from mapgen import FAMILIES
+        z = 7
+        banned = arena | lane | grounds
+        counts["pass_"] += light_paths(m, canyon, z, 4, banned=banned, doors=doors, post=F2_BASIN, walls=False, squares=True,
+                                       open_sky=True)
+        # the lane to the tower door: a torch on its west wall every five tiles (seen from the lane: wall west of it)
+        piece = FAMILIES["stone"]["v"]
+        xs = sorted({x for x, _y in lane})
+        for y in sorted({y for _x, y in lane}):
+            wx = xs[0]
+            its = [i for i, _a in m.items.get((wx, y, z), [])]
+            if y % 5 == 0 and its and its[-1] == piece:
+                m.put(wx, y, z, TORCH_V)
+                counts["pass_"] += 1
+    counts["switchback"] = len(switchback_lamps(m, n))
+    x0, y0, size = _floor_box(n)
+    counts["cairns"] = sum(1 for (x, y, z), its in m.items.items() if x0 <= x < x0 + size and y0 <= y < y0 + size
+                           and any(i == F2_CAIRN for i, _a in its))
+    m.f2_lit = dict(counts)
+    print(f"lighting, Floor {n}: {counts['town']} lamps in Highrest and the house lanes, {counts['country']} lights on "
+          f"the country roads ({counts['cairns']} cairn lamps at junctions), {counts['pass_']} in the Pass, "
+          f"{counts['switchback']} on the Switchback for the lamplighter; "
+          f"{dark} lights taken out of the dark caves; {len(check_floor2(m, n))} problems")
+    return counts
+
+
+def switchback_lamps(m, n=2):
+    """The lamp posts along Highrest's Switchback, in order from the West Gate up: named points f2_switchback_lamp_<i>
+    for the evening event that lights them one by one at dusk (scripts/spirebound/floor2_evening.lua)."""
+    import highrest_plan as HRP
+    x0, y0, _s = _floor_box(n)
+    ox, oy = x0 + HRP.TOWN[0], y0 + HRP.TOWN[1]
+    pts = next((p for name, _g, p, _w in HRP.STREETS if name == "the Switchback"), None)
+    if not pts:
+        return []
+    pts = [(ox + x, oy + y) for x, y in pts]
+    found = {}
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+        for x in range(min(ax, bx) - 3, max(ax, bx) + 4):
+            for y in range(min(ay, by) - 3, max(ay, by) + 4):
+                if any(i == LAMP_POST for i, _a in m.items.get((x, y, 7), [])):
+                    found[(x, y)] = True
+
+    def along(p):                                     # how far up the Switchback the lamp stands
+        best, run = None, 0.0
+        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+            seg = abs(bx - ax) + abs(by - ay)
+            t = 0.0 if seg == 0 else max(0.0, min(1.0, ((p[0] - ax) * (bx - ax) + (p[1] - ay) * (by - ay)) / float(seg * seg)))
+            cx, cy = ax + (bx - ax) * t, ay + (by - ay) * t
+            d = max(abs(p[0] - cx), abs(p[1] - cy))
+            if best is None or d < best[0]:
+                best = (d, run + t * seg)
+            run += seg
+        return best[1]
+
+    lamps = sorted(found, key=lambda p: (along(p), p))
+    for i, (x, y) in enumerate(lamps, 1):
+        m.points[f"f2_switchback_lamp_{i}"] = (x, y, 7)
+    return lamps
+
+
+def check_floor2(m, n=2):
+    """Problems for the map build: a Floor 2 road, street, lane or Pass path tile with no light near it (3 tiles in a
+    town zone, 5 in the country, 4 in the Pass), or a light in one of Floor 2's dark caves."""
+    out = []
+    areas, _g = _f2_areas(m, n)
+    canyon, _lane, _arena = _pass_paths(m, n)
+    sets = [(z, country, REACH_COUNTRY) for z, (country, _t) in areas.items()]
+    sets += [(z, town, REACH_TOWN) for z, (_c, town) in areas.items()]
+    if canyon:
+        sets.append((7, canyon - set().union(*(c for c, _t in areas.values())), 4))
+    for z, tiles, reach in sets:
+        lights = _lights(m, z)
+        grid = {}
+        for (a, b) in lights:
+            grid.setdefault((a // 8, b // 8), []).append((a, b))
+        for (x, y) in sorted(tiles, key=lambda p: (p[1], p[0])):
+            near = (q for gx in range((x - reach) // 8, (x + reach) // 8 + 1)
+                    for gy in range((y - reach) // 8, (y + reach) // 8 + 1) for q in grid.get((gx, gy), ()))
+            if not any(max(abs(x - a), abs(y - b)) <= reach for a, b in near):
+                out.append(f"lighting: Floor {n} path tile {x},{y},{z} has no light within {reach} tiles")
+    for L in getattr(m, "wilds", []):
+        if L["c"].get("floor", 1) == n and L["id"] in DARK:
+            for z in L["levels"]:
+                if z > 7:
+                    xs = [t[0] for t in L["boxes"][z]]
+                    ys = [t[1] for t in L["boxes"][z]]
+                    for x in range(min(xs) - 1, max(xs) + 2):
+                        for y in range(min(ys) - 1, max(ys) + 2):
+                            if any(i in DARK_ONLY for i, _a in m.items.get((x, y, z), [])):
+                                out.append(f"lighting: a light in the dark cave {DARK[L['id']]} at {x},{y},{z}")
+    return out

@@ -111,6 +111,35 @@ ROAMERS = {
                      title="Sunchaser"),
 }
 
+# ---------------------------------------------------------------- small game: the herds (roadmap HL12)
+# Harmless grazers in herds on the Downs and the Shelf, between the grounds (maps/floor2_herds.py places them; DESIGN.md
+# 3.4b, the plan's section 4). Shy like Floor 1's small game: they keep away from people (they "run" at full health),
+# and the floor's twist goes one better: when one of a herd is hurt, the whole herd bolts at once
+# (scripts/spirebound/floor2_herds.lua, the event SpireHerdBolt). Small game's pay: a few percent of a Horned Grazer's
+# experience, food and feathers, no coins and no material, so a herd never becomes a farm; never a hunting task.
+# Looks: our approved Floor 1 small game and ram, borrowed until their own art (ART_REQUESTS.md). Claude's call, Jay can veto.
+HERD_XP_SHARE = 0.08            # a herd animal pays at most this share of a Horned Grazer's experience (balance.py --check)
+HERD_EVENT = "SpireHerdBolt"
+HERDS = {
+    "Highland Roe": dict(desc="a highland roe", look=(2343, 0, 0, 0, 0, 0), corpse=4016, hp=110, xp=12, speed=190,
+                         loot=[(3577, 40000, 2)], voices=[]),
+    "Fell Wether": dict(desc="a fell wether", look=(607,), corpse=5994, hp=150, xp=15, speed=150,
+                        loot=[(3577, 50000, 3), (3582, 8000, 1)], voices=["Baaah.", "Mehhh."]),
+    "Heath Grouse": dict(desc="a heath grouse", look=(2344, 0, 0, 0, 0, 0), corpse=4330, hp=55, xp=6, speed=170,
+                         loot=[(3606, 25000, 1), (5890, 40000, 2)], voices=["Go-bak, go-bak, go-bak!"]),
+}
+
+
+def herd_monsters():
+    """The herd animals as gen_monsters rows (Floor 2's monster files)."""
+    out = {}
+    for name, d in HERDS.items():
+        out[name] = dict(desc=d["desc"], look=d["look"], corpse=d["corpse"], hp=d["hp"], xp=d["xp"], speed=d["speed"],
+                         race="blood", hostile=False, attacks=[], armor=2, defense=3, run=d["hp"], loot=list(d["loot"]),
+                         dist=1, floor=FLOOR, voices=list(d["voices"]), events=[HERD_EVENT, "SpireHerdGone"])
+    return out
+
+
 # ---------------------------------------------------------------- materials (DESIGN.md 10: every monster drops one)
 # monster -> (item id, name, plural, chance per 100,000, max count). Item ids are Tibia pictures used as placeholders,
 # renamed (data/item_renames_floor2.json) until our own icons (ART_REQUESTS.md). The Outfitter of Highrest buys them.
@@ -147,6 +176,7 @@ MATERIALS = {   # monster -> (material, chance per 100,000, max count)
 }
 # habits (DESIGN.md 9.4) of the new ones, merged into tools/balance.py HABITS
 HABITS = {"Hornguard": ("sentry", 1.4), "Hornguard Slinger": ("sentry", 1.1),
+          "Highland Roe": ("pack", 0.1), "Fell Wether": ("pack", 0.1), "Heath Grouse": ("pack", 0.1),   # HL12 herds
           "Greymane": ("loner", 2.5), "The Hive Regent": ("loner", 2.5), "Scarback": ("loner", 2.5),
           "Old Bellwether": ("loner", 2.5), "Sunscale": ("loner", 2.5)}
 
@@ -205,6 +235,7 @@ def extra_monsters(coins, scale, hunt_damage):
         r = dict(d, coins=0)
         out[name] = _row(name, r, coins, scale, hunt_damage)
         out[name]["events"] = ["SpireF2RoamerDeath"]
+    out.update(herd_monsters())                    # HL12: the herds on the open land
     return out
 
 
@@ -340,6 +371,22 @@ def problems(monsters, prices=None):
     lo, hi = MATERIAL_SHARE_RANGE
     if not lo <= share <= hi:
         out.append(f"Floor 2: materials pay {share:.0%} of the ordinary monsters' coins (want {lo:.0%}-{hi:.0%})")
+    grazer = monsters.get("Horned Grazer")
+    for name in HERDS:                             # HL12: the herds stay small game
+        h = monsters.get(name)
+        if not h:
+            out.append(f"Floor 2 herds: {name} has no monster file")
+            continue
+        if h.get("hostile", True) or h["attacks"] or h.get("run", 0) < h["hp"]:
+            out.append(f"Floor 2 herds: {name} must be harmless and shy (no attacks, not hostile, runs at full health)")
+        if balance.coin_value(h["loot"]):
+            out.append(f"Floor 2 herds: {name} drops coins")
+        if grazer and h["xp"] > HERD_XP_SHARE * grazer["xp"]:
+            out.append(f"Floor 2 herds: {name} pays {h['xp']} experience, over {HERD_XP_SHARE:.0%} of a Horned Grazer's")
+        if name not in balance.NOT_TASKS:
+            out.append(f"Floor 2 herds: {name} must never be a hunting task (tools/balance.py NOT_TASKS)")
+        if HERD_EVENT not in h.get("events", []):
+            out.append(f"Floor 2 herds: {name} does not bolt with its herd (event {HERD_EVENT})")
     grounds = {c["id"]: c for c in CAMPS}
     for name, e in ELITES.items():
         if e["ground"] not in grounds:

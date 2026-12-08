@@ -396,6 +396,7 @@ NOT_TASKS = {"Pen Rat",   # the Arrival Yard's tutorial rats (Claude's call, Jay
              # 54fd3380 put them on the Taskmaster's list as 50-kill, 280-gold tasks)
              "Meadow Hare", "Dapple Fawn", "Thistle Hen", "Acorn Squirrel",
              "Sluice Warden"}          # the Underkeep Wing 1 mini-boss (one at a time, half-hour respawn): not a 20-kill task
+NOT_TASKS |= set(__import__("floor2_monsters").HERDS)     # HL12: Floor 2's herds are small game too
 
 
 def floor_of(x, y):
