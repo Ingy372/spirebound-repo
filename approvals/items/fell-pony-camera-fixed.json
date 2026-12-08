@@ -1,0 +1,14 @@
+{
+  "id": "fell-pony-camera-fixed",
+  "title": "Fell Pony in Tibia's camera (one standing frame)",
+  "kind": "art",
+  "date": "2026-12-08",
+  "status": "open",
+  "ask": "Is the camera angle right now? If yes, the walk and the other views get drawn.",
+  "recommend": "I think the angle is right: laid over Tibia's horse it covers 86% of its outline, the far legs stand up and left of the near ones, and one foreleg is lifted. Still weaker than Tibia's: fewer colours, and the back is a rather level band.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/hl10/fell_pony_hand_finish_legs_E.png"
+  ]
+}
