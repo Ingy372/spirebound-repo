@@ -3,7 +3,7 @@
   "title": "Ranger and Arcanist second addon: pick from three sketches each",
   "kind": "art",
   "date": "2026-12-08",
-  "status": "open",
+  "status": "answered",
   "ask": "Ranger: A (hood thrown back, gilt circlet, small feather), B (hood up with gilt trim and a half mask) or C (hawk cowl)? Arcanist: A (tall collar behind the head), B (slim gilt circlet with an ember stone) or C (deep velvet cowl)?",
   "recommend": "Ranger A: showing the hair changes the look most without adding bulk. Arcanist A: the collar frames the head and reads as rank; C is my second.",
   "old": [],
@@ -11,5 +11,9 @@
   "pictures": [
     ".local/review/addons/pick_ranger_addon2.png",
     ".local/review/addons/pick_arcanist_addon2.png"
-  ]
+  ],
+  "answer": {
+    "words": "horse A, Ranger C and none for arcanist (red outfit) i still only like the cape",
+    "date": "2026-12-08"
+  }
 }
