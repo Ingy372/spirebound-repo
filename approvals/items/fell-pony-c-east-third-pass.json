@@ -1,0 +1,15 @@
+{
+  "id": "fell-pony-c-east-third-pass",
+  "title": "Fell Pony, standing east frame, drawn inside the camera you picked (third pass)",
+  "kind": "art",
+  "date": "2026-12-09",
+  "status": "open",
+  "ask": "Left: Tibia's horse. Middle: the grey render you said yes to. Right: ours, drawn by hand inside that outline. Is this east frame good enough to build the other three views and the walk from? Say what is still off (the marking page lets you circle a spot).",
+  "recommend": "Yes as the base: the camera now matches, the back is seen from on top, the head and mane hold up. Tack and a livelier stance come with the walk.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/hl10/c/fell_pony_c_sheet.png",
+    ".local/review/hl10/c/fell_pony_c_12x.png"
+  ]
+}
