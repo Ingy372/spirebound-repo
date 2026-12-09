@@ -153,7 +153,7 @@ def project(points, cam, facing="E"):
     return sx, sy
 
 
-def render(b, pose, cam, facing="E", size=SIZE):
+def render(b, pose, cam, facing="E", size=SIZE, clean=False):
     """Silhouette mask and a part map (0 none, 1 torso, 2 neck, 3 head, 4 tail, 5-8 legs) by depth order."""
     parts, joints = figure(b, pose)
     order = ["leg_ff", "leg_fh", "tail", "torso", "neck", "head", "leg_nh", "leg_nf"]
@@ -166,6 +166,9 @@ def render(b, pose, cam, facing="E", size=SIZE):
         m = np.zeros((size, size), bool)
         m[iy[ok], ix[ok]] = True
         m = cs.erode(cs.dilate(m, 1), 1) | m
+        if clean:                                  # solid parts with no pinholes (pinholes read as drawn lines)
+            from scipy import ndimage
+            m = ndimage.binary_fill_holes(ndimage.binary_closing(m, iterations=2) | m)
         pmap[m] = ids[name]
     return pmap > 0, pmap, joints
 
@@ -195,7 +198,7 @@ def fit_view(target, facing, effort=1.0, fixed_body=None, fixed_cam=None, seed=1
     return r
 
 
-def fit_frames(targets, facing, effort=1.0, fixed_body=None, fixed_cam=None, seed=1, feet_up=None):
+def fit_frames(targets, facing, effort=1.0, fixed_body=None, fixed_cam=None, seed=1, feet_up=None, prior=None):
     """Fit one body (unless fixed) and one camera (keys in fixed_cam held) to several frames of the same view at
     once, each frame with its own leg pose: the camera then has to explain every frame, so it cannot bend to stand in
     for one frame's leg positions. feet_up: the measured rise of the far feet over the near feet (px); when given,
@@ -225,6 +228,10 @@ def fit_frames(targets, facing, effort=1.0, fixed_body=None, fixed_cam=None, see
         if feet_up is not None:
             up = np.mean([u for _l, u in far_feet(b, poses[0], cam, facing)])
             v += 0.04 * abs(up - feet_up)
+        if prior is not None and fixed_body is None:
+            lo, hi = prior                       # leg length (ground to elbow) against chest depth
+            r = (b["height"] - 0.25 * b["depth"]) / b["depth"]
+            v += 0.5 * (max(0.0, lo - r) + max(0.0, r - hi))
         return v
     res = differential_evolution(loss, bounds, seed=seed, maxiter=int(160 * effort), popsize=12, tol=1e-6,
                                  mutation=(0.5, 1.0), recombination=0.8, polish=False, updating="deferred",
@@ -238,6 +245,74 @@ def fit_frames(targets, facing, effort=1.0, fixed_body=None, fixed_cam=None, see
     return {"body": b, "poses": poses, "pose": poses[0], "camera": cam, "iou": round(float(np.mean(ious)), 3),
             "ious": [round(v, 3) for v in ious], "wrong_px": int(np.mean(wrong)),
             "target_px": int(np.mean([t.sum() for t in targets]))}
+
+
+REAL_HORSE = (0.9, 1.4)     # leg (ground to elbow) against chest depth on real horses and ponies
+
+
+def drawn_block(b, pose, cam, facing):
+    """The block figure as an artist would line it: flat tones, a dark line round every part where it meets
+    another part or the background (so a leg reads apart from the body and from the other legs)."""
+    m, pmap, _j = render(b, pose, cam, facing, clean=True)
+    img = np.zeros((SIZE, SIZE, 4), np.uint8)
+    for k, col in TONES.items():
+        img[pmap == k] = col + (255,)
+    edge = np.zeros_like(m)
+    for dy, dx in ((0, 1), (1, 0), (0, -1), (-1, 0)):
+        nb = np.roll(np.roll(pmap, dy, 0), dx, 1)
+        edge |= (pmap > 0) & (nb != pmap)
+    img[edge] = (30, 30, 30, 255)
+    return img
+
+
+def leg_cues(img, facing=None):
+    """How much leg comes free of the body, with drawn dark lines as gaps (as an artist reads them): the body's
+    bottom is the lowest row in which the middle of the figure (30-70 % of its width) is still mostly filled; the free
+    leg is everything below it, as a share of the figure's height. A side view with a belly line shows its legs in full
+    under it; a figure seen from above covers the leg tops with the barrel and shows less. Also returns the most
+    separate pieces seen in one row of that band (noisy: feathering and tone splits count too, so it is not fitted)."""
+    fig = img[..., 3] > 0
+    if not fig.any():
+        return 0, 0.0
+    L = cs.luminance(img[..., :3])
+    cut = min(cs.OUTLINE_LUM, float(np.percentile(L[fig], 12)))
+    a = fig & (L > cut)
+    ys, xs = np.nonzero(fig)
+    y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()
+    H, W = y1 - y0 + 1, x1 - x0 + 1
+    xm0, xm1 = x0 + int(0.3 * W), x0 + int(0.7 * W)
+    rows = [y for y in range(y0, y1 + 1) if a[y, xm0:xm1].mean() >= 0.75]
+    bottom = max(rows) if rows else y0
+    pieces = max([len(cs._runs(a[y])) for y in range(bottom + 2, y1 - 1)] or [0])
+    return pieces, (y1 - bottom) / H
+
+
+def free_leg(frames, facing):
+    """The median share of the height shown as free leg over a list of frames."""
+    return float(np.median([leg_cues(f, facing)[1] for f in frames]))
+
+
+def cue_mismatch(ours, ref):
+    """Cost of a free-leg mismatch: a tenth of the height counts as much as 25 % of outline overlap."""
+    return abs(ours - ref) * 2.5
+
+
+def tilt_profile(look, facing, frames, tilts, effort, body=None, prior=REAL_HORSE, seed=11, log=print):
+    """For each tilt, the best block figure (body held to a real horse's build unless given) and how well its outline
+    and its free leg length (traced the same way on the block figure lined like a drawing) match the look."""
+    targets = [look.frames[facing][i][..., 3] > 0 for i in frames]
+    ref = free_leg(look.frames[facing], facing)
+    rows = []
+    for el in tilts:
+        f = fit_frames(targets, facing, effort, fixed_body=body, fixed_cam={"elevation": el}, seed=seed, prior=prior)
+        ours = free_leg([drawn_block(f["body"], ps, f["camera"], facing) for ps in f["poses"]], facing)
+        score = (1 - f["iou"]) + cue_mismatch(ours, ref)
+        rows.append({"elevation": el, "overlap": f["iou"], "free_leg": round(ours, 3), "score": round(score, 3), "fit": f})
+        log(f"  facing {facing} at {el} deg down: outline {f['iou']:.0%}, free leg {ours:.2f} of the height "
+            f"(Tibia {ref:.2f}), score {score:.3f}", flush=True)
+    best = min(rows, key=lambda r: r["score"])
+    near = [r["elevation"] for r in rows if r["score"] <= best["score"] + 0.03]
+    return {"rows": rows, "best": best, "range": [min(near), max(near)], "ref_free_leg": round(ref, 3)}
 
 
 def far_feet(b, pose, cam, facing):
@@ -259,56 +334,48 @@ def cmd_fit(a):
     look = cs.load_look(a.look)
     frs = [int(v) for v in a.frames.split(",")]
     fr = frs[0]
-    masks = {d: [look.frames[d][i][..., 3] > 0 for i in frs] for d in "ESWN"}
-    diag = {"S": all(np.array_equal(s_, e_.T) for s_, e_ in zip(masks["S"], masks["E"])),
-            "N": all(np.array_equal(n_, w_.T) for n_, w_ in zip(masks["N"], masks["W"]))}
-    summ = cs.study(look)["views"]
-    feet = {d: summ[d]["summary"]["far_up"] for d in "EW"}
-    pairs = {d: summ[d]["summary"]["feet_pairs"] for d in "EW"}
-    print(f"fitting {look.label} frames {frs} (south = east turned: {diag['S']}, north = west turned: {diag['N']}); "
-          f"far feet measured {feet['E']} px up facing E ({pairs['E']} pairs), {feet['W']} px facing W ({pairs['W']} pairs)")
-    fe = fit_frames(masks["E"], "E", a.effort, seed=1, feet_up=feet["E"])
-    print(f"  east: overlap {fe['iou']:.0%}", flush=True)
-    fw = fit_frames(masks["W"], "W", a.effort, fixed_body=fe["body"], seed=2, feet_up=feet["W"])
-    print(f"  west (same body, own camera): overlap {fw['iou']:.0%}", flush=True)
-    ce = fe["camera"]
-    one = {"azimuth": ce["azimuth"], "elevation": ce["elevation"], "shear": ce["shear"], "scale": ce["scale"]}
-    f1 = fit_frames(masks["W"], "W", a.effort * 0.6, fixed_body=fe["body"], fixed_cam=one, seed=3)
-    print(f"  west through east's camera turned round (one physical camera): overlap {f1['iou']:.0%}", flush=True)
-    sweep = []
-    for el in (5, 20, 35, 50):                          # what the outline alone says about the tilt
-        fs = fit_frames(masks["E"], "E", a.effort * 0.5, fixed_body=fe["body"], fixed_cam={"elevation": el}, seed=4)
-        sweep.append({"elevation": el, "overlap": fs["iou"],
-                      "far_feet_up": round(float(np.mean([u for _l, u in far_feet(fe["body"], fs["poses"][0],
-                                                                                   fs["camera"], "E")])), 1)})
-        print(f"  east held at {el} deg down: overlap {fs['iou']:.0%}", flush=True)
+    diag = {"S": all(np.array_equal(look.frames["S"][i], look.frames["E"][i].transpose(1, 0, 2)) for i in frs),
+            "N": all(np.array_equal(look.frames["N"][i], look.frames["W"][i].transpose(1, 0, 2)) for i in frs)}
+    tilts = [int(v) for v in a.tilts.split(",")]
+    print(f"fitting {look.label} frames {frs}; south = east turned: {diag['S']}, north = west turned: {diag['N']} "
+          f"(when both hold, south and north add nothing the side views do not already show)")
+    prof_e = tilt_profile(look, "E", frs, tilts, a.effort)
+    body = prof_e["best"]["fit"]["body"]
+    prof_w = tilt_profile(look, "W", frs, tilts, a.effort * 0.7, body=body, seed=12)
     name = a.name or look.label
     views = {}
-    for d, f in (("E", fe), ("W", fw)):
+    for d, prof in (("E", prof_e), ("W", prof_w)):
+        f = prof["best"]["fit"]
         c = f["camera"]
         views[d] = {"azimuth": round(c["azimuth"], 1), "elevation": round(c["elevation"], 1),
-                    "shear": round(c["shear"], 3), "scale": round(c["scale"], 2), "cx": round(c["cx"], 1),
-                    "ground": round(c["ground"], 1), "overlap": f["iou"], "overlap_per_frame": f["ious"],
-                    "wrong_px": f["wrong_px"], "outline_px": f["target_px"],
-                    "far_feet": far_feet(f["body"], f["pose"], c, d), "far_feet_measured_up": feet[d]}
-    spread = max(v["overlap"] for v in sweep) - min(v["overlap"] for v in sweep)
+                    "elevation_range": prof["range"], "shear": round(c["shear"], 3), "scale": round(c["scale"], 2),
+                    "cx": round(c["cx"], 1), "ground": round(c["ground"], 1), "overlap": f["iou"],
+                    "overlap_per_frame": f["ious"], "wrong_px": f["wrong_px"], "outline_px": f["target_px"],
+                    "far_feet": far_feet(f["body"], f["pose"], c, d),
+                    "free_leg_tibia": prof["ref_free_leg"], "free_leg_fit": prof["best"]["free_leg"],
+                    "profile": [{k: r[k] for k in ("elevation", "overlap", "free_leg", "score")}
+                                for r in prof["rows"]]}
+    settled = all(v["elevation_range"][1] - v["elevation_range"][0] <= 20 for v in views.values())
     out = {"name": name, "from": a.look, "frame": fr, "frames": frs, "body_kind": a.body,
-           "note": "numbers only; south = east turned about the diagonal, north = west turned (Tibia's rule)",
+           "note": ("numbers only; south = east turned about the diagonal, north = west turned (Tibia's rule). Tilt "
+                    "chosen by the legs: how many legs come free of the body mass and how much of their length shows, "
+                    "traced the same way on Tibia's pixels and on the block figure lined like a drawing, with the body "
+                    "held to a real horse's build (leg %.1f-%.1f times the chest depth); the outline alone fits any "
+                    "tilt" % REAL_HORSE),
+           "tilt_settled": settled,
            "views": views, "S": {"from": "E", "turn": "diagonal", "exact_in_tibia": diag["S"]},
            "N": {"from": "W", "turn": "diagonal", "exact_in_tibia": diag["N"]},
-           "one_camera": {"west_overlap": f1["iou"], "west_own_camera_overlap": fw["iou"],
-                          "verdict": ("one physical camera fits both side views about as well as a camera each"
-                                      if fw["iou"] - f1["iou"] < 0.04 else
-                                      "one physical camera does NOT fit both side views: each side has its own camera")},
-           "outline_sweep": sweep,
-           "outline_pins_tilt": spread >= 0.04,
-           "body": {k: round(v, 3) for k, v in fe["body"].items()}, "width_of_depth": WIDTH_OF_DEPTH,
-           "pose": {d: {k: round(v, 1) for k, v in f["pose"].items()} for d, f in (("E", fe), ("W", fw))}}
+           "body": {k: round(v, 3) for k, v in body.items()}, "width_of_depth": WIDTH_OF_DEPTH, "body_prior": REAL_HORSE,
+           "pose": {d: {k: round(v, 1) for k, v in prof["best"]["fit"]["pose"].items()}
+                    for d, prof in (("E", prof_e), ("W", prof_w))},
+           "history": "2026-12-08 first fit (tilt from the far feet: about 5 deg, 'nearly level') was wrong: the far "
+                      "legs are mostly hidden, so that cue measured almost nothing (Jay, 2026-12-09: 'the tibian horse "
+                      "looks like its drawn more from a top view almost. 1 of its legs isnt visable')"}
     CAMERAS.mkdir(parents=True, exist_ok=True)
     (CAMERAS / f"{name}.json").write_text(json.dumps(out, indent=1) + chr(10), encoding="utf-8")
     pic = cs.guard_out(OUT_BASE / f"fit_{name}.png")
     pic.parent.mkdir(parents=True, exist_ok=True)
-    fit_picture(look, fr, {"E": fe, "W": fw}, pic)
+    fit_picture(look, fr, {"E": prof_e["best"]["fit"], "W": prof_w["best"]["fit"]}, pic)
     for line in camera_lines(out):
         print(line)
     print(f"wrote {CAMERAS / (name + '.json')} (numbers only) and {pic}")
@@ -323,24 +390,24 @@ def toward(az, facing):
 
 
 def camera_lines(c):
-    lines = [f"camera '{c['name']}' from {c['from']} frame {c['frame']}:"]
+    lines = [f"camera '{c['name']}' from {c['from']} frames {c.get('frames', [c['frame']])}:"]
     for d in "EW":
         v = c["views"][d]
-        ff = "; ".join(f"{u:g} px up, {abs(l):g} px {'left' if l >= 0 else 'right'}" for l, u in v["far_feet"])
-        lines.append(f"  facing {d}: looks down {v['elevation']:g} deg, sits {abs(v['azimuth']):g} deg round toward the "
-                     f"{toward(v['azimuth'], d)}, height leans {abs(v['shear']):.2f} px per px "
-                     f"{'left' if v['shear'] > 0 else 'right'}, {v['scale']:g} px per body length; block figure covers "
-                     f"{v['overlap']:.0%} of Tibia's outline ({v['wrong_px']} of {v['outline_px']} px off); "
-                     f"far feet against near: {ff}")
-    lines.append(f"  facing S and N: east and west turned about the diagonal (same fit, same error)")
-    sw = c.get("outline_sweep")
-    if sw:
-        lines.append("  the outline alone: " + ", ".join(f"{v['elevation']} deg down {v['overlap']:.0%}" for v in sw)
-                     + (": the outline does not settle the tilt; the far feet (measured) do" if not c["outline_pins_tilt"]
-                        else ""))
-    oc = c["one_camera"]
-    lines.append(f"  one physical camera for both sides: west overlap {oc['west_overlap']:.0%} against "
-                 f"{oc['west_own_camera_overlap']:.0%} with its own camera: {oc['verdict']}")
+        rng = v.get("elevation_range")
+        tilt = (f"looks down {v['elevation']:g} deg (best tilts {rng[0]}-{rng[1]} deg)" if rng
+                else f"looks down {v['elevation']:g} deg")
+        lines.append(f"  facing {d}: {tilt}, sits {abs(v['azimuth']):g} deg round toward the {toward(v['azimuth'], d)}, "
+                     f"height leans {abs(v['shear']):.2f} px per px {'left' if v['shear'] > 0 else 'right'}, "
+                     f"{v['scale']:g} px per body length; outline overlap {v['overlap']:.0%}")
+        if "free_leg_tibia" in v:
+            lines.append(f"    free leg (below the body mass): {v['free_leg_fit']:.2f} of the height on the block figure, "
+                         f"{v['free_leg_tibia']:.2f} on Tibia's")
+            lines.append("    profile: " + ", ".join(f"{r['elevation']} deg {r['score']:.2f}" for r in v["profile"])
+                         + " (lower is better)")
+    lines.append("  facing S and N: east and west turned about the diagonal (same fit, same error)")
+    if "tilt_settled" in c:
+        lines.append("  tilt: " + ("settled within 20 deg on both sides" if c["tilt_settled"] else
+                                   "NOT settled: the best tilts span more than 20 deg on a side; treat as a range"))
     return lines
 
 
@@ -524,7 +591,8 @@ def check_view(ours_frames, ref_frames, body, cam_v, facing, effort=0.7):
             "ref": {k: mean(ref, k) for k in ("slope", "rear_front", "far_up", "h_to_l")},
             "pairs": (sum(x["pairs"] for x in ours), sum(x["pairs"] for x in ref)),
             "underlay": _measures(m, facing),
-            "tone": (cs.angle_view(ours_frames[0], facing), cs.angle_view(ref_frames[0], facing))}
+            "tone": (cs.angle_view(ours_frames[0], facing), cs.angle_view(ref_frames[0], facing)),
+            "legs": ([leg_cues(f, facing) for f in ours_frames], [leg_cues(f, facing) for f in ref_frames])}
 
 
 def check_lines(label, cam, res, ref_label):
@@ -551,12 +619,18 @@ def check_lines(label, cam, res, ref_label):
         elif t["far_up"] is not None and abs(o["far_up"] - t["far_up"]) >= 1:
             lines.append(f"facing {d}: far feet stand {o['far_up']:g} px above the near feet in ours, {t['far_up']:g} in "
                          f"{ref_label}")
+        lo_, lr_ = r["legs"]
+        ol = float(np.median([c[1] for c in lo_]))
+        rl = float(np.median([c[1] for c in lr_]))
+        if ol - rl >= 0.04:
+            lines.append(f"facing {d}: ours shows {ol:.0%} of its height as free leg below the body (all four legs in "
+                         f"full under a belly line: a side view); {ref_label} shows {rl:.0%}: its barrel covers the leg "
+                         f"tops and hides the far legs (seen from above)")
         ao, ar = r["tone"]
         if ao and ar and (abs(ao["top_share"] - ar["top_share"]) >= 0.1 or abs(ao["top_light"] - ar["top_light"]) >= 0.06):
             lines.append(f"facing {d}: the tones say 'seen from higher' in ours: it lights the top {ao['top_share']:.0%} of "
                          f"the body as a top plane and its upper half is {ao['top_light']:+.0%} lighter than the lower; "
-                         f"{ref_label} {ar['top_share']:.0%} and {ar['top_light']:+.0%} (Tibia's camera is nearly level; "
-                         f"the shading, not the outline, is what reads high)")
+                         f"{ref_label} {ar['top_share']:.0%} and {ar['top_light']:+.0%}")
         if abs(o["h_to_l"] - t["h_to_l"]) >= 0.1:
             lines.append(f"facing {d}: ours is {o['h_to_l']:.2f} as tall as long, {ref_label} {t['h_to_l']:.2f}")
     return lines
@@ -648,6 +722,7 @@ def main(argv=None):
     f.add_argument("--body", default="quadruped", choices=["quadruped"])
     f.add_argument("--name")
     f.add_argument("--frames", default="0,3,7", help="frames fitted together (one camera and body, a pose each)")
+    f.add_argument("--tilts", default="0,10,20,30,40,50,60", help="tilts tried (degrees looking down)")
     f.add_argument("--effort", type=float, default=1.0)
     f.set_defaults(fn=cmd_fit)
     b = sub.add_parser("block")

@@ -154,5 +154,7 @@
    },
    "verdict": "the second horse fits this camera as well as its own: one horse camera serves Tibia's horses"
   }
- }
+ },
+ "tilt_settled": false,
+ "tilt_warning": "UNSETTLED (2026-12-09): the 5-7 degree tilt came from far feet about 1 px above the near feet, but the far legs are mostly hidden behind the barrel, so that cue measured almost nothing; the outline alone fits any tilt. Jay, comparing by eye: 'the tibian horse looks like its drawn more from a top view almost. 1 of its legs isnt visable.' Do not draw to 'nearly level'. A refit with leg cues follows."
 }
