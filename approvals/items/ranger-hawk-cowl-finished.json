@@ -1,0 +1,15 @@
+{
+  "id": "ranger-hawk-cowl-finished",
+  "title": "Ranger second addon: the Hawk Cowl, finished",
+  "kind": "art",
+  "date": "2026-12-08",
+  "status": "open",
+  "ask": "Is the finished Hawk Cowl right to go in the game with the cloak?",
+  "recommend": "Yes. It stays close to the head as you wanted. It is subtle from behind, where the cloak carries the look.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/addons/ranger_addons.png",
+    ".local/review/addons/ranger_n1_n2_walk_4x.gif"
+  ]
+}
