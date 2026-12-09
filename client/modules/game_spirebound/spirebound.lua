@@ -444,15 +444,25 @@ end
 
 -- Coins are used on the spot (Jay, 2026-12-09: "stacks of gold should turn into platinum upon right clicking.
 -- not turning into crosshairs to use on yourself"). The client's item file marks coins as "use with", which
--- turns the pointer into crosshairs; the server changes a stack up on a plain use, so coins are never "use with".
+-- turns the pointer into crosshairs, so coins are never "use with" here. The server's own item file marks them
+-- the same way and refuses a plain use ("You cannot use this object."), so a coin's use is sent as the coin used
+-- with itself, which the server's change script accepts (night proofs gold_change and gold_selfuse, 2026-12-09).
 local COINS = { [3031] = true, [3035] = true, [3043] = true }
 local originalIsMultiUse
+local originalUse
 
 function init()
   originalIsMultiUse = Item.isMultiUse
   Item.isMultiUse = function(self)
     if COINS[self:getId()] then return false end
     return originalIsMultiUse(self)
+  end
+  originalUse = g_game.use
+  g_game.use = function(thing, ...)
+    if thing and thing.isItem and thing:isItem() and COINS[thing:getId()] then
+      return g_game.useWith(thing, thing)
+    end
+    return originalUse(thing, ...)
   end
   pcall(syncBotScripts)
   connect(LocalPlayer, { onPositionChange = onPositionChange, onExperienceRateChange = hideXpRate })
@@ -498,6 +508,7 @@ end
 
 function terminate()
   if originalIsMultiUse then Item.isMultiUse = originalIsMultiUse end
+  if originalUse then g_game.use = originalUse originalUse = nil end
   g_keyboard.unbindKeyDown('J')
   if SpireJournalUi.button then
     SpireJournalUi.button:destroy()
