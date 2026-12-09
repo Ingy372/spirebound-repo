@@ -131,16 +131,36 @@ def walk_steps(here, goal, fight=True):
 _BESIDE = {}
 
 
+def _sees(a, b):
+    """No wall on the straight line between two tiles of one floor (a counter or a table is no wall: shopkeepers are
+    talked to across them)."""
+    from mapgen import WALL_IDS
+    (x0, y0, z), (x1, y1, _z) = a, b
+    n = max(abs(x1 - x0), abs(y1 - y0))
+    for k in range(1, n):
+        x, y = round(x0 + (x1 - x0) * k / n), round(y0 + (y1 - y0) * k / n)
+        if any(i in WALL_IDS for i, _a in planner().m.items.get((x, y, z), [])):
+            return False
+    return True
+
+
 def beside(npc):
-    """A tile next to an NPC that can be walked to from the temple (not behind its counter)."""
+    """A tile next to an NPC that can be walked to from the temple (not behind its counter) and sees the NPC: no wall
+    between (night proof tier, 2026-12-08: Weaponsmith Garrick's own room is shut behind his counter, and the first
+    reachable tile two steps away was through the wall, in front of Armorer Hesta, who answered 'hi' instead). The
+    points the town maps give stand one tile in front of the NPC (y + 1); either may be seen. Nearest first."""
     if npc in _BESIDE:
         return _BESIDE[npc]
     temple = tuple(wp()["temple_hearthgate"])
+    if npc[0] >= 2000:                                     # (Floor 2: walks start from Highrest's temple)
+        temple = tuple(wp().get("f2_temple", temple))
+    spot = (npc[0], npc[1] - 1, npc[2])
     for r in (1, 2, 3):
         ring = [(npc[0] + dx, npc[1] + dy, npc[2]) for dy in range(r, -r - 1, -1) for dx in range(-r, r + 1)
-                if max(abs(dx), abs(dy)) == r]
+                if max(abs(dx), abs(dy)) == r and (npc[0] + dx, npc[1] + dy) != spot[:2]]
+        ring.sort(key=lambda p: (p[0] - spot[0]) ** 2 + (p[1] - spot[1]) ** 2)
         for p in ring:
-            if planner().ok(p) and planner().path(temple, p, lim=400) is not None:
+            if planner().ok(p) and (_sees(p, npc) or _sees(p, spot)) and planner().path(temple, p, lim=400) is not None:
                 _BESIDE[npc] = p
                 return p
     return (npc[0], npc[1] + 1, npc[2])

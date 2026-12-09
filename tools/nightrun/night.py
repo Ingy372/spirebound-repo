@@ -15,7 +15,8 @@ No AI model is called while they play; the report is built from the records.
     python tools/nightrun/night.py report [<run folder>] [--records]   (re)write a run's report (--records: rebuild its
                                                                  deaths, levels and gold from the night server's database)
     python tools/nightrun/night.py stop                          ask a running night run to stop (the desktop stop button)
-    python tools/nightrun/night.py prove <name>|all|list         one behaviour each from a prepared state (design 14.1)
+    python tools/nightrun/night.py prove <name>|all|list [--here] one behaviour each from a prepared state (design 14.1),
+                                                                 playing the last commit (--here: the working folder)
     python tools/nightrun/night.py selftest                      coverage list complete, watchdog kinds, report builder
 
 A run writes .local/nightrun/runs/<date_time>/ (logs, troubles.jsonl, laps.jsonl, pictures) and the report
@@ -383,6 +384,16 @@ def main(argv):
     if cmd == "plant":
         return plant(rest)
     if cmd == "prove":
+        # a proof plays one commit, as a run does (2026-12-08: a proof built its walking map from the working folder
+        # while another session was mid-edit on maps/floor1_plan.py and broke); --here plays the working folder, for
+        # writing a new proof
+        if "--here" in rest:
+            rest.remove("--here")
+        elif rest and rest[0] != "list":
+            game, frozen = freeze()
+            NC.FROZEN = str(frozen)
+            sys.path[:0] = [str(frozen / "tools" / "nightrun"), str(frozen / "tools")]
+            print(f"nightrun prove: playing commit {game} (exported to {frozen})", flush=True)
         import prove as PV
         return PV.main(rest)
     if cmd == "selftest":

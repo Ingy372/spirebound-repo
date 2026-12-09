@@ -27,7 +27,7 @@ import client as NC
 ROOT = Path(__file__).resolve().parents[2]
 OUT = NC.OUT / "proofs"
 RESULTS = NC.OUT / "proofs.json"
-PAGE = ROOT / "docs" / "playtests" / "night" / "proofs.md"
+PAGE = NC.ROOT / "docs" / "playtests" / "night" / "proofs.md"   # (the repository, also when this file runs from a frozen export)
 CHAR, ACCOUNT, TAG = "Pilot Proof", "autopilot", "proof"
 POTIONS = (266, 236, 239, 268, 237, 238)
 COIN_IDS = (3031, 3035, 3043)
@@ -238,7 +238,7 @@ class Proof:
         if src and (NC.write_dir() / src).exists():
             dst = OUT / f"{self.name}.png"
             shutil.copyfile(NC.write_dir() / src, dst)
-            return str(dst.relative_to(ROOT)).replace("\\", "/")
+            return str(dst.relative_to(NC.ROOT)).replace("\\", "/")
         return None
 
 
@@ -687,7 +687,9 @@ def run_one(name):
 
 def _commit():
     import subprocess
-    return subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+    if NC.FROZEN:                            # the commit the proof played (night.py prove exports one, as a run does)
+        return Path(NC.FROZEN).name
+    return subprocess.run(["git", "-C", str(NC.ROOT), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
 
 
 def write_page(res):
