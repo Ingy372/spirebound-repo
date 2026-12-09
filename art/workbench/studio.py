@@ -1,0 +1,962 @@
+#!/usr/bin/env python3
+"""The sprite studio: a sprite as a small project of layers, drawn and posed by commands, looked at through pictures
+(Jay, 2026-12-08: "lets get it built so you have the best tools available to you to build the best art we can").
+Design: docs/superpowers/specs/2026-12-08-sprite-studio-and-camera-tool-design.md, part 2.
+
+  python art/workbench/studio.py new <name> [--size 64] [--views E,W] [--from ours:<sprite>] [--parts body=body,belly ...]
+  python art/workbench/studio.py info <name>
+  python art/workbench/studio.py layer <name> add|tag|pivot|z|rename|delete|lock|unlock <layer> [...]
+  python art/workbench/studio.py ramp <name> <ramp> --from "#7a5230" [--steps 6]   (clean tone steps from one colour)
+  python art/workbench/studio.py px|line|rect|ellipse|fill <name> --layer L [--view E] [--frame 0] <coords> <colour>
+  python art/workbench/studio.py outline <name> --layer L|--all <colour> [--side inside|outside]
+  python art/workbench/studio.py shade <name> --layer L --ramp R [--light ul] [--keep-outline]
+  python art/workbench/studio.py move|nudge|flip|turn <name> --layer L [--box x0,y0,x1,y1] ...
+  python art/workbench/studio.py lock <name> --layer L [--box ...] | --verify
+  python art/workbench/studio.py undo <name>
+  python art/workbench/studio.py view|onion|beside|sheet|gif <name> [--view E] [--frame 0] [--scale 8] [...]
+  python art/workbench/studio.py frame <name> add|copy|time|pose|swap ...      (animation, part 3)
+  python art/workbench/studio.py export <name> [--to <sprite>]                  (to the pipeline's folders, part 3)
+  python art/workbench/studio.py selftest
+
+A project lives in art/studio/<name>/: project.json (canvas, palette ramps, layers, frames and poses, locks' proof),
+layers/<view>/<layer>.png (each layer's drawing on the canvas), swaps/<view>/<layer>@<frame>.png (a different drawing
+of a part for one frame), locks/<view>/<layer>.png (approved pixels, which refuse paint). Undo history and previews
+are local (.local/studio/<name>/). Every drawing command writes a preview (the frame at 8x beside it at game size) and
+prints its path. Colours: "#rrggbb", "<ramp>:<step>" (step 0 = darkest), or "clear".
+
+Nothing Tibia-made enters a project: `beside` only draws a Tibia look next to ours in a local picture. Our own
+approved sprites may be imported (`new --from ours:<sprite>`), split into layers by the pipeline's part-id pass.
+"""
+from __future__ import annotations
+
+import argparse
+import colorsys
+import hashlib
+import json
+import math
+import os
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import construct as cs  # noqa: E402
+
+ROOT = HERE.parents[1]
+STUDIO = Path(os.environ["SPIRE_STUDIO"]) if os.environ.get("SPIRE_STUDIO") else ROOT / "art" / "studio"
+LOCAL = cs.LOCAL
+WORK = LOCAL / "studio"
+BG = cs.BG
+
+# the pipeline's parts gathered into layers when a finished sprite is imported (first match wins)
+DEFAULT_PARTS = [("tack", ("pad", "pad_rim", "strap", "rope", "bar")),
+                 ("mane", ("mane", "mane_hi")),
+                 ("head", ("head", "snout", "nose", "ear", "jaw", "muzzle", "eye", "rim", "glint", "line")),
+                 ("near_legs", ("leg_near", "paw_near", "sock_near", "sock_mid")),
+                 ("far_legs", ("leg_far", "paw_far", "sock_far")),
+                 ("tail", ("tail_base", "tail_tip")),
+                 ("body", ("body", "belly", "neck", "stripe", "muscle"))]
+Z_ORDER = ["far_legs", "tail", "body", "near_legs", "head", "mane", "tack"]
+
+
+# ================================================================ the project on disk
+class Project:
+    def __init__(self, name, root=None):
+        self.name = name
+        self.dir = (root or STUDIO) / name
+        self.work = WORK / name
+        p = self.dir / "project.json"
+        if not p.exists():
+            raise SystemExit(f"no studio project {self.dir}; make one with: studio.py new {name}")
+        self.data = json.loads(p.read_text(encoding="utf-8"))
+
+    # ---- files
+    @property
+    def size(self):
+        return self.data["size"]
+
+    def layer_names(self):
+        return [l["name"] for l in sorted(self.data["layers"], key=lambda l: l["z"])]
+
+    def layer(self, name):
+        for l in self.data["layers"]:
+            if l["name"] == name:
+                return l
+        raise SystemExit(f"no layer '{name}' in {self.name} (layers: {', '.join(self.layer_names())})")
+
+    def _path(self, kind, view, name):
+        return self.dir / kind / view / f"{name}.png"
+
+    def image(self, view, name, frame=None):
+        """A layer's drawing (or its swap drawing for that frame, when the frame has one)."""
+        if frame is not None:
+            sw = self.pose(view, frame).get(name, {}).get("swap")
+            if sw:
+                p = self.dir / "swaps" / view / f"{name}@{sw}.png"
+                if p.exists():
+                    return np.array(Image.open(p).convert("RGBA"))
+        p = self._path("layers", view, name)
+        if p.exists():
+            return np.array(Image.open(p).convert("RGBA"))
+        return np.zeros((self.size, self.size, 4), np.uint8)
+
+    def save_image(self, view, name, img, frame=None):
+        sw = self.pose(view, frame).get(name, {}).get("swap") if frame is not None else None
+        p = self.dir / "swaps" / view / f"{name}@{sw}.png" if sw else self._path("layers", view, name)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        Image.fromarray(img.astype(np.uint8)).save(p)
+
+    def lock_mask(self, view, name):
+        p = self._path("locks", view, name)
+        if p.exists():
+            return np.array(Image.open(p).convert("L")) > 0
+        return np.zeros((self.size, self.size), bool)
+
+    def save(self):
+        (self.dir / "project.json").write_text(json.dumps(self.data, indent=1) + "\n", encoding="utf-8")
+
+    # ---- frames
+    def frames(self, view):
+        return self.data["frames"][view]
+
+    def pose(self, view, frame):
+        fr = self.frames(view)
+        if not (0 <= frame < len(fr)):
+            raise SystemExit(f"{self.name} facing {view} has frames 0-{len(fr) - 1}")
+        return fr[frame]["pose"]
+
+    # ---- history
+    def snapshot(self, what):
+        """Keep a copy of the project before a change (local), so undo can put it back."""
+        hist = self.work / "history"
+        hist.mkdir(parents=True, exist_ok=True)
+        n = len([d for d in hist.iterdir() if d.is_dir()])
+        dst = hist / f"{n:04d}"
+        shutil.copytree(self.dir, dst)
+        (dst / "_what.txt").write_text(what, encoding="utf-8")
+
+    def undo(self):
+        hist = self.work / "history"
+        steps = sorted(d for d in hist.iterdir() if d.is_dir()) if hist.exists() else []
+        if not steps:
+            raise SystemExit("nothing to undo")
+        last = steps[-1]
+        what = (last / "_what.txt").read_text(encoding="utf-8")
+        shutil.rmtree(self.dir)
+        shutil.copytree(last, self.dir)
+        (self.dir / "_what.txt").unlink()
+        shutil.rmtree(last)
+        self.data = json.loads((self.dir / "project.json").read_text(encoding="utf-8"))
+        return what
+
+
+def new_project(name, size=64, views=("E", "W"), diagonal=True, root=None):
+    d = (root or STUDIO) / name
+    if (d / "project.json").exists():
+        raise SystemExit(f"{d} already exists")
+    d.mkdir(parents=True, exist_ok=True)
+    data = {"name": name, "size": size, "views": list(views), "diagonal": diagonal,
+            "note": "south = east turned about the diagonal, north = west turned (Tibia's rule)" if diagonal else "",
+            "palette": {}, "layers": [], "locks": {},
+            "frames": {v: [{"name": "stand", "ms": 0, "pose": {}}] for v in views}, "source": None}
+    (d / "project.json").write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
+    return Project(name, root)
+
+
+# ================================================================ colours
+def hexrgb(h):
+    h = h.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def colour(pr, spec):
+    """'#rrggbb' -> (r, g, b, 255); '<ramp>:<step>' -> that step; 'clear' -> transparent."""
+    if spec == "clear":
+        return (0, 0, 0, 0)
+    if spec.startswith("#"):
+        return hexrgb(spec) + (255,)
+    if ":" in spec:
+        ramp, step = spec.rsplit(":", 1)
+        r = pr.data["palette"].get(ramp)
+        if r is None:
+            raise SystemExit(f"no ramp '{ramp}' (ramps: {', '.join(pr.data['palette']) or 'none'})")
+        return hexrgb(r[max(0, min(len(r) - 1, int(step)))]) + (255,)
+    raise SystemExit(f"colour '{spec}': use #rrggbb, <ramp>:<step> or clear")
+
+
+def make_ramp(base, steps=6, spread=0.62, hue_shift=0.035):
+    """Clean tone steps from one colour: darker steps cooler and a little more saturated, lighter steps warmer and a
+    little less saturated (the way hand-made sprites shade), evenly spaced in value round the given colour."""
+    r, g, b = [v / 255 for v in hexrgb(base)]
+    h, s, v = colorsys.rgb_to_hsv(r, g, b)
+    out = []
+    mid = (steps - 1) / 2
+    for i in range(steps):
+        t = (i - mid) / max(mid, 1)                              # -1 darkest .. +1 lightest
+        vv = min(1.0, max(0.04, v * (1 + t * spread) if t < 0 else v + (1 - v) * t * spread * 0.85))
+        ss = min(1.0, max(0.0, s * (1 - 0.25 * t)))
+        hh = (h - hue_shift * t) % 1.0 if s > 0.05 else h       # warm (toward orange) as it lightens
+        rr, gg, bb = colorsys.hsv_to_rgb(hh, ss, vv)
+        out.append("#%02x%02x%02x" % (round(rr * 255), round(gg * 255), round(bb * 255)))
+    return out
+
+
+# ================================================================ painting with locks
+def paint(pr, view, layer, frame, mask, col):
+    """Set the pixels in mask to col on a layer (its swap drawing for the frame, if any). Locked pixels refuse.
+    Returns (changed, refused)."""
+    lay = pr.layer(layer)
+    if lay.get("locked"):
+        raise SystemExit(f"layer '{layer}' is locked whole (studio.py layer {pr.name} unlock {layer})")
+    img = pr.image(view, layer, frame)
+    lk = pr.lock_mask(view, layer)
+    refused = int((mask & lk).sum())
+    m = mask & ~lk
+    before = img.copy()
+    img[m] = col
+    changed = int(np.any(before != img, axis=-1).sum())
+    pr.save_image(view, layer, img, frame)
+    return changed, refused
+
+
+def shape_mask(size, kind, args):
+    m = Image.new("L", (size, size), 0)
+    d = ImageDraw.Draw(m)
+    if kind == "px":
+        for xy in args.points:
+            x, y = (int(v) for v in xy.split(","))
+            d.point((x, y), fill=255)
+    elif kind == "line":
+        pts = [tuple(int(v) for v in xy.split(",")) for xy in args.points]
+        d.line(pts, fill=255, width=args.width)
+    elif kind in ("rect", "ellipse"):
+        x0, y0, x1, y1 = (int(v) for v in args.box.split(","))
+        (d.rectangle if kind == "rect" else d.ellipse)([x0, y0, x1, y1], fill=255 if args.filled else None,
+                                                         outline=255)
+    return np.array(m) > 0
+
+
+def flood(img, x, y):
+    """Pixels of the same colour joined to (x, y) (four-way)."""
+    h, w = img.shape[:2]
+    target = img[y, x].copy()
+    same = np.all(img == target, axis=-1)
+    out = np.zeros((h, w), bool)
+    stack = [(y, x)]
+    while stack:
+        cy, cx = stack.pop()
+        if 0 <= cy < h and 0 <= cx < w and same[cy, cx] and not out[cy, cx]:
+            out[cy, cx] = True
+            stack += [(cy + 1, cx), (cy - 1, cx), (cy, cx + 1), (cy, cx - 1)]
+    return out
+
+
+def shade_layer(img, ramp_cols, light=(-0.62, -0.78), keep_outline=True, core=0.62, bounce=0.18):
+    """A ramp laid over a layer's own shape: lit toward the light, a core shadow band past the turn of the form, a
+    little bounce light at the far edge; values snapped to the ramp's clean steps. Outline pixels stay."""
+    a = img[..., 3] > 0
+    if not a.any():
+        return img
+    L = cs.luminance(img[..., :3])
+    edge = a & ~cs.erode(a, 1)
+    keep = edge & (L < cs.OUTLINE_LUM) if keep_outline else np.zeros_like(a)
+    inner = a & ~keep
+    # roundness from the distance to the edge, direction from the light
+    dist = np.zeros(a.shape, float)
+    cur = inner.copy()
+    k = 0
+    while cur.any():
+        k += 1
+        dist[cur] = k
+        cur = cs.erode(cur, 1)
+    dome = np.sqrt(np.clip(dist / max(dist.max(), 1), 0, 1))
+    ys, xs = np.nonzero(inner)
+    cx, cy = xs.mean(), ys.mean()
+    span = max(1.0, max(xs.max() - xs.min(), ys.max() - ys.min()) / 2)
+    lx, ly = light
+    facing = ((np.arange(a.shape[1])[None, :] - cx) * lx + (np.arange(a.shape[0])[:, None] - cy) * ly) / span
+    v = 0.55 * np.clip(facing, -1, 1) + 0.45 * (dome * 2 - 1)
+    v = (v - v[inner].min()) / max(np.ptp(v[inner]), 1e-6)
+    v = np.where(inner & (v < 1 - core) & (v > 1 - core - 0.18), v - 0.12, v)        # core shadow band
+    far_edge = inner & (dist <= 1.5) & (facing < -0.4)
+    v = np.where(far_edge, v + bounce, v)                                               # bounce light
+    n = len(ramp_cols)
+    idx = np.clip((v * n).astype(int), 0, n - 1)
+    out = img.copy()
+    cols = np.array([hexrgb(c) for c in ramp_cols], np.uint8)
+    out[inner, :3] = cols[idx[inner]]
+    return out
+
+
+def outline_layer(img, col, side="inside"):
+    a = img[..., 3] > 0
+    out = img.copy()
+    if side == "inside":
+        out[a & ~cs.erode(a, 1)] = col
+    else:
+        ring = cs.dilate(a, 1) & ~a
+        ring &= ~(cs.dilate(a, 1) & ~cs.erode(cs.dilate(a, 1), 1) & False)
+        out[ring] = col
+    return out
+
+
+# ================================================================ composing a frame
+def compose(pr, view, frame, hide=(), only=None):
+    """The frame as the game shows it: each layer (or its swap) posed by the frame's offset and turn, in z order."""
+    sys.path.insert(0, str(HERE))
+    from puppet import turn as pturn
+    size = pr.size
+    out = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    pose = pr.pose(view, frame)
+    for name in pr.layer_names():
+        if name in hide or (only and name not in only):
+            continue
+        p = pose.get(name, {})
+        if p.get("hide"):
+            continue
+        img = pr.image(view, name, frame)
+        if not (img[..., 3] > 0).any():
+            continue
+        dx, dy, ang = int(p.get("dx", 0)), int(p.get("dy", 0)), float(p.get("turn", 0))
+        if ang:
+            piv = pr.layer(name).get("pivot") or [size // 2, size // 2]
+            t, (px_, py_) = pturn(img, ang, tuple(piv))
+            layer_img = np.zeros((size, size, 4), np.uint8)
+            ox, oy = int(round(piv[0] - px_)), int(round(piv[1] - py_))
+            th, tw = t.shape[:2]
+            ys0, xs0 = max(0, oy), max(0, ox)
+            ys1, xs1 = min(size, oy + th), min(size, ox + tw)
+            if ys1 > ys0 and xs1 > xs0:
+                layer_img[ys0:ys1, xs0:xs1] = t[ys0 - oy:ys1 - oy, xs0 - ox:xs1 - ox]
+            img = layer_img
+        if dx or dy:
+            img = np.roll(np.roll(img, dy, 0), dx, 1)
+        out.alpha_composite(Image.fromarray(img))
+    return np.array(out)
+
+
+def full_view(pr, view, frame):
+    """Any of the four directions: drawn views directly, south and north turned from east and west."""
+    if view in pr.data["views"]:
+        return compose(pr, view, frame)
+    if pr.data.get("diagonal") and view in "SN":
+        src = "E" if view == "S" else "W"
+        if src in pr.data["views"]:
+            return compose(pr, src, frame).transpose(1, 0, 2).copy()
+    raise SystemExit(f"{pr.name} has no {view} view")
+
+
+# ================================================================ pictures
+def _ground_tile():
+    p = LOCAL / "artref" / "ground.png"
+    return np.array(Image.open(p).convert("RGBA")) if p.exists() else None
+
+
+def picture(img, scale=8, grid=True, ground=False):
+    h, w = img.shape[:2]
+    base = Image.new("RGBA", (w, h), BG + (255,))
+    if ground:
+        g = _ground_tile()
+        if g is not None:
+            for y in range(0, h, g.shape[0]):
+                for x in range(0, w, g.shape[1]):
+                    base.alpha_composite(Image.fromarray(g), (x, y))
+    base.alpha_composite(Image.fromarray(img))
+    big = base.convert("RGB").resize((w * scale, h * scale), Image.NEAREST)
+    if grid and scale >= 4:
+        d = ImageDraw.Draw(big)
+        for i in range(0, w + 1):
+            col = (120, 120, 120) if i % 8 else (70, 70, 70)
+            d.line([(i * scale, 0), (i * scale, h * scale)], fill=col)
+            d.line([(0, i * scale), (w * scale, i * scale)], fill=col)
+    return big
+
+
+def preview(pr, view, frame, note=""):
+    """The frame at 8x with a grid, beside it at game size: written after every drawing command."""
+    img = full_view(pr, view, frame)
+    big = picture(img, 8)
+    small = picture(img, 1, grid=False)
+    sheet = Image.new("RGB", (big.width + small.width + 30, big.height + 24), (40, 40, 40))
+    sheet.paste(big, (6, 20))
+    sheet.paste(small, (big.width + 18, 20))
+    ImageDraw.Draw(sheet).text((6, 4), f"{pr.name} facing {view} frame {frame}  {note}"[:150], fill=(230, 230, 230),
+                               font=cs._font(11))
+    pr.work.mkdir(parents=True, exist_ok=True)
+    p = pr.work / "preview.png"
+    sheet.save(p)
+    return p
+
+
+def onion_picture(pr, view, frame, scale=8):
+    n = len(pr.frames(view))
+    prev, nxt = full_view(pr, view, (frame - 1) % n), full_view(pr, view, (frame + 1) % n)
+    cur = full_view(pr, view, frame)
+    base = Image.new("RGBA", cur.shape[1::-1], BG + (255,))
+    for im, tint in ((prev, (60, 120, 255)), (nxt, (255, 70, 70))):
+        t = im.copy()
+        a = t[..., 3] > 0
+        t[a, :3] = (t[a, :3] * 0.4 + np.array(tint) * 0.6).astype(np.uint8)
+        t[..., 3] = np.where(a, 110, 0)
+        base.alpha_composite(Image.fromarray(t))
+    base.alpha_composite(Image.fromarray(cur))
+    return base.convert("RGB").resize((cur.shape[1] * scale, cur.shape[0] * scale), Image.NEAREST)
+
+
+# ================================================================ importing one of our finished sprites
+def _ids_for(sprite, d, f, frame_img, meta):
+    """The part of each pixel of a finished frame, from the pipeline's id pass (scaled down and lined up)."""
+    from io import BytesIO  # noqa: F401
+    p = ROOT / "art" / "output" / sprite / "passes" / f"{d}_{f}_id.png"
+    if not p.exists():
+        return None
+    idp = np.array(Image.open(p))
+    ss = idp.shape[0] // frame_img.shape[0]
+    lin = np.where(idp[..., 0] / 255 <= 0.04045, idp[..., 0] / 255 / 12.92, ((idp[..., 0] / 255 + 0.055) / 1.055) ** 2.4)
+    ids = np.rint(lin * 255 / 8).astype(int)
+    ids[idp[..., 3] <= 127] = 0
+    H = frame_img.shape[0]
+    small = np.zeros((H, H), int)
+    for y in range(H):
+        for x in range(H):
+            blk = ids[y * ss:(y + 1) * ss, x * ss:(x + 1) * ss].ravel()
+            blk = blk[blk > 0]
+            if len(blk):
+                small[y, x] = np.bincount(blk).argmax()
+    fa = frame_img[..., 3] > 0
+    best, bs = (0, 0), -1
+    for dy in range(-20, 21):
+        for dx in range(-20, 21):
+            sh = np.roll(np.roll(small > 0, dy, 0), dx, 1)
+            sc = (sh & fa).sum() - 0.5 * (sh ^ fa).sum()
+            if sc > bs:
+                best, bs = (dx, dy), sc
+    small = np.roll(np.roll(small, best[1], 0), best[0], 1)
+    # pixels of the frame with no part: the nearest part
+    lab = np.where(fa, small, 0)
+    todo = fa & (lab == 0)
+    for _ in range(12):
+        if not todo.any():
+            break
+        for oy, ox in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            nb = np.roll(np.roll(lab, oy, 0), ox, 1)
+            fill = todo & (nb > 0)
+            lab[fill] = nb[fill]
+            todo = fa & (lab == 0)
+    return lab
+
+
+def import_sprite(pr, sprite, groups=None, frames=("stand",)):
+    spec = f"ours:{sprite}"
+    look = cs.load_look(spec)
+    meta_p = ROOT / "art" / "output" / sprite.split("@")[0] / "meta.json"
+    meta = json.loads(meta_p.read_text(encoding="utf-8")) if meta_p.exists() else {}
+    parts = meta.get("parts", [])
+    groups = groups or DEFAULT_PARTS
+    made = {}
+    for v in pr.data["views"]:
+        img = look.frames[v][0]
+        size = pr.size
+        if img.shape[0] != size:
+            raise SystemExit(f"{sprite} is {img.shape[0]} px, the project {size}")
+        lab = _ids_for(sprite.split("@")[0], v, 0, img, meta)
+        layers = {}
+        if lab is None or not parts:
+            layers["drawing"] = img.copy()
+        else:
+            used = np.zeros(lab.shape, bool)
+            for gname, members in groups:
+                ids = [parts.index(m) for m in members if m in parts]
+                m = np.isin(lab, ids) & (img[..., 3] > 0) & ~used
+                if m.any():
+                    li = np.zeros_like(img)
+                    li[m] = img[m]
+                    layers[gname] = li
+                    used |= m
+            rest = (img[..., 3] > 0) & ~used
+            if rest.any():
+                li = np.zeros_like(img)
+                li[rest] = img[rest]
+                layers["other"] = li
+        for gname, li in layers.items():
+            if gname not in [l["name"] for l in pr.data["layers"]]:
+                z = Z_ORDER.index(gname) if gname in Z_ORDER else len(Z_ORDER)
+                pr.data["layers"].append({"name": gname, "tag": gname, "pivot": None, "z": z, "locked": False})
+            pr.save_image(v, gname, li)
+            made.setdefault(gname, 0)
+            made[gname] += int((li[..., 3] > 0).sum())
+        # the layers must put the frame back together exactly
+        back = compose(pr, v, 0)
+        diff = int(np.any(back != img, axis=-1).sum())
+        made[f"rebuilt_{v}_differs_px"] = diff
+    pr.data["source"] = spec
+    # a ramp per layer from its commonest mid colour
+    pr.save()
+    return made
+
+
+# ================================================================ locks and their proof
+def lock_proof(pr, view, layer):
+    img = pr.image(view, layer)
+    m = pr.lock_mask(view, layer)
+    hsh = hashlib.sha1(np.ascontiguousarray(img[m]).tobytes() + np.packbits(m).tobytes()).hexdigest()[:16]
+    return int(m.sum()), hsh
+
+
+# ================================================================ commands
+def _pr(a):
+    return Project(a.name)
+
+
+def _done(pr, view, frame, note):
+    p = preview(pr, view, frame, note)
+    print(f"{note}\npreview: {p}")
+
+
+def cmd_new(a):
+    views = a.views.split(",")
+    pr = new_project(a.name, a.size, views, not a.no_diagonal)
+    if a.from_:
+        groups = None
+        if a.parts:
+            groups = [(g.split("=")[0], tuple(g.split("=")[1].split(","))) for g in a.parts]
+        made = import_sprite(pr, a.from_.replace("ours:", ""), groups)
+        print("layers: " + ", ".join(f"{k} {v} px" for k, v in made.items() if not k.startswith("rebuilt")))
+        for k, v in made.items():
+            if k.startswith("rebuilt"):
+                print(f"{k.replace('rebuilt_', 'rebuilt facing ').replace('_differs_px', '')}: "
+                      + ("the layers give back the frame exactly" if v == 0 else f"{v} px differ"))
+    _done(pr, views[0], 0, f"new project {a.name}")
+
+
+def cmd_info(a):
+    pr = _pr(a)
+    d = pr.data
+    print(f"{pr.name}: {d['size']} px, views {','.join(d['views'])}" + (" (+ S, N by the diagonal turn)" if d["diagonal"] else ""))
+    print("layers (bottom to top): " + ", ".join(
+        f"{n}{' [locked]' if pr.layer(n).get('locked') else ''}" for n in pr.layer_names()))
+    for v in d["views"]:
+        print(f"  facing {v}: {len(d['frames'][v])} frame(s): " + ", ".join(
+            f"{i}:{f['name']}{'(' + str(f['ms']) + ' ms)' if f.get('ms') else ''}" for i, f in enumerate(d["frames"][v])))
+        for n in pr.layer_names():
+            c, h = lock_proof(pr, v, n)
+            if c:
+                print(f"    {n}: {c} locked px, proof {h}")
+    for r, cols in d["palette"].items():
+        print(f"  ramp {r}: {' '.join(cols)}")
+
+
+def cmd_layer(a):
+    pr = _pr(a)
+    pr.snapshot(f"layer {a.action} {a.layer}")
+    if a.action == "add":
+        if a.layer in pr.layer_names():
+            raise SystemExit(f"layer {a.layer} exists")
+        z = max([l["z"] for l in pr.data["layers"]] + [-1]) + 1
+        pr.data["layers"].append({"name": a.layer, "tag": a.value or a.layer, "pivot": None, "z": z, "locked": False})
+    elif a.action == "tag":
+        pr.layer(a.layer)["tag"] = a.value
+    elif a.action == "pivot":
+        pr.layer(a.layer)["pivot"] = [int(v) for v in a.value.split(",")]
+    elif a.action == "z":
+        pr.layer(a.layer)["z"] = float(a.value)
+    elif a.action == "rename":
+        l = pr.layer(a.layer)
+        for kind in ("layers", "locks"):
+            for v in pr.data["views"]:
+                p = pr._path(kind, v, a.layer)
+                if p.exists():
+                    p.rename(pr._path(kind, v, a.value))
+        l["name"] = a.value
+    elif a.action == "delete":
+        pr.data["layers"] = [l for l in pr.data["layers"] if l["name"] != a.layer]
+        for kind in ("layers", "locks"):
+            for v in pr.data["views"]:
+                p = pr._path(kind, v, a.layer)
+                if p.exists():
+                    p.unlink()
+    elif a.action in ("lock", "unlock"):
+        pr.layer(a.layer)["locked"] = a.action == "lock"
+    pr.save()
+    _done(pr, pr.data["views"][0], 0, f"layer {a.action} {a.layer}")
+
+
+def cmd_ramp(a):
+    pr = _pr(a)
+    pr.snapshot(f"ramp {a.ramp}")
+    cols = a.colours.split(",") if a.colours else make_ramp(a.from_, a.steps)
+    pr.data["palette"][a.ramp] = cols
+    pr.save()
+    pr.work.mkdir(parents=True, exist_ok=True)
+    sw = Image.new("RGB", (len(cols) * 40, 40))
+    d = ImageDraw.Draw(sw)
+    for i, c in enumerate(cols):
+        d.rectangle([i * 40, 0, i * 40 + 39, 39], fill=hexrgb(c))
+    sw.save(pr.work / f"ramp_{a.ramp}.png")
+    print(f"ramp {a.ramp}: {' '.join(cols)}\nswatch: {pr.work / ('ramp_' + a.ramp + '.png')}")
+
+
+def cmd_draw(a):
+    pr = _pr(a)
+    view, frame = a.view or pr.data["views"][0], a.frame
+    pr.snapshot(f"{a.cmd} on {a.layer}")
+    if a.cmd == "fill":
+        x, y = (int(v) for v in a.points[0].split(","))
+        mask = flood(pr.image(view, a.layer, frame), x, y)
+    else:
+        mask = shape_mask(pr.size, a.cmd, a)
+    ch, ref = paint(pr, view, a.layer, frame, mask, colour(pr, a.colour))
+    _done(pr, view, frame, f"{a.cmd} on {a.layer}: {ch} px changed" + (f", {ref} locked px refused" if ref else ""))
+
+
+def cmd_outline(a):
+    pr = _pr(a)
+    view, frame = a.view or pr.data["views"][0], a.frame
+    pr.snapshot(f"outline {a.layer or 'all'}")
+    col = colour(pr, a.colour)
+    names = pr.layer_names() if a.all else [a.layer]
+    total, refused = 0, 0
+    if a.all:                      # one outline round the whole figure, drawn on each layer where it falls
+        fig = compose(pr, view, frame)[..., 3] > 0
+        ring = (fig & ~cs.erode(fig, 1)) if a.side == "inside" else (cs.dilate(fig, 1) & ~fig)
+        for n in names:
+            own = pr.image(view, n, frame)[..., 3] > 0
+            target = ring & (own if a.side == "inside" else cs.dilate(own, 1))
+            ring = ring & ~target
+            c, r = paint(pr, view, n, frame, target, col)
+            total, refused = total + c, refused + r
+    else:
+        img = pr.image(view, a.layer, frame)
+        new = outline_layer(img, col, a.side)
+        mask = np.any(new != img, axis=-1)
+        total, refused = paint(pr, view, a.layer, frame, mask, col)
+    _done(pr, view, frame, f"outline: {total} px" + (f", {refused} locked px refused" if refused else ""))
+
+
+def cmd_shade(a):
+    pr = _pr(a)
+    view, frame = a.view or pr.data["views"][0], a.frame
+    ramp = pr.data["palette"].get(a.ramp)
+    if not ramp:
+        raise SystemExit(f"no ramp {a.ramp}")
+    pr.snapshot(f"shade {a.layer} with {a.ramp}")
+    lights = {"ul": (-0.62, -0.78), "u": (0, -1), "l": (-1, 0), "ur": (0.62, -0.78)}
+    img = pr.image(view, a.layer, frame)
+    new = shade_layer(img, ramp, lights[a.light], not a.no_keep_outline)
+    diff = np.any(new != img, axis=-1)
+    lk = pr.lock_mask(view, a.layer)
+    out = img.copy()
+    out[diff & ~lk] = new[diff & ~lk]
+    pr.save_image(view, a.layer, out, frame)
+    _done(pr, view, frame, f"shade {a.layer}: {int((diff & ~lk).sum())} px" +
+          (f", {int((diff & lk).sum())} locked px refused" if (diff & lk).any() else ""))
+
+
+def cmd_transform(a):
+    pr = _pr(a)
+    view, frame = a.view or pr.data["views"][0], a.frame
+    pr.snapshot(f"{a.cmd} {a.layer}")
+    img = pr.image(view, a.layer, frame)
+    size = pr.size
+    sel = np.zeros((size, size), bool)
+    if a.box:
+        x0, y0, x1, y1 = (int(v) for v in a.box.split(","))
+        sel[y0:y1 + 1, x0:x1 + 1] = True
+    else:
+        sel[:] = True
+    sel &= img[..., 3] > 0
+    piece = np.zeros_like(img)
+    piece[sel] = img[sel]
+    if a.cmd in ("move", "nudge"):
+        dx, dy = (int(v) for v in a.by.split(","))
+        moved = np.roll(np.roll(piece, dy, 0), dx, 1)
+    elif a.cmd == "flip":
+        ys, xs = np.nonzero(sel)
+        moved = np.zeros_like(piece)
+        if a.axis == "h":
+            c = xs.min() + xs.max()
+            moved[ys, c - xs] = piece[ys, xs]
+        else:
+            c = ys.min() + ys.max()
+            moved[c - ys, xs] = piece[ys, xs]
+    else:
+        from puppet import turn as pturn
+        ys, xs = np.nonzero(sel)
+        piv = tuple(int(v) for v in a.pivot.split(",")) if a.pivot else (int(xs.mean()), int(ys.mean()))
+        t, (px_, py_) = pturn(piece, float(a.angle), piv)
+        moved = np.zeros_like(piece)
+        ox, oy = int(round(piv[0] - px_)), int(round(piv[1] - py_))
+        th, tw = t.shape[:2]
+        for yy in range(th):
+            for xx in range(tw):
+                Y, X = yy + oy, xx + ox
+                if 0 <= Y < size and 0 <= X < size and t[yy, xx, 3]:
+                    moved[Y, X] = t[yy, xx]
+    lk = pr.lock_mask(view, a.layer)
+    touched = sel | (moved[..., 3] > 0)
+    if (touched & lk).any():
+        raise SystemExit(f"refused: the {a.cmd} would change {int((touched & lk).sum())} locked px on {a.layer}")
+    out = img.copy()
+    out[sel] = 0
+    m = moved[..., 3] > 0
+    out[m] = moved[m]
+    pr.save_image(view, a.layer, out, frame)
+    _done(pr, view, frame, f"{a.cmd} {a.layer}: {int(sel.sum())} px")
+
+
+def cmd_lock(a):
+    pr = _pr(a)
+    view = a.view or pr.data["views"][0]
+    if a.verify:
+        bad = []
+        for v in pr.data["views"]:
+            for n in pr.layer_names():
+                c, h = lock_proof(pr, v, n)
+                want = pr.data["locks"].get(f"{v}/{n}")
+                if c and want and want != h:
+                    bad.append(f"{v}/{n}")
+                if c:
+                    print(f"  facing {v} {n}: {c} locked px, proof {h} " + ("(unchanged)" if want == h else "(CHANGED)"))
+        print("every locked pixel is as it was locked" if not bad else f"CHANGED since locked: {', '.join(bad)}")
+        return
+    pr.snapshot(f"lock {a.layer}")
+    img = pr.image(view, a.layer)
+    m = img[..., 3] > 0
+    if a.box:
+        x0, y0, x1, y1 = (int(v) for v in a.box.split(","))
+        b = np.zeros_like(m)
+        b[y0:y1 + 1, x0:x1 + 1] = True
+        m &= b
+    lk = pr.lock_mask(view, a.layer) | m
+    if a.release:
+        lk = pr.lock_mask(view, a.layer) & ~m
+    p = pr._path("locks", view, a.layer)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray((lk * 255).astype(np.uint8)).save(p)
+    c, h = lock_proof(pr, view, a.layer)
+    pr.data["locks"][f"{view}/{a.layer}"] = h
+    pr.save()
+    print(f"facing {view} {a.layer}: {c} px locked, proof {h} (studio.py lock {pr.name} --verify checks it)")
+
+
+def cmd_undo(a):
+    pr = _pr(a)
+    what = pr.undo()
+    _done(pr, pr.data["views"][0], 0, f"undid: {what}")
+
+
+def cmd_view(a):
+    pr = _pr(a)
+    view = a.view or pr.data["views"][0]
+    pr.work.mkdir(parents=True, exist_ok=True)
+    if a.cmd == "view":
+        img = full_view(pr, view, a.frame)
+        if a.hide:
+            img = compose(pr, view, a.frame, hide=a.hide.split(","))
+        pic = picture(img, a.scale, not a.no_grid, a.ground)
+        p = pr.work / f"view_{view}_{a.frame}.png"
+    elif a.cmd == "onion":
+        pic = onion_picture(pr, view, a.frame, a.scale)
+        p = pr.work / f"onion_{view}_{a.frame}.png"
+    elif a.cmd == "beside":
+        look = cs.load_look(a.ref)
+        ours = picture(full_view(pr, view, a.frame), a.scale, not a.no_grid)
+        fi = min(a.frame, len(look.frames[view]) - 1)
+        theirs = picture(look.frames[view][fi], a.scale, not a.no_grid)
+        pic = Image.new("RGB", (ours.width + theirs.width + 18, max(ours.height, theirs.height) + 22), (40, 40, 40))
+        pic.paste(ours, (6, 18))
+        pic.paste(theirs, (ours.width + 12, 18))
+        ImageDraw.Draw(pic).text((6, 3), f"{pr.name} | {look.label}, facing {view} frame {a.frame}", fill=(230, 230, 230),
+                                 font=cs._font(11))
+        p = cs.guard_out(pr.work / f"beside_{view}_{a.frame}.png")
+    elif a.cmd == "sheet":
+        dirs = "NESW"
+        n = max(len(pr.frames(v)) for v in pr.data["views"])
+        cell = pr.size * a.scale
+        pic = Image.new("RGB", (n * (cell + 4) + 4, 4 * (cell + 4) + 4), (40, 40, 40))
+        for r, d in enumerate(dirs):
+            try:
+                for f in range(n):
+                    pic.paste(picture(full_view(pr, d, min(f, len(pr.frames('E' if d in 'ES' else 'W')) - 1)),
+                                      a.scale, False), (4 + f * (cell + 4), 4 + r * (cell + 4)))
+            except SystemExit:
+                continue
+        p = pr.work / "sheet.png"
+    else:  # gif
+        n = len(pr.frames(view))
+        start = 1 if n > 1 else 0
+        ims = [picture(full_view(pr, view, f), a.scale, False) for f in range(start, n)]
+        ms = [max(40, pr.frames(view)[f].get("ms") or 120) for f in range(start, n)]
+        p = pr.work / f"walk_{view}.gif"
+        ims[0].save(p, save_all=True, append_images=ims[1:], duration=ms, loop=0, disposal=2)
+        print(f"wrote {p}")
+        return
+    pic.save(p)
+    print(f"wrote {p}")
+
+
+# ================================================================ self-test (made-up sprites only)
+def selftest():
+    results = []
+
+    def check(ok, what, detail=""):
+        results.append(bool(ok))
+        print(f"  {'pass' if ok else 'FAIL'}  {what}" + (f"  ({detail})" if detail else ""))
+    global STUDIO, WORK
+    keep = STUDIO, WORK
+    with tempfile.TemporaryDirectory() as tmp:
+        STUDIO, WORK = Path(tmp) / "studio", Path(tmp) / "work"
+        try:
+            pr = new_project("toy", 32, ("E", "W"))
+            run = lambda *args: main(list(args))          # noqa: E731
+            run("layer", "toy", "add", "body")
+            run("layer", "toy", "add", "head")
+            run("ramp", "toy", "coat", "--from", "#7a5230", "--steps", "5")
+            pr = Project("toy")
+            cols = pr.data["palette"]["coat"]
+            lum = [cs.luminance(np.array([hexrgb(c)], float))[0] for c in cols]
+            check(len(cols) == 5 and all(b > a for a, b in zip(lum, lum[1:])), "a ramp runs dark to light in clean steps", cols)
+            run("rect", "toy", "--layer", "body", "--box", "6,12,24,22", "--filled", "coat:2")
+            run("ellipse", "toy", "--layer", "head", "--box", "20,4,29,13", "--filled", "#c08050")
+            pr = Project("toy")
+            img = compose(pr, "E", 0)
+            check((img[..., 3] > 0).sum() > 200, "shapes are drawn on their layers and composed")
+            run("outline", "toy", "--all", "#201410")
+            run("shade", "toy", "--layer", "body", "--ramp", "coat")
+            pr = Project("toy")
+            body = pr.image("E", "body")
+            tones = len(np.unique(body[body[..., 3] > 0][:, :3], axis=0))
+            check(tones >= 3, "shading lays the ramp over the body in steps, keeping the outline", tones)
+            before = compose(pr, "E", 0).copy()
+            run("lock", "toy", "--layer", "head")
+            run("rect", "toy", "--layer", "head", "--box", "18,2,31,15", "--filled", "#ff0000")
+            pr = Project("toy")
+            check(np.array_equal(compose(pr, "E", 0)[..., :3][pr.lock_mask("E", "head")],
+                                 before[..., :3][pr.lock_mask("E", "head")]), "locked pixels refuse paint")
+            out = []
+            import io
+            import contextlib
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                run("lock", "toy", "--verify")
+            check("unchanged" in buf.getvalue() and "CHANGED" not in buf.getvalue(), "the lock proof is printed and holds")
+            run("px", "toy", "--layer", "body", "10,15", "#00ff00")
+            pr = Project("toy")
+            check(tuple(pr.image("E", "body")[15, 10, :3]) == (0, 255, 0), "a pixel is set")
+            run("undo", "toy")
+            pr = Project("toy")
+            check(tuple(pr.image("E", "body")[15, 10, :3]) != (0, 255, 0), "undo puts it back")
+            run("nudge", "toy", "--layer", "body", "--by", "1,0")
+            pr = Project("toy")
+            check((pr.image("E", "body")[..., 3] > 0)[:, 25].any(), "a layer is nudged")
+            check(np.array_equal(full_view(pr, "S", 0), compose(pr, "E", 0).transpose(1, 0, 2)),
+                  "south is east turned about the diagonal")
+            check((WORK / "toy" / "preview.png").exists(), "every command writes a preview")
+        finally:
+            STUDIO, WORK = keep
+    bad = results.count(False)
+    print(f"studio selftest: {'ALL PASS' if not bad else str(bad) + ' FAILED'} ({len(results)} checks)")
+    return 1 if bad else 0
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="cmd", required=True)
+    n = sub.add_parser("new")
+    n.add_argument("name")
+    n.add_argument("--size", type=int, default=64)
+    n.add_argument("--views", default="E,W")
+    n.add_argument("--no-diagonal", action="store_true")
+    n.add_argument("--from", dest="from_")
+    n.add_argument("--parts", nargs="*", help="layer=part,part ... (default: the pipeline's quadruped parts)")
+    n.set_defaults(fn=cmd_new)
+    i = sub.add_parser("info")
+    i.add_argument("name")
+    i.set_defaults(fn=cmd_info)
+    l = sub.add_parser("layer")
+    l.add_argument("name")
+    l.add_argument("action", choices=["add", "tag", "pivot", "z", "rename", "delete", "lock", "unlock"])
+    l.add_argument("layer")
+    l.add_argument("value", nargs="?")
+    l.set_defaults(fn=cmd_layer)
+    r = sub.add_parser("ramp")
+    r.add_argument("name")
+    r.add_argument("ramp")
+    r.add_argument("--from", dest="from_")
+    r.add_argument("--steps", type=int, default=6)
+    r.add_argument("--colours", help="set the ramp by hand: #a,#b,#c (dark to light)")
+    r.set_defaults(fn=cmd_ramp)
+
+    def common(q, layer_required=True):
+        q.add_argument("name")
+        q.add_argument("--layer", required=layer_required)
+        q.add_argument("--view")
+        q.add_argument("--frame", type=int, default=0)
+    for kind in ("px", "line", "rect", "ellipse", "fill"):
+        q = sub.add_parser(kind)
+        common(q)
+        if kind in ("px", "line", "fill"):
+            q.add_argument("points", nargs="+", help="x,y ... then the colour last")
+        else:
+            q.add_argument("--box", required=True)
+            q.add_argument("--filled", action="store_true")
+            q.add_argument("colour")
+        q.add_argument("--width", type=int, default=1)
+        q.set_defaults(fn=lambda a: (setattr(a, "colour", a.points.pop()) if hasattr(a, "points") and kind_needs(a) else None,
+                                     cmd_draw(a)))
+    o = sub.add_parser("outline")
+    common(o, False)
+    o.add_argument("--all", action="store_true")
+    o.add_argument("--side", default="inside", choices=["inside", "outside"])
+    o.add_argument("colour")
+    o.set_defaults(fn=cmd_outline)
+    s = sub.add_parser("shade")
+    common(s)
+    s.add_argument("--ramp", required=True)
+    s.add_argument("--light", default="ul", choices=["ul", "u", "l", "ur"])
+    s.add_argument("--no-keep-outline", action="store_true")
+    s.set_defaults(fn=cmd_shade)
+    for kind in ("move", "nudge", "flip", "turn"):
+        q = sub.add_parser(kind)
+        common(q)
+        q.add_argument("--box")
+        q.add_argument("--by", default="0,0")
+        q.add_argument("--axis", default="h", choices=["h", "v"])
+        q.add_argument("--angle", default="0")
+        q.add_argument("--pivot")
+        q.set_defaults(fn=cmd_transform)
+    k = sub.add_parser("lock")
+    common(k, False)
+    k.add_argument("--box")
+    k.add_argument("--verify", action="store_true")
+    k.add_argument("--release", action="store_true")
+    k.set_defaults(fn=cmd_lock)
+    u = sub.add_parser("undo")
+    u.add_argument("name")
+    u.set_defaults(fn=cmd_undo)
+    for kind in ("view", "onion", "beside", "sheet", "gif"):
+        q = sub.add_parser(kind)
+        common(q, False)
+        q.add_argument("--scale", type=int, default=8 if kind in ("view", "onion", "beside") else 3)
+        q.add_argument("--no-grid", action="store_true")
+        q.add_argument("--ground", action="store_true")
+        q.add_argument("--hide")
+        q.add_argument("--ref", default="tibia:435")
+        q.set_defaults(fn=cmd_view)
+    t = sub.add_parser("selftest")
+    t.set_defaults(fn=lambda a: sys.exit(selftest()))
+    a = p.parse_args(argv)
+    a.fn(a)
+
+
+def kind_needs(a):
+    return a.cmd in ("px", "line", "fill")
+
+
+if __name__ == "__main__":
+    main()

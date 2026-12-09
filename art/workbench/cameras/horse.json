@@ -131,5 +131,28 @@
    "swing_nh": 13.4,
    "swing_fh": -22.4
   }
+ },
+ "checked_against": {
+  "tibia:392": {
+   "E": {
+    "overlap_through_this_camera": 0.837,
+    "overlap_own_camera": 0.835,
+    "own_camera": {
+     "azimuth": -29.3,
+     "elevation": 7.2,
+     "shear": 0.2
+    }
+   },
+   "W": {
+    "overlap_through_this_camera": 0.796,
+    "overlap_own_camera": 0.798,
+    "own_camera": {
+     "azimuth": -26.3,
+     "elevation": 6.3,
+     "shear": 0.4
+    }
+   },
+   "verdict": "the second horse fits this camera as well as its own: one horse camera serves Tibia's horses"
+  }
  }
 }
