@@ -1,0 +1,51 @@
+# What Jay has sent back: the checklist every art piece is run against
+
+Jay, 2026-12-08, asking for a quicker art workflow: "add the 4 free changes to our work flow." This is one of the four. Read it before starting any art, and go down it, line by line, before anything goes to the lead and again before anything goes from the lead to Jay. A piece that would earn one of these notes a second time is not sent.
+
+When Jay sends something back, the lead adds his words here the same day, under the kind of fault, with the date and what fixed it. Approvals keep the full record (`approvals/items/`); this file keeps the lessons.
+
+## The order of work (sketch first)
+
+For anything Jay judges by eye (an outfit, an addon, a mount, a boss, a shop look): three rough sketches go to him first, south and east views at 3x, and he picks. Only his pick is finished into all views and walk frames. The three body addons he approved on 2026-12-08 were finished in every frame alongside three crowns he rejected; the sketches would have cost a tenth of that.
+
+## Shape and camera
+
+- "the camera angle is wrong for the pony. its still off." (twice, 2026-12-08) and later "it looks higher from tibias horse image." Match Tibia's camera for that kind of creature before drawing detail: run the angle check (`construct.py angle`) against the closest Tibia look and bring top-against-side and leg length within its range.
+- "the south image is totally off, so is the north." South is east turned about the diagonal and north is west turned; never a separate invention.
+- "it looks like the back legs come to close to the front?" Check where the feet land against the Tibia look.
+- "its body looks good but legs and head are distorted." A new camera applied to the body must be applied to the head and legs in the same pass.
+
+## Depth and finish
+
+- "tibias horse looks 'drawn' but it somehow has depth. the horse im seeing looks totally flat." A dark body with bright accents, clear tone steps, a light source; never one flat fill.
+- "the tail is weak, arms are weak ... face is weak." No part is left as a placeholder shape because the body is good.
+- "the mane isnt comeplete and makes the horses head look a little funny." Hair and manes run their whole length and frame the head.
+- "ears are too skinny. compar them, tibias are a lot wider." Measure small features against the Tibia look instead of guessing.
+
+## Legs and joins
+
+- "the legs are choppy and broken. its not a complete leg all the way down." Every limb is one unbroken shape from body to foot, with one outline.
+- "This is causing the front leg to look broken" (a notch of background where the chest meets the leg). No background shows through at a shoulder, hip or neck join, in any frame.
+- "the very back leg is a little bit to thick." Limbs of a pair match in width unless nearer.
+- "sometimes its bent in awkward angles and throws it off." Knees bend forward, hocks back, in every frame.
+
+## Movement
+
+- "everything moves on the horse in tibias image. the ears move, snout moves, head bobs as it walks, tail sways." A walk in which only the legs move is not finished. Run the motion check (`construct.py motion`): every part that moves in the Tibia look must move in ours.
+- "3/4 strides look good" (class walks, 2026-12-06): every direction's walk is checked, not just the best one.
+
+## Addons and outfits
+
+- "the addons looks kinda dumb or silly. it should be a nice a style upgrade that people chase after or are excited about." Worn pieces that read as rank.
+- "the hat addon for the ranger is to much headwear. it looks weird." / "the crown and head piece for the mystic look kinda weird." Nothing large stacked on top of a head that already wears something. A head piece replaces the head's outline (the Vanguard's helm: "Love it.") or stays close to it.
+- He kept: the Ranger's cloak "and the gold trim", the Arcanist's cloak, the Mystic's cloak "and the owl". Cloaks and mantles with a clear trim work; one well-liked old piece can stay.
+
+## Mounts
+
+- "our horse that we made looks rough in comparison ... it needs to be on par with something of this caliber" (premium custom mounts). Compare with his reference picture (`.local/artref/jay/`), not only with Tibia's base horse.
+
+## What he liked (keep doing)
+
+- "yes!! that is it. we finally got the tibia face down." Faces built the way Tibia builds them (style book).
+- "mane looks good. eyes look good." / "This is much much closer." / "the horse looks nice": hand-drawn finish over a correct underlay, by a Fable session.
+- Marked-up close-ups from Jay (a circled notch) fix a thing in one round: when a note is vague, send him a large gridded picture to circle.
