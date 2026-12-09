@@ -105,6 +105,38 @@ def _pattern(folder: Path, d: str, colour) -> dict:
     return px
 
 
+def _fit_to_frame(base, key, ov, conf, outline):
+    """For a piece that replaces part of the head's own covering (the Ranger's hood thrown back: hair drawn where
+    the hood was). The figure is rendered afresh in every walk frame, so its edge shifts by a pixel here and there:
+    - "reveals": parts of the frame the piece must never hide (the face); its pixels there are dropped;
+    - "closes": a part (the hood) that must not show beside the piece inside "close_box" (per view, x0 y0 x1 y1):
+      such pixels next to the piece are painted "close_fill", or the outline colour where they are the figure's edge."""
+    import numpy as np
+    sp = _sprite(base)
+    now = _np(OUT / base / "frames" / f"{key}.png")
+    parts = sp.parts_of(sp.codes(now, key))
+    if conf.get("reveals") and key[0] in conf.get("reveal_views", "SENW"):
+        ov[np.isin(parts, conf["reveals"])] = 0
+    if conf.get("closes"):
+        boxes = conf["close_box"][key[0]]
+        boxes = boxes if isinstance(boxes[0], list) else [boxes]
+        fill = tuple(conf["close_fill"]) + (255,)
+        solid = now[..., 3] > 0
+        for _ in range(2):
+            cov = ov[..., 3] > 0
+            for x0, y0, x1, y1 in boxes:
+                for y in range(y0, y1 + 1):
+                    for x in range(x0, x1 + 1):
+                        if cov[y, x] or parts[y, x] != conf["closes"]:
+                            continue
+                        near = [(y + j, x + k) for j in (-1, 0, 1) for k in (-1, 0, 1) if (j or k)]
+                        if not any(cov[p] and tuple(ov[p]) != outline for p in near):
+                            continue
+                        edge = any(not solid[y + j, x + k] for j, k in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                        ov[y, x] = outline if edge else fill
+    return ov
+
+
 def hand_overlays(base: str, name: str) -> dict:
     """{frame id: overlay} for a hand-drawn headpiece. Tokens: ## outline, kk the seam's darkest tone, -- nothing,
     else a letter from "tokens" (a palette ramp of the class) and a tone number."""
@@ -143,6 +175,8 @@ def hand_overlays(base: str, name: str) -> dict:
                     sx, sy = (sway["shift"][i] if sway and all((x >= sway.get("xmin", 0), x <= sway.get("xmax", 63), y >= sway.get("ymin", 0), y <= sway.get("ymax", 63))) else (0, 0))
                     if 0 <= y + dy + sy < 64 and 0 <= x + dx + sx < 64:
                         ov[y + dy + sy, x + dx + sx] = c
+                if conf.get("reveals") or conf.get("closes"):
+                    ov = _fit_to_frame(base, key, ov, conf, outline)
                 out[key] = Image.fromarray(ov)
                 continue
             ov = np.zeros((64, 64, 4), np.uint8)

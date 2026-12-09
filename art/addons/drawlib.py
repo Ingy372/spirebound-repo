@@ -120,6 +120,16 @@ class Canvas:
                 self.put(x + nx, y + ny, self.col(key, tone if i % 4 else tone - 1))
             self.put(x, y, self.col(spine_key or key, spine_tone) if i < len(path) - 2 else self.col(key, tone))
 
+    def grid(self, x0, y0, rows, tokens):
+        """Pixels typed as rows of letters from (x0, y0): tokens maps a letter to (key, tone); 'o' is the outline
+        colour, '.' or a space nothing. The way a piece that replaces part of the head (hair, a wreath) is drawn."""
+        for j, r in enumerate(rows):
+            for i, ch in enumerate(r):
+                if ch == "o":
+                    self.put(x0 + i, y0 + j, OUTLINE)
+                elif ch not in ". ":
+                    self.put(x0 + i, y0 + j, self.col(*tokens[ch]))
+
     def beads(self, x, y0, y1, pattern):
         """A hanging strand at column x from y0 down to y1: pattern is a list of (key, tone) or None (a gap),
         repeated down the strand. Drawn after outline(), so beads stay single pixels."""
@@ -186,3 +196,9 @@ def anchor_shifts(base: str, part: str) -> dict:
 
 
 STILL = {d: [[0, 0]] * 9 for d in "SENW"}      # a head that does not move a whole pixel in the walk
+
+
+def empty_of(base: str, d: str):
+    """Where the standing frame of a look is empty: pass to Canvas.outline(keep_inside=...) so a piece drawn inside
+    the figure gets its dark outline only where it leaves the figure."""
+    return np.array(Image.open(ART / "output" / base / "frames" / f"{d}_0.png").convert("RGBA"))[..., 3] == 0
