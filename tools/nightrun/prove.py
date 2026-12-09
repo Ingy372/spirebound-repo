@@ -655,7 +655,7 @@ def p_f2_stable():
 def p_gold_change():
     """A right-click on 100 gold coins changes them to a platinum coin, used on the spot, no crosshairs (Jay,
     2026-12-09)."""
-    how = prepare("Vanguard", coins=0, add=((3031, 100),))
+    how = prepare("Vanguard", coins=0, add=((3031, 100),), pos=f2_point("temple_hearthgate"), clear_loot=True)
     p = Proof("gold_change", "Vanguard")
     try:
         st = p.start()
