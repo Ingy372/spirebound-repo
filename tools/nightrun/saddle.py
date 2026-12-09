@@ -58,6 +58,12 @@ def first_saddle(t, wp, npc_named):
         t.play([{"do": "trade", "buy": [["rope", 1]]}, {"do": "wait", "seconds": 1}], "buy a rope")
     said = t.converse(IWAN, list(IWAN_WORDS), first=["halter"])
     found = herd_from(" ".join(said + t.messages()))
+    if not found and any("halter" in s.lower() for s in said):
+        # the game names the week's herd in the quest log ("Riding: ... gentle one of the dun Fell Ponies, grazing ...
+        # (the near meadow, marked on your map)") and on the map, not in Iwan's words (proof f2_stable, 2026-12-09)
+        st = t.play([{"do": "journaltab", "tab": "Quests", "name": "saddle_log"}, {"do": "wait", "seconds": 1}],
+                    "the quest log (which herd)")
+        found = herd_from(" ".join(m for m in t.messages(st) if m.startswith("journal: ")))
     if not found:
         t.wd.trouble(t, "refused", f"{IWAN} gave no halter, or nobody said which herd")
         return "no halter"
@@ -123,6 +129,8 @@ def selftest(text=None) -> bool:
     herds = (ROOT / "maps/floor2_herds.py").read_text(encoding="utf-8")
     if 'f"f2_pony_{coat}_{meadow}"' not in herds:
         bad.append("the meadows' points are no longer f2_pony_<coat>_<meadow> (maps/floor2_herds.py)")
+    if "gentle one of %s." not in lib:
+        bad.append("the quest log no longer names the herd (M.journalLines 'gentle one of ...')")
     if herd_from("gentle one of the red dun Fell Ponies, grazing north of Highrest (the far meadow, marked") != (3, 2):
         bad.append("herd_from misreads Wyn's line")
     if bad:

@@ -563,8 +563,11 @@ def p_f2_arrival():
         p.t.arrive_f2()
         st, temple = p.t.st, f2_point("f2_temple")
         d = max(abs(st["x"] - temple[0]), abs(st["y"] - temple[1]))
-        ok = bool(st0.get("pz")) and st["z"] == temple[2] and d <= 6
-        return ok, (f"on the ledge: safe zone {bool(st0.get('pz'))}; after the walk at {(st['x'], st['y'], st['z'])}, "
+        ledge = f2_point("f2_arrival_ledge")
+        tier = p.HD.zone_at(ledge)
+        ok = (tier == "town" or bool(st0.get("pz"))) and st["z"] == temple[2] and d <= 6
+        return ok, (f"on the ledge: zone {tier} (no fights), engine protection zone {bool(st0.get('pz'))}; after the walk "
+                    f"at {(st['x'], st['y'], st['z'])}, "
                     f"{d} tiles from the temple, {p.t.played / 60:.0f} minutes [{how}]"), p
     finally:
         p.stop()

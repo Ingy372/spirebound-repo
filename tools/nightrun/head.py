@@ -84,6 +84,25 @@ NEEDS_PARTY = {
 PARTY_TYPES = ("group", "large")    # a ground for a party (DESIGN.md 9.4): never chosen alone
 
 
+_zones = None
+
+
+def zone_at(pos):
+    """The zone tier of a tile (world_points.lua WorldZones; later entries win, as lib/spirebound/pvp.lua reads them):
+    what the client's floor banner shows a player ("Safe zone" in a town)."""
+    global _zones
+    if _zones is None:
+        text = (ROOT / "server/data-spirebound/lib/spirebound/world_points.lua").read_text(encoding="utf-8")
+        body = text[text.find("WorldZones"):]
+        _zones = [(m[0], int(m[1]), int(m[2]), int(m[3]), int(m[4]), int(m[5])) for m in re.findall(
+            r'tier = "(\w+)", x1 = (\d+), y1 = (\d+), x2 = (\d+), y2 = (\d+), z = (-?\d+)', body)]
+    tier = "open"
+    for t, x1, y1, x2, y2, z in _zones:
+        if x1 <= pos[0] <= x2 and y1 <= pos[1] <= y2 and (z == -1 or z == pos[2]):
+            tier = t
+    return tier
+
+
 def party_room(pos):
     """The boss whose room this position is in, or None."""
     w = wp()
@@ -721,8 +740,12 @@ class Tester:
         st, w = self.st, wp()
         ledge = w.get(F2_LEDGE)
         if ledge and st["z"] == ledge[2] and max(abs(st["x"] - ledge[0]), abs(st["y"] - ledge[1])) <= 4:
-            safe = bool(st.get("pz"))
-            self.note(f"Floor 2: arrived on the ledge at {here(st)}: {'a safe zone' if safe else 'NOT a safe zone'}")
+            # the design's safe zone is the town tier (no fights: lib/spirebound/pvp.lua), what the client's banner shows;
+            # an engine protection zone (pz, monsters kept off too) is noted as well (proof f2_arrival, 2026-12-09)
+            tier = zone_at(here(st))
+            safe = tier == "town" or bool(st.get("pz"))
+            self.note(f"Floor 2: arrived on the ledge at {here(st)}: {'a safe zone' if safe else 'NOT a safe zone'} "
+                      f"(zone {tier}, protection zone {bool(st.get('pz'))})")
             if not safe:
                 self.wd.trouble(self, "unsafe", f"Floor 2's arrival ledge at {here(st)} is not a protection zone")
         temple = w[F2_TEMPLE]
