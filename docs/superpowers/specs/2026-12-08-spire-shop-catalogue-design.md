@@ -260,3 +260,21 @@ The self-playing testers get a shop route (browse, try on, buy with test coins, 
 3. House staff are company only (Cook, Doorkeeper, Bard, Gardener). The bank, depot and seller stay manor features and are not sold separately. Agree?
 4. The supporter rewards in 3.13, including the named plinth at 50,000 coins.
 5. Any outfit or mount idea you want dropped, or one you want added.
+
+---
+
+## 9. Filled in while building the catalogue (roadmap SH1, 2026-12-08)
+
+Where the design left a detail open, the build decided it. Each line is **(Claude's call)**; Jay can change any of them.
+
+- **Prices inside a range:** Ember and Glass wings 1,500, Raven and Autumn leaf 1,000; gold motes and rune ring auras 800, snow and fireflies 600; gravestones 300 (granite), 450 (black marble), 600 (white stone with gilt). (Claude's call)
+- **Name and identity choices:** eight name colours (amber, rose, sage, sky, lilac, pearl, copper, mint), three title frames (gilt, silver, ivy), four chat emblems (lantern, sword, tower, star), three website themes (dawn, dusk, parchment). Loyalty titles after the design's three: Devoted, Unwavering. (Claude's call)
+- **Room sets:** single pieces stay at 30 to 150, so each set holds more than the lead pieces the design names (for example the Scholar's Study adds two bookcases, a reading lamp and a reading chair) to make "about 25% off" true. (Claude's call)
+- **First Ascent:** the climbing leathers 1,500, the mountain goat 2,000, the wind-streamer trail 400, the summit flag 150; all four together 3,240 (20% off). (Claude's call)
+- **Fishing looks** (rod looks, bobbers) arrive as tokens like every other look. (Claude's call)
+- **House staff:** one of each per account (like the paid house), not per house. (Claude's call)
+- **Gifts:** looks, house pieces, room sets and the season's set can be gifts. Houses, services, staff, memorials, guild things and the starter set are bought by whoever uses them, because each belongs to one character, house or guild. A gift to an account with nobody online waits for its next login. A note is at most 60 letters of plain words. (Claude's call)
+- **Returns:** only the account that paid can return a token (so a token bought for gold can never be turned back into coins), only while it is unopened and in its own hands, within 72 hours of the purchase. A gift cannot be returned by the one who received it. Pieces of the season's set bought together return their share of the set price. House pieces, sets, services and staff are not returned. (Claude's call)
+- **Unopened tokens and the season reset:** a token is the account's that last held it (the buyer, a gift's receiver, or whoever took it in the trade window). When a season wipe takes an unopened token, that account's first character of the new season gets a new token in its place, with the same return window; the old one can no longer be opened. (Claude's call)
+- **The Fortune Hall:** bets stay gold from the bank. Offering what is in your hands (`!dice hand ...`) is refused, and a shop item is refused by name. Shop tokens also never go on the market: like our gear, they would lose what they are. (Claude's call)
+- **The token's look:** a placeholder (Tibia's certificate, renamed "Spire token") until its own icon is made (ART_REQUESTS.md, batch SH1). (Claude's call)

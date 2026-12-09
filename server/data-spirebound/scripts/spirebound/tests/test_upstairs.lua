@@ -118,7 +118,7 @@ SpireTest.add("map: Spire Manor has four levels joined by stairs, and only the s
 	SpireTest.eq((SpirePaid.buyCheck({ taken = false, price = 5500, grade = "manor", coins = 6000 })), true, "free, and the coins are there")
 	SpireTest.eq((SpirePaid.buyCheck({ taken = true, price = 5500, grade = "manor", coins = 6000 })), false, "already owned")
 	-- furniture and decorations come back in a new season; outfits and mounts follow the account anyway
-	local back = SpireShop.toRedeliver({ candelabrum = 2, outfit_hearth_cloak = 1 }, 1, 2)
-	SpireTest.eq(#back == 1 and back[1].entry.id == "candelabrum" and back[1].count == 2, true, "two candelabra come back")
-	SpireTest.eq(#SpireShop.toRedeliver({ candelabrum = 2 }, 2, 2), 0, "not twice in the same season")
+	local back = SpireShop.toRedeliver({ piece_regent_candelabrum = 2, outfit_gilded_duelist = 1 }, 1, 2)
+	SpireTest.eq(#back == 1 and back[1].entry.id == "piece_regent_candelabrum" and back[1].count == 2, true, "two candelabra come back")
+	SpireTest.eq(#SpireShop.toRedeliver({ piece_regent_candelabrum = 2 }, 2, 2), 0, "not twice in the same season")
 end)

@@ -129,6 +129,34 @@ function dice.onSay(player, words, param)
 		player:sendCancelMessage("You need to be inside a licensed Fortune Hall.")
 		return false
 	end
+	-- DESIGN.md 11 (Q15): shop items, sealed Spire tokens included, can never be bet. Bets are gold from the bank;
+	-- offering an item ("!dice <item> high") is refused, and a shop item by name.
+	local stake = param:lower():match("^%s*(%a[%a%s']-)%s+%a+%s*$")
+	if stake and not param:match("%d") then
+		local offered
+		for _, it in ipairs(SpireShop.heldTokens(player)) do
+			if it:getName():lower():find(stake, 1, true) then
+				offered = it
+				break
+			end
+		end
+		if not offered then
+			for slot = CONST_SLOT_FIRST, CONST_SLOT_AMMO do
+				local it = player:getSlotItem(slot)
+				if it and it:getName():lower():find(stake, 1, true) then
+					offered = it
+					break
+				end
+			end
+		end
+		if offered and SpireShop.isShopItem(offered) then
+			logger.info("[Spirebound] dice: the Fortune Hall refused {}'s shop item ({})", player:getName(), offered:getName())
+			player:sendCancelMessage("The Fortune Hall never takes Spire Shop items, sealed tokens included. Bets are gold only.")
+		else
+			player:sendCancelMessage("The Fortune Hall takes gold only: say !dice <amount> high or low.")
+		end
+		return false
+	end
 	local amount, call = param:lower():match("(%d+)%s+(%a+)")
 	amount = tonumber(amount)
 	if not amount or (call ~= "high" and call ~= "low") then

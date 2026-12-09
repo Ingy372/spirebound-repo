@@ -1847,6 +1847,86 @@ HL10_CASES = [
 REVIEW_CASES += HL10_CASES
 
 
+# ---------------------------------------------------------------- SH1: the Spire Shop's catalogue and tokens (design
+# docs/superpowers/specs/2026-12-08-spire-shop-catalogue-design.md). Real characters through real packets: !shop buy,
+# !shop gift, !shop return, the trade window, using a token, !dice. /sh1 (scripts/spirebound/dev_shop.lua) only sets up
+# and reads. One of each kind is bought with test coins (houses are bought through the same command in the HL11 cases).
+def _sh(lines, what):
+    return [kv for w, kv in lines if w == "sh1" + what]
+
+
+SH1_BUYS = ["outfit_gilded_duelist", "mount_emberstag", "tack_parade", "aura_snow", "trail_sparks", "finisher_glass",
+            "namecolour_amber", "rod_glowing", "piece_study_globe", "set_hearthside", "mannequin", "staff_doorkeeper",
+            "service_new_face", "memorial_epitaph", "mastery_respec", "starter_set", "fa_bundle",
+            "supporter_patron", "staff_doorkeeper"]   # the last two are refused: given, never sold; one per account
+SH1_SPENT = 1000 + 800 + 1500 + 2500 + 600 + 600 + 400 + 600 + 300 + 400 + 150 + 600 + 150 + 500 + 200 + 200 + 500 + 300 + 3240
+
+
+def _check_sh1_buyer(lines):
+    tok, st, owns = _sh(lines, "token"), _sh(lines, "state"), _sh(lines, "owns")[0]
+    want = 100000 - SH1_SPENT
+    good = (tok[0]["held"] == 0 and st[0]["coins"] == want and st[0]["tokens"] == 11 and st[0]["pieces"] == 9
+            and st[0]["credits"] == 3 and st[0]["respec"] == 1 and st[1]["coins"] == want + 600 and st[1]["tokens"] == 10
+            and tok[1]["held"] == 1 and tok[1]["state"] == "sealed" and tok[2]["held"] == 1 and tok[2]["state"] == "sealed"
+            and owns["owns"] == 1 and st[2]["tokens"] == 9 and st[2]["owned"] == 1
+            and st[3]["banner"] == 1 and st[3]["coins"] == want + 600 - 800 and st[3]["credits"] == 4)
+    return (good, "after the trade the giver holds %s raven tokens; after one of each kind: coins %s (want %s), tokens %s (11), "
+            "house pieces %s (9), credits %s (3), respec scrolls %s; returned aura: coins %s (+600), tokens %s; trail aged 73 h "
+            "and returned: still held %s, %s; the Fortune Hall refused the finisher token: held %s, %s; opened the outfit: owns %s, "
+            "tokens %s, looks %s; next login the guild banner: guild has %s, coins %s, credits %s"
+            % (tok[0]["held"], st[0]["coins"], want, st[0]["tokens"], st[0]["pieces"], st[0]["credits"], st[0]["respec"],
+               st[1]["coins"], st[1]["tokens"], tok[1]["held"], tok[1]["state"], tok[2]["held"], tok[2]["state"], owns["owns"],
+               st[2]["tokens"], st[2]["owned"], st[3]["banner"], st[3]["coins"], st[3]["credits"]))
+
+
+def _check_sh1_taker(lines):
+    tok, owns = _sh(lines, "token"), _sh(lines, "owns")[0]
+    good = (tok[0]["held"] == 1 and tok[0]["holder"] == "me" and owns["owns"] == 1 and tok[1]["held"] == 1
+            and tok[1]["gift"] == 1 and tok[1]["state"] == "sealed")
+    return (good, "took the raven wings token in the trade window: held %s, holder %s; opened it: owns %s; the gift: held %s, "
+            "a gift %s, %s after its own !shop return was refused" % (tok[0]["held"], tok[0]["holder"], owns["owns"],
+                                                                     tok[1]["held"], tok[1]["gift"], tok[1]["state"]))
+
+
+def _check_sh1_heir(lines):
+    st, owns, tok = _sh(lines, "state")[0], _sh(lines, "owns")[0], _sh(lines, "token")[0]
+    good = st["season"] == 2 and st["pieces"] == 9 and st["tokens"] == 9 and owns["owns"] == 1 and tok["held"] == 1 and tok["state"] == "sealed"
+    return (good, "season %s, the first character on the account: house pieces back %s (9), unopened tokens back %s (9), "
+            "the opened outfit still owned %s, the Emberstag token %s %s" % (st["season"], st["pieces"], st["tokens"],
+                                                                         owns["owns"], tok["held"], tok["state"]))
+
+
+SH1_CASES = [
+    dict(name="SH1 the buyer: one of each kind, a token traded, one returned, one refused, the Fortune Hall refuses one",
+         voc=4, level=30, stay=3, delay=0, partner="SH1 the taker: a traded token opened, a gift arrives",
+         logins=[[(3, "say", "/sh1 reset"), (1, "say", "/sh1 coins 100000"), (1, "say", "/sh1 guild"),
+                  (1, "say", "!shop buy wings_raven"), (1, "say", "/sh1 pack wings_raven"), (1, "use", "65535 3 0 2854 0"), (1, "say", "/sh1 meet {partner}"),
+                  (1, "trade", "65535 64 0 6498 0 {partner_id}"), (4, "accept", ""), (3, "say", "/sh1 token wings_raven"),
+                  (1, "say", "!shop gift aura_gold_motes {partner}, Happy climbing")]
+                 + [(1, "say", "!shop buy " + b) for b in SH1_BUYS]
+                 + [(1, "say", "/sh1 state"), (1, "say", "!shop return aura_snow"), (1, "say", "/sh1 state"),
+                    (1, "say", "/sh1 age trail_sparks 73"), (1, "say", "!shop return trail_sparks"), (1, "say", "/sh1 token trail_sparks"),
+                    (1, "say", "/sh1 hall"), (1, "say", "!dice spire token high"),
+                    (1, "say", "/sh1 token finisher_glass"), (1, "say", "/sh1 pack outfit_gilded_duelist"),
+                    (1, "use", "65535 64 0 6498 0"), (2, "say", "/sh1 owns outfit_gilded_duelist"), (1, "say", "/sh1 state")],
+                 [(3, "say", "!shop buy guild_banner"), (1, "say", "/sh1 state"), (1, "say", "/sh1 seasonnext")]],
+         check=_check_sh1_buyer),
+    dict(name="SH1 the taker: a traded token opened, a gift arrives", voc=4, level=30, stay=4, delay=0,
+         partner="SH1 the buyer: one of each kind, a token traded, one returned, one refused, the Fortune Hall refuses one",
+         logins=[[(3, "say", "/sh1 reset"), (1, "say", "/sh1 offer"), (8, "trade", "65535 1 0 3355 0 {partner_id}"),
+                  (3, "accept", ""), (3, "say", "/sh1 token wings_raven"), (1, "say", "/sh1 pack wings_raven"), (1, "use", "65535 3 0 2854 0"),
+                  (1, "use", "65535 64 0 6498 0"), (2, "say", "/sh1 owns wings_raven"), (1, "say", "!shop return aura_gold_motes"),
+                  (1, "say", "/sh1 token aura_gold_motes")]],
+         check=_check_sh1_taker),
+    dict(name="SH1 a new season: the account's next character gets the house pieces and tokens back, keeps the opened look",
+         voc=4, level=30, stay=2, delay=120, same_account="SH1 the buyer: one of each kind, a token traded, one returned, one refused, the Fortune Hall refuses one",
+         logins=[[(5, "say", "/sh1 state"), (1, "say", "/sh1 owns outfit_gilded_duelist"), (1, "say", "/sh1 token mount_emberstag"),
+                  (1, "say", "/sh1 reset")]],
+         check=_check_sh1_heir),
+]
+REVIEW_CASES += SH1_CASES
+
+
 async def review_test(only=None):
     e = env()
     db = config_value("mysqlDatabase")

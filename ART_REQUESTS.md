@@ -455,3 +455,24 @@ Design: `docs/superpowers/specs/2026-12-07-floor2-mounts-design.md` section 8. M
 | [ ] | `grazer_yearling`, `hornwater_steer`, `chime_hart`, `crowned_calf` (pipeline, quadruped, mounts) | mount sheet, 4 directions | The other four Floor 2 mounts (design 6). Mount ids 4 to 7. Meanwhile Tibia mount pictures 673, 1673, 685, 1672. |
 | [ ] | riding pose for each class look (outfit session) | outfit frames, 4 directions, with addons | A rider sits: legs apart, hands on the reins, the approved head unchanged (design 8). Without it the client draws the walking figure standing on the beast. |
 | [ ] | `halter`, `oat_cake` (item icons) | 32×32 each, still | A coiled rope halter with a lead; a round, hard honey-oat cake. None may look like a Tibia item. Meanwhile 12307 and 11685. |
+
+## Batch SH1 (2026-12-08): the Spire Shop's catalogue (Priority: low until launch; the shop is off; placeholders work)
+Design: `docs/superpowers/specs/2026-12-08-spire-shop-catalogue-design.md` (approved by Jay). Every entry below is in `server/data-spirebound/lib/spirebound/shop.lua` marked `placeholder = true`; SH5 makes the launch pieces, each starting as three sketches for Jay's pick (art rules). Nothing may look like a Tibia outfit, mount or item. Install: an outfit gets `lookType` (and `lookTypeFemale`), a mount `mountId`, a house piece its own `item`.
+
+| Done | Name | Size / frames | Description |
+|---|---|---|---|
+| [ ] | `spire_token` (item icon) | 32×32, still | The unopened shop token every look arrives as: a small sealed wafer of pale stone with the Spire's mark in gold and a ribbon seal. Must not look like a Tibia item. Meanwhile Tibia's certificate (6498), renamed "Spire token". |
+| [ ] | Outfits: `gilded_duelist`, `ashen_knight`, `starweaver`, `frostpelt_hunter` (launch), `brasswright`, `masquerade`, `lanternbearer`, `spire_regent` | outfit sheet, both sexes, base + addon 1 + addon 2, 4 directions, walk | As in the design's table 3.1 (radiant ones have a moving part: glowing seams, twinkling stars, a swaying train). No look yet: bought and opened onto the account, shown once installed. |
+| [ ] | Mounts: `emberstag`, `moonpelt_wolf` (launch), `brass_strider`, `glacier_ram`, `royal_charger` | mount sheet, 4 directions, walk | Design 3.2; the mount bar (premium forum mounts). No look yet. |
+| [ ] | Tack for the Fell Pony: `tack_parade`, `tack_war_barding`, `tack_festival` | overlay on the Fell Pony's mount sheet | Parade tack, war barding, festival ribbons. |
+| [ ] | Wings `ember`, `glass`, `raven`, `autumn_leaf`; auras `gold_motes`, `snow`, `fireflies`, `rune_ring`; trails `sparks`, `petals`, `frost`, `ink` | client effects (SH4) | Never hide a player, a monster or a ground warning. |
+| [ ] | Finishers `glass`, `lightning`, `bloom`; level-ups `pillar`, `banners`, `coins` | magic effects (SH4) | Shown when a sword-skill finisher lands / on a level up. |
+| [ ] | Title frames `gilt`, `silver`, `ivy`; chat emblems `lantern`, `sword`, `tower`, `star`; profile themes `dawn`, `dusk`, `parchment` | small icons / website art | Name and identity (design 3.4). |
+| [ ] | Fishing: rod looks `glowing`, `carved`; bobbers `lantern`, `star` | item look / effect | Design 3.11. |
+| [ ] | Room sets `hearthside`, `scholars_study`, `hunters_lodge` (launch), `regents_hall`, `moon_garden`, `music_room`: every `piece_*` in the catalogue | 32×32 or 64×64 furniture, still (piano, harp and music box play a tune) | Each piece's own look; meanwhile Tibia construction kits carrying the piece's name. |
+| [ ] | `mannequin`, `trophy_stand`, `room_style`, `aquarium`, `fish_plaque`, house pets `cat`, `hound`, `owl` | furniture / small creatures | Design 3.5; pets wander the house (SH3). |
+| [ ] | Staff outfits for the Cook, Doorkeeper, Bard, Gardener; staff livery | NPC outfits | Design 3.6. |
+| [ ] | Gravestones `granite`, `marble`, `gilt`; candle ring; character statue | Memorial wall pieces | Design 3.9 (SH6). |
+| [ ] | Guild banner fields, borders and emblems; emblem packs; Siege castle skin | banners, map pieces | Design 3.10 (SH6). |
+| [ ] | First Ascent (season 1): climbing leathers outfit, mountain goat mount, wind-streamer trail, summit flag | as above | Design 3.12. |
+| [ ] | Supporter rewards: Patron emblem, Patron's Mantle outfit, Patron's Courser mount, the square's plinth | as above | Given, never sold (design 3.13). |
