@@ -1,0 +1,15 @@
+{
+  "id": "fell-pony-fresh-top-view-sketch",
+  "title": "Fell Pony: a fresh sketch drawn from above (rough)",
+  "kind": "art",
+  "date": "2026-12-09",
+  "status": "open",
+  "ask": "Is this the view you meant? It is rough on purpose; if the view is right it gets finished (head, ears, mane, legs cleaned up).",
+  "recommend": "Yes on the view: the body is one mass covering the leg tops, legs are short stubs, a far leg is hidden and the head hangs in front of the chest, as on Tibia's horse. The head and ears are rough and need the finishing pass.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/hl10/fresh/fresh_sketch_sheet.png",
+    ".local/review/hl10/fresh/new_vs_a2_8x.png"
+  ]
+}
