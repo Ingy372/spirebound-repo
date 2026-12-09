@@ -76,7 +76,7 @@ local function freeTile(h)
 		end
 	end
 	local best = nil
-	for _, t in ipairs(h:getTiles() or {}) do
+	for _, t in ipairs(SpireServices.houseTiles(h)) do -- (House:getTiles gives only the door tile on this map)
 		local p = t:getPosition()
 		local its = t:getItems()
 		if p.z == exit.z and t:getGround() and (not its or #its == 0) and not t:getTopCreature() then
@@ -259,7 +259,7 @@ function hs.onSay(player, words, param)
 	elseif cmd == "tile" then
 		local h = house(args[1])
 		local n = 0
-		for _, t in ipairs(h:getTiles() or {}) do
+		for _, t in ipairs(SpireServices.houseTiles(h)) do -- (House:getTiles gives only the door tile on this map)
 			if t:getItemById(ROPE) then
 				n = n + 1
 			end

@@ -10,7 +10,7 @@ SpireCraft.where2[9651] = "dropped on Floor 2 by Blight Wasps (Blighthive Gully,
 SpireCraft.where2[10307] = "dropped on Floor 2 by Herd Bulls (Hornpath Ridge, Bullrun Canyon)"
 SpireCraft.where2[10452] = "dropped on Floor 2 by Stonehide Bulls (Hornpath Ridge, Bullrun Canyon)"
 SpireCraft.where2[9665] = "dropped on Floor 2 by Mesa Wyrmlings"
-SpireCraft.where2[15827] = "dropped on Floor 2 by Hornguards"
+SpireCraft.where2[20055] = "dropped on Floor 2 by Hornguards"
 SpireCraft.where2[11448] = "dropped on Floor 2 by Hornguard Slingers"
 SpireCraft.where2[10321] = "dropped on Floor 2 by the Horn Brute"
 SpireCraft.where2[19359] = "dropped on Floor 2 by the Crowned Aurochs"
@@ -18,7 +18,7 @@ SpireCraft.where2[10319] = "dropped on Floor 2 by the Old Bellwether"
 SpireCraft.where2[11550] = "dropped on Floor 2 by Sunscale"
 table.insert(SpireCraft.recipes, { npc = "Quartermaster Tavish", name = "onyx arrows", label = "100 onyx arrows", item = 7365, count = 100, gold = 380, needs = { { 11684, 4 }, { 11448, 1 } }, worth = 800 })
 table.insert(SpireCraft.recipes, { npc = "Quartermaster Tavish", name = "power bolts", label = "100 power bolts", item = 3450, count = 100, gold = 500, needs = { { 10452, 3 }, { 17846, 2 } }, worth = 900 })
-table.insert(SpireCraft.recipes, { npc = "Quartermaster Tavish", name = "enchanted spears", label = "10 enchanted spears", item = 7367, count = 10, gold = 190, needs = { { 10293, 3 }, { 15827, 2 } }, worth = 600 })
+table.insert(SpireCraft.recipes, { npc = "Quartermaster Tavish", name = "enchanted spears", label = "10 enchanted spears", item = 7367, count = 10, gold = 190, needs = { { 10293, 3 }, { 20055, 2 } }, worth = 600 })
 table.insert(SpireCraft.recipes, { npc = "Quartermaster Tavish", name = "strong health potions", label = "10 strong health potions", item = 236, count = 10, gold = 650, needs = { { 10307, 3 }, { 12312, 2 } }, worth = 1000 })
 table.insert(SpireCraft.recipes, { npc = "Quartermaster Tavish", name = "strong mana potions", label = "10 strong mana potions", item = 237, count = 10, gold = 580, needs = { { 9651, 4 }, { 9665, 1 } }, worth = 930 })
 table.insert(SpireCraft.recipes, { npc = "Quartermaster Tavish", name = "burst arrows", label = "100 burst arrows", item = 3449, count = 100, gold = 400, needs = { { 11550, 1 } }, worth = 1000 })

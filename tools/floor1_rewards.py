@@ -63,7 +63,7 @@ EXTRA_LOOT = {
     "Dapple Fawn": [(10297, 2000, 1), (3595, 15000, 1)],          # antlers, carrot
     "Acorn Squirrel": [(10296, 30000, 2), (836, 10000, 1)],       # acorn, walnut
     "Hopper Toad": [(30975, 8000, 1), (3723, 8000, 1)],           # bunch of reed, white mushroom
-    "Sproutling": [(10195, 8000, 1), (647, 5000, 1)],             # leaves, seeds
+    "Sproutling": [(3129, 8000, 1), (647, 5000, 1)],              # leaves (3129: 10195 is a plant on the map and cannot be taken), seeds
     "Meadow Wolf": [(3012, 500, 1), (3582, 8000, 1)],             # wolf tooth chain, ham
     "Field Shardling": [(16124, 5000, 1), (9057, 400, 1)],        # blue crystal splinter, small topaz
     "Thornsnap": [(9643, 6000, 1), (10300, 3000, 1)],             # thorn, carniphila seeds
@@ -80,7 +80,7 @@ PRICES = {
     COPPER_SHIELD: ("copper shield", 50), PLATE_SHIELD: ("plate shield", 45), VIKING_SHIELD: ("viking shield", 85),
     BATTLE_SHIELD: ("battle shield", 95), DWARVEN_SHIELD: ("dwarven shield", 100), TORTOISE_SHIELD: ("tortoise shield", 150),
     3595: ("carrot", 1), 12172: ("rabbit's foot", 50), 10297: ("antlers", 50), 10296: ("acorn", 10), 836: ("walnut", 1),
-    3723: ("white mushroom", 2), 10195: ("leaves", 5), 647: ("seeds", 5), 16124: ("blue crystal splinter", 15),
+    3723: ("white mushroom", 2), 3129: ("some leaves", 5), 647: ("seeds", 5), 16124: ("blue crystal splinter", 15),
     9057: ("small topaz", 200), 9643: ("thorn", 10), 10300: ("carniphila seeds", 30),
 }
 # a ground's armour may add at most this share to what its coins pay an hour (the "gold fountain" guard, Claude's call)

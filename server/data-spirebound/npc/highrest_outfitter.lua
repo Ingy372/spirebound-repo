@@ -28,7 +28,7 @@ npcConfig.shop = {
 	{ itemName = "herd bull hide", clientId = 10307, sell = 35 },
 	{ itemName = "stonehide plate", clientId = 10452, sell = 40 },
 	{ itemName = "wyrmling scale", clientId = 9665, sell = 35 },
-	{ itemName = "hornguard's helm horn", clientId = 15827, sell = 50 },
+	{ itemName = "hornguard's helm horn", clientId = 20055, sell = 50 },
 	{ itemName = "slinger's woven cord", clientId = 11448, sell = 50 },
 	{ itemName = "brute horn", clientId = 10321, sell = 75 },
 	{ itemName = "aurochs crown-horn", clientId = 19359, sell = 55 },

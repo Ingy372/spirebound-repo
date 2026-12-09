@@ -22,7 +22,7 @@ SpireFloor2Data = {
 		["Herd Bull"] = { item = 10307, name = "herd bull hide", price = 35 },
 		["Stonehide Bull"] = { item = 10452, name = "stonehide plate", price = 40 },
 		["Mesa Wyrmling"] = { item = 9665, name = "wyrmling scale", price = 35 },
-		["Hornguard"] = { item = 15827, name = "hornguard's helm horn", price = 50 },
+		["Hornguard"] = { item = 20055, name = "hornguard's helm horn", price = 50 },
 		["Hornguard Slinger"] = { item = 11448, name = "slinger's woven cord", price = 50 },
 		["Greymane"] = { item = 10293, name = "ridge cat pelt", price = 35 },
 		["The Hive Regent"] = { item = 9651, name = "blight stinger", price = 35 },

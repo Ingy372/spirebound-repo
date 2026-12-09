@@ -167,7 +167,7 @@ MATERIAL_ITEMS = {
     "herd bull hide": (10307, "herd bull hide", "herd bull hides"),
     "stonehide plate": (10452, "stonehide plate", "stonehide plates"),
     "wyrmling scale": (9665, "wyrmling scale", "wyrmling scales"),
-    "hornguard's helm horn": (15827, "hornguard's helm horn", "hornguard's helm horns"),
+    "hornguard's helm horn": (20055, "hornguard's helm horn", "hornguard's helm horns"),   # (15827 cannot be taken: night run 2026-12-09)
     "slinger's woven cord": (11448, "slinger's woven cord", "slinger's woven cords"),
     "brute horn": (10321, "brute horn", "brute horns"),
     "aurochs crown-horn": (19359, "aurochs crown-horn", "aurochs crown-horns"),

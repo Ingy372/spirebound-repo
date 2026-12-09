@@ -72,7 +72,8 @@ def build() -> str:
 def main():
     text = build()
     if "--check" in sys.argv:
-        if not OUT.exists() or OUT.read_bytes().decode("utf-8") != text:
+        # (line endings aside: a copy written on Windows has CRLF, and the Linux boot test failed on that alone)
+        if not OUT.exists() or OUT.read_bytes().decode("utf-8").replace("\r\n", "\n") != text:
             print("FAIL: lib/spirebound/name_lists.lua is out of date: run python tools/gen_name_lists.py")
             sys.exit(1)
         print("name lists: up to date")
