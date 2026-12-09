@@ -46,6 +46,31 @@ def pony_tile(st, coat):
     return best[1] if best else None
 
 
+def gentled(t):
+    """The quest log says the pony is on the halter (Journal, Quests tab, "Riding")."""
+    st = t.play([{"do": "journaltab", "tab": "Quests", "name": "saddle_lead"}, {"do": "wait", "seconds": 1}], "the quest log (gentled?)")
+    return any("lead your haltered pony home" in m.lower() for m in t.messages(st))
+
+
+def lead_home(t, wyn):
+    """Lead the haltered pony home by the roads: it follows a step every 0.4 s, slower than a walk, and slips its halter
+    if left 14 tiles behind, so short hops with a pause after each; a monster on the way is fought (it spooks the pony
+    to a stop). True when Wyn's yard is reached with the pony."""
+    import party_play as PP
+    st = t.st
+    hops = PP.walk_steps((st["x"], st["y"], st["z"]), tuple(PP.beside(wyn)), fight=True)
+    for h in hops:
+        st = t.play([h, {"do": "wait", "seconds": 3, "noDefend": True}], "leading the pony")
+        text = " ".join(t.messages(st))
+        if "slipped its halter" in text:
+            t.wd.trouble(t, "no_progress", "The First Saddle: the pony slipped its halter on the way home")
+            return False
+        if "Home!" in text:
+            break
+    t.to_npc(wyn, f"to {WYN} with the pony")
+    return True
+
+
 def first_saddle(t, wp, npc_named):
     """Play the quest with tester t. Returns 'done', 'riding open?' notes as it goes; troubles go to the watchdog."""
     said = t.converse(WYN, list(WYN_WORDS))
@@ -92,7 +117,9 @@ def first_saddle(t, wp, npc_named):
                      {"do": "wait", "seconds": 2, "noDefend": True}], "an oat cake")
         text = " ".join(t.messages(st))
         m = re.search(r"\((\d) of 3\)", text)
-        if "halter on" in text:
+        if "halter on" in text or (not m and "bolts" not in text and "skittish" not in text and gentled(t)):
+            # (NR14, 2026-12-09: the game took the third cake and put the halter on, but its line never reached the
+            # client log; the quest log says so too: "lead your haltered pony home")
             t.note("The First Saddle: the pony is gentled, leading it home")
             break
         if m:
@@ -105,8 +132,8 @@ def first_saddle(t, wp, npc_named):
         t.wd.trouble(t, "no_progress", f"The First Saddle: {offers} of 3 offerings after {TRIES} tries")
         return "not gentled"
     wyn = npc_named(WYN)
-    if wyn:
-        t.to_npc(wyn, f"leading the pony to {WYN}")
+    if wyn and not lead_home(t, wyn):
+        return "lost the pony"
     said = t.converse(WYN, ["saddle"], first=["saddle"])
     if any("saddled" in s.lower() for s in said):
         t.note("MILESTONE The First Saddle: Rider of the Downs (the mount key is not in the testers' hands yet: "
