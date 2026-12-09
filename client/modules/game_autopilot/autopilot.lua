@@ -1280,7 +1280,9 @@ function handlers.walk(player)
         end
         return
     end
+    local goalTile = pos.z == to.z and dist(pos, to) == 1 and g_map.getTile(to)
     local arrived = (step.arrive_z and pos.z == step.arrive_z) or (pos.z == to.z and dist(pos, to) == 0)
+        or (goalTile and goalTile:getTopCreature() ~= nil and not step.arrive_z)   -- beside a goal someone stands on
     if arrived then
         if g_game.isAttacking() and step.fight ~= false and fight(player, NEAR) then return end
         return nextStep()
