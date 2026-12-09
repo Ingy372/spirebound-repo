@@ -1,0 +1,15 @@
+{
+  "id": "fell-pony-a-or-a2",
+  "title": "Fell Pony standing frame: A as you picked it, or A2 at the camera's proportions",
+  "kind": "art",
+  "date": "2026-12-08",
+  "status": "open",
+  "ask": "A (left: your pick, finished) or A2 (middle: same drawing, body as long as Tibia's horse and the head not so high)?",
+  "recommend": "A2. The camera tool says Tibia's horse is turned only a third round; A overdid it and came out tall and short-bodied. A2 keeps the turn, the high neck and the new shading.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/hl10/stance_a2/A_A2_435_8x_and_game_size.png",
+    ".local/review/hl10/stance_a2/fell_pony_A2_standing_E_12x.png"
+  ]
+}
