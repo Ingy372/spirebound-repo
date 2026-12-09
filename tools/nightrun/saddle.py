@@ -63,8 +63,15 @@ def lead_home(t, wyn):
     import party_play as PP
     st = t.st
     hops = PP.walk_steps((st["x"], st["y"], st["z"]), tuple(PP.beside(wyn)), fight=False)   # (no blows near ponies)
+    boxed = 0
     for h in hops:
-        st = t.play([h, {"do": "wait", "seconds": 3, "noDefend": True}], "leading the pony")
+        before = (t.st.get("x"), t.st.get("y"))
+        if boxed:
+            # boxed in by grazing ponies of other herds (they never step aside: proof f2_stable, 2026-12-09, ten minutes
+            # against the rocks): strike one so its herd bolts clear, as a player would; the led pony is never struck
+            h = dict(h, fight=True, herd=True)
+        st = t.play([h, {"do": "wait", "seconds": 3, "noDefend": not boxed}], "leading the pony")
+        boxed = (st.get("x"), st.get("y")) == before
         text = " ".join(t.messages(st))
         if "slipped its halter" in text:
             t.wd.trouble(t, "no_progress", "The First Saddle: the pony slipped its halter on the way home")
