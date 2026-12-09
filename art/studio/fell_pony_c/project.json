@@ -128,5 +128,15 @@
  "mask": {
   "camera": "horse",
   "budget": 0.02
- }
+ },
+ "mask_overrides": [
+  {
+   "when": "2026-12-09 17:35",
+   "note": "tail and ears only: hair and ears are not on the camera's block figure (30 px tail, 28 px ears); everything else is 7 px, 0.5%",
+   "over": {
+    "E": 0.0448,
+    "S": 0.332
+   }
+  }
+ ]
 }
