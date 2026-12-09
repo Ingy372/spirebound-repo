@@ -52,7 +52,7 @@ STRAIGHT_LIMIT = 15
 # The 29 straight edges left are inside hunting grounds, where the open side is a tuned trail: maps/straighten.py only
 # cuts alcoves there (a bush it once set by Reedmarsh's island path cut a route off), and an alcove may not open an outer
 # wall. Breaking them needs the trails reshaped; lower STRAIGHT to 0 when that is done.
-LIMITS = {"BARE": 0, "TWIN": 0, "STRAIGHT": 29}
+LIMITS = {"BARE": 0, "TWIN": 0, "STRAIGHT": 14}
 # the other floors' limits (HL1, 2026-12-07): never more than this, lowered as each part of the floor is rebuilt.
 # Floor 2's open land is at zero bare stretches; what is left is in the boxes HL2 to HL4 replace (grounds, town, tower).
 FLOOR_LIMITS = {2: {"BARE": 0, "STRAIGHT": 0, "TWIN": 0}}    # HL2: the grounds and caves have plans of their own

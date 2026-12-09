@@ -74,7 +74,9 @@ def build(m, passes=3):
                     inside = z == 7 and any(a <= bx <= c and bb <= by <= d for a, bb, c, d in rects)
                     ring = inside and any(a <= bx <= c and bb <= by <= d and min(bx - a, c - bx, by - bb, d - by) < 4
                                           for a, bb, c, d in rects)
-                    if inside and not ring:                   # never an alcove in a ground's outer wall
+                    thick = all(nat((bx - dx * j, by - dy * j, z)) and not walk((bx - dx * j, by - dy * j, z))
+                                for j in (1, 2, 3))           # MW8: the wall behind stays at least three tiles thick
+                    if inside and (not ring or thick):        # (an outer wall thinner than that never gets one)
                         behind = (bx - dx, by - dy, z)
                         sides = [(bx + dy, by + dx, z), (bx - dy, by - dx, z)]
                         if nat(behind) and all(nat(s) for s in sides) and (bx, by) not in busy[z] and walk(o):
