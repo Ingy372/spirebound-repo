@@ -1,0 +1,71 @@
+{
+ "name": "hl14_buyhouse",
+ "about": "HL14 (test copy, 2026-12-09): a level 40 Pilot buys Wether Lane 1 (house 230) with !buyhouse at its door",
+ "character": "Pilot Ranger",
+ "timeout": 600,
+ "floors": [
+  2
+ ],
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot openfloor",
+   "note": "Floor 2 open (the test copy's head-start record for Highrest is cleared beforehand: the boot test's boss kill leaves its hour running)"
+  },
+  {
+   "do": "say",
+   "text": "/pilot level 40"
+  },
+  {
+   "do": "say",
+   "text": "/pilot give 3043, 6"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2122,
+    1196,
+    7
+   ],
+   "note": "Wether Lane, in front of house 1"
+  },
+  {
+   "do": "watch",
+   "seconds": 2
+  },
+  {
+   "do": "walk",
+   "to": [
+    2122,
+    1193,
+    7
+   ],
+   "note": "to the doorway, facing it",
+   "timeout": 30
+  },
+  {
+   "do": "watch",
+   "seconds": 1
+  },
+  {
+   "do": "say",
+   "text": "!buyhouse"
+  },
+  {
+   "do": "watch",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "hl14_buyhouse"
+  },
+  {
+   "do": "say",
+   "text": "!house"
+  },
+  {
+   "do": "watch",
+   "seconds": 3
+  }
+ ]
+}
