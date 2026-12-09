@@ -670,6 +670,21 @@ def p_gold_change():
         p.stop()
 
 
+def p_gold_selfuse():
+    """(Diagnosis for the gold fix) 100 gold coins used WITH themselves: does the server's change script take it?"""
+    how = prepare("Vanguard", coins=0, add=((3031, 100),), pos=f2_point("temple_hearthgate"), clear_loot=True)
+    p = Proof("gold_selfuse", "Vanguard")
+    try:
+        st = p.start()
+        HD = p.HD
+        g0, pl0 = HD.count(st, 3031), HD.count(st, 3035)
+        st = p.t.play([{"do": "rightclick", "id": 3031, "selfuse": True}, {"do": "wait", "seconds": 2}], "use the gold with itself")
+        g1, pl1 = HD.count(st, 3031), HD.count(st, 3035)
+        return pl1 >= pl0 + 1, f"gold coins {g0} -> {g1}, platinum {pl0} -> {pl1}; {p.t.messages(st)[-3:]} [{how}]", p
+    finally:
+        p.stop()
+
+
 def p_party():
     """Four testers form a party (design 6.3)."""
     return False, ("not built: the testers have no party behaviour yet (roadmap NR4), and a proof of four needs four "
@@ -680,7 +695,7 @@ PROOFS = {"resupply": p_resupply, "weapon10": p_weapon10, "yard": p_yard, "groun
           "give_up": p_give_up, "sell_bank": p_sell_bank, "tier": p_tier, "attack_one": p_attack_one,
           "attack_three": p_attack_three, "heal": p_heal, "quest_step": p_quest_step, "party": p_party,
           "f2_choice": p_f2_choice, "f2_no_boss": p_f2_no_boss, "f2_arrival": p_f2_arrival, "f2_town": p_f2_town,
-          "f2_crystal": p_f2_crystal, "f2_quests": p_f2_quests, "f2_stable": p_f2_stable, "gold_change": p_gold_change}
+          "f2_crystal": p_f2_crystal, "f2_quests": p_f2_quests, "f2_stable": p_f2_stable, "gold_change": p_gold_change, "gold_selfuse": p_gold_selfuse}
 OFFLINE = {"f2_choice", "f2_no_boss"}         # rule proofs with no client and no server (they run beside a night run)
 
 

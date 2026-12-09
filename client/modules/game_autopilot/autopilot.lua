@@ -573,6 +573,10 @@ function handlers.rightclick(player)
                     if it:isMultiUse() then
                         log('rightclick: crosshairs (the client treats item ' .. step.id .. ' as use-with)')
                         remember('rightclick: crosshairs')
+                    elseif step.selfuse then -- (test: the coin used with itself, the server's use-with path)
+                        g_game.useWith(it, it)
+                        log('rightclick: used item ' .. step.id .. ' with itself')
+                        remember('rightclick: used with itself')
                     else
                         g_game.use(it)
                         log('rightclick: used item ' .. step.id .. ' on the spot')
