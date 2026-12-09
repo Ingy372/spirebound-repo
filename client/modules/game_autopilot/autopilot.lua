@@ -1036,6 +1036,15 @@ function handlers.usewith(player)
         local target = tile and tile:getTopUseThing()
         -- "creature": used on the creature standing there, as a player clicks the pony itself (The First Saddle's oat cake)
         if step.creature and tile and tile:getTopCreature() then target = tile:getTopCreature() end
+        -- "name": the nearest creature of that name within 3 tiles, wherever it has stepped since (a grazing pony moves)
+        if step.name then
+            local me, best, bd = player:getPosition(), nil, 99
+            for _, c in ipairs(g_map.getSpectators(me, false) or {}) do
+                local cp = c:getPosition()
+                if c:getName():lower() == step.name:lower() and cp.z == me.z and dist(cp, me) < bd then best, bd = c, dist(cp, me) end
+            end
+            if best and bd <= 3 then target = best end
+        end
         local done = false
         for _, c in pairs(g_game.getContainers()) do
             for _, it in ipairs(c:getItems()) do
