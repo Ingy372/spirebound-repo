@@ -475,49 +475,90 @@ def _back_slope(mask, facing):
     return round(deg if facing == "E" else -deg, 1)
 
 
-def check_view(ours_mask, body, cam_v, facing, effort=0.7):
-    """Our drawing against the camera: (1) placed through Tibia's camera (only scale and placement free, pose free):
-    how much of it the underlay covers and where it leaves it; (2) the camera our drawing implies with our body held."""
+def _rear_front(mask, facing):
+    """Height of the rear third of the figure (above the leg zone) against the front third's: a rump drawn too big
+    for its distance shows as a higher ratio than the reference's."""
+    ys, xs = np.nonzero(mask)
+    x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
+    w = x1 - x0 + 1
+    legs = y1 - int(0.3 * (y1 - y0 + 1))
+
+    def height(c0, c1):
+        hs = []
+        for x in range(c0, c1):
+            col = np.nonzero(mask[:legs, x])[0]
+            if len(col):
+                hs.append(legs - col.min())
+        return float(np.median(hs)) if hs else 0.0
+    rear = (x0 + int(0.12 * w), x0 + int(0.40 * w)) if facing == "E" else (x1 - int(0.40 * w), x1 - int(0.12 * w))
+    front = (x0 + int(0.40 * w), x0 + int(0.62 * w)) if facing == "E" else (x1 - int(0.62 * w), x1 - int(0.40 * w))
+    f = height(*front)
+    return round(height(*rear) / f, 2) if f else 0.0
+
+
+def _measures(mask, facing):
+    pairs, _sp = cs.near_far_offsets(np.dstack([mask.astype(np.uint8) * 255] * 4))
+    return {"slope": _back_slope(mask, facing), "rear_front": _rear_front(mask, facing),
+            "far_up": round(float(np.mean([u for _l, u in pairs])), 1) if pairs else None, "pairs": len(pairs),
+            "h_to_l": round((np.ptp(np.nonzero(mask.any(1))[0]) + 1) / (np.ptp(np.nonzero(mask.any(0))[0]) + 1), 2)}
+
+
+def check_view(ours_frames, ref_frames, body, cam_v, facing, effort=0.7):
+    """Our drawing against the camera and against the Tibia look the camera came from. The outline alone cannot tell
+    the tilt (see `fit`), so only what can be measured is compared: the back line's slope, the rump's height against
+    the chest's, the far feet, height to length; and how much of ours a block figure seen through the camera covers."""
     held = {k: cam_v[k] for k in ("azimuth", "elevation", "shear")}
-    under = fit_view(ours_mask, facing, effort, fixed_body=body, fixed_cam=held, seed=4)
-    implied = fit_view(ours_mask, facing, effort, fixed_body=body, seed=5)
+    om = ours_frames[0][..., 3] > 0
+    under = fit_view(om, facing, effort, fixed_body=body, fixed_cam=held, seed=4)
     m = render(body, under["pose"], under["camera"], facing)[0]
-    out_top = int((ours_mask & ~m)[: int(np.nonzero(m.any(1))[0].mean())].sum())
-    out_low = int((ours_mask & ~m).sum()) - out_top
-    return {"through_camera": under, "implied": implied, "ours_outside_top": out_top, "ours_outside_low": out_low,
-            "ours_far_feet": cs.near_far_offsets(np.dstack([ours_mask * 255] * 4).astype(np.uint8))[0],
-            "camera_far_feet": far_feet(body, under["pose"], under["camera"], facing),
-            "slope_ours": _back_slope(ours_mask, facing), "slope_camera": _back_slope(m, facing)}
+    mid = int(np.nonzero(m.any(1))[0].mean())
+    outside = om & ~m
+    ours = [_measures(f[..., 3] > 0, facing) for f in ours_frames]
+    ref = [_measures(f[..., 3] > 0, facing) for f in ref_frames]
+
+    def mean(ms, k):
+        v = [x[k] for x in ms if x[k] is not None]
+        return round(float(np.mean(v)), 2) if v else None
+    return {"through_camera": under, "outside_top": int(outside[:mid].sum()), "outside_low": int(outside[mid:].sum()),
+            "ours": {k: mean(ours, k) for k in ("slope", "rear_front", "far_up", "h_to_l")},
+            "ref": {k: mean(ref, k) for k in ("slope", "rear_front", "far_up", "h_to_l")},
+            "pairs": (sum(x["pairs"] for x in ours), sum(x["pairs"] for x in ref)),
+            "underlay": _measures(m, facing),
+            "tone": (cs.angle_view(ours_frames[0], facing), cs.angle_view(ref_frames[0], facing))}
 
 
-def check_lines(label, cam, res):
+def check_lines(label, cam, res, ref_label):
     lines = []
     for d in "EW":
         r = res[d]
-        t, im = cam["views"][d], r["implied"]["camera"]
-        de, da = im["elevation"] - t["elevation"], im["azimuth"] - t["azimuth"]
-        lines.append(f"facing {d}: through camera '{cam['name']}' the block figure covers {r['through_camera']['iou']:.0%} "
-                     f"of ours; the camera ours implies looks down {im['elevation']:.0f} deg against Tibia's "
-                     f"{t['elevation']:.0f} ({'higher' if de > 0 else 'lower'} by {abs(de):.0f}) and sits "
-                     f"{abs(im['azimuth']):.0f} deg toward the {toward(im['azimuth'], d)} against "
-                     f"{abs(t['azimuth']):.0f} toward the {toward(t['azimuth'], d)} (implied fit "
-                     f"{r['implied']['iou']:.0%})")
-        if abs(r["slope_ours"] - r["slope_camera"]) >= 4:
-            lines.append(f"facing {d}: the back line slopes {r['slope_ours']:+.0f} deg in ours and {r['slope_camera']:+.0f} "
-                         f"deg on the underlay (plus = front higher)")
-        of = r["ours_far_feet"]
-        cf = r["camera_far_feet"]
-        up_o = float(np.mean([u for _l, u in of])) if of else None
-        up_c = float(np.mean([u for _l, u in cf]))
-        if up_o is None:
-            lines.append(f"facing {d}: no far foot shows beside a near foot in ours; the camera puts the far feet "
-                         f"{up_c:.0f} px above the near feet")
-        elif abs(up_o - up_c) >= 1:
-            lines.append(f"facing {d}: far feet stand {up_o:.0f} px above the near feet in ours, {up_c:.0f} px through "
-                         f"the camera")
-        if r["ours_outside_top"] + r["ours_outside_low"] > 0.12 * r["through_camera"]["target_px"]:
-            lines.append(f"facing {d}: {r['ours_outside_top']} px of ours lie outside the underlay in the upper half and "
-                         f"{r['ours_outside_low']} in the lower half")
+        o, t, u = r["ours"], r["ref"], r["underlay"]
+        lines.append(f"facing {d}: a block figure of our body seen through camera '{cam['name']}' covers "
+                     f"{r['through_camera']['iou']:.0%} of ours ({r['outside_top']} px of ours stick out of it in the "
+                     f"upper half, {r['outside_low']} in the lower)")
+        if abs(o["slope"] - t["slope"]) >= 5:
+            lines.append(f"facing {d}: the back line slopes {o['slope']:+.0f} deg in ours, {t['slope']:+.0f} in {ref_label} "
+                         f"and {u['slope']:+.0f} on the underlay (plus = front higher; averaged over every frame): ours "
+                         f"{'tips the front up' if o['slope'] > t['slope'] else 'runs flatter'}")
+        if abs(o["rear_front"] - t["rear_front"]) >= 0.12:
+            lines.append(f"facing {d}: the rump stands {o['rear_front']:.2f} as tall as the chest in ours, "
+                         f"{t['rear_front']:.2f} in {ref_label}: ours' hindquarters look "
+                         f"{'too large' if o['rear_front'] > t['rear_front'] else 'too small'} for their distance")
+        if o["far_up"] is None:
+            lines.append(f"facing {d}: no far foot shows beside a near foot in any frame of ours; {ref_label}'s stand "
+                         f"{t['far_up'] if t['far_up'] is not None else '?'} px above the near feet "
+                         f"({r['pairs'][1]} pairs), and the camera puts them {u['far_up']} px up: ours reads as a flat "
+                         f"side view (far feet on the near feet's line or hidden)")
+        elif t["far_up"] is not None and abs(o["far_up"] - t["far_up"]) >= 1:
+            lines.append(f"facing {d}: far feet stand {o['far_up']:g} px above the near feet in ours, {t['far_up']:g} in "
+                         f"{ref_label}")
+        ao, ar = r["tone"]
+        if ao and ar and (abs(ao["top_share"] - ar["top_share"]) >= 0.1 or abs(ao["top_light"] - ar["top_light"]) >= 0.06):
+            lines.append(f"facing {d}: the tones say 'seen from higher' in ours: it lights the top {ao['top_share']:.0%} of "
+                         f"the body as a top plane and its upper half is {ao['top_light']:+.0%} lighter than the lower; "
+                         f"{ref_label} {ar['top_share']:.0%} and {ar['top_light']:+.0%} (Tibia's camera is nearly level; "
+                         f"the shading, not the outline, is what reads high)")
+        if abs(o["h_to_l"] - t["h_to_l"]) >= 0.1:
+            lines.append(f"facing {d}: ours is {o['h_to_l']:.2f} as tall as long, {ref_label} {t['h_to_l']:.2f}")
     return lines
 
 
@@ -525,10 +566,11 @@ def cmd_check(a):
     cam = load_camera(a.camera)
     body = load_body(a.body or a.ours.split(":")[-1].split("@")[0])["body"]
     look = cs.load_look(a.ours)
-    res = {d: check_view(look.frames[d][0][..., 3] > 0, body, cam["views"][d], d, a.effort) for d in "EW"}
+    ref = cs.load_look(cam["from"])
+    res = {d: check_view(look.frames[d], ref.frames[d], body, cam["views"][d], d, a.effort) for d in "EW"}
     lines = [f"Camera check: {look.label} (standing frame) against camera '{cam['name']}' with body "
              f"'{a.body or look.label}'. Information for the artist, never a pass mark."]
-    lines += ["  " + t for t in check_lines(look.label, cam, res)]
+    lines += ["  " + t for t in check_lines(look.label, cam, res, ref.label)]
     lines.append("  south and north follow from east and west by the diagonal turn; check those with construct.py compare")
     out = cs.guard_out(OUT_BASE / f"check_{look.label}_{cam['name']}")
     out.mkdir(parents=True, exist_ok=True)
@@ -579,6 +621,15 @@ def selftest():
     check(np.array_equal(fr["S"], fr["E"].transpose(1, 0, 2)) and np.array_equal(fr["N"], fr["W"].transpose(1, 0, 2)),
           "south and north underlays are east and west turned about the diagonal")
     check((fr["E"][..., 3] > 0).sum() > 200, "the underlay is drawn on the 64 canvas")
+    # check's measures: a back line tipped 10 px over 30, a rump twice the chest's height
+    mk = np.zeros((64, 64), bool)
+    for x in range(10, 50):
+        mk[30 - (x - 10) // 3:50, x] = True
+    check(_back_slope(mk, "E") > 10, "a back line rising to the front is measured as front higher", _back_slope(mk, "E"))
+    mk2 = np.zeros((64, 64), bool)
+    mk2[20:50, 10:25] = True
+    mk2[35:50, 25:50] = True
+    check(_rear_front(mk2, "E") > 1.5, "a rump taller than the chest is measured", _rear_front(mk2, "E"))
     try:
         cs.guard_out(ROOT / "art" / "x.png")
         check(False, "pictures outside .local are refused")
