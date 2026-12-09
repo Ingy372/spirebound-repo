@@ -1,0 +1,14 @@
+{
+  "id": "fell-pony-angle-sketches",
+  "title": "Fell Pony: pick a stance (rough sketches)",
+  "kind": "art",
+  "date": "2026-12-08",
+  "status": "open",
+  "ask": "Which angle is right: A (turned as far as Tibia's horse), B (halfway) or C? These are rough; only your pick gets finished.",
+  "recommend": "A. It is the only one where the head is carried as high and the body is as foreshortened as Tibia's horse.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/hl10/sketch/angle_sketches_sheet.png"
+  ]
+}
