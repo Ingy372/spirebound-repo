@@ -583,6 +583,8 @@ def character(c: dict) -> str:
     clears = sorted(f["floor"] for f in SNAP.get("floors", []) if c["name"] in f.get("credit", []))
     if clears:
         rows.append(["First clears", ", ".join(f"Floor {n}" for n in clears)])
+    if c.get("formerly"):  # SH3: a name change keeps the old name on the profile for the 30 days it is held
+        rows.append(["Formerly", ", ".join(c["formerly"])])
     out = [taken(), table([], rows)]
     if c.get("titles"):
         out.append("<h2>Titles</h2><p>" + " ".join(f'<span class="pill">{e(x)}</span>' for x in c["titles"]) + "</p>")

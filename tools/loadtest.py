@@ -1858,7 +1858,7 @@ def _sh(lines, what):
 SH1_BUYS = ["outfit_gilded_duelist", "mount_emberstag", "tack_parade", "aura_snow", "trail_sparks", "finisher_glass",
             "namecolour_amber", "rod_glowing", "piece_study_globe", "set_hearthside", "mannequin", "staff_doorkeeper",
             "service_new_face", "memorial_epitaph", "mastery_respec", "starter_set", "fa_bundle",
-            "supporter_patron", "staff_doorkeeper"]   # the last two are refused: given, never sold; one per account
+            "supporter_patron"]   # the last is refused: given, never sold
 SH1_SPENT = 1000 + 800 + 1500 + 2500 + 600 + 600 + 400 + 600 + 300 + 400 + 150 + 600 + 150 + 500 + 200 + 200 + 500 + 300 + 3240
 
 
@@ -1925,6 +1925,99 @@ SH1_CASES = [
          check=_check_sh1_heir),
 ]
 REVIEW_CASES += SH1_CASES
+
+
+# ---------------------------------------------------------------- SH3: Spire Shop services and house staff. Real
+# characters through real packets: !shop buy, !service, !staff, talking to each staff member (and asking each for a
+# bank, a depot and a trade), a visitor greeted and written in the guest book. /sh1 only sets up and reads.
+SH3_BUYS = ["service_change_sex", "service_new_face", "service_character_slot", "service_depot_chest", "service_guild_name",
+            "service_house_move", "service_name_change", "staff_cook", "staff_doorkeeper", "staff_bard", "staff_gardener",
+            "staff_livery", "staff_outfit_bard"]
+SH3_RENAMED = "Odessa Thorne"
+
+
+def _sh3_db(query):
+    try:
+        return sql(env(), config_value("mysqlDatabase"), query)
+    except (Exception, SystemExit) as err:  # noqa: BLE001  (reported in the case's line)
+        return "error: %s" % err
+
+
+def _check_sh3_owner(lines):
+    st, looks, ex, mp = _sh(lines, "state")[0], _sh(lines, "look"), _sh(lines, "extras"), _sh(lines, "movepair")[0]
+    houses, staff, kit = _sh(lines, "house"), _sh(lines, "staff"), _sh(lines, "kitchen")[0]
+    dish, flowers, banks, refusals = _sh(lines, "dish")[0], _sh(lines, "flowers")[0], _sh(lines, "bank"), _sh(lines, "refusals")[0]
+    book, guild = _sh(lines, "book")[0], _sh(lines, "guildname")[0]
+    renamed = _sh3_db("SELECT COUNT(*) FROM players WHERE name = '%s';" % SH3_RENAMED).strip()
+    held = _sh3_db("SELECT COUNT(*) FROM spirebound_name_holds WHERE new_name = '%s' AND `until` > UNIX_TIMESTAMP();" % SH3_RENAMED).strip()
+    good = (st["credits"] == 13 and looks[0]["sex"] != looks[1]["sex"] and looks[0]["look"] != looks[1]["look"]
+            and looks[2]["face"] == 1 and ex[0]["slots"] == 1 and ex[0]["limit"] == 11 and ex[1]["chests"] == 1
+            and ex[1]["indepot"] == 1 and mp["a"] > 0 and houses[0]["mine"] == 0 and houses[0]["ropes"] == 0
+            and houses[1]["mine"] == 1 and houses[1]["ropes"] == 1 and staff[0]["records"] == 4 and staff[0]["live"] == 4
+            and staff[0]["credits"] == 0 and staff[1]["records"] == 4 and staff[1]["credits"] == 0
+            and staff[2]["bardoutfit"] == 1 and staff[2]["livery"] == 1 and kit["fire"] == 1
+            and dish["ingredients"] == kit["ingredients"] - dish["recipe"]
+            and flowers["red"] == 2 and flowers["white"] == 0 and banks[0]["bank"] == banks[1]["bank"] == 5000
+            and banks[0]["money"] == banks[1]["money"] and refusals["n"] >= 16 and book["n"] >= 1
+            and guild["name"] == "Order_of_the_Lantern" and renamed == "1" and held == "1")
+    return (good, "credits after buying %s (13); sex %s -> %s, look %s -> %s; face %s; extra slots %s (limit %s); chests %s, in the "
+            "depot %s; moved from house %s (now mine %s, ropes %s) to %s (mine %s, ropes %s); staff placed %s, standing %s, "
+            "credits left %s; the cook moved: %s records, credits %s; Bard's outfit %s, livery %s; the cook cooked (ingredients %s -> %s, "
+            "dishes %s -> %s, a burnt one is still cooked); "
+            "beds red %s white %s; bank %s -> %s, money %s -> %s; refusals of bank/depot/trade %s; guest book %s (%s); guild %s; "
+            "renamed in the database %s, old name held %s"
+            % (st["credits"], looks[0]["sex"], looks[1]["sex"], looks[0]["look"], looks[1]["look"], looks[2]["face"], ex[0]["slots"],
+               ex[0]["limit"], ex[1]["chests"], ex[1]["indepot"], houses[0]["id"], houses[0]["mine"], houses[0]["ropes"], houses[1]["id"],
+               houses[1]["mine"], houses[1]["ropes"], staff[0]["records"], staff[0]["live"], staff[0]["credits"], staff[1]["records"],
+               staff[1]["credits"], staff[2]["bardoutfit"], staff[2]["livery"], kit["ingredients"], dish["ingredients"], kit["have"],
+               dish["have"], flowers["red"],
+               flowers["white"], banks[0]["bank"], banks[1]["bank"], banks[0]["money"], banks[1]["money"], refusals["n"], book["n"],
+               book["names"], guild["name"], renamed, held))
+
+
+def _check_sh3_visitor(lines):
+    banks, refusals = _sh(lines, "bank"), _sh(lines, "refusals")[0]
+    good = banks[0]["bank"] == banks[1]["bank"] == 5000 and banks[0]["money"] == banks[1]["money"] and refusals["n"] >= 8
+    return (good, "a visitor asked every staff member for a bank, a deposit, a trade and a depot: bank %s -> %s, money %s -> %s, "
+            "refused %s times" % (banks[0]["bank"], banks[1]["bank"], banks[0]["money"], banks[1]["money"], refusals["n"]))
+
+
+_ASK = [(1, "npc", "trade"), (1, "npc", "deposit 1000"), (1, "npc", "balance"), (1, "npc", "depot")]
+
+
+def _talk(kind, extra=()):
+    """face one staff member (only the NPC you face answers hi), greet, ask for a bank, a deposit, a balance and a depot,
+    then the member's own work, then goodbye"""
+    return [(1, "say", "/sh1 faceto " + kind), (1, "say", "hi")] + _ASK + list(extra) + [(1, "npc", "bye")]
+SH3_CASES = [
+    dict(name="SH3 the owner: every service and staff member bought and used", voc=4, level=30, stay=3, delay=0,
+         partner="SH3 a visitor: greeted, written in the guest book, refused a bank, a depot and a trade",
+         logins=[[(0.5, "say", "/sh1 temple"), (2, "say", "/sh1 reset"), (1, "say", "/sh1 coins 100000"), (1, "say", "/sh1 guild")],
+                 [(3, "say", "/sh1 gold 5000")]
+                 + [(1, "say", "!shop buy " + b) for b in SH3_BUYS]
+                 + [(1, "say", "/sh1 state"), (1, "say", "/sh1 look"), (1, "say", "!service sex"), (1, "say", "/sh1 look"),
+                    (1, "say", "!service face 1"), (1, "say", "/sh1 look"), (1, "say", "!service slot"), (1, "say", "/sh1 extras"),
+                    (1, "say", "!service chest"), (1, "say", "/sh1 extras"), (1, "say", "/sh1 movepair {hlfile}"),
+                    (1, "rawfile", "{hlfile}"), (2, "say", "/sh1 house a"), (1, "say", "/sh1 house b"),
+                    (1, "say", "/sh1 inside"), (1, "say", "!staff place cook"), (1, "say", "!staff place doorkeeper"),
+                    (1, "say", "!staff place bard"), (1, "say", "!staff place gardener"), (1, "say", "/sh1 invite {partner}"), (1, "say", "/sh1 staff"),
+                    (1, "say", "!staff place cook"), (1, "say", "/sh1 staff"), (1, "say", "!staff outfit bard"),
+                    (1, "say", "!staff livery"), (1, "say", "/sh1 staff"), (1, "say", "/sh1 bank"), (1, "say", "/sh1 faceto cook"), (1, "say", "/sh1 kitchen {hlfile}"),
+                    ] + _talk("cook", [(1, "rawfile", "{hlfile}")]) + _talk("doorkeeper", [(1, "npc", "book")])
+                 + _talk("bard", [(1, "npc", "tune 2")]) + _talk("gardener", [(1, "npc", "red")])
+                 + [(1, "say", "/sh1 dish"),
+                    (1, "say", "/sh1 flowers"), (1, "say", "/sh1 bank"), (25, "say", "/sh1 refusals"), (1, "say", "/sh1 book"),
+                    (1, "say", "!service guildname Order of the Lantern"), (1, "say", "/sh1 guildname"),
+                    (1, "say", "!service name " + SH3_RENAMED)]],
+         check=_check_sh3_owner),
+    dict(name="SH3 a visitor: greeted, written in the guest book, refused a bank, a depot and a trade", voc=4, level=30, stay=3,
+         delay=75, charname="Shop Visitor", partner="SH3 the owner: every service and staff member bought and used",
+         logins=[[(1, "say", "/sh1 temple"), (1, "say", "/sh1 gold 5000"), (1, "say", "/sh1 bank"), (1, "say", "/sh1 meet {partner}")]
+                 + _talk("doorkeeper", [(1, "npc", "withdraw 100"), (1, "npc", "sell")]) + _talk("bard")
+                 + [(2, "say", "/sh1 bank"), (60, "say", "/sh1 refusals")]],
+         check=_check_sh3_visitor),
+]
+REVIEW_CASES += SH3_CASES
 
 
 async def review_test(only=None):
@@ -2002,7 +2095,7 @@ async def review_test(only=None):
     srv.poll_log()
     seen = {}
     for _t, line in srv.lines:
-        m = re.search(r"\[LOADTEST\] rv (\w+) (Loadbot \d+|Housing Guest|Housing Keeper|Highrest Guest)(.*)", line)
+        m = re.search(r"\[LOADTEST\] rv (\w+) (Loadbot \d+|Housing Guest|Housing Keeper|Highrest Guest|Shop Visitor)(.*)", line)
         if m:
             kv = {k: (int(v) if re.fullmatch(r"-?\d+", v) else v) for k, v in re.findall(r"(\w+)=(\S+)", m.group(3))}
             seen.setdefault(m.group(2), []).append((m.group(1), kv))

@@ -278,7 +278,7 @@ def signup(name, email, password, password2, addr, now=None, character="", sex="
         return False, "Please read the rules and tick the box to agree to them."
     if sql(f"SELECT id FROM accounts WHERE name={hexlit(name)} OR email={hexlit(email)} LIMIT 1"):
         return False, "That account name or e-mail is already taken."
-    if sql(f"SELECT id FROM players WHERE name={hexlit(character)} LIMIT 1"):
+    if sql(f"SELECT id FROM players WHERE name={hexlit(character)} LIMIT 1") or name_held(character):
         return False, "That character name is already taken."
     sql("INSERT INTO accounts (name, email, password, type, creation) VALUES "
         f"({hexlit(name)}, {hexlit(email)}, {hexlit(sec.hash_password(password))}, 1, {int(now)})")
@@ -289,6 +289,31 @@ def signup(name, email, password, password2, addr, now=None, character="", sex="
 
 
 _newchars = {}
+
+# Spire Shop services (roadmap SH3; the game side is server/data-spirebound/scripts/spirebound/services.lua): extra
+# character slots bought on the account (up to four), and names given up by a name change, held for their account
+# for 30 days. The game makes both tables; until it has, there are no extra slots and no held names.
+MAX_EXTRA_SLOTS = 4
+
+
+def character_limit(acc):
+    """How many characters this account may hold: MAX_CHARACTERS plus its extra slots."""
+    try:
+        rows = sql(f"SELECT char_slots FROM spirebound_account_extras WHERE account_id={int(acc)}")
+    except RuntimeError:
+        rows = []
+    extra = int(rows[0][0]) if rows else 0
+    return MAX_CHARACTERS + max(0, min(MAX_EXTRA_SLOTS, extra))
+
+
+def name_held(name, acc=None, now=None):
+    """Is this name still held for another account after its owner changed name (30 days)?"""
+    now = int(now or time.time())
+    try:
+        rows = sql(f"SELECT account_id FROM spirebound_name_holds WHERE name={hexlit(name)} AND `until` > {now}")
+    except RuntimeError:
+        rows = []
+    return bool(rows) and (acc is None or int(rows[0][0]) != int(acc))
 
 
 def new_character(account, password, character, sex, addr, agree=False, now=None, code=""):
@@ -317,9 +342,10 @@ def new_character(account, password, character, sex, addr, agree=False, now=None
     if not agree:
         return False, "Please read the rules and tick the box to agree to them."
     have = sql(f"SELECT COUNT(*) FROM players WHERE account_id={acc} AND deletion=0")
-    if have and int(have[0][0]) >= MAX_CHARACTERS:
-        return False, f"An account can hold {MAX_CHARACTERS} characters."
-    if sql(f"SELECT id FROM players WHERE name={hexlit(character)} LIMIT 1"):
+    limit = character_limit(acc)
+    if have and int(have[0][0]) >= limit:
+        return False, f"Your account can hold {limit} characters (extra slots are in the Spire Shop)."
+    if sql(f"SELECT id FROM players WHERE name={hexlit(character)} LIMIT 1") or name_held(character, acc):
         return False, "That character name is already taken."
     sql(NEW_CHAR.format(name=hexlit(character), acc=acc, look=128 if sex == "1" else 136, sex=int(sex)))
     _newchars.setdefault(addr, []).append(now)
@@ -764,6 +790,16 @@ def selftest():
         made = [q for q in seen if q.startswith("INSERT INTO players")]
         assert made and hexlit("Ash Varrow") in made[0] and "7, 1, 0" in made[0], "made on the right account"
         assert "<script>" not in newchar_page("<script>x</script>")
+        # SH3: extra character slots raise the limit (at most four); a name given up 30 days ago is held for its account
+        sql = lambda q: [["2"]] if "spirebound_account_extras" in q else fake(q)  # noqa: E731
+        assert character_limit(7) == MAX_CHARACTERS + 2
+        sql = lambda q: [["9"]] if "spirebound_account_extras" in q else fake(q)  # noqa: E731
+        assert character_limit(7) == MAX_CHARACTERS + MAX_EXTRA_SLOTS, "never more than four extra"
+        sql = lambda q: [["8"]] if "spirebound_name_holds" in q else fake(q)  # noqa: E731
+        assert name_held("Old Name", 7) and not name_held("Old Name", 8), "held for its own account only"
+        assert not new_character("jay", "correct horse", "Ash Varrow", "0", "z", agree=True)[0], "a held name is refused"
+        sql = fake
+        assert character_limit(7) == MAX_CHARACTERS and not name_held("Ash Varrow", 7)
         for bad in ("/../config.lua", "/x/../../etc/passwd", "/.local/site/index.html", "/index.html/..", "/A.HTML", "/a.py"):
             assert site_file(bad) is None, bad
         assert site_file("/") and site_file("/rules.html")[1].startswith("text/html") and site_file("/style.css")[1] == "text/css"

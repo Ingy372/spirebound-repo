@@ -27,6 +27,7 @@ python3 "$ROOT/tools/check_names.py" >/dev/null || { echo "FAIL: banned names"; 
 python3 "$ROOT/tools/gen_site.py" --check || { echo "FAIL: website build"; exit 1; }
 python3 "$ROOT/tools/login_server.py" --selftest || { echo "FAIL: login service safety checks"; exit 1; }
 python3 "$ROOT/tools/name_rules.py" --selftest || { echo "FAIL: name checker"; exit 1; }
+python3 "$ROOT/tools/gen_name_lists.py" --check || { echo "FAIL: the server's name lists (run python tools/gen_name_lists.py)"; exit 1; }
 python3 "$ROOT/tools/arbiter/arbiter.py" --selftest || { echo "FAIL: the Arbiter's helper"; exit 1; }
 python3 "$ROOT/tools/arbiter/nightwatch.py" --selftest || { echo "FAIL: the Arbiter's night watch"; exit 1; }
 python3 "$ROOT/tools/account_security.py" --selftest || { echo "FAIL: account security"; exit 1; }

@@ -151,10 +151,11 @@ end
 -- Pure-ish checks on what the account already has. Returns ok, why.
 local function accountAllows(player, e)
 	local acc = player:getAccountId()
-	if e.kind == "staff" and (SpireShop.credits(acc)[e.id] or 0) > 0 then
-		return false, "Your account already has " .. e.name .. ": one of each per account."
+	if (e.id == "staff_livery" or e.id:match("^staff_outfit_")) and SpireShop.hasCredit(acc, e.id) then
+		return false, "Your account already has " .. e.name .. ": it is kept for good."
 	end
-	if e.limit and (SpireShop.credits(acc)[e.id] or 0) >= e.limit then
+	local used = SpireShop.accountScope(acc):get("used") or {}
+	if e.limit and (SpireShop.credits(acc)[e.id] or 0) + (tonumber(used[e.id]) or 0) >= e.limit then
 		return false, string.format("An account can have at most %d of those.", e.limit)
 	end
 	if e.kind == "guild" and not player:getGuild() then

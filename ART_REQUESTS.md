@@ -476,3 +476,15 @@ Design: `docs/superpowers/specs/2026-12-08-spire-shop-catalogue-design.md` (appr
 | [ ] | Guild banner fields, borders and emblems; emblem packs; Siege castle skin | banners, map pieces | Design 3.10 (SH6). |
 | [ ] | First Ascent (season 1): climbing leathers outfit, mountain goat mount, wind-streamer trail, summit flag | as above | Design 3.12. |
 | [ ] | Supporter rewards: Patron emblem, Patron's Mantle outfit, Patron's Courser mount, the square's plinth | as above | Given, never sold (design 3.13). |
+
+## Batch SH3 (2026-12-08): Spire Shop house staff and the extra depot chest (Priority: low until launch; placeholders work)
+House staff are NPCs placed in a player's house (`lib/spirebound/staff.lua` KINDS: `look` is the standard outfit, `alt` the outfit bought for them; the livery recolours both). Built with the pipeline like any NPC outfit; sketch first.
+
+| Done | Name | Size / frames | Description |
+|---|---|---|---|
+| [ ] | `hired_cook` (+ alternate outfit) | NPC outfit, 4 directions | A cook in a flour-dusted apron and rolled sleeves; the bought outfit: a tall white cap and a red neckerchief. Meanwhile Tibia's citizen outfit (128 / 136). |
+| [ ] | `hired_doorkeeper` (+ alternate) | NPC outfit, 4 directions | A neat doorkeeper in a long coat with a guest book under one arm; the bought outfit: a tailcoat with brass buttons. Meanwhile the citizen outfit. |
+| [ ] | `hired_bard` (+ alternate) | NPC outfit, 4 directions | A bard with a battered lute and a feathered cap; the bought outfit: a patchwork motley. Meanwhile the citizen outfit. |
+| [ ] | `hired_gardener` (+ alternate) | NPC outfit, 4 directions | A gardener with soil on both knees and a trowel at the belt; the bought outfit: a wide straw hat and a green smock. Meanwhile the citizen outfit. |
+| [ ] | `spire_depot_chest` (item) | 32×32, still, container | The extra depot chest: an iron-bound chest with the Spire's mark on the lid. Must not look like a Tibia chest. Meanwhile Tibia's chest (2472). |
+| [ ] | garden beds in four colours | 32×32 each, still | Flower beds the Gardener colours white, red, blue, yellow. Meanwhile Tibia's roses (3656, 3658, 3659, 3660). |

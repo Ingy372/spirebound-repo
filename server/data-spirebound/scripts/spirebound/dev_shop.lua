@@ -17,6 +17,15 @@
 --   /sh1 state             coins, looks owned, credits, tokens and house pieces carried, the season
 --   /sh1 owns <id>         does the account own that look (opened)?
 --   /sh1 seasonnext        the season number +1 (as /season end does)
+-- SH3 (services and house staff):
+--   /sh1 look              sex, outfit and face; /sh1 extras: extra slots and chests (and chests in the depot)
+--   /sh1 movepair <file>   own a free gold house with an equal free one beside it (a rope inside); the talk packet
+--                          "!service move <the other>" into the file (the client sends it)
+--   /sh1 house <hid>       owner and ropes inside; /sh1 inside: stand in your gold house
+--   /sh1 staff             staff records and NPCs in your house, the Bard's outfit, the livery
+--   /sh1 kitchen <file>    a fire and two white flower beds in your house, a dish learnt and its ingredients; the
+--                          NPC-channel talk naming the dish into the file
+--   /sh1 dish | flowers | bank | gold <n> | refusals | book | guildname | temple | invite <name>
 if os.getenv("SPIRE_LOADTEST") ~= "1" then
 	return
 end
@@ -84,6 +93,54 @@ local function freeIn(h)
 	return best
 end
 
+
+local function talkHex(text, channel)
+	local body = string.char(0x96, channel or 1, #text % 256, math.floor(#text / 256)) .. text
+	return (body:gsub(".", function(c) return string.format("%02x", c:byte()) end))
+end
+
+local function writeFile(file, text)
+	local f = io.open(file, "w")
+	if f then
+		f:write(text)
+		f:close()
+	end
+end
+
+local function myGoldHouse(player)
+	for _, h in ipairs(Game.getHouses()) do
+		if h:getOwnerGuid() == player:getGuid() and not SpireShop.SHOP_HOUSES[h:getName()] then
+			return h
+		end
+	end
+end
+
+local function freeTilesOf(h, n)
+	local out, exit = {}, h:getExitPosition()
+	for _, t in ipairs(SpireServices.houseTiles(h)) do
+		local its = t:getItems()
+		if t:getGround() and (not its or #its == 0) and not t:getTopCreature() then
+			table.insert(out, t:getPosition())
+		end
+	end
+	table.sort(out, function(a, b) return a:getDistance(exit) < b:getDistance(exit) end)
+	return out
+end
+
+local function countIn(h, id)
+	local n = 0
+	for _, t in ipairs(h and SpireServices.houseTiles(h) or {}) do
+		for _, it in ipairs(t:getItems() or {}) do
+			if it:getId() == id then
+				n = n + 1
+			end
+		end
+	end
+	return n
+end
+
+local RENAMED = "Odessa Thorne" -- the name the SH3 test's character takes
+
 local sh = TalkAction("/sh1")
 function sh.onSay(player, words, param)
 	if not isBot(player) then
@@ -111,6 +168,19 @@ function sh.onSay(player, words, param)
 		end
 		SpireShop.ENABLED = true
 		kv.scoped("spirebound-season"):set("number", 1)
+		-- SH3: services and staff of earlier runs
+		s:remove("used")
+		db.query("DELETE FROM `players` WHERE `name` = " .. db.escapeString(RENAMED) .. " AND `id` <> " .. player:getGuid())
+		db.query("DELETE FROM `spirebound_name_holds` WHERE `account_id` = " .. acc)
+		db.query("DELETE FROM `spirebound_account_extras` WHERE `account_id` = " .. acc)
+		for _, h in ipairs(Game.getHouses()) do
+			if h:getOwnerGuid() == player:getGuid() and not SpireShop.SHOP_HOUSES[h:getName()] then
+				SpireStaff.despawnHouse(h:getId())
+				SpireStaff.setRecord(h:getId(), {})
+				h:setHouseOwner(0)
+			end
+		end
+		SpireStaff.refused[player:getName()] = 0
 		out("sh1reset", player, { coins = SpireShop.coinsOf(player), season = SpireSeason.current(), on = 1 })
 	elseif cmd == "coins" then
 		SpireShop.setCoins(player, tonumber(args[1]) or 0)
@@ -118,7 +188,7 @@ function sh.onSay(player, words, param)
 	elseif cmd == "guild" then
 		local name = "Shop Test Guild " .. acc
 		db.query("DELETE FROM `guild_membership` WHERE `player_id` = " .. player:getGuid())
-		db.query("DELETE FROM `guilds` WHERE `name` = " .. db.escapeString(name))
+		db.query("DELETE FROM `guilds` WHERE `name` = " .. db.escapeString(name) .. " OR `ownerid` = " .. player:getGuid())
 		db.query("INSERT INTO `guilds` (`name`, `ownerid`, `creationdata`) VALUES (" .. db.escapeString(name) .. ", "
 			.. player:getGuid() .. ", " .. os.time() .. ")")
 		local q = db.storeQuery("SELECT `id` FROM `guilds` WHERE `name` = " .. db.escapeString(name))
@@ -158,14 +228,25 @@ function sh.onSay(player, words, param)
 	elseif cmd == "meet" then
 		local other = Player(rest)
 		if other then
+			-- the nearest free tile, inside the same house when the other stands in one
 			local p = other:getPosition()
-			for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) do
-				local q = Position(p.x + d[1], p.y + d[2], p.z)
-				local t = Tile(q)
-				if t and t:isWalkable(false, true, false, false, false) and not t:getTopCreature() then
-					player:teleportTo(q, true)
-					break
+			local ot = Tile(p)
+			local oh = ot and ot:getHouse()
+			local best
+			for r = 1, 8 do
+				for dx = -r, r do
+					for dy = -r, r do
+						local q = Position(p.x + dx, p.y + dy, p.z)
+						local t = Tile(q)
+						if not best and math.max(math.abs(dx), math.abs(dy)) == r and t and t:isWalkable(false, true, false, false, false)
+							and not t:getTopCreature() and (not oh or (t:getHouse() and t:getHouse():getId() == oh:getId())) then
+							best = q
+						end
+					end
 				end
+			end
+			if best then
+				player:teleportTo(best, true)
 			end
 		end
 		local q = player:getPosition()
@@ -221,6 +302,195 @@ function sh.onSay(player, words, param)
 			banner = guildBanner, respec = respec })
 	elseif cmd == "owns" then
 		out("sh1owns", player, { entry = args[1], owns = SpireShop.owned(player):get(args[1]) and 1 or 0 })
+	elseif cmd == "look" then
+		local o = player:getOutfit()
+		out("sh1look", player, { sex = player:getSex(), look = o.lookType,
+			face = player:kv():scoped("spirebound-class-outfit"):get("face") or 0 })
+	elseif cmd == "extras" then
+		local x = SpireServices.extras(acc)
+		local depot, n = SpireServices.depotOf(player), 0
+		for _, it in ipairs(depot and depot:getItems(true) or {}) do
+			if it:getCustomAttribute("sb_chest") then
+				n = n + 1
+			end
+		end
+		out("sh1extras", player, { slots = x.slots, chests = x.chests, indepot = n, limit = SpireServices.characterLimit(x.slots) })
+	elseif cmd == "movepair" then
+		local a, b
+		for _, h in ipairs(Game.getHouses()) do
+			if not a and h:getOwnerGuid() == 0 and SpirePortals.tierOf(h:getId()) == "house" and not SpireShop.SHOP_HOUSES[h:getName()]
+				and SpireHouses.floorOfTown(h:getTown():getId()) == 1 and #freeTilesOf(h) >= 15 then
+				for _, g in ipairs(Game.getHouses()) do
+					if not b and g:getId() ~= h:getId() and g:getOwnerGuid() == 0 and #freeTilesOf(g) >= 15 and SpireServices.moveCheck({
+						fromTier = "house", toTier = SpirePortals.tierOf(g:getId()), fromFloor = 1,
+						toFloor = SpireHouses.floorOfTown(g:getTown():getId()), fromPrice = SpireHouses.housePrice(h),
+						toPrice = SpireHouses.housePrice(g), toOwned = SpirePaid.record(g:getName()) ~= nil,
+						toPaid = SpireShop.SHOP_HOUSES[g:getName()] ~= nil }) then
+						a, b = h, g
+					end
+				end
+			end
+		end
+		if a then
+			kv.scoped("spiretest-sh3"):set("pair_" .. acc, { a:getId(), b:getId() })
+			a:setHouseOwner(player:getGuid())
+			local spot = freeTilesOf(a)[1]
+			Tile(spot):addItemEx(Game.createItem(3003, 1))
+			writeFile(args[1], talkHex("!service move " .. b:getName()))
+		end
+		out("sh1movepair", player, { a = a and a:getId() or 0, b = b and b:getId() or 0 })
+	elseif cmd == "house" then
+		local pair = kv.scoped("spiretest-sh3"):get("pair_" .. acc) or {}
+		local hid = args[1] == "a" and pair[1] or args[1] == "b" and pair[2] or tonumber(args[1]) or 0
+		local h = House(hid)
+		out("sh1house", player, { id = hid, mine = h and h:getOwnerGuid() == player:getGuid() and 1 or 0,
+			owner = h and h:getOwnerGuid() ~= 0 and 1 or 0, ropes = countIn(h, 3003) })
+	elseif cmd == "inside" then -- the most open spot of your gold house (room around you for four staff and a stove)
+		local h = myGoldHouse(player)
+		local free, spot, best = {}, nil, -1
+		for _, q in ipairs(h and freeTilesOf(h) or {}) do
+			free[q.x .. ":" .. q.y .. ":" .. q.z] = true
+		end
+		for _, q in ipairs(h and freeTilesOf(h) or {}) do
+			local n = 0
+			for dx = -2, 2 do
+				for dy = -2, 2 do
+					if free[(q.x + dx) .. ":" .. (q.y + dy) .. ":" .. q.z] then
+						n = n + 1
+					end
+				end
+			end
+			if n > best then
+				spot, best = q, n
+			end
+		end
+		if spot then
+			player:teleportTo(spot, true)
+		end
+		local t = Tile(player:getPosition())
+		out("sh1inside", player, { house = t and t:getHouse() and t:getHouse():getId() or 0 })
+	elseif cmd == "staff" then
+		local h = myGoldHouse(player)
+		local recs = h and SpireStaff.record(h:getId()) or {}
+		local n, live = 0, 0
+		for kind in pairs(recs) do
+			n = n + 1
+			if SpireStaff.npcOf(h:getId(), kind) then
+				live = live + 1
+			end
+		end
+		local bard = h and SpireStaff.npcOf(h:getId(), "bard")
+		out("sh1staff", player, { records = n, live = live, bardoutfit = recs.bard and recs.bard.outfit and 1 or 0,
+			livery = recs.cook and recs.cook.livery and 1 or 0, bardlook = bard and bard:getOutfit().lookType or 0,
+			credits = SpireShop.credits(acc).staff_cook or 0 })
+	elseif cmd == "kitchen" then
+		local h = myGoldHouse(player)
+		local p = player:getPosition()
+		local fire
+		for _, d in ipairs({ { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 }, { 0, -1 }, { -1, 0 }, { 1, 0 }, { 0, 1 } }) do
+			local q = Position(p.x + d[1], p.y + d[2], p.z)
+			local t = Tile(q)
+			if not fire and t and t:getHouse() and not t:getTopCreature() and #(t:getItems() or {}) == 0 then
+				t:addItemEx(Game.createItem(SpireCooking.C.fires[1], 1))
+				fire = q
+			end
+		end
+		local beds = 0
+		for _, q in ipairs(h and freeTilesOf(h) or {}) do
+			if beds < 2 and q:getDistance(p) > 2 then
+				Tile(q):addItemEx(Game.createItem(SpireStaff.FLOWERS.white, 1))
+				beds = beds + 1
+			end
+		end
+		local dish
+		for _, d in ipairs(SpireCooking.C.dishes) do
+			if (not dish or d.level < dish.level) then
+				dish = d
+			end
+		end
+		SpireCooking.learn(player, dish)
+		for _, i in ipairs(dish.recipe) do
+			player:addItem(i, 1)
+		end
+		writeFile(args[1], talkHex(dish.name, 12))
+		local held = 0
+		for _, i in ipairs(dish.recipe) do
+			held = held + player:getItemCount(i)
+		end
+		out("sh1kitchen", player, { fire = fire and 1 or 0, beds = beds, dish = dish.id, have = player:getItemCount(dish.item),
+			ingredients = held })
+	elseif cmd == "dish" then
+		local dish
+		for _, d in ipairs(SpireCooking.C.dishes) do
+			if (not dish or d.level < dish.level) then
+				dish = d
+			end
+		end
+		local held = 0
+		for _, i in ipairs(dish.recipe) do
+			held = held + player:getItemCount(i)
+		end
+		out("sh1dish", player, { have = player:getItemCount(dish.item), ingredients = held, recipe = #dish.recipe })
+	elseif cmd == "flowers" then
+		local h = myGoldHouse(player)
+		out("sh1flowers", player, { white = countIn(h, SpireStaff.FLOWERS.white), red = countIn(h, SpireStaff.FLOWERS.red) })
+	elseif cmd == "gold" then
+		player:removeMoney(player:getMoney())
+		player:setBankBalance(tonumber(args[1]) or 0)
+		out("sh1gold", player, { bank = player:getBankBalance() })
+	elseif cmd == "bank" then
+		out("sh1bank", player, { bank = player:getBankBalance(), money = player:getMoney() })
+	elseif cmd == "refusals" then
+		out("sh1refusals", player, { n = SpireStaff.refused[player:getName()] or 0 })
+	elseif cmd == "book" then
+		local h = Tile(player:getPosition()) and Tile(player:getPosition()):getHouse()
+		local names = {}
+		for _, e in ipairs(h and SpireStaff.book(h:getId()) or {}) do
+			table.insert(names, e.name)
+		end
+		out("sh1book", player, { n = #names, names = #names > 0 and table.concat(names, ",") or "none" })
+	elseif cmd == "guildname" then
+		local g = player:getGuild()
+		local q = g and db.storeQuery("SELECT `name` FROM `guilds` WHERE `id` = " .. g:getId())
+		local name = q and Result.getString(q, "name") or "none"
+		if q then
+			Result.free(q)
+		end
+		out("sh1guildname", player, { name = name })
+	elseif cmd == "temple" then -- out of the hunting ground the test character starts on, so it can log out
+		player:teleportTo(player:getTown():getTemplePosition(), true)
+		player:removeCondition(CONDITION_INFIGHT)
+		out("sh1temple", player, { pz = Tile(player:getPosition()):hasFlag(TILESTATE_PROTECTIONZONE) and 1 or 0 })
+	elseif cmd == "faceto" then -- turn toward a staff member of the house you stand in (only the NPC you face answers hi)
+		local here = Tile(player:getPosition())
+		local h = here and here:getHouse()
+		local npc = h and SpireStaff.npcOf(h:getId(), args[1])
+		if npc then
+			local q = npc:getPosition()
+			local p = player:getPosition()
+			if math.abs(q.x - p.x) + math.abs(q.y - p.y) ~= 1 then -- step to a free tile straight beside it
+				for _, d in ipairs({ { 0, 1 }, { 0, -1 }, { 1, 0 }, { -1, 0 } }) do
+					local s = Position(q.x + d[1], q.y + d[2], q.z)
+					local st = Tile(s)
+					if math.abs(q.x - p.x) + math.abs(q.y - p.y) ~= 1 and st and st:isWalkable(false, true, false, false, false)
+						and not st:getTopCreature() then
+						player:teleportTo(s, true)
+						p = player:getPosition()
+					end
+				end
+			end
+			local dx, dy = q.x - p.x, q.y - p.y
+			local dir = math.abs(dx) >= math.abs(dy) and (dx > 0 and DIRECTION_EAST or DIRECTION_WEST)
+				or (dy > 0 and DIRECTION_SOUTH or DIRECTION_NORTH)
+			player:setDirection(dir)
+		end
+		out("sh1faceto", player, { kind = args[1], found = npc and 1 or 0, dist = npc and player:getPosition():getDistance(npc:getPosition()) or -1 })
+	elseif cmd == "invite" then -- put a character on your gold house's guest list (as the house guest list spell does)
+		local h = myGoldHouse(player)
+		if h then
+			h:setAccessList(GUEST_LIST, rest)
+		end
+		out("sh1invite", player, { house = h and h:getId() or 0 })
 	elseif cmd == "seasonnext" then
 		kv.scoped("spirebound-season"):set("number", SpireSeason.current() + 1)
 		out("sh1season", player, { season = SpireSeason.current() })

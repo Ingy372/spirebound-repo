@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OFF = {"!shop"}            # switched off until launch (SpireShop.ENABLED); it gets its button when it opens
+OFF = {"!shop", "!service", "!staff"}  # the Spire Shop and what it sells: off until launch (SpireShop.ENABLED); buttons come with the shop window (SH2)
 cmds = set()
 for f in (ROOT / "server/data-spirebound/scripts").rglob("*.lua"):
     if "tests" in f.parts:

@@ -224,8 +224,8 @@ add({ id = "telescope", kind = "furniture", name = "a telescope kit", price = 80
 add({ id = "goblin_statue", kind = "decoration", name = "a goblin statue kit", price = 60, item = 2804 })
 add({ id = "minotaur_statue", kind = "decoration", name = "a minotaur statue kit", price = 60, item = 2803 })
 
--- 3.6 House staff: company and comfort only, one of each per account (Claude's call: per account, like the paid house),
--- each with its own outfit. does = everything the member may do; tests/test_shop.lua fails the build if a staff entry
+-- 3.6 House staff: company and comfort only, one of each per house (each purchase is one staff member, placed in a
+-- house its buyer owns with !staff place), each with its own outfit (bought once, kept). does = everything the member may do; tests/test_shop.lua fails the build if a staff entry
 -- could bank, store, buy or sell. Their behaviour is SH3.
 add({ id = "staff_cook", kind = "staff", name = "a Cook for your kitchen", price = 800, does = { "cook" }, launch = true,
 	say = "Cooks your ingredients into the same dishes, at the same cost, as cooking yourself (houses with a kitchen)." })
@@ -599,4 +599,24 @@ function SpireShop.addCredit(accountId, id)
 	local c = SpireShop.credits(accountId)
 	c[id] = (tonumber(c[id]) or 0) + 1
 	accountScope(accountId):set("credits", c)
+end
+
+-- Spend one credit (a service used, a staff member placed). Returns true if there was one. The count of used ones is
+-- kept too, for the limits (character slots, depot chests).
+function SpireShop.useCredit(accountId, id)
+	local c = SpireShop.credits(accountId)
+	if (tonumber(c[id]) or 0) < 1 then
+		return false
+	end
+	c[id] = c[id] - 1
+	accountScope(accountId):set("credits", c)
+	local used = accountScope(accountId):get("used") or {}
+	used[id] = (tonumber(used[id]) or 0) + 1
+	accountScope(accountId):set("used", used)
+	return true
+end
+
+-- Credits that are kept, not spent (staff outfits and livery: bought once, used as often as wanted)
+function SpireShop.hasCredit(accountId, id)
+	return (tonumber(SpireShop.credits(accountId)[id]) or 0) > 0
 end

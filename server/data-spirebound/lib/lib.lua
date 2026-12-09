@@ -71,6 +71,9 @@ dofile(DATA_DIRECTORY .. "/lib/spirebound/season.lua")
 dofile(DATA_DIRECTORY .. "/lib/spirebound/boards.lua")
 dofile(DATA_DIRECTORY .. "/lib/spirebound/journal.lua")
 dofile(DATA_DIRECTORY .. "/lib/spirebound/shop.lua")
+dofile(DATA_DIRECTORY .. "/lib/spirebound/name_lists.lua") -- SH3: the name checker's lists (tools/gen_name_lists.py)
+dofile(DATA_DIRECTORY .. "/lib/spirebound/services.lua") -- SH3: Spire Shop services and the in-game name checker
+dofile(DATA_DIRECTORY .. "/lib/spirebound/staff.lua") -- SH3: house staff
 dofile(DATA_DIRECTORY .. "/lib/spirebound/i18n.lua")
 dofile(DATA_DIRECTORY .. "/lib/spirebound/season_path.lua")
 dofile(DATA_DIRECTORY .. "/lib/spirebound/chronicle.lua")

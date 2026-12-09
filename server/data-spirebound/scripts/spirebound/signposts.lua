@@ -25,7 +25,7 @@ function wrap.onStartup()
 			if type(player) == "userdata" then
 				P.once(player, "cooked")
 			end
-			return table.unpack(r)
+			return (table.unpack or unpack)(r) -- the engine runs LuaJIT, which has only unpack
 		end
 	end
 	return true

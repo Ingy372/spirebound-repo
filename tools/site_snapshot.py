@@ -126,6 +126,12 @@ def snapshot(sql, now=None) -> dict:
         except (ValueError, IndexError, struct.error):
             pass
     online = {r[0] for r in sql("SELECT player_id FROM players_online")}
+    formerly = {}   # SH3: names given up by a name change, held (and shown on the profile) for 30 days
+    try:
+        for pid, old in sql(f"SELECT h.player_id, h.name FROM spirebound_name_holds h WHERE h.`until` > {int(now or time.time())}"):
+            formerly.setdefault(pid, []).append(old)
+    except RuntimeError:
+        pass                                            # the game has not made the table yet
     chars, ips, hidden, shown_online = [], set(), set(), 0
     for pid, acc, name, level, voc, deletion, lastip, group, acc_type, acc_name in sql(
             "SELECT p.id, p.account_id, p.name, p.level, p.vocation, p.deletion, p.lastip, p.group_id, a.type, a.name "
@@ -138,6 +144,8 @@ def snapshot(sql, now=None) -> dict:
             continue                                    # really deleted, not a fallen Death Game character
         c = {"name": name, "level": int(level), "vocation": VOCATIONS.get(int(voc), "None"),
              "mode": int(kv.get(f"player.{pid}.spirebound.difficulty") or 1), "retired": retired, "online": pid in online}
+        if pid in formerly:
+            c["formerly"] = sorted(formerly[pid])
         titles = kv.get(f"account.{acc}.spirebound-legacy.titles")
         if isinstance(titles, dict) and titles:
             c["titles"] = sorted(titles)
@@ -224,8 +232,11 @@ def selftest():
                     ["8", "4", "Gone Away", "9", "0", "1794950000", "200", "1", "1", "pip"]]
         if q.startswith("SELECT b.account_id"):
             return [["9", "Selling gold for real money", "1794960000", "0", "Quick Coin"]]
+        if q.startswith("SELECT h.player_id"):
+            return [["5", "Tom Reid"]]
         return []
     s = snapshot(fake, now=1795000000)
+    assert s["characters"][0]["formerly"] == ["Tom Reid"], "a name change shows the old name on the profile"
     names = [c["name"] for c in s["characters"]]
     assert names == ["Tom Reed", "Mira Vale", "Pip Hollow"], f"deleted characters are left out, fallen ones kept: {names}"
     pip = s["characters"][2]
