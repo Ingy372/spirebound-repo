@@ -1,0 +1,18 @@
+{
+  "id": "fell-pony-c-east-camera",
+  "title": "Fell Pony: is the east view the right camera now?",
+  "kind": "art",
+  "date": "2026-12-09",
+  "status": "answered",
+  "ask": "",
+  "recommend": "",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/hl10/c/fell_pony_c_sheet.png"
+  ],
+  "answer": {
+    "words": "as for the camera angle, yes on the grey render. it looks almost identical to the tibian horse",
+    "date": "2026-12-09"
+  }
+}
