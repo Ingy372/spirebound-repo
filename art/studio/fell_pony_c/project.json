@@ -92,6 +92,26 @@
    "pivot": null,
    "z": 9.0,
    "locked": false
+  },
+  {
+   "name": "far_hind",
+   "tag": "far_hind",
+   "pivot": [
+    20,
+    52
+   ],
+   "z": 0.3,
+   "locked": false
+  },
+  {
+   "name": "far_fore",
+   "tag": "far_fore",
+   "pivot": [
+    37,
+    52
+   ],
+   "z": 0.6,
+   "locked": false
   }
  ],
  "locks": {},
