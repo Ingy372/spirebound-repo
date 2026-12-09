@@ -8,6 +8,12 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q153. Floor 2's arrival ledge: safe from monsters too? (2026-12-09, Floor 2 night testers)
+Climbers from Floor 1 come out on a ledge beside the road west of Highrest. It is part of the town, so no player can start a fight there. But it is not a full protection zone like a temple or a depot, so a monster that wanders onto it can still attack someone who has just arrived. Nothing wanders there today; the road beside it is open land.
+- **My recommendation:** make the ledge a real protection zone, like the temple: nobody, player or monster, can hurt you on the spot where you arrive. A climber's first moment on Floor 2 should be looking at the view, not fighting.
+- **Other ways:** leave it as it is (safe from players only).
+- **Assumed until you answer:** nothing changes until you answer; it stays safe from players only.
+
 ---
 
 ---
