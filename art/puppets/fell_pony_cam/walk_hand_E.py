@@ -1,30 +1,36 @@
 #!/usr/bin/env python3
-"""The Fell Pony's east walk with every leg drawn fresh in every frame (the Fable session, 2026-12-08).
+"""The Fell Pony's east walk: every leg drawn fresh in every frame, and the whole pony moving (the Fable session,
+2026-12-08).
 
     python art/puppets/fell_pony_cam/walk_hand_E.py     writes walk_E/E_1.png .. E_8.png and walk_E/report.txt
 
-This replaces walk_E.py's frames (that script turned the standing frame's small leg parts, which left ragged, lumpy
-lifted legs and a 4 px shuffle; it is kept as the record of the timing and must not be run again). Nothing here
-touches standing_E.png.
+This replaces walk_E.py's frames (kept as the record of the timing; it must not be run again). Nothing here touches
+standing_E.png, which hand_E.py writes.
 
-How a frame is made:
-- The body is frozen_E.png (Jay's accepted body, neck, head, mane, forelock, tail) with the two ears from hand_E.py,
-  moved down 1 px in the two dip frames; the tail's lower half sways 1 px. No body pixel is recoloured.
-- Each leg is DRAWN from its joints for that frame (POSES below, written by hand): the upper leg as one tapering
-  shape from the body to the knee or hock, the cannon at the standing frame's width, both inside one unbroken dark
-  outline, shaded with the standing frame's tones (one light band down the leg, dark coat on the edges, the stocking
-  below the joint after one dark row), then the feather-and-hoof drawn as a small hand-made piece: flat when the
-  hoof is on or near the ground, hanging with the toe down when the leg is lifted.
-- Far legs are a step darker, stand one pixel higher, and are painted first; then the body; then the near legs.
-  A near leg shows in front of the tail and below the belly line, never over the torso; the rows where each near
-  leg grows out of the body (the shoulder fill, the top of the thigh) are the standing frame's own pixels.
-- PATCH holds the last corrections made by eye, pixel by pixel, per frame.
+Jay, 2026-12-08: "examining the walk, everything moves on the horse in tibias image. the ears move, snout moves, head
+bobs as it walks, tail sways." The accepted body is the approved DESIGN; in the walk its pieces move whole:
+- the whole body dips 1 px as each fore hoof lands (frames 3 and 7), as Tibia's horse does (its back is lowest in
+  its frames 3 and 7);
+- head and neck (the neck above the shoulder, the head, forelock and ears) go 1 px further down around each dip, so
+  the head travels 0,1,2,1 px twice a loop; the muzzle leads it by a frame (a 1 px nod while the head is going down);
+  the mane follows the neck a frame late; each ear tip flicks back 1 px while the head is high, one ear per beat;
+- the croup and the tail's root rise 1 px while a hind leg is planted and pushing (frames 4, 5 and 8, 1);
+- the tail sways as a whole, its tip a frame behind its middle.
+No body pixel is recoloured: every pixel of the body layer is one of the accepted pixels moved with its piece, or the
+accepted pixel that was already at that spot showing through where two pieces part by a pixel (the report counts both).
+
+How a leg is made: DRAWN from its joints for that frame (the tables below, written by hand): the upper leg as one
+tapering shape from the body to the knee or hock, the cannon at the standing frame's width, both inside one unbroken
+dark outline, shaded with the standing frame's tones, then the feather-and-hoof as a small hand-made piece: the standing
+frame's own foot while it is flat on the ground (so nothing pops between standing and walking), toe up as the heel
+lands, heel up as the toe pushes off, hanging toe-down when lifted. Far legs are a step darker, stand one pixel higher
+and 6 px from the near ones (as in the standing frame), and are painted first; then the body; then the near legs. A
+near leg shows in front of the tail and below the belly line, never over the torso; the rows where each near leg grows
+out of the body are the standing frame's own pixels.
 
 The gait: a four-beat walk, near hind, near fore, far hind, far fore a quarter cycle apart. Each hoof is down five
-frames and travels back 2 px a frame (8 px of stride), then is in the air three frames: lifted behind with the
-joint folding, carried forward at the top of its fold (fore: forearm forward, cannon hanging back, hoof tucked;
-hind: hock folded up and back, hoof hanging under it), then reaching forward to land. The knee only ever bends forward and
-the hock only back; the report checks it in every frame.
+frames and travels back 2 px a frame (8 px of stride), then is in the air three frames. The knee only ever bends
+forward and the hock only back; the report checks it in every frame.
 """
 from __future__ import annotations
 
@@ -47,21 +53,35 @@ PAL = {
     "P": (200, 182, 146), "Q": (155, 140, 113), "q": (110, 98, 80),
     "N": (30, 25, 22), "n": (78, 68, 58), "m": (128, 114, 96),
 }
-FAR_MAP = {"P": "Q", "Q": "q", "q": "h", "m": "n", "n": "n", "N": "N", "K": "K"}
-BOB = [0, 0, 1, 0, 0, 0, 1, 0]                 # body y per frame (two 1 px dips a loop)
-TAIL = [0, 1, 1, 0, 0, -1, -1, 0]              # the tail's lower half, x
+BOB = [0, 0, 1, 0, 0, 0, 1, 0]                 # the whole body, y, per frame: down as each fore hoof lands
+HEAD = [0, 1, 1, 1, 0, 1, 1, 1]                # head and neck, further down than the body
+NOD = [1, 1, 0, 0, 1, 1, 0, 0]                 # the muzzle, further down than the head (it leads by a frame)
+CROUP = [-1, 0, 0, -1, -1, 0, 0, -1]           # croup and tail root: up while a hind leg pushes
+TAIL = [0, 1, 1, 0, 0, -1, -1, 0]              # the tail's middle, x; its tip is a frame behind
+EAR_BACK = {"near_ear": (4, 5), "far_ear": (8, 1)}      # the frames in which each ear's tip is 1 px back
+RAISE = json.loads((HERE / "parts.json").read_text()).get("raise", 0)
 
-# the feather-and-hoof pieces; the fetlock sits on the top row at column 4
-FLAT = ["KQPPPPQqK",
+# the feather-and-hoof pieces. Near legs: the fetlock sits on the top row at column 4
+FLAT = ["KQPPPPQqK",                           # the standing frame's near fore foot
         "KPPPPQQqK",
         "KPPnmmnNK",
         ".KnnnnNNK",
         "..KKKKKK"]
-TOE = ["KQPPPPQqK",                            # flat, the toe a pixel up: reaching for the ground
-       "KPPPPQQqK",
-       "KPPnmmnNK",
-       ".KnnnNNK",
-       "..KKKK"]
+HFLAT = ["KQPPPPQqK",                          # the standing frame's near hind foot (the toe a pixel longer)
+         "KPPPPQQqK",
+         "KPPnmmnnNK",
+         "..KnnnnNNK",
+         "...KKKKKK"]
+LAND = ["KQPPPPQqK",                           # the heel down, the toe still a pixel up
+        "KPPPPQQqK",
+        "KPPnmmnNK",
+        ".KnnnNNK",
+        "..KKKK"]
+PUSH = ["KQPPPPQqK",                           # the toe down, the heel a pixel up
+        "KPPPPQQqK",
+        "KPPnmmnNK",
+        "..KnnnNNK",
+        "...KKKKK"]
 HANG = [".KQPPPQqK",                           # lifted: the hoof hangs under the fetlock, toe down and a little back
         "KPPPPQQqK",
         "KPPnmnNK",
@@ -72,36 +92,63 @@ TUCK = ["..KQPPQqK",                           # folded right up: the hoof trail
         "KPPPnmNK",
         "KnnnnNK",
         ".KKKKK"]
-STAMPS = {"flat": FLAT, "toe": TOE, "hang": HANG, "tuck": TUCK}
+# far legs: the standing frame's far foot and its lifted forms, a step darker and a pixel narrower
+F_FLAT = ["KQQQQqqK",
+          "KQQQqqqK",
+          ".KnnnnNK",
+          ".KNnnNNK",
+          "..KKKKK"]
+F_LAND = ["KQQQQqqK",
+          "KQQQqqqK",
+          ".KnnnnNK",
+          ".KNnnNK",
+          "..KKKK"]
+F_PUSH = ["KQQQQqqK",
+          "KQQQqqqK",
+          ".KnnnnNK",
+          "..KnnNNK",
+          "...KKKK"]
+F_HANG = [".KQQQqqK",
+          "KQQQQqqK",
+          "KQnnnNK",
+          "KNnnNK",
+          ".KKKK"]
+F_TUCK = ["..KQQqqK",
+          ".KQQQqqK",
+          "KQQnnNK",
+          "KNnnNK",
+          ".KKKK"]
+STAMPS = {"flat": FLAT, "land": LAND, "push": PUSH, "toe": LAND, "hang": HANG, "tuck": TUCK}
+F_STAMPS = {"flat": F_FLAT, "land": F_LAND, "push": F_PUSH, "toe": F_LAND, "hang": F_HANG, "tuck": F_TUCK}
 
 # joints per step of a leg's own cycle (0-4 on the ground, 5-7 in the air): top, knee or hock, fetlock, hoof piece
 FORE = [
-    ((49.0, 47.5), (54.0, 53.0), (56.0, 58.0), "flat"),
-    ((48.5, 47.5), (53.0, 53.3), (54.0, 58.0), "flat"),
-    ((48.0, 47.5), (52.0, 53.5), (52.0, 58.0), "flat"),
-    ((47.5, 47.5), (50.0, 53.5), (50.0, 58.0), "flat"),
-    ((47.0, 47.5), (48.0, 53.5), (48.0, 58.0), "flat"),
-    ((47.5, 47.5), (51.0, 53.0), (47.0, 56.0), "hang"),
-    ((48.5, 47.5), (54.0, 51.0), (51.0, 53.0), "tuck"),
-    ((49.5, 47.5), (55.0, 52.0), (58.0, 56.0), "toe"),
+    ((49.0, 45.5), (54.0, 51.5), (56.0, 58.0), "land"),
+    ((48.5, 45.5), (53.0, 52.0), (54.0, 58.0), "flat"),
+    ((48.0, 45.5), (52.0, 52.0), (52.0, 58.0), "flat"),
+    ((47.5, 45.5), (50.0, 52.0), (50.0, 58.0), "flat"),
+    ((47.0, 45.5), (48.0, 52.0), (48.0, 58.0), "push"),
+    ((47.5, 45.5), (51.0, 51.5), (46.5, 55.5), "hang"),
+    ((48.5, 45.5), (55.0, 48.5), (51.0, 53.0), "tuck"),
+    ((49.5, 45.5), (55.5, 50.5), (58.0, 55.5), "toe"),
 ]
 HIND = [
-    ((25.5, 48.5), (26.5, 53.5), (28.5, 58.0), "flat"),
-    ((25.0, 48.5), (25.0, 53.5), (26.5, 58.0), "flat"),
-    ((24.5, 48.5), (23.5, 53.5), (24.5, 58.0), "flat"),
-    ((24.5, 48.5), (22.0, 53.3), (22.5, 58.0), "flat"),
-    ((24.0, 48.5), (20.5, 53.0), (20.5, 58.0), "flat"),
-    ((24.0, 48.5), (21.5, 52.5), (19.5, 56.0), "hang"),
-    ((24.5, 48.5), (22.5, 51.5), (23.5, 55.0), "hang"),
-    ((25.5, 48.5), (27.5, 53.0), (30.5, 56.0), "toe"),
+    ((25.5, 46.5), (26.5, 52.5), (28.5, 58.0), "land"),
+    ((25.0, 46.5), (25.0, 52.5), (26.5, 58.0), "flat"),
+    ((24.5, 46.5), (23.5, 52.5), (24.5, 58.0), "flat"),
+    ((24.5, 46.5), (22.0, 52.3), (22.5, 58.0), "flat"),
+    ((24.0, 46.5), (20.5, 52.0), (20.5, 58.0), "push"),
+    ((24.0, 46.5), (21.0, 51.5), (19.0, 56.0), "hang"),
+    ((24.5, 46.5), (22.5, 50.0), (23.0, 54.5), "hang"),
+    ((25.5, 46.5), (27.0, 51.5), (30.5, 56.0), "toe"),
 ]
 LEGS = {   # table, offset, phase, far?, widths (top, joint, cannon half-widths), rows a near leg may show from
-    "far_hind": dict(tab=HIND, off=(8.5, -1.0), phase=0.50, far=True, r=(5.5, 3.1, 2.6), fore=False),
-    "far_fore": dict(tab=FORE, off=(-9.0, -1.0), phase=0.75, far=True, r=(4.0, 3.1, 2.6), fore=True),
-    "near_hind": dict(tab=HIND, off=(0.0, 0.0), phase=0.00, far=False, r=(5.5, 3.1, 2.1), fore=False, show=49,
-                      keep=(46, 48)),
-    "near_fore": dict(tab=FORE, off=(0.0, 0.0), phase=0.25, far=False, r=(4.0, 3.1, 2.6), fore=True, show=47,
-                      keep=(42, 46)),
+    "far_hind": dict(tab=HIND, off=(6.5, -1.0), phase=0.50, far=True, r=(5.5, 3.1, 2.6), fore=False, anchor=4.0),
+    "far_fore": dict(tab=FORE, off=(-6.0, -1.0), phase=0.75, far=True, r=(4.0, 3.1, 2.6), fore=True, anchor=4.0),
+    "near_hind": dict(tab=HIND, off=(0.0, 0.0), phase=0.00, far=False, r=(5.5, 3.1, 2.1), fore=False, show=47,
+                      keep=(44, 46), anchor=4.5),
+    "near_fore": dict(tab=FORE, off=(0.0, 0.0), phase=0.25, far=False, r=(4.0, 3.1, 2.6), fore=True, show=45,
+                      keep=(40, 44), anchor=4.0),
 }
 PAINT = ["far_hind", "far_fore", "BODY", "near_hind", "near_fore"]
 
@@ -163,44 +210,106 @@ def draw_leg(L, k, bob):
     edge[1:] |= fill[:-1]; edge[:-1] |= fill[1:]; edge[:, 1:] |= fill[:, :-1]; edge[:, :-1] |= fill[:, 1:]
     for y, x in zip(*np.nonzero(edge & ~fill)):
         g[y][x] = "K"
-    rows = STAMPS[stamp]
-    x0, y0 = int(round(F[0] - 4)), int(round(F[1]))
+    rows = F_STAMPS[stamp] if far else (HFLAT if stamp == "flat" and not L["fore"] else STAMPS[stamp])
+    x0, y0 = int(math.floor(F[0] - L["anchor"] + 0.5)), int(round(F[1]))
     for j, line in enumerate(rows):
         for i, ch in enumerate(line):
             if ch != "." and 0 <= y0 + j < 64 and 0 <= x0 + i < 64:
-                g[y0 + j][x0 + i] = FAR_MAP.get(ch, ch) if far else ch
+                g[y0 + j][x0 + i] = ch
     return g, (T, J, F, stamp)
 
 
-def body_layer(i):
-    frozen = np.asarray(Image.open(HERE / "frozen_E.png").convert("RGBA")).copy()
-    meta = json.loads((HERE / "parts.json").read_text())["parts"]
-    body = frozen.copy()
-    for ear in ("far_ear", "near_ear"):
-        img = np.asarray(Image.open(HERE / meta[ear]["file"]).convert("RGBA"))
-        ax, ay = meta[ear]["at"]
-        m = img[..., 3] > 0
-        body[ay:ay + img.shape[0], ax:ax + img.shape[1]][m] = img[m]
-    tail = np.asarray(Image.open(HERE / meta["tail"]["file"]).convert("RGBA"))
-    ax, ay = meta["tail"]["at"]
-    tm = np.zeros((64, 64), bool)
-    tm[ay:ay + tail.shape[0], ax:ax + tail.shape[1]] = tail[..., 3] > 0
-    tm &= body[..., 3] > 0
-    dx = TAIL[i - 1]
-    ys = np.nonzero(tm.any(1))[0]
-    if dx and len(ys):
-        mid = (ys.min() + ys.max()) // 2
-        sel = tm.copy(); sel[:mid] = False
-        moved = body.copy(); moved[sel] = 0
-        if dx < 0:                                       # swaying away from the leg: the tail's leg-side edge stays, so no gap opens
-            for y, x in zip(*np.nonzero(sel)):
-                if x + 1 < 64 and not sel[y, x + 1]:
-                    moved[y, x] = body[y, x]
-        for y, x in zip(*np.nonzero(sel)):
-            if 0 <= x + dx < 64 and not (moved[y, x + dx, 3] > 0 and not tm[y, x + dx]):
-                moved[y, x + dx] = body[y, x]
-        body = moved
-    return np.roll(body, BOB[i - 1], axis=0)
+_PIECES = None
+
+
+def pieces():
+    """The accepted body split into its pieces, as drawn (RAISE rows above frozen_E.png): the frozen pixels, a map
+    of which piece owns each, and the two ears as (name, pixels, x, y)."""
+    global _PIECES
+    if _PIECES is None:
+        J = json.loads((HERE / "parts.json").read_text())
+        meta = J["parts"]
+        fz = np.asarray(Image.open(HERE / "frozen_E.png").convert("RGBA"))
+        own = np.full((64, 64), "", object)
+        for nm in [n for n in J["order"] if n in ("tail", "barrel", "neck", "mane", "head", "forelock")]:
+            p = np.asarray(Image.open(HERE / meta[nm]["file"]).convert("RGBA"))
+            ax, ay = meta[nm]["at"]
+            for y in range(p.shape[0]):
+                for x in range(p.shape[1]):
+                    if p[y, x, 3] and fz[ay + y, ax + x, 3] and (p[y, x] == fz[ay + y, ax + x]).all():
+                        own[ay + y, ax + x] = nm
+        idx = ndimage.distance_transform_edt(own == "", return_distances=False, return_indices=True)
+        for y, x in zip(*np.nonzero((own == "") & (fz[..., 3] > 0))):     # pixels touched up after the parts were cut
+            own[y, x] = own[idx[0][y, x], idx[1][y, x]]
+        own[fz[..., 3] == 0] = ""
+        ears = []
+        for nm in ("far_ear", "near_ear"):
+            img = np.asarray(Image.open(HERE / meta[nm]["file"]).convert("RGBA"))
+            ears.append((nm, img, *meta[nm]["at"]))
+        _PIECES = (np.roll(fz, -RAISE, axis=0), np.roll(own, -RAISE, axis=0), ears)
+    return _PIECES
+
+
+def body_layer(i, stats=None):
+    """The body of walk frame i: every accepted pixel moved with its piece."""
+    fz, own, ears = pieces()
+    k = i - 1
+    bob = BOB[k]
+    head = bob + HEAD[k]
+    mane = BOB[k - 1] + HEAD[k - 1]                       # the mane is where the neck was a frame ago
+    muzzle = head + NOD[k]
+    croup = bob + CROUP[k]
+    tys = np.nonzero((own == "tail").any(1))[0]
+    t0, t1 = tys.min(), tys.max()
+    third = (t1 - t0 + 1) // 3
+    body = np.zeros((64, 64, 4), np.uint8)
+    moved = {}
+
+    def put(y, x, px, nm):
+        if 0 <= y < 64 and 0 <= x < 64:
+            body[y, x] = px
+            moved[nm] = moved.get(nm, 0) + 1
+
+    def ear(nm):
+        _, img, ax, ay = next(e for e in ears if e[0] == nm)
+        for y in range(img.shape[0]):
+            for x in range(img.shape[1]):
+                if img[y, x, 3]:
+                    put(ay + y + head, ax + x - (1 if i in EAR_BACK[nm] and y < 3 else 0), img[y, x], nm)
+
+    def part(nm):
+        for y, x in zip(*np.nonzero(own == nm)):
+            dy, dx = bob, 0
+            yy = y + RAISE                                  # the row in frozen_E.png, where the regions were read off
+            if nm == "tail":
+                dy = croup
+                dx = 0 if y < t0 + third else TAIL[k] if y < t0 + 2 * third else TAIL[k - 1]
+                if dx < 0 and (x + 1 >= 64 or own[y, x + 1] != "tail"):
+                    put(y + dy, x, fz[y, x], nm)            # swaying away from the leg: the leg-side edge stays too
+            elif nm == "barrel" and x <= 23:
+                dy = croup
+            elif nm == "neck" and x >= 44 and yy <= 33:
+                dy = head
+            elif nm == "mane" and x >= 43:
+                dy = mane if x >= 48 or mane < 2 else 1     # the strands over the withers follow by half
+            elif nm in ("head", "forelock"):
+                dy = muzzle if (nm == "head" and x >= 56 and yy >= 29) else head
+            put(y + dy, x + dx, fz[y, x], nm)
+
+    ear("far_ear")
+    for nm in ("tail", "barrel", "neck", "mane", "head"):
+        part(nm)
+    ear("near_ear")
+    part("forelock")
+    base = np.roll(fz, bob, axis=0)                         # where two pieces part by a pixel, the accepted pixel
+    solid = body[..., 3] > 0                                # that was already there shows through
+    holes = ndimage.binary_fill_holes(solid) & ~solid
+    slits = ~solid & (np.roll(solid, 1, 0) & np.roll(solid, -1, 0) | np.roll(solid, 1, 1) & np.roll(solid, -1, 1))
+    fill = (holes | slits) & (base[..., 3] > 0)
+    body[fill] = base[fill]
+    if stats is not None:
+        stats.append((i, dict(moved), int(fill.sum()), bob, head, mane, muzzle, croup))
+    return body
 
 
 def step_of(L, i):
@@ -211,7 +320,7 @@ def frame(i, report):
     bob = BOB[i - 1]
     body = body_layer(i)
     stand = np.asarray(Image.open(HERE / "standing_E.png").convert("RGBA"))
-    frozen = np.asarray(Image.open(HERE / "frozen_E.png").convert("RGBA"))
+    frozen = pieces()[0]
     can = np.zeros((64, 64, 4), np.uint8)
     for nm in PAINT:
         if nm == "BODY":
@@ -242,7 +351,7 @@ def frame(i, report):
         want = "front" if L["fore"] else "behind"
         ok = side == want or abs(cr) < 6.0
         ground = (62 if not L["far"] else 61)
-        lift = ground - (int(round(F[1])) + len(STAMPS[stamp]) - 1)
+        lift = ground - (int(round(F[1])) + 4)
         report.append(f"frame {i} {nm:9s} step {k} {'down' if k < 5 else 'air '} fetlock ({F[0]:.1f},{F[1]:.1f}) "
                       f"hoof {'on the ground' if lift == 0 else f'{lift} px up'}; "
                       f"{'knee' if L['fore'] else 'hock'} {side}{'' if ok else '  WRONG WAY'}")
