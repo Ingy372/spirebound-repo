@@ -76,14 +76,15 @@ def first_saddle(t, wp, npc_named):
         if not point:
             t.wd.trouble(t, "stuck", f"no meadow f2_pony_{coat}_{meadow} on the map")
             return "no meadow"
-        t.walk(point, label=f"to the {PONY[coat]} meadow {meadow}")
+        t.walk(point, fight=False, label=f"to the {PONY[coat]} meadow {meadow}")   # (a blow near the herd and it bolts)
         tile = pony_tile(t.st, coat)
         if not tile:
-            t.play([{"do": "wait", "seconds": 10}], "waiting for the ponies")
+            t.play([{"do": "wait", "seconds": 10, "noDefend": True}], "waiting for the ponies")
             continue
-        t.walk(tile, fight=True, label="beside a pony")
+        t.walk(tile, fight=False, label="beside a pony")
         tile = pony_tile(t.st, coat) or tile
-        st = t.play([{"do": "usewith", "id": OAT_CAKE, "at": list(tile)}, {"do": "wait", "seconds": 2}], "an oat cake")
+        st = t.play([{"do": "usewith", "id": OAT_CAKE, "at": list(tile), "noDefend": True},
+                     {"do": "wait", "seconds": 2, "noDefend": True}], "an oat cake")
         text = " ".join(t.messages(st))
         m = re.search(r"\((\d) of 3\)", text)
         if "halter on" in text:
@@ -91,7 +92,7 @@ def first_saddle(t, wp, npc_named):
             break
         if m:
             offers = int(m.group(1))
-            t.play([{"do": "wait", "seconds": OFFER_WAIT}], "standing by the pony")
+            t.play([{"do": "wait", "seconds": OFFER_WAIT, "noDefend": True}], "standing by the pony")
         elif "bolts" in text or "skittish" in text:
             meadow = 3 - meadow
             t.note(f"The First Saddle: the herd bolted ({offers} offerings kept), on to meadow {meadow}")

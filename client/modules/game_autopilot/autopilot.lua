@@ -1742,7 +1742,9 @@ local function tick()
     -- (2026-11-26, Jay: "they teleported in, stood there and got slaughtered") whatever the step, a character that
     -- is next to a monster and not fighting fights back, like a player would
     local d = step['do']
-    if d ~= 'walk' and d ~= 'hunt' and d ~= 'assist' and d ~= 'cast' and not g_game.isAttacking() and not plan.noDefend then
+    -- (a step with noDefend: gentling The First Saddle's ponies, which bolt at the first blow; proof f2_stable 2026-12-09)
+    if d ~= 'walk' and d ~= 'hunt' and d ~= 'assist' and d ~= 'cast' and not g_game.isAttacking() and not plan.noDefend
+            and not step.noDefend then
         local list = monsters(player)
         if list[1] and list[1].d <= 2 then
             g_game.setChaseMode(ChaseOpponent)
