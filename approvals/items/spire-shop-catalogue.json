@@ -3,10 +3,14 @@
   "title": "The Spire Shop: everything it sells",
   "kind": "design",
   "date": "2026-12-08",
-  "status": "open",
+  "status": "answered",
   "ask": "Is this the shop you want? Five choices at the end: the overall shape, the prices, house staff, supporter rewards, and any outfit or mount to drop or add.",
   "recommend": "Yes to all five. Looks, homes and small comforts, never strength. Design: docs/superpowers/specs/2026-12-08-spire-shop-catalogue-design.md. Nothing is built or switched on until you say so.",
   "old": [],
   "new": [],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "Approve as written",
+    "date": "2026-12-08"
+  }
 }

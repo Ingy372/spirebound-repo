@@ -1,8 +1,8 @@
 # The Spire Shop: what it sells and how it works
 
-Date: 2026-12-08. Status: **draft for Jay** (he asked: "I want you to work on the premium shop and designing everything that's in it."). Nothing here is built or switched on. The shop stays off until public launch (DESIGN.md 11; Q25).
+Date: 2026-12-08. Status: **approved by Jay on 2026-12-08 ("Approve as written")**. Was a draft for Jay (he asked: "I want you to work on the premium shop and designing everything that's in it."). Nothing here is built or switched on. The shop stays off until public launch (DESIGN.md 11; Q25).
 
-Lines marked **(Jay)** are his recorded decisions and do not change here. Everything else is Claude's call and Jay can veto any line.
+Lines marked **(Jay)** are his earlier recorded decisions. The rest was Claude's proposal and is now approved by Jay as written, including the five choices in section 8 (the shape, the rate and prices, house staff as company only, the supporter rewards, and the outfit and mount list).
 
 ---
 

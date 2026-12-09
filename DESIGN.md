@@ -607,7 +607,9 @@ Jay, 2026-11-16: *"i think each spawn should be a little different. there should
 - Shop currency and shop items can never be gambled (7.5).
 - Account-wide cosmetics carry across seasons (4).
 
-**Shop ideas (suggested by Claude, not decided yet; from research into other OT servers' shops, 2026-11-29).** All of them follow the rule above: looks, comfort and convenience, never power.
+**The Spire Shop's catalogue (Jay, 2026-12-08: "Approve as written").** The full list of what the shop sells, its prices, coin packs, tokens, try-on and supporter rewards is `docs/superpowers/specs/2026-12-08-spire-shop-catalogue-design.md`: 100 Spire Coins = $1; outfits with two addons each, looks-only mounts and tack sets, wings, auras and effects, name and profile looks, furniture sets, house staff who are company only (the bank, depot and seller stay Spire Manor features), houses, services, Death Game memorials, guild banners, one limited set per season, and supporter rewards that are given, never sold. Every look arrives as an unopened token that can be traded for gold. Never sold: XP, loot, potions, gold, upgrade materials, teleports, boss access, death protection, anything random, or anything otherwise only earned. The shop still opens only at public launch.
+
+**Shop ideas (from research into other OT servers' shops, 2026-11-29; all eight kept, Q120, and folded into the catalogue above).** All of them follow the rule above: looks, comfort and convenience, never power.
 
 1. **Death Game memorial cosmetics:** a fancy gravestone, statue or epitaph for your character's spot on the Memorial wall (Hearthgate and the website) when a Death Game character dies.
 2. **Finisher and level-up effects:** a custom burst when you land a sword-skill finisher or gain a level. Looks only.
