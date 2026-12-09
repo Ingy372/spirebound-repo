@@ -1,0 +1,19 @@
+{
+ "name": "fell_pony_real",
+ "kind": "quadruped",
+ "note": "Real-world proportions, kept for comparison. The Fell Pony's block figure, in torso lengths (shoulder point to buttock = 1). From a real Fell pony: about as tall at the withers as it is long, a deep chest (about half the withers height), short stout legs, a thick neck carried at about 50 degrees, a short head. Numbers only; the art session may edit them.",
+ "body": {
+  "depth": 0.50,
+  "height": 0.76,
+  "neck_angle": 50,
+  "neck_len": 0.40,
+  "neck_girth": 0.15,
+  "head_len": 0.30,
+  "head_angle": -55,
+  "head_girth": 0.105,
+  "leg_girth": 0.07,
+  "tail_angle": -70,
+  "tail_len": 0.42,
+  "tail_girth": 0.07
+ }
+}

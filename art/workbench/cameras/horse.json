@@ -1,0 +1,135 @@
+{
+ "name": "horse",
+ "from": "tibia:435",
+ "frame": 0,
+ "frames": [
+  0,
+  3,
+  7
+ ],
+ "body_kind": "quadruped",
+ "note": "numbers only; south = east turned about the diagonal, north = west turned (Tibia's rule)",
+ "views": {
+  "E": {
+   "azimuth": -34.4,
+   "elevation": 4.9,
+   "shear": 0.221,
+   "scale": 45.86,
+   "cx": 41.2,
+   "ground": 61.7,
+   "overlap": 0.811,
+   "overlap_per_frame": [
+    0.777,
+    0.822,
+    0.835
+   ],
+   "wrong_px": 299,
+   "outline_px": 1393,
+   "far_feet": [
+    [
+     6.6,
+     0.8
+    ],
+    [
+     6.6,
+     0.8
+    ]
+   ],
+   "far_feet_measured_up": 0.8
+  },
+  "W": {
+   "azimuth": -23.8,
+   "elevation": 6.6,
+   "shear": 0.513,
+   "scale": 39.54,
+   "cx": 47.2,
+   "ground": 61.2,
+   "overlap": 0.798,
+   "overlap_per_frame": [
+    0.8,
+    0.812,
+    0.781
+   ],
+   "wrong_px": 262,
+   "outline_px": 1195,
+   "far_feet": [
+    [
+     4.5,
+     1.0
+    ],
+    [
+     4.5,
+     1.0
+    ]
+   ],
+   "far_feet_measured_up": 1.0
+  }
+ },
+ "S": {
+  "from": "E",
+  "turn": "diagonal",
+  "exact_in_tibia": true
+ },
+ "N": {
+  "from": "W",
+  "turn": "diagonal",
+  "exact_in_tibia": true
+ },
+ "one_camera": {
+  "west_overlap": 0.712,
+  "west_own_camera_overlap": 0.798,
+  "verdict": "one physical camera does NOT fit both side views: each side has its own camera"
+ },
+ "outline_sweep": [
+  {
+   "elevation": 5,
+   "overlap": 0.817,
+   "far_feet_up": 0.8
+  },
+  {
+   "elevation": 20,
+   "overlap": 0.809,
+   "far_feet_up": 3.4
+  },
+  {
+   "elevation": 35,
+   "overlap": 0.805,
+   "far_feet_up": 6.0
+  },
+  {
+   "elevation": 50,
+   "overlap": 0.795,
+   "far_feet_up": 8.4
+  }
+ ],
+ "outline_pins_tilt": false,
+ "body": {
+  "depth": 0.486,
+  "height": 0.466,
+  "neck_angle": 83.962,
+  "neck_len": 0.346,
+  "neck_girth": 0.213,
+  "head_len": 0.421,
+  "head_angle": -56.554,
+  "head_girth": 0.148,
+  "leg_girth": 0.103,
+  "tail_angle": -72.126,
+  "tail_len": 0.408,
+  "tail_girth": 0.085
+ },
+ "width_of_depth": 0.8,
+ "pose": {
+  "E": {
+   "swing_nf": 0.7,
+   "swing_ff": 14.9,
+   "swing_nh": -1.8,
+   "swing_fh": 20.6
+  },
+  "W": {
+   "swing_nf": -3.4,
+   "swing_ff": -28.5,
+   "swing_nh": 13.4,
+   "swing_fh": -22.4
+  }
+ }
+}

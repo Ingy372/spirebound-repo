@@ -1,0 +1,19 @@
+{
+ "name": "fell_pony",
+ "kind": "quadruped",
+ "note": "The Fell Pony's block figure in Tibia's build, in torso lengths (shoulder point to buttock = 1). Started from the horse camera's fitted body (tibia:435: short legs, about a third of the torso length; a deep barrel; a high thick neck) and made a pony: a little shorter in the leg, a slightly deeper barrel, the neck carried lower (65 against the horse's 84 degrees) and a shorter head. Real proportions are in fell_pony_real.json for comparison. Numbers only; the art session may edit them.",
+ "body": {
+  "depth": 0.50,
+  "height": 0.44,
+  "neck_angle": 65,
+  "neck_len": 0.33,
+  "neck_girth": 0.20,
+  "head_len": 0.36,
+  "head_angle": -55,
+  "head_girth": 0.14,
+  "leg_girth": 0.10,
+  "tail_angle": -72,
+  "tail_len": 0.40,
+  "tail_girth": 0.085
+ }
+}
