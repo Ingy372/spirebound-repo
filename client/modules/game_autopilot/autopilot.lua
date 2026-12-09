@@ -85,6 +85,12 @@ local function newStats()
         casts = 0, mana = 0, manaPots = 0 }
 end
 
+local PEACEFUL_NAMES = { ['highland roe'] = true, ['fell wether'] = true, ['heath grouse'] = true }
+local function PEACEFUL(name)
+    local n = (name or ''):lower()
+    return PEACEFUL_NAMES[n] or n:find('fell pony', 1, true) ~= nil
+end
+
 local function monsters(player)
     local pos = player:getPosition()
     local out = {}
@@ -1757,6 +1763,9 @@ local function tick()
     if d ~= 'walk' and d ~= 'hunt' and d ~= 'assist' and d ~= 'cast' and not g_game.isAttacking() and not plan.noDefend
             and not step.noDefend then
         local list = monsters(player)
+        -- never Floor 2's peaceful animals (the Fell Ponies being gentled, the grazing herds): a player leaves them be,
+        -- and a blow near a herd makes The First Saddle's ponies bolt (proof f2_stable, 2026-12-09)
+        while list[1] and PEACEFUL(list[1].c:getName()) do table.remove(list, 1) end
         if list[1] and list[1].d <= 2 then
             g_game.setChaseMode(ChaseOpponent)
             g_game.attack(list[1].c)
