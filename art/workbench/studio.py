@@ -522,6 +522,11 @@ def _pr(a):
 def _done(pr, view, frame, note):
     p = preview(pr, view, frame, note)
     print(f"{note}\npreview: {p}")
+    open_ = [n for n in load_notes(pr) if n["status"] == "open"]
+    if open_:
+        print(f"open notes from the marking page ({len(open_)}; studio.py notes {pr.name}):")
+        for n in open_[:5]:
+            print("  " + note_line(n))
 
 
 def cmd_new(a):
@@ -1044,6 +1049,294 @@ def import_puppet(pr, puppet_name):
     return report
 
 
+# ================================================================ the marking page (part 4)
+MARK_PORT = 8096
+NOTE_LAYER_SKIP = ()
+
+MARK_HTML = r"""<!doctype html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mark: %(name)s</title>
+<style>
+body{background:#2a2a2a;color:#eee;font:15px system-ui,sans-serif;margin:10px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+canvas{background:#c4c2bc;touch-action:none;image-rendering:pixelated;max-width:100%%}
+button,select,input{font-size:16px;padding:6px 10px;margin:2px;border-radius:6px;border:1px solid #666;background:#444;color:#eee}
+#text{width:min(520px,90vw)}
+.note{background:#383838;margin:4px 0;padding:6px;border-radius:6px}
+.done{opacity:.5}
+small{color:#aaa}
+</style></head><body>
+<h2>%(name)s <small>circle a spot, type a few words, Save</small></h2>
+<div>
+ <select id="view"></select>
+ <button id="prev">&#9664; step</button><button id="play">play</button><button id="next">step &#9654;</button>
+ <span id="flabel"></span>
+ <label><input type="checkbox" id="grid" checked> grid</label>
+</div>
+<div class="row">
+ <div><div><small>ours</small></div><canvas id="ours"></canvas></div>
+ <div><div><small id="reflabel">%(ref)s</small></div><canvas id="ref"></canvas></div>
+</div>
+<div><input id="text" placeholder="what is wrong here? (e.g. looks broken)"> <button id="save">Save</button>
+ <button id="clear">clear circle</button> <span id="msg"></span></div>
+<h3>Notes</h3><div id="notes"></div>
+<script>
+const D = %(data)s;
+let view = D.views[0], frame = 0, timer = null, box = null, drag = null;
+const S = 8;
+const oc = document.getElementById('ours'), rc = document.getElementById('ref');
+const imgs = {};
+function load(src){ if(!imgs[src]){ const i = new Image(); i.src = src; i.onload = draw; imgs[src] = i; } return imgs[src]; }
+const sel = document.getElementById('view');
+D.views.forEach(v => { const o = document.createElement('option'); o.value = v; o.textContent = 'facing ' + v; sel.appendChild(o); });
+sel.onchange = () => { view = sel.value; frame = 0; box = null; draw(); };
+function n(){ return D.frames[view].length; }
+function paint(c, src, mark){
+  c.width = D.size * S; c.height = D.size * S;
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  g.fillStyle = '#c4c2bc'; g.fillRect(0, 0, c.width, c.height);
+  if (src){ const i = load(src); if (i.complete) g.drawImage(i, 0, 0, c.width, c.height); }
+  if (document.getElementById('grid').checked){
+    for (let k = 0; k <= D.size; k++){ g.strokeStyle = k %% 8 ? 'rgba(0,0,0,.12)' : 'rgba(0,0,0,.3)';
+      g.beginPath(); g.moveTo(k*S+.5, 0); g.lineTo(k*S+.5, c.height); g.stroke();
+      g.beginPath(); g.moveTo(0, k*S+.5); g.lineTo(c.width, k*S+.5); g.stroke(); } }
+  if (mark && box){ g.strokeStyle = '#ff2bd6'; g.lineWidth = 3;
+    g.strokeRect(box[0]*S, box[1]*S, (box[2]-box[0]+1)*S, (box[3]-box[1]+1)*S); }
+}
+function draw(){
+  paint(oc, D.frames[view][frame], true);
+  const r = D.ref[view] || []; paint(rc, r.length ? r[Math.min(frame, r.length-1)] : null, false);
+  document.getElementById('flabel').textContent = 'frame ' + frame + ' of ' + (n()-1);
+}
+function px(e){ const r = oc.getBoundingClientRect();
+  return [Math.max(0, Math.min(D.size-1, Math.floor((e.clientX - r.left) / r.width * D.size))),
+          Math.max(0, Math.min(D.size-1, Math.floor((e.clientY - r.top) / r.height * D.size)))]; }
+oc.onpointerdown = e => { drag = px(e); box = [drag[0], drag[1], drag[0], drag[1]]; oc.setPointerCapture(e.pointerId); draw(); };
+oc.onpointermove = e => { if (!drag) return; const p = px(e);
+  box = [Math.min(drag[0], p[0]), Math.min(drag[1], p[1]), Math.max(drag[0], p[0]), Math.max(drag[1], p[1])]; draw(); };
+oc.onpointerup = () => { drag = null; if (box && box[0] == box[2] && box[1] == box[3]){
+  box = [Math.max(0, box[0]-2), Math.max(0, box[1]-2), Math.min(D.size-1, box[2]+2), Math.min(D.size-1, box[3]+2)]; draw(); } };
+document.getElementById('prev').onclick = () => { frame = (frame - 1 + n()) %% n(); draw(); };
+document.getElementById('next').onclick = () => { frame = (frame + 1) %% n(); draw(); };
+document.getElementById('play').onclick = () => {
+  if (timer){ clearInterval(timer); timer = null; document.getElementById('play').textContent = 'play'; return; }
+  document.getElementById('play').textContent = 'stop';
+  timer = setInterval(() => { frame = n() > 1 ? (frame %% (n()-1)) + 1 : 0; draw(); }, 160); };
+document.getElementById('grid').onchange = draw;
+document.getElementById('clear').onclick = () => { box = null; draw(); };
+document.getElementById('save').onclick = async () => {
+  const text = document.getElementById('text').value.trim();
+  if (!box || !text){ document.getElementById('msg').textContent = 'circle a spot and type a few words first'; return; }
+  const r = await fetch('note', {method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({view: view, frame: frame, box: box, text: text})});
+  const j = await r.json();
+  document.getElementById('msg').textContent = r.ok ? 'saved: ' + j.line : 'not saved: ' + (j.error || r.status);
+  if (r.ok){ document.getElementById('text').value = ''; box = null; listNotes(); draw(); }
+};
+async function listNotes(){
+  const r = await fetch('notes'); const j = await r.json();
+  document.getElementById('notes').innerHTML = j.map(x => '<div class="note ' + (x.status == 'done' ? 'done' : '') + '">'
+    + x.line.replace(/</g, '&lt;') + (x.status == 'done' ? ' <small>(done: ' + (x.fix || '').replace(/</g, '&lt;') + ')</small>' : '')
+    + '</div>').join('') || '<small>none yet</small>';
+}
+draw(); listNotes();
+</script></body></html>"""
+
+
+def _notes_path(pr):
+    return pr.dir / "notes.json"
+
+
+def load_notes(pr):
+    p = _notes_path(pr)
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else []
+
+
+def note_line(n):
+    b = n["box"]
+    return (f"#{n['id']} facing {n['view']} frame {n['frame']}, {n['layer']}, x {b[0]}-{b[2]} y {b[1]}-{b[3]}: "
+            f"'{n['text']}'")
+
+
+def add_note(pr, view, frame, box, text):
+    """Save a note with its frame and exact pixel box; the layer is the one that covers most of the box there."""
+    if view not in pr.data["views"] and view not in "SN":
+        raise ValueError(f"no view {view}")
+    x0, y0, x1, y1 = (max(0, min(pr.size - 1, int(v))) for v in box)
+    text = str(text).strip()[:500]
+    if not text:
+        raise ValueError("empty note")
+    src, fx = view, lambda m: m
+    if view not in pr.data["views"]:                        # S and N are turned from E and W
+        src = "E" if view == "S" else "W"
+        x0, y0, x1, y1 = y0, x0, y1, x1
+    frame = max(0, min(int(frame), len(pr.frames(src)) - 1))
+    counts = {}
+    for name in pr.layer_names():
+        posed = compose(pr, src, frame, only=[name])[..., 3] > 0
+        c = int(posed[y0:y1 + 1, x0:x1 + 1].sum())
+        if c:
+            counts[name] = c
+    layer = max(counts, key=counts.get) if counts else "background"
+    notes = load_notes(pr)
+    b = list(box) if view in pr.data["views"] else [int(v) for v in box]
+    n = {"id": (max([x["id"] for x in notes]) + 1) if notes else 1, "view": view, "frame": frame,
+         "box": [int(v) for v in b], "layer": layer, "text": text, "status": "open"}
+    import datetime
+    n["when"] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+    notes.append(n)
+    _notes_path(pr).write_text(json.dumps(notes, indent=1) + "\n", encoding="utf-8")
+    return n
+
+
+def build_mark(pr, ref=None):
+    """The page and its pictures under .local/studio/<name>/mark/ (a Tibia look shown beside ours stays local)."""
+    out = cs.guard_out(pr.work / "mark")
+    (out / "f").mkdir(parents=True, exist_ok=True)
+    views = list(pr.data["views"]) + ([v for v in "SN" if pr.data.get("diagonal")])
+    frames, refs = {}, {}
+    look = cs.load_look(ref) if ref else None
+    for v in views:
+        src = v if v in pr.data["views"] else ("E" if v == "S" else "W")
+        frames[v] = []
+        for i in range(len(pr.frames(src))):
+            fn = f"f/{v}_{i}.png"
+            Image.fromarray(full_view(pr, v, i)).save(out / fn)
+            frames[v].append(fn)
+        if look is not None:
+            refs[v] = []
+            for i, im in enumerate(look.frames[v]):
+                fn = f"f/ref_{v}_{i}.png"
+                Image.fromarray(im).save(out / fn)
+                refs[v].append(fn)
+    data = {"name": pr.name, "size": pr.size, "views": views, "frames": frames, "ref": refs}
+    (out / "index.html").write_text(MARK_HTML % {"name": pr.name, "ref": look.label if look else "",
+                                                  "data": json.dumps(data)}, encoding="utf-8")
+    return out
+
+
+def mark_handler(projects_root, work_root, key=None):
+    import http.server
+    prefix = f"/k/{key}" if key else ""
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def _split(self):
+            path = self.path.split("?")[0]
+            if prefix:
+                if not path.startswith(prefix + "/"):
+                    return None, None
+                path = path[len(prefix):]
+            parts = [p for p in path.split("/") if p]
+            if not parts:
+                return "", []
+            return parts[0], parts[1:]
+
+        def _send(self, code, body, ctype="application/json"):
+            b = body if isinstance(body, bytes) else body.encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(b)))
+            self.end_headers()
+            self.wfile.write(b)
+
+        def do_GET(self):
+            name, rest = self._split()
+            if name is None:
+                return self._send(404, "{}")
+            if name == "":
+                items = sorted(p.name for p in projects_root.iterdir() if (p / "project.json").exists()) \
+                    if projects_root.exists() else []
+                links = "".join(f'<li><a href="{n}/">{n}</a></li>' for n in items
+                                if (work_root / n / "mark" / "index.html").exists())
+                return self._send(200, f"<!doctype html><meta name=viewport content='width=device-width'>"
+                                       f"<body style='font:16px system-ui;background:#2a2a2a;color:#eee'>"
+                                       f"<h2>Sprites to mark</h2><ul>{links or '<li>none built</li>'}</ul>", "text/html")
+            if not (projects_root / name / "project.json").exists():
+                return self._send(404, "{}")
+            if rest == ["notes"]:
+                pr = Project(name, projects_root)
+                return self._send(200, json.dumps([dict(n, line=note_line(n)) for n in load_notes(pr)]))
+            fn = "/".join(rest) or "index.html"
+            p = (work_root / name / "mark" / fn).resolve()
+            base = (work_root / name / "mark").resolve()
+            if not str(p).startswith(str(base)) or not p.is_file():
+                return self._send(404, "{}")
+            ctype = "text/html" if p.suffix == ".html" else "image/png"
+            return self._send(200, p.read_bytes(), ctype)
+
+        def do_POST(self):
+            name, rest = self._split()
+            if name is None or rest != ["note"] or not (projects_root / name / "project.json").exists():
+                return self._send(404, "{}")
+            try:
+                ln = min(int(self.headers.get("Content-Length", 0)), 20000)
+                d = json.loads(self.rfile.read(ln).decode("utf-8"))
+                pr = Project(name, projects_root)
+                n = add_note(pr, d["view"], d["frame"], d["box"], d["text"])
+                return self._send(200, json.dumps({"line": note_line(n)}))
+            except (ValueError, KeyError, TypeError, SystemExit) as e:
+                return self._send(400, json.dumps({"error": str(e)}))
+
+        def log_message(self, fmt, *args):
+            pass
+    return H
+
+
+def cmd_mark(a):
+    import http.server
+    import threading
+    pr = _pr(a)
+    out = build_mark(pr, a.ref)
+    print(f"built {out / 'index.html'}")
+    if not a.serve:
+        print(f"serve it with: studio.py mark {pr.name} --serve  (then http://127.0.0.1:{a.port}/{pr.name}/)")
+        return
+    servers = [http.server.ThreadingHTTPServer(("127.0.0.1", a.port), mark_handler(STUDIO, WORK))]
+    print(f"The marking page: http://127.0.0.1:{a.port}/{pr.name}/  (this PC only)")
+    if a.tailscale:
+        sys.path.insert(0, str(ROOT / "tools"))
+        import secrets
+        from approvals import tailscale_ip
+        ip = tailscale_ip()
+        if not ip:
+            print("Tailscale is not running here, so the page is on this PC only.")
+        else:
+            kp = WORK / "mark_key.txt"
+            if kp.exists():
+                key = kp.read_text(encoding="utf-8").strip()
+            else:
+                key = secrets.token_urlsafe(18)
+                kp.parent.mkdir(parents=True, exist_ok=True)
+                kp.write_text(key + "\n", encoding="utf-8")
+            servers.append(http.server.ThreadingHTTPServer((ip, a.port), mark_handler(STUDIO, WORK, key)))
+            print(f"On your phone (Tailscale on): http://{ip}:{a.port}/k/{key}/{pr.name}/")
+    print("Leave this window open. Ctrl+C stops it.")
+    for s in servers[1:]:
+        threading.Thread(target=s.serve_forever, daemon=True).start()
+    try:
+        servers[0].serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+
+def cmd_notes(a):
+    pr = _pr(a)
+    notes = load_notes(pr)
+    if a.done is not None:
+        for n in notes:
+            if n["id"] == a.done:
+                n["status"], n["fix"] = "done", a.fix or ""
+        _notes_path(pr).write_text(json.dumps(notes, indent=1) + "\n", encoding="utf-8")
+        print(f"note #{a.done} marked done")
+        return
+    open_ = [n for n in notes if n["status"] == "open" or a.all]
+    if not open_:
+        print(f"{pr.name}: no open notes")
+    for n in open_:
+        print(note_line(n) + ("" if n["status"] == "open" else f"  (done: {n.get('fix', '')})"))
+
+
 # ================================================================ self-test (made-up sprites only)
 def selftest():
     results = []
@@ -1130,6 +1423,32 @@ def selftest():
                     check(True, "export refuses a folder another tool wrote")
             finally:
                 ROOT = keep_root
+            import http.server
+            import threading
+            import urllib.request
+            pr = Project("toy")
+            build_mark(pr, None)
+            srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), mark_handler(STUDIO, WORK))
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            port = srv.server_address[1]
+            page = urllib.request.urlopen(f"http://127.0.0.1:{port}/toy/").read().decode("utf-8")
+            check("circle a spot" in page, "the marking page is served")
+            req = urllib.request.Request(f"http://127.0.0.1:{port}/toy/note", method="POST",
+                                         data=json.dumps({"view": "E", "frame": 1, "box": [22, 8, 26, 12],
+                                                          "text": "looks broken"}).encode("utf-8"),
+                                         headers={"Content-Type": "application/json"})
+            urllib.request.urlopen(req).read()
+            srv.shutdown()
+            srv.server_close()
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                run("notes", "toy")
+            check("facing E frame 1, head, x 22-26 y 8-12: 'looks broken'" in buf.getvalue(),
+                  "a note saved on the page is printed with its frame, layer and pixel box", buf.getvalue().strip())
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                run("px", "toy", "--layer", "body", "10,16", "#00ff00")
+            check("open notes from the marking page" in buf.getvalue(), "the next command shows the open note")
         finally:
             STUDIO, WORK = keep
     bad = results.count(False)
@@ -1258,6 +1577,19 @@ def main(argv=None):
     ck.add_argument("--camera")
     ck.add_argument("--body")
     ck.set_defaults(fn=cmd_check)
+    mk = sub.add_parser("mark")
+    mk.add_argument("name")
+    mk.add_argument("--ref", default="tibia:435")
+    mk.add_argument("--serve", action="store_true")
+    mk.add_argument("--port", type=int, default=MARK_PORT)
+    mk.add_argument("--tailscale", action="store_true")
+    mk.set_defaults(fn=cmd_mark)
+    nt = sub.add_parser("notes")
+    nt.add_argument("name")
+    nt.add_argument("--all", action="store_true")
+    nt.add_argument("--done", type=int)
+    nt.add_argument("--fix")
+    nt.set_defaults(fn=cmd_notes)
     t = sub.add_parser("selftest")
     t.set_defaults(fn=lambda a: sys.exit(selftest()))
     a = p.parse_args(argv)

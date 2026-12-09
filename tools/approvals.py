@@ -467,6 +467,20 @@ def task_card(t):
             '<div class="body"><p>%s</p></div></div>' % (md(t["head"]), t["line"], md(rest)))
 
 
+def mark_section(root):
+    """Links to the sprite studio's marking pages (art/workbench/studio.py mark <name> --serve), where Jay circles a
+    spot on a sprite and types a few words; the art session then sees the note with its frame and pixel box."""
+    sdir = os.path.join(root, "art", "studio")
+    names = sorted(n for n in os.listdir(sdir) if os.path.exists(os.path.join(sdir, n, "project.json"))) \
+        if os.path.isdir(sdir) else []
+    if not names:
+        return ""
+    links = " ".join('<a href="http://127.0.0.1:8096/%s/">%s</a>' % (html.escape(n), html.escape(n)) for n in names)
+    return ('<h3>Mark up a sprite</h3><div class="empty">Circle a spot on a sprite and type a few words; the art '
+            'session sees it with the exact frame and pixels. Open while Claude has the marking page running: %s</div>'
+            % links)
+
+
 def build(root=REPO, out_dir=None, quiet=False):
     """Write the page. Returns (path, warnings)."""
     out_dir = out_dir or os.path.join(root, OUT)
@@ -499,6 +513,7 @@ def build(root=REPO, out_dir=None, quiet=False):
         "\n".join(task_card(t) for t in tasks) or '<div class="empty">None.</div>',
         section("For your information (%d)" % len(fyi), "fyi", [item_card(i, pics) for i in fyi], "Nothing new."),
         section("Answered (%d)" % len(done), "answered", [item_card(i, pics) for i in done], "Nothing yet."),
+        mark_section(root),
     ]
     pics.prune()
     warnings += ["picture missing (%s)" % m for m in pics.missing]
