@@ -483,6 +483,39 @@ body of our proportions looks like through it. Design: `docs/superpowers/specs/2
 - **Limits:** only the four-legged figure exists so far; a biped, crawler or flyer needs its own block figure.
   `python art/workbench/camera.py selftest` must print ALL PASS.
 
+**The camera ladder** (Jay, 2026-12-09, after ten hand-drawn rounds drifted back to a side view: "we need to take a
+different approach with creating mounts ... the side view is still too dominate"). The camera is picked by eye from
+grey renders before anything is drawn. `python art/workbench/camera.py ladder [<model>] [--ref tibia:435,tibia:392]`:
+- **What it renders:** one of our 3D models (default `fell_pony`, the art session's model in its own proportions),
+  standing, flat grey with a light from above, at game size on the 64 canvas, placed like the pipeline's creatures.
+  The renders come from Blender through `art/workbench/ladder_render.py` and take a few seconds.
+- **The rungs:**
+  - A to E: a tilted camera looking down 35, 45, 55, 65 and 75 degrees;
+  - F to H: Tibia's oblique rule (seen from straight above, height pushed up and to the left by 0.5, 0.71 and 1.0).
+- **The sheet:** `.local/review/tools/camera/ladder/<model>/ladder_sheet.png`, 4x on plain grey, holds Tibia's pixels
+  and stays local. Tibia's horses facing east and south are at the top. Under each rung:
+  - how much of the figure is top surface (from the render's surface directions);
+  - the free-leg share (as `check` reads it);
+  - how many legs show;
+  - the outline overlap with each Tibia horse;
+  - for south, how far it matches the rung's own east turned about the diagonal (Tibia's are identical).
+  Numbers are also in `ladder.json`.
+- **What the first ladder showed** (fell_pony, 2026-12-09):
+  - Only the oblique rungs give a south view that is the east view turned (86-88%, against 32-69% for the tilted
+    cameras), which is how Tibia's south views are made.
+  - Rung G (height leaning 0.71) matches both Tibia horses' outlines best, 59% facing east and facing south.
+  - The tilted cameras' south views are narrow front-on views that match Tibia's south only 24-32%.
+  - The model still shows more free leg (0.33-0.34) than Tibia's horses (0.25-0.26): proportions, not camera.
+- **Picking:** `camera.py ladder <model> --pick <rung> [--name horse] [--note "why"]` saves that rung as the kind's
+  camera (`cameras/<name>.json`, numbers only; the earlier camera is kept under "previous"). It also writes the
+  standing render as silhouette masks, `cameras/<name>_mask_<D>.png`: east and west as rendered, south and north as
+  east and west turned.
+  `block` and `check` draw through an oblique camera too.
+- **In the studio:** `studio.py mask <name> --camera <name> [--budget 0.02]` lists every pixel of the standing frame
+  drawn more than 1 px outside the silhouette (by box, with a picture), after lining the mask up within 6 px.
+  - Once a camera is set, `export` refuses when a view is over budget.
+  - `export --override "<why>"` sends it anyway and keeps the note in the project.
+
 ## The sprite studio (`art/workbench/studio.py`)
 
 A sprite as a small project of layers, drawn and posed by commands and looked at through pictures, which is how the

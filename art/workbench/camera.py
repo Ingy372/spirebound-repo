@@ -7,6 +7,7 @@ Design: docs/superpowers/specs/2026-12-08-sprite-studio-and-camera-tool-design.m
   python art/workbench/camera.py fit tibia:435 --body quadruped [--name horse] [--frame 0] [--effort 1]
   python art/workbench/camera.py block <body> --camera horse [--pose stand|walk:<n>] [--beside tibia:435]
   python art/workbench/camera.py check ours:<name> --camera horse [--body <body>]
+  python art/workbench/camera.py ladder [<model>] [--ref tibia:435,tibia:392] | ladder [<model>] --pick <rung>
   python art/workbench/camera.py selftest
 
 How Tibia builds a side view, as this tool models it
@@ -145,6 +146,9 @@ def project(points, cam, facing="E"):
     p = np.asarray(points, float)
     if facing == "W":
         p = p * np.array([-1, 1, 1])                   # mirrored: the side toward the camera stays the near side
+    if cam.get("kind") == "oblique":             # Tibia's map rule: seen from straight above, height up and left
+        k, s = cam["shear"], cam["scale"]
+        return cam["cx"] + s * (p[:, 0] - k * p[:, 2]), cam["ground"] + s * (p[:, 1] - k * p[:, 2])
     r, u = camera_axes(cam)
     ux, uy = p @ r, p @ u
     s = cam["scale"]
@@ -466,8 +470,11 @@ def block_frames(body, cam, pose):
     """{direction: RGBA underlay} through the camera: flat tones (near limbs light, far limbs dark), joints marked,
     the near and far ground lines drawn."""
     out = {}
+    common = min(_fit_canvas(body, pose, cam["views"][d], d)[1] for d in "EW")    # one size for both side views
     for src in "EW":
-        v, shrink = _fit_canvas(body, pose, cam["views"][src], src)
+        v0 = dict(cam["views"][src], scale=cam["views"][src]["scale"] * common)
+        v, shrink = _fit_canvas(body, pose, v0, src)
+        shrink *= common
         if shrink < 0.999:
             print(f"  facing {src}: the body is drawn at {shrink:.0%} of the camera's scale to fit the canvas")
         m, pmap, joints = render(body["body"], pose, v, src)
@@ -698,6 +705,261 @@ def cmd_check(a):
     return res
 
 
+# ================================================================ the camera ladder (Jay, 2026-12-09: "we need to take a different
+# approach with creating mounts ... it looks like its drawn from a slight more of a top down view, but the side view is
+# still too dominate"): grey renders of a real 3D model through a ladder of cameras, so the camera is picked by eye
+# from renders before anything is drawn.
+LADDER = [{"rung": "A", "kind": "tilt", "elevation": 35}, {"rung": "B", "kind": "tilt", "elevation": 45},
+          {"rung": "C", "kind": "tilt", "elevation": 55}, {"rung": "D", "kind": "tilt", "elevation": 65},
+          {"rung": "E", "kind": "tilt", "elevation": 75}, {"rung": "F", "kind": "oblique", "shear": 0.5},
+          {"rung": "G", "kind": "oblique", "shear": 0.71}, {"rung": "H", "kind": "oblique", "shear": 1.0}]
+BLENDER = os.environ.get("BLENDER", r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe")
+LIGHT = np.array([-0.25, 0.25, 0.93]) / np.linalg.norm([-0.25, 0.25, 0.93])     # from above, a little north-west
+LEG_WORDS = ("leg", "paw", "sock", "bar")
+HEAD_WORDS = ("head", "snout", "nose", "ear", "eye", "jaw", "muzzle", "rim", "glint", "line")
+
+
+def _group(part):
+    if any(w in part for w in LEG_WORDS):
+        return "leg_far" if "far" in part else "leg_near"
+    if any(w in part for w in HEAD_WORDS):
+        return "head"
+    if "mane" in part or "forelock" in part:
+        return "mane"
+    if "tail" in part or "strand" in part:
+        return "tail"
+    return "body"
+
+
+def _srgb_to_lin(a):
+    a = a.astype(np.float64) / 255.0
+    return np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4)
+
+
+def ladder_view(raw, meta, rung, d):
+    """One rung and direction at game size: (grey RGBA with a 1 px outline and lines between body, legs and head,
+    group map, top-surface mask), placed against the bottom-right of the 64 canvas like the pipeline's creatures."""
+    ss = meta["supersample"]
+    idp = np.array(Image.open(raw / f"{rung}_{d}_id.png"))
+    nrm = np.array(Image.open(raw / f"{rung}_{d}_normal.png"))
+    ids = np.rint(_srgb_to_lin(idp[..., 0]) * 255 / 8).astype(int)
+    alpha = idp[..., 3] > 127
+    n = idp.shape[0] // ss
+    cover = alpha[:n * ss, :n * ss].reshape(n, ss, n, ss).mean(axis=(1, 3)) >= 0.5
+    blk = np.where(alpha, ids, -1)[:n * ss, :n * ss].reshape(n, ss, n, ss).transpose(0, 2, 1, 3).reshape(n, n, -1)
+    part = np.full((n, n), -1)
+    for y, x in zip(*np.nonzero(cover)):
+        v = blk[y, x][blk[y, x] >= 0]
+        part[y, x] = np.bincount(v).argmax() if len(v) else 0
+    nv = _srgb_to_lin(nrm[..., :3]) * 2 - 1
+    nv = nv[:n * ss, :n * ss].reshape(n, ss, n, ss, 3).mean(axis=(1, 3))
+    M = np.array(meta["rungs"][rung]["linear"], float)
+    n0 = nv @ M                                      # undo the rung's slant: original normal ~ M^T n
+    n0 /= np.linalg.norm(n0, axis=-1, keepdims=True) + 1e-9
+    parts = meta["parts"]
+    groups = np.full((n, n), "", dtype=object)
+    for y, x in zip(*np.nonzero(cover)):
+        groups[y, x] = _group(parts[part[y, x]] if 0 <= part[y, x] < len(parts) else "body")
+    ys, xs = np.nonzero(cover)
+    oy, ox = (SIZE - 2) - ys.max(), (SIZE - 2) - xs.max()
+    img = np.zeros((SIZE, SIZE, 4), np.uint8)
+    grp = np.full((SIZE, SIZE), "", dtype=object)
+    top = np.zeros((SIZE, SIZE), bool)
+    lit = np.clip(n0 @ LIGHT, 0, 1)
+    for y, x in zip(ys, xs):
+        Y, X = y + oy, x + ox
+        if 0 <= Y < SIZE and 0 <= X < SIZE:
+            g = groups[y, x]
+            base = 0.30 + 0.58 * lit[y, x] - (0.08 if g == "leg_far" else 0.0)
+            v = int(np.clip(base, 0, 1) * 255)
+            img[Y, X] = (v, v, v, 255)
+            grp[Y, X] = g
+            top[Y, X] = n0[y, x, 2] > 0.55
+    fig = img[..., 3] > 0
+    edge = fig & ~cs.erode(fig, 1)
+    for dy, dx in ((0, 1), (1, 0)):
+        nb = np.roll(np.roll(grp, -dy, 0), -dx, 1)
+        diff = fig & np.roll(np.roll(fig, -dy, 0), -dx, 1) & (nb != grp) & \
+            ~(np.isin(grp, ["leg_near", "leg_far"]) & np.isin(nb, ["leg_near", "leg_far"]) & False)
+        edge |= diff
+    img[edge] = (35, 35, 35, 255)
+    return img, grp, top
+
+
+def ladder_measures(img, grp, top, facing):
+    fig = img[..., 3] > 0
+    total = max(int(fig.sum()), 1)
+    out = {"top_share": round(float(top.sum() / total), 3), "free_leg": round(leg_cues(img, facing)[1], 3)}
+    ys = np.nonzero(fig.any(1))[0]
+    H = ys.max() - ys.min() + 1
+    legs, lens = 0, []
+    for g in ("leg_near", "leg_far"):
+        for n_, cy, cx in cs.components(grp == g):
+            h = cy.max() - cy.min() + 1
+            if h >= max(4, 0.08 * H):
+                legs += 1
+                lens.append(h / H)
+    out["legs_seen"] = legs
+    out["leg_seen_len"] = round(float(np.median(lens)), 3) if lens else 0.0
+    return out
+
+
+def run_ladder_renders(model, raw):
+    import subprocess
+    raw.mkdir(parents=True, exist_ok=True)
+    (raw / "rungs.json").write_text(json.dumps(LADDER), encoding="utf-8")
+    r = subprocess.run([BLENDER, "-b", "--factory-startup", "--python", str(HERE / "ladder_render.py"), "--", model,
+                        str(raw), str(raw / "rungs.json")], capture_output=True, text=True)
+    if r.returncode or not (raw / "meta.json").exists():
+        raise SystemExit("the Blender render failed:\n" + (r.stdout[-2000:] + r.stderr[-2000:]))
+    return json.loads((raw / "meta.json").read_text(encoding="utf-8"))
+
+
+def best_overlap(a, b, reach=6):
+    """Outline overlap of two masks, the best over small shifts (placements differ by a pixel or two)."""
+    best = 0.0
+    for dy in range(-reach, reach + 1):
+        for dx in range(-reach, reach + 1):
+            sh = np.roll(np.roll(b, dy, 0), dx, 1)
+            u = (a | sh).sum()
+            if u:
+                best = max(best, float((a & sh).sum() / u))
+    return best
+
+
+def rung_label(r):
+    return (f"{r['rung']}: tilted camera, {r['elevation']} deg down" if r["kind"] == "tilt"
+            else f"{r['rung']}: Tibia's oblique, height leans {r['shear']:g}")
+
+
+def ladder_sheet(model, views, measures, refs, path, zoom=4):
+    font = cs._font(12)
+    cell = SIZE * zoom
+    ncol = len(LADDER)
+    W_ = 10 + ncol * (cell + 10)
+    head_h = 44 + cell + 34
+    rows_h = 2 * (cell + 40) + 40
+    sheet = Image.new("RGB", (max(W_, 4 * (cell + 10) + 10 + 520), head_h + rows_h + 40), BG_SHEET)
+    dr = ImageDraw.Draw(sheet)
+    dr.text((10, 6), f"Camera ladder for {model}: Tibia's horses at the top, our model through each camera below "
+                     f"(same scale, standing, ground at the bottom-right of the 64 canvas). Pick a letter.",
+            fill=(20, 20, 20), font=font)
+    x = 10
+    for label, look, m in refs:
+        for d in "ES":
+            dr.text((x, 26), f"{label} facing {d}", fill=(20, 20, 20), font=font)
+            sheet.paste(cs._on_grey(look.frames[d][0], zoom), (x, 44))
+            dr.text((x, 44 + cell + 2), f"free leg {m[d]['free_leg']:.2f}", fill=(20, 20, 20), font=font)
+            x += cell + 10
+    dr.text((x + 6, 44), "Tibia: top vs side cannot be read from a hand-drawn coat\n(no surface directions); compare "
+                         "the shapes by eye.\nFree leg = share of the height shown as leg\nbelow the body mass "
+                         "(drawn lines as gaps).", fill=(20, 20, 20), font=font)
+    y0 = head_h
+    for i, r in enumerate(LADDER):
+        x = 10 + i * (cell + 10)
+        dr.text((x, y0), rung_label(r), fill=(20, 20, 20), font=font)
+        for j, d in enumerate("ES"):
+            sheet.paste(cs._on_grey(views[(r["rung"], d)][0], zoom), (x, y0 + 18 + j * (cell + 40)))
+            m = measures[(r["rung"], d)]
+            dr.text((x, y0 + 18 + j * (cell + 40) + cell + 2),
+                    f"{d}: top {m['top_share']:.0%}  free leg {m['free_leg']:.2f}  legs seen {m['legs_seen']}" + chr(10)
+                    + "   outline vs " + ", ".join(f"{k} {v:.0%}" for k, v in m.get("match", {}).items())
+                    + (f"  S = E turned {m['diag']:.0%}" if "diag" in m else ""),
+                    fill=(20, 20, 20), font=font)
+    sheet.save(path)
+
+
+BG_SHEET = (196, 194, 188)
+
+
+def cmd_ladder(a):
+    raw = cs.guard_out(OUT_BASE / "ladder" / a.model / "raw")
+    if a.pick:
+        return ladder_pick(a, raw)
+    meta = run_ladder_renders(a.model, raw)
+    views, measures = {}, {}
+    for r in LADDER:
+        for d in "NESW":
+            v = ladder_view(raw, meta, r["rung"], d)
+            views[(r["rung"], d)] = v
+            measures[(r["rung"], d)] = ladder_measures(*v, d if d in "EW" else "E")
+    refs = []
+    for spec in a.ref.split(","):
+        look = cs.load_look(spec)
+        refs.append((look.label, look, {d: {"free_leg": round(free_leg(look.frames[d], d if d in "EW" else "E"), 3)}
+                                        for d in "ES"}))
+    for r in LADDER:
+        e = views[(r["rung"], "E")][0][..., 3] > 0
+        s_ = views[(r["rung"], "S")][0][..., 3] > 0
+        measures[(r["rung"], "S")]["diag"] = round(best_overlap(s_, e.T), 3)
+        for d in "ES":
+            m = views[(r["rung"], d)][0][..., 3] > 0
+            measures[(r["rung"], d)]["match"] = {lab.replace("tibia_", ""): round(best_overlap(m, look.frames[d][0][..., 3] > 0), 3)
+                                                for lab, look, _m in refs}
+    out = cs.guard_out(OUT_BASE / "ladder" / a.model)
+    sheet = out / "ladder_sheet.png"
+    ladder_sheet(a.model, views, measures, refs, sheet)
+    report = {"model": a.model, "rungs": LADDER,
+              "measures": {f"{k[0]}_{k[1]}": v for k, v in measures.items()},
+              "tibia": {lab: m for lab, _l, m in refs}}
+    (out / "ladder.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
+    for r in LADDER:
+        me, ms = measures[(r["rung"], "E")], measures[(r["rung"], "S")]
+        print(f"{rung_label(r)}: E top {me['top_share']:.0%}, free leg {me['free_leg']:.2f}, legs seen "
+              f"{me['legs_seen']}, outline {me['match']} | S top {ms['top_share']:.0%}, free leg {ms['free_leg']:.2f}, "
+              f"legs seen {ms['legs_seen']}, outline {ms['match']}, S = E turned {ms['diag']:.0%}")
+    for lab, _l, m in refs:
+        print(f"{lab}: free leg E {m['E']['free_leg']:.2f}, S {m['S']['free_leg']:.2f}")
+    print(f"wrote {sheet} (holds Tibia's pixels: local only)")
+    return report
+
+
+def ladder_pick(a, raw):
+    """Save the picked rung as the kind's camera and its standing renders as silhouette masks (east and west as
+    rendered; south and north as east and west turned about the diagonal, Tibia's rule and ours)."""
+    meta_p = raw / "meta.json"
+    if not meta_p.exists():
+        raise SystemExit(f"run the ladder first: camera.py ladder {a.model}")
+    meta = json.loads(meta_p.read_text(encoding="utf-8"))
+    rung = a.pick.upper()
+    r = next((x for x in LADDER if x["rung"] == rung), None)
+    if r is None:
+        raise SystemExit(f"no rung {rung} (rungs {', '.join(x['rung'] for x in LADDER)})")
+    name = a.name
+    p = CAMERAS / f"{name}.json"
+    old = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    masks = {}
+    for d in "EW":
+        img, _g, _t = ladder_view(raw, meta, rung, d)
+        masks[d] = img[..., 3] > 0
+    masks["S"], masks["N"] = masks["E"].T.copy(), masks["W"].T.copy()
+    CAMERAS.mkdir(parents=True, exist_ok=True)
+    for d, m in masks.items():
+        Image.fromarray((m * 255).astype(np.uint8)).save(CAMERAS / f"{name}_mask_{d}.png")
+    views = {}
+    for d in "EW":
+        v = dict(old.get("views", {}).get(d, {}))
+        if r["kind"] == "tilt":
+            v.update({"kind": "tilt", "azimuth": 0.0, "elevation": float(r["elevation"]), "shear": 0.0})
+        else:
+            v.update({"kind": "oblique", "azimuth": 0.0, "elevation": 90.0, "shear": float(r["shear"])})
+        v.setdefault("scale", 40.0)
+        v.setdefault("cx", 40.0)
+        v.setdefault("ground", 60.0)
+        views[d] = v
+    import datetime
+    new = {"name": name, "from": f"ladder:{a.model}", "picked_rung": rung, "rung": r, "frame": 0,
+           "note": (f"picked from the camera ladder ({rung_label(r)}) by eye; numbers only. Masks: "
+                    f"{name}_mask_<D>.png, the standing render of {a.model} (east and west as rendered, south and north "
+                    f"as east and west turned about the diagonal)."),
+           "picked": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "pick_note": a.note or "",
+           "tilt_settled": True, "views": views,
+           "body": old.get("body"), "previous": {k: old[k] for k in ("from", "tilt_verdict", "views") if k in old}}
+    p.write_text(json.dumps(new, indent=1) + chr(10), encoding="utf-8")
+    print(f"camera '{name}' is now {rung_label(r)}; masks {CAMERAS / (name + '_mask_E.png')} (and S, W, N)")
+    return new
+
+
 # ---------------------------------------------------------------- self-test (made-up figures only)
 def selftest():
     results = []
@@ -752,6 +1014,50 @@ def selftest():
     side, top = leg_cues(legs_toy(True))[1], leg_cues(legs_toy(False))[1]
     check(side > top + 0.15, "a belly line over four full legs shows more free leg than a barrel over the leg tops",
           (round(side, 2), round(top, 2)))
+    # the camera ladder, on made-up render passes (no Blender needed): a box body lit from above, two legs
+    def lin2srgb(v):
+        v = np.clip(v, 0, 1)
+        return np.where(v <= 0.0031308, v * 12.92, 1.055 * v ** (1 / 2.4) - 0.055)
+    global CAMERAS
+    keep = CAMERAS
+    with tempfile.TemporaryDirectory() as tmp:
+        raw = Path(tmp) / "raw"
+        raw.mkdir()
+        parts = ["none", "body", "leg_near"]
+        for d in "NESW":
+            idp = np.zeros((512, 512, 4), np.uint8)
+            nrm = np.zeros((512, 512, 4), np.uint8)
+            def put(y0, y1, x0, x1, pid, n):
+                idp[y0:y1, x0:x1, 0] = np.uint8(np.round(lin2srgb(pid * 8 / 255) * 255))
+                idp[y0:y1, x0:x1, 3] = 255
+                nrm[y0:y1, x0:x1, :3] = np.uint8(np.round(lin2srgb((np.array(n) + 1) / 2) * 255))
+                nrm[y0:y1, x0:x1, 3] = 255
+            put(200, 240, 160, 360, 1, (0, 0, 1))            # the back, facing up
+            put(240, 300, 160, 360, 1, (0, -1, 0))           # the flank
+            put(300, 400, 180, 210, 2, (0, -1, 0))           # legs
+            put(300, 400, 310, 340, 2, (0, -1, 0))
+            Image.fromarray(idp).save(raw / f"A_{d}_id.png")
+            Image.fromarray(nrm).save(raw / f"A_{d}_normal.png")
+        meta = {"parts": parts, "supersample": 4, "rungs": {"A": {"rung": "A", "kind": "tilt", "elevation": 35,
+                                                                  "linear": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]}}}
+        (raw / "meta.json").write_text(json.dumps(meta))
+        img, grp, top = ladder_view(raw, meta, "A", "E")
+        m = ladder_measures(img, grp, top, "E")
+        check(0.15 < m["top_share"] < 0.45 and m["legs_seen"] == 2,
+              "a rung's top surface and legs are measured from its passes", m)
+        check(img[..., 3].any() and (np.nonzero(img[..., 3])[0].max() == SIZE - 2),
+              "a rung stands on the canvas's bottom edge like the pipeline's creatures")
+        CAMERAS = Path(tmp) / "cameras"
+
+        class A_:
+            pick, model, name, note = "A", "toy", "toycam", "test"
+        ladder_pick(A_, raw)
+        mE = np.array(Image.open(CAMERAS / "toycam_mask_E.png")) > 0
+        mS = np.array(Image.open(CAMERAS / "toycam_mask_S.png")) > 0
+        cj = json.loads((CAMERAS / "toycam.json").read_text())
+        check(np.array_equal(mS, mE.T) and cj["picked_rung"] == "A" and cj["views"]["E"]["elevation"] == 35,
+              "picking a rung saves the camera and its masks, south = east turned", cj["picked_rung"])
+    CAMERAS = keep
     try:
         cs.guard_out(ROOT / "art" / "x.png")
         check(False, "pictures outside .local are refused")
@@ -786,6 +1092,13 @@ def main(argv=None):
     c.add_argument("--body")
     c.add_argument("--effort", type=float, default=0.7)
     c.set_defaults(fn=cmd_check)
+    ld = sub.add_parser("ladder")
+    ld.add_argument("model", nargs="?", default="fell_pony", help="one of our 3D models in art/models/")
+    ld.add_argument("--ref", default="tibia:435,tibia:392")
+    ld.add_argument("--pick", help="a rung letter: save it as the camera and write its silhouette masks")
+    ld.add_argument("--name", default="horse", help="the camera's name (cameras/<name>.json)")
+    ld.add_argument("--note", help="why this rung (kept in the camera file)")
+    ld.set_defaults(fn=cmd_ladder)
     t = sub.add_parser("selftest")
     t.set_defaults(fn=lambda a: sys.exit(selftest()))
     a = p.parse_args(argv)

@@ -966,8 +966,126 @@ def export(pr, to, force=False):
     return out
 
 
+# ================================================================ the camera's silhouette mask (the camera ladder)
+CAMERAS = HERE / "cameras"
+MASK_BUDGET = 0.02            # pixels drawn more than 1 px outside the mask, as a share of the figure, before export refuses
+
+
+def load_masks(camera):
+    out = {}
+    for d in "NESW":
+        q = CAMERAS / f"{camera}_mask_{d}.png"
+        if q.exists():
+            out[d] = np.array(Image.open(q).convert("L")) > 0
+    if not out:
+        raise SystemExit(f"no masks for camera '{camera}' (camera.py ladder --pick <rung> --name {camera} writes them)")
+    return out
+
+
+def mask_report(pr, camera, frame=0):
+    """For each direction, our drawn frame against the camera's silhouette mask, lined up by the shift that fits best
+    (within 6 px): every pixel drawn more than 1 px outside the mask, grouped into boxes, and the share of the figure."""
+    masks = load_masks(camera)
+    rep = {}
+    for d, m in masks.items():
+        try:
+            img = full_view(pr, d, frame)
+        except SystemExit:
+            continue
+        a = img[..., 3] > 0
+        if not a.any():
+            continue
+        best, bs = (0, 0), -1.0
+        for dy in range(-6, 7):
+            for dx in range(-6, 7):
+                sh = np.roll(np.roll(m, dy, 0), dx, 1)
+                u = (a | sh).sum()
+                sc = (a & sh).sum() / u if u else 0
+                if sc > bs:
+                    best, bs = (dx, dy), sc
+        mm = np.roll(np.roll(m, best[1], 0), best[0], 1)
+        out = a & ~cs.dilate(mm, 1)
+        missing = cs.erode(mm, 1) & ~a
+        boxes = [cs.box_of(cy, cx) + [int(n)] for n, cy, cx in cs.components(out)]
+        rep[d] = {"outside": int(out.sum()), "figure": int(a.sum()), "share": round(float(out.sum() / a.sum()), 4),
+                  "missing": int(missing.sum()), "shift": list(best), "overlap": round(float(bs), 3), "boxes": boxes,
+                  "_out": out, "_mask": mm, "_img": img}
+    return rep
+
+
+def mask_lines(rep, budget):
+    lines = []
+    for d, r in rep.items():
+        over = r["share"] > budget
+        lines.append(f"facing {d}: {r['outside']} px drawn more than 1 px outside the camera's silhouette "
+                     f"({r['share']:.1%} of the figure; budget {budget:.0%}){' OVER' if over else ''}; "
+                     f"{r['missing']} px of the silhouette left empty; outline overlap {r['overlap']:.0%}"
+                     + (f" (mask lined up {r['shift'][0]:+d},{r['shift'][1]:+d} px)" if any(r["shift"]) else ""))
+        for x0, y0, x1, y1, n in sorted(r["boxes"], key=lambda b: -b[4])[:8]:
+            lines.append(f"    x {x0}-{x1} y {y0}-{y1}: {n} px")
+    return lines
+
+
+def mask_picture(pr, rep, path, scale=6):
+    cells = []
+    for d, r in rep.items():
+        base = np.array(picture(r["_img"], 1, False)).copy()
+        edge = r["_mask"] & ~cs.erode(r["_mask"], 1)
+        base[edge] = (0, 200, 255)
+        base[r["_out"]] = (255, 30, 30)
+        cells.append(Image.fromarray(base).resize((pr.size * scale, pr.size * scale), Image.NEAREST))
+    sheet = Image.new("RGB", (len(cells) * (pr.size * scale + 6) + 6, pr.size * scale + 12), (40, 40, 40))
+    for i, c in enumerate(cells):
+        sheet.paste(c, (6 + i * (pr.size * scale + 6), 6))
+    sheet.save(path)
+
+
+def cmd_mask(a):
+    pr = _pr(a)
+    if a.camera:
+        pr.data["mask"] = {"camera": a.camera, "budget": a.budget if a.budget is not None else MASK_BUDGET}
+        pr.save()
+    cfg = pr.data.get("mask")
+    if not cfg:
+        raise SystemExit(f"no camera set: studio.py mask {pr.name} --camera horse")
+    rep = mask_report(pr, cfg["camera"], a.frame)
+    print(f"{pr.name} frame {a.frame} against camera '{cfg['camera']}' (red = outside by more than 1 px, cyan = the "
+          f"camera's silhouette):")
+    for line in mask_lines(rep, cfg["budget"]):
+        print("  " + line)
+    pr.work.mkdir(parents=True, exist_ok=True)
+    pic = pr.work / "mask.png"
+    mask_picture(pr, rep, pic)
+    print(f"picture: {pic}")
+    return rep
+
+
+def mask_gate(pr, override=None):
+    """Export to the lead refuses a standing frame drawn outside its camera's silhouette by more than the budget,
+    unless an override note says why (kept in the project)."""
+    cfg = pr.data.get("mask")
+    if not cfg:
+        return
+    rep = mask_report(pr, cfg["camera"], 0)
+    over = {d: r for d, r in rep.items() if r["share"] > cfg["budget"]}
+    if not over:
+        return
+    if override:
+        import datetime
+        pr.data.setdefault("mask_overrides", []).append(
+            {"when": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "note": override,
+             "over": {d: r["share"] for d, r in over.items()}})
+        pr.save()
+        print("exporting over the silhouette budget, override noted: " + override)
+        return
+    raise SystemExit("refused: the standing frame leaves the camera's silhouette by more than the budget:\n  "
+                     + "\n  ".join(mask_lines(over, cfg["budget"]))
+                     + f"\n(studio.py mask {pr.name} shows where; export --override \"<why>\" sends it anyway, noted)")
+
+
 def cmd_export(a):
     pr = _pr(a)
+    mask_gate(pr, a.override)
     out = export(pr, a.to or pr.name + "_studio", a.force)
     print(f"wrote {out} (frames for N E S W, meta.json, sheet, walk loops)")
 
@@ -1449,6 +1567,43 @@ def selftest():
             with contextlib.redirect_stdout(buf):
                 run("px", "toy", "--layer", "body", "10,16", "#00ff00")
             check("open notes from the marking page" in buf.getvalue(), "the next command shows the open note")
+            global CAMERAS
+            keep_cam = CAMERAS
+            CAMERAS = Path(tmp) / "cameras"
+            CAMERAS.mkdir()
+            try:
+                pr = Project("toy")
+                fig = compose(pr, "E", 0)[..., 3] > 0
+                for d, m in (("E", fig), ("S", fig.T)):
+                    Image.fromarray((cs.dilate(m, 1) * 255).astype(np.uint8)).save(CAMERAS / f"toycam_mask_{d}.png")
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    run("mask", "toy", "--camera", "toycam")
+                check("facing E: 0 px drawn more than 1 px outside" in buf.getvalue(), "a sprite inside its silhouette passes",
+                      buf.getvalue().splitlines()[1:2])
+                run("rect", "toy", "--layer", "body", "--box", "0,0,5,5", "--filled", "#00ff00")
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    run("mask", "toy")
+                check("x 0-5 y " in buf.getvalue() and "OVER" in buf.getvalue(), "pixels outside the silhouette are listed by box",
+                      [l for l in buf.getvalue().splitlines() if "x 0-5" in l][:1])
+                try:
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        run("export", "toy", "--to", "toy_masked")
+                    check(False, "export refuses a sprite over the silhouette budget")
+                except SystemExit as e:
+                    check("refused" in str(e), "export refuses a sprite over the silhouette budget")
+                keep_root2 = ROOT
+                ROOT = Path(tmp)
+                try:
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        run("export", "toy", "--to", "toy_masked", "--override", "test: a deliberate stray")
+                finally:
+                    ROOT = keep_root2
+                check(Project("toy").data.get("mask_overrides", [{}])[-1].get("note") == "test: a deliberate stray",
+                      "an override exports and is noted in the project")
+            finally:
+                CAMERAS = keep_cam
         finally:
             STUDIO, WORK = keep
     bad = results.count(False)
@@ -1567,6 +1722,7 @@ def main(argv=None):
     ex.add_argument("name")
     ex.add_argument("--to")
     ex.add_argument("--force", action="store_true")
+    ex.add_argument("--override", help="export although the standing frame leaves the camera's silhouette; why")
     ex.set_defaults(fn=cmd_export)
     ck = sub.add_parser("check")
     ck.add_argument("name")
@@ -1590,6 +1746,12 @@ def main(argv=None):
     nt.add_argument("--done", type=int)
     nt.add_argument("--fix")
     nt.set_defaults(fn=cmd_notes)
+    mz = sub.add_parser("mask")
+    mz.add_argument("name")
+    mz.add_argument("--camera", help="set the camera whose silhouette the sprite must keep to (cameras/<name>_mask_<D>.png)")
+    mz.add_argument("--budget", type=float, help="share of the figure allowed outside by more than 1 px (default 0.02)")
+    mz.add_argument("--frame", type=int, default=0)
+    mz.set_defaults(fn=cmd_mask)
     t = sub.add_parser("selftest")
     t.set_defaults(fn=lambda a: sys.exit(selftest()))
     a = p.parse_args(argv)
