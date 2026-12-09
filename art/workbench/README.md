@@ -445,19 +445,41 @@ body of our proportions looks like through it. Design: `docs/superpowers/specs/2
   - whether the tones light a top plane (the "seen from higher" look);
   - how much of ours a block figure seen through the camera covers.
 
-**The horse camera** (`cameras/horse.json`, from 435, checked against 392, which fits it as well as its own):
-- Facing east: 5 degrees down, turned 34 degrees toward the rump, height leaning 0.22 px left per px.
-- Facing west: 7 degrees down, turned 24 degrees toward the front, leaning 0.51.
-- Far feet about 1 px above the near feet.
-- One physical camera does not fit both sides (71% against 80%), so each side has its own.
+**The horse camera** (`cameras/horse.json`, refitted 2026-12-09; the tilt is NOT settled):
+- **Both Tibia horses (435 and 392), both side views:** about 60 degrees looking down (best tilts 50-70), but only if
+  the horse is given a real horse's build (leg 0.9-1.4 times the chest depth; both fits land at 1.02).
+- **Facing east:** turned about 20 degrees toward the rump, height leaning about 0.57 px left per px.
+- **Facing west:** turned about 6 degrees, leaning 0.09.
+- **Without that build,** the pixels cannot tell a high camera from a short-legged horse seen lower.
+- **The profile is noisy** (one fit per tilt), so read it as about 60 +/- 10 degrees.
+- **Jay's eye agrees with the high reading** (2026-12-09): "the tibian horse looks like its drawn more from a top view
+  almost. 1 of its legs isnt visable. where as ours is drawn from a side view. every leg is visible."
 
-**What the numbers mean.**
-- **The outline alone does not settle the tilt.** 82 to 80% overlap at any tilt from 5 to 50 degrees. The far feet
-  do, and facing west they rest on a single pair.
-- **Tibia's horse is built short in the leg:** about 0.34 of the torso length, against about 0.6 on a real horse. The
-  Fell Pony's body file follows Tibia's build (`bodies/fell_pony.json`; real proportions in `fell_pony_real.json`).
-- **What it means for drawing:** a nearly level side view turned a third of the way round. The "from above" feel
-  belongs in the tones and the neck.
+**What settles the tilt, and what does not.**
+- **The outline alone does not.** A block figure covers 80-83% of Tibia's outline at any tilt.
+- **The far feet do not.** The first fit (2026-12-08) took the tilt from far feet about 1 px above the near feet and
+  called the horse "nearly level". That was wrong: Tibia's far legs are mostly hidden behind the barrel, so the cue
+  measured almost nothing.
+- **South and north do not.** In Tibia they are east and west turned about the diagonal, pixel for pixel, so they show
+  nothing new.
+- **Free leg is the cue that works.** With drawn dark lines treated as gaps, Tibia's horses show only 26-29% of their
+  height as leg below the body's mass: the barrel covers the leg tops, there is no belly line, and the far legs hide.
+  Our ponies show 33-42% (four full legs under a belly line: a side view).
+  - `fit` lines the block figure like a drawing and reads it the same way, and picks the tilt where both match.
+  - Each view's profile and range are in the camera file.
+- **Counting legs does not work.** Feathering and tone splits break legs into pieces, so the count is not fitted.
+- **Not used:** where the mane and tail sit on the outline's top edge. The block figure has no mane, so this needs a
+  mane on the figure first.
+
+**What it means for drawing.**
+- Draw from above and in front: one barrel that covers the leg tops, the near legs showing only below it, a far leg
+  hidden, the back, mane and forehead seen from on top.
+- The Fell Pony's body file follows the refitted horse, made a pony (`bodies/fell_pony.json`; real proportions in
+  `fell_pony_real.json`).
+- `block` draws a body smaller than the camera's scale when it would not fit the 64 canvas, and says so.
+- `check` names the side-view fault in words, e.g. "ours shows 33% of its height as free leg below the body (all four
+  legs in full under a belly line: a side view); tibia_435 shows 26%: its barrel covers the leg tops and hides the far
+  legs (seen from above)".
 - **Limits:** only the four-legged figure exists so far; a biped, crawler or flyer needs its own block figure.
   `python art/workbench/camera.py selftest` must print ALL PASS.
 

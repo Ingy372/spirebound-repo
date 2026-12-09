@@ -467,7 +467,9 @@ def block_frames(body, cam, pose):
     the near and far ground lines drawn."""
     out = {}
     for src in "EW":
-        v = dict(cam["views"][src])
+        v, shrink = _fit_canvas(body, pose, cam["views"][src], src)
+        if shrink < 0.999:
+            print(f"  facing {src}: the body is drawn at {shrink:.0%} of the camera's scale to fit the canvas")
         m, pmap, joints = render(body["body"], pose, v, src)
         img = np.zeros((SIZE, SIZE, 4), np.uint8)
         for k, col in TONES.items():
@@ -488,6 +490,35 @@ def block_frames(body, cam, pose):
                 empty = row[..., 3] == 0
                 row[empty & (np.arange(SIZE) % 2 == 0)] = col
         out[src] = img
+    return _finish_block(out)
+
+
+def _fit_canvas(body, pose, v, src):
+    """A body bigger than the fitted look's is drawn smaller and moved so it stays inside the canvas (the camera's
+    angles never change). Returns the camera to draw with and the shrink applied."""
+    v = dict(v)
+    shrink = 1.0
+    for _ in range(6):
+        sx, sy = [], []
+        parts, _j = figure(body["body"], pose)
+        for pts in parts.values():
+            x, y = project(pts, v, src)
+            sx.append(x)
+            sy.append(y)
+        sx, sy = np.concatenate(sx), np.concatenate(sy)
+        w, h = sx.max() - sx.min(), sy.max() - sy.min()
+        k = min(1.0, (SIZE - 4) / max(w, 1), (SIZE - 4) / max(h, 1))
+        if k < 0.999:
+            v["scale"] *= k
+            shrink *= k
+            continue
+        v["cx"] += (2 - sx.min()) if sx.min() < 2 else min(0.0, SIZE - 3 - sx.max())
+        v["ground"] += (2 - sy.min()) if sy.min() < 2 else min(0.0, SIZE - 3 - sy.max())
+        break
+    return v, shrink
+
+
+def _finish_block(out):
     out["S"] = out["E"].transpose(1, 0, 2).copy()
     out["N"] = out["W"].transpose(1, 0, 2).copy()
     return out
@@ -628,9 +659,10 @@ def check_lines(label, cam, res, ref_label):
                          f"tops and hides the far legs (seen from above)")
         ao, ar = r["tone"]
         if ao and ar and (abs(ao["top_share"] - ar["top_share"]) >= 0.1 or abs(ao["top_light"] - ar["top_light"]) >= 0.06):
-            lines.append(f"facing {d}: the tones say 'seen from higher' in ours: it lights the top {ao['top_share']:.0%} of "
-                         f"the body as a top plane and its upper half is {ao['top_light']:+.0%} lighter than the lower; "
-                         f"{ref_label} {ar['top_share']:.0%} and {ar['top_light']:+.0%}")
+            lines.append(f"facing {d}: ours lights the top {ao['top_share']:.0%} of the body as a separate band (its upper "
+                         f"half {ao['top_light']:+.0%} lighter than the lower); {ref_label} {ar['top_share']:.0%} and "
+                         f"{ar['top_light']:+.0%}: Tibia shows the back from above as one dark mass with bright accents, "
+                         f"not a lit band over a flank")
         if abs(o["h_to_l"] - t["h_to_l"]) >= 0.1:
             lines.append(f"facing {d}: ours is {o['h_to_l']:.2f} as tall as long, {ref_label} {t['h_to_l']:.2f}")
     return lines
@@ -704,6 +736,22 @@ def selftest():
     mk2[20:50, 10:25] = True
     mk2[35:50, 25:50] = True
     check(_rear_front(mk2, "E") > 1.5, "a rump taller than the chest is measured", _rear_front(mk2, "E"))
+    # free leg: a side view with a belly line shows its legs in full; a barrel that runs on into the leg tops shows less
+    def legs_toy(belly_line):
+        im = np.zeros((64, 64, 4), np.uint8)
+        im[20:38, 10:54] = (150, 110, 60, 255)               # barrel
+        for x in (14, 22, 42, 48):
+            im[38:58, x:x + 4] = (150, 110, 60, 255)         # legs
+        if not belly_line:
+            im[38:46, 12:52] = (150, 110, 60, 255)           # the barrel covers the leg tops
+        m = im[..., 3] > 0
+        im[m & ~cs.erode(m, 1)] = (20, 14, 10, 255)
+        if belly_line:
+            im[37, 10:54] = (20, 14, 10, 255)
+        return im
+    side, top = leg_cues(legs_toy(True))[1], leg_cues(legs_toy(False))[1]
+    check(side > top + 0.15, "a belly line over four full legs shows more free leg than a barrel over the leg tops",
+          (round(side, 2), round(top, 2)))
     try:
         cs.guard_out(ROOT / "art" / "x.png")
         check(False, "pictures outside .local are refused")

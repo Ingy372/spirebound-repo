@@ -8,61 +8,172 @@
   7
  ],
  "body_kind": "quadruped",
- "note": "numbers only; south = east turned about the diagonal, north = west turned (Tibia's rule)",
+ "note": "numbers only; south = east turned about the diagonal, north = west turned (Tibia's rule). Tilt chosen by the legs: how many legs come free of the body mass and how much of their length shows, traced the same way on Tibia's pixels and on the block figure lined like a drawing, with the body held to a real horse's build (leg 0.9-1.4 times the chest depth); the outline alone fits any tilt",
+ "tilt_settled": false,
  "views": {
   "E": {
-   "azimuth": -34.4,
-   "elevation": 4.9,
-   "shear": 0.221,
-   "scale": 45.86,
-   "cx": 41.2,
-   "ground": 61.7,
-   "overlap": 0.811,
-   "overlap_per_frame": [
-    0.777,
-    0.822,
-    0.835
+   "azimuth": -18.2,
+   "elevation": 60,
+   "elevation_range": [
+    50,
+    60
    ],
-   "wrong_px": 299,
+   "shear": 0.593,
+   "scale": 46.97,
+   "cx": 42.5,
+   "ground": 57.3,
+   "overlap": 0.824,
+   "overlap_per_frame": [
+    0.784,
+    0.839,
+    0.85
+   ],
+   "wrong_px": 272,
    "outline_px": 1393,
    "far_feet": [
     [
-     6.6,
-     0.8
+     9.7,
+     10.0
     ],
     [
-     6.6,
-     0.8
+     9.7,
+     10.0
     ]
    ],
-   "far_feet_measured_up": 0.8
+   "free_leg_tibia": 0.26,
+   "free_leg_fit": 0.292,
+   "profile": [
+    {
+     "elevation": 0,
+     "overlap": 0.809,
+     "free_leg": 0.34,
+     "score": 0.392
+    },
+    {
+     "elevation": 10,
+     "overlap": 0.783,
+     "free_leg": 0.362,
+     "score": 0.471
+    },
+    {
+     "elevation": 20,
+     "overlap": 0.795,
+     "free_leg": 0.326,
+     "score": 0.37
+    },
+    {
+     "elevation": 30,
+     "overlap": 0.799,
+     "free_leg": 0.326,
+     "score": 0.366
+    },
+    {
+     "elevation": 40,
+     "overlap": 0.79,
+     "free_leg": 0.304,
+     "score": 0.321
+    },
+    {
+     "elevation": 50,
+     "overlap": 0.795,
+     "free_leg": 0.286,
+     "score": 0.269
+    },
+    {
+     "elevation": 60,
+     "overlap": 0.824,
+     "free_leg": 0.292,
+     "score": 0.255
+    },
+    {
+     "elevation": 70,
+     "overlap": 0.789,
+     "free_leg": 0.292,
+     "score": 0.29
+    }
+   ]
   },
   "W": {
-   "azimuth": -23.8,
-   "elevation": 6.6,
-   "shear": 0.513,
-   "scale": 39.54,
-   "cx": 47.2,
-   "ground": 61.2,
-   "overlap": 0.798,
-   "overlap_per_frame": [
-    0.8,
-    0.812,
-    0.781
+   "azimuth": 5.4,
+   "elevation": 70,
+   "elevation_range": [
+    70,
+    70
    ],
-   "wrong_px": 262,
+   "shear": 0.085,
+   "scale": 46.97,
+   "cx": 44.1,
+   "ground": 53.6,
+   "overlap": 0.828,
+   "overlap_per_frame": [
+    0.827,
+    0.815,
+    0.844
+   ],
+   "wrong_px": 229,
    "outline_px": 1195,
    "far_feet": [
     [
-     4.5,
-     1.0
+     -0.2,
+     11.4
     ],
     [
-     4.5,
-     1.0
+     -0.2,
+     11.4
     ]
    ],
-   "far_feet_measured_up": 1.0
+   "free_leg_tibia": 0.289,
+   "free_leg_fit": 0.333,
+   "profile": [
+    {
+     "elevation": 0,
+     "overlap": 0.688,
+     "free_leg": 0.476,
+     "score": 0.779
+    },
+    {
+     "elevation": 10,
+     "overlap": 0.705,
+     "free_leg": 0.442,
+     "score": 0.676
+    },
+    {
+     "elevation": 20,
+     "overlap": 0.734,
+     "free_leg": 0.439,
+     "score": 0.64
+    },
+    {
+     "elevation": 30,
+     "overlap": 0.766,
+     "free_leg": 0.415,
+     "score": 0.547
+    },
+    {
+     "elevation": 40,
+     "overlap": 0.788,
+     "free_leg": 0.4,
+     "score": 0.488
+    },
+    {
+     "elevation": 50,
+     "overlap": 0.81,
+     "free_leg": 0.4,
+     "score": 0.466
+    },
+    {
+     "elevation": 60,
+     "overlap": 0.81,
+     "free_leg": 0.421,
+     "score": 0.519
+    },
+    {
+     "elevation": 70,
+     "overlap": 0.828,
+     "free_leg": 0.333,
+     "score": 0.282
+    }
+   ]
   }
  },
  "S": {
@@ -75,86 +186,67 @@
   "turn": "diagonal",
   "exact_in_tibia": true
  },
- "one_camera": {
-  "west_overlap": 0.712,
-  "west_own_camera_overlap": 0.798,
-  "verdict": "one physical camera does NOT fit both side views: each side has its own camera"
- },
- "outline_sweep": [
-  {
-   "elevation": 5,
-   "overlap": 0.817,
-   "far_feet_up": 0.8
-  },
-  {
-   "elevation": 20,
-   "overlap": 0.809,
-   "far_feet_up": 3.4
-  },
-  {
-   "elevation": 35,
-   "overlap": 0.805,
-   "far_feet_up": 6.0
-  },
-  {
-   "elevation": 50,
-   "overlap": 0.795,
-   "far_feet_up": 8.4
-  }
- ],
- "outline_pins_tilt": false,
  "body": {
-  "depth": 0.486,
-  "height": 0.466,
-  "neck_angle": 83.962,
-  "neck_len": 0.346,
-  "neck_girth": 0.213,
-  "head_len": 0.421,
-  "head_angle": -56.554,
-  "head_girth": 0.148,
-  "leg_girth": 0.103,
-  "tail_angle": -72.126,
-  "tail_len": 0.408,
-  "tail_girth": 0.085
+  "depth": 0.506,
+  "height": 0.643,
+  "neck_angle": 51.429,
+  "neck_len": 0.433,
+  "neck_girth": 0.21,
+  "head_len": 0.383,
+  "head_angle": -87.665,
+  "head_girth": 0.141,
+  "leg_girth": 0.104,
+  "tail_angle": -91.995,
+  "tail_len": 0.487,
+  "tail_girth": 0.057
  },
  "width_of_depth": 0.8,
+ "body_prior": [
+  0.9,
+  1.4
+ ],
  "pose": {
   "E": {
-   "swing_nf": 0.7,
-   "swing_ff": 14.9,
-   "swing_nh": -1.8,
-   "swing_fh": 20.6
+   "swing_nf": -11.0,
+   "swing_ff": 20.6,
+   "swing_nh": 5.1,
+   "swing_fh": -6.5
   },
   "W": {
-   "swing_nf": -3.4,
-   "swing_ff": -28.5,
-   "swing_nh": 13.4,
-   "swing_fh": -22.4
+   "swing_nf": -20.7,
+   "swing_ff": 2.5,
+   "swing_nh": 7.7,
+   "swing_fh": 35.2
   }
  },
+ "history": " Superseded 2026-12-09 by this refit. First fit's numbers: E 4.9 deg down, 34 deg toward the rump; W 6.6 deg, 24 deg toward the front.",
+ "tilt_verdict": "About 60 degrees looking down (best tilts 50-70) on both side views of both Tibia horses (435 and 392), but ONLY given a real horse's build (leg 0.9-1.4 times the chest depth; both fits land at 1.02). Without that build the pixels cannot tell a high camera from a short-legged horse seen lower: the outline fits any tilt, and the free-leg cue (Tibia shows only about 26-29% of its height as leg below the body mass) is matched either way. The per-tilt profile is noisy (one fit per tilt): read it as about 60 +/- 10 degrees. Jay's eye agrees with the high reading: 'drawn more from a top view almost'.",
  "checked_against": {
   "tibia:392": {
    "E": {
-    "overlap_through_this_camera": 0.837,
-    "overlap_own_camera": 0.835,
-    "own_camera": {
-     "azimuth": -29.3,
-     "elevation": 7.2,
-     "shear": 0.2
-    }
+    "elevation": 60,
+    "elevation_range": [
+     60,
+     60
+    ],
+    "azimuth": -22.0,
+    "shear": 0.55,
+    "overlap": 0.826,
+    "free_leg_tibia": 0.25,
+    "free_leg_fit": 0.255
    },
    "W": {
-    "overlap_through_this_camera": 0.796,
-    "overlap_own_camera": 0.798,
-    "own_camera": {
-     "azimuth": -26.3,
-     "elevation": 6.3,
-     "shear": 0.4
-    }
-   },
-   "verdict": "the second horse fits this camera as well as its own: one horse camera serves Tibia's horses"
+    "elevation": 60,
+    "elevation_range": [
+     50,
+     70
+    ],
+    "azimuth": 6.9,
+    "shear": 0.086,
+    "overlap": 0.829,
+    "free_leg_tibia": 0.263,
+    "free_leg_fit": 0.308
+   }
   }
- },
- "tilt_settled": false,
- "tilt_warning": "UNSETTLED (2026-12-09): the 5-7 degree tilt came from far feet about 1 px above the near feet, but the far legs are mostly hidden behind the barrel, so that cue measured almost nothing; the outline alone fits any tilt. Jay, comparing by eye: 'the tibian horse looks like its drawn more from a top view almost. 1 of its legs isnt visable.' Do not draw to 'nearly level'. A refit with leg cues follows."
+ }
 }
