@@ -44,6 +44,8 @@ def addons_of(base: str, tag: str = "a") -> list[str]:
 # "keep_head": a rendered body addon is cut against the base's RAW render (art/output/<base>/bench_base), so the
 #              hand-made head stored as touch-ups is never repainted by the model, and facing south, east and west no
 #              addon pixel lands on the head.
+# "frozen":    an approved addon whose render is older than today's base (the 2026-11 horn, grimoire and owl): its
+#              stored overlay is used as it is and never rebuilt from the render.
 # "hand":      a headpiece drawn by hand as text patterns (art/addons/<hand>/S.helm, E.helm, N.helm; west is east
 #              mirrored unless W.helm exists) and moved with the head in every frame ("shifts"); no render at all.
 HEAD = {"hair", "skin", "eye", "brow", "nose", "strand"}
@@ -211,6 +213,9 @@ def main(base: str, tag: str = "a") -> None:
             for key, ov in hand_overlays(base, name).items():
                 ov.save(OUT / name / "overlay" / f"{key}.png")
             print(f"addon_overlay: {name}: drawn by hand (art/addons/{conf['hand']})")
+            continue
+        if conf.get("frozen"):                       # stored overlay kept as it is: its render is older than the base
+            print(f"addon_overlay: {name}: frozen, stored overlay kept")
             continue
         if conf.get("keep_head"):
             for f in sorted(bdir.glob("*.png")):

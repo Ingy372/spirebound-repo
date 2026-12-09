@@ -1,4 +1,4 @@
-"""Ranger addon 1, redesigned (DRAFT, not approved): the Greenwarden's Cloak, an overlay on the approved Ranger.
+"""Ranger addon 1, approved by Jay 2026-12-08: the Greenwarden's Cloak, an overlay on the approved Ranger.
 
 Jay, 2026-12-08: the old addons "looks kinda dumb or silly. it should be a nice a style upgrade that people chase
 after or are excited about." Brief: docs/superpowers/specs/2026-12-08-class-addons-redesign.md; rules A10 to A13 in
@@ -22,7 +22,7 @@ import humanoid as H
 import ranger as V
 from ranger import WALK_FRAMES, PALETTE, REFERENCE, PROJECTION, CANVAS_OFFSET, SPEC, assign_depth_parts  # noqa: F401
 
-NAME = "ranger_n1"
+NAME = "ranger_a1"
 BASE = "ranger"
 # literal values: check_creature.py reads these lines without importing the model
 SIGNATURE = ["greatcloak", "gilt"]            # the addon itself must show

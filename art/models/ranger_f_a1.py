@@ -1,16 +1,16 @@
-"""Women's Ranger addon 1, redesigned (DRAFT, not approved): the ranger_n1 cloak on the ranger_f figure.
+"""Women's Ranger addon 1, approved by Jay 2026-12-08: the ranger_a1 cloak on the ranger_f figure.
 
-The same parts and colours as art/models/ranger_n1.py; only the figure under it changes (rules A1-A9).
+The same parts and colours as art/models/ranger_a1.py; only the figure under it changes (rules A1-A9).
 """
 from __future__ import annotations
 
 import ranger_f as G
-import ranger_n1 as A
+import ranger_a1 as A
 
 A.V = G                       # the addon now dresses this figure
-from ranger_n1 import *  # noqa: E402,F401,F403
+from ranger_a1 import *  # noqa: E402,F401,F403
 
-NAME = "ranger_f_n1"
+NAME = "ranger_f_a1"
 BASE = "ranger_f"
 PALETTE = G.PALETTE                     # the same colours as the figure under it, or the overlay repaints the hair
 # literal values: check_creature.py reads these lines without importing the model

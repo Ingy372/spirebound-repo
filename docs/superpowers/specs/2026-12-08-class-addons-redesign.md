@@ -23,7 +23,8 @@ like the veteran version of the same class, and another player should want it on
 
 - **Addon 1 is worn on the body:** a cloak, mantle, pauldrons, a stole. It changes the outline from every side.
 - **Addon 2 is the crown of the look:** a grand headpiece, or a great item carried on the back.
-- No pets, no floating objects, no props, nothing comic. If a piece would not make a Tibia veteran say "where do I
+- No pets, no floating objects, no props, nothing comic. (One exception, Jay, 2026-12-08: "the cloak on the mystic and
+  the owl": the Mystic keeps her Owl Companion as addon 2.) If a piece would not make a Tibia veteran say "where do I
   get that", it is not an addon.
 - Each piece uses the class's colours plus one richer material the base does not have (gold work, fur, embroidery,
   feathers, a gem), so it reads as earned.

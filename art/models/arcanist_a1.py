@@ -1,4 +1,4 @@
-"""Arcanist addon 1, redesigned (DRAFT, not approved): the Magister's Mantle, an overlay on the approved Arcanist.
+"""Arcanist addon 1, approved by Jay 2026-12-08: the Magister's Mantle, an overlay on the approved Arcanist.
 
 Jay, 2026-12-08: the old addons "looks kinda dumb or silly. it should be a nice a style upgrade that people chase
 after or are excited about." Brief: docs/superpowers/specs/2026-12-08-class-addons-redesign.md; rules A10 to A13 in
@@ -22,7 +22,7 @@ import humanoid as H
 import arcanist as V
 from arcanist import WALK_FRAMES, PALETTE, REFERENCE, PROJECTION, CANVAS_OFFSET, SPEC, assign_depth_parts  # noqa: F401
 
-NAME = "arcanist_n1"
+NAME = "arcanist_a1"
 BASE = "arcanist"
 # literal values: check_creature.py reads these lines without importing the model
 SIGNATURE = ["vestment", "gilt"]              # the addon itself must show

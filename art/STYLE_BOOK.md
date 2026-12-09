@@ -7,7 +7,7 @@ an approved piece can be placed on another figure with `python art/workbench/ben
 Only what Jay approved goes here; the pipeline never invents and stamps a piece by itself. When a lesson becomes
 automatic (moved into the model, the pixel cleanup or the lint), its entry says where it went.
 
-Entries: `vanguard_head` (2026-12-07), the Vanguard's head built the way Tibia builds a face, and `class_heads` (2026-12-08), the same face on every other class look. `vanguard_addons` (2026-12-08) is the first approved pair of the redesigned class addons. They are at the end of this file, the first with the exact pattern; rules H1 to H10 above it are now approved rules. The older sections in between (F, G) are kept as history: where they disagree with H1 to H10 or the approved pattern, the pattern wins.
+Entries: `vanguard_head` (2026-12-07), the Vanguard's head built the way Tibia builds a face, and `class_heads` (2026-12-08), the same face on every other class look. `vanguard_addons` (2026-12-08) is the first approved pair of the redesigned class addons; `class_addons_body` (2026-12-08) is addon 1 of the other three classes, and the Mystic's owl kept as her addon 2. They are at the end of this file, the first with the exact pattern; rules H1 to H10 above it are now approved rules. The older sections in between (F, G) are kept as history: where they disagree with H1 to H10 or the approved pattern, the pattern wins.
 
 ## Pending Jay's choice (draft rules, not yet approved)
 
@@ -313,3 +313,34 @@ What made the pair work:
   behind.
 - V5. **Known limits Jay accepted with the pair:** the cape stops at the calves (the canvas cuts anything longer), the
   pauldron bosses are plain gold at game size, and the west helm is the east one mirrored.
+
+## class_addons_body (2026-12-08: ranger, ranger_f, arcanist, arcanist_m, mystic, mystic_m)
+
+- Kind: lesson (the pieces themselves belong to their classes)
+- Rule: Jay judges each piece on its own. The body pieces passed; every new headpiece that was stacked on the head
+  was turned down (rule A14 in `art/OUTFIT_RULES.md`), and a piece Jay likes stays even where the brief ruled its
+  kind out.
+- Jay (2026-12-08, piece by piece): "i like the gold trim and cloak on the ranger but nothing else, i like the cloak
+  on the arcanist but nothing else, and the cloak on the mystic and the owl."
+- Jay (2026-12-08, on the headpieces): "the hat addon for the ranger is to much headwear. it looks weird. also the
+  crown and head piece for the mystic look kinda weird, im not a fan of them."
+- Pictures: `art/stylebook/class_addons/<class>_addon1_before_after_4x.png` and `_1x.png` (rows: base, the withdrawn
+  addon 1, the approved addon 1; both looks, facing south, east, north, west)
+- Where it lives: `art/models/<look>_a1.py` for the six looks, cut against the base's raw render with the head kept
+  (`keep_head` in `art/addons/addons.json`); `art/pipeline/addon_overlay.py` builds the overlays.
+
+What Jay approved:
+
+- B1. **The Greenwarden's Cloak (Ranger, addon 1):** a long pine cloak in nine hanging folds with a leaf-point hem and
+  a gilt tip on every point, a pine shoulder cape with a gilt edge and a gilt leaf drop at each scallop, a large gilt
+  leaf clasp at the throat, and gilt bands on the quiver. The gold trim is what he named first.
+- B2. **The Magister's Mantle (Arcanist, addon 1):** a wine-black yoke over the shoulders with low gilt-tipped
+  shoulder points and gilt edges, a gold chain with an ember pendant on the chest, and a two-tailed train behind with
+  a pale sigil.
+- B3. **The Moonkeeper's Stole (Mystic, addon 1):** a jade collar raised over the shoulder leaves with a gilt edge and
+  pearl drops, a jade back panel with gilt bars ending in a point, and two jade bands down the front.
+- B4. **The Mystic keeps her Owl Companion as addon 2.** This is the one exception to "no pets": Jay asked for it by
+  name. Her other first-round piece (the antler crown) is gone. The owl's stored overlay is kept as it was approved in
+  November (`"frozen"` in `addons.json`): its render is older than today's walk, so it is never rebuilt from it.
+- B5. **Still open:** addon 2 for the Ranger and the Arcanist. Until Jay approves new ones the Huntsman's Horn and the
+  Floating Grimoire stay in the game.

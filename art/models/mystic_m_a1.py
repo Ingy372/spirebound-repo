@@ -1,16 +1,16 @@
-"""Men's Mystic addon 1, redesigned (DRAFT, not approved): the mystic_n1 stole on the mystic_m figure.
+"""Men's Mystic addon 1, approved by Jay 2026-12-08: the mystic_a1 stole on the mystic_m figure.
 
-The same parts and colours as art/models/mystic_n1.py; only the figure under it changes (rules A1-A9).
+The same parts and colours as art/models/mystic_a1.py; only the figure under it changes (rules A1-A9).
 """
 from __future__ import annotations
 
 import mystic_m as G
-import mystic_n1 as A
+import mystic_a1 as A
 
 A.V = G                       # the addon now dresses this figure
-from mystic_n1 import *  # noqa: E402,F401,F403
+from mystic_a1 import *  # noqa: E402,F401,F403
 
-NAME = "mystic_m_n1"
+NAME = "mystic_m_a1"
 BASE = "mystic_m"
 PALETTE = G.PALETTE                     # the same colours as the figure under it, or the overlay repaints the hair
 # literal values: check_creature.py reads these lines without importing the model

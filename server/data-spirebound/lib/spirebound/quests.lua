@@ -159,7 +159,7 @@ end
 -- it'll give us more content for quests"). Two quests per class, only for that class (vocation = base vocation id:
 -- 1 Arcanist, 2 Mystic, 3 Ranger, 4 Vanguard), each from a townsperson who fits the class. Addon 1 hunts a ground's
 -- elite (the rare lone leader), addon 2 needs addon 1 and a harder ground. The reward unlocks the addon on both the
--- man's and the woman's body of the class outfit (ClassOutfits.giveAddon). Art approved by Jay 2026-11-25/26; the Vanguard's pair replaced 2026-12-08 (Jay: "Love it.").
+-- man's and the woman's body of the class outfit (ClassOutfits.giveAddon). Art approved by Jay 2026-11-25/26; the Vanguard's pair replaced 2026-12-08 (Jay: "Love it."), and addon 1 of the other three the same day (Jay: "i like the gold trim and cloak on the ranger but nothing else, i like the cloak on the arcanist but nothing else, and the cloak on the mystic and the owl").
 -- Levels and targets are Claude's call (Jay can veto).
 for _, q in ipairs({
 	{ id = "o_van1", vocation = 4, addon = 1, addonName = "the Commander's Cape", giver = "Captain Dorrow", storage = 51201, killStorage = 51211,
@@ -172,11 +172,11 @@ for _, q in ipairs({
 		offer = "The great helm is for those who have held a line against stone itself. In the Old Quarry a Granite Warden still guards the ruins. Break it, and the plumed great helm is yours. Will you?",
 		step = "Break the Granite Warden that guards the Old Quarry (north of Hearthgate, off the Pass Road): %d of %d.",
 		thanks = "Stone gave way before you did. The Plumed Great Helm: you've earned it twice over." },
-	{ id = "o_ran1", vocation = 3, addon = 1, addonName = "the Hawk-Feather Hood", giver = "Hunter Brannoch", storage = 51203, killStorage = 51213,
+	{ id = "o_ran1", vocation = 3, addon = 1, addonName = "the Greenwarden's Cloak", giver = "Hunter Brannoch", storage = 51203, killStorage = 51213,
 		target = "Blackthorn", count = 1, minLevel = 14, exp = 6000,
-		offer = "A ranger's hood carries the feathers of a hunt worth telling. Here's one: Blackthorn, the oldest snapping thorn in Thornsnap Hollow. Cut it down and I'll stitch you a hawk-feather hood. Will you?",
+		offer = "A ranger's cloak is earned on a hunt worth telling. Here's one: Blackthorn, the oldest snapping thorn in Thornsnap Hollow. Cut it down and the Greenwarden's cloak is yours, pine wool with gilt leaves at the hem. Will you?",
 		step = "Cut down Blackthorn, the oldest thornsnap in Thornsnap Hollow (north-west of Hearthgate): %d of %d.",
-		thanks = "Blackthorn's done? Then here's your Hawk-Feather Hood. The Hall will know you by it, Ranger." },
+		thanks = "Blackthorn's done? Then here's your Greenwarden's Cloak. The Hall will know you by it, Ranger." },
 	{ id = "o_ran2", vocation = 3, addon = 2, addonName = "the Huntsman's Horn", giver = "Hunter Brannoch", storage = 51204, killStorage = 51214,
 		-- AD5 (adventure design 4.5, Q71): a hunt for a named target, not a kill count. She comes out after 15 of her
 		-- crossbowmen fall on Smugglers' Ridge (scripts/spirebound/addon_hunts.lua).
@@ -185,11 +185,11 @@ for _, q in ipairs({
 		offer = "A crossbow ace leads the bandits on Smugglers' Ridge. They call her Deadeye Sorrel, and she only shows herself once her crew starts falling. Drop fifteen of her crossbowmen, then outshoot her, and the huntsman's horn of the Hall is yours. Will you?",
 		step = "Drop 15 Bandit Crossbowmen on Smugglers' Ridge (far north-east of Hearthgate) until Deadeye Sorrel comes out, then outshoot her: %d of %d.",
 		thanks = "Deadeye Sorrel, outshot! The ridge will talk about it for a season. Take the Huntsman's Horn, and blow it proud." },
-	{ id = "o_arc1", vocation = 1, addon = 1, addonName = "the Orbiting Runestones", giver = "Vesper", storage = 51205, killStorage = 51215,
+	{ id = "o_arc1", vocation = 1, addon = 1, addonName = "the Magister's Mantle", giver = "Vesper", storage = 51205, killStorage = 51215,
 		target = "Prism Shardling", count = 1, minLevel = 17, exp = 7000,
-		offer = "The builders' stones answer to light. In the Shard Fields lives a prism shardling, grown huge on the tower's light. Shatter it and bring me its heart: I'll set its pieces circling you. Will you?",
+		offer = "The builders' stones answer to light. In the Shard Fields lives a prism shardling, grown huge on the tower's light. Shatter it and bring me its heart: I'll set it in a magister's mantle for you. Will you?",
 		step = "Shatter the Prism Shardling in the Shard Fields (south-east of Hearthgate): %d of %d.",
-		thanks = "Its heart still hums. There: the Orbiting Runestones. They will follow you now, Arcanist." },
+		thanks = "Its heart still hums. There: the Magister's Mantle, with the heart for its pendant. Wear it well, Arcanist." },
 	{ id = "o_arc2", vocation = 1, addon = 2, addonName = "the Floating Grimoire", giver = "Vesper", storage = 51206, killStorage = 51216,
 		-- AD5: the Page-Thief comes out after 15 hexers fall on the Bandit Road
 		target = "The Page-Thief", count = 1, minLevel = 22, requires = "o_arc1", exp = 12000,
@@ -197,11 +197,11 @@ for _, q in ipairs({
 		offer = "One hexer on the Bandit Road carries a stolen book of the builders. The others call her the Page-Thief, and she hides behind them until they start to fall. Bring down fifteen hexers, then take the book from her, and I'll bind it for you. Will you?",
 		step = "Bring down 15 Hedge Hexers on the Bandit Road (north-east of Hearthgate) until the Page-Thief comes out, then take the book from her: %d of %d.",
 		thanks = "Every page, and not one torn. The book is bound, and it has chosen you: the Floating Grimoire." },
-	{ id = "o_mys1", vocation = 2, addon = 1, addonName = "the Antler Crown", giver = "Fisher Corwin", storage = 51207, killStorage = 51217,
+	{ id = "o_mys1", vocation = 2, addon = 1, addonName = "the Moonkeeper's Stole", giver = "Fisher Corwin", storage = 51207, killStorage = 51217,
 		target = "Mossback Snapper", count = 1, minLevel = 14, exp = 6000,
-		offer = "The marsh folk crown a healer who frees the reeds. An old mossback snapper has choked Reedmarsh for years. Free the marsh of it and I'll weave you the antler crown. Will you?",
+		offer = "The marsh folk crown a healer who frees the reeds. An old mossback snapper has choked Reedmarsh for years. Free the marsh of it and I'll weave you the moonkeeper's stole. Will you?",
 		step = "Free Reedmarsh of the old Mossback Snapper (west of Hearthgate): %d of %d.",
-		thanks = "The reeds breathe again. Here is your Antler Crown, Mystic. The marsh folk will bow when you pass." },
+		thanks = "The reeds breathe again. Here is your Moonkeeper's Stole, Mystic. The marsh folk will bow when you pass." },
 	{ id = "o_mys2", vocation = 2, addon = 2, addonName = "the Owl Companion", giver = "Fisher Corwin", storage = 51208, killStorage = 51218,
 		-- AD5: Glasswing, the oldest shardling, stirs after 15 shardlings are calmed in the Shard Fields
 		target = "Glasswing", count = 1, minLevel = 19, requires = "o_mys1", exp = 11000,
