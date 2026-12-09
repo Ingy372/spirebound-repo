@@ -767,9 +767,27 @@ SMUGGLERS = dict(
     gate=(51 - BANDITS["gate"][0], 47), crowd_group=[("Road Bandit", 1)],
     routes=BANDITS["routes"],
     route_names={"a": "The East Firs", "b": "The West Firs", "c": "The Smugglers' Path", "d": "The Ridge Camp"},
-    levels={7: dict(_flip(BANDITS["levels"][7], 52, 48, True, False,
-                          swap={"a1": [_RB1], "a2": [_SB2], "b1": [_RB1], "b2": [_SB1], "c1": [_SB2], "d1": [_CAP1]}),
-                    name="Smugglers' Ridge"),
+    # MW4 (2026-12-08): a plan of its own instead of the Bandit Road turned round. The Smugglers' Path climbs the ridge in
+    # a switchback, the camp (their store, the captain) lies along the north-west top, the lookout watches the east
+    # woods, the West Firs pass a charcoal-burner's hut; same monsters, spawn count and quiet gate as before.
+    levels={7: dict(name="Smugglers' Ridge", box=(0, 0, 52, 48), clearings=[
+                ("hub", 26, 41, 4, "approach", None, "hub"), ("sw", 14, 39, 4, "calm", None, None), ("se", 38, 42, 4, "calm", None, None),
+                ("qa", 47, 37, 3, "calm", "a", "rest"), ("a1", 46, 27, 3, "calm", "a", [_RB1]), ("a2", 45, 15, 2, "middle", "a", [_SB2]),
+                ("qb", 5, 36, 3, "calm", "b", "rest"), ("b1", 9, 25, 3, "calm", "b", [_RB1]), ("b2", 4, 14, 2, "middle", "b", [_SB1]),
+                ("c0", 26, 35, 3, "calm", "c", "rest"), ("c1", 23, 23, 3, "middle", "c", [_SB2]), ("cs", 33, 16, 3, "deep", "c", "rest"),
+                ("dq", 41, 6, 2, "deep", "d", "rest"), ("d1", 22, 5, 3, "deep", "d", [_CAP1]), ("de", 8, 4, 2, "deep", "d", "rest"),
+                ("ca1", 43, 41, 1, "calm", "a", "crowd"), ("ca2", 48, 32, 1, "calm", "a", "crowd"), ("ca3", 44, 10, 1, "middle", "a", "crowd"),
+                ("cb1", 9, 39, 1, "calm", "b", "crowd"), ("cb2", 6, 31, 1, "calm", "b", "crowd"), ("cb3", 5, 9, 1, "middle", "b", "crowd"),
+                ("cc1", 29, 33, 1, "calm", "c", "crowd"), ("cc2", 25, 30, 1, "calm", "c", "crowd"), ("cc3", 19, 27, 1, "middle", "c", "crowd"),
+                ("cd1", 15, 4, 1, "deep", "d", "crowd"), ("cd2", 32, 6, 1, "deep", "d", "crowd"), ("cd3", 23, 9, 1, "deep", "d", "crowd"),
+            ], paths=[("hub", "sw", 4), ("sw", "qb", 3), ("qb", "b1", 3), ("b1", "b2", 3), ("b2", "de", 3), ("de", "d1", 3),
+                      ("d1", "dq", 3), ("dq", "a2", 3), ("a2", "a1", 3), ("a1", "qa", 3), ("qa", "se", 3), ("se", "hub", 4),
+                      ("hub", "c0", 4), ("c0", "c1", 3), ("c1", "cs", 3), ("cs", "d1", 3)],
+                # ruins: the lookout (east), the charcoal-burner's hut (west), the smugglers' store on the top, a cairn
+                # shelter half-way up the path
+                ruins=[(42, 12, 7, 7, [(45, 12), (45, 18), (42, 15)]), (6, 22, 7, 7, [(9, 22), (9, 28), (12, 25)]),
+                       (16, 2, 12, 6, [(16, 4), (27, 4), (22, 7)]), (31, 14, 5, 5, [(33, 14), (33, 18), (31, 16)])],
+                ruin_props=[2519, 2523, 116, 117]),
             # 10.4 pass 3 (2026-11-27 night): a party cave for 3-4 (the surface can't hold more inside its danger limits)
             8: dict(_flip(BANDITS["levels"][8], 52, 48, True, False), name="The Ridge Tunnels", box=(4, 4, 46, 42))},
     links=[("stairs", 51 - 25, 33, 8)],
@@ -865,7 +883,7 @@ WIDEN = {
     "QUARRY": (1, 52 / 39, [("a1", "qa", "calm", [_A1]), ("qb", "b1", "calm", [_QS1]),
                             ("d1", "se", "deep", [_A1])],
                {"qa": "middle", "qb": "middle", "f_d1_se": (55, 32)}),
-    "SMUGGLERS": (69 / 51, 1, [("sw", "qa", "calm", [_RB1]), ("qb", "se", "calm", [_RB1]),
+    "SMUGGLERS": (69 / 51, 1, [("qa", "se", "calm", [_RB1]), ("sw", "qb", "calm", [_RB1]),
                                ("dq", "d1", "deep", [_RB1])], {}),
     "BASTION": (69 / 51, 1, [("s0", "b2", "deep", [_RS1]), ("n0", "a1", "calm", [_RA1]),
                              ("e2", "e3", "deep", [_RA1])], {"f_e2_e3": (62, 28), "f_s0_b2": (21, 4), "e1": (59, 12, "deep"), "kc1": (56, 5),

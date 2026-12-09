@@ -1,0 +1,16 @@
+{
+  "id": "smugglers-ridge-gets-a-layout-of-its-own-was-the",
+  "title": "Smugglers' Ridge gets a layout of its own (was the Bandit Road mirrored)",
+  "kind": "map",
+  "date": "2026-12-08",
+  "status": "fyi",
+  "ask": "",
+  "recommend": "",
+  "old": [
+    ".local/map_review_2026-12-06/mw4/smugglers_before.png"
+  ],
+  "new": [
+    ".local/map_review_2026-12-06/mw4/smugglers_after.png"
+  ],
+  "pictures": []
+}

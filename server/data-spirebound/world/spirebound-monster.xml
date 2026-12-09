@@ -1950,58 +1950,58 @@
 		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1376" centery="1034" centerz="7" radius="2">
+	<monster centerx="1374" centery="1035" centerz="7" radius="2">
 		<monster name="Road Bandit" x="0" y="0" z="7" spawntime="28" />
 	</monster>
-	<monster centerx="1374" centery="1023" centerz="7" radius="2">
+	<monster centerx="1373" centery="1023" centerz="7" radius="2">
 		<monster name="Bandit Crossbowman" x="0" y="0" z="7" spawntime="28" />
 		<monster name="Hedge Hexer" x="-1" y="0" z="7" spawntime="28" />
 	</monster>
-	<monster centerx="1377" centery="1023" centerz="7" radius="2">
+	<monster centerx="1376" centery="1023" centerz="7" radius="2">
 		<monster name="Bandit Crossbowman" x="0" y="0" z="7" spawntime="28" />
 		<monster name="Hedge Hexer" x="-1" y="0" z="7" spawntime="28" />
 	</monster>
-	<monster centerx="1317" centery="1034" centerz="7" radius="2">
+	<monster centerx="1324" centery="1033" centerz="7" radius="2">
 		<monster name="Road Bandit" x="0" y="0" z="7" spawntime="28" />
 	</monster>
-	<monster centerx="1317" centery="1023" centerz="7" radius="2">
+	<monster centerx="1317" centery="1022" centerz="7" radius="2">
 		<monster name="Road Bandit" x="0" y="0" z="7" spawntime="28" />
 		<monster name="Bandit Crossbowman" x="-1" y="0" z="7" spawntime="28" />
 	</monster>
-	<monster centerx="1314" centery="1023" centerz="7" radius="2">
+	<monster centerx="1317" centery="1022" centerz="7" radius="2">
 		<monster name="Road Bandit" x="0" y="0" z="7" spawntime="28" />
-		<monster name="Bandit Crossbowman" x="0" y="-1" z="7" spawntime="28" />
+		<monster name="Bandit Crossbowman" x="-1" y="0" z="7" spawntime="28" />
 	</monster>
-	<monster centerx="1347" centery="1035" centerz="7" radius="2">
+	<monster centerx="1343" centery="1031" centerz="7" radius="2">
 		<monster name="Bandit Crossbowman" x="0" y="0" z="7" spawntime="28" />
 		<monster name="Hedge Hexer" x="-1" y="0" z="7" spawntime="28" />
 	</monster>
-	<monster centerx="1350" centery="1035" centerz="7" radius="2">
+	<monster centerx="1340" centery="1031" centerz="7" radius="2">
 		<monster name="Bandit Crossbowman" x="0" y="0" z="7" spawntime="28" />
-		<monster name="Hedge Hexer" x="-1" y="0" z="7" spawntime="28" />
+		<monster name="Hedge Hexer" x="0" y="-1" z="7" spawntime="28" />
 	</monster>
-	<monster centerx="1346" centery="1011" centerz="7" radius="2">
+	<monster centerx="1342" centery="1013" centerz="7" radius="2">
 		<monster name="Bandit Captain" x="0" y="0" z="7" spawntime="450" />
 	</monster>
-	<monster centerx="1343" centery="1011" centerz="7" radius="2">
+	<monster centerx="1339" centery="1013" centerz="7" radius="2">
 		<monster name="Bandit Captain" x="0" y="0" z="7" spawntime="450" />
 	</monster>
-	<monster centerx="1346" centery="1014" centerz="7" radius="2">
+	<monster centerx="1342" centery="1016" centerz="7" radius="2">
 		<monster name="Bandit Captain" x="0" y="0" z="7" spawntime="450" />
 	</monster>
-	<monster centerx="1367" centery="1046" centerz="7" radius="2">
+	<monster centerx="1325" centery="1045" centerz="7" radius="2">
 		<monster name="Road Bandit" x="0" y="0" z="7" spawntime="28" />
 	</monster>
-	<monster centerx="1354" centery="1011" centerz="7" radius="2">
+	<monster centerx="1354" centery="1013" centerz="7" radius="2">
 		<monster name="Road Bandit" x="0" y="0" z="7" spawntime="28" />
 	</monster>
-	<monster centerx="1357" centery="1011" centerz="7" radius="2">
+	<monster centerx="1357" centery="1013" centerz="7" radius="2">
 		<monster name="Road Bandit" x="0" y="0" z="7" spawntime="28" />
 	</monster>
-	<monster centerx="1354" centery="1014" centerz="7" radius="2">
+	<monster centerx="1354" centery="1013" centerz="7" radius="2">
 		<monster name="Road Bandit" x="0" y="0" z="7" spawntime="28" />
 	</monster>
-	<monster centerx="1325" centery="1046" centerz="7" radius="2">
+	<monster centerx="1369" centery="1047" centerz="7" radius="2">
 		<monster name="Road Bandit" x="0" y="0" z="7" spawntime="28" />
 	</monster>
 	<monster centerx="1369" centery="1017" centerz="8" radius="2">
@@ -2070,7 +2070,7 @@
 		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1369" centery="1048" centerz="8" radius="2">
+	<monster centerx="1363" centery="1048" centerz="8" radius="2">
 		<monster name="Road Bandit" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
@@ -2703,7 +2703,7 @@
 	<monster centerx="1154" centery="1312" centerz="7" radius="3">
 		<monster name="Acorn Squirrel" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="1272" centery="1072" centerz="7" radius="3">
+	<monster centerx="1280" centery="1072" centerz="7" radius="3">
 		<monster name="Meadow Hare" x="0" y="0" z="7" spawntime="45" />
 	</monster>
 	<monster centerx="1008" centery="1122" centerz="7" radius="3">
@@ -2748,17 +2748,17 @@
 	<monster centerx="1102" centery="1260" centerz="7" radius="3">
 		<monster name="Dapple Fawn" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="1354" centery="1080" centerz="7" radius="3">
+	<monster centerx="1318" centery="1080" centerz="7" radius="3">
 		<monster name="Thistle Hen" x="0" y="0" z="7" spawntime="45" />
 		<monster name="Thistle Hen" x="1" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="1318" centery="1080" centerz="7" radius="3">
+	<monster centerx="1354" centery="1080" centerz="7" radius="3">
 		<monster name="Acorn Squirrel" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="1282" centery="1040" centerz="7" radius="3">
+	<monster centerx="1284" centery="1034" centerz="7" radius="3">
 		<monster name="Meadow Hare" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="1282" centery="1008" centerz="7" radius="3">
+	<monster centerx="1246" centery="1062" centerz="7" radius="3">
 		<monster name="Dapple Fawn" x="0" y="0" z="7" spawntime="45" />
 	</monster>
 	<monster centerx="1008" centery="1184" centerz="7" radius="3">
@@ -2797,14 +2797,14 @@
 		<monster name="Meadow Hare" x="0" y="0" z="7" spawntime="45" />
 		<monster name="Meadow Hare" x="1" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="1240" centery="1058" centerz="7" radius="3">
+	<monster centerx="1312" centery="1362" centerz="7" radius="3">
 		<monster name="Dapple Fawn" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="1312" centery="1362" centerz="7" radius="3">
+	<monster centerx="1136" centery="1106" centerz="7" radius="3">
 		<monster name="Thistle Hen" x="0" y="0" z="7" spawntime="45" />
 		<monster name="Thistle Hen" x="1" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="1136" centery="1106" centerz="7" radius="3">
+	<monster centerx="1126" centery="1330" centerz="7" radius="3">
 		<monster name="Acorn Squirrel" x="0" y="0" z="7" spawntime="45" />
 	</monster>
 	<monster centerx="2086" centery="1276" centerz="7" radius="2">
