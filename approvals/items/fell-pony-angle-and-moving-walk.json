@@ -1,0 +1,16 @@
+{
+  "id": "fell-pony-angle-and-moving-walk",
+  "title": "Fell Pony: taller legs, a walk where everything moves, and a choice about the flank",
+  "kind": "art",
+  "date": "2026-12-08",
+  "status": "open",
+  "ask": "1) Does the walk read right now? 2) Flank: left (as you accepted it) or right (less light on the top of the back, so it reads less as seen from above)?",
+  "recommend": "Walk: closer; two frames where the far legs bunch under the belly still want work. Flank: the right one. The measuring found the wide light band along the back is the main thing that makes ours look seen from higher than Tibia's horse.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/hl10/walk_move/fell_pony_walk_E_5x.gif",
+    ".local/review/hl10/angle/flank_mockup_now_and_retoned_8x.png",
+    ".local/review/hl10/walk_move/sheet_4x_ours_then_435.png"
+  ]
+}
