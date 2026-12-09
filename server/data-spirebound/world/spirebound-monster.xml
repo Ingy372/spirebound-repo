@@ -7257,7 +7257,7 @@
 		<monster name="Highland Roe" x="0" y="-1" z="7" spawntime="75" />
 		<monster name="Highland Roe" x="0" y="1" z="7" spawntime="75" />
 	</monster>
-	<monster centerx="2124" centery="1200" centerz="7" radius="4">
+	<monster centerx="2100" centery="1196" centerz="7" radius="4">
 		<monster name="Fell Wether" x="0" y="0" z="7" spawntime="75" />
 		<monster name="Fell Wether" x="-1" y="0" z="7" spawntime="75" />
 		<monster name="Fell Wether" x="0" y="-1" z="7" spawntime="75" />
@@ -7276,7 +7276,7 @@
 		<monster name="Fell Wether" x="0" y="1" z="7" spawntime="75" />
 		<monster name="Fell Wether" x="1" y="0" z="7" spawntime="75" />
 	</monster>
-	<monster centerx="2072" centery="1200" centerz="7" radius="4">
+	<monster centerx="2234" centery="1160" centerz="7" radius="4">
 		<monster name="Heath Grouse" x="0" y="0" z="7" spawntime="75" />
 		<monster name="Heath Grouse" x="-1" y="0" z="7" spawntime="75" />
 		<monster name="Heath Grouse" x="0" y="-1" z="7" spawntime="75" />

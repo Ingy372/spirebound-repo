@@ -1186,6 +1186,8 @@ def build(ctx):
     _chimefoot(T, rng)
     _barn_lane(T, rng)
     _herders_row(T, rng, grades)
+    import highrest_lanes                                 # HL14: Highrest's outskirts, gold houses on new lanes
+    highrest_lanes.build(T)
     ctx["house_keep"] = T.keep
     return T.zones
 

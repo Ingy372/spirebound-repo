@@ -1,0 +1,18 @@
+{
+  "id": "highrest-s-outskirts-25-gold-houses-on-two-new-l",
+  "title": "Highrest's outskirts: 25 gold houses on two new lanes and the Pass Road (HL14)",
+  "kind": "map",
+  "date": "2026-12-09",
+  "status": "fyi",
+  "ask": "North of the town wall on the Shelf: Wether Lane (8 houses), Ridgeview Lane (10) and seven bigger houses along the Pass Road. With Highrest's own six that makes 31 gold homes, so the seven paid homes are about one in five. Bought with !buyhouse at the door, at Floor 2's price.",
+  "recommend": "",
+  "old": [
+    ".local/review/hl14/before_same.png"
+  ],
+  "new": [
+    ".local/review/hl14/after_north.png"
+  ],
+  "pictures": [
+    ".local/review/hl14/after_north_roofs.png"
+  ]
+}

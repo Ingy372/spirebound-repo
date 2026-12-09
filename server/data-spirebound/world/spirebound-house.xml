@@ -74,6 +74,31 @@
 	<house name="Fleecegate Mansion" houseid="226" entryx="2210" entryy="1220" entryz="7" rent="58500" townid="3" size="167" clientid="226" guildhall="false" beds="2" />
 	<house name="Ramsfold Mansion" houseid="227" entryx="2209" entryy="1231" entryz="7" rent="97000" townid="3" size="204" clientid="227" guildhall="false" beds="2" />
 	<house name="Hornwater Manor" houseid="229" entryx="2035" entryy="1130" entryz="7" rent="0" townid="3" size="1305" clientid="229" guildhall="false" beds="2" />
+	<house name="Wether Lane 1" houseid="230" entryx="2122" entryy="1193" entryz="7" rent="2250" townid="3" size="19" clientid="230" guildhall="false" beds="2" />
+	<house name="Wether Lane 2" houseid="231" entryx="2129" entryy="1193" entryz="7" rent="3000" townid="3" size="25" clientid="231" guildhall="false" beds="2" />
+	<house name="Wether Lane 3" houseid="232" entryx="2135" entryy="1193" entryz="7" rent="2250" townid="3" size="37" clientid="232" guildhall="false" beds="2" />
+	<house name="Wether Lane 4" houseid="233" entryx="2142" entryy="1193" entryz="7" rent="3000" townid="3" size="25" clientid="233" guildhall="false" beds="2" />
+	<house name="Wether Lane 5" houseid="234" entryx="2123" entryy="1198" entryz="7" rent="2500" townid="3" size="21" clientid="234" guildhall="false" beds="2" />
+	<house name="Wether Lane 6" houseid="235" entryx="2129" entryy="1198" entryz="7" rent="1450" townid="3" size="16" clientid="235" guildhall="false" beds="2" />
+	<house name="Wether Lane 7" houseid="236" entryx="2135" entryy="1198" entryz="7" rent="1600" townid="3" size="16" clientid="236" guildhall="false" beds="2" />
+	<house name="Wether Lane 8" houseid="237" entryx="2142" entryy="1198" entryz="7" rent="2500" townid="3" size="41" clientid="237" guildhall="false" beds="2" />
+	<house name="Ridgeview Lane 1" houseid="238" entryx="2155" entryy="1200" entryz="7" rent="1150" townid="3" size="25" clientid="238" guildhall="false" beds="2" />
+	<house name="Ridgeview Lane 2" houseid="239" entryx="2161" entryy="1200" entryz="7" rent="1150" townid="3" size="13" clientid="239" guildhall="false" beds="2" />
+	<house name="Ridgeview Lane 3" houseid="240" entryx="2168" entryy="1200" entryz="7" rent="1550" townid="3" size="17" clientid="240" guildhall="false" beds="2" />
+	<house name="Ridgeview Lane 4" houseid="241" entryx="2174" entryy="1200" entryz="7" rent="1300" townid="3" size="13" clientid="241" guildhall="false" beds="2" />
+	<house name="Ridgeview Lane 5" houseid="242" entryx="2180" entryy="1200" entryz="7" rent="1150" townid="3" size="13" clientid="242" guildhall="false" beds="2" />
+	<house name="Ridgeview Lane 6" houseid="243" entryx="2156" entryy="1203" entryz="7" rent="1150" townid="3" size="13" clientid="243" guildhall="false" beds="2" />
+	<house name="Ridgeview Lane 7" houseid="244" entryx="2162" entryy="1203" entryz="7" rent="900" townid="3" size="10" clientid="244" guildhall="false" beds="2" />
+	<house name="Ridgeview Lane 8" houseid="245" entryx="2168" entryy="1203" entryz="7" rent="900" townid="3" size="10" clientid="245" guildhall="false" beds="2" />
+	<house name="Ridgeview Lane 9" houseid="246" entryx="2174" entryy="1203" entryz="7" rent="950" townid="3" size="19" clientid="246" guildhall="false" beds="2" />
+	<house name="Ridgeview Lane 10" houseid="247" entryx="2180" entryy="1203" entryz="7" rent="900" townid="3" size="10" clientid="247" guildhall="false" beds="2" />
+	<house name="Pass Road 1" houseid="248" entryx="2152" entryy="1188" entryz="7" rent="3750" townid="3" size="61" clientid="248" guildhall="false" beds="2" />
+	<house name="Pass Road 2" houseid="249" entryx="2152" entryy="1180" entryz="7" rent="3750" townid="3" size="31" clientid="249" guildhall="false" beds="2" />
+	<house name="Pass Road 3" houseid="250" entryx="2152" entryy="1159" entryz="7" rent="3000" townid="3" size="25" clientid="250" guildhall="false" beds="2" />
+	<house name="Pass Road 4" houseid="251" entryx="2152" entryy="1151" entryz="7" rent="3750" townid="3" size="61" clientid="251" guildhall="false" beds="2" />
+	<house name="Pass Road 5" houseid="252" entryx="2146" entryy="1178" entryz="7" rent="3100" townid="3" size="51" clientid="252" guildhall="false" beds="2" />
+	<house name="Pass Road 6" houseid="253" entryx="2146" entryy="1171" entryz="7" rent="2500" townid="3" size="21" clientid="253" guildhall="false" beds="2" />
+	<house name="Pass Road 7" houseid="254" entryx="2146" entryy="1148" entryz="7" rent="3450" townid="3" size="51" clientid="254" guildhall="false" beds="2" />
 	<house name="Rootwell House 1" houseid="300" entryx="2517" entryy="1253" entryz="7" rent="6000" townid="4" size="43" clientid="300" guildhall="false" beds="2" />
 	<house name="Rootwell House 2" houseid="301" entryx="2541" entryy="1253" entryz="7" rent="6500" townid="4" size="43" clientid="301" guildhall="false" beds="2" />
 	<house name="Rootwell House 3" houseid="302" entryx="2565" entryy="1253" entryz="7" rent="7000" townid="4" size="43" clientid="302" guildhall="false" beds="2" />
