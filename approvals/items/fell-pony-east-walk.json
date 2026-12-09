@@ -3,7 +3,7 @@
   "title": "Fell Pony: the east walk, legs drawn in all eight frames",
   "kind": "art",
   "date": "2026-12-08",
-  "status": "open",
+  "status": "answered",
   "ask": "Does the walk read right? If yes, the other three views are drawn the same way.",
   "recommend": "A good base, not finished: legs are whole and bend the right way in every frame, stride 8 px. Still doubtful: the lifted far hoof under the belly in two frames, and the walk is calmer than Tibia's horse (little body movement).",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/hl10/walk_fable/fell_pony_walk_E_4x.gif",
     ".local/review/hl10/walk_fable/fell_pony_walk_E_grass_2x.gif",
     ".local/review/hl10/walk_fable/sheet_3x.png"
-  ]
+  ],
+  "answer": {
+    "words": "the horse looks nice but i think the angle on it might still be wrong? it looks higher from tibias horse image. examining the walk, everything moves on the horse in tibias image. the ears move, snout moves, head bobs as it walks, tail sways.",
+    "date": "2026-12-08"
+  }
 }
