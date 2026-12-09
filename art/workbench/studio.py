@@ -527,6 +527,10 @@ def _done(pr, view, frame, note):
 def cmd_new(a):
     views = a.views.split(",")
     pr = new_project(a.name, a.size, views, not a.no_diagonal)
+    if a.from_puppet:
+        rep = import_puppet(pr, a.from_puppet)
+        for v, diffs in rep.items():
+            print(f"facing {v}: {len(diffs)} frames from the puppet; px differing from its own render per frame: {diffs}")
     if a.from_:
         groups = None
         if a.parts:
@@ -806,6 +810,240 @@ def cmd_view(a):
     print(f"wrote {p}")
 
 
+# ================================================================ animating (part 3)
+def _view_arg(pr, a):
+    return a.view or pr.data["views"][0]
+
+
+def cmd_frame(a):
+    pr = _pr(a)
+    view = _view_arg(pr, a)
+    frs = pr.frames(view)
+    pr.snapshot(f"frame {a.action}")
+    if a.action == "add":
+        src = frs[a.copy if a.copy is not None else len(frs) - 1]
+        frs.append({"name": a.label or f"walk{len(frs)}", "ms": a.ms or src.get("ms", 0),
+                    "pose": json.loads(json.dumps(src["pose"]))})
+        a.frame = len(frs) - 1
+        note = f"added frame {a.frame} (pose copied from {a.copy if a.copy is not None else len(frs) - 2})"
+    elif a.action == "copy":
+        frs[a.frame]["pose"] = json.loads(json.dumps(frs[a.copy]["pose"]))
+        note = f"frame {a.frame} takes frame {a.copy}'s pose"
+    elif a.action == "time":
+        frs[a.frame]["ms"] = int(a.ms)
+        note = f"frame {a.frame}: {a.ms} ms"
+    elif a.action == "pose":
+        p = frs[a.frame]["pose"].setdefault(a.layer, {})
+        for k in ("dx", "dy", "turn"):
+            v = getattr(a, k)
+            if v is not None:
+                p[k] = float(v) if k == "turn" else int(v)
+        if a.hide:
+            p["hide"] = True
+        if a.show:
+            p.pop("hide", None)
+        note = f"frame {a.frame} {a.layer}: " + ", ".join(f"{k} {p[k]}" for k in ("dx", "dy", "turn") if k in p)
+    elif a.action == "swap":
+        # bake the layer as this frame poses it into its own drawing for the frame, ready to be cleaned by hand
+        posed = compose(pr, view, a.frame, only=[a.layer])
+        key = f"{a.frame}"
+        p = frs[a.frame]["pose"].setdefault(a.layer, {})
+        p.update({"dx": 0, "dy": 0, "turn": 0, "swap": key})
+        pth = pr.dir / "swaps" / view / f"{a.layer}@{key}.png"
+        pth.parent.mkdir(parents=True, exist_ok=True)
+        Image.fromarray(posed).save(pth)
+        note = (f"frame {a.frame} {a.layer}: now its own drawing (swaps/{view}/{a.layer}@{key}.png), baked from its pose; "
+                f"draw on it with --frame {a.frame}")
+    elif a.action == "unswap":
+        frs[a.frame]["pose"].get(a.layer, {}).pop("swap", None)
+        note = f"frame {a.frame} {a.layer}: back to the shared drawing"
+    elif a.action == "delete":
+        frs.pop(a.frame)
+        a.frame = 0
+        note = "frame deleted"
+    pr.save()
+    _done(pr, view, a.frame, note)
+
+
+def seed_walk(pr, ref_spec, view, frames=None, ms=None):
+    """Walk frames seeded from a Tibia look's walk: how many frames, and how far the head, mane, back and tail of the
+    look rise and fall in each (the motion check's tracks). Only those offsets are taken, never a pixel. Legs: when the
+    project has layers tagged near_fore, far_fore, near_hind, far_hind, each gets the look's leg angle per frame (the
+    construction study's leg tracer); otherwise the angles are printed for posing by hand."""
+    look = cs.load_look(ref_spec)
+    ms_ = cs.motion_study(look, view)
+    n = frames or look.n_walk
+    tr = ms_["track"]
+    stand = pr.frames(view)[0]
+    bodyish = {"head": "head", "mane": "mane", "tail": "tail", "body": "back line", "neck": "mane"}
+    out = [pr.frames(view)[0]]
+    legs_note = []
+    leg_layers = {l["tag"]: l["name"] for l in pr.data["layers"] if l.get("tag") in
+                  ("near_fore", "far_fore", "near_hind", "far_hind")}
+    traced = [cs.trace_legs(f, view)[0] for f in look.frames[view][1:n + 1]] if view in "EW" else []
+    for i in range(n):
+        pose = json.loads(json.dumps(stand["pose"]))
+        for l in pr.data["layers"]:
+            key = bodyish.get(l["tag"]) or bodyish.get(l["name"])
+            if key and key in tr:
+                t = tr[key]
+                pose.setdefault(l["name"], {})["dy"] = int(round(t["dy"][i % len(t["dy"])]))
+        if traced:
+            row = []
+            for leg in traced[i % len(traced)]:
+                role = leg.get("role", "")
+                tag = role.replace(" ", "_")
+                if leg["segments"]:
+                    ang = leg["segments"][0]["angle"]
+                    row.append(f"{role} {ang:+.0f}")
+                    if tag in leg_layers:
+                        pose.setdefault(leg_layers[tag], {})["turn"] = float(-ang if view == "E" else ang)
+            legs_note.append(f"frame {i + 1}: " + (", ".join(row) or "no leg traced"))
+        out.append({"name": f"walk{i + 1}", "ms": ms or 120, "pose": pose})
+    pr.data["frames"][view] = out
+    return legs_note
+
+
+def cmd_seed(a):
+    pr = _pr(a)
+    view = _view_arg(pr, a)
+    pr.snapshot(f"seed walk from {a.ref}")
+    notes = seed_walk(pr, a.ref, view, a.frames, a.ms)
+    pr.save()
+    print(f"seeded {len(pr.frames(view)) - 1} walk frames facing {view} from {a.ref}'s bob (offsets only, no pixels)")
+    if notes:
+        print("the look's upper-leg angles per frame (degrees from straight down, plus = toward the way it faces):")
+        for nt in notes:
+            print("  " + nt)
+    _done(pr, view, 1, "seeded walk, frame 1")
+
+
+# ================================================================ out to the pipeline
+def export(pr, to, force=False):
+    """Frames to art/output/<to>/frames/<D>_<i>.png in every direction (S and N by the diagonal turn), meta.json,
+    a sheet and walk loops: the form the installers and the checks already read."""
+    out = ROOT / "art" / "output" / to
+    meta_p = out / "meta.json"
+    if meta_p.exists() and not force:
+        m = json.loads(meta_p.read_text(encoding="utf-8"))
+        if m.get("studio") != pr.name:
+            raise SystemExit(f"refused: {out} was not written by studio project {pr.name} (pass --force only if it "
+                             f"is yours to overwrite)")
+    (out / "frames").mkdir(parents=True, exist_ok=True)
+    n = max(len(pr.frames(v)) for v in pr.data["views"])
+    dirs = "NESW" if pr.data.get("diagonal") or set(pr.data["views"]) >= set("NESW") else "".join(pr.data["views"])
+    for f in (out / "frames").glob("*.png"):
+        f.unlink()
+    for d in dirs:
+        src = d if d in pr.data["views"] else ("E" if d == "S" else "W")
+        for i in range(len(pr.frames(src))):
+            Image.fromarray(full_view(pr, d, i)).save(out / "frames" / f"{d}_{i}.png")
+    meta = {"name": to, "studio": pr.name, "walk_frames": n - 1, "order": list("NESW"),
+            "diagonal_views": bool(pr.data.get("diagonal")), "shift": [0, 0], "auto_place": None,
+            "ms": {v: [f.get("ms", 0) for f in pr.frames(v)] for v in pr.data["views"]}}
+    meta_p.write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
+    cell = pr.size
+    sheet = Image.new("RGBA", (n * cell, 4 * cell), (0, 0, 0, 0))
+    for r, d in enumerate("NESW"):
+        p_ = out / "frames" / f"{d}_0.png"
+        if not p_.exists():
+            continue
+        for i in range(n):
+            q = out / "frames" / f"{d}_{i}.png"
+            if q.exists():
+                sheet.paste(Image.open(q), (i * cell, r * cell))
+    sheet.save(out / f"{to}_sheet.png")
+    for d in "NESW":
+        fr = sorted((out / "frames").glob(f"{d}_*.png"), key=lambda q: int(q.stem.split("_")[1]))[1:]
+        if len(fr) > 1:
+            ims = [picture(np.array(Image.open(q)), 1, False) for q in fr]
+            ims[0].save(out / f"walk_{d}.gif", save_all=True, append_images=ims[1:], duration=120, loop=0)
+    return out
+
+
+def cmd_export(a):
+    pr = _pr(a)
+    out = export(pr, a.to or pr.name + "_studio", a.force)
+    print(f"wrote {out} (frames for N E S W, meta.json, sheet, walk loops)")
+
+
+def cmd_check(a):
+    """Export to a scratch sprite and run the existing checks on it against a Tibia look."""
+    import subprocess
+    pr = _pr(a)
+    to = a.to or pr.name + "_studio"
+    export(pr, to, a.force)
+    py = sys.executable
+    runs = {"compare": [py, str(HERE / "construct.py"), "compare", f"ours:{to}", a.ref, "--top", "12"],
+            "motion": [py, str(HERE / "construct.py"), "motion", f"ours:{to}", a.ref],
+            "angle": [py, str(HERE / "construct.py"), "angle", f"ours:{to}", a.ref]}
+    if a.camera:
+        runs["camera"] = [py, str(HERE / "camera.py"), "check", f"ours:{to}", "--camera", a.camera] + \
+                         (["--body", a.body] if a.body else [])
+    for k in a.checks.split(","):
+        print(f"===== {k} =====")
+        r = subprocess.run(runs[k], capture_output=True, text=True, cwd=ROOT)
+        print((r.stdout or "")[-4000:] + (r.stderr[-1500:] if r.returncode else ""))
+
+
+# ================================================================ opening a puppet as a studio project
+def import_puppet(pr, puppet_name):
+    """Each puppet part becomes a layer (its pixels as the stand frame shows them), its pivot where the stand puts
+    it; each walk frame becomes a pose: the part's turn and how far its pivot moved. Returns per-frame differences
+    from the puppet's own render (turning an already turned part can differ by a few pixels)."""
+    from puppet import Puppet
+    pp = Puppet(puppet_name)
+    names = list(pp.parts)
+    wd0 = pp.world(0)
+    report = {}
+    for v in pr.data["views"]:
+        if v not in pp.sets:
+            continue
+        img, idm = pp.pose(0, v, ids=True)
+        for k, part in enumerate(names):
+            m = idm == k + 1
+            if not m.any():
+                continue
+            li = np.zeros_like(img)
+            li[m] = img[m]
+            if part not in pr.layer_names():
+                pr.data["layers"].append({"name": part, "tag": part, "z": float(pp.parts[part].get("z", 0)) + k / 1000,
+                                          "pivot": [int(round(wd0[part][1][0])), int(round(wd0[part][1][1]))],
+                                          "locked": False})
+            pr.save_image(v, part, li)
+        frames = [{"name": "stand", "ms": 0, "pose": {}}]
+        for i in range(1, pp.n_walk + 1):
+            wd = pp.world(i)
+            pose = {}
+            for part in names:
+                da = float(wd[part][0] - wd0[part][0])
+                dx = int(round(wd[part][1][0] - wd0[part][1][0]))
+                dy = int(round(wd[part][1][1] - wd0[part][1][1]))
+                if da or dx or dy:
+                    pose[part] = {"dx": dx, "dy": dy, "turn": round(da, 2)}
+            # exact pixels: every part as the rig draws it in this frame becomes the frame's own drawing (a swap);
+            # the rig's turn and offset are kept beside it ("rig") for re-posing by hand
+            fimg, fidm = pp.pose(i, v, ids=True)
+            for k, part in enumerate(names):
+                m = fidm == k + 1
+                if part not in pr.layer_names():
+                    continue
+                li = np.zeros_like(fimg)
+                li[m] = fimg[m]
+                rig = pose.get(part, {"dx": 0, "dy": 0, "turn": 0.0})
+                pose[part] = {"dx": 0, "dy": 0, "turn": 0, "swap": str(i), "rig": rig}
+                q = pr.dir / "swaps" / v / f"{part}@{i}.png"
+                q.parent.mkdir(parents=True, exist_ok=True)
+                Image.fromarray(li).save(q)
+            frames.append({"name": f"walk{i}", "ms": 120, "pose": pose})
+        pr.data["frames"][v] = frames
+        pr.save()
+        report[v] = [int(np.any(compose(pr, v, i) != pp.pose(i, v), axis=-1).sum()) for i in range(len(frames))]
+    pr.data["source"] = f"puppet:{puppet_name}"
+    pr.save()
+    return report
+
+
 # ================================================================ self-test (made-up sprites only)
 def selftest():
     results = []
@@ -863,6 +1101,35 @@ def selftest():
             check(np.array_equal(full_view(pr, "S", 0), compose(pr, "E", 0).transpose(1, 0, 2)),
                   "south is east turned about the diagonal")
             check((WORK / "toy" / "preview.png").exists(), "every command writes a preview")
+            run("frame", "toy", "add", "--copy", "0", "--ms", "150")
+            run("layer", "toy", "pivot", "head", "24,12")
+            run("frame", "toy", "pose", "--frame", "1", "--layer", "head", "--dy", "2", "--turn", "10")
+            pr = Project("toy")
+            moved = compose(pr, "E", 1)
+            check(not np.array_equal(moved, compose(pr, "E", 0)), "a frame poses a layer (offset and turn)")
+            run("frame", "toy", "swap", "--frame", "1", "--layer", "head")
+            pr = Project("toy")
+            check(np.array_equal(compose(pr, "E", 1), moved), "a swap bakes the posed part into its own drawing, unchanged")
+            run("px", "toy", "--layer", "head", "--frame", "1", "24,14", "#0000ff")
+            pr = Project("toy")
+            check(tuple(pr.image("E", "head", 1)[14, 24, :3]) == (0, 0, 255) and
+                  tuple(pr.image("E", "head")[14, 24, :3]) != (0, 0, 255), "drawing on a swap leaves the shared drawing alone")
+            global ROOT
+            keep_root = ROOT
+            ROOT = Path(tmp)
+            try:
+                out = export(pr, "toy_out")
+                ok = all((out / "frames" / f"{d}_0.png").exists() for d in "NESW") and                     all((out / "frames" / f"{d}_1.png").exists() for d in "ES")
+                check(ok and json.loads((out / "meta.json").read_text())["diagonal_views"], "export writes every direction")
+                try:
+                    (Path(tmp) / "art" / "output" / "other").mkdir(parents=True)
+                    (Path(tmp) / "art" / "output" / "other" / "meta.json").write_text("{}")
+                    export(pr, "other")
+                    check(False, "export refuses a folder another tool wrote")
+                except SystemExit:
+                    check(True, "export refuses a folder another tool wrote")
+            finally:
+                ROOT = keep_root
         finally:
             STUDIO, WORK = keep
     bad = results.count(False)
@@ -880,6 +1147,7 @@ def main(argv=None):
     n.add_argument("--no-diagonal", action="store_true")
     n.add_argument("--from", dest="from_")
     n.add_argument("--parts", nargs="*", help="layer=part,part ... (default: the pipeline's quadruped parts)")
+    n.add_argument("--from-puppet")
     n.set_defaults(fn=cmd_new)
     i = sub.add_parser("info")
     i.add_argument("name")
@@ -954,6 +1222,42 @@ def main(argv=None):
         q.add_argument("--hide")
         q.add_argument("--ref", default="tibia:435")
         q.set_defaults(fn=cmd_view)
+    f = sub.add_parser("frame")
+    f.add_argument("name")
+    f.add_argument("action", choices=["add", "copy", "time", "pose", "swap", "unswap", "delete"])
+    f.add_argument("--view")
+    f.add_argument("--frame", type=int, default=0)
+    f.add_argument("--copy", type=int)
+    f.add_argument("--label")
+    f.add_argument("--ms", type=int)
+    f.add_argument("--layer")
+    f.add_argument("--dx")
+    f.add_argument("--dy")
+    f.add_argument("--turn")
+    f.add_argument("--hide", action="store_true")
+    f.add_argument("--show", action="store_true")
+    f.set_defaults(fn=cmd_frame)
+    sd = sub.add_parser("seed")
+    sd.add_argument("name")
+    sd.add_argument("--ref", required=True)
+    sd.add_argument("--view")
+    sd.add_argument("--frames", type=int)
+    sd.add_argument("--ms", type=int)
+    sd.set_defaults(fn=cmd_seed)
+    ex = sub.add_parser("export")
+    ex.add_argument("name")
+    ex.add_argument("--to")
+    ex.add_argument("--force", action="store_true")
+    ex.set_defaults(fn=cmd_export)
+    ck = sub.add_parser("check")
+    ck.add_argument("name")
+    ck.add_argument("--ref", default="tibia:435")
+    ck.add_argument("--to")
+    ck.add_argument("--force", action="store_true")
+    ck.add_argument("--checks", default="compare,motion,angle")
+    ck.add_argument("--camera")
+    ck.add_argument("--body")
+    ck.set_defaults(fn=cmd_check)
     t = sub.add_parser("selftest")
     t.set_defaults(fn=lambda a: sys.exit(selftest()))
     a = p.parse_args(argv)

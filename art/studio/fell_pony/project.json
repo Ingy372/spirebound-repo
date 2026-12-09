@@ -35,7 +35,10 @@
   {
    "name": "near_legs",
    "tag": "near_legs",
-   "pivot": null,
+   "pivot": [
+    34,
+    42
+   ],
    "z": 3,
    "locked": false
   },
@@ -73,6 +76,156 @@
     "name": "stand",
     "ms": 0,
     "pose": {}
+   },
+   {
+    "name": "walk1",
+    "ms": 120,
+    "pose": {
+     "mane": {
+      "dy": 0
+     },
+     "head": {
+      "dy": 0
+     },
+     "tail": {
+      "dy": 0
+     },
+     "body": {
+      "dy": 0
+     }
+    }
+   },
+   {
+    "name": "walk2",
+    "ms": 120,
+    "pose": {
+     "mane": {
+      "dy": 1
+     },
+     "head": {
+      "dy": 2
+     },
+     "tail": {
+      "dy": 1
+     },
+     "body": {
+      "dy": 2
+     }
+    }
+   },
+   {
+    "name": "walk3",
+    "ms": 120,
+    "pose": {
+     "mane": {
+      "dy": 3
+     },
+     "head": {
+      "dy": 4
+     },
+     "tail": {
+      "dy": 2
+     },
+     "body": {
+      "dy": 2
+     },
+     "near_legs": {
+      "turn": 0,
+      "dx": 0,
+      "dy": 0,
+      "swap": "3"
+     }
+    }
+   },
+   {
+    "name": "walk4",
+    "ms": 120,
+    "pose": {
+     "mane": {
+      "dy": 1
+     },
+     "head": {
+      "dy": 3
+     },
+     "tail": {
+      "dy": 1
+     },
+     "body": {
+      "dy": 2
+     }
+    }
+   },
+   {
+    "name": "walk5",
+    "ms": 120,
+    "pose": {
+     "mane": {
+      "dy": 0
+     },
+     "head": {
+      "dy": 2
+     },
+     "tail": {
+      "dy": 0
+     },
+     "body": {
+      "dy": 1
+     }
+    }
+   },
+   {
+    "name": "walk6",
+    "ms": 120,
+    "pose": {
+     "mane": {
+      "dy": 1
+     },
+     "head": {
+      "dy": 3
+     },
+     "tail": {
+      "dy": 1
+     },
+     "body": {
+      "dy": 2
+     }
+    }
+   },
+   {
+    "name": "walk7",
+    "ms": 120,
+    "pose": {
+     "mane": {
+      "dy": 3
+     },
+     "head": {
+      "dy": 3
+     },
+     "tail": {
+      "dy": 2
+     },
+     "body": {
+      "dy": 2
+     }
+    }
+   },
+   {
+    "name": "walk8",
+    "ms": 120,
+    "pose": {
+     "mane": {
+      "dy": 1
+     },
+     "head": {
+      "dy": 2
+     },
+     "tail": {
+      "dy": 1
+     },
+     "body": {
+      "dy": 2
+     }
+    }
    }
   ],
   "W": [
