@@ -125,3 +125,7 @@ Underkeep guards (dead black knight), the Trap Mimic (dead tortoise), the Iron S
 
 Known leftover (not opened yet): some Floors 3-10 placeholders have more loot rows than their corpse holds (K2);
 fix when those floors get their own monsters.
+
+## The camera tool and the sprite studio (2026-12-08)
+
+- **Drawing a corpse by hand:** draw it in the sprite studio from the monster's own layers. Import the monster (`studio.py new <name>_corpse --from ours:<monster>`), then turn and flatten its parts there, so the body keeps the monster's colours and parts.

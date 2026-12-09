@@ -41,3 +41,8 @@ After the checker passes, every creature also gets the refinement pass in `art/D
 | Reed Snapper | dark bog-green plated shell, khaki rim, slate-blue skin (Tibia tortoise: tan) | three rows of pale horn knobs, bright reeds, ivory hooked beak | low, wide and armoured |
 | Hopper Toad | emerald-teal with lemon belly (Tibia: orange-gold) | yellow spine stripe, golden eyes | squat, ready to spring |
 | Thornsnap | dark blue-green vine (Tibia carniphila: grass green) | crimson flytrap head, amber throat, thorn teeth | lunging snake |
+
+## The camera tool and the sprite studio (2026-12-08)
+
+- **Camera:** fit a camera to the closest Tibia look before drawing (`camera.py fit tibia:<id>`; only the four-legged block figure exists today, so a new kind of body needs its own block figure first). Check our drawing with `camera.py check`.
+- **Hand work:** draw, pose and lock in the sprite studio (`art/workbench/studio.py`). Read Jay's circled notes with `studio.py notes <name>`.

@@ -84,3 +84,8 @@ on `m.tube`) · plus the creature shapes (`m.ellipsoid`, `m.box`, `m.cone`, `m.c
   puts everything on the floor; a chandelier is moved up about 22 px so it hangs over its tile.
 - **I15 Flat repeating things (floors, rugs) are drawn, not rendered** (`tools/make_house_set.py`): a render can't
   promise a seamless tile.
+
+## The camera tool and the sprite studio (2026-12-08)
+
+- **Icon pixel work:** small fixes to an icon can be made in the sprite studio (`studio.py new <icon> --size 32 --views E --no-diagonal`, then `px`, `line`, `outline`, `lock`, `undo`).
+- **Jay's notes:** Jay can circle a spot on the marking page (`studio.py mark`).

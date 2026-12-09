@@ -403,3 +403,125 @@ nothing is blended; then the turned part's edge is set to its outline colour, so
 The output works unchanged with `construct.py`, `stage.py` and `bench.py`. `check_creature.py` also wants
 `art/models/<name>.py` for its SIGNATURE and CHECK lines; a puppet without one needs a two-line stub there.
 `python art/workbench/puppet.py selftest` must print ALL PASS.
+
+## The camera tool (`art/workbench/camera.py`)
+
+Jay, four times on the Fell Pony: "the camera angle is wrong", "still off", "it looks higher from tibias horse
+image". The camera tool answers this in numbers. For a kind of creature, it says what Tibia's camera does, and what a
+body of our proportions looks like through it. Design: `docs/superpowers/specs/2026-12-08-sprite-studio-and-camera-tool-design.md`.
+
+**How the tool models Tibia's camera.**
+- Tibia's south view is its east view turned about the diagonal, and north is west turned. No single real camera can
+  do that, so a camera is fitted to the two side views and south and north are made from them by the same turn.
+- Each side view's camera has:
+  - a tilt (how far it looks down);
+  - a turn (how far round toward the creature's front or rump it sits);
+  - a shear (how far height leans sideways on the screen, a drawing cheat);
+  - a scale (pixels per body length).
+
+**The commands.**
+- `camera.py fit tibia:<id> --body quadruped [--name horse] [--frames 0,3,7]` fits a block figure to several frames at
+  once: one body and one camera, with a leg pose per frame.
+  - The block figure is a torso, neck, head, four legs and a tail. Its torso width is held at 0.8 of its depth.
+  - The fit is held to the far feet the construction study measures.
+  - It also reports how well the outline alone fits at 5, 20, 35 and 50 degrees down, and whether one physical camera
+    fits both side views.
+  - It saves `art/workbench/cameras/<name>.json` (numbers only) and `fit_<name>.png` (local: the block figure outlined
+    over the Tibia look).
+- `camera.py block <body> --camera <name> [--pose stand|walk:<n>] [--beside tibia:<id>]` draws our creature's block
+  figure through the camera, in all four directions, as flat-toned underlays on the 64 canvas.
+  - The body comes from `art/workbench/bodies/<body>.json`: lengths in torso lengths, girths, neck, head and tail
+    angles.
+  - Near limbs are light and far limbs dark. Red dots mark hips and feet; blue dots mark the neck, poll, muzzle and
+    tail root.
+  - The near and far feet's ground lines are dotted.
+  - `block_sheet.png` puts it above the Tibia look.
+- `camera.py check ours:<name> --camera <name> --body <body>` measures, on ours, on the Tibia look and on the
+  underlay, over every frame:
+  - the back line's slope;
+  - the rump's height against the chest's;
+  - the far feet;
+  - height to length;
+  - whether the tones light a top plane (the "seen from higher" look);
+  - how much of ours a block figure seen through the camera covers.
+
+**The horse camera** (`cameras/horse.json`, from 435, checked against 392, which fits it as well as its own):
+- Facing east: 5 degrees down, turned 34 degrees toward the rump, height leaning 0.22 px left per px.
+- Facing west: 7 degrees down, turned 24 degrees toward the front, leaning 0.51.
+- Far feet about 1 px above the near feet.
+- One physical camera does not fit both sides (71% against 80%), so each side has its own.
+
+**What the numbers mean.**
+- **The outline alone does not settle the tilt.** 82 to 80% overlap at any tilt from 5 to 50 degrees. The far feet
+  do, and facing west they rest on a single pair.
+- **Tibia's horse is built short in the leg:** about 0.34 of the torso length, against about 0.6 on a real horse. The
+  Fell Pony's body file follows Tibia's build (`bodies/fell_pony.json`; real proportions in `fell_pony_real.json`).
+- **What it means for drawing:** a nearly level side view turned a third of the way round. The "from above" feel
+  belongs in the tones and the neck.
+- **Limits:** only the four-legged figure exists so far; a biped, crawler or flyer needs its own block figure.
+  `python art/workbench/camera.py selftest` must print ALL PASS.
+
+## The sprite studio (`art/workbench/studio.py`)
+
+A sprite as a small project of layers, drawn and posed by commands and looked at through pictures, which is how the
+art sessions work. Jay uses only the marking page.
+
+A project lives in `art/studio/<name>/`:
+- `project.json`: canvas, palette ramps, layers with part tags, pivots and z order, frames with a pose per layer, and
+  the locks' proofs;
+- `layers/<view>/<layer>.png`;
+- `swaps/<view>/<layer>@<frame>.png`: a part's own drawing for one frame;
+- `locks/<view>/<layer>.png`: approved pixels;
+- `notes.json`: Jay's marks.
+
+Undo history and previews stay in `.local/studio/<name>/`. South and north are east and west turned (Tibia's rule).
+
+**Starting a project**
+- `new <name>`: a blank project.
+- `new <name> --from ours:<sprite>`: one of our finished sprites, split into layers by part using the pipeline's
+  part-id pass. The layers must give back the frame exactly, and it says so.
+- `new <name> --from-puppet <puppet>`: a puppet rig. Each part becomes a layer, and each walk frame's parts come in as
+  swaps with the rig's exact pixels (the rig's turn and offset kept beside them).
+
+**Drawing** (each command writes a preview, 8x with a grid beside game size, and prints how many pixels changed and
+how many locked pixels refused)
+- `px`, `line`, `rect`, `ellipse`, `fill` on `--layer` (and `--frame`, which draws on that frame's swap).
+- Colours are `#rrggbb`, `<ramp>:<step>` or `clear`.
+- `ramp <name> <ramp> --from "#hex"` makes clean steps from one colour: darker steps cooler, lighter ones warmer.
+- `outline` draws one dark line round a layer, or round the whole figure with `--all`.
+- `shade` lays a ramp over a part's own shape: lit from the upper left, a core shadow band, a little bounce light,
+  the outline kept.
+- `move`, `nudge`, `flip` and `turn` (the puppet rig's pixel-safe turn) act on a layer or on a `--box` of it.
+- `lock` makes a layer's pixels (or a box of them) refuse paint, and prints a proof; `lock --verify` shows every
+  locked pixel is as it was.
+- `undo` steps back.
+
+**Seeing**
+- `view` (scale, grid, `--ground`, `--hide`).
+- `onion`: the previous frame in blue and the next in red under the current one.
+- `beside --ref tibia:<id>`: written under `.local` only.
+- `sheet` and `gif`.
+- `info`.
+
+**Animating**
+- `frame add|copy|time|pose|swap|unswap|delete`. A pose is an offset and a turn per layer about its pivot; `swap`
+  bakes a part as posed into that frame's own drawing for cleaning by hand.
+- `seed --ref tibia:<id>` gives walk frames the Tibia look's frame count and its head, mane, back and tail rise and
+  fall, as offsets only. The look's leg angles are printed, and applied to layers tagged near_fore, far_fore,
+  near_hind and far_hind.
+
+**Out**
+- `export <name> --to <sprite>` writes `art/output/<sprite>/` in the form the installers read. It refuses a folder
+  another tool wrote unless `--force` is given.
+- `check <name> --ref tibia:<id> [--camera horse --body <body>]` exports, then runs the construction study, the
+  motion and angle checks and the camera check.
+
+**The marking page**
+- `mark <name> --serve` serves the page on port 8096, this PC only; `--tailscale` gives a secret phone address, like
+  the approvals page, which links to it.
+- Jay drags or taps to circle a spot, types a few words and saves.
+- `notes <name>` prints each note, e.g. "#1 facing E frame 0, far_legs, x 46-56 y 44-52: 'looks broken'". Every
+  studio command lists the open ones, and `notes --done <id> --fix "..."` closes one.
+
+**The first project:** `art/studio/fell_pony`, round 6's standing frame in six layers, with the head and mane locked.
+`python art/workbench/studio.py selftest` must print ALL PASS.

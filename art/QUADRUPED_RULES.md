@@ -202,3 +202,8 @@ exactly where the underlay's do (`art/puppets/fell_pony_cam/finish.py` prints th
 against drawn, and the largest difference; nothing over 1 px). In Tibia's camera the far feet stand up and to the left
 of the near feet, fore and hind feet lie along the diagonal, and the legs are angled forms.
 
+## The camera tool and the sprite studio (2026-12-08)
+
+- **Before drawing:** fit the camera (`python art/workbench/camera.py fit tibia:<closest look> --body quadruped`, once per kind of body; the horse camera is `cameras/horse.json`). Then draw over the block underlay (`camera.py block <body> --camera <name>`), made from the creature's own body file in `art/workbench/bodies/`. Tibia's horse is nearly a level side view turned about a third of the way round, with the far feet about 1 px above the near feet; its "seen from above" feel is in the tones and the high neck, not the geometry.
+- **Before it goes to the lead:** run `camera.py check ours:<name> --camera <name> --body <body>`.
+- **Hand work:** draw and pose in the sprite studio (`art/workbench/studio.py`). Lock approved pixels (`lock`), give a turned part that goes ragged its own drawing for that frame (`frame ... swap`), and read Jay's circled notes (`notes`).

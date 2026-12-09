@@ -121,3 +121,7 @@ Apply these as a self-check on the first render of every creature, BEFORE anyone
     pixel to the colour around it, and run the clean-up twice (filling one pixel can leave its neighbour alone).
 22. **Clean strays last.** Touch-ups are stored per pixel; any later change to size, ramps or pose makes them stale.
     Undo them all (`bench.py undo`, repeated) before re-rendering a changed model, and redo the clean-up on the final one.
+
+## The camera tool and the sprite studio (2026-12-08)
+
+23. **Hand detail goes in the sprite studio** (`art/workbench/studio.py`): `shade` lays a ramp in clean steps over one part, `outline` closes one dark line round a part or the whole figure, and `lock` keeps approved pixels. When a note from Jay is vague, his circled note on the marking page gives the frame, the part and the exact pixels.

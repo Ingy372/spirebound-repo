@@ -108,3 +108,9 @@ How to make them: `FORCE=1 sh art/pipeline/render.sh vanguard_a1` (the rendered 
   when it is next touched. Done 2026-11-25: the Bounty Warden, Guild Warden, Quartermaster, Brannoch, Road Bandit,
   Bandit Captain, Ruin Archer and Ruin Sentinel.
 - The colour-mask layer for player recolouring (rule O13) is not generated yet (roadmap R22 / 6.4).
+
+## The camera tool and the sprite studio (2026-12-08)
+
+- **Hand work:** do faces, addon pieces and small fixes in the sprite studio (`art/workbench/studio.py`). Lock the approved design first (`lock`: approved pixels then refuse paint, and `lock --verify` proves it), so an addon is drawn on top of the approved outfit and never redraws it.
+- **Head addons:** run the motion check on the walk (`construct.py motion ... --kind biped`) to see that a head addon follows the head (the crown region).
+- **Jay's notes:** send him the marking page (`studio.py mark <name> --serve`) when a note is vague.
