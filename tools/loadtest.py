@@ -2020,6 +2020,51 @@ SH3_CASES = [
 REVIEW_CASES += SH3_CASES
 
 
+# ---------------------------------------------------------------- SH6 (server half): a Memorial place dressed and shown
+# in the game and on the website, a guild banner with an emblem pack, supporter rewards and titles from coins bought.
+def _sh6_site():
+    """the website's snapshot of the test database (the live site is built from the same function)"""
+    import site_snapshot
+    e, db = env(), config_value("mysqlDatabase")
+    return site_snapshot.snapshot(lambda q: [line.split("\t") for line in sql(e, db, q + ";").splitlines() if line])
+
+
+def _check_sh6(lines):
+    mem, ban, pur = _sh(lines, "memorial"), _sh(lines, "banner"), _sh(lines, "purchase")
+    try:
+        snap = _sh6_site()
+    except (Exception, SystemExit) as err:  # noqa: BLE001
+        snap = {"memorial": [], "characters": [], "error": str(err)}
+    me = next((m for m in snap.get("memorial", []) if m.get("stone")), {})
+    titled = [c["name"] for c in snap.get("characters", []) if "Patron" in c.get("titles", [])]
+    good = (mem[0]["credits"] == 1 and mem[1]["stone"] == 1 and mem[1]["epitaph"] == 1 and mem[1]["candles"] == 1
+            and mem[1]["statue"] == 1 and me.get("stone") == "black marble" and "Climbed higher" in me.get("epitaph", "")
+            and ban[0]["emblem"] == "none" and ban[1]["emblem"] == "wolf" and ban[1]["packs"] == 1
+            and pur[0]["given"] == 1 and pur[0]["patron"] == 1 and pur[0]["mine"] == 1 and pur[0]["loyal"] == "Supporter"
+            and pur[1]["given"] == 1 and pur[1]["mantle"] == 1 and len(titled) >= 1)
+    return (good, "a rude epitaph refused (epitaph credits left %s); the Memorial line: stone %s, epitaph %s, candles %s, statue %s; "
+            "the website's Memorial: %s; banner before the emblem pack %s, after %s (packs %s); 2,500 coins: rewards %s, Patron on "
+            "the account %s and the character %s, loyalty %s; 10,000: rewards %s, Mantle %s; website characters titled Patron: %s %s"
+            % (mem[0]["credits"], mem[1]["stone"], mem[1]["epitaph"], mem[1]["candles"], mem[1]["statue"], me or "none",
+               ban[0]["emblem"], ban[1]["emblem"], ban[1]["packs"], pur[0]["given"], pur[0]["patron"], pur[0]["mine"], pur[0]["loyal"],
+               pur[1]["given"], pur[1]["mantle"], titled, snap.get("error", "")))
+
+
+SH6_CASES = [
+    dict(name="SH6 a Memorial place dressed, a guild banner, supporter rewards", voc=4, level=30, stay=3, delay=0,
+         logins=[[(0.5, "say", "/sh1 temple"), (2, "say", "/sh1 reset"), (1, "say", "/sh1 coins 100000"), (1, "say", "/sh1 guild")],
+                 [(3, "say", "!shop buy grave_marble"), (1, "say", "!shop buy memorial_epitaph"), (1, "say", "!shop buy memorial_candles"),
+                  (1, "say", "!shop buy memorial_statue"), (1, "say", "!gravestone epitaph what a shithead"), (1, "say", "/sh1 memorial"),
+                  (1, "say", "!gravestone stone marble"), (1, "say", "!gravestone epitaph Climbed higher than most."),
+                  (1, "say", "!gravestone candles"), (1, "say", "!gravestone statue"), (1, "say", "/sh1 retire"),
+                  (1, "say", "/sh1 memorial"), (1, "say", "!shop buy guild_banner"), (1, "say", "!guildbanner azure gilt wolf"),
+                  (1, "say", "/sh1 banner"), (1, "say", "!shop buy guild_emblems"), (1, "say", "!guildbanner azure gilt wolf"),
+                  (1, "say", "/sh1 banner"), (1, "say", "/sh1 purchase 2500"), (1, "say", "/sh1 purchase 7500")]],
+         check=_check_sh6),
+]
+REVIEW_CASES += SH6_CASES
+
+
 async def review_test(only=None):
     e = env()
     db = config_value("mysqlDatabase")

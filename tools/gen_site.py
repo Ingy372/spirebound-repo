@@ -604,9 +604,24 @@ def memorial() -> str:
     m = sorted(SNAP.get("memorial", []), key=lambda r: (-int(r.get("level", 0)), r.get("time", 0)))
     if not m:
         return intro + taken() + "<p>Nobody has fallen yet.</p>"
-    return intro + taken() + table(["#", "Character", "Level", "Vocation", "Fell to", "Date"], [
-        [i + 1, char_link(r["name"]), r.get("level", 0), r.get("vocation", "?"), r.get("cause", "unknown"), when(r.get("time"))]
+    return intro + taken() + table(["#", "Character", "Level", "Vocation", "Fell to", "Date", "Their stone"], [
+        [i + 1, char_link(r["name"]), r.get("level", 0), r.get("vocation", "?"), r.get("cause", "unknown"), when(r.get("time")),
+         stone_words(r)]
         for i, r in enumerate(m)])
+
+
+def stone_words(r: dict) -> str:
+    """SH6: how a fallen character's Memorial place is dressed (its stone, epitaph, candles, statue), in words"""
+    parts = []
+    if r.get("stone"):
+        parts.append(f"{r['stone']} stone")
+    if r.get("epitaph"):
+        parts.append(f'"{r["epitaph"]}"')
+    if r.get("candles"):
+        parts.append("a ring of candles burns")
+    if r.get("statue"):
+        parts.append("a small statue stands by it")
+    return ", ".join(parts) or "-"
 
 
 def exile_ledger() -> str:

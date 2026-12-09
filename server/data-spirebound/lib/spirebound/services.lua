@@ -290,3 +290,167 @@ function SpireServices.houseTiles(h)
 	end
 	return out
 end
+
+-- ================================================================ SH6 (server half): memorials, guild banners,
+-- supporter rewards (catalogue design 3.9, 3.10, 3.13). The game side is scripts/spirebound/supporters.lua.
+
+-- Death Game memorials: how a character's place on the Memorial (the Journal's Memorial tab, !memorial, the Monument
+-- and the website's Memorial page) is dressed. Bought as credits; put on with !gravestone. store: global kv
+-- "spirebound-memorial-style", character name -> { stone, epitaph, candles = the season they burn in, statue = look }
+SpireMemorials = {
+	STORE = "spirebound-memorial-style",
+	EPITAPH_MAX = 80,
+	STONES = {
+		granite = { credit = "grave_granite", label = "weathered granite" },
+		marble = { credit = "grave_marble", label = "black marble" },
+		gilt = { credit = "grave_gilt", label = "white stone with gilt letters" },
+	},
+	EPITAPH = "memorial_epitaph", CANDLES = "memorial_candles", STATUE = "memorial_statue",
+}
+
+-- Pure: may this be an epitaph? Names from other games, staff titles and rude words are refused (design 3.9: "checked
+-- for names and language"). Returns ok, the tidied text or why.
+function SpireMemorials.checkEpitaph(text)
+	text = table.concat(words(text or ""), " ")
+	if #text < 2 or #text > SpireMemorials.EPITAPH_MAX then
+		return false, "An epitaph is 2 to " .. SpireMemorials.EPITAPH_MAX .. " letters long."
+	end
+	if not text:match("^[%w%s%.,!%?'%-]+$") then
+		return false, "An epitaph uses letters, numbers and plain punctuation only."
+	end
+	if text:lower():find("www") or text:lower():find("http") or text:lower():find("%.com") then
+		return false, "No web addresses on a gravestone."
+	end
+	if SpireNames.rudeIn(text) then
+		return false, "That epitaph has a rude word in it."
+	end
+	local low = text:lower()
+	for _, w in ipairs(words(low)) do
+		if SpireNames.staff[w:gsub("[^%a]", "")] then
+			return false, "That epitaph uses a staff title (GM, Admin...)."
+		end
+	end
+	for _, b in ipairs(SpireNames.banned) do
+		if bounded(low, b) then
+			return false, "That epitaph names something from another game."
+		end
+	end
+	return true, text
+end
+
+-- Pure: the words added to a Memorial line for its dressing (season = the current season, for the candles)
+function SpireMemorials.suffix(style, season)
+	if type(style) ~= "table" then
+		return ""
+	end
+	local parts = {}
+	if style.stone and SpireMemorials.STONES[style.stone] then
+		table.insert(parts, SpireMemorials.STONES[style.stone].label .. " stone")
+	end
+	if style.epitaph then
+		table.insert(parts, '"' .. style.epitaph .. '"')
+	end
+	if style.candles and style.candles == season then
+		table.insert(parts, "a ring of candles burns")
+	end
+	if style.statue then
+		table.insert(parts, "a small statue stands by it")
+	end
+	return #parts > 0 and (" - " .. table.concat(parts, ", ")) or ""
+end
+
+-- Guild banners: a field, a border and an emblem. A banner emblem pack adds the next pack's emblems (Claude's call:
+-- the packs come in order). store: global kv "spirebound-guild-shop" / guild id: guild_banner (owned), banner =
+-- { field, border, emblem }, packs = how many emblem packs the guild has opened.
+SpireBanners = {
+	FIELDS = { "crimson", "azure", "forest", "gold", "violet", "black", "white", "rust" },
+	BORDERS = { "plain", "gilt", "silver", "thorned" },
+	EMBLEMS = { "lantern", "tower", "sword", "star", "boar", "key" },
+	PACKS = {
+		{ name = "Beasts", emblems = { "wolf", "stag", "raven", "serpent" } },
+		{ name = "Sky", emblems = { "sun", "moon", "comet", "cloud" } },
+		{ name = "Craft", emblems = { "anvil", "hammer", "quill", "wheel" } },
+	},
+}
+
+-- Pure: the emblems a guild with `packs` opened packs may use (a set)
+function SpireBanners.emblems(packs)
+	local out = {}
+	for _, e in ipairs(SpireBanners.EMBLEMS) do
+		out[e] = true
+	end
+	for i = 1, math.min(packs or 0, #SpireBanners.PACKS) do
+		for _, e in ipairs(SpireBanners.PACKS[i].emblems) do
+			out[e] = true
+		end
+	end
+	return out
+end
+
+local function inList(list, v)
+	for _, x in ipairs(list) do
+		if x == v then
+			return true
+		end
+	end
+	return false
+end
+
+-- Pure: may a guild fly this banner? Returns ok, why.
+function SpireBanners.check(field, border, emblem, packs)
+	if not inList(SpireBanners.FIELDS, field) then
+		return false, "Fields: " .. table.concat(SpireBanners.FIELDS, ", ") .. "."
+	end
+	if not inList(SpireBanners.BORDERS, border) then
+		return false, "Borders: " .. table.concat(SpireBanners.BORDERS, ", ") .. "."
+	end
+	if not SpireBanners.emblems(packs)[emblem or ""] then
+		local list = {}
+		for e in pairs(SpireBanners.emblems(packs)) do
+			table.insert(list, e)
+		end
+		table.sort(list)
+		return false, "Your guild's emblems: " .. table.concat(list, ", ") .. " (emblem packs in the Spire Shop add more)."
+	end
+	return true
+end
+
+-- Supporter rewards (design 3.13): GIVEN, never sold, by the coins an account has bought over its whole life; and a
+-- loyalty title that grows with each month the account bought anything. Titles only, never a bonus.
+SpireSupport = { STORE_LIFETIME = "lifetime", STORE_MONTHS = "months" }
+
+-- Pure: the supporter rewards (catalogue entries, lowest first) an account has earned with `lifetime` coins bought
+function SpireSupport.rewardsFor(lifetime)
+	local out = {}
+	for _, e in ipairs(SpireShop.catalog) do
+		if e.kind == "supporter" and e.given and (lifetime or 0) >= e.at then
+			table.insert(out, e)
+		end
+	end
+	table.sort(out, function(a, b) return a.at < b.at end)
+	return out
+end
+
+-- Pure: the rewards newly earned when lifetime coins go from `before` to `after`
+function SpireSupport.newRewards(before, after)
+	local had, out = {}, {}
+	for _, e in ipairs(SpireSupport.rewardsFor(before)) do
+		had[e.id] = true
+	end
+	for _, e in ipairs(SpireSupport.rewardsFor(after)) do
+		if not had[e.id] then
+			table.insert(out, e)
+		end
+	end
+	return out
+end
+
+-- Pure: the loyalty title for this many months with a purchase (nil before the first)
+function SpireSupport.loyaltyTitle(months)
+	months = math.min(months or 0, #SpireShop.LOYALTY_TITLES)
+	return months > 0 and SpireShop.LOYALTY_TITLES[months] or nil
+end
+
+-- the title each supporter reward gives (the first step's "Patron"; the others are looks and the plinth)
+SpireSupport.TITLE = { supporter_patron = "Patron" }
+SpireSupport.EMBLEM = { supporter_patron = "patron" } -- a chat emblem only supporters have

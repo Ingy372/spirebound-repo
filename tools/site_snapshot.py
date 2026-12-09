@@ -119,7 +119,8 @@ def snapshot(sql, now=None) -> dict:
     """sql(query) -> rows of text columns (tools/login_server.py's sql). Returns gen_site's snapshot."""
     kv = {}
     for key, hexval in sql("SELECT key_name, HEX(value) FROM kv_store WHERE key_name LIKE 'spirebound-floors.%' "
-                           "OR key_name LIKE 'spirebound-memorial.%' OR key_name LIKE 'player.%.spirebound.difficulty' "
+                           "OR key_name LIKE 'spirebound-memorial.%' OR key_name LIKE 'spirebound-memorial-style.%' "
+                           "OR key_name = 'spirebound-season.number' OR key_name LIKE 'player.%.spirebound.difficulty' "
                            "OR key_name LIKE 'player.%.spirebound.retired' OR key_name LIKE 'account.%.spirebound-legacy.titles'"):
         try:
             kv[key] = decode(bytes.fromhex(hexval))
@@ -163,6 +164,17 @@ def snapshot(sql, now=None) -> dict:
                  "cause": r.get("cause", "unknown"), "time": r.get("time", 0)}
                 for key, r in kv.items() if key.startswith("spirebound-memorial.") and isinstance(r, dict)
                 and key.split(".", 1)[1] not in hidden]
+    season = kv.get("spirebound-season.number") or 1
+    stones = {"granite": "weathered granite", "marble": "black marble", "gilt": "white stone with gilt letters"}
+    for m in memorial:   # SH6: the stone, epitaph, candles and statue bought for the place (lib/spirebound/services.lua)
+        st = kv.get("spirebound-memorial-style." + m["name"])
+        if isinstance(st, dict):
+            if st.get("stone") in stones:
+                m["stone"] = stones[st["stone"]]
+            if isinstance(st.get("epitaph"), str):
+                m["epitaph"] = st["epitaph"]
+            m["candles"] = st.get("candles") == season
+            m["statue"] = isinstance(st.get("statue"), dict)
     exiles = []
     for acc, reason, banned_at, expires_at, name in sql(
             "SELECT b.account_id, b.reason, b.banned_at, b.expires_at, (SELECT p.name FROM players p WHERE "
@@ -221,6 +233,7 @@ def selftest():
                     ["player.7.spirebound.difficulty", "19" + struct.pack("<d", 3).hex()],
                     ["player.7.spirebound.retired", "3001"],
                     ["spirebound-memorial.Pip Hollow", wrap(5, entry("level", double(22)) + entry("cause", text("a Grey Alpha"))).hex()],
+                    ["spirebound-memorial-style.Pip Hollow", wrap(5, entry("stone", text("marble")) + entry("epitaph", text("He climbed."))).hex()],
                     ["account.2.spirebound-legacy.titles", wrap(5, entry("Floor 1 First Clear", double(1))).hex()]]
         if q.startswith("SELECT player_id"):
             return [["5"], ["6"], ["2"]]
@@ -245,6 +258,7 @@ def selftest():
     assert "Gm Owner" not in names and "Spell Ranger" not in names, "staff and test accounts stay off the public pages"
     assert [f["floor"] for f in s["floors"]] == [1], "only cleared floors"
     assert s["memorial"][0]["name"] == "Pip Hollow" and s["exiles"][0]["until"] == 0
+    assert s["memorial"][0]["stone"] == "black marble" and s["memorial"][0]["epitaph"] == "He climbed.", "a dressed Memorial place"
     import gen_site
     import tempfile
     with tempfile.TemporaryDirectory() as d:

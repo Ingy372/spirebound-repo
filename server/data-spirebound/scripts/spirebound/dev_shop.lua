@@ -26,6 +26,7 @@
 --   /sh1 kitchen <file>    a fire and two white flower beds in your house, a dish learnt and its ingredients; the
 --                          NPC-channel talk naming the dish into the file
 --   /sh1 dish | flowers | bank | gold <n> | refusals | book | guildname | temple | invite <name>
+-- SH6: /sh1 memorial | retire | banner | purchase <coins>
 if os.getenv("SPIRE_LOADTEST") ~= "1" then
 	return
 end
@@ -181,6 +182,14 @@ function sh.onSay(player, words, param)
 			end
 		end
 		SpireStaff.refused[player:getName()] = 0
+		-- SH6
+		kv.scoped("spirebound-memorial"):remove(player:getName())
+		kv.scoped(SpireMemorials.STORE):remove(player:getName())
+		s:remove("lifetime")
+		s:remove("months")
+		SpireSeason.accountKv(acc):set("titles", {})
+		player:kv():scoped("spirebound-titles"):remove("Patron")
+		player:kv():scoped("spirebound-titles"):remove("Supporter")
 		out("sh1reset", player, { coins = SpireShop.coinsOf(player), season = SpireSeason.current(), on = 1 })
 	elseif cmd == "coins" then
 		SpireShop.setCoins(player, tonumber(args[1]) or 0)
@@ -491,6 +500,32 @@ function sh.onSay(player, words, param)
 			h:setAccessList(GUEST_LIST, rest)
 		end
 		out("sh1invite", player, { house = h and h:getId() or 0 })
+	elseif cmd == "memorial" then -- SH6: this character's line on the Memorial (fallen with /sh1 retire)
+		local lines = SpireBoards.memorialLines(SpireBoards.memorial())
+		local mine = "none"
+		for _, l in ipairs(lines) do
+			if l:find(player:getName(), 1, true) then
+				mine = l
+			end
+		end
+		out("sh1memorial", player, { stone = mine:find("black marble", 1, true) and 1 or 0, epitaph = mine:find("Climbed higher", 1, true) and 1 or 0,
+			candles = mine:find("candles", 1, true) and 1 or 0, statue = mine:find("statue", 1, true) and 1 or 0,
+			credits = SpireShop.credits(acc).memorial_epitaph or 0 })
+	elseif cmd == "retire" then -- write this character on the Memorial as a fallen Death Game climber
+		kv.scoped("spirebound-memorial"):set(player:getName(), { level = player:getLevel(), vocation = player:getVocation():getName(),
+			cause = "a test", time = os.time() })
+		out("sh1retire", player, { ok = 1 })
+	elseif cmd == "banner" then
+		local g = player:getGuild()
+		local b = g and SpireBanners.store(g:getId()):get("banner")
+		out("sh1banner", player, { emblem = b and b.emblem or "none", field = b and b.field or "none",
+			packs = g and SpireBanners.store(g:getId()):get("packs") or 0 })
+	elseif cmd == "purchase" then -- a coin pack bought (what the payment system will call: SpireShop.creditPurchase)
+		local given, lifetime, loyal = SpireShop.creditPurchase(acc, tonumber(args[1]) or 0)
+		local titles = SpireSeason.accountKv(acc):get("titles") or {}
+		out("sh1purchase", player, { given = #given, lifetime = lifetime, loyal = loyal or "none",
+			patron = titles.Patron and 1 or 0, mine = player:kv():scoped("spirebound-titles"):get("Patron") and 1 or 0,
+			mantle = SpireShop.owned(player):get("supporter_mantle") and 1 or 0 })
 	elseif cmd == "seasonnext" then
 		kv.scoped("spirebound-season"):set("number", SpireSeason.current() + 1)
 		out("sh1season", player, { season = SpireSeason.current() })

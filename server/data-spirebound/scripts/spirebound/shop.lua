@@ -185,6 +185,9 @@ function SpireShop.buy(player, e)
 		if e.kind == "guild" then
 			local g = kv.scoped("spirebound-guild-shop"):scoped(tostring(player:getGuild():getId()))
 			g:set(e.id, (tonumber(g:get(e.id)) or 0) + 1)
+			if e.id == "guild_emblems" then -- SH6: the guild's next emblem pack opens
+				SpireBanners.openPack(player:getGuild():getId())
+			end
 		end
 	else
 		deliver(player, e, acc, acc, e.price)

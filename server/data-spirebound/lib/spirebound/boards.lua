@@ -5,7 +5,8 @@ SpireBoards = { TOP = 20, SCAN = 300 }
 function SpireBoards.memorialLines(records)
 	local list = {}
 	for name, r in pairs(records or {}) do
-		table.insert(list, { name = name, level = r.level or 0, vocation = r.vocation or "?", cause = r.cause or "unknown", time = r.time or 0 })
+		table.insert(list, { name = name, level = r.level or 0, vocation = r.vocation or "?", cause = r.cause or "unknown", time = r.time or 0,
+			style = r.style })
 	end
 	table.sort(list, function(a, b)
 		if a.level ~= b.level then
@@ -16,6 +17,9 @@ function SpireBoards.memorialLines(records)
 	local lines = {}
 	for i, r in ipairs(list) do
 		lines[i] = string.format("%d. %s, level %d %s - fell to %s (%s)", i, r.name, r.level, r.vocation, r.cause, os.date("%Y-%m-%d", r.time))
+		if r.style and SpireMemorials then -- SH6: the stone, epitaph, candles and statue bought for this place
+			lines[i] = lines[i] .. SpireMemorials.suffix(r.style, SpireSeason and SpireSeason.current() or 0)
+		end
 	end
 	return lines
 end
@@ -41,8 +45,12 @@ end
 function SpireBoards.memorial()
 	local store = kv.scoped("spirebound-memorial")
 	local out = {}
+	local styles = kv.scoped("spirebound-memorial-style")
 	for _, name in ipairs(store:keys() or {}) do
 		out[name] = store:get(name)
+		if type(out[name]) == "table" then
+			out[name].style = styles:get(name)
+		end
 	end
 	return out
 end
