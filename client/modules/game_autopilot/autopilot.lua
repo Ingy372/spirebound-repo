@@ -1503,6 +1503,9 @@ local function useKit(player)
     local cheapestHeal = kit.heal[1] and kit.heal[1].mana or math.huge
     local wantMana = (maxMana >= 200 and mana / maxMana < 0.3 and g_game.isAttacking())
         or (hp < 0.5 and mana < cheapestHeal and maxMana >= cheapestHeal)
+    -- (night run 2026-12-09) none in the bag: nothing to drink (it tried 2,370 times a night, each "Sorry, not possible",
+    -- and counted every try as a mana potion drunk)
+    if wantMana and plan.fair and bagCount(bestPotion(MANA_POTIONS)) == 0 then wantMana = false end
     if wantMana and not plan.noPotions and t - lastManaPotion > 2 and t - lastPotion > 1 then
         lastManaPotion = t
         pcall(function() lastPotionTried, lastPotionAt = bestPotion(MANA_POTIONS), now(); g_game.useInventoryItemWith(lastPotionTried, player) end)
@@ -1780,12 +1783,20 @@ local function onHealthChange(player, health, maxHealth)
     end
 end
 
+-- a drink the game refused: never that potion again (night run 2026-12-09: the server's refusal of a potion for
+-- another class or a higher level is spoken by the character ("Only Vanguards and Rangers of level 14 or above may drink
+-- this fluid."), not a status line, so the Arcanist kept reaching for its 2 strong health potions, healed nothing and
+-- died 37 times with 12 plain ones in the bag)
+local function potionRefused(text)
+    return lastPotionTried and (text:find('can only be') or text:find('only be consumed') or text:find('may drink')
+        or (text:find('Sorry, not possible') and now() - lastPotionAt < 1 and bagCount(lastPotionTried) == 0))
+end
+
 local function onText(mode, text)
     if not st then return end
     if plan.fair and NightHands.onText(text) == 'unlearned' then kit = nil end
     if plan.live then remember(text) end
-    if lastPotionTried and (text:find('can only be') or text:find('only be consumed') or text:find('may drink')
-            or (text:find('Sorry, not possible') and now() - lastPotionAt < 1 and bagCount(lastPotionTried) == 0)) then
+    if potionRefused(text) then
         refusedPotion[lastPotionTried] = true
         -- round 6: a refused drink costs no turn while an untried potion of that kind is left; the next one goes at once
         for _, list in ipairs({ HEALTH_POTIONS, MANA_POTIONS }) do
@@ -1860,6 +1871,11 @@ end
 local function onTalk(name, level, mode, text)
     if not st then return end
     if plan.live then remember(name .. ': ' .. text) end
+    if name == g_game.getCharacterName() and potionRefused(text) then
+        refusedPotion[lastPotionTried] = true
+        log('potion ' .. tostring(lastPotionTried) .. ' refused: ' .. text)
+        lastPotion = 0                                   -- the next potion of the kind goes at once
+    end
     if mode == MessageModes.NpcFrom or mode == MessageModes.NpcFromStartBlock then
         log('npc ' .. name .. ': ' .. text)
     elseif name ~= g_game.getCharacterName() then

@@ -1092,7 +1092,8 @@ def dodge_selftest(bosses_text=None) -> bool:
     # round 4 (2026-12-08): a later dodge keeps out of a laid stamp's squares until it lands
     ok = (bool(words) and not silent and "heardWarning(name, text)" in pilot and "dodge(player)" in pilot
           and "stampSquares" in pilot
-          and "kite(player)" in pilot and "cls == 'Ranger'" in pilot)   # round 7: a Ranger keeps its distance and kites
+          and "kite(player)" in pilot and "cls == 'Ranger'" in pilot    # round 7: a Ranger keeps its distance and kites
+          and "name == g_game.getCharacterName() and potionRefused(text)" in pilot)   # 2026-12-09: a spoken refusal counts
     if not ok:
         print(f"nightrun dodge selftest: boss attacks that mark tiles without a warning the autopilot knows: {silent or '-'}"
               f" (warning words: {words})")

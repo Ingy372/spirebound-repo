@@ -269,7 +269,12 @@ def run(argv):
                 t.client.stop()
             break
         if NC.server("status") != "online" and (time.sleep(20) or NC.server("status") != "online"):   # twice in a row
-            wd.trouble(None, "server_error", "the night server went down: restarting it", {})
+            hm = time.localtime().tm_hour * 60 + time.localtime().tm_min
+            if 6 * 60 <= hm <= 6 * 60 + 12:          # the engine's daily server save (config: globalServerSaveTime 06:00,
+                wd.trouble(None, "server_save", "the daily server save closed the night server at 06:05, as it closes "
+                           "live every morning (the Arbiter's night watch restarts live): restarting it", {})   # ...Shutdown)
+            else:
+                wd.trouble(None, "server_error", "the night server went down: restarting it", {})
             fails = climb.setdefault("server_restarts", 0) + 1
             climb["server_restarts"] = fails
             if fails > 3:

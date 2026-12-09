@@ -57,8 +57,13 @@ start() {
   cd "$T/tools"
   SPIRE_GAME_PORT=7572 setsid python3 night_login.py 8580 > "$LOGDIR/login.log" 2>&1 < /dev/null &
   cd "$B"
-  setsid "$B/canary" > "$LOGDIR/server.log" 2>&1 < /dev/null &
-  for _ in $(seq 1 180); do grep -q "server online!" "$LOGDIR/server.log" 2>/dev/null && break; sleep 1; done
+  # the log is kept across restarts (2026-12-09: a restart wiped the night's errors before 06:05): appended, each start
+  # marked, and only this start's lines are read for "server online!"
+  touch "$LOGDIR/server.log"
+  N=$(wc -l < "$LOGDIR/server.log")
+  echo "---- night server start $(date '+%Y-%m-%d %H:%M:%S') ----" >> "$LOGDIR/server.log"
+  setsid "$B/canary" >> "$LOGDIR/server.log" 2>&1 < /dev/null &
+  for _ in $(seq 1 180); do tail -n +$((N + 1)) "$LOGDIR/server.log" | grep -q "server online!" && break; sleep 1; done
   status
 }
 
