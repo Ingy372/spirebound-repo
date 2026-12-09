@@ -7,7 +7,8 @@ body.json (optional, ladder only: the model file is not changed): {"spec": {sett
 model's SPEC, "neck_scale": k (the neck's thickness), "drop": d (tiles: the legs shortened by d, everything above
 lowered by d so the feet stay on the ground), "barrel_scale": k (the barrel, chest and croup made deeper and wider),
 "leg_scale": k (leg and hoof thickness), "size": the whole creature's size (the model's SIZE),
-"length_scale": k (the body shortened front to back)}.
+"length_scale": k (the body shortened front to back), "per_rung": {rung: {any of these}} (a rung's own
+settings over the rest: a bigger or smaller pony, the head carried differently, for that camera only)}.
 
 rungs.json: [{"rung": "A", "kind": "tilt", "elevation": 35}, {"rung": "F", "kind": "oblique", "shear": 0.71}, ...]
 For each rung and direction (N E S W) it writes <out_dir>/<rung>_<D>_id.png (which part each pixel is) and
@@ -41,9 +42,20 @@ def main():
     name, out, rungs = argv[0], Path(argv[1]), json.loads(Path(argv[2]).read_text())
     out.mkdir(parents=True, exist_ok=True)
     creature = importlib.import_module(name)
-    body = json.loads(Path(argv[3]).read_text()) if len(argv) > 3 and argv[3] else {}
-    if body:
-        sp = dict(creature.SPEC)
+    body_all = json.loads(Path(argv[3]).read_text()) if len(argv) > 3 and argv[3] else {}
+    base_spec, base_size = dict(creature.SPEC), getattr(creature, "SIZE", 1.0)
+
+    def settings_for(rung):
+        """The base settings with that rung's own overrides on top ("per_rung": {"G": {...}}); its "spec" merges."""
+        b_ = {k: v for k, v in body_all.items() if k != "per_rung"}
+        extra = body_all.get("per_rung", {}).get(rung, {})
+        spec_ = dict(b_.get("spec", {}), **extra.get("spec", {}))
+        b_.update({k: v for k, v in extra.items() if k != "spec"})
+        b_["spec"] = spec_
+        return b_
+
+    def apply(body):
+        sp = dict(base_spec)
         d = float(body.get("drop", 0.0))
         if d:
             for key in ("hip", "chest", "head", "snout_tip"):
@@ -74,13 +86,13 @@ def main():
                 sp[key] = tuple(v * k for v in sp[key])
         sp.update({k_: tuple(v) if isinstance(v, list) else v for k_, v in body.get("spec", {}).items()})
         creature.SPEC = sp
-        if "size" in body:
-            creature.SIZE = float(body["size"])
-    neck_k = float(body.get("neck_scale", 1.0)) if body else 1.0
+        creature.SIZE = float(body.get("size", base_size))
+        return float(body.get("neck_scale", 1.0))
     rig.VIEW_TILES, rig.CAM_SHIFT_X, rig.CAM_SHIFT_Y = 4.0, 0.0, 0.0
-    meta = {"model": name, "body": body, "parts": creature.PARTS, "supersample": rig.SUPERSAMPLE, "view_tiles": rig.VIEW_TILES,
+    meta = {"model": name, "body": body_all, "parts": creature.PARTS, "supersample": rig.SUPERSAMPLE, "view_tiles": rig.VIEW_TILES,
             "rungs": {}}
     for r in rungs:
+        neck_k = apply(settings_for(r["rung"]))
         scene = rig.reset_scene()
         if r["kind"] == "tilt":
             rig.ELEVATION = float(r["elevation"])

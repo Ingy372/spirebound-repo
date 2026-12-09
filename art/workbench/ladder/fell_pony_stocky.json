@@ -1,10 +1,11 @@
 {
- "note": "Ladder-only body settings for the Fell Pony (camera.py ladder --body-settings): the art session's model (art/models/fell_pony.py) made a stocky pony before the mount camera's masks were written (2026-12-09). The model file is not changed. Legs shortened (drop) and thicker, barrel deeper and wider, body shorter front to back, neck thicker, head carried lower. Size is the largest at which the north view (Jay's rung G) still fits the 64 canvas.",
- "size": 2.5,
- "length_scale": 0.85,
- "drop": 0.05,
+ "note": "Ladder-only body settings for the Fell Pony (camera.py ladder --body-settings), 2026-12-09, after the lead's look: the art session's model (art/models/fell_pony.py, unchanged) made a stocky pony, sized per camera. Shared: legs shortened (drop 0.04) and 1.32 times as thick, barrel 1.2 times deeper and wider, neck 1.3 times as thick. Rung C (east and west): full body length, the neck rising clearly above the back and the head carried up and forward as on Tibia's horse, sized to Tibia's bulk. Rung G (south and north): the same pony with the head and neck carried lower and a little shorter and the body 0.9 as long, so the north view fits the 64 canvas at a bulk near Tibia's north.",
+ "drop": 0.04,
  "barrel_scale": 1.2,
  "leg_scale": 1.32,
  "neck_scale": 1.3,
- "spec": {"head": [0.21, 0.40], "snout_tip": [0.33, 0.29]}
+ "per_rung": {
+  "C": {"size": 2.9, "spec": {"head": [0.23, 0.54], "snout_tip": [0.35, 0.45]}},
+  "G": {"size": 2.75, "length_scale": 0.9, "spec": {"head": [0.17, 0.33], "snout_tip": [0.27, 0.24]}}
+ }
 }
