@@ -19,6 +19,8 @@ For anything Jay judges by eye (an outfit, an addon, a mount, a boss, a shop loo
 
 - **A fresh drawing was still not enough (2026-12-09, on the from-above sketch):** "we need to take a different approach with creating mounts. we are on the same issue. the camera angle its being drawn from is still wrong. it looks like its drawn from a slight more of a top down view, but the side view is still too dominate." The camera is no longer left to the artist: Jay picks it from a ladder of grey 3D renders beside Tibia's horse (`camera.py ladder`), and the picked render is the silhouette the drawing must stay inside. No mount is drawn before the pick.
 
+- **Jay's pick from the camera ladder (2026-12-09):** "i think these two are the closest to the camera angles": facing east, rung C (a camera tilted 55 degrees down: back and rump seen from on top, two legs in full); facing south, rung G (Tibia's slanted rule, height leaning 0.71). West follows east and north follows south. These outlines are the mount camera; drawings stay inside them (`studio.py mask`).
+
 ## Depth and finish
 
 - "tibias horse looks 'drawn' but it somehow has depth. the horse im seeing looks totally flat." A dark body with bright accents, clear tone steps, a light source; never one flat fill.
