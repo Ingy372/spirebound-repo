@@ -247,6 +247,57 @@ weak evidence.
 body length behind the fore feet; the reference 52%". Hand-drawn texture makes many colours and lone pixels, so
 those count for less in the order than shape, feet and motion.
 
+**Motion check** (Jay, 2026-12-08, sending back a walk in which only the legs moved: "everything moves on the horse in
+tibias image. the ears move, snout moves, head bobs as it walks, tail sways"). No session can watch a GIF play, so
+no walk goes to the lead or to Jay without this strip and its list:
+`python art/workbench/construct.py motion ours:<name> tibia:<id> [--view E|N|S|W|all] [--kind auto|quadruped|biped]
+[--regions boxes.json]`.
+- `motion_<view>.png`: one row per look. The first cell is the standing frame with its regions boxed. Then come stand
+  to walk frame 1, each walk frame over the one before at half strength, and the last back to frame 1. Changed
+  pixels are tinted: red new, blue gone, faint yellow recoloured.
+- The regions are cut from the standing frame by fixed shares of the outline, so ours and the reference are cut the
+  same way.
+  - Four-legged side view: head (front third, top 42 %), muzzle, ears, mane and neck, back line, croup, tail (rear
+    15 %), fore legs and hind legs (bottom 30 %).
+  - Two-legged figure: head, crown (the top of the head, where a head addon sits), torso, front and back arm, cloak,
+    left and right leg.
+  - Facing south or north, a four-legged figure is cut by its masses.
+  - `--regions` takes hand-set boxes on our standing frame for anything the shares miss.
+- Each region is followed with the shift that fits it best from frame to frame, plus the share of its pixels that
+  still differ after that shift (a change of shape: an ear turning, a tail bending). The back line is followed by its
+  top edge.
+- `motion.txt` lists, largest first:
+  - regions that move in the reference and stand still or move less in ours;
+  - regions that move in both by different amounts;
+  - pops: a region jumping more than 2 px between two frames, one line per pair of frames naming every region that
+    jumps;
+  - planted hooves that slide forward or jump (feet are matched by position, so read these beside the strip);
+  - how much changes from the stand to walk frame 1, and any region that jumps there.
+  It ends with every region's offsets frame by frame, for both looks.
+- Limbs swing and change shape, so legs and arms are compared by change of shape only, never by box shift.
+- First real use, the Fell Pony's east walk (`fell_pony_cam`) against the brown horse (435):
+  - The head, muzzle, ears, mane, back, croup and tail all move in time with Tibia's (high in frame 1, low in frame 3).
+  - Ours drops 3 px in one step between frames 4 and 5 and between 8 and 1, where Tibia eases down over two frames.
+
+**Angle check** (Jay, three times on the pony's camera, last "it looks higher from tibias horse image"):
+`python art/workbench/construct.py angle ours:<name> tibia:<id>`. Per view, on the standing frame:
+- **Back line and belly:** read straight off the columns of the barrel (22–50 % of the width from the rear, clear of
+  neck and tail). There a side view shows daylight under the body, and the first run of each column is the body.
+- **Lit top band:** how many rows below the back line stay lit before the body darkens most steeply (the
+  terminator). A step under 6 levels counts as no top plane drawn.
+- **Upper against lower half:** how much lighter the upper half of the body is than the lower half.
+- **Leg against body depth:** visible leg length against body depth.
+- **Head height:** the head top's height over the back line.
+- **Height to length:** the figure's height against its length.
+- **Far feet:** how far up and to the side the far feet sit, over every frame.
+- **Facing south or north:** only the upper/lower light and height to length are measured (back, belly and legs
+  overlap end-on).
+
+`angle.png` draws the lines (cyan back, yellow end of the lit band, blue belly, orange ground, pink head top) for both
+looks. `angle.txt` words each difference, largest first, e.g. "ours shows 31% lit top band, the horse 18%: reads as
+seen from higher". Where one look draws no top plane at all (Tibia's brown horse is one tone from back to belly), it
+says so rather than give a share. Both checks write only under `.local/review/tools/construct/`.
+
 **Mount stage.** `python art/workbench/stage.py show --mount <look> [--rider placeholder|none|tibia:128|ours:<outfit>]
 [--ref-mount tibia:392] [--ref-rider tibia:128] [--ground grass,road,dirt,highlands] [--scales 1,2,4] [--mount-shift X Y]`.
 Draws the mount and rider as the client does (mount at the tile minus twice the mount's displacement, the rider's

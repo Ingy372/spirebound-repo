@@ -5,6 +5,8 @@ tools to help dial in accuracy in creating these sprites, animations or anything
 
   python art/workbench/construct.py study <look> [--out NAME]
   python art/workbench/construct.py compare <ours> <reference> [<reference> ...] [--out NAME]
+  python art/workbench/construct.py motion <ours> <reference> [--view E|N|S|W|all] [--kind auto|quadruped|biped]
+  python art/workbench/construct.py angle <ours> <reference>
   python art/workbench/construct.py selftest
 
 A <look> is one of:
@@ -1349,6 +1351,681 @@ def cmd_compare(a):
     return report
 
 
+# ================================================================ the motion check (Jay, 2026-12-08: "everything moves on the horse
+# in tibias image. the ears move, snout moves, head bobs as it walks, tail sways")
+MOTION_COLOURS = {"head": (255, 60, 220), "muzzle": (255, 140, 200), "ears": (255, 240, 0), "mane": (180, 120, 255),
+                  "back line": (0, 220, 255), "croup": (60, 160, 255), "tail": (60, 230, 90), "crown": (255, 240, 0),
+                  "torso": (0, 220, 255), "front arm": (255, 150, 0), "back arm": (200, 110, 0),
+                  "left arm": (255, 150, 0), "right arm": (200, 110, 0), "left leg": (255, 90, 60),
+                  "right leg": (200, 60, 40), "cloak": (60, 230, 90), "body": (0, 220, 255)}
+
+
+def _clip_box(b, size):
+    x0, y0, x1, y1 = (int(round(v)) for v in b)
+    x0, y0 = max(0, min(x0, size - 1)), max(0, min(y0, size - 1))
+    x1, y1 = max(x0, min(x1, size - 1)), max(y0, min(y1, size - 1))
+    return [x0, y0, x1, y1]
+
+
+def body_kind(look, view):
+    """quadruped or biped, from the standing frame's outline (a four-legged side view is wider than it is tall)."""
+    d = view if view in "EW" else "E"
+    a = look.frames[d][0][..., 3] > 0
+    ys, xs = np.nonzero(a)
+    if (xs.max() - xs.min() + 1) > 1.1 * (ys.max() - ys.min() + 1):
+        return "quadruped"
+    # or: some side-view frame shows three or more separate legs near the ground (a horse with its head up is as
+    # tall as it is long; a walking figure on two legs never shows more than two)
+    for f in look.frames[d]:
+        m = f[..., 3] > 0
+        if not m.any():
+            continue
+        fy = np.nonzero(m.any(1))[0]
+        y0, y1 = fy.min(), fy.max()
+        for y in range(int(y1 - 0.2 * (y1 - y0)), y1 - 1):
+            if len(_runs(m[y])) >= 3:
+                return "quadruped"
+    return "biped"
+
+
+def motion_regions(img, facing, kind):
+    """Region boxes found from the standing frame: {name: [x0, y0, x1, y1]} (the legs of a four-legged side view are
+    followed by the leg tracer instead, so they are not boxes)."""
+    a = img[..., 3] > 0
+    size = a.shape[0]
+    ys, xs = np.nonzero(a)
+    X0, Y0, X1, Y1 = box_of(ys, xs)
+    W, H = X1 - X0 + 1, Y1 - Y0 + 1
+    reg = {}
+
+    def top_in(x0, x1):
+        cols = [np.nonzero(a[:, x])[0] for x in range(max(0, x0), min(size, x1 + 1))]
+        tops = [c.min() for c in cols if len(c)]
+        return min(tops) if tops else Y0
+    if kind == "quadruped":
+        res = analyse(img, facing) or {}
+        ms = res.get("masses", [])
+        body = next((m["box"] for m in ms if m["kind"] == "body"), [X0, Y0, X1, Y1])
+        head = next((m["box"] for m in ms if m["kind"] == "head"), None)
+        bx0, by0, bx1, by1 = body
+        blen, depth = bx1 - bx0 + 1, by1 - by0 + 1
+        if facing in "EW":
+            # cut by fixed shares of the outline (the same cut on ours and on the reference, so the two compare like
+            # for like; the mass finder's head is unreliable when the neck is thick): the head is the front third of
+            # the width in the top 42 % of the height, the legs the bottom 30 %, the tail the rear 15 %.
+            s = 1 if facing == "E" else -1
+
+            def xs_(f0, f1):                     # shares measured from the front (the way it faces)
+                if s > 0:
+                    return X1 - round(f1 * W) + 1, X1 - round(f0 * W)
+                return X0 + round(f0 * W), X0 + round(f1 * W) - 1
+
+            def ys_(f0, f1):
+                return Y0 + round(f0 * H), Y0 + round(f1 * H) - 1
+            hx0, hx1 = xs_(0, 0.33)
+            ht = top_in(hx0, hx1)
+            hy0, hy1 = ht, Y0 + round(0.42 * H)
+            reg["head"] = [hx0, hy0, hx1, hy1]
+            mx0, mx1 = xs_(0, 0.14)
+            reg["muzzle"] = [mx0, hy0 + (hy1 - hy0) // 2, mx1, hy1]
+            reg["ears"] = [hx0, ht - 1, hx1, ht + 4]
+            nx0, nx1 = xs_(0.30, 0.48)
+            nt = top_in(nx0, nx1)
+            reg["mane"] = [nx0, nt - 1, nx1, nt + max(4, round(0.12 * H))]
+            bx0_, bx1_ = xs_(0.45, 0.70)
+            bt = top_in(bx0_, bx1_)
+            reg["back line"] = [bx0_, bt - 2, bx1_, bt + 3]
+            cx0, cx1 = xs_(0.68, 0.88)
+            ct = top_in(cx0, cx1)
+            reg["croup"] = [cx0, ct - 1, cx1, ct + max(4, round(0.15 * H))]
+            tx0, tx1 = xs_(0.85, 1.0)
+            tt = top_in(tx0, tx1)
+            reg["tail"] = [tx0, tt - 1, tx1, ys_(0, 0.80)[1]]
+            ly0 = ys_(0.70, 1)[0]
+            fx0, fx1 = xs_(0.0, 0.5)
+            kx0, kx1 = xs_(0.5, 1.0)
+            reg["fore legs"] = [fx0, ly0, fx1, Y1]
+            reg["hind legs"] = [kx0, ly0, kx1, Y1]
+        else:
+            if head is not None:
+                hx0, hy0, hx1, hy1 = head
+                reg["head"] = [hx0 - 1, hy0 - 1, hx1 + 1, hy1 + 1]
+                reg["ears"] = [hx0, top_in(hx0, hx1) - 1, hx1, hy0 + (hy1 - hy0 + 1) * 3 // 10]
+            reg["body"] = [bx0, by0, bx1, by1]
+            t3 = top_in(bx0 + blen // 3, bx1 - blen // 3)
+            reg["back line"] = [bx0 + blen // 3, t3 - 2, bx1 - blen // 3, t3 + 3]
+            mid = (X0 + X1) // 2
+            reg["left leg"] = [X0, by1 + 1, mid, Y1]
+            reg["right leg"] = [mid + 1, by1 + 1, X1, Y1]
+    else:
+        def rows(f0, f1):
+            return Y0 + round(f0 * H), Y0 + round(f1 * H) - 1
+        hy0, hy1 = rows(0, 0.27)
+        hc = np.nonzero(a[hy0:hy1 + 1].any(0))[0]
+        hx0, hx1 = (int(hc.min()), int(hc.max())) if len(hc) else (X0, X1)
+        reg["head"] = [hx0, hy0, hx1, hy1]
+        reg["crown"] = [hx0, hy0, hx1, rows(0, 0.11)[1]]
+        ty0, ty1 = rows(0.27, 0.60)
+        reg["torso"] = [X0 + W // 4, ty0, X1 - W // 4, ty1]
+        ly0 = rows(0.60, 1.0)[0]
+        arm_low = rows(0, 0.72)[1]
+        if facing in "EW":
+            s = 1 if facing == "E" else -1
+            front = [X1 - W * 3 // 10, ty0, X1, arm_low]
+            back = [X0, ty0, X0 + W * 3 // 10, arm_low]
+            reg["front arm"], reg["back arm"] = (front, back) if s > 0 else (back, front)
+            cy0, cy1 = rows(0.20, 1)[0], rows(0, 0.95)[1]
+            reg["cloak"] = [X0, cy0, X0 + W * 3 // 10, cy1] if s > 0 else [X1 - W * 3 // 10, cy0, X1, cy1]
+        else:
+            reg["left arm"] = [X0, ty0, X0 + W // 4, arm_low]
+            reg["right arm"] = [X1 - W // 4, ty0, X1, arm_low]
+        mid = (X0 + X1) // 2
+        reg["left leg"] = [X0, ly0, mid, Y1]
+        reg["right leg"] = [mid + 1, ly0, X1, Y1]
+    return {k: _clip_box(v, size) for k, v in reg.items()}
+
+
+def _match(ref, img, box, reach=5):
+    """Where the content of box in ref went in img: the shift (dx, dy) within reach that fits best, and the share of
+    the region's pixels that still differ after that shift (a change of shape: an ear turning, a tail bending)."""
+    x0, y0, x1, y1 = box
+    size = img.shape[0]
+    patch = ref[y0:y1 + 1, x0:x1 + 1].astype(int)
+    pa = patch[..., 3] > 0
+    best = None
+    for dy in range(-reach, reach + 1):
+        for dx in range(-reach, reach + 1):
+            if not (0 <= x0 + dx and x1 + dx < size and 0 <= y0 + dy and y1 + dy < size):
+                continue
+            q = img[y0 + dy:y1 + dy + 1, x0 + dx:x1 + dx + 1].astype(int)
+            qa = q[..., 3] > 0
+            union = pa | qa
+            if not union.any():
+                continue
+            diff = (pa != qa) | (pa & qa & (np.abs(patch[..., :3] - q[..., :3]).sum(-1) > 24))
+            cost = diff[union].mean() + 0.004 * (abs(dx) + abs(dy))
+            if best is None or cost < best[0]:
+                best = (cost, dx, dy, float(diff[union].mean()))
+    if best is None:
+        return 0, 0, 0.0
+    return best[1], best[2], best[3]
+
+
+def _edge_top(img, box):
+    """The mean height of the outline's top edge across a region's columns (the back line), in pixels."""
+    a = img[..., 3] > 0
+    x0, y0, x1, y1 = box
+    tops = []
+    for x in range(x0, x1 + 1):
+        lo = max(0, y0 - 4)
+        col = np.nonzero(a[lo:y1 + 5, x])[0]
+        if len(col):
+            tops.append(col.min() + lo)
+    return float(np.mean(tops)) if tops else float(y0)
+
+
+def motion_study(look, view, kind=None, regions=None):
+    kind = kind or body_kind(look, view)
+    fr = look.frames[view]
+    stand, walk = fr[0], fr[1:] or fr[:1]
+    n = len(walk)
+    reg = regions or motion_regions(stand, view, kind)
+    out = {"label": look.label, "view": view, "kind": kind, "regions": reg, "frames": n, "track": {}}
+    for name, box in reg.items():
+        if name == "back line":
+            base = _edge_top(walk[0], box)
+            offs = [(0, round(_edge_top(f, box) - base, 2), 0.0) for f in walk]
+            st = (0, round(base - _edge_top(stand, box), 2), 0.0)
+        else:
+            offs = [_match(walk[0], f, box) for f in walk]
+            st = _match(stand, walk[0], box)
+        dx = [o[0] for o in offs]
+        dy = [o[1] for o in offs]
+        shape = [o[2] for o in offs]
+        jumps = []
+        for i in range(n):
+            j = (i + 1) % n
+            if n > 1 and (round(abs(dx[j] - dx[i])) > 2 or round(abs(dy[j] - dy[i])) > 2):
+                jumps.append([i + 1, j + 1, int(round(dx[j] - dx[i])), int(round(dy[j] - dy[i]))])
+        out["track"][name] = {"dx": dx, "dy": dy, "shape": [round(s, 3) for s in shape],
+                              "up_down": round(max(dy) - min(dy), 2), "fore_aft": int(max(dx) - min(dx)),
+                              "travel": round(max(max(dy) - min(dy), max(dx) - min(dx)), 2),
+                              "shape_change": round(float(np.mean(shape[1:])) if n > 1 else 0.0, 3),
+                              "high": int(np.argmin(dy)) + 1, "low": int(np.argmax(dy)) + 1, "jumps": jumps,
+                              "from_stand": [int(round(st[0])), round(float(st[1]), 2), round(st[2], 3)]}
+    if kind == "quadruped" and view in "EW":
+        s = 1 if view == "E" else -1
+        # planted hooves: feet on the ground line in two neighbouring frames, matched by nearest position
+        drift = []
+        for i in range(n if n > 1 else 0):
+            j = (i + 1) % n
+            fa, fb = foot_points(walk[i]), foot_points(walk[j])
+            if not fa or not fb:
+                continue
+            ga, gb = max(p[1] for p in fa), max(p[1] for p in fb)
+            for p in fa:
+                if ga - p[1] > 1:
+                    continue
+                cand = [q for q in fb if gb - q[1] <= 1 and abs(q[0] - p[0]) <= 4]
+                if cand:
+                    q = min(cand, key=lambda q: abs(q[0] - p[0]))
+                    drift.append([i + 1, j + 1, round((q[0] - p[0]) * s, 1)])   # + = forward (the way it faces)
+        out["planted"] = drift
+    out["stand_change"] = round(changed(stand, walk[0]), 3)
+    return out
+
+
+def _region_words(name):
+    return {"head": "the head", "muzzle": "the muzzle", "ears": "the ears", "mane": "the mane and neck",
+            "back line": "the back line", "croup": "the croup", "tail": "the tail", "crown": "the crown (top of the head)",
+            "torso": "the torso", "cloak": "the cloak", "body": "the body", "fore legs": "the fore legs",
+            "hind legs": "the hind legs"}.get(name, "the " + name)
+
+
+def _plural(name):
+    return name.endswith("s") or " and " in name
+
+
+def _verb(name, v):
+    """'moves' for one part, 'move' for the ears or the legs."""
+    return v if _plural(_region_words(name)) or _plural(name) else v + "s"
+
+
+SHAPE_ONLY = ("leg", "arm")        # limbs swing and change shape: a box shift of them is noise, so only shape counts
+
+
+def _shape_only(name):
+    return any(k in name for k in SHAPE_ONLY)
+
+
+def _move_words(t):
+    bits = []
+    if t["up_down"] >= 0.5:
+        bits.append(f"{t['up_down']:g} px up and down")
+    if t["fore_aft"] >= 1:
+        bits.append(f"{t['fore_aft']:g} px fore and aft")
+    if t.get("shape_change", 0) >= 0.15:
+        bits.append(f"changes shape ({t['shape_change']:.0%} of its pixels)")
+    if not bits:
+        return "stands still"
+    w = " and ".join(bits)
+    if t["up_down"] >= 0.5:
+        w += f" (high in frame {t['high']}, low in frame {t['low']})"
+    return w
+
+
+def _moves(t):
+    return t["up_down"] >= 0.5 or t["fore_aft"] >= 1 or t.get("shape_change", 0) >= 0.15
+
+
+def motion_differences(ours, ref):
+    """Plain-word differences, largest first: [(weight, text)]."""
+    out = []
+    lr = ref["label"]
+    for name, tr in ref["track"].items():
+        to = ours["track"].get(name)
+        if to is None:
+            if _moves(tr):
+                out.append((1.0, f"{_region_words(name)} {_verb(name, 'move')} in {lr} ({_move_words(tr)}); ours has no such region to compare"))
+            continue
+        if _shape_only(name):
+            cr, co = tr.get("shape_change", 0), to.get("shape_change", 0)
+            if abs(cr - co) >= 0.15:
+                out.append((1 + 4 * abs(cr - co), f"{_region_words(name)} change shape over {co:.0%} of their pixels per "
+                                                  f"frame in ours and {cr:.0%} in {lr} (limbs are compared by change of "
+                                                  f"shape only; see the strip)"))
+            continue
+        mr, mo = _moves(tr), _moves(to)
+        sr = tr["travel"] + 4 * tr.get("shape_change", 0)
+        so = to["travel"] + 4 * to.get("shape_change", 0)
+        if mr and not mo:
+            out.append((3 + sr, f"{_region_words(name)} {_verb(name, 'move')} in {lr} ({_move_words(tr)}) and {_verb(name, 'stand')} still in ours"))
+        elif mr and so < 0.6 * sr:
+            out.append((1.5 + sr - so, f"{_region_words(name)} {_verb(name, 'move')} less in ours: {_move_words(to)}, against "
+                                       f"{_move_words(tr)} in {lr}"))
+        elif mo and not mr:
+            out.append((0.5 + so, f"{_region_words(name)} {_verb(name, 'move')} in ours ({_move_words(to)}) and {_verb(name, 'stand')} still in {lr}"))
+        elif mo and mr and (round(abs(to["up_down"] - tr["up_down"])) >= 1 or
+                            (abs(to["fore_aft"] - tr["fore_aft"]) >= 1 and max(to["fore_aft"], tr["fore_aft"]) >= 2))                 and not so > 1.8 * sr + 1:
+            out.append((0.8 + abs(to["up_down"] - tr["up_down"]) / 2, f"{_region_words(name)} {_verb(name, 'move')} "
+                        f"in both, by different amounts: {_move_words(to)} in ours, {_move_words(tr)} in {lr}"))
+        elif mo and mr and so > 1.8 * sr + 1:
+            out.append((0.5 + so - sr, f"{_region_words(name)} {_verb(name, 'move')} more in ours: {_move_words(to)}, against "
+                                       f"{_move_words(tr)} in {lr}"))
+    for name, to in ours["track"].items():
+        if name not in ref["track"] and _moves(to):
+            out.append((0.3, f"{_region_words(name)} (ours only): {_move_words(to)}"))
+    for look, who in ((ours, "ours"), (ref, lr)):
+        pops = {}                                 # one line per pair of frames and direction, naming every region
+        for name, t in look["track"].items():
+            if _shape_only(name):
+                continue
+            for a_, b_, dx, dy in t["jumps"]:
+                if abs(dx) > abs(dy):
+                    what = f"{abs(dx)} px {'forward' if dx > 0 else 'back'}"
+                else:
+                    what = f"{abs(dy)} px {'down' if dy > 0 else 'up'}"
+                pops.setdefault((a_, b_, what.split()[-1]), []).append((_region_words(name), what))
+        for (a_, b_, _way), regs in sorted(pops.items()):
+            names = ", ".join(f"{r} ({w})" for r, w in regs)
+            out.append(((2.0 + 0.3 * len(regs)) if who == "ours" else 0.4,
+                        f"a pop in {who} between frames {a_} and {b_} (more than 2 px in one step, no frame between): {names}"))
+    po, pr = ours.get("planted", []), ref.get("planted", [])
+    if po or pr:
+        def med(v):
+            return float(np.median([d[2] for d in v])) if v else 0.0
+        fwd = [d for d in po if d[2] >= 1]
+        if fwd:
+            fr_ = ", ".join(f"{a_}-{b_}" for a_, b_, _d in fwd[:6])
+            out.append((2.5, f"a planted hoof slides forward in ours between frames {fr_} (a foot on the ground should "
+                             f"stay or drift back as the body passes over it); {lr}'s planted hooves drift "
+                             f"{abs(med(pr)):g} px {'back' if med(pr) <= 0 else 'forward'} a frame"))
+        big = [d for d in po if abs(d[2]) > 2]
+        big_r = [d for d in pr if abs(d[2]) > 2]
+        if big and len(big) > len(big_r):
+            out.append((2.0 if len(big) > 2 * len(big_r) else 1.0,
+                        "a planted hoof jumps more than 2 px in ours between frames "
+                        + ", ".join(f"{a_}-{b_} ({abs(d):g} px)" for a_, b_, d in big[:6])
+                        + f" ({lr}: {len(big_r)} such step(s) of {len(pr)}, ours {len(big)} of {len(po)}; feet are "
+                          "matched by position, so read this beside the strip)"))
+        if not fwd and not big and po and pr and abs(med(po) - med(pr)) >= 1:
+            out.append((0.8, f"planted hooves drift {abs(med(po)):g} px a frame in ours and {abs(med(pr)):g} px in {lr}"))
+    so_, sr_ = ours["stand_change"], ref["stand_change"]
+    if abs(so_ - sr_) >= 0.08:
+        out.append((1.0 + 5 * abs(so_ - sr_), f"from the standing frame to walk frame 1, {so_:.0%} of the pixels change "
+                                              f"in ours and {sr_:.0%} in {lr}"))
+    jumped = []
+    for name, t in ours["track"].items():
+        fs = t.get("from_stand")
+        if fs and not _shape_only(name) and (abs(fs[0]) > 2 or abs(fs[1]) > 2):
+            rf = (ref["track"].get(name) or {}).get("from_stand") or [0, 0, 0]
+            jumped.append(f"{_region_words(name)} {abs(fs[0]):g} px sideways and {abs(fs[1]):g} px up or down "
+                          f"({lr}: {abs(rf[0]):g} and {abs(rf[1]):g})")
+    if jumped:
+        out.append((1.0 + 0.2 * len(jumped), "from the standing frame to walk frame 1, these jump more than 2 px in ours: "
+                                             + "; ".join(jumped)))
+    return sorted(out, key=lambda t: -t[0])
+
+
+def _onion(prev, cur, zoom=4):
+    """cur over prev, each at half strength on the grey, the changed pixels tinted: new red, gone blue, recoloured
+    yellow."""
+    h, w = cur.shape[:2]
+    base = Image.new("RGBA", (w, h), BG + (255,))
+    for im in (prev, cur):
+        layer = im.copy()
+        layer[..., 3] = (layer[..., 3].astype(int) // 2).astype(np.uint8)
+        base.alpha_composite(Image.fromarray(layer))
+    pa, ca = prev[..., 3] > 0, cur[..., 3] > 0
+    recol = pa & ca & (np.abs(prev[..., :3].astype(int) - cur[..., :3].astype(int)).sum(-1) > 90)
+    tint = np.zeros((h, w, 4), np.uint8)
+    tint[ca & ~pa] = (255, 40, 40, 150)
+    tint[pa & ~ca] = (30, 120, 255, 150)
+    tint[recol] = (255, 230, 0, 60)
+    base.alpha_composite(Image.fromarray(tint))
+    return base.convert("RGB").resize((w * zoom, h * zoom), Image.NEAREST)
+
+
+def motion_picture(looks, studies, path, zoom=4):
+    """One row per look: the standing frame with its region boxes, stand > frame 1, then each walk frame over the one
+    before (and the last over frame 1, where the loop closes)."""
+    font = _font(11)
+    rows = []
+    for look, ms in zip(looks, studies):
+        fr = look.frames[ms["view"]]
+        stand, walk = fr[0], fr[1:] or fr[:1]
+        n = len(walk)
+        c0 = _on_grey(stand, zoom)
+        dr = ImageDraw.Draw(c0)
+        for name, b in ms["regions"].items():
+            col = MOTION_COLOURS.get(name, (255, 255, 255))
+            dr.rectangle([b[0] * zoom, b[1] * zoom, (b[2] + 1) * zoom - 1, (b[3] + 1) * zoom - 1], outline=col)
+            dr.text((b[0] * zoom + 2, b[1] * zoom + 1), name, fill=col, font=font)
+        cells = [("stand + regions", c0), ("stand > 1", _onion(stand, walk[0], zoom))]
+        for i in range(1, n):
+            cells.append((f"{i} > {i + 1}", _onion(walk[i - 1], walk[i], zoom)))
+        if n > 1:
+            cells.append((f"{n} > 1", _onion(walk[-1], walk[0], zoom)))
+        rows.append((f"{look.label} facing {ms['view']}", cells))
+    cw = max(c.width for _l, cs in rows for _t, c in cs)
+    ch = max(c.height for _l, cs in rows for _t, c in cs)
+    ncol = max(len(cs) for _l, cs in rows)
+    sheet = Image.new("RGB", (ncol * (cw + 4) + 4, len(rows) * (ch + 34) + 22), (40, 40, 40))
+    d = ImageDraw.Draw(sheet)
+    d.text((4, 4), "each frame over the one before at half strength: red = new pixels, blue = gone, yellow = recoloured",
+           fill=(230, 230, 230), font=font)
+    for r, (label, cells) in enumerate(rows):
+        y = 22 + r * (ch + 34)
+        d.text((4, y), label, fill=(255, 255, 255), font=font)
+        for c, (t, im) in enumerate(cells):
+            x = 4 + c * (cw + 4)
+            d.text((x, y + 14), t, fill=(200, 200, 200), font=font)
+            sheet.paste(im, (x, y + 30))
+    sheet.save(path)
+
+
+def motion_table(ms):
+    lines = [f"  {ms['label']} facing {ms['view']} ({ms['kind']}, {ms['frames']} walk frames); offsets from walk frame 1:"]
+    for name, t in ms["track"].items():
+        dy = " ".join(f"{v:+g}" for v in t["dy"])
+        dx = " ".join(f"{v:+g}" for v in t["dx"])
+        seen = f" (frames {','.join(map(str, t['frames_seen']))})" if "frames_seen" in t else ""
+        lines.append(f"    {name:<14} up/down {t['up_down']:>4g} px, fore/aft {t['fore_aft']:>4g} px, shape "
+                     f"{t.get('shape_change', 0):.0%}{seen}   dy {dy}   dx {dx}")
+    return lines
+
+
+def cmd_motion(a):
+    ours, ref = load_look(a.ours), load_look(a.ref)
+    regions = json.loads(Path(a.regions).read_text(encoding="utf-8")) if a.regions else None
+    kind = a.kind if a.kind != "auto" else None
+    views = list("ENWS") if a.view == "all" else [a.view]
+    out = guard_out(Path(a.out_dir) if a.out_dir else OUT_BASE / (a.out or f"{ours.label}_vs_{ref.label}_motion"))
+    out.mkdir(parents=True, exist_ok=True)
+    lines = [f"Motion check: {ours.label} beside {ref.label}",
+             "Information for the artist, never a pass or a fail. Largest first."]
+    report = {}
+    for v in views:
+        mo = motion_study(ours, v, kind, regions)
+        mr = motion_study(ref, v, kind or mo["kind"], None)
+        diffs = motion_differences(mo, mr)
+        motion_picture([ours, ref], [mo, mr], out / f"motion_{v}.png")
+        report[v] = {"ours": mo, "ref": mr, "differences": [{"weight": round(w, 2), "text": t} for w, t in diffs]}
+        lines += ["", f"== facing {v} ==", f"  picture: {out / f'motion_{v}.png'}"]
+        for w, t in diffs[:a.top] or [(0, "no motion differences found")]:
+            lines.append(f"  [{w:4.1f}] {t}")
+        lines += ["  -- every region, frame by frame --"] + motion_table(mo) + motion_table(mr)
+    text = "\n".join(lines)
+    (out / "motion.txt").write_text(text + "\n", encoding="utf-8")
+    (out / "motion.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
+    print(text)
+    print(f"\nwrote {out / 'motion.txt'}, motion.json and motion_<view>.png")
+    return report
+
+
+# ================================================================ the angle check (Jay, 2026-12-08, on the pony: "it looks higher
+# from tibias horse image")
+def angle_view(img, facing):
+    """How the camera shows a figure in one view (one frame): the lit top band against the flank, leg length against
+    body depth, head height against the back line, height to length, and where the far feet sit."""
+    a = img[..., 3] > 0
+    if not a.any():
+        return None
+    ys, xs = np.nonzero(a)
+    X0, Y0, X1, Y1 = box_of(ys, xs)
+    res = analyse(img, facing) or {}
+    ms = res.get("masses", [])
+    body = next((m["box"] for m in ms if m["kind"] == "body"), [X0, Y0, X1, Y1])
+    head = next((m["box"] for m in ms if m["kind"] == "head"), None)
+    W = X1 - X0 + 1
+    # the back line and the belly, read straight off the columns of the barrel (22-50 % of the width from the rear),
+    # where a side view shows daylight between the fore and hind legs: the first run of each column from the top is
+    # the body, its top the back and its bottom the belly (columns whose first run reaches the ground are a leg).
+    if facing == "E":                    # the barrel: from just in front of the tail to the middle, clear of the neck
+        mx0, mx1 = X0 + round(0.22 * W), X0 + round(0.50 * W)
+    elif facing == "W":
+        mx0, mx1 = X1 - round(0.50 * W), X1 - round(0.22 * W)
+    else:
+        mx0, mx1 = X0 + round(0.40 * W), X0 + round(0.60 * W)
+    tops, bellies = [], []
+    for x in range(mx0, mx1 + 1):
+        runs = _runs(a[:, x])
+        if runs:
+            tops.append(runs[0][0])
+            if runs[0][1] < Y1 - 2:
+                bellies.append(runs[0][1])
+    back = int(round(np.median(tops))) if tops else Y0
+    by1 = int(round(np.median(bellies))) if bellies else int(body[3])
+    if facing in "EW":
+        head = None
+        hx0, hx1 = (X1 - round(0.33 * W) + 1, X1) if facing == "E" else (X0, X0 + round(0.33 * W) - 1)
+        hcols = [_runs(a[:, x])[0][0] for x in range(hx0, hx1 + 1) if a[:, x].any()]
+        if hcols:
+            head = [hx0, int(min(hcols)), hx1, back]
+    depth = max(1, by1 - back + 1)
+    L = luminance(img[..., :3])
+    edge = a & ~erode(a, 1)
+    inner = a & ~(edge & (L < OUTLINE_LUM))
+    band = inner[back:by1 + 1, mx0:mx1 + 1]
+    Lb = L[back:by1 + 1, mx0:mx1 + 1]
+    rowmean = [float(Lb[r][band[r]].mean()) if band[r].sum() >= 2 else None for r in range(band.shape[0])]
+    top_rows = 0
+    if band.any():
+        # the end of the lit top plane: the row where the body darkens most steeply (the terminator), looked for in the
+        # upper 70 % of the body below the brightest row; no clear step (under 6 levels) means no top plane is drawn
+        prof = np.array([v if v is not None else np.nan for v in rowmean])
+        ok = ~np.isnan(prof)
+        if ok.sum() >= 4:
+            idx = np.arange(len(prof))
+            prof = np.interp(idx, idx[ok], prof[ok])
+            sm = np.convolve(np.pad(prof, 1, mode="edge"), np.ones(3) / 3, mode="valid")
+            lim = max(2, int(0.7 * len(sm)))
+            peak = int(np.argmax(sm[:lim]))
+            drops = [(sm[r] - sm[r + 1], r) for r in range(peak, lim - 1)]
+            if drops:
+                step, r = max(drops)
+                if step >= 6:
+                    top_rows = r + 1
+        rr = np.nonzero(band)[0] + back
+        mid = back + depth / 2
+        upper, lower = Lb[band][rr < mid], Lb[band][rr >= mid]
+        top_light = round(float((upper.mean() - lower.mean()) / 255.0), 3) if len(upper) and len(lower) else 0.0
+    else:
+        top_light = 0.0
+    out = {"box": [int(X0), int(Y0), int(X1), int(Y1)], "back": back, "belly": int(by1), "ground": int(Y1),
+           "depth": int(depth), "top_rows": int(top_rows), "top_share": round(top_rows / depth, 3),
+           "top_light": top_light, "leg": int(Y1 - by1), "leg_ratio": round((Y1 - by1) / depth, 2),
+           "h_to_l": round((Y1 - Y0 + 1) / (X1 - X0 + 1), 2)}
+    if head is not None:
+        out["head_top"] = int(head[1])
+        out["head_above_back"] = int(back - head[1])
+        out["head_share"] = round((back - head[1]) / depth, 2)
+    if facing in "EW":
+        pairs, _spread = near_far_offsets(img)
+        out["far_up"] = round(float(np.mean([p[1] for p in pairs])), 1) if pairs else None
+        out["far_left"] = round(float(np.mean([p[0] for p in pairs])), 1) if pairs else None
+    return out
+
+
+def angle_study(look):
+    out = {"label": look.label, "views": {}}
+    for d in DIRS:
+        fr = look.frames[d]
+        st = angle_view(fr[0], d)
+        if st is not None and d in "EW":
+            every = [v for v in (angle_view(f, d) for f in fr) if v]
+            ups = [v["far_up"] for v in every if v.get("far_up") is not None]
+            lefts = [v["far_left"] for v in every if v.get("far_left") is not None]
+            st["far_up"] = round(float(np.mean(ups)), 1) if ups else None
+            st["far_left"] = round(float(np.mean(lefts)), 1) if lefts else None
+            st["far_pairs"] = len(ups)
+        out["views"][d] = st
+    return out
+
+
+def angle_differences(ours, ref):
+    out = []
+    lr = ref["label"]
+    for d in "ESWN":
+        o, r = ours["views"].get(d), ref["views"].get(d)
+        if not o or not r:
+            continue
+        side = d in "EW"                 # leg, head and top-plane measures only mean something in a side view
+        dt = o["top_share"] - r["top_share"]
+        if side and abs(dt) >= 0.05:
+            if not r["top_rows"] or not o["top_rows"]:
+                lit, flat, who = (o, r, "ours") if o["top_rows"] else (r, o, lr)
+                out.append((5 * abs(dt), f"facing {d}: {who} lights the top {lit['top_share']:.0%} of the body as a top "
+                                         f"plane (a clear darkening step below it); "
+                                         f"{'ours' if who != 'ours' else lr} draws no such step (one tone from back to "
+                                         f"belly), so {'ours' if who == 'ours' else lr} reads as showing more of the back"))
+            else:
+                out.append((10 * abs(dt), f"facing {d}: ours shows {o['top_share']:.0%} lit top band against the flank, "
+                                          f"{lr} {r['top_share']:.0%}: reads as seen from {'higher' if dt > 0 else 'lower'}"))
+        dl = o["top_light"] - r["top_light"]
+        if abs(dl) >= 0.05:
+            out.append((6 * abs(dl), f"facing {d}: the upper half of ours' body is {o['top_light']:+.0%} lighter than "
+                                     f"the lower half, {lr} {r['top_light']:+.0%}: "
+                                     + ("more light on the top plane in ours" if dl > 0 else "less light on the top plane in ours")))
+        dg = o["leg_ratio"] - r["leg_ratio"]
+        if side and abs(dg) >= 0.1:
+            out.append((4 * abs(dg), f"facing {d}: ours shows {o['leg']} px of leg for {o['depth']} px of body depth "
+                                     f"({o['leg_ratio']:.2f}), {lr} {r['leg']} px for {r['depth']} px ({r['leg_ratio']:.2f}): "
+                                     f"ours stands {'taller on its legs' if dg > 0 else 'lower on its legs'}"))
+        if side and "head_share" in o and "head_share" in r:
+            dh = o["head_share"] - r["head_share"]
+            if abs(dh) >= 0.15:
+                out.append((3 * abs(dh), f"facing {d}: ours carries the head top {o['head_above_back']} px above the back "
+                                         f"line ({o['head_share']:.2f} of body depth), {lr} {r['head_above_back']} px "
+                                         f"({r['head_share']:.2f}): ours holds the head {'higher' if dh > 0 else 'lower'}"))
+        dr_ = o["h_to_l"] - r["h_to_l"]
+        if abs(dr_) >= 0.08:
+            out.append((5 * abs(dr_), f"facing {d}: ours is {o['h_to_l']:.2f} as tall as it is long, {lr} {r['h_to_l']:.2f}: "
+                                      f"ours is {'taller for its length' if dr_ > 0 else 'longer for its height'}"))
+        if d in "EW" and o.get("far_up") is not None and r.get("far_up") is not None:
+            du = o["far_up"] - r["far_up"]
+            if abs(du) >= 1 or abs(o["far_left"] - r["far_left"]) >= 1.5:
+                lr_ = lambda v: f"{abs(v):g} px {'left' if v >= 0 else 'right'}"          # noqa: E731
+                out.append((1.5 * abs(du) + 0.3, f"facing {d}: ours' far feet sit {o['far_up']:g} px up and "
+                                                 f"{lr_(o['far_left'])} of the near feet, {lr} {r['far_up']:g} px up "
+                                                 f"and {lr_(r['far_left'])} ({o['far_pairs']} and {r['far_pairs']} "
+                                                 f"pairs seen, so a thin sign): a larger rise reads as seen from higher"))
+    return sorted(out, key=lambda t: -t[0])
+
+
+def angle_lines(st, d):
+    v = st["views"].get(d)
+    if not v:
+        return f"    {st['label']}: nothing drawn"
+    if d not in "EW":
+        return (f"    {st['label']:<22} upper half {v['top_light']:+.0%}, height/length {v['h_to_l']:.2f} (facing {d} only "
+                f"these two are measured: back, belly and legs overlap end-on)")
+    s = (f"    {st['label']:<22} top band {v['top_share']:.0%} ({v['top_rows']} of {v['depth']} rows), upper half "
+         f"{v['top_light']:+.0%}, leg {v['leg']} px / depth {v['depth']} px = {v['leg_ratio']:.2f}, "
+         f"height/length {v['h_to_l']:.2f}")
+    if "head_above_back" in v:
+        s += f", head top {v['head_above_back']:+d} px over the back"
+    if v.get("far_up") is not None:
+        s += (f", far feet {v['far_up']:g} up {abs(v['far_left']):g} {'left' if v['far_left'] >= 0 else 'right'} "
+              f"({v['far_pairs']} pairs)")
+    return s
+
+
+def angle_picture(looks, studies, path, zoom=4):
+    font = _font(11)
+    cols = []
+    for look, st in zip(looks, studies):
+        cells = []
+        for d in "ESWN":
+            v = st["views"].get(d)
+            c = _on_grey(look.frames[d][0], zoom)
+            if v:
+                dr = ImageDraw.Draw(c)
+                for y, col in ((v["back"], (0, 220, 255)), (v["back"] + v["top_rows"], (255, 240, 0)),
+                               (v["belly"] + 1, (60, 120, 255)), (v["ground"] + 1, (255, 150, 0))):
+                    dr.line([0, y * zoom, c.width, y * zoom], fill=col)
+                if "head_top" in v:
+                    dr.line([0, v["head_top"] * zoom, c.width, v["head_top"] * zoom], fill=(255, 60, 220))
+            cells.append((d, c))
+        cols.append((look.label, cells))
+    cw = max(c.width for _l, cs in cols for _d, c in cs)
+    ch = max(c.height for _l, cs in cols for _d, c in cs)
+    sheet = Image.new("RGB", (len(cols) * (cw + 6) + 6, 4 * (ch + 16) + 40), (40, 40, 40))
+    dr = ImageDraw.Draw(sheet)
+    dr.text((6, 4), "lines: cyan back line, yellow end of the lit top band, blue belly, orange ground, pink head top",
+            fill=(230, 230, 230), font=font)
+    for c, (label, cells) in enumerate(cols):
+        x = 6 + c * (cw + 6)
+        dr.text((x, 22), label, fill=(255, 255, 255), font=font)
+        for r, (d, im) in enumerate(cells):
+            y = 38 + r * (ch + 16)
+            dr.text((x, y), f"facing {d}", fill=(200, 200, 200), font=font)
+            sheet.paste(im, (x, y + 14))
+    sheet.save(path)
+
+
+def cmd_angle(a):
+    ours, ref = load_look(a.ours), load_look(a.ref)
+    so, sr = angle_study(ours), angle_study(ref)
+    out = guard_out(Path(a.out_dir) if a.out_dir else OUT_BASE / (a.out or f"{ours.label}_vs_{ref.label}_angle"))
+    out.mkdir(parents=True, exist_ok=True)
+    angle_picture([ours, ref], [so, sr], out / "angle.png")
+    diffs = angle_differences(so, sr)
+    lines = [f"Angle check: {ours.label} beside {ref.label} (standing frames; far feet over every frame)",
+             "Information for the artist, never a pass or a fail. Largest first.", ""]
+    for w, t in diffs or [(0, "no camera differences found")]:
+        lines.append(f"  [{w:4.1f}] {t}")
+    for d in "ESWN":
+        lines += ["", f"  facing {d}:", angle_lines(so, d), angle_lines(sr, d)]
+    text = "\n".join(lines)
+    (out / "angle.txt").write_text(text + "\n", encoding="utf-8")
+    (out / "angle.json").write_text(json.dumps({"ours": so, "ref": sr, "differences": [
+        {"weight": round(w, 2), "text": t} for w, t in diffs]}, indent=1), encoding="utf-8")
+    print(text)
+    print(f"\nwrote {out / 'angle.png'}, angle.txt, angle.json")
+    return diffs
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -1364,6 +2041,22 @@ def main(argv=None):
     c.add_argument("--out-dir")
     c.add_argument("--top", type=int, default=25)
     c.set_defaults(fn=cmd_compare)
+    m = sub.add_parser("motion")
+    m.add_argument("ours")
+    m.add_argument("ref")
+    m.add_argument("--view", default="E", choices=list("ENSW") + ["all"])
+    m.add_argument("--kind", default="auto", choices=["auto", "quadruped", "biped"])
+    m.add_argument("--regions", help="a JSON file of {name: [x0, y0, x1, y1]} boxes on our standing frame")
+    m.add_argument("--out")
+    m.add_argument("--out-dir")
+    m.add_argument("--top", type=int, default=25)
+    m.set_defaults(fn=cmd_motion)
+    g = sub.add_parser("angle")
+    g.add_argument("ours")
+    g.add_argument("ref")
+    g.add_argument("--out")
+    g.add_argument("--out-dir")
+    g.set_defaults(fn=cmd_angle)
     t = sub.add_parser("selftest")
     t.set_defaults(fn=lambda a: sys.exit(selftest()))
     a = p.parse_args(argv)
@@ -1519,6 +2212,80 @@ def selftest():
     dd = differences(study(flat), study(deep))
     hit = [t_ for _w, t_ in dd if "all four feet stand on one ground line" in t_]
     check(hit, "a side profile on one ground line is named against a reference with raised far feet", hit[:1])
+    # the motion check: a made-up horse whose head bobs, against one whose head stands still, and one that pops
+    def mtoy(phase, bob=(0,) * 8, legs=True):
+        im = np.zeros((64, 64, 4), np.uint8)
+        im[30:42, 14:46] = (150, 110, 60, 255)                        # body
+        dy = bob[(phase - 1) % 8] if phase else 0
+        im[16 + dy:28 + dy, 44:56] = (170, 125, 70, 255)              # head
+        im[26:31, 44:48] = (150, 110, 60, 255)                        # neck
+        im[30:36, 9:14] = (60, 40, 30, 255)                           # tail
+        sw = [0, 2, 3, 2, 0, -2, -3, -2][(phase - 1) % 8] if phase and legs else 0
+        for x in (40 + sw, 34 - sw, 20 + sw, 14 - sw):
+            im[42:56, max(0, x):x + 3] = (150, 110, 60, 255)
+        m = im[..., 3] > 0
+        im[m & ~erode(m, 1)] = (20, 14, 10, 255)
+        return im
+    bob = (0, 1, 2, 1, 0, 1, 2, 1)
+    still = Look("still", {d: [mtoy(p) for p in range(9)] for d in DIRS})
+    bobbing = Look("bobbing", {d: [mtoy(p, bob) for p in range(9)] for d in DIRS})
+    popping = Look("popping", {d: [mtoy(p, (0, 0, 4, 4, 0, 0, 4, 4)) for p in range(9)] for d in DIRS})
+    check(body_kind(still, "E") == "quadruped", "a four-legged side view is told from a two-legged one")
+    ms_b = motion_study(bobbing, "E")
+    check(ms_b["track"]["head"]["up_down"] == 2 and ms_b["track"]["head"]["high"] == 1 and ms_b["track"]["head"]["low"] == 3,
+          "the head's bob is measured with its high and low frames", ms_b["track"]["head"])
+    md = motion_differences(motion_study(still, "E", "quadruped"), ms_b)
+    hit = [t for _w, t in md if t.startswith("the head moves in bobbing") and "stands still in ours" in t]
+    check(hit, "a head that bobs in the reference and stands still in ours is named", md[:2])
+    mp = motion_differences(motion_study(popping, "E", "quadruped"), ms_b)
+    hit = [t for _w, t in mp if t.startswith("a pop in ours between frames 2 and 3") and "the head (4 px down)" in t]
+    check(hit, "a jump of more than 2 px between two frames is named as a pop", [t for _w, t in mp][:3])
+    with tempfile.TemporaryDirectory() as tmp:
+        motion_picture([still, bobbing], [motion_study(still, "E"), ms_b], Path(tmp) / "m.png")
+        with Image.open(Path(tmp) / "m.png") as im_:
+            check(im_.width >= 10 * 64 * 4, "the onion-skin strip holds the stand and every step at 4x", im_.size)
+    # a two-legged figure whose crown does not follow its head
+    def btoy(phase, crown_follows=True):
+        im = np.zeros((64, 64, 4), np.uint8)
+        dy = (0, 1, 2, 1, 0, 1, 2, 1)[(phase - 1) % 8] if phase else 0
+        im[34:50, 26:38] = (60, 80, 150, 255)                          # torso
+        im[50:62, 27:31] = im[50:62, 33:37] = (50, 50, 60, 255)        # legs
+        im[22 + dy:34, 28:36] = (220, 180, 150, 255)                   # head
+        cdy = dy if crown_follows else 0
+        im[18 + cdy:22 + cdy, 28:36] = (230, 200, 40, 255)             # crown
+        return im
+    good_b = Look("crowned", {d: [btoy(p) for p in range(9)] for d in DIRS})
+    bad_b = Look("loose", {d: [btoy(p, False) for p in range(9)] for d in DIRS})
+    check(body_kind(good_b, "E") == "biped", "a two-legged figure is found as one")
+    bd = motion_differences(motion_study(bad_b, "E"), motion_study(good_b, "E"))
+    hit = [t for _w, t in bd if t.startswith("the crown") and ("stands still in ours" in t or "less in ours" in t)]
+    check(hit, "a crown that does not follow the head is named", [t for _w, t in bd][:3])
+    # the angle check: a lit top plane against one tone; longer legs
+    def atoy(lit_rows=0, leg=12):
+        im = np.zeros((64, 64, 4), np.uint8)
+        top = 50 - leg - 16
+        im[top:top + 16, 10:50] = (110, 80, 50, 255)
+        if lit_rows:
+            im[top + 1:top + 1 + lit_rows, 10:50] = (190, 150, 100, 255)
+        im[top - 10:top + 2, 42:54] = (110, 80, 50, 255)               # head and neck
+        for x in (14, 22, 38, 45):
+            im[top + 16:50, x:x + 3] = (110, 80, 50, 255)
+        m = im[..., 3] > 0
+        im[m & ~erode(m, 1)] = (20, 14, 10, 255)
+        return im
+    lit = angle_view(atoy(6), "E")
+    check(lit["back"] == 50 - 12 - 16 and abs(lit["depth"] - 16) <= 1, "the back line and the belly are found",
+          (lit["back"], lit["depth"]))
+    check(5 <= lit["top_rows"] <= 8, "the lit top plane ends at its darkening step", lit["top_rows"])
+    check(angle_view(atoy(0), "E")["top_rows"] == 0, "one tone from back to belly is no top plane")
+    alit = Look("lit", {d: [atoy(6)] * 9 for d in DIRS})
+    aflat = Look("flat", {d: [atoy(0)] * 9 for d in DIRS})
+    along = Look("long", {d: [atoy(0, leg=18)] * 9 for d in DIRS})
+    ad = angle_differences(angle_study(alit), angle_study(aflat))
+    check([t for _w, t in ad if "facing E: ours lights the top" in t], "a lit top plane against one tone is named", ad[:1])
+    ad = angle_differences(angle_study(along), angle_study(aflat))
+    check([t for _w, t in ad if "facing E" in t and "taller on its legs" in t], "longer legs against body depth are named",
+          ad[:2])
     bad = results.count(False)
     print(f"construct selftest: {'ALL PASS' if not bad else str(bad) + ' FAILED'} ({len(results)} checks)")
     return 1 if bad else 0
