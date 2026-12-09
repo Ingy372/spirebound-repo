@@ -3,7 +3,7 @@
   "title": "Fell Pony: a fresh sketch drawn from above (rough)",
   "kind": "art",
   "date": "2026-12-09",
-  "status": "open",
+  "status": "answered",
   "ask": "Is this the view you meant? It is rough on purpose; if the view is right it gets finished (head, ears, mane, legs cleaned up).",
   "recommend": "Yes on the view: the body is one mass covering the leg tops, legs are short stubs, a far leg is hidden and the head hangs in front of the chest, as on Tibia's horse. The head and ears are rough and need the finishing pass.",
   "old": [],
@@ -11,5 +11,9 @@
   "pictures": [
     ".local/review/hl10/fresh/fresh_sketch_sheet.png",
     ".local/review/hl10/fresh/new_vs_a2_8x.png"
-  ]
+  ],
+  "answer": {
+    "words": "we need to take a different approach with creating mounts. we are on the same issue. the camera angle its being drawn from is still wrong. it looks like its drawn from a slight more of a top down view, but the side view is still too dominate.",
+    "date": "2026-12-09"
+  }
 }

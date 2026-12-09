@@ -17,6 +17,8 @@ For anything Jay judges by eye (an outfit, an addon, a mount, a boss, a shop loo
 
 - **The answer to the camera question (2026-12-09, after nine rounds):** "the tibian horse looks like its drawn more from a top view almost. 1 of its legs isnt visable. where as ours is drawn from a side view. every leg is visible. this is one detail." Tibia's creatures are drawn from above and in front, not as a side elevation: the body is one mass that covers the tops of the legs, there is no belly line with four full legs hanging under it, a far leg is often hidden, the mane and back are seen from on top, the head shows its forehead. A side view with every leg in full is the fault, whatever a tool's numbers say. (The camera tool's first fit called the horse "nearly level": wrong; trust the eye on this until the tool is corrected.) When Jay says an angle is off and it is not clear which way, show him two rough sketches pushed in opposite directions rather than guessing.
 
+- **A fresh drawing was still not enough (2026-12-09, on the from-above sketch):** "we need to take a different approach with creating mounts. we are on the same issue. the camera angle its being drawn from is still wrong. it looks like its drawn from a slight more of a top down view, but the side view is still too dominate." The camera is no longer left to the artist: Jay picks it from a ladder of grey 3D renders beside Tibia's horse (`camera.py ladder`), and the picked render is the silhouette the drawing must stay inside. No mount is drawn before the pick.
+
 ## Depth and finish
 
 - "tibias horse looks 'drawn' but it somehow has depth. the horse im seeing looks totally flat." A dark body with bright accents, clear tone steps, a light source; never one flat fill.

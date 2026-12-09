@@ -442,7 +442,18 @@ local function onPositionChange(player, newPos, oldPos)
   end
 end
 
+-- Coins are used on the spot (Jay, 2026-12-09: "stacks of gold should turn into platinum upon right clicking.
+-- not turning into crosshairs to use on yourself"). The client's item file marks coins as "use with", which
+-- turns the pointer into crosshairs; the server changes a stack up on a plain use, so coins are never "use with".
+local COINS = { [3031] = true, [3035] = true, [3043] = true }
+local originalIsMultiUse
+
 function init()
+  originalIsMultiUse = Item.isMultiUse
+  Item.isMultiUse = function(self)
+    if COINS[self:getId()] then return false end
+    return originalIsMultiUse(self)
+  end
   pcall(syncBotScripts)
   connect(LocalPlayer, { onPositionChange = onPositionChange, onExperienceRateChange = hideXpRate })
   ProtocolGame.registerExtendedJSONOpcode(OPCODE, onMessage)
@@ -486,6 +497,7 @@ function hideTasks()
 end
 
 function terminate()
+  if originalIsMultiUse then Item.isMultiUse = originalIsMultiUse end
   g_keyboard.unbindKeyDown('J')
   if SpireJournalUi.button then
     SpireJournalUi.button:destroy()
