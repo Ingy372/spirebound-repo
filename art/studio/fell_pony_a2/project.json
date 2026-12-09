@@ -1,0 +1,131 @@
+{
+ "name": "fell_pony_a2",
+ "size": 64,
+ "views": [
+  "E"
+ ],
+ "diagonal": true,
+ "note": "south = east turned about the diagonal, north = west turned (Tibia's rule)",
+ "palette": {},
+ "layers": [
+  {
+   "name": "far_hind",
+   "tag": "far_hind",
+   "pivot": [
+    27,
+    45
+   ],
+   "z": 0.0,
+   "locked": false
+  },
+  {
+   "name": "far_fore",
+   "tag": "far_fore",
+   "pivot": [
+    46,
+    45
+   ],
+   "z": 1.0,
+   "locked": false
+  },
+  {
+   "name": "far_ear",
+   "tag": "far_ear",
+   "pivot": null,
+   "z": 2.0,
+   "locked": false
+  },
+  {
+   "name": "tail",
+   "tag": "tail",
+   "pivot": [
+    21,
+    34
+   ],
+   "z": 3.0,
+   "locked": false
+  },
+  {
+   "name": "body",
+   "tag": "body",
+   "pivot": null,
+   "z": 4.0,
+   "locked": false
+  },
+  {
+   "name": "near_hind",
+   "tag": "near_hind",
+   "pivot": [
+    27,
+    45
+   ],
+   "z": 5.0,
+   "locked": false
+  },
+  {
+   "name": "neck",
+   "tag": "neck",
+   "pivot": [
+    44,
+    31
+   ],
+   "z": 6.0,
+   "locked": false
+  },
+  {
+   "name": "near_fore",
+   "tag": "near_fore",
+   "pivot": [
+    49,
+    45
+   ],
+   "z": 7.0,
+   "locked": false
+  },
+  {
+   "name": "mane",
+   "tag": "mane",
+   "pivot": [
+    42,
+    31
+   ],
+   "z": 8.0,
+   "locked": false
+  },
+  {
+   "name": "head",
+   "tag": "head",
+   "pivot": [
+    50,
+    26
+   ],
+   "z": 9.0,
+   "locked": false
+  },
+  {
+   "name": "near_ear",
+   "tag": "near_ear",
+   "pivot": null,
+   "z": 10.0,
+   "locked": false
+  },
+  {
+   "name": "forelock",
+   "tag": "forelock",
+   "pivot": null,
+   "z": 11.0,
+   "locked": false
+  }
+ ],
+ "locks": {},
+ "frames": {
+  "E": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ]
+ },
+ "source": null
+}
