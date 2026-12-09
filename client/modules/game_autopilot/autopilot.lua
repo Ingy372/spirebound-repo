@@ -560,10 +560,15 @@ end
 -- (Jay, 2026-12-09: right-clicking a gold stack gave crosshairs instead of changing it to platinum)
 function handlers.rightclick(player)
     if not stepData.sent then
-        local done = false
-        for _, c in pairs(g_game.getContainers()) do
-            for _, it in ipairs(c:getItems()) do
-                if not done and it:getId() == step.id then
+        local done, it = false, nil
+        for _, c in pairs(g_game.getContainers()) do         -- the biggest stack, as a player clicks the full one
+            for _, x in ipairs(c:getItems()) do
+                if x:getId() == step.id and (not it or x:getCount() > it:getCount()) then it = x end
+            end
+        end
+        for _ = 1, 1 do
+            do
+                if it then
                     done = true
                     if it:isMultiUse() then
                         log('rightclick: crosshairs (the client treats item ' .. step.id .. ' as use-with)')
