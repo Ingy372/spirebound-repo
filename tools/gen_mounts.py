@@ -59,7 +59,9 @@ QUEST = "The First Saddle"
 HALTER_ROPE = 1              # the ropemaker makes a halter from a coil of rope (3003) and a few coins
 HALTER_ITEM = (12307, "halter", "halters",
                "A rope halter laid by Ropemaker Iwan of Highrest, for leading a gentled beast home.")
-OAT_CAKE_ITEM = (11685, "oat cake", "oat cakes",
+OAT_CAKE_ITEM = (12802, "oat cake", "oat cakes",   # (Tibia's sugar oat, a taming item: it can be used on a pony;
+              # 11685, a cookie, could only be eaten, so no player could hold one out: night proof f2_stable 2026-12-09)
+
                  "A hard, sweet cake of oats and honey. Highland ponies will come to a steady hand that holds one out.")
 ROPE = 3003
 

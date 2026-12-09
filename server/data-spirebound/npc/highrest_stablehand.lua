@@ -17,7 +17,7 @@ npcConfig.voices = {
 	{ text = "One day this yard will be the busiest in town." },
 }
 npcConfig.shop = {
-	{ itemName = "oat cake", clientId = 11685, buy = 35 },
+	{ itemName = "oat cake", clientId = 12802, buy = 35 },
 }
 
 local keywordHandler = KeywordHandler:new()

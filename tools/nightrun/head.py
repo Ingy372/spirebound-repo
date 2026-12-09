@@ -146,7 +146,7 @@ FOOD_IDS = {3577, 3578, 3582, 3585, 3586, 3587, 3588, 3589, 3590, 3591, 3592, 35
 # never sold, so they do not make the bag "full": coins, potions, empty flasks, arrows, spears, rope, shovel, rod, torch,
 # Waycrystals (amber, verdant), The First Saddle's halter and oat cakes
 KEEP_IDS = {3031, 3035, 3043, 266, 236, 239, 268, 237, 238, 283, 284, 285, 3447, 3446, 3448, 3277, 3003, 3457, 3483, 2920,
-            3251, 11454, 12307, 11685} | FOOD_IDS
+            3251, 11454, 12307, 12802} | FOOD_IDS
 # what to carry out of town, by class: (health potions, mana potions, food, arrows)
 SUPPLY = {"Vanguard": (25, 8, 10, 0), "Ranger": (20, 15, 10, 300), "Arcanist": (12, 35, 10, 0), "Mystic": (12, 35, 10, 0)}
 # How the tester passes each Arrival Yard gate (scripts/spirebound/tutorial.lua SpireTutorial.STEPS). The self-test

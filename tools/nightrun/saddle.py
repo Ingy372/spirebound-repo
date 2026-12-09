@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 WYN, IWAN = "Stablehand Wyn", "Ropemaker Iwan"
-OAT_CAKE, HALTER, ROPE = 11685, 12307, 3003
+OAT_CAKE, HALTER, ROPE = 12802, 12307, 3003
 COATS = {"dun": 1, "grulla": 2, "red dun": 3}                         # Wyn's words for the three herds
 PONY = {1: "Dun Fell Pony", 2: "Grulla Fell Pony", 3: "Red Dun Fell Pony"}
 MEADOWS = {"the near meadow": 1, "the far meadow": 2}
@@ -136,6 +136,22 @@ def selftest(text=None) -> bool:
         bad.append("the quest log no longer names the herd (M.journalLines 'gentle one of ...')")
     if herd_from("gentle one of the red dun Fell Ponies, grazing north of Highrest (the far meadow, marked") != (3, 2):
         bad.append("herd_from misreads Wyn's line")
+    # the oat cake and the halter are used ON something (a pony): the game's item data must allow "use with" (2026-12-09:
+    # the first oat cake was a cookie that could only be eaten, so no player could hold one out)
+    try:
+        import sys as _sys
+        _sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "maps")]
+        import appearances as _AP
+        import wilds as _W
+        found = _W.appearances_file(ROOT)
+        if found:
+            _AP.FLAG_FIELDS.setdefault(9, "multiuse")
+            items = _AP.load(str(found))
+            for iid, what in ((OAT_CAKE, "oat cake"), (HALTER, "halter")):
+                if not items.get(iid, ({}, ""))[0].get("multiuse"):
+                    bad.append(f"the {what} ({iid}) cannot be used on a pony (not a use-with item in the game's data)")
+    except Exception as e:                      # no client files on this machine: the check is skipped, never failed
+        print(f"nightrun saddle selftest: item flags not checked ({type(e).__name__})")
     if bad:
         print("nightrun saddle selftest: " + "; ".join(bad))
     return not bad
