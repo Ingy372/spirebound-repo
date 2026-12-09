@@ -61,6 +61,7 @@ function H.kindOf(s)
     if d:find('^your party takes less damage') then return 'dr_party' end
     if d:find('^you take less damage') then return 'dr_self' end
     if d:find('^makes food') then return 'food' end
+    if d:find('^damage takes your mana before your health') then return 'manashield' end
     return 'other'
 end
 
@@ -76,7 +77,7 @@ end
 -- the kit in the same shape autopilot.lua's useKit reads ("/pilot fightkit" used to fill it)
 function H.buildKit(player)
     local voc, lvl, maxMana = player:getVocation(), player:getLevel(), player:getMaxMana()
-    local k = { attack = {}, heal = {}, skills = {}, ally = {}, buff = {}, food = {}, owned = {} }
+    local k = { attack = {}, heal = {}, skills = {}, ally = {}, buff = {}, food = {}, owned = {}, shield = {} }
     local book = SpellInfo and SpellInfo.Default or {}
     for name, s in pairs(book) do
         if s.type ~= 'Sword skill' and table.contains(s.vocations or {}, H.serverVoc(voc)) and learnLevel(s, voc) <= lvl
@@ -106,6 +107,8 @@ function H.buildKit(player)
                 e.kind = kind; e.dur = 0; table.insert(k.buff, e)
             elseif kind == 'food' then
                 table.insert(k.food, e)
+            elseif kind == 'manashield' then -- (Jay, 2026-12-09: casters hunt behind a mana shield)
+                table.insert(k.shield, e)
             end
         end
     end
@@ -138,7 +141,9 @@ end
 
 -- class thresholds (design 6.1: "by health thresholds that depend on the class")
 local HEAL_AT = { Vanguard = 0.5, Ranger = 0.6, Arcanist = 0.65, Mystic = 0.65 }
-local POTION_AT = { Vanguard = 35, Ranger = 45, Arcanist = 50, Mystic = 50 }
+-- casters drink health potions only as a last resort: they heal health with their spells and live on mana potions
+-- (Jay, 2026-12-09: "using almost solely magic potions. their healings bots should be set to use magic spells to heal")
+local POTION_AT = { Vanguard = 35, Ranger = 45, Arcanist = 30, Mystic = 30 }
 local HOLD = { Vanguard = 4, Ranger = 2, Arcanist = 2, Mystic = 2 }   -- monsters next to it before it backs off when hurt
 function H.healAt(voc) return HEAL_AT[VOCN[voc] or ''] or 0.6 end
 function H.potionAt(voc) return POTION_AT[VOCN[voc] or ''] or 45 end

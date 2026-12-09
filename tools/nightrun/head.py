@@ -148,7 +148,13 @@ FOOD_IDS = {3577, 3578, 3582, 3585, 3586, 3587, 3588, 3589, 3590, 3591, 3592, 35
 KEEP_IDS = {3031, 3035, 3043, 266, 236, 239, 268, 237, 238, 283, 284, 285, 3447, 3446, 3448, 3277, 3003, 3457, 3483, 2920,
             3251, 11454, 12307, 12802} | FOOD_IDS
 # what to carry out of town, by class: (health potions, mana potions, food, arrows)
-SUPPLY = {"Vanguard": (25, 8, 10, 0), "Ranger": (20, 15, 10, 300), "Arcanist": (12, 35, 10, 0), "Mystic": (12, 35, 10, 0)}
+# Casters (Jay, 2026-12-09): "for the play test, mystics and arcanists should be using mana shields and using almost
+# solely magic potions. their healings bots should be set to use magic spells to heal their health. this is how most
+# casters play. its probably not that the monsters or fields are to hard. the casters are very weak without mana
+# shields." So they carry mana potions and only a handful of plain health potions (the ones their class may drink); the
+# client keeps Mana Ward up and heals with spells (client/modules/game_autopilot/autopilot.lua useKit).
+SUPPLY = {"Vanguard": (25, 8, 10, 0), "Ranger": (20, 15, 10, 300), "Arcanist": (4, 70, 10, 0), "Mystic": (4, 70, 10, 0)}
+CASTERS = ("Arcanist", "Mystic")
 # How the tester passes each Arrival Yard gate (scripts/spirebound/tutorial.lua SpireTutorial.STEPS). The self-test
 # (night.py selftest) fails when the yard gets a gate this table does not know, so a new gate is never met at night.
 PREFER = {"Vanguard": ("sword", "axe", "club", "mace"), "Ranger": ("bow", "crossbow", "spear"),
@@ -427,7 +433,7 @@ class Tester:
         # 2026-12-07: the Vanguard's bag of keepers sent it to town every 3 minutes all night)
         if sum(1 for i, _ in st.get("bagIds", []) if i not in KEEP_IDS) >= 14:
             return "backpack nearly full"
-        if hp < max(3, want[0] // 5):
+        if hp < (1 if self.cls in CASTERS else max(3, want[0] // 5)):   # (casters heal with spells: only none left counts)
             self.ran_low = self.ran_low or self.played
             return "low on health potions"
         if want[1] >= 20 and mp < want[1] // 5:
@@ -461,7 +467,9 @@ class Tester:
                 budget -= k * each[name]
 
         take("ham", need["ham"], cap=max(3 * each["ham"], budget * 15 // 100))
-        take("health potion", 5)
+        if self.cls in CASTERS:                          # (Jay, 2026-12-09) mana first: it is the caster's health
+            take("mana potion", need["mana potion"], cap=budget * 85 // 100)
+        take("health potion", min(5, want[0]))
         take("arrow", need["arrow"], cap=budget * 40 // 100)
         if want[1] >= 20:                                # a caster lives on mana: its potions before more health ones
             take("mana potion", need["mana potion"], cap=budget * 70 // 100)
@@ -1125,9 +1133,34 @@ def dodge_selftest(bosses_text=None) -> bool:
     return ok
 
 
+def caster_selftest() -> bool:
+    """Jay, 2026-12-09: casters hunt behind a mana shield, heal with spells and carry mostly mana potions. The client must
+    still know the shield by the spellbook's own words (tools/gen_spellbook.py) and cast it, and the supplies must hold."""
+    bad = []
+    gs = (ROOT / "tools/gen_spellbook.py").read_text(encoding="utf-8")
+    m = re.search(r'"manashield": "([^"]+)"', gs)
+    hands = (ROOT / "client/modules/game_autopilot/hands.lua").read_text(encoding="utf-8")
+    pilot = (ROOT / "client/modules/game_autopilot/autopilot.lua").read_text(encoding="utf-8")
+    if not m or f"d:find('^{m.group(1).lower()}')" not in hands:
+        bad.append("the client no longer knows the mana shield by its spellbook text")
+    if "cast(e, 'mana shield')" not in pilot or "PlayerStates.ManaShield" not in pilot:
+        bad.append("the client no longer keeps the mana shield up")
+    for c in CASTERS:
+        hp, mp = SUPPLY[c][0], SUPPLY[c][1]
+        if hp > 5 or mp < 50:
+            bad.append(f"{c} supplies are not mana first ({hp} health, {mp} mana)")
+    sp = (ROOT / "server/data-spirebound/lib/spirebound/spells.lua").read_text(encoding="utf-8")
+    shields = re.findall(r'voc = \{ (\w) \}, level = (\d+)[^\n]*kind = "manashield"', sp)
+    if not any(v == "A" for v, _ in shields):
+        bad.append("the Arcanist has no mana shield spell any more (lib/spirebound/spells.lua)")
+    if bad:
+        print("nightrun caster selftest: " + "; ".join(bad))
+    return not bad
+
+
 def keepup_selftest() -> bool:
     """NR11: the real game passes, and a planted new yard gate and a planted new NPC question both fail."""
-    ok = yard_selftest() and question_selftest() and dodge_selftest() and floor2_selftest()
+    ok = yard_selftest() and question_selftest() and dodge_selftest() and floor2_selftest() and caster_selftest()
     print("nightrun Floor 2 selftest: planting a new Floor 2 boss NEEDS_PARTY does not know (must be caught)...")
     saved = NEEDS_PARTY.pop("Horn Brute")
     try:

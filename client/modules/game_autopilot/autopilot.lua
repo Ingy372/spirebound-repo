@@ -1499,6 +1499,17 @@ local function useKit(player)
     local hp = player:getHealth() / math.max(1, player:getMaxHealth())
     local mana, maxMana = player:getMana(), math.max(1, player:getMaxMana())
     local t = now()
+    -- (Jay, 2026-12-09: "mystics and arcanists should be using mana shields ... the casters are very weak without mana
+    -- shields") a mana shield is kept up whenever there is hunting about: cast when it is not on and monsters are in
+    -- sight or a fight is on, recast the moment it drops
+    local shielded = PlayerStates and PlayerStates.ManaShield and bit.band(player:getStates(), PlayerStates.ManaShield) > 0
+    if not shielded and PlayerStates and PlayerStates.NewManaShield then
+        shielded = bit.band(player:getStates(), PlayerStates.NewManaShield) > 0
+    end
+    if #(kit.shield or {}) > 0 and not shielded and (g_game.isAttacking() or #monsters(player) > 0) then
+        local e = kit.shield[1]
+        if mana >= e.mana and t >= (ready[e.words] or 0) then return cast(e, 'mana shield') end
+    end
     local healAt = plan.fair and NightHands.healAt(player:getVocation()) or 0.6
     if hp < healAt and t - lastHealCast >= 1.1 then
         for _, e in ipairs(kit.heal) do
@@ -1538,8 +1549,14 @@ local function useKit(player)
     -- mana potions the way players use them: casters (a big mana pool) top up in a fight; fighters, whose small pool
     -- refills on its own, drink one only when hurt and short of the mana for their healing spell
     local cheapestHeal = kit.heal[1] and kit.heal[1].mana or math.huge
+    local shieldOn = PlayerStates and PlayerStates.ManaShield and bit.band(player:getStates(), PlayerStates.ManaShield) > 0
     local wantMana = (maxMana >= 200 and mana / maxMana < 0.3 and g_game.isAttacking())
         or (hp < 0.5 and mana < cheapestHeal and maxMana >= cheapestHeal)
+        -- (Jay, 2026-12-09) behind a mana shield, damage takes mana: keep it over half with mana potions
+        or (shieldOn and mana / maxMana < 0.5 and (g_game.isAttacking() or #monsters(player) > 0))
+        -- a caster without a shield keeps the mana for its healing spells up the same way
+        or (plan.fair and #(kit.heal or {}) > 0 and maxMana >= 150 and mana / maxMana < 0.4 and g_game.isAttacking()
+            and NightHands and (NightHands.VOCN[player:getVocation()] == 'Arcanist' or NightHands.VOCN[player:getVocation()] == 'Mystic'))
     -- (night run 2026-12-09) none in the bag: nothing to drink (it tried 2,370 times a night, each "Sorry, not possible",
     -- and counted every try as a mana potion drunk)
     if wantMana and plan.fair and bagCount(bestPotion(MANA_POTIONS)) == 0 then wantMana = false end

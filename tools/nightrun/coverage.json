@@ -254,8 +254,8 @@
    "not_tested": "sieges: a group event, not built"
   },
   "spells.lua": {
-   "test": "casts attack and healing spells chosen from its spellbook",
-   "evidence": "\\] cast: |heal spell: "
+   "test": "casts attack and healing spells chosen from its spellbook; casters (Jay, 2026-12-09) keep the Arcanist's Mana Ward up while hunting, heal health with their healing spells and live on mana potions",
+   "evidence": "\\] cast: |heal spell: |mana shield: "
   },
   "stair_camp.lua": {
    "not_tested": "the Stair Camp (FU3): its quartermaster is not on the map yet (fu2-map-request); covered by in-game tests"
