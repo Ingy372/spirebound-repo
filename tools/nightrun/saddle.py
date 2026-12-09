@@ -46,6 +46,10 @@ def pony_tile(st, coat):
     return best[1] if best else None
 
 
+def _count(st, item):
+    return sum(n for i, n in (st or {}).get("bagIds", []) if i == item)
+
+
 def gentled(t):
     """The quest log says the pony is on the halter (Journal, Quests tab, "Riding")."""
     st = t.play([{"do": "journaltab", "tab": "Quests", "name": "saddle_lead"}, {"do": "wait", "seconds": 1}], "the quest log (gentled?)")
@@ -112,12 +116,15 @@ def first_saddle(t, wp, npc_named):
             step_y = (me[1] > tile[1]) - (me[1] < tile[1])
             t.walk((tile[0] + step_x, tile[1] + step_y, tile[2]), fight=False, label="beside a pony")
         tile = pony_tile(t.st, coat) or tile
+        cakes = _count(t.st, OAT_CAKE)
         st = t.play([{"do": "usewith", "id": OAT_CAKE, "at": list(tile), "creature": True, "name": PONY[coat],
                       "noDefend": True},
                      {"do": "wait", "seconds": 2, "noDefend": True}], "an oat cake")
         text = " ".join(t.messages(st))
         m = re.search(r"\((\d) of 3\)", text)
-        if "halter on" in text or (not m and "bolts" not in text and "skittish" not in text and gentled(t)):
+        took = _count(st, OAT_CAKE) < cakes       # the game took the cake (its "halter on" line can go missing: NR14)
+        if "halter on" in text or (not m and took and offers >= 2) or (not m and "bolts" not in text
+                                                                         and "skittish" not in text and gentled(t)):
             # (NR14, 2026-12-09: the game took the third cake and put the halter on, but its line never reached the
             # client log; the quest log says so too: "lead your haltered pony home")
             t.note("The First Saddle: the pony is gentled, leading it home")
