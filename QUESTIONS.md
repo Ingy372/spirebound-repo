@@ -8,6 +8,12 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q154. Solo spellcasters spend more on mana than they earn (2026-12-09, night testers)
+Measured with the fixed testers at level 20: a solo Arcanist or Mystic drinks about 60 to 140 mana potions an hour on Floor 1's level 17-27 grounds (about 3,400 to 7,800 gold an hour at 56 gold a potion) and earns about 1,200 to 3,700 gold an hour there. A Vanguard or Ranger earns about 2,200 an hour and spends far less. So a solo caster loses money while hunting, needs more trips to town, and runs out of potions more often.
+- **My recommendation:** make Floor 1's mana cheaper for casters: mana potions at about 40 gold instead of 56, and a little more mana back each level for Arcanists and Mystics, then measure again over a night. Leave the grounds as they are (they are not too deadly with the fixed testers).
+- **Other ways:** more coin from the casters' own grounds; cheaper spells; or leave it, so casters are meant to hunt in parties.
+- **Assumed until you answer:** nothing changes until you answer.
+
 ### Q153. Floor 2's arrival ledge: safe from monsters too? (2026-12-09, Floor 2 night testers)
 Climbers from Floor 1 come out on a ledge beside the road west of Highrest. It is part of the town, so no player can start a fight there. But it is not a full protection zone like a temple or a depot, so a monster that wanders onto it can still attack someone who has just arrived. Nothing wanders there today; the road beside it is open land.
 - **My recommendation:** make the ledge a real protection zone, like the temple: nobody, player or monster, can hurt you on the spot where you arrive. A climber's first moment on Floor 2 should be looking at the view, not fighting.
