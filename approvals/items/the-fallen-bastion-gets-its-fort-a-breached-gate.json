@@ -1,0 +1,16 @@
+{
+  "id": "the-fallen-bastion-gets-its-fort-a-breached-gate",
+  "title": "The Fallen Bastion gets its fort: a breached gatehouse, a keep and a broken north curtain wall",
+  "kind": "map",
+  "date": "2026-12-08",
+  "status": "fyi",
+  "ask": "",
+  "recommend": "",
+  "old": [
+    ".local/map_review_2026-12-06/mw4/bastion_before.png"
+  ],
+  "new": [
+    ".local/map_review_2026-12-06/mw4/bastion_after.png"
+  ],
+  "pictures": []
+}

@@ -2098,7 +2098,7 @@
 		<monster name="Ruin Sentinel" x="0" y="0" z="7" spawntime="30" />
 	</monster>
 	<monster centerx="1319" centery="1117" centerz="7" radius="2">
-		<monster name="Ruin Sentinel" x="0" y="0" z="7" spawntime="30" />
+		<monster name="Ruin Sentinel" x="0" y="-1" z="7" spawntime="30" />
 	</monster>
 	<monster centerx="1322" centery="1120" centerz="7" radius="2">
 		<monster name="Ruin Sentinel" x="0" y="0" z="7" spawntime="30" />
@@ -2142,7 +2142,7 @@
 	</monster>
 	<monster centerx="1376" centery="1132" centerz="7" radius="2">
 		<monster name="Ruin Sentinel" x="0" y="0" z="7" spawntime="30" />
-		<monster name="Ruin Archer" x="0" y="-1" z="7" spawntime="30" />
+		<monster name="Ruin Archer" x="-1" y="0" z="7" spawntime="30" />
 	</monster>
 	<monster centerx="1379" centery="1135" centerz="7" radius="2">
 		<monster name="Ruin Sentinel" x="0" y="0" z="7" spawntime="30" />
@@ -2167,7 +2167,7 @@
 		<monster name="Ruin Archer" x="0" y="0" z="7" spawntime="30" />
 	</monster>
 	<monster centerx="1376" centery="1138" centerz="7" radius="2">
-		<monster name="Ruin Archer" x="0" y="1" z="7" spawntime="30" />
+		<monster name="Ruin Archer" x="0" y="0" z="7" spawntime="30" />
 	</monster>
 	<monster centerx="1379" centery="1141" centerz="7" radius="2">
 		<monster name="Ruin Archer" x="0" y="0" z="7" spawntime="30" />

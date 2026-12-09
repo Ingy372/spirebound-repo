@@ -817,6 +817,13 @@ BASTION = dict(
 _bl = BASTION["levels"][7]
 _bl["clearings"] = list(_bl["clearings"]) + _KEEP
 _bl["paths"] = list(_bl["paths"]) + [("rf", "e1", 3), ("e1", "e2", 3), ("e2", "e3", 3), ("e3", "qb", 3)]
+# MW4 (2026-12-08): the fort itself, which the Shard Fields' plan never had: a gatehouse round the way in whose inner
+# gate has been broken through, the keep round the Keep Steps' deep camp, and the north curtain wall with its breaches.
+# A ruin always keeps a strip of open ground round it, so no route is ever closed by a wall. (A west curtain wall
+# opened new ground inside the West Flats' sentinels' reach and broke the danger limit: left out.)
+_bl["ruins"] = [(22, 43, 9, 4, [(25, 43), (26, 43), (27, 43), (26, 46)]),          # the gatehouse, its inner gate breached
+                (40, 16, 10, 9, [(45, 16), (45, 24), (40, 20)]),                      # the keep
+                (10, 9, 18, 1, [(16, 9), (17, 9), (24, 9)])]                          # the north curtain wall
 
 
 # 10.4 pass 4 (Jay, 2026-12-06, Q138: "yes widen the five grounds"): the five level 14-30 grounds that still fed fewer
