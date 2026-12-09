@@ -26,6 +26,7 @@ docs/playtests/night/<date>.md plus PLAYTEST_AUTO.md. It never touches Jay's ser
 from __future__ import annotations
 
 import json
+import os
 import sys
 import threading
 import time
@@ -189,6 +190,10 @@ def run(argv):
         return 3
     game, frozen = freeze()
     NC.FROZEN = str(frozen)
+    # the testers' walking map needs the game's item file to know what blocks a step; the export has no .local of its
+    # own (2026-12-09: without it the planner used a short hand list, found no path to the Registrar, and every tester
+    # stood at the Journal gate)
+    os.environ["SPIRE_LOCAL"] = str(NC.ROOT / ".local")
     sys.path[:0] = [str(frozen / "tools" / "nightrun"), str(frozen / "tools")]   # the testers and their map: same commit
     import head as HD
     print(f"nightrun: playing commit {game} (exported to {frozen}); starting the night server from it...", flush=True)
@@ -344,6 +349,9 @@ def plant(argv):
     return 0 if ok else 1
 
 
+t_frozen_env = 'os.environ["SPIRE_LOCAL"] = str(NC.ROOT / ".local")'
+
+
 def main(argv):
     if not argv:
         print(__doc__)
@@ -392,6 +400,7 @@ def main(argv):
         elif rest and rest[0] != "list":
             game, frozen = freeze()
             NC.FROZEN = str(frozen)
+            os.environ["SPIRE_LOCAL"] = str(NC.ROOT / ".local")
             sys.path[:0] = [str(frozen / "tools" / "nightrun"), str(frozen / "tools")]
             print(f"nightrun prove: playing commit {game} (exported to {frozen})", flush=True)
         import prove as PV
@@ -403,6 +412,11 @@ def main(argv):
         import head as HD
         import saddle as SD                      # HL10: the testers' First Saddle rule still matches the quest
         ok = CV.selftest() and RP.selftest() and WD.selftest() and HD.keepup_selftest() and SD.selftest()
+        # a frozen export's walking map must read the game's item file through SPIRE_LOCAL (2026-12-09)
+        wl = (ROOT / "maps" / "wilds.py").read_text(encoding="utf-8")
+        if 'os.environ.get("SPIRE_LOCAL")' not in wl or t_frozen_env not in Path(__file__).read_text(encoding="utf-8"):
+            print("nightrun selftest: the frozen walking map would not find the game's item file (SPIRE_LOCAL)")
+            ok = False
         print("nightrun selftest:", "ok" if ok else "FAILED")
         return 0 if ok else 1
     print(__doc__)

@@ -11,6 +11,7 @@ layout(c) works out every tile from the plan table (maps/floor1_plan.py) the sam
 it, places the monster groups and the named points; check(m, grounds) is the walk test that fails the build (Part 5.2.9).
 Grounds are laid out in a local frame with the gate on the north side, then turned to face their real gate side.
 """
+import os
 import random
 
 import scenery as S
@@ -438,8 +439,11 @@ def appearances_file(root):
     """The game's appearances file: the client's copy on Jay's PC, else the built server's own copy (Linux test copies
     have no client). MR7, 2026-11-27: without either, the hand list below has no water, so water grounds 'leaked'
     and spawn spots landed differently: the map was not the same on Windows and Linux."""
-    for pattern_root, pattern in ((root / ".local" / "client", "**/appearances-*.dat"),
-                                  (root / ".build" / "server" / "data" / "items", "appearances.dat")):
+    from pathlib import Path
+    roots = [(root / ".local" / "client", "**/appearances-*.dat")]
+    if os.environ.get("SPIRE_LOCAL"):      # an exported copy (a night run's frozen commit, a snapshot) has no .local of its
+        roots.append((Path(os.environ["SPIRE_LOCAL"]) / "client", "**/appearances-*.dat"))   # own (2026-12-09)
+    for pattern_root, pattern in roots + [(root / ".build" / "server" / "data" / "items", "appearances.dat")]:
         if pattern_root.exists():
             hit = next(pattern_root.glob(pattern), None)
             if hit:
