@@ -6,6 +6,8 @@ No AI model is called while they play; the report is built from the records.
                                        [--precheck-only] [--no-precheck] [--plant no-potion-seller] [--from-level 20]
         --from-level N: the testers are first set to level N (night server database), so one band of Floor 1 is
         measured in an hour without the climb (which stays the long run's job); the climb's clock is not touched.
+        --from-level N --floor 2 (HL13): Floor 2 is opened in the night database and the testers start on its arrival
+        ledge with two Verdant Waycrystals, as climbers who came up the stair (Floor 2's levels are 35-60).
         Every run plays ONE commit (exported to .local/nightrun/frozen/<commit>, server and testers' map from it) and
         starts with a 15-minute pre-check; a failed pre-check ends the run with a report that says why.
     python tools/nightrun/night.py fresh [--classes ...]       re-create the testers at level 1 in the Arrival Yard
@@ -197,11 +199,17 @@ def run(argv):
         HD._places["NPC Alchemist Ivo"] = UNREACHABLE
         HD._places["NPC Quartermaster Bryn"] = UNREACHABLE
     from_level = opt(argv, "--from-level")
+    floor = int(opt(argv, "--floor", 1))
+    if floor != 1 and not from_level:
+        print("nightrun: --floor needs --from-level (a band run); the climb starts on Floor 1")
+        return 2
     prepared = []
     if from_level:                               # NR10: one band of Floor 1 measured without climbing to it first
         import prove as PV
         for tg in tags:
-            prepared.append(PV.set_level(TESTERS[tg][0], HD.CLASSES[tg], int(from_level)))
+            prepared.append(PV.set_level(TESTERS[tg][0], HD.CLASSES[tg], int(from_level), floor=floor))
+        if floor == 2 and PV.open_floor2():      # HL13: read when the server starts
+            print("nightrun: Floor 2 opened in the night database; restarting the night server:", NC.server("start"))
         climb = {}                               # a band run never joins the climb (its clock and milestones)
     else:
         climb = json.loads(STATE.read_text()) if STATE.exists() else {}

@@ -25,6 +25,7 @@ from floor1_plan import CAMPS  # noqa: E402
 import client as NC  # noqa: E402
 import watchdog as WD  # noqa: E402
 import highrest_people as HP  # noqa: E402  (HL5: Floor 2's town, its quest givers)
+from floor2_plan import CAMPS as F2_CAMPS, APEX as F2_APEX  # noqa: E402  (HL13: Floor 2's hunting guide)
 
 # who hands out quests, by floor: a "Next" line that says "see X" or "report to X" sends the tester to X with the quest
 # words (HL5 adds Highrest's people, the Herd Road's Elder Odila first; testers reach Floor 2 with HL13)
@@ -53,10 +54,80 @@ FLOOR2_LIFE_EVERY = 7200
 def on_floor2(st):
     x0, y0, size = FLOOR2_BOX
     return bool(st) and x0 <= st.get("x", 0) < x0 + size and y0 <= st.get("y", 0) < y0 + size
+
+
+def floor_of(st):
+    return 2 if on_floor2(st) else 1
+
+
+# ------------------------------------------------------------------ HL13: the testers play Floor 2
+# What a player learns of Floor 2 from the game and its public guide: the arrival ledge's sign ("Highrest is east along
+# the road ... to the inn and the temple"), the town's people where they stand (the town map), the hunting guide's eight
+# grounds with their levels and classes (maps/floor2_plan.py CAMPS) and the quest log (Journal, Quests tab).
+F2_LEVEL = 35                       # Floor 2's levels (maps/floor2_plan.py: 35-60)
+F2_TEMPLE, F2_LEDGE = "f2_temple", "f2_arrival_ledge"
+VERDANT, VERDANT_PRICE = 11454, 730  # the Verdant Waycrystal (lib/spirebound/crystals_data.lua), Runewright Tesk sells it
+VERDANT_KEEP = 1                    # one always kept for the way back up after a death (a death wakes you in Hearthgate)
+F2_SELLERS = ("Outfitter Rhosyn", "Smith Garrow", "Armourer Brisa", "Trader Gethin", "Quartermaster Tavish")
+F2_BANKER = "Banker Hollis"
+F2_BUY = (("Innkeeper Morwen", ("ham",)), ("Quartermaster Tavish", ("arrow", "health potion", "mana potion")))
+F2_PRICE = dict(PRICE, arrow=3)     # Quartermaster Tavish's arrows
+WYN = "Stablehand Wyn"
+# A lone tester never walks into a boss that needs a party (lead, HL13): each boss's room as its named point and a
+# radius. walk() refuses any planned step inside one, and selftest fails when Floor 2 gets a boss this table lacks.
+NEEDS_PARTY = {
+    "Horn Brute": dict(point="f2_pass_arena", radius=13,
+                       why="the Pass's boss: five Pilots at level 45 needed seven minutes (Floor 2 walk, round 6)"),
+    "Crowned Aurochs": dict(point="f2_boss_spawn", radius=16,
+                            why="Floor 2's guardian behind the labyrinth: a raid of about ten (roadmap FW4)"),
+}
+PARTY_TYPES = ("group", "large")    # a ground for a party (DESIGN.md 9.4): never chosen alone
+
+
+def party_room(pos):
+    """The boss whose room this position is in, or None."""
+    w = wp()
+    for boss, r in NEEDS_PARTY.items():
+        c = w.get(r["point"])
+        if c and pos and pos[2] == c[2] and max(abs(pos[0] - c[0]), abs(pos[1] - c[1])) <= r["radius"]:
+            return boss
+    return None
+
+
+_f2_places = None
+
+
+def f2_places():
+    """Highrest's people where they stand (the spawn file, or the named point or square they keep to:
+    tools/highrest_people.py CAST "place"): name -> the tile in front of them."""
+    global _f2_places
+    with _lock:
+        if _f2_places is None:
+            out, w = {}, wp()
+            npc = (ROOT / "server/data-spirebound/world/spirebound-npc.xml").read_text(encoding="utf-8")
+            spawned = {}
+            for cx, cy, cz, body in re.findall(r'<npc centerx="(\d+)" centery="(\d+)" centerz="(\d+)"[^>]*>(.*?)</npc>', npc, re.S):
+                for name, x, y in re.findall(r'name="([^"]+)" x="(-?\d+)" y="(-?\d+)"', body):
+                    spawned[name] = (int(cx) + int(x), int(cy) + int(y), int(cz))
+            for d in HP.CAST.values():
+                kind, *where = d["place"]
+                pos = None
+                if kind == "xml":
+                    pos = spawned.get(HP.NPC_RENAMES.get(where[0], where[0])) or spawned.get(d["name"])
+                elif kind == "point":
+                    pos = w.get(where[0])
+                elif kind == "near":
+                    pos = w.get(where[0]) if isinstance(where[0], str) else where[0]
+                if pos:
+                    out[d["name"]] = (pos[0], pos[1] + 1, pos[2])
+            _f2_places = out
+    return _f2_places
 COUNTERS = ("died", "kills", "potions", "manaPots")
 FOOD_IDS = {3577, 3578, 3582, 3585, 3586, 3587, 3588, 3589, 3590, 3591, 3592, 3593, 3595, 3600, 3601, 3606, 3607, 3725}
-# never sold, so they do not make the bag "full": coins, potions, empty flasks, arrows, spears, rope, shovel, rod, torch
-KEEP_IDS = {3031, 3035, 3043, 266, 236, 239, 268, 237, 238, 283, 284, 285, 3447, 3446, 3448, 3277, 3003, 3457, 3483, 2920} | FOOD_IDS
+# never sold, so they do not make the bag "full": coins, potions, empty flasks, arrows, spears, rope, shovel, rod, torch,
+# Waycrystals (amber, verdant), The First Saddle's halter and oat cakes
+KEEP_IDS = {3031, 3035, 3043, 266, 236, 239, 268, 237, 238, 283, 284, 285, 3447, 3446, 3448, 3277, 3003, 3457, 3483, 2920,
+            3251, 11454, 12307, 11685} | FOOD_IDS
 # what to carry out of town, by class: (health potions, mana potions, food, arrows)
 SUPPLY = {"Vanguard": (25, 8, 10, 0), "Ranger": (20, 15, 10, 300), "Arcanist": (12, 35, 10, 0), "Mystic": (12, 35, 10, 0)}
 # How the tester passes each Arrival Yard gate (scripts/spirebound/tutorial.lua SpireTutorial.STEPS). The self-test
@@ -102,8 +173,14 @@ def here(st):
     return (st["x"], st["y"], st["z"])
 
 
-def grounds():
-    """The hunting guide (public): id, title, levels, type, class."""
+def grounds(floor=1):
+    """The hunting guide (public): id, title, levels, type, class, for one floor (HL13: Floor 2's eight grounds, their
+    caves under them, and the Mesa Wyrm's Roost for a large party)."""
+    if floor == 2:
+        out = [dict(id=c["id"], title=c["title"], lo=c["levels"][0], hi=c["levels"][1], type=c["type"], cls=c.get("cls"),
+                    cave=c.get("den"), floor=2) for c in F2_CAMPS]
+        return out + [dict(id=F2_APEX["id"], title=F2_APEX["title"], lo=F2_APEX["levels"][0], hi=F2_APEX["levels"][1],
+                           type=F2_APEX["type"], cls=None, cave=None, floor=2)]
     return [dict(id=c["id"], title=c["title"], lo=c["levels"][0], hi=c["levels"][1], type=c["type"], cls=c.get("cls"))
             for c in CAMPS]
 
@@ -112,7 +189,7 @@ def npc_named(name):
     for k, v in places().items():
         if k.lower() == f"npc {name.lower()}":
             return v
-    return None
+    return f2_places().get(name)           # HL13: Highrest's people
 
 
 def nearest_npc(prefix, frm):
@@ -192,6 +269,11 @@ class Tester:
         if not st:
             return st
         steps = PP.walk_steps(here(st), tuple(goal), fight=fight)
+        inside = next((b for b in [party_room(tuple(goal))] + [party_room(tuple(s["to"])) for s in steps if s.get("to")] if b), None)
+        if inside:                                   # HL13: a lone tester never walks in on a boss that needs a party
+            self.wd.trouble(self, "party_only", f"{label}: the way to {tuple(goal)} goes into the {inside}'s room "
+                            f"({NEEDS_PARTY[inside]['why']}): not walking it alone")
+            return st
         return self.play(steps, label)
 
     def to_npc(self, pos, label, name=None):
@@ -336,13 +418,13 @@ class Tester:
             return "carrying loot worth selling"
         return None
 
-    def wants(self, money):
+    def wants(self, money, price=None):
         """What it still needs from town, within the money it has, shared out as a player would: food first (without it
         nobody heals between fights), a few health potions, arrows (at most two fifths of the money), then the rest on
         potions. (Pre-check 2026-12-07: wanting 300 arrows at an assumed 3 gold each spent all 660 gold on arrows and
         left none for potions.)"""
         st, want = self.st, SUPPLY[self.cls]
-        each = PRICE
+        each = price or PRICE
         need = {"ham": want[2] - sum(n for i, n in st.get("bagIds", []) if i in FOOD_IDS),
                 "health potion": want[0] - count(st, HP_POTIONS), "mana potion": want[1] - count(st, MANA_POTIONS),
                 "arrow": want[3] - count(st, ARROWS)}
@@ -384,6 +466,8 @@ class Tester:
             self.bought_potions += max(0, count(self.st, HP_POTIONS) + count(self.st, MANA_POTIONS) - before)
 
     def _town(self, why):
+        if on_floor2(self.st):
+            return self._town_f2(why)
         self.note(f"town trip: {why}")
         st = self.st
         start_gold = coins(st)
@@ -508,10 +592,14 @@ class Tester:
         """A player's choice: the guide's grounds for its level (own class grounds and open ones), corrected by what
         it measured there itself; every fitting ground gets tried at least once."""
         lvl = self.st.get("level", 1)
-        solo = [g for g in grounds() if g["cls"] in (None, self.cls) and g["type"] in ("training", "class", "mixed")]
+        guide = grounds(floor_of(self.st))           # HL13: the guide of the floor it stands on
+        solo = [g for g in guide if g["cls"] in (None, self.cls) and g["type"] in ("training", "class", "mixed")]
         fits = [g for g in solo if g["lo"] <= lvl <= g["hi"] + 2]
         if not fits:
-            fits = [g for g in grounds() if g["lo"] <= lvl] or grounds()[:1]
+            if floor_of(self.st) == 1:
+                fits = [g for g in guide if g["lo"] <= lvl] or guide[:1]
+            else:                                    # (Floor 2: past every band it stays on the hardest ground open to
+                fits = [g for g in solo if g["lo"] <= lvl] or solo[:1]   # its class: never another class's or a party's
         # a ground that keeps killing it or holding it up is left alone for a while, as a player goes elsewhere
         # (triage 2026-12-07: the Ranger went back to Sproutling Glade 268 times and died 265 times)
         ok = [g for g in fits if self.avoid.get(g["id"], 0) <= self.played]
@@ -520,7 +608,7 @@ class Tester:
             ok = [max(easier, key=lambda g: g["lo"])] if easier else \
                 [min(fits, key=lambda g: self.avoid.get(g["id"], 0))]
         fits = ok
-        line = self.upgrade_line.lower()
+        line = (self.upgrade_line + " " + getattr(self, "quest_text", "")).lower()   # (HL13: Floor 2's quest log)
         for g in fits:                                       # a quest that names a ground goes first
             if g["title"].lower() in line:
                 return g
@@ -574,6 +662,12 @@ class Tester:
 
     def surface(self):
         st = self.st
+        if on_floor2(st) and st["z"] == 6:          # HL13: up on a Floor 2 mesa or ridge: down the nearest ramp
+            ramps = [v for k, v in wp().items() if k.startswith("ramp_f2_") and v[2] == 7]
+            if ramps:
+                r = min(ramps, key=lambda p: abs(p[0] - st["x"]) + abs(p[1] - st["y"]))
+                self.note(f"on a Floor 2 height at {here(st)}: down the ramp at {r}")
+                return self.play(PP.segment_steps("down", r, here(st)), "down a ramp")
         ups = [v for k, v in wp().items() if k.startswith("stairs_") and v[2] == st["z"]]
         if not ups:
             self.wd.trouble(self, "stuck", f"underground at {here(st)} and no known way up")
@@ -596,6 +690,12 @@ class Tester:
             return self.proving()
         if st["z"] != 7:                             # in a cave (it logged out there): back up the nearest stairs
             return self.surface()
+        if on_floor2(st):                            # HL13
+            self.f2_climber = True
+            if "Floor 2 arrival" not in self.milestones:
+                return self.arrive_f2()
+        elif getattr(self, "f2_climber", False) and st.get("level", 0) >= F2_LEVEL:
+            return self.back_to_floor2()             # a death on Floor 2 wakes it in Hearthgate: back up
         if time.time() - self.last_upgrade_check > 900 or not self.upgrade_line:
             self.read_upgrade()
         if self.stalled():
@@ -604,11 +704,144 @@ class Tester:
         if why:
             self.last_town = self.played
             return self.town(why)
-        if self.upgrade_errand():
+        if on_floor2(st):
+            if self.f2_errand():                     # Floor 2's quest log and the stable (Floor 1's Next line errands
+                return                               # send it to Floor 1's people)
+        elif self.upgrade_errand():
             return
         if on_floor2(st) and self.played - getattr(self, "f2_life_at", -1e12) > FLOOR2_LIFE_EVERY:
             return self.floor2_life()
         self.hunt_lap(self.pick_ground())
+
+    # ------------------------------------------------------------------ HL13: Floor 2
+    def arrive_f2(self):
+        """The first moment on Floor 2: the ledge where the stair from Floor 1 comes out is a safe place (lead's call,
+        2026-12-08), and its sign says the way: east along the road, through the West Gate, up the Switchback to the
+        temple. It walks that and notes both."""
+        st, w = self.st, wp()
+        ledge = w.get(F2_LEDGE)
+        if ledge and st["z"] == ledge[2] and max(abs(st["x"] - ledge[0]), abs(st["y"] - ledge[1])) <= 4:
+            safe = bool(st.get("pz"))
+            self.note(f"Floor 2: arrived on the ledge at {here(st)}: {'a safe zone' if safe else 'NOT a safe zone'}")
+            if not safe:
+                self.wd.trouble(self, "unsafe", f"Floor 2's arrival ledge at {here(st)} is not a protection zone")
+        temple = w[F2_TEMPLE]
+        self.walk(temple, label="along the road to Highrest's temple")
+        st = self.st
+        d = max(abs(st["x"] - temple[0]), abs(st["y"] - temple[1]))
+        if st["z"] == temple[2] and d <= 6:
+            self.note(f"Floor 2: reached Highrest's temple after {self.played / 60:.0f} minutes of play")
+        else:
+            self.wd.trouble(self, "stuck", f"Floor 2: could not walk from the ledge to Highrest's temple (at {here(st)})")
+        self.milestones.setdefault("Floor 2 arrival", round(self.played))
+
+    def crystal_home(self, why):
+        """Hold a Verdant Waycrystal still: Floor 2's town (lib/spirebound/crystals.lua; the menu's first choice).
+        True when it arrived in Highrest."""
+        if count(self.st, VERDANT) < 1:
+            return False
+        self.play([{"do": "wait", "seconds": 11}], "clear of the fight (the crystal's 10 s lock)")
+        st = self.play([{"do": "useitem", "id": VERDANT, "gap": 2}, {"do": "modal", "choice": "town", "timeout": 6},
+                        {"do": "wait", "seconds": 6}], f"Verdant Waycrystal ({why})")
+        temple = wp()[F2_TEMPLE]
+        ok = on_floor2(st) and st["z"] == temple[2] and max(abs(st["x"] - temple[0]), abs(st["y"] - temple[1])) <= 8
+        said = [m for m in self.messages(st) if m.startswith(("dialog:", "The crystal", "You can't", "That floor"))]
+        self.note(f"Waycrystal to Highrest ({why}): {'arrived' if ok else 'did not arrive'}; " + " | ".join(said[-3:]))
+        if not ok:
+            self.wd.trouble(self, "item_refused", f"the Verdant Waycrystal did not take it to Highrest ({why}): " + " | ".join(said[-3:]))
+        return ok
+
+    def back_to_floor2(self):
+        """A Floor 2 climber who wakes in Hearthgate (a death on Floor 2 sends you to your home temple, Hearthgate) goes
+        back up with the spare Verdant Waycrystal it keeps; without one it stays on Floor 1 and says so."""
+        self.note(f"in Hearthgate at level {self.st.get('level')}: back up to Floor 2")
+        if not self.crystal_home("back up after waking in Hearthgate"):
+            self.wd.trouble(self, "stuck", "a Floor 2 climber woke in Hearthgate with no Verdant Waycrystal (only Highrest "
+                            "sells them): it hunts Floor 1 instead")
+            self.f2_climber = False
+
+    def _town_f2(self, why):
+        """Highrest: sell the loot (Outfitter Rhosyn buys the Highland creatures' parts), the bank (Banker Hollis), food
+        at the inn, potions and arrows from Quartermaster Tavish, and a spare Verdant Waycrystal from Runewright Tesk.
+        From far out with two crystals it rides one home; one is always kept for the way back up after a death."""
+        self.note(f"Floor 2 town trip: {why}")
+        st, temple = self.st, wp()[F2_TEMPLE]
+        start_gold = coins(st)
+        far = max(abs(st["x"] - temple[0]), abs(st["y"] - temple[1])) > 45
+        if not (far and count(st, VERDANT) > VERDANT_KEEP and self.crystal_home(why)):
+            self.walk(temple, label="to Highrest")
+        self.play([{"do": "drop", "ids": [3577]}], "drop meat")
+        for seller in F2_SELLERS:
+            pos = npc_named(seller)
+            if pos:
+                self.to_npc(pos, f"to {seller}")
+                self.play([{"do": "trade", "sell": ["*"]}, {"do": "wait", "seconds": 1}], f"sell at {seller}")
+        funds = coins(self.st)
+        bank = npc_named(F2_BANKER)
+        if bank:
+            self.to_npc(bank, "to the bank", F2_BANKER)
+            talk = [{"do": "say", "text": "hi"}, {"do": "wait", "seconds": 2}]
+            for w_ in ("deposit all", "yes", "balance", "bye"):
+                talk += [{"do": "npc", "text": w_}, {"do": "wait", "seconds": 2}]
+            st = self.play(talk, "bank")
+            for m in self.messages(st):
+                mm = re.search(r"balance is ([\d,]+) gold", m.lower())
+                if mm:
+                    funds = int(mm.group(1).replace(",", ""))
+            self.funds = funds
+        money = funds + coins(self.st)
+        crystals = count(self.st, VERDANT)
+        spare = max(0, 2 - crystals) if money >= 2 * VERDANT_PRICE + 2500 else max(0, VERDANT_KEEP - crystals)
+        if spare and money >= spare * VERDANT_PRICE + 500:
+            pos = npc_named("Runewright Tesk")
+            if pos:
+                self.to_npc(pos, "to Runewright Tesk")
+                self.play([{"do": "trade", "buy": [["verdant waycrystal (floor 2)", spare]]}, {"do": "wait", "seconds": 1}],
+                          "buy a Verdant Waycrystal")
+                money -= spare * VERDANT_PRICE
+        plan = self.wants(money, F2_PRICE)
+        for npc, sells in F2_BUY:
+            buy = [[n, k] for n, k in plan if n in sells]
+            if not buy:
+                continue
+            pos = npc_named(npc)
+            if pos:
+                self.to_npc(pos, f"to {npc}")
+                self.play([{"do": "trade", "buy": buy, "sell": ["empty potion flask"] if "Quartermaster" in npc else []},
+                           {"do": "wait", "seconds": 1}], f"buy at {npc}")
+        self.wd.town_trip(self, start_gold, funds, self.st)
+
+    def f2_errand(self):
+        """Floor 2's quests come from the quest log (Journal, Quests tab): a quest ready to report goes to its giver,
+        an available one is asked for, and the grounds named by the ones in progress go first in pick_ground. Then,
+        once a run, the stable: The First Saddle (tools/nightrun/saddle.py) and Wyn's board of mounts."""
+        if self.played - getattr(self, "f2_log_at", -1e12) >= 900:
+            self.f2_log_at = self.played
+            st = self.play([{"do": "journaltab", "tab": "Quests", "name": "f2_quests"}, {"do": "wait", "seconds": 1}],
+                           "the quest log")
+            quests = quest_log(self.messages(st))
+            self.quest_text = " ".join(q["text"] for q in quests if q["section"] == "In progress")
+            self.note("quest log: " + ("; ".join(f"{q['section']}: {q['name']}" for q in quests) or "no Floor 2 quests"))
+            for section, words in (("Ready to report", ["report", "yes"]),
+                                   ("Available", ["quest", "yes", "report", "mission", "task"])):
+                for q in quests:
+                    key = f"f2 {section} {q['name']}"
+                    last = self.reported.get(key)
+                    if q["section"] != section or not npc_named(q["giver"]) or (last is not None and self.played - last < 1800):
+                        continue
+                    self.reported[key] = self.played
+                    self.converse(q["giver"], words, first=[words[0]])
+                    return True
+        if not getattr(self, "f2_stable_done", False):
+            self.f2_stable_done = True
+            import saddle as SD
+            self.note("Floor 2: the stable: The First Saddle, then Wyn's board")
+            SD.first_saddle(self, wp, npc_named)
+            said = self.converse(WYN, ["board"], first=["board"])
+            if not any("board" in s.lower() or "mount" in s.lower() for s in said[1:]):
+                self.wd.trouble(self, "refused", f"{WYN} did not show the board of mounts: " + " | ".join(said[-2:]))
+            return True
+        return False
 
     def floor2_life(self):
         """HL12: a herd on the open land and the herders' fire (see FLOOR2_LIFE_EVERY)."""
@@ -694,6 +927,82 @@ class Tester:
 
 class StopRun(Exception):
     pass
+
+
+QUEST_LINE = re.compile(r"^\s*Floor (\d+) - (.+?) \(from ([^)]+)\): (.*)$")
+
+
+def quest_log(messages, floor=2):
+    """The quest log's lines for one floor (lib/spirebound/journal.lua SpireJournal.quests: a heading, then
+    "  Floor 2 - <name> (from <giver>): <step>" lines): [{section, name, giver, text}]."""
+    out, section = [], None
+    for m in messages:
+        if not m.startswith("journal: "):
+            continue
+        line = m[len("journal: "):]
+        mm = QUEST_LINE.match(line)
+        if not mm:
+            if line.strip() and not line.startswith(" "):
+                section = line.strip()
+            continue
+        if int(mm.group(1)) == floor:
+            out.append(dict(section=section, name=mm.group(2), giver=mm.group(3), text=mm.group(4)))
+    return out
+
+
+def floor2_selftest() -> bool:
+    """HL13: the Floor 2 rules still match the game. Every boss Floor 2 spawns is in NEEDS_PARTY with a real room,
+    no ground a lone tester may choose overlaps a boss room, every ground has its gate and corners, every Highrest
+    person the rules use stands somewhere, the Verdant Waycrystal's id and town are the game's, and the quest log's
+    line format still reads."""
+    bad, w = [], wp()
+    f2 = (ROOT / "server/data-spirebound/scripts/spirebound/bosses_floor2.lua").read_text(encoding="utf-8")
+    for boss in re.findall(r'SpireBoss\.spawn\("([^"]+)"\)', f2):
+        if boss not in NEEDS_PARTY:
+            bad.append(f"Floor 2 spawns the {boss}: add it to NEEDS_PARTY (head.py) so a lone tester keeps out")
+    for boss, r in NEEDS_PARTY.items():
+        if r["point"] not in w:
+            bad.append(f"the {boss}'s room point {r['point']} is not on the map")
+    for g in grounds(2):
+        if g["type"] in PARTY_TYPES:
+            continue
+        if f"gate_{g['id']}" not in w or f"ground_{g['id']}_nw" not in w:
+            bad.append(f"{g['title']} has no gate or corners on the map")
+            continue
+        (x0, y0, z), (x1, y1, _) = w[f"ground_{g['id']}_nw"], w[f"ground_{g['id']}_se"]
+        for boss, r in NEEDS_PARTY.items():
+            c = w.get(r["point"])
+            if c and c[2] == z and x0 - r["radius"] <= c[0] <= x1 + r["radius"] and y0 - r["radius"] <= c[1] <= y1 + r["radius"]:
+                bad.append(f"{g['title']} (a lone tester's ground) touches the {boss}'s room")
+    classes = {g["cls"] for g in grounds(2) if g["type"] == "class"}
+    if classes != set(CLASSES.values()):
+        bad.append(f"Floor 2's class grounds are for {sorted(c for c in classes if c)}, not one for each class")
+    people = [n for n, _ in F2_BUY] + list(F2_SELLERS) + [F2_BANKER, WYN, "Runewright Tesk"]
+    for n in people:
+        if not f2_places().get(n):
+            bad.append(f"{n} stands nowhere the town map shows")
+    cd = (ROOT / "server/data-spirebound/lib/spirebound/crystals_data.lua").read_text(encoding="utf-8")
+    if f'[{VERDANT}] = {{ floor = 2' not in cd or f'price = {VERDANT_PRICE}, town = "{F2_TEMPLE}"' not in cd:
+        bad.append("the Verdant Waycrystal's id, price or town changed (crystals_data.lua)")
+    tesk = (ROOT / "server/data-spirebound/npc/highrest_runewright.lua").read_text(encoding="utf-8")
+    if f"clientId = {VERDANT}" not in tesk:
+        bad.append("Runewright Tesk no longer sells the Verdant Waycrystal")
+    jr = (ROOT / "server/data-spirebound/lib/spirebound/journal.lua").read_text(encoding="utf-8")
+    if 'string.format("Floor %d - %s (from %s)", q.floor, q.name, q.giver)' not in jr:
+        bad.append("the quest log's line format changed (journal.lua SpireJournal.quests)")
+    sample = ["journal: Ready to report", "journal:   Floor 2 - Highrest: Fleece Count (from Woolfactor Petrin): Return to "
+              "Woolfactor Petrin and say 'report'.", "journal: In progress",
+              "journal:   Floor 2 - Highrest: Clear the Flats (from Trader Gethin): Hunt Dust Striders on Strider Flats: 3 of 30."]
+    got = quest_log(sample)
+    if [(q["section"], q["giver"]) for q in got] != [("Ready to report", "Woolfactor Petrin"), ("In progress", "Trader Gethin")]:
+        bad.append(f"quest_log misreads the log: {got}")
+    pilot = (ROOT / "client/modules/game_autopilot/autopilot.lua").read_text(encoding="utf-8")
+    for need in ("function handlers.modal(", "remember('journal: '", "state.pz ="):
+        if need not in pilot:
+            bad.append(f"the client lost {need!r} (autopilot.lua)")
+    if bad:
+        print("nightrun Floor 2 selftest: " + "; ".join(bad))
+    return not bad
 
 
 def yard_selftest(text=None, journal=None) -> bool:
@@ -792,7 +1101,15 @@ def dodge_selftest(bosses_text=None) -> bool:
 
 def keepup_selftest() -> bool:
     """NR11: the real game passes, and a planted new yard gate and a planted new NPC question both fail."""
-    ok = yard_selftest() and question_selftest() and dodge_selftest()
+    ok = yard_selftest() and question_selftest() and dodge_selftest() and floor2_selftest()
+    print("nightrun Floor 2 selftest: planting a new Floor 2 boss NEEDS_PARTY does not know (must be caught)...")
+    saved = NEEDS_PARTY.pop("Horn Brute")
+    try:
+        if floor2_selftest():
+            print("nightrun Floor 2 selftest: the planted boss was MISSED")
+            ok = False
+    finally:
+        NEEDS_PARTY["Horn Brute"] = saved
     f2 = (ROOT / "server/data-spirebound/scripts/spirebound/bosses_floor2.lua").read_text(encoding="utf-8")
     print("nightrun dodge selftest: planting a boss attack whose warning the autopilot does not know (must be caught)...")
     planted = f2 + ('\nfunction F2.plantedSlam(boss)\n\tboss:say("The boss roars!", TALKTYPE_MONSTER_YELL)\n'

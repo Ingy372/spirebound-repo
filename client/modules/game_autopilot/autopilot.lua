@@ -168,6 +168,15 @@ local function remember(s)
     if #recent > 40 then table.remove(recent, 1) end
 end
 
+-- HL13: the last window with choices the server sent (a Waycrystal's "Where to?"), answered by the "modal" step
+local lastModal = nil
+local function onModal(id, title, message, buttons, enterButton, escapeButton, choices, priority)
+    lastModal = { id = id, title = title or '', buttons = buttons or {}, choices = choices or {}, at = os.clock() }
+    local names = {}
+    for _, c in ipairs(lastModal.choices) do names[#names + 1] = tostring(c[2]) end
+    remember('dialog: ' .. lastModal.title .. ': ' .. table.concat(names, ' | '))
+end
+
 local function itemName(it)
     local ok, md = pcall(function() return it:getMarketData() end)
     if ok and md and md.name and md.name ~= '' then return md.name end
@@ -220,6 +229,8 @@ local function writeState(reason)
         state.kit = kit and NightHands.describeKit(kit) or ''
         state.fpsMin, state.lowFps, state.kills = total.fpsMin, total.lowFps or 0, total.kills
         state.potions, state.manaPots, state.casts = total.potions, total.manaPots, total.casts
+        -- HL13: in a protection zone (a town, Floor 2's arrival ledge): the testers check the ledge is safe
+        state.pz = PlayerStates and PlayerStates.Pz and bit.band(p:getStates(), PlayerStates.Pz) > 0 or false
         NightHands.notes = {}
     end
     recent = {}
@@ -642,6 +653,7 @@ function handlers.journaltab(player)
         local body = win and win:getChildById('body')
         for i, l in ipairs(body and body:getChildren() or {}) do
             if i <= 12 then log('journaltab: ' .. tostring(l:getText())) end
+            if i <= 40 then remember('journal: ' .. tostring(l:getText())) end -- HL13: the head reads the Quests tab
         end
         g_app.doScreenshot('autopilot_' .. (step.name or 'journal') .. '.png')
         stepData.shot = now()
@@ -649,6 +661,37 @@ function handlers.journaltab(player)
         if ui and ui.hide then ui.hide() end
         nextStep()
     end
+end
+
+-- HL13: answer the last window with choices as a player clicks one and presses its first button ("Go"):
+-- { "do": "modal", "choice": "town", "button": "Go", "timeout": 6 }; the choice is matched by its words (case ignored)
+function handlers.modal(player)
+    stepData.t0 = stepData.t0 or now()
+    if not lastModal then
+        if now() - stepData.t0 > (step.timeout or 6) then log('modal: no window came'); remember('dialog: none came'); nextStep() end
+        return
+    end
+    local want = (step.choice or ''):lower()
+    local choice = nil
+    for _, c in ipairs(lastModal.choices) do
+        if not choice and (want == '' or tostring(c[2]):lower():find(want, 1, true)) then choice = c end
+    end
+    local button = lastModal.buttons[1]
+    for _, b in ipairs(lastModal.buttons) do
+        if step.button and tostring(b[2]):lower() == step.button:lower() then button = b end
+    end
+    if choice and button then
+        g_game.answerModalDialog(lastModal.id, button[1], choice[1])
+        log('modal: chose "' .. tostring(choice[2]) .. '" with "' .. tostring(button[2]) .. '"')
+        remember('dialog: chose ' .. tostring(choice[2]))
+    else
+        log('modal: no choice like "' .. want .. '" in "' .. lastModal.title .. '"')
+        remember('dialog: no choice like ' .. want)
+    end
+    local cm = rawget(_G, 'controllerModal')
+    if cm and cm.ui then pcall(function() cm:unloadHtml() end) end
+    lastModal = nil
+    nextStep()
 end
 
 -- open the spellbook window, log what it lists, screenshot it, close it
@@ -1948,7 +1991,7 @@ function Autopilot.init()
     pcall(function() g_app.setMaxFps(30) end)
     log('autopilot run "' .. (plan.name or '?') .. '": ' .. #plan.steps .. ' steps; log folder ' .. g_resources.getWriteDir())
     connect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd, onTextMessage = onText, onTalk = onTalk,
-        onOpenNpcTrade = onOpenTrade })
+        onOpenNpcTrade = onOpenTrade, onModalDialog = onModal })
     connect(LocalPlayer, { onHealthChange = onHealthChange, onStatesChange = onStatesChange })
     connect(Creature, { onOutfitChange = onOutfitChange, onDisappear = onDisappear })
     scheduleEvent(function() login(0) end, 2000)
@@ -1957,7 +2000,7 @@ end
 function Autopilot.terminate()
     if not plan then return end
     disconnect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd, onTextMessage = onText, onTalk = onTalk,
-        onOpenNpcTrade = onOpenTrade })
+        onOpenNpcTrade = onOpenTrade, onModalDialog = onModal })
     disconnect(LocalPlayer, { onHealthChange = onHealthChange, onStatesChange = onStatesChange })
     disconnect(Creature, { onOutfitChange = onOutfitChange, onDisappear = onDisappear })
     if tickEvent then removeEvent(tickEvent) end

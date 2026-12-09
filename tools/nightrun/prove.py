@@ -17,6 +17,7 @@ as unproven) and docs/playtests/night/proofs.md; each result has a picture of th
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import time
 from pathlib import Path
@@ -34,6 +35,31 @@ COIN_IDS = (3031, 3035, 3043)
 GAIN = {"Vanguard": (15, 5, 25), "Ranger": (10, 15, 20), "Arcanist": (5, 30, 10), "Mystic": (5, 30, 10)}
 SOURCE = {"Vanguard": "Pilot Dusk Vanguard", "Ranger": "Pilot Dusk Ranger", "Arcanist": "Pilot Dusk Arcanist",
           "Mystic": "Pilot Dusk Mystic"}
+
+
+# HL13: Floor 2 open on the night server, as after the Axe-Lord's first fall: the two rows a first clear writes to the
+# key-value store (lib/spirebound/floors.lua Floors.recordClear; credited to test characters, copied from a test clear)
+F2_KV = {
+    "spirebound-floors.floor-1": "2ADD010A1C0A0F6669656C64426F7373446561644174120919000000E6F3C1DA410A150A0F6669656C64426F737343726564697412022A000A150A086475726174696F6E12091900000000000042400A190A076C617374486974120E0A0C50696C6F742057617264656E0A5B0A066372656469741251224F0A0E0A0C50696C6F742057617264656E0A0D0A0B50696C6F742053636F75740A100A0E50696C6F742056616E67756172640A0E0A0C50696C6F74204865616C65720A0C0A0A50696C6F7420536167650A170A0A626F73734465616441741209190000404AF6C1DA41",
+    "spirebound-floors.floor-2": "2A170A150A086F70656E656441741209190000404AF6C1DA41",
+}
+VERDANT_PAIR = ((11454, 2),)                # two Verdant Waycrystals, as a Floor 2 climber carries (one spare for after a death)
+
+
+def open_floor2():
+    """Floor 2 open in the night database. True when it had to be opened: the night server reads it when it starts."""
+    have = NC.sql("SELECT COUNT(*) FROM kv_store WHERE key_name = 'spirebound-floors.floor-1'")
+    if have and have[0][0] not in ("0", ""):
+        return False
+    ts = int(time.time() * 1000)
+    for k, hx in F2_KV.items():
+        mysql(f"INSERT IGNORE INTO kv_store (key_name, timestamp, value) VALUES ('{k}', {ts}, UNHEX('{hx}'));")
+    return True
+
+
+def f2_point(name):
+    import autopilot as AP
+    return tuple(AP.world_points()[name])
 
 
 def exp_for(level):
@@ -72,8 +98,11 @@ def remove_char():
 
 
 def prepare(cls=None, level=None, bank=None, coins=None, pos=None, drop=(), add=(), kv_delete=(), health=None,
-            fresh=False, clear_loot=False):
-    """Re-make "Pilot Proof" on the night server's database. Returns the sentence every result carries."""
+            fresh=False, clear_loot=False, floor2=False):
+    """Re-make "Pilot Proof" on the night server's database. Returns the sentence every result carries.
+    floor2 (HL13): Floor 2 is open first (the server restarts below and reads it)."""
+    if floor2:
+        open_floor2()
     # a client closed in a fight leaves its character standing in the game (the online list drops it at once), and the
     # next login under the same name would rejoin that old character: every proof starts on a freshly restarted night
     # server (25 seconds), and rows left by a character removed while it stood in the game are cleared
@@ -146,9 +175,10 @@ def prepare(cls=None, level=None, bank=None, coins=None, pos=None, drop=(), add=
     return "prepared on the night server (database, character offline): " + "; ".join(said)
 
 
-def set_level(char, cls, level, supplies=((266, 15), (268, 30))):
+def set_level(char, cls, level, supplies=((266, 15), (268, 30)), floor=1):
     """NR10: put one night tester at a level in place (its own gear and progress), with potions, in town, offline.
-    Returns the sentence the report carries."""
+    floor=2 (HL13): on Floor 2's arrival ledge with two Verdant Waycrystals, as a climber comes up the stair (Floor 2 is
+    opened in the night database by the run). Returns the sentence the report carries."""
     for _ in range(40):
         rows = NC.sql(f"SELECT COUNT(*) FROM players_online o JOIN players p ON p.id = o.player_id WHERE p.name = '{char}'")
         if not rows or rows[0][0] in ("0", ""):
@@ -156,8 +186,11 @@ def set_level(char, cls, level, supplies=((266, 15), (268, 30))):
         time.sleep(3)
     hp, mp, cap = stats_for(cls, level)
     pid = NC.sql(f"SELECT id FROM players WHERE name = '{char}'")[0][0]
+    x, y, z = f2_point("f2_arrival_ledge") if floor == 2 else (0, 0, 0)
+    if floor == 2:
+        supplies = tuple(supplies) + VERDANT_PAIR
     mysql(f"UPDATE players SET level={level}, experience={exp_for(level)}, healthmax={hp}, health={hp}, manamax={mp}, "
-          f"mana={mp}, cap={cap}, posx=0, posy=0, posz=0 WHERE id={pid};")
+          f"mana={mp}, cap={cap}, posx={x}, posy={y}, posz={z} WHERE id={pid};")
     bp = NC.sql(f"SELECT sid FROM player_items WHERE player_id={pid} AND pid=3")
     top = NC.sql(f"SELECT MAX(sid) FROM player_items WHERE player_id={pid}")
     if bp:
@@ -167,6 +200,9 @@ def set_level(char, cls, level, supplies=((266, 15), (268, 30))):
             sid += 1
             vals.append(f"({pid}, {bp[0][0]}, {sid}, {item}, {n}, '')")
         mysql(f"INSERT INTO player_items (player_id, pid, sid, itemtype, count, attributes) VALUES {', '.join(vals)};")
+    if floor == 2:
+        return (f"{char}: set to level {level} in the night server's database (own gear kept; 15 health and 30 mana "
+                f"potions, two Verdant Waycrystals; on Floor 2's arrival ledge)")
     return f"{char}: set to level {level} in the night server's database (own gear kept; 15 health and 30 mana potions; at the temple)"
 
 
@@ -429,6 +465,190 @@ def p_quest_step():
         p.stop()
 
 
+# ---------------------------------------------------------------------------------------------- HL13: Floor 2
+F2_LOOT = ((11684, 12), (9651, 6), (12312, 4))   # strider plumes, blight stingers, grazer horns (Outfitter Rhosyn buys them)
+
+
+def offline_tester(cls, st):
+    """A tester with no client, for the rule proofs that need no game (its state is the dict given)."""
+    import head as HD
+    import watchdog as WD
+    HD.CLASSES[TAG] = cls
+    out = OUT / "offline"
+    out.mkdir(parents=True, exist_ok=True)
+    t = HD.Tester(TAG, CHAR, ACCOUNT, out, WD.Watchdog(out, out, out / "none.log"))
+    t.client.state = st
+
+    def no_play(steps, label, limit=900):
+        raise AssertionError(f"an offline rule proof tried to play: {label}")
+    t.play = no_play
+    return t
+
+
+def p_f2_choice():
+    """(No client.) For every class and every level 35-60 on Floor 2 the ground chosen is its band's, open to that class,
+    never a party's ground and never Floor 1's; a deadly ground left for the run is not chosen again."""
+    import head as HD
+    bad, seen = [], {}
+    f2 = {g["id"]: g for g in HD.grounds(2)}
+    classes = ("Vanguard", "Ranger", "Arcanist", "Mystic")
+    for cls in classes:
+        for lvl in range(35, 61):
+            t = offline_tester(cls, dict(x=2168, y=1222, z=7, level=lvl))
+            g = t.pick_ground()
+            seen.setdefault(cls, set()).add(g["title"])
+            if g["id"] not in f2:
+                bad.append(f"{cls} {lvl}: chose Floor 1's {g['title']}")
+            elif g["type"] in HD.PARTY_TYPES:
+                bad.append(f"{cls} {lvl}: chose a party's ground, {g['title']}")
+            elif g["cls"] not in (None, cls):
+                bad.append(f"{cls} {lvl}: chose the {g['cls']}'s ground {g['title']}")
+            elif not (g["lo"] <= lvl <= g["hi"] + 2) and any(x["lo"] <= lvl <= x["hi"] + 2 and x["cls"] in (None, cls)
+                                                             and x["type"] not in HD.PARTY_TYPES for x in f2.values()):
+                bad.append(f"{cls} {lvl}: chose {g['title']} (levels {g['lo']}-{g['hi']}) out of its band")
+    own = {c: next(g["title"] for g in f2.values() if g["cls"] == c) for c in classes}
+    for c, title in own.items():                       # its own class ground is reached in its band (untried first)
+        if title not in seen[c]:
+            bad.append(f"{c} never chose its own ground {title}")
+    t = offline_tester("Arcanist", dict(x=2168, y=1222, z=7, level=40))
+    t.avoid["f2_flats"] = 1e12
+    g = t.pick_ground()
+    if g["id"] == "f2_flats":
+        bad.append("a deadly Strider Flats (left for the run) was chosen again")
+    why = "; ".join(f"{c}: {', '.join(sorted(s))}" for c, s in seen.items())
+    return not bad, ("; ".join(bad[:6]) if bad else f"every class and level 35-60 chose its band's grounds ({why}); a "
+                     f"deadly Strider Flats left -> {g['title']}"), None
+
+
+def p_f2_no_boss():
+    """(No client.) A lone tester never walks in on a boss that needs a party: no planned walk from Highrest's temple
+    to a ground it may choose, nor any lap there, enters the Horn Brute's or the Crowned Aurochs' room, and a walk asked
+    to go into one is refused (and reported) without a step played."""
+    import head as HD
+    import party_play as PP
+    w, bad, n = PP.wp(), [], 0
+    temple = tuple(w[HD.F2_TEMPLE])
+    for g in HD.grounds(2):
+        if g["type"] in HD.PARTY_TYPES:
+            continue
+        legs = [("walk", w[f"gate_{g['id']}"])] + PP.lap_plan(g["id"])
+        here_ = temple
+        for kind, pt in legs:
+            for s in PP.segment_steps(kind, pt, here_):
+                n += 1
+                boss = s.get("to") and HD.party_room(tuple(s["to"]))
+                if boss:
+                    bad.append(f"{g['title']}: a step to {tuple(s['to'])} is in the {boss}'s room")
+            here_ = tuple(pt)
+    t = offline_tester("Vanguard", dict(x=temple[0], y=temple[1], z=temple[2], level=50))
+    troubles = []
+    t.wd.trouble = lambda tester, kind, what, st=None: troubles.append((kind, what))
+    for boss, r in HD.NEEDS_PARTY.items():
+        t.walk(w[r["point"]], label=f"to the {boss}")      # no_play raises if a single step were played
+    refused = [k for k, _ in troubles if k == "party_only"]
+    if len(refused) != len(HD.NEEDS_PARTY):
+        bad.append(f"walks into the boss rooms were not all refused: {troubles}")
+    return not bad, ("; ".join(bad[:6]) if bad else f"{n} planned steps from the temple to the seven solo grounds and "
+                     f"round their laps: none in a boss room; walks asked into the rooms of the "
+                     f"{' and the '.join(HD.NEEDS_PARTY)} refused as 'party_only'"), None
+
+
+def p_f2_arrival():
+    """Level 42 Vanguard on Floor 2's arrival ledge: the ledge is a safe zone, and it walks the road up to the temple."""
+    how = prepare("Vanguard", level=42, pos=f2_point("f2_arrival_ledge"), add=SUPPLIED + VERDANT_PAIR, clear_loot=True,
+                  floor2=True)
+    p = Proof("f2_arrival", "Vanguard")
+    try:
+        st0 = p.start()
+        p.t.arrive_f2()
+        st, temple = p.t.st, f2_point("f2_temple")
+        d = max(abs(st["x"] - temple[0]), abs(st["y"] - temple[1]))
+        ok = bool(st0.get("pz")) and st["z"] == temple[2] and d <= 6
+        return ok, (f"on the ledge: safe zone {bool(st0.get('pz'))}; after the walk at {(st['x'], st['y'], st['z'])}, "
+                    f"{d} tiles from the temple, {p.t.played / 60:.0f} minutes [{how}]"), p
+    finally:
+        p.stop()
+
+
+def p_f2_town():
+    """Level 45 Arcanist in Highrest with Highland loot, 600 gold, 4000 in the bank, no potions and no Waycrystal: sells
+    the loot, banks, buys food, potions and a spare Verdant Waycrystal."""
+    how = prepare("Arcanist", level=45, pos=f2_point("f2_temple"), coins=600, bank=4000, drop=POTIONS + (11454,),
+                  add=F2_LOOT, clear_loot=True, floor2=True)
+    p = Proof("f2_town", "Arcanist")
+    try:
+        st = p.start()
+        HD = p.HD
+        ids = tuple(i for i, _ in F2_LOOT)
+        loot0, pots0 = HD.count(st, ids), HD.count(st, HD.HP_POTIONS + HD.MANA_POTIONS)
+        p.t.town("low on mana potions")
+        st = p.t.st
+        loot1, pots1, cr = HD.count(st, ids), HD.count(st, HD.HP_POTIONS + HD.MANA_POTIONS), HD.count(st, HD.VERDANT)
+        ok = loot1 < loot0 and pots1 > pots0 + 10 and cr >= 1 and getattr(p.t, "funds", 0) > 0
+        return ok, (f"loot {loot0} -> {loot1}; potions {pots0} -> {pots1}; Verdant Waycrystals {cr}; Banker Hollis said "
+                    f"a balance of {getattr(p.t, 'funds', None)} [{how}]"), p
+    finally:
+        p.stop()
+
+
+def p_f2_crystal():
+    """Level 50 Ranger who died on Floor 2 wakes in Hearthgate with two Verdant Waycrystals: it rides one back up to
+    Highrest (the menu answered by the client's modal step)."""
+    how = prepare("Ranger", level=50, pos=f2_point("temple_hearthgate"), add=SUPPLIED + VERDANT_PAIR, clear_loot=True,
+                  floor2=True)
+    p = Proof("f2_crystal", "Ranger")
+    try:
+        p.start()
+        t = p.t
+        t.f2_climber = True                          # (it has been on Floor 2: a night tester remembers that itself)
+        settled(t)
+        t.step()
+        st, temple = t.st, f2_point("f2_temple")
+        ok = st.get("z") == temple[2] and max(abs(st["x"] - temple[0]), abs(st["y"] - temple[1])) <= 8
+        return ok, (f"after one step at {(st.get('x'), st.get('y'), st.get('z'))} with {p.HD.count(st, p.HD.VERDANT)} "
+                    f"Verdant Waycrystal(s) left [{how}; it remembered being a Floor 2 climber]"), p
+    finally:
+        p.stop()
+
+
+def p_f2_quests():
+    """Level 40 Mystic in Highrest with no Floor 2 quests: reads the quest log, asks the giver it names for the quest, and
+    the quest is then in progress."""
+    how = prepare("Mystic", level=40, pos=f2_point("f2_temple"), add=SUPPLIED + VERDANT_PAIR, clear_loot=True, floor2=True)
+    p = Proof("f2_quests", "Mystic")
+    try:
+        p.start()
+        t = p.t
+        t.f2_stable_done = True                      # (the stable has its own proof)
+        did = t.f2_errand()
+        st = t.play([{"do": "journaltab", "tab": "Quests", "name": "f2_quests_after"}, {"do": "wait", "seconds": 1}], "the log again")
+        after = p.HD.quest_log(t.messages(st))
+        going = [q["name"] for q in after if q["section"] in ("In progress", "Ready to report")]
+        ok = did and bool(going)
+        return ok, f"asked a giver: {did}; in progress after: {going or 'none'} [{how}]", p
+    finally:
+        p.stop()
+
+
+def p_f2_stable():
+    """Level 44 Vanguard in Highrest: The First Saddle (Wyn, Iwan's halter, three oat cakes, the pony led home) and Wyn's
+    board of mounts."""
+    how = prepare("Vanguard", level=44, pos=f2_point("f2_temple"), coins=500, add=SUPPLIED + VERDANT_PAIR,
+                  clear_loot=True, floor2=True)
+    p = Proof("f2_stable", "Vanguard")
+    try:
+        p.start()
+        t = p.t
+        t.f2_log_at = t.played                       # (the quest log has its own proof)
+        t.f2_errand()
+        log = (p.out / f"{TAG}_head.log").read_text(encoding="utf-8", errors="replace")
+        saddled = "MILESTONE The First Saddle" in log
+        board = bool(re.search(r"talked to Stablehand Wyn: .*board", log))
+        return saddled and board, f"saddled: {saddled}; Wyn's board shown: {board} [{how}]", p
+    finally:
+        p.stop()
+
+
 def p_party():
     """Four testers form a party (design 6.3)."""
     return False, ("not built: the testers have no party behaviour yet (roadmap NR4), and a proof of four needs four "
@@ -437,7 +657,10 @@ def p_party():
 
 PROOFS = {"resupply": p_resupply, "weapon10": p_weapon10, "yard": p_yard, "ground_choice": p_ground_choice,
           "give_up": p_give_up, "sell_bank": p_sell_bank, "tier": p_tier, "attack_one": p_attack_one,
-          "attack_three": p_attack_three, "heal": p_heal, "quest_step": p_quest_step, "party": p_party}
+          "attack_three": p_attack_three, "heal": p_heal, "quest_step": p_quest_step, "party": p_party,
+          "f2_choice": p_f2_choice, "f2_no_boss": p_f2_no_boss, "f2_arrival": p_f2_arrival, "f2_town": p_f2_town,
+          "f2_crystal": p_f2_crystal, "f2_quests": p_f2_quests, "f2_stable": p_f2_stable}
+OFFLINE = {"f2_choice", "f2_no_boss"}         # rule proofs with no client and no server (they run beside a night run)
 
 
 def results():
@@ -493,17 +716,21 @@ def main(argv):
             r = res.get(name)
             print(f"{name:14} {r['result'] if r else 'not run':8} {(r or {}).get('reason', '')[:120]}")
         return 0
+    names = list(PROOFS) if argv[0] == "all" else argv
+    bad = [n for n in names if n not in PROOFS]
+    if bad:
+        print("nightrun prove: no such proof:", ", ".join(bad), "| proofs:", ", ".join(PROOFS))
+        return 2
+    if all(n in OFFLINE for n in names):     # HL13: rule proofs alone touch no server and open no client
+        oks = [run_one(n) for n in names]
+        print(f"nightrun prove: {sum(oks)} of {len(oks)} passed")
+        return 0 if all(oks) else 1
     if NC.jay_playing():
         print("nightrun prove: Jay's own game client is open: not starting")
         return 3
     if NC.server("status") != "online":
         print("nightrun prove: starting the night server:", NC.server("start"))
     NC.setup()
-    names = list(PROOFS) if argv[0] == "all" else argv
-    bad = [n for n in names if n not in PROOFS]
-    if bad:
-        print("nightrun prove: no such proof:", ", ".join(bad), "| proofs:", ", ".join(PROOFS))
-        return 2
     oks = [run_one(n) for n in names]
     print(f"nightrun prove: {sum(oks)} of {len(oks)} passed")
     return 0 if all(oks) else 1

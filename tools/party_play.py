@@ -64,7 +64,7 @@ _PLANNER = None
 def planner():
     global _PLANNER
     if _PLANNER is None:
-        _PLANNER = AP.Planner(wp())
+        _PLANNER = AP.Planner(wp(), floors=(2,))      # HL13: the testers walk Floor 2 as well
     return _PLANNER
 
 
@@ -168,7 +168,10 @@ def spawns():
 def ground_box(gid):
     """The ground's walled box (maps/floor1_plan.py CAMPS, plan coordinates + 1000)."""
     from floor1_plan import CAMPS
-    c = next(c for c in CAMPS if c["id"] == gid)
+    c = next((c for c in CAMPS if c["id"] == gid), None)
+    if c is None:                      # HL13: Floor 2's grounds, by their corner points on the map
+        (x0, y0, _), (x1, y1, _) = wp()[f"ground_{gid}_nw"], wp()[f"ground_{gid}_se"]
+        return x0, x1, y0, y1
     return 1000 + c["x"], 1000 + c["x"] + c["w"], 1000 + c["y"], 1000 + c["y"] + c["h"]
 
 

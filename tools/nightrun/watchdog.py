@@ -29,7 +29,8 @@ from pathlib import Path
 
 SEVERITY = {"server_error": 9, "death": 8, "deadly": 8, "client": 8, "no_next_step": 7, "refused": 7, "stuck": 6,
             "npc_silent": 6, "item_refused": 5, "no_progress": 6, "supplies_cost": 5, "server_lag": 5, "spell_unused": 3,
-            "too_easy": 3, "head": 7, "npc_missing": 6, "fps": 6, "stall": 7, "precheck": 9}
+            "too_easy": 3, "head": 7, "npc_missing": 6, "fps": 6, "stall": 7, "precheck": 9,
+            "unsafe": 8, "party_only": 7}          # HL13: an unsafe Floor 2 arrival ledge; a lone walk toward a party boss
 REFUSALS = ("is locked", "you cannot", "you are not allowed",   # ("not possible" and "not enough room" are only a blocked step)
             "you may not", "only climbers", "come back when", "you do not have", "you need")
 ITEM_REFUSALS = ("you cannot use this object", "you can't use", "cannot be used")
