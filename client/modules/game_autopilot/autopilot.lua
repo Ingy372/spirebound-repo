@@ -1034,6 +1034,8 @@ function handlers.usewith(player)
     if not stepData.sent then
         local tile = g_map.getTile({ x = step.at[1], y = step.at[2], z = step.at[3] })
         local target = tile and tile:getTopUseThing()
+        -- "creature": used on the creature standing there, as a player clicks the pony itself (The First Saddle's oat cake)
+        if step.creature and tile and tile:getTopCreature() then target = tile:getTopCreature() end
         local done = false
         for _, c in pairs(g_game.getContainers()) do
             for _, it in ipairs(c:getItems()) do

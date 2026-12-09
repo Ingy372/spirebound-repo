@@ -83,7 +83,7 @@ def first_saddle(t, wp, npc_named):
             continue
         t.walk(tile, fight=False, label="beside a pony")
         tile = pony_tile(t.st, coat) or tile
-        st = t.play([{"do": "usewith", "id": OAT_CAKE, "at": list(tile), "noDefend": True},
+        st = t.play([{"do": "usewith", "id": OAT_CAKE, "at": list(tile), "creature": True, "noDefend": True},
                      {"do": "wait", "seconds": 2, "noDefend": True}], "an oat cake")
         text = " ".join(t.messages(st))
         m = re.search(r"\((\d) of 3\)", text)
