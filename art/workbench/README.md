@@ -511,6 +511,12 @@ grey renders before anything is drawn. `python art/workbench/camera.py ladder [<
   standing render as silhouette masks, `cameras/<name>_mask_<D>.png`: east and west as rendered, south and north as
   east and west turned.
   `block` and `check` draw through an oblique camera too.
+- **The mount camera Jay picked** (2026-12-09: "i think these two are the closest to the camera angles"): rung C (tilted 55 degrees) facing east, rung G (oblique 0.71) facing south. West follows east and north follows south (`--pick E=C S=G`); his eye wins over the diagonal rule here, so the south mask is not the east mask turned.
+  - **The pony's build:** the masks use a stocky pony: `art/workbench/ladder/fell_pony_stocky.json`, ladder-only settings over the art session's model (shorter, thicker legs, deeper barrel, shorter body, thicker neck, lower head, size 2.5), passed with `--body-settings`. The model file is unchanged.
+  - **Size:** the size is the largest at which the north view still fits the 64 canvas. Through the oblique rung the north and west views reach about 25 px further than east. So east and west come out at about 60 and 70% of Tibia's horse's bulk, south at 78%, north at 105%.
+  - **Free leg:** 0.29 east and west against Tibia's 0.26 and 0.29.
+  - **The sheet and the feet:** `picked_sheet.png` shows Tibia's 435 in four directions above our four renders, with the masks and hooves marked. The hooves' positions are saved in the camera file (`feet`) for posing the walk.
+  - **Near and far legs:** the ladder tells them apart by horizontal distance along the camera's view. The model's own depth rule turns every leg "far" under a steep camera.
 - **In the studio:** `studio.py mask <name> --camera <name> [--budget 0.02]` lists every pixel of the standing frame
   drawn more than 1 px outside the silhouette (by box, with a picture), after lining the mask up within 6 px.
   - Once a camera is set, `export` refuses when a view is over budget.

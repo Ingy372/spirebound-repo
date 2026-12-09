@@ -800,16 +800,19 @@ def ladder_measures(img, grp, top, facing):
                 legs += 1
                 lens.append(h / H)
     out["legs_seen"] = legs
+    out["pixels"] = total
+    ys_, xs_ = np.nonzero(fig)
+    out["w"], out["h"] = int(xs_.max() - xs_.min() + 1), int(ys_.max() - ys_.min() + 1)
     out["leg_seen_len"] = round(float(np.median(lens)), 3) if lens else 0.0
     return out
 
 
-def run_ladder_renders(model, raw):
+def run_ladder_renders(model, raw, rungs=None, body=None):
     import subprocess
     raw.mkdir(parents=True, exist_ok=True)
-    (raw / "rungs.json").write_text(json.dumps(LADDER), encoding="utf-8")
+    (raw / "rungs.json").write_text(json.dumps(rungs or LADDER), encoding="utf-8")
     r = subprocess.run([BLENDER, "-b", "--factory-startup", "--python", str(HERE / "ladder_render.py"), "--", model,
-                        str(raw), str(raw / "rungs.json")], capture_output=True, text=True)
+                        str(raw), str(raw / "rungs.json"), str(body) if body else ""], capture_output=True, text=True)
     if r.returncode or not (raw / "meta.json").exists():
         raise SystemExit("the Blender render failed:\n" + (r.stdout[-2000:] + r.stderr[-2000:]))
     return json.loads((raw / "meta.json").read_text(encoding="utf-8"))
@@ -832,10 +835,11 @@ def rung_label(r):
             else f"{r['rung']}: Tibia's oblique, height leans {r['shear']:g}")
 
 
-def ladder_sheet(model, views, measures, refs, path, zoom=4):
+def ladder_sheet(model, views, measures, refs, path, rungs=None, zoom=4):
     font = cs._font(12)
     cell = SIZE * zoom
-    ncol = len(LADDER)
+    rungs = rungs or LADDER
+    ncol = max(len(rungs), 4)
     W_ = 10 + ncol * (cell + 10)
     head_h = 44 + cell + 34
     rows_h = 2 * (cell + 40) + 40
@@ -855,7 +859,7 @@ def ladder_sheet(model, views, measures, refs, path, zoom=4):
                          "the shapes by eye.\nFree leg = share of the height shown as leg\nbelow the body mass "
                          "(drawn lines as gaps).", fill=(20, 20, 20), font=font)
     y0 = head_h
-    for i, r in enumerate(LADDER):
+    for i, r in enumerate(rungs):
         x = 10 + i * (cell + 10)
         dr.text((x, y0), rung_label(r), fill=(20, 20, 20), font=font)
         for j, d in enumerate("ES"):
@@ -876,9 +880,10 @@ def cmd_ladder(a):
     raw = cs.guard_out(OUT_BASE / "ladder" / a.model / "raw")
     if a.pick:
         return ladder_pick(a, raw)
-    meta = run_ladder_renders(a.model, raw)
+    rungs = [r for r in LADDER if not a.rungs or r["rung"] in a.rungs.upper().split(",")]
+    meta = run_ladder_renders(a.model, raw, rungs, a.body_settings)
     views, measures = {}, {}
-    for r in LADDER:
+    for r in rungs:
         for d in "NESW":
             v = ladder_view(raw, meta, r["rung"], d)
             views[(r["rung"], d)] = v
@@ -888,7 +893,7 @@ def cmd_ladder(a):
         look = cs.load_look(spec)
         refs.append((look.label, look, {d: {"free_leg": round(free_leg(look.frames[d], d if d in "EW" else "E"), 3)}
                                         for d in "ES"}))
-    for r in LADDER:
+    for r in rungs:
         e = views[(r["rung"], "E")][0][..., 3] > 0
         s_ = views[(r["rung"], "S")][0][..., 3] > 0
         measures[(r["rung"], "S")]["diag"] = round(best_overlap(s_, e.T), 3)
@@ -898,12 +903,12 @@ def cmd_ladder(a):
                                                 for lab, look, _m in refs}
     out = cs.guard_out(OUT_BASE / "ladder" / a.model)
     sheet = out / "ladder_sheet.png"
-    ladder_sheet(a.model, views, measures, refs, sheet)
-    report = {"model": a.model, "rungs": LADDER,
+    ladder_sheet(a.model, views, measures, refs, sheet, rungs)
+    report = {"model": a.model, "rungs": rungs, "body_settings": meta.get("body"),
               "measures": {f"{k[0]}_{k[1]}": v for k, v in measures.items()},
               "tibia": {lab: m for lab, _l, m in refs}}
     (out / "ladder.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
-    for r in LADDER:
+    for r in rungs:
         me, ms = measures[(r["rung"], "E")], measures[(r["rung"], "S")]
         print(f"{rung_label(r)}: E top {me['top_share']:.0%}, free leg {me['free_leg']:.2f}, legs seen "
               f"{me['legs_seen']}, outline {me['match']} | S top {ms['top_share']:.0%}, free leg {ms['free_leg']:.2f}, "
@@ -914,50 +919,128 @@ def cmd_ladder(a):
     return report
 
 
+def parse_picks(pick):
+    """'C' (one rung: east and west from it, south and north as east and west turned about the diagonal) or
+    'E=C S=G' (a rung per facing: west follows east's, north follows south's, unless given)."""
+    items = pick if isinstance(pick, list) else str(pick).split()
+    if len(items) == 1 and "=" not in items[0]:
+        return {"E": items[0].upper(), "W": items[0].upper(), "S": None, "N": None}
+    got = {}
+    for it in items:
+        d, _, rg = it.partition("=")
+        got[d.strip().upper()] = rg.strip().upper()
+    if "E" not in got or "S" not in got:
+        raise SystemExit("give a rung for east and for south, e.g. --pick E=C S=G")
+    return {"E": got["E"], "W": got.get("W", got["E"]), "S": got["S"], "N": got.get("N", got["S"])}
+
+
+def feet_of(grp, facing):
+    """Where each visible hoof lands: the lowest pixel row of every leg piece (near and far), as (x, y) on the canvas."""
+    out = []
+    for g in ("leg_near", "leg_far"):
+        for n_, cy, cx in cs.components(grp == g):
+            if n_ < 6:
+                continue
+            low = cy.max()
+            xs_ = cx[cy >= low - 1]
+            out.append({"side": g.replace("leg_", ""), "x": int(round(xs_.mean())), "y": int(low)})
+    return sorted(out, key=lambda f: (f["side"], f["x"]))
+
+
 def ladder_pick(a, raw):
-    """Save the picked rung as the kind's camera and its standing renders as silhouette masks (east and west as
-    rendered; south and north as east and west turned about the diagonal, Tibia's rule and ours)."""
+    """Save the picked rung(s) as the kind's camera and the standing renders as silhouette masks."""
     meta_p = raw / "meta.json"
     if not meta_p.exists():
         raise SystemExit(f"run the ladder first: camera.py ladder {a.model}")
     meta = json.loads(meta_p.read_text(encoding="utf-8"))
-    rung = a.pick.upper()
-    r = next((x for x in LADDER if x["rung"] == rung), None)
-    if r is None:
-        raise SystemExit(f"no rung {rung} (rungs {', '.join(x['rung'] for x in LADDER)})")
+    picks = parse_picks(a.pick)
+    for d, rg in picks.items():
+        if rg and rg not in meta["rungs"]:
+            raise SystemExit(f"rung {rg} was not rendered (rendered: {', '.join(meta['rungs'])}); run the ladder with it")
     name = a.name
     p = CAMERAS / f"{name}.json"
     old = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
-    masks = {}
-    for d in "EW":
-        img, _g, _t = ladder_view(raw, meta, rung, d)
+    masks, feet, rendered = {}, {}, {}
+    for d in "NESW":
+        rg = picks[d]
+        if rg is None:
+            continue
+        img, grp, _t = ladder_view(raw, meta, rg, d)
         masks[d] = img[..., 3] > 0
-    masks["S"], masks["N"] = masks["E"].T.copy(), masks["W"].T.copy()
+        feet[d] = feet_of(grp, d)
+        rendered[d] = img
+    if picks["S"] is None:                          # one rung: south and north by the diagonal turn
+        masks["S"], masks["N"] = masks["E"].T.copy(), masks["W"].T.copy()
     CAMERAS.mkdir(parents=True, exist_ok=True)
     for d, m in masks.items():
         Image.fromarray((m * 255).astype(np.uint8)).save(CAMERAS / f"{name}_mask_{d}.png")
     views = {}
-    for d in "EW":
-        v = dict(old.get("views", {}).get(d, {}))
+    for d in "NESW":
+        rg = picks[d] or picks["E" if d in "ES" else "W"]
+        r = next(x for x in LADDER if x["rung"] == rg)
+        v = dict(old.get("views", {}).get(d if d in "EW" else ("E" if d == "S" else "W"), {}))
         if r["kind"] == "tilt":
             v.update({"kind": "tilt", "azimuth": 0.0, "elevation": float(r["elevation"]), "shear": 0.0})
         else:
             v.update({"kind": "oblique", "azimuth": 0.0, "elevation": 90.0, "shear": float(r["shear"])})
-        v.setdefault("scale", 40.0)
-        v.setdefault("cx", 40.0)
-        v.setdefault("ground", 60.0)
+        for k_, dv in (("scale", 40.0), ("cx", 40.0), ("ground", 60.0)):
+            v.setdefault(k_, dv)
+        v["rung"] = rg
+        v["rung_label"] = rung_label(r)
         views[d] = v
     import datetime
-    new = {"name": name, "from": f"ladder:{a.model}", "picked_rung": rung, "rung": r, "frame": 0,
-           "note": (f"picked from the camera ladder ({rung_label(r)}) by eye; numbers only. Masks: "
-                    f"{name}_mask_<D>.png, the standing render of {a.model} (east and west as rendered, south and north "
-                    f"as east and west turned about the diagonal)."),
-           "picked": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "pick_note": a.note or "",
-           "tilt_settled": True, "views": views,
-           "body": old.get("body"), "previous": {k: old[k] for k in ("from", "tilt_verdict", "views") if k in old}}
+    prev = {k: old[k] for k in ("from", "picked_rung", "picks", "tilt_verdict", "views", "note") if k in old}
+    new = {"name": name, "from": f"ladder:{a.model}", "picks": picks, "frame": 0,
+           "note": a.note or "", "picked": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
+           "how": ("picked by eye from the camera ladder's grey renders; numbers only. Masks: "
+                   f"{name}_mask_<D>.png, the standing render of {a.model}"
+                   + (" with the ladder body settings" if meta.get("body") else "")
+                   + ("; south and north from their own rung (not east and west turned)" if picks["S"] else
+                      "; south and north as east and west turned about the diagonal")),
+           "body_settings": meta.get("body") or None, "feet": feet, "tilt_settled": True, "views": views,
+           "body": old.get("body"), "previous": prev}
     p.write_text(json.dumps(new, indent=1) + chr(10), encoding="utf-8")
-    print(f"camera '{name}' is now {rung_label(r)}; masks {CAMERAS / (name + '_mask_E.png')} (and S, W, N)")
+    print(f"camera '{name}': " + ", ".join(f"{d} {picks[d] or 'turned'}" for d in "ESWN")
+          + f"; masks {CAMERAS / (name + '_mask_E.png')} (and S, W, N)")
+    if getattr(a, "sheet", True) and rendered:
+        picked_sheet(a.model, rendered, masks, feet, picks, OUT_BASE / "ladder" / a.model / "picked_sheet.png",
+                     a.ref.split(",")[0] if getattr(a, "ref", None) else "tibia:435")
     return new
+
+
+def picked_sheet(model, rendered, masks, feet, picks, path, ref="tibia:435", zoom=4):
+    """Tibia's look in four directions on top; our four grey renders beneath, the masks as outlines, feet marked."""
+    path = cs.guard_out(path)
+    font = cs._font(12)
+    look = cs.load_look(ref)
+    cell = SIZE * zoom
+    sheet = Image.new("RGB", (4 * (cell + 12) + 12, 2 * (cell + 30) + 210), BG_SHEET)
+    dr = ImageDraw.Draw(sheet)
+    dr.text((12, 6), f"The mount camera picked by Jay: {model} through " + ", ".join(
+        f"{d} rung {picks[d] or 'turned'}" for d in "ESWN") + f"; {look.label} on top (frame 0, a stride)",
+            fill=(20, 20, 20), font=font)
+    for i, d in enumerate("ESWN"):
+        x = 12 + i * (cell + 12)
+        dr.text((x, 22), f"{look.label} facing {d}", fill=(20, 20, 20), font=font)
+        sheet.paste(cs._on_grey(look.frames[d][0], zoom), (x, 38))
+        y = 38 + cell + 20
+        dr.text((x, y - 16), f"ours facing {d} (rung {picks[d] or 'E/W turned'}), mask in cyan, hooves red",
+                fill=(20, 20, 20), font=font)
+        base = cs._on_grey(rendered[d] if d in rendered else (rendered["E" if d == "S" else "W"].transpose(1, 0, 2)), zoom)
+        bd = ImageDraw.Draw(base)
+        m = masks[d]
+        edge = cs.dilate(m, 1) & ~m
+        for yy, xx in zip(*np.nonzero(edge)):
+            bd.rectangle([xx * zoom, yy * zoom, xx * zoom + zoom - 1, yy * zoom + zoom - 1], outline=(0, 190, 255))
+        for f in feet.get(d, []):
+            cx_, cy_ = f["x"] * zoom + zoom // 2, f["y"] * zoom + zoom // 2
+            col = (230, 30, 30) if f["side"] == "near" else (150, 20, 20)
+            bd.ellipse([cx_ - 5, cy_ - 5, cx_ + 5, cy_ + 5], outline=col, width=2)
+        sheet.paste(base, (x, y))
+        lines = [f"{d} hooves (x, y):"] + [f"  {f['side']} {f['x']},{f['y']}" for f in feet.get(d, [])]
+        dr.text((x, y + cell + 6), chr(10).join(lines), fill=(20, 20, 20), font=font)
+    sheet.save(path)
+    print(f"wrote {path} (holds Tibia's pixels: local only)")
 
 
 # ---------------------------------------------------------------- self-test (made-up figures only)
@@ -1050,13 +1133,15 @@ def selftest():
         CAMERAS = Path(tmp) / "cameras"
 
         class A_:
-            pick, model, name, note = "A", "toy", "toycam", "test"
+            pick, model, name, note, sheet = "A", "toy", "toycam", "test", False
         ladder_pick(A_, raw)
         mE = np.array(Image.open(CAMERAS / "toycam_mask_E.png")) > 0
         mS = np.array(Image.open(CAMERAS / "toycam_mask_S.png")) > 0
         cj = json.loads((CAMERAS / "toycam.json").read_text())
-        check(np.array_equal(mS, mE.T) and cj["picked_rung"] == "A" and cj["views"]["E"]["elevation"] == 35,
-              "picking a rung saves the camera and its masks, south = east turned", cj["picked_rung"])
+        check(np.array_equal(mS, mE.T) and cj["picks"]["E"] == "A" and cj["views"]["E"]["elevation"] == 35,
+              "picking a rung saves the camera and its masks, south = east turned", cj["picks"])
+        check(parse_picks(["E=C", "S=G"]) == {"E": "C", "W": "C", "S": "G", "N": "G"},
+              "a rung per facing: west follows east, north follows south")
     CAMERAS = keep
     try:
         cs.guard_out(ROOT / "art" / "x.png")
@@ -1095,7 +1180,9 @@ def main(argv=None):
     ld = sub.add_parser("ladder")
     ld.add_argument("model", nargs="?", default="fell_pony", help="one of our 3D models in art/models/")
     ld.add_argument("--ref", default="tibia:435,tibia:392")
-    ld.add_argument("--pick", help="a rung letter: save it as the camera and write its silhouette masks")
+    ld.add_argument("--pick", nargs="+", help="a rung letter, or a rung per facing (E=C S=G): save the camera and its masks")
+    ld.add_argument("--rungs", help="render only these rungs (e.g. C,G)")
+    ld.add_argument("--body-settings", help="ladder-only body settings for the model (art/workbench/ladder/<name>.json)")
     ld.add_argument("--name", default="horse", help="the camera's name (cameras/<name>.json)")
     ld.add_argument("--note", help="why this rung (kept in the camera file)")
     ld.set_defaults(fn=cmd_ladder)

@@ -1,7 +1,13 @@
 """The camera ladder's renders (runs inside Blender, no window): one of our 3D creature models, standing, seen
 through a ladder of cameras. Used by `camera.py ladder`; nobody runs it by hand.
 
-  blender -b --factory-startup --python art/workbench/ladder_render.py -- <model> <out_dir> <rungs.json>
+  blender -b --factory-startup --python art/workbench/ladder_render.py -- <model> <out_dir> <rungs.json> [<body.json>]
+
+body.json (optional, ladder only: the model file is not changed): {"spec": {setting: value, ...} merged over the
+model's SPEC, "neck_scale": k (the neck's thickness), "drop": d (tiles: the legs shortened by d, everything above
+lowered by d so the feet stay on the ground), "barrel_scale": k (the barrel, chest and croup made deeper and wider),
+"leg_scale": k (leg and hoof thickness), "size": the whole creature's size (the model's SIZE),
+"length_scale": k (the body shortened front to back)}.
 
 rungs.json: [{"rung": "A", "kind": "tilt", "elevation": 35}, {"rung": "F", "kind": "oblique", "shear": 0.71}, ...]
 For each rung and direction (N E S W) it writes <out_dir>/<rung>_<D>_id.png (which part each pixel is) and
@@ -35,8 +41,44 @@ def main():
     name, out, rungs = argv[0], Path(argv[1]), json.loads(Path(argv[2]).read_text())
     out.mkdir(parents=True, exist_ok=True)
     creature = importlib.import_module(name)
+    body = json.loads(Path(argv[3]).read_text()) if len(argv) > 3 and argv[3] else {}
+    if body:
+        sp = dict(creature.SPEC)
+        d = float(body.get("drop", 0.0))
+        if d:
+            for key in ("hip", "chest", "head", "snout_tip"):
+                x, z = sp[key]
+                sp[key] = (x, z - d)
+            sp["leg_top_z"] = sp["leg_top_z"] - d
+            sp["upper"], sp["lower"] = sp["upper"] - 0.52 * d, sp["lower"] - 0.48 * d
+        L = float(body.get("length_scale", 1.0))
+        if L != 1.0:                                       # a shorter, more compact body (front to back)
+            for key in ("hip", "chest", "head", "snout_tip"):
+                x, z = sp[key]
+                sp[key] = (x * L, z)
+            for key in ("front_x", "hind_x"):
+                sp[key] = sp[key] * L
+            for key in ("hip_r", "chest_r", "belly_r"):
+                rx, ry, rz = sp[key]
+                sp[key] = (rx * L, ry, rz)
+        k = float(body.get("barrel_scale", 1.0))
+        if k != 1.0:
+            for key in ("hip_r", "chest_r", "belly_r"):
+                rx, ry, rz = sp[key]
+                sp[key] = (rx, ry * k, rz * k)
+        k = float(body.get("leg_scale", 1.0))
+        if k != 1.0:
+            sp["leg_r"] = sp["leg_r"] * k
+            sp["paw_r"] = tuple(v * k for v in sp["paw_r"])
+            for key in ("shoulder_r", "haunch_r"):
+                sp[key] = tuple(v * k for v in sp[key])
+        sp.update({k_: tuple(v) if isinstance(v, list) else v for k_, v in body.get("spec", {}).items()})
+        creature.SPEC = sp
+        if "size" in body:
+            creature.SIZE = float(body["size"])
+    neck_k = float(body.get("neck_scale", 1.0)) if body else 1.0
     rig.VIEW_TILES, rig.CAM_SHIFT_X, rig.CAM_SHIFT_Y = 4.0, 0.0, 0.0
-    meta = {"model": name, "parts": creature.PARTS, "supersample": rig.SUPERSAMPLE, "view_tiles": rig.VIEW_TILES,
+    meta = {"model": name, "body": body, "parts": creature.PARTS, "supersample": rig.SUPERSAMPLE, "view_tiles": rig.VIEW_TILES,
             "rungs": {}}
     for r in rungs:
         scene = rig.reset_scene()
@@ -58,14 +100,27 @@ def main():
         holder.scale = (size, size, size)
         scene.collection.objects.link(holder)
         model = creature.build(Model, holder)
+        if neck_k != 1.0:                                   # thicken the neck where the model poses it
+            orig = model.put_segment
+
+            def put_segment(nm, a, b, r0, r1=None, *rest, _orig=orig, **kw):
+                if nm.startswith("neck"):
+                    r0 = r0 * neck_k
+                    r1 = r1 * neck_k if r1 is not None else r1
+                return _orig(nm, a, b, r0, r1, *rest, **kw) if r1 is not None else _orig(nm, a, b, r0, *rest, **kw)
+            model.put_segment = put_segment
         mat_normal = rig.normal_material()
         layer = scene.view_layers[0]
         for d in rig.ORDER:
             rig.set_direction(facing, d, 0.0)
             creature.pose(model, None)
             bpy.context.view_layer.update()
-            cam_inv = cam.matrix_world.inverted()
-            creature.assign_depth_parts(model, lambda p: -(cam_inv @ p).z)
+            # near and far legs by HORIZONTAL distance along the way the camera looks (the model's own rule uses depth
+            # from the camera, which turns every leg "far" once the camera looks steeply down: leg tops sit lower)
+            if r["kind"] == "tilt":
+                creature.assign_depth_parts(model, lambda p: p.y)                  # looking north
+            else:
+                creature.assign_depth_parts(model, lambda p: (p.y - p.x) * 0.7071)  # seen from the south-east
             for pname, mat in (("id", None), ("normal", mat_normal)):
                 layer.material_override = mat
                 scene.render.filepath = str(out / f"{r['rung']}_{d}_{pname}.png")

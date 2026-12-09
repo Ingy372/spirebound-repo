@@ -1,106 +1,105 @@
 {
  "name": "horse",
- "from": "tibia:435",
+ "from": "ladder:fell_pony",
+ "picks": {
+  "E": "C",
+  "W": "C",
+  "S": "G",
+  "N": "G"
+ },
  "frame": 0,
- "frames": [
-  0,
-  3,
-  7
- ],
- "body_kind": "quadruped",
- "note": "numbers only; south = east turned about the diagonal, north = west turned (Tibia's rule). Tilt chosen by the legs: how many legs come free of the body mass and how much of their length shows, traced the same way on Tibia's pixels and on the block figure lined like a drawing, with the body held to a real horse's build (leg 0.9-1.4 times the chest depth); the outline alone fits any tilt",
- "tilt_settled": false,
- "views": {
-  "E": {
-   "azimuth": -18.2,
-   "elevation": 60,
-   "elevation_range": [
-    50,
-    60
+ "note": "Jay, 2026-12-09, picking from the camera ladder: 'i think these two are the closest to the camera angles' (rung C's east render and rung G's south render)",
+ "picked": "2026-12-09 11:56",
+ "how": "picked by eye from the camera ladder's grey renders; numbers only. Masks: horse_mask_<D>.png, the standing render of fell_pony with the ladder body settings; south and north from their own rung (not east and west turned)",
+ "body_settings": {
+  "note": "Ladder-only body settings for the Fell Pony (camera.py ladder --body-settings): the art session's model (art/models/fell_pony.py) made a stocky pony before the mount camera's masks were written (2026-12-09). The model file is not changed. Legs shortened (drop) and thicker, barrel deeper and wider, body shorter front to back, neck thicker, head carried lower. Size is the largest at which the north view (Jay's rung G) still fits the 64 canvas.",
+  "size": 2.5,
+  "length_scale": 0.85,
+  "drop": 0.05,
+  "barrel_scale": 1.2,
+  "leg_scale": 1.32,
+  "neck_scale": 1.3,
+  "spec": {
+   "head": [
+    0.21,
+    0.4
    ],
-   "shear": 0.593,
-   "scale": 46.97,
-   "cx": 42.5,
-   "ground": 57.3,
-   "overlap": 0.824,
-   "overlap_per_frame": [
-    0.784,
-    0.839,
-    0.85
-   ],
-   "wrong_px": 272,
-   "outline_px": 1393,
-   "far_feet": [
-    [
-     9.7,
-     10.0
-    ],
-    [
-     9.7,
-     10.0
-    ]
-   ],
-   "free_leg_tibia": 0.26,
-   "free_leg_fit": 0.292,
-   "profile": [
-    {
-     "elevation": 0,
-     "overlap": 0.809,
-     "free_leg": 0.34,
-     "score": 0.392
-    },
-    {
-     "elevation": 10,
-     "overlap": 0.783,
-     "free_leg": 0.362,
-     "score": 0.471
-    },
-    {
-     "elevation": 20,
-     "overlap": 0.795,
-     "free_leg": 0.326,
-     "score": 0.37
-    },
-    {
-     "elevation": 30,
-     "overlap": 0.799,
-     "free_leg": 0.326,
-     "score": 0.366
-    },
-    {
-     "elevation": 40,
-     "overlap": 0.79,
-     "free_leg": 0.304,
-     "score": 0.321
-    },
-    {
-     "elevation": 50,
-     "overlap": 0.795,
-     "free_leg": 0.286,
-     "score": 0.269
-    },
-    {
-     "elevation": 60,
-     "overlap": 0.824,
-     "free_leg": 0.292,
-     "score": 0.255
-    },
-    {
-     "elevation": 70,
-     "overlap": 0.789,
-     "free_leg": 0.292,
-     "score": 0.29
-    }
+   "snout_tip": [
+    0.33,
+    0.29
    ]
-  },
-  "W": {
-   "azimuth": 5.4,
-   "elevation": 70,
+  }
+ },
+ "feet": {
+  "N": [
+   {
+    "side": "near",
+    "x": 59,
+    "y": 38
+   },
+   {
+    "side": "near",
+    "x": 60,
+    "y": 62
+   }
+  ],
+  "E": [
+   {
+    "side": "near",
+    "x": 24,
+    "y": 62
+   },
+   {
+    "side": "near",
+    "x": 48,
+    "y": 62
+   }
+  ],
+  "S": [
+   {
+    "side": "near",
+    "x": 44,
+    "y": 62
+   },
+   {
+    "side": "near",
+    "x": 59,
+    "y": 59
+   },
+   {
+    "side": "near",
+    "x": 59,
+    "y": 42
+   }
+  ],
+  "W": [
+   {
+    "side": "far",
+    "x": 30,
+    "y": 49
+   },
+   {
+    "side": "near",
+    "x": 36,
+    "y": 62
+   },
+   {
+    "side": "near",
+    "x": 52,
+    "y": 61
+   }
+  ]
+ },
+ "tilt_settled": true,
+ "views": {
+  "N": {
+   "azimuth": 0.0,
+   "elevation": 90.0,
    "elevation_range": [
     70,
     70
    ],
-   "shear": 0.085,
+   "shear": 0.71,
    "scale": 46.97,
    "cx": 44.1,
    "ground": 53.6,
@@ -173,18 +172,266 @@
      "free_leg": 0.333,
      "score": 0.282
     }
-   ]
+   ],
+   "kind": "oblique",
+   "rung": "G",
+   "rung_label": "G: Tibia's oblique, height leans 0.71"
+  },
+  "E": {
+   "azimuth": 0.0,
+   "elevation": 55.0,
+   "elevation_range": [
+    50,
+    60
+   ],
+   "shear": 0.0,
+   "scale": 46.97,
+   "cx": 42.5,
+   "ground": 57.3,
+   "overlap": 0.824,
+   "overlap_per_frame": [
+    0.784,
+    0.839,
+    0.85
+   ],
+   "wrong_px": 272,
+   "outline_px": 1393,
+   "far_feet": [
+    [
+     9.7,
+     10.0
+    ],
+    [
+     9.7,
+     10.0
+    ]
+   ],
+   "free_leg_tibia": 0.26,
+   "free_leg_fit": 0.292,
+   "profile": [
+    {
+     "elevation": 0,
+     "overlap": 0.809,
+     "free_leg": 0.34,
+     "score": 0.392
+    },
+    {
+     "elevation": 10,
+     "overlap": 0.783,
+     "free_leg": 0.362,
+     "score": 0.471
+    },
+    {
+     "elevation": 20,
+     "overlap": 0.795,
+     "free_leg": 0.326,
+     "score": 0.37
+    },
+    {
+     "elevation": 30,
+     "overlap": 0.799,
+     "free_leg": 0.326,
+     "score": 0.366
+    },
+    {
+     "elevation": 40,
+     "overlap": 0.79,
+     "free_leg": 0.304,
+     "score": 0.321
+    },
+    {
+     "elevation": 50,
+     "overlap": 0.795,
+     "free_leg": 0.286,
+     "score": 0.269
+    },
+    {
+     "elevation": 60,
+     "overlap": 0.824,
+     "free_leg": 0.292,
+     "score": 0.255
+    },
+    {
+     "elevation": 70,
+     "overlap": 0.789,
+     "free_leg": 0.292,
+     "score": 0.29
+    }
+   ],
+   "kind": "tilt",
+   "rung": "C",
+   "rung_label": "C: tilted camera, 55 deg down"
+  },
+  "S": {
+   "azimuth": 0.0,
+   "elevation": 90.0,
+   "elevation_range": [
+    50,
+    60
+   ],
+   "shear": 0.71,
+   "scale": 46.97,
+   "cx": 42.5,
+   "ground": 57.3,
+   "overlap": 0.824,
+   "overlap_per_frame": [
+    0.784,
+    0.839,
+    0.85
+   ],
+   "wrong_px": 272,
+   "outline_px": 1393,
+   "far_feet": [
+    [
+     9.7,
+     10.0
+    ],
+    [
+     9.7,
+     10.0
+    ]
+   ],
+   "free_leg_tibia": 0.26,
+   "free_leg_fit": 0.292,
+   "profile": [
+    {
+     "elevation": 0,
+     "overlap": 0.809,
+     "free_leg": 0.34,
+     "score": 0.392
+    },
+    {
+     "elevation": 10,
+     "overlap": 0.783,
+     "free_leg": 0.362,
+     "score": 0.471
+    },
+    {
+     "elevation": 20,
+     "overlap": 0.795,
+     "free_leg": 0.326,
+     "score": 0.37
+    },
+    {
+     "elevation": 30,
+     "overlap": 0.799,
+     "free_leg": 0.326,
+     "score": 0.366
+    },
+    {
+     "elevation": 40,
+     "overlap": 0.79,
+     "free_leg": 0.304,
+     "score": 0.321
+    },
+    {
+     "elevation": 50,
+     "overlap": 0.795,
+     "free_leg": 0.286,
+     "score": 0.269
+    },
+    {
+     "elevation": 60,
+     "overlap": 0.824,
+     "free_leg": 0.292,
+     "score": 0.255
+    },
+    {
+     "elevation": 70,
+     "overlap": 0.789,
+     "free_leg": 0.292,
+     "score": 0.29
+    }
+   ],
+   "kind": "oblique",
+   "rung": "G",
+   "rung_label": "G: Tibia's oblique, height leans 0.71"
+  },
+  "W": {
+   "azimuth": 0.0,
+   "elevation": 55.0,
+   "elevation_range": [
+    70,
+    70
+   ],
+   "shear": 0.0,
+   "scale": 46.97,
+   "cx": 44.1,
+   "ground": 53.6,
+   "overlap": 0.828,
+   "overlap_per_frame": [
+    0.827,
+    0.815,
+    0.844
+   ],
+   "wrong_px": 229,
+   "outline_px": 1195,
+   "far_feet": [
+    [
+     -0.2,
+     11.4
+    ],
+    [
+     -0.2,
+     11.4
+    ]
+   ],
+   "free_leg_tibia": 0.289,
+   "free_leg_fit": 0.333,
+   "profile": [
+    {
+     "elevation": 0,
+     "overlap": 0.688,
+     "free_leg": 0.476,
+     "score": 0.779
+    },
+    {
+     "elevation": 10,
+     "overlap": 0.705,
+     "free_leg": 0.442,
+     "score": 0.676
+    },
+    {
+     "elevation": 20,
+     "overlap": 0.734,
+     "free_leg": 0.439,
+     "score": 0.64
+    },
+    {
+     "elevation": 30,
+     "overlap": 0.766,
+     "free_leg": 0.415,
+     "score": 0.547
+    },
+    {
+     "elevation": 40,
+     "overlap": 0.788,
+     "free_leg": 0.4,
+     "score": 0.488
+    },
+    {
+     "elevation": 50,
+     "overlap": 0.81,
+     "free_leg": 0.4,
+     "score": 0.466
+    },
+    {
+     "elevation": 60,
+     "overlap": 0.81,
+     "free_leg": 0.421,
+     "score": 0.519
+    },
+    {
+     "elevation": 70,
+     "overlap": 0.828,
+     "free_leg": 0.333,
+     "score": 0.282
+    }
+   ],
+   "kind": "tilt",
+   "rung": "C",
+   "rung_label": "C: tilted camera, 55 deg down"
   }
- },
- "S": {
-  "from": "E",
-  "turn": "diagonal",
-  "exact_in_tibia": true
- },
- "N": {
-  "from": "W",
-  "turn": "diagonal",
-  "exact_in_tibia": true
  },
  "body": {
   "depth": 0.506,
@@ -200,53 +447,356 @@
   "tail_len": 0.487,
   "tail_girth": 0.057
  },
- "width_of_depth": 0.8,
- "body_prior": [
-  0.9,
-  1.4
- ],
- "pose": {
-  "E": {
-   "swing_nf": -11.0,
-   "swing_ff": 20.6,
-   "swing_nh": 5.1,
-   "swing_fh": -6.5
+ "previous": {
+  "from": "ladder:fell_pony",
+  "picks": {
+   "E": "C",
+   "W": "C",
+   "S": "G",
+   "N": "G"
   },
-  "W": {
-   "swing_nf": -20.7,
-   "swing_ff": 2.5,
-   "swing_nh": 7.7,
-   "swing_fh": 35.2
-  }
- },
- "history": " Superseded 2026-12-09 by this refit. First fit's numbers: E 4.9 deg down, 34 deg toward the rump; W 6.6 deg, 24 deg toward the front.",
- "tilt_verdict": "About 60 degrees looking down (best tilts 50-70) on both side views of both Tibia horses (435 and 392), but ONLY given a real horse's build (leg 0.9-1.4 times the chest depth; both fits land at 1.02). Without that build the pixels cannot tell a high camera from a short-legged horse seen lower: the outline fits any tilt, and the free-leg cue (Tibia shows only about 26-29% of its height as leg below the body mass) is matched either way. The per-tilt profile is noisy (one fit per tilt): read it as about 60 +/- 10 degrees. Jay's eye agrees with the high reading: 'drawn more from a top view almost'.",
- "checked_against": {
-  "tibia:392": {
-   "E": {
-    "elevation": 60,
+  "views": {
+   "N": {
+    "azimuth": 0.0,
+    "elevation": 90.0,
     "elevation_range": [
-     60,
-     60
-    ],
-    "azimuth": -22.0,
-    "shear": 0.55,
-    "overlap": 0.826,
-    "free_leg_tibia": 0.25,
-    "free_leg_fit": 0.255
-   },
-   "W": {
-    "elevation": 60,
-    "elevation_range": [
-     50,
+     70,
      70
     ],
-    "azimuth": 6.9,
-    "shear": 0.086,
-    "overlap": 0.829,
-    "free_leg_tibia": 0.263,
-    "free_leg_fit": 0.308
+    "shear": 0.71,
+    "scale": 46.97,
+    "cx": 44.1,
+    "ground": 53.6,
+    "overlap": 0.828,
+    "overlap_per_frame": [
+     0.827,
+     0.815,
+     0.844
+    ],
+    "wrong_px": 229,
+    "outline_px": 1195,
+    "far_feet": [
+     [
+      -0.2,
+      11.4
+     ],
+     [
+      -0.2,
+      11.4
+     ]
+    ],
+    "free_leg_tibia": 0.289,
+    "free_leg_fit": 0.333,
+    "profile": [
+     {
+      "elevation": 0,
+      "overlap": 0.688,
+      "free_leg": 0.476,
+      "score": 0.779
+     },
+     {
+      "elevation": 10,
+      "overlap": 0.705,
+      "free_leg": 0.442,
+      "score": 0.676
+     },
+     {
+      "elevation": 20,
+      "overlap": 0.734,
+      "free_leg": 0.439,
+      "score": 0.64
+     },
+     {
+      "elevation": 30,
+      "overlap": 0.766,
+      "free_leg": 0.415,
+      "score": 0.547
+     },
+     {
+      "elevation": 40,
+      "overlap": 0.788,
+      "free_leg": 0.4,
+      "score": 0.488
+     },
+     {
+      "elevation": 50,
+      "overlap": 0.81,
+      "free_leg": 0.4,
+      "score": 0.466
+     },
+     {
+      "elevation": 60,
+      "overlap": 0.81,
+      "free_leg": 0.421,
+      "score": 0.519
+     },
+     {
+      "elevation": 70,
+      "overlap": 0.828,
+      "free_leg": 0.333,
+      "score": 0.282
+     }
+    ],
+    "kind": "oblique",
+    "rung": "G",
+    "rung_label": "G: Tibia's oblique, height leans 0.71"
+   },
+   "E": {
+    "azimuth": 0.0,
+    "elevation": 55.0,
+    "elevation_range": [
+     50,
+     60
+    ],
+    "shear": 0.0,
+    "scale": 46.97,
+    "cx": 42.5,
+    "ground": 57.3,
+    "overlap": 0.824,
+    "overlap_per_frame": [
+     0.784,
+     0.839,
+     0.85
+    ],
+    "wrong_px": 272,
+    "outline_px": 1393,
+    "far_feet": [
+     [
+      9.7,
+      10.0
+     ],
+     [
+      9.7,
+      10.0
+     ]
+    ],
+    "free_leg_tibia": 0.26,
+    "free_leg_fit": 0.292,
+    "profile": [
+     {
+      "elevation": 0,
+      "overlap": 0.809,
+      "free_leg": 0.34,
+      "score": 0.392
+     },
+     {
+      "elevation": 10,
+      "overlap": 0.783,
+      "free_leg": 0.362,
+      "score": 0.471
+     },
+     {
+      "elevation": 20,
+      "overlap": 0.795,
+      "free_leg": 0.326,
+      "score": 0.37
+     },
+     {
+      "elevation": 30,
+      "overlap": 0.799,
+      "free_leg": 0.326,
+      "score": 0.366
+     },
+     {
+      "elevation": 40,
+      "overlap": 0.79,
+      "free_leg": 0.304,
+      "score": 0.321
+     },
+     {
+      "elevation": 50,
+      "overlap": 0.795,
+      "free_leg": 0.286,
+      "score": 0.269
+     },
+     {
+      "elevation": 60,
+      "overlap": 0.824,
+      "free_leg": 0.292,
+      "score": 0.255
+     },
+     {
+      "elevation": 70,
+      "overlap": 0.789,
+      "free_leg": 0.292,
+      "score": 0.29
+     }
+    ],
+    "kind": "tilt",
+    "rung": "C",
+    "rung_label": "C: tilted camera, 55 deg down"
+   },
+   "S": {
+    "azimuth": 0.0,
+    "elevation": 90.0,
+    "elevation_range": [
+     50,
+     60
+    ],
+    "shear": 0.71,
+    "scale": 46.97,
+    "cx": 42.5,
+    "ground": 57.3,
+    "overlap": 0.824,
+    "overlap_per_frame": [
+     0.784,
+     0.839,
+     0.85
+    ],
+    "wrong_px": 272,
+    "outline_px": 1393,
+    "far_feet": [
+     [
+      9.7,
+      10.0
+     ],
+     [
+      9.7,
+      10.0
+     ]
+    ],
+    "free_leg_tibia": 0.26,
+    "free_leg_fit": 0.292,
+    "profile": [
+     {
+      "elevation": 0,
+      "overlap": 0.809,
+      "free_leg": 0.34,
+      "score": 0.392
+     },
+     {
+      "elevation": 10,
+      "overlap": 0.783,
+      "free_leg": 0.362,
+      "score": 0.471
+     },
+     {
+      "elevation": 20,
+      "overlap": 0.795,
+      "free_leg": 0.326,
+      "score": 0.37
+     },
+     {
+      "elevation": 30,
+      "overlap": 0.799,
+      "free_leg": 0.326,
+      "score": 0.366
+     },
+     {
+      "elevation": 40,
+      "overlap": 0.79,
+      "free_leg": 0.304,
+      "score": 0.321
+     },
+     {
+      "elevation": 50,
+      "overlap": 0.795,
+      "free_leg": 0.286,
+      "score": 0.269
+     },
+     {
+      "elevation": 60,
+      "overlap": 0.824,
+      "free_leg": 0.292,
+      "score": 0.255
+     },
+     {
+      "elevation": 70,
+      "overlap": 0.789,
+      "free_leg": 0.292,
+      "score": 0.29
+     }
+    ],
+    "kind": "oblique",
+    "rung": "G",
+    "rung_label": "G: Tibia's oblique, height leans 0.71"
+   },
+   "W": {
+    "azimuth": 0.0,
+    "elevation": 55.0,
+    "elevation_range": [
+     70,
+     70
+    ],
+    "shear": 0.0,
+    "scale": 46.97,
+    "cx": 44.1,
+    "ground": 53.6,
+    "overlap": 0.828,
+    "overlap_per_frame": [
+     0.827,
+     0.815,
+     0.844
+    ],
+    "wrong_px": 229,
+    "outline_px": 1195,
+    "far_feet": [
+     [
+      -0.2,
+      11.4
+     ],
+     [
+      -0.2,
+      11.4
+     ]
+    ],
+    "free_leg_tibia": 0.289,
+    "free_leg_fit": 0.333,
+    "profile": [
+     {
+      "elevation": 0,
+      "overlap": 0.688,
+      "free_leg": 0.476,
+      "score": 0.779
+     },
+     {
+      "elevation": 10,
+      "overlap": 0.705,
+      "free_leg": 0.442,
+      "score": 0.676
+     },
+     {
+      "elevation": 20,
+      "overlap": 0.734,
+      "free_leg": 0.439,
+      "score": 0.64
+     },
+     {
+      "elevation": 30,
+      "overlap": 0.766,
+      "free_leg": 0.415,
+      "score": 0.547
+     },
+     {
+      "elevation": 40,
+      "overlap": 0.788,
+      "free_leg": 0.4,
+      "score": 0.488
+     },
+     {
+      "elevation": 50,
+      "overlap": 0.81,
+      "free_leg": 0.4,
+      "score": 0.466
+     },
+     {
+      "elevation": 60,
+      "overlap": 0.81,
+      "free_leg": 0.421,
+      "score": 0.519
+     },
+     {
+      "elevation": 70,
+      "overlap": 0.828,
+      "free_leg": 0.333,
+      "score": 0.282
+     }
+    ],
+    "kind": "tilt",
+    "rung": "C",
+    "rung_label": "C: tilted camera, 55 deg down"
    }
-  }
+  },
+  "note": "Jay, 2026-12-09, picking from the camera ladder: 'i think these two are the closest to the camera angles' (rung C's east render and rung G's south render)"
  }
 }
