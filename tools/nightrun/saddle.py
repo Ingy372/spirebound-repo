@@ -57,7 +57,9 @@ def first_saddle(t, wp, npc_named):
         t.to_npc(iwan, f"to {IWAN}")
         t.play([{"do": "trade", "buy": [["rope", 1]]}, {"do": "wait", "seconds": 1}], "buy a rope")
     said = t.converse(IWAN, list(IWAN_WORDS), first=["halter"])
-    found = herd_from(" ".join(said + t.messages()))
+    # the game says the week's herd in a status line as the halter is handed over ("The First Saddle: gentle one of the
+    # dun Fell Ponies, grazing ... (the near meadow, ...)"): every line of the conversation is read
+    found = herd_from(" ".join(said + getattr(t, "heard_all", []) + t.messages()))
     if not found and any("halter" in s.lower() for s in said):
         # the game names the week's herd in the quest log ("Riding: ... gentle one of the dun Fell Ponies, grazing ...
         # (the near meadow, marked on your map)") and on the map, not in Iwan's words (proof f2_stable, 2026-12-09)

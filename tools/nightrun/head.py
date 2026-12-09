@@ -327,6 +327,7 @@ class Tester:
             return []
         self.to_npc(pos, f"to {npc_name}")
         st = self.play([{"do": "say", "text": "hi"}, {"do": "wait", "seconds": 2}], f"hi {npc_name}")
+        self.heard_all = list(self.messages(st))     # every line of the conversation, the game's status lines too
         heard = [m for m in self.messages(st) if m.startswith(npc_name)]
         if not heard:
             self.wd.trouble(self, "npc_silent", f"{npc_name} did not answer 'hi'")
@@ -347,6 +348,7 @@ class Tester:
                 if not words:
                     break
             st = self.play([{"do": "npc", "text": words}, {"do": "wait", "seconds": 2}], f"{npc_name}: {words}")
+            self.heard_all += self.messages(st)
             heard = [m for m in self.messages(st) if m.startswith(npc_name)]
             said += [f"> {words}"] + heard
             if not heard:
