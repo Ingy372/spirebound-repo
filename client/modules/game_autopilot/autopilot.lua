@@ -555,6 +555,34 @@ end
 
 -- (AD5 tests) use an item in an open backpack, as a player double-clicks it: read a treasure map
 -- { "do": "useitem", "id": 5706 }   ("on": [x, y, z] uses it on the thing at that tile, e.g. a wreath on a grave)
+-- a right-click on an item in the backpack, decided as the client's own interface decides it (game_interface: an item
+-- the client marks "use with" starts the crosshairs, any other is used on the spot): { "do": "rightclick", "id": 3031 }
+-- (Jay, 2026-12-09: right-clicking a gold stack gave crosshairs instead of changing it to platinum)
+function handlers.rightclick(player)
+    if not stepData.sent then
+        local done = false
+        for _, c in pairs(g_game.getContainers()) do
+            for _, it in ipairs(c:getItems()) do
+                if not done and it:getId() == step.id then
+                    done = true
+                    if it:isMultiUse() then
+                        log('rightclick: crosshairs (the client treats item ' .. step.id .. ' as use-with)')
+                        remember('rightclick: crosshairs')
+                    else
+                        g_game.use(it)
+                        log('rightclick: used item ' .. step.id .. ' on the spot')
+                        remember('rightclick: used on the spot')
+                    end
+                end
+            end
+        end
+        if not done then log('rightclick: no item ' .. step.id .. ' in an open container') end
+        stepData.sent = now()
+    elseif now() - stepData.sent > (step.gap or 2) then
+        nextStep()
+    end
+end
+
 function handlers.useitem(player)
     if not stepData.sent then
         local done = false

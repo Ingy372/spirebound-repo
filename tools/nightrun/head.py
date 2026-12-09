@@ -502,6 +502,7 @@ class Tester:
         start_gold = coins(st)
         self.walk(places()["temple hearthgate"], label="to town")
         self.play([{"do": "drop", "ids": [3577]}], "drop meat")
+        self.change_gold()
         for seller in ("Merchant Wenna", "Armorer Hesta", "Weaponsmith Garrick", "Fletcher Tamsin"):
             pos = npc_named(seller)
             if pos:
@@ -537,6 +538,14 @@ class Tester:
                            {"do": "wait", "seconds": 1}], f"buy at {npc}")
         end = self.st
         self.wd.town_trip(self, start_gold, funds, end)
+
+    def change_gold(self):
+        """A hundred gold coins or more become platinum with a right-click, as a player tidies the bag (Jay,
+        2026-12-09: a right-click on gold gave crosshairs; the client now uses coins on the spot)."""
+        if count(self.st, 3031) >= 100:
+            st = self.play([{"do": "rightclick", "id": 3031}, {"do": "wait", "seconds": 1}], "change gold to platinum")
+            if any("crosshairs" in m for m in self.messages(st)):
+                self.wd.trouble(self, "item_refused", "a right-click on 100 gold coins gave crosshairs, not platinum")
 
     def sell_upstairs(self):
         """Trader Osric buys the creature loot (rat tails, slime, herbs...) no shop downstairs takes. He stands on The
