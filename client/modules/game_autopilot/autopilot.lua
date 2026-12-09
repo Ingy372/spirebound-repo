@@ -1320,6 +1320,18 @@ function handlers.walk(player)
             end
         end
         local ok = player:autoWalk(to)
+        if not ok then
+            -- the goal tile itself is taken (a grazing pony stands on it: proof f2_stable, 2026-12-09, ten minutes stuck):
+            -- the nearest free tile beside it, as a player stops next to whatever is standing there
+            local tile = g_map.getTile(to)
+            if tile and tile:getTopCreature() then
+                for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { -1, 1 }, { 1, -1 }, { -1, -1 } }) do
+                    local q = { x = to.x + d[1], y = to.y + d[2], z = to.z }
+                    local qt = g_map.getTile(q)
+                    if not ok and qt and qt:isWalkable() and not qt:getTopCreature() then ok = player:autoWalk(q) end
+                end
+            end
+        end
         if not ok and plan.fair then
             -- (night run) the client found no path: one step toward the goal by hand, as a player taps an arrow key
             local dx = to.x > pos.x and 1 or (to.x < pos.x and -1 or 0)
