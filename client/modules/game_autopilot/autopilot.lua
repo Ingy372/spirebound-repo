@@ -91,6 +91,10 @@ local function PEACEFUL(name)
     return PEACEFUL_NAMES[n] or n:find('fell pony', 1, true) ~= nil
 end
 
+-- creatures the game said may not be attacked (The First Saddle's led pony, which is the player's own: proof f2_stable,
+-- 2026-12-09, the walk home tried four times a second for ten minutes); never targeted again this session
+local noAttack = {}
+
 local function monsters(player)
     local pos = player:getPosition()
     local out = {}
@@ -98,7 +102,9 @@ local function monsters(player)
         local p = c:getPosition()
         local mine = (c.getMasterId and c:getMasterId() == player:getId())
             or (CreatureTypeSummonOwn and c.getType and c:getType() == CreatureTypeSummonOwn)
-        if c:isMonster() and not mine and p and p.z == pos.z and c:getHealthPercent() > 0 then -- (never your own companion)
+        -- Floor 2's peaceful animals only when the step hunts a herd on purpose (head.py floor2_life: "herd": true)
+        local peaceful = PEACEFUL(c:getName()) and not (step and step.herd)
+        if c:isMonster() and not mine and not peaceful and not noAttack[c:getId()] and p and p.z == pos.z and c:getHealthPercent() > 0 then -- (never your own companion)
             out[#out + 1] = { c = c, d = dist(p, pos) }
         end
     end
@@ -1816,6 +1822,11 @@ end
 
 local function onText(mode, text)
     if not st then return end
+    if text:find('You may not attack this creature') then
+        local c = g_game.getAttackingCreature and g_game.getAttackingCreature()
+        if c then noAttack[c:getId()] = true; log('not attacking ' .. c:getName() .. ' again: the game refuses') end
+        pcall(function() g_game.cancelAttack() end)
+    end
     if plan.fair and NightHands.onText(text) == 'unlearned' then kit = nil end
     if plan.live then remember(text) end
     if potionRefused(text) then

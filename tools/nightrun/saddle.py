@@ -62,7 +62,7 @@ def lead_home(t, wyn):
     to a stop). True when Wyn's yard is reached with the pony."""
     import party_play as PP
     st = t.st
-    hops = PP.walk_steps((st["x"], st["y"], st["z"]), tuple(PP.beside(wyn)), fight=True)
+    hops = PP.walk_steps((st["x"], st["y"], st["z"]), tuple(PP.beside(wyn)), fight=False)   # (no blows near ponies)
     for h in hops:
         st = t.play([h, {"do": "wait", "seconds": 3, "noDefend": True}], "leading the pony")
         text = " ".join(t.messages(st))

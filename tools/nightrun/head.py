@@ -877,7 +877,7 @@ class Tester:
             h = min(herds, key=lambda p: abs(p[0] - st["x"]) + abs(p[1] - st["y"]))
             self.note(f"Floor 2: a herd grazing at {tuple(h)}: hunting it for a moment (it should bolt)")
             self.walk(h, label="to a herd")
-            self.play([{"do": "hunt", "seconds": 20, "radius": 5, "home": list(h)}], "a Floor 2 herd")
+            self.play([{"do": "hunt", "seconds": 20, "radius": 5, "home": list(h), "herd": True}], "a Floor 2 herd")
         camp = w.get("f2_herders_camp")
         if camp:
             self.note("Floor 2: to the herders' fire")
