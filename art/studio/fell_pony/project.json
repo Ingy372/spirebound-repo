@@ -1,0 +1,87 @@
+{
+ "name": "fell_pony",
+ "size": 64,
+ "views": [
+  "E",
+  "W"
+ ],
+ "diagonal": true,
+ "note": "south = east turned about the diagonal, north = west turned (Tibia's rule)",
+ "palette": {
+  "coat": [
+   "#433915",
+   "#6f5a29",
+   "#9a7942",
+   "#b88d59",
+   "#c9966c",
+   "#daa281"
+  ]
+ },
+ "layers": [
+  {
+   "name": "mane",
+   "tag": "mane",
+   "pivot": null,
+   "z": 5,
+   "locked": false
+  },
+  {
+   "name": "head",
+   "tag": "head",
+   "pivot": null,
+   "z": 4,
+   "locked": false
+  },
+  {
+   "name": "near_legs",
+   "tag": "near_legs",
+   "pivot": null,
+   "z": 3,
+   "locked": false
+  },
+  {
+   "name": "far_legs",
+   "tag": "far_legs",
+   "pivot": null,
+   "z": 0,
+   "locked": false
+  },
+  {
+   "name": "tail",
+   "tag": "tail",
+   "pivot": null,
+   "z": 1,
+   "locked": false
+  },
+  {
+   "name": "body",
+   "tag": "body",
+   "pivot": null,
+   "z": 2,
+   "locked": false
+  }
+ ],
+ "locks": {
+  "E/head": "0da8063e72934a4e",
+  "E/mane": "f02663b9cfc43409",
+  "W/head": "8daf94413cfc0528",
+  "W/mane": "f86cc86231c01d54"
+ },
+ "frames": {
+  "E": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ],
+  "W": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ]
+ },
+ "source": "ours:fell_pony"
+}

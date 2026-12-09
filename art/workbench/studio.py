@@ -416,27 +416,33 @@ def _ids_for(sprite, d, f, frame_img, meta):
     if not p.exists():
         return None
     idp = np.array(Image.open(p))
-    ss = idp.shape[0] // frame_img.shape[0]
+    ss = int(meta.get("supersample", idp.shape[0] // frame_img.shape[0]))
     lin = np.where(idp[..., 0] / 255 <= 0.04045, idp[..., 0] / 255 / 12.92, ((idp[..., 0] / 255 + 0.055) / 1.055) ** 2.4)
     ids = np.rint(lin * 255 / 8).astype(int)
     ids[idp[..., 3] <= 127] = 0
-    H = frame_img.shape[0]
-    small = np.zeros((H, H), int)
-    for y in range(H):
-        for x in range(H):
-            blk = ids[y * ss:(y + 1) * ss, x * ss:(x + 1) * ss].ravel()
+    n = ids.shape[0] // ss
+    blocks = ids[:n * ss, :n * ss].reshape(n, ss, n, ss).transpose(0, 2, 1, 3).reshape(n, n, ss * ss)
+    small = np.zeros((n, n), int)
+    for y in range(n):
+        for x in range(n):
+            blk = blocks[y, x]
             blk = blk[blk > 0]
             if len(blk):
                 small[y, x] = np.bincount(blk).argmax()
+    H = frame_img.shape[0]
     fa = frame_img[..., 3] > 0
-    best, bs = (0, 0), -1
-    for dy in range(-20, 21):
-        for dx in range(-20, 21):
-            sh = np.roll(np.roll(small > 0, dy, 0), dx, 1)
-            sc = (sh & fa).sum() - 0.5 * (sh ^ fa).sum()
+    big = np.zeros((n + 2 * H, n + 2 * H), int)
+    big[H:H + n, H:H + n] = small
+    best, bs = (0, 0), -1e9
+    for oy in range(0, n + H + 1):                         # where the frame's window sits on the render
+        for ox in range(0, n + H + 1):
+            win = big[oy:oy + H, ox:ox + H] > 0
+            if not win.any():
+                continue
+            sc = (win & fa).sum() - 0.5 * (win ^ fa).sum()
             if sc > bs:
-                best, bs = (dx, dy), sc
-    small = np.roll(np.roll(small, best[1], 0), best[0], 1)
+                best, bs = (ox, oy), sc
+    small = big[best[1]:best[1] + H, best[0]:best[0] + H].copy()
     # pixels of the frame with no part: the nearest part
     lab = np.where(fa, small, 0)
     todo = fa & (lab == 0)
