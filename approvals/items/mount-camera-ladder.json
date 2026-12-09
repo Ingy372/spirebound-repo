@@ -1,0 +1,14 @@
+{
+  "id": "mount-camera-ladder",
+  "title": "Mount camera: pick the letter that matches Tibia's horse",
+  "kind": "art",
+  "date": "2026-12-09",
+  "status": "open",
+  "ask": "Which lettered grey horse is seen from the same place as Tibia's horses at the top? Look at the view, not the build: the grey model is leaner and longer-legged than a finished pony will be.",
+  "recommend": "G, or between F and G. A to E are a camera tilted further and further down; none of them ever looks like Tibia's horse. F, G and H use the slanted rule Tibia's map is drawn with, and that is where Tibia's reared-up, leaning look appears. Once you pick, that outline is fixed and the pony is drawn inside it.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/tools/camera/ladder/fell_pony/ladder_sheet.png"
+  ]
+}
