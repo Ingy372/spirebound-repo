@@ -1,0 +1,12 @@
+{
+  "id": "armoury-gear-plan",
+  "title": "The Armoury: many weapons and armour pieces per class, on one ladder",
+  "kind": "design",
+  "date": "2026-12-09",
+  "status": "open",
+  "ask": "Approach A, B or C? And two smaller ones: may found rare weapons be a little stronger than the quest weapon, and do Vanguards get two-handed weapons?",
+  "recommend": "B: every Tibia weapon and armour piece joins our system (level to wield, quality, tiers, familiarity); the quest weapon is the guaranteed middle rung; the top rungs are found or bought from players. Yes to both smaller ones. Full plan: docs/superpowers/specs/2026-12-09-armoury-weapons-and-gear-for-every-taste-design.md",
+  "old": [],
+  "new": [],
+  "pictures": []
+}

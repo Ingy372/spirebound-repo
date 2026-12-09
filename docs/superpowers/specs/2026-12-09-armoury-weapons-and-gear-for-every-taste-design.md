@@ -1,0 +1,150 @@
+# The Armoury: weapons and gear for every taste (design draft, 2026-12-09)
+
+Status: **draft for Jay.** Nothing here is built. Lines marked **(Claude's call)** are mine and Jay can veto them.
+
+Jay, 2026-12-09, on seeing the list of weapons in the game: "nooo thats not enough. thats kinda sad. there should be weapon options that cater to everything tibia natively offers. for vanguards they should have a few swords, axes, or clubs to choose from as well as the quest weapon. otherwise there is little economy outside of npc trade. armor should be the same way. examine how other servers and tibia deal with weapon progression and then mix it with our weapon system that we have in place. we also need to plan the gear players can get."
+
+This adds to the gear design Jay approved on 2026-11-23 (`2026-11-23-gear-progression-design.md`) and to weapon qualities (`2026-12-06-weapon-qualities-design.md`). It changes one rule of theirs (section 4.1) and keeps the rest.
+
+## 1. What is wrong today
+
+- Each class has one growable weapon per floor (the quest weapon, in two or three shapes) and one rare named weapon. That is 12 weapons on Floor 1 and 10 on Floor 2.
+- Ordinary Tibia weapons exist only in the smith's shop (a sword, a longsword, an axe, a mace, a bow, a crossbow, a spear, one wand, one rod) and none of them can be tiered, has a quality or gains familiarity. A rule in the game even says a Poor quest weapon beats any ordinary weapon. So from level 10 nothing a monster or a shop offers is worth holding.
+- Result: no weapon is ever found, compared, sold or hunted for. The only trade goods are shards. Armour is a little better (ordinary pieces do drop) but it cannot be improved and nothing is rare.
+
+The one test from the 2026-11-23 design still stands: at any level a player can say what their next upgrade is and where to get it. This design must add choice and trade without making the path murky.
+
+## 2. How others do it
+
+**Tibia itself.**
+- Three melee kinds (sword, axe, club), each its own skill, each with one-handed weapons (used with a shield) and heavier two-handed ones (more attack, no shield). Dozens of weapons per kind, ordered by attack and by a level needed to wield them.
+- Where they come from is the progression: the cheapest from shops, the middle from the monsters you hunt at that level, the best from bosses, quests and rare drops. Good weapons are sold player to player; shops pay little.
+- Wands and rods come as a ladder by level, each with its own element (level 6, 13, 19, 22, 26, 33 and up).
+- Bows and crossbows are few at low levels; the choice there is the ammunition (plain, poison, burst, sniper, elemental arrows; bolts) and thrown weapons (spears, hunting and royal spears, throwing stars).
+- Armour by weight: plate for knights, lighter scale and leather for paladins, robes and hats for mages, spellbooks in the shield hand for mages. Rings and amulets with charges or timers (life ring, sword ring, stone skin amulet) are bought and used up, which keeps gold moving.
+- Later layers: elemental enchanting of a weapon, imbuements (timed bonuses such as life leech and critical hit, paid for with monster materials), and the forge (two identical items fused into a higher tier, with a chance to destroy the item).
+
+**Custom servers.**
+- Rarity with random bonuses: a dropped item rolls a colour (uncommon to legendary) and one or more random lines (extra damage, speed, leech). Exciting drops, but the best item is a lottery and the path gets murky.
+- Plus-one to plus-nine upgrading with stones, often with a chance to fail or break the item. A strong gold sink; hated when a week's work breaks.
+- Tokens that combine, three into the next tier (the system Jay liked, and the base of ours).
+- A quest weapon that grows with use (Cyntara; also in ours).
+
+**What ours already has:** tiers 0 to 5 paid in Hearth Shards that never fail, quality (Poor, Average, Fine, Masterwork), familiarity from kills, the awakening at the floor boss, rare named weapons with a perk, retune (move a tier), reforge, salvage, and the "Next upgrade" window.
+
+## 3. Approaches
+
+| | Approach | Trade-off |
+|---|---|---|
+| A | Keep the quest weapon as the only growable one; add ordinary weapons as early stepping stones and looks | Clear, small. Does not answer Jay: still nothing worth trading after level 10 |
+| **B** | **One ladder for everything: every weapon and armour piece in the game takes our systems (level to wield, quality, tiers, familiarity). The quest weapon is the guaranteed rung in the middle; the top rungs are found or bought from players** | The Tibia feel with our system on top; every drop can be worth something. More balance work, and the quest weapon stops being the best |
+| C | B plus random bonus lines on every drop, as rarity servers do | The most loot excitement; the murkiest; best-in-slot becomes luck; hardest to balance |
+
+**Recommended: B**, with the perk lines kept only on rare named items as today. C's lottery breaks the "say your next upgrade in one sentence" test.
+
+## 4. The design (approach B)
+
+### 4.1 The one rule that changes
+
+Today: only class quest weapons and rare named weapons have tiers, quality and familiarity, and a Poor one beats any ordinary weapon.
+
+New: **every weapon and every armour piece a player can wear is part of the Armoury.** Each has:
+- a **kind** (sword, axe, club; bow, crossbow, thrown; wand; rod; and for armour: helmet, body, legs, boots, shield or spellbook),
+- a **level to wield**, as in Tibia,
+- a **source** (shop, hunting ground, elite, boss, quest, secret),
+- and takes our systems: **quality** on every dropped piece, **tiers 0 to 5** with that floor's shards (armour too, as the 2026-11-23 design already said), **familiarity** on weapons.
+Shop-bought pieces are always Average and may be tiered like any other.
+
+### 4.2 Where the quest weapon stands
+
+The quest weapon (Captain Dorrow's at level 10; Highrest's on Floor 2) stays the **guaranteed backbone**: free, Average, at about the strength of the best ordinary weapon for its level, and enough at tier 5 to clear the floor's boss. That keeps the clear path.
+
+Above it sit two or three **found** rungs per kind (levels about 20, 26 and 28 on Floor 1) that are 5 to 15% stronger at the same tier and quality, and the **rare named** weapon with its perk. Those are the chase and the trade goods. **(Claude's call on the sizes; numbers in `tools/balance.py`.)**
+
+So a player always has an answer ("my quest weapon, tier it up") and always has something better to hunt or buy.
+
+### 4.3 Sources, the Tibia way
+
+| Rung | Where | Sold by shops? |
+|---|---|---|
+| Starter (levels 1 to 8) | the smith and armourer | yes |
+| Common (8 to 18) | the hunting grounds for that level, by who lives there (bandits carry blades, quarry folk hammers, ruin guards axes) | the lowest only |
+| Quest (10, and the armour quest at 19) | the floor's quest line | no |
+| Uncommon (18 to 26) | harder grounds, caves, group grounds | no |
+| Rare (26 to 30) | elites, the Old Watchtower, the Gate Hound, the Axe-Lord, secrets and hidden beasts | no |
+| Rare named (perk) | as today | no |
+
+Every item's description says its kind, its level and where it comes from (the rule from the 2026-11-23 design). The wiki and the "Next upgrade" window list the ladder for your class and kind, with the next rung marked.
+
+### 4.4 What makes the kinds different (so there is no one right answer)
+
+Taken from Tibia, kept simple:
+- **One-handed with a shield, or two-handed:** two-handed weapons hit about a quarter harder and give up the shield. Vanguard tank paths want the shield; damage paths may not.
+- **Sword, axe, club:** swords balanced with the best defence; axes the most attack, least defence; clubs in between, and the kind most often carrying a stun or armour-break perk on its rare pieces. **(Claude's call.)** A Vanguard's sword skills work with all three, as now.
+- **Bow, crossbow, thrown:** bows fast and long range; crossbows slower and harder hitting; thrown weapons need no ammunition bag space but are picked up or lost. The **ammunition ladder** is the Ranger's second ladder: plain, poison and burst arrows and bolts on Floor 1, sniper and elemental arrows from Floor 2.
+- **Wands and rods:** Tibia's ladder by level, each rung its own element (fire, energy, death for wands; earth, ice for rods), so an Arcanist picks a wand for the ground (fire is poor against fire creatures). The quest wand and rod stay the all-rounders.
+- **Elemental weapons** for melee (a blade that deals part of its damage as fire, as Tibia's fire sword does) are rare rungs, strong in the right ground.
+
+### 4.5 Floor 1 ladders (first list, Claude's call; Tibia's own items keep Tibia's names)
+
+Attack numbers are Tibia's and will be fitted to our scale by the generator; the order is what matters.
+
+**Vanguard**
+- Swords: sabre, sword, carlin sword, longsword, serpent sword, scimitar · *Hearthguard Sword (quest)* · jagged sword, spike sword, fire sword (rare, fire) · *Briarguard Sabre (rare named)*. Two-handed: broadsword, two handed sword.
+- Axes: hand axe, axe, hatchet, daramian axe · *Hearthguard Axe (quest)* · steel axe, orcish axe, barbarian axe (rare). Two-handed: battle axe.
+- Clubs: club, studded club, bone club, mace, iron hammer · *Hearthguard Mace (quest)* · daramian mace, morning star, clerical mace (rare). Two-handed: battle hammer, taurus mace.
+
+**Ranger**
+- Bows: bow, elvish bow · *Trailwarden Bow (quest)* · two bows of our own for the uncommon and rare rungs (Tibia has none at these levels; drawn by us, not look-alikes) · *Copsewood Bow (rare named)*.
+- Crossbows: crossbow · *Trailwarden Crossbow (quest)* · two of our own.
+- Thrown: spear, throwing knife, hunting spear · *Trailwarden Spear (quest)* · royal spear, throwing star (rare).
+- Ammunition: arrow, poison arrow, burst arrow; bolt, piercing bolt.
+
+**Arcanist:** wand of vortex (6), wand of dragonbreath (13) · *Wand of Hearth Sparks (quest)* · wand of decay (19), wand of draconia (22), wand of cosmic energy (26) · *Wand of Ember Script (rare named)*.
+
+**Mystic:** snakebite rod (6), moonlight rod (13) · *Reedroot Rod (quest)* · necrotic rod (19), northwind rod (22), terra rod (26) · *Thornward Rod (rare named)*.
+
+Floor 2 continues each ladder (levels 30 to 60: knight axe, dragon hammer, wyvern fang, double axe, halberd, wand of inferno, hailstorm rod, royal spears, sniper arrows and so on) around the Floor 2 quest weapons already in the game. Floors 3 to 10 get theirs from the same generator.
+
+### 4.6 Armour and the rest of the gear
+
+Three weights, as in Tibia, with a level to wield and the same rungs and sources as weapons:
+
+| Slot | Vanguard (plate) | Ranger (scale and leather) | Arcanist and Mystic (cloth) |
+|---|---|---|---|
+| Head | leather, chain, brass, soldier, iron, steel, dark helmet; warrior helmet (rare) | leather, studded, viking helmet; a ranger's hood of our own (rare) | magician hat, mystic turban; a mage hat of our own (rare) |
+| Body | chain, brass, plate armor · *Hearthward Mail (quest)* · dark armor, noble armor (rare) | studded, scale armor · *quest piece* · a ranger's cloak of our own (rare) | leather, cape, magician's robe · *Millward Mantle / Thornward Robe (quest)* · spirit cloak (rare) |
+| Legs | chain, brass, plate legs | studded, *Trailwarden Greaves (quest)*, elven legs (rare) | leather legs, a robe skirt of our own |
+| Feet | leather boots, fur boots · *Millrace Boots (secret)* | same | same |
+| Off hand | wooden, studded, brass, plate, battle, viking, dwarven shield; tortoise shield (rare) | none with a bow; shield with spears | spellbook, and one stronger spellbook of our own (rare) |
+| Neck and ring | Tibia's own used-up pieces sold in town and dropped: life ring, ring of healing, sword, axe and club rings, time ring, protection amulet, bronze and silver amulets, scarf · *Shrinekeeper's Pendant, Warden's Signet (secret)* | | |
+
+Armour takes quality and tiers (each tier a little armour); it has no familiarity. Rings and amulets with charges are not tiered: they are bought, used up and bought again.
+
+### 4.7 Why this makes an economy
+
+- Every hunting ground drops weapons and armour for **all four classes**; half of what you find is for someone else (the weapon qualities rule, now for everything).
+- Quality and rung give each item a price: a Fine spike sword is worth far more than a Poor one, and a Masterwork one is a server event.
+- Shops buy low and sell only the bottom rungs, so the market between players is where good gear moves.
+- Salvage into shards sets a floor under every price; tiers stay with the item when traded (familiarity does not), so a tier 3 weapon can be sold.
+- Used-up rings, amulets and ammunition keep gold leaving.
+
+### 4.8 What does not change
+
+Upgrades never fail and never destroy an item. No random bonus lines beyond the rare named perks. The awakening stays one per floor, on the weapon in your hand. The shop's starter gear stays outclassed. Style trees untouched.
+
+## 5. Goals, non-goals, anti-goals
+
+**Goals:** several real choices per class and kind at every level band; found gear worth selling; the quest path still clear; armour on the same footing as weapons.
+**Non-goals:** imbuements, elemental enchanting at an NPC and set bonuses (candidates for later floors as "a new feature with every floor", FU1); crafting as a gear path.
+**Anti-goals:** a murky path; a lottery for best-in-slot; the quest weapon made worthless; one kind clearly best; shops that outsell players.
+
+## 6. What is left to the builder
+
+The generator (`tools/gen_gear.py`, `tools/balance.py`) owns every number: level to wield, strength per rung, drop rates, prices, and the checks (the quest weapon at tier 5 clears the boss; a rare rung is 5 to 15% above it; no kind beats another by more than a few percent at equal rung, tier and quality). Loot tables by who lives where. The "Next upgrade" window and wiki pages. Tester rules: the night testers must pick up, compare, equip, tier and sell from the ladder. Our own pieces (bows, crossbows, hood, cloak, hat, spellbook, and the quest and rare named weapons, which still wear Tibia pictures) need icons: sketch first.
+
+## 7. Open for Jay
+
+1. A, B or C in section 3 (recommended B).
+2. Is it right that found rare weapons end up a little stronger than the quest weapon (section 4.2)?
+3. Two-handed weapons for Vanguards (more damage, no shield): yes?
