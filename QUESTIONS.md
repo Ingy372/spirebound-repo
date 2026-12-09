@@ -8,6 +8,12 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q155. The Arcanist's mana shield costs more than it can pay for; the Mystic has none (2026-12-09, caster testers)
+You said casters play with mana shields. Checked: only the Arcanist has one (Mana Ward, from level 14); the Mystic has none at any level. With the testers playing your way at level 20, the Mystic (healing with spells, drinking mana) cleared Floor 1's grounds with 0 to 1 deaths and two to three times the experience. The Arcanist holding Mana Ward emptied 70 mana potions every run (about 210 to 290 an hour, 12 to 16 thousand gold against 3 to 6 thousand earned) and then died.
+- **My recommendation:** make Mana Ward cheaper to hold (each point of damage costs less mana) and give the Mystic a mana shield of its own at level 14, then measure again over a night. Decide Q154 (cheaper mana potions) after that, since this may settle most of it.
+- **Other ways:** stronger mana potions at these levels; or leave Mana Ward as an emergency button and have Arcanists hunt Floor 1 healing with spells as the Mystic does.
+- **Assumed until you answer:** nothing changes until you answer.
+
 ### Q154. Solo spellcasters spend more on mana than they earn (2026-12-09, night testers)
 Measured with the fixed testers at level 20: a solo Arcanist or Mystic drinks about 60 to 140 mana potions an hour on Floor 1's level 17-27 grounds (about 3,400 to 7,800 gold an hour at 56 gold a potion) and earns about 1,200 to 3,700 gold an hour there. A Vanguard or Ranger earns about 2,200 an hour and spends far less. So a solo caster loses money while hunting, needs more trips to town, and runs out of potions more often.
 - **My recommendation:** make Floor 1's mana cheaper for casters: mana potions at about 40 gold instead of 56, and a little more mana back each level for Arcanists and Mystics, then measure again over a night. Leave the grounds as they are (they are not too deadly with the fixed testers).
