@@ -23,7 +23,7 @@ MEADOWS = {"the near meadow": 1, "the far meadow": 2}
 WYN_WORDS = ("first saddle", "yes")                                   # the {keywords} in his lines that start it
 IWAN_WORDS = ("halter", "yes")
 OFFER_WAIT = 55                                                       # "about a minute apart" (the game: 45 s at least)
-TRIES = 8
+TRIES = 14                                                            # (a herd that bolts costs two: there and back)
 
 
 def herd_from(text):
@@ -81,7 +81,11 @@ def first_saddle(t, wp, npc_named):
         if not tile:
             t.play([{"do": "wait", "seconds": 10, "noDefend": True}], "waiting for the ponies")
             continue
-        t.walk(tile, fight=False, label="beside a pony")
+        me = (t.st.get("x"), t.st.get("y"), t.st.get("z"))
+        if max(abs(me[0] - tile[0]), abs(me[1] - tile[1])) > 1:   # the tile beside the pony on my side, never its own
+            step_x = (me[0] > tile[0]) - (me[0] < tile[0])
+            step_y = (me[1] > tile[1]) - (me[1] < tile[1])
+            t.walk((tile[0] + step_x, tile[1] + step_y, tile[2]), fight=False, label="beside a pony")
         tile = pony_tile(t.st, coat) or tile
         st = t.play([{"do": "usewith", "id": OAT_CAKE, "at": list(tile), "creature": True, "name": PONY[coat],
                       "noDefend": True},
