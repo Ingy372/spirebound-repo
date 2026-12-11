@@ -8,6 +8,7 @@ Design: docs/superpowers/specs/2026-12-08-sprite-studio-and-camera-tool-design.m
   python art/workbench/camera.py block <body> --camera horse [--pose stand|walk:<n>] [--beside tibia:435]
   python art/workbench/camera.py check ours:<name> --camera horse [--body <body>]
   python art/workbench/camera.py ladder [<model>] [--ref tibia:435,tibia:392] | ladder [<model>] --pick <rung>
+  python art/workbench/camera.py ladder [<model>] --turns-of C [--turns -30,..,30] [--stances "20:0.5,-0.5"] | --pick-turn <letter>
   python art/workbench/camera.py selftest
 
 How Tibia builds a side view, as this tool models it
@@ -880,6 +881,10 @@ def cmd_ladder(a):
     raw = cs.guard_out(OUT_BASE / "ladder" / a.model / "raw")
     if a.pick:
         return ladder_pick(a, raw)
+    if a.pick_turn:
+        return turn_pick(a, raw)
+    if a.turns_of:
+        return cmd_turns(a, raw)
     rungs = [r for r in LADDER if not a.rungs or r["rung"] in a.rungs.upper().split(",")]
     meta = run_ladder_renders(a.model, raw, rungs, a.body_settings)
     views, measures = {}, {}
@@ -917,6 +922,148 @@ def cmd_ladder(a):
         print(f"{lab}: free leg E {m['E']['free_leg']:.2f}, S {m['S']['free_leg']:.2f}")
     print(f"wrote {sheet} (holds Tibia's pixels: local only)")
     return report
+
+
+# ---------------------------------------------------------------- the turn ladder (Jay, 2026-12-11, on the picked tilt:
+# "i think the lift on the camera is right but it needs to shift a little now. you can see 3 legs in the tibian horse
+# and only 2 on ours"): the picked rung's tilt kept exactly, the creature turned about the upright axis in steps, and
+# at chosen turns a stance with the far feet set forward or back so a far leg is not hidden behind a near one.
+TURN_LETTERS = "JKLMNPQRTUVXYZ"                       # not A to H (the camera ladder's rungs)
+
+
+def turn_rungs(base, turns, stances=()):
+    """The turn ladder's rungs: the base rung at each turn (degrees, positive = the head toward the viewer), then
+    each stance (turn, fore stagger, hind stagger in strides). Rendered facing east only."""
+    out = []
+    todo = [(float(t), None) for t in turns] + [(float(t), [float(f), float(h)]) for t, f, h in stances]
+    if len(todo) > len(TURN_LETTERS):
+        raise SystemExit(f"at most {len(TURN_LETTERS)} steps on one turn sheet")
+    for letter, (t, stag) in zip(TURN_LETTERS, todo):
+        r = dict(base, rung=letter, like=base["rung"], turn=t, dirs=["E"])
+        if stag:
+            r["stagger"] = stag
+        out.append(r)
+    return out
+
+
+def parse_stances(text):
+    """'20:0.5,-0.5 10:-0.5,0.5' -> [(20, 0.5, -0.5), (10, -0.5, 0.5)] (turn: far fore, far hind, in strides)."""
+    out = []
+    for it in (text or "").replace(";", " ").split():
+        t, _, fh = it.partition(":")
+        f, _, h = fh.partition(",")
+        out.append((float(t), float(f), float(h or f)))
+    return out
+
+
+def turn_label(r):
+    t = r.get("turn", 0.0)
+    way = "square on" if not t else ("head toward us" if t > 0 else "head away from us")
+    lab = f"{r['rung']}: turned {t:+g} deg ({way})"
+    if r.get("stagger"):
+        f, h = r["stagger"]
+        lab += f"\nfar fore foot {f:+g} stride, far hind foot {h:+g}"
+    return lab
+
+
+def legs_showing(grp):
+    """How many legs show at game size, and how many of them are far legs."""
+    feet = feet_of(grp, "E")
+    return len(feet), sum(1 for f in feet if f["side"] == "far")
+
+
+def turn_sheet(model, base, rungs, views, path, ref="tibia:435", zoom=4):
+    font = cs._font(12)
+    cell = SIZE * zoom
+    ncol = 4
+    nrow = (len(rungs) + ncol - 1) // ncol
+    cw, ch = cell + SIZE + 22, cell + 60
+    sheet = Image.new("RGB", (max(10 + ncol * cw, 900), 34 + cell + 30 + nrow * ch + 10), BG_SHEET)
+    dr = ImageDraw.Draw(sheet)
+    dr.text((10, 6), f"Turn ladder for {model}: the picked tilt ({rung_label(base)}) kept, the pony turned about the "
+                     f"upright axis. Large and at game size. Pick a letter.", fill=(20, 20, 20), font=font)
+    look = cs.load_look(ref)
+    sheet.paste(cs._on_grey(look.frames["E"][0], zoom), (10, 28))
+    sheet.paste(cs._on_grey(look.frames["E"][0], 1), (10 + cell + 10, 28 + cell - SIZE))
+    dr.text((10 + cell + SIZE + 24, 32), f"{look.label} facing east (standing): three legs show.\nBelow, the number "
+            f"after each letter is how many legs show at game size\n(near legs + far legs).", fill=(20, 20, 20), font=font)
+    y0 = 34 + cell + 30
+    for i, r in enumerate(rungs):
+        x, y = 10 + (i % ncol) * cw, y0 + (i // ncol) * ch
+        img, grp, _top = views[r["rung"]]
+        n, far = legs_showing(grp)
+        lab = turn_label(r)
+        dr.text((x, y), lab + ("" if chr(10) in lab else chr(10)) + f"\nlegs showing: {n} ({n - far} near + {far} far)",
+                fill=(20, 20, 20), font=font)
+        sheet.paste(cs._on_grey(img, zoom), (x, y + 46))
+        sheet.paste(cs._on_grey(img, 1), (x + cell + 6, y + 46 + cell - SIZE))
+    sheet.save(path)
+
+
+def cmd_turns(a, raw):
+    """Render the turn ladder of one rung and write its sheet (turn_sheet.png) and turn.json."""
+    base = next((r for r in LADDER if r["rung"] == a.turns_of.upper()), None)
+    if base is None:
+        raise SystemExit(f"no rung {a.turns_of} on the camera ladder")
+    rungs = turn_rungs(base, [float(t) for t in a.turns.split(",")], parse_stances(a.stances))
+    traw = cs.guard_out(raw.parent / "raw_turn")
+    meta = run_ladder_renders(a.model, traw, rungs, a.body_settings)
+    views = {r["rung"]: ladder_view(traw, meta, r["rung"], "E") for r in rungs}
+    out = cs.guard_out(OUT_BASE / "ladder" / a.model)
+    turn_sheet(a.model, base, rungs, views, out / "turn_sheet.png", a.ref.split(",")[0])
+    rep = {"model": a.model, "base": base, "body_settings": str(a.body_settings or ""), "rungs": []}
+    for r in rungs:
+        img, grp, top = views[r["rung"]]
+        n, far = legs_showing(grp)
+        m = ladder_measures(img, grp, top, "E")
+        rep["rungs"].append(dict(r, legs=n, far_legs=far, top_share=m["top_share"], w=m["w"], h=m["h"]))
+        print(f"{turn_label(r)}: legs showing {n} ({far} far), top {m['top_share']:.0%}, {m['w']} x {m['h']} px")
+    (out / "turn.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")
+    print(f"wrote {out / 'turn_sheet.png'} (holds Tibia's pixels: local only)")
+    return rep
+
+
+def turn_pick(a, raw):
+    """Save a picked turn in the camera file next to the tilt, render that rung again with it (so its masks, feet and
+    every tool that reads the rung's renders, partmatch bake included, get the turned creature), and rewrite the
+    east and west masks."""
+    out = OUT_BASE / "ladder" / a.model
+    tj = out / "turn.json"
+    if not tj.exists():
+        raise SystemExit(f"run the turn ladder first: camera.py ladder {a.model} --turns-of <rung>")
+    rep = json.loads(tj.read_text(encoding="utf-8"))
+    r = next((x for x in rep["rungs"] if x["rung"] == a.pick_turn.upper()), None)
+    if r is None:
+        raise SystemExit(f"no step {a.pick_turn} on the turn sheet ({', '.join(x['rung'] for x in rep['rungs'])})")
+    base = dict(rep["base"], turn=r["turn"], dirs=["E", "W"])
+    if r.get("stagger"):
+        base["stagger"] = r["stagger"]
+    old_meta = json.loads((raw / "meta.json").read_text(encoding="utf-8")) if (raw / "meta.json").exists() else None
+    meta = run_ladder_renders(a.model, raw, [base], a.body_settings or rep.get("body_settings") or None)
+    if old_meta:                                    # the other rungs' renders are still there: keep them listed
+        meta["rungs"] = dict(old_meta.get("rungs", {}), **meta["rungs"])
+        (raw / "meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+    save_turn(a.name, base, {d: ladder_view(raw, meta, base["rung"], d) for d in "EW"}, a.note)
+    print(f"camera '{a.name}': rung {base['rung']} turned {r['turn']:+g} deg"
+          + (f", far feet {r['stagger']}" if r.get("stagger") else "") + "; east and west masks rewritten")
+
+
+def save_turn(name, rung, views, note=None):
+    """The camera file's east and west views get the turn (and the far-foot stagger); their masks and feet follow."""
+    p = CAMERAS / f"{name}.json"
+    cam = json.loads(p.read_text(encoding="utf-8"))
+    import datetime
+    for d, (img, grp, _t) in views.items():
+        Image.fromarray(((img[..., 3] > 0) * 255).astype(np.uint8)).save(CAMERAS / f"{name}_mask_{d}.png")
+        cam.setdefault("feet", {})[d] = feet_of(grp, d)
+        v = cam["views"][d]
+        v["turn"] = float(rung.get("turn", 0.0))
+        v["stagger"] = rung.get("stagger")
+    cam["turn"] = {"degrees": float(rung.get("turn", 0.0)), "stagger": rung.get("stagger"), "rung": rung["rung"],
+                   "note": note or "", "picked": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
+                   "how": "positive = the head toward the viewer in the east and west views; south and north are not turned"}
+    p.write_text(json.dumps(cam, indent=1) + chr(10), encoding="utf-8")
+    return cam
 
 
 def parse_picks(pick):
@@ -1142,6 +1289,21 @@ def selftest():
               "picking a rung saves the camera and its masks, south = east turned", cj["picks"])
         check(parse_picks(["E=C", "S=G"]) == {"E": "C", "W": "C", "S": "G", "N": "G"},
               "a rung per facing: west follows east, north follows south")
+        # the turn ladder (no Blender): its rungs, labels, leg count and the saved turn
+        tr = turn_rungs({"rung": "C", "kind": "tilt", "elevation": 55}, [-10, 0, 10], parse_stances("10:0.5,-0.5"))
+        check([r["rung"] for r in tr] == list("JKLM") and tr[0]["turn"] == -10 and tr[3]["stagger"] == [0.5, -0.5]
+              and all(r["elevation"] == 55 and r["like"] == "C" and r["dirs"] == ["E"] for r in tr),
+              "the turn ladder keeps the rung's tilt and letters its steps")
+        check("head toward us" in turn_label(tr[2]) and "head away" in turn_label(tr[0]) and "far fore foot +0.5" in turn_label(tr[3]),
+              "a turn step says which way the head goes and where the far feet stand")
+        g2 = grp.copy()
+        g2[40:60, 30:34] = "leg_far"
+        check(legs_showing(grp) == (2, 0) and legs_showing(g2) == (3, 1), "legs showing at game size are counted, far ones apart")
+        cj2 = save_turn("toycam", dict(tr[3], rung="A"), {"E": (img, g2, top)}, "test")
+        mE2 = np.array(Image.open(CAMERAS / "toycam_mask_E.png")) > 0
+        check(cj2["turn"]["degrees"] == 10 and cj2["views"]["E"]["turn"] == 10 and cj2["views"]["E"]["elevation"] == 35
+              and cj2["views"]["E"]["stagger"] == [0.5, -0.5] and len(cj2["feet"]["E"]) == 3 and mE2.any(),
+              "a picked turn is saved next to the tilt, with its mask and feet")
     CAMERAS = keep
     try:
         cs.guard_out(ROOT / "art" / "x.png")
@@ -1183,6 +1345,10 @@ def main(argv=None):
     ld.add_argument("--pick", nargs="+", help="a rung letter, or a rung per facing (E=C S=G): save the camera and its masks")
     ld.add_argument("--rungs", help="render only these rungs (e.g. C,G)")
     ld.add_argument("--body-settings", help="ladder-only body settings for the model (art/workbench/ladder/<name>.json)")
+    ld.add_argument("--turns-of", help="the turn ladder: this rung's tilt kept, the creature turned in steps (turn_sheet.png)")
+    ld.add_argument("--turns", default="-30,-20,-10,0,10,20,30", help="the turns tried, degrees (+ = head toward the viewer)")
+    ld.add_argument("--stances", help="extra steps with the far feet moved: 'turn:fore,hind' in strides, e.g. '20:0.5,-0.5 20:-0.5,0.5'")
+    ld.add_argument("--pick-turn", help="a letter from the turn sheet: save the turn in the camera and re-render its rung and masks")
     ld.add_argument("--name", default="horse", help="the camera's name (cameras/<name>.json)")
     ld.add_argument("--note", help="why this rung (kept in the camera file)")
     ld.set_defaults(fn=cmd_ladder)

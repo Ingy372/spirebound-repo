@@ -11,6 +11,13 @@ lowered by d so the feet stay on the ground), "barrel_scale": k (the barrel, che
 settings over the rest: a bigger or smaller pony, the head carried differently, for that camera only)}.
 
 rungs.json: [{"rung": "A", "kind": "tilt", "elevation": 35}, {"rung": "F", "kind": "oblique", "shear": 0.71}, ...]
+A rung may also carry (the turn ladder, Jay 2026-12-11: "the lift on the camera is right but it needs to shift a little
+now. you can see 3 legs in the tibian horse and only 2 on ours"):
+  "turn": degrees the creature is turned about the upright axis in its east and west views, positive = the head comes
+          toward the viewer (south and north are not turned);
+  "stagger": [fore, hind] in strides: in the east and west views the far fore and far hind feet stand that far
+          forward (+) or back (-) of where the model puts them, so a far leg is not hidden exactly behind a near one;
+  "like": the rung whose per_rung body settings it uses; "dirs": the directions to render (default all four).
 For each rung and direction (N E S W) it writes <out_dir>/<rung>_<D>_id.png (which part each pixel is) and
 <rung>_<D>_normal.png (which way the surface faces, world space), at the pipeline's 4x supersample on a 4-tile
 canvas, plus meta.json (parts, and the matrix each rung applies so the normals can be read back).
@@ -31,7 +38,7 @@ sys.path.insert(0, str(ART / "pipeline"))
 sys.path.insert(0, str(ART / "models"))
 
 import bpy  # noqa: E402
-from mathutils import Matrix  # noqa: E402
+from mathutils import Matrix, Vector  # noqa: E402
 
 import rig  # noqa: E402
 from shapes import Model  # noqa: E402
@@ -92,7 +99,9 @@ def main():
     meta = {"model": name, "body": body_all, "parts": creature.PARTS, "supersample": rig.SUPERSAMPLE, "view_tiles": rig.VIEW_TILES,
             "rungs": {}}
     for r in rungs:
-        neck_k = apply(settings_for(r["rung"]))
+        neck_k = apply(settings_for(r.get("like", r["rung"])))
+        turn, stagger = float(r.get("turn", 0.0)), r.get("stagger") or [0.0, 0.0]
+        Q = getattr(creature, "Q", None)
         scene = rig.reset_scene()
         if r["kind"] == "tilt":
             rig.ELEVATION = float(r["elevation"])
@@ -123,9 +132,26 @@ def main():
             model.put_segment = put_segment
         mat_normal = rig.normal_material()
         layer = scene.view_layers[0]
-        for d in rig.ORDER:
+        for d in r.get("dirs") or rig.ORDER:
             rig.set_direction(facing, d, 0.0)
-            creature.pose(model, None)
+            if turn and d in "EW":                              # east: clockwise from above brings the head south
+                facing.rotation_euler.z += math.radians(-turn if d == "E" else turn)
+            if Q is not None and any(stagger) and d in "EW":
+                rot = facing.rotation_euler.to_matrix()          # the far side is the one further north on the ground
+                stride, orig_leg = creature.SPEC.get("stride", 0.1), Q._leg
+
+                def _leg(m_, s_, leg, top, foot, front, _o=orig_leg, _rot=rot, _st=stride):
+                    if (_rot @ Vector((0.0, top.y, 0.0))).y > 0:
+                        foot = foot.copy()
+                        foot.x += (stagger[0] if front else stagger[1]) * _st
+                    return _o(m_, s_, leg, top, foot, front)
+                Q._leg = _leg
+                try:
+                    creature.pose(model, None)
+                finally:
+                    Q._leg = orig_leg
+            else:
+                creature.pose(model, None)
             bpy.context.view_layer.update()
             # near and far legs by HORIZONTAL distance along the way the camera looks (the model's own rule uses depth
             # from the camera, which turns every leg "far" once the camera looks steeply down: leg tops sit lower)
