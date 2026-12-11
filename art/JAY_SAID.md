@@ -23,6 +23,8 @@ For anything Jay judges by eye (an outfit, an addon, a mount, a boss, a shop loo
 
 - **Staying inside the outline was not enough (2026-12-11, on the third-pass east frame):** "it drew there the same exact camera angle as the last ones youve sent me. the grey render does not match the angle of the horse on the right that was drawn." The outline matched the picked render to half a percent and the horse inside it was still a side view: an artist handed a silhouette fills it with the profile horse they know. From now on the inside comes from the render too: where each part sits and overlaps (the render's part map) and where the light falls (the render's shading) are taken from the picked render, pixel for pixel, and the hand work is finish on top (head, hair, hooves, outline, clean tone steps). A frame is compared with the render part by part, not only by outline, before the lead sees it.
 
+- **The lift is right, the turn is not yet (2026-12-11, on the base built from the render):** "i think the lift on the camera is right but it needs to shift a little now. you can see 3 legs in the tibian horse and only 2 on ours." The 55 degree tilt of rung C stays. The camera (or the horse) turns a little about the upright axis until a third leg shows, as in Tibia's horse. A camera has two numbers, lift and turn: both are picked by Jay from renders before anything is drawn.
+
 ## Depth and finish
 
 - "tibias horse looks 'drawn' but it somehow has depth. the horse im seeing looks totally flat." A dark body with bright accents, clear tone steps, a light source; never one flat fill.

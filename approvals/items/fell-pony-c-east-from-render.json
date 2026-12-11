@@ -3,7 +3,7 @@
   "title": "Fell Pony east: rough base built from the inside of the grey render (camera check only)",
   "kind": "art",
   "date": "2026-12-11",
-  "status": "open",
+  "status": "answered",
   "ask": "This is NOT finished art. Every body shape, leg and shadow is now taken from the grey render you picked; only colour, mane, tail and face were added. One question: is the camera angle right now? If yes, the finish (a proper head, mane, depth, tack) is drawn on top without moving the shapes.",
   "recommend": "Judge the angle only. Second panel is the grey render at game size, third is ours, fourth is ours laid over it.",
   "old": [],
@@ -11,5 +11,9 @@
   "pictures": [
     ".local/review/hl10/c/fell_pony_c_sheet.png",
     ".local/review/hl10/c/fell_pony_c_12x.png"
-  ]
+  ],
+  "answer": {
+    "words": "i think the lift on the camera is right but it needs to shift a little now. you can see 3 legs in the tibian horse and only 2 on ours.",
+    "date": "2026-12-11"
+  }
 }
