@@ -92,6 +92,27 @@ background:radial-gradient(ellipse at 50% 92%,#ff8a3d33 0,#0000 60%);border-bott
 .voc div{text-align:center;background:#0000004d;border:1px solid #5c462566;border-radius:6px;padding:8px 10px 12px}
 .voc img{width:64px;height:64px;margin:4px 0 0}
 .voc b{display:block;color:var(--gold2);font-family:Georgia,serif;font-size:1.15rem}
+.voc a{display:block;text-align:center;background:#0000004d;border:1px solid #5c462566;border-radius:6px;padding:8px 10px 12px;text-decoration:none;color:inherit}
+.voc a:hover{border-color:var(--gold2)}
+.voc-h{display:flex;align-items:center;gap:10px;margin-top:34px;border-top:1px solid #5c462566;padding-top:18px}
+.voc-h img{width:48px;height:48px}
+.tree{margin:10px 0 16px}
+.tnode{background:#0000004d;border:1px solid #5c462599;border-radius:6px;padding:8px 10px}
+.tnode b{display:block;color:var(--gold2);font-family:Georgia,serif;font-size:1.05rem}
+.tnode span{font-size:.82rem;opacity:.75;text-transform:uppercase;letter-spacing:.04em}
+.tnode p{margin:4px 0 0;font-size:.9rem}
+.tnode.root{max-width:340px;margin:0 auto;text-align:center;border-color:var(--gold2)}
+.tpaths{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px;position:relative}
+.tpaths:before{content:"";position:absolute;top:-22px;left:50%;height:11px;border-left:2px solid #5c4625}
+.tpaths:after{content:"";position:absolute;top:-11px;left:25%;right:25%;height:11px;border:2px solid #5c4625;border-bottom:0}
+.tpath{display:flex;flex-direction:column;gap:10px;min-width:0}
+.tfinals{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;padding-top:10px;border-top:2px solid #5c4625}
+.tnode.final{background:#00000026}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.chip{background:#0000004d;border:1px solid #5c462566;border-radius:4px;padding:2px 8px 2px 2px;font-size:.88rem}
+.chip i{display:inline-block;min-width:26px;text-align:center;font-style:normal;background:#5c462599;border-radius:3px;margin-right:6px;padding:0 5px;color:var(--gold2)}
+.chip.gold{border-color:var(--gold2)}
+@media(max-width:700px){.tpaths{grid-template-columns:1fr}.tpaths:before,.tpaths:after{display:none}}
 /* forms (sign-up pages) */
 .form label{display:block;margin:0 0 12px;color:var(--mute);font-size:.92rem}
 .form input[type=text],.form input[type=email],.form input[type=password],.form input:not([type]){display:block;width:100%;margin-top:4px;padding:9px 10px;

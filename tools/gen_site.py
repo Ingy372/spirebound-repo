@@ -181,6 +181,27 @@ background:radial-gradient(ellipse at 50% 92%,#ff8a3d33 0,#0000 60%);border-bott
 .voc div{text-align:center;background:#0000004d;border:1px solid #5c462566;border-radius:6px;padding:8px 10px 12px}
 .voc img{width:64px;height:64px;margin:4px 0 0}
 .voc b{display:block;color:var(--gold2);font-family:Georgia,serif;font-size:1.15rem}
+.voc a{display:block;text-align:center;background:#0000004d;border:1px solid #5c462566;border-radius:6px;padding:8px 10px 12px;text-decoration:none;color:inherit}
+.voc a:hover{border-color:var(--gold2)}
+.voc-h{display:flex;align-items:center;gap:10px;margin-top:34px;border-top:1px solid #5c462566;padding-top:18px}
+.voc-h img{width:48px;height:48px}
+.tree{margin:10px 0 16px}
+.tnode{background:#0000004d;border:1px solid #5c462599;border-radius:6px;padding:8px 10px}
+.tnode b{display:block;color:var(--gold2);font-family:Georgia,serif;font-size:1.05rem}
+.tnode span{font-size:.82rem;opacity:.75;text-transform:uppercase;letter-spacing:.04em}
+.tnode p{margin:4px 0 0;font-size:.9rem}
+.tnode.root{max-width:340px;margin:0 auto;text-align:center;border-color:var(--gold2)}
+.tpaths{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px;position:relative}
+.tpaths:before{content:"";position:absolute;top:-22px;left:50%;height:11px;border-left:2px solid #5c4625}
+.tpaths:after{content:"";position:absolute;top:-11px;left:25%;right:25%;height:11px;border:2px solid #5c4625;border-bottom:0}
+.tpath{display:flex;flex-direction:column;gap:10px;min-width:0}
+.tfinals{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;padding-top:10px;border-top:2px solid #5c4625}
+.tnode.final{background:#00000026}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.chip{background:#0000004d;border:1px solid #5c462566;border-radius:4px;padding:2px 8px 2px 2px;font-size:.88rem}
+.chip i{display:inline-block;min-width:26px;text-align:center;font-style:normal;background:#5c462599;border-radius:3px;margin-right:6px;padding:0 5px;color:var(--gold2)}
+.chip.gold{border-color:var(--gold2)}
+@media(max-width:700px){.tpaths{grid-template-columns:1fr}.tpaths:before,.tpaths:after{display:none}}
 /* forms (sign-up pages) */
 .form label{display:block;margin:0 0 12px;color:var(--mute);font-size:.92rem}
 .form input[type=text],.form input[type=email],.form input[type=password],.form input:not([type]){display:block;width:100%;margin-top:4px;padding:9px 10px;
@@ -386,20 +407,90 @@ def floors() -> str:
     return "\n".join(out)
 
 
+VOCS = [  # (id in the game's data, key, like Tibia's, weapons, role, promotion, sword-skill weapons)
+    (4, "vanguard", "Knight", "Sword, axe or club, with a shield or a second blade", "Tank, front line", "Blade Warden", ["sword", "axe", "club"]),
+    (3, "ranger", "Paladin", "Bow, crossbow or thrown spear", "Ranged damage, some healing", "Far Warden", ["bow", "crossbow", "spear"]),
+    (1, "arcanist", "Sorcerer", "Wand", "Area damage, big flashy spells", "High Arcanist", ["wand"]),
+    (2, "mystic", "Druid", "Rod", "Healer, support, nature damage", "Elder Mystic", ["rod"]),
+]
+
+
 def vocations() -> str:
-    cards = "".join(f'<div><img src="img/walk_{n}.png" alt=""><b>{n.title()}</b>{e(r)}</div>' for n, r in
-                    [("vanguard", "Front line, sword and shield"), ("ranger", "Bows, crossbows and spears"),
-                     ("arcanist", "Big, flashy area spells"), ("mystic", "Healing and nature magic")])
-    return f'<div class="voc">{cards}</div>' + "<p>Four familiar vocations. Promotion at level 20 gives the familiar regeneration bump.</p>" + table(
-        ["Vocation", "Like Tibia's", "Weapons", "Role"],
-        [
-            ["Vanguard", "Knight", "Sword, Axe, Club (+ shield)", "Tank, front line"],
-            ["Ranger", "Paladin", "Bow, Crossbow, Spear (throwing)", "Ranged damage, some healing"],
-            ["Arcanist", "Sorcerer", "Wand", "Area damage, big flashy spells"],
-            ["Mystic", "Druid", "Rod", "Healer, support, nature damage"],
-        ],
-    ) + ("<p>Every vocation unlocks 23 to 25 spells by level, each at its own pace, including utility and support spells. "
-         "The rare <b>Twin Fang</b> trial (Vanguards only, three per season) unlocks a second-blade fighting style.</p>")
+    """The four classes and what each works towards: promotion, the style tree (mastery, path, final style), the spells
+    by level and the sword skills. Everything is read from the game's own data (Jay, 2026-12-11: "we need to add the
+    vocation system so players can have an understanding of what they are working towards")."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    import lua_data as L
+    lib = ROOT / "server" / "data-spirebound" / "lib" / "spirebound"
+
+    def tab(file, marker, env=None):
+        return L.table_after((lib / file).read_text(encoding="utf-8"), marker, env)
+    styles = tab("gear_data.lua", "SpireGearData.style =")
+    spells = [s for s in L.array(tab("spells.lua", "SpireSpells.list =", {"A": 1, "M": 2, "R": 3, "V": 4})) if isinstance(s, dict)]
+    skills = [s for s in L.array(tab("sword_skills.lua", "SwordSkills.list =")) if isinstance(s, dict)]
+    promo = lua_number("lib/spirebound/facts.lua", "PROMOTION_LEVEL")
+
+    def cost(x):
+        c = str(x.get("cost", ""))
+        return "" if c.startswith("nothing") else f'<i>Price: {e(c)}.</i>'
+
+    def node(x, cls):
+        return (f'<div class="tnode {cls}"><b>{e(x["name"])}</b><span>{e(x.get("role", ""))}</span>'
+                f'<p>{e(str(x.get("gain", ""))[:1].upper() + str(x.get("gain", ""))[1:])}. {cost(x)}</p></div>')
+
+    cards = "".join(f'<a href="#{k}"><img src="img/walk_{k}.png" alt=""><b>{k.title()}</b>{e(role)}</a>'
+                    for _, k, _, _, role, _, _ in VOCS)
+    out = [f'<div class="voc">{cards}</div>',
+           "<p>Four classes, familiar to anyone who has played Tibia. You pick one from Registrar Maelis in your first ten "
+           "minutes. From there every class grows in four ways at once, and this page shows where each one leads.</p>",
+           "<h2>What you work towards</h2>",
+           table(["", "How you earn it", "What it gives"], [
+               ["Levels and spells", "Experience, as in Tibia", "A new spell every few levels, learned by itself, no gold and no trainer"],
+               ["Promotion", f"Level {promo}, at the Ascendancy", "A new title and faster health and mana regeneration"],
+               ["Style tree", "Every monster you kill fills it, on top of your level",
+                "Mastery 1 to 10 in your class, then a path (one of two), then a final style (one of two): three stages of ten levels, each a little stronger, with a new spell at level 10 of each stage"],
+               ["Sword skills", "Three per weapon from the start; more at levels 60, 100 and 150",
+                "Combo attacks on their own bar: opener, link, finisher. Finish a combo in time and the finisher hits 30% harder"],
+           ]),
+           "<p><b>Choosing a path.</b> The first choice comes when you arrive on Floor 2. Your class trainer lets you try both "
+           "paths in a sealed Path Trial first, so nobody picks blind. The second choice, your final style, opens when your "
+           "path reaches level 10. Type <code>!style</code> in the game to see where you stand and what comes next.</p>"]
+    for vid, key, like, weapons, role, promoted, fams in VOCS:
+        st = styles.get(vid) or {}
+        paths = [p for p in L.array(st.get("paths")) if isinstance(p, dict)]
+        tree = f'<div class="tree"><div class="tnode root"><b>{e(st.get("name", key.title() + " Mastery"))}</b><span>levels 1 to 10</span><p>A little more damage at every level.</p></div><div class="tpaths">'
+        for p in paths:
+            finals = "".join(node(f, "final") for f in L.array(p.get("finals")) if isinstance(f, dict))
+            tree += f'<div class="tpath">{node(p, "path")}<div class="tfinals">{finals}</div></div>'
+        tree += "</div></div>"
+        mine = [s for s in spells if isinstance(s.get("voc"), list) and vid in s["voc"]]
+        by_level = sorted([s for s in mine if not s.get("style") and not s.get("lostArt") and isinstance(s.get("level"), (int, float))],
+                          key=lambda s: s["level"])
+        chips = "".join(f'<span class="chip"><i>{int(s["level"])}</i>{e(s["name"])}</span>' for s in by_level)
+        stage = {1: "Mastery 10", 2: "Path 10", 3: "Final style 10"}
+        earned = "".join(f'<span class="chip gold"><i>{stage[s["style"]]}</i>{e(s["name"])}</span>'
+                         for s in sorted([s for s in mine if s.get("style") in stage], key=lambda s: s["style"]))
+        lost = [s["name"] for s in mine if s.get("lostArt")]
+        sk_rows = []
+        for fam in fams:
+            fs = [s for s in skills if s.get("family") == fam and not s.get("twinFang")]
+            sk_rows.append([fam.title(), ", ".join(s["name"] for s in fs if not s.get("level")),
+                            ", ".join(f'{s["name"]} ({int(s["level"])})' for s in sorted([s for s in fs if s.get("level")], key=lambda s: s["level"]))])
+        out.append(
+            f'<h2 id="{key}" class="voc-h"><img src="img/walk_{key}.png" alt="">{key.title()}</h2>'
+            f"<p><b>{e(role)}.</b> Like Tibia's {like.lower()}. Weapons: {e(weapons.lower())}. "
+            f"Promotion at level {promo}: <b>{e(promoted)}</b>.</p>"
+            f"<h3>Style tree</h3>{tree}"
+            f"<h3>Spells by level</h3><div class=\"chips\">{chips}</div>"
+            + (f'<p>Earned in the style tree:</p><div class="chips">{earned}</div>' if earned else "")
+            + (f"<p>Lost Arts, taught only by the story quests of later floors: {e(', '.join(lost))}.</p>" if lost else "")
+            + f'<p>Every spell with its words, mana and cooldown: <a href="wiki/spells-{key}.html">{key.title()} spells on the wiki</a>.</p>'
+            + "<h3>Sword skills</h3>" + table(["Weapon", "From the start", "Later (level)"], sk_rows))
+    out.append("<p>Every class also learns six shared spells at its own pace: light, finding a player, a cleanse, a step up a "
+               "level, food and haste. The rare <b>Twin Fang</b> trial (Vanguards only, three per season) unlocks a "
+               'second-blade fighting style. More: <a href="wiki/mech-style.html">style trees</a> and '
+               '<a href="wiki/sword-skills.html">sword skills</a> on the wiki.</p>')
+    return "".join(out)
 
 
 def modes() -> str:
