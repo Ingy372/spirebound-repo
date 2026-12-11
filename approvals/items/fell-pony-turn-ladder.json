@@ -3,12 +3,16 @@
   "title": "Fell Pony camera: pick the turn (the lift stays as you approved)",
   "kind": "art",
   "date": "2026-12-11",
-  "status": "open",
+  "status": "answered",
   "ask": "Each grey pony has its letter and leg count written ABOVE it. The lift is the one you approved; only the turn and where the far feet stand change. Which letter is closest to Tibia's horse at the top?",
   "recommend": "V: turned a little toward us with the far front foot stepped forward, so a third leg shows under the chest where Tibia's does. Second choice Z (same stance, not turned).",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/tools/camera/ladder/fell_pony/turn_sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "T is actually the closest from what i can see.",
+    "date": "2026-12-11"
+  }
 }
