@@ -64,6 +64,12 @@ COVERAGE = {
 # lib/spirebound file -> why it has no wiki page
 NOT_FOR_WIKI = {
     "cleanup.lua": "server housekeeping (forgets a player's memory at logout)",
+    "floor2_secrets.lua": "Floor 2's hidden places: secrets are found, never on the wiki",
+    "mounts.lua": "mounts are tamed on Floor 2: Floors 2-10 have no wiki pages yet (the floor is still being built)",
+    "mounts_data.lua": "mounts are tamed on Floor 2: Floors 2-10 have no wiki pages yet (the floor is still being built)",
+    "name_lists.lua": "the lists of names a character may not take, nothing a player reads",
+    "services.lua": "Spire Shop services: the shop is switched off until launch",
+    "staff.lua": "house staff from the Spire Shop: the shop is switched off until launch",
     "client_link.lua": "the messages between the server and the client, nothing a player reads",
     "floor1_adventure.lua": "Floor 1's two hidden places: secrets are found, never on the wiki",
     "floor_content.lua": "Floors 2-10's content: those floors are sealed",

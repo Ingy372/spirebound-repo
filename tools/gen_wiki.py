@@ -1036,6 +1036,7 @@ class Wiki:
                  "you are not deleted.</li></ul>"
                  '<p>See <a href="wiki/mech-difficulty.html">difficulty modes</a>.</p>', "Mechanic",
                  {"free_death_below_level": free, "hardcore_loss_multiplier": loss.get(2), "death_game": "character deleted"})
+        self.build_beginner(free)
         pv = lambda pat, default=None: lua_num("pvp.lua", pat, default)  # noqa: E731
         newbie = pv(r"NEWBIE_LEVEL\s*=\s*(\d+)", 50)
         new_time = pv(r"NEW_PLAY_TIME\s*=\s*([\d *]+)", 7200)
@@ -1083,7 +1084,7 @@ class Wiki:
                  "boss labyrinth monument")
         self.build_qualities()
         groups = collections.OrderedDict()
-        for grp, f, t in [("Your character", "mech-difficulty.html", "Difficulty modes"), ("Your character", "mech-death.html", "Death"),
+        for grp, f, t in [("Start here", "beginner-guide.html", "Beginner guide"), ("Your character", "mech-difficulty.html", "Difficulty modes"), ("Your character", "mech-death.html", "Death"),
                           ("Your character", "mech-weapon-qualities.html", "Weapon qualities"),
                           ("Fighting", "mech-pvp.html", "PvP, cursors and safe zones"), ("Fighting", "mech-cavebot.html", "The cavebot"),
                           ("The Spire", "mech-floor-unlocks.html", "Floor unlocks")] + wiki_systems.Pages(self).build_all():
@@ -1091,6 +1092,95 @@ class Wiki:
         self.add("mechanics.html", "Mechanics", "".join(
             f"<h2>{e(g)}</h2><ul>" + "".join(f'<li><a href="wiki/{f}">{e(t)}</a></li>' for f, t in sorted(items, key=lambda x: x[1])) + "</ul>"
             for g, items in groups.items()) + '<p>Every chat command: <a href="wiki/commands.html">player commands</a>.</p>', "List")
+
+    def build_beginner(self, free):
+        """The beginner guide (Jay, 2026-12-11: a tester "is going to be functioning solely off information from the
+        wiki ... add a beginner guide to it as well"). The hunting ladder and the numbers are read from the game's
+        files; the words around them are written here."""
+        guide = (LIB / "hunting_guide.lua").read_text(encoding="utf-8")
+        camps = re.findall(r'\{ id = "(\w+)", title = "([^"]+)", lo = (\d+), hi = (\d+), role = "[^"]*", zone = "[^"]*", '
+                           r'kind = "([^"]+)", monsters = \{([^}]*)\}, where = "([^"]+)"', guide)
+        rows = []
+        for cid, title, lo, hi, kind, mons, where in camps:
+            page = "area-" + cid.replace("_", "-") + ".html"
+            name = f'<a href="wiki/{page}">{e(title)}</a>' if page in self.pages else e(title)
+            rows.append([f"{lo}-{hi}", name, e(", ".join(re.findall(r'"([^"]+)"', mons))), e(kind[:1].upper() + kind[1:]),
+                         e(where[:1].upper() + where[1:])])
+        company = (LIB / "company.lua").read_text(encoding="utf-8")
+        gate_party = (re.search(r"gate_party or (\d+)", company) or [0, "3"])[1]
+        gate_level = (re.search(r"gate_level or (\d+)", company) or [0, "24"])[1]
+        link = lambda f, t: f'<a href="wiki/{f}">{t}</a>' if f in self.pages else t  # noqa: E731
+        body = (
+            "<p>New to Spirebound? This page takes you from your first step to your first boss. Everything else on the "
+            "wiki goes deeper; this is the order to do things in.</p>"
+            "<h2>1. Your first ten minutes</h2><ol>"
+            "<li><b>The Arrival Yard.</b> You wake in a walled yard in Hearthgate with no class yet. Follow the stone "
+            "path. It teaches walking, fighting and looting, one step at a time.</li>"
+            "<li><b>Registrar Maelis</b> stands at the end of the path. Say <code>hi</code> to her. She asks you to pick "
+            f"a <b>path</b> (your class) and a {link('mech-difficulty.html', 'difficulty')}. You can move down a "
+            "difficulty later, never up, so pick Normal if you are unsure.</li>"
+            "<li><b>The Proving.</b> She sends you to a hall under the yard. Try your new spells on a few rats, then step "
+            "on the glowing stone and fight Bramblejaw alone. When the ground under you smokes red, step off it. You "
+            "cannot die here: if you lose, you are pulled out to try again.</li>"
+            "<li><b>Hearthgate.</b> Winning sends you into town with a little gold and a letter. Read the letter "
+            "(or say <code>!guide</code>) for your first steps.</li></ol>"
+            "<h2>2. The four paths</h2>"
+            + self.table(["Path", "Plays like", "Weapons", "What it is good at"], [
+                [link("spells-vanguard.html", "Vanguard"), "Tibia's knight", "Sword, axe or club, with a shield", "Takes the hits at the front"],
+                [link("spells-ranger.html", "Ranger"), "Tibia's paladin", "Bow, crossbow or thrown spears", "Damage from a distance, a little healing"],
+                [link("spells-arcanist.html", "Arcanist"), "Tibia's sorcerer", "Wand", "Area damage and big spells"],
+                [link("spells-mystic.html", "Mystic"), "Tibia's druid", "Rod", "Healing, support and nature damage"]])
+            + "<p>Spells are never bought. You learn them by yourself as you level; say <code>!spells</code> to read "
+            "your list, and say a spell's words to cast it. Every path gets a healing spell at level 4.</p>"
+            "<h2>3. How to fight</h2><ul>"
+            f"<li><b>{link('sword-skills.html', 'Sword skills')}</b> are the bar of six buttons at the bottom of the screen "
+            "(click them, or Ctrl+1 to Ctrl+6). They belong to the weapon in your hand: change the kind of weapon and "
+            "the bar changes. An Opener, then a Link, then a Finisher within a few seconds makes a combo that hits harder.</li>"
+            "<li><b>Loot</b> by opening the body of what you killed.</li>"
+            "<li><b>Talk to people</b> by saying <code>hi</code>, then one of the words they offer. Say <code>trade</code> "
+            "to a shopkeeper to buy and sell.</li>"
+            "<li><b>Gold:</b> right-click a stack of 100 gold coins to turn it into one platinum coin.</li>"
+            "<li><b>Arcanists and Mystics</b> live on mana: heal with your healing spell and carry mana potions, not "
+            "health potions. The Arcanist learns a mana shield, Mana Ward, at level 14.</li>"
+            f"<li><b>Dying</b> costs a Normal character nothing below level {free}. See {link('mech-death.html', 'death')}.</li></ul>"
+            "<h2>4. Where to hunt</h2>"
+            "<p>Say <code>!hunt</code> at any time and the game tells you the best ground for your level and how to walk "
+            "there. The first three grounds are guarded training grounds right outside the town gates. The gate of every "
+            "ground is quiet; it gets harder the deeper you go.</p>"
+            + self.table(["Levels", "Ground", "Monsters", "Who it suits", "How to get there"], rows)
+            + f"<p>More about each ground: {link('floor-1.html', 'Floor 1')}.</p>"
+            "<h2>5. What to do at each level</h2>"
+            + self.table(["Level", "Do this"], [
+                ["1-4", "Hunt in the Ratwarren, west of town. The first levels come fast."],
+                ["4", "You learn your healing spell. Archivist Maren at the Monument in the plaza starts the story of the "
+                      "First Climb, a quest chain that runs the whole floor."],
+                ["5", "Visit the shops along Hearthgate's north wall: Armorer Hesta, Weaponsmith Garrick, Alchemist Ivo "
+                      "(potions) and Fletcher Tamsin (arrows). Banker Tolliver keeps your gold safe."],
+                ["8", "New spells. Say <code>!spells</code>."],
+                ["9", "Experience slows down from here (each kill gives less than half of what it did). That is normal. "
+                      "Move to a harder ground."],
+                ["10", "Captain Dorrow at the north gate gives every path its own class weapon, and paid jobs. Hunter "
+                       "Brannoch in the Hunters' Hall and Miller Agna in Millcross have jobs too. Taskmaster Rhen gives "
+                       f"{link('mech-tasks.html', 'hunting tasks')}."],
+                ["10+", f"Make your class weapon stronger with Hearth Shards at Weaponsmith Garrick. See {link('mech-gear.html', 'gear')}."],
+                ["20", "You can be promoted at the Ascendancy in Hearthgate, and you can buy a "
+                       f"{link('mech-housing.html', 'house')}."],
+                [f"{gate_level}", f"With {gate_party} or more players, face the Gate Hound at the Pass. Its fall opens the "
+                                  f"labyrinth, and beyond it the floor boss. See {link('mech-floor-unlocks.html', 'floor unlocks')} "
+                                  f"and {link('mech-parties.html', 'parties')}."]])
+            + "<h2>6. Things worth knowing early</h2><ul>"
+            "<li>Press <b>J</b> for your Journal: quests, tasks and every chat command with a click.</li>"
+            f"<li>{link('commands.html', 'Commands')} you will use most: <code>!hunt</code>, <code>!spells</code>, "
+            "<code>!guide</code>, <code>!upgrade</code>.</li>"
+            f"<li>The world hides secrets off the roads. They are not on this wiki. {link('mech-finds.html', 'What you can find')}.</li>"
+            f"<li>Playing with a friend is safer and faster; the best grounds need a group. {link('mech-parties.html', 'Parties')}.</li>"
+            f"<li>Other players can only attack you under the rules on {link('mech-pvp.html', 'PvP, cursors and safe zones')}.</li></ul>")
+        self.add("beginner-guide.html", "Beginner guide", body, "Guide",
+                 {"first_steps": ["Arrival Yard: follow the stone path", "Registrar Maelis: pick a path and a difficulty",
+                                  "The Proving: beat Bramblejaw alone (you cannot die there)", "Hearthgate: read the letter, say !guide"],
+                  "hunting_ladder": [{"levels": f"{lo}-{hi}", "ground": t, "where": w} for _c, t, lo, hi, _k, _m, w in camps],
+                  "free_death_below_level": free, "gate_hound": {"level": int(gate_level), "party": int(gate_party)}},
+                 "beginner guide new player start first steps tutorial how to play getting started")
 
     def build_qualities(self):
         """QA5: each class weapon's four strengths and where each quality drops. The drop pace and the limit on bad
@@ -1161,6 +1251,7 @@ class Wiki:
                 "the game exactly. Secrets are not on the wiki: those you find yourself, or buy from the Info Broker.</p>"
                 '<div class="wiki-grid">'
                 + "".join(f'<a class="wiki-tile" href="wiki/{f}"><b>{t}</b><span>{s}</span></a>' for f, t, s in [
+                    ("beginner-guide.html", "Beginner guide", "new here? start with this"),
                     ("floors.html", "The floors", "ten floors, one open"),
                     ("floor-1.html", "Floor 1", "Hearthgate Plains"),
                     ("monsters.html", "Monsters", f"{counts['Monster']} creatures"),

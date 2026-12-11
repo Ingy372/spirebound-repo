@@ -7,5 +7,5 @@ echo.
 echo A message to send a friend is in .local\friend_invite.txt (add your Tailscale share link to it).
 echo Sharing the client. Leave this window open while your tester installs; close it when they are done.
 rem Relays the game ports on the Tailscale address (no admin needed; harmless if Open-Friend-Access already works).
-start "Spirebound Tailscale relay - leave open" python tools	ailscale_relay.py
+start "Spirebound Tailscale relay - leave open" python tools\tailscale_relay.py
 python -m http.server 8090 --bind 127.0.0.1 --directory .local\friend
