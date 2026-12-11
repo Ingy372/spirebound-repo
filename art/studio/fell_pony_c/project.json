@@ -32,7 +32,7 @@
     40,
     36
    ],
-   "z": 2.0,
+   "z": 3.0,
    "locked": false
   },
   {
@@ -42,7 +42,7 @@
     14,
     52
    ],
-   "z": 3.0,
+   "z": 4.0,
    "locked": false
   },
   {
@@ -52,7 +52,7 @@
     44,
     52
    ],
-   "z": 4.0,
+   "z": 5.0,
    "locked": false
   },
   {
@@ -62,14 +62,14 @@
     48,
     30
    ],
-   "z": 5.0,
+   "z": 6.0,
    "locked": false
   },
   {
    "name": "far_ear",
    "tag": "far_ear",
    "pivot": null,
-   "z": 6.0,
+   "z": 9.0,
    "locked": false
   },
   {
@@ -83,34 +83,21 @@
    "name": "near_ear",
    "tag": "near_ear",
    "pivot": null,
-   "z": 8.0,
+   "z": 10.0,
    "locked": false
   },
   {
    "name": "forelock",
    "tag": "forelock",
    "pivot": null,
-   "z": 9.0,
+   "z": 8.0,
    "locked": false
   },
   {
-   "name": "far_hind",
-   "tag": "far_hind",
-   "pivot": [
-    20,
-    52
-   ],
-   "z": 0.3,
-   "locked": false
-  },
-  {
-   "name": "far_fore",
-   "tag": "far_fore",
-   "pivot": [
-    37,
-    52
-   ],
-   "z": 0.6,
+   "name": "stripe",
+   "tag": "stripe",
+   "pivot": null,
+   "z": 2.0,
    "locked": false
   }
  ],

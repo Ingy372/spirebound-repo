@@ -1,34 +1,27 @@
 #!/usr/bin/env python3
-"""The Fell Pony's standing east frame, drawn by hand inside the camera Jay picked (2026-12-09: "i think these two are
-the closest to the camera angles": east = a camera tilted 55 degrees down, back and rump seen from on top).
+"""The Fell Pony's standing east frame, built from the INSIDE of the camera render Jay picked.
 
     python art/studio/fell_pony_c/draw_E.py      writes this project's layers/E/<part>.png and standing_E.png
 
-Every pixel here is a hand-written letter: one row of letters per row of the sprite, per part. The silhouette is the
-camera's mask (art/workbench/cameras/horse_mask_E.png); planes_E.png (what the grey render of our own model shows at
-each pixel of that mask: red = which part, green = how lit) is the underlay the first blocking was taken from and is
-kept as the record of it. Nothing of the earlier ponies is used.
+Jay, 2026-12-11, on the third pass (a hand drawing inside the render's outline): "it drew there the same exact camera
+angle as the last ones youve sent me. the grey render does not match the angle of the horse on the right that was
+drawn." An outline does not carry a camera; the inside does. So:
 
-What the lead sent back on the first pass (2026-12-09) and what answers it here:
-- "a pull toy: a level box on two stumps": the back dips behind the withers, the belly is tucked up at the flank, each
-  near leg is one shape from the body down with a hock or knee, a cannon, a feather and a hoof, and a far hind and far
-  fore show behind them, darker and shorter (further from the camera, so higher on the picture).
-- head: forehead and nose bridge seen from on top and lit, an eye under a lid, a round cheek with the jaw in shadow, a
-  small mealy muzzle with a nostril and a mouth line, wide leaf ears.
-- mane and tail in locks with a cool sheen, the mane falling over the near side of the neck, a forelock, the tail
-  hanging to the hocks. These, the ears and the feather leave the mask (they are not on the model).
-- depth: haunch, barrel and shoulder are separate masses, each with its own light and a crease between them; a
-  highlight runs along the back and rump, a core shadow under the barrel.
-- coat: dark, with pale feather and muzzle as the bright accents.
-Third pass (the lead, 2026-12-09: "it still reads as a side view ... ours has no top plane"; "vertical bands ... read
-as stripes"): the back, croup and top of the barrel are one lit plane two tone steps above the flank, which darkens
-down to a core shadow; the masses meet in soft dark wedges low on the flank, never in full-height bands; the belly
-curves; the legs come out from under the body's shadow with a gaskin or forearm wider than the cannon and the hind
-leg angled at the hock; of each far leg only a sliver shows, inside the mask.
-The outer outline is put on by build(): any coat pixel on the edge of the figure becomes the outline colour.
+1. The base is the render itself. render_E.png (baked by art/workbench/partmatch.py from the camera ladder's rung C
+   render of our own model) says, for every pixel, which part shows there, how lit that surface is by an upper-left
+   lamp, and whether it faces up. Every part boundary in the sprite is that map's boundary: how low the neck and chest
+   mass reaches, how much of the body is back seen from on top (down to row 44) and how little is flank, that the
+   head is a dome seen from above with the eye low and the muzzle hanging at the front, that only two legs show.
+   base() turns the light into clean tone steps of the coat, hair, muzzle and hoof ramps. No boundary is moved.
+2. The hand finish goes ON TOP and moves no form: the grids below (FINISH) add the eye and lid, nostril and mouth,
+   ear shapes, locks in the mane, forelock and tail, the eel stripe's ends, the feather and hoof, knee and hock
+   marks where the render's leg segments meet, and build() puts one dark outline round the figure.
+
+python art/workbench/partmatch.py compare fell_pony_c     says, part by part, how far the sprite has left the render.
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import numpy as np
@@ -37,173 +30,137 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 PAL = {
     "K": (16, 10, 8), "X": (10, 9, 12),
-    "h": (160, 118, 80), "a": (132, 95, 64), "b": (95, 66, 44), "c": (68, 46, 32), "d": (48, 33, 24), "e": (33, 22, 17), "f": (22, 14, 11),
-    "Y": (196, 164, 124), "y": (140, 108, 80), "W": (255, 250, 236),
+    "h": (160, 118, 80), "a": (132, 95, 64), "b": (95, 66, 44), "c": (68, 46, 32), "d": (48, 33, 24), "e": (33, 22, 17),
+    "f": (22, 14, 11),
+    "Y": (196, 164, 124), "y": (140, 108, 80), "u": (98, 74, 56), "W": (255, 250, 236),
     "M": (20, 19, 24), "m": (36, 37, 47), "g": (58, 61, 77), "T": (104, 111, 134),
     "P": (232, 220, 190), "Q": (182, 166, 136), "q": (124, 110, 90),
     "N": (30, 25, 22), "n": (74, 66, 60), "o": (118, 106, 96),
 }
+# the render's light (0..1) -> tone, per material; first limit the light reaches from the top wins
+RAMP = {
+    "coat": [(0.985, "h"), (0.94, "a"), (0.83, "b"), (0.66, "c"), (0.50, "d"), (0.30, "e"), (0.0, "f")],
+    "hair": [(0.97, "g"), (0.80, "m"), (0.0, "M")],
+    "muzzle": [(0.80, "Y"), (0.60, "y"), (0.0, "u")],
+    "hoof": [(0.60, "o"), (0.40, "n"), (0.0, "N")],
+}
+MATERIAL = {"mane": "hair", "mane_hi": "hair", "stripe": "hair", "tail_base": "hair", "tail_tip": "hair",
+            "muzzle": "muzzle", "nose": "muzzle", "paw_near": "hoof", "paw_far": "hoof"}
+LAYER = {"tail_base": "tail", "tail_tip": "tail", "neck": "neck", "head": "head", "snout": "head", "nose": "head",
+         "ear": "head", "eye": "head", "muzzle": "head", "rim": "head", "jaw": "head", "line": "head",
+         "mane": "forelock", "mane_hi": "forelock", "stripe": "stripe"}
+LEGS = ("leg_near", "paw_near", "sock_mid", "sock_near")
+ORDER = ["tail", "body", "stripe", "neck", "near_hind", "near_fore", "head", "mane", "forelock", "far_ear", "near_ear"]
 
-# ---- {row: (first column, letters)}; "." leaves the pixel alone ---------------------------------------------------
-BODY = {
-    31: (18, "bbb"),
-    32: (15, "bbaaaaabb"),
-    33: (13, "bbahhhhhaab........abbbbbbbbbbbbbcccdd"),
-    34: (12, "bahhhhhhaabbbbbbbbbbaaabbbbbbbbbbbcccdd"),
-    35: (12, "baahhhhaaabbahhhhhhaaaaabbbbbbbbbbcccdd"),
-    36: (11, "bbaaahhaaabbbbaahhhhaaaaabbbbbbbbbccccdd"),
-    37: (11, "cbbaaaaaabbbbbbbaaaabaaabbbbbbbbbcccccdd"),
-    38: (11, "cbbbaaaabbbccbbbbbbbbbbbbbbbbbbbcccccdd"),
-    39: (11, "ccbbbbbbbbcccccbbbbbbbbbbbcbbbbccccccdd"),
-    40: (11, "cccbbbbbbcccccccccccccccccccbbcccccddd"),
-    41: (11, "dcccbbbbccccdcccccccccccccccccccccdddd"),
-    42: (11, "dccccccccccdddcccccccccccddccccccddddd"),
-    43: (11, "dccccccccccddddcccccccccdddcccccddddd"),
-    44: (11, "ddcccccccddddddddcccddddddddcccccdddd"),
-    45: (11, "ddcccccccddeeddddddddddddddddccccddd"),
-    46: (11, "eddccccccddeeeddddddddddddeddccccdde"),
-    47: (12, "ddcccccddeeeeeedddddddeeeeddcccdde"),
-    48: (12, "eddccccddeefeeeeeeeeeeeeeeeddccdde"),
-    49: (11, "eeddddddddefffeeeeeeeeeeeefeeddddee"),
-    50: (10, "eeeeddddeeefffffeeeeeeeeeefffeeeeeeef"),
-    51: (25, "fffeeeeefff"),
-    52: (28, "ffffff"),
-}
-NECK = {
-    26: (44, "cc"),
-    27: (42, "dccc"),
-    28: (40, "edcccc"),
-    29: (39, "edccbcc"),
-    30: (37, "eedcbbbcc"),
-    31: (35, "eedccbbbbcc"),
-    32: (33, "eeedccbbbbbcc"),
-}
-HEAD = {
-    18: (47, "bbbb"),
-    19: (46, "cbbbbbbbb"),
-    20: (46, "ccbbbbbbaab"),
-    21: (46, "ccbbbbbbbaab"),
-    22: (46, "cccbbbbcccbaa"),
-    23: (46, "cccbbbeeeecba"),
-    24: (46, "dccbbbcKWecbaa"),
-    25: (46, "dccbbbbcedcbba"),
-    26: (46, "ddcbbbbbbcccbba"),
-    27: (46, "ddccbbbbbcccbbyY"),
-    28: (46, "eddccbbbcccdcyYYY"),
-    29: (46, "eddcccbbccddyyYKY"),
-    30: (46, "eeddccccdddeyyyYy"),
-    31: (46, "feeddddd.dyyyyyy"),
-    32: (46, "feeee.....yeeeey"),
-    33: (56, "yyyy"),
-}
-EARS = {
-    "far_ear": {14: (47, "K"), 15: (46, "KdK"), 16: (45, "KdddK"), 17: (45, "KdceK"), 18: (45, "KdceK")},
-    "near_ear": {13: (53, "K"), 14: (52, "KbK"), 15: (51, "KbcdK"), 16: (50, "KbbceK"), 17: (50, "KbcdeK"),
-                 18: (50, "KbcddK")},
-}
-MANE = {
-    18: (43, "XTg"),
-    19: (41, "XTggmm"),
-    20: (40, "XTgmmMM"),
-    21: (39, "XTgmMMmM"),
-    22: (38, "XggmMXgmM"),
-    23: (37, "XTgmMXggmM"),
-    24: (36, "XTgmMXTgmXM"),
-    25: (35, "XggmMXggmMXX"),
-    26: (34, "XTgmXMggmMX"),
-    27: (33, "XTgmXXTgmMX"),
-    28: (32, "XTgmMXggmMXX"),
-    29: (32, "XgmMXTgmMX"),
-    30: (31, "XTgmMXggmX"),
-    31: (30, "XTgmMXggmMX"),
-    32: (30, "XggmMXgmMX"),
-    33: (30, "XTgmXXgmX"),
-    34: (30, "XgmMX.XX"),
-    35: (30, "XmMX"),
-    36: (31, "XX"),
-}
-FORELOCK = {
-    17: (49, "X"),
-    18: (48, "XgmMX"),
-    19: (48, "XTgmMX"),
-    20: (49, "XTgmMX"),
-    21: (50, "XgmMX"),
-    22: (51, "XgMX"),
-    23: (52, "X"),
-}
-TAIL = {
-    36: (9, "XX"),
-    37: (8, "XTm"),
-    38: (7, "XTgmM"),
-    39: (6, "XTgmMM"),
-    40: (5, "XTgmmMM"),
-    41: (5, "XTgmMMM"),
-    42: (5, "XggmMXM"),
-    43: (4, "XTggmMXM"),
-    44: (4, "XTgmmMXM"),
-    45: (4, "XggmmMXM"),
-    46: (4, "XggmMXmM"),
-    47: (4, "XTgmMXmM"),
-    48: (4, "XTgmMXmM"),
-    49: (4, "XggmMXmX"),
-    50: (4, "XgmmMXmX"),
-    51: (5, "XgmMX"),
-    52: (5, "XTmMX"),
-    53: (5, "XgmMX"),
-    54: (6, "XgmX"),
-    55: (6, "XTmX"),
-    56: (7, "XX"),
-}
-LEGS = {
-    "far_hind": {
-        52: (21, "fK"),
-        53: (20, "efK"),
-        54: (18, "eefK"),
-        55: (17, "eeeK"),
-        56: (17, "qqK"),
-        57: (18, "KK"),
+# ---- the hand finish: {layer: {row: (first column, letters)}}; "." leaves the pixel alone ------------------------
+FINISH = {
+    "head": {
+        26: (52, "eeee"),
+        27: (53, "KWe"),
+        28: (53, "de.....yYY"),
+        29: (57, "yyYKy"),
+        30: (57, "yyyyy"),
+        31: (56, "uyyyyu"),
+        32: (57, "uuu"),
     },
-    "far_fore": {
-        52: (35, "Kf"),
-        53: (36, "Kf"),
-        54: (36, "Kee"),
-        55: (37, "Kee"),
-        56: (38, "Kqq"),
-        57: (38, "KnN"),
-        58: (39, "K"),
+    "far_ear": {15: (45, "K"), 16: (44, "KdK"), 17: (43, "KdcK"), 18: (43, "KdcdK"), 19: (44, "dc")},
+    "near_ear": {20: (45, "K"), 21: (44, "KbK"), 22: (44, "KbcK"), 23: (44, "KbcdK"), 24: (45, "KcdK")},
+    "forelock": {19: (46, "mgmM"), 20: (46, "gmMM"), 21: (46, "mgmM"), 22: (47, "gmM"), 23: (47, "mM"), 24: (48, "M")},
+    "mane": {
+        19: (42, "XTgm"),
+        20: (40, "XTgmM"),
+        21: (39, "XTgmMm"),
+        22: (38, "XggmMX"),
+        23: (37, "XTgmMXm"),
+        24: (36, "XTgmMXgm"),
+        25: (35, "XggmMXgmX"),
+        26: (34, "XTgmXMgmX"),
+        27: (33, "XTgmXXTgmX"),
+        28: (32, "XTgmMXggmX"),
+        29: (32, "XgmMXTgmX"),
+        30: (32, "XTgmXXgmX"),
+        31: (31, "XTgmMXgmX"),
+        32: (31, "XggmMXmX"),
+        33: (31, "XgmMX.X"),
+        34: (31, "XmMX"),
+    },
+    "tail": {
+        37: (8, "XTm"),
+        38: (7, "XTgmM"),
+        39: (6, "XTgmMM"),
+        40: (5, "XTgmMM"),
+        41: (5, "XggmMM"),
+        42: (5, "XTgmMX"),
+        43: (5, "XTgmMX"),
+        44: (5, "XggmMX"),
+        45: (5, "XTgmMX"),
+        46: (5, "XggmMX"),
+        47: (6, "XTgmMX"),
+        48: (6, "XggmX"),
+        49: (7, "XTgmX"),
+        50: (7, "XgmMX"),
+        51: (8, "XgmX"),
+        52: (8, "XTmX"),
+        53: (8, "XX"),
     },
     "near_hind": {
-        51: (10, "edcbbbccddeK"),
-        52: (9, "KdcbbbbccdeK"),
-        53: (9, "KdcbbbccdeK"),
-        54: (8, "KbbbbccdeK"),
-        55: (9, "KdcbbcdK"),
-        56: (10, "KdcbcdK"),
-        57: (11, "KdcbcdK"),
-        58: (11, "KdcbcdK"),
-        59: (10, "KQPPPQqK"),
-        60: (10, "KPQPPQqqK"),
-        61: (11, "KPnoonNK"),
-        62: (12, "KKKKKKK"),
+        57: (10, "ab"),
+        58: (11, "dd"),
+        59: (11, "QPPQqon"),
+        60: (12, "PQPqon"),
+        61: (12, "qPnN"),
     },
     "near_fore": {
-        51: (37, "Kedcbbccdde"),
-        52: (37, "KdcbbbbcddK"),
-        53: (38, "KdcbbbccdK"),
-        54: (39, "KdcbbbcdK"),
-        55: (40, "KdcbbbbcK"),
-        56: (41, "KdcbcdK"),
-        57: (41, "KdcbcdK"),
-        58: (41, "KdcbcdK"),
-        59: (40, "KQPPPQqK"),
-        60: (40, "KPQPPQqqK"),
-        61: (41, "KPnoonNK"),
-        62: (42, "KKKKKKK"),
+        55: (45, "bb"),
+        56: (44, "ddd"),
+        59: (42, "QPPQon"),
+        60: (42, "PQPqon"),
+        61: (43, "qnN"),
     },
 }
-ORDER = ["tail", "far_hind", "far_fore", "body", "neck", "near_hind", "near_fore", "head", "far_ear", "mane",
-         "near_ear", "forelock"]
-COAT = set("habcdefYy")                                  # only coat pixels are turned into outline at the figure's edge
+OUTLINE_SKIP = set("PT")                                 # pale hair tips at the edge stay pale
+
+
+def load():
+    a = np.asarray(Image.open(HERE / "render_E.png").convert("RGBA")).astype(int)
+    names = json.loads((HERE / "render_E.png.json").read_text())["parts"]
+    on = a[..., 3] > 0
+    return np.where(on, a[..., 0] // 8, -1), a[..., 1] / 255.0, on & (a[..., 2] > 127), names
+
+
+def base():
+    """The render as clean tone steps, split into layers along the render's own part boundaries."""
+    part, light, top, names = load()
+    on = part >= 0
+    mat = np.full((64, 64), "", object)
+    lay_of = np.full((64, 64), "", object)
+    mid = 30
+    for y, x in zip(*np.nonzero(on)):
+        nm = names[part[y, x]]
+        mat[y, x] = MATERIAL.get(nm, "coat")
+        lay_of[y, x] = (("near_hind" if x < mid else "near_fore") if nm in LEGS else LAYER.get(nm, "body"))
+    for _ in range(2):                                   # the light evened out inside each material, never across one
+        new = light.copy()
+        for y, x in zip(*np.nonzero(on)):
+            v = [light[yy, xx] for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1), (y, x))
+                 if 0 <= yy < 64 and 0 <= xx < 64 and on[yy, xx] and mat[yy, xx] == mat[y, x]]
+            new[y, x] = sum(v) / len(v)
+        light = new
+    tone = np.full((64, 64), "", object)
+    for y, x in zip(*np.nonzero(on)):
+        tone[y, x] = next(ch for lim, ch in RAMP[mat[y, x]] if light[y, x] >= lim)
+    for _ in range(3):                                   # lone pixels follow their neighbours of the same material
+        new = tone.copy()
+        for y, x in zip(*np.nonzero(on)):
+            nb = [tone[yy, xx] for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1))
+                  if 0 <= yy < 64 and 0 <= xx < 64 and on[yy, xx] and mat[yy, xx] == mat[y, x]]
+            if len(nb) >= 2 and nb.count(tone[y, x]) == 0:
+                new[y, x] = max(set(nb), key=nb.count)
+        tone = new
+    lay = {nm: np.zeros((64, 64, 4), np.uint8) for nm in ORDER}
+    for y, x in zip(*np.nonzero(on)):
+        lay[lay_of[y, x]][y, x] = (*PAL[tone[y, x]], 255)
+    return lay
 
 
 def grid(rows):
@@ -223,16 +180,19 @@ def compose(lay):
     return out
 
 
-def build():
-    lay = {"tail": grid(TAIL), "body": grid(BODY), "neck": grid(NECK), "head": grid(HEAD), "mane": grid(MANE),
-           "forelock": grid(FORELOCK)}
-    lay.update({nm: grid(rows) for nm, rows in {**LEGS, **EARS}.items()})
+def build(finish=True):
+    lay = base()
+    if finish:
+        for nm, rows in FINISH.items():
+            g = grid(rows)
+            m = g[..., 3] > 0
+            lay[nm][m] = g[m]
     whole = compose(lay)[..., 3] > 0
-    coat = {PAL[ch] for ch in COAT}
-    for nm in ("body", "neck", "head", "near_hind", "near_fore", "far_hind", "far_fore"):
+    skip = {PAL[ch] for ch in OUTLINE_SKIP}
+    for nm in ORDER:                                     # one dark outline round the whole figure
         L = lay[nm]
         for y, x in zip(*np.nonzero(L[..., 3] > 0)):
-            if tuple(int(v) for v in L[y, x][:3]) in coat and any(
+            if tuple(int(v) for v in L[y, x][:3]) not in skip and any(
                     not (0 <= yy < 64 and 0 <= xx < 64 and whole[yy, xx])
                     for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1))):
                 L[y, x] = (*PAL["K"], 255)
@@ -240,7 +200,8 @@ def build():
 
 
 if __name__ == "__main__":
-    lay = build()
+    import sys
+    lay = build("--base" not in sys.argv)
     out = compose(lay)
     (HERE / "layers" / "E").mkdir(parents=True, exist_ok=True)
     for nm in ORDER:
