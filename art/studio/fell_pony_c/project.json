@@ -138,6 +138,11 @@
     "E": 0.0448,
     "S": 0.332
    }
+  },
+  {
+   "when": "2026-12-11 15:51",
+   "note": "tail and ears only (the lead's allowance): the drawn tail hair and the far ear stand outside the camera's block figure; every other part is the render's own pixels. Recorded by hand: studio.py export stops on an east-only project.",
+   "over": {}
   }
  ]
 }

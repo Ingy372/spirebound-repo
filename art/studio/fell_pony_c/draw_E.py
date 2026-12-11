@@ -56,71 +56,78 @@ ORDER = ["tail", "far_fore", "body", "stripe", "neck", "near_hind", "near_fore",
 # ---- the hand finish: {layer: {row: (first column, letters)}}; "." leaves the pixel alone ------------------------
 FINISH = {
     "head": {
-        28: (52, "eeee"),
-        29: (53, "KWe"),
-        30: (53, "de"),
-        31: (61, "K"),
-        35: (57, "uuuu"),
+        21: (48, "eeee"),
+        22: (49, "KWe"),
+        23: (49, "de"),
+        25: (60, "K"),
+        29: (56, "uuuu"),
     },
-    "far_ear": {14: (48, "K"), 15: (47, "KdK"), 16: (46, "KdcK"), 17: (46, "KdcdK"), 18: (47, "dc")},
-    "near_ear": {20: (46, "K"), 21: (45, "KaK"), 22: (45, "KabK"), 23: (45, "KabcK"), 24: (46, "KbcK")},
-    "forelock": {19: (47, "mgmM"), 20: (47, "gmMM"), 21: (47, "mgmM"), 22: (48, "gmM"), 23: (48, "mM"), 24: (49, "M")},
+    "far_ear": {9: (46, "K"), 10: (45, "KdK"), 11: (44, "KdcK"), 12: (44, "KdcdK"), 13: (45, "dc")},
+    "near_ear": {15: (43, "K"), 16: (42, "KaK"), 17: (42, "KabK"), 18: (42, "KabcK"), 19: (43, "KbcK")},
+    "forelock": {14: (45, "gmM"), 15: (45, "mgM"), 16: (45, "gmM"), 17: (46, "mM"), 18: (47, "mM"), 19: (48, "M")},
+    # a brush mane along the crest, narrow enough that the neck shows under it
     "mane": {
-        19: (44, "XTgm"),
-        20: (42, "XTgmM"),
-        21: (41, "XTgmMm"),
-        22: (40, "XggmMX"),
-        23: (39, "XTgmMXm"),
-        24: (38, "XTgmMXgm"),
-        25: (37, "XggmMXgmX"),
-        26: (36, "XTgmXMgmX"),
-        27: (35, "XTgmXXTgmX"),
-        28: (34, "XTgmMXggmX"),
-        29: (34, "XgmMXTgmX"),
-        30: (34, "XTgmXXgmX"),
-        31: (33, "XTgmMXgmX"),
-        32: (33, "XggmMXmX"),
-        33: (33, "XgmMX.X"),
-        34: (33, "XmMX"),
+        13: (42, "XTgm"),
+        14: (40, "XTgmM"),
+        15: (38, "XTgmM"),
+        16: (37, "XggmM"),
+        17: (37, "XTgmM"),
+        18: (36, "XTgmMX"),
+        19: (35, "XggmMX"),
+        20: (34, "XTgmMX"),
+        21: (33, "XTgmMX"),
+        22: (32, "XggmMX"),
+        23: (31, "XTgmMX"),
+        24: (31, "XggmMX"),
+        25: (30, "XTgmMX"),
+        26: (30, "XggmMX"),
+        27: (30, "XTgmMX"),
+        28: (30, "XggmMX"),
+        29: (30, "XTgmX"),
+        30: (30, "XgmMX"),
+        31: (30, "XTmX"),
+        32: (30, "XmX"),
     },
     "tail": {
-        31: (11, "XT"),
-        32: (9, "XTgm"),
-        33: (8, "XTgmM"),
-        34: (7, "XTgmMM"),
-        35: (6, "XTgmMM"),
-        36: (6, "XggmMM"),
-        37: (5, "XTgmMMX"),
-        38: (5, "XTgmMMX"),
-        39: (5, "XggmMMX"),
-        40: (5, "XTgmMMX"),
-        41: (5, "XggmMMX"),
-        42: (6, "XTgmMX"),
-        43: (6, "XggmMX"),
-        44: (6, "XTgmMX"),
-        45: (7, "XgmMX"),
-        46: (7, "XTgmX"),
-        47: (7, "XgmX"),
-        48: (8, "XTmX"),
-        49: (8, "XX"),
+        30: (8, "XT"),
+        31: (6, "XTgm"),
+        32: (5, "XTgmM"),
+        33: (4, "XTgmMM"),
+        34: (3, "XTgmMM"),
+        35: (3, "XggmMM"),
+        36: (2, "XTgmMMX"),
+        37: (2, "XTgmMMX"),
+        38: (2, "XggmMMX"),
+        39: (2, "XTgmMMX"),
+        40: (2, "XggmMMX"),
+        41: (3, "XTgmMX"),
+        42: (3, "XggmMX"),
+        43: (3, "XTgmMX"),
+        44: (4, "XgmMX"),
+        45: (4, "XTgmX"),
+        46: (4, "XgmX"),
+        47: (5, "XTmX"),
+        48: (5, "XX"),
     },
-    # the far foreleg, half a stride ahead of the chest: the third leg Jay asked for; lighter than the chest's shadow
-    "far_fore": {41: (50, "b"), 42: (49, "ba"), 43: (49, "ba"), 44: (48, "cba"), 45: (48, "cbb"),
-                 46: (48, "dQq"), 47: (47, "qQPQ"), 48: (46, "qQQq")},
+    # the far foreleg, half a stride ahead of the chest: the third leg Jay asked for. A whole leg from chest to hoof,
+    # darker than the near legs (it stands in the body's shadow), with its own dark line against the chest.
+    "far_fore": {37: (48, "Kd"), 38: (48, "Kdc"), 39: (48, "Kdcd"), 40: (47, "Kdccd"), 41: (47, "Kdccd"),
+                 42: (46, "Kdcccd"), 43: (46, "Kdccdd"), 44: (45, "Kdccdd"), 45: (45, "dqQQqd"),
+                 46: (45, "qQQQqn"), 47: (45, "dqQqnn"), 48: (46, "NnnN")},
     "near_hind": {
-        52: (9, "ab"),
-        55: (10, "qQPPQqon"),
-        56: (10, "QPQPqonn"),
-        57: (11, "qPQqnN"),
-        58: (13, "NN"),
+        49: (6, "ab"),
+        54: (14, "on"),
+        55: (8, "qQPPQqon"),
+        56: (9, "QPQqonn"),
+        57: (10, "qPnNN"),
     },
     "near_fore": {
-        55: (42, "bbb"),
-        56: (41, "dddd"),
-        59: (41, "QPPQqon"),
-        60: (41, "PQPPqon"),
-        61: (41, "qPQqnnN"),
-        62: (42, "NNNN"),
+        56: (40, "bbb"),
+        57: (39, "dddd"),
+        59: (39, "QPPQqon"),
+        60: (39, "PQPPqon"),
+        61: (40, "qPQnN"),
+        62: (41, "NN"),
     },
 }
 # ---- the tack: a saddle cloth with a gold border, a girth, a breast strap with a medallion, a headstall -----------
@@ -130,27 +137,27 @@ TACK_PAL = {"R": [(0.94, (206, 62, 54)), (0.83, (168, 40, 42)), (0.66, (124, 28,
             "G": [(0.83, (246, 208, 104)), (0.60, (206, 156, 60)), (0.0, (146, 102, 38))],
             "S": [(0.83, (150, 92, 50)), (0.60, (112, 64, 36)), (0.0, (76, 42, 26))]}
 TACK_ROWS = {                                            # straps and the headstall, by hand
-    27: (58, "R"), 28: (57, "RR"), 29: (57, "G"), 30: (56, "RR"), 31: (56, "R"), 32: (56, "R"),   # the noseband
+    21: (56, "R"), 22: (55, "RR"), 23: (55, "G"), 24: (54, "RR"), 25: (54, "R"),   # the noseband
 }
 
 
 def tack_cells():
     cells = {}
-    for x in range(19, 31):                              # the cloth: over the back, down the near side, leaning with it
-        top, bot = round(28.6 + (x - 19) * 0.17), round(41.5 + (x - 19) * 0.22)
+    for x in range(17, 29):                              # the cloth: over the back, down the near side, leaning with it
+        top, bot = round(27.6 + (x - 17) * 0.17), round(39.5 + (x - 17) * 0.22)
         for y in range(top, bot + 1):
-            edge = x in (19, 30) or y == bot
+            edge = x in (17, 28) or y == bot
             cells[(y, x)] = "G" if edge else "R"
-    for y in range(37, 40):                              # a small gold lozenge on the cloth
-        for x in range(24, 27):
-            if abs(y - 38) + abs(x - 25) <= 1:
+    for y in range(35, 38):                              # a small gold lozenge on the cloth
+        for x in range(22, 25):
+            if abs(y - 36) + abs(x - 23) <= 1:
                 cells[(y, x)] = "G"
-    for y in range(44, 52):                              # the girth
-        cells[(y, 24)] = cells[(y, 25)] = "S"
-    for x in range(31, 49):                              # the breast strap, two pixels deep, with a gold medallion
-        y = round(37 + (x - 31) * 0.28)
-        cells[(y, x)] = cells[(y + 1, x)] = "G" if 40 <= x <= 42 else "R"
-    cells[(round(37 + 10 * 0.28) - 1, 41)] = cells[(round(37 + 10 * 0.28) + 2, 41)] = "G"
+    for y in range(42, 47):                              # the girth
+        cells[(y, 22)] = cells[(y, 23)] = "S"
+    for x in range(29, 48):                              # the breast strap, two pixels deep, with a gold medallion
+        y = round(35 + (x - 29) * 0.28)
+        cells[(y, x)] = cells[(y + 1, x)] = "G" if 38 <= x <= 40 else "R"
+    cells[(round(35 + 10 * 0.28) - 1, 39)] = cells[(round(35 + 10 * 0.28) + 2, 39)] = "G"
     for y, (x0, letters) in TACK_ROWS.items():
         for i, ch in enumerate(letters):
             cells[(y, x0 + i)] = ch
@@ -232,6 +239,11 @@ def build(finish=True, tack=True):
         for (y, x), ch in tack_cells().items():
             if base.on[y, x]:                            # the tack lies on the animal, never off it
                 lay["tack"][y, x] = (*next(c for lim, c in TACK_PAL[ch] if base.light[y, x] >= lim), 255)
+    whole = compose(lay)[..., 3] > 0
+    for y, x in zip(*np.nonzero(whole)):                 # a single pixel hanging off the figure is render grit: dropped
+        if not any(0 <= yy < 64 and 0 <= xx < 64 and whole[yy, xx] for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1))):
+            for nm in ORDER:
+                lay[nm][y, x] = 0
     whole = compose(lay)[..., 3] > 0
     skip = {PAL[ch] for ch in OUTLINE_SKIP}
     for nm in ORDER:                                     # one dark outline round the whole figure

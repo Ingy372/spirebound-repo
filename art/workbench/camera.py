@@ -650,7 +650,10 @@ def check_lines(label, cam, res, ref_label):
             lines.append(f"facing {d}: the rump stands {o['rear_front']:.2f} as tall as the chest in ours, "
                          f"{t['rear_front']:.2f} in {ref_label}: ours' hindquarters look "
                          f"{'too large' if o['rear_front'] > t['rear_front'] else 'too small'} for their distance")
-        if o["far_up"] is None:
+        if o["far_up"] is None and t["far_up"] is None:
+            lines.append(f"facing {d}: no far foot could be paired with a near foot in ours or in {ref_label} (a far "
+                         f"leg that stands apart from the near ones is not paired by this measure)")
+        elif o["far_up"] is None:
             lines.append(f"facing {d}: no far foot shows beside a near foot in any frame of ours; {ref_label}'s stand "
                          f"{t['far_up'] if t['far_up'] is not None else '?'} px above the near feet "
                          f"({r['pairs'][1]} pairs), and the camera puts them {u['far_up']} px up: ours reads as a flat "
@@ -676,11 +679,37 @@ def check_lines(label, cam, res, ref_label):
     return lines
 
 
+class _Ref:
+    def __init__(self, label, frames):
+        self.label, self.frames = label, frames
+
+
+def ladder_ref(cam):
+    """The look a camera picked from the ladder is checked against: the picked render itself, east and west (the grey
+    render when the ladder's raw renders are still on this PC, else the camera's saved silhouette filled grey).
+    Such a camera's "from" is "ladder:<model>", which is not a look on disk: `check` used to stop there."""
+    model = cam["from"].split(":", 1)[1]
+    raw = OUT_BASE / "ladder" / model / "raw"
+    frames = {}
+    for d in "EW":
+        rung = cam.get("picks", {}).get(d) or cam["views"][d].get("rung")
+        img = None
+        if rung and (raw / "meta.json").exists() and (raw / f"{rung}_{d}_id.png").exists():
+            img = ladder_view(raw, json.loads((raw / "meta.json").read_text(encoding="utf-8")), rung, d)[0]
+        if img is None:
+            m = np.asarray(Image.open(CAMERAS / f"{cam['name']}_mask_{d}.png").convert("L")) > 127
+            img = np.zeros((SIZE, SIZE, 4), np.uint8)
+            img[m] = (150, 150, 150, 255)
+        frames[d] = [np.asarray(img)]
+    return _Ref(f"the picked render of {model}", frames)
+
+
 def cmd_check(a):
     cam = load_camera(a.camera)
+    cam.setdefault("name", a.camera)
     body = load_body(a.body or a.ours.split(":")[-1].split("@")[0])["body"]
     look = cs.load_look(a.ours)
-    ref = cs.load_look(cam["from"])
+    ref = ladder_ref(cam) if str(cam["from"]).startswith("ladder:") else cs.load_look(cam["from"])
     res = {d: check_view(look.frames[d], ref.frames[d], body, cam["views"][d], d, a.effort) for d in "EW"}
     lines = [f"Camera check: {look.label} (standing frame) against camera '{cam['name']}' with body "
              f"'{a.body or look.label}'. Information for the artist, never a pass mark."]
@@ -1043,12 +1072,12 @@ def turn_pick(a, raw):
     if old_meta:                                    # the other rungs' renders are still there: keep them listed
         meta["rungs"] = dict(old_meta.get("rungs", {}), **meta["rungs"])
         (raw / "meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
-    save_turn(a.name, base, {d: ladder_view(raw, meta, base["rung"], d) for d in "EW"}, a.note)
+    save_turn(a.name, base, {d: ladder_view(raw, meta, base["rung"], d) for d in "EW"}, a.note, meta.get("body"))
     print(f"camera '{a.name}': rung {base['rung']} turned {r['turn']:+g} deg"
           + (f", far feet {r['stagger']}" if r.get("stagger") else "") + "; east and west masks rewritten")
 
 
-def save_turn(name, rung, views, note=None):
+def save_turn(name, rung, views, note=None, body_settings=None):
     """The camera file's east and west views get the turn (and the far-foot stagger); their masks and feet follow."""
     p = CAMERAS / f"{name}.json"
     cam = json.loads(p.read_text(encoding="utf-8"))
@@ -1059,6 +1088,8 @@ def save_turn(name, rung, views, note=None):
         v = cam["views"][d]
         v["turn"] = float(rung.get("turn", 0.0))
         v["stagger"] = rung.get("stagger")
+    if body_settings:                                  # the body the masks were rendered with, kept beside them
+        cam["body_settings"] = body_settings
     cam["turn"] = {"degrees": float(rung.get("turn", 0.0)), "stagger": rung.get("stagger"), "rung": rung["rung"],
                    "note": note or "", "picked": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
                    "how": "positive = the head toward the viewer in the east and west views; south and north are not turned"}
@@ -1304,6 +1335,11 @@ def selftest():
         check(cj2["turn"]["degrees"] == 10 and cj2["views"]["E"]["turn"] == 10 and cj2["views"]["E"]["elevation"] == 35
               and cj2["views"]["E"]["stagger"] == [0.5, -0.5] and len(cj2["feet"]["E"]) == 3 and mE2.any(),
               "a picked turn is saved next to the tilt, with its mask and feet")
+        cj3 = save_turn("toycam", dict(tr[3], rung="A"), {"E": (img, g2, top), "W": (img, g2, top)}, "test", {"drop": 0.0})
+        lr = ladder_ref(dict(cj3, name="toycam", **{"from": "ladder:no_such_model"}))
+        check(cj3["body_settings"] == {"drop": 0.0} and (lr.frames["E"][0][..., 3] > 0).sum() == mE2.sum()
+              and "picked render" in lr.label,
+              "a ladder-built camera is checked against its picked render (its saved outline when the renders are gone)")
     CAMERAS = keep
     try:
         cs.guard_out(ROOT / "art" / "x.png")

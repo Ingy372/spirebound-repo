@@ -7,7 +7,9 @@ body.json (optional, ladder only: the model file is not changed): {"spec": {sett
 model's SPEC, "neck_scale": k (the neck's thickness), "drop": d (tiles: the legs shortened by d, everything above
 lowered by d so the feet stay on the ground), "barrel_scale": k (the barrel, chest and croup made deeper and wider),
 "leg_scale": k (leg and hoof thickness), "size": the whole creature's size (the model's SIZE),
-"length_scale": k (the body shortened front to back), "per_rung": {rung: {any of these}} (a rung's own
+"length_scale": k (the body shortened front to back), "far_shoulder": [forward, out] (tiles: where the far
+foreleg leaves the body in a turned east or west view, moved that far forward and outward, so the leg shows as a leg
+beside the chest and not as a sliver behind it; used with a rung's "stagger"), "per_rung": {rung: {any of these}} (a rung's own
 settings over the rest: a bigger or smaller pony, the head carried differently, for that camera only)}.
 
 rungs.json: [{"rung": "A", "kind": "tilt", "elevation": 35}, {"rung": "F", "kind": "oblique", "shear": 0.71}, ...]
@@ -99,7 +101,9 @@ def main():
     meta = {"model": name, "body": body_all, "parts": creature.PARTS, "supersample": rig.SUPERSAMPLE, "view_tiles": rig.VIEW_TILES,
             "rungs": {}}
     for r in rungs:
-        neck_k = apply(settings_for(r.get("like", r["rung"])))
+        body_now = settings_for(r.get("like", r["rung"]))
+        neck_k = apply(body_now)
+        far_sh = body_now.get("far_shoulder") or [0.0, 0.0]
         turn, stagger = float(r.get("turn", 0.0)), r.get("stagger") or [0.0, 0.0]
         Q = getattr(creature, "Q", None)
         scene = rig.reset_scene()
@@ -140,10 +144,17 @@ def main():
                 rot = facing.rotation_euler.to_matrix()          # the far side is the one further north on the ground
                 stride, orig_leg = creature.SPEC.get("stride", 0.1), Q._leg
 
-                def _leg(m_, s_, leg, top, foot, front, _o=orig_leg, _rot=rot, _st=stride):
+                def _leg(m_, s_, leg, top, foot, front, _o=orig_leg, _rot=rot, _st=stride, _fs=far_sh):
                     if (_rot @ Vector((0.0, top.y, 0.0))).y > 0:
                         foot = foot.copy()
                         foot.x += (stagger[0] if front else stagger[1]) * _st
+                        if front and any(_fs):               # the far shoulder set forward and out (a body setting)
+                            side = 1.0 if top.y > 0 else -1.0
+                            top, foot = top.copy(), foot
+                            top.x += _fs[0]
+                            top.y += side * _fs[1]
+                            foot.x += _fs[0]
+                            foot.y += side * _fs[1]
                     return _o(m_, s_, leg, top, foot, front)
                 Q._leg = _leg
                 try:
