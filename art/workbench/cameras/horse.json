@@ -12,7 +12,7 @@
  "picked": "2026-12-09 11:59",
  "how": "picked by eye from the camera ladder's grey renders; numbers only. Masks: horse_mask_<D>.png, the standing render of fell_pony with the ladder body settings; south and north from their own rung (not east and west turned)",
  "body_settings": {
-  "note": "Ladder-only body settings for the Fell Pony (camera.py ladder --body-settings), 2026-12-09, after the lead's look: the art session's model (art/models/fell_pony.py, unchanged) made a stocky pony, sized per camera. Shared: legs shortened (drop 0.04) and 1.32 times as thick, barrel 1.2 times deeper and wider, neck 1.3 times as thick. Rung C (east and west): full body length, the neck rising clearly above the back and the head carried up and forward as on Tibia's horse, sized to Tibia's bulk. Rung G (south and north): the same pony with the head and neck carried lower and a little shorter and the body 0.9 as long, so the north view fits the 64 canvas at a bulk near Tibia's north. 2026-12-11, body change (not a camera change; lift C and turn T stay as Jay picked), east and west only: the barrel kept as wide but no deeper than the model's and the legs at the model's full length (drop 0), so the belly line sits higher and a hock shows under the body; the head carried higher on a steeper neck and the muzzle tapered; the far shoulder set forward so the far foreleg shows as a leg from chest to hoof.",
+  "note": "Ladder-only body settings for the Fell Pony (camera.py ladder --body-settings), 2026-12-09, after the lead's look: the art session's model (art/models/fell_pony.py, unchanged) made a stocky pony, sized per camera. Shared: legs shortened (drop 0.04) and 1.32 times as thick, barrel 1.2 times deeper and wider, neck 1.3 times as thick. Rung C (east and west): full body length, the neck rising clearly above the back and the head carried up and forward as on Tibia's horse, sized to Tibia's bulk. Rung G (south and north): the same pony with the head and neck carried lower and a little shorter and the body 0.9 as long, so the north view fits the 64 canvas at a bulk near Tibia's north. 2026-12-11, body change (not a camera change; lift C and turn T stay as Jay picked), east and west only: the barrel kept as wide but no deeper than the model's and the legs at the model's full length (drop 0), so the belly line sits higher and a hock shows under the body; the head carried higher on a steeper neck and the muzzle tapered; the far shoulder set forward so the far foreleg shows as a leg from chest to hoof. Later the same day (the lead: the nose read as a bag held in the mouth): the muzzle is one even taper from the cheek to a rounded nose about two thirds the cheek's depth, carried level with the jaw line (a blunt snout of one radius, the muzzle ball made smaller inside it, the mouth lines taken off).",
   "drop": 0.04,
   "barrel_scale": 1.2,
   "leg_scale": 1.32,
@@ -59,14 +59,22 @@
       0.012,
       0.026,
       0.013
+     ],
+     "leg_r": 0.033,
+     "upper": 0.096,
+     "lower": 0.088,
+     "eye": [
+      0.045,
+      0.044,
+      0.058
      ]
     },
     "drop": 0.0,
     "far_shoulder": [
-     0.022,
-     0.0
+     0.02,
+     -0.08
     ],
-    "leg_scale": 1.1,
+    "leg_scale": 1.0,
     "scale_objects": {
      "muzzle": [
       0.7,
@@ -116,14 +124,9 @@
   ],
   "E": [
    {
-    "side": "far",
-    "x": 49,
-    "y": 48
-   },
-   {
     "side": "near",
-    "x": 13,
-    "y": 57
+    "x": 14,
+    "y": 58
    },
    {
     "side": "near",
@@ -154,11 +157,6 @@
    }
   ],
   "W": [
-   {
-    "side": "far",
-    "x": 15,
-    "y": 50
-   },
    {
     "side": "near",
     "x": 28,
@@ -898,7 +896,7 @@
   ],
   "rung": "C",
   "note": "",
-  "picked": "2026-12-11 15:54",
+  "picked": "2026-12-11 17:45",
   "how": "positive = the head toward the viewer in the east and west views; south and north are not turned"
  }
 }

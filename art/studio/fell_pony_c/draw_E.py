@@ -55,80 +55,114 @@ ORDER = ["tail", "far_fore", "body", "stripe", "neck", "near_hind", "near_fore",
 
 # ---- the hand finish: {layer: {row: (first column, letters)}}; "." leaves the pixel alone ------------------------
 FINISH = {
+    # the lid and eye, high on the head (Jay: "the eyes are to low"); the pale mealy nose: a small patch round the
+    # nostril and lip on a coat-coloured muzzle
     "head": {
-        # the lid and eye; and the pale mealy nose: a small patch round the nostril and lip on a coat-coloured muzzle
-        22: (50, "eeee......yY"),
-        23: (51, "KWe.....yKY"),
-        24: (51, "de......yYy"),
-        25: (58, "yyyu"),
-        26: (57, "uuu"),
+        20: (51, "eeee"),
+        21: (52, "KWe"),
+        22: (52, "de"),
+        23: (61, "y"),
+        24: (59, "yKy"),
+        25: (58, "yYY"),
+        26: (58, "uyy"),
     },
-    "far_ear": {9: (46, "K"), 10: (45, "KdK"), 11: (44, "KdcK"), 12: (44, "KdcdK"), 13: (45, "dc")},
-    "near_ear": {15: (43, "K"), 16: (42, "KaK"), 17: (42, "KabK"), 18: (42, "KabcK"), 19: (43, "KbcK")},
-    "forelock": {14: (45, "gmM"), 15: (45, "mgM"), 16: (45, "gmM"), 17: (46, "mM"), 18: (47, "mM"), 19: (48, "M")},
+    "far_ear": {
+        11: (46, "KdK"),
+        12: (45, "KdcK"),
+        13: (45, "Kdcd"),
+        14: (46, "dcd"),
+        10: (47, "KK"),
+    },
+    "near_ear": {
+        16: (44, "K"),
+        17: (43, "KaK"),
+        18: (43, "KabK"),
+        19: (43, "KabcK"),
+        20: (44, "KbcK"),
+    },
+    "forelock": {
+        15: (46, "gmM"),
+        16: (46, "mgM"),
+        17: (46, "gmM"),
+        18: (47, "mM"),
+        19: (48, "mM"),
+        20: (49, "M"),
+    },
     # a brush mane along the crest, narrow enough that the neck shows under it
     "mane": {
-        13: (42, "XTgm"),
-        14: (40, "XTgmM"),
-        15: (38, "XTgmM"),
-        16: (37, "XggmM"),
-        17: (37, "XTgmM"),
-        18: (36, "XTgmMX"),
-        19: (35, "XggmMX"),
-        20: (34, "XTgmMX"),
-        21: (33, "XTgmMX"),
-        22: (32, "XggmMX"),
-        23: (31, "XTgmMX"),
-        24: (31, "XggmMX"),
-        25: (30, "XTgmMX"),
-        26: (30, "XggmMX"),
-        27: (30, "XTgmMX"),
-        28: (30, "XggmMX"),
-        29: (30, "XTgmX"),
-        30: (30, "XgmMX"),
-        31: (30, "XTmX"),
-        32: (30, "XmX"),
+        14: (44, "XTgm"),
+        15: (42, "XTgmM"),
+        16: (40, "XTgmM"),
+        17: (39, "XggmM"),
+        18: (39, "XTgmM"),
+        19: (38, "XTgmMX"),
+        20: (37, "XggmMX"),
+        21: (36, "XTgmMX"),
+        22: (35, "XTgmMX"),
+        23: (34, "XggmMX"),
+        24: (33, "XTgmMX"),
+        25: (33, "XggmMX"),
+        26: (32, "XTgmMX"),
+        27: (32, "XggmMX"),
+        28: (32, "XTgmMX"),
+        29: (32, "XggmMX"),
+        30: (31, "XXTgmX"),
+        31: (32, "XgmMX"),
+        32: (32, "XTmX"),
+        33: (32, "XmX"),
     },
     # the tail keeps to the render's tail (within a pixel or two): hair locks, no wider
     "tail": {
-        30: (8, "XT"),
-        31: (7, "XTg"),
-        32: (6, "XTgm"),
-        33: (5, "XTgm"),
-        34: (4, "XTgmM"),
-        35: (4, "XTgmM"),
-        36: (4, "XggmM"),
-        37: (4, "XTgmM"),
-        38: (4, "XggmM"),
-        39: (5, "XTgmM"),
-        40: (5, "XggmM"),
-        41: (5, "XTgmM"),
-        42: (6, "XgmM"),
-        43: (7, "XTm"),
-        44: (8, "XmX"),
-        45: (8, "XX"),
+        31: (10, "XT"),
+        32: (9, "XTg"),
+        33: (8, "XTgm"),
+        34: (7, "XTgm"),
+        35: (6, "XTgmM"),
+        36: (6, "XTgmM"),
+        37: (6, "XggmM"),
+        38: (6, "XTgmM"),
+        39: (6, "XggmM"),
+        40: (7, "XTgmM"),
+        41: (7, "XggmM"),
+        42: (7, "XTgmM"),
+        43: (8, "XgmM"),
+        44: (9, "XTm"),
+        45: (10, "XmX"),
+        46: (10, "XX"),
     },
-    # the far foreleg, half a stride ahead of the chest: the third leg Jay asked for. A whole leg from chest to hoof,
-    # darker than the near legs (it stands in the body's shadow), with its own dark line against the chest.
-    "far_fore": {37: (48, "Kd"), 38: (48, "Kdc"), 39: (48, "Kdcd"), 40: (47, "Kdccd"), 41: (47, "Kdccd"),
-                 42: (46, "Kdcccd"), 43: (46, "Kdccdd"), 44: (45, "Kdccdd"), 45: (45, "dqQQqd"),
-                 46: (45, "qQQQqn"), 47: (45, "dqQqnn"), 48: (46, "NnnN")},
+    # the far foreleg comes out from under the chest (Jay: it looked "beside the horse instead of under it"): darker
+    # than the near legs, its own dark line where it leaves the chest, a dim feather and hoof
+    "far_fore": {
+        49: (44, "Ked"),
+        50: (44, "Ked"),
+        51: (44, "Kedd"),
+        52: (44, "Keddd"),
+        53: (45, "edqQq"),
+        54: (47, "Qnn"),
+        45: (46, "e"),
+    },
+    # slim legs (Jay: "the proportions of all the limbs look a little fat"): a light edge, the pale feather, the hoof
     "near_hind": {
-        49: (6, "ab"),
-        54: (14, "on"),
-        55: (8, "qQPPQqon"),
-        56: (9, "QPQqonn"),
-        57: (10, "qPnNN"),
+        47: (13, "bb"),
+        48: (13, "b"),
+        55: (12, "qQq"),
+        56: (12, "QPPo"),
+        57: (12, "PQnn"),
     },
     "near_fore": {
-        56: (40, "bbb"),
-        57: (39, "dddd"),
-        59: (39, "QPPQqon"),
-        60: (39, "PQPPqon"),
-        61: (40, "qPQnN"),
-        62: (41, "NN"),
+        51: (37, "bb"),
+        52: (38, "b"),
+        59: (41, "qQPq"),
+        60: (41, "QPPo"),
+        61: (41, "PQnn"),
     },
 }
+# pixels taken off the render's outline by hand, (row, column): Jay, 2026-12-11, "there are a few pixels sticking out
+# causing it look a little sloppy ... the front right leg, the back right leg, and the snout/mouth". No lone pixel or
+# one-pixel bump is left on the outline; rough() below lists any that come back.
+ERASE = [(22, 62), (26, 62), (28, 55), (28, 56), (28, 57), (28, 58), (28, 59),      # the nose corner and the lip step
+         (56, 10),                                                                   # the near hind hoof's heel
+         (52, 50), (54, 45)]                                                                   # the far fore fetlock's corner
 # ---- the tack: a saddle cloth with a gold border, a girth, a breast strap with a medallion, a headstall -----------
 # Letters name the material (R cloth, G gold, S leather); the tone of each pixel is the render's light there, so the
 # tack bends with the body under it.
@@ -164,8 +198,15 @@ def tack_cells():
     return cells
 
 
-SHIFT_X = 1          # every grid above sits one pixel right: the reshaped muzzle made the figure a pixel longer
+TACK_SHIFT = (1, 1)  # (rows, columns): the tack was laid out before the figure moved a pixel down and right
 OUTLINE_SKIP = set("PT")                                 # pale hair tips at the edge stay pale
+
+
+def far_fore_at(y, x):
+    """The far foreleg's pixels in the render. Pulled in under the chest (Jay: it looked "beside the horse instead of
+    under it") it stands so near the body's centre line that the render's near/far rule calls it a near leg, so it is
+    told apart by where it is: ahead of the near foreleg and above its knee."""
+    return x >= 44 and y <= 55
 
 
 def load():
@@ -185,8 +226,8 @@ def base():
     for y, x in zip(*np.nonzero(on)):
         nm = names[part[y, x]]
         mat[y, x] = MATERIAL.get(nm, "coat")
-        lay_of[y, x] = (("near_hind" if x < mid else "near_fore") if nm in LEGS else
-                        "far_fore" if nm in FAR else LAYER.get(nm, "body"))
+        lay_of[y, x] = ("far_fore" if nm in FAR or (nm in LEGS and far_fore_at(y, x)) else
+                        ("near_hind" if x < mid else "near_fore") if nm in LEGS else LAYER.get(nm, "body"))
     for _ in range(2):                                   # the light evened out inside each material, never across one
         new = light.copy()
         for y, x in zip(*np.nonzero(on)):
@@ -217,7 +258,7 @@ def grid(rows):
     for y, (x0, letters) in rows.items():
         for i, ch in enumerate(letters):
             if ch != ".":
-                L[y, x0 + i + SHIFT_X] = (*PAL[ch], 255)
+                L[y, x0 + i] = (*PAL[ch], 255)
     return L
 
 
@@ -238,9 +279,13 @@ def build(finish=True, tack=True):
             lay[nm][m] = g[m]
     if finish and tack:
         for (y, x), ch in tack_cells().items():
-            x += SHIFT_X
+            y, x = y + TACK_SHIFT[0], x + TACK_SHIFT[1]
             if base.on[y, x]:                            # the tack lies on the animal, never off it
                 lay["tack"][y, x] = (*next(c for lim, c in TACK_PAL[ch] if base.light[y, x] >= lim), 255)
+    if finish:
+        for y, x in ERASE:
+            for nm in ORDER:
+                lay[nm][y, x] = 0
     whole = compose(lay)[..., 3] > 0
     for y, x in zip(*np.nonzero(whole)):                 # a single pixel hanging off the figure is render grit: dropped
         if not any(0 <= yy < 64 and 0 <= xx < 64 and whole[yy, xx] for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1))):
@@ -258,6 +303,16 @@ def build(finish=True, tack=True):
     return lay
 
 
+def rough(al):
+    """The outline's loose ends: (spurs, dents). A spur is a filled pixel held by one neighbour or none (a pixel
+    sticking out); a dent is an empty pixel closed in on three sides or four."""
+    def nb(y, x):
+        return sum(1 for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)) if 0 <= yy < 64 and 0 <= xx < 64 and al[yy, xx])
+    spurs = [(int(y), int(x)) for y, x in zip(*np.nonzero(al)) if nb(y, x) <= 1]
+    dents = [(int(y), int(x)) for y, x in zip(*np.nonzero(~al)) if nb(y, x) >= 3]
+    return spurs, dents
+
+
 if __name__ == "__main__":
     import sys
     lay = build("--base" not in sys.argv, "--bare" not in sys.argv)
@@ -267,3 +322,5 @@ if __name__ == "__main__":
         Image.fromarray(lay[nm]).save(HERE / "layers" / "E" / f"{nm}.png")
     Image.fromarray(out).save(HERE / "standing_E.png")
     print("wrote standing_E.png:", int((out[..., 3] > 0).sum()), "pixels")
+    spurs, dents = rough(out[..., 3] > 0)
+    print("outline: pixels sticking out (row, column):", spurs or "none", "| one-pixel dents:", dents or "none")
