@@ -19,10 +19,24 @@
    "locked": false
   },
   {
+   "name": "far_fore",
+   "tag": "far_fore",
+   "pivot": null,
+   "locked": false,
+   "z": 1.0
+  },
+  {
    "name": "body",
    "tag": "body",
    "pivot": null,
-   "z": 1.0,
+   "z": 2.0,
+   "locked": false
+  },
+  {
+   "name": "stripe",
+   "tag": "stripe",
+   "pivot": null,
+   "z": 3.0,
    "locked": false
   },
   {
@@ -32,7 +46,7 @@
     40,
     36
    ],
-   "z": 3.0,
+   "z": 4.0,
    "locked": false
   },
   {
@@ -42,7 +56,7 @@
     14,
     52
    ],
-   "z": 4.0,
+   "z": 5.0,
    "locked": false
   },
   {
@@ -52,7 +66,7 @@
     44,
     52
    ],
-   "z": 5.0,
+   "z": 6.0,
    "locked": false
   },
   {
@@ -62,42 +76,42 @@
     48,
     30
    ],
-   "z": 6.0,
+   "z": 7.0,
    "locked": false
   },
   {
-   "name": "far_ear",
-   "tag": "far_ear",
+   "name": "tack",
+   "tag": "tack",
    "pivot": null,
-   "z": 9.0,
-   "locked": false
+   "locked": false,
+   "z": 8.0
   },
   {
    "name": "mane",
    "tag": "mane",
    "pivot": null,
-   "z": 7.0,
-   "locked": false
-  },
-  {
-   "name": "near_ear",
-   "tag": "near_ear",
-   "pivot": null,
-   "z": 10.0,
+   "z": 9.0,
    "locked": false
   },
   {
    "name": "forelock",
    "tag": "forelock",
    "pivot": null,
-   "z": 8.0,
+   "z": 10.0,
    "locked": false
   },
   {
-   "name": "stripe",
-   "tag": "stripe",
+   "name": "far_ear",
+   "tag": "far_ear",
    "pivot": null,
-   "z": 2.0,
+   "z": 11.0,
+   "locked": false
+  },
+  {
+   "name": "near_ear",
+   "tag": "near_ear",
+   "pivot": null,
+   "z": 12.0,
    "locked": false
   }
  ],

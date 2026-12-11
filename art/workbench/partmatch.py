@@ -157,10 +157,15 @@ def cmd_bake(a):
 
 
 # ------------------------------------------------------------------------------------------------ ours
+TACK_WORDS = ("tack", "saddle", "bridle", "strap", "blanket", "rein")
+
+
 def part_of_layer(name, override=None):
     if override and name in override:
         return override[name]
     n = name.lower()
+    if any(w in n for w in TACK_WORDS):
+        return "tack"
     if "tail" in n:
         return "tail"
     if "forelock" in n or "mane" in n:
@@ -177,19 +182,26 @@ def part_of_layer(name, override=None):
 
 
 def ours_maps(project_dir, view):
-    """A studio project's standing frame -> (RGBA sprite, map of PARTS names by the layer showing at each pixel)."""
+    """A studio project's standing frame -> (RGBA sprite, map of PARTS names by the layer showing at each pixel).
+    Tack layers (a saddle cloth, straps) are left out: the animal under them is what is compared with the render;
+    ours_maps.tack holds how many pixels they cover."""
     data = json.loads((project_dir / "project.json").read_text())
     override = data.get("partmatch", {}).get("layers", {})
     img = np.zeros((SIZE, SIZE, 4), np.uint8)
     g = np.full((SIZE, SIZE), "", dtype=object)
+    tack = 0
     for lay in sorted(data["layers"], key=lambda l: l["z"]):
         f = project_dir / "layers" / view / f"{lay['name']}.png"
         if not f.exists():
             continue
         L = np.asarray(Image.open(f).convert("RGBA"))
         m = L[..., 3] > 0
+        if part_of_layer(lay["name"], override) == "tack":
+            tack += int(m.sum())
+            continue
         img[m] = L[m]
         g[m] = part_of_layer(lay["name"], override)
+    ours_maps.tack = tack
     return img, g
 
 
@@ -339,6 +351,8 @@ def cmd_compare(a):
     text = [f"Part match: {a.project} facing {a.view} against {render_png.name} (information for the artist, never a "
             f"pass mark; hair within {a.hair} px of its part is listed apart)"]
     text += ["  " + t for t in lines(res, tp[0] if tp else None)]
+    if ours_maps.tack:
+        text.append(f"  tack: {ours_maps.tack} px of tack layers are left out; the animal under them is compared")
     out = OUT_BASE / a.project
     out.mkdir(parents=True, exist_ok=True)
     picture(render, ours, img).save(out / f"partmatch_{a.view}.png")
@@ -414,7 +428,8 @@ def selftest():
         pd = Path(td) / "toy"
         (pd / "layers" / "E").mkdir(parents=True)
         lay = []
-        for z, (nm, sel) in enumerate([("body", g == "barrel"), ("head", g == "head"), ("near_hind", g == "near_hind")]):
+        for z, (nm, sel) in enumerate([("body", g == "barrel"), ("head", g == "head"), ("near_hind", g == "near_hind"),
+                                       ("tack", g == "neck")]):
             L = np.zeros((SIZE, SIZE, 4), np.uint8)
             L[sel] = (90, 60, 40, 255)
             Image.fromarray(L).save(pd / "layers" / "E" / f"{nm}.png")
@@ -423,6 +438,8 @@ def selftest():
         im, og = ours_maps(pd, "E")
         check((og == "barrel").sum() == (g == "barrel").sum() and og[50, 14] == "near_hind" and im[35, 20, 3] == 255,
               "a studio project's layers are read as parts")
+        check(not (og == "tack").any() and not og[g == "neck"].any() and ours_maps.tack == int((g == "neck").sum()),
+              "tack layers are left out of the comparison and counted")
         W = picture(g, og, im)
         check(W.size[0] > SIZE * 8 * 3, "the comparison picture is drawn")
     print("selftest: " + ("ALL PASS" if ok else "FAILED"))

@@ -62,9 +62,14 @@
   ],
   "E": [
    {
+    "side": "far",
+    "x": 49,
+    "y": 48
+   },
+   {
     "side": "near",
     "x": 14,
-    "y": 62
+    "y": 58
    },
    {
     "side": "near",
@@ -97,18 +102,18 @@
   "W": [
    {
     "side": "far",
-    "x": 21,
-    "y": 48
+    "x": 18,
+    "y": 49
    },
    {
     "side": "near",
-    "x": 26,
+    "x": 29,
     "y": 62
    },
    {
     "side": "near",
-    "x": 49,
-    "y": 61
+    "x": 50,
+    "y": 58
    }
   ]
  },
@@ -282,7 +287,12 @@
    ],
    "kind": "tilt",
    "rung": "C",
-   "rung_label": "C: tilted camera, 55 deg down"
+   "rung_label": "C: tilted camera, 55 deg down",
+   "turn": 10.0,
+   "stagger": [
+    0.5,
+    -0.5
+   ]
   },
   "S": {
    "azimuth": 0.0,
@@ -452,7 +462,12 @@
    ],
    "kind": "tilt",
    "rung": "C",
-   "rung_label": "C: tilted camera, 55 deg down"
+   "rung_label": "C: tilted camera, 55 deg down",
+   "turn": 10.0,
+   "stagger": [
+    0.5,
+    -0.5
+   ]
   }
  },
  "body": {
@@ -820,5 +835,16 @@
    }
   },
   "note": "Jay, 2026-12-09, picking from the camera ladder: 'i think these two are the closest to the camera angles' (rung C's east render and rung G's south render)"
+ },
+ "turn": {
+  "degrees": 10.0,
+  "stagger": [
+   0.5,
+   -0.5
+  ],
+  "rung": "C",
+  "note": "",
+  "picked": "2026-12-11 15:41",
+  "how": "positive = the head toward the viewer in the east and west views; south and north are not turned"
  }
 }
