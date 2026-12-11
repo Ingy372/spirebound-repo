@@ -21,6 +21,8 @@ For anything Jay judges by eye (an outfit, an addon, a mount, a boss, a shop loo
 
 - **Jay's pick from the camera ladder (2026-12-09):** "i think these two are the closest to the camera angles": facing east, rung C (a camera tilted 55 degrees down: back and rump seen from on top, two legs in full); facing south, rung G (Tibia's slanted rule, height leaning 0.71). West follows east and north follows south. These outlines are the mount camera; drawings stay inside them (`studio.py mask`).
 
+- **Staying inside the outline was not enough (2026-12-11, on the third-pass east frame):** "it drew there the same exact camera angle as the last ones youve sent me. the grey render does not match the angle of the horse on the right that was drawn." The outline matched the picked render to half a percent and the horse inside it was still a side view: an artist handed a silhouette fills it with the profile horse they know. From now on the inside comes from the render too: where each part sits and overlaps (the render's part map) and where the light falls (the render's shading) are taken from the picked render, pixel for pixel, and the hand work is finish on top (head, hair, hooves, outline, clean tone steps). A frame is compared with the render part by part, not only by outline, before the lead sees it.
+
 ## Depth and finish
 
 - "tibias horse looks 'drawn' but it somehow has depth. the horse im seeing looks totally flat." A dark body with bright accents, clear tone steps, a light source; never one flat fill.
