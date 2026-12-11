@@ -9,7 +9,8 @@ lowered by d so the feet stay on the ground), "barrel_scale": k (the barrel, che
 "leg_scale": k (leg and hoof thickness), "size": the whole creature's size (the model's SIZE),
 "length_scale": k (the body shortened front to back), "far_shoulder": [forward, out] (tiles: where the far
 foreleg leaves the body in a turned east or west view, moved that far forward and outward, so the leg shows as a leg
-beside the chest and not as a sliver behind it; used with a rung's "stagger"), "per_rung": {rung: {any of these}} (a rung's own
+beside the chest and not as a sliver behind it; used with a rung's "stagger"), "scale_objects": {object name: [x, y, z]} (one of the model's pieces made
+larger or smaller where it sits, e.g. the muzzle), "per_rung": {rung: {any of these}} (a rung's own
 settings over the rest: a bigger or smaller pony, the head carried differently, for that camera only)}.
 
 rungs.json: [{"rung": "A", "kind": "tilt", "elevation": 35}, {"rung": "F", "kind": "oblique", "shear": 0.71}, ...]
@@ -125,6 +126,10 @@ def main():
         holder.scale = (size, size, size)
         scene.collection.objects.link(holder)
         model = creature.build(Model, holder)
+        for oname, sc in (body_now.get("scale_objects") or {}).items():
+            if oname in model.objects:
+                o_ = model.objects[oname]                 # times the size the model gave it
+                o_.scale = tuple(v * k_ for v, k_ in zip(o_.scale, sc))
         if neck_k != 1.0:                                   # thicken the neck where the model poses it
             orig = model.put_segment
 

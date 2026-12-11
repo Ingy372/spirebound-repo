@@ -56,11 +56,12 @@ ORDER = ["tail", "far_fore", "body", "stripe", "neck", "near_hind", "near_fore",
 # ---- the hand finish: {layer: {row: (first column, letters)}}; "." leaves the pixel alone ------------------------
 FINISH = {
     "head": {
-        21: (48, "eeee"),
-        22: (49, "KWe"),
-        23: (49, "de"),
-        25: (60, "K"),
-        29: (56, "uuuu"),
+        # the lid and eye; and the pale mealy nose: a small patch round the nostril and lip on a coat-coloured muzzle
+        22: (50, "eeee......yY"),
+        23: (51, "KWe.....yKY"),
+        24: (51, "de......yYy"),
+        25: (58, "yyyu"),
+        26: (57, "uuu"),
     },
     "far_ear": {9: (46, "K"), 10: (45, "KdK"), 11: (44, "KdcK"), 12: (44, "KdcdK"), 13: (45, "dc")},
     "near_ear": {15: (43, "K"), 16: (42, "KaK"), 17: (42, "KabK"), 18: (42, "KabcK"), 19: (43, "KbcK")},
@@ -88,26 +89,24 @@ FINISH = {
         31: (30, "XTmX"),
         32: (30, "XmX"),
     },
+    # the tail keeps to the render's tail (within a pixel or two): hair locks, no wider
     "tail": {
         30: (8, "XT"),
-        31: (6, "XTgm"),
-        32: (5, "XTgmM"),
-        33: (4, "XTgmMM"),
-        34: (3, "XTgmMM"),
-        35: (3, "XggmMM"),
-        36: (2, "XTgmMMX"),
-        37: (2, "XTgmMMX"),
-        38: (2, "XggmMMX"),
-        39: (2, "XTgmMMX"),
-        40: (2, "XggmMMX"),
-        41: (3, "XTgmMX"),
-        42: (3, "XggmMX"),
-        43: (3, "XTgmMX"),
-        44: (4, "XgmMX"),
-        45: (4, "XTgmX"),
-        46: (4, "XgmX"),
-        47: (5, "XTmX"),
-        48: (5, "XX"),
+        31: (7, "XTg"),
+        32: (6, "XTgm"),
+        33: (5, "XTgm"),
+        34: (4, "XTgmM"),
+        35: (4, "XTgmM"),
+        36: (4, "XggmM"),
+        37: (4, "XTgmM"),
+        38: (4, "XggmM"),
+        39: (5, "XTgmM"),
+        40: (5, "XggmM"),
+        41: (5, "XTgmM"),
+        42: (6, "XgmM"),
+        43: (7, "XTm"),
+        44: (8, "XmX"),
+        45: (8, "XX"),
     },
     # the far foreleg, half a stride ahead of the chest: the third leg Jay asked for. A whole leg from chest to hoof,
     # darker than the near legs (it stands in the body's shadow), with its own dark line against the chest.
@@ -137,7 +136,8 @@ TACK_PAL = {"R": [(0.94, (206, 62, 54)), (0.83, (168, 40, 42)), (0.66, (124, 28,
             "G": [(0.83, (246, 208, 104)), (0.60, (206, 156, 60)), (0.0, (146, 102, 38))],
             "S": [(0.83, (150, 92, 50)), (0.60, (112, 64, 36)), (0.0, (76, 42, 26))]}
 TACK_ROWS = {                                            # straps and the headstall, by hand
-    21: (56, "R"), 22: (55, "RR"), 23: (55, "G"), 24: (54, "RR"), 25: (54, "R"),   # the noseband
+    19: (56, "R"), 20: (56, "RR"), 21: (56, "RR"), 22: (56, "G"), 23: (55, "RR"), 24: (55, "RR"), 25: (55, "R"),
+    26: (55, "R"),                                       # the noseband
 }
 
 
@@ -164,6 +164,7 @@ def tack_cells():
     return cells
 
 
+SHIFT_X = 1          # every grid above sits one pixel right: the reshaped muzzle made the figure a pixel longer
 OUTLINE_SKIP = set("PT")                                 # pale hair tips at the edge stay pale
 
 
@@ -216,7 +217,7 @@ def grid(rows):
     for y, (x0, letters) in rows.items():
         for i, ch in enumerate(letters):
             if ch != ".":
-                L[y, x0 + i] = (*PAL[ch], 255)
+                L[y, x0 + i + SHIFT_X] = (*PAL[ch], 255)
     return L
 
 
@@ -237,6 +238,7 @@ def build(finish=True, tack=True):
             lay[nm][m] = g[m]
     if finish and tack:
         for (y, x), ch in tack_cells().items():
+            x += SHIFT_X
             if base.on[y, x]:                            # the tack lies on the animal, never off it
                 lay["tack"][y, x] = (*next(c for lim, c in TACK_PAL[ch] if base.light[y, x] >= lim), 255)
     whole = compose(lay)[..., 3] > 0

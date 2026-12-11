@@ -26,12 +26,12 @@
       0.65
      ],
      "snout_tip": [
-      0.365,
-      0.55
+      0.355,
+      0.612
      ],
      "snout_r": [
-      0.052,
-      0.046
+      0.039,
+      0.039
      ],
      "hip_r": [
       0.106,
@@ -53,6 +53,12 @@
       0.086,
       0.064,
       0.076
+     ],
+     "snout_blunt": true,
+     "nose_r": [
+      0.012,
+      0.026,
+      0.013
      ]
     },
     "drop": 0.0,
@@ -60,7 +66,24 @@
      0.022,
      0.0
     ],
-    "leg_scale": 1.1
+    "leg_scale": 1.1,
+    "scale_objects": {
+     "muzzle": [
+      0.7,
+      0.6,
+      0.6
+     ],
+     "mouth_l": [
+      0.05,
+      0.05,
+      0.05
+     ],
+     "mouth_r": [
+      0.05,
+      0.05,
+      0.05
+     ]
+    }
    },
    "G": {
     "size": 2.75,
@@ -94,17 +117,17 @@
   "E": [
    {
     "side": "far",
-    "x": 48,
+    "x": 49,
     "y": 48
    },
    {
     "side": "near",
-    "x": 12,
+    "x": 13,
     "y": 57
    },
    {
     "side": "near",
-    "x": 42,
+    "x": 43,
     "y": 62
    }
   ],
@@ -875,7 +898,7 @@
   ],
   "rung": "C",
   "note": "",
-  "picked": "2026-12-11 15:51",
+  "picked": "2026-12-11 15:54",
   "how": "positive = the head toward the viewer in the east and west views; south and north are not turned"
  }
 }
