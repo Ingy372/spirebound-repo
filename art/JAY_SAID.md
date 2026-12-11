@@ -25,6 +25,11 @@ For anything Jay judges by eye (an outfit, an addon, a mount, a boss, a shop loo
 
 - **The lift is right, the turn is not yet (2026-12-11, on the base built from the render):** "i think the lift on the camera is right but it needs to shift a little now. you can see 3 legs in the tibian horse and only 2 on ours." The 55 degree tilt of rung C stays. The camera (or the horse) turns a little about the upright axis until a third leg shows, as in Tibia's horse. A camera has two numbers, lift and turn: both are picked by Jay from renders before anything is drawn.
 - **The turn is picked: T (2026-12-11, from the turn ladder):** "T is actually the closest from what i can see." T is the 55 degree lift, turned 10 degrees toward the viewer, with the far front foot half a stride forward and the far hind foot half a stride back (three legs show). He chose the half step over the full step the lead recommended (V): a quieter stance reads closer to Tibia's horse. The east base is rebuilt from this render before any hand finish.
+- **The angle is right; the drawing on it is not yet (2026-12-11, on the east frame at lift C, turn T):** "i believe the angle is about right." The camera is settled: lift C, turn T. Do not reopen it.
+- "the eyes are to low." The eye sits high on the head, as on Tibia's horse; check its height against 435 before sending.
+- "the left front leg looks weird. it almost looks like its beside the horse instead of under it." The far foreleg must come out from under the chest (its top hidden by the body, its foot below the belly line), never start at the side of the chest or float in front of it.
+- "the proportions of all the limbs look a little fat." Legs are slim against the body, as on 435; a stocky pony is stocky in the barrel, not in the legs.
+- "there are a few pixels sticking out causing it look a little sloppy. really its just 3 that i can see. the front right leg, the back right leg, and the snout/mouth." No lone pixel or one-pixel bump breaks an outline; go round the whole outline at 12x before sending (the near fore, the near hind and the muzzle were the ones he saw).
 
 ## Depth and finish
 

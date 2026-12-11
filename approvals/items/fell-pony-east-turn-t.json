@@ -3,7 +3,7 @@
   "title": "Fell Pony: east standing frame at the angle you picked (lift C, turn T)",
   "kind": "art",
   "date": "2026-12-11",
-  "status": "open",
+  "status": "answered",
   "ask": "Does the angle and the build now match Tibia's horse closely enough to go on to the other views and the walk? Circle anything that looks off.",
   "recommend": "Yes to the angle and build. The noseband and the tack are a first set and can still change.",
   "old": [],
@@ -11,5 +11,9 @@
   "pictures": [
     ".local/review/hl10/c/fell_pony_c_sheet.png",
     ".local/review/hl10/c/fell_pony_c_12x.png"
-  ]
+  ],
+  "answer": {
+    "words": "the eyes are to low. the left front leg looks weird. it almost looks like its beside the horse instead of under it. the proportions of all the limbs look a little fat. there are a few pixels sticking out causing it look a little sloppy. really its just 3 that i can see. the front right leg, the back right leg, and the snout/mouth. i believe the angle is about right.",
+    "date": "2026-12-11"
+  }
 }
