@@ -1,0 +1,15 @@
+{
+  "id": "fell-pony-east-turn-t",
+  "title": "Fell Pony: east standing frame at the angle you picked (lift C, turn T)",
+  "kind": "art",
+  "date": "2026-12-11",
+  "status": "open",
+  "ask": "Does the angle and the build now match Tibia's horse closely enough to go on to the other views and the walk? Circle anything that looks off.",
+  "recommend": "Yes to the angle and build. The noseband and the tack are a first set and can still change.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/hl10/c/fell_pony_c_sheet.png",
+    ".local/review/hl10/c/fell_pony_c_12x.png"
+  ]
+}
