@@ -60,12 +60,12 @@ Gold prices in hours of each floor's income after supplies; Floor 1's small, med
 | 10 | 41,073 | 160,000 | 330,000 | 660,000 | 3,300,000 (250,000) | 6,150,000 (410,000) | 12,900 / 38,600 / 154,400 / 411,800 / 772,200 | 411,800 |
 
 ## The sword-skill fold (SK1)
-Sword skills are shelved (Jay, 2026-12-11). The share of each class's damage they dealt, measured with the testers on three Floor 1 grounds before they went (`docs/playtests/measure/before.md`), is folded into its weapon hits and attack spells against monsters. It costs no mana. The share rose with the ground, so the fold follows the level: the first ground's number up to its level, a straight line between the measured levels, the last number from there on (nothing above was measured).
+Sword skills are shelved (Jay, 2026-12-11). The share of each class's damage they dealt, measured with the testers on three Floor 1 grounds before they went (`docs/playtests/measure/before.md`), is folded into its weapon hits and attack spells against monsters. It costs no mana. The share rose with the ground, so the fold follows the level: the first ground's number up to its level, a straight line between the measured levels, the last number from there on (nothing above was measured). Attack spells give the Vanguard 25%, the Ranger 25% of their mana back (after the first re-measurement: with the free sword skills gone these two cast more spells).
 
 | Class | Share from sword skills at level 10 | Hits and spells now | Share from sword skills at level 15 | Hits and spells now | Share from sword skills at level 22 | Hits and spells now |
 |---|---|---|---|---|---|---|
 | Vanguard | 28% | x1.40 | 41% | x1.69 | 65% | x2.82 |
-| Ranger | 32% | x1.47 | 34% | x1.50 | 44% | x1.80 |
+| Ranger | 32% | x1.59 | 34% | x1.63 | 44% | x2.00 |
 | Arcanist | 0% | x1.00 | 0% | x1.00 | 0% | x1.00 |
 | Mystic | 0% | x1.00 | 0% | x1.00 | 0% | x1.00 |
 

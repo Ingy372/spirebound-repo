@@ -18,6 +18,12 @@ function SpireFold.mult(vocBase, level, data)
 	return m
 end
 
+-- Pure: the mana an attack spell gives back to this class (a Vanguard or Ranger casts more spells now that the free
+-- sword skills no longer fill the gaps: measured, docs/playtests/measure/before_vs_after_first.md)
+function SpireFold.manaBack(mana, vocBase, data)
+	return math.floor((mana or 0) * ((data or SpireFoldMana or {})[vocBase] or 0))
+end
+
 -- Pure: a hit of this size, folded
 function SpireFold.apply(amount, vocBase, level, data)
 	return math.floor(amount * SpireFold.mult(vocBase, level, data) + 0.5)

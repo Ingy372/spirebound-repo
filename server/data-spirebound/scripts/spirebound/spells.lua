@@ -1603,7 +1603,17 @@ for i, row in ipairs(SpireSpells.list) do
 			return false
 		end
 		if not SpireSpells.TRACE[player:getId()] then
-			return cast(player, var)
+			local ok = cast(player, var)
+			local back = ok and isAttack and SpireFold and SpireFold.manaBack(row.mana, player:getVocation():getBaseId()) or 0
+			if back > 0 then -- SK1: a moment later, after the engine has taken the spell's mana
+				addEvent(function(pid)
+					local p = Player(pid)
+					if p then
+						p:addMana(back)
+					end
+				end, 50, player:getId())
+			end
+			return ok
 		end
 		return traceCast(row, player, var, cast)
 	end

@@ -1,0 +1,640 @@
+{
+ "label": "after",
+ "commit": "17fb65e7",
+ "at": "2026-12-11 23:33",
+ "minutes": 15.0,
+ "cells": [
+  {
+   "cls": "Vanguard",
+   "ground": "starter_south",
+   "title": "Sproutling Glade",
+   "level": 10,
+   "error": null,
+   "town_reason": "carrying too much",
+   "seconds": 977,
+   "experience": 16974,
+   "end_level": 13,
+   "kit": "attack [Heavy Strike, Shield Bash] heal [Second Wind] ally [] buff [] food []",
+   "died": 0,
+   "kills": 211,
+   "potions": 0,
+   "manaPots": 10,
+   "died_h": 0.0,
+   "kills_h": 777.7,
+   "potions_h": 0.0,
+   "manaPots_h": 36.9,
+   "xp_h": 62560,
+   "mana_left": 10,
+   "spells": {
+    "hearthbreaker": [
+     "attack_target",
+     12
+    ],
+    "second wind": [
+     "heal",
+     14
+    ],
+    "shield bash": [
+     "attack_target",
+     9
+    ],
+    "heavy strike": [
+     "attack_target",
+     56
+    ]
+   },
+   "damage_h": {
+    "weapon": 22320,
+    "spell": 7742,
+    "skill": 0,
+    "all": 30062
+   }
+  },
+  {
+   "cls": "Arcanist",
+   "ground": "bandit_road",
+   "title": "The Bandit Road",
+   "level": 22,
+   "error": null,
+   "town_reason": "carrying too much",
+   "seconds": 948,
+   "experience": 11773,
+   "end_level": 22,
+   "kit": "attack [Ember Crown, Arc Cascade, Ember Strike, Volt Strike, Forked Arc, Fireburst Wave, Ember Barrage, Sundering Bolt, Hex Spread, Cinderfall] heal [Mending Spark] ally [] buff [] food [Hearth Ration]",
+   "died": 3,
+   "kills": 25,
+   "potions": 0,
+   "manaPots": 69,
+   "died_h": 11.4,
+   "kills_h": 95.0,
+   "potions_h": 0.0,
+   "manaPots_h": 262.1,
+   "xp_h": 44723,
+   "mana_left": 0,
+   "spells": {
+    "ember crown": [
+     "attack_area",
+     4
+    ],
+    "mana ward": [
+     "manashield",
+     5
+    ],
+    "forked arc": [
+     "attack_target",
+     30
+    ],
+    "fireburst wave": [
+     "attack_area",
+     32
+    ],
+    "ember barrage": [
+     "attack_target",
+     45
+    ],
+    "hex spread": [
+     "attack_area",
+     12
+    ],
+    "arc cascade": [
+     "attack_target",
+     22
+    ],
+    "ember strike": [
+     "attack_target",
+     23
+    ],
+    "sundering bolt": [
+     "attack_target",
+     2
+    ],
+    "cinderfall": [
+     "attack_area",
+     7
+    ],
+    "mending spark": [
+     "heal",
+     11
+    ]
+   },
+   "damage_h": {
+    "weapon": 1030,
+    "spell": 34047,
+    "skill": 0,
+    "all": 35077
+   }
+  },
+  {
+   "cls": "Ranger",
+   "ground": "wolf_copse",
+   "title": "Wolf Copse",
+   "level": 15,
+   "error": null,
+   "town_reason": "carrying too much",
+   "seconds": 1109,
+   "experience": 40140,
+   "end_level": 18,
+   "kit": "attack [Piercing Shot, Double Nock, Scatter Shot, Recoil Shot, Farshot] heal [Field Dressing] ally [Field Dressing] buff [] food [Hearth Ration]",
+   "died": 0,
+   "kills": 168,
+   "potions": 2,
+   "manaPots": 39,
+   "died_h": 0.0,
+   "kills_h": 545.5,
+   "potions_h": 6.5,
+   "manaPots_h": 126.6,
+   "xp_h": 130332,
+   "mana_left": 1,
+   "spells": {
+    "recoil shot": [
+     "attack_target",
+     2
+    ],
+    "piercing shot": [
+     "attack_target",
+     17
+    ],
+    "field dressing": [
+     "heal_target",
+     71
+    ],
+    "farshot": [
+     "attack_target",
+     2
+    ],
+    "double nock": [
+     "attack_target",
+     30
+    ],
+    "scatter shot": [
+     "attack_area",
+     20
+    ],
+    "truesight arrow": [
+     "attack_target",
+     7
+    ]
+   },
+   "damage_h": {
+    "weapon": 38715,
+    "spell": 16968,
+    "skill": 0,
+    "all": 55683
+   }
+  },
+  {
+   "cls": "Ranger",
+   "ground": "bandit_road",
+   "title": "The Bandit Road",
+   "level": 22,
+   "error": null,
+   "town_reason": "carrying too much",
+   "seconds": 916,
+   "experience": 18303,
+   "end_level": 22,
+   "kit": "attack [Piercing Shot, Recoil Shot, Snare, Ambush Shot, Last Light, Farshot, Truesight Arrow, Scatter Shot, Double Nock] heal [Field Dressing] ally [Field Dressing] buff [] food [Hearth Ration]",
+   "died": 2,
+   "kills": 61,
+   "potions": 9,
+   "manaPots": 39,
+   "died_h": 7.9,
+   "kills_h": 239.6,
+   "potions_h": 35.4,
+   "manaPots_h": 153.2,
+   "xp_h": 71898,
+   "mana_left": 0,
+   "spells": {
+    "scatter shot": [
+     "attack_area",
+     13
+    ],
+    "farshot": [
+     "attack_target",
+     2
+    ],
+    "ambush shot": [
+     "attack_target",
+     5
+    ],
+    "truesight arrow": [
+     "attack_target",
+     4
+    ],
+    "piercing shot": [
+     "attack_target",
+     6
+    ],
+    "field dressing": [
+     "heal_target",
+     83
+    ],
+    "snare": [
+     "attack_target",
+     13
+    ],
+    "double nock": [
+     "attack_target",
+     4
+    ],
+    "recoil shot": [
+     "attack_target",
+     10
+    ]
+   },
+   "damage_h": {
+    "weapon": 40655,
+    "spell": 10568,
+    "skill": 0,
+    "all": 51223
+   }
+  },
+  {
+   "cls": "Mystic",
+   "ground": "starter_south",
+   "title": "Sproutling Glade",
+   "level": 10,
+   "error": null,
+   "town_reason": "carrying too much",
+   "seconds": 957,
+   "experience": 11544,
+   "end_level": 12,
+   "kit": "attack [Frost Strike, Sapdrain] heal [Dewfall, Verdant Surge] ally [Verdant Surge] buff [] food [Hearth Ration]",
+   "died": 0,
+   "kills": 144,
+   "potions": 0,
+   "manaPots": 26,
+   "died_h": 0.0,
+   "kills_h": 541.9,
+   "potions_h": 0.0,
+   "manaPots_h": 97.8,
+   "xp_h": 43441,
+   "mana_left": 94,
+   "spells": {
+    "frost strike": [
+     "attack_target",
+     111
+    ],
+    "dewfall": [
+     "heal",
+     12
+    ],
+    "sapdrain": [
+     "attack_target",
+     36
+    ]
+   },
+   "damage_h": {
+    "weapon": 6906,
+    "spell": 14098,
+    "skill": 0,
+    "all": 21004
+   }
+  },
+  {
+   "cls": "Vanguard",
+   "ground": "wolf_copse",
+   "title": "Wolf Copse",
+   "level": 15,
+   "error": null,
+   "town_reason": "carrying too much",
+   "seconds": 1035,
+   "experience": 37038,
+   "end_level": 18,
+   "kit": "attack [Heavy Strike, Shield Bash, Rending Blow] heal [Second Wind] ally [] buff [] food [Hearth Ration]",
+   "died": 0,
+   "kills": 151,
+   "potions": 0,
+   "manaPots": 18,
+   "died_h": 0.0,
+   "kills_h": 525.5,
+   "potions_h": 0.0,
+   "manaPots_h": 62.6,
+   "xp_h": 128890,
+   "mana_left": 2,
+   "spells": {
+    "hearthbreaker": [
+     "attack_target",
+     7
+    ],
+    "shield bash": [
+     "attack_target",
+     20
+    ],
+    "rending blow": [
+     "attack_target",
+     19
+    ],
+    "heavy strike": [
+     "attack_target",
+     30
+    ],
+    "second wind": [
+     "heal",
+     33
+    ]
+   },
+   "damage_h": {
+    "weapon": 40713,
+    "spell": 12825,
+    "skill": 0,
+    "all": 53538
+   }
+  },
+  {
+   "cls": "Vanguard",
+   "ground": "bandit_road",
+   "title": "The Bandit Road",
+   "level": 22,
+   "error": null,
+   "town_reason": "carrying too much",
+   "seconds": 929,
+   "experience": 23775,
+   "end_level": 23,
+   "kit": "attack [Shield Bash, Rending Blow, Iron Reach, Heavy Strike] heal [Second Wind] ally [] buff [Rally Cry] food [Hearth Ration]",
+   "died": 0,
+   "kills": 80,
+   "potions": 12,
+   "manaPots": 20,
+   "died_h": 0.0,
+   "kills_h": 309.9,
+   "potions_h": 46.5,
+   "manaPots_h": 77.5,
+   "xp_h": 92099,
+   "mana_left": 0,
+   "spells": {
+    "second wind": [
+     "heal",
+     30
+    ],
+    "shield bash": [
+     "attack_target",
+     11
+    ],
+    "hearthbreaker": [
+     "attack_target",
+     4
+    ],
+    "rally cry": [
+     "taunt",
+     12
+    ],
+    "iron reach": [
+     "attack_target",
+     7
+    ],
+    "rending blow": [
+     "attack_target",
+     9
+    ],
+    "heavy strike": [
+     "attack_target",
+     17
+    ]
+   },
+   "damage_h": {
+    "weapon": 42794,
+    "spell": 13514,
+    "skill": 0,
+    "all": 56308
+   }
+  },
+  {
+   "cls": "Mystic",
+   "ground": "wolf_copse",
+   "title": "Wolf Copse",
+   "level": 15,
+   "error": null,
+   "town_reason": "carrying too much",
+   "seconds": 934,
+   "experience": 28176,
+   "end_level": 17,
+   "kit": "attack [Verdant Lash, Bramble Maw, Frost Strike, Thorn Strike, Sapdrain] heal [Dewfall, Mend Other, Verdant Surge] ally [Mend Other, Verdant Surge] buff [] food [Hearth Ration]",
+   "died": 0,
+   "kills": 115,
+   "potions": 0,
+   "manaPots": 64,
+   "died_h": 0.0,
+   "kills_h": 443.3,
+   "potions_h": 0.0,
+   "manaPots_h": 246.7,
+   "xp_h": 108604,
+   "mana_left": 56,
+   "spells": {
+    "frost strike": [
+     "attack_target",
+     168
+    ],
+    "dewfall": [
+     "heal",
+     66
+    ],
+    "sapdrain": [
+     "attack_target",
+     91
+    ]
+   },
+   "damage_h": {
+    "weapon": 6886,
+    "spell": 38011,
+    "skill": 0,
+    "all": 44897
+   }
+  },
+  {
+   "cls": "Arcanist",
+   "ground": "starter_south",
+   "title": "Sproutling Glade",
+   "level": 10,
+   "error": null,
+   "town_reason": "carrying too much",
+   "seconds": 1012,
+   "experience": 15720,
+   "end_level": 13,
+   "kit": "attack [Ember Strike, Volt Strike] heal [Mending Spark] ally [] buff [] food []",
+   "died": 0,
+   "kills": 192,
+   "potions": 0,
+   "manaPots": 36,
+   "died_h": 0.0,
+   "kills_h": 683.1,
+   "potions_h": 0.0,
+   "manaPots_h": 128.1,
+   "xp_h": 55926,
+   "mana_left": 84,
+   "spells": {
+    "ember strike": [
+     "attack_target",
+     206
+    ],
+    "mending spark": [
+     "heal",
+     15
+    ],
+    "ember crown": [
+     "attack_area",
+     8
+    ]
+   },
+   "damage_h": {
+    "weapon": 5051,
+    "spell": 21746,
+    "skill": 0,
+    "all": 26797
+   }
+  },
+  {
+   "cls": "Ranger",
+   "ground": "starter_south",
+   "title": "Sproutling Glade",
+   "level": 10,
+   "error": null,
+   "town_reason": "carrying too much",
+   "seconds": 1006,
+   "experience": 12528,
+   "end_level": 12,
+   "kit": "attack [Farshot, Piercing Shot, Double Nock] heal [Field Dressing] ally [Field Dressing] buff [] food []",
+   "died": 0,
+   "kills": 164,
+   "potions": 0,
+   "manaPots": 1,
+   "died_h": 0.0,
+   "kills_h": 587.1,
+   "potions_h": 0.0,
+   "manaPots_h": 3.6,
+   "xp_h": 44848,
+   "mana_left": 39,
+   "spells": {
+    "piercing shot": [
+     "attack_target",
+     17
+    ],
+    "field dressing": [
+     "heal_target",
+     11
+    ],
+    "double nock": [
+     "attack_target",
+     2
+    ],
+    "truesight arrow": [
+     "attack_target",
+     4
+    ]
+   },
+   "damage_h": {
+    "weapon": 19436,
+    "spell": 1751,
+    "skill": 0,
+    "all": 21187
+   }
+  },
+  {
+   "cls": "Mystic",
+   "ground": "bandit_road",
+   "title": "The Bandit Road",
+   "level": 22,
+   "error": null,
+   "town_reason": "carrying too much",
+   "seconds": 936,
+   "experience": 16290,
+   "end_level": 22,
+   "kit": "attack [Verdant Lash, Worldvine Grasp, Frost Strike, Sapdrain, Thorn Strike, Hailshards, Frost Wave, Hoarfrost Prison, Bramble Maw] heal [Dewfall, Mend Other, Verdant Surge] ally [Verdant Surge, Sanctuary Bloom, Mend Other] buff [] food [Hearth Ration]",
+   "died": 1,
+   "kills": 67,
+   "potions": 0,
+   "manaPots": 89,
+   "died_h": 3.8,
+   "kills_h": 257.6,
+   "potions_h": 0.0,
+   "manaPots_h": 342.2,
+   "xp_h": 62636,
+   "mana_left": 21,
+   "spells": {
+    "frost strike": [
+     "attack_target",
+     43
+    ],
+    "dewfall": [
+     "heal",
+     90
+    ],
+    "sapdrain": [
+     "attack_target",
+     65
+    ],
+    "hailshards": [
+     "attack_target",
+     75
+    ],
+    "frost wave": [
+     "attack_area",
+     46
+    ]
+   },
+   "damage_h": {
+    "weapon": 2164,
+    "spell": 41851,
+    "skill": 0,
+    "all": 44015
+   }
+  },
+  {
+   "cls": "Arcanist",
+   "ground": "wolf_copse",
+   "title": "Wolf Copse",
+   "level": 15,
+   "error": null,
+   "town_reason": "carrying too much",
+   "seconds": 996,
+   "experience": 25656,
+   "end_level": 17,
+   "kit": "attack [Arc Cascade, Forked Arc, Ember Strike, Hex Spread, Volt Strike, Cinderfall] heal [Mending Spark] ally [] buff [] food [Hearth Ration]",
+   "died": 0,
+   "kills": 104,
+   "potions": 0,
+   "manaPots": 76,
+   "died_h": 0.0,
+   "kills_h": 376.0,
+   "potions_h": 0.0,
+   "manaPots_h": 274.8,
+   "xp_h": 92757,
+   "mana_left": 44,
+   "spells": {
+    "mana ward": [
+     "manashield",
+     6
+    ],
+    "hex spread": [
+     "attack_area",
+     3
+    ],
+    "forked arc": [
+     "attack_target",
+     43
+    ],
+    "arc cascade": [
+     "attack_target",
+     19
+    ],
+    "ember crown": [
+     "attack_area",
+     7
+    ],
+    "ember strike": [
+     "attack_target",
+     151
+    ],
+    "cinderfall": [
+     "attack_area",
+     2
+    ]
+   },
+   "damage_h": {
+    "weapon": 4418,
+    "spell": 34316,
+    "skill": 0,
+    "all": 38734
+   }
+  }
+ ]
+}

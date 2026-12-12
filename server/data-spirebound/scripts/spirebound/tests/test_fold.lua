@@ -31,3 +31,15 @@ SpireTest.add("fold: the generated numbers cover the four classes and never weak
 		end
 	end
 end)
+
+SpireTest.add("fold: attack spells give Vanguards and Rangers a share of their mana back, casters none", function()
+	local data = { [3] = 0.25 }
+	SpireTest.eq(SpireFold.manaBack(40, 3, data), 10, "a quarter of 40")
+	SpireTest.eq(SpireFold.manaBack(40, 1, data), 0, "a class with no number gets nothing")
+	SpireTest.eq(SpireFold.manaBack(nil, 3, data), 0, "a spell without mana gives nothing")
+	SpireTest.eq(SpireFold.manaBack(40, 1), 0, "the Arcanist's spells cost what they did")
+	SpireTest.eq(SpireFold.manaBack(40, 2), 0, "the Mystic's spells cost what they did")
+	if SpireFold.manaBack(40, 3) <= 0 or SpireFold.manaBack(40, 4) <= 0 or SpireFold.manaBack(40, 4) > 20 then
+		error("the Vanguard and the Ranger get some mana back, never more than half")
+	end
+end)

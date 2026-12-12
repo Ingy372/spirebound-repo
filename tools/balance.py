@@ -544,7 +544,12 @@ def write(rows, problems, tasks):
 # follows the level: the first ground's share up to its level, a straight line between the measured levels, and the
 # last ground's share from its level on. Above level 22 nothing was measured: the last number is held, not guessed up.
 FOLD_CLASSES = {"Arcanist": 1, "Mystic": 2, "Ranger": 3, "Vanguard": 4}        # base vocation ids
-FOLD_TUNE = {"Vanguard": 1.0, "Ranger": 1.0, "Arcanist": 1.0, "Mystic": 1.0}   # one correction from the after-measurement, if needed
+# The one correction from the first after-measurement (docs/playtests/measure/before_vs_after_first.md): the Ranger
+# dealt 12% less damage and killed 9% slower, so what the fold adds for it is a quarter larger; and Vanguards and
+# Rangers drank about a quarter more mana potions (48 to 59 and 74 to 94 an hour: with the free sword skills gone they
+# cast spells in the gaps), so their attack spells give a quarter of their mana back.
+FOLD_TUNE = {"Vanguard": 1.0, "Ranger": 1.25, "Arcanist": 1.0, "Mystic": 1.0}
+FOLD_MANA_BACK = {"Vanguard": 0.25, "Ranger": 0.25}
 FOLD_MAX = 3.0                 # the Vanguard's skills dealt about two thirds of its damage on the Bandit Road (x2.9); more than x3 is a mistake
 FOLD_KILLS_WITHIN = 0.10       # the after-measurement: each class's kills an hour within 10% of before
 FOLD_MANA_MORE = (0.15, 6)     # ... and no class drinking clearly more mana: at most +15% or +6 potions an hour
@@ -593,6 +598,9 @@ def fold_lua(table):
     for cls, voc in sorted(FOLD_CLASSES.items(), key=lambda kv: kv[1]):
         if cls in table:
             L.append(f"\t[{voc}] = {{ " + ", ".join(f"{{ {lv}, {m:.3f} }}" for lv, m in table[cls]) + f" }}, -- {cls}")
+    L += ["}", "-- [base vocation id] = the share of an attack spell's mana that comes back to the caster", "SpireFoldMana = {"]
+    for cls, share in sorted(FOLD_MANA_BACK.items(), key=lambda kv: FOLD_CLASSES[kv[0]]):
+        L.append(f"\t[{FOLD_CLASSES[cls]}] = {share:.2f}, -- {cls}")
     return "\n".join(L + ["}"]) + "\n"
 
 
@@ -630,7 +638,7 @@ def fold_problems(shares=None, tune=None, after=None, written=None):
     if text != fold_lua(table):
         problems.append("sword-skill fold: lib/spirebound/fold_data.lua is not what tools/balance.py writes (rerun it, commit both)")
     f, g = FOLD_MEASURE / "before.json", FOLD_MEASURE / "after.json"
-    if after is None and f.exists() and g.exists():
+    if after is None and written is None and f.exists() and g.exists():     # (the self-test brings its own runs)
         after = (json.loads(f.read_text(encoding="utf-8")), json.loads(g.read_text(encoding="utf-8")))
     if after:
         for cls, kb, ka, mb, ma in fold_compare(*after):
@@ -650,7 +658,9 @@ def fold_markdown():
          "three Floor 1 grounds before they went (`docs/playtests/measure/before.md`), is folded into its weapon hits and "
          "attack spells against monsters. It costs no mana. The share rose with the ground, so the fold follows the level: "
          "the first ground's number up to its level, a straight line between the measured levels, the last number from there on "
-         "(nothing above was measured).", "",
+         "(nothing above was measured). "
+         + "Attack spells give " + ", ".join(f"the {c} {s:.0%}" for c, s in FOLD_MANA_BACK.items()) + " of their mana back "
+         "(after the first re-measurement: with the free sword skills gone these two cast more spells).", "",
          "| Class | " + " | ".join(f"Share from sword skills at level {lv} | Hits and spells now" for lv in lvs) + " |",
          "|---|" + "---|---|" * len(lvs)]
     for cls in CLASSES:
