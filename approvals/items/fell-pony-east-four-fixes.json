@@ -1,0 +1,15 @@
+{
+  "id": "fell-pony-east-four-fixes",
+  "title": "Fell Pony: east frame with your four fixes (eye, left front leg, slimmer legs, stray pixels)",
+  "kind": "art",
+  "date": "2026-12-11",
+  "status": "open",
+  "ask": "Is this east frame good enough to go on to the other three directions and the walk?",
+  "recommend": "Yes. The left front leg is short because the body hides its top at this angle; say if it still reads wrong.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/hl10/c/fell_pony_c_sheet.png",
+    ".local/review/hl10/c/fell_pony_c_12x.png"
+  ]
+}

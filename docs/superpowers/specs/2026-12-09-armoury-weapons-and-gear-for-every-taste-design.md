@@ -1,6 +1,6 @@
 # The Armoury: weapons and gear for every taste (design draft, 2026-12-09)
 
-Status: **draft for Jay.** Nothing here is built. Lines marked **(Claude's call)** are mine and Jay can veto them.
+Status: **approved by Jay, 2026-12-11: "lets go with B. 1. yes. they can be stronger 2. yes"** (approach B; rare found weapons may beat the quest weapon; two-handed weapons for Vanguards). Nothing here is built yet (roadmap AR1 to AR5). Lines marked **(Claude's call)** are mine and Jay can veto them.
 
 Jay, 2026-12-09, on seeing the list of weapons in the game: "nooo thats not enough. thats kinda sad. there should be weapon options that cater to everything tibia natively offers. for vanguards they should have a few swords, axes, or clubs to choose from as well as the quest weapon. otherwise there is little economy outside of npc trade. armor should be the same way. examine how other servers and tibia deal with weapon progression and then mix it with our weapon system that we have in place. we also need to plan the gear players can get."
 

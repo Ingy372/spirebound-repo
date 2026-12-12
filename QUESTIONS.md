@@ -8,6 +8,12 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q156. Sword skills come out: remove all of them, or keep a few favourites as ordinary spells? (2026-12-11)
+You said: "the more i evaluate the sword skills the more i think we should remove them. theres no purpose. players already have spells and are use to playing tibia the traditional way." I am treating that as decided. Design: `docs/superpowers/specs/2026-12-11-remove-sword-skills-design.md`. Today most of a Vanguard's and a Ranger's damage comes from sword skills, so their lost damage is folded into the ordinary weapon hit and the class's spells: every class should kill as fast as it does now.
+- **My recommendation:** remove every sword skill, the bar and the combo rule; add no new spells (each class already has about 30). The Twin Fang trial keeps its off-hand strike and asks for 1,000 sword kills instead of 1,000 combos.
+- **Other way:** keep five or six favourites as ordinary spells learned by level.
+- **Assumed until you answer:** all of them go, built after the 2026-12-11 playtest.
+
 ### Q155. The Arcanist's mana shield costs more than it can pay for; the Mystic has none (2026-12-09, caster testers)
 You said casters play with mana shields. Checked: only the Arcanist has one (Mana Ward, from level 14); the Mystic has none at any level. With the testers playing your way at level 20, the Mystic (healing with spells, drinking mana) cleared Floor 1's grounds with 0 to 1 deaths and two to three times the experience. The Arcanist holding Mana Ward emptied 70 mana potions every run (about 210 to 290 an hour, 12 to 16 thousand gold against 3 to 6 thousand earned) and then died.
 - **My recommendation:** make Mana Ward cheaper to hold (each point of damage costs less mana) and give the Mystic a mana shield of its own at level 14, then measure again over a night. Decide Q154 (cheaper mana potions) after that, since this may settle most of it.
