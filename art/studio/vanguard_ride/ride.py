@@ -30,12 +30,44 @@ MOUNT = "fell_pony_c"
 # Where the figure goes, per direction: how far the riding render is moved on the rider's own canvas so the seat lands
 # on the saddle cloth of the Fell Pony (the client draws the rider's canvas 8 px up-left of the mount's).
 SEAT = {"E": (-5, 2), "W": (10, 0)}
-# Pixels taken out (the far leg and what hung from it), as boxes (x0, y0, x1, y1) on the riding render, inclusive.
-ERASE = {"E": [], "W": []}
-# Hand pixels put in afterwards on the riding render: {row: (first column, letters)}; letters from PAL, "." leaves alone,
-# "_" clears.
-PAINT = {"E": {}, "W": {}}
-PAL = {"K": (24, 16, 16), "k": (40, 32, 36)}
+# ---- the hand work on the riding render (the lead, 2026-12-11: "the near leg must read as a leg ... a thigh along the
+# saddle, a clear knee, a short lower leg ending in a boot in a darker tone"; "too much white steel"; "the cape must
+# end at the rump"). All in the riding render's own canvas coordinates, before SEAT moves it.
+# Pixels taken out, as boxes (x0, y0, x1, y1), inclusive: the rendered legs (lumps of plate) and the far leg.
+ERASE = {"E": [(41, 36, 63, 63), (35, 43, 63, 63)], "W": [(0, 46, 63, 63)]}
+# The cape facing west ends at the rump: nothing right of this line (x allowed up to CAPE[0] + (y - CAPE[1]) * CAPE[2],
+# and never past CAPE[3]).
+CAPE = {"W": (34, 26, 0.8, 40)}
+# Plate toned down, as (box, steps down the steel ramp): the folded parts take mid and dark tones, the highlights stay
+# on the near shoulder and the hair.
+STEEL = [(24, 28, 42), (46, 51, 68), (70, 80, 100), (111, 122, 145), (140, 151, 173), (172, 181, 199), (206, 212, 222),
+         (236, 242, 250)]
+TONE = {"E": [((36, 23, 47, 36), 3), ((25, 35, 33, 42), 1)], "W": [((24, 34, 31, 41), 1), ((26, 18, 32, 24), 2)]}
+# The near leg, drawn by hand: {row: (first column, letters)}; letters from PAL, "." leaves alone, "_" clears.
+PAINT = {
+    "E": {37: (41, "KKKKKKK"),
+          38: (40, "KccbbbbKK"),
+          39: (40, "KcbbbbaSSK"),
+          40: (40, "KbbaaaaSsK"),
+          41: (40, "KKaaaansnK"),
+          42: (41, "KKKKKnsnK"),
+          43: (45, "KnsnK"),
+          44: (45, "KnnmK"),
+          45: (45, "KmnmKK"),
+          46: (44, "KmnnmmmK"),
+          47: (44, "KmmmmmlK"),
+          48: (44, "KKKKKKKK")},
+    "W": {46: (22, "KSSabbbbcK"),
+          47: (22, "KsSaaaabbK"),
+          48: (22, "KnsnaaaKK"),
+          49: (22, "KmnnKKKK"),
+          50: (20, "KKKmnmK"),
+          51: (19, "KmmmnnmK"),
+          52: (19, "KlmmmmmK"),
+          53: (19, "KKKKKKKK")},
+}
+PAL = {"K": (30, 20, 17), "d": (16, 18, 28), "l": (24, 28, 42), "m": (46, 51, 68), "n": (70, 80, 100), "s": (111, 122, 145),
+       "S": (172, 181, 199), "z": (10, 16, 54), "a": (14, 22, 70), "b": (20, 35, 99), "c": (25, 47, 127)}
 # How the rider follows the mount's back through the walk (pixels, per walk frame 1..8), read from the mount's frames.
 BOB = {}
 
@@ -51,6 +83,11 @@ def pushed(a):
     return out
 
 
+def _steel(px):
+    r, g, b_ = (int(v) for v in px[:3])
+    return max(r, g, b_) - min(r, g, b_) < 40 and b_ >= r and 0.299 * r + 0.587 * g + 0.114 * b_ > 60
+
+
 def seated(d):
     r = load(OUT / "vanguard_ride" / "frames" / f"{d}_0.png")
     base = pushed(load(OUT / "vanguard" / "bench_base" / f"{d}_0.png"))
@@ -58,9 +95,27 @@ def seated(d):
     same = (r == base).all(-1)
     touched = (appr != base).any(-1)
     c = r.copy()
-    c[same & touched] = appr[same & touched]        # the approved hand work, wherever the pose left the figure alone
+    put = touched & (same | ((r[..., 3] > 0) & (appr[..., 3] > 0)))   # the approved hand work (all of it is on the head)
+    c[put] = appr[put]
+    for (x0, y0, x1, y1), steps in TONE.get(d, []):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                if c[y, x, 3] and _steel(c[y, x]):
+                    i = min(range(len(STEEL)), key=lambda j: sum((int(a_) - int(b_)) ** 2 for a_, b_ in zip(STEEL[j], c[y, x][:3])))
+                    c[y, x, :3] = STEEL[max(i - steps, 1)]
+    gone = np.zeros((64, 64), bool)
     for x0, y0, x1, y1 in ERASE[d]:
-        c[y0:y1 + 1, x0:x1 + 1] = 0
+        gone[y0:y1 + 1, x0:x1 + 1] = True
+    if d in CAPE:
+        cx, cy, k, cap = CAPE[d]
+        for y in range(64):
+            lim = int(min(cap, cx + (y - cy) * k)) if y >= cy else cx
+            gone[y, lim + 1:] |= c[y, lim + 1:, 3] > 0
+    gone &= c[..., 3] > 0
+    c[gone] = 0
+    for y, x in zip(*np.nonzero(c[..., 3] > 0)):           # the cut edge gets the outline back
+        if any(0 <= yy < 64 and 0 <= xx < 64 and gone[yy, xx] for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1))):
+            c[y, x] = (*PAL["K"], 255)
     for y, (x0, row) in PAINT[d].items():
         for i, ch in enumerate(row):
             if ch == "_":
