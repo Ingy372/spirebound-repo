@@ -1,0 +1,24 @@
+{
+ "name": "fell_pony_c_bare",
+ "studio": "fell_pony_c",
+ "walk_frames": 8,
+ "order": [
+  "N",
+  "E",
+  "S",
+  "W"
+ ],
+ "diagonal_views": true,
+ "shift": [
+  0,
+  0
+ ],
+ "auto_place": [
+  1,
+  1
+ ],
+ "parts": [
+  "none"
+ ],
+ "palette": "fell_pony_c"
+}

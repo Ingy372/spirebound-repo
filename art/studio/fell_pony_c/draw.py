@@ -1,0 +1,301 @@
+#!/usr/bin/env python3
+"""Every frame of the Fell Pony: standing and eight walk frames, east and west, each built from the inside of its
+own camera render (renders/<view>_<frame>.png, baked by walk_render.py); south and north by the diagonal rule.
+
+    python art/studio/fell_pony_c/draw.py            writes frames/<view>_<n>.png (with tack), frames_bare/ (without),
+                                                     tack/<view>_<n>.png (the tack alone, its own layer)
+    python art/studio/fell_pony_c/draw.py --export   also art/output/fell_pony_c and art/output/fell_pony_c_bare
+
+How a frame is made (the east standing frame Jay approved, draw_E.py, is the pattern and stays exactly as it is):
+1. The base is that frame's render: its part boundaries, its light turned into the coat's tone steps. West is its own
+   render of the same body through the same camera (the head still comes toward the viewer, the lamp still stands
+   upper left, the other pair of legs is the near pair): never east mirrored.
+2. The hand work of the approved frame rides on the parts it was drawn on. The head's (lid and eye, the nose patch,
+   the ears, the forelock, the noseband) follows the head; the mane follows the neck; the saddle cloth, girth and
+   breast strap follow the barrel; the tail hair follows the tail. In the walk each lands where its part is in that
+   frame's render, so the head nods and the back rises with the model's walk. In the west view the same drawings are
+   used turned to face west.
+3. Legs change shape every frame, so their finish is made from the render's own parts: the fetlock is the pale
+   feather, the foot is the hoof, a far leg is darker with a dark line where it meets the body or a near leg.
+4. Small movements a render does not give: the mane's lights travel along the crest, the tail hair swings a pixel,
+   the near ear turns a pixel on two frames.
+5. One dark outline; no pixel left sticking out of it and no one-pixel dent (cleaned frame by frame, listed if any
+   is left).
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import draw_E as D      # noqa: E402  the approved east standing frame: palette, ramps, hand grids
+
+PAL, ORDER = D.PAL, D.ORDER
+FRAMES = 8
+HAIR_LAYERS = ("mane", "forelock", "tail")
+RAMP = dict(D.RAMP,
+            feather=[(0.60, "P"), (0.42, "Q"), (0.0, "q")],
+            coat_far=[(0.70, "d"), (0.0, "e")],
+            feather_far=[(0.55, "Q"), (0.0, "q")],
+            hoof_far=[(0.55, "n"), (0.0, "N")])
+MATERIAL = dict(D.MATERIAL, sock_near="feather", leg_far="coat_far", sock_far="feather_far", paw_far="hoof_far")
+HEAD = ("head", "snout", "nose", "ear", "eye", "muzzle", "rim", "jaw", "line", "glint")
+TAIL = ("tail_base", "tail_tip")
+HEAD_ERASE = [(22, 62), (26, 62), (28, 55), (28, 56), (28, 57), (28, 58), (28, 59)]    # draw_E.ERASE's nose and lip
+TAIL_SWING = [0, 0, 1, 1, 0, 0, -1, -1]          # columns the lower tail hair swings, walk frame 1..8 (east; west turned)
+FEATHER_REACH = 2.3                              # pixels of leg above a hoof that are feather
+EAR_TURN = (3, 7)                                # walk frames on which the near ear turns a pixel back
+
+_cache = {}
+
+
+def load(view, f):
+    key = (view, f)
+    if key not in _cache:
+        a = np.asarray(Image.open(HERE / "renders" / f"{view}_{f}.png").convert("RGBA")).astype(int)
+        names = json.loads((HERE / "renders" / "legend.json").read_text())["parts"]
+        on = a[..., 3] > 0
+        _cache[key] = (np.where(on, a[..., 0] // 8, -1), a[..., 1] / 255.0, names)
+    return _cache[key]
+
+
+def group_masks(view, f):
+    part, _, names = load(view, f)
+    idx = lambda ns: [names.index(n) for n in ns if n in names]
+    on = part >= 0
+    legs = np.isin(part, idx(D.LEGS + D.FAR))
+    head, tail, neck = np.isin(part, idx(HEAD)), np.isin(part, idx(TAIL)), np.isin(part, idx(("neck",)))
+    hair = np.isin(part, idx(("mane", "mane_hi")))
+    return {"head": head, "tail": tail, "neck": neck, "body": on & ~legs & ~head & ~tail & ~neck & ~hair}
+
+
+def align(ref, mask, reach=10):
+    """(rows, columns) to move `ref` so it lies best on `mask`."""
+    best, at = -1, (0, 0)
+    ys, xs = np.nonzero(ref)
+    for dy in range(-reach, reach + 1):
+        for dx in range(-reach, reach + 1):
+            yy, xx = ys + dy, xs + dx
+            ok = (yy >= 0) & (yy < 64) & (xx >= 0) & (xx < 64)
+            n = int(mask[yy[ok], xx[ok]].sum()) * 100 - abs(dy) - abs(dx)
+            if n > best:
+                best, at = n, (dy, dx)
+    return at
+
+
+def place(group, view, f):
+    """Where a drawing made on `group` of the approved east frame goes in this frame: (mirror, rows, columns)."""
+    ref = group_masks("E", 0)[group]
+    if view == "W":
+        ref = ref[:, ::-1]
+    dy, dx = align(ref, group_masks(view, f)[group])
+    return view == "W", dy, dx
+
+
+def put(cell, where):
+    mirror, dy, dx = where
+    y, x = cell
+    return y + dy, (63 - x if mirror else x) + dx
+
+
+def base(view, f, legacy):
+    """The render as clean tone steps, split into layers along the render's own part boundaries (draw_E.base, for
+    any frame; `legacy` keeps the approved frame's own materials: its leg finish is hand grids)."""
+    part, light, names = load(view, f)
+    on = part >= 0
+    mat = np.full((64, 64), "", object)
+    lay_of = np.full((64, 64), "", object)
+    xs = np.nonzero(on.any(0))[0]
+    mid = (xs.min() + xs.max()) // 2
+    material = D.MATERIAL if legacy else MATERIAL
+    for y, x in zip(*np.nonzero(on)):
+        nm = names[part[y, x]]
+        mat[y, x] = material.get(nm, "coat")
+        hind = (x < mid) if view == "E" else (x > mid)
+        lay_of[y, x] = ("far_fore" if nm in D.FAR else ("near_hind" if hind else "near_fore") if nm in D.LEGS
+                        else D.LAYER.get(nm, "body"))
+    if not legacy:                                       # the feather: the leg's last pixels above each hoof
+        idx = lambda ns: [names.index(n) for n in ns if n in names]
+        for paw, leg, m_ in (("paw_near", D.LEGS, "feather"), ("paw_far", D.FAR, "feather_far")):
+            hoof = np.argwhere(part == names.index(paw))
+            for y, x in zip(*np.nonzero(np.isin(part, idx(leg)) & (part != names.index(paw)))):
+                if len(hoof) and ((hoof - (y, x)) ** 2).sum(1).min() <= FEATHER_REACH ** 2:
+                    mat[y, x] = m_
+    light = light.copy()
+    for _ in range(2):
+        new = light.copy()
+        for y, x in zip(*np.nonzero(on)):
+            v = [light[yy, xx] for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1), (y, x))
+                 if 0 <= yy < 64 and 0 <= xx < 64 and on[yy, xx] and mat[yy, xx] == mat[y, x]]
+            new[y, x] = sum(v) / len(v)
+        light = new
+    tone = np.full((64, 64), "", object)
+    for y, x in zip(*np.nonzero(on)):
+        tone[y, x] = next(ch for lim, ch in RAMP[mat[y, x]] if light[y, x] >= lim)
+    for _ in range(3):
+        new = tone.copy()
+        for y, x in zip(*np.nonzero(on)):
+            nb = [tone[yy, xx] for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1))
+                  if 0 <= yy < 64 and 0 <= xx < 64 and on[yy, xx] and mat[yy, xx] == mat[y, x]]
+            if len(nb) >= 2 and nb.count(tone[y, x]) == 0:
+                new[y, x] = max(set(nb), key=nb.count)
+        tone = new
+    lay = {nm: np.zeros((64, 64, 4), np.uint8) for nm in ORDER}
+    for y, x in zip(*np.nonzero(on)):
+        lay[lay_of[y, x]][y, x] = (*PAL[tone[y, x]], 255)
+    return lay, light, on, lay_of
+
+
+def cells(rows):
+    return {(y, x0 + i): ch for y, (x0, letters) in rows.items() for i, ch in enumerate(letters) if ch != "."}
+
+
+def compose(lay):
+    out = np.zeros((64, 64, 4), np.uint8)
+    for nm in ORDER:
+        m = lay[nm][..., 3] > 0
+        out[m] = lay[nm][m]
+    return out
+
+
+def clean(lay):
+    """No pixel sticking out, no one-pixel dent: spurs come off, dents are filled, until the outline is quiet."""
+    for _ in range(8):
+        al = compose(lay)[..., 3] > 0
+        spurs, dents = D.rough(al)
+        if not spurs and not dents:
+            break
+        for y, x in spurs:
+            for nm in ORDER:
+                lay[nm][y, x] = 0
+        al = compose(lay)[..., 3] > 0
+        for y, x in D.rough(al)[1]:
+            src = next(((yy, xx) for yy, xx in ((y, x - 1), (y, x + 1), (y - 1, x), (y + 1, x))
+                        if 0 <= yy < 64 and 0 <= xx < 64 and al[yy, xx]), None)
+            if src:
+                lay["body"][y, x] = compose(lay)[src]
+    return lay
+
+
+def build(view, f, tack=True):
+    legacy = (view, f) == ("E", 0)
+    lay, light, on, lay_of = base(view, f, legacy)
+    where = {g: place(g, view, f) for g in ("head", "neck", "body", "tail")}
+    walk = f > 0
+    # ---- the hand work of the approved frame, riding on its parts
+    stamps = [("head", "head", D.FINISH["head"]), ("far_ear", "head", D.FINISH["far_ear"]),
+              ("near_ear", "head", D.FINISH["near_ear"]), ("forelock", "head", D.FINISH["forelock"]),
+              ("mane", "neck", D.FINISH["mane"]), ("tail", "tail", D.FINISH["tail"])]
+    if legacy:
+        stamps += [(nm, None, D.FINISH[nm]) for nm in ("far_fore", "near_hind", "near_fore")]
+    for layer, group, rows in stamps:
+        rows_y = sorted(rows)
+        for (y, x), ch in cells(rows).items():
+            if layer == "mane" and walk and f % 2 == 0:                     # the lights travel along the crest
+                ch = {"T": "g", "g": "T"}.get(ch, ch) if x - rows[y][0] == 1 else ch
+            Y, X = put((y, x), where[group]) if group else (y, x)
+            if layer == "tail" and walk and y >= rows_y[len(rows_y) // 2]:  # the lower hair swings
+                X += TAIL_SWING[f - 1] * (-1 if view == "W" else 1)
+            if layer == "near_ear" and walk and f in EAR_TURN and y <= rows_y[1]:
+                X += 1 if view == "W" else -1
+            if 0 <= Y < 64 and 0 <= X < 64:
+                lay[layer][Y, X] = (*PAL[ch], 255)
+    for y, x in (D.ERASE if legacy else HEAD_ERASE):
+        Y, X = (y, x) if legacy else put((y, x), where["head"])
+        if 0 <= Y < 64 and 0 <= X < 64:
+            for nm in ORDER:
+                lay[nm][Y, X] = 0
+    # ---- a far leg's own dark line where it meets the body or a near leg (every frame but the approved one)
+    if not legacy:
+        far = lay["far_fore"][..., 3] > 0
+        for y, x in zip(*np.nonzero(far)):
+            for xx in (x - 1, x + 1):
+                if 0 <= xx < 64 and on[y, xx] and not far[y, xx]:
+                    lay["far_fore"][y, x] = (*PAL["K"], 255)
+    # ---- the tack, its own layer: toned by the render's light, lying on the animal only
+    if tack:
+        head_rows = {(y + D.TACK_SHIFT[0], x0 + i + D.TACK_SHIFT[1]) for y, (x0, l) in D.TACK_ROWS.items() for i in range(len(l))}
+        for (y, x), ch in D.tack_cells().items():
+            y, x = y + D.TACK_SHIFT[0], x + D.TACK_SHIFT[1]
+            Y, X = put((y, x), where["head" if (y, x) in head_rows else "body"])
+            if 0 <= Y < 64 and 0 <= X < 64 and on[Y, X] and (compose(lay)[Y, X, 3] > 0) and \
+                    lay_of[Y, X] not in ("near_hind", "near_fore", "far_fore"):
+                lay["tack"][Y, X] = (*next(c for lim, c in D.TACK_PAL[ch] if light[Y, X] >= lim), 255)
+    # ---- render grit, then the outline
+    whole = compose(lay)[..., 3] > 0
+    for y, x in zip(*np.nonzero(whole)):
+        if not any(0 <= yy < 64 and 0 <= xx < 64 and whole[yy, xx] for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1))):
+            for nm in ORDER:
+                lay[nm][y, x] = 0
+    if not legacy:
+        clean(lay)
+    whole = compose(lay)[..., 3] > 0
+    skip = {PAL[ch] for ch in D.OUTLINE_SKIP}
+    for nm in ORDER:
+        L = lay[nm]
+        for y, x in zip(*np.nonzero(L[..., 3] > 0)):
+            keep_pale = (legacy or nm in HAIR_LAYERS) and tuple(int(v) for v in L[y, x][:3]) in skip
+            if not keep_pale and any(not (0 <= yy < 64 and 0 <= xx < 64 and whole[yy, xx])
+                                     for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1))):
+                L[y, x] = (*PAL["K"], 255)
+    return lay
+
+
+def diagonal(img):
+    """South from east, north from west: the view turned about the diagonal (art/QUADRUPED_RULES.md)."""
+    return np.ascontiguousarray(img.transpose(1, 0, 2))
+
+
+def all_frames(tack=True):
+    out = {}
+    for view in "EW":
+        for f in range(FRAMES + 1):
+            lay = build(view, f, tack)
+            out[(view, f)] = (compose(lay), lay)
+    return out
+
+
+def export(name, frames):
+    """art/output/<name>/frames/<D>_<n>.png and meta.json, in the form the packers and the checks read."""
+    root = HERE.parent.parent / "output" / name
+    (root / "frames").mkdir(parents=True, exist_ok=True)
+    for q in (root / "frames").glob("*.png"):
+        q.unlink()
+    for (view, f), (img, _) in frames.items():
+        Image.fromarray(img).save(root / "frames" / f"{view}_{f}.png")
+        Image.fromarray(diagonal(img)).save(root / "frames" / f"{'S' if view == 'E' else 'N'}_{f}.png")
+    meta = {"name": name, "studio": "fell_pony_c", "walk_frames": FRAMES, "order": list("NESW"), "diagonal_views": True,
+            "shift": [0, 0], "auto_place": [1, 1], "parts": ["none"], "palette": "fell_pony_c"}
+    (root / "meta.json").write_bytes((json.dumps(meta, indent=1) + "\n").encode())
+    sheet = Image.new("RGBA", ((FRAMES + 1) * 64, 4 * 64), (0, 0, 0, 0))
+    for r, d in enumerate("NESW"):
+        for i in range(FRAMES + 1):
+            sheet.paste(Image.open(root / "frames" / f"{d}_{i}.png"), (i * 64, r * 64))
+    sheet.save(root / f"{name}_sheet.png")
+    return root
+
+
+if __name__ == "__main__":
+    fr = all_frames(True)
+    bare = all_frames(False)
+    for sub in ("frames", "frames_bare", "tack"):
+        (HERE / sub).mkdir(exist_ok=True)
+    rough_left = []
+    for (view, f), (img, lay) in fr.items():
+        Image.fromarray(img).save(HERE / "frames" / f"{view}_{f}.png")
+        Image.fromarray(bare[(view, f)][0]).save(HERE / "frames_bare" / f"{view}_{f}.png")
+        Image.fromarray(lay["tack"]).save(HERE / "tack" / f"{view}_{f}.png")
+        spurs, dents = D.rough(img[..., 3] > 0)
+        if spurs or dents:
+            rough_left.append(f"{view} frame {f}: sticking out {spurs}, dents {dents}")
+    approved = np.asarray(Image.open(HERE / "standing_E.png").convert("RGBA"))
+    same = np.array_equal(approved, fr[("E", 0)][0])
+    print(f"wrote {len(fr)} frames; east standing frame {'is the approved frame, pixel for pixel' if same else 'DIFFERS from the approved frame: ' + str(int((approved != fr[('E', 0)][0]).any(-1).sum())) + ' px'}")
+    print("outline:", "; ".join(rough_left) if rough_left else "no pixel sticking out and no dent in any frame")
+    if "--export" in sys.argv:
+        print("exported", export("fell_pony_c", fr), "and", export("fell_pony_c_bare", bare))

@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""The Fell Pony's renders for every frame: standing and the eight walk frames, east and west, through the camera
+Jay picked (lift C, turn T) with the ladder body (art/workbench/ladder/fell_pony_stocky.json).
+
+    python art/studio/fell_pony_c/walk_render.py      Blender renders, then bakes renders/<view>_<frame>.png here
+
+Frame 0 is the standing pose (the turn's half-stride stance); frames 1 to 8 are the model's own walk, whose stride,
+lift and bob were set from Tibia's horse (angles and timing only). Every frame of a view is baked at the standing
+frame's place on the canvas, so the bob and the reach of the stride are kept. Raw renders stay under .local.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent.parent
+sys.path.insert(0, str(ROOT / "art" / "workbench"))
+import camera as cam          # noqa: E402
+import partmatch as pm        # noqa: E402
+
+MODEL, FRAMES = "fell_pony", 8
+RAW = ROOT / ".local" / "review" / "tools" / "camera" / "ladder" / MODEL / "walk_raw"
+BODY = ROOT / "art" / "workbench" / "ladder" / "fell_pony_stocky.json"
+
+
+def main():
+    c = json.loads((ROOT / "art" / "workbench" / "cameras" / "horse.json").read_text(encoding="utf-8"))
+    turn = c["turn"]
+    base = {"like": "C", "kind": "tilt", "elevation": 55, "turn": turn["degrees"], "dirs": ["E", "W"]}
+    rungs = [dict(base, rung="F0", stagger=turn["stagger"])]
+    rungs += [dict(base, rung=f"F{i + 1}", t=i / FRAMES) for i in range(FRAMES)]
+    if "--bake-only" not in sys.argv:
+        cam.run_ladder_renders(MODEL, RAW, rungs, BODY)
+    meta = json.loads((RAW / "meta.json").read_text(encoding="utf-8"))
+    out = HERE / "renders"
+    out.mkdir(exist_ok=True)
+    for d in "EW":
+        raws = [(np.array(Image.open(RAW / f"F{i}_{d}_id.png")), np.array(Image.open(RAW / f"F{i}_{d}_normal.png")),
+                 meta["rungs"][f"F{i}"]["linear"]) for i in range(FRAMES + 1)]
+        pm.bake_arrays(*raws[0], meta["supersample"])
+        home = pm.bake_arrays.placed                      # the standing frame against the bottom-right, as always
+        for dy, dx in sorted(((dy, dx) for dy in range(-3, 4) for dx in range(-4, 5)), key=lambda v: abs(v[0]) + abs(v[1])):
+            place = (home[0] + dy, home[1] + dx)          # the nearest place where no walk frame leaves the canvas
+            off = 0
+            for r in raws:
+                pm.bake_arrays(*r, meta["supersample"], place)
+                off += pm.bake_arrays.clipped
+            if not off:
+                break
+        for i, r in enumerate(raws):
+            part, light, top = pm.bake_arrays(*r, meta["supersample"], place)
+            Image.fromarray(pm.encode(part, light, top)).save(out / f"{d}_{i}.png")
+        print(f"{d}: {FRAMES + 1} frames baked, moved {place[0] - home[0]} rows and {place[1] - home[1]} columns from the "
+              f"standing frame's own place; {off} px off the canvas")
+    (out / "legend.json").write_bytes((json.dumps({"model": MODEL, "parts": meta["parts"], "frames": FRAMES,
+                                                   "how": "as art/workbench/partmatch.py bake; frame 0 stands"}, indent=1) + "\n").encode())
+
+
+if __name__ == "__main__":
+    main()

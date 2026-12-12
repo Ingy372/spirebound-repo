@@ -59,9 +59,11 @@ def _srgb_to_lin(a):
     return np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4)
 
 
-def bake_arrays(idp, nrm, linear, ss):
+def bake_arrays(idp, nrm, linear, ss, place=None):
     """Raw id and normal renders (ss times game size) -> (part number, light 0..1, faces-up) at game size, placed
-    against the bottom-right of the canvas as camera.py's ladder does."""
+    against the bottom-right of the canvas as camera.py's ladder does. `place` (rows, columns) puts it where another
+    frame was put instead (a walk's frames all take the standing frame's place, or the bob and the stride are lost);
+    the place used is left in bake_arrays.placed, and the pixels that fell off the canvas in bake_arrays.clipped."""
     ids = np.rint(_srgb_to_lin(idp[..., 0]) * 255 / 8).astype(int)
     alpha = idp[..., 3] > 127
     n = idp.shape[0] // ss
@@ -72,7 +74,9 @@ def bake_arrays(idp, nrm, linear, ss):
     n0 = nv @ np.array(linear, float)
     n0 /= np.linalg.norm(n0, axis=-1, keepdims=True) + 1e-9
     ys, xs = np.nonzero(cover)
-    oy, ox = (SIZE - 2) - ys.max(), (SIZE - 2) - xs.max()
+    oy, ox = place if place is not None else ((SIZE - 2) - ys.max(), (SIZE - 2) - xs.max())
+    bake_arrays.placed = (int(oy), int(ox))
+    bake_arrays.clipped = int(sum(1 for y, x in zip(ys, xs) if not (0 <= y + oy < SIZE and 0 <= x + ox < SIZE)))
     part = np.full((SIZE, SIZE), -1)
     light = np.zeros((SIZE, SIZE))
     top = np.zeros((SIZE, SIZE), bool)

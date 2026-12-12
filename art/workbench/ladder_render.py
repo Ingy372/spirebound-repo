@@ -10,7 +10,8 @@ lowered by d so the feet stay on the ground), "barrel_scale": k (the barrel, che
 "length_scale": k (the body shortened front to back), "far_shoulder": [forward, out] (tiles: where the far
 foreleg leaves the body in a turned east or west view, moved that far forward and outward, so the leg shows as a leg
 beside the chest and not as a sliver behind it; used with a rung's "stagger"), "scale_objects": {object name: [x, y, z]} (one of the model's pieces made
-larger or smaller where it sits, e.g. the muzzle), "per_rung": {rung: {any of these}} (a rung's own
+larger or smaller where it sits, e.g. the muzzle), "far_fore_stand": {"W": tiles} (the standing far forefoot moved that
+far forward in that view only: the model stands with one forefoot ahead of the other, so east and west differ), "per_rung": {rung: {any of these}} (a rung's own
 settings over the rest: a bigger or smaller pony, the head carried differently, for that camera only)}.
 
 rungs.json: [{"rung": "A", "kind": "tilt", "elevation": 35}, {"rung": "F", "kind": "oblique", "shear": 0.71}, ...]
@@ -21,6 +22,8 @@ now. you can see 3 legs in the tibian horse and only 2 on ours"):
   "stagger": [fore, hind] in strides: in the east and west views the far fore and far hind feet stand that far
           forward (+) or back (-) of where the model puts them, so a far leg is not hidden exactly behind a near one;
   "like": the rung whose per_rung body settings it uses; "dirs": the directions to render (default all four).
+  "t": a walk frame, 0..1 through the stride (the model's own walk), instead of the standing pose; the stagger is
+          then left to the walk, the body's far shoulder setting stays.
 For each rung and direction (N E S W) it writes <out_dir>/<rung>_<D>_id.png (which part each pixel is) and
 <rung>_<D>_normal.png (which way the surface faces, world space), at the pipeline's 4x supersample on a 4-tile
 canvas, plus meta.json (parts, and the matrix each rung applies so the normals can be read back).
@@ -106,6 +109,9 @@ def main():
         neck_k = apply(body_now)
         far_sh = body_now.get("far_shoulder") or [0.0, 0.0]
         turn, stagger = float(r.get("turn", 0.0)), r.get("stagger") or [0.0, 0.0]
+        t_walk = r.get("t")                                 # a walk frame (0..1 through the stride), else standing
+        if t_walk is not None:
+            stagger = [0.0, 0.0]                            # the walk sets the feet itself; the far shoulder stays
         Q = getattr(creature, "Q", None)
         scene = rig.reset_scene()
         if r["kind"] == "tilt":
@@ -145,7 +151,7 @@ def main():
             rig.set_direction(facing, d, 0.0)
             if turn and d in "EW":                              # east: clockwise from above brings the head south
                 facing.rotation_euler.z += math.radians(-turn if d == "E" else turn)
-            if Q is not None and any(stagger) and d in "EW":
+            if Q is not None and (any(stagger) or any(far_sh)) and d in "EW":
                 rot = facing.rotation_euler.to_matrix()          # the far side is the one further north on the ground
                 stride, orig_leg = creature.SPEC.get("stride", 0.1), Q._leg
 
@@ -153,6 +159,8 @@ def main():
                     if (_rot @ Vector((0.0, top.y, 0.0))).y > 0:
                         foot = foot.copy()
                         foot.x += (stagger[0] if front else stagger[1]) * _st
+                        if front and t_walk is None:         # a view's own standing far forefoot, forward (+) or back
+                            foot.x += float((body_now.get("far_fore_stand") or {}).get(d, 0.0))
                         if front and any(_fs):               # the far shoulder set forward and out (a body setting)
                             side = 1.0 if top.y > 0 else -1.0
                             top, foot = top.copy(), foot
@@ -163,11 +171,11 @@ def main():
                     return _o(m_, s_, leg, top, foot, front)
                 Q._leg = _leg
                 try:
-                    creature.pose(model, None)
+                    creature.pose(model, t_walk)
                 finally:
                     Q._leg = orig_leg
             else:
-                creature.pose(model, None)
+                creature.pose(model, t_walk)
             bpy.context.view_layer.update()
             # near and far legs by HORIZONTAL distance along the way the camera looks (the model's own rule uses depth
             # from the camera, which turns every leg "far" once the camera looks steeply down: leg tops sit lower)
@@ -175,6 +183,18 @@ def main():
                 creature.assign_depth_parts(model, lambda p: p.y)                  # looking north
             else:
                 creature.assign_depth_parts(model, lambda p: (p.y - p.x) * 0.7071)  # seen from the south-east
+            if Q is not None and d in "EW" and (turn or any(far_sh)):
+                # in a turned side view the far legs are the pair on the far side of the spine, wherever the far
+                # shoulder setting has moved their tops (a leg pulled in under the chest is still the far leg)
+                rot_ = facing.rotation_euler.to_matrix()
+                for leg in getattr(creature, "LEGS", ()):
+                    far = (rot_ @ Vector((0.0, -1.0 if leg[1] == "l" else 1.0, 0.0))).y > 0
+                    for piece, near_p, far_p in (("up", "leg_near", "leg_far"), ("lo", "sock_mid", "leg_far"),
+                                                 ("paw", "paw_near", "paw_far"), ("fetlock", "sock_near", "sock_far"),
+                                                 ("joint", "leg_near", "leg_far"), ("bar0", "bar", "sock_far"),
+                                                 ("bar1", "bar", "sock_far")):
+                        if f"{leg}_{piece}" in model.objects:
+                            model.set_part(f"{leg}_{piece}", far_p if far else near_p)
             for pname, mat in (("id", None), ("normal", mat_normal)):
                 layer.material_override = mat
                 scene.render.filepath = str(out / f"{r['rung']}_{d}_{pname}.png")
