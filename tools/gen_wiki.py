@@ -487,7 +487,7 @@ class Wiki:
             if q.get("target") in hidden_monster_names and self.hide("quests", q["name"], f"its target ({q['target']}) is secret"):
                 del self.quests[qid]
 
-        # spells and sword skills
+        # spells (sword skills are shelved: legacy/sword_skills)
         self.spells = []
         for s in L.array(sp):
             if not isinstance(s, dict) or not isinstance(s.get("name"), str):
@@ -498,7 +498,6 @@ class Wiki:
                 self.hidden["unreleased"].append((s["name"], f"lost art of Floor {s.get('lostArt')}"))
                 continue
             self.spells.append(s)
-        self.sword_skills = [s for s in L.array(lua_table("sword_skills.lua", "SwordSkills.list =")) if isinstance(s, dict)]
 
         # houses
         self.houses = []
@@ -912,23 +911,13 @@ class Wiki:
                              e(kind + (f" ({el})" if el else ""))])
                 recs.append({"name": s["name"], "words": s.get("words"), "unlock": unlock, "mana": s.get("mana"),
                              "cooldown_seconds": s.get("cd"), "effect": kind, "element": el})
-            sw = [s for s in self.sword_skills]
             body = (f"<p>Spells the <b>{vname}</b> learns. Spells unlock by themselves at their level: no trainer and no gold. "
                     "Abilities marked with Mastery are learned through the class's weapon mastery, not by level alone.</p>"
                     + self.table(["Spell", "Words", "Unlock", "Mana", "Cooldown", "Effect"], rows))
             self.add(f"spells-{slug(vname)}.html", f"{vname} spells", body, "Spells",
                      {"vocation": vname, "spells": recs}, " ".join(r["name"] for r in recs))
             index.append(f'<li><a href="wiki/spells-{slug(vname)}.html">{vname} spells</a> ({len(rows)})</li>')
-        srows = [[e(s.get("name")), f"<code>{e(s.get('words', ''))}</code>", e(s.get("family", "")), e(s.get("tag", "")),
-                  f"{num(s.get('cd')) / 1000:g} s"] for s in self.sword_skills]
-        self.add("sword-skills.html", "Sword skills",
-                 "<p>Sword skills are combo abilities tied to the weapon in your hand: an opener, a link and a finisher. "
-                 "Use them in that order within a few seconds and the finisher hits harder.</p>"
-                 + self.table(["Skill", "Words", "Weapon", "Step", "Cooldown"], srows), "Spells",
-                 {"sword_skills": [{"name": s.get("name"), "words": s.get("words"), "weapon": s.get("family"),
-                                    "step": s.get("tag"), "cooldown_seconds": num(s.get("cd")) / 1000} for s in self.sword_skills]})
-        self.add("spells.html", "Spells", "<ul>" + "".join(index)
-                 + '<li><a href="wiki/sword-skills.html">Sword skills</a> (every vocation)</li></ul>', "List")
+        self.add("spells.html", "Spells", "<ul>" + "".join(index) + "</ul>", "List")
 
     def build_places(self):
         for p in self.places:
@@ -1133,9 +1122,11 @@ class Wiki:
             + "<p>Spells are never bought. You learn them by yourself as you level; say <code>!spells</code> to read "
             "your list, and say a spell's words to cast it. Every path gets a healing spell at level 4.</p>"
             "<h2>3. How to fight</h2><ul>"
-            f"<li><b>{link('sword-skills.html', 'Sword skills')}</b> are the bar of six buttons at the bottom of the screen "
-            "(click them, or Ctrl+1 to Ctrl+6). They belong to the weapon in your hand: change the kind of weapon and "
-            "the bar changes. An Opener, then a Link, then a Finisher within a few seconds makes a combo that hits harder.</li>"
+            "<li><b>Attack</b> by clicking a monster's name in the Battle List (Ctrl+B opens it), or right-click the "
+            "monster and choose Attack. Your weapon then strikes by itself, about every two seconds.</li>"
+            f"<li><b>{link('spells.html', 'Spells')}</b> sit on the action bar at the bottom of the screen: click one or "
+            "press its key, or say its words. Attack spells hit harder than your weapon and cost mana; a healing spell "
+            "comes at level 4.</li>"
             "<li><b>Loot</b> by opening the body of what you killed.</li>"
             "<li><b>Talk to people</b> by saying <code>hi</code>, then one of the words they offer. Say <code>trade</code> "
             "to a shopkeeper to buy and sell.</li>"

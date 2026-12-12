@@ -49,21 +49,6 @@ function Floors.at(pos)
 	return 0
 end
 
-function SpireClient.skillList(player)
-	local fam = SwordSkills.heldFamily(player)
-	local list = {}
-	if player:getVocation():getId() == 0 then
-		return fam or "", list -- weapon skills need a path: before the Registrar the bar stays empty (Grok session 2)
-	end
-	local twin = SwordSkills.hasTwinFang(player)
-	for _, d in ipairs(SwordSkills.list) do
-		if d.family == fam and (d.level or 1) <= player:getLevel() and (not d.twinFang or twin) then
-			table.insert(list, { name = d.name, words = d.words, cd = d.cd, tag = d.tag })
-		end
-	end
-	return fam or "", list
-end
-
 -- The floor label's place name: the floor's own name, or a named place on it (C3, Claude's playtest 2026-11-25: the
 -- Proving, a hall under the Registrar, was labelled "Hearthgate Plains").
 function SpireClient.placeName(pos)
@@ -89,8 +74,6 @@ function SpireClient.sendAll(player)
 	SpireClient.sendFloor(player)
 	local mode = Difficulty.get(player)
 	SpireClient.send(player, { t = "difficulty", mode = mode, name = Difficulty.names[mode] or "" })
-	local fam, list = SpireClient.skillList(player)
-	SpireClient.send(player, { t = "skills", family = fam, list = list })
 end
 
 -- Each path's first attack spell and heal (G1, Grok playtest 2026-11-24). The client puts them on action bar 1,

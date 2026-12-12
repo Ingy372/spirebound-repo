@@ -158,12 +158,7 @@ function pilot.onSay(player, words, param)
 				end
 			end
 		end
-		local fam = SwordSkills.heldFamily(player)
-		for _, s in ipairs(SwordSkills.list) do
-			if fam and s.family == fam and (s.level or 1) <= lvl and (not s.twinFang or SwordSkills.hasTwinFang(player)) then
-				table.insert(skills, string.format("%s/%d", s.words, math.floor((s.cd or 4000) / 1000)))
-			end
-		end
+		-- (skills= stays in the line, empty: sword skills are shelved, legacy/sword_skills)
 		player:sendTextMessage(MESSAGE_STATUS, "pilot fightkit: attack=" .. table.concat(atk, ",") .. "; heal="
 			.. table.concat(heal, ",") .. "; skills=" .. table.concat(skills, ",") .. "; ally=" .. table.concat(ally, ",")
 			.. "; buff=" .. table.concat(buff, ",") .. "; food=" .. table.concat(food, ","))

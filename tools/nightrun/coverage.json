@@ -61,8 +61,7 @@
    "evidence": "in game as"
   },
   "client_link.lua": {
-   "test": "reads the weapon-skill bar the server sends to the client",
-   "evidence": "skills \\[[^\\]]+\\]"
+   "not_tested": "the floor label, zone tag and difficulty icon it sends are looks, judged by Jay (the weapon-skill list it used to send is shelved with the sword skills, 2026-12-11)"
   },
   "climb.lua": {
    "test": "follows the First Climb steps through the Next upgrade line",
@@ -264,9 +263,14 @@
    "test": "the style line in the Next upgrade window",
    "evidence": "Next upgrade: "
   },
-  "sword_skills.lua": {
-   "test": "casts the weapon skills on its skill bar, finishing combos",
-   "evidence": "skills \\[[^\\]]+\\]"
+  "fold.lua": {
+   "not_tested": "the sword-skill fold works on every hit a tester lands; no log line proves it in a night run, so it is measured instead: python tools/nightrun/night.py measure, before against after (docs/playtests/measure/)"
+  },
+  "fold_data.lua": {
+   "not_tested": "the fold's numbers, written and checked by tools/balance.py (the FOLD section)"
+  },
+  "twin_fang.lua": {
+   "not_tested": "the Twin Fang trial is on Floor 8, which is sealed; its sword-kill count and the trial are checked on a real character by tools/loadtest.py review (cases SK2)"
   },
   "tasks.lua": {
    "not_tested": "tasks: not yet built into the night run (roadmap PT2b)"

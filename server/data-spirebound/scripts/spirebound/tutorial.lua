@@ -1,5 +1,5 @@
 -- The Arrival Yard tutorial (roadmap R11, REVIEW 1.2; the Journal gate P7/Q115). Five gates on the path; each opens once the new character has
--- done one small thing: beaten a rat, looted it, read the list of skills and spells (sword skills themselves need a
+-- done one small thing: beaten a rat, looted it, read the list of spells (spells themselves need a
 -- vocation, which only the Registrar at the end gives), drunk a potion, and opened the Journal. Characters with no vocation can't
 -- leave the yard: the Registrar sends them to Hearthgate once they choose a path.
 

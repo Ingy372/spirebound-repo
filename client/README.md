@@ -4,7 +4,7 @@ Spirebound's additions to OTClient Redemption (pinned in `server/PINS.env`). The
 
 | Module | What it does |
 |---|---|
-| `modules/game_spirebound` | Floor indicator ("Floor 1 - Hearthgate Plains") at the top of the game screen, Hardcore / Death Game label, the sword-skill bar (up to 6 skills for the weapon in your hand, Ctrl+1..6 or click (Shift+1..6 too while chat is off), live cooldowns, colour by Opener/Link/Finisher), and SAO-style cursors over players (green clean, orange aggressor, red murderer, dark red serial murderer) |
+| `modules/game_spirebound` | Floor indicator ("Floor 1 - Hearthgate Plains") at the top of the game screen, Hardcore / Death Game label, and SAO-style cursors over players (green clean, orange aggressor, red murderer, dark red serial murderer) |
 | `modules/client_background` | The animated login screen: Grok's layered spire picture (pack v2 in `art/login_screen/grok_v2/`, motion per its `ANIMATION_NOTES.md`): orbiting rocks, one shared glow pulse for the rings, crown and logo, drifting clouds and mist, turning windmill, flowing banner, cloth loop, birds, sparks, smoke, motes and petals. Replaces the stock module. Images and `layers.lua` are made by `tools/build_login_bg.py`. |
 | `modules/game_console/console.lua` | The stock chat module with one fix: NPC speech bubbles drop the `{keyword}` braces cleanly (the stock code garbled any line with a comma or question mark, e.g. `{yes? or {no??}`). When the OTClient pin changes, copy the new stock file and re-apply the marked "Spirebound fix" block. |
 

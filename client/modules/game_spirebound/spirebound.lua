@@ -1,8 +1,7 @@
 -- Spirebound client UI (roadmap 1.20). Talks to the server over extended opcode 210 (JSON);
 -- server side: server/data-spirebound/lib/spirebound/client_link.lua
 local OPCODE = 210
-local SLOTS = 9
-local floorLabel, diffLabel, bar, barTitle = nil, nil, nil, nil
+local floorLabel, diffLabel = nil, nil
 local floorText, zoneText, beaconText = '', '', '' -- beaconText: Floor Beacons (roadmap M1)
 local pvpLockText = '' -- M5: shown while helpers only heal
 local pvpLockOn = false
@@ -17,10 +16,7 @@ local function updateFloorLabel()
     floorLabel:setText(floorText .. (zoneText ~= '' and ('   [' .. zoneText .. ']') or '') .. beaconText .. arbiterText .. pvpLockText)
   end
 end
-local buttons = {}
-local skills = {}
-local cooldownUntil = {} -- skill name -> g_clock.millis() when ready
-local tickEvent, cursorEvent = nil, nil
+local cursorEvent = nil
 local IMG = '/modules/game_spirebound/images/'
 
 -- SAO-style cursors mapped onto Tibia skulls (DESIGN.md 6.1)
@@ -53,43 +49,6 @@ local function refreshCursors()
     end
   end
   cursorEvent = scheduleEvent(refreshCursors, 1000)
-end
-
-local function cast(index)
-  local s = skills[index]
-  if not s or not g_game.isOnline() then
-    return
-  end
-  g_game.talk(s.words)
-end
-
-local function redrawButtons()
-  local now = g_clock.millis()
-  for i = 1, SLOTS do
-    local b = buttons[i]
-    local s = skills[i]
-    if b then
-      if s then
-        local left = (cooldownUntil[s.name] or 0) - now
-        if left > 0 then
-          b:setText(string.format('%s\n%.1fs', s.name, left / 1000))
-          b:setOn(false)
-          b:setColor('#888888')
-        else
-          b:setText(s.name .. '\n[Ctrl+' .. i .. ']')
-          b:setOn(true)
-          b:setColor(s.tag == 'finisher' and '#ffd27f' or (s.tag == 'link' and '#9fe0ff' or '#ffffff'))
-        end
-        b:setVisible(true)
-      else
-        b:setVisible(false)
-      end
-    end
-  end
-  if barTitle then
-    barTitle:setVisible(#skills > 0)
-  end
-  tickEvent = scheduleEvent(redrawButtons, 100)
 end
 
 -- G1: put the path's first spells on action bar 1, buttons 3 and 4 (the stock client fills them with Tibia spell words);
@@ -187,8 +146,6 @@ local function onMessage(protocol, opcode, data)
     seedSpellBar(data.list)
     -- again a moment later: a class change switches the client to that class's bar just after this message
     scheduleEvent(function() seedSpellBar(data.list) end, 1500)
-  elseif data.t == 'skills' then
-    skills = data.list or {}
   elseif data.t == 'lang' then
     SpireJournalUi.lang = data.lang or 'en'
   elseif data.t == 'journal' then
@@ -197,8 +154,6 @@ local function onMessage(protocol, opcode, data)
     SpireTasksUi.show(data)
   elseif data.t == 'tasksclose' then
     SpireTasksUi.hide()
-  elseif data.t == 'cast' then
-    cooldownUntil[data.name] = g_clock.millis() + (data.cd or 0)
   end
 end
 
@@ -222,59 +177,11 @@ local function createUi()
   diffLabel:setMarginTop(2)
   diffLabel:setPhantom(true)
 
-  bar = g_ui.createWidget('UIWidget', mapPanel)
-  bar:setId('spireSkillBar')
-  bar:setSize({ width = SLOTS * 112, height = 40 })
-  bar:addAnchor(AnchorBottom, 'parent', AnchorBottom)
-  bar:addAnchor(AnchorHorizontalCenter, 'parent', AnchorHorizontalCenter)
-  bar:setMarginBottom(8)
-  -- Grok session 2: two sets of attack names looked like a mistake. Name this row as the weapon skills.
-  barTitle = g_ui.createWidget('Label', mapPanel)
-  barTitle:setId('spireSkillBarTitle')
-  barTitle:setFont('verdana-11px-rounded')
-  barTitle:setColor('#c8c8c8')
-  barTitle:setText('Weapon skills (from the weapon in your hand)')
-  barTitle:setTextAutoResize(true)
-  barTitle:addAnchor(AnchorBottom, 'spireSkillBar', AnchorTop)
-  barTitle:addAnchor(AnchorLeft, 'spireSkillBar', AnchorLeft)
-  barTitle:setPhantom(true)
-  barTitle:setVisible(false)
-  for i = 1, SLOTS do
-    local b = g_ui.createWidget('Button', bar)
-    b:setId('spireSkill' .. i)
-    -- G10 (Grok session 3): 88 px clipped "Fourfold Rend" to "ourfold Rene"; 108 fits the longest skill name
-    b:setSize({ width = 108, height = 36 })
-    b:addAnchor(AnchorTop, 'parent', AnchorTop)
-    b:addAnchor(AnchorLeft, 'parent', AnchorLeft)
-    b:setMarginLeft((i - 1) * 112)
-    b:setFont('verdana-11px-rounded')
-    b.onClick = function() cast(i) end
-    -- G10: a clicked button kept the keyboard, so the next Enter (meant for chat) fired the skill again
-    b:setFocusable(false)
-    b:setVisible(false)
-    buttons[i] = b
-    -- G10: Shift+1..6 also types ! @ # $ % ^, so with chat on it put symbols in the chat box (and "!hunt" could not be
-    -- typed without firing a skill). Ctrl+1..6 types nothing: it works with chat on or off. Shift+1..6 still works
-    -- while chat is off (walking with WASD), as before.
-    g_keyboard.bindKeyDown('Ctrl+' .. i, function() cast(i) end)
-    g_keyboard.bindKeyDown('Shift+' .. i, function()
-      local console = modules.game_console
-      if console and console.isChatEnabled and console.isChatEnabled() then return end
-      cast(i)
-    end)
-  end
 end
 
 local function destroyUi()
-  for i = 1, SLOTS do
-    g_keyboard.unbindKeyDown('Shift+' .. i)
-    g_keyboard.unbindKeyDown('Ctrl+' .. i)
-  end
-  if barTitle then barTitle:destroy() barTitle = nil end
-  if bar then bar:destroy() bar = nil end
   if floorLabel then floorLabel:destroy() floorLabel = nil end
   if diffLabel then diffLabel:destroy() diffLabel = nil end
-  buttons = {}
 end
 
 -- G5 (Grok playtest, 2026-11-24): the stock Store button opens an empty shop (ours comes with the website, Phase 7)
@@ -312,10 +219,7 @@ local function onGameStart()
   end, 2000)
   destroyUi()
   createUi()
-  skills, cooldownUntil = {}, {}
-  removeEvent(tickEvent)
   removeEvent(cursorEvent)
-  redrawButtons()
   scheduleEvent(hideStore, 1500)
   -- Q51 (Grok playtest): the bot panel looked unfinished to a new player. Fold it once per install; the player can
   -- open it again, and from then on the bot keeps its own open/closed setting.
@@ -344,7 +248,6 @@ local function onGameEnd()
   pvpLockOn, pvpLockText = false, '' -- a new login starts without a player fight
   SpireJournalUi.hide()
   SpireTasksUi.hide()
-  removeEvent(tickEvent)
   removeEvent(cursorEvent)
   destroyUi()
 end
@@ -489,11 +392,6 @@ function init()
 end
 
 -- asked by the bot guard (client/modules/game_spirebound/bot/spirebound_pvp_guard.lua): is a player fight on?
--- the weapon skills on the bar (the night-run testers read what a player sees: client/modules/game_autopilot/hands.lua)
-function skillBar()
-  return skills
-end
-
 function pvpLocked()
   return pvpLockOn
 end

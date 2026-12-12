@@ -8,6 +8,12 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q157. The shop's "finisher effects": what do they show on now? (2026-12-11, sword skills shelved)
+The Spire Shop plans three cosmetic "finisher effects" (shattering glass, a lightning fork, a bloom of petals, 600 coins each). They were meant to play when a sword-skill finisher landed. Sword skills are shelved, so they have nothing to play on. They are not on sale yet (the shop is not open), so nothing a player owns is touched.
+- **My recommendation:** keep all three and play them on the **killing blow**: when your hit finishes a monster, your effect bursts on it. It is seen more often than a sword-skill finisher was, and it keeps the name.
+- **Other ways:** play them only on boss kills; or drop the three effects from the launch set.
+- **Assumed until you answer:** killing blow, when the shop effects are built. Nothing changes in the game today.
+
 ### Q155. The Arcanist's mana shield costs more than it can pay for; the Mystic has none (2026-12-09, caster testers)
 You said casters play with mana shields. Checked: only the Arcanist has one (Mana Ward, from level 14); the Mystic has none at any level. With the testers playing your way at level 20, the Mystic (healing with spells, drinking mana) cleared Floor 1's grounds with 0 to 1 deaths and two to three times the experience. The Arcanist holding Mana Ward emptied 70 mana potions every run (about 210 to 290 an hour, 12 to 16 thousand gold against 3 to 6 thousand earned) and then died.
 - **My recommendation:** make Mana Ward cheaper to hold (each point of damage costs less mana) and give the Mystic a mana shield of its own at level 14, then measure again over a night. Decide Q154 (cheaper mana potions) after that, since this may settle most of it.

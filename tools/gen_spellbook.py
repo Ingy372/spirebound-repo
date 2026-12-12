@@ -4,9 +4,10 @@
   python tools/gen_spellbook.py           write client/modules/gamelib/spells.lua and game_spelllist/spelllist.otui
   python tools/gen_spellbook.py --check   fail if they are out of date with the server's spell tables
 
-Reads the server's tables (server/data-spirebound/lib/spirebound/spells.lua and sword_skills.lua) and the stock
+Reads the server's table (server/data-spirebound/lib/spirebound/spells.lua) and the stock
 client files in .local/client (OTClient Redemption, MIT); swaps in our spells, vocation names and filter labels.
-Spell ids match the server's (301+ spells, 241+ sword skills), so cooldown icons light up.
+Spell ids match the server's (301+), so cooldown icons light up. (Ids 241-291 were the sword skills, shelved
+2026-12-11: legacy/sword_skills.)
 Icons borrow the stock spell icon sheet until our own icons exist (ART_REQUESTS.md, spell icons).
 Run it after any change to the spell tables (the in-game test checks the counts match).
 """
@@ -98,16 +99,6 @@ def spell_rows():
     return rows
 
 
-def skill_rows():
-    rows = []
-    for line in (LIB / "sword_skills.lua").read_text(encoding="utf-8").splitlines():
-        if line.startswith("\t{ key = "):
-            rows.append({"name": field(line, "name"), "words": field(line, "words"), "family": field(line, "family"),
-                         "tag": field(line, "tag"), "area": field(line, "area"), "cd": int(field(line, "cd", r"(\d+)")),
-                         "level": int(field(line, "level", r"(\d+)") or 1)})
-    return rows
-
-
 def group_of(r):
     k = r["kind"]
     if k in ("attack_target", "attack_area", "trail_dash") or (k == "zone" and r["element"]):
@@ -171,12 +162,6 @@ def spellinfo():
                          needTarget=r["kind"] == "attack_target", parameter=r["kind"] in ("find_person", "levitate", "heal_target", "hot_target", "dr_target"),
                          range=-1, exhaustion=int(r["cd"] * 1000), premium=False, vocations=vocs, special=bool(r["lostArt"] or r["style"]),
                          source=0, description=desc))
-    for i, s in enumerate(skill_rows(), 1):
-        out.append(entry(s["name"], id=240 + i, name=s["name"], words=s["words"], type="Sword skill", level=s["level"],
-                         mana=0, soul=0, maglevel=0, icon="", clientId=ICON_FAMILY.get(s["family"], 22), group={1: 1000},
-                         needTarget=s["area"] in ("target", "targetaround1"), parameter=False, range=-1, exhaustion=s["cd"],
-                         premium=False, vocations=list(range(1, 9)), special=False, source=0,
-                         description=f"Sword skill for a {s['family']} ({s['tag']}). Opener, then link, then finisher within 4 s: +30% damage."))
     return out
 
 
@@ -233,7 +218,7 @@ def main():
     for p, t in files.items():
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(t, encoding="utf-8", newline="\n")
-    print(f"wrote {len(spell_rows())} spells and {len(skill_rows())} sword skills into the client spellbook")
+    print(f"wrote {len(spell_rows())} spells into the client spellbook")
 
 
 if __name__ == "__main__":

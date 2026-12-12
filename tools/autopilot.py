@@ -249,7 +249,7 @@ def main(argv):
     run = MODULE_DST / "run.json"
     run.write_text(json.dumps({"name": name, "account": ACCOUNT, "password": PASSWORD, "character": char, "exit": True, "steps": steps,
                                 "noPotions": bool(route.get("noPotions", False)), "loginShot": bool(route.get("loginShot", False)),
-                                # fight like a player (spells, weapon skills, heals, mana) unless the route casts by itself
+                                # fight like a player (spells, heals, mana) unless the route casts by itself
                                 "noSpells": bool(route.get("noSpells", any(s.get("do") == "cast" for s in route.get("steps", []))))}), encoding="utf-8")
     started = time.time()
     proc = subprocess.Popen([str(exe)], cwd=str(CLIENT))

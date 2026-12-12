@@ -80,7 +80,7 @@ Every item's description says its kind, its level and where it comes from (the r
 
 Taken from Tibia, kept simple:
 - **One-handed with a shield, or two-handed:** two-handed weapons hit about a quarter harder and give up the shield. Vanguard tank paths want the shield; damage paths may not.
-- **Sword, axe, club:** swords balanced with the best defence; axes the most attack, least defence; clubs in between, and the kind most often carrying a stun or armour-break perk on its rare pieces. **(Claude's call.)** A Vanguard's sword skills work with all three, as now.
+- **Sword, axe, club:** swords balanced with the best defence; axes the most attack, least defence; clubs in between, and the kind most often carrying a stun or armour-break perk on its rare pieces. **(Claude's call.)**
 - **Bow, crossbow, thrown:** bows fast and long range; crossbows slower and harder hitting; thrown weapons need no ammunition bag space but are picked up or lost. The **ammunition ladder** is the Ranger's second ladder: plain, poison and burst arrows and bolts on Floor 1, sniper and elemental arrows from Floor 2.
 - **Wands and rods:** Tibia's ladder by level, each rung its own element (fire, energy, death for wands; earth, ice for rods), so an Arcanist picks a wand for the ground (fire is poor against fire creatures). The quest wand and rod stay the all-rounders.
 - **Elemental weapons** for melee (a blade that deals part of its damage as fire, as Tibia's fire sword does) are rare rungs, strong in the right ground.

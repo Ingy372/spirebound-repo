@@ -77,7 +77,7 @@ SpireI18n.register("pt", {
 	{ "^(%s*)%[x%] (.-) %- caught (%d+), best ([%d%.]+) kg$", "%1[x] %2 - pescados %3, melhor %4 kg" },
 	{ "^(%d+) of (%d+) defeated%.$", "%1 de %2 derrotados." },
 	{ "^Reward: (%d+) gold, (%d+) task points?%.$", "Recompensa: %1 de ouro, %2 ponto(s) de tarefa." },
-	{ "^Welcome to Hearthgate, (.-)%. See the row of buttons at the bottom of your screen%? Whichever path you choose fills it with that weapon's skills %(Ctrl%+1, 2, 3%)%. So choose: {vanguard}, {ranger}, {arcanist} or {mystic}%?$", "Bem-vindo a Hearthgate, %1. Vê a fileira de botões na parte de baixo da tela? O caminho que você escolher a enche com as habilidades da sua arma (Ctrl+1, 2, 3). Então escolha: {vanguard}, {ranger}, {arcanist} ou {mystic}?" },
+	{ "^Welcome to Hearthgate, (.-)%. Whichever path you choose gives you its weapon and its first spell%. So choose: {vanguard}, {ranger}, {arcanist} or {mystic}%?$", "Bem-vindo a Hearthgate, %1. O caminho que você escolher lhe dá a sua arma e o seu primeiro feitiço. Então escolha: {vanguard}, {ranger}, {arcanist} ou {mystic}?" },
 	{ "^Back again, (.-)%? If the tower weighs too heavy, I can let you {step down} to an easier way of living%.$", "De volta, %1? Se a torre pesar demais, posso deixar você {step down} para um jeito de viver mais fácil." },
 	{ "^It is written: (.-), (.-)%. The temple is through the gate%. Climb well%.$", "Está escrito: %1, %2. O templo fica depois do portão. Suba bem." },
 	{ "^It is written%. You now live by the (.-) rules%.$", "Está escrito. Agora você vive pelas regras %1." },

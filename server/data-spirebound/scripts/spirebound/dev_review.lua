@@ -393,6 +393,9 @@ function rv.onSay(player, words, param)
 		for n = 1, 10 do
 			Floors.reset(n)
 		end
+		if SpireScope and SpireScope.realFloorSealed then
+			SpireScope.floorSealed, SpireScope.realFloorSealed = SpireScope.realFloorSealed, nil
+		end
 		logger.info("[LOADTEST] rv floorsreset {} floor2={}", player:getName(), Floors.isOpen(2) and 1 or 0)
 	elseif cmd == "econprep" or cmd == "econstate" then -- HL8: Floor 2's economy through the real Highrest NPCs
 		if cmd == "econprep" then
@@ -684,6 +687,97 @@ function rv.onSay(player, words, param)
 			doTargetCombatHealth(player, boss, COMBAT_PHYSICALDAMAGE, -hp, -hp, CONST_ME_NONE, ORIGIN_MELEE)
 		end
 		logger.info("[LOADTEST] rv hlboss {} boss={}", player:getName(), boss and 1 or 0)
+	elseif cmd == "skprep" then -- SK2 "/rv skprep <kills> [open]": a sword in hand, sword skill 80, that many counted kills, the season's list empty
+		SpireGear.equip(player, "f1_vanguard_sword")
+		local guard = 0
+		while player:getSkillLevel(SKILL_SWORD) < SpireTwinFang.SWORD_SKILL and guard < 400 do
+			player:addSkillTries(SKILL_SWORD, player:getVocation():getRequiredSkillTries(SKILL_SWORD, player:getSkillLevel(SKILL_SWORD) + 1))
+			guard = guard + 1
+		end
+		kv.scoped("spirebound-twinfang"):set("holders", {}) -- (the test database only: this file never loads on the live server)
+		if rest:find("open") then -- Floor 8's monsters stand near the trial: the test character must outlive the test
+			player:setMaxHealth(1000000)
+			player:addHealth(1000000)
+		end
+		if rest:find("open") then -- the trial is on Floor 8: open the way on this test copy ("/rv sktrial win" seals it again)
+			for n = 1, 7 do
+				if not Floors.get(n).bossDeadAt then
+					Floors.recordClear(n, { "Loadbot" }, nil, 0)
+				end
+			end
+			if SpireScope and not SpireScope.realFloorSealed then -- the friends-test scope seals Floors 3 and up: lifted for
+				SpireScope.realFloorSealed = SpireScope.floorSealed -- this test server's process only, put back when the trial test ends
+				SpireScope.floorSealed = function()
+					return false
+				end
+			end
+		end
+		local kvs = player:kv():scoped("spirebound-twinfang")
+		kvs:set("holder", false)
+		kvs:set("kills", tonumber(rest:match("%d+")) or 0)
+		logger.info("[LOADTEST] rv skprep {} sword={} kills={} blade={}", player:getName(), player:getSkillLevel(SKILL_SWORD), SpireTwinFang.kills(player),
+			SpireTwinFang.blade(player) and 1 or 0)
+	elseif cmd == "skkill" then -- SK2 "/rv skkill <monster> [n]": kill n real monsters (one if not said); the Twin Fang count and the daily goal after it
+		local name, n = rest:match("^(.-)%s*(%d*)$")
+		n = tonumber(n) or 1
+		for i = 1, n do
+			addEvent(function(pid)
+				local p = Player(pid)
+				local m = p and Game.createMonster(name, p:getPosition(), true, true)
+				if m then
+					doTargetCombatHealth(p, m, COMBAT_PHYSICALDAMAGE, -m:getMaxHealth() * 3, -m:getMaxHealth() * 3, CONST_ME_NONE)
+				end
+			end, (i - 1) * 100, player:getId())
+		end
+		addEvent(function(pid)
+			local p = Player(pid)
+			if p then
+				local b = (SpirePath.state(p).buckets or {}).d_first or {}
+				logger.info("[LOADTEST] rv skkill {} kills={} daily={} dailydone={} points={} skills={}", p:getName(), SpireTwinFang.kills(p), b.c or 0,
+					b.done and 1 or 0, SpirePath.state(p).points or 0, SwordSkills and 1 or 0)
+			end
+		end, n * 100 + 500, player:getId())
+	elseif cmd == "sktrial" then -- SK2: step on the trial tile; does the Warden rise? ("/rv sktrial win": and beat it)
+		local tp = WorldPoints.twin_fang_trial
+		player:teleportTo(tp)
+		addEvent(function(pid, win)
+			local p = Player(pid)
+			if not p then
+				return
+			end
+			local warden
+			for _, c in ipairs(Game.getSpectators(tp, false, false, 8, 8, 8, 8)) do
+				if c:isMonster() and c:getName() == "Twin Fang Warden" then
+					warden = c
+				end
+			end
+			logger.info("[LOADTEST] rv sktrial {} warden={} ontile={} kills={}", p:getName(), warden and 1 or 0, p:getPosition() == tp and 1 or 0, SpireTwinFang.kills(p))
+			if warden and win then
+				doTargetCombatHealth(p, warden, COMBAT_PHYSICALDAMAGE, -warden:getMaxHealth() * 3, -warden:getMaxHealth() * 3, CONST_ME_NONE)
+			elseif warden then
+				warden:remove()
+			end
+			addEvent(function()
+				local q = Player(pid)
+				if q then
+					local own = 0
+					for _, name in ipairs({ "Twin Fang Rush", "Crossed Fangs", "Fang Storm", "Arc Slash" }) do
+						own = own + (Spell(name) and 1 or 0)
+					end
+					logger.info("[LOADTEST] rv skafter {} holder={} abilities={} title={}", q:getName(), SpireTwinFang.has(q) and 1 or 0, own,
+						q:kv():scoped("spirebound-titles"):get("Twin Fang") and 1 or 0)
+				end
+				if win then -- the test is over: seal the floors "skprep open" opened (the boot test shares this database)
+					for n = 1, 10 do
+						Floors.reset(n)
+					end
+					kv.scoped("spirebound-twinfang"):set("holders", {})
+					if SpireScope and SpireScope.realFloorSealed then
+						SpireScope.floorSealed, SpireScope.realFloorSealed = SpireScope.realFloorSealed, nil
+					end
+				end
+			end, 800)
+		end, 3000, player:getId(), rest == "win")
 	elseif cmd == "loot" then -- "/rv loot <monster> <n>": kill n real monsters; how many coins reached the bank and the bag?
 		local name, n = rest:match("^(.-)%s+(%d+)$")
 		n = tonumber(n) or 1

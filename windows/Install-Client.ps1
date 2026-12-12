@@ -65,7 +65,7 @@ foreach ($n in @("data", "modules", "mods", "init.lua", "otclientrc.lua", "LICEN
 }
 Expand-Archive -Path $otcExeZip -DestinationPath $Cli -Force
 Remove-Item -Recurse -Force $tmp
-# Spirebound client modules (floor indicator, sword-skill bar, cursors) arrive in roadmap task 1.20
+# Spirebound client modules (floor indicator, cursors) arrive in roadmap task 1.20
 if (Test-Path (Join-Path $Root "client\modules")) { Copy-Item -Recurse -Force (Join-Path $Root "client\modules\*") (Join-Path $Cli "modules") }
 # the login screen's moving picture: its frames are made here from the small video kept in git (about 200 MB, too big to keep)
 try { & python (Join-Path $Root "tools\make_login_loop.py") --install | Out-Null } catch { Write-Host "Login screen frames were not made: $_" }
@@ -80,7 +80,7 @@ if (Test-Path $botCfg) {
     $lt = [IO.File]::ReadAllText($loader)
     $lt = $lt.Replace('  "BotServer",' + "`n", '').Replace('  "BotServer",' + "`r`n", '')
     $lt = $lt.Replace('  "spy_level",' + "`n", '').Replace('  "spy_level",' + "`r`n", '')
-    # Q16 / roadmap R15: no automatic sword-skill or spell rotation, no combo helper, no script editor
+    # Q16 / roadmap R15: no automatic spell rotation, no combo helper, no script editor
     foreach ($m in @('"AttackBot", -- last of major modules', '"combo",', '"ingame_editor",', '"pushmax",')) {
         $lt = $lt.Replace('  ' + $m + "`n", '').Replace('  ' + $m + "`r`n", '')
     }

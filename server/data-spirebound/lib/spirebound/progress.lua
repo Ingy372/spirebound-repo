@@ -120,7 +120,7 @@ function SpireProgress.onDealt(attacker, target, amount, origin)
 	if origin == ORIGIN_MELEE and attacker:getId() == player:getId() then
 		SpireProgress.afterMelee(player, target, view, out)
 	end
-	if SpireFold and attacker:getId() == player:getId() then -- the shelved sword skills' damage, folded in (SK1)
+	if SpireFold and player.getLevel and attacker:getId() == player:getId() then -- the shelved sword skills' damage, folded in (SK1)
 		out = SpireFold.apply(out, player:getVocation():getBaseId(), player:getLevel())
 	end
 	if SpireMeter and sign < 0 and attacker:getId() == player:getId() then -- measured hunting (tools/nightrun/measure.py)

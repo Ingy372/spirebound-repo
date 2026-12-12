@@ -7,7 +7,7 @@ For a hunter at the middle level of each floor, hunting by hand. Floor 1 in deta
 | Floor | Levels | Kills/h | Base XP/h | Gold/h | Supplies/h | Hours to climb | Typical house | Hours to afford it |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 9-35 | 296 | 12,477 | 2,236 | 480 | 15.3 | 31,000 | 17.7 |
-| 2 | 35-60 | 216 | 54,621 | 11,000 | 1,282 | 16.0 | 78,200 | 8.0 |
+| 2 | 35-60 | 216 | 54,621 | 11,000 | 1,282 | 16.0 | 77,500 | 8.0 |
 | 3 | 60-90 | 197 | 36,847 | 14,000 | 2,061 | 16.0 | 94,600 | 7.9 |
 | 4 | 90-120 | 185 | 79,480 | 18,000 | 3,540 | 18.0 | 116,100 | 8.0 |
 | 5 | 120-160 | 179 | 193,460 | 22,000 | 4,694 | 22.0 | 137,600 | 8.0 |
@@ -58,6 +58,18 @@ Gold prices in hours of each floor's income after supplies; Floor 1's small, med
 | 8 | 27,397 | 110,000 | 220,000 | 440,000 | 2,200,000 (160,000) | 4,100,000 (270,000) | 8,750 / 26,300 / 105,000 / 280,100 / 525,200 | 280,100 |
 | 9 | 32,383 | 130,000 | 260,000 | 520,000 | 2,600,000 (190,000) | 4,850,000 (320,000) | 10,800 / 32,500 / 130,100 / 346,800 / 650,300 | 346,800 |
 | 10 | 41,073 | 160,000 | 330,000 | 660,000 | 3,300,000 (250,000) | 6,150,000 (410,000) | 12,900 / 38,600 / 154,400 / 411,800 / 772,200 | 411,800 |
+
+## The sword-skill fold (SK1)
+Sword skills are shelved (Jay, 2026-12-11). The share of each class's damage they dealt, measured with the testers on three Floor 1 grounds before they went (`docs/playtests/measure/before.md`), is folded into its weapon hits and attack spells against monsters. It costs no mana. The share rose with the ground, so the fold follows the level: the first ground's number up to its level, a straight line between the measured levels, the last number from there on (nothing above was measured).
+
+| Class | Share from sword skills at level 10 | Hits and spells now | Share from sword skills at level 15 | Hits and spells now | Share from sword skills at level 22 | Hits and spells now |
+|---|---|---|---|---|---|---|
+| Vanguard | 28% | x1.40 | 41% | x1.69 | 65% | x2.82 |
+| Ranger | 32% | x1.47 | 34% | x1.50 | 44% | x1.80 |
+| Arcanist | 0% | x1.00 | 0% | x1.00 | 0% | x1.00 |
+| Mystic | 0% | x1.00 | 0% | x1.00 | 0% | x1.00 |
+
+Not yet measured again after the change.
 
 ## Rules the check enforces
 - Each floor's climb within 15% of its hours target, and its coins within 15% of its gold target.

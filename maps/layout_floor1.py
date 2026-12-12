@@ -436,7 +436,7 @@ def build(m):
         m.pick("dirt")
     m.sign(yx + 11, yy + 9, Z, "Stop 1 of 4: Fighting. Rats have taken the cellar of the Old Granary, the house just along the "
            "path. Go in, take the stairs down, and beat a rat. When it falls, open the body (right-click) and take what it carries.")
-    m.sign(yx + 33, yy + 9, Z, "Stop 2 of 4: Skills and spells. Once you choose a path, the bar on the right holds the skills of the weapon in your hand (Ctrl+1..6), and !spells lists your spells. Press J for your Journal: its 'How do I' page answers most questions.")
+    m.sign(yx + 33, yy + 9, Z, "Stop 2 of 4: Spells. Once you choose a path, your first spells sit on the action bar at the bottom of the screen, and !spells lists them all. Press J for your Journal: its 'How do I' page answers most questions.")
     m.sign(yx + 45, yy + 9, Z, "Stop 3 of 4: The Registrar's hall is ahead, on the left where the path ends. Choose your path and how hard you want to live. Then the Proving, below the hall, before Hearthgate.")
     # G8 (Grok session 3): the hall used to close the path's east end with its door in the west wall, but the client
     # draws a roof one tile up and to the left, so a west (or north) door is hidden under it from outside: Grok saw "a

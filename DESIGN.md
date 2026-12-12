@@ -13,7 +13,7 @@ How to read this file:
 
 An Open Tibia server shaped like a floating tower. Everyone starts on Floor 1. Each floor ends in a labyrinth with a boss room. The first time anyone kills a floor boss, the next floor opens for the whole server with a server-wide announcement. Players pick a difficulty when they create a character, all the way up to **Death Game**, where dying deletes the character.
 
-It plays like Tibia (hunting, loot, skulls, houses, guilds, depots, parties, the four familiar vocations, gold/platinum/crystal coins) with SAO-style touches: a floor indicator, sword skills on a hotbar, green/orange/red player cursors, an Info Broker who buys secrets, and a hidden dungeon under Floor 1 that grows as the tower opens.
+It plays like Tibia (hunting, loot, skulls, houses, guilds, depots, parties, the four familiar vocations, gold/platinum/crystal coins) with SAO-style touches: a floor indicator, green/orange/red player cursors, an Info Broker who buys secrets, and a hidden dungeon under Floor 1 that grows as the tower opens.
 
 ### Why everyone climbs (Jay, 2026-11-27)
 Jay: "i would lean in the direction of a place to conquer with a grand prize waiting at the top of the tower kinda thing." **(Claude's telling, Jay can veto; Q101):** at the summit waits the **Summit Wish**, one wish for whoever reaches it. Nobody is trapped in the Spire; everyone came by choice to win it. Floor 1's story, "The First Climb", follows a company that went up long ago and never came down. Full design, with the per-ground features, the Oathroom quest, cooking and Town Works: `docs/superpowers/specs/2026-11-27-floor1-depth-design.md`.
@@ -36,7 +36,7 @@ Original names inspired by SAO. No SAO character, place, item, or skill names an
 | Piece | Choice | Why |
 |---|---|---|
 | Server engine | **Canary** (opentibiabr), pinned to release **v3.6.1** (July 2026), Tibia protocol **15.11** | Jay's choice. Most active OT engine, modern features, prebuilt Windows/Linux builds on every release. |
-| Game client | **OTClient Redemption** (opentibiabr/otclient, the mehah line), pinned to release **4.2** (Nov 2026) | Supports protocols 13.00–15.25 incl. Canary. Lua modules let us add our own UI: floor indicator, sword-skill bar, cursor colors, Info Broker window. Prebuilt Windows builds exist. |
+| Game client | **OTClient Redemption** (opentibiabr/otclient, the mehah line), pinned to release **4.2** (Nov 2026) | Supports protocols 13.00–15.25 incl. Canary. Lua modules let us add our own UI: floor indicator, cursor colors, Info Broker window. Prebuilt Windows builds exist. |
 | Database | MariaDB (free) | Canary standard. |
 | Development | Jay's Windows PC, run locally | Jay's choice. One setup script installs everything (free software only). |
 | Automated testing | A Linux copy of the same server in Claude's cloud workspace and in GitHub Actions | So Claude can check every change boots before Jay ever sees it. |
@@ -179,7 +179,7 @@ Account is created on the website (or, while testing locally, by a script). A ne
 
 ### 5.2 Vocations (four, familiar to Tibia players)
 
-| Spirebound name | Tibia equivalent | Weapon families (each has its own sword skills) | Role |
+| Spirebound name | Tibia equivalent | Weapon families | Role |
 |---|---|---|---|
 | **Vanguard** | Knight | Sword, Axe, Club (+ shield) | Tank, front line |
 | **Ranger** | Paladin | Bow, Crossbow, Spear (throwing) | Ranged damage, some healing |
@@ -188,32 +188,22 @@ Account is created on the website (or, while testing locally, by a script). A ne
 
 Names are **(Claude's call, Jay can veto)**. Vocations keep Tibia's familiar feel: hit points, mana, capacity, skills (sword/axe/club/distance/shielding/magic level/fishing), and promotion at level 20 (Vanguard → Blade Warden, Ranger → Far Warden, Arcanist → High Arcanist, Mystic → Elder Mystic) for the familiar regeneration bump **(Claude's call)**.
 
-Every vocation unlocks about 20 spells, including utility and support spells (Jay), listed in 5.3b. Melee and ranged attack power comes mostly from **sword skills**; Arcanists and Mystics also get big attack spells.
+Every vocation unlocks about 20 spells, including utility and support spells (Jay), listed in 5.3b. Attack power comes from the weapon's ordinary hit and the class's attack spells (sword skills are shelved, 5.3).
 
-### 5.3 Sword skills
-**Shelved (Jay, 2026-12-11, after watching all of them in game: "visually that was very disappointing ... i think its just an extra system to keep track of. we might bring it back later and let players vote on it. but i am not a fan and think all focus should be put into spells instead."). They come out of the game and are kept in the archive. Design: `docs/superpowers/specs/2026-12-11-sword-skills-shelved-design.md`; roadmap SK1, SK2, SP1. The text below describes the game until that is built.**
+### 5.3 Sword skills (shelved)
+**Shelved (Jay, 2026-12-11, after watching all 51 in game: "visually that was very disappointing ... it was either a single strike, wave, beam, or a sweep all around the character. nothing special at all from the spells tibia uses. i was drawn to it because of the combo idea and it being paired with spells too. but i think its just an extra system to keep track of. we might bring it back later and let players vote on it. but i am not a fan and think all focus should be put into spells instead.").** Design: `docs/superpowers/specs/2026-12-11-sword-skills-shelved-design.md`.
+
+- **Out of the game (roadmap SK1, SK2, done 2026-12-11):** the six-button bar and its combo counter, all 51 abilities (six per weapon kind, and the Twin Fang's three), the combo rule, the gamemaster's tour command, and every line a player could read about them.
+- **Kept, not destroyed:** the data, the spell script, the client bar and the tests are in `legacy/sword_skills/` with a note on how they were wired, so a later session can bring them back in a day if the players vote for it. Nothing of them loads in the game.
+- **Nobody got weaker:** the damage they dealt is folded into the ordinary weapon hit and into each class's own attack spells (the `FOLD` table in `tools/balance.py`, checked by `balance.py --check` with a mana check, and measured with the self-playing testers before and after: `docs/playtests/measure/`). No new spells were added for it.
+- **What leaned on them:** the Twin Fang (5.6) needs sword kills and gives the off-hand strike only; an Ascended weapon gives a small attack speed bonus in place of a longer combo window; the daily goal "land 25 combos" became "defeat 60 monsters" (same points).
+- **Next:** the focus goes to spells. A review of every class's spells for the same fault Jay named (a strike, a wave, a beam, a sweep) goes to him before anything is reworked (roadmap SP1).
 
 **Weapons and gear (Jay, 2026-12-11, on the Armoury plan: "lets go with B. 1. yes. they can be stronger 2. yes"):** every weapon and armour piece takes our systems, rare found weapons may be stronger than the quest weapon, and Vanguards get two-handed weapons. Design: `docs/superpowers/specs/2026-12-09-armoury-weapons-and-gear-for-every-taste-design.md`; roadmap AR1 to AR5.
 
-Every vocation gets sword skills: combo-style abilities with cooldowns, tied to the weapon type in hand. Change weapon type, change skill list.
-- **Hotbar:** a dedicated sword-skill bar in our client (up to 6 slots), separate from normal hotkeys. Skills glow when ready and show their cooldown.
-- **Unlocks:** each weapon family has 6 skills: 3 from the start, then one each at levels 60, 100 and 150 **(Claude's call; weapon proficiency or quests can replace the level gates later)**.
-- **Combos:** every skill is tagged *Opener*, *Link* or *Finisher*. Opener → Link → Finisher within 4 seconds of each other is a **combo**: the Finisher deals +30% and the combo counter on the bar lights up. Skills still work alone; combos are a skill reward, not a requirement **(Claude's call)**.
-- **Cooldowns** are enforced by the server (a bot gains nothing from fast clicking). Each skill has its own cooldown plus a short shared 1-second "skill" cooldown.
-- **Look:** sword skills must be "captivating to watch" (Jay). Each gets a distinct effect; big ones get bigger art budgets in `ART_REQUESTS.md`.
-- First skill set (examples; full list lives in the skill data file, `server/.../sword_skills.lua`):
-  - Sword: *Arc Slash* (Opener, front 3 tiles), *Riposte Line* (Link, line of 3), *Fourfold Rend* (Finisher, 4 rapid hits on one target)
-  - Axe: *Split Earth* (Opener, area around you), *Hewing Turn* (Link), *Executioner's Drop* (Finisher, +damage vs targets under 30%)
-  - Club: *Bell Ringer* (Opener, 1 s stun on monsters), *Crushing Arc* (Link), *Tremor Blow* (Finisher, area)
-  - Bow: *Quickdraw* (Opener), *Pinning Shot* (Link, slow), *Arrow Storm* (Finisher, area)
-  - Crossbow: *Bolt Lance* (Opener, line), *Ratchet Shot* (Link), *Siege Bolt* (Finisher)
-  - Spear: *Skewer* (Opener), *Javelin Arc* (Link), *Comet Spear* (Finisher)
-  - Wand (Arcanist): *Spark Edge* (Opener), *Flame Script* (Link, area), *Starfall Rite* (Finisher, big area)
-  - Rod (Mystic): *Thorn Edge* (Opener), *Frost Script* (Link, slow), *Verdant Burst* (Finisher, damage + small party heal)
-
 ### 5.3b Spells (Jay, 2026-11-08: "Each voc should have a decent amount of spells they can unlock. Make sure there are utility spells and support spells as well.")
 
-Sword skills are the combo attacks. **Spells** are everything else: healing, support, utility, crowd control, runes, and (for the two mage vocations) the big magic. **The full design is `docs/design/spells.md`** (overhaul of 2026-11-13, Jay's brief: 15–25 original spells per vocation, a different unlock rhythm for each, roles kept, Tibia's solo curve with the Vanguard hardest and the Ranger easiest, a distinct look per vocation). Names, levels and numbers are **(Claude's call, Jay can veto any of them)**; exact numbers live in `server/data-spirebound/lib/spirebound/spells.lua`.
+**Spells** are every class's abilities: attacks, healing, support, utility, crowd control, runes, and (for the two mage vocations) the big magic. **The full design is `docs/design/spells.md`** (overhaul of 2026-11-13, Jay's brief: 15–25 original spells per vocation, a different unlock rhythm for each, roles kept, Tibia's solo curve with the Vanguard hardest and the Ranger easiest, a distinct look per vocation). Names, levels and numbers are **(Claude's call, Jay can veto any of them)**; exact numbers live in `server/data-spirebound/lib/spirebound/spells.lua`.
 
 **How spells unlock:**
 - Spells **unlock automatically when you reach their level** (Jay, 2026-11-08: "spells should be learned on level unlock, not gold"). No trainer, no cost. A message tells you what you just learned; `!spells` lists them.
@@ -234,7 +224,7 @@ Shared utilities: Kindle (light), Wayfinder (find a player), Cleanse, Skystep (c
 
 Second pass (2026-11-17, Jay's brief to "spice up the spells"): area spells play out over time, telegraphed strikes, chains, knock-backs, roots, ground zones, forms at 230, capstones at 300, spells that look bigger as you level, **Elemental Clash** (two different elements in a row on one monster: +25% and a named burst), and 18 effects of our own. Details: `docs/design/spells.md` 3.5 and 6.
 
-Rules: party buffs from the same spell don't stack; summons count as their owner for PvP (DESIGN 6.6 already does this); spells keep Tibia-style mana costs and group cooldowns (attack 2 s, healing 1 s, support 2 s; attack spells share the attack group with sword skills).
+Rules: party buffs from the same spell don't stack; summons count as their owner for PvP (DESIGN 6.6 already does this); spells keep Tibia-style mana costs and group cooldowns (attack 2 s, healing 1 s, support 2 s; attack spells share the attack group).
 
 ### 5.4 Difficulty modes
 **Three modes stay (Jay, 2026-11-27, Q110: "yes keep hardcore, i see no reason to remove it.").** Hardcore and Death Game characters keep the free blessings only below level 8 (Q80: "yes"; roadmap QA11): from level 8 their deaths can drop gear unless they bought blessings from the priest. Stepping down from Death Game removes the extra experience its bonus gave (Q14).
@@ -285,9 +275,9 @@ Bonus percentages are **(Claude's call, Jay can veto)**.
 
 ### 5.6 Dual wielding: the rare unique skill "Twin Fang"
 - Earned in-game only. Never sold.
-- Hidden trial on Floor 8 (itself a secret). To enter: Vanguard, sword skill 80+, and you must have finished a sword-skill combo 1,000 times **(Claude's call)**.
+- Hidden trial on Floor 8 (itself a secret). To enter: Vanguard, sword skill 80+ (the Tibia skill number, not the shelved abilities), and 1,000 monsters killed with a sword in hand **(Claude's call; until 2026-12-11 it asked for 1,000 finished combos)**.
 - **Rare:** only the first **3** characters per season to complete the trial get it. When the third is taken, the trial room seals with a server announcement **(Claude's call, Jay can veto the number)**.
-- Effect: fight with a sword and an **empty shield hand**: every melee hit is followed by an off-hand strike at 50% damage, and 3 exclusive sword skills unlock (Twin Fang Rush, Crossed Fangs, Fang Storm). You give up the shield's defense. Balanced so it is a distinct style, not a must-have. (The engine can't hold two weapons at once, so the second blade is the off-hand strike. **Claude's call, Jay can veto.**)
+- Effect: fight with a sword and an **empty shield hand**: every melee hit is followed by an off-hand strike (22% of the hit since review R21; it began at 50%). Its three own abilities are shelved with the sword skills (5.3), so the strike is the whole reward. You give up the shield's defense. Balanced so it is a distinct style, not a must-have. (The engine can't hold two weapons at once, so the second blade is the off-hand strike. **Claude's call, Jay can veto.**)
 - The trial: a stone circle hidden in Floor 8's apex cave. Step on it with the requirements met and the Twin Fang Warden rises; defeat it to claim the skill.
 - If a Twin Fang holder dies on Death Game or the season ends, the slot reopens next season (not mid-season) **(Claude's call)**.
 
@@ -616,7 +606,7 @@ Jay, 2026-11-16: *"i think each spawn should be a little different. there should
 **Shop ideas (from research into other OT servers' shops, 2026-11-29; all eight kept, Q120, and folded into the catalogue above).** All of them follow the rule above: looks, comfort and convenience, never power.
 
 1. **Death Game memorial cosmetics:** a fancy gravestone, statue or epitaph for your character's spot on the Memorial wall (Hearthgate and the website) when a Death Game character dies.
-2. **Finisher and level-up effects:** a custom burst when you land a sword-skill finisher or gain a level. Looks only.
+2. **Finisher and level-up effects:** a custom burst when you land a killing blow or gain a level (it was drawn for sword-skill finishers, shelved in 5.3; Q157). Looks only.
 3. **House servants:** an NPC who lives in your house and works as a banker, cook or seller (official Tibia's "hirelings" are among its best sellers), plus outfits for them.
 4. **Supporter milestones:** an exclusive outfit when an account's total shop spending passes a set amount (Gunzodus and Ezodus do this), and loyalty titles that grow with each month of support. Titles only, no skill bonus (Gunzodus's loyalty gives skills; ours must not).
 5. **Guild banners and Spire Siege skins:** banners for guild halls and a look for the castle while your guild holds it.
@@ -648,7 +638,7 @@ Jay's rules (2026-11-08): *"Cave bot will be built in, but when it's enabled xp 
 - Boss rooms (field and floor bosses) refuse to let a cavebot character in.
 - **Where it doesn't work at all (QA16; Q60, Claude's call; Jay, 2026-11-27: "cavebot needs to but turned on after the end of the first week. two weeks is two long."):** never in the four starter grounds (the Ratwarren, Toad Pond, Sproutling Glade, Waspgrass Fields), and nowhere on Floor 1 in the first 7 days of a season (the launch week, from the owner's `/launch start`). There a botting character earns no experience and no loot.
 - **Followers:** a character in a party within 7 tiles of a botting member gets the same experience and loot cut (Q16).
-- **No automatic sword-skill or spell rotation** in the client: the bot's attack helper and combo module are taken out by the installer (Q16).
+- **No automatic spell rotation** in the client: the bot's attack helper and combo module are taken out by the installer (Q16).
 - **Auto-targeting on its own (no cavebot) costs nothing.** It's a convenience for players at the keyboard **(Claude's call)**.
 
 **In fights with players, the helpers only heal (Jay, 2026-11-25):** *"i think the bot should work for pvp strictly for healing. no auto hasting or auto counters to any pvp elements, strictly healing."*

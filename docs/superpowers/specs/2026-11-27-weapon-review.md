@@ -171,7 +171,7 @@ Jay: "should it continue to grow if the player manages to make it floor 2 with t
 **What it gives:**
 1. **A new name:** `<awakened name>, Ascended` (e.g. "Stairlord's Edge, Ascended").
 2. **Your name carved in it, for good:** "Ascended by Aldra at the Floor 2 boss, Season 1." The line stays if the weapon is traded or sold later, so an ascended weapon is a piece of server history. (Its familiarity still resets for the next owner.)
-3. **A legacy line (side-grade):** your sword-skill combos stay open **one second longer** (5 s instead of 4) while you hold it **(Claude's call)**. It is fun and visible, and it counts inside the rating band, so its overall power stays the same.
+3. **A legacy line (side-grade):** **a small attack speed bonus with that weapon** (your own hits with it come about 5% sooner) **(Claude's call)**. It counts inside the rating band, so its overall power stays the same. (Until 2026-12-11 this was "sword-skill combos stay open one second longer"; sword skills are shelved, `docs/superpowers/specs/2026-12-11-sword-skills-shelved-design.md`.)
 4. **A look:** a small sparkle on its hits; later its own icon (an art request for Grok).
 5. **For the character:** the title **Unbroken**, an entry on the Discoveries page and the website, and a server-wide announcement ("Aldra brought the Stairlord's Edge to the top of Floor 2!").
 6. **Heirloom (once):** at the Weaponsmith you can **lay it to rest**: the ascended weapon becomes a house trophy (it can't be wielded again), and your **current** weapon gains **2 familiarity levels** at once. The stubborn path then pays you back when you finally switch: a fresh Floor 3 weapon passes the old one after about 1.4 h instead of 2.45 h. It's a small, one-off reward for a hard thing. **(Claude's call, Q106.)**
@@ -191,7 +191,7 @@ Jay: "should it continue to grow if the player manages to make it floor 2 with t
 - `tools/gen_economy.py`: the Swift commission price (gold plus Rough shards) and the retune fee. Every class still earns at its grounds.
 - `lib/spirebound/gear.lua`: `sb_bond` (set, check, look text), the hit, cooldown and element effects (through the existing damage hook `SpireGear.onDealtPerk`, which already changes hit size), awakening only the weapon in hand (C6), retune, and ascension (`sb_ascended`, `sb_ascended_by`).
 - `lib/spirebound/progress.lua`: the bond check in `SpireProgress.credit`.
-- The sword-skill code: the per-weapon skill lines, the Swift and Heavy cooldown factors, and the ascended combo window. **Not** the style tree or mastery files (another session owns those).
+- The sword-skill code: the per-weapon skill lines, the Swift and Heavy cooldown factors, and the ascended combo window (all three gone with sword skills, 2026-12-11: the ascended weapon gives a small attack speed bonus instead, and the kinds' sword-skill lines wait for the Armoury, AR1 to AR5). **Not** the style tree or mastery files (another session owns those).
 - The Gate Hound, the four hidden beasts, the Weaponsmith (commission, retune, lay to rest), and three to four side quests for the elemental weapons.
 - The Next-upgrade window: an "Other Floor 1 weapons" list with sources (Relics never shown until found).
 - Market: the WA2 test, and a block if needed.

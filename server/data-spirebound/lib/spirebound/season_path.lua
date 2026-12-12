@@ -4,7 +4,7 @@ SpirePath = { TIER_POINTS = 100 }
 
 SpirePath.GOALS = {
 	{ id = "d_hunt", period = "day", track = "kill", need = 300, pts = 10, text = "Defeat 300 monsters" },
-	{ id = "d_combo", period = "day", track = "combo", need = 25, pts = 10, text = "Land 25 sword-skill combos" },
+	{ id = "d_first", period = "day", track = "kill", need = 60, pts = 10, text = "Defeat 60 monsters" }, -- (was "land 25 combos": sword skills are shelved, SK2)
 	{ id = "d_fish", period = "day", track = "fish", need = 5, pts = 10, text = "Catch 5 fish" },
 	{ id = "w_hunt", period = "week", track = "kill", need = 3000, pts = 40, text = "Defeat 3,000 monsters" },
 	{ id = "w_boss", period = "week", track = "boss", need = 3, pts = 40, text = "Defeat 3 bosses" },

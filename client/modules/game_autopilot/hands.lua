@@ -1,7 +1,7 @@
 -- The night run's hands (tools/nightrun, design docs/superpowers/specs/2026-12-06-night-run-playtesters-design.md 6.1).
 -- Used by autopilot.lua when the run file says "fair": true. Everything here comes from what a player can see:
 --   * the spells: the client's own spellbook (gamelib/spells.lua, the window a player opens) for this class and level,
---     plus the weapon-skill bar under the map (game_spirebound) - never the server's test command "/pilot fightkit";
+--     never the server's test command "/pilot fightkit" (sword skills and their bar are shelved: legacy/sword_skills);
 --   * a spell it has not learned yet is found out the way a player finds out: the server says no, and it stops trying
 --     until its next level;
 --   * gear: the "You see ..." line a Look gives (attack, armour, who may wield it, weight);
@@ -22,7 +22,6 @@ function H.serverVoc(clientVoc) return SERVER_VOC[clientVoc] or clientVoc end
 H.use = {}          -- words -> { considered, used, refused, kind, name }
 H.unlearned = {}    -- words the server refused as not learned / not this class (until the next level)
 H.lastCast = nil    -- { words, t }
-H.combo = nil       -- { tag, t } the last weapon skill (opener -> link -> finisher within 4 s)
 H.looks = {}        -- item key -> parsed look
 H.lookQueue = {}
 H.pendingLook = nil
@@ -46,7 +45,6 @@ end
 -- what the spellbook's one-line description says the spell does
 function H.kindOf(s)
     local d = (s.description or ''):lower()
-    if s.type == 'Sword skill' then return 'skill' end
     if d:find('^heals you and your party') then return 'heal_party' end
     if d:find('^heals everyone of your party') or d:find('^a heal that jumps') then return 'ally_party' end
     if d:find('^heals a friend %(say the name') then return 'heal_target' end
@@ -80,7 +78,7 @@ function H.buildKit(player)
     local k = { attack = {}, heal = {}, skills = {}, ally = {}, buff = {}, food = {}, owned = {}, shield = {} }
     local book = SpellInfo and SpellInfo.Default or {}
     for name, s in pairs(book) do
-        if s.type ~= 'Sword skill' and table.contains(s.vocations or {}, H.serverVoc(voc)) and learnLevel(s, voc) <= lvl
+        if table.contains(s.vocations or {}, H.serverVoc(voc)) and learnLevel(s, voc) <= lvl
                 and (s.mana or 0) <= maxMana and not H.unlearned[s.words] then
             local kind = H.kindOf(s)
             local cd = math.max(1, (s.exhaustion or 2000) / 1000)
@@ -117,15 +115,6 @@ function H.buildKit(player)
         if (a.last or false) ~= (b.last or false) then return not a.last end
         return a.mana < b.mana
     end)
-    -- the weapon-skill bar a player sees under the map
-    local bar = modules.game_spirebound and modules.game_spirebound.skillBar and modules.game_spirebound.skillBar() or {}
-    for _, s in ipairs(bar) do
-        if not H.unlearned[s.words] then
-            table.insert(k.skills, { words = s.words, mana = 0, cd = math.max(1, (s.cd or 4000) / 1000), range = 1, tag = s.tag, name = s.name })
-            track(s.words, s.name, 'skill (' .. tostring(s.tag) .. ')')
-            k.owned[#k.owned + 1] = s.name
-        end
-    end
     return k
 end
 
@@ -135,8 +124,8 @@ function H.describeKit(k)
         for _, e in ipairs(list) do out[#out + 1] = e.name or e.words end
         return table.concat(out, ', ')
     end
-    return string.format('attack [%s] heal [%s] skills [%s] ally [%s] buff [%s] food [%s]', names(k.attack), names(k.heal),
-        names(k.skills), names(k.ally), names(k.buff), names(k.food))
+    return string.format('attack [%s] heal [%s] ally [%s] buff [%s] food [%s]', names(k.attack), names(k.heal),
+        names(k.ally), names(k.buff), names(k.food))
 end
 
 -- class thresholds (design 6.1: "by health thresholds that depend on the class")
@@ -158,18 +147,6 @@ function H.cast(e)
     local u = H.use[e.words]
     if u then u.used = u.used + 1 end
     H.lastCast = { words = e.words, t = clock() }
-    if e.tag then H.combo = { tag = e.tag, t = clock() } end
-end
-
--- a weapon skill that carries the combo on gets a bonus: opener, then link, then finisher within 4 s (+30% damage)
-function H.comboBonus(e)
-    if not e.tag then return 0 end
-    local c = H.combo
-    local live = c and clock() - c.t < 4
-    if e.tag == 'opener' and not live then return 6 end
-    if live and c.tag == 'opener' and e.tag == 'link' then return 40 end
-    if live and c.tag == 'link' and e.tag == 'finisher' then return 60 end
-    return 0
 end
 
 -- the server's answer to a cast it refused

@@ -58,8 +58,8 @@ local MODES = {
 local chosen = {} -- playerId -> { voc = id, mode = id }
 
 local function giveKit(player, vocId)
-	-- Take back the yard's practice club and put the path's weapon in the hand, so the skill bar on the right shows
-	-- this path's skills at once (Grok playtest, 2026-11-24: a Mystic still held the club and saw club skills).
+	-- Take back the yard's practice club and put the path's weapon in the hand, so the new climber
+	-- holds the right weapon at once (Grok playtest, 2026-11-24: a Mystic still held the club).
 	while player:removeItem(PRACTICE_CLUB, 1) do end
 	-- Weapons first, then the Ranger's quiver straight into the shield hand, then armour worn and the rest in the
 	-- backpack. Nothing is limited by carrying weight (SpireGive): a level 3 Ranger once lost its quiver to the floor
@@ -86,7 +86,7 @@ end
 
 local function greetCallback(npc, player)
 	if Difficulty.get(player) == Difficulty.NONE then
-		npcHandler:setMessage(MESSAGE_GREET, "Welcome to Hearthgate, |PLAYERNAME|. See the row of buttons at the bottom of your screen? Whichever path you choose fills it with that weapon's skills (Ctrl+1, 2, 3). So choose: {vanguard}, {ranger}, {arcanist} or {mystic}?")
+		npcHandler:setMessage(MESSAGE_GREET, "Welcome to Hearthgate, |PLAYERNAME|. Whichever path you choose gives you its weapon and its first spell. So choose: {vanguard}, {ranger}, {arcanist} or {mystic}?")
 	else
 		npcHandler:setMessage(MESSAGE_GREET, "Back again, |PLAYERNAME|? If the tower weighs too heavy, I can let you {step down} to an easier way of living.")
 	end
@@ -152,7 +152,7 @@ local function creatureSayCallback(npc, player, type, msg)
 				SpireProving.light(player) -- the hall is underground: light it (hand-off P2-11)
 			end
 			if proving then -- the hall's rats come straight at you (Grok session 2: "unannounced")
-				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The Proving. A few rats live in this hall and will come for you: try your attack spell on them. Your spells are on the action bar; the row of buttons at the bottom of the screen holds your weapon skills (Ctrl+1, 2, 3, or click them), which come with the weapon in your hand. Warden Ketta can heal you.")
+				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The Proving. A few rats live in this hall and will come for you: try your attack spell on them. Your spells are on the action bar at the bottom of the screen: click one or press its key. Warden Ketta can heal you.")
 			end
 			chosen[pid] = nil
 			npcHandler:setTopic(pid, 0)

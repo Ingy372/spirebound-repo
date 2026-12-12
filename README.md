@@ -1,6 +1,6 @@
 # Spirebound
 
-An original-art Open Tibia server shaped like a floating tower of floors: when anyone kills a floor boss, the next floor opens for the whole server. Four vocations with sword skills, difficulty modes up to Death Game, PvP with strong anti-bullying protection, functional houses, an Info Broker who buys secrets, fishing, and a hidden dungeon under Floor 1 that grows as the tower opens.
+An original-art Open Tibia server shaped like a floating tower of floors: when anyone kills a floor boss, the next floor opens for the whole server. Four vocations with their own weapons and spells, difficulty modes up to Death Game, PvP with strong anti-bullying protection, functional houses, an Info Broker who buys secrets, fishing, and a hidden dungeon under Floor 1 that grows as the tower opens.
 
 Engine: Canary v3.6.1 (protocol 15.11) + OTClient Redemption 4.2. Runs locally on the owner's Windows PC during development.
 

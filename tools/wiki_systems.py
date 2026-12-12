@@ -55,7 +55,7 @@ COVERAGE = {
     "quests.lua": "quests.html", "roamers.lua": "mech-finds.html", "rumours.lua": "mech-finds.html",
     "season.lua": "mech-chronicle.html", "stair_camp.lua": "mech-stair-camp.html", "company.lua": "mech-parties.html", "teasers.lua": "mech-stair-camp.html", "season_path.lua": "mech-daily.html", "secrets.lua": "mech-finds.html",
     "siege.lua": "mech-world-events.html", "spells.lua": "spells.html", "style.lua": "mech-style.html",
-    "sword_skills.lua": "sword-skills.html", "tasks.lua": "mech-tasks.html", "tasks_floors.lua": "mech-tasks.html",
+    "tasks.lua": "mech-tasks.html", "tasks_floors.lua": "mech-tasks.html",
     "townsfolk.lua": "npcs.html", "treasure_maps.lua": "mech-finds.html", "trophies.lua": "mech-finds.html",
     "upgrade_view.lua": "mech-gear.html", "vault.lua": "mech-bank.html", "wilds_data.lua": "floor-1.html",
     "works.lua": "mech-town-works.html", "works_pieces.lua": "mech-town-works.html",
@@ -64,6 +64,9 @@ COVERAGE = {
 # lib/spirebound file -> why it has no wiki page
 NOT_FOR_WIKI = {
     "cleanup.lua": "server housekeeping (forgets a player's memory at logout)",
+    "fold.lua": "balance plumbing: the shelved sword skills' damage folded into weapon hits and spells, nothing a player reads",
+    "fold_data.lua": "the fold's numbers (written by tools/balance.py), nothing a player reads",
+    "twin_fang.lua": "the Twin Fang trial is a secret on Floor 8: secrets are found, never on the wiki",
     "floor2_secrets.lua": "Floor 2's hidden places: secrets are found, never on the wiki",
     "mounts.lua": "mounts are tamed on Floor 2: Floors 2-10 have no wiki pages yet (the floor is still being built)",
     "mounts_data.lua": "mounts are tamed on Floor 2: Floors 2-10 have no wiki pages yet (the floor is still being built)",

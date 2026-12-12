@@ -373,10 +373,9 @@ def how_to_play() -> str:
         ["!lfg", "Looking-for-guild flag and party finder"],
         ["!buyhouse", "Buy a house at its door"],
     ]) + """
-<h2>Sword skills</h2>
-<p>Melee and ranged attacks come mostly from <b>sword skills</b> on a hotbar (Ctrl+1 to Ctrl+6, or click). Each weapon family has
-its own: Openers, Links and Finishers, chained for combos. Arcanists and Mystics also get big spells that unlock
-automatically as you level; no trainer, no gold.</p>
+<h2>Weapons and spells</h2>
+<p>Attack a monster and your weapon strikes by itself. Every class also learns about twenty spells of its own, on the action
+bar at the bottom of the screen: attacks, heals and support. Spells unlock automatically as you level; no trainer, no gold.</p>
 <h2>Fishing, secrets and hunting tasks</h2>
 <p>Fish every floor for rare catches and a log to complete. Find hidden secrets and sell what you know to the Info Broker
 in Hearthgate. Take daily hunting tasks from Taskmaster Rhen. There is no level cap.</p>
@@ -407,7 +406,7 @@ def floors() -> str:
     return "\n".join(out)
 
 
-VOCS = [  # (id in the game's data, key, like Tibia's, weapons, role, promotion, sword-skill weapons)
+VOCS = [  # (id in the game's data, key, like Tibia's, weapons, role, promotion, weapon kinds)
     (4, "vanguard", "Knight", "Sword, axe or club, with a shield or a second blade", "Tank, front line", "Blade Warden", ["sword", "axe", "club"]),
     (3, "ranger", "Paladin", "Bow, crossbow or thrown spear", "Ranged damage, some healing", "Far Warden", ["bow", "crossbow", "spear"]),
     (1, "arcanist", "Sorcerer", "Wand", "Area damage, big flashy spells", "High Arcanist", ["wand"]),
@@ -417,7 +416,7 @@ VOCS = [  # (id in the game's data, key, like Tibia's, weapons, role, promotion,
 
 def vocations() -> str:
     """The four classes and what each works towards: promotion, the style tree (mastery, path, final style), the spells
-    by level and the sword skills. Everything is read from the game's own data (Jay, 2026-12-11: "we need to add the
+    by level. Everything is read from the game's own data (Jay, 2026-12-11: "we need to add the
     vocation system so players can have an understanding of what they are working towards")."""
     sys.path.insert(0, str(ROOT / "tools"))
     import lua_data as L
@@ -427,7 +426,6 @@ def vocations() -> str:
         return L.table_after((lib / file).read_text(encoding="utf-8"), marker, env)
     styles = tab("gear_data.lua", "SpireGearData.style =")
     spells = [s for s in L.array(tab("spells.lua", "SpireSpells.list =", {"A": 1, "M": 2, "R": 3, "V": 4})) if isinstance(s, dict)]
-    skills = [s for s in L.array(tab("sword_skills.lua", "SwordSkills.list =")) if isinstance(s, dict)]
     promo = lua_number("lib/spirebound/facts.lua", "PROMOTION_LEVEL")
 
     def cost(x):
@@ -442,15 +440,13 @@ def vocations() -> str:
                     for _, k, _, _, role, _, _ in VOCS)
     out = [f'<div class="voc">{cards}</div>',
            "<p>Four classes, familiar to anyone who has played Tibia. You pick one from Registrar Maelis in your first ten "
-           "minutes. From there every class grows in four ways at once, and this page shows where each one leads.</p>",
+           "minutes. From there every class grows in three ways at once, and this page shows where each one leads.</p>",
            "<h2>What you work towards</h2>",
            table(["", "How you earn it", "What it gives"], [
                ["Levels and spells", "Experience, as in Tibia", "A new spell every few levels, learned by itself, no gold and no trainer"],
                ["Promotion", f"Level {promo}, at the Ascendancy", "A new title and faster health and mana regeneration"],
                ["Style tree", "Every monster you kill fills it, on top of your level",
                 "Mastery 1 to 10 in your class, then a path (one of two), then a final style (one of two): three stages of ten levels, each a little stronger, with a new spell at level 10 of each stage"],
-               ["Sword skills", "Three per weapon from the start; more at levels 60, 100 and 150",
-                "Combo attacks on their own bar: opener, link, finisher. Finish a combo in time and the finisher hits 30% harder"],
            ]),
            "<p><b>Choosing a path.</b> The first choice comes when you arrive on Floor 2. Your class trainer lets you try both "
            "paths in a sealed Path Trial first, so nobody picks blind. The second choice, your final style, opens when your "
@@ -471,11 +467,6 @@ def vocations() -> str:
         earned = "".join(f'<span class="chip gold"><i>{stage[s["style"]]}</i>{e(s["name"])}</span>'
                          for s in sorted([s for s in mine if s.get("style") in stage], key=lambda s: s["style"]))
         lost = [s["name"] for s in mine if s.get("lostArt")]
-        sk_rows = []
-        for fam in fams:
-            fs = [s for s in skills if s.get("family") == fam and not s.get("twinFang")]
-            sk_rows.append([fam.title(), ", ".join(s["name"] for s in fs if not s.get("level")),
-                            ", ".join(f'{s["name"]} ({int(s["level"])})' for s in sorted([s for s in fs if s.get("level")], key=lambda s: s["level"]))])
         out.append(
             f'<h2 id="{key}" class="voc-h"><img src="img/walk_{key}.png" alt="">{key.title()}</h2>'
             f"<p><b>{e(role)}.</b> Like Tibia's {like.lower()}. Weapons: {e(weapons.lower())}. "
@@ -484,12 +475,10 @@ def vocations() -> str:
             f"<h3>Spells by level</h3><div class=\"chips\">{chips}</div>"
             + (f'<p>Earned in the style tree:</p><div class="chips">{earned}</div>' if earned else "")
             + (f"<p>Lost Arts, taught only by the story quests of later floors: {e(', '.join(lost))}.</p>" if lost else "")
-            + f'<p>Every spell with its words, mana and cooldown: <a href="wiki/spells-{key}.html">{key.title()} spells on the wiki</a>.</p>'
-            + "<h3>Sword skills</h3>" + table(["Weapon", "From the start", "Later (level)"], sk_rows))
+            + f'<p>Every spell with its words, mana and cooldown: <a href="wiki/spells-{key}.html">{key.title()} spells on the wiki</a>.</p>')
     out.append("<p>Every class also learns six shared spells at its own pace: light, finding a player, a cleanse, a step up a "
                "level, food and haste. The rare <b>Twin Fang</b> trial (Vanguards only, three per season) unlocks a "
-               'second-blade fighting style. More: <a href="wiki/mech-style.html">style trees</a> and '
-               '<a href="wiki/sword-skills.html">sword skills</a> on the wiki.</p>')
+               'second-blade fighting style. More: <a href="wiki/mech-style.html">style trees</a> on the wiki.</p>')
     return "".join(out)
 
 

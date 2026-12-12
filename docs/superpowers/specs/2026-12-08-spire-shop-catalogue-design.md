@@ -98,7 +98,7 @@ The client can already draw all of these.
 | **Wings** | Ember wings, glass wings, raven wings, autumn leaf wings | 1,000 to 1,500 |
 | **Auras** | Slow gold motes, drifting snow, circling fireflies, a faint rune ring underfoot | 600 to 800 |
 | **Footstep trails** | Sparks, petals, frost prints, ink | 400 |
-| **Finisher effects** | The burst shown when a sword-skill finisher lands: shattering glass, a lightning fork, a bloom of petals | 600 |
+| **Finisher effects** | The burst shown on your killing blow (it was planned for sword-skill finishers; those are shelved, 2026-12-11, Q157): shattering glass, a lightning fork, a bloom of petals | 600 |
 | **Level-up effects** | A pillar of light, a ring of banners, a shower of coins | 400 |
 
 Rule: none of them may hide a player, a monster or a ground warning. In boss rooms and contested grounds other players' wings, auras and trails are drawn faint (a client option can turn them off entirely).

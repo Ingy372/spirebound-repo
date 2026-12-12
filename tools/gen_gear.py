@@ -4,7 +4,7 @@
 One table for every Spirebound weapon, armour piece, shop starter piece, tier token (Hearth Shards) and style tree,
 plus the numbers behind them. tools/balance.py --check enforces the ceiling rule, the shop rule and the pacing.
 
-Weapon power is a damage multiplier on everything the holder deals (melee, arrows, spells, sword skills):
+Weapon power is a damage multiplier on everything the holder deals (melee, arrows, spells):
     power = (1 + base + tier * TIER_STEP + awakening) * (1 + FAM_BONUS * familiarity)
 Familiarity (0-10) and style (3 stages x 10 levels) are counted in raw monster experience (before stages and bonuses).
 

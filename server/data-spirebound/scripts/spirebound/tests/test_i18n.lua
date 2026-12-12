@@ -36,7 +36,7 @@ SpireTest.add("i18n: journal text has a translation for the tab titles and secre
 end)
 
 SpireTest.add("i18n: Registrar dialogue translates, keywords stay English, Latin-1 conversion works", function()
-	local greet = "Welcome to Hearthgate, Test. See the row of buttons at the bottom of your screen? Whichever path you choose fills it with that weapon's skills (Ctrl+1, 2, 3). So choose: {vanguard}, {ranger}, {arcanist} or {mystic}?"
+	local greet = "Welcome to Hearthgate, Test. Whichever path you choose gives you its weapon and its first spell. So choose: {vanguard}, {ranger}, {arcanist} or {mystic}?"
 	local pt = SpireI18n.translate("pt", greet)
 	SpireTest.eq(pt:find("Bem-vindo a Hearthgate, Test.", 1, true) ~= nil, true, "greeting translated")
 	SpireTest.eq(pt:find("{vanguard}", 1, true) ~= nil, true, "keyword kept")

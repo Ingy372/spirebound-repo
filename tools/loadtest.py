@@ -484,7 +484,36 @@ def _check_dg(kind, want):
     return check
 
 
+def _check_sk_kill(lines):
+    """SK2: a monster killed with a sword in hand counts for the Twin Fang trial and for the daily goal that replaced
+    "land 25 combos" (60 kills, the same 10 points); no sword skill is left in the game."""
+    prep, kills = _rv(lines, "skprep")[0], _rv(lines, "skkill")
+    a, b = kills[0], kills[-1]
+    ok = (prep["blade"] == 1 and a["kills"] == 1 and b["kills"] == 60 and a["daily"] == 1 and a["dailydone"] == 0
+          and b["dailydone"] == 1 and b["points"] - a["points"] >= 10 and b["skills"] == 0)
+    return ok, (f"sword in hand: trial count {a['kills']} then {b['kills']} after 60 kills; daily goal {a['daily']} of 60, "
+                f"done={b['dailydone']} with {b['points'] - a['points']} points; sword skills loaded: {b['skills']}")
+
+
+def _check_sk_trial(lines):
+    """SK2: 999 sword kills and the trial tile stays quiet; the 1,000th kill and it wakes the Warden; beating it makes a
+    Twin Fang holder with the title and none of the three old abilities."""
+    prep, t, after = _rv(lines, "skprep")[0], _rv(lines, "sktrial"), _rv(lines, "skafter")
+    ok = (prep["sword"] >= 80 and t[0]["warden"] == 0 and t[0]["ontile"] == 0 and t[0]["kills"] == 999
+          and t[1]["warden"] == 1 and t[1]["kills"] == 1000 and after[0]["holder"] == 0
+          and after[1]["holder"] == 1 and after[1]["title"] == 1 and after[1]["abilities"] == 0)
+    return ok, (f"sword skill {prep['sword']}: at {t[0]['kills']} kills Warden={t[0]['warden']} (sent back: {1 - t[0]['ontile']}); at "
+                f"{t[1]['kills']} kills Warden={t[1]['warden']}; after the win holder={after[1]['holder']}, title={after[1]['title']}, "
+                f"old abilities in the game: {after[1]['abilities']}")
+
+
 REVIEW_CASES = [
+    dict(name="SK2 a sword kill counts for the Twin Fang trial and the daily goal", voc=4, level=30,
+         logins=[[(3, "say", "/rv skprep 0"), (1, "say", "/rv skkill " + XP_MONSTER), (2, "say", "/rv skkill " + XP_MONSTER + " 59")]],
+         stay=10, check=_check_sk_kill),
+    dict(name="SK2 the Twin Fang trial: 999 kills refused, 1,000 wakes the Warden, the win gives no abilities", voc=4, level=300,
+         logins=[[(3, "say", "/rv skprep 999 open"), (1, "say", "/rv sktrial"), (6, "say", "/rv skkill " + XP_MONSTER),
+                  (2, "say", "/rv sktrial win")]], stay=8, check=_check_sk_trial),
     dict(name="B4-0 a maxed weapon really adds its damage", voc=4, level=30,
          logins=[[(3, "say", "/rv hit"), (1, "say", "/rv weapon f1_vanguard_sword 5 1"), (1, "say", "/rv hit")]],
          check=_check_weapon),

@@ -1530,7 +1530,7 @@ local function cast(e, kind)
     log(kind .. ': ' .. e.words)
 end
 
--- fight like a player: heal when hurt, drink mana when low, and weave attack spells and weapon skills into the fight
+-- fight like a player: heal when hurt, drink mana when low, and weave attack spells into the fight
 local function useKit(player)
     if plan.noSpells or not kit then return end
     local hp = player:getHealth() / math.max(1, player:getMaxHealth())
@@ -1642,7 +1642,7 @@ local function useKit(player)
                 and (e.mana == 0 or mana - e.mana >= reserve)
             if plan.fair then NightHands.considered(e) end
             if ok then
-                local score = e.mana == 0 and (18 + (plan.fair and NightHands.comboBonus(e) or 0)) or e.mana
+                local score = e.mana == 0 and 18 or e.mana
                 if short and list == kit.attack then -- waves, bursts and strikes: worth it on a crowd
                     score = close >= 2 and (e.mana + 60) or (d <= 1 and e.mana * 0.5 or -1)
                 elseif e.dir then -- a beam or wave lined up on the target from range (P0-23)
@@ -1814,14 +1814,14 @@ local function tick()
     if modules.game_outfit and modules.game_outfit.destroy then pcall(modules.game_outfit.destroy) end
     sample(player)
     if plan.fair then
-        -- (night run) the kit from the spellbook a player opens and the weapon-skill bar, rebuilt every 20 s and after
+        -- (night run) the kit from the spellbook a player opens, rebuilt every 20 s and after
         -- each level or refusal
         if not plan.noSpells and (not kit or now() - kitAsked > 20) then
             kitAsked = now()
             local old = kit and NightHands.describeKit(kit)
             kit = NightHands.buildKit(player)
             local desc = NightHands.describeKit(kit)
-            if desc ~= old then log('fight kit (from the spellbook and the skill bar): ' .. desc) end
+            if desc ~= old then log('fight kit (from the spellbook): ' .. desc) end
         end
         NightHands.gearTick(player, log)
     elseif not plan.noSpells and not kit and now() - kitAsked > 10 then
@@ -1911,7 +1911,7 @@ local function onText(mode, text)
     end
     if text:find('^pilot fightkit:') then
         kit = parseKit(text)
-        log(string.format('fight kit: %d attack spells, %d heals, %d weapon skills (%s)', #kit.attack, #kit.heal, #kit.skills, text))
+        log(string.format('fight kit: %d attack spells, %d heals (%s)', #kit.attack, #kit.heal, text))
         return
     elseif text:find('^pilot: level') or text:find('You advanced') or text:find('[Mm]astery') or text:find('^You are now an?') then
         if plan.fair then kitAsked = 0 else kit, kitAsked = nil, 0 end -- a new level may unlock spells: ask again

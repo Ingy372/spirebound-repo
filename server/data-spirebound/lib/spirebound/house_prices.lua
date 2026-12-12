@@ -2,7 +2,7 @@
 SpireHouses = SpireHouses or {}
 SpireHouses.PRICE_PER_TILE = {
 	[1] = 1000,
-	[2] = 1700,
+	[2] = 3100,
 	[3] = 2200,
 	[4] = 2700,
 	[5] = 3200,

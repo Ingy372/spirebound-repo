@@ -162,7 +162,7 @@ foreach ($n in @("data", "modules", "mods", "init.lua", "otclientrc.lua", "LICEN
 }
 Expand-Archive -Path $otcExeZip -DestinationPath $Cli -Force
 Remove-Item -Recurse -Force $tmp
-# Spirebound client modules (floor indicator, sword-skill bar, cursors) arrive in roadmap task 1.20
+# Spirebound client modules (floor indicator, cursors) arrive in roadmap task 1.20
 if (Test-Path (Join-Path $Root "client\modules")) { Copy-Item -Recurse -Force (Join-Path $Root "client\modules\*") (Join-Path $Cli "modules") }
 # the login screen's moving picture: its frames are made here from the small video kept in git (about 200 MB, too big to keep)
 try { & python (Join-Path $Root "tools\make_login_loop.py") --install | Out-Null } catch { Write-Host "Login screen frames were not made: $_" }

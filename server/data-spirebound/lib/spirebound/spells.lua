@@ -24,7 +24,6 @@
 SpireSpells = {}
 
 -- Group cooldowns in milliseconds (Tibia's standard: attack 2 s, healing 1 s, support 2 s).
--- Sword skills share the "attack" group (with their own 1 s), so spells and sword skills weave, not stack.
 SpireSpells.GROUP_COOLDOWN = { attack = 2000, healing = 1000, support = 2000 }
 
 SpireSpells.BLANK_RUNE = 3147
