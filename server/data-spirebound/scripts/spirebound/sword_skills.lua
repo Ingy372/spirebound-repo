@@ -61,6 +61,8 @@ for i, def in ipairs(SwordSkills.list) do
 	end
 	local cbType, cbName = makeFormula(def)
 	combat:setCallback(cbType, cbName)
+	SwordSkills.combats = SwordSkills.combats or {} -- for the gamemaster's /showskills tour
+	SwordSkills.combats[def.key] = combat
 
 	local spell = Spell("instant")
 	function spell.onCastSpell(creature, var)

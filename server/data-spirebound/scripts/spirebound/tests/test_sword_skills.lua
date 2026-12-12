@@ -49,3 +49,9 @@ SpireTest.add("sword skills: every skill registered as a spell", function()
 		end
 	end
 end)
+
+SpireTest.add("sword skills: the gamemaster's /showskills tour has a combat for every skill", function()
+	for _, d in ipairs(SwordSkills.list) do
+		SpireTest.eq(SwordSkills.combats and SwordSkills.combats[d.key] ~= nil, true, d.key)
+	end
+end)
