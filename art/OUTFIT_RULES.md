@@ -139,8 +139,16 @@ back on a horse facing east and well forward on one facing west, and its walk fr
 - The riding pose is built on top of the approved outfit, never beside it: the approved model is posed with its legs
   astride and nothing else moved (`"ride"` in `art/models/humanoid.py`; `art/models/<name>_ride.py`), and every pixel
   the pose did not move is taken from the approved standing frame, hand touch-ups and all (`art/studio/vanguard_ride/ride.py`).
-- Facing east and west the far leg is taken out; facing south and north both legs show, one each side of the mount.
-- The seat is on the saddle cloth: `SEAT` in `ride.py`, per direction. If a mount's saddle moves, the seat moves.
+- **Folded, not hanging** (the lead, 2026-12-11, sending back a first pose that "reads as a standing figure laid over
+  the pony"): the ankles are set high and forward so the thigh lies along the saddle and the lower leg is short
+  against the mount's side; shield and sword are carried up at the body. Nothing of the rider hangs to hoof height.
+- **South and north are east and west turned about the diagonal**, exactly as the mount's are. Tibia's own riding
+  outfit is built that way (outfit 128: pixel for pixel in all nine frames), and it is what puts the rider on the same
+  spot of the animal in every direction. Never pose south and north separately.
+- The seat (`SEAT` in `ride.py`, east and west only) is set with the numbers of
+  `python art/workbench/stage.py seat --mount ours:<mount> --rider ours:<outfit>`: the rider's height above the back,
+  his reach below it and past the belly line, and where he sits along the body, ours beside Tibia's 128 on 435
+  (east: 7 above, 23 below, +5 past the belly line; west: 13, 19, +3), with a 6x close-up of the four directions.
 - The rider goes up and down with the mount's back through the walk; the legs do not step.
 - Addons ride along above the legs (`art/output/<name>_a<k>/ride`).
 - Packed as the outfit's second pose by `tools/make_creature_sheets.py` (any look with an `art/output/<name>/ride`

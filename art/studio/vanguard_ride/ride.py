@@ -5,7 +5,10 @@ Built on top of the approved outfit, never beside it (art/OUTFIT_RULES.md "Ridin
      (sh art/pipeline/render.sh vanguard_ride);
   2. every pixel the pose did not move is taken from the approved standing frame, hand touch-ups included;
   3. the far leg, which the mount's body hides, is taken out and the join is finished by hand (ERASE, PAINT);
-  4. the figure is moved so its seat is on the mount's saddle (SEAT), and rides the mount's back up and down per frame.
+  4. the figure is moved so its seat is on the mount's saddle (SEAT), and rides the mount's back up and down per frame;
+  5. south and north are the east and west riding frames turned about the diagonal, exactly as Tibia's own riding
+     outfit is built (checked on outfit 128: pixel for pixel in all nine frames) and as the mount is: the rider then
+     sits on the same spot of the animal in all four directions.
 Writes frames/<dir>_<0..8>.png here and, with --export, art/output/vanguard/ride/.
 """
 from __future__ import annotations
@@ -26,12 +29,12 @@ MOUNT = "fell_pony_c"
 
 # Where the figure goes, per direction: how far the riding render is moved on the rider's own canvas so the seat lands
 # on the saddle cloth of the Fell Pony (the client draws the rider's canvas 8 px up-left of the mount's).
-SEAT = {"E": (-4, -2), "W": (14, -6), "S": (4, -12), "N": (4, 10)}
+SEAT = {"E": (-5, 2), "W": (10, 0)}
 # Pixels taken out (the far leg and what hung from it), as boxes (x0, y0, x1, y1) on the riding render, inclusive.
-ERASE = {"E": [(47, 35, 54, 42)], "W": [], "S": [], "N": []}
+ERASE = {"E": [], "W": []}
 # Hand pixels put in afterwards on the riding render: {row: (first column, letters)}; letters from PAL, "." leaves alone,
 # "_" clears.
-PAINT = {"E": {}, "W": {}, "S": {}, "N": {}}
+PAINT = {"E": {}, "W": {}}
 PAL = {"K": (24, 16, 16), "k": (40, 32, 36)}
 # How the rider follows the mount's back through the walk (pixels, per walk frame 1..8), read from the mount's frames.
 BOB = {}
@@ -90,15 +93,14 @@ def back_bob(d):
 
 
 def frames(d):
+    if d in "SN":                                          # the diagonal rule: south from east, north from west
+        return [np.ascontiguousarray(f.transpose(1, 0, 2)) for f in frames("E" if d == "S" else "W")]
     c = seated(d)
     out = []
     bob = back_bob(d)
     for k in range(9):
         dx, dy = SEAT[d]
-        if d in "EW":
-            dy += bob[k]
-        else:
-            dx += bob[k]
+        dy += bob[k]
         f, lost = moved(c, dx, dy)
         if lost:
             print(f"  {d}_{k}: {lost} px fall off the canvas")
@@ -126,7 +128,7 @@ def main(argv):
                 continue
             dst = OUT / f"vanguard_a{a}" / "ride"
             dst.mkdir(parents=True, exist_ok=True)
-            for d in DIRS:
+            for d in "EW":
                 r = load(OUT / "vanguard_ride" / "frames" / f"{d}_0.png")
                 base = pushed(load(OUT / "vanguard" / "bench_base" / f"{d}_0.png"))
                 ov = pushed(load(src / f"{d}_0.png"))
@@ -134,8 +136,10 @@ def main(argv):
                 bob = back_bob(d)
                 for k in range(9):
                     dx, dy = SEAT[d]
-                    f, _ = moved(ov, dx + (0 if d in "EW" else bob[k]), dy + (bob[k] if d in "EW" else 0))
+                    f, _ = moved(ov, dx, dy + bob[k])
+                    f[allf[d][k][..., 3] == 0] = 0         # and never outside the seated figure
                     Image.fromarray(f).save(dst / f"{d}_{k}.png")
+                    Image.fromarray(np.ascontiguousarray(f.transpose(1, 0, 2))).save(dst / f"{'S' if d == 'E' else 'N'}_{k}.png")
             print(f"exported addon {a} to {dst}")
 
 

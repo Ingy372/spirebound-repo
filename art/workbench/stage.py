@@ -254,6 +254,85 @@ def cmd_show(a):
         print("wrote", p)
 
 
+# ================================================================ the seat (how a rider sits on a mount, in numbers)
+# The lead, 2026-12-11, sending back a rider who "reads as a standing figure laid over the pony": measure the rider's
+# height above the saddle and how far he reaches below the back line, for the Tibia pair and for ours, per direction.
+def seat_numbers(mount, rider, d, mount_shift):
+    """The standing frame, measured the way east is drawn: south and north are first turned about the diagonal (how
+    Tibia and we build them), so "above the back" and "below the belly line" mean the same in all four."""
+    mf, rf = mount.frames[d][0], rider.frames[d][0]
+    m, r = placements(mf.shape[0], mount_shift, rf.shape[0], rider.shift, (0, 0))
+    ox, oy = min(m[0], r[0]), min(m[1], r[1])
+    size = max(m[0] - ox + mf.shape[1], r[0] - ox + rf.shape[1], m[1] - oy + mf.shape[0], r[1] - oy + rf.shape[0])
+    M, R = np.zeros((size, size), bool), np.zeros((size, size), bool)
+    M[m[1] - oy:m[1] - oy + mf.shape[0], m[0] - ox:m[0] - ox + mf.shape[1]] = mf[..., 3] > 0
+    R[r[1] - oy:r[1] - oy + rf.shape[0], r[0] - ox:r[0] - ox + rf.shape[1]] = rf[..., 3] > 0
+    if d in "SN":
+        M, R = M.T, R.T
+    if not R.any() or not M.any():
+        return None
+    rows, cols = np.nonzero(R.any(1))[0], np.nonzero(R.any(0))[0]
+    top, bottom = int(rows.min()), int(rows.max())
+    mid = cols[len(cols) // 4:len(cols) - len(cols) // 4]                 # the middle half of the rider's width
+    tops = [int(np.argmax(M[:, x])) for x in mid if M[:, x].any()]
+    back = int(np.median(tops)) if tops else int(np.nonzero(M.any(1))[0].min())
+    canvas = np.zeros((size, size, 4), np.uint8)
+    canvas[..., 3] = M * 255
+    belly = C.leg_rows_of(canvas, "E")[1]                                 # the mount's body line, where its legs begin
+    mrows, mcols = np.nonzero(M.any(1))[0], np.nonzero(M.any(0))[0]
+    return {"rider": [int(cols.max() - cols.min() + 1), bottom - top + 1],
+            "mount": [int(mcols.max() - mcols.min() + 1), int(mrows.max() - mrows.min() + 1)],
+            "above_back": back - top, "below_back": bottom - back, "below_belly": bottom - belly,
+            "on_mount": round(float((R & M).sum()) / float(R.sum()), 2),
+            "along": round(float((cols.mean() - mcols.min()) / max(mcols.max() - mcols.min(), 1)), 2)}
+
+
+def seat_lines(pairs):
+    """pairs: [(label, mount, rider, shift)]. Plain lines, one per direction and pair."""
+    out = ["How the rider sits, standing frame (south and north measured turned about the diagonal, like east and west):",
+           "  above the back = rider's top over the mount's back line under him; below the back = how far he reaches under",
+           "  that line; past the belly = how far under the line where the mount's legs begin (minus = he ends above it);",
+           "  on the mount = share of the rider's pixels that lie over the mount; along = where his middle is from the",
+           "  mount's tail end (0) to its head end (1) for east and south, head end (0) to tail end (1) for west and north."]
+    for d in DIRS:
+        for label, mount, rider, shift in pairs:
+            n = seat_numbers(mount, rider, d, shift)
+            if n is None:
+                continue
+            out.append(f"  facing {d}  {label:<26} rider {n['rider'][0]}x{n['rider'][1]} px  above the back {n['above_back']:>3}  "
+                       f"below the back {n['below_back']:>3}  past the belly {n['below_belly']:>+4}  on the mount {n['on_mount']:.0%}  "
+                       f"along {n['along']}")
+    return out
+
+
+def seat_closeup(pairs, ground, path, zoom=6):
+    """The four standing directions, one row per pair, on the ground, at `zoom`."""
+    cells = [[compose(mount, rider, d, 0, ground, shift) for d in DIRS] for _l, mount, rider, shift in pairs]
+    w = max(c.width for row in cells for c in row) * zoom
+    sheet = Image.new("RGB", (4 * (w + 6) + 6, len(pairs) * (w + 20) + 6), (36, 40, 38))
+    dr = ImageDraw.Draw(sheet)
+    for j, (row, pair) in enumerate(zip(cells, pairs)):
+        dr.text((8, j * (w + 20) + 4), pair[0], fill=(230, 230, 230))
+        for i, c in enumerate(row):
+            sheet.paste(c.resize((c.width * zoom, c.height * zoom), Image.NEAREST).convert("RGB"), (6 + i * (w + 6), j * (w + 20) + 20))
+    sheet.save(path)
+
+
+def cmd_seat(a):
+    mount, rider = C.load_look(a.mount), load_rider(a.rider)
+    refm, refr = C.load_look(a.ref_mount), load_rider(a.ref_rider)
+    shift = tuple(a.mount_shift) if a.mount_shift else mount.shift
+    pairs = [(f"{refr.label.split(' (')[0]} on {refm.label}", refm, refr, refm.shift),
+             (f"{rider.label.split(' (')[0]} on {mount.label}", mount, rider, shift)]
+    out = C.guard_out(Path(a.out_dir) if a.out_dir else OUT_BASE / (a.out or mount.label))
+    out.mkdir(parents=True, exist_ok=True)
+    lines = seat_lines(pairs)
+    print("\n".join(lines))
+    (out / "seat.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    seat_closeup(pairs, ground_tile(a.ground), out / f"seat_{a.zoom}x.png", a.zoom)
+    print("wrote", out / f"seat_{a.zoom}x.png", "and seat.txt")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -268,6 +347,17 @@ def main(argv=None):
     s.add_argument("--out")
     s.add_argument("--out-dir")
     s.set_defaults(fn=cmd_show)
+    e = sub.add_parser("seat")
+    e.add_argument("--mount", required=True)
+    e.add_argument("--rider", required=True)
+    e.add_argument("--ref-mount", default="tibia:435")
+    e.add_argument("--ref-rider", default="tibia:128")
+    e.add_argument("--ground", default="grass")
+    e.add_argument("--zoom", type=int, default=6)
+    e.add_argument("--mount-shift", type=int, nargs=2)
+    e.add_argument("--out")
+    e.add_argument("--out-dir")
+    e.set_defaults(fn=cmd_seat)
     t = sub.add_parser("selftest")
     t.set_defaults(fn=lambda a: sys.exit(selftest()))
     a = p.parse_args(argv)
