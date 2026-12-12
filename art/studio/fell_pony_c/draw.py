@@ -56,6 +56,13 @@ EAR_TURN = (3, 7)                                # walk frames on which the near
 # the hand finish does not carry yet.
 SN_OWN = False
 
+# Jay, 2026-12-11: "count all of the legs on the tibia horse for each direction, then count the legs on our horse and
+# match it." Counted with `construct.py legs` (Tibia's horse, look 435): facing west and north two legs show (the far
+# pair is behind the near pair and the body) but for a frame or two of the walk; facing east and south three show but
+# for two frames. The frames listed here are the ones in which our far legs are behind the near ones and the body
+# too, so they are not drawn. The approved east standing frame shows three, as Tibia's does, and is not touched.
+FAR_HIDDEN = {"E": (6, 7), "W": (0, 1, 2, 4, 5, 6, 8)}
+
 _cache = {}
 
 
@@ -65,7 +72,10 @@ def load(view, f):
         a = np.asarray(Image.open(HERE / "renders" / f"{view}_{f}.png").convert("RGBA")).astype(int)
         names = json.loads((HERE / "renders" / "legend.json").read_text())["parts"]
         on = a[..., 3] > 0
-        _cache[key] = (np.where(on, a[..., 0] // 8, -1), a[..., 1] / 255.0, names)
+        part = np.where(on, a[..., 0] // 8, -1)
+        if f in FAR_HIDDEN.get(view, ()):
+            part[np.isin(part, [names.index(n) for n in D.FAR if n in names])] = -1
+        _cache[key] = (part, a[..., 1] / 255.0, names)
     return _cache[key]
 
 

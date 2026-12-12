@@ -13,6 +13,8 @@ beside the chest and not as a sliver behind it; used with a rung's "stagger"), "
 larger or smaller where it sits, e.g. the muzzle), "far_fore_stand": {"W": tiles} (the standing far forefoot moved that
 far forward in that view only: the model stands with one forefoot ahead of the other, so east and west differ), "per_rung": {rung: {any of these}} (a rung's own
 settings over the rest: a bigger or smaller pony, the head carried differently, for that camera only)}.
+A rung may also carry "far_feet": {"E": [fore, hind], "W": [...]} (tiles forward (+) or back): that frame's far feet in
+that view, so a far leg shows beside the near one, or goes behind it, where the Tibia look's leg count says so.
 
 rungs.json: [{"rung": "A", "kind": "tilt", "elevation": 35}, {"rung": "F", "kind": "oblique", "shear": 0.71}, ...]
 A rung may also carry (the turn ladder, Jay 2026-12-11: "the lift on the camera is right but it needs to shift a little
@@ -161,6 +163,9 @@ def main():
                     if (_rot @ Vector((0.0, top.y, 0.0))).y > 0:
                         foot = foot.copy()
                         foot.x += (stagger[0] if front else stagger[1]) * _st
+                        ff = (r.get("far_feet") or {}).get(d)   # this frame's far feet in this view, tiles forward (+):
+                        if ff:                               # [fore, hind], so a far leg shows beside the near one or not
+                            foot.x += float(ff[0] if front else ff[1])
                         if front and t_walk is None:         # a view's own standing far forefoot, forward (+) or back
                             foot.x += float((body_now.get("far_fore_stand") or {}).get(d, 0.0))
                         if front and any(_fs):               # the far shoulder set forward and out (a body setting)

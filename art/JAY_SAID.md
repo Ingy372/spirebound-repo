@@ -58,7 +58,7 @@ For anything Jay judges by eye (an outfit, an addon, a mount, a boss, a shop loo
 
 ## Mounts
 
-- "count all of the legs on the tibia horse for each direction, then count the legs on our horse and match it." (2026-12-11.) The number of legs that show is matched to the Tibia look in every direction and every frame, not only east. Lead's count of the standing frames by eye: Tibia 435 south 4, east 3, north 2, west 2; ours 3 in all four. Count with a tool, frame by frame, before sending.
+- "count all of the legs on the tibia horse for each direction, then count the legs on our horse and match it." (2026-12-11.) The number of legs that show is matched to the Tibia look in every direction and every frame, not only east. Lead's count of the standing frames by eye: Tibia 435 south 4, east 3, north 2, west 2; ours 3 in all four. Count with a tool, frame by frame, before sending. Counted with `construct.py legs` the same day: Tibia 435 standing shows south 3, east 3, north 2, west 2 (south is east turned about the diagonal, pixel for pixel, so it cannot show a fourth); run `python art/workbench/construct.py legs ours:<name> tibia:<id>` and look at its picture for every four-legged creature.
 
 - "did you examine the picture that was sent at all? the test character is standing on in the horse, not riding it." (2026-12-11, the Fell Pony's first in-game pictures; the lead had seen it and sent them anyway.) A mount is not shown to Jay, in game or on a sheet, until one of OUR class outfits sits on it in a riding pose in all four directions: seat on the saddle, legs astride, the pony's head and neck in front of the rider and its rump behind. A known fault like this is fixed before the picture goes, never sent with a note.
 

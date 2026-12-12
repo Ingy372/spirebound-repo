@@ -202,6 +202,22 @@ exactly where the underlay's do (`art/puppets/fell_pony_cam/finish.py` prints th
 against drawn, and the largest difference; nothing over 1 px). In Tibia's camera the far feet stand up and to the left
 of the near feet, fore and hind feet lie along the diagonal, and the legs are angled forms.
 
+## How many legs show (Jay, 2026-12-11)
+
+"count all of the legs on the tibia horse for each direction, then count the legs on our horse and match it."
+
+- Count with the tool, never by eye: `python art/workbench/construct.py legs ours:<name> tibia:<id>` gives the legs
+  showing in every direction and frame, ours beside the Tibia look, and a picture with each counted leg coloured
+  (under `.local/`). Look at the picture: the count is information, and a tail hanging to the feet can fool it.
+- Tibia's horse (435): facing east and south three legs show standing and in six of the eight walk frames (two in the
+  other two); facing west and north two show standing and in six walk frames (three in the other two). South is east
+  turned about the diagonal, so it has east's count exactly, and north has west's. The War Horse (392) is the same.
+- So the far pair is not treated alike in east and west. Facing east the far foreleg shows beside the near one; facing
+  west both far legs are behind the near pair and the body and are not drawn, but for the frame or two where a far
+  leg swings clear. Which frames: `FAR_HIDDEN` in the creature's `draw.py`, and `FAR_FEET` in its `walk_render.py`
+  for a far foot set forward or back so it shows.
+- The Fell Pony showed three in every direction; it now has Tibia's count in every direction and frame.
+
 ## The camera tool and the sprite studio (2026-12-08)
 
 - **Before drawing:** fit the camera (`python art/workbench/camera.py fit tibia:<closest look> --body quadruped`, once per kind of body; the horse camera is `cameras/horse.json`). Then draw over the block underlay (`camera.py block <body> --camera <name>`), made from the creature's own body file in `art/workbench/bodies/`. Tibia draws its creatures from above and in front, not as a side elevation (Jay, 2026-12-09: "the tibian horse looks like its drawn more from a top view almost. 1 of its legs isnt visable"): one barrel covering the leg tops, no belly line, a far leg hidden, the back and mane seen from on top. The horse camera reads about 60 degrees down given a real horse's build (`cameras/horse.json`; its tilt is not settled by the pixels alone).

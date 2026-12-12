@@ -7,6 +7,7 @@ tools to help dial in accuracy in creating these sprites, animations or anything
   python art/workbench/construct.py compare <ours> <reference> [<reference> ...] [--out NAME]
   python art/workbench/construct.py motion <ours> <reference> [--view E|N|S|W|all] [--kind auto|quadruped|biped]
   python art/workbench/construct.py angle <ours> <reference>
+  python art/workbench/construct.py legs <ours> [<reference> ...]    how many legs show, per direction and frame
   python art/workbench/construct.py selftest
 
 A <look> is one of:
@@ -2026,6 +2027,155 @@ def cmd_angle(a):
     return diffs
 
 
+# ================================================================ the leg count
+# Jay, 2026-12-11: "count all of the legs on the tibia horse for each direction, then count the legs on our horse and
+# match it." Below the body line (the row where the figure narrows to legs) every row is cut into its lit stretches:
+# transparent pixels and dark outline pixels divide one leg from the next, and only lit shapes at least LEG_LONG rows
+# long count. The legs that show are the largest number of stretches found side by side in at least LEG_ROWS rows. A
+# tail hanging as low as the feet and cut off from the hind leg by an outline would be counted, and a leg raised so
+# high that under LEG_LONG rows of it lie below the body line is not: look at the picture. Facing south or north the sprite is first turned about the diagonal (how Tibia builds a
+# horse, and ours), so its legs point down the picture like east's and west's.
+LEG_DARK = 14.0          # luminance under which a pixel is outline, not coat (Tibia's and our outlines are under 12)
+LEG_BAND = 0.62          # the body line: the first row below the middle whose width is under this share of the widest
+LEG_ROWS = 2             # rows a leg must show in, beside the others
+LEG_LONG = 4             # rows a lit shape must span below the body line to be a leg at all
+LEG_REACH = 0.25         # ...and how far down the leg band it must come (a share of the band)
+LEG_WIDE = 2             # a stretch narrower than this is a stray pixel, not a leg
+
+
+def leg_rows_of(img, facing):
+    """({row: [(x0, x1), ...]} lit stretches below the body line, the body line's row); for south and north the picture
+    is turned about the diagonal first, so "row" is then a column of the sprite."""
+    a = np.asarray(img).astype(float)
+    if facing in "SN":
+        a = a.transpose(1, 0, 2)
+    on = a[..., 3] > 0
+    if not on.any():
+        return {}, 0
+    lum = a[..., 0] * 0.299 + a[..., 1] * 0.587 + a[..., 2] * 0.114
+    ys = np.nonzero(on.any(1))[0]
+    width = on.sum(1)
+    mid = (ys.min() + ys.max()) // 2
+    line = next((y for y in range(mid, ys.max() + 1) if width[y] < LEG_BAND * width.max()), ys.max())
+    lit = on & (lum >= LEG_DARK)
+    lit[:line] = False
+    bottom = int(ys.max())
+    # a dark line between two lit stretches divides two legs only if it runs on down the leg for LEG_LONG rows; a
+    # shorter one is a hoof's or a feather's own shading and is closed up
+    gaps = {}
+    for y in range(line, bottom + 1):
+        runs = _runs(lit[y])
+        gaps[y] = [(x1 + 1, n0 - 1) for (x0, x1), (n0, n1) in zip(runs[:-1], runs[1:])
+                   if n0 - x1 - 1 <= 3 and on[y, x1 + 1:n0].all()]
+    keep = set()
+    for y in sorted(gaps):
+        for g in gaps[y]:
+            chain, cur = [(y, g)], g
+            for yy in range(y + 1, bottom + 1):
+                nxt = next((h for h in gaps.get(yy, []) if h[0] <= cur[1] + 1 and h[1] >= cur[0] - 1), None)
+                if nxt is None:
+                    break
+                chain.append((yy, nxt))
+                cur = nxt
+            if len(chain) >= LEG_LONG:
+                keep.update(chain)
+    shape = lit.copy()
+    for y in gaps:
+        for g in gaps[y]:
+            if (y, g) not in keep:
+                shape[y, g[0]:g[1] + 1] = True
+    legs = np.zeros_like(shape)                          # a leg is LEG_LONG rows long and comes down past the middle of
+    deep = line + LEG_REACH * (bottom - line)            # the leg band: a tail or a wisp of hair does not
+    for n_, cy, cx in components(shape, eight=False):
+        if cy.max() - cy.min() + 1 >= LEG_LONG and cy.max() >= deep:
+            legs[cy, cx] = True
+    rows = {}
+    for y in range(line, bottom + 1):
+        segs = [(x0, x1) for x0, x1 in _runs(legs[y]) if x1 - x0 + 1 >= LEG_WIDE]
+        if segs:
+            rows[int(y)] = segs
+    return rows, int(line)
+
+
+def leg_count(img, facing):
+    rows, _ = leg_rows_of(img, facing)
+    n = [len(v) for v in rows.values()]
+    return max((k for k in range(1, 9) if sum(1 for v in n if v >= k) >= LEG_ROWS), default=0)
+
+
+def leg_counts(look):
+    """{direction: [legs showing in the standing frame, walk frame 1, ...]}"""
+    return {d: [leg_count(f, d) for f in look.frames[d]] for d in DIRS}
+
+
+def legs_picture(looks, path, zoom=4):
+    """Every frame with its leg stretches coloured by their place in the row (first red, second green, third blue,
+    fourth pink) and the body line in yellow, one block of four rows per look."""
+    tint = [(255, 60, 60), (60, 255, 60), (80, 140, 255), (255, 80, 255), (255, 255, 255)]
+    n = max(len(lk.frames[d]) for lk in looks for d in DIRS)
+    size = max(lk.frames["S"][0].shape[0] for lk in looks)
+    cell = size * zoom + 4
+    sheet = Image.new("RGB", (40 + n * cell, len(looks) * (4 * cell + 16)), (40, 40, 40))
+    dr = ImageDraw.Draw(sheet)
+    for b_, lk in enumerate(looks):
+        y0 = b_ * (4 * cell + 16)
+        dr.text((4, y0 + 2), lk.label, fill=(255, 255, 255), font=_font())
+        for r, d in enumerate(DIRS):
+            for k, f in enumerate(lk.frames[d]):
+                im = _on_grey(f, zoom)
+                rows, line = leg_rows_of(f, d)
+                dd = ImageDraw.Draw(im)
+                turned = d in "SN"
+                if turned:
+                    dd.line([(line * zoom, 0), (line * zoom, im.height)], fill=(255, 255, 0))
+                else:
+                    dd.line([(0, line * zoom), (im.width, line * zoom)], fill=(255, 255, 0))
+                for y, segs in rows.items():
+                    for i, (x0, x1) in enumerate(segs):
+                        c0, c1, m = x0 * zoom, (x1 + 1) * zoom - 1, y * zoom + zoom // 2
+                        dd.line([(m, c0), (m, c1)] if turned else [(c0, m), (c1, m)], fill=tint[min(i, 4)])
+                dd.text((2, 2), f"{d}{k}: {leg_count(f, d)}", fill=(255, 255, 255), font=_font())
+                sheet.paste(im, (40 + k * cell, y0 + 16 + r * cell))
+    sheet.save(path)
+
+
+def legs_table(looks, counts):
+    lines = []
+    for d in DIRS:
+        for lk, c in zip(looks, counts):
+            lines.append(f"  facing {d}  {lk.label:<22} stand {c[d][0]}   walk " + " ".join(str(v) for v in c[d][1:]))
+    return lines
+
+
+def legs_differences(ours, ref, co, cr):
+    out = []
+    for d in DIRS:
+        n = min(len(co[d]), len(cr[d]))
+        bad = [(k, co[d][k], cr[d][k]) for k in range(n) if co[d][k] != cr[d][k]]
+        if not bad:
+            out.append(f"  facing {d}: the same number of legs shows in every frame")
+            continue
+        words = "; ".join(f"{'standing' if k == 0 else 'walk frame ' + str(k)}: ours {a_}, {ref.label} {b_}" for k, a_, b_ in bad)
+        out.append(f"  facing {d}: {len(bad)} of {n} frames differ ({words})")
+    return out
+
+
+def cmd_legs(a):
+    looks = [load_look(a.ours)] + [load_look(r) for r in a.refs]
+    counts = [leg_counts(lk) for lk in looks]
+    out = guard_out(Path(a.out_dir) if a.out_dir else OUT_BASE / (a.out or f"legs_{looks[0].label}"))
+    out.mkdir(parents=True, exist_ok=True)
+    print("Legs that show (lit stretches side by side below the body line; information for the artist, checked by eye on the picture):")
+    lines = legs_table(looks, counts)
+    for ref, cr in zip(looks[1:], counts[1:]):
+        lines.append(f"against {ref.label}:")
+        lines += legs_differences(looks[0], ref, counts[0], cr)
+    print("\n".join(lines))
+    legs_picture(looks, out / "legs.png")
+    (out / "legs.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"wrote {out / 'legs.png'} (each leg's stretches in its own colour, the yellow line is the body line) and legs.txt")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -2057,6 +2207,12 @@ def main(argv=None):
     g.add_argument("--out")
     g.add_argument("--out-dir")
     g.set_defaults(fn=cmd_angle)
+    lg = sub.add_parser("legs")
+    lg.add_argument("ours")
+    lg.add_argument("refs", nargs="*")
+    lg.add_argument("--out")
+    lg.add_argument("--out-dir")
+    lg.set_defaults(fn=cmd_legs)
     t = sub.add_parser("selftest")
     t.set_defaults(fn=lambda a: sys.exit(selftest()))
     a = p.parse_args(argv)
@@ -2286,6 +2442,29 @@ def selftest():
     ad = angle_differences(angle_study(along), angle_study(aflat))
     check([t for _w, t in ad if "facing E" in t and "taller on its legs" in t], "longer legs against body depth are named",
           ad[:2])
+    # the leg count: a made-up side view with a known number of legs showing
+
+    def ltoy(xs, tail=False, split=None):
+        im = np.zeros((64, 64, 4), np.uint8)
+        im[24:40, 12:52] = (150, 110, 60, 255)                # body
+        for x in xs:
+            im[40:58, x:x + 5] = (150, 110, 60, 255)          # a leg, five wide
+            im[40:58, x] = im[40:58, x + 4] = (8, 6, 4, 255)  # its own dark outline
+            im[57, x:x + 5] = (8, 6, 4, 255)
+        if split is not None:                                 # a hoof's short dark line: still one leg
+            im[54:56, split] = (8, 6, 4, 255)
+        if tail:
+            im[40:44, 8:11] = (230, 220, 200, 255)            # a short wisp of tail hair below the body line
+        return im
+    check(leg_count(ltoy([16, 40]), "E") == 2, "two legs showing are counted as two", leg_count(ltoy([16, 40]), "E"))
+    check(leg_count(ltoy([16, 34, 40]), "E") == 3, "a far leg beside a near one makes three", leg_count(ltoy([16, 34, 40]), "E"))
+    check(leg_count(ltoy([14, 20, 36, 44]), "E") == 4, "four legs", leg_count(ltoy([14, 20, 36, 44]), "E"))
+    check(leg_count(ltoy([16, 40], tail=True), "E") == 2, "a wisp of tail hair is not a leg")
+    check(leg_count(ltoy([16, 40], split=18), "E") == 2, "a hoof's own short dark line does not make two legs of one")
+    check(leg_count(ltoy([16, 34, 40]).transpose(1, 0, 2), "S") == 3, "south is counted turned about the diagonal")
+    two, three = Look("two", {d: [ltoy([16, 40])] * 2 for d in DIRS}), Look("three", {d: [ltoy([16, 34, 40])] * 2 for d in DIRS})
+    ld = legs_differences(three, two, leg_counts(three), leg_counts(two))
+    check(any("facing E: 2 of 2 frames differ" in t and "ours 3, two 2" in t for t in ld), "a leg too many is said per frame", ld[1:2])
     bad = results.count(False)
     print(f"construct selftest: {'ALL PASS' if not bad else str(bad) + ' FAILED'} ({len(results)} checks)")
     return 1 if bad else 0
