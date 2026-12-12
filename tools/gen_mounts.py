@@ -76,7 +76,7 @@ CALF_PITY_RANGE = (1.5, 3.0) # balance.py --check: the limit is this many times 
 # open: its way of getting it is not built yet, ROADMAP), coat herd (Fell Ponies), rare, hint (Wyn's board, said only
 # to someone who does not have it yet). Hints for the secret beast stay riddles (DESIGN 9.6: nothing points at a secret).
 MOUNTS = [
-    dict(id=1, key="fell_pony_dun", name="Dun Fell Pony", look=421, how="saddle", herd=1, art="fell_pony",
+    dict(id=1, key="fell_pony_dun", name="Dun Fell Pony", look=2359, how="saddle", herd=1, art="fell_pony_c",
          hint="The dun ponies graze the Downs. Gentle one with patience and oat cake: ask me about the first saddle."),
     dict(id=2, key="fell_pony_grulla", name="Grulla Fell Pony", look=437, how="saddle", herd=2, art="fell_pony_grulla",
          hint="The grulla ponies, mouse-grey with black points, keep their own meadows on the Downs. The herd you gentle decides the coat."),

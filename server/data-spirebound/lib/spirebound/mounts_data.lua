@@ -26,7 +26,7 @@ SpireMountData = {
 	CALF_PITY = 80,
 	NO_RIDE = { { 1210, 1012, 1253, 1042, 5, 7 }, { 2120, 1007, 2180, 1046, 4, 7 } },
 	MOUNTS = {
-		{ id = 1, key = "fell_pony_dun", name = "Dun Fell Pony", look = 421, how = "saddle", hint = "The dun ponies graze the Downs. Gentle one with patience and oat cake: ask me about the first saddle.", herd = 1 },
+		{ id = 1, key = "fell_pony_dun", name = "Dun Fell Pony", look = 2359, how = "saddle", hint = "The dun ponies graze the Downs. Gentle one with patience and oat cake: ask me about the first saddle.", herd = 1 },
 		{ id = 2, key = "fell_pony_grulla", name = "Grulla Fell Pony", look = 437, how = "saddle", hint = "The grulla ponies, mouse-grey with black points, keep their own meadows on the Downs. The herd you gentle decides the coat.", herd = 2 },
 		{ id = 3, key = "fell_pony_red", name = "Red Dun Fell Pony", look = 438, how = "saddle", hint = "The red duns are the shyest herd on the Downs. Come the week they're named, take your oat cake to them.", herd = 3 },
 		{ id = 4, key = "grazer_yearling", name = "Horned Grazer Yearling", look = 673, how = "open", hint = "A grazer yearling will take salt from a steady hand at the edge of its herd, once the grown ones have been dealt with." },

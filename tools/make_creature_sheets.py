@@ -74,7 +74,11 @@ NEW_LOOKS = {"vanguard": 2001, "ranger": 2002, "arcanist": 2003, "mystic": 2004,
              "stairwarden": 2214,
              # Floor 2's Pass boss and the four N6 looks (Jay, 2026-12-08: "everything in approval is approved except for
              # the outfit addons for the 4 vocational classes"): all AUTO_PLACE bodies, placed like the animals (2354+)
-             "horn_brute": 2354, "chain_ghoul": 2355, "glasswing": 2356, "the_unfinished": 2357, "trap_mimic": 2358}
+             "horn_brute": 2354, "chain_ghoul": 2355, "glasswing": 2356, "the_unfinished": 2357, "trap_mimic": 2358,
+             # the Fell Pony, Floor 2's first mount, tacked (Jay, 2026-12-11, on the east frame: "yes on the pony. lets
+             # give it a shot, animated it and import it and see how it looks in game"): art/studio/fell_pony_c, placed
+             # like the animals. tools/gen_mounts.py points the Dun Fell Pony at this look.
+             "fell_pony_c": 2359}
 
 
 # approved corpses (art/CORPSE_RULES.md) -> the spare Tibia corpse chain they reskin in the client: four items

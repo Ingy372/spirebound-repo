@@ -50,6 +50,7 @@ dapple_fawn
 dorrow
 drain_matron
 elder_sproutling
+fell_pony_c
 gate_hound
 glasswing
 goldback_toad

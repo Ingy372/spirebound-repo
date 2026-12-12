@@ -3188,6 +3188,45 @@
    "size": 50
   },
   {
+   "name": "fell_pony_c",
+   "file": "fell_pony_c.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2359,
+   "shift": [
+    0,
+    0
+   ],
+   "boxes": [
+    [
+     10,
+     4,
+     53,
+     57
+    ],
+    [
+     6,
+     10,
+     57,
+     53
+    ],
+    [
+     10,
+     6,
+     53,
+     57
+    ],
+    [
+     4,
+     10,
+     57,
+     53
+    ]
+   ],
+   "addons": 0,
+   "size": 57
+  },
+  {
    "name": "corpse_sentinel",
    "file": "corpse_sentinel.bmp.lzma",
    "count": 3,
