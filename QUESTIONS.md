@@ -8,12 +8,6 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
-### Q156. Sword skills become ordinary spells: three details (2026-12-11)
-You said first to remove them, then: "no no. we dont need to take out all the skills. the skills are techincally spells arent they? so just swap the name from sword skills back to spells." Checked: yes, each one is a spell under the hood. But they are not in `!spells` today; they have their own name, their own six-button bar, and a combo rule (three in a row makes the last hit 30% harder). Design: `docs/superpowers/specs/2026-12-11-sword-skills-become-spells-design.md`. They will be called spells everywhere and listed in `!spells` and the wiki with the rest.
-- **My recommendation:** (1) drop the combo rule, the one part that is not how Tibia plays, and fold its bonus into the finishing spells so nobody gets weaker; (2) keep the six-button bar as a plain quick bar for the spells of the weapon in your hand; (3) keep them free of mana and tied to the weapon.
-- **Other ways:** keep the combo rule; remove the bar and leave players to set hotkeys; give them a mana cost like Tibia's knight spells.
-- **Assumed until you answer:** my three recommendations, built after the 2026-12-11 playtest.
-
 ### Q155. The Arcanist's mana shield costs more than it can pay for; the Mystic has none (2026-12-09, caster testers)
 You said casters play with mana shields. Checked: only the Arcanist has one (Mana Ward, from level 14); the Mystic has none at any level. With the testers playing your way at level 20, the Mystic (healing with spells, drinking mana) cleared Floor 1's grounds with 0 to 1 deaths and two to three times the experience. The Arcanist holding Mana Ward emptied 70 mana potions every run (about 210 to 290 an hour, 12 to 16 thousand gold against 3 to 6 thousand earned) and then died.
 - **My recommendation:** make Mana Ward cheaper to hold (each point of damage costs less mana) and give the Mystic a mana shield of its own at level 14, then measure again over a night. Decide Q154 (cheaper mana potions) after that, since this may settle most of it.
@@ -39,6 +33,10 @@ Climbers from Floor 1 come out on a ledge beside the road west of Highrest. It i
 ---
 
 ## Answered
+
+### Q156. Sword skills (answered 2026-12-11)
+Three details of turning sword skills into ordinary spells were open here.
+- Jay's answer (2026-12-11, after watching all of them in game): **visually that was very disappointing ... i think its just an extra system to keep track of. we might bring it back later and let players vote on it. but i am not a fan and think all focus should be put into spells instead.** So they come out and are kept in the archive for a possible return. Design: `docs/superpowers/specs/2026-12-11-sword-skills-shelved-design.md`; roadmap SK1, SK2, SP1.
 
 ### Q9. Protection from stronger players (rewritten 2026-11-27)
 Outside the PvP zones and boss rooms: nobody can attack a player below level 50; you can't start a fight with anyone below 70% of your level; and you take less damage when three or more players attack you at once.
