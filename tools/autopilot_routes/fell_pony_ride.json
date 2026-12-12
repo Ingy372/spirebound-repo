@@ -25,11 +25,7 @@
   },
   {
    "do": "wait",
-   "seconds": 2
-  },
-  {
-   "do": "wait",
-   "seconds": 4
+   "seconds": 3
   },
   {
    "do": "shot",
@@ -38,7 +34,7 @@
   {
    "do": "walk",
    "to": [
-    2075,
+    2074,
     1249,
     7
    ]
@@ -54,24 +50,8 @@
   {
    "do": "walk",
    "to": [
-    2075,
-    1252,
-    7
-   ]
-  },
-  {
-   "do": "wait",
-   "seconds": 1
-  },
-  {
-   "do": "shot",
-   "name": "fell_pony_south"
-  },
-  {
-   "do": "walk",
-   "to": [
     2072,
-    1252,
+    1249,
     7
    ]
   },
@@ -87,7 +67,7 @@
    "do": "walk",
    "to": [
     2072,
-    1249,
+    1247,
     7
    ]
   },
@@ -98,6 +78,22 @@
   {
    "do": "shot",
    "name": "fell_pony_north"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "fell_pony_south"
   }
  ],
  "floors": [
