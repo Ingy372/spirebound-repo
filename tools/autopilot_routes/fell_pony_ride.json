@@ -1,0 +1,107 @@
+{
+ "character": "Pilot Vanguard",
+ "noSpells": true,
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2072,
+    1249,
+    7
+   ],
+   "note": "the Downs, in the open"
+  },
+  {
+   "do": "say",
+   "text": "/pilot clear"
+  },
+  {
+   "do": "say",
+   "text": "/pilot mount 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "shot",
+   "name": "fell_pony_mounted"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2075,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "fell_pony_east"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2075,
+    1252,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "fell_pony_south"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1252,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "fell_pony_west"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "fell_pony_north"
+  }
+ ],
+ "floors": [
+  2
+ ],
+ "about": "Mount art check: a test character gets the Dun Fell Pony, mounts in the open on the Downs and rides east, south, west and north, with a screenshot facing each way"
+}

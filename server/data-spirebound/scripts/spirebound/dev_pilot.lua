@@ -15,6 +15,7 @@
 --   /pilot spawn name, n, hp   (spell tests) top up to n monsters of that name around you, each with hp health
 --   /pilot clear           remove every monster within 9 tiles
 --   /pilot give id, n      items into the backpack (says if they did not fit)
+--   /pilot mount [id]      (mount art checks) that mount for this test account, and up on it (1 = the Dun Fell Pony)
 --   /pilot emptybag        (M1 tests) empty the backpack
 --   /pilot pvphit          (M5 tests) start the player-fight lock, as if a player had hit you
 --   /pilot playtime n      (RV6 tests) count as having played n seconds (test characters otherwise skip the 2-hour shield)
@@ -328,6 +329,17 @@ function pilot.onSay(player, words, param)
 			fine = { chance = 0, quality = 0, class = 0 }, masterwork = { mw = 0, other = 0.999 } }
 		SpireGear.testRolls[player:getId()] = rolls[rest] or rolls.fine
 		player:sendTextMessage(MESSAGE_STATUS, "pilot: next kill drops " .. (rolls[rest] and rest or "fine"))
+	elseif cmd == "mount" then -- (mount art checks) "/pilot mount [id]": that mount (1, the Dun Fell Pony) for this test account, and up on it
+		local id = tonumber(rest) or 1
+		if not SpireMounts or not SpireMounts.byId(id) then
+			player:sendCancelMessage("pilot: no such mount")
+			return true
+		end
+		SpireMounts.grant(player, id)
+		local o = player:getOutfit() -- and up on it, through the game's own outfit path (the riding rules still decide)
+		o.lookMount = SpireMounts.byId(id).look
+		player:setOutfit(o)
+		player:sendTextMessage(MESSAGE_STATUS, "pilot: mount " .. id .. " given, look " .. SpireMounts.byId(id).look)
 	elseif cmd == "give" then
 		local id, n = rest:match("(%d+)%D+(%d+)")
 		local before = player:getItemCount(tonumber(id))

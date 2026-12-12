@@ -290,6 +290,15 @@ if __name__ == "__main__":
         Image.fromarray(img).save(HERE / "frames" / f"{view}_{f}.png")
         Image.fromarray(bare[(view, f)][0]).save(HERE / "frames_bare" / f"{view}_{f}.png")
         Image.fromarray(lay["tack"]).save(HERE / "tack" / f"{view}_{f}.png")
+        if (view, f) == ("W", 0):                          # the west standing frame's layers, as east's are kept
+            (HERE / "layers" / "W").mkdir(parents=True, exist_ok=True)
+            for nm in ORDER:
+                Image.fromarray(lay[nm]).save(HERE / "layers" / "W" / f"{nm}.png")
+            Image.fromarray(img).save(HERE / "standing_W.png")
+            (HERE / "render_W.png").write_bytes((HERE / "renders" / "W_0.png").read_bytes())
+            legend = json.loads((HERE / "render_E.png.json").read_text())
+            legend["facing"] = "W"
+            (HERE / "render_W.png.json").write_bytes((json.dumps(legend, indent=1) + "\n").encode())
         spurs, dents = D.rough(img[..., 3] > 0)
         if spurs or dents:
             rough_left.append(f"{view} frame {f}: sticking out {spurs}, dents {dents}")
