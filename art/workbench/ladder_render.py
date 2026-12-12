@@ -18,7 +18,7 @@ rungs.json: [{"rung": "A", "kind": "tilt", "elevation": 35}, {"rung": "F", "kind
 A rung may also carry (the turn ladder, Jay 2026-12-11: "the lift on the camera is right but it needs to shift a little
 now. you can see 3 legs in the tibian horse and only 2 on ours"):
   "turn": degrees the creature is turned about the upright axis in its east and west views, positive = the head comes
-          toward the viewer (south and north are not turned);
+          toward the viewer (south and north are not turned by it; "turn_sn" turns those, clockwise from above);
   "stagger": [fore, hind] in strides: in the east and west views the far fore and far hind feet stand that far
           forward (+) or back (-) of where the model puts them, so a far leg is not hidden exactly behind a near one;
   "like": the rung whose per_rung body settings it uses; "dirs": the directions to render (default all four).
@@ -151,6 +151,8 @@ def main():
             rig.set_direction(facing, d, 0.0)
             if turn and d in "EW":                              # east: clockwise from above brings the head south
                 facing.rotation_euler.z += math.radians(-turn if d == "E" else turn)
+            if r.get("turn_sn") and d in "SN":                  # south and north: "turn_sn" degrees, positive = clockwise
+                facing.rotation_euler.z += math.radians(-float(r["turn_sn"]))   # from above, so a flank shows
             if Q is not None and (any(stagger) or any(far_sh)) and d in "EW":
                 rot = facing.rotation_euler.to_matrix()          # the far side is the one further north on the ground
                 stride, orig_leg = creature.SPEC.get("stride", 0.1), Q._leg

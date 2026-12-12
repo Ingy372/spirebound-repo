@@ -107,6 +107,10 @@ def load_rider(spec):
         lk = C.tibia_look(lid, mounted=True)
         return Rider(f"Tibia outfit {lid} (riding pose)", lk.frames, lk.shift)
     lk = C.load_look(spec)
+    ride = ROOT / "art" / "output" / spec.split(":")[-1] / "ride"
+    if spec.startswith("ours:") and "@" not in spec and ride.is_dir():      # its riding pose, as the game packs it
+        fr = {d: [np.array(Image.open(ride / f"{d}_{k}.png").convert("RGBA")) for k in range(9)] for d in DIRS}
+        return Rider(f"{lk.label} (riding pose)", fr, lk.shift)
     return Rider(f"{lk.label} (standing frames: ours have no riding pose yet)", lk.frames, lk.shift,
                  "our outfits have no riding pose yet: their standing frames are shown")
 

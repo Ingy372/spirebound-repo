@@ -114,3 +114,37 @@ How to make them: `FORCE=1 sh art/pipeline/render.sh vanguard_a1` (the rendered 
 - **Hand work:** do faces, addon pieces and small fixes in the sprite studio (`art/workbench/studio.py`). Lock the approved design first (`lock`: approved pixels then refuse paint, and `lock --verify` proves it), so an addon is drawn on top of the approved outfit and never redraws it.
 - **Head addons:** run the motion check on the walk (`construct.py motion ... --kind biped`) to see that a head addon follows the head (the crown region).
 - **Jay's notes:** send him the marking page (`studio.py mark <name> --serve`) when a note is vague.
+
+## Riding (the pose a class outfit needs on a mount)
+
+Jay, 2026-12-11, on the first in-game pictures of the Fell Pony: "the test character is standing on in the horse, not
+riding it." Found the same day, and how it is fixed:
+
+**How the client draws a rider** (OTClient Redemption, the same as Tibia's own client):
+1. The mount is drawn first, at the creature's tile, moved up-left by the mount's own shift (ours and Tibia's mounts: none).
+2. The outfit is drawn on top of it, always: the whole rider covers the mount wherever they overlap, in every
+   direction. It is moved up-left by the outfit's shift (8, 8 for ours and for Tibia's people), so a pixel (x, y) on
+   the rider's canvas lies over pixel (x - 8, y - 8) of the mount's.
+3. Which outfit frames: an outfit holds two poses, on foot and riding (the file's "pattern depth" of 2). Mounted, the
+   client takes the second. **An outfit with only one pose is drawn in its walking frames on top of the mount.**
+   That was ours: looks 2001 to 2008 had no riding frames at all. The offsets were right.
+4. There is no clipping and nothing of the mount is ever drawn in front of the rider. So what the mount must hide
+   (the far leg) is left out of the riding frames, and the rider is placed where the mount's head and neck are not.
+
+**How Tibia's own outfit rides** (outfit 128, measured for its boxes only): the figure is crouched small (about 29 by
+31 px against 33 by 37 standing), leaning forward, one leg hanging to a boot at the mount's belly line; it sits well
+back on a horse facing east and well forward on one facing west, and its walk frames barely differ from its standing one.
+
+**Our rule**
+- The riding pose is built on top of the approved outfit, never beside it: the approved model is posed with its legs
+  astride and nothing else moved (`"ride"` in `art/models/humanoid.py`; `art/models/<name>_ride.py`), and every pixel
+  the pose did not move is taken from the approved standing frame, hand touch-ups and all (`art/studio/vanguard_ride/ride.py`).
+- Facing east and west the far leg is taken out; facing south and north both legs show, one each side of the mount.
+- The seat is on the saddle cloth: `SEAT` in `ride.py`, per direction. If a mount's saddle moves, the seat moves.
+- The rider goes up and down with the mount's back through the walk; the legs do not step.
+- Addons ride along above the legs (`art/output/<name>_a<k>/ride`).
+- Packed as the outfit's second pose by `tools/make_creature_sheets.py` (any look with an `art/output/<name>/ride`
+  folder) and written into the client's files by `tools/install_effects.py`.
+- Never shown to Jay, in game or on a sheet, until `python art/workbench/stage.py show --mount ours:<mount> --rider
+  ours:<outfit>` shows the rider seated in all four directions; then the same in the client.
+- Done so far: the male Vanguard (2001). The other seven looks still stand.

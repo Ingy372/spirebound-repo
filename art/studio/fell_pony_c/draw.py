@@ -51,6 +51,11 @@ TAIL_SWING = [0, 0, 1, 1, 0, 0, -1, -1]          # columns the lower tail hair s
 FEATHER_REACH = 2.3                              # pixels of leg above a hoof that are feather
 EAR_TURN = (3, 7)                                # walk frames on which the near ear turns a pixel back
 
+# South and north: False = east and west turned about the diagonal (what is installed). True = each from its own
+# render (build_sn, sn_finish.py): a trial, not finished: at the size that fits the canvas the head is 10 px wide and
+# the hand finish does not carry yet.
+SN_OWN = False
+
 _cache = {}
 
 
@@ -112,11 +117,13 @@ def base(view, f, legacy):
     lay_of = np.full((64, 64), "", object)
     xs = np.nonzero(on.any(0))[0]
     mid = (xs.min() + xs.max()) // 2
+    ys_ = np.nonzero(on.any(1))[0]
+    midy = (ys_.min() + ys_.max()) // 2
     material = D.MATERIAL if legacy else MATERIAL
     for y, x in zip(*np.nonzero(on)):
         nm = names[part[y, x]]
         mat[y, x] = material.get(nm, "coat")
-        hind = (x < mid) if view == "E" else (x > mid)
+        hind = (x < mid) if view == "E" else (x > mid) if view == "W" else (y < midy) if view == "S" else (y > midy)
         lay_of[y, x] = ("far_fore" if nm in D.FAR else ("near_hind" if hind else "near_fore") if nm in D.LEGS
                         else D.LAYER.get(nm, "body"))
     if not legacy:                                       # the feather: the leg's last pixels above each hoof
@@ -182,7 +189,60 @@ def clean(lay):
     return lay
 
 
+def build_sn(view, f, tack=True):
+    """South and north, each from its own render (the same body through the same lift, turned so a flank shows). Their
+    hand work (sn_finish.py) is drawn on that view's own standing frame and rides on its parts through the walk."""
+    import sn_finish as F
+    lay, light, on, lay_of = base(view, f, False)
+    ref, now = group_masks(view, 0), group_masks(view, f)
+    where = {g: (False, *align(ref[g], now[g])) if ref[g].any() and now[g].any() else (False, 0, 0)
+             for g in ("head", "neck", "body", "tail")}
+    for layer, group, rows in F.FINISH[view]:
+        for (y, x), ch in cells(rows).items():
+            Y, X = put((y, x), where[group])
+            if 0 <= Y < 64 and 0 <= X < 64:
+                if ch == "_":
+                    for nm in ORDER:
+                        lay[nm][Y, X] = 0
+                else:
+                    lay[layer][Y, X] = (*PAL[ch], 255)
+    far = lay["far_fore"][..., 3] > 0
+    for y, x in zip(*np.nonzero(far)):
+        for xx in (x - 1, x + 1):
+            if 0 <= xx < 64 and on[y, xx] and not far[y, xx]:
+                lay["far_fore"][y, x] = (*PAL["K"], 255)
+    if tack:
+        for group, rows in F.TACK[view]:
+            for (y, x), ch in cells(rows).items():
+                Y, X = put((y, x), where[group])
+                if 0 <= Y < 64 and 0 <= X < 64 and compose(lay)[Y, X, 3] > 0:
+                    lay["tack"][Y, X] = (*next(c for lim, c in D.TACK_PAL[ch] if light[Y, X] >= lim), 255)
+    return finish_outline(lay, False)
+
+
+def finish_outline(lay, legacy):
+    whole = compose(lay)[..., 3] > 0
+    for y, x in zip(*np.nonzero(whole)):
+        if not any(0 <= yy < 64 and 0 <= xx < 64 and whole[yy, xx] for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1))):
+            for nm in ORDER:
+                lay[nm][y, x] = 0
+    if not legacy:
+        clean(lay)
+    whole = compose(lay)[..., 3] > 0
+    skip = {PAL[ch] for ch in D.OUTLINE_SKIP}
+    for nm in ORDER:
+        L = lay[nm]
+        for y, x in zip(*np.nonzero(L[..., 3] > 0)):
+            keep_pale = (legacy or nm in HAIR_LAYERS) and tuple(int(v) for v in L[y, x][:3]) in skip
+            if not keep_pale and any(not (0 <= yy < 64 and 0 <= xx < 64 and whole[yy, xx])
+                                     for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1))):
+                L[y, x] = (*PAL["K"], 255)
+    return lay
+
+
 def build(view, f, tack=True):
+    if view in "SN":
+        return build_sn(view, f, tack)
     legacy = (view, f) == ("E", 0)
     lay, light, on, lay_of = base(view, f, legacy)
     where = {g: place(g, view, f) for g in ("head", "neck", "body", "tail")}
@@ -253,7 +313,7 @@ def diagonal(img):
 
 def all_frames(tack=True):
     out = {}
-    for view in "EW":
+    for view in ("EWSN" if SN_OWN else "EW"):
         for f in range(FRAMES + 1):
             lay = build(view, f, tack)
             out[(view, f)] = (compose(lay), lay)
@@ -268,8 +328,9 @@ def export(name, frames):
         q.unlink()
     for (view, f), (img, _) in frames.items():
         Image.fromarray(img).save(root / "frames" / f"{view}_{f}.png")
-        Image.fromarray(diagonal(img)).save(root / "frames" / f"{'S' if view == 'E' else 'N'}_{f}.png")
-    meta = {"name": name, "studio": "fell_pony_c", "walk_frames": FRAMES, "order": list("NESW"), "diagonal_views": True,
+        if not SN_OWN and view in "EW":
+            Image.fromarray(diagonal(img)).save(root / "frames" / f"{'S' if view == 'E' else 'N'}_{f}.png")
+    meta = {"name": name, "studio": "fell_pony_c", "walk_frames": FRAMES, "order": list("NESW"), "diagonal_views": not SN_OWN,
             "shift": [0, 0], "auto_place": [1, 1], "parts": ["none"], "palette": "fell_pony_c"}
     (root / "meta.json").write_bytes((json.dumps(meta, indent=1) + "\n").encode())
     sheet = Image.new("RGBA", ((FRAMES + 1) * 64, 4 * 64), (0, 0, 0, 0))

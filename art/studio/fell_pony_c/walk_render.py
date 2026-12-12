@@ -24,6 +24,7 @@ import camera as cam          # noqa: E402
 import partmatch as pm        # noqa: E402
 
 MODEL, FRAMES = "fell_pony", 8
+SN_TURN = 30
 RAW = ROOT / ".local" / "review" / "tools" / "camera" / "ladder" / MODEL / "walk_raw"
 BODY = ROOT / "art" / "workbench" / "ladder" / "fell_pony_stocky.json"
 
@@ -34,14 +35,22 @@ def main():
     base = {"like": "C", "kind": "tilt", "elevation": 55, "turn": turn["degrees"], "dirs": ["E", "W"]}
     rungs = [dict(base, rung="F0", stagger=turn["stagger"])]
     rungs += [dict(base, rung=f"F{i + 1}", t=i / FRAMES) for i in range(FRAMES)]
+    # south and north from their own renders through the same lift as east and west (55 degrees down), the pony turned
+    # 30 degrees so a flank shows and the legs come down under the body. The diagonal turn of east left the legs
+    # straight out sideways ("a pony lying on its side"), and so does the slanted rule (tried: Tibia's own south
+    # horse hides it with short tucked legs).
+    for letter, d, turn_sn in (("G", "S", SN_TURN), ("H", "N", -SN_TURN)):
+        sn = {"like": "SN" if d == "S" else "NN", "kind": "tilt", "elevation": 55, "turn_sn": turn_sn, "dirs": [d]}
+        rungs += [dict(sn, rung=f"{letter}0")] + [dict(sn, rung=f"{letter}{i + 1}", t=i / FRAMES) for i in range(FRAMES)]
     if "--bake-only" not in sys.argv:
         cam.run_ladder_renders(MODEL, RAW, rungs, BODY)
     meta = json.loads((RAW / "meta.json").read_text(encoding="utf-8"))
     out = HERE / "renders"
     out.mkdir(exist_ok=True)
-    for d in "EW":
-        raws = [(np.array(Image.open(RAW / f"F{i}_{d}_id.png")), np.array(Image.open(RAW / f"F{i}_{d}_normal.png")),
-                 meta["rungs"][f"F{i}"]["linear"]) for i in range(FRAMES + 1)]
+    for d in "EWSN":
+        R = {"E": "F", "W": "F", "S": "G", "N": "H"}[d]
+        raws = [(np.array(Image.open(RAW / f"{R}{i}_{d}_id.png")), np.array(Image.open(RAW / f"{R}{i}_{d}_normal.png")),
+                 meta["rungs"][f"{R}{i}"]["linear"]) for i in range(FRAMES + 1)]
         pm.bake_arrays(*raws[0], meta["supersample"])
         home = pm.bake_arrays.placed                      # the standing frame against the bottom-right, as always
         for dy, dx in sorted(((dy, dx) for dy in range(-3, 4) for dx in range(-4, 5)), key=lambda v: abs(v[0]) + abs(v[1])):

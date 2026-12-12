@@ -141,8 +141,16 @@ def main() -> None:
             if new_look and f"{name}_a{k}" in approved and len(layers) == k and ov.exists():
                 layers.append(ov)
         # client order: for each frame group / step, every addon row (base, addon 1, addon 2), each N E S W
+        # the riding pose (art/OUTFIT_RULES.md "Riding"): art/output/<name>/ride holds the frames the client draws while
+        # the outfit is mounted (its second "pattern z"); an addon's are in art/output/<name>_a<k>/ride
+        ride = new_look and (frames.parent / "ride").is_dir()
+        poses = [layers] + ([[l.parent / "ride" for l in layers]] if ride else [])
+        for l in (poses[1] if ride else []):
+            if not l.is_dir():
+                sys.exit(f"make_creature_sheets: {name} has a riding pose but {l} is missing")
+        # client order: for each frame group / step, each pose (on foot, riding), every addon row, each N E S W
         order = [(layer, fid) for group in ([f"{d}_0" for d in DIRS],) + tuple([f"{d}_{k}" for d in DIRS] for k in range(1, 9))
-                 for layer in layers for fid in group]
+                 for pose in poses for layer in pose for fid in group]
         sheets, boxes = [], []
         for k, (layer, fid) in enumerate(order):
             if k % 36 == 0:
@@ -169,6 +177,8 @@ def main() -> None:
             # Floor 1 bosses sit like the animals and get no shift, or they would stand 8 px off their tile
             meta = json.loads((ROOT / "art" / "output" / name / "meta.json").read_text(encoding="utf-8"))
             shift = [0, 0] if meta.get("auto_place") is not None else [8, 8]   # older renders keep the offset in "canvas_offset"
+            if ride:
+                entry["mounted"] = True
             entry.update({"new_look": new_look, "shift": shift, "boxes": boxes, "addons": len(layers) - 1,
                           "size": max(max(b[2], b[3]) for b in boxes)})
         manifest.append(entry)

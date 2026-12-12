@@ -53,6 +53,10 @@ DEFAULTS = {
     # into two lobes on a long step). A robe moves as ONE bell (lead session, OA2): about 0.2, so the hem shifts a pixel
     # or two and the front edge lifts over the stepping foot while the silhouette above the knee barely changes
     "robe_follow": 1.0,
+    # The riding pose (the client's "mounted" frames, art/OUTFIT_RULES.md "Riding"): None, or (forward, spread, height):
+    # where each ankle hangs when the figure sits astride a mount, in the figure's own units from the ground point
+    # under the hips. The legs no longer step; everything above the hips is posed exactly as when standing.
+    "ride": None,
 }
 
 
@@ -222,7 +226,12 @@ def pose(m, t, hands=None):
         if walking:
             fx -= s["stride_shift"] * shift_sign
         ankle = Vector((fx, s["hip_y"] * sign * 1.12, 0.058 + fz))
-        knee, ankle = two_bone(hip, ankle, s["thigh"], s["shin"], Vector((1, 0, 0)))
+        hint = Vector((1, 0, 0))
+        if s["ride"]:                                      # astride: the knee out over the mount's side, the foot hanging
+            rf_, rs_, rh_ = s["ride"]
+            ankle = Vector((rf_, rs_ * sign, rh_)) + up
+            hint = Vector((1.0, 0.9 * sign, 0.2))
+        knee, ankle = two_bone(hip, ankle, s["thigh"], s["shin"], hint)
         hide = 0.02 if s["robe"] else 1.0                  # under a robe the legs are not drawn at all
         if s["robe"] and walking and s["knee_show"] and fz > 0.25 * s["lift"]:
             hide = s["knee_show"]                          # ...except the stepping shin, as the hem swings open
