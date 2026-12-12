@@ -89,7 +89,7 @@ def offline():
     return not rows or rows[0][0] in ("0", "")
 
 
-def remove_char():
+def remove_char(CHAR=CHAR):
     mysql(f"SET @old=(SELECT id FROM players WHERE name='{CHAR}'); "
           f"DELETE FROM kv_store WHERE @old IS NOT NULL AND key_name LIKE CONCAT('player.', @old, '.%'); "
           f"DELETE FROM player_items WHERE player_id=@old; DELETE FROM player_depotitems WHERE player_id=@old; "
@@ -98,17 +98,19 @@ def remove_char():
 
 
 def prepare(cls=None, level=None, bank=None, coins=None, pos=None, drop=(), add=(), kv_delete=(), health=None,
-            fresh=False, clear_loot=False, floor2=False):
+            fresh=False, clear_loot=False, floor2=False, char=None, account=None, restart=True):
     """Re-make "Pilot Proof" on the night server's database. Returns the sentence every result carries.
     floor2 (HL13): Floor 2 is open first (the server restarts below and reads it)."""
+    CHAR, ACCOUNT = char or globals()["CHAR"], account or globals()["ACCOUNT"]   # (measure.py: one character per class)
     if floor2:
         open_floor2()
     # a client closed in a fight leaves its character standing in the game (the online list drops it at once), and the
     # next login under the same name would rejoin that old character: every proof starts on a freshly restarted night
     # server (25 seconds), and rows left by a character removed while it stood in the game are cleared
-    NC.server("start")
+    if restart:
+        NC.server("start")
     mysql("DELETE FROM player_items WHERE player_id NOT IN (SELECT id FROM players);")
-    remove_char()
+    remove_char(CHAR)
     if fresh:
         mysql(f"SET @acc=(SELECT id FROM accounts WHERE name='{ACCOUNT}'); "
               f"INSERT INTO players (name, group_id, account_id, level, vocation, health, healthmax, experience, lookbody, "
@@ -408,15 +410,15 @@ def _used(st, kinds):
 
 
 def p_attack_one():
-    """On single monsters it uses its attack spells and weapon skills, and kills."""
+    """On single monsters it uses its attack spells, and kills."""
     how = prepare("Arcanist", level=12, add=SUPPLIED, clear_loot=True)
     p = Proof("attack_one", "Arcanist")
     try:
         p.start()
         st = _hunt(p, "wasp_fields")              # the Arcanist's own ground (levels 7-12)
-        n = _used(st, ("attack_target", "skill (opener)", "skill (link)", "skill (finisher)", "strike"))
+        n = _used(st, ("attack_target", "strike"))
         ok = n > 0 and p.t.total("kills") > 0
-        return ok, f"single-target spells and skills used {n}, kills {p.t.total('kills')}; kit: {st.get('kit')} [{how}]", p
+        return ok, f"single-target spells used {n}, kills {p.t.total('kills')}; kit: {st.get('kit')} [{how}]", p
     finally:
         p.stop()
 

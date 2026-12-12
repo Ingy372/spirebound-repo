@@ -84,7 +84,9 @@ for i, def in ipairs(SwordSkills.list) do
 		local newState, mult = SwordSkills.comboStep(comboState[pid], def.tag, os.time())
 		comboState[pid] = newState
 		activeMultiplier[pid] = mult
+		SwordSkills.castingNow = true -- (the damage meter of measured hunting tells these from spells)
 		local ok = combat:execute(creature, var)
+		SwordSkills.castingNow = nil
 		activeMultiplier[pid] = nil
 		if ok and SpireClient then
 			SpireClient.send(player, { t = "cast", name = def.name, cd = def.cd, combo = mult > 1 })

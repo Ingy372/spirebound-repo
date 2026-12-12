@@ -17,6 +17,8 @@ No AI model is called while they play; the report is built from the records.
     python tools/nightrun/night.py stop                          ask a running night run to stop (the desktop stop button)
     python tools/nightrun/night.py prove <name>|all|list [--here] one behaviour each from a prepared state (design 14.1),
                                                                  playing the last commit (--here: the working folder)
+    python tools/nightrun/night.py measure <label> [--minutes 15] [--here]   kills, deaths and mana potions per hour, four
+                                                                 classes on three Floor 1 grounds (measure.py; compare a b)
     python tools/nightrun/night.py selftest                      coverage list complete, watchdog kinds, report builder
 
 A run writes .local/nightrun/runs/<date_time>/ (logs, troubles.jsonl, laps.jsonl, pictures) and the report
@@ -410,6 +412,20 @@ def main(argv):
             print(f"nightrun prove: playing commit {game} (exported to {frozen})", flush=True)
         import prove as PV
         return PV.main(rest)
+    if cmd == "measure":
+        # SK1: kills, deaths and mana potions per hour for each class on three Floor 1 grounds (tools/nightrun/measure.py);
+        # plays one commit as a proof does (--here: the working folder)
+        if "--here" in rest:
+            rest.remove("--here")
+        elif rest and rest[0] != "compare":
+            game, frozen = freeze()
+            NC.FROZEN = str(frozen)
+            os.environ["SPIRE_LOCAL"] = str(NC.ROOT / ".local")
+            sys.path[:0] = [str(frozen / "tools" / "nightrun"), str(frozen / "tools")]
+            print(f"nightrun measure: playing commit {game} (exported to {frozen})", flush=True)
+        keep_awake(True)
+        import measure as MS
+        return MS.main(rest)
     if cmd == "selftest":
         import coverage as CV
         import report as RP

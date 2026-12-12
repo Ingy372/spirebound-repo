@@ -19,7 +19,7 @@ T=/root/sbnight
 DB=spirebound_night
 LOGDIR="$W/.local/nightrun"
 mkdir -p "$LOGDIR"
-export MYSQL_HOST=127.0.0.1 MYSQL_USER=spire MYSQL_PASS=spiretest MYSQL_DATABASE=$DB SPIRE_DEV=0
+export MYSQL_HOST=127.0.0.1 MYSQL_USER=spire MYSQL_PASS=spiretest MYSQL_DATABASE=$DB SPIRE_DEV=0 SPIRE_DMGSTAT=1
 
 stop() {
   pkill -f "$T/.build/server/canary" 2>/dev/null || true
@@ -62,7 +62,10 @@ start() {
   touch "$LOGDIR/server.log"
   N=$(wc -l < "$LOGDIR/server.log")
   echo "---- night server start $(date '+%Y-%m-%d %H:%M:%S') ----" >> "$LOGDIR/server.log"
-  setsid "$B/canary" >> "$LOGDIR/server.log" 2>&1 < /dev/null &
+  # its own process name: the live server's stop script stops every process called "canary" (pkill -x canary), which
+  # shut the night server down in the middle of a measured run when live was restarted (2026-12-11); as tools/loadtest.py
+  cp "$B/canary" "$B/canary-night"
+  setsid "$B/canary-night" >> "$LOGDIR/server.log" 2>&1 < /dev/null &
   for _ in $(seq 1 180); do tail -n +$((N + 1)) "$LOGDIR/server.log" | grep -q "server online!" && break; sleep 1; done
   status
 }
