@@ -191,7 +191,7 @@ Names are **(Claude's call, Jay can veto)**. Vocations keep Tibia's familiar fee
 Every vocation unlocks about 20 spells, including utility and support spells (Jay), listed in 5.3b. Melee and ranged attack power comes mostly from **sword skills**; Arcanists and Mystics also get big attack spells.
 
 ### 5.3 Sword skills
-**To be removed (Jay, 2026-12-11: "the more i evaluate the sword skills the more i think we should remove them. theres no purpose. players already have spells and are use to playing tibia the traditional way."). Design: `docs/superpowers/specs/2026-12-11-remove-sword-skills-design.md`; roadmap SK1, SK2. The text below describes the game until that is built.**
+**To become ordinary spells (Jay, 2026-12-11: "we dont need to take out all the skills. the skills are techincally spells arent they? so just swap the name from sword skills back to spells."). The abilities stay; the separate name and system go. Design: `docs/superpowers/specs/2026-12-11-sword-skills-become-spells-design.md`; roadmap SK1, SK2; details in Q156. The text below describes the game until that is built.**
 
 **Weapons and gear (Jay, 2026-12-11, on the Armoury plan: "lets go with B. 1. yes. they can be stronger 2. yes"):** every weapon and armour piece takes our systems, rare found weapons may be stronger than the quest weapon, and Vanguards get two-handed weapons. Design: `docs/superpowers/specs/2026-12-09-armoury-weapons-and-gear-for-every-taste-design.md`; roadmap AR1 to AR5.
 
