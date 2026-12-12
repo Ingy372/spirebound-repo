@@ -3,7 +3,7 @@
   "title": "Fell Pony in game: first look (four directions, walk, rider)",
   "kind": "art",
   "date": "2026-12-11",
-  "status": "open",
+  "status": "answered",
   "ask": "East and west are close. South and north read as a pony lying on its side, and the rider does not sit on it yet. Anything else you see?",
   "recommend": "Fix south and north and the rider's seat next; coats and the wild herd after.",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/hl10/c/ingame/fell_pony_ingame_strip.png",
     ".local/review/hl10/c/fell_pony_four_views.png",
     ".local/review/hl10/c/fell_pony_walk_strips.png"
-  ]
+  ],
+  "answer": {
+    "words": "did you examine the picture that was sent at all? the test character is standing on in the horse, not riding it.",
+    "date": "2026-12-11"
+  }
 }

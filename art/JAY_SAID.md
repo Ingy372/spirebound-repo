@@ -58,6 +58,8 @@ For anything Jay judges by eye (an outfit, an addon, a mount, a boss, a shop loo
 
 ## Mounts
 
+- "did you examine the picture that was sent at all? the test character is standing on in the horse, not riding it." (2026-12-11, the Fell Pony's first in-game pictures; the lead had seen it and sent them anyway.) A mount is not shown to Jay, in game or on a sheet, until one of OUR class outfits sits on it in a riding pose in all four directions: seat on the saddle, legs astride, the pony's head and neck in front of the rider and its rump behind. A known fault like this is fixed before the picture goes, never sent with a note.
+
 - "our horse that we made looks rough in comparison ... it needs to be on par with something of this caliber" (premium custom mounts). Compare with his reference picture (`.local/artref/jay/`), not only with Tibia's base horse.
 
 ## What he liked (keep doing)
