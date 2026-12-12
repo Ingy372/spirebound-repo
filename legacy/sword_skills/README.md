@@ -47,8 +47,10 @@ reverse the parts wanted.
    `sendAll`, the resend when the weapon family changes) and the bar in the client module, from `before/`.
 3. **Take the fold out, or the classes hit too hard.** When the skills left, the damage they dealt was folded into
    weapon hits and attack spells: `lib/spirebound/fold.lua` and `fold_data.lua`, written by the FOLD section of
-   `tools/balance.py` and applied in `SpireProgress.onDealt`. Bringing the skills back means emptying the fold (set
-   every measured share to zero, or remove the call) and measuring again:
+   `tools/balance.py` and applied in `SpireProgress.onDealt`; and Vanguards' and Rangers' attack spells give a quarter
+   of their mana back (`SpireFold.manaBack`, called in `scripts/spirebound/spells.lua`). Bringing the skills back
+   means emptying both (remove the two `dofile` lines for the fold in `lib.lua`: every call is guarded) and
+   measuring again:
    `python tools/nightrun/night.py measure <label>` then `night.py measure compare before <label>`. The measurement
    with skills in the game is `docs/playtests/measure/before.md`.
 4. Decide again what leans on them: the Twin Fang's three abilities (it now gives the off-hand strike only, and its

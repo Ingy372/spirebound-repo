@@ -69,7 +69,14 @@ Sword skills are shelved (Jay, 2026-12-11). The share of each class's damage the
 | Arcanist | 0% | x1.00 | 0% | x1.00 | 0% | x1.00 |
 | Mystic | 0% | x1.00 | 0% | x1.00 | 0% | x1.00 |
 
-Not yet measured again after the change.
+Measured again after the change (`docs/playtests/measure/before_vs_after.md`):
+
+| Class | Kills/hour before | after | Mana potions/hour before | after |
+|---|---|---|---|---|
+| Vanguard | 527 | 549 (+4%) | 47 | 53 |
+| Ranger | 517 | 512 (-1%) | 73 | 80 |
+| Arcanist | 363 | 363 (-0%) | 237 | 251 |
+| Mystic | 384 | 400 (+4%) | 244 | 247 |
 
 ## Rules the check enforces
 - Each floor's climb within 15% of its hours target, and its coins within 15% of its gold target.
