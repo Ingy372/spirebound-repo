@@ -1,0 +1,103 @@
+{
+ "character": "Pilot Vanguard",
+ "noSpells": true,
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2072,
+    1249,
+    7
+   ],
+   "note": "the Downs, in the open"
+  },
+  {
+   "do": "say",
+   "text": "/pilot clear"
+  },
+  {
+   "do": "say",
+   "text": "/pilot mount 2"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "tibia_horse_mounted"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2074,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "tibia_horse_east"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "tibia_horse_west"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1247,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "tibia_horse_north"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "tibia_horse_south"
+  }
+ ],
+ "floors": [
+  2
+ ],
+ "about": "Comparison ride: the same character on mount 2 (still a Tibia horse look), same spot and directions as fell_pony_ride"
+}
