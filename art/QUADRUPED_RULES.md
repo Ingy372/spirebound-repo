@@ -223,3 +223,12 @@ of the near feet, fore and hind feet lie along the diagonal, and the legs are an
 - **Before drawing:** fit the camera (`python art/workbench/camera.py fit tibia:<closest look> --body quadruped`, once per kind of body; the horse camera is `cameras/horse.json`). Then draw over the block underlay (`camera.py block <body> --camera <name>`), made from the creature's own body file in `art/workbench/bodies/`. Tibia draws its creatures from above and in front, not as a side elevation (Jay, 2026-12-09: "the tibian horse looks like its drawn more from a top view almost. 1 of its legs isnt visable"): one barrel covering the leg tops, no belly line, a far leg hidden, the back and mane seen from on top. The horse camera reads about 60 degrees down given a real horse's build (`cameras/horse.json`; its tilt is not settled by the pixels alone).
 - **Before it goes to the lead:** run `camera.py check ours:<name> --camera <name> --body <body>`.
 - **Hand work:** draw and pose in the sprite studio (`art/workbench/studio.py`). Lock approved pixels (`lock`), give a turned part that goes ragged its own drawing for that frame (`frame ... swap`), and read Jay's circled notes (`notes`).
+
+## A mount under its rider (Jay, 2026-12-13: "on ours we look like were sitting in it")
+
+- The rider's frames are shared by every mount, so the mount is fitted to the rider. Run `python art/workbench/stage.py seat` beside a Tibia mount: "back over the feet" must be no higher than the Tibia mount's and "rises round him" (neck, head, rump over the back line) about the same. Tibia's west horse carries its head low; so does ours.
+- Lower a back by rendering the body on shorter whole legs, never by taking rows out of drawn legs (the one exception is an approved frame that must not be redrawn).
+- A body that keeps its height through the walk leaves a reaching leg short of the ground: draw that leg longer so a foot is on the foot line in every frame (`grounded` in `art/studio/fell_pony_c/draw.py`).
+- When the rig hides a far leg that the Tibia look shows, draw it by hand as pixels on the exported frame (`HAND`), in the far legs' darker tones, joined under the belly line. Do not push the rig's foot about: it came out at awkward angles.
+- Turned for south and north, a far leg is short and falls under the leg count's minimum if every leg is shortened alike: the first columns of the leg band are kept whole (`SN_FAR`) and the near legs give up the length (`SN_LEG`).
+

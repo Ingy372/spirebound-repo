@@ -280,6 +280,12 @@ def build(view, f, tack=True):
         if 0 <= Y < 64 and 0 <= X < 64:
             for nm in ORDER:
                 lay[nm][Y, X] = 0
+    # ---- west carries its head low (the rider must show above it), so the mane's top, drawn for the upright east
+    # neck, stood up behind the ears as two spikes: nothing of the mane above the ears' second row
+    if view == "W":
+        tops = [np.nonzero((lay[nm][..., 3] > 0).any(1))[0].min() for nm in ("near_ear", "far_ear") if lay[nm][..., 3].any()]
+        if tops:
+            lay["mane"][:min(tops) + 2] = 0
     # ---- a far leg's own dark line where it meets the body or a near leg (every frame but the approved one)
     if not legacy:
         far = lay["far_fore"][..., 3] > 0
@@ -322,7 +328,8 @@ def build(view, f, tack=True):
 # two long bars out to the side. In south and north only, the legs are drawn this share of their east and west length
 # (seen from above and behind, a leg under the body shows shorter); the body, head, tack and so the rider's seat are
 # the turn exactly. East and west are not touched.
-SN_LEG = 0.7
+SN_LEG = 0.85
+SN_FAR = 8
 _leg_line = {}
 
 
@@ -347,7 +354,11 @@ def diagonal(img, line=None):
     if last <= first:
         return t
     n = max(2, int(round((last - first + 1) * SN_LEG)))
-    src = np.unique(np.round(np.linspace(first, last, n)).astype(int))
+    # the far legs are short (they end above the near feet): the first SN_FAR columns are kept whole so a far leg keeps
+    # its visible length when turned, and the near legs give up the columns from their lower part
+    whole = min(SN_FAR, n - 2, last - first)
+    src = np.unique(np.concatenate([np.arange(first, first + whole),
+                                    np.round(np.linspace(first + whole, last, n - whole)).astype(int)]))
     out = np.zeros_like(t)
     out[:, :first] = t[:, :first]
     out[:, first:first + len(src)] = t[:, src]
@@ -421,6 +432,29 @@ def grounded(img, line):
     return out
 
 
+# Far legs drawn by hand (the lead, 2026-12-13, on Jay's "count all of the legs ... and match it": "Stop trying to get
+# it from rig settings; draw the missing far leg by hand ... frame by frame, as pixels"). In these walk frames the rig's
+# far leg is behind a near one, where Tibia's horse shows a third; a far leg is drawn in behind the belly line, in the
+# far legs' darker tones, ending a little above the near feet as the approved standing frame's far foreleg does.
+# {(view, frame): {row: (first column, letters)}} on the exported frame; "." leaves a pixel, "_" clears it.
+HAND = {
+    ("E", 2): {49: (26, "KeddK"), 50: (26, "KeddK"), 51: (26, "KdddK"), 52: (26, "KeddK"), 53: (26, "KdddK"), 54: (26, "KeddK"), 55: (26, "KdQQK"), 56: (26, "KQQoK"), 57: (26, "KKKKK")},
+    ("E", 3): {49: (24, "KeddK"), 50: (24, "KeddK"), 51: (24, "KdddK"), 52: (24, "KeddK"), 53: (24, "KdddK"), 54: (24, "KeddK"), 55: (24, "KdQQK"), 56: (24, "KQQoK"), 57: (24, "KKKKK")},
+}
+# South and north after the turn: {(view, frame): rows} in the same form, on the turned frame.
+HAND_SN = {}
+
+
+def hand(img, rows):
+    for y, (x0, letters) in (rows or {}).items():
+        for i, ch in enumerate(letters):
+            if ch == "_":
+                img[y, x0 + i] = 0
+            elif ch != ".":
+                img[y, x0 + i] = (*PAL[ch], 255)
+    return img
+
+
 def all_frames(tack=True):
     out = {}
     for view in ("EWSN" if SN_OWN else "EW"):
@@ -438,10 +472,11 @@ def export(name, frames):
         q.unlink()
     for (view, f), (img, _) in frames.items():
         line = leg_line(view, frames)
-        img = grounded(lowered(img, line, LOWER.get((view, f), 0)), line)
+        img = hand(grounded(lowered(img, line, LOWER.get((view, f), 0)), line).copy(), HAND.get((view, f)))
         Image.fromarray(img).save(root / "frames" / f"{view}_{f}.png")
         if not SN_OWN and view in "EW":
-            Image.fromarray(diagonal(img, line + LOWER.get((view, f), 0))).save(root / "frames" / f"{'S' if view == 'E' else 'N'}_{f}.png")
+            sn = "S" if view == "E" else "N"
+            Image.fromarray(hand(diagonal(img, line + LOWER.get((view, f), 0)), HAND_SN.get((sn, f)))).save(root / "frames" / f"{sn}_{f}.png")
     meta = {"name": name, "studio": "fell_pony_c", "walk_frames": FRAMES, "order": list("NESW"), "diagonal_views": not SN_OWN,
             "shift": [0, 0], "auto_place": [1, 1], "parts": ["none"], "palette": "fell_pony_c"}
     (root / "meta.json").write_bytes((json.dumps(meta, indent=1) + "\n").encode())

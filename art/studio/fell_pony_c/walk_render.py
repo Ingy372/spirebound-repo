@@ -27,7 +27,7 @@ MODEL, FRAMES = "fell_pony", 8
 SN_TURN = 30
 # The walk frames in which Tibia's horse shows a third leg and ours had the far foreleg exactly behind the near one
 # (`construct.py legs`): the far forefoot set a little forward or back (tiles) in that view so it shows too.
-FAR_FEET = {1: {"E": [0.14, 0.0]}, 8: {"E": [0.14, 0.0]}, 3: {"W": [0.14, 0.0]}, 7: {"W": [0.08, 0.0]}}
+FAR_FEET = {1: {"E": [0.14, 0.0]}, 8: {"E": [0.14, 0.0]}, 7: {"W": [0.08, 0.0]}}
 RAW = ROOT / ".local" / "review" / "tools" / "camera" / "ladder" / MODEL / "walk_raw"
 BODY = ROOT / "art" / "workbench" / "ladder" / "fell_pony_stocky.json"
 
