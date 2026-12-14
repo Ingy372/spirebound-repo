@@ -26,6 +26,9 @@ OUT = ROOT / "art" / "output"
 DIRS = "NESW"
 PUSH = 8                       # the riding render sits 8 px up-left of the standing figure on its canvas
 MOUNT = "fell_pony_c"
+# Which outfit: `python art/studio/vanguard_ride/ride.py [name] [--export]`. The Vanguard's own numbers are below; another
+# outfit's differences go in OUTFITS (the same pose carried to each outfit: the lead, 2026-12-13).
+NAME = "vanguard"
 
 # Where the figure goes, per direction: how far the riding render is moved on the rider's own canvas so the seat lands
 # on the saddle cloth of the Fell Pony (the client draws the rider's canvas 8 px up-left of the mount's).
@@ -90,9 +93,9 @@ def _steel(px):
 
 
 def seated(d):
-    r = load(OUT / "vanguard_ride" / "frames" / f"{d}_0.png")
-    base = pushed(load(OUT / "vanguard" / "bench_base" / f"{d}_0.png"))
-    appr = pushed(load(OUT / "vanguard" / "frames" / f"{d}_0.png"))
+    r = load(OUT / f"{NAME}_ride" / "frames" / f"{d}_0.png")
+    base = pushed(load(OUT / NAME / "bench_base" / f"{d}_0.png"))
+    appr = pushed(load(OUT / NAME / "frames" / f"{d}_0.png"))
     same = (r == base).all(-1)
     touched = (appr != base).any(-1)
     c = r.copy()
@@ -164,7 +167,17 @@ def frames(d):
     return out
 
 
+OUTFITS = {}
+
+
 def main(argv):
+    global NAME, HERE
+    names = [a for a in argv if not a.startswith("--")]
+    if names and names[0] != "vanguard":
+        NAME = names[0]
+        globals().update(OUTFITS.get(NAME, {}))
+        HERE = HERE.parent / f"{NAME}_ride"
+        HERE.mkdir(exist_ok=True)
     (HERE / "frames").mkdir(exist_ok=True)
     allf = {d: frames(d) for d in DIRS}
     for d in DIRS:
@@ -172,21 +185,21 @@ def main(argv):
             Image.fromarray(f).save(HERE / "frames" / f"{d}_{k}.png")
     print("wrote 36 riding frames")
     if "--export" in argv:
-        dst = OUT / "vanguard" / "ride"
+        dst = OUT / NAME / "ride"
         dst.mkdir(parents=True, exist_ok=True)
         for d in DIRS:
             for k, f in enumerate(allf[d]):
                 Image.fromarray(f).save(dst / f"{d}_{k}.png")
         print(f"exported to {dst}")
         for a in (1, 2):                                   # the addons ride along: what they add above the legs
-            src = OUT / f"vanguard_a{a}" / "overlay"
+            src = OUT / f"{NAME}_a{a}" / "overlay"
             if not src.is_dir():
                 continue
-            dst = OUT / f"vanguard_a{a}" / "ride"
+            dst = OUT / f"{NAME}_a{a}" / "ride"
             dst.mkdir(parents=True, exist_ok=True)
             for d in "EW":
-                r = load(OUT / "vanguard_ride" / "frames" / f"{d}_0.png")
-                base = pushed(load(OUT / "vanguard" / "bench_base" / f"{d}_0.png"))
+                r = load(OUT / f"{NAME}_ride" / "frames" / f"{d}_0.png")
+                base = pushed(load(OUT / NAME / "bench_base" / f"{d}_0.png"))
                 ov = pushed(load(src / f"{d}_0.png"))
                 ov[(r != base).any(-1)] = 0                # where the pose moved the figure the standing addon no longer fits
                 bob = back_bob(d)

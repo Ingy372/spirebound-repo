@@ -1068,13 +1068,17 @@
   {
    "name": "vanguard_f",
    "file": "vanguard_f.bmp.lzma",
-   "count": 108,
+   "count": 216,
    "looks": [],
    "files": [
     "vanguard_f.bmp.lzma",
     "vanguard_f_2.bmp.lzma",
-    "vanguard_f_3.bmp.lzma"
+    "vanguard_f_3.bmp.lzma",
+    "vanguard_f_4.bmp.lzma",
+    "vanguard_f_5.bmp.lzma",
+    "vanguard_f_6.bmp.lzma"
    ],
+   "mounted": true,
    "new_look": 2005,
    "shift": [
     8,
