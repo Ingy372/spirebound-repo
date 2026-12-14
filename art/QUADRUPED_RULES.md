@@ -241,3 +241,5 @@ of the near feet, fore and hind feet lie along the diagonal, and the legs are an
 - Nothing of the mount may lie along the rider so that it reads as his limb: for south only the mane is cut back from the withers before the turn.
 - After the turn, south and north may be touched up by hand (legs with a dark gap between them, the mane along the neck) when a leg or the head does not read; write the fix beside the frame's hand rows.
 
+
+- **One neck thickness in every direction, nearer Tibia's than a pony's** (Jay, 2026-12-14: "its different thickness's at different directions. and its neck is still pretty thick compared to the tibia horse"). Run `python art/workbench/construct.py neck ours:<name> tibia:437 tibia:435` and look at its picture: the mid-neck circle as a share of the body's depth must be the same in all four directions (within about one pixel, 0.06) and near Tibia's west-facing horses (0.66 to 0.73; their east-facing figure carries the face tucked against the neck, so it reads thicker than the neck is). The Fell Pony went from 0.69 to 0.84 by direction to 0.66 to 0.69 with the model's neck at 1.05 of its plain thickness (it had been 1.3).

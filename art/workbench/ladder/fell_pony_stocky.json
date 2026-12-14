@@ -359,7 +359,8 @@
    "far_fore_stand": {
     "W": -0.07
    },
-   "hind_scale": 1.1
+   "hind_scale": 1.1,
+   "neck_scale": 1.05
   },
   "CW": {
    "size": 2.9,
@@ -462,7 +463,8 @@
    "far_fore_stand": {
     "W": -0.07
    },
-   "hind_scale": 1.1
+   "hind_scale": 1.1,
+   "neck_scale": 1.05
   },
   "CE0": {
    "size": 2.9,
@@ -576,7 +578,8 @@
    "far_fore_stand": {
     "W": -0.07
    },
-   "hind_scale": 1.1
+   "hind_scale": 1.1,
+   "neck_scale": 1.05
   }
  }
 }

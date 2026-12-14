@@ -2176,6 +2176,165 @@ def cmd_legs(a):
     print(f"wrote {out / 'legs.png'} (each leg's stretches in its own colour, the yellow line is the body line) and legs.txt")
 
 
+# ================================================================ neck thickness (Jay, 2026-12-14)
+# "its different thickness's at different directions. and its neck is still pretty thick compared to the tibia horse."
+# The neck's thickness at a place is the widest circle that fits inside the figure there (it touches the crest above
+# and the underline below, whichever way the neck slopes), so the number means the same thing in every direction:
+# south and north are turned back about the diagonal first (the diagonal rule), west is mirrored. The neck is the part
+# of the figure between the shoulder (62 % of the length from the rear) and the head (the front 26 %), above the
+# chest. Three numbers: at the base (the rear third of that stretch), the middle, and the throat (the thinnest place in
+# the front third), each in pixels and as a share of the body's depth (back line to belly). The mane counts: it is part
+# of what the eye reads as neck. Limit, to be checked on the picture: a face carried tucked against the neck with no
+# daylight between them (Tibia's horses facing east) is counted in, so compare those directions by eye.
+def _as_east(img, facing):
+    if facing in "SN":
+        img = img.transpose(1, 0, 2)
+        facing = "E" if facing == "S" else "W"
+    return img[:, ::-1] if facing == "W" else img
+
+
+def _inscribed(a):
+    """For every pixel of the figure, the diameter of the widest circle centred there that stays inside it."""
+    ys, xs = np.nonzero(a)
+    pad = np.pad(~a, 1, constant_values=True)
+    by, bx = np.nonzero(pad)
+    out = np.zeros(a.shape, float)
+    if not len(ys):
+        return out
+    d2 = (ys[:, None] + 1 - by[None, :]) ** 2 + (xs[:, None] + 1 - bx[None, :]) ** 2
+    out[ys, xs] = 2 * np.sqrt(d2.min(1)) - 1
+    return out
+
+
+def neck_view(img, facing):
+    """{base, mid, throat (pixels), depth, *_share, marks} for one frame, or None when no neck is found."""
+    e = np.ascontiguousarray(_as_east(img, facing))
+    a = e[..., 3] > 0
+    if not a.any():
+        return None
+    av = angle_view(e, "E")
+    if not av:
+        return None
+    X0, Y0, X1, Y1 = av["box"]
+    W, back, depth = X1 - X0 + 1, av["back"], av["depth"]
+    x0, x1 = X0 + round(0.62 * W), X1 - round(0.26 * W)
+    ylim = back + round(0.25 * depth)                         # the circle's centre stays above the chest
+    if x1 - x0 < 3:
+        return None
+    th = _inscribed(a)
+    prof = []                                                 # per column: (thickness, x, y of the circle's centre)
+    for x in range(x0, x1 + 1):
+        col = th[:ylim + 1, x]
+        if col.max() > 0:
+            y = int(col.argmax())
+            prof.append((float(col[y]), x, y))
+    if len(prof) < 3:
+        return None
+    k = max(1, len(prof) // 3)
+    base = max(prof[:k])
+    mid = sorted(prof[k:len(prof) - k] or prof)[len(prof[k:len(prof) - k] or prof) // 2]
+    throat = min(prof[len(prof) - k:])
+    out = {"depth": int(depth), "marks": (base, mid, throat)}
+    for name, v in (("base", base), ("mid", mid), ("throat", throat)):
+        out[name] = round(v[0], 1)
+        out[name + "_share"] = round(v[0] / depth, 2)
+    return out
+
+
+def neck_study(look):
+    """{direction: [neck_view of the standing frame, of walk frame 1, ...]}"""
+    return {d: [neck_view(f, d) for f in look.frames[d]] for d in DIRS}
+
+
+def _neck_mean(vs, key):
+    v = [x[key] for x in vs if x]
+    return (sum(v) / len(v)) if v else None
+
+
+def neck_table(looks, studies):
+    lines = []
+    for d in DIRS:
+        for lk, st in zip(looks, studies):
+            v = st[d]
+            s0 = v[0]
+            if not s0:
+                lines.append(f"  facing {d}  {lk.label:<22} no neck found")
+                continue
+            walk = v[1:]
+            wm, wt = _neck_mean(walk, "mid_share"), _neck_mean(walk, "throat_share")
+            w = (f"   walk mid {wm:.2f} throat {wt:.2f}" if wm is not None else "")
+            lines.append(f"  facing {d}  {lk.label:<22} body depth {s0['depth']:>2}   base {s0['base']:>4} px = {s0['base_share']:.2f}"
+                         f"   mid-neck {s0['mid']:>4} px = {s0['mid_share']:.2f}"
+                         f"   throat {s0['throat']:>4} px = {s0['throat_share']:.2f} of the depth{w}")
+    return lines
+
+
+def neck_differences(looks, studies):
+    """Plain words: is ours one thickness in every direction, does it taper, and how it sits beside each reference."""
+    out = []
+    ours, so = looks[0], studies[0]
+    mids = {d: so[d][0]["mid_share"] for d in DIRS if so[d] and so[d][0]}
+    if len(mids) >= 2:
+        lo, hi = min(mids, key=mids.get), max(mids, key=mids.get)
+        spread = mids[hi] - mids[lo]
+        word = "one thickness in every direction" if spread <= 0.06 else "NOT one thickness"
+        out.append(f"  {ours.label}: mid-neck runs from {mids[lo]:.2f} (facing {lo}) to {mids[hi]:.2f} (facing {hi}) of the body's depth: "
+                   f"{word} (a spread of {spread:.2f}; 0.06 is about one pixel)")
+    for d in DIRS:
+        s0 = so[d][0] if so[d] else None
+        if s0 and s0["throat"] >= s0["base"] - 0.5:
+            out.append(f"  {ours.label} facing {d}: no taper (base {s0['base']} px, throat {s0['throat']} px)")
+    for ref, sr in zip(looks[1:], studies[1:]):
+        for d in DIRS:
+            a_, b_ = (so[d][0] if so[d] else None), (sr[d][0] if sr[d] else None)
+            if not a_ or not b_:
+                continue
+            k = a_["mid_share"] / b_["mid_share"] if b_["mid_share"] else 0
+            word = "thicker than" if k > 1.1 else "thinner than" if k < 0.9 else "about the same as"
+            out.append(f"  facing {d}: our mid-neck is {a_['mid_share']:.2f} of the depth, {ref.label}'s {b_['mid_share']:.2f}: "
+                       f"{word} it ({k:.2f} times); throat ours {a_['throat_share']:.2f}, theirs {b_['throat_share']:.2f}")
+    return out
+
+
+def neck_picture(looks, studies, path, zoom=6):
+    """The standing frame of every direction, each look in a row, with the circles that were measured: the base
+    (green), the middle (red) and the throat (blue). South and north are shown turned back, west mirrored."""
+    size = max(lk.frames["S"][0].shape[0] for lk in looks)
+    cell = size * zoom + 4
+    sheet = Image.new("RGB", (4 * cell, len(looks) * (cell + 16)), (40, 40, 40))
+    dr = ImageDraw.Draw(sheet)
+    for r, (lk, st) in enumerate(zip(looks, studies)):
+        for c, d in enumerate(DIRS):
+            e = np.ascontiguousarray(_as_east(lk.frames[d][0], d))
+            im = _on_grey(e, zoom)
+            v = st[d][0] if st[d] else None
+            dd = ImageDraw.Draw(im)
+            z = lambda pt: (pt[0] * zoom + zoom / 2, pt[1] * zoom + zoom / 2)
+            if v:
+                for (t_, x_, y_), col in zip(v["marks"], ((60, 220, 60), (255, 40, 40), (60, 160, 255))):
+                    cx_, cy_ = z((x_, y_))
+                    r_ = t_ * zoom / 2
+                    dd.ellipse([cx_ - r_, cy_ - r_, cx_ + r_, cy_ + r_], outline=col, width=2)
+            sheet.paste(im, (c * cell, r * (cell + 16) + 16))
+            words = f"{lk.label} facing {d}" + (f": mid {v['mid_share']:.2f}, throat {v['throat_share']:.2f}" if v else ": no neck")
+            dr.text((c * cell + 3, r * (cell + 16) + 2), words, fill=(255, 255, 255), font=_font())
+    sheet.save(path)
+
+
+def cmd_neck(a):
+    looks = [load_look(a.ours)] + [load_look(r) for r in a.refs]
+    studies = [neck_study(lk) for lk in looks]
+    out = guard_out(Path(a.out_dir) if a.out_dir else OUT_BASE / (a.out or f"neck_{looks[0].label}"))
+    out.mkdir(parents=True, exist_ok=True)
+    print("Neck thickness (the widest circle that fits inside the neck), as a share of the body's depth (information for "
+          "the artist; look at the picture to see where each circle fell; a tucked face is counted in):")
+    lines = neck_table(looks, studies) + neck_differences(looks, studies)
+    print("\n".join(lines))
+    neck_picture(looks, studies, out / "neck.png")
+    (out / "neck.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"wrote {out / 'neck.png'} (the circles that were measured: green the base, red the middle, blue the throat) and neck.txt")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -2213,6 +2372,12 @@ def main(argv=None):
     lg.add_argument("--out")
     lg.add_argument("--out-dir")
     lg.set_defaults(fn=cmd_legs)
+    nk = sub.add_parser("neck")
+    nk.add_argument("ours")
+    nk.add_argument("refs", nargs="*")
+    nk.add_argument("--out")
+    nk.add_argument("--out-dir")
+    nk.set_defaults(fn=cmd_neck)
     t = sub.add_parser("selftest")
     t.set_defaults(fn=lambda a: sys.exit(selftest()))
     a = p.parse_args(argv)
@@ -2465,6 +2630,37 @@ def selftest():
     two, three = Look("two", {d: [ltoy([16, 40])] * 2 for d in DIRS}), Look("three", {d: [ltoy([16, 34, 40])] * 2 for d in DIRS})
     ld = legs_differences(three, two, leg_counts(three), leg_counts(two))
     check(any("facing E: 2 of 2 frames differ" in t and "ours 3, two 2" in t for t in ld), "a leg too many is said per frame", ld[1:2])
+    # neck thickness: a made-up horse whose neck is a slanted band of a known width
+    def ntoy(width):
+        pil = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+        dd = ImageDraw.Draw(pil)
+        coat = (150, 110, 60, 255)
+        dd.rectangle([10, 30, 40, 44], fill=coat)                              # body, depth 15
+        for lx in (12, 36):
+            dd.rectangle([lx, 45, lx + 3, 58], fill=coat)
+        dd.line([(38, 34), (50, 18)], fill=coat, width=width)                  # neck
+        dd.ellipse([46, 11, 60, 21], fill=coat)                                # head
+        return np.array(pil)
+    thin, thick = neck_view(ntoy(6), "E"), neck_view(ntoy(12), "E")
+    check(thin and abs(thin["mid"] - 6) <= 2, "a neck 6 pixels across is measured as about 6", thin and thin["mid"])
+    check(thin and thick and thick["mid"] >= thin["mid"] + 4, "a neck twice as thick measures clearly thicker",
+          (thin and thin["mid"], thick and thick["mid"]))
+    west, south = neck_view(ntoy(6)[:, ::-1].copy(), "W"), neck_view(ntoy(6).transpose(1, 0, 2).copy(), "S")
+    check(west and south and west["mid"] == thin["mid"] == south["mid"], "west mirrored and south turned measure the same neck",
+          (west and west["mid"], south and south["mid"]))
+    def nlook(name, w):
+        e = ntoy(w)
+        return Look(name, {"E": [e] * 2, "W": [e[:, ::-1].copy()] * 2, "S": [e.transpose(1, 0, 2).copy()] * 2,
+                           "N": [e[:, ::-1].transpose(1, 0, 2).copy()] * 2})
+    a_, b_ = nlook("slim", 6), nlook("fat", 12)
+    uneven = Look("uneven", {"S": [ntoy(6).transpose(1, 0, 2)] * 2, "E": [ntoy(6)] * 2, "N": [ntoy(12)[:, ::-1].transpose(1, 0, 2)] * 2,
+                             "W": [ntoy(12)[:, ::-1]] * 2})
+    nd = neck_differences([b_, a_], [neck_study(b_), neck_study(a_)])
+    check(any("thicker than" in t for t in nd), "a thicker neck than the reference is said in words", nd[-1:])
+    nd = neck_differences([uneven], [neck_study(uneven)])
+    check(any("NOT one thickness" in t for t in nd), "a neck that changes thickness with the direction is said", nd[:1])
+    nd = neck_differences([a_], [neck_study(a_)])
+    check(any("one thickness in every direction" in t and "NOT" not in t for t in nd), "an even neck is said to be even", nd[:1])
     bad = results.count(False)
     print(f"construct selftest: {'ALL PASS' if not bad else str(bad) + ' FAILED'} ({len(results)} checks)")
     return 1 if bad else 0
