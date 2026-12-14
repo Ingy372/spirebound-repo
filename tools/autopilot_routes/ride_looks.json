@@ -1,0 +1,671 @@
+{
+ "character": "Pilot Vanguard",
+ "noSpells": true,
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2072,
+    1249,
+    7
+   ],
+   "note": "the Downs, in the open"
+  },
+  {
+   "do": "say",
+   "text": "/pilot clear"
+  },
+  {
+   "do": "say",
+   "text": "/pilot look 2001"
+  },
+  {
+   "do": "say",
+   "text": "/pilot mount 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "walk",
+   "to": [
+    2073,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ride_vanguard_east"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2073,
+    1250,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ride_vanguard_south"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1250,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ride_vanguard_west"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ride_vanguard_north"
+  },
+  {
+   "do": "say",
+   "text": "/hl10 state"
+  },
+  {
+   "do": "say",
+   "text": "/pilot look 2002"
+  },
+  {
+   "do": "say",
+   "text": "/pilot mount 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "walk",
+   "to": [
+    2073,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ride_ranger_east"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2073,
+    1250,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ride_ranger_south"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1250,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ride_ranger_west"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ride_ranger_north"
+  },
+  {
+   "do": "say",
+   "text": "/hl10 state"
+  },
+  {
+   "do": "say",
+   "text": "/pilot look 2003"
+  },
+  {
+   "do": "say",
+   "text": "/pilot mount 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "walk",
+   "to": [
+    2073,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ride_arcanist_east"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2073,
+    1250,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ride_arcanist_south"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1250,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ride_arcanist_west"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ride_arcanist_north"
+  },
+  {
+   "do": "say",
+   "text": "/hl10 state"
+  },
+  {
+   "do": "say",
+   "text": "/pilot look 2004"
+  },
+  {
+   "do": "say",
+   "text": "/pilot mount 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "walk",
+   "to": [
+    2073,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ride_mystic_east"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2073,
+    1250,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ride_mystic_south"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1250,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ride_mystic_west"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ride_mystic_north"
+  },
+  {
+   "do": "say",
+   "text": "/hl10 state"
+  },
+  {
+   "do": "say",
+   "text": "/pilot look 2005"
+  },
+  {
+   "do": "say",
+   "text": "/pilot mount 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "walk",
+   "to": [
+    2073,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ride_vanguard_f_east"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2073,
+    1250,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ride_vanguard_f_south"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1250,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ride_vanguard_f_west"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ride_vanguard_f_north"
+  },
+  {
+   "do": "say",
+   "text": "/hl10 state"
+  },
+  {
+   "do": "say",
+   "text": "/pilot look 2006"
+  },
+  {
+   "do": "say",
+   "text": "/pilot mount 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "walk",
+   "to": [
+    2073,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ride_ranger_f_east"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2073,
+    1250,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ride_ranger_f_south"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1250,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ride_ranger_f_west"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ride_ranger_f_north"
+  },
+  {
+   "do": "say",
+   "text": "/hl10 state"
+  },
+  {
+   "do": "say",
+   "text": "/pilot look 2007"
+  },
+  {
+   "do": "say",
+   "text": "/pilot mount 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "walk",
+   "to": [
+    2073,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ride_arcanist_m_east"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2073,
+    1250,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ride_arcanist_m_south"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1250,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ride_arcanist_m_west"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ride_arcanist_m_north"
+  },
+  {
+   "do": "say",
+   "text": "/hl10 state"
+  },
+  {
+   "do": "say",
+   "text": "/pilot look 2008"
+  },
+  {
+   "do": "say",
+   "text": "/pilot mount 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "walk",
+   "to": [
+    2073,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ride_mystic_m_east"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2073,
+    1250,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ride_mystic_m_south"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1250,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ride_mystic_m_west"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ride_mystic_m_north"
+  },
+  {
+   "do": "say",
+   "text": "/hl10 state"
+  },
+  {
+   "do": "say",
+   "text": "/pilot look 2001"
+  }
+ ],
+ "floors": [
+  2
+ ],
+ "about": "HL17: each of the eight class looks up on the Dun Fell Pony, facing every way on the same tiles"
+}

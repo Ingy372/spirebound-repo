@@ -335,6 +335,16 @@ function pilot.onSay(player, words, param)
 		o.lookMount = SpireMounts.byId(id).look
 		player:setOutfit(o)
 		player:sendTextMessage(MESSAGE_STATUS, "pilot: mount " .. id .. " given, look " .. SpireMounts.byId(id).look)
+	elseif cmd == "look" then -- (HL17 riding checks) "/pilot look n": wear class look n (2001 to 2008), on foot
+		local n = tonumber(rest) or 0
+		if n < 2001 or n > 2008 then
+			player:sendCancelMessage("pilot: look 2001 to 2008")
+			return true
+		end
+		local o = player:getOutfit()
+		o.lookType, o.lookMount, o.lookAddons = n, 0, 0
+		player:setOutfit(o)
+		player:sendTextMessage(MESSAGE_STATUS, "pilot: look " .. n)
 	elseif cmd == "give" then
 		local id, n = rest:match("(%d+)%D+(%d+)")
 		local before = player:getItemCount(tonumber(id))

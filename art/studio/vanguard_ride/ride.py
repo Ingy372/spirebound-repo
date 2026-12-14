@@ -170,18 +170,34 @@ def frames(d):
 
 # ---- the other class outfits (roadmap HL17): the same seat on each.
 # A Ranger's near leg is the Vanguard's hand-drawn shape in trouser cloth and boot leather, moved in to the slimmer hip.
-# A robed outfit keeps its robe: seated, it drapes over the mount's side with the near boot showing under it, so only
-# the far boot (which the mount hides) is painted out and the hem is cut at the mount's belly line.
 PAINT_DX = {}                  # a slimmer outfit's hand-drawn leg moved in to its hip, columns per direction
-ROBE_PAINT = {"E": {34: (46, "___"), 35: (46, "_____"), 36: (45, "K______"), 37: (45, "KKKKKKK"), 38: (46, "rrrrrrr"),
-                    39: (46, "rrrrrr")}, "W": {}}
-ROBE_ERASE = {"E": [(0, 51, 63, 63)], "W": [(0, 53, 63, 63)]}
+# The robe splits at the saddle and falls down the near flank as a skirt panel (the lead, 2026-12-14: the draped robe
+# read "like a rug thrown over" the pony): drawn by hand, two fold lines (a), a light front edge (c), a trimmed and
+# shaped hem (g, t), and under it the near boot with a toe (x, y, w). The rendered robe and legs are erased as the
+# Vanguard's are (ERASE). The robed rider sits three rows higher than the Vanguard (ROBE_SEAT): on the folded robe.
+ROBE_PAINT = {
+    "E": {34: (41, "_" * 23), 35: (41, "_" * 23), 36: (38, "KKKKKKKKK"), 37: (37, "KcbbabbbcK"), 38: (37, "KcbbabbbbcK"), 39: (37, "KcbbabbabcK"), 40: (37, "KcbbabbabbK"),
+          41: (38, "KbbabbabbK"), 42: (38, "KbbabbabbK"), 43: (38, "KbbabbabbcK"), 44: (38, "KbbabbabbcK"), 45: (38, "KbbabbabbbK"),
+          46: (38, "KbbabbabbbK"), 47: (38, "KggbggbgggK"), 48: (38, "KKtggtggtK"), 49: (40, "KKKxyKK"), 50: (42, "KxyyK"),
+          51: (42, "KxyyyKK"), 52: (42, "KxxxyywK"), 53: (42, "KKKKKKKK")},
+    "W": {46: (22, "KcbbabbbcK"), 47: (22, "KcbbabbabK"), 48: (22, "KbbabbabbK"),
+          49: (22, "KggbggbggK"), 50: (22, "KtggtggtKK"), 51: (22, "KKKyxKKK"), 52: (22, "KyyxK___"), 53: (20, "KKyyyxK___"),
+          54: (19, "KwyyxxxK____"), 55: (19, "KKKKKKKK____")},
+}
+ROBE_SEAT = {"E": (-5, -1), "W": (10, -3)}
+# what is left of the rendered robe behind the panel (its back hem lay along the mount "like a rug") is cut away
+ROBE_ERASE = {"E": [(41, 36, 63, 63), (35, 43, 63, 63), (0, 41, 37, 63)], "W": [(0, 46, 63, 63)]}
+MYSTIC_ERASE = {"E": [(41, 36, 63, 63), (35, 43, 63, 63), (29, 42, 37, 63)], "W": [(0, 46, 63, 63)]}
 _K = {"K": (30, 20, 17)}
 _RANGER = {"TONE": {}, "CAPE": {}, "PAINT_DX": {"E": -3},
-           "PAL": {**_K, "c": (120, 98, 68), "b": (101, 81, 56), "a": (81, 64, 43), "S": (181, 130, 82), "s": (181, 130, 82),
+           "PAL": {**_K, "c": (140, 116, 82), "b": (120, 98, 68), "a": (101, 81, 56), "S": (224, 205, 165), "s": (196, 170, 125),
                    "n": (150, 101, 60), "m": (130, 85, 51), "l": (81, 50, 28)}}
-_ARCANIST = {"TONE": {}, "CAPE": {}, "PAINT": ROBE_PAINT, "ERASE": ROBE_ERASE, "PAL": {**_K, "r": (82, 13, 19)}}
-_MYSTIC = {"TONE": {}, "CAPE": {}, "PAINT": ROBE_PAINT, "ERASE": ROBE_ERASE, "PAL": {**_K, "r": (175, 166, 145)}}
+_ARCANIST = {"TONE": {}, "CAPE": {}, "PAINT": ROBE_PAINT, "SEAT": ROBE_SEAT, "ERASE": ROBE_ERASE,
+             "PAL": {**_K, "c": (141, 23, 29), "b": (111, 18, 24), "a": (82, 13, 19), "g": (238, 198, 87), "t": (181, 130, 27),
+                     "x": (56, 33, 20), "y": (120, 76, 44), "w": (36, 20, 12)}}
+_MYSTIC = {"TONE": {}, "CAPE": {}, "PAINT": ROBE_PAINT, "SEAT": ROBE_SEAT, "ERASE": MYSTIC_ERASE,
+           "PAL": {**_K, "c": (224, 217, 199), "b": (199, 191, 172), "a": (150, 140, 118), "g": (89, 165, 69), "t": (50, 84, 50),
+                   "x": (56, 33, 20), "y": (120, 76, 44), "w": (36, 20, 12)}}
 OUTFITS = {"vanguard_f": {}, "ranger": _RANGER, "ranger_f": _RANGER, "arcanist": _ARCANIST, "arcanist_m": _ARCANIST,
            "mystic": _MYSTIC, "mystic_m": _MYSTIC}
 
