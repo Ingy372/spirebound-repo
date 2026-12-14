@@ -438,8 +438,13 @@ def grounded(img, line):
 # far legs' darker tones, ending a little above the near feet as the approved standing frame's far foreleg does.
 # {(view, frame): {row: (first column, letters)}} on the exported frame; "." leaves a pixel, "_" clears it.
 HAND = {
-    ("E", 2): {49: (26, "KeddK"), 50: (26, "KeddK"), 51: (26, "KdddK"), 52: (26, "KeddK"), 53: (26, "KdddK"), 54: (26, "KeddK"), 55: (26, "KdQQK"), 56: (26, "KQQoK"), 57: (26, "KKKKK")},
-    ("E", 3): {49: (24, "KeddK"), 50: (24, "KeddK"), 51: (24, "KdddK"), 52: (24, "KeddK"), 53: (24, "KdddK"), 54: (24, "KeddK"), 55: (24, "KdQQK"), 56: (24, "KQQoK"), 57: (24, "KKKKK")},
+    # built as the rendered far legs of the neighbouring frames are: a forearm a pixel wider than the cannon, a knee
+    # step, the far-leg shade with one darker edge, a feather and a pale hoof; it leaves the body just behind the near
+    # foreleg, under the chest, and swings back
+    ("E", 2): {49: (26, "KeeeeK"), 50: (26, "KfeeeK"), 51: (26, "KfeeK"), 52: (25, "KfeeK"), 53: (25, "KfeK"),
+               54: (24, "KfeK"), 55: (24, "KeeK"), 56: (23, "KeqqK"), 57: (23, "KqQQK"), 58: (23, "KKKKK")},
+    ("E", 3): {50: (29, "KeeeeK"), 51: (29, "KfeeeK"), 52: (29, "KfeeK"), 53: (28, "KfeeK"), 54: (28, "KfeK"),
+               55: (27, "KfeK"), 56: (27, "KeeK"), 57: (26, "KeqqK"), 58: (26, "KqQQK"), 59: (26, "KKKKK")},
 }
 # South and north after the turn: {(view, frame): rows} in the same form, on the turned frame.
 HAND_SN = {}
