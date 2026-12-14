@@ -265,6 +265,8 @@ def build(view, f, tack=True):
               ("mane", "neck", D.FINISH["mane"]), ("tail", "tail", D.FINISH["tail"])]
     if legacy:
         stamps += [(nm, None, D.FINISH[nm]) for nm in ("far_fore", "near_fore")]    # (the hind leg's finish: HAND)
+    if view == "W":                  # west's neck lies forward: the mane drawn for east's upright neck stood up as a tuft
+        stamps = [st for st in stamps if st[0] != "mane"]     # behind the ears; west keeps the render's own crest
     for layer, group, rows in stamps:
         rows_y = sorted(rows)
         for (y, x), ch in cells(rows).items():
@@ -288,6 +290,27 @@ def build(view, f, tack=True):
         tops = [np.nonzero((lay[nm][..., 3] > 0).any(1))[0].min() for nm in ("near_ear", "far_ear") if lay[nm][..., 3].any()]
         if tops:
             lay["mane"][:min(tops) + 2] = 0
+    # ---- hair in the mane's own slate steps (the lead, 2026-12-13: the rump ended in a wall and the tail was a dark
+    # block; west's mane must lie along the neck): the tail from its outer edge inward, west's crest from its top down
+    out_side = 1 if view == "W" else -1
+    T = lay["tail"]
+    for y in range(64):
+        xs = sorted(np.nonzero(T[y, :, 3] > 0)[0], reverse=view == "W")
+        for i, x in enumerate(xs):
+            ch = ("T" if y % 2 == 0 else "g") if i == 1 else "g" if i == 2 else "m" if i == 3 else "M" if i < len(xs) - 1 else "X"
+            T[y, x] = (*PAL[ch if len(xs) > 3 else "m"], 255)
+    if view == "W":                                        # a crest three pixels deep along the top of the neck, poll to withers
+        Mn = lay["mane"]
+        Mn[:] = 0
+        neck = group_masks(view, f)["neck"]
+        whole_ = compose(lay)[..., 3] > 0
+        cols = np.nonzero(neck.any(0))[0]
+        ear_x = max((int(np.nonzero((lay[nm][..., 3] > 0).any(0))[0].max()) for nm in ("near_ear", "far_ear") if lay[nm][..., 3].any()), default=0)
+        for x in range(max(int(cols.min()), ear_x + 1), int(cols.max()) + 3):
+            ys = np.nonzero(whole_[:, x])[0]
+            if len(ys):
+                for i, ch in enumerate(("m", "T" if x % 2 == 0 else "g", "m", "M")):
+                    Mn[ys[0] + i, x] = (*PAL[ch], 255)
     # ---- a far leg's own dark line where it meets the body or a near leg (every frame but the approved one)
     if not legacy:
         far = lay["far_fore"][..., 3] > 0
@@ -384,7 +407,7 @@ def diagonal(img, line=None):
 # Tibia horse 437's 31 and keeps its three legs). The east walk and every west frame are rendered on a body that
 # already stands lower on shorter, whole legs (rungs CE and CW of the ladder body, walk_render.py), with the west
 # head and neck carried lower and almost no bob, so nothing is taken out of them.
-LOWER = {("E", 0): 1}
+LOWER = {("E", 0): 1, **{("E", k): 1 for k in range(1, 9)}}   # (the east walk: one row, so the back stays where the seat was passed)
 HOOF_ROWS = 5                                   # rows at the foot that are never taken (hoof and feather)
 
 

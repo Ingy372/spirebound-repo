@@ -1,5 +1,5 @@
 {
- "note": "Ladder-only body settings for the Fell Pony (camera.py ladder --body-settings), 2026-12-09, after the lead's look: the art session's model (art/models/fell_pony.py, unchanged) made a stocky pony, sized per camera. Shared: legs shortened (drop 0.04) and 1.32 times as thick, barrel 1.2 times deeper and wider, neck 1.3 times as thick. Rung C (east and west): full body length, the neck rising clearly above the back and the head carried up and forward as on Tibia's horse, sized to Tibia's bulk. Rung G (south and north): the same pony with the head and neck carried lower and a little shorter and the body 0.9 as long, so the north view fits the 64 canvas at a bulk near Tibia's north. 2026-12-11, body change (not a camera change; lift C and turn T stay as Jay picked), east and west only: the barrel kept as wide but no deeper than the model's and the legs at the model's full length (drop 0), so the belly line sits higher and a hock shows under the body; the head carried higher on a steeper neck and the muzzle tapered; the far shoulder set forward so the far foreleg shows as a leg from chest to hoof. Later the same day (the lead: the nose read as a bag held in the mouth): the muzzle is one even taper from the cheek to a rounded nose about two thirds the cheek's depth, carried level with the jaw line (a blunt snout of one radius, the muzzle ball made smaller inside it, the mouth lines taken off). Later again (Jay on the east frame: eyes too low, the far foreleg beside the horse instead of under it, limbs a little fat): the eye set higher on the head; the legs at the model's own thickness less a little (leg_r 0.033, leg_scale 1.0) and nearly straight when standing (upper 0.096, lower 0.088, so the knee no longer bulges forward); the far foreleg pulled in under the chest toward the body's centre line (far_shoulder out -0.08) and a touch forward, so its top is hidden by the chest and its foot shows below the belly line. A body change again; lift C and turn T stay. SN (2026-12-11): the approved body of rung C at rung G's size and head carriage, for the south and north views drawn from their own renders under the slanted camera Jay picked for south. CE and CW (2026-12-13, Jay: the rider looked sunk in our pony where he sits on Tibia's horses): rung C's body for the east walk frames and for every west frame, standing lower on shorter legs so the back passes under the rider at the height of a Tibia horse's, with almost no bob in the walk; CW also carries the head and neck lower, as Tibia's west horse does. Rung C itself is the approved east standing frame's body and is not changed. 2026-12-13, Jay on the ridden pony (neck bunched in west, hind legs smaller than the forelegs, east stops too abruptly behind the rider): hind legs 1.3 times as thick with larger hooves (hind_scale) in CE, CW and the new east standing rung CE0 (C with these changes; C itself kept as the first approved body); east's croup and hind legs carried 0.04 further back; west's head carried forward on a longer neck. The hind feet stand wider (hind_feet_y 0.12) so the near hind foot comes down the screen to nearer the forefoot's line and the hind leg shows as long as the foreleg.",
+ "note": "Ladder-only body settings for the Fell Pony (camera.py ladder --body-settings), 2026-12-09, after the lead's look: the art session's model (art/models/fell_pony.py, unchanged) made a stocky pony, sized per camera. Shared: legs shortened (drop 0.04) and 1.32 times as thick, barrel 1.2 times deeper and wider, neck 1.3 times as thick. Rung C (east and west): full body length, the neck rising clearly above the back and the head carried up and forward as on Tibia's horse, sized to Tibia's bulk. Rung G (south and north): the same pony with the head and neck carried lower and a little shorter and the body 0.9 as long, so the north view fits the 64 canvas at a bulk near Tibia's north. 2026-12-11, body change (not a camera change; lift C and turn T stay as Jay picked), east and west only: the barrel kept as wide but no deeper than the model's and the legs at the model's full length (drop 0), so the belly line sits higher and a hock shows under the body; the head carried higher on a steeper neck and the muzzle tapered; the far shoulder set forward so the far foreleg shows as a leg from chest to hoof. Later the same day (the lead: the nose read as a bag held in the mouth): the muzzle is one even taper from the cheek to a rounded nose about two thirds the cheek's depth, carried level with the jaw line (a blunt snout of one radius, the muzzle ball made smaller inside it, the mouth lines taken off). Later again (Jay on the east frame: eyes too low, the far foreleg beside the horse instead of under it, limbs a little fat): the eye set higher on the head; the legs at the model's own thickness less a little (leg_r 0.033, leg_scale 1.0) and nearly straight when standing (upper 0.096, lower 0.088, so the knee no longer bulges forward); the far foreleg pulled in under the chest toward the body's centre line (far_shoulder out -0.08) and a touch forward, so its top is hidden by the chest and its foot shows below the belly line. A body change again; lift C and turn T stay. SN (2026-12-11): the approved body of rung C at rung G's size and head carriage, for the south and north views drawn from their own renders under the slanted camera Jay picked for south. CE and CW (2026-12-13, Jay: the rider looked sunk in our pony where he sits on Tibia's horses): rung C's body for the east walk frames and for every west frame, standing lower on shorter legs so the back passes under the rider at the height of a Tibia horse's, with almost no bob in the walk; CW also carries the head and neck lower, as Tibia's west horse does. Rung C itself is the approved east standing frame's body and is not changed. 2026-12-13, Jay on the ridden pony (neck bunched in west, hind legs smaller than the forelegs, east stops too abruptly behind the rider): hind legs 1.3 times as thick with larger hooves (hind_scale) in CE, CW and the new east standing rung CE0 (C with these changes; C itself kept as the first approved body); east's croup and hind legs carried 0.04 further back; west's head carried forward on a longer neck. The hind feet stand wider (hind_feet_y 0.12) so the near hind foot comes down the screen to nearer the forefoot's line and the hind leg shows as long as the foreleg. Later the same day (the lead: hind legs too heavy, the east rump a flat wall, the west muzzle a hooked beak): hind legs 1.1 times as thick; east's croup a longer rounder ellipsoid and the tail longer and carried a little out behind; west's muzzle carried level.",
  "drop": 0.04,
  "barrel_scale": 1.2,
  "leg_scale": 1.32,
@@ -263,7 +263,7 @@
      0.039
     ],
     "hip_r": [
-     0.106,
+     0.12,
      0.1,
      0.1
     ],
@@ -300,12 +300,18 @@
     "bob": 0.012,
     "nod": 0.03,
     "hip": [
-     -0.144,
+     -0.125,
      0.262
     ],
     "hind_x": -0.166,
     "hind_feet_y": 0.12,
-    "hind_y": 0.075
+    "hind_y": 0.075,
+    "tail_raise": 0.33,
+    "tail_len": 0.28,
+    "tail_r": [
+     0.024,
+     0.03
+    ]
    },
    "drop": 0.03,
    "far_shoulder": [
@@ -330,30 +336,30 @@
      0.05
     ],
     "hl_paw": [
-     1.2,
-     1.2,
-     1.15
+     1.1,
+     1.1,
+     1.1
     ],
     "hr_paw": [
-     1.2,
-     1.2,
-     1.15
+     1.1,
+     1.1,
+     1.1
     ],
     "hl_fetlock": [
-     1.2,
-     1.2,
-     1.1
+     1.1,
+     1.1,
+     1.05
     ],
     "hr_fetlock": [
-     1.2,
-     1.2,
-     1.1
+     1.1,
+     1.1,
+     1.05
     ]
    },
    "far_fore_stand": {
     "W": -0.07
    },
-   "hind_scale": 1.3
+   "hind_scale": 1.1
   },
   "CW": {
    "size": 2.9,
@@ -364,7 +370,7 @@
     ],
     "snout_tip": [
      0.39,
-     0.39
+     0.44
     ],
     "snout_r": [
      0.039,
@@ -433,30 +439,30 @@
      0.05
     ],
     "hl_paw": [
-     1.2,
-     1.2,
-     1.15
+     1.1,
+     1.1,
+     1.1
     ],
     "hr_paw": [
-     1.2,
-     1.2,
-     1.15
+     1.1,
+     1.1,
+     1.1
     ],
     "hl_fetlock": [
-     1.2,
-     1.2,
-     1.1
+     1.1,
+     1.1,
+     1.05
     ],
     "hr_fetlock": [
-     1.2,
-     1.2,
-     1.1
+     1.1,
+     1.1,
+     1.05
     ]
    },
    "far_fore_stand": {
     "W": -0.07
    },
-   "hind_scale": 1.3
+   "hind_scale": 1.1
   },
   "CE0": {
    "size": 2.9,
@@ -474,7 +480,7 @@
      0.039
     ],
     "hip_r": [
-     0.106,
+     0.12,
      0.1,
      0.1
     ],
@@ -511,12 +517,18 @@
     "bob": 0.046,
     "nod": 0.01,
     "hip": [
-     -0.144,
+     -0.125,
      0.262
     ],
     "hind_x": -0.166,
     "hind_feet_y": 0.12,
-    "hind_y": 0.075
+    "hind_y": 0.075,
+    "tail_raise": 0.33,
+    "tail_len": 0.28,
+    "tail_r": [
+     0.024,
+     0.03
+    ]
    },
    "drop": 0.0,
    "far_shoulder": [
@@ -541,30 +553,30 @@
      0.05
     ],
     "hl_paw": [
-     1.2,
-     1.2,
-     1.15
+     1.1,
+     1.1,
+     1.1
     ],
     "hr_paw": [
-     1.2,
-     1.2,
-     1.15
+     1.1,
+     1.1,
+     1.1
     ],
     "hl_fetlock": [
-     1.2,
-     1.2,
-     1.1
+     1.1,
+     1.1,
+     1.05
     ],
     "hr_fetlock": [
-     1.2,
-     1.2,
-     1.1
+     1.1,
+     1.1,
+     1.05
     ]
    },
    "far_fore_stand": {
     "W": -0.07
    },
-   "hind_scale": 1.3
+   "hind_scale": 1.1
   }
  }
 }

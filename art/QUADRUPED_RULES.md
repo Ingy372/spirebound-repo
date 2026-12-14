@@ -232,3 +232,12 @@ of the near feet, fore and hind feet lie along the diagonal, and the legs are an
 - When the rig hides a far leg that the Tibia look shows, draw it by hand as pixels on the exported frame (`HAND`), in the far legs' darker tones, joined under the belly line. Do not push the rig's foot about: it came out at awkward angles.
 - Turned for south and north, a far leg is short and falls under the leg count's minimum if every leg is shortened alike: the first columns of the leg band are kept whole (`SN_FAR`) and the near legs give up the length (`SN_LEG`).
 
+### A mount's ends (Jay and the lead, 2026-12-13, on the ridden Fell Pony)
+
+- A lowered head still needs a neck with length, and the muzzle is carried level with the head: a snout tip set well below the head turns the nose into a hooked beak.
+- The mane lies along the top of the neck from poll to withers. A mane drawn for an upright neck is never stamped on a neck that lies forward: it stands up as a tuft (west draws its own crest along the neck's top edge).
+- The silhouette's last thing behind the rider is tail, not a wall: a rounded croup, and tail hair in the mane's own tone steps from its outer edge inward.
+- Hind legs match the forelegs' thickness (about 1.1 times, never 1.3: "the proportions of all the limbs look a little fat"); they get their presence from the hock, the same hoof and feet set a little wider.
+- Nothing of the mount may lie along the rider so that it reads as his limb: for south only the mane is cut back from the withers before the turn.
+- After the turn, south and north may be touched up by hand (legs with a dark gap between them, the mane along the neck) when a leg or the head does not read; write the fix beside the frame's hand rows.
+
