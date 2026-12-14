@@ -138,13 +138,15 @@ def main():
             if oname in model.objects:
                 o_ = model.objects[oname]                 # times the size the model gave it
                 o_.scale = tuple(v * k_ for v, k_ in zip(o_.scale, sc))
-        if neck_k != 1.0:                                   # thicken the neck where the model poses it
+        hind_k = float(body_now.get("hind_scale", 1.0))     # "hind_scale": the hind legs' thickness (gaskin and cannon)
+        if neck_k != 1.0 or hind_k != 1.0:                  # thicken the neck (or hind legs) where the model poses them
             orig = model.put_segment
 
             def put_segment(nm, a, b, r0, r1=None, *rest, _orig=orig, **kw):
-                if nm.startswith("neck"):
-                    r0 = r0 * neck_k
-                    r1 = r1 * neck_k if r1 is not None else r1
+                k_seg = neck_k if nm.startswith("neck") else hind_k if nm[:3] in ("hl_", "hr_") else 1.0
+                if k_seg != 1.0:
+                    r0 = r0 * k_seg
+                    r1 = r1 * k_seg if r1 is not None else r1
                 return _orig(nm, a, b, r0, r1, *rest, **kw) if r1 is not None else _orig(nm, a, b, r0, *rest, **kw)
             model.put_segment = put_segment
         mat_normal = rig.normal_material()

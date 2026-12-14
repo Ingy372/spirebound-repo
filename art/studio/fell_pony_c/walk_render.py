@@ -39,7 +39,7 @@ def main():
     # East standing (F0) is the approved frame's body, rung C, untouched. The east walk (CE) and every west frame (CW,
     # rungs W0 to W8) stand lower on shorter legs with almost no bob; west also carries its head and neck lower.
     east, west = dict(base, dirs=["E"]), dict(base, dirs=["W"], like="CW")
-    rungs = [dict(east, rung="F0", stagger=turn["stagger"]), dict(west, rung="W0", stagger=turn["stagger"])]
+    rungs = [dict(east, like="CE0", rung="F0", stagger=turn["stagger"]), dict(west, rung="W0", stagger=turn["stagger"])]
     for i in range(FRAMES):
         ff = {"far_feet": FAR_FEET[i + 1]} if i + 1 in FAR_FEET else {}
         rungs += [dict(east, like="CE", rung=f"F{i + 1}", t=i / FRAMES, **ff), dict(west, rung=f"W{i + 1}", t=i / FRAMES, **ff)]
@@ -61,14 +61,18 @@ def main():
                  meta["rungs"][f"{R}{i}"]["linear"]) for i in range(FRAMES + 1)]
         pm.bake_arrays(*raws[0], meta["supersample"])
         home = pm.bake_arrays.placed                      # the standing frame against the bottom-right, as always
+        best = None
         for dy, dx in sorted(((dy, dx) for dy in range(-3, 4) for dx in range(-4, 5)), key=lambda v: abs(v[0]) + abs(v[1])):
             place = (home[0] + dy, home[1] + dx)          # the nearest place where no walk frame leaves the canvas
             off = 0
             for r in raws:
                 pm.bake_arrays(*r, meta["supersample"], place)
                 off += pm.bake_arrays.clipped
+            if best is None or off < best[0]:
+                best = (off, place)
             if not off or d == "E":                       # east never moves: its standing frame is the approved one
                 break
+        off, place = best                                 # (when nothing fits whole: the place that loses least)
         for i, r in enumerate(raws):
             part, light, top = pm.bake_arrays(*r, meta["supersample"], place)
             Image.fromarray(pm.encode(part, light, top)).save(out / f"{d}_{i}.png")

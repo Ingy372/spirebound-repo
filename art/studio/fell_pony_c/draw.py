@@ -73,6 +73,8 @@ def load(view, f):
         names = json.loads((HERE / "renders" / "legend.json").read_text())["parts"]
         on = a[..., 3] > 0
         part = np.where(on, a[..., 0] // 8, -1)
+        if "stripe" in names:                             # the dorsal stripe showed behind the saddle cloth as a dark
+            part[part == names.index("stripe")] = names.index("body")   # square once the croup was carried back: coat
         if f in FAR_HIDDEN.get(view, ()):
             part[np.isin(part, [names.index(n) for n in D.FAR if n in names])] = -1
         _cache[key] = (part, a[..., 1] / 255.0, names)
@@ -262,7 +264,7 @@ def build(view, f, tack=True):
               ("near_ear", "head", D.FINISH["near_ear"]), ("forelock", "head", D.FINISH["forelock"]),
               ("mane", "neck", D.FINISH["mane"]), ("tail", "tail", D.FINISH["tail"])]
     if legacy:
-        stamps += [(nm, None, D.FINISH[nm]) for nm in ("far_fore", "near_hind", "near_fore")]
+        stamps += [(nm, None, D.FINISH[nm]) for nm in ("far_fore", "near_fore")]    # (the hind leg's finish: HAND)
     for layer, group, rows in stamps:
         rows_y = sorted(rows)
         for (y, x), ch in cells(rows).items():
@@ -382,7 +384,7 @@ def diagonal(img, line=None):
 # Tibia horse 437's 31 and keeps its three legs). The east walk and every west frame are rendered on a body that
 # already stands lower on shorter, whole legs (rungs CE and CW of the ladder body, walk_render.py), with the west
 # head and neck carried lower and almost no bob, so nothing is taken out of them.
-LOWER = {("E", 0): 2}
+LOWER = {("E", 0): 1}
 HOOF_ROWS = 5                                   # rows at the foot that are never taken (hoof and feather)
 
 
@@ -438,6 +440,10 @@ def grounded(img, line):
 # far legs' darker tones, ending a little above the near feet as the approved standing frame's far foreleg does.
 # {(view, frame): {row: (first column, letters)}} on the exported frame; "." leaves a pixel, "_" clears it.
 HAND = {
+    # the east standing frame's near hind leg (Jay, 2026-12-13: "the back leg looks a little smaller than the front leg"):
+    # a hock, a cannon as thick as the foreleg's, the same feather and hoof, one row short of the forefoot's line
+    ("E", 0): {54: (6, "_KcccdeK_"), 55: (6, "_KccddeK_"), 56: (6, "_KccddK__"), 57: (6, "_KbcddK__"), 58: (6, "_KqQPqK__"),
+               59: (6, "_KQPPoK__"), 60: (6, "_KPQnnK__"), 61: (6, "__KKKK___")},
     # built as the rendered far legs of the neighbouring frames are: a forearm a pixel wider than the cannon, a knee
     # step, the far-leg shade with one darker edge, a feather and a pale hoof; it leaves the body just behind the near
     # foreleg, under the chest, and swings back
@@ -448,6 +454,40 @@ HAND = {
 }
 # South and north after the turn: {(view, frame): rows} in the same form, on the turned frame.
 HAND_SN = {}
+
+
+# South (Jay, 2026-12-13: "on the south drawing the mane almost looks like the characters leg"): turned, the mane is a long
+# slate bar from the rider's elbow out past the neck, the shape and tone of a steel limb. For the south view only, before
+# the turn: nothing of the mane on the rows nearest the withers (a gap of coat between him and it), and the rest one
+# pixel thinner. East, west and north keep the whole mane.
+S_MANE_CUT, S_MANE_THIN = 7, 1
+
+
+def south_mane(img):
+    out = img.copy()
+    hair = {PAL[ch] for ch in "mgTMX"}
+    is_hair = np.zeros((64, 64), bool)
+    for y in range(64):
+        for x in range(22, 64):                             # (the tail's hair is at the other end)
+            is_hair[y, x] = bool(out[y, x, 3]) and tuple(int(v) for v in out[y, x, :3]) in hair
+    rows = [y for y in range(64) if is_hair[y].any()]
+    if not rows:
+        return out
+    for y in rows:
+        xs = np.nonzero(is_hair[y])[0]
+        left = int(xs.min())
+        n = len(xs) if y > rows[-1] - S_MANE_CUT else S_MANE_THIN
+        gone = [x for x in range(max(left - 1, 0), 64) if x < left or is_hair[y, x]][:n + 1]   # its outline pixel too
+        if left - 1 >= 0 and tuple(int(v) for v in out[y, left - 1, :3]) != PAL["K"]:
+            gone = gone[1:] if gone and gone[0] == left - 1 else gone
+            gone = [x for x in xs[:n]]
+        for x in gone:
+            out[y, x] = 0
+        rest = [x for x in range(64) if out[y, x, 3]]
+        nxt = min((x for x in rest if x > max(gone, default=left)), default=None)
+        if nxt is not None:
+            out[y, nxt] = (*PAL["K"], 255)                 # the new edge gets the outline
+    return out
 
 
 def hand(img, rows):
@@ -481,7 +521,7 @@ def export(name, frames):
         Image.fromarray(img).save(root / "frames" / f"{view}_{f}.png")
         if not SN_OWN and view in "EW":
             sn = "S" if view == "E" else "N"
-            Image.fromarray(hand(diagonal(img, line + LOWER.get((view, f), 0)), HAND_SN.get((sn, f)))).save(root / "frames" / f"{sn}_{f}.png")
+            Image.fromarray(hand(diagonal(south_mane(img) if sn == "S" else img, line + LOWER.get((view, f), 0)), HAND_SN.get((sn, f)))).save(root / "frames" / f"{sn}_{f}.png")
     meta = {"name": name, "studio": "fell_pony_c", "walk_frames": FRAMES, "order": list("NESW"), "diagonal_views": not SN_OWN,
             "shift": [0, 0], "auto_place": [1, 1], "parts": ["none"], "palette": "fell_pony_c"}
     (root / "meta.json").write_bytes((json.dumps(meta, indent=1) + "\n").encode())
