@@ -1,0 +1,14 @@
+{
+  "id": "fell-pony-neck-east-abc",
+  "title": "Fell Pony: pick the neck thickness (A, B or C)",
+  "kind": "art",
+  "date": "2026-12-14",
+  "status": "open",
+  "ask": "Which neck: A (one pixel thicker), B (two pixels thicker) or C (the skinny one)?",
+  "recommend": "B",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/hl10/c/neck3/east_ABC.png"
+  ]
+}
