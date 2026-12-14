@@ -3,12 +3,16 @@
   "title": "Fell Pony ridden in the game (Vanguard, four directions)",
   "kind": "art",
   "date": "2026-12-13",
-  "status": "open",
+  "status": "answered",
   "ask": "East and west sit well. South and north read as horse and rider tipped on their side. Redraw south and north as their own views?",
   "recommend": "Yes: draw south and north by hand as real front and back views, keep east and west",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/hl10/c/ingame2/ride_strip.png"
-  ]
+  ],
+  "answer": {
+    "words": "no they dont match. when sitting on the tibia hour is looks like hes sitting higher \"on\" the horse. on ours we look like were sitting in it. i may be being to critical though. examine how it looks on other mounts as well?",
+    "date": "2026-12-13"
+  }
 }

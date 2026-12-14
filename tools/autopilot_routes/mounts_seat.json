@@ -1,0 +1,531 @@
+{
+ "character": "Pilot Vanguard",
+ "noSpells": true,
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2072,
+    1249,
+    7
+   ],
+   "note": "the Downs, in the open"
+  },
+  {
+   "do": "say",
+   "text": "/pilot clear"
+  },
+  {
+   "do": "say",
+   "text": "/pilot mount 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "walk",
+   "to": [
+    2073,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "seat_m1_east"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2073,
+    1250,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "seat_m1_south"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1250,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "seat_m1_west"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "seat_m1_north"
+  },
+  {
+   "do": "say",
+   "text": "/pilot mount 2"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "walk",
+   "to": [
+    2073,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "seat_m2_east"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2073,
+    1250,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "seat_m2_south"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1250,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "seat_m2_west"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "seat_m2_north"
+  },
+  {
+   "do": "say",
+   "text": "/pilot mount 3"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "walk",
+   "to": [
+    2073,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "seat_m3_east"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2073,
+    1250,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "seat_m3_south"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1250,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "seat_m3_west"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "seat_m3_north"
+  },
+  {
+   "do": "say",
+   "text": "/pilot mount 4"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "walk",
+   "to": [
+    2073,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "seat_m4_east"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2073,
+    1250,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "seat_m4_south"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1250,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "seat_m4_west"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "seat_m4_north"
+  },
+  {
+   "do": "say",
+   "text": "/pilot mount 5"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "walk",
+   "to": [
+    2073,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "seat_m5_east"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2073,
+    1250,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "seat_m5_south"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1250,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "seat_m5_west"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "seat_m5_north"
+  },
+  {
+   "do": "say",
+   "text": "/pilot mount 6"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "walk",
+   "to": [
+    2073,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "seat_m6_east"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2073,
+    1250,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "seat_m6_south"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1250,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "seat_m6_west"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "seat_m6_north"
+  },
+  {
+   "do": "say",
+   "text": "/pilot mount 7"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "walk",
+   "to": [
+    2073,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "seat_m7_east"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2073,
+    1250,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "seat_m7_south"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1250,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "seat_m7_west"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2072,
+    1249,
+    7
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "seat_m7_north"
+  }
+ ],
+ "floors": [
+  2
+ ],
+ "about": "Rider seat check: the same character on each of the seven mounts, facing east, south, west and north on the same four tiles"
+}
