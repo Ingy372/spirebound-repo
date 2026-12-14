@@ -257,10 +257,10 @@ def cmd_show(a):
 # ================================================================ the seat (how a rider sits on a mount, in numbers)
 # The lead, 2026-12-11, sending back a rider who "reads as a standing figure laid over the pony": measure the rider's
 # height above the saddle and how far he reaches below the back line, for the Tibia pair and for ours, per direction.
-def seat_numbers(mount, rider, d, mount_shift):
+def seat_numbers(mount, rider, d, mount_shift, k=0):
     """The standing frame, measured the way east is drawn: south and north are first turned about the diagonal (how
     Tibia and we build them), so "above the back" and "below the belly line" mean the same in all four."""
-    mf, rf = mount.frames[d][0], rider.frames[d][0]
+    mf, rf = mount.frames[d][min(k, len(mount.frames[d]) - 1)], rider.frames[d][min(k, len(rider.frames[d]) - 1)]
     m, r = placements(mf.shape[0], mount_shift, rf.shape[0], rider.shift, (0, 0))
     ox, oy = min(m[0], r[0]), min(m[1], r[1])
     size = max(m[0] - ox + mf.shape[1], r[0] - ox + rf.shape[1], m[1] - oy + mf.shape[0], r[1] - oy + rf.shape[0])
@@ -282,6 +282,9 @@ def seat_numbers(mount, rider, d, mount_shift):
     mrows, mcols = np.nonzero(M.any(1))[0], np.nonzero(M.any(0))[0]
     return {"rider": [int(cols.max() - cols.min() + 1), bottom - top + 1],
             "mount": [int(mcols.max() - mcols.min() + 1), int(mrows.max() - mrows.min() + 1)],
+            # on the mount or in it (Jay, 2026-12-13): how high the back under the rider stands over the mount's foot
+            # line, and how far the mount's highest point (neck, head or rump) rises over that back line around him
+            "back_over_feet": int(mrows.max()) - back, "rise": back - int(mrows.min()),
             "above_back": back - top, "below_back": bottom - back, "below_belly": bottom - belly,
             "on_mount": round(float((R & M).sum()) / float(R.sum()), 2),
             "along": round(float((cols.mean() - mcols.min()) / max(mcols.max() - mcols.min(), 1)), 2)}
@@ -293,7 +296,10 @@ def seat_lines(pairs):
            "  above the back = rider's top over the mount's back line under him; below the back = how far he reaches under",
            "  that line; past the belly = how far under the line where the mount's legs begin (minus = he ends above it);",
            "  on the mount = share of the rider's pixels that lie over the mount; along = where his middle is from the",
-           "  mount's tail end (0) to its head end (1) for east and south, head end (0) to tail end (1) for west and north."]
+           "  mount's tail end (0) to its head end (1) for east and south, head end (0) to tail end (1) for west and north.",
+           "  ON the mount or IN it: back over the feet = how high the back under the rider stands over the mount's foot line",
+           "  (standing, then lowest to highest in the walk); rises round him = how far the mount's highest point (neck, head,",
+           "  rump) stands over that back line. A higher back or a bigger rise than the Tibia mount's sinks the rider in."]
     for d in DIRS:
         for label, mount, rider, shift in pairs:
             n = seat_numbers(mount, rider, d, shift)
@@ -302,6 +308,9 @@ def seat_lines(pairs):
             out.append(f"  facing {d}  {label:<26} rider {n['rider'][0]}x{n['rider'][1]} px  above the back {n['above_back']:>3}  "
                        f"below the back {n['below_back']:>3}  past the belly {n['below_belly']:>+4}  on the mount {n['on_mount']:.0%}  "
                        f"along {n['along']}")
+            walk = [w["back_over_feet"] for w in (seat_numbers(mount, rider, d, shift, k) for k in range(1, len(mount.frames[d]))) if w]
+            out.append(f"            {'':<26} back over the feet {n['back_over_feet']:>3}" +
+                       (f" (walk {min(walk)} to {max(walk)})" if walk else "") + f"  rises round him {n['rise']:>3}")
     return out
 
 
@@ -399,6 +408,21 @@ def selftest():
     check(cell.shape[0] % TILE == 0 and cell[..., 3].min() == 255, "a cell is whole tiles of ground", cell.shape)
     cell_alone = np.array(compose(toy, None, "E", 3, g, (0, 0)))
     check(not np.array_equal(cell, cell_alone), "with a rider the cell differs from the mount alone")
+    # on the mount or in it: the same toy stood 4 rows taller on its legs has a higher back under the same rider
+    def taller(fr):
+        ys = np.nonzero((fr[..., 3] > 0).any(1))[0]
+        cut = int(ys.max()) - 3
+        out = np.zeros_like(fr)
+        out[:cut - 4] = fr[4:cut]
+        out[cut - 4:cut] = fr[cut - 1]
+        out[cut:] = fr[cut:]
+        return out
+    tall = C.Look("tall", {d: [taller(f) for f in toy.frames[d]] for d in DIRS})
+    a, b_ = seat_numbers(toy, ph, "E", (0, 0)), seat_numbers(tall, ph, "E", (0, 0))
+    check(a and b_ and b_["back_over_feet"] == a["back_over_feet"] + 4 and b_["above_back"] == a["above_back"] - 4,
+          "a mount 4 rows taller on its legs: back 4 higher over the feet, 4 less of the rider above it",
+          (a and a["back_over_feet"], b_ and b_["back_over_feet"]))
+    check(any("back over the feet" in ln for ln in seat_lines([("toy", toy, ph, (0, 0))])), "the seat report says how high the back stands")
     extra, n = cell_layout(toy, ph, (20, 20))
     check(extra >= 2, "a big shift grows the cell so nothing is cut off", (extra, n))
     with tempfile.TemporaryDirectory() as tmp:

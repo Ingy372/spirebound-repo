@@ -64,6 +64,8 @@ For anything Jay judges by eye (an outfit, an addon, a mount, a boss, a shop loo
 
 - "our horse that we made looks rough in comparison ... it needs to be on par with something of this caliber" (premium custom mounts). Compare with his reference picture (`.local/artref/jay/`), not only with Tibia's base horse.
 
+- "no they dont match. when sitting on the tibia [horse] is looks like hes sitting higher 'on' the horse. on ours we look like were sitting in it." (2026-12-13, the same rider on our pony beside Tibia's horses in the game.) The rider frames are shared by every mount, so the mount is what is fixed: its back under the rider must stand no higher over its foot line than a Tibia mount's, and its neck, head and rump must not rise round his body. `python art/workbench/stage.py seat` prints both ("back over the feet", "rises round him") beside a Tibia mount; run it for every mount, stand and walk, before the lead sees it.
+
 ## What he liked (keep doing)
 
 - "yes!! that is it. we finally got the tibia face down." Faces built the way Tibia builds them (style book).

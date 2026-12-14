@@ -360,6 +360,41 @@ def diagonal(img, line=None):
     return out
 
 
+# The rider sits ON the pony (Jay, 2026-12-13, the same rider on Tibia's horses beside ours: "when sitting on the tibia
+# [horse] is looks like hes sitting higher 'on' the horse. on ours we look like were sitting in it."). Measured with
+# stage.py seat: Tibia's mounts stand on the same foot line as ours, but their back passes 3 to 5 px lower in the
+# frame, so more of the rider shows above it. Ours stood too tall on its legs. In every exported frame the legs lose
+# LOWER rows (taken evenly from the upper leg, never from the feather or hoof) and everything above comes down by as
+# many: the feet stay on their line, the back comes down under the rider. The studio's own frames, and the east
+# standing frame Jay approved, are not changed; this is how they are stood in the game.
+# Per view, from the seat tool beside Tibia horse 437 with the same rider: east 2 and west 4 bring "back over the feet"
+# to Tibia's (31 and 28) and keep the leg counts; more in the east hides the far foreleg of the standing frame.
+LOWER = {"E": 2, "W": 4}
+HOOF_ROWS = 5                                   # rows at the foot that are never taken (hoof and feather)
+
+
+def lowered(img, line, n):
+    """The frame with its body n rows lower: that many rows taken from the upper leg below `line`."""
+    if n <= 0:
+        return img
+    rows = np.nonzero((img[..., 3] > 0).any(1))[0]
+    first, last = line + 2, int(rows.max()) - HOOF_ROWS
+    if last - first + 1 <= n:
+        return img
+    drop = set(int(v) for v in np.round(np.linspace(first, last, n + 2))[1:-1])
+    keep = [y for y in range(64) if y not in drop]
+    out = np.zeros_like(img)
+    out[len(drop):] = img[keep]
+    on = out[..., 3] > 0                                     # the outline closed again where rows went
+    skip = {PAL[ch] for ch in D.OUTLINE_SKIP}
+    for y, x in zip(*np.nonzero(on[first:])):
+        y += first
+        if any(not (0 <= yy < 64 and 0 <= xx < 64 and on[yy, xx]) for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1))):
+            if tuple(int(v) for v in out[y, x][:3]) not in skip:
+                out[y, x] = (*PAL["K"], 255)
+    return out
+
+
 def all_frames(tack=True):
     out = {}
     for view in ("EWSN" if SN_OWN else "EW"):
@@ -376,9 +411,11 @@ def export(name, frames):
     for q in (root / "frames").glob("*.png"):
         q.unlink()
     for (view, f), (img, _) in frames.items():
+        line = leg_line(view, frames)
+        img = lowered(img, line, LOWER.get(view, 0))
         Image.fromarray(img).save(root / "frames" / f"{view}_{f}.png")
         if not SN_OWN and view in "EW":
-            Image.fromarray(diagonal(img, leg_line(view, frames))).save(root / "frames" / f"{'S' if view == 'E' else 'N'}_{f}.png")
+            Image.fromarray(diagonal(img, line + LOWER.get(view, 0))).save(root / "frames" / f"{'S' if view == 'E' else 'N'}_{f}.png")
     meta = {"name": name, "studio": "fell_pony_c", "walk_frames": FRAMES, "order": list("NESW"), "diagonal_views": not SN_OWN,
             "shift": [0, 0], "auto_place": [1, 1], "parts": ["none"], "palette": "fell_pony_c"}
     (root / "meta.json").write_bytes((json.dumps(meta, indent=1) + "\n").encode())
