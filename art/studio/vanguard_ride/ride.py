@@ -121,6 +121,7 @@ def seated(d):
         if any(0 <= yy < 64 and 0 <= xx < 64 and gone[yy, xx] for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1))):
             c[y, x] = (*PAL["K"], 255)
     for y, (x0, row) in PAINT[d].items():
+        x0 += PAINT_DX.get(d, 0)
         for i, ch in enumerate(row):
             if ch == "_":
                 c[y, x0 + i] = 0
@@ -167,7 +168,22 @@ def frames(d):
     return out
 
 
-OUTFITS = {}
+# ---- the other class outfits (roadmap HL17): the same seat on each.
+# A Ranger's near leg is the Vanguard's hand-drawn shape in trouser cloth and boot leather, moved in to the slimmer hip.
+# A robed outfit keeps its robe: seated, it drapes over the mount's side with the near boot showing under it, so only
+# the far boot (which the mount hides) is painted out and the hem is cut at the mount's belly line.
+PAINT_DX = {}                  # a slimmer outfit's hand-drawn leg moved in to its hip, columns per direction
+ROBE_PAINT = {"E": {34: (46, "___"), 35: (46, "_____"), 36: (45, "K______"), 37: (45, "KKKKKKK"), 38: (46, "rrrrrrr"),
+                    39: (46, "rrrrrr")}, "W": {}}
+ROBE_ERASE = {"E": [(0, 51, 63, 63)], "W": [(0, 53, 63, 63)]}
+_K = {"K": (30, 20, 17)}
+_RANGER = {"TONE": {}, "CAPE": {}, "PAINT_DX": {"E": -3},
+           "PAL": {**_K, "c": (120, 98, 68), "b": (101, 81, 56), "a": (81, 64, 43), "S": (181, 130, 82), "s": (181, 130, 82),
+                   "n": (150, 101, 60), "m": (130, 85, 51), "l": (81, 50, 28)}}
+_ARCANIST = {"TONE": {}, "CAPE": {}, "PAINT": ROBE_PAINT, "ERASE": ROBE_ERASE, "PAL": {**_K, "r": (82, 13, 19)}}
+_MYSTIC = {"TONE": {}, "CAPE": {}, "PAINT": ROBE_PAINT, "ERASE": ROBE_ERASE, "PAL": {**_K, "r": (175, 166, 145)}}
+OUTFITS = {"vanguard_f": {}, "ranger": _RANGER, "ranger_f": _RANGER, "arcanist": _ARCANIST, "arcanist_m": _ARCANIST,
+           "mystic": _MYSTIC, "mystic_m": _MYSTIC}
 
 
 def main(argv):

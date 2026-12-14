@@ -156,13 +156,17 @@
   {
    "name": "ranger",
    "file": "ranger.bmp.lzma",
-   "count": 108,
+   "count": 216,
    "looks": [],
    "files": [
     "ranger.bmp.lzma",
     "ranger_2.bmp.lzma",
-    "ranger_3.bmp.lzma"
+    "ranger_3.bmp.lzma",
+    "ranger_4.bmp.lzma",
+    "ranger_5.bmp.lzma",
+    "ranger_6.bmp.lzma"
    ],
+   "mounted": true,
    "new_look": 2002,
    "shift": [
     8,
@@ -200,13 +204,17 @@
   {
    "name": "arcanist",
    "file": "arcanist.bmp.lzma",
-   "count": 108,
+   "count": 216,
    "looks": [],
    "files": [
     "arcanist.bmp.lzma",
     "arcanist_2.bmp.lzma",
-    "arcanist_3.bmp.lzma"
+    "arcanist_3.bmp.lzma",
+    "arcanist_4.bmp.lzma",
+    "arcanist_5.bmp.lzma",
+    "arcanist_6.bmp.lzma"
    ],
+   "mounted": true,
    "new_look": 2003,
    "shift": [
     8,
@@ -244,13 +252,17 @@
   {
    "name": "mystic",
    "file": "mystic.bmp.lzma",
-   "count": 108,
+   "count": 216,
    "looks": [],
    "files": [
     "mystic.bmp.lzma",
     "mystic_2.bmp.lzma",
-    "mystic_3.bmp.lzma"
+    "mystic_3.bmp.lzma",
+    "mystic_4.bmp.lzma",
+    "mystic_5.bmp.lzma",
+    "mystic_6.bmp.lzma"
    ],
+   "mounted": true,
    "new_look": 2004,
    "shift": [
     8,
@@ -1116,13 +1128,17 @@
   {
    "name": "ranger_f",
    "file": "ranger_f.bmp.lzma",
-   "count": 108,
+   "count": 216,
    "looks": [],
    "files": [
     "ranger_f.bmp.lzma",
     "ranger_f_2.bmp.lzma",
-    "ranger_f_3.bmp.lzma"
+    "ranger_f_3.bmp.lzma",
+    "ranger_f_4.bmp.lzma",
+    "ranger_f_5.bmp.lzma",
+    "ranger_f_6.bmp.lzma"
    ],
+   "mounted": true,
    "new_look": 2006,
    "shift": [
     8,
@@ -1160,13 +1176,17 @@
   {
    "name": "arcanist_m",
    "file": "arcanist_m.bmp.lzma",
-   "count": 108,
+   "count": 216,
    "looks": [],
    "files": [
     "arcanist_m.bmp.lzma",
     "arcanist_m_2.bmp.lzma",
-    "arcanist_m_3.bmp.lzma"
+    "arcanist_m_3.bmp.lzma",
+    "arcanist_m_4.bmp.lzma",
+    "arcanist_m_5.bmp.lzma",
+    "arcanist_m_6.bmp.lzma"
    ],
+   "mounted": true,
    "new_look": 2007,
    "shift": [
     8,
@@ -1204,13 +1224,17 @@
   {
    "name": "mystic_m",
    "file": "mystic_m.bmp.lzma",
-   "count": 108,
+   "count": 216,
    "looks": [],
    "files": [
     "mystic_m.bmp.lzma",
     "mystic_m_2.bmp.lzma",
-    "mystic_m_3.bmp.lzma"
+    "mystic_m_3.bmp.lzma",
+    "mystic_m_4.bmp.lzma",
+    "mystic_m_5.bmp.lzma",
+    "mystic_m_6.bmp.lzma"
    ],
+   "mounted": true,
    "new_look": 2008,
    "shift": [
     8,
