@@ -1132,7 +1132,7 @@ class Wiki:
             "to a shopkeeper to buy and sell.</li>"
             "<li><b>Gold:</b> right-click a stack of 100 gold coins to turn it into one platinum coin.</li>"
             "<li><b>Arcanists and Mystics</b> live on mana: heal with your healing spell and carry mana potions, not "
-            "health potions. The Arcanist learns a mana shield, Mana Ward, at level 14.</li>"
+            "health potions. Both learn a mana shield at level 7 (Mana Ward for the Arcanist, Mist Veil for the Mystic): cheap to cast, and damage takes your mana before your health.</li>"
             f"<li><b>Dying</b> costs a Normal character nothing below level {free}. See {link('mech-death.html', 'death')}.</li></ul>"
             "<h2>4. Where to hunt</h2>"
             "<p>Say <code>!hunt</code> at any time and the game tells you the best ground for your level and how to walk "

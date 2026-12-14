@@ -91,6 +91,7 @@ Level bands are hunting targets, not doors. No level cap. Floors 2–5 use the O
 ### 3.3 Towns and safe zones
 - Hearthgate (Floor 1) is our echo of SAO's starting city: same feeling (big temple plaza, where everyone begins and returns), original name and layout.
 - **Safe zones are in towns only** (Jay's rule). Inside towns, depots and houses nobody can attack anyone. Everywhere else PvP is possible, with the protections in section 6.
+- **One fully safe place on every floor (Jay, 2026-12-14, Q153):** "every floor should have at least 1 totally safe area from both monster and players. at least until floor 5, maybe further." On Floors 1 to 5 the place a climber arrives is a full protection zone: no player and no monster can hurt anyone there. Floor 1 has the temple and the Arrival Yard; Floor 2 has the arrival ledge (`maps/floor2_arrival.py`). Floors 6 and up: Jay decides when they are planned.
 
 ### 3.4 The Floor 1 hidden dungeon: the Underkeep
 - A dark stone dungeon under Hearthgate. Its entrance is itself a secret (drain grate by the river).

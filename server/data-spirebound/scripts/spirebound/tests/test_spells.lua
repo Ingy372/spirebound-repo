@@ -38,8 +38,8 @@ SpireTest.add("spells: 26-32 own spells per vocation, 2 Lost Arts each, at most 
 				end
 			end
 		end
-		SpireTest.eq(own >= 26 and own <= 32, true, "vocation " .. v .. " has " .. own .. " own spells")
-		SpireTest.eq(total <= 38, true, "vocation " .. v .. " has " .. total .. " spells in all")
+		SpireTest.eq(own >= 26 and own <= 33, true, "vocation " .. v .. " has " .. own .. " own spells")
+		SpireTest.eq(total <= 39, true, "vocation " .. v .. " has " .. total .. " spells in all")
 		SpireTest.eq(lost, 2, "lost arts for vocation " .. v)
 	end
 	local voc0 = 0
@@ -81,7 +81,17 @@ SpireTest.add("spells: each vocation has its own unlock curve, and every role mi
 	for _, r in ipairs(SpireSpells.unlockedAt(14, 1)) do
 		names[r.name] = true
 	end
-	SpireTest.eq(names["Mana Ward"] and names["Hearth Ration"] and names["Quickstep"] and not names["Thorn Strike"], true, "arcanist level 14 unlocks")
+	SpireTest.eq(names["Hearth Ration"] and names["Quickstep"] and not names["Thorn Strike"], true, "arcanist level 14 unlocks")
+	-- Jay, 2026-12-14 (Q155): both casters learn their mana shield at level 7, and it is cheap to cast
+	local shield = {}
+	for v = 1, 2 do
+		for _, r in ipairs(SpireSpells.unlockedAt(7, v)) do
+			if r.kind == "manashield" then shield[v] = r end
+		end
+	end
+	SpireTest.eq(shield[1] and shield[1].name, "Mana Ward", "the Arcanist's mana shield at level 7")
+	SpireTest.eq(shield[2] and shield[2].name, "Mist Veil", "the Mystic's mana shield at level 7")
+	SpireTest.eq(shield[1].mana <= 25 and shield[2].mana <= 25, true, "the mana shields are cheap to cast")
 	for _, r in ipairs(SpireSpells.unlockedAt(120, 1)) do
 		if r.lostArt then error("Lost Arts must not unlock by level") end
 	end

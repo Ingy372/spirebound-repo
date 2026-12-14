@@ -10,6 +10,9 @@ SpireTest.add("floor 2 arrival: the stair from Floor 1 lands on a safe ledge on 
 	SpireTest.eq(SpirePvP.zoneAt(land), "town", "the ledge is a safe zone")
 	SpireTest.eq(SpirePvP.zoneAt(Position(land.x, land.y + 5, land.z)) ~= "town", true, "the road below it is not")
 	SpireTest.eq(Tile(land) ~= nil, true, "the landing tile exists")
+	-- Jay, 2026-12-14 (Q153): "every floor should have at least 1 totally safe area from both monster and players"
+	SpireTest.eq(Tile(land):hasFlag(TILESTATE_PROTECTIONZONE), true, "the ledge is a full protection zone: no monster can attack there")
+	SpireTest.eq(Tile(Position(land.x, land.y + 5, land.z)):hasFlag(TILESTATE_PROTECTIONZONE), false, "the road below is not a protection zone")
 	local temple = WorldPoints.f2_temple
 	SpireTest.eq(math.max(math.abs(temple.x - land.x), math.abs(temple.y - land.y)) > 20, true, "the temple, the home point, is up in town")
 end)

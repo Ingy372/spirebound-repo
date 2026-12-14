@@ -8,30 +8,6 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
-### Q157. The shop's "finisher effects": what do they show on now? (2026-12-11, sword skills shelved)
-The Spire Shop plans three cosmetic "finisher effects" (shattering glass, a lightning fork, a bloom of petals, 600 coins each). They were meant to play when a sword-skill finisher landed. Sword skills are shelved, so they have nothing to play on. They are not on sale yet (the shop is not open), so nothing a player owns is touched.
-- **My recommendation:** keep all three and play them on the **killing blow**: when your hit finishes a monster, your effect bursts on it. It is seen more often than a sword-skill finisher was, and it keeps the name.
-- **Other ways:** play them only on boss kills; or drop the three effects from the launch set.
-- **Assumed until you answer:** killing blow, when the shop effects are built. Nothing changes in the game today.
-
-### Q155. The Arcanist's mana shield costs more than it can pay for; the Mystic has none (2026-12-09, caster testers)
-You said casters play with mana shields. Checked: only the Arcanist has one (Mana Ward, from level 14); the Mystic has none at any level. With the testers playing your way at level 20, the Mystic (healing with spells, drinking mana) cleared Floor 1's grounds with 0 to 1 deaths and two to three times the experience. The Arcanist holding Mana Ward emptied 70 mana potions every run (about 210 to 290 an hour, 12 to 16 thousand gold against 3 to 6 thousand earned) and then died.
-- **My recommendation:** make Mana Ward cheaper to hold (each point of damage costs less mana) and give the Mystic a mana shield of its own at level 14, then measure again over a night. Decide Q154 (cheaper mana potions) after that, since this may settle most of it.
-- **Other ways:** stronger mana potions at these levels; or leave Mana Ward as an emergency button and have Arcanists hunt Floor 1 healing with spells as the Mystic does.
-- **Assumed until you answer:** nothing changes until you answer.
-
-### Q154. Solo spellcasters spend more on mana than they earn (2026-12-09, night testers)
-Measured with the fixed testers at level 20: a solo Arcanist or Mystic drinks about 60 to 140 mana potions an hour on Floor 1's level 17-27 grounds (about 3,400 to 7,800 gold an hour at 56 gold a potion) and earns about 1,200 to 3,700 gold an hour there. A Vanguard or Ranger earns about 2,200 an hour and spends far less. So a solo caster loses money while hunting, needs more trips to town, and runs out of potions more often.
-- **My recommendation:** make Floor 1's mana cheaper for casters: mana potions at about 40 gold instead of 56, and a little more mana back each level for Arcanists and Mystics, then measure again over a night. Leave the grounds as they are (they are not too deadly with the fixed testers).
-- **Other ways:** more coin from the casters' own grounds; cheaper spells; or leave it, so casters are meant to hunt in parties.
-- **Assumed until you answer:** nothing changes until you answer.
-
-### Q153. Floor 2's arrival ledge: safe from monsters too? (2026-12-09, Floor 2 night testers)
-Climbers from Floor 1 come out on a ledge beside the road west of Highrest. It is part of the town, so no player can start a fight there. But it is not a full protection zone like a temple or a depot, so a monster that wanders onto it can still attack someone who has just arrived. Nothing wanders there today; the road beside it is open land.
-- **My recommendation:** make the ledge a real protection zone, like the temple: nobody, player or monster, can hurt you on the spot where you arrive. A climber's first moment on Floor 2 should be looking at the view, not fighting.
-- **Other ways:** leave it as it is (safe from players only).
-- **Assumed until you answer:** nothing changes until you answer; it stays safe from players only.
-
 ---
 
 ---
@@ -39,6 +15,30 @@ Climbers from Floor 1 come out on a ledge beside the road west of Highrest. It i
 ---
 
 ## Answered
+
+### Q157. The shop's "finisher effects": what do they show on now? (2026-12-11, sword skills shelved)
+The Spire Shop plans three cosmetic "finisher effects" (shattering glass, a lightning fork, a bloom of petals, 600 coins each). They were meant to play when a sword-skill finisher landed. Sword skills are shelved, so they have nothing to play on. They are not on sale yet (the shop is not open), so nothing a player owns is touched.
+- **My recommendation:** keep all three and play them on the **killing blow**: when your hit finishes a monster, your effect bursts on it. It is seen more often than a sword-skill finisher was, and it keeps the name.
+- **Other ways:** play them only on boss kills; or drop the three effects from the launch set.
+- **Jay's answer (2026-12-14):** **killing blow works**. The three finisher effects play on the killing blow when the shop effects are built.
+
+### Q155. The Arcanist's mana shield costs more than it can pay for; the Mystic has none (2026-12-09, caster testers)
+You said casters play with mana shields. Checked: only the Arcanist has one (Mana Ward, from level 14); the Mystic has none at any level. With the testers playing your way at level 20, the Mystic (healing with spells, drinking mana) cleared Floor 1's grounds with 0 to 1 deaths and two to three times the experience. The Arcanist holding Mana Ward emptied 70 mana potions every run (about 210 to 290 an hour, 12 to 16 thousand gold against 3 to 6 thousand earned) and then died.
+- **My recommendation:** make Mana Ward cheaper to hold (each point of damage costs less mana) and give the Mystic a mana shield of its own at level 14, then measure again over a night. Decide Q154 (cheaper mana potions) after that, since this may settle most of it.
+- **Other ways:** stronger mana potions at these levels; or leave Mana Ward as an emergency button and have Arcanists hunt Floor 1 healing with spells as the Mystic does.
+- **Jay's answer (2026-12-14):** **i would give mana shield at level 7 or 10. that is really the core mechanic of what they use to fight and simplifies combat for them. also it shouldnt be an expensive spell mana wise to activate at all.** Built 2026-12-14: Mana Ward (Arcanist) moved from level 14 to level 7 and from 50 mana to 20; the Mystic has its own, Mist Veil, at level 7 for 20 mana. Level 7 is Claude's pick of his two; say "10" to move it. What the shield costs to hold (1 mana per point of damage) is unchanged.
+
+### Q154. Solo spellcasters spend more on mana than they earn (2026-12-09, night testers)
+Measured with the fixed testers at level 20: a solo Arcanist or Mystic drinks about 60 to 140 mana potions an hour on Floor 1's level 17-27 grounds (about 3,400 to 7,800 gold an hour at 56 gold a potion) and earns about 1,200 to 3,700 gold an hour there. A Vanguard or Ranger earns about 2,200 an hour and spends far less. So a solo caster loses money while hunting, needs more trips to town, and runs out of potions more often.
+- **My recommendation:** make Floor 1's mana cheaper for casters: mana potions at about 40 gold instead of 56, and a little more mana back each level for Arcanists and Mystics, then measure again over a night. Leave the grounds as they are (they are not too deadly with the fixed testers).
+- **Other ways:** more coin from the casters' own grounds; cheaper spells; or leave it, so casters are meant to hunt in parties.
+- **Jay's answer (2026-12-14):** **kinda ok with casters losing money on mana. as long as the burn isnt ridiculous. these classes are much easier to hunt solo and hunt large masses. so im fine with it being more expensive classes. good trade off.** So mana potion prices and mana per level stay; the night run keeps reporting what casters spend against what they earn, and it comes back to Jay only if the burn grows.
+
+### Q153. Floor 2's arrival ledge: safe from monsters too? (2026-12-09, Floor 2 night testers)
+Climbers from Floor 1 come out on a ledge beside the road west of Highrest. It is part of the town, so no player can start a fight there. But it is not a full protection zone like a temple or a depot, so a monster that wanders onto it can still attack someone who has just arrived. Nothing wanders there today; the road beside it is open land.
+- **My recommendation:** make the ledge a real protection zone, like the temple: nobody, player or monster, can hurt you on the spot where you arrive. A climber's first moment on Floor 2 should be looking at the view, not fighting.
+- **Other ways:** leave it as it is (safe from players only).
+- **Jay's answer (2026-12-14):** **yes absolutely. every floor should have at least 1 totally safe area from both monster and players. at least until floor 5, maybe further.** Built 2026-12-14: the Floor 2 arrival ledge is a full protection zone. The rule for every floor is in DESIGN.md 3.3.
 
 ### Q156. Sword skills (answered 2026-12-11)
 Three details of turning sword skills into ordinary spells were open here.

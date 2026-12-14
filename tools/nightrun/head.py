@@ -1164,6 +1164,8 @@ def caster_selftest() -> bool:
             bad.append(f"{c} supplies are not mana first ({hp} health, {mp} mana)")
     sp = (ROOT / "server/data-spirebound/lib/spirebound/spells.lua").read_text(encoding="utf-8")
     shields = re.findall(r'voc = \{ (\w) \}, level = (\d+)[^\n]*kind = "manashield"', sp)
+    if not any(v == "M" for v, _ in shields):
+        bad.append("the Mystic has no mana shield spell (Jay, Q155, 2026-12-14: both casters have one)")
     if not any(v == "A" for v, _ in shields):
         bad.append("the Arcanist has no mana shield spell any more (lib/spirebound/spells.lua)")
     if bad:

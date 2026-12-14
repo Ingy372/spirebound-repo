@@ -50,5 +50,8 @@ def build(ctx):
     # 2026-12-08: an arriving climber must not be killable on landing); the road beyond stays as the land has it.
     # Zones listed later win, and this hook runs after the land's and the town's.
     m.zone("town", X0 + lx, Y0 + ly, lw, lh, Z)
+    # Jay, 2026-12-14 (Q153): "every floor should have at least 1 totally safe area from both monster and players":
+    # the ledge is a full protection zone (1 = TILE_PZ in tools/mapgen.py), as a temple is
+    m.flag(X0 + lx, Y0 + ly, lw, lh, Z, 0x0001)
     m.points["floor2_landing"] = (ax, ay, Z)
     m.points["f2_arrival_ledge"] = (ax, ay, Z)
