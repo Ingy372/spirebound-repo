@@ -66,7 +66,8 @@ PAINT = {
           52: (19, "KlmmmmmK"),
           53: (19, "KKKKKKKK")},
 }
-PAL = {"K": (30, 20, 17), "d": (16, 18, 28), "l": (24, 28, 42), "m": (46, 51, 68), "n": (70, 80, 100), "s": (111, 122, 145),
+# (the shin and boot one step lighter since the first ride in the game: they were hard to find on the brown coat)
+PAL = {"K": (30, 20, 17), "d": (16, 18, 28), "l": (46, 51, 68), "m": (70, 80, 100), "n": (111, 122, 145), "s": (172, 181, 199),
        "S": (172, 181, 199), "z": (10, 16, 54), "a": (14, 22, 70), "b": (20, 35, 99), "c": (25, 47, 127)}
 # How the rider follows the mount's back through the walk (pixels, per walk frame 1..8), read from the mount's frames.
 BOB = {}

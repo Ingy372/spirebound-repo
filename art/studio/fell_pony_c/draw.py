@@ -316,9 +316,48 @@ def build(view, f, tack=True):
     return lay
 
 
-def diagonal(img):
-    """South from east, north from west: the view turned about the diagonal (art/QUADRUPED_RULES.md)."""
-    return np.ascontiguousarray(img.transpose(1, 0, 2))
+# South and north in the game (the lead, 2026-12-13, with the same rider on a Tibia horse beside ours): ours read "tipped
+# on its side: our pony's legs stick out sideways and long where [Tibia's] tuck down under the body". Tibia's horse is
+# built by the same turn, but its legs are a quarter of its height and ours are longer and thinner, so turned they are
+# two long bars out to the side. In south and north only, the legs are drawn this share of their east and west length
+# (seen from above and behind, a leg under the body shows shorter); the body, head, tack and so the rider's seat are
+# the turn exactly. East and west are not touched.
+SN_LEG = 0.7
+_leg_line = {}
+
+
+def leg_line(view, frames):
+    """The row of the standing frame where the figure narrows to its legs (the same row for every frame of a view)."""
+    if view not in _leg_line:
+        on = frames[(view, 0)][0][..., 3] > 0
+        ys = np.nonzero(on.any(1))[0]
+        width = on.sum(1)
+        _leg_line[view] = next((y for y in range((ys.min() + ys.max()) // 2, ys.max() + 1) if width[y] < 0.62 * width.max()), ys.max())
+    return _leg_line[view]
+
+
+def diagonal(img, line=None):
+    """South from east, north from west: the view turned about the diagonal (art/QUADRUPED_RULES.md), the legs below
+    `line` then drawn SN_LEG as long."""
+    t = np.ascontiguousarray(img.transpose(1, 0, 2))
+    if line is None or SN_LEG >= 1:
+        return t
+    cols = np.nonzero((t[..., 3] > 0).any(0))[0]
+    first, last = line + 2, int(cols.max())
+    if last <= first:
+        return t
+    n = max(2, int(round((last - first + 1) * SN_LEG)))
+    src = np.unique(np.round(np.linspace(first, last, n)).astype(int))
+    out = np.zeros_like(t)
+    out[:, :first] = t[:, :first]
+    out[:, first:first + len(src)] = t[:, src]
+    on = out[..., 3] > 0                                     # the outline closed again where columns went
+    for y, x in zip(*np.nonzero(on[:, first:])):
+        x += first
+        if any(not (0 <= yy < 64 and 0 <= xx < 64 and on[yy, xx]) for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1))):
+            if tuple(int(v) for v in out[y, x][:3]) not in {PAL[ch] for ch in D.OUTLINE_SKIP}:
+                out[y, x] = (*PAL["K"], 255)
+    return out
 
 
 def all_frames(tack=True):
@@ -339,7 +378,7 @@ def export(name, frames):
     for (view, f), (img, _) in frames.items():
         Image.fromarray(img).save(root / "frames" / f"{view}_{f}.png")
         if not SN_OWN and view in "EW":
-            Image.fromarray(diagonal(img)).save(root / "frames" / f"{'S' if view == 'E' else 'N'}_{f}.png")
+            Image.fromarray(diagonal(img, leg_line(view, frames))).save(root / "frames" / f"{'S' if view == 'E' else 'N'}_{f}.png")
     meta = {"name": name, "studio": "fell_pony_c", "walk_frames": FRAMES, "order": list("NESW"), "diagonal_views": not SN_OWN,
             "shift": [0, 0], "auto_place": [1, 1], "parts": ["none"], "palette": "fell_pony_c"}
     (root / "meta.json").write_bytes((json.dumps(meta, indent=1) + "\n").encode())
