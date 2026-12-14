@@ -367,9 +367,11 @@ def diagonal(img, line=None):
 # LOWER rows (taken evenly from the upper leg, never from the feather or hoof) and everything above comes down by as
 # many: the feet stay on their line, the back comes down under the rider. The studio's own frames, and the east
 # standing frame Jay approved, are not changed; this is how they are stood in the game.
-# Per view, from the seat tool beside Tibia horse 437 with the same rider: east 2 and west 4 bring "back over the feet"
-# to Tibia's (31 and 28) and keep the leg counts; more in the east hides the far foreleg of the standing frame.
-LOWER = {"E": 2, "W": 4}
+# Only the approved east standing frame is stood lower this way (2 rows, which brings its "back over the feet" to
+# Tibia horse 437's 31 and keeps its three legs). The east walk and every west frame are rendered on a body that
+# already stands lower on shorter, whole legs (rungs CE and CW of the ladder body, walk_render.py), with the west
+# head and neck carried lower and almost no bob, so nothing is taken out of them.
+LOWER = {("E", 0): 2}
 HOOF_ROWS = 5                                   # rows at the foot that are never taken (hoof and feather)
 
 
@@ -395,6 +397,30 @@ def lowered(img, line, n):
     return out
 
 
+# The walk with a steady back (the lead, 2026-12-13: the back travelled 6 rows in the east walk where Tibia's travels 1
+# or 2, so the rider bobbed). The body now keeps its height through the walk (bob 0.012 in rungs CE and CW); a leg of
+# one length swung out from a body that does not sink ends above the ground, so in the frames where no foot reached
+# the standing foot line the legs are drawn that much longer (rows repeated evenly in the upper leg, never in the
+# feather or hoof): a reaching leg shows longer, and a foot is on the ground in every frame.
+FOOT_LINE = 62
+
+
+def grounded(img, line):
+    rows = np.nonzero((img[..., 3] > 0).any(1))[0]
+    n = FOOT_LINE - int(rows.max())
+    first, last = line + 2, int(rows.max()) - HOOF_ROWS
+    if n <= 0 or last <= first:
+        return img
+    again = [int(v) for v in np.round(np.linspace(first, last, n + 2))[1:-1]]
+    order = []
+    for y in range(64):
+        order.append(y)
+        order += [y] * again.count(y)
+    out = np.zeros_like(img)
+    out[:] = img[order[:64]]
+    return out
+
+
 def all_frames(tack=True):
     out = {}
     for view in ("EWSN" if SN_OWN else "EW"):
@@ -412,10 +438,10 @@ def export(name, frames):
         q.unlink()
     for (view, f), (img, _) in frames.items():
         line = leg_line(view, frames)
-        img = lowered(img, line, LOWER.get(view, 0))
+        img = grounded(lowered(img, line, LOWER.get((view, f), 0)), line)
         Image.fromarray(img).save(root / "frames" / f"{view}_{f}.png")
         if not SN_OWN and view in "EW":
-            Image.fromarray(diagonal(img, line + LOWER.get(view, 0))).save(root / "frames" / f"{'S' if view == 'E' else 'N'}_{f}.png")
+            Image.fromarray(diagonal(img, line + LOWER.get((view, f), 0))).save(root / "frames" / f"{'S' if view == 'E' else 'N'}_{f}.png")
     meta = {"name": name, "studio": "fell_pony_c", "walk_frames": FRAMES, "order": list("NESW"), "diagonal_views": not SN_OWN,
             "shift": [0, 0], "auto_place": [1, 1], "parts": ["none"], "palette": "fell_pony_c"}
     (root / "meta.json").write_bytes((json.dumps(meta, indent=1) + "\n").encode())

@@ -27,7 +27,7 @@ MODEL, FRAMES = "fell_pony", 8
 SN_TURN = 30
 # The walk frames in which Tibia's horse shows a third leg and ours had the far foreleg exactly behind the near one
 # (`construct.py legs`): the far forefoot set a little forward or back (tiles) in that view so it shows too.
-FAR_FEET = {3: {"E": [0.14, 0.0]}, 8: {"E": [-0.08, 0.0]}, 7: {"W": [0.08, 0.0]}}
+FAR_FEET = {1: {"E": [0.14, 0.0]}, 8: {"E": [0.14, 0.0]}, 3: {"W": [0.14, 0.0]}, 7: {"W": [0.08, 0.0]}}
 RAW = ROOT / ".local" / "review" / "tools" / "camera" / "ladder" / MODEL / "walk_raw"
 BODY = ROOT / "art" / "workbench" / "ladder" / "fell_pony_stocky.json"
 
@@ -36,9 +36,13 @@ def main():
     c = json.loads((ROOT / "art" / "workbench" / "cameras" / "horse.json").read_text(encoding="utf-8"))
     turn = c["turn"]
     base = {"like": "C", "kind": "tilt", "elevation": 55, "turn": turn["degrees"], "dirs": ["E", "W"]}
-    rungs = [dict(base, rung="F0", stagger=turn["stagger"])]
-    rungs += [dict(base, rung=f"F{i + 1}", t=i / FRAMES, **({"far_feet": FAR_FEET[i + 1]} if i + 1 in FAR_FEET else {}))
-              for i in range(FRAMES)]
+    # East standing (F0) is the approved frame's body, rung C, untouched. The east walk (CE) and every west frame (CW,
+    # rungs W0 to W8) stand lower on shorter legs with almost no bob; west also carries its head and neck lower.
+    east, west = dict(base, dirs=["E"]), dict(base, dirs=["W"], like="CW")
+    rungs = [dict(east, rung="F0", stagger=turn["stagger"]), dict(west, rung="W0", stagger=turn["stagger"])]
+    for i in range(FRAMES):
+        ff = {"far_feet": FAR_FEET[i + 1]} if i + 1 in FAR_FEET else {}
+        rungs += [dict(east, like="CE", rung=f"F{i + 1}", t=i / FRAMES, **ff), dict(west, rung=f"W{i + 1}", t=i / FRAMES, **ff)]
     # south and north from their own renders through the same lift as east and west (55 degrees down), the pony turned
     # 30 degrees so a flank shows and the legs come down under the body. The diagonal turn of east left the legs
     # straight out sideways ("a pony lying on its side"), and so does the slanted rule (tried: Tibia's own south
@@ -52,7 +56,7 @@ def main():
     out = HERE / "renders"
     out.mkdir(exist_ok=True)
     for d in "EWSN":
-        R = {"E": "F", "W": "F", "S": "G", "N": "H"}[d]
+        R = {"E": "F", "W": "W", "S": "G", "N": "H"}[d]
         raws = [(np.array(Image.open(RAW / f"{R}{i}_{d}_id.png")), np.array(Image.open(RAW / f"{R}{i}_{d}_normal.png")),
                  meta["rungs"][f"{R}{i}"]["linear"]) for i in range(FRAMES + 1)]
         pm.bake_arrays(*raws[0], meta["supersample"])
@@ -63,7 +67,7 @@ def main():
             for r in raws:
                 pm.bake_arrays(*r, meta["supersample"], place)
                 off += pm.bake_arrays.clipped
-            if not off:
+            if not off or d == "E":                       # east never moves: its standing frame is the approved one
                 break
         for i, r in enumerate(raws):
             part, light, top = pm.bake_arrays(*r, meta["supersample"], place)
