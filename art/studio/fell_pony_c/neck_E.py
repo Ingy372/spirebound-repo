@@ -26,3 +26,21 @@ NECK = {
  40: (46, "K_"), 41: (46, "K_"), 42: (46, "K_"),
 }
 CHEEK = {25: (46, "cbbbbbbc"), 26: (47, "cbbbbcddd"), 27: (46, "c" + "d" * 7 + "ee")}
+# the neck shaded as a round column (the lead, 2026-12-14: the light sat in a flat patch that read as a pale band under
+# the jaw): one light ridge beside the mane following the crest, the mid tone, then two steps of dark to the underline
+SHADE = {
+ 22: (42, "b"),
+ 23: (41, "bbcccc"),
+ 24: (40, "bbcccccccbbc"),
+ 25: (39, "bbcccccccbbbcc"),
+ 26: (39, "bbccccccccccc"),
+ 27: (38, "bbccccccdd"),
+ 28: (38, "bbcccddde"),
+ 29: (38, "bcccddde"),
+ 30: (38, "bcccdde"),
+ 31: (37, "bcccdde"),
+ 32: (37, "bcccdde"),
+ 33: (36, "bcccdde"),
+ 34: (35, "bccccdde"),
+ 35: (35, "bccccdde"),
+}
