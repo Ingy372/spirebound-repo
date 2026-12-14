@@ -3,7 +3,7 @@
   "title": "Fell Pony: slimmer neck with a throat and a clearer head",
   "kind": "art",
   "date": "2026-12-14",
-  "status": "open",
+  "status": "answered",
   "ask": "Is the neck right now? Top: Tibia horse. Middle: the new pony. Bottom: the pony before.",
   "recommend": "Yes for east; west forelock streak may want tidying",
   "old": [],
@@ -11,5 +11,9 @@
   "pictures": [
     ".local/review/hl10/c/neck2/rider_before_after.png",
     ".local/review/hl10/c/neck2/before_after.png"
-  ]
+  ],
+  "answer": {
+    "words": "no im not satisfied, the bottom of the jaw/neck now has a big bubble in it where the neck was slimmed but nothing else was moved to match the slim down.",
+    "date": "2026-12-14"
+  }
 }
