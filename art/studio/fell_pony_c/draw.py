@@ -476,7 +476,16 @@ HAND = {
                55: (27, "KfeK"), 56: (27, "KeeK"), 57: (26, "KeqqK"), 58: (26, "KqQQK"), 59: (26, "KKKKK")},
 }
 # South and north after the turn: {(view, frame): rows} in the same form, on the turned frame.
-HAND_SN = {}
+# North standing, touched up by hand after the turn (the lead, 2026-12-13: "the two legs are one pale-hoofed stub and a
+# long bar"; QUADRUPED_RULES "A mount's ends"): both legs the same build (a dark line at the root, a light top and a dark
+# underside, feather, hoof), the foreleg shorter and the hind leg longer; the near ear's sideways spike shortened.
+HAND_SN = {
+    ("N", 0): {15: (20, "__KKK"), 16: (20, "__Kcc"), 17: (21, "_Kdd"),
+               24: (50, "KKKKKKKK___"), 25: (50, "KcccccccKK_"), 26: (50, "KbbbbbcqQPK"), 27: (50, "KccccddqPnK"),
+               28: (50, "KdddddeKKK_"), 29: (50, "ddddKKKKK__"), 30: (54, "K_____"),
+               46: (58, "__"), 47: (53, "KKKKKKKKKK"), 48: (54, "KcccbqQPK"), 49: (54, "KcbbbqQPK"), 50: (54, "KccddqPnK"),
+               51: (54, "KdeeeeKKK"), 52: (54, "KKKKKK___")},
+}
 
 
 # South (Jay, 2026-12-13: "on the south drawing the mane almost looks like the characters leg"): turned, the mane is a long
