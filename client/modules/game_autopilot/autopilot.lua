@@ -420,6 +420,19 @@ function handlers.say()
     end
 end
 
+-- (mount checks) press the mount key as a player does (Ctrl+R): up if down, down if up; the log says which
+function handlers.mountkey()
+    local me = g_game.getLocalPlayer()
+    if not stepData.sent then
+        log('mountkey: mounted before = ' .. tostring(me:isMounted()))
+        g_game.mount(not me:isMounted())
+        stepData.sent = true
+    elseif now() - stepT > 2 then
+        log('mountkey: mounted after = ' .. tostring(me:isMounted()))
+        nextStep()
+    end
+end
+
 -- talk to an NPC after "hi": Canary's NPCs only listen to the NPCs channel once a conversation has started
 function handlers.npc()
     if not stepData.sent then

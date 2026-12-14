@@ -27,8 +27,12 @@ local function place(L)
     L.widget:resize(math.max(1, math.ceil(L.w * s * scale)), math.max(1, math.ceil(L.h * s * scale)))
 end
 
-local function addLayer(img, x, y, w, h, smooth)
+local function addLayer(img, x, y, w, h, smooth, hidden)
     local widget = g_ui.createWidget('UIWidget', background)
+    if hidden then                                        -- before it has a picture: a new widget is on top and visible, and the
+        widget:hide()                                     -- client can draw between two lines of this script
+        widget:lower()
+    end
     widget:setPhantom(true)
     widget:setFocusable(false)
     widget:addAnchor(AnchorTop, 'parent', AnchorTop)
@@ -128,8 +132,9 @@ function builders.frames(d)
     local fmt = '%s%0' .. (d.digits or 2) .. 'd%s'
     if d.keep then
         local frames, loaded, cur = {}, 0, nil
+        local leaving = {}
         local function load()
-            local L = addLayer(string.format(fmt, d.img, loaded, d.ext or ''), d.x, d.y, d.w, d.h, d.smooth)
+            local L = addLayer(string.format(fmt, d.img, loaded, d.ext or ''), d.x, d.y, d.w, d.h, d.smooth, true)
             L.widget:hide()
             L.widget:lower()                                  -- behind the logo and everything added before
             frames[loaded] = L
@@ -143,12 +148,25 @@ function builders.frames(d)
                 load()
             end
             local i = math.floor(t * d.fps) % d.frames
-            if i >= loaded then
-                i = loaded - 1
+            -- never the frame made this tick or the two before it: its picture may still be loading, and showing it
+            -- drew a black screen every other moment for the first seconds (Jay, 2026-12-13: "still flickering hard
+            -- when i open the game"; measured with a burst of screen grabs: bright, black, bright, black)
+            if i > loaded - 4 then
+                i = math.max(0, loaded - 4)
+            end
+            -- the old frame stays up for a few ticks after the new one is shown: a frame just shown can draw nothing
+            -- for a moment, and with the old one already hidden that moment was a black screen
+            for k = #leaving, 1, -1 do
+                local e = leaving[k]
+                e.ticks = e.ticks - 1
+                if e.ticks <= 0 then
+                    if e.i ~= cur then frames[e.i].widget:hide() end
+                    table.remove(leaving, k)
+                end
             end
             if i ~= cur then
-                frames[i].widget:show()                       -- the new one first, so there is never a gap
-                frames[cur].widget:hide()
+                frames[i].widget:show()
+                table.insert(leaving, { i = cur, ticks = 3 })
                 cur = i
             end
         end)

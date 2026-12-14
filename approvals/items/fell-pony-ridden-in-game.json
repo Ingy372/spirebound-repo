@@ -1,0 +1,14 @@
+{
+  "id": "fell-pony-ridden-in-game",
+  "title": "Fell Pony ridden in the game (Vanguard, four directions)",
+  "kind": "art",
+  "date": "2026-12-13",
+  "status": "open",
+  "ask": "East and west sit well. South and north read as horse and rider tipped on their side. Redraw south and north as their own views?",
+  "recommend": "Yes: draw south and north by hand as real front and back views, keep east and west",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/hl10/c/ingame2/ride_strip.png"
+  ]
+}

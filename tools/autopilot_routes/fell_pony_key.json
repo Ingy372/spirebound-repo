@@ -1,0 +1,53 @@
+{
+ "character": "Pilot Vanguard",
+ "noSpells": true,
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2072,
+    1249,
+    7
+   ],
+   "note": "the Downs, in the open"
+  },
+  {
+   "do": "say",
+   "text": "/pilot clear"
+  },
+  {
+   "do": "say",
+   "text": "/pilot mount 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "shot",
+   "name": "fell_pony_key_down"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "shot",
+   "name": "fell_pony_key_up"
+  }
+ ],
+ "floors": [
+  2
+ ],
+ "about": "Mount key check: with the Dun Fell Pony chosen, the mount key takes the rider down and puts them back up"
+}

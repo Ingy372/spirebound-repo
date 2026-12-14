@@ -207,11 +207,11 @@ def write_dirs():
     return [base] if base.exists() else []
 
 
-def find_log():
-    for b in write_dirs():
-        for f in b.rglob("autopilot_log.txt"):
-            return f
-    return None
+def find_log(since=0.0):
+    # the newest log written since the run began: an old log left by another client folder must never
+    # be read as this run's (2026-12-13: a stale one ended a run after 4 seconds as "DONE")
+    logs = [f for b in write_dirs() for f in b.rglob("autopilot_log.txt") if f.stat().st_mtime >= since]
+    return max(logs, key=lambda f: f.stat().st_mtime) if logs else None
 
 
 def main(argv):
@@ -258,7 +258,7 @@ def main(argv):
     try:
         while time.time() < limit:
             time.sleep(2)
-            log = log or find_log()
+            log = log or find_log(started - 1)
             if log and not removed:
                 run.unlink(missing_ok=True)           # the client has read it: Jay's own client must never autopilot
                 removed = True
