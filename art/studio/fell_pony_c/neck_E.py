@@ -44,3 +44,10 @@ SHADE = {
  34: (35, "bccccdde"),
  35: (35, "bccccdde"),
 }
+# Jay, 2026-12-14, on the frame above: "now it is a few pixel to skinny." The underline moved back out, per row, by this
+# many pixels (the old line becomes the dark step, the old dark step the next tone); C is the frame as drawn above.
+WIDER = {
+ "A": {28: 1, 29: 1, 30: 1, 31: 1, 32: 1, 33: 1, 34: 1, 35: 1, 36: 0, 37: 1, 38: 0, 39: 1},
+ "B": {28: 2, 29: 2, 30: 2, 31: 2, 32: 2, 33: 2, 34: 2, 35: 2, 36: 1, 37: 2, 38: 1, 39: 1},
+ "C": {},
+}
