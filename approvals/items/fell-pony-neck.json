@@ -1,0 +1,15 @@
+{
+  "id": "fell-pony-neck",
+  "title": "Fell Pony: slimmer neck with a throat and a clearer head",
+  "kind": "art",
+  "date": "2026-12-14",
+  "status": "open",
+  "ask": "Is the neck right now? Top: Tibia horse. Middle: the new pony. Bottom: the pony before.",
+  "recommend": "Yes for east; west forelock streak may want tidying",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/hl10/c/neck2/rider_before_after.png",
+    ".local/review/hl10/c/neck2/before_after.png"
+  ]
+}
