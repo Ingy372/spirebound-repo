@@ -309,7 +309,7 @@ def build(view, f, tack=True):
         for x in range(max(int(cols.min()), ear_x + 1), int(cols.max()) + 3):
             ys = np.nonzero(whole_[:, x])[0]
             if len(ys):
-                for i, ch in enumerate(("m", "T" if x % 2 == 0 else "g", "m", "M")):
+                for i, ch in enumerate(("m", "T" if x % 2 == 0 else "g", "M")):     # (three deep: four read as a strap)
                     Mn[ys[0] + i, x] = (*PAL[ch], 255)
     # ---- a far leg's own dark line where it meets the body or a near leg (every frame but the approved one)
     if not legacy:
@@ -553,6 +553,35 @@ def north_legs(img, line):
     return out
 
 
+# The throat (Jay, 2026-12-14: the neck "looks weird being so thick"; the lead: a straight wedge as wide as the head
+# where they meet, with no throat). Drawn by hand on the standing frame of each view and carried to every walk frame
+# by where that frame's head lies: the underline cuts up behind the jaw, the cheek hangs a row deeper with a darker
+# tone under it, and the neck's underline runs concave into the chest. South and north get it by the turn.
+THROAT = {
+    "E": {26: (46, "e"), 27: (44, "eK_K"), 28: (43, "eK__Kdeeee"), 29: (42, "eK____KKKKK"), 30: (43, "eK__"), 31: (44, "eK_")},
+    "W": {36: (16, "eKK"), 37: (11, "eeeeeK__K"), 38: (11, "KeeeeK__K"), 39: (12, "KKKK")},
+}
+
+
+def head_shift(view, f):
+    """(rows, columns) this frame's head lies from the standing frame's of the same view."""
+    return (0, 0) if f == 0 else align(group_masks(view, 0)["head"], group_masks(view, f)["head"], reach=6)
+
+
+def throat(img, view, f):
+    dy, dx = head_shift(view, f)
+    for y, (x0, letters) in THROAT.get(view, {}).items():
+        for i, ch in enumerate(letters):
+            yy, xx = y + dy, x0 + i + dx
+            if not (0 <= yy < 64 and 0 <= xx < 64) or ch == ".":
+                continue
+            if ch == "_":
+                img[yy, xx] = 0
+            elif ch == "K" or img[yy, xx, 3]:                # tone only where there is horse; the line always
+                img[yy, xx] = (*PAL[ch], 255)
+    return img
+
+
 def hand(img, rows):
     for y, (x0, letters) in (rows or {}).items():
         for i, ch in enumerate(letters):
@@ -580,7 +609,7 @@ def export(name, frames):
         q.unlink()
     for (view, f), (img, _) in frames.items():
         line = leg_line(view, frames)
-        img = hand(grounded(lowered(img, line, LOWER.get((view, f), 0)), line).copy(), HAND.get((view, f)))
+        img = hand(throat(grounded(lowered(img, line, LOWER.get((view, f), 0)), line).copy(), view, f), HAND.get((view, f)))
         Image.fromarray(img).save(root / "frames" / f"{view}_{f}.png")
         if not SN_OWN and view in "EW":
             sn = "S" if view == "E" else "N"

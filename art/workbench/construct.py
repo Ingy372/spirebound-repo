@@ -2234,7 +2234,13 @@ def neck_view(img, facing):
     base = max(prof[:k])
     mid = sorted(prof[k:len(prof) - k] or prof)[len(prof[k:len(prof) - k] or prof) // 2]
     throat = min(prof[len(prof) - k:])
-    out = {"depth": int(depth), "marks": (base, mid, throat)}
+    # the head's own depth (the widest circle in the front 26 %): the eye reads a neck as thick when the throat is as
+    # wide as the head is deep (the lead, 2026-12-14), so throat against head is the number that follows Jay's eye
+    hz = th[:av["belly"] + 1, x1 + 1:X1 + 1]
+    head = float(hz.max()) if hz.size else 0.0
+    hy_, hx_ = np.unravel_index(int(hz.argmax()), hz.shape) if hz.size else (0, 0)
+    out = {"depth": int(depth), "marks": (base, mid, throat), "head": round(head, 1), "head_mark": (head, x1 + 1 + int(hx_), int(hy_)),
+           "throat_to_head": round(throat[0] / head, 2) if head else None}
     for name, v in (("base", base), ("mid", mid), ("throat", throat)):
         out[name] = round(v[0], 1)
         out[name + "_share"] = round(v[0] / depth, 2)
@@ -2265,7 +2271,8 @@ def neck_table(looks, studies):
             w = (f"   walk mid {wm:.2f} throat {wt:.2f}" if wm is not None else "")
             lines.append(f"  facing {d}  {lk.label:<22} body depth {s0['depth']:>2}   base {s0['base']:>4} px = {s0['base_share']:.2f}"
                          f"   mid-neck {s0['mid']:>4} px = {s0['mid_share']:.2f}"
-                         f"   throat {s0['throat']:>4} px = {s0['throat_share']:.2f} of the depth{w}")
+                         f"   throat {s0['throat']:>4} px = {s0['throat_share']:.2f} of the depth{w}"
+                         f"   head {s0['head']:>4} px deep, throat {s0['throat_to_head']:.2f} of the head")
     return lines
 
 
@@ -2292,7 +2299,8 @@ def neck_differences(looks, studies):
             k = a_["mid_share"] / b_["mid_share"] if b_["mid_share"] else 0
             word = "thicker than" if k > 1.1 else "thinner than" if k < 0.9 else "about the same as"
             out.append(f"  facing {d}: our mid-neck is {a_['mid_share']:.2f} of the depth, {ref.label}'s {b_['mid_share']:.2f}: "
-                       f"{word} it ({k:.2f} times); throat ours {a_['throat_share']:.2f}, theirs {b_['throat_share']:.2f}")
+                       f"{word} it ({k:.2f} times); throat ours {a_['throat_share']:.2f}, theirs {b_['throat_share']:.2f}; "
+                       f"throat against the head's depth ours {a_['throat_to_head']}, theirs {b_['throat_to_head']}")
     return out
 
 
@@ -2311,7 +2319,7 @@ def neck_picture(looks, studies, path, zoom=6):
             dd = ImageDraw.Draw(im)
             z = lambda pt: (pt[0] * zoom + zoom / 2, pt[1] * zoom + zoom / 2)
             if v:
-                for (t_, x_, y_), col in zip(v["marks"], ((60, 220, 60), (255, 40, 40), (60, 160, 255))):
+                for (t_, x_, y_), col in zip(v["marks"] + (v["head_mark"],), ((60, 220, 60), (255, 40, 40), (60, 160, 255), (255, 255, 0))):
                     cx_, cy_ = z((x_, y_))
                     r_ = t_ * zoom / 2
                     dd.ellipse([cx_ - r_, cy_ - r_, cx_ + r_, cy_ + r_], outline=col, width=2)
@@ -2332,7 +2340,7 @@ def cmd_neck(a):
     print("\n".join(lines))
     neck_picture(looks, studies, out / "neck.png")
     (out / "neck.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"wrote {out / 'neck.png'} (the circles that were measured: green the base, red the middle, blue the throat) and neck.txt")
+    print(f"wrote {out / 'neck.png'} (the circles that were measured: green the base, red the middle, blue the throat, yellow the head) and neck.txt")
 
 
 def main(argv=None):
@@ -2659,6 +2667,8 @@ def selftest():
     check(any("thicker than" in t for t in nd), "a thicker neck than the reference is said in words", nd[-1:])
     nd = neck_differences([uneven], [neck_study(uneven)])
     check(any("NOT one thickness" in t for t in nd), "a neck that changes thickness with the direction is said", nd[:1])
+    check(thin["throat_to_head"] < 0.6 and thick["throat_to_head"] > thin["throat_to_head"] + 0.3,
+          "the throat is given against the head's depth", (thin["throat_to_head"], thick["throat_to_head"]))
     nd = neck_differences([a_], [neck_study(a_)])
     check(any("one thickness in every direction" in t and "NOT" not in t for t in nd), "an even neck is said to be even", nd[:1])
     bad = results.count(False)

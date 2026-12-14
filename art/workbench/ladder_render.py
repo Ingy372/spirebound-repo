@@ -139,7 +139,8 @@ def main():
                 o_ = model.objects[oname]                 # times the size the model gave it
                 o_.scale = tuple(v * k_ for v, k_ in zip(o_.scale, sc))
         hind_k = float(body_now.get("hind_scale", 1.0))     # "hind_scale": the hind legs' thickness (gaskin and cannon)
-        if neck_k != 1.0 or hind_k != 1.0:                  # thicken the neck (or hind legs) where the model poses them
+        throat_k = float(body_now.get("throat_scale", 1.0))  # "throat_scale": the neck's head end against its base (a throat)
+        if neck_k != 1.0 or hind_k != 1.0 or throat_k != 1.0:  # thicken the neck (or hind legs) where the model poses them
             orig = model.put_segment
 
             def put_segment(nm, a, b, r0, r1=None, *rest, _orig=orig, **kw):
@@ -147,6 +148,10 @@ def main():
                 if k_seg != 1.0:
                     r0 = r0 * k_seg
                     r1 = r1 * k_seg if r1 is not None else r1
+                if nm == "neck2" and throat_k != 1.0 and r1 is not None:
+                    r0, r1 = r0 * (1 + throat_k) / 2, r1 * throat_k      # the taper runs along the upper neck
+                if nm == "neck" and throat_k != 1.0 and r1 is not None:
+                    r1 = r1 * (1 + throat_k) / 2
                 return _orig(nm, a, b, r0, r1, *rest, **kw) if r1 is not None else _orig(nm, a, b, r0, *rest, **kw)
             model.put_segment = put_segment
         mat_normal = rig.normal_material()
