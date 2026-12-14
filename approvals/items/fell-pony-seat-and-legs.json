@@ -3,7 +3,7 @@
   "title": "Fell Pony: the rider sits on it, legs counted again",
   "kind": "art",
   "date": "2026-12-13",
-  "status": "open",
+  "status": "answered",
   "ask": "Does the Vanguard now sit on the pony the way he sits on a Tibia horse?",
   "recommend": "Yes; north is the weakest view",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/hl10/c/seat6/seat_6x.png",
     ".local/review/hl10/c/stage_final/sheet_grass_3x.png",
     ".local/review/hl10/c/seats5/grid.png"
-  ]
+  ],
+  "answer": {
+    "words": "the character looks much better on the horse. i agree the north and west views of the horse look rough. the neck looks bunched. on all drawing the back leg looks a little smaller than the front leg. on the south drawing the mane almost looks like the characters leg. and the on the east drawing the horse stops almost to abruptly. the characters leg is almost longer than the pony.",
+    "date": "2026-12-13"
+  }
 }
