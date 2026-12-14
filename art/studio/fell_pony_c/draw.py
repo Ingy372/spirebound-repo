@@ -522,6 +522,37 @@ def south_mane(img):
     return out
 
 
+ROOT_LINE = False     # (tried: a dark line at each root; the leg count then lost a leg in walk frame 2)
+
+
+def north_legs(img, line):
+    """The north standing frame's hand leg build carried to a walk frame (the lead, 2026-12-14: "so standing and walking
+    do not differ"): across each leg a light top, a dark underside, and a dark line where the leg leaves the body."""
+    out = img.copy()
+    coat = {PAL[ch]: ch for ch in "abcdef"}
+    first = line + 2
+    rooted = set()
+    for x in range(first, 64):
+        ys = np.nonzero(out[:, x, 3] > 0)[0]
+        if not len(ys):
+            continue
+        runs = np.split(ys, np.nonzero(np.diff(ys) > 1)[0] + 1)
+        for k, run in enumerate(runs):
+            if not 3 <= len(run) <= 9:                       # (longer: still the body)
+                continue
+            inner = [y for y in run[1:-1] if tuple(int(v) for v in out[y, x, :3]) in coat]
+            key = int(run[0]) // 6
+            if ROOT_LINE and inner and key not in rooted and x <= first + 6:
+                rooted.add(key)
+                for y in inner:
+                    out[y, x] = (*PAL["K"], 255)
+                continue
+            for i, y in enumerate(inner):
+                ch = "c" if i == 0 else "e" if i == len(inner) - 1 and len(inner) > 3 else "d" if i >= len(inner) // 2 else "c"
+                out[y, x] = (*PAL[ch], 255)
+    return out
+
+
 def hand(img, rows):
     for y, (x0, letters) in (rows or {}).items():
         for i, ch in enumerate(letters):
@@ -553,7 +584,10 @@ def export(name, frames):
         Image.fromarray(img).save(root / "frames" / f"{view}_{f}.png")
         if not SN_OWN and view in "EW":
             sn = "S" if view == "E" else "N"
-            Image.fromarray(hand(diagonal(south_mane(img) if sn == "S" else img, line + LOWER.get((view, f), 0)), HAND_SN.get((sn, f)))).save(root / "frames" / f"{sn}_{f}.png")
+            turned = diagonal(south_mane(img) if sn == "S" else img, line + LOWER.get((view, f), 0))
+            if sn == "N" and f > 0:
+                turned = north_legs(turned, line)
+            Image.fromarray(hand(turned, HAND_SN.get((sn, f)))).save(root / "frames" / f"{sn}_{f}.png")
     meta = {"name": name, "studio": "fell_pony_c", "walk_frames": FRAMES, "order": list("NESW"), "diagonal_views": not SN_OWN,
             "shift": [0, 0], "auto_place": [1, 1], "parts": ["none"], "palette": "fell_pony_c"}
     (root / "meta.json").write_bytes((json.dumps(meta, indent=1) + "\n").encode())
