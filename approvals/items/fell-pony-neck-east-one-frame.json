@@ -3,12 +3,16 @@
   "title": "Fell Pony: east standing only, head and neck redrawn as one shape",
   "kind": "art",
   "date": "2026-12-14",
-  "status": "open",
+  "status": "answered",
   "ask": "Left: the neck you rejected. Right: the redraw. Is this the neck? Only this one frame is drawn; nothing else follows until you say yes.",
   "recommend": "Yes",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/hl10/c/neck3/east_old_new.png"
-  ]
+  ],
+  "answer": {
+    "words": "now it is a few pixel to skinny.",
+    "date": "2026-12-14"
+  }
 }
