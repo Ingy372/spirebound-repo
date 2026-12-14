@@ -3,7 +3,7 @@
   "title": "Fell Pony after your four notes (neck, hind legs, south mane, east rump)",
   "kind": "art",
   "date": "2026-12-13",
-  "status": "open",
+  "status": "answered",
   "ask": "Are the four fixed? North is still the weakest view.",
   "recommend": "Accept east, south and west; north gets a hand touch-up",
   "old": [],
@@ -11,5 +11,9 @@
   "pictures": [
     ".local/review/hl10/c/seat8/seat_6x.png",
     ".local/review/hl10/c/stage_final/sheet_highlands_4x.png"
-  ]
+  ],
+  "answer": {
+    "words": "i still have issue with the thickness of the neck. its different thickness's at different directions. and its neck is still pretty thick compared to the tibia horse. doesnt have to match it exactly but it just looks weird being so thick.",
+    "date": "2026-12-14"
+  }
 }
