@@ -162,10 +162,18 @@ def standard_outfit(msg: bytes, first: int) -> bytes:
 
 def new_outfit(c: dict, first: int | None) -> bytes:
     """A brand-new outfit Appearance for one of our people (make_creature_sheets.NEW_LOOKS): standing + walking groups
-    like standard_outfit, the drawn area of each direction, and Tibia's 8 px people shift. first None = id only (the
-    server only needs to know the number exists)."""
+    like standard_outfit, the drawn area of each direction, and Tibia's 8 px people shift. first None = the server's
+    copy: the number, and for a look with a riding pose the two groups' pattern sizes (no sprites)."""
     if first is None:
-        return field(1, c["new_look"])
+        msg = field(1, c["new_look"])
+        if c.get("mounted"):
+            # The server decides from ITS copy whether an outfit may ride (Canary Game::outfitAppearanceSupportsMount:
+            # a standing and a walking group, each with a pattern depth over 1). With the number alone the mount key
+            # and the outfit window's mount were refused with "Sorry, not possible." (roadmap HL16).
+            rows = 1 + c.get("addons", 0)
+            for group in (0, 1):
+                msg += field(2, field(1, group) + field(2, group) + field(3, field(1, 4) + field(2, rows) + field(3, 2)))
+        return msg
     rows = 1 + c.get("addons", 0)                         # pattern rows: base, addon 1, addon 2 (Tibia's addons)
     depth = 2 if c.get("mounted") else 1                  # pattern depth: on foot, then the riding pose (as Tibia's)
 

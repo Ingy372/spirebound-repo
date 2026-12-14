@@ -1,0 +1,75 @@
+{
+ "character": "Pilot Vanguard",
+ "noSpells": true,
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2072,
+    1249,
+    7
+   ],
+   "note": "the Downs, in the open"
+  },
+  {
+   "do": "say",
+   "text": "/pilot clear"
+  },
+  {
+   "do": "say",
+   "text": "/pilot mount 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "pickmount",
+   "look": 2359
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "shot",
+   "name": "fell_pony_key2_a"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "shot",
+   "name": "fell_pony_key2_b"
+  }
+ ],
+ "floors": [
+  2
+ ],
+ "about": "Mount key check through the real path: the pony picked as the outfit window does, then the key up, down and up again"
+}

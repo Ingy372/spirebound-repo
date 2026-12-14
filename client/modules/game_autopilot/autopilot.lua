@@ -433,6 +433,22 @@ function handlers.mountkey()
     end
 end
 
+-- (mount checks) choose a mount the way the outfit window does when it is closed with OK: the same request to the
+-- server, the current outfit with this mount's look ("look": the mount's client look number)
+function handlers.pickmount()
+    local me = g_game.getLocalPlayer()
+    if not stepData.sent then
+        local o = me:getOutfit()
+        o.mount = step.look
+        log('pickmount: asking for mount look ' .. tostring(step.look) .. ', mounted before = ' .. tostring(me:isMounted()))
+        g_game.changeOutfit(o)
+        stepData.sent = true
+    elseif now() - stepT > 2 then
+        log('pickmount: mounted after = ' .. tostring(me:isMounted()) .. ', mount look now = ' .. tostring(me:getOutfit().mount))
+        nextStep()
+    end
+end
+
 -- talk to an NPC after "hi": Canary's NPCs only listen to the NPCs channel once a conversation has started
 function handlers.npc()
     if not stepData.sent then
