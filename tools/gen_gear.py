@@ -627,7 +627,308 @@ def armoury_items():
             if a["refit"]:
                 e[a["stat"]] = a["value"]
             out[str(a["item"])] = e
+    loot = all_loot()        # AR2: the look text of a piece nobody has touched (kind, level, where it comes from)
+    for p in ladder_pieces():
+        if p["item"]:
+            out[str(p["item"])]["description"] = description_text(p, loot)
     return out
+
+
+# ---------------------------------------------------------------- AR2: the ladders in the world (Claude's calls, Jay can veto)
+# Prices by rung (spec 4.3, 4.7: "shops buy low and sell only the bottom rungs"). One curve for every class and kind, so
+# two pieces on the same rung cost the same (a level 1 club and a level 1 sabre: 35 gold), two-handed a quarter more
+# like its hit. Tibia's own shop prices were by kind, not by rung (a 5-gold club beside a 35-gold sabre, a 500-gold
+# starter wand beside a 35-gold starter sword). Shops pay back 30%; for the pieces no shop sells Trader Osric pays 30%
+# of what the curve would charge (rare pieces Tibia already priced keep Tibia's price: tools/junk_prices.py).
+WEAPON_PRICE = (35, 0.65)                # buy = 35 x level^0.65, rounded to 5: level 1 = 35, 4 = 85, 11 = 165
+ARMOUR_PRICE = {"helmet": 15, "body": 30, "legs": 20, "boots": 5, "shield": 15, "spellbook": 30}
+SELL_SHARE = 0.30
+FOUND_SELL_SHARE = 0.20               # what Osric pays for a piece no shop sells: the market is where found gear goes
+USED_UP_PRICE = {3447: (1, None), 3446: (2, None), 3448: (3, None), 3277: (10, 3)}   # per arrow, bolt, spear
+# who sells which shop piece (by kind); arrows and spears also at the Quartermaster, cloth at the tailor
+SELLERS = {
+    "hearthgate_weaponsmith": ("sword", "axe", "club", "bow", "crossbow", "thrown", "wand", "rod"),
+    "hearthgate_fletcher": ("arrow", "bolt", "thrown", "bow", "crossbow"),
+    "hearthgate_quartermaster": ("arrow", "bolt", "thrown"),
+    "hearthgate_runewright": ("wand", "rod", "spellbook", "jewellery"),
+    "hearthgate_armorer": ("helmet", "body", "legs", "boots", "shield"),
+    "hearthgate_tailor": ("cloth",),
+}
+SELLER_NAME = {"hearthgate_weaponsmith": "Weaponsmith Garrick", "hearthgate_fletcher": "Fletcher Tamsin",
+               "hearthgate_quartermaster": "Quartermaster Bryn", "hearthgate_runewright": "Runewright Mael",
+               "hearthgate_armorer": "Armorer Hesta", "hearthgate_tailor": "Tailor Quill"}
+
+# Used-up rings and amulets (spec 4.6): Tibia's own pieces and prices, sold in town and dropped; never tiered.
+# (item id, name, buy, sell)
+JEWELLERY = [(3052, "life ring", 900, 50), (3098, "ring of healing", 2000, 100), (3091, "sword ring", 500, 100),
+             (3092, "axe ring", 500, 100), (3093, "club ring", 500, 100), (3053, "time ring", 2000, 100),
+             (3084, "protection amulet", 700, 100), (3056, "bronze amulet", 100, 50), (3054, "silver amulet", 100, 50),
+             (3572, "scarf", 15, 5)]
+
+# Loot by who lives where (spec 4.3). Floor 1's grounds from level 8 to 18 are all beasts, so the common rungs come
+# from them: gear dragged off fallen climbers, carried by the bigger beasts of each ground (the boar and mole grounds
+# for level 8 to 12, the wolves, snappers and thornsnaps for 13 to 17). Bandits carry blades and maces, ruin guards
+# axes and heavy steel, the hexer and the shardlings wands and rods, archers ammunition. Every ground carries something
+# for each class (spec 4.7). The rare rungs come from elites and the bosses. Our own pieces still without a picture
+# (the ashwood longbow and the rest, AR5) drop nowhere until they have one.
+# chance per kill in 1/100,000 by rung; ammunition drops a handful
+LOOT_CHANCE = {"common": 500, "uncommon": 400, "rare": 2000, "boss": 8000}
+AMMO_DROP = 8
+# A hunting-ground monster's piece never adds more than this much NPC gold per kill on average (pieces Tibia already
+# priced high, such as the wand of decay at 1,000, drop that much more rarely), so the gear never turns a ground into
+# a money ground and the grounds keep their pay against each other (tools/balance.py reward checks).
+VALUE_CAP = 0.25
+LADDER_LOOT = {
+    "Bristle Boar": ["katana", "hatchet", "bone club", "throwing knife", "brass helmet", "magician hat"],
+    "Burrow Mole": ["bone club", "hatchet", "throwing knife", "soldier helmet", "plate shield", "magician's robe"],
+    "Meadow Wolf": ["katana", "elvish bow", "wand of dragonbreath", "moonlight rod", "fur boots"],
+    "Grey Alpha": ["serpent sword", "daramian axe", "broadsword", "viking helmet", "scale armor", "mystic turban"],
+    "Reed Snapper": ["serpent sword", "viking shield", "iron helmet", "elvish bow", "wand of dragonbreath", "moonlight rod"],
+    "Thornsnap": ["scimitar", "battle axe", "iron hammer", "battle hammer", "scale armor", "mystic turban", "elvish bow"],
+    "Field Shardling": ["scimitar", "iron hammer", "wand of dragonbreath", "necrotic rod", "throwing star"],
+    "Road Bandit": ["jagged sword", "steel axe", "daramian mace", "throwing star", "plate legs", "battle shield"],
+    "Bandit Captain": ["two handed sword", "taurus mace", "dark helmet", "dark armor", "dwarven shield", "wand of draconia", "necrotic rod"],
+    "Bandit Crossbowman": ["piercing bolt", "burst arrow", "throwing star"],
+    "Hedge Hexer": ["wand of decay", "necrotic rod", "wand of draconia", "northwind rod"],
+    "Ruin Sentinel": ["steel axe", "two handed sword", "taurus mace", "daramian mace", "dark helmet", "dark armor"],
+    "Ruin Archer": ["burst arrow", "piercing bolt", "throwing star", "wand of decay", "northwind rod"],
+    # elites: the rare rungs
+    "Bandit Lieutenant": ["spike sword", "orcish axe", "morning star", "royal spear"],
+    "The Paymaster": ["spike sword", "royal spear", "warrior helmet"],
+    "Deadeye Sorrel": ["royal spear", "burst arrow", "piercing bolt"],
+    "Ironpurse": ["spike sword", "morning star"],
+    "Granite Warden": ["orcish axe", "morning star", "warrior helmet"],
+    "The Unfinished": ["orcish axe", "warrior helmet"],
+    "Prism Shardling": ["wand of cosmic energy", "terra rod", "spirit cloak"],
+    "Glasswing": ["wand of cosmic energy", "terra rod", "spirit cloak"],
+    "The Page-Thief": ["spirit cloak", "wand of cosmic energy", "terra rod"],
+    # the bosses: the elemental and heaviest rare pieces
+    "Gate Hound": ["fire sword", "barbarian axe", "clerical mace"],
+    "Axe-Lord of the Stair": ["fire sword", "barbarian axe", "clerical mace"],
+}
+BOSSES_AR2 = ("Gate Hound", "Axe-Lord of the Stair")
+# rings and amulets: (monster, item id, chance)
+JEWELLERY_LOOT = {
+    "Road Bandit": [(3091, 400), (3092, 400), (3093, 400)],
+    "Bandit Captain": [(3052, 800), (3053, 400)],
+    "Hedge Hexer": [(3084, 600), (3056, 1200), (3054, 1200)],
+    "Ruin Sentinel": [(3098, 2000), (3084, 1500)],
+    "Ruin Archer": [(3572, 1500), (3052, 1500)],
+    "Bandit Lieutenant": [(3098, 3000), (3053, 2000)],
+}
+
+
+def _r5(x):
+    return max(5, int(round(x / 5.0)) * 5)
+
+
+def ladder_pieces():
+    """Every Floor 1 ladder piece as one dict (weapons and armour), with its price and NPC buy-back."""
+    out = []
+    for w in armoury_weapons():
+        out.append(dict(w, group="weapon"))
+    for a in armoury_armour():
+        out.append(dict(a, group="armour", hands=None, consumable=False))
+    for p in out:
+        p["buy"], p["sell"] = piece_price(p)
+    return out
+
+
+def piece_price(p):
+    """(shop price or None, what an NPC pays): by rung, never by kind."""
+    if p["consumable"]:
+        if p["item"] in USED_UP_PRICE:
+            return USED_UP_PRICE[p["item"]]
+        return None, None                       # found ammunition and thrown weapons: kept or sold to players
+    if p["group"] == "weapon":
+        curve = WEAPON_PRICE[0] * p["level"] ** WEAPON_PRICE[1] * (TWO_HANDED if p["hands"] == 2 else 1)
+    else:
+        curve = ARMOUR_PRICE[p["kind"]] * p["level"] ** WEAPON_PRICE[1]
+    buy = _r5(curve)
+    sell = max(1, int(round(buy * (SELL_SHARE if p["source"] == "shop" else FOUND_SELL_SHARE))))
+    return (buy if p["source"] == "shop" else None), sell
+
+
+def _sells(npc, p):
+    kinds = SELLERS[npc]
+    if npc == "hearthgate_tailor":
+        return p.get("group") == "armour" and p["weight"] in ("cloth", "any") and p["kind"] in ("body", "legs")
+    if p.get("group") == "armour" and p["kind"] == "spellbook":
+        return "spellbook" in kinds
+    return p["kind"] in kinds
+
+
+def shop_rows(npc):
+    """What one Hearthgate trader sells from the ladder: (name, item id, buy, sell), cheapest rung first."""
+    rows = []
+    for p in sorted(ladder_pieces(), key=lambda p: (p["level"], p["name"])):
+        if p["source"] == "shop" and p["item"] and p["buy"] and _sells(npc, p):
+            rows.append((p["name"], p["item"], p["buy"], p["sell"]))
+    if "jewellery" in SELLERS[npc]:
+        rows += [(n, i, b, s) for i, n, b, s in JEWELLERY]
+    return rows
+
+
+def ladder_loot():
+    """{monster: [(item id, chance, max count)]}: the ladder pieces Floor 1's monsters carry (merged into
+    tools/gen_monsters.py's loot, so the economy model counts what Trader Osric pays for them)."""
+    by_name = {p["name"]: p for p in ladder_pieces()}
+    grounds = _grounds()
+    out = {}
+    for monster, names in LADDER_LOOT.items():
+        rows = []
+        for n in names:
+            p = by_name[n]
+            if not p["item"]:
+                raise SystemExit(f"{n} has no picture yet and cannot drop")
+            chance = LOOT_CHANCE["boss"] if monster in BOSSES_AR2 else LOOT_CHANCE[p["rung"] if p["rung"] in LOOT_CHANCE else "common"]
+            worth = _npc_worth().get(p["item"], 0)
+            if monster in grounds and worth:
+                chance = min(chance, max(20, int(VALUE_CAP * 100000 / worth)))
+            rows.append((p["item"], chance, AMMO_DROP if p["kind"] in ("arrow", "bolt") else 1))
+        rows += [(i, c, 1) for i, c in JEWELLERY_LOOT.get(monster, [])]
+        out[monster] = rows
+    return out
+
+
+def _npc_worth():
+    """What Trader Osric pays per item (tools/junk_prices.py: Tibia's older prices win for pieces no shop sells)."""
+    from junk_prices import JUNK
+    return {i: v for _n, i, v in JUNK}
+
+
+def merge_ladder_loot(monsters):
+    """Called by tools/gen_monsters.py after tools/floor1_rewards.py's merge: adds the ladder rows (never twice)."""
+    for name, rows in ladder_loot().items():
+        loot = monsters[name].setdefault("loot", [])
+        have = {i for i, _c, _m in loot}
+        loot.extend(r for r in rows if r[0] not in have)
+    return monsters
+
+
+def npc_sell_rows():
+    """(name, item id, NPC price) for every ladder piece and ring an NPC buys back: Trader Osric's list
+    (tools/junk_prices.py adds them; a shop piece's buy-back always replaces an older price, so it stays below the
+    shop's own price)."""
+    rows = [(p["name"], p["item"], p["sell"], p["source"] == "shop") for p in ladder_pieces() if p["item"] and p["sell"]]
+    rows += [(n, i, s, True) for i, n, _b, s in JEWELLERY]
+    return rows
+
+
+def dropped_ids():
+    """Item ids some Floor 1 monster carries from the ladder lists (Osric lists only what drops somewhere)."""
+    return {r[0] for rows in all_loot().values() for r in rows}
+
+
+def all_loot():
+    """Every Floor 1 ladder drop: the armour of tools/floor1_rewards.py and the rows above."""
+    from floor1_rewards import ARMOUR_LOOT
+    out = {m: list(rows) for m, rows in ARMOUR_LOOT.items()}
+    for m, rows in ladder_loot().items():
+        out.setdefault(m, []).extend(rows)
+    return out
+
+
+def _plural(name):
+    if name.endswith("Wolf"):
+        return name[:-1] + "ves"
+    return name[:-3] + "men" if name.endswith("man") else name + "s"
+
+
+def _grounds():
+    sys.path[:0] = [str(ROOT / "maps")]
+    from floor1_plan import CAMPS
+    out = {}
+    for c in CAMPS:
+        for m in {x[0] for x in c.get("mix", [])}:
+            out.setdefault(m, []).append(c["title"])
+    return out
+
+
+def _join(names):
+    names = list(dict.fromkeys(names))
+    if len(names) > 3:
+        return ", ".join(names[:3]) + " and others"
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def where_text(p, loot=None):
+    """Where a piece comes from, in one line (its description and the wiki)."""
+    if p["source"] == "shop":
+        sellers = [SELLER_NAME[n] for n in SELLERS if _sells(n, p)]
+        return "Sold by " + _join(sellers) if sellers else "Sold in town"
+    loot = loot if loot is not None else all_loot()
+    who = [(max(r[1] for r in rows if r[0] == p["item"]), m) for m, rows in loot.items()
+           if p["item"] and any(r[0] == p["item"] for r in rows)]
+    if who:
+        grounds = _grounds()
+        def one(m):
+            g = grounds.get(m)
+            return f"{_plural(m)} ({', '.join(g[:2])})" if g else ("the " + m if m in BOSSES_AR2 else m)
+        # the commonest carriers first: hunting-ground monsters by chance, then elites and bosses
+        who.sort(key=lambda cm: (cm[1] not in grounds, -cm[0], cm[1]))
+        return "Dropped by " + _join([one(m) for _c, m in who])
+    if p["source"] == "quest":
+        return "A quest reward"
+    return "Not found yet: its picture is still being drawn"
+
+
+KIND_TEXT = {"sword": "Sword", "axe": "Axe", "club": "Club", "bow": "Bow", "crossbow": "Crossbow", "wand": "Wand", "rod": "Rod",
+             "thrown": "Throwing weapon", "arrow": "Arrows", "bolt": "Bolts", "helmet": "Helmet", "body": "Body armour",
+             "legs": "Legs", "boots": "Boots", "shield": "Shield", "spellbook": "Spellbook"}
+CLASS_TEXT = {ARCANIST: "Arcanist", MYSTIC: "Mystic", RANGER: "Ranger", VANGUARD: "Vanguard"}
+
+
+def description_text(p, loot=None):
+    """The look text of a piece nobody has touched yet: kind, level and where it comes from (spec 4.3)."""
+    kind = KIND_TEXT[p["kind"]]
+    if p["group"] == "weapon" and p["hands"] in (1, 2) and p["kind"] not in ("wand", "rod", "bow", "crossbow"):
+        kind += " (two-handed)" if p["hands"] == 2 else " (one-handed)"
+    if p["group"] == "weapon":
+        cls = "an " + CLASS_TEXT[p["vocation"]] if p["vocation"] == ARCANIST else "a " + CLASS_TEXT[p["vocation"]]
+    else:
+        cls = "any class" if p["weight"] == "any" else " or ".join(CLASS_TEXT[c] for c in WEIGHT_CLASSES[p["weight"]])
+        cls = ("an " if cls.startswith("A") else "a ") + cls if p["weight"] != "any" else cls
+    return f"{kind} for {cls}, level {p['level']}. {where_text(p, loot)}."
+
+
+def ar2_problems():
+    """The AR2 checks: prices rise with the rung and never by kind, no buy-low/sell-high loop, every piece with a
+    picture can be bought or found, every ground carries something for every class."""
+    probs = []
+    pieces = [p for p in ladder_pieces() if not p["consumable"]]
+    by_level = {}
+    for p in pieces:
+        if p["group"] == "weapon":
+            by_level.setdefault((p["level"], p["hands"]), set()).add(piece_price(dict(p, source="shop"))[0])
+    for key, prices in by_level.items():
+        if len(prices) > 1:
+            probs.append(f"weapons of level {key[0]} cost different amounts: {sorted(prices)}")
+    for p in ladder_pieces():
+        if p["buy"] and p["sell"] and p["sell"] >= p["buy"]:
+            probs.append(f"{p['name']}: an NPC pays {p['sell']} but it costs {p['buy']}")
+    loot = all_loot()
+    dropped = {r[0] for rows in loot.values() for r in rows}
+    for p in ladder_pieces():
+        if p["item"] and p["source"] != "shop" and p["item"] not in dropped:
+            probs.append(f"{p['name']} can be neither bought nor found")
+    classes = {}
+    for p in ladder_pieces():
+        if p["item"]:
+            classes[p["item"]] = {p["vocation"]} if p["group"] == "weapon" else set(WEIGHT_CLASSES[p["weight"]])
+    sys.path[:0] = [str(ROOT / "maps")]
+    from floor1_plan import CAMPS
+    for c in CAMPS:
+        if c["levels"][0] < 9:
+            continue                            # the starter grounds: the shops cover levels 1 to 8
+        got = set()
+        for m in {x[0] for x in c["mix"]}:
+            for r in loot.get(m, []):
+                got |= classes.get(r[0], set())
+        missing = {ARCANIST, MYSTIC, RANGER, VANGUARD} - got
+        if missing:
+            probs.append(f"{c['title']} carries nothing for " + ", ".join(CLASS_TEXT[v] for v in sorted(missing)))
+    return probs
 
 
 def shard_monsters():
@@ -990,6 +1291,7 @@ def main():
     L.append("}")
     # AR1 the Armoury: Tibia's own weapons and armour, found by their item id (no attribute needed until one is tiered)
     L.append("SpireGearData.armoury = {")
+    looks = {p["item"]: description_text(p, all_loot()) for p in ladder_pieces() if p["item"]}
     for w in armoury_weapons():
         if not w["item"] or w["consumable"]:
             continue
@@ -1000,6 +1302,7 @@ def main():
             p += f', element = "{w["element"][0]}", elementAttack = {w["element"][1]}'
         if w.get("scale"):
             p += f', scale = {w["scale"]}'
+        p += f', look = {lua_str(looks[w["item"]])}'
         L.append(f'\t[{w["item"]}] = {{ kind = "weapon", name = {lua_str(w["name"])}, family = "{w["kind"]}", vocation = {w["vocation"]}, floor = {w["floor"]}, '
                  f'level = {w["level"]}, rung = "{w["rung"]}", source = "{w["source"]}"{p} }},')
     for a in armoury_armour():
@@ -1007,7 +1310,7 @@ def main():
             continue
         L.append(f'\t[{a["item"]}] = {{ kind = "armour", name = {lua_str(a["name"])}, family = "{a["kind"]}", weight = "{a["weight"]}", '
                  f'classes = {{ {", ".join(str(c) for c in a["classes"])} }}, floor = {a["floor"]}, level = {a["level"]}, rung = "{a["rung"]}", '
-                 f'source = "{a["source"]}", stat = "{a["stat"]}" }},')
+                 f'source = "{a["source"]}", stat = "{a["stat"]}", look = {lua_str(looks[a["item"]])} }},')
     L.append("}")
     # the whole ladder, used-up pieces and our own unfinished ones too (descriptions, the wiki, "Next upgrade")
     L.append("SpireGearData.ladder = {")
@@ -1019,6 +1322,9 @@ def main():
                  f'level = {a["level"]}, rung = "{a["rung"]}", source = "{a["source"]}", floor = {a["floor"]} }},')
     L.append("}")
     L.append(f"SpireGearData.SHIELD_TIER_DEFENCE = {SHIELD_TIER_DEFENCE}")
+    # AR2: monsters off the hunting grounds that carry ladder pieces (elites, bosses): a quarter of their drops are Fine
+    hard = sorted(m for m in LADDER_LOOT if m not in _grounds())
+    L.append("SpireGearData.ladderHard = { " + ", ".join(f"[{lua_str(m)}] = true" for m in hard) + " }")
     L.append("SpireGearData.armour = {")
     for aid, name, fl, voc, src, base, bonus in ARMOUR:
         L.append(f'\t{{ id = "{aid}", name = {lua_str(name)}, floor = {fl}, vocation = {voc}, source = "{src}", base = {base}, bonus = {bonus} }},')
@@ -1153,7 +1459,7 @@ def main():
             renames[str(i)] = dict(name=name, plural=plural, description=desc)
     (ROOT / "data/item_renames.json").write_text(json.dumps(renames, indent=1) + "\n", encoding="utf-8")
     (ROOT / "data/armoury_items.json").write_bytes((json.dumps(armoury_items(), indent=1, sort_keys=True) + "\n").encode("utf-8"))
-    for prob in armoury_problems():
+    for prob in armoury_problems() + ar2_problems():
         print("ARMOURY PROBLEM: " + prob)
     print(f"the Armoury: {len(ARMOURY_WEAPONS)} weapons and {len(ARMOURY_ARMOUR)} armour pieces on Floor 1's ladders "
           f"(data/armoury_items.json); the Axe-Lord falls in {boss_seconds(1)[0]:.0f} s to a raid with tier 5 quest weapons")

@@ -20,7 +20,9 @@ npcConfig.shop = {
 	{ itemName = "backpack", clientId = 2854, buy = 20 },
 	{ itemName = "jacket", clientId = 3561, buy = 12, sell = 1 },
 	{ itemName = "coat", clientId = 3562, buy = 30, sell = 3 },
-	{ itemName = "leather legs", clientId = 3559, buy = 15, sell = 3 },
+	{ itemName = "leather armor", clientId = 3361, buy = 30, sell = 9 },
+	{ itemName = "leather legs", clientId = 3559, buy = 20, sell = 6 },
+	{ itemName = "cape", clientId = 3565, buy = 95, sell = 28 },
 }
 
 local keywordHandler = KeywordHandler:new()

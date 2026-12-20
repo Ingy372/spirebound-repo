@@ -17,8 +17,19 @@ npcConfig.voices = {
 }
 npcConfig.shop = {
 	{ itemName = "blank rune", clientId = 3147, buy = 10 },
-	{ itemName = "wand of vortex", clientId = 3074, buy = 500, sell = 100 },
-	{ itemName = "snakebite rod", clientId = 3066, buy = 500, sell = 100 },
+	{ itemName = "snakebite rod", clientId = 3066, buy = 35, sell = 10 },
+	{ itemName = "spellbook", clientId = 3059, buy = 30, sell = 9 },
+	{ itemName = "wand of vortex", clientId = 3074, buy = 35, sell = 10 },
+	{ itemName = "life ring", clientId = 3052, buy = 900, sell = 50 },
+	{ itemName = "ring of healing", clientId = 3098, buy = 2000, sell = 100 },
+	{ itemName = "sword ring", clientId = 3091, buy = 500, sell = 100 },
+	{ itemName = "axe ring", clientId = 3092, buy = 500, sell = 100 },
+	{ itemName = "club ring", clientId = 3093, buy = 500, sell = 100 },
+	{ itemName = "time ring", clientId = 3053, buy = 2000, sell = 100 },
+	{ itemName = "protection amulet", clientId = 3084, buy = 700, sell = 100 },
+	{ itemName = "bronze amulet", clientId = 3056, buy = 100, sell = 50 },
+	{ itemName = "silver amulet", clientId = 3054, buy = 100, sell = 50 },
+	{ itemName = "scarf", clientId = 3572, buy = 15, sell = 5 },
 	{ itemName = "amber waycrystal (floor 1)", clientId = 3251, buy = 150 },
 }
 
@@ -56,7 +67,7 @@ end
 
 keywordHandler:addKeyword({ "job" }, StdModule.say, { npcHandler = npcHandler, text = "The runewright. Ask me for a {trade}." })
 
-npcHandler:setMessage(MESSAGE_GREET, "Blank runes for your conjuring, |PLAYERNAME|, made cheaper if you bring gems to {craft} with, and wands and rods for those who need one. Ask for a {trade}.")
+npcHandler:setMessage(MESSAGE_GREET, "Blank runes for your conjuring, |PLAYERNAME|, made cheaper if you bring gems to {craft} with, wands, rods and spellbooks for those who need one, and charmed rings and amulets that wear out with use. Ask for a {trade}.")
 npcHandler:setMessage(MESSAGE_FAREWELL, "Good climbing, |PLAYERNAME|.")
 npcHandler:setMessage(MESSAGE_WALKAWAY, "Good climbing.")
 npcHandler:setCallback(CALLBACK_GREET, refuseMurderers)

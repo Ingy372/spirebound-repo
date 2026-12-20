@@ -342,6 +342,9 @@ MONSTERS = {
 sys.path.insert(0, str(ROOT / "tools"))
 from floor1_rewards import merge_loot  # noqa: E402
 merge_loot(MONSTERS)
+# AR2 the Armoury: the Floor 1 ladder pieces, rings and amulets by who lives where (tools/gen_gear.py LADDER_LOOT)
+from gen_gear import merge_ladder_loot  # noqa: E402
+merge_ladder_loot(MONSTERS)
 
 ELEMENTS = ["physical", "energy", "earth", "fire", "lifedrain", "manadrain", "drown", "ice", "holy", "death"]
 SPELL = {

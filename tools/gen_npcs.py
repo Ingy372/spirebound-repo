@@ -14,6 +14,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from junk_prices import JUNK, dish_rows  # noqa: E402
 import crystals  # noqa: E402
+from gen_gear import shop_rows  # noqa: E402  AR2: the ladder's bottom rungs, priced by rung (tools/gen_gear.py)
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "server" / "data-spirebound" / "npc"
@@ -40,17 +41,13 @@ NPCS = {
         greet="Supplies, |PLAYERNAME|? Potions and ammunition. Nobody conjures arrows in this tower. Ask for a {trade}.",
         voices=["Potions and arrows! Don't climb without them!"],
         shop=[("health potion", 266, 50, None), ("mana potion", 268, 56, None),
-              ("strong health potion", 236, 115, None), ("strong mana potion", 237, 108, None),
-              ("arrow", 3447, 1, None), ("bolt", 3446, 2, None), ("spear", 3277, 10, 3)]),
+              ("strong health potion", 236, 115, None), ("strong mana potion", 237, 108, None)]
+        + shop_rows("hearthgate_quartermaster")),
     "hearthgate_weaponsmith": dict(
         name="Weaponsmith Garrick", desc="the weaponsmith", look=(2025, 0, 0, 0, 0, 0),
-        greet="Steel for the climb, |PLAYERNAME|. Ask for a {trade}. Bring Hearth Shards and I'll {upgrade} your Spirebound weapon or armour, {reforge} it into another kind, {retune} its tiers into another of your weapons, {refine} its quality, {salvage} one for shards, or {replace} one you lost. Reavers ask me for a {dirk}.",
+        greet="Steel for the climb, |PLAYERNAME|. Ask for a {trade}. Bring Hearth Shards and I'll {upgrade} any weapon or armour, {reforge} it into another kind, {retune} its tiers into another of your weapons, {refine} its quality, {salvage} one for shards, or {replace} one you lost. Reavers ask me for a {dirk}.",
         voices=["Sharp steel! Fair prices!"],
-        shop=[("sword", 3264, 85, 25), ("longsword", 3285, 160, 51), ("sabre", 3273, 35, 12),
-              ("hand axe", 3268, 8, 4), ("axe", 3274, 20, 7),
-              ("club", 3270, 5, 1), ("mace", 3286, 90, 30),
-              ("bow", 3350, 400, 100), ("crossbow", 3349, 500, 120), ("spear", 3277, 10, 3),
-              ("wand of vortex", 3074, 500, 100), ("snakebite rod", 3066, 500, 100)]),
+        shop=shop_rows("hearthgate_weaponsmith")),
     "hearthgate_junk_trader": dict(
         name="Trader Osric", desc="the trader of the Hearth", look=(129, 95, 116, 121, 115, 0),
         greet="Back from the field, |PLAYERNAME|? I buy nearly everything monsters drop: gear, hides, gems, odds and ends. Ask for a {trade} and sell me your loot.",
@@ -113,7 +110,7 @@ NPCS = {
         name="Fletcher Tamsin", desc="the fletcher", look=(137, 59, 63, 58, 114, 0),
         greet="Arrows, bolts and spears, |PLAYERNAME|. Bring materials and I'll {craft} better ones. Nobody conjures them in this tower, so I never run out of customers. Ask for a {trade}.",
         voices=["Fresh-cut arrows!", "Bolts, a hundred at a time!"],
-        shop=[("arrow", 3447, 1, None), ("bolt", 3446, 2, None), ("spear", 3277, 9, 3), ("bow", 3350, 400, 100), ("crossbow", 3349, 500, 120), ("quiver", 35562, 150, None)]),
+        shop=shop_rows("hearthgate_fletcher") + [("quiver", 35562, 150, None)]),
     "hearthgate_alchemist": dict(
         name="Alchemist Ivo", desc="the alchemist", look=(2026, 0, 0, 0, 0, 0),
         greet="Potions, |PLAYERNAME|. Bring back your empty flasks and I'll pay for them, or bring materials and I'll {craft} strong potions cheaply. Ask for a {trade}.",
@@ -123,17 +120,17 @@ NPCS = {
               ("empty potion flask", 283, None, 5), ("empty potion flask", 284, None, 5), ("empty potion flask", 285, None, 5)]),
     "hearthgate_runewright": dict(
         name="Runewright Mael", desc="the runewright", look=(2027, 0, 0, 0, 0, 0),
-        greet="Blank runes for your conjuring, |PLAYERNAME|, made cheaper if you bring gems to {craft} with, and wands and rods for those who need one. Ask for a {trade}.",
+        greet="Blank runes for your conjuring, |PLAYERNAME|, made cheaper if you bring gems to {craft} with, wands, rods and spellbooks for those who need one, and charmed rings and amulets that wear out with use. Ask for a {trade}.",
         voices=["Blank runes! Ready for your spells!"],
         # the Amber Waycrystal replaces the old temple teleport scroll (DESIGN.md 3.7; price from tools/balance.py)
-        shop=[("blank rune", 3147, 10, None), ("wand of vortex", 3074, 500, 100), ("snakebite rod", 3066, 500, 100),
-              (crystals.name(1).lower(), crystals.CRYSTALS[1][1], crystals.price(1), None)]),
+        shop=[("blank rune", 3147, 10, None)] + shop_rows("hearthgate_runewright")
+        + [(crystals.name(1).lower(), crystals.CRYSTALS[1][1], crystals.price(1), None)]),
     "hearthgate_tailor": dict(
         name="Tailor Quill", desc="the tailor", look=(128, 95, 113, 114, 76, 0),
         greet="Good cloth for the climb, |PLAYERNAME|, and strong bags to carry your loot home. Bring furs and cloth and I'll {craft} you a hunter's outfit. Ask for a {trade}.",
         voices=["Bags! Backpacks! Sturdy and cheap!"],
-        shop=[("bag", 2853, 4, None), ("backpack", 2854, 20, None), ("jacket", 3561, 12, 1), ("coat", 3562, 30, 3),
-              ("leather legs", 3559, 15, 3)]),
+        shop=[("bag", 2853, 4, None), ("backpack", 2854, 20, None), ("jacket", 3561, 12, 1), ("coat", 3562, 30, 3)]
+        + shop_rows("hearthgate_tailor")),
     "hearthgate_postmaster": dict(
         name="Postmaster Hobb", desc="the postmaster", look=(128, 76, 94, 94, 114, 0),
         greet="Letters and parcels, |PLAYERNAME|. Write the name on a label, put it in the parcel and drop it in a mailbox. Ask for a {trade}.",
@@ -193,10 +190,7 @@ NPCS = {
         name="Armorer Hesta", desc="the armorer", look=(139, 113, 38, 76, 96, 0),
         greet="Armor keeps climbers breathing, |PLAYERNAME|. Ask for a {trade}.",
         voices=["Leather, chain, brass! Get armored!"],
-        shop=[("leather helmet", 3355, 12, 4), ("leather armor", 3361, 12, 5), ("leather legs", 3559, 10, 1), ("leather boots", 3552, 2, 1),
-              ("studded helmet", 3376, 63, 20), ("studded armor", 3378, 90, 25), ("studded legs", 3362, 50, 15),
-              ("chain helmet", 3352, 52, 17), ("brass armor", 3359, 450, 150), ("brass legs", 3372, 195, 49),
-              ("wooden shield", 3412, 15, 5), ("studded shield", 3426, 50, 16), ("brass shield", 3411, 65, 25)]),
+        shop=shop_rows("hearthgate_armorer")),
 }
 
 MURDERER = '''

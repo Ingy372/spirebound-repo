@@ -58,14 +58,14 @@ SpireDepthData.features = {
 	{ id = "boar_meadow", name = "Truffles", truffles = { every = 20, chance = 0.12, root = 8, lasts = 180, item = 6482 } },
 	{ id = "burrow_hills", name = "The mole tunnels", moles = { collapse = 60, closed = 5708 } },
 	{ id = "wolf_copse", name = "The Howling Stone", howl = { cooldown = 600, ground_gap = 120, night_extra = 3, monster = "Meadow Wolf", stay = 180 } },
-	{ id = "reed_marsh", name = "The tide", tide = { every = 1800, low = 600, nests = 3, eggs = 2, sand = 104, nest_item = 14759, chest_item = 2472, chest_gold = 340 } },
+	{ id = "reed_marsh", name = "The tide", tide = { every = 1800, low = 600, nests = 3, eggs = 2, sand = 104, nest_item = 14759, chest_item = 2472, chest_gold = 370 } },
 	{ id = "thornsnap_hollow", name = "The vine walls", vines = { every = 1200, share = 0.5, vine = 3696 } },
-	{ id = "shard_fields", name = "The chimes", chimes = { wind = 180, shard_chance = 0.3, cache_gold = 660 } },
-	{ id = "bandit_road", name = "The wanted poster", poster = { every = 3600, stays = 3000, monster = "Bandit Lieutenant", badge = 9218, bounty = 1450 } },
+	{ id = "shard_fields", name = "The chimes", chimes = { wind = 180, shard_chance = 0.3, cache_gold = 680 } },
+	{ id = "bandit_road", name = "The wanted poster", poster = { every = 3600, stays = 3000, monster = "Bandit Lieutenant", badge = 9218, bounty = 1560 } },
 	{ id = "old_quarry", name = "The lift", lift = {  } },
 	{ id = "apex_watchtower", name = "The signal fire", signal = { hold = 180, wave_every = 30, wave = 3, monster = "Stonehorn Ram", burns = 1200, gold_bonus = 0.1 } },
 	{ id = "bramble_run", name = "Bramble berries", berries = { rouse = 0.15, monster = "Thornsnap" } },
-	{ id = "smugglers_ridge", name = "The contraband stashes", stash = { every = 3600, glint = 60, guards = 2, monster = "Road Bandit", gold = 860 } },
+	{ id = "smugglers_ridge", name = "The contraband stashes", stash = { every = 3600, glint = 60, guards = 2, monster = "Road Bandit", gold = 900 } },
 	{ id = "fallen_bastion", name = "The old ballista", ballista = { cooldown = 120, reach = 12, dmg = { 60, 120 } } },
 }
 SpireDepthData.works = {

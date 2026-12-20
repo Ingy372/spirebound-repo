@@ -459,6 +459,74 @@ function rv.onSay(player, words, param)
 			s and s.tier or -1, s and tostring(s.quality) or "none",
 			it and (it:getAttribute(ITEM_ATTRIBUTE_ATTACK) ~= 0 and it:getAttribute(ITEM_ATTRIBUTE_ATTACK) or ItemType(it:getId()):getAttack()) or 0,
 			math.floor(SpireGear.power(s) * 1000 + 0.5), player:getItemCount(SpireGearData.tokens[1].rough), player:getMoney() + player:getBankBalance())
+	elseif cmd == "arfind" then -- AR2: "<monster>|<item id>|<quality roll>": the monster dies next to the player (its
+		-- real death, corpse and loot callbacks) and drops the ladder piece under test; hands emptied for the drag
+		local mname, iid, roll = rest:match("^(.-)|(%d+)|([%d%.]+)$")
+		local bp = player:getSlotItem(CONST_SLOT_BACKPACK)
+		for _, slot in ipairs({ CONST_SLOT_LEFT, CONST_SLOT_RIGHT }) do
+			local held = player:getSlotItem(slot)
+			if held and bp then
+				held:moveTo(bp)
+			end
+		end
+		SpireGear.testDrop = SpireGear.testDrop or {}
+		SpireGear.testDrop[player:getId()] = tonumber(iid)
+		SpireGear.testItem = SpireGear.testItem or {}
+		SpireGear.testItem[player:getId()] = tonumber(iid)
+		SpireGear.forceLadder = SpireGear.forceLadder or {}
+		SpireGear.forceLadder[player:getId()] = tonumber(roll)
+		local p = player:getPosition()
+		local m = Game.createMonster(mname or "", Position(p.x + 1, p.y, p.z), false, true)
+		local mp = m and m:getPosition()
+		if m then
+			doTargetCombatHealth(player, m, COMBAT_PHYSICALDAMAGE, -1000000, -1000000, CONST_ME_NONE)
+		end
+		logger.info("[LOADTEST] rv arspot {} mx={} my={} px={} py={}", player:getName(), mp and mp.x or 0, mp and mp.y or 0, p.x, p.y)
+		logger.info("[LOADTEST] rv arfind {} monster={} dead={}", player:getName(), m and 1 or 0, (m and not m:isRemoved() and m:getHealth() > 0) and 0 or 1)
+	elseif cmd == "artake" then -- AR2: the piece out of the corpse beside the player onto the ground there (the drag picks it up)
+		local p = player:getPosition()
+		local found, seen = nil, {}
+		for dx = -1, 1 do -- the corpse lies where the monster stood: beside the player
+			for dy = -1, 1 do
+				local tile = Tile(Position(p.x + dx, p.y + dy, p.z))
+				for _, it in ipairs(tile and tile:getItems() or {}) do
+					if it:isContainer() then
+						table.insert(seen, it:getId() .. ":" .. it:getSize())
+						for i = it:getSize() - 1, 0, -1 do
+							local x = it:getItem(i)
+							if x and SpireGear.byItem[x:getId()] then
+								found = x
+							end
+						end
+					end
+				end
+			end
+		end
+		local where = found and "corpse" or "none"
+		if not found then -- the game's auto-loot puts a kill's loot straight into the killer's bags
+			for _, it in ipairs(SpireGear.carried(player)) do
+				if it:getId() == (SpireGear.testItem or {})[player:getId()] then
+					found, where = it, "bag"
+				end
+			end
+		end
+		logger.info("[LOADTEST] rv arcorpses {} seen={} where={}", player:getName(), table.concat(seen, ","), where)
+		local s = found and SpireGear.state(found)
+		if found then
+			found:moveTo(Position(p.x + 1, p.y, p.z))
+		end
+		local look = found and (found:getAttribute(ITEM_ATTRIBUTE_DESCRIPTION) ~= "" and found:getAttribute(ITEM_ATTRIBUTE_DESCRIPTION) or ItemType(found:getId()):getDescription()) or ""
+		logger.info("[LOADTEST] rv artake {} item={} name={} quality={} look={}", player:getName(), found and found:getId() or 0,
+			found and (found:getName():gsub(" ", "_")) or "none", s and tostring(s.quality) or "none", (look:gsub("%s", "_")))
+	elseif cmd == "argold" then -- AR2: the gold a character has (to read a shop's price)
+		logger.info("[LOADTEST] rv argold {} gold={}", player:getName(), player:getMoney() + player:getBankBalance())
+	elseif cmd == "arworn" then -- AR2: what the weapon hand holds, its look text and what it does
+		local it = player:getSlotItem(CONST_SLOT_LEFT)
+		local s = it and SpireGear.state(it)
+		local look = it and (it:getAttribute(ITEM_ATTRIBUTE_DESCRIPTION) ~= "" and it:getAttribute(ITEM_ATTRIBUTE_DESCRIPTION) or ItemType(it:getId()):getDescription()) or ""
+		logger.info("[LOADTEST] rv arworn {} item={} name={} quality={} power={} level={} look={}", player:getName(), it and it:getId() or 0,
+			it and (it:getName():gsub(" ", "_")) or "none", s and tostring(s.quality) or "none", s and math.floor(SpireGear.power(s) * 1000 + 0.5) or 0,
+			player:getLevel(), (look:gsub("%s", "_")))
 	elseif cmd == "where" then
 		local p = player:getPosition()
 		logger.info("[LOADTEST] rv where {} x={} y={} z={}", player:getName(), p.x, p.y, p.z)

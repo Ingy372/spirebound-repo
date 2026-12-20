@@ -605,6 +605,30 @@ REVIEW_CASES = [
              "bought %s; in hand %s tier %s attack %s power %s -> %s tier %s attack %s power %s; shards %s -> %s, gold %s -> %s" % (
                  w["bought"], a["name"], a["tier"], a["attack"], a["power"], b["name"], b["tier"], b["attack"], b["power"],
                  a["shards"], b["shards"], a["gold"], b["gold"])))(_rv(lines, "arwield")[0], _rv(lines, "arstate")[0], _rv(lines, "arstate")[-1])),
+    # AR2 the ladders in the world: each class finds a ladder piece on a monster of its ground (a real death, corpse
+    # and loot callback), reads where it comes from, and drags it into the hand (the game's own level check decides)
+    *[dict(name="AR2 %s finds a %s on a %s and wields it" % (who, piece, monster), voc=voc, level=level, stay=2,
+           logins=[[(3, "say", "/s0 jump %d %d %d" % spot), (1, "say", "/rv arfind %s|%d|%s" % (monster, iid, roll)), (2, "say", "/rv artake"),
+                    (1, "move", "%d %d %d %d 1 65535 6 0 1" % (spot[0] + 1, spot[1], spot[2], iid)), (2, "say", "/rv arworn")]],
+           check=(lambda iid, words, worn, quality: lambda lines: (lambda t, w: (
+               t["item"] == iid and all(x in t["look"] for x in words) and t["quality"] == quality
+               and ((w["item"] == iid and w["quality"] == quality) if worn else w["item"] == 0),
+               "dropped %s (%s), look: %s; in hand: %s (%s, power %s, level %s)" % (
+                   t["name"], t["quality"], t["look"].replace("_", " "), w["name"], w["quality"], w["power"], w["level"])))(
+               _rv(lines, "artake")[0], _rv(lines, "arworn")[0]))(iid, words, worn, quality))
+      for who, voc, level, monster, piece, iid, roll, quality, words, worn, spot in [
+          ("a Vanguard", 4, 30, "Bristle Boar", "katana", 3300, "0.1", "poor", ("level_8", "Bristle_Boars"), True, (1250, 1052, 7)),
+          ("a Ranger", 3, 30, "Meadow Wolf", "elvish bow", 7438, "0.9", "average", ("level_13", "Meadow_Wolves"), True, (1250, 1056, 7)),
+          ("an Arcanist", 1, 30, "Reed Snapper", "wand of dragonbreath", 3075, "0.9", "average", ("level_13", "Reed_Snappers"), True, (1250, 1060, 7)),
+          ("a Mystic", 2, 30, "Meadow Wolf", "moonlight rod", 3070, "0.9", "average", ("level_13", "Meadow_Wolves"), True, (1252, 1052, 7)),
+          ("a Vanguard", 4, 30, "The Paymaster", "spike sword", 3271, "0.1", "fine", ("level_26", "The_Paymaster"), True, (1252, 1056, 7)),
+          ("a level 10 Ranger", 3, 10, "Meadow Wolf", "elvish bow", 7438, "0.9", "average", ("level_13",), False, (1252, 1060, 7))]],
+    # AR2: shops price by rung: a level 1 club costs what a level 1 sabre costs
+    dict(name="AR2 a club and a sabre at Garrick cost the same", voc=4, level=30, stay=2,
+         logins=[[(3, "say", "/rv argoto"), (1, "say", "hi"), (1, "npc", "trade"), (1, "say", "/rv argold"), (1, "buy", "3270 1"),
+                  (2, "say", "/rv argold"), (1, "buy", "3273 1"), (2, "say", "/rv argold")]],
+         check=lambda lines: (lambda g: (g[0]["gold"] - g[1]["gold"] == g[1]["gold"] - g[2]["gold"] == 35,
+                                         "gold %s -> %s (club) -> %s (sabre)" % (g[0]["gold"], g[1]["gold"], g[2]["gold"])))(_rv(lines, "argold"))),
     dict(name="TC1 buy an Amber Waycrystal from the Runewright", voc=4, level=30,
          logins=[[(3, "say", "/rv goto Runewright Mael"), (1, "say", "hi"), (1, "npc", "trade"), (1, "buy", "3251 1"),
                   (1, "say", "/rv crystalcount")]], stay=3,

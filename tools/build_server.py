@@ -155,6 +155,10 @@ def patch_core(build: Path) -> None:
             body, n = re.subn(r'(<attribute key="element%s" value=")\d+(")' % e["element"][0], r"\g<1>%d\g<2>" % e["element"][1], body, count=1)
             if n != 1:
                 raise SystemExit(f"armoury item {item_id} has no {e['element'][0]} element in items.xml")
+        if "description" in e:   # AR2: kind, level and where it comes from (a tiered piece writes its own)
+            head, rest = body.split(">", 1)
+            rest = re.sub(r'\s*<attribute key="description"[^>]*/>', "", rest, count=1)
+            body = head + ">" + f'\n\t\t<attribute key="description" value="{e["description"]}"/>' + rest
         text = text[:m.start()] + body + text[m.end():]
     # Spirebound's own item names (tools/gen_gear.py -> data/item_renames.json): Hearth Shards and other tokens
     renames = json.loads((ROOT / "data" / "item_renames.json").read_text(encoding="utf-8"))

@@ -867,7 +867,7 @@ def main(argv):
     problems += gear_problems()
     problems += quality_problems()                 # QA5 weapon qualities
     import gen_gear as _ar                         # AR1 the Armoury: boss clear, found rungs 5-15% up, kinds even, ladders rise
-    problems += _ar.armoury_problems()
+    problems += _ar.armoury_problems() + _ar.ar2_problems()
     problems += reward_problems()
     import house_ladder                            # the housing ladder rises by grade, by move and by floor
     problems += house_ladder.problems(house_ladder.ladder(rows))

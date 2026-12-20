@@ -21,7 +21,7 @@ SpireTest.add("armoury: a plain Tibia sword is a tier 0, Average piece with a ki
 	SpireTest.eq(s.tier, 0, "tier 0")
 	SpireTest.eq(s.quality, "average", "Average until something says otherwise (shop pieces are always Average)")
 	SpireTest.eq(d.family .. "/" .. d.level .. "/" .. d.source, "sword/4/shop", "kind, level to wield and source")
-	SpireTest.eq(SpireGear.kindText(d), "Sword, one-handed, level 4. Sold in town.", "the ladder's words")
+	SpireTest.eq(SpireGear.kindText(d), "Sword (one-handed) for a Vanguard, level 4. Sold by Weaponsmith Garrick.", "the ladder's words")
 	SpireTest.eq(SpireGear.power(s), 1, "shop steel adds no power at tier 0 (as before the Armoury)")
 	sword:remove()
 end)
@@ -129,4 +129,39 @@ SpireTest.add("armoury: used-up pieces and our own unfinished ones are on the la
 	SpireTest.eq(seen["royal spear"] and seen["royal spear"].usedUp, true, "a royal spear is used up")
 	SpireTest.eq(SpireGearData.armoury[7378], nil, "so it takes no tiers")
 	SpireTest.eq(seen["ashwood longbow"] and seen["ashwood longbow"].item, nil, "our own bow waits for its picture (AR5)")
+end)
+
+-- AR2: the ladders in the world
+SpireTest.add("armoury: found ladder pieces are Poor or Average, and Fine a quarter of the time from elites", function()
+	SpireTest.eq(SpireGear.ladderQuality(false, 0.1), "poor", "a ground monster: Poor below the Poor share")
+	SpireTest.eq(SpireGear.ladderQuality(false, 0.9), "average", "or Average")
+	SpireTest.eq(SpireGear.ladderQuality(false, 0.0), "poor", "never Fine from a ground monster")
+	SpireTest.eq(SpireGear.ladderQuality(true, 0.1), "fine", "an elite: Fine below the Fine share")
+	SpireTest.eq(SpireGear.ladderQuality(true, 0.99), "average", "or Average above it")
+end)
+
+SpireTest.add("armoury: each ground's monsters carry the ladder pieces of its level (the real loot tables)", function()
+	local function drops(name, iid)
+		local mt = MonsterType(name)
+		for _, l in ipairs(mt and mt:getLoot() or {}) do
+			if l.itemId == iid then
+				return true
+			end
+		end
+		return false
+	end
+	SpireTest.eq(drops("Bristle Boar", 3300), true, "Bristle Boars carry the katana (level 8)")
+	SpireTest.eq(drops("Meadow Wolf", 7438), true, "Meadow Wolves the elvish bow (level 13)")
+	SpireTest.eq(drops("Reed Snapper", 3075), true, "Reed Snappers the wand of dragonbreath (level 13)")
+	SpireTest.eq(drops("Meadow Wolf", 3070), true, "and the moonlight rod")
+	SpireTest.eq(drops("The Paymaster", 3271), true, "an elite carries a rare rung: the spike sword")
+	SpireTest.eq(drops("Road Bandit", 3091), true, "bandits carry used-up rings")
+end)
+
+SpireTest.add("armoury: an untouched piece's look says its kind, class, level and where it comes from", function()
+	local look = ItemType(3300):getDescription()
+	SpireTest.eq(look:find("level 8", 1, true) ~= nil and look:find("Bristle Boars", 1, true) ~= nil, true, "katana: " .. look)
+	SpireTest.eq(look:find(SpireGearData.armoury[3300].look, 1, true) ~= nil, true, "the same words the gear rules use")
+	local bow = ItemType(3350):getDescription()
+	SpireTest.eq(bow:find("Sold by", 1, true) ~= nil, true, "a shop piece names its sellers: " .. bow)
 end)

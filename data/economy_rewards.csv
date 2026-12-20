@@ -1,25 +1,25 @@
 id,ground,kind,type,level,per_person_base_xp_h,per_person_gold_h,xp_ratio,gold_ratio,ratio,vs_solo
-starter_west,The Ratwarren,solo,training,2.5,1800,1065,0.73,1.16,0.94,
-starter_east,Toad Pond,solo,training,5.0,2475,1267,0.78,1.05,0.92,
-starter_south,Sproutling Glade,solo,training,7.5,3600,1560,0.88,0.99,0.94,
-wasp_fields,Waspgrass Fields,solo,class,9.5,5100,1763,1.03,0.9,0.96,
-boar_meadow,Boar Meadow,solo,class,12.0,7924,2774,1.24,1.08,1.16,
-burrow_hills,Burrow Hills,solo,mixed,13.5,9663,3653,1.3,1.21,1.26,
-burrow_hills,Burrow Hills: The Deep Molework,party,group,13.5,15403,2086,2.08,0.69,1.38,1.59
-wolf_copse,Wolf Copse,solo,mixed,15.0,11718,2395,1.36,0.67,1.02,
-wolf_copse,Wolf Copse: The Alpha's Den,party,group,15.0,17347,1284,2.01,0.36,1.19,1.48
-reed_marsh,Reedmarsh,solo,class,16.5,9826,5150,0.98,1.23,1.11,
-bramble_run,The Bramble Run,solo,mixed,17.0,13592,3077,1.29,0.7,1.0,
-thornsnap_hollow,Thornsnap Hollow,solo,class,17.0,13937,3347,1.33,0.76,1.04,
-thornsnap_hollow,Thornsnap Hollow: The Rootcellar,party,group,17.0,22694,1858,2.16,0.42,1.29,1.63
-shard_fields,Shard Fields,solo,mixed,20.5,17006,6590,1.14,1.02,1.08,
-shard_fields,Shard Fields: The Shard Grotto,party,group,20.5,25018,3462,1.68,0.54,1.11,1.47
-bandit_road,The Bandit Road,solo,mixed,23.0,15604,10911,0.82,1.29,1.05,
-bandit_road,The Bandit Road: The Smugglers' Cellar,party,group,23.0,29301,5698,1.53,0.67,1.1,1.88
-old_quarry,The Old Quarry,solo,mixed,26.5,20626,11441,0.76,0.93,0.84,
-old_quarry,The Old Quarry: The Lower Works,party,group,26.5,32335,6343,1.19,0.51,0.85,1.57
-smugglers_ridge,Smugglers' Ridge,solo,mixed,22.5,17286,10340,0.95,1.29,1.12,
-smugglers_ridge,Smugglers' Ridge: The Ridge Tunnels,party,group,22.5,29170,5672,1.6,0.71,1.16,1.69
-fallen_bastion,The Fallen Bastion,solo,mixed,26.5,21110,12370,0.78,1.0,0.89,
-fallen_bastion,The Fallen Bastion: The Bastion Cellars,party,group,26.5,32148,6321,1.19,0.51,0.85,1.52
-apex_watchtower,The Old Watchtower (a party of six),party,large,34,105376,6208,1.84,0.22,1.03,1.84
+starter_west,The Ratwarren,solo,training,2.5,1800,1065,0.73,1.14,0.93,
+starter_east,Toad Pond,solo,training,5.0,2475,1267,0.78,1.03,0.9,
+starter_south,Sproutling Glade,solo,training,7.5,3600,1560,0.88,0.96,0.92,
+wasp_fields,Waspgrass Fields,solo,class,9.5,5100,1763,1.03,0.87,0.95,
+boar_meadow,Boar Meadow,solo,class,12.0,7924,2922,1.24,1.09,1.17,
+burrow_hills,Burrow Hills,solo,mixed,13.5,9663,3833,1.3,1.22,1.26,
+burrow_hills,Burrow Hills: The Deep Molework,party,group,13.5,15403,2188,2.08,0.69,1.39,1.59
+wolf_copse,Wolf Copse,solo,mixed,15.0,11718,2707,1.36,0.73,1.04,
+wolf_copse,Wolf Copse: The Alpha's Den,party,group,15.0,17347,1447,2.01,0.39,1.2,1.48
+reed_marsh,Reedmarsh,solo,class,16.5,9826,5492,0.98,1.25,1.12,
+bramble_run,The Bramble Run,solo,mixed,17.0,13592,3429,1.29,0.74,1.02,
+thornsnap_hollow,Thornsnap Hollow,solo,class,17.0,13937,3729,1.33,0.8,1.07,
+thornsnap_hollow,Thornsnap Hollow: The Rootcellar,party,group,17.0,22694,2087,2.16,0.45,1.3,1.63
+shard_fields,Shard Fields,solo,mixed,20.5,17006,6830,1.14,1.0,1.07,
+shard_fields,Shard Fields: The Shard Grotto,party,group,20.5,25018,3589,1.68,0.53,1.1,1.47
+bandit_road,The Bandit Road,solo,mixed,23.0,15604,11704,0.82,1.3,1.06,
+bandit_road,The Bandit Road: The Smugglers' Cellar,party,group,23.0,29301,5879,1.53,0.65,1.09,1.88
+old_quarry,The Old Quarry,solo,mixed,26.5,20626,11782,0.76,0.89,0.83,
+old_quarry,The Old Quarry: The Lower Works,party,group,26.5,32335,6599,1.19,0.5,0.85,1.57
+smugglers_ridge,Smugglers' Ridge,solo,mixed,22.5,17286,10794,0.95,1.27,1.11,
+smugglers_ridge,Smugglers' Ridge: The Ridge Tunnels,party,group,22.5,29170,5852,1.6,0.69,1.15,1.69
+fallen_bastion,The Fallen Bastion,solo,mixed,26.5,21110,12728,0.78,0.96,0.87,
+fallen_bastion,The Fallen Bastion: The Bastion Cellars,party,group,26.5,32148,6502,1.19,0.49,0.84,1.52
+apex_watchtower,The Old Watchtower (a party of six),party,large,34,105376,6210,1.84,0.2,1.02,1.84

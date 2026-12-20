@@ -61,6 +61,15 @@ JUNK = [
 from floor1_rewards import PRICES as _NEW  # noqa: E402
 _have = {i for _n, i, _v in JUNK}
 JUNK += [(n, i, v) for i, (n, v) in sorted(_NEW.items()) if i not in _have]
+# AR2 the Armoury (tools/gen_gear.py npc_sell_rows): every ladder piece, ring and amulet Osric buys back. A piece the
+# shops sell takes the shops' buy-back price (it must stay below what they charge); the rest keep an older price.
+# Only what some monster drops is listed (the shops buy back their own pieces).
+from gen_gear import npc_sell_rows as _ladder, dropped_ids as _dropped  # noqa: E402
+_shop = {i: (n, v) for n, i, v, sold in _ladder() if sold}
+JUNK = [(n, i, _shop[i][1]) if i in _shop else (n, i, v) for n, i, v in JUNK]
+_have = {i for _n, i, _v in JUNK}
+_drops = _dropped()
+JUNK += [(n, i, v) for n, i, v, _s in _ladder() if i not in _have and i in _drops]
 
 
 # FD4b (design 4.4, "NPCs buy them for little"): the cooked dishes, at DISH_SELL (a tenth) of what their ingredients

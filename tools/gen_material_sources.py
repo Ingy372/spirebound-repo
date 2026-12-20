@@ -17,6 +17,9 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "maps")]
 
 # Junk items players already recognise (weapons, armour, food): no "dropped by" text needed
 NOT_MATERIAL = {3274, 3286, 3294, 3350, 3352, 3359, 3361, 3577, 3582, 3607}
+# AR2: the Armoury's ladder pieces write their own look text (kind, level, where: tools/gen_gear.py description_text)
+import gen_gear as _gear  # noqa: E402
+NOT_MATERIAL |= {p["item"] for p in _gear.ladder_pieces() if p["item"]}
 
 
 def plural(name):

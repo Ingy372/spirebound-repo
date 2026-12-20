@@ -19,64 +19,64 @@ Floor 2 is at the end of this page.
 |---|---|---|---|---|---|---|---|---|
 | The Ratwarren | 1-4 | Vanguard | 300 | 27,000 | 1,065 | 151 | 914 | 914 |
 | The Ratwarren | 1-4 | Ranger (arrows) | 300 | 27,000 | 1,065 | 536 | 529 | 529 |
-| The Ratwarren | 1-4 | Ranger (spears) | 300 | 27,000 | 1,065 | 255 | 810 | 810 |
+| The Ratwarren | 1-4 | Ranger (spears) | 300 | 27,000 | 1,065 | 267 | 798 | 798 |
 | The Ratwarren | 1-4 | Arcanist/Mystic | 300 | 27,000 | 1,065 | 200 | 865 | 865 |
 | Toad Pond | 3-7 | Vanguard | 300 | 37,125 | 1,267 | 156 | 1,112 | 2,874 |
 | Toad Pond | 3-7 | Ranger (arrows) | 300 | 37,125 | 1,267 | 489 | 779 | 2,541 |
-| Toad Pond | 3-7 | Ranger (spears) | 300 | 37,125 | 1,267 | 246 | 1,022 | 2,784 |
+| Toad Pond | 3-7 | Ranger (spears) | 300 | 37,125 | 1,267 | 256 | 1,012 | 2,774 |
 | Toad Pond | 3-7 | Arcanist/Mystic | 300 | 37,125 | 1,267 | 206 | 1,062 | 2,824 |
 | Sproutling Glade | 5-10 | Vanguard | 300 | 54,000 | 1,560 | 171 | 1,389 | 3,289 |
 | Sproutling Glade | 5-10 | Ranger (arrows) | 300 | 54,000 | 1,560 | 520 | 1,040 | 2,940 |
-| Sproutling Glade | 5-10 | Ranger (spears) | 300 | 54,000 | 1,560 | 266 | 1,294 | 3,194 |
+| Sproutling Glade | 5-10 | Ranger (spears) | 300 | 54,000 | 1,560 | 276 | 1,284 | 3,184 |
 | Sproutling Glade | 5-10 | Arcanist/Mystic | 300 | 54,000 | 1,560 | 227 | 1,333 | 3,233 |
 | Waspgrass Fields | 7-12 | Vanguard | 300 | 30,600 | 1,763 | 314 | 1,448 | 3,448 |
 | Waspgrass Fields | 7-12 | Ranger (arrows) | 300 | 30,600 | 1,763 | 713 | 1,049 | 3,049 |
-| Waspgrass Fields | 7-12 | Ranger (spears) | 300 | 30,600 | 1,763 | 422 | 1,341 | 3,341 |
+| Waspgrass Fields | 7-12 | Ranger (spears) | 300 | 30,600 | 1,763 | 434 | 1,329 | 3,329 |
 | Waspgrass Fields | 7-12 | Arcanist/Mystic | 300 | 30,600 | 1,763 | 415 | 1,347 | 3,347 |
-| Boar Meadow | 9-15 | Vanguard | 264 | 44,389 | 2,590 | 843 | 1,747 | 5,974 |
-| Boar Meadow | 9-15 | Ranger (arrows) | 292 | 49,063 | 2,862 | 1,475 | 1,388 | 6,060 |
-| Boar Meadow | 9-15 | Ranger (spears) | 292 | 49,063 | 2,862 | 1,013 | 1,849 | 6,521 |
-| Boar Meadow | 9-15 | Arcanist/Mystic | 284 | 47,669 | 2,780 | 1,115 | 1,666 | 6,206 |
-| Burrow Hills | 11-16 | Vanguard | 232 | 53,440 | 3,367 | 1,051 | 2,316 | 3,679 |
-| Burrow Hills | 11-16 | Ranger (arrows) | 261 | 60,166 | 3,791 | 1,806 | 1,985 | 3,520 |
-| Burrow Hills | 11-16 | Ranger (spears) | 261 | 60,166 | 3,791 | 1,255 | 2,536 | 4,071 |
-| Burrow Hills | 11-16 | Arcanist/Mystic | 252 | 58,134 | 3,663 | 1,390 | 2,273 | 3,756 |
-| Wolf Copse | 12-18 | Vanguard | 277 | 66,444 | 2,264 | 704 | 1,560 | 7,549 |
-| Wolf Copse | 12-18 | Ranger (arrows) | 300 | 71,900 | 2,449 | 1,279 | 1,171 | 7,651 |
-| Wolf Copse | 12-18 | Ranger (spears) | 300 | 71,900 | 2,449 | 859 | 1,591 | 8,071 |
-| Wolf Copse | 12-18 | Arcanist/Mystic | 296 | 70,986 | 2,418 | 1,763 | 656 | 7,054 |
-| Reedmarsh | 14-19 | Vanguard | 232 | 54,348 | 4,747 | 1,251 | 3,496 | 15,088 |
-| Reedmarsh | 14-19 | Ranger (arrows) | 261 | 61,180 | 5,344 | 2,005 | 3,339 | 16,387 |
-| Reedmarsh | 14-19 | Ranger (spears) | 261 | 61,180 | 5,344 | 1,455 | 3,889 | 16,938 |
-| Reedmarsh | 14-19 | Arcanist/Mystic | 253 | 59,116 | 5,164 | 2,352 | 2,812 | 15,420 |
-| The Bramble Run | 14-20 | Vanguard | 267 | 76,216 | 2,875 | 852 | 2,023 | 7,549 |
-| The Bramble Run | 14-20 | Ranger (arrows) | 294 | 84,120 | 3,174 | 1,475 | 1,699 | 7,798 |
-| The Bramble Run | 14-20 | Ranger (spears) | 294 | 84,120 | 3,174 | 1,020 | 2,153 | 8,252 |
-| The Bramble Run | 14-20 | Arcanist/Mystic | 286 | 81,764 | 3,084 | 1,928 | 1,156 | 7,085 |
-| Thornsnap Hollow | 14-20 | Vanguard | 252 | 77,702 | 3,110 | 1,021 | 2,089 | 3,800 |
-| Thornsnap Hollow | 14-20 | Ranger (arrows) | 281 | 86,470 | 3,461 | 1,698 | 1,763 | 3,667 |
-| Thornsnap Hollow | 14-20 | Ranger (spears) | 281 | 86,470 | 3,461 | 1,204 | 2,257 | 4,162 |
-| Thornsnap Hollow | 14-20 | Arcanist/Mystic | 272 | 83,842 | 3,356 | 2,108 | 1,248 | 3,095 |
-| Shard Fields | 17-24 | Vanguard | 277 | 96,369 | 6,224 | 523 | 5,700 | 6,947 |
-| Shard Fields | 17-24 | Ranger (arrows) | 300 | 104,400 | 6,742 | 1,100 | 5,642 | 6,992 |
-| Shard Fields | 17-24 | Ranger (spears) | 300 | 104,400 | 6,742 | 679 | 6,063 | 7,413 |
-| Shard Fields | 17-24 | Arcanist/Mystic | 296 | 102,970 | 6,650 | 1,523 | 5,127 | 6,459 |
-| The Bandit Road | 19-27 | Vanguard | 248 | 65,133 | 10,121 | 1,452 | 8,669 | 10,717 |
-| The Bandit Road | 19-27 | Ranger (arrows) | 277 | 72,664 | 11,291 | 2,145 | 9,146 | 11,430 |
-| The Bandit Road | 19-27 | Ranger (spears) | 277 | 72,664 | 11,291 | 1,639 | 9,652 | 11,936 |
-| The Bandit Road | 19-27 | Arcanist/Mystic | 268 | 70,403 | 10,940 | 2,664 | 8,276 | 10,489 |
-| The Old Quarry | 23-30 | Vanguard | 233 | 85,573 | 10,548 | 1,206 | 9,343 | 10,212 |
-| The Old Quarry | 23-30 | Ranger (arrows) | 262 | 96,314 | 11,872 | 1,959 | 9,913 | 10,892 |
-| The Old Quarry | 23-30 | Ranger (spears) | 262 | 96,314 | 11,872 | 1,409 | 10,463 | 11,441 |
-| The Old Quarry | 23-30 | Arcanist/Mystic | 253 | 93,069 | 11,472 | 2,292 | 9,180 | 10,125 |
-| Smugglers' Ridge | 19-26 | Vanguard | 238 | 71,875 | 9,554 | 1,211 | 8,343 | 10,433 |
-| Smugglers' Ridge | 19-26 | Ranger (arrows) | 267 | 80,634 | 10,719 | 1,942 | 8,776 | 11,121 |
-| Smugglers' Ridge | 19-26 | Ranger (spears) | 267 | 80,634 | 10,719 | 1,409 | 9,310 | 11,655 |
-| Smugglers' Ridge | 19-26 | Arcanist/Mystic | 258 | 77,994 | 10,368 | 2,316 | 8,051 | 10,319 |
-| The Fallen Bastion | 23-30 | Vanguard | 218 | 87,087 | 11,340 | 1,450 | 9,890 | 10,659 |
-| The Fallen Bastion | 23-30 | Ranger (arrows) | 248 | 98,818 | 12,867 | 2,258 | 10,609 | 11,482 |
-| The Fallen Bastion | 23-30 | Ranger (spears) | 248 | 98,818 | 12,867 | 1,668 | 11,199 | 12,072 |
-| The Fallen Bastion | 23-30 | Arcanist/Mystic | 239 | 95,254 | 12,404 | 2,574 | 9,830 | 10,671 |
+| Boar Meadow | 9-15 | Vanguard | 264 | 44,389 | 2,728 | 843 | 1,885 | 6,113 |
+| Boar Meadow | 9-15 | Ranger (arrows) | 292 | 49,063 | 3,015 | 1,475 | 1,541 | 6,214 |
+| Boar Meadow | 9-15 | Ranger (spears) | 292 | 49,063 | 3,015 | 1,032 | 1,983 | 6,656 |
+| Boar Meadow | 9-15 | Arcanist/Mystic | 284 | 47,669 | 2,929 | 1,115 | 1,815 | 6,355 |
+| Burrow Hills | 11-16 | Vanguard | 232 | 53,440 | 3,533 | 1,051 | 2,482 | 3,845 |
+| Burrow Hills | 11-16 | Ranger (arrows) | 261 | 60,166 | 3,977 | 1,806 | 2,171 | 3,706 |
+| Burrow Hills | 11-16 | Ranger (spears) | 261 | 60,166 | 3,977 | 1,278 | 2,700 | 4,235 |
+| Burrow Hills | 11-16 | Arcanist/Mystic | 252 | 58,134 | 3,844 | 1,390 | 2,453 | 3,936 |
+| Wolf Copse | 12-18 | Vanguard | 277 | 66,444 | 2,559 | 704 | 1,855 | 7,843 |
+| Wolf Copse | 12-18 | Ranger (arrows) | 300 | 71,900 | 2,768 | 1,279 | 1,490 | 7,970 |
+| Wolf Copse | 12-18 | Ranger (spears) | 300 | 71,900 | 2,768 | 876 | 1,893 | 8,373 |
+| Wolf Copse | 12-18 | Arcanist/Mystic | 296 | 70,986 | 2,733 | 1,763 | 971 | 7,369 |
+| Reedmarsh | 14-19 | Vanguard | 232 | 54,348 | 5,063 | 1,251 | 3,812 | 15,403 |
+| Reedmarsh | 14-19 | Ranger (arrows) | 261 | 61,180 | 5,700 | 2,005 | 3,694 | 16,742 |
+| Reedmarsh | 14-19 | Ranger (spears) | 261 | 61,180 | 5,700 | 1,477 | 4,222 | 17,270 |
+| Reedmarsh | 14-19 | Arcanist/Mystic | 253 | 59,116 | 5,507 | 2,352 | 3,155 | 15,764 |
+| The Bramble Run | 14-20 | Vanguard | 267 | 76,216 | 3,204 | 852 | 2,352 | 7,878 |
+| The Bramble Run | 14-20 | Ranger (arrows) | 294 | 84,120 | 3,537 | 1,475 | 2,062 | 8,161 |
+| The Bramble Run | 14-20 | Ranger (spears) | 294 | 84,120 | 3,537 | 1,039 | 2,497 | 8,596 |
+| The Bramble Run | 14-20 | Arcanist/Mystic | 286 | 81,764 | 3,437 | 1,928 | 1,509 | 7,438 |
+| Thornsnap Hollow | 14-20 | Vanguard | 252 | 77,702 | 3,465 | 1,021 | 2,444 | 4,155 |
+| Thornsnap Hollow | 14-20 | Ranger (arrows) | 281 | 86,470 | 3,856 | 1,698 | 2,158 | 4,062 |
+| Thornsnap Hollow | 14-20 | Ranger (spears) | 281 | 86,470 | 3,856 | 1,225 | 2,632 | 4,536 |
+| Thornsnap Hollow | 14-20 | Arcanist/Mystic | 272 | 83,842 | 3,739 | 2,108 | 1,631 | 3,478 |
+| Shard Fields | 17-24 | Vanguard | 277 | 96,369 | 6,452 | 523 | 5,928 | 7,174 |
+| Shard Fields | 17-24 | Ranger (arrows) | 300 | 104,400 | 6,988 | 1,100 | 5,888 | 7,238 |
+| Shard Fields | 17-24 | Ranger (spears) | 300 | 104,400 | 6,988 | 696 | 6,292 | 7,642 |
+| Shard Fields | 17-24 | Arcanist/Mystic | 296 | 102,970 | 6,893 | 1,523 | 5,370 | 6,701 |
+| The Bandit Road | 19-27 | Vanguard | 248 | 65,133 | 10,858 | 1,452 | 9,405 | 11,453 |
+| The Bandit Road | 19-27 | Ranger (arrows) | 277 | 72,664 | 12,112 | 2,145 | 9,967 | 12,251 |
+| The Bandit Road | 19-27 | Ranger (spears) | 277 | 72,664 | 12,112 | 1,660 | 10,453 | 12,737 |
+| The Bandit Road | 19-27 | Arcanist/Mystic | 268 | 70,403 | 11,735 | 2,664 | 9,072 | 11,285 |
+| The Old Quarry | 23-30 | Vanguard | 233 | 85,573 | 10,863 | 1,206 | 9,657 | 10,526 |
+| The Old Quarry | 23-30 | Ranger (arrows) | 262 | 96,314 | 12,226 | 1,959 | 10,267 | 11,245 |
+| The Old Quarry | 23-30 | Ranger (spears) | 262 | 96,314 | 12,226 | 1,432 | 10,794 | 11,772 |
+| The Old Quarry | 23-30 | Arcanist/Mystic | 253 | 93,069 | 11,814 | 2,292 | 9,521 | 10,467 |
+| Smugglers' Ridge | 19-26 | Vanguard | 238 | 71,875 | 9,974 | 1,211 | 8,762 | 10,852 |
+| Smugglers' Ridge | 19-26 | Ranger (arrows) | 267 | 80,634 | 11,189 | 1,942 | 9,247 | 11,591 |
+| Smugglers' Ridge | 19-26 | Ranger (spears) | 267 | 80,634 | 11,189 | 1,430 | 9,758 | 12,103 |
+| Smugglers' Ridge | 19-26 | Arcanist/Mystic | 258 | 77,994 | 10,823 | 2,316 | 8,506 | 10,774 |
+| The Fallen Bastion | 23-30 | Vanguard | 218 | 87,087 | 11,668 | 1,450 | 10,218 | 10,987 |
+| The Fallen Bastion | 23-30 | Ranger (arrows) | 248 | 98,818 | 13,240 | 2,258 | 10,982 | 11,854 |
+| The Fallen Bastion | 23-30 | Ranger (spears) | 248 | 98,818 | 13,240 | 1,693 | 11,547 | 12,420 |
+| The Fallen Bastion | 23-30 | Arcanist/Mystic | 239 | 95,254 | 12,763 | 2,574 | 10,189 | 11,030 |
 
 Net with trading counts what the materials are worth when sold to other players (the gold a crafted item saves).
 
@@ -125,30 +125,30 @@ Each class kills at its measured speed (against a Vanguard: Ranger 1.3x, Arcanis
 
 | Ground | Kind | Type | Base XP/h per person | Gold/h per person | Ratio | Party vs solo |
 |---|---|---|---|---|---|---|
-| The Ratwarren | solo | training | 1,800 | 1,065 | 0.94 |  |
-| Toad Pond | solo | training | 2,475 | 1,267 | 0.92 |  |
-| Sproutling Glade | solo | training | 3,600 | 1,560 | 0.94 |  |
-| Waspgrass Fields | solo | class | 5,100 | 1,763 | 0.96 |  |
-| Boar Meadow | solo | class | 7,924 | 2,774 | 1.16 |  |
-| Burrow Hills | solo | mixed | 9,663 | 3,653 | 1.26 |  |
-| Burrow Hills: The Deep Molework | party | group | 15,403 | 2,086 | 1.38 | 1.59 |
-| Wolf Copse | solo | mixed | 11,718 | 2,395 | 1.02 |  |
-| Wolf Copse: The Alpha's Den | party | group | 17,347 | 1,284 | 1.19 | 1.48 |
-| Reedmarsh | solo | class | 9,826 | 5,150 | 1.11 |  |
-| The Bramble Run | solo | mixed | 13,592 | 3,077 | 1.0 |  |
-| Thornsnap Hollow | solo | class | 13,937 | 3,347 | 1.04 |  |
-| Thornsnap Hollow: The Rootcellar | party | group | 22,694 | 1,858 | 1.29 | 1.63 |
-| Shard Fields | solo | mixed | 17,006 | 6,590 | 1.08 |  |
-| Shard Fields: The Shard Grotto | party | group | 25,018 | 3,462 | 1.11 | 1.47 |
-| The Bandit Road | solo | mixed | 15,604 | 10,911 | 1.05 |  |
-| The Bandit Road: The Smugglers' Cellar | party | group | 29,301 | 5,698 | 1.1 | 1.88 |
-| The Old Quarry | solo | mixed | 20,626 | 11,441 | 0.84 |  |
-| The Old Quarry: The Lower Works | party | group | 32,335 | 6,343 | 0.85 | 1.57 |
-| Smugglers' Ridge | solo | mixed | 17,286 | 10,340 | 1.12 |  |
-| Smugglers' Ridge: The Ridge Tunnels | party | group | 29,170 | 5,672 | 1.16 | 1.69 |
-| The Fallen Bastion | solo | mixed | 21,110 | 12,370 | 0.89 |  |
-| The Fallen Bastion: The Bastion Cellars | party | group | 32,148 | 6,321 | 0.85 | 1.52 |
-| The Old Watchtower (a party of six) | party | large | 105,376 | 6,208 | 1.03 | 1.84 |
+| The Ratwarren | solo | training | 1,800 | 1,065 | 0.93 |  |
+| Toad Pond | solo | training | 2,475 | 1,267 | 0.9 |  |
+| Sproutling Glade | solo | training | 3,600 | 1,560 | 0.92 |  |
+| Waspgrass Fields | solo | class | 5,100 | 1,763 | 0.95 |  |
+| Boar Meadow | solo | class | 7,924 | 2,922 | 1.17 |  |
+| Burrow Hills | solo | mixed | 9,663 | 3,833 | 1.26 |  |
+| Burrow Hills: The Deep Molework | party | group | 15,403 | 2,188 | 1.39 | 1.59 |
+| Wolf Copse | solo | mixed | 11,718 | 2,707 | 1.04 |  |
+| Wolf Copse: The Alpha's Den | party | group | 17,347 | 1,447 | 1.2 | 1.48 |
+| Reedmarsh | solo | class | 9,826 | 5,492 | 1.12 |  |
+| The Bramble Run | solo | mixed | 13,592 | 3,429 | 1.02 |  |
+| Thornsnap Hollow | solo | class | 13,937 | 3,729 | 1.07 |  |
+| Thornsnap Hollow: The Rootcellar | party | group | 22,694 | 2,087 | 1.3 | 1.63 |
+| Shard Fields | solo | mixed | 17,006 | 6,830 | 1.07 |  |
+| Shard Fields: The Shard Grotto | party | group | 25,018 | 3,589 | 1.1 | 1.47 |
+| The Bandit Road | solo | mixed | 15,604 | 11,704 | 1.06 |  |
+| The Bandit Road: The Smugglers' Cellar | party | group | 29,301 | 5,879 | 1.09 | 1.88 |
+| The Old Quarry | solo | mixed | 20,626 | 11,782 | 0.83 |  |
+| The Old Quarry: The Lower Works | party | group | 32,335 | 6,599 | 0.85 | 1.57 |
+| Smugglers' Ridge | solo | mixed | 17,286 | 10,794 | 1.11 |  |
+| Smugglers' Ridge: The Ridge Tunnels | party | group | 29,170 | 5,852 | 1.15 | 1.69 |
+| The Fallen Bastion | solo | mixed | 21,110 | 12,728 | 0.87 |  |
+| The Fallen Bastion: The Bastion Cellars | party | group | 32,148 | 6,502 | 0.84 | 1.52 |
+| The Old Watchtower (a party of six) | party | large | 105,376 | 6,210 | 1.02 | 1.84 |
 
 Hours of hunting by hand to reach each level, by the model (real play is about 40% slower, the cavebot a little over twice as slow). "Plan" counts our stages only; the engine also adds 1.5x more while stamina is above 39 hours (Tibia's rested bonus). Its hidden 1.5x below level 50 is taken back out on every kill (Q83, Jay 2026-11-27: "Yes, 11-15 hours").
 
@@ -175,17 +175,17 @@ Coins and NPC loot an hour for a Vanguard, plain tables against the real game (l
 | Toad Pond | 682 | 682 | 585 | 585 |
 | Sproutling Glade | 859 | 859 | 701 | 701 |
 | Waspgrass Fields | 945 | 945 | 818 | 818 |
-| Boar Meadow | 1,797 | 1,797 | 793 | 793 |
-| Burrow Hills | 2,750 | 2,750 | 617 | 617 |
-| Wolf Copse | 1,324 | 1,324 | 940 | 940 |
-| Reedmarsh | 3,948 | 3,948 | 799 | 799 |
-| The Bramble Run | 1,855 | 1,855 | 1,020 | 1,020 |
-| Thornsnap Hollow | 2,341 | 2,341 | 769 | 769 |
-| Shard Fields | 2,472 | 2,472 | 3,752 | 3,752 |
-| The Bandit Road | 8,596 | 8,596 | 1,525 | 1,525 |
-| The Old Quarry | 8,807 | 8,807 | 1,741 | 1,741 |
-| Smugglers' Ridge | 8,083 | 8,083 | 1,471 | 1,471 |
-| The Fallen Bastion | 10,082 | 10,082 | 1,258 | 1,258 |
+| Boar Meadow | 1,797 | 1,797 | 931 | 931 |
+| Burrow Hills | 2,750 | 2,750 | 783 | 783 |
+| Wolf Copse | 1,324 | 1,324 | 1,235 | 1,235 |
+| Reedmarsh | 3,948 | 3,948 | 1,115 | 1,115 |
+| The Bramble Run | 1,855 | 1,855 | 1,349 | 1,349 |
+| Thornsnap Hollow | 2,341 | 2,341 | 1,124 | 1,124 |
+| Shard Fields | 2,472 | 2,472 | 3,980 | 3,980 |
+| The Bandit Road | 8,596 | 8,596 | 2,262 | 2,262 |
+| The Old Quarry | 8,807 | 8,807 | 2,056 | 2,056 |
+| Smugglers' Ridge | 8,083 | 8,083 | 1,891 | 1,891 |
+| The Fallen Bastion | 10,082 | 10,082 | 1,586 | 1,586 |
 
 ## Checks
 All checks pass.
@@ -205,52 +205,52 @@ Solo rows: one player of that class. Party rows: one member of a party (a Vangua
 
 | Ground | Levels | Kind | Vocation | Kills/h | Base XP/h | Gold/h | Supplies/h | Supplies share | Net (NPC only) | Net with trading |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Grazing Downs | 35-41 | solo | Vanguard | 224 | 43,456 | 13,767 | 1,863 | 14% | 11,904 | 14,256 |
-| Grazing Downs | 35-41 | solo | Ranger (arrows) | 253 | 49,153 | 15,572 | 3,981 | 26% | 11,591 | 14,252 |
-| Grazing Downs | 35-41 | solo | Ranger (spears) | 253 | 49,153 | 15,572 | 1,857 | 12% | 13,715 | 16,375 |
-| Grazing Downs | 35-41 | solo | Arcanist/Mystic | 244 | 47,426 | 15,025 | 5,280 | 35% | 9,745 | 12,312 |
-| Strider Flats | 37-44 | solo | Vanguard | 200 | 50,400 | 12,202 | 1,868 | 15% | 10,334 | 12,350 |
-| Strider Flats | 37-44 | solo | Ranger (arrows) | 229 | 57,812 | 13,996 | 4,295 | 31% | 9,701 | 12,014 |
-| Strider Flats | 37-44 | solo | Ranger (spears) | 229 | 57,812 | 13,996 | 1,913 | 14% | 12,084 | 14,396 |
-| Strider Flats | 37-44 | solo | Arcanist/Mystic | 220 | 55,543 | 13,447 | 5,263 | 39% | 8,184 | 10,405 |
-| Ridgecat Crags | 42-50 | solo | Vanguard | 228 | 51,038 | 14,004 | 1,688 | 12% | 12,315 | 15,118 |
-| Ridgecat Crags | 42-50 | solo | Ranger (arrows) | 257 | 57,600 | 15,804 | 3,780 | 24% | 12,024 | 15,187 |
-| Ridgecat Crags | 42-50 | solo | Ranger (spears) | 257 | 57,600 | 15,804 | 1,697 | 11% | 14,107 | 17,270 |
-| Ridgecat Crags | 42-50 | solo | Arcanist/Mystic | 248 | 55,614 | 15,259 | 4,858 | 32% | 10,401 | 13,455 |
-| Blighthive Gully | 44-52 | solo | Vanguard | 195 | 60,772 | 11,942 | 1,935 | 16% | 10,007 | 11,922 |
-| Blighthive Gully | 44-52 | solo | Ranger (arrows) | 225 | 69,897 | 13,734 | 4,415 | 32% | 9,320 | 11,522 |
-| Blighthive Gully | 44-52 | solo | Ranger (spears) | 225 | 69,897 | 13,734 | 1,982 | 14% | 11,752 | 13,955 |
-| Blighthive Gully | 44-52 | solo | Arcanist/Mystic | 216 | 67,099 | 13,185 | 5,424 | 41% | 7,761 | 9,875 |
-| Blighthive Gully: The Blighthive | 44-52 | party of 4 | Vanguard | 513 | 107,689 | 7,837 | 270 | 3% | 7,567 | 8,824 |
-| Blighthive Gully: The Blighthive | 44-52 | party of 4 | Ranger (arrows) | 513 | 107,689 | 7,837 | 697 | 9% | 7,140 | 8,397 |
-| Blighthive Gully: The Blighthive | 44-52 | party of 4 | Arcanist/Mystic | 513 | 107,689 | 7,837 | 1,110 | 14% | 6,728 | 7,984 |
-| Hornpath Ridge | 40-48 | solo | Vanguard | 211 | 55,553 | 14,491 | 2,076 | 14% | 12,414 | 14,959 |
-| Hornpath Ridge | 40-48 | solo | Ranger (arrows) | 240 | 63,314 | 16,515 | 4,335 | 26% | 12,179 | 15,081 |
-| Hornpath Ridge | 40-48 | solo | Ranger (spears) | 240 | 63,314 | 16,515 | 2,072 | 13% | 14,443 | 17,344 |
-| Hornpath Ridge | 40-48 | solo | Arcanist/Mystic | 231 | 60,949 | 15,898 | 5,788 | 36% | 10,109 | 12,902 |
-| Hornpath Ridge: Hornpath Hollow | 40-48 | party of 4 | Vanguard | 463 | 132,499 | 10,801 | 482 | 4% | 10,319 | 12,086 |
-| Hornpath Ridge: Hornpath Hollow | 40-48 | party of 4 | Ranger (arrows) | 463 | 132,499 | 10,801 | 999 | 9% | 9,801 | 11,569 |
-| Hornpath Ridge: Hornpath Hollow | 40-48 | party of 4 | Arcanist/Mystic | 463 | 132,499 | 10,801 | 1,640 | 15% | 9,160 | 10,928 |
-| Dustwind Steppe | 46-54 | solo | Vanguard | 219 | 57,131 | 13,364 | 1,780 | 13% | 11,584 | 13,760 |
-| Dustwind Steppe | 46-54 | solo | Ranger (arrows) | 248 | 64,806 | 15,159 | 3,971 | 26% | 11,188 | 13,656 |
-| Dustwind Steppe | 46-54 | solo | Ranger (spears) | 248 | 64,806 | 15,159 | 1,795 | 12% | 13,364 | 15,832 |
-| Dustwind Steppe | 46-54 | solo | Arcanist/Mystic | 240 | 62,475 | 14,613 | 5,070 | 35% | 9,543 | 11,923 |
-| Dustwind Steppe: The Dry Wells | 46-54 | party of 4 | Vanguard | 543 | 97,616 | 8,277 | 244 | 3% | 8,032 | 9,367 |
-| Dustwind Steppe: The Dry Wells | 46-54 | party of 4 | Ranger (arrows) | 543 | 97,616 | 8,277 | 618 | 7% | 7,659 | 8,994 |
-| Dustwind Steppe: The Dry Wells | 46-54 | party of 4 | Arcanist/Mystic | 543 | 97,616 | 8,277 | 1,063 | 13% | 7,214 | 8,549 |
-| Cutthroat Mesa | 48-56 | solo | Vanguard | 215 | 60,330 | 13,099 | 1,940 | 15% | 11,159 | 13,220 |
-| Cutthroat Mesa | 48-56 | solo | Ranger (arrows) | 244 | 68,609 | 14,897 | 4,167 | 28% | 10,729 | 13,073 |
-| Cutthroat Mesa | 48-56 | solo | Ranger (spears) | 244 | 68,609 | 14,897 | 1,944 | 13% | 12,952 | 15,296 |
-| Cutthroat Mesa | 48-56 | solo | Arcanist/Mystic | 235 | 66,089 | 14,349 | 5,457 | 38% | 8,892 | 11,150 |
-| Bullrun Canyon | 52-60 | party of 4 | Vanguard | 504 | 139,816 | 11,141 | 393 | 4% | 10,748 | 12,577 |
-| Bullrun Canyon | 52-60 | party of 4 | Ranger (arrows) | 504 | 139,816 | 11,141 | 836 | 8% | 10,306 | 12,135 |
-| Bullrun Canyon | 52-60 | party of 4 | Arcanist/Mystic | 504 | 139,816 | 11,141 | 1,433 | 13% | 9,709 | 11,538 |
-| Bullrun Canyon: The Stampede Deeps | 52-60 | party of 4 | Vanguard | 498 | 144,342 | 11,313 | 415 | 4% | 10,898 | 12,728 |
-| Bullrun Canyon: The Stampede Deeps | 52-60 | party of 4 | Ranger (arrows) | 498 | 144,342 | 11,313 | 869 | 8% | 10,443 | 12,273 |
-| Bullrun Canyon: The Stampede Deeps | 52-60 | party of 4 | Arcanist/Mystic | 498 | 144,342 | 11,313 | 1,487 | 13% | 9,826 | 11,656 |
-| The Mesa Wyrm's Roost | 55-60 | party of 6 | Vanguard | 388 | 314,255 | 11,691 | 587 | 5% | 11,104 | 13,143 |
-| The Mesa Wyrm's Roost | 55-60 | party of 6 | Ranger (arrows) | 388 | 314,255 | 11,691 | 1,021 | 9% | 10,670 | 12,709 |
-| The Mesa Wyrm's Roost | 55-60 | party of 6 | Arcanist/Mystic | 388 | 314,255 | 11,691 | 1,769 | 15% | 9,922 | 11,961 |
+| Grazing Downs | 35-41 | solo | Vanguard | 224 | 43,456 | 13,559 | 1,863 | 14% | 11,696 | 14,048 |
+| Grazing Downs | 35-41 | solo | Ranger (arrows) | 253 | 49,153 | 15,337 | 3,981 | 26% | 11,356 | 14,016 |
+| Grazing Downs | 35-41 | solo | Ranger (spears) | 253 | 49,153 | 15,337 | 1,857 | 12% | 13,479 | 16,140 |
+| Grazing Downs | 35-41 | solo | Arcanist/Mystic | 244 | 47,426 | 14,797 | 5,280 | 36% | 9,518 | 12,085 |
+| Strider Flats | 37-44 | solo | Vanguard | 200 | 50,400 | 12,016 | 1,868 | 16% | 10,148 | 12,164 |
+| Strider Flats | 37-44 | solo | Ranger (arrows) | 229 | 57,812 | 13,783 | 4,295 | 31% | 9,488 | 11,801 |
+| Strider Flats | 37-44 | solo | Ranger (spears) | 229 | 57,812 | 13,783 | 1,913 | 14% | 11,870 | 14,183 |
+| Strider Flats | 37-44 | solo | Arcanist/Mystic | 220 | 55,543 | 13,242 | 5,263 | 40% | 7,979 | 10,200 |
+| Ridgecat Crags | 42-50 | solo | Vanguard | 228 | 51,038 | 13,792 | 1,688 | 12% | 12,103 | 14,906 |
+| Ridgecat Crags | 42-50 | solo | Ranger (arrows) | 257 | 57,600 | 15,565 | 3,780 | 24% | 11,785 | 14,948 |
+| Ridgecat Crags | 42-50 | solo | Ranger (spears) | 257 | 57,600 | 15,565 | 1,697 | 11% | 13,868 | 17,031 |
+| Ridgecat Crags | 42-50 | solo | Arcanist/Mystic | 248 | 55,614 | 15,028 | 4,858 | 32% | 10,170 | 13,224 |
+| Blighthive Gully | 44-52 | solo | Vanguard | 195 | 60,772 | 11,760 | 1,935 | 16% | 9,825 | 11,740 |
+| Blighthive Gully | 44-52 | solo | Ranger (arrows) | 225 | 69,897 | 13,525 | 4,415 | 33% | 9,111 | 11,313 |
+| Blighthive Gully | 44-52 | solo | Ranger (spears) | 225 | 69,897 | 13,525 | 1,982 | 15% | 11,543 | 13,746 |
+| Blighthive Gully | 44-52 | solo | Arcanist/Mystic | 216 | 67,099 | 12,984 | 5,424 | 42% | 7,560 | 9,675 |
+| Blighthive Gully: The Blighthive | 44-52 | party of 4 | Vanguard | 513 | 107,689 | 7,718 | 270 | 4% | 7,448 | 8,705 |
+| Blighthive Gully: The Blighthive | 44-52 | party of 4 | Ranger (arrows) | 513 | 107,689 | 7,718 | 697 | 9% | 7,021 | 8,278 |
+| Blighthive Gully: The Blighthive | 44-52 | party of 4 | Arcanist/Mystic | 513 | 107,689 | 7,718 | 1,110 | 14% | 6,608 | 7,865 |
+| Hornpath Ridge | 40-48 | solo | Vanguard | 211 | 55,553 | 14,258 | 2,076 | 15% | 12,181 | 14,727 |
+| Hornpath Ridge | 40-48 | solo | Ranger (arrows) | 240 | 63,314 | 16,250 | 4,335 | 27% | 11,914 | 14,816 |
+| Hornpath Ridge | 40-48 | solo | Ranger (spears) | 240 | 63,314 | 16,250 | 2,072 | 13% | 14,178 | 17,079 |
+| Hornpath Ridge | 40-48 | solo | Arcanist/Mystic | 231 | 60,949 | 15,643 | 5,788 | 37% | 9,854 | 12,647 |
+| Hornpath Ridge: Hornpath Hollow | 40-48 | party of 4 | Vanguard | 463 | 132,499 | 10,547 | 482 | 5% | 10,065 | 11,833 |
+| Hornpath Ridge: Hornpath Hollow | 40-48 | party of 4 | Ranger (arrows) | 463 | 132,499 | 10,547 | 999 | 9% | 9,548 | 11,316 |
+| Hornpath Ridge: Hornpath Hollow | 40-48 | party of 4 | Arcanist/Mystic | 463 | 132,499 | 10,547 | 1,640 | 16% | 8,907 | 10,675 |
+| Dustwind Steppe | 46-54 | solo | Vanguard | 219 | 57,131 | 13,160 | 1,780 | 14% | 11,380 | 13,556 |
+| Dustwind Steppe | 46-54 | solo | Ranger (arrows) | 248 | 64,806 | 14,928 | 3,971 | 27% | 10,956 | 13,425 |
+| Dustwind Steppe | 46-54 | solo | Ranger (spears) | 248 | 64,806 | 14,928 | 1,795 | 12% | 13,133 | 15,601 |
+| Dustwind Steppe | 46-54 | solo | Arcanist/Mystic | 240 | 62,475 | 14,391 | 5,070 | 35% | 9,320 | 11,700 |
+| Dustwind Steppe: The Dry Wells | 46-54 | party of 4 | Vanguard | 543 | 97,616 | 8,151 | 244 | 3% | 7,906 | 9,241 |
+| Dustwind Steppe: The Dry Wells | 46-54 | party of 4 | Ranger (arrows) | 543 | 97,616 | 8,151 | 618 | 8% | 7,533 | 8,868 |
+| Dustwind Steppe: The Dry Wells | 46-54 | party of 4 | Arcanist/Mystic | 543 | 97,616 | 8,151 | 1,063 | 13% | 7,088 | 8,423 |
+| Cutthroat Mesa | 48-56 | solo | Vanguard | 215 | 60,330 | 12,899 | 1,940 | 15% | 10,959 | 13,020 |
+| Cutthroat Mesa | 48-56 | solo | Ranger (arrows) | 244 | 68,609 | 14,669 | 4,167 | 28% | 10,502 | 12,846 |
+| Cutthroat Mesa | 48-56 | solo | Ranger (spears) | 244 | 68,609 | 14,669 | 1,944 | 13% | 12,725 | 15,069 |
+| Cutthroat Mesa | 48-56 | solo | Arcanist/Mystic | 235 | 66,089 | 14,131 | 5,457 | 39% | 8,674 | 10,932 |
+| Bullrun Canyon | 52-60 | party of 4 | Vanguard | 504 | 139,816 | 10,888 | 393 | 4% | 10,495 | 12,324 |
+| Bullrun Canyon | 52-60 | party of 4 | Ranger (arrows) | 504 | 139,816 | 10,888 | 836 | 8% | 10,053 | 11,882 |
+| Bullrun Canyon | 52-60 | party of 4 | Arcanist/Mystic | 504 | 139,816 | 10,888 | 1,433 | 13% | 9,455 | 11,284 |
+| Bullrun Canyon: The Stampede Deeps | 52-60 | party of 4 | Vanguard | 498 | 144,342 | 11,052 | 415 | 4% | 10,637 | 12,467 |
+| Bullrun Canyon: The Stampede Deeps | 52-60 | party of 4 | Ranger (arrows) | 498 | 144,342 | 11,052 | 869 | 8% | 10,183 | 12,013 |
+| Bullrun Canyon: The Stampede Deeps | 52-60 | party of 4 | Arcanist/Mystic | 498 | 144,342 | 11,052 | 1,487 | 13% | 9,565 | 11,395 |
+| The Mesa Wyrm's Roost | 55-60 | party of 6 | Vanguard | 388 | 314,255 | 11,531 | 587 | 5% | 10,944 | 12,983 |
+| The Mesa Wyrm's Roost | 55-60 | party of 6 | Ranger (arrows) | 388 | 314,255 | 11,531 | 1,021 | 9% | 10,510 | 12,549 |
+| The Mesa Wyrm's Roost | 55-60 | party of 6 | Arcanist/Mystic | 388 | 314,255 | 11,531 | 1,769 | 15% | 9,762 | 11,801 |
 
 The Roost row counts Mesa Wyrmlings only and no respawn limit (its layout is HL4's, still being built).
 

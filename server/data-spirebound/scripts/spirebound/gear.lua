@@ -119,6 +119,41 @@ function SpireGear.masterworkRoll(p, from)
 	return #given
 end
 
+-- AR2: a ladder piece a monster dropped (its loot table, tools/gen_gear.py LADDER_LOOT) gets its quality when it lands
+-- in the corpse, after every other loot callback has run. An Average one stays a plain Tibia item.
+local ladderDrops = EventCallback("SpireGearLadderQuality")
+function ladderDrops.monsterPostDropLoot(monster, corpse)
+	if not corpse or not corpse:isContainer() or monster:getMaster() then
+		return
+	end
+	local owner = Player(corpse:getCorpseOwner())
+	local forced = owner and SpireGear.testDrop and SpireGear.testDrop[owner:getId()]
+	if forced then -- (tests only: dev_review.lua "/rv arfind" makes this kill drop the piece under test)
+		SpireGear.testDrop[owner:getId()] = nil
+		corpse:addItem(forced, 1)
+	end
+	local name = monster:getName()
+	local hard = (SpireGearData.ladderHard or {})[name] or SpireGearData.qualityMonsters[name] == "hard" or SpireGearData.masterworkFrom[name] ~= nil
+		or (SpireFinds and SpireFinds.isElite(name)) or false
+	for i = corpse:getSize() - 1, 0, -1 do
+		local item = corpse:getItem(i)
+		if item and SpireGear.byItem[item:getId()] and not item:getCustomAttribute("sb_gear") and not item:hasAttribute(ITEM_ATTRIBUTE_NAME) then
+			local q = SpireGear.ladderQuality(hard, SpireGear.forceLadder and SpireGear.forceLadder[owner and owner:getId() or 0] or math.random())
+			if q ~= "average" then
+				SpireGear.setState(item, { quality = q })
+				if q == "fine" and owner then
+					corpse:getPosition():sendMagicEffect(CONST_ME_GIFT_WRAPS)
+					owner:sendTextMessage(MESSAGE_EVENT_ADVANCE, "A Fine piece lies in the remains: " .. item:getName() .. "!")
+				end
+			end
+		end
+	end
+	if owner and SpireGear.forceLadder then
+		SpireGear.forceLadder[owner:getId()] = nil
+	end
+end
+ladderDrops:register()
+
 local drops = EventCallback("SpireGearDrops")
 function drops.monsterOnDropLoot(monster, corpse)
 	local owner = Player(corpse:getCorpseOwner())

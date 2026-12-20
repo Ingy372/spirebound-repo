@@ -17,18 +17,19 @@ npcConfig.voices = {
 	{ text = "Highland ore's half slag. Bring me something better." },
 }
 npcConfig.shop = {
-	{ itemName = "sword", clientId = 3264, buy = 85, sell = 25 },
-	{ itemName = "longsword", clientId = 3285, buy = 160, sell = 51 },
-	{ itemName = "sabre", clientId = 3273, buy = 35, sell = 12 },
-	{ itemName = "hand axe", clientId = 3268, buy = 8, sell = 4 },
-	{ itemName = "axe", clientId = 3274, buy = 20, sell = 7 },
-	{ itemName = "club", clientId = 3270, buy = 5, sell = 1 },
-	{ itemName = "mace", clientId = 3286, buy = 90, sell = 30 },
-	{ itemName = "bow", clientId = 3350, buy = 400, sell = 100 },
-	{ itemName = "crossbow", clientId = 3349, buy = 500, sell = 120 },
+	{ itemName = "bow", clientId = 3350, buy = 45, sell = 14 },
+	{ itemName = "club", clientId = 3270, buy = 35, sell = 10 },
+	{ itemName = "crossbow", clientId = 3349, buy = 45, sell = 14 },
+	{ itemName = "hand axe", clientId = 3268, buy = 35, sell = 10 },
+	{ itemName = "sabre", clientId = 3273, buy = 35, sell = 10 },
+	{ itemName = "snakebite rod", clientId = 3066, buy = 35, sell = 10 },
 	{ itemName = "spear", clientId = 3277, buy = 10, sell = 3 },
-	{ itemName = "wand of vortex", clientId = 3074, buy = 500, sell = 100 },
-	{ itemName = "snakebite rod", clientId = 3066, buy = 500, sell = 100 },
+	{ itemName = "wand of vortex", clientId = 3074, buy = 35, sell = 10 },
+	{ itemName = "axe", clientId = 3274, buy = 85, sell = 26 },
+	{ itemName = "studded club", clientId = 3336, buy = 85, sell = 26 },
+	{ itemName = "sword", clientId = 3264, buy = 85, sell = 26 },
+	{ itemName = "longsword", clientId = 3285, buy = 165, sell = 50 },
+	{ itemName = "mace", clientId = 3286, buy = 165, sell = 50 },
 }
 
 local keywordHandler = KeywordHandler:new()

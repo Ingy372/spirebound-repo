@@ -17,8 +17,8 @@ npcConfig.voices = {
 	{ text = "A grazer horn takes a polish. A cat's pelt takes patience." },
 }
 npcConfig.shop = {
-	{ itemName = "chain helmet", clientId = 3352, sell = 17 },
-	{ itemName = "brass armor", clientId = 3359, sell = 150 },
+	{ itemName = "chain helmet", clientId = 3352, sell = 11 },
+	{ itemName = "brass armor", clientId = 3359, sell = 38 },
 	{ itemName = "morning star", clientId = 3282, sell = 800 },
 	{ itemName = "grazer horn", clientId = 12312, sell = 35 },
 	{ itemName = "ridge cat pelt", clientId = 10293, sell = 35 },

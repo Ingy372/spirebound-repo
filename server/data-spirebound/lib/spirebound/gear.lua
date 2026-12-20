@@ -29,7 +29,7 @@ for iid, a in pairs(SpireGearData.armoury or {}) do
 	defs[id] = { id = id, kind = a.kind, ordinary = true, name = a.name, floor = a.floor, vocation = a.vocation or 0,
 		classes = a.classes, family = a.family, source = a.source, rung = a.rung, level = a.level, base = iid,
 		awakenedName = "awakened " .. a.name, attack = a.attack, defense = a.defense, tierAttack = a.tierAttack,
-		scale = a.scale, pbase = a.pbase, hands = a.hands, weight = a.weight, stat = a.stat, bonus = 0 }
+		scale = a.scale, pbase = a.pbase, hands = a.hands, weight = a.weight, stat = a.stat, bonus = 0, look = a.look }
 	byItem[iid] = defs[id]
 end
 SpireGear.byItem = byItem
@@ -190,6 +190,19 @@ function SpireGear.ordinaryQuality(monsterName, r)
 		q = (q - SpireGearData.FINE_SHARE) / (1 - SpireGearData.FINE_SHARE)
 	end
 	return q < SpireGearData.POOR_SHARE and "poor" or "average"
+end
+
+-- Pure (AR2): the quality of a ladder piece found in a corpse (roll in [0, 1)). Like QA5's quality drops: elites and
+-- bosses ("hard") give a Fine one a quarter of the time, the rest are Poor or Average. Masterwork comes only from the
+-- Masterwork hunt.
+function SpireGear.ladderQuality(hard, roll)
+	if hard then
+		if roll < SpireGearData.FINE_SHARE then
+			return "fine"
+		end
+		roll = (roll - SpireGearData.FINE_SHARE) / (1 - SpireGearData.FINE_SHARE)
+	end
+	return roll < SpireGearData.POOR_SHARE and "poor" or "average"
 end
 
 -- Pure: a rare named weapon's quality (roll in [0, 1)): Fine, or Masterwork one time in five (Q135 call 5)
@@ -435,6 +448,9 @@ SpireGear.KIND_WORD = { sword = "Sword", axe = "Axe", club = "Club", bow = "Bow"
 SpireGear.SOURCE_WORD = { shop = "Sold in town", ground = "Found on the hunting grounds", elite = "Carried by elites",
 	boss = "Carried by bosses", secret = "Found through a secret" }
 function SpireGear.kindText(d)
+	if d.look then -- AR2: the generator's words (kind, class, level, where it comes from), as on the untouched item
+		return d.look
+	end
 	local text = SpireGear.KIND_WORD[d.family] or d.family
 	if d.kind == "weapon" and d.hands then
 		text = text .. (d.hands == 2 and ", two-handed" or ", one-handed")
