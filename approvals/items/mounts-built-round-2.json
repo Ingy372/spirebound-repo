@@ -1,0 +1,17 @@
+{
+  "id": "mounts-built-round-2",
+  "title": "Three built mounts, round 2 (your notes applied)",
+  "kind": "art",
+  "date": "2026-12-20",
+  "status": "open",
+  "ask": "Steer horns, hart chest and shading, ram size: right now? And the ram: real size (the rider covers it) or bigger?",
+  "recommend": "Ram a little bigger, about 90%",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/rebase/steer_v4.png",
+    ".local/review/rebase/hart_v2.png",
+    ".local/review/rebase/grazer_v2.png",
+    ".local/review/rebase/grazer_rider.png"
+  ]
+}
