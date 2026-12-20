@@ -1,0 +1,16 @@
+{
+  "id": "mounts-from-tibia-bases",
+  "title": "Mounts made from a Tibia mount: three trials",
+  "kind": "art",
+  "date": "2026-12-20",
+  "status": "open",
+  "ask": "Is this the way to make mounts from now on? Top row is the Tibia mount, middle row is ours made from it.",
+  "recommend": "Yes as a way of working; the legal point about selling them needs your word first",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/rebase/dun_fell_pony.png",
+    ".local/review/rebase/hornwater_steer.png",
+    ".local/review/rebase/chime_hart.png"
+  ]
+}
