@@ -1,0 +1,16 @@
+{
+  "id": "mounts-built-on-tibia-bases",
+  "title": "Three new mounts built on Tibia bases (one frame each)",
+  "kind": "art",
+  "date": "2026-12-20",
+  "status": "open",
+  "ask": "Is this what you meant: a new animal built on a Tibia mount? Left is the Tibia mount, right is ours.",
+  "recommend": "Yes",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/rebase/steer_v4.png",
+    ".local/review/rebase/grazer_v2.png",
+    ".local/review/rebase/hart_v2.png"
+  ]
+}

@@ -3,7 +3,7 @@
   "title": "Mounts made from a Tibia mount: three trials",
   "kind": "art",
   "date": "2026-12-20",
-  "status": "open",
+  "status": "answered",
   "ask": "Is this the way to make mounts from now on? Top row is the Tibia mount, middle row is ours made from it.",
   "recommend": "Yes as a way of working; the legal point about selling them needs your word first",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/rebase/dun_fell_pony.png",
     ".local/review/rebase/hornwater_steer.png",
     ".local/review/rebase/chime_hart.png"
-  ]
+  ],
+  "answer": {
+    "words": "ok thats not bad but that is literally just a re-color. i had meant for you to use the original mount as a base and construct something new, different, and unique from it.",
+    "date": "2026-12-20"
+  }
 }
