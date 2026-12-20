@@ -518,6 +518,19 @@ function rv.onSay(player, words, param)
 		local look = found and (found:getAttribute(ITEM_ATTRIBUTE_DESCRIPTION) ~= "" and found:getAttribute(ITEM_ATTRIBUTE_DESCRIPTION) or ItemType(found:getId()):getDescription()) or ""
 		logger.info("[LOADTEST] rv artake {} item={} name={} quality={} look={}", player:getName(), found and found:getId() or 0,
 			found and (found:getName():gsub(" ", "_")) or "none", s and tostring(s.quality) or "none", (look:gsub("%s", "_")))
+	elseif cmd == "arladder" then -- AR3: the Upgrade tab exactly as !upgrade sends it to the client: its ladder lines
+		local reply = SpireJournal.build(player, "upgrade")
+		local n, sample = 0, {}
+		for _, l in ipairs(reply.lines or {}) do
+			if l:find("best for your level", 1, true) then
+				n = n + 1
+				if l:find("NEXT:", 1, true) then
+					table.insert(sample, l)
+				end
+			end
+		end
+		logger.info("[LOADTEST] rv arladder {} level={} voc={} kinds={} nexts={}", player:getName(), player:getLevel(),
+			player:getVocation():getBaseId(), n, (table.concat(sample, "|"):gsub("%s", "_")))
 	elseif cmd == "argold" then -- AR2: the gold a character has (to read a shop's price)
 		logger.info("[LOADTEST] rv argold {} gold={}", player:getName(), player:getMoney() + player:getBankBalance())
 	elseif cmd == "arworn" then -- AR2: what the weapon hand holds, its look text and what it does

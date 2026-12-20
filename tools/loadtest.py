@@ -629,6 +629,17 @@ REVIEW_CASES = [
                   (2, "say", "/rv argold"), (1, "buy", "3273 1"), (2, "say", "/rv argold")]],
          check=lambda lines: (lambda g: (g[0]["gold"] - g[1]["gold"] == g[1]["gold"] - g[2]["gold"] == 35,
                                          "gold %s -> %s (club) -> %s (sabre)" % (g[0]["gold"], g[1]["gold"], g[2]["gold"])))(_rv(lines, "argold"))),
+] + [
+    # AR3: a level 20 of each class opens !upgrade and is shown the next rung of its ladders and where it comes from
+    dict(name=f"AR3 a level 20 {who} is shown its next rung", voc=voc, level=20, stay=2,
+         logins=[[(3, "say", "!upgrade"), (2, "say", "/rv arladder")]],
+         check=(lambda want: lambda lines: (lambda r: (r["kinds"] >= 4 and all(w in r["nexts"] for w in want),
+                                                        "%s kinds; %s" % (r["kinds"], r["nexts"].replace("_", " ")[:400])))(_rv(lines, "arladder")[0]))(want))
+    for who, voc, want in [("Vanguard", 4, ("NEXT:_spike_sword_at_level_26", "two_handed_sword_at_level_22._Dropped_by_Bandit_Captains")),
+                           ("Ranger", 3, ("NEXT:_royal_spear_at_level_26._Dropped_by", "NEXT:_elven_legs")),
+                           ("Arcanist", 1, ("NEXT:_wand_of_draconia_at_level_24._Dropped_by_Bandit_Captains", "NEXT:_spirit_cloak")),
+                           ("Mystic", 2, ("NEXT:_northwind_rod_at_level_24._Dropped_by", "NEXT:_spirit_cloak"))]
+] + [
     dict(name="TC1 buy an Amber Waycrystal from the Runewright", voc=4, level=30,
          logins=[[(3, "say", "/rv goto Runewright Mael"), (1, "say", "hi"), (1, "npc", "trade"), (1, "buy", "3251 1"),
                   (1, "say", "/rv crystalcount")]], stay=3,

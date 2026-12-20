@@ -436,6 +436,21 @@ def vocations() -> str:
         return (f'<div class="tnode {cls}"><b>{e(x["name"])}</b><span>{e(x.get("role", ""))}</span>'
                 f'<p>{e(str(x.get("gain", ""))[:1].upper() + str(x.get("gain", ""))[1:])}. {cost(x)}</p></div>')
 
+    import gen_gear as G                                         # AR3: each class's weapon ladder on Floor 1
+    ladder = G.ladder_rows()
+
+    def rungs(vid):
+        """The class's Floor 1 weapons by level: name, kind and the kind of source (no monster is named here; the
+        wiki's ladder page has the details)."""
+        rows = []
+        for r in sorted((r for r in ladder if vid in r["classes"] and r["kind"] not in ("helmet", "body", "legs", "boots", "shield", "spellbook") and not r["usedUp"]),
+                        key=lambda r: (r["level"], r["name"])):
+            src = ("coming soon" if not r["item"] else "your class's own" if r["own"] else
+                   "shop" if r["where"].startswith("Sold") else "monster drop")
+            two = "two-handed " if r["hands"] == 2 and r["kind"] in ("sword", "axe", "club") else ""
+            rows.append(f'<span class="chip"><i>{r["level"]}</i>{e(r["name"])} <small>({two}{e(r["kind"])}, {src})</small></span>')
+        return "".join(rows)
+
     cards = "".join(f'<a href="#{k}"><img src="img/walk_{k}.png" alt=""><b>{k.title()}</b>{e(role)}</a>'
                     for _, k, _, _, role, _, _ in VOCS)
     out = [f'<div class="voc">{cards}</div>',
@@ -475,7 +490,11 @@ def vocations() -> str:
             f"<h3>Spells by level</h3><div class=\"chips\">{chips}</div>"
             + (f'<p>Earned in the style tree:</p><div class="chips">{earned}</div>' if earned else "")
             + (f"<p>Lost Arts, taught only by the story quests of later floors: {e(', '.join(lost))}.</p>" if lost else "")
-            + f'<p>Every spell with its words, mana and cooldown: <a href="wiki/spells-{key}.html">{key.title()} spells on the wiki</a>.</p>')
+            + f'<p>Every spell with its words, mana and cooldown: <a href="wiki/spells-{key}.html">{key.title()} spells on the wiki</a>.</p>'
+            + f'<h3>Weapon ladder on Floor 1</h3><p>From the first shop weapon to the rare drops, each a little stronger and '
+            f'asking a little more: a higher level, a harder ground or a lucky find. In the game, <code>!upgrade</code> shows the '
+            f'next rung for your level and where it comes from.</p><div class="chips">{rungs(vid)}</div>'
+            + f'<p>Every rung with where it drops, armour too: <a href="wiki/ladder-{key}.html">{key.title()} ladder on the wiki</a>.</p>')
     out.append("<p>Every class also learns six shared spells at its own pace: light, finding a player, a cleanse, a step up a "
                "level, food and haste. The rare <b>Twin Fang</b> trial (Vanguards only, three per season) unlocks a "
                'second-blade fighting style. More: <a href="wiki/mech-style.html">style trees</a> on the wiki.</p>')

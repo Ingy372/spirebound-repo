@@ -829,6 +829,17 @@ def all_loot():
     return out
 
 
+def _hidden():
+    """Monsters players must find for themselves (the hidden beasts of lib/spirebound/trophies.lua and the wiki's
+    hidden list): no look text or ladder page names them."""
+    import re
+    out = set(re.findall(r'boss = "([^"]+)"', (ROOT / "server/data-spirebound/lib/spirebound/trophies.lua").read_text(encoding="utf-8")))
+    f = ROOT / "data/wiki_secrets.json"
+    if f.exists():
+        out |= set(json.loads(f.read_text(encoding="utf-8")).get("hide", {}).get("monsters", []))
+    return out
+
+
 def _plural(name):
     if name.endswith("Wolf"):
         return name[:-1] + "ves"
@@ -852,7 +863,7 @@ def _join(names):
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
 
 
-def where_text(p, loot=None):
+def where_text(p, loot=None, rare=()):
     """Where a piece comes from, in one line (its description and the wiki)."""
     if p["source"] == "shop":
         sellers = [SELLER_NAME[n] for n in SELLERS if _sells(n, p)]
@@ -860,6 +871,12 @@ def where_text(p, loot=None):
     loot = loot if loot is not None else all_loot()
     who = [(max(r[1] for r in rows if r[0] == p["item"]), m) for m, rows in loot.items()
            if p["item"] and any(r[0] == p["item"] for r in rows)]
+    hidden = _hidden()
+    secret = any(m in hidden for _c, m in who)
+    foe = any(m in rare and m not in hidden for _c, m in who)       # the wiki's own hidden list (AR3 ladder pages)
+    who = [cm for cm in who if cm[1] not in hidden and cm[1] not in rare]
+    if (secret or foe) and not who:
+        return "Carried by " + ("a rare foe" if foe else "a hidden beast")
     if who:
         grounds = _grounds()
         def one(m):
@@ -867,7 +884,7 @@ def where_text(p, loot=None):
             return f"{_plural(m)} ({', '.join(g[:2])})" if g else ("the " + m if m in BOSSES_AR2 else m)
         # the commonest carriers first: hunting-ground monsters by chance, then elites and bosses
         who.sort(key=lambda cm: (cm[1] not in grounds, -cm[0], cm[1]))
-        return "Dropped by " + _join([one(m) for _c, m in who])
+        return "Dropped by " + _join([one(m) for _c, m in who] + (["a rare foe"] if foe else []) + (["a hidden beast"] if secret else []))
     if p["source"] == "quest":
         return "A quest reward"
     return "Not found yet: its picture is still being drawn"
@@ -879,7 +896,7 @@ KIND_TEXT = {"sword": "Sword", "axe": "Axe", "club": "Club", "bow": "Bow", "cros
 CLASS_TEXT = {ARCANIST: "Arcanist", MYSTIC: "Mystic", RANGER: "Ranger", VANGUARD: "Vanguard"}
 
 
-def description_text(p, loot=None):
+def description_text(p, loot=None, rare=()):
     """The look text of a piece nobody has touched yet: kind, level and where it comes from (spec 4.3)."""
     kind = KIND_TEXT[p["kind"]]
     if p["group"] == "weapon" and p["hands"] in (1, 2) and p["kind"] not in ("wand", "rod", "bow", "crossbow"):
@@ -889,7 +906,38 @@ def description_text(p, loot=None):
     else:
         cls = "any class" if p["weight"] == "any" else " or ".join(CLASS_TEXT[c] for c in WEIGHT_CLASSES[p["weight"]])
         cls = ("an " if cls.startswith("A") else "a ") + cls if p["weight"] != "any" else cls
-    return f"{kind} for {cls}, level {p['level']}. {where_text(p, loot)}."
+    return f"{kind} for {cls}, level {p['level']}. {where_text(p, loot, rare)}."
+
+
+# AR3: each class's ladders as players see them (the "Next upgrade" window, the wiki): the ordinary pieces with where
+# they come from, and the class's own pieces in their place (the quest weapon and armour, the rare named weapon).
+QUEST_WHERE = {"main": "Captain Dorrow gives it at level 10 (free; tier it at Weaponsmith Garrick)",
+               "drop": "A rare named weapon: Floor 1's elites carry it, each class's own most often"}
+QUEST_ARMOUR_LEVEL = 19          # Iron for the Stair, part 2 (lib/spirebound/climb.lua)
+QUEST_ARMOUR_WHERE = "Iron for the Stair, part 2 (Hunter Brannoch, from level 19)"
+FAMILY_KIND = {"spear": "thrown"}
+
+
+def ladder_rows(rare=()):
+    """Every Floor 1 ladder row: item, name, kind, hands, level, rung, classes, where, usedUp, own (a class piece).
+    rare: monsters to word as "a rare foe" (the wiki passes the ones it keeps off its pages)."""
+    loot = all_loot()
+    out = []
+    for p in ladder_pieces():
+        classes = [p["vocation"]] if p["group"] == "weapon" else list(WEIGHT_CLASSES[p["weight"]])
+        out.append(dict(item=p["item"], name=p["name"], kind=p["kind"], hands=p["hands"] or 0, level=p["level"], rung=p["rung"],
+                        classes=classes, where=where_text(p, loot, rare), usedUp=p["consumable"], own=False))
+    for wid, name, fl, voc, fam, src, base, _aw in WEAPONS:
+        if fl == 1 and src in QUEST_WHERE:
+            out.append(dict(item=base, name=name, kind=FAMILY_KIND.get(fam, fam), hands=2 if fam in ("bow", "crossbow") else 1,
+                            level=class_weapon_level(1, src), rung="quest" if src == "main" else "named", classes=[voc],
+                            where=QUEST_WHERE[src], usedUp=False, own=True))
+    kind_of = {r[0]: r[2] for r in ARMOURY_ARMOUR if r[0]}
+    for aid, name, fl, voc, src, base, _bonus in ARMOUR:
+        if fl == 1:
+            out.append(dict(item=base, name=name, kind=kind_of.get(base, "body"), hands=0, level=QUEST_ARMOUR_LEVEL, rung="quest",
+                            classes=[voc], where=QUEST_ARMOUR_WHERE, usedUp=False, own=True))
+    return out
 
 
 def ar2_problems():
@@ -1313,13 +1361,12 @@ def main():
                  f'source = "{a["source"]}", stat = "{a["stat"]}", look = {lua_str(looks[a["item"]])} }},')
     L.append("}")
     # the whole ladder, used-up pieces and our own unfinished ones too (descriptions, the wiki, "Next upgrade")
+    # AR3: with where each comes from, and the class's own pieces in their place
     L.append("SpireGearData.ladder = {")
-    for w in armoury_weapons():
-        L.append(f'\t{{ item = {w["item"] or "nil"}, name = {lua_str(w["name"])}, kind = "{w["kind"]}", vocation = {w["vocation"]}, hands = {w["hands"]}, '
-                 f'level = {w["level"]}, rung = "{w["rung"]}", source = "{w["source"]}", floor = {w["floor"]}{", usedUp = true" if w["consumable"] else ""} }},')
-    for a in armoury_armour():
-        L.append(f'\t{{ item = {a["item"] or "nil"}, name = {lua_str(a["name"])}, kind = "{a["kind"]}", weight = "{a["weight"]}", '
-                 f'level = {a["level"]}, rung = "{a["rung"]}", source = "{a["source"]}", floor = {a["floor"]} }},')
+    for r in ladder_rows():
+        L.append(f'\t{{ item = {r["item"] or "nil"}, name = {lua_str(r["name"])}, kind = "{r["kind"]}", hands = {r["hands"]}, level = {r["level"]}, '
+                 f'rung = "{r["rung"]}", classes = {{ {", ".join(str(c) for c in r["classes"])} }}, where = {lua_str(r["where"])}'
+                 f'{", usedUp = true" if r["usedUp"] else ""}{", own = true" if r["own"] else ""}, floor = 1 }},')
     L.append("}")
     L.append(f"SpireGearData.SHIELD_TIER_DEFENCE = {SHIELD_TIER_DEFENCE}")
     # AR2: monsters off the hunting grounds that carry ladder pieces (elites, bosses): a quarter of their drops are Fine

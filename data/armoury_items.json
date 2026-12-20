@@ -181,7 +181,7 @@
  "3316": {
   "attack": 20,
   "defense": 9,
-  "description": "Axe (one-handed) for a Vanguard, level 26. Dropped by Bandit Lieutenant, Granite Warden and The Unfinished.",
+  "description": "Axe (one-handed) for a Vanguard, level 26. Dropped by Bandit Lieutenant, Granite Warden and a hidden beast.",
   "level": 26
  },
  "3317": {
@@ -267,7 +267,7 @@
   "level": 14
  },
  "3369": {
-  "description": "Helmet for a Vanguard, level 28. Dropped by The Unfinished, Granite Warden and The Paymaster.",
+  "description": "Helmet for a Vanguard, level 28. Dropped by Granite Warden, The Paymaster and a hidden beast.",
   "level": 28
  },
  "3372": {
@@ -292,7 +292,7 @@
  },
  "3380": {
   "armor": 12,
-  "description": "Body armour for a Vanguard, level 28. Dropped by The Unfinished, Ironpurse and Granite Warden.",
+  "description": "Body armour for a Vanguard, level 28. Dropped by Ironpurse, Granite Warden and a hidden beast.",
   "level": 28
  },
  "3383": {
@@ -302,12 +302,12 @@
  },
  "3384": {
   "armor": 7,
-  "description": "Helmet for a Vanguard, level 22. Dropped by Bandit Captains (The Bandit Road, Smugglers' Ridge), Ruin Sentinels (The Old Quarry, The Fallen Bastion) and Drowned Warden.",
+  "description": "Helmet for a Vanguard, level 22. Dropped by Bandit Captains (The Bandit Road, Smugglers' Ridge), Ruin Sentinels (The Old Quarry, The Fallen Bastion) and a hidden beast.",
   "level": 22
  },
  "3401": {
   "armor": 8,
-  "description": "Legs for a Ranger, level 26. Dropped by Briar Mother and Blackthorn.",
+  "description": "Legs for a Ranger, level 26. Dropped by Blackthorn and a hidden beast.",
   "level": 26
  },
  "3410": {
@@ -414,7 +414,7 @@
   "level": 13
  },
  "7457": {
-  "description": "Boots for any class, level 10. Dropped by Meadow Wolves (Wolf Copse, The Bramble Run), Old Tusk and Old Bristleback.",
+  "description": "Boots for any class, level 10. Dropped by Meadow Wolves (Wolf Copse, The Bramble Run), Old Bristleback and a hidden beast.",
   "level": 10
  },
  "7773": {

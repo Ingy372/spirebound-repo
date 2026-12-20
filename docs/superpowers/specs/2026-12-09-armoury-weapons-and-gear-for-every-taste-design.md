@@ -178,3 +178,14 @@ All in `tools/gen_gear.py` ("AR2" section): `tools/gen_npcs.py` takes the shops 
 - **Look text.** An untouched piece reads "Sword (one-handed) for a Vanguard, level 8. Dropped by Bristle Boars (Boar Meadow, Burrow Hills) and Meadow Wolves (Wolf Copse, The Bramble Run)." or "... Sold by Weaponsmith Garrick."; a tiered one keeps the same first sentence and adds its quality, tier and damage.
 - **Pieces of our own** (the nine named in section 8) drop nowhere until AR5 gives them a picture; their look text says so.
 - **Side effects of the price change:** Osric now pays the shops' buy-back for a shop piece (the bow 14, was 100; brass armor 34, was 150), so nothing bought can be sold for more; Floor 2's model and the Dusk fee moved by a few per cent with it.
+
+## 10. As built: AR3 (2026-12-20)
+
+- **The window.** `!upgrade` (the Journal's Upgrade tab) has a YOUR LADDERS part under the shards line: one line per kind the class uses (two-handed melee kinds apart), "best for your level" (the strongest piece at or below the character's level, by level then rung) and "NEXT" (the lowest rung above it) with its level and where it comes from. Pure functions `SpireUpgrade.ladder` / `ladderLines` in `lib/spirebound/upgrade_view.lua`; no section before a class is chosen.
+- **One source of rows.** `gen_gear.ladder_rows()` writes `SpireGearData.ladder` (now with `classes`, `where`, `own`): the ordinary pieces plus each class's own quest weapon (level 10), rare named weapon (level 20) and quest armour (level 19, Iron for the Stair part 2) in their place. The wiki and the website read the same rows.
+- **Our own pieces not yet drawn** (AR5) are never "best for your level" but can be the next rung: "one of our own, coming soon" (Claude's call: a Ranger at 20 sees the ashwood longbow ahead of them).
+- **Secrets.** The hidden beasts (`trophies.lua`, `data/wiki_secrets.json`) are never named in a look text, the window or the wiki: "a hidden beast". On the wiki only, the bosses it keeps off its pages (scripted and rare spawns such as The Paymaster) are "a rare foe"; the game's own look texts keep their names (as accepted in AR2).
+- **Wiki.** `ladder-<class>.html` per class, one table per kind (level, piece, rung, where it comes from), listed under Mechanics, Your character. A ladder piece's item page now shows the game's look text instead of Tibia's lore line (the northwind rod's mentioned a Tibia town).
+- **Website.** The Vocations page shows each class's weapon ladder as level chips (shop, monster drop, your class's own, coming soon: no monster named) and links to the wiki page.
+- **Proof.** `loadtest.py review --only AR3`: a fresh level 20 character of each class says `!upgrade` and `/rv arladder` reads the window's ladder lines as sent to the client.
+- **Testers.** The night run already reads `!upgrade`; picking up, comparing and wearing from the ladder is AR4.

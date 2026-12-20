@@ -84,6 +84,74 @@ function SpireUpgrade.qualityLine(w)
 	return "QUALITY  Masterwork: the best steel there is"
 end
 
+-- ---------------------------------------------------------------- AR3: your class's ladders
+-- (Armoury spec 4.3: "the Next upgrade window lists the ladder for your class and kind, with the next rung marked")
+local LADDER_ORDER = { "sword", "axe", "club", "bow", "crossbow", "thrown", "arrow", "bolt", "wand", "rod",
+	"helmet", "body", "legs", "boots", "shield", "spellbook" }
+local LADDER_TITLE = { sword = "SWORDS", axe = "AXES", club = "CLUBS", bow = "BOWS", crossbow = "CROSSBOWS", thrown = "THROWN",
+	arrow = "ARROWS", bolt = "BOLTS", wand = "WANDS", rod = "RODS", helmet = "HEAD", body = "BODY", legs = "LEGS", boots = "FEET",
+	shield = "SHIELD", spellbook = "SPELLBOOK" }
+local RUNG_ORDER = { starter = 1, common = 2, quest = 3, uncommon = 4, named = 5, rare = 6 }
+local MELEE = { sword = true, axe = true, club = true }
+
+local function rungKey(r)
+	return r.level * 10 + (RUNG_ORDER[r.rung] or 0)
+end
+
+-- Pure: for each kind your class uses, the best piece you can wield at your level and the next rung above it.
+-- Returns { { title, now = row or nil, next = row or nil } } in the window's order. Our own pieces still without a
+-- picture (AR5) are never "best for your level" (nobody has one yet), but can be the next rung, marked coming soon.
+function SpireUpgrade.ladder(voc, level, rows)
+	local groups, order = {}, {}
+	for _, r in ipairs(rows or SpireGearData.ladder or {}) do
+		local mine = false
+		for _, c in ipairs(r.classes or {}) do
+			mine = mine or c == voc
+		end
+		if mine then
+			local key = r.kind .. ((MELEE[r.kind] and r.hands == 2) and "2" or "")
+			if not groups[key] then
+				groups[key] = { title = ((MELEE[r.kind] and r.hands == 2) and "TWO-HANDED " or "") .. (LADDER_TITLE[r.kind] or r.kind:upper()),
+					kind = r.kind, two = MELEE[r.kind] and r.hands == 2 }
+			end
+			local g = groups[key]
+			if r.item and r.level <= level then
+				if not g.now or rungKey(r) > rungKey(g.now) then
+					g.now = r
+				end
+			elseif (r.item and r.level > level) or (not r.item and r.level >= level) then
+				if not g.next or rungKey(r) < rungKey(g.next) then
+					g.next = r
+				end
+			end
+		end
+	end
+	for _, kind in ipairs(LADDER_ORDER) do
+		for _, key in ipairs({ kind, kind .. "2" }) do
+			if groups[key] then
+				table.insert(order, groups[key])
+			end
+		end
+	end
+	return order
+end
+
+-- Pure: the window's lines for the ladders
+function SpireUpgrade.ladderLines(voc, level, rows)
+	local L = {}
+	for _, g in ipairs(SpireUpgrade.ladder(voc, level, rows)) do
+		local now = g.now and string.format("%s (level %d)", g.now.name, g.now.level) or "nothing yet"
+		local nxt = "Top of Floor 1's ladder: Floor 2 goes on."
+		if g.next and g.next.item then
+			nxt = string.format("NEXT: %s at level %d. %s.", g.next.name, g.next.level, g.next.where)
+		elseif g.next then
+			nxt = string.format("NEXT: %s at level %d (one of our own, coming soon).", g.next.name, g.next.level)
+		end
+		table.insert(L, string.format("  %s  best for your level: %s. %s", g.title, now, nxt))
+	end
+	return L
+end
+
 -- Pure: every line of the window
 function SpireUpgrade.lines(view)
 	local L = { SpireUpgrade.nextLine(view), "" }
@@ -114,6 +182,13 @@ function SpireUpgrade.lines(view)
 	local sh = view.shards or {}
 	table.insert(L, string.format("SHARDS  rough %d, cut %d, flawless %d", sh.rough or 0, sh.cut or 0, sh.flawless or 0))
 	table.insert(L, "")
+	if view.voc and view.voc >= 1 and view.voc <= 4 and SpireGearData.ladder then -- AR3
+		table.insert(L, "YOUR LADDERS  (Floor 1: the best you can wield now, and the next rung)")
+		for _, line in ipairs(SpireUpgrade.ladderLines(view.voc, view.level or 1)) do
+			table.insert(L, line)
+		end
+		table.insert(L, "")
+	end
 	table.insert(L, "FLOOR 1 PATH")
 	local marked = false
 	for _, s in ipairs(view.steps or {}) do
@@ -155,7 +230,7 @@ end
 
 -- ---------------------------------------------------------------- from the game
 function SpireUpgrade.viewFor(player)
-	local view = { level = player:getLevel(), steps = {}, trophies = {} }
+	local view = { level = player:getLevel(), steps = {}, trophies = {}, voc = player:getVocation():getBaseId() }
 	local item = SpireGear.mainWeapon(player) or SpireGear.floorWeapon(player, 1)
 	local s = item and SpireGear.state(item)
 	if s then

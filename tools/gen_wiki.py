@@ -749,6 +749,15 @@ class Wiki:
         return ""
 
     def build_items(self):
+        # AR3: a ladder piece's description is the game's own look text (kind, class, level, where it comes from),
+        # never Tibia's lore line; the wiki's hidden bosses are worded "a rare foe"
+        sys.path.insert(0, str(ROOT / "tools"))
+        import gen_gear as g
+        rare = {n for n, _ in self.hidden["monsters"]} | self.secret_words()
+        loot = g.all_loot()
+        for p in g.ladder_pieces():
+            if p["item"] and p["item"] in self.items:
+                self.items[p["item"]]["attrs"]["description"] = g.description_text(p, loot, rare)
         rows = []
         for key, iid in sorted(self.item_pages.items()):
             it = self.items[iid]
@@ -1072,11 +1081,12 @@ class Wiki:
                  "Mechanic", {"room_cap": cap, "credit_window_seconds": window, "repeat_lockout_hours": round(num(lock) / 3600)},
                  "boss labyrinth monument")
         self.build_qualities()
+        ladders = self.build_ladders()
         groups = collections.OrderedDict()
         for grp, f, t in [("Start here", "beginner-guide.html", "Beginner guide"), ("Your character", "mech-difficulty.html", "Difficulty modes"), ("Your character", "mech-death.html", "Death"),
                           ("Your character", "mech-weapon-qualities.html", "Weapon qualities"),
                           ("Fighting", "mech-pvp.html", "PvP, cursors and safe zones"), ("Fighting", "mech-cavebot.html", "The cavebot"),
-                          ("The Spire", "mech-floor-unlocks.html", "Floor unlocks")] + wiki_systems.Pages(self).build_all():
+                          ("The Spire", "mech-floor-unlocks.html", "Floor unlocks")] + ladders + wiki_systems.Pages(self).build_all():
             groups.setdefault(grp, []).append((f, t))
         self.add("mechanics.html", "Mechanics", "".join(
             f"<h2>{e(g)}</h2><ul>" + "".join(f'<li><a href="wiki/{f}">{e(t)}</a></li>' for f, t in sorted(items, key=lambda x: x[1])) + "</ul>"
@@ -1235,6 +1245,58 @@ class Wiki:
                   "refine": {words[q]: {"grade": refine[q][0], "shards": refine[q][1], "gold": refine[q][2]} for q in g.QUALITIES if refine[q]},
                   "salvage": {words[q]: {"grade": gr, "shards": n} for q, (gr, n) in g.SALVAGE.items()}},
                  "quality poor average fine masterwork refine salvage weapon")
+
+    def build_ladders(self):
+        """AR3: each class's ladders, one table per kind: every rung on Floor 1 with its level and where it comes from
+        (shops, monsters, the class's own quest pieces). Read from tools/gen_gear.py, the same rows as the game's
+        "Next upgrade" window; hidden beasts are never named (gen_gear words them as "a hidden beast")."""
+        sys.path.insert(0, str(ROOT / "tools"))
+        import gen_gear as g
+        voc = [(g.VANGUARD, "Vanguard"), (g.RANGER, "Ranger"), (g.ARCANIST, "Arcanist"), (g.MYSTIC, "Mystic")]
+        kinds = ["sword", "axe", "club", "bow", "crossbow", "thrown", "arrow", "bolt", "wand", "rod",
+                 "helmet", "body", "legs", "boots", "shield", "spellbook"]
+        title = {"sword": "Swords", "axe": "Axes", "club": "Clubs", "bow": "Bows", "crossbow": "Crossbows", "thrown": "Thrown weapons",
+                 "arrow": "Arrows", "bolt": "Bolts", "wand": "Wands", "rod": "Rods", "helmet": "Head", "body": "Body", "legs": "Legs",
+                 "boots": "Feet", "shield": "Shields", "spellbook": "Spellbooks"}
+        rung_word = {"starter": "Starter", "common": "Common", "uncommon": "Uncommon", "rare": "Rare", "quest": "Your class's own",
+                     "named": "Rare named"}
+        order = {"starter": 1, "common": 2, "quest": 3, "uncommon": 4, "named": 5, "rare": 6}
+        rows_all = g.ladder_rows(rare={n for n, _ in self.hidden["monsters"]} | self.secret_words())
+        index, out = [], []
+        for v, vname in voc:
+            mine = [r for r in rows_all if v in r["classes"]]
+            body = [f"<p>Every {vname} weapon and armour piece on Floor 1, from the first shop piece to the rare drops, "
+                    "kind by kind. Each step up the ladder is a little stronger and asks a little more of you: a higher level, "
+                    "a harder ground, or a lucky drop. In the game, <code>!upgrade</code> (the Journal's Upgrade tab) shows the "
+                    "best piece for your level in each kind and the next rung, with where it comes from.</p>"
+                    '<p>Every weapon and armour piece also takes tiers and has a quality: see '
+                    '<a href="wiki/mech-gear.html">gear</a> and <a href="wiki/mech-weapon-qualities.html">weapon qualities</a>.</p>']
+            rec = {"class": vname, "kinds": {}}
+            for k in kinds:
+                for two in (False, True):
+                    rs = [r for r in mine if r["kind"] == k and (r["hands"] == 2) == two]
+                    if k not in ("sword", "axe", "club") and two:
+                        continue
+                    if k not in ("sword", "axe", "club"):
+                        rs = [r for r in mine if r["kind"] == k]
+                    if not rs:
+                        continue
+                    rs.sort(key=lambda r: (r["level"], order.get(r["rung"], 0), r["name"]))
+                    head = ("Two-handed " + title[k].lower()) if two else title[k]
+                    trs = []
+                    for r in rs:
+                        name = (self.item_icon(r["item"]) + self.link_item(r["item"], r["name"])) if r["item"] and r["item"] in self.items else e(r["name"])
+                        where = e(r["where"]) if r["item"] else "One of our own: coming soon"
+                        extra = " (used up as you fight)" if r["usedUp"] else ""
+                        trs.append([str(r["level"]), name + extra, rung_word.get(r["rung"], r["rung"]), where])
+                    body.append(f"<h2>{e(head)}</h2>" + self.table(["Level", "Piece", "Rung", "Where it comes from"], trs))
+                    rec["kinds"][head] = [{"level": r["level"], "name": r["name"], "rung": r["rung"],
+                                           "where": r["where"] if r["item"] else "coming soon"} for r in rs]
+            fname = f"ladder-{slug(vname)}.html"
+            self.add(fname, f"{vname} ladder", "".join(body), "Mechanic", rec,
+                     f"ladder upgrade {vname.lower()} weapons armour next rung where drops")
+            index.append(("Your character", fname, f"{vname} ladder"))
+        return index
 
     def build_home(self):
         counts = collections.Counter(k for _t, _b, k in self.pages.values())

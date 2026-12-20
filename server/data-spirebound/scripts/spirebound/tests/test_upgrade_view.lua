@@ -91,3 +91,44 @@ SpireTest.add("upgrade view: a barracks weapon not in hand, or lost, is pointed 
 	text = table.concat(SpireUpgrade.lines(base({ level = 21, weaponLost = true })), "\n")
 	SpireTest.eq(text:find("Garrick can {replace} it", 1, true) ~= nil, true, "lost weapon: where to replace it")
 end)
+
+-- AR3: the window lists each ladder of your class with the next rung and where it comes from
+SpireTest.add("upgrade: a level 20 of each class sees the next rung of its ladders and where it comes from", function()
+	local function find(voc, title)
+		for _, g in ipairs(SpireUpgrade.ladder(voc, 20)) do
+			if g.title == title then
+				return g
+			end
+		end
+	end
+	local sw = find(4, "SWORDS")
+	SpireTest.eq(sw and sw.next and sw.next.name, "spike sword", "a Vanguard's next sword is the spike sword")
+	SpireTest.eq(sw.next.where:find("Dropped by", 1, true) ~= nil, true, "with where it drops: " .. sw.next.where)
+	local th = find(3, "THROWN")
+	SpireTest.eq(th and th.next and th.next.name, "royal spear", "a Ranger's next thrown weapon is the royal spear")
+	local wd = find(1, "WANDS")
+	SpireTest.eq(wd and wd.next and wd.next.name, "wand of draconia", "an Arcanist's next wand")
+	local rd = find(2, "RODS")
+	SpireTest.eq(rd and rd.next and rd.next.name, "northwind rod", "a Mystic's next rod")
+	SpireTest.eq(find(1, "SWORDS"), nil, "no swords on a caster's page")
+	local bw = find(3, "BOWS")
+	SpireTest.eq(bw.next and bw.next.item, nil, "our own bow is the next rung, still without a picture")
+	local lines = SpireUpgrade.ladderLines(3, 20)
+	local joined = table.concat(lines, "\n")
+	SpireTest.eq(joined:find("coming soon", 1, true) ~= nil, true, "and says it is coming soon")
+end)
+
+SpireTest.add("upgrade: the window's ladder section reaches the Journal for a real character's view", function()
+	local v = base({ level = 20, voc = 4 })
+	local L = SpireUpgrade.lines(v)
+	local seen = false
+	for _, l in ipairs(L) do
+		seen = seen or l:find("YOUR LADDERS", 1, true) ~= nil
+	end
+	SpireTest.eq(seen, true, "the section is there")
+	local none = SpireUpgrade.lines(base({ level = 1, voc = 0 }))
+	for _, l in ipairs(none) do
+		SpireTest.eq(l:find("YOUR LADDERS", 1, true), nil, "no section before a class is chosen")
+	end
+end)
+
