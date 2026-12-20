@@ -28,6 +28,8 @@
 --                                          Executioner perk; logs both (MonsterType:isBoss crashed every hit)
 --   /rv pvpdmg <other player>              tester: the other player hits you; logs the PvP damage the credit rules saw
 --   /rv privprep [key]                     tester: by the private hall's door with Floor 2 open, with or without the key
+--   /rv argoto | arwield | arstate         AR1: in front of Garrick, facing him, with 1,000 gold; the plain sword just bought from Garrick into the weapon hand with 3
+--                                          rough Hearth Shards; then log what is in the hand (tier, quality, attack, power)
 --   /rv where                              log your position
 --   /rv econprep | econstate               HL8: Floor 2 open, beside Outfitter Rhosyn of Highrest with 3 grazer horns, 4
 --                                          strider plumes, 1 slinger's woven cord and 1,000 gold (no other money); then
@@ -418,6 +420,45 @@ function rv.onSay(player, words, param)
 		logger.info("[LOADTEST] rv {} {} gold={} horn={} plume={} cord={} hppot={} onyx={} floortwo={} x={} y={} z={}", cmd, player:getName(),
 			player:getMoney() + player:getBankBalance(), player:getItemCount(12312), player:getItemCount(11684), player:getItemCount(11448),
 			player:getItemCount(236), player:getItemCount(7365), Floors.isOpen(2) and 1 or 0, p.x, p.y, p.z)
+	elseif cmd == "argoto" then -- AR1: in front of Garrick, facing him (Armorer Hesta stands beside him and would take the "hi")
+		local n = Npc("Weaponsmith Garrick")
+		if n then
+			local p = n:getPosition()
+			player:teleportTo(Position(p.x, p.y + 1, p.z), true)
+			player:setDirection(DIRECTION_NORTH)
+		end
+		player:setBankBalance(player:getBankBalance() + 1000)
+		state(player, "goto")
+	elseif cmd == "arwield" then -- AR1: the plain sword just bought goes into the weapon hand (as a drag does), and 3 rough shards
+		local held = player:getSlotItem(CONST_SLOT_LEFT)
+		local bp = player:getSlotItem(CONST_SLOT_BACKPACK)
+		if held and bp then
+			held:moveTo(bp)
+		end
+		local sword = nil
+		for _, it in ipairs(SpireGear.carried(player)) do
+			if it:getId() == 3264 and not it:getCustomAttribute("sb_gear") and not it:hasAttribute(ITEM_ATTRIBUTE_NAME) then
+				sword = it
+			end
+		end
+		local moved = false
+		if sword then -- (the plain sword itself, re-placed into the weapon hand: it carries nothing to lose)
+			local copy = sword:clone()
+			sword:remove()
+			moved = player:addItemEx(copy, false, CONST_SLOT_LEFT) == RETURNVALUE_NOERROR
+		end
+		player:addItem(SpireGearData.tokens[1].rough, 3)
+		local inHand = player:getSlotItem(CONST_SLOT_LEFT)
+		logger.info("[LOADTEST] rv arwield {} bought={} moved={} hand={} gold={}", player:getName(), sword and 1 or 0, moved and 1 or 0,
+			inHand and inHand:getId() or 0, player:getMoney() + player:getBankBalance())
+	elseif cmd == "arstate" then -- AR1: the piece in the weapon hand as the game sees it
+		local it = player:getSlotItem(CONST_SLOT_LEFT)
+		local s = it and SpireGear.state(it)
+		logger.info("[LOADTEST] rv arstate {} item={} name={} gear={} tier={} quality={} attack={} power={} shards={} gold={}", player:getName(),
+			it and it:getId() or 0, it and (it:getName():gsub(" ", "_")) or "none", it and tostring(it:getCustomAttribute("sb_gear")) or "none",
+			s and s.tier or -1, s and tostring(s.quality) or "none",
+			it and (it:getAttribute(ITEM_ATTRIBUTE_ATTACK) ~= 0 and it:getAttribute(ITEM_ATTRIBUTE_ATTACK) or ItemType(it:getId()):getAttack()) or 0,
+			math.floor(SpireGear.power(s) * 1000 + 0.5), player:getItemCount(SpireGearData.tokens[1].rough), player:getMoney() + player:getBankBalance())
 	elseif cmd == "where" then
 		local p = player:getPosition()
 		logger.info("[LOADTEST] rv where {} x={} y={} z={}", player:getName(), p.x, p.y, p.z)

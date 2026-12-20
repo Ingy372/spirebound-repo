@@ -30,6 +30,16 @@ if os.getenv("SPIRE_LOADTEST") ~= "1" then
 	return
 end
 
+-- AR1: these readings are about the class weapons; Tibia's own pieces a test character carries are gear now too and
+-- are left out (the Armoury's own checks are in dev_review.lua)
+local function classState(it)
+	local s = SpireGear.state(it)
+	if s and s.ordinary then
+		return nil
+	end
+	return s
+end
+
 local function isBot(player)
 	local q = db.storeQuery("SELECT `email` FROM `accounts` WHERE `id` = " .. player:getAccountId())
 	local email = q and Result.getString(q, "email")
@@ -142,7 +152,7 @@ function s0.onSay(player, words, param)
 		local inbox = player:getInbox()
 		local held = "none"
 		for _, it in ipairs(inbox and inbox:getItems(true) or {}) do
-			local st = SpireGear.state(it)
+			local st = classState(it)
 			if st then
 				held = st.id .. ":t" .. st.tier .. ":f" .. st.fam
 			elseif it:getId() == 3264 then
@@ -150,7 +160,7 @@ function s0.onSay(player, words, param)
 			end
 		end
 		for _, it in ipairs(SpireGear.carried(player)) do
-			local st = SpireGear.state(it)
+			local st = classState(it)
 			if st then
 				held = held .. "+carried:" .. st.id .. ":t" .. st.tier .. ":f" .. st.fam
 			elseif it:getId() == 3264 then
@@ -159,7 +169,7 @@ function s0.onSay(player, words, param)
 		end
 		local store = player:getStoreInbox()
 		for _, it in ipairs(store and store:getItems(true) or {}) do
-			local st = SpireGear.state(it)
+			local st = classState(it)
 			if st then
 				held = held .. "+storeinbox:" .. st.id .. ":t" .. st.tier .. ":f" .. st.fam
 			end
@@ -184,7 +194,7 @@ function s0.onSay(player, words, param)
 		out("s0retuneprep", player, { axe = axe and 1 or 0, sword = sword and 1 or 0 })
 	elseif cmd == "famsword" then -- the sword in the bag at full familiarity, bonded to this character
 		for _, it in ipairs(SpireGear.carried(player)) do
-			local st = SpireGear.state(it)
+			local st = classState(it)
 			if st and st.id == "f1_vanguard_sword" then
 				local T = SpireGearData.FAMILIARITY_POINTS[1]
 				SpireGear.setState(it, { famPoints = T[#T] })
@@ -220,7 +230,7 @@ function s0.onSay(player, words, param)
 		local list = {}
 		local h = player:getSlotItem(CONST_SLOT_LEFT)
 		for _, it in ipairs(SpireGear.carried(player)) do
-			local st = SpireGear.state(it)
+			local st = classState(it)
 			if st and SpireGear.defOf(it).kind == "weapon" then
 				table.insert(list, string.format("%s:t%d:a%d:%s", st.id, st.tier, st.awakened and 1 or 0, it == h and "hand" or "bag"))
 			end
@@ -263,11 +273,11 @@ function s0.onSay(player, words, param)
 		out("s0ground", player, { x = spot.x, y = spot.y, z = spot.z, item = item and item:getId() or 0 })
 	elseif cmd == "hand" then
 		local h = player:getSlotItem(CONST_SLOT_LEFT)
-		local s = h and SpireGear.state(h)
+		local s = h and classState(h)
 		out("s0hand", player, { item = h and h:getId() or 0, gear = s and s.id or "none", tier = s and s.tier or -1,
 			level = player:getLevel(), carried = (function()
 				for _, it in ipairs(SpireGear.carried(player)) do
-					if SpireGear.state(it) then return 1 end
+					if classState(it) then return 1 end
 				end
 				return 0
 			end)() })
@@ -511,17 +521,17 @@ function s0.onSay(player, words, param)
 	elseif cmd == "fam" then -- the first Spirebound weapon this character has: familiarity, bond, where it is
 		local found, where
 		local h = player:getSlotItem(CONST_SLOT_LEFT)
-		if h and SpireGear.state(h) then
+		if h and classState(h) then
 			found, where = h, "hand"
 		else
 			for _, it in ipairs(SpireGear.carried(player)) do
-				if SpireGear.state(it) and SpireGear.defOf(it).kind == "weapon" then
+				if classState(it) and SpireGear.defOf(it).kind == "weapon" then
 					found, where = it, "carried"
 					break
 				end
 			end
 		end
-		local st = found and SpireGear.state(found)
+		local st = found and classState(found)
 		out("s0fam", player, { where = where or "none", fam = st and st.fam or -1, bond = st and (SpireGear.bondName(st.bond) or "none") or "none",
 			mine = st and st.bond == player:getGuid() and 1 or 0 })
 	elseif cmd == "trialfast" then -- the Path Trial lasts a few seconds on this test server

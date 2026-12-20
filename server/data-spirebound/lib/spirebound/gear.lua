@@ -17,8 +17,22 @@ local defs = {}
 for _, w in ipairs(SpireGearData.weapons) do
 	defs[w.id] = { id = w.id, kind = "weapon", name = w.name, floor = w.floor, vocation = w.vocation, family = w.family,
 		source = w.source, base = w.base, awakenedName = w.awakenedName, perk = w.perk, perkValue = w.perkValue,
-		attack = w.attack, defense = w.defense, scale = w.scale }
+		attack = w.attack, defense = w.defense, scale = w.scale, pbase = w.pbase, level = w.level }
 end
+-- AR1 the Armoury (docs/superpowers/specs/2026-12-09-armoury-weapons-and-gear-for-every-taste-design.md): Tibia's own
+-- weapons and armour are gear too. A plain one (bought, dropped, never touched) is known by its item id and counts as
+-- tier 0, Average; the first time something is written on it (a tier, familiarity, a quality) it is marked like any
+-- other piece. Used-up pieces (thrown weapons, ammunition) are on the ladder only (SpireGearData.ladder).
+local byItem = {}
+for iid, a in pairs(SpireGearData.armoury or {}) do
+	local id = "ar_" .. iid
+	defs[id] = { id = id, kind = a.kind, ordinary = true, name = a.name, floor = a.floor, vocation = a.vocation or 0,
+		classes = a.classes, family = a.family, source = a.source, rung = a.rung, level = a.level, base = iid,
+		awakenedName = "awakened " .. a.name, attack = a.attack, defense = a.defense, tierAttack = a.tierAttack,
+		scale = a.scale, pbase = a.pbase, hands = a.hands, weight = a.weight, stat = a.stat, bonus = 0 }
+	byItem[iid] = defs[id]
+end
+SpireGear.byItem = byItem
 for _, a in ipairs(SpireGearData.armour) do
 	defs[a.id] = { id = a.id, kind = "armour", name = a.name, floor = a.floor, vocation = a.vocation, source = a.source,
 		base = a.base, bonus = a.bonus }
@@ -68,7 +82,8 @@ function SpireGear.power(s)
 		return 1 + SpireGearData.shop[voc].weapon.bonus
 	end
 	local f = SpireGearData.floor[s.floor]
-	return (1 + f.base + (s.tier or 0) * f.step + (s.awakened and f.awaken or 0)) * (1 + SpireGearData.FAM_BONUS * (s.fam or 0))
+	-- AR1: each piece has its own base (its rung on the ladder); the quest weapons use the floor's
+	return (1 + (s.pbase or f.base) + (s.tier or 0) * f.step + (s.awakened and f.awaken or 0)) * (1 + SpireGearData.FAM_BONUS * (s.fam or 0))
 		* SpireGear.qualityFactor(s.quality)
 end
 
@@ -295,7 +310,8 @@ function SpireGear.attackOf(d, tier, quality)
 	if d.shop then
 		return d.attack
 	end
-	return math.floor((d.attack + (tier or 0) * SpireGearData.MELEE_ATTACK_PER_TIER) * SpireGear.qualityFactor(quality) + 0.5)
+	-- a two-handed weapon gains a quarter more per tier, as it hits a quarter harder (AR1, d.tierAttack)
+	return math.floor((d.attack + (tier or 0) * SpireGearData.MELEE_ATTACK_PER_TIER * (d.tierAttack or 1)) * SpireGear.qualityFactor(quality) + 0.5)
 end
 
 function SpireGear.defOf(item)
@@ -303,7 +319,20 @@ function SpireGear.defOf(item)
 		return nil
 	end
 	local id = item:getCustomAttribute(A_ID)
-	return id and defs[id] or nil
+	if id then
+		return defs[id]
+	end
+	-- AR1: a plain Tibia weapon or armour piece on the ladder (never one another system has named: a keepsake)
+	local d = byItem[item:getId()]
+	if d and not item:hasAttribute(ITEM_ATTRIBUTE_NAME) then
+		return d
+	end
+	return nil
+end
+
+-- Pure: is this definition one of Tibia's own pieces (AR1)?
+function SpireGear.isOrdinary(d)
+	return d ~= nil and d.ordinary == true
 end
 
 -- The item's state, or nil for an item that is not Spirebound gear
@@ -318,8 +347,9 @@ function SpireGear.state(item)
 		fam = d.kind == "weapon" and not d.shop and SpireGear.famLevel(points, d.floor) or 0,
 		awakened = (tonumber(item:getCustomAttribute(A_AWAKE)) or 0) == 1,
 		bond = tonumber(item:getCustomAttribute(A_BOND)),
-		quality = (d.kind == "weapon" and not d.shop) and SpireGear.qualityOf(item:getCustomAttribute(A_QUAL)) or nil,
-		scale = d.scale } -- adventure layer: a rare weapon's own picture may be a stronger base item, scaled back
+		quality = ((d.kind == "weapon" or d.ordinary) and not d.shop) and SpireGear.qualityOf(item:getCustomAttribute(A_QUAL)) or nil,
+		pbase = d.pbase, ordinary = d.ordinary or false,
+		scale = d.scale } -- a wand's or rod's own shots scaled to the floor's starter wand (its picture is a stronger item)
 end
 
 -- Level needed to wield a piece at its tier (Jay, Q86; SpireGearData.TIER_LEVEL from tools/gen_gear.py). 0: none.
@@ -332,13 +362,18 @@ function SpireGear.levelFor(floor, tier)
 	return need
 end
 
+-- Pure: the level a piece needs: its own level to wield (AR1) or its tier's, whichever is higher
+function SpireGear.needFor(d, tier)
+	return math.max(d and d.level or 0, SpireGear.levelFor(d and d.floor or 1, tier))
+end
+
 -- Pure-ish: may this player wield this item? true, or false + the level needed. Items that aren't tiered gear: true.
 function SpireGear.canWield(item, level)
 	local s = SpireGear.state(item)
 	if not s or s.shop then
 		return true
 	end
-	local need = SpireGear.levelFor(s.floor, s.tier)
+	local need = SpireGear.needFor(SpireGear.defOf(item), s.tier)
 	if level < need then
 		return false, need
 	end
@@ -392,9 +427,46 @@ function SpireGear.claim(item, player)
 	return what
 end
 
+-- AR1: what an ordinary piece is, in the words the ladder uses ("Sword, two-handed, level 22. Found on the hunting
+-- grounds.")
+SpireGear.KIND_WORD = { sword = "Sword", axe = "Axe", club = "Club", bow = "Bow", crossbow = "Crossbow", wand = "Wand",
+	rod = "Rod", helmet = "Helmet", body = "Body armour", legs = "Legs", boots = "Boots", shield = "Shield",
+	spellbook = "Spellbook" }
+SpireGear.SOURCE_WORD = { shop = "Sold in town", ground = "Found on the hunting grounds", elite = "Carried by elites",
+	boss = "Carried by bosses", secret = "Found through a secret" }
+function SpireGear.kindText(d)
+	local text = SpireGear.KIND_WORD[d.family] or d.family
+	if d.kind == "weapon" and d.hands then
+		text = text .. (d.hands == 2 and ", two-handed" or ", one-handed")
+	end
+	return string.format("%s, level %d. %s.", text, d.level or 1, SpireGear.SOURCE_WORD[d.source] or d.source)
+end
+
 local function describe(item, d, s)
 	if d.shop then
 		return "Climber's starter gear (shop). It cannot be upgraded."
+	end
+	if d.ordinary then
+		local pct = math.floor((SpireGear.qualityFactor(s.quality) - 1) * 100 + 0.5)
+		local text = string.format("%s %s quality%s. Tier %d/%d", SpireGear.kindText(d),
+			SpireGearData.QUALITY_WORD[s.quality] or "Average", pct ~= 0 and string.format(" (%+d%%)", pct) or "", s.tier, SpireGearData.MAX_TIER)
+		local need = SpireGear.needFor(d, s.tier)
+		if need > (d.level or 0) then
+			text = text .. string.format(" (needs level %d to wear)", need)
+		end
+		if d.kind == "weapon" then
+			local who = SpireGear.bondName(s.bond)
+			text = text .. string.format(", familiarity %d/10%s: %+d%% damage", s.fam, who and (" with " .. who) or "",
+				math.floor((SpireGear.power(s) - 1) * 100 + 0.5))
+			local fpct = SpireGear.famProgress(s.famPoints, d.floor)
+			if fpct then
+				text = text .. string.format(" (%d%% to the next)", fpct)
+			end
+			if s.awakened then
+				text = text .. ". Awakened"
+			end
+		end
+		return text .. "."
 	end
 	local name = d.kind == "weapon" and "weapon" or "armour"
 	local text = string.format("Spirebound %s, Floor %d. Tier %d/%d", name, d.floor, s.tier, SpireGearData.MAX_TIER)
@@ -432,6 +504,9 @@ function SpireGear.setState(item, new)
 	if not d then
 		return false
 	end
+	if d.ordinary and not item:getCustomAttribute(A_ID) then
+		item:setCustomAttribute(A_ID, d.id) -- AR1: from now on it carries its own record, like every other piece
+	end
 	if not d.shop then
 		if new.tier ~= nil then
 			item:setCustomAttribute(A_TIER, math.max(0, math.min(SpireGearData.MAX_TIER, new.tier)))
@@ -442,7 +517,7 @@ function SpireGear.setState(item, new)
 		if new.awakened ~= nil then
 			item:setCustomAttribute(A_AWAKE, new.awakened and 1 or 0)
 		end
-		if new.quality ~= nil and d.kind == "weapon" then
+		if new.quality ~= nil and (d.kind == "weapon" or d.ordinary) then
 			item:setCustomAttribute(A_QUAL, SpireGear.qualityOf(new.quality))
 		end
 	end
@@ -454,9 +529,13 @@ function SpireGear.setState(item, new)
 	if ITEM_ATTRIBUTE_ARTICLE then
 		pcall(item.setAttribute, item, ITEM_ATTRIBUTE_ARTICLE, SpireGear.articleFor(full))
 	end
-	if d.kind == "armour" then
+	if d.kind == "armour" and d.stat == "defense" then -- AR1: a shield or spellbook: each tier adds defence
+		item:setAttribute(ITEM_ATTRIBUTE_DEFENSE, math.floor((ItemType(d.base):getDefense() + s.tier * SpireGearData.SHIELD_TIER_DEFENCE)
+			* SpireGear.qualityFactor(s.quality) + 0.5))
+	elseif d.kind == "armour" then
 		local step = d.shop and 0 or SpireGearData.floor[d.floor].armorStep
-		item:setAttribute(ITEM_ATTRIBUTE_ARMOR, ItemType(d.base):getArmor() + d.bonus + s.tier * step)
+		item:setAttribute(ITEM_ATTRIBUTE_ARMOR, math.floor((ItemType(d.base):getArmor() + d.bonus + s.tier * step)
+			* SpireGear.qualityFactor(s.quality) + 0.5))
 	end
 	if d.kind == "weapon" and d.attack then
 		-- melee weapons carry their own attack and defence (Floor 1 review B4-1): one value per floor for sword, axe
@@ -476,7 +555,7 @@ function SpireGear.create(id, quality)
 		return nil
 	end
 	item:setCustomAttribute(A_ID, d.id)
-	SpireGear.setState(item, { tier = 0, famPoints = 0, awakened = false, quality = (d.kind == "weapon" and not d.shop) and (quality or "average") or nil })
+	SpireGear.setState(item, { tier = 0, famPoints = 0, awakened = false, quality = ((d.kind == "weapon" or d.ordinary) and not d.shop) and (quality or "average") or nil })
 	return item
 end
 
@@ -518,7 +597,7 @@ function SpireGear.make(into, id, quality)
 		return nil
 	end
 	item:setCustomAttribute(A_ID, d.id)
-	SpireGear.setState(item, { tier = 0, famPoints = 0, awakened = false, quality = (d.kind == "weapon" and not d.shop) and (quality or "average") or nil })
+	SpireGear.setState(item, { tier = 0, famPoints = 0, awakened = false, quality = ((d.kind == "weapon" or d.ordinary) and not d.shop) and (quality or "average") or nil })
 	return item
 end
 
@@ -537,7 +616,7 @@ end
 -- Pure: the rare drop / armour / main weapon definitions for a vocation and floor
 function SpireGear.find(vocation, floor, source, kind)
 	for _, d in pairs(defs) do
-		if not d.shop and d.vocation == vocation and d.floor == floor and d.source == source and (not kind or d.kind == kind) then
+		if not d.shop and not d.ordinary and d.vocation == vocation and d.floor == floor and d.source == source and (not kind or d.kind == kind) then
 			return d
 		end
 	end
@@ -592,7 +671,7 @@ function SpireGear.upgradeCheck(item, wallet)
 	if s.tier >= SpireGearData.MAX_TIER then
 		return false, item:getName() .. " is already at its best: tier " .. SpireGearData.MAX_TIER .. "."
 	end
-	local need = SpireGear.levelFor(d.floor, s.tier + 1)
+	local need = SpireGear.needFor(d, s.tier + 1)
 	if wallet.level and wallet.level() < need then
 		return false, string.format("Tier %d needs level %d to wear, and you are level %d. Come back when you can carry it.", s.tier + 1, need, wallet.level())
 	end
@@ -628,6 +707,9 @@ function SpireGear.reforgeWith(item, family, wallet, into)
 	local s, d = SpireGear.state(item), SpireGear.defOf(item)
 	if not s or d.kind ~= "weapon" or s.shop then
 		return nil, "Only a Spirebound weapon can be reforged."
+	end
+	if d.source ~= "main" then -- AR1: a shop or found weapon is not a quest weapon in another shape
+		return nil, "Only the quest weapon is reforged into another kind. Any other weapon I can {upgrade}, {refine} or {salvage}."
 	end
 	local target = nil
 	for _, w in pairs(defs) do
@@ -707,6 +789,10 @@ function SpireGear.salvageCheck(item)
 	end
 	if SpireGear.isReissued(item) then
 		return false, "I made that one for you to replace a lost weapon. There's nothing in it worth breaking down."
+	end
+	if d.ordinary and d.rung ~= "uncommon" and d.rung ~= "rare" then
+		-- AR1: shop steel and the common rungs would turn gold into shards; sell those to a shop instead
+		return false, "There's nothing in common steel worth breaking down: sell it to a shop. I break down the rarer weapons, and the class weapons."
 	end
 	local out = SpireGearData.SALVAGE[s.quality]
 	return true, { shard = SpireGearData.tokens[d.floor][out.grade], count = out.count, quality = s.quality, tier = s.tier }
@@ -866,7 +952,7 @@ function SpireGear.retuneCheck(player)
 	if newTier <= ts.tier then
 		return false, string.format("%s is tier %d and %s tier %d: retuning would gain nothing.", source:getName(), ss.tier, target:getName(), ts.tier)
 	end
-	local need = SpireGear.levelFor(td.floor, newTier)
+	local need = SpireGear.needFor(td, newTier)
 	if player:getLevel() < need then
 		return false, string.format("Tier %d needs level %d to wear, and you are level %d.", newTier, need, player:getLevel())
 	end

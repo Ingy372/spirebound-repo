@@ -13,6 +13,16 @@ if os.getenv("SPIRE_LOADTEST") ~= "1" then
 	return
 end
 
+-- AR1: these readings are about the class weapons; Tibia's own pieces a test character carries are gear now too and
+-- are left out (the Armoury's own checks are in dev_review.lua)
+local function classState(it)
+	local s = SpireGear.state(it)
+	if s and s.ordinary then
+		return nil
+	end
+	return s
+end
+
 local function isBot(player)
 	local q = db.storeQuery("SELECT `email` FROM `accounts` WHERE `id` = " .. player:getAccountId())
 	local email = q and Result.getString(q, "email")
@@ -34,7 +44,7 @@ end
 local function weapons(player)
 	local list = {}
 	for _, it in ipairs(SpireGear.carried(player)) do
-		local s = SpireGear.state(it)
+		local s = classState(it)
 		if s and s.quality then
 			table.insert(list, string.format("%s:%s:t%d", s.id, s.quality, s.tier))
 		end
@@ -91,7 +101,7 @@ function q5.onSay(player, words, param)
 			for _, it in ipairs(t and t:getItems() or {}) do
 				if it:isContainer() then
 					for _, c in ipairs(it:getItems(true) or {}) do
-						local s = SpireGear.state(c)
+						local s = classState(c)
 						if s and s.quality then
 							table.insert(dropped, string.format("%s:%s", s.id, s.quality))
 							if bp then
@@ -138,7 +148,7 @@ function q5.onSay(player, words, param)
 		out("q5prep", player, { ok = item and 1 or 0 })
 	elseif cmd == "hand" then
 		local h = player:getSlotItem(CONST_SLOT_LEFT)
-		local s = h and SpireGear.state(h)
+		local s = h and classState(h)
 		out("q5hand", player, { gear = s and s.id or "none", quality = s and (s.quality or "none") or "none", tier = s and s.tier or -1,
 			fam = s and s.fam or -1, mine = s and s.bond == player:getGuid() and 1 or 0, name = h and h:getName() or "none",
 			attack = h and (h:getAttribute(ITEM_ATTRIBUTE_ATTACK) or 0) or 0, look = h and (h:getAttribute(ITEM_ATTRIBUTE_DESCRIPTION) or ""):sub(1, 90) or "none" })

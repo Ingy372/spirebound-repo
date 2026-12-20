@@ -214,6 +214,422 @@ REISSUE_FEE = 2000             # a lost main weapon replaced by its quest giver 
 RETUNE_FEE = 1500              # WA5: move tiers from one of your Floor n weapons to another (per floor), minus one tier
 
 
+# ---------------------------------------------------------------- the Armoury (AR1)
+# docs/superpowers/specs/2026-12-09-armoury-weapons-and-gear-for-every-taste-design.md (Jay approved approach B,
+# 2026-12-11: "lets go with B. 1. yes. they can be stronger 2. yes"). Every weapon and armour piece a player can wear
+# has a kind, a level to wield and a source, and takes quality and tiers (weapons familiarity too). The class weapons
+# above (WEAPONS: quest and rare named) keep their entries; this table adds Tibia's own items (Tibia's names, Q85) and
+# the pieces of our own that AR5 will draw (item None until then: listed, not in the game).
+# (item id, name, class, kind, hands, level to wield, rung, source)
+#   rung: starter (shop, levels 1-8), common (hunting grounds 8-18), uncommon (harder grounds 18-26),
+#         rare (elites, bosses, secrets 26-30)            source: shop, ground, elite, boss, secret
+# Thrown weapons and ammunition are used up (stackable): they are on the ladder with a kind, level and source but take
+# no tiers, quality or familiarity, like the used-up rings and amulets (Claude's call: a stack cannot carry one tier).
+ARMOURY_WEAPONS = [
+    # Vanguard swords (spec 4.5)
+    (3273, "sabre", VANGUARD, "sword", 1, 1, "starter", "shop"),
+    (3264, "sword", VANGUARD, "sword", 1, 4, "starter", "shop"),
+    (3300, "katana", VANGUARD, "sword", 1, 8, "common", "ground"),   # (spec 4.5's third sword: its name holds a banned place name)
+    (3285, "longsword", VANGUARD, "sword", 1, 11, "common", "shop"),
+    (3297, "serpent sword", VANGUARD, "sword", 1, 14, "common", "ground"),
+    (3307, "scimitar", VANGUARD, "sword", 1, 17, "common", "ground"),
+    (7774, "jagged sword", VANGUARD, "sword", 1, 20, "uncommon", "ground"),
+    (3271, "spike sword", VANGUARD, "sword", 1, 26, "rare", "elite"),
+    (3280, "fire sword", VANGUARD, "sword", 1, 28, "rare", "boss"),
+    (3301, "broadsword", VANGUARD, "sword", 2, 14, "common", "ground"),
+    (3265, "two handed sword", VANGUARD, "sword", 2, 22, "uncommon", "ground"),
+    # Vanguard axes
+    (3268, "hand axe", VANGUARD, "axe", 1, 1, "starter", "shop"),
+    (3274, "axe", VANGUARD, "axe", 1, 4, "starter", "shop"),
+    (3276, "hatchet", VANGUARD, "axe", 1, 8, "common", "ground"),
+    (3329, "daramian axe", VANGUARD, "axe", 1, 14, "common", "ground"),
+    (7773, "steel axe", VANGUARD, "axe", 1, 20, "uncommon", "ground"),
+    (3316, "orcish axe", VANGUARD, "axe", 1, 26, "rare", "elite"),
+    (3317, "barbarian axe", VANGUARD, "axe", 1, 28, "rare", "boss"),
+    (3266, "battle axe", VANGUARD, "axe", 2, 17, "common", "ground"),
+    # Vanguard clubs
+    (3270, "club", VANGUARD, "club", 1, 1, "starter", "shop"),
+    (3336, "studded club", VANGUARD, "club", 1, 4, "starter", "shop"),
+    (3337, "bone club", VANGUARD, "club", 1, 8, "common", "ground"),
+    (3286, "mace", VANGUARD, "club", 1, 11, "common", "shop"),
+    (3310, "iron hammer", VANGUARD, "club", 1, 17, "common", "ground"),
+    (3327, "daramian mace", VANGUARD, "club", 1, 20, "uncommon", "ground"),
+    (3282, "morning star", VANGUARD, "club", 1, 26, "rare", "elite"),
+    (3311, "clerical mace", VANGUARD, "club", 1, 28, "rare", "boss"),
+    (3305, "battle hammer", VANGUARD, "club", 2, 17, "common", "ground"),
+    (7425, "taurus mace", VANGUARD, "club", 2, 22, "uncommon", "ground"),
+    # Ranger bows and crossbows (two-handed, as in Tibia); two of each of our own for the upper rungs (AR5 draws them)
+    (3350, "bow", RANGER, "bow", 2, 1, "starter", "shop"),
+    (7438, "elvish bow", RANGER, "bow", 2, 13, "common", "ground"),
+    (None, "ashwood longbow", RANGER, "bow", 2, 20, "uncommon", "ground"),
+    (None, "hawkline recurve", RANGER, "bow", 2, 28, "rare", "elite"),
+    (3349, "crossbow", RANGER, "crossbow", 2, 1, "starter", "shop"),
+    (None, "ironbrace crossbow", RANGER, "crossbow", 2, 20, "uncommon", "ground"),
+    (None, "galewind arbalest", RANGER, "crossbow", 2, 28, "rare", "elite"),
+    # Ranger thrown weapons (used up: no tiers). The hunting spear is the Trailwarden Spear's own picture, so it is not
+    # on the ordinary ladder (QA17).
+    (3277, "spear", RANGER, "thrown", 1, 1, "starter", "shop"),
+    (3298, "throwing knife", RANGER, "thrown", 1, 8, "common", "ground"),
+    (3287, "throwing star", RANGER, "thrown", 1, 20, "uncommon", "ground"),
+    (7378, "royal spear", RANGER, "thrown", 1, 26, "rare", "elite"),
+    # Ranger ammunition (used up): the Ranger's second ladder (spec 4.4); sniper and elemental arrows from Floor 2
+    (3447, "arrow", RANGER, "arrow", 0, 1, "starter", "shop"),
+    (3448, "poison arrow", RANGER, "arrow", 0, 12, "common", "shop"),
+    (3449, "burst arrow", RANGER, "arrow", 0, 20, "uncommon", "ground"),
+    (3446, "bolt", RANGER, "bolt", 0, 1, "starter", "shop"),
+    (7363, "piercing bolt", RANGER, "bolt", 0, 20, "uncommon", "ground"),
+    # Arcanist wands: Tibia's ladder by level, each its own element (spec 4.4)
+    (3074, "wand of vortex", ARCANIST, "wand", 1, 1, "starter", "shop"),
+    (3075, "wand of dragonbreath", ARCANIST, "wand", 1, 13, "common", "ground"),
+    (3072, "wand of decay", ARCANIST, "wand", 1, 20, "uncommon", "ground"),
+    (8093, "wand of draconia", ARCANIST, "wand", 1, 24, "uncommon", "ground"),
+    (3073, "wand of cosmic energy", ARCANIST, "wand", 1, 28, "rare", "elite"),
+    # Mystic rods
+    (3066, "snakebite rod", MYSTIC, "rod", 1, 1, "starter", "shop"),
+    (3070, "moonlight rod", MYSTIC, "rod", 1, 13, "common", "ground"),
+    (3069, "necrotic rod", MYSTIC, "rod", 1, 20, "uncommon", "ground"),
+    (8083, "northwind rod", MYSTIC, "rod", 1, 24, "uncommon", "ground"),
+    (3065, "terra rod", MYSTIC, "rod", 1, 28, "rare", "elite"),
+]
+CONSUMABLE_KINDS = ("thrown", "arrow", "bolt")
+# Levels to wield of the class weapons above (every weapon has one, spec 4.1). The quest weapon is given at level 10
+# (Captain Dorrow); a rare named weapon is an upper rung (Claude's call). Floor 2's follow its band (35-60).
+CLASS_WEAPON_LEVEL = {(1, "main"): 10, (1, "drop"): 20, (2, "main"): 35, (2, "drop"): 45}
+# Elemental melee weapons (spec 4.4): this share of the fitted attack is dealt as the element, the rest physical.
+ELEMENTAL = {3297: ("earth", 0.3), 3280: ("fire", 0.3)}
+
+# The strength of a piece (Claude's call, spec 4.2): one number per piece on one scale.
+#  - Below the quest rung a melee weapon's strength is its attack, fitted to a line by level (Tibia's own order and
+#    roughly its numbers: level 1 = 12, level 17-18 = 19). It adds no power, as today's shop steel does not.
+#  - From the quest rung up every melee weapon carries the floor's attack (20; two-handed 25) and its rung is a power
+#    bonus, the same multiplier the quest weapon carries (1 + bonus + tier step ...), so it counts for spells too.
+#  - Bows, crossbows, wands and rods have no attack of their own on our scale: their rung is the power bonus. A wand's
+#    or rod's own shots are scaled to the starter wand's damage (8-18), so Tibia's stronger wands don't double up.
+LOW_ATTACK = (12, 19, 17)           # attack at level 1, at level 1 + span (and above), span in levels
+REF_ATTACK = {1: 20}                # one-handed attack from the quest rung up, per floor (MELEE_STATS[1][0])
+TWO_HANDED = 1.25                   # a two-handed weapon hits about a quarter harder (spec 4.4); per tier too
+LOW_POWER_PER_LEVEL = 0.005         # a bow, crossbow, wand or rod below the quest rung: +0.5% per level to wield
+FOUND_POWER = (0.17, 0.0075)        # a found rung above the quest weapon: power bonus at level 20, plus per level
+NAMED_POWER_LEVEL = 24              # a rare named weapon's power is the found rung of this level (and it keeps its perk)
+KIND_SHAPE = {"sword": (0.0, 0.75), "axe": (0.03, 0.45), "club": (0.015, 0.6)}   # (extra power, defence per attack)
+WAND_REF_DAMAGE = (8, 18)           # Floor 1's wand and rod reference: the starter wand's and rod's damage
+TIBIA_WAND_DAMAGE = {3074: (8, 18), 3075: (13, 25), 3072: (23, 37), 8093: (23, 37), 3073: (37, 53),
+                     3066: (8, 18), 3070: (13, 25), 3069: (23, 37), 8083: (23, 37), 3065: (37, 53)}
+THROWN_ATTACK = {3277: 25, 3298: 26, 3287: 28, 7378: 29}   # used up: below the Trailwarden Spear (25 + tiers, with power)
+AMMO_ATTACK = {3447: 25, 3448: 25, 3449: 27, 3446: 30, 7363: 32}
+
+# Armour (spec 4.6): (item id, name, kind, weight, level, rung, source[, armour or defence of our own]). Weight: plate
+# (Vanguard), scale (Ranger: scale and leather), cloth (Arcanist and Mystic), any. Tibia's armour values are kept
+# except where the ladder would go down (the last field); pieces that are a class quest armour's picture keep theirs.
+ARMOURY_ARMOUR = [
+    # helmets
+    (3355, "leather helmet", "helmet", "any", 1, "starter", "shop"),
+    (3352, "chain helmet", "helmet", "plate", 4, "starter", "shop"),
+    (3354, "brass helmet", "helmet", "plate", 8, "common", "ground"),
+    (3375, "soldier helmet", "helmet", "plate", 12, "common", "ground"),
+    (3353, "iron helmet", "helmet", "plate", 14, "common", "ground"),
+    (3351, "steel helmet", "helmet", "plate", 18, "uncommon", "ground"),
+    (3384, "dark helmet", "helmet", "plate", 22, "uncommon", "ground", 7),
+    (3369, "warrior helmet", "helmet", "plate", 28, "rare", "elite"),
+    (3376, "studded helmet", "helmet", "scale", 6, "starter", "shop"),
+    (3367, "viking helmet", "helmet", "scale", 14, "common", "ground"),
+    (None, "ranger's hood", "helmet", "scale", 26, "rare", "elite"),
+    (3573, "magician hat", "helmet", "cloth", 8, "common", "ground"),
+    (3574, "mystic turban", "helmet", "cloth", 14, "common", "ground", 2),
+    (None, "starweave hat", "helmet", "cloth", 26, "rare", "elite"),
+    # body
+    (3358, "chain armor", "body", "plate", 4, "starter", "shop"),
+    (3359, "brass armor", "body", "plate", 8, "starter", "shop"),
+    (3357, "plate armor", "body", "plate", 18, "uncommon", "ground"),
+    (3383, "dark armor", "body", "plate", 22, "uncommon", "ground", 11),
+    (3380, "noble armor", "body", "plate", 28, "rare", "elite", 12),
+    (3378, "studded armor", "body", "scale", 6, "starter", "shop"),
+    (3377, "scale armor", "body", "scale", 14, "common", "ground"),
+    (None, "ranger's cloak", "body", "scale", 26, "rare", "elite"),
+    (3361, "leather armor", "body", "cloth", 1, "starter", "shop"),
+    (3565, "cape", "body", "cloth", 6, "starter", "shop", 5),
+    (7991, "magician's robe", "body", "cloth", 12, "common", "ground"),
+    (8042, "spirit cloak", "body", "cloth", 24, "rare", "elite"),
+    # legs
+    (3559, "leather legs", "legs", "any", 1, "starter", "shop"),
+    (3558, "chain legs", "legs", "plate", 4, "starter", "shop"),
+    (3372, "brass legs", "legs", "plate", 10, "common", "shop"),
+    (3557, "plate legs", "legs", "plate", 18, "uncommon", "ground"),
+    (3362, "studded legs", "legs", "scale", 6, "starter", "shop"),
+    (3401, "elven legs", "legs", "scale", 26, "rare", "elite", 8),
+    (None, "silkweave skirt", "legs", "cloth", 18, "uncommon", "ground"),
+    # boots
+    (3552, "leather boots", "boots", "any", 1, "starter", "shop"),
+    (7457, "fur boots", "boots", "any", 10, "common", "ground"),
+    # off hand: shields (defence) and spellbooks
+    (3412, "wooden shield", "shield", "plate", 1, "starter", "shop"),
+    (3426, "studded shield", "shield", "plate", 4, "starter", "shop"),
+    (3411, "brass shield", "shield", "plate", 8, "common", "shop"),
+    (3410, "plate shield", "shield", "plate", 12, "common", "ground"),
+    (3431, "viking shield", "shield", "plate", 14, "common", "ground"),
+    (3413, "battle shield", "shield", "plate", 18, "uncommon", "ground"),
+    (3425, "dwarven shield", "shield", "plate", 22, "uncommon", "ground"),
+    (6131, "tortoise shield", "shield", "plate", 28, "rare", "elite", 28),
+    (3059, "spellbook", "spellbook", "cloth", 1, "starter", "shop"),
+    (None, "ember-bound grimoire", "spellbook", "cloth", 26, "rare", "elite"),
+]
+TIBIA_ARMOUR = {3355: 1, 3352: 2, 3354: 3, 3375: 5, 3353: 5, 3351: 6, 3384: 6, 3369: 8, 3376: 2, 3367: 4, 3573: 1, 3574: 1,
+                3358: 6, 3359: 8, 3357: 10, 3383: 10, 3380: 11, 3378: 5, 3377: 9, 3361: 4, 3565: 1, 7991: 6, 8042: 8,
+                3559: 1, 3558: 3, 3372: 5, 3557: 7, 3362: 2, 3401: 4, 3552: 1, 7457: 2,
+                3412: 14, 3426: 15, 3411: 16, 3410: 17, 3431: 22, 3413: 23, 3425: 26, 6131: 26, 3059: 14}
+DEFENCE_KINDS = ("shield", "spellbook")
+WEIGHT_CLASSES = {"plate": (VANGUARD,), "scale": (RANGER,), "cloth": (ARCANIST, MYSTIC), "any": (VANGUARD, RANGER, ARCANIST, MYSTIC)}
+SHIELD_TIER_DEFENCE = 1             # a tier on a shield or spellbook adds defence, as a tier on armour adds armour
+# The class quest armour's place on its ladder (spec 4.6): (kind, weight) and the level it is earned at
+CLASS_ARMOUR_SLOT = {"f1_vanguard_armour": ("body", "plate", 19), "f1_ranger_armour": ("legs", "scale", 19),
+                     "f1_arcanist_armour": ("body", "cloth", 19), "f1_mystic_armour": ("body", "cloth", 19)}
+# The checks (spec 4.2, 6): the quest weapon at tier 5 clears its floor's boss with the raid the boss is tuned for;
+# every found rung above it is 5-15% stronger at the same tier and quality; no kind ahead by more than a few percent.
+BOSS_CHECK = {1: dict(boss="Axe-Lord of the Stair", raid=9, level=30, fam=5, minutes=5)}
+FOUND_WINDOW = (1.05, 1.15)
+KIND_SPREAD = 0.04                  # "a few percent"
+ARMOURY_CHECK_FAM = 0               # the 5-15% window is measured with familiarity alike on both (none)
+
+
+def low_attack(level):
+    a0, a1, span = LOW_ATTACK
+    return min(a1, round(a0 + (a1 - a0) * (level - 1) / span))
+
+
+def found_power(level):
+    return round(FOUND_POWER[0] + FOUND_POWER[1] * (level - 20), 4)
+
+
+def _piece(row):
+    iid, name, voc, kind, hands, level, rung, source = row
+    return dict(item=iid, name=name, vocation=voc, kind=kind, hands=hands, level=level, rung=rung, source=source, floor=1,
+                consumable=kind in CONSUMABLE_KINDS)
+
+
+def armoury_weapon(row):
+    """One ordinary weapon's numbers: power bonus, attack and defence (melee), element, own-shot scale (wands, rods),
+    and whether it takes tiers."""
+    p = _piece(row)
+    iid, kind, level, rung, hands = p["item"], p["kind"], p["level"], p["rung"], p["hands"]
+    above = rung in ("uncommon", "rare")
+    if kind in CONSUMABLE_KINDS:
+        p.update(pbase=0.0, attack=(THROWN_ATTACK if kind == "thrown" else AMMO_ATTACK).get(iid))
+        return p
+    if kind in MELEE_FAMILIES:
+        extra, def_share = KIND_SHAPE[kind]
+        one = REF_ATTACK[1] if above else low_attack(level)
+        atk = round(one * (TWO_HANDED if hands == 2 else 1))
+        p["pbase"] = round((found_power(level) if above else 0.0) + extra, 4)
+        p["defense"] = round(one * def_share)
+        el = ELEMENTAL.get(iid)
+        if el:
+            p["element"] = (el[0], round(atk * el[1]))
+            atk -= p["element"][1]
+        p["attack"] = atk
+        p["tierAttack"] = TWO_HANDED if hands == 2 else 1
+    else:
+        p["pbase"] = found_power(level) if above else round(LOW_POWER_PER_LEVEL * (level - 1), 4)
+        if kind in ("wand", "rod") and iid in TIBIA_WAND_DAMAGE:
+            lo, hi = TIBIA_WAND_DAMAGE[iid]
+            ref = sum(WAND_REF_DAMAGE)
+            if lo + hi != ref:
+                p["scale"] = round(ref / (lo + hi), 4)
+    return p
+
+
+def armoury_weapons():
+    return [armoury_weapon(r) for r in ARMOURY_WEAPONS]
+
+
+def armoury_armour():
+    out = []
+    for row in ARMOURY_ARMOUR:
+        iid, name, kind, weight, level, rung, source = row[:7]
+        own = row[7] if len(row) > 7 else None
+        base = TIBIA_ARMOUR.get(iid)
+        out.append(dict(item=iid, name=name, kind=kind, weight=weight, classes=WEIGHT_CLASSES[weight], level=level, rung=rung,
+                        source=source, floor=1, stat="defense" if kind in DEFENCE_KINDS else "armor",
+                        value=own if own is not None else base, tibia=base, refit=own is not None and own != base))
+    return out
+
+
+def class_weapon_level(floor, source):
+    return CLASS_WEAPON_LEVEL[(floor, source)]
+
+
+def named_power(floor):
+    """A rare named weapon's power bonus: the found rung of NAMED_POWER_LEVEL (Floor 1); Floor 2 keeps the floor base
+    until its own ladder is made (AR4)."""
+    return found_power(NAMED_POWER_LEVEL) if floor == 1 else floor_numbers(floor)[0]
+
+
+def class_pieces():
+    """The class weapons (quest and rare named) as Armoury pieces, for the checks."""
+    out = []
+    for wid, name, fl, voc, fam, src, base, _awake in WEAPONS:
+        if fl != 1:
+            continue
+        p = dict(item=base, name=name, vocation=voc, kind=fam if fam != "spear" else "thrown", hands=1 if fam in MELEE_FAMILIES + ("wand", "rod", "spear") else 2,
+                 level=class_weapon_level(fl, src), rung="quest" if src == "main" else "named", source=src, floor=fl, id=wid,
+                 pbase=floor_numbers(fl)[0] if src == "main" else named_power(fl), consumable=False)
+        if fam in MELEE_FAMILIES:
+            p.update(attack=MELEE_STATS[fl][0], tierAttack=1)
+        elif fam == "spear":
+            p.update(attack=SPEAR_STATS[fl][0], tierAttack=1)
+        out.append(p)
+    return out
+
+
+def piece_strength(p, tier, quality, fam=0):
+    """Damage of a piece against a plain level-1 weapon (1.0): its power, times attack / 20 for melee weapons."""
+    step = floor_numbers(p["floor"])[1]
+    power = (1 + p["pbase"] + tier * step) * (1 + FAM_BONUS * fam) * QUALITY[quality]
+    if p["kind"] in MELEE_FAMILIES and p.get("attack"):
+        atk = p["attack"] + (p.get("element") or (None, 0))[1]
+        power *= melee_attack(atk, tier * p.get("tierAttack", 1), quality) / REF_ATTACK[p["floor"]]
+    return power
+
+
+def boss_seconds(floor):
+    """How long the boss's tuned raid takes with every member's quest weapon at tier 5, Average, familiarity as set
+    (the hunting model's damage a second at that level, tools/balance.py dps)."""
+    import re
+    c = BOSS_CHECK[floor]
+    b = _model()
+    text = (ROOT / "tools/gen_monsters.py").read_text(encoding="utf-8")
+    m = re.search(r'"%s": dict\(.*?hp=(\d+)' % re.escape(c["boss"]), text, re.S)
+    hp = int(m.group(1))
+    power = weapon_power(floor, MAX_TIER, c["fam"], False)
+    return hp / (c["raid"] * b.dps(c["level"]) * power), hp, power
+
+
+def armoury_problems(over=None):
+    """AR1 checks; `over` replaces module numbers for this check only (balance.py's selftest breaks one on purpose)."""
+    g = sys.modules[__name__]
+    missing = object()
+    saved = {k: getattr(g, k, missing) for k in (over or {})}
+    try:
+        for k, v in (over or {}).items():
+            setattr(g, k, v)
+        return _armoury_problems()
+    finally:
+        for k, v in saved.items():
+            if v is missing:
+                delattr(g, k)
+            else:
+                setattr(g, k, v)
+
+
+def _armoury_problems():
+    out = []
+    weapons = armoury_weapons()
+    pieces = [w for w in weapons if not w["consumable"]] + class_pieces()
+    for w in weapons + armoury_armour():
+        for k in ("kind", "level", "source", "rung"):
+            if w.get(k) in (None, ""):
+                out.append(f"armoury: {w['name']} has no {k}")
+        if w["source"] not in ("shop", "ground", "elite", "boss", "secret"):
+            out.append(f"armoury: {w['name']} has an unknown source {w['source']}")
+        if w["rung"] == "starter" and w["level"] > 8 or w["rung"] in ("uncommon", "rare") and w["level"] < 18:
+            out.append(f"armoury: {w['name']} at level {w['level']} does not fit its rung ({w['rung']})")
+    ids = [w["item"] for w in weapons + armoury_armour() if w["item"]]
+    if len(ids) != len(set(ids)):
+        out.append("armoury: an item is on the ladder twice")
+    # 1. the quest weapon at tier 5 clears the boss
+    for fl, c in BOSS_CHECK.items():
+        secs, hp, power = boss_seconds(fl)
+        if secs > c["minutes"] * 60:
+            out.append(f"armoury: a raid of {c['raid']} at level {c['level']} with tier 5 quest weapons needs {secs:.0f} s for "
+                       f"{c['boss']} ({hp} health), over {c['minutes']} minutes")
+    # 2. found rungs above the quest weapon: 5-15% stronger at the same tier and quality (two-handed: against 1.25x)
+    quests = {(p["vocation"], p["kind"]): p for p in pieces if p["rung"] == "quest"}
+    lo, hi = FOUND_WINDOW
+    for p in pieces:
+        if p["rung"] not in ("uncommon", "rare", "named"):
+            continue
+        q = quests.get((p["vocation"], p["kind"])) or quests.get((p["vocation"], "sword"))
+        two = p["kind"] in MELEE_FAMILIES and p["hands"] == 2
+        for tier in range(MAX_TIER + 1):
+            for qual in QUALITIES:
+                hand = 1
+                if two:   # a two-handed weapon's extra quarter is its hands, not its rung: measured apart (below)
+                    hand = melee_attack(p["attack"], tier * p["tierAttack"], qual) / melee_attack(q["attack"], tier, qual)
+                    if not TWO_HANDED - 0.06 <= hand <= TWO_HANDED + 0.06:
+                        out.append(f"armoury: {p['name']} hits {hand:.2f}x a one-handed weapon at tier {tier}, {qual} (want about {TWO_HANDED})")
+                r = piece_strength(p, tier, qual, ARMOURY_CHECK_FAM) / piece_strength(q, tier, qual, ARMOURY_CHECK_FAM) / hand
+                if not lo - 1e-9 <= r <= hi + 1e-9:
+                    out.append(f"armoury: {p['name']} is {r:.3f}x {q['name']} at tier {tier}, {qual} (want {lo}-{hi})")
+                    break
+            else:
+                continue
+            break
+    # 3. no kind ahead by more than a few percent at the same class, level, hands, tier and quality
+    groups = {}
+    for p in pieces:
+        if p["rung"] in ("quest", "named"):
+            continue
+        groups.setdefault((p["vocation"], p["level"], p["hands"]), []).append(p)
+    for (voc, level, hands), ps in groups.items():
+        if len({p["kind"] for p in ps}) < 2:
+            continue
+        for tier in range(MAX_TIER + 1):
+            vals = {p["name"]: piece_strength(p, tier, "average") for p in ps}
+            top, low = max(vals.values()), min(vals.values())
+            if top / low > 1 + KIND_SPREAD + 1e-9:
+                out.append(f"armoury: at level {level} tier {tier} one kind is {top / low - 1:.1%} ahead of another ({vals})")
+                break
+    # 4. each ladder rises: within a class, kind and hands, nothing at a higher level is weaker than a lower one
+    ladders = {}
+    for p in pieces:
+        if p["rung"] == "quest":
+            continue      # the quest weapon is the free backbone at level 10, stronger than the shop steel just above it
+        ladders.setdefault((p["vocation"], p["kind"], p["hands"]), []).append(p)
+    for key, ps in ladders.items():
+        best = None
+        for level in sorted({p["level"] for p in ps}):
+            here = [piece_strength(p, 0, "average") for p in ps if p["level"] == level]
+            if best is not None and min(here) < best[0] - 1e-9:
+                out.append(f"armoury: the {key[1]} ladder goes down at level {level} ({min(here):.3f} after {best[0]:.3f} at level {best[1]})")
+            if best is None or max(here) > best[0]:
+                best = (max(here), level)
+    arm = armoury_armour() + [dict(name=a[1], kind=CLASS_ARMOUR_SLOT[a[0]][0], weight=CLASS_ARMOUR_SLOT[a[0]][1], level=CLASS_ARMOUR_SLOT[a[0]][2],
+                                   value=TIBIA_ARMOUR[a[5]] + a[6], item=a[5]) for a in ARMOUR if a[0] in CLASS_ARMOUR_SLOT]
+    for kind in {a["kind"] for a in arm}:
+        for weight in {a["weight"] for a in arm}:
+            ladder = sorted([a for a in arm if a["kind"] == kind and a["weight"] in (weight, "any") and a.get("value") is not None],
+                            key=lambda a: a["level"])
+            for a, b in zip(ladder, ladder[1:]):
+                if b["value"] < a["value"]:
+                    out.append(f"armoury: {weight} {kind} goes down: {b['name']} ({b['value']}, level {b['level']}) after {a['name']} ({a['value']}, level {a['level']})")
+    for a in armoury_armour():
+        if a["refit"] and any(a["item"] == r[5] for r in ARMOUR):
+            out.append(f"armoury: {a['name']} is a class armour's picture; its armour must stay Tibia's")
+    return out
+
+
+def armoury_items():
+    """What tools/build_server.py writes into items.xml for the ordinary pieces: attack, defence, element, armour, level."""
+    out = {}
+    for w in armoury_weapons():
+        if not w["item"]:
+            continue
+        e = dict(level=w["level"])
+        if w.get("attack") is not None and (w["kind"] in MELEE_FAMILIES or w["consumable"]):
+            e["attack"] = w["attack"]
+        if w.get("defense") is not None:
+            e["defense"] = w["defense"]
+        if w.get("element"):
+            e["element"] = list(w["element"])
+        out[str(w["item"])] = e
+    for a in armoury_armour():
+        if a["item"]:
+            e = dict(level=a["level"])
+            if a["refit"]:
+                e[a["stat"]] = a["value"]
+            out[str(a["item"])] = e
+    return out
+
+
 def shard_monsters():
     """{monster: [grades]} on Floor 1: rough everywhere, cut where a monster only lives on grounds from level 12 up,
     flawless on elites and the apex (spec 4.4)."""
@@ -567,8 +983,42 @@ def main():
             p += f", attack = {SPEAR_STATS[fl][0]}, defense = {SPEAR_STATS[fl][1]}"
         if base_scale(base):
             p += f", scale = {base_scale(base)}"
+        if src == "drop":   # AR1: a rare named weapon is an upper rung (Jay, 2026-12-11: "they can be stronger")
+            p += f", pbase = {named_power(fl)}"
+        p += f", level = {class_weapon_level(fl, src)}"
         L.append(f'\t{{ id = "{wid}", name = {lua_str(name)}, floor = {fl}, vocation = {voc}, family = "{fam}", source = "{src}", base = {base}, awakenedName = {lua_str(awake)}{p} }},')
     L.append("}")
+    # AR1 the Armoury: Tibia's own weapons and armour, found by their item id (no attribute needed until one is tiered)
+    L.append("SpireGearData.armoury = {")
+    for w in armoury_weapons():
+        if not w["item"] or w["consumable"]:
+            continue
+        p = f', pbase = {w["pbase"]}, hands = {w["hands"]}'
+        if w.get("attack") is not None:
+            p += f', attack = {w["attack"]}, defense = {w["defense"]}, tierAttack = {w["tierAttack"]}'
+        if w.get("element"):
+            p += f', element = "{w["element"][0]}", elementAttack = {w["element"][1]}'
+        if w.get("scale"):
+            p += f', scale = {w["scale"]}'
+        L.append(f'\t[{w["item"]}] = {{ kind = "weapon", name = {lua_str(w["name"])}, family = "{w["kind"]}", vocation = {w["vocation"]}, floor = {w["floor"]}, '
+                 f'level = {w["level"]}, rung = "{w["rung"]}", source = "{w["source"]}"{p} }},')
+    for a in armoury_armour():
+        if not a["item"]:
+            continue
+        L.append(f'\t[{a["item"]}] = {{ kind = "armour", name = {lua_str(a["name"])}, family = "{a["kind"]}", weight = "{a["weight"]}", '
+                 f'classes = {{ {", ".join(str(c) for c in a["classes"])} }}, floor = {a["floor"]}, level = {a["level"]}, rung = "{a["rung"]}", '
+                 f'source = "{a["source"]}", stat = "{a["stat"]}" }},')
+    L.append("}")
+    # the whole ladder, used-up pieces and our own unfinished ones too (descriptions, the wiki, "Next upgrade")
+    L.append("SpireGearData.ladder = {")
+    for w in armoury_weapons():
+        L.append(f'\t{{ item = {w["item"] or "nil"}, name = {lua_str(w["name"])}, kind = "{w["kind"]}", vocation = {w["vocation"]}, hands = {w["hands"]}, '
+                 f'level = {w["level"]}, rung = "{w["rung"]}", source = "{w["source"]}", floor = {w["floor"]}{", usedUp = true" if w["consumable"] else ""} }},')
+    for a in armoury_armour():
+        L.append(f'\t{{ item = {a["item"] or "nil"}, name = {lua_str(a["name"])}, kind = "{a["kind"]}", weight = "{a["weight"]}", '
+                 f'level = {a["level"]}, rung = "{a["rung"]}", source = "{a["source"]}", floor = {a["floor"]} }},')
+    L.append("}")
+    L.append(f"SpireGearData.SHIELD_TIER_DEFENCE = {SHIELD_TIER_DEFENCE}")
     L.append("SpireGearData.armour = {")
     for aid, name, fl, voc, src, base, bonus in ARMOUR:
         L.append(f'\t{{ id = "{aid}", name = {lua_str(name)}, floor = {fl}, vocation = {voc}, source = "{src}", base = {base}, bonus = {bonus} }},')
@@ -702,6 +1152,11 @@ def main():
         for i in ids:
             renames[str(i)] = dict(name=name, plural=plural, description=desc)
     (ROOT / "data/item_renames.json").write_text(json.dumps(renames, indent=1) + "\n", encoding="utf-8")
+    (ROOT / "data/armoury_items.json").write_bytes((json.dumps(armoury_items(), indent=1, sort_keys=True) + "\n").encode("utf-8"))
+    for prob in armoury_problems():
+        print("ARMOURY PROBLEM: " + prob)
+    print(f"the Armoury: {len(ARMOURY_WEAPONS)} weapons and {len(ARMOURY_ARMOUR)} armour pieces on Floor 1's ladders "
+          f"(data/armoury_items.json); the Axe-Lord falls in {boss_seconds(1)[0]:.0f} s to a raid with tier 5 quest weapons")
     print(f"wrote {out.name}: {len(WEAPONS)} weapons, {len(ARMOUR)} armour, {len(SHOP)} shop sets; data/item_renames.json")
     print("shard chances per kill: " + ", ".join(f"{g} {v:.2%}" for g, v in ch.items()))
     h = quality_hours()

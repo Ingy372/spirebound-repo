@@ -136,8 +136,27 @@ def patch_core(build: Path) -> None:
     text, n3 = re.subn(r'(<item id="3290"[^>]*>)(.*?)(</item>)', lambda m: m.group(1) + re.sub(r'\s*<attribute key="(weaponType|attack|defense|script)"[^>]*?/>', "", re.sub(r'\s*<attribute key="script"[^>]*>.*?</attribute>', "", m.group(2), flags=re.S)) + m.group(3), text, count=1, flags=re.S)
     if n3 != 1:
         raise SystemExit("the silver dagger (3290) is missing from items.xml")
-    # Spirebound's own item names (tools/gen_gear.py -> data/item_renames.json): Hearth Shards and other tokens
+    # AR1 the Armoury (tools/gen_gear.py -> data/armoury_items.json): Tibia's own weapons and armour fitted to one
+    # ladder: attack, defence and element of melee weapons, attack of thrown weapons and ammunition, the level to wield
+    # where Tibia has one (our own level check, lib/spirebound/gear_level.lua, covers the rest), and the few armour
+    # values the ladder needs changed.
     import json
+    for item_id, e in json.loads((ROOT / "data" / "armoury_items.json").read_text(encoding="utf-8")).items():
+        m = re.search(r'<item id="%s"[^>]*>.*?</item>' % item_id, text, flags=re.S)
+        if not m:
+            raise SystemExit(f"armoury item {item_id} is missing from items.xml")
+        body = m.group(0)
+        for key in ("attack", "defense", "armor", "level"):
+            if key in e:
+                body, n = re.subn(r'(<attribute key="%s" value=")\d+(")' % key, r"\g<1>%d\g<2>" % e[key], body, count=1)
+                if n != 1 and key != "level":
+                    raise SystemExit(f"armoury item {item_id} has no {key} in items.xml")
+        if "element" in e:
+            body, n = re.subn(r'(<attribute key="element%s" value=")\d+(")' % e["element"][0], r"\g<1>%d\g<2>" % e["element"][1], body, count=1)
+            if n != 1:
+                raise SystemExit(f"armoury item {item_id} has no {e['element'][0]} element in items.xml")
+        text = text[:m.start()] + body + text[m.end():]
+    # Spirebound's own item names (tools/gen_gear.py -> data/item_renames.json): Hearth Shards and other tokens
     renames = json.loads((ROOT / "data" / "item_renames.json").read_text(encoding="utf-8"))
     # other generators keep their own file (data/item_renames_<name>.json, e.g. tools/gen_adventure.py), so two
     # sessions never edit the same one; an id named twice is a mistake

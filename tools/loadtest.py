@@ -595,6 +595,16 @@ REVIEW_CASES = [
          logins=[[(14, "say", "/rv privprep key"), (1, "say", "!private"), (2, "say", "/rv where"), (1, "say", "/rv floorsreset")]], stay=3,
          check=lambda lines: (_rv(lines, "where")[0]["z"] == 4,
                               "key %(key)s" % _rv(lines, "privprep")[0] + ", now on level %(z)s" % _rv(lines, "where")[0])),
+    # AR1 the Armoury: an ordinary Tibia sword bought from Weaponsmith Garrick is tiered by him, through the real NPC
+    dict(name="AR1 a sword bought from Garrick is tiered by Garrick", voc=4, level=30, stay=2,
+         logins=[[(3, "say", "/rv argoto"), (1, "say", "hi"), (1, "npc", "trade"), (1, "buy", "3264 1"),
+                  (2, "say", "/rv arwield"), (1, "say", "/rv arstate"), (1, "npc", "upgrade"), (2, "npc", "yes"), (2, "say", "/rv arstate")]],
+         check=lambda lines: (lambda w, a, b: (w["bought"] == 1 and a["item"] == 3264 and a["tier"] == 0 and b["item"] == 3264
+                                               and b["tier"] == 1 and b["gear"] == "ar_3264" and b["attack"] == a["attack"] + 1
+                                               and b["power"] > a["power"] and a["shards"] - b["shards"] == 3 and a["gold"] - b["gold"] == 500,
+             "bought %s; in hand %s tier %s attack %s power %s -> %s tier %s attack %s power %s; shards %s -> %s, gold %s -> %s" % (
+                 w["bought"], a["name"], a["tier"], a["attack"], a["power"], b["name"], b["tier"], b["attack"], b["power"],
+                 a["shards"], b["shards"], a["gold"], b["gold"])))(_rv(lines, "arwield")[0], _rv(lines, "arstate")[0], _rv(lines, "arstate")[-1])),
     dict(name="TC1 buy an Amber Waycrystal from the Runewright", voc=4, level=30,
          logins=[[(3, "say", "/rv goto Runewright Mael"), (1, "say", "hi"), (1, "npc", "trade"), (1, "buy", "3251 1"),
                   (1, "say", "/rv crystalcount")]], stay=3,

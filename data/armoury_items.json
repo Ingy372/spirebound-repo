@@ -1,0 +1,357 @@
+{
+ "3059": {
+  "level": 1
+ },
+ "3065": {
+  "level": 28
+ },
+ "3066": {
+  "level": 1
+ },
+ "3069": {
+  "level": 20
+ },
+ "3070": {
+  "level": 13
+ },
+ "3072": {
+  "level": 20
+ },
+ "3073": {
+  "level": 28
+ },
+ "3074": {
+  "level": 1
+ },
+ "3075": {
+  "level": 13
+ },
+ "3264": {
+  "attack": 13,
+  "defense": 10,
+  "level": 4
+ },
+ "3265": {
+  "attack": 25,
+  "defense": 15,
+  "level": 22
+ },
+ "3266": {
+  "attack": 24,
+  "defense": 9,
+  "level": 17
+ },
+ "3268": {
+  "attack": 12,
+  "defense": 5,
+  "level": 1
+ },
+ "3270": {
+  "attack": 12,
+  "defense": 7,
+  "level": 1
+ },
+ "3271": {
+  "attack": 20,
+  "defense": 15,
+  "level": 26
+ },
+ "3273": {
+  "attack": 12,
+  "defense": 9,
+  "level": 1
+ },
+ "3274": {
+  "attack": 13,
+  "defense": 6,
+  "level": 4
+ },
+ "3276": {
+  "attack": 15,
+  "defense": 7,
+  "level": 8
+ },
+ "3277": {
+  "attack": 25,
+  "level": 1
+ },
+ "3280": {
+  "attack": 14,
+  "defense": 15,
+  "element": [
+   "fire",
+   6
+  ],
+  "level": 28
+ },
+ "3282": {
+  "attack": 20,
+  "defense": 12,
+  "level": 26
+ },
+ "3285": {
+  "attack": 16,
+  "defense": 12,
+  "level": 11
+ },
+ "3286": {
+  "attack": 16,
+  "defense": 10,
+  "level": 11
+ },
+ "3287": {
+  "attack": 28,
+  "level": 20
+ },
+ "3297": {
+  "attack": 12,
+  "defense": 13,
+  "element": [
+   "earth",
+   5
+  ],
+  "level": 14
+ },
+ "3298": {
+  "attack": 26,
+  "level": 8
+ },
+ "3300": {
+  "attack": 15,
+  "defense": 11,
+  "level": 8
+ },
+ "3301": {
+  "attack": 21,
+  "defense": 13,
+  "level": 14
+ },
+ "3305": {
+  "attack": 24,
+  "defense": 11,
+  "level": 17
+ },
+ "3307": {
+  "attack": 19,
+  "defense": 14,
+  "level": 17
+ },
+ "3310": {
+  "attack": 19,
+  "defense": 11,
+  "level": 17
+ },
+ "3311": {
+  "attack": 20,
+  "defense": 12,
+  "level": 28
+ },
+ "3316": {
+  "attack": 20,
+  "defense": 9,
+  "level": 26
+ },
+ "3317": {
+  "attack": 20,
+  "defense": 9,
+  "level": 28
+ },
+ "3327": {
+  "attack": 20,
+  "defense": 12,
+  "level": 20
+ },
+ "3329": {
+  "attack": 17,
+  "defense": 8,
+  "level": 14
+ },
+ "3336": {
+  "attack": 13,
+  "defense": 8,
+  "level": 4
+ },
+ "3337": {
+  "attack": 15,
+  "defense": 9,
+  "level": 8
+ },
+ "3349": {
+  "level": 1
+ },
+ "3350": {
+  "level": 1
+ },
+ "3351": {
+  "level": 18
+ },
+ "3352": {
+  "level": 4
+ },
+ "3353": {
+  "level": 14
+ },
+ "3354": {
+  "level": 8
+ },
+ "3355": {
+  "level": 1
+ },
+ "3357": {
+  "level": 18
+ },
+ "3358": {
+  "level": 4
+ },
+ "3359": {
+  "level": 8
+ },
+ "3361": {
+  "level": 1
+ },
+ "3362": {
+  "level": 6
+ },
+ "3367": {
+  "level": 14
+ },
+ "3369": {
+  "level": 28
+ },
+ "3372": {
+  "level": 10
+ },
+ "3375": {
+  "level": 12
+ },
+ "3376": {
+  "level": 6
+ },
+ "3377": {
+  "level": 14
+ },
+ "3378": {
+  "level": 6
+ },
+ "3380": {
+  "armor": 12,
+  "level": 28
+ },
+ "3383": {
+  "armor": 11,
+  "level": 22
+ },
+ "3384": {
+  "armor": 7,
+  "level": 22
+ },
+ "3401": {
+  "armor": 8,
+  "level": 26
+ },
+ "3410": {
+  "level": 12
+ },
+ "3411": {
+  "level": 8
+ },
+ "3412": {
+  "level": 1
+ },
+ "3413": {
+  "level": 18
+ },
+ "3425": {
+  "level": 22
+ },
+ "3426": {
+  "level": 4
+ },
+ "3431": {
+  "level": 14
+ },
+ "3446": {
+  "attack": 30,
+  "level": 1
+ },
+ "3447": {
+  "attack": 25,
+  "level": 1
+ },
+ "3448": {
+  "attack": 25,
+  "level": 12
+ },
+ "3449": {
+  "attack": 27,
+  "level": 20
+ },
+ "3552": {
+  "level": 1
+ },
+ "3557": {
+  "level": 18
+ },
+ "3558": {
+  "level": 4
+ },
+ "3559": {
+  "level": 1
+ },
+ "3565": {
+  "armor": 5,
+  "level": 6
+ },
+ "3573": {
+  "level": 8
+ },
+ "3574": {
+  "armor": 2,
+  "level": 14
+ },
+ "6131": {
+  "defense": 28,
+  "level": 28
+ },
+ "7363": {
+  "attack": 32,
+  "level": 20
+ },
+ "7378": {
+  "attack": 29,
+  "level": 26
+ },
+ "7425": {
+  "attack": 25,
+  "defense": 12,
+  "level": 22
+ },
+ "7438": {
+  "level": 13
+ },
+ "7457": {
+  "level": 10
+ },
+ "7773": {
+  "attack": 20,
+  "defense": 9,
+  "level": 20
+ },
+ "7774": {
+  "attack": 20,
+  "defense": 15,
+  "level": 20
+ },
+ "7991": {
+  "level": 12
+ },
+ "8042": {
+  "level": 24
+ },
+ "8083": {
+  "level": 24
+ },
+ "8093": {
+  "level": 24
+ }
+}

@@ -180,14 +180,38 @@ local pending = {} -- player id -> function to run on "yes"
 SpireCleanup.add(function(pid) pending[pid] = nil end)
 SpireGear.WEAPONSMITH = "Weaponsmith Garrick"
 
-local function armourPiece(player)
-	for _, slot in ipairs({ CONST_SLOT_ARMOR, CONST_SLOT_LEGS, CONST_SLOT_HEAD, CONST_SLOT_FEET }) do
+-- AR1: every worn piece takes tiers now; "upgrade helmet", "upgrade legs", "upgrade boots" or "upgrade shield" picks
+-- that one, "upgrade armour" the body armour first (then legs, helmet, boots, as before)
+SpireGear.ARMOUR_WORDS = { { "helmet", { CONST_SLOT_HEAD } }, { "hat", { CONST_SLOT_HEAD } }, { "legs", { CONST_SLOT_LEGS } },
+	{ "boots", { CONST_SLOT_FEET } }, { "shield", { CONST_SLOT_LEFT, CONST_SLOT_RIGHT } }, { "spellbook", { CONST_SLOT_LEFT, CONST_SLOT_RIGHT } } }
+local function armourPiece(player, lower)
+	local slots = { CONST_SLOT_ARMOR, CONST_SLOT_LEGS, CONST_SLOT_HEAD, CONST_SLOT_FEET }
+	for _, w in ipairs(SpireGear.ARMOUR_WORDS) do
+		if lower and MsgContains(lower, w[1]) then
+			slots = w[2]
+			break
+		end
+	end
+	for _, slot in ipairs(slots) do
 		local it = player:getSlotItem(slot)
 		local d = SpireGear.defOf(it)
 		if d and d.kind == "armour" then
 			return it
 		end
 	end
+end
+
+-- Pure: does this "upgrade" ask for a worn piece rather than the weapon?
+function SpireGear.asksArmour(lower)
+	if MsgContains(lower, "armour") or MsgContains(lower, "armor") then
+		return true
+	end
+	for _, w in ipairs(SpireGear.ARMOUR_WORDS) do
+		if MsgContains(lower, w[1]) then
+			return true
+		end
+	end
+	return false
 end
 
 -- CR5 exploit review: an offer is made for one item, but the "yes" can come later. Between the two a player could
@@ -243,9 +267,14 @@ function SpireGear.talk(npc, handler, player, msg, npcName)
 		return true
 	end
 	if MsgContains(lower, "upgrade") then
-		local item = (MsgContains(lower, "armour") or MsgContains(lower, "armor")) and armourPiece(player) or SpireGear.mainWeapon(player)
+		local item
+		if SpireGear.asksArmour(lower) then
+			item = armourPiece(player, lower)
+		else
+			item = SpireGear.mainWeapon(player)
+		end
 		if not item then
-			say("Hold your Spirebound weapon in your hand and I'll look at it. For your armour, wear it and say {upgrade armour}.")
+			say("Hold the weapon in your hand and I'll look at it: any sword, axe, club, bow, crossbow, wand or rod. For something you wear, put it on and say {upgrade armour}, {upgrade helmet}, {upgrade legs}, {upgrade boots} or {upgrade shield}.")
 			return true
 		end
 		local ok, cost = SpireGear.upgradeCheck(item, SpireGear.playerWallet(player))

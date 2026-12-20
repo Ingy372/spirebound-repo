@@ -26,6 +26,13 @@ function SpireMarket.ours(item)
 	if not item or not item.isItem or not item:isItem() then
 		return false
 	end
+	local d = SpireGear.defOf(item)
+	if d and d.ordinary then
+		-- AR1: a plain Tibia piece loses nothing on the market (familiarity starts again with a new owner anyway);
+		-- one with a tier, a quality other than Average or an awakening would lose it
+		local s = SpireGear.state(item)
+		return s.tier > 0 or s.quality ~= "average" or s.awakened
+	end
 	if SpireGear.state(item) or SpireGear.secretOf(item) then
 		return true
 	end

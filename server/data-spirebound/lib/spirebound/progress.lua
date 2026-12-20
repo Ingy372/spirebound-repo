@@ -20,7 +20,9 @@ end
 
 -- Pure: damage after the weapon's power, the style passives and trophy bonuses
 function SpireProgress.dealtPure(amount, weaponState, styleView, ctx, trophyBonus)
-	local mult = SpireGear.power(weaponState) * (weaponState and weaponState.scale or 1) * (1 + SpireStyle.damageBonus(styleView, ctx) + (trophyBonus or 0))
+	-- a wand's or rod's own shots are scaled to the floor's starter wand (AR1: only its shots, never the spells)
+	local scale = (weaponState and weaponState.scale and ctx and ctx.wand) and weaponState.scale or 1
+	local mult = SpireGear.power(weaponState) * scale * (1 + SpireStyle.damageBonus(styleView, ctx) + (trophyBonus or 0))
 	return math.floor(amount * mult + 0.5)
 end
 
@@ -99,7 +101,9 @@ function SpireProgress.onDealt(attacker, target, amount, origin)
 	end
 	local mark = SpireBuffs and SpireBuffs.mark and SpireBuffs.mark[target:getId()]
 	local ctx = { distance = player:getPosition():getDistance(target:getPosition()), shield = SpireProgress.holdsShield(player),
-		area = SpireSpells and SpireSpells.areaNow == true, unmarked = not (mark and mark.untilTime >= os.time()) }
+		area = SpireSpells and SpireSpells.areaNow == true, unmarked = not (mark and mark.untilTime >= os.time()),
+		-- the weapon's own shot: anything that is not a spell or a lasting effect (only wands and rods carry a scale)
+		wand = origin ~= ORIGIN_SPELL and origin ~= ORIGIN_CONDITION and origin ~= (ORIGIN_REFLECT or -1) }
 	local view = SpireStyle.get(player)
 	local out = SpireProgress.dealtPure(amount, w, view, ctx, SpireProgress.trophyBonus(player, ctx))
 	local crit = SpireStyle.critChance(view) -- Deadeye (ST1); a Keen meal adds its share (QA1)

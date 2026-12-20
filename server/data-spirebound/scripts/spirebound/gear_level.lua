@@ -10,7 +10,7 @@ function SpireGear.isWornSlot(pos)
 end
 
 local function tooLowText(need)
-	return string.format("You need level %d to wear this at its tier.", need)
+	return string.format("You need level %d to wear this.", need) -- its own level to wield (AR1) or its tier's
 end
 
 local function unwear(player, item, need)

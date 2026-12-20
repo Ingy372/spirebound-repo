@@ -826,6 +826,12 @@ def main(argv):
         assert any("any hard weapon takes" in p for p in quality_problems({"_TEST_GENERATED": hand})), "a broken drop table must fail"
         cruel = dict(_g.generated_quality(), cap=_g.generated_quality()["cap"] * 3)         # the bad-luck limit set at 3x
         assert any("limit on bad luck is kill" in p for p in quality_problems({"_TEST_GENERATED": cruel})), "a cruel cap must fail"
+        # AR1 the Armoury: a found rung far above the quest weapon, a raid too small for the boss and one kind well ahead
+        # of the others must each fail (and the real numbers pass)
+        assert not _g.armoury_problems(), _g.armoury_problems()
+        assert any("want 1.05-1.15" in p for p in _g.armoury_problems({"FOUND_POWER": (0.40, 0.0075)})), "a too-strong found rung must fail"
+        assert any("over 5 minutes" in p for p in _g.armoury_problems({"BOSS_CHECK": {1: dict(_g.BOSS_CHECK[1], raid=2)}})), "a raid too small must fail"
+        assert any("ahead of another" in p for p in _g.armoury_problems({"KIND_SHAPE": dict(_g.KIND_SHAPE, axe=(0.10, 0.45))})), "an axe well ahead must fail"
         import floor2_monsters                     # HL7: Floor 2 materials ten times too dear must fail
         dear = {k: v * 10 for k, v in floor2_monsters.material_prices(monsters).items()}
         assert any("materials pay" in p for p in floor2_monsters.problems(monsters, dear)), "dear Floor 2 materials must fail"
@@ -860,6 +866,8 @@ def main(argv):
     problems += spawn_rule_problems()
     problems += gear_problems()
     problems += quality_problems()                 # QA5 weapon qualities
+    import gen_gear as _ar                         # AR1 the Armoury: boss clear, found rungs 5-15% up, kinds even, ladders rise
+    problems += _ar.armoury_problems()
     problems += reward_problems()
     import house_ladder                            # the housing ladder rises by grade, by move and by floor
     problems += house_ladder.problems(house_ladder.ladder(rows))
