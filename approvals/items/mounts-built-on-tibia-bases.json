@@ -3,7 +3,7 @@
   "title": "Three new mounts built on Tibia bases (one frame each)",
   "kind": "art",
   "date": "2026-12-20",
-  "status": "open",
+  "status": "answered",
   "ask": "Is this what you meant: a new animal built on a Tibia mount? Left is the Tibia mount, right is ours.",
   "recommend": "Yes",
   "old": [],
@@ -12,5 +12,9 @@
     ".local/review/rebase/steer_v4.png",
     ".local/review/rebase/grazer_v2.png",
     ".local/review/rebase/hart_v2.png"
-  ]
+  ],
+  "answer": {
+    "words": "the deer is ok, the detailing on it is light and there are breaks in the drawing. specifically the front, it looks fat/bloated chest. the shading looks kinda funky as well. the sheep looks ok, its way to big and the back half of it is broken. i think for a goat/ram it should be smaller to match the real size of it. i like the steer the least. the horns are drawn wrong and theres some extra fluff coming off its tail. upon closer inspection outside of that its really not to bad. this seems to be a much better way and have gotten results much quicker.",
+    "date": "2026-12-20"
+  }
 }
