@@ -458,13 +458,16 @@ function SpireGear.kindText(d)
 	return string.format("%s, level %d. %s.", text, d.level or 1, SpireGear.SOURCE_WORD[d.source] or d.source)
 end
 
+SpireGear.CLASS_FOR = { [1] = "an Arcanist", [2] = "a Mystic", [3] = "a Ranger", [4] = "a Vanguard" }
+
 local function describe(item, d, s)
 	if d.shop then
 		return "Climber's starter gear (shop). It cannot be upgraded."
 	end
 	if d.ordinary then
 		local pct = math.floor((SpireGear.qualityFactor(s.quality) - 1) * 100 + 0.5)
-		local text = string.format("%s %s quality%s. Tier %d/%d", SpireGear.kindText(d),
+		-- (AR4: the untouched look's "It adds N% to your damage." gives way to the real number below)
+		local text = string.format("%s %s quality%s. Tier %d/%d", (SpireGear.kindText(d):gsub(" It adds %d+%% to your damage%.", "")),
 			SpireGearData.QUALITY_WORD[s.quality] or "Average", pct ~= 0 and string.format(" (%+d%%)", pct) or "", s.tier, SpireGearData.MAX_TIER)
 		local need = SpireGear.needFor(d, s.tier)
 		if need > (d.level or 0) then
@@ -484,11 +487,12 @@ local function describe(item, d, s)
 		end
 		return text .. "."
 	end
-	local name = d.kind == "weapon" and "weapon" or "armour"
+	-- AR4: the class it is for, so a player (and a tester) sees whose weapon a found one is
+	local name = (d.kind == "weapon" and "weapon" or "armour") .. (SpireGear.CLASS_FOR[d.vocation] and (" for " .. SpireGear.CLASS_FOR[d.vocation]) or "")
 	local text = string.format("Spirebound %s, Floor %d. Tier %d/%d", name, d.floor, s.tier, SpireGearData.MAX_TIER)
 	if s.quality then -- QA5: the quality and what it is worth, in words a new player reads at once
 		local pct = math.floor((SpireGear.qualityFactor(s.quality) - 1) * 100 + 0.5)
-		text = string.format("Spirebound weapon, Floor %d, %s quality%s. Tier %d/%d", d.floor,
+		text = string.format("Spirebound %s, Floor %d, %s quality%s. Tier %d/%d", name, d.floor,
 			s.quality == "masterwork" and "Masterwork" or (s.quality:sub(1, 1):upper() .. s.quality:sub(2)),
 			pct ~= 0 and string.format(" (%+d%%)", pct) or "", s.tier, SpireGearData.MAX_TIER)
 	end

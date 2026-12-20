@@ -19,7 +19,7 @@ npcConfig.shop = {
 	{ itemName = "crown legs", clientId = 3382, sell = 5000 },
 	{ itemName = "crown helmet", clientId = 3385, sell = 5000 },
 	{ itemName = "giant sword", clientId = 3281, sell = 5000 },
-	{ itemName = "hailstorm rod", clientId = 3067, sell = 5000 },
+	{ itemName = "hailstorm rod", clientId = 3067, sell = 113 },
 	{ itemName = "wand of cosmic energy", clientId = 3073, sell = 5000 },
 }
 

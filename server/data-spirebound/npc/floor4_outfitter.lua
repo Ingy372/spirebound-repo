@@ -15,8 +15,8 @@ npcConfig.voices = {
 	chance = 25,
 }
 npcConfig.shop = {
-	{ itemName = "knight armor", clientId = 3370, sell = 3200 },
-	{ itemName = "knight legs", clientId = 3371, sell = 3200 },
+	{ itemName = "knight armor", clientId = 3370, sell = 95 },
+	{ itemName = "knight legs", clientId = 3371, sell = 63 },
 	{ itemName = "great axe", clientId = 3303, sell = 3200 },
 	{ itemName = "moonlight rod", clientId = 3070, sell = 3200 },
 	{ itemName = "wand of decay", clientId = 3072, sell = 3200 },

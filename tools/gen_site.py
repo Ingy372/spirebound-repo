@@ -443,7 +443,7 @@ def vocations() -> str:
         """The class's Floor 1 weapons by level: name, kind and the kind of source (no monster is named here; the
         wiki's ladder page has the details)."""
         rows = []
-        for r in sorted((r for r in ladder if vid in r["classes"] and r["kind"] not in ("helmet", "body", "legs", "boots", "shield", "spellbook") and not r["usedUp"]),
+        for r in sorted((r for r in ladder if vid in r["classes"] and r["floor"] == 1 and r["kind"] not in ("helmet", "body", "legs", "boots", "shield", "spellbook") and not r["usedUp"]),
                         key=lambda r: (r["level"], r["name"])):
             src = ("coming soon" if not r["item"] else "your class's own" if r["own"] else
                    "shop" if r["where"].startswith("Sold") else "monster drop")

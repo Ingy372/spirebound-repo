@@ -693,7 +693,46 @@ def p_party():
                    "client windows, which wait for a time Jay is away"), None
 
 
-PROOFS = {"resupply": p_resupply, "weapon10": p_weapon10, "yard": p_yard, "ground_choice": p_ground_choice,
+def p_found_weapon():
+    """AR4: a found weapon better than the one in its hand is worn, another class's piece is left alone, and the found
+    weapon then takes a tier at Weaponsmith Garrick. Level 24 Vanguard in Hearthgate holding a plain sabre (level 1,
+    attack 12), with a jagged sword (a Road Bandit's drop, level 20: "It adds 17% to your damage.") and a wand of decay
+    (an Arcanist's) in the backpack, shards and gold for a tier."""
+    import head as HD
+    how = prepare("Vanguard", level=24, pos=HD.places()["temple hearthgate"], clear_loot=True, coins=800, bank=2000,
+                  add=((7774, 1), (3072, 1), (16124, 10)))
+    new = NC.sql(f"SELECT id FROM players WHERE name='{CHAR}'")[0][0]
+    top = int(NC.sql(f"SELECT MAX(sid) FROM player_items WHERE player_id={new}")[0][0] or 100)
+    mysql(f"DELETE FROM player_items WHERE player_id={new} AND pid IN (5, 6); "
+          f"INSERT INTO player_items (player_id, pid, sid, itemtype, count, attributes) VALUES ({new}, 6, {top + 1}, 3273, 1, '');")
+    how += "; hands emptied, a plain sabre put in the left hand"
+    p = Proof("found_weapon", "Vanguard")
+    try:
+        p.start()
+        t = p.t
+        settled(t)
+        seen = []
+        for _ in range(6):                       # out of a fight the client looks at what it carries and wears the better
+            st = t.play([{"do": "wait", "seconds": 8}], "look over the backpack")
+            seen += [n for n in (st.get("notes") or []) if n.startswith("equip")]
+            if any("jagged sword" in w for w in st.get("worn") or []):
+                break
+        worn = t.st.get("worn") or []
+        changed = any("jagged sword" in w for w in worn)
+        wand = any("wand" in n for n in seen)
+        t.read_upgrade()
+        before = t.upgrade_line
+        t.upgrade_errand()
+        window = chr(10).join(getattr(t, "upgrade_window", []))
+        tiered = "jagged sword" in window.lower() and re.search(r"tier 1/5", window) is not None
+        ok = changed and not wand and tiered
+        return ok, (f"worn: {', '.join(worn)}; equip notes: {' / '.join(seen) or 'none'}; wand of decay worn: {wand}; "
+                    f"Next line {before!r}; tier 1 on the jagged sword: {tiered} [{how}]"), p
+    finally:
+        p.stop()
+
+
+PROOFS = {"found_weapon": p_found_weapon, "resupply": p_resupply, "weapon10": p_weapon10, "yard": p_yard, "ground_choice": p_ground_choice,
           "give_up": p_give_up, "sell_bank": p_sell_bank, "tier": p_tier, "attack_one": p_attack_one,
           "attack_three": p_attack_three, "heal": p_heal, "quest_step": p_quest_step, "party": p_party,
           "f2_choice": p_f2_choice, "f2_no_boss": p_f2_no_boss, "f2_arrival": p_f2_arrival, "f2_town": p_f2_town,

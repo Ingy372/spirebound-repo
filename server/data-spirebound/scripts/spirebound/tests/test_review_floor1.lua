@@ -43,7 +43,7 @@ SpireTest.add("review B4-1: no Floor 1 shop sells a weapon that out-damages the 
 	local bad, seen = {}, 0
 	for path in p:lines() do
 		local file = path:match("[^/]+$")
-		if not file:find("^floor%d") then -- Floor 1's NPCs: everything but the floorN_* towns
+		if not file:find("^floor%d") and not file:find("^highrest_") then -- Floor 1's NPCs: everything but the upper floors' towns (AR4: Highrest sells Floor 2's bottom rungs)
 			local f = io.open(path, "r")
 			local text = f and f:read("*a") or ""
 			if f then f:close() end

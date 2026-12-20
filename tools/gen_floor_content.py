@@ -118,6 +118,10 @@ def npc_defs(n, f):
         for _nm, cid, buy, _sell in d.get("shop", []):
             if buy:
                 town_buy[cid] = min(town_buy.get(cid, buy), buy)
+    import gen_gear                      # AR4: Highrest's Floor 2 ladder rows count too (no buy-low, sell-high loop)
+    for shop_name in gen_gear.SELLERS_F2:
+        for _nm, cid, buy, _sell in gen_gear.shop_rows_f2(shop_name):
+            town_buy[cid] = min(town_buy.get(cid, buy), buy)
     for g in gear:
         price = 2000 * n * n // 10
         if g in town_buy:

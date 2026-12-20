@@ -132,3 +132,20 @@ SpireTest.add("upgrade: the window's ladder section reaches the Journal for a re
 	end
 end)
 
+
+SpireTest.add("upgrade: Floor 2's rungs show once Floor 2 is open (AR4)", function()
+	local function find(voc, level, title, maxFloor)
+		for _, g in ipairs(SpireUpgrade.ladder(voc, level, nil, maxFloor)) do
+			if g.title == title then
+				return g
+			end
+		end
+	end
+	local sw = find(4, 50, "SWORDS", 2)
+	SpireTest.eq(sw and sw.now and sw.now.name, "crimson sword", "a level 50 Vanguard's best sword on Floor 2")
+	SpireTest.eq(sw.next and sw.next.name, "relic sword", "and the next")
+	local closed = find(4, 50, "SWORDS", 1)
+	SpireTest.eq(closed.next, nil, "with Floor 2 closed, Floor 1's top is the end")
+	local wd = find(1, 36, "WANDS", 2)
+	SpireTest.eq(wd and wd.next and wd.next.name, "wand of starstorm", "a level 36 Arcanist's next wand")
+end)

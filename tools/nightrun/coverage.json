@@ -130,11 +130,11 @@
    "evidence": "hunting .+ \\(levels"
   },
   "gear.lua": {
-   "test": "gets the level 10 weapon and tiers it; wears better gear it finds",
-   "evidence": "MILESTONE level 10 weapon|equip: put on|tier \\d"
+   "test": "gets the level 10 weapon and tiers it (the weapon in its hand, a found one too); compares every piece it carries by its look (attack, the damage it adds, whom it is for) and changes to a better found weapon or armour; sells the rest to the shops and Trader Osric (AR4)",
+   "evidence": "MILESTONE level 10 weapon|equip: put on|LADDER changed weapon|tier \\d"
   },
   "gear_data.lua": {
-   "test": "tier costs read from the Next upgrade line",
+   "test": "tier costs read from the Next upgrade line; the ladder's look texts (whom a piece is for, its level, the damage it adds) are what the client compares by (night.py selftest: ladder selftest)",
    "evidence": "Weaponsmith Garrick: tier|tier \\d"
   },
   "give.lua": {

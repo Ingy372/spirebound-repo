@@ -583,6 +583,7 @@ def floor_monsters():
         if n == floor2.FLOOR:   # HL7: Floor 2's garrison, named elites, roamers, boss numbers and materials
             out.update(floor2.extra_monsters(coins, scale, HUNT_DAMAGE["camp"]))
             floor2.apply(out)
+            merge_ladder_loot(out)        # AR4: Floor 2's ladder pieces by who lives where (tools/gen_gear.py LADDER_LOOT_F2)
     return out
 
 

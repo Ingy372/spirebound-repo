@@ -1264,7 +1264,7 @@ class Wiki:
         rows_all = g.ladder_rows(rare={n for n, _ in self.hidden["monsters"]} | self.secret_words())
         index, out = [], []
         for v, vname in voc:
-            mine = [r for r in rows_all if v in r["classes"]]
+            mine = [r for r in rows_all if v in r["classes"] and r["floor"] == 1]     # the wiki shows the open floors only
             body = [f"<p>Every {vname} weapon and armour piece on Floor 1, from the first shop piece to the rare drops, "
                     "kind by kind. Each step up the ladder is a little stronger and asks a little more of you: a higher level, "
                     "a harder ground, or a lucky drop. In the game, <code>!upgrade</code> (the Journal's Upgrade tab) shows the "

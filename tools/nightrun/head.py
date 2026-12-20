@@ -318,6 +318,14 @@ class Tester:
         return (st or self.st).get("messages", [])
 
     def check_milestones(self, st):
+        # AR4: the client compares every piece it carries by its look (attack, "+N% damage", whom it is for) and wears
+        # the better one; a weapon changed in the hand is the Armoury's ladder at work, and worth a line in the report
+        for n in st.get("notes") or []:
+            m = re.match(r"equip: put on (.+?) \(left (\d+) over (-?\d+)\)", n)
+            if m and m.group(1) != self.__dict__.get("last_weapon"):
+                self.last_weapon = m.group(1)
+                self.milestones.setdefault(f"weapon {m.group(1)}", round(self.played))
+                self.note(f"LADDER changed weapon to {m.group(1)} (damage {m.group(2)} over {m.group(3)})")
         lvl = st.get("level", 0)
         for m in (10, 15, 20, 25, 30):
             if lvl >= m and f"level {m}" not in self.milestones:
@@ -1173,9 +1181,49 @@ def caster_selftest() -> bool:
     return not bad
 
 
+# AR4: what the client reads from a ladder piece's look (client/modules/game_autopilot/hands.lua H.readLook): whom it
+# is for and its level, and the damage a weapon adds. The same patterns as the Lua, in Python.
+LOOK_FOR = re.compile(r" for (an? [a-z ]+?|any class), level (\d+)")
+LOOK_ADDS = re.compile(r"adds (\d+)% to your damage")
+CLASS_WORDS = ("vanguard", "ranger", "arcanist", "mystic", "any class")
+
+
+def ladder_selftest(text=None) -> bool:
+    """Every ladder piece's look says whom it is for and its level, and a weapon that adds damage says how much, so the
+    tester can compare, refuse another class's piece and change to a better found one. A new kind of piece whose look
+    the client cannot read fails here."""
+    text = text or (ROOT / "server/data-spirebound/lib/spirebound/gear_data.lua").read_text(encoding="utf-8")
+    bad, n = [], 0
+    for m in re.finditer(r'\[(\d+)\] = \{ kind = "(weapon|armour)", name = "([^"]+)"[^\n]*?(?:pbase = ([\d.]+))?[^\n]*?look = "([^"]*)"', text):
+        iid, kind, name, pbase, look = m.groups()
+        n += 1
+        f = LOOK_FOR.search(look.lower())
+        if not f or not any(c in f.group(1) for c in CLASS_WORDS):
+            bad.append(f"{name}: the look does not say whom it is for and its level ({look[:60]})")
+        pct = round(float(pbase or 0) * 100)
+        if kind == "weapon" and pct > 0:
+            a = LOOK_ADDS.search(look)
+            if not a or int(a.group(1)) != pct:
+                bad.append(f"{name}: adds {pct}% damage but its look does not say so")
+    note = "equip: put on jagged sword (left 25 over 22)"
+    if not re.match(r"equip: put on (.+?) \(left (\d+) over (-?\d+)\)", note):
+        bad.append("the client's equip note no longer matches the head's pattern")
+    for b_ in bad[:10]:
+        print("nightrun ladder selftest:", b_)
+    ok = not bad and n >= 40
+    print(f"nightrun ladder selftest: {n} ladder looks read, {len(bad)} problem(s)")
+    return ok
+
+
 def keepup_selftest() -> bool:
     """NR11: the real game passes, and a planted new yard gate and a planted new NPC question both fail."""
-    ok = yard_selftest() and question_selftest() and dodge_selftest() and floor2_selftest() and caster_selftest()
+    ok = (yard_selftest() and question_selftest() and dodge_selftest() and floor2_selftest() and caster_selftest()
+          and ladder_selftest())
+    real_gear = (ROOT / "server/data-spirebound/lib/spirebound/gear_data.lua").read_text(encoding="utf-8")
+    print("nightrun ladder selftest: planting a weapon whose look hides whom it is for (must be caught)...")
+    if ladder_selftest(text=real_gear.replace("Sword (one-handed) for a Vanguard, level 1.", "A fine old sabre.", 1)):
+        print("nightrun ladder selftest: the planted look was MISSED")
+        ok = False
     print("nightrun Floor 2 selftest: planting a new Floor 2 boss NEEDS_PARTY does not know (must be caught)...")
     saved = NEEDS_PARTY.pop("Horn Brute")
     try:

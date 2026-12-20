@@ -66,20 +66,22 @@ def shops(mounts=True):
     prices it, so it reads the shops without it)."""
     import crystals
     import gen_floor_content
+    import gen_gear
     from floors import FLOORS
     from gen_npcs import NPCS as HG
     base = gen_floor_content.npc_defs(2, FLOORS[2])        # Floor 2's priced rows: what tools/economy_floor2.py models
     flasks = _rows(HG["hearthgate_alchemist"], {283, 284, 285})
     out = {
         # great potions need level 80 (potions.lua): nobody on Floor 2 can drink one, so Highrest does not stock them
-        "quartermaster": [r for r in base["floor2_quartermaster"]["shop"] if r[1] not in (238, 239)] + flasks,
+        "quartermaster": [r for r in base["floor2_quartermaster"]["shop"] if r[1] not in (238, 239)] + flasks
+        + gen_gear.shop_rows_f2("quartermaster"),
         "merchant": base["floor2_merchant"]["shop"] + _rows(HG["hearthgate_merchant"], {2920, 2853, 3600}),
         "outfitter": base["floor2_outfitter"]["shop"],
-        "runewright": _rows(HG["hearthgate_runewright"])
+        "runewright": _rows(HG["hearthgate_runewright"]) + gen_gear.shop_rows_f2("runewright")
         + [(crystals.name(2).lower(), crystals.CRYSTALS[2][1], crystals.price(2), None)],
         "inn": _rows(HG["hearthgate_innkeeper"]),
-        "smith": _rows(HG["hearthgate_weaponsmith"]),
-        "armourer": _rows(HG["hearthgate_armorer"]),
+        "smith": _rows(HG["hearthgate_weaponsmith"]) + gen_gear.shop_rows_f2("smith"),          # AR4: Floor 2's bottom rungs
+        "armourer": _rows(HG["hearthgate_armorer"]) + gen_gear.shop_rows_f2("armourer"),
         "rope": _rows(HG["hearthgate_merchant"], {3003}),
         "stall": _rows(HG["hearthgate_innkeeper"], {3607, 3582, 3577}),
     }

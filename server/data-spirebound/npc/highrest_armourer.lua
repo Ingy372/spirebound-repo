@@ -33,6 +33,10 @@ npcConfig.shop = {
 	{ itemName = "brass armor", clientId = 3359, buy = 115, sell = 34 },
 	{ itemName = "brass shield", clientId = 3411, buy = 60, sell = 18 },
 	{ itemName = "brass legs", clientId = 3372, buy = 90, sell = 27 },
+	{ itemName = "crown shield", clientId = 3419, buy = 145, sell = 44 },
+	{ itemName = "crusader helmet", clientId = 3391, buy = 145, sell = 44 },
+	{ itemName = "knight armor", clientId = 3370, buy = 285, sell = 86 },
+	{ itemName = "knight legs", clientId = 3371, buy = 190, sell = 57 },
 }
 
 local keywordHandler = KeywordHandler:new()

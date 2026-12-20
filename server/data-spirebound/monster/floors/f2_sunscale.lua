@@ -36,6 +36,9 @@ monster.events = { "SpireBuffDamage", "SpireTwinFangOffhand", "SpireF2RoamerDeat
 
 monster.loot = {
 	{ id = 11550, chance = 100000, maxCount = 2 },
+	{ id = 8022, chance = 2000, maxCount = 1 },
+	{ id = 3302, chance = 2000, maxCount = 1 },
+	{ id = 825, chance = 400, maxCount = 1 },
 }
 
 monster.attacks = {

@@ -201,6 +201,15 @@ function H.readLook(text)
     L.atk = tonumber(text:match('Atk:%s*(%d+)')) or tonumber(text:match('Attack:%s*(%d+)'))
     L.def = tonumber(text:match('Def:%s*(%d+)'))
     L.arm = tonumber(text:match('Arm:%s*(%d+)'))
+    -- AR4: what the Armoury's look text says (Spirebound and ladder pieces): the damage it adds, whom it is for,
+    -- two-handed or not. "+17% damage" (a piece with tiers or quality) or "It adds 17% to your damage." (untouched)
+    L.pct = tonumber(text:match('([%+%-]%d+)%% damage')) or tonumber(low:match('adds (%d+)%% to your damage'))
+    L.forWho = low:match('spirebound %a+ for (an? %a+)') or low:match(' for (an? [%a ]-), level')
+        or (low:find(' for any class', 1, true) and 'any class') or nil
+    L.twoHanded = low:find('two-handed', 1, true) ~= nil
+    local kindWord = low:match('[%.\n]%s*(%a+) for an? %a')
+    L.weapon = L.atk ~= nil or low:find('spirebound weapon', 1, true) ~= nil
+        or kindWord == 'wand' or kindWord == 'rod' or kindWord == 'bow' or kindWord == 'crossbow'
     L.weight = tonumber(text:match('weighs ([%d%.]+) oz'))
     L.name = text:match('^You see an? (.-)[%.%(]') or text:match('^You see (.-)[%.%(]')
     local who, lv = low:match('wielded properly by (.-) of level (%d+)')
@@ -214,11 +223,18 @@ function H.readLook(text)
             if L.name:lower():find(w[1], 1, true) then L.slot = w[2] break end
         end
     end
-    if not L.slot and L.atk then L.slot = InventorySlotLeft end
+    if not L.slot and L.weapon then L.slot = InventorySlotLeft end
     H.looks[it.__key] = L
 end
 
 function H.canWear(player, L)
+    local need = L.text and tonumber(L.text:match('needs level (%d+) to wear'))
+    if need and need > player:getLevel() then return false end
+    -- AR4: the Armoury says whom a piece is for ("for a Vanguard", "for an Arcanist or Mystic", "for any class")
+    if L.forWho and not L.forWho:find('any class', 1, true) then
+        local mine = (VOCN[player:getVocation()] or ''):lower()
+        if mine == '' or not L.forWho:find(mine, 1, true) then return false end
+    end
     if L.level and L.level > player:getLevel() then return false end
     if L.who then
         local mine = (VOCN[player:getVocation()] or ''):lower()
@@ -229,7 +245,8 @@ end
 
 local function score(L, slot)
     if not L then return nil end
-    if slot == InventorySlotLeft then return (L.atk or 0) + 0.2 * (L.def or 0) end
+    -- AR4: a weapon's damage is its attack (20, the floor's reference, for a bow, wand or rod) times what it adds
+    if slot == InventorySlotLeft then return (L.atk or 20) * (1 + (L.pct or 0) / 100) + 0.2 * (L.def or 0) end
     if slot == InventorySlotRight then return (L.def or 0) + (L.arm or 0) end
     if slot == InventorySlotAmmo then return L.atk or 0 end
     return L.arm or 0
@@ -281,7 +298,10 @@ function H.gearTick(player, log)
     for _, c in pairs(g_game.getContainers()) do
         for _, it in ipairs(c:getItems()) do
             local L = H.looks[keyOf(it)]
-            if L and L.slot and SLOTNAME[L.slot] and (L.atk or L.arm or L.def) and H.canWear(player, L) then
+            local rightItem = worn[InventorySlotRight]
+            local shieldOn = rightItem and (H.looks[keyOf(rightItem)] or {}).def and not rightItem:isContainer()
+            if L and L.slot and SLOTNAME[L.slot] and (L.atk or L.arm or L.def or L.weapon) and H.canWear(player, L)
+                and not (L.twoHanded and L.slot == InventorySlotLeft and shieldOn) then
                 local cur = worn[L.slot]
                 local mine = score(L, L.slot)
                 local theirs = cur and score(H.looks[keyOf(cur)], L.slot) or -1

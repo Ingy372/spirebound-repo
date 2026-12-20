@@ -165,3 +165,24 @@ SpireTest.add("armoury: an untouched piece's look says its kind, class, level an
 	local bow = ItemType(3350):getDescription()
 	SpireTest.eq(bow:find("Sold by", 1, true) ~= nil, true, "a shop piece names its sellers: " .. bow)
 end)
+
+-- AR4: Floor 2's ladders from the same generator
+SpireTest.add("armoury: Floor 2's ladders are in the game, found on its monsters and sold in Highrest", function()
+	local relic = SpireGearData.armoury[7383]
+	SpireTest.eq(relic and relic.floor, 2, "the relic sword is a Floor 2 piece")
+	SpireTest.eq(relic.level, 54, "for level 54")
+	SpireTest.eq(SpireGearData.armoury[3295] and SpireGearData.armoury[3295].source, "shop", "the bright sword is sold")
+	local function drops(monster, id)
+		local mt = MonsterType(monster)
+		for _, l in ipairs(mt and mt:getLoot() or {}) do
+			if l.itemId == id then
+				return true
+			end
+		end
+		return false
+	end
+	SpireTest.eq(drops("Stonehide Bull", 7402), true, "a Stonehide Bull carries the dragon slayer")
+	SpireTest.eq(drops("Hill Cutthroat", 8027), true, "a Hill Cutthroat carries the composite hornbow")
+	SpireTest.eq(SpireGearData.ladderHard["Greymane"], true, "Greymane's drops can be Fine")
+	SpireTest.eq(SpireGearData.armoury[7383].look:find("Dropped by", 1, true) ~= nil, true, "its look says where it drops")
+end)

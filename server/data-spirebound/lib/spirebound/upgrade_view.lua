@@ -101,13 +101,15 @@ end
 -- Pure: for each kind your class uses, the best piece you can wield at your level and the next rung above it.
 -- Returns { { title, now = row or nil, next = row or nil } } in the window's order. Our own pieces still without a
 -- picture (AR5) are never "best for your level" (nobody has one yet), but can be the next rung, marked coming soon.
-function SpireUpgrade.ladder(voc, level, rows)
+function SpireUpgrade.ladder(voc, level, rows, maxFloor)
 	local groups, order = {}, {}
 	for _, r in ipairs(rows or SpireGearData.ladder or {}) do
-		local mine = false
+		local mine = (r.floor or 1) <= (maxFloor or 1) -- AR4: a floor's ladder shows once that floor is open
+		local forMe = false
 		for _, c in ipairs(r.classes or {}) do
-			mine = mine or c == voc
+			forMe = forMe or c == voc
 		end
+		mine = mine and forMe
 		if mine then
 			local key = r.kind .. ((MELEE[r.kind] and r.hands == 2) and "2" or "")
 			if not groups[key] then
@@ -137,11 +139,11 @@ function SpireUpgrade.ladder(voc, level, rows)
 end
 
 -- Pure: the window's lines for the ladders
-function SpireUpgrade.ladderLines(voc, level, rows)
+function SpireUpgrade.ladderLines(voc, level, rows, maxFloor)
 	local L = {}
-	for _, g in ipairs(SpireUpgrade.ladder(voc, level, rows)) do
+	for _, g in ipairs(SpireUpgrade.ladder(voc, level, rows, maxFloor)) do
 		local now = g.now and string.format("%s (level %d)", g.now.name, g.now.level) or "nothing yet"
-		local nxt = "Top of Floor 1's ladder: Floor 2 goes on."
+		local nxt = (maxFloor or 1) >= 2 and "Top of the open floors' ladder." or "Top of Floor 1's ladder: Floor 2 goes on."
 		if g.next and g.next.item then
 			nxt = string.format("NEXT: %s at level %d. %s.", g.next.name, g.next.level, g.next.where)
 		elseif g.next then
@@ -183,8 +185,8 @@ function SpireUpgrade.lines(view)
 	table.insert(L, string.format("SHARDS  rough %d, cut %d, flawless %d", sh.rough or 0, sh.cut or 0, sh.flawless or 0))
 	table.insert(L, "")
 	if view.voc and view.voc >= 1 and view.voc <= 4 and SpireGearData.ladder then -- AR3
-		table.insert(L, "YOUR LADDERS  (Floor 1: the best you can wield now, and the next rung)")
-		for _, line in ipairs(SpireUpgrade.ladderLines(view.voc, view.level or 1)) do
+		table.insert(L, "YOUR LADDERS  (the best you can wield now, and the next rung)")
+		for _, line in ipairs(SpireUpgrade.ladderLines(view.voc, view.level or 1, nil, view.maxFloor)) do
 			table.insert(L, line)
 		end
 		table.insert(L, "")
@@ -230,7 +232,8 @@ end
 
 -- ---------------------------------------------------------------- from the game
 function SpireUpgrade.viewFor(player)
-	local view = { level = player:getLevel(), steps = {}, trophies = {}, voc = player:getVocation():getBaseId() }
+	local view = { level = player:getLevel(), steps = {}, trophies = {}, voc = player:getVocation():getBaseId(),
+		maxFloor = (Floors and Floors.isOpen and Floors.isOpen(2)) and 2 or 1 }
 	local item = SpireGear.mainWeapon(player) or SpireGear.floorWeapon(player, 1)
 	local s = item and SpireGear.state(item)
 	if s then

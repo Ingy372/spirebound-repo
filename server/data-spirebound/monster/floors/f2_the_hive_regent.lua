@@ -41,6 +41,10 @@ monster.loot = {
 	{ id = 3031, chance = 100000, maxCount = 100 },
 	{ id = 3035, chance = 100000, maxCount = 1 },
 	{ id = 9651, chance = 100000, maxCount = 4 },
+	{ id = 8022, chance = 2000, maxCount = 1 },
+	{ id = 8094, chance = 400, maxCount = 1 },
+	{ id = 8082, chance = 400, maxCount = 1 },
+	{ id = 825, chance = 400, maxCount = 1 },
 }
 
 monster.attacks = {
