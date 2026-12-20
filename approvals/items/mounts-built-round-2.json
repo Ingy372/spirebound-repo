@@ -3,7 +3,7 @@
   "title": "Three built mounts, round 2 (your notes applied)",
   "kind": "art",
   "date": "2026-12-20",
-  "status": "open",
+  "status": "answered",
   "ask": "Steer horns, hart chest and shading, ram size: right now? And the ram: real size (the rider covers it) or bigger?",
   "recommend": "Ram a little bigger, about 90%",
   "old": [],
@@ -13,5 +13,9 @@
     ".local/review/rebase/hart_v2.png",
     ".local/review/rebase/grazer_v2.png",
     ".local/review/rebase/grazer_rider.png"
-  ]
+  ],
+  "answer": {
+    "words": "no on the mounts. tibias mounts look like tough powerful animals or whimsical silly rides. we are getting closer i suppose, but its still not there. the sitting view on the ram also looks a little funny. i think what it really comes down to is the level of detail. the shading, detail work, line work, looks thoughtful and detailed. your work is almost there, the deer is probably the closest. but it still could have another pass or two and the color work blended a bit better, the line work cleaned up just a bit. the ox is the furthest off. his horns are drawn facing the camera instead of like the tibia bull and having the horns coming out of the head the right way.",
+    "date": "2026-12-20"
+  }
 }
