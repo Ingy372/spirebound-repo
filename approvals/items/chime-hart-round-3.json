@@ -1,0 +1,14 @@
+{
+  "id": "chime-hart-round-3",
+  "title": "Chime Hart, round 3: a heavier stag with real antlers",
+  "kind": "art",
+  "date": "2026-12-20",
+  "status": "open",
+  "ask": "Is the hart at Tibia's level now? Left: the Tibia mount. Right: ours.",
+  "recommend": "Yes",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/rebase/hart_v3.png"
+  ]
+}
