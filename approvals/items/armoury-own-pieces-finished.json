@@ -1,0 +1,18 @@
+{
+  "id": "armoury-own-pieces-finished",
+  "title": "Armoury: the nine own pieces, finished icons",
+  "kind": "art",
+  "date": "2026-12-20",
+  "status": "open",
+  "ask": "Do the nine finished icons look good to you? (The lead has checked them beside Tibia's own items: they fit and none is a look-alike.) After your yes they are installed and start dropping.",
+  "recommend": "Yes",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/armoury/bows_finished.png",
+    ".local/review/armoury/crossbows_finished.png",
+    ".local/review/armoury/ranger_finished.png",
+    ".local/review/armoury/mage_finished.png",
+    ".local/review/armoury/grimoire_finished.png"
+  ]
+}
