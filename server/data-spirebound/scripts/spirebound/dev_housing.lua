@@ -331,18 +331,22 @@ function hs.onSay(player, words, param)
 		if npc then
 			local q = npc:getPosition()
 			player:teleportTo(Position(q.x, q.y + 1, q.z), true)
+			player:setDirection(DIRECTION_NORTH) -- facing the NPC, so it answers "hi" and not a neighbour (NF1's rule)
 		end
 		out("hsgoto", player, { found = npc and 1 or 0 })
 	elseif cmd == "count" then -- how many of an item the character carries
 		out("hscount", player, { id = tonumber(args[1]), n = player:getItemCount(tonumber(args[1])) })
 	elseif cmd == "hand" then -- an item in the left hand (to throw it with a real move packet)
-		local old = player:getSlotItem(CONST_SLOT_RIGHT)
-		if old then
-			old:remove()
+		-- (the weapon hand: a Vanguard's shield hand refuses a second weapon, HB17)
+		for _, slot in ipairs({ CONST_SLOT_LEFT, CONST_SLOT_RIGHT }) do
+			local old = player:getSlotItem(slot)
+			if old then
+				old:remove()
+			end
 		end
 		local it = Game.createItem(tonumber(args[1]), 1)
-		local rv = it and player:addItemEx(it, false, CONST_SLOT_RIGHT, FLAG_NOLIMIT)
-		out("hshand", player, { ok = rv == RETURNVALUE_NOERROR and 1 or 0, rv = tostring(rv), slot = tostring(CONST_SLOT_RIGHT), made = it and 1 or 0 })
+		local rv = it and player:addItemEx(it, false, CONST_SLOT_LEFT, FLAG_NOLIMIT)
+		out("hshand", player, { ok = rv == RETURNVALUE_NOERROR and 1 or 0, rv = tostring(rv), slot = tostring(CONST_SLOT_LEFT), made = it and 1 or 0 })
 	elseif cmd == "keeper" then -- gold house <hid> belongs to Climber (a character the test never deletes); this one is its guest
 		local h = house(args[1])
 		local q = db.storeQuery("SELECT `id` FROM `players` WHERE `name` = 'Climber'")

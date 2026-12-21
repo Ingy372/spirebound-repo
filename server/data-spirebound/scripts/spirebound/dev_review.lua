@@ -579,6 +579,7 @@ function rv.onSay(player, words, param)
 		if n then
 			local p = n:getPosition()
 			player:teleportTo(Position(p.x, p.y + 1, p.z), true)
+			player:setDirection(DIRECTION_NORTH) -- facing the NPC, so it answers "hi" and not a neighbour (NF1's rule)
 		end
 		player:setBankBalance(player:getBankBalance() + 1000)
 		state(player, "goto")

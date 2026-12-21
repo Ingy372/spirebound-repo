@@ -1455,21 +1455,23 @@ DECOR = [(2785, "big table kit"), (2640, "picture"), (2985, "potted flower"), (8
 
 DECOR_CASES = [
     dict(name="HF1 Housewright Orla sells house decor for gold: a table, a picture, a plant, a trophy stand, a clock", voc=4, level=30, stay=2,
-         # (the trade window's buy packet fails for every shop in this harness, TC1 included: roadmap HB17. The purchase goes
-         # through the NPC's own sale instead, with its money and weight checks.)
-         logins=[[(3, "say", "/hs reset"), (1, "say", "/hs bag 50000"), (1, "say", "/hs goto Housewright Orla"), (1, "say", "hi")]
-                 + [(1, "say", "/hs npcbuy %d Housewright Orla" % i) for i, _n in DECOR]],
-         check=lambda lines: ((lambda c: (all(r["got"] == 1 for r in c) and len(c) == len(DECOR) and c[-1]["bag"] < 50000,
-                                          ", ".join("%s %s" % (n, r["got"]) for (_i, n), r in zip(DECOR, c)) + "; gold left %s" % c[-1]["bag"]))(_hs(lines, "npcbuy")))),
+         # bought as a player does: "hi", "trade", then the trade window's buy packet for each piece (HB17)
+         logins=[[(3, "say", "/hs reset"), (1, "say", "/hs bag 50000"), (1, "say", "/hs goto Housewright Orla"), (1, "say", "hi"),
+                  (1, "npc", "trade")]
+                 + [step for i, _n in DECOR for step in ((1, "buy", "%d 1" % i), (1, "say", "/hs count %d" % i))]
+                 + [(1, "say", "/hs bag 0")]],
+         check=lambda lines: ((lambda c, b: (all(r["n"] == 1 for r in c) and len(c) == len(DECOR) and b[-1]["bag"] < 50000,
+                                             ", ".join("%s %s" % (n, r["n"]) for (_i, n), r in zip(DECOR, c)) + "; gold left %s" % b[-1]["bag"]))
+                              (_hs(lines, "count"), _hs(lines, "bag")))),
     dict(name="HP1 a spear on a gold house floor and one on a paid house's fixed furniture (then restart)", voc=4, level=30, stay=2,
          charname="Housing Keeper",
-         # a spear left on a gold house's floor and one on Ashcourt's fixed table (this harness's move packets don't move
-         # items, like its shop purchases: roadmap HB17; what is checked here is that both survive a restart)
+         # a spear thrown from the hand onto a gold house's floor and onto Ashcourt's fixed table with the real move
+         # packet, as a drag does (HB17); what is checked here is that both lie there, and in HP2 that both survive a restart
          logins=[[(3, "say", "/hs resetall"), (1, "say", "/hs owngold 30"), (1, "say", "/hs gold 100000"),
                   (1, "say", "/hs jump %d %d %d" % (FLOOR30[0], FLOOR30[1] - 1, FLOOR30[2])),
-                  (1, "say", "/hs spawn %d %d %d 3277" % FLOOR30),
+                  (1, "say", "/hs hand 3277"), (1, "move", "65535 6 0 3277 0 %d %d %d 1" % FLOOR30),
                   (1, "say", "/hs coins 3000"), (1, "say", "/hs shop on"), (1, "say", "!shop buy estate_ashcourt"),
-                  (1, "say", "/hs spawn %d %d %d 3277" % FIX42),
+                  (1, "say", "/hs nearfix 42 0"), (1, "say", "/hs hand 3277"), (1, "move", "65535 6 0 3277 0 %d %d %d 1" % FIX42),
                   (1, "say", "/hs look %d %d %d 3277" % FLOOR30), (1, "say", "/hs look %d %d %d 3277" % FIX42), (1, "say", "/hs save"),
                   (1, "say", "/hs shop off")]],
          check=lambda lines: ((lambda l: (l[0]["n"] == 1 and l[1]["n"] == 1, "spear on the gold house floor %s, on Ashcourt's furniture %s"
