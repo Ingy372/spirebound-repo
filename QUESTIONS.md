@@ -57,6 +57,11 @@ All of Floor 1 now speaks Portuguese and Spanish: every person, every quest, the
 
 ## Answered
 
+### Q165. Mounts built on Tibia's frames: may they go into the game? (2026-12-21, mounts built on a base)
+The Chime Hart, the Hornwater Steer and the Horned Grazer are drawn on top of Tibia mounts' own frames (Jay's method of 2026-12-20), so their pose, legs and outline still follow Tibia's art. The older rule is that nothing of Tibia's art goes into ours and no Tibia sprite goes into the repository.
+- **My recommendation:** use them in the game on Jay's PC for playtesting, as Tibia's placeholder sprites are used today; keep them out of the shop and out of the repository.
+- **Jay's answer (2026-12-21):** **Yes, playtest only**. These mounts may be installed in the client on Jay's PC for playtests. They are not sold or offered in the shop and their sprites and work files stay under `.local/`, never committed, until Jay says otherwise.
+
 ### Q157. The shop's "finisher effects": what do they show on now? (2026-12-11, sword skills shelved)
 The Spire Shop plans three cosmetic "finisher effects" (shattering glass, a lightning fork, a bloom of petals, 600 coins each). They were meant to play when a sword-skill finisher landed. Sword skills are shelved, so they have nothing to play on. They are not on sale yet (the shop is not open), so nothing a player owns is touched.
 - **My recommendation:** keep all three and play them on the **killing blow**: when your hit finishes a monster, your effect bursts on it. It is seen more often than a sword-skill finisher was, and it keeps the name.
