@@ -162,7 +162,9 @@ def precheck(testers, out, wd, seconds=900, begin=None):
             notes.append(f"{name} never ran low on potions, so bought none (buying is proven by the resupply proof)")
         if lvl >= 10 and "level 10 weapon" not in t.milestones and not weapon_proof:
             why.append(f"{name}: level {lvl} without the level 10 weapon")
-        if lvl <= lv0 and not (lv0 >= 15 and xp > xp0):
+        # from level 10 a level takes most of the 15 minutes, and a --from-level run starts at the temple and walks out
+        # (NR10, 2026-12-20: about 12 of the 15 minutes): experience gained counts there, as it does from level 15
+        if lvl <= lv0 and not (lv0 >= 10 and xp > xp0):
             why.append(f"{name}: gained no level in {seconds // 60} minutes (level {lv0})")
         notes.append(f"{name} level {lv0} to {lvl}, {t.bought_potions} potions bought")
     for w in why:
