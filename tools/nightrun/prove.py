@@ -193,6 +193,9 @@ def set_level(char, cls, level, supplies=((266, 15), (268, 30)), floor=1):
         supplies = tuple(supplies) + VERDANT_PAIR
     mysql(f"UPDATE players SET level={level}, experience={exp_for(level)}, healthmax={hp}, health={hp}, manamax={mp}, "
           f"mana={mp}, cap={cap}, posx={x}, posy={y}, posz={z} WHERE id={pid};")
+    # a death leaves the experience it settles at the next login (difficulty_events.lua settleExperience): left in place it
+    # put a tester set to level 20 back to the level it died at (NR10, 2026-12-21: the Ranger to 19, the Mystic to 11)
+    mysql(f"DELETE FROM kv_store WHERE key_name = 'player.{pid}.spirebound.deathExpTarget';")
     bp = NC.sql(f"SELECT sid FROM player_items WHERE player_id={pid} AND pid=3")
     top = NC.sql(f"SELECT MAX(sid) FROM player_items WHERE player_id={pid}")
     if bp:
