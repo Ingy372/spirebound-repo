@@ -385,6 +385,8 @@ class Proof:
             shutil.rmtree(self.out, ignore_errors=True)
         self.out.mkdir(parents=True, exist_ok=True)
         self.wd = WD.Watchdog(self.out, NC.write_dir(), NC.OUT / "server.log")
+        for i in range(3):                       # the proof before this one keeps its own log (NR16)
+            NC.path(TAG, i).unlink(missing_ok=True)
         self.t = HD.Tester(TAG, CHAR, ACCOUNT, self.out, self.wd)
         self.HD = HD
 
@@ -398,6 +400,7 @@ class Proof:
             self.t.client.stop()
         finally:
             self.t.client.kill()
+            self.t.client.keep_log()             # into this proof's own folder
 
     def picture(self):
         st = self.t.st or {}

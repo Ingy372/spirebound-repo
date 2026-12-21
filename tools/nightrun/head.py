@@ -703,7 +703,10 @@ class Tester:
                 if s.get("do") == "hunt":
                     s["seconds"], s["home"] = 90, list(gate)
             self.play(steps, f"{g['title']} {kind}")
-            if self.town_due() or self.total("died") > b_dead or time.time() > getattr(self, "end", 1e18):
+            why = self.town_due() or ("a death" if self.total("died") > b_dead else None) \
+                or ("the run's end" if time.time() > getattr(self, "end", 1e18) else None)
+            if why:
+                self.note(f"lap of {g['title']} ended after {kind}: {why}")   # NR16: why a lap stopped
                 break
             if self.played - t > 1500:                       # 25 minutes on one lap: something holds it up
                 self.avoid[g["id"]] = self.played + 1800
