@@ -501,7 +501,7 @@ def p_ground_choice():
 def p_give_up():
     """A ground that kills it twice in an hour is left: the next choice is another ground."""
     import head as HD
-    how = prepare("Mystic", level=9, drop=POTIONS, clear_loot=True)
+    how = prepare("Mystic", level=6, drop=POTIONS, clear_loot=True)   # NR16: a level 9 Mystic now survives Wolf Copse's solo routes (no party cave)
     p = Proof("give_up", "Mystic")
     try:
         p.start()
