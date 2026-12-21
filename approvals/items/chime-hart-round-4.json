@@ -1,0 +1,16 @@
+{
+  "id": "chime-hart-round-4",
+  "title": "Chime Hart, round 4: the chest redrawn smooth",
+  "kind": "art",
+  "date": "2026-12-20",
+  "status": "open",
+  "ask": "Is the hart's chest right now? Left: the Tibia mount. Right: ours.",
+  "recommend": "Yes",
+  "old": [
+    ".local/review/rebase/hart_v3.png"
+  ],
+  "new": [
+    ".local/review/rebase/hart_v4.png"
+  ],
+  "pictures": []
+}
