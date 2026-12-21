@@ -22,7 +22,10 @@ sys.path.insert(0, str(ROOT / "tools"))
 NPC = ROOT / "server" / "data-spirebound" / "npc"
 
 # a whole string literal handed to the player: setMessage(..., "x"), text = "x", say("x", ...) (not "x" .. more)
-LINE = re.compile(r'(?:setMessage\(MESSAGE_\w+,\s*|text\s*=\s*|:say\()"((?:[^"\\]|\\.)*)"\s*[,)]')
+LINE = re.compile(r'(?:setMessage\(MESSAGE_\w+,\s*|text\s*=\s*|:say\()"((?:[^"\\]|\\.)*)"\s*[,)]'
+                  r'|^local [A-Z_]+ = "((?:[^"\\]|\\.)*)"\s*$', re.M)
+TABLE = re.compile(r"local [A-Z_]+ = \{\n(.*?)\n\}", re.S)
+STRING = re.compile(r'"((?:[^"\\]|\\.)*)"')
 KEYWORD = re.compile(r"\{[^}]+\}")
 MARK = re.compile(r"\|PLAYERNAME\||<\d+>")
 
@@ -30,10 +33,14 @@ MARK = re.compile(r"\|PLAYERNAME\||<\d+>")
 def lines_of(path: Path) -> list[str]:
     text = path.read_text(encoding="utf-8")
     text = re.sub(r"npcConfig\.voices\s*=\s*\{.*?\n\}", "", text, flags=re.S)   # voices go to everyone, in English
+    text = re.sub(r'(?m)^\s*--[^\n]*$', "", text)            # comment lines (tables keep notes in them)
+    found = [m.group(1) or m.group(2) for m in LINE.finditer(text)]
+    for block in TABLE.finditer(text):   # tables of lines the script picks from (TIPS, LINES...)
+        found += [m.group(1) for m in STRING.finditer(block.group(1)) if len(m.group(1).split()) >= 3]
     out = []
-    for m in LINE.finditer(text):
-        t = m.group(1).replace('\\"', '"').replace("\\n", "\n").replace("\\\\", "\\")
-        if t.strip() and t not in out:
+    for t in found:
+        t = t.replace('\\"', '"').replace("\\n", "\n").replace("\\\\", "\\")
+        if t.strip() and not t[0].isspace() and t not in out:   # (" ..." is the tail of a longer line)
             out.append(t)
     return out
 
@@ -73,6 +80,7 @@ def translated(line: str, exact, rules) -> bool:
     if line in exact:
         return True
     sample = line.replace("|PLAYERNAME|", "Ana Lima")   # the library fills the name in before the line is sent
+    sample = re.sub(r"#[a-z_]+#", "12", sample)           # SpireFacts.fill puts the level in (lib/spirebound/facts.lua)
     return sample in exact or any(r.match(sample) for r in rules)
 
 
