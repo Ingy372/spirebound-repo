@@ -1411,7 +1411,12 @@ function handlers.walk(player)
     end
     if step.fight ~= false and blocked and fight(player, NEAR) then
         stepData.lastMove = now()
-        if plan.fair then stepT = stepT + TICK / 1000 end -- (night run) time spent fighting is not time lost walking
+        -- (night run) time spent fighting is not time lost walking, up to 4 minutes a step (NR16: surrounded by seven
+        -- wolves on a walk, a Ranger fought on for good and its batch outran the tester's 15-minute wait)
+        if plan.fair and (stepData.fightExt or 0) < 240 then
+            stepT = stepT + TICK / 1000
+            stepData.fightExt = (stepData.fightExt or 0) + TICK / 1000
+        end
         return
     end
     if not stepData.lastPos or dist(stepData.lastPos, pos) > 0 or stepData.lastPos.z ~= pos.z then
