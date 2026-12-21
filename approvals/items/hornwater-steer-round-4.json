@@ -1,0 +1,15 @@
+{
+  "id": "hornwater-steer-round-4",
+  "title": "Hornwater Steer, round 4: a shaggy humped bull with a new head and collar",
+  "kind": "art",
+  "date": "2026-12-20",
+  "status": "open",
+  "ask": "Is the steer at the hart's level? Left: the Tibia mount. Right: ours.",
+  "recommend": "Yes",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/rebase/steer_v7.png",
+    ".local/review/rebase/_cmp.png"
+  ]
+}
