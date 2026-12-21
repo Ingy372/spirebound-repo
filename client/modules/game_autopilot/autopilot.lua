@@ -1661,7 +1661,11 @@ local function useKit(player)
     for _, m in ipairs(monsters(player)) do
         if m.d <= 2 then close = close + 1 end
     end
-    local reserve = (#(kit.ally or {}) > 0) and 0.35 * maxMana or 0
+    -- (NR1, 2026-12-21) attack spells also leave the mana for the cheapest self-heal: the Vanguard spent its small pool
+    -- on Rending Blow and Heavy Strike, so in the 2026-12-07 pre-check Second Wind was weighed 329 times and never
+    -- affordable when it was hurt (57 mana potions drunk while hurt and short of its 30 mana)
+    local healMana = (kit.heal[1] and not kit.heal[1].last) and kit.heal[1].mana or 0
+    local reserve = math.max((#(kit.ally or {}) > 0) and 0.35 * maxMana or 0, healMana)
     local best, bestScore
     for _, list in ipairs({ kit.skills, kit.attack }) do
         for _, e in ipairs(list) do

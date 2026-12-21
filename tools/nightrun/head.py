@@ -1172,6 +1172,9 @@ def caster_selftest() -> bool:
         bad.append("the client no longer knows the mana shield by its spellbook text")
     if "cast(e, 'mana shield')" not in pilot or "PlayerStates.ManaShield" not in pilot:
         bad.append("the client no longer keeps the mana shield up")
+    # NR1 (2026-12-21): the Vanguard never cast Second Wind because its attack spells spent the mana the heal needs
+    if "local reserve = math.max(" not in pilot or "kit.heal[1].mana or 0" not in pilot:
+        bad.append("attack spells no longer keep the mana for the cheapest heal (autopilot.lua useKit, NR1)")
     for c in CASTERS:
         hp, mp = SUPPLY[c][0], SUPPLY[c][1]
         if hp > 5 or mp < 50:

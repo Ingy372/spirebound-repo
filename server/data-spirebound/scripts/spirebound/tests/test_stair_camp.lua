@@ -39,6 +39,19 @@ end
 local HAM, ROUGH, FLAWLESS, HP, MP = 3582, 16124, 16120, 266, 268
 local ACC0 = 970000 + math.random(1000, 8999) * 10 -- accounts no real player has, fresh each test boot
 
+-- FT1 (2026-12-21): the account cap is kept in the database per account and day (C.KV_ACC, "<account>|<day>"), and
+-- the test copies on Jay's PC keep their database from one boot to the next. A boot whose random accounts met an
+-- earlier boot's on the same day found the account already full, and Reyne took no ham ("expected 40, got 100").
+-- So the test clears its accounts' days before it starts and again when it ends.
+local function clearAccounts(now)
+	local store = kv.scoped(C.KV_ACC)
+	for acc = ACC0, ACC0 + 99 do
+		for day = 0, 3 do
+			store:remove(tostring(acc) .. "|" .. C.day(now + day * 86400))
+		end
+	end
+end
+
 SpireTest.add("FU3 Stair Camp: empty to full through the quartermaster, caps hold, opening day pays out", function()
 	local now = os.time()
 	local names = {}
@@ -49,6 +62,9 @@ SpireTest.add("FU3 Stair Camp: empty to full through the quartermaster, caps hol
 	local beaconsBefore = SpireBeacons.get(1)
 	C.reset()
 	C.testRec = {} -- the Axe-Lord stands
+	-- what an earlier boot of the same day leaves behind: this account already full for today
+	kv.scoped(C.KV_ACC):set(tostring(ACC0 + 1) .. "|" .. C.day(now), D.accountCap)
+	clearAccounts(now)
 	local h = talker()
 	local ok, err = pcall(function()
 		-- a character's cap: 60 ham is 120 points, the rest stays in the bag
@@ -161,9 +177,11 @@ SpireTest.add("FU3 Stair Camp: empty to full through the quartermaster, caps hol
 	SpireBeacons.put(1, beaconsBefore)
 	C.reset()
 	C.testRec = nil
+	clearAccounts(now)
 	if not ok then
 		error(err, 0)
 	end
+	SpireTest.eq(kv.scoped(C.KV_ACC):get(tostring(ACC0 + 1) .. "|" .. C.day(now)), nil, "no account points left for the next boot")
 end)
 
 SpireTest.add("FU3 Stair Camp: a floor cleared before anyone helped pays out silently", function()
