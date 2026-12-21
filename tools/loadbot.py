@@ -11,7 +11,8 @@ Protocol notes (Canary v3.6.1, src/server/network/protocol/*.cpp):
   * every packet: u16 size in 8-byte blocks, u32 sequence number, then the body (XTEA after login);
   * the server opens with a challenge (timestamp + random byte) that the login packet must echo;
   * the login packet carries an RSA block with our XTEA key, the session token and the character name;
-  * incoming packets are never decrypted after the first few (saves CPU): the client answers pings blindly.
+  * incoming packets are never decrypted after the first few (saves CPU), unless a "listen" step asks (NR15): the
+    client answers pings blindly.
 """
 from __future__ import annotations
 
@@ -75,6 +76,7 @@ class Bot:
         self.state = "new"
         self.error = ""
         self.writer = None
+        self.listen = None                        # NR15: (file, words) once a "listen" step has run
 
     def frame(self, body: bytes, checksum: int) -> bytes:
         return struct.pack("<HI", (len(body)) // 8, checksum) + body
@@ -144,6 +146,16 @@ class Bot:
                 while True:
                     raw = await self.read_packet(reader)
                     self.stats["bytes"] += len(raw) + 2
+                    if self.listen:               # NR15: decrypt and note each packet that carries the words listened for
+                        path, needle = self.listen
+                        try:
+                            data = self.decode(raw)
+                        except Exception:         # noqa: BLE001  (a packet we cannot read is simply not noted)
+                            continue
+                        at = data.find(needle)
+                        if at >= 0:
+                            with open(path, "a") as f:
+                                f.write("%d %s\n" % (at, data.hex()))
 
             drainer = asyncio.create_task(drain_incoming())
             try:
@@ -197,6 +209,10 @@ class Bot:
                         if body:
                             self.send(body)
                             await self.writer.drain()
+                        continue
+                    if kind == "listen":              # NR15: "file words": from now on, every packet that carries these
+                        path, words = text.split(" ", 1)   # words goes into the file as "offset hex" (one per line)
+                        self.listen = (path, words.encode("latin-1"))
                         continue
                     if kind == "mount":               # HL10: the mount key: "1" to get on, "0" to get off
                         self.send(bytes([0xD4, int(text)]))

@@ -66,12 +66,15 @@ def lead_home(t, wyn):
     boxed = 0
     for h in hops:
         before = (t.st.get("x"), t.st.get("y"))
-        if boxed:
-            # boxed in by grazing ponies of other herds (they never step aside: proof f2_stable, 2026-12-09, ten minutes
-            # against the rocks): strike one so its herd bolts clear, as a player would; the led pony is never struck
+        if boxed >= 3:
+            # boxed in by grazing ponies (proof f2_stable, 2026-12-09: ten minutes against the rocks). Since NR15
+            # (2026-12-21) they step aside within a second or two, so three hops without moving means the game's
+            # give-way failed: report it, then strike one so its herd bolts clear, as a player would (never the led pony)
+            if boxed == 3:
+                t.wd.trouble(t, "stuck", "The First Saddle: grazing ponies did not make way on the road home (NR15)")
             h = dict(h, fight=True, herd=True)
-        st = t.play([h, {"do": "wait", "seconds": 3, "noDefend": not boxed}], "leading the pony")
-        boxed = (st.get("x"), st.get("y")) == before
+        st = t.play([h, {"do": "wait", "seconds": 3, "noDefend": boxed < 3}], "leading the pony")
+        boxed = boxed + 1 if (st.get("x"), st.get("y")) == before else 0
         text = " ".join(t.messages(st))
         if "slipped its halter" in text:
             t.wd.trouble(t, "no_progress", "The First Saddle: the pony slipped its halter on the way home")
@@ -129,11 +132,12 @@ def first_saddle(t, wp, npc_named):
                      {"do": "wait", "seconds": 2, "noDefend": True}], "an oat cake")
         text = " ".join(t.messages(st))
         m = re.search(r"\((\d) of 3\)", text)
-        took = _count(st, OAT_CAKE) < cakes       # the game took the cake (its "halter on" line can go missing: NR14)
+        took = _count(st, OAT_CAKE) < cakes       # the game took the cake (its "halter on" line went missing until NR15)
         if "halter on" in text or (not m and took and offers >= 2) or (not m and "bolts" not in text
                                                                          and "skittish" not in text and gentled(t)):
             # (NR14, 2026-12-09: the game took the third cake and put the halter on, but its line never reached the
-            # client log; the quest log says so too: "lead your haltered pony home")
+            # client log; the quest log says so too: "lead your haltered pony home". NR15, 2026-12-21: fixed, the led
+            # pony no longer hides its health; the fallbacks stay for older servers)
             t.note("The First Saddle: the pony is gentled, leading it home")
             break
         if m:

@@ -1,6 +1,9 @@
 -- HL10 (The First Saddle): the gentled Fell Pony you lead home on its halter. It follows its gentler as a summon,
 -- cannot be attacked or attack, and stops dead when a monster comes near it (lib/spirebound/mounts.lua M.leadBeat).
 -- Its look and name are set to the herd's coat when it is haltered (placeholder look until the Fell Pony art).
+-- Its health bar shows (NR15, 2026-12-21): the engine describes a player's summon with hidden health to the client as
+-- "hidden" but still adds its master's id, the client reads four bytes too few, and everything else in that packet is
+-- lost, the halter line among them. Never hide the health of anything that becomes a player's summon.
 local mType = Game.createMonsterType("Haltered Fell Pony")
 local monster = {}
 
@@ -23,7 +26,7 @@ monster.strategiesTarget = { nearest = 100 }
 monster.flags = {
 	summonable = false, attackable = false, hostile = false, convinceable = false, pushable = false,
 	rewardBoss = false, illusionable = false, canPushItems = false, canPushCreatures = false,
-	staticAttackChance = 90, targetDistance = 1, runHealth = 0, healthHidden = true, isBlockable = false,
+	staticAttackChance = 90, targetDistance = 1, runHealth = 0, healthHidden = false, isBlockable = false,
 	canWalkOnEnergy = false, canWalkOnFire = false, canWalkOnPoison = false,
 }
 

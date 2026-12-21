@@ -99,3 +99,101 @@ function gone.onDeath(creature)
 	return true
 end
 gone:register()
+
+-- NR15 (2026-12-21): grazing Fell Ponies make way for people. A night tester leading its pony home was boxed in
+-- against rocks by ponies of three herds for ten minutes. Once a second, a free pony (not led, not bolting) standing
+-- next to a player steps to a free tile further away, when that player is not gentling the pony's own herd (they need
+-- it close for the oat cakes) or has two free tiles round them or fewer (hemmed in). It stays within the oat cake's
+-- reach (two tiles), so a pony that steps aside can still be offered a cake. (creature:move skips the engine's own
+-- tile checks, so openTile below makes them.)
+H.GIVE_WAY_MS = 1000
+H.HEMMED = 2 -- a player with this many free tiles round them or fewer is hemmed in
+H.DIRS = {
+	{ 0, -1, DIRECTION_NORTH }, { 1, 0, DIRECTION_EAST }, { 0, 1, DIRECTION_SOUTH }, { -1, 0, DIRECTION_WEST },
+	{ 1, -1, DIRECTION_NORTHEAST }, { 1, 1, DIRECTION_SOUTHEAST }, { -1, 1, DIRECTION_SOUTHWEST }, { -1, -1, DIRECTION_NORTHWEST },
+}
+
+-- Pure: the directions a pony at `pony` ({x, y}) may step in to make way for the player at `me` ({x, y}), best first:
+-- only steps that end two tiles from the player, onto a tile `free(x, y)` allows; straight steps before diagonal ones.
+function H.giveWay(pony, me, free)
+	local out = {}
+	for i, d in ipairs(H.DIRS) do
+		local x, y = pony.x + d[1], pony.y + d[2]
+		if math.max(math.abs(x - me.x), math.abs(y - me.y)) >= 2 and free(x, y) then
+			table.insert(out, { dir = d[3], rank = (i <= 4 and 0 or 1) })
+		end
+	end
+	table.sort(out, function(a, b)
+		return a.rank < b.rank
+	end)
+	local dirs = {}
+	for _, o in ipairs(out) do
+		table.insert(dirs, o.dir)
+	end
+	return dirs
+end
+
+-- Pure: should a pony of `herd` make way for this player? `s` is the player's First Saddle state, `freeTiles` how
+-- many free tiles stand round the player.
+function H.shouldGiveWay(herd, s, freeTiles)
+	if freeTiles <= H.HEMMED then
+		return true
+	end
+	return not (s and s.stage == "herd" and s.herd == herd)
+end
+
+local function openTile(p)
+	local t = Tile(p)
+	return t and t:getGround() and not t:hasFlag(TILESTATE_BLOCKSOLID) and not t:hasFlag(TILESTATE_BLOCKPATH)
+		and not t:hasFlag(TILESTATE_PROTECTIONZONE)		and not t:hasFlag(TILESTATE_FLOORCHANGE) and not t:getTopCreature() and true or false
+end
+
+local function freeRound(pos)
+	local n = 0
+	for _, d in ipairs(H.DIRS) do
+		if openTile(Position(pos.x + d[1], pos.y + d[2], pos.z)) then
+			n = n + 1
+		end
+	end
+	return n
+end
+
+-- One player: the free ponies next to them step aside. Returns how many stepped (for the tests).
+function H.makeWay(player)
+	local me = player:getPosition()
+	local moved, freeTiles, s = 0, nil, nil
+	for _, c in ipairs(Game.getSpectators(me, false, false, 1, 1, 1, 1)) do
+		local herd = c:isMonster() and not c:getMaster() and not H.bolting[c:getId()] and SpireMounts
+			and SpireMounts.herdOfName(c:getName())
+		if herd then
+			freeTiles = freeTiles or freeRound(me)
+			s = s or (SpireMounts.saddle and SpireMounts.saddle(player)) or false
+			if H.shouldGiveWay(herd, s or nil, freeTiles) then
+				local cp = c:getPosition()
+				for _, dir in ipairs(H.giveWay(cp, me, function(x, y) return openTile(Position(x, y, cp.z)) end)) do
+					if c:move(dir) == RETURNVALUE_NOERROR then
+						moved = moved + 1
+						break
+					end
+				end
+			end
+		end
+	end
+	if moved > 0 then
+		H.madeWay[player:getId()] = (H.madeWay[player:getId()] or 0) + moved
+	end
+	return moved
+end
+H.madeWay = H.madeWay or {} -- player id -> ponies that have stepped aside for them (read by the tests)
+
+local giveWay = GlobalEvent("SpireHerdGiveWay")
+function giveWay.onThink(interval)
+	for _, p in ipairs(Game.getPlayers()) do
+		if not p:getGroup():getAccess() then
+			pcall(H.makeWay, p)
+		end
+	end
+	return true
+end
+giveWay:interval(H.GIVE_WAY_MS)
+giveWay:register()

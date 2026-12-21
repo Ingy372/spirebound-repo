@@ -2221,6 +2221,63 @@ FG1_CASES = [dict(name="FG1 Hearthgate's Company Board opens the board when used
 REVIEW_CASES += FG1_CASES
 
 
+# NR15 (1): the halter line reaches the client. The third oat cake through the game's own path (dev_nightq.lua /nq
+# saddle, then dev_mounts.lua's goto and cake); the test client decrypts what the server sends and notes each packet
+# that carries "halter on" (loadbot "listen"), and the server reads that note back (/nq heard). The line always left the
+# server; OTClient lost it because the packet before it in the same bundle (the led pony made the player's summon) was
+# described wrongly when the pony hid its health: "hidden" (05) followed by the player's own id, which OTClient never
+# reads. /nq heard also looks for those bytes in the packet (wrong=1) and logs whether the led pony hides its health.
+_NR15_HEARD = "{sparfile}.listen"
+
+
+def _check_nr15_halter(lines):
+    prep = _rv(lines, "nqsaddle")[0]
+    heard = _rv(lines, "nqheard")[0]
+    st = _rv(lines, "hl10state")[-1]
+    ok = (prep["stage"] == "herd" and st["stage"] == "lead" and heard["packets"] >= 1 and heard["wrong"] == 0
+          and heard["hidden"] == 0)
+    return ok, ("before: stage %s, offers %s; after the third cake: stage %s; packets with the halter line the client got: "
+                "%s; in them a summon described as hidden with its master's id (what OTClient cannot read): %s; the led pony "
+                "hides its health: %s" % (prep["stage"], prep["offers"], st["stage"], heard["packets"], heard["wrong"],
+                                         heard["hidden"]))
+
+
+NR15_CASES = [dict(name="NR15 the halter line reaches the client on the third oat cake", voc=3, level=40, stay=3,
+                   logins=[[(3, "say", "/nq saddle " + _NR15_HEARD), (1, "listen", _NR15_HEARD + " halter on"),
+                            (2, "say", "/hl10 goto meadow"), (2, "say", "/hl10 cake {sparfile}"), (3, "say", "/hl10 state"),
+                            (1, "say", "/nq heard " + _NR15_HEARD), (1, "say", "/nq boxclear")]],
+                   check=_check_nr15_halter)]
+REVIEW_CASES += NR15_CASES
+
+
+# NR15 (2): grazing ponies never box a player in (scripts/spirebound/floor2_herds.lua H.makeWay, once a second). A
+# character leading its pony home stands against the rocks at 2264,1257 (where the night tester was trapped for ten
+# minutes) with herd ponies of all three coats on every free tile round it; another, gentling the Dun herd in the open,
+# keeps its ponies close (they only step aside for it when it is hemmed in).
+def _check_nr15_box(lines):
+    box, st = _rv(lines, "nqbox")[0], _rv(lines, "nqboxstate")[-1]
+    ok = box["ponies"] >= 3 and box["free"] <= 2 and st["stepped"] >= 1 and st["free"] > box["free"] and st["near"] < box["ponies"]
+    return ok, ("leading at %(x)s,%(y)s: %(ponies)s ponies round, %(free)s free tiles; " % box
+                + "after four seconds: %(stepped)s stepped aside, %(free)s free tiles, %(near)s ponies still next to you" % st)
+
+
+def _check_nr15_gentle(lines):
+    box, st = _rv(lines, "nqbox")[0], _rv(lines, "nqboxstate")[-1]
+    ok = box["ponies"] >= 1 and box["free"] > 2 and st["stepped"] == 0
+    return ok, ("gentling at %(x)s,%(y)s with %(ponies)s Dun ponies beside you and %(free)s free tiles; " % box
+                + "after four seconds %(stepped)s stepped aside (want 0: they stay within the oat cake's reach)" % st)
+
+
+NR15_BOX_CASES = [
+    dict(name="NR15 herd ponies step aside for a player leading a pony home", voc=4, level=45, stay=2,
+         logins=[[(3, "say", "/nq box lead"), (4, "say", "/nq boxstate"), (1, "say", "/nq boxclear")]], check=_check_nr15_box),
+    dict(name="NR15 the herd being gentled stays close", voc=1, level=45, stay=2, delay=2,
+         logins=[[(3, "say", "/nq box gentle"), (4, "say", "/nq boxstate"), (1, "say", "/nq boxclear"),
+                  (12, "say", "/rv floorsreset")]], check=_check_nr15_gentle),
+]
+REVIEW_CASES += NR15_BOX_CASES
+
+
 async def review_test(only=None):
     e = env()
     db = config_value("mysqlDatabase")

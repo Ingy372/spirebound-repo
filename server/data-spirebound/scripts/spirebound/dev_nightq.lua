@@ -6,6 +6,17 @@
 --                          Hearthgate's Company Board (point company_board) and write its "x y z id stackpos" into
 --                          <file> (for the bot's "usefile"); logs whether the board stands there
 --   /nq boardstate         FG1: log whether you are listed, for what and with which note
+--   /nq saddle <file>      NR15: <file> (what the test client heard) emptied; Floor 2 open; The First Saddle at its last oat cake (two taken long ago, this week's
+--                          herd, the near meadow), with a halter and one oat cake in the bag (then /hl10 goto meadow and
+--                          /hl10 cake: the third cake through the game's own path)
+--   /nq box <lead|gentle>  NR15: Floor 2 open; "lead": you are leading your pony home, standing against the rocks at
+--                          2264,1257, with herd ponies of all three coats on every free tile round you; "gentle": you
+--                          are gentling the Dun herd, in the open beside Dun ponies, with room round you
+--   /nq boxstate           NR15: log the free tiles round you, the herd ponies next to you and how many stepped aside
+--   /nq boxclear           NR15: the ponies /nq box made are gone again
+--   /nq heard <file>       NR15: log how many packets the test client wrote into <file> (its "listen" step), whether
+--                          one describes a creature as "hidden" (05) followed by your own id (the engine's summon fault
+--                          that OTClient cannot read), and whether your led pony hides its health
 if os.getenv("SPIRE_LOADTEST") ~= "1" then
 	return
 end
@@ -25,6 +36,20 @@ local function write(file, line)
 		f:write(line .. "\n")
 		f:close()
 	end
+end
+
+local boxed = {} -- player id -> the ponies /nq box made
+
+local function freeRound(pos) -- tiles round pos a person could step onto now
+	local n = 0
+	for _, d in ipairs(SpireHerds.DIRS) do
+		local t = Tile(Position(pos.x + d[1], pos.y + d[2], pos.z))
+		if t and t:getGround() and not t:hasFlag(TILESTATE_BLOCKSOLID) and not t:hasFlag(TILESTATE_BLOCKPATH)
+			and not t:getTopCreature() then
+			n = n + 1
+		end
+	end
+	return n
 end
 
 local BOARD = 2597 -- the notice board item (maps/hearthgate.py)
@@ -64,6 +89,127 @@ function nq.onSay(player, words, param)
 		end
 		logger.info("[LOADTEST] rv nqboardprep {} board={} stood={} first={}", name, board and 1 or 0, stood,
 			C.contents()[1] and C.contents()[1].key or "none")
+	elseif cmd == "saddle" then
+		local M, D = SpireMounts, SpireMountData
+		if rest ~= "" then
+			os.remove(rest)
+		end
+		if not Floors.get(1).bossDeadAt then
+			Floors.recordClear(1, { "Loadbot" }, nil, 0) -- Floor 2 open on this test copy (/rv floorsreset undoes it)
+		end
+		if player:getItemCount(D.HALTER) < 1 then
+			player:addItem(D.HALTER, 1)
+		end
+		if player:getItemCount(D.OAT_CAKE) < 1 then
+			player:addItem(D.OAT_CAKE, 1)
+		end
+		M.setSaddle(player, { stage = "herd", started = os.time(), herd = M.weekHerd(os.time()), meadow = 1,
+			offers = D.OFFERINGS - 1, last = 0 })
+		local s = M.saddle(player)
+		logger.info("[LOADTEST] rv nqsaddle {} stage={} herd={} offers={}", name, s.stage, s.herd, s.offers)
+	elseif cmd == "box" then
+		local M, H = SpireMounts, SpireHerds
+		if not Floors.get(1).bossDeadAt then
+			Floors.recordClear(1, { "Loadbot" }, nil, 0) -- Floor 2 open on this test copy (/rv floorsreset undoes it)
+		end
+		H.madeWay[player:getId()] = 0
+		boxed[player:getId()] = boxed[player:getId()] or {}
+		local made = boxed[player:getId()]
+		local coats = { "Dun Fell Pony", "Grulla Fell Pony", "Red Dun Fell Pony" }
+		local at, want
+		if rest == "gentle" then
+			M.setSaddle(player, { stage = "herd", started = os.time(), herd = M.herdOfName("Dun Fell Pony"), meadow = 1, offers = 0, last = 0 })
+			at, want = Position(2250, 1240, 7), 2
+			for dx = -3, 3 do -- an open spot near the reported one: every tile round it free
+				for dy = -3, 3 do
+					local q = Position(2264 + dx * 2, 1250 + dy * 2, 7)
+					local ok = true
+					for _, d in ipairs(SpireHerds.DIRS) do
+						local t = Tile(Position(q.x + d[1], q.y + d[2], 7))
+						if not t or not t:getGround() or t:hasFlag(TILESTATE_BLOCKSOLID) or t:getTopCreature() then
+							ok = false
+						end
+					end
+					if ok and Tile(q) and not Tile(q):getTopCreature() then
+						at = q
+						break
+					end
+				end
+				if at.x ~= 2250 then
+					break
+				end
+			end
+		else
+			M.setSaddle(player, { stage = "lead", started = os.time(), herd = M.herdOfName("Dun Fell Pony"), meadow = 1, offers = 3, last = 0 })
+			at, want = Position(2264, 1257, 7), 8
+		end
+		player:teleportTo(at, true)
+		local me = player:getPosition()
+		local n = 0
+		for i, d in ipairs(SpireHerds.DIRS) do
+			local q = Position(me.x + d[1], me.y + d[2], me.z)
+			local t = Tile(q)
+			if n < want and t and t:getGround() and not t:hasFlag(TILESTATE_BLOCKSOLID) and not t:getTopCreature() then
+				local name = rest == "gentle" and coats[1] or coats[(i % 3) + 1]
+				local c = Game.createMonster(name, q, false, true)
+				if c then
+					table.insert(made, c:getId())
+					n = n + 1
+				end
+			end
+		end
+		logger.info("[LOADTEST] rv nqbox {} mode={} x={} y={} ponies={} free={}", name, rest, me.x, me.y, n, freeRound(me))
+	elseif cmd == "boxstate" then
+		local me = player:getPosition()
+		local near = 0
+		for _, c in ipairs(Game.getSpectators(me, false, false, 1, 1, 1, 1)) do
+			if c:isMonster() and SpireMounts.herdOfName(c:getName()) then
+				near = near + 1
+			end
+		end
+		logger.info("[LOADTEST] rv nqboxstate {} free={} near={} stepped={}", name, freeRound(me), near,
+			SpireHerds.madeWay[player:getId()] or 0)
+	elseif cmd == "boxclear" then
+		for _, cid in ipairs(boxed[player:getId()] or {}) do
+			local c = Monster(cid)
+			if c then
+				c:remove()
+			end
+		end
+		boxed[player:getId()] = nil
+		player:kv():scoped(SpireMounts.PKV):remove("state")
+		logger.info("[LOADTEST] rv nqboxclear {}", name)
+	elseif cmd == "heard" then
+		local n, first, wrong = 0, -1, 0
+		local id = player:getId()
+		local mine = "05" .. string.format("%02x%02x%02x%02x", id % 256, math.floor(id / 256) % 256,
+			math.floor(id / 65536) % 256, math.floor(id / 16777216) % 256)
+		local f = rest ~= "" and io.open(rest, "r")
+		if f then
+			for line in f:lines() do
+				n = n + 1
+				local at, hex = line:match("^(%d+)%s+(%x+)")
+				if first < 0 then
+					first = tonumber(at) or -1
+				end
+				local from = 1
+				while hex do -- whole bytes only (an odd position would straddle two bytes)
+					local s = hex:find(mine, from, true)
+					if not s then
+						break
+					end
+					if s % 2 == 1 then
+						wrong = 1
+						break
+					end
+					from = s + 1
+				end
+			end
+			f:close()
+		end
+		local led = SpireMounts.ledPony and SpireMounts.ledPony(player)
+		logger.info("[LOADTEST] rv nqheard {} packets={} offset={} wrong={} hidden={} led={}", name, n, first, wrong,
+			led and led:isHealthHidden() and 1 or 0, led and 1 or 0)
 	elseif cmd == "boardstate" then
 		local e = SpireCompany.entries[player:getId()]
 		local noteIndex = 0

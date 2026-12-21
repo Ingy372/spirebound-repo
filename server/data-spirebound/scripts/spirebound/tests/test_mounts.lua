@@ -109,3 +109,30 @@ SpireTest.add("mounts: the stable keepers' words as the tower stands", function(
 	M.offered[999001] = nil
 	M.gentling[999001] = nil
 end)
+
+-- NR15 (2026-12-21): the engine describes a player's summon with hidden health as "hidden" but still adds its master's
+-- id; the client reads four bytes too few and drops the rest of that packet (the halter line went with it). The led
+-- pony shows its health. A real client hearing the line: tools/loadtest.py review --only NR15.
+SpireTest.add("mounts: the led pony never hides its health (the halter line reaches the client)", function()
+	local mt = MonsterType(M.LED_NAME)
+	SpireTest.eq(mt ~= nil, true, "the led pony's monster type exists")
+	SpireTest.eq(mt and mt:isHealthHidden(), false, "its health shows, so the client can read its description")
+end)
+
+-- NR15 (2026-12-21): grazing ponies make way (scripts/spirebound/floor2_herds.lua). Real characters boxed in by a herd:
+-- tools/loadtest.py review --only NR15.
+SpireTest.add("mounts: herd ponies step aside for people, but stay close to whoever is gentling them", function()
+	local H = SpireHerds
+	local all = function() return true end
+	local dirs = H.giveWay({ x = 10, y = 10 }, { x = 10, y = 11 }, all)
+	SpireTest.eq(dirs[1], DIRECTION_NORTH, "a pony just north of you steps straight north first")
+	for _, d in ipairs(dirs) do
+		SpireTest.eq(d ~= DIRECTION_SOUTH and d ~= DIRECTION_EAST and d ~= DIRECTION_WEST, true, "never a step that stays next to you")
+	end
+	SpireTest.eq(#H.giveWay({ x = 10, y = 10 }, { x = 10, y = 11 }, function() return false end), 0, "nowhere free: it stays")
+	SpireTest.eq(H.shouldGiveWay(1, { stage = "lead", herd = 1 }, 5), true, "leading a pony home: every herd makes way")
+	SpireTest.eq(H.shouldGiveWay(1, nil, 5), true, "a passer-by: the herd makes way")
+	SpireTest.eq(H.shouldGiveWay(1, { stage = "herd", herd = 1 }, 5), false, "gentling this herd with room: it stays close")
+	SpireTest.eq(H.shouldGiveWay(2, { stage = "herd", herd = 1 }, 5), true, "another herd makes way")
+	SpireTest.eq(H.shouldGiveWay(1, { stage = "herd", herd = 1 }, 2), true, "gentling but hemmed in: it makes way")
+end)
