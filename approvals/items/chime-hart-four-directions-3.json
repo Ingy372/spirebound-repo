@@ -3,7 +3,7 @@
   "title": "Chime Hart: four standing directions, on the Tibia frames",
   "kind": "art",
   "date": "2026-12-21",
-  "status": "open",
+  "status": "answered",
   "ask": "Every direction now keeps the body, legs and pose of the Tibia frame above it; only the head, antlers, coat and tack are ours. Do the four directions work?",
   "recommend": "Yes",
   "old": [],
@@ -11,5 +11,9 @@
   "pictures": [
     ".local/review/rebase/hart_dirs_v10_rider.png",
     ".local/review/rebase/hart_dirs_v10.png"
-  ]
+  ],
+  "answer": {
+    "words": "ok, unless we are creating some TOTALLY unique like a ufo or something that does not pre-exist in tibia, tibias art rules are what we follow. the east drawing is the only one acceptable. south should only have one eye, the blue collar is still off, the antlers are sideways. north is still crazy bumpy, west is much better, the chest is copying the chest of the deer above, but our deer doesnt have so much fluff at the chest. so it needs to be cleaned up.",
+    "date": "2026-12-21"
+  }
 }
