@@ -26,8 +26,12 @@ function login.onLogin(player)
 	if r.potions > 0 then
 		SpireGive.reward(player, 266, r.potions)
 	end
-	local text = string.format("Daily reward, day %d of 7: %d gold %s%s. Come back tomorrow for day %d.", day, r.gold, SpireGive.goldWhere(bag, bank),
+	local text = string.format("Season Path, welcome back (day %d of 7): %d gold %s%s. Come back tomorrow for day %d.", day, r.gold, SpireGive.goldWhere(bag, bank),
 		r.potions > 0 and (" and " .. r.potions .. " health potions") or "", day % 7 + 1)
+	-- N5 (Q58): the streak is the Season Path's daily "Come back today" goal; the gold is paid even with the Path off
+	if SpirePath and SpirePath.progress then
+		SpirePath.progress(player, "login", 1)
+	end
 	addEvent(function(pid)
 		local p = Player(pid)
 		if p then
@@ -39,9 +43,13 @@ end
 login:register()
 
 -- Every hour one climber online (level 8+, not staff, not last hour's winner) gets a little gold and a shout-out.
+-- N5 (Q58): on weekends only, a rare extra.
 local lastLucky
 local lucky = GlobalEvent("SpireLuckyClimber")
 function lucky.onThink(interval)
+	if not SpireDaily.extrasToday() then
+		return true
+	end
 	local list = {}
 	for _, p in ipairs(Game.getPlayers()) do
 		table.insert(list, { name = p:getName(), level = p:getLevel(), staff = p:getGroup():getAccess() })

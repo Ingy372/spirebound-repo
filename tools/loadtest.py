@@ -479,6 +479,18 @@ def _check_chest(lines):
     return first > 0 and 0 <= second < first, "first character +%d, second character of the account +%d (the daily refill)" % (first, second)
 
 
+def _check_n5(lines):
+    prep, r, q = _rv(lines, "tonightprep")[0], _rv(lines, "tonight")[0], _rv(lines, "quizask")
+    gained = r["points"] - prep["points"]
+    shown = all(r[k] == 1 for k in ("season", "daily", "beacon", "chronicle", "extras"))
+    good = (r["pathlogin"] == 1 and r["paidtoday"] == 1 and gained >= 10 and r["gold"] > prep["gold"] and shown
+            and len(q) == 2 and q[0]["asked"] == 0 and q[1]["asked"] == 1)
+    return good, ("Path login goal %s (+%d points), daily reward paid %s (gold %s -> %s), Tonight: Path %s, daily %s, Beacon %s, "
+                  "Chronicle %s, extras %s (%s lines); quiz on a weekday %s, on a weekend %s"
+                  % (r["pathlogin"], gained, r["paidtoday"], prep["gold"], r["gold"], r["season"], r["daily"], r["beacon"],
+                     r["chronicle"], r["extras"], r["lines"], q[0]["asked"] if q else "-", q[1]["asked"] if len(q) > 1 else "-"))
+
+
 def _check_dg(kind, want):
     def check(lines):
         r = _rv(lines, "dg")[0]
@@ -558,6 +570,14 @@ REVIEW_CASES = [
                               and _rv(lines, "state")[1]["gold"] == _rv(lines, "state")[0]["gold"],
                               "gold %s -> %s at the first login, %s after an 'other character' login" % (
                                   _rv(lines, "dailyfresh")[0]["gold"], _rv(lines, "state")[0]["gold"], _rv(lines, "state")[1]["gold"]))),
+    # N5 (Q58): the login streak is the Season Path's first daily goal, everything shows on the Journal's Tonight page,
+    # and the lucky climber and the Tower Quiz are weekend extras (the quiz's own step asks nothing when they are off)
+    dict(name="N5 a fresh day's login pays the daily reward and the Season Path goal; Tonight shows every reward",
+         voc=4, level=30,
+         logins=[[(3, "say", "/rv tonightprep")],
+                 [(6, "say", "/rv tonight"), (1, "say", "/rv extras off"), (1, "say", "/rv quizask"), (1, "say", "/rv extras on"),
+                  (1, "say", "/rv quizask"), (1, "say", "/rv extras clear")]],
+         check=_check_n5),
     dict(name="I10 the Underkeep strongbox once per account", voc=4, level=30,
          logins=[[(3, "say", "/rv boxprep fresh"), (1, "use", UNDERKEEP_BOX), (2, "say", "/rv state"),
                   (1, "say", "/rv boxprep"), (1, "use", UNDERKEEP_BOX), (2, "say", "/rv state")]], stay=3,

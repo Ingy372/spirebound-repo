@@ -1,6 +1,23 @@
 -- A daily login streak (FLOOR1_REVIEW.md F1-60): a small reason to come back every day. Never power: gold and potions.
 -- Days are counted as whole UTC days (os.time() // 86400). Event: scripts/spirebound/daily.lua.
+-- N5 (Q58, Jay took the recommendation 2026-12-08): the streak is now the Season Path's "Come back today" goal, and the
+-- hourly lucky climber and the Tower Quiz only run on weekends, as rare extras. Everything shows on the Journal's
+-- Tonight page.
 SpireDaily = SpireDaily or {}
+
+-- Pure: are the weekend extras (lucky climber, Tower Quiz) on? wday as os.date("*t").wday: 1 = Sunday, 7 = Saturday.
+function SpireDaily.extrasOn(wday)
+	return wday == 1 or wday == 7
+end
+
+-- Live: the extras today, or a GM's /rv override for tests (true / false / nil)
+SpireDaily.extrasForced = nil
+function SpireDaily.extrasToday()
+	if SpireDaily.extrasForced ~= nil then
+		return SpireDaily.extrasForced
+	end
+	return SpireDaily.extrasOn(os.date("*t").wday)
+end
 
 -- Pure: the streak day this login earns, or nil if today was already paid.
 function SpireDaily.next(lastDay, streak, today)

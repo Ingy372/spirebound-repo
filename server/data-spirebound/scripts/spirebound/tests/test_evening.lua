@@ -82,6 +82,11 @@ SpireTest.add("evening: Tonight shows at least three things open for a level-33 
 		SpireTest.eq(text:find(head, 1, true) ~= nil, true, "the page has " .. head)
 	end
 	SpireTest.eq(text:find("Quartermaster Reyne", 1, true) ~= nil, true, "it says where the writ is sold")
+	-- N5: every daily and weekly reward is on this one page
+	for _, head in ipairs({ "Season Path", "Daily reward:", "Come back today", "this week", "Floor Beacon", "Floor 1 Beacon" }) do
+		SpireTest.eq(text:find(head, 1, true) ~= nil, true, "the page has " .. head)
+	end
+	SpireTest.eq(text:find("lucky climber", 1, true) ~= nil and text:find("Tower Quiz", 1, true) ~= nil, true, "it says when the weekend extras run")
 	local low = fakePlayer("tonight-low", 12)
 	local lowText = table.concat((SpireTonight.lines(low)), "\n")
 	SpireTest.eq(lowText:find("Dusk writ", 1, true), nil, "no Dusk section below level 30")
@@ -103,6 +108,23 @@ SpireTest.add("evening: the Journal answers the Tonight and Bestiary tabs (and e
 	end)
 	SpireI18n.t = saved
 	if not ok then error(err) end
+end)
+
+SpireTest.add("N5: Tonight shows the Spire Chronicle and the daily reward of the account", function()
+	local p = fakePlayer("tonight-acc", 33)
+	p.getAccountId = function() return 970977 end
+	local k = kv.scoped("account"):scoped("970977"):scoped("spirebound-daily")
+	local today = math.floor(os.time() / 86400)
+	k:set("daily_last", today)
+	k:set("daily_streak", 3)
+	local text = table.concat((SpireTonight.lines(p)), "\n")
+	SpireTest.eq(text:find("Spire Chronicle", 1, true) ~= nil, true, "a Chronicle section")
+	SpireTest.eq(text:find("Chapter 1 of", 1, true) ~= nil, true, "the chapter it is on")
+	SpireTest.eq(text:find("collected today (day 3 of 7)", 1, true) ~= nil, true, "today's daily reward is shown as collected")
+	k:set("daily_last", today - 1)
+	SpireTest.eq(SpireTonight.streakLine(970977, today):find("day 4 of 7 waits", 1, true) ~= nil, true, "tomorrow's day waits for the login")
+	k:remove("daily_last")
+	k:remove("daily_streak")
 end)
 
 SpireTest.add("evening: the trophy shelf counts what a Floor 1 character can hold", function()

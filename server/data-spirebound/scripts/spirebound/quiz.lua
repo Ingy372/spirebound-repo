@@ -55,6 +55,9 @@ function SpireQuiz.ask()
 	if #Game.getPlayers() == 0 then
 		return
 	end
+	if SpireDaily and SpireDaily.extrasToday and not SpireDaily.extrasToday() then
+		return -- N5 (Q58): the quiz is a weekend extra now
+	end
 	local i = SpireQuiz.pick(SpireQuiz.used, math.random())
 	SpireQuiz.used[i] = true
 	SpireQuiz.open = { index = i, untilTime = os.time() + SpireQuiz.MINUTES * 60 }
@@ -96,7 +99,7 @@ local answer = TalkAction("!answer")
 function answer.onSay(player, words, param)
 	local open = SpireQuiz.open
 	if not open or os.time() > open.untilTime then
-		player:sendTextMessage(MESSAGE_STATUS, "There is no Tower Quiz right now. One comes every few hours.")
+		player:sendTextMessage(MESSAGE_STATUS, "There is no Tower Quiz right now. On weekends one comes every few hours.")
 		return false
 	end
 	if not SpireQuiz.guessAllowed(open, player:getGuid()) then

@@ -3,6 +3,7 @@
 SpirePath = { TIER_POINTS = 100 }
 
 SpirePath.GOALS = {
+	{ id = "d_login", period = "day", track = "login", need = 1, pts = 10, text = "Come back today (the daily reward)" }, -- N5: the old login streak
 	{ id = "d_hunt", period = "day", track = "kill", need = 300, pts = 10, text = "Defeat 300 monsters" },
 	{ id = "d_first", period = "day", track = "kill", need = 60, pts = 10, text = "Defeat 60 monsters" }, -- (was "land 25 combos": sword skills are shelved, SK2)
 	{ id = "d_fish", period = "day", track = "fish", need = 5, pts = 10, text = "Catch 5 fish" },

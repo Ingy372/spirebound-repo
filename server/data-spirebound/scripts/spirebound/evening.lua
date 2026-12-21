@@ -1,6 +1,7 @@
 -- Floor 1's evening loop (design: docs/superpowers/specs/2026-12-07-floor1-last-levels-design.md section 6; Claude's
--- call, Jay can veto): the Floor 1 bestiary page, the trophy shelf, and the Journal's "Tonight" page (roadmap N5; Q58
--- unanswered, so every reward loop stays and this page only gathers them). Numbers: tools/gen_dusk.py (SpireDuskData).
+-- call, Jay can veto): the Floor 1 bestiary page, the trophy shelf, and the Journal's "Tonight" page, the one page for
+-- every daily and weekly reward (roadmap N5, Q58: the login streak is now a Season Path goal, the lucky climber and
+-- the Tower Quiz are weekend extras). Numbers: tools/gen_dusk.py (SpireDuskData).
 local D = SpireDuskData
 
 -- ---------------------------------------------------------------- the Floor 1 bestiary
@@ -178,6 +179,59 @@ local function chestsReady(player, now)
 	return ready, names
 end
 
+-- N5: the daily reward streak, as the Season Path's "Come back today" goal shows it. accountId may be nil (tests).
+function SpireTonight.streakLine(accountId, today)
+	if not accountId then
+		return "Daily reward: log in each day; day 7 pays 1,000 gold and five health potions."
+	end
+	local k = kv.scoped("account"):scoped(tostring(accountId)):scoped("spirebound-daily")
+	local last, streak = k:get("daily_last"), k:get("daily_streak") or 0
+	if last == today then
+		return string.format("Daily reward: collected today (day %d of 7). Tomorrow pays day %d.", streak, streak % 7 + 1)
+	end
+	local nextDay = SpireDaily.next(last, streak, today) or 1
+	return string.format("Daily reward: day %d of 7 waits for your next login.", nextDay)
+end
+
+-- N5: the reward loops that run all season, as sections { head, lines }
+function SpireTonight.rewardSections(player, now)
+	local out = {}
+	if SpirePath and SpirePath.lines then
+		local st = SpirePath.state(player)
+		local tier = SpirePath.tierFor(st.points)
+		local acc = type(player.getAccountId) == "function" and player:getAccountId() or nil
+		local lines = { string.format("%d points, tier %d of %d (!path for the rewards).", st.points or 0, tier, #SpirePath.REWARDS),
+			SpireTonight.streakLine(acc, math.floor(now / 86400)) }
+		for _, l in ipairs(SpirePath.lines(st, now)) do
+			table.insert(lines, l)
+		end
+		table.insert(out, { head = "Season Path", lines = lines })
+	end
+	if SpireBeacons and SpireBeacons.statusLine and Floors then
+		local n = Floors.at(player:getPosition())
+		if not n or n < 1 then
+			n = 1
+		end
+		table.insert(out, { head = "Floor Beacon", lines = { SpireBeacons.statusLine(n, SpireBeacons.get(n), now) } })
+	end
+	if SpireChronicle and type(player.getAccountId) == "function" then
+		local rec = SpireChronicle.get(player:getAccountId())
+		local ch = rec and SpireChronicle.CHAPTERS[rec.chapter or 1]
+		local lines = {}
+		if ch then
+			table.insert(lines, string.format("Chapter %d of %d: %s.", rec.chapter or 1, #SpireChronicle.CHAPTERS, ch.name))
+			for _, g in ipairs(ch.goals) do
+				local have = math.min((rec.counts or {})[g.track] or 0, g.need)
+				table.insert(lines, string.format("[%s] %s (%d/%d)", have >= g.need and "x" or " ", g.text, have, g.need))
+			end
+		else
+			table.insert(lines, "This season's Chronicle is finished. Your name is on the Monument.")
+		end
+		table.insert(out, { head = "Spire Chronicle", lines = lines })
+	end
+	return out
+end
+
 -- The page's lines. Every section says what is open now; a level-30 player always has at least three.
 function SpireTonight.lines(player)
 	local now = os.time()
@@ -255,17 +309,16 @@ function SpireTonight.lines(player)
 	if SpireBoost and SpireBoost.today then
 		table.insert(world, string.format("Boosted creature today: %s (half again the experience, an extra loot roll).", SpireBoost.today()))
 	end
+	if SpireDaily and SpireDaily.extrasToday then -- N5: the two small extras are weekend-only now
+		table.insert(world, SpireDaily.extrasToday() and "Weekend extras today: a lucky climber gets gold every hour, and the Tower Quiz asks every few hours (say !answer)."
+			or "On weekends: a lucky climber gets gold every hour, and the Tower Quiz asks every few hours.")
+	end
 	table.insert(world, "Ground timers: the Bandit Road's wanted poster and the Smugglers' stash about hourly, the Reedmarsh tide every 30 minutes, the Shard Fields' chimes every few minutes.")
 	section("Out in the world", world, #world > 1)
-	-- Season Path dailies
-	if SpirePath and SpirePath.lines then
-		local daily = {}
-		for _, l in ipairs(SpirePath.lines(SpirePath.state(player), now)) do
-			if l:find("(today)", 1, true) then
-				table.insert(daily, l)
-			end
-		end
-		section("Season Path today", daily, false)
+	-- N5: every daily and weekly reward on this one page: the Season Path (with the daily reward that was the login
+	-- streak), the Floor Beacon and the Spire Chronicle
+	for _, l in ipairs(SpireTonight.rewardSections(player, now)) do
+		section(l.head, l.lines, false)
 	end
 	-- the collections
 	local counts = B.counts(player)

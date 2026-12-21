@@ -262,6 +262,47 @@ function rv.onSay(player, words, param)
 				p:remove()
 			end
 		end, 500)
+	elseif cmd == "tonightprep" then                -- N5: a fresh day for the daily reward and the Path's login goal, then log out
+		accountDaily(player):remove("daily_last")
+		accountDaily(player):remove("daily_streak")
+		local st = SpirePath.state(player)
+		local had = st.points or 0
+		if st.buckets then
+			st.buckets.d_login = nil
+		end
+		player:kv():scoped("spirebound-path"):set("state", st)
+		logger.info("[LOADTEST] rv tonightprep {} points={} gold={}", player:getName(), had, player:getMoney() + player:getBankBalance())
+		local pid = player:getId()
+		addEvent(function()
+			local p = Player(pid)
+			if p then
+				p:remove()
+			end
+		end, 500)
+	elseif cmd == "tonight" then                    -- N5: what this login paid, and the Tonight page as the Journal builds it
+		local now = os.time()
+		local st = SpirePath.state(player)
+		local b = (st.buckets or {}).d_login
+		local today = math.floor(now / 86400)
+		local d = accountDaily(player)
+		local r = SpireJournal.build(player, "tonight")
+		local text = r and table.concat(r.lines, "\n") or ""
+		local function has(s)
+			return text:find(s, 1, true) and 1 or 0
+		end
+		logger.info("[LOADTEST] rv tonight {} pathlogin={} points={} streak={} paidtoday={} gold={} season={} daily={} beacon={} chronicle={} extras={} lines={}",
+			player:getName(), (b and b.done and b.p == SpirePath.periodOf("day", now)) and 1 or 0, st.points or 0,
+			d:get("daily_streak") or 0, d:get("daily_last") == today and 1 or 0, player:getMoney() + player:getBankBalance(),
+			has("Season Path"), has("Daily reward: collected today"), has("Floor 1 Beacon"), has("Spire Chronicle"),
+			has("lucky climber"), r and #r.lines or 0)
+	elseif cmd == "extras" then                -- N5: force the weekend extras on or off for a test ("clear" goes back to the calendar)
+		SpireDaily.extrasForced = (rest == "on") and true or ((rest == "off") and false or nil)
+		logger.info("[LOADTEST] rv extras {} on={}", player:getName(), SpireDaily.extrasToday() and 1 or 0)
+	elseif cmd == "quizask" then               -- N5: the quiz's own timer step, then close it again
+		SpireQuiz.open = nil
+		SpireQuiz.ask()
+		logger.info("[LOADTEST] rv quizask {} asked={}", player:getName(), SpireQuiz.open and 1 or 0)
+		SpireQuiz.open = nil
 	elseif cmd == "boxprep" then
 		if rest == "fresh" then
 			accountDaily(player):remove("underkeep_box1")

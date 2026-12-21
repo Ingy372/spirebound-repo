@@ -21,7 +21,7 @@ npcConfig.voices = {
 
 local TIPS = {
 	"Say !hunt and the tower will tell you where to fight at your level.",
-	"Every hour one lucky climber gets gold in the bank. Be online and be lucky!",
+	"On weekends a lucky climber gets gold in the bank every hour. Be online and be lucky!",
 	"Climbers who read the old stones in the wilds sell the story to Vesper. Ask her for a quest.",
 }
 

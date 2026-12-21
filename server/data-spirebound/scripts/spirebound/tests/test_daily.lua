@@ -48,3 +48,31 @@ SpireTest.add("notice board: the Hearth Square's board shows live news (N3)", fu
 	local t = Tile(WorldPoints.hearth_notice_board)
 	SpireTest.eq(t ~= nil and t:getItemById(2597) ~= nil, true, "the board stands in the square")
 end)
+
+-- N5 (Q58): the login streak is a Season Path goal, and the two small extras are weekend-only
+SpireTest.add("N5: the lucky climber and the Tower Quiz only run on weekends", function()
+	SpireTest.eq(SpireDaily.extrasOn(1), true, "Sunday: on")
+	SpireTest.eq(SpireDaily.extrasOn(7), true, "Saturday: on")
+	for wday = 2, 6 do
+		SpireTest.eq(SpireDaily.extrasOn(wday), false, "weekday " .. wday .. ": off")
+	end
+	local saved = SpireDaily.extrasForced
+	SpireDaily.extrasForced = false
+	SpireTest.eq(SpireDaily.extrasToday(), false, "a GM's test switch turns them off")
+	SpireDaily.extrasForced = saved
+end)
+
+SpireTest.add("N5: coming back counts as the Season Path's first daily goal, once a day", function()
+	local goal
+	for _, g in ipairs(SpirePath.GOALS) do
+		if g.track == "login" then
+			goal = g
+		end
+	end
+	SpireTest.eq(goal ~= nil and goal.period == "day" and goal.need == 1, true, "a daily login goal")
+	local st, t0 = { points = 0, buckets = {} }, 1800000000
+	local earned = SpirePath.advance(st, "login", 1, t0)
+	SpireTest.eq(earned, goal.pts, "the first login of the day pays its points")
+	SpireTest.eq((SpirePath.advance(st, "login", 1, t0 + 60)), 0, "a second login the same day pays nothing")
+	SpireTest.eq((SpirePath.advance(st, "login", 1, t0 + 86400)), goal.pts, "the next day pays again")
+end)

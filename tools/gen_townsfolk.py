@@ -15,7 +15,7 @@ FOLK = [
          chatter=["Hear ye! The tower stands sealed! Who will climb?", "News of the Spire, every hour on the hour!",
                   "Lost a friend in the wilds? The Priest in the Climbers' Temple heals for free below level #priest_heal#!"],
          tips=["Say !hunt and the tower will tell you where to fight at your level.",
-               "Every hour one lucky climber gets gold in the bank. Be online and be lucky!",
+               "On weekends a lucky climber gets gold in the bank every hour. Be online and be lucky!",
                "Climbers who read the old stones in the wilds sell the story to Vesper. Ask her for a quest."]),
     dict(file="town_lamplighter", name="Lamplighter Odo", desc="the lamplighter", look=(128, 58, 79, 76, 115, 0),
          near=(1218, 1286, 7), radius=6,

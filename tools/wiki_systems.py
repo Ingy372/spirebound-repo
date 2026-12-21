@@ -647,23 +647,27 @@ class Pages:
         streak = [[f"Day {d}", f"{n(per_day * d)} gold"] for d in range(1, top_day)] + [[f"Day {top_day} and every day after", f"{n(top_gold)} gold and {top_pots} health potions"]]
         g_rows = [["Daily" if g["period"] == "day" else "Weekly", e(g["text"]), str(g["pts"])] for g in goals]
         r_rows = [[str(i + 1), e(r.get("name") or f'the title "{r.get("title")}"')] for i, r in enumerate(rewards)]
-        body = ("<p>Small reasons to come back. None of them is power: gold, potions, decorations and titles.</p>"
-                "<h2>The daily login streak</h2><p>Log in on days in a row (whole days, server time) and each day pays a little more; "
-                "miss a day and the streak starts again.</p>" + self.w.table(["Streak", "Reward"], streak)
-                + f"<h2>The lucky climber</h2><p>Every hour one climber online of level {lucky_min} or more is picked at random "
-                f"(never the same one twice in a row) and gets {lucky_per} gold a level, at most {n(lucky_cap)}.</p>"
+        body = ("<p>Small reasons to come back. None of them is power: gold, potions, decorations and titles. "
+                "Everything below shows on one page: the <b>Tonight</b> page your Journal opens on (press J).</p>"
                 f"<h2>The Season Path</h2><p>A free reward track for the season (<code>!path</code>). Daily and weekly goals give "
                 f"points; every {tier_pts} points is a tier with a reward. It starts again each season.</p>"
+                "<h3>The daily reward</h3><p>The Path's first daily goal is just coming back. Log in on days in a row "
+                "(whole days, server time) and each day pays a little more; miss a day and it starts again.</p>"
+                + self.w.table(["Day", "Reward"], streak)
                 + self.w.table(["Goal", "What to do", "Points"], g_rows)
                 + "<h3>Tier rewards</h3>" + self.w.table(["Tier", "Reward"], r_rows)
+                + f"<h2>Weekend extras</h2><p>On Saturdays and Sundays only: every hour one climber online of level {lucky_min} or "
+                f"more is picked at random (never the same one twice in a row) and gets {lucky_per} gold a level, at most "
+                f"{n(lucky_cap)}; and every few hours the Tower Quiz asks a question about the game: the first to say "
+                "<code>!answer</code> and the right word wins gold.</p>"
                 + '<p>See also: <a href="wiki/mech-tasks.html">hunting tasks</a> (daily), '
                 '<a href="wiki/mech-chronicle.html">the Spire Chronicle</a> (the season\'s journey) and '
                 '<a href="wiki/mech-finds.html">ground chests</a> (a daily chest in every rebuilt ground).</p>')
         self.add("Rewards", "mech-daily.html", "Daily and weekly rewards", body,
                  {"streak_gold_per_day": per_day, "streak_top_day": top_day, "streak_top_reward": {"gold": top_gold, "potions": top_pots},
-                  "lucky_climber": {"min_level": lucky_min, "gold_per_level": lucky_per, "max": lucky_cap},
+                  "lucky_climber": {"min_level": lucky_min, "gold_per_level": lucky_per, "max": lucky_cap, "weekends_only": True},
                   "season_path_goals": [g["text"] for g in goals], "season_path_tier_points": tier_pts},
-                 "daily streak login lucky season path weekly goals")
+                 "daily streak login lucky season path weekly goals tonight journal quiz weekend")
 
     def chronicle(self):
         ch = tab("chronicle.lua", "SpireChronicle = ")

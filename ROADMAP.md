@@ -199,7 +199,6 @@ Kept so nothing is lost. Several wait on Jay's answers to Q54-Q61 (the review's 
 - **J10 dropped (Jay, 2026-11-27, Q27: "off sounds good"):** the engine's Forge stays off; weapon tiers and qualities are the one way to upgrade gear.
 
 **Systems waiting on a decision**
-- [ ] **N5 One Journal page for daily and weekly rewards** (new; Q58): fold the overlapping reward loops into three or four, shown in one place.
 - [ ] **R23 Item repairs, only if Jay wants them** (cut from R10b, 2026-12-21; Q160, recommended: none): if Jay picks wear from dying, a death leaves the Spirebound pieces worn "battered" (5% less power) until a smith mends them for about 5 minutes of that floor's hunting each, Normal mode only; design `docs/superpowers/specs/2026-12-21-gold-sinks-repairs-and-travel-design.md`. Done when: Jay has answered Q160, and either nothing is built (his answer is none) or a test character dies, finds its sword battered, pays the smith and gets the full power back, with `tools/balance.py` pricing the repair.
 - [ ] **3.5b Workshop bench and garden** (needs a crafting/cooking design; Q57 may cut it).
 - [~] **J5 Economy** / **J5c Crafting playtest in the client** (Q57).

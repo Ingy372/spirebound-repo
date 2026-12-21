@@ -100,7 +100,7 @@ SpireI18n.register("pt", {
 	["My brother saw a GLOWING boar in the meadow! It was huge!"] = "Meu irmão viu um javali BRILHANTE no prado! Era enorme!",
 	["Hunter Brannoch is scary but he pays good gold."] = "Hunter Brannoch dá medo, mas paga bem.",
 	["Say !hunt and the tower will tell you where to fight at your level."] = "Diga !hunt e a torre dirá onde lutar no seu nível.",
-	["Every hour one lucky climber gets gold in the bank. Be online and be lucky!"] = "A cada hora um escalador sortudo ganha ouro no banco. Esteja online e tenha sorte!",
+	["On weekends a lucky climber gets gold in the bank every hour. Be online and be lucky!"] = "Nos fins de semana, a cada hora um escalador sortudo ganha ouro no banco. Esteja online e tenha sorte!",
 	["Climbers who read the old stones in the wilds sell the story to Vesper. Ask her for a quest."] = "Escaladores que leem as pedras antigas nas terras selvagens vendem a história para Vesper. Peça uma missão a ela.",
 	["They say the builders carved their story on six stones in the wilds. I read three, once."] = "Dizem que os construtores gravaram a sua história em seis pedras nas terras selvagens. Uma vez eu li três.",
 	["The Gate Hound guards the Pass. Never go alone: take two friends, at least."] = "O Gate Hound guarda o Passo. Nunca vá sozinho: leve pelo menos dois amigos.",
