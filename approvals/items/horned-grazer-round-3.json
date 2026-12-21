@@ -1,6 +1,6 @@
 {
   "id": "horned-grazer-round-3",
-  "title": "Horned Grazer, round 3: a stocky ram, with the rider seated",
+  "title": "Horned Grazer, round 4: the ram's back lowered so the rider sits on it",
   "kind": "art",
   "date": "2026-12-21",
   "status": "open",
@@ -9,7 +9,7 @@
   "old": [],
   "new": [],
   "pictures": [
-    ".local/review/rebase/grazer_v4.png",
-    ".local/review/rebase/grazer_v4_rider.png"
+    ".local/review/rebase/grazer_v5.png",
+    ".local/review/rebase/grazer_v5_rider.png"
   ]
 }
