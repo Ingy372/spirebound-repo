@@ -1172,6 +1172,10 @@ def caster_selftest() -> bool:
         bad.append("the client no longer knows the mana shield by its spellbook text")
     if "cast(e, 'mana shield')" not in pilot or "PlayerStates.ManaShield" not in pilot:
         bad.append("the client no longer keeps the mana shield up")
+    # NR2 (2026-12-21): walks are planned on the map file the night server loads, not a rebuild from the sources
+    ap = (ROOT / "tools/autopilot.py").read_text(encoding="utf-8")
+    if "otbm_map.read(otbm_map.MAP)" not in ap:
+        bad.append("the testers no longer plan their walks on the server's own map file (tools/autopilot.py Planner, NR2)")
     # NR1 (2026-12-21): the Vanguard never cast Second Wind because its attack spells spent the mana the heal needs
     if "local reserve = math.max(" not in pilot or "kit.heal[1].mana or 0" not in pilot:
         bad.append("attack spells no longer keep the mana for the cheapest heal (autopilot.lua useKit, NR1)")

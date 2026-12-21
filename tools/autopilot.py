@@ -62,10 +62,19 @@ class Planner:
     """Walkable tiles of the real Floor 1 map, and shortest paths across them."""
 
     def __init__(self, wp, floors=()):
-        import hunt_check
         import wilds
-        print("autopilot: building the map to plan the walks...", flush=True)
-        self.m = hunt_check.build_map(floors)
+        # NR2 (2026-12-21): walks are planned on the map file the server loads (this copy's own spirebound.otbm, the
+        # night run's frozen commit for a night run), not on a rebuild from the map's sources: the rebuild left out the
+        # street lamps (221 lamp posts on Floor 1's roads) and Floor 2's herds, 345 tiles the server blocks, and drifts
+        # from the written file whenever sources change without a map build. SPIRE_PLAN_FROM_SOURCES=1: the old way.
+        import otbm_map
+        if otbm_map.MAP.exists() and os.environ.get("SPIRE_PLAN_FROM_SOURCES") != "1":
+            print(f"autopilot: reading the server's map file to plan the walks ({otbm_map.MAP.name})...", flush=True)
+            self.m = otbm_map.read(otbm_map.MAP)
+        else:
+            import hunt_check
+            print("autopilot: building the map to plan the walks...", flush=True)
+            self.m = hunt_check.build_map(floors)
         self.block = wilds.blockers()
         self.walkable = wilds.walkable
         # never path across stairs or holes by accident
