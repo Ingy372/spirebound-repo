@@ -70,3 +70,6 @@ Newest at the bottom. 2–3 lines per finished task, plain English. Older entrie
 - **2026-12-21: ascensions on show (WA8).** The Discoveries page ends with every ascended weapon (newest five), and the website's Hall of Fame and character pages list them. Proven with a real character and a site build from the test database. The ascended icons are WA9 (art batch WA9).
 
 - **2026-12-21: paid houses go on sale 24 hours after a floor opens (HB9).** Already built with Floor 2's houses (HL11); now proven on the cloud test copy with real characters: a minute before the 24 hours Reedbank can't be bought, then both announcements go out and it sells at its fixed price; a Floor 1 estate moves free to the same-price Reedbank once, and a second free move is refused. All nine HL11 housing cases pass (`tools/loadtest.py review --only HL11`), HB10's included. No code changed.
+
+- **2026-12-21: the housing checks seen on real characters (HB10).** The four checks that had only been tested as rules ran with real logged-in characters on a fresh test copy: `!sellhouse` is refused for a paid house, 60 quiet days free an estate and leave a deed that buys another, a portal guest is held back from a floor they have not reached, and every portal gets one free move when a floor opens. All passed; no code changed.
+
