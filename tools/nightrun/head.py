@@ -611,7 +611,8 @@ class Tester:
         grade = TIER_GRADE[tier + 1]
         have = {"rough": int(s.group(1)), "cut": int(s.group(2)), "flawless": int(s.group(3))}[grade]
         gold = TIER_GOLD[tier + 1]
-        if have >= SHARDS_PER_TIER and coins(self.st) + getattr(self, "funds", 0) >= gold:
+        funds = getattr(self, "funds", None)    # not to the bank yet: Garrick takes it from the bank too, so let him say
+        if have >= SHARDS_PER_TIER and (funds is None or coins(self.st) + funds >= gold):
             return tier + 1
         return None
 
@@ -630,7 +631,8 @@ class Tester:
                 self.milestones.setdefault("level 10 weapon", round(self.played))
             return True
         m = re.search(r"take (\d+) (.+?) and (\d+) gold to weaponsmith garrick: tier (\d+)", line)
-        ready = int(m.group(4)) if m else self.tier_ready()
+        m2 = re.search(r"tier (\d+) is ready at weaponsmith garrick", line)       # the Next line's wording since NF6
+        ready = int(m.group(4)) if m else int(m2.group(1)) if m2 else self.tier_ready()
         if ready and tries.get(f"tier{ready}", 0) < 3:
             tries[f"tier{ready}"] = tries.get(f"tier{ready}", 0) + 1
             said = self.converse("Weaponsmith Garrick", ["tier", "upgrade", "yes", "temper"], first=["upgrade"])
@@ -649,7 +651,8 @@ class Tester:
             last = self.reported.get(key)
             if npc.lower() in line and (last is None or ("report to" in line and self.played - last > 1200))                     and ("see " + npc.lower() in line or "report to " + npc.lower() in line):
                 self.reported[key] = self.played
-                self.converse(npc, ["quest", "mission", "task", "report", "yes", "iron", "temper", "climb"], first=["quest"])
+                self.converse(npc, ["quest", "mission", "task", "report", "yes", "iron", "temper", "climb"],
+                              first=["report", "quest"] if "report to " + npc.lower() in line else ["quest"])   # NR16
                 self.read_upgrade()
                 return True
         return False
