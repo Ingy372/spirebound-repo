@@ -185,10 +185,8 @@ def kit_up(testers, out, tags, limit=900):
         t.client.start()
         end = time.time() + limit
         t.read_upgrade()
-        while time.time() < end and not t.stop_flag.is_set():
-            if not t.upgrade_errand():
-                if t.tier_ready():               # a tier still affordable: once more
-                    continue
+        for _ in range(12):                      # each errand once at most a few times (the tester caps its tries)
+            if time.time() > end or t.stop_flag.is_set() or not t.upgrade_errand():
                 break
         t.read_upgrade()
         win = "\n".join(getattr(t, "upgrade_window", []))
