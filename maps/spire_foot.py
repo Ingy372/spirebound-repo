@@ -168,6 +168,59 @@ def gate_hound_yard(m, px, py, z=7):
         if px + 3 <= x <= px + 20 and py + 3 <= y <= py + 16 and rng.random() < 0.8:
             continue                                   # mostly on the rim, a few in the pit
         _place(m, x, y, z, rng.choice(DG.BONES), avoid)
+    hound_pit(m, px, py, z, rng, avoid)
+
+
+BALL_CHAINS = (5471, 5472)
+HOUND_PILLARS = ((6, 6), (17, 6), (6, 13), (17, 13))
+
+
+def hound_pit(m, px, py, z, rng, avoid):
+    """MW1 (2026-12-21): the pit was bare dirt. The fight now has its own shape:
+      four stone pillars in the pit, each on a square of flagstones, a few steps from where the Hound is chained; its
+        howl (a ring two tiles round it) no longer reaches a tile with a pillar between it and the Hound
+        (SpireBoss.howlTiles), so a party that drags it to a pillar can shelter in turns;
+      the Hound's stake in the middle: a black slab with the broken chain and ball lying on it, its bed of straw beside;
+      four drag tracks of kicked-up grit from the stake to the pillars (where it has chased people), and the bones of the
+        ones who did not make it to a pillar lying in the open between them.
+    The spawn tile and the two gateways stay clear; nothing solid stands within two tiles of the spawn."""
+    cx, cy = px + 12, py + 9                          # the spawn (layout_floor1: gate_hound_spawn)
+    keep = {(cx + a, cy + b) for a in range(-2, 3) for b in range(-2, 3)}
+    # the drag tracks first (under everything)
+    for ox, oy in HOUND_PILLARS:
+        tx, ty = px + ox, py + oy
+        n = max(abs(tx - cx), abs(ty - cy))
+        for k in range(n + 1):
+            x = round(cx + (tx - cx) * k / n); y = round(cy + (ty - cy) * k / n)
+            if 2 <= k <= n - 2 and rng.random() < 0.55 and not m.items.get((x, y, z)):
+                m.put(x, y, z, rng.choice(DG.DEBRIS))     # earth and grit kicked up along the way
+    # the pillars, each on its own square of grey flagstones
+    for ox, oy in HOUND_PILLARS:
+        tx, ty = px + ox, py + oy
+        for a in (-1, 0, 1):
+            for b in (-1, 0, 1):
+                m.ground[(tx + a, ty + b, z)] = GREY_TILE
+                m.items.pop((tx + a, ty + b, z), None)
+        _put(m, tx, ty, z, DG.PILLAR)
+    # the stake: a slab of black marble round the spawn, the broken chain and ball on it (both walked over)
+    for a in (-1, 0, 1):
+        for b in (-1, 0, 1):
+            m.ground[(cx + a, cy + b, z)] = BLACK_MARBLE
+            m.items.pop((cx + a, cy + b, z), None)
+    m.put(cx - 1, cy, z, BALL_CHAINS[0])
+    m.put(cx + 1, cy + 1, z, BALL_CHAINS[1])
+    m.put(cx + 1, cy - 1, z, rng.choice(DG.BONES))
+    # bones in the open between the pillars, never inside the keep-clear square round the stake
+    spots = [(px + x, py + y) for x in range(4, 20) for y in range(4, 16)]
+    rng.shuffle(spots)
+    k = 0
+    for x, y in spots:
+        if k >= 10:
+            break
+        if (x, y) in keep or (x, y) in avoid or any(abs(x - px - ox) <= 1 and abs(y - py - oy) <= 1 for ox, oy in HOUND_PILLARS):
+            continue
+        if not m.items.get((x, y, z)):
+            m.put(x, y, z, rng.choice(DG.BONES)); k += 1
 
 
 # ------------------------------------------------------------------------------------------------ the tower
