@@ -54,28 +54,34 @@ def across(p, d, half):
 
 
 # =====================================================================================================================
+WARM_ASH = R((78, 48, 22), (255, 238, 196), (212, 168, 108))     # oiled ash: warmer than the first pass, still paler than Tibia's bows
+
+
 @fin("ashwood longbow")
 def _(s):
-    """Silhouette: an angular bow, two straight limbs meeting at a wrapped knee (no Tibia bow is bent like this).
-    Colours: pale ash, moss cord, bone tips. Detail: grain, cord windings, bindings, a leaf charm on the cord end."""
+    """Silhouette: an angular bow, two straight limbs meeting at an obvious bend, the string standing well clear.
+    Colours: warm pale ash, moss cord, bone tips. Detail: lit edge, grain, a tight cord binding at the knee."""
     st = bres((3, 29), (29, 3))
     s.pix(st, CREAM, tone=5).o(ol=False)                                               # string
     s.tone(st[1::3], -1.5)
-    low, up = path([(2, 28), (10, 11)]), path([(10, 11), (28, 2)])
-    s.pix(thick(low, 2, 4), ASH, lo=3, hi=6).o(tex=0.2, grain=(0.39, -0.92))
-    s.pix(thick(up, 2, 4), ASH, lo=3, hi=6).o(tex=0.2, grain=(0.9, -0.42))
-    s.pix(thick(low[:2], 2) + [(1, 28), (1, 27)], BONE, lo=5, hi=7)                    # bone tips, bent back
-    s.pix(thick(up[-2:], 2) + [(27, 1), (28, 1)], BONE, lo=5, hi=7)
-    s.pix(thick(low[7:9], 2), LEATHER, lo=2, hi=5)                                     # bindings
-    s.pix(thick(up[10:12], 2), LEATHER, lo=2, hi=5)
-    knee = low[-5:] + up[1:6]
-    wrap = thick(knee, 2) + [(x - 1, y) for x, y in low[-5:]] + [(x, y - 1) for x, y in up[1:6]]
-    s.pix(wrap, MOSS, lo=4, hi=6)                                                      # cord wound round the knee
-    for i, (x, y) in enumerate(knee):
-        if i % 2 == 0:                                                                 # every other turn in shadow
-            s.tone([(x, y), (x, y + 1), (x - 1, y) if i < 5 else (x, y - 1)], -2.4)
-    s.pix([(12, 13), (12, 14), (13, 15)], MOSS, tone=3)                                # the cord's loose end
-    s.pix([(13, 16)], BONE, tone=6)                                                    # a bone bead on it
+    low, up = path([(3, 28), (9, 9)]), path([(9, 9), (28, 3)])
+    s.pix(thick(low, 3, 5), WARM_ASH, lo=3, hi=6)
+    s.pix(thick(up, 3, 5), WARM_ASH, lo=3, hi=6)
+    s.tone([(x - 1, y) for x, y in low[5:-1]], 1.2)                                    # lit edge
+    s.tone([(x, y - 1) for x, y in up[1:-5]], 1.2)
+    s.tone(low[3::4] + up[2::4], -1.2)                                                 # grain
+    s.tone([(x + 1, y) for x, y in low[6:-2:5]] + [(x, y + 1) for x, y in up[4:-6:5]], -0.8)
+    s.pix(thick(low[:3], 2) + [(2, 29), (1, 28), (1, 27)], BONE, lo=5, hi=7)           # bone tips, bent back
+    s.pix(thick(up[-3:], 2) + [(29, 2), (28, 1), (27, 1)], BONE, lo=5, hi=7)
+    s.tone([(2, 29), (29, 2)], -3)                                                     # nocks
+    knee = low[-4:] + up[1:5]
+    s.pix(thick(knee, 3) + [(8, 8), (8, 9), (9, 8)], MOSS, lo=4, hi=6)                 # the cord binding
+    for i, q in enumerate(knee):
+        if i % 2 == 1:
+            s.tone(thick([q], 3), -2.4)                                                # every other turn in shadow
+    s.tone([(8, 8), (8, 9)], 1.0)
+    s.pix([(11, 11), (11, 12), (12, 13)], MOSS, tone=3)                                # the cord's loose end
+    s.pix([(12, 14)], BONE, tone=6)                                                    # a bone bead on it
 
 
 @fin("hawkline recurve")
@@ -97,15 +103,20 @@ def _(s):
     s.pix(thick(tal[:3], 2) + tal[3:], BONE, lo=5, hi=7)                               # talons
     s.pix(thick([(y, x) for x, y in tal[:3]], 2) + [(y, x) for x, y in tal[3:]], BONE, lo=4, hi=7)
     s.tone([tal[-1], (tal[-1][1], tal[-1][0])], -3)
-    s.poly([(15.4, 10.2), (16.2, 13.8), (13.6, 16.2), (10.2, 15), (7.8, 11.4), (9.4, 8.2), (12.8, 8.2)], COPPER, lo=2, hi=6).o(tex=0.25)
-    s.poly([(9.4, 8.2), (7.8, 11.4), (5.6, 10.6), (4.8, 13), (3.6, 9.4), (6, 6.4)], GOLD, lo=4, hi=7)   # beak
-    s.px([(4, 12), (4, 11)], CHAR, 1)                                                  # hook tip
-    s.tone([(6, 10), (7, 10)], -1.5)                                                   # beak line
-    s.px([(9, 9), (10, 8), (11, 8), (12, 8)], CREAM, 7)                                # brow
-    s.px([(10, 10)], CHAR, 0)                                                          # eye
-    s.px([(11, 10)], AMBER, 7)
-    s.tone([(11, 11), (12, 12), (13, 13), (14, 11), (12, 14), (14, 14)], -2)           # eye stripe and neck feathers
-    s.tone([(12, 10), (13, 10)], 1.2)
+    # the hawk's head, in profile looking out: flat crown, brow ridge over a dark eye, hooked beak, neck feathers
+    rows = {7: (8, 13), 8: (7, 14), 9: (7, 15), 10: (7, 15), 11: (6, 15), 12: (7, 15), 13: (9, 15), 14: (11, 15), 15: (12, 14)}
+    s.pix([(x, y) for y, (a, b) in rows.items() for x in range(a, b + 1)], COPPER, lo=2, hi=6)
+    s.tone([(8, 7), (9, 7), (10, 7), (11, 7), (12, 7), (13, 7)], 1.2)                  # flat crown, lit
+    s.px([(7, 8), (8, 8), (9, 8), (10, 8), (11, 8)], CREAM, 7)                         # brow ridge
+    s.px([(9, 9)], CHAR, 0)                                                            # eye
+    s.px([(10, 9)], AMBER, 6)
+    s.tone([(10, 10), (11, 10), (12, 11)], -2.2)                                       # eye stripe
+    s.px([(7, 12), (8, 12), (9, 12), (6, 11)], CREAM, 6)                               # pale throat
+    s.pix([(4, 9), (5, 9), (6, 9), (3, 10), (4, 10), (5, 10), (6, 10), (3, 11), (4, 11)], GOLD, lo=5, hi=7)   # beak
+    s.px([(5, 11)], GOLD, 3)                                                           # lower mandible
+    s.px([(3, 12)], CHAR, 1)                                                           # hook tip
+    s.tone([(10, 13), (12, 13), (14, 13), (11, 14), (13, 14), (12, 15), (14, 15), (13, 12), (15, 12)], -2)    # neck feathers stepping down
+    s.tone([(11, 13), (13, 13), (12, 14), (14, 14)], 0.8)
 
 
 @fin("ironbrace crossbow")
@@ -137,9 +148,10 @@ def _(s):
     """Silhouette: two silver blade limbs swept hard back like a swallow, pennons streaming from the tips.
     Colours: silver, pale birch, teal. Detail: a stock with a lock, trigger and butt so it reads as a crossbow first."""
     s.px(bres((10, 8), (24, 22)), CREAM, 6).o(ol=False)                                # string
-    s.poly([(9.4, 6.2), (10.4, 9.4), (3.6, 14.4), (6.4, 10.6), (3.2, 10)], TEAL, lo=3, hi=7)        # pennons
-    s.poly([(25.8, 22.6), (22.6, 21.6), (17.6, 28.4), (21.4, 25.6), (22, 28.8)], TEAL, lo=2, hi=6)
-    s.tone([(6, 11), (8, 10), (21, 25), (23, 23)], -1.5)
+    lp = path(bez((9, 8), (5.4, 8.6), (3, 13), 16))                                    # pennons: clean ribbons streaming back
+    rp = path(bez((24, 23), (23.4, 26.6), (19, 29), 16))
+    s.pix(thick(lp, 2, 0)[:-4] + lp[-2:], TEAL, lo=4, hi=7)
+    s.pix(thick(rp, 2, 0)[:-4] + rp[-2:], TEAL, lo=3, hi=6)
     s.line([(11.4, 22), (14, 24.4), (13, 26)], 1.0, STEEL, tone=4, thresh=0.3)         # trigger guard
     s.line([(6.4, 25.6), (23.4, 8.6)], (3.4, 2.4), BIRCH, lo=2, hi=6).o(tex=0.5, grain=(0.7, -0.7))  # stock
     s.poly([(2.4, 27.4), (4.4, 23.6), (8.6, 27.4), (4.8, 29.6)], BIRCH, lo=1, hi=5)    # flared butt
@@ -283,21 +295,20 @@ def _(s):
     s.stroke([(13, 28.6), (28, 21.6)], -1.6, w=0.5)                                                                      # page lines
     s.poly([(6, 10), (12, 27), (10.2, 28.2), (4.2, 11.2)], OXBLOOD, lo=1, hi=4)                                          # spine
     s.tone([(6, 14), (7, 17), (8, 20), (9, 23)], 2)                                                                      # spine ribs
-    s.poly([(6, 10), (21, 4), (27, 20), (12, 27)], CHAR, lo=1, hi=4).o(tex=0.25)                                         # cover
+    s.poly([(6, 10), (21, 4), (27, 20), (12, 27)], CHAR, lo=1, hi=4).o(tex=0.12)                                         # cover
     s.stroke([(7.4, 10.8), (20.4, 5.6)], 1.4, w=0.55)                                                                    # lit top edge
-    cracks = [[(8, 13), (10, 14), (11, 16), (13, 16)], [(19, 7), (21, 9), (21, 11), (23, 12)], [(14, 22), (16, 23), (18, 22), (19, 24)],
-              [(22, 16), (24, 17), (24, 19)], [(10, 20), (11, 22)], [(16, 8), (17, 10)]]
-    for c in cracks:
-        p = path(c)
-        s.px(p, EMBER, 3)
-        s.px(p[1::2], EMBER, 6)
-    s.px([(10, 14), (21, 9), (16, 23)], STAR, 7)                                                                         # the hottest points
-    for a, b in (((8, 18), (25, 12)), ((13, 7), (20, 24))):                                                              # chains: light and dark links
+    for c in ([(8, 12), (10, 13), (10, 15), (12, 17)], [(20, 6), (21, 8), (23, 9), (23, 11)], [(15, 22), (17, 23), (20, 22), (21, 24)]):
+        p = path(c)                                                                    # three bold cracks, the glow inside
+        s.px(p + [(x, y + 1) for x, y in p], EMBER, 2)
+        s.px(p, EMBER, 5)
+        s.px(p[1::2], EMBER, 7)
+    for a, b in (((8, 19), (25, 12)), ((14, 7), (20, 24))):                            # two chains, each a row of clear links
         p = bres(a, b)
-        s.px(p, IRON, 1)
-        s.px([(x, y + 1) for x, y in p], IRON, 0)
-        s.px([q for i, q in enumerate(p) if i % 3 != 2], STEEL, 5)                   # two light pixels a link, a dark gap
-        s.px(p[::3], STEEL, 7)
+        s.px(p + [(x, y + 1) for x, y in p], IRON, 0)
+        for i, (x, y) in enumerate(p):
+            if i % 3 != 2:
+                s.px([(x, y)], STEEL, 7 if i % 3 == 0 else 5)
+                s.px([(x, y + 1)], STEEL, 3)
     s.poly([(14.2, 13), (18.8, 13), (18.8, 17.8), (14.2, 17.8)], GOLD, lo=3, hi=7)                                       # lock
     s.px([(15, 12), (16, 11), (17, 11), (18, 12)], STEEL, 5)                                                             # shackle
     s.px([(16, 15), (16, 16)], CHAR, 0)                                                                                  # keyhole
