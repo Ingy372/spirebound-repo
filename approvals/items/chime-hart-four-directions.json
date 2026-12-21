@@ -3,7 +3,7 @@
   "title": "Chime Hart: all four standing directions, with the rider",
   "kind": "art",
   "date": "2026-12-21",
-  "status": "open",
+  "status": "answered",
   "ask": "Do the hart's four directions work, each with its head pointing where it is going? Top: the Tibia mount. Bottom: ours.",
   "recommend": "Yes",
   "old": [],
@@ -11,5 +11,9 @@
   "pictures": [
     ".local/review/rebase/hart_dirs_v6_rider.png",
     ".local/review/rebase/hart_dirs_v6.png"
-  ]
+  ],
+  "answer": {
+    "words": "the north drawing of the deer is literally headless? the drawing of the west face is distorted. the chest is waaaay in front of the legs. south drawing is close, the eyes are off, antlers need a bit of work and the blue collar needs to look a little more fitted to the neck.",
+    "date": "2026-12-21"
+  }
 }
