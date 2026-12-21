@@ -375,3 +375,34 @@ What Jay approved:
   antlers, studded gold trim on both edges of the saddle cloth.
 - H7. **Still open:** the walk, the other three directions, the rider on the mount stage, and how a sprite that
   keeps Tibia pixels can ship.
+
+## armoury_own_pieces (2026-12-20, AR5: the nine Armoury pieces Tibia has no item for)
+
+- Kind: picked directions, finished icons waiting for the lead's look and Jay's approval (not installed, not frozen).
+- Jay (2026-12-20, on the sketch sheets, three directions a piece): "it looks cool to me from what im seeing"; whether
+  they belong beside Tibia's items he left to the lead: "i dont know tibia items well enough to say if something looks
+  like it belongs or whether it looks like its styled from another game".
+- The picks (lead, same day): ashwood longbow C (angular bow, moss cord wound round the knee, bone tips), hawkline
+  recurve B (blue-black limbs, talon tips, a copper hawk's head for the grip), ironbrace crossbow A (iron brace plate,
+  stirrup ring, rust cord), galewind arbalest A (swept silver blade limbs, teal pennons), ranger's hood A (moss hawk
+  cowl, leather beak-peak, pinned feather), ranger's cloak A (moss cloak ending in rows of hawk feathers), starweave hat
+  A (flat midnight disc with a silver constellation and a star charm), silkweave skirt B (pale jade wrap, woven edge
+  band, gold tassels), ember-bound grimoire A (charred tome, two chains and a lock, fire in the cracks).
+- Where they live: `art/output/item_<name>/icon.png` (32x32) and `icon_4x.png`; drawn by `art/sketches/ar5_finish.py`
+  on `art/sketches/sketchkit.py` (hand-placed shapes and pixels, not a Blender render); the roughs are
+  `art/sketches/ar5_sketches.py`. Sheets, with Tibia's neighbours for the lead, are local only (`.local/review/armoury/`).
+
+Working rules these were finished to (the lead's list, 2026-12-20; rules of ours until Jay approves the icons):
+
+- A1. **Sketch three, finish one.** Items follow the sketch-first order too: three rough directions at game size,
+  different in outline and colour, and only the pick is finished.
+- A2. **Fit the backpack.** A finished icon is looked at at real size in a row of dark backpack slots among the Tibia
+  items of its own ladder. It needs their tone count (half-steps between the eight ramp tones), a material texture
+  (grain along wood, folds on cloth, a glint on metal) and a slightly muted palette; our colours and outline stay ours.
+- A3. **Thin things are drawn pixel by pixel.** Bow limbs, strings and chains are exact one-, two- or three-pixel
+  paths (`path`, `thick`), never a thick stroke rounded to pixels; a string has no outline of its own.
+- A4. **The outline is a dark tint of the part beside it,** not one flat black, so long thin weapons do not look
+  heavy-lined.
+- A5. **A wrap is stripes, not a patch:** cord wound on wood is drawn as alternate lit and shadowed turns the width
+  of the limb, with bare wood showing at both ends.
+- A6. **Sets share their colours:** the ranger's hood and cloak use one moss and one pair of feather colours.
