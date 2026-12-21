@@ -197,3 +197,31 @@ SpireTest.add("languages: the Herd Road in Portuguese and Spanish", function()
 	end
 	SpireTest.eq(table.concat(missing, "; "), "", "every Herd Road line has its translation")
 end)
+
+-- 6.3, Floor 2: Highrest's people asked about their job, the first climb and the Highlands, and Floor 2's riddles
+SpireTest.add("languages: Highrest's talk and Floor 2's riddles in Portuguese and Spanish", function()
+	local T = SpireI18n.translate
+	local missing = {}
+	for _, lang in ipairs({ "pt", "es" }) do
+		for name, p in pairs(SpireHighrest.PEOPLE or {}) do
+			for _, key in ipairs({ "job", "climb", "highlands" }) do
+				if p[key] and T(lang, p[key]) == p[key] then
+					table.insert(missing, lang .. " " .. name .. "." .. key)
+				end
+			end
+			for _, t in ipairs(p.talk or {}) do
+				if T(lang, t.line) == t.line then
+					table.insert(missing, lang .. " " .. name .. " talk")
+				end
+			end
+		end
+		for _, s in ipairs(SpireSecrets.list) do
+			if s.floor == 2 and s.hint and T(lang, s.hint) == s.hint then
+				table.insert(missing, lang .. " " .. s.id)
+			end
+		end
+	end
+	SpireTest.eq(table.concat(missing, ", "), "", "every Highrest talk line and Floor 2 riddle has its translation")
+	SpireTest.eq(T("pt", "I'm Odila. A sentence nobody translated."), "I'm Odila. A sentence nobody translated.",
+		"a line whose inner part is unknown stays all English")
+end)

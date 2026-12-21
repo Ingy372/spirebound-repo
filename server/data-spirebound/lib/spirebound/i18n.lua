@@ -30,6 +30,7 @@ local function lookup(lang, d, text, depth)
 			for _, i in ipairs(rule[3]) do
 				inner[i] = true
 			end
+			local unknown = false
 			out, n = text:gsub(rule[1], function(...)
 				local caps = { ... }
 				return (rule[2]:gsub("%%(.)", function(ch)
@@ -38,9 +39,19 @@ local function lookup(lang, d, text, depth)
 						return ch -- "%%" is a plain percent sign
 					end
 					local c = caps[i] or ""
-					return inner[i] and SpireI18n.translate(lang, c, depth + 1) or c
+					if not inner[i] then
+						return c
+					end
+					local t = SpireI18n.translate(lang, c, depth + 1)
+					if t == c and c:find("%a") then
+						unknown = true -- a part we cannot translate: the whole line stays English
+					end
+					return t
 				end))
 			end)
+			if unknown then
+				n = 0
+			end
 		else
 			out, n = text:gsub(rule[1], rule[2])
 		end
