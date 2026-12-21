@@ -94,3 +94,70 @@ function SpireManor.lines(house)
 	end
 	return out
 end
+
+-- HB19 (housing design 8): the great hall's four banners (map points manor_banner_1..4, maps/manor.py) hang in the
+-- colour nearest the owner's outfit: the same tapestry in red, blue, green or white (maps/spire_foot.py TAPESTRY, the
+-- north-wall pieces). Red with no owner, as the map lays them.
+SpireManor.BANNERS = { red = 2654, blue = 2657, green = 2645, white = 2665 }
+SpireManor.BANNER_POINTS = 4
+-- the colour each name stands for, to measure "nearest" against
+SpireManor.BANNER_RGB = { red = { 190, 35, 35 }, blue = { 45, 70, 185 }, green = { 50, 140, 55 }, white = { 225, 225, 215 } }
+
+-- Pure: an outfit colour (0..132, the client's 19 hues x 7 tones) as red, green, blue 0..255 (OTClient's
+-- Outfit::getColor, the same palette the client paints outfits with)
+function SpireManor.outfitRGB(color)
+	local steps, tones = 19, 7
+	if color < 0 or color >= steps * tones then
+		color = 0
+	end
+	local h, s, v
+	if color % steps ~= 0 then
+		h = (color % steps) / 18
+		local row = math.floor(color / steps)
+		s = ({ 0.25, 0.25, 0.5, 0.667, 1, 1, 1 })[row + 1]
+		v = ({ 1, 0.75, 0.75, 0.75, 1, 0.75, 0.5 })[row + 1]
+	else
+		h, s = 0, 0
+		v = 1 - color / steps / tones
+	end
+	if v == 0 then
+		return 0, 0, 0
+	end
+	if s == 0 then
+		local g = math.floor(v * 255)
+		return g, g, g
+	end
+	local r, g, b
+	if h < 1 / 6 then
+		r = v; b = v * (1 - s); g = b + (v - b) * 6 * h
+	elseif h < 2 / 6 then
+		g = v; b = v * (1 - s); r = g - (v - b) * (6 * h - 1)
+	elseif h < 3 / 6 then
+		g = v; r = v * (1 - s); b = r + (v - r) * (6 * h - 2)
+	elseif h < 4 / 6 then
+		b = v; r = v * (1 - s); g = b - (v - r) * (6 * h - 3)
+	elseif h < 5 / 6 then
+		b = v; g = v * (1 - s); r = g + (v - g) * (6 * h - 4)
+	else
+		r = v; g = v * (1 - s); b = r - (v - g) * (6 * h - 5)
+	end
+	return math.floor(r * 255), math.floor(g * 255), math.floor(b * 255)
+end
+
+-- Pure: the banner colour ("red", "blue", "green" or "white") nearest an outfit's main colour (its body), or "red" for
+-- no outfit (no owner)
+function SpireManor.bannerColour(outfit)
+	if not outfit or not outfit.lookBody then
+		return "red"
+	end
+	local r, g, b = SpireManor.outfitRGB(outfit.lookBody)
+	local best, bestD = "red", math.huge
+	for _, name in ipairs({ "red", "blue", "green", "white" }) do
+		local c = SpireManor.BANNER_RGB[name]
+		local d = (r - c[1]) ^ 2 + (g - c[2]) ^ 2 + (b - c[3]) ^ 2
+		if d < bestD then
+			best, bestD = name, d
+		end
+	end
+	return best
+end

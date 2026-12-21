@@ -14,6 +14,12 @@
 --                          are gentling the Dun herd, in the open beside Dun ponies, with room round you
 --   /nq boxstate           NR15: log the free tiles round you, the herd ponies next to you and how many stepped aside
 --   /nq boxclear           NR15: the ponies /nq box made are gone again
+--   /nq manor own <file>   HB19: you own Spire Manor (Floor 1's), its banners back in red; the outfit window's packet
+--                          for your own outfit with a blue body goes into <file> (the bot sends it: the real outfit change)
+--   /nq manor ownonly      HB19: you own Spire Manor; the banners are left as they hang (the game's own passes change them)
+--   /nq manor hang         HB19: hang the banners in the owner's colour now; logs what came of it
+--   /nq manor state        HB19: log the banners' colours and your outfit's body colour
+--   /nq manor clear        HB19: the manor has no owner again, banners red
 --   /nq heard <file>       NR15: log how many packets the test client wrote into <file> (its "listen" step), whether
 --                          one describes a creature as "hidden" (05) followed by your own id (the engine's summon fault
 --                          that OTClient cannot read), and whether your led pony hides its health
@@ -179,6 +185,41 @@ function nq.onSay(player, words, param)
 		boxed[player:getId()] = nil
 		player:kv():scoped(SpireMounts.PKV):remove("state")
 		logger.info("[LOADTEST] rv nqboxclear {}", name)
+	elseif cmd == "manor" then
+		local what, file = rest:match("^(%a+)%s*(.*)$")
+		local house = SpireManor.house()
+		local function colours()
+			local out = {}
+			for k = 1, SpireManor.BANNER_POINTS do
+				local t = Tile(WorldPoints["manor_banner_" .. k])
+				local c = "none"
+				for name, id in pairs(SpireManor.BANNERS) do
+					if t and t:getItemById(id) then
+						c = name
+					end
+				end
+				table.insert(out, c)
+			end
+			return table.concat(out, ",")
+		end
+		if what == "own" and house then
+			house:setHouseOwner(player:getGuid())
+			SpireManor.hangBanners("red")
+			local o = player:getOutfit()
+			local function u16(v) return string.format("%02x%02x", v % 256, math.floor(v / 256) % 256) end
+			write(file, "d300" .. u16(o.lookType) .. string.format("%02x%02x%02x%02x%02x", o.lookHead, 88, o.lookLegs, o.lookFeet,
+				o.lookAddons) .. "0000" .. "00000000" .. "00" .. "0000" .. "00")
+		elseif what == "ownonly" and house then
+			house:setHouseOwner(player:getGuid())
+		elseif what == "hang" then
+			local ok, n, c = pcall(SpireManor.hangBanners)
+			logger.info("[LOADTEST] rv nqhang {} ok={} n={} colour={}", name, ok and 1 or 0, tostring(n), tostring(c))
+		elseif what == "clear" and house then
+			house:setHouseOwner(0)
+			SpireManor.hangBanners()
+		end
+		logger.info("[LOADTEST] rv nqmanor {} what={} owner={} banners={} body={}", name, what or "none",
+			house and house:getOwnerGuid() == player:getGuid() and 1 or 0, colours(), player:getOutfit().lookBody)
 	elseif cmd == "heard" then
 		local n, first, wrong = 0, -1, 0
 		local id = player:getId()

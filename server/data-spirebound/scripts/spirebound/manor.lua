@@ -155,3 +155,83 @@ function fixed.playerOnMoveItem(player, item, count, fromPosition, toPosition, f
 	return true
 end
 fixed:register()
+
+-- HB19: the great hall's banners in the owner's colours (lib/spirebound/manor.lua SpireManor.bannerColour). Hung again
+-- when the owner changes outfit or logs in, at start-up, and once a minute (a new owner shows within a minute).
+local function ownerOutfit(house)
+	local guid = house and house:getOwnerGuid() or 0
+	if guid == 0 then
+		return nil
+	end
+	local online = Player(guid)
+	if online then
+		return online:getOutfit()
+	end
+	local q = db.storeQuery("SELECT `lookbody` FROM `players` WHERE `id` = " .. guid)
+	local body = q and Result.getNumber(q, "lookbody") or nil
+	if q then
+		Result.free(q)
+	end
+	return body and { lookBody = body } or nil
+end
+
+-- Hang the banners in `colour` (default: the owner's); returns how many banners now show that colour (for the tests)
+function SpireManor.hangBanners(colour)
+	colour = colour or SpireManor.bannerColour(ownerOutfit(manorHouse()))
+	local want = SpireManor.BANNERS[colour] or SpireManor.BANNERS.red
+	local n = 0
+	for k = 1, SpireManor.BANNER_POINTS do
+		local p = WorldPoints and WorldPoints["manor_banner_" .. k]
+		local tile = p and Tile(p)
+		if tile then -- (a tapestry hangs on the wall as a top item: getItems does not list it, getItemById finds it)
+			for _, id in pairs(SpireManor.BANNERS) do
+				local it = tile:getItemById(id)
+				if it then
+					if id ~= want then
+						it:transform(want)
+					end
+					n = n + 1
+					break
+				end
+			end
+		end
+	end
+	SpireManor.bannerNow = colour
+	return n, colour
+end
+
+local banners = GlobalEvent("SpireManorBanners")
+function banners.onThink(interval)
+	pcall(SpireManor.hangBanners)
+	return true
+end
+banners:interval(60000)
+banners:register()
+
+local bannersStart = GlobalEvent("SpireManorBannersStart")
+function bannersStart.onStartup()
+	pcall(SpireManor.hangBanners)
+	return true
+end
+bannersStart:register()
+
+local bannersLogin = CreatureEvent("SpireManorBannersLogin")
+function bannersLogin.onLogin(player)
+	local house = manorHouse()
+	if house and house:getOwnerGuid() == player:getGuid() then
+		addEvent(function() pcall(SpireManor.hangBanners) end, 1000)
+	end
+	return true
+end
+bannersLogin:register()
+
+local bannersOutfit = EventCallback("SpireManorBannersOutfit")
+function bannersOutfit.creatureOnChangeOutfit(creature, outfit)
+	local player = creature and creature:getPlayer()
+	local house = player and manorHouse()
+	if house and house:getOwnerGuid() == player:getGuid() then
+		addEvent(function() pcall(SpireManor.hangBanners) end, 100) -- (after the change is made)
+	end
+	return true
+end
+bannersOutfit:register()

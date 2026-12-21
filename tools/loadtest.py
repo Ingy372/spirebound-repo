@@ -2293,6 +2293,32 @@ NR15_BOX_CASES = [
 REVIEW_CASES += NR15_BOX_CASES
 
 
+# HB19: the manor's banners in the owner's colours (scripts/spirebound/manor.lua SpireManor.hangBanners). A character
+# owns Spire Manor (banners red) and changes its outfit to a blue body through the real outfit window packet: the great
+# hall's four banners hang in blue. Then the manor loses its owner (red) and the same character becomes owner again
+# with the banners left red: within the minute's pass they are blue again (a new owner). (The test client's second
+# login rejoins the same session, so the login trigger is not what this case sees.)
+def _check_hb19(lines):
+    m = _rv(lines, "nqmanor")
+    own = next(r for r in m if r["what"] == "own")
+    st = [r for r in m if r["what"] == "state"]
+    clear = next(r for r in m if r["what"] == "clear")
+    ok = (own["owner"] == 1 and own["banners"] == "red,red,red,red" and st[0]["body"] == 88
+          and st[0]["banners"] == "blue,blue,blue,blue" and clear["banners"] == "red,red,red,red"
+          and st[1]["banners"] == "red,red,red,red" and st[2]["owner"] == 1 and st[2]["banners"] == "blue,blue,blue,blue")
+    return ok, ("owner %s, banners %s; after a blue outfit: body %s, banners %s; no owner: %s; owner again, at once %s, "
+                "a minute later %s" % (own["owner"], own["banners"], st[0]["body"], st[0]["banners"], clear["banners"],
+                                       st[1]["banners"], st[2]["banners"]))
+
+
+HB19_CASES = [dict(name="HB19 the manor's banners take the owner's outfit colour", voc=4, level=30, stay=2,
+                   logins=[[(3, "say", "/nq manor own {sparfile}"), (1, "rawfile", "{sparfile}"), (2, "say", "/nq manor state"),
+                            (1, "say", "/nq manor clear"), (1, "say", "/nq manor ownonly"), (1, "say", "/nq manor state"),
+                            (62, "say", "/nq manor state"), (1, "say", "/nq manor clear")]],
+                   check=_check_hb19)]
+REVIEW_CASES += HB19_CASES
+
+
 async def review_test(only=None):
     e = env()
     db = config_value("mysqlDatabase")
