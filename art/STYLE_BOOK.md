@@ -404,6 +404,38 @@ What Jay approved:
 - S6. **Legs are finished too:** a lit side and a shadow side, far legs darker, dark hooves with one lit pixel.
 - S7. **Still open:** the same as H7.
 
+## horned_grazer_east (2026-12-21, the Horned Grazer, a stocky ram built on a Tibia base)
+
+- Kind: approved frame (east, standing) and approved rider seat, finished to the standard of `chime_hart_east`
+- Jay (2026-12-20, earlier rounds): "the sheep looks ok, its way to big and the back half of it is broken. i think for a
+  goat/ram it should be smaller to match the real size of it."; "the sitting view on the ram also looks a little funny."
+- Jay (2026-12-21, round 4): "is the rider sitting to low on the ram vs the horse?"
+- Jay (2026-12-21, round 5): "Yes, approved"
+- Pictures: local only (`.local/review/rebase/grazer_v5.png`, the base beside ours; `grazer_v5_rider.png`, two riders
+  on it beside the ridden base). Not in the repo until Jay decides how these mounts ship.
+- Where it lives: `.local/review/rebase/grazer5_new.npy`, built by `.local/review/rebase/kit/grazer5.py` with the hand
+  work in `grazer5_hand.py`; the rider picture by `kit/ride.py`, which uses the mount stage's placement. Frozen: no
+  pixel changes without Jay's word.
+
+What Jay approved:
+
+- G1. **The back line at the seat is matched to the base's by measurement.** The client draws the rider at a fixed
+  place, so a mount whose back stands higher than its base's swallows him. Measure the mount's top edge under the
+  rider's coat in pixels above the ground, beside the base ridden the same way, and bring it within a pixel or so
+  (horse 5 px of clearance, ram 4). Take the height out of the top of the body, never the legs.
+- G2. **An animal is its real size.** The ram is about four fifths of the horse's height and shorter in the body, deep
+  and heavy, with only about six pixels of leg showing under the fleece.
+- G3. **Where the base's body does not fit the animal, its legs are drawn new** (short, sturdy, knee and hock, dark
+  cloven hooves); the base still gives the ground line, the footfalls and the seat.
+- G4. **A whole back half:** rump, hind leg and a short tail as one solid form with an unbroken outline.
+- G5. **A curled horn never hides the eye.** It grows from the top of the head, sweeps back, down and forward, and
+  the eye sits clear in front of it; the face is lit, with a dark eye, a pale muzzle and a dark jaw.
+- G6. **Fleece is masses first, locks second,** each lock one tone with a lit top and a dark lower rim, gentle lumps
+  along the back and soft clumps at the hem.
+- G7. **The rider must not cover the horn or the face, and his back must not overhang the rump;** the animal is moved
+  in its frame, or the rump drawn a pixel further back, until both hold.
+- G8. **Still open:** the same as H7.
+
 ## armoury_own_pieces (2026-12-20, AR5: the nine Armoury pieces Tibia has no item for)
 
 - Kind: picked directions, finished icons waiting for the lead's look and Jay's approval (not installed, not frozen).
