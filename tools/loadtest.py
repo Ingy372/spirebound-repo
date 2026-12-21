@@ -2158,6 +2158,27 @@ SH6_CASES = [
 REVIEW_CASES += SH6_CASES
 
 
+# FG1: Hearthgate's own Company Board (scripts/spirebound/company.lua, map point company_board; dev_nightq.lua /nq). A
+# character stands by the board, answers the board's window before opening it (nothing happens: the window is not
+# open), then right-clicks the board as the client does and lists itself through the window's buttons.
+def _check_fg1(lines):
+    prep = _rv(lines, "nqboardprep")[0]
+    before, after = _rv(lines, "nqboard")[:2]
+    ok = (prep["board"] == 1 and prep["stood"] == 1 and before["listed"] == 0 and after["listed"] == 1
+          and after["content"] == prep["first"] and after["note"] == 1)
+    return ok, ("board at the point %(board)s, stood beside it %(stood)s; " % prep
+                + "answering an unopened window listed %s; after using the board and its buttons: listed %s for %s "
+                  "(want %s), note %s" % (before["listed"], after["listed"], after["content"], prep["first"], after["note"]))
+
+
+FG1_CASES = [dict(name="FG1 Hearthgate's Company Board opens the board when used", voc=4, level=20, stay=3,
+                  logins=[[(3, "say", "/nq boardprep {sparfile}"), (1, "modal", "7601 2 0"), (1, "say", "/nq boardstate"),
+                           (1, "usefile", "{sparfile}"), (2, "modal", "7601 2 0"), (2, "modal", "7602 1 1"),
+                           (2, "modal", "7603 1 1"), (2, "say", "/nq boardstate")]],
+                  check=_check_fg1)]
+REVIEW_CASES += FG1_CASES
+
+
 async def review_test(only=None):
     e = env()
     db = config_value("mysqlDatabase")
