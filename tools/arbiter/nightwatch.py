@@ -25,6 +25,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -52,18 +53,69 @@ def env_settings(paths):
 
 
 # ---------------------------------------------------------------- the rules (pure)
-class Watch:
-    """The watcher's memory and decisions; everything outside (processes, database, Discord) is passed in."""
+SAVE_AFTER = 12   # minutes after the save's warnings end that a stop still counts as the save (it closes at about 06:05)
 
-    def __init__(self, max_crashes=3, window=3600):
+
+def save_window(config_text):
+    """The engine's daily server save as (start, end) in local minutes after midnight, read from config.lua's text
+    (roadmap NR13). Canary closes the server every morning when globalServerSaveShutdown is on: it warns for
+    globalServerSaveNotifyDuration minutes from globalServerSaveTime, then saves and shuts down. The window runs from the
+    save time to the end of the warnings plus SAVE_AFTER minutes. Missing settings take Canary's defaults (06:00, 5,
+    true); None when the save does not shut the server down. The end can pass midnight (more than 1440)."""
+    def setting(key):
+        m = re.search(rf'^[ \t]*{key}[ \t]*=[ \t]*"?([^"\n-]*?)"?[ \t]*(?:--.*)?$', config_text or "", re.M)
+        return m.group(1).strip() if m else None
+
+    if (setting("globalServerSaveShutdown") or "true").lower() == "false":
+        return None
+    hh, mm = ((setting("globalServerSaveTime") or "06:00").split(":") + ["0"])[:2]
+    try:
+        start = int(hh) * 60 + int(mm)
+        notify = int(setting("globalServerSaveNotifyDuration") or 5)
+    except ValueError:
+        start, notify = 6 * 60, 5
+    return start, start + notify + SAVE_AFTER
+
+
+def read_save_window(paths):
+    """save_window() from the first config.lua that exists, else Canary's defaults."""
+    for f in paths:
+        p = Path(f)
+        if p.exists():
+            return save_window(p.read_text(encoding="utf-8", errors="ignore"))
+    return save_window("")
+
+
+class Watch:
+    """The watcher's memory and decisions; everything outside (processes, database, Discord) is passed in.
+    save is the daily server save's window from save_window() (None: no daily save closes the server)."""
+
+    def __init__(self, max_crashes=3, window=3600, save=(6 * 60, 6 * 60 + 5 + SAVE_AFTER)):
         self.crashes = []          # times of restarts
         self.gave_up = False
         self.max_crashes, self.window = max_crashes, window
+        self.save, self.save_day = save, None
+
+    def in_save(self, now):
+        """The local day of the save if `now` falls in its window, else None (a window past midnight counts for the
+        day it started)."""
+        if not self.save:
+            return None
+        start, end = self.save
+        lt = time.localtime(now)
+        if (lt.tm_hour * 60 + lt.tm_min - start) % 1440 > end - start:
+            return None
+        return time.strftime("%Y-%m-%d", time.localtime(now - start * 60))
 
     def on_down(self, now):
-        """The server is down and was not stopped on purpose. Returns "restart", or "give_up" (once), or "wait"."""
+        """The server is down and was not stopped on purpose. Returns "save" (the daily server save closed it: restart,
+        not a crash; once a day), "restart", "give_up" (once), or "wait"."""
         if self.gave_up:
             return "wait"
+        day = self.in_save(now)
+        if day and day != self.save_day:
+            self.save_day = day
+            return "save"
         self.crashes = [t for t in self.crashes if now - t < self.window]
         self.crashes.append(now)
         if len(self.crashes) >= self.max_crashes:   # the third crash within the hour: stop trying
@@ -188,11 +240,13 @@ def main():
     cfg = env_settings([f"{WIN_REPO}/server/local.env", ROOT / "server" / "local.env"])
     post = discord_poster(cfg.get("SPIRE_DISCORD_WEBHOOK"))
     read = discord_reader(cfg.get("SPIRE_DISCORD_BOT_TOKEN"), cfg.get("SPIRE_DISCORD_CHANNEL"))
-    w = Watch()
+    save = read_save_window([f"{WIN_REPO}/.build/server/config.lua", ROOT / ".build" / "server" / "config.lua"])
+    w = Watch(save=save)
     started = time.time()
     last_daily, last_discord = 0, None
     pause_file = out / "pause"
-    log(f"night watch starts: watching {a.proc} every {a.every} s (Discord: {'on' if post else 'no address yet'})")
+    log(f"night watch starts: watching {a.proc} every {a.every} s (Discord: {'on' if post else 'no address yet'}; daily save: "
+        + (f"{save[0] // 60:02d}:{save[0] % 60:02d} to {save[1] // 60 % 24:02d}:{save[1] % 60:02d}" if save else "does not close the server") + ")")
     seen_up = running(a.proc)
     restart_at = None
     while not a.stop_after or time.time() - started < a.stop_after:
@@ -203,9 +257,13 @@ def main():
                 seen_up, restart_at = True, None
             elif seen_up or (restart_at and now - restart_at > 600):   # down, or a restart that never came up
                 what = w.on_down(now)
-                if what == "restart":
-                    alert(a.db, "nightwatch_restart", f"the server stopped by itself at {dt.datetime.now():%H:%M}; backed up and started "
-                          f"again ({len(w.crashes)} in the last hour)", log, post)
+                if what == "save":
+                    log(f"the daily server save closed the server at {dt.datetime.now():%H:%M}, as it does every morning; backed up "
+                        "and started again (not counted as a crash)")
+                if what in ("save", "restart"):
+                    if what == "restart":
+                        alert(a.db, "nightwatch_restart", f"the server stopped by itself at {dt.datetime.now():%H:%M}; backed up and "
+                              f"started again ({len(w.crashes)} in the last hour)", log, post)
                     if not a.no_backup:
                         subprocess.run(["bash", f"{WIN_REPO}/tools/db_wsl.sh", "backup", WIN_REPO], capture_output=True, timeout=300)
                     subprocess.Popen(a.start_cmd, shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
@@ -261,15 +319,40 @@ def engine_time(stamp):
         return None
 
 
+def selftest_save():
+    """NR13: the daily server save is not a crash (local times, so it passes in any time zone)."""
+    def at(day, hh, mm):
+        return time.mktime((2026, 12, day, hh, mm, 0, 0, 0, -1))
+    assert save_window("") == (360, 377), "Canary's defaults: 06:00, five minutes of warnings, shuts down"
+    canary = 'globalServerSaveNotifyMessage = true\nglobalServerSaveNotifyDuration = 5\nglobalServerSaveCleanMap = false\n' \
+             'globalServerSaveClose = false\nglobalServerSaveShutdown = true\nglobalServerSaveTime = "06:00:00"\n'
+    assert save_window(canary) == (360, 377)
+    assert save_window('globalServerSaveTime = "04:30:00"\nglobalServerSaveNotifyDuration = 10\n') == (270, 292)
+    assert save_window(canary.replace("Shutdown = true", "Shutdown = false")) is None
+    w = Watch(save=save_window(canary))
+    assert w.on_down(at(20, 6, 5)) == "save" and w.crashes == [], "06:05 is the save, not a crash"
+    assert w.on_down(at(20, 6, 9)) == "restart" and len(w.crashes) == 1, "a second stop the same morning counts"
+    assert w.on_down(at(21, 6, 5)) == "save" and len(w.crashes) == 1, "the next morning's save again"
+    w = Watch(save=(360, 377))
+    assert [w.on_down(at(20, 6, 5)), w.on_down(at(20, 6, 30)), w.on_down(at(20, 6, 50))] == ["save", "restart", "restart"] \
+        and not w.gave_up, "the save and two crashes are not three crashes"
+    w = Watch(save=None)
+    assert [w.on_down(at(20, 6, 5)), w.on_down(at(20, 6, 10))] == ["restart", "restart"]
+    assert w.on_down(at(20, 6, 15)) == "give_up", "no save that shuts down: every stop counts"
+    w = Watch(save=(23 * 60 + 55, 23 * 60 + 55 + 17))
+    assert w.on_down(at(20, 0, 5)) == "save", "a window past midnight"
+
+
 def selftest():
     assert engine_time("2026-06-12 23:17:31") == time.mktime((2026, 12, 6, 23, 17, 31, 0, 0, -1)), "6 December, not 12 June"
     assert engine_time("garbage") is None
-    w = Watch()
+    w = Watch(save=None)
     t = 1_000_000
     assert [w.on_down(t), w.on_down(t + 600)] == ["restart"] * 2
     assert w.on_down(t + 1200) == "give_up" and w.on_down(t + 1900) == "wait", "the third crash in an hour: it stops trying"
-    w2 = Watch()
+    w2 = Watch(save=None)
     assert [w2.on_down(t), w2.on_down(t + 2000), w2.on_down(t + 4000), w2.on_down(t + 6000)] == ["restart"] * 4, "spread out: keeps going"
+    selftest_save()
     assert errors_piling(51) and not errors_piling(10)
     assert backup_late(None, t) and backup_late(t - 27 * 3600, t) and not backup_late(t - 3600, t)
     assert db_growing_oddly(200 * 2 ** 20, 100 * 2 ** 20) and not db_growing_oddly(60 * 2 ** 20, 50 * 2 ** 20)
@@ -290,7 +373,7 @@ def selftest():
     assert sent and sent[0].startswith("Spirebound night watch: nightwatch_restart") and any("could not write" in l for l in alert_log)
     s = env_settings([])
     assert isinstance(s, dict)
-    print("nightwatch selftest: OK (three crashes an hour, health checks, Discord commands and posts, faked)")
+    print("nightwatch selftest: OK (three crashes an hour, the daily save is not a crash, health checks, Discord commands and posts, faked)")
 
 
 if __name__ == "__main__":
