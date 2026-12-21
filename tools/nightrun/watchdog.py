@@ -111,7 +111,8 @@ class Watchdog:
             hits = [m for m in msgs if "due to an attack by" in m]
             h["deaths"] = [t for t in h["deaths"] if time.time() - t < 1200] + [time.time()]
             self.trouble(tester, "death", f"died during '{label}' at level {st.get('level')}; "
-                         f"{hits[-1] if hits else 'no attacker line'}; potions left {sum(n for i, n in st.get('bagIds', []) if i in (266, 236, 239))}", st)
+                         f"{hits[-1] if hits else 'no attacker line'}; potions left {sum(n for i, n in st.get('bagIds', []) if i in (266, 236, 239))}"
+                         f"; mana potions left {sum(n for i, n in st.get('bagIds', []) if i in (268, 237, 238))}", st)
             if len(h["deaths"]) >= 2:
                 self.trouble(tester, "deadly", f"two deaths in 20 minutes ({label})", st)
                 h["deaths"] = []
