@@ -14,6 +14,12 @@ The first night runs said new characters had too little money for potions at lev
 - **Other ways:** a bigger cushion: 10 health and 10 mana potions in the Registrar's kit instead of 5 each (about 475 gold more per character).
 - **Jay's answer:**
 
+### Q159. Portuguese and Spanish: should item and monster names stay in English? (2026-12-21, roadmap 6.3)
+All of Floor 1 now speaks Portuguese and Spanish: every person, every quest, the riddles, the rumours and the First Climb's records. What is left is item and monster names. The game window shows those in English whatever we do: the battle list, the market and the item names come from the client itself, so a translated name would show only in a few chat lines and would not match what players see, search for and trade by. Tibia itself never translated them either.
+- **My recommendation:** keep item, monster and place names in English in every language (as the translations already do, like the keywords players type), and translate only the sentences around them. That finishes 6.3 for Floor 1; Floors 2 and up follow the same way.
+- **Other ways:** translate item and monster names in the look text only ("Você vê uma short sword" becomes "Você vê uma espada curta"), knowing the market and battle list stay English.
+- **Jay's answer:**
+
 ---
 
 ---
