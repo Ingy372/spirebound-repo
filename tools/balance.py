@@ -37,8 +37,9 @@ TARGETS = {
 # CR6: the floors players can reach this season. The reward generator's gold-fountain guard prices Floor 1's drops at
 # the best price any shop on these floors pays (tools/gen_rewards.py). The work that opens the next floor adds it here
 # first, so a shop up there that pays more for a Floor 1 drop is caught before it goes live (gen_rewards.py --check
-# also names, as a warning, what opening the next floor would break).
-OPEN_FLOORS = (1, 2)
+# also names, as a warning, what opening the next floor would break). Floor 3 added 2026-12-21 (CR6b): it can open this
+# season once the Crowned Aurochs falls, and its outfitter no longer out-pays Floor 1 for plate armour and the steel helmet.
+OPEN_FLOORS = (1, 2, 3)
 SUPPLY_MAX_SHARE = 0.6        # supplies may eat at most 60% of the coins (else hunting there is a loss)
 TASK_GOLD_SHARE = 0.3         # a hunting task pays at most 30% of what the hunting time it takes earns on its floor
 TASK_POINTS = {"camp": 1, "elite": 2, "apex": 3}

@@ -88,6 +88,48 @@ def old_secrets():
     return out
 
 
+def lower_drops(n):
+    """Gear that also drops below floor n: Floor 1's armour loot (tools/floor1_rewards.py) and the gear of floors 2 to n-1."""
+    import floor1_rewards
+    out = {iid for rows in floor1_rewards.ARMOUR_LOOT.values() for iid, _c, _m in rows}
+    for k in range(2, n):
+        out |= set(gen_monsters.GEAR.get(k, []))
+    return out
+
+
+def lower_best_price(n, g, town_buy):
+    """The best price any shop below floor n pays for g: Trader Osric and Hearthgate's shops, Highrest's ladder sellers,
+    and the outfitters of the floors in between."""
+    import junk_prices
+    import floor1_rewards
+    import gen_gear
+    best = max([v for _nm, i, v in junk_prices.JUNK if i == g] + [v for i, (_nm, v) in floor1_rewards.PRICES.items() if i == g] + [0])
+    for d in gen_npcs.NPCS.values():
+        best = max([best] + [sell or 0 for _nm, cid, _b, sell in d.get("shop", []) if cid == g])
+    for shop_name in gen_gear.SELLERS_F2:
+        best = max([best] + [sell or 0 for _nm, cid, _b, sell in gen_gear.shop_rows_f2(shop_name) if cid == g])
+    for k in range(2, n):
+        if g in gen_monsters.GEAR.get(k, []):
+            best = max(best, outfitter_price(k, g, town_buy))
+    return best
+
+
+def outfitter_price(n, g, town_buy):
+    """What floor n's outfitter pays for a piece of the floor's gear. Never more than Hearthgate sells it for, and (CR6b,
+    2026-12-21) never more for a piece that also drops on a lower floor than the best shop down there pays: otherwise
+    opening a floor turns the lower grounds where it drops into gold fountains (Floor 3's 1,800 for plate armour and the
+    steel helmet did that to the Old Quarry and the Fallen Bastion). The piece is still worth hunting up here for the
+    floor's other drops."""
+    price = 2000 * n * n // 10
+    if g in town_buy:
+        price = min(price, max(1, town_buy[g] // 3))
+    if g in lower_drops(n):
+        low = lower_best_price(n, g, town_buy)
+        if low:
+            price = min(price, low)
+    return price
+
+
 def npc_defs(n, f):
     town = f["town"]
     gear = gen_monsters.GEAR.get(n, [])
@@ -123,9 +165,7 @@ def npc_defs(n, f):
         for _nm, cid, buy, _sell in gen_gear.shop_rows_f2(shop_name):
             town_buy[cid] = min(town_buy.get(cid, buy), buy)
     for g in gear:
-        price = 2000 * n * n // 10
-        if g in town_buy:
-            price = min(price, max(1, town_buy[g] // 3))  # never more than Hearthgate sells it for
+        price = outfitter_price(n, g, town_buy)
         shop.append((gear_names.get(g, "item"), g, None, price))  # buys only: floor gear is earned by hunting
     if n == gen_monsters.floor2.FLOOR:   # HL7: Floor 2's trade materials, until HL8 gives them uses
         shop += gen_monsters.floor2.outfitter_rows(gen_monsters.floor_monsters())

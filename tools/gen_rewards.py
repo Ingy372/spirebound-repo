@@ -169,6 +169,7 @@ def problems():
     # the gold-fountain guard, at the best price any shop on an open floor pays (CR6: Floor 3's outfitter pays 1,800 for
     # plate armour, Osric 400)
     out += fountain_problems(open_price_list(open_floors()))
+    out += outfitter_problems()
     s = R.SIDEGRADE
     if s["defense"] > R.BEST_SHIELD or s["defense"] + s["armor"] > R.BEST_SHIELD + 1:
         out.append(f"the {s['name']} ({s['defense']} defense + {s['armor']} armour) is stronger than the floor's best shield ({R.BEST_SHIELD})")
@@ -244,21 +245,52 @@ def render():
     return "\n".join(L) + "\n"
 
 
+def outfitter_problems():
+    """CR6b: no floor's outfitter pays more for a piece that also drops on a lower floor than the best shop down there."""
+    import gen_floor_content as F
+    out = []
+    for n, f in F.FLOORS.items():
+        for d in F.npc_defs(n, f).values():
+            if not d["name"].startswith("Outfitter"):
+                continue
+            for nm, cid, _buy, sell in d.get("shop", []):
+                if sell and cid in F.lower_drops(n):
+                    low = F.lower_best_price(n, cid, {})
+                    if low and sell > low:
+                        out.append(f"{d['name']} (Floor {n}) pays {sell} for {nm}, which drops lower down and sells there for {low}")
+    return out
+
+
 def selftest():
-    """CR6: the guard really uses an open floor's dearer shop: with Floor 3 counted as open, its outfitter's 1,800 for plate
-    armour and the steel helmet makes Floor 1 grounds into gold fountains and the check fails."""
+    """CR6: the guard really uses an open floor's dearer shop (a pretend shop that pays 1,800 for plate armour and the
+    steel helmet, as Floor 3's outfitter once did, turns Floor 1 grounds into gold fountains and the check fails).
+    CR6b: with every floor open the guard passes, and no outfitter out-pays a lower floor for a piece that drops there."""
     import balance
-    saved = balance.OPEN_FLOORS
+    global shop_offers
+    saved, real = balance.OPEN_FLOORS, shop_offers
     try:
         balance.OPEN_FLOORS = (1, 2)
         base = problems()
-        balance.OPEN_FLOORS = (1, 2, 3)
-        opened = problems()
+
+        def pretend():
+            o = real()
+            o[99] = {3357: (1800, "a pretend outfitter"), 3351: (1800, "a pretend outfitter")}
+            return o
+        shop_offers = pretend
+        balance.OPEN_FLOORS = (1, 2, 99)
+        caught = [p for p in problems() if p not in base and "armour drops pay" in p]
+        shop_offers = real
+        balance.OPEN_FLOORS = tuple(range(1, 11))
+        every = [p for p in problems() if "armour drops pay" in p]
     finally:
-        balance.OPEN_FLOORS = saved
-    fresh = [p for p in opened if p not in base and "armour drops pay" in p]
-    ok = bool(fresh) and open_price_list((1, 2, 3)).get(3357, 0) >= 1800
-    print("gen_rewards selftest:", "ok, opening Floor 3 is caught: " + "; ".join(fresh) if ok else "FAILED: opening Floor 3 was not caught")
+        balance.OPEN_FLOORS, shop_offers = saved, real
+    outfit = outfitter_problems()
+    ok = bool(caught) and not every and not outfit
+    if ok:
+        print("gen_rewards selftest: ok, a dearer shop on an open floor is caught (" + "; ".join(caught) + "), every floor "
+              "open passes, no outfitter out-pays a lower floor")
+    else:
+        print("gen_rewards selftest: FAILED", "a dearer shop was not caught" if not caught else "", "; ".join(every + outfit))
     return ok
 
 

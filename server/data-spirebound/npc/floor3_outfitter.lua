@@ -15,8 +15,8 @@ npcConfig.voices = {
 	chance = 25,
 }
 npcConfig.shop = {
-	{ itemName = "plate armor", clientId = 3357, sell = 1800 },
-	{ itemName = "steel helmet", clientId = 3351, sell = 1800 },
+	{ itemName = "plate armor", clientId = 3357, sell = 400 },
+	{ itemName = "steel helmet", clientId = 3351, sell = 293 },
 	{ itemName = "war hammer", clientId = 3279, sell = 1800 },
 	{ itemName = "terra rod", clientId = 3065, sell = 1800 },
 	{ itemName = "crystal wand", clientId = 3068, sell = 1800 },
@@ -36,6 +36,25 @@ npcType.onBuyItem = function(npc, player, itemId, subType, amount, ignore, inBac
 	local it = ItemType(itemId)
 	if it and it:getWeight(amount) > player:getFreeCapacity() then
 		player:sendCancelMessage("You can't carry that much. Make room or lighten your load first.")
+		return
+	end
+	-- HB18: a rug (or any house decoration that can't be carried as it is) comes wrapped as a decoration kit, as the
+	-- Store's furniture does; its owner unwraps it on a house floor
+	local wrap = it and not it:isPickupable() and it:getWrapableTo() or 0
+	if wrap > 0 then
+		if not player:removeMoneyBank(totalCost) then
+			player:sendCancelMessage("You don't have enough money.")
+			return
+		end
+		for _ = 1, amount do
+			local kit = Game.createItem(wrap, 1)
+			if kit then
+				kit:setCustomAttribute("unWrapId", itemId)
+				kit:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, "Unwrap it on your own house floor to lay " .. it:getArticle() .. " " .. it:getName() .. ".")
+				player:addItemEx(kit, false, INDEX_WHEREEVER, FLAG_NOLIMIT)
+			end
+		end
+		player:sendTextMessage(MESSAGE_TRADE, string.format("Bought %ix %s for %i gold. Unwrap it on your house floor.", amount, it:getName(), totalCost))
 		return
 	end
 	npc:sellItem(player, itemId, amount, subType, 0, false, inBackpacks)
