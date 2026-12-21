@@ -239,6 +239,9 @@ class Bot:
                     elif kind == "move":              # move an item (as a drag does): "fx fy fz itemid stackpos tx ty tz count"
                         fx, fy, fz, iid, fs, tx, ty, tz, n = (int(v) for v in text.split())   # a worn slot is 65535 slot 0
                         self.send(bytes([0x78]) + struct.pack("<HHBHB", fx, fy, fz, iid, fs) + struct.pack("<HHBB", tx, ty, tz, n))
+                    elif kind == "wrap":              # wrap or unwrap furniture (the client's Wrap/Unwrap): "x y z itemid stackpos"
+                        x, y, z, iid, stack = (int(v) for v in text.split())   # (HB18)
+                        self.send(bytes([0x8B]) + struct.pack("<HHBHB", x, y, z, iid, stack))
                     elif kind == "trade":             # offer an item to a player: "x y z itemid stackpos playerid"
                         x, y, z, iid, stack, pid = (int(v) for v in text.split())
                         self.send(bytes([0x7D]) + struct.pack("<HHBHBI", x, y, z, iid, stack, pid))

@@ -46,6 +46,14 @@ npcConfig.shop = {
 	{ itemName = "candlestick", clientId = 2917, buy = 150 },
 	{ itemName = "picture", clientId = 2640, buy = 800 },
 	{ itemName = "cuckoo clock", clientId = 2664, buy = 1200 },
+	{ itemName = "crimson carpet", clientId = 23715, buy = 1500 },
+	{ itemName = "azure carpet", clientId = 23716, buy = 1500 },
+	{ itemName = "emerald carpet", clientId = 23717, buy = 1500 },
+	{ itemName = "white fur carpet", clientId = 23454, buy = 2500 },
+	{ itemName = "bamboo mat", clientId = 23455, buy = 1200 },
+	{ itemName = "striped carpet", clientId = 24426, buy = 1800 },
+	{ itemName = "flowery carpet", clientId = 24425, buy = 1800 },
+	{ itemName = "diamond carpet", clientId = 24428, buy = 2200 },
 	{ itemName = "red tapestry", clientId = 2656, buy = 1000 },
 	{ itemName = "blue tapestry", clientId = 2659, buy = 1000 },
 	{ itemName = "green tapestry", clientId = 2647, buy = 1000 },
@@ -77,6 +85,25 @@ npcType.onBuyItem = function(npc, player, itemId, subType, amount, ignore, inBac
 	local it = ItemType(itemId)
 	if it and it:getWeight(amount) > player:getFreeCapacity() then
 		player:sendCancelMessage("You can't carry that much. Make room or lighten your load first.")
+		return
+	end
+	-- HB18: a rug (or any house decoration that can't be carried as it is) comes wrapped as a decoration kit, as the
+	-- Store's furniture does; its owner unwraps it on a house floor
+	local wrap = it and not it:isPickupable() and it:getWrapableTo() or 0
+	if wrap > 0 then
+		if not player:removeMoneyBank(totalCost) then
+			player:sendCancelMessage("You don't have enough money.")
+			return
+		end
+		for _ = 1, amount do
+			local kit = Game.createItem(wrap, 1)
+			if kit then
+				kit:setCustomAttribute("unWrapId", itemId)
+				kit:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, "Unwrap it on your own house floor to lay " .. it:getArticle() .. " " .. it:getName() .. ".")
+				player:addItemEx(kit, false, INDEX_WHEREEVER, FLAG_NOLIMIT)
+			end
+		end
+		player:sendTextMessage(MESSAGE_TRADE, string.format("Bought %ix %s for %i gold. Unwrap it on your house floor.", amount, it:getName(), totalCost))
 		return
 	end
 	npc:sellItem(player, itemId, amount, subType, 0, false, inBackpacks)

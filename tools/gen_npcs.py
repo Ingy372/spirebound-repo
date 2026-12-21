@@ -179,8 +179,11 @@ NPCS = {
               ("large amphora kit", 2805, 800, None), ("birdcage kit", 2796, 1200, None), ("coal basin kit", 2806, 800, None),
               ("indoor plant kit", 2811, 700, None), ("potted flower", 2985, 300, None), ("vase", 2876, 300, None),
               ("candlestick", 2917, 150, None), ("picture", 2640, 800, None), ("cuckoo clock", 2664, 1200, None),
-              # (no rugs yet: Tibia's rolled carpets come wrapped as decoration kit 23398, which is our exercise dummy kit;
-              # roadmap HB18)
+              # rugs (HB18): ordinary Tibia carpets, handed over wrapped as a decoration kit (onBuyItem below) and unwrapped on a
+              # house floor; the exercise dummy kit leaves a kit marked with what it unwraps to alone
+              ("crimson carpet", 23715, 1500, None), ("azure carpet", 23716, 1500, None), ("emerald carpet", 23717, 1500, None),
+              ("white fur carpet", 23454, 2500, None), ("bamboo mat", 23455, 1200, None), ("striped carpet", 24426, 1800, None),
+              ("flowery carpet", 24425, 1800, None), ("diamond carpet", 24428, 2200, None),
               ("red tapestry", 2656, 1000, None), ("blue tapestry", 2659, 1000, None), ("green tapestry", 2647, 1000, None),
               ("trophy stand", 872, 2000, None), ("armor rack kit", 6114, 1500, None), ("weapon rack kit", 6115, 1500, None),
               ("knight statue kit", 2802, 3000, None), ("goblin statue kit", 2804, 2000, None), ("minotaur statue kit", 2803, 2500, None),
@@ -337,6 +340,25 @@ npcType.onBuyItem = function(npc, player, itemId, subType, amount, ignore, inBac
 	local it = ItemType(itemId)
 	if it and it:getWeight(amount) > player:getFreeCapacity() then
 		player:sendCancelMessage("You can't carry that much. Make room or lighten your load first.")
+		return
+	end
+	-- HB18: a rug (or any house decoration that can't be carried as it is) comes wrapped as a decoration kit, as the
+	-- Store's furniture does; its owner unwraps it on a house floor
+	local wrap = it and not it:isPickupable() and it:getWrapableTo() or 0
+	if wrap > 0 then
+		if not player:removeMoneyBank(totalCost) then
+			player:sendCancelMessage("You don't have enough money.")
+			return
+		end
+		for _ = 1, amount do
+			local kit = Game.createItem(wrap, 1)
+			if kit then
+				kit:setCustomAttribute("unWrapId", itemId)
+				kit:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, "Unwrap it on your own house floor to lay " .. it:getArticle() .. " " .. it:getName() .. ".")
+				player:addItemEx(kit, false, INDEX_WHEREEVER, FLAG_NOLIMIT)
+			end
+		end
+		player:sendTextMessage(MESSAGE_TRADE, string.format("Bought %ix %s for %i gold. Unwrap it on your house floor.", amount, it:getName(), totalCost))
 		return
 	end
 	npc:sellItem(player, itemId, amount, subType, 0, false, inBackpacks)

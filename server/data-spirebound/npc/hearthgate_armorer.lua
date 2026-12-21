@@ -50,6 +50,25 @@ npcType.onBuyItem = function(npc, player, itemId, subType, amount, ignore, inBac
 		player:sendCancelMessage("You can't carry that much. Make room or lighten your load first.")
 		return
 	end
+	-- HB18: a rug (or any house decoration that can't be carried as it is) comes wrapped as a decoration kit, as the
+	-- Store's furniture does; its owner unwraps it on a house floor
+	local wrap = it and not it:isPickupable() and it:getWrapableTo() or 0
+	if wrap > 0 then
+		if not player:removeMoneyBank(totalCost) then
+			player:sendCancelMessage("You don't have enough money.")
+			return
+		end
+		for _ = 1, amount do
+			local kit = Game.createItem(wrap, 1)
+			if kit then
+				kit:setCustomAttribute("unWrapId", itemId)
+				kit:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, "Unwrap it on your own house floor to lay " .. it:getArticle() .. " " .. it:getName() .. ".")
+				player:addItemEx(kit, false, INDEX_WHEREEVER, FLAG_NOLIMIT)
+			end
+		end
+		player:sendTextMessage(MESSAGE_TRADE, string.format("Bought %ix %s for %i gold. Unwrap it on your house floor.", amount, it:getName(), totalCost))
+		return
+	end
 	npc:sellItem(player, itemId, amount, subType, 0, false, inBackpacks)
 end
 npcType.onSellItem = function(npc, player, itemId, subtype, amount, ignore, name, totalCost)

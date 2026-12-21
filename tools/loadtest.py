@@ -1449,6 +1449,9 @@ def _fixture(hid, i=0):
 
 
 FLOOR30, FIX42 = _house_inside(30), _fixture(42)
+RUG_HOUSE = 31
+RUG_FLOOR = _house_inside(RUG_HOUSE)
+RUG_FLOOR = (RUG_FLOOR[0], RUG_FLOOR[1] + 1, RUG_FLOOR[2])
 FLOOR30 = (FLOOR30[0], FLOOR30[1] + 1, FLOOR30[2])     # one tile deeper in the house than the tile inside its door
 DECOR = [(2785, "big table kit"), (2640, "picture"), (2985, "potted flower"), (872, "trophy stand"),
          (2801, "pendulum clock kit")]
@@ -1476,6 +1479,18 @@ DECOR_CASES = [
                   (1, "say", "/hs shop off")]],
          check=lambda lines: ((lambda l: (l[0]["n"] == 1 and l[1]["n"] == 1, "spear on the gold house floor %s, on Ashcourt's furniture %s"
                                           % (l[0]["n"], l[1]["n"])))(_hs(lines, "look")))),
+    # HB18: a rug bought from Orla through the trade window arrives as a decoration kit; the owner drops it on the house
+    # floor and unwraps it with the client's own Unwrap packet, and the carpet lies there
+    dict(name="HB18 a crimson carpet bought from Orla is laid in a real gold house", voc=4, level=30, stay=2, charname="Rug Keeper",
+         logins=[[(3, "say", "/hs owngold %d" % RUG_HOUSE), (1, "say", "/hs bag 10000"), (1, "say", "/hs goto Housewright Orla"),
+                  (1, "say", "hi"), (1, "npc", "trade"), (1, "buy", "23715 1"), (1, "say", "/hs count 23398"), (1, "npc", "bye"),
+                  (1, "say", "/hs jump %d %d %d" % (RUG_FLOOR[0], RUG_FLOOR[1] - 1, RUG_FLOOR[2])), (1, "use", "65535 3 0 2854 0"),
+                  (2, "move", "65535 64 0 23398 0 %d %d %d 1" % RUG_FLOOR), (2, "wrap", "%d %d %d 23398 1" % RUG_FLOOR),
+                  (2, "say", "/hs look %d %d %d 23715" % RUG_FLOOR), (1, "say", "/hs count 23398"), (1, "say", "/hs bag 0")]],
+         check=lambda lines: ((lambda c, l, b: (c[0]["n"] == 1 and l[0]["n"] == 1 and c[-1]["n"] == 0 and b[0]["bag"] - b[-1]["bag"] == 1500,
+                                                "kits after buying %s, carpet on the house floor %s, kits left %s, paid %s gold"
+                                                % (c[0]["n"], l[0]["n"], c[-1]["n"], b[0]["bag"] - b[-1]["bag"])))
+                              (_hs(lines, "count"), _hs(lines, "look"), _hs(lines, "bag")))),
     dict(name="HP2 after the restart both spears are still there", voc=4, level=30, stay=2, charname="Housing Keeper", keep=True,
          logins=[[(4, "say", "/hs look %d %d %d 3277" % FLOOR30), (1, "say", "/hs look %d %d %d 3277" % FIX42)]],
          check=lambda lines: ((lambda l: (l[0]["n"] == 1 and l[1]["n"] == 1, "after a restart: gold house floor %s, Ashcourt's furniture %s"
@@ -2353,7 +2368,7 @@ async def review_test(only=None):
     srv.poll_log()
     seen = {}
     for _t, line in srv.lines:
-        m = re.search(r"\[LOADTEST\] rv (\w+) (Loadbot \d+|Housing Guest|Housing Keeper|Highrest Guest|Shop Visitor)(.*)", line)
+        m = re.search(r"\[LOADTEST\] rv (\w+) (Loadbot \d+|Housing Guest|Housing Keeper|Highrest Guest|Shop Visitor|Rug Keeper)(.*)", line)
         if m:
             kv = {k: (int(v) if re.fullmatch(r"-?\d+", v) else v) for k, v in re.findall(r"(\w+)=(\S+)", m.group(3))}
             seen.setdefault(m.group(2), []).append((m.group(1), kv))
