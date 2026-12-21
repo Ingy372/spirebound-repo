@@ -313,6 +313,7 @@ def trails(m, z=7, share=0.045):
     for L in getattr(m, "wilds", []):
         if L["c"].get("floor", 1) != 1:
             continue
+        rng = random.Random(7338 + sum(map(ord, L["id"])))   # each ground its own numbers
         keep = set()
         for gx, gy in L["gate"]:
             keep |= {(gx + a, gy + b) for a in range(-4, 5) for b in range(-4, 5)}

@@ -32,9 +32,14 @@ local function readPlan()
 		return
 	end
 	for line in f:lines() do
-		local name, ground, dps = line:match("^([^;]+);([^;]+);([%d%.]+)")
+		local name, ground, dps, opts = line:match("^([^;]+);([^;]+);([%d%.]+);?(.*)$")
 		if name then
-			L.plan[name] = { ground = ground, dps = tonumber(dps) }
+			-- options (PT 2026-12-21, the Toad Pond camping test): "camp:x:y:z" stands on that tile and fights only what
+			-- comes to it; "potions" heals like a player drinking health potions (at most one a second, 60 health each)
+			-- instead of the free top-up, so a pile-up can kill it
+			local cx, cy, cz = (opts or ""):match("camp:(%d+):(%d+):(%d+)")
+			L.plan[name] = { ground = ground, dps = tonumber(dps), camp = cx and Position(tonumber(cx), tonumber(cy), tonumber(cz)),
+				potions = (opts or ""):find("potions") ~= nil }
 		end
 	end
 	f:close()
@@ -107,7 +112,14 @@ local function think(pid)
 	end
 	addEvent(think, THINK, pid)
 	local now = systemTime()
-	if player:getHealth() < player:getMaxHealth() * 0.6 then
+	b.minHp = math.min(b.minHp or 100, math.floor(player:getHealth() * 100 / player:getMaxHealth()))
+	if b.potions then
+		if player:getHealth() < player:getMaxHealth() * 0.5 and now >= (b.nextPotion or 0) then
+			player:addHealth(60)
+			b.potionsUsed = (b.potionsUsed or 0) + 1
+			b.nextPotion = now + 1000
+		end
+	elseif player:getHealth() < player:getMaxHealth() * 0.6 then
 		player:addHealth(player:getMaxHealth())
 	end
 	if b.pauseUntil then -- a moment after each kill: reacting, loot, a look round (as a player would)
@@ -124,6 +136,31 @@ local function think(pid)
 		b.travelUntil, b.travelTo = nil, nil
 	end
 	local pos = player:getPosition()
+	if b.camp then -- standing on one tile: fight what is next to it, else step back onto the tile
+		local t = b.target and Creature(b.target)
+		if not t or t:getHealth() <= 0 or dist(pos, t:getPosition()) > 1 then
+			t = nil
+			for _, c in ipairs(Game.getSpectators(pos, false, false, 1, 1, 1, 1)) do
+				if c:isMonster() and not c:getMaster() and c:getHealth() > 0 then
+					t = c
+					break
+				end
+			end
+			b.target = t and t:getId() or nil
+		end
+		if t then
+			local dmg = math.max(1, math.floor(b.dps * THINK / 1000 + math.random()))
+			doTargetCombatHealth(player, t, COMBAT_PHYSICALDAMAGE, -dmg, -dmg, CONST_ME_NONE)
+			b.n.hit = b.n.hit + 1
+		elseif pos.x ~= b.camp.x or pos.y ~= b.camp.y or pos.z ~= b.camp.z then
+			if dist(pos, b.camp) > 8 or pos.z ~= b.camp.z then
+				player:teleportTo(b.camp)
+			else
+				stepToward(player, b.camp)
+			end
+		end
+		return
+	end
 	if not inside(b.g, pos) then -- first tick (or pushed out): start at the ground's first spot
 		local s = b.g.spots[1]
 		player:teleportTo(Position(s.x, s.y, s.z))
@@ -214,18 +251,31 @@ function login.onLogin(player)
 		return true
 	end
 	local voc = player:getVocation():getId()
+	player:registerEvent("SpireLoadbotDeath")
 	L.bots[player:getId()] = { g = g, dps = plan.dps, spot = math.random(#g.spots), range = (voc == 4) and 1 or 3,
+		camp = plan.camp, potions = plan.potions, name = player:getName(), kills = 0, deaths = 0,
 		n = { reset = 0, travel = 0, hit = 0, walk = 0, chase = 0 }, skip = {} } -- what it spent its thinks on (the minute report)
 	addEvent(think, 1000 + math.random(THINK), player:getId())
 	return true
 end
 login:register()
 
+local death = CreatureEvent("SpireLoadbotDeath")
+function death.onDeath(creature)
+	local b = L.bots[creature:getId()]
+	if b then
+		b.deaths = (b.deaths or 0) + 1
+	end
+	return true
+end
+death:register()
+
 local kill = {} -- N8: counted through SpireKills (one death callback), not the deprecated onKill event
 function kill.onKill(player, target)
 	local b = L.bots[player:getId()]
 	if b and target:isMonster() and not target:getMaster() then
 		L.kills[b.g.id] = (L.kills[b.g.id] or 0) + 1
+		b.kills = (b.kills or 0) + 1
 		L.claims[target:getId()] = nil
 		b.target = nil
 		b.pauseUntil = systemTime() + PAUSE
@@ -306,6 +356,11 @@ function every60.onThink()
 				b.n = { reset = 0, travel = 0, hit = 0, walk = 0, chase = 0 }
 			end
 		end
+	end
+	for _, b in pairs(L.bots) do -- each bot's own count (PT 2026-12-21)
+		logger.info("[LOADTEST] bot_kills name={} kills_total={} deaths={} potions={} min_hp_pct={} camp={}", b.name or "?",
+			b.kills or 0, b.deaths or 0, b.potionsUsed or 0, b.minHp or 100, b.camp and 1 or 0)
+		b.minHp = 100
 	end
 	for id, n in pairs(per) do
 		local rec = SpireCrowd.grounds[id]

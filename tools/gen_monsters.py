@@ -40,7 +40,11 @@ MONSTERS = {
                        events=["SpireProvingThink", "SpireProvingDeath"]),
     "Hopper Toad": dict(desc="a hopper toad", look=(222,), corpse=6077, hp=28, xp=9, speed=80, race="blood",
                         attacks=[("melee", 0, -10), ("slow", -70, 1500, 3, "CONST_ME_GREEN_RINGS")], armor=2, defense=2,  # F1-10: a sticky spit
-                        loot=[(GOLD, 70000, 6), (9640, 12000, 1)], voices=["Ribbit!"]),
+                        loot=[(GOLD, 70000, 6), (9640, 12000, 1)], voices=["Ribbit!"],
+                        # PT 2026-12-21 (Jay: standing at one spot and letting Toad Pond come to you beat walking it): a
+                        # toad does not come back while a player stands in view of its spawn spot (the engine's own
+                        # blockable spawn), so camping one spot dries up and walking the ponds pays
+                        blockable=True),
     "Sproutling": dict(desc="a sproutling", look=(19,), corpse=17622, hp=35, xp=13, speed=70, race="venom",
                        attacks=[("melee", 0, -10), ("earth", 0, -12, 4)], armor=2, defense=3,
                        loot=[(GOLD, 75000, 7), (3577, 20000, 1), (3738, 14000, 1)],
@@ -382,7 +386,7 @@ def render(name, d):
          "monster.flags = {",
          f"\tsummonable = {str(d.get('summon', False)).lower()}, attackable = true, hostile = {str(d.get('hostile', True)).lower()}, convinceable = false, pushable = false,",
          f"\trewardBoss = false, illusionable = false, canPushItems = {str(boss).lower()}, canPushCreatures = {str(boss).lower()},",
-         f"\tstaticAttackChance = 90, targetDistance = {d.get('dist', 1)}, runHealth = {d.get('run', 0)}, healthHidden = false, isBlockable = false,",
+         f"\tstaticAttackChance = 90, targetDistance = {d.get('dist', 1)}, runHealth = {d.get('run', 0)}, healthHidden = false, isBlockable = {str(d.get('blockable', False)).lower()},",
          "\tcanWalkOnEnergy = false, canWalkOnFire = false, canWalkOnPoison = false,",
          "}", "", "monster.light = { level = %d, color = %d }" % d.get("light", (0, 0)), ""]
     v = d.get("voices", [])

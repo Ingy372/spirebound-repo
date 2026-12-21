@@ -1,0 +1,18 @@
+{
+  "id": "toad-pond-fuller-on-the-surface-and-in-the-sunke",
+  "title": "Toad Pond: fuller on the surface and in the Sunken Grotto, and the camping spot dries up",
+  "kind": "map",
+  "date": "2026-12-21",
+  "status": "fyi",
+  "ask": "",
+  "recommend": "Red dots are toads and rats. Surface 24 to 37, the Grotto 42 to 53. A toad no longer comes back while a player stands in view of its spot, so standing still runs dry and walking the ponds pays.",
+  "old": [
+    ".local/map_review_2026-12-06/toad_pond/tp_surface_before.png",
+    ".local/map_review_2026-12-06/toad_pond/tp_grotto_before.png"
+  ],
+  "new": [
+    ".local/map_review_2026-12-06/toad_pond/tp_surface_after.png",
+    ".local/map_review_2026-12-06/toad_pond/tp_grotto_after.png"
+  ],
+  "pictures": []
+}

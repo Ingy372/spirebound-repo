@@ -225,6 +225,8 @@ def build(m):
 
     for c in CAMPS:
         if c.get("design"):                                   # FLOOR1_HUNTING_PLAN.md: drawn from clearings, several levels
+            if "before_" + c["id"] in _pins:                  # PT 2026-12-21: each ground starts from its own saved
+                _pin("before_" + c["id"])                     # numbers, so a change to one ground never moves another
             designed.build(m, c)
             if c["id"] in _pins:
                 _pin(c["id"])
@@ -942,12 +944,16 @@ def build(m):
         if not _pl:
             raise ValueError(f"secret {_sid}: {_gid} has no {_kind} side place to hold it")
         _cx, _cy = _pl[1], _pl[2]
-        _spot = next((_cx + a_, _cy + b_) for a_, b_ in sorted(((a_, b_) for a_ in range(-3, 4) for b_ in range(-3, 4)),
-                                                                key=lambda t: (m.ground.get((_cx + t[0], _cy + t[1], Z)) in S.GRASS_IDS, abs(t[0]) + abs(t[1]), t))
-                     if _plain(_cx + a_, _cy + b_) and all(_plain(_cx + a_ + c_, _cy + b_ + d_) or
-                                                           not m.items.get((_cx + a_ + c_, _cy + b_ + d_, Z)) and
-                                                           m.ground.get((_cx + a_ + c_, _cy + b_ + d_, Z)) in _PLAIN
-                                                           for c_ in (-1, 0, 1) for d_ in (-1, 0, 1)))
+        _near = sorted(((a_, b_) for a_ in range(-5, 6) for b_ in range(-5, 6)),
+                       key=lambda t: (m.ground.get((_cx + t[0], _cy + t[1], Z)) in S.GRASS_IDS, abs(t[0]) + abs(t[1]), t))
+        _spot = next(((_cx + a_, _cy + b_) for a_, b_ in _near            # best: plain ground with plain ground round it
+                      if _plain(_cx + a_, _cy + b_) and all(_plain(_cx + a_ + c_, _cy + b_ + d_) or
+                                                            not m.items.get((_cx + a_ + c_, _cy + b_ + d_, Z)) and
+                                                            m.ground.get((_cx + a_ + c_, _cy + b_ + d_, Z)) in _PLAIN
+                                                            for c_ in (-1, 0, 1) for d_ in (-1, 0, 1))), None) or \
+            next(((_cx + a_, _cy + b_) for a_, b_ in _near if _plain(_cx + a_, _cy + b_)), None)   # else any plain tile
+        if not _spot:
+            raise ValueError(f"secret {_sid}: no plain walkable tile in {_gid}'s {_kind} side place")
         m.clear_items(_spot[0], _spot[1], Z)               # trigger tiles must stay walkable
         m.points["secret_" + _sid] = (_spot[0], _spot[1], Z)
     m.rng.setstate(detail_rng)

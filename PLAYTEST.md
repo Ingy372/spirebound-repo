@@ -114,3 +114,4 @@ Template:
 
 ## 2026-12-21 (Jay, playtest, Toad Pond)
 - Felt bad / change this: "made it to the frog spawn. the spawn is waaay to empty still. i found this spot is the best in the whole spawn. you draw aggro from the spawn from the north and the east. its way more efficient to stand here and let the spawn and come to me than it is to run the entire area and fight everything." (minimap picture sent in chat: a junction with a wall on the west side.)
+  - Done 2026-12-21 (Claude): Toad Pond 66 -> 90 toads (surface 24 -> 37, Sunken Grotto 42 -> 53); the junction you camped at (where the Reed Beds meet the East Ponds) no longer pays: a toad waits to come back until no player stands in view of its spot. Test: standing there 5 minutes 0 kills after the first minute, walking 40. Live after the next restart.
