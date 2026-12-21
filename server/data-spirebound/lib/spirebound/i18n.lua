@@ -4,31 +4,108 @@
 -- Anything with no translation is sent in English, so a missing line never breaks the game.
 SpireI18n = {
 	LANGS = { en = "English", pt = "Português (Brasil)", es = "Español" },
-	dict = {}, -- lang -> { exact = {...}, rules = { {pattern, replacement}, ... } }
+	dict = {}, -- lang -> { exact = {...}, rules = { {pattern, replacement}, ... }, items = { exact = {...}, rules = {...} } }
 	cache = {}, -- guid -> lang (only non-English entries are stored)
 }
 
-function SpireI18n.register(lang, exact, rules)
-	SpireI18n.dict[lang] = { exact = exact or {}, rules = rules or {} }
+-- items: the parts of a list said inside a line ("600 gold, 4,950 experience, the keepsake ..."), used only for a
+-- capture that a rule marks as translated, so "<n> gold" can never touch a whole line.
+function SpireI18n.register(lang, exact, rules, items)
+	items = items or {}
+	SpireI18n.dict[lang] = { exact = exact or {}, rules = rules or {}, items = { exact = items.exact or {}, rules = items.rules or {} } }
 end
 
--- Pure: translate one text for a language. Returns the text unchanged if nothing matches.
-function SpireI18n.translate(lang, text)
-	local d = SpireI18n.dict[lang]
-	if not d or type(text) ~= "string" then
-		return text
-	end
+-- One text against one language's table: the exact sentence, else the first pattern that matches.
+-- A rule's third field lists captures that are themselves translated (a quest step inside "Not done yet: ...").
+-- Returns nil when nothing matches.
+local function lookup(lang, d, text, depth)
 	local hit = d.exact[text]
 	if hit then
 		return hit
 	end
 	for _, rule in ipairs(d.rules) do
-		local out, n = text:gsub(rule[1], rule[2])
+		local out, n
+		if rule[3] and depth < 3 then
+			local inner = {}
+			for _, i in ipairs(rule[3]) do
+				inner[i] = true
+			end
+			out, n = text:gsub(rule[1], function(...)
+				local caps = { ... }
+				return (rule[2]:gsub("%%(.)", function(ch)
+					local i = tonumber(ch)
+					if not i then
+						return ch -- "%%" is a plain percent sign
+					end
+					local c = caps[i] or ""
+					return inner[i] and SpireI18n.translate(lang, c, depth + 1) or c
+				end))
+			end)
+		else
+			out, n = text:gsub(rule[1], rule[2])
+		end
 		if n > 0 then
 			return out
 		end
 	end
-	return text
+	return nil
+end
+
+-- Sentences of a text ("A. B! C?" -> "A.", "B!", "C?"); quest offers are said with their reward and
+-- "Say {yes} or {no}." joined on, so a line can be built from parts the table knows one by one.
+local function sentences(text)
+	local out, start = {}, 1
+	for stop in text:gmatch("[%.!%?]() ") do
+		table.insert(out, text:sub(start, stop - 1))
+		start = stop + 1
+	end
+	table.insert(out, text:sub(start))
+	return out
+end
+SpireI18n.sentences = sentences
+
+-- Pure: translate one text for a language. Returns the text unchanged if nothing matches.
+-- When the whole text is unknown, it is tried as a run of known parts (each part one or more whole
+-- sentences); only a text whose every part is known is translated, so a line is never half English.
+function SpireI18n.translate(lang, text, depth)
+	local d = SpireI18n.dict[lang]
+	if not d or type(text) ~= "string" then
+		return text
+	end
+	depth = depth or 0
+	local hit = lookup(lang, d, text, depth)
+	if hit then
+		return hit
+	end
+	local parts = sentences(text)
+	if depth > 0 and #parts == 1 then
+		-- a capture inside a line: try it as a list of known items, every item or none
+		local out = {}
+		for item in (text .. ", "):gmatch("(.-), ") do
+			local t = lookup(lang, d.items, item, depth)
+			if not t then
+				return text
+			end
+			table.insert(out, t)
+		end
+		return table.concat(out, ", ")
+	end
+	if #parts < 2 or #parts > 16 then
+		return text
+	end
+	local best = { [0] = "" } -- best[i]: the first i sentences, translated
+	for i = 1, #parts do
+		for j = i - 1, 0, -1 do
+			if best[j] then
+				local t = lookup(lang, d, table.concat(parts, " ", j + 1, i), depth)
+				if t then
+					best[i] = j == 0 and t or (best[j] .. " " .. t)
+					break
+				end
+			end
+		end
+	end
+	return best[#parts] or text
 end
 
 function SpireI18n.langOf(player)

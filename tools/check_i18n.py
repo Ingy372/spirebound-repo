@@ -76,12 +76,33 @@ def tables():
     return gen_i18n, exact, rules
 
 
+def _known(text: str, exact, rules) -> bool:
+    return text in exact or any(r.match(text) for r in rules)
+
+
+def sentences(text: str) -> list[str]:
+    """The library's split (SpireI18n.sentences): after . ! or ? and a space."""
+    out, start = [], 0
+    for m in re.finditer(r"[.!?] ", text):
+        out.append(text[start:m.start() + 1])
+        start = m.end()
+    return out + [text[start:]]
+
+
 def translated(line: str, exact, rules) -> bool:
     if line in exact:
         return True
     sample = line.replace("|PLAYERNAME|", "Ana Lima")   # the library fills the name in before the line is sent
     sample = re.sub(r"#[a-z_]+#", "12", sample)           # SpireFacts.fill puts the level in (lib/spirebound/facts.lua)
-    return sample in exact or any(r.match(sample) for r in rules)
+    if _known(sample, exact, rules):
+        return True
+    parts = sentences(sample)   # a line built of known parts, as SpireI18n.translate tries it
+    if not 2 <= len(parts) <= 16:
+        return False
+    ok = [True] + [False] * len(parts)
+    for i in range(1, len(parts) + 1):
+        ok[i] = any(ok[j] and _known(" ".join(parts[j:i]), exact, rules) for j in range(i))
+    return ok[-1]
 
 
 def problems() -> list[str]:
@@ -95,7 +116,7 @@ def problems() -> list[str]:
         for lang, tr in (("pt", pt), ("es", es)):
             if sorted(KEYWORD.findall(en)) != sorted(KEYWORD.findall(tr)):
                 out.append(f"{lang}: the keywords differ from the English in: {en[:70]}")
-            if sorted(set(MARK.findall(en))) != sorted(set(MARK.findall(tr))):
+            if sorted(set(MARK.findall(en))) != sorted(set(MARK.findall(re.sub(r"<t(\d+)>", r"<\1>", tr)))):
                 out.append(f"{lang}: the marks differ from the English in: {en[:70]}")
     _g, exact, rules = tables()
     for name in F.DONE:

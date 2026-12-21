@@ -90,6 +90,7 @@ RULES.extend(i18n_npc.RULES)
 
 import re as _re
 _MARK = _re.compile(r"\|PLAYERNAME\||<\d+>")
+_TMARK = _re.compile(r"<t(\d+)>")  # in a translation: that capture is translated too (a quest step inside a line)
 _MAGIC = "^$()%.[]*+-?"
 
 
@@ -106,19 +107,32 @@ def marked_row(en, pt, es):
         pos = m.end()
     pattern += "".join("%" + c if c in _MAGIC else c for c in en[pos:]) + "$"
 
+    inner = set()
+
     def repl(text):
+        def plain(m):
+            inner.add(int(m.group(1)))
+            return "<" + m.group(1) + ">"
+        text = _TMARK.sub(plain, text)
         out, pos = "", 0
         for m in _MARK.finditer(text):
             out += text[pos:m.start()].replace("%", "%%") + "%" + str(index[m.group(0)])
             pos = m.end()
         return out + text[pos:].replace("%", "%%")
-    return ("rule", pattern, repl(pt), repl(es))
+    row = ("rule", pattern, repl(pt), repl(es))
+    if inner:
+        row += (sorted(index["<%d>" % i] for i in inner),)
+    return row
 
 
 import i18n_npc_floor1  # Floor 1's people, written with marks (6.3 / 6.3b)
 for _row in i18n_npc_floor1.ROWS:
     _kind, *_r = marked_row(*_row)
     (EXACT if _kind == "exact" else RULES).append(tuple(_r))
+ITEM_EXACT, ITEM_RULES = [], []   # parts of a list inside a line (a quest's reward), used only for marked captures
+for _row in i18n_npc_floor1.ITEMS:
+    _kind, *_r = marked_row(*_row)
+    (ITEM_EXACT if _kind == "exact" else ITEM_RULES).append(tuple(_r))
 
 HEADERS = {
     "pt": "Portuguese (Brazil)",
@@ -141,8 +155,15 @@ def main():
             out.append(f"\t[{lua_str(row[0])}] = {lua_str(row[idx])},")
         out.append("}, {")
         for row in RULES:
+            extra = (", { " + ", ".join(str(i) for i in row[3]) + " }") if len(row) > 3 else ""
+            out.append(f"\t{{ {lua_str(row[0])}, {lua_str(row[idx])}{extra} }},")
+        out.append("}, { exact = {")
+        for row in ITEM_EXACT:
+            out.append(f"\t[{lua_str(row[0])}] = {lua_str(row[idx])},")
+        out.append("}, rules = {")
+        for row in ITEM_RULES:
             out.append(f"\t{{ {lua_str(row[0])}, {lua_str(row[idx])} }},")
-        out.append("})")
+        out.append("} })")
         with open(os.path.join(OUT, f"i18n_{lang}.lua"), "w", encoding="utf8", newline="\n") as f:
             f.write("\n".join(out) + "\n")
     print(f"i18n: {len(EXACT)} sentences, {len(RULES)} patterns, 2 languages")

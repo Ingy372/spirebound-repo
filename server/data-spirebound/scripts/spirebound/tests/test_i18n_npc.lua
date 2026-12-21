@@ -12,3 +12,49 @@ SpireTest.add("languages: Hearthgate's people answer in Portuguese and Spanish, 
 	SpireTest.eq(T("pt", "A line nobody translated."), "A line nobody translated.", "a missing line stays English")
 	SpireTest.eq(SpireI18n.toLatin1("pás"), "p\225s", "accents go to the client as Latin-1")
 end)
+
+-- 6.3, third batch: a giver's line is built from parts (offer, reward, "Say {yes} or {no}."), and a step sits inside
+-- "Not done yet: ...". Every Floor 1 quest and every keeper line must come out whole in both languages.
+SpireTest.add("languages: Floor 1's quests and keepers come out whole, never half English", function()
+	local T = SpireI18n.translate
+	local q = SpireQuests.get("q1_1")
+	local offer = q.offer .. " " .. SpireQuests.rewardText(q.reward) .. " Say {yes} or {no}."
+	local pt = T("pt", offer)
+	for _, part in ipairs({ "Cace 15 Bristle Boars", "Recompensa: 600 de ouro, ", "Diga {yes} ou {no}." }) do
+		SpireTest.eq(pt:find(part, 1, true) ~= nil, true, "an offer, its reward and the question, each part translated: " .. pt)
+	end
+	SpireTest.eq(T("es", "Not done yet: " .. string.format(q.step, 3, 15)),
+		"Aún no has terminado: Caza Bristle Boars en el prado de los jabalíes (al suroeste de Hearthgate): 3 de 15.",
+		"a step inside a line is translated too")
+	SpireTest.eq(T("pt", "Say {yes} or {no}. A sentence nobody translated."), "Say {yes} or {no}. A sentence nobody translated.",
+		"a line with one unknown part stays all English")
+	local missing = {}
+	for _, lang in ipairs({ "pt", "es" }) do
+		for _, quest in ipairs(SpireQuests.list) do
+			local plain = quest.floor == 1 and quest.offer ~= "" and (not quest.kind or quest.kind == "collect" or quest.kind == "escort" or quest.kind == "deliver")
+			if plain then
+				local rw = SpireQuests.rewardText(quest.reward)
+				local lines = { quest.offer .. (rw ~= "" and (" " .. rw) or "") .. " Say {yes} or {no}.", quest.report, quest.thanks }
+				if quest.kind ~= "deliver" then
+					table.insert(lines, "Not done yet: " .. string.format(quest.step, 1, quest.count or 1))
+				end
+				for _, choice in pairs(quest.choices or {}) do
+					table.insert(lines, choice.thanks)
+				end
+				for _, line in ipairs(lines) do
+					if T(lang, line) == line then
+						table.insert(missing, lang .. " " .. quest.id .. ": " .. line:sub(1, 50))
+					end
+				end
+			end
+		end
+		for key, text in pairs(SpireTeasers.TEXT) do
+			for part, line in pairs(text) do
+				if T(lang, line) == line then
+					table.insert(missing, lang .. " keeper " .. key .. "." .. part)
+				end
+			end
+		end
+	end
+	SpireTest.eq(table.concat(missing, "; "), "", "every Floor 1 quest line and keeper line has its translation")
+end)
