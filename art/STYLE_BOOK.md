@@ -344,3 +344,34 @@ What Jay approved:
   November (`"frozen"` in `addons.json`): its render is older than today's walk, so it is never rebuilt from it.
 - B5. **Still open:** addon 2 for the Ranger and the Arcanist. Until Jay approves new ones the Huntsman's Horn and the
   Floating Grimoire stay in the game.
+
+## chime_hart_east (2026-12-20, the Chime Hart, a mount built on a Tibia base)
+
+- Kind: approved frame (east, standing) and the standard of finish for mounts built on a base
+- Rule: a mount is a new animal built on a Tibia mount's east standing frame, never a recolour. Every new part is
+  finished to the standard of the base's own untouched pixels beside it, and this frame is what "finished" means:
+  later mounts are laid beside it at 6x and at 1x before the lead looks.
+- Jay (2026-12-20, round 3): "love it all execpt the chest. why does it have a spikey chest?"
+- Jay (2026-12-20, round 4, the chest redrawn): "Yes, approved"
+- Pictures: local only (`.local/review/rebase/hart_v4.png`, the base beside ours). The frame holds Tibia pixels, so
+  neither it nor its picture is in the repo until Jay decides how these mounts ship.
+- Where it lives: `.local/review/rebase/hart4_new.npy`, built by `.local/review/rebase/kit/hart4.py` with the hand
+  work in `hart4_hand.py`. Frozen: no pixel changes without Jay's word, the throat patch included.
+
+What Jay approved:
+
+- H1. **Tones come from the base.** New hide, cream and antler pixels use only tones the base's own body already
+  uses, in the same number of steps, so new cannot be told from old at 6x.
+- H2. **The outline is the base's own near-black, unbroken all round,** including where new parts meet old.
+- H3. **Fur edges are one gentle curve.** The bib meets the hide in a single curve blended by one column of a mid
+  cream, with two one-pixel soft tufts; no saw-tooth, no tufts poking past the silhouette. The chest is no wider
+  than the animal's real one.
+- H4. **Antlers are one clear beam each,** three pixels thick with light, mid and shade, and three or four tines of
+  different lengths with at least two pixels between them; the far antler is darker, steeper and has fewer tines.
+- H5. **Form is shaded, not flat:** a light band down the crest of the neck, a shadow under the jaw, the
+  shoulder-blade edge as one darker curve with a lit rim, one of the base's pale ring markings carried onto the
+  shoulder.
+- H6. **Tack worth owning:** a blue ribbon with a gold bell at the throat, bells on a one-pixel thread under the
+  antlers, studded gold trim on both edges of the saddle cloth.
+- H7. **Still open:** the walk, the other three directions, the rider on the mount stage, and how a sprite that
+  keeps Tibia pixels can ship.
