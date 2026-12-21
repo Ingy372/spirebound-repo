@@ -776,7 +776,9 @@ def selftest():
         a = login("jay", "correct horse")
         b = login("jay", "correct horse")
         key = a["session"]["sessionkey"]
-        assert key != "correct horse" and "correct horse" not in key and "jay" not in key, "session key must not be the password"
+        # (no "jay" not in key: a random token holds those three letters about once in seven thousand logins, which
+        # failed the boot test now and then on 2026-12-21; the token's randomness is checked by the two logins differing)
+        assert key != "correct horse" and "correct horse" not in key, "session key must not be the password"
         assert key != b["session"]["sessionkey"], "every login gets a new token"
         assert len(key) >= 40
         stored = [q for q in seen if q.startswith("INSERT INTO account_sessions")]

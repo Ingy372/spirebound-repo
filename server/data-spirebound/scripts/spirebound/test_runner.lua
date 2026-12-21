@@ -10,7 +10,17 @@ function runner.onStartup()
 	if os.getenv("SPIRE_TESTS") ~= "1" then
 		return true
 	end
-	addEvent(function()
+	local waited = 0
+	local function run()
+		local late = SpireTest.notReady()
+		if #late > 0 and waited < SpireTest.WAIT_LIMIT then
+			waited = waited + 250
+			addEvent(run, 250)
+			return
+		end
+		if #late > 0 then
+			logger.info("[SPIRETEST] FAIL test setup: still not ready after {} ms: {}", waited, table.concat(late, ", "))
+		end
 		local pass, fail = 0, 0
 		for _, t in ipairs(SpireTest.tests) do
 			local ok, err = pcall(t.fn)
@@ -23,6 +33,7 @@ function runner.onStartup()
 			end
 		end
 		logger.info("[SPIRETEST] done: {} passed, {} failed", pass, fail)
-	end, 1000)
+	end
+	addEvent(run, 1000) -- then waits for SpireTest.waitFor's setups (lib/spirebound/test_api.lua)
 end
 runner:register()

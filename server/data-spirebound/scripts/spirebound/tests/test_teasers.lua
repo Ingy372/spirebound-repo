@@ -89,6 +89,20 @@ end)
 local SPOTS = { ["Burrow Mole"] = "centre_burrow_hills", ["Field Shardling"] = "centre_shard_fields", -- ground centres
 	["Bandit Captain"] = "centre_bandit_road", ["Bandit Crossbowman"] = "centre_smugglers_ridge" } -- (camps can be safe zones)
 local killed = {} -- source -> { pos, id, pz }
+local killsDone = false
+-- the runner waits until every one of the four bodies is really dead (the engine finishes a death on its next creature
+-- check), so no test sees one alive or counts it on its ground
+SpireTest.waitFor("FU2 teaser sources dead", function()
+	if not killsDone then
+		return false
+	end
+	for _, k in pairs(killed) do
+		if Creature(k.id) then
+			return false
+		end
+	end
+	return true
+end)
 local early = GlobalEvent("SpireTestTeaserKills")
 function early.onStartup()
 	if os.getenv("SPIRE_TESTS") ~= "1" then
@@ -105,6 +119,7 @@ function early.onStartup()
 				m:addHealth(-m:getMaxHealth() * 10) -- not a blockable hit (a guard can turn a physical one aside)
 			end
 		end
+		killsDone = true
 	end, 300)
 	return true
 end
