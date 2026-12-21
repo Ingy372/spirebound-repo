@@ -5,7 +5,9 @@ and rerun. `python tools/gen_rewards.py --check` only checks (tools/balance.py -
 
 Checks:
   * no Floor 1 armour drop beats a class armour at tier 5, and every piece can be worn by every class;
-  * a ground's armour never pays NPCs more than ARMOUR_GOLD_SHARE of its coins an hour (the gold-fountain guard);
+  * a ground's armour never pays NPCs more than ARMOUR_GOLD_SHARE of its coins an hour (the gold-fountain guard),
+    priced at the best price any shop on an open floor pays (balance.OPEN_FLOORS; CR6), and a warning names what
+    opening the next floor would break;
   * Trader Osric never pays more for a piece than any NPC sells it for;
   * the one sidegrade is no stronger than the floor's best shield;
   * every boss row's limit on bad luck is reachable and no tighter than twice its expected wait;
@@ -55,6 +57,90 @@ def price_list():
     return out
 
 
+def shop_offers():
+    """CR6: what every shop pays, by floor: {floor: {item id: (gold, shop name)}}, the best price on each floor. Floor 1:
+    tools/gen_npcs.py; Floor 2: Highrest's ladder sellers (tools/gen_gear.py); every floor's own people
+    (tools/gen_floor_content.py: its outfitter buys the floor's gear)."""
+    import gen_npcs
+    import gen_gear
+    import gen_floor_content
+    out = {}
+
+    def offer(n, cid, gold, shop):
+        if gold and gold > out.setdefault(n, {}).get(cid, (0, ""))[0]:
+            out[n][cid] = (gold, shop)
+    for d in gen_npcs.NPCS.values():
+        for _nm, cid, _buy, sell in d.get("shop", []):
+            offer(1, cid, sell, d["name"])
+    for shop_name in gen_gear.SELLERS_F2:
+        for _nm, cid, _buy, sell in gen_gear.shop_rows_f2(shop_name):
+            offer(2, cid, sell, shop_name)
+    for n, f in gen_floor_content.FLOORS.items():
+        for d in gen_floor_content.npc_defs(n, f).values():
+            for _nm, cid, _buy, sell in d.get("shop", []):
+                offer(n, cid, sell, d["name"])
+    return out
+
+
+def open_price_list(floors):
+    """Trader Osric's prices, raised wherever a shop on one of `floors` pays more (the price a seller would get)."""
+    price = price_list()
+    offers = shop_offers()
+    for n in floors:
+        for cid, (gold, _shop) in offers.get(n, {}).items():
+            if cid in price and gold > price[cid]:
+                price[cid] = gold
+    return price
+
+
+def open_floors():
+    import balance
+    return tuple(balance.OPEN_FLOORS)
+
+
+def fountain_problems(PRICE):
+    """The gold-fountain guard on the economy model's own kills and coins an hour (Vanguard rows), at these prices."""
+    from floor1_plan import CAMPS
+    rows = {}
+    with open(ROOT / "data/economy_floor1.csv", newline="") as f:
+        for r in csv.DictReader(f):
+            if r["vocation"] == "Vanguard":
+                rows[r["id"]] = r
+    gold, armour = {}, {}
+    for c in CAMPS:
+        r = rows.get(c["id"])
+        if not r:
+            continue
+        per_kill = 0.0
+        for n, _g, share in c["mix"]:
+            for iid, chance, mx in R.ARMOUR_LOOT.get(n, []):
+                per_kill += share * chance / 100000 * (mx + 1) / 2 * PRICE.get(iid, 0)
+        gold[c["id"]], armour[c["id"]] = float(r["gold_h"]), per_kill * float(r["kills_h"])
+    return R.gold_share_problems(list(gold), gold, armour)
+
+
+def next_floor_warnings():
+    """What opening the next floor would break: the guard at that floor's prices too (a warning, not a failure)."""
+    floors = open_floors()
+    import gen_floor_content
+    later = sorted(n for n in gen_floor_content.FLOORS if n > max(floors))
+    if not later:
+        return []
+    nxt = later[0]
+    now = set(fountain_problems(open_price_list(floors)))
+    offers = shop_offers().get(nxt, {})
+    base = price_list()
+    dearer = sorted((cid, g, shop) for cid, (g, shop) in offers.items() if cid in base and g > base[cid])
+    out = []
+    for p in fountain_problems(open_price_list(floors + (nxt,))):
+        if p not in now:
+            out.append(f"opening Floor {nxt} would break the gold-fountain guard: {p}")
+    if out:
+        out.append("  (Floor %d shops that pay more than Trader Osric: %s)" % (nxt, ", ".join(
+            f"{shop} {g} for item {cid} (Osric {base[cid]})" for cid, g, shop in dearer)))
+    return out
+
+
 def problems():
     out = []
     PRICE = price_list()
@@ -80,24 +166,9 @@ def problems():
         for nm, cid, buy, _sell in d.get("shop", []):
             if buy and cid in PRICE and PRICE[cid] > buy:
                 out.append(f"Trader Osric would pay {PRICE[cid]} for {nm}, which {d['name']} sells for {buy}")
-    # the gold-fountain guard, on the economy model's own kills and coins an hour (Vanguard rows)
-    from floor1_plan import CAMPS
-    rows = {}
-    with open(ROOT / "data/economy_floor1.csv", newline="") as f:
-        for r in csv.DictReader(f):
-            if r["vocation"] == "Vanguard":
-                rows[r["id"]] = r
-    gold, armour = {}, {}
-    for c in CAMPS:
-        r = rows.get(c["id"])
-        if not r:
-            continue
-        per_kill = 0.0
-        for n, _g, share in c["mix"]:
-            for iid, chance, mx in R.ARMOUR_LOOT.get(n, []):
-                per_kill += share * chance / 100000 * (mx + 1) / 2 * PRICE.get(iid, 0)
-        gold[c["id"]], armour[c["id"]] = float(r["gold_h"]), per_kill * float(r["kills_h"])
-    out += R.gold_share_problems(list(gold), gold, armour)
+    # the gold-fountain guard, at the best price any shop on an open floor pays (CR6: Floor 3's outfitter pays 1,800 for
+    # plate armour, Osric 400)
+    out += fountain_problems(open_price_list(open_floors()))
     s = R.SIDEGRADE
     if s["defense"] > R.BEST_SHIELD or s["defense"] + s["armor"] > R.BEST_SHIELD + 1:
         out.append(f"the {s['name']} ({s['defense']} defense + {s['armor']} armour) is stronger than the floor's best shield ({R.BEST_SHIELD})")
@@ -173,10 +244,32 @@ def render():
     return "\n".join(L) + "\n"
 
 
+def selftest():
+    """CR6: the guard really uses an open floor's dearer shop: with Floor 3 counted as open, its outfitter's 1,800 for plate
+    armour and the steel helmet makes Floor 1 grounds into gold fountains and the check fails."""
+    import balance
+    saved = balance.OPEN_FLOORS
+    try:
+        balance.OPEN_FLOORS = (1, 2)
+        base = problems()
+        balance.OPEN_FLOORS = (1, 2, 3)
+        opened = problems()
+    finally:
+        balance.OPEN_FLOORS = saved
+    fresh = [p for p in opened if p not in base and "armour drops pay" in p]
+    ok = bool(fresh) and open_price_list((1, 2, 3)).get(3357, 0) >= 1800
+    print("gen_rewards selftest:", "ok, opening Floor 3 is caught: " + "; ".join(fresh) if ok else "FAILED: opening Floor 3 was not caught")
+    return ok
+
+
 def main():
     probs = problems()
     for p in probs:
         print("PROBLEM:", p)
+    for w in next_floor_warnings():
+        print("WARNING:", w)
+    if "--selftest" in sys.argv:
+        sys.exit(0 if selftest() else 1)
     if "--check" in sys.argv:
         sys.exit(1 if probs else 0)
     OUT.write_bytes(render().encode("utf-8"))

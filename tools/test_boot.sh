@@ -31,6 +31,7 @@ python3 "$ROOT/tools/gen_name_lists.py" --check || { echo "FAIL: the server's na
 python3 "$ROOT/tools/arbiter/arbiter.py" --selftest || { echo "FAIL: the Arbiter's helper"; exit 1; }
 python3 "$ROOT/tools/sorted_copy.py" --selftest || { echo "FAIL: the boot test's alphabetical copy"; exit 1; }
 python3 "$ROOT/tools/arbiter/nightwatch.py" --selftest || { echo "FAIL: the Arbiter's night watch"; exit 1; }
+python3 "$ROOT/tools/gen_rewards.py" --selftest >/dev/null || { echo "FAIL: the gold-fountain guard no longer sees an opened floor's shops (CR6)"; exit 1; }
 python3 "$ROOT/tools/account_security.py" --selftest || { echo "FAIL: account security"; exit 1; }
 python3 "$ROOT/tools/player_rules.py" --selftest || { echo "FAIL: rulebook (run python tools/player_rules.py --write-md)"; exit 1; }
 python3 "$ROOT/tools/site_snapshot.py" --selftest || { echo "FAIL: website snapshot"; exit 1; }
