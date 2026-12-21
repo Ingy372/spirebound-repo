@@ -225,3 +225,19 @@ SpireTest.add("languages: Highrest's talk and Floor 2's riddles in Portuguese an
 	SpireTest.eq(T("pt", "I'm Odila. A sentence nobody translated."), "I'm Odila. A sentence nobody translated.",
 		"a line whose inner part is unknown stays all English")
 end)
+
+-- 6.3, Floor 2: the Highland records, read line by line
+SpireTest.add("languages: the Highland records read in Portuguese and Spanish, every line", function()
+	local T = SpireI18n.translate
+	local missing = {}
+	for _, lang in ipairs({ "pt", "es" }) do
+		for _, r in ipairs(SpireHighrest.RECORDS) do
+			for line in (r.text .. "\n"):gmatch("(.-)\n") do
+				if line ~= "" and line ~= "- L. M.\"" and T(lang, line) == line then
+					table.insert(missing, lang .. " " .. (r.id or "?") .. ": " .. line:sub(1, 40))
+				end
+			end
+		end
+	end
+	SpireTest.eq(table.concat(missing, "; "), "", "every line of every Highland record has its translation")
+end)
