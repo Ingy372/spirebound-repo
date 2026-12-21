@@ -144,3 +144,19 @@ SpireTest.add("languages: Floor 1's last story and the Dusk writs in Portuguese 
 	end
 	SpireTest.eq(table.concat(missing, "; "), "", "every line of the last story and the Dusk writs has its translation")
 end)
+
+-- 6.3: the First Climb's records are read in a book window, translated line by line
+SpireTest.add("languages: the First Climb's records read in Portuguese and Spanish, every line", function()
+	local T = SpireI18n.translate
+	local missing = {}
+	for _, lang in ipairs({ "pt", "es" }) do
+		for _, r in ipairs(SpireFirstClimb.RECORDS) do
+			for line in (r.text .. "\n"):gmatch("(.-)\n") do
+				if line ~= "" and line ~= "- Aldric Vane" and T(lang, line) == line then
+					table.insert(missing, lang .. " " .. r.id .. ": " .. line:sub(1, 40))
+				end
+			end
+		end
+	end
+	SpireTest.eq(table.concat(missing, "; "), "", "every line of every record has its translation")
+end)
