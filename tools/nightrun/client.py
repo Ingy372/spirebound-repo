@@ -98,6 +98,7 @@ class Client:
         return None
 
     def start(self, timeout=240):
+        self.keep_log()
         for i in range(3):
             path(self.tag, i).unlink(missing_ok=True)
         run = CLIENT / "modules" / "game_autopilot" / "run.json"
@@ -113,6 +114,15 @@ class Client:
         finally:
             run.unlink(missing_ok=True)       # read: Jay's own client must never start the autopilot
         return s
+
+    def keep_log(self):
+        """Add this client's log to the run's copy before a new client starts (NR16: the deaths a client saw were lost
+        with its log when it was restarted, so only the last client's deaths had a place)."""
+        f, keep = path(self.tag, 2), getattr(self, "keep", None)
+        if keep and f.exists():
+            with open(keep, "ab") as out:
+                out.write(f.read_bytes())
+            f.unlink(missing_ok=True)
 
     def alive(self):
         return self.proc is not None and self.proc.poll() is None

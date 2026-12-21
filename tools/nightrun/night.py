@@ -28,6 +28,7 @@ docs/playtests/night/<date>.md plus PLAYTEST_AUTO.md. It never touches Jay's ser
 from __future__ import annotations
 
 import json
+import re
 import os
 import sys
 import threading
@@ -172,6 +173,57 @@ def precheck(testers, out, wd, seconds=900, begin=None):
     return dict(passed=not why, why=why, notes=notes, minutes=seconds // 60)
 
 
+def kit_up(testers, out, tags, limit=900):
+    """NR16: before the measured hour, each tester collects in the game what its level's player already has: the barracks
+    weapon from Captain Dorrow, the quest rewards that were ready to report (the temper, the Iron for the Stair armour)
+    and the tiers its shards pay for at Weaponsmith Garrick, all through its own errands (the real path). Then the
+    clock, the milestones and the records start again, so none of it counts in the band's numbers."""
+    print("nightrun: kit-up: weapon, quest rewards and tiers in the game, before the hour...", flush=True)
+    got = {}
+
+    def one(t):
+        t.client.start()
+        end = time.time() + limit
+        t.read_upgrade()
+        while time.time() < end and not t.stop_flag.is_set():
+            if not t.upgrade_errand():
+                if t.tier_ready():               # a tier still affordable: once more
+                    continue
+                break
+        t.read_upgrade()
+        win = "\n".join(getattr(t, "upgrade_window", []))
+        tier = re.search(r"tier (\d)/\d", win)
+        got[t.tag] = dict(tier=int(tier.group(1)) if tier else None, next=t.upgrade_line,
+                          milestones=dict(t.milestones), worn=t.st.get("worn"), minutes=round(t.played / 60, 1))
+
+    threads = []
+    for t in testers:
+        th = threading.Thread(target=one, args=(t,), daemon=True, name=f"kit_{t.tag}")
+        th.start()
+        threads.append(th)
+        time.sleep(25)
+    for th in threads:
+        th.join(limit + 300)
+    for t in testers:
+        t.played, t.milestones = 0.0, {}
+        t.base, t.last_raw = {}, {k: (t.st.get(k) or 0) for k in HD_COUNTERS()}
+        t.base = {k: -v for k, v in t.last_raw.items()}   # the hour counts from here
+    begin = NC.server_records({t: TESTERS[t][0] for t in tags}, time.time(), snapshot=True)
+    meta = json.loads((out / "run.json").read_text(encoding="utf-8"))
+    meta["kit_up"] = got
+    meta["start"] = time.time()
+    meta["start_records"] = {k: {x: v.get(x) for x in ("level", "experience", "gold")} for k, v in begin.items()}
+    (out / "run.json").write_text(json.dumps(meta), encoding="utf-8")
+    for tag, g in got.items():
+        print(f"nightrun: kit-up {tag}: weapon tier {g['tier']}, {g['minutes']} min; Next: {g['next']}", flush=True)
+    return got
+
+
+def HD_COUNTERS():
+    import head as HD
+    return HD.COUNTERS
+
+
 def run(argv):
     import watchdog as WD
     import report as RP
@@ -217,7 +269,10 @@ def run(argv):
     if from_level:                               # NR10: one band of Floor 1 measured without climbing to it first
         import prove as PV
         for tg in tags:
-            prepared.append(PV.set_level(TESTERS[tg][0], HD.CLASSES[tg], int(from_level), floor=floor))
+            if floor == 1 and "--bare" not in argv:   # NR16: what a real player of that level owns (--bare: NR10's way)
+                prepared += PV.real_player(TESTERS[tg][0], HD.CLASSES[tg], int(from_level))
+            else:
+                prepared.append(PV.set_level(TESTERS[tg][0], HD.CLASSES[tg], int(from_level), floor=floor))
         if floor == 2 and PV.open_floor2():      # HL13: read when the server starts
             print("nightrun: Floor 2 opened in the night database; restarting the night server:", NC.server("start"))
         climb = {}                               # a band run never joins the climb (its clock and milestones)
@@ -241,6 +296,8 @@ def run(argv):
     for t in testers:
         t.played = climb.get("played", {}).get(t.tag, 0.0)
         t.milestones = dict(climb.get("milestones", {}).get(t.tag, {}))   # the climb goes on from the last run
+    if from_level and floor == 1 and "--bare" not in argv:
+        kit_up(testers, out, tags)
     if "--no-precheck" not in argv:
         print("nightrun: the 15-minute pre-check (design 14.2)...", flush=True)
         pc = precheck(testers, out, wd, begin=json.loads((out / "run.json").read_text(encoding="utf-8")).get("start_records"))
@@ -300,9 +357,8 @@ def run(argv):
 def finish(out, testers, tags, climb, RP, count_run=True, save_climb=True):
     """The end of a run (or of a failed pre-check): logs kept, the climb saved, the records and the report written."""
     for t in testers:                            # keep each client's own log with the run (coverage reads them)
-        f = NC.path(t.tag, 2)
-        if f.exists():
-            (out / f"client_{t.tag}.txt").write_bytes(f.read_bytes())
+        t.client.keep = out / f"client_{t.tag}.txt"
+        t.client.keep_log()                      # added after the logs of the clients before it
     if count_run and time.time() - json.loads((out / "run.json").read_text(encoding="utf-8"))["start"] >= 2 * 3600:
         climb["runs"] = climb.get("runs", 0) + 1     # only a real night counts toward "6 runs without the Axe-Lord"
     climb["played"] = {t.tag: t.played for t in testers}
@@ -434,7 +490,8 @@ def main(argv):
         import watchdog as WD
         import head as HD
         import saddle as SD                      # HL10: the testers' First Saddle rule still matches the quest
-        ok = CV.selftest() and RP.selftest() and WD.selftest() and HD.keepup_selftest() and SD.selftest()
+        import prove as PV
+        ok = CV.selftest() and RP.selftest() and WD.selftest() and HD.keepup_selftest() and PV.real_player_selftest() and SD.selftest()
         # a frozen export's walking map must read the game's item file through SPIRE_LOCAL (2026-12-09)
         wl = (ROOT / "maps" / "wilds.py").read_text(encoding="utf-8")
         if 'os.environ.get("SPIRE_LOCAL")' not in wl or t_frozen_env not in Path(__file__).read_text(encoding="utf-8"):

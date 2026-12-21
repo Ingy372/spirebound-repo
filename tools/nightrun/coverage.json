@@ -217,8 +217,8 @@
    "not_tested": "player fights: one tester hitting another is not built yet (roadmap PT4b)"
   },
   "quests.lua": {
-   "test": "autoloot is on for new characters; quest talk from the Next upgrade line",
-   "evidence": "loot: Loot of"
+   "test": "autoloot is on for new characters; quest talk from the Next upgrade line; a band run's tester is made the player of its level (NR16, prove.py real_player): the upgrade quests done up to it, and the temper and Iron for the Stair armour it has earned reported to Captain Dorrow and Hunter Brannoch in the game",
+   "evidence": "loot: Loot of|tempered|The iron's back"
   },
   "remix.lua": {
    "not_tested": "remix events: not yet built"

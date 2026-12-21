@@ -198,6 +198,21 @@ def here(st):
     return (st["x"], st["y"], st["z"])
 
 
+def party_levels(gid):
+    """The levels of a ground that are party caves ("party=True" in its design in maps/floor1_plan.py or floor2_plan.py,
+    the hunting plan's group areas): a solo hunter does not go there (NR16)."""
+    import floor1_plan as P1
+    import floor2_plan as P2
+    for plan in (P1, P2):
+        for c in plan.CAMPS:
+            if c["id"] == gid:
+                d = getattr(plan, c.get("design") or "", None)
+                if isinstance(d, dict) and "levels" in d:
+                    return {z for z, v in d["levels"].items() if v.get("party")}
+                return set()
+    return set()
+
+
 def grounds(floor=1):
     """The hunting guide (public): id, title, levels, type, class, for one floor (HL13: Floor 2's eight grounds, their
     caves under them, and the Mesa Wyrm's Roost for a large party)."""
@@ -232,6 +247,7 @@ class Tester:
     def __init__(self, tag, character, account, out: Path, watchdog: "WD.Watchdog"):
         self.tag, self.cls = tag, CLASSES[tag]
         self.client = NC.Client(tag, character, account)
+        self.client.keep = out / f"client_{tag}.txt"   # every client's log, in order (NR16)
         self.out, self.wd = out, watchdog
         self.ground_stats = {}         # ground id -> {secs, xp, gold, deaths, laps}
         self.upgrade_line = ""
@@ -677,7 +693,7 @@ class Tester:
         gate = wp().get(f"gate_{g['id']}") or wp()[f"camp_{g['id']}"]
         self.current_ground = g["id"]
         self.note(f"hunting {g['title']} (levels {g['lo']}-{g['hi']}) at level {st.get('level')}")
-        for kind, p in PP.lap_plan(g["id"]):
+        for kind, p in PP.lap_plan(g["id"], skip_z=party_levels(g["id"])):   # alone: never into a party cave
             st = self.st
             steps = PP.segment_steps(kind, p, here(st))
             for s in steps:

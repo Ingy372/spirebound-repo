@@ -19,6 +19,7 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import sys
 import time
 from pathlib import Path
 
@@ -209,6 +210,167 @@ def set_level(char, cls, level, supplies=((266, 15), (268, 30)), floor=1):
         return (f"{char}: set to level {level} in the night server's database (own gear kept; 15 health and 30 mana "
                 f"potions, two Verdant Waycrystals; on Floor 2's arrival ledge)")
     return f"{char}: set to level {level} in the night server's database (own gear kept; 15 health and 30 mana potions; at the temple)"
+
+
+# ---------------------------------------------------------------------------------------------- NR16: a real player
+# What a player of a level owns (lead, 2026-12-21, from Jay's "the armory needs to be in place"): the upgrade quests done
+# up to that level, the class quest weapon and the tier a solo player has saved shards for, the Armoury pieces of its
+# class a player plausibly owns (the shop and common found rungs; from level 24 also the uncommon found rungs of the
+# grounds it has hunted; never the rare named ones), the supplies the tester buys, and the gold the economy model's
+# player has saved. Prepared in the night server's database while the character is offline; the quest rewards that are
+# still due (the temper, the Iron for the Stair armour) and the tiers are then taken in the game by the tester itself
+# (night.py kit_up), so the weapon, its tiers and the quest armour come through the real path.
+CLASS_ID = {"Arcanist": 1, "Mystic": 2, "Ranger": 3, "Vanguard": 4}
+WEIGHTS = {"Vanguard": ("plate", "any"), "Ranger": ("scale", "any"), "Arcanist": ("cloth", "any"), "Mystic": ("cloth", "any")}
+WEAPON_KIND = {"Vanguard": "sword", "Ranger": "bow", "Arcanist": "wand", "Mystic": "rod"}
+OFFHAND = {"Vanguard": "shield", "Ranger": None, "Arcanist": "spellbook", "Mystic": "spellbook"}
+SLOT = {"helmet": 1, "body": 4, "legs": 7, "boots": 8, "shield": 5, "spellbook": 5, "weapon": 6}
+BACKPACK, QUIVER, ROPE, SHOVEL, HAM = 2854, 35562, 3003, 3457, 3582
+SHARD = {"rough": 16124, "cut": 16119, "flawless": 16120}
+QUEST_STORAGE = {"q1_iron1": (50131, 50132, 25), "q1_temper": (50135, 50136, 15), "q1_iron2": (50133, 50134, 30)}
+
+
+def rungs_for(level):
+    return ("starter", "common") + (("uncommon",) if level >= 24 else ())
+
+
+def armoury_for(cls, level):
+    """The Armoury pieces (tools/gen_gear.py's ladder) a player of this class and level plausibly owns: per slot the
+    highest piece it may wear, of an allowed rung; one weapon of its kind; a Ranger's best arrows."""
+    sys.path[:0] = [str(ROOT / "tools")]
+    import gen_gear as G
+    ok = rungs_for(level)
+    voc = CLASS_ID[cls]
+    out = {}
+    for a in G.armoury_armour():
+        if a["floor"] != 1 or a["level"] > level or a["rung"] not in ok or a["weight"] not in WEIGHTS[cls]:
+            continue
+        kind = a["kind"]
+        if kind in ("shield", "spellbook") and kind != OFFHAND[cls]:
+            continue
+        if kind not in out or (a["level"], a.get("value") or 0) > (out[kind]["level"], out[kind].get("value") or 0):
+            out[kind] = a
+    weapons = [w for w in G.armoury_weapons() if w["floor"] == 1 and w["vocation"] == voc and w["level"] <= level
+               and w["rung"] in ok and w["kind"] == WEAPON_KIND[cls] and (cls != "Vanguard" or w["hands"] == 1)]
+    if weapons:
+        out["weapon"] = max(weapons, key=lambda w: (w["level"], w.get("attack") or 0))
+    if cls == "Ranger":
+        arrows = [w for w in G.armoury_weapons() if w["floor"] == 1 and w["kind"] == "arrow" and w["level"] <= level
+                  and w["rung"] in ok]
+        out["arrow"] = max(arrows, key=lambda w: w["level"])
+    return out
+
+
+def shards_for(level):
+    """Shards a solo player who keeps them all has collected by this level (tools/gen_gear.py's own model), rounded."""
+    sys.path[:0] = [str(ROOT / "tools")]
+    import gen_gear as G
+    ch = G.shard_chances()
+    got = {g: G.floor1_kills(G.SHARD_TARGET[g][0], level) * ch[g] * (G.FLAWLESS_SHARE if g == "flawless" else 1) for g in ch}
+    return {g: int(n + 0.5) for g, n in got.items()}
+
+
+def purse_for(cls, level):
+    """The gold the economy model's steady player has saved by this level (ECONOMY.md: a newcomer's purse at level 10,
+    then the best ground of each level at the model's pace, its net NPC income kept). Its gear and tiers are paid from it
+    in the game."""
+    import re as _re
+    text = (ROOT / "ECONOMY.md").read_text(encoding="utf-8").split("## Crafting recipes")[0]
+    voc = {"Vanguard": "Vanguard", "Ranger": "Ranger (arrows)"}.get(cls, "Arcanist/Mystic")
+    rows = []
+    for ln in text.splitlines():
+        c = [x.strip() for x in ln.strip("|").split("|")]
+        if len(c) == 9 and _re.match(r"\d+-\d+$", c[1]) and c[2] == voc:
+            lo, hi = map(int, c[1].split("-"))
+            rows.append((lo, hi, int(c[4].replace(",", "")), int(c[7].replace(",", ""))))
+    purse = 578.0                                  # ECONOMY.md "A newcomer's purse" at level 10
+    for lv in range(10, level):
+        lo, hi, xp, net = max((r for r in rows if r[0] <= lv <= r[1]), key=lambda r: r[2])
+        purse += (exp_for(lv + 1) - exp_for(lv)) / xp * net
+    return int(purse)
+
+
+def real_player(char, cls, level):
+    """Make a night tester what a real player of this level is (NR16). Returns the lines the report carries."""
+    import head as HD
+    for _ in range(40):
+        rows = NC.sql(f"SELECT COUNT(*) FROM players_online o JOIN players p ON p.id = o.player_id WHERE p.name = '{char}'")
+        if not rows or rows[0][0] in ("0", ""):
+            break
+        time.sleep(3)
+    hp, mp, cap = stats_for(cls, level)
+    pid = NC.sql(f"SELECT id FROM players WHERE name = '{char}'")[0][0]
+    gold = purse_for(cls, level)
+    carried = min(gold, 1000)
+    mysql(f"UPDATE players SET level={level}, experience={exp_for(level)}, healthmax={hp}, health={hp}, manamax={mp}, "
+          f"mana={mp}, cap={cap}, posx=0, posy=0, posz=0, balance={gold - carried} WHERE id={pid};")
+    mysql(f"DELETE FROM kv_store WHERE key_name IN ('player.{pid}.spirebound.deathExpTarget', "
+          f"'player.{pid}.spirebound.gear_main_1');")
+    # the upgrade quests: Iron for the Stair 1 done; the temper and (from level 19) Iron 2 hunted and ready to report
+    st = {"q1_iron1": 3, "q1_temper": 2}
+    if level >= 19:
+        st["q1_iron2"] = 2
+    vals = []
+    for q, v in st.items():
+        s, k, n = QUEST_STORAGE[q]
+        vals += [f"({pid}, {s}, {v})", f"({pid}, {k}, {n})"]
+    keys = ", ".join(str(x) for q in QUEST_STORAGE for x in QUEST_STORAGE[q][:2])
+    mysql(f"DELETE FROM player_storage WHERE player_id={pid} AND \\`key\\` IN ({keys}); "
+          f"INSERT INTO player_storage (player_id, \\`key\\`, value) VALUES {', '.join(vals)};")
+    # everything carried, from nothing: worn pieces, the backpack and what is in it
+    keep = NC.sql(f"SELECT pid, sid, itemtype, count FROM player_items WHERE player_id={pid} AND pid = 11")
+    mysql(f"DELETE FROM player_items WHERE player_id={pid};")
+    gear = armoury_for(cls, level)
+    sid, items = 100, []
+
+    def put(slot, item, n=1):
+        nonlocal sid
+        sid += 1
+        items.append(f"({pid}, {slot}, {sid}, {item}, {n}, '')")
+        return sid
+
+    for kind, piece in gear.items():
+        if kind in SLOT:
+            put(SLOT[kind], piece["item"])
+    bp = put(3, BACKPACK)
+    for slot, s_, item, n in keep:
+        put(11, item, int(n))
+    want = HD.SUPPLY[cls]
+    shards = shards_for(level)
+    inside = [(266, want[0]), (268, want[1]), (HAM, want[2]), (ROPE, 1), (SHOVEL, 1)] + \
+        [(SHARD[g], n) for g, n in shards.items() if n > 0] + [(3035, carried // 100), (3031, carried % 100)]
+    for item, n in inside:
+        while n > 0:
+            put(bp, item, min(n, 100))
+            n -= 100
+    if cls == "Ranger":
+        q = put(5, QUIVER)
+        for _ in range(3):
+            put(q, gear["arrow"]["item"], 100)
+    mysql(f"INSERT INTO player_items (player_id, pid, sid, itemtype, count, attributes) VALUES {', '.join(items)};")
+    worn = ", ".join(f"{p_['name']} (level {p_['level']}, {p_['rung']})" for k, p_ in gear.items() if k != "arrow")
+    return [f"{char}: level {level}; Iron for the Stair 1 done, Tempered in the Field" + (" and Iron for the Stair 2" if level >= 19 else "")
+            + " hunted and ready to report; no barracks weapon yet (Captain Dorrow gives it in the game)",
+            f"  wearing {worn}" + (f"; {gear['arrow']['name']}s 300 in the quiver" if cls == "Ranger" else ""),
+            f"  carrying {want[0]} health and {want[1]} mana potions, {want[2]} ham, rope, shovel; shards "
+            + ", ".join(f"{n} {g}" for g, n in shards.items()) + f"; {carried:,} gold carried and {gold - carried:,} in the bank "
+            f"(the economy model's purse at level {level}: {gold:,})"]
+
+
+def real_player_selftest():
+    """Every class at levels 20 and 28 gets a weapon of its kind, body armour, legs and the purse, and no rare piece."""
+    ok = True
+    for cls in CLASS_ID:
+        for lv in (20, 28):
+            g = armoury_for(cls, lv)
+            bad = [k for k in ("weapon", "body", "legs", "helmet", "boots") if k not in g] + \
+                [p_["name"] for p_ in g.values() if p_["rung"] == "rare" or p_["level"] > lv]
+            if cls == "Ranger" and "arrow" not in g:
+                bad.append("arrows")
+            if bad or purse_for(cls, lv) <= 0:
+                print(f"nightrun real-player selftest: {cls} level {lv}: missing or wrong {bad}, purse {purse_for(cls, lv)}")
+                ok = False
+    return ok
 
 
 # ---------------------------------------------------------------------------------------------- one proof

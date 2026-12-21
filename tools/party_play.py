@@ -219,13 +219,16 @@ def hunt_spots(gid, z, start, n):
     return out
 
 
-def lap_plan(gid):
+def lap_plan(gid, skip_z=()):
     """The ground's lap: [(kind, point)]: the gate, the busiest surface spawns, then down the cave stairs nearest the
-    cave's spawns, its busiest spots, and back up."""
+    cave's spawns, its busiest spots, and back up. skip_z: cave levels left out (a solo hunter leaves the party caves to
+    parties: NR16, 2026-12-21, the night testers went down into them alone on every lap)."""
     w = wp()
     gate = w.get(f"gate_{gid}") or w[f"camp_{gid}"]
     plan = [("walk", gate)] + [("hunt", p) for p in hunt_spots(gid, 7, gate, 4)]
     cave = [v for k, v in w.items() if (k.startswith(f"stairs_{gid}_") or k == f"stairs_den_{gid}") and v[2] == 8]
+    if 8 in skip_z:
+        cave = []
     if cave:
         here = plan[-1][1]
         st = min(cave, key=lambda p: abs(p[0] - here[0]) + abs(p[1] - here[1]))
