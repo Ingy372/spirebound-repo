@@ -229,6 +229,12 @@ function death.onDeath(creature, corpse, killer, mostDamageKiller, unjustified, 
 		capped and SpireBoss.FIRST_KILL_GUILD_CAP or nil)
 	SpireBoss.lastCredit = { boss = creature:getName(), names = credit, capped = capped } -- read by the GM log and tests
 	SpireGear.grantBoss(creature:getName(), credit) -- gear progression: shards and the awakening for every credited fighter
+	if SpireAscension and SpireAscension.onBossDeath then -- WA6: off until the real Floor 2 boss (SpireAscension.LIVE)
+		local ok, err = pcall(SpireAscension.onBossDeath, creature, def.floor, credit)
+		if not ok then
+			logger.error("[Spirebound] ascension at {} failed: {}", creature:getName(), tostring(err))
+		end
+	end
 	if SpireFirstClimb and SpireFirstClimb.onBossKill then
 		SpireFirstClimb.onBossKill(creature:getName(), credit) -- FD1: the Last Page (chapter 8)
 	end

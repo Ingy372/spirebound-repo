@@ -545,6 +545,8 @@ function rv.onSay(player, words, param)
 		logger.info("[LOADTEST] rv where {} x={} y={} z={}", player:getName(), p.x, p.y, p.z)
 	elseif cmd == "yardfight" then -- NR6: a new, classless character at the rat cellar's doorway with the practice club
 		SpireYardFight.start(player, rest)
+	elseif cmd == "ascend" then -- WA6: ascension at a GM-spawned stand-in Floor 2 boss, with real characters
+		SpireWa6.run(player, rest)
 	elseif cmd == "rwarmour" then -- RW2: kill an armour-dropping monster for real until its armour turns up
 		SpireRw2.armour(player, rest)
 	elseif cmd == "rwhound" then -- RW2: the Gate Hound's own rewards for a party, on a forced roll
@@ -1328,5 +1330,87 @@ function SpireRw2.quest(player, rest)
 		local item = keep.kind == "keepsake" and SpireKeepsakes.get(keep.id).item or 0
 		logger.info("[LOADTEST] rv rwquestcheck {} state={} keepsake={} carried={}", player:getName(), player:getStorageValue(q.storage),
 			keep.kind == "keepsake" and SpireKeepsakes.has(player, keep.id) and 1 or 0, item > 0 and player:getItemCount(item) or 0)
+	end
+end
+
+-- WA6: "/rv wa6 prep": an awakened Hearthguard Sword at familiarity 10, tier 5, bonded to the character, in its hand.
+-- "/rv wa6 kill <partner>": a stand-in Floor 2 boss (a Bristle Boar counted as the boss) beside the character; the
+-- partner deals 5% of its health, the character the rest (the engine's damage map decides the shares).
+-- "/rv wa6 check": the weapon in hand, its power, the title. "/rv wa6 swap": the ascended weapon into the backpack and a
+-- Hearthguard Axe at familiarity 3 in hand (to lay the ascended one to rest). "/rv wa6 rested": what that did.
+SpireWa6 = SpireWa6 or {}
+function SpireWa6.run(player, rest)
+	local cmd, arg = rest:match("^(%a+)%s*(.*)$")
+	local A = SpireAscension
+	if cmd == "prep" then
+		for _, slot in ipairs({ CONST_SLOT_LEFT, CONST_SLOT_RIGHT }) do
+			local old = player:getSlotItem(slot)
+			if old then
+				old:remove()
+			end
+		end
+		player:kv():scoped("spirebound-titles"):remove(A.TITLE)
+		local item = SpireGear.create("f1_vanguard_sword", "average")
+		item:setCustomAttribute("sb_bond", player:getGuid())
+		SpireGear.setState(item, { tier = 5, awakened = true, famPoints = A.pointsFor(10, 1) })
+		player:addItemEx(item, false, CONST_SLOT_LEFT, FLAG_NOLIMIT)
+		logger.info("[LOADTEST] rv ascend {} step=prep power={}", player:getName(), math.floor(SpireGear.power(SpireGear.state(item)) * 1000 + 0.5))
+	elseif cmd == "kill" then
+		local pos = player:getPosition()
+		local boss = Game.createMonster("Bristle Boar", Position(pos.x + 1, pos.y, pos.z), true, true)
+		A.standIn(boss, 2)
+		local partner = Player(arg)
+		local hp = boss:getMaxHealth()
+		if partner then
+			doTargetCombatHealth(partner, boss, COMBAT_PHYSICALDAMAGE, -math.floor(hp * 0.02), -math.floor(hp * 0.02), CONST_ME_NONE, ORIGIN_MELEE)
+		end
+		doTargetCombatHealth(player, boss, COMBAT_PHYSICALDAMAGE, -hp * 2, -hp * 2, CONST_ME_NONE, ORIGIN_MELEE)
+		local last = A.lastStandIn or {}
+		local sh = {}
+		for name, v in pairs(last.shares or {}) do
+			table.insert(sh, (name:gsub(" ", "_")) .. ":" .. math.floor(v * 100 + 0.5))
+		end
+		logger.info("[LOADTEST] rv ascend {} step=kill partner={} shares={}", player:getName(), partner and 1 or 0, table.concat(sh, ","))
+	elseif cmd == "check" then
+		local sh = {}
+		for name, v in pairs((A.lastStandIn or {}).shares or {}) do
+			table.insert(sh, (name:gsub(" ", "_")) .. ":" .. math.floor(v * 1000 + 0.5))
+		end
+		logger.info("[LOADTEST] rv ascend {} step=shares shares={}", player:getName(), table.concat(sh, ","))
+		local item = SpireGear.mainWeapon(player)
+		local s = item and SpireGear.state(item)
+		logger.info("[LOADTEST] rv ascend {} step=check ascended={} name={} power={} title={} carved={}", player:getName(),
+			s and s.ascended and 1 or 0, item and (item:getName():gsub(" ", "_")) or "none", s and math.floor(SpireGear.power(s) * 1000 + 0.5) or 0,
+			player:kv():scoped("spirebound-titles"):get(A.TITLE) and 1 or 0,
+			item and (item:getAttribute(ITEM_ATTRIBUTE_DESCRIPTION) or ""):find("Ascended by " .. player:getName(), 1, true) and 1 or 0)
+	elseif cmd == "swap" then
+		local asc = player:getSlotItem(CONST_SLOT_LEFT)
+		local bp = player:getSlotItem(CONST_SLOT_BACKPACK)
+		if asc and bp then
+			asc:moveTo(bp)
+		end
+		local axe = SpireGear.create("f1_vanguard_axe", "average")
+		axe:setCustomAttribute("sb_bond", player:getGuid())
+		SpireGear.setState(axe, { famPoints = A.pointsFor(3, 1) })
+		player:addItemEx(axe, false, CONST_SLOT_LEFT, FLAG_NOLIMIT)
+		local n = Npc("Weaponsmith Garrick")
+		if n then
+			local q = n:getPosition()
+			player:teleportTo(Position(q.x, q.y + 1, q.z), true)
+			player:setDirection(DIRECTION_NORTH)
+		end
+		logger.info("[LOADTEST] rv ascend {} step=swap", player:getName())
+	elseif cmd == "rested" then
+		local cur = SpireGear.mainWeapon(player)
+		local bp = player:getSlotItem(CONST_SLOT_BACKPACK)
+		local rested = 0
+		for i = 0, bp and bp:getSize() - 1 or -1 do
+			local it = bp:getItem(i)
+			local s = it and SpireGear.state(it)
+			if s and s.ascended and s.rested then
+				rested = rested + 1
+			end
+		end
+		logger.info("[LOADTEST] rv ascend {} step=rested rested={} fam={}", player:getName(), rested, cur and SpireGear.state(cur).fam or -1)
 	end
 end

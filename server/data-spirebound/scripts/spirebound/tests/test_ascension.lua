@@ -1,0 +1,124 @@
+-- WA6 Ascension (scripts/spirebound/ascension.lua): every requirement and every reward, with a GM-spawned stand-in boss
+-- and stand-in holders carrying real weapons. The real characters' version is tools/loadtest.py review --only WA6.
+local A = SpireAscension
+
+local function weapon(guid, opts)
+	opts = opts or {}
+	local item = SpireGear.create(opts.id or "f1_vanguard_sword", "average")
+	item:setCustomAttribute("sb_bond", guid)
+	SpireGear.setState(item, { tier = opts.tier or 5, awakened = opts.awakened ~= false,
+		famPoints = A.pointsFor(opts.fam or 10, 1) })
+	return item
+end
+
+local function holder(tag, item)
+	local guid = 0x7FFD0000 + #tag
+	local p = { name = "Ascension Tester " .. tag, msgs = {}, hand = item, guid = guid }
+	local store = { scoped = function(_, name) return kv.scoped("spiretest-ascension-" .. tag .. "-" .. name) end }
+	function p:getName() return self.name end
+	function p:getGuid() return self.guid end
+	function p:kv() return store end
+	function p:getSlotItem(slot) return slot == CONST_SLOT_LEFT and self.hand or nil end
+	function p:sendTextMessage(_, text) table.insert(self.msgs, text) end
+	store:scoped("spirebound-titles"):remove(A.TITLE)
+	return p
+end
+
+SpireTest.add("WA6 ascension: each of the four requirements is checked (pure)", function()
+	local guid = 4242
+	local item = weapon(guid)
+	local s = SpireGear.state(item)
+	SpireTest.eq((A.check(s, 2, guid, 0.5, true)), true, "an awakened Floor 1 weapon at familiarity 10, bonded, 50% of the damage")
+	SpireTest.eq(select(2, A.check(s, 3, guid, 0.5, true)), "not a weapon of the floor below", "rule 1: only at the next floor's boss")
+	SpireTest.eq(select(2, A.check(s, 1, guid, 0.5, true)), "not a weapon of the floor below", "rule 1: not at its own floor's boss")
+	local sleepy = SpireGear.state(weapon(guid, { awakened = false }))
+	SpireTest.eq(select(2, A.check(sleepy, 2, guid, 0.5, true)), "not awakened", "rule 2: awakened")
+	local young = SpireGear.state(weapon(guid, { fam = 9 }))
+	SpireTest.eq(select(2, A.check(young, 2, guid, 0.5, true)), "familiarity below 10", "rule 3: familiarity 10")
+	SpireTest.eq(select(2, A.check(s, 2, guid + 1, 0.5, true)), "not bonded to its holder", "rule 3: bonded to the holder")
+	SpireTest.eq(select(2, A.check(s, 2, guid, 0.5, false)), "not on the credit list", "rule 4: on the credit list")
+	SpireTest.eq(select(2, A.check(s, 2, guid, 0.09, true)), "less than 10% of the boss's damage", "rule 4: 10% of the damage")
+	SpireTest.eq((A.check(s, 2, guid, 0.10, true)), true, "exactly 10% is enough")
+	item:remove()
+end)
+
+SpireTest.add("WA6 ascension: damage shares come from the engine's damage map", function()
+	local names = { [11] = "Aldra", [12] = "Bram", [13] = "Aldra" } -- 13: Aldra's summon
+	local sh = A.shares({ [11] = { total = 600 }, [12] = { total = 300 }, [13] = { total = 100 }, [99] = { total = 0 } },
+		function(cid) return names[cid] end)
+	SpireTest.eq(math.floor(sh.Aldra * 100 + 0.5), 70, "Aldra and her summon: 70%")
+	SpireTest.eq(math.floor(sh.Bram * 100 + 0.5), 30, "Bram: 30%")
+end)
+
+SpireTest.add("WA6 ascension: a stand-in Floor 2 boss's kill ascends the qualifying weapon and gives every reward", function()
+	local spot = WorldPoints.temple_hearthgate
+	local boss = Game.createMonster("Pen Rat", Position(spot.x + 3, spot.y + 3, spot.z), true, true)
+	SpireTest.eq(boss ~= nil, true, "the GM stand-in boss is spawned")
+	A.standIn(boss, 2)
+	SpireTest.eq(A.standIns[boss:getId()], 2, "counted as the Floor 2 boss")
+	local before = SpireGear.power(SpireGear.state(weapon(1)))
+	local hero = holder("hero", nil)
+	hero.hand = weapon(hero:getGuid())
+	local rider = holder("rider", nil) -- on the credit list with 5% of the damage: carried, not ascended
+	rider.hand = weapon(rider:getGuid())
+	local find = function(n) return (n == hero.name and hero) or (n == rider.name and rider) or nil end
+	local saved = A.LIVE
+	local out = A.onBossKill(boss:getName(), A.standIns[boss:getId()], { hero.name, rider.name }, { [hero.name] = 0.95, [rider.name] = 0.05 }, find)
+	A.LIVE = saved
+	A.standIns[boss:getId()] = nil
+	boss:remove()
+	SpireTest.eq(out[hero.name] ~= nil, true, "the holder with 95% of the damage ascends")
+	SpireTest.eq(out[rider.name], nil, "the one with 5% does not")
+	local s = SpireGear.state(hero.hand)
+	SpireTest.eq(hero.hand:getName(), "Fine Stairlord's Edge, Ascended", "reward 1: the new name (and its Fine quality)")
+	local desc = hero.hand:getAttribute(ITEM_ATTRIBUTE_DESCRIPTION)
+	SpireTest.eq(desc:find("Ascended by " .. hero.name .. " at the Floor 2 boss, Season", 1, true) ~= nil, true, "reward 2: the holder's name carved in it")
+	SpireTest.eq(desc:find("hits come 5% sooner", 1, true) ~= nil, true, "reward 3: the faster hits, in its description")
+	local top3 = (1 + SpireGearData.ascend[1].base + 5 * SpireGearData.ascend[1].step + SpireGearData.ascend[1].awaken) * (1 + SpireGearData.FAM_BONUS * 10)
+	SpireTest.eq(math.abs(SpireGear.power(s) - top3 * SpireGearData.QUALITY.fine * (1 + SpireGearData.ASCEND_SPEED)) < 1e-6, true,
+		"as strong as a Fine Floor 3 weapon, with the faster hits: " .. string.format("%.3f (was %.3f)", SpireGear.power(s), before))
+	SpireTest.eq(SpireGear.power(s) < top3 * SpireGearData.QUALITY.masterwork, true, "below a Masterwork Floor 3 weapon")
+	SpireTest.eq(hero:kv():scoped("spirebound-titles"):get(A.TITLE) ~= nil, true, "reward 5: the title Unbroken")
+	SpireTest.eq(rider:kv():scoped("spirebound-titles"):get(A.TITLE), nil, "not for the passenger")
+	local list = kv.scoped(A.KV):get("list") or {}
+	SpireTest.eq(list[#list] and list[#list].name, hero.name, "the ascension is on record for the Discoveries page and the website")
+	SpireTest.eq(select(2, A.check(s, 2, hero:getGuid(), 1, true)), "already ascended", "once per weapon")
+	-- a trade keeps the carving (familiarity starts again with the new owner, as for any weapon)
+	SpireGear.setState(hero.hand, { famPoints = 0 })
+	SpireTest.eq(hero.hand:getAttribute(ITEM_ATTRIBUTE_DESCRIPTION):find("Ascended by " .. hero.name, 1, true) ~= nil, true, "the carving stays")
+	hero.hand:remove()
+	rider.hand:remove()
+	local l = kv.scoped(A.KV):get("list") or {}
+	table.remove(l)
+	kv.scoped(A.KV):set("list", l)
+end)
+
+SpireTest.add("WA6 ascension: the live switch is off until the real Floor 2 boss", function()
+	SpireTest.eq(A.LIVE, false, "off")
+	local spot = WorldPoints.temple_hearthgate
+	local m = Game.createMonster("Pen Rat", Position(spot.x + 3, spot.y + 4, spot.z), true, true)
+	local n = 0
+	for _ in pairs(A.onBossDeath(m, 2, { "Nobody" })) do
+		n = n + 1
+	end
+	SpireTest.eq(n, 0, "a boss death ascends nothing while the switch is off")
+	m:remove()
+end)
+
+SpireTest.add("WA6 ascension: laid to rest, a trophy, and the weapon in hand gains 2 familiarity levels", function()
+	local p = holder("rest", nil)
+	local asc = weapon(p:getGuid())
+	asc:setCustomAttribute(SpireGear.A_ASC, 2)
+	SpireGear.setState(asc, { quality = "fine" })
+	local cur = SpireGear.create("f1_vanguard_axe", "average")
+	SpireGear.setState(cur, { famPoints = A.pointsFor(3, 1) })
+	p.hand = cur
+	local ok, text = A.layToRest(p, asc, cur)
+	SpireTest.eq(ok, true, "laid to rest: " .. tostring(text))
+	SpireTest.eq(SpireGear.state(asc).rested, true, "the ascended weapon is a trophy now")
+	SpireTest.eq((SpireGear.canWield(asc, 500)), false, "and can't be wielded again")
+	SpireTest.eq(SpireGear.state(cur).fam, 5, "the weapon in hand went from familiarity 3 to 5")
+	SpireTest.eq((A.layToRest(p, nil, cur)), false, "nothing left to lay to rest")
+	asc:remove()
+	cur:remove()
+end)

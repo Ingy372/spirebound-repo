@@ -692,6 +692,22 @@ def gear_problems():
     h = g.hours_to_pass(2)
     if not 2 <= h <= 3:
         out.append(f"gear: a Floor 2 weapon passes a maxed Floor 1 weapon after {h:.1f} h (want 2-3 h)")
+    # WA6 (Q112 b): an ascended weapon is as strong as a Fine weapon two floors up (one step below the best quality there)
+    # with its faster hits, and never as strong as a Masterwork one; the game's table matches the model
+    for fl in g.ASCEND_FLOORS:
+        for tier in range(g.MAX_TIER + 1):
+            asc, top = g.ascended_power(fl, tier, 10), g.weapon_power(fl + 2, tier, 10, True)
+            if not top * g.QUALITY["average"] < asc < top * g.QUALITY["masterwork"]:
+                out.append(f"gear: an ascended Floor {fl} weapon at tier {tier} is {asc:.3f}, want between an Average ({top:.3f}) and a "
+                           f"Masterwork ({top * g.QUALITY['masterwork']:.3f}) Floor {fl + 2} weapon")
+        if not g.ascended_power(fl, 0, 10) > p(fl, g.MAX_TIER, 10, True):
+            out.append(f"gear: ascending a Floor {fl} weapon makes it weaker than it was")
+    import re as _re
+    lua = (ROOT / "server/data-spirebound/lib/spirebound/gear_data.lua").read_text(encoding="utf-8")
+    for fl in g.ASCEND_FLOORS:
+        m = _re.search(r"\[%d\] = \{ floor = %d, base = ([\d.]+)" % (fl, fl + 2), lua)
+        if not m or abs(float(m.group(1)) - g.floor_numbers(fl + 2)[0]) > 1e-3:
+            out.append(f"gear: gear_data.lua's ascension table for Floor {fl} is missing or stale (run tools/gen_gear.py)")
     if not g.shop_power() < p(1, 2, 0, False):
         out.append("gear: shop starter weapon is not beaten by the Floor 1 main weapon at tier 2")
     if not g.shop_power() > 1.0:

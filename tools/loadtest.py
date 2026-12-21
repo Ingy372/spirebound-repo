@@ -1598,6 +1598,48 @@ RW2_CASES = [
 REVIEW_CASES += RW2_CASES
 
 
+# WA6: ascension with real characters at a GM-spawned stand-in Floor 2 boss (dev_review.lua SpireWa6): the holder with
+# 95% of the damage ascends its awakened familiarity-10 Floor 1 weapon and gets the title; the partner with a small share does not.
+# Then the holder lays it to rest at Weaponsmith Garrick through real talk, and the weapon in hand gains 2 levels.
+def _wa6(lines, step):
+    return [x for x in _rv(lines, "ascend") if x.get("step") == step]
+
+
+def _check_wa6_holder(lines):
+    c, r = _wa6(lines, "check"), _wa6(lines, "rested")
+    if not c or not r:
+        return False, "missing log lines"
+    c, r, before = c[0], r[0], _wa6(lines, "prep")[0]["power"]
+    ok = (c["ascended"] == 1 and c["name"] == "Fine_Stairlord's_Edge,_Ascended" and c["title"] == 1 and c["carved"] == 1
+          and c["power"] > before and r["rested"] == 1 and r["fam"] == 5)
+    return ok, "%s (power %.3f -> %.3f), title %s, carved %s; laid to rest %s, the axe in hand now familiarity %s" % (
+        c["name"].replace("_", " "), before / 1000, c["power"] / 1000, c["title"], c["carved"], r["rested"], r["fam"])
+
+
+def _check_wa6_partner(lines):
+    c, sh = _wa6(lines, "check"), _wa6(lines, "shares")
+    if not c or not sh:
+        return False, "missing log lines"
+    parts = sorted(int(kv.split(":")[1]) for kv in sh[0]["shares"].split(",") if ":" in kv)
+    small = parts[0] if len(parts) == 2 else None          # in tenths of a percent: on the list, under 10%
+    return (small is not None and 0 < small < 100 and c[0]["ascended"] == 0 and c[0]["title"] == 0,
+            "the partner with a small share of the damage (shares in tenths of a percent: %s): ascended %s, title %s"
+            % (sh[0]["shares"], c[0]["ascended"], c[0]["title"]))
+
+
+WA6_CASES = [
+    dict(name="WA6 the holder ascends its weapon at a stand-in Floor 2 boss and lays it to rest", voc=4, level=40, stay=3,
+         partner="WA6 the partner with a small share of the damage does not ascend",
+         logins=[[(3, "say", "/rv ascend prep"), (4, "say", "/rv ascend kill {partner}"), (2, "say", "/rv ascend check"),
+                  (1, "say", "/rv ascend swap"), (2, "say", "hi"), (2, "npc", "rest"), (2, "npc", "yes"), (2, "say", "/rv ascend rested")]],
+         check=_check_wa6_holder),
+    dict(name="WA6 the partner with a small share of the damage does not ascend", voc=4, level=40, stay=12,
+         partner="WA6 the holder ascends its weapon at a stand-in Floor 2 boss and lays it to rest",
+         logins=[[(3, "say", "/rv ascend prep"), (6, "say", "/rv ascend check")]], check=_check_wa6_partner),
+]
+REVIEW_CASES += WA6_CASES
+
+
 # NR6(b): a new player beats a real Pen Rat (autoloot puts the cheese in the backpack), eats the cheese before reaching
 # the loot gate, and the gate still opens (scripts/spirebound/tutorial.lua SpireTutorial.noteCheese; /rv yardcheese).
 def _check_yard_cheese(lines):

@@ -12,6 +12,10 @@ SpireGearData.floor = {
 	[1] = { base = 0.1000, step = 0.0400, awaken = 0.1000, armorStep = 1 },
 	[2] = { base = 0.4893, step = 0.0600, awaken = 0.1500, armorStep = 2 },
 }
+SpireGearData.ASCEND_SPEED, SpireGearData.ASCEND_SHARE, SpireGearData.ASCEND_REST_FAM = 0.045, 0.1, 2
+SpireGearData.ascend = { -- WA6: an ascended weapon of floor n has the numbers of floor n + 2, at Fine quality
+	[1] = { floor = 3, base = 1.0629, step = 0.0900, awaken = 0.2250 },
+}
 SpireGearData.weapons = {
 	{ id = "f1_vanguard_sword", name = "Hearthguard Sword", floor = 1, vocation = 4, family = "sword", source = "main", base = 3264, awakenedName = "Stairlord's Edge", attack = 20, defense = 15, level = 10 },
 	{ id = "f1_vanguard_axe", name = "Hearthguard Axe", floor = 1, vocation = 4, family = "axe", source = "main", base = 3274, awakenedName = "Stairlord's Cleaver", attack = 20, defense = 15, level = 10 },

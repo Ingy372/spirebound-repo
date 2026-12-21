@@ -48,6 +48,22 @@ def shop_power():
     return 1 + SHOP_BONUS
 
 
+# WA6 Ascension (spec 2026-11-27-weapon-review.md 5.2; Jay, Q112: "for now im leaning b"): an awakened weapon carried
+# to the next floor's boss at familiarity 10 becomes as strong as a Fine weapon two floors above its own (a Floor 1
+# weapon ascended at the Floor 2 boss is a Fine Floor 3 weapon in strength: one step below the best quality there),
+# plus its own perk: the holder's hits come about 5% sooner (the engine sets attack speed by vocation, so it counts as
+# the same damage per second). balance.py checks it stays below a Masterwork weapon of that floor.
+ASCEND_SPEED = 0.045           # (Claude's call, Jay can veto)
+ASCEND_SHARE = 0.10            # the holder dealt at least 10% of the boss's damage (spec 5.2 rule 4, Claude's call)
+ASCEND_REST_FAM = 2            # laying an ascended weapon to rest: the weapon in hand gains 2 familiarity levels (Q106)
+ASCEND_FLOORS = (1,)           # weapons of these floors can ascend (one floor up); more when their floors are real
+
+
+def ascended_power(floor, tier, fam, awakened=True):
+    """An ascended weapon of `floor`: a Fine weapon of floor + 2 in the same state, with the faster hits."""
+    return weapon_power(floor + 2, tier, fam, awakened) * QUALITY["fine"] * (1 + ASCEND_SPEED)
+
+
 # ---------------------------------------------------------------- weapons and armour
 # (id, name, floor, vocation, family, source, base item id, awakened name)
 # source: main = the floor's quest weapon (pick a family), drop = a rare alternative from the floor's harder monsters
@@ -1465,6 +1481,12 @@ def main():
     for n in (1, 2):
         base, step, awaken = floor_numbers(n)
         L.append(f"\t[{n}] = {{ base = {base:.4f}, step = {step:.4f}, awaken = {awaken:.4f}, armorStep = {TIER_ARMOR[n]} }},")
+    L.append("}")
+    L.append(f"SpireGearData.ASCEND_SPEED, SpireGearData.ASCEND_SHARE, SpireGearData.ASCEND_REST_FAM = {ASCEND_SPEED}, {ASCEND_SHARE}, {ASCEND_REST_FAM}")
+    L.append("SpireGearData.ascend = { -- WA6: an ascended weapon of floor n has the numbers of floor n + 2, at Fine quality")
+    for n in ASCEND_FLOORS:
+        base, step, awaken = floor_numbers(n + 2)
+        L.append(f"\t[{n}] = {{ floor = {n + 2}, base = {base:.4f}, step = {step:.4f}, awaken = {awaken:.4f} }},")
     L.append("}")
     L.append("SpireGearData.weapons = {")
     for wid, name, fl, voc, fam, src, base, awake in WEAPONS:

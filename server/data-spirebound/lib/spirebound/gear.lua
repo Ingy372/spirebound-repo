@@ -12,6 +12,10 @@ local A_BOND = "sb_bond"
 -- Quality stays through trades, the depot, death and restarts; it never changes by itself.
 local A_QUAL = "sb_quality"
 SpireGear.A_QUAL = A_QUAL
+-- WA6 Ascension (scripts/spirebound/ascension.lua): the boss floor it ascended at, the carved line ("Ascended by ...")
+-- and, once laid to rest at the Weaponsmith, a mark that it is a house trophy and can't be wielded again
+local A_ASC, A_ASC_BY, A_REST = "sb_ascended", "sb_ascended_by", "sb_rested"
+SpireGear.A_ASC, SpireGear.A_ASC_BY, SpireGear.A_REST = A_ASC, A_ASC_BY, A_REST
 
 local defs = {}
 for _, w in ipairs(SpireGearData.weapons) do
@@ -82,9 +86,15 @@ function SpireGear.power(s)
 		return 1 + SpireGearData.shop[voc].weapon.bonus
 	end
 	local f = SpireGearData.floor[s.floor]
+	local pbase, speed = s.pbase, 1
+	if s.ascended and SpireGearData.ascend and SpireGearData.ascend[s.floor] then
+		-- WA6: an ascended weapon has the numbers of the floor two above its own (its quality is Fine), and its own perk:
+		-- the holder's hits come sooner, counted as damage per second
+		f, pbase, speed = SpireGearData.ascend[s.floor], nil, 1 + SpireGearData.ASCEND_SPEED
+	end
 	-- AR1: each piece has its own base (its rung on the ladder); the quest weapons use the floor's
-	return (1 + (s.pbase or f.base) + (s.tier or 0) * f.step + (s.awakened and f.awaken or 0)) * (1 + SpireGearData.FAM_BONUS * (s.fam or 0))
-		* SpireGear.qualityFactor(s.quality)
+	return (1 + (pbase or f.base) + (s.tier or 0) * f.step + (s.awakened and f.awaken or 0)) * (1 + SpireGearData.FAM_BONUS * (s.fam or 0))
+		* SpireGear.qualityFactor(s.quality) * speed
 end
 
 -- ---------------------------------------------------------------- weapon qualities (QA5)
@@ -362,6 +372,8 @@ function SpireGear.state(item)
 		bond = tonumber(item:getCustomAttribute(A_BOND)),
 		quality = ((d.kind == "weapon" or d.ordinary) and not d.shop) and SpireGear.qualityOf(item:getCustomAttribute(A_QUAL)) or nil,
 		pbase = d.pbase, ordinary = d.ordinary or false,
+		ascended = tonumber(item:getCustomAttribute(A_ASC)) ~= nil, ascendedAt = tonumber(item:getCustomAttribute(A_ASC)),
+		ascendedBy = item:getCustomAttribute(A_ASC_BY), rested = (tonumber(item:getCustomAttribute(A_REST)) or 0) == 1,
 		scale = d.scale } -- a wand's or rod's own shots scaled to the floor's starter wand (its picture is a stronger item)
 end
 
@@ -385,6 +397,9 @@ function SpireGear.canWield(item, level)
 	local s = SpireGear.state(item)
 	if not s or s.shop then
 		return true
+	end
+	if s.rested then
+		return false, math.huge -- WA6: laid to rest, a house trophy now
 	end
 	local need = SpireGear.needFor(SpireGear.defOf(item), s.tier)
 	if level < need then
@@ -543,6 +558,9 @@ function SpireGear.setState(item, new)
 	end
 	local s = SpireGear.state(item)
 	local shown = (s.awakened and d.awakenedName) or d.name
+	if s.ascended then
+		shown = (d.awakenedName or d.name) .. ", Ascended" -- WA6: "Stairlord's Edge, Ascended"
+	end
 	local full = s.quality and SpireGear.qualityName(s.quality, shown) or shown
 	item:setAttribute(ITEM_ATTRIBUTE_NAME, full)
 	-- the article follows the new name ("a Fine Hearthguard Axe", not the plain axe's "an"), seen in the loot line
@@ -563,7 +581,15 @@ function SpireGear.setState(item, new)
 		item:setAttribute(ITEM_ATTRIBUTE_ATTACK, SpireGear.attackOf(d, s.tier, s.quality))
 		item:setAttribute(ITEM_ATTRIBUTE_DEFENSE, d.defense)
 	end
-	item:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, describe(item, d, s))
+	local text = describe(item, d, s)
+	if s.ascended then -- WA6: the carved line stays through trades; the perk; a trophy once laid to rest
+		text = text .. " " .. (s.ascendedBy or "Ascended.") .. string.format(" Its holder's hits come %d%% sooner.",
+			math.floor(SpireGearData.ASCEND_SPEED * 100 + 0.5))
+		if s.rested then
+			text = text .. " Laid to rest: a trophy for a house, never wielded again."
+		end
+	end
+	item:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, text)
 	return true
 end
 

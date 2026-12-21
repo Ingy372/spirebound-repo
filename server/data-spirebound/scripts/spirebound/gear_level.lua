@@ -10,13 +10,17 @@ function SpireGear.isWornSlot(pos)
 end
 
 local function tooLowText(need)
+	if need == math.huge then -- WA6: an ascended weapon laid to rest
+		return "This weapon was laid to rest. It is a trophy for your house now."
+	end
 	return string.format("You need level %d to wear this.", need) -- its own level to wield (AR1) or its tier's
 end
 
 local function unwear(player, item, need)
 	local bp = player:getSlotItem(CONST_SLOT_BACKPACK)
 	if bp and item:moveTo(bp) then
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("%s needs level %d to wear; it went back into your backpack.", item:getName(), need))
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, need == math.huge and (item:getName() .. " was laid to rest; it went back into your backpack.")
+			or string.format("%s needs level %d to wear; it went back into your backpack.", item:getName(), need))
 		return true
 	end
 	return false
