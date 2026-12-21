@@ -1,0 +1,15 @@
+{
+  "id": "chime-hart-four-directions",
+  "title": "Chime Hart: all four standing directions, with the rider",
+  "kind": "art",
+  "date": "2026-12-21",
+  "status": "open",
+  "ask": "Do the hart's four directions work, each with its head pointing where it is going? Top: the Tibia mount. Bottom: ours.",
+  "recommend": "Yes",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/rebase/hart_dirs_v6_rider.png",
+    ".local/review/rebase/hart_dirs_v6.png"
+  ]
+}
