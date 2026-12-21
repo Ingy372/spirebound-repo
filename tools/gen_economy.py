@@ -209,6 +209,51 @@ for lvl in range(1, 41):
     real_hours += step / (best * real_stage(lvl))
     tired_hours += step / (best * real_stage(lvl, rested=False))
     timeline[lvl + 1], real_timeline[lvl + 1], tired_timeline[lvl + 1] = hours, real_hours, tired_hours
+
+
+# NR6(c) (night-run build checks, 2026-12-06: "money at levels 2-8 is too tight for potions"): a newcomer's purse from
+# leaving the Arrival Yard to level 10, hunting the best ground for each level at the model's pace. It starts with the
+# Registrar's kit potions (registrar.lua COMMON_KIT; each class counts only the potions it drinks) and the yard quest's
+# gold (First Blood, quests.lua), earns the ground's coins and NPC loot, and pays for the supplies it uses. The check:
+# at every level from 2 to 10 it can pay for one trip (half an hour) of its supplies at that level's ground. Every
+# ground at these levels earns at least twice what it uses, so a player who can stock one trip never runs dry.
+def _kit_potions():
+    text = (ROOT / "server/data-spirebound/npc/registrar.lua").read_text(encoding="utf-8")
+    kit = re.search(r"COMMON_KIT\s*=\s*\{(.*)\}\s*\n", text).group(1)
+    have = {int(i): int(n) for i, n in re.findall(r"\{\s*(\d+)\s*,\s*(\d+)\s*\}", kit)}
+    return have.get(HP_POT, 0), have.get(MP_POT, 0)
+
+
+def _yard_quest_gold():
+    text = (ROOT / "server/data-spirebound/lib/spirebound/quests.lua").read_text(encoding="utf-8")
+    m = re.search(r'target = "Pen Rat",[^\n]*gold = (\d+)', text)
+    return int(m.group(1)) if m else 0
+
+
+TRIP = 0.5                                         # hours: one hunting trip's supplies
+KIT_HP, KIT_MP = _kit_potions()
+YARD_GOLD = _yard_quest_gold()
+EARLY = []                                         # (vocation, level, minutes, purse in gold, kit potions left, an hour of supplies)
+for voc in ("Vanguard", "Ranger (spears)", "Arcanist/Mystic"):
+    pot = MP_POT if voc == "Arcanist/Mystic" else HP_POT
+    kit_left = float(KIT_MP if pot == MP_POT else KIT_HP)
+    purse, minutes = float(YARD_GOLD), 0.0
+    for lvl in range(1, 10):
+        cover = [c for c in CAMPS if c["levels"][0] <= lvl <= c["levels"][1]]
+        c = max(cover, key=lambda c: next(b for cc, b, _t in ladder if cc is c))
+        r = next(r for r in ROWS if r["id"] == c["id"] and r["vocation"] == voc)
+        h = (exp_for(lvl + 1) - exp_for(lvl)) / r["xp_h"]
+        minutes += h * 60
+        purse += h * (r["gold_h_real"] + r["loot_npc_h_real"])
+        use = h * r["supplies_h"]                  # paid from the kit's potions first, then from the purse
+        from_kit = min(use, kit_left * PRICE[pot])
+        kit_left -= from_kit / PRICE[pot]
+        purse -= use - from_kit
+        EARLY.append((voc, lvl + 1, minutes, purse, kit_left, r["supplies_h"]))
+        if purse + kit_left * PRICE[pot] < TRIP * r["supplies_h"]:
+            problems.append(f"NR6(c): {voc} at level {lvl + 1} cannot pay for one trip of its supplies "
+                            f"({purse + kit_left * PRICE[pot]:.0f} gold against {TRIP * r['supplies_h']:.0f})")
+
 for r in ROWS:
     if r["vocation"] == "Ranger (arrows)" and r["levels"].split("-")[0] in ("1", "3", "5"):
         continue                                   # nobody is expected to fire paid arrows at rats: spears are the early ammo
@@ -376,6 +421,18 @@ L += ["", f"Loot: the engine multiplies every drop chance by {RATE_LOOT:g} (capp
 for r in ROWS:
     if r["vocation"] == "Vanguard":
         L.append(f"| {r['camp']} | {r['gold_h']:,} | {r['gold_h_real']:,} | {r['loot_npc_h']:,} | {r['loot_npc_h_real']:,} |")
+L += ["", "## A newcomer's purse, levels 2 to 10 (NR6 c)",
+      f"From leaving the Arrival Yard: the Registrar's kit ({KIT_HP} health and {KIT_MP} mana potions; each class counts only "
+      f"what it drinks), {YARD_GOLD} gold from the yard's First Blood quest, then the best ground for each level at the "
+      "model's pace: coins and NPC loot earned, supplies paid from the kit first. Check: at every level the purse and the kit "
+      "cover one trip (half an hour) of that ground's supplies; every ground at these levels earns at least twice what it "
+      "uses, so a player who can stock one trip never runs dry.", "",
+      "| Class | Level | Minutes played | Gold in the purse | Kit potions left | Supplies for an hour | Trips the purse and kit cover |",
+      "|---|---|---|---|---|---|---|"]
+for voc, lvl, mins, purse, kit_left, hour in EARLY:
+    if lvl in (2, 4, 6, 8, 10):
+        pot_price = PRICE[MP_POT if voc == "Arcanist/Mystic" else HP_POT]
+        L.append(f"| {voc} | {lvl} | {mins:.0f} | {purse:,.0f} | {kit_left:.1f} | {hour:,} | {(purse + kit_left * pot_price) / (TRIP * hour):.1f} |")
 L += ["", "## Checks", ("All checks pass." if not problems else "**Problems:**\n" + "\n".join("- " + p for p in problems))]
 # HL8: Floor 2, the same model on the Highlands (tools/economy_floor2.py)
 import economy_floor2 as E2  # noqa: E402

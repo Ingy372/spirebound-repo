@@ -8,6 +8,12 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q158. A new character's money for potions, levels 2 to 10: keep it as it is? (2026-12-21, roadmap NR6 parts a and c)
+The first night runs said new characters had too little money for potions at levels 2 to 8 and died without any. Checked: they had the money (560 to 1,140 gold in the bank) but a shop bug kept them from buying, since fixed. By the numbers, a new character leaves the Arrival Yard with 5 health and 5 mana potions and 100 gold from the yard quest, reaches level 8 in about 7 minutes of hunting with about 270 gold, and can stock at least one more half-hour trip of potions at every level up to 10; every hunting ground at those levels pays at least twice what its potions cost. The rat cellar (part a) was measured the same way: a newcomer who fights at the doorway as the yard teaches does not die. The table is in ECONOMY.md, and the economy check now fails if a price change ever makes these levels too tight.
+- **My recommendation:** keep both as they are, and look again at the next night run.
+- **Other ways:** a bigger cushion: 10 health and 10 mana potions in the Registrar's kit instead of 5 each (about 475 gold more per character).
+- **Jay's answer:**
+
 ---
 
 ---

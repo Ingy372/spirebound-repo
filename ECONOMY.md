@@ -187,6 +187,27 @@ Coins and NPC loot an hour for a Vanguard, plain tables against the real game (l
 | Smugglers' Ridge | 8,083 | 8,083 | 1,891 | 1,891 |
 | The Fallen Bastion | 10,082 | 10,082 | 1,586 | 1,586 |
 
+## A newcomer's purse, levels 2 to 10 (NR6 c)
+From leaving the Arrival Yard: the Registrar's kit (5 health and 5 mana potions; each class counts only what it drinks), 100 gold from the yard's First Blood quest, then the best ground for each level at the model's pace: coins and NPC loot earned, supplies paid from the kit first. Check: at every level the purse and the kit cover one trip (half an hour) of that ground's supplies; every ground at these levels earns at least twice what it uses, so a player who can stock one trip never runs dry.
+
+| Class | Level | Minutes played | Gold in the purse | Kit potions left | Supplies for an hour | Trips the purse and kit cover |
+|---|---|---|---|---|---|---|
+| Vanguard | 2 | 0 | 104 | 5.0 | 151 | 4.3 |
+| Vanguard | 4 | 1 | 115 | 5.0 | 156 | 4.3 |
+| Vanguard | 6 | 2 | 149 | 4.9 | 171 | 4.3 |
+| Vanguard | 8 | 7 | 273 | 4.4 | 314 | 3.0 |
+| Vanguard | 10 | 15 | 578 | 2.7 | 843 | 1.7 |
+| Ranger (spears) | 2 | 0 | 104 | 5.0 | 267 | 2.5 |
+| Ranger (spears) | 4 | 1 | 115 | 4.9 | 256 | 2.6 |
+| Ranger (spears) | 6 | 2 | 149 | 4.8 | 276 | 2.6 |
+| Ranger (spears) | 8 | 7 | 273 | 4.2 | 434 | 2.1 |
+| Ranger (spears) | 10 | 14 | 578 | 2.1 | 1,032 | 1.3 |
+| Arcanist/Mystic | 2 | 0 | 104 | 5.0 | 200 | 3.5 |
+| Arcanist/Mystic | 4 | 1 | 115 | 4.9 | 206 | 3.5 |
+| Arcanist/Mystic | 6 | 2 | 149 | 4.8 | 227 | 3.4 |
+| Arcanist/Mystic | 8 | 7 | 273 | 4.3 | 415 | 2.4 |
+| Arcanist/Mystic | 10 | 15 | 577 | 2.4 | 1,115 | 1.2 |
+
 ## Checks
 All checks pass.
 
