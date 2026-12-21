@@ -106,7 +106,7 @@ def above_level(level):
 
 
 def prepare(cls=None, level=None, bank=None, coins=None, pos=None, drop=(), add=(), kv_delete=(), health=None,
-            fresh=False, clear_loot=False, floor2=False, char=None, account=None, restart=True):
+            fresh=False, clear_loot=False, floor2=False, char=None, account=None, restart=True, room=None):
     """Re-make "Pilot Proof" on the night server's database. Returns the sentence every result carries.
     floor2 (HL13): Floor 2 is open first (the server restarts below and reads it)."""
     CHAR, ACCOUNT = char or globals()["CHAR"], account or globals()["ACCOUNT"]   # (measure.py: one character per class)
@@ -149,6 +149,9 @@ def prepare(cls=None, level=None, bank=None, coins=None, pos=None, drop=(), add=
             mysql(f"DELETE FROM player_items WHERE player_id={new} AND itemtype IN ({', '.join(map(str, too_high))});")
             if gone and gone[0][0] not in ("0", ""):
                 said.append(f"{gone[0][0]} Armoury pieces above level {level} taken away")
+    if room:                                     # room to carry: a proof of one behaviour is not cut short by weight
+        sets.append(f"cap={room}")
+        said.append(f"capacity {room}")
     if health is not None:
         hp = stats_for(cls, level or int(NC.sql(f"SELECT level FROM players WHERE id={new}")[0][0]))[0]
         sets.append(f"health={max(1, int(hp * health))}")
@@ -495,7 +498,7 @@ def p_yard():
 
 def p_ground_choice():
     """At level 20 it chooses a ground for its level (not the starter grounds it hunted before) and gains experience."""
-    how = prepare("Arcanist", level=20, add=SUPPLIED, clear_loot=True)
+    how = prepare("Arcanist", level=20, add=SUPPLIED, clear_loot=True, room=5000)
     p = Proof("ground_choice", "Arcanist")
     try:
         p.start()
@@ -518,7 +521,7 @@ def p_ground_choice():
 def p_give_up():
     """A ground that kills it twice in an hour is left: the next choice is another ground."""
     import head as HD
-    how = prepare("Mystic", level=6, drop=POTIONS, clear_loot=True)   # NR16: a level 9 Mystic now survives Wolf Copse's solo routes (no party cave)
+    how = prepare("Mystic", level=6, drop=POTIONS, clear_loot=True, room=5000)   # NR16: a level 9 Mystic now survives Wolf Copse's solo routes (no party cave)
     p = Proof("give_up", "Mystic")
     try:
         p.start()
@@ -559,7 +562,7 @@ def p_sell_bank():
 
 def p_tier():
     """With the shards and the gold, it takes tier 1 at Weaponsmith Garrick."""
-    how = prepare("Vanguard", add=((16124, 10),), coins=800, bank=1000)
+    how = prepare("Vanguard", level=14, add=((16124, 10),), coins=800, bank=1000)
     p = Proof("tier", "Vanguard")
     try:
         p.start()
@@ -596,7 +599,7 @@ def _used(st, kinds):
 
 def p_attack_one():
     """On single monsters it uses its attack spells, and kills."""
-    how = prepare("Arcanist", level=12, add=SUPPLIED, clear_loot=True)
+    how = prepare("Arcanist", level=12, add=SUPPLIED, clear_loot=True, room=5000)
     p = Proof("attack_one", "Arcanist")
     try:
         p.start()
@@ -610,7 +613,7 @@ def p_attack_one():
 
 def p_attack_three():
     """With three or more monsters around it, an area spell is used."""
-    how = prepare("Mystic", level=21, add=SUPPLIED, clear_loot=True)
+    how = prepare("Mystic", level=21, add=SUPPLIED, clear_loot=True, room=5000)
     p = Proof("attack_three", "Mystic")
     try:
         p.start()
@@ -624,7 +627,7 @@ def p_attack_three():
 
 def p_heal():
     """Hurt (35% health) and hunting: it heals itself back up."""
-    how = prepare("Mystic", level=15, health=0.35, clear_loot=True)
+    how = prepare("Mystic", level=15, health=0.35, clear_loot=True, room=5000)
     p = Proof("heal", "Mystic")
     try:
         st = p.start()
