@@ -1,0 +1,18 @@
+{
+  "id": "armoury-own-pieces-sketches",
+  "title": "Armoury: sketches for our nine own pieces (pick A, B or C for each)",
+  "kind": "art",
+  "date": "2026-12-20",
+  "status": "open",
+  "ask": "Three rough directions for each piece. Which do you pick for each: longbow, recurve, crossbow, arbalest, hood, cloak, hat, skirt, grimoire?",
+  "recommend": "Longbow C, recurve B, crossbow A, arbalest A, hood A, cloak A, hat A, skirt B, grimoire A",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/armoury/bows_sketches.png",
+    ".local/review/armoury/crossbows_sketches.png",
+    ".local/review/armoury/ranger_sketches.png",
+    ".local/review/armoury/mage_sketches.png",
+    ".local/review/armoury/grimoire_sketches.png"
+  ]
+}
