@@ -3,7 +3,7 @@
   "title": "Chime Hart: four standing directions, second look",
   "kind": "art",
   "date": "2026-12-21",
-  "status": "open",
+  "status": "answered",
   "ask": "North has a head on a longer neck now, west has its legs under the chest and the east face, south has level eyes, cleaner antlers and a fitted collar. Do the four directions work?",
   "recommend": "Yes",
   "old": [],
@@ -11,5 +11,9 @@
   "pictures": [
     ".local/review/rebase/hart_dirs_v8_rider.png",
     ".local/review/rebase/hart_dirs_v8.png"
-  ]
+  ],
+  "answer": {
+    "words": "x.x no. the south drawings eyes dont match any other facing. the norths chest is to big and puffy again, the west drawing is stretched and doesnt look anything like the drawing above it. in terms of leg placement or body style.",
+    "date": "2026-12-21"
+  }
 }
