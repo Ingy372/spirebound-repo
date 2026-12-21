@@ -1,6 +1,6 @@
 {
  "version": {
-  "commit": "808d9ec",
+  "commit": "d039f407",
   "date": "2026-12-21",
   "built": "2026-12-21"
  },
@@ -359,6 +359,16 @@
     },
     {
      "item": "throwing star",
+     "chance_percent": 0.4,
+     "max": 1
+    },
+    {
+     "item": "ironbrace crossbow",
+     "chance_percent": 0.4,
+     "max": 1
+    },
+    {
+     "item": "ashwood longbow",
      "chance_percent": 0.4,
      "max": 1
     },
@@ -732,6 +742,21 @@
      "item": "piercing bolt",
      "chance_percent": 0.4,
      "max": 8
+    },
+    {
+     "item": "hawkline recurve",
+     "chance_percent": 2.0,
+     "max": 1
+    },
+    {
+     "item": "galewind arbalest",
+     "chance_percent": 2.0,
+     "max": 1
+    },
+    {
+     "item": "ranger's hood",
+     "chance_percent": 2.0,
+     "max": 1
     }
    ],
    "page": "wiki/monster-deadeye-sorrel.html",
@@ -1065,6 +1090,11 @@
     },
     {
      "item": "spirit cloak",
+     "chance_percent": 2.0,
+     "max": 1
+    },
+    {
+     "item": "ember-bound grimoire",
      "chance_percent": 2.0,
      "max": 1
     }
@@ -1413,6 +1443,11 @@
     },
     {
      "item": "northwind rod",
+     "chance_percent": 0.4,
+     "max": 1
+    },
+    {
+     "item": "silkweave skirt",
      "chance_percent": 0.4,
      "max": 1
     },
@@ -2092,6 +2127,11 @@
      "item": "spirit cloak",
      "chance_percent": 2.0,
      "max": 1
+    },
+    {
+     "item": "starweave hat",
+     "chance_percent": 2.0,
+     "max": 1
     }
    ],
    "page": "wiki/monster-prism-shardling.html",
@@ -2301,6 +2341,11 @@
      "max": 1
     },
     {
+     "item": "silkweave skirt",
+     "chance_percent": 0.4,
+     "max": 1
+    },
+    {
      "item": "sword ring",
      "chance_percent": 0.4,
      "max": 1
@@ -2440,6 +2485,16 @@
     },
     {
      "item": "northwind rod",
+     "chance_percent": 0.4,
+     "max": 1
+    },
+    {
+     "item": "ashwood longbow",
+     "chance_percent": 0.4,
+     "max": 1
+    },
+    {
+     "item": "ironbrace crossbow",
      "chance_percent": 0.4,
      "max": 1
     },
@@ -2958,6 +3013,16 @@
      "item": "terra rod",
      "chance_percent": 2.0,
      "max": 1
+    },
+    {
+     "item": "starweave hat",
+     "chance_percent": 2.0,
+     "max": 1
+    },
+    {
+     "item": "ember-bound grimoire",
+     "chance_percent": 2.0,
+     "max": 1
     }
    ],
    "page": "wiki/monster-the-page-thief.html",
@@ -3367,6 +3432,44 @@
    "title": "arrow"
   },
   {
+   "name": "ashwood longbow",
+   "description": "Bow for a Ranger, level 20. Dropped by Bandit Crossbowmen (Smugglers' Ridge) and Ruin Archers (The Old Quarry, The Fallen Bastion). It adds 17% to your damage.",
+   "attack": null,
+   "defense": null,
+   "armor": null,
+   "weight_oz": "25 oz",
+   "used_by": "Ranger",
+   "dropped_by": [
+    {
+     "monster": "Bandit Crossbowman",
+     "chance_percent": 0.4
+    },
+    {
+     "monster": "Ruin Archer",
+     "chance_percent": 0.4
+    }
+   ],
+   "sold_by": [],
+   "bought_by": [
+    {
+     "npc": "Trader Osric",
+     "pays": 61
+    },
+    {
+     "npc": "Housekeeper Mirelle",
+     "pays": 61
+    },
+    {
+     "npc": "Housekeeper Tansy",
+     "pays": 61
+    }
+   ],
+   "reward_from": [],
+   "page": "wiki/item-ashwood-longbow.html",
+   "kind": "Item",
+   "title": "ashwood longbow"
+  },
+  {
    "name": "aurochs crown-horn",
    "description": "Dropped on Floor 2 by the Crowned Aurochs. Quartermaster Tavish of Highrest makes crown draught from it; Outfitter Rhosyn buys it.",
    "attack": null,
@@ -3390,7 +3493,7 @@
   {
    "name": "axe",
    "description": "Axe (one-handed) for a Vanguard, level 4. Sold by Weaponsmith Garrick. It adds 3% to your damage.",
-   "attack": "13",
+   "attack": "12",
    "defense": "6",
    "armor": null,
    "weight_oz": "40 oz",
@@ -3635,8 +3738,8 @@
   {
    "name": "barbarian axe",
    "description": "Axe (one-handed) for a Vanguard, level 28. Dropped by the Axe-Lord of the Stair and the Gate Hound. It adds 26% to your damage.",
-   "attack": "20",
-   "defense": "9",
+   "attack": "28",
+   "defense": "18",
    "armor": null,
    "weight_oz": "51 oz",
    "used_by": "Vanguard",
@@ -3694,8 +3797,8 @@
   {
    "name": "battle axe",
    "description": "Axe (two-handed) for a Vanguard, level 17. Dropped by Thornsnaps (The Bramble Run, Thornsnap Hollow). It adds 3% to your damage.",
-   "attack": "24",
-   "defense": "9",
+   "attack": "25",
+   "defense": "10",
    "armor": null,
    "weight_oz": "50 oz",
    "used_by": "Vanguard",
@@ -3729,7 +3832,7 @@
    "name": "battle hammer",
    "description": "Club (two-handed) for a Vanguard, level 17. Dropped by Thornsnaps (The Bramble Run, Thornsnap Hollow). It adds 2% to your damage.",
    "attack": "24",
-   "defense": "11",
+   "defense": "14",
    "armor": null,
    "weight_oz": "68 oz",
    "used_by": "Vanguard",
@@ -3800,8 +3903,8 @@
   {
    "name": "beastslayer axe",
    "description": "Axe (one-handed) for a Vanguard, level 38. Dropped by Horned Grazers (Grazing Downs, Hornpath Ridge) and Ridge Cats (Ridgecat Crags, Hornpath Ridge). It adds 34% to your damage.",
-   "attack": "25",
-   "defense": "11",
+   "attack": "35",
+   "defense": "12",
    "armor": null,
    "weight_oz": "61.5 oz",
    "used_by": "Vanguard",
@@ -3957,7 +4060,7 @@
    "description": "Legs for an Arcanist or Mystic, level 40. Dropped by Blight Wasps (Blighthive Gully, Bullrun Canyon).",
    "attack": null,
    "defense": null,
-   "armor": "4",
+   "armor": "8",
    "weight_oz": "18 oz",
    "used_by": "",
    "dropped_by": [],
@@ -3986,7 +4089,7 @@
    "description": "Body armour for an Arcanist or Mystic, level 40. Dropped by Blight Wasps (Blighthive Gully, Bullrun Canyon).",
    "attack": null,
    "defense": null,
-   "armor": "9",
+   "armor": "11",
    "weight_oz": "22 oz",
    "used_by": "",
    "dropped_by": [],
@@ -4101,8 +4204,8 @@
   {
    "name": "bone club",
    "description": "Club (one-handed) for a Vanguard, level 8. Dropped by Bristle Boars (Boar Meadow, Burrow Hills) and Burrow Moles (Burrow Hills). It adds 2% to your damage.",
-   "attack": "15",
-   "defense": "9",
+   "attack": "12",
+   "defense": "8",
    "armor": null,
    "weight_oz": "39 oz",
    "used_by": "Vanguard",
@@ -4406,8 +4509,8 @@
   {
    "name": "broadsword",
    "description": "Sword (two-handed) for a Vanguard, level 14. Dropped by Grey Alphas (Wolf Copse, The Bramble Run).",
-   "attack": "21",
-   "defense": "13",
+   "attack": "26",
+   "defense": "23",
    "armor": null,
    "weight_oz": "52.5 oz",
    "used_by": "Vanguard",
@@ -4628,7 +4731,7 @@
    "description": "Body armour for an Arcanist or Mystic, level 6. Sold by Armorer Hesta and Tailor Quill.",
    "attack": null,
    "defense": null,
-   "armor": "5",
+   "armor": "1",
    "weight_oz": "32 oz",
    "used_by": "",
    "dropped_by": [],
@@ -4982,8 +5085,8 @@
   {
    "name": "clerical mace",
    "description": "Club (one-handed) for a Vanguard, level 28. Dropped by the Axe-Lord of the Stair and the Gate Hound. It adds 24% to your damage.",
-   "attack": "20",
-   "defense": "12",
+   "attack": "28",
+   "defense": "15",
    "armor": null,
    "weight_oz": "58 oz",
    "used_by": "Vanguard",
@@ -5020,7 +5123,7 @@
   {
    "name": "club",
    "description": "Club (one-handed) for a Vanguard, level 1. Sold by Weaponsmith Garrick. It adds 2% to your damage.",
-   "attack": "12",
+   "attack": "7",
    "defense": "7",
    "armor": null,
    "weight_oz": "25 oz",
@@ -5254,8 +5357,8 @@
   {
    "name": "crimson sword",
    "description": "Sword (one-handed) for a Vanguard, level 46. Dropped by Hill Cutthroats (Dustwind Steppe, Cutthroat Mesa) and Hornguard. It adds 60% to your damage.",
-   "attack": "25",
-   "defense": "19",
+   "attack": "28",
+   "defense": "20",
    "armor": null,
    "weight_oz": "36 oz",
    "used_by": "Vanguard",
@@ -5353,7 +5456,7 @@
    "description": "Helmet for a Vanguard, level 40. Dropped by Ridge Cats (Ridgecat Crags, Hornpath Ridge).",
    "attack": null,
    "defense": null,
-   "armor": "9",
+   "armor": "7",
    "weight_oz": "29.5 oz",
    "used_by": "",
    "dropped_by": [],
@@ -5382,7 +5485,7 @@
    "description": "Legs for a Vanguard, level 46. Dropped by Hill Cutthroats (Dustwind Steppe, Cutthroat Mesa).",
    "attack": null,
    "defense": null,
-   "armor": "9",
+   "armor": "8",
    "weight_oz": "65 oz",
    "used_by": "",
    "dropped_by": [],
@@ -5563,7 +5666,7 @@
   {
    "name": "daramian mace",
    "description": "Club (one-handed) for a Vanguard, level 20. Dropped by Road Bandits (The Bandit Road, Smugglers' Ridge) and Ruin Sentinels (The Old Quarry, The Fallen Bastion). It adds 18% to your damage.",
-   "attack": "20",
+   "attack": "21",
    "defense": "12",
    "armor": null,
    "weight_oz": "68 oz",
@@ -5603,7 +5706,7 @@
    "description": "Body armour for a Vanguard, level 22. Dropped by Bandit Captains (The Bandit Road, Smugglers' Ridge) and Ruin Sentinels (The Old Quarry, The Fallen Bastion).",
    "attack": null,
    "defense": null,
-   "armor": "11",
+   "armor": "10",
    "weight_oz": "120 oz",
    "used_by": "",
    "dropped_by": [
@@ -5641,7 +5744,7 @@
    "description": "Helmet for a Vanguard, level 22. Dropped by Bandit Captains (The Bandit Road, Smugglers' Ridge), Ruin Sentinels (The Old Quarry, The Fallen Bastion) and a hidden beast.",
    "attack": null,
    "defense": null,
-   "armor": "7",
+   "armor": "6",
    "weight_oz": "46 oz",
    "used_by": "",
    "dropped_by": [
@@ -5719,8 +5822,8 @@
   {
    "name": "double axe",
    "description": "Axe (two-handed) for a Vanguard, level 36. Dropped by Blight Wasps (Blighthive Gully, Bullrun Canyon) and Dust Striders (Strider Flats, Dustwind Steppe). It adds 32% to your damage.",
-   "attack": "31",
-   "defense": "11",
+   "attack": "35",
+   "defense": "12",
    "armor": null,
    "weight_oz": "70 oz",
    "used_by": "Vanguard",
@@ -5748,8 +5851,8 @@
   {
    "name": "dragon hammer",
    "description": "Club (two-handed) for a Vanguard, level 44. Dropped by Herd Bulls (Hornpath Ridge, Bullrun Canyon) and Stonehide Bulls (Hornpath Ridge, Bullrun Canyon). It adds 60% to your damage.",
-   "attack": "31",
-   "defense": "15",
+   "attack": "32",
+   "defense": "20",
    "armor": null,
    "weight_oz": "97 oz",
    "used_by": "Vanguard",
@@ -5777,8 +5880,8 @@
   {
    "name": "dragon lance",
    "description": "Axe (two-handed) for a Vanguard, level 56. Dropped by the Crowned Aurochs, Scarback and Sunscale. It adds 69% to your damage.",
-   "attack": "31",
-   "defense": "11",
+   "attack": "47",
+   "defense": "16",
    "armor": null,
    "weight_oz": "67 oz",
    "used_by": "Vanguard",
@@ -5807,7 +5910,7 @@
    "name": "dragon shield",
    "description": "Shield for a Vanguard, level 48. Dropped by Stonehide Bulls (Hornpath Ridge, Bullrun Canyon) and Hornguard.",
    "attack": null,
-   "defense": "33",
+   "defense": "31",
    "armor": null,
    "weight_oz": "60 oz",
    "used_by": "Vanguard (shields), anyone",
@@ -5835,8 +5938,8 @@
   {
    "name": "dragon slayer",
    "description": "Sword (two-handed) for a Vanguard, level 52. Dropped by Stonehide Bulls (Hornpath Ridge, Bullrun Canyon). It adds 63% to your damage.",
-   "attack": "31",
-   "defense": "19",
+   "attack": "44",
+   "defense": "28",
    "armor": null,
    "weight_oz": "82 oz",
    "used_by": "Vanguard",
@@ -5971,7 +6074,7 @@
    "description": "Legs for a Ranger, level 26. Dropped by Blackthorn and a hidden beast.",
    "attack": null,
    "defense": null,
-   "armor": "8",
+   "armor": "4",
    "weight_oz": "33 oz",
    "used_by": "",
    "dropped_by": [
@@ -6005,7 +6108,7 @@
    "description": "Body armour for a Ranger, level 38. Dropped by Horned Grazers (Grazing Downs, Hornpath Ridge) and Ridge Cats (Ridgecat Crags, Hornpath Ridge).",
    "attack": null,
    "defense": null,
-   "armor": "10",
+   "armor": "9",
    "weight_oz": "90 oz",
    "used_by": "",
    "dropped_by": [],
@@ -6072,6 +6175,44 @@
    "title": "elvish bow"
   },
   {
+   "name": "ember-bound grimoire",
+   "description": "Spellbook for an Arcanist or Mystic, level 26. Dropped by Glasswing and The Page-Thief.",
+   "attack": null,
+   "defense": "8",
+   "armor": null,
+   "weight_oz": "14 oz",
+   "used_by": "",
+   "dropped_by": [
+    {
+     "monster": "Glasswing",
+     "chance_percent": 2.0
+    },
+    {
+     "monster": "The Page-Thief",
+     "chance_percent": 2.0
+    }
+   ],
+   "sold_by": [],
+   "bought_by": [
+    {
+     "npc": "Trader Osric",
+     "pays": 50
+    },
+    {
+     "npc": "Housekeeper Mirelle",
+     "pays": 50
+    },
+    {
+     "npc": "Housekeeper Tansy",
+     "pays": 50
+    }
+   ],
+   "reward_from": [],
+   "page": "wiki/item-ember-bound-grimoire.html",
+   "kind": "Item",
+   "title": "ember-bound grimoire"
+  },
+  {
    "name": "emerald carpet",
    "description": "",
    "attack": null,
@@ -6136,8 +6277,8 @@
   {
    "name": "fire axe",
    "description": "Axe (one-handed) for a Vanguard, level 58. Dropped by the Crowned Aurochs and the Horn Brute. It adds 70% to your damage.",
-   "attack": "25",
-   "defense": "11",
+   "attack": "27",
+   "defense": "16",
    "armor": null,
    "weight_oz": "40 oz",
    "used_by": "Vanguard",
@@ -6165,8 +6306,8 @@
   {
    "name": "fire sword",
    "description": "Sword (one-handed) for a Vanguard, level 28. Dropped by the Axe-Lord of the Stair and the Gate Hound. It adds 23% to your damage.",
-   "attack": "14",
-   "defense": "15",
+   "attack": "24",
+   "defense": "20",
    "armor": null,
    "weight_oz": "23 oz",
    "used_by": "Vanguard",
@@ -6406,10 +6547,44 @@
    "title": "fur cap"
   },
   {
+   "name": "galewind arbalest",
+   "description": "Crossbow for a Ranger, level 28. Dropped by Deadeye Sorrel and a rare foe. It adds 23% to your damage.",
+   "attack": "2",
+   "defense": null,
+   "armor": null,
+   "weight_oz": "95 oz",
+   "used_by": "Ranger",
+   "dropped_by": [
+    {
+     "monster": "Deadeye Sorrel",
+     "chance_percent": 2.0
+    }
+   ],
+   "sold_by": [],
+   "bought_by": [
+    {
+     "npc": "Trader Osric",
+     "pays": 76
+    },
+    {
+     "npc": "Housekeeper Mirelle",
+     "pays": 76
+    },
+    {
+     "npc": "Housekeeper Tansy",
+     "pays": 76
+    }
+   ],
+   "reward_from": [],
+   "page": "wiki/item-galewind-arbalest.html",
+   "kind": "Item",
+   "title": "galewind arbalest"
+  },
+  {
    "name": "giant sword",
    "description": "Sword (two-handed) for a Vanguard, level 40. Dropped by Ridge Cats (Ridgecat Crags, Hornpath Ridge). It adds 32% to your damage.",
-   "attack": "31",
-   "defense": "19",
+   "attack": "46",
+   "defense": "22",
    "armor": null,
    "weight_oz": "180 oz",
    "used_by": "Vanguard",
@@ -6953,7 +7128,7 @@
    "name": "guardian shield",
    "description": "Shield for a Vanguard, level 40. Dropped by Ridge Cats (Ridgecat Crags, Hornpath Ridge).",
    "attack": null,
-   "defense": "31",
+   "defense": "30",
    "armor": null,
    "weight_oz": "55 oz",
    "used_by": "Vanguard (shields), anyone",
@@ -7010,8 +7185,8 @@
   {
    "name": "halberd",
    "description": "Axe (two-handed) for a Vanguard, level 44. Dropped by Herd Bulls (Hornpath Ridge, Bullrun Canyon) and Stonehide Bulls (Hornpath Ridge, Bullrun Canyon). It adds 62% to your damage.",
-   "attack": "31",
-   "defense": "11",
+   "attack": "35",
+   "defense": "14",
    "armor": null,
    "weight_oz": "90 oz",
    "used_by": "Vanguard",
@@ -7110,7 +7285,7 @@
   {
    "name": "hand axe",
    "description": "Axe (one-handed) for a Vanguard, level 1. Sold by Weaponsmith Garrick. It adds 3% to your damage.",
-   "attack": "12",
+   "attack": "10",
    "defense": "5",
    "armor": null,
    "weight_oz": "18 oz",
@@ -7187,7 +7362,7 @@
    "name": "hatchet",
    "description": "Axe (one-handed) for a Vanguard, level 8. Dropped by Bristle Boars (Boar Meadow, Burrow Hills) and Burrow Moles (Burrow Hills). It adds 3% to your damage.",
    "attack": "15",
-   "defense": "7",
+   "defense": "8",
    "armor": null,
    "weight_oz": "35 oz",
    "used_by": "Vanguard",
@@ -7222,10 +7397,44 @@
    "title": "hatchet"
   },
   {
+   "name": "hawkline recurve",
+   "description": "Bow for a Ranger, level 28. Dropped by Deadeye Sorrel. It adds 23% to your damage.",
+   "attack": null,
+   "defense": null,
+   "armor": null,
+   "weight_oz": "35 oz",
+   "used_by": "Ranger",
+   "dropped_by": [
+    {
+     "monster": "Deadeye Sorrel",
+     "chance_percent": 2.0
+    }
+   ],
+   "sold_by": [],
+   "bought_by": [
+    {
+     "npc": "Trader Osric",
+     "pays": 76
+    },
+    {
+     "npc": "Housekeeper Mirelle",
+     "pays": 76
+    },
+    {
+     "npc": "Housekeeper Tansy",
+     "pays": 76
+    }
+   ],
+   "reward_from": [],
+   "page": "wiki/item-hawkline-recurve.html",
+   "kind": "Item",
+   "title": "hawkline recurve"
+  },
+  {
    "name": "headchopper",
    "description": "Axe (one-handed) for a Vanguard, level 46. Dropped by Hill Cutthroats (Dustwind Steppe, Cutthroat Mesa) and Hornguard. It adds 63% to your damage.",
-   "attack": "25",
-   "defense": "11",
+   "attack": "42",
+   "defense": "20",
    "armor": null,
    "weight_oz": "45 oz",
    "used_by": "Vanguard",
@@ -7495,8 +7704,8 @@
   {
    "name": "iron hammer",
    "description": "Club (one-handed) for a Vanguard, level 17. Dropped by Field Shardlings (Shard Fields, The Old Quarry) and Thornsnaps (The Bramble Run, Thornsnap Hollow). It adds 2% to your damage.",
-   "attack": "19",
-   "defense": "11",
+   "attack": "18",
+   "defense": "10",
    "armor": null,
    "weight_oz": "66 oz",
    "used_by": "Vanguard",
@@ -7623,6 +7832,44 @@
    "title": "iron ore"
   },
   {
+   "name": "ironbrace crossbow",
+   "description": "Crossbow for a Ranger, level 20. Dropped by Bandit Crossbowmen (Smugglers' Ridge) and Ruin Archers (The Old Quarry, The Fallen Bastion). It adds 17% to your damage.",
+   "attack": "1",
+   "defense": null,
+   "armor": null,
+   "weight_oz": "91 oz",
+   "used_by": "Ranger",
+   "dropped_by": [
+    {
+     "monster": "Bandit Crossbowman",
+     "chance_percent": 0.4
+    },
+    {
+     "monster": "Ruin Archer",
+     "chance_percent": 0.4
+    }
+   ],
+   "sold_by": [],
+   "bought_by": [
+    {
+     "npc": "Trader Osric",
+     "pays": 61
+    },
+    {
+     "npc": "Housekeeper Mirelle",
+     "pays": 61
+    },
+    {
+     "npc": "Housekeeper Tansy",
+     "pays": 61
+    }
+   ],
+   "reward_from": [],
+   "page": "wiki/item-ironbrace-crossbow.html",
+   "kind": "Item",
+   "title": "ironbrace crossbow"
+  },
+  {
    "name": "jacket",
    "description": "",
    "attack": null,
@@ -7651,8 +7898,8 @@
   {
    "name": "jagged sword",
    "description": "Sword (one-handed) for a Vanguard, level 20. Dropped by Road Bandits (The Bandit Road, Smugglers' Ridge). It adds 17% to your damage.",
-   "attack": "20",
-   "defense": "15",
+   "attack": "21",
+   "defense": "14",
    "armor": null,
    "weight_oz": "29 oz",
    "used_by": "Vanguard",
@@ -7685,8 +7932,8 @@
   {
    "name": "katana",
    "description": "Sword (one-handed) for a Vanguard, level 8. Dropped by Bristle Boars (Boar Meadow, Burrow Hills) and Meadow Wolves (Wolf Copse, The Bramble Run).",
-   "attack": "15",
-   "defense": "11",
+   "attack": "16",
+   "defense": "12",
    "armor": null,
    "weight_oz": "31 oz",
    "used_by": "Vanguard",
@@ -8116,8 +8363,8 @@
   {
    "name": "longsword",
    "description": "Sword (one-handed) for a Vanguard, level 11. Sold by Weaponsmith Garrick.",
-   "attack": "16",
-   "defense": "12",
+   "attack": "17",
+   "defense": "14",
    "armor": null,
    "weight_oz": "42 oz",
    "used_by": "Vanguard",
@@ -8142,8 +8389,8 @@
   {
    "name": "lunar staff",
    "description": "Club (one-handed) for a Vanguard, level 46. Dropped by Hill Cutthroats (Dustwind Steppe, Cutthroat Mesa) and Hornguard. It adds 61% to your damage.",
-   "attack": "25",
-   "defense": "15",
+   "attack": "40",
+   "defense": "25",
    "armor": null,
    "weight_oz": "38 oz",
    "used_by": "Vanguard",
@@ -8172,7 +8419,7 @@
    "name": "mace",
    "description": "Club (one-handed) for a Vanguard, level 11. Sold by Weaponsmith Garrick. It adds 2% to your damage.",
    "attack": "16",
-   "defense": "10",
+   "defense": "11",
    "armor": null,
    "weight_oz": "38 oz",
    "used_by": "Vanguard",
@@ -8574,8 +8821,8 @@
   {
    "name": "morning star",
    "description": "Club (one-handed) for a Vanguard, level 26. Dropped by Granite Warden and a rare foe. It adds 23% to your damage.",
-   "attack": "20",
-   "defense": "12",
+   "attack": "25",
+   "defense": "11",
    "armor": null,
    "weight_oz": "54 oz",
    "used_by": "Vanguard",
@@ -8646,8 +8893,8 @@
   {
    "name": "mystic blade",
    "description": "Sword (one-handed) for a Vanguard, level 58. Dropped by the Crowned Aurochs and the Horn Brute. It adds 67% to your damage.",
-   "attack": "25",
-   "defense": "19",
+   "attack": "44",
+   "defense": "25",
    "armor": null,
    "weight_oz": "35 oz",
    "used_by": "Vanguard",
@@ -8677,7 +8924,7 @@
    "description": "Helmet for an Arcanist or Mystic, level 14. Dropped by Hedge Hexers (Smugglers' Ridge), Grey Alphas (Wolf Copse, The Bramble Run) and Thornsnaps (The Bramble Run, Thornsnap Hollow).",
    "attack": null,
    "defense": null,
-   "armor": "2",
+   "armor": "1",
    "weight_oz": "8.5 oz",
    "used_by": "",
    "dropped_by": [
@@ -8761,7 +9008,7 @@
    "description": "Body armour for a Vanguard, level 28. Dropped by Granite Warden, a rare foe and a hidden beast.",
    "attack": null,
    "defense": null,
-   "armor": "12",
+   "armor": "11",
    "weight_oz": "120 oz",
    "used_by": "",
    "dropped_by": [
@@ -8793,8 +9040,8 @@
   {
    "name": "noble axe",
    "description": "Axe (one-handed) for a Vanguard, level 54. Dropped by Greymane and Old Bellwether. It adds 68% to your damage.",
-   "attack": "25",
-   "defense": "11",
+   "attack": "39",
+   "defense": "22",
    "armor": null,
    "weight_oz": "38 oz",
    "used_by": "Vanguard",
@@ -8860,7 +9107,7 @@
   {
    "name": "onyx arrow",
    "description": "Arrows for a Ranger, level 35. Sold in Highrest.",
-   "attack": "29",
+   "attack": "38",
    "defense": null,
    "armor": null,
    "weight_oz": "0.7 oz",
@@ -8881,8 +9128,8 @@
   {
    "name": "orcish axe",
    "description": "Axe (one-handed) for a Vanguard, level 26. Dropped by Granite Warden, a rare foe and a hidden beast. It adds 24% to your damage.",
-   "attack": "20",
-   "defense": "9",
+   "attack": "23",
+   "defense": "12",
    "armor": null,
    "weight_oz": "45 oz",
    "used_by": "Vanguard",
@@ -8999,7 +9246,7 @@
   {
    "name": "piercing bolt",
    "description": "Bolts for a Ranger, level 20. Dropped by Bandit Crossbowmen (Smugglers' Ridge), Ruin Archers (The Old Quarry, The Fallen Bastion) and Deadeye Sorrel.",
-   "attack": "32",
+   "attack": "33",
    "defense": null,
    "armor": null,
    "weight_oz": "0.8 oz",
@@ -9291,7 +9538,7 @@
   {
    "name": "poison arrow",
    "description": "Arrows for a Ranger, level 12. Sold by Fletcher Tamsin and Quartermaster Bryn.",
-   "attack": "25",
+   "attack": "23",
    "defense": null,
    "armor": null,
    "weight_oz": "0.8 oz",
@@ -9371,7 +9618,7 @@
   {
    "name": "power bolt",
    "description": "Bolts for a Ranger, level 40. Sold in Highrest.",
-   "attack": "34",
+   "attack": "40",
    "defense": null,
    "armor": null,
    "weight_oz": "0.9 oz",
@@ -9492,6 +9739,69 @@
    "title": "rabbit's foot"
   },
   {
+   "name": "ranger's cloak",
+   "description": "Body armour for a Ranger, level 26. Carried by a rare foe.",
+   "attack": null,
+   "defense": null,
+   "armor": "12",
+   "weight_oz": "75 oz",
+   "used_by": "",
+   "dropped_by": [],
+   "sold_by": [],
+   "bought_by": [
+    {
+     "npc": "Trader Osric",
+     "pays": 50
+    },
+    {
+     "npc": "Housekeeper Mirelle",
+     "pays": 50
+    },
+    {
+     "npc": "Housekeeper Tansy",
+     "pays": 50
+    }
+   ],
+   "reward_from": [],
+   "page": "wiki/item-rangers-cloak.html",
+   "kind": "Item",
+   "title": "ranger's cloak"
+  },
+  {
+   "name": "ranger's hood",
+   "description": "Helmet for a Ranger, level 26. Dropped by Deadeye Sorrel and a rare foe.",
+   "attack": null,
+   "defense": null,
+   "armor": "6",
+   "weight_oz": "42 oz",
+   "used_by": "",
+   "dropped_by": [
+    {
+     "monster": "Deadeye Sorrel",
+     "chance_percent": 2.0
+    }
+   ],
+   "sold_by": [],
+   "bought_by": [
+    {
+     "npc": "Trader Osric",
+     "pays": 25
+    },
+    {
+     "npc": "Housekeeper Mirelle",
+     "pays": 25
+    },
+    {
+     "npc": "Housekeeper Tansy",
+     "pays": 25
+    }
+   ],
+   "reward_from": [],
+   "page": "wiki/item-rangers-hood.html",
+   "kind": "Item",
+   "title": "ranger's hood"
+  },
+  {
    "name": "red bed kit",
    "description": "Use it on your bed to change the bed to red",
    "attack": null,
@@ -9557,8 +9867,8 @@
   {
    "name": "relic sword",
    "description": "Sword (one-handed) for a Vanguard, level 54. Dropped by Greymane and Scarback. It adds 64% to your damage.",
-   "attack": "25",
-   "defense": "19",
+   "attack": "42",
+   "defense": "24",
    "armor": null,
    "weight_oz": "48 oz",
    "used_by": "Vanguard",
@@ -9825,7 +10135,7 @@
    "description": "Helmet for a Vanguard, level 50. Dropped by Herd Bulls (Hornpath Ridge, Bullrun Canyon) and Stonehide Bulls (Hornpath Ridge, Bullrun Canyon).",
    "attack": null,
    "defense": null,
-   "armor": "10",
+   "armor": "9",
    "weight_oz": "48 oz",
    "used_by": "",
    "dropped_by": [],
@@ -9852,7 +10162,7 @@
   {
    "name": "royal spear",
    "description": "Throwing weapon (one-handed) for a Ranger, level 26. Dropped by Deadeye Sorrel and a rare foe.",
-   "attack": "29",
+   "attack": "35",
    "defense": null,
    "armor": null,
    "weight_oz": "25 oz",
@@ -9874,7 +10184,7 @@
    "name": "sabre",
    "description": "Sword (one-handed) for a Vanguard, level 1. Sold by Weaponsmith Garrick.",
    "attack": "12",
-   "defense": "9",
+   "defense": "10",
    "armor": null,
    "weight_oz": "25 oz",
    "used_by": "Vanguard",
@@ -9981,7 +10291,7 @@
    "name": "scimitar",
    "description": "Sword (one-handed) for a Vanguard, level 17. Dropped by Field Shardlings (Shard Fields, The Old Quarry) and Thornsnaps (The Bramble Run, Thornsnap Hollow).",
    "attack": "19",
-   "defense": "14",
+   "defense": "13",
    "armor": null,
    "weight_oz": "29 oz",
    "used_by": "Vanguard",
@@ -10073,8 +10383,8 @@
   {
    "name": "serpent sword",
    "description": "Sword (one-handed) for a Vanguard, level 14. Dropped by Grey Alphas (Wolf Copse, The Bramble Run) and Reed Snappers (Reedmarsh).",
-   "attack": "12",
-   "defense": "13",
+   "attack": "18",
+   "defense": "15",
    "armor": null,
    "weight_oz": "41 oz",
    "used_by": "Vanguard",
@@ -10177,6 +10487,44 @@
    "title": "shovel"
   },
   {
+   "name": "silkweave skirt",
+   "description": "Legs for an Arcanist or Mystic, level 18. Dropped by Hedge Hexers (Smugglers' Ridge) and Road Bandits (The Bandit Road, Smugglers' Ridge).",
+   "attack": null,
+   "defense": null,
+   "armor": "1",
+   "weight_oz": "12 oz",
+   "used_by": "",
+   "dropped_by": [
+    {
+     "monster": "Hedge Hexer",
+     "chance_percent": 0.4
+    },
+    {
+     "monster": "Road Bandit",
+     "chance_percent": 0.4
+    }
+   ],
+   "sold_by": [],
+   "bought_by": [
+    {
+     "npc": "Trader Osric",
+     "pays": 26
+    },
+    {
+     "npc": "Housekeeper Mirelle",
+     "pays": 26
+    },
+    {
+     "npc": "Housekeeper Tansy",
+     "pays": 26
+    }
+   ],
+   "reward_from": [],
+   "page": "wiki/item-silkweave-skirt.html",
+   "kind": "Item",
+   "title": "silkweave skirt"
+  },
+  {
    "name": "silver amulet",
    "description": "Dropped by Hedge Hexers (Smugglers' Ridge).",
    "attack": null,
@@ -10222,8 +10570,8 @@
   {
    "name": "skull staff",
    "description": "Club (one-handed) for a Vanguard, level 38. Dropped by Blight Wasps (Blighthive Gully, Bullrun Canyon) and Horned Grazers (Grazing Downs, Hornpath Ridge). It adds 32% to your damage.",
-   "attack": "25",
-   "defense": "15",
+   "attack": "36",
+   "defense": "12",
    "armor": null,
    "weight_oz": "17 oz",
    "used_by": "Vanguard",
@@ -10789,8 +11137,8 @@
   {
    "name": "spike sword",
    "description": "Sword (one-handed) for a Vanguard, level 26. Carried by a rare foe. It adds 22% to your damage.",
-   "attack": "20",
-   "defense": "15",
+   "attack": "24",
+   "defense": "21",
    "armor": null,
    "weight_oz": "50 oz",
    "used_by": "Vanguard",
@@ -10818,8 +11166,8 @@
   {
    "name": "spiked squelcher",
    "description": "Club (one-handed) for a Vanguard, level 54. Dropped by Greymane and Old Bellwether. It adds 66% to your damage.",
-   "attack": "25",
-   "defense": "15",
+   "attack": "41",
+   "defense": "21",
    "armor": null,
    "weight_oz": "68 oz",
    "used_by": "Vanguard",
@@ -10937,10 +11285,48 @@
    "title": "square table kit"
   },
   {
+   "name": "starweave hat",
+   "description": "Helmet for an Arcanist or Mystic, level 26. Dropped by Prism Shardling and The Page-Thief.",
+   "attack": null,
+   "defense": null,
+   "armor": "3",
+   "weight_oz": "12.5 oz",
+   "used_by": "",
+   "dropped_by": [
+    {
+     "monster": "Prism Shardling",
+     "chance_percent": 2.0
+    },
+    {
+     "monster": "The Page-Thief",
+     "chance_percent": 2.0
+    }
+   ],
+   "sold_by": [],
+   "bought_by": [
+    {
+     "npc": "Trader Osric",
+     "pays": 25
+    },
+    {
+     "npc": "Housekeeper Mirelle",
+     "pays": 25
+    },
+    {
+     "npc": "Housekeeper Tansy",
+     "pays": 25
+    }
+   ],
+   "reward_from": [],
+   "page": "wiki/item-starweave-hat.html",
+   "kind": "Item",
+   "title": "starweave hat"
+  },
+  {
    "name": "steel axe",
    "description": "Axe (one-handed) for a Vanguard, level 20. Dropped by Road Bandits (The Bandit Road, Smugglers' Ridge) and Ruin Sentinels (The Old Quarry, The Fallen Bastion). It adds 20% to your damage.",
-   "attack": "20",
-   "defense": "9",
+   "attack": "21",
+   "defense": "10",
    "armor": null,
    "weight_oz": "41 oz",
    "used_by": "Vanguard",
@@ -11285,7 +11671,7 @@
   {
    "name": "studded club",
    "description": "Club (one-handed) for a Vanguard, level 4. Sold by Weaponsmith Garrick. It adds 2% to your damage.",
-   "attack": "13",
+   "attack": "9",
    "defense": "8",
    "armor": null,
    "weight_oz": "35 oz",
@@ -11427,8 +11813,8 @@
   {
    "name": "sword",
    "description": "Sword (one-handed) for a Vanguard, level 4. Sold by Weaponsmith Garrick.",
-   "attack": "13",
-   "defense": "10",
+   "attack": "14",
+   "defense": "12",
    "armor": null,
    "weight_oz": "35 oz",
    "used_by": "Vanguard",
@@ -11558,8 +11944,8 @@
   {
    "name": "taurus mace",
    "description": "Club (two-handed) for a Vanguard, level 22. Dropped by Bandit Captains (The Bandit Road, Smugglers' Ridge) and Ruin Sentinels (The Old Quarry, The Fallen Bastion). It adds 20% to your damage.",
-   "attack": "25",
-   "defense": "12",
+   "attack": "30",
+   "defense": "18",
    "armor": null,
    "weight_oz": "51 oz",
    "used_by": "Vanguard",
@@ -11672,7 +12058,7 @@
   {
    "name": "throwing knife",
    "description": "Throwing weapon (one-handed) for a Ranger, level 8. Dropped by Bristle Boars (Boar Meadow, Burrow Hills) and Burrow Moles (Burrow Hills).",
-   "attack": "26",
+   "attack": "25",
    "defense": null,
    "armor": null,
    "weight_oz": "5 oz",
@@ -11697,7 +12083,7 @@
   {
    "name": "throwing star",
    "description": "Throwing weapon (one-handed) for a Ranger, level 20. Dropped by Bandit Crossbowmen (Smugglers' Ridge), Field Shardlings (Shard Fields, The Old Quarry), Road Bandits (The Bandit Road, Smugglers' Ridge) and others.",
-   "attack": "28",
+   "attack": "30",
    "defense": null,
    "armor": null,
    "weight_oz": "2 oz",
@@ -11799,7 +12185,7 @@
    "name": "tortoise shield",
    "description": "Shield for a Vanguard, level 28. Dropped by Mossback Snapper.",
    "attack": null,
-   "defense": "28",
+   "defense": "26",
    "armor": null,
    "weight_oz": "52 oz",
    "used_by": "Vanguard (shields), anyone",
@@ -11933,8 +12319,8 @@
   {
    "name": "two handed sword",
    "description": "Sword (two-handed) for a Vanguard, level 22. Dropped by Bandit Captains (The Bandit Road, Smugglers' Ridge) and Ruin Sentinels (The Old Quarry, The Fallen Bastion). It adds 18% to your damage.",
-   "attack": "25",
-   "defense": "15",
+   "attack": "30",
+   "defense": "25",
    "armor": null,
    "weight_oz": "70 oz",
    "used_by": "Vanguard",
@@ -12425,8 +12811,8 @@
   {
    "name": "war hammer",
    "description": "Club (two-handed) for a Vanguard, level 36. Dropped by Dust Striders (Strider Flats, Dustwind Steppe) and Ridge Cats (Ridgecat Crags, Hornpath Ridge). It adds 30% to your damage.",
-   "attack": "31",
-   "defense": "15",
+   "attack": "45",
+   "defense": "10",
    "armor": null,
    "weight_oz": "85 oz",
    "used_by": "Vanguard",
@@ -12796,7 +13182,7 @@
   {
    "name": "wyvern fang",
    "description": "Sword (one-handed) for a Vanguard, level 38. Dropped by Dust Striders (Strider Flats, Dustwind Steppe) and Horned Grazers (Grazing Downs, Hornpath Ridge). It adds 30% to your damage.",
-   "attack": "25",
+   "attack": "32",
    "defense": "19",
    "armor": null,
    "weight_oz": "20 oz",
@@ -13853,6 +14239,22 @@
      "pays": 46
     },
     {
+     "item": "ashwood longbow",
+     "pays": 61
+    },
+    {
+     "item": "hawkline recurve",
+     "pays": 76
+    },
+    {
+     "item": "ironbrace crossbow",
+     "pays": 61
+    },
+    {
+     "item": "galewind arbalest",
+     "pays": 76
+    },
+    {
      "item": "wand of dragonbreath",
      "pays": 37
     },
@@ -13965,8 +14367,16 @@
      "pays": 12
     },
     {
+     "item": "ranger's hood",
+     "pays": 25
+    },
+    {
      "item": "magician hat",
      "pays": 12
+    },
+    {
+     "item": "starweave hat",
+     "pays": 25
     },
     {
      "item": "dark armor",
@@ -13977,12 +14387,24 @@
      "pays": 33
     },
     {
+     "item": "ranger's cloak",
+     "pays": 50
+    },
+    {
      "item": "magician's robe",
      "pays": 30
     },
     {
      "item": "spirit cloak",
      "pays": 47
+    },
+    {
+     "item": "silkweave skirt",
+     "pays": 26
+    },
+    {
+     "item": "ember-bound grimoire",
+     "pays": 50
     },
     {
      "item": "hat of the mad",
@@ -14523,6 +14945,22 @@
      "pays": 46
     },
     {
+     "item": "ashwood longbow",
+     "pays": 61
+    },
+    {
+     "item": "hawkline recurve",
+     "pays": 76
+    },
+    {
+     "item": "ironbrace crossbow",
+     "pays": 61
+    },
+    {
+     "item": "galewind arbalest",
+     "pays": 76
+    },
+    {
      "item": "wand of dragonbreath",
      "pays": 37
     },
@@ -14635,8 +15073,16 @@
      "pays": 12
     },
     {
+     "item": "ranger's hood",
+     "pays": 25
+    },
+    {
      "item": "magician hat",
      "pays": 12
+    },
+    {
+     "item": "starweave hat",
+     "pays": 25
     },
     {
      "item": "dark armor",
@@ -14647,12 +15093,24 @@
      "pays": 33
     },
     {
+     "item": "ranger's cloak",
+     "pays": 50
+    },
+    {
      "item": "magician's robe",
      "pays": 30
     },
     {
      "item": "spirit cloak",
      "pays": 47
+    },
+    {
+     "item": "silkweave skirt",
+     "pays": 26
+    },
+    {
+     "item": "ember-bound grimoire",
+     "pays": 50
     },
     {
      "item": "hat of the mad",
@@ -16249,6 +16707,22 @@
      "pays": 46
     },
     {
+     "item": "ashwood longbow",
+     "pays": 61
+    },
+    {
+     "item": "hawkline recurve",
+     "pays": 76
+    },
+    {
+     "item": "ironbrace crossbow",
+     "pays": 61
+    },
+    {
+     "item": "galewind arbalest",
+     "pays": 76
+    },
+    {
      "item": "wand of dragonbreath",
      "pays": 37
     },
@@ -16361,8 +16835,16 @@
      "pays": 12
     },
     {
+     "item": "ranger's hood",
+     "pays": 25
+    },
+    {
      "item": "magician hat",
      "pays": 12
+    },
+    {
+     "item": "starweave hat",
+     "pays": 25
     },
     {
      "item": "dark armor",
@@ -16373,12 +16855,24 @@
      "pays": 33
     },
     {
+     "item": "ranger's cloak",
+     "pays": 50
+    },
+    {
      "item": "magician's robe",
      "pays": 30
     },
     {
      "item": "spirit cloak",
      "pays": 47
+    },
+    {
+     "item": "silkweave skirt",
+     "pays": 26
+    },
+    {
+     "item": "ember-bound grimoire",
+     "pays": 50
     },
     {
      "item": "hat of the mad",
@@ -20960,7 +21454,7 @@
       "level": 20,
       "name": "ashwood longbow",
       "rung": "uncommon",
-      "where": "coming soon"
+      "where": "Dropped by Bandit Crossbowmen (Smugglers' Ridge) and Ruin Archers (The Old Quarry, The Fallen Bastion)"
      },
      {
       "level": 20,
@@ -20972,7 +21466,7 @@
       "level": 28,
       "name": "hawkline recurve",
       "rung": "rare",
-      "where": "coming soon"
+      "where": "Dropped by Deadeye Sorrel"
      }
     ],
     "Crossbows": [
@@ -20992,13 +21486,13 @@
       "level": 20,
       "name": "ironbrace crossbow",
       "rung": "uncommon",
-      "where": "coming soon"
+      "where": "Dropped by Bandit Crossbowmen (Smugglers' Ridge) and Ruin Archers (The Old Quarry, The Fallen Bastion)"
      },
      {
       "level": 28,
       "name": "galewind arbalest",
       "rung": "rare",
-      "where": "coming soon"
+      "where": "Dropped by Deadeye Sorrel and a rare foe"
      }
     ],
     "Thrown weapons": [
@@ -21090,7 +21584,7 @@
       "level": 26,
       "name": "ranger's hood",
       "rung": "rare",
-      "where": "coming soon"
+      "where": "Dropped by Deadeye Sorrel and a rare foe"
      }
     ],
     "Body": [
@@ -21110,7 +21604,7 @@
       "level": 26,
       "name": "ranger's cloak",
       "rung": "rare",
-      "where": "coming soon"
+      "where": "Carried by a rare foe"
      }
     ],
     "Legs": [
@@ -21228,7 +21722,7 @@
       "level": 26,
       "name": "starweave hat",
       "rung": "rare",
-      "where": "coming soon"
+      "where": "Dropped by Prism Shardling and The Page-Thief"
      }
     ],
     "Body": [
@@ -21274,7 +21768,7 @@
       "level": 18,
       "name": "silkweave skirt",
       "rung": "uncommon",
-      "where": "coming soon"
+      "where": "Dropped by Hedge Hexers (Smugglers' Ridge) and Road Bandits (The Bandit Road, Smugglers' Ridge)"
      }
     ],
     "Feet": [
@@ -21302,7 +21796,7 @@
       "level": 26,
       "name": "ember-bound grimoire",
       "rung": "rare",
-      "where": "coming soon"
+      "where": "Dropped by Glasswing and The Page-Thief"
      }
     ]
    },
@@ -21380,7 +21874,7 @@
       "level": 26,
       "name": "starweave hat",
       "rung": "rare",
-      "where": "coming soon"
+      "where": "Dropped by Prism Shardling and The Page-Thief"
      }
     ],
     "Body": [
@@ -21426,7 +21920,7 @@
       "level": 18,
       "name": "silkweave skirt",
       "rung": "uncommon",
-      "where": "coming soon"
+      "where": "Dropped by Hedge Hexers (Smugglers' Ridge) and Road Bandits (The Bandit Road, Smugglers' Ridge)"
      }
     ],
     "Feet": [
@@ -21454,7 +21948,7 @@
       "level": 26,
       "name": "ember-bound grimoire",
       "rung": "rare",
-      "where": "coming soon"
+      "where": "Dropped by Glasswing and The Page-Thief"
      }
     ]
    },

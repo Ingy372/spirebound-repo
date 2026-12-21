@@ -33,7 +33,7 @@ for iid, a in pairs(SpireGearData.armoury or {}) do
 	defs[id] = { id = id, kind = a.kind, ordinary = true, name = a.name, floor = a.floor, vocation = a.vocation or 0,
 		classes = a.classes, family = a.family, source = a.source, rung = a.rung, level = a.level, base = iid,
 		awakenedName = "awakened " .. a.name, attack = a.attack, defense = a.defense, tierAttack = a.tierAttack,
-		scale = a.scale, pbase = a.pbase, hands = a.hands, weight = a.weight, stat = a.stat, bonus = 0, look = a.look }
+		scale = a.scale, pbase = a.pbase, hands = a.hands, weight = a.weight, stat = a.stat, bonus = 0, look = a.look, ours = a.ours }
 	byItem[iid] = defs[id]
 end
 SpireGear.byItem = byItem
@@ -392,11 +392,32 @@ function SpireGear.needFor(d, tier)
 	return math.max(d and d.level or 0, SpireGear.levelFor(d and d.floor or 1, tier))
 end
 
--- Pure-ish: may this player wield this item? true, or false + the level needed. Items that aren't tiered gear: true.
-function SpireGear.canWield(item, level)
+-- Pure: may this class wear this piece? Only our own nine pieces (AR5, "ours") are kept to their classes; Tibia's
+-- own pieces stay open to every class, as in Tibia. voc nil: not asked.
+function SpireGear.classAllows(d, voc)
+	if not d or not d.ours or not voc then
+		return true
+	end
+	if d.kind == "weapon" then
+		return d.vocation == voc
+	end
+	for _, c in ipairs(d.classes or {}) do
+		if c == voc then
+			return true
+		end
+	end
+	return false
+end
+
+-- Pure-ish: may this player wield this item? true, or false + the level needed (false, 0: not for your class; AR5).
+-- Items that aren't tiered gear: true.
+function SpireGear.canWield(item, level, voc)
 	local s = SpireGear.state(item)
 	if not s or s.shop then
 		return true
+	end
+	if not SpireGear.classAllows(SpireGear.defOf(item), voc) then
+		return false, 0
 	end
 	if s.rested then
 		return false, math.huge -- WA6: laid to rest, a house trophy now

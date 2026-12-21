@@ -662,7 +662,8 @@ REVIEW_CASES = [
          check=(lambda want: lambda lines: (lambda r: (r["kinds"] >= 4 and all(w in r["nexts"] for w in want),
                                                         "%s kinds; %s" % (r["kinds"], r["nexts"].replace("_", " ")[:400])))(_rv(lines, "arladder")[0]))(want))
     for who, voc, want in [("Vanguard", 4, ("NEXT:_spike_sword_at_level_26", "two_handed_sword_at_level_22._Dropped_by_Bandit_Captains")),
-                           ("Ranger", 3, ("NEXT:_royal_spear_at_level_26._Dropped_by", "NEXT:_elven_legs")),
+                           ("Ranger", 3, ("NEXT:_royal_spear_at_level_26._Dropped_by", "NEXT:_elven_legs",
+                                                       "NEXT:_hawkline_recurve_at_level_28._Dropped_by_Deadeye_Sorrel")),   # AR5
                            ("Arcanist", 1, ("NEXT:_wand_of_draconia_at_level_24._Dropped_by_Bandit_Captains", "NEXT:_spirit_cloak")),
                            ("Mystic", 2, ("NEXT:_northwind_rod_at_level_24._Dropped_by", "NEXT:_spirit_cloak"))]
 ] + [

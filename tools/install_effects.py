@@ -108,6 +108,15 @@ def houseset_manifest() -> dict:
     return m
 
 
+ARMOURY = ROOT / "art" / "items" / "game"
+
+
+def armoury_manifest() -> dict:
+    """AR5: our own Armoury pieces (tools/make_item_icons.py --game): spare Tibia items drawn with Jay's approved icons."""
+    f = ARMOURY / "items.json"
+    return json.loads(f.read_text()) if f.exists() else {}
+
+
 def creature_manifest() -> list:
     f = CREATURES / "creatures.json"
     return json.loads(f.read_text())["creatures"] if f.exists() else []
@@ -271,6 +280,30 @@ def reskin_object_anim(msg: bytes, first: int, frames: int, ms: int) -> bytes:
     return rebuild(msg, lambda num, wt, v: rebuild(v, group_fn) if num == 2 else None)
 
 
+def rename_object(msg: bytes, name: str, level: int | None) -> bytes:
+    """AR5: an item (object) Appearance under our own name: its name (field 4) becomes `name` (the client's market
+    window and item lists read it), Tibia's description (5) and its NPC sale list (flags 40) go, and the market's
+    minimum level (flags 63) becomes ours."""
+    def flags_fn(b: bytes) -> bytes:
+        out = bytearray()
+        for num, wt, v, raw in top_fields(b):
+            if num == 40:
+                continue
+            out += field(63, level) if (num == 63 and level) else raw
+        return bytes(out)
+    out = bytearray()
+    for num, wt, v, raw in top_fields(msg):
+        if num == 5:
+            continue
+        if num == 4:
+            out += field(4, name.encode("utf-8"))
+        elif num == 3:
+            out += field(3, flags_fn(v))
+        else:
+            out += raw
+    return bytes(out)
+
+
 def manifest() -> dict:
     return json.loads((GAME / "effects.json").read_text())
 
@@ -349,6 +382,18 @@ def install_client(client: Path) -> None:
         elif piece.get("item"):
             item_sprite[int(piece["item"])] = sid + piece["sprite"]
     sid += 36 * len(hs.get("sheets", []))
+    am = armoury_manifest()               # AR5: our own Armoury pieces, spare Tibia items drawn with our icons
+    for i, sh in enumerate(am.get("sheets", [])):
+        name = f"{SHEET_PREFIX}armoury-{i}.bmp.lzma"
+        (things / name).write_bytes((ARMOURY / sh["file"]).read_bytes())
+        catalog.append({"type": "sprite", "file": name, "spritetype": 3, "firstspriteid": sid + 36 * i,
+                        "lastspriteid": sid + 36 * i + sh["count"] - 1, "area": 0})
+    item_label = {}
+    for piece in am.get("pieces", []):
+        item_sprite[int(piece["item"])] = sid + piece["sprite"]
+        if piece.get("label"):
+            item_label[int(piece["item"])] = (piece["label"], piece.get("level"))
+    sid += 36 * len(am.get("sheets", []))
     for old in things.glob(SHEET_PREFIX + "*"):
         if not any(c.get("file") == old.name for c in catalog):
             old.unlink()
@@ -363,6 +408,8 @@ def install_client(client: Path) -> None:
             look = next((x for n, w, x, _ in top_fields(v) if n == 1), None) if num in (1, 2) else None
             if num == 1 and look in item_anim:
                 out += field(1, reskin_object_anim(v, *item_anim[look]))
+            elif num == 1 and look in item_label:     # AR5: our own Armoury piece, drawn and named as ours
+                out += field(1, rename_object(reskin_object(v, item_sprite[look]), *item_label[look]))
             elif num == 1:
                 out += field(1, reskin_object(v, item_sprite[look])) if look in item_sprite else raw
             elif look in creature_first and sprite_counts(v) == [4, 32]:

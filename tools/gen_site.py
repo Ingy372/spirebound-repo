@@ -446,7 +446,7 @@ def vocations() -> str:
         rows = []
         for r in sorted((r for r in ladder if vid in r["classes"] and r["floor"] == 1 and r["kind"] not in ("helmet", "body", "legs", "boots", "shield", "spellbook") and not r["usedUp"]),
                         key=lambda r: (r["level"], r["name"])):
-            src = ("coming soon" if not r["item"] else "your class's own" if r["own"] else
+            src = ("your class's own" if r["own"] else
                    "shop" if r["where"].startswith("Sold") else "monster drop")
             two = "two-handed " if r["hands"] == 2 and r["kind"] in ("sword", "axe", "club") else ""
             rows.append(f'<span class="chip"><i>{r["level"]}</i>{e(r["name"])} <small>({two}{e(r["kind"])}, {src})</small></span>')

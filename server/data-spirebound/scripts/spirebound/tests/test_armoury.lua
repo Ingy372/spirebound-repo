@@ -121,14 +121,17 @@ SpireTest.add("armoury: a wand's own shots are scaled to the starter wand, its s
 	decay:remove()
 end)
 
-SpireTest.add("armoury: used-up pieces and our own unfinished ones are on the ladder, not tiered", function()
+SpireTest.add("armoury: used-up pieces are on the ladder, not tiered; our own nine are real items (AR5)", function()
 	local seen = {}
 	for _, l in ipairs(SpireGearData.ladder) do
 		seen[l.name] = l
 	end
 	SpireTest.eq(seen["royal spear"] and seen["royal spear"].usedUp, true, "a royal spear is used up")
 	SpireTest.eq(SpireGearData.armoury[7378], nil, "so it takes no tiers")
-	SpireTest.eq(seen["ashwood longbow"] and seen["ashwood longbow"].item, nil, "our own bow waits for its picture (AR5)")
+	SpireTest.eq(seen["ashwood longbow"] and seen["ashwood longbow"].item, 8029, "our own bow is a real item (AR5)")
+	for _, l in ipairs(SpireGearData.ladder) do
+		SpireTest.eq(l.item ~= nil, true, l.name .. " has an item")
+	end
 end)
 
 -- AR2: the ladders in the world
@@ -185,4 +188,64 @@ SpireTest.add("armoury: Floor 2's ladders are in the game, found on its monsters
 	SpireTest.eq(drops("Hill Cutthroat", 8027), true, "a Hill Cutthroat carries the composite hornbow")
 	SpireTest.eq(SpireGearData.ladderHard["Greymane"], true, "Greymane's drops can be Fine")
 	SpireTest.eq(SpireGearData.armoury[7383].look:find("Dropped by", 1, true) ~= nil, true, "its look says where it drops")
+end)
+
+-- AR5: our own nine pieces, installed as real items
+SpireTest.add("armoury: our own nine pieces are real items with our names, their class only, and take tiers and quality", function()
+	local own = { [8029] = "ashwood longbow", [8028] = "hawkline recurve", [14247] = "ironbrace crossbow", [5803] = "galewind arbalest",
+		[3405] = "ranger's hood", [17829] = "ranger's cloak", [6096] = "starweave hat", [5918] = "silkweave skirt",
+		[21400] = "ember-bound grimoire" }
+	for id, name in pairs(own) do
+		SpireTest.eq(ItemType(id):getName(), name, "item " .. id .. " is named on the server")
+		local d = SpireGearData.armoury[id]
+		SpireTest.eq(d and d.ours, true, name .. " is one of our own")
+	end
+	SpireTest.eq(ItemType(8029):getWeaponType(), WEAPON_DISTANCE, "the ashwood longbow shoots")
+	if ItemType(8029).getAmmoType then
+		SpireTest.eq(ItemType(8029):getAmmoType(), ItemType(7438):getAmmoType(), "arrows, like the elvish bow")
+		SpireTest.eq(ItemType(14247):getAmmoType(), ItemType(3349):getAmmoType(), "the ironbrace crossbow shoots bolts like a crossbow")
+	end
+	SpireTest.eq(ItemType(21400):getWeaponType(), ItemType(3059):getWeaponType(), "the grimoire is held like the spellbook")
+	SpireTest.eq(ItemType(21400):getDefense(), 16, "with its defence")
+	SpireTest.eq(ItemType(17829):getArmor(), 10, "the ranger's cloak's armour")
+	-- their class only, at their level (the server's own check, lib/spirebound/gear.lua)
+	local hood = Game.createItem(3405, 1, spot())
+	SpireTest.eq(SpireGear.canWield(hood, 30, 3), true, "a level 30 Ranger may wear the ranger's hood")
+	SpireTest.eq(select(2, SpireGear.canWield(hood, 25, 3)), 26, "a level 25 Ranger may not: level 26")
+	SpireTest.eq(select(2, SpireGear.canWield(hood, 30, 4)), 0, "a Vanguard may not: another class's")
+	local book = Game.createItem(21400, 1, spot())
+	SpireTest.eq(SpireGear.canWield(book, 26, 2), true, "a Mystic may hold the ember-bound grimoire")
+	SpireTest.eq(select(2, SpireGear.canWield(book, 30, 3)), 0, "a Ranger may not")
+	local bow = Game.createItem(8029, 1, spot())
+	SpireTest.eq(select(2, SpireGear.canWield(bow, 30, 1)), 0, "an Arcanist may not wield the ashwood longbow")
+	local old = Game.createItem(3367, 1, spot())
+	SpireTest.eq(SpireGear.canWield(old, 30, 1), true, "Tibia's own viking helmet stays open to every class")
+	-- tiers and quality on all nine
+	for id, name in pairs(own) do
+		local it = Game.createItem(id, 1, spot())
+		SpireGear.setState(it, { tier = 2, quality = "fine" })
+		local s = SpireGear.state(it)
+		SpireTest.eq(s and s.tier, 2, name .. " takes a tier")
+		SpireTest.eq(it:getName(), "Fine " .. name, name .. " takes a quality")
+		if SpireGearData.armoury[id].kind == "weapon" then
+			SpireTest.eq(SpireGear.power(s) > 1 + SpireGearData.armoury[id].pbase, true, name .. "'s tier adds power")
+		end
+		it:remove()
+	end
+	-- where they drop
+	local function drops(monster, id)
+		for _, l in ipairs(MonsterType(monster):getLoot() or {}) do
+			if l.itemId == id then
+				return true
+			end
+		end
+		return false
+	end
+	SpireTest.eq(drops("Ruin Archer", 8029), true, "Ruin Archers carry the ashwood longbow")
+	SpireTest.eq(drops("Deadeye Sorrel", 8028), true, "Deadeye Sorrel the hawkline recurve")
+	SpireTest.eq(drops("Glasswing", 21400), true, "Glasswing the ember-bound grimoire")
+	hood:remove()
+	book:remove()
+	bow:remove()
+	old:remove()
 end)

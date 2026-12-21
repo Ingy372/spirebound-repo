@@ -1,4 +1,18 @@
 {
+ "14247": {
+  "description": "Crossbow for a Ranger, level 20. Dropped by Bandit Crossbowmen (Smugglers' Ridge) and Ruin Archers (The Old Quarry, The Fallen Bastion). It adds 17% to your damage.",
+  "level": 20
+ },
+ "17829": {
+  "armor": 10,
+  "description": "Body armour for a Ranger, level 26. Dropped by Bandit Lieutenant and Ironpurse.",
+  "level": 26
+ },
+ "21400": {
+  "defense": 16,
+  "description": "Spellbook for an Arcanist or Mystic, level 26. Dropped by Glasswing and The Page-Thief.",
+  "level": 26
+ },
  "3059": {
   "description": "Spellbook for an Arcanist or Mystic, level 1. Sold by Runewright Mael.",
   "level": 1
@@ -440,6 +454,11 @@
   "description": "Legs for a Ranger, level 26. Dropped by Blackthorn and a hidden beast.",
   "level": 26
  },
+ "3405": {
+  "armor": 5,
+  "description": "Helmet for a Ranger, level 26. Dropped by Bandit Lieutenant and Deadeye Sorrel.",
+  "level": 26
+ },
  "3410": {
   "description": "Shield for a Vanguard, level 12. Dropped by Ruin Sentinels (The Old Quarry, The Fallen Bastion) and Burrow Moles (Burrow Hills).",
   "level": 12
@@ -547,6 +566,20 @@
   "armor": 2,
   "description": "Helmet for an Arcanist or Mystic, level 14. Dropped by Hedge Hexers (Smugglers' Ridge), Grey Alphas (Wolf Copse, The Bramble Run) and Thornsnaps (The Bramble Run, Thornsnap Hollow).",
   "level": 14
+ },
+ "5803": {
+  "description": "Crossbow for a Ranger, level 28. Dropped by Deadeye Sorrel and The Paymaster. It adds 23% to your damage.",
+  "level": 28
+ },
+ "5918": {
+  "armor": 3,
+  "description": "Legs for an Arcanist or Mystic, level 18. Dropped by Hedge Hexers (Smugglers' Ridge) and Road Bandits (The Bandit Road, Smugglers' Ridge).",
+  "level": 18
+ },
+ "6096": {
+  "armor": 3,
+  "description": "Helmet for an Arcanist or Mystic, level 26. Dropped by Prism Shardling and The Page-Thief.",
+  "level": 26
  },
  "6131": {
   "defense": 28,
@@ -678,6 +711,14 @@
  "8027": {
   "description": "Bow for a Ranger, level 50. Dropped by Hill Cutthroats (Dustwind Steppe, Cutthroat Mesa) and Hornguard Slinger. It adds 62% to your damage.",
   "level": 50
+ },
+ "8028": {
+  "description": "Bow for a Ranger, level 28. Dropped by Deadeye Sorrel. It adds 23% to your damage.",
+  "level": 28
+ },
+ "8029": {
+  "description": "Bow for a Ranger, level 20. Dropped by Bandit Crossbowmen (Smugglers' Ridge) and Ruin Archers (The Old Quarry, The Fallen Bastion). It adds 17% to your damage.",
+  "level": 20
  },
  "8042": {
   "description": "Body armour for an Arcanist or Mystic, level 24. Dropped by Glasswing, Prism Shardling and The Page-Thief.",

@@ -130,11 +130,11 @@
    "evidence": "hunting .+ \\(levels"
   },
   "gear.lua": {
-   "test": "gets the level 10 weapon and tiers it (the weapon in its hand, a found one too); compares every piece it carries by its look (attack, the damage it adds, whom it is for) and changes to a better found weapon or armour; sells the rest to the shops and Trader Osric (AR4)",
+   "test": "gets the level 10 weapon and tiers it (the weapon in its hand, a found one too); compares every piece it carries by its look (attack, the damage it adds, whom it is for) and changes to a better found weapon or armour, our own nine pieces too (bows, crossbows, hood, cloak, hat, skirt, grimoire: AR5), never another class's; sells the rest to the shops and Trader Osric (AR4)",
    "evidence": "MILESTONE level 10 weapon|equip: put on|LADDER changed weapon|tier \\d"
   },
   "gear_data.lua": {
-   "test": "tier costs read from the Next upgrade line; the ladder's look texts (whom a piece is for, its level, the damage it adds) are what the client compares by (night.py selftest: ladder selftest)",
+   "test": "tier costs read from the Next upgrade line; the ladder's look texts (whom a piece is for, its level, the damage it adds, the kind that names its slot) are what the client compares by, and every rung is a real item (night.py selftest: ladder selftest, AR5)",
    "evidence": "Weaponsmith Garrick: tier|tier \\d"
   },
   "give.lua": {
@@ -374,6 +374,10 @@
   },
   "staff.lua": {
    "not_tested": "Spire Shop house staff: the shop is off until launch; real characters in tools/loadtest.py review --only SH3; the testers' shop route is SH8"
+  },
+  "gear_level.lua": {
+   "test": "never wears a piece above its level or one of our own made for another class (hands.lua canWear reads the look; the server refuses it too: AR5)",
+   "evidence": "equip: put on|LADDER changed weapon"
   }
  },
  "npcs": {

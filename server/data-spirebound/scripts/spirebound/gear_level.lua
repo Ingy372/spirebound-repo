@@ -10,6 +10,9 @@ function SpireGear.isWornSlot(pos)
 end
 
 local function tooLowText(need)
+	if need == 0 then -- AR5: one of our own pieces, made for another class
+		return "This is made for another class."
+	end
 	if need == math.huge then -- WA6: an ascended weapon laid to rest
 		return "This weapon was laid to rest. It is a trophy for your house now."
 	end
@@ -20,6 +23,7 @@ local function unwear(player, item, need)
 	local bp = player:getSlotItem(CONST_SLOT_BACKPACK)
 	if bp and item:moveTo(bp) then
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, need == math.huge and (item:getName() .. " was laid to rest; it went back into your backpack.")
+			or need == 0 and (item:getName() .. " is made for another class; it went back into your backpack.")
 			or string.format("%s needs level %d to wear; it went back into your backpack.", item:getName(), need))
 		return true
 	end
@@ -29,7 +33,7 @@ end
 local move = EventCallback("SpireGearLevelMove")
 function move.playerOnMoveItem(player, item, count, fromPosition, toPosition, fromCylinder, toCylinder)
 	if SpireGear.isWornSlot(toPosition) then
-		local ok, need = SpireGear.canWield(item, player:getLevel())
+		local ok, need = SpireGear.canWield(item, player:getLevel(), player:getVocation():getBaseId())
 		if not ok then
 			player:sendCancelMessage(tooLowText(need))
 			return false
@@ -42,7 +46,7 @@ move:register()
 local moved = EventCallback("SpireGearLevelMoved")
 function moved.playerOnItemMoved(player, item, count, fromPosition, toPosition, fromCylinder, toCylinder)
 	if SpireGear.isWornSlot(toPosition) then
-		local ok, need = SpireGear.canWield(item, player:getLevel())
+		local ok, need = SpireGear.canWield(item, player:getLevel(), player:getVocation():getBaseId())
 		if not ok then
 			unwear(player, item, need)
 		elseif toPosition.y == CONST_SLOT_LEFT or toPosition.y == CONST_SLOT_RIGHT then
@@ -58,7 +62,7 @@ function SpireGear.checkWorn(player)
 	for slot = CONST_SLOT_FIRST, CONST_SLOT_LAST do
 		local item = slot ~= CONST_SLOT_BACKPACK and player:getSlotItem(slot)
 		if item then
-			local ok, need = SpireGear.canWield(item, player:getLevel())
+			local ok, need = SpireGear.canWield(item, player:getLevel(), player:getVocation():getBaseId())
 			if not ok and unwear(player, item, need) then
 				n = n + 1
 			end

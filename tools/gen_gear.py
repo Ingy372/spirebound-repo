@@ -235,7 +235,7 @@ RETUNE_FEE = 1500              # WA5: move tiers from one of your Floor n weapon
 # 2026-12-11: "lets go with B. 1. yes. they can be stronger 2. yes"). Every weapon and armour piece a player can wear
 # has a kind, a level to wield and a source, and takes quality and tiers (weapons familiarity too). The class weapons
 # above (WEAPONS: quest and rare named) keep their entries; this table adds Tibia's own items (Tibia's names, Q85) and
-# the pieces of our own that AR5 will draw (item None until then: listed, not in the game).
+# the nine pieces of our own (AR5: drawn by us, approved by Jay 2026-12-21, OWN_PIECES below).
 # (item id, name, class, kind, hands, level to wield, rung, source)
 #   rung: starter (shop, levels 1-8), common (hunting grounds 8-18), uncommon (harder grounds 18-26),
 #         rare (elites, bosses, secrets 26-30)            source: shop, ground, elite, boss, secret
@@ -274,14 +274,14 @@ ARMOURY_WEAPONS = [
     (3311, "clerical mace", VANGUARD, "club", 1, 28, "rare", "boss"),
     (3305, "battle hammer", VANGUARD, "club", 2, 17, "common", "ground"),
     (7425, "taurus mace", VANGUARD, "club", 2, 22, "uncommon", "ground"),
-    # Ranger bows and crossbows (two-handed, as in Tibia); two of each of our own for the upper rungs (AR5 draws them)
+    # Ranger bows and crossbows (two-handed, as in Tibia); two of each of our own for the upper rungs (AR5)
     (3350, "bow", RANGER, "bow", 2, 1, "starter", "shop"),
     (7438, "elvish bow", RANGER, "bow", 2, 13, "common", "ground"),
-    (None, "ashwood longbow", RANGER, "bow", 2, 20, "uncommon", "ground"),
-    (None, "hawkline recurve", RANGER, "bow", 2, 28, "rare", "elite"),
+    (8029, "ashwood longbow", RANGER, "bow", 2, 20, "uncommon", "ground"),
+    (8028, "hawkline recurve", RANGER, "bow", 2, 28, "rare", "elite"),
     (3349, "crossbow", RANGER, "crossbow", 2, 1, "starter", "shop"),
-    (None, "ironbrace crossbow", RANGER, "crossbow", 2, 20, "uncommon", "ground"),
-    (None, "galewind arbalest", RANGER, "crossbow", 2, 28, "rare", "elite"),
+    (14247, "ironbrace crossbow", RANGER, "crossbow", 2, 20, "uncommon", "ground"),
+    (5803, "galewind arbalest", RANGER, "crossbow", 2, 28, "rare", "elite"),
     # Ranger thrown weapons (used up: no tiers). The hunting spear is the Trailwarden Spear's own picture, so it is not
     # on the ordinary ladder (QA17).
     (3277, "spear", RANGER, "thrown", 1, 1, "starter", "shop"),
@@ -396,10 +396,10 @@ ARMOURY_ARMOUR = [
     (3369, "warrior helmet", "helmet", "plate", 28, "rare", "elite"),
     (3376, "studded helmet", "helmet", "scale", 6, "starter", "shop"),
     (3367, "viking helmet", "helmet", "scale", 14, "common", "ground"),
-    (None, "ranger's hood", "helmet", "scale", 26, "rare", "elite"),
+    (3405, "ranger's hood", "helmet", "scale", 26, "rare", "elite", 5),
     (3573, "magician hat", "helmet", "cloth", 8, "common", "ground"),
     (3574, "mystic turban", "helmet", "cloth", 14, "common", "ground", 2),
-    (None, "starweave hat", "helmet", "cloth", 26, "rare", "elite"),
+    (6096, "starweave hat", "helmet", "cloth", 26, "rare", "elite", 3),
     # body
     (3358, "chain armor", "body", "plate", 4, "starter", "shop"),
     (3359, "brass armor", "body", "plate", 8, "starter", "shop"),
@@ -408,7 +408,7 @@ ARMOURY_ARMOUR = [
     (3380, "noble armor", "body", "plate", 28, "rare", "elite", 12),
     (3378, "studded armor", "body", "scale", 6, "starter", "shop"),
     (3377, "scale armor", "body", "scale", 14, "common", "ground"),
-    (None, "ranger's cloak", "body", "scale", 26, "rare", "elite"),
+    (17829, "ranger's cloak", "body", "scale", 26, "rare", "elite", 10),
     (3361, "leather armor", "body", "cloth", 1, "starter", "shop"),
     (3565, "cape", "body", "cloth", 6, "starter", "shop", 5),
     (7991, "magician's robe", "body", "cloth", 12, "common", "ground"),
@@ -420,7 +420,7 @@ ARMOURY_ARMOUR = [
     (3557, "plate legs", "legs", "plate", 18, "uncommon", "ground"),
     (3362, "studded legs", "legs", "scale", 6, "starter", "shop"),
     (3401, "elven legs", "legs", "scale", 26, "rare", "elite", 8),
-    (None, "silkweave skirt", "legs", "cloth", 18, "uncommon", "ground"),
+    (5918, "silkweave skirt", "legs", "cloth", 18, "uncommon", "ground", 3),
     # boots
     (3552, "leather boots", "boots", "any", 1, "starter", "shop"),
     (7457, "fur boots", "boots", "any", 10, "common", "ground"),
@@ -434,8 +434,24 @@ ARMOURY_ARMOUR = [
     (3425, "dwarven shield", "shield", "plate", 22, "uncommon", "ground"),
     (6131, "tortoise shield", "shield", "plate", 28, "rare", "elite", 28),
     (3059, "spellbook", "spellbook", "cloth", 1, "starter", "shop"),
-    (None, "ember-bound grimoire", "spellbook", "cloth", 26, "rare", "elite"),
+    (21400, "ember-bound grimoire", "spellbook", "cloth", 26, "rare", "elite", 16),
 ]
+# AR5: our own nine pieces (spec 4.5, 4.6). Each is a spare Tibia item of the same kind (a bow, a crossbow, a helmet,
+# a body armour, legs, a spellbook: it shoots, is worn and blocks as that kind does) that stands nowhere in our game,
+# drawn in the client with our own approved icon (art/output/<icon>/icon.png, Jay 2026-12-21: "the steer and the icons
+# look good, approved"; tools/make_item_icons.py --game, tools/install_effects.py) and renamed on the server. Only
+# their own classes may wear them (lib/spirebound/gear.lua SpireGear.canWield). (item id: icon, plural, article)
+OWN_PIECES = {
+    8029: ("item_ashwood_longbow", "ashwood longbows", "an"),
+    8028: ("item_hawkline_recurve", "hawkline recurves", "a"),
+    14247: ("item_ironbrace_crossbow", "ironbrace crossbows", "an"),
+    5803: ("item_galewind_arbalest", "galewind arbalests", "a"),
+    3405: ("item_rangers_hood", "ranger's hoods", "a"),
+    17829: ("item_rangers_cloak", "ranger's cloaks", "a"),
+    6096: ("item_starweave_hat", "starweave hats", "a"),
+    5918: ("item_silkweave_skirt", "silkweave skirts", "a"),
+    21400: ("item_ember_bound_grimoire", "ember-bound grimoires", "an"),
+}
 # Floor 2 (AR4): (item id, name, kind, weight, level, rung, source, armour or defence of our own). Every value is our own,
 # so no ladder goes down from Floor 1's top (Tibia's numbers jump about on these pieces).
 ARMOURY_ARMOUR_F2 = [
@@ -776,8 +792,10 @@ JEWELLERY = [(3052, "life ring", 900, 50), (3098, "ring of healing", 2000, 100),
 # from them: gear dragged off fallen climbers, carried by the bigger beasts of each ground (the boar and mole grounds
 # for level 8 to 12, the wolves, snappers and thornsnaps for 13 to 17). Bandits carry blades and maces, ruin guards
 # axes and heavy steel, the hexer and the shardlings wands and rods, archers ammunition. Every ground carries something
-# for each class (spec 4.7). The rare rungs come from elites and the bosses. Our own pieces still without a picture
-# (the ashwood longbow and the rest, AR5) drop nowhere until they have one.
+# for each class (spec 4.7). The rare rungs come from elites and the bosses. Our own pieces (AR5) by the same rule: the
+# archers carry the ashwood longbow and the ironbrace crossbow, the hexer and the bandits the silkweave skirt, Deadeye
+# Sorrel and the Paymaster the hawkline recurve and the galewind arbalest, the bandit elites the ranger's hood and cloak,
+# the shard elites and the Page-Thief the starweave hat and the ember-bound grimoire.
 # chance per kill in 1/100,000 by rung; ammunition drops a handful
 LOOT_CHANCE = {"common": 500, "uncommon": 400, "rare": 2000, "boss": 8000}
 AMMO_DROP = 8
@@ -793,22 +811,22 @@ LADDER_LOOT = {
     "Reed Snapper": ["serpent sword", "viking shield", "iron helmet", "elvish bow", "wand of dragonbreath", "moonlight rod"],
     "Thornsnap": ["scimitar", "battle axe", "iron hammer", "battle hammer", "scale armor", "mystic turban", "elvish bow"],
     "Field Shardling": ["scimitar", "iron hammer", "wand of dragonbreath", "necrotic rod", "throwing star"],
-    "Road Bandit": ["jagged sword", "steel axe", "daramian mace", "throwing star", "plate legs", "battle shield"],
+    "Road Bandit": ["jagged sword", "steel axe", "daramian mace", "throwing star", "plate legs", "battle shield", "silkweave skirt"],
     "Bandit Captain": ["two handed sword", "taurus mace", "dark helmet", "dark armor", "dwarven shield", "wand of draconia", "necrotic rod"],
-    "Bandit Crossbowman": ["piercing bolt", "burst arrow", "throwing star"],
-    "Hedge Hexer": ["wand of decay", "necrotic rod", "wand of draconia", "northwind rod"],
+    "Bandit Crossbowman": ["piercing bolt", "burst arrow", "throwing star", "ironbrace crossbow", "ashwood longbow"],
+    "Hedge Hexer": ["wand of decay", "necrotic rod", "wand of draconia", "northwind rod", "silkweave skirt"],
     "Ruin Sentinel": ["steel axe", "two handed sword", "taurus mace", "daramian mace", "dark helmet", "dark armor"],
-    "Ruin Archer": ["burst arrow", "piercing bolt", "throwing star", "wand of decay", "northwind rod"],
+    "Ruin Archer": ["burst arrow", "piercing bolt", "throwing star", "wand of decay", "northwind rod", "ashwood longbow", "ironbrace crossbow"],
     # elites: the rare rungs
-    "Bandit Lieutenant": ["spike sword", "orcish axe", "morning star", "royal spear"],
-    "The Paymaster": ["spike sword", "royal spear", "warrior helmet"],
-    "Deadeye Sorrel": ["royal spear", "burst arrow", "piercing bolt"],
-    "Ironpurse": ["spike sword", "morning star"],
+    "Bandit Lieutenant": ["spike sword", "orcish axe", "morning star", "royal spear", "ranger's hood", "ranger's cloak"],
+    "The Paymaster": ["spike sword", "royal spear", "warrior helmet", "galewind arbalest"],
+    "Deadeye Sorrel": ["royal spear", "burst arrow", "piercing bolt", "hawkline recurve", "galewind arbalest", "ranger's hood"],
+    "Ironpurse": ["spike sword", "morning star", "ranger's cloak"],
     "Granite Warden": ["orcish axe", "morning star", "warrior helmet"],
     "The Unfinished": ["orcish axe", "warrior helmet"],
-    "Prism Shardling": ["wand of cosmic energy", "terra rod", "spirit cloak"],
-    "Glasswing": ["wand of cosmic energy", "terra rod", "spirit cloak"],
-    "The Page-Thief": ["spirit cloak", "wand of cosmic energy", "terra rod"],
+    "Prism Shardling": ["wand of cosmic energy", "terra rod", "spirit cloak", "starweave hat"],
+    "Glasswing": ["wand of cosmic energy", "terra rod", "spirit cloak", "ember-bound grimoire"],
+    "The Page-Thief": ["spirit cloak", "wand of cosmic energy", "terra rod", "starweave hat", "ember-bound grimoire"],
     # the bosses: the elemental and heaviest rare pieces
     "Gate Hound": ["fire sword", "barbarian axe", "clerical mace"],
     "Axe-Lord of the Stair": ["fire sword", "barbarian axe", "clerical mace"],
@@ -1517,6 +1535,8 @@ def main():
         if w.get("scale"):
             p += f', scale = {w["scale"]}'
         p += f', look = {lua_str(looks[w["item"]])}'
+        if w["item"] in OWN_PIECES:
+            p += ", ours = true"           # AR5: one of our own nine: its class only
         L.append(f'\t[{w["item"]}] = {{ kind = "weapon", name = {lua_str(w["name"])}, family = "{w["kind"]}", vocation = {w["vocation"]}, floor = {w["floor"]}, '
                  f'level = {w["level"]}, rung = "{w["rung"]}", source = "{w["source"]}"{p} }},')
     for a in armoury_armour():
@@ -1524,7 +1544,8 @@ def main():
             continue
         L.append(f'\t[{a["item"]}] = {{ kind = "armour", name = {lua_str(a["name"])}, family = "{a["kind"]}", weight = "{a["weight"]}", '
                  f'classes = {{ {", ".join(str(c) for c in a["classes"])} }}, floor = {a["floor"]}, level = {a["level"]}, rung = "{a["rung"]}", '
-                 f'source = "{a["source"]}", stat = "{a["stat"]}", look = {lua_str(looks[a["item"]])} }},')
+                 f'source = "{a["source"]}", stat = "{a["stat"]}", look = {lua_str(looks[a["item"]])}'
+                 f'{", ours = true" if a["item"] in OWN_PIECES else ""} }},')
     L.append("}")
     # the whole ladder, used-up pieces and our own unfinished ones too (descriptions, the wiki, "Next upgrade")
     # AR3: with where each comes from, and the class's own pieces in their place
@@ -1670,6 +1691,10 @@ def main():
     for ids, name, plural, desc in corpses:
         for i in ids:
             renames[str(i)] = dict(name=name, plural=plural, description=desc)
+    looks = {p["item"]: description_text(p, all_loot()) for p in ladder_pieces() if p["item"] in OWN_PIECES}
+    for iid, (_icon, plural, article) in OWN_PIECES.items():          # AR5: our own nine, their names on the server
+        name = next(p["name"] for p in ladder_pieces() if p["item"] == iid)
+        renames[str(iid)] = dict(name=name, plural=plural, article=article, description=looks[iid])
     (ROOT / "data/item_renames.json").write_text(json.dumps(renames, indent=1) + "\n", encoding="utf-8")
     (ROOT / "data/armoury_items.json").write_bytes((json.dumps(armoury_items(), indent=1, sort_keys=True) + "\n").encode("utf-8"))
     for prob in armoury_problems() + ar2_problems():

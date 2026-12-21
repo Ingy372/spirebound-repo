@@ -735,7 +735,120 @@ def p_found_weapon():
         p.stop()
 
 
-PROOFS = {"found_weapon": p_found_weapon, "resupply": p_resupply, "weapon10": p_weapon10, "yard": p_yard, "ground_choice": p_ground_choice,
+def _ammo(itemtype):
+    """How many of one kind of ammunition the proof character has (saved by the server at logout)."""
+    new = NC.sql(f"SELECT id FROM players WHERE name='{CHAR}'")[0][0]
+    return int(NC.sql(f"SELECT COALESCE(SUM(count), 0) FROM player_items WHERE player_id={new} AND itemtype={itemtype}")[0][0])
+
+
+def _gear_loop(t, want, rounds=8):
+    """Out of a fight the client looks at what it carries and wears the better pieces (hands.lua gearTick); wait until
+    every name in `want` is worn. Returns (worn, equip notes)."""
+    seen = []
+    for _ in range(rounds):
+        st = t.play([{"do": "wait", "seconds": 8}], "look over the backpack")
+        seen += [n for n in (st.get("notes") or []) if n.startswith("equip")]
+        if all(any(w in x for x in st.get("worn") or []) for w in want):
+            break
+    return t.st.get("worn") or [], seen
+
+
+def _plain_left(itemtype, cap=5000):
+    """A plain, untouched Tibia piece in the proof character's left hand (in place of its tiered quest weapon), and room
+    to carry, so a hunt is not cut short by a town trip for weight."""
+    new = NC.sql(f"SELECT id FROM players WHERE name='{CHAR}'")[0][0]
+    top = int(NC.sql(f"SELECT MAX(sid) FROM player_items WHERE player_id={new}")[0][0] or 100)
+    mysql(f"DELETE FROM player_items WHERE player_id={new} AND pid=6; "
+          f"INSERT INTO player_items (player_id, pid, sid, itemtype, count, attributes) VALUES ({new}, 6, {top + 1}, {itemtype}, 1, ''); "
+          f"UPDATE players SET cap={cap} WHERE id={new};")
+    return f"; its quest weapon taken out of its hand, a plain item {itemtype} put there; capacity {cap}"
+
+
+def p_own_ranger():
+    """AR5: a Ranger finds our own ashwood longbow, ranger's hood and ranger's cloak (proof drops in its backpack, as if
+    from Ruin Archers and the bandit elites) and wears all three, leaves the starweave hat (an Arcanist's or Mystic's) in
+    the bag though its head is bare, has Garrick make the longbow tier 1, then hunts and shoots arrows with it."""
+    import head as HD
+    how = prepare("Ranger", level=28, pos=HD.places()["temple hearthgate"], clear_loot=True, coins=800, bank=2000,
+                  add=((8029, 1), (3405, 1), (17829, 1), (6096, 1), (16124, 10)) + SUPPLIED)
+    how += _plain_left(3350)
+    arrows0 = _ammo(3447)
+    p = Proof("own_ranger", "Ranger")
+    try:
+        p.start()
+        t = p.t
+        settled(t)
+        worn, seen = _gear_loop(t, ("ashwood longbow", "ranger's hood", "ranger's cloak"))
+        mine = all(any(w in x for x in worn) for w in ("ashwood longbow", "ranger's hood", "ranger's cloak"))
+        hat = any("starweave" in x for x in worn) or any("starweave" in n for n in seen)
+        t.read_upgrade()
+        t.upgrade_errand()
+        window = chr(10).join(getattr(t, "upgrade_window", []))
+        tiered = "ashwood longbow" in window.lower() and re.search(r"tier 1/5", window) is not None
+        st = _hunt(p, "wolf_copse")
+        kills = p.t.total("kills")
+        still = any("ashwood longbow" in x for x in (st.get("worn") or []))
+    finally:
+        p.stop()
+    shot = arrows0 - _ammo(3447)
+    ok = mine and not hat and tiered and kills > 0 and shot > 0 and still
+    return ok, (f"worn: {', '.join(worn)}; equip notes: {' / '.join(seen) or 'none'}; starweave hat worn: {hat}; tier 1 on "
+                f"the ashwood longbow: {tiered}; hunted Wolf Copse with it: {kills} kills, {shot} arrows shot, still in hand: "
+                f"{still} [{how}]"), p
+
+
+def p_own_crossbow():
+    """AR5: a Ranger holding a plain crossbow finds our own ironbrace crossbow, changes to it, and hunts with it,
+    shooting bolts from its quiver."""
+    import head as HD
+    how = prepare("Ranger", level=28, clear_loot=True, add=((14247, 1),) + SUPPLIED)
+    how += _plain_left(3349) + " (bolts in its quiver)"
+    bolts0 = _ammo(3446)
+    p = Proof("own_crossbow", "Ranger")
+    try:
+        p.start()
+        t = p.t
+        settled(t)
+        worn, seen = _gear_loop(t, ("ironbrace crossbow",))
+        changed = any("ironbrace crossbow" in x for x in worn)
+        st = _hunt(p, "wolf_copse")
+        kills = p.t.total("kills")
+    finally:
+        p.stop()
+    shot = bolts0 - _ammo(3446)
+    ok = changed and kills > 0 and shot > 0
+    return ok, (f"worn: {', '.join(worn)}; equip notes: {' / '.join(seen) or 'none'}; hunted Wolf Copse: {kills} kills, "
+                f"{shot} bolts shot [{how}]"), p
+
+
+def p_own_caster():
+    """AR5: an Arcanist finds our own starweave hat, silkweave skirt and ember-bound grimoire and wears all three (the
+    grimoire in the shield hand, as a spellbook), leaves a ranger's cloak in the bag, and hunts with its spells."""
+    how = prepare("Arcanist", level=26, clear_loot=True, add=((6096, 1), (5918, 1), (21400, 1), (17829, 1)) + SUPPLIED)
+    new = NC.sql(f"SELECT id FROM players WHERE name='{CHAR}'")[0][0]
+    mysql(f"UPDATE players SET cap=5000 WHERE id={new};")
+    how += "; capacity 5000"
+    p = Proof("own_caster", "Arcanist")
+    try:
+        p.start()
+        t = p.t
+        settled(t)
+        want = ("starweave hat", "silkweave skirt", "ember-bound grimoire")
+        worn, seen = _gear_loop(t, want)
+        mine = all(any(w in x for x in worn) for w in want)
+        cloak = any("ranger's cloak" in x for x in worn) or any("cloak" in n for n in seen)
+        st = _hunt(p, "wolf_copse")
+        n = _used(st, ("attack_target", "strike", "attack_area"))
+        kills = p.t.total("kills")
+    finally:
+        p.stop()
+    ok = mine and not cloak and kills > 0 and n > 0
+    return ok, (f"worn: {', '.join(worn)}; equip notes: {' / '.join(seen) or 'none'}; ranger's cloak worn: {cloak}; "
+                f"hunted Wolf Copse: {n} attack spells, {kills} kills [{how}]"), p
+
+
+PROOFS = {"own_ranger": p_own_ranger, "own_crossbow": p_own_crossbow, "own_caster": p_own_caster,
+          "found_weapon": p_found_weapon, "resupply": p_resupply, "weapon10": p_weapon10, "yard": p_yard, "ground_choice": p_ground_choice,
           "give_up": p_give_up, "sell_bank": p_sell_bank, "tier": p_tier, "attack_one": p_attack_one,
           "attack_three": p_attack_three, "heal": p_heal, "quest_step": p_quest_step, "party": p_party,
           "f2_choice": p_f2_choice, "f2_no_boss": p_f2_no_boss, "f2_arrival": p_f2_arrival, "f2_town": p_f2_town,

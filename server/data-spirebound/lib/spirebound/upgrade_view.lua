@@ -99,8 +99,8 @@ local function rungKey(r)
 end
 
 -- Pure: for each kind your class uses, the best piece you can wield at your level and the next rung above it.
--- Returns { { title, now = row or nil, next = row or nil } } in the window's order. Our own pieces still without a
--- picture (AR5) are never "best for your level" (nobody has one yet), but can be the next rung, marked coming soon.
+-- Returns { { title, now = row or nil, next = row or nil } } in the window's order (AR5: every rung is a real item now;
+-- a row without one is left out).
 function SpireUpgrade.ladder(voc, level, rows, maxFloor)
 	local groups, order = {}, {}
 	for _, r in ipairs(rows or SpireGearData.ladder or {}) do
@@ -109,7 +109,7 @@ function SpireUpgrade.ladder(voc, level, rows, maxFloor)
 		for _, c in ipairs(r.classes or {}) do
 			forMe = forMe or c == voc
 		end
-		mine = mine and forMe
+		mine = mine and forMe and r.item ~= nil
 		if mine then
 			local key = r.kind .. ((MELEE[r.kind] and r.hands == 2) and "2" or "")
 			if not groups[key] then
@@ -117,11 +117,11 @@ function SpireUpgrade.ladder(voc, level, rows, maxFloor)
 					kind = r.kind, two = MELEE[r.kind] and r.hands == 2 }
 			end
 			local g = groups[key]
-			if r.item and r.level <= level then
+			if r.level <= level then
 				if not g.now or rungKey(r) > rungKey(g.now) then
 					g.now = r
 				end
-			elseif (r.item and r.level > level) or (not r.item and r.level >= level) then
+			else
 				if not g.next or rungKey(r) < rungKey(g.next) then
 					g.next = r
 				end
@@ -144,10 +144,8 @@ function SpireUpgrade.ladderLines(voc, level, rows, maxFloor)
 	for _, g in ipairs(SpireUpgrade.ladder(voc, level, rows, maxFloor)) do
 		local now = g.now and string.format("%s (level %d)", g.now.name, g.now.level) or "nothing yet"
 		local nxt = (maxFloor or 1) >= 2 and "Top of the open floors' ladder." or "Top of Floor 1's ladder: Floor 2 goes on."
-		if g.next and g.next.item then
+		if g.next then
 			nxt = string.format("NEXT: %s at level %d. %s.", g.next.name, g.next.level, g.next.where)
-		elseif g.next then
-			nxt = string.format("NEXT: %s at level %d (one of our own, coming soon).", g.next.name, g.next.level)
 		end
 		table.insert(L, string.format("  %s  best for your level: %s. %s", g.title, now, nxt))
 	end

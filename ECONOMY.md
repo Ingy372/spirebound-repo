@@ -61,22 +61,22 @@ Floor 2 is at the end of this page.
 | Shard Fields | 17-24 | Ranger (arrows) | 300 | 104,400 | 6,988 | 1,100 | 5,888 | 7,238 |
 | Shard Fields | 17-24 | Ranger (spears) | 300 | 104,400 | 6,988 | 696 | 6,292 | 7,642 |
 | Shard Fields | 17-24 | Arcanist/Mystic | 296 | 102,970 | 6,893 | 1,523 | 5,370 | 6,701 |
-| The Bandit Road | 19-27 | Vanguard | 248 | 65,133 | 10,858 | 1,452 | 9,405 | 11,453 |
-| The Bandit Road | 19-27 | Ranger (arrows) | 277 | 72,664 | 12,112 | 2,145 | 9,967 | 12,251 |
-| The Bandit Road | 19-27 | Ranger (spears) | 277 | 72,664 | 12,112 | 1,660 | 10,453 | 12,737 |
-| The Bandit Road | 19-27 | Arcanist/Mystic | 268 | 70,403 | 11,735 | 2,664 | 9,072 | 11,285 |
-| The Old Quarry | 23-30 | Vanguard | 233 | 85,573 | 10,863 | 1,206 | 9,657 | 10,526 |
-| The Old Quarry | 23-30 | Ranger (arrows) | 262 | 96,314 | 12,226 | 1,959 | 10,267 | 11,245 |
-| The Old Quarry | 23-30 | Ranger (spears) | 262 | 96,314 | 12,226 | 1,432 | 10,794 | 11,772 |
-| The Old Quarry | 23-30 | Arcanist/Mystic | 253 | 93,069 | 11,814 | 2,292 | 9,521 | 10,467 |
-| Smugglers' Ridge | 19-26 | Vanguard | 238 | 71,875 | 9,974 | 1,211 | 8,762 | 10,852 |
-| Smugglers' Ridge | 19-26 | Ranger (arrows) | 267 | 80,634 | 11,189 | 1,942 | 9,247 | 11,591 |
-| Smugglers' Ridge | 19-26 | Ranger (spears) | 267 | 80,634 | 11,189 | 1,430 | 9,758 | 12,103 |
-| Smugglers' Ridge | 19-26 | Arcanist/Mystic | 258 | 77,994 | 10,823 | 2,316 | 8,506 | 10,774 |
-| The Fallen Bastion | 23-30 | Vanguard | 218 | 87,087 | 11,668 | 1,450 | 10,218 | 10,987 |
-| The Fallen Bastion | 23-30 | Ranger (arrows) | 248 | 98,818 | 13,240 | 2,258 | 10,982 | 11,854 |
-| The Fallen Bastion | 23-30 | Ranger (spears) | 248 | 98,818 | 13,240 | 1,693 | 11,547 | 12,420 |
-| The Fallen Bastion | 23-30 | Arcanist/Mystic | 239 | 95,254 | 12,763 | 2,574 | 10,189 | 11,030 |
+| The Bandit Road | 19-27 | Vanguard | 248 | 65,133 | 10,882 | 1,452 | 9,430 | 11,477 |
+| The Bandit Road | 19-27 | Ranger (arrows) | 277 | 72,664 | 12,139 | 2,145 | 9,994 | 12,278 |
+| The Bandit Road | 19-27 | Ranger (spears) | 277 | 72,664 | 12,139 | 1,660 | 10,480 | 12,764 |
+| The Bandit Road | 19-27 | Arcanist/Mystic | 268 | 70,403 | 11,762 | 2,664 | 9,098 | 11,311 |
+| The Old Quarry | 23-30 | Vanguard | 233 | 85,573 | 10,913 | 1,206 | 9,707 | 10,576 |
+| The Old Quarry | 23-30 | Ranger (arrows) | 262 | 96,314 | 12,282 | 1,959 | 10,324 | 11,302 |
+| The Old Quarry | 23-30 | Ranger (spears) | 262 | 96,314 | 12,282 | 1,432 | 10,851 | 11,829 |
+| The Old Quarry | 23-30 | Arcanist/Mystic | 253 | 93,069 | 11,868 | 2,292 | 9,576 | 10,522 |
+| Smugglers' Ridge | 19-26 | Vanguard | 238 | 71,875 | 10,014 | 1,211 | 8,803 | 10,893 |
+| Smugglers' Ridge | 19-26 | Ranger (arrows) | 267 | 80,634 | 11,234 | 1,942 | 9,292 | 11,637 |
+| Smugglers' Ridge | 19-26 | Ranger (spears) | 267 | 80,634 | 11,234 | 1,430 | 9,804 | 12,149 |
+| Smugglers' Ridge | 19-26 | Arcanist/Mystic | 258 | 77,994 | 10,866 | 2,316 | 8,550 | 10,818 |
+| The Fallen Bastion | 23-30 | Vanguard | 218 | 87,087 | 11,729 | 1,450 | 10,279 | 11,048 |
+| The Fallen Bastion | 23-30 | Ranger (arrows) | 248 | 98,818 | 13,309 | 2,258 | 11,051 | 11,924 |
+| The Fallen Bastion | 23-30 | Ranger (spears) | 248 | 98,818 | 13,309 | 1,693 | 11,617 | 12,489 |
+| The Fallen Bastion | 23-30 | Arcanist/Mystic | 239 | 95,254 | 12,830 | 2,574 | 10,255 | 11,097 |
 
 Net with trading counts what the materials are worth when sold to other players (the gold a crafted item saves).
 
@@ -136,19 +136,19 @@ Each class kills at its measured speed (against a Vanguard: Ranger 1.3x, Arcanis
 | Wolf Copse: The Alpha's Den | party | group | 17,347 | 1,447 | 1.2 | 1.48 |
 | Reedmarsh | solo | class | 9,826 | 5,492 | 1.12 |  |
 | The Bramble Run | solo | mixed | 13,592 | 3,429 | 1.02 |  |
-| Thornsnap Hollow | solo | class | 13,937 | 3,729 | 1.07 |  |
+| Thornsnap Hollow | solo | class | 13,937 | 3,729 | 1.06 |  |
 | Thornsnap Hollow: The Rootcellar | party | group | 22,694 | 2,087 | 1.3 | 1.63 |
 | Shard Fields | solo | mixed | 17,006 | 6,830 | 1.07 |  |
 | Shard Fields: The Shard Grotto | party | group | 25,018 | 3,589 | 1.1 | 1.47 |
-| The Bandit Road | solo | mixed | 15,604 | 11,704 | 1.06 |  |
-| The Bandit Road: The Smugglers' Cellar | party | group | 29,301 | 5,879 | 1.09 | 1.88 |
-| The Old Quarry | solo | mixed | 20,626 | 11,782 | 0.83 |  |
-| The Old Quarry: The Lower Works | party | group | 32,335 | 6,599 | 0.85 | 1.57 |
-| Smugglers' Ridge | solo | mixed | 17,286 | 10,794 | 1.11 |  |
-| Smugglers' Ridge: The Ridge Tunnels | party | group | 29,170 | 5,852 | 1.15 | 1.69 |
-| The Fallen Bastion | solo | mixed | 21,110 | 12,728 | 0.87 |  |
-| The Fallen Bastion: The Bastion Cellars | party | group | 32,148 | 6,502 | 0.84 | 1.52 |
-| The Old Watchtower (a party of six) | party | large | 105,376 | 6,210 | 1.02 | 1.84 |
+| The Bandit Road | solo | mixed | 15,604 | 11,730 | 1.06 |  |
+| The Bandit Road: The Smugglers' Cellar | party | group | 29,301 | 5,906 | 1.09 | 1.88 |
+| The Old Quarry | solo | mixed | 20,626 | 11,836 | 0.83 |  |
+| The Old Quarry: The Lower Works | party | group | 32,335 | 6,623 | 0.85 | 1.57 |
+| Smugglers' Ridge | solo | mixed | 17,286 | 10,837 | 1.11 |  |
+| Smugglers' Ridge: The Ridge Tunnels | party | group | 29,170 | 5,880 | 1.15 | 1.69 |
+| The Fallen Bastion | solo | mixed | 21,110 | 12,794 | 0.87 |  |
+| The Fallen Bastion: The Bastion Cellars | party | group | 32,148 | 6,532 | 0.84 | 1.52 |
+| The Old Watchtower (a party of six) | party | large | 105,376 | 6,219 | 1.02 | 1.84 |
 
 Hours of hunting by hand to reach each level, by the model (real play is about 40% slower, the cavebot a little over twice as slow). "Plan" counts our stages only; the engine also adds 1.5x more while stamina is above 39 hours (Tibia's rested bonus). Its hidden 1.5x below level 50 is taken back out on every kill (Q83, Jay 2026-11-27: "Yes, 11-15 hours").
 
@@ -182,10 +182,10 @@ Coins and NPC loot an hour for a Vanguard, plain tables against the real game (l
 | The Bramble Run | 1,855 | 1,855 | 1,349 | 1,349 |
 | Thornsnap Hollow | 2,341 | 2,341 | 1,124 | 1,124 |
 | Shard Fields | 2,472 | 2,472 | 3,980 | 3,980 |
-| The Bandit Road | 8,596 | 8,596 | 2,262 | 2,262 |
-| The Old Quarry | 8,807 | 8,807 | 2,056 | 2,056 |
-| Smugglers' Ridge | 8,083 | 8,083 | 1,891 | 1,891 |
-| The Fallen Bastion | 10,082 | 10,082 | 1,586 | 1,586 |
+| The Bandit Road | 8,596 | 8,596 | 2,286 | 2,286 |
+| The Old Quarry | 8,807 | 8,807 | 2,106 | 2,106 |
+| Smugglers' Ridge | 8,083 | 8,083 | 1,931 | 1,931 |
+| The Fallen Bastion | 10,082 | 10,082 | 1,647 | 1,647 |
 
 ## A newcomer's purse, levels 2 to 10 (NR6 c)
 From leaving the Arrival Yard: the Registrar's kit (5 health and 5 mana potions; each class counts only what it drinks), 100 gold from the yard's First Blood quest, then the best ground for each level at the model's pace: coins and NPC loot earned, supplies paid from the kit first. Check: at every level the purse and the kit cover one trip (half an hour) of that ground's supplies; every ground at these levels earns at least twice what it uses, so a player who can stock one trip never runs dry.

@@ -184,7 +184,12 @@ local WORDSLOT = { { 'helmet', InventorySlotHead }, { 'hat', InventorySlotHead }
     { 'coif', InventorySlotHead }, { 'legs', InventorySlotLeg }, { 'trousers', InventorySlotLeg }, { 'boots', InventorySlotFeet },
     { 'sandals', InventorySlotFeet }, { 'shoes', InventorySlotFeet }, { 'armor', InventorySlotBody }, { 'armour', InventorySlotBody },
     { 'robe', InventorySlotBody }, { 'coat', InventorySlotBody }, { 'tunic', InventorySlotBody }, { 'mail', InventorySlotBody },
-    { 'shield', InventorySlotRight }, { 'arrow', InventorySlotAmmo }, { 'bolt', InventorySlotAmmo }, { 'spear', InventorySlotLeft } }
+    { 'shield', InventorySlotRight }, { 'arrow', InventorySlotAmmo }, { 'bolt', InventorySlotAmmo }, { 'spear', InventorySlotLeft },
+    { 'cloak', InventorySlotBody }, { 'skirt', InventorySlotLeg }, { 'spellbook', InventorySlotRight }, { 'grimoire', InventorySlotRight } }
+-- AR5: the Armoury's look names the kind first ("Body armour for a Ranger, level 26."), so a piece whose name says
+-- nothing (our own ranger's cloak, silkweave skirt, ember-bound grimoire) still goes to the right slot
+local KINDSLOT = { helmet = InventorySlotHead, armour = InventorySlotBody, legs = InventorySlotLeg, boots = InventorySlotFeet,
+    shield = InventorySlotRight, spellbook = InventorySlotRight }
 
 local function keyOf(it)
     return tostring(it:getId())
@@ -207,7 +212,7 @@ function H.readLook(text)
     L.forWho = low:match('spirebound %a+ for (an? %a+)') or low:match(' for (an? [%a ]-), level')
         or (low:find(' for any class', 1, true) and 'any class') or nil
     L.twoHanded = low:find('two-handed', 1, true) ~= nil
-    local kindWord = low:match('[%.\n]%s*(%a+) for an? %a')
+    local kindWord = low:match('[%.\n]%s*(%a+) for an? %a') or low:match('[%.\n]%s*(%a+) for any class')
     L.weapon = L.atk ~= nil or low:find('spirebound weapon', 1, true) ~= nil
         or kindWord == 'wand' or kindWord == 'rod' or kindWord == 'bow' or kindWord == 'crossbow'
     L.weight = tonumber(text:match('weighs ([%d%.]+) oz'))
@@ -221,6 +226,9 @@ function H.readLook(text)
     L.slot = nil
     local cs = it.getClothSlot and select(2, pcall(function() return it:getClothSlot() end))
     if type(cs) == 'number' and cs > 0 then L.slot = cs end
+    -- (the kind can be two words: "Body armour for a Ranger")
+    local slotWord = low:match('[%.\n]%s*%a+ (%a+) for an? %a') or low:match('[%.\n]%s*%a+ (%a+) for any class') or kindWord
+    if not L.slot and slotWord and KINDSLOT[slotWord] then L.slot = KINDSLOT[slotWord] end
     if not L.slot and L.name then
         for _, w in ipairs(WORDSLOT) do
             if L.name:lower():find(w[1], 1, true) then L.slot = w[2] break end

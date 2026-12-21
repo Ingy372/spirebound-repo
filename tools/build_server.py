@@ -174,7 +174,7 @@ def patch_core(build: Path) -> None:
         def fix(m, r=r):
             body = re.sub(r'<attribute key="description"[^>]*/>\s*', "", m.group(2))
             name, plural, desc = r["name"], r["plural"], r["description"]
-            return (f'<item id="{item_id}" article="a" name="{name}" plural="{plural}">'
+            return (f'<item id="{item_id}" article="{r.get("article", "a")}" name="{name}" plural="{plural}">'
                     f'\n\t\t<attribute key="description" value="{desc}"/>' + body)
         text, n = re.subn(r'(<item id="%s"[^>]*>)(.*?</item>)' % item_id, fix, text, count=1, flags=re.S)
         if n != 1 and r.get("add"):     # a Tibia item with no entry of its own (the custom house set's spare items)

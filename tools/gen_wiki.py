@@ -1287,12 +1287,12 @@ class Wiki:
                     trs = []
                     for r in rs:
                         name = (self.item_icon(r["item"]) + self.link_item(r["item"], r["name"])) if r["item"] and r["item"] in self.items else e(r["name"])
-                        where = e(r["where"]) if r["item"] else "One of our own: coming soon"
+                        where = e(r["where"])          # AR5: every rung is a real item
                         extra = " (used up as you fight)" if r["usedUp"] else ""
                         trs.append([str(r["level"]), name + extra, rung_word.get(r["rung"], r["rung"]), where])
                     body.append(f"<h2>{e(head)}</h2>" + self.table(["Level", "Piece", "Rung", "Where it comes from"], trs))
                     rec["kinds"][head] = [{"level": r["level"], "name": r["name"], "rung": r["rung"],
-                                           "where": r["where"] if r["item"] else "coming soon"} for r in rs]
+                                           "where": r["where"]} for r in rs]
             fname = f"ladder-{slug(vname)}.html"
             self.add(fname, f"{vname} ladder", "".join(body), "Mechanic", rec,
                      f"ladder upgrade {vname.lower()} weapons armour next rung where drops")
@@ -1402,8 +1402,25 @@ def render_creatures(outfits, out: Path) -> set:
     return have
 
 
+def own_icons(ids, out: Path) -> set:
+    """AR5: our own nine Armoury pieces wear our approved icons (art/output/<icon>/icon.png), never the spare Tibia
+    item's picture underneath (tools/gen_gear.py OWN_PIECES). Always written, so they are on the site without client files."""
+    import shutil
+    import gen_gear as g
+    done = set()
+    for iid, (icon, *_rest) in g.OWN_PIECES.items():
+        src = ROOT / "art" / "output" / icon / "icon.png"
+        if iid in ids and src.exists():
+            out.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, out / f"i{iid}.png")
+            done.add(iid)
+    return done
+
+
 def render_icons(ids, out: Path) -> set:
     """Item pictures from the client's files (Jay's PC only). Returns the ids drawn."""
+    own = own_icons(set(ids), out)
+    ids = [i for i in ids if i not in own]
     try:
         import spriteview
         if not spriteview.THINGS.is_dir():
@@ -1413,7 +1430,7 @@ def render_icons(ids, out: Path) -> set:
         print(f"wiki: no item pictures drawn ({ex.__class__.__name__})")
         return {int(p.stem[1:]) for p in out.glob("i*.png") if p.stem[1:].isdigit()}
     out.mkdir(parents=True, exist_ok=True)
-    done = set()
+    done = set(own)
     for iid in ids:
         it = items.get(iid)
         if not it or not it["sprites"]:

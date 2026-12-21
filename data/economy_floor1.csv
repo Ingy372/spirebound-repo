@@ -43,19 +43,19 @@ shard_fields,16062,Shard Fields,17-24,xp,Vanguard,277,96369,2472,3980,1246,523,5
 shard_fields,17400,Shard Fields,17-24,xp,Ranger (arrows),300,104400,2677,4311,1350,1100,5888,7238,2677,4311
 shard_fields,17400,Shard Fields,17-24,xp,Ranger (spears),300,104400,2677,4311,1350,696,6292,7642,2677,4311
 shard_fields,17162,Shard Fields,17-24,xp,Arcanist/Mystic,296,102970,2641,4252,1332,1523,5370,6701,2641,4252
-bandit_road,14474,The Bandit Road,19-27,money,Vanguard,248,65133,8596,2262,2047,1452,9405,11453,8596,2262
-bandit_road,16148,The Bandit Road,19-27,money,Ranger (arrows),277,72664,9589,2523,2284,2145,9967,12251,9589,2523
-bandit_road,16148,The Bandit Road,19-27,money,Ranger (spears),277,72664,9589,2523,2284,1660,10453,12737,9589,2523
-bandit_road,15645,The Bandit Road,19-27,money,Arcanist/Mystic,268,70403,9291,2444,2213,2664,9072,11285,9291,2444
-old_quarry,19016,The Old Quarry,23-30,money,Vanguard,233,85573,8807,2056,869,1206,9657,10526,8807,2056
-old_quarry,21403,The Old Quarry,23-30,money,Ranger (arrows),262,96314,9912,2314,978,1959,10267,11245,9912,2314
-old_quarry,21403,The Old Quarry,23-30,money,Ranger (spears),262,96314,9912,2314,978,1432,10794,11772,9912,2314
-old_quarry,20682,The Old Quarry,23-30,money,Arcanist/Mystic,253,93069,9578,2236,945,2292,9521,10467,9578,2236
-smugglers_ridge,15972,Smugglers' Ridge,19-26,money,Vanguard,238,71875,8083,1891,2090,1211,8762,10852,8083,1891
-smugglers_ridge,17919,Smugglers' Ridge,19-26,money,Ranger (arrows),267,80634,9068,2121,2345,1942,9247,11591,9068,2121
-smugglers_ridge,17919,Smugglers' Ridge,19-26,money,Ranger (spears),267,80634,9068,2121,2345,1430,9758,12103,9068,2121
-smugglers_ridge,17332,Smugglers' Ridge,19-26,money,Arcanist/Mystic,258,77994,8771,2052,2268,2316,8506,10774,8771,2052
-fallen_bastion,19353,The Fallen Bastion,23-30,money,Vanguard,218,87087,10082,1586,769,1450,10218,10987,10082,1586
-fallen_bastion,21960,The Fallen Bastion,23-30,money,Ranger (arrows),248,98818,11440,1800,873,2258,10982,11854,11440,1800
-fallen_bastion,21960,The Fallen Bastion,23-30,money,Ranger (spears),248,98818,11440,1800,873,1693,11547,12420,11440,1800
-fallen_bastion,21168,The Fallen Bastion,23-30,money,Arcanist/Mystic,239,95254,11028,1735,841,2574,10189,11030,11028,1735
+bandit_road,14474,The Bandit Road,19-27,money,Vanguard,248,65133,8596,2286,2047,1452,9430,11477,8596,2286
+bandit_road,16148,The Bandit Road,19-27,money,Ranger (arrows),277,72664,9589,2550,2284,2145,9994,12278,9589,2550
+bandit_road,16148,The Bandit Road,19-27,money,Ranger (spears),277,72664,9589,2550,2284,1660,10480,12764,9589,2550
+bandit_road,15645,The Bandit Road,19-27,money,Arcanist/Mystic,268,70403,9291,2471,2213,2664,9098,11311,9291,2471
+old_quarry,19016,The Old Quarry,23-30,money,Vanguard,233,85573,8807,2106,869,1206,9707,10576,8807,2106
+old_quarry,21403,The Old Quarry,23-30,money,Ranger (arrows),262,96314,9912,2370,978,1959,10324,11302,9912,2370
+old_quarry,21403,The Old Quarry,23-30,money,Ranger (spears),262,96314,9912,2370,978,1432,10851,11829,9912,2370
+old_quarry,20682,The Old Quarry,23-30,money,Arcanist/Mystic,253,93069,9578,2290,945,2292,9576,10522,9578,2290
+smugglers_ridge,15972,Smugglers' Ridge,19-26,money,Vanguard,238,71875,8083,1931,2090,1211,8803,10893,8083,1931
+smugglers_ridge,17919,Smugglers' Ridge,19-26,money,Ranger (arrows),267,80634,9068,2166,2345,1942,9292,11637,9068,2166
+smugglers_ridge,17919,Smugglers' Ridge,19-26,money,Ranger (spears),267,80634,9068,2166,2345,1430,9804,12149,9068,2166
+smugglers_ridge,17332,Smugglers' Ridge,19-26,money,Arcanist/Mystic,258,77994,8771,2095,2268,2316,8550,10818,8771,2095
+fallen_bastion,19353,The Fallen Bastion,23-30,money,Vanguard,218,87087,10082,1647,769,1450,10279,11048,10082,1647
+fallen_bastion,21960,The Fallen Bastion,23-30,money,Ranger (arrows),248,98818,11440,1869,873,2258,11051,11924,11440,1869
+fallen_bastion,21960,The Fallen Bastion,23-30,money,Ranger (spears),248,98818,11440,1869,873,1693,11617,12489,11440,1869
+fallen_bastion,21168,The Fallen Bastion,23-30,money,Arcanist/Mystic,239,95254,11028,1802,841,2574,10255,11097,11028,1802

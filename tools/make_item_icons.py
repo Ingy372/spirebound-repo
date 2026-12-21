@@ -4,6 +4,7 @@
   sh art/pipeline/render.sh item_<name>        # first: Blender render + pixel cleanup
   python tools/make_item_icons.py              # every art/models/item_*.py that has been rendered
   python tools/make_item_icons.py item_inn_tankard item_plains_map
+  python tools/make_item_icons.py --game       # AR5: our own Armoury pieces' approved icons as a client sheet
 
 For each item: takes the east view's standing frame, centres the item on a 32x32 tile (Tibia items sit in the
 middle of their tile, a pixel or two low-right) and writes art/output/<name>/icon.png and icon_4x.png.
@@ -117,7 +118,41 @@ def sheet(rows, path):
     print(f"wrote {path.relative_to(ROOT)}")
 
 
+# ------------------------------------------------------------------ AR5: our own Armoury pieces in the game
+GAME = ROOT / "art" / "items" / "game"
+
+
+def write_game_sheet():
+    """The approved icons of our own Armoury pieces (tools/gen_gear.py OWN_PIECES) as one client sprite sheet and a
+    manifest, art/items/game/: tools/install_effects.py draws each spare Tibia item with its icon. Reads the finished
+    icon.png only, never re-renders it (the icons are Jay's approved pictures)."""
+    import json
+    sys.path.insert(0, str(ROOT / "tools"))
+    import gen_gear
+    from make_creature_sheets import cip_sheet
+    GAME.mkdir(parents=True, exist_ok=True)
+    sheet_img = Image.new("RGBA", (384, 384), (0, 0, 0, 0))
+    pieces = []
+    for k, (iid, (name, *_rest)) in enumerate(sorted(gen_gear.OWN_PIECES.items())):
+        ic = Image.open(OUT / name / "icon.png").convert("RGBA")
+        if ic.size != (32, 32):
+            raise SystemExit(f"{name}/icon.png is {ic.size}, not 32x32")
+        cell = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+        cell.paste(ic, (32, 32))                       # a 1x1 item is drawn on the bottom-right tile of its 64 px cell
+        sheet_img.paste(cell, ((k % 6) * 64, (k // 6) * 64))
+        lp = next(p for p in gen_gear.ladder_pieces() if p["item"] == iid)
+        pieces.append({"name": name, "item": iid, "sprite": k, "label": lp["name"], "level": lp["level"]})
+    (GAME / "items_0.bmp.lzma").write_bytes(cip_sheet(sheet_img))
+    sheet_img.save(GAME / "items_0.png")
+    (GAME / "items.json").write_text(json.dumps({"sheets": [{"file": "items_0.bmp.lzma", "count": len(pieces)}],
+                                                 "pieces": pieces}, indent=1) + "\n")
+    print(f"make_item_icons: {len(pieces)} Armoury icons in {GAME.relative_to(ROOT)}")
+
+
 def main():
+    if sys.argv[1:] == ["--game"]:
+        write_game_sheet()
+        return
     names = sys.argv[1:] or sorted(p.stem for p in (ROOT / "art" / "models").glob("item_*.py") if p.stem != "item_kit")
     tib = tibia_items([LOOKALIKES[n] for n in names if n in LOOKALIKES])
     rows = []

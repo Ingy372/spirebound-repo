@@ -173,5 +173,59 @@
   "name": "slain gate hound",
   "plural": "slain gate hounds",
   "description": "Three heads on the ground, each still in its spiked iron collar."
+ },
+ "8029": {
+  "name": "ashwood longbow",
+  "plural": "ashwood longbows",
+  "article": "an",
+  "description": "Bow for a Ranger, level 20. Dropped by Bandit Crossbowmen (Smugglers' Ridge) and Ruin Archers (The Old Quarry, The Fallen Bastion). It adds 17% to your damage."
+ },
+ "8028": {
+  "name": "hawkline recurve",
+  "plural": "hawkline recurves",
+  "article": "a",
+  "description": "Bow for a Ranger, level 28. Dropped by Deadeye Sorrel. It adds 23% to your damage."
+ },
+ "14247": {
+  "name": "ironbrace crossbow",
+  "plural": "ironbrace crossbows",
+  "article": "an",
+  "description": "Crossbow for a Ranger, level 20. Dropped by Bandit Crossbowmen (Smugglers' Ridge) and Ruin Archers (The Old Quarry, The Fallen Bastion). It adds 17% to your damage."
+ },
+ "5803": {
+  "name": "galewind arbalest",
+  "plural": "galewind arbalests",
+  "article": "a",
+  "description": "Crossbow for a Ranger, level 28. Dropped by Deadeye Sorrel and The Paymaster. It adds 23% to your damage."
+ },
+ "3405": {
+  "name": "ranger's hood",
+  "plural": "ranger's hoods",
+  "article": "a",
+  "description": "Helmet for a Ranger, level 26. Dropped by Bandit Lieutenant and Deadeye Sorrel."
+ },
+ "17829": {
+  "name": "ranger's cloak",
+  "plural": "ranger's cloaks",
+  "article": "a",
+  "description": "Body armour for a Ranger, level 26. Dropped by Bandit Lieutenant and Ironpurse."
+ },
+ "6096": {
+  "name": "starweave hat",
+  "plural": "starweave hats",
+  "article": "a",
+  "description": "Helmet for an Arcanist or Mystic, level 26. Dropped by Prism Shardling and The Page-Thief."
+ },
+ "5918": {
+  "name": "silkweave skirt",
+  "plural": "silkweave skirts",
+  "article": "a",
+  "description": "Legs for an Arcanist or Mystic, level 18. Dropped by Hedge Hexers (Smugglers' Ridge) and Road Bandits (The Bandit Road, Smugglers' Ridge)."
+ },
+ "21400": {
+  "name": "ember-bound grimoire",
+  "plural": "ember-bound grimoires",
+  "article": "an",
+  "description": "Spellbook for an Arcanist or Mystic, level 26. Dropped by Glasswing and The Page-Thief."
  }
 }

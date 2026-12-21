@@ -1207,6 +1207,9 @@ def ladder_selftest(text=None) -> bool:
     the client cannot read fails here."""
     text = text or (ROOT / "server/data-spirebound/lib/spirebound/gear_data.lua").read_text(encoding="utf-8")
     bad, n = [], 0
+    hands = (ROOT / "client/modules/game_autopilot/hands.lua").read_text(encoding="utf-8")
+    ks = re.search(r"local KINDSLOT = \{(.*?)\}", hands, re.S)
+    kindslots = set(re.findall(r"(\w+) = InventorySlot", ks.group(1))) if ks else set()
     for m in re.finditer(r'\[(\d+)\] = \{ kind = "(weapon|armour)", name = "([^"]+)"[^\n]*?(?:pbase = ([\d.]+))?[^\n]*?look = "([^"]*)"', text):
         iid, kind, name, pbase, look = m.groups()
         n += 1
@@ -1218,6 +1221,18 @@ def ladder_selftest(text=None) -> bool:
             a = LOOK_ADDS.search(look)
             if not a or int(a.group(1)) != pct:
                 bad.append(f"{name}: adds {pct}% damage but its look does not say so")
+        # AR5: the client puts a piece in its slot by the kind its look names first ("Body armour for ...", hands.lua
+        # KINDSLOT), so our own ranger's cloak, silkweave skirt and ember-bound grimoire are worn though their names say
+        # nothing of a slot
+        if kind == "armour":
+            low = "you see it. " + look.lower()          # as the client reads it (hands.lua slotWord, kindWord)
+            k = (re.search(r"[.\n]\s*[a-z]+ ([a-z]+) for (?:an? [a-z]|any class)", low)
+                 or re.search(r"[.\n]\s*([a-z]+) for (?:an? [a-z]|any class)", low))
+            if not k or k.group(1) not in kindslots:
+                bad.append(f"{name}: the client cannot tell which slot its look ({look[:40]}) goes in")
+    # AR5: every rung on the ladder is a real item the testers can meet (none left without a picture)
+    for m in re.finditer(r'\{ item = nil, name = "([^"]+)"', text):
+        bad.append(f"{m.group(1)}: on the ladder with no item")
     note = "equip: put on jagged sword (left 25 over 22)"
     if not re.match(r"equip: put on (.+?) \(left (\d+) over (-?\d+)\)", note):
         bad.append("the client's equip note no longer matches the head's pattern")
@@ -1236,6 +1251,10 @@ def keepup_selftest() -> bool:
     print("nightrun ladder selftest: planting a weapon whose look hides whom it is for (must be caught)...")
     if ladder_selftest(text=real_gear.replace("Sword (one-handed) for a Vanguard, level 1.", "A fine old sabre.", 1)):
         print("nightrun ladder selftest: the planted look was MISSED")
+        ok = False
+    print("nightrun ladder selftest: planting a ladder rung with no item (must be caught)...")
+    if ladder_selftest(text=real_gear.replace("{ item = 8029,", "{ item = nil,", 1)):
+        print("nightrun ladder selftest: the planted rung was MISSED")
         ok = False
     print("nightrun Floor 2 selftest: planting a new Floor 2 boss NEEDS_PARTY does not know (must be caught)...")
     saved = NEEDS_PARTY.pop("Horn Brute")

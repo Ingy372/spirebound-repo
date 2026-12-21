@@ -112,10 +112,19 @@ SpireTest.add("upgrade: a level 20 of each class sees the next rung of its ladde
 	SpireTest.eq(rd and rd.next and rd.next.name, "northwind rod", "a Mystic's next rod")
 	SpireTest.eq(find(1, "SWORDS"), nil, "no swords on a caster's page")
 	local bw = find(3, "BOWS")
-	SpireTest.eq(bw.next and bw.next.item, nil, "our own bow is the next rung, still without a picture")
+	SpireTest.eq(bw.now and bw.now.name, "Copsewood Bow", "a level 20 Ranger's best bow is its rare named bow, a rung above our own ashwood longbow at the same level (AR5)")
+	local at19
+	for _, g in ipairs(SpireUpgrade.ladder(3, 19)) do
+		if g.title == "BOWS" then
+			at19 = g
+		end
+	end
+	SpireTest.eq(at19 and at19.next and at19.next.name, "ashwood longbow", "at level 19 the next bow is our own ashwood longbow, a real item")
+	SpireTest.eq(bw.next and bw.next.name, "hawkline recurve", "and the next is the hawkline recurve")
 	local lines = SpireUpgrade.ladderLines(3, 20)
 	local joined = table.concat(lines, "\n")
-	SpireTest.eq(joined:find("coming soon", 1, true) ~= nil, true, "and says it is coming soon")
+	SpireTest.eq(joined:find("coming soon", 1, true), nil, "nothing is coming soon any more")
+	SpireTest.eq(joined:find("Deadeye Sorrel", 1, true) ~= nil, true, "the recurve says who drops it")
 end)
 
 SpireTest.add("upgrade: the window's ladder section reaches the Journal for a real character's view", function()
