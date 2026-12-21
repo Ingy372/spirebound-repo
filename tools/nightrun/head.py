@@ -296,6 +296,9 @@ class Tester:
             raise StopRun()
         before = dict(self.st)
         t = time.time()
+        # the wait grows with the batch: each step's own time limit plus the fighting a walk may add (NR16: seven walking
+        # steps in a wolf stream outran a flat 15 minutes)
+        limit = max(limit, sum((s.get('timeout') or s.get('seconds') or 10) + 100 for s in steps) + 60)
         st = self.client.play(steps, limit)
         self.played += time.time() - t
         for k in COUNTERS:
