@@ -1,0 +1,22 @@
+{
+  "id": "spell-ladder-sp2",
+  "title": "Spell ladders without sword skills (SP2)",
+  "kind": "design",
+  "date": "2026-12-21",
+  "status": "open",
+  "ask": "Is this the spell ladder you want? Today's ladder is beside the proposed one for each class: yellow rows move earlier, green rows are new. Also proposed: the Arcanist's and Mystic's damage rises to 1.3 times by level 22, as the fighters' did. Full design: docs/superpowers/specs/2026-12-21-spell-progression-design.md (Q166).",
+  "recommend": "Yes as drawn. Every level, name and number is yours to change: mark up the ladders and the design is redone before anything is built.",
+  "old": [
+    "docs/reviews/sp2-ladders/vanguard_today.png",
+    "docs/reviews/sp2-ladders/ranger_today.png",
+    "docs/reviews/sp2-ladders/arcanist_today.png",
+    "docs/reviews/sp2-ladders/mystic_today.png"
+  ],
+  "new": [
+    "docs/reviews/sp2-ladders/vanguard_new.png",
+    "docs/reviews/sp2-ladders/ranger_new.png",
+    "docs/reviews/sp2-ladders/arcanist_new.png",
+    "docs/reviews/sp2-ladders/mystic_new.png"
+  ],
+  "pictures": []
+}
