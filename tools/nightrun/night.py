@@ -293,6 +293,9 @@ def run(argv):
                                                                   for k, v in begin.items()})), encoding="utf-8")
     wd = WD.Watchdog(out, NC.write_dir(), NC.OUT / "server.log")
     testers = [HD.Tester(t, *TESTERS[t], out, wd) for t in tags]
+    for t in testers:                            # a previous run's client log is not this run's (NR16)
+        for i in range(3):
+            NC.path(t.tag, i).unlink(missing_ok=True)
     for t in testers:
         t.played = climb.get("played", {}).get(t.tag, 0.0)
         t.milestones = dict(climb.get("milestones", {}).get(t.tag, {}))   # the climb goes on from the last run
