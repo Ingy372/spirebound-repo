@@ -376,6 +376,17 @@ What Jay approved:
 - H7. **Still open:** the walk, the other three directions, the rider on the mount stage, and how a sprite that
   keeps Tibia pixels can ship.
 
+## Tibia's rules for every view (Jay, 2026-12-21, on the Chime Hart's four directions)
+
+Jay: "unless we are creating some TOTALLY unique like a ufo or something that does not pre-exist in tibia, tibias art rules are what we follow."
+
+- V1. Anything with a Tibia counterpart is drawn the way Tibia draws that view. Jay judges each view against the Tibia frame directly above it.
+- V2. Before drawing a view, read the base's frame for it feature by feature and write the answers down: how many eyes show, where the head points, where each antler or horn sits and which way its tines go, where the tack lies, how smooth the outline is. Ours does the same.
+- V3. Body outline, back and belly lines, all four leg positions and the pose are the base's own frame for that direction, pixel-close, with no stretching. Lay ours over the base (body only) and report the count of pixels that differ.
+- V4. Where the base builds its south frame as its east frame turned about the diagonal and its north as its west turned (check it per base), ours is built the same way from our approved east and west frames. A hand-drawn head for south or north was sent back five times on the Chime Hart.
+- V5. Never carry over a feature of the base that our animal lacks (a fluffy chest fringe on a short-coated deer). The outline there becomes our animal's own clean line, inside the base's outline, never outside it.
+- V6. Outlines of head, neck and shoulder are smooth continuous curves, like the approved east frame's: no steps, notches, hollow corners, lumps or saw-tooth fur.
+
 ## hornwater_steer_east (2026-12-21, the Hornwater Steer, a mount built on a Tibia base)
 
 - Kind: approved frame (east, standing), finished to the standard of `chime_hart_east`
