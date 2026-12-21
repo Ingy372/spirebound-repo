@@ -1539,6 +1539,23 @@ NR6_CASES = [   # in offensive fight mode (full attack, the least defence): the 
 REVIEW_CASES += NR6_CASES
 
 
+# NR6(b): a new player beats a real Pen Rat (autoloot puts the cheese in the backpack), eats the cheese before reaching
+# the loot gate, and the gate still opens (scripts/spirebound/tutorial.lua SpireTutorial.noteCheese; /rv yardcheese).
+def _check_yard_cheese(lines):
+    r = _rv(lines, "yardcheese")
+    if not r:
+        return False, "no result logged"
+    r = r[0]
+    if r.get("rat") != 1:
+        return False, "no Pen Rat to beat"
+    ok = r["kill"] == 1 and r["cheese"] >= 1 and r["left"] == 0 and r["gate"] == 1
+    return ok, "rat beaten %(kill)s, cheese autolooted %(cheese)s, cheese left after eating %(left)s, loot gate open %(gate)s" % r
+
+
+REVIEW_CASES += [dict(name="NR6b eating the autolooted cheese before the loot gate leaves the gate open", voc=1, level=1,
+                      stay=8, logins=[[(2, "unsecure", ""), (1, "say", "/rv yardcheese")]], check=_check_yard_cheese)]
+
+
 # HL8: Floor 2's economy through the real Highrest NPCs (dev_review.lua /rv econprep): a level-45 Ranger sells grazer
 # horns to the Outfitter of Highrest, buys strong health potions from the Quartermaster, then has him craft onyx arrows
 # from strider plumes and a slinger's cord. Prices come from the generators (tools/floor2_monsters.py, economy_floor2.py).

@@ -27,6 +27,19 @@ function SpireTutorial.done(player, step)
 	return scope(player):get(step) == true
 end
 
+-- NR6(b) (night-run build checks, 2026-12-06): with autoloot on, a rat's cheese goes straight into the backpack, and the
+-- loot step was only written down when a gate looked at the backpack. A player who ate the cheese on the way (or whose
+-- client ate it as food) found the loot gate shut. Now carrying a cheese is written down the moment it is seen: just
+-- after each rat kill and on the yard's five-second round. Once written, eating it changes nothing.
+function SpireTutorial.noteCheese(player)
+	if player:getVocation():getId() ~= 0 or scope(player):get("loot") == true or player:getItemCount(SpireTutorial.CHEESE) == 0 then
+		return false
+	end
+	scope(player):set("loot", true)
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have the rat's cheese. Well done! The next gate on the path is open.")
+	return true
+end
+
 function SpireTutorial.mark(player, step)
 	if player:getVocation():getId() ~= 0 or SpireTutorial.done(player, step) then
 		return false
@@ -254,6 +267,16 @@ function kill.onKill(player, target)
 			SpireTutorial.mark(player, "loot")
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You take the rat's cheese and put it in your backpack. (Next time, open a body yourself: right-click it and drag out what it carried.)")
 		end
+		-- NR6(b): autoloot puts the cheese in the backpack just after the death; write the loot step down then
+		local pid = player:getId()
+		for _, delay in ipairs({ 300, 1500 }) do
+			addEvent(function()
+				local p = Player(pid)
+				if p then
+					SpireTutorial.noteCheese(p)
+				end
+			end, delay)
+		end
 	end
 	return true
 end
@@ -295,6 +318,9 @@ login:register()
 local guard = GlobalEvent("SpireTutorialGuard")
 function guard.onThink(interval)
 	for _, p in ipairs(Game.getPlayers()) do
+		if p:getVocation():getId() == 0 then
+			SpireTutorial.noteCheese(p) -- NR6(b): a cheese in the backpack counts even if it is eaten before the gate
+		end
 		if p:getVocation():getId() == 0 and not p:getGroup():getAccess() and not SpireTutorial.inYard(p:getPosition())
 			and WorldPoints.tutorial_spawn then
 			p:teleportTo(WorldPoints.tutorial_spawn)

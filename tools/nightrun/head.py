@@ -161,7 +161,7 @@ PREFER = {"Vanguard": ("sword", "axe", "club", "mace"), "Ranger": ("bow", "cross
           "Arcanist": ("wand",), "Mystic": ("rod",)}       # the weapon kind each class picks when an NPC asks
 YARD_GATES = {
     "kill": "beats a rat in the granary cellar",
-    "loot": "keeps the rat's cheese (autoloot) and does not eat it before the gate",
+    "loot": "gets the rat's cheese by autoloot and eats food as it likes, the cheese too (NR6b: the gate stays open)",
     "spells": "says !spells",
     "potion": "drinks the yard's health potion",
     "journal": "opens the Journal and clicks its Upgrade tab, as a player presses J and a tab",
@@ -1070,6 +1070,12 @@ def yard_selftest(text=None, journal=None) -> bool:
     ok = bool(gates) and not unknown and JOURNAL_STEP["tab"] in tabs
     if not ok:
         print(f"nightrun yard selftest: gates {gates}, not handled {unknown}, Journal tab {JOURNAL_STEP['tab']!r} in {tabs[:3]}...")
+    # NR6(b): the testers eat the rat's cheese like any food, which is only safe while the yard writes the loot step down
+    # as soon as the autolooted cheese is seen (SpireTutorial.noteCheese)
+    if "loot" in gates and "noteCheese" not in text:
+        print("nightrun yard selftest: the testers eat the rat's cheese, but tutorial.lua no longer writes the loot step "
+              "down when the cheese is seen (SpireTutorial.noteCheese): an eaten cheese would keep the loot gate shut")
+        ok = False
     return ok
 
 
@@ -1244,6 +1250,7 @@ def keepup_selftest() -> bool:
     planted_q = 'say("The bridge is out. Will you {swim} or {climb} round it?")'
     print("nightrun keep-up selftest: planting a new yard gate and a new NPC question (both must be caught)...")
     caught_gate = not yard_selftest(text=planted_gate)
+    caught_gate = caught_gate and not yard_selftest(text=real.replace("noteCheese", "noteNothing"))   # NR6(b)
     caught_q = not question_selftest(files=[planted_q])
     if not (caught_gate and caught_q):
         print(f"nightrun keep-up selftest: the planted gate was {'caught' if caught_gate else 'MISSED'}, the planted "

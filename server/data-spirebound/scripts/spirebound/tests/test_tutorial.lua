@@ -45,3 +45,37 @@ SpireTest.add("tutorial: the Journal has a How do I page", function()
 	SpireTest.eq(r and r.title, "How do I...", "the page exists")
 	SpireTest.eq(#(r.lines or {}) >= 10, true, "it answers at least ten questions")
 end)
+
+-- NR6(b): with autoloot the rat's cheese lands in the backpack by itself; eating it before the loot gate used to keep
+-- that gate shut, because the loot step was only written down when a gate looked at the backpack.
+SpireTest.add("tutorial: a cheese seen in the backpack opens the loot gate even after it is eaten (NR6b)", function()
+	local store = kv.scoped("spiretest-tutorial-cheese")
+	local p = { cheese = 0, msgs = {} }
+	function p:getVocation() return Vocation(0) end
+	function p:getItemCount(id) return id == SpireTutorial.CHEESE and self.cheese or 0 end
+	function p:kv() return { scoped = function() return store end } end
+	function p:sendTextMessage(_, m) table.insert(self.msgs, m) end
+	function p:getPosition() return WorldPoints.tutorial_spawn end
+	for _, s in ipairs(SpireTutorial.STEPS) do
+		store:remove(s)
+	end
+	store:set("kill", true)
+	local function lootGate()
+		return (SpireTutorial.gateOpen("loot", function(s) return SpireTutorial.done(p, s) end))
+	end
+	SpireTest.eq(SpireTutorial.noteCheese(p), false, "nothing to write down before the cheese arrives")
+	p.cheese = 1 -- autoloot puts the cheese in the backpack
+	SpireTest.eq(SpireTutorial.noteCheese(p), true, "the cheese in the backpack is written down")
+	SpireTest.eq(#p.msgs, 1, "and the player is told the gate is open")
+	p.cheese = 0 -- eaten on the way to the gate
+	SpireTest.eq(lootGate(), true, "the loot gate is open with the cheese eaten")
+	SpireTest.eq(SpireTutorial.noteCheese(p), false, "written down once")
+	-- a character with a class has left the yard: nothing is written for it
+	store:remove("loot")
+	p.cheese = 1
+	function p:getVocation() return Vocation(1) end
+	SpireTest.eq(SpireTutorial.noteCheese(p), false, "nothing for a character with a class")
+	for _, s in ipairs(SpireTutorial.STEPS) do
+		store:remove(s)
+	end
+end)

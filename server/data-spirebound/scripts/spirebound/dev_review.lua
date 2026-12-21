@@ -545,6 +545,8 @@ function rv.onSay(player, words, param)
 		logger.info("[LOADTEST] rv where {} x={} y={} z={}", player:getName(), p.x, p.y, p.z)
 	elseif cmd == "yardfight" then -- NR6: a new, classless character at the rat cellar's doorway with the practice club
 		SpireYardFight.start(player, rest)
+	elseif cmd == "yardcheese" then -- NR6(b): beat a real Pen Rat, eat the autolooted cheese, try the loot gate
+		SpireYardCheese.start(player)
 	elseif cmd == "npcspot" then -- NF1: stand next to pair n's (or "A|B"'s) first NPC, facing it, in hearing of the second
 		local pr = SpireNpcPick.floor1Pairs()[tonumber(rest) or 0]
 		local wantA, wantB = rest:match("^(.-)|(.+)$")
@@ -1086,4 +1088,51 @@ function YF.start(player, rest)
 		end
 	end
 	addEvent(tick, 500)
+end
+
+-- NR6(b): "/rv yardcheese": the character becomes a new, classless player in the rat cellar with the tutorial undone,
+-- beats a real Pen Rat (the kill is credited to it, so the engine's autoloot runs), eats every cheese it carries two
+-- seconds later, before reaching any gate, and asks the loot gate whether it would open. Logs what happened.
+SpireYardCheese = SpireYardCheese or {}
+function SpireYardCheese.start(player)
+	local door = WorldPoints.tutorial_cellar_door
+	player:setVocation(Vocation(0))
+	local tut = player:kv():scoped("spirebound-tutorial")
+	for _, s in ipairs(SpireTutorial.STEPS) do
+		tut:remove(s)
+	end
+	player:removeItem(SpireTutorial.CHEESE, player:getItemCount(SpireTutorial.CHEESE))
+	local front = Position(door.x, door.y + 1, door.z)
+	player:teleportTo(front, true)
+	local rat
+	for _, c in ipairs(Game.getSpectators(front, false, false, 8, 8, 8, 8) or {}) do
+		if c:isMonster() and c:getName() == "Pen Rat" then
+			rat = c
+			break
+		end
+	end
+	rat = rat or Game.createMonster("Pen Rat", front, true, true)
+	local pid = player:getId()
+	if not rat then
+		logger.info("[LOADTEST] rv yardcheese {} rat=0", player:getName())
+		return
+	end
+	doTargetCombatHealth(pid, rat, COMBAT_PHYSICALDAMAGE, -1000, -1000, CONST_ME_NONE)
+	addEvent(function()
+		local p = Player(pid)
+		if not p then
+			return
+		end
+		local got = p:getItemCount(SpireTutorial.CHEESE)
+		p:removeItem(SpireTutorial.CHEESE, got) -- eaten on the way, before any gate looks at the backpack
+		addEvent(function()
+			local q = Player(pid)
+			if not q then
+				return
+			end
+			local open = SpireTutorial.gateOpen("loot", function(s) return SpireTutorial.done(q, s) end)
+			logger.info("[LOADTEST] rv yardcheese {} rat=1 kill={} cheese={} left={} gate={}", q:getName(),
+				SpireTutorial.done(q, "kill") and 1 or 0, got, q:getItemCount(SpireTutorial.CHEESE), open and 1 or 0)
+		end, 500)
+	end, 2000)
 end

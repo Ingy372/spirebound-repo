@@ -1499,8 +1499,9 @@ local function eat(player)
     lastEat = t
     for _, c in pairs(g_game.getContainers()) do
         for _, it in ipairs(c:getItems()) do
-            -- (night run) the Arrival Yard's loot gate wants the rat's cheese carried: no eating it before a class
-            if FOOD[it:getId()] and not (plan.fair and it:getId() == 3607 and player:getVocation() == 0) then
+            -- (night run) eats the rat's cheese like any food, as a hungry newcomer would: since NR6(b) the Arrival
+            -- Yard's loot gate stays open once the autolooted cheese has been in the backpack (tutorial.lua noteCheese)
+            if FOOD[it:getId()] then
                 g_game.use(it)
                 foodEaten = foodEaten + 1
                 log('ate item ' .. it:getId())
