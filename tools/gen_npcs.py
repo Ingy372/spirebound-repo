@@ -122,9 +122,9 @@ NPCS = {
         name="Runewright Mael", desc="the runewright", look=(2027, 0, 0, 0, 0, 0),
         greet="Blank runes for your conjuring, |PLAYERNAME|, made cheaper if you bring gems to {craft} with, wands, rods and spellbooks for those who need one, and charmed rings and amulets that wear out with use. Ask for a {trade}.",
         voices=["Blank runes! Ready for your spells!"],
-        # the Amber Waycrystal replaces the old temple teleport scroll (DESIGN.md 3.7; price from tools/balance.py)
-        shop=[("blank rune", 3147, 10, None)] + shop_rows("hearthgate_runewright")
-        + [(crystals.name(1).lower(), crystals.CRYSTALS[1][1], crystals.price(1), None)]),
+        # the Amber Waycrystal replaces the old temple teleport scroll (DESIGN.md 3.7; price from tools/balance.py), and
+        # the Verdant one is the fare up to Highrest (R10b: tools/crystals.py FARE_TOWNS)
+        shop=[("blank rune", 3147, 10, None)] + shop_rows("hearthgate_runewright") + crystals.fare_rows()),
     "hearthgate_tailor": dict(
         name="Tailor Quill", desc="the tailor", look=(128, 95, 113, 114, 76, 0),
         greet="Good cloth for the climb, |PLAYERNAME|, and strong bags to carry your loot home. Bring furs and cloth and I'll {craft} you a hunter's outfit. Ask for a {trade}.",

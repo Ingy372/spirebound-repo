@@ -76,6 +76,12 @@ if ! "${MY[@]}" -N -e "SHOW TABLES LIKE 'server_config'" | grep -q server_config
 fi
 # Local test accounts (roadmap 1.6); safe to repeat
 "${MY[@]}" < "$ROOT/server/sql/dev_accounts.sql"
+# The test database is shared with tools/loadtest.py, whose cases open floors on purpose (/rv hlprep, privprep). A case
+# that stopped half-way left Floor 2 open, and the next boot test then failed tests that expect a fresh, sealed tower
+# (seen 2026-12-21: the Floor 2 gate's boulder and a keeper's sealed-tower line). Every boot test starts sealed.
+if "${MY[@]}" -N -e "SHOW TABLES LIKE 'kv_store'" | grep -q kv_store; then
+  "${MY[@]}" -e "DELETE FROM kv_store WHERE key_name LIKE 'spirebound-floors.%'"
+fi
 ACC=$("${MY[@]}" -N -e "SELECT COUNT(*) FROM accounts WHERE name='jay'")
 CHARS=$("${MY[@]}" -N -e "SELECT COUNT(*) FROM players p JOIN accounts a ON a.id=p.account_id WHERE a.name='jay' AND p.name IN ('Jay','Climber')")
 if [[ "$ACC" != "1" || "$CHARS" != "2" ]]; then echo "FAIL: dev accounts (accounts=$ACC characters=$CHARS)"; exit 1; fi

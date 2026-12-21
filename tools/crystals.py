@@ -22,6 +22,10 @@ MINUTES = 4            # a crystal costs about this many minutes of the floor's 
 MIN_PRICE = 50
 CAST_SECONDS = 3       # standing still before it works (moving or being hurt cancels it)
 FIGHT_LOCK = 10        # seconds after any hit given or taken
+# R10b (2026-12-21), travel fees between the floor towns: every town with a Runewright sells the crystal of every such
+# town, so the fare up and the fare home can be bought on either end (a crystal for a floor not open yet is refused on
+# use). Hearthgate and Highrest so far; a town that gets its own Runewright joins here.
+FARE_TOWNS = (1, 2)
 TOWN_POINT = {1: "hearth_waypoint"}       # the Hearthstone, in the Hearth (2026-11-27)   # floor n's town otherwise: WorldPoints["f<n>_temple"]
 
 
@@ -50,6 +54,11 @@ def floor_gold_h():
     if not f.exists():
         return {}
     return {int(r["floor"]): int(r["gold_h"]) for r in csv.DictReader(open(f))}
+
+
+def fare_rows(gold_h=None):
+    """The crystals a town's Runewright sells: (name, client id, buy, sell) rows, one per fare town."""
+    return [(name(n).lower(), CRYSTALS[n][1], price(n, gold_h), None) for n in FARE_TOWNS]
 
 
 def price(n, gold_h=None):

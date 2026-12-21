@@ -31,10 +31,10 @@ npcConfig.shop = {
 	{ itemName = "bronze amulet", clientId = 3056, buy = 100, sell = 50 },
 	{ itemName = "silver amulet", clientId = 3054, buy = 100, sell = 50 },
 	{ itemName = "scarf", clientId = 3572, buy = 15, sell = 5 },
-	{ itemName = "amber waycrystal (floor 1)", clientId = 3251, buy = 150 },
 	{ itemName = "hailstorm rod", clientId = 3067, buy = 340, sell = 102 },
 	{ itemName = "spellbook of enlightenment", clientId = 8072, buy = 290, sell = 87 },
 	{ itemName = "wand of inferno", clientId = 3071, buy = 340, sell = 102 },
+	{ itemName = "amber waycrystal (floor 1)", clientId = 3251, buy = 150 },
 	{ itemName = "verdant waycrystal (floor 2)", clientId = 11454, buy = 730 },
 }
 

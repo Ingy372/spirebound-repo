@@ -77,8 +77,9 @@ def shops(mounts=True):
         + gen_gear.shop_rows_f2("quartermaster"),
         "merchant": base["floor2_merchant"]["shop"] + _rows(HG["hearthgate_merchant"], {2920, 2853, 3600}),
         "outfitter": base["floor2_outfitter"]["shop"],
-        "runewright": _rows(HG["hearthgate_runewright"]) + gen_gear.shop_rows_f2("runewright")
-        + [(crystals.name(2).lower(), crystals.CRYSTALS[2][1], crystals.price(2), None)],
+        # the fares between the towns (R10b): every town's Runewright sells every town's Waycrystal (tools/crystals.py)
+        "runewright": [r for r in _rows(HG["hearthgate_runewright"]) if r[1] not in {i for _c, i in crystals.CRYSTALS.values()}]
+        + gen_gear.shop_rows_f2("runewright") + crystals.fare_rows(),
         "inn": _rows(HG["hearthgate_innkeeper"]),
         "smith": _rows(HG["hearthgate_weaponsmith"]) + gen_gear.shop_rows_f2("smith"),          # AR4: Floor 2's bottom rungs
         "armourer": _rows(HG["hearthgate_armorer"]) + gen_gear.shop_rows_f2("armourer"),

@@ -524,7 +524,10 @@ def write(rows, problems, tasks):
           + (", ".join(f"Floor {r['floor']} ({r['real_band_hours']} h against {TARGETS[r['floor']]['hours']})" for r in off) or "none") + ".", "",
           "## Waycrystals (a gold sink, DESIGN.md 3.7)",
           "Each floor's crystal costs about 4 minutes of that floor's hunting income (a trip there and back about 8): "
-          + ", ".join(f"Floor {r['floor']} {__import__('crystals').price(r['floor'], {x['floor']: x['gold_h'] for x in rows}):,}" for r in rows) + ".", "",
+          + ", ".join(f"Floor {r['floor']} {__import__('crystals').price(r['floor'], {x['floor']: x['gold_h'] for x in rows}):,}" for r in rows) + ".",
+          "The fares between the floor towns (R10b): every town with a Runewright ("
+          + ", ".join(f"Floor {n}" for n in __import__('crystals').FARE_TOWNS) + ") sells every one of those towns' crystals, "
+          "so the trip up and the trip home are paid for on either end (walking the floors stays free).", "",
           "## Cooking (QA1, a levelled skill with small fight boosts)",
           "Meals give one boost for 30 minutes of play (Fine +25%, Masterwork +50% from cooks 20 and 40 levels above the dish); "
           "a Masterwork Floor 1 meal's damage stays under a quarter of what Floor 1's best gear adds: "
@@ -685,6 +688,26 @@ def fold_markdown():
 
 
 # ---------------------------------------------------------------- gear progression (docs/superpowers/specs/2026-11-23-gear-progression-design.md)
+def fare_problems(gold_h=None):
+    """R10b: the fares between the floor towns. Every town with a Runewright sells the Waycrystal of every such town,
+    at that floor's price (tools/crystals.py FARE_TOWNS): the fare up and the fare home, both gold sinks."""
+    import crystals
+    import gen_npcs
+    import highrest_people
+    out = []
+    shops = {1: ("Runewright Mael", gen_npcs.NPCS["hearthgate_runewright"]["shop"]),
+             2: ("Runewright Tesk", highrest_people.shops()["runewright"])}
+    for town in crystals.FARE_TOWNS:
+        who, rows = shops.get(town, ("Floor %d's Runewright" % town, []))
+        sold = {cid: buy for _n, cid, buy, _s in rows}
+        for n in crystals.FARE_TOWNS:
+            iid, want = crystals.CRYSTALS[n][1], crystals.price(n, gold_h)
+            if sold.get(iid) != want:
+                out.append(f"{who} should sell the {crystals.name(n)} for {want} gold (the fare between the towns), "
+                           f"sells it for {sold.get(iid)}")
+    return out
+
+
 def gear_problems():
     """Ceiling rule (4.3), shop rule (4.9), pacing of style (4.2) and Hearth Shards (4.4)."""
     import gen_gear as g
@@ -887,6 +910,7 @@ def main(argv):
     rows, problems = rows_and_problems(monsters, floors, prices, houses, tasks)
     problems += spawn_rule_problems()
     problems += gear_problems()
+    problems += fare_problems()                    # R10b: the fares between the floor towns
     problems += quality_problems()                 # QA5 weapon qualities
     import gen_gear as _ar                         # AR1 the Armoury: boss clear, found rungs 5-15% up, kinds even, ladders rise
     problems += _ar.armoury_problems() + _ar.ar2_problems()

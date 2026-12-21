@@ -8,6 +8,12 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q160. Item repairs: should gear wear out at all? (2026-12-21, roadmap R10b)
+The plan lists repair costs as a way gold leaves the game, but repairs only work if weapons and armour wear out, and wear is a chore (watching a bar, walking to a smith). The other half of the task, travel fees between the floor towns, is built: both towns' Runewrights now sell both towns' Waycrystals. Details: `docs/superpowers/specs/2026-12-21-gold-sinks-repairs-and-travel-design.md`.
+- **My recommendation:** no repairs. Gear never wears out. The other sinks already take out enough gold (no floor floods with gold in the balance tables).
+- **Other ways:** wear only from dying: the Spirebound pieces you wore are "battered" (5% weaker) until a smith mends them for about 5 minutes of hunting income each (Normal mode only). Or Tibia-style refills for the few rings and amulets that already wear out.
+- **Jay's answer:**
+
 ### Q158. A new character's money for potions, levels 2 to 10: keep it as it is? (2026-12-21, roadmap NR6 parts a and c)
 The first night runs said new characters had too little money for potions at levels 2 to 8 and died without any. Checked: they had the money (560 to 1,140 gold in the bank) but a shop bug kept them from buying, since fixed. By the numbers, a new character leaves the Arrival Yard with 5 health and 5 mana potions and 100 gold from the yard quest, reaches level 8 in about 7 minutes of hunting with about 270 gold, and can stock at least one more half-hour trip of potions at every level up to 10; every hunting ground at those levels pays at least twice what its potions cost. The rat cellar (part a) was measured the same way: a newcomer who fights at the doorway as the yard teaches does not die. The table is in ECONOMY.md, and the economy check now fails if a price change ever makes these levels too tight.
 - **My recommendation:** keep both as they are, and look again at the next night run.

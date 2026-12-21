@@ -39,6 +39,7 @@ No longer within 15% of the hours target once the bonuses are counted: Floor 2 (
 
 ## Waycrystals (a gold sink, DESIGN.md 3.7)
 Each floor's crystal costs about 4 minutes of that floor's hunting income (a trip there and back about 8): Floor 1 150, Floor 2 730, Floor 3 930, Floor 4 1,200, Floor 5 1,470, Floor 6 1,770, Floor 7 2,330, Floor 8 2,330, Floor 9 2,890, Floor 10 3,430.
+The fares between the floor towns (R10b): every town with a Runewright (Floor 1, Floor 2) sells every one of those towns' crystals, so the trip up and the trip home are paid for on either end (walking the floors stays free).
 
 ## Cooking (QA1, a levelled skill with small fight boosts)
 Meals give one boost for 30 minutes of play (Fine +25%, Masterwork +50% from cooks 20 and 40 levels above the dish); a Masterwork Floor 1 meal's damage stays under a quarter of what Floor 1's best gear adds: Grilled Minnow (Cooking 0, hearty); Seared Meat (Cooking 0, spiced); Smoked Perch (Cooking 4, broth); Boar Roast (Cooking 6, ironskin); Roast Truffle (Cooking 10, keen); Baked Turtle Egg (Cooking 12, trail); Carp Steak (Cooking 15, mender); Honey-Glazed Ham (Cooking 20, hearty); Hunter's Roast (Cooking 22, spiced); Herb-Crusted Perch (Cooking 24, broth); Truffle Omelette (Cooking 26, ironskin); Bramble Tart (Cooking 28, ward_earth); Whiskers Pie (Cooking 30, ward_fire).

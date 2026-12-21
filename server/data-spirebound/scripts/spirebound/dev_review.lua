@@ -592,9 +592,9 @@ function rv.onSay(player, words, param)
 		player:setBankBalance(player:getBankBalance() + 1000)
 		state(player, "goto")
 	elseif cmd == "crystalfloor" then
-		local iid = 3251
+		local mode, x, y, z, item = rest:match("^(%a+)%s+(%d+)%s+(%d+)%s+(%d+)%s*(%d*)$")
+		local iid = tonumber(item) or 3251 -- R10b: another floor's crystal (the Verdant one: 11454)
 		local def = SpireCrystalData.byItem[iid]
-		local mode, x, y, z = rest:match("^(%a+)%s+(%d+)%s+(%d+)%s+(%d+)$")
 		player:teleportTo(Position(tonumber(x), tonumber(y), tonumber(z)), true)
 		local me = player:getPosition()
 		local spot = Position(me.x - 1, me.y, me.z)
@@ -615,7 +615,7 @@ function rv.onSay(player, words, param)
 				m:remove()
 			end
 		end
-		local choices = SpireCrystals.choices(1, player:getLevel(), "town")
+		local choices = SpireCrystals.choices(def.floor or 1, player:getLevel(), "town")
 		local town = SpireCrystals.townPos(def)
 		local g = choices[2] and choices[2].pos or { 0, 0, 0 }
 		logger.info("[LOADTEST] rv crystalfloor {} had={} spot={},{},{} town={},{},{} ground={},{},{} gid={}", player:getName(), had,
@@ -623,7 +623,8 @@ function rv.onSay(player, words, param)
 	elseif cmd == "crystalcount" then
 		local me = player:getPosition()
 		local t = Tile(Position(me.x - 1, me.y, me.z))
-		logger.info("[LOADTEST] rv crystalcount {} carried={} x={} y={} z={}", player:getName(), player:getItemCount(3251), me.x, me.y, me.z)
+		logger.info("[LOADTEST] rv crystalcount {} carried={} verdant={} x={} y={} z={}", player:getName(), player:getItemCount(3251),
+			player:getItemCount(11454), me.x, me.y, me.z)
 	elseif cmd == "chestprep" then
 		local gid, alt = rest:match("^(%S+)%s*(%a*)$")
 		player:kv():scoped("spirebound-chests"):remove(gid)

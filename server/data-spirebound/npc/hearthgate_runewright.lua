@@ -31,6 +31,7 @@ npcConfig.shop = {
 	{ itemName = "silver amulet", clientId = 3054, buy = 100, sell = 50 },
 	{ itemName = "scarf", clientId = 3572, buy = 15, sell = 5 },
 	{ itemName = "amber waycrystal (floor 1)", clientId = 3251, buy = 150 },
+	{ itemName = "verdant waycrystal (floor 2)", clientId = 11454, buy = 730 },
 }
 
 local keywordHandler = KeywordHandler:new()

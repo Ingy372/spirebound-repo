@@ -200,11 +200,11 @@ Kept so nothing is lost. Several wait on Jay's answers to Q54-Q61 (the review's 
 
 **Systems waiting on a decision**
 - [ ] **N5 One Journal page for daily and weekly rewards** (new; Q58): fold the overlapping reward loops into three or four, shown in one place.
+- [ ] **R23 Item repairs, only if Jay wants them** (cut from R10b, 2026-12-21; Q160, recommended: none): if Jay picks wear from dying, a death leaves the Spirebound pieces worn "battered" (5% less power) until a smith mends them for about 5 minutes of that floor's hunting each, Normal mode only; design `docs/superpowers/specs/2026-12-21-gold-sinks-repairs-and-travel-design.md`. Done when: Jay has answered Q160, and either nothing is built (his answer is none) or a test character dies, finds its sword battered, pays the smith and gets the full power back, with `tools/balance.py` pricing the repair.
 - [ ] **3.5b Workshop bench and garden** (needs a crafting/cooking design; Q57 may cut it).
 - [~] **J5 Economy** / **J5c Crafting playtest in the client** (Q57).
 - [~] **J9 Ten-minute mini events** *(the Tower Quiz is built. Still to do: snowball fight, last man standing)* (Q59: events wait for players).
 - [ ] **J15c Wild PvP verdict**: after a few weeks of the weekly event, ask the players.
-- [ ] **R10b Missing gold sinks** (cut from R10): item repairs (design first) and travel fees between floor towns. Done when: one exists in game with a test, and `tools/balance.py` counts it.
 - [ ] **2.13 🧑 Phase 2 playtest** (core systems). **3.7 🧑 Phase 3 playtest** (houses and gambling; Q56). Done when: Jay has played each phase's checklist and written his notes (or "fine") in PLAYTEST.md.
 
 **Small spell and item jobs**

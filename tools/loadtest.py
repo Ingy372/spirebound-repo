@@ -443,17 +443,19 @@ def _check_fish(lines):
 MEADOW = [(1250, 1052, 7), (1250, 1056, 7), (1250, 1060, 7)]   # open meadow east of the labyrinth corridor
 _h = _world_point("boss_private_floor1")
 BOSS_HALL = (_h[0] + 2, _h[1] + 4, _h[2])                     # inside the private boss hall
+_t = _world_point("temple_hearthgate")
+HEARTH_SQUARE = (_t[0] + 2, _t[1] + 2, _t[2])                # in Hearthgate, beside the Hearthstone (R10b)
 
 
-def crystal_steps(mode, at, choice):
+def crystal_steps(mode, at, choice, iid=3251, before=()):
     x, y, z = at
-    return [[(3, "say", "/rv crystalfloor %s %d %d %d" % (mode, x, y, z)), (1, "use", "%d %d %d 3251 1" % (x - 1, y, z)),
+    return [list(before) + [(3, "say", "/rv crystalfloor %s %d %d %d %d" % (mode, x, y, z, iid)), (1, "use", "%d %d %d %d 1" % (x - 1, y, z, iid)),
              (1, "modal", "7301 1 %d" % choice), (5, "say", "/rv crystalcount")]]
 
 
 def _check_crystal(want):
     def check(lines):
-        f, c = _rv(lines, "crystalfloor")[0], _rv(lines, "crystalcount")[0]
+        f, c = _rv(lines, "crystalfloor")[0], _rv(lines, "crystalcount")[-1]
         here = (c["x"], c["y"], c["z"])
         town = tuple(int(v) for v in f["town"].split(","))
         ground = tuple(int(v) for v in f["ground"].split(","))
@@ -645,6 +647,16 @@ REVIEW_CASES = [
                   (1, "say", "/rv crystalcount")]], stay=3,
          check=lambda lines: (_rv(lines, "crystalcount")[0]["carried"] == 1 and _rv(lines, "goto")[0]["gold"] - 150 >= 0,
                               "carried %(carried)s after buying" % _rv(lines, "crystalcount")[0])),
+    # R10b, the fares between the floor towns: Hearthgate's Runewright sells the Verdant Waycrystal (the fare up), and one
+    # used in Hearthgate with Floor 2 open takes the climber to Highrest (Floor 2 is sealed again afterwards: the test
+    # database is shared with the boot test)
+    dict(name="R10b Runewright Mael sells the Verdant Waycrystal, the fare up, and one used in Hearthgate goes to Highrest",
+         voc=4, level=30, stay=3,
+         logins=[[(3, "say", "/rv hlprep"), (1, "say", "/rv goto Runewright Mael"), (1, "say", "hi"), (1, "npc", "trade"),
+                  (1, "buy", "11454 1"), (1, "say", "/rv crystalcount"), (1, "npc", "bye")]
+                 + crystal_steps("plain", HEARTH_SQUARE, 1, 11454)[0] + [(1, "say", "/rv floorsreset")]],
+         check=lambda lines: (lambda bought, went: (bought == 1 and went[0], "Verdant Waycrystals carried after buying from Mael: %s; %s"
+                                                    % (bought, went[1])))(_rv(lines, "crystalcount")[0]["verdant"], _check_crystal("town")(lines))),
     dict(name="TC1 a Waycrystal to Hearthgate", voc=4, level=30, ground="wolf_copse",
          logins=crystal_steps("plain", MEADOW[0], 1), stay=3, check=_check_crystal("town")),
     dict(name="TC1 a Waycrystal to a hunting ground's gate", voc=4, level=30,
