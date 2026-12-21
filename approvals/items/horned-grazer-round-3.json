@@ -1,0 +1,15 @@
+{
+  "id": "horned-grazer-round-3",
+  "title": "Horned Grazer, round 3: a stocky ram, with the rider seated",
+  "kind": "art",
+  "date": "2026-12-21",
+  "status": "open",
+  "ask": "Is the ram at the level of the hart and the steer, and does the rider sit right? Left: the Tibia mount. Right: ours.",
+  "recommend": "Yes",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/rebase/grazer_v4.png",
+    ".local/review/rebase/grazer_v4_rider.png"
+  ]
+}
