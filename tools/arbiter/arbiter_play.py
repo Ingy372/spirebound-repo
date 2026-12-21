@@ -337,6 +337,48 @@ def arcs():
     return all(p.results)
 
 
+# ---------------------------------------------------------------- AI2g2
+def scar():
+    """AI2g2: a failed defence's scar is approved through Jay's own command, test characters hunting the scarred ground
+    win it back with real kills, and the mood word returns to Calm. (The fast test server needs 20 kills, not 300.)"""
+    p = Play()
+    try:
+        p.clean(["arbiter_arcs", "arbiter_moves", "arbiter_events", "arbiter_state"])
+    except SystemExit:
+        pass
+    rows, names = p.bots([(841, "boar_meadow"), (842, "boar_meadow"), (843, "boar_meadow"), (844, "boar_meadow")], level=30)
+    p.start(rows)
+    lead = ([(3, "say", "/arb lua arcsauto off"), (2, "say", "/arb lua scarpend boar_meadow"), (2, "say", "/arb lua scarstate"),
+             (2, "say", "/arb lua scaryes")] + [(20, "say", "/arb lua scarstate")] * 40)
+
+    async def session():
+        await asyncio.gather(p.play(names[0], lead, 5), *[p.play(n, [(30, "say", "/arb lua scarstate")] * 27, 5) for n in names[1:]])
+
+    try:
+        asyncio.run(session())
+        time.sleep(3)
+    finally:
+        p.stop()
+    log = p.log()
+    before = [kv for n, kv in p.arb("scarstate") if n == names[0]]
+    yes = [kv for _n, kv in p.arb("scaryes")]
+    p.check(before and before[0]["pending"].startswith("breakout|boar_meadow") and before[0]["scar"] == "none",
+            "a scar waited for the yes and nothing was scarred before it", before[:1])
+    p.check(yes and yes[0]["scar"] == "boar_meadow" and yes[0]["left"] > 0 and yes[0]["mood"] == "Wrathful",
+            "the yes (Jay's own /arbiter scar command) scarred Boar Meadow and the Spire turned Wrathful", yes[:1])
+    states = [kv for _n, kv in p.arb("scarstate")]
+    lefts = [kv["left"] for kv in states if kv["scar"] == "boar_meadow"]
+    p.check(len(set(lefts)) > 2 and lefts[0] < yes[0]["left"] and min(lefts) < lefts[0], "the test characters' kills there counted down",
+            f"kills left at each read: {lefts}" if lefts else "no reads")
+    moved = p.rows("SELECT `why` FROM arbiter_moves WHERE `kind` = 'scar' AND `after` = 'won back'")
+    p.check(moved and moved[0][0] == "climbers won it back", "it was won back by the climbers, not by the week running out", moved[:1])
+    after = [kv for kv in states if kv["scar"] == "none" and lefts]
+    moods = re.findall(r"Arbiter mood (\w+) \(threat (\d+)\)", log)
+    p.check(after and after[-1]["mood"] == "Calm" and moods and moods[-1][0] == "Calm",
+            "and the mood word returned to Calm", f"moods {[m for m, _ in moods]}; last read {after[-1:] or states[-1:]}")
+    return all(p.results)
+
+
 # ---------------------------------------------------------------- AI2h
 def justice():
     p = Play()
@@ -641,7 +683,7 @@ def watch():
     return all(p.results)
 
 
-MODES = {"brain": brain, "dials": dials, "moments": moments, "arcs": arcs, "justice": justice, "workshop": workshop, "mind": mindcheck,
+MODES = {"brain": brain, "dials": dials, "moments": moments, "arcs": arcs, "scar": scar, "justice": justice, "workshop": workshop, "mind": mindcheck,
          "watch": watch}
 
 if __name__ == "__main__":

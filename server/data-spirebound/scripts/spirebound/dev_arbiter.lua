@@ -167,6 +167,21 @@ SpireArbiterDev.arcstate = function(player)
 		marching = a and a.leader and 1 or 0, scar = A.state("scar_pending") or "" }
 end
 
+-- AI2g2 checks: the scar seen in play
+SpireArbiterDev.scarpend = function(player, arg) -- "/arb lua scarpend <ground>": a failed defence's scar waits for a yes
+	A.setState("scar_pending", "breakout|" .. arg)
+	return { pending = A.state("scar_pending") }
+end
+SpireArbiterDev.scaryes = function(player) -- "/arb lua scaryes": Jay's own "/arbiter scar yes", through the same command
+	A.gmCommands.scar(player, "yes")
+	return { scar = A.scar and A.scar.ground or "none", left = A.scar and A.scar.left or 0, mood = A.mood() }
+end
+SpireArbiterDev.scarstate = function(player)
+	local s = A.scar
+	return { scar = s and s.ground or "none", left = s and s.left or 0, mood = A.mood(), place = A.placeOf(player:getPosition()),
+		pending = A.state("scar_pending") or "" }
+end
+
 -- AI2h checks
 SpireArbiterDev["goto"] = function(player, arg) -- "/arb lua goto <ground>": stand at that ground's first spot
 	-- (and count as having played three hours: test characters otherwise keep the new character's 2-hour shield)
