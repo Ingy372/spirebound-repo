@@ -658,10 +658,13 @@ function rv.onSay(player, words, param)
 	elseif cmd == "yardcheese" then -- NR6(b): beat a real Pen Rat, eat the autolooted cheese, try the loot gate
 		SpireYardCheese.start(player)
 	elseif cmd == "npcspot" then -- NF1: stand next to pair n's (or "A|B"'s) first NPC, facing it, in hearing of the second
-		local pr = SpireNpcPick.floor1Pairs()[tonumber(rest) or 0]
+		SpireNpcPick.sendHome(SpireNpcPick.FLOORS)
+		local all = SpireNpcPick.npcPairs(SpireNpcPick.FLOORS)
+		local pr = all[tonumber(rest) or 0]
 		local wantA, wantB = rest:match("^(.-)|(.+)$")
 		if wantA then
-			for _, x in ipairs(SpireNpcPick.floor1Pairs()) do
+			pr = nil
+			for _, x in ipairs(all) do
 				if x.a.name == wantA and x.b.name == wantB then
 					pr = x
 				end
@@ -677,12 +680,44 @@ function rv.onSay(player, words, param)
 					spot, dir = s2, d2
 				end
 			end
+			local na = Npc(pr.a.name)
+			if wantA and na and b then
+				-- naming the other: stand as near both as the floor allows, still facing the first, so the one named
+				-- still hears "trade" after either of them wanders a step (NPCs listen 3 tiles out, walk 1 from home)
+				local ap, bp, best = na:getPosition(), b:getPosition(), nil
+				for dx = -2, 2 do
+					for dy = -2, 2 do
+						local s = Position(ap.x + dx, ap.y + dy, ap.z)
+						local tl = Tile(s)
+						if (dx ~= 0 or dy ~= 0) and tl and tl:isWalkable(false, false, false, false, true) and not tl:getHouse()
+							and na:isInTalkRange(s) and b:isInTalkRange(s) then
+							local far = math.max(s:getDistance(ap), s:getDistance(bp))
+							local key = far * 100 + s:getDistance(ap) * 10 + (dx + 2) * 0.1 + (dy + 2) * 0.01
+							if not best or key < best.key then
+								best = { key = key, s = s, dx = -dx, dy = -dy }
+							end
+						end
+					end
+				end
+				if best then
+					spot = best.s
+					if math.abs(best.dx) >= math.abs(best.dy) then
+						dir = best.dx > 0 and DIRECTION_EAST or DIRECTION_WEST
+					else
+						dir = best.dy > 0 and DIRECTION_SOUTH or DIRECTION_NORTH
+					end
+				end
+			end
+			if Floors.at(spot) == 2 and not Floors.get(1).bossDeadAt then
+				Floors.recordClear(1, { "Loadbot" }, nil, 0) -- Floor 2 open on this test copy
+			end
 			player:teleportTo(spot, true)
 			player:setDirection(dir)
-			logger.info("[LOADTEST] rv npcspot {} a={} b={} bword={}", player:getName(), (pr.a.name:gsub(" ", "_")), (pr.b.name:gsub(" ", "_")),
+			logger.info("[LOADTEST] rv npcspot {} a={} b={} floor={} of={} bword={}", player:getName(), (pr.a.name:gsub(" ", "_")),
+				(pr.b.name:gsub(" ", "_")), Floors.at(pr.a.pos) or 0, #all,
 				SpireNpcPick.nameWords(pr.b.name)[#SpireNpcPick.nameWords(pr.b.name)])
 		else
-			logger.info("[LOADTEST] rv npcspot {} a=none", player:getName())
+			logger.info("[LOADTEST] rv npcspot {} a=none named={} of={}", player:getName(), wantA and "yes" or "no", #all)
 		end
 	elseif cmd == "goto" then
 		local n = Npc(rest)

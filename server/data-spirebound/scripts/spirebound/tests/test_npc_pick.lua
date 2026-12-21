@@ -25,8 +25,8 @@ SpireTest.add("NF1: the picker's rule (named, busy, facing, nearest, ties by nam
 	SpireTest.eq(P.installed, true, "the shared NPC code is hooked")
 end)
 
-SpireTest.add("NF1: every Floor 1 pair in hearing of each other: the one you face answers, a name picks the other", function()
-	local pairs_ = P.floor1Pairs()
+SpireTest.add("NF1: every Floor 1 and 2 pair in hearing of each other: the one you face answers, a name picks the other", function()
+	local pairs_ = P.npcPairs(P.FLOORS)
 	SpireTest.eq(#pairs_ >= 6, true, "the known neighbours are found (" .. #pairs_ .. " pairs)")
 	local names, bad = {}, {}
 	for _, pr in ipairs(pairs_) do
@@ -39,8 +39,11 @@ SpireTest.add("NF1: every Floor 1 pair in hearing of each other: the one you fac
 		end
 		names[#names + 1] = pr.a.name .. " > " .. pr.b.name
 	end
-	logger.info("[Spirebound] NF1 Floor 1 NPC pairs within hearing: {}", table.concat(names, "; "))
+	logger.info("[Spirebound] NF1 Floor 1 and 2 NPC pairs within hearing ({}): {}", #names, table.concat(names, "; "))
 	SpireTest.eq(#bad, 0, "every pair picks right: " .. table.concat(bad, ", "))
+	local f2 = P.townNpcs({ [2] = true })
+	logger.info("[Spirebound] NF1 Floor 2 NPCs in the check: {}", #f2)
+	SpireTest.eq(#f2 >= 15, true, "Floor 2's people, map and script-placed, are in the check (" .. #f2 .. ")")
 	local found = table.concat(names, ";")
 	for _, want in ipairs({ "Alchemist Ivo > Tailor Quill", "Merchant Wenna > Quartermaster Bryn", "Weaponsmith Garrick > Armorer Hesta" }) do
 		SpireTest.eq(found:find(want, 1, true) ~= nil, true, "the night run's pair " .. want .. " is in the list")

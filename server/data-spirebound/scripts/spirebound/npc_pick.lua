@@ -207,24 +207,53 @@ function P.install()
 	return true
 end
 
--- (for the tests and the test server's /rv npcspot) -- Floor 1 NPCs from the spawn file, at their live places
-function P.floor1Npcs()
+-- the floors whose NPCs the tests and /rv npcspot check (Floor 2 opened 2026-12-07)
+P.FLOORS = { [1] = true, [2] = true }
+
+-- (for the tests and the test server's /rv npcspot) -- every NPC on the given floors (default Floor 1) with its home:
+-- the map's NPCs at their spawn's centre (world/spirebound-npc.xml), and the people put out at start-up by script
+-- (Highrest's, scripts/spirebound/highrest_people.lua, and Hearthgate's townsfolk, townlife.lua) where they were put.
+-- Staff inside player houses are left out: nobody stands in a house to shop.
+function P.homes()
+	local homes = {}
 	local f = io.open(DATA_DIRECTORY .. "/world/spirebound-npc.xml", "r")
-	if not f then
-		return {}
+	if f then
+		local text = f:read("*a")
+		f:close()
+		for cx, cy, cz, name in text:gmatch('<npc centerx="(%d+)" centery="(%d+)" centerz="(%d+)"[^>]*>%s*<npc name="([^"]+)"') do
+			homes[name] = homes[name] or Position(tonumber(cx), tonumber(cy), tonumber(cz))
+		end
 	end
-	local text = f:read("*a")
-	f:close()
-	local out, seen = {}, {}
-	for name in text:gmatch('<npc name="([^"]+)"') do
-		local n = not seen[name] and Npc(name)
-		seen[name] = true
-		if n and Floors.at(n:getPosition()) == 1 then
-			out[#out + 1] = { name = name, pos = n:getPosition() }
+	for _, placed in ipairs({ SpireHighrest and SpireHighrest.placed or {}, SpireTownlife and SpireTownlife.placed or {} }) do
+		for name, pos in pairs(placed) do
+			homes[name] = homes[name] or Position(pos.x, pos.y, pos.z)
+		end
+	end
+	return homes
+end
+
+function P.townNpcs(floors)
+	floors = floors or { [1] = true }
+	local out = {}
+	for name, home in pairs(P.homes()) do
+		local n = Npc(name)
+		if n and floors[Floors.at(home)] then
+			out[#out + 1] = { name = name, pos = n:getPosition(), home = home }
 		end
 	end
 	table.sort(out, function(x, y) return x.name < y.name end)
 	return out
+end
+
+-- (test server only, /rv npcspot) every NPC on those floors back on its home tile, so the list of pairs is the same
+-- from one test to the next however they have wandered
+function P.sendHome(floors)
+	for _, x in ipairs(P.townNpcs(floors)) do
+		local n = Npc(x.name)
+		if n and n:getPosition() ~= x.home then
+			n:teleportTo(x.home, true)
+		end
+	end
 end
 
 -- Where a player would stand to talk to NPC A (next to it, or two tiles away across a counter) where NPC B hears them
@@ -265,9 +294,13 @@ function P.spotNear(a, b)
 	return nil
 end
 
--- every pair where a player talking to A is heard by B too, with the spot they'd stand on
-function P.floor1Pairs()
-	local list, pairs_ = P.floor1Npcs(), {}
+function P.floor1Npcs()
+	return P.townNpcs({ [1] = true })
+end
+
+-- every pair where a player talking to A is heard by B too, with the spot they'd stand on (default Floor 1)
+function P.npcPairs(floors)
+	local list, pairs_ = P.townNpcs(floors), {}
 	for _, a in ipairs(list) do
 		for _, b in ipairs(list) do
 			if a.name ~= b.name and a.pos.z == b.pos.z and a.pos:getDistance(b.pos) <= 9 then
@@ -283,6 +316,10 @@ function P.floor1Pairs()
 		end
 	end
 	return pairs_
+end
+
+function P.floor1Pairs()
+	return P.npcPairs({ [1] = true })
 end
 
 local startup = GlobalEvent("SpireNpcPickStartup")
