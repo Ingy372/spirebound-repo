@@ -3,12 +3,16 @@
   "title": "Fell Pony: pick the neck thickness (A, B or C)",
   "kind": "art",
   "date": "2026-12-14",
-  "status": "open",
+  "status": "answered",
   "ask": "Which neck: A (one pixel thicker), B (two pixels thicker) or C (the skinny one)?",
   "recommend": "B",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/hl10/c/neck3/east_ABC.png"
-  ]
+  ],
+  "answer": {
+    "words": "ok im done with this pipeline. (2026-12-20: the from-scratch pony ended; mounts are built on Tibia bases now)",
+    "date": "2026-12-21"
+  }
 }
