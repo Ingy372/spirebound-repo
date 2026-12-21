@@ -926,6 +926,9 @@ def _plain_left(itemtype, cap=5000):
     return f"; its quest weapon taken out of its hand, a plain item {itemtype} put there; capacity {cap}"
 
 
+ARROW_IDS = (3447, 3448, 3449)       # arrow, poison and burst: whichever its quiver holds (a band run's tester has better ones)
+
+
 def p_own_ranger():
     """AR5: a Ranger finds our own ashwood longbow, ranger's hood and ranger's cloak (proof drops in its backpack, as if
     from Ruin Archers and the bandit elites) and wears all three, leaves the starweave hat (an Arcanist's or Mystic's) in
@@ -934,7 +937,7 @@ def p_own_ranger():
     how = prepare("Ranger", level=28, pos=HD.places()["temple hearthgate"], clear_loot=True, coins=800, bank=2000,
                   add=((8029, 1), (3405, 1), (17829, 1), (6096, 1), (16124, 10)) + SUPPLIED)
     how += _plain_left(3350)
-    arrows0 = _ammo(3447)
+    arrows0 = sum(_ammo(i) for i in ARROW_IDS)
     p = Proof("own_ranger", "Ranger")
     try:
         p.start()
@@ -952,7 +955,7 @@ def p_own_ranger():
         still = any("ashwood longbow" in x for x in (st.get("worn") or []))
     finally:
         p.stop()
-    shot = arrows0 - _ammo(3447)
+    shot = arrows0 - sum(_ammo(i) for i in ARROW_IDS)
     ok = mine and not hat and tiered and kills > 0 and shot > 0 and still
     return ok, (f"worn: {', '.join(worn)}; equip notes: {' / '.join(seen) or 'none'}; starweave hat worn: {hat}; tier 1 on "
                 f"the ashwood longbow: {tiered}; hunted Wolf Copse with it: {kills} kills, {shot} arrows shot, still in hand: "
