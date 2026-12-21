@@ -545,6 +545,12 @@ function rv.onSay(player, words, param)
 		logger.info("[LOADTEST] rv where {} x={} y={} z={}", player:getName(), p.x, p.y, p.z)
 	elseif cmd == "yardfight" then -- NR6: a new, classless character at the rat cellar's doorway with the practice club
 		SpireYardFight.start(player, rest)
+	elseif cmd == "rwarmour" then -- RW2: kill an armour-dropping monster for real until its armour turns up
+		SpireRw2.armour(player, rest)
+	elseif cmd == "rwhound" then -- RW2: the Gate Hound's own rewards for a party, on a forced roll
+		SpireRw2.hound(player, rest)
+	elseif cmd == "rwquest" then -- RW2: a quest ready to report at its giver, then what the report handed over
+		SpireRw2.quest(player, rest)
 	elseif cmd == "yardcheese" then -- NR6(b): beat a real Pen Rat, eat the autolooted cheese, try the loot gate
 		SpireYardCheese.start(player)
 	elseif cmd == "npcspot" then -- NF1: stand next to pair n's (or "A|B"'s) first NPC, facing it, in hearing of the second
@@ -1136,4 +1142,191 @@ function SpireYardCheese.start(player)
 				SpireTutorial.done(q, "kill") and 1 or 0, got, q:getItemCount(SpireTutorial.CHEESE), open and 1 or 0)
 		end, 500)
 	end, 2000)
+end
+
+-- RW2: rewards worth keeping, seen with real characters on the test copy.
+SpireRw2 = SpireRw2 or {}
+
+local function countIn(container, id)
+	local n = 0
+	for i = 0, container:getSize() - 1 do
+		local it = container:getItem(i)
+		if it then
+			if it:getId() == id then
+				n = n + it:getCount()
+			end
+			if it:isContainer() then
+				n = n + countIn(it, id)
+			end
+		end
+	end
+	return n
+end
+
+local function countReward(container, rid)
+	local n = 0
+	for i = 0, container:getSize() - 1 do
+		local it = container:getItem(i)
+		if it then
+			if it:getCustomAttribute("sb_reward") == rid then
+				n = n + 1
+			end
+			if it:isContainer() then
+				n = n + countReward(it, rid)
+			end
+		end
+	end
+	return n
+end
+
+local function inCorpses(pos, id)
+	local n = 0
+	local t = Tile(pos)
+	for _, it in ipairs(t and t:getItems() or {}) do
+		if it:isContainer() then
+			n = n + countIn(it, id)
+		end
+	end
+	return n
+end
+
+-- "/rv rwarmour <item id> <tries> <monster name>": the monster is made beside the character and beaten with the
+-- character's credit (the engine rolls its loaded loot, autoloot takes what fits), up to <tries> times, until the
+-- armour piece is in the corpse or the backpack. Logs where it was found.
+function SpireRw2.armour(player, rest)
+	local iid, tries, name = rest:match("^(%d+)%s+(%d+)%s+(.+)$")
+	iid, tries = tonumber(iid), tonumber(tries)
+	local pid = player:getId()
+	local spot = player:getPosition()
+	local before = player:getItemCount(iid)
+	local kills, i = 0, 0
+	local function step()
+		local p = Player(pid)
+		if not p then
+			return
+		end
+		i = i + 1
+		local m = Game.createMonster(name, Position(spot.x + 1, spot.y, spot.z), true, true)
+		if not m then
+			logger.info("[LOADTEST] rv rwarmour {} made=0", p:getName())
+			return
+		end
+		local where = m:getPosition()
+		doTargetCombatHealth(pid, m, COMBAT_PHYSICALDAMAGE, -m:getMaxHealth() * 3, -m:getMaxHealth() * 3, CONST_ME_NONE, ORIGIN_MELEE)
+		kills = kills + 1
+		addEvent(function()
+			local q = Player(pid)
+			if not q then
+				return
+			end
+			local corpse, bag = inCorpses(where, iid), q:getItemCount(iid) - before
+			if corpse + bag > 0 or i >= tries then
+				logger.info("[LOADTEST] rv rwarmour {} made=1 item={} kills={} corpse={} backpack={}", q:getName(), iid, kills, corpse, bag)
+				return
+			end
+			-- clear the corpse away, then the next one
+			local t = Tile(where)
+			for _, it in ipairs(t and t:getItems() or {}) do
+				if it:isContainer() then
+					it:remove()
+				end
+			end
+			step()
+		end, 600)
+	end
+	step()
+end
+
+-- "/rv rwhound prep" (each party member): forced lucky rolls, no reward counts or aura yet, beside the Gate Hound.
+-- "/rv rwhound kill" (the leader): every member of the leader's party hits the real Gate Hound for an equal share and
+-- the last hit kills it, so the boss death path credits them all. "/rv rwhound check": what each one now owns.
+local HOUND_AURA = "embers_of_the_pass"
+function SpireRw2.hound(player, rest)
+	local rows = SpireRewardData.boss["Gate Hound"]
+	local spot = WorldPoints.gate_hound_spawn
+	if rest == "prep" then
+		SpireRewards.testRolls[player:getName()] = 0.0
+		for _, row in ipairs(rows) do
+			player:kv():scoped("spirebound-rewards"):remove("b_" .. row.id)
+		end
+		SpireAuras.take(player, HOUND_AURA)
+		player:kv():scoped("spirebound"):remove("boss_credit_Gate Hound")
+		player:teleportTo(Position(spot.x + (player:getGuid() % 3) - 1, spot.y + 2, spot.z), true)
+		logger.info("[LOADTEST] rv rwhound {} step=prep", player:getName())
+	elseif rest == "kill" then
+		local boss
+		for _, c in ipairs(Game.getSpectators(spot, false, false, 8, 8, 8, 8)) do
+			if c:getName() == "Gate Hound" then
+				boss = c
+			end
+		end
+		boss = boss or SpireBoss.spawn("Gate Hound")
+		local party = player:getParty()
+		local members = { player }
+		for _, m in ipairs(party and party:getMembers() or {}) do
+			table.insert(members, m)
+		end
+		if party and party:getLeader() and party:getLeader():getId() ~= player:getId() then
+			table.insert(members, party:getLeader())
+		end
+		local share = math.ceil(boss:getMaxHealth() / #members) + 1
+		for _, m in ipairs(members) do
+			if boss and not boss:isRemoved() then
+				doTargetCombatHealth(m, boss, COMBAT_PHYSICALDAMAGE, -share, -share, CONST_ME_NONE, ORIGIN_MELEE)
+			end
+		end
+		if boss and not boss:isRemoved() then
+			doTargetCombatHealth(player, boss, COMBAT_PHYSICALDAMAGE, -boss:getMaxHealth(), -boss:getMaxHealth(), CONST_ME_NONE, ORIGIN_MELEE)
+		end
+		logger.info("[LOADTEST] rv rwhound {} step=kill party={} dead={}", player:getName(), #members, (not boss or boss:isRemoved()) and 1 or 0)
+	elseif rest == "check" then
+		local got = {}
+		for _, row in ipairs(rows) do
+			if row.kind ~= "aura" then -- counted by the boss's own mark, in the backpack and the Store Inbox
+				local n = 0
+				for _, c in ipairs({ player:getSlotItem(CONST_SLOT_BACKPACK), player:getStoreInbox() }) do
+					if c then
+						n = n + countReward(c, row.id)
+					end
+				end
+				table.insert(got, row.id .. ":" .. n)
+			end
+		end
+		SpireRewards.testRolls[player:getName()] = nil
+		logger.info("[LOADTEST] rv rwhound {} step=check items={} aura={} credited={}", player:getName(), table.concat(got, ","),
+			SpireAuras.has(player, HOUND_AURA) and 1 or 0, player:kv():scoped("spirebound"):get("boss_credit_Gate Hound") ~= nil and 1 or 0)
+		SpireAuras.take(player, HOUND_AURA)
+	end
+end
+
+-- "/rv rwquest <quest id>": the quest taken and its kills done (ready to report), its keepsake not yet owned, standing
+-- facing its giver. "/rv rwquest check <quest id>": the quest's state and whether the keepsake is now the character's.
+function SpireRw2.quest(player, rest)
+	local check, qid = rest:match("^(check)%s+(%S+)$")
+	qid = qid or rest
+	local q = SpireQuests.get(qid)
+	local keep = SpireRewardData.quests[qid]
+	if not q or not keep then
+		logger.info("[LOADTEST] rv rwquest {} found=0", player:getName())
+		return
+	end
+	if not check then
+		player:kv():scoped("spirebound-rewards"):remove("q_" .. qid)
+		if keep.kind == "keepsake" then
+			SpireKeepsakes.forget(player, keep.id)
+		end
+		player:setStorageValue(q.storage, 2)
+		player:setStorageValue(q.killStorage, q.count or 0)
+		local n = Npc(q.giver)
+		if n then
+			local g = n:getPosition()
+			player:teleportTo(Position(g.x, g.y + 1, g.z), true)
+			player:setDirection(DIRECTION_NORTH)
+		end
+		logger.info("[LOADTEST] rv rwquest {} found=1 giver={}", player:getName(), n and 1 or 0)
+	else
+		local item = keep.kind == "keepsake" and SpireKeepsakes.get(keep.id).item or 0
+		logger.info("[LOADTEST] rv rwquestcheck {} state={} keepsake={} carried={}", player:getName(), player:getStorageValue(q.storage),
+			keep.kind == "keepsake" and SpireKeepsakes.has(player, keep.id) and 1 or 0, item > 0 and player:getItemCount(item) or 0)
+	end
 end

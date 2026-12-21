@@ -1541,6 +1541,48 @@ NR6_CASES = [   # in offensive fight mode (full attack, the least defence): the 
 REVIEW_CASES += NR6_CASES
 
 
+# RW2: rewards worth keeping, seen with real characters (dev_review.lua SpireRw2). Real kills through the engine's
+# loaded loot (no raised loot rate needed: a monster is beaten until its armour turns up), a party at the real Gate
+# Hound whose boss death path hands each member the boss's own rows on a forced lucky roll, and a quest report at the
+# real giver that hands over the quest's keepsake.
+def _check_rw_armour(lines):
+    r = _rv(lines, "rwarmour")
+    if not r or r[0].get("made") != 1:
+        return False, "no monster made"
+    r = r[0]
+    return r["corpse"] + r["backpack"] >= 1, "item %(item)s after %(kills)s kills: %(corpse)s in the corpse, %(backpack)s in the backpack" % r
+
+
+def _check_rw_hound(lines):
+    c = [x for x in _rv(lines, "rwhound") if x.get("step") == "check"]
+    if not c:
+        return False, "no check logged"
+    c = c[0]
+    items = dict(kv.split(":") for kv in c["items"].split(","))
+    ok = c["aura"] == 1 and c["credited"] == 1 and all(int(n) >= 1 for n in items.values())
+    return ok, "credited %s, aura %s, %s" % (c["credited"], c["aura"], ", ".join("%s %s" % kv for kv in items.items()))
+
+
+RW2_CASES = [
+    dict(name="RW2 Hollowfang's mammoth cape turns up in a real kill's loot", voc=4, level=30, stay=25,
+         logins=[[(3, "say", "/rv rwarmour 7463 30 Hollowfang")]], check=_check_rw_armour),
+    dict(name="RW2 a Bandit Lieutenant's plate armor turns up in a real kill's loot", voc=4, level=30, stay=45,
+         logins=[[(3, "say", "/rv rwarmour 3357 60 Bandit Lieutenant")]], check=_check_rw_armour),
+    dict(name="RW2 a party kills the Gate Hound: the leader gets its rows on a forced roll", voc=4, level=30, stay=6,
+         partner="RW2 a party kills the Gate Hound: the member gets its rows too",
+         logins=[[(3, "say", "/rv rwhound prep"), (3, "invite", "{partner_id}"), (4, "say", "/rv rwhound kill"),
+                  (3, "say", "/rv rwhound check")]], check=_check_rw_hound),
+    dict(name="RW2 a party kills the Gate Hound: the member gets its rows too", voc=4, level=30, stay=6,
+         partner="RW2 a party kills the Gate Hound: the leader gets its rows on a forced roll",
+         logins=[[(3, "say", "/rv rwhound prep"), (4, "join", "{partner_id}"), (6, "say", "/rv rwhound check")]], check=_check_rw_hound),
+    dict(name="RW2 Bread for the Road's report at Miller Agna hands over the Millcross Stew Pot", voc=4, level=30, stay=3,
+         logins=[[(3, "say", "/rv rwquest q1_1"), (1, "say", "hi"), (2, "npc", "report"), (2, "say", "/rv rwquest check q1_1")]],
+         check=lambda lines: (lambda r: (r["state"] == 3 and r["keepsake"] == 1,
+                                         "quest state %(state)s, keepsake owned %(keepsake)s, carried %(carried)s" % r))(_rv(lines, "rwquestcheck")[0])),
+]
+REVIEW_CASES += RW2_CASES
+
+
 # NR6(b): a new player beats a real Pen Rat (autoloot puts the cheese in the backpack), eats the cheese before reaching
 # the loot gate, and the gate still opens (scripts/spirebound/tutorial.lua SpireTutorial.noteCheese; /rv yardcheese).
 def _check_yard_cheese(lines):

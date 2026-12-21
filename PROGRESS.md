@@ -45,3 +45,5 @@ Newest at the bottom. 2–3 lines per finished task, plain English. Older entrie
 
 - **2026-12-21: the Vanguard tester can afford Second Wind (NR1 open point).** Its attack spells used up the mana its heal needs; they now always leave the cheapest heal's mana. `night.py selftest` guards it. Seeing it cast waits on the next night run on Jay's PC.
 
+
+- **2026-12-21: rewards worth keeping seen with real characters (RW2, test copy part).** Five new `loadtest.py review` cases pass in the cloud: armour from real kills (Hollowfang's mammoth cape, a Bandit Lieutenant's plate armor), a party of two killing the real Gate Hound and each getting its rows on a forced roll, and a quest report at Miller Agna handing over its keepsake. The party kill caught a real bug: the Gate Hound Pelt is a laid carpet that can't be carried, so it reached nobody; it now comes as a decoration kit that unwraps into the carpet (new in-game test: every boss reward and keepsake can be carried). Boot test: 534 passed. Still open in RW2: the icons for Jay, and one look in the client from a session on Jay's PC.

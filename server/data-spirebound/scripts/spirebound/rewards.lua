@@ -149,9 +149,15 @@ end
 -- a named item (trophy, keepsake or the sidegrade shield); tradeable, so it can drop again and be sold
 function SpireRewards.makeItem(id)
 	local it = D.items[id]
-	local item = it and Game.createItem(it.item, 1)
+	-- a house decoration that can't be carried (the Gate Hound Pelt is a laid carpet) comes as a decoration kit the
+	-- owner unwraps in a house, as the furniture sellers' pieces do (RW2: a real kill gave the pelt to nobody)
+	local wrap = it and not ItemType(it.item):isPickupable() and ItemType(it.item):getWrapableTo() or 0
+	local item = it and Game.createItem(wrap > 0 and wrap or it.item, 1)
 	if not item then
 		return nil
+	end
+	if wrap > 0 then
+		item:setCustomAttribute("unWrapId", it.item)
 	end
 	item:setAttribute(ITEM_ATTRIBUTE_NAME, it.name)
 	if ITEM_ATTRIBUTE_ARTICLE then

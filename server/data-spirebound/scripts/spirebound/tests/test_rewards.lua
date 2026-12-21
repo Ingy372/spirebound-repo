@@ -134,3 +134,22 @@ SpireTest.add("rewards: a story chapter's keepsake comes with its report (First 
 	SpireKeepsakes.forget(p, "monument_rubbing")
 	cleanup(p)
 end)
+
+-- RW2: a real Gate Hound kill gave its pelt to nobody, because the pelt (a laid carpet) can't be carried; the stand-in
+-- player above takes anything. Every boss reward and quest keepsake must be something a character can carry.
+SpireTest.add("rewards: every boss reward and keepsake can be carried (the pelt comes as a decoration kit)", function()
+	for id, _ in pairs(SpireRewardData.items) do
+		local item = SpireRewards.makeItem(id)
+		SpireTest.eq(item ~= nil and ItemType(item:getId()):isPickupable(), true, id .. " can be carried")
+		if item then
+			item:remove()
+		end
+	end
+	local pelt = SpireRewards.makeItem("gate_hound_pelt")
+	SpireTest.eq(pelt:getCustomAttribute("unWrapId"), SpireRewardData.items["gate_hound_pelt"].item, "the pelt unwraps into its carpet")
+	SpireTest.eq(pelt:getName(), "Gate Hound Pelt", "and keeps its own name")
+	pelt:remove()
+	for _, k in ipairs(SpireKeepsakes.LIST) do
+		SpireTest.eq(ItemType(k.item):isPickupable(), true, k.id .. "'s keepsake can be carried")
+	end
+end)
