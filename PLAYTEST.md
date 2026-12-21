@@ -111,3 +111,6 @@ Template:
 - Bug: the potion gate let me through before I drank. Wish: something visible at each gate. *Fixed the same day: ordinary health regeneration was being counted as the potion. Now the gate opens only when the potion has really left your backpack. Each gap now shows a harmless shimmering wall of energy.*
 - (Ranger run) No attack spells early: nothing to attack with but basic hits after level 8. *Done the same day: Rangers get Piercing Shot (level 8) and Scatter Shot (16); Vanguards get Heavy Strike (8) and Whirlwind (16). They grow with the weapon skill, not magic level.*
 - (Ranger run) No way to equip arrows. *Fixed the same day: in this game version a bow only fires from a quiver worn in the shield hand. New Rangers get a quiver with their 100 arrows inside; existing Rangers get a quiver at their next login; Fletcher Tamsin sells quivers (150 gold).*
+
+## 2026-12-21 (Jay, playtest, Toad Pond)
+- Felt bad / change this: "made it to the frog spawn. the spawn is waaay to empty still. i found this spot is the best in the whole spawn. you draw aggro from the spawn from the north and the east. its way more efficient to stand here and let the spawn and come to me than it is to run the entire area and fight everything." (minimap picture sent in chat: a junction with a wall on the west side.)
