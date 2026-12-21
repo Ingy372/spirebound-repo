@@ -44,6 +44,9 @@ function guard.onHealthChange(creature, attacker, primaryDamage, primaryType, se
 	end
 	if primaryType == COMBAT_HEALING then
 		local healer = SpireProgress.owner(attacker)
+		if healer and healer ~= player and SpireProgress.activeAt then -- QA23: healing someone counts as being active
+			SpireProgress.activeAt[healer:getId()] = os.time()
+		end
 		if healer then
 			primaryDamage = math.floor(primaryDamage * SpireStyle.healFactor(SpireStyle.get(healer)) * SpireGear.perkHealFactor(SpireGear.perkOf(healer))
 				* (1 + (SpireCooking and SpireCooking.boost(healer, "mender") or 0) / 100) + 0.5) -- a Mender's meal (QA1)

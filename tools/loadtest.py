@@ -2361,6 +2361,48 @@ HB19_CASES = [dict(name="HB19 the manor's banners take the owner's outfit colour
 REVIEW_CASES += HB19_CASES
 
 
+# QA23 (Q140): task and quest kills count for a party member only if they would share the experience. A real party of
+# four level-30s and a level-10 (the engine's invite and join), all on the Meadow Wolf task, round one tough wolf: the
+# leader and a level-30 mate fight it; the level-10 hits it for a few seconds, then stops; a level-30 stands idle beside
+# it. Only the leader and the mate count the kill (the old rule counted everyone within reach).
+_QA23_WOLF = str(ROOT / ".build" / "server" / "qa23_wolf.txt")
+
+
+def _check_qa23(lines, everyone):
+    rows = {}
+    for name, got in everyone.items():
+        if name.startswith("QA23"):
+            st = [kv for k, kv in got if k == "nqqa23" and kv["what"] == "state"]
+            if st:
+                rows[st[-1]["role"]] = st[-1]
+    want = {"lead": 1, "mate": 1, "low": 0, "idle": 0}
+    ok = (set(rows) == set(want) and all(rows[r]["kills"] == k for r, k in want.items())
+          and all(rows[r]["sameparty"] == 1 and 0 <= rows[r]["dist"] <= 2 for r in rows) and rows["lead"]["wolfalive"] == 0
+          and rows["low"]["active"] == 1 and rows["idle"]["active"] == 0)
+    return ok, "; ".join("%s (level %s, in the party %s, %s tiles from the leader, active %s): %s kill(s)" % (
+        r, rows[r]["level"], rows[r]["sameparty"], rows[r]["dist"], rows[r]["active"], rows[r]["kills"])
+        for r in ("lead", "mate", "low", "idle") if r in rows) + (
+        "; wolf dead %s" % (1 - rows["lead"]["wolfalive"]) if "lead" in rows else "")
+
+
+_check_qa23.needs_all = True
+_QA23_STATE = (1, "say", "/nq party state")
+QA23_CASES = [
+    dict(name="QA23 party kill credit: the leader and an active mate count, a low and an idle member do not", voc=4, level=30,
+         stay=2, logins=[[(3, "say", "/nq party lead"), (5, "say", "/nq party wolf " + _QA23_WOLF), (4, "attackfile", _QA23_WOLF),
+                          (24, "say", "/nq party state")]], check=_check_qa23),
+    dict(name="QA23 mate", voc=4, level=30, stay=2,
+         logins=[[(4, "say", "/nq party join mate"), (6, "attackfile", _QA23_WOLF), (25, "say", "/nq party state")]],
+         check=lambda lines: (True, "see the first QA23 case")),
+    dict(name="QA23 low", voc=4, level=10, stay=2,
+         logins=[[(4, "say", "/nq party join low"), (6, "attackfile", _QA23_WOLF), (3, "attack", "0"),
+                  (22, "say", "/nq party state")]], check=lambda lines: (True, "see the first QA23 case")),
+    dict(name="QA23 idle", voc=4, level=30, stay=2,
+         logins=[[(4, "say", "/nq party join idle"), (31, "say", "/nq party state")]], check=lambda lines: (True, "see the first QA23 case")),
+]
+REVIEW_CASES += QA23_CASES
+
+
 async def review_test(only=None):
     e = env()
     db = config_value("mysqlDatabase")

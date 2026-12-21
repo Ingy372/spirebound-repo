@@ -216,10 +216,47 @@ function SpireProgress.killCredit(key, killer, target)
 		addEvent(function() creditedFor[k] = nil end, 5000)
 	end
 	local out = {}
-	for _, m in ipairs(SpireProgress.sharers(killer, target:getPosition())) do
+	local sharers = SpireProgress.sharers(killer, target:getPosition())
+	local fair = SpireProgress.FAIR_SHARE[key] and SpireProgress.fairSharers(killer, sharers, os.time()) or sharers
+	for _, m in ipairs(fair) do
 		local id = m:getId()
 		if not done[id] then
 			done[id] = true
+			table.insert(out, m)
+		end
+	end
+	return out
+end
+
+-- QA23 (Q140, Jay 2026-12-08: the recommendation taken): task and quest kills count for a party member only when they
+-- would also share the kill's experience, by the engine's own shared-experience rule: their level at least two thirds
+-- of the party's highest (rounded up), and active (attacked or healed) in the last minute. The killer always counts.
+-- Real parties work as before; a strong character dragging low or idle characters along stops paying out for them.
+SpireProgress.FAIR_SHARE = { task = true, quest = true }
+SpireProgress.ACTIVE_SECONDS = 60 -- the engine's own window (config pzLocked, 60 s)
+SpireProgress.activeAt = SpireProgress.activeAt or {} -- player id -> os.time() of their last attack or heal
+
+-- Pure: may a member at `level`, last active at `activeAt`, share a kill in a party whose highest level is `highest`?
+function SpireProgress.wouldShare(level, highest, activeAt, now)
+	if level < math.ceil(highest * 2 / 3) then
+		return false
+	end
+	return activeAt ~= nil and now - activeAt <= SpireProgress.ACTIVE_SECONDS
+end
+
+-- The members of `sharers` who would share the experience (the killer always), by the party's highest level
+function SpireProgress.fairSharers(killer, sharers, now)
+	local party = killer:getParty()
+	if not party then
+		return sharers
+	end
+	local highest = party:getLeader():getLevel()
+	for _, m in ipairs(party:getMembers()) do
+		highest = math.max(highest, m:getLevel())
+	end
+	local out = {}
+	for _, m in ipairs(sharers) do
+		if m == killer or SpireProgress.wouldShare(m:getLevel(), highest, SpireProgress.activeAt[m:getId()], now) then
 			table.insert(out, m)
 		end
 	end

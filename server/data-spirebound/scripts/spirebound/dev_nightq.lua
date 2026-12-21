@@ -20,6 +20,13 @@
 --   /nq manor hang         HB19: hang the banners in the owner's colour now; logs what came of it
 --   /nq manor state        HB19: log the banners' colours and your outfit's body colour
 --   /nq manor clear        HB19: the manor has no owner again, banners red
+--   /nq party lead          QA23: you lead a party for the check, with the Meadow Wolf hunting task at 0 kills
+--   /nq party join <role>   QA23: you join that party (the engine's invite and join) with the same task; role: mate,
+--                          low or idle (for the log)
+--   /nq party wolf <file>   QA23 (the leader): a tough Meadow Wolf beside you, the party round it (each role on its own
+--                          side), its id into <file> (the bots' "attackfile")
+--   /nq party state         QA23: log your role, level, party, distance to the leader, the task's kill count and
+--                          whether you count as active (attacked or healed in the last minute)
 --   /nq heard <file>       NR15: log how many packets the test client wrote into <file> (its "listen" step), whether
 --                          one describes a creature as "hidden" (05) followed by your own id (the engine's summon fault
 --                          that OTClient cannot read), and whether your led pony hides its health
@@ -45,6 +52,7 @@ local function write(file, line)
 end
 
 local boxed = {} -- player id -> the ponies /nq box made
+local qa23 = { roles = {} } -- the party check: leader id, roles by player id, the wolf
 
 local function freeRound(pos) -- tiles round pos a person could step onto now
 	local n = 0
@@ -220,6 +228,56 @@ function nq.onSay(player, words, param)
 		end
 		logger.info("[LOADTEST] rv nqmanor {} what={} owner={} banners={} body={}", name, what or "none",
 			house and house:getOwnerGuid() == player:getGuid() and 1 or 0, colours(), player:getOutfit().lookBody)
+	elseif cmd == "party" then
+		local what, file = rest:match("^(%a+)%s*(.*)$")
+		local function task()
+			local sc = SpireTasks.scope(player)
+			sc:set("active", "t1_meadowwolf")
+			sc:set("kills", 0)
+			sc:remove("botHalf")
+		end
+		if what == "lead" then
+			qa23.lead, qa23.roles = player:getId(), { [player:getId()] = "lead" }
+			local party = player:getParty()
+			if party then
+				party:removeMember(player)
+			end
+			task()
+		elseif what == "join" then
+			local lead = qa23.lead and Player(qa23.lead)
+			qa23.roles[player:getId()] = file
+			task()
+			if lead then
+				player:teleportTo(lead:getPosition(), true)
+				SpireCompany.joinParty(lead, player)
+			end
+		elseif what == "wolf" then
+			local me = player:getPosition()
+			local w = Position(me.x + 1, me.y, me.z)
+			local side = { mate = Position(w.x + 1, w.y, w.z), low = Position(w.x, w.y + 1, w.z), idle = Position(w.x, w.y - 1, w.z) }
+			for pid, role in pairs(qa23.roles) do
+				local p = Player(pid)
+				if p and side[role] then
+					p:teleportTo(side[role], true)
+				end
+			end
+			local wolf = Game.createMonster("Meadow Wolf", w, false, true)
+			if wolf then
+				wolf:setMaxHealth(400)
+				wolf:setHealth(400)
+				qa23.wolf = wolf:getId()
+				write(file, tostring(wolf:getId()))
+			end
+			logger.info("[LOADTEST] rv nqqa23wolf {} wolf={}", name, wolf and 1 or 0)
+		end
+		local lead = qa23.lead and Player(qa23.lead)
+		local party = player:getParty()
+		local dist = lead and player:getPosition():getDistance(lead:getPosition()) or -1
+		logger.info("[LOADTEST] rv nqqa23 {} what={} role={} level={} party={} sameparty={} dist={} kills={} active={} wolfalive={} wolfhp={}", name,
+			what or "none", qa23.roles and qa23.roles[player:getId()] or "none", player:getLevel(), party and 1 or 0,
+			(party and lead and lead:getParty() == party) and 1 or 0, dist, SpireTasks.scope(player):get("kills") or 0,
+			(SpireProgress.activeAt[player:getId()] and os.time() - SpireProgress.activeAt[player:getId()] <= SpireProgress.ACTIVE_SECONDS) and 1 or 0,
+			(qa23.wolf and Monster(qa23.wolf)) and 1 or 0, (qa23.wolf and Monster(qa23.wolf)) and Monster(qa23.wolf):getHealth() or 0)
 	elseif cmd == "heard" then
 		local n, first, wrong = 0, -1, 0
 		local id = player:getId()
