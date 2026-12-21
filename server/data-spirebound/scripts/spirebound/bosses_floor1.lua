@@ -18,24 +18,42 @@ local function openGate(prefix)
 end
 SpireGates = { open = openGate }
 
+-- MW1: the Gate Hound's howl strikes the ring two tiles round it, but not a tile hidden from it by a pillar (any solid
+-- thing on the tile between: a pillar, a brazier, a wall): the hall's pillars are where a party shelters. (The pillars
+-- block walking, not a thrown spear, so the engine's sight line would not see them.) `clear(from, to)` says whether the
+-- tile is open to the howl; the tests pass their own.
+local function half(v) -- the step halfway out, rounded away from the hound: (2, 1) has (1, 1) between
+	return v > 0 and math.floor(v / 2 + 0.5) or -math.floor(-v / 2 + 0.5)
+end
+function SpireBoss.howlOpen(from, to)
+	local mid = Tile(Position(from.x + half(to.x - from.x), from.y + half(to.y - from.y), from.z))
+	return not (mid and mid:hasFlag(TILESTATE_BLOCKSOLID))
+end
+function SpireBoss.howlTiles(c, clear)
+	clear = clear or SpireBoss.howlOpen
+	local tiles = {}
+	for dx = -2, 2 do
+		for dy = -2, 2 do
+			if math.max(math.abs(dx), math.abs(dy)) == 2 then
+				local pos = Position(c.x + dx, c.y + dy, c.z)
+				if clear(c, pos) then
+					table.insert(tiles, pos)
+				end
+			end
+		end
+	end
+	return tiles
+end
+
 SpireBoss.register("Gate Hound", {
 	floor = FLOOR, kind = "field", spawnPoint = "gate_hound_spawn",
 	room = { nw = "pass_arena", radius = 12 },
 	onThink = function(boss, state, now)
-		-- Howl every 20 s: telegraphed ring around the hound
+		-- Howl every 20 s: telegraphed ring around the hound; a pillar between the hound and you shelters you (MW1)
 		if not state.flags.nextHowl or now >= state.flags.nextHowl then
 			state.flags.nextHowl = now + 20
-			local c = boss:getPosition()
-			local tiles = {}
-			for dx = -2, 2 do
-				for dy = -2, 2 do
-					if math.max(math.abs(dx), math.abs(dy)) == 2 then
-						table.insert(tiles, Position(c.x + dx, c.y + dy, c.z))
-					end
-				end
-			end
 			boss:say("The Gate Hound howls!", TALKTYPE_MONSTER_YELL)
-			SpireBoss.markTiles(boss:getId(), tiles, -120, -220)
+			SpireBoss.markTiles(boss:getId(), SpireBoss.howlTiles(boss:getPosition()), -120, -220)
 		end
 	end,
 	onFirstKill = function(credit, lastHit)
