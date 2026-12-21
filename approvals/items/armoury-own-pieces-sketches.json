@@ -3,7 +3,7 @@
   "title": "Armoury: sketches for our nine own pieces (pick A, B or C for each)",
   "kind": "art",
   "date": "2026-12-20",
-  "status": "open",
+  "status": "answered",
   "ask": "Three rough directions for each piece. Which do you pick for each: longbow, recurve, crossbow, arbalest, hood, cloak, hat, skirt, grimoire?",
   "recommend": "Longbow C, recurve B, crossbow A, arbalest A, hood A, cloak A, hat A, skirt B, grimoire A",
   "old": [],
@@ -14,5 +14,9 @@
     ".local/review/armoury/ranger_sketches.png",
     ".local/review/armoury/mage_sketches.png",
     ".local/review/armoury/grimoire_sketches.png"
-  ]
+  ],
+  "answer": {
+    "words": "this is going to be a bit of a weakness for me. i dont know tibia items well enough to say if something looks like it belongs or whether it looks like its styled from another game. it looks cool to me from what im seeing (the lead's picks stand: longbow C, recurve B, crossbow A, arbalest A, hood A, cloak A, hat A, skirt B, grimoire A)",
+    "date": "2026-12-20"
+  }
 }
