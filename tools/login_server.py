@@ -11,8 +11,8 @@ and answers with the characters of that account. The session key it hands out is
 (authType = "session") lets the client in with it for 24 hours. The password is never sent back.
 
 It also serves a small sign-up page at /signup so friends can make their own account, the rules at /rules, a page to
-make another character at /newchar, account security at /security (two-step login, new password), and the
-website itself at / (tools/gen_site.py's pages, rebuilt every 5 minutes
+make another character at /newchar, account security at /security (two-step login, new password), the wiki's
+"Ask the Arbiter" box at /api/ask (tools/ask_arbiter.py), and the website itself at / (tools/gen_site.py's pages, rebuilt every 5 minutes
 from the game's records by tools/site_snapshot.py into .local/site). Every new account and character name goes
 through tools/name_rules.py, and players must agree to the rules.
 
@@ -30,6 +30,7 @@ import site_snapshot  # noqa: E402  the website's live pages (Hall of Fame, char
 import account_security as sec  # noqa: E402  password storage, password rules, two-step codes
 import name_rules  # noqa: E402  the name checker (rude words, names from other games, staff titles, our NPCs)
 import player_rules  # noqa: E402  the rulebook new players agree to
+import ask_arbiter  # noqa: E402  "Ask the Arbiter", the wiki's AI helper (POST /api/ask)
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 8080
 DB = dict(host=os.environ.get("MYSQL_HOST", "127.0.0.1"), user=os.environ.get("MYSQL_USER", "spire"),
@@ -604,6 +605,20 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as e:
                 print("signup error:", e, flush=True)
                 return self.page(signup_page("Something went wrong. Please try again."))
+        if self.path.split("?", 1)[0] in ("/api/ask", "/api/ask/"):
+            try:
+                size = int(self.headers.get("Content-Length", 0))
+                if size < 0 or size > MAX_BODY:
+                    return self.reply(200, {"status": "too_long", "answer": "That question was too large.", "links": []})
+                try:
+                    data = json.loads(self.rfile.read(size) or b"{}")
+                except ValueError:
+                    data = {}
+                question = data.get("question", "") if isinstance(data, dict) else ""
+                return self.reply(200, ask_arbiter.default().ask(question, addr))
+            except Exception as e:  # the wiki keeps working whatever happens here
+                print("ask error:", type(e).__name__, flush=True)
+                return self.reply(200, {"status": "error", "answer": ask_arbiter.ERROR, "links": []})
         try:
             size = int(self.headers.get("Content-Length", 0))
             if size < 0 or size > MAX_BODY:
@@ -634,6 +649,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.page(newchar_page())
         if self.path.split("?", 1)[0] in ("/security", "/security/"):
             return self.page(security_page())
+        if self.path.split("?", 1)[0] in ("/api/ask", "/api/ask/"):
+            try:
+                return self.reply(200, ask_arbiter.default().status())
+            except Exception as e:
+                print("ask status error:", type(e).__name__, flush=True)
+                return self.reply(200, {"online": False, "message": ask_arbiter.OFFLINE})
         found = site_file(self.path)
         if found:
             return self.page(*found)
@@ -853,7 +874,34 @@ def selftest():
     finally:
         globals()["sql"] = keep
     _signup_tries.pop("hostile", None)
-    print("login_server selftest: OK (with two-step login)")
+    selftest_ask()
+    print("login_server selftest: OK (with two-step login and Ask the Arbiter)")
+
+
+def selftest_ask():
+    """AI1: the helper's own checks, then /api/ask through a real local connection (no key: the resting message)."""
+    import tempfile
+    import urllib.request
+    assert ask_arbiter.selftest() == 0
+    keep = ask_arbiter._default
+    ask_arbiter._default = ask_arbiter.Helper(state_path=Path(tempfile.mkdtemp()) / "s.json", key=lambda: "", secrets=set())
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        base = f"http://127.0.0.1:{srv.server_address[1]}/api/ask"
+        got = json.loads(urllib.request.urlopen(base, timeout=10).read())
+        assert got["online"] is False and got["message"] == ask_arbiter.OFFLINE, got
+        req = urllib.request.Request(base, data=json.dumps({"question": "What does the Acorn Squirrel drop?"}).encode(),
+                                     headers={"Content-Type": "application/json"}, method="POST")
+        got = json.loads(urllib.request.urlopen(req, timeout=10).read())
+        assert got["status"] == "offline" and got["answer"] == ask_arbiter.OFFLINE, got
+        req = urllib.request.Request(base, data=b"x" * (MAX_BODY + 1), method="POST")
+        assert json.loads(urllib.request.urlopen(req, timeout=10).read())["status"] == "too_long"
+        req = urllib.request.Request(base, data=b"not json", method="POST")
+        assert json.loads(urllib.request.urlopen(req, timeout=10).read())["status"] == "empty"
+    finally:
+        srv.shutdown()
+        ask_arbiter._default = keep
 
 
 if __name__ == "__main__":

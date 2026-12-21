@@ -14,3 +14,7 @@
 body.wiki .layout{grid-template-columns:210px minmax(0,1fr)}body.wiki .side{display:none}
 @media (max-width:980px){body.wiki .layout{grid-template-columns:1fr}}
 @media(max-width:640px){.infobox{float:none;width:auto;margin:0 0 12px}}
+.ask-box{margin:0 0 14px;padding:8px 10px;border:1px solid #5a4a30;border-radius:8px;background:rgba(0,0,0,.2)}
+.ask-title{font-weight:bold;margin:0 0 6px}.ask-form{display:flex;gap:6px}
+.ask-form input{flex:1;padding:6px 8px;border-radius:6px;border:1px solid #5a4a30;background:#120e0a;color:#f1e6cf}
+.ask-answer p{margin:8px 0 4px;font-style:italic}.ask-links{font-size:.88em;opacity:.85}.ask-box.resting{opacity:.75}

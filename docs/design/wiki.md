@@ -91,7 +91,7 @@ Only content players can reach now goes on the wiki. `data/wiki_secrets.json` ho
 Monsters, NPCs and grounds of other floors stay off until that list grows; the sealed floors keep a short overview
 (name, theme, level band, "sealed until Floor N-1's boss falls"), like the public "The tower" page already does.
 
-## 6. "Ask the Arbiter" (the AI helper) — designed, built by a later session (roadmap AI1)
+## 6. "Ask the Arbiter" (the AI helper) — built 2026-12-21 (roadmap AI1: `tools/ask_arbiter.py`, `server/ai_helper.toml`; the first real answers are AI5)
 
 A box on every wiki page: "Ask the Arbiter". Built separately from the wiki (Jay, 2026-11-29, to keep sessions
 small). Requirements, all from Jay:

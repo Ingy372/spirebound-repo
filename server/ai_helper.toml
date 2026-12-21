@@ -1,0 +1,37 @@
+# "Ask the Arbiter", the wiki's AI helper (roadmap AI1, design docs/design/wiki.md section 6).
+# Used by tools/ask_arbiter.py, which answers POST /api/ask in tools/login_server.py.
+#
+# No secrets in this file. The AI key comes from the SPIRE_AI_KEY environment variable, or a line
+# SPIRE_AI_KEY=... in the git-ignored server/local.env (the same key the Arbiter's other helper uses).
+# With no key the box on the wiki says the Arbiter is resting, and the rest of the wiki works as normal.
+
+# The model (Jay: "a small, low-cost model", Anthropic's smallest current one) and its prices in US dollars per
+# million tokens (input, output), used to count the spending. Check the prices when changing the model.
+model = "claude-haiku-5-5"
+price_in = 0.10
+price_out = 0.50
+
+# Questions one player may ask per day (counted by network address until website accounts exist).
+# Every question counts, also one answered from the cache, so nobody can hammer the service.
+questions_per_player_per_day = 20
+
+# Total spending per day for everyone together, in US dollars. Once reached, the Arbiter rests until tomorrow.
+# At this model's prices one answer costs well under a tenth of a cent.
+daily_spend_cap = 0.50
+
+# The longest question allowed (letters) and the longest answer shown (letters; longer ones are cut at a sentence).
+max_question_chars = 300
+max_answer_chars = 600
+
+# Tokens the model may use for one answer (its short thinking counts too).
+max_tokens = 1024
+
+# How many wiki records go to the model with a question (the closest matches only).
+max_records = 6
+
+# Answer cache: the same question on the same wiki version gets the same answer, with no new cost.
+# How many answers to keep (the oldest are forgotten first).
+cache_entries = 2000
+
+# Seconds to wait for the model before saying the Arbiter cannot be reached.
+timeout_seconds = 25

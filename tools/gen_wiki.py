@@ -9,6 +9,7 @@ Secrets never go on the wiki (data/wiki_secrets.json + every secret in lib/spire
 only exists in a secret place or is never spawned by the map). Only floors in `released_floors` are covered.
 
 Usage:  python tools/gen_wiki.py            writes website/public/wiki/ (and prints what it hid)
+        python tools/gen_wiki.py --assets   rewrites only wiki.css and search.js (the search and "Ask the Arbiter" boxes)
         python tools/gen_wiki.py --check    builds into a temporary folder; fails on a broken link, a page without
                                             its version line, or any hidden (secret) name in the output
 Item pictures and Tibia placeholder sprites come from the client files on Jay's PC (.local/client); they are
@@ -1445,6 +1446,10 @@ WIKI_CSS = """
 body.wiki .layout{grid-template-columns:210px minmax(0,1fr)}body.wiki .side{display:none}
 @media (max-width:980px){body.wiki .layout{grid-template-columns:1fr}}
 @media(max-width:640px){.infobox{float:none;width:auto;margin:0 0 12px}}
+.ask-box{margin:0 0 14px;padding:8px 10px;border:1px solid #5a4a30;border-radius:8px;background:rgba(0,0,0,.2)}
+.ask-title{font-weight:bold;margin:0 0 6px}.ask-form{display:flex;gap:6px}
+.ask-form input{flex:1;padding:6px 8px;border-radius:6px;border:1px solid #5a4a30;background:#120e0a;color:#f1e6cf}
+.ask-answer p{margin:8px 0 4px;font-style:italic}.ask-links{font-size:.88em;opacity:.85}.ask-box.resting{opacity:.75}
 """
 
 SEARCH_JS = r"""// The wiki's search box: our own script, no outside services. Reads wiki/data/search.json.
@@ -1466,6 +1471,38 @@ SEARCH_JS = r"""// The wiki's search box: our own script, no outside services. R
   document.getElementById('wiki-form').addEventListener('submit',function(ev){ ev.preventDefault();
     load(function(){ show(box.value); var a=list.querySelector('a'); if(a&&list.children.length===1)location.href=a.href; }); });
   var m=location.search.match(/[?&]q=([^&]*)/); if(m){ box.value=decodeURIComponent(m[1].replace(/\+/g,' ')); load(function(){show(box.value);}); }
+})();
+
+// "Ask the Arbiter" (roadmap AI1): a box under the search on every page. The answers come from POST api/ask
+// (tools/login_server.py + tools/ask_arbiter.py). Without that service or an AI key, the box says the Arbiter rests.
+(function(){
+  var after=document.getElementById('wiki-results');
+  if(!after||document.getElementById('ask-arbiter'))return;
+  var REST='The Arbiter is resting. The wiki\'s pages still hold every record: try the search box above.';
+  var ERR='The Arbiter cannot be reached just now. Try again in a little while.';
+  var box=document.createElement('div'); box.id='ask-arbiter'; box.className='ask-box';
+  box.innerHTML='<div class="ask-title">Ask the Arbiter</div><form class="ask-form"><input id="ask-q" type="text" maxlength="300" '+
+    'placeholder="Ask about a monster, an item, a quest..." autocomplete="off"><button class="btn small" type="submit">Ask</button></form>'+
+    '<div class="ask-answer" aria-live="polite"></div>';
+  after.parentNode.insertBefore(box, after.nextSibling);
+  var q=box.querySelector('input'), btn=box.querySelector('button'), out=box.querySelector('.ask-answer');
+  function say(text, links){ out.textContent=''; var p=document.createElement('p'); p.textContent=text; out.appendChild(p);
+    var ok=(links||[]).filter(function(l){ return l&&/^wiki\/[a-z0-9_-]+\.html$/.test(l.url); });
+    if(!ok.length)return;
+    var d=document.createElement('div'); d.className='ask-links'; d.appendChild(document.createTextNode('From the wiki: '));
+    ok.forEach(function(l,i){ if(i)d.appendChild(document.createTextNode(', ')); var a=document.createElement('a');
+      a.href=l.url; a.textContent=l.title; d.appendChild(a); });
+    out.appendChild(d); }
+  function rest(msg){ q.disabled=true; btn.disabled=true; box.className='ask-box resting'; say(msg||REST); }
+  var x=new XMLHttpRequest(); x.open('GET','api/ask');
+  x.onload=function(){ try{ var s=JSON.parse(x.responseText); if(s.online!==true)rest(s.message); else if(s.max_question_chars)q.maxLength=s.max_question_chars; }catch(e){ rest(); } };
+  x.onerror=function(){ rest(); }; x.send();
+  box.querySelector('form').addEventListener('submit',function(ev){ ev.preventDefault(); var text=q.value.trim(); if(!text||btn.disabled)return;
+    btn.disabled=true; say('The Arbiter reads the ledger...');
+    var y=new XMLHttpRequest(); y.open('POST','api/ask'); y.setRequestHeader('Content-Type','application/json');
+    y.onload=function(){ btn.disabled=false; try{ var r=JSON.parse(y.responseText); if(r.status==='offline')rest(r.answer); else say(r.answer, r.links); }catch(e){ say(ERR); } };
+    y.onerror=function(){ btn.disabled=false; say(ERR); };
+    y.send(JSON.stringify({question:text})); });
 })();
 """
 
@@ -1506,8 +1543,7 @@ def build(out: Path) -> Wiki:
         old.unlink()
     for fname, (title, body, kind) in w.pages.items():
         (out / fname).write_text(frame(w, fname, title, body, kind), encoding="utf-8")
-    (out / "wiki.css").write_text(WIKI_CSS.strip() + "\n", encoding="utf-8")
-    (out / "search.js").write_text(SEARCH_JS, encoding="utf-8")
+    write_assets(out)
     (out / "data" / "search.json").write_text(json.dumps(w.search, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (out / "data" / "wiki.json").write_text(json.dumps(
         {"version": w.ver, "game_master": GAME_MASTER, "note": "Generated by tools/gen_wiki.py from the game's data. Secret content is never included.",
@@ -1552,7 +1588,16 @@ def report(w: Wiki):
     print(f"  left out (floors not open yet): {len(w.hidden['unreleased'])} things")
 
 
+def write_assets(out: Path):
+    (out / "wiki.css").write_text(WIKI_CSS.strip() + "\n", encoding="utf-8")
+    (out / "search.js").write_text(SEARCH_JS, encoding="utf-8")
+
+
 def main() -> int:
+    if "--assets" in sys.argv:          # only wiki.css and search.js (no pictures or game files needed)
+        write_assets(PUBLIC / "wiki")
+        print("wiki: wrote wiki.css and search.js")
+        return 0
     if "--check" in sys.argv:
         with tempfile.TemporaryDirectory() as d:
             out = Path(d) / "wiki"

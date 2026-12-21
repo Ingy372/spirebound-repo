@@ -18,3 +18,35 @@
     load(function(){ show(box.value); var a=list.querySelector('a'); if(a&&list.children.length===1)location.href=a.href; }); });
   var m=location.search.match(/[?&]q=([^&]*)/); if(m){ box.value=decodeURIComponent(m[1].replace(/\+/g,' ')); load(function(){show(box.value);}); }
 })();
+
+// "Ask the Arbiter" (roadmap AI1): a box under the search on every page. The answers come from POST api/ask
+// (tools/login_server.py + tools/ask_arbiter.py). Without that service or an AI key, the box says the Arbiter rests.
+(function(){
+  var after=document.getElementById('wiki-results');
+  if(!after||document.getElementById('ask-arbiter'))return;
+  var REST='The Arbiter is resting. The wiki\'s pages still hold every record: try the search box above.';
+  var ERR='The Arbiter cannot be reached just now. Try again in a little while.';
+  var box=document.createElement('div'); box.id='ask-arbiter'; box.className='ask-box';
+  box.innerHTML='<div class="ask-title">Ask the Arbiter</div><form class="ask-form"><input id="ask-q" type="text" maxlength="300" '+
+    'placeholder="Ask about a monster, an item, a quest..." autocomplete="off"><button class="btn small" type="submit">Ask</button></form>'+
+    '<div class="ask-answer" aria-live="polite"></div>';
+  after.parentNode.insertBefore(box, after.nextSibling);
+  var q=box.querySelector('input'), btn=box.querySelector('button'), out=box.querySelector('.ask-answer');
+  function say(text, links){ out.textContent=''; var p=document.createElement('p'); p.textContent=text; out.appendChild(p);
+    var ok=(links||[]).filter(function(l){ return l&&/^wiki\/[a-z0-9_-]+\.html$/.test(l.url); });
+    if(!ok.length)return;
+    var d=document.createElement('div'); d.className='ask-links'; d.appendChild(document.createTextNode('From the wiki: '));
+    ok.forEach(function(l,i){ if(i)d.appendChild(document.createTextNode(', ')); var a=document.createElement('a');
+      a.href=l.url; a.textContent=l.title; d.appendChild(a); });
+    out.appendChild(d); }
+  function rest(msg){ q.disabled=true; btn.disabled=true; box.className='ask-box resting'; say(msg||REST); }
+  var x=new XMLHttpRequest(); x.open('GET','api/ask');
+  x.onload=function(){ try{ var s=JSON.parse(x.responseText); if(s.online!==true)rest(s.message); else if(s.max_question_chars)q.maxLength=s.max_question_chars; }catch(e){ rest(); } };
+  x.onerror=function(){ rest(); }; x.send();
+  box.querySelector('form').addEventListener('submit',function(ev){ ev.preventDefault(); var text=q.value.trim(); if(!text||btn.disabled)return;
+    btn.disabled=true; say('The Arbiter reads the ledger...');
+    var y=new XMLHttpRequest(); y.open('POST','api/ask'); y.setRequestHeader('Content-Type','application/json');
+    y.onload=function(){ btn.disabled=false; try{ var r=JSON.parse(y.responseText); if(r.status==='offline')rest(r.answer); else say(r.answer, r.links); }catch(e){ say(ERR); } };
+    y.onerror=function(){ btn.disabled=false; say(ERR); };
+    y.send(JSON.stringify({question:text})); });
+})();
