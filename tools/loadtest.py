@@ -1610,10 +1610,11 @@ def _check_wa6_holder(lines):
     if not c or not r:
         return False, "missing log lines"
     c, r, before = c[0], r[0], _wa6(lines, "prep")[0]["power"]
+    page = (_wa6(lines, "page") or [{}])[0].get("onpage")
     ok = (c["ascended"] == 1 and c["name"] == "Fine_Stairlord's_Edge,_Ascended" and c["title"] == 1 and c["carved"] == 1
-          and c["power"] > before and r["rested"] == 1 and r["fam"] == 5)
-    return ok, "%s (power %.3f -> %.3f), title %s, carved %s; laid to rest %s, the axe in hand now familiarity %s" % (
-        c["name"].replace("_", " "), before / 1000, c["power"] / 1000, c["title"], c["carved"], r["rested"], r["fam"])
+          and c["power"] > before and r["rested"] == 1 and r["fam"] == 5 and page == 1)
+    return ok, "%s (power %.3f -> %.3f), title %s, carved %s, on the Discoveries page %s (WA8); laid to rest %s, the axe in hand now familiarity %s" % (
+        c["name"].replace("_", " "), before / 1000, c["power"] / 1000, c["title"], c["carved"], page, r["rested"], r["fam"])
 
 
 def _check_wa6_partner(lines):

@@ -20,7 +20,8 @@ Snapshot (JSON, every part optional):
    "characters": [{"name", "level", "vocation", "mode": 1 Normal / 2 Hardcore / 3 Death Game, "retired": bool,
                    "online": bool, "titles": [...], "created": unix}],     (sorted by experience, highest first)
    "memorial": [{"name", "level", "vocation", "cause", "time"}],
-   "exiles": [{"name", "reason", "when": unix, "until": unix, or 0 for permanent}]}
+   "exiles": [{"name", "reason", "when": unix, "until": unix, or 0 for permanent}],
+   "ascensions": [{"name", "weapon", "floor", "boss", "season", "at": unix}]}     (WA8, oldest first)
 The fields match the server's own records (lib/spirebound/boards.lua, floors.lua, deathgame.lua).
 """
 from __future__ import annotations
@@ -647,6 +648,15 @@ def hall_of_fame() -> str:
              char_link(f["last_hit"]) if f.get("last_hit") else "-", span(f.get("duration"))] for f in fl]))
     else:
         out.append("<p>No floor has been cleared yet. Floor 1's boss is waiting.</p>")
+    out.append("<h2>Ascended weapons</h2>")    # WA8: scripts/spirebound/ascension.lua keeps the record
+    asc = sorted(SNAP.get("ascensions", []), key=lambda a: -int(a.get("at") or 0))
+    if asc:
+        out.append("<p>Every weapon that has ascended, with the climber whose name is carved in it.</p>")
+        out.append(table(["When", "Character", "Weapon", "Where", "Season"], [
+            [when(a.get("at")), char_link(a["name"]), a["weapon"], f"Floor {a.get('floor', 0)} boss" + (f" ({a['boss']})" if a.get("boss") else ""),
+             a.get("season", 1)] for a in asc]))
+    else:
+        out.append("<p>No weapon has ascended yet.</p>")
     chars = SNAP.get("characters", [])
     for title, mode in (("Top climbers", None), ("Hardcore", 2), ("Death Game", 3)):
         rows = [c for c in chars if mode is None or c.get("mode") == mode][:20]
@@ -682,6 +692,9 @@ def character(c: dict) -> str:
     clears = sorted(f["floor"] for f in SNAP.get("floors", []) if c["name"] in f.get("credit", []))
     if clears:
         rows.append(["First clears", ", ".join(f"Floor {n}" for n in clears)])
+    mine = [a for a in SNAP.get("ascensions", []) if a.get("name") == c["name"]]
+    if mine:  # WA8
+        rows.append(["Ascended", ", ".join(f"{a['weapon']} (Floor {a.get('floor', 0)})" for a in mine)])
     if c.get("formerly"):  # SH3: a name change keeps the old name on the profile for the 30 days it is held
         rows.append(["Formerly", ", ".join(c["formerly"])])
     out = [taken(), table([], rows)]
@@ -763,6 +776,7 @@ SAMPLE = {
     ],
     "memorial": [{"name": "Pip Hollow", "level": 22, "vocation": "Arcanist", "cause": "a Grey Alpha", "time": 1794950000}],
     "exiles": [{"name": "Quick Coin", "reason": "Selling gold for real money", "when": 1794960000, "until": 0}],
+    "ascensions": [{"name": "Tom Reed", "weapon": "Stairlord's Edge", "floor": 2, "boss": "the Crowned Aurochs", "season": 1, "at": 1794990000}],
 }
 
 

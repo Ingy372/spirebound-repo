@@ -179,6 +179,38 @@ function SpireDiscoveries.unmark(player, category, id) -- tests
 	rumours(player):remove(key(category, id))
 end
 
+-- WA8: every weapon ascension on the server (kv "spirebound-ascensions", scripts/spirebound/ascension.lua), newest
+-- first, at the foot of the page. Pure: list -> lines.
+SpireDiscoveries.ASCENSIONS_SHOWN = 5
+function SpireDiscoveries.ascensionLines(list, shown)
+	shown = shown or SpireDiscoveries.ASCENSIONS_SHOWN
+	local rows = {}
+	for _, r in ipairs(list or {}) do
+		if type(r) == "table" and type(r.name) == "string" and type(r.weapon) == "string" then
+			table.insert(rows, r)
+		end
+	end
+	if #rows == 0 then
+		return { "Ascended weapons: none yet." }
+	end
+	local out = { string.format("Ascended weapons: %d in the ledger.", #rows) }
+	for i = #rows, math.max(1, #rows - shown + 1), -1 do
+		local r = rows[i]
+		local when = tonumber(r.at) and os.date("%d %b", tonumber(r.at)) or "?"
+		table.insert(out, string.format("  %s: %s, at the Floor %d boss%s, Season %d (%s)", r.name, r.weapon, tonumber(r.floor) or 0,
+			type(r.boss) == "string" and r.boss ~= "" and (" (" .. r.boss .. ")") or "", tonumber(r.season) or 1, when))
+	end
+	if #rows > shown then
+		table.insert(out, string.format("  ...and %d more, all on the website's Hall of Fame.", #rows - shown))
+	end
+	return out
+end
+
+function SpireDiscoveries.ascensions()
+	local ok, list = pcall(function() return kv.scoped("spirebound-ascensions"):get("list") end)
+	return ok and type(list) == "table" and list or {}
+end
+
 -- The page: header, then each category with its count and rows
 function SpireDiscoveries.lines(player, floor)
 	floor = floor or 1
@@ -217,6 +249,10 @@ function SpireDiscoveries.lines(player, floor)
 				end
 			end
 		end
+	end
+	table.insert(lines, "")
+	for _, l in ipairs(SpireDiscoveries.ascensionLines(SpireDiscoveries.ascensions())) do
+		table.insert(lines, l)
 	end
 	return lines
 end

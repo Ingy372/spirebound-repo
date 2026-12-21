@@ -9,6 +9,7 @@ Where the records live (the server's own code writes them):
   kv_store "spirebound-memorial.<name>"      fallen Death Game characters (difficulty.lua)
   kv_store "player.<id>.spirebound.*"        difficulty and retired flag per character
   kv_store "account.<id>.spirebound-legacy.titles"   Spirebound titles, account-wide (season.lua, chronicle.lua)
+  kv_store "spirebound-ascensions.list"      every weapon ascension (scripts/spirebound/ascension.lua; WA8)
 The kv_store values are Canary's ValueWrapper protobuf (decoded below by hand; no library needed).
 Canary's own "player.<id>.titles" are Tibia's titles and are never shown.
 
@@ -121,7 +122,8 @@ def snapshot(sql, now=None) -> dict:
     for key, hexval in sql("SELECT key_name, HEX(value) FROM kv_store WHERE key_name LIKE 'spirebound-floors.%' "
                            "OR key_name LIKE 'spirebound-memorial.%' OR key_name LIKE 'spirebound-memorial-style.%' "
                            "OR key_name = 'spirebound-season.number' OR key_name LIKE 'player.%.spirebound.difficulty' "
-                           "OR key_name LIKE 'player.%.spirebound.retired' OR key_name LIKE 'account.%.spirebound-legacy.titles'"):
+                           "OR key_name LIKE 'player.%.spirebound.retired' OR key_name LIKE 'account.%.spirebound-legacy.titles' "
+                           "OR key_name = 'spirebound-ascensions.list'"):
         try:
             kv[key] = decode(bytes.fromhex(hexval))
         except (ValueError, IndexError, struct.error):
@@ -181,8 +183,15 @@ def snapshot(sql, now=None) -> dict:
             "p.account_id = b.account_id ORDER BY p.level DESC LIMIT 1) FROM account_bans b"):
         if name and name != "NULL" and name not in hidden:
             exiles.append({"name": name, "reason": reason, "when": int(banned_at), "until": max(0, int(expires_at))})
+    ascensions = []  # WA8: every weapon ascension, oldest first (staff and test characters left out)
+    for r in as_list(kv.get("spirebound-ascensions.list")):
+        if isinstance(r, dict) and isinstance(r.get("name"), str) and isinstance(r.get("weapon"), str) and r["name"] not in hidden:
+            ascensions.append({"name": r["name"], "weapon": r["weapon"], "floor": int(r.get("floor") or 0),
+                               "boss": r.get("boss") if isinstance(r.get("boss"), str) else "",
+                               "season": int(r.get("season") or 1), "at": int(r.get("at") or 0)})
     return {"taken": int(now or time.time()), "online": {"characters": shown_online, "people": len(ips)},
-            "floors": sorted(floors, key=lambda f: f["floor"]), "characters": chars, "memorial": memorial, "exiles": exiles}
+            "floors": sorted(floors, key=lambda f: f["floor"]), "characters": chars, "memorial": memorial, "exiles": exiles,
+            "ascensions": sorted(ascensions, key=lambda a: a["at"])}
 
 
 def build_site(sql, out: Path | None = None, signup_url: str = "/signup") -> Path:
@@ -202,7 +211,13 @@ def build_site(sql, out: Path | None = None, signup_url: str = "/signup") -> Pat
 
 def selftest():
     def wrap(num, payload: bytes) -> bytes:
-        return bytes([(num << 3) | 2, len(payload)]) + payload
+        n, size = len(payload), b""
+        while True:                                  # the length as a varint (records over 127 bytes need two bytes)
+            size += bytes([(n & 0x7F) | (0x80 if n > 0x7F else 0)])
+            n >>= 7
+            if not n:
+                break
+        return bytes([(num << 3) | 2]) + size + payload
 
     def text(s):
         return wrap(1, s.encode())
@@ -234,7 +249,11 @@ def selftest():
                     ["player.7.spirebound.retired", "3001"],
                     ["spirebound-memorial.Pip Hollow", wrap(5, entry("level", double(22)) + entry("cause", text("a Grey Alpha"))).hex()],
                     ["spirebound-memorial-style.Pip Hollow", wrap(5, entry("stone", text("marble")) + entry("epitaph", text("He climbed."))).hex()],
-                    ["account.2.spirebound-legacy.titles", wrap(5, entry("Floor 1 First Clear", double(1))).hex()]]
+                    ["account.2.spirebound-legacy.titles", wrap(5, entry("Floor 1 First Clear", double(1))).hex()],
+                    ["spirebound-ascensions.list", wrap(5, entry("1", wrap(5, entry("name", text("Tom Reed")) + entry("weapon", text("Stairlord's Edge"))
+                     + entry("floor", double(2)) + entry("boss", text("the Crowned Aurochs")) + entry("season", double(1))
+                     + entry("at", double(1794990000)))) + entry("2", wrap(5, entry("name", text("Gm Owner")) + entry("weapon", text("Hearthguard Axe"))
+                     + entry("floor", double(2)) + entry("at", double(1794995000))))).hex()]]
         if q.startswith("SELECT player_id"):
             return [["5"], ["6"], ["2"]]
         if q.startswith("SELECT p.id"):
@@ -258,12 +277,17 @@ def selftest():
     assert "Gm Owner" not in names and "Spell Ranger" not in names, "staff and test accounts stay off the public pages"
     assert [f["floor"] for f in s["floors"]] == [1], "only cleared floors"
     assert s["memorial"][0]["name"] == "Pip Hollow" and s["exiles"][0]["until"] == 0
+    assert s["ascensions"] == [{"name": "Tom Reed", "weapon": "Stairlord's Edge", "floor": 2, "boss": "the Crowned Aurochs",
+                                "season": 1, "at": 1794990000}], ("WA8: an ascension on record, staff left out", s["ascensions"])
     assert s["memorial"][0]["stone"] == "black marble" and s["memorial"][0]["epitaph"] == "He climbed.", "a dressed Memorial place"
     import gen_site
     import tempfile
     with tempfile.TemporaryDirectory() as d:
         build_site(fake, Path(d))
         assert (Path(d) / "char-tom-reed.html").exists() and "Quick Coin" in (Path(d) / "exile-ledger.html").read_text(encoding="utf8")
+        hall = (Path(d) / "hall-of-fame.html").read_text(encoding="utf8")
+        assert "Ascended weapons" in hall and "Stairlord&#x27;s Edge" in hall and "Hearthguard Axe" not in hall, "WA8: on the Hall of Fame"
+        assert "Stairlord&#x27;s Edge" in (Path(d) / "char-tom-reed.html").read_text(encoding="utf8"), "WA8: on the character's page"
         assert gen_site.SNAP is None, "the plain site is left as it was"
     print("site_snapshot selftest: OK")
 

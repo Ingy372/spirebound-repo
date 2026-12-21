@@ -1379,6 +1379,10 @@ function SpireWa6.run(player, rest)
 		logger.info("[LOADTEST] rv ascend {} step=shares shares={}", player:getName(), table.concat(sh, ","))
 		local item = SpireGear.mainWeapon(player)
 		local s = item and SpireGear.state(item)
+		-- WA8: the character's own Discoveries page (the !finds dialog's text) shows the ascension at its foot
+		local page = table.concat(SpireDiscoveries.lines(player, 1), "\n")
+		local onpage = item and page:find(player:getName() .. ": ", 1, true) and page:find("Ascended weapons:", 1, true) and 1 or 0
+		logger.info("[LOADTEST] rv ascend {} step=page onpage={}", player:getName(), onpage)
 		logger.info("[LOADTEST] rv ascend {} step=check ascended={} name={} power={} title={} carved={}", player:getName(),
 			s and s.ascended and 1 or 0, item and (item:getName():gsub(" ", "_")) or "none", s and math.floor(SpireGear.power(s) * 1000 + 0.5) or 0,
 			player:kv():scoped("spirebound-titles"):get(A.TITLE) and 1 or 0,

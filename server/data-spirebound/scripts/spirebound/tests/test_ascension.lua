@@ -82,6 +82,8 @@ SpireTest.add("WA6 ascension: a stand-in Floor 2 boss's kill ascends the qualify
 	SpireTest.eq(rider:kv():scoped("spirebound-titles"):get(A.TITLE), nil, "not for the passenger")
 	local list = kv.scoped(A.KV):get("list") or {}
 	SpireTest.eq(list[#list] and list[#list].name, hero.name, "the ascension is on record for the Discoveries page and the website")
+	local page = table.concat(SpireDiscoveries.ascensionLines(SpireDiscoveries.ascensions()), "\n")
+	SpireTest.eq(page:find(hero.name .. ": Stairlord's Edge, at the Floor 2 boss", 1, true) ~= nil, true, "WA8: it shows at the foot of the Discoveries page")
 	SpireTest.eq(select(2, A.check(s, 2, hero:getGuid(), 1, true)), "already ascended", "once per weapon")
 	-- a trade keeps the carving (familiarity starts again with the new owner, as for any weapon)
 	SpireGear.setState(hero.hand, { famPoints = 0 })
@@ -121,4 +123,18 @@ SpireTest.add("WA6 ascension: laid to rest, a trophy, and the weapon in hand gai
 	SpireTest.eq((A.layToRest(p, nil, cur)), false, "nothing left to lay to rest")
 	asc:remove()
 	cur:remove()
+end)
+
+SpireTest.add("WA8 ascensions on show: the Discoveries page lists the newest five, and says when there are none", function()
+	SpireTest.eq(SpireDiscoveries.ascensionLines({})[1], "Ascended weapons: none yet.", "none yet")
+	local list = {}
+	for i = 1, 7 do
+		table.insert(list, { name = "Climber " .. i, weapon = "Stairlord's Edge", floor = 2, boss = "the Crowned Aurochs", season = 1, at = 1800000000 + i })
+	end
+	table.insert(list, { name = 5 }) -- a broken record is skipped
+	local l = SpireDiscoveries.ascensionLines(list)
+	SpireTest.eq(l[1], "Ascended weapons: 7 in the ledger.", "the count")
+	SpireTest.eq(l[2]:find("Climber 7: Stairlord's Edge, at the Floor 2 boss (the Crowned Aurochs), Season 1", 1, true) ~= nil, true, "newest first: " .. l[2])
+	SpireTest.eq(#l, 7, "five rows and the 'more' line")
+	SpireTest.eq(l[7], "  ...and 2 more, all on the website's Hall of Fame.", "the rest point to the website")
 end)

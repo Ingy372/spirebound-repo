@@ -488,3 +488,10 @@ House staff are NPCs placed in a player's house (`lib/spirebound/staff.lua` KIND
 | [ ] | `hired_gardener` (+ alternate) | NPC outfit, 4 directions | A gardener with soil on both knees and a trowel at the belt; the bought outfit: a wide straw hat and a green smock. Meanwhile the citizen outfit. |
 | [ ] | `spire_depot_chest` (item) | 32×32, still, container | The extra depot chest: an iron-bound chest with the Spire's mark on the lid. Must not look like a Tibia chest. Meanwhile Tibia's chest (2472). |
 | [ ] | garden beds in four colours | 32×32 each, still | Flower beds the Gardener colours white, red, blue, yellow. Meanwhile Tibia's roses (3656, 3658, 3659, 3660). |
+
+## Batch WA9 (2026-12-21): ascended weapons (roadmap WA9; Priority: low, nothing can ascend until the real Floor 2 boss)
+Item icons by Claude (`art/ITEM_RULES.md`). An ascended weapon keeps its awakened weapon's look today; each needs its own icon (and its own item number, so the swap at ascension can show it). Never a look-alike of a Tibia item.
+
+| ✓ | File names | Size / frames | Note |
+|---|---|---|---|
+| [ ] | `ascended_<weapon>` for each Floor 1 awakened weapon (Stairlord's Edge, Cleaver, Maul, and the other classes' awakened weapons in `lib/spirebound/gear_data.lua`) | 32×32, still | The awakened weapon's own icon, improved on top: a thin pale-gold line carved along the blade or haft (the climber's name, too small to read) and a faint blue glint at the tip, as the sparkle its hits make. Same silhouette, so it is known at a glance. Meanwhile the awakened weapon's look. |
