@@ -142,6 +142,59 @@ function cr5.onSay(player, words, param)
 		local t = WorldPoints.temple_hearthgate -- the floor guard sends anyone on a sealed floor back to the temple
 		local home = math.abs(here.x - t.x) <= 3 and math.abs(here.y - t.y) <= 3 and here.z == t.z and 1 or 0
 		logger.info("[LOADTEST] rv cr5 {} step=sealcheck point={} onseal={} moved={} home={}", name, rest, onSeal, moved, home)
+	elseif cmd == "field" then -- out of the temple's safe zone onto the nearest free open tile (a death mid-trade needs one)
+		local t = WorldPoints.temple_hearthgate
+		local done = false
+		for r = 3, 25 do
+			for dx = -r, r do
+				for dy = -r, r do
+					local tile = not done and (math.abs(dx) == r or math.abs(dy) == r) and Tile(Position(t.x + dx, t.y + dy, t.z))
+					if tile and tile:getGround() and not tile:hasFlag(TILESTATE_PROTECTIONZONE) and not tile:getHouse()
+							and tile:isWalkable(false, false, false, false, true) and not tile:getTopCreature() then
+						player:teleportTo(tile:getPosition(), true)
+						done = true
+					end
+				end
+			end
+		end
+		local here = Tile(player:getPosition())
+		logger.info("[LOADTEST] rv cr5 {} step=field pz={}", name, (here and here:hasFlag(TILESTATE_PROTECTIONZONE)) and 1 or 0)
+	elseif cmd == "vaultprep" then -- O3 case 4: "/cr5 vaultprep <vault gold|keep> <banker>": 1,000 gold in the bank, facing that banker
+		local amount, banker = rest:match("^(%S+)%s+(.+)$")
+		if amount ~= "keep" then
+			SpireVault.set(player:getAccountId(), tonumber(amount) or 0)
+		end
+		player:setBankBalance(1000)
+		local n = banker and Npc(banker)
+		if n then
+			local p = n:getPosition()
+			player:teleportTo(Position(p.x, p.y + 1, p.z), true)
+			player:setDirection(DIRECTION_NORTH)
+		end
+		logger.info("[LOADTEST] rv cr5 {} step=vaultprep bank={} vault={} found={}", name, player:getBankBalance(),
+			SpireVault.balance(player:getAccountId()), n and 1 or 0)
+	elseif cmd == "vaultdb" then -- what the database holds for the bank balance and the vault, against the game's own view
+		local acc = player:getAccountId()
+		SpireVault.balance(acc) -- makes the vault's table on a fresh database
+		local bal, kvts = -1, 0
+		local q = db.storeQuery("SELECT `balance` FROM `players` WHERE `id` = " .. player:getGuid())
+		if q then
+			bal = Result.getNumber(q, "balance")
+			Result.free(q)
+		end
+		q = db.storeQuery("SELECT `timestamp` FROM `kv_store` WHERE `key_name` = " .. db.escapeString("spirebound-vault." .. acc))
+		if q then
+			kvts = Result.getNumber(q, "timestamp")
+			Result.free(q)
+		end
+		local dbvault = -1
+		local vq = db.storeQuery("SELECT `gold` FROM `spirebound_vault` WHERE `account_id` = " .. acc)
+		if vq then
+			dbvault = Result.getNumber(vq, "gold")
+			Result.free(vq)
+		end
+		logger.info("[LOADTEST] rv cr5 {} step=vaultdb bank={} vault={} dbbank={} dbvault={} kvts={} now={}", name, player:getBankBalance(),
+			SpireVault.balance(acc), bal, dbvault, kvts, os.time())
 	elseif cmd == "count" then
 		local m, g = holdings(player)
 		logger.info("[LOADTEST] rv cr5 {} step=count marks={} gold={} bank={}", name, m, g, player:getBankBalance())

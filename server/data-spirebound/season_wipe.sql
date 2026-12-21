@@ -15,4 +15,6 @@ DELETE FROM `guild_wars`;
 DELETE FROM `guilds`;
 DELETE FROM `market_offers`;
 DELETE FROM `market_history`;
+-- the account vault's own table (CR5 O3 case 4); the game makes it again on first use
+DROP TABLE IF EXISTS `spirebound_vault`;
 DELETE FROM `kv_store` WHERE `key_name` LIKE 'player.%' OR `key_name` LIKE 'spirebound-floors%' OR `key_name` LIKE 'spirebound-secrets-public%' OR `key_name` LIKE 'spirebound-bounties%' OR `key_name` LIKE 'spirebound-headstart%' OR `key_name` LIKE 'spirebound-twinfang%' OR `key_name` LIKE 'spirebound-fortune%' OR `key_name` LIKE 'spirebound-recruit%' OR `key_name` LIKE 'spirebound-memorial%' OR `key_name` LIKE 'spirebound-openhouse%' OR `key_name` LIKE 'spirebound-houselist%' OR `key_name` LIKE 'spirebound-siege%' OR `key_name` LIKE 'spirebound-fixtureitems%' OR `key_name` LIKE 'spirebound-vault%' OR `key_name` LIKE 'spirebound-stair-camp%' OR `key_name` LIKE 'spirebound-boss-pending%' OR `key_name` LIKE 'spirebound-gear-pending%';

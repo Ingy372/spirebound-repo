@@ -7,12 +7,38 @@ local function store()
 	return kv.scoped("spirebound-vault")
 end
 
+-- CR5 O3 case 4 (2026-12-21): the key-value store reaches the database only at the next server save, while a
+-- character is saved at every logout: a withdrawal, a logout and a crash before the save paid the gold twice. The vault
+-- is now written to its own table the moment it changes, and the banker saves the character straight after
+-- (SpireVault.talk), so the database always holds both sides of a move. The table is made on first use; a vault still
+-- kept in the key-value store (before this change) is read from there once.
+SpireVault.TABLE = "spirebound_vault"
+local tableReady = false
+local function ensureTable()
+	if not tableReady then
+		db.query("CREATE TABLE IF NOT EXISTS `spirebound_vault` (`account_id` INT UNSIGNED NOT NULL PRIMARY KEY, "
+			.. "`gold` BIGINT UNSIGNED NOT NULL DEFAULT 0) ENGINE=InnoDB")
+		tableReady = true
+	end
+end
+
 function SpireVault.balance(accountId)
+	ensureTable()
+	local q = db.storeQuery("SELECT `gold` FROM `spirebound_vault` WHERE `account_id` = " .. math.floor(tonumber(accountId) or 0))
+	if q then
+		local gold = Result.getNumber(q, "gold")
+		Result.free(q)
+		return gold
+	end
 	return tonumber(store():get(tostring(accountId)) or 0) or 0
 end
 
 function SpireVault.set(accountId, amount)
-	store():set(tostring(accountId), math.max(0, math.floor(amount)))
+	ensureTable()
+	local n = math.max(0, math.floor(amount))
+	db.query(string.format("INSERT INTO `spirebound_vault` (`account_id`, `gold`) VALUES (%d, %d) ON DUPLICATE KEY UPDATE `gold` = %d",
+		math.floor(tonumber(accountId) or 0), n, n))
+	store():set(tostring(accountId), n) -- kept in step for anything still reading the old place
 end
 
 -- Pure: parse "vault deposit 500" / "vault withdraw all" -> action, amount ("all" -> -1); nil if not a vault command
@@ -58,9 +84,13 @@ function SpireVault.talk(npc, npcHandler, player, msg)
 		return false
 	end
 	local acc = player:getAccountId()
-	local bank, vault, text = SpireVault.move(action, amount, player:getBankBalance(), SpireVault.balance(acc))
+	local before = SpireVault.balance(acc)
+	local bank, vault, text = SpireVault.move(action, amount, player:getBankBalance(), before)
 	player:setBankBalance(bank)
-	SpireVault.set(acc, vault)
+	if vault ~= before then
+		SpireVault.set(acc, vault)
+		player:save() -- CR5 O3 case 4: the bank balance reaches the database with the vault
+	end
 	npcHandler:say(text, npc, player)
 	return true
 end

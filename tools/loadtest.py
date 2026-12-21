@@ -13,6 +13,10 @@ scripts/spirebound/dev_loadbot.lua), logs the bots in with tools/loadbot.py and 
         the kills, report) and the server logs which addons each owns. PASS when every class owns both addons.
     python3 tools/loadtest.py capacity [--steps 1,2,4,6,8,12] [--minutes 10] [--warmup 3]
         N2: that many bots on EVERY ground at once; per step and ground: kills per bot per hour (crowd system on).
+    python3 tools/loadtest.py crowd [--only text] [--bots 50]
+        C3 / CR5: each custom system with a crowd (difficulty modes, the cavebot rules, sword skills' leftovers, trading,
+        the market and depot, housing, a boss room of 20, the Arbiter's events): every bot does its part at once; PASS
+        when every bot's own result is right and the average tick stays under 25 ms. Results: .local/loadtest_crowd.json.
     python3 tools/loadtest.py review [--only text]
         The Floor 1 review fixes on real, logged-in characters (scripts/spirebound/dev_review.lua): each case logs a
         character in, does the real thing (dies to a real monster, hits one, loots...) and checks what the server did.
@@ -2515,6 +2519,91 @@ CR5_CASES.append(dict(name="CR5 walking into every sealed gate leaves the charac
                       logins=[[st for p in CR5_SEALS for st in [(2, "say", "/cr5 seal %s {sparfile}" % p), (1, "walkfile", "{sparfile} 0.5"),
                                                                (1, "say", "/cr5 sealcheck %s" % p)]]],
                       check=_check_cr5_seals))
+# CR5 O3 case 2: the giver dies with the trade window open, before accepting (the taker has accepted): nothing changes
+# hands, and the sword is still the giver's (level 15: the young blessings keep a death's items).
+def _check_cr5_death(lines, everyone):
+    g = everyone["CR5 O3 a trade partner dies before accepting"]
+    t = everyone["CR5 O3 the trade partner who accepted"]
+    gc, tc = _cr5(g, "count")[-1], _cr5(t, "count")[-1]
+    dbt = _cr5(t, "db")[-1]
+    ok = gc["marks"] == 1 and tc["marks"] == 0 and dbt["myswords"] == 0 and dbt["otherswords"] == 1
+    return ok, ("after the death: giver %s marked sword(s), taker %s; database: giver %s, taker %s" % (
+        gc["marks"], tc["marks"], dbt["otherswords"], dbt["myswords"]))
+
+
+_check_cr5_death.needs_all = True
+CR5_CASES += [
+    dict(name="CR5 O3 a trade partner dies before accepting", voc=4, level=15, stay=1, partner="CR5 O3 the trade partner who accepted",
+         logins=[[(3, "say", "/cr5 prep giver"), (1, "say", "/cr5 field"), (1, "use", "65535 3 0 2854 0"),
+                  (6, "trade", "65535 64 0 2853 0 {partner_id}"), (8, "say", "/rv die")],
+                 [(4, "say", "/cr5 count")]],
+         check=_check_cr5_death),
+    dict(name="CR5 O3 the trade partner who accepted", voc=4, level=15, stay=3, partner="CR5 O3 a trade partner dies before accepting",
+         logins=[[(3, "say", "/cr5 prep taker"), (3, "say", "/cr5 meet {partner}"), (1, "use", "65535 3 0 2854 0"),
+                  (5, "trade", "65535 64 0 3003 0 {partner_id}"), (2, "accept", ""), (6, "say", "/cr5 count"),
+                  (8, "say", "/cr5 dbcount {partner}")]],
+         check=lambda lines, everyone=None: (True, "see the case of the one who died")),
+]
+CR5_CASES[-1]["check"].needs_all = True
+
+
+# CR5 O3 case 4: two characters of one account online at once (the engine allows two), one deposits 500 into the
+# account vault at one banker while the other then withdraws all of it at another: the vault never pays out more than
+# went in, and the database holds both bank balances and the vault at once, so a crash can't undo one side.
+def _check_cr5_vault(lines, everyone):
+    a = everyone["CR5 O3 two characters of one account at the vault: the depositor"]
+    b = everyone["CR5 O3 two characters of one account at the vault: the withdrawer"]
+    da, db_ = _cr5(a, "vaultdb")[-1], _cr5(b, "vaultdb")[-1]
+    total = da["bank"] + db_["bank"] + db_["vault"]
+    saved = da["dbbank"] == da["bank"] and db_["dbbank"] == db_["bank"] and db_["dbvault"] == db_["vault"]
+    ok = da["bank"] == 500 and db_["bank"] == 1500 and db_["vault"] == 0 and total == 2000 and saved
+    return ok, ("depositor bank %s (database %s), withdrawer bank %s (database %s), vault %s (database %s); "
+                "gold in all %s of 2,000" % (da["bank"], da["dbbank"], db_["bank"], db_["dbbank"], db_["vault"], db_["dbvault"], total))
+
+
+_check_cr5_vault.needs_all = True
+CR5_CASES += [
+    dict(name="CR5 O3 two characters of one account at the vault: the depositor", voc=4, level=30, stay=8,
+         logins=[[(3, "say", "/cr5 vaultprep 0 Banker Tolliver"), (1, "say", "hi"), (2, "npc", "vault deposit 500"),
+                  (8, "say", "/cr5 vaultdb")]],
+         check=_check_cr5_vault),
+    dict(name="CR5 O3 two characters of one account at the vault: the withdrawer", voc=4, level=30, stay=3,
+         same_account="CR5 O3 two characters of one account at the vault: the depositor",
+         logins=[[(4, "say", "/cr5 vaultprep keep Banker Ansel"), (1, "say", "hi"), (3, "npc", "vault withdraw all"),
+                  (4, "say", "/cr5 vaultdb")]],
+         check=lambda lines, everyone=None: (True, "see the depositor's case")),
+]
+CR5_CASES[-1]["check"].needs_all = True
+
+# CR5 O3 case 6: an owner leaves a gold house with a marked sword lying on its floor. The house is handed back at once and
+# the sword goes to the leaver's depot inbox (Canary's own way left it in the house for the next buyer, even after the
+# restart); the second run checks it is still there once after a restart, like HP1/HP2:
+#   loadtest.py review --only "CR5 O3 an owner leaves"   then   loadtest.py review --only "CR5 after the restart"
+LEAVE_HOUSE = 31
+LEAVE_FLOOR = (lambda p: (p[0], p[1] + 1, p[2]))(_house_inside(LEAVE_HOUSE))
+CR5_CASES += [
+    dict(name="CR5 O3 an owner leaves a gold house with a sword on its floor", voc=4, level=30, stay=2, charname="House Leaver",
+         logins=[[(3, "say", "/hs owngold %d" % LEAVE_HOUSE), (1, "say", "/cr5 prep giver"),
+                  (1, "say", "/hs jump %d %d %d" % (LEAVE_FLOOR[0], LEAVE_FLOOR[1] - 1, LEAVE_FLOOR[2])), (1, "use", "65535 3 0 2854 0"),
+                  (2, "move", "65535 64 0 2853 0 %d %d %d 1" % LEAVE_FLOOR), (2, "say", "/hs look %d %d %d 2853" % LEAVE_FLOOR),
+                  (1, "say", "!leavehouse"), (2, "say", "/cr5 count"), (1, "say", "/hs look %d %d %d 2853" % LEAVE_FLOOR),
+                  (1, "say", "/hs house %d" % LEAVE_HOUSE)]],
+         # (a bag left on that floor by an earlier run goes to the depot too: every bag there holds one marked sword)
+         check=lambda lines: ((lambda l, c, h: (l[0]["n"] >= 1 and c[-1]["marks"] == l[0]["n"] and l[-1]["n"] == 0 and h[0]["owner"] == 0,
+                                                "bag with the sword on the house floor %s; after !leavehouse: on the floor %s, swords "
+                                                "held anywhere (the depot's inbox included) %s, house owner %s" % (
+                                                    l[0]["n"], l[-1]["n"], c[-1]["marks"], "nobody" if h[0]["owner"] == 0 else "still set")))
+                              (_hs(lines, "look"), _cr5(lines, "count"), _hs(lines, "house")))),
+    dict(name="CR5 after the restart: the left house's sword waits in the depot, once", voc=4, level=30, stay=2, charname="House Leaver",
+         keep=True,
+         logins=[[(4, "say", "/cr5 count"), (1, "say", "/hs look %d %d %d 2853" % LEAVE_FLOOR), (1, "say", "/hs house %d" % LEAVE_HOUSE),
+                  (1, "say", "/cr5 dbcount House Leaver")]],
+         check=lambda lines: ((lambda c, l, h, d: (c[-1]["marks"] >= 1 and c[-1]["marks"] == d[0]["myswords"] and l[0]["n"] == 0 and h[0]["owner"] == 0,
+                                                   "marked swords %s (database %s), still on the floor %s, house owner now %s" % (
+                                                       c[-1]["marks"], d[0]["myswords"], l[0]["n"], "nobody" if h[0]["owner"] == 0 else "someone")))
+                              (_cr5(lines, "count"), _hs(lines, "look"), _hs(lines, "house"), _cr5(lines, "db")))),
+]
+
 GUEST_RUG_HOUSE = 33
 GUEST_RUG_FLOOR = (lambda p: (p[0], p[1] + 1, p[2]))(_house_inside(GUEST_RUG_HOUSE))
 CR5_CASES.append(dict(
@@ -2606,7 +2695,7 @@ async def review_test(only=None):
     srv.poll_log()
     seen = {}
     for _t, line in srv.lines:
-        m = re.search(r"\[LOADTEST\] rv (\w+) (Loadbot \d+|Housing Guest|Housing Keeper|Highrest Guest|Shop Visitor|Rug Keeper|Rug Guest)(.*)", line)
+        m = re.search(r"\[LOADTEST\] rv (\w+) (Loadbot \d+|Housing Guest|Housing Keeper|Highrest Guest|Shop Visitor|Rug Keeper|Rug Guest|House Leaver)(.*)", line)
         if m:
             kv = {k: (int(v) if re.fullmatch(r"-?\d+", v) else v) for k, v in re.findall(r"(\w+)=(\S+)", m.group(3))}
             seen.setdefault(m.group(2), []).append((m.group(1), kv))
@@ -2628,6 +2717,316 @@ async def review_test(only=None):
     return ok
 
 
+# ------------------------------------------------------------------------------------------------ CR5 crowd tests
+# C3 (docs/CHALLENGE_READINESS.md): every custom system with a crowd. Each scenario logs its bots in one after another
+# (the engine refuses an address that connects faster), then every bot does its part at about the same moment, through
+# the same real packets and test commands the review cases use. A scenario passes when every bot's own result is right
+# and the server's tick stayed inside C1's limit (average under 25 ms), with no crash.
+#   python3 tools/loadtest.py crowd [--only text] [--bots 50]
+CROWD_JOIN_GAP = 0.6
+CROWD_LAG_LIMIT_MS = 25
+
+
+def _crowd_split(seen, want):
+    """bot index -> that bot's own lines; want = the number of bots"""
+    return [seen.get("Loadbot %03d" % (CROWD_BASE + i), []) for i in range(want)]
+
+
+CROWD_BASE = 600
+
+
+def _crowd_mode(i):
+    return ("normal", "hardcore")[i % 2]
+
+
+def _crowd_check_modes(per):
+    bad, hard, norm = [], 0, 0
+    for i, lines in enumerate(per):
+        good = (_check_hardcore if _crowd_mode(i) == "hardcore" else _check_normal)(lines)[0]
+        hard += _crowd_mode(i) == "hardcore"
+        norm += _crowd_mode(i) == "normal"
+        if not good:
+            bad.append(i)
+    return not bad, "%d Hardcore deaths cost experience and %d Normal deaths cost nothing, all at once%s" % (
+        hard, norm, "" if not bad else "; wrong for bots %s" % bad[:8])
+
+
+def _crowd_check_cavebot(per):
+    on, off, missing = [], [], 0
+    for i, lines in enumerate(per):
+        r = _s0(lines, "loot")
+        if not r:
+            missing += 1
+            continue
+        coins = r[0]["bag"] + r[0]["bank"] + r[0]["left"]
+        (on if i % 2 else off).append(coins)
+    a = sum(off) / max(1, len(off))
+    b = sum(on) / max(1, len(on))
+    good = not missing and a > 0 and 0.3 * a <= b <= 0.7 * a
+    return good, "cavebot off: %.0f coins a bot (%d bots), on: %.0f (%d bots), no result from %d" % (a, len(off), b, len(on), missing)
+
+
+def _crowd_check_sword(per):
+    bad = [i for i, lines in enumerate(per) if not _check_sk_kill(lines)[0]]
+    return not bad, "%d bots each counted a sword kill for the trial and the daily goal at once%s" % (
+        len(per) - len(bad), "" if not bad else "; wrong for bots %s" % bad[:8])
+
+
+def _crowd_check_market(per):
+    offers, bad = 0, []
+    for i, lines in enumerate(per):
+        m = _s0(lines, "marketstate")
+        if m and m[0]["offers"] == 1:
+            offers += 1
+        else:
+            bad.append(i)
+    return not bad, "%d of %d bots listed a sword on the market at once%s" % (offers, len(per), "" if not bad else "; failed: %s" % bad[:8])
+
+
+def _crowd_check_housing(per):
+    owners, bad, charged_wrong = {}, [], []
+    for i, lines in enumerate(per):
+        f, o = _hs(lines, "facegold"), _hs(lines, "goldowner")
+        if not f or not o:
+            bad.append(i)
+            continue
+        hid, mine = o[-1]["hid"], o[-1]["mine"]
+        paid = f[0]["bank"] - o[-1]["bank"]
+        owners.setdefault(hid, []).append((i, mine, paid))
+    double = [h for h, xs in owners.items() if sum(m for _i, m, _p in xs) != 1]
+    for h, xs in owners.items():
+        for i, mine, paid in xs:
+            if (mine and paid <= 0) or (not mine and paid != 0):
+                charged_wrong.append(i)
+    good = not bad and not double and not charged_wrong
+    shared = sum(1 for xs in owners.values() if len(xs) > 1)
+    return good, ("%d houses bought with !buyhouse at once (%d of them wanted by two bots at the same moment): every house has "
+                  "exactly one owner%s, only owners paid%s%s" % (len(owners), shared, "" if not double else " EXCEPT %s" % double[:6],
+                  "" if not charged_wrong else " EXCEPT bots %s" % charged_wrong[:6], "" if not bad else "; no result from %s" % bad[:6]))
+
+
+def _crowd_check_boss(per):
+    kills = [x for x in _rv(per[0], "rwhound") if x.get("step") == "kill"]
+    party = kills[0]["party"] if kills else 0
+    first = per[:min(8, len(per))]
+    bad = [i for i, lines in enumerate(first) if not _check_rw_hound(lines)[0]]
+    others = [lines for lines in per[8:]]
+    stray = [8 + i for i, lines in enumerate(others)
+             if [x for x in _rv(lines, "rwhound") if x.get("step") == "check" and x.get("credited") == 1]]
+    # (the death itself lands a moment after the kill line; a fighter of another party whom the hound hit has taken part:
+    # damage taken counts towards boss credit, so those may be credited too)
+    good = bool(kills) and party == len(first) and not bad
+    return good, ("%d fighters in the room in parties of 8, 8 and 4; the Gate Hound fell to the first party of %s: %d of %d "
+                  "got the boss credit, the aura and its rows; of the other parties, %d got credit (the hound had hit them)%s" % (
+                      len(per), party, len(first) - len(bad), len(first), len(stray), "" if not bad else "; missing for %s" % bad))
+
+
+def _crowd_check_arbiter(per):
+    thinks = [kv for lines in per for w, kv in lines if w == "arbthink"]
+    states = [kv for lines in per for w, kv in lines if w == "arbstate"]
+    started = [t for t in thinks if t.get("kind") not in (None, "none")]
+    online = max((s.get("online", 0) for s in states), default=0)
+    good = bool(started) and online >= len(per) - 2
+    return good, "with %d online, the Arbiter started %s (%s)" % (
+        online, ", ".join("%s at %s" % (t["kind"], t["ground"]) for t in started) or "nothing",
+        "; ".join(str(t.get("why", "")) for t in thinks if t.get("kind") in (None, "none"))[:160])
+
+
+def _crowd_market_script(i, n, ids):
+    return [[(3, "say", "/s0 nearlocker %d {file}" % i), (1, "usefile", "{file}"), (2, "say", "/s0 marketprep plain"),
+             (2, "sell", "3264 0 1 1000"), (3, "say", "/s0 marketstate")]]
+
+
+def _crowd_boss_script(i, n, ids):
+    """20 fighters in the Gate Hound's room in parties of at most 8 (the game's cap): 8, 8 and 4; the first party kills it"""
+    lead = (i // 8) * 8
+    if i == lead:
+        steps = [(3, "say", "/rv rwhound prep")]
+        for k in range(lead + 1, min(n, lead + 8)):
+            steps.append((0.3, "invite", str(ids[k])))
+        if i == 0:
+            steps.append((10, "say", "/rv rwhound kill"))
+            return [steps + [(6, "say", "/rv rwhound check")]]
+        return [steps + [(16, "say", "/rv rwhound check")]]
+    return [[(3, "say", "/rv rwhound prep"), (3 + 0.3 * 8 + 2, "join", str(ids[lead])), (18, "say", "/rv rwhound check")]]
+
+
+def _crowd_trade_script(i, n, ids):
+    """pairs: bot 2k gives a bag with a marked sword and 100 gold to bot 2k+1, who gives a rope back, all pairs at once"""
+    if i % 2 == 0:
+        partner = ids[i + 1] if i + 1 < n else 0
+        return [[(3, "say", "/cr5 prep giver"), (1, "say", "/rv spread wolf_copse %d" % i), (1, "use", "65535 3 0 2854 0"),
+                 (6, "trade", "65535 64 0 2853 0 %d" % partner), (5, "accept", ""), (4, "say", "/cr5 count")]]
+    return [[(3, "say", "/cr5 prep taker"), (3, "say", "/cr5 meet Loadbot %03d" % (CROWD_BASE + i - 1)), (1, "use", "65535 3 0 2854 0"),
+             (6, "trade", "65535 64 0 3003 0 %d" % ids[i - 1]), (2, "accept", ""), (4, "say", "/cr5 count")]]
+
+
+def _crowd_check_trade(per):
+    good_pairs, bad = 0, []
+    for k in range(0, len(per) - 1, 2):
+        g, t = per[k], per[k + 1]
+        try:
+            gp, tp = _cr5(g, "prep")[0], _cr5(t, "prep")[0]
+            gc, tc = _cr5(g, "count")[-1], _cr5(t, "count")[-1]
+        except IndexError:
+            bad.append(k // 2)
+            continue
+        before = gp["gold"] + tp["gold"] + gp["bank"] + tp["bank"]
+        after = gc["gold"] + tc["gold"] + gc["bank"] + tc["bank"]
+        if gc["marks"] + tc["marks"] == 1 and tc["marks"] == 1 and before == after:
+            good_pairs += 1
+        else:
+            bad.append(k // 2)
+    return not bad, "%d of %d trades at the same moment went through whole: each sword once, with its taker, no gold made or lost%s" % (
+        good_pairs, len(per) // 2, "" if not bad else "; wrong for pairs %s" % bad[:8])
+
+
+CROWD_CASES = [
+    dict(name="crowd: difficulty modes, everyone dies at once", voc=4, level=15, ground="wolf_copse", stay=4,
+         script=lambda i, n, ids: [[(3, "say", "/rv spread wolf_copse %d" % i), (1, "say", "/rv mode " + _crowd_mode(i)), (1, "say", "/rv die")],
+                                   [(3, "say", "/rv state")]],
+         check=_crowd_check_modes),
+    dict(name="crowd: the cavebot rules, half the crowd botting", voc=4, level=80, ground="wolf_copse", stay=90,
+         script=lambda i, n, ids: [[(3, "say", "/rv spread wolf_copse %d" % i), (1, "say", "/s0 offer")] + ([(1, "say", "/rv bot on")] if i % 2 else [])
+                                   + [(1, "say", "/s0 loot Road Bandit 40 2000")]],   # a kill every 2 seconds, each bot
+         check=_crowd_check_cavebot),
+    dict(name="crowd: sword skills, every bot's kill counts", voc=4, level=80, ground="wolf_copse", stay=75,
+         script=lambda i, n, ids: [[(3, "say", "/rv spread wolf_copse %d" % i), (1, "say", "/rv skprep 0"), (1, "say", "/rv skkill " + XP_MONSTER),
+                                    (2, "say", "/rv skkill " + XP_MONSTER + " 59 1000")]],
+         check=_crowd_check_sword),
+    dict(name="crowd: trading, 25 trades at once", voc=4, level=80, ground="wolf_copse", stay=4,
+         script=_crowd_trade_script, check=_crowd_check_trade),
+    dict(name="crowd: the market, everyone lists at the depot", voc=4, level=30, ground="wolf_copse", stay=4,
+         script=_crowd_market_script, check=_crowd_check_market),
+    dict(name="crowd: housing, everyone buys a gold house with !buyhouse", voc=4, level=30, stay=3,
+         script=lambda i, n, ids: [[(3, "say", "/hs gold 400000"), (1, "say", "/hs facegold %d free" % (i % max(1, n * 3 // 4) + 1)),
+                                    (2, "say", "!buyhouse"), (3, "say", "/hs goldowner %s" % "{hid}")]],
+         check=_crowd_check_housing),
+    dict(name="crowd: a boss room of 20, the Gate Hound", voc=4, level=30, stay=8, bots=20,
+         script=_crowd_boss_script, check=_crowd_check_boss),
+    dict(name="crowd: the Arbiter's events with the crowd hunting", voc=4, level=30, stay=6, hunt=True,
+         script=lambda i, n, ids: [[(20, "say", "/arb state")] + ([(2, "say", "/arb think"), (8, "say", "/arb think"), (8, "say", "/arb endall")]
+                                                                   if i == n - 1 else [(18, "say", "/arb state")])],
+         check=_crowd_check_arbiter),
+]
+
+
+async def crowd_test(only=None, bots=50):
+    e = env()
+    db = config_value("mysqlDatabase")
+    if not db or db == "spirebound":
+        raise SystemExit("refusing: the built server must use a test database, not the game's")
+    port = int(config_value("gameProtocolPort") or 7172)
+    cases = [c for c in CROWD_CASES if not only or only.lower() in c["name"].lower()]
+    report, ok_all = [], True
+    for c in cases:
+        n = min(bots, c.get("bots", bots))
+        names = ["Loadbot %03d" % (CROWD_BASE + i) for i in range(n)]
+        sql(e, db, "DELETE FROM players WHERE name IN (%s);" % ", ".join("'%s'" % x for x in names))
+        # rewards an earlier run left waiting for these names (a fighter offline at a kill) would arrive at login
+        sql(e, db, "DELETE FROM kv_store WHERE key_name LIKE 'spirebound-gear-pending.Loadbot 6%%' "
+                   "OR key_name LIKE 'spirebound-boss-pending.Loadbot 6%%';")
+        plan_rows, logins = make_bots(e, db, [(CROWD_BASE + i, c.get("ground", "starter_west")) for i in range(n)],
+                                      level=c["level"], vocs=[c["voc"]] * 4)
+        ids = []
+        rows = sql(e, db, "SELECT name, id FROM players WHERE name IN (%s);" % ", ".join("'%s'" % x for x in names)).splitlines()
+        by = {r.rsplit("\t", 1)[0]: 0x10000000 + int(r.rsplit("\t", 1)[1]) for r in rows if "\t" in r}
+        ids = [by.get(x, 0) for x in names]
+        plan_file = ROOT / ".build" / "loadtest_plan.txt"
+        plan_file.write_text("\n".join(plan_rows) + "\n" if c.get("hunt") else "")
+        srv = Server(e, plan_file)
+        if not srv.wait_online():
+            srv.stop()
+            raise SystemExit("server did not start (see .build/loadtest.log)")
+        stats = {"online": 0, "failed": 0, "bytes": 0, "errors": []}
+        samples = []
+
+        async def play(i, name, token):
+            scripts = c["script"](i, n, ids)
+            for k, script in enumerate(scripts):
+                # everyone acts together: the first bots wait for the last to log in (and log in again one by one, as
+                # the engine refuses an address that connects too fast)
+                d, kind, text = script[0]
+                script = [(d + (n - 1 - i) * CROWD_JOIN_GAP, kind, text)] + script[1:]
+                await _crowd_bot(srv, name, token, port, stats, script, c.get("stay", 3))
+                await asyncio.sleep(3 + i * CROWD_JOIN_GAP)
+
+        t0 = time.time()
+        watcher = asyncio.create_task(watch(srv, 10 ** 6, samples))
+        try:
+            tasks = []
+            for i, (name, token, _gid) in enumerate(logins):
+                tasks.append(asyncio.create_task(play(i, name, token)))
+                await asyncio.sleep(CROWD_JOIN_GAP)
+            await asyncio.gather(*tasks)
+            await asyncio.sleep(12)   # one more lag line after the last bot leaves
+        finally:
+            watcher.cancel()
+            alive = srv.proc.poll() is None
+            srv.stop()
+        t1 = time.time()
+        srv.poll_log()
+        seen = {}
+        for _t, line in srv.lines:
+            m = re.search(r"\[LOADTEST\] (rv|arb) (\w+) (Loadbot \d+)(.*)", line)   # (/cr5's lines are "rv cr5 ...")
+            if m:
+                kv = {k: (int(v) if re.fullmatch(r"-?\d+", v) else v) for k, v in re.findall(r"(\w+)=(\S+)", m.group(4))}
+                seen.setdefault(m.group(3), []).append(((m.group(1) if m.group(1) == "arb" else "") + m.group(2), kv))
+        per = _crowd_split(seen, n)
+        try:
+            good, detail = c["check"](per)
+        except (IndexError, KeyError) as err:
+            good, detail = False, "missing log lines (%r)" % (err,)
+        lag = summarise(lag_lines(srv, t0, t1), samples, t0, t1)
+        within = alive and lag["lag_avg_ms"] is not None and lag["lag_avg_ms"] < CROWD_LAG_LIMIT_MS
+        passed = good and within
+        ok_all = ok_all and passed
+        print("%s  %s (%d bots): %s | tick lag avg %s ms, worst %s ms, %s beats over 100 ms, CPU %s%% avg (%s%% max), %s MB%s" % (
+            "PASS" if passed else "FAIL", c["name"], n, detail, lag["lag_avg_ms"], lag["lag_max_ms"], lag["late_over_100ms"],
+            lag["cpu_avg_pct"], lag["cpu_max_pct"], lag["mem_mb"], "" if alive else " (SERVER STOPPED)"), flush=True)
+        if stats["errors"]:
+            print("  client notes:", *stats["errors"][:4], sep="\n    ")
+        report.append(dict(name=c["name"], bots=n, passed=passed, detail=detail, **lag))
+    out = ROOT / ".local" / "loadtest_crowd.json"
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(json.dumps(dict(when=time.strftime("%Y-%m-%d %H:%M"), results=report), indent=1))
+    print("crowd test:", "PASS" if ok_all else "FAIL")
+    return ok_all
+
+
+async def _crowd_bot(srv, name, token, port, stats, script, stay):
+    """run one login; "{hid}" in a step is the house this bot faced (its own hsfacegold line, read from the log), "{file}"
+    a file of this bot's own that the server writes and a later step reads"""
+    own = str(ROOT / ".build" / "server" / ("crowd_" + re.sub(r"\W", "_", name) + ".txt"))
+    script = [(d, k, t.replace("{file}", own)) for d, k, t in script]
+    if any("{hid}" in t for _d, _k, t in script):
+        head = [x for x in script if "{hid}" not in x[2]]
+        tail = [x for x in script if "{hid}" in x[2]]
+        bot = loadbot.Bot(name, token, "127.0.0.1", port, stats, head)
+        task = asyncio.create_task(bot.run(sum(d for d, _k, _t in tail) + stay + 4))
+        await asyncio.sleep(sum(d for d, _k, _t in head) + 4)
+        srv.poll_log()
+        hid = None
+        for _t, line in srv.lines:
+            m = re.search(r"\[LOADTEST\] rv hsfacegold %s .*hid=(\d+)" % re.escape(name), line)
+            if m:
+                hid = m.group(1)
+        for d, k, t in tail:
+            await asyncio.sleep(d)
+            if bot.writer:
+                bot.say(t.replace("{hid}", hid or "0"))
+        await task
+        return
+    for attempt in range(3):   # a login the engine refuses or times out (a crowd relogging after deaths) is tried again
+        bot = loadbot.Bot(name, token, "127.0.0.1", port, stats, script)
+        await bot.run(stay)
+        if bot.state != "failed":
+            return
+        stats["failed"] -= 1
+        stats["errors"][-1] += " (tried again)"
+        await asyncio.sleep(5)
+
+
 def summarise(lag, samples, t0, t1):
     win = [s for s in samples if t0 <= s[0] <= t1]
     cpu = [s[1] for s in win]
@@ -2642,7 +3041,8 @@ def summarise(lag, samples, t0, t1):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["ramp", "capacity", "addon", "review"])
+    ap.add_argument("mode", choices=["ramp", "capacity", "addon", "review", "crowd"])
+    ap.add_argument("--bots", type=int, default=50, help="crowd: how many bots (a boss room uses 20)")
     ap.add_argument("--only", help="review: only the cases whose name contains this")
     ap.add_argument("--steps")
     ap.add_argument("--minutes", type=float)
@@ -2651,6 +3051,8 @@ def main():
     a = ap.parse_args()
     if a.mode == "review":
         sys.exit(0 if asyncio.run(review_test(a.only)) else 1)
+    if a.mode == "crowd":
+        sys.exit(0 if asyncio.run(crowd_test(a.only, a.bots)) else 1)
     if a.mode == "addon":
         sys.exit(0 if asyncio.run(addon_test()) else 1)
     steps = [int(x) for x in (a.steps or ("10,25,50,75,100,125" if a.mode == "ramp" else "1,2,4,6,8,12")).split(",")]

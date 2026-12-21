@@ -48,8 +48,11 @@ function leaveHouse.onSay(player, words, param)
 		end
 	end
 
-	house:setNewOwnerGuid(0)
-	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have successfully left your house.")
+	-- CR5 O3 case 6 (2026-12-21): Canary only marked the house for a new owner at the next restart, and after that
+	-- restart everything inside was still lying in it, for the next buyer. The house is handed back at once instead, as
+	-- a paid house is: the engine moves what is inside to the leaver's depot (inbox) as it changes the owner.
+	house:setHouseOwner(0)
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have left your house. What was inside is waiting in your depot's inbox.")
 	playerPosition:sendMagicEffect(CONST_ME_POFF)
 	return true
 end

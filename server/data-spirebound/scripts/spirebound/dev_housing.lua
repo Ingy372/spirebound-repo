@@ -171,6 +171,37 @@ function hs.onSay(player, words, param)
 		player:setDirection(DIRECTION_SOUTH)
 		local q = player:getPosition()
 		out("hsnextto", player, { x = q.x, y = q.y, z = q.z, px = pad[1], py = pad[2] })
+	elseif cmd == "facegold" then -- CR5 crowd: the n-th Floor 1 gold house (by id, wrapping round), freed, its door faced
+		local list = {}
+		local guest = {}
+		for _, gid in ipairs(SpireGuest and SpireGuest.HOUSES or {}) do
+			guest[gid] = true
+		end
+		for _, h in ipairs(Game.getHouses()) do
+			if not SpireShop.SHOP_HOUSES[h:getName()] and not guest[h:getId()] and Floors.at(h:getExitPosition()) == 1 then
+				table.insert(list, h)
+			end
+		end
+		table.sort(list, function(a, b) return a:getId() < b:getId() end)
+		local h = list[((tonumber(args[1]) or 1) - 1) % #list + 1]
+		if args[2] == "free" then
+			h:setHouseOwner(0)
+		end
+		local e = h:getExitPosition()
+		player:teleportTo(e, true)
+		for _, d in ipairs({ DIRECTION_NORTH, DIRECTION_EAST, DIRECTION_SOUTH, DIRECTION_WEST }) do
+			local q = Position(e.x, e.y, e.z)
+			q:getNextPosition(d)
+			local t = Tile(q)
+			if t and t:getHouse() and t:getHouse():getId() == h:getId() then
+				player:setDirection(d)
+			end
+		end
+		out("hsfacegold", player, { hid = h:getId(), count = #list, bank = player:getBankBalance() })
+	elseif cmd == "goldowner" then -- CR5 crowd: who owns that house now, and this character's bank
+		local h = house(args[1])
+		out("hsgoldowner", player, { hid = h:getId(), mine = h:getOwnerGuid() == player:getGuid() and 1 or 0, owner = h:getOwnerGuid(),
+			bank = player:getBankBalance(), price = h.getPrice and h:getPrice() or 0 })
 	elseif cmd == "door" or cmd == "facedoor" then
 		local e = house(args[1]):getExitPosition()
 		player:teleportTo(e, true)

@@ -113,14 +113,75 @@ function rv.onSay(player, words, param)
 		state(player, "mode")
 	elseif cmd == "state" then
 		state(player, "state")
+	elseif cmd == "spread" then -- CR5 crowd: "/rv spread <ground> <n>": the n-th free open tile of that ground, so a crowd
+		-- logging in at one start doesn't land in the temple (the engine's place for a login whose tile is taken)
+		local gid, n = rest:match("^(%S+)%s+(%d+)$")
+		local g
+		for _, x in ipairs(SpireWilds.grounds) do
+			if x.id == gid then
+				g = x
+			end
+		end
+		local found, k = nil, 0
+		if g then
+			local want = tonumber(n) or 0
+			for y = g.y1 + 4, g.y2 - 4, 2 do
+				for x = g.x1 + 4, g.x2 - 4, 2 do
+					local t = not found and Tile(Position(x, y, g.z))
+					if t and t:getGround() and not t:hasFlag(TILESTATE_PROTECTIONZONE) and not t:getHouse()
+							and t:isWalkable(false, false, false, false, true) and not t:getTopCreature() then
+						if k == want then
+							found = t:getPosition()
+						end
+						k = k + 1
+					end
+				end
+			end
+		end
+		if found then
+			player:teleportTo(found, true)
+		end
+		local now = Tile(player:getPosition())
+		logger.info("[LOADTEST] rv spread {} found={} pz={}", player:getName(), found and 1 or 0, (now and now:hasFlag(TILESTATE_PROTECTIONZONE)) and 1 or 0)
 	elseif cmd == "die" then
+		-- a crowd lands some bots on safe tiles round a crowded start: die out in the open, as a hunter would
+		local here = player:getPosition()
+		local t0 = Tile(here)
+		local seen, open, tried = 0, 0, 0
+		if t0 and t0:hasFlag(TILESTATE_PROTECTIONZONE) then
+			local moved = false
+			for r = 1, 20 do
+				for dx = -r, r do
+					for dy = -r, r do
+						if not moved and (math.abs(dx) == r or math.abs(dy) == r) then
+							local t = Tile(Position(here.x + dx, here.y + dy, here.z))
+							seen = seen + 1
+							if t and t:getGround() and not t:hasFlag(TILESTATE_PROTECTIONZONE) and not t:getHouse() then
+								open = open + 1
+								if t:isWalkable(false, false, false, false, true) and not t:getTopCreature() then
+									tried = tried + 1
+									player:teleportTo(t:getPosition(), true)
+									local now = Tile(player:getPosition())
+									moved = now and not now:hasFlag(TILESTATE_PROTECTIONZONE)
+								end
+							end
+						end
+					end
+				end
+				if moved then
+					break
+				end
+			end
+		end
 		state(player, "before_death")
 		local m = Game.createMonster(rest ~= "" and rest or "Meadow Wolf", player:getPosition(), true, true)
 		if m then
 			local hit = player:getMaxHealth() * 3
 			doTargetCombatHealth(m, player, COMBAT_PHYSICALDAMAGE, -hit, -hit, CONST_ME_NONE)
 		end
-		logger.info("[LOADTEST] rv die {} monster={}", player:getName(), m and "yes" or "no")
+		local tile = Tile(player:getPosition())
+		logger.info("[LOADTEST] rv die {} monster={} seen={} open={} tried={} pz={} dead={}", player:getName(), m and "yes" or "no", seen, open, tried,
+			(tile and tile:hasFlag(TILESTATE_PROTECTIONZONE)) and 1 or 0, player:isRemoved() and 1 or ((player:getHealth() <= 0) and 1 or 0))
 	elseif cmd == "weapon" then -- "/rv weapon <gear id> <tier> <awakened 0/1>": in the hand, at full familiarity
 		local id, tier, awake = rest:match("^(%S+)%s+(%d+)%s+(%d)")
 		local item = id and SpireGear.equip(player, id)
@@ -893,8 +954,13 @@ function rv.onSay(player, words, param)
 		logger.info("[LOADTEST] rv skprep {} sword={} kills={} blade={}", player:getName(), player:getSkillLevel(SKILL_SWORD), SpireTwinFang.kills(player),
 			SpireTwinFang.blade(player) and 1 or 0)
 	elseif cmd == "skkill" then -- SK2 "/rv skkill <monster> [n]": kill n real monsters (one if not said); the Twin Fang count and the daily goal after it
-		local name, n = rest:match("^(.-)%s*(%d*)$")
+		-- "[n] [ms between kills]": 100 ms unless given (the CR5 crowd test uses a hunter's pace)
+		local name, n, gap = rest:match("^(.-)%s+(%d+)%s+(%d+)$")
+		if not name then
+			name, n = rest:match("^(.-)%s*(%d*)$")
+		end
 		n = tonumber(n) or 1
+		gap = tonumber(gap) or 100
 		for i = 1, n do
 			addEvent(function(pid)
 				local p = Player(pid)
@@ -902,7 +968,7 @@ function rv.onSay(player, words, param)
 				if m then
 					doTargetCombatHealth(p, m, COMBAT_PHYSICALDAMAGE, -m:getMaxHealth() * 3, -m:getMaxHealth() * 3, CONST_ME_NONE)
 				end
-			end, (i - 1) * 100, player:getId())
+			end, (i - 1) * gap, player:getId())
 		end
 		addEvent(function(pid)
 			local p = Player(pid)
@@ -911,7 +977,7 @@ function rv.onSay(player, words, param)
 				logger.info("[LOADTEST] rv skkill {} kills={} daily={} dailydone={} points={} skills={}", p:getName(), SpireTwinFang.kills(p), b.c or 0,
 					b.done and 1 or 0, SpirePath.state(p).points or 0, SwordSkills and 1 or 0)
 			end
-		end, n * 100 + 500, player:getId())
+		end, n * gap + 500, player:getId())
 	elseif cmd == "sktrial" then -- SK2: step on the trial tile; does the Warden rise? ("/rv sktrial win": and beat it)
 		local tp = WorldPoints.twin_fang_trial
 		player:teleportTo(tp)
@@ -1295,7 +1361,22 @@ function SpireRw2.hound(player, rest)
 		end
 		SpireAuras.take(player, HOUND_AURA)
 		player:kv():scoped("spirebound"):remove("boss_credit_Gate Hound")
-		player:teleportTo(Position(spot.x + (player:getGuid() % 3) - 1, spot.y + 2, spot.z), true)
+		-- a free tile round the hound (the CR5 crowd brings 20 fighters; a taken tile would leave one out of sight)
+		local placed = false
+		for r = 2, 6 do
+			for dx = -r, r do
+				for dy = -r, r do
+					local t = not placed and (math.abs(dx) == r or math.abs(dy) == r) and Tile(Position(spot.x + dx, spot.y + dy, spot.z))
+					if t and t:getGround() and t:isWalkable(false, false, false, false, true) and not t:getTopCreature() then
+						player:teleportTo(t:getPosition(), true)
+						placed = true
+					end
+				end
+			end
+		end
+		if not placed then
+			player:teleportTo(Position(spot.x + (player:getGuid() % 3) - 1, spot.y + 2, spot.z), true)
+		end
 		logger.info("[LOADTEST] rv rwhound {} step=prep", player:getName())
 	elseif rest == "kill" then
 		local boss

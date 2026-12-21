@@ -134,6 +134,40 @@ function s0.onSay(player, words, param)
 		player:setBankBalance(player:getBankBalance() + 10000)
 		local moved = SpireMarket.openFor(player) -- what the depot's market item does (market_guard.lua)
 		out("s0marketprep", player, { inbox = ok and 1 or 0, moved = moved })
+	elseif cmd == "nearlocker" then -- CR5 crowd: "/s0 nearlocker <n> <file>": stand by the n-th free spot beside a depot
+		-- locker in Hearthgate's depot and write "x y z itemid stackpos" of that locker into <file> (the bot uses it)
+		local want, file = rest:match("^(%d+)%s+(%S+)$")
+		want = tonumber(want) or 0
+		local c = WorldPoints.depot_hearthgate
+		local spots = {}
+		for dx = -15, 15 do
+			for dy = -15, 15 do
+				local lp = Position(c.x + dx, c.y + dy, c.z)
+				local lt = Tile(lp)
+				for _, id in ipairs({ 3497, 3498, 3499, 3500 }) do
+					local locker = lt and lt:getItemById(id)
+					if locker then
+						for _, d in ipairs({ { 0, 1 }, { 0, -1 }, { 1, 0 }, { -1, 0 } }) do
+							local sp = Position(lp.x + d[1], lp.y + d[2], lp.z)
+							local st = Tile(sp)
+							if st and st:getGround() and st:isWalkable(false, false, false, false, true) then
+								table.insert(spots, { pos = sp, locker = lp, id = id, stack = lt:getThingIndex(locker) })
+							end
+						end
+					end
+				end
+			end
+		end
+		local pick = spots[want % math.max(1, #spots) + 1]
+		if pick then
+			player:teleportTo(pick.pos, true)
+			local f = io.open(file, "w")
+			if f then
+				f:write(string.format("%d %d %d %d %d", pick.locker.x, pick.locker.y, pick.locker.z, pick.id, pick.stack))
+				f:close()
+			end
+		end
+		out("s0nearlocker", player, { spots = #spots, found = pick and 1 or 0 })
 	elseif cmd == "depotfind" then
 		local c = WorldPoints.depot_hearthgate
 		local found = {}
@@ -461,8 +495,13 @@ function s0.onSay(player, words, param)
 	elseif cmd == "loot" then
 		-- kill n real monsters one by one; count the coins that reach the backpack and the bank, plus any left in the
 		-- body (a full backpack), then clear the body away so the next kill starts clean
-		local name, n = rest:match("^(.-)%s+(%d+)$")
+		-- "/s0 loot <monster> <n> [ms between kills]" (150 ms unless given; the crowd test uses a hunter's pace)
+		local name, n, gap = rest:match("^(.-)%s+(%d+)%s+(%d+)$")
+		if not name then
+			name, n = rest:match("^(.-)%s+(%d+)$")
+		end
 		n = tonumber(n) or 1
+		gap = tonumber(gap) or 150
 		local pid = player:getId()
 		local bag0, bank0, left = player:getMoney(), player:getBankBalance(), 0
 		local COIN = { [3031] = 1, [3035] = 100, [3043] = 10000 }
@@ -498,14 +537,14 @@ function s0.onSay(player, words, param)
 						end
 					end, 100)
 				end
-			end, i * 150)
+			end, i * gap)
 		end
 		addEvent(function()
 			local p = Player(pid)
 			if p then
 				out("s0loot", p, { kills = n, bag = p:getMoney() - bag0, bank = p:getBankBalance() - bank0, left = left })
 			end
-		end, n * 150 + 2500)
+		end, n * gap + 2500)
 	elseif cmd == "events" then
 		-- with only this character online: a world event (as the 3-hour scheduler picks one), this week's weekend bonus
 		-- rule, and an arena event's start (which must wait for 4 fighters)
