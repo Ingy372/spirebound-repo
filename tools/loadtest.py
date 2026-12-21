@@ -2425,6 +2425,80 @@ LANG_CASES = [_lang_case("pt", "Cordas, pás, comida"), _lang_case("es", "Cuerda
 REVIEW_CASES += LANG_CASES
 
 
+# CR5 part 3: item copying through the trade window, with two real characters (scripts/spirebound/dev_cr5.lua). The giver
+# offers a bag with a marked Hearthguard Sword and 100 gold, the taker a rope; the taker accepts, then the giver, whose
+# connection closes at the moment the trade goes through. Afterwards the sword exists exactly once and no gold appeared or vanished,
+# and the database already holds the trade for both (so a crash right after can't undo one side and copy the items).
+def _cr5(lines, step):
+    return [x for x in _rv(lines, "cr5") if x.get("step") == step]
+
+
+def _check_cr5_trade(lines, everyone):
+    g = everyone["CR5 trade: the giver logs out the moment the trade goes through"]
+    t = everyone["CR5 trade: the taker"]
+    gp, tp = _cr5(g, "prep")[0], _cr5(t, "prep")[0]
+    gc, tc = _cr5(g, "count")[-1], _cr5(t, "count")[-1]
+    db = _cr5(t, "db")[0]
+    marks = gc["marks"] + tc["marks"]
+    gold_before = gp["gold"] + tp["gold"] + gp["bank"] + tp["bank"]
+    gold_after = gc["gold"] + tc["gold"] + gc["bank"] + tc["bank"]
+    ok = marks == 1 and tc["marks"] == 1 and gold_before == gold_after and db["myswords"] == 1 and db["otherswords"] == 0
+    return ok, ("marked swords: giver %s, taker %s (want 1 in all, with the taker); gold %s before, %s after; "
+                "database right after the trade: taker %s sword(s), giver %s (coins and bank counted)" % (gc["marks"], tc["marks"], gold_before,
+                                                                               gold_after, db["myswords"], db["otherswords"]))
+
+
+_check_cr5_trade.needs_all = True
+CR5_CASES = [
+    dict(name="CR5 trade: the giver logs out the moment the trade goes through", voc=4, level=30, stay=0.3, gap=4,
+         partner="CR5 trade: the taker",
+         logins=[[(3, "say", "/cr5 prep giver"), (1, "use", "65535 3 0 2854 0"), (5, "trade", "65535 64 0 2853 0 {partner_id}"), (5, "accept", "")],
+                 [(3, "say", "/cr5 count")]],
+         check=_check_cr5_trade),
+    dict(name="CR5 trade: the taker", voc=4, level=30, stay=3, partner="CR5 trade: the giver logs out the moment the trade goes through",
+         logins=[[(3, "say", "/cr5 prep taker"), (1, "say", "/cr5 meet {partner}"), (1, "use", "65535 3 0 2854 0"), (5, "trade", "65535 64 0 3003 0 {partner_id}"),
+                  (2, "accept", ""), (2, "say", "/cr5 dbcount {partner}"), (6, "say", "/cr5 count")]],
+         check=lambda lines, everyone=None: (True, "see the giver's case")),
+]
+CR5_CASES[1]["check"].needs_all = True
+# CR5 part 3, decoration kits (HB17/HB18): a guest in someone else's house buys a rug, drops the kit on that house's floor
+# and sends the client's Unwrap: the rug must not be laid (only the owner furnishes a house), and the kit is not lost.
+# CR5 open item O8, the client half: a character walks into each sealed gate with the client's own arrow-key steps (a
+# fresh test world: no boss has fallen, so every seal is in place) and must stay on its side (on sealed Floor 2 the floor
+# guard sends it straight back to the temple, which counts too).
+CR5_SEALS = ["gate_pass_1", "gate_pass_2", "gate_floor2", "f2_gate_pass_1", "f2_gate_pass_2"]
+
+
+def _check_cr5_seals(lines):
+    seals, checks = _cr5(lines, "seal"), _cr5(lines, "sealcheck")
+    rows = ["%s: sealed %s, placed beside it %s, onto it %s, %s" % (s["point"], s["sealed"], s["placed"], c["onseal"],
+            "sent back to the temple (Floor 2 is sealed)" if c["home"] else ("moved" if c["moved"] else "stayed put"))
+            for s, c in zip(seals, checks)]
+    ok = len(seals) == len(CR5_SEALS) == len(checks) and all(
+        s["sealed"] == 1 and s["placed"] == 1 and c["onseal"] == 0 and (c["moved"] == 0 or c["home"] == 1) for s, c in zip(seals, checks))
+    return ok, "; ".join(rows)
+
+
+CR5_CASES.append(dict(name="CR5 walking into every sealed gate leaves the character on its side", voc=4, level=60, stay=2,
+                      logins=[[st for p in CR5_SEALS for st in [(2, "say", "/cr5 seal %s {sparfile}" % p), (1, "walkfile", "{sparfile} 0.5"),
+                                                               (1, "say", "/cr5 sealcheck %s" % p)]]],
+                      check=_check_cr5_seals))
+GUEST_RUG_HOUSE = 33
+GUEST_RUG_FLOOR = (lambda p: (p[0], p[1] + 1, p[2]))(_house_inside(GUEST_RUG_HOUSE))
+CR5_CASES.append(dict(
+    name="CR5 a guest can't lay a rug in someone else's house", voc=4, level=30, stay=2, charname="Rug Guest",
+    logins=[[(3, "say", "/hs other %d" % GUEST_RUG_HOUSE), (1, "say", "/hs bag 10000"), (1, "say", "/hs goto Housewright Orla"),
+             (1, "say", "hi"), (1, "npc", "trade"), (1, "buy", "23715 1"), (1, "npc", "bye"),
+             (1, "say", "/hs jump %d %d %d" % (GUEST_RUG_FLOOR[0], GUEST_RUG_FLOOR[1] - 1, GUEST_RUG_FLOOR[2])),
+             (1, "use", "65535 3 0 2854 0"), (2, "move", "65535 64 0 23398 0 %d %d %d 1" % GUEST_RUG_FLOOR),
+             (2, "wrap", "%d %d %d 23398 1" % GUEST_RUG_FLOOR), (2, "say", "/hs look %d %d %d 23715" % GUEST_RUG_FLOOR),
+             (1, "say", "/hs look %d %d %d 23398" % GUEST_RUG_FLOOR), (1, "say", "/hs count 23398")]],
+    check=lambda lines: ((lambda l, c: (l[0]["n"] == 0 and l[1]["n"] + c[-1]["n"] == 1,
+                                        "carpet laid in the other's house %s; the kit still there: %s on the floor, %s carried"
+                                        % (l[0]["n"], l[1]["n"], c[-1]["n"])))(_hs(lines, "look"), _hs(lines, "count")))))
+REVIEW_CASES += CR5_CASES
+
+
 async def review_test(only=None):
     e = env()
     db = config_value("mysqlDatabase")
@@ -2500,7 +2574,7 @@ async def review_test(only=None):
     srv.poll_log()
     seen = {}
     for _t, line in srv.lines:
-        m = re.search(r"\[LOADTEST\] rv (\w+) (Loadbot \d+|Housing Guest|Housing Keeper|Highrest Guest|Shop Visitor|Rug Keeper)(.*)", line)
+        m = re.search(r"\[LOADTEST\] rv (\w+) (Loadbot \d+|Housing Guest|Housing Keeper|Highrest Guest|Shop Visitor|Rug Keeper|Rug Guest)(.*)", line)
         if m:
             kv = {k: (int(v) if re.fullmatch(r"-?\d+", v) else v) for k, v in re.findall(r"(\w+)=(\S+)", m.group(3))}
             seen.setdefault(m.group(2), []).append((m.group(1), kv))
