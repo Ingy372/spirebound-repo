@@ -241,3 +241,20 @@ SpireTest.add("languages: the Highland records read in Portuguese and Spanish, e
 	end
 	SpireTest.eq(table.concat(missing, "; "), "", "every line of every Highland record has its translation")
 end)
+
+-- 6.3, Floor 2: the First Saddle (Stablehand Wyn, Ropemaker Iwan, Odell's stable)
+SpireTest.add("languages: the First Saddle's people in Portuguese and Spanish", function()
+	local T = SpireI18n.translate
+	local missing = {}
+	for _, lang in ipairs({ "pt", "es" }) do
+		for key, line in pairs(SpireMounts.TEXT) do
+			if key ~= "herd" then
+				local filled = line:find("%%d") and string.format(line, 250) or line
+				if T(lang, filled) == filled then
+					table.insert(missing, lang .. " " .. key)
+				end
+			end
+		end
+	end
+	SpireTest.eq(table.concat(missing, ", "), "", "every First Saddle line has its translation")
+end)
