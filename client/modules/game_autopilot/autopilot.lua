@@ -1715,7 +1715,15 @@ local function useKit(player)
     -- on Rending Blow and Heavy Strike, so in the 2026-12-07 pre-check Second Wind was weighed 329 times and never
     -- affordable when it was hurt (57 mana potions drunk while hurt and short of its 30 mana)
     local healMana = (kit.heal[1] and not kit.heal[1].last) and kit.heal[1].mana or 0
-    local reserve = math.max((#(kit.ally or {}) > 0) and 0.35 * maxMana or 0, healMana)
+    -- (NR16, 2026-12-21) the 35% kept for party heals only when party members are near: alone, the Mystic weighed its
+    -- attack spells 8,760 times in an hour and cast 7, its mana held back for a party it did not have
+    local partyNear = false
+    if #(kit.ally or {}) > 0 then
+        for _, c in ipairs(g_map.getSpectators(me, false) or {}) do
+            if c:isPlayer() and not c:isLocalPlayer() and isParty(c:getShield()) then partyNear = true end
+        end
+    end
+    local reserve = math.max(partyNear and 0.35 * maxMana or 0, healMana)
     local best, bestScore
     for _, list in ipairs({ kit.skills, kit.attack }) do
         for _, e in ipairs(list) do
