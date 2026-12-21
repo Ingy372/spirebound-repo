@@ -18,13 +18,30 @@ local function grounds()
 	return out
 end
 
+-- Floor 2's named elites and roamers are placed by script (floor2_wilds.lua), on top of what the map places: the
+-- Ridgecat Crags' Greymane made this count 25 against 24 now and then (2026-12-21).
+local function scripted(name)
+	local D = SpireFloor2Data or {}
+	for _, e in ipairs(D.elites or {}) do
+		if e.name:lower() == name:lower() then
+			return true
+		end
+	end
+	for _, r in ipairs(D.roamers or {}) do
+		if r.name:lower() == name:lower() then
+			return true
+		end
+	end
+	return false
+end
+
 local function monstersIn(nw, se)
 	local cx, cy = math.floor((nw.x + se.x) / 2), math.floor((nw.y + se.y) / 2)
 	local rx, ry = cx - nw.x + 1, cy - nw.y + 1
 	local n = 0
 	for _, c in ipairs(Game.getSpectators(Position(cx, cy, nw.z), false, false, rx, rx, ry, ry)) do
 		local p = c:getPosition()
-		if c:isMonster() and p.x >= nw.x and p.x <= se.x and p.y >= nw.y and p.y <= se.y then
+		if c:isMonster() and not scripted(c:getName()) and p.x >= nw.x and p.x <= se.x and p.y >= nw.y and p.y <= se.y then
 			n = n + 1
 		end
 	end

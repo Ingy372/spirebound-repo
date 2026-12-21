@@ -29,6 +29,7 @@ python3 "$ROOT/tools/login_server.py" --selftest || { echo "FAIL: login service 
 python3 "$ROOT/tools/name_rules.py" --selftest || { echo "FAIL: name checker"; exit 1; }
 python3 "$ROOT/tools/gen_name_lists.py" --check || { echo "FAIL: the server's name lists (run python tools/gen_name_lists.py)"; exit 1; }
 python3 "$ROOT/tools/arbiter/arbiter.py" --selftest || { echo "FAIL: the Arbiter's helper"; exit 1; }
+python3 "$ROOT/tools/sorted_copy.py" --selftest || { echo "FAIL: the boot test's alphabetical copy"; exit 1; }
 python3 "$ROOT/tools/arbiter/nightwatch.py" --selftest || { echo "FAIL: the Arbiter's night watch"; exit 1; }
 python3 "$ROOT/tools/account_security.py" --selftest || { echo "FAIL: account security"; exit 1; }
 python3 "$ROOT/tools/player_rules.py" --selftest || { echo "FAIL: rulebook (run python tools/player_rules.py --write-md)"; exit 1; }
@@ -49,6 +50,15 @@ python3 "$ROOT/tools/gen_i18n.py" >/dev/null && git -C "$ROOT" diff --quiet -- s
 
 python3 "$ROOT/tools/build_server.py" $OFFLINE
 B="$ROOT/.build/server"
+# The engine loads scripts in the order the disk lists them, and our scripts rely on the Windows drive's alphabetical
+# order (Jay's PC). A Linux disk (the cloud, GitHub's runners) lists them scrambled, so there the boot test runs from an
+# alphabetical copy on a RAM disk (tools/sorted_copy.py; 2026-12-21: 10 in-game tests failed from load order alone).
+case "$(stat -f -c %T "$B" 2>/dev/null || echo unknown)" in
+  v9fs|9p|drvfs|fuseblk|ntfs*) ;;
+  *) if [[ -d /dev/shm && -w /dev/shm ]] && SB=$(python3 "$ROOT/tools/sorted_copy.py" "$B" "${SPIRE_SORTED_DIR:-/dev/shm/spirebound-boot}"); then
+       B="$SB"; echo "boot test runs from an alphabetical copy: $B"
+     else echo "warning: scripts load in this disk's own order (no alphabetical copy)"; fi ;;
+esac
 
 # Cloud/CI convenience: start a local MariaDB if none is answering and we're allowed to
 if ! mysqladmin -h"$MYSQL_HOST" ping >/dev/null 2>&1 && [[ "$(id -u)" == "0" ]] && command -v service >/dev/null; then
