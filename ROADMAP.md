@@ -12,6 +12,33 @@ Finished tasks live in `ROADMAP_DONE.md` (move each task there when it is ticked
 
 ---
 
+## The run to a finished Floor 1 and 2 (Jay, 2026-12-21: "sounds like a lot to do. create a roadmap and lets get to it")
+
+The order for everything still open on Floors 1 and 2. The tasks themselves stay in their steps below; this is the order they are worked in. Several sessions work at once, one per row, never two on the same files. The lead looks at every piece before Jay does.
+
+| Wave | Track | Tasks | State |
+|---|---|---|---|
+| 1 (now) | The level 20 to 30 slowdown | NR16, then NF2 from its findings | running |
+| 1 (now) | Spells after sword skills | SP2 (below), then SP1 | started 2026-12-21 |
+| 1 (now) | Map detail: boss halls and the labyrinth | MW1 | started 2026-12-21 |
+| 1 (now) | Every class look can ride | HL17 | started 2026-12-21 |
+| 1 (now) | Small fixes from the testers | NF1, the testers open ground chests | started 2026-12-21 |
+| 1 (now) | Mounts on Tibia's frames | the Chime Hart's directions and walk, then the steer and the ram, playtest only (Q165) | with Jay |
+| 1 (now) | The lead's look at Floor 2 | HL2, HL3 | lead |
+| 2 | Map detail, one after another | MW2, MW4, MW5, MW3, MW6, MW7, MW8 | waits for MW1 |
+| 2 | Class outfits to hand-drawn standard | OA1, OA2, WB2, then OA3 | waits for the art session |
+| 2 | Floor 2's own monsters | HL9, HL15 | waits for the art session |
+| 2 | Floor 2's economy and its boss | J5b, FW4 | after wave 1 |
+| 2 | Homes | QA24, HB12, HB14, HB6b | after MW3 |
+| 3 | Art that players chase | WA9, AI2i2, N6, QA25 | after the outfits |
+| 3 | The testers as a party, on a schedule | NR4, NR5, NR8 | after NR16 |
+| 3 | The other languages | 6.3 / 6.3b | any free session |
+| 4 | Proof with people | N1 (a real party clears Floor 1), R0 / 1.21 (Jay signs off), 9.3 (friends weekend) | needs Jay |
+
+Not in this run: the Spire Shop (Step 9, off until launch), the Arbiter with a real key (waits on Jay's key), Floors 3 and up.
+
+- [ ] **SP2 Spell progression without sword skills** (Jay, 2026-12-21: "we also need to look at spell progression since we have removed the sword skill system"; Q166): every class has a second attack by level 8 and something new to learn about every five levels up to 60; the casters get what the fighters got from the fold; the Vanguard an area attack well before 33; the Mystic a party heal again; levels 45 to 60 are filled. Done when: the design is written, `balance.py --check` passes with it, the spells are in the game and each class's testers cast them (tester rule, coverage line, `night.py selftest`), and Jay has the before and after ladders on the approvals page.
+
 ## Step 0 — Apply Jay's answers of 2026-11-27 (QUESTIONS.md)
 Each one updates DESIGN.md where it says otherwise, and is tested through the real game path.
 

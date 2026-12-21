@@ -55,6 +55,10 @@ All of Floor 1 now speaks Portuguese and Spanish: every person, every quest, the
 
 ---
 
+### Q166 Spell progression now that sword skills are shelved (2026-12-21)
+Jay: "we also need to look at spell progression since we have removed the sword skill system". Today every class has one attack spell until level 11 or 12, the casters got nothing in place of sword skills, the Vanguard has no area attack until 33, the Mystic lost its party heal and levels 45 to 60 are thin.
+**Recommendation (assumed, SP2):** a second attack by level 8 for every class; something new about every five levels up to 60; casters get a damage step to match what the fold gave fighters; a Vanguard area attack near level 20; the Mystic's party heal back near level 20; no change to how fast anyone levels (the per-floor targets in `tools/balance.py` stay).
+
 ## Answered
 
 ### Q165. Mounts built on Tibia's frames: may they go into the game? (2026-12-21, mounts built on a base)
