@@ -167,6 +167,71 @@ SpireArbiterDev.arcstate = function(player)
 		marching = a and a.leader and 1 or 0, scar = A.state("scar_pending") or "" }
 end
 
+-- AI2i2 checks: the boosted creature of a played day
+SpireArbiterDev.boosted = function(player) -- "/arb lua boosted": today's boosted creature and the homes it was judged by
+	local home = A.boostHomes()
+	return { today = SpireBoost.today and SpireBoost.today() or "-", chosen = A.state("boosted_" .. SpireBoost.dayNumber()) or "none",
+		wolf = home["Meadow Wolf"] or "none", sentinel = home["Ruin Sentinel"] or "none" }
+end
+
+-- AI2f2 checks: the four moments through real play (the client walks, fishes and forms parties itself)
+SpireArbiterDev.attemple = function(player) -- "/arb lua attemple": stand on Hearthgate's temple (the scene, as a login there)
+	local t = WorldPoints.temple_hearthgate
+	player:teleportTo(Position(t.x, t.y, t.z), true)
+	return { place = A.placeOf(player:getPosition()) }
+end
+-- "/arb lua walkplace <place> <file>": write the steps (n/e/s/w) from here to the nearest tile that counts as that place
+-- in the ledger ("wilds", "town" or a ground id); the client walks them with its own step packets
+SpireArbiterDev.walkplace = function(player, arg)
+	local want, file = arg:match("^(%S+)%s+(%S+)$")
+	local from = player:getPosition()
+	local function key(x, y) return x * 4096 + y end
+	local prev, queue, head, goal = { [key(from.x, from.y)] = false }, { { from.x, from.y } }, 1, nil
+	while head <= #queue do
+		local x, y = queue[head][1], queue[head][2]
+		head = head + 1
+		if A.placeOf(Position(x, y, from.z)) == want and (x ~= from.x or y ~= from.y) then
+			goal = { x, y }
+			break
+		end
+		for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) do
+			local nx, ny = x + d[1], y + d[2]
+			if math.abs(nx - from.x) <= 120 and math.abs(ny - from.y) <= 120 and prev[key(nx, ny)] == nil then
+				local t = Tile(Position(nx, ny, from.z))
+				if t and t:isWalkable(false, true, true, false, false) then
+					prev[key(nx, ny)] = key(x, y)
+					table.insert(queue, { nx, ny })
+				end
+			end
+		end
+	end
+	local out = {}
+	if goal then
+		local LETTER = { [1] = { [0] = "e" }, [-1] = { [0] = "w" }, [0] = { [1] = "s", [-1] = "n" } }
+		local k = key(goal[1], goal[2])
+		-- a few steps further in, so a tick finds the character inside, not on the line
+		while prev[k] do
+			local px = prev[k]
+			table.insert(out, 1, LETTER[math.floor(k / 4096) - math.floor(px / 4096)][(k % 4096) - (px % 4096)])
+			k = px
+		end
+		local last = out[#out]
+		for _ = 1, 4 do
+			table.insert(out, last)
+		end
+	end
+	local f = io.open(file, "w")
+	if f then
+		f:write(table.concat(out))
+		f:close()
+	end
+	return { want = want, steps = #out, from = A.placeOf(from) }
+end
+SpireArbiterDev.place = function(player) -- "/arb lua place": where the ledger counts you, and your party
+	local party = player:getParty()
+	return { place = A.placeOf(player:getPosition()), party = party and (1 + #party:getMembers()) or 0, level = player:getLevel() }
+end
+
 -- AI2g2 checks: the scar seen in play
 SpireArbiterDev.scarpend = function(player, arg) -- "/arb lua scarpend <ground>": a failed defence's scar waits for a yes
 	A.setState("scar_pending", "breakout|" .. arg)

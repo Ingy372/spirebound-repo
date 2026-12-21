@@ -90,6 +90,12 @@ class Play:
         stats = {"online": 0, "failed": 0, "bytes": 0, "errors": []}
         await loadbot.Bot(name, self.tokens[name], "127.0.0.1", self.port, stats, script).run(stay)
 
+    async def later(self, delay, name, script, stay):
+        """Logs in after `delay` seconds: the engine turns away a burst of logins from one address (2026-12-21: of seven
+        characters logging in at once, the last two never got in), so a big cast logs in one after another."""
+        await asyncio.sleep(delay)
+        await self.play(name, script, stay)
+
     def report(self):
         OUT.mkdir(parents=True, exist_ok=True)
         env = dict(os.environ, MYSQL_DATABASE=self.db, MYSQL_HOST=self.e["MYSQL_HOST"], MYSQL_USER=self.e["MYSQL_USER"],
@@ -334,6 +340,120 @@ def arcs():
     p.check(scar and scar[0][0].startswith("breakout|"), "the scar waits for Jay's yes, not applied", scar[:1])
     applied = re.search(r"is scarred for a week", log)
     p.check(not applied, "no scar without the yes")
+    return all(p.results)
+
+
+# ---------------------------------------------------------------- AI2i2
+def boosted():
+    """AI2i2: a played day on the test copy: two test hunters on the home ground of every boosted-creature candidate,
+    one hunter on Wolf Copse who arrives four minutes late, and the Arbiter's daily turn (its first comes ten minutes
+    after a start) picks the boosted creature from the least-hunted ground: the Meadow Wolf."""
+    p = Play()
+    try:
+        p.clean(["arbiter_dials", "arbiter_moves", "arbiter_events", "arbiter_ground_hours", "arbiter_state"])
+    except SystemExit:
+        pass
+    homes = ["starter_west", "starter_east", "starter_south", "wasp_fields", "boar_meadow", "burrow_hills", "thornsnap_hollow",
+             "reed_marsh", "shard_fields", "bandit_road", "old_quarry", "fallen_bastion"]
+    plan = [(870 + i, g) for i, g in enumerate(homes * 2)]
+    rows, names = p.bots(plan, level=None)
+    rows_w, (late,) = p.bots([(899, "wolf_copse")], level=None)
+    p.start(rows + rows_w)
+    reads = [(30, "say", "/arb lua boosted")] * 23
+
+    async def session():
+        await asyncio.gather(p.later(0, names[0], [(3, "say", "/arb lua arcsauto off")] + reads, 5),
+                             *[p.later(2 * i, n, [(30, "say", "/arb lua place")] * 23, 5) for i, n in enumerate(names[1:], 1)],
+                             p.later(240, late, [(3, "say", "/arb lua place")] + [(30, "say", "/arb lua place")] * 15, 5))
+
+    try:
+        asyncio.run(session())
+        time.sleep(3)
+    finally:
+        p.stop()
+    hours = {g: int(m) for g, m in p.rows("SELECT ground, SUM(player_minutes) FROM arbiter_ground_hours GROUP BY ground")}
+    reads_ = [kv for n, kv in p.arb("boosted") if n == names[0]]
+    picked = [kv for kv in reads_ if kv["chosen"] != "none"]
+    p.check(reads_ and reads_[0]["sentinel"] in ("old_quarry", "fallen_bastion") and reads_[0]["wolf"] == "wolf_copse",
+            "every candidate is judged by its own ground (the Ruin Sentinel by the ruins it stands in)", reads_[:1])
+    name = lambda v: str(v).replace("_", " ")          # the log line writes a space as "_"
+    p.check(picked and name(picked[0]["chosen"]) == "Meadow Wolf" and name(picked[-1]["today"]) == "Meadow Wolf",
+            "the daily turn picked the Meadow Wolf, from the least-hunted ground, and it is today's boosted creature",
+            f"chosen {picked[-1:] or reads_[-1:]}; player-minutes by ground {hours}")
+    moves = p.rows("SELECT `target`, `why` FROM arbiter_moves WHERE `kind` = 'boosted'")
+    p.check(moves and "least hunted" in moves[0][1], "the choice is in the move log with its reason (/arbiter why)", moves[:1])
+    return all(p.results)
+
+
+# ---------------------------------------------------------------- AI2f2
+ROD_ON_RIVER = "1121 1213 7 3483 1 1125 1213 7"   # tools/loadtest.py: the rod beside you, used on the river by Millcross
+
+
+def fourmoments():
+    """AI2f2: the four moments no played test had triggered, each through real play on the fast test server (waits
+    thirty times shorter): company (a party of three, made with real party packets, an hour together on a class ground),
+    good deed (a level 40 party member when a level 1 climber levels up from real kills), fisher's hour (real casts of a
+    rod, needing two fish here where the live game needs twenty in the hour) and wanderer's sign (real steps through town,
+    the wilds and a ground: three places here, six live)."""
+    p = Play()
+    try:
+        p.clean(["arbiter_moments", "arbiter_moves", "arbiter_events", "arbiter_state", "arbiter_deaths"])
+    except SystemExit:
+        pass
+    rc, (c1, c2, c3) = p.bots([(861, "boar_meadow"), (862, "boar_meadow"), (863, "boar_meadow")], level=20)
+    rg, (low,) = p.bots([(864, "starter_west")], level=1)
+    _rh, (helper,) = p.bots([(865, "starter_west")], level=40)        # stands by: no bot brain
+    _rf, (fisher,) = p.bots([(866, "starter_west")], level=20)        # fishes by hand: no bot brain
+    _rw, (walker,) = p.bots([(867, "starter_west")], level=20)        # walks by hand: no bot brain
+    ids = {r[0]: 0x10000000 + int(r[1]) for r in p.rows("SELECT name, id FROM players WHERE name LIKE 'Loadbot 86%'")}
+    keys = " OR ".join(f"key_name LIKE 'player.{v - 0x10000000}.spirebound-arbiter.%'" for v in ids.values())
+    p.sql(f"DELETE FROM kv_store WHERE {keys};")
+    p.start(rc + rg)
+    wfile = str(ROOT / ".build" / "server" / "walk_wanderer.txt")
+    place = [(1, "say", "/arb lua place")]
+
+    async def session():
+        await asyncio.gather(
+            # company: the leader invites, the two join; all three hunt Boar Meadow (a class ground) with their bot brains
+            p.later(0, c1, [(12, "say", "/arb lua arcsauto off"), (2, "invite", str(ids[c2])), (1, "invite", str(ids[c3]))]
+                    + [(30, "say", "/arb lua place")] * 12, 5),
+            p.later(2, c2, [(14, "join", str(ids[c1]))] + [(30, "say", "/arb lua place")] * 12, 5),
+            p.later(4, c3, [(13, "join", str(ids[c1]))] + [(30, "say", "/arb lua place")] * 12, 5),
+            # good deed: the level 40 helper invites the level 1 climber, who levels up from its own kills
+            p.later(6, helper, [(6, "invite", str(ids[low]))] + [(30, "say", "/arb lua place")] * 12, 5),
+            p.later(8, low, [(6, "join", str(ids[helper]))] + [(30, "say", "/arb lua place")] * 12, 5),
+            # fisher's hour: real casts and real strikes at the river
+            p.later(10, fisher, [(3, "say", "/rv fishprep")] + [(2.2, "usewith", ROD_ON_RIVER)] * 150 + place, 5),
+            # wanderer's sign: real steps from the temple into the wilds and on into a ground
+            p.later(12, walker, [(3, "say", "/arb lua attemple"), (25, "say", "/arb lua place"),
+                            (1, "say", f"/arb lua walkplace wilds {wfile}"), (1, "walkfile", f"{wfile} 0.5"), (25, "say", "/arb lua place"),
+                            (1, "say", f"/arb lua walkplace starter_west {wfile}"), (1, "walkfile", f"{wfile} 0.5"),
+                            (25, "say", "/arb lua place")] + [(30, "say", "/arb lua place")] * 6, 5))
+
+    try:
+        asyncio.run(session())
+        time.sleep(3)
+    finally:
+        p.stop()
+    log = p.log()
+    served = re.findall(r"Arbiter moment (\w+) for (Loadbot \d+) \(waited (\d+) min, (\d) today\)", log)
+    got = {}
+    for kind, name, *_ in served:
+        got.setdefault(kind, []).append(name)
+    parties = {n: kv.get("party") for n, kv in p.arb("place")}
+    p.check(parties.get(c1) == 3 and parties.get(low) == 2, "the parties were made with real invite and join packets",
+            {c1: parties.get(c1), low: parties.get(low)})
+    p.check(c1 in got.get("company", []), "company: the party of three on Boar Meadow was met by a mini-boss", got.get("company"))
+    p.check(re.search(r"A whole party\? Then face me together", log) or "company" in got, "and the mini-boss called out to the group", "")
+    lows = [kv.get("level") for n, kv in p.arb("place") if n == low]
+    p.check(helper in got.get("good_deed", []), "good deed: the level 40 party member was thanked when the level 1 climber levelled",
+            f"climber's level at each read {lows}; served {got.get('good_deed')}")
+    caught = len(re.findall(r"\[LOADTEST\] rv fishstate", log))
+    p.check(fisher in got.get("fishers_hour", []), "fisher's hour: real fishing brought the rare shoal", got.get("fishers_hour"))
+    walks = [(kv.get("want"), kv.get("steps")) for n, kv in p.arb("walkplace") if n == walker]
+    seen = [kv.get("place") for n, kv in p.arb("place") if n == walker]
+    p.check(walker in got.get("wanderers_sign", []), "wanderer's sign: real walking through three places brought a direction to a secret",
+            f"walks {walks}; places at each read {seen}; served {got.get('wanderers_sign')}; fish casts logged {caught}")
     return all(p.results)
 
 
@@ -683,7 +803,7 @@ def watch():
     return all(p.results)
 
 
-MODES = {"brain": brain, "dials": dials, "moments": moments, "arcs": arcs, "scar": scar, "justice": justice, "workshop": workshop, "mind": mindcheck,
+MODES = {"brain": brain, "dials": dials, "moments": moments, "arcs": arcs, "scar": scar, "fourmoments": fourmoments, "boosted": boosted, "justice": justice, "workshop": workshop, "mind": mindcheck,
          "watch": watch}
 
 if __name__ == "__main__":

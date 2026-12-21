@@ -212,6 +212,11 @@ def to_steps(move, state):
         return [{"do": "walk", "to": list(p), "fight": move.get("fight", True), "timeout": 60} for p in AP.hops(path)], None
     if t == "hunt":
         return [{"do": "hunt", "seconds": int(move.get("seconds", 60)), "radius": int(move.get("radius", 7))}], None
+    if t == "chase":                     # FW4: a raid's tank follows the named boss anywhere in its hall
+        s = {"do": "chase", "boss": move["boss"], "seconds": int(move.get("seconds", 60))}
+        if "home" in move:
+            s["home"] = list(move["home"])
+        return [s], None
     if t == "assist":
         s = {"do": "assist", "leader": move["leader"], "seconds": int(move.get("seconds", 60))}
         for k in ("radius", "leash", "ranged"):

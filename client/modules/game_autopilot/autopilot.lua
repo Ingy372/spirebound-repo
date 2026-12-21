@@ -1065,6 +1065,51 @@ function handlers.assist(player)
     end
 end
 
+-- (FW4, 2026-12-21) a raid's tank that follows the boss anywhere in its hall: the Crowned Aurochs' charges and its
+-- "vanish" trick left the old tank (a plain hunt) without the boss in sight 78% of the time. Attack the named boss
+-- whenever it is in sight on this floor, chasing it; when it is gone, walk to where it was last seen, then to the hall's
+-- centre, and look again: { "do": "chase", "boss": "Crowned Aurochs", "seconds": 360, "home": [x, y, z] }
+function handlers.chase(player)
+    local me = player:getPosition()
+    local boss
+    for _, c in ipairs(g_map.getSpectators(me, false) or {}) do
+        if c:isMonster() and c:getName() == step.boss and c:getHealthPercent() > 0 and c:getPosition().z == me.z then boss = c end
+    end
+    if boss then
+        stepData.seen = boss:getPosition()
+        stepData.seenAt = now()
+        local cur = g_game.getAttackingCreature()
+        if cur ~= boss then
+            g_game.setChaseMode(ChaseOpponent)
+            g_game.attack(boss)
+            st.chaseTargets = (st.chaseTargets or 0) + 1
+        end
+        stepData.inSight = (stepData.inSight or 0) + 1
+    else
+        stepData.outSight = (stepData.outSight or 0) + 1
+        if g_game.isAttacking() and g_game.getAttackingCreature() and g_game.getAttackingCreature():getName() ~= step.boss then
+            -- a summon or an add in the way: fight it as the hunt would
+        elseif not fight(player, 3) then
+            local goal = stepData.seen
+            if goal and dist(goal, me) <= 1 then
+                stepData.seen = nil
+                goal = nil
+            end
+            goal = goal or (step.home and toPos(step.home))
+            if goal and dist(goal, me) > 1 and now() - (stepData.lastWalk or 0) > 1.5 then
+                stepData.lastWalk = now()
+                player:autoWalk(goal)
+            end
+        end
+    end
+    if now() - stepT >= (step.seconds or 60) then
+        local a, b = stepData.inSight or 0, stepData.outSight or 0
+        log(string.format('chase: %s in sight %d%% of the time', tostring(step.boss), math.floor(100 * a / math.max(1, a + b))))
+        pcall(function() g_game.cancelAttackAndFollow() end)
+        nextStep()
+    end
+end
+
 -- (party playtests) pick up items lying next to you into the backpack: { "do": "pickup", "ids": [3359] } (no ids: anything)
 function handlers.pickup(player)
     if not stepData.t then

@@ -81,3 +81,12 @@ SpireTest.add("arbiter v2: dials, favour and undo through the database; pause st
 	db.query("DELETE FROM `arbiter_moves`")
 	A.dialCache = {}
 end)
+
+SpireTest.add("arbiter v2: every boosted-creature candidate has a home ground (AI2i2)", function()
+	local home = SpireArbiter.boostHomes()
+	for _, name in ipairs(SpireBoost.candidates) do
+		SpireTest.eq(home[name] ~= nil, true, name .. " has a home ground")
+	end
+	local h = home["Ruin Sentinel"]
+	SpireTest.eq(h == "old_quarry" or h == "fallen_bastion", true, "the Ruin Sentinel lives in the ruins (" .. tostring(h) .. ")")
+end)

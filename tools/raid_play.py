@@ -5,7 +5,8 @@ server's limit); the extra accounts come from tools/raid_accounts.sh.
 
     python tools/raid_play.py start [n]                 log in the first n Pilots of RAID (default 10)
     python tools/raid_play.py setup <level> <boss> [n]  potions, Floor 2 gear, arrows, level, a party at the boss
-    python tools/raid_play.py fight <seconds> [n]       the leader tanks, the rest assist from range; then the tally
+    python tools/raid_play.py fight <seconds> [n] [boss]  the leader follows the boss anywhere in its hall (FW4), the
+                                                        rest assist from range; then the tally
     python tools/raid_play.py tally [since]             kill, deaths, deaths right after a warned hit, dodges
     python tools/raid_play.py stop [n]
 
@@ -64,9 +65,12 @@ def setup(level, boss, n):
     return moves
 
 
-def fight(sec, n):
+def fight(sec, n, boss="aurochs"):
+    """The leader follows the boss anywhere in its hall (FW4, 2026-12-21: a plain hunt lost it 78% of the time to its
+    charges and its vanish trick); the rest assist the leader from range."""
     a = {"type": "assist", "leader": "Pilot Vanguard", "seconds": sec, "ranged": True, "radius": 14, "leash": 9}
-    return {t: ({"type": "hunt", "seconds": sec, "radius": 20} if t == "tank" else dict(a)) for t, _nm, _a in raid(n)}
+    tank = {"type": "chase", "boss": BOSS[boss], "seconds": sec, "home": list(SPOTS[boss])}
+    return {t: (dict(tank) if t == "tank" else dict(a)) for t, _nm, _a in raid(n)}
 
 
 def tally(since: float, n: int, boss: str):
@@ -112,7 +116,8 @@ def main(argv):
         print(cp("party", json.dumps(setup(int(rest[0]), rest[1], n)), "--noshot")[-1500:])
     elif cmd == "fight":
         n = int(rest[1]) if len(rest) > 1 else 10
-        print(cp("party", json.dumps(fight(int(rest[0]), n)), "--noshot")[-800:])
+        boss = rest[2] if len(rest) > 2 else "aurochs"
+        print(cp("party", json.dumps(fight(int(rest[0]), n, boss)), "--noshot")[-800:])
     elif cmd == "tally":
         since, n, boss = float(rest[0]), int(rest[1]), rest[2]
         lines, first, kill = tally(since, n, boss)

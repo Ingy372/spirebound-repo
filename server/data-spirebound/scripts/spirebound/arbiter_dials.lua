@@ -167,8 +167,30 @@ local function homes()
 			end
 		end
 	end
+	-- (AI2i2, 2026-12-21) a candidate that no spot lists had no home: the Ruin Sentinel stands in the Old Quarry's and the
+	-- Fallen Bastion's built ruins, placed with their design and not a spot, so its ground always read as 0 minutes hunted
+	-- and it won every day it was allowed to (every other day). Its home is the ground where most of its kind stand now.
+	for _, name in ipairs(SpireBoost.candidates) do
+		if not home[name] then
+			local best, bestN = nil, 0
+			for _, g in ipairs(SpireWilds.grounds) do
+				local rx, ry = math.ceil((g.x2 - g.x1) / 2) + 1, math.ceil((g.y2 - g.y1) / 2) + 1
+				local n = 0
+				for _, c in ipairs(Game.getSpectators(Position(g.x1 + rx - 1, g.y1 + ry - 1, g.z), true, false, rx, rx, ry, ry)) do
+					if c:isMonster() and c:getName() == name and A.groundAt(c:getPosition()) == g.id then
+						n = n + 1
+					end
+				end
+				if n > bestN then
+					best, bestN = g.id, n
+				end
+			end
+			home[name] = best
+		end
+	end
 	return home
 end
+A.boostHomes = homes
 
 function A.chooseBoosted(t)
 	local day = SpireBoost.dayNumber(t)
