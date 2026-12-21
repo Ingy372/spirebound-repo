@@ -27,6 +27,7 @@
 --                          side), its id into <file> (the bots' "attackfile")
 --   /nq party state         QA23: log your role, level, party, distance to the leader, the task's kill count and
 --                          whether you count as active (attacked or healed in the last minute)
+--   /nq forget <file>      6.3: <file> (what the test client heard before) emptied
 --   /nq heard <file>       NR15: log how many packets the test client wrote into <file> (its "listen" step), whether
 --                          one describes a creature as "hidden" (05) followed by your own id (the engine's summon fault
 --                          that OTClient cannot read), and whether your led pony hides its health
@@ -278,6 +279,10 @@ function nq.onSay(player, words, param)
 			(party and lead and lead:getParty() == party) and 1 or 0, dist, SpireTasks.scope(player):get("kills") or 0,
 			(SpireProgress.activeAt[player:getId()] and os.time() - SpireProgress.activeAt[player:getId()] <= SpireProgress.ACTIVE_SECONDS) and 1 or 0,
 			(qa23.wolf and Monster(qa23.wolf)) and 1 or 0, (qa23.wolf and Monster(qa23.wolf)) and Monster(qa23.wolf):getHealth() or 0)
+	elseif cmd == "forget" then
+		if rest ~= "" then
+			os.remove(rest)
+		end
 	elseif cmd == "heard" then
 		local n, first, wrong = 0, -1, 0
 		local id = player:getId()

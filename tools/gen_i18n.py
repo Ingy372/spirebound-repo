@@ -88,6 +88,38 @@ import i18n_npc  # NPC dialogue (roadmap 6.3b)
 EXACT.extend(i18n_npc.EXACT)
 RULES.extend(i18n_npc.RULES)
 
+import re as _re
+_MARK = _re.compile(r"\|PLAYERNAME\||<\d+>")
+_MAGIC = "^$()%.[]*+-?"
+
+
+def marked_row(en, pt, es):
+    """A row written with |PLAYERNAME| and <1>, <2>... marks (tools/i18n_npc_floor1.py): ("exact", en, pt, es) when it has
+    none, else ("rule", Lua pattern, pt, es) with each mark a capture and the translations' marks as %1, %2..."""
+    marks = _MARK.findall(en)
+    if not marks:
+        return ("exact", en, pt, es)
+    index = {m: i + 1 for i, m in enumerate(dict.fromkeys(marks))}
+    pattern, pos = "^", 0
+    for m in _MARK.finditer(en):
+        pattern += "".join("%" + c if c in _MAGIC else c for c in en[pos:m.start()]) + "(.-)"
+        pos = m.end()
+    pattern += "".join("%" + c if c in _MAGIC else c for c in en[pos:]) + "$"
+
+    def repl(text):
+        out, pos = "", 0
+        for m in _MARK.finditer(text):
+            out += text[pos:m.start()].replace("%", "%%") + "%" + str(index[m.group(0)])
+            pos = m.end()
+        return out + text[pos:].replace("%", "%%")
+    return ("rule", pattern, repl(pt), repl(es))
+
+
+import i18n_npc_floor1  # Floor 1's people, written with marks (6.3 / 6.3b)
+for _row in i18n_npc_floor1.ROWS:
+    _kind, *_r = marked_row(*_row)
+    (EXACT if _kind == "exact" else RULES).append(tuple(_r))
+
 HEADERS = {
     "pt": "Portuguese (Brazil)",
     "es": "Spanish",

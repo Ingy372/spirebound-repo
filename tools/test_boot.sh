@@ -48,6 +48,7 @@ if grep -q "dev_accounts.sql" "$ROOT/tools/run_server_wsl.sh" "$ROOT/windows/Sta
   echo "FAIL: a normal start re-creates the test accounts"; exit 1; fi
 grep -q 'authType = "session"' "$ROOT/server/config-overrides.lua" || { echo "FAIL: the game server must take session tokens, not passwords"; exit 1; }
 python3 "$ROOT/tools/gen_i18n.py" >/dev/null && git -C "$ROOT" diff --quiet -- server/data-spirebound/lib/spirebound/i18n_pt.lua server/data-spirebound/lib/spirebound/i18n_es.lua 2>/dev/null || true
+python3 "$ROOT/tools/check_i18n.py" || { echo "FAIL: a Portuguese or Spanish line lost its English line or its {keywords} (python tools/check_i18n.py)"; exit 1; }
 
 python3 "$ROOT/tools/build_server.py" $OFFLINE
 B="$ROOT/.build/server"

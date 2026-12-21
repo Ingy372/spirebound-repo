@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Checks the Portuguese and Spanish tables (roadmap 6.3 / 6.3b; tools/gen_i18n.py, tools/i18n_npc_floor1.py).
+
+  * every translation keeps the English line's {keywords} (players type them in English) and its marks;
+  * no English line is written twice;
+  * every fixed line of an NPC file listed as done (i18n_npc_floor1.DONE) has a translation, so a changed English line
+    can't quietly lose its translation;
+  * the Lua tables on disk are the ones the generator writes now.
+Prints how many of all NPCs' fixed lines are translated. Exit 1 on a problem.
+
+    python tools/check_i18n.py [--missing <npc file name>]   (--missing lists that NPC's lines still in English)
+"""
+from __future__ import annotations
+
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+NPC = ROOT / "server" / "data-spirebound" / "npc"
+
+# a whole string literal handed to the player: setMessage(..., "x"), text = "x", say("x", ...) (not "x" .. more)
+LINE = re.compile(r'(?:setMessage\(MESSAGE_\w+,\s*|text\s*=\s*|:say\()"((?:[^"\\]|\\.)*)"\s*[,)]')
+KEYWORD = re.compile(r"\{[^}]+\}")
+MARK = re.compile(r"\|PLAYERNAME\||<\d+>")
+
+
+def lines_of(path: Path) -> list[str]:
+    text = path.read_text(encoding="utf-8")
+    text = re.sub(r"npcConfig\.voices\s*=\s*\{.*?\n\}", "", text, flags=re.S)   # voices go to everyone, in English
+    out = []
+    for m in LINE.finditer(text):
+        t = m.group(1).replace('\\"', '"').replace("\\n", "\n").replace("\\\\", "\\")
+        if t.strip() and t not in out:
+            out.append(t)
+    return out
+
+
+def lua_to_regex(pattern: str) -> re.Pattern:
+    out, i = "", 0
+    while i < len(pattern):
+        c = pattern[i]
+        if pattern.startswith("(.-)", i):
+            out += "(.*?)"
+            i += 4
+        elif c == "%" and i + 1 < len(pattern):
+            out += re.escape(pattern[i + 1])
+            i += 2
+        elif c == "^" and i == 0:
+            out += "^"
+            i += 1
+        elif c == "$" and i == len(pattern) - 1:
+            out += "$"
+            i += 1
+        else:
+            out += re.escape(c)
+            i += 1
+    return re.compile(out, re.S)
+
+
+def tables():
+    import importlib
+    import gen_i18n
+    importlib.reload(gen_i18n)
+    exact = {r[0] for r in gen_i18n.EXACT}
+    rules = [lua_to_regex(r[0]) for r in gen_i18n.RULES]
+    return gen_i18n, exact, rules
+
+
+def translated(line: str, exact, rules) -> bool:
+    if line in exact:
+        return True
+    sample = line.replace("|PLAYERNAME|", "Ana Lima")   # the library fills the name in before the line is sent
+    return sample in exact or any(r.match(sample) for r in rules)
+
+
+def problems() -> list[str]:
+    import i18n_npc_floor1 as F
+    out = []
+    seen = set()
+    for en, pt, es in F.ROWS:
+        if en in seen:
+            out.append(f"written twice: {en[:70]}")
+        seen.add(en)
+        for lang, tr in (("pt", pt), ("es", es)):
+            if sorted(KEYWORD.findall(en)) != sorted(KEYWORD.findall(tr)):
+                out.append(f"{lang}: the keywords differ from the English in: {en[:70]}")
+            if sorted(set(MARK.findall(en))) != sorted(set(MARK.findall(tr))):
+                out.append(f"{lang}: the marks differ from the English in: {en[:70]}")
+    _g, exact, rules = tables()
+    for name in F.DONE:
+        path = NPC / f"{name}.lua"
+        if not path.exists():
+            out.append(f"{name}: listed as done, but there is no such NPC file")
+            continue
+        for line in lines_of(path):
+            if not translated(line, exact, rules):
+                out.append(f"{name}: no translation for: {line[:90]}")
+    return out
+
+
+def coverage():
+    _g, exact, rules = tables()
+    total = done = 0
+    for path in sorted(NPC.glob("*.lua")):
+        for line in lines_of(path):
+            total += 1
+            done += translated(line, exact, rules)
+    return done, total
+
+
+def main():
+    if "--missing" in sys.argv:
+        name = sys.argv[sys.argv.index("--missing") + 1]
+        _g, exact, rules = tables()
+        for line in lines_of(NPC / f"{name.removesuffix('.lua')}.lua"):
+            if not translated(line, exact, rules):
+                print(line)
+        return
+    probs = problems()
+    files = [ROOT / "server/data-spirebound/lib/spirebound" / f"i18n_{lang}.lua" for lang in ("pt", "es")]
+    before = [f.read_bytes() if f.exists() else b"" for f in files]
+    fresh = subprocess.run([sys.executable, str(ROOT / "tools" / "gen_i18n.py")], capture_output=True, text=True)
+    stale = [f.read_bytes() if f.exists() else b"" for f in files] != before
+    if fresh.returncode or stale:
+        probs.append("the Lua tables differ from what tools/gen_i18n.py writes now (run it and commit both)")
+    for p in probs:
+        print("PROBLEM:", p)
+    done, total = coverage()
+    print(f"check_i18n: {done} of {total} fixed NPC lines translated into Portuguese and Spanish; {len(probs)} problems")
+    sys.exit(1 if probs else 0)
+
+
+if __name__ == "__main__":
+    main()

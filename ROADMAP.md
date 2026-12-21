@@ -212,7 +212,7 @@ Kept so nothing is lost. Several wait on Jay's answers to Q54-Q61 (the review's 
 - **J15b** done 2026-11-27 (FD2b). **J14b Dawnpiercer light arrow** (a projectile of our own). **J13c Spirebound names for the rune items** (Q36).
 
 **Client and languages** (on hold until the text stops changing)
-- [ ] **6.3 / 6.3b Portuguese and Spanish**: server messages and the Registrar are done; the other 75 NPCs, quest text, secret hints, item and monster names are not.
+- [ ] **6.3 / 6.3b Portuguese and Spanish**: server messages and the Registrar are done; the other 75 NPCs, quest text, secret hints, item and monster names are not. *(2026-12-21: Hearthgate's 21 shop and service people are done (tools/i18n_npc_floor1.py, written with |PLAYERNAME| and <1> marks that become patterns; keywords stay English and the translations say "say {trade} to trade"). `python tools/check_i18n.py` (in the boot test) keeps every translated NPC's lines covered and their keywords intact, and counts the rest; a real client hears Merchant Wenna in both languages (`tools/loadtest.py review --only 6.3`). Left: the other Floor 1 people, quest text, secret hints, then item and monster names.)*
 - [ ] **6.5b Android client build.** **6.6 🧑 Phase 6 playtest.** Done when: an Android build installs and logs in, and Jay has played the Phase 6 checklist and written his notes in PLAYTEST.md.
 
 **Website, shop and money**

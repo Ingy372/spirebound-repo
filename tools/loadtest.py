@@ -2404,6 +2404,27 @@ QA23_CASES = [
 REVIEW_CASES += QA23_CASES
 
 
+# 6.3 / 6.3b: Hearthgate's people answer in the player's language (tools/i18n_npc_floor1.py, lib/spirebound/i18n.lua).
+# A character picks Portuguese, another Spanish, with !language; each greets Merchant Wenna, and the test client notes
+# the packets that carry her greeting in that language, accents included (the client gets them as Latin-1 bytes).
+def _check_lang(lines):
+    heard = _rv(lines, "nqheard")[0]
+    return heard["packets"] >= 1, "packets with Merchant Wenna's greeting in the chosen language: %s" % heard["packets"]
+
+
+def _lang_case(lang, words):
+    f = "{sparfile}.listen"
+    return dict(name="6.3 Merchant Wenna greets in %s" % lang, voc=4, level=20, stay=2,
+                logins=[[(3, "say", "/nq forget " + f), (1, "say", "!language " + lang), (1, "listen", f + " " + words),
+                         (1, "say", "/rv goto Merchant Wenna"), (2, "say", "hi"), (2, "npc", "bye"),
+                         (1, "say", "/nq heard " + f), (1, "say", "!language en")]],
+                check=_check_lang)
+
+
+LANG_CASES = [_lang_case("pt", "Cordas, pás, comida"), _lang_case("es", "Cuerdas, palas, comida")]
+REVIEW_CASES += LANG_CASES
+
+
 async def review_test(only=None):
     e = env()
     db = config_value("mysqlDatabase")
