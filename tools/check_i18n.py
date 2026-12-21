@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks the Portuguese and Spanish tables (roadmap 6.3 / 6.3b; tools/gen_i18n.py, tools/i18n_npc_floor1.py).
+"""Checks the Portuguese and Spanish tables (roadmap 6.3 / 6.3b; tools/gen_i18n.py, tools/i18n_npc_floor1.py and i18n_npc_floor2.py).
 
   * every translation keeps the English line's {keywords} (players type them in English) and its marks;
   * no English line is written twice;
@@ -106,10 +106,10 @@ def translated(line: str, exact, rules) -> bool:
 
 
 def problems() -> list[str]:
-    import i18n_npc_floor1 as F
+    import gen_i18n as F   # both floors' rows and done lists (tools/i18n_npc_floor1.py, i18n_npc_floor2.py)
     out = []
     seen = set()
-    for en, pt, es in F.ROWS:
+    for en, pt, es in F.NPC_ROWS:
         if en in seen:
             out.append(f"written twice: {en[:70]}")
         seen.add(en)
@@ -119,7 +119,7 @@ def problems() -> list[str]:
             if sorted(set(MARK.findall(en))) != sorted(set(MARK.findall(re.sub(r"<t(\d+)>", r"<\1>", tr)))):
                 out.append(f"{lang}: the marks differ from the English in: {en[:70]}")
     _g, exact, rules = tables()
-    for name in F.DONE:
+    for name in F.NPC_DONE:
         path = NPC / f"{name}.lua"
         if not path.exists():
             out.append(f"{name}: listed as done, but there is no such NPC file")

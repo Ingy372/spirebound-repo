@@ -126,11 +126,14 @@ def marked_row(en, pt, es):
 
 
 import i18n_npc_floor1  # Floor 1's people, written with marks (6.3 / 6.3b)
-for _row in i18n_npc_floor1.ROWS:
+import i18n_npc_floor2  # Floor 2's people, the same way
+NPC_ROWS = i18n_npc_floor1.ROWS + i18n_npc_floor2.ROWS
+NPC_DONE = i18n_npc_floor1.DONE + i18n_npc_floor2.DONE
+for _row in NPC_ROWS:
     _kind, *_r = marked_row(*_row)
     (EXACT if _kind == "exact" else RULES).append(tuple(_r))
 ITEM_EXACT, ITEM_RULES = [], []   # parts of a list inside a line (a quest's reward), used only for marked captures
-for _row in i18n_npc_floor1.ITEMS:
+for _row in i18n_npc_floor1.ITEMS + getattr(i18n_npc_floor2, "ITEMS", []):
     _kind, *_r = marked_row(*_row)
     (ITEM_EXACT if _kind == "exact" else ITEM_RULES).append(tuple(_r))
 
