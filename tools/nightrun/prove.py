@@ -640,7 +640,12 @@ def p_heal():
 
 def p_quest_step():
     """A quest NPC named on the Next line (or in its log): it talks to them and takes the step."""
-    how = prepare("Vanguard")
+    how = prepare("Vanguard", level=12)
+    # NR16: the copied tester may have done Hunter Brannoch's quests already (a band run makes it a level 28 player):
+    # his quests are cleared on the copy, so he has one to offer
+    new = NC.sql(f"SELECT id FROM players WHERE name='{CHAR}'")[0][0]
+    mysql(f"DELETE FROM player_storage WHERE player_id={new} AND player_storage.key IN (50131, 50132, 50133, 50134, 50105, 50115, 50106, 50116, 50109, 50119, 50110, 50120);")
+    how += "; Hunter Brannoch's quests cleared"
     p = Proof("quest_step", "Vanguard")
     try:
         p.start()
