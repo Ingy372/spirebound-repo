@@ -79,3 +79,34 @@ SpireTest.add("languages: Floor 1's riddles and rumours in Portuguese and Spanis
 		"Los cazadores susurran que algo más grande que el resto guía a las bestias de Wolf Copse. (La página de Descubrimientos de tu Diario lo recuerda.)",
 		"a rumour names the ground in its place")
 end)
+
+-- 6.3, fifth batch: the First Climb (Floor 1's story): every chapter's offer, step and thanks, the choice, the townsfolk
+SpireTest.add("languages: the First Climb's eight chapters in Portuguese and Spanish", function()
+	local T = SpireI18n.translate
+	local missing = {}
+	for _, lang in ipairs({ "pt", "es" }) do
+		local lines = { SpireFirstClimb.REPORT, (SpireFirstClimb.monumentHeader(false):gsub("\n$", "")) }
+		for _, q in ipairs(SpireFirstClimb.CHAPTERS) do
+			local rw = SpireQuests.rewardText(q.reward)
+			table.insert(lines, q.offer .. (rw ~= "" and (" " .. rw) or "") .. " Say {yes} or {no}.")
+			if q.thanks ~= "" then
+				table.insert(lines, q.thanks)
+			end
+			for _, s in ipairs(q.steps) do
+				table.insert(lines, "Not done yet: " .. (s.count and string.format(s.text, 1, s.count) or s.text))
+			end
+		end
+		for _, c in pairs(SpireFirstClimb.CHOICES) do
+			table.insert(lines, c.thanks)
+		end
+		for who, line in pairs(SpireFirstClimb.LORE) do
+			table.insert(lines, line)
+		end
+		for _, line in ipairs(lines) do
+			if T(lang, line) == line then
+				table.insert(missing, lang .. ": " .. line:sub(1, 50))
+			end
+		end
+	end
+	SpireTest.eq(table.concat(missing, "; "), "", "every First Climb line has its translation")
+end)
