@@ -50,3 +50,6 @@ client/modules/game_autopilot/run.json
 .superpowers/
 # wiki pictures drawn from the client's (CipSoft) files: Jay's PC only (tools/gen_wiki.py)
 /website/public/wiki/img/
+
+# Night-run screenshot folders: client screenshots full of Tibia sprites, ~20 MB a run; the .md reports go in git
+docs/playtests/night/*/
