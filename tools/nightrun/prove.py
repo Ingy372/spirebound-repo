@@ -315,8 +315,8 @@ def real_player(char, cls, level):
         s, k, n = QUEST_STORAGE[q]
         vals += [f"({pid}, {s}, {v})", f"({pid}, {k}, {n})"]
     keys = ", ".join(str(x) for q in QUEST_STORAGE for x in QUEST_STORAGE[q][:2])
-    mysql(f"DELETE FROM player_storage WHERE player_id={pid} AND \\`key\\` IN ({keys}); "
-          f"INSERT INTO player_storage (player_id, \\`key\\`, value) VALUES {', '.join(vals)};")
+    mysql(f"DELETE FROM player_storage WHERE player_id={pid} AND player_storage.key IN ({keys}); "
+          f"INSERT INTO player_storage VALUES {', '.join(vals)};")   # (player_id, key, value): key is a reserved word
     # everything carried, from nothing: worn pieces, the backpack and what is in it
     keep = NC.sql(f"SELECT pid, sid, itemtype, count FROM player_items WHERE player_id={pid} AND pid = 11")
     mysql(f"DELETE FROM player_items WHERE player_id={pid};")
