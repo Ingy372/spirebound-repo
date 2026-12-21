@@ -1,0 +1,19 @@
+{
+ "name": "oa1_class_outfits",
+ "about": "OA1/OA2 (2026-12-06): the four class outfits with the hand-drawn finish, standing and walking in the real client. Run once per class: --char \"Pilot Vanguard\" / \"Pilot Ranger\" / \"Pilot Arcanist\" / \"Pilot Mystic\".",
+ "character": "Pilot Vanguard",
+ "timeout": 240,
+ "noSpells": true,
+ "steps": [
+  {"do": "jump", "to": [1250, 1060, 7], "note": "open meadow"},
+  {"do": "wait", "seconds": 2},
+  {"do": "shot", "name": "oa1_stand"},
+  {"do": "walk", "to": [1254, 1060, 7], "fight": false, "timeout": 20},
+  {"do": "shot", "name": "oa1_after_east"},
+  {"do": "walk", "to": [1254, 1064, 7], "fight": false, "timeout": 20},
+  {"do": "shot", "name": "oa1_after_south"},
+  {"do": "walk", "to": [1250, 1064, 7], "fight": false, "timeout": 20},
+  {"do": "walk", "to": [1250, 1060, 7], "fight": false, "timeout": 20},
+  {"do": "shot", "name": "oa1_after_north"}
+ ]
+}
