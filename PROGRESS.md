@@ -91,3 +91,5 @@ Newest at the bottom. 2–3 lines per finished task, plain English. Older entrie
 
 - **2026-12-21: a raid tank that follows the boss anywhere (FW4, built, not run).** The client's new `chase` step keeps after the Crowned Aurochs through its charges and its vanish trick; `raid_play.py fight` gives it to the leader. The raid needs the game client, so measuring the kill time against 3.1 minutes waits on a session on Jay's PC.
 
+- **2026-12-21: two AI designs ready for Jay (AI3, AI4).** Vesper as an AI info broker (`docs/superpowers/specs/2026-12-21-ai-info-broker-design.md`): she talks in her own voice and sells only a secret's existing riddle, half its sale price, one a day; the model sees only what she offers and never decides a sale. Hireable companions (`docs/superpowers/specs/2026-12-21-hireable-companions-design.md`): up to two for an hour for a party of one or two, weaker than a player, taking a lost share of the experience, never at first kills or in PvP. Questions Q161 to Q164; both on the approvals page. J5b: Floor 2's economy was already done by HL8 and fits Jay's Q57 answer; the later floors remain.
+

@@ -8,6 +8,29 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q161. Vesper, the AI info broker: what may she sell? (2026-12-21, roadmap AI3; design `docs/superpowers/specs/2026-12-21-ai-info-broker-design.md`)
+She would talk freely in her own voice and sell riddles. You said hints must be thick riddles and nothing should point at a secret.
+- **My recommendation:** she sells only the riddle a secret already has (the same text a message bottle gives), for a secret on your floor that you haven't found and nobody has sold, at half what selling it pays, one a day per character. Never a place, a direction, a plainer hint or what it pays.
+- **Other ways:** she talks but sells nothing (the board stays as it is); or she also sells a second, plainer hint at a higher price (easier to find secrets, against your "incredibly difficult" rule).
+- **Jay's answer:**
+
+### Q162. Let Vesper talk through the paid AI? (2026-12-21, roadmap AI3)
+Her talk would use the same small model and key as "Ask the Arbiter" (AI5), inside the same daily spending cap ($0.50 a day for everything), 15 lines per player a day. Her riddle shop works without the AI.
+- **My recommendation:** yes, share the Ask the Arbiter key and cap; no extra cost beyond what AI5 already asks.
+- **Other ways:** keywords only, no AI talk (free, but she reads like any other shopkeeper); or give her a cap of her own on top.
+- **Jay's answer:**
+
+### Q163. Hired companions: how strong, and what do they cost? (2026-12-21, roadmap AI4; design `docs/superpowers/specs/2026-12-21-hireable-companions-design.md`)
+A climber in a party of one or two real players could hire up to two companions (shieldbearer, mender, striker) for an hour, to do group grounds alone.
+- **My recommendation:** about 60% of a real player of the hirer's level; about 10% of an hour's hunting income per hour; each companion takes a party member's share of the experience, which is lost, so a real party earns about twice as much per head and people still look for each other.
+- **Other ways:** stronger (80%) and dearer, for a smoother solo game but less reason to group; or no experience cut, only gold (solo with companions would then out-earn real groups).
+- **Jay's answer:**
+
+### Q164. Hired companions: where may they go, and do they talk? (2026-12-21, roadmap AI4)
+- **My recommendation:** every hunting ground, the party caves and the Underkeep; never floor bosses' first kills, private boss halls, the Monument, first-kill loot or any title; never in PvP; idle while their hirer's cavebot is on. At launch they speak fixed lines only; free AI talk can come later under the same caps.
+- **Other ways:** let them help at floor bosses after the first kill (repeat kills); or give them AI talk from the start (more cost, more to check).
+- **Jay's answer:**
+
 ### Q160. Item repairs: should gear wear out at all? (2026-12-21, roadmap R10b)
 The plan lists repair costs as a way gold leaves the game, but repairs only work if weapons and armour wear out, and wear is a chore (watching a bar, walking to a smith). The other half of the task, travel fees between the floor towns, is built: both towns' Runewrights now sell both towns' Waycrystals. Details: `docs/superpowers/specs/2026-12-21-gold-sinks-repairs-and-travel-design.md`.
 - **My recommendation:** no repairs. Gear never wears out. The other sinks already take out enough gold (no floor floods with gold in the balance tables).

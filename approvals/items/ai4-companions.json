@@ -1,0 +1,12 @@
+{
+  "id": "ai4-companions",
+  "title": "Hireable companions for climbers who play alone (AI4)",
+  "kind": "design",
+  "date": "2026-12-21",
+  "status": "open",
+  "ask": "Approve the design in docs/superpowers/specs/2026-12-21-hireable-companions-design.md? Up to two companions for an hour, for a party of one or two; weaker than a player, take a share of the experience, never at first kills. Answer Q163 and Q164.",
+  "recommend": "Approve, with Q163 and Q164 as recommended: 60% strength, 10% of an hour's income, fixed lines at launch.",
+  "old": [],
+  "new": [],
+  "pictures": []
+}

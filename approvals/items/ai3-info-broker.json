@@ -1,0 +1,12 @@
+{
+  "id": "ai3-info-broker",
+  "title": "Vesper, the AI info broker (AI3)",
+  "kind": "design",
+  "date": "2026-12-21",
+  "status": "open",
+  "ask": "Approve the design in docs/superpowers/specs/2026-12-21-ai-info-broker-design.md? Vesper talks in her own voice and sells only a secret's existing riddle, half its sale price, one a day. Answer Q161 and Q162.",
+  "recommend": "Approve, with Q161 and Q162 as recommended: riddles only, sharing the Ask the Arbiter key and cap.",
+  "old": [],
+  "new": [],
+  "pictures": []
+}
