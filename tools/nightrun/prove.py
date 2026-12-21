@@ -98,6 +98,13 @@ def remove_char(CHAR=CHAR):
           f"DELETE FROM players WHERE name='{CHAR}';")
 
 
+def above_level(level):
+    """Item ids of the Armoury pieces (weapons and armour, Floors 1 and 2) a character of this level cannot wear."""
+    sys.path[:0] = [str(ROOT / "tools")]
+    import gen_gear as G
+    return sorted({p_["item"] for p_ in G.armoury_weapons() + G.armoury_armour() if p_["level"] > level})
+
+
 def prepare(cls=None, level=None, bank=None, coins=None, pos=None, drop=(), add=(), kv_delete=(), health=None,
             fresh=False, clear_loot=False, floor2=False, char=None, account=None, restart=True):
     """Re-make "Pilot Proof" on the night server's database. Returns the sentence every result carries.
@@ -134,6 +141,14 @@ def prepare(cls=None, level=None, bank=None, coins=None, pos=None, drop=(), add=
         sets += [f"level={level}", f"experience={exp_for(level)}", f"healthmax={hp}", f"manamax={mp}", f"cap={cap}",
                  f"health={hp}", f"mana={mp}"]
         said.append(f"level set to {level}")
+        # NR16: the copied tester may carry pieces of a higher level (a band run left it a level 28 player): what this
+        # level cannot wear is taken away, so the proof plays the level it says
+        too_high = above_level(level)
+        if too_high:
+            gone = NC.sql(f"SELECT COUNT(*) FROM player_items WHERE player_id={new} AND itemtype IN ({', '.join(map(str, too_high))})")
+            mysql(f"DELETE FROM player_items WHERE player_id={new} AND itemtype IN ({', '.join(map(str, too_high))});")
+            if gone and gone[0][0] not in ("0", ""):
+                said.append(f"{gone[0][0]} Armoury pieces above level {level} taken away")
     if health is not None:
         hp = stats_for(cls, level or int(NC.sql(f"SELECT level FROM players WHERE id={new}")[0][0]))[0]
         sets.append(f"health={max(1, int(hp * health))}")
@@ -144,6 +159,8 @@ def prepare(cls=None, level=None, bank=None, coins=None, pos=None, drop=(), add=
     if pos:
         sets += [f"posx={pos[0]}", f"posy={pos[1]}", f"posz={pos[2]}"]
         said.append(f"placed at {tuple(pos)}")
+    else:                                        # NR16: at the temple, not wherever the copied tester last stood
+        sets += ["posx=0", "posy=0", "posz=0"]
     if sets:
         mysql(f"UPDATE players SET {', '.join(sets)} WHERE id={new};")
     if clear_loot:                               # an empty backpack apart from what a player keeps (potions, food, tools...)
