@@ -9,15 +9,20 @@ local function groundOf(gid)
 	end
 end
 
+-- every chest point on the map, sorted: the same action id for the same chest on every start (used below both to place
+-- the chests and to register one action id per chest: it was a fixed 20, and Floor 2's eight chests pushed Floor 1's
+-- last three past it, 2026-12-21)
+local NAMES = {}
+for name in pairs(WorldPoints) do
+	if name:sub(1, 6) == "chest_" then
+		table.insert(NAMES, name)
+	end
+end
+table.sort(NAMES)
+
 local startup = GlobalEvent("SpireChestsStartup")
 function startup.onStartup()
-	local names = {}
-	for name in pairs(WorldPoints) do
-		if name:sub(1, 6) == "chest_" then
-			table.insert(names, name)
-		end
-	end
-	table.sort(names) -- the same action id for the same chest on every start
+	local names = NAMES
 	for i, name in ipairs(names) do
 		local g = groundOf(name:sub(7))
 		local tile = Tile(WorldPoints[name])
@@ -76,7 +81,7 @@ function open.onUse(player, item)
 	item:getPosition():sendMagicEffect(CONST_ME_GIFT_WRAPS)
 	return true
 end
-for i = 1, 20 do
+for i = 1, #NAMES do
 	open:aid(SpireChests.AID + i)
 end
 open:register()

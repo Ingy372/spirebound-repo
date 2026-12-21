@@ -1678,6 +1678,43 @@ WA6_CASES = [
 REVIEW_CASES += WA6_CASES
 
 
+# CH1 (Jay's playtest 2026-12-21, the Sunken Grotto: "found this. it doesnt work", the game said "sorry, not possible"):
+# every ground chest opened through the game's own use packet by a real character standing next to it (dev_chests.lua):
+# the first use gives the first reward, the second the 20-hour wait message; the test client notes every packet that
+# carries "not possible" (loadbot "listen") and none may come.
+def _ch_logins(gid):
+    f = "{sparfile}.u"
+    return [[(3, "say", "/ch go %s %s" % (gid, f)), (1, "listen", "{sparfile}.no not possible"), (1, "usefile", f),
+             (2, "say", "/ch state %s {sparfile}.no" % gid), (1, "listen", "{sparfile}.wait fills again in about 20"),
+             (1, "usefile", f), (2, "say", "/ch state %s {sparfile}.wait" % gid)]]
+
+
+def _check_ch(lines):
+    go, st = _rv(lines, "chgo"), _rv(lines, "chstate")
+    if not go or len(st) < 2:
+        return False, "no answer from the test commands (go %d, state %d)" % (len(go), len(st))
+    g, a, b = go[0], st[0], st[1]
+    ok = g["chest"] == 1 and g["stand"] == 1 and a["first"] == 1 and a["heard"] == 0 and b["heard"] >= 1
+    return ok, ("chest on the map: %s (action id %s), a tile beside it: %s; after the first use: first reward %s, "
+                "'not possible' messages %s; after the second use: the 20-hour wait message %s time(s)"
+                % (g["chest"], g["aid"], g["stand"], a["first"], a["heard"], b["heard"]))
+
+
+CH1_CASES = [dict(name="CH1 the %s chest opens (first reward, then the 20-hour wait)" % gid, voc=4, level=40, stay=3,
+                  logins=_ch_logins(gid), check=_check_ch)
+             for gid in sorted(re.findall(r'\["chest_(\w+)"\]', Path(__file__).resolve().parent.parent.joinpath(
+                 "server/data-spirebound/lib/spirebound/world_points.lua").read_text()))]
+# ... and the Sunken Grotto's chest once more as OTClient sends a use for an item it takes for a container (Jay's client):
+# the backpack already open, so the chest asks for container slot 1
+CH1_CASES.append(dict(name="CH1 the starter_east chest opens from the game client's container use", voc=4, level=40, stay=3,
+                      logins=[[(3, "say", "/ch go starter_east {sparfile}.u"), (1, "say", "/ch raw starter_east {sparfile}.r"),
+                               (1, "listen", "{sparfile}.no not possible"), (1, "rawfile", "{sparfile}.r"),
+                               (2, "say", "/ch state starter_east {sparfile}.no"),
+                               (1, "listen", "{sparfile}.wait fills again in about 20"), (1, "rawfile", "{sparfile}.r"),
+                               (2, "say", "/ch state starter_east {sparfile}.wait")]], check=_check_ch))
+REVIEW_CASES += CH1_CASES
+
+
 # NR6(b): a new player beats a real Pen Rat (autoloot puts the cheese in the backpack), eats the cheese before reaching
 # the loot gate, and the gate still opens (scripts/spirebound/tutorial.lua SpireTutorial.noteCheese; /rv yardcheese).
 def _check_yard_cheese(lines):
