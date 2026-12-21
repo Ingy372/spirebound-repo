@@ -160,3 +160,40 @@ SpireTest.add("languages: the First Climb's records read in Portuguese and Spani
 	end
 	SpireTest.eq(table.concat(missing, "; "), "", "every line of every record has its translation")
 end)
+
+-- 6.3, Floor 2: the Herd Road's eight chapters (tools/i18n_npc_floor2.py)
+SpireTest.add("languages: the Herd Road in Portuguese and Spanish", function()
+	local T = SpireI18n.translate
+	local HR = SpireHighrest
+	local missing = {}
+	for _, lang in ipairs({ "pt", "es" }) do
+		local lines = { HR.REPORT }
+		for _, q in ipairs(HR.CHAPTERS) do
+			local rw = SpireQuests.rewardText(q.reward)
+			table.insert(lines, q.offer .. (rw ~= "" and (" " .. rw) or "") .. " Say {yes} or {no}.")
+			if q.thanks and q.thanks ~= "" then
+				table.insert(lines, q.thanks)
+			end
+			for _, s in ipairs(q.steps) do
+				table.insert(lines, "Not done yet: " .. (s.count and string.format(s.text, 1, s.count) or s.text))
+				if s.say then
+					table.insert(lines, s.say)
+				end
+			end
+		end
+		for _, c in pairs(HR.CHOICES) do
+			if c.thanks then
+				table.insert(lines, c.thanks)
+			end
+		end
+		for _, it in pairs(HR.ITEMS) do
+			table.insert(lines, it.desc)
+		end
+		for _, line in ipairs(lines) do
+			if T(lang, line) == line then
+				table.insert(missing, lang .. ": " .. line:sub(1, 50))
+			end
+		end
+	end
+	SpireTest.eq(table.concat(missing, "; "), "", "every Herd Road line has its translation")
+end)
