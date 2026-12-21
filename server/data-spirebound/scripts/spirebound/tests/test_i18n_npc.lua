@@ -110,3 +110,37 @@ SpireTest.add("languages: the First Climb's eight chapters in Portuguese and Spa
 	end
 	SpireTest.eq(table.concat(missing, "; "), "", "every First Climb line has its translation")
 end)
+
+-- 6.3: After the Last Page (Floor 1's last story) and the Dusk writs
+SpireTest.add("languages: Floor 1's last story and the Dusk writs in Portuguese and Spanish", function()
+	local T = SpireI18n.translate
+	local missing = {}
+	for _, lang in ipairs({ "pt", "es" }) do
+		local lines = {}
+		for _, q in ipairs(SpireQuests.list) do
+			if q.kind == "errand" then
+				local rw = SpireQuests.rewardText(q.reward)
+				table.insert(lines, q.offer .. (rw ~= "" and (" " .. rw) or "") .. " Say {yes} or {no}.")
+				table.insert(lines, q.thanks)
+				table.insert(lines, q.report)
+				for _, s in ipairs(q.steps) do
+					table.insert(lines, "Not done yet: " .. (s.count and string.format(s.text, 1, s.count) or s.text))
+				end
+			end
+		end
+		local D = SpireDuskData
+		for _, gid in ipairs(D.order) do
+			local g = D.grounds[gid]
+			table.insert(lines, string.format("%s at dusk: %s. Its Dusk elite is %s. %d gold for the writ. Say {yes}.", g.title, g.trickText, g.elite, D.fee))
+			table.insert(lines, SpireDusk.statusLine({ ground = gid, untilTime = 600, kills = 3 }, 0))
+		end
+		table.insert(lines, string.format("You hold %d Dusk Marks this week and %d in all. Three in a week pay %s; six pay %s.", 2, 9, D.week[1].text, D.week[2].text))
+		for _, line in ipairs(lines) do
+			local out = T(lang, line)
+			if out == line or out:find(" gold for the writ", 1, true) or out:find("Dusk kills before", 1, true) or out:find("task points and", 1, true) then
+				table.insert(missing, lang .. ": " .. line:sub(1, 60))
+			end
+		end
+	end
+	SpireTest.eq(table.concat(missing, "; "), "", "every line of the last story and the Dusk writs has its translation")
+end)
