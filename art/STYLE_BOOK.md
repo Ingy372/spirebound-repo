@@ -376,6 +376,34 @@ What Jay approved:
 - H7. **Still open:** the walk, the other three directions, the rider on the mount stage, and how a sprite that
   keeps Tibia pixels can ship.
 
+## hornwater_steer_east (2026-12-21, the Hornwater Steer, a mount built on a Tibia base)
+
+- Kind: approved frame (east, standing), finished to the standard of `chime_hart_east`
+- Jay (2026-12-20, earlier rounds): "the horns are drawn wrong and theres some extra fluff coming off its tail";
+  "the ox is the furthest off. his horns are drawn facing the camera instead of like the tibia bull and having the
+  horns coming out of the head the right way"
+- Jay (2026-12-21, round 7): "the steer and the icons look good, approved"
+- Pictures: local only (`.local/review/rebase/steer_v7.png`, the base beside ours). The frame holds Tibia pixels, so
+  neither it nor its picture is in the repo until Jay decides how these mounts ship.
+- Where it lives: `.local/review/rebase/steer7_new.npy`, built by `.local/review/rebase/kit/steer7.py` with the hand
+  work in `steer7_hand.py`. Frozen: no pixel changes without Jay's word.
+
+What Jay approved:
+
+- S1. **Horns grow out of the head the way the base animal's do,** seen from the side, thick at the root and
+  tapering; the far horn joins the head behind the forelock in darker bone. Never drawn facing the camera.
+- S2. **A face that reads at game size:** lighter than the coat round it, a dark eye with one bright catch under a
+  heavy brow, the muzzle as its own pale block with nose leather, nostril and mouth line, and a dark jaw line that
+  parts the head from the neck.
+- S3. **Tack goes round the animal.** The collar comes over the top of the neck, behind the jaw and under the
+  throat, with the dewlap hanging in front of it; a band is never a flat shape laid on the side.
+- S4. **The back line is the animal's own:** a high rounded hump, a level stretch, a rounded rump.
+- S5. **A shaggy coat is masses first, locks second.** Light and shadow masses give the form (lit hump and hip, a
+  hollow behind the shoulder, dark belly); locks are drawn on top and follow the form, swept back over the hump and
+  hanging at the belly, ending in soft clumps of different lengths. No saw-tooth, no stray tufts on the tail.
+- S6. **Legs are finished too:** a lit side and a shadow side, far legs darker, dark hooves with one lit pixel.
+- S7. **Still open:** the same as H7.
+
 ## armoury_own_pieces (2026-12-20, AR5: the nine Armoury pieces Tibia has no item for)
 
 - Kind: picked directions, finished icons waiting for the lead's look and Jay's approval (not installed, not frozen).
