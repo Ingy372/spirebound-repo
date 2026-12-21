@@ -153,7 +153,9 @@ KEEP_IDS = {3031, 3035, 3043, 266, 236, 239, 268, 237, 238, 283, 284, 285, 3447,
 # casters play. its probably not that the monsters or fields are to hard. the casters are very weak without mana
 # shields." So they carry mana potions and only a handful of plain health potions (the ones their class may drink); the
 # client keeps Mana Ward up and heals with spells (client/modules/game_autopilot/autopilot.lua useKit).
-SUPPLY = {"Vanguard": (25, 8, 10, 0), "Ranger": (20, 15, 10, 300), "Arcanist": (4, 70, 10, 0), "Mystic": (4, 70, 10, 0)}
+# food: 4 hams, not 10 (NR16, 2026-12-21: a ham weighs 20 oz, and ten of them with the potions left every level 28 tester
+# "carrying too much", so it walked back to town after each lap)
+SUPPLY = {"Vanguard": (25, 8, 4, 0), "Ranger": (20, 15, 4, 300), "Arcanist": (4, 70, 4, 0), "Mystic": (4, 70, 4, 0)}
 CASTERS = ("Arcanist", "Mystic")
 # How the tester passes each Arrival Yard gate (scripts/spirebound/tutorial.lua SpireTutorial.STEPS). The self-test
 # (night.py selftest) fails when the yard gets a gate this table does not know, so a new gate is never met at night.
@@ -553,7 +555,8 @@ class Tester:
         for npc, sells in (("Innkeeper Roan", ("ham",)), ("Fletcher Tamsin", ("arrow",)),
                            ("Alchemist Ivo", ("health potion", "mana potion"))):
             buy = [[n, k] for n, k in plan if n in sells]
-            if not buy:
+            flasks = "Alchemist" in npc and count(self.st, (283, 284, 285)) > 0   # NR16: 74 flasks weighed 111 oz
+            if not buy and not flasks:
                 continue
             pos = npc_named(npc)
             if pos:
