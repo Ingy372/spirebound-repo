@@ -58,3 +58,24 @@ SpireTest.add("languages: Floor 1's quests and keepers come out whole, never hal
 	end
 	SpireTest.eq(table.concat(missing, "; "), "", "every Floor 1 quest line and keeper line has its translation")
 end)
+
+-- 6.3, fourth batch: Floor 1's secret riddles, where they reach the player (a bottle's note, a rumour)
+SpireTest.add("languages: Floor 1's riddles and rumours in Portuguese and Spanish", function()
+	local T = SpireI18n.translate
+	local missing = {}
+	for _, lang in ipairs({ "pt", "es" }) do
+		for _, s in ipairs(SpireSecrets.list) do
+			if s.floor == 1 and s.hint and T(lang, s.hint) == s.hint then
+				table.insert(missing, lang .. " " .. s.id)
+			end
+		end
+	end
+	SpireTest.eq(table.concat(missing, ", "), "", "every Floor 1 riddle has its translation")
+	local s2 = SpireSecrets.list[2]
+	local note = T("pt", "A note in a shaky hand: \"" .. s2.hint .. "\" (Your Journal keeps the riddle.)")
+	SpireTest.eq(note:find(T("pt", s2.hint), 1, true) ~= nil and note:find("Um bilhete", 1, true) == 1, true,
+		"a bottle's note carries the riddle in the same language: " .. note)
+	SpireTest.eq(T("es", "Hunters whisper that something bigger than the rest leads the beasts of Wolf Copse. (Your Journal's Discoveries page remembers it.)"),
+		"Los cazadores susurran que algo más grande que el resto guía a las bestias de Wolf Copse. (La página de Descubrimientos de tu Diario lo recuerda.)",
+		"a rumour names the ground in its place")
+end)
