@@ -214,6 +214,9 @@ function H.readLook(text)
     L.name = text:match('^You see an? (.-)[%.%(]') or text:match('^You see (.-)[%.%(]')
     local who, lv = low:match('wielded properly by (.-) of level (%d+)')
     L.who, L.level = who, tonumber(lv)
+    -- the Armoury writes the level after whom a piece is for ("Helmet for a Vanguard, level 12."): without it the testers
+    -- tried a level 12 helmet at level 10 every few seconds (NR10 run, 2026-12-20: "You need level 12 to wear this.")
+    if not L.level then L.level = tonumber(low:match(' for an? [%a ]-, level (%d+)')) end
     if not who then L.who = low:match('can only be wielded by (.-)[%.,]') or low:match('only (%a+s) can') end
     L.slot = nil
     local cs = it.getClothSlot and select(2, pcall(function() return it:getClothSlot() end))
