@@ -6,6 +6,8 @@ Design only. Nothing in the game changes until the lead passes on Jay's go-ahead
 
 "for the spell system, work your magic. here are my stipulations. i want each class to receive spells at a different time, preferably that made sense. for example, mages reach tend to move to this training area at this time and this spell will suit it, where as rangers move to this area at this level, and this spell will be effective there. next i would like it where a player can unlock a spell and make a previous area more viable then the "new area" they just unlocked. not all the time, and the player will have to be sharp and notice it. the game shouldnt point it out. last, the spell system has to create a rush of dopeamine. the game should feel addictive and like they dont want to put it down because they want to see what the next weapon, the next spell effect, the next cool visual unlock, etc. do a little research into tibia ot spell systems and find out whats been successful and utter failures we know to avoid. i trust you with the rest."
 
+The lead then put the direction to Jay (each class on its own clock tied to its grounds, sleepers at about one unlock in three or four, the merged unlock calendar, the unlock moment and the locked next entry, ranks for signature spells only, spells still unlocking by level with no seller). Jay, 2026-12-21: "sounds good to me on spells".
+
 Three stipulations, then:
 
 1. **Each class on its own clock**, each unlock arriving when that class reaches the ground it suits.
@@ -242,7 +244,7 @@ Each class's own spells, levels 1 to 60, each with why it arrives then. "Today" 
 
 ## 4. Sleepers (NOT FOR PLAYERS: never copy this table into the wiki, the website, NPC talk, the Journal, the Arbiter's or Vesper's notes, or the testers)
 
-Twelve of the ninety unlocks, three per class, quietly make an older ground the better hunt for a few levels. The lead asked for one in three or four; I stopped at about one in seven because a pattern that regular stops being a secret (judgement call 3).
+Twelve of the ninety unlocks, three per class, quietly make an older ground the better hunt for a few levels. The direction Jay agreed to said about one in three or four; this draft stops at about one in seven, because a pattern that regular stops being a secret. That is a departure from what he heard and is his or the lead's to overrule (judgement call 3).
 
 | Class | Unlock | The new ground at that level | The older ground it wakes | Why | Window |
 |---|---|---|---|---|---|
