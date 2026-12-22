@@ -73,7 +73,8 @@ LOCK_REASON = "beta: test account locked"
 TEST_ACCOUNTS = ("a.type <= 1 AND (a.email LIKE '%@localhost' OR a.email LIKE '%.local' OR a.email LIKE '%.test' "
                  "OR a.email LIKE '%.example') AND NOT EXISTS (SELECT 1 FROM players p WHERE p.account_id = a.id AND p.group_id > 1)")
 LOCK_SQL = ("INSERT IGNORE INTO account_bans (account_id, reason, banned_at, expires_at, banned_by) SELECT a.id, '%s', "
-            "UNIX_TIMESTAMP(), UNIX_TIMESTAMP() + 31536000, 0 FROM accounts a WHERE %s;" % (LOCK_REASON, TEST_ACCOUNTS))
+            "UNIX_TIMESTAMP(), UNIX_TIMESTAMP() + 31536000, (SELECT MIN(g.id) FROM players g WHERE g.group_id >= 4) "
+            "FROM accounts a WHERE %s;" % (LOCK_REASON, TEST_ACCOUNTS))   # (banned_by must be a character: the first gamemaster's)
 UNLOCK_SQL = "DELETE FROM account_bans WHERE reason = '%s';" % LOCK_REASON
 
 
