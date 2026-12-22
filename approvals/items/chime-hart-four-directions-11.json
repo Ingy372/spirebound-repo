@@ -3,12 +3,16 @@
   "title": "Chime Hart: west and north after the new checker (saddle sits where east's does)",
   "kind": "art",
   "date": "2026-12-22",
-  "status": "open",
+  "status": "answered",
   "ask": "The new checker found the saddle sat 4 pixels closer to the chest in west than in east; that is corrected, with the saddle border and finished foreleg kept. Good?",
   "recommend": "Yes.",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/rebase/hart_dirs_v19.png"
-  ]
+  ],
+  "answer": {
+    "words": "if you think the deer is good enough and that the legs arent an issue than push it through to next step. if the legs are an issue, fix it and make it match tibia then push through.",
+    "date": "2026-12-22"
+  }
 }

@@ -1,0 +1,14 @@
+{
+  "id": "chime-hart-standing-set-final",
+  "title": "Chime Hart: the standing set that goes on to the walk (legs match Tibia's)",
+  "kind": "art",
+  "date": "2026-12-22",
+  "status": "fyi",
+  "ask": "The lead's call under Jay's go-ahead: west and north keep Tibia's own leg positions so the walk can follow Tibia's frames; the chest slopes back into the foreleg; checker passes.",
+  "recommend": "",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/rebase/hart_dirs_v20.png"
+  ]
+}
