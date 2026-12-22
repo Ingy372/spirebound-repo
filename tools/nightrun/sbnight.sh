@@ -9,6 +9,8 @@
 #
 # Ports: game 7572, login/status 7571, login service (HTTP) 8580. Database: spirebound_night.
 # SPIRE_DEV=0: the test-only commands (/pilot ...) are not even loaded, so a tester cannot use a shortcut.
+# SPIRE_SHOP_TEST=1 (SH8): the Spire Shop is on here, with test coins for the test accounts (dev_shoptest.lua), so the
+# testers can shop (tools/nightrun/shopper.py). It is off on every other server until launch.
 # The Arbiter's AI helper (tools/arbiter/arbiter.py) is never started here: no AI model runs during a night run.
 set -euo pipefail
 W="${SPIRE_WIN_REPO:-/mnt/c/Users/Muth3/Desktop/spirebound-repo}"
@@ -19,7 +21,7 @@ T=/root/sbnight
 DB=spirebound_night
 LOGDIR="$W/.local/nightrun"
 mkdir -p "$LOGDIR"
-export MYSQL_HOST=127.0.0.1 MYSQL_USER=spire MYSQL_PASS=spiretest MYSQL_DATABASE=$DB SPIRE_DEV=0 SPIRE_DMGSTAT=1
+export MYSQL_HOST=127.0.0.1 MYSQL_USER=spire MYSQL_PASS=spiretest MYSQL_DATABASE=$DB SPIRE_DEV=0 SPIRE_DMGSTAT=1 SPIRE_SHOP_TEST=1
 
 stop() {
   pkill -f "$T/.build/server/canary" 2>/dev/null || true

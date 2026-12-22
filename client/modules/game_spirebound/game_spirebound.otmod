@@ -1,12 +1,12 @@
 Module
   name: game_spirebound
-  description: Spirebound UI - floor indicator, cursor colors, difficulty icon, Journal window, task window
+  description: Spirebound UI - floor indicator, cursor colors, difficulty icon, Journal window, task window, Spire Shop window
   author: Spirebound
   website: https://github.com/Ingy372/spirebound-repo
   sandboxed: true
   autoload: true
   autoload-priority: 1100
   dependencies: [ game_interface ]
-  scripts: [ journal, tasks, spirebound ]
+  scripts: [ journal, tasks, shop, spirebound ]
   @onLoad: init()
   @onUnload: terminate()

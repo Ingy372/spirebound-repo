@@ -341,6 +341,30 @@ SpireShop.ESTATE_PRICES = { estate_garden = 1500, estate_town = 3000, estate_gra
 -- The manor's price on each floor (Jay: Floor 1 "$50-60", Floor 2 "$75-100", "continues to increase"; spec 5)
 SpireShop.MANOR_PRICES = { 5500, 8500, 11000, 13500, 16000, 19000, 22000, 26000, 30000, 37500 }
 
+-- ----------------------------------------------------------------------------------------------------------------
+-- SH2, the shop window: what the preview and the try-on show until a look's own art is installed (SH5). These are
+-- Tibia outfits and mounts, as every placeholder on Jay's PC is; the window marks each one "placeholder picture" and
+-- ART_REQUESTS.md (batch SH1) lists them. A preview look is shown only: it is never added to a character's outfits
+-- or mounts (opening a token grants the real lookType / mountId, once installed).
+SpireShop.PREVIEW = {
+	outfit_gilded_duelist = { m = 132, f = 140 }, outfit_ashen_knight = { m = 268, f = 269 },
+	outfit_starweaver = { m = 325, f = 324 }, outfit_frostpelt_hunter = { m = 251, f = 252 },
+	outfit_brasswright = { m = 367, f = 366 }, outfit_masquerade = { m = 152, f = 156 },
+	outfit_lanternbearer = { m = 151, f = 155 }, outfit_spire_regent = { m = 289, f = 288 },
+	fa_outfit = { m = 367, f = 366 },
+	mount_emberstag = { mount = 372 }, mount_moonpelt_wolf = { mount = 390 }, mount_brass_strider = { mount = 369 },
+	mount_glacier_ram = { mount = 371 }, mount_royal_charger = { mount = 571 }, fa_goat = { mount = 371 },
+	tack_parade = { mount = 2359 }, tack_war_barding = { mount = 2359 }, tack_festival = { mount = 2359 },
+}
+-- Jay, 2026-12-21 (Q165): mounts drawn on Tibia mounts' own frames are playtest only: "not sold or offered in the shop".
+-- Their mount ids and pictures (tools/gen_mounts.py: the Horned Grazer Yearling, the Hornwater Steer, the Chime Hart,
+-- the Crowned Calf) never appear in the shop, as a catalogue entry, a preview or a try-on (tests/test_shop_window.lua).
+-- An entry may also carry playtestOnly = true to stay out of the window.
+SpireShop.NEVER_IN_SHOP = { mountIds = { [4] = true, [5] = true, [6] = true, [7] = true },
+	looks = { [673] = true, [1673] = true, [685] = true, [1672] = true },
+	keys = { grazer_yearling = true, hornwater_steer = true, chime_hart = true, crowned_calf = true } }
+SpireShop.TRYON = { SECONDS = 5 * 60, GAP = 24 * 3600, SUBID = 7735, STORE = "spirebound-tryon" }
+
 SpireShop.byId = {}
 for _, e in ipairs(SpireShop.catalog) do
 	SpireShop.byId[e.id] = e
@@ -386,7 +410,7 @@ local LABELS = {
 	wings = "Looks only; drawn faint in boss rooms and contested grounds.",
 	aura = "Looks only; drawn faint in boss rooms and contested grounds.",
 	trail = "Looks only; drawn faint in boss rooms and contested grounds.",
-	effect = "Looks only: shown when it happens, never over a ground warning.",
+	effect = "Looks only: a finisher bursts on your killing blow, a level-up effect when you level (Q157); never over a ground warning.",
 	namelook = "Looks only: on the website, in chat and on the Monument, never over your head in the world.",
 	fishing = "Looks only: your rod or bobber looks different; fish bite the same.",
 	furniture = "A house piece; it comes back to your Store Inbox each new season.",
@@ -619,4 +643,105 @@ end
 -- Credits that are kept, not spent (staff outfits and livery: bought once, used as often as wanted)
 function SpireShop.hasCredit(accountId, id)
 	return (tonumber(SpireShop.credits(accountId)[id]) or 0) > 0
+end
+
+-- ----------------------------------------------------------------------------------------------------------------
+-- SH2, the shop window (scripts/spirebound/shop_window.lua; client/modules/game_spirebound/shop.lua). Pure rules.
+-- The window's categories, top to bottom, and which kinds sit in each
+SpireShop.CATEGORIES = {
+	{ id = "outfits", name = "Outfits", kinds = { outfit = true } },
+	{ id = "mounts", name = "Mounts and tack", kinds = { mount = true, tack = true } },
+	{ id = "wings", name = "Wings, auras, trails", kinds = { wings = true, aura = true, trail = true } },
+	{ id = "effects", name = "Effects", kinds = { effect = true } },
+	{ id = "identity", name = "Name and identity", kinds = { namelook = true } },
+	{ id = "season", name = "This season only", kinds = { seasonal = true } },
+	{ id = "house", name = "House pieces", kinds = { furniture = true, decoration = true } },
+	{ id = "sets", name = "Room sets", kinds = { set = true } },
+	{ id = "staff", name = "House staff", kinds = { staff = true } },
+	{ id = "houses", name = "Houses", kinds = { house = true } },
+	{ id = "services", name = "Services", kinds = { service = true, gear = true, respec = true } },
+	{ id = "fishing", name = "Fishing", kinds = { fishing = true } },
+	{ id = "memorials", name = "Memorials", kinds = { memorial = true } },
+	{ id = "guild", name = "Guild", kinds = { guild = true } },
+	{ id = "supporters", name = "Supporter rewards", kinds = { supporter = true } },
+}
+
+function SpireShop.categoryOf(e)
+	for _, c in ipairs(SpireShop.CATEGORIES) do
+		if c.kinds[e.kind] then
+			return c
+		end
+	end
+end
+
+-- Pure: may this entry be shown in the window at all? (Q165's mounts never; another season's pieces not)
+function SpireShop.inWindow(e, season)
+	if not e or e.playtestOnly then
+		return false
+	end
+	local N = SpireShop.NEVER_IN_SHOP
+	if (e.mountId and N.mountIds[e.mountId]) or (e.key and N.keys[e.key]) then
+		return false
+	end
+	local pv = SpireShop.PREVIEW[e.id]
+	if pv and pv.mount and N.looks[pv.mount] then
+		return false
+	end
+	if e.season and season and e.season ~= season then
+		return false
+	end
+	return SpireShop.categoryOf(e) ~= nil
+end
+
+-- Pure: what the preview shows. sex = 0 female / 1 male. Returns { outfit = lookType } | { mount = look } |
+-- { item = id } | { self = true } (your own character, the look's art not drawn yet), and whether it is a placeholder.
+function SpireShop.previewOf(e, sex)
+	local as = e.kind == "seasonal" and e.as or e.kind
+	if (as == "outfit") and e.lookType then
+		return { outfit = (sex == 0 and e.lookTypeFemale) or e.lookType }, false
+	end
+	if as == "mount" and e.mountLook then
+		return { mount = e.mountLook }, false
+	end
+	local pv = SpireShop.PREVIEW[e.id]
+	if pv and pv.mount then
+		return { mount = pv.mount }, true
+	end
+	if pv and pv.m then
+		return { outfit = sex == 0 and pv.f or pv.m }, true
+	end
+	if e.item then
+		return { item = e.item }, e.placeholder == true
+	end
+	if e.kind == "set" and e.pieces and e.pieces[1] then
+		local first = SpireShop.get(e.pieces[1].id)
+		return { item = first and first.item }, true
+	end
+	return { self = true }, e.placeholder == true
+end
+
+-- Pure: can this look be tried on? (outfits and mounts with a picture; the rest has nothing to wear yet)
+function SpireShop.canTryOn(e)
+	local as = e and (e.kind == "seasonal" and e.as or e.kind)
+	if as ~= "outfit" and as ~= "mount" and e and e.kind ~= "tack" then
+		return false
+	end
+	local pv = SpireShop.previewOf(e, 1)
+	return pv.outfit ~= nil or pv.mount ~= nil
+end
+
+-- Pure: may this character try it on now? zone = the town/guarded/... tier where they stand, last = when they last
+-- tried this item on (or nil). Returns ok, why.
+function SpireShop.tryOnCheck(e, zone, last, now)
+	if not e or not SpireShop.canTryOn(e) then
+		return false, "Only outfits and mounts can be tried on."
+	end
+	if zone ~= "town" then
+		return false, "You can try looks on in a town only."
+	end
+	if last and now - last < SpireShop.TRYON.GAP then
+		local left = SpireShop.TRYON.GAP - (now - last)
+		return false, string.format("You tried that one on today. Again in %d hours %d minutes.", math.floor(left / 3600), math.floor(left % 3600 / 60))
+	end
+	return true
 end

@@ -1,0 +1,223 @@
+SpireShopCat < Button
+  height: 24
+  margin-bottom: 2
+  text-align: left
+  text-offset: 6 0
+
+SpireShopRow < Panel
+  height: 56
+  margin-bottom: 2
+  background-color: #22222288
+  border-width: 1
+  border-color: #3a3a3a
+
+  UICreature
+    id: look
+    size: 48 48
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 3
+    phantom: true
+
+  UIItem
+    id: item
+    size: 32 32
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 11
+    phantom: true
+    virtual: true
+
+  Label
+    id: name
+    anchors.left: parent.left
+    anchors.top: parent.top
+    anchors.right: price.left
+    margin-left: 58
+    margin-top: 5
+    font: verdana-11px-rounded
+    color: #ffd27f
+    text-auto-resize: false
+
+  Label
+    id: label
+    anchors.left: name.left
+    anchors.top: name.bottom
+    anchors.right: preview.left
+    anchors.bottom: parent.bottom
+    margin-top: 2
+    margin-right: 4
+    font: verdana-11px-rounded
+    color: #c8c8c8
+    text-wrap: true
+
+  Label
+    id: price
+    width: 96
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 5
+    margin-right: 6
+    font: verdana-11px-rounded
+    color: #9fe0ff
+    text-align: right
+
+  Button
+    id: preview
+    !text: 'Preview'
+    width: 58
+    height: 20
+    anchors.bottom: parent.bottom
+    anchors.right: tryon.left
+    margin-bottom: 5
+    margin-right: 3
+
+  Button
+    id: tryon
+    !text: 'Try on'
+    width: 54
+    height: 20
+    anchors.bottom: parent.bottom
+    anchors.right: buy.left
+    margin-bottom: 5
+    margin-right: 3
+
+  Button
+    id: buy
+    !text: 'Buy'
+    width: 48
+    height: 20
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-bottom: 5
+    margin-right: 6
+
+MainWindow
+  id: spireShop
+  !text: 'The Spire Shop'
+  size: 860 560
+  @onEscape: modules.game_spirebound.hideShop()
+
+  Label
+    id: coins
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    font: verdana-11px-rounded
+    color: #ffd27f
+
+  Label
+    id: note
+    anchors.top: coins.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    font: verdana-11px-rounded
+    color: #9fe0a0
+
+  Panel
+    id: cats
+    width: 170
+    anchors.top: note.bottom
+    anchors.left: parent.left
+    anchors.bottom: closeButton.top
+    margin-top: 6
+    margin-bottom: 6
+    layout:
+      type: verticalBox
+
+  ScrollablePanel
+    id: list
+    anchors.top: note.bottom
+    anchors.left: cats.right
+    anchors.right: listScroll.left
+    anchors.bottom: closeButton.top
+    margin-top: 6
+    margin-left: 6
+    margin-bottom: 6
+    vertical-scrollbar: listScroll
+    layout:
+      type: verticalBox
+    padding: 2
+
+  VerticalScrollBar
+    id: listScroll
+    anchors.top: note.bottom
+    anchors.right: previewBox.left
+    anchors.bottom: closeButton.top
+    margin-top: 6
+    margin-bottom: 6
+    margin-right: 6
+    step: 58
+    pixels-scroll: true
+
+  Panel
+    id: previewBox
+    width: 200
+    anchors.top: note.bottom
+    anchors.right: parent.right
+    anchors.bottom: closeButton.top
+    margin-top: 6
+    margin-bottom: 6
+    background-color: #1c2a1c88
+    border-width: 1
+    border-color: #4a6a4a
+
+    Label
+      id: previewTitle
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 6
+      font: verdana-11px-rounded
+      color: #ffd27f
+      text-wrap: true
+      text-auto-resize: true
+      !text: 'Pick Preview on an item to see it on you.'
+
+    UICreature
+      id: previewLook
+      size: 128 128
+      anchors.top: previewTitle.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 8
+      phantom: true
+
+    UIItem
+      id: previewItem
+      size: 64 64
+      anchors.top: previewTitle.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 40
+      phantom: true
+      virtual: true
+      visible: false
+
+    Label
+      id: previewNote
+      anchors.top: previewLook.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 6
+      font: verdana-11px-rounded
+      color: #c8c8c8
+      text-wrap: true
+      text-auto-resize: true
+
+  Label
+    id: said
+    anchors.left: parent.left
+    anchors.right: closeButton.left
+    anchors.bottom: parent.bottom
+    margin-bottom: 4
+    font: verdana-11px-rounded
+    color: #cccccc
+
+  Button
+    id: closeButton
+    !text: 'Close'
+    width: 72
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    @onClick: modules.game_spirebound.hideShop()

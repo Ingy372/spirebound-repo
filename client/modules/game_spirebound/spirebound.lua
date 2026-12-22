@@ -201,6 +201,12 @@ local function onMessage(protocol, opcode, data)
     SpireTasksUi.show(data)
   elseif data.t == 'tasksclose' then
     SpireTasksUi.hide()
+  elseif data.t == 'shopwin' then
+    SpireShopUi.show(data)
+  elseif data.t == 'shopwinclose' then
+    SpireShopUi.hide()
+  elseif data.t == 'shopwinsaid' then
+    SpireShopUi.said(data)
   end
 end
 
@@ -295,6 +301,7 @@ local function onGameEnd()
   pvpLockOn, pvpLockText = false, '' -- a new login starts without a player fight
   SpireJournalUi.hide()
   SpireTasksUi.hide()
+  SpireShopUi.hide()
   removeEvent(cursorEvent)
   destroyUi()
 end
@@ -432,6 +439,11 @@ function init()
     SpireJournalUi.button = modules.client_topmenu.addRightGameToggleButton('spireJournal', 'Journal (J): quests, secrets, commands',
       '/images/topbuttons/questlog', SpireJournalUi.toggle)
   end)
+  -- SH2: the Spire Shop window (the server keeps it shut until launch)
+  pcall(function()
+    SpireShopUi.button = modules.client_topmenu.addRightGameToggleButton('spireShop', 'The Spire Shop: looks, homes and comforts',
+      '/images/topbuttons/shop', SpireShopUi.toggle)
+  end)
   connect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd, onModalDialog = onModalDialog })
   if g_game.isOnline() then
     onGameStart()
@@ -451,6 +463,10 @@ function hideTasks()
   SpireTasksUi.hide()
 end
 
+function hideShop()
+  SpireShopUi.hide()
+end
+
 function terminate()
   if originalIsMultiUse then Item.isMultiUse = originalIsMultiUse end
   if originalUse then g_game.use = originalUse originalUse = nil end
@@ -458,6 +474,10 @@ function terminate()
   if SpireJournalUi.button then
     SpireJournalUi.button:destroy()
     SpireJournalUi.button = nil
+  end
+  if SpireShopUi.button then
+    SpireShopUi.button:destroy()
+    SpireShopUi.button = nil
   end
   ProtocolGame.unregisterExtendedJSONOpcode(OPCODE)
   if originalOnSkullChange then

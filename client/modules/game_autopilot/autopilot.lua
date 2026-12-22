@@ -987,6 +987,188 @@ function handlers.closeui()
     nextStep()
 end
 
+-- SH2: the Spire Shop window, pressed as a player does.
+--   { "do": "shop", "a": "open" }  { "do": "shop", "a": "cat", "cat": "mounts" }
+--   { "do": "shop", "a": "preview" | "tryon" | "buy", "id": "outfit_gilded_duelist", "name": "shot name" }
+--   { "do": "shop", "a": "close" }
+-- Each logs "shop: ..." lines (the window's coins, categories, rows, the preview's look, what the server said, and the
+-- character's own look) and takes a screenshot autopilot_<name>.png.
+local function shopUi()
+    return rawget(_G, 'SpireShopUi') or (modules.game_spirebound and modules.game_spirebound.SpireShopUi)
+end
+
+local function myLook()
+    local p = g_game.getLocalPlayer()
+    local o = p and p:getOutfit() or {}
+    return string.format('look type=%s mount=%s', tostring(o.type), tostring(o.mount or 0))
+end
+
+function handlers.myoutfit()
+    log('shop: me ' .. myLook())
+    remember('shop me: ' .. myLook())
+    nextStep()
+end
+
+function handlers.shop(player)
+    local ui = shopUi()
+    local a = step.a or 'open'
+    if not stepData.pressed then
+        if not ui then
+            log('shop: no shop window in this client')
+            nextStep()
+            return
+        end
+        local ok
+        if a == 'open' then
+            if ui.window() then ui.hide() end
+            ui.toggle()
+            ok = true
+        elseif a == 'close' then
+            ui.hide()
+            ok = true
+        elseif a == 'cat' then
+            ok = ui.press('cat', step.cat)
+        else
+            ok = ui.press(a, step.id)
+        end
+        log(string.format('shop: pressed %s %s%s', a, tostring(step.id or step.cat or ''), ok and '' or ' (no such button, or it is greyed out)'))
+        stepData.pressed = now()
+        return
+    end
+    if now() - stepData.pressed < (step.wait or 2) then return end
+    local win = ui and ui.window()
+    if win then
+        log('shop: ' .. tostring(win:getChildById('coins'):getText()))
+        for _, b in ipairs(win:getChildById('cats'):getChildren()) do
+            log('shop: category ' .. tostring(b:getText()))
+        end
+        local n = 0
+        for _, r in ipairs(win:getChildById('list'):getChildren()) do
+            n = n + 1
+            if n <= 6 then
+                log(string.format('shop: row %s | %s | %s', tostring(r:getChildById('name'):getText()),
+                    tostring(r:getChildById('price'):getText()), tostring(r:getChildById('label'):getText())))
+            end
+        end
+        log('shop: rows ' .. n)
+        local box = win:getChildById('previewBox')
+        local look = box:getChildById('previewLook')
+        local o
+        pcall(function() o = look and look:isVisible() and look:getCreature():getOutfit() or nil end)
+        log(string.format('shop: preview %s, look type=%s mount=%s', tostring(box:getChildById('previewTitle'):getText()),
+            tostring(o and o.type), tostring(o and (o.mount or 0))))
+        log('shop: said ' .. tostring(win:getChildById('said'):getText()))
+        remember('shop said: ' .. tostring(win:getChildById('said'):getText()))
+    else
+        log('shop: the window is closed')
+    end
+    log('shop: me ' .. myLook())
+    remember('shop me: ' .. myLook())
+    if a ~= 'close' then
+        g_app.doScreenshot('autopilot_' .. (step.name or ('shop_' .. a)) .. '.png')
+    end
+    nextStep()
+end
+
+-- SH8: a Spire token from the Store Inbox (the purse slot) into the backpack, so it can be handed over or used:
+--   { "do": "inboxtobag", "id": 6498 }
+function handlers.inboxtobag(player)
+    if not stepData.opened then
+        local inbox = player:getInventoryItem(InventorySlotPurse)
+        if inbox then g_game.open(inbox, nil) end
+        stepData.opened = now()
+        log('inboxtobag: ' .. (inbox and 'opened the Store Inbox' or 'no Store Inbox'))
+        return
+    end
+    if not stepData.moved and now() - stepData.opened > 1.5 then
+        for _, c in pairs(g_game.getContainers()) do
+            for _, it in ipairs(c:getItems()) do
+                if not stepData.moved and it:getId() == (step.id or 6498) then
+                    g_game.move(it, { x = 65535, y = InventorySlotBack, z = 0 }, 1)
+                    stepData.moved = now()
+                end
+            end
+        end
+        log(stepData.moved and 'inboxtobag: moved one to the backpack' or 'inboxtobag: none in the Store Inbox')
+        stepData.moved = stepData.moved or now()
+        return
+    end
+    if stepData.moved and now() - stepData.moved > 1.5 then nextStep() end
+end
+
+-- SH8: the trade window between two testers, as players use it.
+--   { "do": "tradeoffer", "id": 6498, "to": "Name" }     offer that item (from an open container) to that character
+--   { "do": "tradeaccept", "offer": 3031, "with": "Name", "timeout": 25 }
+--        wait for the other's offer; put an item of your own on the table if "offer" is given (the taker's side);
+--        accept once both sides are on the table; done when the window closes
+local tradeSeen = { own = false, counter = false, closed = false }
+local tradeHooked = false
+local function hookTrade()
+    if tradeHooked then return end
+    tradeHooked = true
+    connect(g_game, {
+        onOwnTrade = function() tradeSeen.own = true end,
+        onCounterTrade = function() tradeSeen.counter = true end,
+        onCloseTrade = function() tradeSeen.closed = true end,
+    })
+end
+
+local function bagItem(id)
+    for _, c in pairs(g_game.getContainers()) do
+        for _, it in ipairs(c:getItems()) do
+            if it:getId() == id then return it end
+        end
+    end
+end
+
+local function playerNamed(player, name)
+    for _, c in ipairs(g_map.getSpectators(player:getPosition(), false)) do
+        if c:isPlayer() and c:getName() == name then return c end
+    end
+end
+
+function handlers.tradeoffer(player)
+    hookTrade()
+    if not stepData.sent then
+        tradeSeen.own, tradeSeen.counter, tradeSeen.closed = false, false, false
+        local it, who = bagItem(step.id or 6498), playerNamed(player, step.to or '')
+        if it and who then g_game.requestTrade(it, who) end
+        log(string.format('tradeoffer: %s to %s', it and 'offered' or 'no such item', who and who:getName() or ('nobody called ' .. tostring(step.to))))
+        stepData.sent = now()
+    elseif now() - stepData.sent > 1.5 then
+        nextStep()
+    end
+end
+
+function handlers.tradeaccept(player)
+    hookTrade()
+    stepData.t0 = stepData.t0 or now()
+    if now() - stepData.t0 > (step.timeout or 25) then
+        log('tradeaccept: timed out (own ' .. tostring(tradeSeen.own) .. ', theirs ' .. tostring(tradeSeen.counter) .. ')')
+        pcall(g_game.rejectTrade)
+        nextStep()
+        return
+    end
+    if step.offer and tradeSeen.counter and not tradeSeen.own and not stepData.offered then
+        local it, who = bagItem(step.offer), playerNamed(player, step.with or '')
+        if it and who then g_game.requestTrade(it, who) end
+        stepData.offered = true
+        log('tradeaccept: put ' .. tostring(step.offer) .. ' on the table' .. (it and '' or ' (none in the bag)'))
+        return
+    end
+    if tradeSeen.own and tradeSeen.counter and not stepData.accepted then
+        g_game.acceptTrade()
+        stepData.accepted = now()
+        log('tradeaccept: accepted')
+        return
+    end
+    if stepData.accepted and (tradeSeen.closed or now() - stepData.accepted > 4) then
+        log('tradeaccept: the trade window closed')
+        tradeSeen.own, tradeSeen.counter, tradeSeen.closed = false, false, false
+        nextStep()
+    end
+end
+
 function handlers.shot()
     local name = 'autopilot_' .. (step.name or idx) .. '.png'
     g_app.doScreenshot(name)

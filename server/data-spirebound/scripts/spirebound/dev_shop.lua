@@ -27,6 +27,7 @@
 --                          NPC-channel talk naming the dish into the file
 --   /sh1 dish | flowers | bank | gold <n> | refusals | book | guildname | temple | invite <name>
 -- SH6: /sh1 memorial | retire | banner | purchase <coins>
+-- SH2: /sh1 win <file> <json> | worn | townedge <file>
 if os.getenv("SPIRE_LOADTEST") ~= "1" then
 	return
 end
@@ -168,6 +169,15 @@ function sh.onSay(player, words, param)
 			end
 		end
 		SpireShop.ENABLED = true
+		-- tokens earlier test runs left sealed on this account would come back at a season change: closed here
+		local ts = kv.scoped(SpireShop.TOKEN_STORE)
+		for no = 1, tonumber(ts:get("next")) or 0 do
+			local rec = ts:get("t" .. no)
+			if rec and rec.state == "sealed" and rec.holder == acc then
+				rec.state = "returned"
+				ts:set("t" .. no, rec)
+			end
+		end
 		kv.scoped("spirebound-season"):set("number", 1)
 		-- SH3: services and staff of earlier runs
 		s:remove("used")
@@ -182,6 +192,8 @@ function sh.onSay(player, words, param)
 			end
 		end
 		SpireStaff.refused[player:getName()] = 0
+		player:kv():scoped(SpireShop.TRYON.STORE):remove("outfit_gilded_duelist")
+		player:kv():scoped(SpireShop.TRYON.STORE):remove("mount_emberstag")
 		-- SH6
 		kv.scoped("spirebound-memorial"):remove(player:getName())
 		kv.scoped(SpireMemorials.STORE):remove(player:getName())
@@ -526,6 +538,46 @@ function sh.onSay(player, words, param)
 		out("sh1purchase", player, { given = #given, lifetime = lifetime, loyal = loyal or "none",
 			patron = titles.Patron and 1 or 0, mine = player:kv():scoped("spirebound-titles"):get("Patron") and 1 or 0,
 			mantle = SpireShop.owned(player):get("supporter_mantle") and 1 or 0 })
+	elseif cmd == "win" then -- SH2: the extended-opcode packet a client's shop window sends, into a file (the client sends it)
+		local file, json = rest:match("^(%S+)%s+(.+)$")
+		local body = string.char(0x32, 210, #json % 256, math.floor(#json / 256)) .. json
+		writeFile(file, (body:gsub(".", function(c) return string.format("%02x", c:byte()) end)))
+		out("sh1win", player, { bytes = #body })
+	elseif cmd == "worn" then -- SH2: what the character looks like now, and whether a try-on is running
+		local o = player:getOutfit()
+		local rec = SpireShopWindow.tryingOn(player)
+		out("sh1worn", player, { look = o.lookType, mount = o.lookMount or 0, trying = rec and rec.id or "none",
+			cond = player:getCondition(CONDITION_OUTFIT, CONDITIONID_COMBAT, SpireShop.TRYON.SUBID) and 1 or 0,
+			zone = SpirePvP.zoneAt(player:getPosition()), speed = player:getSpeed(), coins = SpireShop.coinsOf(player),
+			tokens = #SpireShop.heldTokens(player) })
+	elseif cmd == "townedge" then -- SH2: stand in town one step from its edge; the step out into the file
+		local p = player:getPosition()
+		local best, dirl
+		for r = 1, 60 do
+			for dx = -r, r do
+				for dy = -r, r do
+					if not best and math.max(math.abs(dx), math.abs(dy)) == r then
+						local q = Position(p.x + dx, p.y + dy, p.z)
+						local tq = Tile(q)
+						if tq and SpirePvP.zoneAt(q) == "town" and tq:isWalkable(false, true, false, false, false) and not tq:getTopCreature() then
+							for _, d in ipairs({ { 0, -1, "n" }, { 1, 0, "e" }, { 0, 1, "s" }, { -1, 0, "w" } }) do
+								local o2 = Position(q.x + d[1], q.y + d[2], q.z)
+								local to = Tile(o2)
+								if not best and SpirePvP.zoneAt(o2) ~= "town" and to and to:isWalkable(false, true, false, false, false)
+									and not to:getTopCreature() and not to:getHouse() then
+									best, dirl = q, d[3]
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+		if best then
+			player:teleportTo(best, true)
+			writeFile(args[1], dirl .. dirl)
+		end
+		out("sh1townedge", player, { found = best and 1 or 0, dir = dirl or "none", zone = SpirePvP.zoneAt(player:getPosition()) })
 	elseif cmd == "seasonnext" then
 		kv.scoped("spirebound-season"):set("number", SpireSeason.current() + 1)
 		out("sh1season", player, { season = SpireSeason.current() })

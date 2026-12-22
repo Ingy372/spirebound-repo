@@ -2446,6 +2446,43 @@ SH6_CASES = [
 REVIEW_CASES += SH6_CASES
 
 
+# ---------------------------------------------------------------- SH2: the shop window's server side through the real
+# packets a client's window sends (open, a category, try on, walk out of town, buy). The window itself is driven in the
+# real client by tools/autopilot.py shop_window.
+def _win(a, extra=""):
+    return (1, "say", '/sh1 win {hlfile} {"t":"shopwin","a":"%s"%s}' % (a, extra))
+
+
+def _check_sh2(lines):
+    w = _sh(lines, "worn")
+    good = (w[0]["trying"] == "none" and w[1]["trying"] == "outfit_gilded_duelist" and w[1]["look"] == 132 and w[1]["cond"] == 1
+            and w[2]["trying"] == "none" and w[2]["look"] == w[0]["look"] and w[2]["zone"] != "town"
+            and w[3]["trying"] == "none" and w[3]["look"] == w[0]["look"] and w[3]["zone"] == "town"
+            and w[4]["coins"] == w[0]["coins"] - 1500 and w[4]["tokens"] == w[0]["tokens"] + 1
+            and w[5]["mount"] == 372 and w[5]["speed"] == w[0]["speed"])
+    return (good, "before: look %s, trying %s; tried on the Gilded Duelist: look %s, trying %s; walked out of town (%s): look %s, "
+            "trying %s; tried again the same day: trying %s; bought it in the window: coins %s -> %s, tokens %s -> %s; a mount tried "
+            "on: mount %s, speed %s (was %s)" % (w[0]["look"], w[0]["trying"], w[1]["look"], w[1]["trying"], w[2]["zone"], w[2]["look"],
+                                                w[2]["trying"], w[3]["trying"], w[0]["coins"], w[4]["coins"], w[0]["tokens"], w[4]["tokens"],
+                                                w[5]["mount"], w[5]["speed"], w[0]["speed"]))
+
+
+SH2_CASES = [
+    dict(name="SH2 the window: open, try on in town, lose it on leaving, buy", voc=4, level=30, stay=3, delay=0,
+         logins=[[(0.5, "say", "/sh1 temple"), (2, "say", "/sh1 reset"), (1, "say", "/sh1 coins 10000")],
+                 [(3, "say", "/sh1 temple"), (1, "say", "/sh1 townedge {sparfile}"), (1, "say", "/sh1 worn"),
+                  _win("open"), (1, "rawfile", "{hlfile}"), _win("cat", ',"cat":"outfits"'), (1, "rawfile", "{hlfile}"),
+                  _win("tryon", ',"id":"outfit_gilded_duelist"'), (1, "rawfile", "{hlfile}"), (2, "say", "/sh1 worn"),
+                  (1, "walkfile", "{sparfile} 0.8"), (3, "say", "/sh1 worn"), (1, "say", "/sh1 temple"),
+                  _win("tryon", ',"id":"outfit_gilded_duelist"'), (1, "rawfile", "{hlfile}"), (2, "say", "/sh1 worn"),
+                  _win("buy", ',"id":"outfit_gilded_duelist"'), (1, "rawfile", "{hlfile}"), (2, "say", "/sh1 worn"),
+                  _win("tryon", ',"id":"mount_emberstag"'), (1, "rawfile", "{hlfile}"),
+                  (2, "say", "/sh1 worn")]],
+         check=_check_sh2),
+]
+REVIEW_CASES += SH2_CASES
+
+
 # FG1: Hearthgate's own Company Board (scripts/spirebound/company.lua, map point company_board; dev_nightq.lua /nq). A
 # character stands by the board, answers the board's window before opening it (nothing happens: the window is not
 # open), then right-clicks the board as the client does and lists itself through the window's buttons.
