@@ -1891,22 +1891,25 @@ function advance.onAdvance(player, skill, oldLevel, newLevel)
 	end
 	local base = player:getVocation():getBaseId()
 	local learned = false
+	-- The lines are sent a moment later, the big moment's last: the game's own "You advanced from Level ..." comes
+	-- right after this event and took their place in the middle of the screen (seen in a client, 2026-12-22)
+	local lines, bigLines = {}, {}
 	for level = oldLevel + 1, newLevel do
 		for _, row in ipairs(SpireSpells.unlockedAt(level, base)) do
-			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("New spell: %s. Say \"%s\" to cast it.", row.name, row.words))
+			table.insert(row.big and bigLines or lines, string.format("New spell: %s. Say \"%s\" to cast it.", row.name, row.words))
 			SpireSpells.unlockMoment(player, row, row.big)
 			SpireClient.send(player, { t = "newspell", name = row.name, words = row.words })
 			learned = true
 		end
 		for _, g in ipairs(SpireSpells.gainsAt(level, base)) do -- SP2: a spell you have learns something
-			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("%s has learned %s: %s.", g.row.name, g.gain.name, g.gain.text))
+			table.insert(g.gain.big and bigLines or lines, string.format("%s has learned %s: %s.", g.row.name, g.gain.name, g.gain.text))
 			local after = SpireSpells.effective(g.row, level)
 			SpireSpells.unlockMoment(player, after.finale and { effect = after.finale.effect or after.effect, cast = after.cast } or after, g.gain.big)
 			learned = true
 		end
 		for _, row in ipairs(SpireSpells.list) do
 			if row.untilLevel == level and row.becomes and SpireSpells.allowed(row, base) then
-				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("%s has become %s.", row.name, row.becomes))
+				table.insert(lines, string.format("%s has become %s.", row.name, row.becomes))
 				SpireClient.send(player, { t = "newspell", name = row.becomes, words = row.becomes:lower(), replaces = row.words })
 			end
 		end
@@ -1915,8 +1918,19 @@ function advance.onAdvance(player, skill, oldLevel, newLevel)
 		fx(player:getPosition(), CONST_ME_OPENING_MAGIC_BOOK)
 		local nextLevel, names = SpireSpells.nextUnlock(newLevel, base)
 		if nextLevel then
-			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Next spell at level %d: %s.", nextLevel, table.concat(names, ", ")))
+			table.insert(lines, 1, string.format("Next spell at level %d: %s.", nextLevel, table.concat(names, ", ")))
 		end
+	end
+	for _, l in ipairs(bigLines) do
+		table.insert(lines, l)
+	end
+	if #lines > 0 then
+		addEvent(function(pid, list)
+			local p = Player(pid)
+			for _, l in ipairs(p and list or {}) do
+				p:sendTextMessage(MESSAGE_EVENT_ADVANCE, l)
+			end
+		end, 400, player:getId(), lines)
 	end
 	SpireRanks.send(player) -- the spell list's locked "next" entry moves on
 	return true

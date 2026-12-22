@@ -59,8 +59,8 @@ end
 -- put there themselves stays.
 local STOCK_WORDS = { ['exura infir'] = true, ['exori infir tera'] = true, ['exevo infir frigo hur'] = true }
 
-local function buttonText(ab, slot)
-  local ok, m = pcall(ab.ApiJson.getMapping, 1, slot)
+local function buttonText(ab, slot, bar)
+  local ok, m = pcall(ab.ApiJson.getMapping, bar or 1, slot)
   if not ok or not m then return nil, true end
   local s = m.actionsetting or m
   return s.chatText, (s.chatText == nil and s.useObject == nil and s.passiveId == nil and s.action == nil)
@@ -109,26 +109,31 @@ local function addSpellToBar(words, replaces)
   if not ab or not ab.ApiJson or not ab.actionBars or type(words) ~= 'string' then
     return
   end
+  -- the first bar's first twelve buttons, then the second bar's (seen in a client 2026-12-22: with the first twelve
+  -- taken, a new spell went nowhere)
   local free, old
-  for slot = 1, 12 do
-    local text, empty = buttonText(ab, slot)
-    if text and text:lower() == words:lower() then
-      return
-    end
-    if type(replaces) == 'string' and text and text:lower() == replaces:lower() then
-      old = old or slot
-    end
-    if empty and not free then
-      free = slot
+  for _, barId in ipairs({ 1, 2 }) do
+    for slot = 1, 12 do
+      local text, empty = buttonText(ab, slot, barId)
+      if text and text:lower() == words:lower() then
+        return
+      end
+      if type(replaces) == 'string' and text and text:lower() == replaces:lower() then
+        old = old or { barId, slot }
+      end
+      if empty and not free then
+        free = { barId, slot }
+      end
     end
   end
-  local slot = old or free
-  if not slot or not pcall(ab.ApiJson.createOrUpdateText, 1, slot, words, true) then
+  local at = old or free
+  if not at or not pcall(ab.ApiJson.createOrUpdateText, at[1], at[2], words, true) then
     return
   end
-  local bar = ab.actionBars[1]
+  local barId, slot = at[1], at[2]
+  local bar = ab.actionBars[barId]
   if bar and bar.tabBar and ab.updateButton then
-    local b = bar.tabBar:getChildById('1.' .. slot)
+    local b = bar.tabBar:getChildById(barId .. '.' .. slot)
     if b then
       pcall(ab.updateButton, b)
     end
