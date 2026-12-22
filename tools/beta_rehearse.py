@@ -51,12 +51,14 @@ steps = []      # (number, title, seconds, status, detail)
 
 def wsl(script, timeout=1800):
     LOG.mkdir(parents=True, exist_ok=True)
-    f = LOG / "step.sh"
+    name = f"step_{os.getpid()}_{time.time_ns()}.sh"   # (each call its own file: a running script is never rewritten)
+    f = LOG / name
     f.write_bytes(("set -u\nsource <(tr -d '\\r' < %s/tools/sb_procs.sh)\n" % WSL_REPO + script).replace("\r\n", "\n").encode())
-    win = WSL_REPO + "/.local/rehearse/step.sh"
-    r = subprocess.run(["wsl", "-u", "root", "--", "bash", "-c", f"tr -d '\\r' < '{win}' > /root/bt_rehearse_step.sh && bash /root/bt_rehearse_step.sh"],
+    win = WSL_REPO + "/.local/rehearse/" + name
+    r = subprocess.run(["wsl", "-u", "root", "--", "bash", "-c", f"tr -d '\\r' < '{win}' > /root/{name} && bash /root/{name}; R=$?; rm -f /root/{name}; exit $R"],
                        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
     out = r.stdout + r.stderr
+    f.unlink(missing_ok=True)
     with open(LOG / "rehearsal.log", "a", encoding="utf-8") as fh:
         fh.write(f"\n$ {script.strip()[:300]}\n{out}\n")
     return r.returncode, out
@@ -141,7 +143,10 @@ def play():
     friends = {"a": ("wrenfriend", "wren.hollow@rehearsal-mail.com", "Wren Hollow"),
                "b": ("tamfriend", "tam.bricker@rehearsal-mail.com", "Tam Bricker")}
 
-    # 1. sign-up and character creation on the website, as a friend's browser does
+    # 1. sign-up and character creation on the website, as a friend's browser does (a replay on a kept copy removes the
+    # friends of the run before first: scratch database only)
+    mysql("DELETE p FROM players p JOIN accounts a ON a.id = p.account_id WHERE a.email LIKE '%@rehearsal-mail.com'; "
+          "DELETE FROM accounts WHERE email LIKE '%@rehearsal-mail.com'")
     for k, (acc, mail, char) in friends.items():
         page = http("/signup", form={"name": acc, "email": mail, "password": pw[k], "password2": pw[k], "character": char,
                                      "sex": "1", "agree": "yes"})
@@ -219,15 +224,22 @@ def play():
     out["b_welcome"] = heard("b_welcome")
     out["store_window_stays_shut"] = not heard("b_store")
 
-    # 4. a death: the GM carries Wren out of town to a hunting ground and calls three strong monsters on her
-    spot = re.search(r"spots = \{\s*\{ n = 1, loop = \"\w+\", x = (\d+), y = (\d+), z = (\d+)",
-                     Path(f"{SB}/server/data-spirebound/lib/spirebound/wilds_data.lua").read_text())
-    x, y, z = spot.groups()
+    # The Arrival Yard keeps a character with no class inside (its guard sends it back every 5 s) and is a safe zone: the night
+    # testers play the yard every night, so here both friends are given the class the Registrar would give them (both are
+    # logged out now)
+    mysql(f"UPDATE players SET vocation = 4 WHERE name IN ('{A}', '{B}')")
+    # 4. a death: the GM goes to a Floor 1 hunting ground, brings Wren over and calls three bandit captains (Floor 1's own
+    # monsters: Floors 3 and up are not loaded yet)
+    spot = re.search(r"guarded = false.*?spots = \{\s*\{ n = 1, loop = \"\w+\", x = (\d+), y = (\d+), z = (\d+)",
+                     Path(f"{SB}/server/data-spirebound/lib/spirebound/wilds_data.lua").read_text(), re.S)
+    x, y, z = spot.groups()   # (the first ground that is not a guarded training ground)
     before = mysql(f"SELECT COUNT(*) FROM player_deaths WHERE player_id=(SELECT id FROM players WHERE name='{A}')")
-    s = bots((A, tok["a"], [(70, "say", "ouch")]),
-             (gm_char, tok["gm"], [(6, "say", f"/pos {x}, {y}, {z}"), (3, "say", f"/c {A}"), (3, "say", "/m Azure Wraith"),
-                                   (1, "say", "/m Azure Wraith"), (1, "say", "/m Azure Wraith"), (40, "say", "/goto Banker Hollis")]),
+    s = bots((A, tok["a"], [(1, "listen", f"{d}/a_hurt.txt You lose"), (70, "say", "ouch")]),
+             (gm_char, tok["gm"], [(1, "listen", f"{d}/gm_room.txt not enough room"), (5, "say", f"/pos {x}, {y}, {z}"),
+                                   (3, "say", f"/c {A}"), (3, "say", "/m Bandit Captain, 3"), (45, "say", "/goto Banker Tolliver")]),
              stay=2)
+    out["death_hurt"] = heard("a_hurt")
+    out["death_no_room"] = heard("gm_room")
     out["death_errors"] = s["errors"]
     after = mysql(f"SELECT COUNT(*) FROM player_deaths WHERE player_id=(SELECT id FROM players WHERE name='{A}')")
     out["death"] = after.isdigit() and before.isdigit() and int(after) > int(before)
@@ -236,14 +248,17 @@ def play():
     s = bots((A, r["session"]["sessionkey"] if r else "", [L("a_after_death", "Welcome to the Spirebound beta"), (8, "say", "back again")]))
     out["login_after_death"] = s["online"] == 1 and heard("a_after_death")
 
-    # 5. a bank visit: the GM stands by Banker Hollis and brings Tam over; Tam asks for the balance
+    # 5. a bank visit: the GM stands by Banker Tolliver and brings Tam over; Tam asks for the balance
     r, why = client_login(friends["b"][1], pw["b"])
     tok["b"] = r["session"]["sessionkey"] if r else ""
     r, why = client_login("jay@localhost", new)
     tok["gm"] = r["session"]["sessionkey"] if r else ""
-    s = bots((gm_char, tok["gm"], [(3, "say", "/goto Banker Hollis"), (6, "say", f"/c {B}"), (25, "say", "/reports")]),
-             (B, tok["b"], [(14, "listen", f"{d}/b_bank.txt balance is"), (1, "say", "hi"), (3, "npc", "balance"), (4, "npc", "bye")]),
+    # (the GM stands on the banker's own tile; Tam is brought to the nearest free spot beside it)
+    s = bots((gm_char, tok["gm"], [(3, "say", "/goto Banker Tolliver"), (3, "say", f"/c {B}"), (25, "say", "/reports")]),
+             (B, tok["b"], [(1, "listen", f"{d}/b_greet.txt Welcome to the bank"), (10, "say", "hi"), (2, "listen", f"{d}/b_bank.txt balance is"),
+                            (1, "npc", "balance"), (4, "npc", "bye")]),
              stay=3)
+    out["bank_greeting"] = heard("b_greet")
     out["bank_errors"] = s["errors"]
     out["bank_balance"] = heard("b_bank")
     out["gm_password_still_works"] = bool(tok["gm"])
@@ -252,7 +267,7 @@ def play():
 
 # ---------------------------------------------------------------- the rehearsal (Windows side)
 
-def rehearse(base):
+def rehearse(base, keep=False):
     LOG.mkdir(parents=True, exist_ok=True)
     (LOG / "rehearsal.log").write_text("")
     base = git("rev-parse", base)
@@ -352,7 +367,8 @@ EOF""", timeout=120)
         return ("PASS" if "LOCKED-OUT" in out else "FAIL"), out.strip().splitlines()[-1][:200] if out.strip() else "?"
 
     def s_play():
-        rc, out = wsl(f"cd /root/sbrehearse_tools && python3 beta_rehearse.py --inside-play", timeout=900)
+        rc, out = wsl(f"cd /root/sbrehearse_tools && python3 beta_rehearse.py --inside-play; "
+                      f"cp {HOME}/.local/server.log {WSL_REPO}/.local/rehearse/play_server.log", timeout=900)
         m = re.search(r"^PLAY (.*)$", out, re.M)
         if not m:
             return "FAIL", out[-400:]
@@ -415,7 +431,7 @@ tail -3 {HOME}/.local/arbiter/nightwatch.log""", timeout=1200)
     step("crash", "a crash restart comes back on the same commit", s_crash)
     step("crash-b", "the friends log in again after it", s_after_crash)
     step("13", "after the weekend: dev mode and unlock", s_end)
-    return finish(base)
+    return finish(base, keep)
 
 
 def _gm_password_only():
@@ -453,9 +469,12 @@ def inside_relogin():
     print("RELOGIN " + ("ok" if all(ok) else f"failed {ok}"))
 
 
-def finish(base):
-    stop_copy()
-    wsl(f"mysql -uroot --protocol=socket -e 'DROP DATABASE IF EXISTS {DB}'; rm -rf {SB} {SB}_beta_src {HOME} /root/sbrehearse_play "
+def finish(base, keep=False):
+    if keep:
+        print("(--keep: the scratch copy is left running; --clean removes it)")
+    else:
+        stop_copy()
+    keep or wsl(f"mysql -uroot --protocol=socket -e 'DROP DATABASE IF EXISTS {DB}'; rm -rf {SB} {SB}_beta_src {HOME} /root/sbrehearse_play "
         "/root/sbrehearse_tools; echo CLEAN")
     total = sum(s[2] for s in steps)
     fails = [s for s in steps if s[3] != "PASS"]
@@ -476,6 +495,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--commit", default="origin/main")
     ap.add_argument("--clean", action="store_true")
+    ap.add_argument("--keep", action="store_true", help="leave the scratch copy running (then --play-again, --clean)")
+    ap.add_argument("--play-again", action="store_true", help="only the friends' part, on a kept copy")
     ap.add_argument("--inside-play", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--inside-password", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--inside-relogin", action="store_true", help=argparse.SUPPRESS)
@@ -491,7 +512,16 @@ def main():
         print(wsl(f"mysql -uroot --protocol=socket -e 'DROP DATABASE IF EXISTS {DB}'; rm -rf {SB} {SB}_beta_src {HOME} "
                   "/root/sbrehearse_play /root/sbrehearse_tools; echo CLEAN")[1])
         return 0
-    return rehearse(a.commit)
+    if a.play_again:
+        # (the website's sign-up limit counts per address and lives in its memory: a fresh website for the replay)
+        wsl(f"{ENV}; sb_stop TERM 5 $(sb_pids {SB} login_server.py); cd {SB} && SPIRE_GAME_PORT={GAME_PORT} setsid python3 tools/login_server.py "
+            f"{WEB_PORT} > /root/sbrehearse_web.out 2>&1 < /dev/null & sleep 4; echo web", timeout=60)
+        rc, out = wsl(f"mkdir -p /root/sbrehearse_tools && cp {WSL_REPO}/tools/beta_rehearse.py {WSL_REPO}/tools/loadbot.py /root/sbrehearse_tools/ "
+                      f"&& sed -i 's/\\r$//' /root/sbrehearse_tools/*.py && cd /root/sbrehearse_tools && python3 beta_rehearse.py --inside-play; "
+                      f"cp {HOME}/.local/server.log {WSL_REPO}/.local/rehearse/play_server.log", timeout=900)
+        print(out[-3000:])
+        return 0
+    return rehearse(a.commit, a.keep)
 
 
 if __name__ == "__main__":

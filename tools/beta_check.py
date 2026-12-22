@@ -337,9 +337,9 @@ if [[ "$STAGE" == "plain" ]]; then
   S=/root/bt1_modetest; rm -rf "$S"; mkdir -p "$S/.local/beta"
   # (its source choice and its switches only: never its copy into /root/sb; the beta source goes to a scratch folder)
   { sed -n '/^MODE=""; BETA_SHA=""/,/^fi$/p' "$T/tools/run_server_wsl.sh"; sed -n '/^# (the beta start mode, read above)/,/^if \[\[ "\${SPIRE_BETA/p' "$T/tools/run_server_wsl.sh"; } \
-    | sed 's#"\$WIN_REPO/.local/beta/start-mode"#"$MODEFILE"#g; s#/root/sb_beta_src#/root/bt1_modetest_src#g' > /root/bt1_mode.sh
+    | sed 's#"\$WIN_REPO/.local/beta/start-mode"#"$MODEFILE"#g; s#/root/sb_beta_src#/root/bt1_modetest_src#g; s#"\${SB}_beta_src"#/root/bt1_modetest_src#g' > /root/bt1_mode.sh
   grep -q '/root/sb"\|"\$SB/"' /root/bt1_mode.sh && { echo "MODE unsafe: the extract would touch /root/sb"; exit 1; }
-  try() { (cd "$S"; WIN_REPO="$W" MODEFILE="$S/.local/beta/start-mode" bash -c "$1; source /root/bt1_mode.sh; echo \"dev=\$SPIRE_DEV beta=\${SPIRE_BETA:-0} src=\$( [[ -f /root/bt1_modetest_src/tools/beta_check.py && \$SRC == /root/bt1_modetest_src ]] && echo commit || echo folder)\"" 2>&1 | tail -1); }
+  try() { (cd "$S"; WIN_REPO="$W" GIT_REPO="$W" SB=/root/bt1_modetest_sb MODEFILE="$S/.local/beta/start-mode" bash -c "$1; source /root/bt1_mode.sh; echo \"dev=\$SPIRE_DEV beta=\${SPIRE_BETA:-0} src=\$( [[ -f /root/bt1_modetest_src/tools/beta_check.py && \$SRC == /root/bt1_modetest_src ]] && echo commit || echo folder)\"" 2>&1 | tail -1); }
   echo "beta $SHA" > "$S/.local/beta/start-mode"
   echo "MODE beta: $(try 'unset SPIRE_DEV')"
   echo "MODE beta+dev1: $(try 'export SPIRE_DEV=1')"
