@@ -117,9 +117,19 @@ def armoury_manifest() -> dict:
     return json.loads(f.read_text()) if f.exists() else {}
 
 
+LOCAL_CREATURES = ROOT / ".local" / "creatures"
+
+
 def creature_manifest() -> list:
-    f = CREATURES / "creatures.json"
-    return json.loads(f.read_text())["creatures"] if f.exists() else []
+    """the committed creatures, then any local-only ones (Q165, Jay 2026-12-21: mounts drawn on Tibia's frames go in
+    for playtests on his PC only; their sheets and manifest stay in .local/creatures and are never committed)"""
+    out = []
+    for folder in (CREATURES, LOCAL_CREATURES):
+        f = folder / "creatures.json"
+        if f.exists():
+            for c in json.loads(f.read_text())["creatures"]:
+                out.append(dict(c, dir=str(folder)))
+    return out
 
 
 def rebuild(b: bytes, fn) -> bytes:
@@ -357,7 +367,7 @@ def install_client(client: Path) -> None:
         left = c["count"]
         for i, file in enumerate(files):
             name = f"{SHEET_PREFIX}creature-{c['name']}{'' if i == 0 else '-' + str(i + 1)}.bmp.lzma"
-            (things / name).write_bytes((CREATURES / file).read_bytes())
+            (things / name).write_bytes((Path(c["dir"]) / file).read_bytes())
             n = min(36, left)
             catalog.append({"type": "sprite", "file": name, "spritetype": 3, "firstspriteid": sid + 36 * i,
                             "lastspriteid": sid + 36 * i + n - 1, "area": 0})

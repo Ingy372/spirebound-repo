@@ -26,6 +26,9 @@ What it checks
    A view Tibia makes by turning another about the diagonal (south from east, north from west) is turned back first.
    A line fails when it differs from the approved view by more than 15% or 2 pixels, whichever is larger, unless the
    Tibia base frames for the two directions (`--base`) differ the same way (then it says so and passes).
+5. Loose pixels (fail): any opaque group not joined to the figure (8-connected), however small: a speck in the air
+   left where parts were pasted, moved or dropped (the Chime Hart's walk, 2026-12-22: single dark pixels beside the
+   chest in east walk 1 and west walks 2 to 4 got past the builder and the lead).
 4. Poses (`poses tibia:<id>`): whether a look's four standing frames share one pose (body tilt, head carried up or
    down, legs gathered or stretched), naming the directions that do not. Run it before a mount is started on a base.
 
@@ -129,6 +132,34 @@ def ledges(img, minrun=5, wall=3, thick=3, feet=0.15):
             continue
         kept.append(f)
     return kept
+
+
+def loose(img):
+    """opaque groups not joined (8-connected) to the largest: [{'box': [x0, y0, x1, y1], 'px': n}]"""
+    a = img[..., 3] > 0
+    lab = np.zeros(a.shape, int)
+    groups = []
+    for y0, x0 in zip(*np.nonzero(a)):
+        if lab[y0, x0]:
+            continue
+        st, pts = [(y0, x0)], []
+        lab[y0, x0] = len(groups) + 1
+        while st:
+            y, x = st.pop()
+            pts.append((y, x))
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    yy, xx = y + dy, x + dx
+                    if 0 <= yy < a.shape[0] and 0 <= xx < a.shape[1] and a[yy, xx] and not lab[yy, xx]:
+                        lab[yy, xx] = len(groups) + 1
+                        st.append((yy, xx))
+        groups.append(pts)
+    groups.sort(key=len, reverse=True)
+    out = []
+    for g in groups[1:]:
+        ys, xs = [p[0] for p in g], [p[1] for p in g]
+        out.append({"box": [min(xs), min(ys), max(xs), max(ys)], "px": len(g), "side": "loose", "run": len(g)})
+    return out
 
 
 # ================================================================ 2. tone seams
@@ -399,7 +430,13 @@ def run_seams(spec, against=None, base=None, share=SHARE, out_dir=None, quiet=Fa
     for d, img in frames.items():
         lg = ledges(img)
         ts = tone_seams(img)
-        marks[d] = [dict(f, fail=True) for f in lg] + [dict(f, fail=False) for f in ts]
+        lo = loose(img)
+        marks[d] = [dict(f, fail=True) for f in lg + lo] + [dict(f, fail=False) for f in ts]
+        for f in lo:
+            failed = True
+            x0, y0, x1, y1 = f["box"]
+            lines.append(f"  facing {d}: LOOSE PIXELS off the figure at x {x0}-{x1} y {y0}-{y1} ({f['px']} px, joined to "
+                         f"nothing). FAIL")
         if lg:
             failed = True
             for f in lg:
@@ -517,6 +554,19 @@ def selftest():
     check(not ledges(good), "a fore leg grown out of the breast has no ledge", ledges(good))
     lb = ledges(bad)
     check(any(f["side"] == "underside" for f in lb), "a fore leg set back under a flat chest makes a ledge", lb)
+    check(not loose(good), "a whole figure has no loose pixels", loose(good))
+    speck = good.copy()
+    speck[2, 2] = (6, 7, 8, 255)
+    ls = loose(speck)
+    check(len(ls) == 1 and ls[0]["box"][:2] == [2, 2], "one dark pixel in the air is found as loose", ls)
+    touch = good.copy()
+    ys, xs = np.nonzero(good[..., 3])
+    touch[ys[0] - 1, xs[0] + 1] = (6, 7, 8, 255)
+    check(not loose(touch), "a pixel touching the figure corner to corner is not loose", loose(touch))
+    with tempfile.TemporaryDirectory() as tmp:
+        np.save(Path(tmp) / "speck.npy", speck)
+        failed_s, lines_s = run_seams(str(Path(tmp) / "speck.npy"), out_dir=str(Path(tmp) / "s"), quiet=True)
+        check(failed_s and any("LOOSE PIXELS" in t for t in lines_s), "the report fails on a loose pixel and says so")
     pg, _m, _l = proportions(good, "E")
     pd, _m, _l = proportions(_toy(chest_drop=5), "E")
     cmp_ = compare(pd, pg)
