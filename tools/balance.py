@@ -616,6 +616,32 @@ def fold_table(shares=None, tune=None):
     return out
 
 
+RANKS_LUA = ROOT / "server" / "data-spirebound" / "lib" / "spirebound" / "spell_ranks.lua"
+RANK_BONUS_MAX = 0.10          # a signature spell at rank 3 (design 5.4: for casters at most 8% of their damage)
+WARD_COST_MIN = 0.75           # a mana shield at rank 3 never pays less than this per point of damage
+RANK_CASTS_MIN = 300           # rank 2 is hours of play, never a first evening
+
+
+def rank_problems(text=None):
+    """SP2: the numbers of spells that grow by being cast stay inside their limits (lib/spirebound/spell_ranks.lua)."""
+    import re
+    text = text if text is not None else (RANKS_LUA.read_text(encoding="utf-8") if RANKS_LUA.exists() else "")
+    def nums(name):
+        m = re.search(r"\b%s = \{([^}]*)\}" % name, text)
+        return [float(x) for x in re.findall(r"[\d.]+", m.group(1))] if m else []
+    out = []
+    bonus, cost, casts, ward = nums("BONUS"), nums("WARD_COST"), nums("CASTS"), nums("WARD_CASTS")
+    if len(bonus) != 3 or len(cost) != 3 or len(casts) != 2 or len(ward) != 2:
+        return ["spell ranks: lib/spirebound/spell_ranks.lua no longer gives three ranks (BONUS, WARD_COST, CASTS, WARD_CASTS)"]
+    if bonus[0] != 0 or sorted(bonus) != bonus or bonus[-1] > RANK_BONUS_MAX:
+        out.append(f"spell ranks: the strength per rank is {bonus}, it must start at 0, rise, and stop at {RANK_BONUS_MAX}")
+    if cost[0] != 1 or sorted(cost, reverse=True) != cost or cost[-1] < WARD_COST_MIN:
+        out.append(f"spell ranks: the shield's mana per point is {cost}, it must start at 1, fall, and stop at {WARD_COST_MIN}")
+    if casts[0] < RANK_CASTS_MIN or casts[1] <= casts[0] or ward[1] <= ward[0]:
+        out.append(f"spell ranks: casts for rank 2 and 3 are {casts} (shield {ward}): rank 2 needs at least {RANK_CASTS_MIN} casts and rank 3 more")
+    return out
+
+
 def caster_step_problems(step=None):
     step = step or CASTER_STEP
     out = []
@@ -671,6 +697,8 @@ def fold_problems(shares=None, tune=None, after=None, written=None):
                 problems.append(f"sword-skill fold: the {cls}'s fold falls at level {lv} ({m} after {last})")
             last = m
     problems += caster_step_problems()
+    if written is None:
+        problems += rank_problems()
     text = written if written is not None else (FOLD_LUA.read_text(encoding="utf-8") if FOLD_LUA.exists() else "")
     if text != fold_lua(table):
         problems.append("sword-skill fold: lib/spirebound/fold_data.lua is not what tools/balance.py writes (rerun it, commit both)")
@@ -933,6 +961,12 @@ def main(argv):
         assert fold_table(flat)["Vanguard"] == [(1, 1.0)], "the casters' step is not for the fighters"
         assert any("outside 1 to" in p for p in caster_step_problems({"Arcanist": 1.6, "Mystic": 1.3})), "a casters' step over the limit must fail"
         assert any("only" in p for p in caster_step_problems({"Arcanist": 1.3, "Mystic": 1.3, "Ranger": 1.1})), "a fighter with a casters' step must fail"
+        ranks_ok = "CASTS = { 400, 2500 },\nBONUS = { 0, 0.05, 0.10 },\nWARD_CASTS = { 40, 250 },\nWARD_COST = { 1, 0.9, 0.8 },"
+        assert not rank_problems(ranks_ok), rank_problems(ranks_ok)
+        assert any("strength per rank" in p for p in rank_problems(ranks_ok.replace("0.10", "0.25"))), "a rank 3 worth 25% must fail"
+        assert any("mana per point" in p for p in rank_problems(ranks_ok.replace("0.8 }", "0.5 }"))), "a shield at half cost must fail"
+        assert any("casts for rank" in p for p in rank_problems(ranks_ok.replace("400", "40", 1))), "rank 2 in an evening must fail"
+        assert not rank_problems(), rank_problems()
         assert abs(tv[15] * 0.65 - 1) < 0.002 and max(tv) == 20, "a straight line between the measured levels, held after the last"
         assert any("outside 1 to" in p for p in fold_problems({c: {10: 0.7} for c in FOLD_CLASSES}, written=good)), "a fold over the limit must fail"
         assert any("no measured damage" in p for p in fold_problems({**ok, "Mystic": None}, written=good)), "an unmeasured class must fail"
