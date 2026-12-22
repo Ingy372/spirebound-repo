@@ -586,3 +586,37 @@ how many locked pixels refused)
 
 **The first project:** `art/studio/fell_pony`, round 6's standing frame in six layers, with the head and mane locked.
 `python art/workbench/studio.py selftest` must print ALL PASS.
+
+## The seam and proportion checker (`construct.py seams`, `construct.py poses`; code in `art/workbench/seams.py`)
+
+Built 2026-12-22 after ten rounds of the Chime Hart's west view reached Jay with joins and a chest that did not
+match ("examine the legs and chest and youi will see a clear ledge in the deers chest ... what can we do to improve
+this pipeline"; he agreed to this tool: "Yes, go ahead"). No multi-view sprite goes to the lead or to Jay until it
+prints RESULT: PASS.
+
+`python art/workbench/construct.py seams <spec> [--against <approved>] [--base tibia:<id>] [--share 0.15]`, where a
+spec is a frame (`.npy` or `.png`) or `ours:<name>[:D]` / `tibia:<id>[:D]` (all four standing frames without `:D`).
+It writes `seams.txt` and `seams.png` (6x, red boxes for failures, yellow for spots to look at) under
+`.local/review/tools/seams/<name>/`.
+- **Ledges (fail):** on any of the four sides of the outline, a flat run of 5 or more pixels with open space beyond
+  it, which ends in a wall 3 or more pixels deep: the shelf left where pasted parts meet. Notches (open space less
+  than 3 deep, between antler tines) and a hoof's flat top near the ground are not counted. It finds the Chime Hart
+  west v16's shelf at row 48, columns 22 to 30; v17, the approved east and all four of look 685's frames pass.
+- **Tone seams (look, not a fail):** a straight line of 6 or more pixels where two tones of one colour meet with a
+  clear step. Tibia's own frames have some (fringes, saddle edges), so these are for the eye.
+- **Proportions against the approved view (fail):** a line per measure, in pixels:
+  - collar to chest bottom, back line to chest bottom, chest front to saddle front, collar to saddle front (neck),
+    head top above the back line;
+  - legs showing (as `construct.py legs` counts them);
+  - each marking by colour, in rows, widest width and pixels: the bib (biggest white), the saddle (biggest blue, or a
+    big red one) and the collar (second blue).
+  South and north are turned back about the diagonal first. A line fails beyond 15% or 2 px, whichever is larger,
+  unless the Tibia base frames (`--base`) differ the same way, which it says. West v14 against the approved east:
+  back line to chest bottom 21 against 15, and seven more lines.
+- **Poses before a mount is started:** `construct.py poses tibia:<id>` says whether the four standing frames share
+  one pose: body tilt (rearing), where the head is carried, legs gathered or stretched. It names the directions that
+  differ and whether south and north are east and west turned. Look 685: east rears (+30 against +21 degrees) with
+  the head a little higher; look 435: east stretched in a stride (feet 80% of the length apart) against west gathered
+  (36%). Where they differ, an approved part is never carried to another direction as it is.
+`python art/workbench/seams.py selftest` must print ALL PASS; it
+uses made-up ponies, plus the Chime Hart frames in `.local/review/rebase/` when they are on this PC.

@@ -139,3 +139,12 @@ many NPCs share one borrowed look, so reskinning it would change them all. Each 
   than E/W. N/S bodies lean 12° so they run slightly diagonal, like hand-made sprites.
 - Creatures stand 3 px below the tile centre (`CAM_SHIFT_Y`).
 - Light from the upper left, a bit toward the viewer, with extra light on top surfaces (spine highlight, dark belly).
+
+## Before a multi-view sprite goes anywhere: seams, proportions and poses (2026-12-22)
+
+`python art/workbench/construct.py seams <frame or look> --against <approved view> [--base tibia:<id>]` must print
+RESULT: PASS before any sprite drawn in more than one direction goes to the lead or to Jay. It fails a ledge where
+two parts meet, and any view whose chest, neck, back or markings differ from the approved view by more than 15% or
+2 px (unless Tibia's own base frames differ the same way). Before a mount is started on a Tibia base, run
+`construct.py poses tibia:<id>`: if its four standing frames are different poses, fit each direction to its own base
+frame instead of carrying an approved part across. Details: `art/workbench/README.md`.

@@ -8,6 +8,8 @@ tools to help dial in accuracy in creating these sprites, animations or anything
   python art/workbench/construct.py motion <ours> <reference> [--view E|N|S|W|all] [--kind auto|quadruped|biped]
   python art/workbench/construct.py angle <ours> <reference>
   python art/workbench/construct.py legs <ours> [<reference> ...]    how many legs show, per direction and frame
+  python art/workbench/construct.py seams <spec> [--against <approved>] [--base tibia:<id>]   (art/workbench/seams.py)
+  python art/workbench/construct.py poses tibia:<id>
   python art/workbench/construct.py selftest
 
 A <look> is one of:
@@ -2386,6 +2388,9 @@ def main(argv=None):
     nk.add_argument("--out")
     nk.add_argument("--out-dir")
     nk.set_defaults(fn=cmd_neck)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import seams as _seams                       # the seam and proportion checker and the pose check (seams.py)
+    _seams.add_parsers(sub)
     t = sub.add_parser("selftest")
     t.set_defaults(fn=lambda a: sys.exit(selftest()))
     a = p.parse_args(argv)
