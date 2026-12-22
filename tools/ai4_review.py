@@ -272,8 +272,11 @@ def check_road(L):
 
 ROAD_CASES = [
     dict(name="ROAD a level 25 Vanguard with a mender and a striker, 15 minutes on the Bandit Road", voc=4, level=25, stay=3,
-         logins=[[(3, "say", "/ai4 prep 40000"), (1, "say", "/ai4 tank"), (1, "say", "/ai4 go temple")] + hire(2) + hire(3)
-                 + [(3, "say", "/ai4 state"), (1, "say", "/ai4 go ground bandit_road"), (3, "say", "/ai4 state")] + hour_block("bandit_road", 15)],
+         # the hirer is a bare-handed bot with no potions: it is healed to full every 2 minutes as a player drinking would,
+         # never made unkillable (an unkillable hirer keeps every monster on itself and measures nothing about companions)
+         logins=[[(3, "say", "/ai4 prep 40000"), (1, "say", "/ai4 go temple")] + hire(2) + hire(3)
+                 + [(3, "say", "/ai4 state"), (1, "say", "/ai4 go ground bandit_road"), (3, "say", "/ai4 state")]
+                 + sum(([(1, "say", "/ai4 heal")] + hour_block("bandit_road", 2) for _ in range(7)), [])],
          check=check_road),
 ]
 CASES += ROAD_CASES

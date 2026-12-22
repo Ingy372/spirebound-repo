@@ -238,6 +238,9 @@ function cmd.onSay(player, words, param)
 			crystal = SpireCrystals.refusal({ zone = SpirePvP.zoneAt(pos), cave = SpireCrystals.inCave(pos), fight = player:isPzLocked(),
 				floorOpen = Floors.isOpen(2) }) or "works",
 			x = pos.x, y = pos.y, z = pos.z })
+	elseif c == "heal" then -- (the Bandit Road measure) the hirer drinks back to full, as a player with potions would
+		player:addHealth(player:getMaxHealth())
+		out("ai4heal", player, {})
 	elseif c == "tank" then -- (boss checks) the character survives standing beside any boss for a few seconds
 		player:setMaxHealth(1000000)
 		player:addHealth(1000000)
