@@ -1,4 +1,4 @@
-"""The Ranger's addon 2 (DRAFT, Jay's pick from the sketches, 2026-12-08: "Ranger C"): the Hawk Cowl, drawn by hand.
+"""The Ranger's addon 2 (Jay's pick from the sketches, 2026-12-08: "Ranger C"): the Hawk Cowl, drawn by hand.
 
 The hood stays up and becomes a hawk's head: a pale beak plate with a gilt cere comes to a dark point over the brow
 (a hooked beak over the forehead from the side), a gilt eye under a dark brow ridge sits on each side of the hood,
@@ -79,8 +79,7 @@ if __name__ == "__main__":
         c.outline(keep_inside=D.empty_of("ranger", d) & D.empty_of("ranger_f", d))
         c.save(HERE, d)
     for base in ("ranger", "ranger_f"):      # the Ranger's hood does not move a whole pixel in the walk
-        conf[f"{base}_n2"] = {"hand": "ranger_hawk", "ramps": base, "covers_head": False, "shifts": D.STILL}
-    for k in ("arcanist_n2", "arcanist_m_n2"):
-        conf.pop(k, None)
+        conf[f"{base}_a2"] = {"hand": "ranger_hawk", "ramps": base, "covers_head": False, "shifts": D.STILL}
+        conf.pop(f"{base}_n2", None)         # approved by Jay 2026-12-22: addon 2 in the game, no longer a draft
     conf_p.write_bytes(json.dumps(conf, indent=1).encode())
     print("drawn")

@@ -674,7 +674,25 @@
   },
   "hair_shows_below": 35
  },
- "ranger_n2": {
+ "ranger_a1": {
+  "keep_head": true
+ },
+ "ranger_f_a1": {
+  "keep_head": true
+ },
+ "arcanist_a1": {
+  "keep_head": true
+ },
+ "arcanist_m_a1": {
+  "keep_head": true
+ },
+ "mystic_a1": {
+  "keep_head": true
+ },
+ "mystic_m_a1": {
+  "keep_head": true
+ },
+ "ranger_a2": {
   "hand": "ranger_hawk",
   "ramps": "ranger",
   "covers_head": false,
@@ -833,7 +851,7 @@
    ]
   }
  },
- "ranger_f_n2": {
+ "ranger_f_a2": {
   "hand": "ranger_hawk",
   "ramps": "ranger_f",
   "covers_head": false,
@@ -991,30 +1009,6 @@
     ]
    ]
   }
- },
- "ranger_a1": {
-  "keep_head": true
- },
- "ranger_f_a1": {
-  "keep_head": true
- },
- "arcanist_a1": {
-  "keep_head": true
- },
- "arcanist_m_a1": {
-  "keep_head": true
- },
- "mystic_a1": {
-  "keep_head": true
- },
- "mystic_m_a1": {
-  "keep_head": true
- },
- "ranger_a2": {
-  "frozen": true
- },
- "ranger_f_a2": {
-  "frozen": true
  },
  "arcanist_a2": {
   "frozen": true

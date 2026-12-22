@@ -342,8 +342,13 @@ What Jay approved:
 - B4. **The Mystic keeps her Owl Companion as addon 2.** This is the one exception to "no pets": Jay asked for it by
   name. Her other first-round piece (the antler crown) is gone. The owl's stored overlay is kept as it was approved in
   November (`"frozen"` in `addons.json`): its render is older than today's walk, so it is never rebuilt from it.
-- B5. **Still open:** addon 2 for the Ranger and the Arcanist. Until Jay approves new ones the Huntsman's Horn and the
-  Floating Grimoire stay in the game.
+- B5. **The Hawk Cowl (Ranger, addon 2)**, Jay, 2026-12-22: "chimney and hawk cowl are approved". The hood stays up
+  and becomes a hawk's head: a pale beak plate with a gilt cere to a dark point over the brow, a gilt eye under a dark
+  brow ridge each side, raised crest feathers on the hood and a collar of brown feathers with pale tips. Drawn by hand
+  (`art/addons/ranger_hawk/`); nothing stands above the hood (rule A14). It took the Huntsman's Horn's place in the
+  game the same day, walking and riding, both looks.
+- B6. **Still open:** addon 2 for the Arcanist (the Magister's Sash is being drawn). Until Jay approves it the
+  Floating Grimoire stays in the game.
 
 ## chime_hart_east (2026-12-20, the Chime Hart, a mount built on a Tibia base)
 

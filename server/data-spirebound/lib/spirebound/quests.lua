@@ -159,7 +159,7 @@ end
 -- it'll give us more content for quests"). Two quests per class, only for that class (vocation = base vocation id:
 -- 1 Arcanist, 2 Mystic, 3 Ranger, 4 Vanguard), each from a townsperson who fits the class. Addon 1 hunts a ground's
 -- elite (the rare lone leader), addon 2 needs addon 1 and a harder ground. The reward unlocks the addon on both the
--- man's and the woman's body of the class outfit (ClassOutfits.giveAddon). Art approved by Jay 2026-11-25/26; the Vanguard's pair replaced 2026-12-08 (Jay: "Love it."), and addon 1 of the other three the same day (Jay: "i like the gold trim and cloak on the ranger but nothing else, i like the cloak on the arcanist but nothing else, and the cloak on the mystic and the owl").
+-- man's and the woman's body of the class outfit (ClassOutfits.giveAddon). Art approved by Jay 2026-11-25/26; the Vanguard's pair replaced 2026-12-08 (Jay: "Love it."), and addon 1 of the other three the same day; the Ranger's addon 2 is the Hawk Cowl from 2026-12-22 (Jay: "chimney and hawk cowl are approved") (Jay: "i like the gold trim and cloak on the ranger but nothing else, i like the cloak on the arcanist but nothing else, and the cloak on the mystic and the owl").
 -- Levels and targets are Claude's call (Jay can veto).
 for _, q in ipairs({
 	{ id = "o_van1", vocation = 4, addon = 1, addonName = "the Commander's Cape", giver = "Captain Dorrow", storage = 51201, killStorage = 51211,
@@ -177,14 +177,14 @@ for _, q in ipairs({
 		offer = "A ranger's cloak is earned on a hunt worth telling. Here's one: Blackthorn, the oldest snapping thorn in Thornsnap Hollow. Cut it down and the Greenwarden's cloak is yours, pine wool with gilt leaves at the hem. Will you?",
 		step = "Cut down Blackthorn, the oldest thornsnap in Thornsnap Hollow (north-west of Hearthgate): %d of %d.",
 		thanks = "Blackthorn's done? Then here's your Greenwarden's Cloak. The Hall will know you by it, Ranger." },
-	{ id = "o_ran2", vocation = 3, addon = 2, addonName = "the Huntsman's Horn", giver = "Hunter Brannoch", storage = 51204, killStorage = 51214,
+	{ id = "o_ran2", vocation = 3, addon = 2, addonName = "the Hawk Cowl", giver = "Hunter Brannoch", storage = 51204, killStorage = 51214,
 		-- AD5 (adventure design 4.5, Q71): a hunt for a named target, not a kill count. She comes out after 15 of her
 		-- crossbowmen fall on Smugglers' Ridge (scripts/spirebound/addon_hunts.lua).
 		target = "Deadeye Sorrel", count = 1, minLevel = 20, requires = "o_ran1", exp = 12000,
 		hunt = { kind = "Bandit Crossbowman", plural = "Bandit Crossbowmen", count = 15, ground = "smugglers_ridge" },
-		offer = "A crossbow ace leads the bandits on Smugglers' Ridge. They call her Deadeye Sorrel, and she only shows herself once her crew starts falling. Drop fifteen of her crossbowmen, then outshoot her, and the huntsman's horn of the Hall is yours. Will you?",
+		offer = "A crossbow ace leads the bandits on Smugglers' Ridge. They call her Deadeye Sorrel, and she only shows herself once her crew starts falling. Drop fifteen of her crossbowmen, then outshoot her, and the hawk cowl of the Hall is yours: the hood of the Hall's best eye. Will you?",
 		step = "Drop 15 Bandit Crossbowmen on Smugglers' Ridge (far north-east of Hearthgate) until Deadeye Sorrel comes out, then outshoot her: %d of %d.",
-		thanks = "Deadeye Sorrel, outshot! The ridge will talk about it for a season. Take the Huntsman's Horn, and blow it proud." },
+		thanks = "Deadeye Sorrel, outshot! The ridge will talk about it for a season. Take the Hawk Cowl, and wear it proud." },
 	{ id = "o_arc1", vocation = 1, addon = 1, addonName = "the Magister's Mantle", giver = "Vesper", storage = 51205, killStorage = 51215,
 		target = "Prism Shardling", count = 1, minLevel = 17, exp = 7000,
 		offer = "The builders' stones answer to light. In the Shard Fields lives a prism shardling, grown huge on the tower's light. Shatter it and bring me its heart: I'll set it in a magister's mantle for you. Will you?",
