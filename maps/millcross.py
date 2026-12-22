@@ -12,6 +12,9 @@ import scenery as S
 import spire_foot as SF
 import outskirts as OS
 
+WHEEL = (5423, 5424)                       # Tibia's water wheel, west and east halves
+WATER = set(range(4597, 4626))
+
 
 def _free(m, x, y, w, h, z, margin=1):
     for yy in range(y - margin, y + h + margin):
@@ -93,6 +96,12 @@ def build(m, z=7):
                             i in SF._wall_pieces() for i, _a in m.items.get((xx, yy, z), [])):
                         m.ground[(xx, yy, z)] = m.pick("water")
                         m.items.pop((xx, yy, z), None)
+            # MW7 (2026-12-21): the wheel in the race against the mill's east wall (Tibia's own water wheel, two pieces;
+            # an ordinary thing keeps its Tibia look, Q85), so the mill on the water finally turns something
+            wy = y0 + h // 2 + 1
+            if all(m.ground.get((xx, wy, z)) in WATER and not m.items.get((xx, wy, z)) for xx in (x0 + w, x0 + w + 1)):
+                m.put(x0 + w, wy, z, WHEEL[0]); m.put(x0 + w + 1, wy, z, WHEEL[1])
+                done.append("wheel")
             m.sign(x0 + w, y0 + h + 1, z, "The mill of Millcross. The race turns the stones; the miller takes a tenth.") \
                 if not m.items.get((x0 + w, y0 + h + 1, z)) and (x0 + w, y0 + h + 1, z) in m.ground else None
             done.append("millpond")

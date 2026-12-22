@@ -195,6 +195,13 @@ def _yard(m, kind, A, door, z, rng):
             put(hx + 4, yy, FENCE_V)
         put(hx + 1, hy + 1, SF.NEST[0]); put(hx + 2, hy + 1, SF.NEST[1])
         put(hx + 1, hy + 3, rng.choice(SF.STRAW)); put(hx + 3, hy + 2, FEATHER); put(hx + 2, hy + 3, TROUGH)
+        # MW7 (2026-12-21): a hen run is scratched bare: dirt under it, more straw, a third nest
+        for xx in range(hx, hx + 4):
+            for yy in range(hy + 1, hy + 4):
+                p = (xx, yy, z)
+                if p in m.ground and p not in m.house and p not in m.road_tiles:
+                    m.ground[p] = 103
+        put(hx + 3, hy + 1, SF.NEST[0]); put(hx + 1, hy + 2, rng.choice(SF.STRAW)); put(hx + 3, hy + 3, rng.choice(SF.STRAW))
     elif kind == "cart":                                       # a farm cart by the house, sacks beside it, a shovel
         put(x + 2, y + h + 1, CART)
         put(x + 5, y + h + 1, SF.CRATES[0]); put(x + 6, y + h + 1, SF.CRATES[0])
@@ -211,6 +218,16 @@ def _yard(m, kind, A, door, z, rng):
         for yy in range(py + 1, py + 6):
             put(px + 5, yy, FENCE_V)
         put(px + 2, py + 3, TROUGH); put(px + 3, py + 1, rng.choice(SF.STRAW)); put(px + 1, py + 5, rng.choice(SF.STRAW))
+        # MW7 (2026-12-21): the paddock looked empty: its ground trodden to mud round the trough and the gate side,
+        # hay along the back fence, a bucket and a saddle-rack of sorts (a barrel) in the corner
+        for xx in range(px, px + 5):
+            for yy in range(py + 1, py + 6):
+                p = (xx, yy, z)
+                if p in m.ground and p not in m.house and p not in m.road_tiles and (abs(xx - px - 2) + abs(yy - py - 3) <= 2 or xx == px):
+                    m.ground[p] = 103
+        for yy in range(py + 1, py + 6, 2):
+            put(px + 4, yy, rng.choice(SF.STRAW))
+        put(px + 1, py + 2, BUCKET); put(px + 4, py + 2, SF.BARREL)
 
 
 def build(m, mx, my, z, hid, claim, rng=None):
