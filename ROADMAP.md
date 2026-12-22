@@ -64,6 +64,213 @@ When the client or the night server is free (not idle work today: sp2-build hold
 
 ---
 
+## The road to 100% (Jay, 2026-12-22: "determine what is missing to get the game to 100%. plan it out, add it to the roadmap so we can get it hammered out.")
+
+Written 2026-12-22 by the records session (road-100) from `ROADMAP.md`, `ROADMAP_DONE.md`, `QUESTIONS.md`, `DESIGN.md`, `ART_REQUESTS.md`, `art/APPROVED.txt`, `docs/CHALLENGE_READINESS.md` and the code (monster and NPC files, `maps/floors.py`, `tools/balance.py`, `tools/gen_monsters.py`, `tools/gen_floor_content.py`), never from memory. The four milestones and their order are the lead's. **Everything marked "(my call)" is this session's judgement, and the lead or Jay can change it.** Only the new tasks below (PL1 to PL18, FX1 to FX8, LG1 to LG3) are new. Every other name points at a task that already exists, and those tasks stay where they are.
+
+**Who can do it:** **Opus now** = an Opus session on its own test copy, today. **Fable art** = a Fable art session (key frames Jay judges), with Opus for the mechanical work. **client** = the game client on Jay's PC (board claim `client`). **night** = the night server. **host** = waits for the rented host (10.1). **Jay** = only Jay.
+
+**Two corrections to the outline:**
+- **The public launch includes Floor 3.** Q54 ("Launch with 3 finished floors instead of 10?") was answered on 2026-12-08 with Jay taking every recommendation. That recommendation is to launch with Floors 1 to 3 finished, then add a floor every week or two. So Milestone 2 needs Floor 3 (FX1) as well, and building Floor 3 still waits for Jay's go (below).
+- **Milestone 2 is about 50% done, not 70% (my call, counted in the table at the end).** The game's systems for Floors 1 and 2 are mostly built. The art and the launch work are not: about 75 of some 380 visible pieces are ours and approved, and no host, payment, e-mail or public installer exists yet.
+
+### Milestone 1: the friends beta (about 85% of the building work done)
+Nothing new is needed. Every gap found today is already a task.
+- **Done today:** BT3, BT4, BT5, BT6.
+- **Open:** BT1 (the beta build check, then the lead's restart), BT2 (the package rebuild needs the client; the text is drafted), BT7 (drafted, checked once BT1 is done), 9.1 (a real login from another machine: **Jay**), R0 / 1.21 (Jay plays the first hour on the beta build: **Jay**), 9.3 (the weekend, then its fixes and the wipe: **Jay**).
+- **Should be done first:** the client look at SP2 and its casting proofs, NR16's three-hour band runs (night), the client-look pass in Beta readiness (b).
+
+### Milestone 2: Floors 1 to 3 ready for the public (about 50%)
+
+**(a) Proof and balance.** Already tasks: SP2 (the sleeper spells re-placed from a measured grid; the table is unproven, three of four measured pairs fail), NR16 (level 28's pace, pending the three-hour runs), NF2, 9.3's fixes, FW4, RW2, HL19, N1.
+- [ ] **PL1 Every class to level 55 on Floors 1 and 2, inside the economy plan** (new, 2026-12-22): four fresh testers, one per class, play from the Arrival Yard to level 55 on Floor 2 with no shortcut. Done when: the night report gives each class's hours per ten levels beside `tools/balance.py` and its gold and supplies beside `data/economy_floor1.csv` and `data/economy_floor2.csv`, every class is inside the plan's limits (or the plan or the game is changed and rerun), and the report is in `docs/playtests/night/`. *night; after SP2 and NR16.*
+- [ ] **PL2 Every boss of Floors 1 and 2 killed by a party of its level** (new, 2026-12-22): the Gate Hound, the Axe-Lord, Bramblejaw, the Oathkeeper, the Underkeeper, the Drain Matron, the Sluice Warden, Old Tusk, Hollowfang, the Briar Mother, the Vault Warden, the Drowned Warden, the Horn Brute and the Crowned Aurochs. Each is fought by a tester party (or a Pilot raid where `night.py party` cannot yet go) at the level its hall is posted for. Done when: a table gives each boss's kill time, deaths and level beside its plan figure, and every boss is killed at its posted level, or its numbers are corrected through its generator and refought. *night and client; NR4's party first.*
+
+**(b) The art, counted exactly (2026-12-22).** "Ours" means listed in `art/APPROVED.txt`. "Cousin" means wearing another of our monsters' looks. This counts what a player can see today. Shop looks are counted too, but the shop is off.
+
+| Art | Pieces | Approved and in the game | Built, waiting for the lead or Jay | Sketched | Not started | Task |
+|---|---|---|---|---|---|---|
+| Spell art for the new ladder (SP2's batch) | 37 | 0 | 0 | 0 | 37 | PL7 |
+| Stock Tibia spell icons and effects (90 spells) | 90 icons, 73 effects | 17 spells use our 18 effects (no record of Jay approving them) | | | 90 icons, 73 effects | SP1, then PL7 |
+| Class looks (4 classes, both sexes) | 8 | 8 base looks | 1 (the Arcanist's arm swing) | | the hand finish on 8, the Mystic's swing, 8 variants | OA1, OA2, OA3, WB2 |
+| Addons (2 per class, both sexes) | 16 | 14 | | 2 (the Arcanist's sash, sent back: "needs more detail") | | OA3 |
+| Mounts | 7 | 1 (the Dun Fell Pony, though Jay later called that pipeline "rough") | 3 (the Hart, the steer, the Grazer: east frames approved, the rest local only, Q165) | 2 (Grulla, Red Dun) | 1 (the Crowned Calf) | HL9, HL10 |
+| Riders | 8 | 0 | 4 (Vanguard and Ranger, passed by the lead) | | 4 robed | HL17, HL18 |
+| Hired companions | 3 | 0 (Jay approved the design only) | | | 3 | AI6 |
+| Bosses, Floors 1 and 2 | 14 | 11 | 1 (the Crowned Aurochs) | | 2 (Vault Warden, Drowned Warden) | HL9, PL4 |
+| Azhrakkar (Floor 10) | 3 | the old blue look | | | 3 (the red and black redesign, swing, sweep) | QA25 |
+| Money monsters | 4 looks, 15 banner renders | 4 looks | | | 15 renders | N6 |
+| Creatures, Floor 1 (79 files) | 79 | 53 | | | 13 in Tibia looks, 13 cousins | PL4 |
+| Creatures, Floor 2 (23 files) | 23 | 8 | (the Aurochs, above) | | 8 in Tibia looks, 7 cousins | HL9 |
+| Once-a-season monsters | 6 | 0 | | | 6 | AI2i2 |
+| Ascended weapon icons | 12 | 0 | | | 12 | WA9 |
+| House set and chimney | 12 | 12 (5 named in APPROVED.txt; the rest by reading "the houses look great") | | | | HB12, HB14 (client look) |
+| Other custom item icons | 125 | 9 (the Armoury) | 7 (Batch 14) | | 109 | PL6 |
+| NPCs, Floors 1 and 2 (79 files) | 79 | 20 | | | 59 in Tibia looks | OA3, PL5 |
+| Interface pieces requested | 9 | | | | 9 | PL8 |
+| Shop looks | 35 or more | 0 | | | 35 or more | SH4, SH5 (shop off until launch) |
+| **Total (without the shop and the stock spell visuals)** | **about 380** | **about 75** | **about 16** | **4** | **about 286** | |
+
+The counts are uncertain in a few places: whether the Fell Pony counts as approved, one NPC per file, and the client's own Tibia frames and windows. The client's interface was last counted in `ART_COUNT.md` (2026-11-25, about 250 pieces), and no task covers it besides PL8.
+- [ ] **PL3 The art ledger stays counted** (new, 2026-12-22): a tool (tools/art_ledger.py) that writes the table above from `art/APPROVED.txt`, every monster, NPC and item file's look, `ART_REQUESTS.md` and the approvals items, so the size of the art job is never counted by hand again. Done when: `python tools/art_ledger.py` writes docs/ART_LEDGER.md, its totals match this table or say why not, and the weekly report quotes it. *Opus now.*
+- [ ] **PL4 Floor 1's creatures in their own looks** (new, 2026-12-22): the 8 Floor 1 monsters still in Tibia looks (Deep Sentinel, Iron Shade, Keep Warden, Vault Warden, Drowned Warden, Ironpurse, Patrolman Teodric, Ember Sprite; the other five Tibia looks in that folder are the three companions, AI6, and the Twin Fang Warden and Mirror Image, which belong to Floor 8, FX6) and the 13 cousins (Pen Rat, Vault Rat, Frenzied Boar, Undermother and the rest, listed by PL3). The six never requested are requested first in `ART_REQUESTS.md`. Done when: each is approved by Jay through the sketch-first rule and installed, or Jay accepts it as a cousin. *Fable art for key frames, Opus for the rest.*
+- [ ] **PL5 The NPCs of Floors 1 and 2 in our own looks** (new, 2026-12-22): the 59 NPCs still in Tibia looks (19 in Highrest, the 5 in the waiting quarter, Maren, Ketta, the shop staff and the rest; OA3 covers rebuilding the townsfolk who already have ours). Done when: each has a look of ours, built on the approved class bodies where it can be, approved and installed. *Opus builds, the lead looks; after OA3's finish is settled.*
+- [ ] **PL6 The custom item icons still owed** (new, 2026-12-22): the 109 custom items with no icon of ours (ART_REQUESTS batches for treasure, First Climb, Floor 1 depth dishes, waycrystals, rewards, Floor 2 materials and keepsakes; ordinary items keep Tibia's by Q85) and the 7 Batch 14 redesigns waiting for a look. Done when: each is drawn by `art/ITEM_RULES.md`, the lead has judged its fit beside Tibia's, and it is installed. *Opus now, the lead looks.*
+- [ ] **PL7 Spell art for the spell ladder** (new, 2026-12-22): SP2's batch of 37 pieces (7 new-spell icons, 4 effects, 24 rank looks, 1 locked frame, the Dawn arrow), then the icons and effects that SP1's review decides to replace among the 90 stock icons and 73 stock effects. Done when: each class's spells show our icon on the action bar and our effect where SP1 asked for one, seen in a real client. *Opus now for icons; effects after SP1.*
+- [ ] **PL8 Interface art** (new, 2026-12-22): the 9 pieces requested (cursors 4, the floor badge, 2 skill frames, 2 difficulty icons; the skill frames may be dropped now that sword skills are shelved), then a count of the Tibia interface a public player sees, with what we replace and what stays. Done when: the requested pieces are installed or dropped with a line, and the count is in PL3's ledger. *Opus now.*
+
+**(c) The shop and money.** Already tasks: SH2 (the client autopilot round), SH4, SH5, SH6, SH7, 7.3 (Jay picks prices and payment), 7.4, 7.5 (Jay says yes to the policies). The shop stays off until launch, and the recommendation is no shop in the first season (QUESTIONS.md, Q15 area).
+- [ ] **PL9 Payment in test mode** (new, 2026-12-22; after 7.3): the payment provider Jay picks, used in its test mode only. A coin pack is bought on the website with the provider's published test card, the coins arrive in the game, a refund takes them back, and a failed payment changes nothing. Done when: all four pass through the real website and game on a test copy, with no live key anywhere. *Opus after Jay's pick.*
+
+**(d) Accounts and the website.** Sign-up, "make another character", two-step login and password change already exist (`tools/login_server.py`; 10.5 waits for Jay to switch it on). 7.1b (the public address) is ready and off.
+- [ ] **PL10 E-mail for accounts: verify, and reset a lost password** (new, 2026-12-22): an e-mail address at sign-up, a verification mail, and "forgot my password" sending a one-time link that expires. It is sent through a pretend mail sender until Jay picks a free mail service. Done when: on a test copy a new account is verified and a lost password reset through the real pages, with the pretend sender's mail shown, and no mail password is in git. *Opus now; Jay for the mail service account.*
+- [ ] **PL11 Rules, terms and privacy pages** (new, 2026-12-22): plain-English terms of service and a privacy line (what is stored, for how long, how to have it deleted) drafted beside the existing rules, served by the website, linked and agreed at sign-up. Done when: the pages are served on a test copy, sign-up refuses without the tick, and Jay has said yes to the text (part of 7.5). *Opus now for the drafts; Jay approves.*
+
+**(e) Hosting and operations.** Already tasks: 10.1 (Jay picks a host), 10.2 (done for Jay's PC), 10.3 (the launch checklist), AI5, AI2, AI2j2 and AI2k2 (Jay's key and Discord webhook), CR1's C5, C9, C10 and C11, M2 (the Exile Ledger). Reports go through `tools/beta_reports.py` (BT4).
+- [ ] **PL12 A rented host set up from the repository** (new, 2026-12-22): scripts that take a fresh Linux machine to a running Spirebound: packages, build, database, the login service and website, firewall ports, a service that restarts the server after a crash, updates with a way back to the last good build, and the night watch. They are tried on a fresh WSL distribution first. Done when: the scripts bring up a fresh WSL machine that a client logs into, an update and a rollback both work there, and then the same scripts run on the host Jay rents. *Opus now for the scripts; host for the second half.*
+- [ ] **PL13 Backups on a schedule, and a copy off the machine** (new, 2026-12-22; C10): today a backup is taken only when the server starts or restarts. Add an hourly backup while the server runs and a nightly one kept longer, a copy that leaves the machine (a second disk on Jay's PC; the host's own storage later), and a restore drill from a scheduled backup. Done when: Windows' scheduler takes them on this PC without a restart, the off-machine copy is there, and `tools/restore_drill.py` passes on one of them. *Opus now.*
+- [ ] **PL14 Moderation for strangers** (new, 2026-12-22): a ban and unban with reason and length following the ladder in `docs/RULES.md`, report states (open, answered, closed) in `/reports` and in `tools/beta_reports.py`, a GM's answer reaching the player, and a list of who holds GM rights. Done when: an in-game test bans, unbans and closes a report through the real commands on a test copy, and the ban shows in the GM log. *Opus now (claim `moderation.lua`).*
+
+**(f) Clients.** Already tasks: 1.5 (Jay's first double-click), BT2 (the friend package), 6.5b (Android, no work yet).
+- [ ] **PL15 The public client installs and updates itself** (new, 2026-12-22; after BT2): the installer offered from the website's download page, and a version check at each start that fetches the changed client files, so a player never reinstalls. Done when: a client installed from an older package updates itself to the newer one at start and logs in, on this PC against a test copy. *Opus after BT2 (same file, `tools/make_friend_client.py`).*
+
+**(g) Languages.** 6.3 / 6.3b covers it: Floors 1 and 2 are done in Portuguese and Spanish, and one quest offer still has to be heard in a real client. Floors 3 to 10 go with each floor (FX template, part 13). Polish (DESIGN 13) has no task: see LG1.
+
+**(h) Load.**
+- [ ] **PL16 100 and 300 simulated players on the host size Jay picks** (new, 2026-12-22): the load test from `docs/LOAD_TEST.md` (150 bots on Jay's PC on 2026-11-26) and `docs/N2_capacity.md` (felt from about 180), run on the rented host's size at 100 and at 300. Done when: tick time, CPU, memory and the lag a client feels are written for both beside the earlier runs, and the host size is confirmed or changed before CR1's 500 (C1). *host.*
+
+**(i) The challenge and seasons.** Already tasks: CR1 (only C3 of C17 is met), CR2, CR3 (Jay), CR4, CR7, 8.4 (secrets that move each season). The wipe exists (8.1, `windows\Season-Reset.bat`, rehearsed in BT5).
+- [ ] **PL17 The first public season's calendar** (new, 2026-12-22): the start date, the length (DESIGN 4 says about five months), the floor openings following Q54 (Floors 1 to 3 at launch, then one every week or two), when the Stair Camp bars and the calendar gate fall, the last two weeks' "Last Stand" events (DESIGN 4), and the wipe date. Done when: written in `DESIGN.md` marked as Claude's call, every date the game reads is in one settings file, and Jay has seen it in a weekly report. *Opus now (design); Jay can veto.*
+
+**(j) Stale or shelved tasks.**
+- [ ] **PL18 The stale-task sweep (records only)** (new, 2026-12-22): NR1 rewritten for spells only (it still asks for sword skills); NR2, NR6 and NR8 checked against the night reports since 2026-12-07 and ticked where met (NR8 has only `party` left); FW4 ticked if the 2026-12-22 kill (commit c6092856) meets its Done-when; HL17 ticked if only HL18 is left; QA22 dropped with a line (my call: sword skills were shelved on 2026-12-11 and it waits with them in `legacy/sword_skills/`). G10b stays as rewritten today. Done when: each is ticked, rewritten or dropped with a line in `ROADMAP_DONE.md` or the task, and `check_records.py` shows no errors. *Opus now.*
+
+### Milestone 3: Floors 3 to 10, the whole tower (about 11% of their own work done)
+**Building waits for Jay's go.** Jay's standing word is that Floors 3 and up wait for him. Floor 3 is the first thing to ask him about after the friends weekend, because Q54 puts it in the launch. Planning (the design and plan files) is allowed now.
+
+**The template: what one finished floor needs** (from what Floors 1 and 2 needed):
+1. **The floor's design and its twist**, in `DESIGN.md`, by the spawn recipe of DESIGN 9.4 (`TWISTS` in `tools/gen_monsters.py`; `balance.py --check` enforces the recipe).
+2. **The plan file**, `maps/floor<n>_plan.py`: grounds, levels, habits, walls, gates (S6).
+3. **The land and its town**, built with the map rules: every checker clean (`finished_check.py`, `wall_check.py`), lit, and rendered for Jay's look.
+4. **About eight grounds and four caves**, none sharing a plan, by the ground types (training, class, mixed, group, large group).
+5. **The monsters** with stats and loot from the generator, then **their own art**: about ten camp monsters, an elite, a labyrinth monster, an apex, a field boss.
+6. **The bosses and the floor boss with its hall and labyrinth**, fights of their own (Floor 2's `bosses_floor2.lua`, not the placeholder pattern library).
+7. **Quests and the story chapter** (today each floor has three generated kill quests).
+8. **Twelve secrets as real places** (SR1, from the riddles AD8 wrote).
+9. **The floor's new feature** (FU1).
+10. **Economy tables** (J5b: materials, recipes, burn rate) and house prices (R10c).
+11. **Houses and the town's people:** houses on the real map, about three times today's six (QA24's rule), and the NPCs in our looks.
+12. **Mounts or other rewards** for the floor (as HL10 did for Floor 2).
+13. **Tester coverage and a played proof** (the testers rule in CLAUDE.md), and **the translations** (6.3).
+14. **The wiki** (`data/wiki_secrets.json` `released_floors`) and the floor's place on the website.
+
+**What exists for every floor today** (`maps/floors.py`, `DESIGN.md` 62-75): name, town, level band, roster (five camp monsters, an elite, a labyrinth monster, an apex, a field boss, a floor boss, seven fish); hour and gold targets (`tools/balance.py`, `data/balance_floors.csv`); ten generated monsters (`monster/floors/f<n>_*.lua`); twelve riddles (bare trigger tiles); seven placeholder townsfolk; three kill quests, a perk pair and fishing tables (`floor_content.lua`); a placeholder boss fight; six houses; a placeholder map in `spirebound.otbm`. **What none has:** economy tables, wiki pages, translations, art of its own, real secrets, a feature.
+
+- [ ] **FX1 Floor 3: Rootwell Fogwood** (fog jungle, levels 60-90, the town of Rootwell; new, 2026-12-22): **has** the plan file (`maps/floor3_plan.py`, eight grounds), the twist (plants regrow: the Moss Crawler and the Rootbound Husk heal 3% every 4 seconds), its map built from the plan's grounds, the Mossback Warden and the Sleeping Trunk as placeholders. **Feature idea (FU1):** pets. Done when: all fourteen template parts are done and a tester party has played it from the Floor 2 boss to its floor boss. *Waits for Jay's go; part of the launch by Q54.*
+- [ ] **FX2 Floor 4: Lakehold** (lake castle, 90-120; new, 2026-12-22): **has** the plan file (`maps/floor4_plan.py`), the twist (Reed Witches mend the monsters around them), its map from the plan's grounds, the Lake Knight and the Knight of the Closed Helm. **Feature idea:** boats and guild halls (the manor's private hunting ground starts here, DESIGN 7.6). Done when: as FX1. *Waits for Jay's go.*
+- [ ] **FX3 Floor 5: Ringhold** (arena city, 120-160; new, 2026-12-22): **has** the roster, the Arena Warden and the Empty Colossus, a Lost Art (4.6b). **No** plan file or twist (S6 left). **Feature idea:** the ranked arena and the weekly siege. Done when: as FX1. *Waits for Jay's go.*
+- [ ] **FX4 Floor 6: Emberreach** (volcanic forges, 160-200, the town of Cinderhold; new, 2026-12-22): **has** the roster, the Bellows Giant and the Cinder Matriarch. **No** plan file or twist. **Feature idea:** the forge (J10 was dropped: the engine's Forge stays off, so this needs a new design). Done when: as FX1. *Waits for Jay's go.*
+- [ ] **FX5 Floor 7: Glasswater Marsh** (crystal swamp, 200-250, the town of Reedhaven; new, 2026-12-22): **has** the roster, the Mire Colossus and the Many-Mouthed. **No** plan file, twist or feature idea (the manor's host hall starts here, DESIGN 7.6). Done when: as FX1. *Waits for Jay's go.*
+- [ ] **FX6 Floor 8: Frostspire** (snow and ice, 250-300, the town of Rimewatch; new, 2026-12-22): **has** the roster, the Avalanche Brute and the Rimebound Jarl, a Lost Art (4.6b), the Twin Fang trial (5.3, placeholder) and the Twin Fang Warden in a Tibia look. **No** plan file, twist or feature idea. Done when: as FX1. *Waits for Jay's go.*
+- [ ] **FX7 Floor 9: The Hollow Bazaar** (merchant ruins, 300-350, the town of Last Market; new, 2026-12-22): **has** the roster, the Auctioneer and the Ledger King. **No** plan file or twist. **Feature idea:** a black market. Done when: as FX1. *Waits for Jay's go.*
+- [ ] **FX8 Floor 10: The Cobalt Labyrinth** (blue maze, 350-400, the town of Bluegate; new, 2026-12-22): **has** the roster, the Sapphire Gatekeeper, and Azhrakkar as a placeholder fight (5.5; the scripted three-phase test is still open, the redesigned look is QA25). The only boss fight designed by hand (DESIGN 9.3). **No** plan file or twist; the owner's statue in every town (DESIGN 7.6). Done when: as FX1, and Azhrakkar's three phases are killed by a real party. *Waits for Jay's go.*
+
+**The estimate (my call).** Floor 2 took 152 commits over 14 days with work (about 9 days of real work between 2026-11-26 and 2026-12-22). That is about 20 to 25 session-days, counted from the 14 named Floor 2 sessions and their commit days, not from session logs. That figure covers the land, town, grounds, bosses, mounts, testers and translations, and it does **not** include Floor 2's own art, which is still mostly owed (8 of 23 creatures are ours).
+- **Building:** Floors 3 and 4 have their plan files, so about 20 session-days each. Floors 5 to 10 also need their design, twist and plan first, so about 23 each. That is about **180 session-days**.
+- **Art:** about ten creatures, four bosses, seven NPCs and about fifteen items per floor, sketch first. About **15 art session-days a floor**, so about **120**. This is the least certain number.
+- **In all:** about **300 session-days**.
+- **What runs in parallel:** the map build is one claim on this PC (`map-build`), so maps go one floor at a time, about 6 to 9 days each. That makes about 60 days for all eight maps, and it is the floor of the calendar. Designs, plan files, monster stats, economy tables, quests and translations for the next floor can run beside the current floor's map. Art runs on its own track, one or two Fable sessions plus Opus, and is the real bottleneck. With 5 to 7 sessions: about three months of calendar for Floors 3 to 10, if Jay's looks keep pace.
+
+### Milestone 4: the long game (about 15%)
+Already tasks:
+- **HW1** hero weapons (parked by Jay).
+- **8.4** secrets that move each season.
+- **AI2i2** once-a-season monsters.
+- **FU1** a feature per floor.
+- **The rest of the season system is built:** the season reset (8.1), the remix (8.2), the Chronicle (M3), the Season Path (6.5c), paid houses kept across seasons (HB4).
+
+**What DESIGN.md promises that no task covers** (found 2026-12-22 by keyword; a promise worded differently in a task can be missed):
+
+| DESIGN | Promised | Records |
+|---|---|---|
+| 3.2 (line 87) | first-kill titles ("Gatebreaker"), a weapon glow, the "Last Blow" title and a bound Last Blow Shard | partly: 1.19 and R9 keep the credit list and the last hit |
+| 4 (148) | 25 floors by season end (Floors 11-25 added during Season 1) | none: LG2 |
+| 4 (153) | "Last Stand" events in a season's last two weeks | none: PL17, LG3 |
+| 5.4 (250, 262) | a Death Game outfit at level 100, addons at 200 and 300 | none |
+| 6.3 (318) | Blood Marks for kills in Contested zones, spent on supplies and cosmetics | none |
+| 6.5 (348), 7.1 (397) | mentor mode for parties (lifting the 1.5x level rule) | none |
+| 7.6 (475) | the manor grows with its floor (a booked hunting ground on 4-6, a host hall on 7-9, a statue on 10) | none: FX2, FX5, FX8 |
+| 8.3 (520) | mastery respecs, sold only in the shop | none |
+| 9.3 (540-546) | Azhrakkar's three-phase fight | partly: 5.5 placeholder, FX8 |
+| 11 (609) | a shop starter gear set for levels 1-15 | none (my call: strike it, it is close to pay-to-win) |
+| 11 (623) | fishing cosmetics: glowing rods, mounted trophies, aquariums | none |
+| 13 (684) | Polish as the next language | none |
+| 15 (706) | holiday events | none: LG3 |
+| 15 (711) | a Twitch-linked cosmetic for streaming | none |
+| 15 (712) | a bosstiary and boss cooldowns in the client | partly: 7.2b (website only) |
+| 15 (714) | a gold pouch and loot, damage and experience analysers in the client | none (stock 15.x features, never checked) |
+| 15 (715) | a mid-season experience boost for characters far below the median | none |
+
+- [ ] **LG1 Every untasked DESIGN promise decided** (new, 2026-12-22): for each row above, build it (a new task with a Done-when), place it on a floor or season, or strike it from DESIGN.md with a line. Jay's own decisions are changed only with his words. Done when: no row is left without a task or a line, and the questions needing Jay are in QUESTIONS.md with recommendations. *Opus now (records); Jay for his own decisions.*
+- [ ] **LG2 Floors 11 to 25** (DESIGN 4, new, 2026-12-22): the design's promise of 25 floors by season end. Done when: Jay decides whether Season 1 grows past ten floors. If yes, each floor is planned with the FX template; if not, DESIGN 4 is changed with his words. *Jay first.*
+- [ ] **LG3 Season events: Last Stand weeks and holidays** (DESIGN 4 and 15, new, 2026-12-22): a design for the last two weeks of a season (double experience weekends, final boss rushes) and a few holiday events, built on the event system J9 uses. Done when: designed, Jay approves, and one runs once on a test copy through the real event. *Opus after PL17.*
+
+### Where it stands
+
+| Milestone | Done | How it was counted (my call) |
+|---|---|---|
+| 1 The friends beta | about 85% of the building work; 4 of 11 tasks ticked | BT1 to BT7, 9.1, 9.3, R0 and SP2. Ticked: BT3 to BT6. Built and only checks left: BT2, BT7, 9.1, SP2. What is left is mostly Jay's own time. |
+| 2 Floors 1 to 3 public | about 50% | three parts, weighted by my judgement: systems and proof for Floors 1 and 2, about 85% (most of the 357 ticked roadmap tasks are this), weight 40%; art, about 75 of about 380 visible pieces (20%), weight 35%; launch work (host, deploy, backups, e-mail, legal, payment, installer, load, moderation), about 4 of 14 parts built (about 25%), weight 25%. Floor 3 not counted (it is Milestone 3's FX1). |
+| 3 Floors 3 to 10 | about 11% | the fourteen template parts per floor. Floors 3 and 4 hold about two parts each (plan and twist, map from plan grounds) plus the shared placeholders; Floors 5 to 10 about one and a half. |
+| 4 The long game | about 15% | the season system is built (8.1, 8.2, M3, 6.5c, HB4); HW1, 8.4, LG1 to LG3 and the 17 untasked promises are not. |
+| **The whole game** | **about 33%** | shared systems about 85% (weight 20%), Floors 1 and 2 about 50% (weight 20%), Floors 3 to 10 about 11% (weight 60%). The lead's 25% counts only the floors; weighting the built systems puts it nearer a third. |
+
+**The critical path to the public launch (my call):**
+1. The friends weekend and its fixes (9.3).
+2. Jay's go on Floor 3, so FX1 can start.
+3. The art track for Floors 1 to 3 (OA1 to OA3, PL4, PL5, HL9, FX1's art). This is the longest, because it runs at the speed of Fable sessions and Jay's looks.
+4. In parallel: Jay picks the host (10.1), then PL12, then PL16, then CR1's host items (C1, C2, C6, C10).
+5. Jay's key and webhook (AI5, AI2k2), then AI2j2 and CR4.
+6. CR1 complete, then CR3 (Jay's announcement), then launch.
+
+The shop is not on the path if the first season has no shop.
+
+**What only Jay can do, in order:**
+1. Play the first hour on the beta build (R0).
+2. Give a friend the Tailscale link and see them log in (9.1).
+3. Hold the weekend (9.3).
+4. Answer the art items on the approvals page as they come (OA1 and OA2, the Arcanist's sash, the AI6 sketches, Q165 for the mounts).
+5. Say go or not yet for Floor 3 and up (FX1 to FX8), and whether Season 1 grows past ten floors (LG2).
+6. Put the AI key (AI5) and the Discord webhook (AI2k2) in `server/local.env`.
+7. Pick and rent a host (10.1).
+8. Pick a free mail service (PL10).
+9. Say yes to the rules, terms and privacy text (PL11, 7.5).
+10. Pick shop prices and a payment provider (7.3), if the shop opens in Season 1.
+11. Double-click the one-click setup once (1.5).
+12. Approve the challenge announcement (CR3).
+13. Finish the hero weapon design whenever he wants to (HW1).
+
+**Twelve jobs an Opus session can start today without colliding** (checked against the board at 2026-12-22 16:05):
+- Held then by other sessions, so avoided: the companions files, `tools/loadtest.py`, `spells.lua`, `dev_review.lua`, `client/modules/game_spirebound/spirebound.lua`, the night server and the test server.
+- Each job uses its own test copy and ports.
+
+1. **PL3, the art ledger:** a new tools/art_ledger.py and docs/ART_LEDGER.md.
+2. **PL12, host scripts:** a new tools/host/ folder, tried on a fresh WSL distribution.
+3. **PL13, scheduled backups:** a new windows/Install-Backup-Schedule.ps1, and `windows/Backup-Spirebound.ps1` only if needed.
+4. **PL10, e-mail and password reset:** `tools/login_server.py` with a pretend mail sender.
+5. **PL11, the terms and privacy pages:** drafts in docs/legal/ and their pages in `tools/gen_site.py`. They are linked from sign-up after PL10 is done, so the two never edit `login_server.py` at once.
+6. **PL14, moderation for strangers:** `server/data-spirebound/scripts/spirebound/moderation.lua`, an in-game test in `tests/`, and the report states in `tools/beta_reports.py`.
+7. **PL17, the season calendar:** `DESIGN.md` (claimed only while writing) and a new season settings file.
+8. **PL18, the stale-task sweep:** records only. `ROADMAP.md`, `ROADMAP_DONE.md` and `PROGRESS.md` are claimed only while writing.
+9. **LG1, the untasked promises:** `QUESTIONS.md` (numbers from the board) and new tasks. `ROADMAP.md` is claimed after PL18 releases it.
+10. **PL6, item icons:** the first batch of the 109 (`art/items/`, then the item install). The lead judges each before Jay.
+11. **PL7, spell icons:** SP2's seven new-spell icons first (art/spells/). Installed only after sp2-build releases `spells.lua`.
+12. **FX1's design and FX3 to FX8's plan files (design only, no build):** the Floor 3 design written to the template, and maps/floor5_plan.py to maps/floor10_plan.py with their twists in a design file. `tools/gen_monsters.py`'s `TWISTS` is left alone until Jay's go.
+
+Not for today: PL1, PL2 and HL19 (they need the night server), PL15 (after BT2), PL16 (after the host), PL4, PL5 and every key frame (Fable art).
+
+---
+
 ## The run to a finished Floor 1 and 2 (Jay, 2026-12-21: "sounds like a lot to do. create a roadmap and lets get to it")
 
 The order for everything still open on Floors 1 and 2. The tasks themselves stay in their steps below; this is the order they are worked in. Several sessions work at once, one per row, never two on the same files. The lead looks at every piece before Jay does.
