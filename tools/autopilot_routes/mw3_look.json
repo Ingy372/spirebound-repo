@@ -1,0 +1,168 @@
+{
+ "name": "mw3_look",
+ "about": "MW3 client look (2026-12-21): Hunters' Hall both levels, the temple carpets, registrar and office, the Fisher huts' lane and garden, the Wallside gardens, the wall towers.",
+ "character": "Pilot Vanguard",
+ "timeout": 600,
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot level 80"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1257,
+    1272,
+    7
+   ],
+   "note": "hunters_hall"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "mw3look_hunters_hall"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1257,
+    1271,
+    6
+   ],
+   "note": "hunters_loft"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "mw3look_hunters_loft"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1236,
+    1262,
+    7
+   ],
+   "note": "temple"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "mw3look_temple"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1326,
+    1342,
+    7
+   ],
+   "note": "registrar"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "mw3look_registrar"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1241,
+    1306,
+    7
+   ],
+   "note": "office"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "mw3look_office"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1141,
+    1204,
+    7
+   ],
+   "note": "fisher_lane"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "mw3look_fisher_lane"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1150,
+    1230,
+    7
+   ],
+   "note": "fisher_garden"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "mw3look_fisher_garden"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1141,
+    1316,
+    7
+   ],
+   "note": "wallside_gardens"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "mw3look_wallside_gardens"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1189,
+    1254,
+    7
+   ],
+   "note": "nw_wall"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "mw3look_nw_wall"
+  }
+ ]
+}
