@@ -3,7 +3,7 @@
   "title": "Rentable inn rooms upstairs in both inns (QA24)",
   "kind": "map",
   "date": "2026-12-21",
-  "status": "open",
+  "status": "answered",
   "ask": "Three locked rooms in each inn's guest floor, 150 gold a week: one portal and the Fortune Hall license, no mannequin or trophies. Right size and price?",
   "recommend": "Yes, as built.",
   "old": [],
@@ -11,5 +11,9 @@
   "pictures": [
     ".local/review/qa24/lark_z6.png",
     ".local/review/qa24/millcross_inn_z6.png"
-  ]
+  ],
+  "answer": {
+    "words": "same thing for the second image. broken counter tops and walls arent finished",
+    "date": "2026-12-22"
+  }
 }

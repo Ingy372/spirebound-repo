@@ -3,7 +3,7 @@
   "title": "Country trails wind (MW6): the east edge trails",
   "kind": "map",
   "date": "2026-12-21",
-  "status": "open",
+  "status": "answered",
   "ask": "The trails down the east edge to Smugglers' Ridge and the Bandit Road, and the whole floor before and after. Better?",
   "recommend": "Keep it.",
   "old": [
@@ -14,5 +14,9 @@
     ".local/map_review_2026-12-21/mw6/east_road_after.png",
     ".local/map_review_2026-12-21/mw6/floor1_after.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "approve country-trails-wind-mw6-the-east-edge-trails",
+    "date": "2026-12-22"
+  }
 }

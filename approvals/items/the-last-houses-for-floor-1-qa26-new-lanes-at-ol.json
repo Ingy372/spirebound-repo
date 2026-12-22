@@ -3,7 +3,7 @@
   "title": "The last houses for Floor 1 (QA26): new lanes at Oldfield and Larkfield, more at Watchside and Highmeadow",
   "kind": "map",
   "date": "2026-12-22",
-  "status": "open",
+  "status": "answered",
   "ask": "23 more houses: Floor 1 now has 172 houses plus 6 inn rooms (it had 59). Enough houses for launch?",
   "recommend": "Yes; more only if they sell out.",
   "old": [
@@ -14,5 +14,9 @@
     ".local/review/qa26/oldfield.png",
     ".local/review/qa26/larkfield.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "qa26 approved",
+    "date": "2026-12-22"
+  }
 }

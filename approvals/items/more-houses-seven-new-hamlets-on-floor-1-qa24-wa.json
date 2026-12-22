@@ -3,7 +3,7 @@
   "title": "More houses: seven new hamlets on Floor 1 (QA24), Watchside and Southfield shown",
   "kind": "map",
   "date": "2026-12-21",
-  "status": "open",
+  "status": "answered",
   "ask": "90 new houses in seven hamlets along the roads (Floor 1 goes from 59 homes to 149). Do the hamlets look like places people live?",
   "recommend": "Keep them; the last thirty houses get their own new lanes next (QA26).",
   "old": [
@@ -16,5 +16,9 @@
   ],
   "pictures": [
     ".local/review/qa24/passfoot.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve more-houses-seven-new-hamlets-on-floor-1-qa24-wa",
+    "date": "2026-12-22"
+  }
 }

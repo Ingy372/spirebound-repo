@@ -3,7 +3,7 @@
   "title": "Millcross: the mill's water wheel and the yards (MW7)",
   "kind": "map",
   "date": "2026-12-21",
-  "status": "open",
+  "status": "answered",
   "ask": "The mill on its pond now has a water wheel turning in the race by its east wall (Tibia's own water wheel). The paddock and hen run behind two cottages have trodden ground, hay and nests instead of bare grass. Does Millcross feel like a working village now?",
   "recommend": "Keep it.",
   "old": [
@@ -14,5 +14,9 @@
     ".local/map_review_2026-12-21/mw7/mill_after.png",
     ".local/map_review_2026-12-21/mw7/village_after.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "approve millcross-the-mill-s-water-wheel-and-the-yards-m",
+    "date": "2026-12-22"
+  }
 }
