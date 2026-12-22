@@ -159,6 +159,26 @@ class Party:
                 self.note("regroup", who=t.tag, frm=here(st), to=here(ls))
                 t.play(PP.walk_steps(here(st), here(ls)), "party: back to the party")
 
+    def out_of_labyrinth(self):
+        """A member still up in the labyrinth or the hall after a lost fight walks down to the Pass, as a player would:
+        the hall's exit (z 4 -> 5), then the teleports down (z 5 -> 6 -> 7). (Axe-Lord rerun 2026-12-22: the Arcanist,
+        alive after the other three died, took the hall's exit to labyrinth level 3 and stood there the rest of the
+        evening; the party never had four again and three of them died 29 times at the Old Watchtower.)"""
+        w = HD.wp()
+        down = {4: ("boss_room_exit", 5), 5: ("lab3_down", 6), 6: ("lab2_down", 7)}
+
+        def fn(t):
+            for _ in range(4):
+                st = t.st
+                if not st or st.get("z") not in down or not (1180 <= st["x"] <= 1290 and 990 <= st["y"] <= 1080):
+                    return
+                point, z = down[st["z"]]
+                steps = PP.walk_steps(here(st), tuple(w[point]))
+                steps[-1]["arrive_z"] = z
+                self.note("leave_labyrinth", who=t.tag, frm=here(st), via=point)
+                t.play(steps, f"party: down from the labyrinth by {point}")
+        self.together(fn, "out of the labyrinth")
+
     def labyrinth(self):
         """On foot through the three levels: on each, walk to the teleport up and step onto it."""
         w = HD.wp()
@@ -301,6 +321,8 @@ class Party:
         for attempt in range(3):                 # a party that loses regroups, restocks and climbs again
             if attempt and time.time() > end - 900:
                 break
+            if attempt:
+                self.out_of_labyrinth()
             self.stock_up("before the labyrinth" + (f" (try {attempt + 1})" if attempt else ""), always=bool(attempt))
             self.gather("gate_pass_1", "the Pass again")
             if self.labyrinth():
@@ -310,6 +332,7 @@ class Party:
                     break
             else:
                 self.note("no_hall", z={t.tag: t.st.get("z") for t in self.members()})
+        self.out_of_labyrinth()
         while time.time() < end - 600:
             self.gather("apex_watchtower", "the Old Watchtower")
             self.ram_lap()
@@ -362,7 +385,8 @@ def report(out: Path) -> list[str]:
 def selftest() -> bool:
     """The party's places exist on the map and the client knows the party's moves and the howl."""
     w = HD.wp()
-    need = list(LABYRINTH) + ["gate_pass_1", "gate_hound_spawn", "axe_lord_spawn", WATCHTOWER]
+    need = list(LABYRINTH) + ["gate_pass_1", "gate_hound_spawn", "axe_lord_spawn", WATCHTOWER,
+                              "boss_room_exit", "lab3_down", "lab2_down"]   # the way down after a lost fight (2026-12-22)
     missing = [p for p in need if p not in w] + ([] if len(ram_spots()) >= 3 else ["Stonehorn Ram spawns"])
     pilot = (HD.ROOT / "client/modules/game_autopilot/autopilot.lua").read_text(encoding="utf-8")
     moves = [h for h in ("function handlers.party", "function handlers.assist", "function handlers.chase",
