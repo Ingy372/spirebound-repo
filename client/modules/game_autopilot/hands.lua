@@ -265,11 +265,18 @@ end
 local function score(L, slot)
     if not L then return nil end
     -- AR4: a weapon's damage is its attack (20, the floor's reference, for a bow, wand or rod) times what it adds
-    if slot == InventorySlotLeft then return (L.atk or 20) * (1 + (L.pct or 0) / 100) + 0.2 * (L.def or 0) end
+    -- (2026-12-22, the spell session's level 22 Mystic took off its level 13 moonlight rod for a level 1 Masterwork
+    -- Reedroot Rod, "left 24 over 21"): a weapon whose look shows no attack (a wand, rod or bow) hits harder the higher
+    -- its level, as Tibia's ladder does, so its base is 20 plus the level it asks for
+    if slot == InventorySlotLeft then
+        return (L.atk or (20 + (L.level or 0))) * (1 + (L.pct or 0) / 100) + 0.2 * (L.def or 0)
+    end
     if slot == InventorySlotRight then return (L.def or 0) + (L.arm or 0) end
     if slot == InventorySlotAmmo then return L.atk or 0 end
     return L.arm or 0
 end
+
+H.score = score -- (for the tester checks)
 
 -- every few seconds out of a fight: look at one unknown item (bag or worn), then wear what is plainly better
 function H.gearTick(player, log)
