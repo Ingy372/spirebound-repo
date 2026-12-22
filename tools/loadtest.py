@@ -638,6 +638,13 @@ REVIEW_CASES = [
              and (r[0]["nextlevel"], r[0]["next"]) == (14, "Skystep") and (r[3]["nextlevel"], r[3]["next"]) == (16, "Quickstep") and r[0]["listed"] == 1,
              "casts and ranks %s; next unlock at 12: %s at %s, at 15: %s at %s"
              % ([(x["casts"], x["rank"]) for x in r], r[0]["next"], r[0]["nextlevel"], r[-1]["next"], r[-1]["nextlevel"])))(_rv(lines, "sprank")))),
+    # 2026-12-22: the list showed Hearthbreaker and Ember Crown as known spells; they come from Mastery, not levels
+    dict(name="SP2 the spell list: a style ability or Lost Art not yet earned is told to the list as not owned", voc=4, level=12, stay=3,
+         logins=[[(3, "say", "/rv sprank heavy strike")]],
+         check=lambda lines: ((lambda r: (
+             len(r) == 1 and r[0]["heldstyle"] == 1 and r[0]["held"] >= 3,
+             "a level 12 Vanguard without Mastery 10: %s special spells not owned, its own style ability among them: %s"
+             % (r[0].get("held") if r else "?", r[0].get("heldstyle") if r else "?")))(_rv(lines, "sprank")))),
     # the exploit review's farming routes (docs/reviews/exploit-review-2026-12-22.md): a cast counts only in a real fight
     dict(name="SP2 ranks cannot be farmed: a spell cast at nothing, or on a creature that gives no experience, does not count", voc=4, level=20, stay=4,
          logins=[[(3, "say", "/s0 jump 1246 %d 7" % (1060 + 10 * _sp2_spot())), (1, "say", "/rv spset single"), (0.5, "say", "/rv spclear"),

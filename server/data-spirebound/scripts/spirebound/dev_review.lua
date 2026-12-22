@@ -796,12 +796,19 @@ function rv.onSay(player, words, param)
 				counts[r.words] = SpireRanks.casts(player, r)
 			end
 		end
-		local pay = SpireRanks.payload(player:getLevel(), player:getVocation():getBaseId(), counts)
+		local pay = SpireRanks.payload(player:getLevel(), player:getVocation():getBaseId(), counts, SpireRanks.owner(player))
+		local heldCount, heldStyle1 = 0, 0
+		for _, r in ipairs(SpireSpells.list) do
+			if pay.held[r.name] then
+				heldCount = heldCount + 1
+				heldStyle1 = heldStyle1 + ((r.style == 1) and 1 or 0)
+			end
+		end
 		player:addMana(player:getMaxMana())
 		local here = Tile(player:getPosition())
-		logger.info("[LOADTEST] rv sprank {} casts={} rank={} listed={} nextlevel={} next={} words={} pz={}", player:getName(), row and SpireRanks.casts(player, row) or -1,
+		logger.info("[LOADTEST] rv sprank {} casts={} rank={} listed={} nextlevel={} next={} words={} pz={} held={} heldstyle={}", player:getName(), row and SpireRanks.casts(player, row) or -1,
 			row and SpireRanks.of(player, row) or 0, #pay.list, pay.nextLevel, (pay.nextName:gsub(" ", "_")), (words:gsub(" ", "_")),
-			here and here:hasFlag(TILESTATE_PROTECTIONZONE) and 1 or 0)
+			here and here:hasFlag(TILESTATE_PROTECTIONZONE) and 1 or 0, heldCount, heldStyle1)
 	elseif cmd == "spdummy" then -- SP2 ranks: a creature that gives no experience in front of you, targeted (an Ember Sprite)
 		local p = player:getPosition()
 		local m = Game.createMonster("Ember Sprite", Position(p.x + 1, p.y, p.z), false, true)

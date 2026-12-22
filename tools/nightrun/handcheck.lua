@@ -36,4 +36,12 @@ local moon = looked('m', "You see an Average moonlight rod.\nIt can only be wiel
 local reed = looked('r', WEAPON_LOOK .. "\nSpirebound weapon for a Mystic, Floor 1, Masterwork quality (+10%). Tier 0/5, familiarity 0/10 with Pilot Measure Mystic: +21% damage (0% to the next).")
 check(H.score(moon, InventorySlotLeft) > H.score(reed, InventorySlotLeft) + 0.5, "a level 1 Masterwork rod beats a level 13 rod")
 
+-- 4. a style ability or Lost Art is in the fight kit only when the spell list says the character owns it
+-- (2026-12-22: the testers tried to cast Hearthbreaker and Ember Crown, which come from Mastery, not levels)
+check(H.ownsSpecialPure('Heavy Strike', false, nil), "an ordinary spell kept out of the kit")
+check(not H.ownsSpecialPure('Hearthbreaker', true, nil), "a style ability used before the server has spoken")
+check(not H.ownsSpecialPure('Hearthbreaker', true, { told = false, held = {} }), "a style ability used before the server has spoken (list open)")
+check(not H.ownsSpecialPure('Hearthbreaker', true, { told = true, held = { Hearthbreaker = { kind = 'Style ability' } } }), "a style ability not earned put in the kit")
+check(H.ownsSpecialPure('Hearthbreaker', true, { told = true, held = { ['Shieldwall Vow'] = {} } }), "an earned style ability kept out of the kit")
+
 print(bad == 0 and 'handcheck ok' or ('handcheck: ' .. bad .. ' failed'))

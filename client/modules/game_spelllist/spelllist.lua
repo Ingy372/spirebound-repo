@@ -275,11 +275,28 @@ end
 
 -- Spirebound (SP2): what the server last said about ranked spells and the next unlock
 -- (lib/spirebound/spell_ranks.lua SpireRanks.payload)
-spellRanks = { byName = {}, levels = {}, nextName = '', nextLevel = 0 }
+spellRanks = { byName = {}, levels = {}, nextName = '', nextLevel = 0, told = false, held = {} }
 
 -- The level this player's class learns a spell at (the spells every class learns differ by class)
 local function levelOf(spellName, info)
     return tonumber(spellRanks.levels and spellRanks.levels[spellName]) or info.level
+end
+
+-- A style ability or Lost Art the character has not earned is not a known spell: it comes from Mastery or story
+-- quests, never by level. Returns { kind, why } for such a row, nil for a spell the character owns. Until the
+-- server has spoken, none of them counts as owned.
+function heldNote(spellName, info)
+    if not info or not info.special then
+        return nil
+    end
+    if not spellRanks.told then
+        return { kind = 'Not learned by level', why = 'This is not learned by level. Say !style.' }
+    end
+    local h = spellRanks.held[spellName]
+    if type(h) == 'table' then
+        return { kind = h.kind or 'Style ability', why = h.why or 'This is not learned by level. Say !style.' }
+    end
+    return nil
 end
 
 function onSpellRanks(data)
@@ -290,7 +307,7 @@ function onSpellRanks(data)
         end
     end
     spellRanks = { byName = byName, levels = type(data.levels) == 'table' and data.levels or {}, nextName = data.nextName or '',
-        nextLevel = tonumber(data.nextLevel) or 0 }
+        nextLevel = tonumber(data.nextLevel) or 0, told = data.told ~= nil, held = type(data.held) == 'table' and data.held or {} }
     if spellList then
         updateSpelllist()
         local focused = spellList:getFocusedChild()
@@ -310,7 +327,7 @@ local function nextLocked(localPlayer)
     local best = nil
     for spellName, info in pairs(profile) do
         local lvl = levelOf(spellName, info)
-        if lvl > localPlayer:getLevel() and table.find(info.vocations, myVocation) then
+        if lvl > localPlayer:getLevel() and table.find(info.vocations, myVocation) and not info.special then
             local bestLvl = best and levelOf(best, profile[best])
             if not best or lvl < bestLvl or (lvl == bestLvl and spellName < best) then
                 best = spellName
@@ -320,13 +337,19 @@ local function nextLocked(localPlayer)
     return best
 end
 
-local function setLocked(label, spellName, info, locked)
-    if label.locked == locked then
+local function setLocked(label, spellName, info, locked, held)
+    local state = locked and 'locked' or held and ('held ' .. held.kind) or 'open'
+    label.held = held
+    if label.listState == state then
         return
     end
+    label.listState = state
     label.locked = locked
     if locked then
         label:setText(spellName .. '\nLevel ' .. levelOf(spellName, info))
+        label:setOpacity(0.45)
+    elseif held then
+        label:setText(spellName .. '\n' .. held.kind)
         label:setOpacity(0.45)
     else
         label:setText(spellName .. '\n\'' .. info.words .. '\'')
@@ -343,7 +366,9 @@ function updateSpelllist()
     for spellName, info in pairs(SpellInfo[SpelllistProfile]) do
         local tmpLabel = spellList:getChildById(spellName)
         local locked = spellName == lockedName
-        if (not (filters.level) or levelOf(spellName, info) <= localPlayer:getLevel() or locked) and
+        -- "your own spells" never lists what is not yours; with the level filter off it is shown, marked
+        local held = heldNote(spellName, info)
+        if (not (filters.level) or (not held and levelOf(spellName, info) <= localPlayer:getLevel()) or locked) and
             (not (filters.vocation) or table.find(info.vocations, serverVocation(localPlayer:getVocation()))) and
             (filters.vocationId == FILTER_VOCATION_ANY or vocationMatches(info.vocations, filters.vocationId)) and
             (filters.groupId == FILTER_GROUP_ANY or info.group[filters.groupId]) and
@@ -353,7 +378,7 @@ function updateSpelllist()
         else
             tmpLabel:setVisible(false)
         end
-        setLocked(tmpLabel, spellName, info, locked)
+        setLocked(tmpLabel, spellName, info, locked, held)
     end
 end
 
@@ -406,6 +431,9 @@ function updateSpellInformation(widget)
         if widget.locked then
             formula, group, type, cooldown, mana, premium = '-', '-', '-', '-', '-', '-'
             description = 'Unlocks at level ' .. (tonumber(spellRanks.levels and spellRanks.levels[spell]) or info.level) .. '.'
+        elseif widget.held then
+            formula, group, type, cooldown, mana, premium, level = '-', '-', '-', '-', '-', '-', '-'
+            description = widget.held.why
         end
     end
 
@@ -527,7 +555,7 @@ function resetWindow()
 
     -- Resetting filters
     filters.level = true
-    spellRanks = { byName = {}, levels = {}, nextName = '', nextLevel = 0 }
+    spellRanks = { byName = {}, levels = {}, nextName = '', nextLevel = 0, told = false, held = {} }
     filters.vocation = false
 
     local buttonFilterLevel = spelllistWindow:getChildById('buttonFilterLevel')

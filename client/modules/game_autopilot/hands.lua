@@ -80,13 +80,38 @@ local function track(words, name, kind)
     return u
 end
 
+-- (2026-12-22) style abilities and Lost Arts come from Mastery and story quests, not from levels: a player's spell
+-- list marks the ones not earned, and the tester reads the same word (it used to try each one once and be refused).
+-- note: what the spell list was last told (its spellRanks); nil before the server has spoken
+function H.ownsSpecialPure(name, special, note)
+    if not special then return true end
+    if type(note) ~= 'table' or not note.told then return false end
+    return type(note.held) ~= 'table' or note.held[name] == nil
+end
+
+function H.ownsSpecial(name, s)
+    local list = modules and modules.game_spelllist
+    return H.ownsSpecialPure(name, s.special, list and list.spellRanks)
+end
+
+-- as opening the spell list does: ask the server what the character has (ranks, next unlock, what is not owned)
+function H.askSpellList()
+    pcall(function()
+        local protocol = g_game.getProtocolGame()
+        if protocol and protocol.sendExtendedJSONOpcode then
+            protocol:sendExtendedJSONOpcode(210, { t = 'spellranks' })
+        end
+    end)
+end
+
 -- the kit in the same shape autopilot.lua's useKit reads ("/pilot fightkit" used to fill it)
 function H.buildKit(player)
     local voc, lvl, maxMana = player:getVocation(), player:getLevel(), player:getMaxMana()
     local k = { attack = {}, heal = {}, skills = {}, ally = {}, buff = {}, food = {}, owned = {}, shield = {} }
     local book = SpellInfo and SpellInfo.Default or {}
+    H.askSpellList()
     for name, s in pairs(book) do
-        if table.contains(s.vocations or {}, H.serverVoc(voc)) and learnLevel(s, voc) <= lvl
+        if table.contains(s.vocations or {}, H.serverVoc(voc)) and learnLevel(s, voc) <= lvl and H.ownsSpecial(name, s)
                 and (s.mana or 0) <= maxMana and not H.unlearned[s.words] and lvl < (becameAt(s) or math.huge) then
             local kind = H.kindOf(s)
             local cd = math.max(1, (s.exhaustion or 2000) / 1000)

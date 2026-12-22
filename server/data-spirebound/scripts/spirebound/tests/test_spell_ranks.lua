@@ -111,6 +111,21 @@ SpireTest.add("spell ranks: the spell list is told the ranked spells you have an
 	SpireTest.eq(p.nextName .. "/" .. p.nextLevel, "Skystep/14", "the next unlock: a name and a level (Skystep is every class's)")
 	SpireTest.eq(p.levels and p.levels["Cleanse"], 12, "the list is told this class's own level for a spell every class learns (a Vanguard's Cleanse is 12)")
 	SpireTest.eq(p.levels and p.levels["Heavy Strike"], nil, "a class's own spell needs no such note")
+	-- style abilities and Lost Arts are not known spells until earned (seen 2026-12-22: the list showed Hearthbreaker as known)
+	SpireTest.eq(p.told, 1, "the list is told which special spells are not owned")
+	SpireTest.eq(p.held["Hearthbreaker"] and p.held["Hearthbreaker"].kind, "Style ability", "a Vanguard without Mastery 10 does not own Hearthbreaker")
+	SpireTest.eq(p.held["Hearthbreaker"].why:find("Mastery reaches 10", 1, true) ~= nil, true, "and is told how it is earned")
+	SpireTest.eq(p.held["Shieldwall Vow"] and p.held["Shieldwall Vow"].why:find(" path: ", 1, true) ~= nil, true, "a path's ability names its path")
+	SpireTest.eq(p.held["Heavy Strike"], nil, "an ordinary spell is never held")
+	SpireTest.eq(p.held["Ember Crown"], nil, "another class's style ability is not this class's business")
+	local lost = 0
+	for _, e in pairs(p.held) do
+		lost = lost + (e.kind == "Lost Art" and 1 or 0)
+	end
+	SpireTest.eq(lost > 0, true, "a Lost Art not yet learned is held too")
+	local own = SpireRanks.payload(12, 4, {}, function(row) return row.name == "Hearthbreaker" end)
+	SpireTest.eq(own.held["Hearthbreaker"], nil, "an owned style ability is an ordinary spell in the list")
+	SpireTest.eq(own.held["Shieldwall Vow"] ~= nil, true, "the others stay held")
 	-- what counts toward a rank (the exploit review's farming routes)
 	SpireTest.eq(SpireRanks.realFoe({ monster = true, experience = 35 }), true, "a hit on a monster that gives experience counts")
 	SpireTest.eq(SpireRanks.realFoe(nil), false, "a cast that hits nothing does not count")
@@ -128,7 +143,7 @@ SpireTest.add("spell ranks: the spell list is told the ranked spells you have an
 	local top = SpireRanks.payload(700, 4, {})
 	SpireTest.eq(top.nextLevel >= 0 and type(top.nextName) == "string", true, "past the last unlock the message still has its fields")
 	for k in pairs(p) do
-		SpireTest.eq(k == "t" or k == "list" or k == "levels" or k == "nextName" or k == "nextLevel", true, "no other field goes to the client: " .. k)
+		SpireTest.eq(k == "t" or k == "list" or k == "levels" or k == "nextName" or k == "nextLevel" or k == "told" or k == "held", true, "no other field goes to the client: " .. k)
 	end
 end)
 

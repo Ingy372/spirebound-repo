@@ -89,7 +89,10 @@ end
 
 -- Pure: what the client's spell list is told: every ranked spell of this class the character has, with its count,
 -- and the one next unlock (name and level, nothing else). counts: spell words -> casts
-function SpireRanks.payload(level, baseVocation, counts)
+-- owns (optional): function(row) -> does this character own this style ability or Lost Art? Those come from Mastery
+-- and from story quests, never by level, so the list is told which ones are not the character's yet and why (seen
+-- 2026-12-22: the list showed Hearthbreaker and Ember Crown as known spells and the testers tried to cast them).
+function SpireRanks.payload(level, baseVocation, counts, owns)
 	local list = {}
 	for _, row in ipairs(SpireSpells.list) do
 		if row.ranks and not row.style and SpireSpells.allowed(row, baseVocation) and SpireSpells.levelFor(row, baseVocation) <= level then
@@ -107,7 +110,50 @@ function SpireRanks.payload(level, baseVocation, counts)
 		end
 	end
 	local nextLevel, names = SpireSpells.nextUnlock(level, baseVocation)
-	return { t = "spellranks", list = list, levels = levels, nextName = names and names[1] or "", nextLevel = nextLevel or 0 }
+	local held = {}
+	for _, row in ipairs(SpireSpells.list) do
+		if (row.style or row.lostArt) and SpireSpells.allowed(row, baseVocation) and not (owns and owns(row)) then
+			held[row.name] = SpireRanks.heldNote(row, baseVocation)
+		end
+	end
+	return { t = "spellranks", list = list, levels = levels, nextName = names and names[1] or "", nextLevel = nextLevel or 0, told = 1, held = held }
+end
+
+-- Pure: what the spell list says of a style ability or Lost Art the character does not own: a short kind for the
+-- row and one line on how it is earned (the same facts the refusal to cast it gives)
+function SpireRanks.heldNote(row, baseVocation)
+	if row.lostArt then
+		return { kind = "Lost Art", why = "A Lost Art: finish every story quest on Floor " .. row.lostArt .. " to learn it." }
+	end
+	local named = function(key)
+		return SpireStyle and SpireStyle.name(baseVocation, key) or key
+	end
+	if row.final then
+		return { kind = "Style ability", why = "A style ability of the " .. named(row.final) .. " style: it comes when that style's Mastery reaches 10, not by level. Say !style." }
+	end
+	if row.path then
+		return { kind = "Style ability", why = "A style ability of the " .. named(row.path) .. " path: it comes when that path's Mastery reaches 10, not by level. Say !style." }
+	end
+	return { kind = "Style ability", why = "A style ability: it comes when your Mastery reaches 10, not by level. Say !style." }
+end
+
+-- Does this character own a style ability or Lost Art? The same checks as casting it (scripts/spirebound/spells.lua).
+function SpireRanks.owner(player)
+	local style = SpireStyle.get(player)
+	return function(row)
+		if row.lostArt then
+			return SpireSpells.knowsLostArt(row, function(f)
+				return SpireQuests.floorStoryDone(player, f)
+			end)
+		end
+		if row.path and style.path ~= row.path then
+			return false
+		end
+		if row.final and style.final ~= row.final then
+			return false
+		end
+		return SpireStyle.hasAbility(player, row.style)
+	end
 end
 
 -- A cast counts toward a rank only when it does its job in a real fight (the lead's rule after the exploit review,
@@ -148,7 +194,7 @@ function SpireRanks.send(player)
 			counts[row.words] = store:get(row.words) or 0
 		end
 	end
-	SpireClient.send(player, SpireRanks.payload(player:getLevel(), player:getVocation():getBaseId(), counts))
+	SpireClient.send(player, SpireRanks.payload(player:getLevel(), player:getVocation():getBaseId(), counts, SpireRanks.owner(player)))
 end
 
 function SpireRanks.of(player, row)
