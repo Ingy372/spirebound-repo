@@ -244,7 +244,7 @@ if [[ "$STAGE" == "prepare" ]]; then
   grep -q '^gameProtocolPort = 7872' "$T/.build/server/config.lua" && echo "PORTS ok" || echo "PORTS wrong"
   grep -q 'mysqlDatabase = "spirebound_beta"' "$T/.build/server/config.lua" && echo "DB ok" || echo "DB wrong"
   echo "== names"; python3 tools/check_names.py | tail -1
-  echo "== records"; python3 tools/check_records.py 2>&1 | tail -3; echo "RECORDS_RC $?"
+  echo "== records"; python3 tools/check_records.py > /root/bt1_records.txt 2>&1; echo "RECORDS_RC $?" > /root/bt1_rc.txt; tail -3 /root/bt1_records.txt; cat /root/bt1_rc.txt
 fi
 if [[ "$STAGE" == "plain" ]]; then
   # started as the beta should be: no SPIRE_DEV, no test switches, its own process name and ports
@@ -300,7 +300,7 @@ def copy_checks(sha):
             sub = re.match(r"^(DECIDE|INFO): (.*)$", detail)
             if st == "PASS" and sub:
                 st, detail = sub.groups()
-            if title.startswith(("BT1 house a", "BT1 bank b", "BT1 account a")) and st == "PASS":
+            if title.startswith(("BT1 bank b", "BT1 account a")) and st == "PASS":
                 continue   # the helper characters' own sides of a case
             note(st, title, detail)
     if not re.search(r"^(PASS|FAIL)  ", out, re.M):
@@ -327,7 +327,14 @@ def inside_probes():
         return True, ("DECIDE: a guest on the owner's list picked up a rope lying in the owner's room and carried it out "
                       "of the house (onlyInvitedCanMoveHouseItems: Canary lets guests move things, as Tibia does)" if took and out
                       else "a guest could pick up the owner's rope but the walk out was not seen" if took
-                      else "a guest could not take the owner's rope (carried %s -> %s)" % (rope[0]["carried"], carry[-1]["n"] if carry else "?"))
+                      else "a guest on the owner's list, standing in the owner's room, could not pick up the owner's rope (carried %s -> %s; "
+                           "the owner can, the control case above)" % (rope[0]["carried"], carry[-1]["n"] if carry else "?"))
+
+    def check_owner(lines):   # the control: the same pick-up works for the owner, so a guest's refusal is the game's
+        rope, carry = rv(lines, "cr7rope"), rv(lines, "cr7carry")
+        took = rope and carry and carry[-1]["n"] > rope[-1]["carried"]
+        return bool(took), ("the owner picks up a rope in the room the same way (%s -> %s)" % (rope[-1]["carried"], carry[-1]["n"])
+                            if rope and carry else "no reading")
 
     def check_bank(lines):
         b = rv(lines, "cr7bank")
@@ -360,7 +367,8 @@ def inside_probes():
         dict(name="BT1 house a: the owner puts a guest on the list", voc=4, level=30, stay=8, partner="BT1 house b: a guest takes the owner's things",
              charname="Housing Keeper",
              logins=[[(3, "say", "/hs owngold %d" % room), (1, "say", "/hs inside %d" % room), (0.5, "say", "/cr7 guest %d {partner}" % room),
-                      (8, "say", "/cr7 carry 3003")]], check=lambda lines: (True, "(the owner's side of the house case)")),
+                      (8, "say", "/cr7 ropefile {hlfile}"), (1, "rawfile", "{hlfile}"), (1, "say", "/cr7 carry 3003")]],
+             check=check_owner),
         dict(name="BT1 house b: a guest takes the owner's things", voc=4, level=30, stay=4, partner="BT1 house a: the owner puts a guest on the list",
              charname="Housing Guest",
              logins=[[(6, "say", "/cr7 beside {partner}"), (1, "say", "/cr7 ropefile {hlfile}"), (1, "rawfile", "{hlfile}"),
