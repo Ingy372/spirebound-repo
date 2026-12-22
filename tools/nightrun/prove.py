@@ -420,6 +420,11 @@ def real_player(char, cls, level):
         for _ in range(3):
             put(q, gear["arrow"]["item"], 100)
     mysql(f"INSERT INTO player_items (player_id, pid, sid, itemtype, count, attributes) VALUES {', '.join(items)};")
+    # 2026-12-22 (the lead, after NR10's band testers turned out to hunt in starter leather, the casters with an axe and
+    # a mace): a band run, proof or measure played by an unarmed character is worth nothing, so nothing is played
+    lacks = fight_problems(worn_of(char))
+    if lacks:
+        raise RuntimeError(f"{char} set to level {level} has {' and '.join(lacks)}: nothing is played")
     worn = ", ".join(f"{p_['name']} (level {p_['level']}, {p_['rung']})" for k, p_ in gear.items() if k != "arrow")
     return [f"{char}: level {level}; Iron for the Stair 1 done, Tempered in the Field" + (" and Iron for the Stair 2" if level >= 19 else "")
             + " hunted and ready to report; no barracks weapon yet (Captain Dorrow gives it in the game)",
