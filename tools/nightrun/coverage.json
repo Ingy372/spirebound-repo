@@ -42,7 +42,8 @@
    "not_tested": "boosted monsters: met only if boosted that day"
   },
   "bosses.lua": {
-   "not_tested": "the Gate Hound and the Axe-Lord: the party part (roadmap PT4)"
+   "test": "night.py party: four testers as one party kill the Gate Hound at the Pass (stepping out of its howl ring) and climb the labyrinth to fight the Axe-Lord (NR4)",
+   "evidence": "Boss Sigil: Gate Hound|dodging the ring2 warned by Gate Hound"
   },
   "bounty_war.lua": {
    "not_tested": "bounty wars between players: not built yet"
