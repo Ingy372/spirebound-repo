@@ -1,0 +1,17 @@
+{
+  "id": "hb14-chimney-smoke",
+  "title": "Chimney smoke over the furnished houses",
+  "kind": "art",
+  "date": "2026-12-22",
+  "status": "open",
+  "ask": "Does the chimney smoke look good? It rises from a fieldstone chimney on the roof over the hearth of every furnished house (the estates, both manors, the guest houses and Floor 2's mansions: 18 in all). Below, it is shown moving on a shingle roof and on a straw roof.",
+  "recommend": "Yes. It rolls up as one soft column, drifts the same way on every roof and fades out before it reaches the next house. A yes puts it in the game and on the map the same day.",
+  "old": [],
+  "new": [
+    ".local/review/hb14/chimney_on_shingle_3x.gif",
+    ".local/review/hb14/chimney_on_straw_3x.gif"
+  ],
+  "pictures": [
+    ".local/review/hb14/placed/chimney_1260_1300_4.png"
+  ]
+}

@@ -7,7 +7,7 @@
   },
   {
    "file": "house_set_1.bmp.lzma",
-   "count": 19
+   "count": 27
   }
  ],
  "pieces": [
@@ -332,6 +332,14 @@
    "frames": 4,
    "frame_ms": 180,
    "item": 20659
+  },
+  {
+   "name": "house_chimney",
+   "sprite": 55,
+   "frames": 8,
+   "frame_ms": 180,
+   "item": 33297,
+   "approved": false
   }
  ]
 }

@@ -336,6 +336,18 @@ def keep_text(keep):
         return "the aura " + e(_rewards.AURAS[keep["id"]]["name"])
     return "a " + e(keep["name"])
 
+
+def _chimney_ready() -> bool:
+    """HB14: the chimney line goes in once the piece is in the game: its entry in the house set's manifest loses its
+    "approved": false when Jay says yes (tools/make_house_set.py PENDING)."""
+    f = Path(__file__).resolve().parent.parent / "art" / "houseset" / "game" / "houseset.json"
+    try:
+        m = json.loads(f.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    piece = next((p for p in m.get("pieces", []) if p.get("name") == "house_chimney"), None)
+    return bool(m.get("approved") and piece and (piece.get("approved", True) or os.environ.get("SPIRE_HOUSESET_TEST") == "1"))
+
 class Wiki:
     def __init__(self):
         self.ver = version()
@@ -1007,8 +1019,11 @@ class Wiki:
             self.add(f"area-{slug(p['id'])}.html", p["title"], body, "Area", rec, " ".join(n for c in mons.values() for n in c))
         # houses
         hrows = [[e(h["name"]), e(h["town"]), str(h["size"]), str(h["beds"]), f"{h['rent']:,}"] for h in self.houses]
+        furnished = ("<p>The estates, the manors, the guest houses and Floor 2's mansions come furnished with the Spire's own "
+                     "house set. Each has a fieldstone hearth, and smoke curls up from its chimney on the roof above, so you "
+                     "can pick out the furnished houses from the street.</p>") if _chimney_ready() else ""
         self.add("houses.html", "Houses", "<p>Houses you can own on the open floors. Rent is in gold. "
-                 "Houses do things: see the house ladder in the game's guide.</p>" + self.table(["House", "Town", "Size (tiles)", "Beds", "Rent"], hrows),
+                 "Houses do things: see the house ladder in the game's guide.</p>" + furnished + self.table(["House", "Town", "Size (tiles)", "Beds", "Rent"], hrows),
                  "List", {"houses": self.houses})
 
     def build_floors(self):

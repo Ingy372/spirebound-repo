@@ -274,5 +274,11 @@
   "plural": "songbird stands",
   "description": "A little songbird hops along its brass perch.",
   "add": true
+ },
+ "33297": {
+  "name": "chimney",
+  "plural": "chimneys",
+  "description": "Hearth smoke curls up from a fieldstone chimney.",
+  "add": true
  }
 }

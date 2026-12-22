@@ -717,7 +717,40 @@ class Map:
                     self.roof(x0, y0, w, h, b["top"], b["roof"])
             self.house_hearths()
             self.complete_objects()
+            self.chimneys()
             self._finished = True
+
+    RAILINGS = {9272, 9273}  # the limestone balustrade round a roof terrace (maps/manor.py, maps/floor2_houses.py)
+
+    def chimneys(self):
+        """HB14: a chimney with its smoke on the topmost tile straight over every house-set hearth: on the roof, or, where
+        the top is a roof terrace (the two manors), on the railing piece above the hearth, so the terrace walk stays
+        open; where it is an open balcony floor against the storey's wall, there against the wall. Left off the map while the piece waits for Jay (make_house_set.PENDING). Returns where they went."""
+        import make_house_set as HS
+        self.chimney_spots, self.chimney_misses = [], []
+        if not HS.piece_ready("house_chimney"):
+            return []
+        hearth, chimney = HS.SPARE["house_hearth"], HS.SPARE["house_chimney"]
+        for (x, y, z), its in list(self.items.items()):
+            if not any(i == hearth for i, _a in its):
+                continue
+            top = min((zz for zz in range(z) if (x, y, zz) in self.ground), default=None)
+            if top is None:
+                self.chimney_misses.append((x, y, z))
+                continue
+            here = self.items.setdefault((x, y, top), [])
+            if self.ground[(x, y, top)] in ROOF_IDS:
+                here.append((chimney, b""))
+            elif any(i in self.RAILINGS for i, _a in here):
+                here[:] = [(i, a) for i, a in here if i not in self.RAILINGS] + [(chimney, b"")]
+            elif not here and any(i in WALL_IDS for i, _a in self.items.get((x, y - 1, top), [])):
+                here.append((chimney, b""))     # an open balcony floor against the storey's wall (Ramsfold)
+            else:
+                self.chimney_misses.append((x, y, z))
+                continue
+            self.chimney_spots.append((x, y, top))
+            self.points[f"chimney_{x}_{y}"] = (x, y, top)       # test_chimneys.lua: over a hearth, on the map
+        return self.chimney_spots
 
     def _wall_rects(self):
         """Every tile on or inside a rectangle Map.walls laid, by level."""
@@ -1089,6 +1122,11 @@ def main(argv):
     floor2_herds.place(m)
     link_floors(m)
     m.finish()
+    if getattr(m, "chimney_misses", None):    # HB14: every house-set hearth gets its chimney once the piece is in
+        sys.exit("FAIL: a hearth with no roof, terrace railing or balcony wall above it for its chimney: " +
+                 ", ".join(map(str, m.chimney_misses)) + " (Map.chimneys in tools/mapgen.py)")
+    if getattr(m, "chimney_spots", None):
+        print(f"chimneys: {len(m.chimney_spots)} over the house-set hearths")
     unlit = lighting.check_floor2(m)        # HL12: the build fails while a Floor 2 road tile is left in the dark
     if unlit:
         more = f"\n... and {len(unlit) - 40} more" if len(unlit) > 40 else ""

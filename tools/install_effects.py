@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import lzma
+import os
 import sys
 from pathlib import Path
 
@@ -387,6 +388,8 @@ def install_client(client: Path) -> None:
                         "lastspriteid": sid + 36 * i + sh["count"] - 1, "area": 0})
     item_anim = {}
     for piece in hs.get("pieces", []):
+        if piece.get("approved") is False and os.environ.get("SPIRE_HOUSESET_TEST") != "1":
+            continue                      # a piece still waiting for Jay (make_house_set.PENDING): Tibia's own look stays
         if piece.get("item") and piece.get("frames", 1) > 1:
             item_anim[int(piece["item"])] = (sid + piece["sprite"], piece["frames"], piece.get("frame_ms", 180))
         elif piece.get("item"):

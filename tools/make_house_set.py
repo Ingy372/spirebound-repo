@@ -211,6 +211,7 @@ RENAMES = ROOT / "data" / "item_renames_houseset.json"
 STANDING = {   # model -> (frames used in the game, pixels to lift it: the chandelier hangs above its floor tile)
     "item_house_hearth": (["E_1", "E_2", "E_3", "E_4"], 0), "item_house_statue": (["E_0"], 0),
     "item_house_chandelier": (["E_1", "E_2", "E_3", "E_4"], 22), "item_house_songbird": (["E_1", "E_2", "E_3", "E_4"], 0),
+    "item_house_chimney": ([f"E_{k}" for k in range(1, 9)], 0),     # HB14: tools/make_chimney.py
 }
 FRAME_MS = 180                 # each frame of a moving piece
 
@@ -223,7 +224,8 @@ WALK = [32996, 32997, 32998, 32999, 33000, 33001, 33091, 33092, 33131, 33132, 33
         33727, 33728, 33729, 33730]
 SPARE = {"floor_parquet": 20012, "floor_stone": 20013, "floor_stone_ring_nw": 20014, "floor_stone_ring_ne": 20015,
          "floor_stone_ring_sw": 20232, "floor_stone_ring_se": 20658,
-         "house_hearth": 33296, "house_statue": 20661, "house_songbird": 20659, "house_chandelier": 32539}
+         "house_hearth": 33296, "house_statue": 20661, "house_songbird": 20659, "house_chandelier": 32539,
+         "house_chimney": 33297}         # HB14: blocks and can't be moved, like the hearth; stands on the roof over it
 _walkers = [f"floor_parquet_border_{s}" for s in ("n", "e", "s", "w", "nw", "ne", "sw", "se")]
 _walkers += [f"rug_{way}_{n}" for way in RUGS for n in RUG_SIDES] + ["house_plate"]
 SPARE.update(dict(zip(_walkers, WALK)))
@@ -241,10 +243,19 @@ NAMES = {
     "house_statue": ("Keeper's statue", "A robed keeper holding the Spire in both hands."),
     "house_songbird": ("songbird stand", "A little songbird hops along its brass perch."),
     "house_chandelier": ("ring chandelier", "Eight candles burn on a wrought-iron ring."),
+    "house_chimney": ("chimney", "Hearth smoke curls up from a fieldstone chimney."),
 }
 # Jay, 2026-11-28, after the review sheet: "the houses look great" - taken as approval of the set's direction (Q119, the
 # design session's reading). Installs into the client and goes on the map.
 APPROVED = True
+# Pieces drawn after that approval wait for Jay's own yes (the approvals page): the installer leaves them out and the map
+# build leaves them off the map, so no Tibia stand-in ever shows; SPIRE_HOUSESET_TEST=1 takes them in for a test copy.
+PENDING = {"house_chimney"}       # HB14, passed by the lead 2026-12-22; Jay: approvals item hb14-chimney-smoke
+
+
+def piece_ready(name: str) -> bool:
+    import os
+    return APPROVED and (name not in PENDING or os.environ.get("SPIRE_HOUSESET_TEST") == "1")
 
 
 def name_of(piece):
@@ -285,7 +296,8 @@ def write_sheets():
     for name, frames in sprites.items():
         first = len(flat)
         flat += frames
-        entries.append({"name": name, "sprite": first, "frames": len(frames), "frame_ms": FRAME_MS, "item": SPARE.get(name)})
+        entries.append({"name": name, "sprite": first, "frames": len(frames), "frame_ms": FRAME_MS, "item": SPARE.get(name),
+                        **({"approved": False} if name in PENDING else {})})
     sheets = []
     for s in range(0, len(flat), 36):
         sheet = Image.new("RGBA", (384, 384), (0, 0, 0, 0))

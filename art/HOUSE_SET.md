@@ -66,6 +66,13 @@ candelabra stand on the floor; ours hangs.
 bar that hops and turns (4 frames). Look-alike: Tibia's birdcage is a closed cage; ours is an open perch with the bird
 out.
 
+**Chimney with smoke (HB14, outside).** A fieldstone stack, coursed like the hearth below it, with a slate cap one
+pixel wider all round and a dark soot ring round the flue; smoke rolls up and to the left as one soft column of uneven
+puffs in three greys, thinning to nothing at the top, 8 frames on one path so the loop never jumps. Stands on the roof
+over each hearth (`tools/make_chimney.py`, spare item 33297; placed by `Map.chimneys` in `tools/mapgen.py`).
+Look-alike: Tibia has no chimney plume (its "chimneys" are indoor fireplaces and its smoke is ground haze). Sketch A of
+three, the lead's pick, 2026-12-22.
+
 **House cat.** A small domestic cat, ginger tabby with a white chest and paws, a short blue collar with a gold bell
 (its signature, seen from every side), tail held up with a curl at the tip. Attitude: unhurried, a cat at home.
 Look-alike: Tibia's cat; ours is ginger tabby with a belled collar and the tail-up walk.
@@ -74,3 +81,10 @@ Look-alike: Tibia's cat; ours is ginger tabby with a belled collar and the tail-
   `SPIRE_HOUSESET_TEST=1` installs into a throw-away copy of the client files to check the sheets decode.
 - **H7 Hanging and big pieces are judged in a dressed room**, not alone: `tools/house_set_review.py` draws Highcrest's
   hall with the real renderer plus the set, because a piece that looks right on grey can drown beside Tibia furniture.
+- **H8 A piece drawn after the set's approval waits for Jay's own yes** (`PENDING` in `tools/make_house_set.py`): the
+  installer leaves it out and the map build leaves it off the map, so a Tibia stand-in never shows on his server;
+  `SPIRE_HOUSESET_TEST=1` takes it into a test copy (map and client) to prove it. His yes empties `PENDING`, then
+  `make_house_set.py --sheet` and a map build put it in.
+- **H9 Outside pieces go on the topmost tile over what they belong to**: the chimney on the roof over the hearth; where
+  that top is a roof terrace, on the railing piece (the terrace walk stays open); where it is an open balcony, against
+  the storey's wall. The map build fails if a hearth has none of these above it.
