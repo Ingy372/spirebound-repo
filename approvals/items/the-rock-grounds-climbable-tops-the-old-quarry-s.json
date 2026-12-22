@@ -1,0 +1,16 @@
+{
+  "id": "the-rock-grounds-climbable-tops-the-old-quarry-s",
+  "title": "The rock grounds' climbable tops: the Old Quarry's Upper Cut, the Shard Terraces and the Burrow Hills' Crown are walled by rock crests with cliff faces instead of rows of loose boulders on one lawn, and each top has its own ground (quarry gravel and turf, scree, bare earth)",
+  "kind": "map",
+  "date": "2026-12-21",
+  "status": "fyi",
+  "ask": "",
+  "recommend": "",
+  "old": [
+    ".local/map_review_2026-12-21/mw2/rock_grounds_before.png"
+  ],
+  "new": [
+    ".local/map_review_2026-12-21/mw2/rock_grounds_after.png"
+  ],
+  "pictures": []
+}

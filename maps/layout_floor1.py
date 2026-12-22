@@ -914,6 +914,7 @@ def build(m):
     underkeep_dress.build(m)                          # the Underkeep's wings 2-6: rooms with a purpose, boss chambers
     spire_foot.build(m)                               # MW1: the Pass, the gatehouse, the maze, the tower, both halls
     rock.raise_rock(m)                                # MW2: flat rock becomes mountain tops
+    rock.dress_tops(m)                                # MW2: the hill tops players climb get the ground of their place
     landmarks.build(m)                                # MW2: the Old Watchtower
     outskirts.build(m, (tx, ty))                      # MW3: paths, gardens, street trees, towers on the town wall
     millcross.build(m)                                # MW7: the green, the barn, the millpond, gardens, cottage fronts
