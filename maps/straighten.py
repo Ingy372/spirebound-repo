@@ -78,7 +78,8 @@ def build(m, passes=5):
                     ring = inside and any(a <= bx <= c and bb <= by <= d and min(bx - a, c - bx, by - bb, d - by) < 4
                                           for a, bb, c, d in rects)
                     thick = all(nat((bx - dx * j, by - dy * j, z)) and not walk((bx - dx * j, by - dy * j, z))
-                                for j in (1, 2, 3))           # MW8: the wall behind stays at least three tiles thick
+                                for j in ((1, 2, 3) if _ == 0 else (1, 2)))   # MW8: three tiles thick behind;
+                    # later passes (2026-12-21) two, where the first pass found no room (the seal check guards the walls)
                     if inside and (not ring or thick):        # (an outer wall thinner than that never gets one)
                         behind = (bx - dx, by - dy, z)
                         sides = [(bx + dy, by + dx, z), (bx - dy, by - dx, z)]
@@ -98,17 +99,18 @@ def build(m, passes=5):
                             iid = rng.choice(DG.STALAGMITES) if z > 7 else rng.choice(S.BUSHES + S.TREES_BROAD)
                             m.put(o[0], o[1], z, iid)
                             done = True
-                    if not done and not inside and z == 7:
+                    if not done and not inside:                   # (caves too, 2026-12-21: on cave floor)
                         # MW6 (2026-12-21): where the open side is too narrow for a bush (a strip between the world's
                         # edge and the woods), a notch cut into the solid edge instead, two tiles of it kept behind
                         behind = [(bx - dx * j, by - dy * j, z) for j in (1, 2)]
                         sides = [(bx + dy, by + dx, z), (bx - dy, by - dx, z)]
                         if all(nat(q) and not walk(q) for q in behind) and all(nat(q) for q in sides) \
-                                and (bx, by) not in busy[z] and walk(o) and m.ground.get(o) in S.GRASS_IDS:
+                                and (bx, by) not in busy[z] and walk(o) and (m.ground.get(o) in S.GRASS_IDS or z > 7):
                             m.items.pop(b, None)
                             m.ground[b] = m.ground[o]
                             if walk(b):
-                                m.put(bx, by, z, rng.choice(S.FLOWERS + [3737]))
+                                if z == 7:
+                                    m.put(bx, by, z, rng.choice(S.FLOWERS + [3737]))
                                 done = True
                     if done:
                         fixed += 1
