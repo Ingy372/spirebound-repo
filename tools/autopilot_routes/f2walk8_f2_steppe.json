@@ -1,0 +1,208 @@
+{
+ "name": "f2walk8_f2_steppe",
+ "about": "Floor 2 R13b walk, round 8 (2026-12-21, live after the HL2 outline pass): f2_steppe alone at level 50 with Pilot Vanguard; every corner out to its far crowd spot; healed between corners as in rounds 2-7",
+ "character": "Pilot Vanguard",
+ "timeout": 2400,
+ "floors": [
+  2
+ ],
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot openfloor"
+  },
+  {
+   "do": "say",
+   "text": "/pilot emptybag"
+  },
+  {
+   "do": "say",
+   "text": "/pilot level 50",
+   "note": "level first, so the potions can be carried"
+  },
+  {
+   "do": "say",
+   "text": "/pilot give 236, 80"
+  },
+  {
+   "do": "say",
+   "text": "/pilot give 237, 80"
+  },
+  {
+   "do": "say",
+   "text": "/pilot gear 3 2"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "inventory"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2136,
+    1160,
+    7
+   ],
+   "note": "f2_steppe: outside the gate (level 50)"
+  },
+  {
+   "do": "watch",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "w8_f2_steppe_1gate"
+  },
+  {
+   "do": "walk",
+   "to": "camp_f2_steppe",
+   "note": "f2_steppe: hub inside the gate",
+   "timeout": 60
+  },
+  {
+   "do": "watch",
+   "seconds": 8,
+   "note": "f2_steppe: hub (should be quiet)"
+  },
+  {
+   "do": "shot",
+   "name": "w8_f2_steppe_2hub"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_steppe_nw_2",
+   "note": "f2_steppe: nw route, crowd spot 2",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "w8_f2_steppe_nw2"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_steppe_nw_3",
+   "note": "f2_steppe: nw route, crowd spot 3",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "w8_f2_steppe_nw3"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_steppe_ne_2",
+   "note": "f2_steppe: ne route, crowd spot 2",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "w8_f2_steppe_ne2"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_steppe_ne_3",
+   "note": "f2_steppe: ne route, crowd spot 3",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "w8_f2_steppe_ne3"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_steppe_se_2",
+   "note": "f2_steppe: se route, crowd spot 2",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "w8_f2_steppe_se2"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_steppe_se_3",
+   "note": "f2_steppe: se route, crowd spot 3",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "w8_f2_steppe_se3"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_steppe_sw_2",
+   "note": "f2_steppe: sw route, crowd spot 2",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "w8_f2_steppe_sw2"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_steppe_sw_3",
+   "note": "f2_steppe: sw route, crowd spot 3",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "w8_f2_steppe_sw3"
+  },
+  {
+   "do": "jump",
+   "to": "f2_temple",
+   "note": "back to Highrest"
+  }
+ ]
+}

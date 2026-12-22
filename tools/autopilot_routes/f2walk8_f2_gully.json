@@ -1,0 +1,208 @@
+{
+ "name": "f2walk8_f2_gully",
+ "about": "Floor 2 R13b walk, round 8 (2026-12-21, live after the HL2 outline pass): f2_gully alone at level 48 with Pilot Mystic; every corner out to its far crowd spot; healed between corners as in rounds 2-7",
+ "character": "Pilot Mystic",
+ "timeout": 2400,
+ "floors": [
+  2
+ ],
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot openfloor"
+  },
+  {
+   "do": "say",
+   "text": "/pilot emptybag"
+  },
+  {
+   "do": "say",
+   "text": "/pilot level 48",
+   "note": "level first, so the potions can be carried"
+  },
+  {
+   "do": "say",
+   "text": "/pilot give 266, 80"
+  },
+  {
+   "do": "say",
+   "text": "/pilot give 237, 80"
+  },
+  {
+   "do": "say",
+   "text": "/pilot gear 3 2"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "inventory"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2265,
+    1239,
+    7
+   ],
+   "note": "f2_gully: outside the gate (level 48)"
+  },
+  {
+   "do": "watch",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "w8_f2_gully_1gate"
+  },
+  {
+   "do": "walk",
+   "to": "camp_f2_gully",
+   "note": "f2_gully: hub inside the gate",
+   "timeout": 60
+  },
+  {
+   "do": "watch",
+   "seconds": 8,
+   "note": "f2_gully: hub (should be quiet)"
+  },
+  {
+   "do": "shot",
+   "name": "w8_f2_gully_2hub"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_gully_nw_2",
+   "note": "f2_gully: nw route, crowd spot 2",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "w8_f2_gully_nw2"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_gully_nw_3",
+   "note": "f2_gully: nw route, crowd spot 3",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "w8_f2_gully_nw3"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_gully_ne_2",
+   "note": "f2_gully: ne route, crowd spot 2",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "w8_f2_gully_ne2"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_gully_ne_3",
+   "note": "f2_gully: ne route, crowd spot 3",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "w8_f2_gully_ne3"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_gully_se_2",
+   "note": "f2_gully: se route, crowd spot 2",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "w8_f2_gully_se2"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_gully_se_3",
+   "note": "f2_gully: se route, crowd spot 3",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "w8_f2_gully_se3"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_gully_sw_2",
+   "note": "f2_gully: sw route, crowd spot 2",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "w8_f2_gully_sw2"
+  },
+  {
+   "do": "walk",
+   "to": "crowd_f2_gully_sw_3",
+   "note": "f2_gully: sw route, crowd spot 3",
+   "timeout": 240
+  },
+  {
+   "do": "watch",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "w8_f2_gully_sw3"
+  },
+  {
+   "do": "jump",
+   "to": "f2_temple",
+   "note": "back to Highrest"
+  }
+ ]
+}

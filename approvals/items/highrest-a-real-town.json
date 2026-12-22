@@ -1,0 +1,18 @@
+{
+  "id": "highrest-a-real-town",
+  "title": "Highrest, a real town (HL3): before and after",
+  "kind": "map",
+  "date": "2026-12-21",
+  "status": "fyi",
+  "ask": "Floor 2's town was a grey cobbled box with nine empty rooms. It is now a herders' town on the cliff terrace: the Switchback climb, the temple in the lap of the Crown, Shearing Square, the Wool Hall, the Forge, the shops, Ledge Row and Rimside, lit streets. Walked in the client by day and at dusk. Nothing to decide; tell me anything you don't like.",
+  "recommend": "",
+  "old": [
+    ".local/review/floor2_audit/01_town_z7.png",
+    ".local/review/floor2_audit/02_town_roofs.png"
+  ],
+  "new": [
+    ".local/review/hl3_east/town_whole_z7.png",
+    ".local/review/hl3_east/town_whole_roofs.png"
+  ],
+  "pictures": []
+}

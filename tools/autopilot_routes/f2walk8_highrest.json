@@ -1,0 +1,208 @@
+{
+ "name": "f2walk8_highrest",
+ "about": "HL3 client walk (2026-12-21): Highrest's streets east and west, a picture at each; run once by day and once at dusk",
+ "character": "Pilot Vanguard",
+ "timeout": 1200,
+ "floors": [
+  2
+ ],
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot level 60"
+  },
+  {
+   "do": "jump",
+   "to": "f2_temple",
+   "note": "Highrest temple"
+  },
+  {
+   "do": "watch",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "w8_hr_temple"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2169,
+    1230,
+    7
+   ],
+   "note": "Highrest: temple forecourt",
+   "timeout": 120
+  },
+  {
+   "do": "watch",
+   "seconds": 4
+  },
+  {
+   "do": "shot",
+   "name": "w8_hr_00"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2157,
+    1239,
+    7
+   ],
+   "note": "Highrest: Shearing Square",
+   "timeout": 120
+  },
+  {
+   "do": "watch",
+   "seconds": 4
+  },
+  {
+   "do": "shot",
+   "name": "w8_hr_01"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2189,
+    1242,
+    7
+   ],
+   "note": "Highrest: east street",
+   "timeout": 120
+  },
+  {
+   "do": "watch",
+   "seconds": 4
+  },
+  {
+   "do": "shot",
+   "name": "w8_hr_02"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2187,
+    1238,
+    7
+   ],
+   "note": "Highrest: stable yard gate",
+   "timeout": 120
+  },
+  {
+   "do": "watch",
+   "seconds": 4
+  },
+  {
+   "do": "shot",
+   "name": "w8_hr_03"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2183,
+    1261,
+    7
+   ],
+   "note": "Highrest: forge yard",
+   "timeout": 120
+  },
+  {
+   "do": "watch",
+   "seconds": 4
+  },
+  {
+   "do": "shot",
+   "name": "w8_hr_04"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2173,
+    1270,
+    7
+   ],
+   "note": "Highrest: Rimside",
+   "timeout": 120
+  },
+  {
+   "do": "watch",
+   "seconds": 4
+  },
+  {
+   "do": "shot",
+   "name": "w8_hr_05"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2191,
+    1261,
+    7
+   ],
+   "note": "Highrest: Rim Lookout",
+   "timeout": 120
+  },
+  {
+   "do": "watch",
+   "seconds": 4
+  },
+  {
+   "do": "shot",
+   "name": "w8_hr_06"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2108,
+    1233,
+    7
+   ],
+   "note": "Highrest: inn (top of the Switchback)",
+   "timeout": 120
+  },
+  {
+   "do": "watch",
+   "seconds": 4
+  },
+  {
+   "do": "shot",
+   "name": "w8_hr_07"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2106,
+    1245,
+    7
+   ],
+   "note": "Highrest: West Gate (foot of the Switchback)",
+   "timeout": 120
+  },
+  {
+   "do": "watch",
+   "seconds": 4
+  },
+  {
+   "do": "shot",
+   "name": "w8_hr_08"
+  },
+  {
+   "do": "walk",
+   "to": [
+    2157,
+    1239,
+    7
+   ],
+   "note": "Highrest: market again",
+   "timeout": 120
+  },
+  {
+   "do": "watch",
+   "seconds": 4
+  },
+  {
+   "do": "shot",
+   "name": "w8_hr_09"
+  }
+ ]
+}
