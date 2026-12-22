@@ -26,11 +26,11 @@ Each hamlet: a winding lane off the road (the road routine, so it winds and lamp
 their doors to the lane, the six house plans mixed so no two neighbours match, a path from every door, kitchen gardens
 where there is room, street trees, a sign naming the hamlet, and its own look (wall styles chosen per hamlet).
 
-**As built (2026-12-21):** 90 new houses in seven hamlets (`maps/hamlets.py`): Watchside 24, Southfield 18,
-Passfoot 17, Ferryside 11, Copse End 9, East Cross 6, Millcross Lanes 5. Floor 1 goes from 59 homes to 149 plus six inn
-rooms, about 2.6 times. Houses go first along the roads that are there, then on open lots near each hamlet with a path
-to the nearest road. The rest of the country is hunting grounds, river, fields and woods; the last 30 or so need room
-made for them (a new road with lots along it), which is open task QA25.
+**As built (2026-12-21/22):** 113 new houses (`maps/hamlets.py`, numbers 2001-2199): Watchside 29, Southfield 17,
+Passfoot 17, Ferryside 12, Millcross Lanes 9, Copse End 8, East Cross 6, and on lanes of their own (QA26) Oldfield 6,
+Larkfield 6, Highmeadow 3. Floor 1 goes from 59 homes to 172 plus six inn rooms (178, three times). Houses go first
+along the roads that are there, then on open lots near each hamlet with a path to the nearest road, and last along new
+winding lanes laid from the nearest road into the open blocks that were left.
 
 ## 3. Rules that keep the map stable (Claude's call)
 
@@ -55,7 +55,7 @@ made for them (a new road with lots along it), which is open task QA25.
 - **Rent:** 150 gold a week, about a third of the cheapest house, from the bank with the same grace rules as houses.
   The server already allows one house per character, so a room is that character's one house (nobody stacks a room on
   a house), and the house-buying level (20) applies to rooms too.
-- Room numbers 2101-2103 (Hearthgate inn) and 2111-2113 (Millcross inn).
+- Room numbers 2201-2203 (Hearthgate inn) and 2211-2213 (Millcross inn); the hamlets use 2001-2199.
 
 ## 5. Server rules this needs
 

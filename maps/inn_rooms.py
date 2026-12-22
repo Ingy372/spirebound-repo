@@ -5,7 +5,7 @@ landing and corridor. Every room is an ordinary house in the engine (renting, it
 Fortune Hall license all work as in a house) with the tier "room" (lib/spirebound/house_tiers.lua), which gives the
 portal, the license and the workshop bench but no mannequins, trophy stands or Open House.
 
-Room numbers: 2101 up in Hearthgate's inn, 2111 up in Millcross's. A room's rent is about a third of the cheapest house.
+Room numbers: 2201 up in Hearthgate's inn, 2211 up in Millcross's (hamlet houses use 2001-2199). A room's rent is about a third of the cheapest house.
 """
 import sys
 
@@ -52,11 +52,11 @@ def hearthgate(m, R, z):
     y0 = P(0, 66)[1]
     X = lambda x: x0 + x - 44          # noqa: E731
     Y = lambda y: y0 + y - 66          # noqa: E731
-    room(m, 2101, "The Lantern and Lark, room 1", 1, X(44), Y(66), X(47), Y(68), z,
+    room(m, 2201, "The Lantern and Lark, room 1", 1, X(44), Y(66), X(47), Y(68), z,
          [(X(x), Y(69)) for x in range(44, 48)], (X(46), Y(69)), "timber")
-    room(m, 2102, "The Lantern and Lark, room 2", 1, X(44), Y(74), X(47), Y(76), z,
+    room(m, 2202, "The Lantern and Lark, room 2", 1, X(44), Y(74), X(47), Y(76), z,
          [(X(x), Y(73)) for x in range(44, 48)], (X(46), Y(73)), "timber")
-    room(m, 2103, "The Lantern and Lark, room 3", 1, X(49), Y(66), X(52), Y(68), z,
+    room(m, 2203, "The Lantern and Lark, room 3", 1, X(49), Y(66), X(52), Y(68), z,
          [(X(x), Y(69)) for x in range(49, 53)], (X(50), Y(69)), "timber")
 
 
@@ -64,9 +64,9 @@ def millcross(m, mx, my, z):
     """Millcross Inn's guest floor (maps/layout_floor1.py): interior x mx+19..30, y my+5..12, a wall down x mx+24 with
     the gap at y 8-9, the stairs at (mx+30, my+6). Two rooms in the west half either side of the gap, one at the east
     half's south end."""
-    room(m, 2111, "Millcross Inn, room 1", 2, mx + 19, my + 5, mx + 23, my + 6, z,
+    room(m, 2211, "Millcross Inn, room 1", 2, mx + 19, my + 5, mx + 23, my + 6, z,
          [(mx + x, my + 7) for x in range(19, 24)], (mx + 21, my + 7), "white", bed=(mx + 23, my + 5))
-    room(m, 2112, "Millcross Inn, room 2", 2, mx + 19, my + 11, mx + 23, my + 12, z,
+    room(m, 2212, "Millcross Inn, room 2", 2, mx + 19, my + 11, mx + 23, my + 12, z,
          [(mx + x, my + 10) for x in range(19, 24)], (mx + 21, my + 10), "white", bed=(mx + 23, my + 11))
-    room(m, 2113, "Millcross Inn, room 3", 2, mx + 25, my + 11, mx + 30, my + 12, z,
+    room(m, 2213, "Millcross Inn, room 3", 2, mx + 25, my + 11, mx + 30, my + 12, z,
          [(mx + x, my + 10) for x in range(25, 31)], (mx + 27, my + 10), "white", bed=(mx + 30, my + 12))

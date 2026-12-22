@@ -29,13 +29,23 @@ HAMLETS = [
      "Passfoot. Stone houses for the folk who keep the Pass road open."),
     ("East Cross", (338, 270), 1, 22, ("sand", "timber", "white"),
      "East Cross. A trading hamlet where the Bandit Track and the Shard Track meet."),
-    ("Watchside", (76, 150), 2, 24, ("stone", "timber"),
+    ("Watchside", (76, 150), 2, 34, ("stone", "timber"),
      "Watchside. Houses along the Watch Road, in sight of the old tower."),
     ("Copse End", (92, 285), 2, 16, ("timber", "brick"),
      "Copse End. Woodcutters' houses where the Copse Road leaves the trees."),
 ]
+# QA26: two hamlets on lanes of their own, laid from the nearest road through open country (anchor, then the lane runs
+# on past it the same way)
+LANE_HAMLETS = [
+    ("Oldfield", (70, 87), 2, 16, ("timber", "stone"),
+     "Oldfield. The first farms west of the Watch Road, older than the town wall."),
+    ("Highmeadow", (172, 114), 1, 12, ("stone", "brick"),
+     "Highmeadow. Shepherds' houses on the slope below the Pass."),
+    ("Larkfield", (367, 96), 1, 12, ("sand", "timber"),
+     "Larkfield. A handful of houses in the north-east meadows."),
+]
 SIZES = [(7, 6), (8, 6), (9, 7), (7, 7), (10, 6), (8, 8), (11, 7)]
-TARGET = 120
+TARGET = 130
 OS_WATER = set(range(4597, 4626))
 
 
@@ -187,6 +197,7 @@ def _build(m, X0, Y0, size, z, rng):
                     not all(_open(m, x, y, z, near, rects, taken, dirt=True) for x, y in box + yard if (x, y) not in inner):
                 continue
             hid = state["hid"]
+            assert hid < 2200, "hamlet house numbers run into the inn rooms (2201 up, maps/inn_rooms.py)"
             style = rng.choice(ham[4])
             hx0, hy0, hw, hh, plan = HP.footprint(hid, x0, y0, w, h, side)
             name = f"{ham[0]} {count[ham[0]] + 1}"
@@ -235,7 +246,7 @@ def _build(m, X0, Y0, size, z, rng):
             if count[ham[0]] >= ham[3] or len(built) >= TARGET:
                 break
             road, dist = nearest_road(cx, cy)
-            if road is None or dist > 30:
+            if road is None or dist > 36:
                 continue
             dx, dy = road[0] - cx, road[1] - cy
             side = ("e" if dx > 0 else "w") if abs(dx) > abs(dy) else ("s" if dy > 0 else "n")
@@ -265,6 +276,44 @@ def _build(m, X0, Y0, size, z, rng):
             built.append(hid)
             count[ham[0]] += 1
             state["hid"] += 1
+    # third pass (QA26): a lane of its own for each lane hamlet, then lots along it
+    for name, (lx, ly), town, cap, styles, sign in LANE_HAMLETS:
+        ham = (name, (X0 + lx, Y0 + ly), town, cap, styles, sign)
+        anchors.append(ham)
+        count[name] = 0
+        ax, ay = ham[1]
+        road, dist = nearest_road(ax, ay)
+        if road is None or dist > 45:
+            continue
+        ux, uy = (ax - road[0]), (ay - road[1])
+        n = max(1, abs(ux) + abs(uy))
+        ends = [(ax + round(ux * L / n), ay + round(uy * L / n)) for L in (22, 14)] + \
+               [(ax + round(-uy * L / n), ay + round(ux * L / n)) for L in (22, 14)] + \
+               [(ax + round(uy * L / n), ay + round(-ux * L / n)) for L in (22, 14)]
+        for end in ends:
+            legs = [(road, (ax, ay)), ((ax, ay), end)]
+            tiles = []
+            for (x1, y1), (x2, y2) in legs:         # Map.road goes along x first, then along y; two tiles wide
+                tiles += [(x, y1) for x in range(min(x1, x2), max(x1, x2) + 1)]
+                tiles += [(x2, y) for y in range(min(y1, y2), max(y1, y2) + 1)]
+            tiles = {(x + a, y + b) for x, y in tiles for a in (0, 1) for b in (0, 1)}
+            if all((x, y) in roadset or _open(m, x, y, z, near, rects, set()) for x, y in tiles):   # a lane may cross
+                break                                                                            # lots' margins
+        else:
+            continue
+        before = set(m.road_tiles)
+        for a_, b_ in legs:
+            m.road(a_, b_, z, width=2, wind=True)
+        lane = sorted({(x, y) for (x, y, zz) in m.road_tiles - before if zz == z})
+        roadset |= set(lane)
+        roads.extend(lane)
+        for p in lane:
+            roadgrid.setdefault((p[0] // 16, p[1] // 16), []).append(p)
+            taken.discard(p)
+        for rx, ry in lane:
+            if count[name] >= cap:
+                break
+            try_lots(rx, ry, ham, roadset)
     OS.house_paths(m, built[first_pass:], z, reach=40)
     hid = state["hid"]
     # a sign at each hamlet that got houses, on the road verge nearest its anchor

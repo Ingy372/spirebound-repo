@@ -113,6 +113,14 @@
  },
  {
   "at": [
+   1173,
+   1101,
+   7
+  ],
+  "text": "Hunting grounds. The Bramble Run: north."
+ },
+ {
+  "at": [
    1339,
    1290,
    7
@@ -169,6 +177,14 @@
  },
  {
   "at": [
+   1393,
+   1100,
+   7
+  ],
+  "text": "Hunting grounds. Smugglers' Ridge: north."
+ },
+ {
+  "at": [
    1346,
    1061,
    7
@@ -211,6 +227,14 @@
   "at": [
    1073,
    1143,
+   7
+  ],
+  "text": "Hunting grounds. The Old Watchtower: north."
+ },
+ {
+  "at": [
+   1052,
+   1092,
    7
   ],
   "text": "Hunting grounds. The Old Watchtower: north."
