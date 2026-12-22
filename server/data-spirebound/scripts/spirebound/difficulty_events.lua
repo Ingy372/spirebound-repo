@@ -258,15 +258,22 @@ function SpireDifficulty.youngBlessings(player)
 	if Difficulty.get(player) > Difficulty.NORMAL or player:getLevel() >= Difficulty.FREE_DEATH_LEVEL then
 		return 0
 	end
+	-- CR7 (2026-12-22): the record names each blessing given free, so reaching 30 takes back only those. It said only
+	-- "some were free", and reaching 30 took every blessing: a Hardcore climber who bought the priest's five below 30 and
+	-- then stepped down to Normal lost them at 30 (the free ones filled only the missing three).
+	local s = player:kv():scoped("spirebound")
+	local had = s:get("freeBless")
+	local free = type(had) == "table" and had or {}
 	local given = 0
 	for b = 1, SpireDifficulty.BLESSINGS do
 		if not player:hasBlessing(b) then
 			player:addBlessing(b, 1)
 			given = given + 1
+			free[tostring(b)] = true
 		end
 	end
 	if given > 0 then
-		player:kv():scoped("spirebound"):set("freeBless", true)
+		s:set("freeBless", had == true and true or free) -- an old record ("true": which ones is not known) stays as it was
 	end
 	return given
 end
@@ -276,13 +283,14 @@ end
 -- Takes back the blessings the game gave for free (never bought). Returns how many.
 function SpireDifficulty.takeBackFreeBlessings(player)
 	local s = player:kv():scoped("spirebound")
-	if not s:get("freeBless") then
+	local free = s:get("freeBless")
+	if not free then
 		return 0
 	end
 	s:remove("freeBless")
 	local taken = 0
 	for b = 1, SpireDifficulty.BLESSINGS do
-		if player:hasBlessing(b) then
+		if player:hasBlessing(b) and (free == true or free[tostring(b)]) then -- only the ones the game gave (CR7)
 			player:removeBlessing(b, 1)
 			taken = taken + 1
 		end

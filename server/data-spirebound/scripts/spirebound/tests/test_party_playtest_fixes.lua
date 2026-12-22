@@ -201,7 +201,10 @@ end)
 SpireTest.add("party fixes P1-5c: Normal climbers below 30 get their blessings back at login; others don't", function()
 	local tag = "bless" .. os.time()
 	local p = deathPlayer(tag .. "n", Difficulty.NORMAL, 29, 0)
-	p.bless[1] = true -- what the playtest characters had left after a death
+	SpireTest.eq(SpireDifficulty.youngBlessings(p), SpireDifficulty.BLESSINGS, "the first login: all given")
+	for b = 2, SpireDifficulty.BLESSINGS do -- a death took all but the first (what the playtest characters had left)
+		p.bless[b] = nil
+	end
 	SpireTest.eq(SpireDifficulty.youngBlessings(p), SpireDifficulty.BLESSINGS - 1, "the missing ones are given")
 	SpireTest.eq(p:hasBlessing(5), true, "fully blessed")
 	SpireTest.eq(SpireDifficulty.youngBlessings(p), 0, "nothing more next time")
