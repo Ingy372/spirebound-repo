@@ -23,7 +23,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / ".local" / "client"
 OUT = ROOT / ".local" / "friend"
 SKIP_SUFFIX = (".pdb", ".ilk")
-SKIP_NAMES = {"run.json", "autopilot_cmd.json", "autopilot_state.json"}
+# (otclient.log: Jay's own client log, 2026-12-22 friend-path check)
+SKIP_NAMES = {"run.json", "autopilot_cmd.json", "autopilot_state.json", "otclient.log", "autopilot_log.txt"}
 
 
 def tailscale_ip():
@@ -49,7 +50,7 @@ if command -v apt-get >/dev/null; then
 else
   echo "This script needs a Debian/Ubuntu computer (apt-get)."; exit 1
 fi
-echo "Downloading the Spirebound client from $SERVER (about 230 MB)..."
+echo "Downloading the Spirebound client from $SERVER (about 400 MB)..."
 mkdir -p "$DEST"
 curl -fL "http://$SERVER:8090/spirebound-client.zip" -o "$DEST/client.zip"
 rm -rf "$DEST/client"
@@ -81,7 +82,7 @@ $src  = if ($env:SPIRE_SERVER_URL) { $env:SPIRE_SERVER_URL } else { 'http://__IP
 $dest = if ($env:SPIRE_DEST) { $env:SPIRE_DEST } else { Join-Path $env:LOCALAPPDATA 'Spirebound' }
 Write-Host ''
 Write-Host '  SPIREBOUND - installing the game client' -ForegroundColor Yellow
-Write-Host "  Downloading from Jay's server (about 230 MB, a few minutes)..."
+Write-Host "  Downloading from Jay's server (about 400 MB, a few minutes)..."
 New-Item -ItemType Directory -Force -Path $dest | Out-Null
 $zip = Join-Path $dest 'client.zip'
 try {
@@ -185,6 +186,7 @@ def selftest():
     assert "irm http://__IP__:8090/setup.ps1 | iex" in INDEX and "irm http://__IP__:8090/setup.ps1 | iex" in INVITE
     assert "8080/signup" in INDEX and "8080/signup" in INVITE, "friends are sent to the sign-up page"
     assert "Unblock-File" in WIN_SETUP and "Expand-Archive" in WIN_SETUP
+    assert {"otclient.log", "run.json"} <= SKIP_NAMES, "Jay's own log and the autopilot's run file never ship"
     assert "__IP__:8080/status.json" in INDEX and "is down" in INDEX, "BT6: the page says whether the server is up"
     print("make_friend_client selftest: OK")
 
