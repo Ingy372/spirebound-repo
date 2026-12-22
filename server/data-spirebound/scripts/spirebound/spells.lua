@@ -1626,6 +1626,9 @@ for i, row0 in ipairs(SpireSpells.list) do
 		end
 		if not SpireSpells.TRACE[player:getId()] then
 			local ok = cast(player, var)
+			if ok and row0.ranks then -- SP2: a spell that grows by being cast
+				SpireSpells.countCast(player, row0)
+			end
 			local back = ok and isAttack and SpireFold and SpireFold.manaBack(row.mana, player:getVocation():getBaseId()) or 0
 			back = back - (ok and SpireSpells.effective(row, player:getLevel()).extraMana or 0) -- SP2: an upgraded spell costs more
 			if back ~= 0 then -- SK1: a moment later, after the engine has taken the spell's mana
@@ -1761,6 +1764,26 @@ function buffs.onHealthChange(creature, attacker, primaryDamage, primaryType, se
 		primaryDamage = SpireBuffs.apply(primaryDamage, rp, mp)
 		secondaryDamage = SpireBuffs.apply(secondaryDamage, rp, mp)
 	end
+	-- SP2: a ranked mana shield pays less mana for each point of damage it takes, and warns when mana runs low (Jay,
+	-- Q155: the shield "is really the core mechanic of what they use to fight"). This event runs before the engine
+	-- takes the hit out of the mana, so the hit is made smaller here by what the shield saves.
+	local warded = creature:isPlayer() and attacker and attacker ~= creature and creature:getCondition(CONDITION_MANASHIELD) and creature:getPlayer()
+	if warded and warded:getMana() > 0 and (primaryDamage ~= 0 or secondaryDamage ~= 0) then
+		local sign = (primaryDamage < 0 or secondaryDamage < 0) and -1 or 1
+		local size, mana = math.abs(primaryDamage) + math.abs(secondaryDamage), warded:getMana()
+		local row = SpireRanks.wardRow(warded:getVocation():getBaseId())
+		local paid, rest = SpireRanks.wardSplit(size, mana, row and SpireRanks.of(warded, row) or 1)
+		if paid + rest < size then
+			local sec = math.min(math.abs(secondaryDamage), paid + rest)
+			primaryDamage, secondaryDamage = sign * (paid + rest - sec), sign * sec
+		end
+		if SpireRanks.wardWarns(mana, mana - paid, warded:getMaxMana(), SpireSpells.wardWarned[cid], now) then
+			SpireSpells.wardWarned[cid] = now
+			fx(creature:getPosition(), CONST_ME_POFF)
+			fx(creature:getPosition(), CONST_ME_STUN)
+			warded:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Your mana shield is failing: a quarter of your mana is left.")
+		end
+	end
 	if SpirePerks and SpirePerks.onDealt and creature:isMonster() then -- floor perks (R12)
 		primaryDamage = SpirePerks.onDealt(attacker, creature, primaryDamage)
 	end
@@ -1811,6 +1834,25 @@ function buffs.onHealthChange(creature, attacker, primaryDamage, primaryType, se
 end
 buffs:register()
 
+-- SP2: count a cast of a ranked spell; say so when it reaches a new rank
+function SpireSpells.countCast(player, row, n)
+	local store = player:kv():scoped(SpireRanks.KV)
+	local before = store:get(row.words) or 0
+	local after = before + (n or 1)
+	store:set(row.words, after)
+	local rank = SpireRanks.rank(row, after)
+	if rank > SpireRanks.rank(row, before) then
+		local what = row.ranks == "ward" and string.format("each point of damage it takes now costs %s mana", tostring(SpireRanks.WARD_COST[rank]))
+			or string.format("it is %d%% stronger", math.floor(SpireRanks.BONUS[rank] * 100 + 0.5))
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("%s has reached rank %d: %s.", row.name, rank, what))
+		fx(player:getPosition(), CONST_ME_OPENING_MAGIC_BOOK)
+		fx(player:getPosition(), row.effect)
+	end
+	return rank
+end
+
+SpireSpells.wardWarned = {} -- playerId -> time of the shield's last warning
+
 -- "You learned" message on level up; buff event on login
 local advance = CreatureEvent("SpireSpellUnlock")
 function advance.onAdvance(player, skill, oldLevel, newLevel)
@@ -1859,6 +1901,7 @@ SpireCleanup.add(function(cid)
 	SpireBuffs.reflect[cid], SpireBuffs.seed[cid], SpireClash.state[cid] = nil, nil, nil
 	SpireBuffs.held[cid] = nil
 	SpireSpells.LAST[cid] = nil
+	SpireSpells.wardWarned[cid] = nil
 end)
 
 -- ST1 Spellbreaker: when a monster marked by Sundering Bolt dies, the mark jumps to the nearest monster (style spec 7.5)

@@ -751,6 +751,30 @@ function rv.onSay(player, words, param)
 		player:addMana(player:getMaxMana())
 		rec.mana = player:getMana()
 		SpireSpells.LAST[player:getId()] = nil
+	elseif cmd == "spward" then -- SP2 "/rv spward <casts>": your shield as if cast that many times; logs its rank
+		local row = SpireRanks.wardRow(player:getVocation():getBaseId())
+		if row then
+			player:kv():scoped(SpireRanks.KV):set(row.words, tonumber(rest) or 0)
+		end
+		player:setMaxMana(2000)
+		player:addMana(2000)
+		logger.info("[LOADTEST] rv spward {} rank={} shield={}", player:getName(), row and SpireRanks.of(player, row) or 0, player:getCondition(CONDITION_MANASHIELD) and 1 or 0)
+	elseif cmd == "sphit" then -- SP2 "/rv sphit <damage> [mana]": a monster's hit of exactly that size (your mana set first if given)
+		local dmg, mana = rest:match("^(%d+)%s*(%d*)")
+		dmg = tonumber(dmg) or 100
+		if tonumber(mana) then
+			player:addMana(tonumber(mana) - player:getMana())
+		end
+		SpireSpells.wardWarned[player:getId()] = nil
+		local p = player:getPosition()
+		local m = Game.createMonster("Field Rat", Position(p.x + 1, p.y, p.z), false, true)
+		local mana0, hp0 = player:getMana(), player:getHealth()
+		if m then
+			doTargetCombatHealth(m, player, COMBAT_PHYSICALDAMAGE, -dmg, -dmg, CONST_ME_NONE, ORIGIN_MELEE)
+			m:remove()
+		end
+		logger.info("[LOADTEST] rv sphit {} mana={} health={} warned={} shield={}", player:getName(), mana0 - player:getMana(), hp0 - player:getHealth(),
+			SpireSpells.wardWarned[player:getId()] and 1 or 0, player:getCondition(CONDITION_MANASHIELD) and 1 or 0)
 	elseif cmd == "spaim" then -- SP2: target the first rat only now, so the spell lands before the weapon's own hit
 		local c = Creature(((sp2[player:getId()] or {}).ids or {})[1] or 0)
 		if c then

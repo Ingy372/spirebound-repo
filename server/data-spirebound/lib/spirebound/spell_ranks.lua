@@ -1,0 +1,87 @@
+-- Spell ranks (SP2, docs/superpowers/specs/2026-12-21-spell-progression-design.md 5.4 and 6). A few spells grow by
+-- being cast: rank 2 and rank 3. Pure rules here; the counting and the effects are in scripts/spirebound/spells.lua.
+--   signature spells (row.ranks == true): three per class, a little stronger and a grander look per rank
+--   the two mana shields (row.ranks == "ward"): each point of damage the shield takes costs less mana per rank
+SpireRanks = {
+	CASTS = { 400, 2500 }, -- casts for rank 2 and rank 3 (about 3 and 18 hours of hunting with the spell)
+	BONUS = { 0, 0.05, 0.10 }, -- stronger by this share at rank 1, 2, 3
+	WARD_CASTS = { 40, 250 }, -- a shield is cast about twenty times an hour: about 2 and 12 hours
+	WARD_COST = { 1, 0.9, 0.8 }, -- mana per point of damage the shield takes
+	WARD_WARN = 0.25, -- the shield warns when mana falls below this share
+	WARD_WARN_EVERY = 10, -- seconds between two warnings
+	KV = "spirebound-casts", -- per character: spell words -> times cast
+}
+
+-- Pure: the thresholds for a row
+function SpireRanks.steps(row)
+	return row.ranks == "ward" and SpireRanks.WARD_CASTS or SpireRanks.CASTS
+end
+
+-- Pure: the rank (1 to 3) of a ranked row after this many casts; 1 for a row without ranks
+function SpireRanks.rank(row, casts)
+	if not row.ranks then
+		return 1
+	end
+	local steps, rank = SpireRanks.steps(row), 1
+	for i, need in ipairs(steps) do
+		if (casts or 0) >= need then
+			rank = i + 1
+		end
+	end
+	return rank
+end
+
+-- Pure: casts still needed for the next rank, or nil at rank 3 (and for a row without ranks)
+function SpireRanks.toNext(row, casts)
+	if not row.ranks then
+		return nil
+	end
+	for _, need in ipairs(SpireRanks.steps(row)) do
+		if (casts or 0) < need then
+			return need - (casts or 0), need
+		end
+	end
+	return nil
+end
+
+-- Pure: the mana a shield of this rank pays for a hit of this size (never less than 1 for a real hit)
+function SpireRanks.wardCost(damage, rank)
+	if damage <= 0 then
+		return 0
+	end
+	return math.max(1, math.floor(damage * (SpireRanks.WARD_COST[rank] or 1) + 0.5))
+end
+
+-- Pure: a hit of this size on a shield of this rank with this much mana: the mana it costs, and what goes through to
+-- health when the mana runs out
+function SpireRanks.wardSplit(size, mana, rank)
+	local cost = SpireRanks.wardCost(size, rank)
+	if cost <= mana then
+		return cost, 0
+	end
+	local covered = math.floor(mana / (SpireRanks.WARD_COST[rank] or 1)) -- damage the last of the mana still covers
+	return mana, math.max(0, size - covered)
+end
+
+-- Pure: should the shield warn? (mana fell through the warning line with this hit, and it has not warned just now)
+function SpireRanks.wardWarns(manaBefore, manaAfter, maxMana, lastWarn, now)
+	local line = maxMana * SpireRanks.WARD_WARN
+	return manaBefore >= line and manaAfter < line and (not lastWarn or now - lastWarn >= SpireRanks.WARD_WARN_EVERY)
+end
+
+-- The row of a class's mana shield (nil for the fighters)
+function SpireRanks.wardRow(baseVocation)
+	for _, row in ipairs(SpireSpells.list) do
+		if row.ranks == "ward" and SpireSpells.allowed(row, baseVocation) then
+			return row
+		end
+	end
+end
+
+function SpireRanks.casts(player, row)
+	return player:kv():scoped(SpireRanks.KV):get(row.words) or 0
+end
+
+function SpireRanks.of(player, row)
+	return SpireRanks.rank(row, SpireRanks.casts(player, row))
+end

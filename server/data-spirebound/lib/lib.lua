@@ -14,6 +14,7 @@ dofile(DATA_DIRECTORY .. "/lib/spirebound/floors.lua")
 dofile(DATA_DIRECTORY .. "/lib/spirebound/fold_data.lua") -- written by tools/balance.py
 dofile(DATA_DIRECTORY .. "/lib/spirebound/fold.lua") -- the shelved sword skills' damage, folded into hits and spells (SK1)
 dofile(DATA_DIRECTORY .. "/lib/spirebound/twin_fang.lua")
+dofile(DATA_DIRECTORY .. "/lib/spirebound/spell_ranks.lua") -- SP2: spells that grow by being cast
 dofile(DATA_DIRECTORY .. "/lib/spirebound/world_points.lua")
 dofile(DATA_DIRECTORY .. "/lib/spirebound/bosses.lua")
 dofile(DATA_DIRECTORY .. "/lib/spirebound/spells.lua")

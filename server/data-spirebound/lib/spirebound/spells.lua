@@ -24,6 +24,7 @@
 --   gains    { { level, name, text, set = { fields } } }: the spell learns something at that level (no new button)
 --   finale   { mult, shoot, effect }: the last of several hits is a heavier one; extraMana: more mana from then on
 --   untilLevel / becomes   the spell stops at that level, replaced by the named one
+--   ranks    true: a signature spell that grows by being cast; "ward": a mana shield that does (lib/spirebound/spell_ranks.lua)
 --   retired  "Other Spell": folded into that spell; the row stays in the list so the ids after it do not move
 
 SpireSpells = {}
@@ -137,7 +138,7 @@ SpireSpells.list = {
 	{ name = "Ember Strike", words = "ember strike", voc = { A }, level = 1, mana = 20, cd = 2, kind = "attack_target", element = COMBAT_FIREDAMAGE, min = 1.2, max = 2.0, shoot = CONST_ANI_FIRE, effect = CONST_ME_FIREATTACK, evolve = { { level = 50, impact2 = CONST_ME_EXPLOSIONHIT }, { level = 120, effect = SpireFx.EMBER_PILLAR, impact2 = CONST_ME_EXPLOSIONHIT } }, gains = { { level = 31, name = "Brand", text = "it leaves the monster burning", set = { dot = { type = CONDITION_FIRE, ticks = 4, interval = 2000, pct = 0.1 } } } } },
 	{ name = "Mending Spark", words = "mending spark", voc = { A }, level = 4, mana = 25, cd = 1, kind = "heal_self", min = 1.0, max = 1.6, base = 10, effect = CONST_ME_PURPLEENERGY },
 	{ name = "Volt Strike", words = "volt strike", voc = { A }, level = 9, mana = 20, cd = 2, kind = "attack_target", element = COMBAT_ENERGYDAMAGE, min = 1.2, max = 2.0, shoot = CONST_ANI_ENERGY, effect = CONST_ME_PURPLE_ELECTRIC_SPARK, evolve = { { level = 50, impact2 = CONST_ME_ENERGYHIT }, { level = 120, effect = SpireFx.VIOLET_BOLT, impact2 = CONST_ME_ENERGYHIT } } },
-	{ name = "Mana Ward", words = "mana ward", voc = { A }, level = 7, mana = 20, cd = 14, kind = "manashield", duration = 180, effect = CONST_ME_PURPLETELEPORT },
+	{ name = "Mana Ward", words = "mana ward", voc = { A }, level = 7, mana = 20, cd = 14, kind = "manashield", duration = 180, effect = CONST_ME_PURPLETELEPORT, ranks = "ward" },
 	{ name = "Forked Arc", words = "forked arc", voc = { A }, level = 12, mana = 45, cd = 6, kind = "attack_target", element = COMBAT_ENERGYDAMAGE, min = 0.9, max = 1.5, chain = { jumps = 3, range = 3, falloff = 0.75 }, shoot = CONST_ANI_ENERGY, effect = CONST_ME_PURPLE_ELECTRIC_SPARK },
 	{ name = "Fireburst Wave", words = "fireburst wave", voc = { A }, level = 14, mana = 80, cd = 4, kind = "attack_area", area = "wave", element = COMBAT_FIREDAMAGE, min = 1.3, max = 2.1, cast = CONST_ME_ORANGE_ENERGY_SPARK, effect = CONST_ME_FIREAREA, anim = "sweep", step = 80 },
 	{ name = "Ember Barrage", words = "ember barrage", voc = { A }, level = 17, mana = 50, cd = 6, kind = "attack_target", element = COMBAT_FIREDAMAGE, min = 0.5, max = 0.8, hits = 4, hitGap = 150, shoot = CONST_ANI_FIRE, effect = CONST_ME_FIREATTACK, gains = { { level = 52, name = "Comet", text = "its last bolt is a comet", set = { finale = { mult = 2.5, shoot = CONST_ANI_FIRE, effect = SpireFx.METEOR }, extraMana = 40 } } } },
@@ -170,7 +171,7 @@ SpireSpells.list = {
 	{ name = "Frost Strike", words = "frost strike", voc = { M }, level = 1, mana = 20, cd = 2, kind = "attack_target", element = COMBAT_ICEDAMAGE, min = 1.2, max = 2.0, shoot = CONST_ANI_ICE, effect = CONST_ME_ICEATTACK, evolve = { { level = 50, impact2 = CONST_ME_ICEAREA }, { level = 120, effect = SpireFx.ICE_SPIRES, impact2 = CONST_ME_ICEAREA } } },
 	{ name = "Dewfall", words = "dewfall", voc = { M }, level = 2, mana = 25, cd = 1, kind = "heal_self", min = 1.1, max = 1.8, base = 12, effect = CONST_ME_GREEN_RINGS },
 	-- Jay, 2026-12-14 (Q155): the mana shield is "the core mechanic of what they use to fight": both casters at level 7, cheap to cast
-	{ name = "Mist Veil", words = "mist veil", voc = { M }, level = 7, mana = 20, cd = 14, kind = "manashield", duration = 180, effect = SpireFx.LEAF_WARD },
+	{ name = "Mist Veil", words = "mist veil", voc = { M }, level = 7, mana = 20, cd = 14, kind = "manashield", duration = 180, effect = SpireFx.LEAF_WARD, ranks = "ward" },
 	{ name = "Sapdrain", words = "sapdrain", voc = { M }, level = 11, mana = 25, cd = 6, kind = "attack_target", element = COMBAT_EARTHDAMAGE, min = 0.7, max = 1.2, leech = 0.5, shoot = CONST_ANI_SMALLEARTH, effect = CONST_ME_SMALLPLANTS },
 	{ name = "Thorn Strike", words = "thorn strike", voc = { M }, level = 8, mana = 20, cd = 2, kind = "attack_target", element = COMBAT_EARTHDAMAGE, min = 1.2, max = 2.0, shoot = CONST_ANI_EARTH, effect = CONST_ME_CARNIPHILA, evolve = { { level = 50, impact2 = CONST_ME_PLANTATTACK }, { level = 120, effect = SpireFx.THORN_BURST } } },
 	{ name = "Mend Other", words = "mend other", voc = { M }, level = 5, mana = 70, cd = 1, kind = "heal_target", min = 1.6, max = 2.6, base = 20, shoot = CONST_ANI_GREENSTAR, effect = CONST_ME_MAGIC_GREEN },

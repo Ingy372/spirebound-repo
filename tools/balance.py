@@ -559,6 +559,13 @@ FOLD_CLASSES = {"Arcanist": 1, "Mystic": 2, "Ranger": 3, "Vanguard": 4}        #
 # cast spells in the gaps), so their attack spells give a quarter of their mana back.
 FOLD_TUNE = {"Vanguard": 1.0, "Ranger": 1.25, "Arcanist": 1.0, "Mystic": 1.0}
 FOLD_MANA_BACK = {"Vanguard": 0.25, "Ranger": 0.25}
+# SP2 (2026-12-21, docs/superpowers/specs/2026-12-21-spell-progression-design.md section 6): the casters got nothing from
+# the fold (the testers never used their wand and rod skills), yet from level 15 they deal 55 to 75% of the fighters'
+# damage. Their own damage to monsters rises in a straight line from x1 at CASTER_STEP_FROM to this at CASTER_STEP_TO,
+# and is held from there. Short of parity on purpose (casters hit many monsters at once).
+CASTER_STEP = {"Arcanist": 1.30, "Mystic": 1.30}
+CASTER_STEP_FROM, CASTER_STEP_TO = 10, 22
+CASTER_STEP_MAX = 1.40         # more than this and the casters pass the fighters on one monster
 FOLD_MAX = 3.0                 # the Vanguard's skills dealt about two thirds of its damage on the Bandit Road (x2.9); more than x3 is a mistake
 FOLD_KILLS_WITHIN = 0.10       # the after-measurement: each class's kills an hour within 10% of before
 FOLD_MANA_MORE = (0.15, 6)     # ... and no class drinking clearly more mana: at most +15% or +6 potions an hour
@@ -596,7 +603,27 @@ def fold_table(shares=None, tune=None):
             m = round(1 + tune[cls] * (1 / (1 - k) - 1), 3)      # (the correction scales what is added, never the hit itself)
             if not steps or steps[-1][1] != m:
                 steps.append((lv, m))
+        if cls in CASTER_STEP:      # SP2: the casters' step on top
+            base = lambda lv: [m for from_lv, m in steps if from_lv <= lv][-1]
+            share = lambda lv: min(1.0, max(0.0, (lv - CASTER_STEP_FROM) / (CASTER_STEP_TO - CASTER_STEP_FROM)))
+            stepped = []
+            for lv in sorted({from_lv for from_lv, _ in steps} | set(range(CASTER_STEP_FROM + 1, CASTER_STEP_TO + 1))):
+                m = round(base(lv) * (1 + (CASTER_STEP[cls] - 1) * share(lv)), 3)
+                if not stepped or stepped[-1][1] != m:
+                    stepped.append((lv, m))
+            steps = stepped
         out[cls] = steps
+    return out
+
+
+def caster_step_problems(step=None):
+    step = step or CASTER_STEP
+    out = []
+    for cls, m in step.items():
+        if not 1.0 <= m <= CASTER_STEP_MAX:
+            out.append(f"casters' step: the {cls}'s is x{m}, outside 1 to {CASTER_STEP_MAX}")
+    if sorted(step) != ["Arcanist", "Mystic"]:
+        out.append("casters' step: it is for the Arcanist and the Mystic only (the fighters have the fold)")
     return out
 
 
@@ -643,6 +670,7 @@ def fold_problems(shares=None, tune=None, after=None, written=None):
             if m < last:
                 problems.append(f"sword-skill fold: the {cls}'s fold falls at level {lv} ({m} after {last})")
             last = m
+    problems += caster_step_problems()
     text = written if written is not None else (FOLD_LUA.read_text(encoding="utf-8") if FOLD_LUA.exists() else "")
     if text != fold_lua(table):
         problems.append("sword-skill fold: lib/spirebound/fold_data.lua is not what tools/balance.py writes (rerun it, commit both)")
@@ -669,7 +697,10 @@ def fold_markdown():
          "the first ground's number up to its level, a straight line between the measured levels, the last number from there on "
          "(nothing above was measured). "
          + "Attack spells give " + ", ".join(f"the {c} {s:.0%}" for c, s in FOLD_MANA_BACK.items()) + " of their mana back "
-         "(after the first re-measurement: with the free sword skills gone these two cast more spells).", "",
+         "(after the first re-measurement: with the free sword skills gone these two cast more spells). "
+         + "The casters' step (SP2, 2026-12-21): the testers never used the wand and rod skills, so the fold gave the casters "
+         "nothing, yet from level 15 they deal 55 to 75% of the fighters' damage. Their damage to monsters rises from x1 at level "
+         + f"{CASTER_STEP_FROM} to " + " and ".join(f"x{m:.2f} (the {c})" for c, m in CASTER_STEP.items()) + f" at level {CASTER_STEP_TO}, and is held.", "",
          "| Class | " + " | ".join(f"Share from sword skills at level {lv} | Hits and spells now" for lv in lvs) + " |",
          "|---|" + "---|---|" * len(lvs)]
     for cls in CLASSES:
@@ -896,6 +927,12 @@ def main(argv):
         assert not fold_problems(ok, written=good), fold_problems(ok, written=good)
         tv = dict(fold_table(ok)["Vanguard"])
         assert abs(tv[1] * 0.8 - 1) < 0.001 and abs(tv[20] * 0.5 - 1) < 0.001, "the fold must give back exactly what the skills dealt"
+        ta, flat = dict(fold_table(ok)["Arcanist"]), {c: {10: 0.0, 22: 0.0} for c in FOLD_CLASSES}
+        tf = fold_table(flat)["Arcanist"]
+        assert tf[0] == (1, 1.0) and tf[-1] == (CASTER_STEP_TO, CASTER_STEP["Arcanist"]) and dict(tf)[16] == 1.15, f"the casters' step must rise from 10 to 22: {tf}"
+        assert fold_table(flat)["Vanguard"] == [(1, 1.0)], "the casters' step is not for the fighters"
+        assert any("outside 1 to" in p for p in caster_step_problems({"Arcanist": 1.6, "Mystic": 1.3})), "a casters' step over the limit must fail"
+        assert any("only" in p for p in caster_step_problems({"Arcanist": 1.3, "Mystic": 1.3, "Ranger": 1.1})), "a fighter with a casters' step must fail"
         assert abs(tv[15] * 0.65 - 1) < 0.002 and max(tv) == 20, "a straight line between the measured levels, held after the last"
         assert any("outside 1 to" in p for p in fold_problems({c: {10: 0.7} for c in FOLD_CLASSES}, written=good)), "a fold over the limit must fail"
         assert any("no measured damage" in p for p in fold_problems({**ok, "Mystic": None}, written=good)), "an unmeasured class must fail"

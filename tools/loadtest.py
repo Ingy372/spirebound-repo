@@ -613,6 +613,19 @@ REVIEW_CASES = [
                       ("level", 17), ("say", "springtide"), ("level", 51), ("set", "single"), ("say", "hailshards"), ("level", 52), ("set", "single"), ("say", "hailshards")]),
          check=_sp2_check([dict(health=(1, 20)), dict(health=(21, 99999)), dict(health=(1, 20)), dict(health=(21, 99999)), dict(mult=100, finale=0, extra=0), dict(mult=100, finale=1, extra=35)],
                           "no heal for a friend at 4, one at 5; no party heal at 16, one at 17; Hailshards plain at 51, ending in a spike at 52 (35 more mana)")),
+    dict(name="SP2 the mana shield: cheaper per hit at rank 2 and 3, and it warns at a quarter mana", voc=1, level=30, stay=4,
+         logins=[[(3, "say", "/rv spward 0"), (1, "say", "mana ward"), (2.5, "say", "/rv spward 0"), (0.5, "say", "/rv sphit 100"),
+                  (0.5, "say", "/rv spward 40"), (0.5, "say", "/rv sphit 100"), (0.5, "say", "/rv spward 250"), (0.5, "say", "/rv sphit 100"),
+                  (0.5, "say", "/rv sphit 100 550"), (0.5, "say", "/rv sphit 100 1500")]],
+         check=lambda lines: ((lambda w, h: (
+             [x["rank"] for x in w[1:]] == [1, 2, 3] and w[1]["shield"] == 1 and h[0]["mana"] > h[1]["mana"] > h[2]["mana"] and abs(h[1]["mana"] - 0.9 * h[0]["mana"]) <= 1 and abs(h[2]["mana"] - 0.8 * h[0]["mana"]) <= 1
+             and all(x["health"] == 0 for x in h) and h[3]["warned"] == 1 and h[4]["warned"] == 0,
+             "a hit of 100 on the shield costs %s mana at ranks %s, no health; from 550 of 2,000 mana it warns (%s), from 1,500 it does not (%s)"
+             % ([x["mana"] for x in h[:3]], [x["rank"] for x in w[1:]], h[3]["warned"], h[4]["warned"])))(_rv(lines, "spward"), _rv(lines, "sphit")))),
+    dict(name="SP2 a Vanguard has no shield to rank: a hit costs health, never mana", voc=4, level=30, stay=3,
+         logins=[[(3, "say", "/rv spward 250"), (0.5, "say", "/rv sphit 100")]],
+         check=lambda lines: ((lambda w, h: (w[0]["rank"] == 0 and h[0]["mana"] == 0 and h[0]["health"] > 0,
+                                             "rank %s, the hit cost %s mana and %s health" % (w[0]["rank"], h[0]["mana"], h[0]["health"])))(_rv(lines, "spward"), _rv(lines, "sphit")))),
     dict(name="SK2 a sword kill counts for the Twin Fang trial and the daily goal", voc=4, level=30,
          logins=[[(3, "say", "/rv skprep 0"), (1, "say", "/rv skkill " + XP_MONSTER), (2, "say", "/rv skkill " + XP_MONSTER + " 59")]],
          stay=10, check=_check_sk_kill),
