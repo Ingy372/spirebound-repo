@@ -87,6 +87,7 @@ def spell_rows():
     for line in (LIB / "spells.lua").read_text(encoding="utf-8").splitlines():
         if not line.startswith("\t{ name = "):
             continue
+        full, line = line, line.split(", gains = ")[0]      # SP2: what a spell learns later is not part of its first form
         r = {"name": field(line, "name"), "words": field(line, "words"), "kind": field(line, "kind"),
              "mana": int(field(line, "mana", r"(\d+)") or 0), "cd": float(field(line, "cd", r"([\d.]+)") or 0),
              "element": ELEMENT.get(field(line, "element", r"COMBAT_([A-Z]+)DAMAGE") or "", None),
@@ -95,6 +96,10 @@ def spell_rows():
         r["voc"] = [1, 2, 3, 4] if voc == '"all"' else [VOC[v] for v in re.findall(r"[AMRV]", voc)]
         lv = re.search(r"\blevel = (\d+|\{[^}]*\})", line).group(1)
         r["levels"] = {VOC[k]: int(n) for k, n in re.findall(r"\[([AMRV])\] = (\d+)", lv)} if lv.startswith("{") else {v: int(lv) for v in r["voc"]}
+        r["retired"] = field(full, "retired")          # SP2: folded into another spell; keeps its place (ids)
+        r["gains"] = [(int(l), n, t) for l, n, t in re.findall(r'\{ level = (\d+), name = "([^"]*)", text = "([^"]*)"', full)]
+        u = re.search(r'untilLevel = (\d+), becomes = "([^"]*)"', full)
+        r["until"] = (int(u.group(1)), u.group(2)) if u else None
         rows.append(r)
     return rows
 
@@ -141,6 +146,8 @@ def entry(key, **f):
 def spellinfo():
     out = []
     for i, r in enumerate(spell_rows(), 1):
+        if r["retired"]:
+            continue
         g = group_of(r)
         vocs = sorted(r["voc"]) + [v + 4 for v in sorted(r["voc"])]
         desc = WHAT.get(r["kind"], "A spell")
@@ -152,6 +159,10 @@ def spellinfo():
         lv = r["levels"]
         if len(set(lv.values())) > 1:
             desc += " Learned at level " + ", ".join(f"{lv[v]} ({VOC_NAME[v]})" for v in sorted(lv)) + "."
+        for l, n, t in r["gains"]:
+            desc += f" At level {l} it learns {n}: {t}."
+        if r["until"]:
+            desc += f" At level {r['until'][0]} it becomes {r['until'][1]}."
         if r["lostArt"]:
             desc += f" Lost Art: learned by finishing the Floor {r['lostArt']} story quests."
         if r["style"]:

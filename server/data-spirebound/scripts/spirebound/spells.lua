@@ -847,7 +847,11 @@ local function riders(player, row, target, dealt, from)
 		fx(target:getPosition(), CONST_ME_ROOTS)
 	end
 	if row.slow and SpireSpells.affects(target, player) then
-		pin(target, 2, 0.3, player)
+		if type(row.slow) == "table" then -- SP2 Hobble: its own length and strength
+			pin(target, row.slow.seconds, row.slow.strength, player)
+		else
+			pin(target, 2, 0.3, player)
+		end
 	end
 end
 
@@ -1077,6 +1081,7 @@ local function castTarget(player, row, combat, var)
 	local bonus = SpireSpells.pvpBonus(SpireSpells.riderBonus(row, target:getHealth() / math.max(1, target:getMaxHealth())), target:isPlayer())
 	local mult = 1 + bonus
 	local pid, tid = player:getId(), target:getId()
+	SpireSpells.LAST[pid] = { words = row.words, mult = mult, finale = false, extra = row.extraMana or 0 } -- read by the real-cast tests (/rv spstate)
 	shootFx(player:getPosition(), target:getPosition(), vis.shoot)
 	if bonus > 0 then
 		fx(target:getPosition(), CONST_ME_CRITICAL_DAMAGE)
@@ -1100,11 +1105,20 @@ local function castTarget(player, row, combat, var)
 	end
 	hitCreature(player, row, combat, target, mult, vis)
 	for h = 2, row.hits or 1 do
+		local last = row.finale and h == row.hits -- SP2 Comet, Spike: the last hit is the heavy one
 		later((h - 1) * (row.hitGap or 150), pid, function(caster)
 			local t = Creature(tid)
 			if t and t:getHealth() > 0 and t:getPosition().z == caster:getPosition().z and caster:getPosition():getDistance(t:getPosition()) <= 8 then
-				shootFx(caster:getPosition(), t:getPosition(), vis.shoot)
-				hitCreature(caster, row, combat, t, mult, vis)
+				if last then
+					if SpireSpells.LAST[pid] then
+						SpireSpells.LAST[pid].finale = true
+					end
+					shootFx(caster:getPosition(), t:getPosition(), row.finale.shoot or vis.shoot)
+					hitCreature(caster, row, combat, t, mult * row.finale.mult, { effect = row.finale.effect or vis.effect, impact2 = vis.impact2 })
+				else
+					shootFx(caster:getPosition(), t:getPosition(), vis.shoot)
+					hitCreature(caster, row, combat, t, mult, vis)
+				end
 			end
 		end)
 	end
@@ -1469,6 +1483,7 @@ end
 -- Spell tests (autopilot spell routes after "/pilot trace on", dev account only): log what each cast really did
 -- 2.5 s later (after staged and delayed parts have landed), then refill the caster for the next spell.
 SpireSpells.TRACE = {}
+SpireSpells.LAST = {} -- playerId -> what their last single-target cast did (tests only)
 local function traceCast(row, player, var, cast)
 	local pid = player:getId()
 	local before, others = {}, {}
@@ -1549,7 +1564,9 @@ local VOC_ALL = { "arcanist;true", "high arcanist;true", "mystic;true", "elder m
 local NEEDS_TARGET = { attack_target = true, root = true, mark = true, pull_target = true, gravity = true }
 local ALLY_PARAM = { heal_target = true, hot_target = true, dr_target = true, seed = true, heal_chain = true, heal_burst = true }
 
-for i, row in ipairs(SpireSpells.list) do
+for i, row0 in ipairs(SpireSpells.list) do
+	if not row0.retired then -- SP2: a folded spell keeps its place in the list (ids) but is no spell any more
+	local row = row0
 	local spell = Spell("instant")
 	local isAttack = row.kind == "attack_target" or row.kind == "attack_area"
 	local combat = isAttack and makeCombat(row, i) or nil
@@ -1563,11 +1580,16 @@ for i, row in ipairs(SpireSpells.list) do
 		row.pulse.scale = row.scale
 	end
 	local function cast(player, var)
-		local need = SpireSpells.levelFor(row, player:getVocation():getBaseId())
+		local need = SpireSpells.levelFor(row0, player:getVocation():getBaseId())
 		if player:getLevel() < need then -- shared spells: each vocation has its own level
-			player:sendCancelMessage(string.format("You learn %s at level %d.", row.name, need))
+			player:sendCancelMessage(string.format("You learn %s at level %d.", row0.name, need))
 			return false
 		end
+		if row0.untilLevel and player:getLevel() >= row0.untilLevel and not SpireSpells.TRACE[player:getId()] then
+			player:sendCancelMessage(string.format("%s has become %s. Say \"%s\".", row0.name, row0.becomes, row0.becomes:lower()))
+			return false
+		end
+		local row = SpireSpells.effective(row0, player:getLevel()) -- SP2: with what the spell has learned by this level
 		if row.lostArt and not SpireSpells.TRACE[player:getId()] and not SpireSpells.knowsLostArt(row, function(f) return SpireQuests.floorStoryDone(player, f) end) then
 			player:sendCancelMessage(row.name .. " is a Lost Art. Finish every story quest on Floor " .. row.lostArt .. " to learn it.")
 			return false
@@ -1605,7 +1627,8 @@ for i, row in ipairs(SpireSpells.list) do
 		if not SpireSpells.TRACE[player:getId()] then
 			local ok = cast(player, var)
 			local back = ok and isAttack and SpireFold and SpireFold.manaBack(row.mana, player:getVocation():getBaseId()) or 0
-			if back > 0 then -- SK1: a moment later, after the engine has taken the spell's mana
+			back = back - (ok and SpireSpells.effective(row, player:getLevel()).extraMana or 0) -- SP2: an upgraded spell costs more
+			if back ~= 0 then -- SK1: a moment later, after the engine has taken the spell's mana
 				addEvent(function(pid)
 					local p = Player(pid)
 					if p then
@@ -1655,6 +1678,7 @@ for i, row in ipairs(SpireSpells.list) do
 		spell:vocation(unpack(names))
 	end
 	spell:register()
+	end
 end
 
 -- Everything that changes damage as it lands: Elemental Clash, damage reduction, marks, Counterguard, Lifeseed and
@@ -1800,6 +1824,15 @@ function advance.onAdvance(player, skill, oldLevel, newLevel)
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("New spell: %s. Say \"%s\" to cast it.", row.name, row.words))
 			learned = true
 		end
+		for _, g in ipairs(SpireSpells.gainsAt(level, base)) do -- SP2: a spell you have learns something
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("%s has learned %s: %s.", g.row.name, g.gain.name, g.gain.text))
+			learned = true
+		end
+		for _, row in ipairs(SpireSpells.list) do
+			if row.untilLevel == level and row.becomes and SpireSpells.allowed(row, base) then
+				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("%s has become %s.", row.name, row.becomes))
+			end
+		end
 	end
 	if learned then
 		fx(player:getPosition(), CONST_ME_OPENING_MAGIC_BOOK)
@@ -1825,6 +1858,7 @@ SpireCleanup.add(function(cid)
 	SpireBuffs.reduce[cid], SpireBuffs.mark[cid], SpireBuffs.undying[cid] = nil, nil, nil
 	SpireBuffs.reflect[cid], SpireBuffs.seed[cid], SpireClash.state[cid] = nil, nil, nil
 	SpireBuffs.held[cid] = nil
+	SpireSpells.LAST[cid] = nil
 end)
 
 -- ST1 Spellbreaker: when a monster marked by Sundering Bolt dies, the mark jumps to the nearest monster (style spec 7.5)

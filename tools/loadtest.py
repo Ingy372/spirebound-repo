@@ -525,7 +525,94 @@ def _check_sk_trial(lines):
                 f"old abilities in the game: {after[1]['abilities']}")
 
 
+_SP2_SPOT = [0]
+
+
+def _sp2(steps, at=None):
+    """SP2: one login's script. steps: ("level", n) | ("set", layout) | ("say", words[, wait]) | ("state",) | ("hurt",) | ("clear",)."""
+    if at is None:                      # the cases run side by side: each gets its own patch of open ground
+        at = "1246 %d 7" % (1060 + 10 * _SP2_SPOT[0])
+        _SP2_SPOT[0] += 1
+    out = [(3, "say", "/s0 jump " + at)]
+    for st in steps:
+        if st[0] == "level":
+            out.append((1, "say", "/s0 level %d" % st[1]))
+        elif st[0] == "set":
+            out += [(1, "say", "/rv spclear"), (0.5, "say", "/rv spset " + st[1])]
+        elif st[0] == "say":
+            out += [(2.6, "say", st[1]), (st[2] if len(st) > 2 else 2.5, "say", "/rv spstate")]
+        elif st[0] == "aimsay":         # target and cast in one breath, before the weapon's own hit can land
+            out += [(2.6, "say", "/rv spaim"), (0.05, "say", st[1]), (0.3, "say", "/rv spstate")]
+        elif st[0] == "hurt":
+            out.append((1, "say", "/rv sphurt"))
+        elif st[0] == "state":
+            out.append((st[1] if len(st) > 1 else 3, "say", "/rv spstate"))
+    return [out + [(1, "say", "/rv spclear")]]
+
+
+def _sp2_check(expect, words):
+    """expect: one dict per sp2state line, each key compared exactly, or with (lo, hi) as a range."""
+    def check(lines):
+        got = _rv(lines, "sp2state")
+        bad = []
+        for i, want in enumerate(expect):
+            if i >= len(got):
+                bad.append("state %d missing" % (i + 1))
+                continue
+            for k, v in want.items():
+                g = got[i].get(k)
+                ok = (v[0] <= g <= v[1]) if isinstance(v, tuple) else g == v
+                if not ok:
+                    bad.append("state %d: %s is %s, wanted %s" % (i + 1, k, g, v))
+        for st in _rv(lines, "sp2set"):
+            if st.get("clear") != st.get("of"):
+                bad.append("the test spot is not open ground (%s of %s squares clear)" % (st.get("clear"), st.get("of")))
+        seen = "; ".join(", ".join("%s %s" % (k, g.get(k)) for k in sorted(set(k for w in expect for k in w))) for g in got)
+        return not bad, words + " [" + seen + "]" + (" BUT " + "; ".join(bad) if bad else "")
+    return check
+
+
 REVIEW_CASES = [
+    # SP2 (2026-12-21): the class clocks through the real cast path: the character says the spell's words
+    dict(name="SP2 Vanguard: Crescent Cut comes at 12 and cuts the three squares in front", voc=4, level=11, stay=4,
+         logins=_sp2([("set", "front"), ("say", "crescent cut"), ("level", 12), ("say", "crescent cut")]),
+         check=_sp2_check([dict(hit=0), dict(hit=3, lasthit=0)], "refused at 11; at 12 three of the four rats, not the one behind")),
+    dict(name="SP2 Vanguard: Whirlwind comes at 18 (33 before)", voc=4, level=17, stay=4,
+         logins=_sp2([("set", "ring"), ("say", "whirlwind"), ("level", 18), ("say", "whirlwind")]),
+         check=_sp2_check([dict(hit=0), dict(hit=8, lasthit=0)], "refused at 17; at 18 the eight rats around, not the one two steps off")),
+    dict(name="SP2 Vanguard: Earthsplitter, Tremor Stomp and Hew", voc=4, level=52, stay=4,
+         logins=_sp2([("set", "line"), ("say", "earthsplitter"), ("set", "ring"), ("say", "tremor stomp", 0.5),
+                      ("set", "single hurt"), ("say", "heavy strike"), ("level", 53), ("say", "heavy strike"),
+                      ("set", "single"), ("say", "heavy strike")]),
+         check=_sp2_check([dict(hit=5, lasthit=0), dict(hit=8, held=8, lasthit=0), dict(mult=100), dict(mult=133), dict(mult=100)],
+                          "the crack takes five in a row; the stomp hits and pins the eight around; Heavy Strike on a hurt rat is plain at 52, a third harder at 53, plain on a healthy one")),
+    dict(name="SP2 Ranger: Piercing Shot learns Ambush at 18; Ambush Shot is gone", voc=3, level=17, stay=4,
+         logins=_sp2([("set", "far"), ("say", "piercing shot"), ("level", 18), ("set", "far"), ("say", "piercing shot"), ("say", "piercing shot"),
+                      ("set", "far"), ("say", "ambush shot")]),
+         check=_sp2_check([dict(mult=100), dict(mult=150), dict(mult=100), dict(mult=0)],
+                          "plain on an untouched rat at 17; at 18 half again on an untouched one and plain once it is hurt; 'ambush shot' casts nothing")),
+    dict(name="SP2 Ranger: Lance Shot, Hobble, and Double Nock becomes Rapid Volley", voc=3, level=51, stay=4,
+         logins=_sp2([("set", "line"), ("say", "lance shot"), ("set", "single"), ("say", "recoil shot", 1.2), ("say", "double nock"),
+                      ("level", 52), ("set", "single"), ("say", "recoil shot", 1.2), ("level", 58), ("set", "single"), ("say", "double nock"), ("say", "rapid volley")]),
+         check=_sp2_check([dict(hit=7, lasthit=0), dict(mult=100, slow=0), dict(mult=100), dict(mult=100, slow=1), dict(mult=0), dict(mult=100)],
+                          "the lance takes seven in a row, not the eighth; Recoil Shot slows only from 52; Double Nock works at 51 and is refused at 58, where Rapid Volley casts")),
+    dict(name="SP2 Arcanist: Cinder Burst comes at 6", voc=1, level=5, stay=4,
+         logins=_sp2([("set", "cluster"), ("say", "cinder burst"), ("level", 6), ("say", "cinder burst")]),
+         check=_sp2_check([dict(hit=(0, 1)), dict(hit=5, lasthit=0)], "refused at 5 (only the wand's own shot lands); at 6 the target and the four beside it, not the far rat")),
+    dict(name="SP2 Arcanist: Ember Strike learns Brand at 31; Searing Brand is gone", voc=1, level=30, stay=4,
+         logins=_sp2([("set", "single"), ("say", "ember strike", 1), ("level", 31), ("set", "single"), ("say", "ember strike", 1),
+                      ("set", "single"), ("say", "searing brand")]),
+         check=_sp2_check([dict(mult=100, burning=0), dict(mult=100, burning=1), dict(mult=0, burning=0)],
+                          "at 30 the rat takes the hit and does not burn; at 31 it goes on burning; 'searing brand' casts nothing")),
+    dict(name="SP2 Arcanist: Static Field and the Comet", voc=1, level=51, stay=4,
+         logins=_sp2([("set", "cluster"), ("say", "static field", 4), ("set", "single"), ("say", "ember barrage"), ("level", 52), ("set", "single"), ("say", "ember barrage")]),
+         check=_sp2_check([dict(hit=5, lasthit=0), dict(mult=100, finale=0, extra=0), dict(mult=100, finale=1, extra=40)],
+                          "the field hurts the five standing in it; the barrage is plain at 51 and ends in a comet at 52 (40 more mana)")),
+    dict(name="SP2 Mystic: Mend Other at 5, Springtide at 17, the Spike at 52", voc=2, level=4, stay=4,
+         logins=_sp2([("set", "front"), ("hurt",), ("say", "mend other"), ("level", 5), ("say", "mend other"), ("level", 16), ("hurt",), ("say", "springtide"),
+                      ("level", 17), ("say", "springtide"), ("level", 51), ("set", "single"), ("say", "hailshards"), ("level", 52), ("set", "single"), ("say", "hailshards")]),
+         check=_sp2_check([dict(health=(1, 20)), dict(health=(21, 99999)), dict(health=(1, 20)), dict(health=(21, 99999)), dict(mult=100, finale=0, extra=0), dict(mult=100, finale=1, extra=35)],
+                          "no heal for a friend at 4, one at 5; no party heal at 16, one at 17; Hailshards plain at 51, ending in a spike at 52 (35 more mana)")),
     dict(name="SK2 a sword kill counts for the Twin Fang trial and the daily goal", voc=4, level=30,
          logins=[[(3, "say", "/rv skprep 0"), (1, "say", "/rv skkill " + XP_MONSTER), (2, "say", "/rv skkill " + XP_MONSTER + " 59")]],
          stay=10, check=_check_sk_kill),

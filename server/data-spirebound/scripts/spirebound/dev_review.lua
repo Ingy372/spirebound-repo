@@ -100,6 +100,7 @@ end
 
 local MODES = { normal = Difficulty.NORMAL, hardcore = Difficulty.HARDCORE, deathgame = Difficulty.DEATHGAME }
 
+local sp2 = {} -- SP2: playerId -> the rats laid out for a spell test
 local rv = TalkAction("/rv")
 function rv.onSay(player, words, param)
 	if not isBot(player) then
@@ -642,6 +643,130 @@ function rv.onSay(player, words, param)
 		logger.info("[LOADTEST] rv arworn {} item={} name={} quality={} power={} level={} look={}", player:getName(), it and it:getId() or 0,
 			it and (it:getName():gsub(" ", "_")) or "none", s and tostring(s.quality) or "none", s and math.floor(SpireGear.power(s) * 1000 + 0.5) or 0,
 			player:getLevel(), (look:gsub("%s", "_")))
+	elseif cmd == "spset" then -- SP2 "/rv spset <layout> [hurt]": sturdy rats laid out for one spell shape, you facing east
+		-- layouts: front (3 in front, 1 behind them), line (8 in a row east), ring (8 around you, 1 two steps off),
+		-- cluster (a target 3 east with 4 beside it, 1 far), single (one next to you; "hurt": at a quarter health)
+		local layout, hurt = rest:match("^(%S+)%s*(%S*)")
+		local spots = ({
+			front = { { 1, 0 }, { 1, -1 }, { 1, 1 }, { 2, 0 } },
+			line = { { 1, 0 }, { 2, 0 }, { 3, 0 }, { 4, 0 }, { 5, 0 }, { 6, 0 }, { 7, 0 }, { 8, 0 } },
+			ring = { { 1, 0 }, { 1, -1 }, { 0, -1 }, { -1, -1 }, { -1, 0 }, { -1, 1 }, { 0, 1 }, { 1, 1 }, { 2, 2 } },
+			cluster = { { 3, 0 }, { 3, -1 }, { 3, 1 }, { 4, 0 }, { 2, 0 }, { 6, 0 } },
+			single = { { 1, 0 } },
+			far = { { 3, 0 } }, -- and your hands emptied: nothing but the spell can touch it
+		})[layout]
+		sp2[player:getId()] = { ids = {}, hp = {} }
+		-- the nearest patch of open ground with nobody on it (the cases run side by side)
+		local function open(q)
+			for dx = -2, 9 do
+				for dy = -3, 3 do
+					local sp = Position(q.x + dx, q.y + dy, q.z)
+					local tile = Tile(sp)
+					if not tile or not tile:getGround() or tile:hasProperty(CONST_PROP_BLOCKSOLID) or tile:hasProperty(CONST_PROP_BLOCKPROJECTILE) or tile:hasFlag(TILESTATE_PROTECTIONZONE) or not q:isSightClear(sp) then
+						return false
+					end
+				end
+			end
+			for _, c in ipairs(Game.getSpectators(q, false, false, 12, 12, 8, 8)) do
+				if c ~= player then
+					return false
+				end
+			end
+			return true
+		end
+		if layout == "far" then
+			for _, slot in ipairs({ CONST_SLOT_LEFT, CONST_SLOT_RIGHT, CONST_SLOT_AMMO }) do
+				local it = player:getSlotItem(slot)
+				if it then
+					it:remove()
+				end
+			end
+		end
+		local p0, found = player:getPosition(), nil
+		for r = 0, 40 do
+			for dx = -r, r do
+				for dy = -r, r do
+					if not found and math.max(math.abs(dx), math.abs(dy)) == r and open(Position(p0.x + dx, p0.y + dy, p0.z)) then
+						found = Position(p0.x + dx, p0.y + dy, p0.z)
+					end
+				end
+			end
+		end
+		if found and found ~= p0 then
+			player:teleportTo(found, true)
+		end
+		local p = player:getPosition()
+		player:setDirection(DIRECTION_EAST)
+		local clear = 0
+		for k, s in ipairs(spots or {}) do
+			local sp = Position(p.x + s[1], p.y + s[2], p.z)
+			local tile = Tile(sp)
+			if tile and tile:getGround() and not tile:hasProperty(CONST_PROP_BLOCKSOLID) and p:isSightClear(sp) then
+				clear = clear + 1
+			end
+			local m = Game.createMonster("Field Rat", sp, false, true)
+			if m then
+				if m.setMoveLocked then m:setMoveLocked(true) end
+				m:setMaxHealth(20000)
+				m:addHealth(20000)
+				if hurt == "hurt" then
+					m:addHealth(-15000)
+				end
+				table.insert(sp2[player:getId()].ids, m:getId())
+				sp2[player:getId()].hp[m:getId()] = m:getHealth()
+				if k == 1 and (layout == "single" or layout == "cluster" or layout == "far") then
+					player:setTarget(m)
+				end
+			end
+		end
+		player:setMaxMana(math.max(player:getMaxMana(), 2000))
+		player:addMana(player:getMaxMana())
+		sp2[player:getId()].mana = player:getMana()
+		SpireSpells.LAST[player:getId()] = nil
+		logger.info("[LOADTEST] rv sp2set {} layout={} placed={} clear={} of={} level={}", player:getName(), layout, #sp2[player:getId()].ids, clear, #(spots or {}), player:getLevel())
+	elseif cmd == "spstate" then -- SP2: what the last spell did to the laid-out rats
+		local rec = sp2[player:getId()] or { ids = {}, hp = {} }
+		local hit, total, held, slow, lastHit, burning = 0, 0, 0, 0, 0, 0
+		for k, id in ipairs(rec.ids) do
+			local c = Creature(id)
+			local lost = rec.hp[id] - (c and c:getHealth() or 0)
+			if lost > 0 then
+				hit, total = hit + 1, total + lost
+				lastHit = k == #rec.ids and 1 or 0
+			end
+			if c and c:getCondition(CONDITION_PARALYZE) then -- pinned or slowed by a spell
+				held = held + 1
+			end
+			if c and c:getSpeed() < c:getBaseSpeed() and c:getSpeed() > c:getBaseSpeed() * 0.2 then
+				slow = slow + 1
+			end
+			if c then
+				rec.hp[id] = c:getHealth()
+				burning = burning + (c:getCondition(CONDITION_FIRE) and 1 or 0)
+			end
+		end
+		local last = SpireSpells.LAST[player:getId()] or {}
+		logger.info("[LOADTEST] rv sp2state {} hit={} total={} lasthit={} held={} slow={} burning={} extra={} mult={} finale={} spent={} health={} level={}", player:getName(), hit, total, lastHit, held, slow, burning, last.extra or 0,
+			math.floor((last.mult or 0) * 100 + 0.5), last.finale and 1 or 0, (rec.mana or 0) - player:getMana(), player:getHealth(), player:getLevel())
+		player:addMana(player:getMaxMana())
+		rec.mana = player:getMana()
+		SpireSpells.LAST[player:getId()] = nil
+	elseif cmd == "spaim" then -- SP2: target the first rat only now, so the spell lands before the weapon's own hit
+		local c = Creature(((sp2[player:getId()] or {}).ids or {})[1] or 0)
+		if c then
+			player:setTarget(c)
+		end
+	elseif cmd == "spclear" then
+		for _, id in ipairs((sp2[player:getId()] or {}).ids or {}) do
+			local c = Creature(id)
+			if c then
+				c:remove()
+			end
+		end
+		sp2[player:getId()] = nil
+	elseif cmd == "sphurt" then -- SP2: you lose most of your health (for a heal test)
+		player:addHealth(-(player:getHealth() - 20))
+		logger.info("[LOADTEST] rv sp2hurt {} health={}", player:getName(), player:getHealth())
 	elseif cmd == "where" then
 		local p = player:getPosition()
 		logger.info("[LOADTEST] rv where {} x={} y={} z={}", player:getName(), p.x, p.y, p.z)

@@ -10,8 +10,23 @@ local function ownRows(v)
 	return out
 end
 
-SpireTest.add("spells: every row registers with the engine at its level, mana and group", function()
+local function ownRowsAll() -- every row that is still a spell (SP2: folded ones keep their place in the list only)
+	local out = {}
 	for _, row in ipairs(SpireSpells.list) do
+		if not row.retired then
+			table.insert(out, row)
+		end
+	end
+	return out
+end
+
+SpireTest.add("spells: every row registers with the engine at its level, mana and group", function()
+	for _, row0 in ipairs(SpireSpells.list) do
+		if row0.retired then -- SP2: folded into another spell, no spell of its own any more
+			SpireTest.eq(Spell(row0.name) == nil, true, row0.name .. " is retired and not registered")
+		end
+	end
+	for _, row in ipairs(ownRowsAll()) do
 		local s = Spell(row.name)
 		if not s then
 			error(row.name .. " not registered")
@@ -24,7 +39,7 @@ SpireTest.add("spells: every row registers with the engine at its level, mana an
 	end
 end)
 
-SpireTest.add("spells: 26-32 own spells per vocation, 2 Lost Arts each, at most 38 with shared", function()
+SpireTest.add("spells: 26-34 own spells per vocation, 2 Lost Arts each, at most 40 with shared (SP2 added seven)", function()
 	for v = 1, 4 do
 		local own, lost, total = 0, 0, 0
 		for _, row in ipairs(SpireSpells.list) do
@@ -38,8 +53,8 @@ SpireTest.add("spells: 26-32 own spells per vocation, 2 Lost Arts each, at most 
 				end
 			end
 		end
-		SpireTest.eq(own >= 26 and own <= 33, true, "vocation " .. v .. " has " .. own .. " own spells")
-		SpireTest.eq(total <= 39, true, "vocation " .. v .. " has " .. total .. " spells in all")
+		SpireTest.eq(own >= 26 and own <= 34, true, "vocation " .. v .. " has " .. own .. " own spells")
+		SpireTest.eq(total <= 40, true, "vocation " .. v .. " has " .. total .. " spells in all")
 		SpireTest.eq(lost, 2, "lost arts for vocation " .. v)
 	end
 	local voc0 = 0
@@ -113,9 +128,11 @@ SpireTest.add("spells: the Vanguard's area attacks are few, late and weak next t
 		if row.kind == "attack_area" or row.kind == "zone" or row.kind == "trail_dash" then table.insert(vAreas, row) end
 	end
 	table.sort(vAreas, function(a, b) return a.level < b.level end)
-	SpireTest.eq(#vAreas, 2, "Vanguard has exactly two damaging area spells")
-	SpireTest.eq(vAreas[1].name .. "/" .. vAreas[2].name, "Whirlwind/Faultline", "which ones")
-	SpireTest.eq(vAreas[2].level >= 150, true, "the second comes late")
+	-- SP2 (Jay, 2026-12-21: each class on its own clock): Crescent Cut 12, Whirlwind 18, Earthsplitter 32 and Tremor
+	-- Stomp 45 join the late Faultline. Each stays weak next to the other classes' first area spell (checked below).
+	local names = {}
+	for _, r in ipairs(vAreas) do table.insert(names, r.name) end
+	SpireTest.eq(table.concat(names, "/"), "Crescent Cut/Whirlwind/Earthsplitter/Tremor Stomp/Faultline", "the Vanguard's damaging area spells")
 	for v = 1, 3 do
 		local first
 		for _, row in ipairs(ownRows(v)) do
@@ -126,7 +143,9 @@ SpireTest.add("spells: the Vanguard's area attacks are few, late and weak next t
 		for _, va in ipairs(vAreas) do
 			SpireTest.eq(areaPower(va) < areaPower(first) * 0.5, true, va.name .. " vs " .. first.name)
 		end
-		SpireTest.eq(vAreas[1].level > first.level, true, "Vanguard gets its area spell later than " .. first.name)
+		if v == 1 then -- the Arcanist's comes first of all (Cinder Burst at 6)
+			SpireTest.eq(vAreas[1].level > first.level, true, "Vanguard gets its area spell later than " .. first.name)
+		end
 	end
 end)
 
@@ -177,11 +196,12 @@ SpireTest.add("spells: looks evolve with level, riders add up, the next unlock i
 	SpireTest.eq(SpireSpells.visuals(ember, 10).impact2, nil, "plain at level 10")
 	SpireTest.eq(SpireSpells.visuals(ember, 60).impact2, CONST_ME_EXPLOSIONHIT, "second look at 50")
 	SpireTest.eq(SpireSpells.visuals(ember, 150).effect, SpireFx.EMBER_PILLAR, "third look at 120")
-	local mercy, ambush = rowNamed("Mercy Shot"), rowNamed("Ambush Shot")
+	local mercy, ambush = rowNamed("Mercy Shot"), SpireSpells.effective(rowNamed("Piercing Shot"), 18) -- SP2: Ambush folded in
 	SpireTest.eq(SpireSpells.riderBonus(mercy, 0.25), 0.75, "Mercy Shot on a wounded target")
 	SpireTest.eq(SpireSpells.riderBonus(mercy, 0.8), 0, "Mercy Shot on a healthy target")
-	SpireTest.eq(SpireSpells.riderBonus(ambush, 1), 0.6, "Ambush Shot on an untouched target")
-	SpireTest.eq(SpireSpells.riderBonus(ambush, 0.99), 0, "Ambush Shot once it is hurt")
+	SpireTest.eq(SpireSpells.riderBonus(ambush, 1), 0.5, "Piercing Shot with Ambush on an untouched target")
+	SpireTest.eq(SpireSpells.riderBonus(SpireSpells.effective(rowNamed("Piercing Shot"), 17), 1), 0, "no Ambush before level 18")
+	SpireTest.eq(SpireSpells.riderBonus(ambush, 0.99), 0, "Ambush once it is hurt")
 	local level, names = SpireSpells.nextUnlock(3, 1)
 	SpireTest.eq(level .. ":" .. table.concat(names, ","), "4:Mending Spark", "Arcanist at 3 learns next at 4 (F1-02)")
 	SpireTest.eq(SpireSpells.nextUnlock(100000, 1), nil, "nothing after the last spell")
@@ -489,8 +509,10 @@ SpireTest.add("spells: every class has an attack spell at level 1 and a heal by 
 		for _, r in ipairs(SpireSpells.unlockedAt(1, voc)) do
 			if r.kind == "attack_target" then attack = true end
 		end
-		for _, r in ipairs(SpireSpells.unlockedAt(4, voc)) do
-			if r.kind == "heal_self" or r.kind == "heal_target" then heal = true end
+		for level = 1, 4 do -- SP2: each class's first heal has its own level (Mystic 2, Vanguard 3, the others 4)
+			for _, r in ipairs(SpireSpells.unlockedAt(level, voc)) do
+				if r.kind == "heal_self" or r.kind == "heal_target" then heal = true end
+			end
 		end
 		SpireTest.eq(attack, true, "vocation " .. voc .. ": an attack spell at level 1")
 		SpireTest.eq(heal, true, "vocation " .. voc .. ": a heal by level 4")

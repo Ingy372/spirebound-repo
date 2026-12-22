@@ -37,7 +37,7 @@ advance:register()
 local HINTS = {
 	[2] = "Level 2! Your health and mana grow with every level. Keep fighting: the first levels come fast.",
 	[5] = "Level 5! Visit the shops along Hearthgate's north wall: Armorer Hesta, Weaponsmith Garrick, Alchemist Ivo for potions and Fletcher Tamsin for arrows. Say 'hi' and then 'trade' to a merchant.",
-	[4] = "Level 4! You have learned your first healing spell. Say !spells to read your list.",
+	[4] = "Level 4! Your class has its first healing spell by now. Say !spells to read your list.",
 	[8] = "Level 8! New spells unlocked. Say !spells to read them, and say a spell's words to cast it.",
 	-- review A9: the drop from 10x to 4x experience at level 9 felt like the game broke
 	[9] = "Level 9! The tower's first stretch is behind you: from here, experience comes slower (each kill gives less than half of what it did). That is normal. Try a harder hunting ground: say !hunt.",
