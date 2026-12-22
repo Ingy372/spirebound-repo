@@ -151,7 +151,7 @@ def start(argv):
     tag = opt(argv, "--as")
     char = opt(argv, "--char", CHARACTER)
     account = opt(argv, "--account", "autopilot")
-    if not (AP.port_open(8080) and AP.port_open(7172)):
+    if not (AP.port_open(AP.LOGIN_PORT) and AP.port_open(AP.GAME_PORT)):
         sys.exit("claude_play: the server is not running.")
     if tag and not char.startswith("Pilot "):
         sys.exit('claude_play: party characters must be named "Pilot ..." (test characters never open a floor)')
@@ -190,7 +190,7 @@ def fresh(char, account):
            f"lookhead, looklegs, looktype, mana, manamax, town_id, conditions, cap, sex) VALUES ('{char}', 1, @acc, 1, 0, "
            f"150, 150, 0, 68, 76, 78, 58, 128, 55, 55, 1, '', 400, 1);")
     r = subprocess.run(["wsl", "-d", "Ubuntu", "-u", "root", "--", "mysql", "-h127.0.0.1", "-uspire", "-pspiretest",
-                        "spirebound", "-e", sql], capture_output=True, text=True)
+                        "spirebound_raid" if AP.CLIENT_SET == "raid" else "spirebound", "-e", sql], capture_output=True, text=True)
     if r.returncode != 0:
         sys.exit(f"claude_play: could not re-create {char}: {r.stderr.strip()}")
     print(f"claude_play: {char} re-created on {account} (level 1, starts in the Arrival Yard)")

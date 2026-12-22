@@ -1270,7 +1270,14 @@ function handlers.assist(player)
         -- (party run 5, 2026-12-22) a ranged member keeps its distance as a real Ranger or caster does: with its target
         -- next to it, it steps back to a free tile 3 or more from the target and within the leash of the leader (the
         -- Ranger, Arcanist and Mystic followed the tank to the Axe-Lord's side and took every blow from 1 tile)
+        -- (FW4 rerun, 2026-12-22) any monster next to it counts, not only the one it shoots: a healer often has no
+        -- target, and the Mender stood beside the Crowned Aurochs healing until its blows killed it
         local tgt = g_game.getAttackingCreature()
+        if not (tgt and tgt:getHealthPercent() > 0 and dist(me, tgt:getPosition()) <= 1) then
+            for _, m in ipairs(monsters(player)) do
+                if m.d <= 1 and m.c:getHealthPercent() > 0 then tgt = m.c; break end
+            end
+        end
         if step.ranged and tgt and tgt:getHealthPercent() > 0 and now() - (stepData.backAt or 0) > 1.2
                 and not player:isWalking() and dist(me, tgt:getPosition()) <= 1 then
             local cp, best, score = tgt:getPosition(), nil, nil
@@ -1866,7 +1873,12 @@ local function parseKit(text)
         local w, m, cd = e:match('^%s*(.-)/(%d+)/(%d+)$')
         if w then table.insert(k.heal, { words = w, mana = tonumber(m), cd = tonumber(cd) }) end
     end
-    k.ally, k.buff, k.food = {}, {}, {}
+    k.ally, k.buff, k.food, k.shield = {}, {}, {}, {}
+    -- (FW4 rerun, 2026-12-22) the mana shield (Mana Ward, Mist Veil): kept up by useKit whenever there is a fight
+    for e in part('shield'):gmatch('[^,]+') do
+        local w, m, cd, dur = e:match('^%s*(.-)/(%d+)/(%d+)/(%d+)$')
+        if w then table.insert(k.shield, { words = w, mana = tonumber(m), cd = tonumber(cd), dur = tonumber(dur) }) end
+    end
     for e in part('ally'):gmatch('[^,]+') do -- heals for party members: kind "target" (say the name) or "party"
         local w, m, cd, kind = e:match('^%s*(.-)/(%d+)/(%d+)/(%a+)$')
         if w then table.insert(k.ally, { words = w, mana = tonumber(m), cd = tonumber(cd), kind = kind }) end
@@ -2058,10 +2070,49 @@ local WARN_WORDS = {
 -- moves the square: wait for it to be laid, then step out of it before it lands
 local DODGE_DELAY = { spread = 1.3 }
 local dodgeUntil, pendingDodge, pendingStamp = 0, nil, nil   -- a stamp waits apart: a charge yelled meanwhile must not replace it
+-- (FW4 rerun, 2026-12-22) the Crowned Aurochs' quake rings (F2.quakeRings): rings 1 to 4 tiles round where the boss
+-- stood when it yelled, laid 0.7 s apart, each landing 1 s after it is laid, so ring r lands (r - 1) * 0.7 + 1 s after
+-- the yell. "Step in behind the ring": standing on ring D, wait until ring D - 1 has landed, then step onto it before
+-- ring D lands; on ring 1, step out to ring 2 at once and back once ring 1 has landed. The old dodge stepped in at once,
+-- onto ring D - 1 before it landed: in the second ten-Pilot raid the rings took 37 hits and wiped the raid in 75 s.
+local pendingRing = nil
+local RING_GAP, RING_WARN = 0.7, 1.0
+local function ringPlan(D)
+    if D >= 5 then return {} end
+    if D <= 1 then return { { at = 0, to = 2 }, { at = RING_WARN + 0.15, to = 1 } } end
+    return { { at = (D - 2) * RING_GAP + RING_WARN + 0.1, to = D - 1 } }
+end
 -- the stamp's squares once laid (where everyone stood when it was laid) and when they land: no later dodge may step back
 -- into one before then (round 4, 2026-12-08: a charge yelled half a second after the stamp sent a Sage's second dodge
 -- back into the square it had just left; a player sees the red tiles, the client cannot)
 local stampSquares, stampUntil = {}, 0
+
+-- BEGIN chargeLane (checked against the server's F2.wideLane by tools/raid_check.py)
+-- (FW4 rerun, 2026-12-22) the lane a charge runs, exactly as the server lays it: from the boss, 14 tiles along the
+-- nearest of the eight compass steps toward its target (not the straight line through the target), three columns
+-- wide. The old guess (within 1.5 tiles of the straight line) missed the lane whenever the target was off a compass
+-- line: in the first ten-Pilot raid the dodgers stepped one tile and three Pilots were hit by one charge.
+local function chargeStep(from, to)
+    local dx = to.x == from.x and 0 or (to.x > from.x and 1 or -1)
+    local dy = to.y == from.y and 0 or (to.y > from.y and 1 or -1)
+    if dx == 0 and dy == 0 then dy = 1 end
+    return dx, dy
+end
+local function inChargeLane(bp, tp, p, len)
+    local dx, dy = chargeStep(bp, tp)
+    local sides
+    if dx ~= 0 and dy ~= 0 then sides = { { 0, 0 }, { dx, 0 }, { 0, dy } }
+    elseif dx ~= 0 then sides = { { 0, 0 }, { 0, -1 }, { 0, 1 } }
+    else sides = { { 0, 0 }, { -1, 0 }, { 1, 0 } } end
+    for _, o in ipairs(sides) do
+        local sx, sy = bp.x + o[1], bp.y + o[2]
+        for i = 1, len or 14 do
+            if p.x == sx + dx * i and p.y == sy + dy * i then return true end
+        end
+    end
+    return false
+end
+-- END chargeLane
 
 local function creatureNamed(player, name)                 -- any creature in view (namedInSight only knows players)
     if not name then return nil end
@@ -2076,13 +2127,52 @@ local function heardWarning(name, text)
         if text:find(words, 1, true) then
             local target = text:match(words .. ' (.-)!')
             local d = { kind = kind, boss = name, target = target, at = now() }
-            if kind == 'spread' then pendingStamp = d else pendingDodge = d end
+            if kind == 'spread' then pendingStamp = d elseif kind == 'close' then pendingRing = d else pendingDodge = d end
             return
         end
     end
 end
 
+local function ringDodge(player)
+    local r = pendingRing
+    if not r then return false end
+    local me = player:getPosition()
+    local function dist(a, b) return math.max(math.abs(a.x - b.x), math.abs(a.y - b.y)) end
+    if not r.plan then
+        local boss = creatureNamed(player, r.boss)
+        local bp = boss and boss:getPosition()
+        if not bp or bp.z ~= me.z then pendingRing = nil; return false end
+        r.c, r.plan = { x = bp.x, y = bp.y, z = bp.z }, ringPlan(dist(me, bp))
+        log('rings warned by ' .. r.boss .. ': on ring ' .. dist(me, bp) .. ', ' .. #r.plan .. ' step(s) planned')
+    end
+    local nxt = r.plan[1]
+    if not nxt then pendingRing = nil; return false end
+    if now() - r.at < nxt.at then return true end   -- hold still until the inner ring has landed
+    table.remove(r.plan, 1)
+    local best, score
+    for dx = -2, 2 do
+        for dy = -2, 2 do
+            local to = { x = me.x + dx, y = me.y + dy, z = me.z }
+            local tile = (dx ~= 0 or dy ~= 0) and g_map.getTile(to)
+            if tile and tile:isWalkable() and not tile:getTopCreature() and dist(to, r.c) == nxt.to then
+                local s = math.max(math.abs(dx), math.abs(dy))
+                if not score or s < score then best, score = to, s end
+            end
+        end
+    end
+    if best then
+        pcall(function() g_game.cancelFollow() end)
+        g_game.setChaseMode(DontChase)
+        player:autoWalk(best)
+        dodgeUntil = now() + 0.8
+        log('dodging the ring warned by ' .. r.boss .. ': ' .. fmtPos(me) .. ' -> ' .. fmtPos(best) .. ' (ring ' .. nxt.to .. ')')
+    end
+    if #r.plan == 0 then pendingRing = nil end
+    return true
+end
+
 local function dodge(player)
+    if ringDodge(player) then return true end
     local d = pendingDodge
     if pendingStamp and now() - pendingStamp.at >= DODGE_DELAY.spread then d, pendingStamp = pendingStamp, nil
     elseif d then pendingDodge = nil end
@@ -2100,14 +2190,10 @@ local function dodge(player)
         if c:isPlayer() and c ~= player then others[#others + 1] = c:getPosition() end
     end
     local function dist(a, b) return math.max(math.abs(a.x - b.x), math.abs(a.y - b.y)) end
-    local function onLine(p)                  -- within one tile of the straight line from the boss through the target
+    local function onLine(p)                  -- in the charge's lane as the server lays it (inChargeLane above)
         local tp = creatureNamed(player, d.target)
         tp = tp and tp:getPosition() or me
-        local vx, vy = tp.x - bp.x, tp.y - bp.y
-        local len = math.max(1, math.sqrt(vx * vx + vy * vy))
-        local px, py = p.x - bp.x, p.y - bp.y
-        local along = (px * vx + py * vy) / len
-        return along > -1 and math.abs(px * vy - py * vx) / len <= 1.5
+        return inChargeLane(bp, tp, p)
     end
     if d.kind == 'charge' and d.target ~= g_game.getCharacterName() and not onLine(me) then return false end
     if d.kind == 'back' and dist(me, bp) > 2 then return false end   -- (bp is known for every kind but the stamp)
@@ -2325,6 +2411,24 @@ local function onText(mode, text)
         local c = g_game.getAttackingCreature and g_game.getAttackingCreature()
         if c then noAttack[c:getId()] = true; log('not attacking ' .. c:getName() .. ' again: the game refuses') end
         pcall(function() g_game.cancelAttack() end)
+    end
+    -- (FW4 rerun, 2026-12-22) the server has dropped our target while the client still shows one: the Crowned
+    -- Aurochs' charge carries it by teleport, and the first ten-Pilot raid cast a third to a half of its spells into
+    -- "You need a target" (the tank 72 times) because the client never attacked again. A player clicks the boss again.
+    if text:find('You need a target', 1, true) then
+        local c = g_game.getAttackingCreature and g_game.getAttackingCreature()
+        local id = c and c:getId()
+        st.retargets, total.retargets = (st.retargets or 0) + 1, (total.retargets or 0) + 1
+        pcall(function() g_game.cancelAttack() end)
+        if id then
+            scheduleEvent(function()
+                local again = g_map.getCreatureById(id)
+                if again and again:getHealthPercent() > 0 and g_game.isOnline() then
+                    g_game.attack(again)
+                    log('target dropped by the game: attacking ' .. again:getName() .. ' again')
+                end
+            end, 150)
+        end
     end
     if plan.fair and NightHands.onText(text) == 'unlearned' then kit = nil end
     if plan.live then remember(text) end

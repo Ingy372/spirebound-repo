@@ -35,7 +35,11 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "maps"))
 
-CLIENT = ROOT / ".local" / "client"
+# SPIRE_CLIENT_SET=raid (FW4 rerun, 2026-12-22): play on the raid test server (tools/raid_server.sh) with its own client
+# copy .local/client_raid and settings folder %APPDATA%/otcr/otclient_raid, made by `python tools/raid_play.py client`
+CLIENT_SET = os.environ.get("SPIRE_CLIENT_SET", "")
+CLIENT = ROOT / ".local" / (f"client_{CLIENT_SET}" if CLIENT_SET else "client")
+LOGIN_PORT, GAME_PORT = {"raid": (8680, 7672)}.get(CLIENT_SET, (8080, 7172))
 MODULE_SRC = ROOT / "client" / "modules" / "game_autopilot"
 MODULE_DST = CLIENT / "modules" / "game_autopilot"
 ROUTES = ROOT / "tools" / "autopilot_routes"
@@ -213,6 +217,8 @@ def port_open(port):
 
 def write_dirs():
     base = Path(os.environ.get("APPDATA", "")) / "otcr"
+    if CLIENT_SET:
+        base = base / f"otclient_{CLIENT_SET}"
     return [base] if base.exists() else []
 
 
@@ -283,7 +289,7 @@ def main(argv):
         for i, s in enumerate(steps, 1):
             print(f"  {i:3d} {s}")
         return 0
-    if not (port_open(8080) and port_open(7172)):
+    if not (port_open(LOGIN_PORT) and port_open(GAME_PORT)):
         sys.exit("autopilot: the server is not running. Start it with windows\\Start-Spirebound.bat first.")
     exe = CLIENT / "otclient.exe"
     if not exe.exists():

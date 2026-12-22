@@ -131,7 +131,7 @@ function pilot.onSay(player, words, param)
 		local base, lvl = player:getVocation():getBaseId(), player:getLevel()
 		-- (party playtests, 2026-11-26) also: heals for party members, taunts and party buffs, the food spell, and the
 		-- style abilities this character has really earned
-		local atk, heal, skills, ally, buff, food = {}, {}, {}, {}, {}, {}
+		local atk, heal, skills, ally, buff, food, shield = {}, {}, {}, {}, {}, {}, {}
 		local style = SpireStyle.get(player)
 		for _, row in ipairs(SpireSpells.list) do
 			local earned = (not row.style or SpireStyle.hasAbility(player, row.style)) and (not row.path or style.path == row.path)
@@ -146,6 +146,10 @@ function pilot.onSay(player, words, param)
 					table.insert(buff, string.format("%s/%d/%d/%s/%d", row.words, row.mana or 0, row.cd or 1, row.kind, row.duration or 0))
 				elseif row.kind == "food" then
 					table.insert(food, string.format("%s/%d/%d", row.words, row.mana or 0, row.cd or 1))
+				elseif row.kind == "manashield" then
+					-- (FW4 rerun, 2026-12-22) the casters' mana shield: the raid Pilots never cast it, as the line
+					-- did not name it (only the night testers, which read their spell list, did)
+					table.insert(shield, string.format("%s/%d/%d/%d", row.words, row.mana or 0, row.cd or 1, row.duration or 0))
 				end
 				if row.kind == "attack_target" or row.kind == "attack_area" or row.kind == "strike" then
 					-- (P0-23, 2026-11-26) beams and waves reach along a line: give their length and a /d mark, so the
@@ -161,7 +165,7 @@ function pilot.onSay(player, words, param)
 		-- (skills= stays in the line, empty: sword skills are shelved, legacy/sword_skills)
 		player:sendTextMessage(MESSAGE_STATUS, "pilot fightkit: attack=" .. table.concat(atk, ",") .. "; heal="
 			.. table.concat(heal, ",") .. "; skills=" .. table.concat(skills, ",") .. "; ally=" .. table.concat(ally, ",")
-			.. "; buff=" .. table.concat(buff, ",") .. "; food=" .. table.concat(food, ","))
+			.. "; buff=" .. table.concat(buff, ",") .. "; food=" .. table.concat(food, ",") .. "; shield=" .. table.concat(shield, ","))
 	elseif cmd == "heal" then
 		player:addHealth(player:getMaxHealth())
 		player:addMana(player:getMaxMana())

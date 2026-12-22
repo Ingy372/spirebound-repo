@@ -246,7 +246,7 @@ def main(argv):
         sys.exit("grok_tester: no XAI_API_KEY. Put XAI_API_KEY=... in server/local.env (see the top of this file), "
                  "or run with --dry to test without Grok.")
     model = "dry" if dry else pick_model(key, cfg.get("XAI_MODEL") or opt("--model", None))
-    if not (AP.port_open(8080) and AP.port_open(7172)):
+    if not (AP.port_open(AP.LOGIN_PORT) and AP.port_open(AP.GAME_PORT)):
         sys.exit("grok_tester: the server is not running. Start it with windows\\Start-Spirebound.bat first.")
     if "--fresh" in argv:
         fresh_character()
