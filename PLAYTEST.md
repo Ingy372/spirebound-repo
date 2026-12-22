@@ -13,6 +13,9 @@ Template:
 
 ---
 
+## 2026-12-22 (Jay, after reading the night play test; passed on by the lead session)
+1. "checked the play test and found out some of why the deaths are so high. when a bot is dying, its not having item protection on. so its losing its bag and everything its wearing for the most part. so it doesnt have room to loot and isnt wearing gear." **Being checked (Claude):** whether a real player below level 30 loses the bag and gear too, or only the testers; see PROGRESS.md.
+
 ## 2026-11-27 (Jay, in chat, with screenshots of the Hearth)
 1. Banks: players trade and show off at them; "if i can get behind the bank the way i am, i can steal player items." **Fixed (Claude, same day):** the lockers back onto solid walls and the bank and broker counters close off rooms only their NPCs stand in.
 2. Floating blackboards: they need a wall behind them. **Fixed:** the Hearth's notice board (the only one on the map) now stands against the round wall.
