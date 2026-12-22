@@ -1588,7 +1588,14 @@ local function sample(player)
     -- round 6 (2026-12-08): under a swarm, drink sooner (an Arcanist with 5 Dust Striders on it first reached for a
     -- potion at 40% and was dead two seconds later)
     if not plan.fair and nextTo >= 3 then potionAt = math.max(potionAt, 70) end
-    if hp < potionAt and not plan.noPotions and now() - lastPotion > 2 then -- PvP tests of killing blows turn this off
+    -- (party run 7, 2026-12-22) in a party's boss fight the tank drinks as a raid's tank does: from 65%, as often as the
+    -- game lets it (once a second). At 35% every 2 s the Vanguard drank 3 potions while the Axe-Lord took 2,363 health
+    -- off it in 87 seconds; the casters heal with spells and keep their own lower mark
+    local bossFight = step and (step['do'] == 'chase' or step['do'] == 'assist')
+    if bossFight and NightHands and NightHands.VOCN[player:getVocation()] == 'Vanguard' then potionAt = math.max(potionAt, 65) end
+    if bossFight and NightHands and NightHands.VOCN[player:getVocation()] == 'Ranger' then potionAt = math.max(potionAt, 55) end
+    local potionGap = bossFight and 1.05 or 2
+    if hp < potionAt and not plan.noPotions and now() - lastPotion > potionGap then -- PvP tests of killing blows turn this off
         lastPotion = now()
         if plan.fair and bagCount(bestPotion(HEALTH_POTIONS)) == 0 then return end -- (night run) none left: nothing to drink
         local ok = pcall(function() lastPotionTried, lastPotionAt = bestPotion(HEALTH_POTIONS), now(); g_game.useInventoryItemWith(lastPotionTried, player) end)

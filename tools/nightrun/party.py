@@ -366,7 +366,7 @@ def selftest() -> bool:
     missing = [p for p in need if p not in w] + ([] if len(ram_spots()) >= 3 else ["Stonehorn Ram spawns"])
     pilot = (HD.ROOT / "client/modules/game_autopilot/autopilot.lua").read_text(encoding="utf-8")
     moves = [h for h in ("function handlers.party", "function handlers.assist", "function handlers.chase",
-                         "['Gate Hound howls'] = 'ring2'", "smokeDodge(player)", "stairsBack(player, pos, to)", "assist: ranged, stepping back") if h not in pilot]
+                         "['Gate Hound howls'] = 'ring2'", "smokeDodge(player)", "stairsBack(player, pos, to)", "assist: ranged, stepping back", "local bossFight = step and") if h not in pilot]
     fl1 = (HD.ROOT / "server/data-spirebound/scripts/spirebound/bosses_floor1.lua").read_text(encoding="utf-8")
     howl = 'boss:say("The Gate Hound howls!"' in fl1
     ok = not missing and not moves and howl
