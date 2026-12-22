@@ -1,0 +1,375 @@
+{
+ "name": "mw_look",
+ "about": "MW1/MW4 client look (2026-12-21): the Gate Hound's pit, the maze at three levels, both Axe-Lord halls, Smugglers' Ridge the Fallen Bastion, and MW2's rock tops and the Watchtower roof walk.",
+ "character": "Pilot Vanguard",
+ "timeout": 600,
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot level 80"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1232,
+    1073,
+    7
+   ],
+   "note": "pass_north"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "mwlook_pass_north"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1232,
+    1085,
+    7
+   ],
+   "note": "pass_south"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "mwlook_pass_south"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1247,
+    1044,
+    7
+   ],
+   "note": "maze_z7"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "mwlook_maze_z7"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1243,
+    1047,
+    6
+   ],
+   "note": "maze_z6"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "mwlook_maze_z6"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1244,
+    1036,
+    5
+   ],
+   "note": "maze_z5"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "mwlook_maze_z5"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1217,
+    1019,
+    5
+   ],
+   "note": "maze_z5_west"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "mwlook_maze_z5_west"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1231,
+    1034,
+    4
+   ],
+   "note": "stairhall_exit"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "mwlook_stairhall_exit"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1231,
+    1029,
+    4
+   ],
+   "note": "stairhall_dais"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mwlook_stairhall_dais"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1229,
+    1063,
+    4
+   ],
+   "note": "private_exit"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "mwlook_private_exit"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1231,
+    1057,
+    4
+   ],
+   "note": "private_dais"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mwlook_private_dais"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1346,
+    1047,
+    7
+   ],
+   "note": "ridge_centre"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "mwlook_ridge_centre"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1345,
+    1049,
+    7
+   ],
+   "note": "ridge_camp"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "mwlook_ridge_camp"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1353,
+    1148,
+    7
+   ],
+   "note": "bastion_centre"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "mwlook_bastion_centre"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1353,
+    1154,
+    7
+   ],
+   "note": "bastion_camp"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "mwlook_bastion_camp"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1271,
+    1144,
+    6
+   ],
+   "note": "quarry_upper_cut"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "mwlook_quarry_upper_cut"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1376,
+    1336,
+    6
+   ],
+   "note": "shard_terraces"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "mwlook_shard_terraces"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1270,
+    1213,
+    6
+   ],
+   "note": "burrow_crown"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "mwlook_burrow_crown"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1046,
+    1054,
+    5
+   ],
+   "note": "watchtower_roof"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "mwlook_watchtower_roof"
+  }
+ ]
+}
