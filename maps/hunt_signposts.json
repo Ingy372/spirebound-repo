@@ -57,19 +57,27 @@
  },
  {
   "at": [
-   1094,
-   1260,
+   1096,
+   1259,
    7
   ],
-  "text": "Hunting grounds. Reedmarsh: south. Wolf Copse: south."
+  "text": "Hunting grounds. Reedmarsh: south-west. Wolf Copse: south-west."
  },
  {
   "at": [
-   1094,
-   1277,
+   1090,
+   1307,
    7
   ],
-  "text": "Hunting grounds. Reedmarsh: south. Wolf Copse: south-west."
+  "text": "Hunting grounds. Reedmarsh: west."
+ },
+ {
+  "at": [
+   1082,
+   1313,
+   7
+  ],
+  "text": "Hunting grounds. Reedmarsh: west."
  },
  {
   "at": [
@@ -113,16 +121,40 @@
  },
  {
   "at": [
+   1349,
+   1291,
+   7
+  ],
+  "text": "Hunting grounds. Shard Fields: east."
+ },
+ {
+  "at": [
    1362,
-   1290,
+   1292,
    7
   ],
   "text": "Hunting grounds. Shard Fields: south."
  },
  {
   "at": [
-   1369,
-   1227,
+   1347,
+   1284,
+   7
+  ],
+  "text": "Hunting grounds. Smugglers' Ridge: east. The Bandit Road: east. The Fallen Bastion: east."
+ },
+ {
+  "at": [
+   1362,
+   1284,
+   7
+  ],
+  "text": "Hunting grounds. Smugglers' Ridge: north. The Bandit Road: north. The Fallen Bastion: north."
+ },
+ {
+  "at": [
+   1370,
+   1231,
    7
   ],
   "text": "Hunting grounds. Smugglers' Ridge: east. The Bandit Road: north-west. The Fallen Bastion: east."
@@ -137,7 +169,7 @@
  },
  {
   "at": [
-   1348,
+   1346,
    1061,
    7
   ],
@@ -145,11 +177,11 @@
  },
  {
   "at": [
-   1391,
-   1164,
+   1388,
+   1163,
    7
   ],
-  "text": "Hunting grounds. Smugglers' Ridge: north. The Fallen Bastion: west."
+  "text": "Hunting grounds. The Fallen Bastion: west."
  },
  {
   "at": [
@@ -171,6 +203,14 @@
   "at": [
    1078,
    1212,
+   7
+  ],
+  "text": "Hunting grounds. The Old Watchtower: north."
+ },
+ {
+  "at": [
+   1073,
+   1143,
    7
   ],
   "text": "Hunting grounds. The Old Watchtower: north."

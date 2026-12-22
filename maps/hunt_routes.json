@@ -25,6 +25,14 @@
      7
     ],
     "north"
+   ],
+   [
+    [
+     1072,
+     1144,
+     7
+    ],
+    "north"
    ]
   ],
   "gate": [
@@ -96,7 +104,7 @@
     7
    ],
    [
-    1075,
+    1079,
     1160,
     7
    ],
@@ -111,7 +119,7 @@
     7
    ],
    [
-    1052,
+    1053,
     1090,
     7
    ]
@@ -122,15 +130,7 @@
   "forks": [
    [
     [
-     1316,
-     1287,
-     7
-    ],
-    "east"
-   ],
-   [
-    [
-     1323,
+     1318,
      1288,
      7
     ],
@@ -138,11 +138,27 @@
    ],
    [
     [
-     1367,
-     1227,
+     1348,
+     1285,
      7
     ],
-    "west"
+    "east"
+   ],
+   [
+    [
+     1363,
+     1285,
+     7
+    ],
+    "north"
+   ],
+   [
+    [
+     1369,
+     1230,
+     7
+    ],
+    "north-west"
    ]
   ],
   "gate": [
@@ -153,32 +169,22 @@
   "legs": [
    [
     "east",
-    80,
+    75,
     true
    ],
    [
     "north",
-    55,
-    true
-   ],
-   [
-    "north-west",
-    15,
+    70,
     true
    ]
   ],
-  "steps": 204,
-  "text": "leave Hearthgate by the east gate, follow the road east about 80 steps, then follow the road north about 55 steps, then follow the road north-west about 15 steps to its south entrance",
+  "steps": 201,
+  "text": "leave Hearthgate by the east gate, follow the road east about 75 steps, then follow the road north about 70 steps to its south entrance",
   "title": "The Bandit Road",
   "turns": [
    [
-    1366,
-    1284,
-    7
-   ],
-   [
-    1367,
-    1227,
+    1363,
+    1285,
     7
    ]
   ],
@@ -200,17 +206,17 @@
    ],
    [
     1352,
-    1284,
+    1283,
     7
    ],
    [
-    1367,
-    1268,
+    1370,
+    1266,
     7
    ],
    [
-    1367,
-    1238,
+    1369,
+    1236,
     7
    ]
   ]
@@ -245,12 +251,12 @@
    ],
    [
     "south",
-    25,
+    20,
     true
    ]
   ],
-  "steps": 121,
-  "text": "leave Hearthgate by the west gate, walk south about 30 steps, then follow the road west about 10 steps, then follow the road south about 25 steps to its north entrance",
+  "steps": 119,
+  "text": "leave Hearthgate by the west gate, walk south about 30 steps, then follow the road west about 10 steps, then follow the road south about 20 steps to its north entrance",
   "title": "Boar Meadow",
   "turns": [
    [
@@ -259,8 +265,8 @@
     7
    ],
    [
-    1159,
-    1315,
+    1160,
+    1316,
     7
    ]
   ],
@@ -331,7 +337,7 @@
    ],
    [
     "west",
-    65,
+    60,
     true
    ],
    [
@@ -340,8 +346,8 @@
     true
    ]
   ],
-  "steps": 269,
-  "text": "leave Hearthgate by the north gate, follow the road north about 135 steps, then follow the road west about 65 steps, then follow the road north about 25 steps to its south entrance",
+  "steps": 268,
+  "text": "leave Hearthgate by the north gate, follow the road north about 135 steps, then follow the road west about 60 steps, then follow the road north about 25 steps to its south entrance",
   "title": "The Bramble Run",
   "turns": [
    [
@@ -350,8 +356,8 @@
     7
    ],
    [
-    1171,
-    1100,
+    1174,
+    1101,
     7
    ]
   ],
@@ -388,12 +394,12 @@
    ],
    [
     1207,
-    1100,
+    1098,
     7
    ],
    [
     1177,
-    1100,
+    1101,
     7
    ]
   ]
@@ -471,16 +477,32 @@
    ],
    [
     [
-     1367,
-     1228,
+     1348,
+     1285,
      7
     ],
     "east"
    ],
    [
     [
-     1392,
-     1164,
+     1363,
+     1285,
+     7
+    ],
+    "north"
+   ],
+   [
+    [
+     1368,
+     1227,
+     7
+    ],
+    "east"
+   ],
+   [
+    [
+     1389,
+     1162,
      7
     ],
     "west"
@@ -499,27 +521,27 @@
    ],
    [
     "north",
-    140,
+    130,
     true
    ],
    [
     "west",
-    45,
+    50,
     true
    ]
   ],
-  "steps": 320,
-  "text": "leave Hearthgate by the east gate, follow the road east about 80 steps, then follow the road north about 140 steps, then follow the road west about 45 steps to its south entrance",
+  "steps": 314,
+  "text": "leave Hearthgate by the east gate, follow the road east about 80 steps, then follow the road north about 130 steps, then follow the road west about 50 steps to its south entrance",
   "title": "The Fallen Bastion",
   "turns": [
    [
-    1367,
-    1283,
+    1366,
+    1282,
     7
    ],
    [
-    1392,
-    1164,
+    1395,
+    1173,
     7
    ]
   ],
@@ -541,37 +563,37 @@
    ],
    [
     1352,
-    1284,
+    1283,
     7
    ],
    [
-    1367,
-    1268,
+    1370,
+    1266,
     7
    ],
    [
-    1367,
-    1238,
+    1369,
+    1236,
     7
    ],
    [
-    1387,
-    1226,
-    7
-   ],
-   [
-    1392,
-    1199,
+    1389,
+    1224,
     7
    ],
    [
     1392,
-    1169,
+    1195,
     7
    ],
    [
-    1367,
-    1163,
+    1392,
+    1165,
+    7
+   ],
+   [
+    1362,
+    1165,
     7
    ]
   ]
@@ -656,19 +678,35 @@
   "forks": [
    [
     [
-     1114,
-     1261,
+     1113,
+     1260,
      7
     ],
     "west"
    ],
    [
     [
-     1094,
-     1261,
+     1096,
+     1260,
      7
     ],
-    "south"
+    "south-west"
+   ],
+   [
+    [
+     1091,
+     1307,
+     7
+    ],
+    "south-west"
+   ],
+   [
+    [
+     1084,
+     1311,
+     7
+    ],
+    "west"
    ]
   ],
   "gate": [
@@ -688,13 +726,13 @@
     true
    ]
   ],
-  "steps": 235,
+  "steps": 233,
   "text": "leave Hearthgate by the west gate, follow the road west about 100 steps, then follow the road south about 75 steps to its north entrance",
   "title": "Reedmarsh",
   "turns": [
    [
-    1094,
-    1261,
+    1096,
+    1260,
     7
    ]
   ],
@@ -721,17 +759,17 @@
    ],
    [
     1102,
-    1261,
+    1260,
     7
    ],
    [
-    1093,
-    1283,
+    1094,
+    1284,
     7
    ],
    [
-    1086,
-    1309,
+    1084,
+    1311,
     7
    ]
   ]
@@ -757,8 +795,16 @@
    ],
    [
     [
-     1339,
-     1291,
+     1341,
+     1292,
+     7
+    ],
+    "east"
+   ],
+   [
+    [
+     1350,
+     1290,
      7
     ],
     "east"
@@ -785,12 +831,12 @@
    ],
    [
     "south-east",
-    5,
+    10,
     true
    ],
    [
     "east",
-    25,
+    20,
     true
    ],
    [
@@ -800,7 +846,7 @@
    ]
   ],
   "steps": 142,
-  "text": "leave Hearthgate by the east gate, follow the road east about 45 steps, then follow the road south-east about 5 steps, then follow the road east about 25 steps, then follow the road south about 10 steps to its north entrance",
+  "text": "leave Hearthgate by the east gate, follow the road east about 45 steps, then follow the road south-east about 10 steps, then follow the road east about 20 steps, then follow the road south about 10 steps to its north entrance",
   "title": "Shard Fields",
   "turns": [
    [
@@ -809,8 +855,8 @@
     7
    ],
    [
-    1339,
-    1291,
+    1341,
+    1292,
     7
    ],
    [
@@ -837,7 +883,7 @@
    ],
    [
     1350,
-    1291,
+    1290,
     7
    ]
   ]
@@ -847,15 +893,7 @@
   "forks": [
    [
     [
-     1316,
-     1287,
-     7
-    ],
-    "east"
-   ],
-   [
-    [
-     1323,
+     1318,
      1288,
      7
     ],
@@ -863,16 +901,32 @@
    ],
    [
     [
-     1367,
-     1228,
+     1348,
+     1285,
      7
     ],
     "east"
    ],
    [
     [
-     1349,
-     1060,
+     1363,
+     1285,
+     7
+    ],
+    "north"
+   ],
+   [
+    [
+     1368,
+     1227,
+     7
+    ],
+    "east"
+   ],
+   [
+    [
+     1348,
+     1059,
      7
     ],
     "north"
@@ -885,13 +939,18 @@
   ],
   "legs": [
    [
+    "east",
+    75,
+    true
+   ],
+   [
     "north-east",
-    160,
+    80,
     true
    ],
    [
     "north",
-    165,
+    160,
     true
    ],
    [
@@ -900,18 +959,23 @@
     true
    ]
   ],
-  "steps": 426,
-  "text": "leave Hearthgate by the east gate, follow the road north-east about 160 steps, then follow the road north about 165 steps, then follow the road west about 50 steps to its south entrance",
+  "steps": 421,
+  "text": "leave Hearthgate by the east gate, follow the road east about 75 steps, then follow the road north-east about 80 steps, then follow the road north about 160 steps, then follow the road west about 50 steps to its south entrance",
   "title": "Smugglers' Ridge",
   "turns": [
    [
-    1392,
-    1224,
+    1363,
+    1285,
     7
    ],
    [
     1392,
-    1061,
+    1222,
+    7
+   ],
+   [
+    1393,
+    1063,
     7
    ]
   ],
@@ -933,57 +997,52 @@
    ],
    [
     1352,
-    1284,
+    1283,
     7
    ],
    [
-    1367,
-    1268,
+    1370,
+    1266,
     7
    ],
    [
-    1367,
-    1238,
+    1369,
+    1236,
     7
    ],
    [
-    1387,
-    1226,
-    7
-   ],
-   [
-    1392,
-    1199,
+    1389,
+    1224,
     7
    ],
    [
     1392,
-    1169,
+    1195,
     7
    ],
    [
-    1392,
-    1139,
+    1393,
+    1165,
     7
    ],
    [
-    1392,
-    1109,
+    1390,
+    1135,
     7
    ],
    [
-    1392,
-    1079,
+    1394,
+    1105,
     7
    ],
    [
-    1380,
-    1060,
+    1394,
+    1075,
     7
    ],
    [
-    1350,
-    1060,
+    1375,
+    1057,
     7
    ]
   ]
@@ -1099,7 +1158,7 @@
    ],
    [
     1220,
-    1334,
+    1333,
     7
    ]
   ]
@@ -1262,24 +1321,16 @@
   "forks": [
    [
     [
-     1114,
-     1261,
+     1113,
+     1260,
      7
     ],
     "west"
    ],
    [
     [
-     1094,
-     1261,
-     7
-    ],
-    "south"
-   ],
-   [
-    [
-     1093,
-     1278,
+     1096,
+     1260,
      7
     ],
     "south-west"
@@ -1298,22 +1349,22 @@
    ],
    [
     "north",
-    25,
+    30,
     true
    ],
    [
     "west",
-    20,
+    15,
     false
    ],
    [
     "south",
-    25,
+    20,
     true
    ]
   ],
-  "steps": 181,
-  "text": "leave Hearthgate by the west gate, follow the road west about 55 steps, then follow the road north about 25 steps, then walk west about 20 steps, then follow the road south about 25 steps to its east entrance",
+  "steps": 178,
+  "text": "leave Hearthgate by the west gate, follow the road west about 55 steps, then follow the road north about 30 steps, then walk west about 15 steps, then follow the road south about 20 steps to its east entrance",
   "title": "Wolf Copse",
   "turns": [
    [
@@ -1322,13 +1373,13 @@
     7
    ],
    [
-    1114,
-    1261,
+    1113,
+    1260,
     7
    ],
    [
-    1094,
-    1261,
+    1096,
+    1260,
     7
    ]
   ],
@@ -1355,7 +1406,7 @@
    ],
    [
     1102,
-    1261,
+    1260,
     7
    ]
   ]
