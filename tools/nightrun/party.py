@@ -173,6 +173,7 @@ class Party:
                     return
                 steps = PP.walk_steps(here(st), tp)
                 steps[-1]["arrive_z"] = tp[2] - 1
+                steps[-1]["arrive_within"] = 40     # the last teleport sets you down at the hall, 19 tiles off (run 4)
                 t.play(steps, f"party: labyrinth {point}")
             before = self.snapshot()
             self.together(fn, point)
@@ -286,7 +287,7 @@ class Party:
         gather, spot, _ = FIGHTS["Gate Hound"]
         self.gather(gather, "the Pass")
         fights.append(self.fight("Gate Hound", HD.wp()[spot]))
-        for _ in range(2):
+        for _ in range(2 if any(v < 3 for v in self.key_count().values()) else 0):   # the Rams only for a missing piece
             if time.time() > end:
                 break
             self.gather(WATCHTOWER, "the Old Watchtower")
