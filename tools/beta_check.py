@@ -194,7 +194,7 @@ def static_checks(sha):
              f"SpireBeta.CAMP_TARGET = {bval('CAMP_TARGET')}, " + ("read by stair_camp.lua" if uses else "NOT read by stair_camp.lua"))
         on = bval("ON") == "true" or start_mode() == "beta"
         note("PASS" if on else "WAIT", "The beta switch comes on at the next start (welcome line, 1,200 bar)",
-             "on: the start mode is beta (SPIRE_BETA=1)" if on else "SpireBeta.ON = false and the start mode is dev: step 2 of the "
+             "on: the start mode is beta (SPIRE_BETA=1)" if on else "SpireBeta.ON = false and the start mode is dev: step 7 of the "
              "beta start turns it on (and off again with --start-mode dev)")
         for k, what in (("WIPE_DATE", "the wipe date friends read at login"), ("PLAY_HOURS", "the play hours on the website and download page")):
             v = bval(k)
