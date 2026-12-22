@@ -88,16 +88,20 @@ function cmd.onSay(player, words, param)
 		for _, h in ipairs(list) do
 			table.insert(roles, h.role .. ":" .. math.floor(h.left))
 		end
-		local hp, hits = {}, 0
+		local hp, hits, catch, stuck, far = {}, 0, 0, 0, 0
 		for _, m in ipairs(SC.out(player)) do
 			table.insert(hp, m:getHealth() .. "/" .. m:getMaxHealth())
-			hits = hits + ((SC.lastCast[m:getId()] or {}).hits or 0)
+			local st = SC.lastCast[m:getId()] or {}
+			hits, catch, stuck = hits + (st.hits or 0), catch + (st.catchups or 0), stuck + (st.stuck or 0)
+			local q, p = m:getPosition(), player:getPosition()
+			far = math.max(far, q.z ~= p.z and 99 or math.max(math.abs(q.x - p.x), math.abs(q.y - p.y)))
 		end
 		local pos = player:getPosition()
 		local t = Tile(pos)
 		out("ai4state", player, { hires = #list, roles = #roles > 0 and table.concat(roles, ",") or "none", out = #SC.out(player),
 			party = SC.partyOut(player), exp = player:getExperience(), money = player:getMoney() + player:getBankBalance(),
-			hp = #hp > 0 and table.concat(hp, ",") or "none", hits = hits,
+			hp = #hp > 0 and table.concat(hp, ",") or "none", hits = hits, catchups = catch, stuck = stuck, far = far,
+			level = player:getLevel(), health = player:getHealth() .. "/" .. player:getMaxHealth(),
 			wait = SC.placeReason(pos, t and t:hasFlag(TILESTATE_PROTECTIONZONE)) or "no", dead = player:getHealth() <= 0 and 1 or 0 })
 	elseif c == "time" then
 		for _, h in ipairs(SC.list(player)) do
@@ -112,7 +116,13 @@ function cmd.onSay(player, words, param)
 		out("ai4cavebot", player, { on = rest == "on" and 1 or 0 })
 	elseif c == "go" then
 		local f = PLACES[rest]
-		local to = f and f()
+		local to = f and f() or WorldPoints[rest] -- or any world point by name (camp_wolf_copse, gate_bandit_road ...)
+		local gid = rest:match("^ground (%S+)$") -- or the middle of a hunting ground: "ground wolf_copse"
+		for _, g in ipairs(gid and SpireWilds.grounds or {}) do
+			if g.id == gid then
+				to = Position(math.floor((g.x1 + g.x2) / 2), math.floor((g.y1 + g.y2) / 2), g.z)
+			end
+		end
 		if to then
 			player:teleportTo(free(to))
 		end
@@ -159,6 +169,57 @@ function cmd.onSay(player, words, param)
 		local m = SC.out(player)[1]
 		writeId("ai4_comp.txt", m and m:getId() or 0)
 		out("ai4comp", player, { id = m and m:getId() or 0 })
+	elseif c == "floors" then -- "fresh": no boss of Floors 1-2 ever killed; "cleared": both floors' first kills done
+		for _, n in ipairs({ 1, 2 }) do
+			if rest == "fresh" then
+				Floors.reset(n)
+			else
+				Floors.markFieldBoss(n, {})
+				Floors.recordClear(n, {}, nil, 0)
+			end
+		end
+		out("ai4floors", player, { state = rest, open2 = Floors.isOpen(2) and 1 or 0, cleared1 = Floors.get(1).bossDeadAt and 1 or 0 })
+	elseif c == "room" then -- the i-th boss room on Floors 1-2 (WorldZones "bossroom"; x below 2700 is Floors 1-2)
+		local rooms = {}
+		for _, z in ipairs(WorldZones or {}) do
+			if z.tier == "bossroom" and z.x1 < 2700 then
+				table.insert(rooms, z)
+			end
+		end
+		local z = rooms[tonumber(rest) or 0]
+		if z then
+			player:teleportTo(free(Position(math.floor((z.x1 + z.x2) / 2), math.floor((z.y1 + z.y2) / 2), z.z == -1 and 7 or z.z)))
+		end
+		out("ai4room", player, { i = rest, of = #rooms, ok = z and 1 or 0 })
+	elseif c == "special" then -- the i-th monster no companion may touch (SpireCompanionData.barred: every boss, hidden beast, roamer and named quarry)
+		local names = {}
+		for name in pairs(SpireCompanionData.barred) do
+			table.insert(names, name)
+		end
+		table.sort(names)
+		local name = names[tonumber(rest) or 0]
+		local m
+		if name then
+			local p = player:getPosition()
+			m = Game.createMonster(name, free(Position(p.x + 2, p.y, p.z)), true, true)
+			if m then
+				m:setMaxHealth(500000)
+				m:addHealth(500000)
+				writeId(sparfile(player), m:getId())
+			end
+		end
+		out("ai4special", player, { i = rest, of = #names, name = name or "none", made = m and 1 or 0 })
+	elseif c == "clear" then -- remove the monsters (not companions) within 9 tiles
+		for _, cr in ipairs(Game.getSpectators(player:getPosition(), false, false, 9, 9, 9, 9) or {}) do
+			if cr:isMonster() and not SC.body[cr:getId()] then
+				cr:remove()
+			end
+		end
+		out("ai4clear", player, {})
+	elseif c == "tank" then -- (boss checks) the character survives standing beside any boss for a few seconds
+		player:setMaxHealth(1000000)
+		player:addHealth(1000000)
+		out("ai4tank", player, { hp = player:getHealth() })
 	elseif c == "die" then
 		player:addHealth(-player:getHealth())
 		out("ai4die", player, {})

@@ -64,6 +64,7 @@ SpireTest.add("AI4: where companions wait (town, boss rooms, the Oathroom, PvP p
 	SpireTest.eq(SC.placeReason(WorldPoints.oath_arrival, false), "oathroom", "the Oathroom")
 	SpireTest.eq(SC.placeReason(Position(1050, 1050, 7), false), "pvp", "a contested zone")
 	SpireTest.eq(SC.placeReason(Position(1353, 1207, 8), false), nil, "the Smugglers' Cellar (a party cave): yes")
+	SpireTest.eq(SC.placeReason(Position(2020, 1189, 11), false), "boss", "Floor 2's underground boss room, under its wide open zone")
 end)
 
 SpireTest.add("AI4: never a boss, a hidden beast, a summon or a player", function()
@@ -74,6 +75,11 @@ SpireTest.add("AI4: never a boss, a hidden beast, a summon or a player", functio
 	SpireTest.eq(SC.mayFight(fake("Meadow Wolf", { master = fake("x") })), false, "a summon")
 	SpireTest.eq(SC.mayFight(fake("Somebody", { player = true })), false, "a player")
 	SpireTest.eq(SC.mayFight(nil), false, "nothing")
+	-- Jay (Q164, 2026-12-22): "keep companions barred from all bosses"
+	for _, n in ipairs({ "The Oathkeeper", "Goldback Toad", "The Paymaster", "Ironpurse", "Glasswing", "Bramblejaw" }) do
+		SpireTest.eq(SC.mayFight(fake(n)), false, n .. " is barred")
+	end
+	SpireTest.eq(type(SC.bossNear), "function", "companions step away while a barred monster is near")
 end)
 
 SpireTest.add("AI4: the mender's heal and the shieldbearer's taunt are read from the spell table", function()

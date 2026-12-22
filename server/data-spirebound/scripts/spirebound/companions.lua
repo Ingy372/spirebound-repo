@@ -73,13 +73,23 @@ function SC.placeReason(pos, pz)
 	if pz then
 		return "town"
 	end
-	local zone = SpirePvP and SpirePvP.zoneAt and SpirePvP.zoneAt(pos) or "open"
-	if zone == "town" then
-		return "town"
-	elseif zone == "bossroom" then
+	-- every zone that covers the place counts, not only the last one listed (SpirePvP.zoneAt takes the last match, and
+	-- Floor 2's wide "open" zone, listed after its underground boss room, hid that room: found by the AI6 played check)
+	local found = {}
+	for _, z in ipairs(WorldZones or {}) do
+		if (z.z == -1 or z.z == pos.z) and pos.x >= z.x1 and pos.x <= z.x2 and pos.y >= z.y1 and pos.y <= z.y2 then
+			found[z.tier] = true
+		end
+	end
+	if found.bossroom then
 		return "boss"
-	elseif SC.NO_ZONES[zone] then
-		return "pvp"
+	elseif found.town then
+		return "town"
+	end
+	for tier in pairs(found) do
+		if SC.NO_ZONES[tier] then
+			return "pvp"
+		end
 	end
 	local a, b = WorldPoints and WorldPoints.oath_nw, WorldPoints and WorldPoints.oath_se
 	if a and b and pos.z == a.z and pos.x >= a.x and pos.x <= b.x and pos.y >= a.y and pos.y <= b.y then
@@ -94,6 +104,9 @@ function SC.mayFight(target)
 		return false
 	end
 	local name = target:getName()
+	if D().barred[name] then
+		return false
+	end
 	if SpireBoss and SpireBoss.defs and SpireBoss.defs[name] then
 		return false
 	end
@@ -108,6 +121,20 @@ function SC.mayFight(target)
 		return false
 	end
 	return true
+end
+
+-- a boss, hidden beast or one-of-a-kind within 8 tiles: the engine would let a summon stand beside it (its master's
+-- target) and let it draw the boss's attacks, so companions step away instead (Jay, Q164: "keep companions barred from
+-- all bosses")
+SC.BOSS_RANGE = 8
+function SC.bossNear(pos)
+	local r = SC.BOSS_RANGE
+	for _, c in ipairs(Game.getSpectators(pos, false, false, r, r, r, r) or {}) do
+		if c:isMonster() and not c:getMaster() and not SC.body[c:getId()] and not SC.mayFight(c) then
+			return true
+		end
+	end
+	return false
 end
 
 -- ---------------------------------------------------------------- the game side
@@ -280,6 +307,9 @@ function SC.beat(player, seconds, now)
 	if real > D().MAX_REAL_PLAYERS then
 		wait = "party"
 	end
+	if not wait and SC.bossNear(pos) then
+		wait = "boss" -- Jay (Q164): companions are barred from all bosses: they step away while one is near
+	end
 	local idle = (SpireCavebot and SpireCavebot.blocksRewards and SpireCavebot.blocksRewards(player))
 		or (SpirePvPLock and SpirePvPLock.isLocked and SpirePvPLock.isLocked(player))
 	local changed = false
@@ -319,16 +349,17 @@ end
 SC.lastCast = SC.lastCast or {} -- creature id -> { heal = time, taunt = time }
 
 function SC.act(player, m, h, idle, now)
+	local st = SC.lastCast[m:getId()] or {}
+	SC.lastCast[m:getId()] = st
 	if not near(m, player, D().FOLLOW_RANGE) then
 		m:teleportTo(player:getPosition(), true)
+		st.catchups = (st.catchups or 0) + 1 -- (counted for the played checks: how often one fell behind)
 	end
 	if idle then
 		pcall(function() m:setTarget(nil) end)
 		return
 	end
 	local r = D().roles[h.role]
-	local st = SC.lastCast[m:getId()] or {}
-	SC.lastCast[m:getId()] = st
 	local target = player:getTarget()
 	if not SC.mayFight(target) then
 		target = nil
@@ -373,6 +404,11 @@ function SC.act(player, m, h, idle, now)
 		if m:getTarget() ~= target then
 			pcall(function() m:selectTarget(target) end)
 		end
+		local p = m:getPosition()
+		if not near(m, target, 1) and st.lastPos and st.lastPos.x == p.x and st.lastPos.y == p.y and st.lastPos.z == p.z then
+			st.stuck = (st.stuck or 0) + 1 -- a beat with a target out of reach and no step taken
+		end
+		st.lastPos = { x = p.x, y = p.y, z = p.z }
 		if near(m, target, 1) then
 			local s = SC.stats(player:getLevel(), h.role)
 			local tid = target:getId()

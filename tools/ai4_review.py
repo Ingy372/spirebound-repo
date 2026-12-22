@@ -100,6 +100,139 @@ CASES = [
 ]
 
 
+# ---------------------------------------------------------------- AI6 (2026-12-22): the last refusals, played
+def list_me():
+    """List on the Company Board as a player does: List me, the first content, the first note."""
+    return [(2, "say", "!company"), (2, "modal", "7601 2 0"), (2, "modal", "7602 1 1"), (2, "modal", "7603 1 1")]
+
+
+def join_first():
+    """Join the first company on the board."""
+    return [(2, "say", "!company"), (2, "modal", "7601 1 1")]
+
+
+def after(lines, what, after_what):
+    """The rv lines of one kind that come right after each line of another kind (by order)."""
+    out, armed = [], False
+    for w, kv in lines:
+        if w == "ai4" + after_what:
+            armed = kv
+        elif w == "ai4" + what and armed is not False:
+            out.append((armed, kv))
+            armed = False
+    return out
+
+
+def specials(n):
+    steps = []
+    for i in range(1, n + 1):
+        steps += [(1, "say", "/ai4 special %d" % i), (1, "attackfile", "{sparfile}"), (4, "say", "/ai4 state"), (1, "say", "/ai4 clear")]
+    return steps
+
+
+def rooms(n):
+    steps = []
+    for i in range(1, n + 1):
+        steps += [(1, "say", "/ai4 room %d" % i), (4, "say", "/ai4 state")]
+    return steps
+
+
+N_SPECIAL = 39   # SpireCompanionData.barred (tools/gen_companions.py barred())
+
+
+def check_bosses(L):
+    sp = after(L, "state", "special")
+    rm = after(L, "state", "room")
+    oath = after(L, "state", "go")
+    near_bad = [(a["name"], b["out"], b["hits"]) for a, b in sp if a["made"] == 1 and (b["out"] != 0 or b["hits"] != 0)]
+    room_bad = [(a["i"], b["out"]) for a, b in rm if a["ok"] == 1 and b["out"] != 0]
+    made = sum(1 for a, _b in sp if a["made"] == 1)
+    rooms_seen = sum(1 for a, _b in rm if a["ok"] == 1)
+    oath_out = [b["out"] for a, b in oath if a["place"] == "oath"]
+    back = [b["out"] for a, b in oath if a["place"] == "open"]
+    good = not near_bad and not room_bad and made >= N_SPECIAL * 2 - 2 and rooms_seen >= 2 and oath_out == [0, 0] and back and back[-1] == 2
+    return good, ("%d special monsters met (two floor states), %d boss rooms entered; out beside a boss or in a room: %s %s; "
+                  "the Oathroom %s; back in the open %s" % (made, rooms_seen, near_bad or "never", room_bad or "", oath_out, back))
+
+
+CASES += [
+    dict(name="AI6 party leader: hires one alone, then a pair hires a second, and a third climber stops them", voc=4, level=25, stay=2,
+         logins=[[(3, "say", "/ai4 prep 20000"), (1, "say", "/ai4 go open")] + hire(1) + list_me()
+                 + [(30, "say", "/ai4 state"), (25, "say", "/ai4 state")]],
+         check=lambda L: ((lambda s: (s[0]["out"] == 1 and s[0]["party"] == 2 and s[1]["out"] == 0 and s[1]["hires"] == 1,
+                                      "with one partner: mine out %s, party's %s; with two: mine out %s (still hired %s)"
+                                      % (s[0]["out"], s[0]["party"], s[1]["out"], s[1]["hires"])))(rv(L, "state")))),
+    dict(name="AI6 party second: joins and hires the party's second", voc=4, level=25, stay=2, delay=18,
+         logins=[[(2, "say", "/ai4 prep 20000"), (1, "say", "/ai4 go open")] + join_first() + hire(2) + [(3, "say", "/ai4 state"), (25, "say", "/ai4 state")]],
+         check=lambda L: ((lambda s: (s[0]["hires"] == 1, "hired %s; after the third joined, out %s" % (s[0]["hires"], s[1]["out"])))(rv(L, "state")))),
+    dict(name="AI6 party third: a party of three can't hire", voc=4, level=25, stay=2, delay=40,
+         logins=[[(2, "say", "/ai4 prep 20000"), (1, "say", "/ai4 go open"), (1, "say", "/ai4 state")] + join_first() + hire(3) + [(3, "say", "/ai4 state")]],
+         check=lambda L: ((lambda s: (s[1]["hires"] == 0 and s[1]["money"] == s[0]["money"],
+                                      "hires %s, money %s -> %s" % (s[1]["hires"], s[0]["money"], s[1]["money"])))(rv(L, "state")))),
+    dict(name="AI6 account first: two companions", voc=4, level=25, stay=2,
+         logins=[[(3, "say", "/ai4 prep 20000"), (1, "say", "/ai4 go open")] + hire(1) + hire(2) + [(3, "say", "/ai4 state"), (30, "say", "/ai4 state")]],
+         check=lambda L: ((lambda s: (s[0]["hires"] == 2, "hired %s" % s[0]["hires"]))(rv(L, "state")))),
+    dict(name="AI6 account second: another character of the same account can't hire a third", voc=4, level=25, stay=2, delay=22,
+         same_account="AI6 account first: two companions",
+         logins=[[(2, "say", "/ai4 prep 20000"), (1, "say", "/ai4 go open"), (1, "say", "/ai4 state")] + hire(3) + [(3, "say", "/ai4 state")]],
+         check=lambda L: ((lambda s: (s[1]["hires"] == 0 and s[1]["money"] == s[0]["money"],
+                                      "hires %s, money %s -> %s" % (s[1]["hires"], s[0]["money"], s[1]["money"])))(rv(L, "state")))),
+    dict(name="AI6 companions never meet a boss, hidden beast, roamer, boss room or the Oathroom, before and after first kills",
+         voc=4, level=30, stay=2,
+         logins=[[(3, "say", "/ai4 prep 50000"), (1, "say", "/ai4 tank"), (1, "say", "/ai4 floors fresh"), (1, "say", "/ai4 go open")] + hire(3) + hire(1)
+                 + [(3, "say", "/ai4 state")] + specials(N_SPECIAL) + rooms(12) + [(1, "say", "/ai4 go oath"), (4, "say", "/ai4 state"),
+                 (1, "say", "/ai4 go open"), (5, "say", "/ai4 state"),
+                 (1, "say", "/ai4 floors cleared")] + specials(N_SPECIAL) + rooms(12) + [(1, "say", "/ai4 go oath"), (4, "say", "/ai4 state"),
+                 (1, "say", "/ai4 go open"), (5, "say", "/ai4 state"), (1, "say", "/ai4 floors fresh")]],
+         check=check_bosses),
+]
+
+
+# ---------------------------------------------------------------- AI6 honest hour (bots, not the graphical client)
+def hour_block(ground, minutes):
+    """Hunt a ground for about `minutes`: the nearest monster, attack, a step now and then, a state every 3 minutes."""
+    steps, t, i = [], 0, 0
+    dirs = "nesw"
+    while t < minutes * 60:
+        steps += [(1, "say", "/ai4 nearest"), (1, "attackfile", "{sparfile}"), (5, "say", "/ai4 xp")]
+        if i % 3 == 2:
+            steps += [(1, "walk", dirs[(i // 3) % 4]), (1, "walk", dirs[(i // 3) % 4])]
+            t += 2
+        if i % 25 == 24:
+            steps += [(1, "say", "/ai4 state")]
+            t += 1
+        t += 7
+        i += 1
+    return steps + [(1, "say", "/ai4 state")]
+
+
+def hour_case(name, voc, level, ground, kinds, death):
+    first = [(3, "say", "/ai4 prep 40000"), (1, "say", "/ai4 go temple")] + sum((hire(k) for k in kinds), []) \
+        + [(3, "say", "/ai4 state"), (1, "say", "/ai4 go ground " + ground), (3, "say", "/ai4 state")] + hour_block(ground, 18)
+    second = [(5, "say", "/ai4 state")] + hour_block(ground, 15) + [(1, "say", "/ai4 go temple"), (4, "say", "/ai4 state"),
+              (1, "say", "/ai4 go ground " + ground), (5, "say", "/ai4 state")] + hour_block(ground, 8) \
+        + ([(1, "say", "/ai4 die")] if death else [(1, "say", "!dismiss"), (2, "say", "/ai4 state")])
+    third = [(5, "say", "/ai4 state")] + sum((hire(k) for k in kinds), []) + [(3, "say", "/ai4 state"),
+             (1, "say", "/ai4 go ground " + ground), (3, "say", "/ai4 state")] + hour_block(ground, 15)
+    return dict(name=name, voc=voc, level=level, stay=3, gap=15, logins=[first, second, third], check=check_hour)
+
+
+def check_hour(L):
+    """A report, not a pass mark: what a friend would meet in an hour (read by the session, written into PROGRESS)."""
+    s = rv(L, "state")
+    worst = max((x["far"] for x in s if x["out"] > 0), default=0)
+    return True, ("states %d; companions out by state %s; catch-ups (teleported back) %s; stuck beats %s; farthest %s tiles; "
+                  "deaths %s; levels %s -> %s; experience %s -> %s; health at the end %s"
+                  % (len(s), [x["out"] for x in s], s[-1]["catchups"], s[-1]["stuck"], worst, sum(x["dead"] for x in s),
+                     s[0]["level"], s[-1]["level"], s[0]["exp"], s[-1]["exp"], s[-1]["health"]))
+
+
+CASES += [
+    hour_case("AI6 hour: a level 15 Mystic with a shieldbearer and a striker in Wolf Copse", 2, 15, "wolf_copse", (1, 3), False),
+    hour_case("AI6 hour: a level 25 Vanguard with a mender and a striker on the Bandit Road", 4, 25, "bandit_road", (2, 3), True),
+]
+
+
 def main():
     only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
     LT.REVIEW_CASES[:] = CASES

@@ -413,6 +413,8 @@ SpireCompanionData = {
 		[399] = { price = 5150, shieldbearer = { 3672, 193, 291 }, mender = { 1284, 77, 117 }, striker = { 3672, 386, 581 } },
 		[400] = { price = 5150, shieldbearer = { 3681, 193, 291 }, mender = { 1287, 77, 117 }, striker = { 3681, 387, 582 } },
 	},
+	-- monsters no companion touches (bosses, hidden beasts, rare roamers, named quarry)
+	barred = { ["Arena Warden"] = true, ["Avalanche Brute"] = true, ["Axe-Lord of the Stair"] = true, ["Azhrakkar, the Cerulean Ruin"] = true, ["Bellows Giant"] = true, ["Bramblejaw"] = true, ["Briar Mother"] = true, ["Cinder Matriarch"] = true, ["Crowned Aurochs"] = true, ["Deadeye Sorrel"] = true, ["Drain Matron"] = true, ["Drowned Warden"] = true, ["Empty Colossus"] = true, ["Frenzied Boar"] = true, ["Gate Hound"] = true, ["Glasswing"] = true, ["Goldback Toad"] = true, ["Hollowfang"] = true, ["Horn Brute"] = true, ["Ironpurse"] = true, ["Knight of the Closed Helm"] = true, ["Lake Knight"] = true, ["Mire Colossus"] = true, ["Mossback Warden"] = true, ["Old Tusk"] = true, ["Pale Stag"] = true, ["Rimebound Jarl"] = true, ["Sapphire Gatekeeper"] = true, ["Sleeping Trunk"] = true, ["The Auctioneer"] = true, ["The Ledger King"] = true, ["The Many-Mouthed"] = true, ["The Oathkeeper"] = true, ["The Page-Thief"] = true, ["The Paymaster"] = true, ["The Underkeeper"] = true, ["The Unfinished"] = true, ["Twin Fang Warden"] = true, ["Vault Warden"] = true },
 	lines = {
 		hello = { "At your side, {hirer}.", "Lead on, {hirer}. I've got you.", "Point me at it." },
 		hurt = { "I can't take much more of this!", "Getting thin here, {hirer}!" },

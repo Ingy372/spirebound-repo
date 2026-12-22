@@ -374,7 +374,8 @@ end
 -- NF8 (live check 2026-12-07): the Company Board's windows stayed on screen after the player walked away from the
 -- board. They are server windows the client keeps until answered, so the client closes them itself once the player
 -- is more than 2 tiles from where the window opened (or changes floor).
-local BOARD_TITLES = { ["Company Board"] = true, ["List me for..."] = true, ["A word for the board"] = true }
+local BOARD_TITLES = { ["Company Board"] = true, ["List me for..."] = true, ["A word for the board"] = true,
+  ["Hire a companion"] = true }
 local boardWindowAt = nil
 local function onModalDialog(id, title)
   local p = g_game.getLocalPlayer()

@@ -54,6 +54,20 @@ LINES = {   # Q164: fixed lines only at launch
 }
 
 
+# Jay (2026-12-22, on Q164: "keep companions barred from all bosses"): every monster the generator makes as a boss, every
+# hidden beast, rare roamer and named one-off (their death events), and the addon hunts' named quarry.
+BARRED_EVENTS = {"SpireMiniBossDeath", "SpireRoamerDeath", "SpireBossDeath", "SpireTwinFangDeath"}
+ADDON_HUNTS = ["Deadeye Sorrel", "The Page-Thief", "Glasswing"]
+
+
+def barred():
+    with contextlib.redirect_stdout(io.StringIO()):
+        import gen_monsters as gm
+    every = {**gm.MONSTERS, **gm.floor_monsters()}
+    names = {n for n, d in every.items() if d.get("boss") or BARRED_EVENTS & set(d.get("events", []))}
+    return sorted(names | {n for n in ADDON_HUNTS if n in every})
+
+
 def gain_hp():
     x = (ROOT / "server/core-overrides/XML/vocations.xml").read_text(encoding="utf-8")
     return {int(i): int(h) for i, h in re.findall(r'<vocation id="(\d)"[^>]*?gainhp="(\d+)"', x)}
@@ -138,6 +152,9 @@ def problems():
         for key in ("heal", "taunt"):
             if key in r and f'name = "{r[key]}"' not in spells:
                 out.append(f"companions: the {role} reads the spell \"{r[key]}\", which the spell table no longer has")
+    for must in ("Gate Hound", "Axe-Lord of the Stair", "The Oathkeeper", "Hollowfang"):
+        if must not in barred():
+            out.append(f"companions: {must} must be barred")
     if MAX_PER_PARTY > 2 or MAX_REAL_PLAYERS > 2:
         out.append("companions: the design allows two companions, for a party of one or two real players")
     return out
@@ -169,6 +186,8 @@ def render():
             parts.append(f"{role} = {{ {s['hp']}, {s['lo']}, {s['hi']} }}")
         L.append(f"\t\t[{level}] = {{ {', '.join(parts)} }},")
     L.append("\t},")
+    L.append("\t-- monsters no companion touches (bosses, hidden beasts, rare roamers, named quarry)")
+    L.append("\tbarred = { " + ", ".join(f"[{lua_str(n)}] = true" for n in barred()) + " },")
     L.append("\tlines = {")
     for k, v in LINES.items():
         L.append(f"\t\t{k} = {{ " + ", ".join(lua_str(x) for x in v) + " },")
