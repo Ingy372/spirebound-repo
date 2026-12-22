@@ -71,7 +71,7 @@ pixel wider all round and a dark soot ring round the flue; smoke rolls up and to
 puffs in three greys, thinning to nothing at the top, 8 frames on one path so the loop never jumps. Stands on the roof
 over each hearth (`tools/make_chimney.py`, spare item 33297; placed by `Map.chimneys` in `tools/mapgen.py`).
 Look-alike: Tibia has no chimney plume (its "chimneys" are indoor fireplaces and its smoke is ground haze). Sketch A of
-three, the lead's pick, 2026-12-22.
+three, the lead's pick, 2026-12-22. Approved by Jay the same day: "chimney and hawk cowl are approved".
 
 **House cat.** A small domestic cat, ginger tabby with a white chest and paws, a short blue collar with a gold bell
 (its signature, seen from every side), tail held up with a curl at the tip. Attitude: unhurried, a cat at home.

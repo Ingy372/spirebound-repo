@@ -250,7 +250,7 @@ NAMES = {
 APPROVED = True
 # Pieces drawn after that approval wait for Jay's own yes (the approvals page): the installer leaves them out and the map
 # build leaves them off the map, so no Tibia stand-in ever shows; SPIRE_HOUSESET_TEST=1 takes them in for a test copy.
-PENDING = {"house_chimney"}       # HB14, passed by the lead 2026-12-22; Jay: approvals item hb14-chimney-smoke
+PENDING: set[str] = set()         # HB14's chimney: Jay, 2026-12-22: "chimney and hawk cowl are approved"
 
 
 def piece_ready(name: str) -> bool:
