@@ -19,7 +19,17 @@ for _ in $(seq 1 20); do mysqladmin ping >/dev/null 2>&1 && break; sleep 1; done
 MYSQL_HOST="${MYSQL_HOST:-127.0.0.1}" MYSQL_USER="${MYSQL_USER:-spire}" MYSQL_PASS="${MYSQL_PASS:-spiretest}" MYSQL_DATABASE="${MYSQL_DATABASE:-spirebound}"
 export MYSQL_HOST MYSQL_USER MYSQL_PASS MYSQL_DATABASE
 # Jay's PC is the dev server: the autopilot's /pilot commands load (review A6-2). A public server runs with SPIRE_DEV=0.
+# The friends' beta (BT1): `python tools/beta_check.py --start-mode beta` writes "beta" into .local/beta/start-mode, and
+# every start from then on (Restart-Server, Start-Spirebound, the night watch's restart after a crash) runs with the test
+# commands off and the beta switch on, until `--start-mode dev`. A beta start with SPIRE_DEV=1 is refused.
+MODE=$(tr -d '\r\n ' < "$WIN_REPO/.local/beta/start-mode" 2>/dev/null || true)
+if [[ "$MODE" == "beta" ]]; then
+  if [[ "${SPIRE_DEV:-0}" == "1" ]]; then echo "REFUSED: a beta start must not have SPIRE_DEV=1 (the test commands would load)"; exit 1; fi
+  export SPIRE_DEV=0 SPIRE_BETA=1
+  echo "Beta start: test commands off (SPIRE_DEV=0), beta switch on (SPIRE_BETA=1)."
+fi
 export SPIRE_DEV="${SPIRE_DEV:-1}"
+if [[ "${SPIRE_BETA:-0}" == "1" && "$SPIRE_DEV" == "1" ]]; then echo "REFUSED: the beta switch is on with SPIRE_DEV=1"; exit 1; fi
 mysql -uroot -hlocalhost --protocol=socket -e "CREATE DATABASE IF NOT EXISTS \`$MYSQL_DATABASE\`; CREATE USER IF NOT EXISTS '$MYSQL_USER'@'localhost' IDENTIFIED BY '$MYSQL_PASS'; CREATE USER IF NOT EXISTS '$MYSQL_USER'@'127.0.0.1' IDENTIFIED BY '$MYSQL_PASS'; GRANT ALL ON \`$MYSQL_DATABASE\`.* TO '$MYSQL_USER'@'localhost'; GRANT ALL ON \`$MYSQL_DATABASE\`.* TO '$MYSQL_USER'@'127.0.0.1'; FLUSH PRIVILEGES;"
 python3 tools/build_server.py --offline || python3 tools/build_server.py
 B="$SB/.build/server"

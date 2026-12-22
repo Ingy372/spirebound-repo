@@ -200,6 +200,27 @@ def patch_core(build: Path) -> None:
     shutil.rmtree(build / "data" / "scripts" / "spells", ignore_errors=True)
     # WA2: the market item is Spirebound's own (scripts/spirebound/market_guard.lua keeps our gear off the market)
     (build / "data" / "scripts" / "actions" / "objects" / "market.lua").unlink(missing_ok=True)
+    # BT1 (the lead, 2026-12-22): banking needs a banker (Jay's Q76), so Canary's own !deposit, !withdraw and !transfer
+    # (they work anywhere) are cut out of its bank commands; only !balance stays. Canary's !refill (silver tokens for
+    # Tibia rings), !reward (an exercise weapon), !flask and !hiddenshop have no place here and go too.
+    talk = build / "data" / "scripts" / "talkactions" / "player"
+    bank = talk / "bank.lua"
+    text = bank.read_text(encoding="utf-8")
+    cut = text.find('local deposit = TalkAction("!deposit")')
+    if cut < 0 and 'TalkAction("!deposit")' in text:
+        raise SystemExit("bank.lua: Canary's !deposit is no longer where the build expects it")
+    if cut >= 0:
+        text = text[:cut].rstrip() + "\n-- (Spirebound: !deposit, !withdraw and !transfer removed by tools/build_server.py; bankers only, Q76)\n"
+        bank.write_text(text, encoding="utf-8")
+    for name in ("refill.lua", "reward.lua", "flask.lua", "hidden_npc_sell_shop_items.lua"):
+        (talk / name).unlink(missing_ok=True)
+    # Canary's store window (its gamestore module, Tibia's coin shop) never opens: the Spire Shop has its own window
+    # (scripts/spirebound/shop_window.lua) and is off until launch (SpireShop.ENABLED)
+    mods = build / "data" / "modules" / "modules.xml"
+    text, n = re.subn(r'\s*<module type="recvbyte" byte="\d+"[^>]*script="gamestore/gamestore\.lua"\s*/>', "", mods.read_text(encoding="utf-8"))
+    if n == 0 and "gamestore/gamestore.lua" in text:
+        raise SystemExit("modules.xml: Canary's store module lines are no longer where the build expects them")
+    mods.write_text(text, encoding="utf-8")
     # QA1: ovens are cooking stations (scripts/spirebound/cooking.lua opens the cooking window); Canary's on/off switch
     # for them would take the use first
     dt = build / "data" / "scripts" / "actions" / "items" / "decay_to.lua"

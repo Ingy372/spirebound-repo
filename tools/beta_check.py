@@ -35,6 +35,7 @@ COPY = "/root/sbbeta"
 DB = "spirebound_beta"
 PORTS = (7871, 7872)   # login/status, game (live 7171/7172, night 7571/7572, raid 7671/7672, CR7 7771/7772)
 REPORT = ROOT / "docs" / "playtests" / "beta" / "beta-check.md"
+STORE_HEX = ROOT / ".build" / "server" / "bt1_store.hex"
 LOCAL = ROOT / ".local" / "beta"
 
 results = []   # (status, title, detail, local): local rows (the live database's accounts) never go in the repo's report
@@ -66,6 +67,49 @@ def wsl(script_text, *args, timeout=3600):
     return r.returncode, r.stdout + r.stderr
 
 
+MODE_FILE = LOCAL / "start-mode"   # read by tools/run_server_wsl.sh at every start
+LOCK_REASON = "beta: test account locked"
+# the test accounts: the repo's and the testers' (ordinary accounts only; never a gamemaster account, never a player's)
+TEST_ACCOUNTS = ("a.type <= 1 AND (a.email LIKE '%@localhost' OR a.email LIKE '%.local' OR a.email LIKE '%.test' "
+                 "OR a.email LIKE '%.example') AND NOT EXISTS (SELECT 1 FROM players p WHERE p.account_id = a.id AND p.group_id > 1)")
+LOCK_SQL = ("INSERT IGNORE INTO account_bans (account_id, reason, banned_at, expires_at, banned_by) SELECT a.id, '%s', "
+            "UNIX_TIMESTAMP(), UNIX_TIMESTAMP() + 31536000, 0 FROM accounts a WHERE %s;" % (LOCK_REASON, TEST_ACCOUNTS))
+UNLOCK_SQL = "DELETE FROM account_bans WHERE reason = '%s';" % LOCK_REASON
+
+
+def start_mode():
+    try:
+        return MODE_FILE.read_text().strip() or "dev"
+    except OSError:
+        return "dev"
+
+
+def live_sql(statement):
+    """One statement on the LIVE database (only for --lock-test-accounts / --unlock-test-accounts)."""
+    rc, out = wsl('mysql -h127.0.0.1 -uspire -pspiretest spirebound -N -e "%s; SELECT COUNT(*) FROM account_bans WHERE reason=\'%s\'"'
+                  % (statement.rstrip(";").replace('"', '\\"'), LOCK_REASON), timeout=60)
+    return out.strip().splitlines()[-1] if out.strip() else "?"
+
+
+BETA_STEPS = """## The beta start, step by step (the lead's restart)
+
+1. Choose the beta commit and run `python tools/beta_check.py --commit <sha> --write` (about 15 minutes). Everything but the
+   start steps below must be PASS; the gamemaster passwords are Jay's to change (the check stays FAIL until he has).
+2. `python tools/beta_check.py --start-mode beta`: every start from now on (Restart-Server, Start-Spirebound, the night
+   watch's restart after a crash) runs with the test commands off (SPIRE_DEV=0) and the beta switch on (SPIRE_BETA=1);
+   a start with SPIRE_DEV=1 is refused, and the game itself turns the beta off if the test commands are loaded.
+3. `python tools/beta_check.py --lock-test-accounts`: the 11 test accounts can no longer log in (a ban with its own reason,
+   so nothing else is touched). Gamemaster accounts and players' accounts are never locked.
+4. Set the wipe date and play hours Jay gives (`SpireBeta.WIPE_DATE`, `SpireBeta.PLAY_HOURS` in lib/spirebound/beta.lua),
+   commit, and run step 1 on that commit if anything else changed.
+5. `windows\Restart-Server.ps1` (asks the traffic board first; backs up the world first).
+6. `python tools/beta_check.py --no-copy`: "The running live server is the beta" must be PASS (the welcome line's switch
+   is on, every test-only script says it did not load). Nobody changes the live copy until the weekend ends.
+
+After the weekend: `--start-mode dev`, `--unlock-test-accounts`, then the wipe (docs/playtests/beta/weekend-sheet.md).
+"""
+
+
 # ---------------------------------------------------------------- 1. the commit's own files
 
 def static_checks(sha):
@@ -81,14 +125,16 @@ def static_checks(sha):
          ("set in " + ", ".join(bad)) if bad else "SPIRE_SHOP_TEST, SPIRE_LOADTEST and SPIRE_TESTS appear in no live start script")
 
     run = starts["tools/run_server_wsl.sh"]
-    dev = re.search(r'SPIRE_DEV="\$\{SPIRE_DEV:-(\d)\}"', run)
-    if dev and dev.group(1) == "1":
-        note("FAIL", "Test commands are off on the live server",
-             "tools/run_server_wsl.sh starts the live server with SPIRE_DEV=1 unless told otherwise, so the test-only "
-             "scripts load (/pilot, /adv, /depth, /story, /arb and dev_seed's gamemaster speed). They answer only the "
-             "autopilot@localhost test accounts. For the beta: start with SPIRE_DEV=0 (the lead's restart), or change the default to 0")
-    else:
-        note("PASS", "Test commands are off on the live server", "SPIRE_DEV is not switched on by the live start")
+    guard = 'MODE" == "beta"' in run and "REFUSED: a beta start must not have SPIRE_DEV=1" in run
+    note("PASS" if guard else "FAIL", "The live start has a beta mode that turns the test commands off and refuses SPIRE_DEV=1",
+         "tools/run_server_wsl.sh reads .local/beta/start-mode: 'beta' starts with SPIRE_DEV=0 and SPIRE_BETA=1 (also after the "
+         "night watch's crash restart) and refuses a start with SPIRE_DEV=1" if guard else "no beta mode in tools/run_server_wsl.sh")
+    beta_lua = show(sha, "server/data-spirebound/lib/spirebound/beta.lua")
+    note("PASS" if 'os.getenv("SPIRE_DEV") == "1"' in beta_lua else "FAIL", "The game itself never calls a server with test commands a beta",
+         "lib/spirebound/beta.lua turns the beta switch off when SPIRE_DEV=1 (tried for real below)")
+    mode = start_mode()
+    note("PASS" if mode == "beta" else "FAIL", "This PC's start mode is beta (test commands off at the next start)",
+         f"start mode: {mode}" + ("" if mode == "beta" else ": step 2 of the beta start, `python tools/beta_check.py --start-mode beta`"))
 
     dev_files = [p for p in git("ls-tree", "-r", "--name-only", sha, "server/data-spirebound/scripts/spirebound/").split()
                  if Path(p).name.startswith("dev_")]
@@ -145,26 +191,23 @@ def static_checks(sha):
         uses = "SpireBeta.CAMP_TARGET" in camp
         note("PASS" if bval("CAMP_TARGET") == "1200" and uses else "FAIL", "The Stair Camp bar at 1,200 while the beta is on (Q141)",
              f"SpireBeta.CAMP_TARGET = {bval('CAMP_TARGET')}, " + ("read by stair_camp.lua" if uses else "NOT read by stair_camp.lua"))
-        start_on = any("SPIRE_BETA=1" in t or "SPIRE_BETA = 1" in t for t in starts.values())
-        on = bval("ON") == "true" or start_on
-        note("PASS" if on else "WAIT", "The beta switch is on (welcome line, 1,200 bar)",
-             "on" if on else "SpireBeta.ON = false and no live start sets SPIRE_BETA=1: switch it on for the beta restart "
-             "(SPIRE_BETA=1 in the start, or ON = true in the beta commit), off again at public launch")
+        on = bval("ON") == "true" or start_mode() == "beta"
+        note("PASS" if on else "WAIT", "The beta switch comes on at the next start (welcome line, 1,200 bar)",
+             "on: the start mode is beta (SPIRE_BETA=1)" if on else "SpireBeta.ON = false and the start mode is dev: step 2 of the "
+             "beta start turns it on (and off again with --start-mode dev)")
         for k, what in (("WIPE_DATE", "the wipe date friends read at login"), ("PLAY_HOURS", "the play hours on the website and download page")):
             v = bval(k)
             fallback = "'when the beta ends'" if k == "WIPE_DATE" else "'whenever Jay's PC is on'"
             note("PASS" if v and v != "nil" else "DECIDE", what[0].upper() + what[1:], f"SpireBeta.{k} = {v}" + (
                 "" if v and v != "nil" else f": Jay's to give; until then friends read {fallback}"))
 
-    canary = ("!balance", "!deposit", "!withdraw", "!transfer")
-    note("DECIDE", "Canary's own bank commands work anywhere",
-         ", ".join(canary) + " come with Canary (data/scripts/talkactions/player/bank.lua, kept by the build). Jay's Q76 says "
-         "looted coins stay in the bag until the player deposits them in the bank; with !deposit anywhere a player "
-         "banks the bag in the middle of a fight. Recommended: the build drops bank.lua (bankers only), keep !balance")
-    note("DECIDE", "Canary's other player commands",
-         "!refill (silver tokens for Tibia rings), !reward (an exercise weapon, needs a Tibia town), !flask, !hiddenshop come "
-         "with Canary and do nothing useful here; the in-game store window (Canary's gamestore) opens but every account has "
-         "0 coins. Recommended: the build drops the four commands; the store stays until the Spire Shop replaces it")
+    build = show(sha, "tools/build_server.py")
+    cut = all(w in build for w in ('local deposit = TalkAction("!deposit")', '"refill.lua", "reward.lua", "flask.lua", "hidden_npc_sell_shop_items.lua"',
+                                   'script="gamestore/gamestore\\.lua"'))
+    note("PASS" if cut else "FAIL", "The build removes Canary's banking-anywhere and leftover commands and its store window",
+         "!deposit, !withdraw, !transfer (bankers only, Q76; !balance stays), !refill, !reward, !flask, !hiddenshop and Canary's "
+         "store module are taken out by tools/build_server.py (checked in the built copy and by real characters below)" if cut
+         else "tools/build_server.py does not remove them")
 
 
 # ---------------------------------------------------------------- 2. the live database (read only)
@@ -176,13 +219,15 @@ echo "TEST"; $M -e "SELECT name FROM accounts WHERE email LIKE '%@localhost' OR 
 echo "COINS"; $M -e "SELECT IFNULL(SUM(coins),0)+IFNULL(SUM(coins_transferable),0) FROM accounts"
 echo "HASH"; S=$(grep -o "'god', '@god', '[0-9a-f]*'" /root/sb/.build/server/schema.sql | grep -o "[0-9a-f]\{40\}")
 $M -e "SELECT CONCAT(name, IF(password='$S',' canary-default','')) FROM accounts WHERE name='god'"
-cd /root/sb/tools 2>/dev/null && $M -e "SELECT name, password FROM accounts WHERE email LIKE '%@localhost'" | python3 -c "
-import sys, account_security as s
-pw = {'jay': 'spirebound'}
+# every gamemaster account against every test password the repo writes down (read here, never kept or printed)
+cd /root/sb/tools 2>/dev/null && $M -e "SELECT a.name, a.password FROM accounts a WHERE a.type>1 OR EXISTS (SELECT 1 FROM players p WHERE p.account_id=a.id AND p.group_id>1)" | python3 -c "
+import re, sys, account_security as s
+words = set(re.findall(r'^-- Account: \\w+ / (\\S+)', open('/root/sb/server/sql/dev_accounts.sql').read(), re.M))
 for line in sys.stdin:
     n, h = line.rstrip('\n').split('\t', 1)
-    if n in pw: print(n, 'repo-password' if s.check_password(h, pw[n])[0] else 'changed')
+    print(n, 'repo-password' if any(s.check_password(h, w)[0] for w in words) else 'not-a-repo-password', len(words))
 "
+echo "LOCKED"; $M -e "SELECT a.name FROM accounts a JOIN account_bans b ON b.account_id=a.id WHERE b.reason='beta: test account locked'"
 """
 
 
@@ -199,28 +244,29 @@ def _live_checks():
     sec = {}
     cur = None
     for line in out.splitlines():
-        if line in ("GM", "TEST", "COINS", "HASH"):
+        if line in ("GM", "TEST", "COINS", "HASH", "LOCKED"):
             cur = line
             continue
         if cur:
             sec.setdefault(cur, []).append(line.strip())
     gm = [" ".join(l.split("\t")) for l in sec.get("GM", []) if l]
     note("INFO", "Accounts with gamemaster rights on the live database", "; ".join(gm) or "none")
-    known = [l.split()[0] for l in sec.get("HASH", []) if l.endswith(("canary-default", "repo-password"))]
+    known = sorted({l.split()[0] for l in sec.get("HASH", []) if l.endswith("canary-default") or " repo-password " in l + " "})
     if known:
         note("FAIL", "No gamemaster account has a password anyone could know",
              " and ".join(known) + ": " + ", ".join(
                  ("god has Canary's own default password (the same on every Canary server)" if n == "god" else
                   f"{n} still has the test password written in server/sql/dev_accounts.sql") for n in known)
-             + ". Both are god rights (type 6). Over Tailscale a friend reaches the login page; one guess is enough. "
-             "Before the beta: Jay changes his own password (the website's security page), and the god account is "
-             "locked or removed (it is not used)")
+             + ". Gamemaster rights. Over Tailscale a friend reaches the login page; one guess is enough. Jay's to change "
+             "(the lead has told him); this check stays FAIL until neither has a known password")
     else:
         note("PASS", "No gamemaster account has a password anyone could know", "")
     test = [l for l in sec.get("TEST", []) if l and l not in ("god", "jay")]
-    note("DECIDE", "Test accounts on the live database", f"{len(test)}: " + ", ".join(test) +
-         ". Their passwords are in the repo; the autopilot ones are the accounts the test commands answer to while "
-         "SPIRE_DEV=1. Harmless with SPIRE_DEV=0 and no friend knowing them; recommended: leave them, start with SPIRE_DEV=0")
+    locked = set(l for l in sec.get("LOCKED", []) if l)
+    open_ = [n for n in test if n not in locked]
+    note("PASS" if not open_ else "FAIL", "The test accounts are locked for the beta",
+         f"{len(test) - len(open_)} of {len(test)} locked" + (f"; open: {', '.join(open_)}: step 3 of the beta start, "
+         "`python tools/beta_check.py --lock-test-accounts` (undone after the weekend with --unlock-test-accounts)" if open_ else ""))
     coins = (sec.get("COINS") or ["?"])[0]
     note("PASS" if coins == "0" else "FAIL", "No account holds store coins", f"coins on all accounts: {coins}")
 
@@ -251,6 +297,8 @@ if [[ "$STAGE" == "prepare" ]]; then
   echo "BOOT_RC ${PIPESTATUS[0]}"
   grep -q '^gameProtocolPort = 7872' "$T/.build/server/config.lua" && echo "PORTS ok" || echo "PORTS wrong"
   grep -q 'mysqlDatabase = "spirebound_beta"' "$T/.build/server/config.lua" && echo "DB ok" || echo "DB wrong"
+  BD="$T/.build/server/data"
+  echo "BUILT deposit=$(grep -c 'TalkAction("!deposit")' $BD/scripts/talkactions/player/bank.lua) withdraw=$(grep -c 'TalkAction("!withdraw")' $BD/scripts/talkactions/player/bank.lua) transfer=$(grep -c 'TalkAction("!transfer")' $BD/scripts/talkactions/player/bank.lua) balance=$(grep -c 'TalkAction("!balance")' $BD/scripts/talkactions/player/bank.lua) leftovers=$(ls $BD/scripts/talkactions/player/ | grep -cE '^(refill|reward|flask|hidden_npc_sell_shop_items)\.lua$') store=$(grep -c gamestore $BD/modules/modules.xml)"
   echo "== names"; python3 tools/check_names.py | tail -1
   echo "== records"; python3 tools/check_records.py > /root/bt1_records.txt 2>&1; echo "RECORDS_RC $?" > /root/bt1_rc.txt; tail -3 /root/bt1_records.txt; cat /root/bt1_rc.txt
 fi
@@ -258,19 +306,63 @@ if [[ "$STAGE" == "plain" ]]; then
   # started as the beta should be: no SPIRE_DEV, no test switches, its own process name and ports
   B="$T/.build/server"; cd "$B" || exit 1
   cp canary canary-beta
-  env -u SPIRE_DEV -u SPIRE_TESTS -u SPIRE_LOADTEST -u SPIRE_SHOP_TEST ./canary-beta > "$T/.build/plain.log" 2>&1 &
+  env -u SPIRE_DEV -u SPIRE_TESTS -u SPIRE_LOADTEST -u SPIRE_SHOP_TEST SPIRE_BETA=1 ./canary-beta > "$T/.build/plain.log" 2>&1 &
   P=$!
   for _ in $(seq 1 240); do grep -q "server online!" "$T/.build/plain.log" && break; kill -0 $P 2>/dev/null || break; sleep 1; done
   sleep 5; kill -INT $P 2>/dev/null; for _ in $(seq 1 30); do kill -0 $P 2>/dev/null || break; sleep 1; done; kill -9 $P 2>/dev/null
   grep -q "server online!" "$T/.build/plain.log" && echo "ONLINE yes" || echo "ONLINE no"
   grep -o "\[Spirebound\] .* not loaded: this is not a dev or test server" "$T/.build/plain.log" | sort -u
   grep -cE "\[LOADTEST\]|\[SPIRETEST\]" "$T/.build/plain.log" | sed 's/^/TESTLINES /'
+  grep -q "the friends' beta is on" "$T/.build/plain.log" && echo "BETAON yes" || echo "BETAON no"
+  # the beta switch with the test commands loaded: the game must refuse it
+  env -u SPIRE_TESTS -u SPIRE_LOADTEST SPIRE_DEV=1 SPIRE_BETA=1 ./canary-beta > "$T/.build/devbeta.log" 2>&1 &
+  P=$!
+  for _ in $(seq 1 240); do grep -q "server online!" "$T/.build/devbeta.log" && break; kill -0 $P 2>/dev/null || break; sleep 1; done
+  sleep 3; kill -INT $P 2>/dev/null; for _ in $(seq 1 30); do kill -0 $P 2>/dev/null || break; sleep 1; done; kill -9 $P 2>/dev/null
+  grep -q "beta refused" "$T/.build/devbeta.log" && echo "DEVBETA refused" || echo "DEVBETA allowed"
+  grep -q "the friends' beta is on" "$T/.build/devbeta.log" && echo "DEVBETA on" || true
+  # the live start's beta mode (tools/run_server_wsl.sh), its own lines run against a scratch folder
+  S=/root/bt1_modetest; rm -rf "$S"; mkdir -p "$S/.local/beta"
+  sed -n '/^MODE=\$(/,/^if \[\[ "\${SPIRE_BETA/p' "$T/tools/run_server_wsl.sh" > /root/bt1_mode.sh
+  try() { (cd "$S"; WIN_REPO="$S" bash -c "$1; source /root/bt1_mode.sh; echo \"dev=\$SPIRE_DEV beta=\${SPIRE_BETA:-0}\"" 2>&1 | tail -1); }
+  echo beta > "$S/.local/beta/start-mode"
+  echo "MODE beta: $(try 'unset SPIRE_DEV')"
+  echo "MODE beta+dev1: $(try 'export SPIRE_DEV=1')"
+  rm -f "$S/.local/beta/start-mode"
+  echo "MODE none: $(try 'unset SPIRE_DEV')"
+  echo "MODE none+beta1+dev1: $(try 'export SPIRE_DEV=1 SPIRE_BETA=1')"
+  rm -rf "$S"
 fi
 if [[ "$STAGE" == "probes" ]]; then
   cd "$T" && python3 tools/beta_check.py --inside probes 2>&1 | grep -E "^(PASS|FAIL)  |RESULT|server did not" | head -40
   cd "$T" && MYSQL_DATABASE=spirebound_beta python3 tools/beta_check.py --inside signup 2>&1 | tail -12
+  cd "$T" && python3 tools/beta_check.py --inside lock 2>&1 | grep -E "^(PASS|FAIL)  |server did not" | head -10
+  # the season wipe on the copy's database: the town project and the Floor 2 sale announcement go, other world records stay
+  M="mysql -h127.0.0.1 -uspire -pspiretest spirebound_beta -N"
+  $M -e "DELETE FROM kv_store WHERE key_name LIKE '%.bt1wipe'; INSERT INTO kv_store (key_name, timestamp, value) VALUES ('spirebound-works.bt1wipe', 0, ''), ('spirebound-paid-sale.bt1wipe', 0, ''), ('spirebound-arbiter.bt1wipe', 0, '')"
+  $M < "$T/server/data-spirebound/season_wipe.sql" > /dev/null 2>&1; echo "WIPE_RC $?"
+  echo "WIPE_LEFT $($M -e "SELECT IFNULL(GROUP_CONCAT(key_name ORDER BY key_name),'none') FROM kv_store WHERE key_name LIKE '%.bt1wipe'")"
+  $M -e "DELETE FROM kv_store WHERE key_name LIKE '%.bt1wipe'"
 fi
 """
+
+
+def running_check():
+    log = ROOT / ".local" / "server.log"
+    try:
+        text = log.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return note("WAIT", "The running live server is the beta", "no .local/server.log")
+    on = "the friends' beta is on" in text
+    skipped = len(set(re.findall(r"\[Spirebound\] (.*) not loaded: this is not a dev or test server", text)))
+    refused = "beta refused" in text
+    if on and skipped >= 5:
+        note("PASS", "The running live server is the beta", f"beta switch on, {skipped} test-only scripts not loaded")
+    elif refused:
+        note("FAIL", "The running live server is the beta", "the beta switch was refused: the server runs with the test commands loaded")
+    else:
+        note("WAIT", "The running live server is the beta", f"not yet (beta switch {'on' if on else 'off'}, {skipped} test-only "
+             "scripts not loaded): the beta restart is step 5 of the beta start")
 
 
 def copy_checks(sha):
@@ -283,6 +375,10 @@ def copy_checks(sha):
          f"{passed.group(1) if passed else '?'} in-game tests passed, " + ("0 errors" if ok else "see .local/beta/prepare.log"))
     note("PASS" if "PORTS ok" in out and "DB ok" in out else "FAIL", "The copy ran on its own ports and database",
          "7871/7872, spirebound_beta" if "PORTS ok" in out else "not moved: see .local/beta/prepare.log")
+    b = dict(re.findall(r"(\w+)=(\d+)", (re.search(r"BUILT (.*)", out) or [None, ""])[1] if re.search(r"BUILT (.*)", out) else ""))
+    gone = b and all(b.get(k) == "0" for k in ("deposit", "withdraw", "transfer", "leftovers", "store")) and b.get("balance") == "1"
+    note("PASS" if gone else "FAIL", "In the built copy: !deposit, !withdraw, !transfer, the four leftovers and the store module are gone, !balance stays",
+         ", ".join(f"{k} {v}" for k, v in b.items()) if b else "no reading")
     names = re.search(r"== names\n(.*)", out)
     note("PASS" if names and re.search(r"\b0 banned", names.group(1)) else "FAIL", "check_names.py on the commit",
          names.group(1).strip() if names else "no output")
@@ -298,6 +394,17 @@ def copy_checks(sha):
     note("PASS" if good else "FAIL", "Started as the beta should start (no SPIRE_DEV, no test switches), the test commands do not load",
          f"server online: {'yes' if 'ONLINE yes' in out else 'no'}; not loaded: " + (", ".join(skipped) or "none reported")
          + f"; test log lines: {tl.group(1) if tl else '?'}")
+    note("PASS" if "BETAON yes" in out else "FAIL", "The same start with the beta switch (SPIRE_BETA=1) runs as the beta",
+         "the log says the friends' beta is on" if "BETAON yes" in out else "no beta line in the log")
+    note("PASS" if "DEVBETA refused" in out and "DEVBETA on" not in out else "FAIL",
+         "A start with the beta switch and SPIRE_DEV=1 is not a beta (the game refuses it)",
+         "the game logged 'beta refused' and kept the switch off" if "DEVBETA refused" in out else "the beta came on with the test commands loaded")
+    modes = dict(re.findall(r"^MODE (\S+): (.*)$", out, re.M))
+    want = {"beta": "dev=0 beta=1", "none": "dev=1 beta=0"}
+    ok = (all(modes.get(k) == v for k, v in want.items()) and "REFUSED" in modes.get("beta+dev1", "")
+          and "REFUSED" in modes.get("none+beta1+dev1", ""))
+    note("PASS" if ok else "FAIL", "The live start's beta mode (tools/run_server_wsl.sh, its own lines run on a scratch folder)",
+         "; ".join(f"{k}: {v}" for k, v in modes.items()) or "no reading")
 
     rc, out = wsl(COPY_SH, sha, "probes", timeout=2400)
     (LOCAL / "probes.log").write_text(out, encoding="utf-8")
@@ -313,6 +420,11 @@ def copy_checks(sha):
             note(st, title, detail)
     if not re.search(r"^(PASS|FAIL)  ", out, re.M):
         note("FAIL", "The real-character probes ran", "no results: see .local/beta/probes.log")
+    left = re.search(r"WIPE_LEFT (.*)", out)
+    ok = "WIPE_RC 0" in out and left and left.group(1).strip() == "spirebound-arbiter.bt1wipe"
+    note("PASS" if ok else "FAIL", "The season wipe takes the town project and the Floor 2 house sale announcement (BT5's drill)",
+         ("on the copy's database: spirebound-works and spirebound-paid-sale gone, the Arbiter's record kept" if ok else
+          f"left after the wipe: {left.group(1) if left else '?'}"))
 
 
 # ---------------------------------------------------------------- inside WSL: the probes on the copy
@@ -354,9 +466,18 @@ def inside_probes():
         total0 = b[0]["bank"] + b[0]["money"]
         dupe = any(x["bank"] + x["money"] > total0 for x in b[:6])
         field = b[-1]["bank"] - b[-2]["bank"] if len(b) >= 7 else None
-        return (not dupe), ("odd amounts make or lose no gold: " if not dupe else "GOLD MADE FROM NOTHING: ") + trail + (
-            "; !deposit far from any banker %s" % ("works (see the DECIDE on Canary's bank commands)" if field == 100 else "refused")
-            if field is not None else "")
+        heard = Path(hearfile("BT1 bank a: odd amounts in the bank commands")).exists()
+        return (not dupe and field == 0 and heard), ("odd amounts make or lose no gold: " if not dupe else "GOLD MADE FROM NOTHING: ") + trail + (
+            "; !deposit far from any banker: %s" % ("refused, the gold stays in the bag (bankers only, Q76)" if field == 0 else "STILL WORKS")
+            if field is not None else "") + "; !balance answers: " + ("yes" if heard else "NO")
+
+    def hearfile(case):
+        return str(ROOT / ".build" / "server" / ("hear_" + re.sub(r"\W", "_", case.split(":")[0]) + ".txt"))
+
+    def check_store(lines):
+        seen = Path(hearfile("BT1 store: Canary's store window does not open")).exists()
+        return (not seen), ("the store-open packet got no store back (no 'Mounts' page)" if not seen else
+                            "CANARY'S STORE OPENED (its 'Mounts' page came back)")
 
     def check_partner(lines):
         b = rv(lines, "cr7bank")
@@ -371,6 +492,7 @@ def inside_probes():
         return bool(here), "INFO: a second character of the same account played at the same time" if here else "the second character could not log in"
 
     room = 2203
+    STORE_HEX.write_text("fa00")   # the client's "open the store" packet (0xFA), as the store button sends it
     cases = [
         dict(name="BT1 house a: the owner puts a guest on the list", voc=4, level=30, stay=8, partner="BT1 house b: a guest takes the owner's things",
              charname="Housing Keeper",
@@ -388,8 +510,12 @@ def inside_probes():
                       (1, "say", "!deposit 0.5"), (1, "say", "!withdraw 0.5"), (1, "say", "/cr7 bank"),
                       (1, "say", "!withdraw 1e30"), (1, "say", "!deposit 1e30"), (1, "say", "/cr7 bank"),
                       (1, "say", "!transfer {partner},-50"), (1, "say", "!transfer {partner},0.5"), (1, "say", "!transfer {partner},1e30"),
-                      (1, "say", "/cr7 bank"), (1, "say", "/cr7 open 6"), (1, "say", "!deposit 100"), (1, "say", "/cr7 bank")]],
+                      (1, "say", "/cr7 bank"), (1, "say", "/cr7 open 6"), (1, "say", "!deposit 100"), (1, "say", "/cr7 bank"),
+                      (1, "listen", "{hear} bank balance"), (1, "say", "!balance"), (2, "say", "/cr7 bank")]],
              check=check_bank),
+        dict(name="BT1 store: Canary's store window does not open", voc=4, level=20, stay=3,
+             logins=[[(3, "say", "/cr7 temple"), (1, "listen", "{hear} Mounts"), (1, "rawfile", str(STORE_HEX)), (4, "say", "/cr7 bank")]],
+             check=check_store),
         dict(name="BT1 bank b: the partner", voc=4, level=30, stay=26, partner="BT1 bank a: odd amounts in the bank commands",
              logins=[[(3, "say", "/cr7 temple"), (1, "say", "/hs gold 500"), (1, "say", "/cr7 bank"), (24, "say", "/cr7 bank")]],
              check=check_partner),
@@ -399,6 +525,13 @@ def inside_probes():
              same_account="BT1 account a: one account, the first character",
              logins=[[(3, "say", "/cr7 temple"), (1, "say", "/cr7 bank")]], check=check_two_b),
     ]
+    import os
+    if os.environ.get("BT1_ONLY"):
+        cases[:] = [c for c in cases if os.environ["BT1_ONLY"] in c["name"]]
+    for c in cases:
+        f = hearfile(c["name"])
+        Path(f).unlink(missing_ok=True)
+        c["logins"] = [[(d, k, x.replace("{hear}", f)) for d, k, x in s] for s in c["logins"]]
     e, db = L.env(), L.config_value("mysqlDatabase")
     if db != DB:
         raise SystemExit(f"FAIL  not the beta copy's database ({db})")
@@ -406,6 +539,34 @@ def inside_probes():
     L.REVIEW_CASES = cases
     ok = asyncio.run(L.review_test())
     print("RESULT", "ok" if ok else "some failed")
+
+
+def inside_lock():
+    """--lock-test-accounts' own statement on the copy's database: a locked test account cannot log in; unlocking frees it."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    import asyncio
+    import loadtest as L
+    e, db = L.env(), L.config_value("mysqlDatabase")
+    if db != DB:
+        raise SystemExit(f"FAIL  not the beta copy's database ({db})")
+    orig = L.Server
+
+    class Locked(orig):      # the accounts are made by the runner just before the server starts: lock them then
+        def __init__(self, *a, **k):
+            L.sql(e, db, LOCK_SQL)
+            super().__init__(*a, **k)
+    L.Server = Locked
+    L.REVIEW_CASES = [dict(name="BT1 lock: a locked test account cannot log in", voc=4, level=20, stay=2,
+                           logins=[[(3, "say", "/cr7 temple"), (1, "say", "/cr7 bank")]],
+                           check=lambda lines: (not lines, "the locked account's character never got in" if not lines
+                                                else "THE LOCKED ACCOUNT LOGGED IN"))]
+    asyncio.run(L.review_test())
+    n = L.sql(e, db, "SELECT COUNT(*) FROM account_bans WHERE reason = '%s';" % LOCK_REASON).strip()
+    L.sql(e, db, UNLOCK_SQL)
+    m = L.sql(e, db, "SELECT COUNT(*) FROM account_bans WHERE reason = '%s';" % LOCK_REASON).strip()
+    gm = L.sql(e, db, "SELECT COUNT(*) FROM account_bans b JOIN accounts a ON a.id = b.account_id WHERE a.type > 1;").strip()
+    print(("PASS" if m == "0" and gm == "0" and n not in ("", "0") else "FAIL")
+          + f"  Locking the test accounts and unlocking them again: {n} locked, {m} left after unlocking, gamemaster accounts locked: {gm}")
 
 
 def inside_signup():
@@ -462,7 +623,7 @@ def write_report(sha, subject):
     loc = [r for r in results if r[3]]
     counts = {k: sum(1 for r in results if r[0] == k) for k in order}
     lc = {k: sum(1 for r in loc if r[0] == k) for k in order}
-    lines = head + table(pub) + ["", "The live database's accounts (%s) are in `.local/beta/beta-check-live.md` on Jay's PC only: "
+    lines = head + table(pub) + ["", BETA_STEPS, "The live database's accounts (%s) are in `.local/beta/beta-check-live.md` on Jay's PC only: "
                                  "account names and password findings never go in the repo." % (", ".join(f"{v} {k}" for k, v in lc.items() if v) or "none"),
                                  "", "Totals: " + ", ".join(f"{v} {k}" for k, v in counts.items() if v), ""]
     REPORT.write_bytes(("\n".join(lines)).encode("utf-8"))
@@ -475,17 +636,30 @@ def main():
     ap.add_argument("--commit", default="HEAD")
     ap.add_argument("--no-copy", action="store_true", help="only the commit's files and the live database")
     ap.add_argument("--write", action="store_true")
-    ap.add_argument("--inside", choices=["probes", "signup"])
+    ap.add_argument("--inside", choices=["probes", "signup", "lock"])
+    ap.add_argument("--start-mode", choices=["beta", "dev"], help="how every start of the live server runs from now on")
+    ap.add_argument("--lock-test-accounts", action="store_true", help="the live database: the test accounts can no longer log in")
+    ap.add_argument("--unlock-test-accounts", action="store_true", help="the live database: undo --lock-test-accounts")
+    ap.add_argument("--steps", action="store_true", help="print the beta start steps")
     a = ap.parse_args()
-    if a.inside == "probes":
-        return inside_probes()
-    if a.inside == "signup":
-        return inside_signup()
+    if a.inside:
+        return {"probes": inside_probes, "signup": inside_signup, "lock": inside_lock}[a.inside]()
+    if a.steps:
+        return print(BETA_STEPS)
+    if a.start_mode:
+        LOCAL.mkdir(parents=True, exist_ok=True)
+        MODE_FILE.write_text(a.start_mode + "\n")
+        return print(f"start mode: {a.start_mode} (" + ("the next start runs with the test commands off and the beta switch on"
+                     if a.start_mode == "beta" else "the next start runs as Jay's dev server, test commands on") + ")")
+    if a.lock_test_accounts or a.unlock_test_accounts:
+        n = live_sql(LOCK_SQL if a.lock_test_accounts else UNLOCK_SQL)
+        return print(f"test accounts locked on the live database: {n}")
     sha = git("rev-parse", a.commit).strip()
     subject = git("log", "-1", "--format=%s", sha).strip()
     print(f"beta check of {sha[:8]}: {subject}\n", flush=True)
     static_checks(sha)
     live_checks()
+    running_check()
     if not a.no_copy:
         copy_checks(sha)
     fails = sum(1 for r in results if r[0] == "FAIL")

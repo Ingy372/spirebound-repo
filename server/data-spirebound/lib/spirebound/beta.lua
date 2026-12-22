@@ -18,6 +18,16 @@ if env == "1" then
 elseif env == "0" then
 	SpireBeta.ON = false
 end
+-- BT1: a server with the test commands loaded (SPIRE_DEV=1) is never a beta, whatever the switch says
+SpireBeta.refusedForDev = false
+if SpireBeta.ON and os.getenv("SPIRE_DEV") == "1" then
+	SpireBeta.ON = false
+	SpireBeta.refusedForDev = true
+	logger.warn("[Spirebound] the beta switch is on but SPIRE_DEV=1 (test commands loaded): beta refused, the switch is off")
+end
+if SpireBeta.ON then
+	logger.info("[Spirebound] the friends' beta is on (welcome line, Stair Camp bar {})", SpireBeta.CAMP_TARGET)
+end
 if os.getenv("SPIRE_BETA_WIPE") and os.getenv("SPIRE_BETA_WIPE") ~= "" then
 	SpireBeta.WIPE_DATE = os.getenv("SPIRE_BETA_WIPE")
 end
