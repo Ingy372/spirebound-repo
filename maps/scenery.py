@@ -91,6 +91,25 @@ def counter(m, x, y, w, z, vertical=False):
         prop(m, x + (0 if vertical else i), y + (i if vertical else 0), z, a if i % 2 == 0 else b)
 
 
+DESK = 2315            # a square wooden table: one tile, whole (movable: never on a house tile, the engine drops it)
+
+
+def desk(m, x, y, z):
+    """A one-tile table (a desk, a tavern table). Never a loose piece of the built-up table (Jay, 2026-12-22: "two
+    broken counter tops")."""
+    prop(m, x, y, z, DESK)
+
+
+def table(m, x, y, n, z, vertical=False):
+    """The pale built-up table as a whole run of n tiles (n >= 2), with its end pieces (Map.TABLE_PIECES): fixed in
+    place, so it may stand in a house or a rented room."""
+    assert n >= 2, "a built-up table is two pieces or more; use desk() for one tile"
+    ends = (2324, 2322, 2325) if vertical else (2326, 2323, 2327)
+    for i in range(n):
+        piece = ends[0] if i == 0 else ends[2] if i == n - 1 else ends[1]
+        prop(m, x + (0 if vertical else i), y + (i if vertical else 0), z, piece)
+
+
 def lamp(m, x, y, z):
     prop(m, x, y, z, 8660)  # the lit street lamp (8659 is the same lamp unlit: brightness 0)
 

@@ -278,13 +278,15 @@ def build(m):
     m.storey(mx + 18, my + 4, 14, 10, Z - 1, floor="wood", style="white")                          # guest rooms upstairs
     m.stairs(mx + 30, my + 6, Z, name="millcross_inn")
     m.autowall([(mx + 24, my + y) for y in range(5, 13) if y not in (8, 9)], Z - 1, "white")       # two rooms, a gap between
-    for px, py, pid in ((20, 6, 2322), (21, 6, 2358), (27, 11, 2322), (28, 11, 2358), (20, 11, 2519), (28, 7, 2523)):
+    for px, py, pid in ((21, 6, 2358), (28, 11, 2358), (20, 11, 2519), (28, 7, 2523)):
         S.prop(m, mx + px, my + py, Z - 1, pid)
+    S.table(m, mx + 19, my + 6, 2, Z - 1)                    # whole two-piece tables (fixed: these become rented rooms)
+    S.table(m, mx + 26, my + 11, 2, Z - 1)
     import inn_rooms
     inn_rooms.millcross(m, mx, my, Z - 1)                                                          # QA24: rentable rooms
     S.counter(m, mx + 20, my + 7, 8, Z)
     for px, py in ((mx + 20, my + 11), (mx + 24, my + 11), (mx + 28, my + 11)):
-        S.prop(m, px, py, Z, 2322)
+        S.desk(m, px, py, Z)
         S.prop(m, px + 1, py, Z, 2358)
     S.prop(m, mx + 20, my + 5, Z, 2519)
     S.prop(m, mx + 21, my + 5, Z, 2523)

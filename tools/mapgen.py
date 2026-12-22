@@ -69,7 +69,7 @@ ID = {
     "grate": 435,
     "sign": 2012,
     "torch": 2921,
-    "table": 2322,
+    "table": 2315,                       # a square table (2322 is a middle piece of the built-up table: Map.table_runs)
     "fountain": 1922,
 }
 
@@ -710,6 +710,8 @@ class Map:
             self.wall_owners()                  # ... no run that changes kind of wall part way along
             self.wall_pockets()                 # ... no square of ground boxed in between two kinds of wall
             self.wall_shapes()                  # ... no post or end piece in the middle of a run
+            self.wall_joins()                   # ... every room wall joined to the wall it meets, on every storey
+            self.table_runs()                   # ... no lone or end-less piece of a built-up table
             self.edge_grounds()
             for b in self.buildings:
                 if b["z"] == 7 and b.get("roof"):
@@ -895,6 +897,88 @@ class Map:
                 new = f["h"] if e else f["v"] if s else f["pole"]
             if new:
                 self.items[(x, y, z)] = [(new if i == iid else i, a) for i, a in self.items[(x, y, z)]]
+
+    JOIN_H, JOIN_V = {"h", "wh", "door_h", "pole"}, {"v", "wv", "door_v", "pole"}
+
+    @staticmethod
+    def join_piece(kind, north, west):
+        """The piece a wall tile needs where another wall run ends against it (Jay, 2026-12-22: room walls that "arent
+        finished"). Every piece joins towards its north and west (top-left = post, bottom-right = the L corner): a
+        vertical piece with a horizontal run arriving from the west is the L corner (or, with nothing to the north, a
+        horizontal piece: the run carries on east); a horizontal piece with a vertical run arriving from the north is the
+        L corner (or a vertical piece). north and west are the (family, kind) of those neighbours or None."""
+        if kind == "v" and west and west[1] in Map.JOIN_H:
+            return "corner" if north else "h"
+        if kind == "h" and north and north[1] in Map.JOIN_V:
+            return "corner" if west else "v"
+        return None
+
+    def wall_joins(self):
+        """Every T and L join between wall runs, on every level and between any two runs (a room's partition against
+        the outer wall, a partition against another, an upper storey's rooms): the piece where one run ends against
+        another is the joining piece (Map.join_piece), so no run stops short of the wall it meets, leaves an open
+        corner or hangs its end into a doorway (tools/wall_check.py JOIN). Returns how many pieces changed."""
+        kind = {}
+        for fam, f in FAMILIES.items():
+            for k in ("v", "h", "pole", "corner", "wh", "wv", "door_h", "door_v"):
+                if f.get(k):
+                    kind.setdefault(f[k], (fam, k))
+        walls = {}
+        for p, its in self.items.items():
+            for i, _a in its:
+                if i in kind:
+                    walls[p] = (i, kind[i])
+                    break
+        changed = 0
+        for (x, y, z), (iid, (fam, k)) in sorted(walls.items()):
+            n, w = walls.get((x, y - 1, z)), walls.get((x - 1, y, z))
+            new = self.join_piece(k, n and n[1], w and w[1])
+            if new and FAMILIES[fam].get(new):
+                piece = FAMILIES[fam][new]
+                self.items[(x, y, z)] = [(piece if i == iid else i, a) for i, a in self.items[(x, y, z)]]
+                walls[(x, y, z)] = (piece, (fam, new))
+                changed += 1
+        return changed
+
+    # the pale wooden table that is built from pieces (Tibia's "table" 2322 to 2339): which neighbours each piece joins,
+    # learned from Canary's hand-made map (a vertical run 2324 top, 2322 middle, 2325 bottom; a horizontal run 2326
+    # west, 2323 middle, 2327 east; the four L corners). 2332 to 2339 join two tables and are left as laid.
+    TABLE_PIECES = {"NS": 2322, "EW": 2323, "S": 2324, "N": 2325, "E": 2326, "W": 2327,
+                    "NE": 2328, "NW": 2329, "ES": 2330, "SW": 2331}
+    TABLE_JOINERS = set(range(2332, 2340))
+    COUNTERS = {2317, 2318, 2320, 2321}               # Tibia's counter sections (a run, or a depot's row)
+    SQUARE_TABLE = 2315                               # a real one-tile table
+
+    def table_runs(self):
+        """Jay, 2026-12-22 ("two broken counter tops"): a piece of the pale built-up table is never left alone or with
+        the wrong ends. Every piece is chosen again from which neighbours are table too (Map.TABLE_PIECES); a piece with
+        no neighbour (a desk was meant) becomes a real one-tile table, or, on a house tile, where the engine throws a
+        movable table away, is taken out. Returns (pieces reshaped, lone pieces replaced or removed)."""
+        fam = set(self.TABLE_PIECES.values()) | self.TABLE_JOINERS
+        tiles = {p for p, its in self.items.items() if any(i in fam for i, _a in its)}
+        reshaped = lone = 0
+        for (x, y, z) in sorted(tiles):
+            its = self.items[(x, y, z)]
+            iid = next(i for i, _a in its if i in fam)
+            if iid in self.TABLE_JOINERS:
+                continue
+            key = "".join(d for d, q in (("N", (x, y - 1, z)), ("E", (x + 1, y, z)), ("S", (x, y + 1, z)),
+                                         ("W", (x - 1, y, z))) if q in tiles)
+            if key == "":
+                rest = [t for t in its if t[0] != iid]
+                if (x, y, z) not in self.house:
+                    rest.append((self.SQUARE_TABLE, b""))
+                if rest:
+                    self.items[(x, y, z)] = rest
+                else:
+                    del self.items[(x, y, z)]
+                lone += 1
+                continue
+            new = self.TABLE_PIECES.get(key)
+            if new and new != iid:                  # three or four neighbours: a joiner was meant; left as laid
+                self.items[(x, y, z)] = [(new if i == iid else i, a) for i, a in its]
+                reshaped += 1
+        return reshaped, lone
 
     def write(self, out=OUT):
         self.finish()
@@ -1177,6 +1261,14 @@ def main(argv):
             for f in found[:20]:
                 print("  " + wall_check.describe(f))
             sys.exit("FAIL: wall faults on Floors 1 and 2 (python tools/wall_check.py)")
+        import half_check                   # Jay, 2026-12-22: no lone counter top, no half a bench
+        found = half_check.check(m)
+        print("half-object check: " + ", ".join(f"{v} {k.lower()}" for k, v in half_check.counts(found).items()) +
+              " (python tools/half_check.py)")
+        if found:
+            for f in found[:20]:
+                print("  " + half_check.describe(f))
+            sys.exit("FAIL: half objects on Floors 1 and 2 (python tools/half_check.py)")
         loose = movable_in_houses(m)        # the engine drops (and warns about) a movable thing on a house tile
         if loose is None:
             print("house tiles: no appearances file here, movable-item check skipped")

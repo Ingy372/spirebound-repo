@@ -12,7 +12,10 @@ Every rectangle of wall the build lays goes through Map.walls, which records it 
           families (the grass square between the plaster wall's end and the grey stone wall), or two families' wall
           pieces side by side on one line;
   SHAPE   a wall piece whose shape does not fit its neighbours by the rules Map.autowall and Map.walls follow (an end
-          or a beam against open ground).
+          or a beam against open ground);
+  JOIN    a wall run (a room's partition, an upper storey's rooms, on every level) ending against another wall without
+          the joining piece: the open corners, stopped-short walls and wall ends hanging in a doorway Jay saw in the
+          inn's rented rooms (Map.join_piece, which Map.wall_joins applies in every build).
 
     python tools/wall_check.py            the whole map as tools/mapgen.py builds it (every floor)
     python tools/wall_check.py --plant    self-test: one fault of each kind planted, each must be caught
@@ -138,6 +141,13 @@ def check(m, extra=None):
             bad = "an L corner with nothing to join"
         if bad:
             found.append(dict(rule="SHAPE", at=(x, y, z), style=fam, have=kind, want=bad))
+    # JOIN: where one run ends against another, the piece there joins them (every level, partitions included)
+    import mapgen
+    for (x, y, z), (fam, kind) in walls.items():
+        want = mapgen.Map.join_piece(kind, walls.get((x, y - 1, z)), walls.get((x - 1, y, z)))
+        if want and FAMILIES[fam].get(want):
+            found.append(dict(rule="JOIN", at=(x, y, z), style=fam, have=kind,
+                              want=f"a run ends against it: wants the {'L corner' if want == 'corner' else want + ' piece'}"))
     # MEET: two families meeting with no join: one straight run that changes family part way, or a tile of outside
     # ground boxed in on three sides by the walls of two families (the grass square Jay saw between the plaster wall's
     # end and the grey stone wall)
@@ -163,15 +173,15 @@ def check(m, extra=None):
 
 def describe(f):
     x, y, z = f["at"]
-    if f["rule"] == "SHAPE":
-        return f"SHAPE  {x},{y},{z} {f['style']} {f['have']}: {f['want']}"
+    if f["rule"] in ("SHAPE", "JOIN"):
+        return f"{f['rule']:<6} {x},{y},{z} {f['style']} {f['have']}: {f['want']}"
     if f["rule"] == "MEET":
         return f"MEET   {x},{y},{z} {f['style']}" + (f" and {f['other']}" if f.get("other") else "") + f" ({f['how']})"
     return f"{f['rule']:<6} {x},{y},{z} {f['style']} wall of the building at {f['rect']}" + (f" ({f['how']})" if f.get("how") else "")
 
 
 def counts(found):
-    out = {"FLOOR": 0, "GAP": 0, "MEET": 0, "SHAPE": 0}
+    out = {"FLOOR": 0, "GAP": 0, "MEET": 0, "SHAPE": 0, "JOIN": 0}
     for f in found:
         out[f["rule"]] += 1
     return out
@@ -191,6 +201,9 @@ def _plant(m):
     m.items.pop((x0 + 2, y0 + 5, z), None)                             # GAP: a piece taken out of the bottom row
     m.put(x0 + 8, y0, z, FAMILIES["stone"]["h"])                        # MEET: a piece closing the alley between them
     m.items[(x0 + 10, y0 + 5, z)] = [(FAMILIES["stone"]["pole"], b"")]  # SHAPE: a post in the middle of a run
+    m.autowall([(x0 + 1 + i, y0 + 3) for i in range(6)], z, "timber")   # JOIN: a room's partition laid after the
+                                                                        # build's own repairs, its east end meeting
+                                                                        # the outer wall with no joining piece
 
 
 def main(argv):

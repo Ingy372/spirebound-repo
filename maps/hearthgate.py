@@ -362,14 +362,16 @@ def build(m, tx, ty, Z, claim, hid=1):
     S.prop(m, *R(44, 68), Z, 2523)
     S.prop(m, *R(46, 66), Z, 2535)                       # the kitchen oven behind the bar: a cooking station (QA1)
     for px, py in ((45, 72), (49, 72), (45, 75), (49, 75)):                         # tables and stools
-        S.prop(m, *R(px, py), Z, 2322)
+        S.desk(m, *R(px, py), Z)
         S.prop(m, *R(px + 1, py), Z, 2358)
     m.sign(*R(52, 66), Z, "The Lantern & Lark. Food, drink, and rooms upstairs. Innkeeper Roan.")
     m.storey(*R(ix, iy), iw, ih, Z - 1, floor="wood", style=P.INN["style"])
     m.stairs(*R(52, 75), Z, name="hearthgate_inn")
     m.autowall([R(48, y) for y in range(66, 77) if y not in (70, 71, 72)], Z - 1, P.INN["style"])
-    for px, py, pid in ((44, 66, 2487), (46, 66, 2487), (44, 74, 2487), (46, 74, 2322), (50, 66, 2487), (52, 68, 2322)):
+    for px, py, pid in ((44, 66, 2487), (46, 66, 2487), (44, 74, 2487), (50, 66, 2487)):
         S.prop(m, *R(px, py), Z - 1, pid)
+    S.table(m, *R(46, 74), 2, Z - 1)                      # whole two-piece tables (fixed: these become rented rooms)
+    S.table(m, *R(52, 67), 2, Z - 1, vertical=True)
     import inn_rooms
     inn_rooms.hearthgate(m, R, Z - 1)                    # QA24: three rentable rooms on the guest floor
 
@@ -377,7 +379,7 @@ def build(m, tx, ty, Z, claim, hid=1):
     g = P.GUARDHOUSE
     claim("guardhouse", *R(*g["rect"][:2]), *g["rect"][2:])
     m.building(*R(*g["rect"][:2]), *g["rect"][2:], Z, floor="wood", door_side="w", style="stone", doors=True, door=R(*g["door"]))
-    for px, py, pid in ((62, 3, 2487), (64, 3, 2487), (66, 3, 2322), (67, 3, 2358), (67, 7, 2472), (62, 8, 2472)):
+    for px, py, pid in ((62, 3, 2487), (64, 3, 2487), (66, 3, S.DESK), (67, 3, 2358), (67, 7, 2472), (62, 8, 2472)):
         S.prop(m, *R(px, py), Z, pid)
     m.sign(*R(61, 4), Z, "Guardhouse. Captain Dorrow keeps the north gate.")
     m.npcs.append(("Captain Dorrow", R(*g["captain"]) + (Z,)))
@@ -400,7 +402,7 @@ def build(m, tx, ty, Z, claim, hid=1):
     S.carpet(m, *R(75, 35), 6, 1, Z, 2576)
     S.prop(m, *R(75, 37), Z, 2033)
     S.prop(m, *R(84, 37), Z, 2030)
-    S.prop(m, *R(80, 32), Z, 2322)
+    S.desk(m, *R(80, 32), Z)
     S.prop(m, *R(81, 32), Z, 2358)
     m.sign(*R(75, 33), Z, "Hunters' Hall. Hunting tasks, bounties and the trophy loft.")
     m.npcs.append(("Taskmaster Rhen", R(78, 33) + (Z,)))
@@ -408,7 +410,7 @@ def build(m, tx, ty, Z, claim, hid=1):
     m.npcs.append(("Hunter Brannoch", R(84, 35) + (Z,)))
     m.storey(*R(hx, hy), hw2, hh2, Z - 1, floor="wood", style="stone")
     m.ladder(*R(*hh_["ladder"]), Z, name="hunters_hall")
-    for px, py, pid in ((76, 32, 2519), (77, 32, 2523), (76, 36, 2472), (81, 36, 2429), (79, 34, 2322)):
+    for px, py, pid in ((76, 32, 2519), (77, 32, 2523), (76, 36, 2472), (81, 36, 2429), (79, 34, S.DESK)):
         S.prop(m, *R(px, py), Z - 1, pid)
     gh = P.GUILD_HALL
     gx, gy, gw, gh2 = gh["rect"]
@@ -416,7 +418,7 @@ def build(m, tx, ty, Z, claim, hid=1):
     m.building(*R(gx, gy), gw, gh2, Z, floor="wood", door_side="s", style="timber", doors=True, door=R(*gh["door"]))
     S.carpet(m, *R(86, 42), 6, 3, Z, 5572)
     S.counter(m, *R(91, 41), 3, Z)
-    S.prop(m, *R(85, 40), Z, 2322)
+    S.desk(m, *R(85, 40), Z)
     S.prop(m, *R(86, 40), Z, 2358)
     m.sign(*R(89, 46), Z, "Guild Hall. Found a guild, read the recruiting board; Banker Ansel keeps the guild bank.")
     m.npcs.append(("Guildwarden Sela", R(88, 43) + (Z,)))
@@ -424,8 +426,8 @@ def build(m, tx, ty, Z, claim, hid=1):
     m.storey(*R(gx, gy), gw, gh2, Z - 1, floor="wood", style="timber")
     m.stairs(*R(*gh["stairs"]), Z, name="guild_hall")
     S.carpet(m, *R(86, 42), 7, 3, Z - 1, 5572)
+    S.table(m, *R(86, 43), 7, Z - 1)                     # the council table upstairs: one whole run, chairs along it
     for px in (86, 88, 90, 92):
-        S.prop(m, *R(px, 43), Z - 1, 2322)
         S.prop(m, *R(px, 44), Z - 1, 2358)
     ty_ = P.TRAINING_YARD
     yx, yy, yw, yh = ty_["rect"]
