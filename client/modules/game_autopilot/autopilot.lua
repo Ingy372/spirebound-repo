@@ -1972,6 +1972,29 @@ local function useKit(player)
         -- a caster without a shield keeps the mana for its healing spells up the same way
         or (plan.fair and #(kit.heal or {}) > 0 and maxMana >= 150 and mana / maxMana < 0.4 and g_game.isAttacking()
             and NightHands and (NightHands.VOCN[player:getVocation()] == 'Arcanist' or NightHands.VOCN[player:getVocation()] == 'Mystic'))
+    -- (2026-12-22, the spell session's measuring) a fighter with a crowd on it and its area spell ready but not the mana
+    -- for it (and its heal) drinks a mana potion to cast it, as a player would: the Vanguard weighed its area spell about
+    -- 2,000 times a measuring cell and cast it 2 or 3 times, its small pool kept for Second Wind
+    local forArea = nil
+    if not wantMana and plan.fair and NightHands then
+        local voc = NightHands.VOCN[player:getVocation()]
+        if voc == 'Vanguard' or voc == 'Ranger' then
+            local close = 0
+            for _, m in ipairs(monsters(player)) do
+                if m.d <= 2 then close = close + 1 end
+            end
+            local hm = (kit.heal[1] and not kit.heal[1].last) and kit.heal[1].mana or 0
+            if close >= 2 then
+                for _, e in ipairs(kit.attack or {}) do
+                    if e.area and e.mana > 0 and t >= (ready[e.words] or 0) and mana < e.mana + hm and maxMana >= e.mana + hm then
+                        forArea = e
+                        break
+                    end
+                end
+            end
+        end
+        wantMana = forArea ~= nil
+    end
     -- (night run 2026-12-09) none in the bag: nothing to drink (it tried 2,370 times a night, each "Sorry, not possible",
     -- and counted every try as a mana potion drunk)
     if wantMana and plan.fair and bagCount(bestPotion(MANA_POTIONS)) == 0 then wantMana = false end
@@ -1979,7 +2002,7 @@ local function useKit(player)
         lastManaPotion = t
         pcall(function() lastPotionTried, lastPotionAt = bestPotion(MANA_POTIONS), now(); g_game.useInventoryItemWith(lastPotionTried, player) end)
         st.manaPots, total.manaPots = st.manaPots + 1, total.manaPots + 1
-        log('mana ' .. math.floor(100 * mana / maxMana) .. '%: drinking a mana potion')
+        log('mana ' .. math.floor(100 * mana / maxMana) .. '%: drinking a mana potion' .. (forArea and ' for an area spell' or ''))
     end
     -- taunts, party buffs and damage reduction in a fight, keeping enough mana for a heal
     if g_game.isAttacking() and #(kit.buff or {}) > 0 then

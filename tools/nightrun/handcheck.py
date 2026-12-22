@@ -29,7 +29,10 @@ def selftest() -> bool:
     # the client uses those rules, and the loose matches that struck potions off from a look never come back
     pilot = (ROOT / "client/modules/game_autopilot/autopilot.lua").read_text(encoding="utf-8")
     wiring = [w for w in ("NightHands.potionRefusal(text, mine", "potionRefused(text, true)", "potionRefused(text, false)",
-                          "NightHands.potionStillRefused(refusedPotion[id], now())") if w not in pilot]
+                          "NightHands.potionStillRefused(refusedPotion[id], now())",
+                          # a fighter with a crowd on it drinks mana for its area spell (2026-12-22)
+                          "if e.area and e.mana > 0 and t >= (ready[e.words] or 0) and mana < e.mana + hm",
+                          "drinking a mana potion' .. (forArea and ' for an area spell'") if w not in pilot]
     loose = [w for w in ("text:find('can only be')", "text:find('may drink')", "text:find('only be consumed')") if w in pilot]
     if wiring or loose:
         out += f"\nthe autopilot does not use the hands' refusal rule ({wiring}) or still matches loosely ({loose})"
