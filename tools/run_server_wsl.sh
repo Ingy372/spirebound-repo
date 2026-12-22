@@ -5,7 +5,14 @@
 # (closing the window or Stop-Spirebound stops everything).
 set -euo pipefail
 WIN_REPO="${1:-/mnt/c/Users/Muth3/Desktop/spirebound-repo}"
-SB=/root/sb
+# The beta dress rehearsal (tools/beta_rehearse.py) runs this same script on a scratch copy: SPIRE_SB (its folder, a
+# /root/sbrehearse* one only), SPIRE_GIT_REPO (the repository the beta commit is read from), SPIRE_PORTS ("login game")
+# and SPIRE_WEB_PORT. Unset, as at every real start, it is the live copy /root/sb on 7171/7172 and 8080.
+SB="${SPIRE_SB:-/root/sb}"
+[[ "$SB" == /root/sb || "$SB" == /root/sbrehearse* ]] || { echo "REFUSED: SPIRE_SB must be /root/sb or a /root/sbrehearse copy"; exit 1; }
+GIT_REPO="${SPIRE_GIT_REPO:-$WIN_REPO}"
+WEB_PORT="${SPIRE_WEB_PORT:-8080}"
+export SPIRE_LIVE_DIR="$SB"   # the night watch below watches this copy only
 mkdir -p "$SB"
 # The friends' beta (BT1): `python tools/beta_check.py --start-mode beta --commit <sha>` writes "beta <sha>" into
 # .local/beta/start-mode. Every start from then on (Restart-Server, Start-Spirebound, the night watch's restart after a
@@ -16,9 +23,9 @@ MODE=""; BETA_SHA=""
 SRC="$WIN_REPO"
 if [[ "$MODE" == "beta" ]]; then
   [[ "$BETA_SHA" =~ ^[0-9a-f]{7,40}$ ]] || { echo "REFUSED: the beta start mode names no commit (python tools/beta_check.py --start-mode beta --commit <sha>)"; exit 1; }
-  SRC=/root/sb_beta_src
+  SRC="${SB}_beta_src"
   rm -rf "$SRC.new" && mkdir -p "$SRC.new"
-  git -c safe.directory='*' -C "$WIN_REPO" archive "$BETA_SHA" | tar -x -C "$SRC.new" || { echo "REFUSED: could not copy the beta commit $BETA_SHA"; exit 1; }
+  git -c safe.directory='*' -C "$GIT_REPO" archive "$BETA_SHA" | tar -x -C "$SRC.new" || { echo "REFUSED: could not copy the beta commit $BETA_SHA"; exit 1; }
   rm -rf "$SRC" && mv "$SRC.new" "$SRC"
   echo "Beta start: the server is built from commit $BETA_SHA, not from the working folder."
 fi
@@ -44,9 +51,16 @@ if [[ "$MODE" == "beta" ]]; then
 fi
 export SPIRE_DEV="${SPIRE_DEV:-1}"
 if [[ "${SPIRE_BETA:-0}" == "1" && "$SPIRE_DEV" == "1" ]]; then echo "REFUSED: the beta switch is on with SPIRE_DEV=1"; exit 1; fi
+# every start writes what it built, so the beta check can tell the running server is the chosen commit
+mkdir -p "$WIN_REPO/.local/beta" && echo "$(date '+%F %T') ${MODE:-dev} ${BETA_SHA:-working-folder} SPIRE_DEV=$SPIRE_DEV SPIRE_BETA=${SPIRE_BETA:-0}" >> "$WIN_REPO/.local/beta/starts.log"
 mysql -uroot -hlocalhost --protocol=socket -e "CREATE DATABASE IF NOT EXISTS \`$MYSQL_DATABASE\`; CREATE USER IF NOT EXISTS '$MYSQL_USER'@'localhost' IDENTIFIED BY '$MYSQL_PASS'; CREATE USER IF NOT EXISTS '$MYSQL_USER'@'127.0.0.1' IDENTIFIED BY '$MYSQL_PASS'; GRANT ALL ON \`$MYSQL_DATABASE\`.* TO '$MYSQL_USER'@'localhost'; GRANT ALL ON \`$MYSQL_DATABASE\`.* TO '$MYSQL_USER'@'127.0.0.1'; FLUSH PRIVILEGES;"
 python3 tools/build_server.py --offline || python3 tools/build_server.py
 B="$SB/.build/server"
+if [[ -n "${SPIRE_PORTS:-}" ]]; then   # (the rehearsal's own ports; never set at a real start)
+  read -r LP GP <<< "$SPIRE_PORTS"
+  sed -i -E "s/^loginProtocolPort = [0-9]+/loginProtocolPort = $LP/; s/^statusProtocolPort = [0-9]+/statusProtocolPort = $LP/; s/^gameProtocolPort = [0-9]+/gameProtocolPort = $GP/" "$B/config.lua"
+  export SPIRE_GAME_PORT="$GP"
+fi
 MY=(mysql -h"$MYSQL_HOST" -u"$MYSQL_USER" -p"$MYSQL_PASS" "$MYSQL_DATABASE")
 if ! "${MY[@]}" -N -e "SHOW TABLES LIKE 'server_config'" | grep -q server_config; then "${MY[@]}" < "$B/schema.sql"; fi
 # The test accounts are NOT re-created here any more (roadmap R4): run windows\Make-Test-Accounts.bat when needed.
@@ -60,7 +74,7 @@ SPIRE_WIN_REPO="$WIN_REPO" python3 tools/gen_wiki.py >/dev/null 2>&1 && echo "Wi
 # (only this copy's own website and Arbiter: never another copy's, found by the folder they run from; tools/sb_procs.sh)
 source "$SB/tools/sb_procs.sh"
 sb_stop TERM 5 $(sb_pids "$SB" login_server.py)
-python3 tools/login_server.py 8080 &
+python3 tools/login_server.py "$WEB_PORT" &
 LOGIN_PID=$!
 # The Arbiter's helper (the AI game master's thinking part, tools/arbiter/arbiter.py). It reads the AI key from
 # SPIRE_AI_KEY or Jay's git-ignored server/local.env; without one it only writes daily reports into .local/arbiter.

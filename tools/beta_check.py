@@ -24,6 +24,7 @@ choose), WAIT (another task has not landed yet) or INFO. --write puts the report
 Inside WSL the copy runs this file itself as `python3 tools/beta_check.py --inside probes|signup`.
 """
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -36,7 +37,12 @@ DB = "spirebound_beta"
 PORTS = (7871, 7872)   # login/status, game (live 7171/7172, night 7571/7572, raid 7671/7672, CR7 7771/7772)
 REPORT = ROOT / "docs" / "playtests" / "beta" / "beta-check.md"
 STORE_HEX = ROOT / ".build" / "server" / "bt1_store.hex"
-LOCAL = ROOT / ".local" / "beta"
+# The beta dress rehearsal (tools/beta_rehearse.py) points the start-mode, lock and live checks at its scratch copy;
+# unset, they are the live server's: this folder's .local, /root/sb and the database spirebound.
+HOME = Path(os.environ.get("SPIRE_BETA_HOME", str(ROOT)))
+LOCAL = HOME / ".local" / "beta"
+LIVE_DIR = os.environ.get("SPIRE_BETA_LIVE_DIR", "/root/sb")
+LIVE_DB = os.environ.get("SPIRE_BETA_DB", "spirebound")
 
 results = []   # (status, title, detail, local): local rows (the live database's accounts) never go in the repo's report
 LOCAL_ONLY = [False]
@@ -58,8 +64,9 @@ def show(sha, path):
 
 def wsl(script_text, *args, timeout=3600):
     """Run a bash script inside WSL as root (written with LF endings; never a command line with paths in it)."""
-    LOCAL.mkdir(parents=True, exist_ok=True)
-    f = LOCAL / "bt1_wsl.sh"
+    scripts = ROOT / ".local" / "beta"   # (always this folder's: the rehearsal's home is inside WSL)
+    scripts.mkdir(parents=True, exist_ok=True)
+    f = scripts / ("bt1_wsl_rehearse.sh" if HOME != ROOT else "bt1_wsl.sh")
     f.write_bytes(script_text.replace("\r\n", "\n").encode("utf-8"))
     win = "/mnt/c/" + str(f.resolve()).replace("\\", "/")[3:]
     r = subprocess.run(["wsl", "-u", "root", "--", "bash", "-c", f"tr -d '\\r' < '{win}' > /root/bt1_wsl.sh && bash /root/bt1_wsl.sh " + " ".join(args)],
@@ -97,7 +104,7 @@ def start_commit():
 
 def live_sql(statement):
     """One statement on the LIVE database (only for --lock-test-accounts / --unlock-test-accounts)."""
-    rc, out = wsl('mysql -h127.0.0.1 -uspire -pspiretest spirebound -N -e "%s; SELECT COUNT(*) FROM account_bans WHERE reason=\'%s\'"'
+    rc, out = wsl(f'mysql -h127.0.0.1 -uspire -pspiretest {LIVE_DB} -N -e "%s; SELECT COUNT(*) FROM account_bans WHERE reason=\'%s\'"'
                   % (statement.rstrip(";").replace('"', '\\"'), LOCK_REASON), timeout=60)
     return out.strip().splitlines()[-1] if out.strip() else "?"
 
@@ -241,7 +248,7 @@ def live_checks():
 
 
 def _live_checks():
-    rc, out = wsl(LIVE_SQL, timeout=120)
+    rc, out = wsl(LIVE_SQL.replace("/root/sb/", LIVE_DIR + "/").replace("spiretest spirebound -N", f"spiretest {LIVE_DB} -N"), timeout=120)
     sec = {}
     cur = None
     for line in out.splitlines():
@@ -358,8 +365,8 @@ fi
 """
 
 
-def running_check():
-    log = ROOT / ".local" / "server.log"
+def running_check(sha=""):
+    log = HOME / ".local" / "server.log"
     try:
         text = log.read_text(encoding="utf-8", errors="replace")
     except OSError:
@@ -367,8 +374,16 @@ def running_check():
     on = "the friends' beta is on" in text
     skipped = len(set(re.findall(r"\[Spirebound\] (.*) not loaded: this is not a dev or test server", text)))
     refused = "beta refused" in text
-    if on and skipped >= 5:
-        note("PASS", "The running live server is the beta", f"beta switch on, {skipped} test-only scripts not loaded")
+    try:
+        last = (HOME / ".local" / "beta" / "starts.log").read_text().strip().splitlines()[-1].split()
+    except (OSError, IndexError):
+        last = []
+    built = last[3] if len(last) > 3 and last[2] == "beta" else ""
+    if on and skipped >= 5 and sha and built != sha:
+        note("FAIL", "The running live server is the beta", f"it was built from {built[:8] or 'the working folder'}, not {sha[:8]}: "
+             "steps 7 and 9 again")
+    elif on and skipped >= 5:
+        note("PASS", "The running live server is the beta", f"beta switch on, {skipped} test-only scripts not loaded, built from {built[:8]}")
     elif refused:
         note("FAIL", "The running live server is the beta", "the beta switch was refused: the server runs with the test commands loaded")
     else:
@@ -676,7 +691,7 @@ def main():
     print(f"beta check of {sha[:8]}: {subject}\n", flush=True)
     static_checks(sha)
     live_checks()
-    running_check()
+    running_check(sha)
     if not a.no_copy:
         copy_checks(sha)
     fails = sum(1 for r in results if r[0] == "FAIL")
