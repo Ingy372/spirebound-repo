@@ -1,0 +1,15 @@
+{
+  "id": "chime-hart-four-directions-5",
+  "title": "Chime Hart: west and north chest and collar redone",
+  "kind": "art",
+  "date": "2026-12-21",
+  "status": "open",
+  "ask": "South and east are as you approved. West's chest is now one rounded breast with the white bib tapering down it and the collar round the neck; north is that frame turned. Are the four directions approved?",
+  "recommend": "Yes",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/rebase/hart_dirs_v13_rider.png",
+    ".local/review/rebase/hart_dirs_v13.png"
+  ]
+}
