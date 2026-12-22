@@ -858,6 +858,23 @@ def _stable(T, b):
         T.put(x, y0 + 3, T.rng.choice(STRAW), force=True)
     T.put(x0 + 1, y0 + h - 2, BARRELS[0], force=True)
     T.put(x0 + w - 2, y0 + h - 2, T.rng.choice(SF.CRATES), force=True)
+    # the south half (floor-2 audit, 2026-12-21: it was bare floor): an aisle along the stalls and a clear way to the
+    # door; the tack wall west (harness racks, a saddle bench), hay and the feed bin east, water by the door
+    door_x = x0 + w // 2
+    for y in range(y0 + 5, y0 + h - 1):
+        T.put(x0 + 1, y, (ARMOUR_RACK, WEAPON_RACK, ARMOUR_RACK)[(y - y0) % 3], force=True)
+    T.put(x0 + 2, y0 + 6, SF.TABLE, force=True)
+    for (x, y) in ((x0 + 2, y0 + h - 2), (x0 + w - 3, y0 + 5), (x0 + w - 2, y0 + 5), (x0 + w - 3, y0 + 6)):
+        if abs(x - door_x) > 1:
+            T.put(x, y, T.rng.choice(STRAW), force=True)
+    T.put(x0 + w - 2, y0 + 6, T.rng.choice(STRAW), force=True)     # (the hay item reads as a yellow slab)
+    for spot in ((x0 + w - 4, y0 + h - 2), (x0 + w - 4, y0 + h - 3), (x0 + w - 5, y0 + 5)):   # the trough is two tiles
+        if T.put(*spot, TROUGH, force=True):
+            break
+    for spot in ((door_x + 1, y0 + h - 3), (x0 + w - 3, y0 + 7), (door_x - 1, y0 + 5)):
+        if T.put(*spot, BUCKET, force=True):
+            break
+    T.put(door_x - 2, y0 + h - 2, SHOVEL, force=True)
     # the yard: fenced, the gate shut, hay and a trough
     yx0, yy0, yx1, yy1 = x0, y0 + h, x0 + w - 1, y0 + h + 7
     _paint_yard(T, yx0 + 1, yy0, yx1, yy1 - 1, 81, 0.3)
@@ -872,6 +889,15 @@ def _stable(T, b):
         T.put(x, y, T.rng.choice(STRAW), force=True)
     T.put(yx0 + 7, yy0 + 5, TROUGH, force=True)
     T.put(yx0 + 1, yy0 + 5, BUCKET, force=True)
+    # the muck heap in the yard's far corner (trodden mud, straw, a shovel) and the hay cart by the stable wall
+    for (x, y) in ((yx1 - 2, yy1 - 2), (yx1 - 1, yy1 - 2), (yx1 - 2, yy1 - 1), (yx1 - 1, yy1 - 1)):
+        q = T.p(x, y)
+        if q in m.ground and not m.items.get(q):
+            m.ground[q] = 17238
+    T.put(yx1 - 2, yy1 - 2, T.rng.choice(STRAW), force=True)
+    T.put(yx1 - 1, yy1 - 1, T.rng.choice(STRAW), force=True)
+    T.put(yx1 - 1, yy1 - 2, PICK, force=True)
+    T.put(yx0 + 2, yy0, CART, force=True)
     T.sign(gate[0] - 1, yy1 + 1, "Highrest Stable. Shut for now: the stalls stand empty.")
     T.keep |= {(gate[0], yy1 + 1)}
 

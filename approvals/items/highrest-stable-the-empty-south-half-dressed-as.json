@@ -1,0 +1,16 @@
+{
+  "id": "highrest-stable-the-empty-south-half-dressed-as",
+  "title": "Highrest Stable: the empty south half dressed as a working stable (floor-2 audit)",
+  "kind": "map",
+  "date": "2026-12-22",
+  "status": "fyi",
+  "ask": "",
+  "recommend": "",
+  "old": [
+    ".local/review/stable/before.png"
+  ],
+  "new": [
+    ".local/review/stable/after_wide.png"
+  ],
+  "pictures": []
+}

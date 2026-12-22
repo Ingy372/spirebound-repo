@@ -84,3 +84,5 @@ Newest at the bottom. 2–3 lines per finished task, plain English. Older entrie
 - **2026-12-21 QA24 built, not ticked:** 90 new houses in seven hamlets along Floor 1's roads (Watchside, Southfield, Passfoot, Ferryside, Copse End, East Cross, Millcross Lanes), each with a path to the road and some with gardens, and three rentable rooms upstairs in each inn (150 gold a week; the new "room" tier gives one portal and the Fortune license, no mannequin, trophies or Open House). Floor 1: 59 homes to 149. The last thirty became QA26. Renting a room in the client waits for the live restart.
 
 - **2026-12-21 MW9 done:** the last five straight natural edges (the Bandit Road forest strip, a rock wall beside it, the Reedmarsh bank and two cave walls) are broken up; Floor 1 now has 0 straight edges and the checker allows none. Boot 578, 0 errors.
+
+- **2026-12-22 Highrest Stable dressed (floor-2 audit):** the empty south half is a working stable now: harness racks and a saddle bench on the west wall, straw and the feed bin east, a trough and bucket, a shovel by the door; the yard has a muck heap (mud, straw, a pick) and a cart. Still shut until mounts. Boot 578, 0 errors.
