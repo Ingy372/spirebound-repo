@@ -109,12 +109,14 @@ SpireTest.add("spell ranks: the spell list is told the ranked spells you have an
 	SpireTest.eq(#p.list, 1, "a level 12 Vanguard has one ranked spell (Whirlwind comes at 18)")
 	SpireTest.eq(p.list[1].name .. "/" .. p.list[1].rank .. "/" .. p.list[1].casts .. "/" .. p.list[1].need, "Heavy Strike/2/450/2500", "its rank and count")
 	SpireTest.eq(p.nextName .. "/" .. p.nextLevel, "Skystep/14", "the next unlock: a name and a level (Skystep is every class's)")
+	SpireTest.eq(p.levels and p.levels["Cleanse"], 12, "the list is told this class's own level for a spell every class learns (a Vanguard's Cleanse is 12)")
+	SpireTest.eq(p.levels and p.levels["Heavy Strike"], nil, "a class's own spell needs no such note")
 	local a = SpireRanks.payload(30, 1, {})
 	SpireTest.eq(#a.list, 4, "a level 30 Arcanist: three signature spells and the shield")
 	local top = SpireRanks.payload(700, 4, {})
 	SpireTest.eq(top.nextLevel >= 0 and type(top.nextName) == "string", true, "past the last unlock the message still has its fields")
 	for k in pairs(p) do
-		SpireTest.eq(k == "t" or k == "list" or k == "nextName" or k == "nextLevel", true, "no other field goes to the client: " .. k)
+		SpireTest.eq(k == "t" or k == "list" or k == "levels" or k == "nextName" or k == "nextLevel", true, "no other field goes to the client: " .. k)
 	end
 end)
 

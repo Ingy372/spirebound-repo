@@ -275,7 +275,12 @@ end
 
 -- Spirebound (SP2): what the server last said about ranked spells and the next unlock
 -- (lib/spirebound/spell_ranks.lua SpireRanks.payload)
-spellRanks = { byName = {}, nextName = '', nextLevel = 0 }
+spellRanks = { byName = {}, levels = {}, nextName = '', nextLevel = 0 }
+
+-- The level this player's class learns a spell at (the spells every class learns differ by class)
+local function levelOf(spellName, info)
+    return tonumber(spellRanks.levels and spellRanks.levels[spellName]) or info.level
+end
 
 function onSpellRanks(data)
     local byName = {}
@@ -284,7 +289,8 @@ function onSpellRanks(data)
             byName[e.name] = e
         end
     end
-    spellRanks = { byName = byName, nextName = data.nextName or '', nextLevel = tonumber(data.nextLevel) or 0 }
+    spellRanks = { byName = byName, levels = type(data.levels) == 'table' and data.levels or {}, nextName = data.nextName or '',
+        nextLevel = tonumber(data.nextLevel) or 0 }
     if spellList then
         updateSpelllist()
         local focused = spellList:getFocusedChild()
@@ -297,14 +303,16 @@ end
 -- The one next unlock of the player's own class: the server's word, else the lowest level above the player's
 local function nextLocked(localPlayer)
     local profile = SpellInfo[SpelllistProfile]
-    if spellRanks.nextName ~= '' and profile[spellRanks.nextName] and profile[spellRanks.nextName].level > localPlayer:getLevel() then
+    if spellRanks.nextName ~= '' and profile[spellRanks.nextName] and levelOf(spellRanks.nextName, profile[spellRanks.nextName]) > localPlayer:getLevel() then
         return spellRanks.nextName
     end
     local myVocation = serverVocation(localPlayer:getVocation())
     local best = nil
     for spellName, info in pairs(profile) do
-        if info.level > localPlayer:getLevel() and table.find(info.vocations, myVocation) then
-            if not best or info.level < profile[best].level or (info.level == profile[best].level and spellName < best) then
+        local lvl = levelOf(spellName, info)
+        if lvl > localPlayer:getLevel() and table.find(info.vocations, myVocation) then
+            local bestLvl = best and levelOf(best, profile[best])
+            if not best or lvl < bestLvl or (lvl == bestLvl and spellName < best) then
                 best = spellName
             end
         end
@@ -318,7 +326,7 @@ local function setLocked(label, spellName, info, locked)
     end
     label.locked = locked
     if locked then
-        label:setText(spellName .. '\nLevel ' .. info.level)
+        label:setText(spellName .. '\nLevel ' .. levelOf(spellName, info))
         label:setOpacity(0.45)
     else
         label:setText(spellName .. '\n\'' .. info.words .. '\'')
@@ -335,7 +343,7 @@ function updateSpelllist()
     for spellName, info in pairs(SpellInfo[SpelllistProfile]) do
         local tmpLabel = spellList:getChildById(spellName)
         local locked = spellName == lockedName
-        if (not (filters.level) or info.level <= localPlayer:getLevel() or locked) and
+        if (not (filters.level) or levelOf(spellName, info) <= localPlayer:getLevel() or locked) and
             (not (filters.vocation) or table.find(info.vocations, serverVocation(localPlayer:getVocation()))) and
             (filters.vocationId == FILTER_VOCATION_ANY or vocationMatches(info.vocations, filters.vocationId)) and
             (filters.groupId == FILTER_GROUP_ANY or info.group[filters.groupId]) and
@@ -397,7 +405,7 @@ function updateSpellInformation(widget)
         end
         if widget.locked then
             formula, group, type, cooldown, mana, premium = '-', '-', '-', '-', '-', '-'
-            description = 'Unlocks at level ' .. info.level .. '.'
+            description = 'Unlocks at level ' .. (tonumber(spellRanks.levels and spellRanks.levels[spell]) or info.level) .. '.'
         end
     end
 
@@ -519,7 +527,7 @@ function resetWindow()
 
     -- Resetting filters
     filters.level = true
-    spellRanks = { byName = {}, nextName = '', nextLevel = 0 }
+    spellRanks = { byName = {}, levels = {}, nextName = '', nextLevel = 0 }
     filters.vocation = false
 
     local buttonFilterLevel = spelllistWindow:getChildById('buttonFilterLevel')

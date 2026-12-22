@@ -98,8 +98,16 @@ function SpireRanks.payload(level, baseVocation, counts)
 			table.insert(list, { name = row.name, rank = SpireRanks.rank(row, casts), casts = casts, need = need or 0, line = SpireRanks.line(row, casts) })
 		end
 	end
+	-- the spells every class learns come at each class's own level: the client's list knows one level a spell, so it
+	-- is told this class's (seen in a client 2026-12-22: a level 11 Vanguard's list showed Cleanse, which it learns at 12)
+	local levels = {}
+	for _, row in ipairs(SpireSpells.list) do
+		if type(row.level) == "table" and not row.retired and SpireSpells.allowed(row, baseVocation) then
+			levels[row.name] = SpireSpells.levelFor(row, baseVocation)
+		end
+	end
 	local nextLevel, names = SpireSpells.nextUnlock(level, baseVocation)
-	return { t = "spellranks", list = list, nextName = names and names[1] or "", nextLevel = nextLevel or 0 }
+	return { t = "spellranks", list = list, levels = levels, nextName = names and names[1] or "", nextLevel = nextLevel or 0 }
 end
 
 -- The row of a class's mana shield (nil for the fighters)
