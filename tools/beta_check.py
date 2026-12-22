@@ -37,11 +37,12 @@ PORTS = (7871, 7872)   # login/status, game (live 7171/7172, night 7571/7572, ra
 REPORT = ROOT / "docs" / "playtests" / "beta" / "beta-check.md"
 LOCAL = ROOT / ".local" / "beta"
 
-results = []   # (status, title, detail)
+results = []   # (status, title, detail, local): local rows (the live database's accounts) never go in the repo's report
+LOCAL_ONLY = [False]
 
 
 def note(status, title, detail=""):
-    results.append((status, title, detail))
+    results.append((status, title, detail, LOCAL_ONLY[0]))
     print(f"{status:6} {title}" + (f": {detail}" if detail else ""), flush=True)
 
 
@@ -187,6 +188,14 @@ for line in sys.stdin:
 
 
 def live_checks():
+    LOCAL_ONLY[0] = True
+    try:
+        _live_checks()
+    finally:
+        LOCAL_ONLY[0] = False
+
+
+def _live_checks():
     rc, out = wsl(LIVE_SQL, timeout=120)
     sec = {}
     cur = None
@@ -435,20 +444,31 @@ def inside_signup():
 # ---------------------------------------------------------------- the report
 
 def write_report(sha, subject):
+    """The repo's report holds no account names or password findings: those rows go to .local/beta/ (this PC only)."""
     REPORT.parent.mkdir(parents=True, exist_ok=True)
+    LOCAL.mkdir(parents=True, exist_ok=True)
     order = {"FAIL": 0, "DECIDE": 1, "WAIT": 2, "PASS": 3, "INFO": 4}
-    lines = [f"# The beta build check (BT1), {time.strftime('%Y-%m-%d %H:%M')}", "",
-             f"Commit `{sha[:8]}` ({subject}). Made by `python tools/beta_check.py --write`: the commit's own files, the live "
-             "database read only, and a test copy of exactly this commit (/root/sbbeta, ports 7871/7872, database "
-             "spirebound_beta). FAIL = must change before friends log in; DECIDE = works as built, the lead or Jay chooses; "
-             "WAIT = another task has not landed.", "",
-             "| | Check | What was found |", "|---|---|---|"]
-    for st, title, detail in sorted(results, key=lambda r: order.get(r[0], 9)):
-        lines.append(f"| {st} | {title} | {detail.replace('|', '/')} |")
+    head = [f"# The beta build check (BT1), {time.strftime('%Y-%m-%d %H:%M')}", "",
+            f"Commit `{sha[:8]}` ({subject}). Made by `python tools/beta_check.py --write`: the commit's own files, the live "
+            "database read only, and a test copy of exactly this commit (/root/sbbeta, ports 7871/7872, database "
+            "spirebound_beta). FAIL = must change before friends log in; DECIDE = works as built, the lead or Jay chooses; "
+            "WAIT = another task has not landed.", ""]
+
+    def table(rows):
+        out = ["| | Check | What was found |", "|---|---|---|"]
+        for st, title, detail, _l in sorted(rows, key=lambda r: order.get(r[0], 9)):
+            out.append(f"| {st} | {title} | {detail.replace('|', '/')} |")
+        return out
+    pub = [r for r in results if not r[3]]
+    loc = [r for r in results if r[3]]
     counts = {k: sum(1 for r in results if r[0] == k) for k in order}
-    lines += ["", "Totals: " + ", ".join(f"{v} {k}" for k, v in counts.items() if v), ""]
+    lc = {k: sum(1 for r in loc if r[0] == k) for k in order}
+    lines = head + table(pub) + ["", "The live database's accounts (%s) are in `.local/beta/beta-check-live.md` on Jay's PC only: "
+                                 "account names and password findings never go in the repo." % (", ".join(f"{v} {k}" for k, v in lc.items() if v) or "none"),
+                                 "", "Totals: " + ", ".join(f"{v} {k}" for k, v in counts.items() if v), ""]
     REPORT.write_bytes(("\n".join(lines)).encode("utf-8"))
-    print("written", REPORT.relative_to(ROOT))
+    (LOCAL / "beta-check-live.md").write_bytes(("\n".join(head + table(loc)) + "\n").encode("utf-8"))
+    print("written", REPORT.relative_to(ROOT), "and .local/beta/beta-check-live.md")
 
 
 def main():
