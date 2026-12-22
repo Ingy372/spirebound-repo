@@ -826,20 +826,19 @@ def p_gear_rod():
         p.stop()
 
 
-def p_whirlwind_mana():
-    """A Vanguard with a crowd on it and no mana for Whirlwind drinks a mana potion and casts it (2026-12-22: Whirlwind
-    weighed about 2,000 times a cell and cast 2 or 3)."""
+def p_area_mana():
+    """A Vanguard with a crowd on it and no mana for its area spell drinks a mana potion and casts it (2026-12-22: the
+    fighters' area spell was weighed about 2,000 times a measuring cell and cast 2 or 3 times)."""
     how = prepare("Vanguard", level=25, add=SUPPLIED, clear_loot=True, room=5000, real=True, fight=True)
     mysql(f"UPDATE players SET mana=0 WHERE name='{CHAR}';")
-    p = Proof("whirlwind_mana", "Vanguard")
+    p = Proof("area_mana", "Vanguard")
     try:
         p.start()
         st = _hunt(p, "wolf_copse")
-        L = _log(p)
-        for_area = [x for x in L if "for an area spell" in x]
-        ww = ((st.get("spells") or {}).get("whirlwind") or {}).get("used", 0)
-        ok = bool(for_area) and ww > 0
-        return ok, f"mana potions drunk for an area spell: {len(for_area)}; Whirlwind cast {ww} [{how}; mana set to 0]", p
+        for_area = [x for x in _log(p) if "for an area spell" in x]
+        n = _used(st, ("attack_area",))
+        ok = bool(for_area) and n > 0
+        return ok, f"mana potions drunk for an area spell: {len(for_area)}; area spells cast {n} [{how}; mana set to 0]", p
     finally:
         p.stop()
 
@@ -1307,7 +1306,7 @@ PROOFS = {"own_ranger": p_own_ranger, "own_crossbow": p_own_crossbow, "own_caste
           "f2_choice": p_f2_choice, "f2_no_boss": p_f2_no_boss, "f2_arrival": p_f2_arrival, "f2_town": p_f2_town,
           "f2_crystal": p_f2_crystal, "f2_quests": p_f2_quests, "f2_stable": p_f2_stable, "gold_change": p_gold_change, "gold_selfuse": p_gold_selfuse,
           "chest": p_chest, "death_young": p_death_young, "death_30": p_death_30, "bless": p_bless,
-          "potion_look": p_potion_look, "gear_rod": p_gear_rod, "whirlwind_mana": p_whirlwind_mana}
+          "potion_look": p_potion_look, "gear_rod": p_gear_rod, "area_mana": p_area_mana}
 OFFLINE = {"f2_choice", "f2_no_boss"}         # rule proofs with no client and no server (they run beside a night run)
 
 
