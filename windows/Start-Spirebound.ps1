@@ -33,6 +33,8 @@ if (Ready) {
     }
     Start-Sleep 5   # let the server finish loading its scripts
 }
+# BT6: keep this PC awake while the server runs (Keep-Awake.ps1 lets go by itself once the server has been down 10 minutes)
+Start-Process powershell.exe -WindowStyle Hidden -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", (Join-Path $PSScriptRoot "Keep-Awake.ps1"))
 # Spirebound's own client windows (Journal, task window, skill bar) change often: copy the latest every start
 $Mods = Join-Path $Root "client\modules"
 if (Test-Path $Mods) { Copy-Item -Recurse -Force (Join-Path $Mods "*") (Join-Path (Split-Path $Client) "modules") }

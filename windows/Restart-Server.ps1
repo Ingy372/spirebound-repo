@@ -31,6 +31,8 @@ while (-not (Ready)) {
     Start-Sleep 3
 }
 Start-Sleep 5
+# BT6: keep this PC awake while the server runs (Keep-Awake.ps1 lets go by itself once the server has been down 10 minutes)
+Start-Process powershell.exe -WindowStyle Hidden -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", (Join-Path $PSScriptRoot "Keep-Awake.ps1"))
 # the client's Spirebound modules and spell effects, as Start-Spirebound does
 $Client = Join-Path $Root ".local\client\otclient.exe"
 $Mods = Join-Path $Root "client\modules"

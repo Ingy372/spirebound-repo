@@ -546,6 +546,63 @@ def signup_page(msg="", name="", email="", character=""):
         msg=box, name=html.escape(name), email=html.escape(email), character=html.escape(character)))
 
 
+# BT6: whether the game is up, and the beta's play hours (one line in lib/spirebound/beta.lua, SpireBeta.PLAY_HOURS),
+# for the website (/status, /status.json and a line on the front page) and the friends' download page (port 8090,
+# which reads /status.json from here). When Jay's PC is off none of this answers: the invite says so.
+BETA_LUA = ROOT / "server" / "data-spirebound" / "lib" / "spirebound" / "beta.lua"
+NO_HOURS = "whenever Jay's PC is on"
+
+
+def play_hours(text=None):
+    """SpireBeta.PLAY_HOURS from beta.lua (a double-quoted string), else NO_HOURS."""
+    if text is None:
+        try:
+            text = BETA_LUA.read_text(encoding="utf-8")
+        except OSError:
+            text = ""
+    m = re.search(r'^SpireBeta\.PLAY_HOURS\s*=\s*"([^"\n]+)"', text, re.M)
+    return m.group(1) if m else NO_HOURS
+
+
+def game_up(port=None):
+    """True when the game server takes connections on its game port."""
+    import socket
+    try:
+        with socket.create_connection(("127.0.0.1", port or GAME_PORT), timeout=1.5):
+            return True
+    except OSError:
+        return False
+
+
+def server_status():
+    return {"up": game_up(), "hours": play_hours(), "checked": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+
+
+def status_line(st=None):
+    """The one line the website shows: up or down, and the play hours."""
+    st = st or server_status()
+    state = ('<b style="color:#7fc77f">The server is up.</b>' if st["up"]
+             else '<b style="color:#e07a6a">The server is down right now.</b>')
+    return (f'<div class="server-status" style="text-align:center;padding:.4em;background:#1d1a14;border-bottom:1px solid #3a3326">'
+            f'{state} Play hours: {html.escape(st["hours"])}.</div>')
+
+
+def status_page():
+    st = server_status()
+    return gen_site.shell("Server status", status_line(st) + "<p>This page checks the game server each time you open it. "
+                          "Spirebound runs on one PC: when that PC is off or asleep, nothing can be played and this "
+                          "page does not open at all.</p>")
+
+
+def with_status(page_bytes):
+    """The website's front page with the status line at the top of its body."""
+    text = page_bytes.decode("utf-8", "replace")
+    m = re.search(r"<body[^>]*>", text)
+    if not m:
+        return page_bytes
+    return (text[:m.end()] + status_line() + text[m.end():]).encode("utf-8")
+
+
 class Handler(BaseHTTPRequestHandler):
     # CR5 exploit review: without a time limit a client could open connections and send nothing (or one byte a
     # minute), keeping one thread each busy for ever. A request must arrive within this many seconds.
@@ -651,6 +708,18 @@ class Handler(BaseHTTPRequestHandler):
             return self.page(newchar_page())
         if self.path.split("?", 1)[0] in ("/security", "/security/"):
             return self.page(security_page())
+        if self.path.split("?", 1)[0] in ("/status.json",):     # BT6 (the download page on port 8090 reads it)
+            body = json.dumps(server_status()).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if self.path.split("?", 1)[0] in ("/status", "/status/"):
+            return self.page(status_page())
         if self.path.split("?", 1)[0] in ("/api/ask", "/api/ask/"):
             try:
                 return self.reply(200, ask_arbiter.default().status())
@@ -659,6 +728,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(200, {"online": False, "message": ask_arbiter.OFFLINE})
         found = site_file(self.path)
         if found:
+            if self.path.split("?", 1)[0] in ("/", "/index.html"):   # BT6: up or down, and the play hours
+                return self.page(with_status(found[0]), found[1])
             return self.page(*found)
         self.reply(200, {"service": "Spirebound local login"})
 
@@ -842,6 +913,12 @@ def selftest():
     assert game_host_for("127.0.0.1:8080") == GAME_HOST and game_host_for("evil.example.com") == GAME_HOST, "anything else: this PC"
     assert game_host_for("100.200.1.1:8080") == GAME_HOST, "only Tailscale's 100.64.0.0/10"
     selftest_security()
+    # BT6: the play hours come from beta.lua's one line; the status line says up or down
+    assert play_hours('SpireBeta.PLAY_HOURS = "Friday 6 pm to Sunday 11 pm"  -- x') == "Friday 6 pm to Sunday 11 pm"
+    assert play_hours("SpireBeta.PLAY_HOURS = nil") == NO_HOURS == play_hours()
+    assert "is up" in status_line({"up": True, "hours": "x"}) and "is down" in status_line({"up": False, "hours": "x"})
+    assert b"server-status" in with_status(b"<html><body class=a><p>hi</p></body></html>")
+    assert game_up(1) is False, "a closed port is down"
     # CR5: sign-up attempts are limited per address, wrong ones included (no endless "is this e-mail taken?" probing)
     _signup_tries.pop("probe", None)
     for _ in range(SIGNUP_TRIES):

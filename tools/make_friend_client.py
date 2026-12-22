@@ -120,6 +120,11 @@ h2{font-family:Georgia,serif;color:#e9c36a;border-bottom:1px solid #5c4625;paddi
 code{display:block;background:#000;border:1px solid #5c4625;border-radius:4px;padding:10px 12px;color:#ffdf8f;font-size:1rem;overflow-x:auto;white-space:nowrap}
 .box{background:#1d1813;border:1px solid #5c4625;border-radius:6px;padding:4px 18px 14px;margin:16px 0}li{margin:6px 0}</style></head>
 <body><div class="w"><h1>SPIREBOUND</h1><p>Welcome, climber. Three steps and you are in the tower.</p>
+<p id="status" class="box" style="padding:10px 18px">Checking whether the server is up...</p>
+<script>/* BT6: up or down, and the play hours, from the website (tools/login_server.py /status.json) */
+fetch("http://__IP__:8080/status.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(s){
+document.getElementById("status").innerHTML=(s.up?'<b style="color:#7fc77f">The server is up.</b>':'<b style="color:#e07a6a">The server is down right now.</b>')+" Play hours: "+s.hours+".";
+}).catch(function(){document.getElementById("status").innerHTML='<b style="color:#e07a6a">The server is down right now.</b> Spirebound runs on one PC: when it is off, nothing can be played. Try again later.';});</script>
 <div class="box"><h2>1. Make your account</h2><p>On the website: <a href="http://__IP__:8080/signup">http://__IP__:8080/signup</a>.
 Read the rules, pick an account name, a password and your first character's name.</p></div>
 <div class="box"><h2>2. Install the game (Windows)</h2><ol><li>Press the Windows key, type <b>PowerShell</b> and open it.</li>
@@ -180,6 +185,7 @@ def selftest():
     assert "irm http://__IP__:8090/setup.ps1 | iex" in INDEX and "irm http://__IP__:8090/setup.ps1 | iex" in INVITE
     assert "8080/signup" in INDEX and "8080/signup" in INVITE, "friends are sent to the sign-up page"
     assert "Unblock-File" in WIN_SETUP and "Expand-Archive" in WIN_SETUP
+    assert "__IP__:8080/status.json" in INDEX and "is down" in INDEX, "BT6: the page says whether the server is up"
     print("make_friend_client selftest: OK")
 
 
