@@ -99,6 +99,9 @@ class Party:
         return errs
 
     def snapshot(self):
+        for t in self.members():                 # the frame rate, sampled at every look (NR4: 30 or better)
+            if t.st and t.st.get("fps"):
+                self.__dict__.setdefault("fps", {}).setdefault(t.tag, []).append(t.st["fps"])
         return {t.tag: dict(level=t.st.get("level"), hp=t.st.get("health"), maxhp=t.st.get("maxHealth"),
                             died=t.total("died"), potions=t.total("potions"), mana=t.total("manaPots"),
                             pos=here(t.st) if t.st else None) for t in self.members()}
@@ -178,8 +181,15 @@ class Party:
         rounds = FIGHTS[boss][2]
         before, t0 = self.snapshot(), time.time()
         lowest = {t.tag: 100 for t in self.members()}
-        fought, gone, words = False, 0, []
-        for r in range(rounds):
+        fought, gone, words, felled = False, 0, [], False
+
+        def fell(t, st=None):                    # the kill's own lines: the Boss Sigil, or its loot
+            return any(f"Boss Sigil: {boss}" in m or f"loot of the {boss.lower()}" in m.lower()
+                       for m in t.messages(st) if m)
+        # (the first party run, 2026-12-21: the Gate Hound met the party on the walk in and died there, and the
+        # fight waited eight rounds for a boss that was already dead)
+        felled = any(fell(t) for t in self.members())
+        for r in range(0 if felled else rounds):
             def fn(t):
                 if t is self.lead:
                     t.play([{"do": "chase", "boss": boss, "seconds": 60, "home": list(home)}], f"party: {boss}")
@@ -193,20 +203,21 @@ class Party:
                 if st.get("maxHealth"):
                     lowest[t.tag] = min(lowest[t.tag], round(100 * st["health"] / st["maxHealth"]))
                 words += [m for m in t.messages(st) if re.search(r"Stair Key|awakens|has fallen|howls|Guards|blade", m)]
+            felled = felled or any(fell(t, t.st) for t in self.members())
             s = self.seen(boss)
             dead_now = sum(now[k]["died"] - before[k]["died"] for k in now)
             self.note("round", boss=boss, round=r + 1, boss_seen=s, deaths=dead_now)
             if s:
                 fought, gone = True, 0
-            elif fought:
+            else:
                 gone += 1
-                if gone >= 2:
+                if felled or gone >= 2:          # killed, or nowhere to be seen for two rounds
                     break
             if len({k for k in now if now[k]["died"] > before[k]["died"]}) >= 3:
                 break
             self.back_to_party()
         after = self.snapshot()
-        killed = fought and not self.seen(boss)
+        killed = felled or (fought and not self.seen(boss))
         res = dict(boss=boss, killed=killed, minutes=round((time.time() - t0) / 60, 1),
                    deaths={k: after[k]["died"] - before[k]["died"] for k in after},
                    potions={k: after[k]["potions"] - before[k]["potions"] for k in after},
@@ -214,6 +225,16 @@ class Party:
                    lowest_health_pct=lowest, heard=sorted(set(words))[:12])
         self.note("fight", **res)
         return res
+
+    def stock_up(self, why, always=False):
+        """Everyone to town for potions first, as a party of players does before a boss (the first party run,
+        2026-12-21, went out with none: the kit-up hands over weapons and tiers, not supplies)."""
+        def fn(t):
+            if always or t.needs_town():
+                t.town(f"party: stock up {why}")
+        self.together(fn, f"stock up {why}")
+        self.note("stocked", why=why, potions={t.tag: [HD.count(t.st, HD.HP_POTIONS), HD.count(t.st, HD.MANA_POTIONS)]
+                                                for t in self.members()})
 
     def ram_lap(self):
         """One lap of the Old Watchtower, all together (every Stonehorn Ram it kills is a Stair Key piece)."""
@@ -244,6 +265,7 @@ class Party:
         end = time.time() + hours * 3600
         fights = []
         self.note("start", members={t.tag: t.client.character for t in self.members()}, snap=self.snapshot())
+        self.stock_up("before the Gate Hound", always=True)
         if not self.form():
             self.note("not_formed")
         gather, spot, _ = FIGHTS["Gate Hound"]
@@ -257,6 +279,7 @@ class Party:
             if any("The Stair Key is whole" in m or "Stair Key: 3" in m for t in self.members() for m in t.messages()):
                 break
         self.note("stair_key", storage=self.key_count())
+        self.stock_up("before the labyrinth")
         self.gather("gate_pass_1", "the Pass again")
         if self.labyrinth():
             fights.append(self.fight("Axe-Lord of the Stair", HD.wp()["axe_lord_spawn"]))
@@ -265,6 +288,13 @@ class Party:
         while time.time() < end - 600:
             self.gather("apex_watchtower", "the Old Watchtower")
             self.ram_lap()
+        self.snapshot()
+        frames = {}
+        for t in self.members():
+            v = sorted(self.__dict__.get("fps", {}).get(t.tag, []))
+            frames[t.tag] = dict(samples=len(v), lowest=v[0] if v else None, median=v[len(v) // 2] if v else None,
+                                 client_lowest=t.st.get("fpsMin"), client_under_20=t.st.get("lowFps"))
+        self.note("frames", minutes=round((time.time() - (end - hours * 3600)) / 60), frames=frames)
         return fights
 
 
@@ -289,8 +319,14 @@ def report(out: Path) -> list[str]:
             L.append(f"- Old Watchtower lap: {e['minutes']} min, deaths {e['deaths']}; " + (" / ".join(e["heard"]) or "no Stair Key line"))
         elif e["kind"] == "labyrinth":
             L.append(f"- Labyrinth {e['step']}: floors now {e['z']}, deaths {e['deaths']}.")
+        elif e["kind"] == "stocked":
+            L.append(f"- Stocked up {e['why']}: health and mana potions carried {e['potions']}.")
         elif e["kind"] == "stair_key":
             L.append(f"- Stair Key quest state (3 = whole): {e['storage']}.")
+        elif e["kind"] == "frames":
+            L.append(f"- Frame rate over {e['minutes']} min with four clients open (each client is held to 30 at most): "
+                     + "; ".join(f"{k} lowest {v['lowest']}, middle {v['median']} ({v['samples']} looks; the client's own "
+                                 f"lowest {v['client_lowest']}, {v['client_under_20']} samples under 20)" for k, v in e["frames"].items()))
         elif e["kind"] in ("not_formed", "no_hall", "trouble"):
             L.append(f"- {e['kind']}: {json.dumps({k: v for k, v in e.items() if k not in ('t', 'kind')})}")
     return L
