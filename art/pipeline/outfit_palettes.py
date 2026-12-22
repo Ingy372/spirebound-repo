@@ -100,6 +100,7 @@ _ADDON_KEYS_2 = {
         "vestment": ramp((22, 6, 22), (164, 70, 110), (84, 24, 56)),            # wine-black velvet, darker than the robe
         "gilt": ramp(*GOLD), "sigil": [[190, 250, 255]] * 8,
         "emberstone": ramp((230, 90, 10), (255, 255, 236), (255, 206, 80)),
+        "ink": ramp((10, 14, 40), (84, 114, 192), (38, 58, 124)),              # the tome's cover (addon 2, the sash)
     },
     "mystic": {
         "stole": ramp((18, 84, 74), (176, 244, 218), (60, 168, 140)),          # jade silk

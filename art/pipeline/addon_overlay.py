@@ -173,8 +173,9 @@ def hand_overlays(base: str, name: str) -> dict:
             dx, dy = conf["shifts"][d][i] if conf.get("shifts") else (0, 0)
             if not conf.get("covers_head", True):        # a crown or crest: it sits on the head and hides none of it
                 ov = np.zeros((64, 64, 4), np.uint8)
+                boxes = sway if isinstance(sway, list) else [sway] if sway else []     # one box, or several (a tome, ribbons)
                 for (x, y), c in pat[d].items():
-                    sx, sy = (sway["shift"][i] if sway and all((x >= sway.get("xmin", 0), x <= sway.get("xmax", 63), y >= sway.get("ymin", 0), y <= sway.get("ymax", 63))) else (0, 0))
+                    sx, sy = next((w["shift"][i] for w in boxes if all((x >= w.get("xmin", 0), x <= w.get("xmax", 63), y >= w.get("ymin", 0), y <= w.get("ymax", 63)))), (0, 0))
                     if 0 <= y + dy + sy < 64 and 0 <= x + dx + sx < 64:
                         ov[y + dy + sy, x + dx + sx] = c
                 if conf.get("reveals") or conf.get("closes"):
