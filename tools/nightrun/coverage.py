@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 COV = Path(__file__).with_name("coverage.json")
 LIB = ROOT / "server" / "data-spirebound" / "lib" / "spirebound"
 NPC = ROOT / "server" / "data-spirebound" / "npc"
@@ -51,7 +52,9 @@ def selftest() -> bool:
     if not missing(cov):
         print("nightrun coverage: the self-test did not notice a missing line")
         return False
-    return True
+    # SP2: what the testers can cast is part of what they cover (each class's own spell clock, and nothing a player is not told: tools/nightrun/spellkit.py)
+    import spellkit
+    return spellkit.selftest()
 
 
 def run_text(run: Path) -> str:

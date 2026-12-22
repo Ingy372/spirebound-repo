@@ -253,8 +253,12 @@
   "siege.lua": {
    "not_tested": "sieges: a group event, not built"
   },
+  "spell_ranks.lua": {
+   "test": "casts the casters' mana shield and each class's first signature spell through the real path, which counts every cast toward rank 2 and 3 (the rank-up itself and the shield's cheaper mana are proved by tools/loadtest.py review --only SP2, on real casts and real hits)",
+   "evidence": "mana shield: |\\] cast: (heavy strike|piercing shot|ember strike|frost strike)"
+  },
   "spells.lua": {
-   "test": "casts attack and healing spells chosen from its spellbook; casters (Jay, 2026-12-09) keep the Arcanist's Mana Ward up while hunting, heal health with their healing spells and live on mana potions",
+   "test": "casts attack and healing spells chosen from its spellbook, every attack, ground and healing spell of its class's own clock included (SP2: tools/nightrun/spellkit.py checks the testers can read each one, and know nothing a player cannot read); casters (Jay, 2026-12-09) keep the Arcanist's Mana Ward up while hunting, heal health with their healing spells and live on mana potions",
    "evidence": "\\] cast: |heal spell: |mana shield: "
   },
   "stair_camp.lua": {

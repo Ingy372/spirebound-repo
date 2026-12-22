@@ -42,6 +42,11 @@ local function learnLevel(s, voc)
     return tonumber(lv) or s.level or 1
 end
 
+-- (SP2) "At level 58 it becomes Rapid Volley.": from that level the book's own words say the spell is gone
+local function becameAt(s)
+    return tonumber((s.description or ''):match('At level (%d+) it becomes '))
+end
+
 -- what the spellbook's one-line description says the spell does
 function H.kindOf(s)
     local d = (s.description or ''):lower()
@@ -60,6 +65,9 @@ function H.kindOf(s)
     if d:find('^you take less damage') then return 'dr_self' end
     if d:find('^makes food') then return 'food' end
     if d:find('^damage takes your mana before your health') then return 'manashield' end
+    -- (SP2) ground that hurts what stands in it: an attack for a crowd. Ground that only slows names no element
+    -- and stays out of the fight kit.
+    if d:find('^leaves burning ground that hurts whatever stands in it with ') then return 'zone' end
     return 'other'
 end
 
@@ -79,7 +87,7 @@ function H.buildKit(player)
     local book = SpellInfo and SpellInfo.Default or {}
     for name, s in pairs(book) do
         if table.contains(s.vocations or {}, H.serverVoc(voc)) and learnLevel(s, voc) <= lvl
-                and (s.mana or 0) <= maxMana and not H.unlearned[s.words] then
+                and (s.mana or 0) <= maxMana and not H.unlearned[s.words] and lvl < (becameAt(s) or math.huge) then
             local kind = H.kindOf(s)
             local cd = math.max(1, (s.exhaustion or 2000) / 1000)
             local e = { words = s.words, mana = s.mana or 0, cd = cd, name = name }
@@ -87,8 +95,8 @@ function H.buildKit(player)
             k.owned[#k.owned + 1] = name
             if kind == 'attack_target' then
                 e.range = 4; table.insert(k.attack, e)
-            elseif kind == 'strike' or kind == 'attack_area' then
-                e.range = 1; e.area = kind == 'attack_area'; table.insert(k.attack, e)
+            elseif kind == 'strike' or kind == 'attack_area' or kind == 'zone' then
+                e.range = 1; e.area = kind ~= 'strike'; table.insert(k.attack, e)
             elseif kind == 'heal' or kind == 'heal_last' then
                 e.last = kind == 'heal_last'; table.insert(k.heal, e)
             elseif kind == 'heal_target' then -- no name heals yourself
@@ -151,7 +159,7 @@ end
 
 -- the server's answer to a cast it refused
 local NOT_LEARNED = { 'learn this spell', 'vocation cannot', 'do not have enough level', 'need to learn', 'not learned',
-    'mastery reaches', 'style ability' }
+    'mastery reaches', 'style ability', 'has become' }
 function H.onText(text)
     local lc = H.lastCast
     if lc and clock() - lc.t < 1.5 then
