@@ -9,6 +9,14 @@ SpireTest.add("chests: first time, then nothing for 20 hours, then the daily che
 	SpireTest.eq(SpireChests.reward(14, 19).potions[1], 236, "from level 14: strong health potions")
 end)
 
+SpireTest.add("chests: a chest opens only for climbers at or above its ground's levels", function()
+	SpireTest.eq(SpireChests.canOpen(1, 23), false, "level 1 at the Old Quarry (23-30): locked")
+	SpireTest.eq(SpireChests.canOpen(22, 23), false, "one level short: locked")
+	SpireTest.eq(SpireChests.canOpen(23, 23), true, "at the ground's lowest level: opens")
+	SpireTest.eq(SpireChests.canOpen(60, 23), true, "above it: opens")
+	SpireTest.eq(SpireChests.lockedText(23):find("level 23", 1, true) ~= nil, true, "the refusal names the level")
+end)
+
 SpireTest.add("chests: every rebuilt ground has a chest on the map", function()
 	local missing = {}
 	for _, g in ipairs(SpireWilds.grounds) do

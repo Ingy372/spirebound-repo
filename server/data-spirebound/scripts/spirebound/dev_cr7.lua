@@ -225,6 +225,13 @@ function cmd.onSay(player, words, param)
 			kv.scoped(SpireHouseRent.STORE):set(hid, { owner = h:getOwnerGuid(), paidUntil = now - 2 * 86400, warnings = tonumber(w), lastWarn = now - 2 * 86400 })
 		end
 		logger.info("[LOADTEST] rv cr7rentset {} house={} keeper={}", name, hid or 0, SpireHouseRent and SpireHouseRent.STORE and 1 or 0)
+	elseif what == "rentdue" then -- "<hid> <days>": the house's week ends in this many days, nobody told yet
+		local hid, d = rest:match("^(%d+)%s+([%d.]+)$")
+		local h = hid and House(tonumber(hid))
+		if h and SpireHouseRent and SpireHouseRent.STORE then
+			kv.scoped(SpireHouseRent.STORE):set(hid, { owner = h:getOwnerGuid(), paidUntil = os.time() + math.floor(tonumber(d) * 86400), warnings = 0 })
+		end
+		logger.info("[LOADTEST] rv cr7rentdue {} house={} ok={}", name, hid or 0, h and 1 or 0)
 	elseif what == "renttick" then
 		local d = SpireHouseRent and SpireHouseRent.tick and SpireHouseRent.tick(os.time()) or { paid = -1, warned = -1, lost = -1 }
 		logger.info("[LOADTEST] rv cr7renttick {} paid={} warned={} lost={}", name, d.paid, d.warned, d.lost)
@@ -240,8 +247,9 @@ function cmd.onSay(player, words, param)
 				Result.free(q)
 			end
 		end
-		logger.info("[LOADTEST] rv cr7rentshow {} house={} owner={} mine={} warnings={} daysleft={} bank={}", name, rest, oname,
-			owner == player:getGuid() and 1 or 0, rec and rec.warnings or -1,
+		logger.info("[LOADTEST] rv cr7rentshow {} house={} owner={} mine={} noticed={} myhouse={} warnings={} daysleft={} bank={}", name, rest, oname,
+			owner == player:getGuid() and 1 or 0, rec and rec.noticed and 1 or 0, player:getHouse() and player:getHouse():getId() or 0,
+			rec and rec.warnings or -1,
 			rec and string.format("%.1f", (rec.paidUntil - os.time()) / 86400) or "none", player:getBankBalance())
 	elseif what == "beside" then -- "<name>": stand on a free tile next to that player (same house, if they stand in one)
 		local other = Player(rest)
@@ -284,6 +292,14 @@ function cmd.onSay(player, words, param)
 			#names > 0 and table.concat(names, ",") or "?")
 	elseif what == "mana" then
 		player:addMana(player:getMaxMana())
+	elseif what == "holdbless" then -- "2,4,6": exactly these of the priest's five held
+		for b = 2, 6 do
+			player:removeBlessing(b, 1)
+		end
+		for b in rest:gmatch("%d+") do
+			player:addBlessing(tonumber(b), 1)
+		end
+		logger.info("[LOADTEST] rv cr7holdbless {} one={} bank={}", name, Blessings.getBlessingCost(player:getLevel(), false), player:getBankBalance())
 	elseif what == "buybless" then
 		for b = 2, 6 do
 			if not player:hasBlessing(b) then

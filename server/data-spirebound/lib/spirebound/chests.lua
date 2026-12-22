@@ -18,6 +18,17 @@ function SpireChests.daily(lo, hi)
 	return { gold = 20 * math.floor((lo + hi) / 2) }
 end
 
+-- Pure: whether a character of this level may open the chest of a ground whose levels start at lo. Exploit review
+-- 2026-12-22: there was no check, and the daily refill is per character, so low characters parked at deep chests were
+-- paid every 20 hours (a level 1 character opened the level 23-30 Old Quarry's chest).
+function SpireChests.canOpen(level, lo)
+	return (level or 0) >= (lo or 0)
+end
+
+function SpireChests.lockedText(lo)
+	return string.format("The chest's lock is beyond you yet: it opens for climbers of level %d and up.", lo)
+end
+
 -- Pure: rec = { first = time or nil, last = time or nil }. Returns "first", "daily", or nil and seconds to wait.
 function SpireChests.claim(rec, now)
 	if not rec or not rec.first then

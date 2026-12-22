@@ -48,6 +48,7 @@ CHEST_WAIT = 20 * 3600
 CHEST_MEMORY = NC.OUT / "chests.json"
 CHEST_OPENED = re.compile(r"You found .+'s chest|The chest has filled again")
 CHEST_EMPTY = re.compile(r"The chest is empty\. It fills again in about (\d+) hours")
+CHEST_LOCKED = re.compile(r"The chest's lock is beyond you yet")  # below the ground's levels (exploit review 2026-12-22)
 STALL_SECONDS = 1800      # design 14.3: 30 minutes of play without level or quest progress
 # HL12: Floor 2's small game and evening (scripts/spirebound/floor2_herds.lua, floor2_evening.lua). Testers reach Floor 2
 # with HL13; a tester standing on Floor 2 then, once every two hours of play, hunts a herd on the open land for a moment
@@ -853,6 +854,8 @@ class Tester:
         who = self.client.character
         if chest_memory().get(who, {}).get(g["id"], 0) > time.time():
             return False
+        if (st.get("level") or 0) < g["lo"]:  # the chest opens only at the ground's levels: a player doesn't try below them
+            return False
         spot = chest_spot(g["id"], here(st))
         if not spot:
             return False
@@ -865,6 +868,9 @@ class Tester:
             chest_remember(who, g["id"], time.time() + CHEST_WAIT)
             self.chests_opened += 1
             self.note(f"CHEST opened {g['title']}'s chest: {said}")
+        elif CHEST_LOCKED.search(said):  # should not happen (checked above): a trouble, and left for 8 hours
+            chest_remember(who, g["id"], time.time() + 8 * 3600)
+            self.wd.trouble(self, "chest", f"{g['title']}'s chest refused a level {st.get('level')} tester: {said}")
         elif CHEST_EMPTY.search(said):
             hours = int(CHEST_EMPTY.search(said).group(1))
             chest_remember(who, g["id"], time.time() + hours * 3600)

@@ -83,6 +83,8 @@ SpireHouseRent.WEEK = 7 * 24 * 3600
 SpireHouseRent.DAY = 24 * 3600
 SpireHouseRent.WARNINGS = 7 -- warnings before the house is lost (Tibia's seven days)
 SpireHouseRent.TICK_MS = 3600 * 1000
+SpireHouseRent.NOTICE = 3 * 24 * 3600 -- the owner is told this long before the week's rent is due
+SpireHouseRent.WHERE = "Rent is taken from your bank account: put gold in it with any banker."
 
 -- Pure: one rent check of one house. rec = the stored record or nil; owner = the owner's guid; bank = the owner's bank.
 -- Returns the new record, what happened ("new", "none", "paid", "warn", "lost") and the gold to take.
@@ -130,6 +132,23 @@ local function bankOf(guid)
 	return b, nil
 end
 
+-- Pure: whether to tell the owner the rent is coming (once a week, in the last NOTICE seconds before it is due).
+function SpireHouseRent.noticeDue(rec, now)
+	return rec ~= nil and rec.paidUntil > now and rec.paidUntil - now <= SpireHouseRent.NOTICE and rec.noticed ~= rec.paidUntil
+end
+
+-- Tells an online owner the rent is coming, once a week; marks rec (the caller saves it). True when told.
+function SpireHouseRent.notice(player, h, rec, now)
+	if not SpireHouseRent.noticeDue(rec, now) then
+		return false
+	end
+	rec.noticed = rec.paidUntil
+	local days = math.max(1, math.floor((rec.paidUntil - now) / SpireHouseRent.DAY + 0.5))
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("The week's rent for %s (%d gold) is due in about %d day%s. %s",
+		h:getName(), h:getRent(), days, days == 1 and "" or "s", SpireHouseRent.WHERE))
+	return true
+end
+
 -- One pass over every house. Returns { paid = n, warned = n, lost = n }.
 function SpireHouseRent.tick(now)
 	now = now or os.time()
@@ -151,16 +170,19 @@ function SpireHouseRent.tick(now)
 					db.query("UPDATE `players` SET `balance` = `balance` - " .. take .. " WHERE `id` = " .. owner .. " AND `balance` >= " .. take)
 				end
 				done.paid = done.paid + 1
-				tell(owner, string.format("The week's rent for %s (%d gold) was paid from your bank.", h:getName(), take))
+				tell(owner, string.format("The week's rent for %s (%d gold) was paid from your bank account. The next is due in 7 days.", h:getName(), take))
 			elseif what == "warn" then
 				done.warned = done.warned + 1
-				tell(owner, string.format("The rent for %s (%d gold) is due and your bank can't pay it: warning %d of %d. Put the gold in the bank, or the house is lost and what is inside goes to your depot.",
+				tell(owner, string.format("The rent for %s (%d gold) is due and your bank account can't pay it: warning %d of %d. Rent is taken from your bank account: put the gold in it with any banker, or the house is lost and what is inside goes to your depot.",
 					h:getName(), rent, rec.warnings, SpireHouseRent.WARNINGS))
 			elseif what == "lost" then
 				done.lost = done.lost + 1
 				logger.info("[Spirebound] house rent: {} lost (owner {}), the rent unpaid after {} warnings", h:getName(), owner, SpireHouseRent.WARNINGS)
 				h:setHouseOwner(0) -- the engine sends what was inside to the owner's depot
 				tell(owner, string.format("You lost %s: its rent went unpaid for a week after the last warning. What was inside is in your depot.", h:getName()))
+			end
+			if rec and online and what ~= "lost" then
+				SpireHouseRent.notice(online, h, rec, now)
 			end
 			if rec then
 				store:set(key, rec)
@@ -192,6 +214,18 @@ rentStart:register()
 
 local rentLogin = CreatureEvent("SpireHouseRentLogin")
 function rentLogin.onLogin(player)
+	local h = player:getHouse()
+	if h and h:getRent() > 0 then -- the coming rent, a few days ahead (after the other login lines)
+		local pid, hid = player:getId(), h:getId()
+		addEvent(function()
+			local p, house = Player(pid), House(hid)
+			local store = kv.scoped(SpireHouseRent.STORE)
+			local rec = house and store:get(tostring(hid))
+			if p and rec and rec.owner == p:getGuid() and SpireHouseRent.notice(p, house, rec, os.time()) then
+				store:set(tostring(hid), rec)
+			end
+		end, 4000)
+	end
 	local s = kv.scoped(SpireHouseRent.STORE):scoped("told")
 	local list = s:get(tostring(player:getGuid()))
 	if list then

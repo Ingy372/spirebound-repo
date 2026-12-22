@@ -46,11 +46,19 @@ function ch.onSay(player, words, param)
 	if not isBot(player) then
 		return false
 	end
-	local cmd, gid, file = param:match("^%s*(%a+)%s+(%S+)%s*(%S*)")
+	local cmd, gid, file, keep = param:match("^%s*(%a+)%s+(%S+)%s*(%S*)%s*(%S*)")
 	local wp = WorldPoints["chest_" .. (gid or "")]
 	if cmd == "go" and wp then
 		if gid:sub(1, 3) == "f2_" and not Floors.get(1).bossDeadAt then
 			Floors.recordClear(1, { "Loadbot" }, nil, 0) -- Floor 2 open on this test copy
+		end
+		-- a chest opens only at its ground's levels (exploit review 2026-12-22): a test character below them is raised to the
+		-- ground's lowest level first, unless "keep" is given (the check that a low character is refused)
+		for _, g in ipairs(SpireWilds.grounds) do
+			if g.id == gid and keep ~= "keep" and player:getLevel() < g.lo then
+				local function need(l) return math.floor((50 * l * l * l - 150 * l * l + 400 * l) / 3) end
+				player:addExperience(need(g.lo) - player:getExperience(), false)
+			end
 		end
 		player:kv():scoped("spirebound-chests"):remove(gid)
 		kv.scoped("account"):scoped(tostring(player:getAccountId())):scoped("spirebound-chests-first"):remove(gid)
@@ -70,8 +78,8 @@ function ch.onSay(player, words, param)
 			player:teleportTo(stand, true)
 		end
 		write(file, chest and string.format("%d %d %d %d %d", pos.x, pos.y, pos.z, chest:getId(), t:getThingIndex(chest)) or "")
-		logger.info("[LOADTEST] rv chgo {} ground={} chest={} aid={} stack={} stand={}", player:getName(), gid,
-			chest and 1 or 0, chest and chest:getActionId() or 0, chest and t:getThingIndex(chest) or -1, stand and 1 or 0)
+		logger.info("[LOADTEST] rv chgo {} ground={} chest={} aid={} stack={} stand={} level={}", player:getName(), gid,
+			chest and 1 or 0, chest and chest:getActionId() or 0, chest and t:getThingIndex(chest) or -1, stand and 1 or 0, player:getLevel())
 	elseif cmd == "raw" and wp then -- the same use, as OTClient sends it for a container item: with a container slot (1)
 		local t = Tile(Position(wp.x, wp.y, wp.z))
 		local chest = t and t:getItemById(SpireChests.ITEM)

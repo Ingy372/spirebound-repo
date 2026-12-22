@@ -67,24 +67,16 @@ local function priestSay(npc, player, msg)
 		else
 			npcHandler:say("You are not hurt badly enough to need my help.", npc, player)
 		end
-	elseif (MsgContains(msg, "bless") or MsgContains(msg, "blessing") or MsgContains(msg, "blessings")) then -- the greeting offers {blessings}: the word a player clicks (night proof, 2026-12-22)
-		npcHandler:say("For " .. Blessings.getBlessingCost(player:getLevel(), false) * 5 .. " gold I will pray all five protections over you. They soften the experience you lose when you die. Do you want them?", npc, player)
+	elseif MsgContains(msg, "bless") then
+		npcHandler:say(SpireDifficulty.priestOfferText(player), npc, player)
 		npcHandler:setTopic(pid, 1)
 	elseif MsgContains(msg, "yes") and npcHandler:getTopic(pid) == 1 then
-		local cost = Blessings.getBlessingCost(player:getLevel(), false) * 5
-		local missing = false
-		for i = 2, 6 do
-			if not player:hasBlessing(i) then
-				missing = true
-			end
-		end
-		if not missing then
+		local missing, cost = SpireDifficulty.priestPrice(player) -- only the prayers not yet carried are paid for (exploit review 2026-12-22)
+		if #missing == 0 then
 			npcHandler:say("You already carry every prayer I know.", npc, player)
 		elseif player:removeMoneyBank(cost) then
-			for i = 2, 6 do
-				if not player:hasBlessing(i) then
-					player:addBlessing(i, 1)
-				end
+			for _, i in ipairs(missing) do
+				player:addBlessing(i, 1)
 			end
 			player:getPosition():sendMagicEffect(CONST_ME_HOLYAREA)
 			npcHandler:say("It is done. Walk carefully all the same.", npc, player)

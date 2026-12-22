@@ -112,6 +112,26 @@ def _check_rent_paid(lines):
         "yes" if a["mine"] else "no", a["bank"], a["daysleft"], a["bank"] - b["bank"])
 
 
+def _check_chest_low(lines):
+    go, st = L._rv(lines, "chgo"), L._rv(lines, "chstate")
+    if not go or not st:
+        return False, "no answer from the test commands (go %d, state %d)" % (len(go), len(st))
+    ok = go[0]["chest"] == 1 and go[0]["level"] == 1 and st[0]["first"] == 0 and st[0]["heard"] >= 1
+    return ok, "a level %s character used the chest: first reward %s, the locked message naming level 23 heard %s time(s)" % (
+        go[0]["level"], st[0]["first"], st[0]["heard"])
+
+
+def _check_priest(lines):
+    h, b, r = L._rv(lines, "cr7holdbless"), L._rv(lines, "cr7bless"), L._rv(lines, "cr7rentshow")
+    if not (h and b and r):
+        return False, "no answer from the test commands (%d %d %d)" % (len(h), len(b), len(r))
+    paid = h[0]["bank"] - r[-1]["bank"]
+    held = str(b[-1]["held"])
+    ok = paid == 2 * h[0]["one"] and all(str(x) in held for x in range(2, 7))
+    return ok, "one prayer costs %s; paid %s (two would be %s, five %s); held after: %s" % (
+        h[0]["one"], paid, 2 * h[0]["one"], 5 * h[0]["one"], held)
+
+
 def _check_houses(lines):
     h = L._rv(lines, "cr7houses")
     if not h:
@@ -153,6 +173,10 @@ CASES = [
          logins=[[(3, "say", "/rv mode hardcore"), (1, "say", "/hs gold 50000"), (1, "say", "/hs goto Priest Odran"), (1, "say", "hi"),
                   (2, "npc", "blessings"), (2, "npc", "yes"), (2, "say", "/cr7 bless"), (1, "say", "/rv mode normal")],
                  [(3, "say", "/cr7 bless"), (1, "say", "/cr7 levelup"), (2, "say", "/cr7 bless")]], check=_check_bless),
+    dict(name="CR7 priest: holding three of the five prayers, a level 40 climber pays for the other two", voc=4, level=40, stay=3,
+         logins=[[(3, "say", "/hs gold 100000"), (1, "say", "/cr7 holdbless 2,4,6"), (1, "say", "/hs goto Priest Odran"), (1, "say", "hi"),
+                  (2, "npc", "blessings"), (2, "npc", "yes"), (2, "say", "/cr7 bless"), (1, "say", "/cr7 rentshow 0")]],
+         check=_check_priest),
     dict(name="CR7 rent a: a room whose week is up is paid from the bank, once", voc=4, level=30, stay=3,
          logins=[[(3, "say", "/hs owngold 2202"), (1, "say", "/hs gold 500"), (1, "say", "/cr7 renttick"), (1, "say", "/cr7 rentset 2202 0"),
                   (1, "say", "/cr7 renttick"), (1, "say", "/cr7 rentshow 2202"), (1, "say", "/cr7 renttick"), (1, "say", "/cr7 rentshow 2202")]],
@@ -162,6 +186,12 @@ CASES = [
                   (1, "say", "/cr7 renttick"), (1, "say", "/cr7 rentshow 2213")]],
          check=lambda lines: ((lambda r: (bool(r) and r[-1]["owner"] == "nobody", "room 2213's owner after the eighth day: %s" % (
              r[-1]["owner"] if r else "?")))(L._rv(lines, "cr7rentshow")))),
+    dict(name="CR7 rent e: an owner is told a few days before the rent is due, and where it is taken from", voc=4, level=30, stay=3,
+         logins=[[(3, "say", "/hs owngold 2212"), (1, "say", "/cr7 renttick"), (1, "say", "/cr7 rentdue 2212 2"), (1, "say", "/hs inside 2212")],
+                 [(0.5, "listen", "{sparfile}.rn is due in about 2 days. Rent is taken from your bank account"), (7, "say", "/ch state old_quarry {sparfile}.rn"),
+                  (1, "say", "/cr7 rentshow 2212")]],
+         check=lambda lines: ((lambda st: (bool(st) and st[-1]["heard"] >= 1, "the notice heard at login: %s time(s)" % (
+             st[-1]["heard"] if st else "?")))(L._rv(lines, "chstate")))),
     dict(name="CR7 rent c: a room left three warnings behind, before a restart", voc=4, level=30, stay=3, charname="Rent Keeper",
          logins=[[(3, "say", "/hs owngold 2203"), (1, "say", "/hs gold 0"), (1, "say", "/cr7 renttick"), (1, "say", "/cr7 rentset 2203 3"),
                   (1, "say", "/hs save")]], check=lambda lines: (True, "(set up for rent d)")),
@@ -177,7 +207,10 @@ CASES = [
          logins=[[(3, "say", "/hs gold 100000"), (1, "say", "/hs facedoor 2211"), (1, "say", "!buyhouse"), (2, "say", "/hs house 2211")]],
          check=lambda lines: ((lambda h: (bool(h) and h[-1]["owner"] == 1, "room 2211 owned after !buyhouse: %s" % (
              "yes" if h and h[-1]["owner"] == 1 else "no")))(L._hs(lines, "house")))),
-    dict(name="CR7 chest: a level 1 character opens the Old Quarry's chest (level 23-30)", voc=4, level=1, stay=3,
+    dict(name="CR7 chest a: a level 1 character is refused at the Old Quarry's chest (level 23-30)", voc=4, level=1, stay=3,
+         logins=[[(3, "say", "/ch go old_quarry {sparfile}.u keep"), (1, "listen", "{sparfile}.no lock is beyond you yet: it opens for climbers of level 23"),
+                  (1, "usefile", "{sparfile}.u"), (2, "say", "/ch state old_quarry {sparfile}.no")]], check=_check_chest_low),
+    dict(name="CR7 chest b: a level 23 character is paid at the same chest", voc=4, level=23, stay=3,
          logins=L._ch_logins("old_quarry"), check=L._check_ch),
 ]
 

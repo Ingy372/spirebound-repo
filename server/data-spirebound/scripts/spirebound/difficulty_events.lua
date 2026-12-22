@@ -278,6 +278,30 @@ function SpireDifficulty.youngBlessings(player)
 	return given
 end
 
+-- The priest's five prayers (blessings 2 to 6): the ones the player still lacks and what they cost together. He charged
+-- all five even when some were already carried (exploit review 2026-12-22); now only the missing ones are paid for.
+function SpireDifficulty.priestPrice(player)
+	local missing = {}
+	for i = 2, 6 do
+		if not player:hasBlessing(i) then
+			missing[#missing + 1] = i
+		end
+	end
+	return missing, Blessings.getBlessingCost(player:getLevel(), false) * #missing
+end
+
+function SpireDifficulty.priestOfferText(player)
+	local missing, cost = SpireDifficulty.priestPrice(player)
+	if #missing == 0 then
+		return "You already carry every prayer I know."
+	elseif #missing == 5 then
+		return "For " .. cost .. " gold I will pray all five protections over you. They soften the experience you lose when you die. Do you want them?"
+	elseif #missing == 1 then
+		return "For " .. cost .. " gold I will pray the last protection you lack over you. It softens the experience you lose when you die. Do you want it?"
+	end
+	return "For " .. cost .. " gold I will pray the " .. #missing .. " protections you still lack over you. They soften the experience you lose when you die. Do you want them?"
+end
+
 -- Reaching level 30: the free blessings end. Ones the character never paid for are taken back, so a Normal climber's
 -- first death from 30 on costs what Tibia's usual death costs (bought blessings are kept: we only take back gifts).
 -- Takes back the blessings the game gave for free (never bought). Returns how many.

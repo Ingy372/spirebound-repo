@@ -44,6 +44,10 @@ function open.onUse(player, item)
 	if not g then
 		return false
 	end
+	if not SpireChests.canOpen(player:getLevel(), g.lo) then -- below the ground's levels: nothing (exploit review 2026-12-22)
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, SpireChests.lockedText(g.lo))
+		return true
+	end
 	local store = player:kv():scoped("spirebound-chests")
 	local rec = store:get(g.id) or {}
 	local now = os.time()
