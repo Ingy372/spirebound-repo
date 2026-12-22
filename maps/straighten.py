@@ -115,4 +115,74 @@ def build(m, passes=5):
                     if done:
                         fixed += 1
                         break
+    return fixed + _last_resort(m, nat, walk, natural)
+
+
+def _last_resort(m, nat, walk, natural):
+    """MW9 (2026-12-21): the edges the rules above leave (a forest strip between a ground and the road, a rock wall
+    beside a one-tile strip, the Reedmarsh's bank, two cave walls lined with spawns) are broken every five to seven
+    tiles with looser rules, each spot checked by eye in the renders:
+      - a notch where the solid stays two tiles thick behind it and on both sides (the road's and spawns' keep-clear is
+        not needed: nothing is put down, only taken away);
+      - else, where the edge is a natural ground (the marsh bank), it pushes out a tile where the path stays two wide;
+      - else a bush or stalagmite on the open side, where the two tiles beyond it stay walkable (no pinch), off roads,
+        doors, spawns and points themselves.
+    """
+    import finished_check as FC
+    fixed = 0
+    touched = set()                                    # what this pass put down never counts as the wall behind a notch
+    for f in FC.straight_outlines(m):
+        z = f["z"]
+        x1, y1, x2, y2 = f["box"]
+        rng = random.Random(4242 + x1 * 7919 + y1 * 104729 + z * 31)
+        dx, dy = {"south": (0, 1), "north": (0, -1), "east": (1, 0), "west": (-1, 0)}[f["side"]]
+        along = [(x, y1) for x in range(x1, x2 + 1)] if y1 == y2 else [(x1, y) for y in range(y1, y2 + 1)]
+        keep = {p for p in DG.keep_clear(m, z, spawn_r=0)}
+        k = rng.randint(2, 4)
+        while k < len(along) - 1:
+            for off in (0, 1, -1, 2, -2):
+                i = k + off
+                if not 0 <= i < len(along):
+                    continue
+                bx, by = along[i]
+                b, o = (bx, by, z), (bx + dx, by + dy, z)
+                if (bx, by) in keep or (o[0], o[1]) in keep or b in m.house or o in m.house:
+                    continue
+                behind = [(bx - dx * j, by - dy * j, z) for j in (1, 2)]
+                sides = [(bx + dy, by + dx, z), (bx - dy, by - dx, z)]
+                if not walk(b) and all(nat(q) and not walk(q) and q not in touched and not 4597 <= m.ground.get(q, 0) <= 4625
+                                       for q in behind) and all(nat(q) for q in sides) and walk(o) and o in m.ground:
+                    m.items.pop(b, None)
+                    if m.ground.get(b) in FC.NATURAL_GROUNDS or m.ground.get(b) in (4680, 4740, 4741):
+                        m.ground[b] = m.ground[o]
+                    if walk(b):
+                        if z == 7 and m.ground[b] in S.GRASS_IDS:
+                            m.put(bx, by, z, rng.choice(S.FLOWERS))
+                        fixed += 1
+                        break
+                    continue
+                if m.ground.get(b) in FC.NATURAL_GROUNDS and walk(o) and not m.items.get(o) \
+                        and all(walk((o[0] + dx * j, o[1] + dy * j, z)) for j in (1, 2)) \
+                        and all(m.ground.get((o[0] + dy * w, o[1] + dx * w, z)) == m.ground.get(o) for w in (-1, 1)):
+                    touched.add(o)
+                    m.ground[o] = m.ground[b]          # a ground edge that is part of a wall (the marsh bank): it pushes out a
+                    fixed += 1                         # tile, where the path beyond stays two tiles wide
+                    break
+                beyond = [(o[0] + dx * j, o[1] + dy * j, z) for j in (1, 2)]
+                if walk(o) and not m.items.get(o) and o not in m.road_tiles and all(walk(q) for q in beyond):
+                    touched.add(o)
+                    m.put(o[0], o[1], z, rng.choice(DG.STALAGMITES) if z > 7 else rng.choice(S.BUSHES))
+                    fixed += 1
+                    break
+            k += rng.randint(5, 7)
+    # by hand: the Reedmarsh's north bank is one tile of swamp between a two-tile path and the water, so nothing can be
+    # put on either side; at three spots the bank steps back into the water a tile and the path widens there
+    for bx, w in ((1072, 2), (1079, 2), (1083, 2)):
+        for x in range(bx, bx + w):
+            b, inner, out = (x, 1368, 7), (x, 1369, 7), (x, 1367, 7)
+            if m.ground.get(b) in (4680, 4740, 4741) and 4597 <= m.ground.get(inner, 0) <= 4625 and m.ground.get(out) == 103 \
+                    and not m.items.get(b) and not m.items.get(inner):
+                m.ground[inner] = m.ground[b]
+                m.ground[b] = 103
+                fixed += 1
     return fixed
