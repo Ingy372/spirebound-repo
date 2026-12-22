@@ -1052,6 +1052,30 @@ function handlers.assist(player)
                 if dist(me, lp) > 2 and g_game.getFollowingCreature() ~= leader then g_game.follow(leader) end
             end
         end
+        -- (party run 5, 2026-12-22) a ranged member keeps its distance as a real Ranger or caster does: with its target
+        -- next to it, it steps back to a free tile 3 or more from the target and within the leash of the leader (the
+        -- Ranger, Arcanist and Mystic followed the tank to the Axe-Lord's side and took every blow from 1 tile)
+        local tgt = g_game.getAttackingCreature()
+        if step.ranged and tgt and tgt:getHealthPercent() > 0 and now() - (stepData.backAt or 0) > 1.2
+                and not player:isWalking() and dist(me, tgt:getPosition()) <= 1 then
+            local cp, best, score = tgt:getPosition(), nil, nil
+            for dx = -3, 3 do
+                for dy = -3, 3 do
+                    local to = { x = me.x + dx, y = me.y + dy, z = me.z }
+                    local tile = (dx ~= 0 or dy ~= 0) and g_map.getTile(to)
+                    if tile and tile:isWalkable() and not tile:getTopCreature() and dist(to, lp) <= leash
+                            and dist(to, cp) >= 3 then
+                        local sc = math.min(dist(to, cp), 4) * 10 - math.max(math.abs(dx), math.abs(dy))
+                        if not score or sc > score then best, score = to, sc end
+                    end
+                end
+            end
+            if best and player:autoWalk(best) then
+                stepData.backAt = now()
+                st.backs, total.backs = (st.backs or 0) + 1, (total.backs or 0) + 1
+                log('assist: ranged, stepping back from ' .. tgt:getName() .. ' ' .. fmtPos(me) .. ' -> ' .. fmtPos(best))
+            end
+        end
     else
         if not stepData.lost then
             log('assist: ' .. tostring(step.leader) .. ' is not in sight on this floor')
