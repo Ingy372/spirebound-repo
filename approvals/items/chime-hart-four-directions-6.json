@@ -1,0 +1,14 @@
+{
+  "id": "chime-hart-four-directions-6",
+  "title": "Chime Hart: west and north chest and collar made from east's own pixels",
+  "kind": "art",
+  "date": "2026-12-22",
+  "status": "open",
+  "ask": "West and north now carry the approved east frame's own chest, bib, collar and bell (mirrored), not a redraw. South and east are untouched. Do all four read as the same deer?",
+  "recommend": "Yes. One known difference: west's breast is a little more upright than east's, because west's head is carried lower.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/rebase/hart_dirs_v14_four.png"
+  ]
+}
