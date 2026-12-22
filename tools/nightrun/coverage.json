@@ -684,7 +684,8 @@
   },
   "hearthgate_priest": {
    "name": "Priest Odran",
-   "not_tested": "the priest: blessings, not yet built"
+   "test": "Priest Odran: from level 30 a tester buys the five blessings on a town trip, again after every death (head.bless_up; proof: night.py prove bless)",
+   "evidence": "npc Priest Odran: It is done|blessings: (bought|already carried)"
   },
   "hearthgate_promoter": {
    "name": "Ascendant Veyra",
