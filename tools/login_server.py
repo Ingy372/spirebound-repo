@@ -12,7 +12,8 @@ and answers with the characters of that account. The session key it hands out is
 
 It also serves a small sign-up page at /signup so friends can make their own account, the rules at /rules, a page to
 make another character at /newchar, account security at /security (two-step login, new password), the wiki's
-"Ask the Arbiter" box at /api/ask (tools/ask_arbiter.py), and the website itself at / (tools/gen_site.py's pages, rebuilt every 5 minutes
+"Ask the Arbiter" box at /api/ask (tools/ask_arbiter.py), Vesper's talk (tools/broker_talk.py, a thread that answers the
+game's spirebound_broker_talk table), and the website itself at / (tools/gen_site.py's pages, rebuilt every 5 minutes
 from the game's records by tools/site_snapshot.py into .local/site). Every new account and character name goes
 through tools/name_rules.py, and players must agree to the rules.
 
@@ -31,6 +32,7 @@ import account_security as sec  # noqa: E402  password storage, password rules, 
 import name_rules  # noqa: E402  the name checker (rude words, names from other games, staff titles, our NPCs)
 import player_rules  # noqa: E402  the rulebook new players agree to
 import ask_arbiter  # noqa: E402  "Ask the Arbiter", the wiki's AI helper (POST /api/ask)
+import broker_talk  # noqa: E402  Vesper's talk through the same AI helper (roadmap AI3)
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 8080
 DB = dict(host=os.environ.get("MYSQL_HOST", "127.0.0.1"), user=os.environ.get("MYSQL_USER", "spire"),
@@ -885,6 +887,7 @@ def selftest_ask():
     import tempfile
     import urllib.request
     assert ask_arbiter.selftest() == 0
+    assert broker_talk.selftest() == 0
     keep = ask_arbiter._default
     ask_arbiter._default = ask_arbiter.Helper(state_path=Path(tempfile.mkdtemp()) / "s.json", key=lambda: "", secrets=set())
     srv = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
@@ -912,4 +915,5 @@ if __name__ == "__main__":
         sys.exit(0)
     print(f"Spirebound login service on {BIND}:{PORT} (website at /, sign-up at /signup)", flush=True)
     threading.Thread(target=site_loop, daemon=True).start()
+    broker_talk.Bridge(sql).start()   # AI3: answers what players say to Vesper (the game's spirebound_broker_talk table)
     ThreadingHTTPServer((BIND, PORT), Handler).serve_forever()

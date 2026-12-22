@@ -52,7 +52,7 @@ COVERAGE = {
     "i18n.lua": "commands.html", "journal.lua": "commands.html", "manor.lua": "mech-housing.html",
     "moderation.lua": "commands.html", "offhand.lua": "mech-style.html", "paid_houses.lua": "mech-housing.html",
     "perks.lua": "mech-style.html", "progress.lua": "mech-parties.html", "pvp.lua": "mech-pvp.html",
-    "quests.lua": "quests.html", "roamers.lua": "mech-finds.html", "rumours.lua": "mech-finds.html",
+    "quests.lua": "quests.html", "roamers.lua": "mech-finds.html", "rumours.lua": "mech-finds.html", "broker.lua": "mech-finds.html",
     "season.lua": "mech-chronicle.html", "stair_camp.lua": "mech-stair-camp.html", "company.lua": "mech-parties.html", "teasers.lua": "mech-stair-camp.html", "season_path.lua": "mech-daily.html", "secrets.lua": "mech-finds.html",
     "siege.lua": "mech-world-events.html", "spells.lua": "spells.html", "spell_ranks.lua": "spells.html", "style.lua": "mech-style.html",
     "tasks.lua": "mech-tasks.html", "tasks_floors.lua": "mech-tasks.html",
@@ -826,6 +826,11 @@ class Pages:
                 "<h2>Secrets and the Info Broker</h2><p>Secrets are hidden places and things. Touching one records it as <b>your</b> "
                 "discovery. You may sell it to the Info Broker: you are paid and it becomes public. Keeping it private never locks "
                 "anyone else out. Secrets are never on this wiki.</p>"
+                "<p>The Info Broker also <b>sells riddles</b> (say <i>riddles</i>, then <i>buy</i> and the name): the riddle of a "
+                "secret on the floor you stand on that you have not found and nobody has sold yet, for half of what selling "
+                "it pays, from your bank, one a day per character. A bought riddle goes into your Journal; buying is not "
+                "finding, so you still have to go and touch it, and whoever finds it first may sell it to her. She never "
+                "tells anyone where a secret is, which way to go or what it pays, however you ask.</p>"
                 f"<h2>Rumours</h2><p>Innkeepers ({', '.join(self.npc(t) for t in talkers)}) and townsfolk answer <i>rumour</i>, once per "
                 f"character every {mins(rum)}. A rumour names the ground where something you have not found yet waits (a chest, a "
                 "builders' stone, an elite or a rare roamer), never the spot. Rumours never point at secrets.</p>"

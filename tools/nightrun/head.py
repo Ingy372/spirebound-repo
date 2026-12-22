@@ -669,6 +669,41 @@ class Tester:
                 self.wd.trouble(self, "item_refused", "a right-click on 100 gold coins did not change them to platinum: "
                                 + " | ".join(m for m in self.messages(st) if "use" in m.lower())[:200])
 
+    def visit_vesper(self):
+        """AI3: Vesper, on the same upper floor of The Hearth as Trader Osric, sells riddles: the riddle of a secret on
+        this floor the player has not found and nobody has sold, for half what selling it pays, from the bank, one a
+        day. A player who goes upstairs to sell asks her once a day what she has and buys the cheapest one the bank can
+        pay for; every answer must be one of her own lines (lib/spirebound/broker.lua)."""
+        day = time.strftime("%Y-%m-%d")
+        pos = npc_named("Vesper")
+        if not self.st or not pos or getattr(self, "riddle_day", None) == day or self.st.get("z") != pos[2]:
+            return
+        self.riddle_day = day
+        self.to_npc(pos, "to Vesper", "Vesper")
+        st = self.play([{"do": "say", "text": "hi"}, {"do": "wait", "seconds": 2},
+                        {"do": "npc", "text": "riddles"}, {"do": "wait", "seconds": 2}], "Vesper's riddles")
+        said = " ".join(m for m in self.messages(st) if m.startswith("Vesper"))
+        if "nothing for you on this floor" in said:
+            self.note("riddle: nothing for sale on this floor")
+            return
+        m = re.search(r"the gold from your bank: (.+?)\. Say \{?buy", said)
+        offers = sorted((int(p), n.strip()) for n, p in re.findall(r"([^,]+?) \((\d+) gold\)", m.group(1))) if m else []
+        if not offers:
+            self.wd.trouble(self, "refused", "Vesper offered no riddles and did not say why: " + said[:200])
+            return
+        price, name = offers[0]
+        st = self.play([{"do": "npc", "text": "buy " + name.lower()}, {"do": "wait", "seconds": 2},
+                        {"do": "npc", "text": "bye"}, {"do": "wait", "seconds": 1}], "buy a riddle")
+        said = " ".join(m for m in self.messages(st) if m.startswith("Vesper"))
+        if "Your Journal keeps it" in said:
+            self.note(f"riddle: bought {name} for {price:,} gold")
+        elif "One riddle a day" in said:
+            self.note("riddle: one a day (already bought today)")
+        elif "your bank holds less" in said:
+            self.note(f"riddle: not enough gold in the bank for {name} ({price:,} gold)")
+        else:
+            self.wd.trouble(self, "refused", f"Vesper sold no riddle ({name}, {price} gold): " + said[:200])
+
     def sell_upstairs(self):
         """Trader Osric buys the creature loot (rat tails, slime, herbs...) no shop downstairs takes. He stands on The
         Hearth's upper floor (the sign there: "Trader Osric buys your loot"); up the west stairs, sell, back down.
@@ -689,6 +724,7 @@ class Tester:
             s_["near"], s_["npc"] = [1222, 1284, 6], "Trader Osric"
         self.play(steps, "to Trader Osric")
         self.play([{"do": "trade", "sell": ["*"]}, {"do": "wait", "seconds": 1}], "sell at Trader Osric")
+        self.visit_vesper()
         self.play(PP.segment_steps("down", stairs, here(self.st)), "down from The Hearth's bank floor")
 
     def tier_ready(self):

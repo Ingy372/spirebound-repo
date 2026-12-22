@@ -35,3 +35,10 @@ cache_entries = 2000
 
 # Seconds to wait for the model before saying the Arbiter cannot be reached.
 timeout_seconds = 25
+
+# Vesper's talk (roadmap AI3, tools/broker_talk.py): the same model, key and daily spending cap as above.
+# Lines one character may say to her per day before she gives only fixed lines (Q161/Q162, Jay 2026-12-22).
+vesper_lines_per_player_per_day = 15
+# The longest line she says (letters), and the seconds to wait for the model (the game gives up after 10).
+vesper_max_answer_chars = 280
+vesper_timeout_seconds = 8

@@ -1,4 +1,4 @@
--- Vesper, the Info Broker (DESIGN.md 8.1). Buys secrets and makes them public.
+-- Vesper, the Info Broker (DESIGN.md 8.1). Buys secrets and makes them public; sells riddles and talks (AI3).
 local npcName = "Vesper"
 local npcType = Game.createNpcType(npcName)
 local npcConfig = {}
@@ -75,13 +75,31 @@ local function creatureSayCallback(npc, player, type, msg)
 		npcHandler:say("I don't know a secret by that name.", npc, player)
 		return true
 	end
-	SpireQuests.talk(npc, npcHandler, player, msg, npcName) -- P9: The Builders' Stones
+	-- AI3: riddles for sale (lib/spirebound/broker.lua); the gold and the rules are decided here, never by the AI
+	if lower == "riddles" or lower == "riddle" or lower == "buy" then
+		SpireBroker.offeredAt[player:getGuid()] = os.time()
+		npcHandler:say(SpireBroker.offerLine(SpireBroker.offersFor(player), SpireBroker.boughtToday(player)), npc, player)
+		return true
+	end
+	local want = lower:match("^buy%s+(.+)$")
+	if want then
+		local _, line = SpireBroker.buy(player, want)
+		npcHandler:say(line, npc, player)
+		return true
+	end
+	if SpireQuests.talk(npc, npcHandler, player, msg, npcName) then -- P9: The Builders' Stones
+		return true
+	end
+	if lower:match("^%s*[!/]") then
+		return true -- a player command said near her is not talk
+	end
+	SpireBroker.talk(npc, npcHandler, player, msg) -- AI3: anything else, in her voice (fixed lines without the AI)
 	return true
 end
 
 -- G11 (Grok session 3): with her stones quest running, a second "hi" gave the whole broker speech again, in one long
 -- bubble that overlapped itself. Now she greets by where you are with the quest, in short lines.
-local GREET = "Ah, |PLAYERNAME|. Found a secret? Say {secrets}, {sell} <name> or {list}. I also pay for old stories: ask for a {quest}."
+local GREET = "Ah, |PLAYERNAME|. Found a secret? Say {secrets}, {sell} <name> or {list}. Looking for one? I sell {riddles}. I also pay for old stories: ask for a {quest}."
 local STONE_PLACES = { boar_meadow = "Boar Meadow", wolf_copse = "Wolf Copse", reed_marsh = "Reedmarsh",
 	thornsnap_hollow = "Thornsnap Hollow", shard_fields = "the Shard Fields", burrow_hills = "the Burrow Hills" }
 

@@ -88,6 +88,7 @@ dofile(DATA_DIRECTORY .. "/lib/spirebound/discoveries.lua")
 dofile(DATA_DIRECTORY .. "/lib/spirebound/auras.lua")
 dofile(DATA_DIRECTORY .. "/lib/spirebound/floor2_secrets.lua") -- HL6: Floor 2's secrets as real places (after floor_content and auras)
 dofile(DATA_DIRECTORY .. "/lib/spirebound/rumours.lua")
+dofile(DATA_DIRECTORY .. "/lib/spirebound/broker.lua") -- AI3: Vesper sells riddles and talks through the AI
 dofile(DATA_DIRECTORY .. "/lib/spirebound/teasers_data.lua") -- FU2/FU3 (tools/gen_teasers.py)
 dofile(DATA_DIRECTORY .. "/lib/spirebound/teasers.lua")
 dofile(DATA_DIRECTORY .. "/lib/spirebound/mounts_data.lua") -- HL10: Floor 2's mounts (tools/gen_mounts.py)

@@ -48,6 +48,10 @@
   "bounty_war.lua": {
    "not_tested": "bounty wars between players: not built yet"
   },
+  "broker.lua": {
+   "test": "Vesper's riddle sale: a tester buys one a day (tools/nightrun/head.py visit_vesper, AI3)",
+   "evidence": "riddle: (bought|one a day|not enough gold|nothing for sale)"
+  },
   "cavebot.lua": {
    "not_tested": "the built-in bot: a separate system with its own checks (M5); the testers play by hand"
   },
@@ -705,7 +709,8 @@
   },
   "hearthgate_vesper": {
    "name": "Vesper",
-   "not_tested": "Vesper: not yet built (roadmap PT2b)"
+   "test": "Vesper: once a day, on the trip upstairs to Trader Osric, a tester asks for her riddles and buys the cheapest the bank can pay for (tools/nightrun/head.py visit_vesper, AI3); selling secrets and her AI talk are not played here (the testers do not hunt secrets; tools/review_broker.py tests the talk)",
+   "evidence": "riddle: (bought|one a day|not enough gold|nothing for sale)"
   },
   "hearthgate_weaponsmith": {
    "name": "Weaponsmith Garrick",
