@@ -73,6 +73,16 @@ SpireTest.add("arbiter senses: a boss attempt that fails is counted (the real Ga
 	SpireTest.eq(buffered("boss_failed", "Gate Hound"), fails + 1, "and the ledger counts a failed attempt")
 	SpireBoss.shouldReset(state, now + SpireBoss.RESET_NO_DAMAGE + 9, 1)
 	SpireTest.eq(buffered("boss_failed", "Gate Hound"), fails + 1, "once")
+	-- a fight everyone walked away from: the hound never thinks again until someone comes, so the ledger notices
+	local later = now + 1000
+	state.ledgerAttempt, state.ledgerFailed, state.started, state.lastPlayerDamage = nil, nil, later, later
+	SpireBoss.recordHit(state, "Senses Tester", 40, later)
+	SpireTest.eq(buffered("boss_attempt", "Gate Hound"), tries + 2, "blows after the failed fight are a new attempt")
+	state.lastPlayerDamage = later
+	SpireTest.eq(A.checkAbandoned(later + 30), 0, "half a minute without blows is not yet abandoned")
+	SpireTest.eq(A.checkAbandoned(later + A.abandonedAfter), 1, "no blow either way for the reset and empty-room time: abandoned")
+	SpireTest.eq(buffered("boss_failed", "Gate Hound"), fails + 2, "counted as a failed attempt")
+	SpireTest.eq(A.checkAbandoned(later + A.abandonedAfter + 60), 0, "once")
 	SpireBoss.fights[id] = SpireBoss.newState() -- the hound as it was before the test
 end)
 

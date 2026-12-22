@@ -304,3 +304,44 @@ SpireArbiterDev.trophy = function(player) -- the engraved trophy in your backpac
 	return { found = text and 1 or 0, text = text or "-", next = A.pickName(A.usedNames()) or "-" }
 end
 
+
+-- AI2d2 played checks (the ledger's last senses)
+SpireArbiterDev.bossnear = function(player, arg) -- "/arb lua bossnear <name>": stand beside that boss; logs its creature id
+	local name = arg ~= "" and arg or "Gate Hound"
+	for cid in pairs(SpireBoss.fights or {}) do
+		local c = Creature(cid)
+		if c and c:getName() == name then
+			local p = c:getPosition()
+			for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 } }) do
+				local to = Position(p.x + d[1], p.y + d[2], p.z)
+				if A.walkable(to) then
+					player:teleportTo(to)
+					break
+				end
+			end
+			return { boss = name, id = cid }
+		end
+	end
+	if SpireBoss.spawn then
+		SpireBoss.spawn(name)
+	end
+	return { boss = name, id = 0 }
+end
+SpireArbiterDev.marketgood = function(player, arg) -- "/arb lua marketgood <item> <n>": n of an item in the depot's inbox, market open
+	local id, n = arg:match("^(%d+)%s+(%d+)$")
+	local inbox = player:getInbox()
+	local item = Game.createItem(tonumber(id), tonumber(n))
+	local ok = inbox and item and inbox:addItemEx(item, INDEX_WHEREEVER, FLAG_NOLIMIT) == RETURNVALUE_NOERROR
+	player:setBankBalance(player:getBankBalance() + 1000) -- the market's listing fee
+	local moved = SpireMarket.openFor(player)
+	return { item = id, n = n, inbox = ok and 1 or 0, moved = tostring(moved) }
+end
+SpireArbiterDev.offers = function(player) -- this character's market offers now (the real listing, as the database holds it)
+	local q = db.storeQuery("SELECT COUNT(*) AS `n`, COALESCE(SUM(`amount`), 0) AS `a` FROM `market_offers` WHERE `player_id` = " .. player:getGuid())
+	local n, a = 0, 0
+	if q then
+		n, a = Result.getNumber(q, "n"), Result.getNumber(q, "a")
+		Result.free(q)
+	end
+	return { offers = n, amount = a }
+end

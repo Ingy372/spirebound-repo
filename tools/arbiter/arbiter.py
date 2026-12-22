@@ -429,7 +429,8 @@ def ledger_sections(now, gl):
 # ---------------------------------------------------------------- the ledger's last senses (AI2d2, v2 design 5.1)
 SENSE_KINDS = ("quest_started", "boss_attempt", "boss_failed", "boss_beaten", "crystal_trip")
 LOG_NOISE = ("key.pem not found", "executed as root", "Lua API documentation", "loadBoostedCreature", "loadBoostedBoss",
-             "registerWheelSpellTable", "Connection::onWriteOperation")
+             "registerWheelSpellTable", "Connection::onWriteOperation",
+             "parseSendBosstiarySlots")   # Tibia's boosted-boss panel at each login: our monsters have no bestiary data
 LOG_TIME = re.compile(r"^\[(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)")
 SAVE_LINE = re.compile(r"Server saved in ([\d.]+) milliseconds")
 

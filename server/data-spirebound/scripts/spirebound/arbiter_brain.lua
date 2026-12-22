@@ -115,6 +115,9 @@ function money.onThink(interval)
 	local ok, err = pcall(function()
 		local t = now()
 		local hour = A.hourOf(t)
+		if A.checkAbandoned then
+			A.checkAbandoned(t) -- AI2d2: boss fights everyone walked away from
+		end
 		for _, p in ipairs(A.climbers()) do
 			local g = p:getGuid()
 			local w = wallet(p)
@@ -321,6 +324,9 @@ local function listenAll()
 	-- AI2d2: boss attempts. A fight's first recorded hit is an attempt; a fight the boss shrugs off (it recovers, or a
 	-- private hall empties) is a failed one. Wins are counted as before (boss_beaten).
 	A.listen(SpireBoss, "recordHit", function(_, state)
+		if type(state) == "table" and state.ledgerFailed then
+			state.ledgerAttempt, state.ledgerFailed = nil, nil -- blows after a failed attempt: a new attempt
+		end
 		if type(state) ~= "table" or state.ledgerAttempt ~= nil then
 			return
 		end
@@ -342,6 +348,22 @@ local function listenAll()
 			A.noteContent(now(), "boss_failed", state.ledgerAttempt)
 		end
 	end)
+	-- A monster only thinks while someone is near it, so a fight everyone walked away from (or died in) is never seen
+	-- by the boss's own reset. The ledger notices it itself: no blow either way for the boss's reset time plus its
+	-- empty-room time is an abandoned, failed attempt. (The boss is left as it is: this only reads.)
+	A.abandonedAfter = SpireBoss.RESET_NO_DAMAGE + SpireBoss.RESET_EMPTY
+	function A.checkAbandoned(t)
+		local n = 0
+		for _, state in pairs(SpireBoss.fights or {}) do
+			if type(state) == "table" and state.ledgerAttempt and not state.ledgerFailed and state.started
+				and t - (state.lastPlayerDamage or state.started) >= A.abandonedAfter then
+				state.ledgerFailed = true
+				A.noteContent(t, "boss_failed", state.ledgerAttempt)
+				n = n + 1
+			end
+		end
+		return n
+	end
 	-- AI2d2: health. Every save, timed.
 	if SpireSave and type(SpireSave.now) == "function" and not A.saveWrapped then
 		A.saveWrapped = true

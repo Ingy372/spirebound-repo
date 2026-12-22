@@ -96,12 +96,12 @@ class Play:
         await asyncio.sleep(delay)
         await self.play(name, script, stay)
 
-    def report(self):
+    def report(self, log=None):
         OUT.mkdir(parents=True, exist_ok=True)
         env = dict(os.environ, MYSQL_DATABASE=self.db, MYSQL_HOST=self.e["MYSQL_HOST"], MYSQL_USER=self.e["MYSQL_USER"],
                    MYSQL_PASS=self.e["MYSQL_PASS"])
         r = subprocess.run([sys.executable, str(ROOT / "tools/arbiter/arbiter.py"), "--report", "--out-dir", str(OUT),
-                            "--env-file", "/nonexistent"], env=env, capture_output=True, text=True)
+                            "--env-file", "/nonexistent"] + (["--log", str(log)] if log else []), env=env, capture_output=True, text=True)
         m = re.search(r"report written: (\S+)", r.stdout)
         if not m:
             raise SystemExit("the report was not written: " + r.stdout[-500:] + r.stderr[-1500:])
@@ -803,7 +803,78 @@ def watch():
     return all(p.results)
 
 
-MODES = {"brain": brain, "dials": dials, "moments": moments, "arcs": arcs, "scar": scar, "fourmoments": fourmoments, "boosted": boosted, "justice": justice, "workshop": workshop, "mind": mindcheck,
+# ---------------------------------------------------------------- AI2d2
+def senses():
+    """The ledger's last senses through real play: a quest taken from Guide Pell in the NPC channel, a Waycrystal used
+    and its destination picked in the menu, strong health potions listed in the market window, real blows on the Gate
+    Hound and then the fight abandoned; the daily report read afterwards (with the test server's own log for health)."""
+    p = Play()
+    try:
+        p.clean(["arbiter_content", "arbiter_prices", "arbiter_state"])
+    except SystemExit:
+        pass
+    rq, (quester,) = p.bots([(881, "starter_west")], level=2)
+    rc, (traveller,) = p.bots([(882, "wolf_copse")], level=30)
+    rm, (seller,) = p.bots([(883, "wolf_copse")], level=30)
+    rb, (fighter,) = p.bots([(884, "wolf_copse")], level=60)
+    ids = {r[0]: int(r[1]) for r in p.rows("SELECT name, id FROM players WHERE name LIKE 'Loadbot 88%'")}
+    p.sql("DELETE FROM kv_store WHERE " + " OR ".join(f"key_name LIKE 'player.{v}.%'" for v in ids.values()) + ";")
+    p.sql("DELETE FROM player_storage WHERE player_id IN (%s);" % ",".join(str(v) for v in ids.values()))
+    p.sql("DELETE FROM market_offers WHERE player_id IN (%s);" % ",".join(str(v) for v in ids.values()))
+    p.start([])   # no hunting brain: these characters stay where their steps put them (as the review cases do)
+    keep = [(20, "say", "/arb state")]
+
+    async def session():
+        quest = [(2, "say", "/arb lua arcsauto off"), (2, "say", "/rv goto Guide Pell"), (2, "say", "hi"), (2, "npc", "quest"),
+                 (2, "npc", "yes"), (2, "npc", "bye")] + keep * 2
+        trip = loadtest.crystal_steps("plain", loadtest.MEADOW[0], 1)[0] + loadtest.crystal_steps("plain", loadtest.MEADOW[1], 1)[0] + keep
+        market = [(3, "say", "/s0 jump 1224 1279 6"), (1, "use", "1224 1278 6 3499 1"), (2, "say", "/arb lua marketgood 236 5"),
+                  (2, "sell", "236 -1 5 120"), (3, "say", "/arb lua offers")] + keep
+        await asyncio.gather(p.play(quester, quest, 3), p.play(traveller, trip, 3), p.play(seller, market, 3),
+                             p.play(fighter, [(3, "say", "/arb lua bossnear Gate Hound")] + keep, 2))
+        near = [kv for n, kv in p.arb("bossnear") if n == fighter]
+        bid = near[-1]["id"] if near else 0
+        if not bid:   # the hound was not up yet: it is now
+            await p.play(fighter, [(3, "say", "/arb lua bossnear Gate Hound")], 2)
+            near = [kv for n, kv in p.arb("bossnear") if n == fighter]
+            bid = near[-1]["id"] if near else 0
+        # real blows: the attack packet on the hound, a few seconds of fighting, then away. Nobody goes back, so the hound
+        # (which only thinks while someone is near) never sees the fight end: the ledger notices the abandoned attempt
+        # itself after 90 seconds without a blow.
+        await p.play(fighter, [(2, "say", "/arb lua bossnear Gate Hound"), (1, "attack", str(bid)), (5, "say", "/arb state"),
+                               (0.2, "say", "/rv goto Guide Pell")] + keep * 6
+                     , 2)
+        await p.play(seller, [(2, "say", "/arb endall")], 2)   # the ledger's flush now (the 5-minute one, early)
+
+    try:
+        asyncio.run(session())
+        time.sleep(3)
+    finally:
+        p.stop()
+    log = p.log()
+    sold = [kv for n, kv in p.arb("offers") if n == seller]
+    p.check(sold and sold[-1]["offers"] >= 1, "strong health potions were listed in the market window (a real listing)", sold[-1:])
+    trip = re.findall(r"rv crystalcount " + re.escape(traveller) + r".*", log)
+    text = p.report(ROOT / ".build" / "loadtest.log")
+    sect = lambda title: text.split(title, 1)[1].split("\n## ", 1)[0].strip() if title in text else ""
+    quests = sect("## Quests started")
+    p.check("t1_1 1" in quests, "the quest taken from Guide Pell shows in the report", quests)
+    trips = sect("## Where Waycrystals took people")
+    p.check(re.search(r"\w+ \d", trips) and "Nobody" not in trips, "the Waycrystal trip shows, by where it went", trips)
+    bosses = sect("## Boss")
+    p.check("Gate Hound" in bosses and "1 tries" in bosses and "1 failed" in bosses,
+            "the real attempt on the Gate Hound shows, and that it was abandoned", bosses)
+    prices = sect("## Market prices for key goods")
+    p.check("strong health potion" in prices and "120" in prices, "the market's going price for the potions shows", prices)
+    # the listing was only for this test: take it off the test market so the in-game market test starts clean
+    p.sql("DELETE FROM market_offers WHERE player_id IN (%s);" % ",".join(str(v) for v in ids.values()))
+    health = sect("## Health")
+    p.check("Saves the game made today" in health and "Script errors in the server log" in health,
+            "health shows: saves timed and script errors counted from the server's log", health)
+    return all(p.results)
+
+
+MODES = {"senses": senses, "brain": brain, "dials": dials, "moments": moments, "arcs": arcs, "scar": scar, "fourmoments": fourmoments, "boosted": boosted, "justice": justice, "workshop": workshop, "mind": mindcheck,
          "watch": watch}
 
 if __name__ == "__main__":
