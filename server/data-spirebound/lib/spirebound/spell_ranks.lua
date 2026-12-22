@@ -110,6 +110,24 @@ function SpireRanks.payload(level, baseVocation, counts)
 	return { t = "spellranks", list = list, levels = levels, nextName = names and names[1] or "", nextLevel = nextLevel or 0 }
 end
 
+-- A cast counts toward a rank only when it does its job in a real fight (the lead's rule after the exploit review,
+-- docs/reviews/exploit-review-2026-12-22.md: ranks were farmed in an empty field, in the temple and on a friend).
+-- Pure. foe = { monster, summon, experience, pz } (pz: the caster or the creature stands in a protection zone)
+function SpireRanks.realFoe(foe)
+	return foe ~= nil and foe.monster == true and not foe.summon and (foe.experience or 0) > 0 and not foe.pz
+end
+
+-- Pure: the health a heal gave back that a real foe had taken (0: nothing to count). healed is what the bar really
+-- gained; owed is what real foes took from that character and no counted heal has yet given back.
+function SpireRanks.healCredit(healed, owed)
+	return math.max(0, math.min(healed or 0, owed or 0))
+end
+
+-- Pure: the rank that works against this attacker: a rank never helps against a player
+function SpireRanks.against(rank, attackerIsPlayer)
+	return attackerIsPlayer and math.min(rank, 1) or rank
+end
+
 -- The row of a class's mana shield (nil for the fighters)
 function SpireRanks.wardRow(baseVocation)
 	for _, row in ipairs(SpireSpells.list) do

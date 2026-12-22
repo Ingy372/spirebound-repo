@@ -34,6 +34,11 @@ cool visual unlock". On the direction: "sounds good to me on spells".
   rungs already land).
 - A spell can learn something at a later level in place of a new button (`gains` in the spell table): Hew, Ambush,
   Hobble, Brand, the Comet, the Spike. A folded spell keeps its row in the table, marked `retired`, so spell ids never move.
+- A cast counts toward a rank only when it does its job in a real fight (the exploit review, 2026-12-22,
+  `docs/reviews/exploit-review-2026-12-22.md`): an attack that damages a monster which gives experience; a heal for
+  health a monster took from you or a party member; a shield once it absorbs a monster's hit. Nothing counts in a
+  protection zone, on players, on summons or on monsters without experience, and a rank adds nothing against players
+  (`SpireRanks.realFoe`, `healCredit`, `against`).
 - Three signature spells per class grow by being cast (`ranks = true`): rank 2 after 400 casts, +5%; rank 3 after
   2,500, +10%; each rank has its own look (stock effects stand in until the rank looks are drawn).
 - The casters' own damage to monsters rises from x1 at level 10 to x1.30 at 22 (`tools/balance.py` `CASTER_STEP`), and

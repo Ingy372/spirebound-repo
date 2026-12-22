@@ -528,6 +528,12 @@ def _check_sk_trial(lines):
 _SP2_SPOT = [0]
 
 
+def _sp2_spot():
+    """The next free patch of ground for a spell case (the cases run side by side)."""
+    _SP2_SPOT[0] += 1
+    return _SP2_SPOT[0] - 1
+
+
 def _sp2(steps, at=None):
     """SP2: one login's script. steps: ("level", n) | ("set", layout) | ("say", words[, wait]) | ("state",) | ("hurt",) | ("clear",)."""
     if at is None:                      # the cases run side by side: each gets its own patch of open ground
@@ -632,6 +638,37 @@ REVIEW_CASES = [
              and (r[0]["nextlevel"], r[0]["next"]) == (14, "Skystep") and (r[3]["nextlevel"], r[3]["next"]) == (16, "Quickstep") and r[0]["listed"] == 1,
              "casts and ranks %s; next unlock at 12: %s at %s, at 15: %s at %s"
              % ([(x["casts"], x["rank"]) for x in r], r[0]["next"], r[0]["nextlevel"], r[-1]["next"], r[-1]["nextlevel"])))(_rv(lines, "sprank")))),
+    # the exploit review's farming routes (docs/reviews/exploit-review-2026-12-22.md): a cast counts only in a real fight
+    dict(name="SP2 ranks cannot be farmed: a spell cast at nothing, or on a creature that gives no experience, does not count", voc=4, level=20, stay=4,
+         logins=[[(3, "say", "/s0 jump 1246 %d 7" % (1060 + 10 * _sp2_spot())), (1, "say", "/rv spset single"), (0.5, "say", "/rv spclear"),
+                  (0.5, "say", "/rv sprank whirlwind 0"), (2.6, "say", "whirlwind"), (1, "say", "/rv sprank whirlwind"),
+                  (0.5, "say", "/rv spdummy"), (0.5, "say", "/rv sprank heavy strike 0"), (2.6, "say", "heavy strike"), (1, "say", "/rv sprank heavy strike"),
+                  (0.5, "say", "/rv spclear"), (0.5, "say", "/rv spset single"), (2.6, "say", "heavy strike"), (1, "say", "/rv sprank heavy strike"),
+                  (0.5, "say", "/rv spclear"), (0.5, "say", "/rv spset ring"), (2.6, "say", "whirlwind"), (1, "say", "/rv sprank whirlwind"),
+                  (0.5, "say", "/rv spclear")]],
+         check=lambda lines: ((lambda r, d: (
+             [(x["words"], x["casts"]) for x in r] == [("whirlwind", 0), ("whirlwind", 0), ("heavy_strike", 0), ("heavy_strike", 0), ("heavy_strike", 1), ("whirlwind", 1)]
+             and len(d) == 1 and d[0]["made"] == 1 and d[0]["experience"] == 0,
+             "Whirlwind at nothing %s; Heavy Strike on a no-experience creature %s, on a real rat %s; Whirlwind on eight rats %s (one cast, one count)"
+             % (r[1]["casts"] if len(r) > 1 else "?", r[3]["casts"] if len(r) > 3 else "?", r[4]["casts"] if len(r) > 4 else "?", r[5]["casts"] if len(r) > 5 else "?")))(
+                 _rv(lines, "sprank"), _rv(lines, "spdummy")))),
+    dict(name="SP2 ranks cannot be farmed: the shield and a heal count nothing in the temple, and only for a monster's hit outside", voc=2, level=30, stay=4,
+         logins=[[(3, "say", "/s0 jump 1232 1285 7"),
+                  (1, "say", "/rv sprank mist veil 0"), (2.6, "say", "mist veil"), (1, "say", "/rv sprank mist veil"), (0.5, "say", "/rv sphit 100"), (0.5, "say", "/rv sprank mist veil"),
+                  (0.5, "say", "/rv sprank mend other 0"), (2.6, "say", "mend other"), (1, "say", "/rv sprank mend other"),
+                  (0.5, "say", "/rv sphurt"), (2.6, "say", "mend other"), (1, "say", "/rv sprank mend other"),
+                  (1, "say", "/s0 jump 1246 %d 7" % (1060 + 10 * _sp2_spot())), (1, "say", "/rv spset single"), (0.5, "say", "/rv spclear"),
+                  (0.5, "say", "/rv sphit 100"), (0.5, "say", "/rv sprank mist veil"), (0.5, "say", "/rv sphit 100"), (0.5, "say", "/rv sprank mist veil"),
+                  (0.5, "say", "/rv sphit 30 0"), (0.5, "say", "/rv sprank mend other"), (2.6, "say", "mend other"), (1, "say", "/rv sprank mend other"),
+                  (2.6, "say", "mend other"), (1, "say", "/rv sprank mend other")]],
+         check=lambda lines: ((lambda r: (
+             [x["casts"] for x in r if x["words"] == "mist_veil"] == [0, 0, 0, 1, 1]
+             and [x["casts"] for x in r if x["words"] == "mend_other"] == [0, 0, 0, 0, 1, 1]
+             and [x["pz"] for x in r] == [1] * 6 + [0] * 5,
+             "Mist Veil: cast in the temple, hit there, then two monster hits outside: %s; Mend Other: on a full bar, on a self-made wound (both in the temple), "
+             "before and after healing a monster's hit outside, and once more on a full bar: %s; in the temple for the first six readings: %s"
+             % ([x["casts"] for x in r if x["words"] == "mist_veil"][1:], [x["casts"] for x in r if x["words"] == "mend_other"][1:], [x["pz"] for x in r])))(
+                 _rv(lines, "sprank")))),
     dict(name="SP2 a Vanguard has no shield to rank: a hit costs health, never mana", voc=4, level=30, stay=3,
          logins=[[(3, "say", "/rv spward 250"), (0.5, "say", "/rv sphit 100")]],
          check=lambda lines: ((lambda w, h: (w[0]["rank"] == 0 and h[0]["mana"] == 0 and h[0]["health"] > 0,

@@ -798,8 +798,25 @@ function rv.onSay(player, words, param)
 		end
 		local pay = SpireRanks.payload(player:getLevel(), player:getVocation():getBaseId(), counts)
 		player:addMana(player:getMaxMana())
-		logger.info("[LOADTEST] rv sprank {} casts={} rank={} listed={} nextlevel={} next={}", player:getName(), row and SpireRanks.casts(player, row) or -1,
-			row and SpireRanks.of(player, row) or 0, #pay.list, pay.nextLevel, (pay.nextName:gsub(" ", "_")))
+		local here = Tile(player:getPosition())
+		logger.info("[LOADTEST] rv sprank {} casts={} rank={} listed={} nextlevel={} next={} words={} pz={}", player:getName(), row and SpireRanks.casts(player, row) or -1,
+			row and SpireRanks.of(player, row) or 0, #pay.list, pay.nextLevel, (pay.nextName:gsub(" ", "_")), (words:gsub(" ", "_")),
+			here and here:hasFlag(TILESTATE_PROTECTIONZONE) and 1 or 0)
+	elseif cmd == "spdummy" then -- SP2 ranks: a creature that gives no experience in front of you, targeted (an Ember Sprite)
+		local p = player:getPosition()
+		local m = Game.createMonster("Ember Sprite", Position(p.x + 1, p.y, p.z), false, true)
+		sp2[player:getId()] = sp2[player:getId()] or { ids = {}, hp = {} }
+		if m then
+			if m.setMoveLocked then m:setMoveLocked(true) end
+			m:setMaxHealth(20000)
+			m:addHealth(20000)
+			table.insert(sp2[player:getId()].ids, m:getId())
+			sp2[player:getId()].hp[m:getId()] = m:getHealth()
+			player:setTarget(m)
+		end
+		logger.info("[LOADTEST] rv spdummy {} made={} experience={}", player:getName(), m and 1 or 0, m and m:getType():experience() or -1)
+	elseif cmd == "spmana" then -- SP2 ranks: your mana full again
+		player:addMana(player:getMaxMana())
 	elseif cmd == "spaim" then -- SP2: target the first rat only now, so the spell lands before the weapon's own hit
 		local c = Creature(((sp2[player:getId()] or {}).ids or {})[1] or 0)
 		if c then

@@ -163,8 +163,12 @@ KINDS.heal_target = function(row, player, var)
 	end
 	local mn, mx = formula(row, player)
 	shootFx(player:getPosition(), target:getPosition(), row.shoot)
+	local before = target:getHealth()
 	target:addHealth(math.random(mn, mx))
 	fx(target:getPosition(), row.effect)
+	if row.ranks == true then -- SP2: counts toward its rank only for health a monster took (yours or a party member's)
+		SpireSpells.healDone(player, row, target, target:getHealth() - before)
+	end
 	return true
 end
 
@@ -1635,9 +1639,12 @@ for i, row0 in ipairs(SpireSpells.list) do
 			return false
 		end
 		if not SpireSpells.TRACE[player:getId()] then
+			if row0.ranks then -- SP2: a spell that grows by being cast: counted when it does its job (the damage event below)
+				SpireSpells.rankedCast(player, row0)
+			end
 			local ok = cast(player, var)
-			if ok and row0.ranks then -- SP2: a spell that grows by being cast
-				SpireSpells.countCast(player, row0)
+			if not ok and row0.ranks then
+				SpireSpells.rankedFailed(player, row0)
 			end
 			local back = ok and isAttack and SpireFold and SpireFold.manaBack(row.mana, player:getVocation():getBaseId()) or 0
 			back = back - (ok and SpireSpells.effective(row, player:getLevel()).extraMana or 0) -- SP2: an upgraded spell costs more
@@ -1714,6 +1721,57 @@ local function holdAtOne(creature, primaryDamage, secondaryDamage)
 	return primaryDamage, secondaryDamage, false
 end
 
+-- SP2 ranks (the exploit review, 2026-12-22): what a cast must do to count. In the hook below "the foe" is the
+-- monster hit, or the monster hitting; "the other" is the player on the other end.
+SpireSpells.pending = {} -- playerId -> { row, k, untilTime (seconds), counted }: the signature attack just cast
+SpireSpells.wardArmed = {} -- playerId -> true: the shield was cast and has not yet counted
+SpireSpells.owed = {} -- playerId -> health real monsters took that no counted heal has given back
+
+local function inPz(creature)
+	local tile = Tile(creature:getPosition())
+	return tile ~= nil and tile:hasFlag(TILESTATE_PROTECTIONZONE)
+end
+
+local function realFoe(foe, other)
+	if not foe:isMonster() then
+		return false
+	end
+	local mt = foe:getType()
+	return SpireRanks.realFoe({ monster = true, summon = foe:getMaster() ~= nil, experience = mt and mt:experience() or 0,
+		pz = inPz(foe) or (other ~= nil and inPz(other)) })
+end
+
+function SpireSpells.rankedCast(player, row)
+	local pid = player:getId()
+	if row.ranks == "ward" then
+		SpireSpells.wardArmed[pid] = true
+	elseif row.kind == "attack_target" or row.kind == "attack_area" then
+		SpireSpells.pending[pid] = { row = row, k = SpireRanks.strength(row, SpireRanks.casts(player, row)), untilTime = os.time() + 1, counted = false }
+	end
+end
+
+function SpireSpells.rankedFailed(player, row)
+	local p = SpireSpells.pending[player:getId()]
+	if p and p.row == row and not p.counted then
+		SpireSpells.pending[player:getId()] = nil
+	end
+end
+
+-- A ranked heal that landed: it counts for health a real monster took from the caster or a party member
+function SpireSpells.healDone(player, row, target, healed)
+	local tid = target:getId()
+	local credit = SpireRanks.healCredit(healed, SpireSpells.owed[tid])
+	if credit <= 0 then
+		return
+	end
+	SpireSpells.owed[tid] = SpireSpells.owed[tid] - credit
+	local party = player:getParty()
+	local mine = target == player or (party ~= nil and target:isPlayer() and target:getPlayer():getParty() == party)
+	if mine and not inPz(player) and not inPz(target) then
+		SpireSpells.countCast(player, row)
+	end
+end
+
 local buffs = CreatureEvent("SpireBuffDamage")
 function buffs.onHealthChange(creature, attacker, primaryDamage, primaryType, secondaryDamage, secondaryType, origin)
 	if primaryType == COMBAT_HEALING then
@@ -1721,6 +1779,19 @@ function buffs.onHealthChange(creature, attacker, primaryDamage, primaryType, se
 	end
 	local now = os.time()
 	local cid = creature:getId()
+	-- SP2 ranks: a signature spell's cast counts when it hurts a real monster; its rank gives nothing against players
+	local ranked = attacker and attacker ~= creature and attacker:isPlayer() and SpireSpells.pending[attacker:getId()]
+	if ranked and ranked.untilTime >= now and (primaryDamage ~= 0 or secondaryDamage ~= 0) then
+		if creature:isPlayer() then
+			if ranked.k > 1 then
+				primaryDamage = primaryDamage < 0 and math.ceil(primaryDamage / ranked.k) or math.floor(primaryDamage / ranked.k)
+				secondaryDamage = secondaryDamage < 0 and math.ceil(secondaryDamage / ranked.k) or math.floor(secondaryDamage / ranked.k)
+			end
+		elseif not ranked.counted and realFoe(creature, attacker) then
+			ranked.counted = true
+			SpireSpells.countCast(attacker:getPlayer(), ranked.row)
+		end
+	end
 	-- Elemental Clash: spells (and weapon arts) from players on monsters
 	if origin == ORIGIN_SPELL and attacker and attacker:isPlayer() and creature:isMonster() then
 		local st = SpireClash.state[cid]
@@ -1782,7 +1853,12 @@ function buffs.onHealthChange(creature, attacker, primaryDamage, primaryType, se
 		local sign = (primaryDamage < 0 or secondaryDamage < 0) and -1 or 1
 		local size, mana = math.abs(primaryDamage) + math.abs(secondaryDamage), warded:getMana()
 		local row = SpireRanks.wardRow(warded:getVocation():getBaseId())
-		local paid, rest = SpireRanks.wardSplit(size, mana, row and SpireRanks.of(warded, row) or 1)
+		local paid, rest = SpireRanks.wardSplit(size, mana, SpireRanks.against(row and SpireRanks.of(warded, row) or 1, attacker:isPlayer()))
+		-- a cast of the shield counts toward its rank when the shield first takes a real monster's hit
+		if row and paid > 0 and SpireSpells.wardArmed[cid] and realFoe(attacker, creature) then
+			SpireSpells.wardArmed[cid] = nil
+			SpireSpells.countCast(warded, row)
+		end
 		if paid + rest < size then
 			local sec = math.min(math.abs(secondaryDamage), paid + rest)
 			primaryDamage, secondaryDamage = sign * (paid + rest - sec), sign * sec
@@ -1792,6 +1868,17 @@ function buffs.onHealthChange(creature, attacker, primaryDamage, primaryType, se
 			fx(creature:getPosition(), CONST_ME_POFF)
 			fx(creature:getPosition(), CONST_ME_STUN)
 			warded:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Your mana shield is failing: a quarter of your mana is left.")
+		end
+	end
+	-- SP2 ranks: health a real monster takes from a player (what its mana shield does not pay for) is what a ranked
+	-- heal may count for
+	if creature:isPlayer() and attacker and attacker:isMonster() and realFoe(attacker, creature) then
+		local size = math.abs(primaryDamage) + math.abs(secondaryDamage)
+		if creature:getCondition(CONDITION_MANASHIELD) then
+			size = math.max(0, size - creature:getPlayer():getMana())
+		end
+		if size > 0 then
+			SpireSpells.owed[cid] = math.min(creature:getMaxHealth(), (SpireSpells.owed[cid] or 0) + size)
 		end
 	end
 	if SpirePerks and SpirePerks.onDealt and creature:isMonster() then -- floor perks (R12)
@@ -1962,6 +2049,7 @@ SpireCleanup.add(function(cid)
 	SpireBuffs.reflect[cid], SpireBuffs.seed[cid], SpireClash.state[cid] = nil, nil, nil
 	SpireBuffs.held[cid] = nil
 	SpireSpells.LAST[cid] = nil
+	SpireSpells.pending[cid], SpireSpells.wardArmed[cid], SpireSpells.owed[cid] = nil, nil, nil
 	SpireSpells.wardWarned[cid] = nil
 end)
 

@@ -911,12 +911,15 @@ class Wiki:
         ward_casts = lua_table("spell_ranks.lua", "WARD_CASTS =")
         ward_cost = lua_table("spell_ranks.lua", "WARD_COST =")
         c, b, wc, wk = L.array(casts), L.array(bonus), L.array(ward_casts), L.array(ward_cost)
-        out = ("<h2>Ranks</h2><p>A few spells grow the more you cast them. Each path has three signature spells: after "
+        out = ("<h2>Ranks</h2><p>A few spells grow the more you fight with them. A cast counts when it does its job in a real fight: an "
+               "attack that hurts a monster worth experience, a heal that gives back health a monster took. Nothing counts in "
+               "a safe zone, on other players or on summons, and a rank adds nothing to damage against players. "
+               "Each path has three signature spells: after "
                f"{num(c[0]):,} casts one reaches rank 2 ({num(b[1]) * 100:g}% stronger, with a bigger look), after {num(c[1]):,} "
                f"casts rank 3 ({num(b[2]) * 100:g}% stronger, bigger again). The spell list in the game shows each one's count, "
                "and the next spell you will learn, greyed out with its level.</p>")
         if voc in (1, 2):
-            out += (f"<p>Your mana shield grows too: after {num(wc[0])} casts each point of damage it takes costs {num(wk[1]):g} mana "
+            out += (f"<p>Your mana shield grows too (a cast counts once the shield has taken a monster's hit): after {num(wc[0])} casts each point of damage it takes costs {num(wk[1]):g} mana "
                     f"instead of 1, after {num(wc[1])} casts {num(wk[2]):g}. It warns you when a quarter of your mana is left.</p>")
         return out
 
