@@ -785,6 +785,65 @@ def p_attack_three():
         p.stop()
 
 
+def _log(p):
+    return p.t.client.log_lines(20000)
+
+
+def p_potion_look():
+    """Looking at a weapon in its bag is not a refused potion: a Mystic that drinks, then looks at a spare rod, still
+    drinks mana potions afterwards (2026-12-22: 15 of 25 caster deaths came after a look struck its potions off)."""
+    how = prepare("Mystic", level=22, add=SUPPLIED + ((3066, 1),), clear_loot=True, room=5000, real=True, fight=True)
+    p = Proof("potion_look", "Mystic")
+    try:
+        p.start()
+        _hunt(p, "wolf_copse")
+        L = _log(p)
+        drank = [i for i, x in enumerate(L) if "drinking a mana potion" in x]
+        looks = [i for i, x in enumerate(L) if "can only be wielded" in x and drank and i > drank[0]]
+        after = [i for i in drank if looks and i > looks[0]]
+        ok = bool(looks) and bool(after)
+        return ok, (f"mana potions drunk {len(drank)}; a weapon looked at after a drink: {'yes' if looks else 'no'}; "
+                    f"mana potions drunk after that look: {len(after)} [{how}; a snakebite rod in the bag]"), p
+    finally:
+        p.stop()
+
+
+def p_gear_rod():
+    """A level 22 Mystic keeps its own rod over a low-level one in its bag (2026-12-22: it took a level 1 rod)."""
+    how = prepare("Mystic", level=22, add=((3066, 1),), clear_loot=True, real=True, fight=True)
+    p = Proof("gear_rod", "Mystic")
+    try:
+        p.start()
+        before = (p.t.st or {}).get("worn") or []
+        st = p.t.play([{"do": "wait", "seconds": 60}], "a minute in town with a spare rod in the bag")
+        after = st.get("worn") or []
+        swapped = [x for x in _log(p) if "equip: put on" in x and "rod" in x.lower()]
+        looked = any("snakebite rod" in x.lower() for x in _log(p))
+        ok = looked and not swapped and "snakebite rod" not in " ".join(after).lower()
+        return ok, (f"looked at the snakebite rod: {looked}; swaps: {swapped or 'none'}; holding before {before}, "
+                    f"after {after} [{how}]"), p
+    finally:
+        p.stop()
+
+
+def p_whirlwind_mana():
+    """A Vanguard with a crowd on it and no mana for Whirlwind drinks a mana potion and casts it (2026-12-22: Whirlwind
+    weighed about 2,000 times a cell and cast 2 or 3)."""
+    how = prepare("Vanguard", level=25, add=SUPPLIED, clear_loot=True, room=5000, real=True, fight=True)
+    mysql(f"UPDATE players SET mana=0 WHERE name='{CHAR}';")
+    p = Proof("whirlwind_mana", "Vanguard")
+    try:
+        p.start()
+        st = _hunt(p, "wolf_copse")
+        L = _log(p)
+        for_area = [x for x in L if "for an area spell" in x]
+        ww = ((st.get("spells") or {}).get("whirlwind") or {}).get("used", 0)
+        ok = bool(for_area) and ww > 0
+        return ok, f"mana potions drunk for an area spell: {len(for_area)}; Whirlwind cast {ww} [{how}; mana set to 0]", p
+    finally:
+        p.stop()
+
+
 def p_heal():
     """Hurt (35% health) and hunting: it heals itself back up."""
     how = prepare("Mystic", level=15, health=0.35, clear_loot=True, room=5000, real=True, fight=True)
@@ -1247,7 +1306,8 @@ PROOFS = {"own_ranger": p_own_ranger, "own_crossbow": p_own_crossbow, "own_caste
           "attack_three": p_attack_three, "heal": p_heal, "quest_step": p_quest_step, "party": p_party,
           "f2_choice": p_f2_choice, "f2_no_boss": p_f2_no_boss, "f2_arrival": p_f2_arrival, "f2_town": p_f2_town,
           "f2_crystal": p_f2_crystal, "f2_quests": p_f2_quests, "f2_stable": p_f2_stable, "gold_change": p_gold_change, "gold_selfuse": p_gold_selfuse,
-          "chest": p_chest, "death_young": p_death_young, "death_30": p_death_30, "bless": p_bless}
+          "chest": p_chest, "death_young": p_death_young, "death_30": p_death_30, "bless": p_bless,
+          "potion_look": p_potion_look, "gear_rod": p_gear_rod, "whirlwind_mana": p_whirlwind_mana}
 OFFLINE = {"f2_choice", "f2_no_boss"}         # rule proofs with no client and no server (they run beside a night run)
 
 
