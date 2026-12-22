@@ -683,14 +683,18 @@ function rv.onSay(player, words, param)
 			end
 		end
 		local p0, found = player:getPosition(), nil
-		for r = 0, 40 do
-			for dx = -r, r do
-				for dy = -r, r do
+		-- rings outward, three squares apart, up to 120 away: the map changes under these cases (a hamlet was built
+		-- on two of their spots on 2026-12-21), so the spot is looked for, never assumed
+		for r = 0, 120, 3 do
+			for dx = -r, r, 3 do
+				for dy = -r, r, 3 do
 					if not found and math.max(math.abs(dx), math.abs(dy)) == r and open(Position(p0.x + dx, p0.y + dy, p0.z)) then
 						found = Position(p0.x + dx, p0.y + dy, p0.z)
 					end
 				end
+				if found then break end
 			end
+			if found then break end
 		end
 		if found and found ~= p0 then
 			player:teleportTo(found, true)
