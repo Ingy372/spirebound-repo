@@ -117,20 +117,10 @@ in any words.
 
 From `python tools/check_records.py --waiting` and the approvals page, not from memory.
 
-**Questions (7 open)**
-
-| Question | My recommendation |
-|---|---|
-| **Q158** A new character's potion money, levels 2 to 10: keep it as it is? | Keep both as they are, and look again at the next night run. |
-| **Q159** Portuguese and Spanish: should item and monster names stay English? | Yes: keep names in English in every language and translate only the sentences around them. |
-| **Q160** Should gear wear out and need repairs? | No. The other gold sinks already take out enough. |
-| **Q161** Vesper the AI info broker: what may she sell? | Only a secret's existing riddle, for a secret on your floor that you haven't found and nobody has sold, at half its sale price, one a day. Never a place or a plainer hint. |
-| **Q162** Let Vesper talk through the paid AI? | Yes, sharing the Ask the Arbiter key and cap; no extra cost beyond AI5. |
-| **Q163** Hired companions: how strong, what cost? | About 60% of a real player of the hirer's level, about 10% of an hour's hunting income an hour, and they take a share of the experience, so a real party still earns about twice as much each. |
-| **Q164** Hired companions: where may they go, do they talk? | Every hunting ground, party cave and the Underkeep; never first boss kills, private boss halls, titles or PvP. Fixed lines at launch. |
+**Questions: none open** (updated 2026-12-22). You answered Q158 to Q164 on 22 December: "for the questions that you had earlier. i will take your recommendations on all of them." So: no item repairs (gear never wears out), new characters' potion money and the rat cellar stay as they are, item, monster and place names stay English in every language, Vesper sells only a secret's own riddle and talks through the Ask the Arbiter key and cap, and hired companions are about 60% of a player, cost about a tenth of an hour's income and never go to first boss kills, titles or PvP. The decisions are written out in full in `QUESTIONS.md`.
 
 **On the approvals page** (`python tools/approvals.py serve`, then open it in your browser):
-- **Designs:** the spell ladders without sword skills (SP2), Vesper the AI info broker (AI3), hired companions (AI4).
+- **Designs:** the spell ladders without sword skills (SP2). (Vesper the AI info broker and hired companions: you approved both designs on 22 December, "Approve both", and both are now built on a test copy.)
 - **Art:** the Arcanist's second addon (three sketches), the Ranger's finished Hawk Cowl, our pony beside a Tibia
   horse in the game.
 - **Maps, for your look:** Toad Pond, the Gate Hound's pit, the rock tops, the Quarry's party cave, the Hunters' Hall,
