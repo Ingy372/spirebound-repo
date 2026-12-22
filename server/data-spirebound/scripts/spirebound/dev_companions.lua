@@ -1,0 +1,170 @@
+-- Real-character checks for AI4 hireable companions, run by `python3 tools/ai4_review.py` on a test copy. Only when the
+-- server was started with SPIRE_LOADTEST=1, and only for the loadbotN@localhost test accounts. Hiring itself goes through
+-- the real Company Board windows (the bot answers them with its own packets); these commands set up and read.
+--   /ai4 prep <gold>          bank gold, companions dismissed, full health
+--   /ai4 state                hires (role:seconds left), how many are out, the party's out count, experience, money,
+--                             each companion's health, the hits the companions dealt, the place rule where the hirer stands
+--   /ai4 time <n>             every hire has n seconds left
+--   /ai4 cavebot on|off       the client's cavebot report, as the Spirebound client sends it
+--   /ai4 go <place>           temple (town), boss (the Axe-Lord's room), oath (the Oathroom), contested, cellar
+--                             (the Smugglers' Cellar, a party cave), open (open country beside the cellar's camp)
+--   /ai4 foe <monster> <hp>   a real monster 2 tiles away with that much health; its id goes to the spar file
+--   /ai4 nearest              the nearest monster a companion may fight: its id to the spar file
+--   /ai4 xp                   experience gained since the last foe
+--   /ai4 compfile             the first companion's id to .build/server/ai4_comp.txt (for another bot to attack)
+--   /ai4 die                  the character dies (the hirer-death rule)
+if os.getenv("SPIRE_LOADTEST") ~= "1" then
+	return
+end
+
+local function isBot(player)
+	local q = db.storeQuery("SELECT `email` FROM `accounts` WHERE `id` = " .. player:getAccountId())
+	local email = q and Result.getString(q, "email")
+	if q then
+		Result.free(q)
+	end
+	return email and email:match("^loadbot%d*@localhost$") ~= nil
+end
+
+local function out(what, player, fields)
+	local parts = {}
+	for k, v in pairs(fields or {}) do
+		table.insert(parts, k .. "=" .. tostring(v):gsub(" ", "_"))
+	end
+	table.sort(parts)
+	logger.info("[LOADTEST] rv {} {} {}", what, player:getName(), table.concat(parts, " "))
+end
+
+local function sparfile(player)
+	return "spar_" .. player:getName():gsub("%W", "_") .. ".txt"
+end
+local function writeId(name, id)
+	local f = io.open(name, "w")
+	if f then
+		f:write(tostring(id))
+		f:close()
+	end
+end
+
+local xpAt = {}
+local PLACES = {
+	temple = function() return WorldPoints.temple_hearthgate end,
+	boss = function() local p = WorldPoints.boss_room_floor1_nw return Position(p.x + 3, p.y + 3, p.z) end,
+	oath = function() return WorldPoints.oath_arrival end,
+	contested = function() return Position(1050, 1050, 7) end,
+	cellar = function() return Position(1353, 1207, 8) end,
+	open = function() return Position(1345, 1222, 7) end,
+}
+
+local function free(pos)
+	for r = 0, 4 do
+		for dx = -r, r do
+			for dy = -r, r do
+				local p = Position(pos.x + dx, pos.y + dy, pos.z)
+				local t = Tile(p)
+				if t and t:getGround() and not t:getTopCreature() and t:isWalkable(false, false, false, false, true) then
+					return p
+				end
+			end
+		end
+	end
+	return pos
+end
+
+local cmd = TalkAction("/ai4")
+function cmd.onSay(player, words, param)
+	if not isBot(player) then
+		return false
+	end
+	local SC = SpireCompanions
+	local c, rest = param:match("^%s*(%a+)%s*(.*)$")
+	if c == "prep" then
+		SC.dismissAll(player, false)
+		player:setBankBalance(tonumber(rest) or 20000)
+		player:addHealth(player:getMaxHealth())
+		out("ai4prep", player, { level = player:getLevel(), price = SC.price(player:getLevel()) })
+	elseif c == "state" then
+		local list, roles = SC.list(player), {}
+		for _, h in ipairs(list) do
+			table.insert(roles, h.role .. ":" .. math.floor(h.left))
+		end
+		local hp, hits = {}, 0
+		for _, m in ipairs(SC.out(player)) do
+			table.insert(hp, m:getHealth() .. "/" .. m:getMaxHealth())
+			hits = hits + ((SC.lastCast[m:getId()] or {}).hits or 0)
+		end
+		local pos = player:getPosition()
+		local t = Tile(pos)
+		out("ai4state", player, { hires = #list, roles = #roles > 0 and table.concat(roles, ",") or "none", out = #SC.out(player),
+			party = SC.partyOut(player), exp = player:getExperience(), money = player:getMoney() + player:getBankBalance(),
+			hp = #hp > 0 and table.concat(hp, ",") or "none", hits = hits,
+			wait = SC.placeReason(pos, t and t:hasFlag(TILESTATE_PROTECTIONZONE)) or "no", dead = player:getHealth() <= 0 and 1 or 0 })
+	elseif c == "time" then
+		for _, h in ipairs(SC.list(player)) do
+			h.left = tonumber(rest) or 3
+		end
+		out("ai4time", player, { n = rest })
+	elseif c == "cavebot" then
+		SpireCavebot.setState(player:getGuid(), rest == "on", os.time())
+		if rest ~= "on" then
+			SpireCavebot.state[player:getGuid()] = nil -- off at once (no linger) so the test reads the change
+		end
+		out("ai4cavebot", player, { on = rest == "on" and 1 or 0 })
+	elseif c == "go" then
+		local f = PLACES[rest]
+		local to = f and f()
+		if to then
+			player:teleportTo(free(to))
+		end
+		out("ai4go", player, { place = rest, ok = to and 1 or 0 })
+	elseif c == "foe" then
+		local name, hp = rest:match("^(.-)%s+(%d+)$")
+		local p = player:getPosition()
+		local m = Game.createMonster(name or rest, free(Position(p.x + 2, p.y, p.z)), true, true)
+		if m then
+			if tonumber(hp) then
+				m:setMaxHealth(tonumber(hp))
+				m:addHealth(tonumber(hp))
+			end
+			writeId(sparfile(player), m:getId())
+		end
+		xpAt[player:getId()] = player:getExperience()
+		out("ai4foe", player, { made = m and 1 or 0, id = m and m:getId() or 0, raw = m and MonsterType(m:getName()):experience() or 0 })
+	elseif c == "nearest" then
+		local best, bd
+		local p = player:getPosition()
+		for _, cr in ipairs(Game.getSpectators(p, false, false, 7, 7, 5, 5) or {}) do
+			if cr:isMonster() and SpireCompanions.mayFight(cr) then
+				local q = cr:getPosition()
+				local d = math.max(math.abs(q.x - p.x), math.abs(q.y - p.y))
+				if not bd or d < bd then
+					best, bd = cr, d
+				end
+			end
+		end
+		writeId(sparfile(player), best and best:getId() or 0)
+		out("ai4nearest", player, { id = best and best:getId() or 0 })
+	elseif c == "slay" then -- the last foe dies to the character's own hit (the engine's real kill and experience path)
+		local f = io.open(sparfile(player), "r")
+		local id = f and tonumber(f:read("*a"))
+		if f then f:close() end
+		local m = id and Monster(id)
+		if m then
+			doTargetCombatHealth(player, m, COMBAT_PHYSICALDAMAGE, -m:getMaxHealth() * 3, -m:getMaxHealth() * 3, CONST_ME_NONE)
+		end
+		out("ai4slay", player, { found = m and 1 or 0 })
+	elseif c == "xp" then
+		out("ai4xp", player, { gained = player:getExperience() - (xpAt[player:getId()] or player:getExperience()) })
+	elseif c == "compfile" then
+		local m = SC.out(player)[1]
+		writeId("ai4_comp.txt", m and m:getId() or 0)
+		out("ai4comp", player, { id = m and m:getId() or 0 })
+	elseif c == "die" then
+		player:addHealth(-player:getHealth())
+		out("ai4die", player, {})
+	end
+	return true
+end
+cmd:separator(" ")
+cmd:groupType("normal")
+cmd:register()

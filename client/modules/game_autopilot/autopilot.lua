@@ -783,6 +783,7 @@ function handlers.modal(player)
     for _, c in ipairs(lastModal.choices) do
         if not choice and (want == '' or tostring(c[2]):lower():find(want, 1, true)) then choice = c end
     end
+    if not choice and #lastModal.choices == 0 then choice = { 0xFF, '' } end -- a window with buttons only (the Company Board's Hire)
     local button = lastModal.buttons[1]
     for _, b in ipairs(lastModal.buttons) do
         if step.button and tostring(b[2]):lower() == step.button:lower() then button = b end

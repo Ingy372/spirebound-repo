@@ -388,6 +388,16 @@
   "gear_level.lua": {
    "test": "never wears a piece above its level or one of our own made for another class (hands.lua canWear reads the look; the server refuses it too: AR5)",
    "evidence": "equip: put on|LADDER changed weapon"
+  },
+  "companions.lua": {
+   "test": "a lone tester with gold to spare hires a shieldbearer and a mender at the Company Board before a ground with a party cave, then hunts the cave with them (tools/nightrun/head.py hire_companions)",
+   "evidence": "COMPANIONS hired"
+  },
+  "companion_data.lua": {
+   "not_tested": "generated numbers for hired companions (tools/gen_companions.py); played through companions.lua"
+  },
+  "dev_companions.lua": {
+   "not_tested": "test commands for tools/ai4_review.py (load tests only, never on a real server)"
   }
  },
  "npcs": {

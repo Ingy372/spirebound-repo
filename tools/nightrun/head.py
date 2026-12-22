@@ -820,6 +820,30 @@ class Tester:
             return xph * (0.5 if s["deaths"] >= 2 else 1)
         return max(fits, key=value)
 
+    HIRE_GOLD = 3000   # AI4 (Claude's call): a tester hires only with gold to spare (two hours of two at level 25)
+
+    def hire_companions(self, g):
+        """AI4: before a ground with a party cave, a lone tester with gold to spare hires a shieldbearer and a mender at the
+        Company Board (!company, its Hire button, the kind), as a player alone would. True while they are with it."""
+        if time.time() < getattr(self, "hired_until", 0):
+            return True
+        st = self.st
+        if not st or coins(st) < self.HIRE_GOLD or (st.get("level") or 0) < g["lo"]:
+            return False
+        steps = []
+        for kind in ("Shieldbearer", "Mender"):
+            steps += [{"do": "say", "text": "!company"}, {"do": "modal", "button": "Hire", "timeout": 6},
+                      {"do": "modal", "choice": kind, "button": "Hire", "timeout": 6}, {"do": "wait", "seconds": 1}]
+        st = self.play(steps, "hire companions")
+        said = " | ".join(m for m in self.messages(st) if "hire" in m.lower() or "compan" in m.lower())
+        if re.search(r"hired for an hour", said):
+            self.hired_until = time.time() + 3300
+            self.note(f"COMPANIONS hired a shieldbearer and a mender before {g['title']}: {said}")
+            return True
+        self.wd.trouble(self, "companions", f"hiring companions before {g['title']} gave no hire: {said or 'nothing said'}")
+        self.hired_until = time.time() + 1800   # not tried again for half an hour
+        return False
+
     def chest_stop(self, g):
         """Open the ground's chest if this lap step ended near it and it is not known to be filling (once, then the
         20-hour wait, read from the game's own answer and kept between runs). True when it walked to the chest."""
@@ -858,7 +882,11 @@ class Tester:
         gate = wp().get(f"gate_{g['id']}") or wp()[f"camp_{g['id']}"]
         self.current_ground = g["id"]
         self.note(f"hunting {g['title']} (levels {g['lo']}-{g['hi']}) at level {st.get('level')}")
-        for kind, p in PP.lap_plan(g["id"], skip_z=party_levels(g["id"])):   # alone: never into a party cave
+        # AI4: alone with hired companions, a tester also hunts the ground's party cave (alone without them: never)
+        skip = party_levels(g["id"])
+        if skip and self.hire_companions(g):
+            skip = None
+        for kind, p in PP.lap_plan(g["id"], skip_z=skip):
             st = self.st
             steps = PP.segment_steps(kind, p, here(st))
             for s in steps:

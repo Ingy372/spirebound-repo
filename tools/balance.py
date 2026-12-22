@@ -1001,6 +1001,8 @@ def main(argv):
     problems += gen_teasers.problems()
     import gen_rewards                             # rewards worth keeping: armour ladder, no gold fountain, boss pity, quest keeps
     problems += gen_rewards.problems()
+    import gen_companions                          # AI4 hired companions: 60% of a player, 10% of an hour's income, the share
+    problems += gen_companions.problems()
     import floor2_monsters                         # HL7: every Floor 2 monster drops a material, priced to the floor's coins
     problems += floor2_monsters.problems(monsters)
     import economy_floor2                          # HL8: Floor 2's supply check, materials' uses and hours (Q149)

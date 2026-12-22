@@ -37,6 +37,9 @@ function C.openBoard(player)
 	else
 		w:addButton(2, "List me")
 	end
+	if SpireCompanions then
+		w:addButton(5, "Hire") -- AI4: a hired companion (scripts/spirebound/companions.lua)
+	end
 	w:addButton(4, "Close")
 	w:setDefaultEnterButton(#rows > 0 and 1 or (mine and 3 or 2))
 	w:setDefaultEscapeButton(4)
@@ -85,6 +88,8 @@ function window.onModalWindow(player, windowId, buttonId, choiceId)
 		elseif buttonId == 3 then
 			local _, msg = C.unlist(player)
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, msg)
+		elseif buttonId == 5 and SpireCompanions then
+			SpireCompanions.openWindow(player)
 		end
 	elseif windowId == C.PICK then
 		local c = C.contents()[choiceId]

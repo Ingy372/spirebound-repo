@@ -610,6 +610,15 @@ class Pages:
                       "Captain Dorrow, Hunter Brannoch, Archivist Maren and Guildwarden Sela point to it when asked about a group.",
                       "<code>!lfg</code> is for guilds: it lists you for guild leaders at Guildwarden Sela.",
                       "The Arbiter gives standing for helping newer climbers (see the Arbiter's page)."])
+                + "<h2>Hired companions</h2><p>Climbing alone or as a pair? The Company Board's <b>Hire</b> button hires a "
+                "companion for an hour of your time with it: a <b>shieldbearer</b> (draws monsters to itself), a <b>mender</b> "
+                "(heals you and your other companion) or a <b>striker</b> (melee). Up to two for a party of one or two "
+                "climbers; a party of three or more can't hire. A companion is about 60% as strong as a climber of your level "
+                "and an hour costs about a tenth of what an hour's hunting pays at your level. Each companion takes a share "
+                "of the experience that nobody gets, so a real party always earns more. Companions wait outside town, boss "
+                "rooms and halls and places where players fight; they never fight a boss, a hidden beast or a player, and "
+                "they stand idle while your cavebot runs. Logged-out time doesn't count; the hire ends when your hour is up, "
+                "when it falls, when you die, or when you say <code>!dismiss</code>.</p>"
                 + "<h2>The floor boss's private hall</h2><p>A party leader at the top of the labyrinth can say <code>!private</code> "
                 "to fight the floor boss in a hall of the party's own, after the first kill (see "
                 '<a href="wiki/mech-floor-unlocks.html">floor unlocks</a>).</p>'

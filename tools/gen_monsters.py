@@ -336,6 +336,16 @@ MONSTERS = {
                          attacks=[("melee", 0, 0)], armor=50, defense=50, summon=True, loot=[]),
     "Wolf Companion": dict(desc="a wolf companion", look=(2352, 0, 0, 0, 0, 0), corpse=0, hp=400, xp=0, speed=160, race="blood",
                            attacks=[("melee", 0, -50)], armor=15, defense=15, summon=True, loot=[]),
+    # AI4 hireable companions (tools/gen_companions.py, scripts/spirebound/companions.lua): summoned by the Company Board
+    # with the hirer as master. Health and hits are set from the hirer's level when hired; the melee here does nothing
+    # (it only makes the striker and shieldbearer close in): the script deals their hits. Borrowed Tibia outfits as
+    # placeholders until the art pipeline's looks are approved (ART_REQUESTS.md Batch AI4).
+    "Hired Shieldbearer": dict(desc="a hired shieldbearer", look=(131, 79, 95, 95, 95, 1), corpse=0, hp=100, xp=0, speed=210,
+                               race="blood", attacks=[("melee", 0, 0)], armor=24, defense=24, summon=True, loot=[]),
+    "Hired Mender": dict(desc="a hired mender", look=(130, 95, 87, 87, 95, 1), corpse=0, hp=100, xp=0, speed=210,
+                         race="blood", attacks=[("melee", 0, 0)], armor=8, defense=8, dist=3, summon=True, loot=[]),
+    "Hired Striker": dict(desc="a hired striker", look=(134, 79, 114, 114, 95, 1), corpse=0, hp=100, xp=0, speed=220,
+                          race="blood", attacks=[("melee", 0, 0)], armor=14, defense=14, summon=True, loot=[]),
     # P9b: the Lost Patrol's survivor while he walks home with you (scripts/spirebound/escort.lua); dressed like the watch
     "Patrolman Teodric": dict(desc="Patrolman Teodric", look=(134, 95, 94, 94, 95, 0), corpse=0, hp=900, xp=0, speed=230,
                               race="blood", attacks=[("melee", 0, -20)], armor=25, defense=25, summon=True, loot=[]),

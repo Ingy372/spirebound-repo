@@ -511,3 +511,10 @@ Made by Claude (spell icons: `art/ITEM_RULES.md`; effects: the 18 of ours are du
 
 ## Batch SH2 (2026-12-22): the Spire Shop window's placeholder pictures (Priority: low until launch; the shop is off)
 Until SH5 installs each look, the window's preview and try-on show a Tibia outfit or mount on Jay's PC only, marked "placeholder picture" in the window (`SpireShop.PREVIEW` in `lib/spirebound/shop.lua`): Gilded Duelist 132/140, Ashen Knight 268/269, Starweaver 325/324, Frostpelt Hunter 251/252, Brasswright and the First Ascent leathers 367/366, Masquerade 152/156, Lanternbearer 151/155, Spire Regent 289/288; mounts Emberstag 372, Moonpelt Wolf 390, Brass Strider 369, Glacier Ram and the First Ascent goat 371, Royal Charger 571; the three tack sets on the Dun Fell Pony (2359). Wings, auras, trails, effects, name looks, memorials and guild things show the buyer as they are until their art exists. Replace each when its own art is installed; no new picture is needed for the window itself (its top-bar button uses the client's shop icon).
+
+## Batch AI4 (2026-12-22): hired companions (roadmap AI4; Priority: low, placeholders work)
+Made by the art pipeline (`art/OUTFIT_RULES.md`, humanoid), drawn first by a Fable session and shown to Jay through the lead (sketch first). Until then each wears a borrowed Tibia outfit (knight, mage, warrior) in companion colours.
+
+| ✓ | File names | Size / frames | Note |
+|---|---|---|---|
+| [ ] | `hired_shieldbearer`, `hired_mender`, `hired_striker` (pipeline, humanoid) | 64×64, 12 each | Three plain sellswords of the Company Board, one look per kind so a player tells them apart at a glance: a shieldbearer behind a big round board shield in worn grey-blue; a mender in a long green travelling coat with a satchel of bandages; a striker in a short brown leather jerkin with two light blades. Hired help, not heroes: no gold, no glow. Not Tibia's knight, druid or warrior outfits. Meanwhile looks 131, 130, 134. |
