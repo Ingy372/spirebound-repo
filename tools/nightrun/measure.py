@@ -3,6 +3,9 @@ three Floor 1 grounds, so a change to how damage is dealt can be compared before
 
     python tools/nightrun/night.py measure <label> [--minutes 15] [--here]
     python tools/nightrun/night.py measure compare <before label> <after label>
+    python tools/nightrun/night.py measure <label> --cells "Class:ground:level,...;Class:ground:level,..."
+        (SP2) chosen cells instead of the three grounds: rounds apart by ";", in a round no class and no ground twice.
+        This is us measuring, told where to stand: the testers themselves are never told (tools/nightrun/spellkit.py).
 
 Short proof runs, never a night run: four prepared characters ("Pilot Measure <Class>", made on the night server's own
 database as the proofs make theirs: a copy of the night tester of that class, set to the ground's level, at the temple,
@@ -123,7 +126,28 @@ def stacks(items):
     return tuple(out)
 
 
-def run(label, minutes=15, rounds=None):
+def parse_cells(text):
+    """ "Arcanist:starter_west:7,Vanguard:wasp_fields:19;Arcanist:starter_south:7" -> rounds of (class, ground, level)."""
+    import head as HD
+    known = {g["id"] for g in HD.grounds()}
+    plan = []
+    for part in text.split(";"):
+        rnd = []
+        for c in part.split(","):
+            if not c.strip():
+                continue
+            cls, ground, level = (x.strip() for x in c.split(":"))
+            if cls not in CLASSES or ground not in known:
+                raise SystemExit(f"measure: unknown class or ground in '{c.strip()}' (grounds: {', '.join(sorted(known))})")
+            rnd.append((cls, ground, int(level)))
+        if len({c for c, _, _ in rnd}) < len(rnd) or len({g for _, g, _ in rnd}) < len(rnd):
+            raise SystemExit(f"measure: a round holds a class or a ground twice: {part}")
+        if rnd:
+            plan.append(rnd)
+    return plan
+
+
+def run(label, minutes=15, rounds=None, plan=None):
     import prove as PV
     out = NC.OUT / "measure" / label
     out.mkdir(parents=True, exist_ok=True)
@@ -133,36 +157,34 @@ def run(label, minutes=15, rounds=None):
     print("measure: building the testers' walking map (a few minutes, once)...", flush=True)
     PP.walk_steps(tuple(temple), tuple(HD.wp()[f"gate_{GROUNDS[0][0]}"]), fight=True)
     cells = []
-    for r, plan in enumerate(schedule()[:rounds]):
-        print(f"measure: round {r + 1} of {len(GROUNDS) + 1}: restarting the night server:", NC.server("start"), flush=True)
+    custom = plan is not None
+    if not custom:
+        plan = [[(cls, *GROUNDS[gi]) for cls, gi in rnd if gi is not None] for rnd in schedule()]
+    plan = plan[:rounds]
+    for r, rnd in enumerate(plan):
+        print(f"measure: round {r + 1} of {len(plan)}: restarting the night server:", NC.server("start"), flush=True)
         threads = []
-        for cls, gi in plan:
-            if gi is None:
-                continue
-            ground, level = GROUNDS[gi]
+        for cls, ground, level in rnd:
             how = PV.prepare(cls, level=level, pos=temple, add=stacks(SUPPLIES[cls]), drop=PV.POTIONS, clear_loot=True,
                              char=char_of(cls), account=ACCOUNTS[cls], restart=False)
             print(f"measure: {cls} on {ground} at level {level} [{how}]", flush=True)
-        for cls, gi in plan:
-            if gi is None:
-                continue
-            ground, level = GROUNDS[gi]
+        for cls, ground, level in rnd:
             th = threading.Thread(target=cell, args=(cls, ground, level, minutes, out, cells), daemon=True)
             th.start()
             threads.append(th)
             time.sleep(25)                      # one client at a time reads the run file
         for th in threads:
             th.join(minutes * 60 + 1500)
-        save(label, cells, minutes)
+        save(label, cells, minutes, custom)
     return cells
 
 
-def save(label, cells, minutes):
+def save(label, cells, minutes, custom=False):
     import subprocess
     PAGE.mkdir(parents=True, exist_ok=True)
     commit = Path(NC.FROZEN).name if NC.FROZEN else subprocess.run(
         ["git", "-C", str(NC.ROOT), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip() + " (working folder)"
-    data = dict(label=label, commit=commit, at=time.strftime("%Y-%m-%d %H:%M"), minutes=minutes, cells=cells)
+    data = dict(label=label, commit=commit, at=time.strftime("%Y-%m-%d %H:%M"), minutes=minutes, cells=cells, custom=custom)
     (PAGE / f"{label}.json").write_text(json.dumps(data, indent=1), encoding="utf-8")
     (PAGE / f"{label}.md").write_text(table(data), encoding="utf-8")
 
@@ -171,7 +193,30 @@ def _cells(data):
     return {(c["cls"], c["ground"]): c for c in data["cells"]}
 
 
+def cast_list(c, most=8):
+    """The spells a cell cast, most used first ("ember strike 212, volt strike 40")."""
+    used = sorted(((n, u[1]) for n, u in (c.get("spells") or {}).items()), key=lambda x: -x[1])
+    return ", ".join(f"{n} {k}" for n, k in used[:most]) or "none read"
+
+
+def custom_table(data):
+    L = [f"# Measured hunting: {data['label']}", "",
+         f"Game: commit {data['commit']}, measured {data['at']}. Chosen cells: each class hunted the named ground alone for about "
+         f"{data['minutes']} minutes from the ground's gate, on the night server (`night.py measure --cells`).", "",
+         "| Class | Ground | Level | Experience/hour | Kills/hour | Deaths | Mana potions/hour | Health potions/hour | Spells cast |",
+         "|---|---|---|---|---|---|---|---|---|"]
+    for c in data["cells"]:
+        if c.get("error"):
+            L.append(f"| {c['cls']} | {c['title']} | {c['level']} | broke: {c['error'][:80]} | | | | | |")
+            continue
+        L.append(f"| {c['cls']} | {c['title']} | {c['level']} | {c['xp_h']} | {c['kills_h']:.0f} | {c['died']} | {c['manaPots_h']:.0f} | "
+                 f"{c['potions_h']:.0f} | {cast_list(c)} |")
+    return "\n".join(L) + "\n"
+
+
 def table(data):
+    if data.get("custom"):
+        return custom_table(data)
     L = [f"# Measured hunting: {data['label']}", "",
          f"Game: commit {data['commit']}, measured {data['at']}. Each class hunted each ground alone for about "
          f"{data['minutes']} minutes from the ground's gate, on the night server (`night.py measure`).", "",
@@ -264,6 +309,11 @@ def main(argv):
         i = argv.index("--rounds")
         rounds = int(argv[i + 1])
         del argv[i:i + 2]
+    plan = None
+    if "--cells" in argv:                       # (SP2) chosen cells
+        i = argv.index("--cells")
+        plan = parse_cells(argv[i + 1])
+        del argv[i:i + 2]
     if not argv:
         print(__doc__)
         return 2
@@ -271,6 +321,6 @@ def main(argv):
         print("measure: Jay's own game client is open: not starting")
         return 3
     NC.setup()
-    cells = run(argv[0], minutes, rounds)
+    cells = run(argv[0], minutes, rounds, plan)
     print(table(json.loads((PAGE / f"{argv[0]}.json").read_text(encoding="utf-8"))))
     return 0 if not any(c.get("error") for c in cells) else 1
