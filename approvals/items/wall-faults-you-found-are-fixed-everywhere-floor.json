@@ -1,0 +1,20 @@
+{
+  "id": "wall-faults-you-found-are-fixed-everywhere-floor",
+  "title": "Wall faults you found are fixed everywhere: floor past a corner, holes in walls, stray wall pieces",
+  "kind": "map",
+  "date": "2026-12-22",
+  "status": "fyi",
+  "ask": "Your three pictures, before and after: the statue hall's top-right corner (no square of dirt floor past the wall), the Highrest shed (its opening now has a door), and the stub between two Highrest houses (the alley is closed by one stone wall). A new check in every map build found 183 such spots on Floors 1 and 2 (158 floor squares past a wall, 14 doorways with no door, 6 spots where two kinds of wall met with no join, 5 wrong pieces) and all are fixed; the build now fails if one comes back.",
+  "recommend": "",
+  "old": [
+    ".local/review/walls/before/b_1270_1268.png",
+    ".local/review/walls/before/b_2135_1261.png",
+    ".local/review/walls/before/b_2103_1243.png"
+  ],
+  "new": [
+    ".local/review/walls/after/a_1270_1268.png",
+    ".local/review/walls/after/a_2135_1261.png",
+    ".local/review/walls/after/a_2103_1243.png"
+  ],
+  "pictures": []
+}

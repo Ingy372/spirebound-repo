@@ -147,6 +147,9 @@ def join(m, A, B, z, style, floor="wood", hid=None, merge=True, gaps=()):
     for t in gaps:
         m.ground[(t[0], t[1], z)] = m.pick(floor)
     m.autowall(wall, z, style)
+    for x, y in gaps:                                           # a shed's opening gets the family's open door: a bare
+        if not m.items.get((x, y, z)):                          # gap reads as a missing piece (Jay, 2026-12-22)
+            m.put(x, y, z, f["door_h"] if (x - 1, y) in wall or (x + 1, y) in wall else f["door_v"])
     for x, y in sorted(wall):                                   # windows along the longer runs, away from doors and corners
         near = any(abs(x - d[0]) <= 1 and abs(y - d[1]) <= 1 for d in doors | set(gaps))
         if near or (x + y) % 4:

@@ -84,6 +84,14 @@ FAMILIES = {
     "white":  dict(v=1356, h=1357, pole=1358, corner=1360, wh=1740, wv=1741, door_h=1673, door_v=1670),
     "pale":   dict(v=1450, h=1451, pole=1452, corner=1454, wh=None, wv=None, door_h=1482, door_v=1484),
 }
+WALL_IDS = {i for f in FAMILIES.values() for i in f.values() if i}
+
+
+def WALL_EDGE(x0, y0, x1, y1):
+    """(tile, the tile just outside it) for a building's top row and left column, the two corners whose ground shows
+    past their piece (top right: north and east of it; bottom left: south and west of it)."""
+    out = [((x, y0), (x, y0 - 1)) for x in range(x0 + 1, x1)] + [((x0, y), (x0 - 1, y)) for y in range(y0 + 1, y1)]
+    return out + [((x1, y0), (x1 + 1, y0)), ((x1, y0), (x1, y0 - 1)), ((x0, y1), (x0, y1 + 1)), ((x0, y1), (x0 - 1, y1))]
 
 WALL_IDS = {i for f in FAMILIES.values() for i in f.values() if i}
 
@@ -136,6 +144,8 @@ class Map:
         self.zones = []  # (tier, x1, y1, x2, y2, z or None for all levels); later entries win
         self.rng = random.Random(seed)
         self.buildings = []  # dict(rect=(x0, y0, w, h), z, style, top, roof): every building, for roofs and storeys
+        self.wall_runs = []  # (x0, y0, w, h, z, style, gaps): every rectangle Map.walls laid, its gaps meant to be open
+                             # (doorways, archways): tools/wall_check.py checks the walls stayed whole (Jay, 2026-12-22)
         self.hilltops = set()  # (x, y, z) walkable hill-top tiles (edge pieces added by edge_grounds)
         self.ramp_tiles = {}  # (x, y, z) -> rock face piece that goes under the ramp instead of a blocking one
         self.house_info = {}  # house id -> dict(tier=, portals=[(x, y, z)], tour=(x, y, z)): HouseInfo in world_points.lua
@@ -178,6 +188,7 @@ class Map:
         f = FAMILIES[style]
         gaps = set(gaps)
         x1, y1 = x0 + w - 1, y0 + h - 1
+        self.wall_runs.append((x0, y0, w, h, z, style, frozenset(gaps)))
 
         def near_gap(x, y):
             return any(abs(x - gx) <= 1 and abs(y - gy) <= 1 for gx, gy in gaps)
@@ -632,13 +643,18 @@ class Map:
             out += [edge["d" + c] for c, (a, b) in adj.items() if c in nb and a not in nb and b not in nb]
             return out
 
+        indoors = set()                      # inside a walled rectangle: the outside ground under its own walls (the
+        for x0, y0, w, h, z, _s, _g in getattr(self, "wall_runs", []):   # top row and left column) draws no grass
+            indoors |= {(x, y, z) for x in range(x0 + 1, x0 + w - 1) for y in range(y0 + 1, y0 + h - 1)}   # edge on the floor
+        walled = {p for p, its in self.items.items() if any(i in WALL_IDS for i, _a in its)}
         for (x, y, z), g in list(self.ground.items()):
             here = self.items.get((x, y, z), [])
             if any(i in WALL_IDS for i, _a in here) or (x, y, z) in self.house:
                 continue
             add = []
             if g in under_grass:
-                nb = {d for d, (dx, dy) in d8.items() if self.ground.get((x + dx, y + dy, z)) in grass}
+                nb = {d for d, (dx, dy) in d8.items() if self.ground.get((x + dx, y + dy, z)) in grass and
+                      not ((x, y, z) in indoors and (x + dx, y + dy, z) in walled)}
                 if nb:
                     add += pieces(nb, sets["grass"])
             if g not in no_shore:
@@ -689,6 +705,11 @@ class Map:
         """Last steps before writing: a roof on every building at ground level (over its top storey), then complete
         every multi-piece object."""
         if not getattr(self, "_finished", False):
+            self.wall_grounds()                 # Jay, 2026-12-22: no square of floor past a wall corner (tools/wall_check.py)
+            self.wall_doors()                   # ... no doorway left as a bare hole in a wall
+            self.wall_owners()                  # ... no run that changes kind of wall part way along
+            self.wall_pockets()                 # ... no square of ground boxed in between two kinds of wall
+            self.wall_shapes()                  # ... no post or end piece in the middle of a run
             self.edge_grounds()
             for b in self.buildings:
                 if b["z"] == 7 and b.get("roof"):
@@ -697,6 +718,150 @@ class Map:
             self.house_hearths()
             self.complete_objects()
             self._finished = True
+
+    def _wall_rects(self):
+        """Every tile on or inside a rectangle Map.walls laid, by level."""
+        out = set()
+        for x0, y0, w, h, z, _s, _g in getattr(self, "wall_runs", []):
+            out |= {(x, y, z) for x in range(x0, x0 + w) for y in range(y0, y0 + h)}
+        return out
+
+    def wall_grounds(self):
+        """The top row and left column of a building stand on the outside ground (Map.building keeps it when it is
+        laid); ground painted round a building afterwards (a yard, a lane, grass over a plot) leaves the floor under
+        them, which shows as a square of floor past the wall, worst at the top-right corner (Jay, 2026-12-22: "a tile
+        that didnt match"). Give each such tile the ground just outside it."""
+        rects = self._wall_rects()
+        walled = {p for p, its in self.items.items() if any(i in WALL_IDS for i, _a in its)}
+        for x0, y0, w, h, z, _s, gaps in getattr(self, "wall_runs", []):
+            x1, y1 = x0 + w - 1, y0 + h - 1
+            floor = self.ground.get((x0 + w // 2, y0 + h // 2, z))
+            near_gap = {(gx + a, gy + b) for gx, gy in gaps for a in (-1, 0, 1) for b in (-1, 0, 1)}
+            for (x, y), (ox, oy) in WALL_EDGE(x0, y0, x1, y1):
+                p, o = (x, y, z), (ox, oy, z)
+                if (x, y) in near_gap or floor is None or p not in self.ground or o not in self.ground or p in self.house:
+                    continue
+                if o in rects or o in walled:
+                    continue
+                if self.ground[p] == floor and self.ground[o] != floor:
+                    self.ground[p] = self.ground[o]
+
+    def wall_doors(self):
+        """A one-tile opening left in the wall of a small building (a shed, a workshop, a lean-to) gets the family's
+        own open door: a bare gap reads as a missing piece (Jay, 2026-12-22). Halls over 16 tiles keep open archways."""
+        for x0, y0, w, h, z, style, gaps in getattr(self, "wall_runs", []):
+            if w > 16 or h > 16:
+                continue
+            f = FAMILIES[style]
+            for gx, gy in gaps:
+                if (gx + 1, gy) in gaps or (gx - 1, gy) in gaps or (gx, gy + 1) in gaps or (gx, gy - 1) in gaps:
+                    continue                                    # a double opening is an archway
+                p = (gx, gy, z)
+                if p not in self.ground or self.items.get(p):
+                    continue
+                self.put(gx, gy, z, f["door_h"] if gy in (y0, y0 + h - 1) else f["door_v"])
+
+    def wall_owners(self):
+        """A building's wall tile that another kind of wall was laid over (the stepped town wall over a house's corner)
+        while the building's own wall runs straight on from it: the run changes kind part way, with no join (Jay,
+        2026-12-22). The tile takes the building's own piece back, chosen as Map.walls chooses it."""
+        kind = {i: fam for fam, f in FAMILIES.items() for i in f.values() if i}
+        for b in self.buildings:
+            x0, y0, w, h = b["rect"]
+            z, style = b["z"], b["style"]
+            if style not in FAMILIES:
+                continue
+            f = FAMILIES[style]
+            x1, y1 = x0 + w - 1, y0 + h - 1
+            rim = {(x, y) for x in range(x0, x1 + 1) for y in (y0, y1)} | {(x, y) for y in range(y0, y1 + 1) for x in (x0, x1)}
+            for x, y in rim:
+                p = (x, y, z)
+                its = self.items.get(p, [])
+                fams = {kind[i] for i, _a in its if i in kind}
+                if not fams or style in fams:
+                    continue
+                own = [q for q in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)) if q in rim and
+                       any(kind.get(i) == style for i, _a in self.items.get((q[0], q[1], z), []))]
+                if not own:
+                    continue
+                piece = (f["pole"] if (x, y) == (x0, y0) else f["v"] if (x, y) == (x0, y1) else f["corner"] if (x, y) == (x1, y1)
+                         else f["h"] if y in (y0, y1) else f["v"])
+                self.items[p] = [(piece, b"")] + [(i, a) for i, a in its if i not in kind]
+
+    def pocket_family(self, p, fam_at, outdoors):
+        """The kind of wall to close p with when p is a single square of outside ground walled in on three sides by
+        two kinds of wall and opening onto wider ground (not the end of a one-tile alley, which is a lane), else None."""
+        x, y, z = p
+        sides = {(dx, dy): fam_at.get((x + dx, y + dy, z)) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))}
+        ring = [f for f in sides.values() if f]
+        if len(ring) != 3 or len(set(ring)) < 2:
+            return None
+        (ox, oy), = [d for d, f in sides.items() if not f]
+        q = (x + ox, y + oy, z)
+        if not outdoors(q):
+            return None
+        if (q[0] + oy, q[1] + ox, z) in fam_at and (q[0] - oy, q[1] - ox, z) in fam_at:
+            return None                                          # a lane between two walls goes on: not a pocket
+        return max(set(ring), key=ring.count)
+
+    def wall_pockets(self):
+        """A single square of outside ground walled in on three sides by two kinds of wall (a building against the
+        stepped town wall) is a corner nobody can use and reads as a stray square of grass between the walls (Jay,
+        2026-12-22). It takes the wall of the kind most round it; a dead end carries no way through, so no path is cut.
+        Map.wall_shapes then fits each piece to its neighbours."""
+        kind = {i: fam for fam, f in FAMILIES.items() for i in f.values() if i}
+        rects = self._wall_rects()
+        keep = {tuple(v[:3]) for v in self.points.values() if isinstance(v, tuple) and len(v) >= 3}
+        fam_at = {}
+        for p, its in self.items.items():
+            for i, _a in its:
+                if i in kind:
+                    fam_at[p] = kind[i]
+                    break
+
+        def outdoors(q):
+            return q in self.ground and q not in rects and q not in fam_at
+
+        cand = {(x + a, y + b, z) for (x, y, z) in fam_at for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))}
+        for p in sorted(cand):
+            if not outdoors(p) or self.items.get(p) or p in self.house or p in keep or p in self.road_tiles:
+                continue
+            fam = self.pocket_family(p, fam_at, outdoors)
+            if fam:
+                self.put(*p, FAMILIES[fam]["v"])
+                fam_at[p] = fam
+
+    def wall_shapes(self):
+        """Every wall piece whose shape does not fit its neighbours is chosen again from its family (FAMILIES): a
+        post in the middle of a run (a room's corner laid over an outer wall), a horizontal piece in a vertical run
+        or the other way round, an L corner with nothing to join (tools/wall_check.py SHAPE)."""
+        kind = {}
+        for fam, f in FAMILIES.items():
+            for k in ("v", "h", "pole", "corner", "wh", "wv", "door_h", "door_v"):
+                if f.get(k):
+                    kind.setdefault(f[k], (fam, k))
+        walls = {}
+        for p, its in self.items.items():
+            for i, _a in its:
+                if i in kind:
+                    walls[p] = (i, kind[i])
+                    break
+        for (x, y, z), (iid, (fam, k)) in walls.items():
+            n, e, s, w = ((x, y - 1, z) in walls, (x + 1, y, z) in walls, (x, y + 1, z) in walls, (x - 1, y, z) in walls)
+            f = FAMILIES[fam]
+            new = None
+            if k == "pole" and e and w and not (n or s):
+                new = f["h"]
+            elif k == "pole" and n and s and not (e or w):
+                new = f["v"]
+            elif k in ("h", "wh") and (n or s) and not (e or w):
+                new = f["v"]
+            elif k in ("v", "wv") and (e or w) and not (n or s):
+                new = f["h"]
+            elif k == "corner" and not (n or w):
+                new = f["h"] if e else f["v"] if s else f["pole"]
+            if new:
+                self.items[(x, y, z)] = [(new if i == iid else i, a) for i, a in self.items[(x, y, z)]]
 
     def write(self, out=OUT):
         self.finish()
@@ -945,6 +1110,15 @@ def main(argv):
             if over:
                 sys.exit(f"FAIL: Floor {fl} finished-place check over its limits (" +
                          ", ".join(f"{r}: {counts[r]} > {limits[r]}" for r in over) + ")")
+        import wall_check                   # Jay, 2026-12-22: no floor past a corner, no hole, no stray piece in a wall
+        m.finish()
+        found = wall_check.check(m)
+        print("wall check: " + ", ".join(f"{v} {k.lower()}" for k, v in wall_check.counts(found).items()) +
+              " (python tools/wall_check.py)")
+        if found:
+            for f in found[:20]:
+                print("  " + wall_check.describe(f))
+            sys.exit("FAIL: wall faults on Floors 1 and 2 (python tools/wall_check.py)")
     out = m.write()
     m.preview()
     print(f"map: {len(m.ground)} tiles, {sum(len(v) for v in m.items.values())} items, {len(m.houses)} houses, "

@@ -429,9 +429,8 @@ def _houses(T):
         T.keep.add((ex - T.ox, ey - T.oy))
         dx, dy, _ = m.houses[hid]["door"]
         T.doors.append((dx - T.ox, dy - T.oy, H["door"]))
-    for (x, y) in P.GARDEN_WALL:
-        m.autowall([T.w(x, y)], Z, "stone")
-        T.solid.add((x, y))
+    m.autowall([T.w(x, y) for (x, y) in P.GARDEN_WALL], Z, "stone")     # one run, so its pieces join
+    T.solid |= set(P.GARDEN_WALL)
 
 
 # ------------------------------------------------------------------------------------------------ streets

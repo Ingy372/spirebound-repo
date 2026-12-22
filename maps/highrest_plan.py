@@ -140,7 +140,8 @@ HOUSES = [
     dict(hid=205, name="Rimside 3", A=(35, 50, 6, 6), door="n", style="timber", roof="moss", leanto=(35, 55, 6, 4),
          gap=(37, 58), yard="trough"),
 ]
-GARDEN_WALL = [(10, 37)]           # closes the gap between Ledge Row 1 and 2 (the Switchback stays the only way up)
+GARDEN_WALL = [(10, y) for y in range(37, 45)]   # closes the gap between Ledge Row 1 and 2 (the Switchback stays the only way
+# up): the whole one-tile alley between the two houses, so no grass square is left boxed in by the walls (Jay, 2026-12-22)
 
 # ------------------------------------------------------------------ the goods winch and the lookouts
 WINCH = (47, 61, 7, 5)             # a timber platform at the cliff edge at the end of Winch Lane
