@@ -78,19 +78,30 @@ SpireTest.add("adventure AD2: secrets pay a purse and keepsakes; riddles name no
 	SpireTest.eq(SpireSecrets.purse(1), 1000, "Floor 1 purse (Jay: always a medium gold reward)")
 	local gear, banned = 0, { "Hearthgate", "Millcross", "Vesper", "north", "south", "east", "west", "Floor" }
 	for _, g in ipairs(SpireWilds.grounds) do table.insert(banned, (g.title:gsub("^[Tt]he ", ""))) end
-	-- AD8: Floor 2's riddles too (Floors 3-10 still have the old directions): its town, its people and its roles
+	-- AD8: every floor's riddles (Floors 3-10 since 2026-12-22): every town, every floor's name, the townsfolk's roles and
+	-- the taskmasters (the generator's check_riddles refuses the same words before it writes)
 	for _, word in ipairs({ "Highrest", "Doral", "Priest", "Quartermaster", "Taskmaster", "Banker", "Merchant", "Outfitter",
-		"Elder", "Scout" }) do
+		"Elder", "Scout", "Labyrinth", "Rootwell", "Lakehold", "Ringhold", "Cinderhold", "Reedhaven", "Rimewatch", "Last Market",
+		"Bluegate", "Fogwood", "Emberreach", "Glasswater", "Frostspire", "Hollow Bazaar", "Ilsa", "Varn", "Kesh", "Brenna",
+		"Otho", "Sigra", "Marlo", "Quillan" }) do
 		table.insert(banned, word)
 	end
-	local riddled = { [1] = true, [2] = true }
+	local riddled = {}
+	for n = 1, 10 do
+		riddled[n] = true
+	end
+	local count = {}
 	for _, s in ipairs(SpireSecrets.list) do
 		if s.floor == 1 and type(s.reward) == "table" and s.reward.gear then gear = gear + 1 end
 		if riddled[s.floor] then
+			count[s.floor] = (count[s.floor] or 0) + 1
 			for _, word in ipairs(banned) do
 				if s.hint:lower():find(word:lower(), 1, true) then error(s.id .. "'s riddle names " .. word) end
 			end
 		end
+	end
+	for n = 2, 10 do
+		SpireTest.eq(count[n], 12, "floor " .. n .. " has twelve riddled secrets")
 	end
 	SpireTest.eq(gear + 1, 3, "three gear secrets on Floor 1 (two from the table, the shrine's pendant from its fight)")
 	for _, g in ipairs(SpireGearData.secretGear) do
