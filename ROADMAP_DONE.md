@@ -4,6 +4,9 @@ Ticked tasks moved out of `ROADMAP.md` so each session reads less. Same phase he
 
 ---
 
+## Later — after the friends test (not ordered yet) (2026-12-22)
+- [x] **R23 Item repairs, only if Jay wants them** (cut from R10b, 2026-12-21; Q160, recommended: none): if Jay picks wear from dying, a death leaves the Spirebound pieces worn "battered" (5% less power) until a smith mends them for about 5 minutes of that floor's hunting each, Normal mode only; design `docs/superpowers/specs/2026-12-21-gold-sinks-repairs-and-travel-design.md`. Done when: Jay has answered Q160, and either nothing is built (his answer is none) or a test character dies, finds its sword battered, pays the smith and gets the full power back, with `tools/balance.py` pricing the repair. Done 2026-12-22: Jay answered Q160 with the recommendation ("for the questions that you had earlier. i will take your recommendations on all of them."): no repairs, gear never wears out, so nothing is built; DESIGN.md section 10 says so.
+
 ## Step 4i — From Jay's answers of 2026-12-08 ("ill take your recommendation for all 36 open questions") (2026-12-22)
 - [x] **QA26 The last thirty houses for Floor 1** (QA24): Floor 1 has 149 homes, about 2.6 times the 59 it had; the open country left near roads is used up. Lay one or two new lanes (with the road routine, so they wind and get lamps) into the open land south of Southfield and east of East Cross and put about thirty houses along them with `maps/hamlets.py`. Done when: about 180 Floor 1 homes, walk test and finished-place check clean, before and after pictures on the approvals page. Done 2026-12-22: new winding lanes at Oldfield (west of the Watch Road) and Larkfield (north-east meadows) and more lots at Watchside and Highmeadow: 23 more houses, Floor 1 has 172 houses and 6 inn rooms (178 homes); inn rooms renumbered 2201-2203 and 2211-2213 before anyone could rent them. Walk test and finished-place check clean; pictures on the approvals page.
 

@@ -8,46 +8,7 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
-### Q161. Vesper, the AI info broker: what may she sell? (2026-12-21, roadmap AI3; design `docs/superpowers/specs/2026-12-21-ai-info-broker-design.md`)
-She would talk freely in her own voice and sell riddles. You said hints must be thick riddles and nothing should point at a secret.
-- **My recommendation:** she sells only the riddle a secret already has (the same text a message bottle gives), for a secret on your floor that you haven't found and nobody has sold, at half what selling it pays, one a day per character. Never a place, a direction, a plainer hint or what it pays.
-- **Other ways:** she talks but sells nothing (the board stays as it is); or she also sells a second, plainer hint at a higher price (easier to find secrets, against your "incredibly difficult" rule).
-- **Jay's answer:**
-
-### Q162. Let Vesper talk through the paid AI? (2026-12-21, roadmap AI3)
-Her talk would use the same small model and key as "Ask the Arbiter" (AI5), inside the same daily spending cap ($0.50 a day for everything), 15 lines per player a day. Her riddle shop works without the AI.
-- **My recommendation:** yes, share the Ask the Arbiter key and cap; no extra cost beyond what AI5 already asks.
-- **Other ways:** keywords only, no AI talk (free, but she reads like any other shopkeeper); or give her a cap of her own on top.
-- **Jay's answer:**
-
-### Q163. Hired companions: how strong, and what do they cost? (2026-12-21, roadmap AI4; design `docs/superpowers/specs/2026-12-21-hireable-companions-design.md`)
-A climber in a party of one or two real players could hire up to two companions (shieldbearer, mender, striker) for an hour, to do group grounds alone.
-- **My recommendation:** about 60% of a real player of the hirer's level; about 10% of an hour's hunting income per hour; each companion takes a party member's share of the experience, which is lost, so a real party earns about twice as much per head and people still look for each other.
-- **Other ways:** stronger (80%) and dearer, for a smoother solo game but less reason to group; or no experience cut, only gold (solo with companions would then out-earn real groups).
-- **Jay's answer:**
-
-### Q164. Hired companions: where may they go, and do they talk? (2026-12-21, roadmap AI4)
-- **My recommendation:** every hunting ground, the party caves and the Underkeep; never floor bosses' first kills, private boss halls, the Monument, first-kill loot or any title; never in PvP; idle while their hirer's cavebot is on. At launch they speak fixed lines only; free AI talk can come later under the same caps.
-- **Other ways:** let them help at floor bosses after the first kill (repeat kills); or give them AI talk from the start (more cost, more to check).
-- **Jay's answer:**
-
-### Q160. Item repairs: should gear wear out at all? (2026-12-21, roadmap R10b)
-The plan lists repair costs as a way gold leaves the game, but repairs only work if weapons and armour wear out, and wear is a chore (watching a bar, walking to a smith). The other half of the task, travel fees between the floor towns, is built: both towns' Runewrights now sell both towns' Waycrystals. Details: `docs/superpowers/specs/2026-12-21-gold-sinks-repairs-and-travel-design.md`.
-- **My recommendation:** no repairs. Gear never wears out. The other sinks already take out enough gold (no floor floods with gold in the balance tables).
-- **Other ways:** wear only from dying: the Spirebound pieces you wore are "battered" (5% weaker) until a smith mends them for about 5 minutes of hunting income each (Normal mode only). Or Tibia-style refills for the few rings and amulets that already wear out.
-- **Jay's answer:**
-
-### Q158. A new character's money for potions, levels 2 to 10: keep it as it is? (2026-12-21, roadmap NR6 parts a and c)
-The first night runs said new characters had too little money for potions at levels 2 to 8 and died without any. Checked: they had the money (560 to 1,140 gold in the bank) but a shop bug kept them from buying, since fixed. By the numbers, a new character leaves the Arrival Yard with 5 health and 5 mana potions and 100 gold from the yard quest, reaches level 8 in about 7 minutes of hunting with about 270 gold, and can stock at least one more half-hour trip of potions at every level up to 10; every hunting ground at those levels pays at least twice what its potions cost. The rat cellar (part a) was measured the same way: a newcomer who fights at the doorway as the yard teaches does not die. The table is in ECONOMY.md, and the economy check now fails if a price change ever makes these levels too tight.
-- **My recommendation:** keep both as they are, and look again at the next night run.
-- **Other ways:** a bigger cushion: 10 health and 10 mana potions in the Registrar's kit instead of 5 each (about 475 gold more per character).
-- **Jay's answer:**
-
-### Q159. Portuguese and Spanish: should item and monster names stay in English? (2026-12-21, roadmap 6.3)
-All of Floor 1 now speaks Portuguese and Spanish: every person, every quest, the riddles, the rumours and the First Climb's records. What is left is item and monster names. The game window shows those in English whatever we do: the battle list, the market and the item names come from the client itself, so a translated name would show only in a few chat lines and would not match what players see, search for and trade by. Tibia itself never translated them either.
-- **My recommendation:** keep item, monster and place names in English in every language (as the translations already do, like the keywords players type), and translate only the sentences around them. That finishes 6.3 for Floor 1; Floors 2 and up follow the same way.
-- **Other ways:** translate item and monster names in the look text only ("Você vê uma short sword" becomes "Você vê uma espada curta"), knowing the market and battle list stay English.
-- **Jay's answer:**
+*None open right now (Jay answered Q158 to Q164 on 2026-12-22).*
 
 ---
 
@@ -56,6 +17,48 @@ All of Floor 1 now speaks Portuguese and Spanish: every person, every quest, the
 ---
 
 ## Answered
+
+### Q164. Hired companions: where may they go, and do they talk? (2026-12-21, roadmap AI4)
+- **My recommendation:** every hunting ground, the party caves and the Underkeep; never floor bosses' first kills, private boss halls, the Monument, first-kill loot or any title; never in PvP; idle while their hirer's cavebot is on. At launch they speak fixed lines only; free AI talk can come later under the same caps.
+- **Other ways:** let them help at floor bosses after the first kill (repeat kills); or give them AI talk from the start (more cost, more to check).
+- **Jay's answer (2026-12-22):** "for the questions that you had earlier. i will take your recommendations on all of them." (all seven open questions, Q158 to Q164, answered together). So the recommendation stands as the decision: Companions may go to every hunting ground, the party caves and the Underkeep; never to floor bosses' first kills, private boss halls, the Monument, first-kill loot or any title; never in PvP; they stand idle while their hirer's cavebot is on. At launch they speak fixed lines only; free AI talk can come later under the same caps.
+
+### Q163. Hired companions: how strong, and what do they cost? (2026-12-21, roadmap AI4; design `docs/superpowers/specs/2026-12-21-hireable-companions-design.md`)
+A climber in a party of one or two real players could hire up to two companions (shieldbearer, mender, striker) for an hour, to do group grounds alone.
+- **My recommendation:** about 60% of a real player of the hirer's level; about 10% of an hour's hunting income per hour; each companion takes a party member's share of the experience, which is lost, so a real party earns about twice as much per head and people still look for each other.
+- **Other ways:** stronger (80%) and dearer, for a smoother solo game but less reason to group; or no experience cut, only gold (solo with companions would then out-earn real groups).
+- **Jay's answer (2026-12-22):** "for the questions that you had earlier. i will take your recommendations on all of them." (all seven open questions, Q158 to Q164, answered together). So the recommendation stands as the decision: A hired companion is about 60% of a real player of the hirer's level and costs about 10% of an hour's hunting income per hour; each companion takes a party member's share of the experience, which is lost, so a real party earns about twice as much per head and people still look for each other.
+
+### Q162. Let Vesper talk through the paid AI? (2026-12-21, roadmap AI3)
+Her talk would use the same small model and key as "Ask the Arbiter" (AI5), inside the same daily spending cap ($0.50 a day for everything), 15 lines per player a day. Her riddle shop works without the AI.
+- **My recommendation:** yes, share the Ask the Arbiter key and cap; no extra cost beyond what AI5 already asks.
+- **Other ways:** keywords only, no AI talk (free, but she reads like any other shopkeeper); or give her a cap of her own on top.
+- **Jay's answer (2026-12-22):** "for the questions that you had earlier. i will take your recommendations on all of them." (all seven open questions, Q158 to Q164, answered together). So the recommendation stands as the decision: Yes: Vesper's talk shares the Ask the Arbiter key and cap (the same small model, inside the same $0.50-a-day spending cap for everything, 15 lines per player a day); no extra cost beyond what AI5 already asks. Her riddle shop works without the AI.
+
+### Q161. Vesper, the AI info broker: what may she sell? (2026-12-21, roadmap AI3; design `docs/superpowers/specs/2026-12-21-ai-info-broker-design.md`)
+She would talk freely in her own voice and sell riddles. You said hints must be thick riddles and nothing should point at a secret.
+- **My recommendation:** she sells only the riddle a secret already has (the same text a message bottle gives), for a secret on your floor that you haven't found and nobody has sold, at half what selling it pays, one a day per character. Never a place, a direction, a plainer hint or what it pays.
+- **Other ways:** she talks but sells nothing (the board stays as it is); or she also sells a second, plainer hint at a higher price (easier to find secrets, against your "incredibly difficult" rule).
+- **Jay's answer (2026-12-22):** "for the questions that you had earlier. i will take your recommendations on all of them." (all seven open questions, Q158 to Q164, answered together). So the recommendation stands as the decision: Vesper sells only the riddle a secret already has (the same text a message bottle gives), for a secret on the buyer's floor that the buyer hasn't found and nobody has sold, at half what selling it pays, one a day per character. Never a place, a direction, a plainer hint or what it pays.
+
+### Q160. Item repairs: should gear wear out at all? (2026-12-21, roadmap R10b)
+The plan lists repair costs as a way gold leaves the game, but repairs only work if weapons and armour wear out, and wear is a chore (watching a bar, walking to a smith). The other half of the task, travel fees between the floor towns, is built: both towns' Runewrights now sell both towns' Waycrystals. Details: `docs/superpowers/specs/2026-12-21-gold-sinks-repairs-and-travel-design.md`.
+- **My recommendation:** no repairs. Gear never wears out. The other sinks already take out enough gold (no floor floods with gold in the balance tables).
+- **Other ways:** wear only from dying: the Spirebound pieces you wore are "battered" (5% weaker) until a smith mends them for about 5 minutes of hunting income each (Normal mode only). Or Tibia-style refills for the few rings and amulets that already wear out.
+- **Jay's answer (2026-12-22):** "for the questions that you had earlier. i will take your recommendations on all of them." (all seven open questions, Q158 to Q164, answered together). So the recommendation stands as the decision: No repairs. Gear never wears out. The other sinks already take out enough gold (no floor floods with gold in the balance tables).
+
+### Q159. Portuguese and Spanish: should item and monster names stay in English? (2026-12-21, roadmap 6.3)
+All of Floor 1 now speaks Portuguese and Spanish: every person, every quest, the riddles, the rumours and the First Climb's records. What is left is item and monster names. The game window shows those in English whatever we do: the battle list, the market and the item names come from the client itself, so a translated name would show only in a few chat lines and would not match what players see, search for and trade by. Tibia itself never translated them either.
+- **My recommendation:** keep item, monster and place names in English in every language (as the translations already do, like the keywords players type), and translate only the sentences around them. That finishes 6.3 for Floor 1; Floors 2 and up follow the same way.
+- **Other ways:** translate item and monster names in the look text only ("Você vê uma short sword" becomes "Você vê uma espada curta"), knowing the market and battle list stay English.
+- **Jay's answer (2026-12-22):** "for the questions that you had earlier. i will take your recommendations on all of them." (all seven open questions, Q158 to Q164, answered together). So the recommendation stands as the decision: Keep item, monster and place names in English in every language (as the translations already do, like the keywords players type), and translate only the sentences around them. That finishes 6.3 for Floor 1; Floors 2 and up follow the same way.
+
+### Q158. A new character's money for potions, levels 2 to 10: keep it as it is? (2026-12-21, roadmap NR6 parts a and c)
+The first night runs said new characters had too little money for potions at levels 2 to 8 and died without any. Checked: they had the money (560 to 1,140 gold in the bank) but a shop bug kept them from buying, since fixed. By the numbers, a new character leaves the Arrival Yard with 5 health and 5 mana potions and 100 gold from the yard quest, reaches level 8 in about 7 minutes of hunting with about 270 gold, and can stock at least one more half-hour trip of potions at every level up to 10; every hunting ground at those levels pays at least twice what its potions cost. The rat cellar (part a) was measured the same way: a newcomer who fights at the doorway as the yard teaches does not die. The table is in ECONOMY.md, and the economy check now fails if a price change ever makes these levels too tight.
+- **My recommendation:** keep both as they are, and look again at the next night run.
+- **Other ways:** a bigger cushion: 10 health and 10 mana potions in the Registrar's kit instead of 5 each (about 475 gold more per character).
+- **Jay's answer (2026-12-22):** "for the questions that you had earlier. i will take your recommendations on all of them." (all seven open questions, Q158 to Q164, answered together). So the recommendation stands as the decision: Keep both as they are (the rat cellar, part a, and the potion money at levels 2 to 10, part c), and look again at the next night run.
+
 
 ### Q166. Spell progression now that sword skills are shelved (2026-12-21)
 Jay: "we also need to look at spell progression since we have removed the sword skill system". Every class had one attack spell until level 11 or 12, the casters got nothing in place of sword skills, the Vanguard had no area attack until 33, the Mystic lost its party heal and levels 45 to 60 were thin.

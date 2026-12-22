@@ -437,7 +437,7 @@ When a floor boss dies for the first time, the credited players get a 1-hour hea
 | Trophy Hall | Stands for boss trophies (cosmetic drops). Visitors see who you've beaten. |
 | Garden & Fish Pond **(Claude's idea)** | Grow herbs for cooking; stock a pond with fish you caught (shows off your collection, slowly breeds bait). |
 | Mannequins **(Claude's idea)** | Display outfits and gear sets. |
-| Workshop Bench **(Claude's idea)** | Craft and repair at home. *(Waits for a crafting system; not built yet.)* |
+| Workshop Bench **(Claude's idea)** | Craft at home. *(Waits for a crafting system; not built yet. No repairs: gear never wears out, Q160, Jay 2026-12-22.)* |
 | Open House **(Claude's idea)** | Owners can open their house to the public for 2 hours; it appears on a list in town. Great for showing off and for gambling nights. |
 | Guild Hall War Room **(Claude's idea)** | Guild halls get a war board showing active wars and a teleport to agreed war arenas. |
 
@@ -595,7 +595,7 @@ Jay, 2026-11-16: *"i think each spawn should be a little different. there should
 
 ## 10. Economy
 
-- Gold / platinum / crystal coins. Gold enters from monster loot, quests, secrets sold to the broker, fishing. Gold leaves through: blessings, rent, travel fees, NPC supplies, guild/war fees, Fortune Hall cut, skull fines, repair costs **(Claude's call on sink list)**.
+- Gold / platinum / crystal coins. Gold enters from monster loot, quests, secrets sold to the broker, fishing. Gold leaves through: blessings, rent, travel fees, NPC supplies, guild/war fees, Fortune Hall cut, skull fines **(Claude's call on sink list)**. **No repairs: gear never wears out** (Jay, 2026-12-22, Q160, taking the recommendation: "for the questions that you had earlier. i will take your recommendations on all of them."); the other sinks take out enough gold.
 - Market in every town depot (Canary's built-in market).
 - **Trade materials and crafting (Claude's call, Jay can veto; 2026-11-12):** every monster drops a material (honeycomb, wolf paw, turtle shell, rope belt...). NPCs pay almost nothing for materials, but town crafters turn them plus a fee into things no shop sells (sniper arrows, piercing bolts, outfit addons) or into supplies cheaper than the shop price. That is what makes hunters trade with each other. NPCs buy gear back at about a fifth of its price, so selling to players always pays more.
 - **Burn-rate check:** `tools/gen_economy.py` models gold in and supplies out for every hunting ground and vocation and writes ECONOMY.md. The build fails if a vocation loses money where it is meant to hunt, or if a recipe isn't worth crafting.
