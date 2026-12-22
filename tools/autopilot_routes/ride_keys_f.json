@@ -1,0 +1,246 @@
+{
+ "character": "Pilot Arcanist",
+ "noSpells": true,
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2072,
+    1249,
+    7
+   ],
+   "note": "the Downs, in the open"
+  },
+  {
+   "do": "say",
+   "text": "/pilot clear"
+  },
+  {
+   "do": "say",
+   "text": "/pilot look 2003"
+  },
+  {
+   "do": "say",
+   "text": "/pilot mount 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "pickmount",
+   "look": 2359
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "shot",
+   "name": "ridekey_arcanist_down"
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ridekey_arcanist_up"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "say",
+   "text": "/pilot look 2004"
+  },
+  {
+   "do": "say",
+   "text": "/pilot mount 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "pickmount",
+   "look": 2359
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "shot",
+   "name": "ridekey_mystic_down"
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ridekey_mystic_up"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "say",
+   "text": "/pilot look 2005"
+  },
+  {
+   "do": "say",
+   "text": "/pilot mount 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "pickmount",
+   "look": 2359
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "shot",
+   "name": "ridekey_vanguard_f_down"
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ridekey_vanguard_f_up"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "say",
+   "text": "/pilot look 2006"
+  },
+  {
+   "do": "say",
+   "text": "/pilot mount 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "pickmount",
+   "look": 2359
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "shot",
+   "name": "ridekey_ranger_f_down"
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ridekey_ranger_f_up"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  }
+ ],
+ "floors": [
+  2
+ ],
+ "about": "HL17: the four women's looks: the pony picked once in the outfit window (as a player first does), then down and up with the mount key. Needs a woman character: the game only lets a character wear its own sex's body and every Pilot is a man, so the run sets Pilot Arcanist to a woman first and back after"
+}

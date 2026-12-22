@@ -1,0 +1,342 @@
+{
+ "character": "Pilot Vanguard",
+ "noSpells": true,
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2072,
+    1249,
+    7
+   ],
+   "note": "the Downs, in the open"
+  },
+  {
+   "do": "say",
+   "text": "/pilot clear"
+  },
+  {
+   "do": "say",
+   "text": "/pilot look 2001"
+  },
+  {
+   "do": "say",
+   "text": "/pilot mount 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "shot",
+   "name": "ridekey_vanguard_down"
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ridekey_vanguard_up"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "say",
+   "text": "/pilot look 2002"
+  },
+  {
+   "do": "say",
+   "text": "/pilot mount 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "shot",
+   "name": "ridekey_ranger_down"
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ridekey_ranger_up"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "say",
+   "text": "/pilot look 2003"
+  },
+  {
+   "do": "say",
+   "text": "/pilot mount 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "shot",
+   "name": "ridekey_arcanist_down"
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ridekey_arcanist_up"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "say",
+   "text": "/pilot look 2004"
+  },
+  {
+   "do": "say",
+   "text": "/pilot mount 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "shot",
+   "name": "ridekey_mystic_down"
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ridekey_mystic_up"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "say",
+   "text": "/pilot look 2005"
+  },
+  {
+   "do": "say",
+   "text": "/pilot mount 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "shot",
+   "name": "ridekey_vanguard_f_down"
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ridekey_vanguard_f_up"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "say",
+   "text": "/pilot look 2006"
+  },
+  {
+   "do": "say",
+   "text": "/pilot mount 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "shot",
+   "name": "ridekey_ranger_f_down"
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ridekey_ranger_f_up"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "say",
+   "text": "/pilot look 2007"
+  },
+  {
+   "do": "say",
+   "text": "/pilot mount 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "shot",
+   "name": "ridekey_arcanist_m_down"
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ridekey_arcanist_m_up"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "say",
+   "text": "/pilot look 2008"
+  },
+  {
+   "do": "say",
+   "text": "/pilot mount 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "shot",
+   "name": "ridekey_mystic_m_down"
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "shot",
+   "name": "ridekey_mystic_m_up"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "mountkey"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "say",
+   "text": "/pilot look 2001"
+  }
+ ],
+ "floors": [
+  2
+ ],
+ "about": "HL17: every class look (both sexes) gets down and up again with the mount key, as a player does; a picture down and up for each"
+}
