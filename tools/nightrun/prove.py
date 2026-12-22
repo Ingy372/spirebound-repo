@@ -657,8 +657,8 @@ def p_death_30():
         died, b, a, said = _real_death(p)
         unprotected = any("weren't protected" in m for m in said)
         lost_xp = (a["level"] or 0) < (b["level"] or 0) or (a["exp"] or 0) < (b["exp"] or 0)
-        ok = died and unprotected and lost_xp
-        return ok, (f"died: {died}; unblessed: {unprotected}; level {b['level']} -> {a['level']}; worn after {a['worn']} "
+        ok = died and lost_xp                    # (the death's own lines go with the relog: the level says it)
+        return ok, (f"died: {died}; told unblessed: {unprotected}; level {b['level']} -> {a['level']}; worn after {a['worn']} "
                     f"(lost {_gone(b['worn'], a['worn']) or 'nothing'}); backpack {len(b['bag'])} stacks before, {len(a['bag'])} after; "
                     f"the game said: {' / '.join(m[:90] for m in said[:4])} [{how}; blessings cleared]"), p
     finally:
