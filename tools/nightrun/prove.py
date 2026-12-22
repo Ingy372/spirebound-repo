@@ -1040,12 +1040,54 @@ def p_own_caster():
                 f"hunted Wolf Copse: {n} attack spells, {kills} kills [{how}]"), p
 
 
+def p_chest():
+    """A lap that passes its ground's chest opens it once; the game's answer to a second try ("fills again in about
+    N hours") is remembered, and the chest is then left alone (the 20-hour wait, kept between runs)."""
+    import head as HD
+    how = prepare("Vanguard", level=22, add=SUPPLIED, clear_loot=True, room=5000)
+    new = NC.sql(f"SELECT id FROM players WHERE name='{CHAR}'")[0][0]
+    mysql(f"DELETE FROM kv_store WHERE key_name LIKE 'player.{new}.spirebound-chests%';")
+    how += "; its own ground-chest records forgotten (the account's first-time records stay: a first open may be the daily refill)"
+    mem = HD.chest_memory()
+    mem.pop(CHAR, None)
+    HD.CHEST_MEMORY.write_text(json.dumps(mem, indent=1, sort_keys=True), encoding="utf-8")
+    p = Proof("chest", "Vanguard")
+    try:
+        p.start()
+        t = p.t
+        g = next(x for x in HD.grounds() if x["id"] == "bramble_run")
+        settled(t)
+        t.hunt_lap(g)                                   # the night run's own lap: the chest is opened on the way
+        opened = t.chests_opened
+        wait1 = HD.chest_memory().get(CHAR, {}).get(g["id"], 0) - time.time()
+        # forget the wait, as a tester whose memory file was lost: the game's own answer must bring it back
+        mem = HD.chest_memory()
+        mem.get(CHAR, {}).pop(g["id"], None)
+        HD.CHEST_MEMORY.write_text(json.dumps(mem, indent=1, sort_keys=True), encoding="utf-8")
+        c = HD.wp()[f"chest_{g['id']}"]                 # the lap walked on past it: back to the lap's spot nearest the chest
+        near = min((pt for k, pt in HD.PP.lap_plan(g["id"]) if k == "hunt" and pt[2] == c[2]),
+                   key=lambda pt: max(abs(pt[0] - c[0]), abs(pt[1] - c[1])))
+        t.walk(near, label="back to the chest's side of the ground")
+        tried = t.chest_stop(g)
+        wait2 = HD.chest_memory().get(CHAR, {}).get(g["id"], 0) - time.time()
+        again = t.chest_stop(g)                         # now it must leave the chest alone
+        log = (p.out / "proof_head.log").read_text(encoding="utf-8") if (p.out / "proof_head.log").exists() else ""
+        said = [ln.split("] ", 1)[-1] for ln in log.splitlines() if "CHEST" in ln]
+        ok = opened == 1 and wait1 > 19 * 3600 and tried and 18 * 3600 < wait2 <= 20 * 3600 and not again
+        return ok, (f"opened on the lap: {opened}; wait kept {wait1 / 3600:.1f} h; with the memory lost it tried again "
+                    f"({tried}) and kept the game's wait {wait2 / 3600:.1f} h; a third pass left it alone ({not again}); "
+                    f"head log: {' / '.join(said)} [{how}]"), p
+    finally:
+        p.stop()
+
+
 PROOFS = {"own_ranger": p_own_ranger, "own_crossbow": p_own_crossbow, "own_caster": p_own_caster,
           "found_weapon": p_found_weapon, "resupply": p_resupply, "weapon10": p_weapon10, "yard": p_yard, "ground_choice": p_ground_choice,
           "give_up": p_give_up, "sell_bank": p_sell_bank, "tier": p_tier, "attack_one": p_attack_one,
           "attack_three": p_attack_three, "heal": p_heal, "quest_step": p_quest_step, "party": p_party,
           "f2_choice": p_f2_choice, "f2_no_boss": p_f2_no_boss, "f2_arrival": p_f2_arrival, "f2_town": p_f2_town,
-          "f2_crystal": p_f2_crystal, "f2_quests": p_f2_quests, "f2_stable": p_f2_stable, "gold_change": p_gold_change, "gold_selfuse": p_gold_selfuse}
+          "f2_crystal": p_f2_crystal, "f2_quests": p_f2_quests, "f2_stable": p_f2_stable, "gold_change": p_gold_change, "gold_selfuse": p_gold_selfuse,
+          "chest": p_chest}
 OFFLINE = {"f2_choice", "f2_no_boss"}         # rule proofs with no client and no server (they run beside a night run)
 
 

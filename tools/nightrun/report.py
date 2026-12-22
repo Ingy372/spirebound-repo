@@ -29,7 +29,7 @@ PLAIN = {
     "spell_unused": "owns a spell never worth casting", "client": "client trouble", "server_lag": "server lag",
     "server_error": "server error", "head": "a bug in the tester itself", "npc_missing": "could not find an NPC",
     "fps": "the game ran under 20 frames a second", "stall": "made no progress for 30 minutes of play",
-    "precheck": "failed the pre-check",
+    "precheck": "failed the pre-check", "chest": "a ground chest gave no answer",
 }
 
 

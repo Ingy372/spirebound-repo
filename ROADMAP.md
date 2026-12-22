@@ -22,7 +22,7 @@ The order for everything still open on Floors 1 and 2. The tasks themselves stay
 | 1 (now) | Spells after sword skills | SP2 (below), then SP1 | started 2026-12-21 |
 | 1 (now) | Map detail, one after another | MW5, MW3, MW6, MW7, MW8 (MW1, MW2, MW4 done 2026-12-21) | started 2026-12-21 |
 | 1 (now) | Every class look can ride | HL17 | started 2026-12-21 |
-| 1 (now) | Small fixes from the testers | the testers open ground chests (NF1 done 2026-12-21) | started 2026-12-21 |
+| 1 (now) | Small fixes from the testers | none open (NF1 and the testers' ground chests done 2026-12-21) | done 2026-12-21 |
 | 1 (now) | Mounts on Tibia's frames | the Chime Hart's directions and walk, then the steer and the ram, playtest only (Q165) | with Jay |
 | 1 (now) | The lead's look at Floor 2 | HL2, HL3 | lead |
 | 2 | Class outfits to hand-drawn standard | OA1, OA2, WB2, then OA3 | waits for the art session |

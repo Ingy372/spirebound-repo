@@ -41,6 +41,13 @@ TIER_GRADE = {1: "rough", 2: "rough", 3: "cut", 4: "cut", 5: "flawless"}
 TIER_GOLD = {1: 500, 2: 1000, 3: 2000, 4: 3500, 5: 6000}
 # what a thing costs in town (the dearer shop where two sell it: Quartermaster Bryn, Fletcher Tamsin)
 PRICE = {"health potion": 50, "mana potion": 56, "ham": 8, "arrow": 2}
+# ground chests (scripts/spirebound/chests.lua): a player opens the chest of a ground when a lap passes near it, then
+# leaves it for the 20 hours it takes to fill again; the waits are kept between runs, per character (lead, 2026-12-21)
+CHEST_REACH = 45            # tiles of walk from where a lap step ends: a chest that close is "passed"
+CHEST_WAIT = 20 * 3600
+CHEST_MEMORY = NC.OUT / "chests.json"
+CHEST_OPENED = re.compile(r"You found .+'s chest|The chest has filled again")
+CHEST_EMPTY = re.compile(r"The chest is empty\. It fills again in about (\d+) hours")
 STALL_SECONDS = 1800      # design 14.3: 30 minutes of play without level or quest progress
 # HL12: Floor 2's small game and evening (scripts/spirebound/floor2_herds.lua, floor2_evening.lua). Testers reach Floor 2
 # with HL13; a tester standing on Floor 2 then, once every two hours of play, hunts a herd on the open land for a moment
@@ -243,6 +250,38 @@ def braces(text):
     return [b.strip().lower() for b in re.findall(r"\{([^}]+)\}", text)]
 
 
+def chest_memory():
+    try:
+        return json.loads(CHEST_MEMORY.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def chest_remember(character, gid, ready):
+    with _lock:
+        m = chest_memory()
+        m.setdefault(character, {})[gid] = round(ready)
+        CHEST_MEMORY.parent.mkdir(parents=True, exist_ok=True)
+        CHEST_MEMORY.write_text(json.dumps(m, indent=1, sort_keys=True), encoding="utf-8")
+
+
+def chest_spot(gid, frm):
+    """(chest, the walkable tile beside it with the shortest walk from frm, that walk) for the ground's chest when it
+    lies on frm's floor within CHEST_REACH tiles of walk; else None."""
+    c = wp().get(f"chest_{gid}")
+    if not c or c[2] != frm[2] or max(abs(c[0] - frm[0]), abs(c[1] - frm[1])) > CHEST_REACH:
+        return None
+    best = None
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            b = (c[0] + dx, c[1] + dy, c[2])
+            if (dx or dy) and PP.planner().ok(b):
+                path = PP.planner().path(tuple(frm), b, lim=CHEST_REACH + 5)
+                if path is not None and len(path) - 1 <= CHEST_REACH and (best is None or len(path) < len(best[2])):
+                    best = (tuple(c), b, path)
+    return best
+
+
 class Tester:
     """One self-playing tester: the head for one class, driving one client."""
 
@@ -275,6 +314,7 @@ class Tester:
         self.current_ground = None
         self.ran_low = 0               # seconds of play when it first needed potions (a town trip for them was due)
         self.bought_potions = 0        # health and mana potions bought this run (the pre-check asks for some)
+        self.chests_opened = 0         # ground chests opened this run
 
     # ------------------------------------------------------------------ plumbing
     @property
@@ -696,6 +736,38 @@ class Tester:
             return xph * (0.5 if s["deaths"] >= 2 else 1)
         return max(fits, key=value)
 
+    def chest_stop(self, g):
+        """Open the ground's chest if this lap step ended near it and it is not known to be filling (once, then the
+        20-hour wait, read from the game's own answer and kept between runs). True when it walked to the chest."""
+        st = self.st
+        if not st or st.get("z") is None:
+            return False
+        who = self.client.character
+        if chest_memory().get(who, {}).get(g["id"], 0) > time.time():
+            return False
+        spot = chest_spot(g["id"], here(st))
+        if not spot:
+            return False
+        c, b, _path = spot
+        self.note(f"CHEST passing {g['title']}'s chest at {c}: opening it")
+        st = self.play(PP.walk_steps(here(self.st), b) + [{"do": "use", "at": list(c)}, {"do": "wait", "seconds": 2}],
+                       f"{g['title']} chest")
+        said = " | ".join(m for m in self.messages(st) if "chest" in m.lower())
+        if CHEST_OPENED.search(said):
+            chest_remember(who, g["id"], time.time() + CHEST_WAIT)
+            self.chests_opened += 1
+            self.note(f"CHEST opened {g['title']}'s chest: {said}")
+        elif CHEST_EMPTY.search(said):
+            hours = int(CHEST_EMPTY.search(said).group(1))
+            chest_remember(who, g["id"], time.time() + hours * 3600)
+            self.note(f"CHEST {g['title']}'s chest is still filling ({hours} hours): leaving it until then")
+        else:
+            # no answer (not reached, or the game refused): not tried again this run, and a trouble for the report
+            chest_remember(who, g["id"], time.time() + 8 * 3600)
+            self.wd.trouble(self, "chest", f"{g['title']}'s chest at {c} gave no answer from {here(self.st)}: "
+                            f"{said or 'nothing said'}")
+        return True
+
     def hunt_lap(self, g):
         st = self.st
         b_xp, b_gold, b_dead, t = st.get("experience", 0), coins(st), self.total("died"), self.played
@@ -709,6 +781,8 @@ class Tester:
                 if s.get("do") == "hunt":
                     s["seconds"], s["home"] = 90, list(gate)
             self.play(steps, f"{g['title']} {kind}")
+            if kind == "hunt":
+                self.chest_stop(g)
             why = self.town_due() or ("a death" if self.total("died") > b_dead else None) \
                 or ("the run's end" if time.time() > getattr(self, "end", 1e18) else None)
             if why:

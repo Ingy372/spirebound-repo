@@ -51,7 +51,8 @@
    "not_tested": "the built-in bot: a separate system with its own checks (M5); the testers play by hand"
   },
   "chests.lua": {
-   "not_tested": "chests: not yet built (roadmap PT2b)"
+   "test": "a tester whose hunting lap passes within 45 tiles of walk of its ground's chest opens it once, then leaves it for the 20 hours it takes to fill (the wait read from the game's answer and kept between runs in .local/nightrun/chests.json); also checked by tools/loadtest.py review --only CH1",
+   "evidence": "CHEST opened"
   },
   "chronicle.lua": {
    "not_tested": "the Chronicle: not yet built (roadmap PT2b)"
