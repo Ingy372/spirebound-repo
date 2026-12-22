@@ -552,6 +552,8 @@ def main(argv):
         import saddle as SD                      # HL10: the testers' First Saddle rule still matches the quest
         import prove as PV
         ok = CV.selftest() and RP.selftest() and WD.selftest() and HD.keepup_selftest() and PV.real_player_selftest() and SD.selftest()
+        import autopilot as APL
+        ok = APL.selftest_planted() and ok         # the autopilot never spams /pilot fightkit (Jay, 2026-12-22)
         import shopper as SH                     # SH8: the testers' shop round still matches the window and catalogue
         ok = SH.selftest_planted() and ok
         import party as PT                       # NR4: the party's places and moves

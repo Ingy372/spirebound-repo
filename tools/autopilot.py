@@ -223,7 +223,46 @@ def find_log(since=0.0):
     return max(logs, key=lambda f: f.stat().st_mtime) if logs else None
 
 
+# The autopilot's own checks (python tools/autopilot.py --selftest; also run by tools/nightrun/night.py selftest).
+# Jay, 2026-12-22, on a test character asking for its spell kit over and over on a server without test commands:
+# "keeps spamming the same thing". The kit is asked at most FIGHTKIT_TRIES times; then the client gives up with one
+# line in its report and never says a slash command aloud again.
+FIGHTKIT_TRIES = 3
+FIGHTKIT_GIVE_UP = "the server did not answer /pilot fightkit: test commands are off here"
+
+
+def selftest(text=None) -> bool:
+    lua = text if text is not None else (ROOT / "client/modules/game_autopilot/autopilot.lua").read_text(encoding="utf-8")
+    problems = []
+    asks = [m.start() for m in re.finditer(r"talk\('/pilot fightkit'\)", lua)]
+    if len(asks) != 1:
+        problems.append("the spell kit is asked for in %d places (one, capped, is expected)" % len(asks))
+    m = re.search(r"FIGHTKIT_TRIES\s*=\s*(\d+)", lua)
+    if not m or int(m.group(1)) != FIGHTKIT_TRIES:
+        problems.append("the client has no FIGHTKIT_TRIES = %d cap" % FIGHTKIT_TRIES)
+    if asks and "kitTries < FIGHTKIT_TRIES" not in lua[max(0, asks[0] - 400):asks[0]]:
+        problems.append("the /pilot fightkit ask is not guarded by its try count")
+    if FIGHTKIT_GIVE_UP not in lua:
+        problems.append("the give-up line for the report is missing")
+    for p in problems:
+        print("autopilot selftest: " + p)
+    return not problems
+
+
+def selftest_planted() -> bool:
+    ok = selftest()
+    lua = (ROOT / "client/modules/game_autopilot/autopilot.lua").read_text(encoding="utf-8")
+    print("autopilot selftest: planting an uncapped /pilot fightkit ask (must be caught)...")
+    caught = not selftest(lua.replace("kitTries < FIGHTKIT_TRIES", "true", 1))
+    if not caught:
+        print("autopilot selftest: the planted spam was MISSED")
+    print("autopilot selftest:", "ok" if ok and caught else "FAILED")
+    return ok and caught
+
+
 def main(argv):
+    if "--selftest" in argv:
+        sys.exit(0 if selftest_planted() else 1)
     args = [a for a in argv if not a.startswith("--")]
     if not args:
         sys.exit(__doc__)

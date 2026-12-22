@@ -44,6 +44,11 @@ local lastPotion, lastSample, lastHp = 0, 0, nil
 -- the fight kit (Jay, 2026-11-25: the pilot only swung its weapon, so kill speed and mana use were never measured):
 -- what this character can cast, from "/pilot fightkit"; asked at login and after every level change
 local kit, kitAsked, lastAttackCast, lastHealCast, lastManaPotion = nil, 0, 0, 0, 0
+-- Jay, 2026-12-22 ("keeps spamming the same thing"): on a server without test commands "/pilot fightkit" is ordinary
+-- speech. Ask at most FIGHTKIT_TRIES times without an answer, then give up with one report line and never say it again
+-- (checked by python tools/autopilot.py --selftest).
+local FIGHTKIT_TRIES = 3
+local kitTries, kitGaveUp = 0, false
 local ready = {}
 local finished = false
 
@@ -2240,9 +2245,15 @@ tick = function()
             if desc ~= old then log('fight kit (from the spellbook): ' .. desc) end
         end
         NightHands.gearTick(player, log)
-    elseif not plan.noSpells and not kit and now() - kitAsked > 10 then
+    elseif not plan.noSpells and not kit and not kitGaveUp and now() - kitAsked > 10 then
         kitAsked = now()
-        talk('/pilot fightkit')
+        if kitTries < FIGHTKIT_TRIES then
+            kitTries = kitTries + 1
+            talk('/pilot fightkit')
+        else
+            kitGaveUp = true
+            log('the server did not answer /pilot fightkit: test commands are off here')
+        end
     end
     useKit(player)
     eat(player)
@@ -2330,6 +2341,7 @@ local function onText(mode, text)
     end
     if text:find('^pilot fightkit:') then
         kit = parseKit(text)
+        kitTries = 0 -- it answers: later asks (after a level) get their three tries again
         log(string.format('fight kit: %d attack spells, %d heals (%s)', #kit.attack, #kit.heal, text))
         return
     elseif text:find('^pilot: level') or text:find('You advanced') or text:find('[Mm]astery') or text:find('^You are now an?') then
@@ -2410,6 +2422,7 @@ local function onGameStart()
     if reconnecting then remember('back in the game after a disconnect') end
     reconnecting = false
     diedLive = false
+    kitTries, kitGaveUp = 0, false -- a new login (perhaps on another server) asks again, three times at most
     lastHp = g_game.getLocalPlayer() and g_game.getLocalPlayer():getHealth()
     scheduleEvent(function()
         idx, step, total = 0, nil, newStats()
