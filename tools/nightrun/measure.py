@@ -165,8 +165,10 @@ def run(label, minutes=15, rounds=None, plan=None):
         print(f"measure: round {r + 1} of {len(plan)}: restarting the night server:", NC.server("start"), flush=True)
         threads = []
         for cls, ground, level in rnd:
+            # a real player of that level, with a weapon and armour, or nothing is measured (2026-12-22: a plain copy
+            # of a level 29 tester set to level 11 had its gear taken away and fought with its fists)
             how = PV.prepare(cls, level=level, pos=temple, add=stacks(SUPPLIES[cls]), drop=PV.POTIONS, clear_loot=True,
-                             char=char_of(cls), account=ACCOUNTS[cls], restart=False)
+                             char=char_of(cls), account=ACCOUNTS[cls], restart=False, real=True, fight=True)
             print(f"measure: {cls} on {ground} at level {level} [{how}]", flush=True)
         for cls, ground, level in rnd:
             th = threading.Thread(target=cell, args=(cls, ground, level, minutes, out, cells), daemon=True)

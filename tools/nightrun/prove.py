@@ -105,9 +105,51 @@ def above_level(level):
     return sorted({p_["item"] for p_ in G.armoury_weapons() + G.armoury_armour() if p_["level"] > level})
 
 
+class NotReady(RuntimeError):
+    """A prepared character that cannot do what its proof or measurement is about. Never played, never retried."""
+
+
+WEAPON_SLOT, ARMOUR_SLOT = 6, 4      # the engine's slots: left hand (sword, bow, wand, rod), body armour
+
+
+def fight_problems(worn):
+    """What a character wearing {slot: item} lacks to fight as a player of its level does ([] when ready).
+    2026-12-22 (Jay, watching a proof: "the test doesnt have gear"): a copy of a level 29 night tester set to level 11
+    has every piece above level 11 taken away, which left it with a backpack and boots, fighting with its fists."""
+    out = []
+    if WEAPON_SLOT not in worn:
+        out.append("no weapon in its hand")
+    if ARMOUR_SLOT not in worn:
+        out.append("no body armour")
+    return out
+
+
+def worn_of(char):
+    """{slot: item} of what a character on the night server's database wears."""
+    rows = NC.sql(f"SELECT i.pid, i.itemtype FROM player_items i JOIN players p ON p.id = i.player_id "
+                  f"WHERE p.name = '{char}' AND i.pid <= 10")
+    return {int(a): int(b) for a, b in rows}
+
+
+def fight_selftest():
+    """The readiness check fails on the character Jay saw, passes a dressed one, and the hunting set-ups ask for it."""
+    bare, dressed = {3: 2854, 8: 7457}, {1: 3354, 3: 2854, 4: 3359, 5: 3411, 6: 3285, 7: 3372, 8: 7457}
+    ok = len(fight_problems(bare)) == 2 and fight_problems(dressed) == [] and fight_problems({3: 1, 4: 1}) == ["no weapon in its hand"]
+    here = Path(__file__).resolve().parent
+    asked = {"measure.py": 1, "prove.py": 5}             # every set-up whose result is a fight's numbers
+    for name, least in asked.items():
+        n = (here / name).read_text(encoding="utf-8").count("real=True, fight=True")
+        if n < least:
+            print(f"nightrun: {name} prepares {n} hunting character(s) with the readiness check, {least} expected")
+            ok = False
+    if not ok:
+        print("nightrun: the check that a prepared character has a weapon and armour did not behave")
+    return ok
+
+
 def prepare(cls=None, level=None, bank=None, coins=None, pos=None, drop=(), add=(), kv_delete=(), health=None,
             fresh=False, clear_loot=False, floor2=False, char=None, account=None, restart=True, room=None,
-            real=False):
+            real=False, fight=False):
     """Re-make "Pilot Proof" on the night server's database. Returns the sentence every result carries.
     floor2 (HL13): Floor 2 is open first (the server restarts below and reads it)."""
     CHAR, ACCOUNT = char or globals()["CHAR"], account or globals()["ACCOUNT"]   # (measure.py: one character per class)
@@ -198,6 +240,13 @@ def prepare(cls=None, level=None, bank=None, coins=None, pos=None, drop=(), add=
     for k in kv_delete:
         mysql(f"DELETE FROM kv_store WHERE key_name = 'player.{new}.{k}';")
         said.append(f"forgot saved progress {k}")
+    if fight:                                    # a fight's numbers from an unarmed character are worth nothing
+        lacks = fight_problems(worn_of(CHAR))
+        if lacks:
+            raise NotReady(f"{CHAR}, a level {level} {cls}, is not ready to fight: {' and '.join(lacks)} "
+                           f"(prepared from {src}{', as a real player of its level' if real else ', pieces above its level taken away'}). "
+                           "Nothing was played.")
+        said.append("checked: a weapon in hand and body armour on")
     return "prepared on the night server (database, character offline): " + "; ".join(said)
 
 
@@ -507,7 +556,7 @@ def p_yard():
 
 def p_ground_choice():
     """At level 20 it chooses a ground for its level (not the starter grounds it hunted before) and gains experience."""
-    how = prepare("Arcanist", level=20, add=SUPPLIED, clear_loot=True, room=5000)
+    how = prepare("Arcanist", level=20, add=SUPPLIED, clear_loot=True, room=5000, real=True, fight=True)
     p = Proof("ground_choice", "Arcanist")
     try:
         p.start()
@@ -705,7 +754,7 @@ def _used(st, kinds):
 
 def p_attack_one():
     """On single monsters it uses its attack spells, and kills."""
-    how = prepare("Arcanist", level=12, add=SUPPLIED, clear_loot=True, room=5000)
+    how = prepare("Arcanist", level=12, add=SUPPLIED, clear_loot=True, room=5000, real=True, fight=True)
     p = Proof("attack_one", "Arcanist")
     try:
         p.start()
@@ -719,7 +768,7 @@ def p_attack_one():
 
 def p_attack_three():
     """With three or more monsters around it, an area spell is used."""
-    how = prepare("Mystic", level=21, add=SUPPLIED, clear_loot=True, room=5000)
+    how = prepare("Mystic", level=21, add=SUPPLIED, clear_loot=True, room=5000, real=True, fight=True)
     p = Proof("attack_three", "Mystic")
     try:
         p.start()
@@ -733,7 +782,7 @@ def p_attack_three():
 
 def p_heal():
     """Hurt (35% health) and hunting: it heals itself back up."""
-    how = prepare("Mystic", level=15, health=0.35, clear_loot=True, room=5000)
+    how = prepare("Mystic", level=15, health=0.35, clear_loot=True, room=5000, real=True, fight=True)
     p = Proof("heal", "Mystic")
     try:
         st = p.start()
@@ -1150,7 +1199,7 @@ def p_chest():
     """A lap that passes its ground's chest opens it once; the game's answer to a second try ("fills again in about
     N hours") is remembered, and the chest is then left alone (the 20-hour wait, kept between runs)."""
     import head as HD
-    how = prepare("Vanguard", level=22, add=SUPPLIED, clear_loot=True, room=5000)
+    how = prepare("Vanguard", level=22, add=SUPPLIED, clear_loot=True, room=5000, real=True, fight=True)
     new = NC.sql(f"SELECT id FROM players WHERE name='{CHAR}'")[0][0]
     mysql(f"DELETE FROM kv_store WHERE key_name LIKE 'player.{new}.spirebound-chests%';")
     how += "; its own ground-chest records forgotten (the account's first-time records stay: a first open may be the daily refill)"

@@ -54,7 +54,11 @@ def selftest() -> bool:
         return False
     # SP2: what the testers can cast is part of what they cover (each class's own spell clock, and nothing a player is not told: tools/nightrun/spellkit.py)
     import spellkit
-    return spellkit.selftest()
+    if not spellkit.selftest():
+        return False
+    # a proof or measurement of a fight is never played by a character without a weapon and armour (prove.py)
+    import prove
+    return prove.fight_selftest()
 
 
 def run_text(run: Path) -> str:
