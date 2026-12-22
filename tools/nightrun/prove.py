@@ -589,6 +589,99 @@ def p_tier():
         p.stop()
 
 
+POTION_IDS = (266, 236, 239, 7643, 268, 237, 238, 7642, 23373, 23374, 23375)
+RAMS = (1057, 1057, 7)                    # among the Old Watchtower's Stonehorn Rams (26 of them, in packs)
+
+
+def unbless():
+    """No blessings in the database: what the game gives at login, and only that, is what the proof plays with."""
+    mysql(f"UPDATE players SET blessings1=0, blessings2=0, blessings3=0, blessings4=0, blessings5=0, blessings6=0, "
+          f"blessings7=0, blessings8=0 WHERE name='{CHAR}';")
+
+
+def _real_death(p, wait=240):
+    """Stand among the Rams with no potions until killed, then come back: the worn pieces and the backpack before and
+    after, the death's own lines, and whether it died at all."""
+    t = p.t
+    st = t.play([{"do": "wait", "seconds": 2}], "look")
+    before = dict(worn=list(st.get("worn") or []), bag=list(st.get("backpack") or []), level=st.get("level"),
+                  exp=st.get("experience"))
+    died0 = t.total("died")
+    t0 = time.time()
+    while t.total("died") == died0 and time.time() - t0 < wait:
+        t.play([{"do": "wait", "seconds": 20}], "stand among the Rams")
+    st = t.play([{"do": "wait", "seconds": 6}], "after the respawn")
+    after = dict(worn=list(st.get("worn") or []), bag=list(st.get("backpack") or []), level=st.get("level"),
+                 exp=st.get("experience"))
+    said = [m for m in getattr(t, "heard_all", []) + t.messages(st)
+            if re.search(r"blessed with|weren't protected|none of your items|You lost \d+ experience|downgraded", m)]
+    return t.total("died") > died0, before, after, said
+
+
+def _gone(before, after):
+    left = list(after)
+    out = []
+    for x in before:
+        if x in left:
+            left.remove(x)
+        else:
+            out.append(x)
+    return out
+
+
+def p_death_young():
+    """A Normal climber below level 30, with no blessings bought, dies to monsters: the game's login blessings keep
+    its backpack and every worn piece (Jay's decision: free deaths below level 30)."""
+    how = prepare("Mystic", level=25, real=True, drop=POTION_IDS, pos=RAMS)
+    unbless()
+    p = Proof("death_young", "Mystic")
+    try:
+        p.start()
+        died, b, a, said = _real_death(p)
+        worn_gone, bag_gone = _gone(b["worn"], a["worn"]), _gone(b["bag"], a["bag"])
+        ok = died and not worn_gone and a["worn"] and len(a["bag"]) >= len(b["bag"]) - 2
+        return ok, (f"died: {died}; worn before {b['worn']}, after {a['worn']}" + (f", lost {worn_gone}" if worn_gone else ", nothing lost")
+                    + f"; backpack {len(b['bag'])} stacks before, {len(a['bag'])} after" + (f" (gone: {bag_gone})" if bag_gone else "")
+                    + f"; level {b['level']} -> {a['level']}; the game said: {' / '.join(m[:90] for m in said[:4])} [{how}; blessings cleared]"), p
+    finally:
+        p.stop()
+
+
+def p_death_30():
+    """At level 30 with no blessings bought, a death follows Tibia's usual rule (experience, and items can drop)."""
+    how = prepare("Mystic", level=30, real=True, drop=POTION_IDS, pos=RAMS)
+    unbless()
+    p = Proof("death_30", "Mystic")
+    try:
+        p.start()
+        died, b, a, said = _real_death(p)
+        unprotected = any("weren't protected" in m for m in said)
+        lost_xp = (a["level"] or 0) < (b["level"] or 0) or (a["exp"] or 0) < (b["exp"] or 0)
+        ok = died and unprotected and lost_xp
+        return ok, (f"died: {died}; unblessed: {unprotected}; level {b['level']} -> {a['level']}; worn after {a['worn']} "
+                    f"(lost {_gone(b['worn'], a['worn']) or 'nothing'}); backpack {len(b['bag'])} stacks before, {len(a['bag'])} after; "
+                    f"the game said: {' / '.join(m[:90] for m in said[:4])} [{how}; blessings cleared]"), p
+    finally:
+        p.stop()
+
+
+def p_bless():
+    """At level 30 with no blessings, the town trip buys them from Priest Odran (Jay, 2026-12-22: the testers lost their
+    bag and gear dying unblessed)."""
+    how = prepare("Vanguard", level=30, real=True)
+    unbless()
+    p = Proof("bless", "Vanguard")
+    try:
+        p.start()
+        p.t.town("proof: blessings at level 30")
+        log = p.out / f"{TAG}_head.log"
+        notes = [n.split("] ", 1)[-1] for n in (log.read_text(encoding="utf-8").splitlines() if log.exists() else [])
+                 if "blessings:" in n or "Priest Odran gave no" in n]
+        return bool(notes) and "bought" in " ".join(notes), f"{' / '.join(notes) or 'no blessings line'}; [{how}; blessings cleared]", p
+    finally:
+        p.stop()
+
+
 SUPPLIED = ((266, 15), (268, 30))          # potions, so the proof is not cut short by a trip to town
 
 
@@ -1100,7 +1193,7 @@ PROOFS = {"own_ranger": p_own_ranger, "own_crossbow": p_own_crossbow, "own_caste
           "attack_three": p_attack_three, "heal": p_heal, "quest_step": p_quest_step, "party": p_party,
           "f2_choice": p_f2_choice, "f2_no_boss": p_f2_no_boss, "f2_arrival": p_f2_arrival, "f2_town": p_f2_town,
           "f2_crystal": p_f2_crystal, "f2_quests": p_f2_quests, "f2_stable": p_f2_stable, "gold_change": p_gold_change, "gold_selfuse": p_gold_selfuse,
-          "chest": p_chest}
+          "chest": p_chest, "death_young": p_death_young, "death_30": p_death_30, "bless": p_bless}
 OFFLINE = {"f2_choice", "f2_no_boss"}         # rule proofs with no client and no server (they run beside a night run)
 
 
