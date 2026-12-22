@@ -168,7 +168,7 @@ class Client:
             pass
         if self.proc is not None:
             try:
-                self.proc.wait(20)
+                self.proc.wait(150)          # a night client plays on until the game lets it log out (up to 2 min)
             except subprocess.TimeoutExpired:
                 self.proc.kill()
 

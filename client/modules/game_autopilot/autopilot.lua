@@ -38,6 +38,7 @@ local NEAR = 2 -- a monster this close (tiles) gets fought on a walk
 local plan, lines, t0
 local idx, step, stepT, stepData
 local tickEvent, loginEvent
+local tick -- (defined below; finish() restarts it while a night client waits to log out)
 local st, total
 local lastPotion, lastSample, lastHp = 0, 0, nil
 -- the fight kit (Jay, 2026-11-25: the pilot only swung its weapon, so kill speed and mana use were never measured):
@@ -146,6 +147,29 @@ local function finish(reason)
         log(string.format('frames: lowest %s per second, %d samples under 20', tostring(total.fpsMin), total.lowFps or 0))
     end
     log('DONE ' .. reason)
+    -- (night run, 2026-12-22) a fair client may not jump home, and a logout in a fight is refused ("You may not logout
+    -- during or immediately after a fight!"): the character then stood with no one playing it and was killed, 11 of
+    -- 41 band-run deaths. So it plays on (fights back, heals, drinks, steps away) and asks to log out every 3 seconds
+    -- until the game lets it go, for at most 2 minutes, and only then closes.
+    if plan.fair and plan.exit ~= false and g_game.isOnline() then
+        step, stepT, stepData = { ['do'] = 'outlast' }, now(), {}
+        local since = now()
+        local function leave()
+            if not g_game.isOnline() then
+                log('logged out after ' .. math.floor(now() - since) .. ' s')
+                if tickEvent then removeEvent(tickEvent) tickEvent = nil end
+                return scheduleEvent(function() g_app.exit() end, 500)
+            end
+            if now() - since > 120 then
+                log('still not allowed to log out after 120 s: closing anyway')
+                return scheduleEvent(function() g_app.exit() end, 500)
+            end
+            g_game.safeLogout()
+            scheduleEvent(leave, 3000)
+        end
+        if not tickEvent then tickEvent = scheduleEvent(tick, TICK) end
+        return leave()
+    end
     if tickEvent then removeEvent(tickEvent) tickEvent = nil end
     -- a character still in a fight stays in the game after its client closes (and spoils the next test run), so test
     -- characters first jump home to Hearthgate (a safe zone) and log out from there
@@ -823,6 +847,9 @@ function handlers.watch(player)
     end
     if now() - stepT >= (step.seconds or 10) then nextStep() end
 end
+
+-- (night run) after the end: keep fighting back where it stands while finish() waits for the logout to be allowed
+function handlers.outlast() end
 
 function handlers.wait()
     if now() - stepT >= (step.seconds or 1) then nextStep() end
@@ -2195,7 +2222,7 @@ local function kite(player)
     return true
 end
 
-local function tick()
+tick = function()
     tickEvent = scheduleEvent(tick, TICK)
     local player = g_game.getLocalPlayer()
     if not g_game.isOnline() or not player or not step then return end
@@ -2250,6 +2277,9 @@ local function onHealthChange(player, health, maxHealth)
         st.dmg, total.dmg = st.dmg + (lastHp - health), total.dmg + (lastHp - health)
     end
     lastHp = health
+    if health <= 0 and finished and step and step['do'] == 'outlast' then
+        log('DEATH at ' .. fmtPos(player:getPosition()) .. ' (after the end, waiting to log out)')
+    end
     if health <= 0 and not finished and not diedLive then
         log('DEATH at ' .. fmtPos(player:getPosition()))
         if plan.live then -- (party playtests) a death is part of the game: get up at the temple and carry on
