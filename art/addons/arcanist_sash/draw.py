@@ -1,5 +1,8 @@
-"""The Arcanist's addon 2 (DRAFT, Jay's pick from the sketches, 2026-12-22: "i would lean towards B for the
-arcanist"): the Magister's Sash, drawn by hand.
+"""SET ASIDE (Jay, 2026-12-22, after six drawings of the sash: "A for the arcanist."): the Magister's Sash is not the
+Arcanist's addon 2; the ember gauntlets are (art/addons/arcanist_gauntlets/). The drawings in this folder are kept for
+what they taught (rules A15 to A19, art/OUTFIT_RULES.md); this file no longer writes into addons.json.
+
+The first drawing (Jay's first pick from the sketches: "i would lean towards B for the arcanist"), drawn by hand.
 
 A broad sash of ivory silk with a gilt border down both sides lies from the left shoulder across the chest to the
 right hip. Two wax seals in ember red, each stamped with a gilt dot and trailing a short ivory ribbon, are pinned on
@@ -155,12 +158,7 @@ if __name__ == "__main__":
         fn(c)
         c.outline(keep_inside=EMPTY[d])
         c.save(HERE, d)
-    conf_p = HERE.parent / "addons.json"
-    conf = json.loads(conf_p.read_text(encoding="utf-8"))
-    for base in ("arcanist", "arcanist_m"):
-        conf[f"{base}_n2"] = {"hand": "arcanist_sash", "ramps": base, "covers_head": False,
-                              "shifts": body_shifts(base), "sway": SWAY}
-    conf_p.write_bytes(json.dumps(conf, indent=1).encode())
+    # set aside: no entry is written into addons.json any more
     loc = D.ART.parent / ".local" / "review" / "addons" / "sash"
     loc.mkdir(parents=True, exist_ok=True)
     grey = (128, 128, 128, 255)
