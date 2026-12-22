@@ -205,8 +205,20 @@ def discord_reader(token, channel):
     return read
 
 
+LIVE_DIR = os.environ.get("SPIRE_LIVE_DIR", "/root/sb")
+
+
 def running(proc):
-    return subprocess.run(["pgrep", "-x", proc], capture_output=True).returncode == 0
+    """Is the LIVE server up? Only a process named proc whose program is in the live copy's folder counts: a session's
+    test copy (also ./canary) once kept a crashed live server looking up (2026-12-22, beside the live-only stop)."""
+    out = subprocess.run(["pgrep", "-x", proc], capture_output=True, text=True).stdout.split()
+    for pid in out:
+        try:
+            if os.readlink(f"/proc/{pid}/exe").startswith(LIVE_DIR.rstrip("/") + "/"):
+                return True
+        except OSError:
+            pass
+    return False
 
 
 def newest_backup(folder):

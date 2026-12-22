@@ -57,19 +57,21 @@ if [[ "$("${MY[@]}" -N -e "SELECT COUNT(*) FROM accounts")" == "0" ]]; then bash
 # the git-ignored website/public/wiki/img/ and copied here by the rsync above). A failed build keeps the last wiki.
 SPIRE_WIN_REPO="$WIN_REPO" python3 tools/gen_wiki.py >/dev/null 2>&1 && echo "Wiki rebuilt from the game's files." \
   || echo "Wiki rebuild failed: the last built wiki is served (run python tools/gen_wiki.py --check to see why)."
-pkill -f login_server.py 2>/dev/null || true
+# (only this copy's own website and Arbiter: never another copy's, found by the folder they run from; tools/sb_procs.sh)
+source "$SB/tools/sb_procs.sh"
+sb_stop TERM 5 $(sb_pids "$SB" login_server.py)
 python3 tools/login_server.py 8080 &
 LOGIN_PID=$!
 # The Arbiter's helper (the AI game master's thinking part, tools/arbiter/arbiter.py). It reads the AI key from
 # SPIRE_AI_KEY or Jay's git-ignored server/local.env; without one it only writes daily reports into .local/arbiter.
-pkill -f tools/arbiter/arbiter.py 2>/dev/null || true
+sb_stop TERM 5 $(sb_pids "$SB" tools/arbiter/arbiter.py)
 python3 -c "import anthropic" 2>/dev/null || python3 -m pip install -q --break-system-packages --ignore-installed anthropic >/dev/null 2>&1 || true
 python3 tools/arbiter/arbiter.py --env-file "$WIN_REPO/server/local.env" --out-dir "$WIN_REPO/.local/arbiter" >/dev/null 2>&1 &
 ARBITER_PID=$!
 # The Arbiter's night watch (tools/arbiter/nightwatch.py, roadmap AI2k): restarts a crashed server (backup first), stops
 # after three crashes in an hour, and leaves notes at the top of the Arbiter's report. Started only if not running: a
 # restart it makes itself runs this script again, and it must survive that. tools/stop_server_wsl.sh stops it first.
-if ! pgrep -f tools/arbiter/nightwatch.py >/dev/null; then
+if [[ -z "$(sb_pids "$SB" tools/arbiter/nightwatch.py)" ]]; then
   SPIRE_WIN_REPO="$WIN_REPO" setsid python3 "$WIN_REPO/tools/arbiter/nightwatch.py" >/dev/null 2>&1 < /dev/null &
 fi
 trap 'kill $LOGIN_PID $ARBITER_PID 2>/dev/null || true' EXIT
