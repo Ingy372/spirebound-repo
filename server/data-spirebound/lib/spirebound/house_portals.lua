@@ -9,9 +9,9 @@ SpirePortals = {
 	STORE = "spirebound-portals", -- house id -> record (kept across seasons for paid houses; counters carry a season stamp)
 	-- Floor 1 manor 6, +1 every third floor, 9 on Floor 10 (spec 2)
 	MANOR_PORTALS = { 6, 6, 7, 7, 7, 8, 8, 8, 9, 9 },
-	COUNT = { house = 1, guest_house = 1, mansion = 1, grand_mansion = 1, estate_garden = 2, estate_town = 3, estate_grand = 4 },
-	FREE_MOVES = { house = 0, guest_house = 0, mansion = 0, grand_mansion = 0, estate_garden = 2, estate_town = 2, estate_grand = 2, manor = 2 },
-	GUESTS = { house = 2, guest_house = 2, mansion = 4, grand_mansion = 4, estate_garden = 4, estate_town = 4, estate_grand = 4, manor = 10 },
+	COUNT = { room = 1, house = 1, guest_house = 1, mansion = 1, grand_mansion = 1, estate_garden = 2, estate_town = 3, estate_grand = 4 },
+	FREE_MOVES = { room = 0, house = 0, guest_house = 0, mansion = 0, grand_mansion = 0, estate_garden = 2, estate_town = 2, estate_grand = 2, manor = 2 },
+	GUESTS = { room = 1, house = 2, guest_house = 2, mansion = 4, grand_mansion = 4, estate_garden = 4, estate_town = 4, estate_grand = 4, manor = 10 },
 	PAID = { estate_garden = true, estate_town = true, estate_grand = true, manor = true },
 	BOSS_DOOR_DISTANCE = 20,
 	PAD_ITEM = 1949, -- the blue "magic forcefield" (Jay: the pink one means a boss teleport); maps/estates.py

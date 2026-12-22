@@ -101,7 +101,8 @@ SpireTest.add("cooking: every house has a cooking station inside (QA1b)", functi
 		local p = WorldPoints["house_oven_" .. h:getId()]
 		local t = p and Tile(p)
 		local inside = t and t:getHouse() and t:getHouse():getId() == h:getId()
-		if not (inside and SpireCooking.fireAt(p)) and h:getId() ~= 99 then -- (99: the Spire Manor, its own dining-hall oven)
+		-- (99: the Spire Manor, its own dining-hall oven; an inn room has none, QA24: it cooks at the inn's kitchen)
+		if not (inside and SpireCooking.fireAt(p)) and h:getId() ~= 99 and SpirePortals.tierOf(h:getId()) ~= "room" then
 			table.insert(missing, h:getName())
 		end
 	end

@@ -227,6 +227,10 @@ function openhouse.onSay(player, words, param)
 		player:sendCancelMessage("Stand in your own house.")
 		return false
 	end
+	if SpireHouseTier.of(house).room then
+		player:sendCancelMessage("An inn room cannot be opened to the public. Rent a house for that.")
+		return false
+	end
 	local store = kv.scoped("spirebound-openhouse")
 	local key = tostring(house:getId())
 	local rec = store:get(key) or {}

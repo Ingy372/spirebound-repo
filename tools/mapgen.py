@@ -667,7 +667,7 @@ class Map:
         ground storey, never next to the door; else on any empty tile along an inside wall. Returns how many."""
         made = 0
         for hid, hs in self.houses.items():
-            if "rect" not in hs:
+            if "rect" not in hs or self.house_info.get(hid, {}).get("tier") == "room":   # an inn room has no oven (QA24)
                 continue
             x0, y0, w, h, z = hs["rect"]
             inside = [(x, y, z) for y in range(y0 + 1, y0 + h - 1) for x in range(x0 + 1, x0 + w - 1)]

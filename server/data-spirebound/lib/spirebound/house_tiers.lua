@@ -7,6 +7,9 @@ SpireHouseTier = {
 	-- ("sigil" = needs a Boss Sigil, "own" = the manor's own room, no sigil), fish pond, free Fortune Hall license
 	T = {
 		guest_house = { label = "guest house of Spire Manor", mannequins = 1, stands = 2, open = 2, openCooldown = 24, circle = nil, pond = false, freeLicense = false },
+		-- an inn room (QA24, Q20: "cheap rentable rooms in each town's inn that give access to the portal, workshop and
+		-- Fortune Hall table"): the portal, the license and the bench, no mannequins, trophy stands or Open House
+		room = { label = "inn room", mannequins = 0, stands = -1, open = 0, openCooldown = 24, circle = nil, pond = false, freeLicense = false, room = true },
 		house = { label = "house", mannequins = 1, stands = 2, open = 2, openCooldown = 24, circle = nil, pond = false, freeLicense = false },
 		mansion = { label = "gold mansion", mannequins = 3, stands = 6, open = 2, openCooldown = 24, circle = "sigil", pond = false, freeLicense = false },
 		grand_mansion = { label = "grand gold mansion", mannequins = 3, stands = 6, open = 2, openCooldown = 24, circle = "sigil", pond = false, freeLicense = false, banker = true },
@@ -36,6 +39,9 @@ end
 
 -- Pure: the trophy lines a house shows: the first `stands` bosses (0 = all)
 function SpireHouseTier.onStands(lines, stands)
+	if stands < 0 then
+		return {} -- an inn room has no stands
+	end
 	if stands == 0 or #lines <= stands then
 		return lines
 	end

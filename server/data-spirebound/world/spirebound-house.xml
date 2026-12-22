@@ -147,4 +147,100 @@
 	<house name="Bluegate House 4" houseid="1003" entryx="5317" entryy="1265" entryz="7" rent="21500" townid="11" size="43" clientid="1003" guildhall="false" beds="2" />
 	<house name="Bluegate House 5" houseid="1004" entryx="5341" entryy="1265" entryz="7" rent="22000" townid="11" size="43" clientid="1004" guildhall="false" beds="2" />
 	<house name="Bluegate House 6" houseid="1005" entryx="5365" entryy="1265" entryz="7" rent="22500" townid="11" size="43" clientid="1005" guildhall="false" beds="2" />
+	<house name="Watchside 1" houseid="2001" entryx="1077" entryy="1147" entryz="7" rent="900" townid="2" size="36" clientid="2001" guildhall="false" beds="2" />
+	<house name="Copse End 1" houseid="2002" entryx="1098" entryy="1286" entryz="7" rent="600" townid="2" size="26" clientid="2002" guildhall="false" beds="2" />
+	<house name="Ferryside 1" houseid="2003" entryx="1120" entryy="1267" entryz="7" rent="750" townid="1" size="31" clientid="2003" guildhall="false" beds="2" />
+	<house name="Watchside 2" houseid="2004" entryx="1081" entryy="1160" entryz="7" rent="700" townid="2" size="28" clientid="2004" guildhall="false" beds="2" />
+	<house name="Watchside 3" houseid="2005" entryx="1065" entryy="1142" entryz="7" rent="1000" townid="2" size="37" clientid="2005" guildhall="false" beds="2" />
+	<house name="Ferryside 2" houseid="2006" entryx="1110" entryy="1255" entryz="7" rent="500" townid="1" size="21" clientid="2006" guildhall="false" beds="2" />
+	<house name="Passfoot 1" houseid="2007" entryx="1232" entryy="1107" entryz="7" rent="600" townid="1" size="25" clientid="2007" guildhall="false" beds="2" />
+	<house name="Southfield 1" houseid="2008" entryx="1261" entryy="1362" entryz="7" rent="450" townid="1" size="19" clientid="2008" guildhall="false" beds="2" />
+	<house name="Passfoot 2" houseid="2009" entryx="1220" entryy="1103" entryz="7" rent="900" townid="1" size="37" clientid="2009" guildhall="false" beds="2" />
+	<house name="Copse End 2" houseid="2010" entryx="1094" entryy="1307" entryz="7" rent="950" townid="2" size="36" clientid="2010" guildhall="false" beds="2" />
+	<house name="Ferryside 3" houseid="2011" entryx="1116" entryy="1234" entryz="7" rent="600" townid="1" size="25" clientid="2011" guildhall="false" beds="2" />
+	<house name="Watchside 4" houseid="2012" entryx="1046" entryy="1151" entryz="7" rent="250" townid="2" size="11" clientid="2012" guildhall="false" beds="2" />
+	<house name="Watchside 5" houseid="2013" entryx="1075" entryy="1120" entryz="7" rent="400" townid="2" size="16" clientid="2013" guildhall="false" beds="2" />
+	<house name="Ferryside 4" houseid="2014" entryx="1094" entryy="1249" entryz="7" rent="500" townid="1" size="21" clientid="2014" guildhall="false" beds="2" />
+	<house name="Southfield 2" houseid="2015" entryx="1237" entryy="1342" entryz="7" rent="600" townid="1" size="25" clientid="2015" guildhall="false" beds="2" />
+	<house name="Watchside 6" houseid="2016" entryx="1078" entryy="1116" entryz="7" rent="600" townid="2" size="25" clientid="2016" guildhall="false" beds="2" />
+	<house name="Passfoot 3" houseid="2017" entryx="1202" entryy="1094" entryz="7" rent="400" townid="1" size="16" clientid="2017" guildhall="false" beds="2" />
+	<house name="Ferryside 5" houseid="2018" entryx="1114" entryy="1223" entryz="7" rent="700" townid="1" size="26" clientid="2018" guildhall="false" beds="2" />
+	<house name="Watchside 7" houseid="2019" entryx="1057" entryy="1112" entryz="7" rent="600" townid="2" size="26" clientid="2019" guildhall="false" beds="2" />
+	<house name="Watchside 8" houseid="2020" entryx="1062" entryy="1106" entryz="7" rent="900" townid="2" size="37" clientid="2020" guildhall="false" beds="2" />
+	<house name="East Cross 1" houseid="2021" entryx="1371" entryy="1237" entryz="7" rent="600" townid="1" size="25" clientid="2021" guildhall="false" beds="2" />
+	<house name="Passfoot 4" houseid="2022" entryx="1186" entryy="1103" entryz="7" rent="400" townid="1" size="17" clientid="2022" guildhall="false" beds="2" />
+	<house name="Southfield 3" houseid="2023" entryx="1263" entryy="1353" entryz="7" rent="700" townid="1" size="26" clientid="2023" guildhall="false" beds="2" />
+	<house name="Southfield 4" houseid="2024" entryx="1277" entryy="1369" entryz="7" rent="900" townid="1" size="37" clientid="2024" guildhall="false" beds="2" />
+	<house name="Southfield 5" houseid="2025" entryx="1245" entryy="1366" entryz="7" rent="800" townid="1" size="33" clientid="2025" guildhall="false" beds="2" />
+	<house name="Southfield 6" houseid="2026" entryx="1237" entryy="1351" entryz="7" rent="500" townid="1" size="21" clientid="2026" guildhall="false" beds="2" />
+	<house name="Southfield 7" houseid="2027" entryx="1281" entryy="1375" entryz="7" rent="600" townid="1" size="25" clientid="2027" guildhall="false" beds="2" />
+	<house name="Southfield 8" houseid="2028" entryx="1291" entryy="1371" entryz="7" rent="550" townid="1" size="21" clientid="2028" guildhall="false" beds="2" />
+	<house name="Southfield 9" houseid="2029" entryx="1281" entryy="1385" entryz="7" rent="600" townid="1" size="26" clientid="2029" guildhall="false" beds="2" />
+	<house name="Southfield 10" houseid="2030" entryx="1291" entryy="1381" entryz="7" rent="400" townid="1" size="16" clientid="2030" guildhall="false" beds="2" />
+	<house name="Southfield 11" houseid="2031" entryx="1267" entryy="1389" entryz="7" rent="500" townid="1" size="21" clientid="2031" guildhall="false" beds="2" />
+	<house name="Southfield 12" houseid="2032" entryx="1257" entryy="1389" entryz="7" rent="800" townid="1" size="33" clientid="2032" guildhall="false" beds="2" />
+	<house name="Southfield 13" houseid="2033" entryx="1307" entryy="1365" entryz="7" rent="500" townid="1" size="21" clientid="2033" guildhall="false" beds="2" />
+	<house name="Southfield 14" houseid="2034" entryx="1245" entryy="1390" entryz="7" rent="900" townid="1" size="37" clientid="2034" guildhall="false" beds="2" />
+	<house name="Southfield 15" houseid="2035" entryx="1291" entryy="1391" entryz="7" rent="500" townid="1" size="22" clientid="2035" guildhall="false" beds="2" />
+	<house name="Southfield 16" houseid="2036" entryx="1303" entryy="1383" entryz="7" rent="650" townid="1" size="25" clientid="2036" guildhall="false" beds="2" />
+	<house name="Southfield 17" houseid="2037" entryx="1311" entryy="1377" entryz="7" rent="500" townid="1" size="21" clientid="2037" guildhall="false" beds="2" />
+	<house name="Southfield 18" houseid="2038" entryx="1317" entryy="1365" entryz="7" rent="600" townid="1" size="26" clientid="2038" guildhall="false" beds="2" />
+	<house name="Ferryside 6" houseid="2039" entryx="1121" entryy="1277" entryz="7" rent="400" townid="1" size="16" clientid="2039" guildhall="false" beds="2" />
+	<house name="Ferryside 7" houseid="2040" entryx="1108" entryy="1265" entryz="7" rent="250" townid="1" size="11" clientid="2040" guildhall="false" beds="2" />
+	<house name="Ferryside 8" houseid="2041" entryx="1104" entryy="1297" entryz="7" rent="1000" townid="1" size="37" clientid="2041" guildhall="false" beds="2" />
+	<house name="Ferryside 9" houseid="2042" entryx="1086" entryy="1251" entryz="7" rent="600" townid="1" size="25" clientid="2042" guildhall="false" beds="2" />
+	<house name="Ferryside 10" houseid="2043" entryx="1073" entryy="1249" entryz="7" rent="600" townid="1" size="26" clientid="2043" guildhall="false" beds="2" />
+	<house name="Ferryside 11" houseid="2044" entryx="1115" entryy="1214" entryz="7" rent="400" townid="1" size="16" clientid="2044" guildhall="false" beds="2" />
+	<house name="Millcross Lanes 1" houseid="2045" entryx="1043" entryy="1243" entryz="7" rent="500" townid="2" size="21" clientid="2045" guildhall="false" beds="2" />
+	<house name="Millcross Lanes 2" houseid="2046" entryx="1030" entryy="1227" entryz="7" rent="900" townid="2" size="33" clientid="2046" guildhall="false" beds="2" />
+	<house name="Millcross Lanes 3" houseid="2047" entryx="1029" entryy="1215" entryz="7" rent="600" townid="2" size="26" clientid="2047" guildhall="false" beds="2" />
+	<house name="Millcross Lanes 4" houseid="2048" entryx="1028" entryy="1205" entryz="7" rent="300" townid="2" size="13" clientid="2048" guildhall="false" beds="2" />
+	<house name="Millcross Lanes 5" houseid="2049" entryx="1018" entryy="1221" entryz="7" rent="450" townid="2" size="19" clientid="2049" guildhall="false" beds="2" />
+	<house name="Passfoot 5" houseid="2050" entryx="1218" entryy="1123" entryz="7" rent="500" townid="1" size="21" clientid="2050" guildhall="false" beds="2" />
+	<house name="Passfoot 6" houseid="2051" entryx="1209" entryy="1109" entryz="7" rent="900" townid="1" size="36" clientid="2051" guildhall="false" beds="2" />
+	<house name="Passfoot 7" houseid="2052" entryx="1221" entryy="1098" entryz="7" rent="600" townid="1" size="25" clientid="2052" guildhall="false" beds="2" />
+	<house name="Passfoot 8" houseid="2053" entryx="1199" entryy="1115" entryz="7" rent="250" townid="1" size="11" clientid="2053" guildhall="false" beds="2" />
+	<house name="Passfoot 9" houseid="2054" entryx="1247" entryy="1093" entryz="7" rent="650" townid="1" size="25" clientid="2054" guildhall="false" beds="2" />
+	<house name="Passfoot 10" houseid="2055" entryx="1203" entryy="1099" entryz="7" rent="900" townid="1" size="36" clientid="2055" guildhall="false" beds="2" />
+	<house name="Passfoot 11" houseid="2056" entryx="1259" entryy="1101" entryz="7" rent="900" townid="1" size="36" clientid="2056" guildhall="false" beds="2" />
+	<house name="Passfoot 12" houseid="2057" entryx="1259" entryy="1091" entryz="7" rent="400" townid="1" size="16" clientid="2057" guildhall="false" beds="2" />
+	<house name="Passfoot 13" houseid="2058" entryx="1245" entryy="1079" entryz="7" rent="300" townid="1" size="13" clientid="2058" guildhall="false" beds="2" />
+	<house name="Passfoot 14" houseid="2059" entryx="1230" entryy="1167" entryz="7" rent="900" townid="1" size="33" clientid="2059" guildhall="false" beds="2" />
+	<house name="Passfoot 15" houseid="2060" entryx="1211" entryy="1081" entryz="7" rent="600" townid="1" size="26" clientid="2060" guildhall="false" beds="2" />
+	<house name="Passfoot 16" houseid="2061" entryx="1193" entryy="1094" entryz="7" rent="600" townid="1" size="25" clientid="2061" guildhall="false" beds="2" />
+	<house name="Passfoot 17" houseid="2062" entryx="1181" entryy="1112" entryz="7" rent="750" townid="1" size="31" clientid="2062" guildhall="false" beds="2" />
+	<house name="East Cross 2" houseid="2063" entryx="1369" entryy="1251" entryz="7" rent="800" townid="1" size="33" clientid="2063" guildhall="false" beds="2" />
+	<house name="East Cross 3" houseid="2064" entryx="1370" entryy="1289" entryz="7" rent="1000" townid="1" size="37" clientid="2064" guildhall="false" beds="2" />
+	<house name="East Cross 4" houseid="2065" entryx="1379" entryy="1251" entryz="7" rent="600" townid="1" size="26" clientid="2065" guildhall="false" beds="2" />
+	<house name="East Cross 5" houseid="2066" entryx="1381" entryy="1289" entryz="7" rent="500" townid="1" size="22" clientid="2066" guildhall="false" beds="2" />
+	<house name="East Cross 6" houseid="2067" entryx="1387" entryy="1273" entryz="7" rent="400" townid="1" size="16" clientid="2067" guildhall="false" beds="2" />
+	<house name="Watchside 9" houseid="2068" entryx="1076" entryy="1165" entryz="7" rent="500" townid="2" size="21" clientid="2068" guildhall="false" beds="2" />
+	<house name="Watchside 10" houseid="2069" entryx="1087" entryy="1147" entryz="7" rent="500" townid="2" size="21" clientid="2069" guildhall="false" beds="2" />
+	<house name="Watchside 11" houseid="2070" entryx="1091" entryy="1157" entryz="7" rent="900" townid="2" size="36" clientid="2070" guildhall="false" beds="2" />
+	<house name="Watchside 12" houseid="2071" entryx="1055" entryy="1149" entryz="7" rent="250" townid="2" size="11" clientid="2071" guildhall="false" beds="2" />
+	<house name="Watchside 13" houseid="2072" entryx="1057" entryy="1159" entryz="7" rent="650" townid="2" size="25" clientid="2072" guildhall="false" beds="2" />
+	<house name="Watchside 14" houseid="2073" entryx="1055" entryy="1142" entryz="7" rent="600" townid="2" size="25" clientid="2073" guildhall="false" beds="2" />
+	<house name="Watchside 15" houseid="2074" entryx="1097" entryy="1145" entryz="7" rent="600" townid="2" size="26" clientid="2074" guildhall="false" beds="2" />
+	<house name="Watchside 16" houseid="2075" entryx="1057" entryy="1132" entryz="7" rent="450" townid="2" size="19" clientid="2075" guildhall="false" beds="2" />
+	<house name="Watchside 17" houseid="2076" entryx="1101" entryy="1155" entryz="7" rent="500" townid="2" size="22" clientid="2076" guildhall="false" beds="2" />
+	<house name="Watchside 18" houseid="2077" entryx="1045" entryy="1146" entryz="7" rent="550" townid="2" size="21" clientid="2077" guildhall="false" beds="2" />
+	<house name="Watchside 19" houseid="2078" entryx="1043" entryy="1161" entryz="7" rent="500" townid="2" size="21" clientid="2078" guildhall="false" beds="2" />
+	<house name="Watchside 20" houseid="2079" entryx="1087" entryy="1115" entryz="7" rent="800" townid="2" size="33" clientid="2079" guildhall="false" beds="2" />
+	<house name="Watchside 21" houseid="2080" entryx="1099" entryy="1181" entryz="7" rent="450" townid="2" size="19" clientid="2080" guildhall="false" beds="2" />
+	<house name="Watchside 22" houseid="2081" entryx="1035" entryy="1151" entryz="7" rent="800" townid="2" size="33" clientid="2081" guildhall="false" beds="2" />
+	<house name="Watchside 23" houseid="2082" entryx="1035" entryy="1143" entryz="7" rent="700" townid="2" size="26" clientid="2082" guildhall="false" beds="2" />
+	<house name="Watchside 24" houseid="2083" entryx="1098" entryy="1117" entryz="7" rent="900" townid="2" size="37" clientid="2083" guildhall="false" beds="2" />
+	<house name="Copse End 3" houseid="2084" entryx="1093" entryy="1274" entryz="7" rent="300" townid="2" size="13" clientid="2084" guildhall="false" beds="2" />
+	<house name="Copse End 4" houseid="2085" entryx="1101" entryy="1320" entryz="7" rent="700" townid="2" size="29" clientid="2085" guildhall="false" beds="2" />
+	<house name="Copse End 5" houseid="2086" entryx="1064" entryy="1312" entryz="7" rent="600" townid="2" size="25" clientid="2086" guildhall="false" beds="2" />
+	<house name="Copse End 6" houseid="2087" entryx="1110" entryy="1246" entryz="7" rent="500" townid="2" size="21" clientid="2087" guildhall="false" beds="2" />
+	<house name="Copse End 7" houseid="2088" entryx="1054" entryy="1310" entryz="7" rent="500" townid="2" size="21" clientid="2088" guildhall="false" beds="2" />
+	<house name="Copse End 8" houseid="2089" entryx="1127" entryy="1314" entryz="7" rent="250" townid="2" size="11" clientid="2089" guildhall="false" beds="2" />
+	<house name="Copse End 9" houseid="2090" entryx="1055" entryy="1250" entryz="7" rent="650" townid="2" size="25" clientid="2090" guildhall="false" beds="2" />
+	<house name="The Lantern and Lark, room 1" houseid="2101" entryx="1222" entryy="1306" entryz="6" rent="150" townid="1" size="13" clientid="2101" guildhall="false" beds="2" />
+	<house name="The Lantern and Lark, room 2" houseid="2102" entryx="1222" entryy="1308" entryz="6" rent="150" townid="1" size="13" clientid="2102" guildhall="false" beds="2" />
+	<house name="The Lantern and Lark, room 3" houseid="2103" entryx="1226" entryy="1306" entryz="6" rent="150" townid="1" size="13" clientid="2103" guildhall="false" beds="2" />
+	<house name="Millcross Inn, room 1" houseid="2111" entryx="1056" entryy="1203" entryz="6" rent="150" townid="2" size="11" clientid="2111" guildhall="false" beds="2" />
+	<house name="Millcross Inn, room 2" houseid="2112" entryx="1056" entryy="1204" entryz="6" rent="150" townid="2" size="11" clientid="2112" guildhall="false" beds="2" />
+	<house name="Millcross Inn, room 3" houseid="2113" entryx="1062" entryy="1204" entryz="6" rent="150" townid="2" size="13" clientid="2113" guildhall="false" beds="2" />
 </houses>

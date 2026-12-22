@@ -2711,19 +2711,19 @@
 	<monster centerx="1258" centery="1278" centerz="10" radius="1">
 		<monster name="The Underkeeper" x="-1" y="-1" z="10" spawntime="1800" />
 	</monster>
-	<monster centerx="1040" centery="1166" centerz="7" radius="3">
+	<monster centerx="1037" centery="1163" centerz="7" radius="3">
 		<monster name="Meadow Hare" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="1284" centery="1390" centerz="7" radius="3">
+	<monster centerx="1284" centery="1384" centerz="7" radius="3">
 		<monster name="Dapple Fawn" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="1100" centery="1184" centerz="7" radius="3">
+	<monster centerx="1097" centery="1181" centerz="7" radius="3">
 		<monster name="Thistle Hen" x="0" y="0" z="7" spawntime="45" />
 	</monster>
 	<monster centerx="1102" centery="1122" centerz="7" radius="3">
 		<monster name="Acorn Squirrel" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="1022" centery="1216" centerz="7" radius="3">
+	<monster centerx="1019" centery="1213" centerz="7" radius="3">
 		<monster name="Meadow Hare" x="0" y="0" z="7" spawntime="45" />
 		<monster name="Meadow Hare" x="1" y="0" z="7" spawntime="45" />
 	</monster>
@@ -2749,7 +2749,7 @@
 	<monster centerx="1326" centery="1390" centerz="7" radius="3">
 		<monster name="Acorn Squirrel" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="1218" centery="1096" centerz="7" radius="3">
+	<monster centerx="1214" centery="1092" centerz="7" radius="3">
 		<monster name="Meadow Hare" x="0" y="0" z="7" spawntime="45" />
 		<monster name="Meadow Hare" x="1" y="0" z="7" spawntime="45" />
 	</monster>
@@ -2772,7 +2772,7 @@
 	<monster centerx="1106" centery="1008" centerz="7" radius="3">
 		<monster name="Thistle Hen" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="1260" centery="1348" centerz="7" radius="3">
+	<monster centerx="1257" centery="1345" centerz="7" radius="3">
 		<monster name="Acorn Squirrel" x="0" y="0" z="7" spawntime="45" />
 	</monster>
 	<monster centerx="1114" centery="1296" centerz="7" radius="3">
@@ -2818,7 +2818,7 @@
 	<monster centerx="1126" centery="1154" centerz="7" radius="3">
 		<monster name="Meadow Hare" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="1096" centery="1154" centerz="7" radius="3">
+	<monster centerx="1095" centery="1150" centerz="7" radius="3">
 		<monster name="Dapple Fawn" x="0" y="0" z="7" spawntime="45" />
 	</monster>
 	<monster centerx="1008" centery="1154" centerz="7" radius="3">
@@ -2827,7 +2827,7 @@
 	<monster centerx="1008" centery="1092" centerz="7" radius="3">
 		<monster name="Acorn Squirrel" x="0" y="0" z="7" spawntime="45" />
 	</monster>
-	<monster centerx="1312" centery="1362" centerz="7" radius="3">
+	<monster centerx="1312" centery="1358" centerz="7" radius="3">
 		<monster name="Meadow Hare" x="0" y="0" z="7" spawntime="45" />
 		<monster name="Meadow Hare" x="1" y="0" z="7" spawntime="45" />
 	</monster>

@@ -280,6 +280,8 @@ def build(m):
     m.autowall([(mx + 24, my + y) for y in range(5, 13) if y not in (8, 9)], Z - 1, "white")       # two rooms, a gap between
     for px, py, pid in ((20, 6, 2322), (21, 6, 2358), (27, 11, 2322), (28, 11, 2358), (20, 11, 2519), (28, 7, 2523)):
         S.prop(m, mx + px, my + py, Z - 1, pid)
+    import inn_rooms
+    inn_rooms.millcross(m, mx, my, Z - 1)                                                          # QA24: rentable rooms
     S.counter(m, mx + 20, my + 7, 8, Z)
     for px, py in ((mx + 20, my + 11), (mx + 24, my + 11), (mx + 28, my + 11)):
         S.prop(m, px, py, Z, 2322)
@@ -928,6 +930,8 @@ def build(m):
     country.build(m)                                  # MW6: things to find, lake shores, rest spots at road ends
     import stories
     stories.build(m)                                  # small stories: spilled carts, abandoned meals, graves, poachers
+    import hamlets
+    m.hamlets = hamlets.build(m, X0, Y0, SIZE)        # QA24: about 120 more houses in hamlets along the roads
     furnish.carpets(m, (tx - 80, ty - 60, tx + tw + 80, ty + th + 60))       # MW3: woven carpets
     furnish.furnish(m, (tx - 80, ty - 60, tx + tw + 80, ty + th + 60))       # MW3: public rooms with a purpose
     furnish.furnish(m, (mx - 4, my - 30, mx + mw + 30, my + mh + 4))       # second look: the Millcross inn and mill

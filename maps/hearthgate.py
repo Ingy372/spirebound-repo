@@ -370,6 +370,8 @@ def build(m, tx, ty, Z, claim, hid=1):
     m.autowall([R(48, y) for y in range(66, 77) if y not in (70, 71, 72)], Z - 1, P.INN["style"])
     for px, py, pid in ((44, 66, 2487), (46, 66, 2487), (44, 74, 2487), (46, 74, 2322), (50, 66, 2487), (52, 68, 2322)):
         S.prop(m, *R(px, py), Z - 1, pid)
+    import inn_rooms
+    inn_rooms.hearthgate(m, R, Z - 1)                    # QA24: three rentable rooms on the guest floor
 
     # the guardhouse beside the north gate: Captain Dorrow stands outside
     g = P.GUARDHOUSE

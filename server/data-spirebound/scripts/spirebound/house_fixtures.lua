@@ -26,6 +26,10 @@ function trophies.onSay(player, words, param)
 		player:sendCancelMessage("Stand inside a house to see its Trophy Hall.")
 		return false
 	end
+	if SpireHouseTier.of(house).room then
+		player:sendCancelMessage("An inn room has no trophy stands. Rent a house for a Trophy Hall.")
+		return false
+	end
 	-- each tier has so many trophy stands (DESIGN.md 7.6): a house 2, mansions and estates 6, the manor a whole gallery
 	local lines = SpireHouseTier.onStands(SpireHouses.trophyLines(SpireHouses.trophiesOf(house:getOwnerGuid())), SpireHouseTier.of(house).stands)
 	player:showTextDialog(2821, "Trophy Hall of " .. house:getName() .. "\n\n" .. (#lines > 0 and table.concat(lines, "\n") or "No bosses beaten yet."))
@@ -54,6 +58,10 @@ function mannequin.onSay(player, words, param)
 	local action, slot = param:lower():match("(%a+)%s*(%d*)")
 	slot = tonumber(slot) or 1
 	local slots = SpireHouseTier.of(house).mannequins -- DESIGN.md 7.6: a house 1, mansions and estates 3, the manor 10
+	if slots == 0 then
+		player:sendCancelMessage("An inn room has no mannequin. Rent a house for one.")
+		return false
+	end
 	if slot < 1 or slot > slots then
 		player:sendCancelMessage("Mannequins 1 to " .. slots .. ".")
 		return false
