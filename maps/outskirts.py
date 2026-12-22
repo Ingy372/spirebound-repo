@@ -12,7 +12,7 @@ from collections import deque
 
 import scenery as S
 
-FENCE_H, FENCE_V, WHEAT = 17233, 17232, 3605
+FENCE_H, FENCE_V, FENCE_C, WHEAT = 17233, 17232, 17234, 3605
 DIRT = 103
 D4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
@@ -31,8 +31,8 @@ def _near_wall(m, x, y, z, d=1):
 
 def house_paths(m, houses, z=7, reach=30):
     """A one-tile dirt path from each listed house's entry to the nearest road tile (breadth-first over open grass)."""
-    done = 0
-    for hid in houses:
+    done, laid = 0, set()
+    for hid in sorted(houses, key=lambda i: m.houses[i]["entry"][0]):      # west to east: the river side first
         h = m.houses[hid]
         ex, ey, ez = h["entry"]
         if ez != z:
@@ -41,7 +41,10 @@ def house_paths(m, houses, z=7, reach=30):
         prev, todo, goal = {start: None}, deque([start]), None
         while todo:
             x, y = todo.popleft()
-            if (x, y, z) in m.road_tiles and (x, y) != start:
+            # MW3 (2026-12-21): a path may also end on a path laid before it (or a dirt track), so the Fisher huts' back row,
+            # thirty tiles from any road, joins the riverside track through its neighbours' paths
+            if (x, y) != start and ((x, y, z) in m.road_tiles or ((x, y) in laid or m.ground.get((x, y, z)) == DIRT)
+                                    and not m.items.get((x, y, z)) and abs(x - ex) + abs(y - ey) > 1):
                 goal = (x, y)
                 break
             if abs(x - ex) + abs(y - ey) > reach:
@@ -50,7 +53,9 @@ def house_paths(m, houses, z=7, reach=30):
                 q = (x + a, y + b)
                 if q in prev:
                     continue
-                if (q[0], q[1], z) in m.road_tiles or _open_grass(m, q[0], q[1], z):
+                if (q[0], q[1], z) in m.road_tiles or _open_grass(m, q[0], q[1], z) or (
+                        (q in laid or m.ground.get((q[0], q[1], z)) == DIRT) and not m.items.get((q[0], q[1], z))
+                        and (q[0], q[1], z) not in m.house):
                     prev[q] = (x, y)
                     todo.append(q)
         if not goal:
@@ -59,6 +64,7 @@ def house_paths(m, houses, z=7, reach=30):
         while t and t != start:
             m.ground[(t[0], t[1], z)] = DIRT
             m.items.pop((t[0], t[1], z), None)
+            laid.add(t)
             t = prev[t]
         if _open_grass(m, ex, ey, z) or m.ground.get((ex, ey, z)) in S.GRASS_IDS:
             m.ground[(ex, ey, z)] = DIRT
@@ -99,15 +105,26 @@ def gardens(m, houses, z=7, rng=None):
             for y in range(gy, gy + gh):
                 m.items.pop((x, y, z), None)
                 m.ground[(x, y, z)] = DIRT if (x, y) not in ring else m.ground[(x, y, z)]
+        # MW3 (2026-12-21): corners as a wall's are (top-left the upright, top-right horizontal, bottom-left vertical,
+        # bottom-right the corner piece); every corner was a horizontal piece before and the fences read as broken
+        x1, y1 = gx + gw - 1, gy + gh - 1
         for x, y in ring:
             if (x, y) == gate:
                 continue
-            horiz = (x + 1, y) in ring or (x - 1, y) in ring
-            m.put(x, y, z, FENCE_H if horiz and y in (gy, gy + gh - 1) else FENCE_V)
-        crop = rng.choice([[WHEAT], S.FLOWERS, [WHEAT] + S.FLOWERS])
-        for x in range(gx + 1, gx + gw - 1):
-            for y in range(gy + 1, gy + gh - 1):
-                if (x + y) % 2 == 0 and rng.random() < 0.8:
+            if (x, y) == (x1, y1):
+                m.put(x, y, z, FENCE_C)
+            elif (x, y) == (gx, gy):
+                m.put(x, y, z, FENCE_V)              # the rail beside it reaches over this corner
+            elif y in (gy, y1) and x != gx:
+                m.put(x, y, z, FENCE_H)
+            else:
+                m.put(x, y, z, FENCE_V)
+        # the beds planted in rows (one crop to a row, every tile of it), not a scatter on every other tile
+        crops = rng.sample([[WHEAT], S.FLOWERS, [WHEAT], S.FLOWERS], 2)
+        for y in range(gy + 1, gy + gh - 1):
+            crop = crops[(y - gy) % 2]
+            for x in range(gx + 1, gx + gw - 1):
+                if rng.random() < 0.9:
                     m.put(x, y, z, rng.choice(crop))
         done += 1
     return done

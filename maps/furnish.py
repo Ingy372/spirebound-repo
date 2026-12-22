@@ -23,6 +23,7 @@ WALL_ART = [2654, 2657, 2642, 2596, 2601]
 PAINTINGS_H = [2642, 2596, 2601]
 CANDLES, PLATE, FOOD = 2912, 2905, [3582, 3600, 3607]
 POTS = [316, 321]
+TROPHY_HEADS = [7394, 7397, 7396, 7399]                   # mounted heads for a west wall (Tibia's own trophies)
 
 
 def carpets(m, box):
@@ -35,11 +36,13 @@ def carpets(m, box):
     for z, tiles in blocks.items():
         for x, y in tiles:
             e, s = (x + 1, y) in tiles, (x, y + 1) in tiles
-            inner = all((x + a, y + b) in tiles for a in (-1, 0, 1) for b in (-1, 0, 1)) and \
-                all((x + a, y + b) in tiles for a in (-2, 2) for b in (-1, 0, 1))
+            # MW3 (2026-12-21): any tile with carpet all round is woven (it was five wide before, and the temple's
+            # three-wide carpets stayed solid red blocks); a carpet laid twice where two runners cross is laid once
+            inner = all((x + a, y + b) in tiles for a in (-1, 0, 1) for b in (-1, 0, 1))
             piece = RED_SE if not e and not s else RED_E if not e else RED_S if not s else WOVEN if inner else RED
             lst = m.items[(x, y, z)]
             lst[0] = (piece, lst[0][1])
+            lst[1:] = [it for it in lst[1:] if it[0] != RED]
             done += 1
     return done
 
@@ -128,7 +131,8 @@ def _purpose(m, rect, levels, names):
 
 PLANS = {   # what goes where: (along the north wall, along the west wall, along the south and east walls, table group)
     "inn": ([SF.BED], [SF.CHEST], [SF.CHEST, SF.BARREL], "table"),
-    "hunters": ([SF.WEAPON_RACK, SF.TROPHY_STAND], [SF.ARMOUR_RACK], [SF.BARREL] + SF.CRATES, "map"),
+    "hunters": ([SF.WEAPON_RACK, SF.TROPHY_STAND], [SF.ARMOUR_RACK], [SF.TROPHY_STAND, SF.WEAPON_RACK, SF.BARREL, SF.ARMOUR_RACK],
+                "map"),       # MW3: the south and east walls hold hunting gear, not stores
     "guild": ([SF.BOOKCASE_N], [SF.BOOKCASE_W], [SF.CHEST], "council"),
     "temple": ([SF.BASIN, SF.GOLD_STATUE], [SF.BASIN], [SF.BENCH], "benches"),
     "registrar": ([SF.BOOKCASE_N], [SF.BOOKCASE_W], [SF.CHEST], "desks"),
@@ -214,6 +218,16 @@ def _furnish_room(m, room, z, purpose, rng, block, protect):
             try_put(cx, cy + 1, SF.CHAIR_N)
     # on the walls: lamps and pictures on the north and west walls
     SF._hang(m, min(xs), min(ys), max(xs), max(ys), z, 3, [(DG.LAMP_H, DG.LAMP_V), (rng.choice(WALL_ART), DG.LAMP_V)])
+    if purpose == "hunters":
+        # MW3 (2026-12-21): a hunters' room reads by its walls, which its NPCs never stand on: mounted heads on the west
+        # wall, between its lamps (the heads are drawn for a west wall only; the north wall keeps its lamps)
+        from mapgen import FAMILIES
+        vs = {f["v"] for f in FAMILIES.values()} | {f["wv"] for f in FAMILIES.values() if f["wv"]}
+        k = 0
+        for y in range(min(ys) + 2, max(ys) + 1, 3):
+            its = [i for i, _a in m.items.get((min(xs) - 1, y, z), [])]
+            if (min(xs), y) in room and any(i in vs for i in its) and len(its) == 1:
+                m.put(min(xs) - 1, y, z, TROPHY_HEADS[k % len(TROPHY_HEADS)]); k += 1
     return placed
 
 
@@ -234,8 +248,10 @@ def _protect(m, z, rect):
             if m.ground.get((x, y, z)) in (413, 414, 369):
                 out |= {(x + a, y - 1 + b) for a in (-1, 0, 1) for b in (-1, 0, 1)}
     for n, (x, y, nz) in m.npcs:
+        # MW3 (2026-12-21): the tile round an NPC, no longer two tiles: with three NPCs in the Hunters' Hall the wider
+        # square covered 64 of its 72 tiles and the hall stayed bare (the walk check still keeps every NPC reachable)
         if nz == z:
-            out |= {(x + a, y + b) for a in range(-2, 3) for b in range(-2, 3)}
+            out |= {(x + a, y + b) for a in range(-1, 2) for b in range(-1, 2)}
     return out
 
 

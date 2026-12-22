@@ -1,0 +1,16 @@
+{
+  "id": "town-halls-the-hunters-hall-ground-floor-mw3",
+  "title": "Town halls: the Hunters' Hall ground floor (MW3)",
+  "kind": "map",
+  "date": "2026-12-21",
+  "status": "open",
+  "ask": "The emptiest public room in Hearthgate had only a runner carpet. Now it has weapon racks and trophy stands along the walls and mounted heads on the west wall (and the temple's square carpets are woven, not solid red). Does it read as a hunters' hall?",
+  "recommend": "Keep it.",
+  "old": [
+    ".local/map_review_2026-12-21/mw3/hunters_z7_before.png"
+  ],
+  "new": [
+    ".local/map_review_2026-12-21/mw3/hunters_z7_after.png"
+  ],
+  "pictures": []
+}

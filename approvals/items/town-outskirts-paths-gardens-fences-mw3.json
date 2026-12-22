@@ -1,0 +1,16 @@
+{
+  "id": "town-outskirts-paths-gardens-fences-mw3",
+  "title": "Town outskirts: paths, gardens, fences (MW3)",
+  "kind": "map",
+  "date": "2026-12-21",
+  "status": "open",
+  "ask": "West of the town wall. Top: the back row of Fisher huts had no path to their doors; now a lane joins them to the riverside track. Bottom: the Wallside gardens' fences close at the corners and the beds are planted in rows. Does it look lived-in?",
+  "recommend": "Keep it.",
+  "old": [
+    ".local/map_review_2026-12-21/mw3/outskirts_before.png"
+  ],
+  "new": [
+    ".local/map_review_2026-12-21/mw3/outskirts_after.png"
+  ],
+  "pictures": []
+}
