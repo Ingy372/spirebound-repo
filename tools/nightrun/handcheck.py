@@ -26,5 +26,13 @@ def selftest() -> bool:
         return False
     out = (r.stdout + r.stderr).strip()
     ok = r.returncode == 0 and out.endswith("handcheck ok")
+    # the client uses those rules, and the loose matches that struck potions off from a look never come back
+    pilot = (ROOT / "client/modules/game_autopilot/autopilot.lua").read_text(encoding="utf-8")
+    wiring = [w for w in ("NightHands.potionRefusal(text, mine", "potionRefused(text, true)", "potionRefused(text, false)",
+                          "NightHands.potionStillRefused(refusedPotion[id], now())") if w not in pilot]
+    loose = [w for w in ("text:find('can only be')", "text:find('may drink')", "text:find('only be consumed')") if w in pilot]
+    if wiring or loose:
+        out += f"\nthe autopilot does not use the hands' refusal rule ({wiring}) or still matches loosely ({loose})"
+        ok = False
     print("nightrun handcheck: " + ("ok" if ok else out[-800:]))
     return ok

@@ -1770,13 +1770,13 @@ local HEALTH_POTIONS, MANA_POTIONS, refusedPotion, lastPotionTried = { 239, 236,
 local lastPotionAt = 0
 local function bestPotion(list)
     for _, id in ipairs(list) do
-        if not refusedPotion[id] and bagCount(id) > 0 then return id end
+        if not NightHands.potionStillRefused(refusedPotion[id], now()) and bagCount(id) > 0 then return id end
     end
     -- nothing seen in an open container (Floor 2 walk, 2026-12-08: in a fresh client the bag stayed shut, so the Pilot
     -- kept reaching for a plain potion it did not carry and died with 80 strong ones): try the others, strongest first;
     -- one the game refuses ("Sorry, not possible": not carried) is skipped from then on
     for _, id in ipairs(list) do
-        if not refusedPotion[id] then return id end
+        if not NightHands.potionStillRefused(refusedPotion[id], now()) then return id end
     end
     return list[#list]
 end
@@ -2400,9 +2400,18 @@ end
 -- another class or a higher level is spoken by the character ("Only Vanguards and Rangers of level 14 or above may drink
 -- this fluid."), not a status line, so the Arcanist kept reaching for its 2 strong health potions, healed nothing and
 -- died 37 times with 12 plain ones in the bag)
-local function potionRefused(text)
-    return lastPotionTried and (text:find('can only be') or text:find('only be consumed') or text:find('may drink')
-        or (text:find('Sorry, not possible') and now() - lastPotionAt < 1 and bagCount(lastPotionTried) == 0))
+-- (2026-12-22) only the game's answer to that drink (NightHands.potionRefusal: the drinker's own "Only ... may drink
+-- this fluid." or "Sorry, not possible." within 2 seconds); a look at a weapon ("It can only be wielded properly by
+-- ...") struck potions off for the whole session before. mine: the line is the character's own speech.
+local function potionRefused(text, mine)
+    if not lastPotionTried or not NightHands.potionRefusal(text, mine, now() - lastPotionAt) then return false end
+    if not mine and bagCount(lastPotionTried) > 0 then return false end -- "Sorry, not possible" means none carried
+    return true
+end
+
+local function strikePotion(text)
+    refusedPotion[lastPotionTried] = now()
+    log('potion ' .. tostring(lastPotionTried) .. ' refused: ' .. text .. ' (struck off for ' .. NightHands.REFUSAL_RETRY .. ' s)')
 end
 
 local function onText(mode, text)
@@ -2432,16 +2441,16 @@ local function onText(mode, text)
     end
     if plan.fair and NightHands.onText(text) == 'unlearned' then kit = nil end
     if plan.live then remember(text) end
-    if potionRefused(text) then
-        refusedPotion[lastPotionTried] = true
+    if potionRefused(text, false) then
+        strikePotion(text)
         -- round 6: a refused drink costs no turn while an untried potion of that kind is left; the next one goes at once
         for _, list in ipairs({ HEALTH_POTIONS, MANA_POTIONS }) do
             if table.contains(list, lastPotionTried) then
-                for _, id in ipairs(list) do if not refusedPotion[id] then lastPotion = 0 end end
+                for _, id in ipairs(list) do if not NightHands.potionStillRefused(refusedPotion[id], now()) then lastPotion = 0 end end
             end
         end
     end
-    if text:find('You are full') then
+    if text:find('^You are full') then
         fullUntil, foodEaten = now() + 240, math.max(0, foodEaten - 1)
     end
     if text:find('^pilot fightkit:') then
@@ -2449,7 +2458,8 @@ local function onText(mode, text)
         kitTries = 0 -- it answers: later asks (after a level) get their three tries again
         log(string.format('fight kit: %d attack spells, %d heals (%s)', #kit.attack, #kit.heal, text))
         return
-    elseif text:find('^pilot: level') or text:find('You advanced') or text:find('[Mm]astery') or text:find('^You are now an?') then
+    elseif not text:find('^You see ') and (text:find('^pilot: level') or text:find('^You advanced') or text:find('[Mm]astery')
+            or text:find('^You are now an?')) then
         if plan.fair then kitAsked = 0 else kit, kitAsked = nil, 0 end -- a new level may unlock spells: ask again
     end
     if text:find('^Loot of') then
@@ -2508,9 +2518,8 @@ end
 local function onTalk(name, level, mode, text)
     if not st then return end
     if plan.live then remember(name .. ': ' .. text) end
-    if name == g_game.getCharacterName() and potionRefused(text) then
-        refusedPotion[lastPotionTried] = true
-        log('potion ' .. tostring(lastPotionTried) .. ' refused: ' .. text)
+    if name == g_game.getCharacterName() and potionRefused(text, true) then
+        strikePotion(text)
         lastPotion = 0                                   -- the next potion of the kind goes at once
     end
     if mode == MessageModes.NpcFrom or mode == MessageModes.NpcFromStartBlock then
