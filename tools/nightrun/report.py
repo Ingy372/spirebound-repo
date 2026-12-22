@@ -28,7 +28,7 @@ PLAIN = {
     "too_easy": "found a ground too easy", "deadly": "found a ground deadly", "supplies_cost": "spent more on supplies than it earned",
     "spell_unused": "owns a spell never worth casting", "client": "client trouble", "server_lag": "server lag",
     "server_error": "server error", "head": "a bug in the tester itself", "npc_missing": "could not find an NPC",
-    "fps": "the game ran under 20 frames a second", "stall": "made no progress for 30 minutes of play",
+    "fps": "the game ran under two thirds of its frame cap (10 a second for night clients)", "stall": "made no progress for 30 minutes of play",
     "precheck": "failed the pre-check", "chest": "a ground chest gave no answer",
 }
 
@@ -308,7 +308,7 @@ def write(run: Path) -> Path:
                      f"health potions drunk {s.get('potions') or 0}, mana potions {s.get('manaPots') or 0}; most cast: "
                      + (", ".join(f"{n} {c}" for c, n in cast[:4] if c) or "nothing")
                      + (f"; owned but never cast: {', '.join(never)}" if never else ""))
-            L.append(f"  - lowest frames per second {s.get('fpsMin')}, samples under 20: {s.get('lowFps') or 0}")
+            L.append(f"  - lowest frames per second {s.get('fpsMin')}, samples under two thirds of the cap: {s.get('lowFps') or 0}")
     # troubles
     L += ["", "## Trouble list (worst first)", ""]
     if ranked:

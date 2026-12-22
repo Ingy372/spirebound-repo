@@ -13,7 +13,7 @@ Trouble kinds (each proven by causing it on purpose: `python tools/nightrun/nigh
   deadly          two deaths in 20 minutes
   supplies_cost   a town trip that spent more than the hunting since the last trip earned
   spell_unused    a spell or skill it owns that was never worth casting
-  client          a crash, a frozen client, frames per second under 20
+  client          a crash, a frozen client, frames per second under two thirds of its cap
   server_lag      the server said it was lagging
   server_error    a new [error] line in the night server's log
   head            a bug in the planner itself
@@ -143,7 +143,7 @@ class Watchdog:
                 h["last_potion_t"] = time.time()
         # frames
         if st.get("lowFps", 0) > before.get("lowFps", 0) + 3:
-            self.trouble(tester, "fps", f"frames per second under 20 ({st.get('lowFps')} samples so far, now {st.get('fps')})", st)
+            self.trouble(tester, "fps", f"frames per second under two thirds of the client's cap ({st.get('lowFps')} samples so far, now {st.get('fps')})", st)
         # unused spells: owned, weighed up a lot, never cast
         for words, u in (st.get("spells") or {}).items():
             key = f"unused {words}"

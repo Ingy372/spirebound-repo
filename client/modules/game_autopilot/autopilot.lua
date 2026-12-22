@@ -36,6 +36,9 @@ local MANA_POTION = 268
 local NEAR = 2 -- a monster this close (tiles) gets fought on a walk
 
 local plan, lines, t0
+-- (Jay, 2026-12-22: five clients made his PC "lag hard") a night tester draws 10 frames a second in a small window
+-- with no sound; other runs keep 30. A sample is low under two thirds of the cap.
+local function fpsCap() return plan and plan.fair and (plan.fps or 10) or 30 end
 local idx, step, stepT, stepData
 local tickEvent, loginEvent
 local tick -- (defined below; finish() restarts it while a night client waits to log out)
@@ -149,7 +152,7 @@ local function finish(reason)
     log(summary(total, 'WHOLE RUN'))
     if plan.fair then
         for _, l in ipairs(NightHands.report()) do log('spell use: ' .. l) end
-        log(string.format('frames: lowest %s per second, %d samples under 20', tostring(total.fpsMin), total.lowFps or 0))
+        log(string.format('frames: lowest %s per second, %d samples low (under two thirds of the cap)', tostring(total.fpsMin), total.lowFps or 0))
     end
     log('DONE ' .. reason)
     -- (night run, 2026-12-22) a fair client may not jump home, and a logout in a fight is refused ("You may not logout
@@ -1797,11 +1800,11 @@ local function sample(player)
     if now() - lastSample >= 2 then
         lastSample = now()
         local fps = g_app.getFps and g_app.getFps() or 0
-        -- (night run) 30 frames a second, as design 10 asks; the options window's own limit loads after this module
-        if plan.fair and fps > 36 then pcall(function() g_app.setMaxFps(30) end) end
+        -- the cap again: the options window's own limit loads after this module
+        if fps > fpsCap() * 1.2 then pcall(function() g_app.setMaxFps(fpsCap()) end) end
         for _, s in ipairs({ st, total }) do
             s.fpsMin = math.min(s.fpsMin or 999, fps > 0 and fps or 999)
-            if fps > 0 and fps < 20 then s.lowFps = (s.lowFps or 0) + 1 end
+            if fps > 0 and fps < fpsCap() * 2 / 3 then s.lowFps = (s.lowFps or 0) + 1 end
         end
         log(string.format('   at %s  health %d%%  in sight %d  next to you %d%s  fps %d', fmtPos(player:getPosition()), hp, #list, nextTo,
             g_game.isAttacking() and '  fighting' or '', fps))
@@ -2663,7 +2666,7 @@ function Autopilot.init()
         -- (night run) keep the window off Jay's screen: moved past the desktop's edge, still drawing, so the
         -- watchdog's pictures still come out (a minimised client stops drawing)
         if plan.hide ~= false then
-            pcall(function() g_window.resize({ width = 1024, height = 700 }) end)
+            pcall(function() g_window.resize({ width = 640, height = 480 }) end)
             pcall(function() g_window.move({ x = -3000, y = 40 }) end)
         end
     end
@@ -2674,7 +2677,8 @@ function Autopilot.init()
     -- with vertical sync on, Windows stalls the client while its window is hidden behind others; a test run must
     -- keep going in the background
     pcall(function() g_window.setVerticalSync(false) end)
-    pcall(function() g_app.setMaxFps(30) end)
+    pcall(function() g_app.setMaxFps(fpsCap()) end)
+    if plan.fair then pcall(function() g_sounds.setAudioEnabled(false) end) end
     log('autopilot run "' .. (plan.name or '?') .. '": ' .. #plan.steps .. ' steps; log folder ' .. g_resources.getWriteDir())
     connect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd, onTextMessage = onText, onTalk = onTalk,
         onOpenNpcTrade = onOpenTrade, onModalDialog = onModal })

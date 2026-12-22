@@ -33,7 +33,9 @@ def selftest() -> bool:
                           "NightHands.potionStillRefused(refusedPotion[id], now())",
                           # a fighter with a crowd on it drinks mana for its area spell (2026-12-22)
                           "if e.area and e.mana > 0 and t >= (ready[e.words] or 0) and mana < e.mana + hm",
-                          "drinking a mana potion' .. (forArea and ' for an area spell'") if w not in pilot]
+                          "drinking a mana potion' .. (forArea and ' for an area spell'",
+                          # light on Jay's PC: 10 frames a second, a small window, no sound (Jay, 2026-12-22)
+                          "(plan.fps or 10)", "g_sounds.setAudioEnabled(false)", "width = 640, height = 480") if w not in pilot]
     loose = [w for w in ("text:find('can only be')", "text:find('may drink')", "text:find('only be consumed')") if w in pilot]
     if wiring or loose:
         out += f"\nthe autopilot does not use the hands' refusal rule ({wiring}) or still matches loosely ({loose})"

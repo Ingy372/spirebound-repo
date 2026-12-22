@@ -374,9 +374,9 @@ def report(out: Path) -> list[str]:
         elif e["kind"] == "stair_key":
             L.append(f"- Stair Key quest state (3 = whole): {e['storage']}.")
         elif e["kind"] == "frames":
-            L.append(f"- Frame rate over {e['minutes']} min with four clients open (each client is held to 30 at most): "
+            L.append(f"- Frame rate over {e['minutes']} min with four clients open (each client is held to 10 at most): "
                      + "; ".join(f"{k} lowest {v['lowest']}, middle {v['median']} ({v['samples']} looks; the client's own "
-                                 f"lowest {v['client_lowest']}, {v['client_under_20']} samples under 20)" for k, v in e["frames"].items()))
+                                 f"lowest {v['client_lowest']}, {v['client_under_20']} samples low)" for k, v in e["frames"].items()))
         elif e["kind"] in ("not_formed", "no_hall", "trouble", "not_gathered"):
             L.append(f"- {e['kind']}: {json.dumps({k: v for k, v in e.items() if k not in ('t', 'kind')})}")
     return L
