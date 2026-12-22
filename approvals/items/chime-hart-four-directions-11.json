@@ -1,0 +1,14 @@
+{
+  "id": "chime-hart-four-directions-11",
+  "title": "Chime Hart: west and north after the new checker (saddle sits where east's does)",
+  "kind": "art",
+  "date": "2026-12-22",
+  "status": "open",
+  "ask": "The new checker found the saddle sat 4 pixels closer to the chest in west than in east; that is corrected, with the saddle border and finished foreleg kept. Good?",
+  "recommend": "Yes.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/rebase/hart_dirs_v19.png"
+  ]
+}
