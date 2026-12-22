@@ -495,3 +495,16 @@ Item icons by Claude (`art/ITEM_RULES.md`). An ascended weapon keeps its awakene
 | ✓ | File names | Size / frames | Note |
 |---|---|---|---|
 | [ ] | `ascended_<weapon>` for each Floor 1 awakened weapon (Stairlord's Edge, Cleaver, Maul, and the other classes' awakened weapons in `lib/spirebound/gear_data.lua`) | 32×32, still | The awakened weapon's own icon, improved on top: a thin pale-gold line carved along the blade or haft (the climber's name, too small to read) and a faint blue glint at the tip, as the sparkle its hits make. Same silhouette, so it is known at a glance. Meanwhile the awakened weapon's look. |
+
+## Batch SP2 (2026-12-21): the class spell clocks (roadmap SP2; Priority: medium, stock effects and icons stand in)
+Made by Claude (spell icons: `art/ITEM_RULES.md`; effects: the 18 of ours are due to be redrawn by hand, and these are best drawn with them). Nothing here is drawn yet. The spell list uses the stock icon of the spell's kind meanwhile; each effect names what plays today.
+
+| ✓ | File names | Size / frames | Note |
+|---|---|---|---|
+| [ ] | `spell_crescent_cut`, `spell_earthsplitter`, `spell_tremor_stomp`, `spell_lance_shot`, `spell_cinder_burst`, `spell_static_field`, `spell_springtide` | 32×32, still | Icons for the seven new spells, in each class's own colours (Vanguard steel and red, Ranger green and gold, Arcanist ember and violet, Mystic frost and leaf). |
+| [ ] | `fx_hew_finish` | 32×32, 6 | Heavy Strike's finishing blow (Hew, level 53): a red flash through the steel arc. Meanwhile the plain red hit. |
+| [ ] | `fx_lance_arrow` (missile) | 32×32, 8 directions | Lance Shot's long bright arrow, the Ranger's line through seven squares. Meanwhile the sniper arrow. |
+| [ ] | `fx_static_ground` | 32×32, 6, loops | Static Field: crackling violet ground that stays for six seconds. Meanwhile Tibia's energy area. |
+| [ ] | `fx_spring_ring` | 64×64, 6 | Springtide: a ring of spring water rising round the Mystic and the party. Meanwhile green rings with our bloom. |
+| [ ] | rank 2 and rank 3 looks for the twelve signature spells (Heavy Strike, Whirlwind, Earthsplitter; Piercing Shot, Scatter Shot, Ricochet; Ember Strike, Fireburst Wave, Arc Beam; Frost Strike, Frost Wave, Mend Other) | 24 effects, sizes as their rank 1 effect | A visibly grander version at each rank: the reward a player sees for hundreds of casts. Meanwhile each rank adds a stock effect on top (`evolve` in `lib/spirebound/spells.lua`). |
+| [ ] | `spell_locked_frame` | 32×32, still | A frame for the one greyed "next spell" in the spell list (a closed clasp over the icon). Meanwhile the icon is simply dimmed. |

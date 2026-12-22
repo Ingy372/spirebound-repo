@@ -43,7 +43,7 @@ SpireTest.add("Facts: the letter, the Journal and the town criers state the real
 	noTokens(letter, "the starter letter")
 	SpireTest.eq(letter:find("From level " .. v.gate_level .. ", bring " .. v.gate_party .. " or more", 1, true) ~= nil, true, "the letter names the Gate Hound's real level and party")
 	SpireTest.eq(letter:find("At level 8 you learn your first spells", 1, true), nil, "the old wrong spell line is gone")
-	SpireTest.eq(letter:find("a heal at level " .. v.first_heal, 1, true) ~= nil, true, "the letter names the first heal's level")
+	SpireTest.eq(letter:find("a heal by level " .. v.first_heal, 1, true) ~= nil, true, "the letter names the first heal's level")
 	local _, howto = SpireJournal.howto()
 	local pvpLine, deathLine
 	for _, l in ipairs(howto) do

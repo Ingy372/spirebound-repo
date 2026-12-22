@@ -36,15 +36,20 @@ def climb(key, field):
     return int(m.group(1))
 
 
-def first_heal():
-    """The level by which every path has a healing spell (the worst of the four paths' first heals)."""
+def first_heals():
+    """Each path's first healing spell's level (SP2: every class has its own): {"A": 4, "M": 2, "R": 4, "V": 3}."""
     best = {}
     for line in read("server/data-spirebound/lib/spirebound/spells.lua").splitlines():
         m = re.search(r'voc = \{ ([AMRV]) \}, level = (\d+),.*kind = "heal_(?:self|target)"', line)
         if m and "style =" not in line and "lostArt" not in line:
             v, lvl = m.group(1), int(m.group(2))
             best[v] = min(best.get(v, lvl), lvl)
-    return max(best.values())
+    return best
+
+
+def first_heal():
+    """The level by which every path has a healing spell (the worst of the four paths' first heals)."""
+    return max(first_heals().values())
 
 
 def facts():
@@ -59,6 +64,8 @@ def facts():
         "weapon": number(lua + "gear.lua", r"MAIN_LEVEL = (\d+)"),
         "first_attack": 1,
         "first_heal": first_heal(),
+        "heal_vanguard": first_heals()["V"], "heal_ranger": first_heals()["R"],
+        "heal_arcanist": first_heals()["A"], "heal_mystic": first_heals()["M"],
         "bandits": climb("iron2", "level"),
         "gate_level": climb("gate_hound", "level"),
         "gate_party": climb("gate_hound", "party"),
@@ -91,7 +98,12 @@ CLAIMS = [
     ("weapon", rf"(?:Dorrow|barracks){S}{{0,40}}level (\d+)"),
     ("weapon", rf"Reach level (\d+) and see him at Hearthgate's north gate"),
     ("weapon", rf"[Ll]evel (\d+){S}{{0,30}}(?:ask me for a \{{weapon|real weapon|get your weapon)"),
-    ("first_heal", rf"heal\w*{S}{{0,30}}(?:at|from) level (\d+)"),
+    # (SP2) the Registrar names each path's own first heal; every other line means "by this level every path has one"
+    ("heal_vanguard", rf"second wind to heal{S}{{0,20}}from level (\d+)"),
+    ("heal_ranger", rf"field dressing to heal{S}{{0,20}}from level (\d+)"),
+    ("heal_arcanist", rf"mending spark to heal{S}{{0,20}}from level (\d+)"),
+    ("heal_mystic", rf"dewfall to heal{S}{{0,20}}from level (\d+)"),
+    ("first_heal", rf"(?<!second wind to )(?<!field dressing to )(?<!mending spark to )(?<!dewfall to )heal\w*{S}{{0,30}}(?:at|from|by) level (\d+)"),
     ("first_heal", rf"^Level (\d+)! You have learned your first healing"),
     ("first_heal", rf"At level (\d+) you learn %s, which heals"),
     ("bandits", rf"Bandits{S}{{0,40}}before level (\d+)"),

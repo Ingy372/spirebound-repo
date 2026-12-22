@@ -18,6 +18,173 @@ Rules kept from Jay:
 
 ---
 
+## 0. Third pass (2026-12-21): each class on its own clock (SP2)
+
+**This section is the current state for levels 1 to 60. Where the older sections below give another level for a spell
+under level 60, this section and `lib/spirebound/spells.lua` are right.** Full design, research and reasons:
+`docs/superpowers/specs/2026-12-21-spell-progression-design.md`.
+
+Jay, 2026-12-21: "i want each class to receive spells at a different time, preferably that made sense ... the spell
+system has to create a rush of dopeamine ... they want to see what the next weapon, the next spell effect, the next
+cool visual unlock". On the direction: "sounds good to me on spells".
+
+**Rules added in this pass**
+- Each class has its own levels; a spell arrives when that class reaches the ground it suits. Bold = a big moment
+  (about one every ten levels; no two classes' big moments share a level, and none sits on 10, 19 or 20, where gear
+  rungs already land).
+- A spell can learn something at a later level in place of a new button (`gains` in the spell table): Hew, Ambush,
+  Hobble, Brand, the Comet, the Spike. A folded spell keeps its row in the table, marked `retired`, so spell ids never move.
+- Three signature spells per class grow by being cast (`ranks = true`): rank 2 after 400 casts, +5%; rank 3 after
+  2,500, +10%; each rank has its own look (stock effects stand in until the rank looks are drawn).
+- The casters' own damage to monsters rises from x1 at level 10 to x1.30 at 22 (`tools/balance.py` `CASTER_STEP`), and
+  their shields (`ranks = "ward"`) cost 0.9 and 0.8 mana per point of damage after 40 and 250 casts.
+- The unlock moment, the one greyed next spell in the spell list, and the rank counts: `scripts/spirebound/spells.lua`
+  (`unlockMoment`), `lib/spirebound/spell_ranks.lua`, and the client's spell list (written by `tools/gen_spellbook.py`).
+- Three numbers differ from the design's first figures because a spell's cooldown cannot change with level: the Comet
+  and the Spike cost 40 and 35 more mana (last hit x2.5 and x2.0) in place of a longer cooldown; Brand burns after every
+  Ember Strike at 10% a tick; Ambush is +50% (Ambush Shot was +60% on an 8 second cooldown).
+- What players are deliberately not told is in the design's section 4 only. Never copy it here, into the wiki, the
+  website, NPC talk, the Journal or the testers (`python tools/check_sleepers.py`).
+
+**The four clocks** (generated from the spell table; "every class" marks the shared utilities)
+
+**Vanguard** (26 unlocks to level 60)
+
+| Level | Unlock | What it does |
+|---|---|---|
+| 1 | Heavy Strike (signature) | Strikes your target with physical |
+| 3 | Second Wind | Heals you |
+| 5 | Shield Bash | Strikes your target with physical; knocks it back, pins it in place |
+| 8 | Wayfinder (every class) | Tells you where a player is (say the name) |
+| 9 | Rending Blow | Strikes your target with physical |
+| 10 | Kindle (every class) | Makes light around you |
+| 12 | Cleanse (every class) | Removes poison, burns and other bad effects |
+| 12 | **Crescent Cut** | Hits every monster in an area with physical |
+| 14 | Skystep (every class) | Floats you up or down a level (say up or down) |
+| 14 | Hearth Ration (every class) | Makes food |
+| 15 | Rally Cry | Makes nearby monsters attack you |
+| 16 | Quickstep (every class) | Makes you faster for a while, and frees you from slows and roots |
+| 18 | **Whirlwind** (signature) | Hits every monster in an area with physical |
+| 21 | Iron Reach | Strikes your target with physical |
+| 23 | Charge | Dashes you forward |
+| 26 | Bloodoath Strike | Strikes your target with physical; heals you for part of the damage |
+| 29 | Iron Hide | You take less damage for a while |
+| 32 | **Earthsplitter** (signature) | Hits every monster in an area with physical |
+| 34 | Intimidate | Slows every monster around you |
+| 38 | Sunder | Strikes your target with physical; breaks its armour |
+| 41 | Counterguard | Throws part of the damage you take back at the attacker |
+| 45 | **Tremor Stomp** | Hits every monster in an area with physical; pins it in place |
+| 49 | Battle Hymn | Strengthens you and your party for a while |
+| 53 | Heavy Strike learns **Hew** | it hits a third harder on a monster below a third of its health |
+| 56 | Standard of Defiance | Plants a banner that strengthens your party around it |
+| 60 | Guardian Stance | Shields the friends standing next to you |
+
+**Ranger** (29 unlocks to level 60)
+
+| Level | Unlock | What it does |
+|---|---|---|
+| 1 | Piercing Shot (signature) | Strikes your target with physical |
+| 4 | Field Dressing | Heals a friend (say the name; no name heals you) |
+| 7 | Double Nock | Strikes your target with physical; fires several shots |
+| 8 | Wayfinder (every class) | Tells you where a player is (say the name) |
+| 9 | Kindle (every class) | Makes light around you |
+| 10 | Quickstep (every class) | Makes you faster for a while, and frees you from slows and roots |
+| 11 | Cleanse (every class) | Removes poison, burns and other bad effects |
+| 11 | Recoil Shot | Strikes your target with physical; knocks it back |
+| 12 | Skystep (every class) | Floats you up or down a level (say up or down) |
+| 13 | Keen Sight | Shows hidden creatures nearby |
+| 14 | Hearth Ration (every class) | Makes food |
+| 14 | Snare | Strikes your target with physical; pins it in place |
+| 16 | **Scatter Shot** (signature) | Hits every monster in an area with physical |
+| 18 | Piercing Shot learns **Ambush** | it hits half again as hard on a monster nothing has touched yet |
+| 22 | Tracker's Mark | Marks your target: everyone hits it harder |
+| 24 | **Ricochet** (signature) | Strikes your target with physical; jumps to nearby monsters |
+| 25 | Disengage | Leaps you back away from danger |
+| 27 | Caltrops | Leaves burning ground that hurts whatever stands in it |
+| 30 | **Radiant Shot** | Strikes your target with holy |
+| 32 | Swift Foot | Makes you faster for a while, and frees you from slows and roots |
+| 34 | Breach Arrow | An arrow that breaks the first vine wall or barrier ahead |
+| 36 | Mercy Shot | Strikes your target with physical; hits harder on wounded targets |
+| 41 | Camouflage | Makes you invisible to most monsters |
+| 44 | **Sunburst Volley** | Hits every monster in an area with holy |
+| 47 | **Lance Shot** | Hits every monster in an area with physical |
+| 52 | Recoil Shot learns **Hobble** | it also slows the monster for 4 seconds |
+| 55 | Eagle Eye | Strengthens you and your party for a while |
+| 58 | Rapid Volley | Strikes your target with physical; fires several shots |
+| 58 | Double Nock becomes Rapid Volley |  |
+
+**Arcanist** (30 unlocks to level 60)
+
+| Level | Unlock | What it does |
+|---|---|---|
+| 1 | Ember Strike (signature) | Strikes your target with fire |
+| 4 | Mending Spark | Heals you |
+| 6 | **Cinder Burst** | Hits every monster in an area with fire |
+| 7 | Mana Ward | Damage takes your mana before your health |
+| 8 | Kindle (every class) | Makes light around you |
+| 9 | Volt Strike | Strikes your target with energy |
+| 10 | Wayfinder (every class) | Tells you where a player is (say the name) |
+| 12 | Cleanse (every class) | Removes poison, burns and other bad effects |
+| 12 | Skystep (every class) | Floats you up or down a level (say up or down) |
+| 12 | Forked Arc | Strikes your target with energy; jumps to nearby monsters |
+| 14 | Hearth Ration (every class) | Makes food |
+| 14 | Quickstep (every class) | Makes you faster for a while, and frees you from slows and roots |
+| 14 | **Fireburst Wave** (signature) | Hits every monster in an area with fire |
+| 17 | Ember Barrage | Strikes your target with fire; fires several shots |
+| 21 | Repulse | Hits every monster in an area with energy; knocks it back |
+| 22 | **Arc Beam** (signature) | Hits every monster in an area with energy |
+| 24 | Emberfield | Leaves burning ground that hurts whatever stands in it with fire |
+| 26 | Gale Step | Makes you faster for a while, and frees you from slows and roots |
+| 27 | Conjure Fire Rune | Makes items from a blank rune or from nothing |
+| 29 | Blink | Jumps you a few tiles forward |
+| 31 | Ember Strike learns **Brand** | it leaves the monster burning |
+| 34 | Conjure Barrier Rune | Makes items from a blank rune or from nothing |
+| 37 | Gravity Well | Pulls monsters in toward one spot |
+| 40 | Tailwind | Makes your whole party faster and frees them from slows |
+| 43 | Conjure Strike Rune | Makes items from a blank rune or from nothing |
+| 46 | Summon Ember Sprite | Calls a creature to fight beside you |
+| 49 | Static Field | Leaves burning ground that hurts whatever stands in it with energy |
+| 52 | Ember Barrage learns **Comet** | its last bolt is a comet |
+| 55 | **Stormcall** | Hits every monster in an area with energy |
+| 58 | Arcane Empower | Strengthens you and your party for a while |
+
+**Mystic** (30 unlocks to level 60)
+
+| Level | Unlock | What it does |
+|---|---|---|
+| 1 | Frost Strike (signature) | Strikes your target with ice |
+| 2 | Dewfall | Heals you |
+| 5 | Mend Other (signature) | Heals a friend (say the name; no name heals you) |
+| 7 | Mist Veil | Damage takes your mana before your health |
+| 8 | Kindle (every class) | Makes light around you |
+| 8 | Thorn Strike | Strikes your target with earth |
+| 10 | Wayfinder (every class) | Tells you where a player is (say the name) |
+| 10 | Cleanse (every class) | Removes poison, burns and other bad effects |
+| 11 | Hearth Ration (every class) | Makes food |
+| 11 | Sapdrain | Strikes your target with earth; heals you for part of the damage |
+| 12 | Skystep (every class) | Floats you up or down a level (say up or down) |
+| 13 | Purify | Removes poison, burns and other bad effects |
+| 14 | Quickstep (every class) | Makes you faster for a while, and frees you from slows and roots |
+| 16 | Hailshards | Strikes your target with ice; fires several shots |
+| 17 | **Springtide** | Heals you and your party nearby |
+| 21 | **Frost Wave** (signature) | Hits every monster in an area with ice |
+| 23 | Rimebind | Strikes your target with ice; pins it in place |
+| 25 | Bramble Patch | Leaves burning ground that hurts whatever stands in it with earth |
+| 28 | Conjure Healing Rune | Makes items from a blank rune or from nothing |
+| 31 | Bloomburst | A burst of healing around you |
+| 32 | Barkskin | Your party takes less damage for a while |
+| 34 | Vinewall | Grows a wall of vines across the way ahead (fire burns it) |
+| 36 | **Mass Mend** | Heals you and your party nearby |
+| 39 | Tidecrash | Hits every monster in an area with ice; knocks it back |
+| 43 | Rejuvenate | Heals a friend a little at a time |
+| 46 | Conjure Binding Rune | Makes items from a blank rune or from nothing |
+| 48 | Summon Wolf Companion | Calls a creature to fight beside you |
+| 52 | Hailshards learns **Spike** | its last shard is a great spike of ice |
+| 54 | **Thornfield** | Hits every monster in an area with earth |
+| 57 | Linked Mend | A heal that jumps between party members |
+
+---
+
 ## 1. Audit: what we had before this overhaul
 
 **Where spells live.** One data table (`lib/spirebound/spells.lua`) and one builder

@@ -13,7 +13,7 @@ SpireGuide.TEXT = table.concat({
 	"1. Hunt rats and wolves in the fields just outside town. Press J at any time for your Journal.",
 	"2. Visit Banker Tolliver (your gold) and Quartermaster Bryn (potions). Taskmaster Rhen hands out hunting tasks.",
 	"3. From level 4, Archivist Maren at the Monument tells the story of the First Climb, the company that tried before us. Miller Agna in Millcross and Captain Dorrow have paid jobs.",
-	"4. Spells come on their own: one with your path, a heal at level #first_heal#. Type !spells.",
+	"4. Spells come on their own: one with your path, a heal by level #first_heal#. Type !spells.",
 	"5. From level #gate_level#, bring #gate_party# or more to face the Gate Hound at the Pass. Its fall opens the labyrinth.",
 	"6. Look off the beaten path. Vesper, the Info Broker, pays well for secrets.",
 	"",

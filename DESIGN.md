@@ -212,14 +212,23 @@ Every vocation unlocks about 20 spells, including utility and support spells (Ja
 - **Ammunition can't be conjured** (Jay). Arrows, bolts and spears are bought from NPCs, alongside potions; together they are the main everyday gold sink. Rune spells use up a blank rune.
 - Incantations are our own words (not Tibia's), short and easy to type. Everything can also sit on a hotkey.
 
-**What each vocation gets** (6 shared utilities, each learned at that vocation's own level, plus its own spells):
+**What each vocation gets** (6 shared utilities, each learned at that vocation's own level, plus its own spells; counts and levels from `lib/spirebound/spells.lua`, 2026-12-21):
 
-| Vocation | Own spells | Rhythm | Highlights |
-|---|---|---|---|
-| Vanguard | 28 (34 in all) | slow burn, defense first, late power | Heavy Strike 8, Shield Bash 12, Iron Reach 22, Iron Hide 30, Whirlwind 33 (deliberately weak), Standard of Defiance 55, Skyrend 90, Undying Oath 200, Aegis Ascendant 230, Mountainbreaker 300 |
-| Ranger | 30 (36) | steady, kiting tools early | Piercing Shot 8, Scatter Shot 16, Recoil Shot 18, Snare 20, Ricochet 35, Sunburst Volley 45, Falling Star 72, Dawnpiercer 80, Dawnstrider 230, Constellation 300 |
-| Arcanist | 29 (35) | front-loaded glass cannon | Ember Strike 8, Forked Arc 16, Fireburst Wave 18, Gravity Well 42, Stormcall 55, Skybrand 70, Inferno Core 80, Cinder Lance 100, Stormheart 230, Worldfire 300 |
-| Mystic | 31 (37) | heals first, party tools mid-game | Frost Strike 8, Mend Other 16, Bloomburst 30, Mass Mend 36, Thornfield 55, Linked Mend 60, Lifeseed 75, Verdant Renewal 100, Wildheart 230, Worldroot 300 |
+| Vocation | Own spells | Highlights (level) |
+|---|---|---|
+| Vanguard | 38 (44 in all), 19 of them by level 60 | Heavy Strike 1, Second Wind 3, Shield Bash 5, Crescent Cut 12, Whirlwind 18, Iron Reach 21, Iron Hide 29, Earthsplitter 32, Tremor Stomp 45, Standard of Defiance 56, Skyrend 90, Undying Oath 200, Aegis Ascendant 230, Mountainbreaker 300 |
+| Ranger | 39 (45 in all), 20 of them by level 60 | Piercing Shot 1, Field Dressing 4, Recoil Shot 11, Scatter Shot 16, Ricochet 24, Radiant Shot 30, Sunburst Volley 44, Lance Shot 47, Falling Star 72, Dawnpiercer 80, Dawnstrider 230, Constellation 300 |
+| Arcanist | 40 (46 in all), 22 of them by level 60 | Ember Strike 1, Mending Spark 4, Cinder Burst 6, Mana Ward 7, Fireburst Wave 14, Arc Beam 22, Gravity Well 37, Static Field 49, Stormcall 55, Skybrand 70, Inferno Core 80, Cinder Lance 100, Stormheart 230, Worldfire 300 |
+| Mystic | 41 (47 in all), 23 of them by level 60 | Frost Strike 1, Dewfall 2, Mend Other 5, Mist Veil 7, Springtide 17, Frost Wave 21, Bloomburst 31, Mass Mend 36, Thornfield 54, Linked Mend 57, Lifeseed 75, Verdant Renewal 100, Wildheart 230, Worldroot 300 |
+
+**Each class on its own clock (roadmap SP2; Jay, 2026-12-21: "i want each class to receive spells at a different time, preferably that made sense. for example, mages reach tend to move to this training area at this time and this spell will suit it, where as rangers move to this area at this level, and this spell will be effective there ... last, the spell system has to create a rush of dopeamine. the game should feel addictive and like they dont want to put it down because they want to see what the next weapon, the next spell effect, the next cool visual unlock, etc."; on the direction put to him: "sounds good to me on spells").** Design: `docs/superpowers/specs/2026-12-21-spell-progression-design.md`; the lists are in `docs/design/spells.md` section 0. Levels, names and numbers are **(Claude's call, Jay can veto)**; the three stipulations are Jay's.
+
+- **Levels 1 to 60:** every class learns its spells at its own levels, each placed where that class reaches the hunting ground the spell suits. Something new (a spell or a gear rung) at least every third level, and a big moment about every ten levels, never two classes' big moments on the same level.
+- **Seven new spells:** Crescent Cut, Earthsplitter, Tremor Stomp (Vanguard); Lance Shot (Ranger); Cinder Burst, Static Field (Arcanist); Springtide (Mystic). **Spells that learn something later** in place of more buttons: Heavy Strike learns Hew (53), Piercing Shot learns Ambush (18), Recoil Shot learns Hobble (52), Ember Strike learns Brand (31), Ember Barrage ends in a Comet (52), Hailshards ends in a Spike (52). Ambush Shot and Searing Brand are folded into those; Double Nock becomes Rapid Volley at 58.
+- **The unlock moment:** the new spell's own effect plays on the character (a big moment plays it at its grandest, on the squares around too), the screen names it, and it goes onto the action bar. The spell list always shows the one next unlock, greyed, with its level and nothing else.
+- **Ranks:** three signature spells per class grow by being cast: rank 2 after 400 casts (5% stronger, a bigger look), rank 3 after 2,500 (10%). Nothing else has ranks.
+- **The casters (Jay, Q155: the mana shield "is really the core mechanic of what they use to fight"):** Arcanist and Mystic damage to monsters rises from level 10 to x1.30 at level 22 and is held (the sword-skill fold gave them nothing; `tools/balance.py` `CASTER_STEP`). Mana Ward and Mist Veil stay at level 7 and cheap, and grow by being cast: after 40 casts each point of damage the shield takes costs 0.9 mana, after 250 casts 0.8. The shield warns when a quarter of the mana is left.
+- **What players are not told** is in the design's section 4 and nowhere else. `python tools/check_sleepers.py` (also inside the wiki's and the website's own checks) fails if any text a player can read gives it away, and the self-playing testers are told nothing either (`tools/nightrun/spellkit.py`).
 
 Shared utilities: Kindle (light), Wayfinder (find a player), Cleanse, Skystep (climb a level), Hearth Ration (food), Quickstep (haste).
 

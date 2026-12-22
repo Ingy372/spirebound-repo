@@ -35,6 +35,7 @@ sys.path.insert(0, str(ROOT / "maps"))
 
 import lua_data as L  # noqa: E402
 import wiki_systems  # noqa: E402
+import check_sleepers  # noqa: E402
 import floor1_plan as P  # noqa: E402
 from floors import FLOORS  # noqa: E402
 
@@ -495,6 +496,8 @@ class Wiki:
                 continue
             if s["name"].lower() in low(f["spells"]) and self.hide("spells", s["name"], "listed in data/wiki_secrets.json"):
                 continue
+            if s.get("retired"):            # SP2: folded into another spell (its row stays for the spell ids)
+                continue
             if s.get("lostArt") and num(s.get("lostArt")) not in self.released:
                 self.hidden["unreleased"].append((s["name"], f"lost art of Floor {s.get('lostArt')}"))
                 continue
@@ -901,6 +904,22 @@ class Wiki:
             lv = lv.get(voc)
         return f"level {lv}" if lv is not None else ""
 
+    def ranks_note(self, voc):
+        """SP2: how spells grow by being cast, with the game's own numbers (lib/spirebound/spell_ranks.lua)."""
+        casts = lua_table("spell_ranks.lua", "\tCASTS =")
+        bonus = lua_table("spell_ranks.lua", "BONUS =")
+        ward_casts = lua_table("spell_ranks.lua", "WARD_CASTS =")
+        ward_cost = lua_table("spell_ranks.lua", "WARD_COST =")
+        c, b, wc, wk = L.array(casts), L.array(bonus), L.array(ward_casts), L.array(ward_cost)
+        out = ("<h2>Ranks</h2><p>A few spells grow the more you cast them. Each path has three signature spells: after "
+               f"{num(c[0]):,} casts one reaches rank 2 ({num(b[1]) * 100:g}% stronger, with a bigger look), after {num(c[1]):,} "
+               f"casts rank 3 ({num(b[2]) * 100:g}% stronger, bigger again). The spell list in the game shows each one's count, "
+               "and the next spell you will learn, greyed out with its level.</p>")
+        if voc in (1, 2):
+            out += (f"<p>Your mana shield grows too: after {num(wc[0])} casts each point of damage it takes costs {num(wk[1]):g} mana "
+                    f"instead of 1, after {num(wc[1])} casts {num(wk[2]):g}. It warns you when a quarter of your mana is left.</p>")
+        return out
+
     def build_spells(self):
         index = []
         for voc in VOC_ORDER:
@@ -916,14 +935,25 @@ class Wiki:
                 el = ELEMENT.get(str(s.get("element", "")).replace("COMBAT_", "").replace("DAMAGE", ""), "")
                 kind = SPELL_KIND.get(s.get("kind"), str(s.get("kind", "")).replace("_", " ").capitalize())
                 unlock = self.spell_unlock(s, voc)
+                later = []                  # SP2: what a spell learns, becomes or grows into
+                for g in (s.get("gains") or []):
+                    if isinstance(g, dict):
+                        later.append(f"At level {num(g.get('level'))} it learns <b>{e(str(g.get('name', '')))}</b>: {e(str(g.get('text', '')))}.")
+                if s.get("untilLevel") and s.get("becomes"):
+                    later.append(f"At level {num(s.get('untilLevel'))} it becomes {e(str(s.get('becomes')))}.")
+                if s.get("ranks") is True:
+                    later.append("Grows by being cast (see ranks below).")
+                elif s.get("ranks") == "ward":
+                    later.append("Its shield grows by being cast (see ranks below).")
                 rows.append([f'<span id="{slug(s["name"])}"></span><b>{e(s["name"])}</b>', f"<code>{e(s.get('words', ''))}</code>",
                              e(unlock), str(num(s.get("mana")) or ""), f"{num(s.get('cd')):g} s" if num(s.get("cd")) else "",
-                             e(kind + (f" ({el})" if el else ""))])
+                             e(kind + (f" ({el})" if el else "")), " ".join(later)])
                 recs.append({"name": s["name"], "words": s.get("words"), "unlock": unlock, "mana": s.get("mana"),
                              "cooldown_seconds": s.get("cd"), "effect": kind, "element": el})
             body = (f"<p>Spells the <b>{vname}</b> learns. Spells unlock by themselves at their level: no trainer and no gold. "
                     "Abilities marked with Mastery are learned through the class's weapon mastery, not by level alone.</p>"
-                    + self.table(["Spell", "Words", "Unlock", "Mana", "Cooldown", "Effect"], rows))
+                    + self.table(["Spell", "Words", "Unlock", "Mana", "Cooldown", "Effect", "Later"], rows)
+                    + self.ranks_note(voc))
             self.add(f"spells-{slug(vname)}.html", f"{vname} spells", body, "Spells",
                      {"vocation": vname, "spells": recs}, " ".join(r["name"] for r in recs))
             index.append(f'<li><a href="wiki/spells-{slug(vname)}.html">{vname} spells</a> ({len(rows)})</li>')
@@ -1131,7 +1161,7 @@ class Wiki:
                 [link("spells-arcanist.html", "Arcanist"), "Tibia's sorcerer", "Wand", "Area damage and big spells"],
                 [link("spells-mystic.html", "Mystic"), "Tibia's druid", "Rod", "Healing, support and nature damage"]])
             + "<p>Spells are never bought. You learn them by yourself as you level; say <code>!spells</code> to read "
-            "your list, and say a spell's words to cast it. Every path gets a healing spell at level 4.</p>"
+            "your list, and say a spell's words to cast it. Every path gets a healing spell by level 4 (the Mystic at 2, the Vanguard at 3).</p>"
             "<h2>3. How to fight</h2><ul>"
             "<li><b>Attack</b> by clicking a monster's name in the Battle List (Ctrl+B opens it), or right-click the "
             "monster and choose Attack. Your weapon then strikes by itself, about every two seconds.</li>"
@@ -1154,7 +1184,7 @@ class Wiki:
             "<h2>5. What to do at each level</h2>"
             + self.table(["Level", "Do this"], [
                 ["1-4", "Hunt in the Ratwarren, west of town. The first levels come fast."],
-                ["4", "You learn your healing spell. Archivist Maren at the Monument in the plaza starts the story of the "
+                ["4", "By now you have your healing spell. Archivist Maren at the Monument in the plaza starts the story of the "
                       "First Climb, a quest chain that runs the whole floor."],
                 ["5", "Visit the shops along Hearthgate's north wall: Armorer Hesta, Weaponsmith Garrick, Alchemist Ivo "
                       "(potions) and Fletcher Tamsin (arrows). Banker Tolliver keeps your gold safe."],
@@ -1591,6 +1621,8 @@ def check(out: Path, w: Wiki) -> list:
         for x, pat in pats:
             if pat.search(plain):
                 problems.append(f"{f.name}: secret or hidden name '{x}' appears")
+        for g in check_sleepers.giveaways(re.sub(r"\s+", " ", plain)):     # SP2: nothing a player reads pairs these
+            problems.append(f"{f.name}: {g} (docs/superpowers/specs/2026-12-21-spell-progression-design.md 4: the game never points it out)")
     problems += wiki_systems.coverage_problems({f.name for f in out.glob("*.html")})
     return problems
 

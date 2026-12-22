@@ -27,10 +27,10 @@ npcType.onCloseChannel = function(npc, player) npcHandler:onCloseChannel(npc, pl
 local VOCATIONS = {
 -- Each pitch says how the path plays, how hard it is and its first spells (Grok playtest, 2026-11-24: "one line each
 -- is too thin for the biggest choice a new player makes"). Claude's call, Jay can veto.
-	vanguard = { id = 4, text = "Vanguards hold the front line with sword, axe or club and a shield. The toughest path and the simplest to learn: walk up to a monster and hit it. Your first spells: heavy strike, and second wind to heal yourself from level 4. Strong alone, and every group wants one in front." },
+	vanguard = { id = 4, text = "Vanguards hold the front line with sword, axe or club and a shield. The toughest path and the simplest to learn: walk up to a monster and hit it. Your first spells: heavy strike, and second wind to heal yourself from level 3. Strong alone, and every group wants one in front." },
 	ranger = { id = 3, text = "Rangers strike from afar with bow, crossbow or spear. Keep your distance and keep moving; you will buy arrows as you go. Your first spells: piercing shot, and field dressing to heal from level 4. Good alone and in a group; a little harder to play than a vanguard." },
 	arcanist = { id = 1, text = "Arcanists wield wands and fill the field with fire and lightning. The hardest hitters and the most fragile: kill things before they reach you. Your first spells: ember strike, and mending spark to heal from level 4. The trickiest path to start with, and the best against crowds." },
-	mystic = { id = 2, text = "Mystics wield rods, heal their allies and command nature. Steady and hard to kill, with the best healing in the tower; every group wants one. Your first spells: frost strike, and dewfall to heal from level 4. A good first path if you like to stay alive." },
+	mystic = { id = 2, text = "Mystics wield rods, heal their allies and command nature. Steady and hard to kill, with the best healing in the tower; every group wants one. Your first spells: frost strike, and dewfall to heal from level 2. A good first path if you like to stay alive." },
 }
 
 local FIRST_SPELLS = SpireClient.FIRST_SPELLS -- each path's first attack spell and heal (lib/spirebound/client_link.lua)
@@ -140,8 +140,14 @@ local function creatureSayCallback(npc, player, type, msg)
 			local first = FIRST_SPELLS[c.voc]
 			SpireClient.seedSpellBar(player, true)
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("You are now %s %s, living by the %s rules.", player:getVocation():getName():match("^[AEIOUaeiou]") and "an" or "a", player:getVocation():getName(), Difficulty.names[c.mode]))
+			local healLevel = 4
+			for _, row in ipairs(SpireSpells.list) do
+				if first and row.words == first[2] then
+					healLevel = SpireSpells.levelFor(row, c.voc)
+				end
+			end
 			if first then
-				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Your attack spell: %s. Click a monster to target it, then say the words (it is on your action bar too). At level 4 you learn %s, which heals you. Say !spells for the full list.", first[1], first[2])) -- F1-02
+				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Your attack spell: %s. Click a monster to target it, then say the words (it is on your action bar too). At level %d you learn %s, which heals you. Say !spells for the full list.", first[1], healLevel, first[2])) -- F1-02 (SP2: each class's own level)
 			end
 			player:setTown(Town(1)) -- the Arrival Yard was only the starting town
 			-- G2: the tutorial goes on in the Proving (scripts/spirebound/proving.lua), then on to Hearthgate

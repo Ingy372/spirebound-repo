@@ -426,7 +426,7 @@ def vocations() -> str:
     def tab(file, marker, env=None):
         return L.table_after((lib / file).read_text(encoding="utf-8"), marker, env)
     styles = tab("gear_data.lua", "SpireGearData.style =")
-    spells = [s for s in L.array(tab("spells.lua", "SpireSpells.list =", {"A": 1, "M": 2, "R": 3, "V": 4})) if isinstance(s, dict)]
+    spells = [s for s in L.array(tab("spells.lua", "SpireSpells.list =", {"A": 1, "M": 2, "R": 3, "V": 4})) if isinstance(s, dict) and not s.get("retired")]     # (SP2: folded spells keep a row for their ids only)
     promo = lua_number("lib/spirebound/facts.lua", "PROMOTION_LEVEL")
 
     def cost(x):
@@ -846,6 +846,9 @@ def check(out: Path, names: list[str]) -> list[str]:
                 problems.append(f"{name}: missing picture {src}")
         if "<script" in text.lower():
             problems.append(f"{name}: has a script")
+        import check_sleepers                       # SP2: no page pairs a spell with the older ground it wakes
+        for g in check_sleepers.giveaways(check_sleepers.plain(text, ".html")):
+            problems.append(f"{name}: {g} (the game never points it out)")
     return problems
 
 
