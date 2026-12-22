@@ -39,8 +39,8 @@ REPORT = ROOT / "docs" / "playtests" / "beta" / "beta-check.md"
 STORE_HEX = ROOT / ".build" / "server" / "bt1_store.hex"
 # The beta dress rehearsal (tools/beta_rehearse.py) points the start-mode, lock and live checks at its scratch copy;
 # unset, they are the live server's: this folder's .local, /root/sb and the database spirebound.
-HOME = Path(os.environ.get("SPIRE_BETA_HOME", str(ROOT)))
-LOCAL = HOME / ".local" / "beta"
+HOME = Path(os.environ.get("SPIRE_BETA_HOME", str(ROOT)))   # the folder the server starts from (its start mode and logs)
+LOCAL = ROOT / ".local" / "beta"                             # this check's own logs and the live rows' report
 LIVE_DIR = os.environ.get("SPIRE_BETA_LIVE_DIR", "/root/sb")
 LIVE_DB = os.environ.get("SPIRE_BETA_DB", "spirebound")
 
@@ -64,9 +64,8 @@ def show(sha, path):
 
 def wsl(script_text, *args, timeout=3600):
     """Run a bash script inside WSL as root (written with LF endings; never a command line with paths in it)."""
-    scripts = ROOT / ".local" / "beta"   # (always this folder's: the rehearsal's home is inside WSL)
-    scripts.mkdir(parents=True, exist_ok=True)
-    f = scripts / ("bt1_wsl_rehearse.sh" if HOME != ROOT else "bt1_wsl.sh")
+    LOCAL.mkdir(parents=True, exist_ok=True)
+    f = LOCAL / ("bt1_wsl_rehearse.sh" if HOME != ROOT else "bt1_wsl.sh")
     f.write_bytes(script_text.replace("\r\n", "\n").encode("utf-8"))
     win = "/mnt/c/" + str(f.resolve()).replace("\\", "/")[3:]
     r = subprocess.run(["wsl", "-u", "root", "--", "bash", "-c", f"tr -d '\\r' < '{win}' > /root/bt1_wsl.sh && bash /root/bt1_wsl.sh " + " ".join(args)],
@@ -74,7 +73,7 @@ def wsl(script_text, *args, timeout=3600):
     return r.returncode, r.stdout + r.stderr
 
 
-MODE_FILE = LOCAL / "start-mode"   # read by tools/run_server_wsl.sh at every start
+MODE_FILE = HOME / ".local" / "beta" / "start-mode"   # read by tools/run_server_wsl.sh at every start
 LOCK_REASON = "beta: test account locked"
 OWNER_ACCOUNT = "jay"   # Jay's own account: the only one that may hold gamemaster rights during the beta
 # the test accounts: the repo's and the testers' (ordinary accounts only; never a gamemaster account, never a player's)
@@ -673,7 +672,7 @@ def main():
     if a.steps:
         return print(START_PAGE.read_text(encoding="utf-8"))
     if a.start_mode:
-        LOCAL.mkdir(parents=True, exist_ok=True)
+        MODE_FILE.parent.mkdir(parents=True, exist_ok=True)
         if a.start_mode == "beta":
             sha = git("rev-parse", a.commit).strip()
             if not re.fullmatch(r"[0-9a-f]{40}", sha):

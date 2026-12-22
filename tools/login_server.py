@@ -915,7 +915,10 @@ def selftest():
     selftest_security()
     # BT6: the play hours come from beta.lua's one line; the status line says up or down
     assert play_hours('SpireBeta.PLAY_HOURS = "Friday 6 pm to Sunday 11 pm"  -- x') == "Friday 6 pm to Sunday 11 pm"
-    assert play_hours("SpireBeta.PLAY_HOURS = nil") == NO_HOURS == play_hours()
+    assert play_hours("SpireBeta.PLAY_HOURS = nil") == NO_HOURS
+    # (the file's own line: nil today, the real hours from beta start step 1 on; the rehearsal found this check failing
+    # the boot test the moment the hours were set)
+    assert isinstance(play_hours(), str) and play_hours().strip()
     assert "is up" in status_line({"up": True, "hours": "x"}) and "is down" in status_line({"up": False, "hours": "x"})
     assert b"server-status" in with_status(b"<html><body class=a><p>hi</p></body></html>")
     assert game_up(1) is False, "a closed port is down"

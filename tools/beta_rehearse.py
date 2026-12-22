@@ -274,8 +274,10 @@ echo SETUP-OK""", timeout=900)
         ok = start_copy()
         if not ok:
             return "FAIL", "the scratch copy did not come up in dev mode (see /root/sbrehearse_start.out)"
-        # as on Jay's PC: the unused god account gone, and a few test accounts the lock must catch
-        wsl(f"""M="mysql -h127.0.0.1 -uspire -pspiretest {DB}"
+        # as on Jay's PC: Jay's own account with its gamemaster (Make-Test-Accounts), the unused god account gone, and a
+        # few test accounts the lock must catch
+        wsl(f"""{ENV}; bash {HOME}/tools/dev_accounts_wsl.sh {HOME}
+M="mysql -h127.0.0.1 -uspire -pspiretest {DB}"
 $M -e "DELETE p FROM players p JOIN accounts a ON a.id=p.account_id WHERE a.name='god'; DELETE FROM accounts WHERE name='god';
 INSERT IGNORE INTO accounts (name, email, password, type, creation) VALUES ('autopilot', 'autopilot@localhost', '', 1, UNIX_TIMESTAMP()),
 ('grokbot', 'grokbot@localhost', '', 1, UNIX_TIMESTAMP());
@@ -429,7 +431,9 @@ def inside_password():
     Path("/root/sbrehearse_play").mkdir(exist_ok=True)
     Path("/root/sbrehearse_play/gm.secret").write_text(new)   # (scratch copy only; removed by --clean)
     os.chmod("/root/sbrehearse_play/gm.secret", 0o600)
-    print("PASSWORD changed" if "Your password is changed" in page else "PASSWORD not changed: " + re.sub(r"<[^>]+>", " ", page)[-200:])
+    msg = re.search(r'class="(?:msg|error|note)[^"]*">(.*?)<', page, re.S)
+    text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", page))
+    print("PASSWORD changed" if "Your password is changed" in page else "PASSWORD not changed: " + (msg.group(1) if msg else text[:300]))
 
 
 def inside_relogin():
