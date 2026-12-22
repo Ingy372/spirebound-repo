@@ -3,12 +3,16 @@
   "title": "Chime Hart: the ledge under the chest is gone (the foreleg now sits under the breast)",
   "kind": "art",
   "date": "2026-12-22",
-  "status": "open",
+  "status": "answered",
   "ask": "West and north: the chest now runs straight down into the foreleg, as it does in east. Tibia's frames are on top. Good?",
   "recommend": "Yes.",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/rebase/hart_dirs_v17.png"
-  ]
+  ],
+  "answer": {
+    "words": "we are much closer on the the deer. the saddle abruptly stops and can be blended better, also there is a cut off foot at the bottom that needs to be finished. circled both",
+    "date": "2026-12-22"
+  }
 }
