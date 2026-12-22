@@ -40,8 +40,10 @@ TASKMASTERS = {2: "Taskmaster Doral", 3: "Taskmaster Ilsa", 4: "Taskmaster Varn"
 #              land's finish, clears what it scattered on the houses' door fronts, walks and gateways.
 #   "arrival"  maps/floor<n>_arrival.py  where the stair from the floor below comes out (2026-12-08: Floor 2's ledge on the
 #              Downs). build(ctx): last of all; sets floor<n>_landing.
+#   "outlines" maps/floor<n>_outlines.py last of all: breaks straight grass and rock outlines (no grass squares, no
+#              stepped rock), before Map.finish lays the edges.
 HOOKS = {2: dict(land="floor2_country", town="highrest", tower="floor2_spire", grounds="floor2_grounds",
-                 secrets="floor2_secrets", houses="floor2_houses", arrival="floor2_arrival")}
+                 secrets="floor2_secrets", houses="floor2_houses", arrival="floor2_arrival", outlines="floor2_outlines")}
 
 
 def hooks(n):
@@ -169,6 +171,8 @@ def _build(m, n, hk):
         hk["houses"].finish(ctx)
     if hk.get("arrival"):                                  # the stair from below comes out here (sets floor<n>_landing)
         hk["arrival"].build(ctx)
+    if hk.get("outlines"):                                 # last: no grass squares, no stepped rock (HL2 look, 2026-12-21)
+        hk["outlines"].build(ctx)
 
 
 def has_plan(n):

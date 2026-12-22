@@ -1,0 +1,22 @@
+{
+  "id": "floor-2-no-more-grass-squares-or-stepped-rock-th",
+  "title": "Floor 2: no more grass squares or stepped rock (the lead's HL2 look)",
+  "kind": "map",
+  "date": "2026-12-21",
+  "status": "fyi",
+  "ask": "Every Floor 2 hunting ground and the open land between them: grass patches now have wandering edges instead of boxes, and rock outcrops, hills and the raised steps' edges are notched so they no longer read as staircases. The grounds' outer walls and Highrest's own cliffs are left as they were (opening them breaks the walls). Spawns, gates, chests, stairs, herds and the testers' routes are unchanged.",
+  "recommend": "",
+  "old": [
+    ".local/review/hl2_outlines/before_f2_canyon.png",
+    ".local/review/hl2_outlines/before_f2_gully.png",
+    ".local/review/hl2_outlines/before_land_highrest_cliffs.png",
+    ".local/review/hl2_outlines/before_f2_downs.png"
+  ],
+  "new": [
+    ".local/review/hl2_outlines/after_f2_canyon.png",
+    ".local/review/hl2_outlines/after_f2_gully.png",
+    ".local/review/hl2_outlines/after_land_highrest_cliffs.png",
+    ".local/review/hl2_outlines/after_f2_downs.png"
+  ],
+  "pictures": []
+}

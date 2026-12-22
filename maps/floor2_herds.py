@@ -38,10 +38,18 @@ RESPAWN = 150
 WALK = set(S.FLOWERS + S.FERNS + S.STONES + [106])     # flowers, ferns, pebbles and long grass: a herd grazes over them
 
 
+def _ground(m, p):
+    """The ground as the land laid it, before maps/floor2_outlines.py roughened the outlines (it records what it
+    changed in m.outline_was): the herds and meadows are placed as they were, and every tile they stand on is still open
+    afterwards, since that pass only ever takes rock away and swaps grass with earth."""
+    was = getattr(m, "outline_was", {})
+    return was[p] if p in was else m.ground.get(p)
+
+
 def _open(m, p):
     """Plain ground at the surface a grazer can stand on: no water, nothing raised over it, nothing solid on it."""
-    g = m.ground.get(p)
-    return (g is not None and g not in range(4597, 4645) and g != 1128 and (p[0], p[1], p[2] - 1) not in m.ground
+    g = _ground(m, p)
+    return (g is not None and g not in range(4597, 4645) and g != 1128 and _ground(m, (p[0], p[1], p[2] - 1)) is None
             and all(i in WALK for i, _a in m.items.get(p, [])))
 
 
@@ -93,7 +101,7 @@ def candidates(m):
             if st == "mesas":
                 continue
             x, y = X0 + lx, Y0 + ly
-            if m.ground.get((x, y, Z)) not in open_ground or not _open(m, (x, y, Z)):
+            if _ground(m, (x, y, Z)) not in open_ground or not _open(m, (x, y, Z)):
                 continue
             if any(near_rect(x, y, r, AWAY_GROUND) for r in rects) or any(near_rect(x, y, r, AWAY_TOWN) for r in towns):
                 continue
@@ -178,7 +186,7 @@ def drinking_place(m, herds=()):
     best = None
     for y in range(lcy - 40, lcy + 41):
         for x in range(lcx - 50, lcx + 51):
-            if not _open(m, (x, y, Z)) or not any(m.ground.get((x + a, y + b, Z)) in water for a in (-1, 0, 1) for b in (-1, 0, 1)):
+            if not _open(m, (x, y, Z)) or not any(_ground(m, (x + a, y + b, Z)) in water for a in (-1, 0, 1) for b in (-1, 0, 1)):
                 continue
             if sum(_open(m, (x + a, y + b, Z)) for a in (-2, -1, 0, 1, 2) for b in (-2, -1, 0, 1, 2)) < 10:
                 continue                                  # room on the bank for five roe
