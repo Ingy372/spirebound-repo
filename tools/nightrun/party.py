@@ -195,7 +195,7 @@ class Party:
         rounds = FIGHTS[boss][2]
         before, t0 = self.snapshot(), time.time()
         lowest = {t.tag: 100 for t in self.members()}
-        fought, gone, words, felled = False, 0, [], False
+        fought, gone, words, felled, low_boss = False, 0, [], False, 100
 
         def fell(t, st=None):                    # the kill's own lines: the Boss Sigil, or its loot
             return any(f"Boss Sigil: {boss}" in m or f"loot of the {boss.lower()}" in m.lower()
@@ -219,6 +219,8 @@ class Party:
                 words += [m for m in t.messages(st) if re.search(r"Stair Key|awakens|has fallen|howls|Guards|blade", m)]
             felled = felled or any(fell(t, t.st) for t in self.members())
             s = self.seen(boss)
+            if s:
+                low_boss = min(low_boss, s[0])
             dead_now = sum(now[k]["died"] - before[k]["died"] for k in now)
             self.note("round", boss=boss, round=r + 1, boss_seen=s, deaths=dead_now)
             if s:
@@ -231,12 +233,13 @@ class Party:
                 break
             self.back_to_party()
         after = self.snapshot()
-        killed = felled or (fought and not self.seen(boss))
+        killed = felled                          # only the kill's own lines (run 7: out of sight is not dead)
         res = dict(boss=boss, killed=killed, minutes=round((time.time() - t0) / 60, 1),
                    deaths={k: after[k]["died"] - before[k]["died"] for k in after},
                    potions={k: after[k]["potions"] - before[k]["potions"] for k in after},
                    mana_potions={k: after[k]["mana"] - before[k]["mana"] for k in after},
-                   lowest_health_pct=lowest, heard=sorted(set(words))[:12])
+                   lowest_health_pct=lowest, boss_lowest_pct=low_boss if fought else None,
+                   heard=sorted(set(words))[:12])
         self.note("fight", **res)
         return res
 
@@ -333,7 +336,9 @@ def report(out: Path) -> list[str]:
         elif e["kind"] == "fight":
             d = ", ".join(f"{k} {v}" for k, v in e["deaths"].items())
             low = ", ".join(f"{k} {v}%" for k, v in e["lowest_health_pct"].items())
-            L.append(f"- **{e['boss']}**: {'killed' if e['killed'] else 'not killed'} in {e['minutes']} min; deaths {d}; "
+            L.append(f"- **{e['boss']}**: {'killed' if e['killed'] else 'not killed'} in {e['minutes']} min"
+                     + (f" (its health seen down to {e['boss_lowest_pct']}%)" if e.get("boss_lowest_pct") is not None else "")
+                     + f"; deaths {d}; "
                      f"lowest health {low}; health potions {e['potions']}, mana potions {e['mana_potions']}.")
             if e.get("heard"):
                 L.append("  - heard: " + " / ".join(h[:120] for h in e["heard"]))
