@@ -117,8 +117,11 @@ class Party:
                 t.play([{"do": "party", "invite": others, "share": True, "seconds": 60}], "party: invite")
             else:
                 t.play([{"do": "wait", "seconds": 4}, {"do": "party", "join": lead, "seconds": 60}], "party: join")
-        self.together(fn, "form")
-        shields = {t.tag: t.st.get("shield") for t in self.members()}
+        for _ in range(2):                       # an invite needs the others in sight: a second try after a miss
+            self.together(fn, "form")
+            shields = {t.tag: t.st.get("shield") for t in self.members()}
+            if all(shields.values()):
+                break
         self.note("formed", shields=shields)
         return all(s for s in shields.values())
 
@@ -130,10 +133,18 @@ class Party:
         def fn(t):
             i = ORDER.index(t.tag)
             goal = (p[0] + (i % 2), p[1] + (i // 2), p[2])
-            if not t.st or t.st.get("z") != p[2]:
-                return
-            t.play(PP.walk_steps(here(t.st), goal), f"party: to {label}")
+            for _ in range(3):                   # a long walk can time out on the way: go on from where it stopped
+                if not t.st or t.st.get("z") != p[2]:
+                    return
+                if max(abs(t.st["x"] - goal[0]), abs(t.st["y"] - goal[1])) <= 3:
+                    return
+                t.play(PP.walk_steps(here(t.st), goal), f"party: to {label}")
         self.together(fn, label)
+        far = {t.tag: here(t.st) for t in self.members()
+               if t.st and (t.st.get("z") != p[2] or max(abs(t.st["x"] - p[0]), abs(t.st["y"] - p[1])) > 6)}
+        if far:
+            self.note("not_gathered", at=label, who=far)
+        return not far
 
     def back_to_party(self):
         """A member who died stands at the temple: it walks to where the leader is, on the leader's floor (z 7 only)."""
@@ -151,6 +162,8 @@ class Party:
     def labyrinth(self):
         """On foot through the three levels: on each, walk to the teleport up and step onto it."""
         w = HD.wp()
+        if not self.gather("gate_pass_1", "the Pass, at the labyrinth's foot"):
+            return False
         for point in LABYRINTH:
             tp = tuple(w[point])
 
@@ -266,6 +279,8 @@ class Party:
         fights = []
         self.note("start", members={t.tag: t.client.character for t in self.members()}, snap=self.snapshot())
         self.stock_up("before the Gate Hound", always=True)
+        self.gather("temple hearthgate" if "temple hearthgate" in HD.wp() else HD.places()["temple hearthgate"],
+                    "the temple, to form the party")       # (run 2: after the shops two were out of sight of the invite)
         if not self.form():
             self.note("not_formed")
         gather, spot, _ = FIGHTS["Gate Hound"]
@@ -327,7 +342,7 @@ def report(out: Path) -> list[str]:
             L.append(f"- Frame rate over {e['minutes']} min with four clients open (each client is held to 30 at most): "
                      + "; ".join(f"{k} lowest {v['lowest']}, middle {v['median']} ({v['samples']} looks; the client's own "
                                  f"lowest {v['client_lowest']}, {v['client_under_20']} samples under 20)" for k, v in e["frames"].items()))
-        elif e["kind"] in ("not_formed", "no_hall", "trouble"):
+        elif e["kind"] in ("not_formed", "no_hall", "trouble", "not_gathered"):
             L.append(f"- {e['kind']}: {json.dumps({k: v for k, v in e.items() if k not in ('t', 'kind')})}")
     return L
 

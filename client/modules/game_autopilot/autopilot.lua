@@ -1392,7 +1392,11 @@ function handlers.walk(player)
         return
     end
     local goalTile = pos.z == to.z and dist(pos, to) == 1 and g_map.getTile(to)
-    local arrived = (step.arrive_z and pos.z == step.arrive_z) or (pos.z == to.z and dist(pos, to) == 0)
+    -- arrive_z counts only near the goal (the first party run, 2026-12-21: a staircase in Hearthgate took the party
+    -- "up one floor" on its way to the labyrinth's teleport)
+    local arrived = (step.arrive_z and pos.z == step.arrive_z
+            and math.max(math.abs(pos.x - to.x), math.abs(pos.y - to.y)) <= (step.arrive_within or 10))
+        or (pos.z == to.z and dist(pos, to) == 0)
         or (goalTile and goalTile:getTopCreature() ~= nil and not step.arrive_z)   -- beside a goal someone stands on
     if arrived then
         if g_game.isAttacking() and step.fight ~= false and fight(player, NEAR) then return end
