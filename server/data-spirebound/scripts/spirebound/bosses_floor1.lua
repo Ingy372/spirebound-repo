@@ -169,6 +169,19 @@ function health.onHealthChange(creature, attacker, primaryDamage, primaryType, s
 end
 health:register()
 
+-- A fight given up: the boss heals and forgets it (a private hall empties instead)
+local function resetFight(creature, def, state)
+	if state.private then -- a private fight that was abandoned: the hall empties
+		SpireBoss.privateBusy[def.floor] = nil
+		SpireBoss.fights[creature:getId()] = nil
+		creature:remove()
+		return
+	end
+	creature:addHealth(creature:getMaxHealth())
+	SpireBoss.fights[creature:getId()] = SpireBoss.newState()
+	creature:say("The " .. creature:getName() .. " recovers.", TALKTYPE_MONSTER_SAY)
+end
+
 local think = CreatureEvent("SpireBossThink")
 function think.onThink(creature, interval)
 	local def = SpireBoss.defs[creature:getName()]
@@ -177,6 +190,7 @@ function think.onThink(creature, interval)
 		return true
 	end
 	local now = os.time()
+	state.lastThink = now
 	local players
 	local nwName, seName = state.roomNW or def.roomNW, state.roomSE or def.roomSE
 	if nwName then
@@ -206,15 +220,7 @@ function think.onThink(creature, interval)
 		state.headcount = math.max(state.headcount, math.min(#players, SpireBoss.ROOM_CAP))
 	end
 	if SpireBoss.shouldReset(state, now, #players) then
-		if state.private then -- a private fight that was abandoned: the hall empties
-			SpireBoss.privateBusy[def.floor] = nil
-			SpireBoss.fights[creature:getId()] = nil
-			creature:remove()
-			return true
-		end
-		creature:addHealth(creature:getMaxHealth())
-		SpireBoss.fights[creature:getId()] = SpireBoss.newState()
-		creature:say("The " .. creature:getName() .. " recovers.", TALKTYPE_MONSTER_SAY)
+		resetFight(creature, def, state)
 		return true
 	end
 	if def.onThink and state.started then
@@ -223,6 +229,32 @@ function think.onThink(creature, interval)
 	return true
 end
 think:register()
+
+-- A monster only thinks while a player is near it, so when everyone walks away from a fight (or dies in it) the reset
+-- above never runs and the boss stays wounded until someone returns, who then finds it half dead (AI2d3, 2026-12-22).
+-- Every 10 seconds, a boss whose own think has gone quiet is checked here the same way, as a room with nobody in it.
+SpireBoss.IDLE_CHECK = 10
+local idle = GlobalEvent("SpireBossIdleReset")
+function idle.onThink(interval)
+	local now = os.time()
+	for cid, state in pairs(SpireBoss.fights) do
+		local creature = Creature(cid)
+		local def = creature and SpireBoss.defs[creature:getName()]
+		if def and state.started and now - (state.lastThink or 0) >= SpireBoss.IDLE_CHECK
+			and SpireBoss.shouldReset(state, now, 0) then
+			local name = creature:getName()
+			local ok, err = pcall(resetFight, creature, def, state)
+			if not ok then
+				logger.error("[Spirebound] boss idle reset failed: {}", tostring(err))
+			else
+				logger.info("[Spirebound] {} recovered: its fight was abandoned", name)
+			end
+		end
+	end
+	return true
+end
+idle:interval(SpireBoss.IDLE_CHECK * 1000)
+idle:register()
 
 local death = CreatureEvent("SpireBossDeath")
 function death.onDeath(creature, corpse, killer, mostDamageKiller, unjustified, mostDamageUnjustified)

@@ -139,3 +139,19 @@ SpireTest.add("arbiter senses: the counts reach the database for the daily repor
 	end
 	SpireTest.eq(n, 4, "quests started, boss attempts, failed attempts and crystal trips are all in the ledger")
 end)
+
+-- AI2d3: more senses
+SpireTest.add("arbiter senses: houses counted per tier and hamlet, rent labelled", function()
+	SpireTest.eq(A.placeOfHouse("Watchside 12"), "Watchside", "a hamlet house's place is its hamlet")
+	SpireTest.eq(A.placeOfHouse("Millcross Cottage 3"), "Millcross Cottage", "a lane keeps its own name")
+	SpireTest.eq(A.rentLabel("room"), "rent: inn rooms", "an inn room's rent")
+	SpireTest.eq(A.rentLabel("house"), "rent: houses", "a house's rent")
+	local n = A.snapshotHouses(os.time())
+	SpireTest.eq(n > 5, true, "today's count has a row per floor, tier and hamlet (" .. n .. ")")
+	local q = db.storeQuery("SELECT SUM(`owned`) + SUM(`empty`) AS `n` FROM `arbiter_houses` WHERE `day` = " .. A.day(os.time()))
+	local total = q and Result.getNumber(q, "n") or 0
+	if q then
+		Result.free(q)
+	end
+	SpireTest.eq(total, #Game.getHouses(), "every house is counted once")
+end)

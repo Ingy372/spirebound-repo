@@ -228,7 +228,7 @@ if Player and type(Player.removeMoneyBank) == "function" and not A.payWrapped th
 	function Player.removeMoneyBank(self, amount)
 		local ok = pay(self, amount)
 		if ok and not A.inNpcBuy then
-			pcall(A.noteMoney, os.time(), "out", "services", amount)
+			pcall(A.noteMoney, os.time(), "out", A.moneyLabel or "services", amount) -- AI2d3: labelled where the system is known
 		end
 		return ok
 	end

@@ -470,6 +470,38 @@ def log_health(path, since):
     return sum(errors.values()), top, len(saves), max(saves, default=0.0), sum(1 for x in saves if x >= 1000)
 
 
+TIER_NAMES = {"room": "inn rooms", "house": "houses", "mansion": "gold mansions", "grand_mansion": "grand gold mansions",
+              "guest_house": "manor guest houses", "estate_garden": "garden estates", "estate_town": "town estates",
+              "estate_grand": "grand estates", "manor": "Spire Manor"}
+
+
+def houses_section(now, facts):
+    """AI2d3: owned and empty houses per tier (and the emptiest hamlets), from the latest day's count."""
+    try:
+        rows = sql("SELECT floor, tier, place, owned, empty FROM arbiter_houses WHERE day = (SELECT MAX(day) FROM arbiter_houses)")
+    except RuntimeError:
+        rows = []
+    L = ["", "## Houses, owned and empty (latest count)", ""]
+    if not rows:
+        return L + ["- Not counted yet."]
+    tiers, places = {}, {}
+    for fl, tier, place, own, emp in rows:
+        t = tiers.setdefault((int(fl), tier), [0, 0])
+        t[0] += int(own)
+        t[1] += int(emp)
+        if tier in ("house", "room"):
+            pl = places.setdefault((int(fl), place), [0, 0])
+            pl[0] += int(own)
+            pl[1] += int(emp)
+    for (fl, tier), (own, emp) in sorted(tiers.items()):
+        L.append(f"- Floor {fl} {TIER_NAMES.get(tier, tier)}: {own} owned, {emp} empty")
+    owned_places = sorted(((own, emp, fl, pl) for (fl, pl), (own, emp) in places.items()), key=lambda x: (-x[0], x[2], x[3]))
+    if owned_places:
+        L.append("- Where gold houses sell: " + "; ".join(f"{pl} {own} of {own + emp}" for own, emp, fl, pl in owned_places[:8]))
+    facts["houses"] = {f"floor {fl} {TIER_NAMES.get(t, t)}": dict(owned=o, empty=e) for (fl, t), (o, e) in tiers.items()}
+    return L
+
+
 def senses_sections(now, log_path=None):
     """Bosses tried and beaten, quests started, where Waycrystals take people, the market's going prices, and health.
     Returns (markdown lines, numbers for the AI: counts and names of places, items and bosses only)."""
@@ -512,6 +544,7 @@ def senses_sections(now, log_path=None):
         L.append("- Nothing listed on the market.")
     facts["market"] = {f"{nm} {'sell' if str(sale) == '1' else 'buy'}": dict(offers=int(o), low=int(lo), high=int(hi), avg=int(av))
                        for nm, sale, o, _a, lo, hi, av in prices}
+    L += houses_section(now, facts)
     L += ["", "## Health (last 24 hours)", ""]
     d = day_of(now)
     st = {k: v for k, v in sql(f"SELECT k, v FROM arbiter_state WHERE k IN ('restarts_{d}', 'saves_{d}', 'save_max_{d}', 'save_slow_{d}')")}
@@ -917,6 +950,7 @@ def senses_selftest():
         "kind IN": [("boss_attempt", "Gate Hound", 3), ("boss_failed", "Gate Hound", 2), ("boss_beaten", "Gate Hound", 1),
                     ("quest_started", "first_blood", 4), ("crystal_trip", "hearthgate", 5)],
         "FROM arbiter_prices": [("strong health potion", 1, 2, 15, 100, 120, 110)],
+        "FROM arbiter_houses": [(1, "house", "Watchside", 3, 26), (1, "room", "Hearth Inn", 1, 5), (1, "manor", "Spire Manor", 0, 1)],
         "FROM arbiter_state": [(f"restarts_{d}", "2"), (f"saves_{d}", "6"), (f"save_max_{d}", "1500"), (f"save_slow_{d}", "1")],
     })
     stamp = time.strftime("%Y-%d-%m %H:%M:%S", time.localtime(now - 60))      # the engine's own order: year-day-month
@@ -936,6 +970,7 @@ def senses_selftest():
     assert "**Gate Hound**: 3 tries, 2 failed, 1 beaten" in text, text
     assert "first_blood 4" in text and "hearthgate 5" in text, text
     assert "strong health potion (for sale): 2 offers, 15 in all, 100-120 gold, about 110 each" in text, text
+    assert "Floor 1 inn rooms: 1 owned, 5 empty" in text and "Where gold houses sell: Watchside 3 of 29" in text, text
     assert "Script errors in the server log: **2**: Lua Script Error: boom (2x)" in text, text
     assert "saves in the log: 2, slowest 1250 ms, 1 of a second or more" in text and "Server starts today: 2" in text, text
     assert facts["health"]["script_errors"] == 2 and facts["bosses"]["Gate Hound"]["failed"] == 2

@@ -345,3 +345,83 @@ SpireArbiterDev.offers = function(player) -- this character's market offers now 
 	end
 	return { offers = n, amount = a }
 end
+
+-- AI2d3 played checks (more senses)
+SpireArbiterDev.rentdue = function(player, arg) -- "/arb lua rentdue <tier>": an empty Floor 1 house of that tier is yours,
+	-- its week's rent due now and the bank able to pay; then the real weekly rent pass runs
+	for _, h in ipairs(Game.getHouses()) do
+		if h:getOwnerGuid() == 0 and SpirePortals.tierOf(h:getId()) == arg and SpirePortals.floorAt(h:getExitPosition()) == 1 and h:getRent() > 0 then
+			h:setHouseOwner(player:getGuid())
+			kv.scoped(SpireHouseRent.STORE):set(tostring(h:getId()), { owner = player:getGuid(), paidUntil = os.time() - 10, warnings = 0 })
+			player:setBankBalance(player:getBankBalance() + h:getRent() * 2)
+			local done = SpireHouseRent.tick(os.time())
+			return { tier = arg, house = h:getName(), rent = h:getRent(), paid = done.paid }
+		end
+	end
+	return { tier = arg, house = "none" }
+end
+SpireArbiterDev.unhouse = function(player) -- give back every house this character owns (the test's end)
+	local n = 0
+	for _, h in ipairs(Game.getHouses()) do
+		if h:getOwnerGuid() == player:getGuid() then
+			h:setHouseOwner(0)
+			n = n + 1
+		end
+	end
+	return { released = n }
+end
+SpireArbiterDev.nearlevel = function(player) -- just short of the next level (the next kill or gain levels up)
+	local lv = player:getLevel()
+	local need = math.floor(50 / 3 * ((lv + 1) ^ 3 - 6 * (lv + 1) ^ 2 + 17 * (lv + 1) - 12))
+	player:addExperience(need - player:getExperience() + 1, true) -- the real level-up (onAdvance runs)
+	return { level = player:getLevel() }
+end
+SpireArbiterDev.nearrank = function(player, arg) -- "/arb lua nearrank <spell words>": one cast short of the next rank,
+	-- and a real monster beside you to cast it on
+	for _, row in ipairs(SpireSpells.list or {}) do
+		if row.words == arg then
+			local _, need = SpireRanks.toNext(row, 0)
+			player:kv():scoped(SpireRanks.KV):set(row.words, (need or 1) - 1)
+		end
+	end
+	local p = player:getPosition()
+	local m = Game.createMonster("Meadow Wolf", Position(p.x + 1, p.y, p.z), true, true)
+	if m then
+		m:setMaxHealth(5000)
+		m:addHealth(5000)
+		player:setTarget(m) -- the spell's target, as a click on it would choose
+	end
+	return { words = arg, foe = m and m:getId() or 0 }
+end
+SpireArbiterDev.hirewindow = function(player) -- the companion window, as its NPC opens it
+	player:setBankBalance(player:getBankBalance() + 20000)
+	SpireCompanions.openWindow(player)
+	return { window = SpireCompanions.WINDOW }
+end
+SpireArbiterDev.bosshp = function(player, arg) -- "/arb lua bosshp <name>": that boss's health now (percent) and its fight
+	local name = arg ~= "" and arg or "Gate Hound"
+	for cid, st in pairs(SpireBoss.fights or {}) do
+		local c = Creature(cid)
+		if c and c:getName() == name then
+			return { boss = name, hp = math.floor(c:getHealth() * 100 / c:getMaxHealth()), started = st.started and 1 or 0 }
+		end
+	end
+	return { boss = name, hp = -1 }
+end
+SpireArbiterDev.hurtboss = function(player, arg) -- "/arb lua hurtboss <name>": real blows from you, down to about two thirds
+	local name = arg ~= "" and arg or "Gate Hound"
+	for cid in pairs(SpireBoss.fights or {}) do
+		local c = Creature(cid)
+		if c and c:getName() == name then
+			local hit = math.max(1, math.floor(c:getMaxHealth() * 0.02))
+			for _ = 1, 40 do -- small real blows until it is down to about two thirds
+				if c:getHealth() <= c:getMaxHealth() * 0.7 then
+					break
+				end
+				doTargetCombatHealth(player, c, COMBAT_PHYSICALDAMAGE, -hit, -hit, CONST_ME_DRAWBLOOD)
+			end
+			return { boss = name, hp = math.floor(c:getHealth() * 100 / c:getMaxHealth()) }
+		end
+	end
+	return { boss = name, hp = -1 }
+end

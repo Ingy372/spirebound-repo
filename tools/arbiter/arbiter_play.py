@@ -54,9 +54,9 @@ class Play:
         print(f"{'PASS' if ok else 'FAIL'}  {what}{': ' + str(detail) if detail else ''}", flush=True)
         return ok
 
-    def bots(self, plan, level):
+    def bots(self, plan, level, vocs=None):
         """plan: [(index, ground)] at one level. Returns the character names."""
-        rows, logins = loadtest.make_bots(self.e, self.db, plan, level=level)
+        rows, logins = loadtest.make_bots(self.e, self.db, plan, level=level, vocs=vocs)
         for name, token, _ in logins:
             self.tokens[name] = token
         return rows, [n for n, _, _ in logins]
@@ -874,7 +874,95 @@ def senses():
     return all(p.results)
 
 
-MODES = {"senses": senses, "brain": brain, "dials": dials, "moments": moments, "arcs": arcs, "scar": scar, "fourmoments": fourmoments, "boosted": boosted, "justice": justice, "workshop": workshop, "mind": mindcheck,
+# ---------------------------------------------------------------- AI2d3
+def moresenses():
+    """More senses through real play: a ground chest opened, a week's rent paid for an inn room and for a house by the
+    real rent pass, the houses counted, a spell unlocked by a real level-up and a rank reached by a real cast on a real
+    monster, a companion hired in its window, a riddle bought from Vesper in her talk; then the daily report."""
+    p = Play()
+    try:
+        p.clean(["arbiter_content", "arbiter_money", "arbiter_houses", "arbiter_state"])
+    except SystemExit:
+        pass
+    rc, (chester, renter) = p.bots([(891, "wolf_copse"), (892, "wolf_copse")], level=30)
+    rs, (speller,) = p.bots([(893, "wolf_copse")], level=17, vocs=[4] * 4)
+    rh, (hirer, riddler) = p.bots([(894, "wolf_copse"), (895, "wolf_copse")], level=20)
+    ids = {r[0]: int(r[1]) for r in p.rows("SELECT name, id FROM players WHERE name LIKE 'Loadbot 89%'")}
+    p.sql("DELETE FROM kv_store WHERE " + " OR ".join(f"key_name LIKE 'player.{v}.%'" for v in ids.values()) + ";")
+    p.start([])
+    keep = [(20, "say", "/arb state")]
+
+    async def session():
+        await asyncio.gather(
+            p.play(chester, [(2, "say", "/arb lua arcsauto off"), (2, "say", "/rv chestprep bandit_road"), (1, "use", loadtest.CHEST_BANDIT),
+                             (2, "say", "/arb state")], 2),
+            p.play(renter, [(2, "say", "/arb lua unhouse"), (1, "say", "/arb lua rentdue room"), (2, "say", "/arb lua rentdue house")], 2),
+            p.play(speller, [(3, "say", "/arb lua nearlevel"), (4, "say", "/arb lua goto wolf_copse"), (2, "say", "/arb lua nearrank heavy strike"),
+                             (1, "say", "heavy strike"), (3, "say", "/arb state")], 2),
+            p.play(hirer, [(3, "say", "/arb lua goto wolf_copse"), (2, "say", "/arb lua hirewindow"), (2, "modal", "7611 1 1"),
+                           (3, "say", "!dismiss")], 2),
+            p.play(riddler, [(3, "say", "/ai3 prep"), (2, "say", "hi"), (2, "npc", "riddles"), (2, "npc", "buy Empty Camp"), (2, "npc", "bye")], 2))
+        await p.play(chester, [(2, "say", "/arb endall")], 2)   # the ledger's flush now (with the day's house count)
+
+    try:
+        asyncio.run(session())
+        time.sleep(3)
+        p.stop()
+        text = p.report(ROOT / ".build" / "loadtest.log")   # read before the test's houses are given back
+        p.start([])
+        asyncio.run(p.play(renter, [(2, "say", "/arb lua unhouse")], 2))   # the test's houses go back
+        time.sleep(2)
+    finally:
+        p.stop()
+    sect = lambda title: text.split(title, 1)[1].split("\n## ", 1)[0].strip() if title in text else ""
+    content = sect("## Content used")
+    gold = sect("## Gold in and out")
+    p.check("chest opened: bandit_road (first)" in content, "the ground chest's opening shows, by ground", content)
+    p.check("rent: inn rooms" in gold and "rent: houses" in gold, "a week's rent shows in gold out, inn rooms and houses apart", gold)
+    p.check("companions" in gold and "companion hired" in content, "the companion's hire shows (its gold and the hire)", "")
+    p.check("riddles" in gold and "riddle bought: floor 1" in content, "the riddle bought from Vesper shows (its gold and the floor)", "")
+    p.check("spell unlocked: Whirlwind" in content, "the spell unlocked by a real level-up shows", "")
+    p.check("spell rank: Heavy Strike rank 2" in content, "the rank reached by a real cast on a real monster shows", "")
+    hs = sect("## Houses, owned and empty")
+    p.check(re.search(r"Floor 1 inn rooms: [1-9]\d* owned", hs) and "Floor 1 houses:" in hs and "Where gold houses sell:" in hs,
+            "the houses count shows owned and empty per tier and hamlet", hs[:400])
+    return all(p.results)
+
+
+def houndreset():
+    """The Gate Hound, wounded and abandoned, heals by itself (the boss's own rule: a minute without a blow), even with
+    nobody near it to make it think; the ledger counts the abandoned attempt."""
+    p = Play()
+    try:
+        p.clean(["arbiter_content", "arbiter_state"])
+    except SystemExit:
+        pass
+    rows, (fighter,) = p.bots([(896, "wolf_copse")], level=60)
+    ids = {r[0]: int(r[1]) for r in p.rows("SELECT name, id FROM players WHERE name = '%s'" % fighter)}
+    p.sql(f"DELETE FROM kv_store WHERE key_name LIKE 'player.{ids[fighter]}.%';")
+    p.start([])
+    try:
+        asyncio.run(p.play(fighter, [(2, "say", "/arb lua arcsauto off"), (2, "say", "/arb lua bossnear Gate Hound"),
+                                     (2, "say", "/arb lua hurtboss Gate Hound"), (0.3, "say", "/rv goto Guide Pell"),
+                                     (1, "say", "/arb lua bosshp Gate Hound")]
+                                    + [(20, "say", "/arb state")] * 6
+                                    + [(2, "say", "/arb lua bosshp Gate Hound"), (1, "say", "/arb endall")], 2))
+        time.sleep(2)
+    finally:
+        p.stop()
+    hp = [kv for n, kv in p.arb("bosshp") if n == fighter]
+    hurt = [kv for n, kv in p.arb("hurtboss") if n == fighter]
+    p.check(hurt and 0 < hurt[0]["hp"] < 70, "the fighter wounded the Gate Hound and walked away", hurt[:1])
+    p.check(len(hp) == 2 and hp[0]["started"] == 1 and hp[1]["hp"] == 100 and hp[1]["started"] == 0,
+            "two minutes later, with nobody near it, the hound had healed and forgotten the fight", hp)
+    log = p.log()
+    p.check("Gate Hound recovered: its fight was abandoned" in log, "the server says why", "")
+    fails = p.rows("SELECT SUM(n) FROM arbiter_content WHERE kind = 'boss_failed' AND what = 'Gate Hound'")
+    p.check(fails and fails[0][0] not in (None, "NULL", "0"), "and the ledger counted the failed attempt", fails)
+    return all(p.results)
+
+
+MODES = {"houndreset": houndreset, "moresenses": moresenses, "senses": senses, "brain": brain, "dials": dials, "moments": moments, "arcs": arcs, "scar": scar, "fourmoments": fourmoments, "boosted": boosted, "justice": justice, "workshop": workshop, "mind": mindcheck,
          "watch": watch}
 
 if __name__ == "__main__":
