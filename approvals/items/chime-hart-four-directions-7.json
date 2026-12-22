@@ -3,12 +3,16 @@
   "title": "Chime Hart: west is the approved east frame itself, mirrored; north is that turned",
   "kind": "art",
   "date": "2026-12-22",
-  "status": "open",
+  "status": "answered",
   "ask": "West is now the approved east deer mirrored, pixel for pixel, so neck, chest, bib and collar measure the same. North is that frame turned, as south is east turned. Good?",
   "recommend": "Yes.",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/rebase/hart_dirs_v15_four.png"
-  ]
+  ],
+  "answer": {
+    "words": "that is getting closer. i can see you have just copied and flipped the images i approved of. it should have a different drawing and facing for those directions. make it match closer to the orginal tibia drawing. BUT DONT TOUCH THE CHEST.",
+    "date": "2026-12-22"
+  }
 }
