@@ -2879,6 +2879,48 @@ CR5_CASES.append(dict(
 REVIEW_CASES += CR5_CASES
 
 
+# CR7 (O3 case 5, cut from CR5 2026-12-21): a parcel into the depot while its owner has the market open. The seller
+# stands at Hearthgate's depot with one Hearthguard Sword in the depot inbox and the market open, and lists a sword
+# four times, a second apart; the sender drops a parcel holding another Hearthguard Sword into a mailbox in the
+# middle of it (the client's own move onto the mailbox). Both log out (saved), the seller logs in again: the two swords
+# exist exactly once each, between the seller's depot and the market, in the game and in the database, and the
+# sender holds none. (Whether the second listing takes the parcel's sword or is refused, the count must stay 2.)
+def _check_cr7(lines, everyone):
+    s = everyone["CR7 the parcel and the open market: the seller"]
+    d = everyone["CR7 the parcel and the open market: the sender"]
+    prep, pp = _cr5(s, "mktprep"), _cr5(d, "parcelprep")
+    c = _cr5(s, "mktcount")
+    if not (prep and pp and c):
+        return False, "missing steps: seller prep %d, sender prep %d, count %d" % (len(prep), len(pp), len(c))
+    sent = _cr5(d, "sent")
+    prep, pp, c = prep[0], pp[0], c[-1]
+    left = bool(sent) and sent[-1]["held"] == 0
+    ok = (prep["inbox"] == 1 and prep["held"] == 1 and prep["offered"] == 0 and pp["mailbox"] > 0 and pp["first"] == 3503
+          and c["offered"] >= 1 and c["parcels"] >= 1 and c["held"] + c["offered"] == 2 and c["dbmine"] + c["offered"] == 2
+          and c["dbother"] == 0 and left)
+    return ok, ("before: seller %s sword(s), sender's parcel at the front %s, mailbox %s, the parcel left: %s; after: seller holds %s, on the market %s, "
+                "parcels in the inbox %s; database: seller %s, sender %s (want held + market = 2 in the game and in the database, "
+                "sender 0)" % (prep["held"], pp["first"], pp["mailbox"], "yes" if left else "no", c["held"], c["offered"], c["parcels"], c["dbmine"], c["dbother"]))
+
+
+_check_cr7.needs_all = True
+CR7_CASES = [
+    dict(name="CR7 the parcel and the open market: the seller", voc=4, level=30, stay=4, gap=4,
+         partner="CR7 the parcel and the open market: the sender",
+         logins=[[(3, "say", "/cr5 mktprep"), (4, "sell", "3264 0 1 1000"), (1, "sell", "3264 0 1 1000"),
+                  (1, "sell", "3264 0 1 1000"), (1, "sell", "3264 0 1 1000")],
+                 [(3, "say", "/cr5 mktcount {partner}")]],
+         check=_check_cr7),
+    dict(name="CR7 the parcel and the open market: the sender", voc=4, level=30, stay=2,
+         partner="CR7 the parcel and the open market: the seller",
+         logins=[[(3, "say", "/cr5 parcelprep {partner} {sparfile}.m"), (1, "use", "65535 3 0 2854 0"),
+                  (3.5, "rawfile", "{sparfile}.m"), (0.2, "say", "/cr5 sent")]],
+         check=lambda lines, everyone=None: (True, "see the seller's case")),
+]
+CR7_CASES[1]["check"].needs_all = True
+REVIEW_CASES += CR7_CASES
+
+
 async def review_test(only=None):
     e = env()
     db = config_value("mysqlDatabase")
