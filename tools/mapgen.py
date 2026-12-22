@@ -1024,6 +1024,26 @@ class Map:
                 img.save(out / f"all_floors_z{z}.png")
 
 
+def movable_in_houses(m: Map):
+    """Every item on a house tile that the appearances file does not mark immovable: the engine throws it away when
+    the map loads (IOMap::loadMap "Movable item ... in house"). None when no appearances file is on this machine."""
+    import appearances
+    import os
+    local = Path(os.environ["SPIRE_LOCAL"]) if os.environ.get("SPIRE_LOCAL") else ROOT / ".local"
+    things = local / "client" / "data" / "things" / "1511"
+    found = sorted(things.glob("appearances-*.dat")) if things.exists() else []
+    if not found:
+        return None
+    items = appearances.load(str(found[0]))
+    out = []
+    for p, hid in m.house.items():
+        for iid, _a in m.items.get(p, []):
+            flags = items.get(iid, ({},))[0]
+            if iid in items and not flags.get("unmove") and not flags.get("bank"):
+                out.append(f"movable item {iid} in house {hid} at {p}")
+    return out
+
+
 def check_ids(m: Map, appearances_path: str):
     import appearances
     items = appearances.load(appearances_path)
@@ -1119,6 +1139,14 @@ def main(argv):
             for f in found[:20]:
                 print("  " + wall_check.describe(f))
             sys.exit("FAIL: wall faults on Floors 1 and 2 (python tools/wall_check.py)")
+        loose = movable_in_houses(m)        # the engine drops (and warns about) a movable thing on a house tile
+        if loose is None:
+            print("house tiles: no appearances file here, movable-item check skipped")
+        elif loose:
+            print("\n".join(loose[:20]))
+            sys.exit(f"FAIL: {len(loose)} movable items on house tiles (the engine throws them away on boot)")
+        else:
+            print("house tiles: nothing movable on any (python tools/mapgen.py)")
     out = m.write()
     m.preview()
     print(f"map: {len(m.ground)} tiles, {sum(len(v) for v in m.items.values())} items, {len(m.houses)} houses, "

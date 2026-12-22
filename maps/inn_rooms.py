@@ -13,6 +13,8 @@ sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[1]
 from mapgen import FAMILIES  # noqa: E402
 
 RENT = 150
+FIXED = {2358: 2362}                     # wooden chair (movable) -> cushioned chair (fixed in place, as house plans use)
+LOOSE = {2519, 2523, 2472}               # barrels and a chest: movable, so they stay out of a rented room
 
 
 def room(m, hid, name, town, x1, y1, x2, y2, z, wall, door, style, bed=None):
@@ -28,6 +30,13 @@ def room(m, hid, name, town, x1, y1, x2, y2, z, wall, door, style, bed=None):
     tiles = [(x, y, z) for x in range(x1, x2 + 1) for y in range(y1, y2 + 1)]
     for p in tiles:
         m.house[p] = hid
+        its = m.items.get(p)
+        if its:                                  # the engine drops a movable thing on a house tile (and warns): the
+            its = [(FIXED.get(i, i), a) for i, a in its if i not in LOOSE]   # inn's wooden chair becomes a fixed
+            if its:                                                           # cushioned one, a barrel goes to the
+                m.items[p] = its                                              # landing
+            else:
+                del m.items[p]
     m.house[(door[0], door[1], z)] = hid
     if horizontal:
         inside_y = y1 if y1 > door[1] else y2
