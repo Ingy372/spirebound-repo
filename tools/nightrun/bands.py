@@ -107,6 +107,155 @@ def client_facts(f, boxes):
     return out
 
 
+def unwatched(run, tag, deaths):
+    """The server's deaths of this tester that came in the minutes after its client was closed at a phase's end (the
+    pre-check's or the hour's: "the run's end" in its head log). A night run does not send the character home first,
+    so a client closed in a fight leaves it standing among the monsters, which kill it with no one playing (found
+    2026-12-22: 11 of 41 deaths in NR16 and the 2026-12-22 band hours). Returns [(seconds of day, killer)] of those."""
+    import datetime
+    hl = run / f"{tag}_head.log"
+    ends = []
+    for ln in (hl.read_text(encoding="utf-8").splitlines() if hl.exists() else []):
+        if "the run's end" in ln and re.match(r"\d\d:\d\d:\d\d", ln):
+            h, m, sec = map(int, ln[:8].split(":"))
+            ends.append(h * 3600 + m * 60 + sec)
+    out = []
+    for t, _lv, k in deaths:
+        d = datetime.datetime.fromtimestamp(t)
+        x = d.hour * 3600 + d.minute * 60 + d.second
+        if any(0 <= (x - e) % 86400 <= 420 for e in ends):
+            out.append((x, k))
+    return out
+
+
+VOC = {"vanguard": "Vanguard", "ranger": "Ranger (arrows)", "arcanist": "Arcanist/Mystic", "mystic": "Arcanist/Mystic"}
+
+
+def plan_grounds(tag):
+    """[(ground id, lo, hi, the economy model's experience an hour for this class)] (data/economy_floor1.csv)."""
+    import csv
+    out = []
+    for r in csv.DictReader(open(ROOT / "data" / "economy_floor1.csv", encoding="utf-8")):
+        if r["vocation"] == VOC.get(tag):
+            lo, hi = map(int, r["levels"].split("-"))
+            out.append((r["id"], lo, hi, int(float(r["xp_h"]))))
+    return out
+
+
+def hour_of(f, boxes, temple, skip=0.0):
+    """Where the hour went, from the client's own position lines (one every two seconds): seconds dead (from the death
+    to the next login), in town (within 60 tiles of the temple), walking (neither town nor a ground), on a ground with
+    monsters next to it or fighting, and on a ground with none; kills (its own loot lines) and each death's last
+    seconds (health, whether damage was taking mana, that is a mana shield up). The file holds every client the tester
+    ran, one after another, each with its own clock from 0; the first `skip` seconds (the kit-up, before the hour) are
+    left out."""
+    out = dict(dead=0.0, town=0.0, walk=0.0, fight=0.0, ground=0.0, kills=0, deaths=[])
+    if not f.exists():
+        return out
+    last_t, last_kind, dead_since, recent = None, None, None, collections.deque(maxlen=60)
+    seg, prev = 0, -1.0
+    for ln in f.read_text(encoding="utf-8", errors="replace").splitlines():
+        m = re.match(r"\s*(\d+\.\d+)\s+(.*)", ln)
+        if not m:
+            continue
+        t, rest = float(m.group(1)), m.group(2)
+        if t < prev - 5:                         # the next client of the night: a new clock
+            seg, last_t, recent = seg + 1, None, collections.deque(maxlen=60)
+        prev = t
+        if seg == 0 and t < skip:
+            continue
+        recent.append((t, rest))
+        if rest.startswith("loot: Loot of "):
+            out["kills"] += 1
+        if rest.startswith("DEATH at"):
+            mm = re.search(r"\((\d+), (\d+), (\d+)\)", rest)
+            x, y, z = map(int, mm.groups())
+            hp = [int(h) for tt, r in recent if t - tt <= 12 for h in re.findall(r"health (\d+)%", r)]
+            shield = any(re.search(r"You lose \d+ mana due to", r) for tt, r in recent if t - tt <= 12)
+            killer = next((k for tt, r in reversed(recent) for k in re.findall(r"You lose \d+ hitpoints due to an attack by (?:an? |the )?(.+?)\.", r)), None)
+            out["deaths"].append(dict(t=t, place=where(boxes, x, y, z)[0], killer=killer, low=min(hp) if hp else None,
+                                      shield=shield))
+            dead_since, last_t = t, None
+            continue
+        if rest.startswith("in game as") and dead_since is not None:
+            out["dead"] += t - dead_since
+            dead_since = None
+        mm = re.match(r"at \((\d+), (\d+), (\d+)\)\s+health \d+%\s+in sight (\d+)\s+next to you (\d+)", rest)
+        if not mm:
+            continue
+        x, y, z, sight, near = map(int, mm.groups())
+        if last_t is not None and last_kind:
+            out[last_kind] += min(10.0, t - last_t)
+        place, kind = where(boxes, x, y, z)
+        if kind == "travel":
+            last_kind = "town" if abs(x - temple[0]) + abs(y - temple[1]) <= 60 else "walk"
+        else:
+            last_kind = "fight" if near or "fighting" in rest else "ground"
+        last_t = t
+    return out
+
+
+def where_the_hour_went(run, summary, troubles, laps, boxes, ledger):
+    """For each class: the hour split, kills a minute while fighting, what ended its laps, the grounds against the
+    plan's best for its level, and every death (monster, ground, potions left, health, mana shield)."""
+    import head as H
+    temple = H.places().get("temple hearthgate") or (1232, 1285, 7)
+    L = ["", "**Where each hour went** (from each client's own position every two seconds; \"fighting\" = a monster next "
+         "to it or attacking; kills = its own loot lines):", "",
+         "| Class | Walking | In town | Dead | On a ground, quiet | Fighting | Kills a minute fighting | What ended its laps |",
+         "|---|---|---|---|---|---|---|---|"]
+    detail = []
+    for tag in summary:
+        skip = 60 * float(((json.loads((run / "run.json").read_text(encoding="utf-8")).get("kit_up") or {}).get(tag) or {}).get("minutes") or 0)
+        h = hour_of(run / f"client_{tag}.txt", boxes, temple, skip)
+        tot = max(1.0, h["walk"] + h["town"] + h["dead"] + h["ground"] + h["fight"])
+        pct = lambda k: f"{h[k] / 60:.0f} min ({h[k] / tot:.0%})"
+        ends = collections.Counter(re.sub(r".* ended after \w+: ", "", ln.split("] ", 1)[1])
+                                   for ln in (run / f"{tag}_head.log").read_text(encoding="utf-8").splitlines()
+                                   if "lap of" in ln and " ended after " in ln) if (run / f"{tag}_head.log").exists() else {}
+        L.append(f"| {NAME.get(tag, tag)} | {pct('walk')} | {pct('town')} | {pct('dead')} | {pct('ground')} | {pct('fight')} | "
+                 f"{h['kills'] / max(1, h['fight'] / 60):.1f} | " + ", ".join(f"{k} {n}" for k, n in ends.most_common(4)) + " |")
+        mine = [l for l in laps if l["tester"] == tag]
+        lv = max([l["level"] for l in mine] or [0])
+        lv0 = min([l["level"] for l in mine] or [0])
+        plan = plan_grounds(tag)
+        used = collections.Counter(l["ground"] for l in mine)
+        bests = []
+        for level in sorted({lv0, lv}):
+            fit = [g for g in plan if g[1] <= level <= g[2]]
+            if fit:
+                b = max(fit, key=lambda g: g[3])
+                bests.append(f"at level {level} the plan's best is {b[0]} ({b[3]:,} xp an hour)")
+        chose = ", ".join(f"{g} ({next((p_[3] for p_ in plan if p_[0] == g), 0):,} in the plan; {n} laps)" for g, n in used.most_common())
+        dd = [t for t in troubles if t["kind"] == "death" and t["tester"] == tag]
+        dl = []
+        seen = list(h["deaths"])
+        for tr in dd[len(seen):]:                # a death whose client log was lost with a restart: the head's record
+            w = tr["what"]
+            g = re.search(r"during '(.+?)(?: hunt)?'", w)
+            k = re.search(r"attack by (?:an? |the )?(.+?)\.", w)
+            seen.append(dict(place=(g.group(1) if g else "?") + " (client log lost)", killer=k.group(1) if k else None,
+                             low=None, shield=None))
+        rec = (ledger.get("testers") or {}).get(tag, {}).get("deaths") or []
+        left = unwatched(run, tag, rec)
+        for _t, _lv, k in rec[len(seen):]:      # and one neither kept: the server's own record (killer only)
+            seen.append(dict(place="? (no client log)" + (", killed after its client closed (not a tester's death)" if left else ""),
+                             killer=k, low=None, shield=None))
+            left = left[1:]
+        for i, d in enumerate(seen):
+            tr = dd[i]["what"] if i < len(dd) else ""
+            pots = re.search(r"potions left (\d+); mana potions left (\d+)", tr) or re.search(r"potions left (\d+)", tr)
+            pl = (f"{pots.group(1)} health, {pots.group(2)} mana potions left" if pots and pots.lastindex == 2
+                  else f"{pots.group(1)} health potions left" if pots else "potions not recorded")
+            dl.append(f"{d['killer'] or 'unknown'} at {d['place']}; {pl}; "
+                      + (f"lowest health seen in its last 12 seconds {d['low']}%; " if d["low"] is not None else "")
+                      + ("shield unknown" if d["shield"] is None else "damage was taking mana (shield up)" if d["shield"]
+                         else "no damage taken as mana (no shield up)"))
+        detail.append(f"- {NAME.get(tag, tag)}: chose {chose or 'nothing'}; " + "; ".join(bests) + "."
+                      + ("" if not dl else " Deaths: " + " | ".join(dl) + "."))
+    return L + ["", "**Grounds against the plan, and each death:**", ""] + detail
+
+
 def section(run: Path) -> str:
     import head as H
     meta = json.loads((run / "run.json").read_text(encoding="utf-8"))
@@ -124,8 +273,9 @@ def section(run: Path) -> str:
     L.append(f"Pre-check: {'passed' if pc.get('passed') else 'failed: ' + '; '.join(pc.get('why', []))}. "
              f"Kit-up: " + "; ".join(f"{NAME.get(k, k)} weapon tier {v.get('tier')} ({v.get('minutes')} min)"
                                      for k, v in (meta.get("kit_up") or {}).items()) + ".")
-    L += ["", "| Class | Hours | Level, start to end | Plan's hours for that | Off by | XP per hour hunting | Deaths | Deaths per hour |",
-          "|---|---|---|---|---|---|---|---|"]
+    L += ["", "| Class | Hours | Level, start to end | Plan's hours for that | Off by | XP per hour hunting | Deaths | Deaths per hour |"
+          " Of those, killed after its client closed |",
+          "|---|---|---|---|---|---|---|---|---|"]
     facts = {}
     for tag, s in summary.items():
         rec = (ledger.get("testers") or {}).get(tag, {})
@@ -138,7 +288,8 @@ def section(run: Path) -> str:
         mine = [l for l in laps if l["tester"] == tag]
         xph = int(sum(l["xp"] for l in mine) * 3600 / max(60, sum(l["secs"] for l in mine)))
         d = len(rec.get("deaths") or [])
-        L.append(f"| {NAME.get(tag, tag)} | {h:.2f} | {a_lv:.1f} to {z_lv:.1f} | {ph:.2f} | {off} | {xph:,} | {d} | {d / max(h, 0.01):.1f} |")
+        u = len(unwatched(run, tag, rec.get("deaths") or []))
+        L.append(f"| {NAME.get(tag, tag)} | {h:.2f} | {a_lv:.1f} to {z_lv:.1f} | {ph:.2f} | {off} | {xph:,} | {d} | {d / max(h, 0.01):.1f} | {u} |")
         facts[tag] = client_facts(run / f"client_{tag}.txt", boxes)
     # deaths by place and killer
     L += ["", "**Deaths by place and by what killed them** (place from each client's own log; the count beside the "
@@ -202,6 +353,7 @@ def section(run: Path) -> str:
         L.append(f"| {NAME.get(tag, tag)} | {trips[tag]} | {f['bought']['health']} ({f['spent']['health']:,}) | "
                  f"{f['bought']['mana']} ({f['spent']['mana']:,}) | {inc:,} | {(f['spent']['health'] + f['spent']['mana']) // n:,} | "
                  f"{inc // n:,} | {no_h} of {len(dd)} / " + (f"{no_m} of {len(dd)}" if has_m else "not recorded") + " |")
+    L += where_the_hour_went(run, summary, troubles, laps, boxes, ledger)
     return "\n".join(L) + "\n"
 
 
