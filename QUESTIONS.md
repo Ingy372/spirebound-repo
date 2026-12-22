@@ -8,13 +8,6 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
-### Q167. Backups every hour and every night, with a copy on your T7 drive? (2026-12-22, roadmap PL13)
-Today the game saves a backup only when the server starts or restarts. Everything for a schedule is built and tested: an hourly backup while the server runs (the last 24 kept), a nightly one (the last 30 kept), and a copy of each on a second disk. Two things change your PC, so they wait for your yes: Windows' scheduler gets two new tasks ("Spirebound hourly backup" and "Spirebound nightly backup", which can be removed again with one command), and the copies go onto your Samsung T7 Shield drive (D:), in a folder "D:\Spirebound backups" (about 80 KB each, a few MB in all). If the drive is unplugged, the backup still happens on C: and the log notes it.
-- **My recommendation:** yes to both. Later, when the server moves to a host, its own storage takes the off-machine copy; nothing needs buying now.
-- **Other ways:** schedule only, no copy on D: (a broken C: drive would then lose the backups too); or a free cloud folder (OneDrive or Google Drive, if you already use one) instead of D:.
-- **Jay's answer:**
-
-
 ---
 
 ---
@@ -22,6 +15,12 @@ Today the game saves a backup only when the server starts or restarts. Everythin
 ---
 
 ## Answered
+
+### Q167. Backups every hour and every night, with a copy on your T7 drive? (2026-12-22, roadmap PL13)
+Today the game saves a backup only when the server starts or restarts. Everything for a schedule is built and tested: an hourly backup while the server runs (the last 24 kept), a nightly one (the last 30 kept), and a copy of each on a second disk. Two things change your PC, so they wait for your yes: Windows' scheduler gets two new tasks ("Spirebound hourly backup" and "Spirebound nightly backup", which can be removed again with one command), and the copies go onto your Samsung T7 Shield drive (D:), in a folder "D:\Spirebound backups" (about 80 KB each, a few MB in all). If the drive is unplugged, the backup still happens on C: and the log notes it.
+- **My recommendation:** yes to both. Later, when the server moves to a host, its own storage takes the off-machine copy; nothing needs buying now.
+- **Other ways:** schedule only, no copy on D: (a broken C: drive would then lose the backups too); or a free cloud folder (OneDrive or Google Drive, if you already use one) instead of D:.
+- **Jay's answer:** "Q167: yes" (2026-12-22). Both installed the same day: the hourly and nightly schedule, with a copy of each backup on the T7 drive (D:).
 
 ### Q164. Hired companions: where may they go, and do they talk? (2026-12-21, roadmap AI4)
 - **My recommendation:** every hunting ground, the party caves and the Underkeep; never floor bosses' first kills, private boss halls, the Monument, first-kill loot or any title; never in PvP; idle while their hirer's cavebot is on. At launch they speak fixed lines only; free AI talk can come later under the same caps.

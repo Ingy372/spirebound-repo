@@ -3,7 +3,7 @@
   "title": "Inn rooms upstairs: whole tables, finished walls",
   "kind": "map",
   "date": "2026-12-22",
-  "status": "open",
+  "status": "answered",
   "ask": "The rented rooms in Millcross Inn and the Lantern & Lark now have two-piece tables with proper ends, and every room wall joins the wall it meets (no open corners, no wall end hanging in a doorway). Is this right?",
   "recommend": "Yes. The same wall rule now runs on every building and storey, and the build fails if any join is missing.",
   "old": [
@@ -14,5 +14,9 @@
     ".local/review/counters/after/r_1052_1198.png",
     ".local/review/counters/after/r_1216_1300.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "approve inn-rooms-upstairs-whole-tables-finished-walls",
+    "date": "2026-12-22"
+  }
 }

@@ -3,7 +3,7 @@
   "title": "Hunters' Hall: the broken counter tops are now real tables",
   "kind": "map",
   "date": "2026-12-22",
-  "status": "open",
+  "status": "answered",
   "ask": "The lone counter pieces by the chairs (in the Hall and the Guild Hall beside it) are now whole one-tile tables. Is this right?",
   "recommend": "Yes. The build now fails on any lone or half piece of furniture, so it cannot come back.",
   "old": [
@@ -14,5 +14,9 @@
     ".local/review/counters/after/r_1246_1260.png",
     ".local/review/counters/after/r_1256_1272.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "the rug is broken on this image. the table and counter look good now",
+    "date": "2026-12-22"
+  }
 }
