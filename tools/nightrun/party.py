@@ -186,7 +186,7 @@ class Party:
         """The boss as any member sees it: (health %, position) or None."""
         for t in self.members():
             for c in t.st.get("around") or []:
-                if c.get("name") == boss and (c.get("health") or 0) > 0:
+                if (c.get("name") or "").lower() == boss.lower() and (c.get("health") or 0) > 0:   # "Axe-Lord Of The Stair" (run 6)
                     return c.get("health"), t.tag
         return None
 

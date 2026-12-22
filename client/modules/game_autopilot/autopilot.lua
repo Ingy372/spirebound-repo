@@ -1097,7 +1097,7 @@ function handlers.chase(player)
     local me = player:getPosition()
     local boss
     for _, c in ipairs(g_map.getSpectators(me, false) or {}) do
-        if c:isMonster() and c:getName() == step.boss and c:getHealthPercent() > 0 and c:getPosition().z == me.z then boss = c end
+        if c:isMonster() and c:getName():lower() == step.boss:lower() and c:getHealthPercent() > 0 and c:getPosition().z == me.z then boss = c end
     end
     if boss then
         stepData.seen = boss:getPosition()
@@ -1111,7 +1111,7 @@ function handlers.chase(player)
         stepData.inSight = (stepData.inSight or 0) + 1
     else
         stepData.outSight = (stepData.outSight or 0) + 1
-        if g_game.isAttacking() and g_game.getAttackingCreature() and g_game.getAttackingCreature():getName() ~= step.boss then
+        if g_game.isAttacking() and g_game.getAttackingCreature() and g_game.getAttackingCreature():getName():lower() ~= step.boss:lower() then
             -- a summon or an add in the way: fight it as the hunt would
         elseif not fight(player, 3) then
             local goal = stepData.seen
