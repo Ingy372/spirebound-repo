@@ -66,3 +66,67 @@ SpireTest.add("spell ranks: the casters' step is in the fold table, the fighters
 	end
 	SpireTest.eq(SpireFold.mult(4, 22) > 2, true, "the Vanguard keeps its fold")
 end)
+
+SpireTest.add("spell ranks: three signature spells per class, 5% and 10% stronger, with their own looks per rank", function()
+	local want = { [4] = "Heavy Strike/Whirlwind/Earthsplitter", [3] = "Piercing Shot/Scatter Shot/Ricochet", [1] = "Ember Strike/Fireburst Wave/Arc Beam", [2] = "Frost Strike/Mend Other/Frost Wave" }
+	for voc, names in pairs(want) do
+		local got = {}
+		for _, row in ipairs(SpireSpells.list) do
+			if row.ranks == true and SpireSpells.allowed(row, voc) then
+				table.insert(got, { name = row.name, level = SpireSpells.levelFor(row, voc) })
+				SpireTest.eq(#(row.evolve or {}), 2, row.name .. " has a look for rank 2 and for rank 3")
+				local one, two, three = SpireSpells.visuals(row, 60, 1), SpireSpells.visuals(row, 60, 2), SpireSpells.visuals(row, 60, 3)
+				local function key(v)
+					return tostring(v.cast) .. "/" .. tostring(v.shoot) .. "/" .. tostring(v.effect) .. "/" .. tostring(v.impact2)
+				end
+				SpireTest.eq(key(one) ~= key(two) and key(two) ~= key(three), true, row.name .. " looks different at each rank")
+				SpireTest.eq(key(SpireSpells.visuals(row, 200, 1)), key(one), row.name .. ": the look follows the rank, not the level")
+			end
+		end
+		table.sort(got, function(a, b)
+			return a.level < b.level
+		end)
+		local list = {}
+		for _, g in ipairs(got) do
+			table.insert(list, g.name)
+		end
+		SpireTest.eq(table.concat(list, "/"), names, "signature spells of class " .. voc)
+	end
+	local heavy, bash = rowNamed("Heavy Strike"), rowNamed("Shield Bash")
+	SpireTest.eq(SpireRanks.strength(heavy, 0), 1, "rank 1")
+	SpireTest.eq(SpireRanks.strength(heavy, 400), 1.05, "rank 2")
+	SpireTest.eq(SpireRanks.strength(heavy, 2500), 1.10, "rank 3")
+	SpireTest.eq(SpireRanks.strength(bash, 99999), 1, "a spell without ranks never grows")
+	SpireTest.eq(SpireRanks.strength(rowNamed("Mana Ward"), 99999), 1, "the shield's rank is its mana cost, not its strength")
+	SpireTest.eq(SpireRanks.line(heavy, 212), "Rank 1: 212 of 400 casts to rank 2", "the spell list's line")
+	SpireTest.eq(SpireRanks.line(heavy, 400), "Rank 2: 400 of 2500 casts to rank 3", "at rank 2")
+	SpireTest.eq(SpireRanks.line(heavy, 2600), "Rank 3, the highest (2600 casts)", "at rank 3")
+end)
+
+SpireTest.add("spell ranks: the spell list is told the ranked spells you have and one next unlock, nothing more", function()
+	local p = SpireRanks.payload(12, 4, { ["heavy strike"] = 450 })
+	SpireTest.eq(p.t, "spellranks", "the message kind")
+	SpireTest.eq(#p.list, 1, "a level 12 Vanguard has one ranked spell (Whirlwind comes at 18)")
+	SpireTest.eq(p.list[1].name .. "/" .. p.list[1].rank .. "/" .. p.list[1].casts .. "/" .. p.list[1].need, "Heavy Strike/2/450/2500", "its rank and count")
+	SpireTest.eq(p.nextName .. "/" .. p.nextLevel, "Skystep/14", "the next unlock: a name and a level (Skystep is every class's)")
+	local a = SpireRanks.payload(30, 1, {})
+	SpireTest.eq(#a.list, 4, "a level 30 Arcanist: three signature spells and the shield")
+	local top = SpireRanks.payload(700, 4, {})
+	SpireTest.eq(top.nextLevel >= 0 and type(top.nextName) == "string", true, "past the last unlock the message still has its fields")
+	for k in pairs(p) do
+		SpireTest.eq(k == "t" or k == "list" or k == "nextName" or k == "nextLevel", true, "no other field goes to the client: " .. k)
+	end
+end)
+
+SpireTest.add("spell ranks: every class has big moments, each with an effect to play at the unlock", function()
+	for voc = 1, 4 do
+		local n = 0
+		for _, row in ipairs(SpireSpells.list) do
+			if row.big and SpireSpells.allowed(row, voc) and not row.style then
+				n = n + 1
+				SpireTest.eq(SpireSpells.visuals(row, 60, 3).effect ~= nil, true, row.name .. " has an effect for its unlock")
+			end
+		end
+		SpireTest.eq(n >= 3, true, "class " .. voc .. " has at least three big unlocks, got " .. n)
+	end
+end)

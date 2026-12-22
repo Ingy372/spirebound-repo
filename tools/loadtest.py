@@ -622,6 +622,16 @@ REVIEW_CASES = [
              and all(x["health"] == 0 for x in h) and h[3]["warned"] == 1 and h[4]["warned"] == 0,
              "a hit of 100 on the shield costs %s mana at ranks %s, no health; from 550 of 2,000 mana it warns (%s), from 1,500 it does not (%s)"
              % ([x["mana"] for x in h[:3]], [x["rank"] for x in w[1:]], h[3]["warned"], h[4]["warned"])))(_rv(lines, "spward"), _rv(lines, "sphit")))),
+    dict(name="SP2 ranks: real casts are counted, the 400th Heavy Strike makes rank 2, and the list is told the next unlock", voc=4, level=12, stay=4,
+         logins=[[(3, "say", "/s0 jump 1246 1180 7"), (1, "say", "/rv spset single"),
+             (0.5, "say", "/rv sprank heavy strike 398"), (2.2, "say", "heavy strike"), (0.5, "say", "/rv sprank heavy strike"),
+             (2.2, "say", "heavy strike"), (0.5, "say", "/rv sprank heavy strike"), (0.5, "say", "/s0 level 15"), (1, "say", "/rv sprank heavy strike"),
+             (0.5, "say", "/rv spclear")]],
+         check=lambda lines: ((lambda r: (
+             len(r) == 4 and [(x["casts"], x["rank"]) for x in r] == [(398, 1), (399, 1), (400, 2), (400, 2)]
+             and (r[0]["nextlevel"], r[0]["next"]) == (14, "Skystep") and (r[3]["nextlevel"], r[3]["next"]) == (16, "Quickstep") and r[0]["listed"] == 1,
+             "casts and ranks %s; next unlock at 12: %s at %s, at 15: %s at %s"
+             % ([(x["casts"], x["rank"]) for x in r], r[0]["next"], r[0]["nextlevel"], r[-1]["next"], r[-1]["nextlevel"])))(_rv(lines, "sprank")))),
     dict(name="SP2 a Vanguard has no shield to rank: a hit costs health, never mana", voc=4, level=30, stay=3,
          logins=[[(3, "say", "/rv spward 250"), (0.5, "say", "/rv sphit 100")]],
          check=lambda lines: ((lambda w, h: (w[0]["rank"] == 0 and h[0]["mana"] == 0 and h[0]["health"] > 0,

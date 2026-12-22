@@ -52,8 +52,9 @@ FILTER_GROUP_HEALING = 2
 FILTER_GROUP_SUPPORT = 3
 
 -- Filter Settings
+-- Spirebound (SP2): the list opens on your own spells up to your level, with the one next unlock shown locked
 local filters = {
-    level = false,
+    level = true,
     vocation = false,
 
     vocationId = FILTER_VOCATION_ANY,
@@ -272,11 +273,69 @@ function serverVocation(id)
     return CLIENT_TO_SERVER[id] or id
 end
 
+-- Spirebound (SP2): what the server last said about ranked spells and the next unlock
+-- (lib/spirebound/spell_ranks.lua SpireRanks.payload)
+spellRanks = { byName = {}, nextName = '', nextLevel = 0 }
+
+function onSpellRanks(data)
+    local byName = {}
+    for _, e in ipairs(type(data.list) == 'table' and data.list or {}) do
+        if type(e) == 'table' and e.name then
+            byName[e.name] = e
+        end
+    end
+    spellRanks = { byName = byName, nextName = data.nextName or '', nextLevel = tonumber(data.nextLevel) or 0 }
+    if spellList then
+        updateSpelllist()
+        local focused = spellList:getFocusedChild()
+        if focused then
+            updateSpellInformation(focused)
+        end
+    end
+end
+
+-- The one next unlock of the player's own class: the server's word, else the lowest level above the player's
+local function nextLocked(localPlayer)
+    local profile = SpellInfo[SpelllistProfile]
+    if spellRanks.nextName ~= '' and profile[spellRanks.nextName] and profile[spellRanks.nextName].level > localPlayer:getLevel() then
+        return spellRanks.nextName
+    end
+    local myVocation = serverVocation(localPlayer:getVocation())
+    local best = nil
+    for spellName, info in pairs(profile) do
+        if info.level > localPlayer:getLevel() and table.find(info.vocations, myVocation) then
+            if not best or info.level < profile[best].level or (info.level == profile[best].level and spellName < best) then
+                best = spellName
+            end
+        end
+    end
+    return best
+end
+
+local function setLocked(label, spellName, info, locked)
+    if label.locked == locked then
+        return
+    end
+    label.locked = locked
+    if locked then
+        label:setText(spellName .. '\nLevel ' .. info.level)
+        label:setOpacity(0.45)
+    else
+        label:setText(spellName .. '\n\'' .. info.words .. '\'')
+        label:setOpacity(1)
+    end
+end
+
 function updateSpelllist()
+    local localPlayer = g_game.getLocalPlayer()
+    if not localPlayer then
+        return
+    end
+    local lockedName = filters.level and nextLocked(localPlayer) or nil
     for spellName, info in pairs(SpellInfo[SpelllistProfile]) do
         local tmpLabel = spellList:getChildById(spellName)
-        local localPlayer = g_game.getLocalPlayer()
-        if (not (filters.level) or info.level <= localPlayer:getLevel()) and
+        local locked = spellName == lockedName
+        if (not (filters.level) or info.level <= localPlayer:getLevel() or locked) and
             (not (filters.vocation) or table.find(info.vocations, serverVocation(localPlayer:getVocation()))) and
             (filters.vocationId == FILTER_VOCATION_ANY or vocationMatches(info.vocations, filters.vocationId)) and
             (filters.groupId == FILTER_GROUP_ANY or info.group[filters.groupId]) and
@@ -286,6 +345,7 @@ function updateSpelllist()
         else
             tmpLabel:setVisible(false)
         end
+        setLocked(tmpLabel, spellName, info, locked)
     end
 end
 
@@ -329,6 +389,16 @@ function updateSpellInformation(widget)
         mana = info.mana .. ' / ' .. info.soul
         premium = (info.premium and 'yes' or 'no')
         description = info.description or '-'
+        -- Spirebound (SP2): a spell that grows by being cast shows its count; the locked next spell shows its
+        -- name and level, nothing else
+        local ranked = spellRanks.byName[spell]
+        if ranked and ranked.line then
+            description = description .. '\n' .. ranked.line
+        end
+        if widget.locked then
+            formula, group, type, cooldown, mana, premium = '-', '-', '-', '-', '-', '-'
+            description = 'Unlocks at level ' .. info.level .. '.'
+        end
     end
 
     nameValueLabel:setText(name)
@@ -371,6 +441,13 @@ function toggle()
     else
         spelllistButton:setOn(true)
         selectDefaultVocation()
+        -- Spirebound (SP2): ask the server for the ranks and the next unlock
+        spelllistWindow:getChildById('buttonFilterLevel'):setOn(filters.level)
+        local protocol = g_game.getProtocolGame()
+        if protocol and protocol.sendExtendedJSONOpcode then
+            protocol:sendExtendedJSONOpcode(210, { t = 'spellranks' })
+        end
+        updateSpelllist()
         spelllistWindow:show()
         spelllistWindow:raise()
         spelllistWindow:focus()
@@ -441,7 +518,8 @@ function resetWindow()
     end
 
     -- Resetting filters
-    filters.level = false
+    filters.level = true
+    spellRanks = { byName = {}, nextName = '', nextLevel = 0 }
     filters.vocation = false
 
     local buttonFilterLevel = spelllistWindow:getChildById('buttonFilterLevel')

@@ -192,10 +192,11 @@ SpireTest.add("spells: area shapes turn with the caster and play out in stages",
 end)
 
 SpireTest.add("spells: looks evolve with level, riders add up, the next unlock is announced", function()
-	local ember = rowNamed("Ember Strike")
-	SpireTest.eq(SpireSpells.visuals(ember, 10).impact2, nil, "plain at level 10")
-	SpireTest.eq(SpireSpells.visuals(ember, 60).impact2, CONST_ME_EXPLOSIONHIT, "second look at 50")
-	SpireTest.eq(SpireSpells.visuals(ember, 150).effect, SpireFx.EMBER_PILLAR, "third look at 120")
+	local ember, volt = rowNamed("Ember Strike"), rowNamed("Volt Strike") -- (SP2: a signature spell's look follows its rank, test_spell_ranks.lua)
+	SpireTest.eq(SpireSpells.visuals(ember, 150, 1).impact2, nil, "Ember Strike is plain at rank 1, whatever the level")
+	SpireTest.eq(SpireSpells.visuals(ember, 10, 2).impact2, CONST_ME_EXPLOSIONHIT, "second look at rank 2")
+	SpireTest.eq(SpireSpells.visuals(ember, 10, 3).effect, SpireFx.EMBER_PILLAR, "third look at rank 3")
+	SpireTest.eq(#(volt.evolve or {}) > 0 and SpireSpells.visuals(volt, 10).impact2 == nil and SpireSpells.visuals(volt, 60).impact2 ~= nil, true, "Volt Strike still grows with level")
 	local mercy, ambush = rowNamed("Mercy Shot"), SpireSpells.effective(rowNamed("Piercing Shot"), 18) -- SP2: Ambush folded in
 	SpireTest.eq(SpireSpells.riderBonus(mercy, 0.25), 0.75, "Mercy Shot on a wounded target")
 	SpireTest.eq(SpireSpells.riderBonus(mercy, 0.8), 0, "Mercy Shot on a healthy target")

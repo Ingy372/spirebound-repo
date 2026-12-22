@@ -69,6 +69,39 @@ function SpireRanks.wardWarns(manaBefore, manaAfter, maxMana, lastWarn, now)
 	return manaBefore >= line and manaAfter < line and (not lastWarn or now - lastWarn >= SpireRanks.WARD_WARN_EVERY)
 end
 
+-- Pure: how much stronger a signature spell is at this many casts (1, 1.05, 1.10); 1 for every other spell
+function SpireRanks.strength(row, casts)
+	if row.ranks ~= true then
+		return 1
+	end
+	return 1 + SpireRanks.BONUS[SpireRanks.rank(row, casts)]
+end
+
+-- Pure: the line the spell list shows ("Rank 2: 212 of 400 casts")
+function SpireRanks.line(row, casts)
+	local rank = SpireRanks.rank(row, casts)
+	local left, need = SpireRanks.toNext(row, casts)
+	if not need then
+		return string.format("Rank %d, the highest (%d casts)", rank, casts or 0)
+	end
+	return string.format("Rank %d: %d of %d casts to rank %d", rank, casts or 0, need, rank + 1)
+end
+
+-- Pure: what the client's spell list is told: every ranked spell of this class the character has, with its count,
+-- and the one next unlock (name and level, nothing else). counts: spell words -> casts
+function SpireRanks.payload(level, baseVocation, counts)
+	local list = {}
+	for _, row in ipairs(SpireSpells.list) do
+		if row.ranks and not row.style and SpireSpells.allowed(row, baseVocation) and SpireSpells.levelFor(row, baseVocation) <= level then
+			local casts = counts[row.words] or 0
+			local _, need = SpireRanks.toNext(row, casts)
+			table.insert(list, { name = row.name, rank = SpireRanks.rank(row, casts), casts = casts, need = need or 0, line = SpireRanks.line(row, casts) })
+		end
+	end
+	local nextLevel, names = SpireSpells.nextUnlock(level, baseVocation)
+	return { t = "spellranks", list = list, nextName = names and names[1] or "", nextLevel = nextLevel or 0 }
+end
+
 -- The row of a class's mana shield (nil for the fighters)
 function SpireRanks.wardRow(baseVocation)
 	for _, row in ipairs(SpireSpells.list) do
@@ -80,6 +113,16 @@ end
 
 function SpireRanks.casts(player, row)
 	return player:kv():scoped(SpireRanks.KV):get(row.words) or 0
+end
+
+function SpireRanks.send(player)
+	local counts, store = {}, player:kv():scoped(SpireRanks.KV)
+	for _, row in ipairs(SpireSpells.list) do
+		if row.ranks then
+			counts[row.words] = store:get(row.words) or 0
+		end
+	end
+	SpireClient.send(player, SpireRanks.payload(player:getLevel(), player:getVocation():getBaseId(), counts))
 end
 
 function SpireRanks.of(player, row)

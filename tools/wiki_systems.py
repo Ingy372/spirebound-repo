@@ -54,7 +54,7 @@ COVERAGE = {
     "perks.lua": "mech-style.html", "progress.lua": "mech-parties.html", "pvp.lua": "mech-pvp.html",
     "quests.lua": "quests.html", "roamers.lua": "mech-finds.html", "rumours.lua": "mech-finds.html",
     "season.lua": "mech-chronicle.html", "stair_camp.lua": "mech-stair-camp.html", "company.lua": "mech-parties.html", "teasers.lua": "mech-stair-camp.html", "season_path.lua": "mech-daily.html", "secrets.lua": "mech-finds.html",
-    "siege.lua": "mech-world-events.html", "spells.lua": "spells.html", "style.lua": "mech-style.html",
+    "siege.lua": "mech-world-events.html", "spells.lua": "spells.html", "spell_ranks.lua": "spells.html", "style.lua": "mech-style.html",
     "tasks.lua": "mech-tasks.html", "tasks_floors.lua": "mech-tasks.html",
     "townsfolk.lua": "npcs.html", "treasure_maps.lua": "mech-finds.html", "trophies.lua": "mech-finds.html",
     "upgrade_view.lua": "mech-gear.html", "vault.lua": "mech-bank.html", "wilds_data.lua": "floor-1.html",

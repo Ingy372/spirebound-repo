@@ -102,6 +102,42 @@ local function seedSpellBar(list)
   end
 end
 
+-- SP2, the unlock moment: a spell just learned goes on the first free button of the first bar (or takes the place
+-- of the spell it replaces), unless it is on the bar already
+local function addSpellToBar(words, replaces)
+  local ab = modules.game_actionbar
+  if not ab or not ab.ApiJson or not ab.actionBars or type(words) ~= 'string' then
+    return
+  end
+  local free, old
+  for slot = 1, 12 do
+    local text, empty = buttonText(ab, slot)
+    if text and text:lower() == words:lower() then
+      return
+    end
+    if type(replaces) == 'string' and text and text:lower() == replaces:lower() then
+      old = old or slot
+    end
+    if empty and not free then
+      free = slot
+    end
+  end
+  local slot = old or free
+  if not slot or not pcall(ab.ApiJson.createOrUpdateText, 1, slot, words, true) then
+    return
+  end
+  local bar = ab.actionBars[1]
+  if bar and bar.tabBar and ab.updateButton then
+    local b = bar.tabBar:getChildById('1.' .. slot)
+    if b then
+      pcall(ab.updateButton, b)
+    end
+  end
+  if ab.ApiJson.saveData then
+    pcall(ab.ApiJson.saveData)
+  end
+end
+
 local function onMessage(protocol, opcode, data)
   if type(data) ~= 'table' then
     return
@@ -146,6 +182,12 @@ local function onMessage(protocol, opcode, data)
     seedSpellBar(data.list)
     -- again a moment later: a class change switches the client to that class's bar just after this message
     scheduleEvent(function() seedSpellBar(data.list) end, 1500)
+  elseif data.t == 'newspell' then
+    addSpellToBar(data.words, data.replaces)
+  elseif data.t == 'spellranks' then
+    if modules.game_spelllist and modules.game_spelllist.onSpellRanks then
+      modules.game_spelllist.onSpellRanks(data)
+    end
   elseif data.t == 'lang' then
     SpireJournalUi.lang = data.lang or 'en'
   elseif data.t == 'journal' then

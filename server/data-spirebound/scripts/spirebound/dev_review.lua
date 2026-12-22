@@ -775,6 +775,27 @@ function rv.onSay(player, words, param)
 		end
 		logger.info("[LOADTEST] rv sphit {} mana={} health={} warned={} shield={}", player:getName(), mana0 - player:getMana(), hp0 - player:getHealth(),
 			SpireSpells.wardWarned[player:getId()] and 1 or 0, player:getCondition(CONDITION_MANASHIELD) and 1 or 0)
+	elseif cmd == "sprank" then -- SP2 "/rv sprank <spell words> [casts]": set a ranked spell's count (if given); logs it and what the spell list is told
+		local words, n = rest:match("^(.-)%s*(%d*)$")
+		local row
+		for _, r in ipairs(SpireSpells.list) do
+			if r.words == words then
+				row = r
+			end
+		end
+		if row and tonumber(n) then
+			player:kv():scoped(SpireRanks.KV):set(row.words, tonumber(n))
+		end
+		local counts = {}
+		for _, r in ipairs(SpireSpells.list) do
+			if r.ranks then
+				counts[r.words] = SpireRanks.casts(player, r)
+			end
+		end
+		local pay = SpireRanks.payload(player:getLevel(), player:getVocation():getBaseId(), counts)
+		player:addMana(player:getMaxMana())
+		logger.info("[LOADTEST] rv sprank {} casts={} rank={} listed={} nextlevel={} next={}", player:getName(), row and SpireRanks.casts(player, row) or -1,
+			row and SpireRanks.of(player, row) or 0, #pay.list, pay.nextLevel, (pay.nextName:gsub(" ", "_")))
 	elseif cmd == "spaim" then -- SP2: target the first rat only now, so the spell lands before the weapon's own hit
 		local c = Creature(((sp2[player:getId()] or {}).ids or {})[1] or 0)
 		if c then

@@ -97,7 +97,7 @@ def spell_rows():
         lv = re.search(r"\blevel = (\d+|\{[^}]*\})", line).group(1)
         r["levels"] = {VOC[k]: int(n) for k, n in re.findall(r"\[([AMRV])\] = (\d+)", lv)} if lv.startswith("{") else {v: int(lv) for v in r["voc"]}
         r["retired"] = field(full, "retired")          # SP2: folded into another spell; keeps its place (ids)
-        r["gains"] = [(int(l), n, t) for l, n, t in re.findall(r'\{ level = (\d+), name = "([^"]*)", text = "([^"]*)"', full)]
+        r["gains"] = [(int(l), n, t) for l, n, t in re.findall(r'\{ level = (\d+), name = "([^"]*)",(?: big = true,)? text = "([^"]*)"', full)]
         u = re.search(r'untilLevel = (\d+), becomes = "([^"]*)"', full)
         r["until"] = (int(u.group(1)), u.group(2)) if u else None
         rows.append(r)
@@ -204,8 +204,149 @@ def build():
     if old in m:
         m = m.replace(old, "table.find(info.vocations, serverVocation(localPlayer:getVocation()))")
         m = m.replace("function updateSpelllist()", SERVER_VOCATION + "\nfunction updateSpelllist()", 1)
+    m = sp2_spelllist(m)
     return {OUT / "gamelib" / "spells.lua": s, OUT / "game_spelllist" / "spelllist.otui": o,
             OUT / "game_spelllist" / "spelllist.lua": m}
+
+
+# SP2 (2026-12-21, docs/superpowers/specs/2026-12-21-spell-progression-design.md 5.3 and 5.4): the spell list opens on
+# the spells you have, shows the one next unlock locked (name, level, greyed icon, nothing else), and shows the count
+# of a spell that grows by being cast. The server sends both (lib/spirebound/spell_ranks.lua SpireRanks.payload).
+SP2_MARK = "-- Spirebound (SP2): the list opens on your own spells"
+SP2_UPDATE = """-- Spirebound (SP2): what the server last said about ranked spells and the next unlock
+-- (lib/spirebound/spell_ranks.lua SpireRanks.payload)
+spellRanks = { byName = {}, nextName = '', nextLevel = 0 }
+
+function onSpellRanks(data)
+    local byName = {}
+    for _, e in ipairs(type(data.list) == 'table' and data.list or {}) do
+        if type(e) == 'table' and e.name then
+            byName[e.name] = e
+        end
+    end
+    spellRanks = { byName = byName, nextName = data.nextName or '', nextLevel = tonumber(data.nextLevel) or 0 }
+    if spellList then
+        updateSpelllist()
+        local focused = spellList:getFocusedChild()
+        if focused then
+            updateSpellInformation(focused)
+        end
+    end
+end
+
+-- The one next unlock of the player's own class: the server's word, else the lowest level above the player's
+local function nextLocked(localPlayer)
+    local profile = SpellInfo[SpelllistProfile]
+    if spellRanks.nextName ~= '' and profile[spellRanks.nextName] and profile[spellRanks.nextName].level > localPlayer:getLevel() then
+        return spellRanks.nextName
+    end
+    local myVocation = serverVocation(localPlayer:getVocation())
+    local best = nil
+    for spellName, info in pairs(profile) do
+        if info.level > localPlayer:getLevel() and table.find(info.vocations, myVocation) then
+            if not best or info.level < profile[best].level or (info.level == profile[best].level and spellName < best) then
+                best = spellName
+            end
+        end
+    end
+    return best
+end
+
+local function setLocked(label, spellName, info, locked)
+    if label.locked == locked then
+        return
+    end
+    label.locked = locked
+    if locked then
+        label:setText(spellName .. '\\nLevel ' .. info.level)
+        label:setOpacity(0.45)
+    else
+        label:setText(spellName .. '\\n\\'' .. info.words .. '\\'')
+        label:setOpacity(1)
+    end
+end
+
+function updateSpelllist()
+    local localPlayer = g_game.getLocalPlayer()
+    if not localPlayer then
+        return
+    end
+    local lockedName = filters.level and nextLocked(localPlayer) or nil
+    for spellName, info in pairs(SpellInfo[SpelllistProfile]) do
+        local tmpLabel = spellList:getChildById(spellName)
+        local locked = spellName == lockedName
+        if (not (filters.level) or info.level <= localPlayer:getLevel() or locked) and
+            (not (filters.vocation) or table.find(info.vocations, serverVocation(localPlayer:getVocation()))) and
+            (filters.vocationId == FILTER_VOCATION_ANY or vocationMatches(info.vocations, filters.vocationId)) and
+            (filters.groupId == FILTER_GROUP_ANY or info.group[filters.groupId]) and
+            (filters.premium == FILTER_PREMIUM_ANY or (info.premium and filters.premium == FILTER_PREMIUM_YES) or
+                (not (info.premium) and filters.premium == FILTER_PREMIUM_NO)) then
+            tmpLabel:setVisible(true)
+        else
+            tmpLabel:setVisible(false)
+        end
+        setLocked(tmpLabel, spellName, info, locked)
+    end
+end
+
+"""
+SP2_SWAPS = [
+    ("""local filters = {
+    level = false,
+""", SP2_MARK + """ up to your level, with the one next unlock shown locked
+local filters = {
+    level = true,
+"""),
+    ("""    -- Resetting filters
+    filters.level = false
+""", """    -- Resetting filters
+    filters.level = true
+    spellRanks = { byName = {}, nextName = '', nextLevel = 0 }
+"""),
+    ("""        premium = (info.premium and 'yes' or 'no')
+        description = info.description or '-'
+    end
+""", """        premium = (info.premium and 'yes' or 'no')
+        description = info.description or '-'
+        -- Spirebound (SP2): a spell that grows by being cast shows its count; the locked next spell shows its
+        -- name and level, nothing else
+        local ranked = spellRanks.byName[spell]
+        if ranked and ranked.line then
+            description = description .. '\\n' .. ranked.line
+        end
+        if widget.locked then
+            formula, group, type, cooldown, mana, premium = '-', '-', '-', '-', '-', '-'
+            description = 'Unlocks at level ' .. info.level .. '.'
+        end
+    end
+"""),
+    ("""        spelllistButton:setOn(true)
+        selectDefaultVocation()
+""", """        spelllistButton:setOn(true)
+        selectDefaultVocation()
+        -- Spirebound (SP2): ask the server for the ranks and the next unlock
+        spelllistWindow:getChildById('buttonFilterLevel'):setOn(filters.level)
+        local protocol = g_game.getProtocolGame()
+        if protocol and protocol.sendExtendedJSONOpcode then
+            protocol:sendExtendedJSONOpcode(210, { t = 'spellranks' })
+        end
+        updateSpelllist()
+"""),
+]
+
+
+def sp2_spelllist(m):
+    """Apply the SP2 changes to the spell list's code, once (an installed client already has them)."""
+    if SP2_MARK in m:
+        return m
+    m = m.replace("\r\n", "\n")
+    a, b = m.index("function updateSpelllist()"), m.index("function updateSpellInformation(widget)")
+    m = m[:a] + SP2_UPDATE + m[b:]
+    for old, new in SP2_SWAPS:
+        if m.count(old) != 1:
+            raise SystemExit("gen_spellbook: the spell list's code has changed, SP2 cannot be applied at: " + old.strip().splitlines()[0])
+        m = m.replace(old, new)
+    return m
 
 
 # the client's class number -> the server's (Spirebound: Vanguard = Knight, Ranger = Paladin, Arcanist = Sorcerer,

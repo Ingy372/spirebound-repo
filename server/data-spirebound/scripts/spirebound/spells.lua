@@ -23,7 +23,17 @@ local function stat(row, player)
 end
 
 local function formula(row, player)
-	return SpireSpells.range(row, player:getLevel(), stat(row, player))
+	local mn, mx = SpireSpells.range(row, player:getLevel(), stat(row, player))
+	if row.ranks == true then -- SP2: a signature spell is 5% and 10% stronger at rank 2 and 3
+		local k = SpireRanks.strength(row, SpireRanks.casts(player, row))
+		mn, mx = math.floor(mn * k + 0.5), math.floor(mx * k + 0.5)
+	end
+	return mn, mx
+end
+
+-- The look of a spell for this caster: by rank for a signature spell, by level for the rest
+local function looks(row, player)
+	return SpireSpells.visuals(row, player:getLevel(), row.ranks == true and SpireRanks.of(player, row) or 1)
 end
 
 local function fx(pos, effect)
@@ -954,7 +964,7 @@ local function castArea(player, row, combat, var)
 	elseif DIRECTIONAL[row.area] then
 		dir = player:getDirection()
 	end
-	local vis = SpireSpells.visuals(row, player:getLevel())
+	local vis = looks(row, player)
 	local stages, step = SpireSpells.stages(row, dir, math.random)
 	local delay = row.delay or 0
 	if row.skyshot then -- the shot goes up and comes down later
@@ -1074,7 +1084,7 @@ local function castTarget(player, row, combat, var)
 	if not target then
 		return false
 	end
-	local vis = SpireSpells.visuals(row, player:getLevel())
+	local vis = looks(row, player)
 	if row.dashTo then
 		dashNextTo(player, target, row.range or 4)
 	end
@@ -1146,7 +1156,7 @@ end
 
 -- Zones: tiles that keep hurting (and/or slowing) for a few seconds. One tick a second, the first at once.
 local function runZone(player, row, combat, tiles)
-	local vis = SpireSpells.visuals(row, player:getLevel())
+	local vis = looks(row, player)
 	local pid = player:getId()
 	for tick = 0, row.duration - 1 do
 		later(tick * 1000, pid, function(caster)
@@ -1606,7 +1616,7 @@ for i, row0 in ipairs(SpireSpells.list) do
 			player:sendCancelMessage(row.name .. " is a style ability: it comes when " .. (row.style == 3 and "your final style's" or row.style == 2 and "your path's" or "your") .. " Mastery reaches 10. Say !style.")
 			return false
 		end
-		local vis = SpireSpells.visuals(row, player:getLevel())
+		local vis = looks(row, player)
 		if row.kind == "attack_area" then
 			fx(player:getPosition(), vis.cast)
 			return castArea(player, row, combat, var)
@@ -1847,11 +1857,31 @@ function SpireSpells.countCast(player, row, n)
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("%s has reached rank %d: %s.", row.name, rank, what))
 		fx(player:getPosition(), CONST_ME_OPENING_MAGIC_BOOK)
 		fx(player:getPosition(), row.effect)
+		SpireRanks.send(player)
 	end
 	return rank
 end
 
 SpireSpells.wardWarned = {} -- playerId -> time of the shield's last warning
+
+-- SP2, the unlock moment: the spell's own effect plays on the character; a big moment gets one more beat (its
+-- grandest look, and the effect on the squares around). The client puts the spell on the action bar.
+function SpireSpells.unlockMoment(player, row, big)
+	local pos = player:getPosition()
+	local vis = SpireSpells.visuals(row, player:getLevel(), big and 3 or 1)
+	fx(pos, vis.cast)
+	fx(pos, vis.effect)
+	if big then
+		fx(pos, vis.impact2)
+		for dx = -1, 1 do
+			for dy = -1, 1 do
+				if dx ~= 0 or dy ~= 0 then
+					fx(Position(pos.x + dx, pos.y + dy, pos.z), vis.effect)
+				end
+			end
+		end
+	end
+end
 
 -- "You learned" message on level up; buff event on login
 local advance = CreatureEvent("SpireSpellUnlock")
@@ -1864,15 +1894,20 @@ function advance.onAdvance(player, skill, oldLevel, newLevel)
 	for level = oldLevel + 1, newLevel do
 		for _, row in ipairs(SpireSpells.unlockedAt(level, base)) do
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("New spell: %s. Say \"%s\" to cast it.", row.name, row.words))
+			SpireSpells.unlockMoment(player, row, row.big)
+			SpireClient.send(player, { t = "newspell", name = row.name, words = row.words })
 			learned = true
 		end
 		for _, g in ipairs(SpireSpells.gainsAt(level, base)) do -- SP2: a spell you have learns something
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("%s has learned %s: %s.", g.row.name, g.gain.name, g.gain.text))
+			local after = SpireSpells.effective(g.row, level)
+			SpireSpells.unlockMoment(player, after.finale and { effect = after.finale.effect or after.effect, cast = after.cast } or after, g.gain.big)
 			learned = true
 		end
 		for _, row in ipairs(SpireSpells.list) do
 			if row.untilLevel == level and row.becomes and SpireSpells.allowed(row, base) then
 				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("%s has become %s.", row.name, row.becomes))
+				SpireClient.send(player, { t = "newspell", name = row.becomes, words = row.becomes:lower(), replaces = row.words })
 			end
 		end
 	end
@@ -1883,13 +1918,25 @@ function advance.onAdvance(player, skill, oldLevel, newLevel)
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Next spell at level %d: %s.", nextLevel, table.concat(names, ", ")))
 		end
 	end
+	SpireRanks.send(player) -- the spell list's locked "next" entry moves on
 	return true
 end
 advance:register()
 
+-- The client's spell list asks for the ranks and the next unlock when it opens
+local ranksOpcode = CreatureEvent("SpireSpellRanksOpcode")
+function ranksOpcode.onExtendedOpcode(player, op, buffer)
+	if op == SpireClient.OPCODE and buffer:find('"t"%s*:%s*"spellranks"') then
+		SpireRanks.send(player)
+	end
+	return true
+end
+ranksOpcode:register()
+
 local login = CreatureEvent("SpireSpellLogin")
 function login.onLogin(player)
 	player:registerEvent("SpireSpellUnlock")
+	player:registerEvent("SpireSpellRanksOpcode")
 	player:registerEvent("SpireBuffDamage")
 	return true
 end
