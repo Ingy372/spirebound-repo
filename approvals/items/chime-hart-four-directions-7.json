@@ -1,0 +1,14 @@
+{
+  "id": "chime-hart-four-directions-7",
+  "title": "Chime Hart: west is the approved east frame itself, mirrored; north is that turned",
+  "kind": "art",
+  "date": "2026-12-22",
+  "status": "open",
+  "ask": "West is now the approved east deer mirrored, pixel for pixel, so neck, chest, bib and collar measure the same. North is that frame turned, as south is east turned. Good?",
+  "recommend": "Yes.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/rebase/hart_dirs_v15_four.png"
+  ]
+}
