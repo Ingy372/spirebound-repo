@@ -15,6 +15,10 @@ a real player, so real groups stay better, and never counted for first kills.
   Each wears a plain look of its kind, made by the art pipeline and shown to Jay first.
 - **For how long:** one hour of play (time logged out does not count). It follows its hirer, fights what its hirer
   fights, and leaves when the hour ends, when its hirer dies, logs out or goes into town, or on `!dismiss`.
+- **When it falls** (the lead's call, 2026-12-22, Jay can veto): a companion killed in a fight comes back beside its
+  hirer after two minutes with the rest of its hour (its time does not run while it is away); one that falls three
+  times in ten minutes waits five minutes instead (`SC.FALL_WAIT`, `FALL_LIMIT`, `FALL_WINDOW`, `FALL_LONG` in
+  `scripts/spirebound/companions.lua`).
 - **How many:** up to two at once, only for a climber whose party has at most two real players. A party of three or
   more real players cannot hire: the companion is for the one or two who would otherwise be stuck.
 

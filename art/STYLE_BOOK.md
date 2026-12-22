@@ -347,8 +347,10 @@ What Jay approved:
   brow ridge each side, raised crest feathers on the hood and a collar of brown feathers with pale tips. Drawn by hand
   (`art/addons/ranger_hawk/`); nothing stands above the hood (rule A14). It took the Huntsman's Horn's place in the
   game the same day, walking and riding, both looks.
-- B6. **Still open:** addon 2 for the Arcanist (the Magister's Sash is being drawn). Until Jay approves it the
-  Floating Grimoire stays in the game.
+- B6. **Addon 2 for the Arcanist: sketch A, the Ember Gauntlets** (Jay, 2026-12-22: "A for the arcanist.", on the
+  approvals page's second round of three sketches worn off the head). The Magister's Sash was sent back ("needs more
+  detail") and its drawings are set aside. The gauntlets are being finished (`art/addons/arcanist_gauntlets/`); until
+  Jay approves the finished piece, the Floating Grimoire stays in the game.
 
 ## chime_hart_east (2026-12-20, the Chime Hart, a mount built on a Tibia base)
 
