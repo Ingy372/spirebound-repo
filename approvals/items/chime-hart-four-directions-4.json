@@ -3,7 +3,7 @@
   "title": "Chime Hart: four directions the way Tibia builds them",
   "kind": "art",
   "date": "2026-12-21",
-  "status": "open",
+  "status": "answered",
   "ask": "South and north are now our approved east and west frames turned, exactly as Tibia makes its own south and north for this mount: one eye, antlers pointing the way it goes. Do the four directions work?",
   "recommend": "Yes",
   "old": [],
@@ -11,5 +11,9 @@
   "pictures": [
     ".local/review/rebase/hart_dirs_v11_rider.png",
     ".local/review/rebase/hart_dirs_v11.png"
-  ]
+  ],
+  "answer": {
+    "words": "for the stag we are 95% there. the chest on north and west are still off as well as the blue collar. south is good and east is good.",
+    "date": "2026-12-21"
+  }
 }
