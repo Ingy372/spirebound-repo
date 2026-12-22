@@ -55,11 +55,12 @@ All of Floor 1 now speaks Portuguese and Spanish: every person, every quest, the
 
 ---
 
-### Q166 Spell progression now that sword skills are shelved (2026-12-21)
-Jay: "we also need to look at spell progression since we have removed the sword skill system". Today every class has one attack spell until level 11 or 12, the casters got nothing in place of sword skills, the Vanguard has no area attack until 33, the Mystic lost its party heal and levels 45 to 60 are thin.
-**Recommendation (assumed, SP2):** a second attack by level 8 for every class; something new about every five levels up to 60; casters get a damage step to match what the fold gave fighters; a Vanguard area attack near level 20; the Mystic's party heal back near level 20; no change to how fast anyone levels (the per-floor targets in `tools/balance.py` stay).
-
 ## Answered
+
+### Q166. Spell progression now that sword skills are shelved (2026-12-21)
+Jay: "we also need to look at spell progression since we have removed the sword skill system". Every class had one attack spell until level 11 or 12, the casters got nothing in place of sword skills, the Vanguard had no area attack until 33, the Mystic lost its party heal and levels 45 to 60 were thin.
+- **My recommendation:** a second attack by level 8 for every class; something new about every five levels up to 60; casters get a damage step to match what the fold gave fighters; a Vanguard area attack near level 20; the Mystic's party heal back near level 20; no change to how fast anyone levels.
+- **Jay's answer (2026-12-21):** "for the spell system, work your magic. here are my stipulations. i want each class to receive spells at a different time, preferably that made sense. for example, mages reach tend to move to this training area at this time and this spell will suit it, where as rangers move to this area at this level, and this spell will be effective there. next i would like it where a player can unlock a spell and make a previous area more viable then the "new area" they just unlocked. not all the time, and the player will have to be sharp and notice it. the game shouldnt point it out. last, the spell system has to create a rush of dopeamine. the game should feel addictive and like they dont want to put it down because they want to see what the next weapon, the next spell effect, the next cool visual unlock, etc. do a little research into tibia ot spell systems and find out whats been successful and utter failures we know to avoid. i trust you with the rest." So: each class on its own clock set by where it hunts, a few unlocks that quietly make an older ground the better hunt, and an unlock worth looking forward to every few levels. The design is version 2 of `docs/superpowers/specs/2026-12-21-spell-progression-design.md` (SP2); nothing is built until Jay has seen it.
 
 ### Q165. Mounts built on Tibia's frames: may they go into the game? (2026-12-21, mounts built on a base)
 The Chime Hart, the Hornwater Steer and the Horned Grazer are drawn on top of Tibia mounts' own frames (Jay's method of 2026-12-20), so their pose, legs and outline still follow Tibia's art. The older rule is that nothing of Tibia's art goes into ours and no Tibia sprite goes into the repository.
