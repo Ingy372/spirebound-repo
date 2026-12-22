@@ -244,6 +244,17 @@ Each class's own spells, levels 1 to 60, each with why it arrives then. "Today" 
 
 ## 4. Sleepers (NOT FOR PLAYERS: never copy this table into the wiki, the website, NPC talk, the Journal, the Arbiter's or Vesper's notes, or the testers)
 
+**Status, 2026-12-22: UNPROVEN. The table below is a guess that the first measurements did not bear out; nothing a player reads mentions it, and no sleeper counts as real until it is measured.** Four pairs were measured twice (`docs/playtests/measure/sp2_sleepers_a.md` and `_b.md`; equipped real-player copies, 15 minutes a cell, each ground hunted from its gate, experience an hour, older ground against newer):
+
+| Sleeper | Older ground | Newer ground | Older against newer | Verdict |
+|---|---|---|---|---|
+| Ranger 25, Ricochet | Wolf Copse 127,740 and 137,669 | The Old Quarry 115,184 and 118,015 | +11% and +17% | roughly works (aim +15 to +30%) |
+| Vanguard 19, Whirlwind | Waspgrass Fields 75,046 and 84,417 | The Bandit Road 98,994 and 104,243 | -24% and -19% | not judged: the tester cast Whirlwind 2 or 3 times a cell (short of mana) |
+| Mystic 22, Frost Wave | Wolf Copse 92,491 (the 50,681 run is spoiled: the tester stopped drinking its potions) | Smugglers' Ridge 120,826 and 117,888 | -22% | fails |
+| Arcanist 7, Cinder Burst | The Ratwarren 31,688 and 29,499 | Sproutling Glade 64,583 and 65,978 | -51% and -55% | fails |
+
+The lead's rule from here (2026-12-22): measure first, then place. A sleeper goes only on a pair that a measured grid (every class on every ground at each unlock level) shows is already within about 10%, so one spell can tip it; where no such pair exists the sleeper moves to the nearest unlock that has one, or its edge becomes something other than experience an hour (proposed, not built). Twelve is the aim, not a quota. The eight sleepers not in the table above (levels 21 to 54) are unmeasured.
+
 Twelve of the ninety unlocks, three per class, quietly make an older ground the better hunt for a few levels. The direction Jay agreed to said about one in three or four; this draft stops at about one in seven, because a pattern that regular stops being a secret. That is a departure from what he heard and is his or the lead's to overrule (judgement call 3).
 
 | Class | Unlock | The new ground at that level | The older ground it wakes | Why | Window |

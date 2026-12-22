@@ -1,0 +1,493 @@
+{
+ "label": "sp2_sleepers_b",
+ "commit": "bc6bd7e2",
+ "at": "2026-12-22 12:06",
+ "minutes": 15.0,
+ "cells": [
+  {
+   "cls": "Ranger",
+   "ground": "old_quarry",
+   "title": "The Old Quarry",
+   "level": 25,
+   "error": null,
+   "town_reason": "carrying too much",
+   "seconds": 927,
+   "experience": 30382,
+   "end_level": 26,
+   "kit": "attack [Piercing Shot, Double Nock, Scatter Shot, Recoil Shot, Snare, Farshot, Last Light, Ricochet] heal [Field Dressing] ally [Field Dressing] buff [] food [Hearth Ration]",
+   "died": 1,
+   "kills": 79,
+   "potions": 14,
+   "manaPots": 40,
+   "died_h": 3.9,
+   "kills_h": 306.9,
+   "potions_h": 54.4,
+   "manaPots_h": 155.4,
+   "xp_h": 118015,
+   "mana_left": 0,
+   "spells": {
+    "farshot": [
+     "attack_target",
+     5
+    ],
+    "piercing shot": [
+     "attack_target",
+     3
+    ],
+    "field dressing": [
+     "heal_target",
+     56
+    ],
+    "double nock": [
+     "attack_target",
+     11
+    ],
+    "scatter shot": [
+     "attack_area",
+     8
+    ],
+    "truesight arrow": [
+     "attack_target",
+     3
+    ],
+    "recoil shot": [
+     "attack_target",
+     13
+    ],
+    "ricochet": [
+     "attack_target",
+     21
+    ],
+    "snare": [
+     "attack_target",
+     20
+    ],
+    "last light": [
+     "attack_target",
+     2
+    ]
+   },
+   "damage_h": {
+    "weapon": 37908,
+    "spell": 38740,
+    "skill": 0,
+    "all": 76648
+   }
+  },
+  {
+   "cls": "Vanguard",
+   "ground": "wasp_fields",
+   "title": "Waspgrass Fields",
+   "level": 19,
+   "error": null,
+   "town_reason": null,
+   "seconds": 937,
+   "experience": 21982,
+   "end_level": 20,
+   "kit": "attack [Shield Bash, Rending Blow, Hearthbreaker, Whirlwind, Crescent Cut, Heavy Strike] heal [Second Wind] ally [] buff [Rally Cry] food [Hearth Ration]",
+   "died": 0,
+   "kills": 281,
+   "potions": 0,
+   "manaPots": 0,
+   "died_h": 0.0,
+   "kills_h": 1079.1,
+   "potions_h": 0.0,
+   "manaPots_h": 0.0,
+   "xp_h": 84417,
+   "mana_left": 20,
+   "spells": {
+    "heavy strike": [
+     "attack_target",
+     15
+    ],
+    "whirlwind": [
+     "attack_area",
+     2
+    ],
+    "rally cry": [
+     "taunt",
+     4
+    ],
+    "rending blow": [
+     "attack_target",
+     1
+    ],
+    "hearthbreaker": [
+     "attack_target",
+     1
+    ],
+    "crescent cut": [
+     "attack_area",
+     1
+    ]
+   },
+   "damage_h": {
+    "weapon": 45389,
+    "spell": 3248,
+    "skill": 0,
+    "all": 48637
+   }
+  },
+  {
+   "cls": "Mystic",
+   "ground": "wolf_copse",
+   "title": "Wolf Copse",
+   "level": 22,
+   "error": null,
+   "town_reason": "carrying too much",
+   "seconds": 906,
+   "experience": 23274,
+   "end_level": 23,
+   "kit": "attack [Sapdrain, Thorn Strike, Hailshards, Frost Wave, Rimebind, Bramble Maw, Verdant Lash, Worldvine Grasp, Hoarfrost Prison, Frost Strike] heal [Dewfall, Mend Other, Springtide, Verdant Surge] ally [Mend Other, Sanctuary Bloom, Springtide, Verdant Surge] buff [] food [Hearth Ration]",
+   "died": 0,
+   "kills": 132,
+   "potions": 0,
+   "manaPots": 92,
+   "died_h": 0.0,
+   "kills_h": 524.6,
+   "potions_h": 0.0,
+   "manaPots_h": 365.6,
+   "xp_h": 92491,
+   "mana_left": 28,
+   "spells": {
+    "sapdrain": [
+     "attack_target",
+     39
+    ],
+    "rimebind": [
+     "attack_target",
+     4
+    ],
+    "thorn strike": [
+     "attack_target",
+     9
+    ],
+    "hailshards": [
+     "attack_target",
+     63
+    ],
+    "bramble maw": [
+     "attack_area",
+     25
+    ],
+    "verdant lash": [
+     "attack_target",
+     3
+    ],
+    "frost wave": [
+     "attack_area",
+     56
+    ],
+    "hoarfrost prison": [
+     "attack_area",
+     1
+    ],
+    "worldvine grasp": [
+     "attack_area",
+     1
+    ],
+    "mist veil": [
+     "manashield",
+     5
+    ]
+   },
+   "damage_h": {
+    "weapon": 14706,
+    "spell": 37870,
+    "skill": 0,
+    "all": 52576
+   }
+  },
+  {
+   "cls": "Arcanist",
+   "ground": "starter_west",
+   "title": "The Ratwarren",
+   "level": 7,
+   "error": null,
+   "town_reason": "carrying too much",
+   "seconds": 995,
+   "experience": 8154,
+   "end_level": 10,
+   "kit": "attack [Cinder Burst, Volt Strike, Ember Strike] heal [Mending Spark] ally [] buff [] food []",
+   "died": 0,
+   "kills": 162,
+   "potions": 0,
+   "manaPots": 34,
+   "died_h": 0.0,
+   "kills_h": 586.1,
+   "potions_h": 0.0,
+   "manaPots_h": 123.0,
+   "xp_h": 29499,
+   "mana_left": 86,
+   "spells": {
+    "ember strike": [
+     "attack_target",
+     35
+    ],
+    "mana ward": [
+     "manashield",
+     6
+    ],
+    "volt strike": [
+     "attack_target",
+     89
+    ],
+    "cinder burst": [
+     "attack_area",
+     15
+    ],
+    "ember crown": [
+     "attack_area",
+     1
+    ]
+   },
+   "damage_h": {
+    "weapon": 5482,
+    "spell": 6566,
+    "skill": 0,
+    "all": 12048
+   }
+  },
+  {
+   "cls": "Arcanist",
+   "ground": "starter_south",
+   "title": "Sproutling Glade",
+   "level": 7,
+   "error": null,
+   "town_reason": "carrying too much",
+   "seconds": 988,
+   "experience": 18100,
+   "end_level": 12,
+   "kit": "attack [Cinder Burst, Ember Strike, Volt Strike, Forked Arc] heal [Mending Spark] ally [] buff [] food []",
+   "died": 0,
+   "kills": 189,
+   "potions": 0,
+   "manaPots": 44,
+   "died_h": 0.0,
+   "kills_h": 688.9,
+   "potions_h": 0.0,
+   "manaPots_h": 160.4,
+   "xp_h": 65978,
+   "mana_left": 76,
+   "spells": {
+    "ember crown": [
+     "attack_area",
+     3
+    ],
+    "ember strike": [
+     "attack_target",
+     104
+    ],
+    "cinder burst": [
+     "attack_area",
+     30
+    ],
+    "mana ward": [
+     "manashield",
+     6
+    ],
+    "forked arc": [
+     "attack_target",
+     10
+    ]
+   },
+   "damage_h": {
+    "weapon": 6778,
+    "spell": 20566,
+    "skill": 0,
+    "all": 27344
+   }
+  },
+  {
+   "cls": "Vanguard",
+   "ground": "bandit_road",
+   "title": "The Bandit Road",
+   "level": 19,
+   "error": null,
+   "town_reason": null,
+   "seconds": 975,
+   "experience": 28238,
+   "end_level": 20,
+   "kit": "attack [Heavy Strike, Shield Bash, Rending Blow, Crescent Cut, Whirlwind, Hearthbreaker] heal [Second Wind] ally [] buff [Rally Cry] food [Hearth Ration]",
+   "died": 0,
+   "kills": 82,
+   "potions": 7,
+   "manaPots": 20,
+   "died_h": 0.0,
+   "kills_h": 302.7,
+   "potions_h": 25.8,
+   "manaPots_h": 73.8,
+   "xp_h": 104243,
+   "mana_left": 0,
+   "spells": {
+    "whirlwind": [
+     "attack_area",
+     2
+    ],
+    "rally cry": [
+     "taunt",
+     19
+    ],
+    "heavy strike": [
+     "attack_target",
+     15
+    ],
+    "second wind": [
+     "heal",
+     46
+    ],
+    "shield bash": [
+     "attack_target",
+     3
+    ],
+    "crescent cut": [
+     "attack_area",
+     3
+    ],
+    "rending blow": [
+     "attack_target",
+     3
+    ]
+   },
+   "damage_h": {
+    "weapon": 48275,
+    "spell": 7750,
+    "skill": 0,
+    "all": 56025
+   }
+  },
+  {
+   "cls": "Mystic",
+   "ground": "smugglers_ridge",
+   "title": "Smugglers' Ridge",
+   "level": 22,
+   "error": null,
+   "town_reason": "carrying too much",
+   "seconds": 902,
+   "experience": 29545,
+   "end_level": 23,
+   "kit": "attack [Frost Strike, Sapdrain, Thorn Strike, Hailshards, Frost Wave, Rimebind, Worldvine Grasp, Verdant Lash, Bramble Maw, Hoarfrost Prison] heal [Dewfall, Mend Other, Springtide, Verdant Surge] ally [Springtide, Mend Other, Verdant Surge, Sanctuary Bloom] buff [] food [Hearth Ration]",
+   "died": 0,
+   "kills": 89,
+   "potions": 0,
+   "manaPots": 104,
+   "died_h": 0.0,
+   "kills_h": 355.1,
+   "potions_h": 0.0,
+   "manaPots_h": 415.0,
+   "xp_h": 117888,
+   "mana_left": 16,
+   "spells": {
+    "frost strike": [
+     "attack_target",
+     30
+    ],
+    "mist veil": [
+     "manashield",
+     6
+    ],
+    "sapdrain": [
+     "attack_target",
+     45
+    ],
+    "bramble maw": [
+     "attack_area",
+     9
+    ],
+    "hailshards": [
+     "attack_target",
+     72
+    ],
+    "frost wave": [
+     "attack_area",
+     27
+    ],
+    "verdant lash": [
+     "attack_target",
+     3
+    ],
+    "worldvine grasp": [
+     "attack_area",
+     1
+    ],
+    "rimebind": [
+     "attack_target",
+     12
+    ]
+   },
+   "damage_h": {
+    "weapon": 11255,
+    "spell": 55862,
+    "skill": 0,
+    "all": 67117
+   }
+  },
+  {
+   "cls": "Ranger",
+   "ground": "wolf_copse",
+   "title": "Wolf Copse",
+   "level": 25,
+   "error": null,
+   "town_reason": "carrying too much",
+   "seconds": 962,
+   "experience": 36774,
+   "end_level": 26,
+   "kit": "attack [Farshot, Recoil Shot, Snare, Last Light, Ricochet, Double Nock, Piercing Shot, Scatter Shot] heal [Field Dressing] ally [Field Dressing] buff [] food [Hearth Ration]",
+   "died": 0,
+   "kills": 197,
+   "potions": 0,
+   "manaPots": 37,
+   "died_h": 0.0,
+   "kills_h": 737.5,
+   "potions_h": 0.0,
+   "manaPots_h": 138.5,
+   "xp_h": 137669,
+   "mana_left": 3,
+   "spells": {
+    "truesight arrow": [
+     "attack_target",
+     3
+    ],
+    "scatter shot": [
+     "attack_area",
+     16
+    ],
+    "farshot": [
+     "attack_target",
+     13
+    ],
+    "recoil shot": [
+     "attack_target",
+     7
+    ],
+    "snare": [
+     "attack_target",
+     26
+    ],
+    "last light": [
+     "attack_target",
+     3
+    ],
+    "ricochet": [
+     "attack_target",
+     24
+    ],
+    "double nock": [
+     "attack_target",
+     4
+    ],
+    "field dressing": [
+     "heal_target",
+     23
+    ]
+   },
+   "damage_h": {
+    "weapon": 36100,
+    "spell": 40924,
+    "skill": 0,
+    "all": 77024
+   }
+  }
+ ],
+ "custom": true
+}
