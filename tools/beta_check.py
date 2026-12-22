@@ -1,0 +1,473 @@
+#!/usr/bin/env python3
+"""The beta build check (roadmap BT1): is one commit safe to put in front of friends for a weekend?
+
+    python tools/beta_check.py [--commit REF] [--no-copy] [--write]
+
+Run on Jay's PC (Windows). It edits nothing in the game. In order:
+
+  1. Reads the chosen commit's own files (git show) for the switches a friend must never meet: the Spire Shop, its test
+     coins, the test commands (SPIRE_DEV, SPIRE_TESTS, SPIRE_LOADTEST), what the sign-up page accepts, the settings
+     the beta section of ROADMAP.md names (the Stair Camp bar at 1,200, Q141), and Canary's own player commands.
+  2. Reads the LIVE database, read only: who has gamemaster rights, whether a gamemaster or test account still has a
+     password anyone could know (compared as hashes; no password is printed and nothing logs in), store coins.
+  3. Makes a test copy of exactly that commit in WSL (/root/sbbeta, `git archive`, its own ports 7871/7872 and database
+     spirebound_beta; never the live server /root/sb or the night server), and there:
+       - the boot test with the in-game tests (SPIRE_TESTS=1), check_names.py and check_records.py;
+       - a start the way the beta should start (no SPIRE_DEV, no test switches): every test-only script must say it
+         did not load;
+       - real characters trying what a weekend of friends could try (tools/loadtest.py's runner, SPIRE_LOADTEST=1 on
+         the copy only): a house guest taking the owner's things, bank commands with odd amounts and far from a banker,
+         two characters of one account at once; and the sign-up rules against the copy's database.
+
+Each line is PASS (safe), FAIL (must change before friends log in), DECIDE (works as built, but the lead or Jay should
+choose), WAIT (another task has not landed yet) or INFO. --write puts the report in docs/playtests/beta/beta-check.md.
+Inside WSL the copy runs this file itself as `python3 tools/beta_check.py --inside probes|signup`.
+"""
+import argparse
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+COPY = "/root/sbbeta"
+DB = "spirebound_beta"
+PORTS = (7871, 7872)   # login/status, game (live 7171/7172, night 7571/7572, raid 7671/7672, CR7 7771/7772)
+REPORT = ROOT / "docs" / "playtests" / "beta" / "beta-check.md"
+LOCAL = ROOT / ".local" / "beta"
+
+results = []   # (status, title, detail)
+
+
+def note(status, title, detail=""):
+    results.append((status, title, detail))
+    print(f"{status:6} {title}" + (f": {detail}" if detail else ""), flush=True)
+
+
+def git(*args):
+    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, encoding="utf-8",
+                          errors="replace").stdout
+
+
+def show(sha, path):
+    return git("show", f"{sha}:{path}")
+
+
+def wsl(script_text, *args, timeout=3600):
+    """Run a bash script inside WSL as root (written with LF endings; never a command line with paths in it)."""
+    LOCAL.mkdir(parents=True, exist_ok=True)
+    f = LOCAL / "bt1_wsl.sh"
+    f.write_bytes(script_text.replace("\r\n", "\n").encode("utf-8"))
+    win = "/mnt/c/" + str(f.resolve()).replace("\\", "/")[3:]
+    r = subprocess.run(["wsl", "-u", "root", "--", "bash", "-c", f"tr -d '\\r' < '{win}' > /root/bt1_wsl.sh && bash /root/bt1_wsl.sh " + " ".join(args)],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
+    return r.returncode, r.stdout + r.stderr
+
+
+# ---------------------------------------------------------------- 1. the commit's own files
+
+def static_checks(sha):
+    shop = show(sha, "server/data-spirebound/lib/spirebound/shop.lua")
+    m = re.search(r"^\s*ENABLED\s*=\s*(\w+)", shop, re.M)
+    note("PASS" if m and m.group(1) == "false" else "FAIL", "The Spire Shop is off",
+         f"SpireShop.ENABLED = {m.group(1) if m else 'not found'}")
+
+    starts = {p: show(sha, p) for p in ("tools/run_server_wsl.sh", "windows/Start-Spirebound.ps1", "windows/Start-Spirebound.bat",
+                                        "windows/Restart-Server.ps1")}
+    bad = [p for p, t in starts.items() if re.search(r"SPIRE_(SHOP_TEST|LOADTEST|TESTS)\s*=", t)]
+    note("FAIL" if bad else "PASS", "The live start never sets the shop's test coins, the load-test bots or the in-game tests",
+         ("set in " + ", ".join(bad)) if bad else "SPIRE_SHOP_TEST, SPIRE_LOADTEST and SPIRE_TESTS appear in no live start script")
+
+    run = starts["tools/run_server_wsl.sh"]
+    dev = re.search(r'SPIRE_DEV="\$\{SPIRE_DEV:-(\d)\}"', run)
+    if dev and dev.group(1) == "1":
+        note("FAIL", "Test commands are off on the live server",
+             "tools/run_server_wsl.sh starts the live server with SPIRE_DEV=1 unless told otherwise, so the test-only "
+             "scripts load (/pilot, /adv, /depth, /story, /arb and dev_seed's gamemaster speed). They answer only the "
+             "autopilot@localhost accounts, which are on the live database with the test password from the repo (see "
+             "below). For the beta: start with SPIRE_DEV=0 (the lead's restart), or change the default to 0")
+    else:
+        note("PASS", "Test commands are off on the live server", "SPIRE_DEV is not switched on by the live start")
+
+    dev_files = [p for p in git("ls-tree", "-r", "--name-only", sha, "server/data-spirebound/scripts/spirebound/").split()
+                 if Path(p).name.startswith("dev_")]
+    ungated, keys = [], set()
+    for p in dev_files:
+        t = show(sha, p)
+        gate = re.search(r'if os\.getenv\("SPIRE_[A-Z_]+"\) ~= "1".*?\n\s*return\n', t, re.S)
+        first = re.search(r"(TalkAction|CreatureEvent|GlobalEvent|EventCallback|Action|MoveEvent)\(", t)
+        if not gate or (first and first.start() < gate.start()):
+            ungated.append(Path(p).name)
+        keys.update(re.findall(r'match\("\^(\w+)%d\*@localhost\$"\)', t))
+    note("FAIL" if ungated else "PASS", f"Every test-only script ({len(dev_files)}) stops at its top on a server without test switches",
+         ("not gated: " + ", ".join(ungated)) if ungated else "all gated")
+
+    login = show(sha, "tools/login_server.py")
+    rule = re.search(r'^EMAIL_RULE = re\.compile\(r"(.+)"\)', login, re.M)
+    if rule:
+        rx = re.compile(rule.group(1))
+        tries = [f"{k}{n}@localhost" for k in sorted(keys | {"autopilot", "loadbot"}) for n in ("", "7")]
+        let_in = [e for e in tries if rx.match(e)]
+        note("FAIL" if let_in else "PASS", "The sign-up page refuses the e-mail addresses the test commands answer to",
+             ("accepted: " + ", ".join(let_in)) if let_in else "refused: " + ", ".join(tries))
+    else:
+        note("FAIL", "The sign-up page refuses the e-mail addresses the test commands answer to", "EMAIL_RULE not found")
+    bind = re.search(r'^BIND = os\.environ\.get\("SPIRE_LOGIN_BIND", "([^"]+)"\)', login, re.M)
+    note("PASS" if bind and bind.group(1) == "127.0.0.1" else "FAIL", "The website and login service listen on this PC only",
+         "by default; friends reach it through Tailscale (windows\\Open-Friend-Access.bat)" if bind else "BIND not found")
+    tries_n = re.search(r"^SIGNUP_TRIES = (\d+)", login, re.M)
+    note("INFO", "Sign-up limits", f"{tries_n.group(1) if tries_n else '?'} sign-up tries and 3 new accounts an hour from one "
+         "address; nothing per day. Over Tailscale only invited machines can reach it (tried for real below)")
+
+    cfg = show(sha, "server/config-overrides.lua")
+    def val(k):
+        m = re.search(r"^\+?%s\s*=\s*(.+?)\s*(--.*)?$" % re.escape(k), cfg, re.M)
+        return m.group(1) if m else None
+    want = {"authType": '"session"', "maxPlayersOnlinePerAccount": "2", "worldType": '"pvp"', "rateLoot": "1",
+            "autoBank": "false", "toggleLearnSpells": "false", "houseRentPeriod": '"weekly"'}
+    off = {k: val(k) for k, v in want.items() if val(k) != v}
+    note("FAIL" if off else "PASS", "The settings DESIGN.md and Jay's answers fix",
+         ("different: " + ", ".join(f"{k} = {v}" for k, v in off.items())) if off else
+         "; ".join(f"{k} = {v}" for k, v in want.items()) + " (two characters of one account online at once is the design, DESIGN.md 12)")
+    note("INFO", "Two characters of one account", f"maxPlayersOnlinePerAccount = {val('maxPlayersOnlinePerAccount')}, "
+         f"maxPlayersOutsidePZPerAccount = {val('maxPlayersOutsidePZPerAccount')}: one friend may play two characters at "
+         "once (tried for real below); one PC can hold any number of accounts")
+
+    beta = show(sha, "server/data-spirebound/lib/spirebound/beta.lua")
+    camp = show(sha, "server/data-spirebound/lib/spirebound/stair_camp.lua")
+    def bval(k):
+        m = re.search(r"^SpireBeta\.%s\s*=\s*(\S+)" % k, beta, re.M)
+        return m.group(1) if m else None
+    if not beta:
+        note("WAIT", "The Stair Camp bar at 1,200 and the welcome line (BT3)", "lib/spirebound/beta.lua is not in this commit")
+    else:
+        uses = "SpireBeta.CAMP_TARGET" in camp
+        note("PASS" if bval("CAMP_TARGET") == "1200" and uses else "FAIL", "The Stair Camp bar at 1,200 while the beta is on (Q141)",
+             f"SpireBeta.CAMP_TARGET = {bval('CAMP_TARGET')}, " + ("read by stair_camp.lua" if uses else "NOT read by stair_camp.lua"))
+        start_on = any("SPIRE_BETA=1" in t or "SPIRE_BETA = 1" in t for t in starts.values())
+        on = bval("ON") == "true" or start_on
+        note("PASS" if on else "WAIT", "The beta switch is on (welcome line, 1,200 bar)",
+             "on" if on else "SpireBeta.ON = false and no live start sets SPIRE_BETA=1: switch it on for the beta restart "
+             "(SPIRE_BETA=1 in the start, or ON = true in the beta commit), off again at public launch")
+        for k, what in (("WIPE_DATE", "the wipe date friends read at login"), ("PLAY_HOURS", "the play hours on the website and download page")):
+            v = bval(k)
+            fallback = "'when the beta ends'" if k == "WIPE_DATE" else "'whenever Jay's PC is on'"
+            note("PASS" if v and v != "nil" else "DECIDE", what[0].upper() + what[1:], f"SpireBeta.{k} = {v}" + (
+                "" if v and v != "nil" else f": Jay's to give; until then friends read {fallback}"))
+
+    canary = ("!balance", "!deposit", "!withdraw", "!transfer")
+    note("DECIDE", "Canary's own bank commands work anywhere",
+         ", ".join(canary) + " come with Canary (data/scripts/talkactions/player/bank.lua, kept by the build). Jay's Q76 says "
+         "looted coins stay in the bag until the player deposits them in the bank; with !deposit anywhere a player "
+         "banks the bag in the middle of a fight. Recommended: the build drops bank.lua (bankers only), keep !balance")
+    note("DECIDE", "Canary's other player commands",
+         "!refill (silver tokens for Tibia rings), !reward (an exercise weapon, needs a Tibia town), !flask, !hiddenshop come "
+         "with Canary and do nothing useful here; the in-game store window (Canary's gamestore) opens but every account has "
+         "0 coins. Recommended: the build drops the four commands; the store stays until the Spire Shop replaces it")
+
+
+# ---------------------------------------------------------------- 2. the live database (read only)
+
+LIVE_SQL = r"""
+M="mysql -h127.0.0.1 -uspire -pspiretest spirebound -N"
+echo "GM"; $M -e "SELECT a.name, a.type, IFNULL(GROUP_CONCAT(CONCAT(p.name,':',p.group_id)),'') FROM accounts a LEFT JOIN players p ON p.account_id=a.id AND p.group_id>1 WHERE a.type>1 OR p.id IS NOT NULL GROUP BY a.id"
+echo "TEST"; $M -e "SELECT name FROM accounts WHERE email LIKE '%@localhost' OR email LIKE '%.local' OR email LIKE '%.test' OR email LIKE '%.example' OR email='@god'"
+echo "COINS"; $M -e "SELECT IFNULL(SUM(coins),0)+IFNULL(SUM(coins_transferable),0) FROM accounts"
+echo "HASH"; S=$(grep -o "'god', '@god', '[0-9a-f]*'" /root/sb/.build/server/schema.sql | grep -o "[0-9a-f]\{40\}")
+$M -e "SELECT CONCAT(name, IF(password='$S',' canary-default','')) FROM accounts WHERE name='god'"
+cd /root/sb/tools 2>/dev/null && $M -e "SELECT name, password FROM accounts WHERE email LIKE '%@localhost'" | python3 -c "
+import sys, account_security as s
+pw = {'jay': 'spirebound'}
+for line in sys.stdin:
+    n, h = line.rstrip('\n').split('\t', 1)
+    if n in pw: print(n, 'repo-password' if s.check_password(h, pw[n])[0] else 'changed')
+"
+"""
+
+
+def live_checks():
+    rc, out = wsl(LIVE_SQL, timeout=120)
+    sec = {}
+    cur = None
+    for line in out.splitlines():
+        if line in ("GM", "TEST", "COINS", "HASH"):
+            cur = line
+            continue
+        if cur:
+            sec.setdefault(cur, []).append(line.strip())
+    gm = [" ".join(l.split("\t")) for l in sec.get("GM", []) if l]
+    note("INFO", "Accounts with gamemaster rights on the live database", "; ".join(gm) or "none")
+    known = [l.split()[0] for l in sec.get("HASH", []) if l.endswith(("canary-default", "repo-password"))]
+    if known:
+        note("FAIL", "No gamemaster account has a password anyone could know",
+             " and ".join(known) + ": " + ", ".join(
+                 ("god has Canary's own default password (the same on every Canary server)" if n == "god" else
+                  f"{n} still has the test password written in server/sql/dev_accounts.sql") for n in known)
+             + ". Both are god rights (type 6). Over Tailscale a friend reaches the login page; one guess is enough. "
+             "Before the beta: Jay changes his own password (the website's security page), and the god account is "
+             "locked or removed (it is not used)")
+    else:
+        note("PASS", "No gamemaster account has a password anyone could know", "")
+    test = [l for l in sec.get("TEST", []) if l and l not in ("god", "jay")]
+    note("DECIDE", "Test accounts on the live database", f"{len(test)}: " + ", ".join(test) +
+         ". Their passwords are in the repo; the autopilot ones are the accounts the test commands answer to while "
+         "SPIRE_DEV=1. Harmless with SPIRE_DEV=0 and no friend knowing them; recommended: leave them, start with SPIRE_DEV=0")
+    coins = (sec.get("COINS") or ["?"])[0]
+    note("PASS" if coins == "0" else "FAIL", "No account holds store coins", f"coins on all accounts: {coins}")
+
+
+# ---------------------------------------------------------------- 3. the test copy of the commit
+
+COPY_SH = r"""#!/usr/bin/env bash
+# BT1: a test copy of exactly one commit, its own ports and database. Never /root/sb (live) or /root/sbnight (night).
+set -u
+SHA="$1"; STAGE="$2"
+W=/mnt/c/Users/Muth3/Desktop/spirebound-repo
+T=/root/sbbeta
+[[ "$T" == "/root/sbbeta" ]] || exit 9
+export MYSQL_HOST=127.0.0.1 MYSQL_USER=spire MYSQL_PASS=spiretest
+if [[ "$STAGE" == "prepare" ]]; then
+  rm -rf /root/sbbeta.new && mkdir -p /root/sbbeta.new
+  git -c safe.directory='*' -C "$W" archive "$SHA" | tar -x -C /root/sbbeta.new || { echo "FAIL archive"; exit 1; }
+  rm -rf /root/sbbeta && mv /root/sbbeta.new /root/sbbeta
+  mkdir -p "$T/.cache"; rsync -a /root/sb/.cache/ "$T/.cache/" 2>/dev/null || true
+  find "$T/tools" -name '*.sh' -o -name '*.py' | xargs sed -i 's/\r$//'
+  printf '%s\n' "sed -i -E 's/^loginProtocolPort = 7171/loginProtocolPort = 7871/; s/^statusProtocolPort = 7171/statusProtocolPort = 7871/; s/^gameProtocolPort = 7172/gameProtocolPort = 7872/' \"\$B/config.lua\"" > /root/bt1_ports.txt
+  tr -d '\r' < "$T/tools/test_boot.sh" > "$T/tools/test_boot_beta.sh"
+  sed -i '/^B="\$ROOT\/.build\/server"/r /root/bt1_ports.txt' "$T/tools/test_boot_beta.sh"
+  cd "$T" && git init -q 2>/dev/null; git -C "$T" add -A >/dev/null 2>&1; git -C "$T" -c user.name=bt1 -c user.email=bt1@localhost commit -qm beta >/dev/null 2>&1
+  echo "COMMIT $(cat /dev/null; echo $SHA)"
+  echo "== boot"
+  SPIRE_SETUP_DB=1 SPIRE_TEST_DATABASE=spirebound_beta nice -n 10 bash tools/test_boot_beta.sh --offline 150 2>&1 | tail -25
+  echo "BOOT_RC ${PIPESTATUS[0]}"
+  grep -q '^gameProtocolPort = 7872' "$T/.build/server/config.lua" && echo "PORTS ok" || echo "PORTS wrong"
+  grep -q 'mysqlDatabase = "spirebound_beta"' "$T/.build/server/config.lua" && echo "DB ok" || echo "DB wrong"
+  echo "== names"; python3 tools/check_names.py | tail -1
+  echo "== records"; python3 tools/check_records.py 2>&1 | tail -3; echo "RECORDS_RC $?"
+fi
+if [[ "$STAGE" == "plain" ]]; then
+  # started as the beta should be: no SPIRE_DEV, no test switches, its own process name and ports
+  B="$T/.build/server"; cd "$B" || exit 1
+  cp canary canary-beta
+  env -u SPIRE_DEV -u SPIRE_TESTS -u SPIRE_LOADTEST -u SPIRE_SHOP_TEST ./canary-beta > "$T/.build/plain.log" 2>&1 &
+  P=$!
+  for _ in $(seq 1 240); do grep -q "server online!" "$T/.build/plain.log" && break; kill -0 $P 2>/dev/null || break; sleep 1; done
+  sleep 5; kill -INT $P 2>/dev/null; for _ in $(seq 1 30); do kill -0 $P 2>/dev/null || break; sleep 1; done; kill -9 $P 2>/dev/null
+  grep -q "server online!" "$T/.build/plain.log" && echo "ONLINE yes" || echo "ONLINE no"
+  grep -o "\[Spirebound\] .* not loaded: this is not a dev or test server" "$T/.build/plain.log" | sort -u
+  grep -cE "\[LOADTEST\]|\[SPIRETEST\]" "$T/.build/plain.log" | sed 's/^/TESTLINES /'
+fi
+if [[ "$STAGE" == "probes" ]]; then
+  cd "$T" && python3 tools/beta_check.py --inside probes 2>&1 | grep -E "^(PASS|FAIL)  |RESULT|server did not" | head -40
+  cd "$T" && MYSQL_DATABASE=spirebound_beta python3 tools/beta_check.py --inside signup 2>&1 | tail -12
+fi
+"""
+
+
+def copy_checks(sha):
+    print("\n-- the test copy of", sha[:8], "(/root/sbbeta, ports 7871/7872, database spirebound_beta) --", flush=True)
+    rc, out = wsl(COPY_SH, sha, "prepare", timeout=3000)
+    (LOCAL / "prepare.log").write_text(out, encoding="utf-8")
+    passed = re.search(r"in-game tests passed: (\d+)", out)
+    ok = "PASS: server online, 0 errors" in out and re.search(r"BOOT_RC 0", out)
+    note("PASS" if ok else "FAIL", "The boot test with the in-game tests (SPIRE_TESTS=1) on a copy of exactly this commit",
+         f"{passed.group(1) if passed else '?'} in-game tests passed, " + ("0 errors" if ok else "see .local/beta/prepare.log"))
+    note("PASS" if "PORTS ok" in out and "DB ok" in out else "FAIL", "The copy ran on its own ports and database",
+         "7871/7872, spirebound_beta" if "PORTS ok" in out else "not moved: see .local/beta/prepare.log")
+    names = re.search(r"== names\n(.*)", out)
+    note("PASS" if names and re.search(r"\b0 banned", names.group(1)) else "FAIL", "check_names.py on the commit",
+         names.group(1).strip() if names else "no output")
+    rec = re.search(r"== records\n(.*?)RECORDS_RC (\d+)", out, re.S)
+    note("PASS" if rec and rec.group(2) == "0" and "0 error" in rec.group(1) else "FAIL", "check_records.py on the commit",
+         " ".join(rec.group(1).split())[:200] if rec else "no output")
+
+    rc, out = wsl(COPY_SH, sha, "plain", timeout=600)
+    (LOCAL / "plain.log").write_text(out, encoding="utf-8")
+    skipped = re.findall(r"\[Spirebound\] (.*) not loaded", out)
+    tl = re.search(r"TESTLINES (\d+)", out)
+    good = "ONLINE yes" in out and len(skipped) >= 5 and tl and tl.group(1) == "0"
+    note("PASS" if good else "FAIL", "Started as the beta should start (no SPIRE_DEV, no test switches), the test commands do not load",
+         f"server online: {'yes' if 'ONLINE yes' in out else 'no'}; not loaded: " + (", ".join(skipped) or "none reported")
+         + f"; test log lines: {tl.group(1) if tl else '?'}")
+
+    rc, out = wsl(COPY_SH, sha, "probes", timeout=2400)
+    (LOCAL / "probes.log").write_text(out, encoding="utf-8")
+    for line in out.splitlines():
+        m = re.match(r"^(PASS|FAIL|DECIDE|INFO)\s+(.+?): (.*)$", line)
+        if m:
+            st, title, detail = m.groups()
+            sub = re.match(r"^(DECIDE|INFO): (.*)$", detail)
+            if st == "PASS" and sub:
+                st, detail = sub.groups()
+            if title.startswith(("BT1 house a", "BT1 bank b", "BT1 account a")) and st == "PASS":
+                continue   # the helper characters' own sides of a case
+            note(st, title, detail)
+    if not re.search(r"^(PASS|FAIL)  ", out, re.M):
+        note("FAIL", "The real-character probes ran", "no results: see .local/beta/probes.log")
+
+
+# ---------------------------------------------------------------- inside WSL: the probes on the copy
+
+def inside_probes():
+    sys.path.insert(0, str(ROOT / "tools"))
+    import asyncio
+    import loadtest as L
+
+    def rv(lines, what):
+        return L._rv(lines, what)
+
+    def check_guest(lines):
+        rope = rv(lines, "cr7rope")
+        carry = rv(lines, "cr7carry")
+        if not rope or not rope[0].get("house"):
+            return False, "the guest was not inside the room (%s)" % rope
+        took = carry and carry[-1]["n"] > rope[0]["carried"]
+        out = carry and carry[-1].get("house", 0) == 0
+        return True, ("DECIDE: a guest on the owner's list picked up a rope lying in the owner's room and carried it out "
+                      "of the house (onlyInvitedCanMoveHouseItems: Canary lets guests move things, as Tibia does)" if took and out
+                      else "a guest could pick up the owner's rope but the walk out was not seen" if took
+                      else "a guest could not take the owner's rope (carried %s -> %s)" % (rope[0]["carried"], carry[-1]["n"] if carry else "?"))
+
+    def check_bank(lines):
+        b = rv(lines, "cr7bank")
+        if len(b) < 6:
+            return False, "only %d bank readings" % len(b)
+        steps = ["start", "!deposit -100", "!withdraw -100", "!deposit 0.5 and !withdraw 0.5", "!withdraw 1e30 and !deposit 1e30",
+                 "!transfer to the partner -50, 0.5 and 1e30", "!deposit 100 in an open field"]
+        trail = ", ".join(f"{s}: bank {x['bank']} gold {x['money']}" for s, x in zip(steps, b))
+        total0 = b[0]["bank"] + b[0]["money"]
+        dupe = any(x["bank"] + x["money"] > total0 for x in b[:6])
+        field = b[-1]["bank"] - b[-2]["bank"] if len(b) >= 7 else None
+        return (not dupe), ("odd amounts make or lose no gold: " if not dupe else "GOLD MADE FROM NOTHING: ") + trail + (
+            "; !deposit far from any banker %s" % ("works (see the DECIDE on Canary's bank commands)" if field == 100 else "refused")
+            if field is not None else "")
+
+    def check_partner(lines):
+        b = rv(lines, "cr7bank")
+        return (len(b) >= 2 and b[-1]["bank"] == b[0]["bank"]), "the partner's bank %s" % " -> ".join(str(x["bank"]) for x in b)
+
+    def check_two(lines):
+        here = rv(lines, "cr7bank")
+        return bool(here), "the first of two characters on one account was online (%d readings)" % len(here)
+
+    def check_two_b(lines):
+        here = rv(lines, "cr7bank")
+        return bool(here), "INFO: a second character of the same account played at the same time" if here else "the second character could not log in"
+
+    room = 2203
+    cases = [
+        dict(name="BT1 house a: the owner puts a guest on the list", voc=4, level=30, stay=8, partner="BT1 house b: a guest takes the owner's things",
+             charname="Housing Keeper",
+             logins=[[(3, "say", "/hs owngold %d" % room), (1, "say", "/hs inside %d" % room), (0.5, "say", "/cr7 guest %d {partner}" % room),
+                      (8, "say", "/cr7 carry 3003")]], check=lambda lines: (True, "(the owner's side of the house case)")),
+        dict(name="BT1 house b: a guest takes the owner's things", voc=4, level=30, stay=4, partner="BT1 house a: the owner puts a guest on the list",
+             charname="Housing Guest",
+             logins=[[(6, "say", "/cr7 beside {partner}"), (1, "say", "/cr7 ropefile {hlfile}"), (1, "rawfile", "{hlfile}"),
+                      (1, "say", "/cr7 carry 3003"), (1, "say", "/hs where"), (1, "say", "/cr7 open 3"), (1, "say", "/cr7 carry 3003")]],
+             check=check_guest),
+        dict(name="BT1 bank a: odd amounts in the bank commands", voc=4, level=30, stay=3, partner="BT1 bank b: the partner",
+             logins=[[(3, "say", "/cr7 temple"), (1, "say", "/hs gold 1000"), (1, "say", "/hs bag 200"), (1, "say", "/cr7 bank"),
+                      (1, "say", "!deposit -100"), (1, "say", "/cr7 bank"), (1, "say", "!withdraw -100"), (1, "say", "/cr7 bank"),
+                      (1, "say", "!deposit 0.5"), (1, "say", "!withdraw 0.5"), (1, "say", "/cr7 bank"),
+                      (1, "say", "!withdraw 1e30"), (1, "say", "!deposit 1e30"), (1, "say", "/cr7 bank"),
+                      (1, "say", "!transfer {partner},-50"), (1, "say", "!transfer {partner},0.5"), (1, "say", "!transfer {partner},1e30"),
+                      (1, "say", "/cr7 bank"), (1, "say", "/cr7 open 6"), (1, "say", "!deposit 100"), (1, "say", "/cr7 bank")]],
+             check=check_bank),
+        dict(name="BT1 bank b: the partner", voc=4, level=30, stay=26, partner="BT1 bank a: odd amounts in the bank commands",
+             logins=[[(3, "say", "/cr7 temple"), (1, "say", "/hs gold 500"), (1, "say", "/cr7 bank"), (24, "say", "/cr7 bank")]],
+             check=check_partner),
+        dict(name="BT1 account a: one account, the first character", voc=4, level=20, stay=8,
+             logins=[[(3, "say", "/cr7 temple"), (4, "say", "/cr7 bank")]], check=check_two),
+        dict(name="BT1 account b: one account, a second character at the same time", voc=3, level=20, stay=3,
+             same_account="BT1 account a: one account, the first character",
+             logins=[[(3, "say", "/cr7 temple"), (1, "say", "/cr7 bank")]], check=check_two_b),
+    ]
+    e, db = L.env(), L.config_value("mysqlDatabase")
+    if db != DB:
+        raise SystemExit(f"FAIL  not the beta copy's database ({db})")
+    L.sql(e, db, "UPDATE houses SET owner = 0, new_owner = -1 WHERE id = %d;" % room)
+    L.REVIEW_CASES = cases
+    ok = asyncio.run(L.review_test())
+    print("RESULT", "ok" if ok else "some failed")
+
+
+def inside_signup():
+    import os
+    os.environ.setdefault("MYSQL_DATABASE", DB)
+    if os.environ["MYSQL_DATABASE"] != DB:
+        raise SystemExit("not the beta copy's database")
+    sys.path.insert(0, str(ROOT / "tools"))
+    import login_server as S
+    S.sql(f"DELETE p FROM players p JOIN accounts a ON a.id = p.account_id WHERE a.name LIKE 'betacheck%'")
+    S.sql("DELETE FROM accounts WHERE name LIKE 'betacheck%'")
+    addr, now = "100.101.102.103", time.time()
+    got = []
+    for i, word in enumerate(("Alpha", "Bravo", "Delta", "Echo")):
+        ok, msg = S.signup(f"betacheck{i}", f"betacheck{i}@example.com", "Correct horse 7 battery", "Correct horse 7 battery",
+                           addr, now=now + i, character=f"Betacheck {word}", agree=True)
+        got.append(ok)
+    print(("PASS" if got == [True, True, True, False] else "FAIL") + "  The sign-up page: three accounts an hour from one address, the fourth refused: "
+          + ", ".join("made" if g else "refused" for g in got))
+    bad = []
+    for mail in ("autopilot9@localhost", "loadbot1@localhost", "autopilot@localhost.com"):
+        ok, msg = S.signup("betacheckx", mail, "Correct horse 7 battery", "Correct horse 7 battery", "100.101.102.104",
+                           now=now, character="Betacheck Foxtrot", agree=True)
+        if ok:
+            bad.append(mail)
+        S.sql("DELETE p FROM players p JOIN accounts a ON a.id = p.account_id WHERE a.name = 'betacheckx'")
+        S.sql("DELETE FROM accounts WHERE name = 'betacheckx'")
+    print(("FAIL" if "autopilot9@localhost" in bad or "loadbot1@localhost" in bad else "PASS")
+          + "  The sign-up page and the test e-mail addresses: " + ("accepted " + ", ".join(bad) if bad else "all refused")
+          + " (autopilot@localhost.com would be harmless: the test commands want exactly @localhost)")
+    r = S.sql("SELECT type, coins FROM accounts WHERE name = 'betacheck0'")
+    print(("PASS" if r and [str(x) for x in r[0]] == ["1", "0"] else "FAIL") + f"  A new account is an ordinary one with no store coins: type and coins {r}")
+
+
+# ---------------------------------------------------------------- the report
+
+def write_report(sha, subject):
+    REPORT.parent.mkdir(parents=True, exist_ok=True)
+    order = {"FAIL": 0, "DECIDE": 1, "WAIT": 2, "PASS": 3, "INFO": 4}
+    lines = [f"# The beta build check (BT1), {time.strftime('%Y-%m-%d %H:%M')}", "",
+             f"Commit `{sha[:8]}` ({subject}). Made by `python tools/beta_check.py --write`: the commit's own files, the live "
+             "database read only, and a test copy of exactly this commit (/root/sbbeta, ports 7871/7872, database "
+             "spirebound_beta). FAIL = must change before friends log in; DECIDE = works as built, the lead or Jay chooses; "
+             "WAIT = another task has not landed.", "",
+             "| | Check | What was found |", "|---|---|---|"]
+    for st, title, detail in sorted(results, key=lambda r: order.get(r[0], 9)):
+        lines.append(f"| {st} | {title} | {detail.replace('|', '/')} |")
+    counts = {k: sum(1 for r in results if r[0] == k) for k in order}
+    lines += ["", "Totals: " + ", ".join(f"{v} {k}" for k, v in counts.items() if v), ""]
+    REPORT.write_bytes(("\n".join(lines)).encode("utf-8"))
+    print("written", REPORT.relative_to(ROOT))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--commit", default="HEAD")
+    ap.add_argument("--no-copy", action="store_true", help="only the commit's files and the live database")
+    ap.add_argument("--write", action="store_true")
+    ap.add_argument("--inside", choices=["probes", "signup"])
+    a = ap.parse_args()
+    if a.inside == "probes":
+        return inside_probes()
+    if a.inside == "signup":
+        return inside_signup()
+    sha = git("rev-parse", a.commit).strip()
+    subject = git("log", "-1", "--format=%s", sha).strip()
+    print(f"beta check of {sha[:8]}: {subject}\n", flush=True)
+    static_checks(sha)
+    live_checks()
+    if not a.no_copy:
+        copy_checks(sha)
+    fails = sum(1 for r in results if r[0] == "FAIL")
+    print(f"\n{fails} FAIL, {sum(1 for r in results if r[0] == 'DECIDE')} DECIDE, {sum(1 for r in results if r[0] == 'WAIT')} WAIT, "
+          f"{sum(1 for r in results if r[0] == 'PASS')} PASS")
+    if a.write:
+        write_report(sha, subject)
+    sys.exit(1 if fails else 0)
+
+
+if __name__ == "__main__":
+    main()

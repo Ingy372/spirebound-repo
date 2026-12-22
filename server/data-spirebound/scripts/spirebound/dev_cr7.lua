@@ -14,6 +14,8 @@
 --                         with n warnings / one pass over every house now / a house's owner and rent record
 --   /cr7 houses <file>    every house: its door, the tile outside it, whether !buyhouse would sell it, floor tiles
 --                         inside that can't be reached from the door, monster spawns within 3 steps; problems to <file>
+--   /cr7 ropefile <file> | carry <itemid> | bank   (BT1, tools/beta_check.py) a rope beside a house guest and the move
+--                         packet that takes it / what the character carries and where it stands / bank and gold carried
 if os.getenv("SPIRE_LOADTEST") ~= "1" then
 	return
 end
@@ -300,6 +302,42 @@ function cmd.onSay(player, words, param)
 			player:addBlessing(tonumber(b), 1)
 		end
 		logger.info("[LOADTEST] rv cr7holdbless {} one={} bank={}", name, Blessings.getBlessingCost(player:getLevel(), false), player:getBankBalance())
+	elseif what == "ropefile" then -- "<file>" (BT1): a rope on a free tile beside the character, in the house it stands in,
+		-- and the move packet that drags it into the character's backpack written into the file (the bot sends it as is)
+		local o = player:getPosition()
+		local oh = Tile(o) and Tile(o):getHouse()
+		if not player:getSlotItem(CONST_SLOT_BACKPACK) then
+			player:addItemEx(Game.createItem(2854, 1), false, CONST_SLOT_BACKPACK, FLAG_NOLIMIT)
+		end
+		local at, stack
+		for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { -1, -1 }, { 1, -1 }, { -1, 1 } }) do
+			local q = Position(o.x + d[1], o.y + d[2], o.z)
+			local t = Tile(q)
+			if not at and oh and t and t:getHouse() == oh and t:isWalkable(false, true, false, false, false) and #(t:getCreatures() or {}) == 0 then
+				local it = Game.createItem(3003, 1, q)
+				if it then
+					at, stack = q, Tile(q):getThingIndex(it)
+				end
+			end
+		end
+		if at then
+			local function u16(v) return string.format("%02x%02x", v % 256, math.floor(v / 256)) end
+			local hex = "78" .. u16(at.x) .. u16(at.y) .. string.format("%02x", at.z) .. u16(3003) .. string.format("%02x", stack)
+				.. u16(65535) .. u16(CONST_SLOT_BACKPACK) .. "00" .. "01"
+			local f = io.open(rest, "w")
+			if f then
+				f:write(hex)
+				f:close()
+			end
+		end
+		logger.info("[LOADTEST] rv cr7rope {} house={} x={} y={} z={} stack={} carried={}", name, oh and oh:getId() or 0,
+			at and at.x or 0, at and at.y or 0, at and at.z or 0, stack or -1, player:getItemCount(3003))
+	elseif what == "carry" then -- "<itemid>": how many the character carries, and which house it stands in
+		local t = Tile(player:getPosition())
+		local h = t and t:getHouse()
+		logger.info("[LOADTEST] rv cr7carry {} id={} n={} house={}", name, tonumber(rest) or 0, player:getItemCount(tonumber(rest) or 0), h and h:getId() or 0)
+	elseif what == "bank" then -- the bank balance and the gold carried
+		logger.info("[LOADTEST] rv cr7bank {} bank={} money={}", name, player:getBankBalance(), player:getMoney())
 	elseif what == "buybless" then
 		for b = 2, 6 do
 			if not player:hasBlessing(b) then
