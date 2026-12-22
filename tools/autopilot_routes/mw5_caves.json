@@ -56,14 +56,8 @@
    "do": "heal"
   },
   {
-   "do": "walk",
-   "to": [
-    1358,
-    1203,
-    7
-   ],
-   "arrive_z": 8,
-   "timeout": 20,
+   "do": "down",
+   "at": "stairs_den_bandit_road",
    "note": "bandit road: down the stair"
   },
   {
@@ -94,8 +88,8 @@
   {
    "do": "walk",
    "to": [
-    1293,
-    1148,
+    1383,
+    1176,
     8
    ],
    "fight": true,
@@ -111,14 +105,8 @@
    "do": "heal"
   },
   {
-   "do": "walk",
-   "to": [
-    1358,
-    1202,
-    7
-   ],
-   "fight": true,
-   "arrive_z": 7,
+   "do": "up",
+   "at": "stairs_den_bandit_road",
    "timeout": 120,
    "note": "bandit road: back up the stair"
   },
@@ -135,14 +123,8 @@
    "do": "heal"
   },
   {
-   "do": "walk",
-   "to": [
-    1287,
-    1200,
-    8
-   ],
-   "arrive_z": 9,
-   "timeout": 20,
+   "do": "down",
+   "at": "stairs_den_burrow_hills",
    "note": "burrow hills: down the stair"
   },
   {
@@ -190,14 +172,8 @@
    "do": "heal"
   },
   {
-   "do": "walk",
-   "to": [
-    1287,
-    1199,
-    8
-   ],
-   "fight": true,
-   "arrive_z": 8,
+   "do": "up",
+   "at": "stairs_den_burrow_hills",
    "timeout": 120,
    "note": "burrow hills: back up the stair"
   },
@@ -214,14 +190,8 @@
    "do": "heal"
   },
   {
-   "do": "walk",
-   "to": [
-    1329,
-    1115,
-    7
-   ],
-   "arrive_z": 8,
-   "timeout": 20,
+   "do": "down",
+   "at": "stairs_den_fallen_bastion",
    "note": "fallen bastion: down the stair"
   },
   {
@@ -252,8 +222,8 @@
   {
    "do": "walk",
    "to": [
-    1267,
-    1168,
+    1382,
+    1143,
     8
    ],
    "fight": true,
@@ -269,14 +239,8 @@
    "do": "heal"
   },
   {
-   "do": "walk",
-   "to": [
-    1329,
-    1114,
-    7
-   ],
-   "fight": true,
-   "arrive_z": 7,
+   "do": "up",
+   "at": "stairs_den_fallen_bastion",
    "timeout": 120,
    "note": "fallen bastion: back up the stair"
   },
@@ -293,14 +257,8 @@
    "do": "heal"
   },
   {
-   "do": "walk",
-   "to": [
-    1251,
-    1146,
-    7
-   ],
-   "arrive_z": 8,
-   "timeout": 20,
+   "do": "down",
+   "at": "stairs_den_old_quarry",
    "note": "old quarry: down the stair"
   },
   {
@@ -331,8 +289,8 @@
   {
    "do": "walk",
    "to": [
-    1319,
-    1105,
+    1296,
+    1124,
     8
    ],
    "fight": true,
@@ -348,14 +306,8 @@
    "do": "heal"
   },
   {
-   "do": "walk",
-   "to": [
-    1251,
-    1145,
-    7
-   ],
-   "fight": true,
-   "arrive_z": 7,
+   "do": "up",
+   "at": "stairs_den_old_quarry",
    "timeout": 120,
    "note": "old quarry: back up the stair"
   },
@@ -372,14 +324,8 @@
    "do": "heal"
   },
   {
-   "do": "walk",
-   "to": [
-    1351,
-    1345,
-    7
-   ],
-   "arrive_z": 8,
-   "timeout": 20,
+   "do": "down",
+   "at": "stairs_den_shard_fields",
    "note": "shard fields: down the stair"
   },
   {
@@ -410,8 +356,8 @@
   {
    "do": "walk",
    "to": [
-    1298,
-    1283,
+    1389,
+    1314,
     8
    ],
    "fight": true,
@@ -427,14 +373,8 @@
    "do": "heal"
   },
   {
-   "do": "walk",
-   "to": [
-    1351,
-    1344,
-    7
-   ],
-   "fight": true,
-   "arrive_z": 7,
+   "do": "up",
+   "at": "stairs_den_shard_fields",
    "timeout": 120,
    "note": "shard fields: back up the stair"
   },
@@ -451,14 +391,8 @@
    "do": "heal"
   },
   {
-   "do": "walk",
-   "to": [
-    1347,
-    1041,
-    7
-   ],
-   "arrive_z": 8,
-   "timeout": 20,
+   "do": "down",
+   "at": "stairs_den_smugglers_ridge",
    "note": "smugglers ridge: down the stair"
   },
   {
@@ -489,8 +423,8 @@
   {
    "do": "walk",
    "to": [
-    1381,
-    1107,
+    1320,
+    1017,
     8
    ],
    "fight": true,
@@ -506,14 +440,8 @@
    "do": "heal"
   },
   {
-   "do": "walk",
-   "to": [
-    1347,
-    1040,
-    7
-   ],
-   "fight": true,
-   "arrive_z": 7,
+   "do": "up",
+   "at": "stairs_den_smugglers_ridge",
    "timeout": 120,
    "note": "smugglers ridge: back up the stair"
   },
@@ -530,14 +458,8 @@
    "do": "heal"
   },
   {
-   "do": "walk",
-   "to": [
-    1202,
-    1158,
-    7
-   ],
-   "arrive_z": 8,
-   "timeout": 20,
+   "do": "down",
+   "at": "stairs_den_thornsnap_hollow",
    "note": "thornsnap hollow: down the stair"
   },
   {
@@ -568,8 +490,8 @@
   {
    "do": "walk",
    "to": [
-    1264,
-    1119,
+    1146,
+    1130,
     8
    ],
    "fight": true,
@@ -585,14 +507,8 @@
    "do": "heal"
   },
   {
-   "do": "walk",
-   "to": [
-    1202,
-    1157,
-    7
-   ],
-   "fight": true,
-   "arrive_z": 7,
+   "do": "up",
+   "at": "stairs_den_thornsnap_hollow",
    "timeout": 120,
    "note": "thornsnap hollow: back up the stair"
   },
@@ -609,14 +525,8 @@
    "do": "heal"
   },
   {
-   "do": "walk",
-   "to": [
-    1074,
-    1282,
-    7
-   ],
-   "arrive_z": 8,
-   "timeout": 20,
+   "do": "down",
+   "at": "stairs_den_wolf_copse",
    "note": "wolf copse: down the stair"
   },
   {
@@ -647,8 +557,8 @@
   {
    "do": "walk",
    "to": [
-    1138,
-    1346,
+    1033,
+    1300,
     8
    ],
    "fight": true,
@@ -664,14 +574,8 @@
    "do": "heal"
   },
   {
-   "do": "walk",
-   "to": [
-    1074,
-    1281,
-    7
-   ],
-   "fight": true,
-   "arrive_z": 7,
+   "do": "up",
+   "at": "stairs_den_wolf_copse",
    "timeout": 120,
    "note": "wolf copse: back up the stair"
   },
