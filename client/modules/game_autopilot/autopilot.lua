@@ -1314,6 +1314,41 @@ end
 -- closed doors a walk may open on its own: the Arrival Yard's gates (scripts/spirebound/tutorial.lua, C1). Like a
 -- player, the pilot clicks the gate in its way; the server says why if it stays shut.
 local OPENABLE = { [1638] = true }
+-- (party run 2, 2026-12-22) a walk on the right floor that a staircase carries to another floor: the player steps
+-- straight back onto the stairs it came off (the Vanguard left Banker Ansel over the stairs beside him and spent the
+-- evening upstairs, every walk to the ground floor failing)
+local walkPrev
+local function floorChangeAt(t)
+    local tile = g_map.getTile(t)
+    if not tile then return false end
+    for _, th in ipairs(tile:getThings() or {}) do
+        local ok, fc = pcall(function()
+            local tt = g_things.getThingType(th:getId(), 0)
+            return tt and tt:hasFloorChange()
+        end)
+        if ok and fc then return true end
+    end
+    return false
+end
+local function stairsBack(player, pos, to)
+    local prev = walkPrev
+    walkPrev = { x = pos.x, y = pos.y, z = pos.z }
+    if prev and prev.z ~= pos.z and prev.z == to.z and not step.arrive_z then
+        stepData.backDown = now() + 8
+        log('a staircase took me from ' .. fmtPos(prev) .. ' to ' .. fmtPos(pos) .. ': back onto it')
+    end
+    if not stepData.backDown or now() > stepData.backDown or pos.z == to.z or player:isWalking() then return false end
+    local dirs = { { 0, 1, South }, { 0, -1, North }, { 1, 0, East }, { -1, 0, West }, { 1, 1, SouthEast },
+        { -1, 1, SouthWest }, { 1, -1, NorthEast }, { -1, -1, NorthWest } }
+    for _, d in ipairs(dirs) do
+        if floorChangeAt({ x = pos.x + d[1], y = pos.y + d[2], z = pos.z }) then
+            g_game.walk(d[3])
+            return true
+        end
+    end
+    return false
+end
+
 local function openDoorToward(player, to)
     local pos = player:getPosition()
     for dx = -1, 1 do
@@ -1402,6 +1437,7 @@ function handlers.walk(player)
         if g_game.isAttacking() and step.fight ~= false and fight(player, NEAR) then return end
         return nextStep()
     end
+    if stairsBack(player, pos, to) then return end
     if now() - stepT > (step.timeout or 90) then
         log('TIMEOUT walking to ' .. fmtPos(to) .. ', stopped at ' .. fmtPos(pos))
         return nextStep()
