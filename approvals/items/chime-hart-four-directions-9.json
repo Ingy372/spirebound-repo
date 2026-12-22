@@ -1,0 +1,14 @@
+{
+  "id": "chime-hart-four-directions-9",
+  "title": "Chime Hart: the ledge under the chest is gone (the foreleg now sits under the breast)",
+  "kind": "art",
+  "date": "2026-12-22",
+  "status": "open",
+  "ask": "West and north: the chest now runs straight down into the foreleg, as it does in east. Tibia's frames are on top. Good?",
+  "recommend": "Yes.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/rebase/hart_dirs_v17.png"
+  ]
+}

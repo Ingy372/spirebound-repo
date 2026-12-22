@@ -3,12 +3,16 @@
   "title": "Chime Hart: west and north on Tibia's own pose, the approved chest untouched",
   "kind": "art",
   "date": "2026-12-22",
-  "status": "open",
+  "status": "answered",
   "ask": "West's body, back, saddle, legs and tail now follow Tibia's west drawing (top row); the head, neck, collar, bib and chest are the approved ones, pixel for pixel. North is that turned. Good?",
   "recommend": "Yes.",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/rebase/hart_dirs_v16.png"
-  ]
+  ],
+  "answer": {
+    "words": "no. i need explaination for why im throwing my head against the wall with this. examine the legs and chest and youi will see a clear ledge in the deers chest. what is the issue here, why is this taking so much work when a session of fable is working on this? what can we do to improve this pipeline because its clearly not working.",
+    "date": "2026-12-22"
+  }
 }
