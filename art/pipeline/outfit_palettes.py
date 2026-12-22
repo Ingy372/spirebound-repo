@@ -102,6 +102,7 @@ _ADDON_KEYS_2 = {
         "emberstone": ramp((230, 90, 10), (255, 255, 236), (255, 206, 80)),
         "ink": ramp((10, 14, 40), (84, 114, 192), (38, 58, 124)),              # the tome's cover (the sash, set aside)
         "blaze": ramp((176, 30, 8), (255, 255, 244), (255, 168, 36)),           # the tall hand flame (addon 2, the ember gauntlets): red rim to white-hot core
+        "iron": ramp((16, 15, 22), (158, 164, 182), (64, 66, 82)),              # blackened steel plates (the ember gauntlets), so the mantle keeps the gold
     },
     "mystic": {
         "stole": ramp((18, 84, 74), (176, 244, 218), (60, 168, 140)),          # jade silk

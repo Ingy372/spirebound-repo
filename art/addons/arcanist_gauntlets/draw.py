@@ -1,7 +1,7 @@
 """The Arcanist's addon 2 (DRAFT; Jay's pick from the sketches, 2026-12-22: "A for the arcanist."): the Ember
 Gauntlets, drawn by hand.
 
-Plated gilt gauntlets from the elbow to the knuckles on both arms: a flared cuff at the elbow that stands a pixel
+Plated gauntlets of blackened steel with a thin gilt cuff rim, from the elbow to the knuckles on both arms: a flared cuff at the elbow that stands a pixel
 proud of the sleeve, two plates, and between the plates seams that glow (a red-orange seam with a hot core). The
 casting hand's flame is the big change to the figure's shape (rule A15): it stands three times as tall as the base
 flame, a red rim, orange and yellow inside and a white-hot core, rising from the palm. Nothing floats (A10, A19): the
@@ -22,7 +22,10 @@ sys.path.insert(0, str(HERE.parent))
 import drawlib as D  # noqa: E402
 
 T = {"Y": ("gilt", 7), "g": ("gilt", 5), "G": ("gilt", 3), "h": ("gilt", 1), "d": ("gilt", 0),
-     "e": ("blaze", 1), "E": ("blaze", 4), "X": ("blaze", 7),
+     # blackened steel: a cool lit edge, a mid plate, two shades (the lead, 2026-12-22: gold gauntlets were "gold lumps
+     # that fight the mantle's gold"; the plates are steel, only the cuff rim is gilt, the seams ember red)
+     "I": ("iron", 7), "i": ("iron", 5), "k": ("iron", 3), "K": ("iron", 1),
+     "e": ("blaze", 0), "E": ("blaze", 2), "X": ("blaze", 5),
      **{str(i): ("blaze", i) for i in range(8)}}
 EMPTY = {d: D.empty_of("arcanist", d) for d in "SE"}
 
@@ -85,39 +88,39 @@ def flame(c, x0, y0, lean, mirror=False, frame=0):
 
 
 # ---- south ----------------------------------------------------------------------------------------------------
-CAST_S = [(44, 29, "YYgGho"),          # the flared elbow cuff, two pixels proud of the sleeve
-          (45, 30, "YgGGho"),
-          (46, 31, "ddddo"),           # its shadow on the plate below
-          (47, 32, "YgGho"),           # upper plate
+CAST_S = [(44, 29, "YYgGho"),          # the flared elbow cuff's gilt rim, two pixels proud of the sleeve
+          (45, 30, "IiikKo"),          # the cuff itself, steel
+          (46, 31, "KKKKo"),           # its shadow on the plate below
+          (47, 32, "IikKo"),           # upper plate
           (48, 32, "eXEeo"),           # the glowing seam, a hot core in it
-          (49, 33, "YgGho"),           # lower plate
-          (50, 30, "dhgYgGh"),         # the open hand under the flame: the knuckle plate and the fingers cupping it
-          (51, 29, "ohGgGhd"),
+          (49, 33, "IikKo"),           # lower plate
+          (50, 30, "KkiIikK"),         # the open hand under the flame: the knuckle plate and the fingers cupping it
+          (51, 29, "okkikKK"),
           (52, 30, "ooooo")]
 OFF_S = [(44, 48, "oYYgGo"),
-         (45, 48, "oYgGGho"),
-         (46, 49, "oddddo"),
-         (47, 49, "oYgGho"),
+         (45, 48, "oIiikKo"),
+         (46, 49, "oKKKKo"),
+         (47, 49, "oIikKo"),
          (48, 50, "oeXEeo"),
-         (49, 51, "oYgGho"),
-         (50, 52, "oYGh"),
+         (49, 51, "oIikKo"),
+         (50, 52, "oIkK"),
          (51, 53, "ooo")]
 LEAN_S = [-6, -5, -4, -4, -3, -3, -2, -1, 0]
 
 # ---- east -----------------------------------------------------------------------------------------------------
-CAST_E = [(48, 38, "oYYo"),            # the flared cuff stands a pixel above the forearm
-          (49, 38, "oYgdYo"),
-          (50, 38, "ogGdYgeo"),
-          (51, 38, "oGhdgGXYgo"),
-          (52, 39, "ohdGhEgGYgo"),
-          (53, 40, "oohdeGhgGo"),
-          (54, 42, "ooohdho")]
+CAST_E = [(48, 38, "oYIo"),            # the flared cuff stands a pixel above the forearm: a gilt rim, then steel
+          (49, 38, "oYiKIo"),
+          (50, 38, "ogkKIieo"),
+          (51, 38, "oGKKikXIio"),
+          (52, 39, "oKKkKEikIio"),
+          (53, 40, "ooKKekKiko"),
+          (54, 42, "oooKKKo")]
 OFF_E = [(36, 45, "Yg"),
-         (37, 44, "YgGh"),
+         (37, 44, "IikK"),
          (38, 45, "eEe"),
-         (39, 45, "gGh"),
-         (40, 46, "hd")]
-LEAN_E = [3, 3, 2, 2, 2, 1, 1, 1, 0]
+         (39, 45, "ikK"),
+         (40, 46, "KK")]
+LEAN_E = [5, 5, 4, 4, 3, 3, 2, 2, 1, 1, 0]
 
 
 def south(c):
@@ -138,7 +141,7 @@ def draw(d, frame=0):
         flame(c, 21, 38, LEAN_S, mirror=True, frame=frame)
         rows(c, CAST_S[6:])                       # the hand lies over the flame's foot
     else:
-        flame(c, 44, 38, LEAN_E, frame=frame)
+        flame(c, 44, 37, LEAN_E, frame=frame)
     return c
 
 
