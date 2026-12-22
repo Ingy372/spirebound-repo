@@ -45,3 +45,46 @@ SpireTest.add("i18n: Registrar dialogue translates, keywords stay English, Latin
 	SpireTest.eq(SpireI18n.toLatin1("a\195\169b"), "a\233b", "UTF-8 e-acute becomes one Latin-1 byte")
 	SpireTest.eq(SpireI18n.toLatin1("plain"), "plain", "ASCII unchanged")
 end)
+
+-- Beta job 7 (2026-12-22): the herd and meadow lines are built from parts, every herd and meadow translates
+SpireTest.add("i18n: this week's herd and meadow translate in every combination, and the beta sweep lines", function()
+	for herd = 1, #SpireMounts.HERD_WORDS do
+		for meadow = 1, #SpireMounts.MEADOW_WORDS do
+			local s = { herd = herd, meadow = meadow, offers = 1 }
+			local lines = {
+				string.format(SpireMounts.TEXT.herd, SpireMounts.meadowWords(s), 1, 3),
+				string.format("%s: gentle one of %s.", "The First Saddle", SpireMounts.meadowWords(s)),
+				string.format("These aren't the ponies Wyn named this week: look for %s.", SpireMounts.meadowWords(s)),
+			}
+			for _, line in ipairs(lines) do
+				for _, lang in ipairs({ "pt", "es" }) do
+					local out = SpireI18n.translate(lang, line)
+					if out == line or not out:find("pastando", 1, true) then
+						error(lang .. " missing: " .. line)
+					end
+				end
+			end
+		end
+	end
+	for _, line in ipairs({
+		"The herd bolts! Your 2 offerings still count: they will settle at the far meadow.",
+		"Heavy Strike has reached rank 2: it is 10% stronger.",
+		"Ember Strike has learned Brand: it leaves the monster burning.",
+		"Rank 2: 212 of 400 casts to rank 3",
+		"A style ability of the Bulwark style: it comes when that style's Mastery reaches 10, not by level. Say !style.",
+		"The week's rent for Harbour Lane 3 (500 gold) is due in about 2 days. Rent is taken from your bank account: put gold in it with any banker.",
+		"The chest's lock is beyond you yet: it opens for climbers of level 10 and up.",
+		"Your companions have gone. Their hire is over.",
+		"An inn room has no mannequin. Rent a house for one.",
+		"The shop opens when Spirebound launches. It sells cosmetics and house decorations only: never power.",
+		"The yearling sniffs at it and turns away. It wants salt.",
+	}) do
+		for _, lang in ipairs({ "pt", "es" }) do
+			if SpireI18n.translate(lang, line) == line then
+				error(lang .. " missing: " .. line)
+			end
+		end
+	end
+	SpireTest.eq(SpireI18n.translate("es", "Ember Strike has learned Brand: it leaves the monster burning."),
+		"Ember Strike ha aprendido Brand: deja al monstruo ardiendo.", "spell gain, its part translated too")
+end)

@@ -135,13 +135,14 @@ def marked_row(en, pt, es):
 
 import i18n_npc_floor1  # Floor 1's people, written with marks (6.3 / 6.3b)
 import i18n_npc_floor2  # Floor 2's people, the same way
-NPC_ROWS = i18n_npc_floor1.ROWS + i18n_npc_floor2.ROWS
+import i18n_recent      # the lines added before the friends' beta (riding, HL15, spells, rent, chests, companions, shop)
+NPC_ROWS = i18n_npc_floor1.ROWS + i18n_npc_floor2.ROWS + i18n_recent.ROWS
 NPC_DONE = i18n_npc_floor1.DONE + i18n_npc_floor2.DONE
 for _row in NPC_ROWS:
     _kind, *_r = marked_row(*_row)
     (EXACT if _kind == "exact" else RULES).append(tuple(_r))
 ITEM_EXACT, ITEM_RULES = [], []   # parts of a list inside a line (a quest's reward), used only for marked captures
-for _row in i18n_npc_floor1.ITEMS + getattr(i18n_npc_floor2, "ITEMS", []):
+for _row in i18n_npc_floor1.ITEMS + getattr(i18n_npc_floor2, "ITEMS", []) + i18n_recent.ITEMS:
     _kind, *_r = marked_row(*_row)
     (ITEM_EXACT if _kind == "exact" else ITEM_RULES).append(tuple(_r))
 
@@ -172,8 +173,9 @@ def main():
         for row in ITEM_EXACT:
             out.append(f"\t[{lua_str(row[0])}] = {lua_str(row[idx])},")
         out.append("}, rules = {")
-        for row in ITEM_RULES:
-            out.append(f"\t{{ {lua_str(row[0])}, {lua_str(row[idx])} }},")
+        for row in ITEM_RULES:   # (a list part can hold parts translated in turn: a meadow inside a herd's line)
+            extra = (", { " + ", ".join(str(i) for i in row[3]) + " }") if len(row) > 3 else ""
+            out.append(f"\t{{ {lua_str(row[0])}, {lua_str(row[idx])}{extra} }},")
         out.append("} })")
         with open(os.path.join(OUT, f"i18n_{lang}.lua"), "w", encoding="utf8", newline="\n") as f:
             f.write("\n".join(out) + "\n")

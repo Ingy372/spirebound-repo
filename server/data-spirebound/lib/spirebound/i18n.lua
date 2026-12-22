@@ -90,7 +90,12 @@ function SpireI18n.translate(lang, text, depth)
 	end
 	local parts = sentences(text)
 	if depth > 0 and #parts == 1 then
-		-- a capture inside a line: try it as a list of known items, every item or none
+		-- a capture inside a line: a known part as it stands (it may hold commas: a herd and its meadow), else a list
+		-- of known items, every item or none
+		local whole = lookup(lang, d.items, text, depth)
+		if whole then
+			return whole
+		end
 		local out = {}
 		for item in (text .. ", "):gmatch("(.-), ") do
 			local t = lookup(lang, d.items, item, depth)
@@ -203,6 +208,67 @@ if not SpireI18n.hooked then
 			return table.concat(lines, "\n")
 		end)
 		return origDialog(self, itemId, ok and out or text, ...)
+	end
+end
+
+-- Beta job 7 (2026-12-22): the other ways text reaches a player. Cancel lines (the white line at the bottom: a
+-- refusal, "You learn ... at level 17."), the text of a window (the Company Board's hire window), and what the
+-- client's own windows are told to show (the spell list's rank and "how it is earned" lines, the shop window's reply).
+-- Each falls back to the English if anything goes wrong.
+if not SpireI18n.hookedMore then
+	SpireI18n.hookedMore = true
+	local origCancel = Player.sendCancelMessage
+	if origCancel then
+		function Player:sendCancelMessage(message, ...)
+			if type(message) ~= "string" then
+				return origCancel(self, message, ...) -- (a numbered engine refusal: the client words it)
+			end
+			local ok, out = pcall(SpireI18n.t, self, message)
+			if ok and out ~= message then
+				out = SpireI18n.toLatin1(out)
+			end
+			return origCancel(self, ok and out or message, ...)
+		end
+	end
+	if ModalWindow and ModalWindow.sendToPlayer and ModalWindow.getMessage and ModalWindow.setMessage then
+		local origModal = ModalWindow.sendToPlayer
+		function ModalWindow:sendToPlayer(player, ...)
+			pcall(function()
+				if player and SpireI18n.langOf(player) ~= "en" then
+					local title, text = self:getTitle(), self:getMessage()
+					local t1, t2 = SpireI18n.t(player, title), SpireI18n.t(player, text)
+					if t1 ~= title then
+						self:setTitle(SpireI18n.toLatin1(t1))
+					end
+					if t2 ~= text then
+						self:setMessage(SpireI18n.toLatin1(t2))
+					end
+				end
+			end)
+			return origModal(self, player, ...)
+		end
+	end
+	if SpireClient and SpireClient.send then
+		local origClient = SpireClient.send
+		-- the client module shows these as they come: translated here, in UTF-8 (the client's own windows read UTF-8)
+		function SpireClient.send(player, msg)
+			pcall(function()
+				if type(msg) ~= "table" or SpireI18n.langOf(player) == "en" then
+					return
+				end
+				if msg.t == "spellranks" then
+					for _, row in ipairs(msg.list or {}) do
+						row.line = SpireI18n.t(player, row.line)
+					end
+					for _, h in pairs(msg.held or {}) do
+						h.kind, h.why = SpireI18n.t(player, h.kind), SpireI18n.t(player, h.why)
+					end
+				elseif msg.t == "shopwinsaid" and type(msg.text) == "string" then
+					msg.text = SpireI18n.t(player, msg.text)
+				end
+			end)
+			return origClient(player, msg)
+		end
 	end
 end
 

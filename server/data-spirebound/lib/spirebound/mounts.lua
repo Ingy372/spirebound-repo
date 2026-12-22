@@ -393,7 +393,8 @@ end
 
 function M.meadowWords(s)
 	local q, home = M.meadowPos(s.herd or 1, s.meadow or 1), M.wynPos()
-	local dir = (q and home) and (M.direction(home, q) .. " of Highrest") or "on the Downs"
+	local way = (q and home) and M.direction(home, q)
+	local dir = not way and "on the Downs" or (way == "close by" and "close to Highrest" or (way .. " of Highrest"))
 	return string.format("the %s Fell Ponies, grazing %s (%s, marked on your map)", M.HERD_WORDS[s.herd or 1], dir,
 		M.MEADOW_WORDS[s.meadow or 1])
 end
