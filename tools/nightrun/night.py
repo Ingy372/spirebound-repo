@@ -558,6 +558,8 @@ def main(argv):
         ok = SH.selftest_planted() and ok
         import party as PT                       # NR4: the party's places and moves
         ok = PT.selftest() and ok
+        import handcheck as HC                   # the hands read refusals only from the game's answer (2026-12-22)
+        ok = HC.selftest() and ok
         # a frozen export's walking map must read the game's item file through SPIRE_LOCAL (2026-12-09)
         wl = (ROOT / "maps" / "wilds.py").read_text(encoding="utf-8")
         if 'os.environ.get("SPIRE_LOCAL")' not in wl or t_frozen_env not in Path(__file__).read_text(encoding="utf-8"):

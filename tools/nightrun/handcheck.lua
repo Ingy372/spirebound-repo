@@ -1,0 +1,39 @@
+-- The testers' hands checked with real lines from the night logs (night.py selftest runs this through WSL lua5.1).
+-- Prints "FAIL ..." lines for what is wrong and "handcheck ok" when all holds.
+InventorySlotHead, InventorySlotNecklace, InventorySlotBack, InventorySlotBody, InventorySlotRight, InventorySlotLeft,
+    InventorySlotLeg, InventorySlotFeet, InventorySlotFinger, InventorySlotAmmo = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
+local t = 0
+g_clock = { millis = function() return t * 1000 end }
+dofile(arg[1])
+local H, bad = NightHands, 0
+local function check(ok, what) if not ok then bad = bad + 1; print('FAIL ' .. what) end end
+
+-- 1. a potion refusal is the game's answer to the drink only (2026-12-22: looking at a weapon struck off potions)
+local WEAPON_LOOK = "You see a Masterwork Reedroot Rod.\nIt can only be wielded properly by mystics of level 1 or higher.\nClassification: 1 Tier: 0.\nIt weighs 19.00 oz."
+check(not H.potionRefusal(WEAPON_LOOK, false, 0.5), "a weapon's look text read as a refused potion")
+check(not H.potionRefusal("It can only be wielded properly by arcanists and mystics.", false, 0.5), "a look line read as a refused potion")
+check(not H.potionRefusal("Pilot Dusk Ranger: only rangers may drink this fluid, I heard", false, 0.5), "another's chat read as a refusal")
+check(H.potionRefusal("Only Vanguards and Rangers of level 14 or above may drink this fluid.", true, 0.4), "the game's real refusal (said by the drinker) not read")
+check(not H.potionRefusal("Only Vanguards and Rangers of level 14 or above may drink this fluid.", true, 5), "a refusal long after the drink still counted")
+check(H.potionRefusal("Sorry, not possible.", false, 0.3), "Sorry, not possible right after the drink not read")
+check(H.potionStillRefused(100, 300) and not H.potionStillRefused(100, 100 + H.REFUSAL_RETRY + 1), "a struck-off potion is never tried again")
+
+-- 2. a spell refusal is never read from a look or from someone's speech
+H.lastCast = { words = 'exevo test', t = 0 }
+check(H.onText("You see a scroll. Its ink has become pale.") ~= 'unlearned', "a look text read as a refused spell")
+H.lastCast = { words = 'exevo test', t = 0 }
+check(H.onText("Weaponsmith Garrick: your blade has become sharper") ~= 'unlearned', "an NPC's line read as a refused spell")
+H.lastCast = { words = 'exevo test', t = 0 }
+check(H.onText("You need to learn this spell first.") == 'unlearned', "the game's real spell refusal not read")
+
+-- 3. a weapon is scored by what it does at its level (2026-12-22: a level 22 Mystic took a level 1 Masterwork rod)
+local function looked(key, text)
+    H.pendingLook = { __key = key, getClothSlot = function() return 0 end }
+    H.readLook(text)
+    return H.looks[key]
+end
+local moon = looked('m', "You see an Average moonlight rod.\nIt can only be wielded properly by mystics of level 13 or higher.\nClassification: 1 Tier: 0.\nIt weighs 21.00 oz.")
+local reed = looked('r', WEAPON_LOOK .. "\nSpirebound weapon for a Mystic, Floor 1, Masterwork quality (+10%). Tier 0/5, familiarity 0/10 with Pilot Measure Mystic: +21% damage (0% to the next).")
+check(H.score(moon, InventorySlotLeft) > H.score(reed, InventorySlotLeft) + 0.5, "a level 1 Masterwork rod beats a level 13 rod")
+
+print(bad == 0 and 'handcheck ok' or ('handcheck: ' .. bad .. ' failed'))

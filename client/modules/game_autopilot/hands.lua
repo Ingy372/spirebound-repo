@@ -157,12 +157,33 @@ function H.cast(e)
     H.lastCast = { words = e.words, t = clock() }
 end
 
+-- (2026-12-22, the spell session's finding) a drink the game refused, read from the game's own answer only: the
+-- character itself says "Only Vanguards and Rangers of level 14 or above may drink this fluid." (potions.lua's
+-- description, said by the drinker), or "Sorry, not possible." comes back, within 2 seconds of the drink. The old test
+-- took any text with "can only be" or "may drink" as a refusal, and every weapon's look text says "It can only be
+-- wielded properly by ...": a tester that looked at a weapon never drank that potion again in its session (15 of 25
+-- caster deaths in NR16 and the 2026-12-22 band hours came after it). mine: the text is the character's own speech.
+H.REFUSAL_WINDOW, H.REFUSAL_RETRY = 2, 600
+function H.potionRefusal(text, mine, sinceDrink)
+    if not sinceDrink or sinceDrink < 0 or sinceDrink > H.REFUSAL_WINDOW then return false end
+    if text:find('^You see ') then return false end
+    if mine and text:find('^Only [%w ,]- may drink this %a+%.$') then return true end
+    if not mine and text == 'Sorry, not possible.' then return true end
+    return false
+end
+
+-- a struck-off potion is tried again after a while (a level gained may have lifted the refusal)
+function H.potionStillRefused(at, t)
+    return at ~= nil and t - at < H.REFUSAL_RETRY
+end
+
 -- the server's answer to a cast it refused
 local NOT_LEARNED = { 'learn this spell', 'vocation cannot', 'do not have enough level', 'need to learn', 'not learned',
     'mastery reaches', 'style ability', 'has become' }
 function H.onText(text)
     local lc = H.lastCast
-    if lc and clock() - lc.t < 1.5 then
+    -- (2026-12-22) only the game's answer: never a look ("You see ... has become ...") or a line with a speaker
+    if lc and clock() - lc.t < 1.5 and not text:find('^You see ') and not text:find('^[%a ]+: ') then
         local low = text:lower()
         for _, p in ipairs(NOT_LEARNED) do
             if low:find(p, 1, true) then
