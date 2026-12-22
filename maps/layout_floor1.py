@@ -187,29 +187,36 @@ def build(m):
     m.road((X0 + 130, Y0 + 220), (tx - 60, ty + th // 2 + 1), Z)            # river bank to the west road
     m.road((tx + tw // 2, Y0 + 368), (X0 + 304, Y0 + 368), Z)               # Shrine Path, to the toppled shrine
     m.road((X0 + 303, Y0 + 368), (X0 + 303, Y0 + 371), Z, width=2, wind=False)   # ... up to its broken north door (M5)
+    trails, joints = [], []          # MW6: laid at the end of this list by _wind_trails (winding, rounded turns)
     # from East Cross: the Bandit Track north and the Shard Track south (2-wide trails)
     for a, b in (((338, 285), (368, 285)), ((368, 285), (368, 226)), ((368, 226), (359, 224)), ((359, 224), (359, 220)),
                  ((338, 285), (338, 292)), ((338, 292), (366, 296)), ((366, 296), (366, 299)), ((234, 136), (239, 136))):
-        m.road((X0 + a[0], Y0 + a[1]), (X0 + b[0], Y0 + b[1]), Z, width=2, wind=False)
+        trails.append((a, b, 2))
+    joints.append(([(338, 285), (368, 285), (368, 226), (359, 224)], 2))
+    joints.append(([(338, 285), (338, 292), (366, 296)], 2))
     # gate trails (2 wide) from the roads to the hunting grounds' gates (FLOOR1_WILDS_PLAN.md 4.2)
     for a, b in (((153, 284), (153, 282)), ((323, 284), (323, 282)), ((231, 335), (206, 335)), ((206, 335), (206, 337)), ((230, 205), (228, 205)),
                  ((234, 199), (239, 199)), ((230, 152), (218, 152)), ((92, 282), (88, 282))):
-        m.road((X0 + a[0], Y0 + a[1]), (X0 + b[0], Y0 + b[1]), Z, width=2, wind=False)
+        trails.append((a, b, 2))
     # 10.4: trails to the three new grounds (the Bramble Run from the north road; Smugglers' Ridge and the Fallen Bastion
     # down the east edge to the Bandit Track)
     for path in NEW_GROUND_TRAILS.values():
         for a, b in zip(path, path[1:]):
-            m.road((X0 + a[0], Y0 + a[1]), (X0 + b[0], Y0 + b[1]), Z, width=2, wind=False)
+            trails.append((a, b, 2))
+        joints.append((path, 2))
     # Copse Road: Millcross's south side down past Wolf Copse to the Reedmarsh gate
     for a, b in (((70, 239), (92, 250)), ((92, 250), (92, 310)), ((92, 310), (70, 318)), ((70, 318), (70, 321))):
-        m.road((X0 + a[0], Y0 + a[1]), (X0 + b[0], Y0 + b[1]), Z, width=3, wind=False)
+        trails.append((a, b, 3))
+    joints.append(([(70, 239), (92, 250), (92, 310), (70, 318)], 3))
     # Cabin Lane: from the west cabins' back lane down to the Boar Meadow gate (a 2-wide trail)
-    m.road((X0 + 172, Y0 + 304), (X0 + 172, Y0 + 314), Z, width=2, wind=False)
-    m.road((X0 + 172, Y0 + 314), (X0 + 159, Y0 + 337), Z, width=2, wind=False)
+    trails.append(((172, 304), (172, 314), 2))
+    trails.append(((172, 314), (159, 337), 2))
 
     # Watch Road: from Millcross's north side up to the Old Watchtower's gate (the tower had no road before)
     for a, b in (((76, 194), (76, 110)), ((76, 110), (52, 84)), ((52, 84), (52, 74))):
-        m.road((X0 + a[0], Y0 + a[1]), (X0 + b[0], Y0 + b[1]), Z, width=2, wind=False)
+        trails.append((a, b, 2))
+    joints.append(([(76, 194), (76, 110), (52, 84), (52, 74)], 2))
+    _wind_trails(m, trails, joints)
 
     # ------------------------------------------------ the rebuilt hunting grounds (maps/wilds.py): walls, hub, four loops
     # 10.4 pass 4 (2026-12-06): the five widened grounds dig their caves with the map's random numbers, so a bigger ground
@@ -879,7 +886,7 @@ def build(m):
         S.prop(m, ox + px_, oy + py_, Z, pid)
     m.sign(ox + 18, oy + 5, Z, "The Outlaw Camp. Murderers wake here instead of in a temple. Nobody here will heal you.")
     m.points["outlaw_camp"] = (ox + 10, oy + 7, Z)
-    m.road((ox + 18, oy + 7), (X0 + 76, oy + 7), Z, width=2, wind=False)   # a track east to the Watch Road
+    _wind_trails(m, [((ox + 18 - X0, oy + 7 - Y0), (76, oy + 7 - Y0), 2)], [])   # a track east to the Watch Road (MW6: winds)
     m.zone("open", ox, oy, 18, 13, 7)
 
     # ------------------------------------------------ landmarks, lakes and forests (the world between the camps)
@@ -958,3 +965,56 @@ def build(m):
         m.clear_items(_spot[0], _spot[1], Z)               # trigger tiles must stay walkable
         m.points["secret_" + _sid] = (_spot[0], _spot[1], Z)
     m.rng.setstate(detail_rng)
+
+
+def _wind_trails(m, trails, joints):
+    """MW6 (2026-12-21): lay the country trails winding, with rounded turns, without moving anything else on the map.
+    The map's shared random numbers pick every road tile's look, so a winding trail (other tiles) would shift every
+    cave and grove built after it. So the old straight trails are laid first (the shared numbers move on exactly as
+    before), taken up again, and the winding ones laid with their own random numbers. trails: ((x, y), (x, y), width)
+    relative to the floor's corner; joints: (points, width) of trails with several legs."""
+    import random
+    box = set()
+    for (a, b, w) in trails:
+        for x in range(min(a[0], b[0]) - 8, max(a[0], b[0]) + 9):
+            for y in range(min(a[1], b[1]) - 8, max(a[1], b[1]) + 9):
+                box.add((X0 + x, Y0 + y, Z))
+    snap = {p: (m.ground.get(p), list(m.items[p]) if p in m.items else None, p in m.road_tiles) for p in box}
+    for (a, b, w) in trails:
+        m.road((X0 + a[0], Y0 + a[1]), (X0 + b[0], Y0 + b[1]), Z, width=w, wind=False)
+    for p, (g, it, road) in snap.items():
+        if g is None:
+            m.ground.pop(p, None)
+        else:
+            m.ground[p] = g
+        if it is None:
+            m.items.pop(p, None)
+        else:
+            m.items[p] = it
+        (m.road_tiles.add if road else m.road_tiles.discard)(p)
+    shared, m.rng = m.rng, random.Random(6606)
+    try:
+        for (a, b, w) in trails:
+            m.road((X0 + a[0], Y0 + a[1]), (X0 + b[0], Y0 + b[1]), Z, width=w, wind=True)
+        for pts, w in joints:
+            _round_joints(m, pts, w)
+    finally:
+        m.rng = shared
+
+def _round_joints(m, pts, width):
+    """MW6 (2026-12-21): the country trails were laid straight (wind=False) with square turns; now they wind, and the
+    inside of every turn between two legs of a trail is filled in, so a turn reads as a bend, not a corner."""
+    for (ax, ay), (jx, jy), (bx, by) in zip(pts, pts[1:], pts[2:]):
+        jx, jy = X0 + jx, Y0 + jy
+        d1 = ((jx - X0 - ax > 0) - (jx - X0 - ax < 0), (jy - Y0 - ay > 0) - (jy - Y0 - ay < 0))
+        d2 = ((bx - jx + X0 > 0) - (bx - jx + X0 < 0), (by - jy + Y0 > 0) - (by - jy + Y0 < 0))
+        for k in range(0, 4):
+            for j in range(0, 4):
+                if 0 < k + j <= 3:
+                    for w in range(width):
+                        x = jx - d1[0] * k + d2[0] * j + (w - width // 2) * abs(d1[1] or d2[1])
+                        y = jy - d1[1] * k + d2[1] * j + (w - width // 2) * abs(d1[0] or d2[0])
+                        p = (x, y, Z)
+                        if p in m.ground and not m.items.get(p) and p not in m.house and m.ground[p] in S.GRASS_IDS:
+                            m.ground[p] = m.pick("dirt")
+                            m.road_tiles.add(p)

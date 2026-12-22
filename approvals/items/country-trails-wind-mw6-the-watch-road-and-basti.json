@@ -1,0 +1,16 @@
+{
+  "id": "country-trails-wind-mw6-the-watch-road-and-basti",
+  "title": "Country trails wind (MW6): the Watch Road and Bastion track",
+  "kind": "map",
+  "date": "2026-12-21",
+  "status": "open",
+  "ask": "North of Millcross. The trails were ruler-straight with square corners; now they wander and bend. Does it read as a country track?",
+  "recommend": "Keep it.",
+  "old": [
+    ".local/map_review_2026-12-21/mw6/west_road.png"
+  ],
+  "new": [
+    ".local/map_review_2026-12-21/mw6/west_road_after.png"
+  ],
+  "pictures": []
+}

@@ -31,7 +31,7 @@ def _busy(m, z):
     return out
 
 
-def build(m, passes=3):
+def build(m, passes=5):
     import finished_check as FC
     import wilds
     block = wilds.blockers()
@@ -60,12 +60,15 @@ def build(m, passes=3):
             if z not in busy:
                 busy[z] = _busy(m, z)
             x1, y1, x2, y2 = f["box"]
+            # MW6 (2026-12-21): each edge its own random numbers, so a change in one place (a trail that now winds) no
+            # longer reshuffles how every later edge on the floor, caves included, is broken up
+            rng = random.Random(9091 + x1 * 7919 + y1 * 104729 + z * 31 + _)
             dx, dy = {"south": (0, 1), "north": (0, -1), "east": (1, 0), "west": (-1, 0)}[f["side"]]
             along = [(x, y1) for x in range(x1, x2 + 1)] if y1 == y2 else [(x1, y) for y in range(y1, y2 + 1)]
             step = rng.randint(8, 12)
             for k in range(rng.randint(3, 7), len(along) - 2, step):
                 done = False
-                for off in (0, 1, -1, 2, -2, 3):              # near the planned spot, the first that is safe
+                for off in (0, 1, -1, 2, -2, 3, -3, 4, -4, 5):   # near the planned spot, the first that is safe (MW6: wider)
                     i = k + off
                     if not 0 <= i < len(along):
                         continue
@@ -91,10 +94,22 @@ def build(m, passes=3):
                     if not done and not inside:               # else (never inside a ground: its trails are tuned) something set against the edge, where the
                         far = [(bx + dx * j, by + dy * j, z) for j in ((1, 2, 3, 4) if inside else (1, 2, 3))]   # open side is wide
                         wide = [(o[0] + dy * w + dx * j, o[1] + dx * w + dy * j, z) for w in (-1, 1) for j in (0, 1, 2)]
-                        if all(walk(p) and not m.items.get(p) for p in far) and all(walk(p) for p in wide)                                 and (o[0], o[1]) not in busy[z]:      # open both ways: never a pinch on a causeway
+                        if all(walk(p) and (z == 7 or not m.items.get(p)) for p in far) and all(walk(p) for p in wide)                                 and (o[0], o[1]) not in busy[z]:      # open both ways: never a pinch on a causeway
                             iid = rng.choice(DG.STALAGMITES) if z > 7 else rng.choice(S.BUSHES + S.TREES_BROAD)
                             m.put(o[0], o[1], z, iid)
                             done = True
+                    if not done and not inside and z == 7:
+                        # MW6 (2026-12-21): where the open side is too narrow for a bush (a strip between the world's
+                        # edge and the woods), a notch cut into the solid edge instead, two tiles of it kept behind
+                        behind = [(bx - dx * j, by - dy * j, z) for j in (1, 2)]
+                        sides = [(bx + dy, by + dx, z), (bx - dy, by - dx, z)]
+                        if all(nat(q) and not walk(q) for q in behind) and all(nat(q) for q in sides) \
+                                and (bx, by) not in busy[z] and walk(o) and m.ground.get(o) in S.GRASS_IDS:
+                            m.items.pop(b, None)
+                            m.ground[b] = m.ground[o]
+                            if walk(b):
+                                m.put(bx, by, z, rng.choice(S.FLOWERS + [3737]))
+                                done = True
                     if done:
                         fixed += 1
                         break
