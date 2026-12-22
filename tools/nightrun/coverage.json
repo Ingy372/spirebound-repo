@@ -32,6 +32,9 @@
   "auras.lua": {
    "not_tested": "auras: shop cosmetics"
   },
+  "beta.lua": {
+   "not_tested": "the friends' beta switch and welcome line (BT3): on only for the beta weekend, never on the night server; checked by the in-game test test_beta.lua and a real login on a test copy (tools/loadtest.py review --only BT3)"
+  },
   "beacons.lua": {
    "not_tested": "Floor Beacons: not yet built (roadmap PT2b)"
   },

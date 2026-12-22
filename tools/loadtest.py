@@ -2624,6 +2624,32 @@ HB19_CASES = [dict(name="HB19 the manor's banners take the owner's outfit colour
 REVIEW_CASES += HB19_CASES
 
 
+# BT3: the friends' beta welcome line (lib/spirebound/beta.lua, scripts/spirebound/beta.lua). Run with the switch on
+# for this test copy only: SPIRE_BETA=1 SPIRE_BETA_WIPE="Monday 5 January" python3 tools/loadtest.py review --only BT3.
+# A real login listens (loadbot "listen") for every packet that carries "Spirebound beta"; the line must arrive once,
+# with the wipe date, !rules and !report.
+_BT3_HEARD = "/tmp/bt3_heard_%d.txt" % os.getpid()
+
+
+def _check_bt3(lines):
+    if os.environ.get("SPIRE_BETA") != "1":
+        return False, "the test copy was not started with SPIRE_BETA=1 (the beta switch is off)"
+    try:
+        rows = Path(_BT3_HEARD).read_text().splitlines()
+    except OSError:
+        rows = []
+    texts = [bytes.fromhex(r.split()[1]).decode("latin-1", "replace") for r in rows if len(r.split()) == 2]
+    date = os.environ.get("SPIRE_BETA_WIPE") or "when the beta ends"
+    good = [x for x in texts if date in x and "!rules" in x and "!report bug" in x]
+    return len(good) == 1, "%d packet(s) carried the beta line, %d with the date (%s), !rules and !report bug" % (
+        len(texts), len(good), date)
+
+
+BT3_CASES = [dict(name="BT3 a real login reads the beta welcome line (wipe date, !rules, !report)", voc=4, level=30, stay=8,
+                  logins=[[(1, "listen", _BT3_HEARD + " Spirebound beta"), (8, "say", "hello")]], check=_check_bt3)]
+REVIEW_CASES += BT3_CASES
+
+
 # QA23 (Q140): task and quest kills count for a party member only if they would share the experience. A real party of
 # four level-30s and a level-10 (the engine's invite and join), all on the Meadow Wolf task, round one tough wolf: the
 # leader and a level-30 mate fight it; the level-10 hits it for a few seconds, then stops; a level-30 stands idle beside

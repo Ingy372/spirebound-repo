@@ -40,7 +40,8 @@ function C.reset()
 end
 
 function C.target(s)
-	return (s or C.state()).target or D.target
+	-- BT3: while the friends' beta is on the bar is smaller (Q141); a GM-set target (/camp target) still wins
+	return (s or C.state()).target or (SpireBeta and SpireBeta.on() and SpireBeta.CAMP_TARGET) or D.target
 end
 
 -- milestone thresholds scale with a GM-set target (/camp target N)

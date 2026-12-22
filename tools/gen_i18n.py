@@ -51,6 +51,10 @@ EXACT = [
  ("Hunting task", "Tarefa de caça", "Tarea de caza"),
  ("Top climbers", "Melhores escaladores", "Mejores escaladores"),
  ("The Memorial", "O Memorial", "El Memorial"),
+ # BT3: the friends' beta welcome line (lib/spirebound/beta.lua SpireBeta.welcome), no wipe date set
+ ("Welcome to the Spirebound beta! Everything here is wiped when the beta ends. Say !rules to read the rules, and !report bug, <what happened> to tell us about a bug.",
+  "Bem-vindo ao beta de Spirebound! Tudo aqui será apagado quando o beta terminar. Diga !rules para ler as regras, e !report bug, <o que aconteceu> para nos contar sobre um erro.",
+  "¡Bienvenido a la beta de Spirebound! Todo aquí se borrará cuando termine la beta. Di !rules para leer las reglas, y !report bug, <qué pasó> para contarnos un error."),
 ]
 
 # (Lua pattern, Portuguese replacement, Spanish replacement); %1.. are captures
@@ -79,6 +83,10 @@ RULES = [
  ("^%[ %] Floor (%d+) %- %?%?%?(.*)$", "[ ] Andar %1 - ???%2", "[ ] Piso %1 - ???%2"),
  ("^(%s*)%[x%] (.-) %- caught (%d+), best ([%d%.]+) kg$", "%1[x] %2 - pescados %3, melhor %4 kg", "%1[x] %2 - pescados %3, mejor %4 kg"),
  ("^(%d+) of (%d+) defeated%.$", "%1 de %2 derrotados.", "%1 de %2 derrotados."),
+ # BT3: the beta welcome line with its wipe date (the date as Jay writes it)
+ ("^Welcome to the Spirebound beta! Everything here is wiped on (.-)%. Say !rules to read the rules, and !report bug, <what happened> to tell us about a bug%.$",
+  "Bem-vindo ao beta de Spirebound! Tudo aqui será apagado em %1. Diga !rules para ler as regras, e !report bug, <o que aconteceu> para nos contar sobre um erro.",
+  "¡Bienvenido a la beta de Spirebound! Todo aquí se borrará el %1. Di !rules para leer las reglas, y !report bug, <qué pasó> para contarnos un error."),
  ("^Reward: (%d+) gold, (%d+) task points?%.$", "Recompensa: %1 de ouro, %2 ponto(s) de tarefa.", "Recompensa: %1 de oro, %2 punto(s) de tarea."),
 ]
 
