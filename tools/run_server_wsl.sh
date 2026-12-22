@@ -7,7 +7,24 @@ set -euo pipefail
 WIN_REPO="${1:-/mnt/c/Users/Muth3/Desktop/spirebound-repo}"
 SB=/root/sb
 mkdir -p "$SB"
-rsync -a --delete --exclude .git --exclude .claude --exclude .build --exclude .cache --exclude .local --exclude backups --exclude screenshots --exclude 'server/local.env' "$WIN_REPO/" "$SB/"
+# The friends' beta (BT1): `python tools/beta_check.py --start-mode beta --commit <sha>` writes "beta <sha>" into
+# .local/beta/start-mode. Every start from then on (Restart-Server, Start-Spirebound, the night watch's restart after a
+# crash) copies exactly that commit, not the working folder other sessions keep editing, and runs with the test commands
+# off and the beta switch on, until `--start-mode dev`. A beta start with SPIRE_DEV=1 is refused.
+MODE=""; BETA_SHA=""
+[[ -f "$WIN_REPO/.local/beta/start-mode" ]] && read -r MODE BETA_SHA < <(tr -d '\r' < "$WIN_REPO/.local/beta/start-mode") || true
+SRC="$WIN_REPO"
+if [[ "$MODE" == "beta" ]]; then
+  [[ "$BETA_SHA" =~ ^[0-9a-f]{7,40}$ ]] || { echo "REFUSED: the beta start mode names no commit (python tools/beta_check.py --start-mode beta --commit <sha>)"; exit 1; }
+  SRC=/root/sb_beta_src
+  rm -rf "$SRC.new" && mkdir -p "$SRC.new"
+  git -c safe.directory='*' -C "$WIN_REPO" archive "$BETA_SHA" | tar -x -C "$SRC.new" || { echo "REFUSED: could not copy the beta commit $BETA_SHA"; exit 1; }
+  rm -rf "$SRC" && mv "$SRC.new" "$SRC"
+  echo "Beta start: the server is built from commit $BETA_SHA, not from the working folder."
+fi
+rsync -a --delete --exclude .git --exclude .claude --exclude .build --exclude .cache --exclude .local --exclude backups --exclude screenshots --exclude 'server/local.env' "$SRC/" "$SB/"
+# the wiki's pictures are drawn on Windows and never committed: kept from the working folder
+[[ "$SRC" != "$WIN_REPO" && -d "$WIN_REPO/website/public/wiki/img" ]] && rsync -a "$WIN_REPO/website/public/wiki/img/" "$SB/website/public/wiki/img/" || true
 cd "$SB"
 # files written on Windows may have CRLF line endings; the Linux tools need LF
 find tools -name '*.sh' -o -name '*.py' | xargs sed -i 's/\r$//'
@@ -19,10 +36,7 @@ for _ in $(seq 1 20); do mysqladmin ping >/dev/null 2>&1 && break; sleep 1; done
 MYSQL_HOST="${MYSQL_HOST:-127.0.0.1}" MYSQL_USER="${MYSQL_USER:-spire}" MYSQL_PASS="${MYSQL_PASS:-spiretest}" MYSQL_DATABASE="${MYSQL_DATABASE:-spirebound}"
 export MYSQL_HOST MYSQL_USER MYSQL_PASS MYSQL_DATABASE
 # Jay's PC is the dev server: the autopilot's /pilot commands load (review A6-2). A public server runs with SPIRE_DEV=0.
-# The friends' beta (BT1): `python tools/beta_check.py --start-mode beta` writes "beta" into .local/beta/start-mode, and
-# every start from then on (Restart-Server, Start-Spirebound, the night watch's restart after a crash) runs with the test
-# commands off and the beta switch on, until `--start-mode dev`. A beta start with SPIRE_DEV=1 is refused.
-MODE=$(tr -d '\r\n ' < "$WIN_REPO/.local/beta/start-mode" 2>/dev/null || true)
+# (the beta start mode, read above)
 if [[ "$MODE" == "beta" ]]; then
   if [[ "${SPIRE_DEV:-0}" == "1" ]]; then echo "REFUSED: a beta start must not have SPIRE_DEV=1 (the test commands would load)"; exit 1; fi
   export SPIRE_DEV=0 SPIRE_BETA=1

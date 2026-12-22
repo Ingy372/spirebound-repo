@@ -69,6 +69,7 @@ def wsl(script_text, *args, timeout=3600):
 
 MODE_FILE = LOCAL / "start-mode"   # read by tools/run_server_wsl.sh at every start
 LOCK_REASON = "beta: test account locked"
+OWNER_ACCOUNT = "jay"   # Jay's own account: the only one that may hold gamemaster rights during the beta
 # the test accounts: the repo's and the testers' (ordinary accounts only; never a gamemaster account, never a player's)
 TEST_ACCOUNTS = ("a.type <= 1 AND (a.email LIKE '%@localhost' OR a.email LIKE '%.local' OR a.email LIKE '%.test' "
                  "OR a.email LIKE '%.example') AND NOT EXISTS (SELECT 1 FROM players p WHERE p.account_id = a.id AND p.group_id > 1)")
@@ -80,9 +81,18 @@ UNLOCK_SQL = "DELETE FROM account_bans WHERE reason = '%s';" % LOCK_REASON
 
 def start_mode():
     try:
-        return MODE_FILE.read_text().strip() or "dev"
+        return (MODE_FILE.read_text().split() or ["dev"])[0]
     except OSError:
         return "dev"
+
+
+def start_commit():
+    """The commit a beta start builds from (the second word of the start-mode file)."""
+    try:
+        w = MODE_FILE.read_text().split()
+    except OSError:
+        return ""
+    return w[1] if len(w) > 1 else ""
 
 
 def live_sql(statement):
@@ -92,23 +102,9 @@ def live_sql(statement):
     return out.strip().splitlines()[-1] if out.strip() else "?"
 
 
-BETA_STEPS = """## The beta start, step by step (the lead's restart)
-
-1. Choose the beta commit and run `python tools/beta_check.py --commit <sha> --write` (about 15 minutes). Everything but the
-   start steps below must be PASS; the gamemaster passwords are Jay's to change (the check stays FAIL until he has).
-2. `python tools/beta_check.py --start-mode beta`: every start from now on (Restart-Server, Start-Spirebound, the night
-   watch's restart after a crash) runs with the test commands off (SPIRE_DEV=0) and the beta switch on (SPIRE_BETA=1);
-   a start with SPIRE_DEV=1 is refused, and the game itself turns the beta off if the test commands are loaded.
-3. `python tools/beta_check.py --lock-test-accounts`: the 11 test accounts can no longer log in (a ban with its own reason,
-   so nothing else is touched). Gamemaster accounts and players' accounts are never locked.
-4. Set the wipe date and play hours Jay gives (`SpireBeta.WIPE_DATE`, `SpireBeta.PLAY_HOURS` in lib/spirebound/beta.lua),
-   commit, and run step 1 on that commit if anything else changed.
-5. `windows\Restart-Server.ps1` (asks the traffic board first; backs up the world first).
-6. `python tools/beta_check.py --no-copy`: "The running live server is the beta" must be PASS (the welcome line's switch
-   is on, every test-only script says it did not load). Nobody changes the live copy until the weekend ends.
-
-After the weekend: `--start-mode dev`, `--unlock-test-accounts`, then the wipe (docs/playtests/beta/weekend-sheet.md).
-"""
+START_PAGE = ROOT / "docs" / "playtests" / "beta" / "beta-start.md"   # the ordered beta start steps, one page
+BETA_STEPS = ("## The beta start\n\nThe ordered steps are on one page: `docs/playtests/beta/beta-start.md` "
+              "(`python tools/beta_check.py --steps` prints it).\n")
 
 
 # ---------------------------------------------------------------- 1. the commit's own files
@@ -126,16 +122,20 @@ def static_checks(sha):
          ("set in " + ", ".join(bad)) if bad else "SPIRE_SHOP_TEST, SPIRE_LOADTEST and SPIRE_TESTS appear in no live start script")
 
     run = starts["tools/run_server_wsl.sh"]
-    guard = 'MODE" == "beta"' in run and "REFUSED: a beta start must not have SPIRE_DEV=1" in run
+    guard = ('MODE" == "beta"' in run and "REFUSED: a beta start must not have SPIRE_DEV=1" in run
+             and 'archive "$BETA_SHA"' in run)
     note("PASS" if guard else "FAIL", "The live start has a beta mode that turns the test commands off and refuses SPIRE_DEV=1",
-         "tools/run_server_wsl.sh reads .local/beta/start-mode: 'beta' starts with SPIRE_DEV=0 and SPIRE_BETA=1 (also after the "
-         "night watch's crash restart) and refuses a start with SPIRE_DEV=1" if guard else "no beta mode in tools/run_server_wsl.sh")
+         "tools/run_server_wsl.sh reads .local/beta/start-mode: 'beta <commit>' builds from exactly that commit (not the working "
+         "folder), starts with SPIRE_DEV=0 and SPIRE_BETA=1 (also after the night watch's crash restart) and refuses SPIRE_DEV=1" if guard else "no beta mode in tools/run_server_wsl.sh")
     beta_lua = show(sha, "server/data-spirebound/lib/spirebound/beta.lua")
     note("PASS" if 'os.getenv("SPIRE_DEV") == "1"' in beta_lua else "FAIL", "The game itself never calls a server with test commands a beta",
          "lib/spirebound/beta.lua turns the beta switch off when SPIRE_DEV=1 (tried for real below)")
-    mode = start_mode()
-    note("PASS" if mode == "beta" else "FAIL", "This PC's start mode is beta (test commands off at the next start)",
-         f"start mode: {mode}" + ("" if mode == "beta" else ": step 2 of the beta start, `python tools/beta_check.py --start-mode beta`"))
+    mode, msha = start_mode(), start_commit()
+    same = mode == "beta" and msha and sha.startswith(msha[:7]) and git("rev-parse", msha).strip() == sha
+    note("PASS" if same else "FAIL", "This PC's start mode is beta, built from this commit (test commands off at the next start)",
+         (f"start mode: beta, commit {msha[:8]}" if same else
+          f"start mode: beta, but for commit {msha[:8]}, not {sha[:8]}" if mode == "beta" else
+          f"start mode: {mode}: step 7 of the beta start, `python tools/beta_check.py --start-mode beta --commit {sha[:8]}`"))
 
     dev_files = [p for p in git("ls-tree", "-r", "--name-only", sha, "server/data-spirebound/scripts/spirebound/").split()
                  if Path(p).name.startswith("dev_")]
@@ -219,7 +219,7 @@ echo "GM"; $M -e "SELECT a.name, a.type, IFNULL(GROUP_CONCAT(CONCAT(p.name,':',p
 echo "TEST"; $M -e "SELECT name FROM accounts WHERE email LIKE '%@localhost' OR email LIKE '%.local' OR email LIKE '%.test' OR email LIKE '%.example' OR email='@god'"
 echo "COINS"; $M -e "SELECT IFNULL(SUM(coins),0)+IFNULL(SUM(coins_transferable),0) FROM accounts"
 echo "HASH"; S=$(grep -o "'god', '@god', '[0-9a-f]*'" /root/sb/.build/server/schema.sql | grep -o "[0-9a-f]\{40\}")
-$M -e "SELECT CONCAT(name, IF(password='$S',' canary-default','')) FROM accounts WHERE name='god'"
+$M -e "SELECT CONCAT(a.name, IF(a.password='$S',' canary-default','')) FROM accounts a WHERE a.type>1 OR EXISTS (SELECT 1 FROM players p WHERE p.account_id=a.id AND p.group_id>1)"
 # every gamemaster account against every test password the repo writes down (read here, never kept or printed)
 cd /root/sb/tools 2>/dev/null && $M -e "SELECT a.name, a.password FROM accounts a WHERE a.type>1 OR EXISTS (SELECT 1 FROM players p WHERE p.account_id=a.id AND p.group_id>1)" | python3 -c "
 import re, sys, account_security as s
@@ -252,21 +252,26 @@ def _live_checks():
             sec.setdefault(cur, []).append(line.strip())
     gm = [" ".join(l.split("\t")) for l in sec.get("GM", []) if l]
     note("INFO", "Accounts with gamemaster rights on the live database", "; ".join(gm) or "none")
-    known = sorted({l.split()[0] for l in sec.get("HASH", []) if l.endswith("canary-default") or " repo-password " in l + " "})
+    others = [g.split()[0] for g in gm if g.split()[0] != OWNER_ACCOUNT]
+    note("FAIL" if others else "PASS", "Only Jay's own account holds gamemaster rights",
+         ("also: " + ", ".join(others) + " (Jay, 2026-12-22: \"delete the extra account, we can make another if we find a "
+          "purpose for it\")") if others else "no other account or character has gamemaster rights")
+    default = {l.split()[0] for l in sec.get("HASH", []) if l.endswith("canary-default")}
+    known = sorted(default | {l.split()[0] for l in sec.get("HASH", []) if " repo-password " in l + " "})
     if known:
         note("FAIL", "No gamemaster account has a password anyone could know",
              " and ".join(known) + ": " + ", ".join(
-                 ("god has Canary's own default password (the same on every Canary server)" if n == "god" else
+                 (f"{n} has Canary's own default password (the same on every Canary server)" if n in default else
                   f"{n} still has the test password written in server/sql/dev_accounts.sql") for n in known)
              + ". Gamemaster rights. Over Tailscale a friend reaches the login page; one guess is enough. Jay's to change "
-             "(the lead has told him); this check stays FAIL until neither has a known password")
+             "(the lead has told him); this check stays FAIL until no gamemaster account has a known password")
     else:
         note("PASS", "No gamemaster account has a password anyone could know", "")
     test = [l for l in sec.get("TEST", []) if l and l not in ("god", "jay")]
     locked = set(l for l in sec.get("LOCKED", []) if l)
     open_ = [n for n in test if n not in locked]
     note("PASS" if not open_ else "FAIL", "The test accounts are locked for the beta",
-         f"{len(test) - len(open_)} of {len(test)} locked" + (f"; open: {', '.join(open_)}: step 3 of the beta start, "
+         f"{len(test) - len(open_)} of {len(test)} locked" + (f"; open: {', '.join(open_)}: step 8 of the beta start, "
          "`python tools/beta_check.py --lock-test-accounts` (undone after the weekend with --unlock-test-accounts)" if open_ else ""))
     coins = (sec.get("COINS") or ["?"])[0]
     note("PASS" if coins == "0" else "FAIL", "No account holds store coins", f"coins on all accounts: {coins}")
@@ -324,12 +329,17 @@ if [[ "$STAGE" == "plain" ]]; then
   grep -q "the friends' beta is on" "$T/.build/devbeta.log" && echo "DEVBETA on" || true
   # the live start's beta mode (tools/run_server_wsl.sh), its own lines run against a scratch folder
   S=/root/bt1_modetest; rm -rf "$S"; mkdir -p "$S/.local/beta"
-  sed -n '/^MODE=\$(/,/^if \[\[ "\${SPIRE_BETA/p' "$T/tools/run_server_wsl.sh" > /root/bt1_mode.sh
-  try() { (cd "$S"; WIN_REPO="$S" bash -c "$1; source /root/bt1_mode.sh; echo \"dev=\$SPIRE_DEV beta=\${SPIRE_BETA:-0}\"" 2>&1 | tail -1); }
-  echo beta > "$S/.local/beta/start-mode"
+  # (its source choice and its switches only: never its copy into /root/sb; the beta source goes to a scratch folder)
+  { sed -n '/^MODE=""; BETA_SHA=""/,/^fi$/p' "$T/tools/run_server_wsl.sh"; sed -n '/^# (the beta start mode, read above)/,/^if \[\[ "\${SPIRE_BETA/p' "$T/tools/run_server_wsl.sh"; } \
+    | sed 's#"\$WIN_REPO/.local/beta/start-mode"#"$MODEFILE"#g; s#/root/sb_beta_src#/root/bt1_modetest_src#g' > /root/bt1_mode.sh
+  grep -q '/root/sb"\|"\$SB/"' /root/bt1_mode.sh && { echo "MODE unsafe: the extract would touch /root/sb"; exit 1; }
+  try() { (cd "$S"; WIN_REPO="$W" MODEFILE="$S/.local/beta/start-mode" bash -c "$1; source /root/bt1_mode.sh; echo \"dev=\$SPIRE_DEV beta=\${SPIRE_BETA:-0} src=\$( [[ -f /root/bt1_modetest_src/tools/beta_check.py && \$SRC == /root/bt1_modetest_src ]] && echo commit || echo folder)\"" 2>&1 | tail -1); }
+  echo "beta $SHA" > "$S/.local/beta/start-mode"
   echo "MODE beta: $(try 'unset SPIRE_DEV')"
   echo "MODE beta+dev1: $(try 'export SPIRE_DEV=1')"
-  rm -f "$S/.local/beta/start-mode"
+  echo beta > "$S/.local/beta/start-mode"
+  echo "MODE beta-nocommit: $(try 'unset SPIRE_DEV')"
+  rm -f "$S/.local/beta/start-mode"; rm -rf /root/bt1_modetest_src
   echo "MODE none: $(try 'unset SPIRE_DEV')"
   echo "MODE none+beta1+dev1: $(try 'export SPIRE_DEV=1 SPIRE_BETA=1')"
   rm -rf "$S"
@@ -363,7 +373,7 @@ def running_check():
         note("FAIL", "The running live server is the beta", "the beta switch was refused: the server runs with the test commands loaded")
     else:
         note("WAIT", "The running live server is the beta", f"not yet (beta switch {'on' if on else 'off'}, {skipped} test-only "
-             "scripts not loaded): the beta restart is step 5 of the beta start")
+             "scripts not loaded): the beta restart is step 9 of the beta start")
 
 
 def copy_checks(sha):
@@ -401,9 +411,9 @@ def copy_checks(sha):
          "A start with the beta switch and SPIRE_DEV=1 is not a beta (the game refuses it)",
          "the game logged 'beta refused' and kept the switch off" if "DEVBETA refused" in out else "the beta came on with the test commands loaded")
     modes = dict(re.findall(r"^MODE (\S+): (.*)$", out, re.M))
-    want = {"beta": "dev=0 beta=1", "none": "dev=1 beta=0"}
+    want = {"beta": "dev=0 beta=1 src=commit", "none": "dev=1 beta=0 src=folder"}
     ok = (all(modes.get(k) == v for k, v in want.items()) and "REFUSED" in modes.get("beta+dev1", "")
-          and "REFUSED" in modes.get("none+beta1+dev1", ""))
+          and "REFUSED" in modes.get("none+beta1+dev1", "") and "REFUSED" in modes.get("beta-nocommit", ""))
     note("PASS" if ok else "FAIL", "The live start's beta mode (tools/run_server_wsl.sh, its own lines run on a scratch folder)",
          "; ".join(f"{k}: {v}" for k, v in modes.items()) or "no reading")
 
@@ -646,12 +656,18 @@ def main():
     if a.inside:
         return {"probes": inside_probes, "signup": inside_signup, "lock": inside_lock}[a.inside]()
     if a.steps:
-        return print(BETA_STEPS)
+        return print(START_PAGE.read_text(encoding="utf-8"))
     if a.start_mode:
         LOCAL.mkdir(parents=True, exist_ok=True)
-        MODE_FILE.write_text(a.start_mode + "\n")
-        return print(f"start mode: {a.start_mode} (" + ("the next start runs with the test commands off and the beta switch on"
-                     if a.start_mode == "beta" else "the next start runs as Jay's dev server, test commands on") + ")")
+        if a.start_mode == "beta":
+            sha = git("rev-parse", a.commit).strip()
+            if not re.fullmatch(r"[0-9a-f]{40}", sha):
+                raise SystemExit(f"no such commit: {a.commit}")
+            MODE_FILE.write_text(f"beta {sha}\n")
+            return print(f"start mode: beta, commit {sha[:8]}: every start from now on builds exactly that commit, with the test "
+                         "commands off and the beta switch on")
+        MODE_FILE.write_text("dev\n")
+        return print("start mode: dev: the next start runs as Jay's dev server from the working folder, test commands on")
     if a.lock_test_accounts or a.unlock_test_accounts:
         n = live_sql(LOCK_SQL if a.lock_test_accounts else UNLOCK_SQL)
         return print(f"test accounts locked on the live database: {n}")
