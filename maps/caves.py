@@ -191,14 +191,19 @@ def dress_feature(m, kind, spot, z, cells, dark, avoid):
                 put(x, y, rng.choice(DG.RUBBLE + [1822]))
             elif rng.random() < 0.3:
                 put(x, y, rng.choice(DG.DEBRIS))
-    elif kind in ("store", "camp"):
+    elif kind == "camp":                                   # MW5 (2026-12-21): the miners' own things first, then a
+        put(fx, fy, 1996)                                  # few crates (they used to take the camp's spots, so it read
+        put(fx - 2, fy - 1, 5543)                          # as one more store): a cold ring of stones, their woodpile,
+        put(fx + 2, fy - 1, 5488); put(fx + 2, fy + 1, 5488)   # two straw beds, a pick, a shovel and a coil of rope
+        put(fx - 1, fy + 2, 3456); put(fx + 1, fy + 2, 3457); put(fx - 3, fy + 1, 3003)
+        for x, y in room:
+            if abs(x - fx) + abs(y - fy) >= 4 and rng.random() < 0.08 \
+                    and all((x + a, y + b) in cells for a in (-1, 0, 1) for b in (-1, 0, 1)):
+                put(x, y, rng.choice([2519, 2523]))
+    elif kind == "store":
         for x, y in room:
             if rng.random() < 0.2 and all((x + a, y + b) in cells for a in (-1, 0, 1) for b in (-1, 0, 1)):
                 put(x, y, rng.choice([2519, 117, 118, 2523]))
-        if kind == "camp":
-            put(fx, fy, 5543)
-            if not dark:
-                put(fx + 2, fy + 1, 1996)
     elif kind == "crypt":
         for x, y in room:
             if rng.random() < 0.2 and all((x + a, y + b) in cells for a in (-1, 0, 1) for b in (-1, 0, 1)):

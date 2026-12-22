@@ -1,0 +1,683 @@
+{
+ "name": "mw5_caves",
+ "about": "MW5 played test (2026-12-21): down the stairs of every Floor 1 party cave, to its feature chamber and its furthest pack, and back up; plus the maze's level 7.",
+ "character": "Pilot Vanguard",
+ "timeout": 3000,
+ "steps": [
+  {
+   "do": "jump",
+   "to": [
+    1232,
+    1040,
+    7
+   ],
+   "note": "maze level 7"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "mwlook_maze_z7"
+  },
+  {
+   "do": "say",
+   "text": "/pilot emptybag"
+  },
+  {
+   "do": "say",
+   "text": "/pilot level 80"
+  },
+  {
+   "do": "say",
+   "text": "/pilot gear 4"
+  },
+  {
+   "do": "say",
+   "text": "/pilot give 266, 60"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1358,
+    1202,
+    7
+   ],
+   "note": "bandit road: at the stair"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "walk",
+   "to": [
+    1358,
+    1203,
+    7
+   ],
+   "arrive_z": 8,
+   "timeout": 20,
+   "note": "bandit road: down the stair"
+  },
+  {
+   "do": "watch",
+   "seconds": 2,
+   "note": "bandit road: down the stair"
+  },
+  {
+   "do": "walk",
+   "to": [
+    1354,
+    1189,
+    8
+   ],
+   "fight": true,
+   "timeout": 90,
+   "note": "bandit road: feature (store)"
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "bandit road: feature (store)"
+  },
+  {
+   "do": "shot",
+   "name": "mw5_bandit_road_feature"
+  },
+  {
+   "do": "walk",
+   "to": [
+    1293,
+    1148,
+    8
+   ],
+   "fight": true,
+   "timeout": 120,
+   "note": "bandit road: far pack"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "bandit road: far pack"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "walk",
+   "to": [
+    1358,
+    1202,
+    7
+   ],
+   "fight": true,
+   "arrive_z": 7,
+   "timeout": 120,
+   "note": "bandit road: back up the stair"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1287,
+    1199,
+    8
+   ],
+   "note": "burrow hills: at the stair"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "walk",
+   "to": [
+    1287,
+    1200,
+    8
+   ],
+   "arrive_z": 9,
+   "timeout": 20,
+   "note": "burrow hills: down the stair"
+  },
+  {
+   "do": "watch",
+   "seconds": 2,
+   "note": "burrow hills: down the stair"
+  },
+  {
+   "do": "walk",
+   "to": [
+    1295,
+    1192,
+    9
+   ],
+   "fight": true,
+   "timeout": 90,
+   "note": "burrow hills: feature (nest)"
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "burrow hills: feature (nest)"
+  },
+  {
+   "do": "shot",
+   "name": "mw5_burrow_hills_feature"
+  },
+  {
+   "do": "walk",
+   "to": [
+    1312,
+    1216,
+    9
+   ],
+   "fight": true,
+   "timeout": 120,
+   "note": "burrow hills: far pack"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "burrow hills: far pack"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "walk",
+   "to": [
+    1287,
+    1199,
+    8
+   ],
+   "fight": true,
+   "arrive_z": 8,
+   "timeout": 120,
+   "note": "burrow hills: back up the stair"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1329,
+    1114,
+    7
+   ],
+   "note": "fallen bastion: at the stair"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "walk",
+   "to": [
+    1329,
+    1115,
+    7
+   ],
+   "arrive_z": 8,
+   "timeout": 20,
+   "note": "fallen bastion: down the stair"
+  },
+  {
+   "do": "watch",
+   "seconds": 2,
+   "note": "fallen bastion: down the stair"
+  },
+  {
+   "do": "walk",
+   "to": [
+    1347,
+    1125,
+    8
+   ],
+   "fight": true,
+   "timeout": 90,
+   "note": "fallen bastion: feature (crypt)"
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "fallen bastion: feature (crypt)"
+  },
+  {
+   "do": "shot",
+   "name": "mw5_fallen_bastion_feature"
+  },
+  {
+   "do": "walk",
+   "to": [
+    1267,
+    1168,
+    8
+   ],
+   "fight": true,
+   "timeout": 120,
+   "note": "fallen bastion: far pack"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "fallen bastion: far pack"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "walk",
+   "to": [
+    1329,
+    1114,
+    7
+   ],
+   "fight": true,
+   "arrive_z": 7,
+   "timeout": 120,
+   "note": "fallen bastion: back up the stair"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1251,
+    1145,
+    7
+   ],
+   "note": "old quarry: at the stair"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "walk",
+   "to": [
+    1251,
+    1146,
+    7
+   ],
+   "arrive_z": 8,
+   "timeout": 20,
+   "note": "old quarry: down the stair"
+  },
+  {
+   "do": "watch",
+   "seconds": 2,
+   "note": "old quarry: down the stair"
+  },
+  {
+   "do": "walk",
+   "to": [
+    1273,
+    1138,
+    8
+   ],
+   "fight": true,
+   "timeout": 90,
+   "note": "old quarry: feature (camp)"
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "old quarry: feature (camp)"
+  },
+  {
+   "do": "shot",
+   "name": "mw5_old_quarry_feature"
+  },
+  {
+   "do": "walk",
+   "to": [
+    1319,
+    1105,
+    8
+   ],
+   "fight": true,
+   "timeout": 120,
+   "note": "old quarry: far pack"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "old quarry: far pack"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "walk",
+   "to": [
+    1251,
+    1145,
+    7
+   ],
+   "fight": true,
+   "arrive_z": 7,
+   "timeout": 120,
+   "note": "old quarry: back up the stair"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1351,
+    1344,
+    7
+   ],
+   "note": "shard fields: at the stair"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "walk",
+   "to": [
+    1351,
+    1345,
+    7
+   ],
+   "arrive_z": 8,
+   "timeout": 20,
+   "note": "shard fields: down the stair"
+  },
+  {
+   "do": "watch",
+   "seconds": 2,
+   "note": "shard fields: down the stair"
+  },
+  {
+   "do": "walk",
+   "to": [
+    1371,
+    1327,
+    8
+   ],
+   "fight": true,
+   "timeout": 90,
+   "note": "shard fields: feature (grotto)"
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "shard fields: feature (grotto)"
+  },
+  {
+   "do": "shot",
+   "name": "mw5_shard_fields_feature"
+  },
+  {
+   "do": "walk",
+   "to": [
+    1298,
+    1283,
+    8
+   ],
+   "fight": true,
+   "timeout": 120,
+   "note": "shard fields: far pack"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "shard fields: far pack"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "walk",
+   "to": [
+    1351,
+    1344,
+    7
+   ],
+   "fight": true,
+   "arrive_z": 7,
+   "timeout": 120,
+   "note": "shard fields: back up the stair"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1347,
+    1040,
+    7
+   ],
+   "note": "smugglers ridge: at the stair"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "walk",
+   "to": [
+    1347,
+    1041,
+    7
+   ],
+   "arrive_z": 8,
+   "timeout": 20,
+   "note": "smugglers ridge: down the stair"
+  },
+  {
+   "do": "watch",
+   "seconds": 2,
+   "note": "smugglers ridge: down the stair"
+  },
+  {
+   "do": "walk",
+   "to": [
+    1352,
+    1028,
+    8
+   ],
+   "fight": true,
+   "timeout": 90,
+   "note": "smugglers ridge: feature (counting)"
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "smugglers ridge: feature (counting)"
+  },
+  {
+   "do": "shot",
+   "name": "mw5_smugglers_ridge_feature"
+  },
+  {
+   "do": "walk",
+   "to": [
+    1381,
+    1107,
+    8
+   ],
+   "fight": true,
+   "timeout": 120,
+   "note": "smugglers ridge: far pack"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "smugglers ridge: far pack"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "walk",
+   "to": [
+    1347,
+    1040,
+    7
+   ],
+   "fight": true,
+   "arrive_z": 7,
+   "timeout": 120,
+   "note": "smugglers ridge: back up the stair"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1202,
+    1157,
+    7
+   ],
+   "note": "thornsnap hollow: at the stair"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "walk",
+   "to": [
+    1202,
+    1158,
+    7
+   ],
+   "arrive_z": 8,
+   "timeout": 20,
+   "note": "thornsnap hollow: down the stair"
+  },
+  {
+   "do": "watch",
+   "seconds": 2,
+   "note": "thornsnap hollow: down the stair"
+  },
+  {
+   "do": "walk",
+   "to": [
+    1170,
+    1146,
+    8
+   ],
+   "fight": true,
+   "timeout": 90,
+   "note": "thornsnap hollow: feature (shaft)"
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "thornsnap hollow: feature (shaft)"
+  },
+  {
+   "do": "shot",
+   "name": "mw5_thornsnap_hollow_feature"
+  },
+  {
+   "do": "walk",
+   "to": [
+    1264,
+    1119,
+    8
+   ],
+   "fight": true,
+   "timeout": 120,
+   "note": "thornsnap hollow: far pack"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "thornsnap hollow: far pack"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "walk",
+   "to": [
+    1202,
+    1157,
+    7
+   ],
+   "fight": true,
+   "arrive_z": 7,
+   "timeout": 120,
+   "note": "thornsnap hollow: back up the stair"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1074,
+    1281,
+    7
+   ],
+   "note": "wolf copse: at the stair"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "walk",
+   "to": [
+    1074,
+    1282,
+    7
+   ],
+   "arrive_z": 8,
+   "timeout": 20,
+   "note": "wolf copse: down the stair"
+  },
+  {
+   "do": "watch",
+   "seconds": 2,
+   "note": "wolf copse: down the stair"
+  },
+  {
+   "do": "walk",
+   "to": [
+    1054,
+    1280,
+    8
+   ],
+   "fight": true,
+   "timeout": 90,
+   "note": "wolf copse: feature (den)"
+  },
+  {
+   "do": "watch",
+   "seconds": 3,
+   "note": "wolf copse: feature (den)"
+  },
+  {
+   "do": "shot",
+   "name": "mw5_wolf_copse_feature"
+  },
+  {
+   "do": "walk",
+   "to": [
+    1138,
+    1346,
+    8
+   ],
+   "fight": true,
+   "timeout": 120,
+   "note": "wolf copse: far pack"
+  },
+  {
+   "do": "watch",
+   "seconds": 4,
+   "note": "wolf copse: far pack"
+  },
+  {
+   "do": "heal"
+  },
+  {
+   "do": "walk",
+   "to": [
+    1074,
+    1281,
+    7
+   ],
+   "fight": true,
+   "arrive_z": 7,
+   "timeout": 120,
+   "note": "wolf copse: back up the stair"
+  },
+  {
+   "do": "say",
+   "text": "/pilot logout"
+  }
+ ]
+}

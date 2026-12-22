@@ -1,0 +1,16 @@
+{
+  "id": "the-old-quarry-s-party-cave-its-feature-chamber",
+  "title": "The Old Quarry's party cave: its feature chamber reads as the miners' last camp (a cold ring of stones, their woodpile, straw beds, pick, shovel and rope) instead of one more store of crates",
+  "kind": "map",
+  "date": "2026-12-21",
+  "status": "fyi",
+  "ask": "",
+  "recommend": "",
+  "old": [
+    ".local/map_review_2026-12-21/mw5/old_quarry.png"
+  ],
+  "new": [
+    ".local/map_review_2026-12-21/mw5/old_quarry_after.png"
+  ],
+  "pictures": []
+}
