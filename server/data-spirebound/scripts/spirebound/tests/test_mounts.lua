@@ -136,3 +136,29 @@ SpireTest.add("mounts: herd ponies step aside for people, but stay close to whoe
 	SpireTest.eq(H.shouldGiveWay(2, { stage = "herd", herd = 1 }, 5), true, "another herd makes way")
 	SpireTest.eq(H.shouldGiveWay(1, { stage = "herd", herd = 1 }, 2), true, "gentling but hemmed in: it makes way")
 end)
+
+-- HL15: the other three beasts (tools/review_hl15.py plays them on real characters)
+SpireTest.add("mounts: the yearling, the steer and the hart are gentled calmly, one offering at a time", function()
+	local y, s, h = D.WILD.grazer_yearling, D.WILD.hornwater_steer, D.WILD.chime_hart
+	SpireTest.eq(y.item, D.SALT, "the yearling wants salt")
+	SpireTest.eq(s.item, D.REED, "the steer wants reed")
+	SpireTest.eq(h.item, D.SALT, "the hart wants salt")
+	local calm = { riding = false, dist = 1, lockLeft = 0, hostileNear = false }
+	SpireTest.eq(M.gentleResult(y, {}, calm, 1000), "ok", "a first offering, calmly")
+	SpireTest.eq(M.gentleResult(y, { offers = 1, last = 990 }, calm, 1000), "rush", "ten seconds later: too soon")
+	SpireTest.eq(M.gentleResult(y, { offers = 1, last = 900 }, calm, 1000), "ok", "a while later: taken")
+	SpireTest.eq(M.gentleResult(y, { offers = y.offers - 1, last = 900 }, calm, 1000), "done", "the last offering gentles it")
+	SpireTest.eq(M.gentleResult(h, { offers = h.offers - 1, last = 900 }, calm, 1000), "done", "the hart needs fewer")
+	SpireTest.eq(M.gentleResult(y, {}, { riding = false, dist = 1, lockLeft = 0, hostileNear = true }, 1000), "prowler",
+		"a grown grazer near you: it won't come")
+	SpireTest.eq(M.gentleResult(y, {}, { riding = false, dist = 1, lockLeft = 4, hostileNear = false }, 1000), "fight",
+		"straight after a fight: not yet")
+	SpireTest.eq(M.gentleResult(y, {}, { riding = true, dist = 1, lockLeft = 0, hostileNear = false }, 1000), "riding", "not from the saddle")
+	SpireTest.eq(M.gentleResult(y, {}, { riding = false, dist = 5, lockLeft = 0, hostileNear = false }, 1000), "far", "held out from too far")
+	SpireTest.eq(M.mayGather(nil, 1000, nil, "salt"), "ok", "never gathered: ok")
+	SpireTest.eq(M.mayGather(995, 1000, nil, "salt"), "wait", "just gathered: wait")
+	local day = math.floor(100000 / 86400)
+	SpireTest.eq(M.mayGather(1, 100000, { day = day, reed = D.GATHER_DAY.reed }, "reed"), "day", "the day's reed is cut")
+	SpireTest.eq(M.mayGather(1, 100000, { day = day - 1, reed = D.GATHER_DAY.reed }, "reed"), "ok", "a new day")
+	SpireTest.eq(M.wildKeyOf("Chime Hart"), "chime_hart", "the beasts are known by name")
+end)

@@ -360,6 +360,9 @@ local function waitAtFir(player, item)
 		item:getPosition():sendMagicEffect(CONST_ME_POFF)
 		say(p, "In the stillness you notice a seam in the bark below the ring. It is a little door, cut and fitted back. Behind it, wrapped in oilcloth, the blazer left something for whoever was patient.")
 		F.find(p, "f2s9")
+		if SpireMounts and SpireMounts.hartWait then -- (HL15: the Chime Hart, for someone who has rung the bone chime)
+			SpireMounts.hartWait(p, at)
+		end
 	end, F.BLAZE_WAIT * 1000)
 	return true
 end

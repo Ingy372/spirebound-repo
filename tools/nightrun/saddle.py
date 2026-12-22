@@ -202,6 +202,156 @@ def selftest(text=None) -> bool:
                     bad.append(f"the {what} ({iid}) cannot be used on a pony (not a use-with item in the game's data)")
     except Exception as e:                      # no client files on this machine: the check is skipped, never failed
         print(f"nightrun saddle selftest: item flags not checked ({type(e).__name__})")
+    bad += wild_selftest(lib, gm, (ROOT / "server/data-spirebound/scripts/spirebound/floor2_secrets.lua").read_text(encoding="utf-8"))
     if bad:
         print("nightrun saddle selftest: " + "; ".join(bad))
     return not bad
+
+
+# ---------------------------------------------------------------- HL15: the other three Floor 2 beasts (design 6)
+# Played from Wyn's board's hints and the public map's marks, never from the server's lists: salt chipped from the
+# salt-white stones on the Bone Mesa (by the waystation), held out to the Horned Grazer Yearling at the Downs' edge once
+# the grown grazers near it are fought off; reed cut at the Hornwater's edge, held out to the Hornwater Steer when it
+# comes down to the drinking bank at dusk (by day it is not there: the rule comes back later in the run). The Chime Hart
+# only steps out for someone who has rung the bone chime and waited at the last blazed fir: testers cannot solve
+# riddles (design 6.4), so its rule acts only when the game has told this tester both (it heard the chime ring out and
+# the blazer's door open); tools/review_hl15.py plays it on a real character.
+SALT, REED = 33930, 30975                         # tools/gen_mounts.py SALT_ITEM, REED_ITEM
+SALT_STONES, REED_PLANTS = (1781, 1782), (3688,)  # what the salt stones and reed beds are (tagged by the server)
+YEARLING, STEER, HART = "Horned Grazer Yearling", "Hornwater Steer", "Chime Hart"
+WILD = {YEARLING: (SALT, 5), STEER: (REED, 4), HART: (SALT, 3)}
+GATHER_GAP = 22                                   # the game: 20 s between two gatherings
+WILD_GAP = 32                                     # the game: an offering within 20 s is "too soon"
+CHIME_HEARD, FIR_OPENED = "chime rings out together", "the blazer left something"
+
+
+def _screen_items(t, ids, r=(7, 5)):
+    """The tiles on the tester's screen (7 across, 5 up or down) with one of these things on them, nearest first."""
+    import party_play as PP
+    m = PP.planner().m
+    x0, y0, z = t.st.get("x"), t.st.get("y"), t.st.get("z")
+    out = []
+    for dx in range(-r[0], r[0] + 1):
+        for dy in range(-r[1], r[1] + 1):
+            p = (x0 + dx, y0 + dy, z)
+            if any(i in ids for i in (m.items.get(p) or [])):
+                out.append((max(abs(dx), abs(dy)), p))
+    return [p for _, p in sorted(out)]
+
+
+def _creature_tile(t, name):
+    me = (t.st.get("x"), t.st.get("y"), t.st.get("z"))
+    best = None
+    for c in t.st.get("around", []):
+        if c.get("name", "").lower() == name.lower() and c.get("dz", 0) == 0:
+            d = max(abs(c["dx"]), abs(c["dy"]))
+            if best is None or d < best[0]:
+                best = (d, (me[0] + c["dx"], me[1] + c["dy"], me[2]))
+    return best[1] if best else None
+
+
+def gather(t, wp, point, ids, item, want, label):
+    """Walk to the public mark, find the stones or reeds on screen, use them until want are in the bag (or the game says
+    the day's share is taken). Returns how many are in the bag."""
+    where = wp().get(point)
+    if not where:
+        t.wd.trouble(t, "stuck", f"{label}: no mark {point} on the map")
+        return _count(t.st, item)
+    t.walk(where, label=f"to {point} for {label}")
+    spots = _screen_items(t, ids)
+    if not spots:
+        t.wd.trouble(t, "no_progress", f"{label}: nothing to gather on screen at {point}")
+        return _count(t.st, item)
+    for _ in range(want + 2):
+        if _count(t.st, item) >= want:
+            break
+        st = t.play([{"do": "use", "at": list(spots[0])}, {"do": "wait", "seconds": 2}], label)
+        text = " ".join(t.messages(st)).lower()
+        if "tomorrow" in text:
+            break
+        if _count(t.st, item) < want:
+            t.play([{"do": "wait", "seconds": GATHER_GAP}], f"{label}: waiting to gather again")
+    return _count(t.st, item)
+
+
+def gentle_wild(t, name, label):
+    """Stand by the beast on screen and hold its salt or reed out about half a minute apart, fighting off what prowls
+    near. Returns 'done', or why not."""
+    item, need = WILD[name]
+    for _ in range(need * 3):
+        tile = _creature_tile(t, name)
+        if not tile:
+            return "not there"
+        me = (t.st.get("x"), t.st.get("y"), t.st.get("z"))
+        if max(abs(me[0] - tile[0]), abs(me[1] - tile[1])) > 1:
+            sx, sy = (me[0] > tile[0]) - (me[0] < tile[0]), (me[1] > tile[1]) - (me[1] < tile[1])
+            t.walk((tile[0] + sx, tile[1] + sy, tile[2]), fight=False, label=f"beside the {name}")
+            tile = _creature_tile(t, name) or tile
+        if _count(t.st, item) < 1:
+            return "nothing to offer"
+        st = t.play([{"do": "usewith", "id": item, "at": list(tile), "creature": True, "name": name, "noDefend": True},
+                     {"do": "wait", "seconds": 2, "noDefend": True}], f"{label}: an offering")
+        text = " ".join(t.messages(st))
+        if "in the stable of every character" in text or "one in the stable already" in text:
+            t.note(f"MILESTONE {label}: gentled, in the stable")
+            return "done"
+        if "prowling" in text:            # a grown grazer (or anything hostile) near: fight it off, then try again
+            t.play([{"do": "hunt", "seconds": 25, "radius": 6, "home": list(me)}], f"{label}: fighting off what prowls")
+        elif "wide-eyed" in text:
+            t.play([{"do": "wait", "seconds": 11, "noDefend": True}], f"{label}: letting things quieten")
+            continue
+        t.play([{"do": "wait", "seconds": WILD_GAP, "noDefend": True}], f"{label}: standing by it")
+    t.wd.trouble(t, "no_progress", f"{label}: not gentled after {need * 3} tries")
+    return "not gentled"
+
+
+def wild_beasts(t, wp, owned=()):
+    """Once a run, after The First Saddle: the yearling, then the steer (if it is dusk; else later), then the hart (only
+    if the game told this tester it rang the chime and opened the blazer's door). Returns what is still to do."""
+    left = getattr(t, "wild_left", None)
+    if left is None:
+        left = t.wild_left = [n for n in (YEARLING, STEER, HART) if n not in owned]
+    for name in list(left):
+        label = {YEARLING: "The yearling", STEER: "The steer", HART: "The Chime Hart"}[name]
+        if name == YEARLING:
+            if gather(t, wp, "f2_waystation", SALT_STONES, SALT, WILD[name][1] + 1, "salt on the Bone Mesa") < 1:
+                continue
+            t.walk(wp().get("ground_f2_downs_se") or wp().get("gate_f2_downs"), label="to the edge of the Downs")
+            got = gentle_wild(t, name, label)
+        elif name == STEER:
+            if gather(t, wp, "f2_lake", REED_PLANTS, REED, WILD[name][1] + 1, "reed at the Hornwater") < 1:
+                continue
+            t.walk(wp().get("f2_dusk_drink") or wp().get("f2_lake"), label="to the drinking bank")
+            got = gentle_wild(t, name, label)
+            if got == "not there":
+                t.note("The steer: not at the drinking bank (it comes at dusk): again later")
+                continue
+        else:
+            heard = " ".join(getattr(t, "heard_all", []) + t.messages())
+            if CHIME_HEARD not in heard or FIR_OPENED not in heard:
+                left.remove(name)          # (a rule that waits on a riddle being solved; see the note above)
+                continue
+            got = gentle_wild(t, name, label)
+        if got in ("done", "not gentled", "nothing to offer"):
+            left.remove(name)
+    return left
+
+
+def wild_selftest(lib, gm, sec):
+    """The HL15 rule still matches the game. Returns a list of what is wrong."""
+    bad = []
+    if f"SALT_ITEM = {SALT}" not in gm or f"REED_ITEM = {REED}" not in gm:
+        bad.append("the salt's or reed's item id changed (tools/gen_mounts.py)")
+    if f"SALT_STONES = {SALT_STONES}" not in gm or f"REED_PLANTS = {REED_PLANTS}" not in gm:
+        bad.append("the salt stones or reed beds changed (tools/gen_mounts.py)")
+    if 'SALT_FROM = [("f2_waystation"' not in gm or '("f2_lake"' not in gm or 'YEARLING_AT = ("ground_f2_downs_se"' not in gm:
+        bad.append("where the salt, the reed or the yearling are changed (tools/gen_mounts.py)")
+    for name, (_, n) in WILD.items():
+        if f'beast="{name}", item=' not in gm or f"offers={n}," not in gm:
+            bad.append(f"the {name}'s name or number of offerings changed (tools/gen_mounts.py WILD)")
+    for words in ("in the stable of every character", "one in the stable already", "prowling", "wide-eyed", "tomorrow"):
+        if words not in lib:
+            bad.append(f"the game no longer says '{words}' (lib/spirebound/mounts.lua)")
+    if CHIME_HEARD not in sec or FIR_OPENED not in sec or "SpireMounts.hartWait" not in sec:
+        bad.append("the bone chime's or the fir's line changed, or the fir no longer calls the hart (floor2_secrets.lua)")
+    return bad

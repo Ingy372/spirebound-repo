@@ -71,9 +71,39 @@ CALF_PARTY = 4               # the party size the bad-luck limit is worked out f
 CALF_PITY = 80               # kills by one account without a calf: the next kill's calf is theirs
 CALF_PITY_RANGE = (1.5, 3.0) # balance.py --check: the limit is this many times the kills a party member expects
 
+# ---------------------------------------------------------------- the other Floor 2 beasts' ways (HL15, design 6)
+# Each is gentled like the pony, without the lead home (design 6 says only "gentle one"): calm offerings, standing by
+# it, no monster near you, not straight after a fight. Claude's calls, Jay can veto (ROADMAP HL15, PROGRESS):
+#   * the yearling takes salt, gathered on the Bone Mesas (design 6) from the salt-crusted stones by the old waystation
+#     of the First Climb; Wyn does not sell it (design 7 lists salt at Wyn's: left for later, so it cannot be bought
+#     round the walk up the mesas);
+#   * the steer takes bunches of reed cut from the swamp reed at the Hornwater's fishing spots (the lake by the jetty,
+#     the bank where the herds drink, the pool under the falls), four of them, and it comes to drink only at dusk;
+#   * the Chime Hart takes salt too, three times; it steps out at the last blazed fir (the secret Blazed Firs) for
+#     whoever waits there and has rung the bone chime (the secret Bone Chime), and for nobody else.
+# Rushing an offering only makes the beast step back (nothing is lost): unlike the pony, no herd is there to bolt.
+SALT_ITEM = 33930            # Tibia's own "salt" (a use-with item: it can be held out to a beast)
+REED_ITEM = 30975            # Tibia's own "bunch of reed" (a use-with item; Floor 1's Reed Snappers drop it too)
+GATHER_WAIT = 20             # seconds between two gatherings by one character (one salt or one bunch each time)
+GATHER_DAY = {"salt": 8, "reed": 6}   # most a character gathers in a day: enough for the yearling (5) and the hart (3),
+                             # and the steer (4) with two to spare. A bunch of reed sells for 8 gold and goes into a
+                             # potion recipe, so gathering must never become a farm (6 a day = 48 gold).
+SALT_STONES = (1781, 1782)   # the small stones and stones of the Bone Mesa's bone field round the waystation
+SALT_FROM = [("f2_waystation", 10)]
+REED_PLANTS = (3688,)        # swamp reed
+REED_FROM = [("f2_lake", 8), ("f2_dusk_drink", 8), ("f2_waterfall_pool", 8)]
+WILD = {
+    "grazer_yearling": dict(beast="Horned Grazer Yearling", item=SALT_ITEM, offers=5, gap=30, rush=20),
+    "hornwater_steer": dict(beast="Hornwater Steer", item=REED_ITEM, offers=4, gap=30, rush=20),
+    "chime_hart": dict(beast="Chime Hart", item=SALT_ITEM, offers=3, gap=30, rush=20),
+}
+YEARLING_AT = ("ground_f2_downs_se", -3, -3)   # at the edge of the Grazing Downs, in its far corner from the gate
+YEARLING_BACK = 300          # seconds before another yearling stands there after one is gentled
+HART_STAY = 600              # seconds the Chime Hart waits for its listener before it goes
+
 # ---------------------------------------------------------------- the mounts
 # id (the engine's mount id), key, name, look (placeholder Tibia mount picture until our art), how (saddle | calf |
-# open: its way of getting it is not built yet, ROADMAP), coat herd (Fell Ponies), rare, hint (Wyn's board, said only
+# salt | reeds | secret: its own way, HL15), coat herd (Fell Ponies), rare, hint (Wyn's board, said only
 # to someone who does not have it yet). Hints for the secret beast stay riddles (DESIGN 9.6: nothing points at a secret).
 MOUNTS = [
     dict(id=1, key="fell_pony_dun", name="Dun Fell Pony", look=2359, how="saddle", herd=1, art="fell_pony_c",
@@ -82,11 +112,11 @@ MOUNTS = [
          hint="The grulla ponies, mouse-grey with black points, keep their own meadows on the Downs. The herd you gentle decides the coat."),
     dict(id=3, key="fell_pony_red", name="Red Dun Fell Pony", look=438, how="saddle", herd=3, art="fell_pony_red",
          hint="The red duns are the shyest herd on the Downs. Come the week they're named, take your oat cake to them."),
-    dict(id=4, key="grazer_yearling", name="Horned Grazer Yearling", look=673, how="open",
-         hint="A grazer yearling will take salt from a steady hand at the edge of its herd, once the grown ones have been dealt with."),
-    dict(id=5, key="hornwater_steer", name="Hornwater Steer", look=1673, how="open",
+    dict(id=4, key="grazer_yearling", name="Horned Grazer Yearling", look=673, how="salt",
+         hint="A grazer yearling will take salt from a steady hand at the edge of its herd, once the grown ones have been dealt with. The old bones up on the mesas are white with salt."),
+    dict(id=5, key="hornwater_steer", name="Hornwater Steer", look=1673, how="reeds",
          hint="Something big comes down to drink at the lake when the herders light their fire. It likes reeds, I'm told."),
-    dict(id=6, key="chime_hart", name="Chime Hart", look=685, how="open", rare=True,
+    dict(id=6, key="chime_hart", name="Chime Hart", look=685, how="secret", rare=True,
          hint="There is a beast, they say, that only comes to someone the mountain has already heard. I have never seen it."),
     dict(id=7, key="crowned_calf", name="Crowned Calf", look=1672, how="calf", rare=True,
          hint="The Crowned Aurochs has calves. Beat it, and beat it again, and one day a calf may follow you out of its hall."),
@@ -136,6 +166,17 @@ def problems():
     if not CALF_PITY_RANGE[0] <= CALF_PITY / expected <= CALF_PITY_RANGE[1]:
         out.append(f"mounts: the Crowned Calf's bad-luck limit is {CALF_PITY} kills, {CALF_PITY / expected:.1f} times the "
                    f"{expected:.0f} a party member expects (want {CALF_PITY_RANGE[0]}-{CALF_PITY_RANGE[1]})")
+    for key, w in WILD.items():
+        m = next((x for x in MOUNTS if x["key"] == key), None)
+        if not m or m["how"] in ("open", "saddle", "calf"):
+            out.append(f"mounts: {key} has a way in WILD but its mount row does not say so")
+        if not (w["rush"] < w["gap"] and 3 <= w["offers"] <= 5):
+            out.append(f"mounts: {key}: three to five offerings, rushing only when clearly sooner")
+    if GATHER_DAY["reed"] * 8 > 100 or GATHER_DAY["salt"] < WILD["grazer_yearling"]["offers"] + WILD["chime_hart"]["offers"] \
+            or GATHER_DAY["reed"] < WILD["hornwater_steer"]["offers"]:
+        out.append("mounts: a day's gathering must cover the beasts' offerings and never pay more than 100 gold in reed")
+    if any(m["how"] == "open" for m in MOUNTS):
+        out.append("mounts: a mount has no way of being won yet (how = open)")
     p = prices()
     if not 0 < p["oat_cake"] < p["halter"]:
         out.append("mounts: an oat cake must cost less than the halter's coins")
@@ -177,7 +218,10 @@ def data_lua():
                   DELIVER_RADIUS=DELIVER_RADIUS, TITLE=TITLE, QUEST=QUEST, HALTER=HALTER_ITEM[0],
                   OAT_CAKE=OAT_CAKE_ITEM[0], ROPE=ROPE, HALTER_ROPE=HALTER_ROPE, HALTER_GOLD=p["halter"],
                   OAT_CAKE_PRICE=p["oat_cake"], CALF_CHANCE=CALF_CHANCE, CALF_PITY=CALF_PITY,
-                  NO_RIDE=[list(r[:6]) for r in NO_RIDE])
+                  NO_RIDE=[list(r[:6]) for r in NO_RIDE], SALT=SALT_ITEM, REED=REED_ITEM, GATHER_WAIT=GATHER_WAIT, GATHER_DAY=GATHER_DAY,
+                  SALT_STONES=list(SALT_STONES), SALT_FROM=[list(x) for x in SALT_FROM], REED_PLANTS=list(REED_PLANTS),
+                  REED_FROM=[list(x) for x in REED_FROM], YEARLING_AT=list(YEARLING_AT), YEARLING_BACK=YEARLING_BACK,
+                  HART_STAY=HART_STAY, WILD=WILD)
     L = ["-- Generated by tools/gen_mounts.py (roadmap HL10): edit the table there, not this file.",
          "-- Floor 2's mounts and the riding numbers (design docs/superpowers/specs/2026-12-07-floor2-mounts-design.md).",
          "SpireMountData = {"]

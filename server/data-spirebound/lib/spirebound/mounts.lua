@@ -421,6 +421,9 @@ function M.journalLines(player)
 	elseif M.ridingOpen() then
 		table.insert(out, D.QUEST .. ": Stablehand Wyn, in Highrest's stable yard, will teach you to gentle a Highland pony.")
 	end
+	for _, line in ipairs(M.wildJournalLines(player)) do -- (HL15: the other beasts, once started)
+		table.insert(out, line)
+	end
 	local owned = 0
 	for _ in pairs(M.accountMounts(player:getAccountId())) do
 		owned = owned + 1
@@ -969,4 +972,256 @@ function M.onBossKill(name, credit, roll)
 		end
 	end
 	return winner
+end
+
+-- ---------------------------------------------------------------- HL15: the other Floor 2 beasts (design 6)
+-- The Horned Grazer Yearling (salt, at the edge of the Grazing Downs, once the grown grazers near you are dealt with),
+-- the Hornwater Steer (bunches of reed, at the herds' drinking bank at dusk) and the Chime Hart (salt, at the last
+-- blazed fir, only for someone who has rung the bone chime). Each is gentled with calm offerings, standing by it, no
+-- monster near you, not straight after a fight; the last offering puts the mount in the account's stable (once per
+-- account; the story plays again on another character). Numbers: tools/gen_mounts.py WILD. Placing the beasts and the
+-- gathering: scripts/spirebound/mounts.lua.
+M.GKV = "spirebound-gentle"     -- player kv: <mount key> = { offers, last, done }
+M.wild = M.wild or {}           -- creature id -> mount key (the beasts standing in the world now)
+M.hartFor = M.hartFor or {}     -- Chime Hart creature id -> the player id it came out for
+M.gathered = M.gathered or {}   -- player id -> last gathering time
+
+function M.wildKeyOf(name)
+	for key, w in pairs(D.WILD) do
+		if w.beast == name then
+			return key
+		end
+	end
+end
+
+-- Pure: what an offering to a wild beast does: "ok" | "done" | "rush" | a refusal key (as offerResult, without the herd)
+function M.gentleResult(w, s, c, now)
+	if c.riding then
+		return "riding"
+	end
+	if c.dist > D.OFFER_REACH then
+		return "far"
+	end
+	if c.lockLeft > 0 then
+		return "fight"
+	end
+	if c.hostileNear then
+		return "prowler"
+	end
+	if (s.offers or 0) > 0 and now - (s.last or 0) < w.rush then
+		return "rush"
+	end
+	if (s.offers or 0) + 1 >= w.offers then
+		return "done"
+	end
+	return "ok"
+end
+
+function M.gentleState(player, key)
+	return player:kv():scoped(M.GKV):get(key) or {}
+end
+
+function M.setGentleState(player, key, s)
+	player:kv():scoped(M.GKV):set(key, s)
+end
+
+local WILD_WORDS = {
+	grazer_yearling = { it = "the yearling", item = "salt", took = "The yearling licks the salt from your palm" },
+	hornwater_steer = { it = "the steer", item = "reed", took = "The steer pulls the reeds out of your hand and chews, watching you" },
+	chime_hart = { it = "the hart", item = "salt", took = "The hart lowers its head and takes the salt. Its antlers hum, very faintly" },
+}
+
+local WILD_REFUSE = {
+	riding = "Get off your mount first: you'd frighten it.",
+	far = "Get closer and hold it out, right by %s.",
+	fight = "%s is still wide-eyed from the fighting. Wait for things to quieten.",
+	prowler = "Something is prowling close by: %s won't come near you. Deal with it, then try again.",
+	rush = "Too soon: %s steps back from your hand. Slower. Stand by it a while first.",
+}
+
+local function cap(s)
+	return (s:gsub("^%l", string.upper))
+end
+
+-- Something held out (salt, a bunch of reed) to a creature. Returns a word for the tests: what happened.
+function M.gentle(player, item, target)
+	local key = target and target:isMonster() and M.wildKeyOf(target:getName())
+	if not key then
+		return "nothing"
+	end
+	local w, words = D.WILD[key], WILD_WORDS[key]
+	local r = M.gentleInner(player, item, target, key, w, words)
+	if M.debug then
+		logger.info("[LOADTEST] rv hl15offer {} beast={} result={}", player:getName(), key, r)
+	end
+	return r
+end
+
+function M.gentleInner(player, item, target, key, w, words)
+	if item:getId() ~= w.item then
+		player:sendTextMessage(MESSAGE_STATUS, string.format("%s sniffs at it and turns away. It wants %s.", cap(words.it), words.item))
+		return "wrongitem"
+	end
+	if key == "chime_hart" then
+		if not (SpireSecrets and SpireSecrets.hasFound(player, "f2s6")) then
+			player:sendTextMessage(MESSAGE_STATUS, "The hart looks straight through you, as if you had never made a sound.")
+			return "unheard"
+		end
+		if M.hartFor[target:getId()] ~= player:getId() then
+			player:sendTextMessage(MESSAGE_STATUS, "The hart is not waiting for you.")
+			return "notyours"
+		end
+	end
+	local s = M.gentleState(player, key)
+	local ppos, tpos = player:getPosition(), target:getPosition()
+	local now = os.time()
+	local res = M.gentleResult(w, s, {
+		riding = M.isRiding(player),
+		lockLeft = M.lockLeft(M.lastBlow[player:getId()], M.nowMs()),
+		hostileNear = M.hostileNear(ppos, D.CALM_RADIUS) ~= nil,
+		dist = ppos.z == tpos.z and math.max(math.abs(ppos.x - tpos.x), math.abs(ppos.y - tpos.y)) or 99,
+	}, now)
+	if WILD_REFUSE[res] then
+		local text = cap(string.format(WILD_REFUSE[res], words.it))
+		player:sendTextMessage(MESSAGE_STATUS, text)
+		return res
+	end
+	item:remove(1)
+	s.offers = (s.offers or 0) + 1
+	s.last = now
+	if res == "done" then
+		s.offers, s.done = 0, now
+		M.setGentleState(player, key, s)
+		return M.gentled(player, key, target)
+	end
+	M.setGentleState(player, key, s)
+	tpos:sendMagicEffect(CONST_ME_HEARTS or CONST_ME_MAGIC_GREEN)
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("%s (%d of %d). Stand by it; offer the next in a little while.",
+		words.took, s.offers, w.offers))
+	return "ok"
+end
+
+local GENTLED = {
+	grazer_yearling = "The yearling butts its stubby horns gently against your hand and follows you. Wyn's herders take it down to the stable: a %s, in the stable of every character on your account.",
+	hornwater_steer = "The steer shakes the lake water off its horns and walks after you as if it had always meant to. The herders lead it up to the stable: a %s, in the stable of every character on your account.",
+	chime_hart = "The hart steps close, and the chime's long note sounds once more, from nowhere. It is yours: a %s, in the stable of every character on your account.",
+}
+M.GENTLED_STORY = "%s comes with you a little way, then turns back to the wild. You've one in the stable already, on every one of your names."
+
+-- The last offering: the mount for the account (once), the beast leaves the world
+function M.gentled(player, key, target)
+	local m = M.byKey(key)
+	local pos = target:getPosition()
+	M.wild[target:getId()], M.hartFor[target:getId()] = nil, nil
+	if key == "grazer_yearling" then
+		M.yearlingBack = os.time() + D.YEARLING_BACK
+	elseif key == "hornwater_steer" then
+		M.steerGentled = true -- (no other steer comes down this evening)
+	end
+	target:remove()
+	pos:sendMagicEffect(CONST_ME_HEARTS or CONST_ME_MAGIC_GREEN)
+	if M.accountHas(player:getAccountId(), m.id) then
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format(M.GENTLED_STORY, cap(WILD_WORDS[key].it)))
+		return "story"
+	end
+	M.grant(player, m.id)
+	if SpireChronicle and SpireChronicle.add then
+		pcall(SpireChronicle.add, player, "quest", 1)
+	end
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format(GENTLED[key], m.name) ..
+		" Pick it in your outfit window, then out of doors your mount key rides it.")
+	return "paid"
+end
+
+-- Pure: may this character gather again (salt, a bunch of reed)? "ok" | "wait" (just did) | "day" (the day's share is
+-- taken: a bunch of reed sells, so gathering must never be a farm). g = { day, salt, reed } of this character.
+function M.mayGather(last, now, g, kind)
+	if last ~= nil and now - last < D.GATHER_WAIT then
+		return "wait"
+	end
+	if g and g.day == math.floor(now / 86400) and (g[kind] or 0) >= D.GATHER_DAY[kind] then
+		return "day"
+	end
+	return "ok"
+end
+
+function M.gather(player, kind)
+	local pid, now = player:getId(), os.time()
+	local store = player:kv():scoped(M.GKV)
+	local g = store:get("gather") or {}
+	local may = M.mayGather(M.gathered[pid], now, g, kind)
+	if may == "wait" then
+		player:sendTextMessage(MESSAGE_STATUS, kind == "salt" and "You've just chipped some off. Give it a moment."
+			or "You've just cut a bunch. Give it a moment.")
+		return "wait"
+	elseif may == "day" then
+		player:sendTextMessage(MESSAGE_STATUS, kind == "salt" and "The crust is chipped bare where you can reach. It will be white again tomorrow."
+			or "You've cut the good reed along here. It will stand thick again tomorrow.")
+		return "day"
+	end
+	M.gathered[pid] = now
+	local day = math.floor(now / 86400)
+	if g.day ~= day then
+		g = { day = day }
+	end
+	g[kind] = (g[kind] or 0) + 1
+	store:set("gather", g)
+	if kind == "salt" then
+		player:addItem(D.SALT, 1)
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You chip a lump of salt from the white crust on the stone.")
+	else
+		player:addItem(D.REED, 1)
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You cut a bunch of reed at the water's edge.")
+	end
+	if M.debug then
+		logger.info("[LOADTEST] rv hl15gather {} kind={}", player:getName(), kind)
+	end
+	return "ok"
+end
+
+-- The Chime Hart comes out at the last blazed fir for someone who has rung the bone chime (scripts/spirebound/
+-- floor2_secrets.lua calls this when a player has waited there). Returns the hart, or nil.
+function M.hartWait(player, firPos)
+	if not (SpireSecrets and SpireSecrets.hasFound(player, "f2s6")) then
+		return nil
+	end
+	local m = M.byKey("chime_hart")
+	if M.accountHas(player:getAccountId(), m.id) and M.gentleState(player, "chime_hart").done then
+		return nil -- (yours already, and this character has gentled one: it does not come again)
+	end
+	for id, pid in pairs(M.hartFor) do
+		if pid == player:getId() and Monster(id) then
+			return Monster(id)
+		end
+	end
+	local hart = Game.createMonster(D.WILD.chime_hart.beast, firPos, true, false) -- (beside you, never on your tile)
+	if not hart then
+		return nil
+	end
+	M.wild[hart:getId()], M.hartFor[hart:getId()] = "chime_hart", player:getId()
+	hart:getPosition():sendMagicEffect(CONST_ME_SOUND_WHITE or CONST_ME_MAGIC_BLUE)
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Somewhere far off the chime's long note sounds again, and a pale hart steps out from between the firs. It stands, and waits, and watches you.")
+	local hid = hart:getId()
+	addEvent(function()
+		local h = Monster(hid)
+		if h then
+			h:getPosition():sendMagicEffect(CONST_ME_POFF)
+			h:remove()
+		end
+		M.wild[hid], M.hartFor[hid] = nil, nil
+	end, D.HART_STAY * 1000)
+	return hart
+end
+
+-- The quest log lines for the beasts a character has started on (none until the first offering: nothing to spoil)
+function M.wildJournalLines(player)
+	local out = {}
+	for _, key in ipairs({ "grazer_yearling", "hornwater_steer", "chime_hart" }) do
+		local s, w = M.gentleState(player, key), D.WILD[key]
+		if (s.offers or 0) > 0 then
+			table.insert(out, string.format("%s: %d of %d offerings of %s taken. Stand by it, no monster near you.",
+				M.byKey(key).name, s.offers, w.offers, WILD_WORDS[key].item))
+		end
+	end
+	return out
 end

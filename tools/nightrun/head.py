@@ -1045,6 +1045,15 @@ class Tester:
             if not any("board" in s.lower() or "mount" in s.lower() for s in said[1:]):
                 self.wd.trouble(self, "refused", f"{WYN} did not show the board of mounts: " + " | ".join(said[-2:]))
             return True
+        # HL15: the board's other beasts (tools/nightrun/saddle.py wild_beasts): the yearling, the steer at dusk (again
+        # half an hour of play later while it is still to do), the hart only once the game said the chime and fir were found
+        left = getattr(self, "wild_left", None)
+        if left is None or (left and self.played - getattr(self, "wild_at", -1e12) >= 1800):
+            self.wild_at = self.played
+            import saddle as SD
+            self.note("Floor 2: the board's other beasts: " + ", ".join(left if left is not None else ["all three"]))
+            SD.wild_beasts(self, wp)
+            return True
         return False
 
     def floor2_life(self):

@@ -380,3 +380,197 @@ end
 hl10:groupType("normal")
 hl10:separator(" ")
 hl10:register()
+
+-- ---------------------------------------------------------------- HL15: the other three Floor 2 beasts, on real characters
+-- (tools/review_hl15.py). The commands only set the scene and read; the client gathers (a use packet on the salt stone or
+-- the reed bed), holds the salt or reed out (a use-with packet from its own tile onto the beast) and strikes the chime and
+-- waits at the fir (use packets on them), and the game's own paths do the rest.
+--   /hl15 prep              Floor 2 open, the three beasts' gentling forgotten (and their mounts off the account), no
+--                           salt or reed in the bag, the bone chime and the last fir not found, nothing gathered today
+--   /hl15 goto <where>      salt | reed | yearling | drink | chime | fir | town
+--   /hl15 gather <file>     the use line for the nearest salt stone or reed bed beside you, into the file
+--   /hl15 hold <file>       one salt or reed (what the nearest beast wants) out of the bag onto your tile, and the use-with
+--                           line from there onto the beast, into the file
+--   /hl15 adult / calm      a grown Horned Grazer (hostile) beside you / gone again
+--   /hl15 hush              the hostile creatures within 9 tiles gone (the grazers about the yearling dealt with)
+--   /hl15 dusk <on|off>     the evening's clock, made dusk or day now (the steer comes down to drink, or goes)
+--   /hl15 strike <file> / fir <file>  the use line for the bone chime / the fir with the ringed blaze, into the file
+--   /hl15 state             what the game says (offers per beast, mounts owned, salt, reed, beasts near, position)
+local hl15adult = {}
+local function nearestOf(pos, names, r)
+	local best, bd = nil, 99
+	for _, c in ipairs(Game.getSpectators(pos, false, false, r, r, r, r)) do
+		if c:isMonster() and names[c:getName()] then
+			local q = c:getPosition()
+			local d = math.max(math.abs(q.x - pos.x), math.abs(q.y - pos.y))
+			if d < bd then
+				best, bd = c, d
+			end
+		end
+	end
+	return best, bd
+end
+
+local BEASTS = {}
+for key, w in pairs(D.WILD) do
+	BEASTS[w.beast] = key
+end
+
+local function useLine(item)
+	local pos = item:getPosition()
+	local t = Tile(pos)
+	return string.format("%d %d %d %d %d", pos.x, pos.y, pos.z, item:getId(), t:getThingIndex(item))
+end
+
+local function tagged(pos, aid, r)
+	local best, bd = nil, 99
+	for dx = -r, r do
+		for dy = -r, r do
+			local t = Tile(Position(pos.x + dx, pos.y + dy, pos.z))
+			for _, it in ipairs(t and t:getItems() or {}) do
+				if it:getActionId() == aid and math.max(math.abs(dx), math.abs(dy)) < bd then
+					best, bd = it, math.max(math.abs(dx), math.abs(dy))
+				end
+			end
+		end
+	end
+	return best, bd
+end
+
+local function hl15state(player, tag)
+	local acc, pos = player:getAccountId(), player:getPosition()
+	local y, s, h = M.gentleState(player, "grazer_yearling"), M.gentleState(player, "hornwater_steer"), M.gentleState(player, "chime_hart")
+	local beast, bd = nearestOf(pos, BEASTS, 10)
+	logger.info("[LOADTEST] rv {} {} yoffers={} soffers={} hoffers={} ydone={} sdone={} hdone={} hasy={} hass={} hash={} salt={} reed={} "
+		.. "beast={} bdist={} yearling={} steer={} hart={} chime={} fir={} dusk={} x={} y={} z={}",
+		tag or "hl15state", player:getName(), y.offers or 0, s.offers or 0, h.offers or 0, y.done and 1 or 0, s.done and 1 or 0,
+		h.done and 1 or 0, M.accountHas(acc, M.byKey("grazer_yearling").id) and 1 or 0,
+		M.accountHas(acc, M.byKey("hornwater_steer").id) and 1 or 0, M.accountHas(acc, M.byKey("chime_hart").id) and 1 or 0,
+		player:getItemCount(D.SALT), player:getItemCount(D.REED), beast and BEASTS[beast:getName()] or "none", beast and bd or -1,
+		M.wildOf("grazer_yearling") and 1 or 0, M.wildOf("hornwater_steer") and 1 or 0, M.wildOf("chime_hart") and 1 or 0,
+		SpireSecrets.hasFound(player, "f2s6") and 1 or 0, SpireSecrets.hasFound(player, "f2s9") and 1 or 0, M.isDusk() and 1 or 0,
+		pos.x, pos.y, pos.z)
+end
+
+local hl15 = TalkAction("/hl15")
+function hl15.onSay(player, words, param)
+	if not isBot(player) then
+		return false
+	end
+	local cmd, a = param:match("^%s*(%a+)%s*(%S*)")
+	local pid = player:getId()
+	if cmd == "prep" then
+		if not Floors.get(1).bossDeadAt then
+			Floors.recordClear(1, { "Loadbot" }, nil, 0) -- Floor 2 open on this test copy (/rv floorsreset undoes it)
+		end
+		local acc, g = player:getAccountId(), kv.scoped(M.KV)
+		local have = M.accountMounts(acc)
+		for _, key in ipairs({ "grazer_yearling", "hornwater_steer", "chime_hart" }) do
+			M.setGentleState(player, key, {})
+			local m = M.byKey(key)
+			have["m" .. m.id] = nil
+			player:removeMount(m.id)
+		end
+		g:set("acc-" .. acc, have)
+		player:kv():scoped(M.GKV):remove("gather")
+		M.gathered[pid] = nil
+		player:removeItem(D.SALT, player:getItemCount(D.SALT))
+		player:removeItem(D.REED, player:getItemCount(D.REED))
+		SpireSecrets.forget(player, "f2s6")
+		SpireSecrets.forget(player, "f2s9")
+		M.yearlingBack, M.steerGentled, M.testDusk = nil, nil, false
+		M.steerClock(false)
+		M.placeYearling()
+		hl15state(player, "hl15prep")
+	elseif cmd == "goto" then
+		local to
+		if a == "salt" then
+			local st = M.saltStones and M.saltStones[1]
+			to = st and free(st, 2)
+		elseif a == "reed" then
+			local rb = M.reedBeds and M.reedBeds[1]
+			to = rb and free(rb, 2)
+		elseif a == "yearling" then
+			local y = M.wildOf("grazer_yearling")
+			to = y and free(y:getPosition(), 1)
+		elseif a == "drink" then
+			local s = M.wildOf("hornwater_steer")
+			to = free(s and s:getPosition() or P("f2_dusk_drink"), 1)
+		elseif a == "chime" then
+			to = free(P("f2_bone_chime"), 1)
+		elseif a == "fir" then
+			to = free(P("f2_blaze_5"), 1)
+		elseif a == "town" then
+			local wyn = M.wynPos()
+			to = wyn and free(Position(wyn.x, wyn.y + 4, wyn.z), 3)
+		end
+		if to then
+			player:teleportTo(to, true)
+		end
+		hl15state(player, "hl15goto")
+	elseif cmd == "gather" then
+		local salt = tagged(player:getPosition(), M.SALT_AID, 1)
+		local reed = tagged(player:getPosition(), M.REED_AID, 1)
+		local it = salt or reed
+		write(a, it and useLine(it) or "")
+		logger.info("[LOADTEST] rv hl15gatherline {} found={}", player:getName(), it and 1 or 0)
+	elseif cmd == "hold" then
+		local beast = nearestOf(player:getPosition(), BEASTS, 8)
+		local line = ""
+		if beast then
+			local want = D.WILD[BEASTS[beast:getName()]].item
+			local here = player:getPosition()
+			if player:removeItem(want, 1) then
+				local it = Game.createItem(want, 1, here)
+				local bp = beast:getPosition()
+				line = string.format("%s %d %d %d 99 %d", useLine(it), bp.x, bp.y, bp.z, Tile(bp):getThingIndex(beast))
+			end
+		end
+		write(a, line)
+		logger.info("[LOADTEST] rv hl15hold {} line={}", player:getName(), line ~= "" and 1 or 0)
+	elseif cmd == "adult" then
+		local m = Game.createMonster("Horned Grazer", free(Position(player:getPosition().x + 2, player:getPosition().y, player:getPosition().z), 2), false, true)
+		if m then
+			m:changeSpeed(-m:getSpeed())
+		end
+		hl15adult[pid] = m and m:getId()
+		hl15state(player, "hl15adult")
+	elseif cmd == "hush" then                                  -- the grown grazers about the Downs' edge dealt with (they respawn)
+		local n = 0
+		for _, c in ipairs(Game.getSpectators(player:getPosition(), false, false, 9, 9, 9, 9)) do
+			if c:isMonster() and not c:getMaster() and c:getType() and c:getType():isHostile() then
+				c:remove()
+				n = n + 1
+			end
+		end
+		logger.info("[LOADTEST] rv hl15hush {} removed={}", player:getName(), n)
+	elseif cmd == "calm" then
+		local m = hl15adult[pid] and Monster(hl15adult[pid])
+		if m then
+			m:remove()
+		end
+		hl15adult[pid] = nil
+		hl15state(player, "hl15calm")
+	elseif cmd == "dusk" then
+		M.testDusk = (a == "on")
+		M.steerClock(M.testDusk)
+		hl15state(player, "hl15dusk")
+	elseif cmd == "strike" or cmd == "fir" then
+		local p = P(cmd == "strike" and "f2_bone_chime" or "f2_blaze_5")
+		local t = p and Tile(p)
+		local it
+		for _, i in ipairs(t and t:getItems() or {}) do
+			if i:getActionId() ~= 0 then
+				it = i
+			end
+		end
+		write(a, it and useLine(it) or "")
+		logger.info("[LOADTEST] rv hl15useline {} what={} found={}", player:getName(), cmd, it and 1 or 0)
+	elseif cmd == "state" then
+		hl15state(player)
+	end
+	return true
+end
+hl15:groupType("normal")
+hl15:separator(" ")
+hl15:register()

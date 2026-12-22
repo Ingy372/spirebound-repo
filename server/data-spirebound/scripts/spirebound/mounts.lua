@@ -329,3 +329,191 @@ function startup.onStartup()
 	return true
 end
 startup:register()
+
+-- ---------------------------------------------------------------- HL15: the other Floor 2 beasts (design 6)
+-- Their creature types live here, beside the script that places them (the monster folder was held by another session
+-- when they were written, 2026-12-22; they can move to monster/mounts/ as they are). Harmless, never attacked, never
+-- attacking, standing where they are put: a beast you are gentling must not wander off between two offerings.
+local function wildType(name, desc, look, voices)
+	local mType = Game.createMonsterType(name)
+	local monster = {}
+	monster.description = desc
+	monster.experience = 0
+	monster.outfit = { lookType = look, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0 }
+	monster.health, monster.maxHealth = 300, 300
+	monster.race = "blood"
+	monster.corpse = 0
+	monster.speed = 0
+	monster.manaCost = 0
+	monster.changeTarget = { interval = 4000, chance = 0 }
+	monster.strategiesTarget = { nearest = 100 }
+	monster.flags = {
+		summonable = false, attackable = false, hostile = false, convinceable = false, pushable = false,
+		rewardBoss = false, illusionable = false, canPushItems = false, canPushCreatures = false,
+		staticAttackChance = 90, targetDistance = 1, runHealth = 0, healthHidden = false, isBlockable = false,
+		canWalkOnEnergy = false, canWalkOnFire = false, canWalkOnPoison = false,
+	}
+	monster.light = { level = 0, color = 0 }
+	monster.voices = { interval = 9000, chance = 12 }
+	for _, v in ipairs(voices) do
+		table.insert(monster.voices, { text = v, yell = false })
+	end
+	monster.loot, monster.attacks, monster.elements = {}, {}, {}
+	monster.defenses = { defense = 10, armor = 10 }
+	monster.immunities = { { type = "paralyze", condition = true }, { type = "outfit", condition = true },
+		{ type = "invisible", condition = true }, { type = "bleed", condition = true } }
+	mType:register(monster)
+end
+-- (looks: the mounts' placeholder pictures, tools/gen_mounts.py, until our own art)
+wildType(D.WILD.grazer_yearling.beast, "a horned grazer yearling", M.byKey("grazer_yearling").look, { "Mmmeh.", "*sniffs the air*" })
+wildType(D.WILD.hornwater_steer.beast, "a hornwater steer", M.byKey("hornwater_steer").look, { "Mmmmrrh.", "*drinks*" })
+wildType(D.WILD.chime_hart.beast, "a chime hart", M.byKey("chime_hart").look, { "*its antlers hum*" })
+
+-- salt and reed, held out to a beast (used on it, or on the tile it stands on)
+local hold = Action()
+function hold.onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	local c = (target and type(target) == "userdata" and target.isCreature and target:isCreature()) and target or nil
+	if not c then
+		local tile = toPosition and toPosition.x ~= 65535 and Tile(toPosition)
+		c = tile and tile:getTopCreature()
+	end
+	if c and c:isMonster() and M.wildKeyOf(c:getName()) then
+		M.gentle(player, item, c)
+		return true
+	end
+	return false -- (anything else: the item's ordinary use, if it has one)
+end
+hold:id(D.SALT, D.REED)
+hold:register()
+
+-- the salt-crusted stones on the Bone Mesa and the swamp reed at the Hornwater's fishing spots
+M.SALT_AID, M.REED_AID = 59981, 59982
+local gatherUse = Action()
+function gatherUse.onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	M.gather(player, item:getActionId() == M.SALT_AID and "salt" or "reed")
+	return true
+end
+gatherUse:aid(M.SALT_AID, M.REED_AID)
+gatherUse:register()
+
+-- Tag every one of ids within r tiles of each named point. Returns the positions tagged.
+function M.tagAround(points, ids, aid, desc)
+	local out = {}
+	for _, pr in ipairs(points) do
+		local c = WorldPoints and WorldPoints[pr[1]]
+		if c then
+			for dx = -pr[2], pr[2] do
+				for dy = -pr[2], pr[2] do
+					local pos = Position(c.x + dx, c.y + dy, c.z)
+					local t = Tile(pos)
+					for _, it in ipairs(t and t:getItems() or {}) do
+						if table.contains(ids, it:getId()) then
+							it:setActionId(aid)
+							it:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, desc)
+							table.insert(out, pos)
+						end
+					end
+				end
+			end
+		end
+	end
+	return out
+end
+
+function M.tagGathering()
+	M.saltStones = M.tagAround(D.SALT_FROM, D.SALT_STONES, M.SALT_AID,
+		"A stone crusted white with salt. Something has licked one side of it smooth.")
+	M.reedBeds = M.tagAround(D.REED_FROM, D.REED_PLANTS, M.REED_AID,
+		"Tall swamp reed, thick at the water's edge. A bunch could be cut from it.")
+	return #M.saltStones, #M.reedBeds
+end
+
+local function freeNear(c, r)
+	for d = 0, r do
+		for dx = -d, d do
+			for dy = -d, d do
+				if math.max(math.abs(dx), math.abs(dy)) == d then
+					local q = Position(c.x + dx, c.y + dy, c.z)
+					local t = Tile(q)
+					if t and t:getGround() and t:isWalkable(false, true, false, false, false) and not t:getTopCreature()
+						and not t:hasFlag(TILESTATE_PROTECTIONZONE) and not t:hasFlag(TILESTATE_FLOORCHANGE) then
+						return q
+					end
+				end
+			end
+		end
+	end
+end
+
+function M.wildOf(key)
+	for id, k in pairs(M.wild) do
+		if k == key and Monster(id) then
+			return Monster(id)
+		end
+	end
+end
+
+-- the yearling at the edge of the Grazing Downs (another one comes a while after one is gentled)
+function M.placeYearling()
+	if M.wildOf("grazer_yearling") or os.time() < (M.yearlingBack or 0) then
+		return M.wildOf("grazer_yearling")
+	end
+	local a = D.YEARLING_AT
+	local c = WorldPoints and WorldPoints[a[1]]
+	local at = c and freeNear(Position(c.x + a[2], c.y + a[3], c.z), 4)
+	local y = at and Game.createMonster(D.WILD.grazer_yearling.beast, at, false, true)
+	if y then
+		M.wild[y:getId()] = "grazer_yearling"
+	end
+	return y
+end
+
+-- the steer comes down to drink at dusk and goes back up at dawn (Floor 2's evening, scripts/spirebound/floor2_evening.lua)
+function M.steerClock(night)
+	local s = M.wildOf("hornwater_steer")
+	if night and not s and not M.steerGentled then
+		local c = WorldPoints and WorldPoints.f2_dusk_drink
+		local at = c and freeNear(Position(c.x, c.y, c.z), 5)
+		s = at and Game.createMonster(D.WILD.hornwater_steer.beast, at, false, true)
+		if s then
+			M.wild[s:getId()] = "hornwater_steer"
+			for _, p in ipairs(Game.getSpectators(at, false, true, 12, 12, 12, 12)) do
+				p:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Dusk: a big steer with long, swept horns comes down to the Hornwater to drink.")
+			end
+		end
+	elseif not night then
+		M.steerGentled = nil
+		if s then
+			s:getPosition():sendMagicEffect(CONST_ME_POFF)
+			M.wild[s:getId()] = nil
+			s:remove()
+		end
+	end
+	return M.wildOf("hornwater_steer")
+end
+
+function M.isDusk()
+	if M.testDusk ~= nil then
+		return M.testDusk
+	end
+	return SpireF2Evening and SpireF2Evening.isNight() or false
+end
+
+local wildClock = GlobalEvent("SpireMountsWildClock")
+function wildClock.onThink(interval)
+	if M.ridingOpen() then
+		pcall(M.placeYearling)
+		pcall(M.steerClock, M.isDusk())
+	end
+	return true
+end
+wildClock:interval(15000)
+wildClock:register()
+
+local wildStart = GlobalEvent("SpireMountsWildStartup")
+function wildStart.onStartup()
+	local salt, reed = M.tagGathering()
+	logger.info("[Spirebound] mounts: {} salt stones on the Bone Mesa, {} reed beds at the Hornwater", salt, reed)
+	return true
+end
+wildStart:register()

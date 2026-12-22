@@ -362,8 +362,8 @@
    "evidence": "herders make room|herders' fire is cold"
   },
   "mounts.lua": {
-   "test": "once a run a Floor 2 tester plays The First Saddle (tools/nightrun/saddle.py: Wyn, Iwan's halter, three oat cakes, the herd's meadows, the saddle) and asks Wyn for the {board} of mounts (tools/nightrun/head.py, HL13 f2_errand)",
-   "evidence": "MILESTONE The First Saddle|talked to Stablehand Wyn: .*board"
+   "test": "once a run a Floor 2 tester plays The First Saddle (tools/nightrun/saddle.py: Wyn, Iwan's halter, three oat cakes, the herd's meadows, the saddle) and asks Wyn for the {board} of mounts (tools/nightrun/head.py, HL13 f2_errand); then the board's other beasts (HL15, saddle.py wild_beasts): salt chipped from the Bone Mesa's stones and held out to the Horned Grazer Yearling at the Downs' edge, reed cut at the Hornwater held out to the Hornwater Steer at dusk, and the Chime Hart only when the game has told the tester it rang the bone chime and opened the blazer's door (testers cannot solve riddles: tools/review_hl15.py plays the hart on a real character)",
+   "evidence": "MILESTONE The First Saddle|talked to Stablehand Wyn: .*board|MILESTONE The yearling|MILESTONE The steer|the board's other beasts"
   },
   "mounts_data.lua": {
    "not_tested": "the mounts' numbers (tools/gen_mounts.py), read by mounts.lua; checked by balance.py --check"
