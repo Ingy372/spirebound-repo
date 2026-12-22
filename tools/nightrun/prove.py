@@ -106,7 +106,8 @@ def above_level(level):
 
 
 def prepare(cls=None, level=None, bank=None, coins=None, pos=None, drop=(), add=(), kv_delete=(), health=None,
-            fresh=False, clear_loot=False, floor2=False, char=None, account=None, restart=True, room=None):
+            fresh=False, clear_loot=False, floor2=False, char=None, account=None, restart=True, room=None,
+            real=False):
     """Re-make "Pilot Proof" on the night server's database. Returns the sentence every result carries.
     floor2 (HL13): Floor 2 is open first (the server restarts below and reads it)."""
     CHAR, ACCOUNT = char or globals()["CHAR"], account or globals()["ACCOUNT"]   # (measure.py: one character per class)
@@ -136,6 +137,8 @@ def prepare(cls=None, level=None, bank=None, coins=None, pos=None, drop=(), add=
           f"timestamp, value FROM kv_store WHERE key_name LIKE CONCAT('player.', @src, '.%');")
     new = NC.sql(f"SELECT id FROM players WHERE name='{CHAR}'")[0][0]
     sets, said = [], [f"copied from {src}"]
+    if real:                                     # NR8: a real player of this level (NR16), not the copy's own state
+        said.append("made a real level " + str(level) + " player (" + real_player(CHAR, cls, level)[0].split(": ", 1)[1] + ")")
     if level:
         hp, mp, cap = stats_for(cls, level)
         sets += [f"level={level}", f"experience={exp_for(level)}", f"healthmax={hp}", f"manamax={mp}", f"cap={cap}",
@@ -394,6 +397,11 @@ def real_player_selftest():
 
 
 # ---------------------------------------------------------------------------------------------- one proof
+def _row():
+    r = NC.sql(f"SELECT id FROM players WHERE name='{CHAR}'")
+    return r[0][0] if r else None
+
+
 class Proof:
     def __init__(self, name, cls):
         import head as HD
@@ -409,6 +417,7 @@ class Proof:
             NC.path(TAG, i).unlink(missing_ok=True)
         self.t = HD.Tester(TAG, CHAR, ACCOUNT, self.out, self.wd)
         self.HD = HD
+        self.row = _row()                       # the prepared character's row: a proof played by another one is void
 
     def start(self):
         self.t.client.start()
@@ -562,14 +571,18 @@ def p_sell_bank():
 
 def p_tier():
     """With the shards and the gold, it takes tier 1 at Weaponsmith Garrick."""
-    how = prepare("Vanguard", level=14, add=((16124, 10),), coins=800, bank=1000)
+    # NR8: a real level 12 player (Dorrow's weapon still to fetch, tier 0), not a copy of a tester a band run left at
+    # tier 4 (whose Next line then pointed at the Gate Hound and never at Garrick)
+    how = prepare("Vanguard", level=12, real=True, add=((16124, 10),), coins=800, bank=1000, room=5000)
     p = Proof("tier", "Vanguard")
     try:
         p.start()
         t = p.t
         t.read_upgrade()
         line0 = t.upgrade_line
-        t.upgrade_errand()
+        for _ in range(5):                       # fetch the weapon, report the temper, then the tier, as the line says
+            if any(k.startswith("tier") for k in t.milestones) or not t.upgrade_errand():
+                break
         ok = any(k.startswith("tier") for k in t.milestones)
         return ok, f"Next line before: {line0!r}; after: {t.upgrade_line!r} [{how}]", p
     finally:
@@ -1102,6 +1115,9 @@ def run_one(name):
     try:
         ok, why, p = PROOFS[name]()
         pic = p.picture() if p else None
+        if p and _row() != p.row:            # 2026-12-21: a yard proof "passed" as a level 44 Floor 2 copy someone else
+            ok, why = False, ("the proof itself broke: the proof character was replaced while it played (another program "
+                              "prepared its own Pilot Proof on the night server): " + why)
     except Exception as e:                   # a proof that breaks is a FAIL with the reason, never a silent skip
         ok, why = False, f"the proof itself broke: {type(e).__name__}: {e}"
     res = results()

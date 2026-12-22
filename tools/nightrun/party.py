@@ -1,0 +1,313 @@
+"""NR4: the four night testers as one party (design 2026-12-06 night-run playtesters, section 6.3).
+
+    python tools/nightrun/night.py party --from-level 30 [--hours 1.5]
+
+Four testers, each a real player of that level (prove.real_player, then the kit-up's errands in the game), form a party
+the way players do (the Vanguard invites, the others accept, shared experience on) and play Floor 1's end together,
+on foot, with no test command:
+
+  1. the Gate Hound in the Pass (a piece of the Stair Key): the Vanguard holds it, the others fight from range and step
+     out of the howl's ring when it howls (the client's dodge: WARN_WORDS 'Gate Hound howls');
+  2. a lap of the Old Watchtower, the large-group ground, for a Stonehorn Ram (the second piece);
+  3. the labyrinth: three levels joined by teleports (lab1_up, lab2_up, lab3_up), to the Axe-Lord's hall door;
+  4. the Axe-Lord: the Vanguard holds it, the others fight from range.
+
+Each fight is played in rounds of a minute; a fight ends when the boss is gone from every tester's sight after it was
+fought, or after its time, or when three of the four have died in it. Everything the party sees is written to
+party.jsonl in the run's folder and summed up by report() (deaths, by whom, how long, health at its lowest, potions).
+A member who dies gets up at the temple and walks back to the party (the client stands up by itself in live play).
+Boss numbers are never touched here: this only plays and measures.
+"""
+from __future__ import annotations
+
+import json
+import re
+import threading
+import time
+from pathlib import Path
+
+import head as HD
+import party_play as PP
+
+LEAD = "vanguard"
+ORDER = ("vanguard", "ranger", "arcanist", "mystic")
+LABYRINTH = ("lab1_up", "lab2_up", "lab3_up")         # the teleport tiles up, on z 7, 6 and 5 (maps/layout_floor1.py)
+FIGHTS = {   # boss -> (where the party gathers before it, where the boss stands, rounds of a minute at most)
+    "Gate Hound": ("gate_pass_1", "gate_hound_spawn", 8),
+    "Axe-Lord of the Stair": (None, "axe_lord_spawn", 10),
+}
+RAM = "Stonehorn Ram"
+WATCHTOWER = "apex_watchtower"
+
+
+def ram_spots(n=4):
+    """Where the Stonehorn Rams stand round the Old Watchtower (the server's own spawn file), nearest first."""
+    text = (HD.ROOT / "server/data-spirebound/world/spirebound-monster.xml").read_text(encoding="utf-8")
+    c = tuple(HD.wp()[WATCHTOWER])
+    spots = []
+    for cx, cy, cz, body in re.findall(r'<monster centerx="(\d+)" centery="(\d+)" centerz="(\d+)"[^>]*>(.*?)</monster>', text, re.S):
+        for x, y in re.findall(r'name="Stonehorn Ram" x="(-?\d+)" y="(-?\d+)"', body):
+            q = (int(cx) + int(x), int(cy) + int(y), int(cz))
+            if q[2] == c[2] and max(abs(q[0] - c[0]), abs(q[1] - c[1])) <= 30 \
+                    and all(max(abs(q[0] - o[0]), abs(q[1] - o[1])) > 4 for o in spots):
+                spots.append(q)
+    spots.sort(key=lambda q: abs(q[0] - c[0]) + abs(q[1] - c[1]))
+    return spots[:n]
+
+
+def here(st):
+    return (st["x"], st["y"], st["z"])
+
+
+class Party:
+    def __init__(self, testers, out: Path):
+        self.m = {t.tag: t for t in testers}
+        self.lead = self.m[LEAD]
+        self.out = out
+        self.log = out / "party.jsonl"
+        self.events = []
+
+    # ------------------------------------------------------------------ plumbing
+    def members(self):
+        return [self.m[k] for k in ORDER if k in self.m]
+
+    def note(self, kind, **kw):
+        rec = dict(t=time.strftime("%H:%M:%S"), kind=kind, **kw)
+        self.events.append(rec)
+        with open(self.log, "a", encoding="utf-8") as f:
+            f.write(json.dumps(rec) + "\n")
+        print(f"party: {kind}: " + ", ".join(f"{k}={v}" for k, v in kw.items()), flush=True)
+
+    def together(self, fn, label):
+        """Run fn(tester) for every member at once (each drives its own client); exceptions are noted, not raised."""
+        errs = {}
+
+        def one(t):
+            try:
+                fn(t)
+            except HD.StopRun:
+                raise
+            except Exception as e:                 # noqa: BLE001 (a member's trouble is noted, the party goes on)
+                errs[t.tag] = f"{type(e).__name__}: {e}"
+        ths = [threading.Thread(target=one, args=(t,), daemon=True, name=f"party_{t.tag}") for t in self.members()]
+        for th in ths:
+            th.start()
+        for th in ths:
+            th.join()
+        if errs:
+            self.note("trouble", during=label, errors=errs)
+        return errs
+
+    def snapshot(self):
+        return {t.tag: dict(level=t.st.get("level"), hp=t.st.get("health"), maxhp=t.st.get("maxHealth"),
+                            died=t.total("died"), potions=t.total("potions"), mana=t.total("manaPots"),
+                            pos=here(t.st) if t.st else None) for t in self.members()}
+
+    # ------------------------------------------------------------------ the party itself
+    def form(self):
+        names = {t.tag: t.client.character for t in self.members()}
+        lead = names[LEAD]
+        others = [n for k, n in names.items() if k != LEAD]
+
+        def fn(t):
+            if t.tag == LEAD:
+                t.play([{"do": "party", "invite": others, "share": True, "seconds": 60}], "party: invite")
+            else:
+                t.play([{"do": "wait", "seconds": 4}, {"do": "party", "join": lead, "seconds": 60}], "party: join")
+        self.together(fn, "form")
+        shields = {t.tag: t.st.get("shield") for t in self.members()}
+        self.note("formed", shields=shields)
+        return all(s for s in shields.values())
+
+    def gather(self, point, label):
+        """Everyone walks to a point (side by side, so nobody stands on another)."""
+        w = HD.wp()
+        p = tuple(w[point]) if isinstance(point, str) else tuple(point)
+
+        def fn(t):
+            i = ORDER.index(t.tag)
+            goal = (p[0] + (i % 2), p[1] + (i // 2), p[2])
+            if not t.st or t.st.get("z") != p[2]:
+                return
+            t.play(PP.walk_steps(here(t.st), goal), f"party: to {label}")
+        self.together(fn, label)
+
+    def back_to_party(self):
+        """A member who died stands at the temple: it walks to where the leader is, on the leader's floor (z 7 only)."""
+        ls = self.lead.st
+        for t in self.members():
+            st = t.st
+            if t is self.lead or not st or not ls:
+                continue
+            if st["z"] == ls["z"] and max(abs(st["x"] - ls["x"]), abs(st["y"] - ls["y"])) <= 10:
+                continue
+            if st["z"] == 7 and ls["z"] == 7:
+                self.note("regroup", who=t.tag, frm=here(st), to=here(ls))
+                t.play(PP.walk_steps(here(st), here(ls)), "party: back to the party")
+
+    def labyrinth(self):
+        """On foot through the three levels: on each, walk to the teleport up and step onto it."""
+        w = HD.wp()
+        for point in LABYRINTH:
+            tp = tuple(w[point])
+
+            def fn(t, tp=tp):
+                st = t.st
+                if not st or st["z"] != tp[2]:
+                    return
+                steps = PP.walk_steps(here(st), tp)
+                steps[-1]["arrive_z"] = tp[2] - 1
+                t.play(steps, f"party: labyrinth {point}")
+            before = self.snapshot()
+            self.together(fn, point)
+            after = self.snapshot()
+            self.note("labyrinth", step=point, z={k: (v["pos"] or (0, 0, 0))[2] for k, v in after.items()},
+                      deaths={k: after[k]["died"] - before[k]["died"] for k in after})
+        return all(t.st and t.st.get("z") == 4 for t in self.members())
+
+    def seen(self, boss):
+        """The boss as any member sees it: (health %, position) or None."""
+        for t in self.members():
+            for c in t.st.get("around") or []:
+                if c.get("name") == boss and (c.get("health") or 0) > 0:
+                    return c.get("health"), t.tag
+        return None
+
+    def fight(self, boss, home):
+        lead_name = self.lead.client.character
+        rounds = FIGHTS[boss][2]
+        before, t0 = self.snapshot(), time.time()
+        lowest = {t.tag: 100 for t in self.members()}
+        fought, gone, words = False, 0, []
+        for r in range(rounds):
+            def fn(t):
+                if t is self.lead:
+                    t.play([{"do": "chase", "boss": boss, "seconds": 60, "home": list(home)}], f"party: {boss}")
+                else:
+                    t.play([{"do": "assist", "leader": lead_name, "seconds": 60, "radius": 7, "leash": 6,
+                             "ranged": True}], f"party: {boss} (assist)")
+            self.together(fn, f"{boss} round {r + 1}")
+            now = self.snapshot()
+            for t in self.members():
+                st = t.st
+                if st.get("maxHealth"):
+                    lowest[t.tag] = min(lowest[t.tag], round(100 * st["health"] / st["maxHealth"]))
+                words += [m for m in t.messages(st) if re.search(r"Stair Key|awakens|has fallen|howls|Guards|blade", m)]
+            s = self.seen(boss)
+            dead_now = sum(now[k]["died"] - before[k]["died"] for k in now)
+            self.note("round", boss=boss, round=r + 1, boss_seen=s, deaths=dead_now)
+            if s:
+                fought, gone = True, 0
+            elif fought:
+                gone += 1
+                if gone >= 2:
+                    break
+            if len({k for k in now if now[k]["died"] > before[k]["died"]}) >= 3:
+                break
+            self.back_to_party()
+        after = self.snapshot()
+        killed = fought and not self.seen(boss)
+        res = dict(boss=boss, killed=killed, minutes=round((time.time() - t0) / 60, 1),
+                   deaths={k: after[k]["died"] - before[k]["died"] for k in after},
+                   potions={k: after[k]["potions"] - before[k]["potions"] for k in after},
+                   mana_potions={k: after[k]["mana"] - before[k]["mana"] for k in after},
+                   lowest_health_pct=lowest, heard=sorted(set(words))[:12])
+        self.note("fight", **res)
+        return res
+
+    def ram_lap(self):
+        """One lap of the Old Watchtower, all together (every Stonehorn Ram it kills is a Stair Key piece)."""
+        before, t0 = self.snapshot(), time.time()
+        c = tuple(HD.wp()[WATCHTOWER])
+        for kind, p in [("walk", c)] + [("hunt", q) for q in ram_spots()] + [("walk", c)]:
+            self.together(lambda t, kind=kind, p=p: t.play(PP.segment_steps(kind, p, here(t.st)), f"party: watchtower {kind}"),
+                          f"watchtower {kind}")
+            self.back_to_party()
+        after = self.snapshot()
+        words = [m for t in self.members() for m in t.messages() if "Stair Key" in m]
+        self.note("watchtower", minutes=round((time.time() - t0) / 60, 1),
+                  deaths={k: after[k]["died"] - before[k]["died"] for k in after}, heard=sorted(set(words)))
+
+    def key_count(self):
+        """The Stair Key's pieces per member, from the night database (prove.py reads the same rows)."""
+        import client as NC
+        out = {}
+        for t in self.members():
+            rows = NC.sql(f"SELECT player_storage.value FROM player_storage JOIN players p ON p.id = player_storage.player_id "
+                          f"WHERE p.name = '{t.client.character}' AND player_storage.key = 50143")
+            out[t.tag] = int(rows[0][0]) if rows else -1
+        return out
+
+    def play(self, hours):
+        """The whole evening: form, the Hound, the Rams, the labyrinth, the Axe-Lord; then whatever time is left on the
+        Old Watchtower. Returns the list of fights."""
+        end = time.time() + hours * 3600
+        fights = []
+        self.note("start", members={t.tag: t.client.character for t in self.members()}, snap=self.snapshot())
+        if not self.form():
+            self.note("not_formed")
+        gather, spot, _ = FIGHTS["Gate Hound"]
+        self.gather(gather, "the Pass")
+        fights.append(self.fight("Gate Hound", HD.wp()[spot]))
+        for _ in range(2):
+            if time.time() > end:
+                break
+            self.gather(WATCHTOWER, "the Old Watchtower")
+            self.ram_lap()
+            if any("The Stair Key is whole" in m or "Stair Key: 3" in m for t in self.members() for m in t.messages()):
+                break
+        self.note("stair_key", storage=self.key_count())
+        self.gather("gate_pass_1", "the Pass again")
+        if self.labyrinth():
+            fights.append(self.fight("Axe-Lord of the Stair", HD.wp()["axe_lord_spawn"]))
+        else:
+            self.note("no_hall", z={t.tag: t.st.get("z") for t in self.members()})
+        while time.time() < end - 600:
+            self.gather("apex_watchtower", "the Old Watchtower")
+            self.ram_lap()
+        return fights
+
+
+def report(out: Path) -> list[str]:
+    """Plain lines for the run report."""
+    f = out / "party.jsonl"
+    if not f.exists():
+        return ["No party play in this run."]
+    ev = [json.loads(x) for x in f.read_text(encoding="utf-8").splitlines() if x.strip()]
+    L = ["## The party (NR4)", ""]
+    for e in ev:
+        if e["kind"] == "formed":
+            L.append(f"- Party formed: shields {e['shields']} (a non-zero shield is a member).")
+        elif e["kind"] == "fight":
+            d = ", ".join(f"{k} {v}" for k, v in e["deaths"].items())
+            low = ", ".join(f"{k} {v}%" for k, v in e["lowest_health_pct"].items())
+            L.append(f"- **{e['boss']}**: {'killed' if e['killed'] else 'not killed'} in {e['minutes']} min; deaths {d}; "
+                     f"lowest health {low}; health potions {e['potions']}, mana potions {e['mana_potions']}.")
+            if e.get("heard"):
+                L.append("  - heard: " + " / ".join(h[:120] for h in e["heard"]))
+        elif e["kind"] == "watchtower":
+            L.append(f"- Old Watchtower lap: {e['minutes']} min, deaths {e['deaths']}; " + (" / ".join(e["heard"]) or "no Stair Key line"))
+        elif e["kind"] == "labyrinth":
+            L.append(f"- Labyrinth {e['step']}: floors now {e['z']}, deaths {e['deaths']}.")
+        elif e["kind"] == "stair_key":
+            L.append(f"- Stair Key quest state (3 = whole): {e['storage']}.")
+        elif e["kind"] in ("not_formed", "no_hall", "trouble"):
+            L.append(f"- {e['kind']}: {json.dumps({k: v for k, v in e.items() if k not in ('t', 'kind')})}")
+    return L
+
+
+def selftest() -> bool:
+    """The party's places exist on the map and the client knows the party's moves and the howl."""
+    w = HD.wp()
+    need = list(LABYRINTH) + ["gate_pass_1", "gate_hound_spawn", "axe_lord_spawn", WATCHTOWER]
+    missing = [p for p in need if p not in w] + ([] if len(ram_spots()) >= 3 else ["Stonehorn Ram spawns"])
+    pilot = (HD.ROOT / "client/modules/game_autopilot/autopilot.lua").read_text(encoding="utf-8")
+    moves = [h for h in ("function handlers.party", "function handlers.assist", "function handlers.chase",
+                         "['Gate Hound howls'] = 'ring2'", "smokeDodge(player)") if h not in pilot]
+    fl1 = (HD.ROOT / "server/data-spirebound/scripts/spirebound/bosses_floor1.lua").read_text(encoding="utf-8")
+    howl = 'boss:say("The Gate Hound howls!"' in fl1
+    ok = not missing and not moves and howl
+    if not ok:
+        print(f"nightrun party selftest: missing places {missing}, client moves missing {moves}, the Hound still yells "
+              f"its howl: {howl}")
+    return ok

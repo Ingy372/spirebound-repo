@@ -405,7 +405,26 @@ class Tester:
         self.heard_all = list(self.messages(st))     # every line of the conversation, the game's status lines too
         heard = [m for m in self.messages(st) if m.startswith(npc_name)]
         if not heard:
-            self.wd.trouble(self, "npc_silent", f"{npc_name} did not answer 'hi'")
+            # NR8 (2026-12-21): a player who is not answered walks right up to the NPC and says hi again. On the night
+            # server Registrar Maelis let the first "hi"s of a new character go unanswered for 15 to 30 seconds after it
+            # reached him (from any side; later the same tiles worked), and the tester, which said hi once, stopped
+            # there for the night.
+            where = here(self.st)
+            steps = PP.walk_steps(where, tuple(PP.beside(pos)), fight=True)
+            for s_ in steps:
+                s_["near"], s_["npc"], s_["within"] = list(pos), npc_name, 1
+            self.play(steps, f"closer to {npc_name}")
+            for n_ in range(3):                      # and again a few seconds later, as a player does
+                st = self.play([{"do": "wait", "seconds": 6 if n_ else 1}, {"do": "say", "text": "hi"},
+                                {"do": "wait", "seconds": 2}], f"hi {npc_name} again")
+                self.heard_all = list(self.messages(st))
+                heard = [m for m in self.messages(st) if m.startswith(npc_name)]
+                if heard:
+                    break
+            if heard:
+                self.note(f"{npc_name} answered only from closer: not from {where}, yes from {here(st)}")
+        if not heard:
+            self.wd.trouble(self, "npc_silent", f"{npc_name} did not answer 'hi', even from next to it")
             return []
         said = list(heard)
         queue = list(first or [])

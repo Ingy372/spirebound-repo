@@ -418,6 +418,63 @@ def plant(argv):
 t_frozen_env = 'os.environ["SPIRE_LOCAL"] = str(NC.ROOT / ".local")'
 
 
+def party(argv):
+    """NR4: the four testers as one party at Floor 1's end (tools/nightrun/party.py), each a real player of the level
+    (--from-level, default 30) kitted up in the game first. Night server only; no test command."""
+    import watchdog as WD
+    import report as RP
+    hours = float(opt(argv, "--hours", 1.5))
+    level = int(opt(argv, "--from-level", 30))
+    tags = ["vanguard", "ranger", "arcanist", "mystic"]
+    keep_awake(True)
+    STOP.unlink(missing_ok=True)
+    if NC.jay_playing():
+        print("nightrun: Jay's own game client is open: not starting")
+        return 3
+    game, frozen = freeze()
+    NC.FROZEN = str(frozen)
+    os.environ["SPIRE_LOCAL"] = str(NC.ROOT / ".local")
+    sys.path[:0] = [str(frozen / "tools" / "nightrun"), str(frozen / "tools")]
+    import head as HD
+    import prove as PV
+    import party as PT
+    print(f"nightrun party: playing commit {game}; starting the night server from it...", flush=True)
+    print("nightrun:", NC.server("start"))
+    NC.setup()
+    prepared = []
+    for tg in tags:
+        prepared += PV.real_player(TESTERS[tg][0], HD.CLASSES[tg], level)
+    out = RUNS / (time.strftime("%Y-%m-%d_%H%M") + "_party")
+    out.mkdir(parents=True, exist_ok=True)
+    begin = NC.server_records({t: TESTERS[t][0] for t in tags}, time.time(), snapshot=True)
+    (out / "run.json").write_text(json.dumps(dict(start=time.time(), hours=hours, tags=tags, climb={}, commit=game, frozen=True,
+                                                   party=True, from_level=level, prepared=prepared,
+                                                   start_records={k: {x: v.get(x) for x in ("level", "experience", "gold")}
+                                                                  for k, v in begin.items()})), encoding="utf-8")
+    wd = WD.Watchdog(out, NC.write_dir(), NC.OUT / "server.log")
+    testers = [HD.Tester(t, *TESTERS[t], out, wd) for t in tags]
+    for t in testers:
+        for i in range(3):
+            NC.path(t.tag, i).unlink(missing_ok=True)
+    kit_up(testers, out, tags)
+    pt = PT.Party(testers, out)
+    try:
+        pt.play(hours)
+    except HD.StopRun:
+        pass
+    finally:
+        for t in testers:
+            try:
+                t.client.stop()
+            except Exception:
+                pass
+        finish(out, testers, tags, {}, RP, count_run=False, save_climb=False)
+        (out / "party.md").write_text("\n".join(PT.report(out)) + "\n", encoding="utf-8")
+        keep_awake(False)
+    print("\n".join(PT.report(out)))
+    return 0
+
+
 def main(argv):
     if not argv:
         print(__doc__)
@@ -455,6 +512,8 @@ def main(argv):
             write_ledger(target, meta.get("tags", list(TESTERS)), meta["start"], until, snapshot=latest)
         print(RP.write(target))
         return 0
+    if cmd == "party":
+        return party(rest)
     if cmd == "plant":
         return plant(rest)
     if cmd == "prove":
@@ -493,6 +552,8 @@ def main(argv):
         import saddle as SD                      # HL10: the testers' First Saddle rule still matches the quest
         import prove as PV
         ok = CV.selftest() and RP.selftest() and WD.selftest() and HD.keepup_selftest() and PV.real_player_selftest() and SD.selftest()
+        import party as PT                       # NR4: the party's places and moves
+        ok = PT.selftest() and ok
         # a frozen export's walking map must read the game's item file through SPIRE_LOCAL (2026-12-09)
         wl = (ROOT / "maps" / "wilds.py").read_text(encoding="utf-8")
         if 'os.environ.get("SPIRE_LOCAL")' not in wl or t_frozen_env not in Path(__file__).read_text(encoding="utf-8"):

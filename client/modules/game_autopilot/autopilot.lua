@@ -1362,7 +1362,7 @@ function handlers.walk(player)
         for _, c in ipairs(g_map.getSpectators(pos, false) or {}) do
             if c:isNpc() and c:getName() == step.npc and c:getPosition().z == pos.z then seen = c:getPosition() end
         end
-        if seen and dist(pos, seen) <= 3 then -- NPCs hear you from 3 tiles
+        if seen and dist(pos, seen) <= (step.within or 3) then -- NPCs hear you from 3 tiles (within: closer, NR8)
             local name = step.npc
             while step and step['do'] == 'walk' and step.npc == name do nextStep() end
             return
@@ -1766,6 +1766,7 @@ local WARN_WORDS = {
     ['swings its horns'] = 'back',                                             -- a sweep round the boss
     ['Step in behind the ring'] = 'close',                                     -- a ring well away from the boss
     ['stampedes from'] = 'none',                                               -- the herd's rows: no safe spot by words
+    ['Gate Hound howls'] = 'ring2',                                            -- (NR4) Floor 1: a ring two tiles round the Hound
 }
 -- the stamp is laid round wherever each player stands 1.2 s after the yell (F2.bruteStamp), so stepping at once only
 -- moves the square: wait for it to be laid, then step out of it before it lands
@@ -1825,6 +1826,7 @@ local function dodge(player)
     if d.kind == 'charge' and d.target ~= g_game.getCharacterName() and not onLine(me) then return false end
     if d.kind == 'back' and dist(me, bp) > 2 then return false end   -- (bp is known for every kind but the stamp)
     if d.kind == 'close' and dist(me, bp) <= 1 then return false end
+    if d.kind == 'ring2' and dist(me, bp) ~= 2 then return false end -- next to it or 3+ away: the howl misses
     if d.kind == 'spread' then
         stampSquares, stampUntil = { me }, now() + 1.6
         for _, o in ipairs(others) do stampSquares[#stampSquares + 1] = o end
@@ -1846,6 +1848,7 @@ local function dodge(player)
                     for _, q in ipairs(stampSquares) do if dist(to, q) <= 1 then s = s + 200 end end
                 end
                 if d.kind == 'close' then s = s + 10 * dist(to, bp) end
+                if d.kind == 'ring2' and dist(to, bp) == 2 then s = s + 100 end   -- in, or out, of the ring
                 if not score or s < score then best, score = to, s end
             end
         end
@@ -1858,6 +1861,47 @@ local function dodge(player)
         log('dodging the ' .. d.kind .. ' warned by ' .. d.boss .. ': ' .. fmtPos(me) .. ' -> ' .. fmtPos(best))
     end
     return true
+end
+
+-- (NR4, 2026-12-21) red smoke under your feet: a boss's marked tile (SpireBoss.markTiles: red smoke now, the blow a moment
+-- later). The Axe-Lord marks a player's tile every 6 seconds with no yell, which a player sees and steps off; the client
+-- reads the effects on its own tile (where the build offers it) and steps to the nearest tile without smoke.
+local REDSMOKE = 167
+local smokeAt, smokeSeen = 0, 0
+local function smoky(tile)
+    local ok, list = pcall(function() return tile:getEffects() end)
+    if not ok or not list then return false end
+    for _, e in ipairs(list) do
+        local ok2, id = pcall(function() return e:getId() end)
+        if ok2 and id == REDSMOKE then return true end
+    end
+    return false
+end
+local function smokeDodge(player)
+    if now() - smokeAt < 1.2 then return now() - smokeAt < 0.8 end
+    local me = player:getPosition()
+    local here = g_map.getTile(me)
+    if not here or not smoky(here) then return false end
+    smokeSeen = smokeSeen + 1
+    local best, score
+    for dx = -1, 1 do
+        for dy = -1, 1 do
+            local to = { x = me.x + dx, y = me.y + dy, z = me.z }
+            local tile = (dx ~= 0 or dy ~= 0) and g_map.getTile(to)
+            if tile and tile:isWalkable() and not tile:getTopCreature() and not smoky(tile) then
+                local s = math.abs(dx) + math.abs(dy)
+                if not score or s < score then best, score = to, s end
+            end
+        end
+    end
+    if best then
+        pcall(function() g_game.cancelFollow() end)
+        player:autoWalk(best)
+        smokeAt = now()
+        log('stepping off red smoke (a marked tile): ' .. fmtPos(me) .. ' -> ' .. fmtPos(best) .. ' (' .. smokeSeen .. ' so far)')
+        return true
+    end
+    return false
 end
 
 -- Round 7 (2026-12-08): a Ranger (and a caster) kites, as a real one does. With 2 or more monsters next to it, it steps to a free tile
@@ -1938,7 +1982,7 @@ local function tick()
             log('defending against ' .. list[1].c:getName())
         end
     end
-    if not plan.noDodge and dodge(player) then return end
+    if not plan.noDodge and (dodge(player) or smokeDodge(player)) then return end
     if not plan.noKite and kite(player) then return end
     local h = handlers[step['do']]
     if not h then
