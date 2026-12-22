@@ -712,6 +712,7 @@ class Map:
             self.wall_shapes()                  # ... no post or end piece in the middle of a run
             self.wall_joins()                   # ... every room wall joined to the wall it meets, on every storey
             self.table_runs()                   # ... no lone or end-less piece of a built-up table
+            self.rugs()                         # ... every carpet a whole rectangle with all its edges
             self.edge_grounds()
             for b in self.buildings:
                 if b["z"] == 7 and b.get("roof"):
@@ -979,6 +980,101 @@ class Map:
                 self.items[(x, y, z)] = [(new if i == iid else i, a) for i, a in its]
                 reshaped += 1
         return reshaped, lone
+
+    # carpets: nine pieces each, as Canary's hand-made map lays them (base + 0..8 = the north-west corner, north edge,
+    # north-east corner, west edge, middle, east edge, south-west corner, south edge, south-east corner)
+    RUG_BASES = (2572, 5568, 5577, 5586, 4854)        # red, blue, green, brown, the other red
+    RUG_KEYS = ("ES", "ESW", "SW", "NES", "NESW", "NSW", "NE", "NEW", "NW")
+    RUG_WOVEN = 23453                                 # the woven middle the red carpets use (maps/furnish.py)
+
+    @classmethod
+    def rug_family(cls):
+        fam = {b + i: b for b in cls.RUG_BASES for i in range(9)}
+        fam[cls.RUG_WOVEN] = 2572
+        return fam
+
+    def rugs(self):
+        """Jay, 2026-12-22 ("the rug is broken on this image"): every carpet is a whole rectangle with all its edges and
+        corners, or is not there. Each patch of one carpet is split into rectangles (largest first); a strip one tile
+        wide is widened by a row of free floor beside it (no item, not a wall, the same floor and house), or taken out
+        if there is none; then every tile gets the piece its place in the rectangle calls for. Returns (rugs, removed
+        tiles)."""
+        fam = self.rug_family()
+        tiles = {}
+        for p, its in self.items.items():
+            for i, _a in its:
+                if i in fam:
+                    tiles[p] = fam[i]
+                    break
+
+        def strip(p):
+            self.items[p] = [t for t in self.items[p] if t[0] not in fam]
+            if not self.items[p]:
+                del self.items[p]
+        for p in tiles:
+            strip(p)
+        rugs, removed = 0, 0
+        todo = set(tiles)
+        split = set()                                       # tiles left over from a patch that was split
+        while todo:
+            p0 = min(todo)
+            base, z = tiles[p0], p0[2]
+            comp, stack = {p0}, [p0]
+            while stack:
+                x, y, _z = stack.pop()
+                for q in ((x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z)):
+                    if q in todo and q not in comp and tiles[q] == base:
+                        comp.add(q); stack.append(q)
+            best = None                                     # the largest rectangle inside the patch
+            for (x0, y0, _z) in comp:
+                for (x1, y1, _z2) in comp:
+                    if x1 < x0 or y1 < y0:
+                        continue
+                    area = (x1 - x0 + 1) * (y1 - y0 + 1)
+                    if best and area <= best[0]:
+                        continue
+                    if all((x, y, z) in comp for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)):
+                        best = (area, x0, y0, x1, y1)
+            _a, x0, y0, x1, y1 = best
+            rect = {(x, y, z) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)}
+            todo -= rect
+            if comp - rect:
+                split |= comp - rect
+            if p0 in split and len(rect) < 6:               # a scrap of a split patch: no rug at all
+                removed += len(rect)
+                continue
+            touch = {q for q in comp - rect if any((q[0] + a, q[1] + b, z) in rect
+                                                    for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))}
+            todo -= touch                                   # what is left of a crossing runner stops a tile short of
+            removed += len(touch)                           # this rug, so no two rugs butt into each other
+            floor = self.ground.get((x0, y0, z))
+
+            def free(row):
+                return all(q in self.ground and not self.items.get(q) and q not in tiles and
+                           self.ground[q] == floor and self.house.get(q) == self.house.get((x0, y0, z)) for q in row)
+            if y0 == y1 and x1 > x0:                        # a runner one tile deep: add a row below, else above
+                for yy in (y1 + 1, y0 - 1):
+                    row = [(x, yy, z) for x in range(x0, x1 + 1)]
+                    if free(row):
+                        rect |= set(row); y0, y1 = min(y0, yy), max(y1, yy)
+                        break
+            elif x0 == x1 and y1 > y0:                      # one tile wide: a column east, else west
+                for xx in (x1 + 1, x0 - 1):
+                    col = [(xx, y, z) for y in range(y0, y1 + 1)]
+                    if free(col):
+                        rect |= set(col); x0, x1 = min(x0, xx), max(x1, xx)
+                        break
+            if x1 == x0 or y1 == y0:
+                removed += len(rect)
+                continue
+            for (x, y, _z) in rect:
+                key = "".join(d for d, ok in (("N", y > y0), ("E", x < x1), ("S", y < y1), ("W", x > x0)) if ok)
+                piece = base + self.RUG_KEYS.index(key)
+                if key == "NESW" and base == 2572:
+                    piece = self.RUG_WOVEN                  # the red carpet's woven middle (MW3)
+                self.items.setdefault((x, y, z), []).insert(0, (piece, b""))
+            rugs += 1
+        return rugs, removed
 
     def write(self, out=OUT):
         self.finish()

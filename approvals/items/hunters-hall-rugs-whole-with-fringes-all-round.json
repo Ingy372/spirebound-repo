@@ -1,0 +1,18 @@
+{
+  "id": "hunters-hall-rugs-whole-with-fringes-all-round",
+  "title": "Hunters' Hall rugs: whole, with fringes all round",
+  "kind": "map",
+  "date": "2026-12-22",
+  "status": "open",
+  "ask": "The two red rugs in the halls were half rugs (fringe on two sides only). They are now whole rugs with every edge and corner, as Tibia lays them. Every carpet on Floors 1 and 2 got the same fix, including the temple's crossing runners, which now stand apart. Is this right?",
+  "recommend": "Yes. The map build now fails on any rug that is not whole.",
+  "old": [
+    ".local/review/rugs/before_1246_1258.png",
+    ".local/review/rugs/before_1218_1244.png"
+  ],
+  "new": [
+    ".local/review/rugs/after_1246_1258.png",
+    ".local/review/rugs/after_1218_1244.png"
+  ],
+  "pictures": []
+}

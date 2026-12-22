@@ -6,8 +6,11 @@ Furniture made of several pieces must stand whole. On the finished map this list
            other pieces it is always seen with;
   TABLE    a piece of the pale built-up table (Tibia's "table", 2322 to 2331) whose shape does not fit its neighbours:
            alone (where a desk was meant: a real one-tile table goes there), or a run without its end pieces;
-  COUNTER  a counter section (2317, 2318, 2320, 2321) standing alone, with no counter beside it.
-The build repairs what it can by rule (Map.complete_objects, Map.table_runs); builders lay tables with
+  COUNTER  a counter section (2317, 2318, 2320, 2321) standing alone, with no counter beside it;
+  RUG      a carpet that is not a whole rectangle with all its edges and corners (Jay, 2026-12-22, on the Hunters'
+           Hall: "the rug is broken on this image"): a patch that is not a rectangle, a strip one tile wide, or a
+           piece whose edge or corner does not match its place in the rug (Map.RUG_KEYS, learned from Canary's map).
+The build repairs what it can by rule (Map.complete_objects, Map.table_runs, Map.rugs); builders lay tables with
 scenery.table() (a whole run) or scenery.desk() (a one-tile table), never a loose piece.
 
     python tools/half_check.py            the whole map as tools/mapgen.py builds it (Floors 1 and 2)
@@ -61,11 +64,41 @@ def check(m):
             if iid in Map.COUNTERS:
                 if not any(has(q, Map.COUNTERS) for q in ((x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z))):
                     found.append(dict(rule="COUNTER", at=(x, y, z), item=iid, how="a counter section on its own"))
+    # RUG: every carpet patch a whole rectangle at least two by two, each piece the one its place calls for
+    rug = Map.rug_family()
+    rt = {}
+    for p, here in ids.items():
+        for iid in here:
+            if iid in rug:
+                rt[p] = (rug[iid], iid)
+    left = set(rt)
+    while left:
+        p0 = min(left)
+        base, z = rt[p0][0], p0[2]
+        comp, stack = {p0}, [p0]
+        while stack:
+            x, y, _z = stack.pop()
+            for q in ((x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z)):
+                if q in left and q not in comp and rt[q][0] == base:
+                    comp.add(q); stack.append(q)
+        left -= comp
+        xs, ys = [q[0] for q in comp], [q[1] for q in comp]
+        x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+        if len(comp) != (x1 - x0 + 1) * (y1 - y0 + 1) or x0 == x1 or y0 == y1:
+            found.append(dict(rule="RUG", at=(x0, y0, z), item=rt[p0][1],
+                              how=f"a carpet {x1 - x0 + 1}x{y1 - y0 + 1} that is not a whole rectangle two by two or more"))
+            continue
+        for (x, y, _z) in sorted(comp):
+            key = "".join(d for d, ok in (("N", y > y0), ("E", x < x1), ("S", y < y1), ("W", x > x0)) if ok)
+            want = {base + Map.RUG_KEYS.index(key)} | ({Map.RUG_WOVEN} if key == "NESW" and base == 2572 else set())
+            if rt[(x, y, z)][1] not in want:
+                found.append(dict(rule="RUG", at=(x, y, z), item=rt[(x, y, z)][1],
+                                  how=f"a carpet piece that does not fit its place ({key or 'alone'})"))
     return found
 
 
 def counts(found):
-    out = {"PART": 0, "TABLE": 0, "COUNTER": 0}
+    out = {"PART": 0, "TABLE": 0, "COUNTER": 0, "RUG": 0}
     for f in found:
         out[f["rule"]] += 1
     return out
@@ -89,6 +122,8 @@ def _plant(m):
     m.put(x0 + 5, y0 + 1, z, 2323)
     m.put(x0 + 8, y0 + 1, z, 2317)                    # COUNTER: a counter section alone
     m.put(x0 + 1, y0 + 4, z, 2370)                    # PART: half a bench
+    for x in range(x0 + 4, x0 + 10):                  # RUG: Jay's half rug, a red runner one tile deep with only its
+        m.put(x, y0 + 4, z, 2579 if x < x0 + 9 else 2580)   # south fringe and south-east corner
     return x0, y0, z
 
 
