@@ -86,8 +86,7 @@ def static_checks(sha):
         note("FAIL", "Test commands are off on the live server",
              "tools/run_server_wsl.sh starts the live server with SPIRE_DEV=1 unless told otherwise, so the test-only "
              "scripts load (/pilot, /adv, /depth, /story, /arb and dev_seed's gamemaster speed). They answer only the "
-             "autopilot@localhost accounts, which are on the live database with the test password from the repo (see "
-             "below). For the beta: start with SPIRE_DEV=0 (the lead's restart), or change the default to 0")
+             "autopilot@localhost test accounts. For the beta: start with SPIRE_DEV=0 (the lead's restart), or change the default to 0")
     else:
         note("PASS", "Test commands are off on the live server", "SPIRE_DEV is not switched on by the live start")
 
