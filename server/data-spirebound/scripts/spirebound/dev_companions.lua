@@ -88,11 +88,17 @@ function cmd.onSay(player, words, param)
 		for _, h in ipairs(list) do
 			table.insert(roles, h.role .. ":" .. math.floor(h.left))
 		end
-		local hp, hits, catch, stuck, far = {}, 0, 0, 0, 0
+		local hp, hits, catch, stuck, far, leashed, selfHeals = {}, 0, 0, 0, 0, 0, 0
+		local falls, down = 0, 0
+		for _, h in ipairs(list) do
+			falls = falls + #(h.falls or {})
+			down = down + ((h.downUntil and h.downUntil > os.time()) and 1 or 0)
+		end
 		for _, m in ipairs(SC.out(player)) do
 			table.insert(hp, m:getHealth() .. "/" .. m:getMaxHealth())
 			local st = SC.lastCast[m:getId()] or {}
 			hits, catch, stuck = hits + (st.hits or 0), catch + (st.catchups or 0), stuck + (st.stuck or 0)
+			leashed, selfHeals = leashed + (st.leashed or 0), selfHeals + (st.selfHeals or 0)
 			local q, p = m:getPosition(), player:getPosition()
 			far = math.max(far, q.z ~= p.z and 99 or math.max(math.abs(q.x - p.x), math.abs(q.y - p.y)))
 		end
@@ -100,7 +106,7 @@ function cmd.onSay(player, words, param)
 		local t = Tile(pos)
 		out("ai4state", player, { hires = #list, roles = #roles > 0 and table.concat(roles, ",") or "none", out = #SC.out(player),
 			party = SC.partyOut(player), exp = player:getExperience(), money = player:getMoney() + player:getBankBalance(),
-			hp = #hp > 0 and table.concat(hp, ",") or "none", hits = hits, catchups = catch, stuck = stuck, far = far,
+			hp = #hp > 0 and table.concat(hp, ",") or "none", hits = hits, catchups = catch, stuck = stuck, far = far, leashed = leashed, selfheals = selfHeals, falls = falls, down = down,
 			level = player:getLevel(), health = player:getHealth() .. "/" .. player:getMaxHealth(),
 			wait = SC.placeReason(pos, t and t:hasFlag(TILESTATE_PROTECTIONZONE)) or "no", dead = player:getHealth() <= 0 and 1 or 0 })
 	elseif c == "time" then
@@ -216,6 +222,22 @@ function cmd.onSay(player, words, param)
 			end
 		end
 		out("ai4clear", player, {})
+	elseif c == "veteran" then -- (zone checks) past the two-hour new-climber shield, so player fights are possible
+		SpirePvP.setPlayTime(player, 3 * 3600)
+		out("ai4veteran", player, {})
+	elseif c == "crystal" then -- (zone checks) a Floor 2 Waycrystal in the ammunition slot (the bot uses it from there)
+		local old = player:getSlotItem(CONST_SLOT_AMMO)
+		if old then old:remove() end
+		local it = Game.createItem(11454, 1)
+		local ok = it and player:addItemEx(it, false, CONST_SLOT_AMMO) == RETURNVALUE_NOERROR
+		out("ai4crystal", player, { ok = ok and 1 or 0, id = 11454 })
+	elseif c == "where" then -- (zone checks) the zone, the riding rule and the position here
+		local pos = player:getPosition()
+		out("ai4where", player, { zone = SpirePvP.zoneAt(pos), ride = SpireMounts and SpireMounts.placeReasonAt and (SpireMounts.placeReasonAt(pos) or "ok") or "?",
+			riding = player:getOutfit().lookMount ~= 0 and 1 or 0, skull = player:getSkull(), health = player:getHealth(),
+			crystal = SpireCrystals.refusal({ zone = SpirePvP.zoneAt(pos), cave = SpireCrystals.inCave(pos), fight = player:isPzLocked(),
+				floorOpen = Floors.isOpen(2) }) or "works",
+			x = pos.x, y = pos.y, z = pos.z })
 	elseif c == "tank" then -- (boss checks) the character survives standing beside any boss for a few seconds
 		player:setMaxHealth(1000000)
 		player:addHealth(1000000)

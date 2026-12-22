@@ -98,3 +98,13 @@ SpireTest.add("AI4: the Company Board offers the hire, and !dismiss is a command
 	SpireTest.eq(type(SC.hire), "function", "the hire")
 	SpireTest.eq(type(SC.dismissAll), "function", "dismiss")
 end)
+
+SpireTest.add("AI6: a fallen companion comes back after 2 minutes; three falls in ten minutes mean 5", function()
+	local h, t = {}, 100000
+	SpireTest.eq(SC.fallWait(h, t), 120, "the first fall: 2 minutes")
+	SpireTest.eq(SC.fallWait(h, t + 200), 120, "the second: 2 minutes")
+	SpireTest.eq(SC.fallWait(h, t + 400), 300, "the third within ten minutes: 5")
+	SpireTest.eq(SC.fallWait(h, t + 2000), 120, "long after: 2 again")
+	SpireTest.eq(D.roles.mender.selfHeal ~= nil and SC.spell(D.roles.mender.selfHeal).kind == "heal_self", true, "the mender's own heal is a heal_self row")
+	SpireTest.eq(SC.LEASH >= 2, true, "a striker lets a distant target go after a few beats")
+end)

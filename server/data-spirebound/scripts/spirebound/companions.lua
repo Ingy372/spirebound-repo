@@ -73,23 +73,13 @@ function SC.placeReason(pos, pz)
 	if pz then
 		return "town"
 	end
-	-- every zone that covers the place counts, not only the last one listed (SpirePvP.zoneAt takes the last match, and
-	-- Floor 2's wide "open" zone, listed after its underground boss room, hid that room: found by the AI6 played check)
-	local found = {}
-	for _, z in ipairs(WorldZones or {}) do
-		if (z.z == -1 or z.z == pos.z) and pos.x >= z.x1 and pos.x <= z.x2 and pos.y >= z.y1 and pos.y <= z.y2 then
-			found[z.tier] = true
-		end
-	end
-	if found.bossroom then
+	local zone = SpirePvP.zoneAt(pos) -- boss rooms and towns win over any wider zone (lib/spirebound/pvp.lua)
+	if zone == "bossroom" then
 		return "boss"
-	elseif found.town then
+	elseif zone == "town" then
 		return "town"
-	end
-	for tier in pairs(found) do
-		if SC.NO_ZONES[tier] then
-			return "pvp"
-		end
+	elseif SC.NO_ZONES[zone] then
+		return "pvp"
 	end
 	local a, b = WorldPoints and WorldPoints.oath_nw, WorldPoints and WorldPoints.oath_se
 	if a and b and pos.z == a.z and pos.x >= a.x and pos.x <= b.x and pos.y >= a.y and pos.y <= b.y then
@@ -137,6 +127,24 @@ function SC.bossNear(pos)
 	return false
 end
 
+-- A fallen companion comes back after FALL_WAIT seconds with the rest of its hour (the lead's call, 2026-12-22, Jay can
+-- veto); one that has fallen FALL_LIMIT times within FALL_WINDOW seconds waits FALL_LONG instead. Its time does not run
+-- while it is down. Records the fall in h.falls. Returns the wait.
+SC.FALL_WAIT, SC.FALL_LONG, SC.FALL_LIMIT, SC.FALL_WINDOW = 120, 300, 3, 600
+SC.LEASH = 3            -- beats (2 s each) a striker or shieldbearer chases a monster that keeps away
+SC.SELF_HEAL_BELOW = 0.4 -- the mender heals itself below this share of its health
+function SC.fallWait(h, now)
+	local recent = {}
+	for _, t in ipairs(h.falls or {}) do
+		if now - t < SC.FALL_WINDOW then
+			table.insert(recent, t)
+		end
+	end
+	table.insert(recent, now)
+	h.falls = recent
+	return #recent >= SC.FALL_LIMIT and SC.FALL_LONG or SC.FALL_WAIT
+end
+
 -- ---------------------------------------------------------------- the game side
 local function line(kind, hirer)
 	local list = D().lines[kind]
@@ -146,7 +154,7 @@ end
 local function save(player)
 	local list = {}
 	for _, h in ipairs(SC.hires[player:getGuid()] or {}) do
-		table.insert(list, { role = h.role, left = h.left })
+		table.insert(list, { role = h.role, left = h.left, down = h.downUntil, falls = h.falls })
 	end
 	player:kv():scoped(SC.KV):set("hires", list)
 end
@@ -157,7 +165,7 @@ local function load(player)
 		local list = {}
 		for _, h in ipairs(player:kv():scoped(SC.KV):get("hires") or {}) do
 			if h.left and h.left > 0 and D().roles[h.role] then
-				table.insert(list, { role = h.role, left = h.left })
+				table.insert(list, { role = h.role, left = h.left, downUntil = h.down, falls = h.falls })
 			end
 		end
 		SC.hires[guid] = list
@@ -321,8 +329,12 @@ function SC.beat(player, seconds, now)
 		end
 		if wait then
 			despawn(h, false, player)
-		elseif h.left > 0 and not m then
-			m = spawn(player, h, false)
+		elseif h.left > 0 and not m and now >= (h.downUntil or 0) then
+			m = spawn(player, h, h.downUntil ~= nil) -- back beside its hirer, not where it fell
+			if m and h.downUntil then
+				h.downUntil = nil
+				changed = true
+			end
 		end
 		if m then
 			h.left = h.left - seconds
@@ -365,6 +377,13 @@ function SC.act(player, m, h, idle, now)
 		target = nil
 	end
 	if h.role == "mender" then
+		-- its own heal at low health (the Mystic's heal_self row, read from the spell table), on its own cooldown
+		local own = r.selfHeal and SC.spell(r.selfHeal)
+		if own and m:getHealth() < m:getMaxHealth() * SC.SELF_HEAL_BELOW and now - (st.selfHeal or 0) >= math.max(own.cd or 1, 1) then
+			m:addHealth(SC.healAmount(player:getLevel(), own))
+			m:getPosition():sendMagicEffect(CONST_ME_MAGIC_GREEN)
+			st.selfHeal, st.selfHeals = now, (st.selfHeals or 0) + 1
+		end
 		local spell = r.heal and SC.spell(r.heal)
 		if spell and now - (st.heal or 0) >= math.max(spell.cd or 1, 1) then
 			local who, worst = nil, 0.9
@@ -400,8 +419,35 @@ function SC.act(player, m, h, idle, now)
 			end
 		end
 	end
+	-- a target that kept its distance for LEASH beats in a row is let go: the companion stays by its hirer and hits
+	-- what comes to it (the lead, 2026-12-22: strikers chased bandits that keep their distance for half a hunt)
+	if target and h.role ~= "mender" then
+		if st.chaseId ~= target:getId() then
+			st.chaseId, st.chase = target:getId(), 0
+		end
+		if near(m, target, 1) then
+			st.chase = 0
+		else
+			st.chase = st.chase + 1
+		end
+		if st.chase > SC.LEASH then
+			target = nil
+			st.leashed = (st.leashed or 0) + 1
+			pcall(function() m:setTarget(nil) end)
+			pcall(function() m:setFollowCreature(player) end)
+		end
+	end
+	if not target and h.role ~= "mender" then -- hit what comes: a monster beside it that is after its hirer or a companion
+		for _, c in ipairs(Game.getSpectators(m:getPosition(), false, false, 1, 1, 1, 1) or {}) do
+			local tg = c:isMonster() and SC.mayFight(c) and c:getTarget()
+			if tg and (tg == player or SC.body[tg:getId()]) then
+				target = c
+				break
+			end
+		end
+	end
 	if target then
-		if m:getTarget() ~= target then
+		if m:getTarget() ~= target and (st.chase or 0) <= SC.LEASH then
 			pcall(function() m:selectTarget(target) end)
 		end
 		local p = m:getPosition()
@@ -480,12 +526,17 @@ function fell.onDeath(creature)
 	SC.body[creature:getId()] = nil
 	local p = b and Player(creature:getMaster() and creature:getMaster():getId() or 0)
 	if p then
+		local now = os.time()
 		for _, h in ipairs(load(p)) do
 			if h.cid == creature:getId() then
-				h.cid, h.left = nil, 0
+				h.cid = nil
+				local wait = SC.fallWait(h, now)
+				h.downUntil = now + wait
+				p:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format(
+					"Your hired companion has fallen. It will be back beside you in %d minutes, with the rest of its hour.", math.floor(wait / 60)))
 			end
 		end
-		p:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Your hired companion has fallen. Its hire is over.")
+		save(p)
 	end
 	return true
 end

@@ -38,7 +38,7 @@ FOLLOW_RANGE = 12        # Claude's call: a companion more than this far from it
 ROLES = {
     "shieldbearer": dict(name="Hired Shieldbearer", voc=4, damage=0.5, taunt="Rally Cry", guard=0.30,
                          about="holds monsters' attention with a taunt and a heavy guard"),
-    "mender": dict(name="Hired Mender", voc=2, damage=0.2, heal="Mend Other",
+    "mender": dict(name="Hired Mender", voc=2, damage=0.2, heal="Mend Other", selfHeal="Dewfall",
                    about="heals the one who hired it and its fellow companion"),
     "striker": dict(name="Hired Striker", voc=4, damage=1.0,
                     about="melee damage"),
@@ -149,7 +149,7 @@ def problems():
         out.append(f"companions: a real party of three ({party3:.2f} a head) must earn about twice a solo with two companions")
     spells = (ROOT / "server/data-spirebound/lib/spirebound/spells.lua").read_text(encoding="utf-8")
     for role, r in ROLES.items():
-        for key in ("heal", "taunt"):
+        for key in ("heal", "selfHeal", "taunt"):
             if key in r and f'name = "{r[key]}"' not in spells:
                 out.append(f"companions: the {role} reads the spell \"{r[key]}\", which the spell table no longer has")
     for must in ("Gate Hound", "Axe-Lord of the Stair", "The Oathkeeper", "Hollowfang"):
@@ -173,7 +173,7 @@ def render():
          f"\tMAX_PER_ACCOUNT = {MAX_PER_ACCOUNT}, MIN_LEVEL = {MIN_LEVEL}, MAX_LEVEL = {MAX_LEVEL}, FOLLOW_RANGE = {FOLLOW_RANGE},",
          f"\tMAGIC_PER_LEVEL = {MAGIC_PER_LEVEL},", "\tORDER = { \"shieldbearer\", \"mender\", \"striker\" },", "\troles = {"]
     for role, r in ROLES.items():
-        extra = "".join(f", {k} = {lua_str(r[k])}" for k in ("heal", "taunt") if k in r)
+        extra = "".join(f", {k} = {lua_str(r[k])}" for k in ("heal", "selfHeal", "taunt") if k in r)
         guard = f", guard = {r['guard']}" if "guard" in r else ""
         L.append(f"\t\t{role} = {{ name = {lua_str(r['name'])}, voc = {r['voc']}{extra}{guard}, about = {lua_str(r['about'])} }},")
     L.append("\t},")

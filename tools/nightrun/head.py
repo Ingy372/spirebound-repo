@@ -104,10 +104,12 @@ def zone_at(pos):
         body = text[text.find("WorldZones"):]
         _zones = [(m[0], int(m[1]), int(m[2]), int(m[3]), int(m[4]), int(m[5])) for m in re.findall(
             r'tier = "(\w+)", x1 = (\d+), y1 = (\d+), x2 = (\d+), y2 = (\d+), z = (-?\d+)', body)]
-    tier = "open"
+    tier, rank = "open", 99   # boss rooms, then towns, win; otherwise later entries win (SpirePvP.tierOf, 2026-12-22)
     for t, x1, y1, x2, y2, z in _zones:
         if x1 <= pos[0] <= x2 and y1 <= pos[1] <= y2 and (z == -1 or z == pos[2]):
-            tier = t
+            r = {"bossroom": 1, "town": 2}.get(t, 99)
+            if r <= rank:
+                tier, rank = t, r
     return tier
 
 

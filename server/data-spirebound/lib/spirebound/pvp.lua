@@ -29,14 +29,26 @@ SpirePvP = {
 local DAY, WEEK, MONTH = 86400, 7 * 86400, 30 * 86400
 
 -- Which zone tier is a position in? (WorldZones from the generated world_points.lua; later entries win)
-function SpirePvP.zoneAt(pos)
-	local tier = "open"
-	for _, z in ipairs(WorldZones or {}) do
-		if (z.z == -1 or z.z == pos.z) and pos.x >= z.x1 and pos.x <= z.x2 and pos.y >= z.y1 and pos.y <= z.y2 then
-			tier = z.tier
+-- Later rectangles win (the map builders lay a floor's broad "open" first and its special places after), except that a
+-- boss room, then a town, always wins over any other rectangle covering the same tile: the zone list mixes the builders'
+-- output, and Floor 2's floor-wide "open" came after its underground boss room (found by the AI6 played check,
+-- 2026-12-22) and Floor 1's "open" and "guarded" after the Estates quarter's town. FIRST: lower wins; nil = painter's order.
+SpirePvP.ZONE_FIRST = { bossroom = 1, town = 2 }
+function SpirePvP.tierOf(zones, pos)
+	local tier, rank = nil, 99
+	for _, z in ipairs(zones or {}) do
+		if (z.z == -1 or z.z == nil or z.z == pos.z) and pos.x >= z.x1 and pos.x <= z.x2 and pos.y >= z.y1 and pos.y <= z.y2 then
+			local r = SpirePvP.ZONE_FIRST[z.tier] or 99
+			if r <= rank then
+				tier, rank = z.tier, r
+			end
 		end
 	end
 	return tier
+end
+
+function SpirePvP.zoneAt(pos)
+	return SpirePvP.tierOf(WorldZones, pos) or "open"
 end
 
 -- Fair credit (R7) ---------------------------------------------------------------------------------------------

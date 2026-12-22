@@ -93,9 +93,10 @@ CASES = [
          logins=[[(3, "say", "/ai4 prep 30000"), (1, "say", "/q5 prep f1_vanguard_sword average 3 6"), (1, "say", "/ai4 go open")]
                  + hire(1) + hire(2) + [(2, "say", "/ai4 go cellar"), (3, "say", "/ai4 foe Road Bandit 1"), (1, "say", "/ai4 state")]
                  + solo_loop(36) + [(2, "say", "/ai4 state")]],
-         check=lambda L: ((lambda s, x: (s[-1]["dead"] == 0 and s[-1]["out"] == 2 and x[-1]["gained"] > 0,
-                                         "alive, %s companions still out, %s experience in %d rounds of about 7 s (%s hits by the companions)"
-                                         % (s[-1]["out"], x[-1]["gained"], len(x), s[-1]["hits"])))
+         # (2026-12-22: a fallen companion now comes back after 2 minutes, so the hires, not who is standing, are counted)
+         check=lambda L: ((lambda s, x: (s[-1]["dead"] == 0 and s[-1]["hires"] == 2 and x[-1]["gained"] > 0,
+                                         "alive, still 2 hired (%s out, %s down after %s falls), %s experience in %d rounds of about 7 s"
+                                         % (s[-1]["out"], s[-1]["down"], s[-1]["falls"], x[-1]["gained"], len(x))))
                           (rv(L, "state"), rv(L, "xp")))),
 ]
 
@@ -231,6 +232,51 @@ CASES += [
     hour_case("AI6 hour: a level 15 Mystic with a shieldbearer and a striker in Wolf Copse", 2, 15, "wolf_copse", (1, 3), False),
     hour_case("AI6 hour: a level 25 Vanguard with a mender and a striker on the Bandit Road", 4, 25, "bandit_road", (2, 3), True),
 ]
+
+
+# ---------------------------------------------------------------- the zone rule in Floor 2's underground boss room
+# (2026-12-22): one character tries to ride, a Waycrystal and a player fight there; run once on the old zone rule and
+# once on the fixed one (SpirePvP.zoneAt) and compare. Reports, not pass marks.
+ROOM2 = "6"   # dev_companions "room" index of Floor 2's underground boss room (2010-2030, 1180-1198, level 11)
+
+
+def where_lines(L):
+    return [kv for w, kv in L if w == "ai4where"]
+
+
+ZONE_CASES = [
+    dict(name="ZONE room victim", voc=4, level=40, stay=3,
+         logins=[[(3, "say", "/ai4 prep 1000"), (1, "say", "/ai4 veteran"), (1, "say", "/ai4 floors cleared"),
+                  (1, "say", "/ai4 room " + ROOM2), (2, "say", "/ai4 where"), (40, "say", "/ai4 where")]],
+         check=lambda L: (True, "victim: " + " | ".join("zone %(zone)s health %(health)s skull %(skull)s" % w for w in where_lines(L)))),
+    dict(name="ZONE room attacker", voc=4, level=40, stay=3, delay=8, partner="ZONE room victim",
+         logins=[[(2, "say", "/ai4 prep 1000"), (1, "say", "/ai4 veteran"), (1, "say", "/ai4 room " + ROOM2), (2, "say", "/ai4 where"),
+                  (1, "say", "/hl10 grant all"), (3, "say", "/hl10 ride"), (3, "say", "/ai4 where"), (3, "mount", "0"),
+                  (1, "say", "/ai4 crystal"), (2, "use", "65535 10 0 11454 0"), (2, "modal", "7301 1 1"), (6, "say", "/ai4 where"),
+                  (1, "say", "/ai4 room " + ROOM2), (2, "redfist", ""), (1, "attack", "{partner_id}"), (8, "say", "/ai4 where")]],
+         check=lambda L: (True, "attacker: " + " | ".join("zone %(zone)s ride %(ride)s riding %(riding)s crystal %(crystal)s skull %(skull)s at %(x)s,%(y)s,%(z)s" % w
+                                                          for w in where_lines(L)))),
+]
+CASES += ZONE_CASES
+
+
+# ---------------------------------------------------------------- the Bandit Road again (2026-12-22, after the return,
+# the mender's self-heal and the striker's leash): a report, not a pass mark
+def check_road(L):
+    s = rv(L, "state")
+    return True, ("states %d; out by state %s; falls %s (down now %s); stuck beats %s; targets let go %s; mender self-heals %s; "
+                  "hires at the end %s; experience %s -> %s; hirer health %s"
+                  % (len(s), [x["out"] for x in s], s[-1]["falls"], s[-1]["down"], s[-1]["stuck"], s[-1]["leashed"],
+                     s[-1]["selfheals"], s[-1]["hires"], s[0]["exp"], s[-1]["exp"], s[-1]["health"]))
+
+
+ROAD_CASES = [
+    dict(name="ROAD a level 25 Vanguard with a mender and a striker, 15 minutes on the Bandit Road", voc=4, level=25, stay=3,
+         logins=[[(3, "say", "/ai4 prep 40000"), (1, "say", "/ai4 tank"), (1, "say", "/ai4 go temple")] + hire(2) + hire(3)
+                 + [(3, "say", "/ai4 state"), (1, "say", "/ai4 go ground bandit_road"), (3, "say", "/ai4 state")] + hour_block("bandit_road", 15)],
+         check=check_road),
+]
+CASES += ROAD_CASES
 
 
 def main():

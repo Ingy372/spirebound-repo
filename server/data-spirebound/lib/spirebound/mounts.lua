@@ -220,13 +220,7 @@ function M.zoneTier(pos)
 			return "spire"
 		end
 	end
-	local tier
-	for _, zn in ipairs(WorldZones or {}) do
-		if pos.x >= zn.x1 and pos.x <= zn.x2 and pos.y >= zn.y1 and pos.y <= zn.y2 and (zn.z == -1 or zn.z == nil or zn.z == pos.z) then
-			tier = zn.tier -- later rectangles win
-		end
-	end
-	return tier
+	return SpirePvP.tierOf(WorldZones, pos) -- the one zone rule (lib/spirebound/pvp.lua): boss rooms, then towns, win
 end
 
 function M.covered(pos)
