@@ -17,9 +17,10 @@ def wsl(p: Path) -> str:
 
 def selftest() -> bool:
     env = dict(os.environ, MSYS_NO_PATHCONV="1")
+    # on Windows through WSL; inside Linux (the boot test runs there, tools/test_boot.sh) lua5.1 directly: there is no wsl
+    lua, conv = (["wsl", "-e", "lua5.1"], wsl) if os.name == "nt" else (["lua5.1"], lambda p: str(p.resolve()))
     try:
-        r = subprocess.run(["wsl", "-e", "lua5.1", wsl(ROOT / "tools/nightrun/handcheck.lua"),
-                            wsl(ROOT / "client/modules/game_autopilot/hands.lua")],
+        r = subprocess.run(lua + [conv(ROOT / "tools/nightrun/handcheck.lua"), conv(ROOT / "client/modules/game_autopilot/hands.lua")],
                            capture_output=True, text=True, timeout=60, env=env)
     except (OSError, subprocess.TimeoutExpired) as e:
         print(f"nightrun handcheck: could not run lua5.1 through WSL ({e})")
