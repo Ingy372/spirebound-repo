@@ -18,7 +18,7 @@ T=/root/sbraid
 DB=spirebound_raid
 LOGDIR="$W/.local/raid"
 mkdir -p "$LOGDIR"
-export MYSQL_HOST=127.0.0.1 MYSQL_USER=spire MYSQL_PASS=spiretest MYSQL_DATABASE=$DB SPIRE_DEV=1
+export MYSQL_HOST=127.0.0.1 MYSQL_USER=spire MYSQL_PASS=spiretest MYSQL_DATABASE=$DB SPIRE_DEV=1 SPIRE_BOSSLOG=1
 
 stop() {
   pkill -f "$T/.build/server/canary-raid" 2>/dev/null || true
