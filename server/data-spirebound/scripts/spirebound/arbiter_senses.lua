@@ -43,6 +43,9 @@ function A.snapshotHouses(t)
 		end
 	end
 	local d, n = A.day(t), 0
+	-- today's count is written whole: rows grouped another way earlier today (a floor read differently before a fix,
+	-- 2026-12-23) must not stay beside the new ones and count those houses twice
+	db.query("DELETE FROM `arbiter_houses` WHERE `day` = " .. d)
 	for _, r in pairs(rows) do
 		db.query(string.format("REPLACE INTO `arbiter_houses` (`day`, `floor`, `tier`, `place`, `owned`, `empty`) VALUES (%d, %d, %s, %s, %d, %d)",
 			d, r.floor, db.escapeString(r.tier), db.escapeString(r.place:sub(1, 48)), r.owned, r.empty))
