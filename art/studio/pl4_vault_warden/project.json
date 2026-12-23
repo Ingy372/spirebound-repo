@@ -2,10 +2,13 @@
  "name": "pl4_vault_warden",
  "size": 64,
  "views": [
-  "E"
+  "E",
+  "S",
+  "N",
+  "W"
  ],
  "diagonal": false,
- "note": "",
+ "note": "standing east frame as sent to Jay 2026-12-23, every part locked; S, N and W are empty and wait for his answer",
  "palette": {},
  "layers": [
   {
@@ -58,9 +61,38 @@
    "locked": false
   }
  ],
- "locks": {},
+ "locks": {
+  "E/cape": "d011d2e1632d99e6",
+  "E/key": "48523d98f5806879",
+  "E/legs": "1b0f11ffd011dba0",
+  "E/body": "b2b328ffc7de3640",
+  "E/helm": "3c39d9ca5200618e",
+  "E/door": "c48dc3e62159a244",
+  "E/outline": "35a44ca5b7025501"
+ },
  "frames": {
   "E": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ],
+  "S": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ],
+  "N": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ],
+  "W": [
    {
     "name": "stand",
     "ms": 0,

@@ -3,7 +3,7 @@
 leg under cloth. The approved head, arms and torso are untouched; only the flat block below the hip is replaced: a
 thigh lying forward along the saddle, a knee, the robe falling from it and narrowing to a trimmed hem, a boot under it.
 
-  python art/sketches/hl18_seated.py        # picture -> .local/review/hl18/seated_proposal.png (local: Tibia beside it)
+  python art/sketches/hl18_seated.py        # picture -> .local/review/hl18/seated_upright.png (local: Tibia beside it)
 """
 from __future__ import annotations
 
@@ -80,6 +80,31 @@ def seated(name):
     return Image.fromarray(a)
 
 
+CUT = 97                               # the standing frame is kept down to the belt: pixels with x + y <= CUT
+SHEAR_FROM, SHEAR = 40, 0.5            # below the chin each row steps half a pixel back: the back stands steeper
+MOVE = (-6, -14)                       # the belt brought to the top of the lap
+
+
+def upright(name):
+    """The upper body upright (the lead, 2026-12-23): the outfit's own approved standing frame from the head to the
+    belt (head, shoulders, chest and arms, pixel for pixel; no row stretched or invented), stood a little steeper by
+    stepping its rows below the chin, and set on the seated lap. The old riding frame's squashed chest is not used."""
+    s = np.array(Image.open(OUT / name / "frames" / "E_0.png").convert("RGBA"))
+    a = np.zeros_like(s)
+    for y in range(64):
+        k = -round(max(0, y - SHEAR_FROM) * SHEAR)
+        for x in range(64):
+            if s[y, x, 3] and x + y <= CUT:
+                X, Y = x + k + MOVE[0], y + MOVE[1]
+                if 0 <= X < 64 and 0 <= Y < 64:
+                    a[Y, X] = s[y, x]
+    pal = {**PALS[name.replace("_m", "")], **BOOT, "K": K}
+    for y, (xs, row) in LAP.items():
+        for i, ch in enumerate(row):
+            a[y, xs + i] = (*pal[ch], 255)
+    return Image.fromarray(a)
+
+
 def main():
     sys.path.insert(0, str(ROOT / "art" / "workbench"))
     import construct as C
@@ -89,7 +114,7 @@ def main():
     for name in ("arcanist", "arcanist_m", "mystic", "mystic_m"):
         old = Image.open(OUT / name / "ride" / "E_0.png").convert("RGBA")
         cells.append((f"{name}: now", old))
-        cells.append((f"{name}: proposed", seated(name)))
+        cells.append((f"{name}: upright", upright(name)))
     im = Image.new("RGBA", (len(cells) * 64 * Z // 2 + 64 * Z, 2 * (64 * Z + 20) + 10), (150, 150, 150, 255))
     d = ImageDraw.Draw(im)
     for i, (label, r) in enumerate(cells):
@@ -110,8 +135,8 @@ def main():
         print("no Tibia reference:", e)
     out = ROOT / ".local" / "review" / "hl18"
     out.mkdir(parents=True, exist_ok=True)
-    im.convert("RGB").save(out / "seated_proposal.png")
-    print(out / "seated_proposal.png")
+    im.convert("RGB").save(out / "seated_upright.png")
+    print(out / "seated_upright.png")
 
 
 if __name__ == "__main__":

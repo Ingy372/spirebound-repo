@@ -50,6 +50,7 @@ def colours(hair="brown", skin="fair", hat="linen", feather="white"):
     m.update({ch: c for ch, c in zip("abcd", L.SKIN[skin])})
     m.update({ch: c for ch, c in zip("pqrs", L.HAT[hat])})
     m.update({ch: c for ch, c in zip("fg", L.FEATHER[feather])})
+    m["m"] = L.LIPS[skin]
     return m
 
 
@@ -73,7 +74,15 @@ SHOW = [("short", {}), ("cropped", {"hair": "black"}), ("long", {"hair": "fair"}
         ("braid", {"hair": "fair"}), ("short", {"hair": "grey"}), ("short", {"hair": "white"}), ("beard", {}),
         ("moustache", {"hair": "black"}), ("kerchief", {"hat": "red"}), ("flat_cap", {"hat": "brown"}),
         ("feathered_cap", {"hat": "green", "feather": "red"}), ("kettle_helm", {"hat": "steel"}),
-        ("hood", {"hat": "blue"}), ("straw_hat", {"hat": "straw"})]
+        ("hood", {"hat": "blue"}), ("straw_hat", {"hat": "straw"}),
+        ("woman", {}), (("woman", "long"), {"hair": "red"}), (("woman", "kerchief", "low_bun"), {"hat": "teal", "hair": "black"}),
+        (("woman", "kettle_helm", "low_bun"), {"hat": "steel", "hair": "fair"}),
+        ("elder", {"hair": "grey"}), (("elder", "thin"), {"hair": "grey"}), (("elder", "thin", "beard"), {"hair": "white"}),
+        (("elder", "woman", "kerchief", "low_bun"), {"hat": "wine", "hair": "white"}),
+        ("thin", {"hair": "grey", "skin": "tan"}), (("woman", "bun"), {"hair": "brown", "skin": "dark"}),
+        ("hood", {"hat": "archive"}), ("hood", {"hat": "charcoal"}),
+        ("kerchief", {"hat": "mustard"}), ("flat_cap", {"hat": "olive"}), ("flat_cap", {"hat": "grey"}),
+        ("feathered_cap", {"hat": "wine", "feather": "white"})]
 
 
 def sheet(out=None):
@@ -84,10 +93,11 @@ def sheet(out=None):
     d.text((pad, 6), "NPC head library: the approved head and its pieces, facing south, east, north, west (6x, game size under)", fill=(0, 0, 0))
     for i, (piece, cols) in enumerate(SHOW):
         bx, by = (i % 4) * 4 * cw + pad, (i // 4) * ch + 30
-        label = piece + ("" if not cols else "  (" + ", ".join(f"{k} {v}" for k, v in cols.items()) + ")")
+        piece, label0 = (piece, piece) if isinstance(piece, str) else (list(piece), " + ".join(piece))
+        label = label0 + ("" if not cols else "  (" + ", ".join(f"{k} {v}" for k, v in cols.items()) + ")")
         d.text((bx, by), label, fill=(0, 0, 0))
         for k, v in enumerate(VIEWS):
-            p = picture(v, [piece], **cols)
+            p = picture(v, [piece] if isinstance(piece, str) else piece, **cols)
             im.alpha_composite(p.resize((L.W * Z, L.H * Z), Image.Resampling.NEAREST), (bx + k * cw, by + 14))
             im.alpha_composite(p, (bx + k * cw + L.W * Z // 2 - 10, by + 16 + L.H * Z))
     out = Path(out) if out else OUT / "head_library.png"
@@ -116,7 +126,7 @@ def selftest():
         for v in VIEWS:
             for r, segs in p[v].items():
                 for c0, s in segs:
-                    if not (0 <= r < L.H and 0 <= c0 and c0 + len(s) <= L.W) or set(s) - set("._o#12345abcdpqrsfg"):
+                    if not (0 <= r < L.H and 0 <= c0 and c0 + len(s) <= L.W) or set(s) - set("._o#12345abcdpqrsfgm"):
                         bad += 1
                         print(f"  {name} {v} row {r}: does not fit the cell or uses an unknown letter: {c0} {s!r}")
         for v, eyes in (("S", ((14, 8), (14, 12))), ("E", ((9, 13), (13, 13)))):       # a piece never takes an eye away

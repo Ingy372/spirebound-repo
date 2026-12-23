@@ -1,0 +1,168 @@
+{
+ "name": "hl9_sunscale",
+ "size": 64,
+ "views": [
+  "E",
+  "S",
+  "N",
+  "W"
+ ],
+ "diagonal": false,
+ "note": "standing east frame as sent to Jay 2026-12-23, every part locked; S, N and W are empty and wait for his answer",
+ "palette": {},
+ "layers": [
+  {
+   "name": "tail",
+   "tag": "tail",
+   "pivot": null,
+   "z": 0,
+   "locked": false
+  },
+  {
+   "name": "far_legs",
+   "tag": "far_legs",
+   "pivot": null,
+   "z": 1,
+   "locked": false
+  },
+  {
+   "name": "wing_far",
+   "tag": "wing_far",
+   "pivot": null,
+   "z": 2,
+   "locked": false
+  },
+  {
+   "name": "body",
+   "tag": "body",
+   "pivot": null,
+   "z": 3,
+   "locked": false
+  },
+  {
+   "name": "wing_near",
+   "tag": "wing_near",
+   "pivot": null,
+   "z": 4,
+   "locked": false
+  },
+  {
+   "name": "arm",
+   "tag": "arm",
+   "pivot": null,
+   "z": 5,
+   "locked": false
+  },
+  {
+   "name": "near_legs",
+   "tag": "near_legs",
+   "pivot": null,
+   "z": 6,
+   "locked": false
+  },
+  {
+   "name": "neck",
+   "tag": "neck",
+   "pivot": null,
+   "z": 7,
+   "locked": false
+  },
+  {
+   "name": "disc",
+   "tag": "disc",
+   "pivot": null,
+   "z": 8,
+   "locked": false
+  },
+  {
+   "name": "cheek_a",
+   "tag": "cheek_a",
+   "pivot": null,
+   "z": 9,
+   "locked": false
+  },
+  {
+   "name": "head",
+   "tag": "head",
+   "pivot": null,
+   "z": 10,
+   "locked": false
+  },
+  {
+   "name": "brow",
+   "tag": "brow",
+   "pivot": null,
+   "z": 11,
+   "locked": false
+  },
+  {
+   "name": "brow_spike",
+   "tag": "brow_spike",
+   "pivot": null,
+   "z": 12,
+   "locked": false
+  },
+  {
+   "name": "nose_horn",
+   "tag": "nose_horn",
+   "pivot": null,
+   "z": 13,
+   "locked": false
+  },
+  {
+   "name": "outline",
+   "tag": "outline",
+   "pivot": null,
+   "z": 14,
+   "locked": false
+  }
+ ],
+ "locks": {
+  "E/tail": "890ad802c6343324",
+  "E/far_legs": "bd1cc11105665759",
+  "E/wing_far": "c407edf29e10d546",
+  "E/body": "f2ac8cbd0b76a417",
+  "E/wing_near": "23cdbc36f6354ff4",
+  "E/arm": "1f53cb4900ab09c3",
+  "E/near_legs": "eb436a5c9b378151",
+  "E/neck": "db70871d4ec7fe9b",
+  "E/disc": "62ca74760a24d3a8",
+  "E/cheek_a": "ad95fbb4cad5fb61",
+  "E/head": "defb913ad9467a8c",
+  "E/brow": "95ea7c0e814998fd",
+  "E/brow_spike": "58190405f620625b",
+  "E/nose_horn": "e72a9837df0dcdc8",
+  "E/outline": "e6f5e02e1787bf2e"
+ },
+ "frames": {
+  "E": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ],
+  "S": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ],
+  "N": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ],
+  "W": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ]
+ },
+ "source": null
+}

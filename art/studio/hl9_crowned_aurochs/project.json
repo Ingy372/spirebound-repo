@@ -1,0 +1,152 @@
+{
+ "name": "hl9_crowned_aurochs",
+ "size": 64,
+ "views": [
+  "E",
+  "S",
+  "N",
+  "W"
+ ],
+ "diagonal": false,
+ "note": "standing east frame as sent to Jay 2026-12-23, every part locked; S, N and W are empty and wait for his answer",
+ "palette": {},
+ "layers": [
+  {
+   "name": "far_legs",
+   "tag": "far_legs",
+   "pivot": null,
+   "z": 0,
+   "locked": false
+  },
+  {
+   "name": "tail",
+   "tag": "tail",
+   "pivot": null,
+   "z": 1,
+   "locked": false
+  },
+  {
+   "name": "tuft",
+   "tag": "tuft",
+   "pivot": null,
+   "z": 2,
+   "locked": false
+  },
+  {
+   "name": "body",
+   "tag": "body",
+   "pivot": null,
+   "z": 3,
+   "locked": false
+  },
+  {
+   "name": "mane",
+   "tag": "mane",
+   "pivot": null,
+   "z": 4,
+   "locked": false
+  },
+  {
+   "name": "near_legs",
+   "tag": "near_legs",
+   "pivot": null,
+   "z": 5,
+   "locked": false
+  },
+  {
+   "name": "spike",
+   "tag": "spike",
+   "pivot": null,
+   "z": 6,
+   "locked": false
+  },
+  {
+   "name": "horn_far",
+   "tag": "horn_far",
+   "pivot": null,
+   "z": 7,
+   "locked": false
+  },
+  {
+   "name": "tine",
+   "tag": "tine",
+   "pivot": null,
+   "z": 8,
+   "locked": false
+  },
+  {
+   "name": "head",
+   "tag": "head",
+   "pivot": null,
+   "z": 9,
+   "locked": false
+  },
+  {
+   "name": "beard",
+   "tag": "beard",
+   "pivot": null,
+   "z": 10,
+   "locked": false
+  },
+  {
+   "name": "horn_near",
+   "tag": "horn_near",
+   "pivot": null,
+   "z": 11,
+   "locked": false
+  },
+  {
+   "name": "outline",
+   "tag": "outline",
+   "pivot": null,
+   "z": 12,
+   "locked": false
+  }
+ ],
+ "locks": {
+  "E/far_legs": "2a9756f3d9f8d0e6",
+  "E/tail": "2e78f8ae8148f1ce",
+  "E/tuft": "dd89bac2ce246ae7",
+  "E/body": "b5967eb9875efb54",
+  "E/mane": "fd71dcc849b25753",
+  "E/near_legs": "fe9f3078a414512b",
+  "E/spike": "4247331fa5bd62f7",
+  "E/horn_far": "93ae534c0fbbe5c1",
+  "E/tine": "58650a90237aa042",
+  "E/head": "d38f60f55f1bac0d",
+  "E/beard": "51d20b177bce33b0",
+  "E/horn_near": "4aa0e4248c7e44f9",
+  "E/outline": "8bcc497ae82d085b"
+ },
+ "frames": {
+  "E": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ],
+  "S": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ],
+  "N": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ],
+  "W": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ]
+ },
+ "source": null
+}

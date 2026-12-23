@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Spell effects drawn by hand (brief 2026-12-23: our 18 effects were soft and half see-through beside the stock ones).
+
+  python art/effects/hand/handfx.py steel_arc [--beside 216 171]   # frames + a sheet under .local/review/fx_hand/
+  python art/effects/hand/handfx.py --check                         # every hand effect keeps the manner's rules
+
+An effect is a text file here, <name>.txt: a line "# palette" with letter=rrggbb pairs, then "# frame N" and the
+frame's rows of letters ("." is nothing). A row is one tile wide (32) or two (64); the frame stands on the bottom-right
+tile of the game's 64x64 cell, as the made effects do. Every pixel is fully there or not: no see-through, no blending.
+The letters are the drawing: they are edited by hand, pixel by pixel, and nothing regenerates them.
+
+Nothing here is installed: art/effects/paints.py and art/effects/output/ are untouched until the lead has passed an
+effect. The sheet lays ours beside stock effects (comparison only), so it stays under .local/.
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent.parent
+OUT = ROOT / ".local" / "review" / "fx_hand"
+BG = (96, 112, 84)
+
+
+def load(name):
+    pal, frames, cur = {}, [], None
+    for line in (HERE / f"{name}.txt").read_text(encoding="utf-8").splitlines():
+        if line.startswith("# palette"):
+            for pair in line.split()[2:]:
+                k, v = pair.split("=")
+                pal[k] = tuple(int(v[i:i + 2], 16) for i in (0, 2, 4))
+        elif line.startswith("# frame"):
+            cur = []
+            frames.append(cur)
+        elif line.strip() and not line.startswith("#") and cur is not None:
+            cur.append(line.rstrip("\n"))
+    out = []
+    for rows in frames:
+        h, w = len(rows), max(len(r) for r in rows)
+        a = np.zeros((64, 64, 4), np.uint8)
+        for y, row in enumerate(rows):
+            for x, ch in enumerate(row):
+                if ch != ".":
+                    a[64 - h + y, 64 - w + x] = (*pal[ch], 255)
+        out.append(a)
+    return pal, out
+
+
+def faults(name):
+    """The manner's rules that can be counted: clean tone count, a beat (grow, hold, break), nothing see-through."""
+    pal, fs = load(name)
+    px = [int((f[..., 3] > 0).sum()) for f in fs]
+    bad = []
+    if len(pal) > 9:
+        bad.append(f"{len(pal)} colours (3 to 5 tones per colour, two colours at most)")
+    peak = px.index(max(px))
+    if not (1 <= peak <= len(fs) - 2):
+        bad.append(f"the fullest frame is frame {peak}: no swell before it or no break-up after it")
+    if px[-1] > max(px) * 0.25:
+        bad.append(f"the last frame still holds {px[-1]} px of the peak's {max(px)}: it should have broken up")
+    if any(px[i] == 0 for i in range(len(px))):
+        bad.append("an empty frame")
+    return px, bad
+
+
+def sheet(name, beside=()):
+    sys.path.insert(0, str(ROOT / "art" / "workbench"))
+    import fxview
+    pal, fs = load(name)
+    d = OUT / name
+    d.mkdir(parents=True, exist_ok=True)
+    for i, f in enumerate(fs):
+        Image.fromarray(f).save(d / f"frame_{i:02d}.png")
+    rows = [(f"{name}: drawn by hand", [Image.fromarray(f) for f in fs])]
+    old = sorted((ROOT / "art" / "effects" / "output" / name).glob("frame_*.png"))
+    if old:
+        rows.append((f"{name}: as it is in the game today", [Image.open(f).convert("RGBA") for f in old]))
+    for b in beside:
+        rows.append((f"stock effect {b} (comparison only)", fxview.frames(int(b))))
+    Z = 4
+    n = max(len(r[1]) for r in rows)
+    im = Image.new("RGB", (n * 64 * Z + 20, len(rows) * (64 * Z + 64 + 30) + 10), (150, 150, 150))
+    dr = ImageDraw.Draw(im)
+    y = 6
+    for label, frs in rows:
+        dr.text((8, y), label, fill=(0, 0, 0))
+        y += 14
+        for i, f in enumerate(frs):
+            c = Image.new("RGBA", (64, 64), BG + (255,))
+            c.alpha_composite(f, (64 - f.width, 64 - f.height))
+            im.paste(c.resize((64 * Z, 64 * Z), Image.NEAREST).convert("RGB"), (10 + i * 64 * Z, y))
+            im.paste(c.convert("RGB"), (10 + i * 64 * Z + 96, y + 64 * Z + 4))
+        y += 64 * Z + 64 + 16
+    im.save(OUT / f"{name}.png")
+    Z = 10                                                  # the frames alone, large, for the pixel-by-pixel look
+    w = fs[0].shape[1] // 2
+    big = Image.new("RGB", (len(fs) * (w * Z + 8) + 8, w * Z + 16), (150, 150, 150))
+    for i, f in enumerate(fs):
+        c = Image.new("RGBA", (w, w), BG + (255,))
+        c.alpha_composite(Image.fromarray(f).crop((64 - w, 64 - w, 64, 64)))
+        big.paste(c.resize((w * Z, w * Z), Image.NEAREST).convert("RGB"), (8 + i * (w * Z + 8), 8))
+    big.save(OUT / f"{name}_big.png")
+    px, bad = faults(name)
+    print(f"{name}: {len(fs)} frames, {len(pal)} colours, pixels per frame {px}")
+    for b in bad:
+        print("  FAULT:", b)
+    print(OUT / f"{name}.png")
+    print(OUT / f"{name}_big.png")
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    if args and args[0] == "--check":
+        n = 0
+        for f in sorted(HERE.glob("*.txt")):
+            px, bad = faults(f.stem)
+            n += len(bad)
+            print(f.stem, "ok" if not bad else bad)
+        sys.exit(1 if n else 0)
+    beside = args[args.index("--beside") + 1:] if "--beside" in args else []
+    sheet(args[0], beside)

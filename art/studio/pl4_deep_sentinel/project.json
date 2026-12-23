@@ -2,10 +2,13 @@
  "name": "pl4_deep_sentinel",
  "size": 64,
  "views": [
-  "E"
+  "E",
+  "S",
+  "N",
+  "W"
  ],
  "diagonal": false,
- "note": "",
+ "note": "standing east frame as sent to Jay 2026-12-23, every part locked; S, N and W are empty and wait for his answer",
  "palette": {},
  "layers": [
   {
@@ -51,9 +54,37 @@
    "locked": false
   }
  ],
- "locks": {},
+ "locks": {
+  "E/club": "5f217d1f1c218d12",
+  "E/legs": "db75f3318118210c",
+  "E/body": "a172fe3734b93986",
+  "E/head": "f546bb74187b80ec",
+  "E/crystals": "6a9b5d199e8aa73a",
+  "E/outline": "7d79abf8aeaddf23"
+ },
  "frames": {
   "E": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ],
+  "S": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ],
+  "N": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ],
+  "W": [
    {
     "name": "stand",
     "ms": 0,

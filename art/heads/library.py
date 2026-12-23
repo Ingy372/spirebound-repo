@@ -12,7 +12,8 @@ Vanguard's head sits there). Letters:
 BASE is the approved head (art/STYLE_BOOK.md, entry vanguard_head, rules H1 to H10 and P1 to P9), read from the
 Vanguard's standing frames and stored here as letters so the library stands alone; it is the piece "short".
 A piece lists only the rows it changes: {row: [(first column, letters), ...]}. "on" names a piece it is drawn over.
-The face rows are never redrawn by a piece (a beard and a moustache cover the chin and lip, nothing else).
+The face rows are redrawn only by the face pieces "woman" and "elder" (a beard and a moustache cover the chin and lip,
+nothing else); the eyes are never moved.
 """
 ORIGIN = (24, 26)
 W, H = 20, 21
@@ -77,6 +78,26 @@ PIECES = {
         "W": {15: [(5, "o2332")], 16: [(5, "ooo")]}},
     "moustache": {"what": "a moustache under the nose: two tufts with the lip between them from the front, one tuft from the side; the chin below stays skin",
         "S": {15: [(8, "32d23")]}, "E": {14: [(14, "3")]}, "N": {}, "W": {14: [(5, "3")]}},
+    "woman": {"what": "a woman's face: lighter cheeks, a small mouth, a narrower chin (a face piece: put it first, hair and hats go over it)",
+        "S": {13: [(7, "bcdddb")], 15: [(8, "bdddcb")], 16: [(9, "#bmb#")]},
+        "E": {12: [(11, "cddcb")], 14: [(13, "cm")]},
+        "N": {},
+        "W": {13: [(6, "cd")], 14: [(5, "mccb")]}},
+    "elder": {"what": "an older face: a lined brow, sunken cheeks, a thinner jaw (a face piece: put it first)",
+        "S": {12: [(8, "cbbc")], 13: [(7, "abdcba")], 15: [(8, "aadcaa")], 16: [(9, "#aca#")]},
+        "E": {10: [(11, "cbcb")], 12: [(11, "cabca")], 14: [(13, "ba")], 15: [(12, "#a")]},
+        "N": {},
+        "W": {13: [(6, "bc")], 14: [(5, "aaba")]}},
+    "thin": {"what": "thin hair: the hairline drawn back to a high bare forehead, a bare patch on the crown from behind; the sides and back keep their hair (best in grey or white)",
+        "S": {8: [(8, "bccb")], 9: [(7, "bcddcb")], 10: [(7, "bcddcb")], 11: [(8, "cddc")]},
+        "E": {6: [(9, "cc")], 7: [(8, "bcddc")], 8: [(8, "bcdcc")], 9: [(9, "bcdc")]},
+        "N": {5: [(9, "bcb")], 6: [(8, "bcdcb")], 7: [(8, "bcdcb")], 8: [(9, "bcb")]},
+        "W": {8: [(5, "bc")], 9: [(4, "bcdc")], 10: [(4, "bcdc")], 11: [(4, "bcc")]}},
+    "low_bun": {"what": "a round knot of hair at the nape that shows under a kerchief, cap or helm (list it after the hat)",
+        "S": {12: [(15, "oo")], 13: [(15, "45o")], 14: [(15, "32o")], 15: [(15, "oo")]},
+        "E": {11: [(1, "ooo")], 12: [(0, "o454")], 13: [(0, "o332")], 14: [(0, "o22o")], 15: [(1, "oo")]},
+        "N": {14: [(8, "ooooo")], 15: [(7, "o4543o")], 16: [(7, "o3322o")], 17: [(8, "oooo")]},
+        "W": {11: [(15, "ooo")], 12: [(14, "454o")], 13: [(14, "233o")], 14: [(14, "o22o")], 15: [(15, "oo")]}},
     "kerchief": {"what": "a headscarf tied over the hair; the fringe shows",
         "S": {5: [(7, "rsrqqqp")], 6: [(6, "rssrqqqpp")], 7: [(5, "rrsrrqqqppp")], 8: [(5, "rrrsrqqqqpp")],
               9: [(5, "qrrrsqqqppp")], 10: [(5, "pqrrqqqppp")]},
@@ -151,8 +172,16 @@ HAT = {"linen": [(120, 108, 86), (168, 156, 130), (208, 198, 172), (238, 232, 21
        "green": [(18, 50, 26), (36, 92, 48), (66, 136, 72), (120, 180, 110)],
        "blue": [(16, 26, 76), (30, 50, 128), (56, 88, 180), (110, 140, 220)],
        "brown": [(44, 26, 14), (82, 52, 30), (124, 84, 50), (168, 124, 80)],
+       "teal": [(10, 52, 56), (20, 96, 98), (44, 142, 138), (104, 192, 180)],
+       "mustard": [(96, 62, 10), (156, 110, 20), (204, 160, 40), (236, 204, 96)],
+       "wine": [(52, 10, 26), (94, 22, 46), (136, 42, 70), (178, 82, 104)],
+       "charcoal": [(22, 22, 26), (42, 42, 48), (66, 66, 74), (98, 98, 108)],
+       "grey": [(64, 66, 72), (104, 106, 112), (146, 148, 154), (192, 194, 198)],
+       "olive": [(40, 44, 14), (74, 82, 28), (112, 122, 48), (156, 164, 84)],
+       "archive": [(12, 18, 44), (22, 34, 78), (38, 56, 112), (72, 94, 150)],
        "steel": [(46, 51, 68), (111, 122, 145), (172, 181, 199), (236, 242, 250)],
        "straw": [(120, 84, 24), (176, 136, 52), (218, 184, 90), (244, 222, 140)]}
 FEATHER = {"white": [(240, 240, 232), (170, 170, 160)], "red": [(230, 70, 50), (140, 26, 20)],
            "green": [(120, 200, 90), (40, 110, 44)]}
+LIPS = {"fair": (178, 82, 78), "tan": (138, 62, 54), "dark": (100, 44, 42)}
 OUTLINE = {"o": (36, 20, 12), "#": (30, 20, 17)}

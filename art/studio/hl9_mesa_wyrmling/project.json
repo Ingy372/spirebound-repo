@@ -1,0 +1,128 @@
+{
+ "name": "hl9_mesa_wyrmling",
+ "size": 64,
+ "views": [
+  "E",
+  "S",
+  "N",
+  "W"
+ ],
+ "diagonal": false,
+ "note": "standing east frame as sent to Jay 2026-12-23, every part locked; S, N and W are empty and wait for his answer",
+ "palette": {},
+ "layers": [
+  {
+   "name": "tail",
+   "tag": "tail",
+   "pivot": null,
+   "z": 0,
+   "locked": false
+  },
+  {
+   "name": "far_legs",
+   "tag": "far_legs",
+   "pivot": null,
+   "z": 1,
+   "locked": false
+  },
+  {
+   "name": "body",
+   "tag": "body",
+   "pivot": null,
+   "z": 2,
+   "locked": false
+  },
+  {
+   "name": "wing",
+   "tag": "wing",
+   "pivot": null,
+   "z": 3,
+   "locked": false
+  },
+  {
+   "name": "cs",
+   "tag": "cs",
+   "pivot": null,
+   "z": 4,
+   "locked": false
+  },
+  {
+   "name": "club",
+   "tag": "club",
+   "pivot": null,
+   "z": 5,
+   "locked": false
+  },
+  {
+   "name": "near_legs",
+   "tag": "near_legs",
+   "pivot": null,
+   "z": 6,
+   "locked": false
+  },
+  {
+   "name": "frill",
+   "tag": "frill",
+   "pivot": null,
+   "z": 7,
+   "locked": false
+  },
+  {
+   "name": "head",
+   "tag": "head",
+   "pivot": null,
+   "z": 8,
+   "locked": false
+  },
+  {
+   "name": "outline",
+   "tag": "outline",
+   "pivot": null,
+   "z": 9,
+   "locked": false
+  }
+ ],
+ "locks": {
+  "E/tail": "ce25ae05d5c7953f",
+  "E/far_legs": "9547a9b1b4dd3d2d",
+  "E/body": "aa9630236823152a",
+  "E/wing": "ca687b3bfba312e0",
+  "E/cs": "05ef70bb5fa224c3",
+  "E/club": "d5a5c2e6e82484f7",
+  "E/near_legs": "265ccc0f0203eb6d",
+  "E/frill": "c539bc2982ed37c1",
+  "E/head": "a0b3fda6ed4932d3",
+  "E/outline": "4e9d7f0ea2308e4a"
+ },
+ "frames": {
+  "E": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ],
+  "S": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ],
+  "N": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ],
+  "W": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ]
+ },
+ "source": null
+}

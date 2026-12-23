@@ -2,10 +2,13 @@
  "name": "pl4_drowned_warden",
  "size": 64,
  "views": [
-  "E"
+  "E",
+  "S",
+  "N",
+  "W"
  ],
  "diagonal": false,
- "note": "",
+ "note": "standing east frame as sent to Jay 2026-12-23, every part locked; S, N and W are empty and wait for his answer",
  "palette": {},
  "layers": [
   {
@@ -51,9 +54,37 @@
    "locked": false
   }
  ],
- "locks": {},
+ "locks": {
+  "E/anchor": "9b52c7ae51ceb02f",
+  "E/legs": "e72474082776ad92",
+  "E/body": "c518d0b247157f3b",
+  "E/helm": "412cab94132a487f",
+  "E/weed": "b4ad513cae020109",
+  "E/outline": "446d4e7a79cf8e43"
+ },
  "frames": {
   "E": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ],
+  "S": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ],
+  "N": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ],
+  "W": [
    {
     "name": "stand",
     "ms": 0,

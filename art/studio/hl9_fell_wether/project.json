@@ -1,0 +1,128 @@
+{
+ "name": "hl9_fell_wether",
+ "size": 64,
+ "views": [
+  "E",
+  "S",
+  "N",
+  "W"
+ ],
+ "diagonal": false,
+ "note": "standing east frame as sent to Jay 2026-12-23, every part locked; S, N and W are empty and wait for his answer",
+ "palette": {},
+ "layers": [
+  {
+   "name": "far_legs",
+   "tag": "far_legs",
+   "pivot": null,
+   "z": 0,
+   "locked": false
+  },
+  {
+   "name": "body",
+   "tag": "body",
+   "pivot": null,
+   "z": 2,
+   "locked": false
+  },
+  {
+   "name": "near_legs",
+   "tag": "near_legs",
+   "pivot": null,
+   "z": 3,
+   "locked": false
+  },
+  {
+   "name": "horn_far",
+   "tag": "horn_far",
+   "pivot": null,
+   "z": 4,
+   "locked": false
+  },
+  {
+   "name": "collar",
+   "tag": "collar",
+   "pivot": null,
+   "z": 5,
+   "locked": false
+  },
+  {
+   "name": "head",
+   "tag": "head",
+   "pivot": null,
+   "z": 6,
+   "locked": false
+  },
+  {
+   "name": "strap",
+   "tag": "strap",
+   "pivot": null,
+   "z": 7,
+   "locked": false
+  },
+  {
+   "name": "bell",
+   "tag": "bell",
+   "pivot": null,
+   "z": 8,
+   "locked": false
+  },
+  {
+   "name": "horn_near",
+   "tag": "horn_near",
+   "pivot": null,
+   "z": 9,
+   "locked": false
+  },
+  {
+   "name": "outline",
+   "tag": "outline",
+   "pivot": null,
+   "z": 10,
+   "locked": false
+  }
+ ],
+ "locks": {
+  "E/far_legs": "67764b82e4354078",
+  "E/body": "f5135373852eca98",
+  "E/near_legs": "7fdef126bdbce72c",
+  "E/horn_far": "6cb6ad74456d5ec2",
+  "E/collar": "2e550f5ef7c04963",
+  "E/head": "d9278dfb3ccf8829",
+  "E/strap": "0b239734583ef9d9",
+  "E/bell": "7ba8496ad1b66de6",
+  "E/horn_near": "62c5715b79399b95",
+  "E/outline": "bf200acf1abac7a7"
+ },
+ "frames": {
+  "E": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ],
+  "S": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ],
+  "N": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ],
+  "W": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ]
+ },
+ "source": null
+}

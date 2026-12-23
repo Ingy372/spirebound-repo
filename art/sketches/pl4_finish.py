@@ -823,6 +823,9 @@ def build(name):
     # ---- the studio project: one layer per group of parts, the outline its own layer
     import studio
     d = studio.STUDIO / f"pl4_{name}"
+    if (d / "locks").exists():                 # locked: the frame is with Jay (prep_projects.py); never rebuilt over
+        print(f"  {name}: its studio project is locked, left as it is")
+        return np.array(Image.open(OUT / f"{name}_E.png").convert("RGBA"))
     if d.exists():
         shutil.rmtree(d)
     pr = studio.new_project(f"pl4_{name}", 64, ("E",), False)
