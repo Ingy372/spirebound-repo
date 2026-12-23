@@ -12,6 +12,9 @@ WORDS = ROOT / "client/modules/game_spirebound_words/words.lua"
 NAMES = ("Twist Of Fate", "Wisdom Of Solitude", "Spark Of The Phoenix", "Fire Of The Suns", "Spiritual Shielding",
          "Embrace Of Tibia", "Heart Of The Mountain", "Hearth Of The Mountain", "Blood Of The Mountain", "Adventurer")
 CASES = [
+    ("You were blessed with Twist Of Fate, The Wisdom Of Solitude, The Spark Of The Phoenix, The Fire Of The Suns, The Spiritual "
+     "Shielding, The Embrace Of Tibia, Hearth Of The Mountain, and Blood Of The Mountain.", "en",
+     "You were protected by 8 blessings."),   # the engine's own line, word for word as the client received it (FB13)
     ("You were blessed with Twist Of Fate, Wisdom Of Solitude, Spark Of The Phoenix, Fire Of The Suns, Spiritual Shielding, "
      "The Embrace Of Tibia, Hearth Of The Mountain and Blood Of The Mountain.", "en", "You were protected by 8 blessings."),
     ("You were blessed with Twist Of Fate and Wisdom Of Solitude", "pt", "Você estava protegido por 2 bênçãos."),

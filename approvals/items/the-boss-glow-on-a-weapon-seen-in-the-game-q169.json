@@ -1,0 +1,18 @@
+{
+  "id": "the-boss-glow-on-a-weapon-seen-in-the-game-q169",
+  "title": "The boss glow on a weapon, seen in the game (Q169, FB14)",
+  "kind": "art",
+  "date": "2026-12-23",
+  "status": "open",
+  "ask": "Q169: is this the glow you want on a weapon from a floor boss's first fall? The gold rim breathes slowly (brighter, then softer, about every 2.6 seconds).",
+  "recommend": "Yes, keep it. The first version filled the whole square with gold (left); fixed to a thin rim round the weapon (right).",
+  "old": [
+    ".local/review/fb14/doll.png"
+  ],
+  "new": [
+    ".local/review/fb14/doll3.png"
+  ],
+  "pictures": [
+    ".local/review/fb14/full_3.png"
+  ]
+}

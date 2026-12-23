@@ -24,11 +24,10 @@ function W.rewrite(text, lang)
 	if not list then
 		return text
 	end
+	-- "A, B, and C" (the engine's form, seen in the client), "A, B and C" or "A and B": count the names
+	list = list:gsub(",? and ", ", ")
 	local n = 1
 	for _ in list:gmatch(",") do
-		n = n + 1
-	end
-	if list:find(" and ", 1, true) then
 		n = n + 1
 	end
 	local t = W.TEXT[lang or "en"] or W.TEXT.en
@@ -41,21 +40,38 @@ local function language()
 	return ui and ui.lang or "en"
 end
 
-local original
+-- OTClient's connect() turns g_game.onTextMessage into a list of listeners, and a module that connects after this one
+-- would be handed the engine's line as it came (found in the client, FB13). So the whole list is wrapped again each time
+-- the game starts, once every module has connected; a rewritten line no longer matches, so wrapping twice is harmless.
+local inner, mine
 
-function init()
-	if original or not g_game or not g_game.onTextMessage then
+local function wrap()
+	local cur = g_game.onTextMessage
+	if cur == nil or cur == mine then
 		return
 	end
-	original = g_game.onTextMessage
-	g_game.onTextMessage = function(mode, message)
-		return original(mode, W.rewrite(message, language()))
+	inner = cur
+	mine = function(mode, message)
+		return signalcall(cur, mode, W.rewrite(message, language()))
 	end
+	g_game.onTextMessage = mine
+end
+
+function init()
+	if not g_game then
+		return
+	end
+	wrap()
+	connect(g_game, { onGameStart = wrap })
 end
 
 function terminate()
-	if original then
-		g_game.onTextMessage = original
-		original = nil
+	if not g_game then
+		return
 	end
+	disconnect(g_game, { onGameStart = wrap })
+	if g_game.onTextMessage == mine and inner then
+		g_game.onTextMessage = inner
+	end
+	inner, mine = nil, nil
 end
