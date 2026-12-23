@@ -289,6 +289,7 @@ local function hideXpRate()
 end
 
 local function onGameStart()
+  SpireTibiaPages.onGameStart() -- (FB19: the client's empty Tibia pages stay closed)
   scheduleEvent(hideXpRate, 1500)
   scheduleEvent(hideXpRate, 6000)
   scheduleEvent(function()
@@ -461,7 +462,13 @@ function init()
       originalOnSkullChange(self, skullId)
     end
   end
-  g_keyboard.bindKeyDown('J', SpireJournalUi.toggle)
+  -- (G10b, seen in a client 2026-12-23: with chat on, a j typed in a line opened the Journal; the key works with chat off only)
+  g_keyboard.bindKeyDown('J', function()
+    if modules.game_console and modules.game_console.isChatEnabled and modules.game_console.isChatEnabled() then
+      return
+    end
+    SpireJournalUi.toggle()
+  end)
   -- R19: a top-bar button opens the Journal too (its Commands tab sends every chat command with a click)
   pcall(function()
     SpireJournalUi.button = modules.client_topmenu.addRightGameToggleButton('spireJournal', label('journalTip', 'Journal (J): quests, secrets, commands'),

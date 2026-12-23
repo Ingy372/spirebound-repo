@@ -7,6 +7,6 @@ Module
   autoload: true
   autoload-priority: 1100
   dependencies: [ game_interface ]
-  scripts: [ journal, labels, tasks, shop, spirebound ]
+  scripts: [ journal, labels, tasks, shop, tibia_pages, spirebound ]
   @onLoad: init()
   @onUnload: terminate()
