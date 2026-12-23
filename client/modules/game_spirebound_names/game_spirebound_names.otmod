@@ -1,0 +1,12 @@
+Module
+  name: game_spirebound_names
+  description: Spirebound names - our items show our names in the Cyclopedia, market, stash and action bar (2026-12-23)
+  author: Spirebound
+  website: https://github.com/Ingy372/spirebound-repo
+  sandboxed: false
+  autoload: true
+  autoload-priority: 1061
+  dependencies: [ game_interface ]
+  scripts: [ names_data, names ]
+  @onLoad: init()
+  @onUnload: terminate()
