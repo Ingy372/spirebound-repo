@@ -69,6 +69,8 @@ Grok Bot (its cloud computer runs Linux; the setup script installs the client wi
    brief); its character is "Grok Tester".
 3. When the bot sends its report, save it in `docs\playtests\` or paste it to Claude.
 
+To check on this PC (no administrator needed): double-click `windows\Check-Friend-Access.bat`; all three ports should say open, and after a restart it shows when the restart task last ran.
+
 To check from a phone on Tailscale: open `http://YOUR-100-ADDRESS:8080/wiki` in its browser; the wiki should load.
 
 If Open-Friend-Access shows no prompt or your friend still can't connect, Share-Client also opens a *Tailscale relay* window that does the same job without administrator rights; leave it open while friends play.
