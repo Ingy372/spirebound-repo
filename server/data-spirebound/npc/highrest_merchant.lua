@@ -26,6 +26,9 @@ npcConfig.shop = {
 	{ itemName = "torch", clientId = 2920, buy = 2 },
 	{ itemName = "bag", clientId = 2853, buy = 4 },
 	{ itemName = "bread", clientId = 3600, buy = 4 },
+	{ itemName = "parcel", clientId = 3503, buy = 15 },
+	{ itemName = "label", clientId = 3507, buy = 1 },
+	{ itemName = "letter", clientId = 3505, buy = 8 },
 }
 
 local keywordHandler = KeywordHandler:new()

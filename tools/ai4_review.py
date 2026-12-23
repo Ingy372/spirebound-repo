@@ -983,6 +983,38 @@ CASES.append(dict(name="MINI lms a", voc=4, level=30, stay=5, partner="MINI lms 
 CASES.append(dict(name="MINI lms b", voc=4, level=30, stay=5, delay=2, partner="MINI lms a", logins=mini_lms(False), check=mini_lms_check))
 
 
+# FB5: Floor 2's thin shops filled (tools/highrest_people.py shops; scene commands in dev_shops.lua). One player walks
+# up to Ropemaker Iwan, Quartermaster Tavish and Trader Gethin in Highrest, opens each one's trade window and buys what
+# FB5 added there: a shovel, a quiver and poison arrows, a parcel and a label.
+def shop2():
+    def visit(npc, buys):
+        s = [(1.5, "say", "/shop2 near " + npc), (1.5, "say", "hi"), (1.5, "npc", "trade")]
+        for iid, n in buys:
+            s += [(1.5, "buy", "%d %d" % (iid, n))]
+        return s + [(1.5, "npc", "bye")]
+    s = [(2, "say", "/ai4 clean"), (1, "say", "/shop2 open"), (1, "say", "/shop2 gold 100"), (1, "say", "/shop2 gold 100"), (1, "say", "/shop2 gold 100"),
+         (1.5, "say", "/shop2 read before")]
+    s += visit("Ropemaker Iwan", [(3457, 1)]) + [(1, "say", "/shop2 read iwan")]
+    s += visit("Quartermaster Tavish", [(35562, 1), (3448, 10)]) + [(1, "say", "/shop2 read tavish")]
+    s += visit("Trader Gethin", [(3503, 1), (3507, 1)]) + [(1, "say", "/shop2 read gethin")]
+    return [s]
+
+
+def shop2_check(L):
+    r = {kv.get("tag"): kv for w, kv in L if w == "shop2" and kv.get("tag")}
+    n = lambda kv, k: int(kv[k]) if kv.get(k) is not None else -1
+    b, i, t, g = r.get("before", {}), r.get("iwan", {}), r.get("tavish", {}), r.get("gethin", {})
+    spent = n(b, "money") - n(g, "money")
+    ok = (n(i, "shovel") - n(b, "shovel") == 1 and n(t, "quiver") - n(b, "quiver") == 1 and n(t, "poison") - n(b, "poison") == 10
+          and n(g, "parcel") - n(b, "parcel") == 1 and n(g, "label") - n(b, "label") == 1 and spent == 50 + 150 + 30 + 15 + 1)
+    return ok, ("bought from Iwan: shovel +%s; from Tavish: quiver +%s, poison arrows +%s; from Gethin: parcel +%s, label +%s; "
+                "spent %s gold (Hearthgate's prices: 246)") % (n(i, "shovel") - n(b, "shovel"), n(t, "quiver") - n(b, "quiver"),
+                n(t, "poison") - n(b, "poison"), n(g, "parcel") - n(b, "parcel"), n(g, "label") - n(b, "label"), spent)
+
+
+CASES.append(dict(name="SHOP2 buyer", voc=3, level=40, stay=4, logins=shop2(), check=shop2_check))
+
+
 def main():
     only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
     cases = CASES

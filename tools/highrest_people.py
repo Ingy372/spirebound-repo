@@ -71,11 +71,16 @@ def shops(mounts=True):
     from gen_npcs import NPCS as HG
     base = gen_floor_content.npc_defs(2, FLOORS[2])        # Floor 2's priced rows: what tools/economy_floor2.py models
     flasks = _rows(HG["hearthgate_alchemist"], {283, 284, 285})
+    # FB5 (DESIGN 3.3, Claude's call): what a Floor 2 hunter of level 30 to 55 needed and could only buy in Hearthgate, at
+    # Hearthgate's prices: poison arrows and the quiver (the Fletcher's), and parcels, labels and letters for Highrest's
+    # mailbox (the Postmaster's)
+    fletcher = _rows(HG["hearthgate_fletcher"], {3448, 35562})
+    post = _rows(HG["hearthgate_postmaster"])
     out = {
         # great potions need level 80 (potions.lua): nobody on Floor 2 can drink one, so Highrest does not stock them
         "quartermaster": [r for r in base["floor2_quartermaster"]["shop"] if r[1] not in (238, 239)] + flasks
-        + gen_gear.shop_rows_f2("quartermaster"),
-        "merchant": base["floor2_merchant"]["shop"] + _rows(HG["hearthgate_merchant"], {2920, 2853, 3600}),
+        + gen_gear.shop_rows_f2("quartermaster") + fletcher,
+        "merchant": base["floor2_merchant"]["shop"] + _rows(HG["hearthgate_merchant"], {2920, 2853, 3600}) + post,
         "outfitter": base["floor2_outfitter"]["shop"],
         # the fares between the towns (R10b): every town's Runewright sells every town's Waycrystal (tools/crystals.py)
         "runewright": [r for r in _rows(HG["hearthgate_runewright"]) if r[1] not in {i for _c, i in crystals.CRYSTALS.values()}]
@@ -83,7 +88,7 @@ def shops(mounts=True):
         "inn": _rows(HG["hearthgate_innkeeper"]),
         "smith": _rows(HG["hearthgate_weaponsmith"]) + gen_gear.shop_rows_f2("smith"),          # AR4: Floor 2's bottom rungs
         "armourer": _rows(HG["hearthgate_armorer"]) + gen_gear.shop_rows_f2("armourer"),
-        "rope": _rows(HG["hearthgate_merchant"], {3003}),
+        "rope": _rows(HG["hearthgate_merchant"], {3003, 3457}),   # FB5: the two climbing tools (rope spots and holes) at the ropewalk
         "stall": _rows(HG["hearthgate_innkeeper"], {3607, 3582, 3577}),
     }
     if mounts:   # HL10: Wyn sells oat cake once you have ridden out (lib/spirebound/mounts.lua mayBuy); price from the Floor 2 economy
@@ -410,7 +415,7 @@ npcType.onDisappear = function(npc, creature) npcHandler:onDisappear(npc, creatu
 npcType.onMove = function(npc, creature, from, to) npcHandler:onMove(npc, creature, from, to) end
 npcType.onSay = function(npc, creature, type, message) npcHandler:onSay(npc, creature, type, message) end
 npcType.onCloseChannel = function(npc, player) npcHandler:onCloseChannel(npc, player) end
-npcType.onBuyItem = function(npc, player, itemId, subType, amount, ignore, inBackpacks, totalCost)
+{trade_start}npcType.onBuyItem = function(npc, player, itemId, subType, amount, ignore, inBackpacks, totalCost)
 	if SpireMounts and not SpireMounts.mayBuy(player, itemId) then -- HL10: oat cake is for riders (The First Saddle first)
 		player:sendCancelMessage("Wyn keeps the oat cake for riders. Ask about the first saddle.")
 		return
@@ -427,7 +432,7 @@ npcType.onSellItem = function(npc, player, itemId, subtype, amount, ignore, name
 	player:sendTextMessage(MESSAGE_TRADE, string.format("Sold %ix %s for %i gold.", amount, name, totalCost))
 end
 npcType.onCheckItem = function(npc, player, clientId, subType) end
-
+{trade_end}
 -- Murderers (red/black) get no service in town (DESIGN.md 6.4)
 local function refuseMurderers(npc, player)
 	if SpirePvP and SpirePvP.isMurderer(player) then
@@ -533,7 +538,12 @@ def render(key, d, sh):
     if key in MOUNT_TALK:
         pre_call = ("\t-- HL10: the stable, The First Saddle and the halter (lib/spirebound/mounts.lua)\n"
                     "\tif SpireMounts and SpireMounts.talk(npc, npcHandler, player, msg, npcName) then\n\t\treturn false\n\tend\n")
-    return NPC_TEMPLATE.format(name=lua_str(d["name"]), desc=lua_str(d["desc"]), l0=look[0], l1=look[1], l2=look[2],
+    tmpl = NPC_TEMPLATE
+    if not rows:   # FB5: nobody without a shop list keeps the buy and sell handlers
+        a, b = tmpl.index("{trade_start}"), tmpl.index("{trade_end}") + len("{trade_end}")
+        tmpl = tmpl[:a] + tmpl[b:]
+    tmpl = tmpl.replace("{trade_start}", "").replace("{trade_end}", "")
+    return tmpl.format(name=lua_str(d["name"]), desc=lua_str(d["desc"]), l0=look[0], l1=look[1], l2=look[2],
                                l3=look[3], l4=look[4], l5=look[5], voices=voices, shop=shop, kind_logic=kind_logic,
                                kind_call=kind_call, greet=lua_str(d["greet"]), greet_cb=greet_cb, pre_call=pre_call)
 

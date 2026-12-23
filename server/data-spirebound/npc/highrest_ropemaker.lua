@@ -18,6 +18,7 @@ npcConfig.voices = {
 }
 npcConfig.shop = {
 	{ itemName = "rope", clientId = 3003, buy = 50, sell = 15 },
+	{ itemName = "shovel", clientId = 3457, buy = 50, sell = 8 },
 }
 
 local keywordHandler = KeywordHandler:new()

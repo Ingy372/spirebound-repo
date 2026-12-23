@@ -29,6 +29,8 @@ npcConfig.shop = {
 	{ itemName = "empty potion flask", clientId = 285, sell = 5 },
 	{ itemName = "onyx arrow", clientId = 7365, buy = 6 },
 	{ itemName = "power bolt", clientId = 3450, buy = 7 },
+	{ itemName = "poison arrow", clientId = 3448, buy = 3 },
+	{ itemName = "quiver", clientId = 35562, buy = 150 },
 }
 
 local keywordHandler = KeywordHandler:new()
