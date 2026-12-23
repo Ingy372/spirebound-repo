@@ -49,7 +49,9 @@ if [[ "$CMD" == backup && "$KIND" == hourly ]]; then
 fi
 if [[ "$CMD" == backup ]]; then backup; exit 0; fi
 
-if pgrep -x canary >/dev/null; then echo "The server is still running. Run Stop Spirebound first."; exit 1; fi
+# refuse only while the LIVE server (its program in /root/sb) runs: the night server and test copies are other databases
+source <(tr -d '\r' < "$ROOT/tools/sb_procs.sh")
+if [[ "$DB" == spirebound && -n "$(sb_game /root/sb)" ]]; then echo "The server is still running. Run Stop Spirebound first."; exit 1; fi
 if [[ -z "$FILE" ]]; then FILE=$(ls -1t "$OUT"/spirebound_*.sql.zip 2>/dev/null | head -n 1 || true); fi
 [[ -n "$FILE" && -f "$FILE" ]] || { echo "There are no backups to restore."; exit 1; }
 backup   # safety copy of the current state first
