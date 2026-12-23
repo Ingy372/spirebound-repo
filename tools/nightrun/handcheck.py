@@ -35,7 +35,19 @@ def selftest() -> bool:
                           "if e.area and e.mana > 0 and t >= (ready[e.words] or 0) and mana < e.mana + hm",
                           "drinking a mana potion' .. (forArea and ' for an area spell'",
                           # light on Jay's PC: 10 frames a second, a small window, no sound (Jay, 2026-12-22)
-                          "(plan.fps or 10)", "g_sounds.setAudioEnabled(false)", "width = 640, height = 480") if w not in pilot]
+                          "(plan.fps or 10)", "g_sounds.setAudioEnabled(false)", "width = 640, height = 480",
+                          # the raid session's Axe-Lord fights (2026-12-22): a party's healer heals first (tank above
+                          # 80%), the Pilots step off a boss's warning marks the server tells them of, a ranged Pilot
+                          # boxed in a corner holds instead of walking into the boss, the tank looks for a lost boss
+                          # among its party
+                          "local at = c:getName():find('Vanguard') and 80 or 70", "if partyNear and #hurt > 0 then return end",
+                          "if e.kind == 'party' and groupHurt >= 2 then", "if heardMarks(text) then return end",
+                          "if marked(tp) then return true end", "local n = walkSteps(me, to, 8)",
+                          "holding and shooting for 3 s", "goal = goal or friend or") if w not in pilot]
+    # the server tells only Pilot accounts of a boss's marks, and still lays the boss's own marks
+    dev = (ROOT / "server/data-spirebound/scripts/spirebound/dev_pilot.lua").read_text(encoding="utf-8")
+    wiring += [w for w in ('"pilot marks: " .. table.concat(parts, " ") .. " in "', "if isPilotAccount(c) then",
+                           "return markTiles(bossId, tiles, minDmg, maxDmg, minMs)") if w not in dev]
     loose = [w for w in ("text:find('can only be')", "text:find('may drink')", "text:find('only be consumed')") if w in pilot]
     if wiring or loose:
         out += f"\nthe autopilot does not use the hands' refusal rule ({wiring}) or still matches loosely ({loose})"

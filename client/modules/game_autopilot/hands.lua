@@ -171,13 +171,15 @@ function H.healAt(voc) return HEAL_AT[VOCN[voc] or ''] or 0.6 end
 function H.potionAt(voc) return POTION_AT[VOCN[voc] or ''] or 45 end
 function H.hold(voc) return HOLD[VOCN[voc] or ''] or 2 end
 
+-- (2026-12-22) by the spell's own words (e.key): a heal said with a name, mend other "Pilot X", was counted under
+-- nothing, so the night report listed Mend Other as "owned but never cast" while it was cast
 function H.considered(e)
-    local u = H.use[e.words]
+    local u = H.use[e.key or e.words]
     if u then u.considered = u.considered + 1 end
 end
 
 function H.cast(e)
-    local u = H.use[e.words]
+    local u = H.use[e.key or e.words]
     if u then u.used = u.used + 1 end
     H.lastCast = { words = e.words, t = clock() }
 end

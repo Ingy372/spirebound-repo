@@ -44,4 +44,11 @@ check(not H.ownsSpecialPure('Hearthbreaker', true, { told = false, held = {} }),
 check(not H.ownsSpecialPure('Hearthbreaker', true, { told = true, held = { Hearthbreaker = { kind = 'Style ability' } } }), "a style ability not earned put in the kit")
 check(H.ownsSpecialPure('Hearthbreaker', true, { told = true, held = { ['Shieldwall Vow'] = {} } }), "an earned style ability kept out of the kit")
 
+-- 5. a heal said with a name counts as that spell cast (2026-12-22: Mend Other was cast and listed "never cast")
+H.use = H.use or {}
+H.use['mend other'] = { considered = 0, used = 0 }
+H.considered({ words = 'mend other "Pilot Dusk Vanguard"', key = 'mend other' })
+H.cast({ words = 'mend other "Pilot Dusk Vanguard"', key = 'mend other' })
+check(H.use['mend other'].used == 1 and H.use['mend other'].considered == 1, "a heal said with a name not counted as cast")
+
 print(bad == 0 and 'handcheck ok' or ('handcheck: ' .. bad .. ' failed'))

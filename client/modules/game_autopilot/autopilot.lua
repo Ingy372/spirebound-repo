@@ -89,6 +89,25 @@ local function dist(a, b)
     return math.max(math.abs(a.x - b.x), math.abs(a.y - b.y))
 end
 
+-- a party member's shield over its head (the chase step uses it too, so it stands up here)
+local function isParty(shield)
+    return shield == ShieldBlue or shield == ShieldBlueSharedExp or shield == ShieldBlueNoSharedExpBlink
+        or shield == ShieldBlueNoSharedExp or shield == ShieldYellow or shield == ShieldYellowSharedExp
+        or shield == ShieldYellowNoSharedExpBlink or shield == ShieldYellowNoSharedExp
+end
+
+-- (the raid session's Axe-Lord fights, 2026-12-22) the steps of a walk the client's own path finder can make now, with
+-- creatures in the way counted as walls (as the game counts them), or nil: in a corner with the boss between it and the
+-- open floor, the Ranger chose a free tile beyond the boss and tried to step back through him for 4 seconds and died.
+-- When this cannot say (an older build), it answers with the straight-line distance, as before.
+local function walkSteps(from, to, most)
+    local ok, dirs, result = pcall(function() return g_map.findPath(from, to, 2000, 0) end)
+    if not ok or type(dirs) ~= 'table' then return dist(from, to) end
+    if result ~= nil and result ~= 0 then return nil end
+    if #dirs == 0 or #dirs > (most or 8) then return nil end
+    return #dirs
+end
+
 local function newStats()
     return { samples = 0, seenSum = 0, seenMax = 0, nextMax = 0, nextSum = 0, dmg = 0, kills = 0, potions = 0, minHp = 100,
         casts = 0, mana = 0, manaPots = 0 }
@@ -1281,7 +1300,17 @@ function handlers.assist(player)
                 if m.d <= 1 and m.c:getHealthPercent() > 0 then tgt = m.c; break end
             end
         end
+        -- (2026-12-22) boxed in (no step back the path finder can walk round the monster): hold and shoot, as a
+        -- player does, and look again in 3 seconds; a step back that did not move it counts the same
+        if stepData.backFrom and now() - (stepData.backAt or 0) > 1.2 then
+            if stepData.backFrom.x == me.x and stepData.backFrom.y == me.y then
+                stepData.holdUntil = now() + 3
+                log('assist: the step back did not move me: holding at ' .. fmtPos(me) .. ' for 3 s')
+            end
+            stepData.backFrom = nil
+        end
         if step.ranged and tgt and tgt:getHealthPercent() > 0 and now() - (stepData.backAt or 0) > 1.2
+                and now() >= (stepData.holdUntil or 0)
                 and not player:isWalking() and dist(me, tgt:getPosition()) <= 1 then
             local cp, best, score = tgt:getPosition(), nil, nil
             for dx = -3, 3 do
@@ -1290,12 +1319,20 @@ function handlers.assist(player)
                     local tile = (dx ~= 0 or dy ~= 0) and g_map.getTile(to)
                     if tile and tile:isWalkable() and not tile:getTopCreature() and dist(to, lp) <= leash
                             and dist(to, cp) >= 3 then
-                        local sc = math.min(dist(to, cp), 4) * 10 - math.max(math.abs(dx), math.abs(dy))
-                        if not score or sc > score then best, score = to, sc end
+                        local n = walkSteps(me, to, 8)
+                        if n then -- a way the path finder can walk, round the monster if need be; a long way round costs
+                            local sc = math.min(dist(to, cp), 4) * 10 - n
+                            if not score or sc > score then best, score = to, sc end
+                        end
                     end
                 end
             end
+            if not best then
+                stepData.holdUntil = now() + 3
+                log('assist: boxed in next to ' .. tgt:getName() .. ' at ' .. fmtPos(me) .. ': holding and shooting for 3 s')
+            end
             if best and player:autoWalk(best) then
+                stepData.backFrom = { x = me.x, y = me.y }
                 stepData.backAt = now()
                 st.backs, total.backs = (st.backs or 0) + 1, (total.backs or 0) + 1
                 log('assist: ranged, stepping back from ' .. tgt:getName() .. ' ' .. fmtPos(me) .. ' -> ' .. fmtPos(best))
@@ -1327,6 +1364,7 @@ function handlers.chase(player)
     if boss then
         stepData.seen = boss:getPosition()
         stepData.seenAt = now()
+        stepData.lastPct = boss:getHealthPercent()
         local cur = g_game.getAttackingCreature()
         if cur ~= boss then
             g_game.setChaseMode(ChaseOpponent)
@@ -1335,7 +1373,20 @@ function handlers.chase(player)
         end
         stepData.inSight = (stepData.inSight or 0) + 1
     else
-        stepData.outSight = (stepData.outSight or 0) + 1
+        -- (2026-12-22) the time after the boss fell is not time out of sight: the Gate Hound died in 37 s of a longer
+        -- step and the tank's share read 15%
+        if not (stepData.lastPct and stepData.lastPct <= 10) then stepData.outSight = (stepData.outSight or 0) + 1 end
+        -- a boss that left the tank goes for the others (the Gate Hound fought the Ranger and the Mystic): with no
+        -- recent sighting, the tank walks to the party member farthest from it in sight, then to the hall's centre
+        local friend, fd = nil, 3
+        if not stepData.seen then
+            for _, c in ipairs(g_map.getSpectators(me, false) or {}) do
+                local cp = c:getPosition()
+                if c:isPlayer() and not c:isLocalPlayer() and isParty(c:getShield()) and cp and cp.z == me.z and dist(cp, me) > fd then
+                    friend, fd = cp, dist(cp, me)
+                end
+            end
+        end
         if g_game.isAttacking() and g_game.getAttackingCreature() and g_game.getAttackingCreature():getName():lower() ~= step.boss:lower() then
             -- a summon or an add in the way: fight it as the hunt would
         elseif not fight(player, 3) then
@@ -1344,7 +1395,7 @@ function handlers.chase(player)
                 stepData.seen = nil
                 goal = nil
             end
-            goal = goal or (step.home and toPos(step.home))
+            goal = goal or friend or (step.home and toPos(step.home))
             if goal and dist(goal, me) > 1 and now() - (stepData.lastWalk or 0) > 1.5 then
                 stepData.lastWalk = now()
                 player:autoWalk(goal)
@@ -1829,12 +1880,6 @@ local function sample(player)
     end
 end
 
-local function isParty(shield)
-    return shield == ShieldBlue or shield == ShieldBlueSharedExp or shield == ShieldBlueNoSharedExpBlink
-        or shield == ShieldBlueNoSharedExp or shield == ShieldYellow or shield == ShieldYellowSharedExp
-        or shield == ShieldYellowNoSharedExpBlink or shield == ShieldYellowNoSharedExp
-end
-
 -- eat like a player (food gives health and mana regeneration): one piece every 20 s until "You are full"; with no food
 -- in the bag, a character that knows Hearth Ration makes some out of a fight
 local lastEat, fullUntil = 0, 0
@@ -1911,6 +1956,16 @@ local function cast(e, kind)
     log(kind .. ': ' .. e.words)
 end
 
+-- party members (the shields over their heads) in sight on this floor
+local healerHurt = 0
+local function partyAround(player)
+    local me = player:getPosition()
+    for _, c in ipairs(g_map.getSpectators(me, false) or {}) do
+        local cp = c:getPosition()
+        if c:isPlayer() and not c:isLocalPlayer() and isParty(c:getShield()) and cp and cp.z == me.z then return true end
+    end
+    return false
+end
 -- fight like a player: heal when hurt, drink mana when low, and weave attack spells into the fight
 local function useKit(player)
     if plan.noSpells or not kit then return end
@@ -1938,21 +1993,33 @@ local function useKit(player)
             end
         end
     end
-    -- (party play) heal a hurt party member: a group heal when two or more are hurt, else the one lowest on health
-    if #(kit.ally or {}) > 0 and t - lastHealCast >= 1.1 then
-        local me, hurt = player:getPosition(), {}
+    -- (party play) heal a hurt party member: a group heal when two or more are hurt, else the one lowest on health.
+    -- (the raid session's Axe-Lord fights, 2026-12-22) a healer in a party heals first, as a raid's healer does: the tank
+    -- is kept above 80%, the others above 70%, and the attack spells get only the mana left over (below). It used to heal
+    -- only below 65%, the tank drinks from 65%, so the tank's potions always went first: 5 heals in 3 minutes, Springtide
+    -- never cast. The group heal reaches 3 tiles round the caster, so it counts only those that close.
+    local hurt, groupHurt = {}, 0
+    if #(kit.ally or {}) > 0 then
+        local me = player:getPosition()
         for _, c in ipairs(g_map.getSpectators(me, false) or {}) do
             local cp = c:getPosition()
-            if c:isPlayer() and not c:isLocalPlayer() and isParty(c:getShield()) and cp and cp.z == me.z and dist(cp, me) <= 6
-                    and c:getHealthPercent() < 65 and c:getHealthPercent() > 0 then
+            local pct = c:getHealthPercent()
+            local at = c:getName():find('Vanguard') and 80 or 70
+            if c:isPlayer() and not c:isLocalPlayer() and isParty(c:getShield()) and cp and cp.z == me.z and dist(cp, me) <= 7
+                    and pct < at and pct > 0 then
                 hurt[#hurt + 1] = c
+                if dist(cp, me) <= 3 then groupHurt = groupHurt + 1 end
             end
         end
+        if hp < 0.8 then groupHurt = groupHurt + 1 end
         table.sort(hurt, function(a, b) return a:getHealthPercent() < b:getHealthPercent() end)
+    end
+    healerHurt = #hurt
+    if #(kit.ally or {}) > 0 and t - lastHealCast >= 1.1 then
         if hurt[1] then
             for _, e in ipairs(kit.ally) do
                 if t >= (ready[e.words] or 0) and mana >= e.mana then
-                    if e.kind == 'party' and (#hurt >= 2 or hp < 0.7) then
+                    if e.kind == 'party' and groupHurt >= 2 then
                         lastHealCast = t
                         return cast(e, 'party heal')
                     elseif e.kind == 'target' then
@@ -1973,6 +2040,9 @@ local function useKit(player)
         -- (Jay, 2026-12-09) behind a mana shield, damage takes mana: keep it over half with mana potions
         or (shieldOn and mana / maxMana < 0.5 and (g_game.isAttacking() or #monsters(player) > 0))
         -- a caster without a shield keeps the mana for its healing spells up the same way
+        -- (2026-12-22) a party's healer keeps half its mana for heals while anyone near it is hurt or fighting
+        or (plan.fair and #(kit.ally or {}) > 0 and maxMana >= 150 and mana / maxMana < 0.5 and partyAround(player)
+            and (#hurt > 0 or g_game.isAttacking() or #monsters(player) > 0))
         or (plan.fair and #(kit.heal or {}) > 0 and maxMana >= 150 and mana / maxMana < 0.4 and g_game.isAttacking()
             and NightHands and (NightHands.VOCN[player:getVocation()] == 'Arcanist' or NightHands.VOCN[player:getVocation()] == 'Mystic'))
     -- (2026-12-22, the spell session's measuring) a fighter with a crowd on it and its area spell ready but not the mana
@@ -2047,7 +2117,9 @@ local function useKit(player)
             if c:isPlayer() and not c:isLocalPlayer() and isParty(c:getShield()) then partyNear = true end
         end
     end
-    local reserve = math.max(partyNear and 0.35 * maxMana or 0, healMana)
+    -- (2026-12-22) half, and nothing for attacks while a party member is below its heal mark and the heal is waiting
+    if partyNear and #hurt > 0 then return end
+    local reserve = math.max(partyNear and 0.5 * maxMana or 0, healMana)
     local best, bestScore
     for _, list in ipairs({ kit.skills, kit.attack }) do
         for _, e in ipairs(list) do
@@ -2266,7 +2338,31 @@ end
 -- reads the effects on its own tile (where the build offers it) and steps to the nearest tile without smoke.
 local REDSMOKE = 167
 local smokeAt, smokeSeen = 0, 0
+-- (the raid session's Axe-Lord fights, 2026-12-22) this build has no tile:getEffects(), so the smoke was never seen and
+-- a mark killed the Mystic at 61%: the server tells a Pilot account the marked tiles instead ("pilot marks: x,y,z ...
+-- in ms", dev_pilot.lua), standing in for the player's eyes. marks: "x:y:z" -> when that mark has landed.
+local marks = {}
+local function marked(p)
+    local u = p and marks[p.x .. ':' .. p.y .. ':' .. p.z]
+    return u ~= nil and now() < u
+end
+local function heardMarks(text)
+    local list, ms = text:match('^pilot marks: (.-) in (%d+)')
+    if not list then return false end
+    local untilT, me = now() + tonumber(ms) / 1000 + 0.3, g_game.getLocalPlayer()
+    local mine = false
+    for x, y, z in list:gmatch('(%d+),(%d+),(%d+)') do
+        local p = { x = tonumber(x), y = tonumber(y), z = tonumber(z) }
+        marks[x .. ':' .. y .. ':' .. z] = untilT
+        local mp = me and me:getPosition()
+        if mp and mp.x == p.x and mp.y == p.y and mp.z == p.z then mine = true end
+    end
+    if mine then smokeAt = 0; log('red smoke under me (a marked tile, lands in ' .. ms .. ' ms)') end
+    return true
+end
 local function smoky(tile)
+    local tp = tile and tile:getPosition()
+    if marked(tp) then return true end
     local ok, list = pcall(function() return tile:getEffects() end)
     if not ok or not list then return false end
     for _, e in ipairs(list) do
@@ -2276,18 +2372,18 @@ local function smoky(tile)
     return false
 end
 local function smokeDodge(player)
-    if now() - smokeAt < 1.2 then return now() - smokeAt < 0.8 end
+    if now() - smokeAt < 0.5 then return true end -- the step is under way
     local me = player:getPosition()
     local here = g_map.getTile(me)
-    if not here or not smoky(here) then return false end
+    if not here or not smoky(here) then return now() - smokeAt < 0.8 end
     smokeSeen = smokeSeen + 1
     local best, score
-    for dx = -1, 1 do
-        for dy = -1, 1 do
+    for dx = -2, 2 do -- a tile next to you first; two away when the boss and the party fill the ring round you
+        for dy = -2, 2 do
             local to = { x = me.x + dx, y = me.y + dy, z = me.z }
             local tile = (dx ~= 0 or dy ~= 0) and g_map.getTile(to)
             if tile and tile:isWalkable() and not tile:getTopCreature() and not smoky(tile) then
-                local s = math.abs(dx) + math.abs(dy)
+                local s = math.abs(dx) + math.abs(dy) + (math.max(math.abs(dx), math.abs(dy)) > 1 and 10 or 0)
                 if not score or s < score then best, score = to, s end
             end
         end
@@ -2324,7 +2420,7 @@ local function kite(player)
         for dy = -2, 2 do
             local to = { x = me.x + dx, y = me.y + dy, z = me.z }
             local tile = (dx ~= 0 or dy ~= 0) and visited[posKey(to)] and g_map.getTile(to)
-            if tile and tile:isWalkable() and not tile:getTopCreature() then
+            if tile and tile:isWalkable() and not tile:getTopCreature() and walkSteps(me, to, 6) then
                 local s = 99
                 for _, a in ipairs(adj) do s = math.min(s, math.max(math.abs(to.x - a.x), math.abs(to.y - a.y))) end
                 if s >= 2 and (not score or s > score) then best, score = to, s end
@@ -2479,6 +2575,7 @@ local function onText(mode, text)
     if text:find('^You are full') then
         fullUntil, foodEaten = now() + 240, math.max(0, foodEaten - 1)
     end
+    if heardMarks(text) then return end
     if text:find('^pilot fightkit:') then
         kit = parseKit(text)
         kitTries = 0 -- it answers: later asks (after a level) get their three tries again

@@ -555,3 +555,48 @@ end
 pilot:separator(" ")
 pilot:groupType("normal")
 pilot:register()
+
+-- (the raid session's Axe-Lord fights, 2026-12-22) a boss's warning marks (SpireBoss.markTiles: red smoke, the blow a
+-- moment later) are a magic effect, and this client build gives its scripts no way to read an effect on a tile, so the
+-- Pilots stood in them (a mark killed the Mystic at 61%). A player sees the smoke; the Pilot is told instead, and only
+-- the Pilot: "pilot marks: x,y,z x,y,z in ms" to each Pilot account within sight. The marks, their timing and their
+-- damage are the boss's own, unchanged.
+local pilotAccount = {}
+local function isPilotAccount(player)
+	local id = player:getAccountId()
+	if pilotAccount[id] == nil then
+		local q = db.storeQuery("SELECT `email` FROM `accounts` WHERE `id` = " .. id)
+		local email = q and Result.getString(q, "email")
+		if q then
+			Result.free(q)
+		end
+		pilotAccount[id] = email and email:match("^autopilot%d*@localhost$") and true or false
+	end
+	return pilotAccount[id]
+end
+if SpireBoss and SpireBoss.markTiles and not SpireBoss.pilotMarksWrapped then
+	local markTiles = SpireBoss.markTiles
+	SpireBoss.pilotMarksWrapped = true
+	SpireBoss.markTiles = function(bossId, tiles, minDmg, maxDmg, minMs)
+		local ok, err = pcall(function()
+			if not tiles or not tiles[1] then
+				return
+			end
+			local parts = {}
+			for _, p in ipairs(tiles) do
+				parts[#parts + 1] = string.format("%d,%d,%d", p.x, p.y, p.z)
+			end
+			local ms = SpireBoss.markWarningMs(tiles, minDmg, maxDmg, minMs)
+			local text = "pilot marks: " .. table.concat(parts, " ") .. " in " .. math.floor(ms)
+			for _, c in ipairs(Game.getSpectators(tiles[1], false, true, 9, 9, 7, 7)) do
+				if isPilotAccount(c) then
+					c:sendTextMessage(MESSAGE_STATUS, text)
+				end
+			end
+		end)
+		if not ok then
+			logger.warn("[Spirebound] pilot marks: {}", tostring(err))
+		end
+		return markTiles(bossId, tiles, minDmg, maxDmg, minMs)
+	end
+end
