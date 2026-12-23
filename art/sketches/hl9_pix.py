@@ -46,8 +46,27 @@ def horn(p, name, pts, w, rmp=BONE, tip=None, sep="all", lo=2, hi=7):
     return p
 
 
+POSE = {}                          # a walk frame: {part name: (px forward at its end, px lifted at its end)}; empty = standing
+
+
+def posed(name, pts):
+    """A limb or tail's points for the walk frame in POSE: its root stays, its end moves the most. With no pose the
+    points come back untouched, so the standing frame is drawn exactly as it was approved."""
+    dx, up = POSE.get(name, (0, 0))
+    if not dx and not up:
+        return pts
+    n = len(pts) - 1
+    return [(x + dx * i / n, y - up * i / n) for i, (x, y) in enumerate(pts)]
+
+
+def foot(name, x, y):
+    dx, up = POSE.get(name, (0, 0))
+    return round(x + dx), round(y - up)
+
+
 def leg(p, name, pts, w, rmp, hoof=HOOF, under=False, lo=1, hi=5, split=True):
     """A leg down to a hoof on its last point; the hoof is the last 3 rows."""
+    pts = posed(name, pts)
     m = Pix.m_tube(pts, w)
     p.part(name, m, rmp, lo=lo, hi=hi, r=2, under=under, sep="all")
     fx, fy = pts[-1]
@@ -75,8 +94,10 @@ def aurochs(horns="wide", crown="tines", spikes=4, mask=False, saddle=True):
     p = Pix()
     # far hind leg first (under the body), then the tail; the far foreleg is hidden behind the head, as on Tibia's
     leg(p, "hind_far", [(24, 50), (23, 54), (23, 57)], (5, 3.6), BLACKH, lo=1, hi=4)
-    p.part("tail", Pix.m_tube([(7, 32), (4, 38), (4, 45)], (2.4, 1.6)), ASH_D, lo=1, hi=4, r=1)
-    p.part("tuft", Pix.m_tube([(4, 45), (3.5, 49), (4.5, 53)], (3.2, 1.4)), BLACKH, lo=1, hi=4, r=1)
+    tl = posed("tail", [(7, 32), (4, 38), (4, 45)])
+    sw = tl[-1][0] - 4
+    p.part("tail", Pix.m_tube(tl, (2.4, 1.6)), ASH_D, lo=1, hi=4, r=1)
+    p.part("tuft", Pix.m_tube([(4 + sw, 45), (3.5 + sw * 1.4, 49), (4.5 + sw * 1.8, 53)], (3.2, 1.4)), BLACKH, lo=1, hi=4, r=1)
     # the body: a towering shoulder hump falling to a lower rump; the back is seen from above
     body = [(6, 38), (9, 29), (18, 23), (28, 16), (37, 11), (44, 14), (48, 23), (49, 35), (47, 47), (40, 55),
             (28, 56), (17, 55), (9, 50)]
@@ -102,8 +123,9 @@ def aurochs(horns="wide", crown="tines", spikes=4, mask=False, saddle=True):
     # near legs: short and dark under the shag, a split hoof
     leg(p, "hind_near", [(13, 52), (12, 56), (12, 60)], (7, 5), ASH_D, lo=1, hi=5)
     leg(p, "fore_near", [(40, 53), (40, 57), (41, 60)], (6.5, 5), ASH_D, lo=1, hi=5)
-    for x in (12, 41):
-        p.set([(x, 59), (x, 60)], HOOF, 0)
+    for nm, x in (("hind_near", 12), ("fore_near", 41)):
+        fx, fy = foot(nm, x, 60)
+        p.set([(fx, fy - 1), (fx, fy)], HOOF, 0)
     # spikes of bone along the ridge of the hump
     ridge = ([(37.5, 15), (31, 18), (24.5, 22), (18, 26)] if spikes <= 4 else
              [(31, 18.5), (25, 22), (19, 25.5), (13.5, 29), (9, 32.5)])[:spikes]
@@ -339,16 +361,17 @@ def wyrmling(frill="fan", tail="drag", flat=False):
 def sunscale(sail_kind="full", disc=0, wings="folded", tailfan=False):
     p = Pix()
     # the whip tail, curling up at its end
-    tp = [(16, 45), (9, 46), (5, 41), (5, 34), (9, 30), (13, 32)]
+    tp = posed("tail", [(16, 45), (9, 46), (5, 41), (5, 34), (9, 30), (13, 32)])
     p.part("tail", Pix.m_tube(tp, (5.5, 1.4)), SUNGOLD, lo=1.5, hi=6, r=1)
     if tailfan:
         fan(p, "tailfan", (12, 32), 7, -80, 60, 5, AMBER)
     # far legs
     # the far legs come down under the belly beside the near ones, their feet three pixels higher, as the Wyvern's
     # stand (the leg check, 2026-12-23); they were splayed up the screen behind the back before
-    p.part("hind_far", Pix.m_tube([(28, 47), (27, 52), (30, 56)], (5, 3.2)), SUNGOLD_D, lo=1, hi=4.6, r=1)
-    p.part("fore_far", Pix.m_tube([(48, 46), (48, 52), (51, 56)], (5, 3.2)), SUNGOLD_D, lo=1, hi=4.6, r=1)
-    for x, y in ((30, 57), (51, 57)):
+    p.part("hind_far", Pix.m_tube(posed("hind_far", [(28, 47), (27, 52), (30, 56)]), (5, 3.2)), SUNGOLD_D, lo=1, hi=4.6, r=1)
+    p.part("fore_far", Pix.m_tube(posed("fore_far", [(48, 46), (48, 52), (51, 56)]), (5, 3.2)), SUNGOLD_D, lo=1, hi=4.6, r=1)
+    for nm, x, y in (("hind_far", 30, 57), ("fore_far", 51, 57)):
+        x, y = foot(nm, x, y)
         p.colour([(x - 1, y), (x + 1, y), (x + 3, y)], WHITEGOLD[5])
     if wings == "raised":                                   # the far flame wing, raised
         fan(p, "wing_far", (38, 31), lambda t: 22 + 4 * (1 - abs(2 * t - 1)), 205, 285, 5, AMBER, scallop=0.22)
@@ -377,9 +400,10 @@ def sunscale(sail_kind="full", disc=0, wings="folded", tailfan=False):
         fan(p, "wing_near", (36, 40), lambda t: 24 + 4 * (1 - abs(2 * t - 1)), 170, 250, 5, AMBER, scallop=0.22)
         p.part("arm", Pix.m_tube([(40, 41), (33, 36), (24, 30), (15, 28)], (4, 1.6)), SUNGOLD, lo=2, hi=6, r=1)
     # near legs
-    p.part("hind_near", Pix.m_tube([(22, 49), (19, 55), (22, 60)], (6, 3.6)), SUNGOLD, lo=1.5, hi=6, r=2)
-    p.part("fore_near", Pix.m_tube([(42, 48), (41, 55), (45, 60)], (5.6, 3.6)), SUNGOLD, lo=1.5, hi=6, r=2)
-    for x, y in ((22, 61), (45, 61)):
+    p.part("hind_near", Pix.m_tube(posed("hind_near", [(22, 49), (19, 55), (22, 60)]), (6, 3.6)), SUNGOLD, lo=1.5, hi=6, r=2)
+    p.part("fore_near", Pix.m_tube(posed("fore_near", [(42, 48), (41, 55), (45, 60)]), (5.6, 3.6)), SUNGOLD, lo=1.5, hi=6, r=2)
+    for nm, x, y in (("hind_near", 22, 61), ("fore_near", 45, 61)):
+        x, y = foot(nm, x, y)
         p.colour([(x - 1, y), (x + 1, y), (x + 3, y)], WHITEGOLD[6])
     # neck, the disc frill if any, horns and the blunt head
     p.part("neck", Pix.m_tube([(45, 39), (51, 37), (55, 40)], (10, 8)), SUNGOLD, lo=1.5, hi=6.5, r=3, sep="dr")

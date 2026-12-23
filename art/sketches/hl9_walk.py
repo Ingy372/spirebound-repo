@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""HL9: the walks of the four-view animals Jay approved (the Crowned Aurochs and the Sunscale, 2026-12-23).
+
+  python art/sketches/hl9_walk.py [crowned_aurochs|sunscale] [--check]
+
+Each walk frame is the same hand-laid drawing as the approved standing frame with its legs and tail posed
+(hl9_pix.POSE): a four-beat walk, each leg a quarter of the stride after the last (near hind, near fore, far hind, far
+fore), three beats on the ground moving back and one lifted and carried forward. Frame 0 is the approved frame and is
+never redrawn. West is the same poses laid mirrored under the same light; south and north are east and west turned
+about the diagonal. Frames -> .local/review/hl9/walk/looks/art/output/<key>/frames/<dir>_<0..8>.png (a scratch look the
+checks read); strips and the checks' text beside them. Nothing is installed.
+"""
+from __future__ import annotations
+
+import contextlib
+import functools
+import io
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(ROOT / "art" / "workbench"))
+import hl9_pix as X  # noqa: E402
+import hl9_views as V  # noqa: E402
+import pixkit as K  # noqa: E402
+
+OUT = ROOT / ".local" / "review" / "hl9" / "walk"
+LOOKS = OUT / "looks"
+# stride (px the foot travels either side of where it stands), lift (px), which legs the drawing has, tail sway (px)
+GAIT = {"crowned_aurochs": dict(stride=5.0, lift=3.0, legs=("hind_near", "fore_near", "hind_far"), tail=1.6),
+        "sunscale": dict(stride=5.0, lift=3.0, legs=("hind_near", "fore_near", "hind_far", "fore_far"), tail=2.0)}
+PHASE = {"hind_near": 0.0, "fore_near": 0.25, "hind_far": 0.5, "fore_far": 0.75}
+BOB = (0, 0, 1, 1, 0, 0, 1, 1, 0)       # by frame: standing, then walk frames 1 to 8
+STANCE = 0.625                         # five of the eight frames each foot is on the ground
+
+
+def pose(key, k):
+    g = GAIT[key]
+    out = {}
+    for leg in g["legs"]:
+        t = ((k - 1) / 8 + PHASE[leg]) % 1
+        if t < STANCE:                 # on the ground, carried back under the body
+            out[leg] = (round(g["stride"] * (1 - 2 * t / STANCE)), 0)
+        else:                          # lifted and brought forward
+            u = (t - STANCE) / (1 - STANCE)
+            out[leg] = (round(g["stride"] * (2 * u - 1)), max(1, round(g["lift"] * math.sin(math.pi * u))))
+    out["tail"] = (round(g["tail"] * math.sin(2 * math.pi * (k - 1) / 8)), 0)
+    b = BOB[k]                         # the body rises a pixel twice a stride, as Tibia's walks do; the feet stay down
+    for leg in g["legs"]:
+        out[leg] = (out[leg][0], out[leg][1] - b)
+    return out
+
+
+def frame(key, k, west=False):
+    X.POSE = pose(key, k) if k > 0 else {}
+    K.FLIP = west
+    try:
+        img = np.array(V.PICK[key][1]().render("E"))
+    finally:
+        K.FLIP = False
+        X.POSE = {}
+    img, _ = V.tidy(img, keep_spurs=key in V.F.KEEP_SPURS)
+    return np.roll(img, -BOB[k], 0) if k > 0 else img
+
+
+def offset(drawn, placed):
+    """How far the standing drawing was moved on its canvas when it was finished (one clear pixel on every side)."""
+    for dy in range(-4, 5):
+        for dx in range(-4, 5):
+            if (np.roll(drawn, (dy, dx), (0, 1)) == placed).all():
+                return dy, dx
+    raise SystemExit("the standing frame no longer redraws as the approved frame: stop, nothing is written")
+
+
+def build(key):
+    e0 = V.east(key)
+    w0, _ = V.west(key)
+    X.POSE = {"probe": (0, 0)}         # the drawing with the posing code in use must still give the approved frame
+    eo = offset(frame(key, -1), e0)
+    wo = offset(frame(key, -1, west=True), w0)
+    fr = {"E": [e0], "W": [w0]}
+    for k in range(1, 9):
+        fr["E"].append(np.roll(frame(key, k), eo, (0, 1)))
+        fr["W"].append(np.roll(frame(key, k, west=True), wo, (0, 1)))
+    fr["S"] = [f.transpose(1, 0, 2).copy() for f in fr["E"]]
+    fr["N"] = [f.transpose(1, 0, 2).copy() for f in fr["W"]]
+    d = LOOKS / "art" / "output" / key / "frames"
+    d.mkdir(parents=True, exist_ok=True)
+    (d.parent / "meta.json").write_text('{"shift": [0, 0]}', encoding="utf-8")
+    for v, fs in fr.items():
+        for k, f in enumerate(fs):
+            Image.fromarray(f).save(d / f"{v}_{k}.png")
+    Z = 3
+    sh = Image.new("RGBA", (9 * (64 * Z + 4) + 30, 4 * (64 * Z + 4) + 20), (150, 150, 150, 255))
+    dr = ImageDraw.Draw(sh)
+    dr.text((30, 2), f"{V.PICK[key][0]}: standing, then walk frames 1 to 8 (east frame 0 is the approved frame)", fill=(0, 0, 0))
+    for j, v in enumerate("SENW"):
+        dr.text((6, 20 + j * (64 * Z + 4) + 90), v, fill=(0, 0, 0))
+        for k in range(9):
+            sh.alpha_composite(Image.fromarray(fr[v][k]).resize((64 * Z, 64 * Z), Image.Resampling.NEAREST), (30 + k * (64 * Z + 4), 18 + j * (64 * Z + 4)))
+    sh.convert("RGB").save(OUT / f"{key}_walk.png")
+    print(OUT / f"{key}_walk.png")
+    diff = [int((fr["E"][k] != fr["E"][0]).any(-1).sum()) for k in range(1, 9)]
+    print(f"{key}: pixels that differ from the standing frame, east walk frames 1 to 8: {diff}")
+
+
+def check(key):
+    import construct as C
+    C.ours_look = functools.partial(C.ours_look, root=LOOKS)
+    lid = V.PICK[key][2]
+    (OUT / "checks").mkdir(parents=True, exist_ok=True)
+    for name in ("motion", "legs"):
+        buf = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(buf):
+                C.main([name, f"ours:{key}", f"tibia:{lid}"])
+        except SystemExit as e:
+            buf.write(f"\n(exit {e.code})\n")
+        except Exception as e:
+            buf.write(f"\nCOULD NOT RUN: {type(e).__name__}: {e}\n")
+        (OUT / "checks" / f"{key}_{name}.txt").write_text(buf.getvalue(), encoding="utf-8")
+        print(f"--- {name}: {OUT / 'checks' / (key + '_' + name + '.txt')}")
+
+
+if __name__ == "__main__":
+    OUT.mkdir(parents=True, exist_ok=True)
+    for k in [a for a in sys.argv[1:] if not a.startswith("--")] or ["crowned_aurochs"]:
+        build(k)
+        if "--check" in sys.argv:
+            check(k)
