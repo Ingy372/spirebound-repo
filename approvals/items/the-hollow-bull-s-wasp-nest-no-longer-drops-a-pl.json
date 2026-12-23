@@ -1,0 +1,16 @@
+{
+  "id": "the-hollow-bull-s-wasp-nest-no-longer-drops-a-pl",
+  "title": "The Hollow Bull's wasp nest no longer drops a player through the floor",
+  "kind": "map",
+  "date": "2026-12-23",
+  "status": "fyi",
+  "ask": "Floor 2's Scorched Hollow, inside the carcass: the round dark hive was a hole to the game (stepping on it sent a player to nothing below). It is now a piece of hive comb with its cells showing. Nothing to decide.",
+  "recommend": "",
+  "old": [
+    ".local/review/finish/pairs/hive_before.png"
+  ],
+  "new": [
+    ".local/review/finish/pairs/hive_after.png"
+  ],
+  "pictures": []
+}

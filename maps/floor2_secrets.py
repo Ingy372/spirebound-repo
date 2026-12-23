@@ -37,7 +37,8 @@ SKULLS = [6970, 6974, 6975, 6976, 6977]
 BONES_LONG = [6407, 6408, 6409, 6411, 6412, 6413, 6414]
 BONES_BIG = [6394, 6395, 6397, 6398, 6402, 6419, 6420]
 BONE_PILE = 10336          # a large pile of bones (blocks): the carcass's mouth, used to crawl in
-HIVE = 12961               # an insectoid hive (walkable): the wasps' nest inside the carcass
+HIVE = 13051               # a piece of insectoid hive, its cells showing: the wasps' nest inside the carcass
+                           # (2026-12-23: 12961, the round hive, is a hole to the game and dropped a player to nothing)
 HIDE_HEAP = 22470          # a heap of hides on poles (blocks): the old army's fallen tent
 FIR = 3614
 CRATE, BARREL, CHEST = 2519, 2523, 2472

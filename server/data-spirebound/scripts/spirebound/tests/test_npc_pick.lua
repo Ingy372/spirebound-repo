@@ -20,6 +20,22 @@ SpireTest.add("NF1: the picker's rule (named, busy, facing, nearest, ties by nam
 	SpireTest.eq(P.choose(11, 10, DIRECTION_SOUTH, "hi", { b, a }, false).name, "Abe", "whatever order they bid in")
 	local none, why2 = P.choose(11, 10, DIRECTION_WEST, "hi bryn", c, false, { "Quartermaster Bryn" })
 	SpireTest.eq(none == nil and why2 == "elsewhere", true, "naming an NPC too far away to hear: the neighbours stay quiet")
+	-- the night run of 2026-12-23: beside Taskmaster Rhen, facing east, Bounty Warden Cass (four tiles off) answered
+	local rhen, cass = { name = "Taskmaster Rhen", x = 1254, y = 1269 }, { name = "Bounty Warden Cass", x = 1258, y = 1270 }
+	for _, d in ipairs({ DIRECTION_NORTH, DIRECTION_EAST, DIRECTION_SOUTH, DIRECTION_WEST }) do
+		SpireTest.eq(P.choose(1254, 1270, d, "hi", { rhen, cass }, false).name, "Taskmaster Rhen",
+			"beside Rhen, facing " .. d .. ": Rhen, not Cass four tiles off")
+	end
+	SpireTest.eq(P.choose(1254, 1270, DIRECTION_EAST, "hi cass", { rhen, cass }, false).name, "Bounty Warden Cass",
+		"naming Cass still reaches her")
+	local across = { name = "Banker Ansel", x = 20, y = 8 }
+	local beside = { name = "Guildwarden Sela", x = 19, y = 10 }
+	SpireTest.eq(P.choose(20, 10, DIRECTION_NORTH, "hi", { across, beside }, false).name, "Banker Ansel",
+		"both within reach: the one faced across the counter answers")
+	SpireTest.eq(P.choose(20, 10, DIRECTION_NORTH, "hi", { across }, { { x = 16, y = 12 } }).name, "Banker Ansel",
+		"a conversation left open four tiles off does not keep the banker quiet")
+	local held, whyHeld = P.choose(20, 10, DIRECTION_NORTH, "hi", { across }, { { x = 21, y = 11 } })
+	SpireTest.eq(held == nil and whyHeld == "busy", true, "one left open within reach still holds")
 	SpireTest.eq(P.named("hi there", "Guide Pell"), false, "an ordinary greeting names nobody")
 	SpireTest.eq(P.named("hi ivory", "Alchemist Ivo"), false, "only whole words count")
 	SpireTest.eq(P.installed, true, "the shared NPC code is hooked")
@@ -48,4 +64,52 @@ SpireTest.add("NF1: every Floor 1 and 2 pair in hearing of each other: the one y
 	for _, want in ipairs({ "Alchemist Ivo > Tailor Quill", "Merchant Wenna > Quartermaster Bryn", "Weaponsmith Garrick > Armorer Hesta" }) do
 		SpireTest.eq(found:find(want, 1, true) ~= nil, true, "the night run's pair " .. want .. " is in the list")
 	end
+end)
+
+-- The night run of 2026-12-23 (Rhen and Cass, Ansel and Sela): every NPC on Floors 1 and 2 has a tile beside it (or
+-- across its counter) where a player saying "hi" gets that NPC whichever way they face; the bankers are checked by name.
+SpireTest.add("NF1: every Floor 1 and 2 NPC answers 'hi' from beside it, whichever way the player faces", function()
+	local list = P.townNpcs(P.FLOORS)
+	local bad, bankers = {}, 0
+	for _, a in ipairs(list) do
+		local ap = a.home -- where it stands (it walks a step from there; the check is the same from one boot to the next)
+		local ok, spots = false, 0
+		for r = 1, P.REACH do
+			for dx = -r, r do
+				for dy = -r, r do
+					local spot = Position(ap.x + dx, ap.y + dy, ap.z)
+					local t = Tile(spot)
+					if not ok and math.max(math.abs(dx), math.abs(dy)) == r and t and t:isWalkable(false, false, false, false, true) then
+						-- (house tiles count: a manor's owner stands there to talk to the steward, the housekeeper, the cat)
+						spots = spots + 1
+						local cands = {}
+						for _, b in ipairs(list) do
+							local bp = b.home -- an NPC hears 4 tiles out
+							if bp.z == ap.z and math.max(math.abs(bp.x - spot.x), math.abs(bp.y - spot.y)) <= 4 then
+								cands[#cands + 1] = { name = b.name, x = bp.x, y = bp.y }
+							end
+						end
+						local all = true
+						for _, d in ipairs({ DIRECTION_NORTH, DIRECTION_EAST, DIRECTION_SOUTH, DIRECTION_WEST }) do
+							local pick = P.choose(spot.x, spot.y, d, "hi", cands, false)
+							all = all and pick ~= nil and pick.name == a.name
+						end
+						ok = all
+					end
+				end
+			end
+			if spots > 0 then
+				break -- the nearest ring a player can stand on is where they talk from
+			end
+		end
+		if a.name:find("Banker", 1, true) then
+			bankers = bankers + 1
+		end
+		if not ok then
+			bad[#bad + 1] = a.name .. string.format(" (%d,%d,%d)", ap.x, ap.y, ap.z)
+		end
+	end
+	logger.info("[Spirebound] NF1 NPCs with no tile where 'hi' always gets them ({}): {}", #bad, table.concat(bad, "; "))
+	SpireTest.eq(bankers >= 4, true, "the bankers are in the check (" .. bankers .. ")")
+	SpireTest.eq(#bad, 0, "every NPC has a tile where 'hi' always gets it: " .. table.concat(bad, ", "))
 end)

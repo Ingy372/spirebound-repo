@@ -1780,6 +1780,44 @@ for _k, (_a, _b, _word) in enumerate([("Alchemist Ivo", "Tailor Quill", "quill")
 REVIEW_CASES += NF1_CASES
 
 
+# Night run of 2026-12-23: Bounty Warden Cass answered a tester right beside Taskmaster Rhen (it faced east, towards
+# her), Guildwarden Sela took greetings meant for Banker Ansel, and a conversation left open with an NPC a few tiles off
+# kept every "hi" unanswered. The picker now puts the NPCs within reach first (scripts/spirebound/npc_pick.lua). Every
+# banker on Floors 1 and 2 is spoken to by a real character beside it, facing straight away from it.
+def _check_reach(want, balance=False):
+    def check(lines):
+        spots = _rv(lines, "npcnear")
+        if not spots or spots[-1].get("at") == "none":
+            return False, "no free tile beside %s" % want
+        if spots[-1].get("stood") and spots[-1]["stood"] != spots[-1]["at"]:
+            return False, "could not stand at %s (stood at %s)" % (spots[-1]["at"], spots[-1]["stood"])
+        greet = _rv(lines, "npcgreet")
+        last = greet[-1]["winner"].replace("_", " ") if greet else "nobody"
+        told = [b for b in _rv(lines, "npcbalance") if b["npc"].replace("_", " ") == want]
+        ok = last == want and (told or not balance)
+        return ok, "at %s: answered by %s (%s)%s" % (spots[-1]["at"], last, greet[-1]["why"] if greet else "-",
+                                                    ", balance %s gold" % told[-1]["gold"] if told else (
+                                                        ", no balance" if balance else ""))
+    return check
+
+
+BANKERS = ["Banker Tolliver", "Banker Ansel", "Banker Roswyn", "Steward Aldous", "Banker Hollis", "Banker Odran",
+           "Steward Bramwell"]
+REACH_CASES = [dict(name="NR beside Taskmaster Rhen, facing Bounty Warden Cass: Rhen answers", voc=4, level=20, delay=0,
+                    logins=[[(3, "say", "/rv npcat 1254 1270 7 e"), (1, "say", "hi"), (2, "npc", "bye")]], stay=2,
+                    check=_check_reach("Taskmaster Rhen")),
+               dict(name="NR a word left open with Guildwarden Sela does not keep Banker Ansel quiet", voc=4, level=20,
+                    delay=6, logins=[[(3, "say", "/rv npcnear away Guildwarden Sela"), (1, "say", "hi"),
+                                      (2, "say", "/rv npcnear n Banker Ansel"), (1, "say", "hi"), (2, "npc", "balance"),
+                                      (2, "npc", "bye")]], stay=2, check=_check_reach("Banker Ansel", balance=True))]
+for _k, _bank in enumerate(BANKERS):
+    REACH_CASES.append(dict(name=f"NR {_bank}: beside, facing away, 'hi' and 'balance' get a balance", voc=4, level=20,
+                            delay=12 + _k * 6, logins=[[(3, "say", f"/rv npcnear away {_bank}"), (1, "say", "hi"),
+                                                        (2, "npc", "balance"), (2, "npc", "bye")]], stay=2,
+                            check=_check_reach(_bank, balance=True)))
+REVIEW_CASES += REACH_CASES
+
+
 # NR6: the Arrival Yard's rat cellar fought for real (scripts/spirebound/dev_review.lua, /rv yardfight): a new
 # classless level 1 with the practice club and the yard's potion holds the safe doorway. Careful (rests in the safe
 # room when hurt) must never die; the careless one (stands and fights everything) shows how hard the cellar is.

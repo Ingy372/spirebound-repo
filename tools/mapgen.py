@@ -722,7 +722,29 @@ class Map:
             self.house_hearths()
             self.complete_objects()
             self.chimneys()
+            self.mud_ropes()                    # 2026-12-23: no mud a rope lifts a player off (onto a roof)
             self._finished = True
+
+    MUD, EARTH = 17238, 103
+
+    def mud_ropes(self):
+        """2026-12-23 (tools/underground_check.py, the ROPE line): the game counts mud as a rope spot
+        (data/global.lua ropeSpots), so a rope used on mud lifts a player to the level above, wherever there is a tile
+        to stand on round the spot: from the mud under a riverside house's corner post, onto its roof. Such mud is laid
+        as earth instead. Run last, after the roofs. Returns the tiles changed."""
+        import wilds
+        import underground_check as UC
+        block = wilds.blockers()
+        changed = []
+        for (x, y, z), g in list(self.ground.items()):
+            if g != self.MUD:
+                continue
+            if any((x + dx, y + dy, z - 1) in self.ground and wilds.walkable(self, (x + dx, y + dy, z - 1), block)
+                   for dx, dy in UC.UPSTAIRS_ORDER):
+                self.ground[(x, y, z)] = self.EARTH
+                changed.append((x, y, z))
+        self.mud_lifts = changed
+        return changed
 
     RAILINGS = {9272, 9273}  # the limestone balustrade round a roof terrace (maps/manor.py, maps/floor2_houses.py)
 
@@ -1407,6 +1429,14 @@ def main(argv):
             for f in found[:20]:
                 print("  " + half_check.describe(f))
             sys.exit("FAIL: half objects on Floors 1 and 2 (python tools/half_check.py)")
+        import underground_check            # night run 2026-12-23: a walker stuck below ground; every cave has a way up
+        found = underground_check.check(m)
+        print("way-up check: " + ", ".join(f"{v} {k.lower()}" for k, v in underground_check.counts(found).items()) +
+              " (python tools/underground_check.py)")
+        if found:
+            for f in found[:20]:
+                print("  " + underground_check.describe(f))
+            sys.exit("FAIL: places below ground on Floors 1 and 2 with no way up (python tools/underground_check.py)")
         loose = movable_in_houses(m)        # the engine drops (and warns about) a movable thing on a house tile
         if loose is None:
             print("house tiles: no appearances file here, movable-item check skipped")

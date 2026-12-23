@@ -55,6 +55,10 @@
 --   /rv hlkill                             HL5: hit every monster the burnt pack let out, next to you, as you
 --   /rv hlboss <name>                      HL5: beside the real Horn Brute or Crowned Aurochs; one killing hit as you
 --   (and every answer a Highrest person gives a test character is logged as "rv hltalk")
+--   /rv npcnear <dir> <name>               night run 2026-12-23: on the nearest free tile beside that NPC (or across its
+--                                          counter), facing n/e/s/w ("away": straight away from it); logs the spot
+--   /rv npcat <x> <y> <z> <dir>            on that tile facing n/e/s/w (the tester's own spot beside Taskmaster Rhen)
+--   (and every bank balance an NPC tells a test character is logged as "rv npcbalance")
 if os.getenv("SPIRE_LOADTEST") ~= "1" then
 	return
 end
@@ -962,6 +966,56 @@ function rv.onSay(player, words, param)
 		else
 			logger.info("[LOADTEST] rv npcspot {} a=none named={} of={}", player:getName(), wantA and "yes" or "no", #all)
 		end
+	elseif cmd == "npcnear" or cmd == "npcat" then
+		local DIRS = { n = DIRECTION_NORTH, e = DIRECTION_EAST, s = DIRECTION_SOUTH, w = DIRECTION_WEST }
+		local spot, dir, who
+		if cmd == "npcat" then
+			local x, y, z, d = rest:match("^(%d+)%s+(%d+)%s+(%d+)%s+(%a)")
+			spot, dir, who = x and Position(tonumber(x), tonumber(y), tonumber(z)), DIRS[d or ""], "spot"
+		else
+			local d, name = rest:match("^(%a+)%s+(.+)$")
+			local n = name and Npc(name)
+			who = name or "?"
+			if n then
+				local np = n:getPosition()
+				for r = 1, 2 do
+					for dy = -r, r do
+						for dx = -r, r do
+							local s = Position(np.x + dx, np.y + dy, np.z)
+							local t = Tile(s)
+							if not spot and math.max(math.abs(dx), math.abs(dy)) == r and t and t:isWalkable(false, false, false, false, true)
+								and n:isInTalkRange(s) then
+								spot = s
+								if d == "away" then
+									if math.abs(dx) >= math.abs(dy) then
+										dir = dx > 0 and DIRECTION_EAST or DIRECTION_WEST
+									else
+										dir = dy > 0 and DIRECTION_SOUTH or DIRECTION_NORTH
+									end
+								else
+									dir = DIRS[d:sub(1, 1)]
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+		if spot and dir then
+			if Floors.at(spot) == 2 and not Floors.get(1).bossDeadAt then
+				Floors.recordClear(1, { "Loadbot" }, nil, 0) -- Floor 2 open on this test copy
+			end
+			local house = Tile(spot) and Tile(spot):getHouse()
+			if house then -- house staff (a mansion's banker, a manor's steward) serve the household: own it (test copy only)
+				house:setHouseOwner(player:getGuid())
+			end
+			player:teleportTo(spot, true)
+			player:setDirection(dir)
+		end
+		local here = player:getPosition()
+		logger.info("[LOADTEST] rv npcnear {} npc={} at={} dir={} stood={}", player:getName(), (tostring(who):gsub(" ", "_")),
+			spot and string.format("%d,%d,%d", spot.x, spot.y, spot.z) or "none", dir or -1,
+			string.format("%d,%d,%d", here.x, here.y, here.z))
 	elseif cmd == "goto" then
 		local n = Npc(rest)
 		if n then
@@ -1335,6 +1389,25 @@ if SpireHighrest and SpireHighrest.talk then
 		return handled
 	end
 end
+
+-- night run 2026-12-23: the bank balance any NPC tells a test character (Banker Ansel was thought silent)
+local balanceHook = GlobalEvent("SpireReviewNpcBalance")
+function balanceHook.onStartup()
+	if NpcHandler and NpcHandler.say and not SpireReviewBalanceHooked then
+		SpireReviewBalanceHooked = true
+		local say = NpcHandler.say
+		function NpcHandler:say(message, npc, player, ...)
+			local amount = type(message) == "string" and message:match("balance is ([%d,]+) gold")
+			if amount and npc and player and Player(player) and isBot(Player(player)) then
+				logger.info("[LOADTEST] rv npcbalance {} npc={} gold={}", Player(player):getName(),
+					(Npc(npc) and Npc(npc):getName() or "?"):gsub(" ", "_"), (amount:gsub(",", "")))
+			end
+			return say(self, message, npc, player, ...)
+		end
+	end
+	return true
+end
+balanceHook:register()
 
 -- NF1: which NPC answered a test character's greeting, and whose shop window opened (scripts/spirebound/npc_pick.lua)
 SpireNpcPick = SpireNpcPick or { bids = {}, handlers = {}, listeners = {}, tradeListeners = {} } -- (npc_pick.lua loads after this file)

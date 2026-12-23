@@ -4,8 +4,14 @@
 -- code (the engine's NpcHandler), not NPC by NPC:
 --   * a greeting is a bid: every NPC that would answer it bids, and a moment later one of them answers;
 --   * saying an NPC's name ("hi ivo", "hi alchemist") picks that one;
---   * otherwise a player already talking to an NPC nearby is not picked up by another one;
---   * otherwise the NPC the player faces answers, failing that the nearest; ties go by name, the same every time;
+--   * otherwise a player already talking to an NPC within reach is not picked up by another one;
+--   * otherwise the NPCs within reach (2 tiles: beside the player, or across a counter) come first, and among them
+--     the one the player faces answers, failing that the nearest; ties go by name, the same every time;
+--   * only when nobody is within reach does the one faced further off answer, failing that the nearest.
+-- NR (night run 2026-12-23): the facing rule used to come first however far away the NPC stood: a tester right
+-- beside Taskmaster Rhen, facing east, was answered by Bounty Warden Cass four tiles off, and Guildwarden Sela took
+-- greetings meant for Banker Ansel the same way. And a conversation left open with an NPC four tiles off (Sela,
+-- from Ansel's counter) kept every "hi" unanswered: now it only holds when that NPC is within reach.
 --   * the one who answers takes the conversation over: other NPCs nearby let the player go (and close their shop
 --     window), so a "trade" only ever opens one shop.
 -- NPCs that speak up unasked (voices, a greeting when you walk up) do not go through greetings and are unchanged.
@@ -14,6 +20,7 @@ SpireNpcPick = SpireNpcPick or { bids = {}, handlers = {}, listeners = {}, trade
 local P = SpireNpcPick
 P.DELAY_MS = 40   -- long enough for every NPC in hearing to hear the same words (they hear them in one go)
 P.HEAR = 7        -- how far to look for NPCs that may be talking to the player (an NPC hears 4 tiles, and walks)
+P.REACH = 2       -- beside the player, or across a counter: the NPC a player stands at to talk
 
 local FACING = {
 	[DIRECTION_NORTH] = { 0, -1 }, [DIRECTION_EAST] = { 1, 0 }, [DIRECTION_SOUTH] = { 0, 1 }, [DIRECTION_WEST] = { -1, 0 },
@@ -68,10 +75,15 @@ local function best(list, px, py)
 	return pick
 end
 
+local function reach(c, px, py)
+	return math.max(math.abs(c.x - px), math.abs(c.y - py)) <= P.REACH
+end
+
 -- Pure: which candidate answers. cands = { { name, x, y }, ... } (the NPCs that would answer the greeting); the player
--- stands at (px, py) facing `dir`; busy = the player is already talking to another NPC nearby; others = names of NPCs
--- nearby that did not hear it. Returns the chosen candidate and why ("named", "facing", "nearest"), or nil and "busy"
--- or "elsewhere" (the player named an NPC who is too far away to hear: the neighbours stay quiet).
+-- stands at (px, py) facing `dir`; busy = the player is already talking to another NPC nearby: true (within reach), or
+-- a list of where those NPCs stand ({ x, y }), which holds only for one within reach; others = names of NPCs nearby
+-- that did not hear it. Returns the chosen candidate and why ("named", "facing", "nearest"), or nil and "busy" or
+-- "elsewhere" (the player named an NPC who is too far away to hear: the neighbours stay quiet).
 function P.choose(px, py, dir, message, cands, busy, others)
 	local named = {}
 	for _, c in ipairs(cands) do
@@ -87,8 +99,24 @@ function P.choose(px, py, dir, message, cands, busy, others)
 			return nil, "elsewhere"
 		end
 	end
+	if type(busy) == "table" then
+		local held = false
+		for _, c in ipairs(busy) do
+			held = held or reach(c, px, py)
+		end
+		busy = held
+	end
 	if busy then
 		return nil, "busy"
+	end
+	local near = {}
+	for _, c in ipairs(cands) do
+		if reach(c, px, py) then
+			near[#near + 1] = c
+		end
+	end
+	if #near > 0 then
+		cands = near
 	end
 	local f = FACING[dir]
 	if f then
@@ -139,12 +167,13 @@ function P.resolve(pid)
 		end
 	end
 	local near = npcsNear(pos)
-	local busy, others = false, {}
+	local busy, others = {}, {}
 	for _, n in ipairs(near) do
 		if not bidder[n:getId()] then
 			others[#others + 1] = n:getName()
 			if n:isInteractingWithPlayer(player) then
-				busy = true
+				local np = n:getPosition()
+				busy[#busy + 1] = { x = np.x, y = np.y }
 			end
 		end
 	end
