@@ -12,6 +12,159 @@ Finished tasks live in `ROADMAP_DONE.md` (move each task there when it is ticked
 
 ---
 
+## Floors 1 and 2: everything left to build (the gate for Floor 3)
+
+Jay, 2026-12-22: "once floor 1 and 2 get EVERYTHING built for them, you can begin designing and building floor 3". **This list is that gate.** Floor 3 (FX1) starts when every line below is ticked, or Jay has accepted it as it stands.
+
+**How it was made (2026-12-22, evening, records session).** Four read-only checks were run against the game itself, and their findings were set beside the open tasks below:
+- every monster and boss file on the two floors, with the map spawns, looks, fight scripts and tests;
+- every NPC, with placement, look, translation and tests;
+- every custom item, spell, outfit, addon, mount, rider and companion;
+- every map place, quest and system.
+
+Anything with no task got one (FB1 to FB12). The task's own text stays where it is; this is the list and the order. **The friends fell through (lead, 2026-12-22): the beta may be Jay alone, so BT2, BT7 and 9.3 are no longer urgent and are not part of this gate.**
+
+**Columns.**
+- **Size:** S is about a session-hour, M is a session evening, L is several sessions or nights.
+- **Jay:** 👁 means it needs Jay's eye, or Jay himself.
+- **Who:**
+  - a session named on the board has it now;
+  - **free** means an Opus session can take it;
+  - **client** needs the game client on Jay's PC;
+  - **night** needs the night server;
+  - **Fable art** needs a Fable art session (key frames Jay judges);
+  - **lead** means the lead.
+
+**Kept current through the night.** Sessions report their commits to the lead, and the line is ticked or changed here the same hour.
+
+### A. Proof and balance (the game plays at the planned pace)
+| What is left | Task | Size | Jay | Who |
+|---|---|---|---|---|
+| Spell ladder: the look in a real client, and the testers' casting proofs. The new area spells (Crescent Cut, Earthsplitter, Cinder Burst, Springtide) were weighed 300 to 377 times a night and never cast; Static Field has never been seen. The sleeper grid is placed again from measurements. | SP2 | M | | sp2-build, sp2-prove |
+| Casters and the Ranger at levels 20 to 30: behind the plan and dying (13 to 14 deaths an hour on the Bandit Road, Ridge, Quarry and Bastion); the three-hour band runs, then the fixes | NR16, NF2 | M | | night |
+| Floor 2's class grounds kill their own class: the Flats Arcanist, the Gully Mystic (dies on the first screen), the Mesa Ranger; Bullrun Canyon had one death where the standard is none | R13b | M | | night, then free |
+| Every class from the Arrival Yard to level 55 inside the economy plan | PL1 | L | | night (after SP2, NR16) |
+| Every boss killed at its posted level. Done so far: Gate Hound, Horn Brute (four players in 117 s), Crowned Aurochs (raid of 10 Pilots). Left: the Axe-Lord as a raid (Q78), Bramblejaw, the Oathkeeper, Old Tusk, Hollowfang, the Briar Mother, the Drowned Warden, the Underkeep's bosses, Floor 2's named elites and roamers | PL2 | L | | pl2-floor session |
+| The Underkeep's bosses get fights of their own and a kill at level (below) | FB1 | M | | free |
+| Floor 1 at launch size: about 40 more hunters' room at levels 17 to 30, Boar Meadow (Q73), the newest grounds walked in the client | 10.4 | M | | free, client |
+| Solo pace and Burrow Hills inside `balance.py`, or Jay accepts the numbers | PT3 | S | 👁 | night |
+| The yard's rat cellar, the cheese gate and money at levels 2 to 8: changed and rechecked, or accepted by Jay | NR6 | S | 👁 | night |
+| A party of test characters from the yard to the Axe-Lord to Floor 2's opening, in the client | N1 | L | 👁 | Jay, client |
+| Jay plays the first hour and signs off Phase 1 | R0 / 1.21 | S | 👁 | Jay |
+| Floor 2's tester rules proven in the real client (salt and reed beasts, `f2_stable`), and the halter line seen there | HL19, NR15b | S | | night, client |
+| Rewards seen once in the client: an armour drop, the Gate Hound's rows, a keepsake handed over | RW2 | S | | client |
+
+### B. Map places
+| What is left | Task | Size | Jay | Who |
+|---|---|---|---|---|
+| The full client walk of every Floor 1 area. It has never been done; half the cave level has never been looked at. | MW8 | L | | client |
+| Roads and open country, and Millcross: seen in the client after the live restart (Jay approved the pictures) | MW6, MW7 | S | | client, lead |
+| Floor 2's eight grounds and four caves, and Highrest: the lead's look; the Switchback is dark at dusk | HL2, HL3 | S | | lead |
+| Hearthgate: the houses' shapes (Q69), then Jay says it looks like a town | N3 | M | 👁 | free |
+| The Underkeep: Jay's call on thinning the column hall. Wing 2, which opens with Floor 2, is dressed but no walk is recorded (FB1). | MR2, FB1 | S | 👁 | Jay, free |
+| Inn rooms: one rented in the client, and Jay's second look at the Hunters' Hall rooms he sent back | QA24 | S | 👁 | client, inn-room session |
+| The waiting quarter's keepers and the Stair Camp quartermaster answering in the client, then one Stair Camp run there | FU4, FU2, FU3 | S | | client |
+| The manor's banners and the chimney smoke seen in the client | HB19b, HB14 | S | | client |
+| A real `!buyhouse` on Floor 2 in the client | R10c | S | | client |
+| The first custom house set (hearth, rug and the rest) | HB12 | L | 👁 | Fable art |
+| Gardens at home: there is no gardening system yet. Build one, or strike it with Jay's word. | HB6b | M | 👁 | free (design first) |
+
+### C. Monsters (built, tested, in our own looks)
+| What is left | Task | Size | Jay | Who |
+|---|---|---|---|---|
+| Floor 1's 8 creatures in Tibia looks (Deep Sentinel, Iron Shade, Keep Warden, Vault Warden, Drowned Warden, Ironpurse, Patrolman Teodric, Ember Sprite) and its 13 cousins | PL4 | L | 👁 | Fable art |
+| Floor 2's own looks: the Mesa Wyrmling (the apex wears a human hunter's outfit today), Sunscale (also a human outfit), the Crowned Aurochs (model built, not approved), the two Hornguards and the 7 cousins | HL9 | L | 👁 | Fable art |
+| Art requests written for every look nobody has asked for (below) | FB12 | S | | free |
+| The wild Fell Ponies wear Tibia horses while the mount wears our look (below) | FB3 | S | | free |
+| A test for every monster no test touches (below) | FB2 | M | | free |
+| The six once-a-season monsters: no file, design or art exists | AI2i2 | L | 👁 | free (design), Fable art |
+| The money monsters' banner renders | N6 | M | 👁 | Fable art |
+
+### D. NPCs
+| What is left | Task | Size | Jay | Who |
+|---|---|---|---|---|
+| 60 NPCs in Tibia looks, including all 23 on Floor 2; the two cats count as cousins | PL5 | L | 👁 | free (after OA3), lead |
+| The townsfolk who already have ours, rebuilt with the outfits' finish | OA3 | L | 👁 | Fable art |
+| The hired companions' own looks (sketch first) and their last played checks | AI6 | M | 👁 | ai6-deep (checks), Fable art (looks) |
+| Floor 2's services and thin shops decided (below) | FB5 | S | | free |
+| Tester lines and tests for the NPCs and systems nobody plays, and the stale lines in `coverage.json` (below) | FB4 | M | | free (`tools/nightrun/` after jay-s releases it) |
+
+### E. Items
+| What is left | Task | Size | Jay | Who |
+|---|---|---|---|---|
+| Custom item icons. About 81 not started, 8 sketched (Batch 15, waiting for the lead's look), 7 drawn (Batch 14, waiting since 2026-11-27, with no approvals item open). The lead judges the fit; Jay judges only whether it looks good. | PL6 | L | 👁 | free, lead |
+| Our icons install only for the Armoury today: an install path for every batch (below) | FB6 | M | | free |
+| The 12 ascended weapon icons, their own item numbers and the swap at ascension | WA9 | M | 👁 | free, lead |
+
+### F. Spells
+| What is left | Task | Size | Jay | Who |
+|---|---|---|---|---|
+| Spell art. All 158 spells use stock Tibia icons. The 7 new spells' icons are sketched (`.local/review/spells_pl7/`); another session has drawn icons that are not committed yet (`art/spells/pl7_icons.py`). The other 30 SP2 pieces (effects, rank looks, the locked frame, the Dawn arrow) are not started. | PL7 | L | 👁 | free, lead |
+| Every class's spells looked at in the client for "nothing special"; which stock effects to replace. Jay has never approved our 18 effects. | SP1 | M | 👁 | client |
+| The keyboard check for the spells and the Journal key | G10b | S | | client |
+
+### G. Outfits, addons, mounts, riders
+| What is left | Task | Size | Jay | Who |
+|---|---|---|---|---|
+| The hand finish on the eight class looks, and the Vanguard's face | OA1, WB2 | L | 👁 | Fable art |
+| A real walk on the eight looks: the Arcanist's swing is waiting for the lead; the Mystic's is not started | OA2 | L | 👁 | Fable art |
+| Mounts: the Grulla, the Red Dun and the Crowned Calf are not drawn; the Hart's west and north are being finished; the steer and the grazer each need three views and a walk. Drawn mounts are on Jay's PC only (Q165), and a fresh character still has to tame and ride one in the client. | HL10 | L | 👁 | bell-steer session, Fable art |
+| The four robed riders redrawn as seated, then Jay's yes on all eight riders | HL18, HL17 | M | 👁 | Fable art |
+| The addons: all 16 pieces are approved and in the game; the Ember Gauntlets went in today (edf3da52) and no run has been made since (FB4) | FB4 | S | | free |
+
+### H. Quests and systems
+| What is left | Task | Size | Jay | Who |
+|---|---|---|---|---|
+| The Fortune Hall is live in the code, but Jay took Q56's recommendation (leave it out of Season 1) on 2026-12-08 (below) | FB7 | S | | free |
+| Crafting played in the client; the workshop bench needs a design | J5c, 3.5b | M | 👁 | client, free |
+| The two missing ten-minute events (snowball fight, last man standing) | J9 | M | | free |
+| A quest offer heard in Portuguese or Spanish in a real client | 6.3 | S | | client |
+| The wiki rebuilt by a real server start | W1b2 | S | | lead |
+| Ask the Arbiter: the ten real questions through the wiki box | AI5 | S | | free |
+| The Arbiter's layered mind with the key, then the alerts on Jay's phone (his Discord webhook) | AI2j2, AI2k2 | M | 👁 | ai2j2-arbiter, Jay |
+| DESIGN promises for Floors 1 and 2 with no task until today (LG1): the boss weapon glow and the Last Blow Shard, Blood Marks, Mentor mode, and the client's bosstiary, boss timers, gold pouch and analysers (below) | FB8, FB9, FB10, FB11 | M each | | free |
+
+### The new tasks
+- [ ] **FB1 The Underkeep's bosses fight like bosses** (new, 2026-12-22): The Sluice Warden, the Drain Matron, the Vault Warden and the Underkeeper are stat blocks only. None has its own fight script, and none has a played kill. First read from the map which wing each one sits in. Wing 1 is tuned to Floor 2; Wings 2 to 6 are tuned to Floors 2, 4, 6, 8 and 10. Then give each boss in a wing that opens on Floor 1 or 2 a fight of its own (the Floor 2 pattern, `bosses_floor2.lua`). Walk Wing 2 at its level, since it is dressed but no walk is recorded. Done when: each of those bosses is killed by a test party at its level, through the real fight, and the walk is written up. The wings that open on later floors go to that floor's FX task, with a line here. *Opus now (test copy); the party run needs night or client.*
+- [ ] **FB2 Every Floor 1 and 2 monster is tested** (new, 2026-12-22): no test of any kind names these: the Stairwarden; the elites Mossback Snapper, Blackthorn, Prism Shardling and Granite Warden; the Chain Ghoul, Trap Mimic, Vault Wraith, Iron Shade, Keep Warden and Deep Sentinel; the four small game; the Page-Thief; 5 of the 8 Dusk elites; and Floor 2's Mesa Wyrmling (the apex). The Floor 2 garrison, named elites and roamers are tested in the game but never played. Done when: every monster file on the two floors is named by an in-game test that spawns it, fights it and checks its loot, and the rare and scripted ones are met once through their real event. *Opus now.*
+- [ ] **FB3 The wild Fell Ponies in our look** (new, 2026-12-22): the Dun Fell Pony mount wears our approved look 2359 (`mounts_data.lua`), but the Dun herd on the map and the haltered and stabled stand-ins still wear Tibia's horse 421. The Grulla and the Red Dun keep 437 and 438 until they are drawn (HL10). Done when: the Dun herd and its stand-ins wear 2359 through their generator, and a tester halters one in the client. *Opus now; the client check needs the client.*
+- [ ] **FB4 Testers and tests for what nobody plays** (new, 2026-12-22):
+  - (a) Many `tools/nightrun/coverage.json` lines say "not yet built" or "not on the map yet" for things that exist: Maren, the taskmasters, Cass, Orla, Bryn, Mael, the four keepers and Reyne, the Chronicle, daily rewards, beacons, Town Works, treasure maps, the season path, the arena, the siege, the teasers and the Stair Camp. Rewrite each to say what the night run really does with it.
+  - (b) These have no tester line and no test that names them: Postmaster Hobb, Broker Nell, Coachman Ferro, Coachwoman Dara, Banker Roswyn, Banker Odran, Steward Bramwell, Housekeeper Tansy, the two cats and Patrolman Teodric. Warden Ketta has a tester line but no test.
+  - (c) The testers never hunt tasks, cook, fish, craft, play the Chronicle, take a Dusk writ (levels 31 to 35) or do an addon hunt.
+  - (d) The Ember Gauntlets addon has had no run since it was installed (edf3da52).
+
+  Done when: (a) is true line by line; every NPC in (b) is named by an in-game test of its service; each system in (c) has a tester rule or a written reason why not, and `night.py selftest` passes; and (d) passes `loadtest.py addon`. *Opus now; `tools/nightrun/` is claimed by jay-s tonight.*
+- [ ] **FB5 Floor 2's services and thin shops** (new, 2026-12-22):
+  - Ropemaker Iwan and Stablehand Wyn sell one item each.
+  - Woolfactor Petrin and Herdsman Cadoc still have buy and sell handlers from the template but no shop list; the woolfactor says he has "no buyer".
+  - Floor 2 has no postmaster (only a mailbox), coach, housewright, tailor, bounty warden, guild office, promoter, alchemist or fletcher. Tavish sells the potions and arrows.
+  - Decide what a Floor 2 player needs (Claude's call, written in DESIGN.md, Jay can veto), then fill the shops or remove the empty handlers.
+
+  Done when: the decision is in DESIGN.md, every Floor 2 shop and handler matches it, `tools/check_i18n.py` passes, and each changed NPC has a test. *Opus now.*
+- [ ] **FB6 Our item icons install for every batch** (new, 2026-12-22): only the 9 Armoury pieces reach the client as our art (`tools/make_item_icons.py --game`, the manifest read by `tools/install_effects.py`). Every other custom item is a renamed Tibia item. The three Highland Shards (Floor 2) are custom items with no row in `ART_REQUESTS.md`. Done when: an approved icon from any batch installs by adding its row to one manifest; one non-Armoury icon is proven in the client; and the Highland Shards are requested. *Opus now.*
+- [ ] **FB7 The Fortune Hall stays out of Season 1** (new, 2026-12-22): Q56 recommended leaving the Fortune Hall (gambling with gold) out of Season 1 until a professional has been asked (7.5), and Jay took every recommendation on 2026-12-08. Yet `!fortune` and `!dice` are live, `QUESTIONS.md` still calls that part "open", and the beta check does not list it as a switch. Done when: the Fortune Hall is off by one setting for Season 1 (its rooms and code kept); the beta check lists it; Q56 records the answer; and an in-game test shows the commands refuse. *Opus now.*
+- [ ] **FB8 First-kill rewards as DESIGN 3.2 promises** (LG1, new, 2026-12-22): the floor titles ("Gatebreaker", "Hornbreaker") and "Last Blow (Floor N)" are built (`floors.lua`, `bosses_floor1.lua`, `bosses_floor2.lua`). The cosmetic weapon glow for credited fighters and the bound Last Blow Shard for the last hit are not. Done when: both are given at the Axe-Lord's and the Crowned Aurochs' first kills through the real fight on a test copy (the shard bound, not tradeable, an upgrade material only), and the glow is seen in the client. *Opus now; glow art by the lead's look.*
+- [ ] **FB9 Blood Marks in the Contested zones** (LG1, new, 2026-12-22): DESIGN 6.3 says a kill in a Contested zone (each floor's apex spawn) gives no skull, earns Blood Marks spent on supplies and cosmetics, and makes the victim drop more. The zones and the no-skull rule are built (`pvp.lua`, `world_points.lua`). Blood Marks exist only as a line on the website, and the bigger drop was not found. Done when: Blood Marks are earned and spent on a test copy with two real characters (a small trader in Hearthgate, numbers marked Claude's call), the victim's bigger drop is checked, and the website line matches. Or the promise is struck from DESIGN 6.3 with a line, since it is Claude's design, not Jay's. *Opus now.*
+- [ ] **FB10 Mentor mode for parties** (LG1, new, 2026-12-22): DESIGN 6.5 and 7.1 promise that a party leader can switch on Mentor mode, so a high-level guildmate can bring a new player along past the 1.5x shared-experience rule. Nothing in the code has it. Done when: the leader's switch exists with its limits (Claude's call in DESIGN 7.1: for example the mentor earns no experience while it is on, so it cannot be used to power-level); two real characters in a party share as designed; and the testers' party rule knows it. *Opus now.*
+- [ ] **FB11 The client's boss and hunt tools** (LG1, new, 2026-12-22): DESIGN 15 promises the bestiary and bosstiary on, boss cooldowns in the client, and the gold pouch with experience, loot and damage analysers. These are stock in Canary and OTClient 15.x and were never checked on our server. Done when: a session in the client reports, for each, whether it works with our monsters and bosses, with pictures. Each one that is missing or wrong is fixed or struck in DESIGN 15 with a line. *client.*
+- [ ] **FB12 Art requests for every look nobody asked for** (new, 2026-12-22):
+  - **Floor 1, in Tibia looks with no request:** Deep Sentinel, Iron Shade, Keep Warden, Vault Warden, Drowned Warden, Patrolman Teodric.
+  - **Floor 2:** the Mesa Wyrmling (the apex) and the Crowned Aurochs' whole look (only its horn icon is requested).
+  - **Cousins with no request:** the eight Dusk elites, the Pen Rat, the Vault Rat, the Page-Thief and Deadeye Sorrel.
+
+  This widens PL4's "the six never requested are requested first". Done when: each has a row in `ART_REQUESTS.md` with its closest Tibia look (`tools/art_refs.py` `LOOKALIKES`) and its signature feature. *Opus now (records).*
+
+### Not counted in this gate (my call; the lead or Jay can move any of it)
+- **The beta:** BT1, BT2, BT7, 9.1, 9.3. The friends fell through, so these are no longer urgent (Jay may play alone).
+- **Launch work:** the host, payment, the shop, the public website, two-step login, load and the challenge gate. That is 10.1 to 10.5, 7.1b, 7.3 to 7.5, PL9 to PL17, SH2 to SH7, CR1 to CR4, M2, 1.5 and 6.5b.
+- **The testers' own tools:** NR1, NR2, NR4, NR5, NR8, TB2, WB1b. NR4 and NR8 are used where PL2 needs a party.
+- **Waits for real players:** J15c, 2.13, 3.7.
+- **Floors 3 and up:** FX1 to FX8, SR1, S6, J5b's later floors, QA25, 4.7, 5.8, 8.4, HW1, FU1, LG2, LG3.
+- **The Season 1 DESIGN promises that are not about Floors 1 and 2:** they stay in LG1. These are the Death Game outfit at level 100, mastery respecs, Polish, holidays, the Twitch cosmetic and the mid-season boost. The shop's starter gear set and fishing looks are Jay's own decisions (2026-11-23) and sit in the shop catalogue (`shop.lua`, SH5), which is off until launch.
+
+---
+
 ## Beta readiness: what stands between today and the friends' weekend (written 2026-12-22 for the lead)
 
 The goal (roadmap 9.1 and 9.3): an invite-only beta on Jay's PC, Floors 1 and 2, friends logging in from their own machines, the world wiped afterwards. Jay, 2026-12-22: "i would like to see 4-7 sessions of opus running as much as possible to get this server fully beta ready ASAP." Built from `ROADMAP.md`, `ROADMAP_DONE.md`, `QUESTIONS.md` and the code as of 2026-12-22 10:50. **The sorting into (a), (b) and (c) is my call (records-catch session); the lead or Jay can move anything.** Facts it rests on: friends will not reach Floor 2 in one weekend (Floor 1 takes 11 to 15 hours; Q150, Jay took the recommendation that the friends test does not wait for Floor 2); the night run must not run while friends play (it shares the PC).
@@ -24,12 +177,12 @@ Who can do it: **Jay** = Jay himself; **client** = the game client on Jay's PC (
 
 ### (a) Must be done before friends log in
 - [ ] **BT1 The beta build** (new, 2026-12-22): one commit chosen as the beta; on a test copy of exactly that commit the boot test passes with the in-game tests (`SPIRE_TESTS=1`) at 0 errors, `check_names.py` and `check_records.py` are clean, and a check lists the switches a friend must never meet: the Spire Shop off, test commands off, no Pilot or GM rights on ordinary accounts, the Stair Camp bar at 1,200 for a small group (Q141: "I'd set it to 1,200 for that weekend"). Then the lead puts it live with a restart and nobody changes the live copy during the weekend. Done when: the check's output is in `PROGRESS.md` and the live server runs that commit. *Opus now (the check and the test copy), then lead (restart).* *Taken 2026-12-22 by the exploit-review session.* *(2026-12-22: the one gamemaster account Jay did not use was deleted by the lead on his word, so the check now fails while any account but his holds gamemaster rights; his own password is still to change, beta-start step 2.)*
-- [ ] **BT2 The friend package and invite for the beta** (new, 2026-12-22): rebuild `.local/friend/` from the beta client with `tools/make_friend_client.py`, and the invite and download page say: what the beta is, that everything is wiped afterwards, the play hours, `!rules`, and `!report <what happened>` for bugs. Done when: the installer, run on this PC against the live beta server, installs, updates and logs a new account in. *Opus now for the text; the rebuild needs the client claim.* *(2026-12-22: the invite and download-page text drafted in `docs/playtests/beta/invite-draft.md`, plain ASCII, for `make_friend_client.py`; the rebuild still waits for the client.)*
+- [ ] **BT2 The friend package and invite for the beta** (new, 2026-12-22): rebuild `.local/friend/` from the beta client with `tools/make_friend_client.py`, and the invite and download page say: what the beta is, that everything is wiped afterwards, the play hours, `!rules`, and `!report <what happened>` for bugs. Done when: the installer, run on this PC against the live beta server, installs, updates and logs a new account in. *Opus now for the text; the rebuild needs the client claim.* *(2026-12-22: the invite and download-page text drafted in `docs/playtests/beta/invite-draft.md`, plain ASCII, for `make_friend_client.py`; the rebuild still waits for the client.)* *(2026-12-22, lead: the friends fell through, so the beta may be Jay alone; no longer urgent. Done-when unchanged.)*
 - **9.1 Remote friend access** (above, Step 8): a real login from another machine. *Jay (the Tailscale share link, a friend or a second machine of his).*
 - **SP2 Spell progression** (above): the code is on main, so any restart puts it in front of friends; at least the look in a real client and the casting proofs before the beta. *client and night (session sp2-build is on it).*
 
 ### (b) Should be done before the weekend
-- [ ] **BT7 Jay's weekend sheet** (new, 2026-12-22): one plain page for Jay: start the server, open friend access, send the invite, what to do if it breaks (restart, restore), and how to end the weekend (the wipe). Done when: the page is in docs/playtests/beta/ and linked from `WEEKLY_REPORT.md`. *Opus now, after BT1 to BT6.* *(2026-12-22: draft for the lead in `docs/playtests/beta/weekend-sheet.md`; dates in brackets, checked against BT1 to BT6 once they are done.)*
+- [ ] **BT7 Jay's weekend sheet** (new, 2026-12-22): one plain page for Jay: start the server, open friend access, send the invite, what to do if it breaks (restart, restore), and how to end the weekend (the wipe). Done when: the page is in docs/playtests/beta/ and linked from `WEEKLY_REPORT.md`. *Opus now, after BT1 to BT6.* *(2026-12-22: draft for the lead in `docs/playtests/beta/weekend-sheet.md`; dates in brackets, checked against BT1 to BT6 once they are done.)* *(2026-12-22, lead: the friends fell through, so the beta may be Jay alone; no longer urgent. Done-when unchanged.)*
 - **R0 / 1.21** (Jay plays the first hour on the beta build before friends do): the cheapest way to catch a blocker. *Jay.*
 - **NR16 / NF2** (levels 20 to 30, the casters behind the plan and short of potions): friends who play a caster will feel it by Sunday. *night.*
 - **The client looks owed since the last restarts:** MW6, MW7, MW8's walk, QA24 (rent an inn room), RW2's party kill and keepsake, HB19b's banners, SH2's autopilot round, NR15b's halter line, W1b2 (the wiki rebuilt by a real start). Friends will walk these places. *client (one session, one pass, after BT1 is live), lead for W1b2's start.*
@@ -114,7 +267,7 @@ Nothing new is needed. Every gap found today is already a task.
 The counts are uncertain in a few places: whether the Fell Pony counts as approved, one NPC per file, and the client's own Tibia frames and windows. The client's interface was last counted in `ART_COUNT.md` (2026-11-25, about 250 pieces), and no task covers it besides PL8.
 - [ ] **PL4 Floor 1's creatures in their own looks** (new, 2026-12-22): the 8 Floor 1 monsters still in Tibia looks (Deep Sentinel, Iron Shade, Keep Warden, Vault Warden, Drowned Warden, Ironpurse, Patrolman Teodric, Ember Sprite; the other five Tibia looks in that folder are the three companions, AI6, and the Twin Fang Warden and Mirror Image, which belong to Floor 8, FX6) and the 13 cousins (Pen Rat, Vault Rat, Frenzied Boar, Undermother and the rest, listed by PL3). The six never requested are requested first in `ART_REQUESTS.md`. Done when: each is approved by Jay through the sketch-first rule and installed, or Jay accepts it as a cousin. *Fable art for key frames, Opus for the rest.*
 - [ ] **PL5 The NPCs of Floors 1 and 2 in our own looks** (new, 2026-12-22): the 59 NPCs still in Tibia looks (19 in Highrest, the 5 in the waiting quarter, Maren, Ketta, the shop staff and the rest; OA3 covers rebuilding the townsfolk who already have ours). Done when: each has a look of ours, built on the approved class bodies where it can be, approved and installed. *Opus builds, the lead looks; after OA3's finish is settled.*
-- [ ] **PL6 The custom item icons still owed** (new, 2026-12-22): the 109 custom items with no icon of ours (ART_REQUESTS batches for treasure, First Climb, Floor 1 depth dishes, waycrystals, rewards, Floor 2 materials and keepsakes; ordinary items keep Tibia's by Q85) and the 7 Batch 14 redesigns waiting for a look. Done when: each is drawn by `art/ITEM_RULES.md`, the lead has judged its fit beside Tibia's, and it is installed. *Opus now, the lead looks.* *(2026-12-22, first batch: Batch 15's treasure sorted: five ordinary things keep their Tibia item (the tattered map, the vault key, the stone rubbing, the Smuggler's Lantern, the Captain's Sea Chest), eight keepsakes are ours to draw, each sketched three ways (`art/sketches/pl6_sketches.py`, sheets under .local/review/items_pl6/, with the Tibia items they borrow for the lead). Next: the lead's look, Jay's pick, then finishing and the install.)*
+- [ ] **PL6 The custom item icons still owed** (new, 2026-12-22): the 109 custom items with no icon of ours (ART_REQUESTS batches for treasure, First Climb, Floor 1 depth dishes, waycrystals, rewards, Floor 2 materials and keepsakes; ordinary items keep Tibia's by Q85) and the 7 Batch 14 redesigns waiting for a look. Done when: each is drawn by `art/ITEM_RULES.md`, the lead has judged its fit beside Tibia's, and it is installed. *Opus now, the lead looks.* *(2026-12-22, first batch: Batch 15's treasure sorted: five ordinary things keep their Tibia item (the tattered map, the vault key, the stone rubbing, the Smuggler's Lantern, the Captain's Sea Chest), eight keepsakes are ours to draw, each sketched three ways (`art/sketches/pl6_sketches.py`, sheets under .local/review/items_pl6/, with the Tibia items they borrow for the lead). Next: the lead's look, Jay's pick, then finishing and the install.)* *(2026-12-22, the Floors 1 and 2 check: no approvals item is open for Batch 14's seven drawn redesigns, so nothing is asking anyone; the install path for any batch but the Armoury is FB6.)*
 - [ ] **PL7 Spell art for the spell ladder** (new, 2026-12-22): SP2's batch of 37 pieces (7 new-spell icons, 4 effects, 24 rank looks, 1 locked frame, the Dawn arrow), then the icons and effects that SP1's review decides to replace among the 90 stock icons and 73 stock effects. Done when: each class's spells show our icon on the action bar and our effect where SP1 asked for one, seen in a real client. *Opus now for icons; effects after SP1.* *(2026-12-22: the seven new spells' icons sketched three ways each in class colours (`art/sketches/pl7_sketches.py`, sheets under .local/review/spells_pl7/, with the stock icon each uses today). Icons go in the client's spell icon sheet by number (gamelib/spells.lua). Next: the lead's look and Jay's pick; the install waits for the sp2 session to release the spell files.)*
 - [ ] **PL8 Interface art** (new, 2026-12-22): the 9 pieces requested (cursors 4, the floor badge, 2 skill frames, 2 difficulty icons; the skill frames may be dropped now that sword skills are shelved), then a count of the Tibia interface a public player sees, with what we replace and what stays. Done when: the requested pieces are installed or dropped with a line, and the count is in PL3's ledger. *Opus now.*
 
@@ -206,7 +359,7 @@ Already tasks:
 | 15 (714) | a gold pouch and loot, damage and experience analysers in the client | none (stock 15.x features, never checked) |
 | 15 (715) | a mid-season experience boost for characters far below the median | none |
 
-- [ ] **LG1 Every untasked DESIGN promise decided** (new, 2026-12-22): for each row above, build it (a new task with a Done-when), place it on a floor or season, or strike it from DESIGN.md with a line. Jay's own decisions are changed only with his words. Done when: no row is left without a task or a line, and the questions needing Jay are in QUESTIONS.md with recommendations. *Opus now (records); Jay for his own decisions.*
+- [ ] **LG1 Every untasked DESIGN promise decided** (new, 2026-12-22): for each row above, build it (a new task with a Done-when), place it on a floor or season, or strike it from DESIGN.md with a line. Jay's own decisions are changed only with his words. Done when: no row is left without a task or a line, and the questions needing Jay are in QUESTIONS.md with recommendations. *Opus now (records); Jay for his own decisions.* *(2026-12-22, the Floors 1 and 2 part: 3.2's glow and shard became FB8, 6.3's Blood Marks FB9, 6.5 and 7.1's Mentor mode FB10, 15's bosstiary, boss timers, pouch and analysers FB11; 3.2's titles and Last Blow title were found built; 11's starter gear and fishing looks are Jay's own and sit in the shop catalogue (off until launch), so the "strike it" above is withdrawn. Left: the rows for Season 1 and Floors 3 and up.)*
 - [ ] **LG2 Floors 11 to 25** (DESIGN 4, new, 2026-12-22): the design's promise of 25 floors by season end. Done when: Jay decides whether Season 1 grows past ten floors. If yes, each floor is planned with the FX template; if not, DESIGN 4 is changed with his words. *Jay first.*
 - [ ] **LG3 Season events: Last Stand weeks and holidays** (DESIGN 4 and 15, new, 2026-12-22): a design for the last two weeks of a season (double experience weekends, final boss rushes) and a few holiday events, built on the event system J9 uses. Done when: designed, Jay approves, and one runs once on a test copy through the real event. *Opus after PL17.*
 
@@ -408,7 +561,7 @@ Art, not code, sets the launch date: only 13 monsters are ours.
 - [~] **7.1b The website on a secure public address** *(2026-11-26: ready but off: `windows\Open-Public-Website.bat` puts the website (only) on a free https:// `.ts.net` address through Tailscale Funnel; steps in windows/README.md. Waiting on Jay's go (Q70).)* (split from 7.1, 2026-11-25): the site, sign-up and make-another-character pages are served by the login service on port 8080 without HTTPS. Friends over Tailscale are already encrypted; a public launch needs a real web address with HTTPS (free certificate) in front of it. Done when: a player off Jay's network opens the site over https:// and signs up.
 - [~] **10.5 Stronger passwords and two-step login** [REVIEW 7.4], through the website package. *(2026-11-25: built in the login service: passwords stored as slow salted hashes (old ones upgrade at the next login), the commonest passwords and ones containing your own names refused, optional two-step login with an authenticator app plus six backup codes, and a change-password form, all on the new Account security page (/security). Checked against the real database with a test copy of the login service: no code, wrong code, right code, backup code, switching off. To tick: after the next restart, Jay switches it on with his phone and logs in once with the game client, which asks for the code (about 2 minutes).)*
 - [~] **9.1 Remote friend access on Jay's PC** 🧑 *(2026-11-24: built over Tailscale and checked with the shared client package. To tick: a player connects from another machine. 2026-11-25: the Windows path for friends is built: a one-line PowerShell installer (desktop shortcut, updates when run again), a download page on port 8090 and a ready-to-send invite in .local/friend_invite.txt; the installer was tested on this PC with a stand-in package (install, update, server unreachable).)* Done when: Jay (or a friend he sends the invite to) logs in from another machine.
-- [ ] **9.3 🧑 Friends playtest weekend + fixes** (invite-only, Floors 1-2, wiped afterwards). Done when: Jay has held the weekend with his friends and their notes are in PLAYTEST.md, the fixes are made and the world is wiped.
+- [ ] **9.3 🧑 Friends playtest weekend + fixes** (invite-only, Floors 1-2, wiped afterwards). Done when: Jay has held the weekend with his friends and their notes are in PLAYTEST.md, the fixes are made and the world is wiped. *(2026-12-22, lead: the friends fell through, so the beta may be Jay alone; no longer urgent. Done-when unchanged.)*
 
 ---
 

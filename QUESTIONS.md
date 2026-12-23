@@ -178,6 +178,7 @@ You said on 23 Nov you're "not a fan of crafting", and the gear path has replace
 - Assumed until you answer: both stay as designed; neither gets more work.
 - **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
 - **Twin Fang part moved to Q114 (2026-11-28).** The Fortune Hall part is still open here.
+- **Fortune Hall settled (2026-12-22, records):** Jay's answer of 2026-12-08 above takes the recommendation, so the Fortune Hall stays out of Season 1. The code still has it live; switching it off is roadmap FB7.
 
 ### Q54. Launch with 3 finished floors instead of 10? (2026-11-25)
 The design says 10 floors at launch. But floors unlock about 6 days apart (the calendar gate), so Floor 4 isn't needed until about week 3 and Floor 10 until about week 8. Ten floors of our own maps and art before launch is most of a year's work; three is a few months.
