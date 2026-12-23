@@ -83,6 +83,8 @@ WATER = {
     "Mire Out": [(14, 146), (0, 150)],
 }
 LAKE = (212, 206, 17, 8)                       # Lantern Mere
+JETTY = [(197, 210, 9, 2), (204, 207, 2, 8)]      # planks: the walk out from the west shore, then the head across its end
+MERE_SAFE = (193, 194, 43, 23)                # protected ground: the lake, its shore, the jetty and Merelight
 ROADS = {
     "Lantern Road": [(29, 259), (40, 246), (56, 236), (78, 234), (96, 231), (98, 218), (114, 209), (130, 197)],
     "Fern Lane": [(114, 209), (126, 213), (128, 222)],
@@ -91,7 +93,7 @@ ROADS = {
     "Roost Path": [(198, 218), (198, 222)],
     "Spire Road": [(191, 152), (198, 142), (199, 122), (210, 119), (224, 118), (224, 113)],
     "Tangle Path": [(191, 152), (206, 151), (222, 152)],
-    "Merebank Lane": [(206, 151), (212, 172), (212, 186), (226, 192), (234, 196)],
+    "Merebank Lane": [(206, 151), (212, 172), (212, 186), (226, 191), (240, 193)],
     "Manor Drive": [(224, 118), (250, 121), (268, 118)],
     "North Track": [(151, 122), (146, 117), (142, 111)],
     "Hollows Track": [(146, 117), (110, 113), (104, 100), (103, 72), (108, 62), (112, 57)],
@@ -103,7 +105,7 @@ ROADS = {
     "Cutters' Track": [(103, 72), (108, 62), (130, 62), (158, 62)],
 }
 PLACES = {      # homes and gardens outside the town: rectangle
-    "Lampfoot": (44, 240, 46, 32), "Merebank": (230, 186, 60, 22), "Shrinewalk": (98, 277, 54, 17), "Heartwood Manor": (248, 84, 40, 32),
+    "Lampfoot": (44, 240, 46, 32), "Merelight": (219, 195, 15, 13), "Merebank": (239, 186, 51, 22), "Shrinewalk": (98, 277, 54, 17), "Heartwood Manor": (248, 84, 40, 32),
 }
 FOG_POCKETS = {   # thick fog, where a Fog Lurker waits unseen (Q177): middles, in the ground's own tiles, all 3 across
     "f3_run": [(66, 8), (36, 19), (42, 36), (8, 21), (16, 8)],

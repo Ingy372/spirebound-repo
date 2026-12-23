@@ -123,6 +123,19 @@ def check():
             ih = min(y + h, c["y"] + c["h"]) - max(y, c["y"])
             if iw > 0 and ih > 0 and iw * ih > 0.6 * min(w * h, c["w"] * c["h"]):
                 print(f"  note: {g['title']} covers {100 * iw * ih // (c['w'] * c['h'])}% of where Floor 2 has {c['title']}")
+    lx, ly, rx, ry = D.LAKE
+    lake = {(x, y) for x in range(lx - rx, lx + rx + 1) for y in range(ly - ry, ly + ry + 1) if ((x - lx) / rx) ** 2 + ((y - ly) / ry) ** 2 < 1}
+    area = lambda b: {(x, y) for x in range(b[0], b[0] + b[2]) for y in range(b[1], b[1] + b[3])}
+    house, jetty = area(D.PLACES["Merelight"]), area(D.JETTY[0]) | area(D.JETTY[1])
+    fish = lake - house - jetty
+    stand = {q for q in jetty | {(x + a, y + b) for x, y in fish for a in (-1, 0, 1) for b in (-1, 0, 1)} - lake - house
+             if any((q[0] + a, q[1] + b) in fish for a in (-1, 0, 1) for b in (-1, 0, 1))}
+    public = {q for q in stand if q in jetty or (q[1] >= 206 and q[0] <= 222)}       # the west and south shores
+    print(f"  Lantern Mere: {len(fish)} open water tiles, {len(public)} public places to fish, Merelight {len(house & lake) / len(house):.0%} over the water")
+    if len(public) < 40 or len(fish) < 60 or len(house & lake) * 3 < len(house):
+        bad.append("Lantern Mere: too few places to fish, too little water, or Merelight stands too far ashore")
+    if not (house | stand) <= area(D.MERE_SAFE) or any(overlap(D.MERE_SAFE, g["rect"]) for g in D.GROUNDS.values()):
+        bad.append("Lantern Mere: the protected ground misses some shore or reaches into a hunting ground")
     for gid, spots in D.FOG_POCKETS.items():
         bad += [f"{D.GROUNDS[gid]['title']}: the fog pocket at {p} is not on open ground" for p in spots if p not in masks[gid]]
         g = D.GROUNDS[gid]
@@ -223,9 +236,9 @@ def country(out):
     for n, (x, y, w, h) in D.PLACES.items():
         put = []
         for _ in range(1 if "Manor" in n else 400):
-            bw, bh = (24, 18) if "Manor" in n else (w // 4 - 2, 13) if n in ("Merebank", "Shrinewalk") else (rng.randint(7, 9), rng.randint(6, 8))
-            a, b = (x + 8, y + 5) if "Manor" in n else (x + 1 + len(put) % 4 * (w // 4), y + 2 + len(put) % 2 * (h - 17)) if n in ("Merebank", "Shrinewalk") else (rng.randint(x + 1, x + w - bw), rng.randint(y + 1, y + h - bh))
-            if any(overlap((a, b, bw, bh), q, 2) for q in put) or len(put) == {"Lampfoot": 9, "Merebank": 4, "Shrinewalk": 4}.get(n, 1):
+            bw, bh = (24, 18) if "Manor" in n else (w, h) if n == "Merelight" else (w // {"Merebank": 3}.get(n, 4) - 2, 13) if n in ("Merebank", "Shrinewalk") else (rng.randint(7, 9), rng.randint(6, 8))
+            a, b = (x + 8, y + 5) if "Manor" in n else (x, y) if n == "Merelight" else (x + 1 + len(put) % 4 * (w // {"Merebank": 3}.get(n, 4)), y + 2 + len(put) % 2 * (h - 17)) if n in ("Merebank", "Shrinewalk") else (rng.randint(x + 1, x + w - bw), rng.randint(y + 1, y + h - bh))
+            if any(overlap((a, b, bw, bh), q, 2) for q in put) or len(put) == {"Lampfoot": 9, "Merebank": 3, "Shrinewalk": 4}.get(n, 1):
                 continue
             put.append((a, b, bw, bh))
             d.rectangle((a * S, b * S, (a + bw) * S, (b + bh) * S), fill=(150, 112, 74), outline=INK, width=2)

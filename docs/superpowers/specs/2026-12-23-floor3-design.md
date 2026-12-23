@@ -2,8 +2,8 @@
 
 Status: design only, nothing built. Roadmap FX1. Jay gave the go on 2026-12-23: "mostly art work, so lets get to
 designing. put a few sessions of opus on it." Everything here is **(Claude's call, Jay can veto)** unless it quotes Jay.
-Jay answered Q179 "yes" (the hollow-tree town) and Q180 "yes" (drifting fog, with the setting) on 2026-12-23. Q181 (the one big sight)
-waits for him to see samples of the Crown and the lake of lights.
+Jay answered Q179 "yes" (the hollow-tree town) and Q180 "yes" (drifting fog, with the setting) on 2026-12-23, and
+Q181 with the Crown as the floor's one big sight. No land question is open.
 
 | Part | File |
 |---|---|
@@ -115,6 +115,22 @@ stream you hear before you see it, and two secrets.
 **The edge of the floor** is a solid forest wall two trees deep on a wandering line, thickening into fog. Never a straight
 row, and never open ground you cannot reach.
 
+### Lantern Mere, the lake of lights
+
+Jay, on the sample: "the lake of lights would be a really cool event fishing area, quest area, or nice area to own a luxury house." The life
+file (section 3.4) makes it a weekly fishing evening, the Night of Lamps, and one luxury house. The places:
+
+| What | Where |
+|---|---|
+| The lake | middle (212, 206), 34 by 16 |
+| The jetty | from the west shore at (197, 210), 2 wide, to a cross-piece at (204, 207), 2 by 8. Hask, his lamp box and the name board stand on the cross-piece's middle, off its edges |
+| The public shore | the west and south shores: no trees or big plants within 2 tiles of the water, paths in from Mere Road |
+| **Merelight** | (219, 195), 15 by 13, about a third of it over the water. Its door is on the north side, on Merebank Lane, so nobody crosses the anglers' shore to reach it |
+| Protected ground | (193, 194), 43 by 23: the whole lake, its shore, the jetty and Merelight. It stops short of Mere Road and of Batroost Thicket |
+
+Measured by the drawing tool: more than 300 open water tiles for 60 lamps, and more than 50 public tiles to fish from, for 40 anglers.
+Merelight must not repeat Tarnside, Floor 2's grand estate: that one has a stone terrace beside its lake, this one stands in the water on piles.
+
 ### Roads: every one ends at something
 
 | Road | From | To |
@@ -195,7 +211,8 @@ and the supply shops are there.
 | Rootwell | 6 gold houses (ids 300 to 305 kept): five on the ground, Bough House above |
 | **Lampfoot** (44, 240) | 9 gold houses on short stilts round a lamp green, for those who light the road |
 | **Shrinewalk** (98, 277) | 2 estates and 2 gold mansions along the lane to the shrine; the dearer mansion has a banker |
-| **Merebank** (230, 186) | 4 estates on Lantern Mere's east shore, each with a landing |
+| **Merelight** (219, 195) | the floor's grand estate, 15 by 13, three storeys, standing in Lantern Mere on piles (below) |
+| **Merebank** (239, 186) | 3 estates on the rise behind Merelight, on the same lane |
 | **Heartwood Manor** (248, 84) | Floor 3's Spire Manor (11,000 coins), built round a living tree in its hall, with the larger kitchen garden and guest wing of Floors 2 and 3 (DESIGN 7.6) |
 
 No two plans alike and none from Floor 1 or 2. Prices follow the rule in DESIGN 7.3.
@@ -357,7 +374,7 @@ tasks also widen the checkers that only cover Floors 1 and 2 today. "Checks" bel
 | **FL9** The Grove | four layers, the Drowned Floor, the Spawning Cellar | FL4 | Checks; Contested and Deadzone set; the rope spot works both ways |
 | **FL10** The Pass, labyrinth and hall | section 9 | FL3, FL4, the boss scripts' needs | Checks; the seal test; the lantern puzzle opens in game; the hall's clear lanes measured |
 | **FL11** Secrets, quest places, the Underwell | twelve secrets and section 10's quest places, with their points | FL4, FL7, FL8 | Checks; each riddle read aloud beside its place still fits |
-| **FL12** Homes | Lampfoot, Shrinewalk, Merebank, Heartwood Manor | FL4, FL5 | Checks; no two plans alike; every house has a price, a door and a bed |
+| **FL12** Homes | Lampfoot, Shrinewalk, Merelight, Merebank, Heartwood Manor | FL4, FL5 | Checks; no two plans alike; every house has a price, a door and a bed |
 | **FL13** Light, life and a walk | lamps, small game, people in place; the whole floor walked | all | Checks; `nightrender` shows no dark road; a tester party walks Lanternfall to the Trunk's hall; pictures on the approvals page |
 
 FL1, FL2 and FL3 can start together. After FL4, the grounds, the Grove and the Pass can be designed side by side, but only one session at a time may write the map. FL3 and FL5 carry the
@@ -381,8 +398,9 @@ decision before the monsters are built, and changes nothing on the map.
 
 - Q179, the town's look: **"yes"** (2026-12-23), one giant hollow tree.
 - Q180, the fog's look: **"yes"** (2026-12-23), drifting fog with a setting to turn it down or off.
-- Q181, the one big sight: open. His words: "i would want to see a sample or example of A and C. the broken spire wouldnt fit, according to
-  the lore player are already in the tower and climbing." The broken Spire is dropped. Samples: `q181_a_crown.png` and
-  `q181_c_lake_of_lights.png` in `.local/review/floor3/`. What each still needs:
+- Q181, the one big sight: **the Crown** (2026-12-23): "WOW nice job on both, thats a hard pick. im going to lean towards A though, you were
+  right on your call." The lake of lights is used too, as a place (section 5). The broken Spire is dropped: "the broken spire wouldnt fit,
+  according to the lore player are already in the tower and climbing." The pictures he approved are `q181_a_crown.png` and
+  `q181_c_lake_of_lights.png` in `.local/review/floor3/`; FL6 and FL4 build to them. What each still needs:
   - *The Crown:* the fog overlay must stay off the deck and lie only on what is below. FL1 has to prove that too.
-  - *The lake of lights:* people float a lamp for everyone still out in the fog (my idea, new). It needs one item of our own, a floating lamp with its reflection. The game's light has no reflections by itself.
+  - *The lake of lights:* one item of our own, the paper lamp with its reflection. The game's light has no reflections by itself.
