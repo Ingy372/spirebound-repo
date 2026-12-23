@@ -1,0 +1,17 @@
+{
+  "id": "the-manor-s-banners-now-hang-on-the-great-hall-s",
+  "title": "The manor's banners now hang on the great hall's west wall (three, between the lamps), in the owner's colour",
+  "kind": "map",
+  "date": "2026-12-23",
+  "status": "fyi",
+  "ask": "Before: four banners on the hall's thin inner wall, which has no face to hang on, so in the game they lay flat like strips at the foot of the wall. Now: three tall banners on the hall's west wall, between its lamps, seen in the game in red, blue and green as the owner's outfit changes. That wall only has room for three. Keeping four would mean rebuilding the inner wall as a tall wall, which can be done if you want four back.",
+  "recommend": "",
+  "old": [
+    ".local/review/client_checks_1340/hb19b_banners_red_blue_green.png",
+    ".local/review/client_checks_1340/hb19b_banners_west_east_blue.png"
+  ],
+  "new": [
+    ".local/review/client_checks_1340/hb19b_west_wall_red_blue_green.png"
+  ],
+  "pictures": []
+}
