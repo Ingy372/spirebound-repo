@@ -22,6 +22,11 @@ Everyone credited with a floor boss's first fall (the same list `F.grant` alread
   `Tile:getHouse()` is a house the mover may use. If the owner loses the house, Canary moves its items to the depot as
   for any item, so the trophy is never lost.
 - One per boss per character. It gives no stats and no light; it is a keepsake.
+- **Not the same as the boss's own house trophy drop:** DESIGN.md (Rewards worth keeping on Floor 1) already has the
+  Gate Hound and the Axe-Lord drop a house trophy with a line of story and an aura, as ordinary loot for whoever loots
+  him, on any kill. The First Fall Trophy is a different item: only for the first fall, one for every credited fighter,
+  engraved with the date and names, bound. Its name and look must not be mistaken for the drop (a different placeholder
+  item, and "First Fall" in the name).
 - **Look:** a Tibia trophy item until our own icon is drawn (the item stays Tibia's look; only its name and engraving are
   ours, as the Chronicle Cup does, through `tools/gen_gear.py` renames). Our own icon goes into `ART_REQUESTS.md` as one
   trophy per floor boss, drawn to `art/ITEM_RULES.md` (not a look-alike of any Tibia trophy). Until it exists every boss

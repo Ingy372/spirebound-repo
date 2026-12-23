@@ -36,6 +36,7 @@ Read by the helper from `PLAYTEST_AUTO.md` and the night report it links, and fr
 - Source: docs/playtests/2026-12-23-mw-walks.md (Not done); ROADMAP.md FB3
 
 #### 4. Taskmaster Rhen refused what the testers asked for (night run: refused; Floor 1)
+- Found 2026-12-23: the tester, not the game. The prepared night characters keep an earlier run's task; each new tester starts believing it holds none, asks, and Rhen's one-task rule refuses (his line names both ways out and stays). Tester fix handed to the night-testers session (cancel and retake on that answer). Source: docs/playtests/2026-12-23-rhen-and-axe-lord-findings.md
 - Evidence: 12 time(s), arcanist, mystic, ranger, vanguard, at (1212, 1013, 6), (1254, 1270, 7); Ruin Archer task x4; Ruin Sentinel task x4; Field Shardling task x4; the NPC said: "Finish your current task first, or cancel it."; picture docs/playtests/night/2026-12-23_1344_party/0002_refused_ranger.png
 - Suggested next step: Look at the picture and the testers' log first: say whether the game or the tester is at fault, then fix that one (a tester rule is the night-testers' work).
 - Source: docs/playtests/night/2026-12-23_1344_party.md
@@ -60,10 +61,9 @@ Read by the helper from `PLAYTEST_AUTO.md` and the night report it links, and fr
 - Suggested next step: Search the built wiki for it signed out (gen_wiki --check should fail on it); the wiki session (wiki-floor) holds Floor 2's leaks.
 - Source: reviews/ask-arbiter-ai5-2026-12-23.md (Still not perfect)
 
-#### 9. Strider Flats costs an Arcanist about twice what it pays (economy; Floor 2)
-- Evidence: The Arcanist (level 40) drank 82 to 106 strong mana potions a run (108 gold each: 8,900 to 11,400 gold) and looted 4,400 to 6,600 in coins. Dropped items were not counted, and the tester drinks whenever mana is under half, more than a careful player.
-- Suggested next step: Count the dropped items' worth and measure a careful drinker before changing a price (the economy check J5b); no price was changed.
-- Source: docs/playtests/2026-12-23-floor2-round9.md (Limits)
+#### 9. Strider Flats costs an Arcanist about twice what it pays (economy; Floor 2) — closed 2026-12-23
+- Closed: the coins alone gave "about twice". With the dropped items sold in Highrest (about 11 gold a kill) and the strong mana potions the Striders drop (8% a kill), the Arcanist earns back about 78% of what it drinks (55 to 100% across the runs' ends): about −2,200 a run. Floor 1's casters earned back 35 to 47% when Jay accepted the loss (Q154), so the burn has shrunk; no price change and no question for Jay.
+- Source: docs/playtests/2026-12-23-j5b-floor2-caster-mana.md (J5b); taken off tools/arbiter/evidence/2026-12-23.json so next week's list does not repeat it.
 
 #### 10. The Crowned Aurochs with eight and three trusted Horn Brute fights are still to play (boss; Floor 2)
 - Evidence: The Aurochs waits until his fight area covers the hall; the Horn Brute with four at level 45 needs three trusted fights.
