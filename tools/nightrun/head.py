@@ -1006,7 +1006,12 @@ class Tester:
         for w in list(words) + ["bye"]:
             talk += [{"do": "npc", "text": w}, {"do": "wait", "seconds": 2}]
         st = self.play(talk, label)
-        return " ".join(m for m in self.messages(st) if m.startswith(who))
+        said = " ".join(m for m in self.messages(st) if m.startswith(who))
+        if not said:          # (proof 2026-12-23: Miller Agna, greeted fine at the start, said nothing at the report) once more
+            self.to_npc(pos, f"to {who}, again", who)
+            st = self.play([{"do": "closeui"}, {"do": "wait", "seconds": 2}] + talk, label + ", again")
+            said = " ".join(m for m in self.messages(st) if m.startswith(who))
+        return said
 
     def task_errand(self, g):
         """Hand in a finished hunting task and hold the one of ground g (task_for), at the floor's taskmaster."""

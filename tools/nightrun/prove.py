@@ -1504,8 +1504,11 @@ def p_pinned():
     p = Proof("pinned", "Vanguard")
     try:
         p.start()
-        temple = tuple(p.HD.wp()["temple_hearthgate"])
-        p.t.walk(temple, label="out of the wasp tunnel")
+        temple = tuple(HD.wp()["temple_hearthgate"])
+        # out by the lap plan's own way up, as a tester leaves the tunnel at the end of its lap (the walk planner keeps to
+        # one floor), then home
+        p.t.play(HD.PP.segment_steps("up", (1214, 1203, 8), HD.here(p.t.st)), "up out of the wasp tunnel")
+        p.t.walk(temple, label="home from the Waspgrass Fields")
         L = _log(p)
         timeouts = sum("TIMEOUT walking" in x for x in L)
         st = p.t.st
@@ -1525,7 +1528,7 @@ def p_companions():
         p.start()
         settled(p.t)
         p.t.funds = 20000                                 # as its bank visit on the town trip tells it
-        g = next(x for x in p.HD.grounds() if x["id"] == "bandit_road")
+        g = next(x for x in HD.grounds() if x["id"] == "bandit_road")
         p.t.hunt_lap(g)
         f = p.t.out / f"{p.t.tag}_head.log"
         notes = [n for n in (f.read_text(encoding="utf-8").splitlines() if f.exists() else []) if "COMPANIONS" in n or "companions" in n]
