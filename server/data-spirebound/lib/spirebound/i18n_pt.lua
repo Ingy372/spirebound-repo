@@ -739,6 +739,7 @@ SpireI18n.register("pt", {
 	["An inn room has no mannequin. Rent a house for one."] = "Um quarto de estalagem não tem manequim. Alugue uma casa para ter um.",
 	["An inn room cannot be opened to the public. Rent a house for that."] = "Um quarto de estalagem não pode ser aberto ao público. Alugue uma casa para isso.",
 	["Level 30: from now on a death costs experience and can cost items, as anywhere in the tower. Priest Odran in the Climbers' Temple sells blessings that soften it."] = "Nível 30: de agora em diante a morte custa experiência e pode custar itens, como em qualquer lugar da torre. Priest Odran, no Climbers' Temple, vende bênçãos que a suavizam.",
+	["Players can't fight each other in a boss room."] = "Jogadores não podem lutar entre si numa sala de chefe.",
 	["Your party already has three climbers or more. Companions are for those who would otherwise climb alone."] = "O seu grupo já tem três escaladores ou mais. Companheiros são para quem, de outro jeito, escalaria sozinho.",
 	["There is no such companion."] = "Esse companheiro não existe.",
 	["Your hired companion's hour is up. The Company Board can hire another."] = "A hora do seu companheiro contratado acabou. O Company Board pode contratar outro.",

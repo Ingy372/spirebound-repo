@@ -47,6 +47,8 @@ local function writeId(name, id)
 end
 
 local xpAt = {}
+-- (boss-room PvP) a 5x5 area for /ai4 blast: Canary makes combat areas only while scripts load
+local BLAST_AREA = createCombatArea({ { 1, 1, 1, 1, 1 }, { 1, 1, 1, 1, 1 }, { 1, 1, 3, 1, 1 }, { 1, 1, 1, 1, 1 }, { 1, 1, 1, 1, 1 } })
 local PLACES = {
 	temple = function() return WorldPoints.temple_hearthgate end,
 	boss = function() local p = WorldPoints.boss_room_floor1_nw return Position(p.x + 3, p.y + 3, p.z) end,
@@ -126,6 +128,9 @@ function cmd.onSay(player, words, param)
 		local gx, gy = rest:match("^(%d+)x(%d+)$") -- or a tile on level 7: "1240x1270"
 		if gx then
 			to = Position(tonumber(gx), tonumber(gy), 7)
+		end
+		if rest == "bossf2" then -- Floor 2's underground boss room
+			to = Position(2020, 1189, 11)
 		end
 		if rest == "bossf1" then -- the Axe-Lord's private hall (no boss in it unless summoned)
 			local p = WorldPoints.boss_private_floor1_nw
@@ -268,6 +273,37 @@ function cmd.onSay(player, words, param)
 			player:addSkillTries(SKILL_SWORD, player:getVocation():getRequiredSkillTries(SKILL_SWORD, lv + 1))
 		end
 		out("ai4swordsman", player, { sword = player:getSkillLevel(SKILL_SWORD) })
+	elseif c == "blast" then -- (boss-room PvP) an area spell of n fire damage around this character, cast through the engine,
+		-- with a monster standing beside the named player: who in the area is hurt?
+		local name, n = rest:match("^(.-)%s+(%d+)$")
+		local v = name and Player(name)
+		local m
+		if v then
+			local q = v:getPosition()
+			m = Game.createMonster("Bristle Boar", free(Position(q.x, q.y + 1, q.z)), true, true)
+			if m then m:setMaxHealth(5000) m:addHealth(5000) end
+		end
+		local vb, mb = v and v:getHealth() or -1, m and m:getHealth() or -1
+		doAreaCombatHealth(player, COMBAT_FIREDAMAGE, player:getPosition(), BLAST_AREA, -tonumber(n or 100), -tonumber(n or 100), CONST_ME_FIREAREA)
+		out("ai4blast", player, { victim_before = vb, victim_after = v and v:getHealth() or -1, monster_before = mb,
+			monster_after = m and not m:isRemoved() and m:getHealth() or -1 })
+		if m and not m:isRemoved() then m:remove() end
+	elseif c == "field" then -- (boss-room PvP) a fire field laid by this character under the named player
+		local v = Player(rest)
+		local before = v and v:getHealth() or -1
+		if v then
+			local f = Game.createItem(2118, 1, v:getPosition())
+			if f and f.setOwner then pcall(f.setOwner, f, player) end
+		end
+		out("ai4field", player, { before = before })
+	elseif c == "healp" then -- (boss-room PvP) a heal of n from this character on the named player, through the engine
+		local name, n = rest:match("^(.-)%s+(%d+)$")
+		local v = name and Player(name)
+		local before = v and v:getHealth() or -1
+		if v then
+			doTargetCombatHealth(player, v, COMBAT_HEALING, tonumber(n), tonumber(n), CONST_ME_MAGIC_BLUE)
+		end
+		out("ai4healp", player, { before = before, after = v and v:getHealth() or -1 })
 	elseif c == "clean" then -- (PvP by zone) no skull, no unjust kills, no guard mark, full health
 		player:setSkull(SKULL_NONE)
 		player:setSkullTime(0)

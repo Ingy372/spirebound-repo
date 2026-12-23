@@ -336,6 +336,13 @@ ROWS += [
      "Nivel 30: a partir de ahora la muerte cuesta experiencia y puede costar objetos, como en cualquier parte de la torre. Priest Odran, en el Climbers' Temple, vende bendiciones que la suavizan."),
 ]
 
+# ---------------------------------------------------------------- no PvP in boss rooms (Jay, 2026-12-22)
+ROWS += [
+    ("Players can't fight each other in a boss room.",
+     "Jogadores não podem lutar entre si numa sala de chefe.",
+     "Los jugadores no pueden luchar entre sí en una sala de jefe."),
+]
+
 # ---------------------------------------------------------------- hired companions (AI4)
 ROWS += [
     ("Companions are for climbers of level <1> and up.",

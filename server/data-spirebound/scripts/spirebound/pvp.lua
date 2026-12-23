@@ -48,7 +48,7 @@ function SpirePvP.attackResult(creature, victim)
 	local ra = recentAttacks[a:getGuid()] or {}
 	local ok, reason = SpirePvP.canAttack(
 		{ level = a:getLevel(), skull = a:getSkull(), sanctuaryVsTheirGuild = sanctuaryActive(a, guildId(v)), playSeconds = SpirePvP.playSeconds(a),
-			optedOut = SpirePvP.optedOut(a) },
+			optedOut = SpirePvP.optedOut(a), zone = SpirePvP.zoneAt(a:getPosition()) },
 		{ level = v:getLevel(), skull = v:getSkull(), attackedMeRecently = (ra[v:getGuid()] or 0) > os.time() - 60, optedOut = SpirePvP.optedOut(v),
 			sanctuaryVsMyGuild = sanctuaryActive(v, guildId(a)), aidedSkull = SpirePvP.aiding(v:getGuid(), os.time()),
 			playSeconds = SpirePvP.playSeconds(v) },
@@ -78,6 +78,12 @@ function hits.onHealthChange(creature, attacker, primaryDamage, primaryType, sec
 	if v and a and a ~= v and primaryType == COMBAT_HEALING and SpirePvP.isSkulled(v:getSkull()) and not SpirePvP.isSkulled(a:getSkull()) then
 		SpirePvP.noteAid(a:getGuid(), os.time()) -- healing a skulled player costs your own protection for 5 minutes
 		a:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You are helping a marked player: for 5 minutes, anyone may attack you.")
+	end
+	-- Jay, 2026-12-22: no PvP in a boss room by any path. The engine's combat check (events/scripts/creature.lua) refuses
+	-- swings and spells; this catches whatever reaches a player anyway (a field, a delayed blast): no damage at all.
+	if v and a and a ~= v and primaryType ~= COMBAT_HEALING
+		and (SpirePvP.zoneAt(v:getPosition()) == "bossroom" or SpirePvP.zoneAt(a:getPosition()) == "bossroom") then
+		return 0, primaryType, 0, secondaryType
 	end
 	-- DESIGN.md 6.3: Contested and Deadzone fights "give no skull"; a hit anywhere else is remembered, so the white skull
 	-- the engine puts on an attacker is only taken back off (SpirePvPTick) when every recent hit was on such ground

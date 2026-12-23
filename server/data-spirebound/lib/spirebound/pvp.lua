@@ -180,9 +180,15 @@ function SpirePvP.isProtected(level, optedOut, protectedBelow)
 	return not (optedOut and level >= SpireArbiter.OPT_OUT_LEVEL)
 end
 
+SpirePvP.NO_PVP_IN_BOSS_ROOM = "Players can't fight each other in a boss room."
 function SpirePvP.canAttack(a, v, zone)
 	if zone == "town" then
 		return false, "You can't fight in town."
+	end
+	-- Jay, 2026-12-22: "i think there should be no PVP inside of a boss room. that doesnt make any sense and doesnt
+	-- create any situations other than griefing" (either player standing in one is enough)
+	if zone == "bossroom" or a.zone == "bossroom" then
+		return false, SpirePvP.NO_PVP_IN_BOSS_ROOM
 	end
 	local prot = a.protectedBelow or v.protectedBelow or SpirePvP.protectedBelow()
 	if not v.aidedSkull and (SpirePvP.isProtected(a.level, a.optedOut, prot) or SpirePvP.isProtected(v.level, v.optedOut, prot)) then

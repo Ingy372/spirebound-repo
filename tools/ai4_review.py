@@ -346,6 +346,58 @@ PVP_CASES.append(dict(name="PVP attacker open ground, attacker with a companion"
 CASES += PVP_CASES
 
 
+# ---------------------------------------------------------------- no PvP in boss rooms (Jay, 2026-12-22): in a Floor 1 and the Floor 2
+# underground boss room, a level 40 with a hired striker tries every path on a level 40 at 400 health: real swings, a scripted hit
+# (the spells' path), an area spell with a monster in it, a fire field, and then a heal. Pass: the victim never loses health, the
+# attacker gets no skull and no unjust kill, the monster in the blast is hurt, and the heal lands.
+def bosspvp_victim(room_cmd):
+    return [[(3, "say", "/ai4 clean"), (1, "say", "/ai4 veteran"), (1, "say", "/ai4 floors cleared"), (1, "say", room_cmd), (1, "say", "/ai4 clear"),
+             (2, "say", "/ai4 hpset 400"), (1, "say", "/ai4 pvp"), (40, "say", "/ai4 pvp")]]
+
+
+def bosspvp_attacker():
+    return [[(2, "say", "/ai4 clean"), (1, "say", "/ai4 veteran"), (1, "say", "/ai4 prep 20000"), (1, "say", "/ai4 swordsman"),
+             (1, "say", "/q5 prep f1_vanguard_sword average 5 10")] + hire(3)
+            + [(1, "say", "/ai4 near {partner}"), (1, "redfist", ""), (1, "attack", "{partner_id}"), (8, "say", "/ai4 pvp"),
+               (1, "say", "/ai4 strike {partner} 100"), (1, "say", "/ai4 blast {partner} 100"), (1, "say", "/ai4 field {partner}"),
+               (6, "say", "/ai4 pvp"), (1, "say", "/ai4 healp {partner} 200"), (2, "say", "/ai4 pvp")]]
+
+
+def check_bosspvp_attacker(L):
+    st = [kv for w, kv in L if w == "ai4strike"]
+    bl = [kv for w, kv in L if w == "ai4blast"]
+    hp = [kv for w, kv in L if w == "ai4healp"]
+    me = [kv for w, kv in L if w == "ai4pvp"]
+    ok = (st and st[0]["after"] == st[0]["before"] and bl and bl[0]["victim_after"] == bl[0]["victim_before"]
+          and bl[0]["monster_after"] < bl[0]["monster_before"] and hp and hp[0]["after"] > hp[0]["before"]
+          and me and me[-1]["skull"] == 0 and me[-1]["frags"] == 0 and me[-1]["comphits"] == 0)
+    return bool(ok), ("scripted hit %s; area spell: player %s, monster %s; heal %s; attacker skull %s, unjust %s, companion hits on players %s"
+                      % ((st[0]["before"], st[0]["after"]) if st else "-",
+                         (bl[0]["victim_before"], bl[0]["victim_after"]) if bl else "-",
+                         (bl[0]["monster_before"], bl[0]["monster_after"]) if bl else "-",
+                         (hp[0]["before"], hp[0]["after"]) if hp else "-",
+                         me[-1]["skull"] if me else "-", me[-1]["frags"] if me else "-", me[-1]["comphits"] if me else "-"))
+
+
+def check_bosspvp_victim(L):
+    s = [kv for w, kv in L if w == "ai4pvp"]
+    return (len(s) == 2 and s[0]["zone"] == "bossroom" and s[1]["health"] >= s[0]["health"],
+            "in %s: health %s, then %s after every path was tried (and one heal)" % (s[0]["zone"] if s else "-",
+                                                                                       s[0]["health"] if s else "-", s[-1]["health"] if s else "-"))
+
+
+# the same paths on open ground, where PvP is allowed: shows each path can hurt a player when the rules let it (a report)
+CASES.append(dict(name="BOSSPVP victim control: open ground", voc=4, level=40, stay=3, logins=bosspvp_victim("/ai4 go gate_bandit_road"),
+                  check=lambda L: (True, "victim: " + str([kv["health"] for w, kv in L if w == "ai4pvp"]))))
+CASES.append(dict(name="BOSSPVP attacker control: open ground", voc=4, level=40, stay=3, delay=8, partner="BOSSPVP victim control: open ground",
+                  logins=bosspvp_attacker(), check=lambda L: (True, check_bosspvp_attacker(L)[1])))
+for label, cmd in (("Floor 1 (the Axe-Lord's private hall)", "/ai4 go bossf1"), ("Floor 2 (underground)", "/ai4 go bossf2")):
+    vname = "BOSSPVP victim " + label
+    CASES.append(dict(name=vname, voc=4, level=40, stay=3, logins=bosspvp_victim(cmd), check=check_bosspvp_victim))
+    CASES.append(dict(name="BOSSPVP attacker " + label, voc=4, level=40, stay=3, delay=8, partner=vname,
+                      logins=bosspvp_attacker(), check=check_bosspvp_attacker))
+
+
 def main():
     only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
     LT.REVIEW_CASES[:] = CASES

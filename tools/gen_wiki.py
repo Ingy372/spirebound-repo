@@ -1092,15 +1092,17 @@ class Wiki:
         black = [pv(r"BLACK_DAY\s*=\s*(\d+)"), pv(r"BLACK_WEEK\s*=\s*(\d+)")]
         self.add("mech-pvp.html", "PvP, cursors and safe zones",
                  "<p>Players can fight each other outside towns, with protections for weaker and newer players.</p>"
-                 "<h2>Safe zones</h2><p>Towns, depots and houses are safe: nobody can attack anyone there. Everywhere else PvP is possible.</p>"
+                 "<h2>Safe zones</h2><p>Towns, depots and houses are safe: nobody can attack anyone there. <b>Boss rooms</b> are free of "
+                 "player fights too: nobody can hurt another player in one, by any means, though you can still heal each other. "
+                 "Everywhere else PvP is possible.</p>"
                  "<h2>Who is protected</h2><ul>"
                  f"<li>Below <b>level {newbie}</b> you cannot attack or be attacked.</li>"
                  f"<li>A new character's first <b>{round(num(new_time) / 3600)} hours</b> of play are protected at any level.</li>"
-                 f"<li>You cannot start a fight with someone below <b>{round(num(rng) * 100)}%</b> of your level, except in Contested zones and boss rooms.</li></ul>"
+                 f"<li>You cannot start a fight with someone below <b>{round(num(rng) * 100)}%</b> of your level, except in Contested zones.</li></ul>"
                  "<h2>Cursors</h2><p>Every player has a coloured cursor: <b>green</b> for peaceful players, <b>orange</b> for someone who attacked "
                  "another player recently, and <b>red</b> for a murderer. Murderers get no service from town NPCs.</p>"
                  f"<p>Unjust kills turn you red at {red[0]} in a day, {red[1]} in a week or {red[2]} in a month, and black at {black[0]} in a day or {black[1]} in a week.</p>",
-                 "Mechanic", {"safe_zones": "towns, depots and houses", "no_pvp_below_level": newbie,
+                 "Mechanic", {"safe_zones": "towns, depots and houses", "no_pvp": "boss rooms", "no_pvp_below_level": newbie,
                               "new_character_protection_hours": round(num(new_time) / 3600), "level_range_percent": round(num(rng) * 100),
                               "red_after_unjust_kills": {"day": red[0], "week": red[1], "month": red[2]},
                               "black_after_unjust_kills": {"day": black[0], "week": black[1]}}, "cursor skull green orange red")

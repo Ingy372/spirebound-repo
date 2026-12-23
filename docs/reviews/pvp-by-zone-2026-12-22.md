@@ -23,7 +23,7 @@ whose answer Canary 3.6.1 ignores, the same trap `lib/spirebound/hooks.lua` foun
 | Party cave (Smugglers' Cellar) | (its ground's tier: open) | as open ground |
 | Contested (Watchtower approach) | kills not unjust, **no skull** | **was:** white skull (the engine's). **now:** kill lands, no skull, 0 unjust |
 | Deadzone (Watchtower inner room) | as Contested | **was:** white skull. **now:** kill lands, no skull, 0 unjust |
-| Boss room, Floor 1 (private hall) and Floor 2 (underground) | PvP on above the protected level (line 80); level-range rule off (6.4 #2); **skulls and unjust kills not stated** | kill lands; white skull and 1 unjust kill, as on open ground. **For the lead to decide** |
+| Boss room, every floor (played: Floor 1 private hall, Floor 2 underground) | **No PvP** (Jay, 2026-12-22: "i think there should be no PVP inside of a boss room. that doesnt make any sense and doesnt create any situations other than griefing") | nobody is hurt by real swings, a scripted hit (the spells' path), an area spell or a fire field; no skull, no unjust kill; the area spell still hurts a monster in it, and a heal lands. Control on open ground: every path hurts. Cases "BOSSPVP" |
 | Any place, victim level 15 | newbie protection, everywhere | **was:** killed. **now:** refused |
 | Any place, victim in their first 2 hours | protected regardless of level | **was:** killed. **now:** refused |
 
@@ -33,6 +33,8 @@ whose answer Canary 3.6.1 ignores, the same trap `lib/spirebound/hooks.lua` foun
 
 **Companions:** never hit the victim (0 hits). A companion is never part of a player fight: it stands idle while its hirer
 is in one, players can't hurt it, and its own hits only ever go to monsters.
+
+**Boss rooms after Jay's ruling:** player damage is refused by the engine's combat check, and a second guard on every player turns any player-made damage to 0 when either player stands in a boss room (fields and delayed blasts included). The refusal says "Players can't fight each other in a boss room." (three languages).
 
 **Not covered:**
 - the 70% level-range rule, Sanctuary and guild wars (the rule code is the same function the fix now calls);

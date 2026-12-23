@@ -77,7 +77,7 @@ Level bands are hunting targets, not doors. No level cap. Floors 2–5 use the O
 
 ### 3.2 How a floor unlocks
 1. The **field boss** at the pass must die once (anyone, any time). After that the labyrinth door is open forever for everyone.
-2. The **floor boss** room is at the end of the labyrinth. Up to 20 players inside. PvP is on inside boss rooms for players above the protected level (Jay, 2026-11-27, Q82; the level is 20 since Jay's 2026-11-29 change, 6.4). **No calendar** (Jay, 2026-11-27, Q13: "no set day when the boss doors open. its upon players being ready."): the room opens as soon as its requirements are met (on Floor 1, the Stair Key). The season's start date (`/launch start`) only marks the launch week (the first 7 days: the crowd boost and the cavebot's Floor 1 ban).
+2. The **floor boss** room is at the end of the labyrinth. Up to 20 players inside. **No PvP inside boss rooms** (Jay, 2026-12-22: "i think there should be no PVP inside of a boss room. that doesnt make any sense and doesnt create any situations other than griefing"; this replaces Q82's "PvP on above the protected level"): see 6.3. **No calendar** (Jay, 2026-11-27, Q13: "no set day when the boss doors open. its upon players being ready."): the room opens as soon as its requirements are met (on Floor 1, the Stair Key). The season's start date (`/launch start`) only marks the launch week (the first 7 days: the crowd boost and the cavebot's Floor 1 ban).
 3. **First kill of a floor boss:**
    - opens the stair and the teleport gate to the next floor for everyone;
    - plays a server-wide gold announcement + bell: *"Floor 3 has been cleared by <names>! The way to Floor 4 is open."*;
@@ -317,6 +317,7 @@ Towns only (Jay's rule): town streets, temple, depot, bank, shops, houses. No at
 | **Open** | most hunting grounds, labyrinths, the Underkeep's first wings | normal skull rules |
 | **Contested** | each floor's apex spawn | kills don't count as unjust and give no skull; killers earn Blood Marks (spent on supplies/cosmetics). Victims drop more items. Newbie protection still applies |
 | **Deadzone** | apex inner layers, the Underkeep's deepest wings | Contested rules + bigger losses + the best XP/loot on the floor. Warning sign and a "Are you sure?" on first entry |
+| **Boss room** | every boss room and hall, on every floor (private halls and house summoning circles too) | **No PvP** (Jay, 2026-12-22: "i think there should be no PVP inside of a boss room. that doesnt make any sense and doesnt create any situations other than griefing"): no player can hurt another by any path (swing, spell, area spell, field, summon or companion), whether the attacker or the target stands in the room; no skull, no unjust kill. Healing and party buffs still work, and area spells still hit the boss and its guards with players standing in them |
 
 The current zone is shown in the corner of the client (icon + color).
 
