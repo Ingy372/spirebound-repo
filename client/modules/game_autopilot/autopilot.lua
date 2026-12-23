@@ -2566,9 +2566,25 @@ local function marked(p)
     local u = p and marks[p.x .. ':' .. p.y .. ':' .. p.z]
     return u ~= nil and now() < u
 end
+-- (boss mechanics, 2026-12-23) "pilot safe: x,y,z ... in ms": the tiles to stand on until the blow lands (the Axe-Lord's
+-- Come Closer, the Stair Cut's safe stripe); safe: "x:y:z" -> until when. marksOff: the planted run with both rules off
+-- (a { "do": "marks", "off": true } step), which must do clearly worse
+local safe, safeUntil, safeAt, marksOff = {}, 0, 0, false
+local function heardSafe(text)
+    local list, ms = text:match('^pilot safe: (.-) in (%d+)')
+    if not list then return false end
+    if marksOff then return true end
+    local untilT = now() + tonumber(ms) / 1000 + 0.3
+    if now() > safeUntil then safe = {} end
+    for x, y, z in list:gmatch('(%d+),(%d+),(%d+)') do safe[x .. ':' .. y .. ':' .. z] = untilT end
+    safeUntil = math.max(safeUntil, untilT)
+    log('safe tiles called (land in ' .. ms .. ' ms)')
+    return true
+end
 local function heardMarks(text)
     local list, ms = text:match('^pilot marks: (.-) in (%d+)')
     if not list then return false end
+    if marksOff then return true end
     local untilT, me = now() + tonumber(ms) / 1000 + 0.3, g_game.getLocalPlayer()
     local mine = false
     for x, y, z in list:gmatch('(%d+),(%d+),(%d+)') do
@@ -2598,12 +2614,14 @@ local function smokeDodge(player)
     if not here or not smoky(here) then return now() - smokeAt < 0.8 end
     smokeSeen = smokeSeen + 1
     local best, score
-    for dx = -2, 2 do -- a tile next to you first; two away when the boss and the party fill the ring round you
-        for dy = -2, 2 do
+    -- a tile next to you first; further (up to 4, boss mechanics 2026-12-23: a 3x3 cleave and a 5x5 whirl) when the
+    -- marks or the party fill the ring round you
+    for dx = -4, 4 do
+        for dy = -4, 4 do
             local to = { x = me.x + dx, y = me.y + dy, z = me.z }
             local tile = (dx ~= 0 or dy ~= 0) and g_map.getTile(to)
             if tile and tile:isWalkable() and not tile:getTopCreature() and not smoky(tile) then
-                local s = math.abs(dx) + math.abs(dy) + (math.max(math.abs(dx), math.abs(dy)) > 1 and 10 or 0)
+                local s = math.abs(dx) + math.abs(dy) + 10 * (math.max(math.abs(dx), math.abs(dy)) - 1)
                 if not score or s < score then best, score = to, s end
             end
         end
@@ -2616,6 +2634,49 @@ local function smokeDodge(player)
         return true
     end
     return false
+end
+
+-- (boss mechanics, 2026-12-23) safe tiles called: walk to the nearest free one and stay on it until the blow has landed,
+-- still attacking from there (a caster gives up its range); then chase again
+local function safeGo(player)
+    if now() > safeUntil then
+        if safeAt > 0 then
+            safeAt = 0
+            local cls = NightHands and NightHands.VOCN[player:getVocation()]
+            local stand = cls == 'Arcanist' or cls == 'Mystic' or cls == 'Ranger' or plan.ranged
+            pcall(function() g_game.setChaseMode(stand and DontChase or ChaseOpponent) end)
+        end
+        return false
+    end
+    local me = player:getPosition()
+    pcall(function() g_game.setChaseMode(DontChase) end)
+    if safe[me.x .. ':' .. me.y .. ':' .. me.z] then return true end -- on one: stay
+    if now() - safeAt < 0.6 then return true end                     -- the step is under way
+    local best, score
+    for k in pairs(safe) do
+        local x, y, z = k:match('(%d+):(%d+):(%d+)')
+        local to = { x = tonumber(x), y = tonumber(y), z = tonumber(z) }
+        local tile = to.z == me.z and g_map.getTile(to)
+        if tile and tile:isWalkable() and not tile:getTopCreature() and not marked(to) then
+            local d = math.max(math.abs(to.x - me.x), math.abs(to.y - me.y))
+            if not score or d < score then best, score = to, d end
+        end
+    end
+    if best then
+        safeAt = now()
+        pcall(function() g_game.cancelFollow() end)
+        player:autoWalk(best)
+        log('to a safe tile: ' .. fmtPos(me) .. ' -> ' .. fmtPos(best))
+    end
+    return true
+end
+
+-- the planted run's switch: { "do": "marks", "off": true } turns both boss rules off, "off": false back on
+function handlers.marks()
+    marksOff = step.off and true or false
+    marks, safe, safeUntil = {}, {}, 0
+    log('boss marks and safe tiles ' .. (marksOff and 'IGNORED (planted run)' or 'answered'))
+    nextStep()
 end
 
 -- Round 7 (2026-12-08): a Ranger (and a caster) kites, as a real one does. With 2 or more monsters next to it, it steps to a free tile
@@ -2702,7 +2763,7 @@ tick = function()
             log('defending against ' .. list[1].c:getName())
         end
     end
-    if not plan.noDodge and (dodge(player) or smokeDodge(player)) then return end
+    if not plan.noDodge and (dodge(player) or smokeDodge(player) or safeGo(player)) then return end
     -- (Jay, 2026-12-22) no two-step kiting in a fair run: "it can attract the entire spawn"; they stand and fight
     if not plan.noKite and not plan.fair and kite(player) then return end
     local h = handlers[step['do']]
@@ -2796,7 +2857,7 @@ local function onText(mode, text)
     if text:find('^You are full') then
         fullUntil, foodEaten = now() + 240, math.max(0, foodEaten - 1)
     end
-    if heardMarks(text) then return end
+    if heardMarks(text) or heardSafe(text) then return end
     if text:find('^pilot fightkit:') then
         kit = parseKit(text)
         kitTries = 0 -- it answers: later asks (after a level) get their three tries again
