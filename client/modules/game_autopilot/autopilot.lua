@@ -2091,6 +2091,7 @@ end
 -- (tools/gen_rotation.py, docs/playtests/night/ROTATIONS.md): a boss fight, a long fight on one target, and a
 -- fight going badly change what is worth the mana
 local fightSince = {}  -- creature id -> when it was first attacked
+local TAUNT_EVERY, lastTauntAt = 4.5, 0 -- Rally Cry's hold is 6 s: recast before it runs out
 local rallyHeard = {}  -- player name -> when it was last heard casting Rally Cry (a cast spell's words are said aloud)
 local function bossy()
     return step and (step['do'] == 'chase' or step['do'] == 'assist' or step.boss) and true or false
@@ -2258,9 +2259,12 @@ local function useKit(player)
         for _, m in ipairs(monsters(player)) do
             if m.d <= 3 then inReach = true end
         end
+        -- (raid Horn Brute, 2026-12-23: the tank weighed its damage spells 387 times in 856 s and cast none; party damage
+        -- 42 a second) Rally Cry holds for 6 s: recast as the hold runs out (every 4.5 s), not whenever the 2 s cooldown
+        -- is over, so the 15 mana a second it was burning is a third of that and the rest goes on damage
         for _, e in ipairs(kit.buff or {}) do
-            if e.kind == 'taunt' and inReach and t >= (ready[e.words] or 0) then
-                if mana >= e.mana + hm then return cast(e, 'taunt (tank of a boss fight)') end
+            if e.kind == 'taunt' and inReach and t >= (ready[e.words] or 0) and t - (lastTauntAt or 0) >= TAUNT_EVERY then
+                if mana >= e.mana + hm then lastTauntAt = t; return cast(e, 'taunt (tank of a boss fight)') end
                 if not plan.noPotions and not healthFirst and t - lastManaPotion > 2 and t - lastPotion > 1 and bagCount(bestPotion(MANA_POTIONS)) > 0 then
                     lastManaPotion = t
                     pcall(function() lastPotionTried, lastPotionAt = bestPotion(MANA_POTIONS), now(); g_game.useInventoryItemWith(lastPotionTried, player) end)
@@ -2315,6 +2319,12 @@ local function useKit(player)
     -- (2026-12-22) half, and nothing for attacks while a party member is below its heal mark and the heal is waiting
     if partyNear and #hurt > 0 then return end
     local reserve = math.max(partyNear and 0.5 * maxMana or 0, healMana)
+    -- (raid Horn Brute, 2026-12-23) the tank of a boss fight keeps the next Rally Cry's mana back and spends the rest
+    if step and step['do'] == 'chase' and NightHands and NightHands.VOCN[player:getVocation()] == 'Vanguard' then
+        for _, e in ipairs(kit.buff or {}) do
+            if e.kind == 'taunt' then reserve = math.max(reserve, healMana + e.mana) end
+        end
+    end
     local best, bestScore
     for _, list in ipairs({ kit.skills, kit.attack }) do
         for _, e in ipairs(list) do
