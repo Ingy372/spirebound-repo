@@ -113,7 +113,8 @@ ARMOURY = ROOT / "art" / "items" / "game"
 
 
 def armoury_manifest() -> dict:
-    """AR5: our own Armoury pieces (tools/make_item_icons.py --game): spare Tibia items drawn with Jay's approved icons."""
+    """AR5, FB6: our own item icons (tools/make_item_icons.py --game): the nine Armoury pieces and every approved row of
+    art/items/install.json, each a spare Tibia item drawn with our icon and named as ours."""
     f = ARMOURY / "items.json"
     return json.loads(f.read_text()) if f.exists() else {}
 
@@ -513,6 +514,12 @@ def check_client(client: Path) -> None:
                        for n3, w3, i3, _ in top_fields(x) if n3 == 3 for n4, w4, x4, _ in top_fields(i3) if n4 == 5]
             assert sprites and all(lo <= s <= hi for s in sprites), f"{c['name']}: item {item} does not show our corpse"
     assert order == sorted(order), "outfits are not in rising order (the client would crash on a lower one last)"
+    for piece in armoury_manifest().get("pieces", []):       # AR5, FB6: every icon of ours on its item
+        v = objects.get(int(piece["item"]))
+        assert v is not None, f"{piece['name']}: item {piece['item']} missing"
+        sprites = [x4 for n, w, x, _ in top_fields(v) if n == 2
+                   for n3, w3, i3, _ in top_fields(x) if n3 == 3 for n4, w4, x4, _ in top_fields(i3) if n4 == 5]
+        assert len(sprites) == 1 and lo <= sprites[0] <= hi, f"{piece['name']}: item {piece['item']} does not show our icon"
     print(f"install_effects check: {len(ours)} sheets decode like the client does; {len(m['effects'])} effects present; "
           f"{len(new_looks())} people with their own look")
 

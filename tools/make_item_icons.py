@@ -4,7 +4,10 @@
   sh art/pipeline/render.sh item_<name>        # first: Blender render + pixel cleanup
   python tools/make_item_icons.py              # every art/models/item_*.py that has been rendered
   python tools/make_item_icons.py item_inn_tankard item_plains_map
-  python tools/make_item_icons.py --game       # AR5: our own Armoury pieces' approved icons as a client sheet
+  python tools/make_item_icons.py --game       # AR5, FB6: every approved icon of ours as client sheets (the Armoury's
+                                               # nine and each "approved": true row of art/items/install.json)
+  python tools/make_item_icons.py --check      # the install list: missing icons, two icons on one item
+  python tools/make_item_icons.py --selftest   # one non-Armoury icon through a throw-away copy of the client files
 
 For each item: takes the east view's standing frame, centres the item on a 32x32 tile (Tibia items sit in the
 middle of their tile, a pixel or two low-right) and writes art/output/<name>/icon.png and icon_4x.png.
@@ -118,41 +121,195 @@ def sheet(rows, path):
     print(f"wrote {path.relative_to(ROOT)}")
 
 
-# ------------------------------------------------------------------ AR5: our own Armoury pieces in the game
+# ------------------------------------------------------------------ our own item icons in the game (AR5, FB6)
 GAME = ROOT / "art" / "items" / "game"
+INSTALL = ROOT / "art" / "items" / "install.json"      # FB6: the one list of every other icon of ours and the item it takes over
 
 
-def write_game_sheet():
-    """The approved icons of our own Armoury pieces (tools/gen_gear.py OWN_PIECES) as one client sprite sheet and a
-    manifest, art/items/game/: tools/install_effects.py draws each spare Tibia item with its icon. Reads the finished
-    icon.png only, never re-renders it (the icons are Jay's approved pictures)."""
+def install_rows(everything=False):
+    """FB6: the rows of art/items/install.json that go into the game: only rows with "approved": true (Jay has said the
+    batch looks good and the lead has judged its fit), or every row for the self-test's throw-away copy."""
+    import json
+    rows = json.loads(INSTALL.read_text(encoding="utf-8"))["rows"] if INSTALL.exists() else []
+    return [r for r in rows if everything or r.get("approved") is True]
+
+
+def check_rows(rows=None, armoury=None):
+    """Problems that would put the wrong picture on something: returns (errors, notes). An error: a row with no finished
+    32x32 icon, or two installed pieces on one Tibia item (the item is drawn once, so both would get one picture, and so
+    would every ordinary use of it: each custom item needs a spare item of its own before it is approved)."""
+    import json
+    import re
+    sys.path.insert(0, str(ROOT / "tools"))
+    import gen_gear
+    every = json.loads(INSTALL.read_text(encoding="utf-8"))["rows"] if INSTALL.exists() else []
+    rows = install_rows() if rows is None else rows
+    armoury = {iid: v[0] for iid, v in gen_gear.OWN_PIECES.items()} if armoury is None else armoury
+    errors, notes, seen = [], [], dict(armoury)
+    for r in rows:
+        f = OUT / r["icon"] / "icon.png"
+        if not f.exists():
+            errors.append(f"{r['icon']}: no finished icon at {f.relative_to(ROOT)}")
+        elif Image.open(f).size != (32, 32):
+            errors.append(f"{r['icon']}: icon.png is not 32x32")
+        if r["item"] in seen:
+            errors.append(f"{r['icon']}: item {r['item']} is already drawn as {seen[r['item']]}; give it a spare item of its own")
+        seen[r["item"]] = r["icon"]
+    waiting = {}
+    for r in every:
+        if r.get("approved") is not True:
+            waiting.setdefault(r["item"], []).append(r["icon"])
+    for iid, names in sorted(waiting.items()):
+        if len(names) > 1 or iid in seen:
+            notes.append(f"item {iid} is shared by {', '.join(names)}{' and an installed piece' if iid in seen else ''}: "
+                         "each needs a spare item of its own before it is approved")
+    lua = ""
+    for f in (ROOT / "server" / "data-spirebound").rglob("*.lua"):
+        lua += f.read_text(encoding="utf-8", errors="replace")
+    for r in rows:
+        n = len(re.findall(rf"(?<![\w.]){r['item']}(?![\w.])", lua))
+        if n > 4:
+            notes.append(f"{r['icon']}: item {r['item']} appears {n} times in the server's files; make sure no ordinary thing uses it")
+    return errors, notes
+
+
+def write_game_sheet(out: Path = GAME, rows=None):
+    """Our own item icons as client sprite sheets and one manifest (art/items/game/), which tools/install_effects.py
+    reads: each listed Tibia item is drawn with our icon and named as ours. First the nine Armoury pieces
+    (tools/gen_gear.py OWN_PIECES, AR5), then every approved row of art/items/install.json (FB6), 36 icons a sheet.
+    Reads the finished icon.png only, never re-renders it (the icons are the approved pictures)."""
     import json
     sys.path.insert(0, str(ROOT / "tools"))
     import gen_gear
     from make_creature_sheets import cip_sheet
-    GAME.mkdir(parents=True, exist_ok=True)
-    sheet_img = Image.new("RGBA", (384, 384), (0, 0, 0, 0))
+    rows = install_rows() if rows is None else rows
+    errors, notes = check_rows(rows)
+    if errors:
+        raise SystemExit("make_item_icons: " + "; ".join(errors))
+    out.mkdir(parents=True, exist_ok=True)
     pieces = []
-    for k, (iid, (name, *_rest)) in enumerate(sorted(gen_gear.OWN_PIECES.items())):
-        ic = Image.open(OUT / name / "icon.png").convert("RGBA")
-        if ic.size != (32, 32):
-            raise SystemExit(f"{name}/icon.png is {ic.size}, not 32x32")
-        cell = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-        cell.paste(ic, (32, 32))                       # a 1x1 item is drawn on the bottom-right tile of its 64 px cell
-        sheet_img.paste(cell, ((k % 6) * 64, (k // 6) * 64))
+    for iid, (name, *_rest) in sorted(gen_gear.OWN_PIECES.items()):
         lp = next(p for p in gen_gear.ladder_pieces() if p["item"] == iid)
-        pieces.append({"name": name, "item": iid, "sprite": k, "label": lp["name"], "level": lp["level"]})
-    (GAME / "items_0.bmp.lzma").write_bytes(cip_sheet(sheet_img))
-    sheet_img.save(GAME / "items_0.png")
-    (GAME / "items.json").write_text(json.dumps({"sheets": [{"file": "items_0.bmp.lzma", "count": len(pieces)}],
-                                                 "pieces": pieces}, indent=1) + "\n")
-    print(f"make_item_icons: {len(pieces)} Armoury icons in {GAME.relative_to(ROOT)}")
+        pieces.append({"name": name, "item": iid, "label": lp["name"], "level": lp["level"]})
+    for r in rows:
+        pieces.append({"name": r["icon"], "item": int(r["item"]), **({"label": r["label"]} if r.get("label") else {}),
+                       **({"batch": r["batch"]} if r.get("batch") else {})})
+    sheets = []
+    for old in list(out.glob("items_*.bmp.lzma")) + list(out.glob("items_*.png")):
+        old.unlink()
+    for s in range(0, len(pieces), 36):
+        sheet_img = Image.new("RGBA", (384, 384), (0, 0, 0, 0))
+        for k, pc in enumerate(pieces[s:s + 36]):
+            ic = Image.open(OUT / pc["name"] / "icon.png").convert("RGBA")
+            if ic.size != (32, 32):
+                raise SystemExit(f"{pc['name']}/icon.png is {ic.size}, not 32x32")
+            cell = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+            cell.paste(ic, (32, 32))                   # a 1x1 item is drawn on the bottom-right tile of its 64 px cell
+            sheet_img.paste(cell, ((k % 6) * 64, (k // 6) * 64))
+            pc["sprite"] = s + k
+        n = s // 36
+        (out / f"items_{n}.bmp.lzma").write_bytes(cip_sheet(sheet_img))
+        sheet_img.save(out / f"items_{n}.png")
+        sheets.append({"file": f"items_{n}.bmp.lzma", "count": len(pieces[s:s + 36])})
+    (out / "items.json").write_bytes((json.dumps({"sheets": sheets, "pieces": pieces}, indent=1) + "\n").encode("utf-8"))
+    print(f"make_item_icons: {len(pieces)} icons of ours ({len(gen_gear.OWN_PIECES)} Armoury, {len(rows)} from install.json) "
+          f"in {len(sheets)} sheet(s), {out}")
+    for n in notes:
+        print("  note:", n)
+
+
+def selftest():
+    """FB6's proof: one icon that is not an Armoury piece goes the whole way into a throw-away copy of the client files and
+    is read back the way the client reads it. Jay's own client files are not touched (checked)."""
+    import hashlib
+    import json
+    import lzma
+    import shutil
+    import tempfile
+    sys.path.insert(0, str(ROOT / "tools"))
+    real = ROOT / ".local" / "client" / "data" / "things" / "1511"
+    errors, _ = check_rows([{"icon": "item_agnas_wreath", "item": 3605}, {"icon": "item_tams_pendant", "item": 3605}])
+    assert any("already drawn" in e for e in errors), "two icons on one item were not refused"
+    errors, _ = check_rows([{"icon": "item_no_such_icon", "item": 3605}])
+    assert any("no finished icon" in e for e in errors), "a row with no icon was not refused"
+    assert install_rows() == [r for r in install_rows(True) if r.get("approved") is True]
+    if not (real / "catalog-content.json").exists():
+        print("make_item_icons selftest: ok (rules only: no client files on this machine)")
+        return
+    def digest():
+        return hashlib.sha256(b"".join((real / f).read_bytes() for f in ("catalog-content.json", "appearances-spirebound.dat")
+                                       if (real / f).exists())).hexdigest()
+    before = digest()
+    row = {"icon": "item_agnas_wreath", "item": 3605, "label": "Agna's wreath", "batch": "selftest"}
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        things = tmp / "client" / "data" / "things" / "1511"
+        things.mkdir(parents=True)
+        cat = json.loads((real / "catalog-content.json").read_text())
+        state = json.loads((real / "spirebound_effects.json").read_text()) if (real / "spirebound_effects.json").exists() else {}
+        app = next(c for c in cat if c.get("type") == "appearances")["file"]
+        for f in {"catalog-content.json", "spirebound_effects.json", app, state.get("original", app)}:
+            if (real / f).exists():
+                shutil.copy(real / f, things / f)
+        write_game_sheet(tmp / "game", [row])
+        import install_effects as fx
+        fx.ARMOURY = tmp / "game"
+        fx.install_client(tmp / "client")
+        fx.check_client(tmp / "client")
+        m = json.loads((tmp / "game" / "items.json").read_text())
+        pc = next(p for p in m["pieces"] if p["name"] == row["icon"])
+        cat2 = json.loads((things / "catalog-content.json").read_text())
+        sheet = next(c for c in cat2 if "armoury" in str(c.get("file", "")) and
+                     c["firstspriteid"] + 36 > c["firstspriteid"] + pc["sprite"] % 36 and c["file"].endswith(f"armoury-{pc['sprite'] // 36}.bmp.lzma"))
+        sprite_id = sheet["firstspriteid"] + pc["sprite"] % 36
+        data = (things / fx.OURS).read_bytes()
+        obj = next(v for num, wt, v, raw in fx.top_fields(data) if num == 1
+                   and next((x for n, w, x, _ in fx.top_fields(v) if n == 1), None) == row["item"])
+        sprites = [x4 for n, w, x, _ in fx.top_fields(obj) if n == 2 for n3, w3, i3, _ in fx.top_fields(x) if n3 == 3
+                   for n4, w4, x4, _ in fx.top_fields(i3) if n4 == 5]
+        assert sprites == [sprite_id], f"item {row['item']} is drawn with sprites {sprites}, not ours ({sprite_id})"
+        name = next(x for n, w, x, _ in fx.top_fields(obj) if n == 4)
+        assert name == row["label"].encode(), f"the client would call it {name!r}"
+        raw = (things / sheet["file"]).read_bytes()                 # decode the sheet as the client does
+        i = 0
+        while raw[i] == 0:
+            i += 1
+        i += 5
+        while raw[i] & 0x80:
+            i += 1
+        i += 1
+        lclppb = raw[i]
+        filt = {"id": lzma.FILTER_LZMA1, "dict_size": int.from_bytes(raw[i + 1:i + 5], "little"), "lc": lclppb % 9,
+                "lp": (lclppb // 9) % 5, "pb": lclppb // 45}
+        bmp = lzma.LZMADecompressor(format=lzma.FORMAT_RAW, filters=[filt]).decompress(raw[i + 13:])
+        import io
+        pic = Image.open(io.BytesIO(bmp)).convert("RGBA")
+        k = pc["sprite"] % 36
+        got = pic.crop(((k % 6) * 64 + 32, (k // 6) * 64 + 32, (k % 6) * 64 + 64, (k // 6) * 64 + 64))
+        want = Image.open(OUT / row["icon"] / "icon.png").convert("RGBA")
+        same = sum(1 for a, b in zip(got.getdata(), want.getdata()) if (a == b) or (a[3] == 0 and b[3] == 0))
+        assert same == 1024, f"only {same} of 1024 pixels of the installed sprite are our icon"
+        assert len(m["pieces"]) == len(__import__("gen_gear").OWN_PIECES) + 1
+    assert digest() == before, "the self-test changed Jay's own client files"
+    print(f"make_item_icons selftest: ok ({row['icon']} installed in a copy of the client files as item {row['item']}, "
+          f"sprite {sprite_id}, named \"{row['label']}\", all 1024 pixels ours; two icons on one item refused; Jay's client untouched)")
 
 
 def main():
     if sys.argv[1:] == ["--game"]:
         write_game_sheet()
         return
+    if sys.argv[1:] == ["--selftest"]:
+        selftest()
+        return
+    if sys.argv[1:] == ["--check"]:
+        errors, notes = check_rows()
+        for n in notes:
+            print("note:", n)
+        for e in errors:
+            print("ERROR:", e)
+        print(f"make_item_icons check: {len(install_rows())} approved rows of {len(install_rows(True))}, {len(errors)} error(s)")
+        raise SystemExit(1 if errors else 0)
     names = sys.argv[1:] or sorted(p.stem for p in (ROOT / "art" / "models").glob("item_*.py") if p.stem != "item_kit")
     tib = tibia_items([LOOKALIKES[n] for n in names if n in LOOKALIKES])
     rows = []

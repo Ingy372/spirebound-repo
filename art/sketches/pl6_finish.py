@@ -125,9 +125,7 @@ def _(s):
     s.stroke([(6.4, 13.6), (27.6, 11.6)], 1.3, w=0.55)
     s.ell(18, 20.4, 6.8, 6.6, BRASS, lo=1, hi=4)                                       # the door frame
     s.ell(18, 20.4, 5.6, 5.4, CHARCOAL, tone=0)                                        # the empty inside
-    s.px([(16, 18), (16, 19), (16, 20), (18, 18), (18, 19), (18, 20), (20, 18), (20, 19), (20, 20), (22, 19), (22, 20)], STONE, 3)   # tally
-    s.px(bres((15, 21), (21, 17)), STONE, 4)
-    s.px([(17, 23), (17, 24), (19, 23), (19, 24)], STONE, 2)
+    s.px([(x, y) for x in (15, 17, 19, 21) for y in (18, 19, 20, 21, 22)], STONE, 5).o(ol=False)   # a tally of four, never finished
     s.ell(9.4, 21, 3.2, 7, BRASS, lo=2, hi=6)                                          # the round door, swung open
     s.ell(9.6, 21, 1.5, 2.6, GOLD, lo=3, hi=7)                                         # its dial
     s.px([(9, 20)], WHITE, 7)
@@ -273,13 +271,16 @@ def shard(s, floor, grade):
     drop-shaped). rough = a crusted lump, cut = a clean three-faced splinter, flawless = a double point with a star."""
     g = FLOOR_GLASS[floor]
     if grade == "rough":
-        s.mute = 0.38
-        s.poly([(8, 24), (5, 17), (10.4, 12), (14, 14.4), (18, 7), (26, 9.4), (23, 16.4), (20, 19), (18, 26), (11, 28)], g, lo=1, hi=5).o(tex=0.5)
-        s.poly([(5, 17), (10.4, 12), (13, 15), (9.4, 20)], STONE, lo=2, hi=5).o(tex=0.4)               # stone crust
-        s.poly([(19, 19.4), (24, 17), (22.4, 21), (18.4, 23)], STONE, lo=1, hi=3).o(tex=0.4)
-        s.stroke([(15, 13.4), (16.6, 19), (12.6, 26)], -1.6, w=0.55)                                    # break lines
-        s.stroke([(19, 8.6), (20.4, 14), (24, 16.6)], -1.2, w=0.55)
-        s.tone([(17, 11), (18, 10), (14, 16)], 1.6)
+        s.mute = 0.16
+        s.poly([(10, 17), (11.6, 6), (15.6, 16)], g, lo=2, hi=6)                                        # three dull points breaking out
+        s.poly([(14.6, 17), (21.6, 4.6), (21, 18)], g, lo=1, hi=5)
+        s.poly([(19.6, 19), (28, 11.6), (24, 21)], g, lo=0, hi=4)
+        s.px(bres((12, 8), (13, 15)), g, 7).o(ol=False)
+        s.px(bres((20, 7), (18, 15)), g, 6).o(ol=False)
+        s.poly([(4.6, 21), (8.6, 15), (16, 14), (23, 17.6), (25.6, 23), (19, 28.6), (9, 27.6)], STONE, lo=1, hi=5).o(tex=0.5)   # the stone it grew in
+        s.px(path([(9, 18), (13, 20), (14, 24)]), STONE, 0).o(ol=False)
+        s.px(path([(18, 19), (20, 23)]), STONE, 0).o(ol=False)
+        s.px([(11, 17), (16, 16), (21, 19), (15, 22)], g, 6).o(ol=False)                                # glass showing through the crust
         return
     s.mute = 0.05
     if grade == "cut":                                                                                  # a knapped flake
@@ -579,9 +580,9 @@ def _(s):
     s.line([(19.4, 12.6), (21.6, 10.4)], 6.4, BRONZE, lo=1, hi=5)                       # collar
     s.poly(oval(13, 19, 10.4, 9.2, -40), BRONZE, lo=1, hi=4)                            # the seal's thick rim
     s.poly(oval(12.4, 19.6, 8.6, 7.6, -40), BRONZE, lo=3, hi=7).o(ol=False)             # its face
-    for x0, h in ((9, 8), (12, 11), (15, 8)):                                           # three reeds
-        s.px([(x0, 24 - k) for k in range(h)], SOOT, 2).o(ol=False)
-        s.px([(x0, 24 - h), (x0, 23 - h), (x0 + 1, 23 - h), (x0, 22 - h)], SOOT, 1).o(ol=False)        # reed heads
+    for x0, h in ((8, 5), (12, 8), (16, 5)):                                           # three reeds
+        s.px([(x0, 24 - k) for k in range(h)], SOOT, 0).o(ol=False)
+        s.px([(x0 + dx, 24 - h - k) for dx in (0, 1) for k in range(4)], SOOT, 0).o(ol=False)          # cattail heads, two wide
     s.px([(7, 25), (8, 25), (9, 25), (10, 25), (11, 25), (12, 25), (13, 25), (14, 25), (15, 25), (16, 25)], LICHEN, 3).o(ol=False)   # waterline
     s.stroke(oval(13, 19, 9.6, 8.4, -40)[14:22], 1.5, w=0.5)
     s.tone([(18, 24), (19, 23), (5, 16)], -1.4)
@@ -750,8 +751,7 @@ def _(s):
         s.cut([(x + 2.4, y + 2.2), (x + 6, y + 4.8), (x + 6, y + 6)])
     s.stroke([(x + 3.4, y + 3.6) for x, y in spine[6:26]], -1.2, w=0.6)                 # the vane's soft shadow edge
     s.line(spine, (1.1, 1.5), HORN, lo=4, hi=7)                                         # the quill
-    s.ell(23.6, 9.4, 2.0, 1.6, DARKHORN, lo=1, hi=3).o(ol=False)                        # the eye near its tip
-    s.px([(23, 9)], SASH, 6).o(ol=False)
+    s.stroke([(x + 4.4, y + 4.6) for x, y in spine[20:27]], -2.0, w=1.2)               # the dark band near its tip
     s.tone([(13, 19), (16, 15), (20, 12), (10, 24)], -1.2)                              # dust
     s.px([(6, 28), (6, 29), (5, 30)], HORN, 6)                                          # the bare quill
 
@@ -796,14 +796,18 @@ def _(s):
 def _(s):
     """Silhouette: a thick six-sided slab with a ragged fringe of hide still hanging under it.
     Tibia's shells and furs are round and soft; ours is a paving stone that grew on an animal."""
-    s.poly([(7, 22), (25, 22), (27, 26), (24, 30), (21, 27), (18, 30), (14, 27), (11, 30), (8, 27), (5, 28)], LEATHER, lo=1, hi=4).o(tex=0.4)   # the hide under it
-    s.poly([(9, 5), (22, 4), (28.4, 11), (27, 21), (18, 25.4), (6, 23), (3.6, 13)], HIDEGREY, lo=1, hi=4)        # the slab's thickness
-    s.poly([(9.6, 5), (21.6, 4), (27.4, 10.4), (25.6, 18), (17.6, 21.4), (7, 19.4), (4.6, 12)], HIDEGREY, lo=3, hi=7).o(tex=0.45, ol=False)   # its top
-    s.px(path([(10, 7), (13, 11), (12, 15), (15, 19)]), HIDEGREY, 1).o(ol=False)        # cracks like dry mud
-    s.px(path([(13, 11), (18, 10), (22, 13), (24, 17)]), HIDEGREY, 1).o(ol=False)
-    s.px(path([(18, 10), (19, 6)]), HIDEGREY, 1).o(ol=False)
-    s.px([(8, 12), (20, 16), (16, 7), (23, 9)], LICHEN, 4).o(ol=False)                  # lichen
-    s.stroke([(9.6, 5.6), (21.4, 4.6)], 1.4, w=0.5)
+    top = [(2.6, 15), (11, 8.4), (25, 8), (29.4, 14.6), (21, 21.6), (7, 21)]
+    s.poly([(8.6, 23), (12, 29.6), (14, 25.4), (16.6, 30), (19.6, 25)], LEATHER, lo=1, hi=4).o(tex=0.4)          # a rag of hide still on its underside
+    s.poly([(x, y + 4.2) for x, y in top], HIDEGREY, lo=0, hi=3)                        # the slab's thickness
+    s.poly(top, HIDEGREY, lo=3, hi=7).o(tex=0.45)                                       # its top, a six-sided scute
+    s.stroke([(5, 15), (16, 13), (27, 14.4)], 1.6, w=0.7)                             # the ridge down its middle
+    s.stroke([(5.6, 16.2), (16, 14.4), (27, 15.6)], -1.3, w=0.6)
+    s.px(path([(13, 9), (14, 11), (16, 13)]), HIDEGREY, 1).o(ol=False)                  # cracks like dry mud
+    s.px(path([(16, 15), (15, 18), (18, 20)]), HIDEGREY, 1).o(ol=False)
+    s.px(path([(22, 14), (24, 18)]), HIDEGREY, 1).o(ol=False)
+    s.px(path([(10, 15), (9, 19)]), HIDEGREY, 1).o(ol=False)
+    s.px([(9, 13), (21, 18), (19, 10), (12, 19)], LICHEN, 4).o(ol=False)                # lichen
+    s.stroke([(11.4, 9), (24.6, 8.6)], 1.4, w=0.5)
 
 
 @fin("wyrmling scale", "item_wyrmling_scale", None)
@@ -824,17 +828,19 @@ def _(s):
 def _(s):
     """Silhouette: a short straight horn standing on its own riveted helm plate, a bronze cap on the tip.
     Tibia's horns are loose and curved; ours was plainly cut off a helmet."""
-    s.poly([(4, 22), (9, 19.6), (21, 19), (27.6, 22.6), (26, 27.6), (22, 26.4), (19, 29.6), (12, 28), (8, 29.4), (5, 26)], BRONZE, lo=0, hi=4).o(tex=0.3)   # the hacked piece of helm
-    s.px([(7, 23), (12, 26), (20, 25), (24, 23)], BRASS, 7)                             # rivets
-    s.stroke([(5, 22.4), (9.4, 20.2), (20.6, 19.6)], 1.6, w=0.5)
-    horn = bez((14, 22), (12, 10), (23, 3), 22)
-    s.line(horn, (8.6, 1.4), HORN, lo=2, hi=7).o(tex=0.3, grain=(0, 1))
-    for i in (3, 7, 11):                                                                # horn rings
+    horn = bez((8, 24), (12, 8), (28, 4), 26)
+    s.poly([(2.6, 21), (8, 17.6), (14.6, 24), (12.6, 30), (8.6, 28), (5, 30), (3, 26)], BRONZE, lo=0, hi=4).o(tex=0.3)   # the torn strip of helm it stood on
+    s.px([(5, 23), (11, 27), (6, 27)], BRASS, 7)                                        # rivets
+    s.line(horn, (8.8, 1.2), HORN, lo=2, hi=7).o(tex=0.3, grain=(1, -1))
+    s.stroke([(x - 1.8, y - 1.4) for x, y in horn[4:18]], 1.3, w=0.6)
+    for i in (5, 9, 13):                                                                # horn rings
         x, y = horn[i]
-        s.stroke([(x - 3.6, y), (x + 3.6, y + 0.8)], -1.3, w=0.5)
-    s.line(horn[15:], (3.4, 1.2), BRONZE, lo=3, hi=7)                                   # the bronze cap
-    s.px([(21, 4)], WHITE, 7)
-    s.line(oval(14.4, 21.6, 5, 1.9), 1.2, BRASS, lo=2, hi=6)                            # the collar that held it
+        s.stroke([(x - 3, y - 2.4), (x + 3, y + 2.4)], -1.3, w=0.5)
+    s.line(horn[:4], 9.6, BRASS, lo=1, hi=6)                                            # the riveted socket
+    s.px([(7, 20), (10, 23), (12, 20)], WHITE, 6)
+    s.stroke([(5.4, 19), (12.6, 25.4)], -1.6, w=0.5)
+    s.line(horn[19:], (3.6, 1.0), BRONZE, lo=3, hi=7)                                   # the bronze cap on the tip
+    s.px([(25, 5)], WHITE, 7)
 
 
 @fin("slinger's woven cord", "item_slingers_woven_cord", None)
@@ -934,6 +940,53 @@ BATCHES["floor2"] = ("Floor 2 trade materials and the roamers' keepsakes (Batch 
 BORROWS.update({"strider plume": 11684, "cutthroat's knife belt": 17846, "blight stinger": 9651, "stonehide plate": 10452,
                 "wyrmling scale": 9665, "hornguard's helm horn": 15827, "slinger's woven cord": 11448, "brute horn": 10321,
                 "aurochs crown horn": 19359, "sunscale shard": 11550, "sunscale's golden scale": 5920})
+
+
+# --- the last two of ours: the roll-call wisp (Batch 14, the Arbiter's) and the Spire token (Batch SH1) ----------------
+WISP = R((30, 70, 130), (255, 255, 255), (160, 216, 255))
+
+
+@fin("roll-call wisp", "item_roll_call_wisp", None)
+def _(s):
+    """Silhouette: a mote of pale light with two trailing tails, a tiny ruled page floating inside it.
+    Tibia's life crystal is a hard faceted gem; ours has no edge at all, only light thinning out."""
+    s.mute = 0.02
+    halo = [(x, y) for x in range(4, 29) for y in range(2, 25) if 49 < (x - 16) ** 2 + (y - 13) ** 2 <= 100 and (x + y) % 2 == 0]
+    s.px(halo, WISP, 3).o(ol=False)
+    s.px([(x, y) for x, y in halo if (x - 16) ** 2 + (y - 13) ** 2 <= 72 or (x * 3 + y) % 4 == 0], WISP, 4).o(ol=False)
+    s.ell(16, 13, 7.4, 7.4, WISP, lo=4, hi=6).o(ol=False)
+    s.ell(16, 13, 5, 5, WISP, lo=6, hi=7).o(ol=False)
+    s.px([(x, y) for x in range(14, 19) for y in range(10, 17)], WHITE, 7).o(ol=False)                  # the ledger page
+    s.px([(x, y) for x in range(15, 18) for y in (11, 13, 15)], WISP, 2).o(ol=False)                    # its ruled lines
+    s.px([(18, 10)], WISP, 4).o(ol=False)                                                               # a turned corner
+    s.px(path([(13, 21), (12, 24), (14, 27), (13, 30)]), WISP, 5).o(ol=False)                           # tails
+    s.px(path([(19, 21), (20, 24), (19, 27)]), WISP, 4).o(ol=False)
+    s.px([(16, 22), (16, 24)], WISP, 6).o(ol=False)
+    s.px([(5, 5), (27, 8), (25, 22)], WHITE, 6).o(ol=False)                                             # sparks
+
+
+@fin("spire token", "item_spire_token", None)
+def _(s):
+    """Silhouette: an eight-sided wafer of pale stone, the Spire in gold on it, a red ribbon sealed across one corner.
+    Tibia's coins and tokens are round metal; ours is cut stone with a ribbon on it."""
+    s.mute = 0.06
+    w = [(11, 3), (21, 3), (27, 9), (27, 19), (21, 25), (11, 25), (5, 19), (5, 9)]
+    s.poly([(x, y + 2.6) for x, y in w], STONE, lo=1, hi=3)                             # the wafer's edge
+    s.poly(w, IVORY, lo=3, hi=7).o(tex=0.2)
+    s.poly(grow(w, 0.8, (16, 14)), IVORY, lo=5, hi=7).o(ol=False)                       # a cut border
+    s.px([(16, y) for y in range(6, 21)] + [(15, y) for y in range(10, 21)] + [(17, y) for y in range(10, 21)]
+         + [(14, y) for y in range(15, 21)] + [(18, y) for y in range(15, 21)] + [(13, 20), (19, 20), (12, 21), (13, 21), (14, 21), (15, 21), (16, 21), (17, 21), (18, 21), (19, 21), (20, 21)], GOLD, 5).o(ol=False)   # the Spire, stepped
+    s.px([(16, y) for y in range(6, 20)], GOLD, 7).o(ol=False)
+    s.px([(17, y) for y in range(12, 21, 3)] + [(18, 17)], GOLD, 2).o(ol=False)
+    s.line([(19, 28.6), (29, 18.6)], 3, MASK, lo=2, hi=6)                               # the ribbon
+    s.line([(25, 26), (28, 30)], (2.4, 1.2), MASK, lo=1, hi=4)                          # its loose end
+    s.ell(24, 23.6, 2.9, 2.9, MASK, lo=3, hi=7)                                         # the wax on it
+    s.px([(23, 23)], WHITE, 7)
+
+
+BATCHES["extras"] = ("The roll-call wisp and the Spire token (Batches 14 and SH1)", ["roll-call wisp", "spire token"],
+                     [3061, "roll-call wisp", 6498, "spire token", 3031, 22516])
+BORROWS.update({"roll-call wisp": 3061, "spire token": 6498})
 
 
 def draw(name):

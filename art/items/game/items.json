@@ -9,65 +9,65 @@
   {
    "name": "item_rangers_hood",
    "item": 3405,
-   "sprite": 0,
    "label": "ranger's hood",
-   "level": 26
+   "level": 26,
+   "sprite": 0
   },
   {
    "name": "item_galewind_arbalest",
    "item": 5803,
-   "sprite": 1,
    "label": "galewind arbalest",
-   "level": 28
+   "level": 28,
+   "sprite": 1
   },
   {
    "name": "item_silkweave_skirt",
    "item": 5918,
-   "sprite": 2,
    "label": "silkweave skirt",
-   "level": 18
+   "level": 18,
+   "sprite": 2
   },
   {
    "name": "item_starweave_hat",
    "item": 6096,
-   "sprite": 3,
    "label": "starweave hat",
-   "level": 26
+   "level": 26,
+   "sprite": 3
   },
   {
    "name": "item_hawkline_recurve",
    "item": 8028,
-   "sprite": 4,
    "label": "hawkline recurve",
-   "level": 28
+   "level": 28,
+   "sprite": 4
   },
   {
    "name": "item_ashwood_longbow",
    "item": 8029,
-   "sprite": 5,
    "label": "ashwood longbow",
-   "level": 20
+   "level": 20,
+   "sprite": 5
   },
   {
    "name": "item_ironbrace_crossbow",
    "item": 14247,
-   "sprite": 6,
    "label": "ironbrace crossbow",
-   "level": 20
+   "level": 20,
+   "sprite": 6
   },
   {
    "name": "item_rangers_cloak",
    "item": 17829,
-   "sprite": 7,
    "label": "ranger's cloak",
-   "level": 26
+   "level": 26,
+   "sprite": 7
   },
   {
    "name": "item_ember_bound_grimoire",
    "item": 21400,
-   "sprite": 8,
    "label": "ember-bound grimoire",
-   "level": 26
+   "level": 26,
+   "sprite": 8
   }
  ]
 }
