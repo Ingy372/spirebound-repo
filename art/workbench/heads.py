@@ -50,7 +50,6 @@ def colours(hair="brown", skin="fair", hat="linen", feather="white"):
     m.update({ch: c for ch, c in zip("abcd", L.SKIN[skin])})
     m.update({ch: c for ch, c in zip("pqrs", L.HAT[hat])})
     m.update({ch: c for ch, c in zip("fg", L.FEATHER[feather])})
-    m["m"] = L.LIPS[skin]
     return m
 
 
@@ -128,7 +127,7 @@ def selftest():
         for v in VIEWS:
             for r, segs in p[v].items():
                 for c0, s in segs:
-                    if not (0 <= r < L.H and 0 <= c0 and c0 + len(s) <= L.W) or set(s) - set("._o#12345abcdpqrsfgm"):
+                    if not (0 <= r < L.H and 0 <= c0 and c0 + len(s) <= L.W) or set(s) - set("._o#12345abcdpqrsfg"):
                         bad += 1
                         print(f"  {name} {v} row {r}: does not fit the cell or uses an unknown letter: {c0} {s!r}")
         for v, eyes in (("S", ((14, 8), (14, 12))), ("E", ((9, 13), (13, 13)))):       # a piece never takes an eye away

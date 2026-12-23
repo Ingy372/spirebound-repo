@@ -13,7 +13,8 @@ BASE is the approved head (art/STYLE_BOOK.md, entry vanguard_head, rules H1 to H
 Vanguard's standing frames and stored here as letters so the library stands alone; it is the piece "short".
 A piece lists only the rows it changes: {row: [(first column, letters), ...]}. "on" names a piece it is drawn over.
 The face rows are redrawn only by the face pieces "woman" and "elder" (a beard and a moustache cover the chin and lip,
-nothing else); the eyes are never moved.
+nothing else); the eyes are never moved. No face has a mouth (Jay, 2026-12-23: "tibias native art doesnt do that"):
+there is no lip letter, and a piece that uses a letter outside the list above fails the selftest.
 """
 ORIGIN = (24, 26)
 W, H = 20, 21
@@ -78,11 +79,11 @@ PIECES = {
         "W": {15: [(5, "o2332")], 16: [(5, "ooo")]}},
     "moustache": {"what": "a moustache under the nose: two tufts with the lip between them from the front, one tuft from the side; the chin below stays skin",
         "S": {15: [(8, "32d23")]}, "E": {14: [(14, "3")]}, "N": {}, "W": {14: [(5, "3")]}},
-    "woman": {"what": "a woman's face: lighter cheeks, a small mouth, a narrower chin (a face piece: put it first, hair and hats go over it)",
-        "S": {13: [(7, "bcdddb")], 15: [(8, "bdddcb")], 16: [(9, "#bmb#")]},
-        "E": {12: [(11, "cddcb")], 14: [(13, "cm")]},
+    "woman": {"what": "a woman's face: lighter, smoother cheeks and brow, a narrower chin; no mouth (a face piece: put it first, hair and hats go over it)",
+        "S": {13: [(7, "bcdddb")], 15: [(8, "bdddcb")], 16: [(9, "#bcb#")]},
+        "E": {12: [(11, "cddcb")], 14: [(13, "cb")]},
         "N": {},
-        "W": {13: [(6, "cd")], 14: [(5, "mccb")]}},
+        "W": {13: [(6, "cd")], 14: [(5, "bccb")]}},
     "elder": {"what": "an older face: a lined brow, sunken cheeks, a thinner jaw (a face piece: put it first)",
         "S": {12: [(8, "cbbc")], 13: [(7, "abdcba")], 15: [(8, "aadcaa")], 16: [(9, "#aca#")]},
         "E": {10: [(11, "cbcb")], 12: [(11, "cabca")], 14: [(13, "ba")], 15: [(12, "#a")]},
@@ -193,5 +194,4 @@ HAT = {"linen": [(120, 108, 86), (168, 156, 130), (208, 198, 172), (238, 232, 21
        "straw": [(120, 84, 24), (176, 136, 52), (218, 184, 90), (244, 222, 140)]}
 FEATHER = {"white": [(240, 240, 232), (170, 170, 160)], "red": [(230, 70, 50), (140, 26, 20)],
            "green": [(120, 200, 90), (40, 110, 44)]}
-LIPS = {"fair": (178, 82, 78), "tan": (138, 62, 54), "dark": (100, 44, 42)}
 OUTLINE = {"o": (36, 20, 12), "#": (30, 20, 17)}

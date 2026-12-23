@@ -281,62 +281,71 @@ def facet(p, name, pts, tone, rmp=GLASS):
 
 
 def fox(kind="facet"):
+    """Round 2 (the lead: "more fox, less dog"): a narrow muzzle, tall ears, a deep chest and a tucked waist on long slim
+    legs, and a brush as big as the body."""
     p = Pix()
     smooth = kind == "veins"
     R1, R2 = GLASS, GLASS_D
-    # tails first (behind): a brush of crystal
-    tails = {"facet": [[(16, 44), (8, 40), (3, 30), (6, 22)]], "shards": [[(16, 44), (9, 40), (5, 32)]],
-             "veins": [[(16, 44), (8, 42), (2, 34), (3, 25)], [(16, 43), (9, 36), (7, 26), (11, 18)], [(16, 45), (7, 47), (2, 44), (1, 38)]]}[kind]
-    for i, t in enumerate(tails):
-        if kind == "shards":
-            p.part(f"tail{i}", Pix.m_tube(t, (6, 4)), R1, lo=2, hi=7, r=2)
-        else:                                 # a brush: thin at the root, full in the middle, a point at the tip
-            mid = len(t) // 2
-            p.part(f"tail{i}", Pix.m_tube(t[:mid + 1], (3.6, 9.0)) | Pix.m_tube(t[mid:], (9.0, 1.6)), R1, lo=2, hi=7, r=3)
-        dots(p, [t[-1]], GLOWC, 7)
-    if kind == "shards":
-        for i, (x, y, a, h) in enumerate(((5, 31, 200, 9), (6, 28, 240, 11), (8, 27, 275, 9), (4, 34, 170, 8))):
-            X.spike(p, f"ts{i}", x, y, h, w=3.6, lean=(math.cos(math.radians(a)), math.sin(math.radians(a))), rmp=GLOWC,
+
+    def brush(name, pts, w=10.0):
+        mid = len(pts) // 2
+        p.part(name, Pix.m_tube(pts[:mid + 1], (3.4, w)) | Pix.m_tube(pts[mid:], (w, 1.4)), R1, lo=2, hi=7, r=3)
+        tx, ty = pts[-1]
+        tip = Pix.m_ell(tx, ty, 3.0, 3.0) & p.of(name)
+        p.paint(tip, GLOWC, d=1.5, on=[name])                                  # the white tip of a fox's brush, as light
+
+    if kind == "veins":                       # three tails, spread so each reads
+        brush("tail0", [(20, 42), (14, 35), (11, 25), (14, 16)], 7.0)
+        brush("tail2", [(20, 45), (13, 50), (6, 52), (2, 48)], 7.0)
+        brush("tail1", [(20, 43), (12, 43), (5, 38), (2, 30)], 7.5)
+    elif kind == "shards":
+        p.part("tail0", Pix.m_tube([(20, 43), (13, 44), (8, 40)], (4, 6)), R1, lo=2, hi=7, r=2)
+        for i, (x, y, a, h) in enumerate(((9, 41, 185, 9), (9, 39, 215, 12), (10, 38, 250, 11), (8, 43, 150, 8), (11, 37, 285, 7))):
+            X.spike(p, f"ts{i}", x, y, h, w=4.0, lean=(math.cos(math.radians(a)), math.sin(math.radians(a))), rmp=GLOWC,
                     along=(-math.sin(math.radians(a)), math.cos(math.radians(a))))
-    for nm, pts in (("leg_hf", [(21, 47), (22, 52), (21, 57)]), ("leg_ff", [(43, 46), (45, 52), (46, 57)])):
-        p.part(nm, Pix.m_tube(pts, (3.0, 1.6), smooth=False), R2, lo=1, hi=4.4, r=1)
-    body = [(13, 44), (16, 37), (24, 34), (35, 34), (44, 36), (47, 42), (44, 48), (32, 50), (19, 49)]
-    if smooth:
-        p.part("body", Pix.m_blob(body), R1, lo=1.5, hi=6, r=4, top=0.6)
-    else:                                     # cut faces: a lit back, a mid flank, a dark belly, a bright shoulder
-        p.part("body", Pix.m_poly(body, 0.4), R1, flat=3)
-        facet(p, "f_back", [(16, 37), (24, 34), (35, 34), (44, 36), (38, 39), (26, 39)], 6)
-        facet(p, "f_rump", [(13, 44), (16, 37), (26, 39), (20, 46)], 4.4)
-        facet(p, "f_flank", [(20, 46), (26, 39), (38, 39), (34, 47)], 3.2)
-        facet(p, "f_shoulder", [(38, 39), (44, 36), (47, 42), (43, 47), (34, 47)], 5)
-        facet(p, "f_belly", [(19, 49), (20, 46), (34, 47), (43, 47), (44, 48), (32, 50)], 1.6)
-    for nm, pts in (("leg_hn", [(18, 47), (17, 53), (18, 59)]), ("leg_fn", [(40, 47), (41, 53), (43, 59)])):
-        p.part(nm, Pix.m_tube(pts, (3.6, 1.8), smooth=False), R1, lo=2, hi=6, r=1)
-        dots(p, [(pts[-1][0] + 1, pts[-1][1])], GLOWC, 6)
-    # the head: a sharp wedge, two tall ears
-    p.part("ear_far", Pix.m_poly([(47, 30), (49.4, 21), (51.6, 30)], 0.4), R2, lo=2, hi=5, r=1)
-    head = [(44, 35), (48, 30), (54, 31), (62, 39), (61, 41.6), (53, 42.6), (46, 41)]
-    if smooth:
-        p.part("head", Pix.m_blob(head), R1, lo=2, hi=6.6, r=2)
     else:
-        p.part("head", Pix.m_poly(head, 0.4), R1, flat=4)
-        facet(p, "f_brow", [(44, 35), (48, 30), (54, 31), (55, 35), (48, 37)], 6.4)
-        facet(p, "f_jaw", [(46, 41), (48, 37), (55, 35), (62, 39), (61, 41.6), (53, 42.6)], 3)
-    p.part("ear_near", Pix.m_poly([(44, 33), (45, 22), (49.4, 31)], 0.4), R1, lo=3, hi=7, r=1)
-    dots(p, [(61, 40)], GLASS_D, 0)
-    glow(p, [(53, 35), (54, 35)], GLOWC, 7)                                                                                 # the eye is a spark
+        brush("tail0", [(20, 43), (12, 46), (6, 41), (4, 31)])
+    # the far legs: slim, a tone down
+    for nm, pts in (("leg_hf", [(27, 44), (25, 50), (27, 57)]), ("leg_ff", [(43, 44), (44, 50), (45.4, 57)])):
+        p.part(nm, Pix.m_tube(pts, (3.0, 1.4), smooth=False), R2, lo=1, hi=4.4, r=1)
+    body = [(18, 43), (20, 37.4), (27, 35), (35, 35.4), (41.6, 37), (45, 42), (43, 49.6), (35, 48.4), (27, 46.4), (21, 47.6)]
+    if smooth:
+        p.part("body", Pix.m_blob(body), R1, lo=1.5, hi=6, r=3, top=0.6)
+    else:                                     # cut faces: a lit back, a mid flank, a bright shoulder, a dark belly
+        p.part("body", Pix.m_poly(body, 0.4), R1, flat=3)
+        facet(p, "f_back", [(20, 37.4), (27, 35), (35, 35.4), (41.6, 37), (36, 40), (26, 40)], 6)
+        facet(p, "f_rump", [(18, 43), (20, 37.4), (26, 40), (22, 45)], 4.6)
+        facet(p, "f_shoulder", [(36, 40), (41.6, 37), (45, 42), (43, 49.6), (36, 46)], 5)
+        facet(p, "f_belly", [(21, 47.6), (22, 45), (36, 46), (35, 48.4), (27, 46.4)], 1.6)
+    # the near legs: a hind leg with its hock, a straight fore leg, small feet
+    p.part("leg_hn", Pix.m_tube([(23, 44), (20, 50), (22.4, 54), (22, 59)], (4.4, 1.6)), R1, lo=2, hi=6, r=1)
+    p.part("leg_fn", Pix.m_tube([(40, 45), (40.6, 52), (41.6, 59)], (3.4, 1.6), smooth=False), R1, lo=2, hi=6, r=1)
+    dots(p, [(23, 59), (43, 59)], GLOWC, 6)
+    # the neck carries the head high
+    p.part("neck", Pix.m_tube([(41, 41), (45, 36), (47.6, 31)], (7, 5)), R1, lo=2, hi=6.4, r=2)
+    p.paint(Pix.m_tube([(43, 44), (46, 39), (49, 34.6)], 2.6), GLOWC, d=0.5, on=[n for n in ("neck", "body", "f_shoulder") if n in p.names])            # the white bib, as light
+    # the head: a small skull, a long narrow muzzle, two tall ears
+    p.part("ear_far", Pix.m_poly([(49.6, 27.4), (52.6, 15.6), (55, 27.6)], 0.4), R2, lo=2, hi=5, r=1)
+    p.part("head", Pix.m_ell(49.6, 29.6, 4.6, 4.0), R1, lo=2, hi=6.6, r=2)
+    p.part("muzzle", Pix.m_tube([(52, 30.6), (60.6, 34.6)], (3.8, 1.6), smooth=False), R1, lo=2.5, hi=7, r=1, sep=None)
+    p.part("ear_near", Pix.m_poly([(45, 28.6), (46, 15), (51, 26.6)], 0.4), R1, lo=3, hi=7, r=1)
+    p.paint(Pix.m_poly([(46.4, 26), (46.8, 19), (49, 25)], 0.4), GLASS_D, d=-1.5, on=["ear_near"])                            # the ear's dark inside
+    dots(p, [(61, 35)], GLASS_D, 0)
+    if not smooth:
+        p.stroke([(46, 31), (50, 33.6), (55, 34.6)], -1.6, on=["head", "muzzle"])                                           # the cheek's cut edge
+    dots(p, [(52, 29)], GLASS_D, 0)
+    glow(p, [(53, 29)], GLOWC, 7)                                                                                           # the eye is a spark
     # the light inside
     if kind == "facet":
-        p.part("heart", Pix.m_ell(36, 42, 3.2, 2.6), GLOWC, lo=4, hi=7, r=1, sep=None)
-        glow(p, [(36, 42), (37, 41)], GLOWC, 7)
+        p.part("heart", Pix.m_ell(38.6, 42, 2.6, 2.2), GLOWC, lo=5, hi=7, r=1, sep=None)
     elif kind == "shards":
-        for i, (x, y, h) in enumerate(((20, 37, 7), (25, 34.6, 10), (31, 34, 12), (37, 34.6, 9), (42, 36, 6))):          # a ridge of crystal up the back
-            X.spike(p, f"sp{i}", x, y, h, w=4.4, lean=(-0.3, -0.95), rmp=GLOWC, along=(1, 0))
-        p.part("heart", Pix.m_ell(35, 43, 2.4, 2.0), GLOWC, lo=5, hi=7, r=1, sep=None)
+        for i, (x, y, h) in enumerate(((22, 38.6, 6), (26.6, 36.6, 9), (31.6, 36.4, 11), (36.6, 37, 8), (40.6, 38.4, 5))):  # a ridge of crystal up the back
+            X.spike(p, f"sp{i}", x, y, h, w=4.0, lean=(-0.3, -0.95), rmp=GLOWC, along=(1, 0))
+        p.part("heart", Pix.m_ell(38.6, 42.4, 2.2, 1.8), GLOWC, lo=5, hi=7, r=1, sep=None)
     else:                                     # light runs through it in veins and leaves a track behind each foot
-        for pts in ([(18, 44), (26, 41), (34, 43), (42, 40), (48, 36), (55, 36)], [(26, 41), (24, 47)], [(34, 43), (38, 48)], [(42, 40), (41, 46)]):
-            p.stroke(pts, 0, on=["body", "head", "leg_hn", "leg_fn"], absolute=7)
-        glow(p, [(8, 60), (11, 61), (26, 61), (30, 60)], GLOWC, 5)
+        for pts in ([(20, 42), (27, 40), (34, 41.6), (41, 41), (46, 35), (49, 31), (56, 33)], [(27, 40), (22, 50), (22, 58)], [(41, 41), (41, 52), (42, 58)]):
+            p.stroke(pts, 0, on=["body", "head", "neck", "muzzle", "leg_hn", "leg_fn"], absolute=7)
+        glow(p, [(12, 60), (15, 61), (31, 61), (34, 60)], GLOWC, 5)
     return p
 
 
