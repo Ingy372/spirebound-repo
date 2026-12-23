@@ -5,7 +5,7 @@ local monster = {}
 monster.description = "a dun fell pony"
 monster.experience = 10
 monster.outfit = {
-	lookType = 421, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
+	lookType = 2359, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }
 
 monster.health = 160

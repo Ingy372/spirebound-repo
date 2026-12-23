@@ -134,9 +134,12 @@ HERDS = {
                          loot=[(3606, 25000, 1), (5890, 40000, 2)], voices=["Go-bak, go-bak, go-bak!"]),
 }
 # HL10: the Fell Pony herds (one coat per herd, two meadows each: maps/floor2_herds.py PONIES), the beasts The First
-# Saddle gentles (lib/spirebound/mounts.lua). Looks: Tibia horses as placeholders until the Fell Pony art
-# (tools/gen_mounts.py MOUNTS keeps the same pictures for the mounts).
-for _name, _look in (("Dun Fell Pony", 421), ("Grulla Fell Pony", 437), ("Red Dun Fell Pony", 438)):
+# Saddle gentles (lib/spirebound/mounts.lua). Looks: the mount's own (tools/gen_mounts.py MOUNTS), so the wild herd
+# wears what the mount wears: our approved Dun (FB3, 2026-12-23); the Grulla and the Red Dun keep Tibia's horses until
+# they are drawn (HL10), and change here the day their look is installed there.
+import gen_mounts as _gm  # noqa: E402
+_MOUNT_LOOK = {m_["name"]: m_["look"] for m_ in _gm.MOUNTS}
+for _name, _look in ((n_, _MOUNT_LOOK[n_]) for n_ in ("Dun Fell Pony", "Grulla Fell Pony", "Red Dun Fell Pony")):
     HERDS[_name] = dict(desc="a " + _name.lower(), look=(_look, 0, 0, 0, 0, 0), corpse=4016, hp=160, xp=10, speed=200,
                         loot=[(3577, 30000, 2)], voices=["Hrrmph.", "*stamps*"], tame=True)
 

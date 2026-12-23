@@ -162,3 +162,24 @@ SpireTest.add("mounts: the yearling, the steer and the hart are gentled calmly, 
 	SpireTest.eq(M.mayGather(1, 100000, { day = day - 1, reed = D.GATHER_DAY.reed }, "reed"), "ok", "a new day")
 	SpireTest.eq(M.wildKeyOf("Chime Hart"), "chime_hart", "the beasts are known by name")
 end)
+
+SpireTest.add("mounts: the wild herds wear their mount's look, and so do the haltered and stabled stand-ins (FB3)", function()
+	local herds = 0
+	for _, m in ipairs(D.MOUNTS) do
+		if m.herd then
+			herds = herds + 1
+			local mt = MonsterType(m.name)
+			SpireTest.eq(mt ~= nil, true, m.name .. ": the wild herd's monster exists")
+			if mt then
+				SpireTest.eq(mt:outfit().lookType, m.look, m.name .. ": the herd wears the mount's look")
+			end
+		end
+	end
+	SpireTest.eq(herds, 3, "three herds, one per coat")
+	local dun = D.MOUNTS[1]
+	SpireTest.eq(dun.look, 2359, "the Dun Fell Pony mount wears our approved look")
+	for _, name in ipairs({ "Haltered Fell Pony", "Stabled Beast" }) do
+		local mt = MonsterType(name)
+		SpireTest.eq(mt ~= nil and mt:outfit().lookType, dun.look, name .. " starts in the Dun's look (its coat is set when it appears)")
+	end
+end)
