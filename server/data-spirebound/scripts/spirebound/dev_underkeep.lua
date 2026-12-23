@@ -15,6 +15,7 @@
 --                                (what the testers' 'leave' rule does; a follower does not rejoin while it carries it)
 --   /uk walk <room|boss> <file>  Wing 2: the steps from here to room n's middle (1-6) or beside the Drain Matron
 --   /uk wing                     where this character stands: wing 2 or not, health, monsters within 4 tiles
+--   /uk leave                    to the temple: out of the next scene's way (a character in a fight cannot log out)
 if os.getenv("SPIRE_LOADTEST") ~= "1" then
 	return
 end
@@ -227,6 +228,12 @@ function cmd.onSay(player, words, param)
 		end
 		local p, q = player:getPosition(), at or (m and m:getPosition())
 		out("uksick", player, { role = a, dx = q and p.x - q.x or 99, dy = q and p.y - q.y or 99 })
+	elseif c == "leave" then -- leave the scene for the temple: a character in a fight cannot log out, so a played scene's
+		-- characters would stand in the next one's way (UKSICK, 2026-12-23)
+		local town = player:getTown()
+		if town then player:teleportTo(town:getTemplePosition(), true) end
+		local p = player:getPosition()
+		out("ukleave", player, { x = p.x, y = p.y, z = p.z })
 	elseif c == "door" then -- stand just west of Wing 2's door (one step east walks onto it)
 		local src = WorldPoints.uk_door2
 		if src then player:teleportTo(Position(src.x - 1, src.y, src.z), true) end

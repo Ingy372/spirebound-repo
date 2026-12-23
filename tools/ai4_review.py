@@ -630,10 +630,10 @@ def uk_sick(role, walk):
     if role == "carrier":
         steps = [(3, "say", "/ai4 clean"), (1, "say", "/uk sick carrier"), (3, "say", "/uk sick fire {sparfile}")]
         steps += [(0.5, "walkfile", "{sparfile} 0.5")] if walk else []
-        return [steps + [(6 - (1.6 if walk else 0), "say", "/uk read")]]
+        return [steps + [(6 - (1.6 if walk else 0), "say", "/uk read"), (1, "say", "/uk leave")]]
     # the bystanders drink while they wait: the Matron's own blows nearly killed "near" in 9 seconds
     return [[(3, "say", "/ai4 clean"), (1, "say", "/uk sick " + role), (3, "say", "/uk drink"), (3, "say", "/uk drink"),
-             (3, "say", "/uk read")]]
+             (3, "say", "/uk read"), (5, "say", "/uk leave")]]
 
 
 def uk_sick_check(walk):
@@ -648,11 +648,17 @@ def uk_sick_check(walk):
     return check
 
 
+# The two scenes play one after the other, and each scene's characters go to the temple when it is over (/uk leave): a
+# character in the Matron's fight cannot log out, so they used to stay where they stood, and the next scene's burst hit
+# them (2026-12-23: the stays burst hit both scenes' bystanders; then the walks-away carrier walked into the stays
+# scene's carrier). The stays scene is over by about 20 seconds (the carrier fires at 8, reads at 14, leaves at 15, the
+# bystanders leave at about 16); the walks-away scene starts at 26.
 for walk in (False, True):
     tag = "UKSICK %s:" % ("walks away" if walk else "stays")
-    CASES.append(dict(name=tag + " carrier", voc=4, level=50, stay=2, delay=4, logins=uk_sick("carrier", walk), check=uk_sick_check(walk)))
-    CASES.append(dict(name=tag + " near", voc=4, level=50, stay=2, logins=uk_sick("near", walk), check=lambda L: (bool(uk_read(L)), str(uk_read(L)[:1]))))
-    CASES.append(dict(name=tag + " far", voc=4, level=50, stay=2, logins=uk_sick("far", walk), check=lambda L: (bool(uk_read(L)), str(uk_read(L)[:1]))))
+    later = 26 if walk else 0
+    CASES.append(dict(name=tag + " carrier", voc=4, level=50, stay=2, delay=4 + later, logins=uk_sick("carrier", walk), check=uk_sick_check(walk)))
+    CASES.append(dict(name=tag + " near", voc=4, level=50, stay=2, delay=later, logins=uk_sick("near", walk), check=lambda L: (bool(uk_read(L)), str(uk_read(L)[:1]))))
+    CASES.append(dict(name=tag + " far", voc=4, level=50, stay=2, delay=later, logins=uk_sick("far", walk), check=lambda L: (bool(uk_read(L)), str(uk_read(L)[:1]))))
 
 
 def uk_fighter(which, slot, level, voc, partner_heal=False, rounds=50):
