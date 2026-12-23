@@ -78,7 +78,30 @@ SpireI18n.sentences = sentences
 -- Pure: translate one text for a language. Returns the text unchanged if nothing matches.
 -- When the whole text is unknown, it is tried as a run of known parts (each part one or more whole
 -- sentences); only a text whose every part is known is translated, so a line is never half English.
+-- Pure: numbers the English way (4,950 and 1,234,567) written the way Portuguese and Spanish write them (4.950,
+-- 1.234.567). Only digits already grouped with commas change: a list ("1, 2") or a plain number (a year, an id) never
+-- does. Every translated line passes through it (SpireI18n.translate), so no reply needs its own formatter.
+SpireI18n.POINT_THOUSANDS = { pt = true, es = true }
+function SpireI18n.numbers(lang, text)
+	if not SpireI18n.POINT_THOUSANDS[lang] or type(text) ~= "string" or not text:find("%d,%d%d%d") then
+		return text
+	end
+	local out, n = text, 1
+	while n > 0 do -- 1,234,567 takes two passes: 1.234,567, then 1.234.567
+		out, n = out:gsub("(%d),(%d%d%d)%f[%D]", "%1.%2")
+	end
+	return out
+end
+
 function SpireI18n.translate(lang, text, depth)
+	local out = SpireI18n.translateParts(lang, text, depth)
+	if (depth or 0) == 0 and out ~= text then
+		out = SpireI18n.numbers(lang, out)
+	end
+	return out
+end
+
+function SpireI18n.translateParts(lang, text, depth)
 	local d = SpireI18n.dict[lang]
 	if not d or type(text) ~= "string" then
 		return text

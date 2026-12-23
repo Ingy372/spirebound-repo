@@ -140,6 +140,25 @@ def coverage():
     return done, total
 
 
+ENGLISH_THOUSANDS = re.compile(r"\d,\d{3}(?!\d)")
+
+
+def number_problems(files):
+    """Portuguese and Spanish write 4.950, not 4,950 (2026-12-23, seen in the client in Miller Agna's offer). Numbers the
+    game fills in are changed by SpireI18n.numbers, which SpireI18n.translate runs on every translated line; this makes sure
+    that is still so, and that no translation writes a fixed number the English way."""
+    out = []
+    lib = (ROOT / "server/data-spirebound/lib/spirebound/i18n.lua").read_text(encoding="utf-8")
+    if "function SpireI18n.numbers" not in lib or "SpireI18n.numbers(lang, out)" not in lib:
+        out.append("SpireI18n.translate no longer runs SpireI18n.numbers: Portuguese and Spanish would show 4,950")
+    for f in files:
+        for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            strings = re.findall(r'"((?:[^"\\]|\\.)*)"', line)
+            if len(strings) >= 2 and ENGLISH_THOUSANDS.search(strings[-1]):
+                out.append(f"{f.name}:{n}: a number written the English way in a translation: {strings[-1][:80]!r}")
+    return out
+
+
 def main():
     if "--missing" in sys.argv:
         name = sys.argv[sys.argv.index("--missing") + 1]
@@ -155,6 +174,7 @@ def main():
     stale = [f.read_bytes() if f.exists() else b"" for f in files] != before
     if fresh.returncode or stale:
         probs.append("the Lua tables differ from what tools/gen_i18n.py writes now (run it and commit both)")
+    probs += number_problems(files)
     for p in probs:
         print("PROBLEM:", p)
     done, total = coverage()

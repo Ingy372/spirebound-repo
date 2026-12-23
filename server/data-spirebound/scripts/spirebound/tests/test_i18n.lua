@@ -167,3 +167,20 @@ SpireTest.add("i18n: a pop-up's lines, buttons and choices, and the Journal's in
 	SpireTest.eq(SpireI18n.translateLine("pt", "  [x] Reach level 8 (8/8)"), "  [x] Chegue ao nível 8 (8/8)", "the indent and the tick are kept")
 	SpireTest.eq(SpireI18n.translateLine("es", "  [ ] Nobody translated this"), "  [ ] Nobody translated this", "unknown stays English")
 end)
+
+SpireTest.add("i18n: Portuguese and Spanish write thousands with a point (4.950), English keeps its comma", function()
+	SpireTest.eq(SpireI18n.numbers("pt", "600 de ouro, 4,950 de experiência"), "600 de ouro, 4.950 de experiência", "pt")
+	SpireTest.eq(SpireI18n.numbers("es", "1,234,567 y 12,000, luego 3."), "1.234.567 y 12.000, luego 3.", "es, millions, a comma after")
+	SpireTest.eq(SpireI18n.numbers("pt", "Andares 1, 2 e 3; 2026; 1267, 1308; 12,3456"), "Andares 1, 2 e 3; 2026; 1267, 1308; 12,3456",
+		"lists, years, positions and odd groups are left alone")
+	SpireTest.eq(SpireI18n.numbers("en", "4,950"), "4,950", "English unchanged")
+	-- the line Miller Agna really sends (seen in the client 2026-12-23 as "4,950 de experiência")
+	local q = SpireQuests.get("q1_1")
+	local line = q.offer .. " " .. SpireQuests.rewardText(q.reward) .. " Say {yes} or {no}."
+	for _, lang in ipairs({ "pt", "es" }) do
+		local out = SpireI18n.translate(lang, line)
+		SpireTest.eq(out ~= line, true, lang .. ": Agna's offer is translated")
+		SpireTest.eq(out:find("4,950", 1, true) == nil and out:find("4.950", 1, true) ~= nil, true, lang .. ": " .. out)
+	end
+	SpireTest.eq(SpireI18n.translate("en", line), line, "English line unchanged")
+end)

@@ -1,6 +1,7 @@
 # Builds server/data-spirebound/lib/spirebound/i18n_pt.lua and i18n_es.lua from one table
 # (pt and es sit side by side so none is forgotten). Kept in the repo as tools/gen_i18n.py.
 import os
+import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "server", "data-spirebound", "lib", "spirebound")
@@ -180,6 +181,16 @@ def lua_str(s):
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'
 
 
+def numbers(s):
+    """4,950 as Portuguese and Spanish write it, 4.950: the same rule as SpireI18n.numbers in the game (lib/spirebound/i18n.lua),
+    which changes the numbers the game fills in; this one changes the numbers written into the translations themselves"""
+    while True:
+        t = re.sub(r"(\d),(\d{3})(?!\d)", r"\1.\2", s)
+        if t == s:
+            return t
+        s = t
+
+
 def main():
     for lang, idx in (("pt", 1), ("es", 2)):
         out = [
@@ -188,18 +199,18 @@ def main():
             "SpireI18n.register(" + lua_str(lang) + ", {",
         ]
         for row in EXACT:
-            out.append(f"\t[{lua_str(row[0])}] = {lua_str(row[idx])},")
+            out.append(f"\t[{lua_str(row[0])}] = {lua_str(numbers(row[idx]))},")
         out.append("}, {")
         for row in RULES:
             extra = (", { " + ", ".join(str(i) for i in row[3]) + " }") if len(row) > 3 else ""
-            out.append(f"\t{{ {lua_str(row[0])}, {lua_str(row[idx])}{extra} }},")
+            out.append(f"\t{{ {lua_str(row[0])}, {lua_str(numbers(row[idx]))}{extra} }},")
         out.append("}, { exact = {")
         for row in ITEM_EXACT:
-            out.append(f"\t[{lua_str(row[0])}] = {lua_str(row[idx])},")
+            out.append(f"\t[{lua_str(row[0])}] = {lua_str(numbers(row[idx]))},")
         out.append("}, rules = {")
         for row in ITEM_RULES:   # (a list part can hold parts translated in turn: a meadow inside a herd's line)
             extra = (", { " + ", ".join(str(i) for i in row[3]) + " }") if len(row) > 3 else ""
-            out.append(f"\t{{ {lua_str(row[0])}, {lua_str(row[idx])}{extra} }},")
+            out.append(f"\t{{ {lua_str(row[0])}, {lua_str(numbers(row[idx]))}{extra} }},")
         out.append("} })")
         with open(os.path.join(OUT, f"i18n_{lang}.lua"), "w", encoding="utf8", newline="\n") as f:
             f.write("\n".join(out) + "\n")
