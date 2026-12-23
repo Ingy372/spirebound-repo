@@ -444,6 +444,9 @@ def chest_spot(gid, frm):
     return best
 
 
+STEP_DOWN = 6          # (lead, 2026-12-23) a ground stepped down to tops out at most this many levels under its own
+
+
 class Tester:
     """One self-playing tester: the head for one class, driving one client."""
 
@@ -496,6 +499,10 @@ class Tester:
 
     def play(self, steps, label, limit=900):
         if self.stop_flag.is_set():
+            raise StopRun()
+        # (lead, 2026-12-23: "the run stops on time") past the run's end nothing new is played: last night's run went
+        # on 11 minutes, finishing laps and town trips after 05:55 and into the raid session's window
+        if time.time() > getattr(self, "end", 1e18):
             raise StopRun()
         before = dict(self.st)
         t = time.time()
@@ -863,16 +870,21 @@ class Tester:
                     self.note(f"quest reported: {name} to {r['who']}")
                     del held[name]
         givers = []
+        # (lead, 2026-12-23: "quest givers and the taskmaster are visited only when there is something to hand in or
+        # take at this level, not every trip") a giver is visited only for a quest of theirs it has not been offered yet;
+        # every level-up used to send it round all of them again (12 to 16 minutes a trip with no experience)
+        offered = self.__dict__.setdefault("quests_offered", set())
         for r in rows:                                           # (2) ask for the work its level allows
             q = r.get("quest")
             # (Floor 2's jobs and errands go through its quest log: f2_errand)
             if not q or r["how"] != "played" or q["floor"] != floor or floor != 1 or r["name"] in held:
                 continue
-            if (r["who"], lvl) in asked or r["who"] in givers or r["who"] == "Guide Pell":
+            if r["name"] in offered or r["who"] in givers or r["who"] == "Guide Pell":
                 continue
             givers.append(r["who"])
         for who in givers[:max(0, 3 - visits)]:
             asked.add((who, lvl))
+            offered.update(r["name"] for r in rows if r["who"] == who)
             word = "quest"
             said = self.npc_talk(who, [word, "yes"], f"quest from {who}")
             if "It's in your quest log" in said:
@@ -916,10 +928,8 @@ class Tester:
         words = []
         if done:
             words.append("report")
-        elif held and want and held["monster"] != want["monster"] and held.get("kills", 0) < held["count"] // 2:
-            words.append("cancel")                   # under half done and the next ground has other monsters
         elif held:
-            want = None                              # half done: it keeps hunting for it
+            return                                   # (lead, 2026-12-23) held and not done: no trip to the taskmaster
         if want:
             words.append(want["monster"].lower())
         if not words:
@@ -953,6 +963,7 @@ class Tester:
             cooling[want["id"]] = self.played + 3600
             self.note(f"hunting task {want['monster']}: done recently; another ground's task until then")
         elif want and not self.task:
+            cooling[want["id"]] = self.played + 3600     # not asked again for an hour of play
             self.wd.trouble(self, "refused", f"{master} gave no {want['monster']} task: {said[-160:]}")
 
     def heard_log(self):
@@ -1216,9 +1227,13 @@ class Tester:
         # (triage 2026-12-07: the Ranger went back to Sproutling Glade 268 times and died 265 times)
         ok = [g for g in fits if self.avoid.get(g["id"], 0) <= self.played]
         if not ok:
-            easier = [g for g in solo if g["hi"] < lvl and self.avoid.get(g["id"], 0) <= self.played]
-            ok = [max(easier, key=lambda g: g["lo"])] if easier else \
-                [min(fits, key=lambda g: self.avoid.get(g["id"], 0))]
+            # (lead, 2026-12-23: "after two deaths in a ground with potions bought, step down one ground, never far below
+            # level") one ground down, its top level at most STEP_DOWN under its own; the Mystic went to Sproutling Glade
+            # (levels 5-10) at level 23 and still died there. Past that it goes back to the ground it left longest ago
+            easier = [g for g in solo if lvl - STEP_DOWN <= g["hi"] < lvl and self.avoid.get(g["id"], 0) <= self.played]
+            near = fits + [g for g in solo if lvl - STEP_DOWN <= g["hi"] < lvl]
+            ok = [max(easier, key=lambda g: (g["hi"], g["lo"]))] if easier else \
+                [min(near, key=lambda g: self.avoid.get(g["id"], 0))]
         fits = ok
         line = (self.upgrade_line + " " + getattr(self, "quest_text", "")).lower()   # (HL13: Floor 2's quest log)
         for g in fits:                                       # a quest that names a ground goes first

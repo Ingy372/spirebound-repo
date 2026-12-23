@@ -1789,7 +1789,12 @@ function handlers.walk(player)
         stepData.lastMove = now()
         -- (night run) time spent fighting is not time lost walking, up to 90 seconds a step (NR16: surrounded by seven
         -- wolves on a walk, a Ranger fought on for good and its batch outran the tester's 15-minute wait)
-        if plan.fair and (stepData.fightExt or 0) < 90 then
+        -- (lead, 2026-12-23: "a tester pinned by monsters fights its way out instead of trying to walk") two or more
+        -- monsters next to it is pinned: it fights them all down (up to 10 minutes) before the walk counts again; the
+        -- Meadow Wasps in the Waspgrass tunnel timed out three walks in a row on the old 90 seconds
+        local adj = 0
+        for _, m in ipairs(monsters(player)) do if m.d <= 1 then adj = adj + 1 end end
+        if plan.fair and (stepData.fightExt or 0) < (adj >= 2 and 600 or 90) then
             stepT = stepT + TICK / 1000
             stepData.fightExt = (stepData.fightExt or 0) + TICK / 1000
         end
