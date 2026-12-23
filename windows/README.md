@@ -41,7 +41,9 @@ Grok Bot (its cloud computer runs Linux; the setup script installs the client wi
 1. Open Tailscale from the Start menu on this PC and make sure it says *Connected*.
 2. Restart the server (Stop-Spirebound, then Start-Spirebound).
 3. Double-click `windows\Open-Friend-Access.bat` and click *Yes* on the administrator prompt. It shows your
-   Tailscale address (starts with 100.). It only opens the game's ports, and only on that address.
+   Tailscale address (starts with 100.). It only opens the game's ports, and only on that address. It also sets
+   itself up to come back after every restart of the PC (before 2026-12-22 a restart quietly closed it); run it once
+   more if you ran it before that day.
 4. In the Tailscale admin console (login.tailscale.com) under **Access controls**, keep the bot away from your other
    devices: add `"tag:grokbot": ["autogroup:admin"]` to `"tagOwners"`, make sure the general rule is for
    `"autogroup:member"` (not `"*"`), and add the rule
@@ -67,7 +69,9 @@ Grok Bot (its cloud computer runs Linux; the setup script installs the client wi
    brief); its character is "Grok Tester".
 3. When the bot sends its report, save it in `docs\playtests\` or paste it to Claude.
 
-If Open-Friend-Access shows no prompt or your friend can't connect (Tailscale was off when the PC started), Share-Client also opens a *Tailscale relay* window that does the same job without administrator rights; leave it open while friends play.
+To check from a phone on Tailscale: open `http://YOUR-100-ADDRESS:8080/wiki` in its browser; the wiki should load.
+
+If Open-Friend-Access shows no prompt or your friend still can't connect, Share-Client also opens a *Tailscale relay* window that does the same job without administrator rights; leave it open while friends play.
 
 To shut it again: `windows\Close-Friend-Access.bat`.
 
