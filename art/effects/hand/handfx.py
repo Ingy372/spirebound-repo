@@ -9,6 +9,10 @@
   python art/effects/hand/handfx.py --check                         # every hand effect keeps the manner's rules
   python art/effects/hand/handfx.py missile lance_arrow --beside 49 4   # a missile: its nine directions, and in flight
 
+  python art/effects/hand/handfx.py stage                           # the eighteen built as the game takes them, in a
+                                                                    # staging folder, and proved against the letters
+  python art/effects/hand/handfx.py install                         # ON JAY'S YES ONLY: the staged build into the game files
+
 A missile is the same kind of file with a line "# missile e ne": its frames are the directions drawn by hand, in that
 order (one tile each). The directions not drawn are turned or mirrored from those, pixel for pixel (north from east,
 north-west from north-east, and so on), so two drawings make all eight; any direction may be drawn itself instead.
@@ -301,8 +305,109 @@ def put(name, n, x, y, art):
     _join(name, head, frames)
 
 
+STAGE = ROOT / ".local" / "staging" / "fx_hand"
+
+
+def _maker():
+    sys.path.insert(0, str(HERE.parent))
+    import make_fx
+    import paints
+    return make_fx, paints
+
+
+def _unpack(game):
+    """The packed sheets read back the way the client reads them: every 64x64 frame, in order."""
+    import json
+    import lzma
+    m = json.loads((game / "effects.json").read_text())
+    frames = []
+    for sh in m["sheets"]:
+        raw = (game / sh["file"]).read_bytes()
+        i = 0
+        while raw[i] == 0:                                  # the padded header: 70 0A FA 80 24, then the size
+            i += 1
+        i += 5
+        while raw[i] & 0x80:
+            i += 1
+        bmp = lzma.decompress(raw[i + 1:], format=lzma.FORMAT_ALONE)
+        off = int.from_bytes(bmp[10:14], "little")
+        px = np.frombuffer(bmp[off:off + 384 * 384 * 4], np.uint8).reshape(384, 384, 4)[::-1][..., [2, 1, 0, 3]]
+        for k in range(sh["count"]):
+            frames.append(px[(k // 6) * 64:(k // 6) * 64 + 64, (k % 6) * 64:(k % 6) * 64 + 64])
+    return m, frames
+
+
+def build(out_dir, game_dir):
+    """Every effect in paints.EFFECTS from its letters: frame PNGs in out_dir/<name>/, then the maker's own packing."""
+    make_fx, paints = _maker()
+    for name, eid, n, ms, _ in paints.EFFECTS:
+        if marks(name)[0]:
+            raise SystemExit(f"{name}: a missile or a loop cannot stand in for effect {eid}")
+        _, fs = load(name)
+        if len(fs) != n:
+            raise SystemExit(f"{name}: the game shows effect {eid} in {n} frames; the letters hold {len(fs)}")
+        d = out_dir / name
+        d.mkdir(parents=True, exist_ok=True)
+        for old in d.glob("frame_*.png"):
+            old.unlink()
+        for i, f in enumerate(fs):
+            Image.fromarray(f).save(d / f"frame_{i:02d}.png")
+    keep = make_fx.OUT, make_fx.GAME
+    make_fx.OUT, make_fx.GAME = out_dir, game_dir
+    try:
+        make_fx.pack()
+    finally:
+        make_fx.OUT, make_fx.GAME = keep
+    return paints.EFFECTS
+
+
+def prove(game_dir):
+    """The packed build read back and held against the letters, pixel for pixel; a strip of each built effect."""
+    sys.path.insert(0, str(ROOT / "art" / "workbench"))
+    import fxview
+    m, frames = _unpack(game_dir)
+    bad = 0
+    strips = []
+    for e in m["effects"]:
+        _, fs = load(e["name"])
+        built = frames[e["first"]:e["first"] + e["frames"]]
+        same = len(built) == len(fs) and all(np.array_equal(a, b) for a, b in zip(built, fs))
+        soft = any(((b[..., 3] > 0) & (b[..., 3] < 255)).any() for b in built)
+        bad += (not same) or soft
+        print(f"{e['id']} {e['name']}: {e['frames']} frames, {e['ms']} ms each, "
+              f"{'the built frames are the letters, pixel for pixel' if same else 'THE BUILT FRAMES DIFFER FROM THE LETTERS'}"
+              f"{'; SEE-THROUGH PIXELS' if soft else ''}")
+        strips.append(fxview.strip([Image.fromarray(np.ascontiguousarray(b)) for b in built], zoom=2))
+    W = max(s.width for s in strips)
+    im = Image.new("RGB", (W, sum(s.height + 2 for s in strips)), (150, 150, 150))
+    y = 0
+    for s in strips:
+        im.paste(s.convert("RGB"), (0, y))
+        y += s.height + 2
+    path = game_dir.parent / "staged_strips.png"
+    im.save(path)
+    print(path)
+    return bad
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
+    if args and args[0] == "stage":                         # build the eighteen as the game takes them; installs nothing
+        build(STAGE / "output", STAGE / "game")
+        sys.exit(1 if prove(STAGE / "game") else 0)
+    if args and args[0] == "install":                       # ON JAY'S YES ONLY (the lead runs it): into the game's own files
+        if "--yes-jay-approved" not in args:
+            raise SystemExit("install puts the hand effects into the game's files; the lead runs it on Jay's yes: "
+                             "handfx.py install --yes-jay-approved")
+        make_fx, _ = _maker()
+        build(make_fx.OUT, make_fx.GAME)
+        if prove(make_fx.GAME):
+            raise SystemExit("the built frames do not match the letters: nothing more was done")
+        (HERE / "installed.json").write_text('{"about": "effects whose game frames come from the letters in this folder '
+                                             '(handfx.py install); make_fx.py leaves their frames alone", "all": true}\n')
+        print("In the game files. Next: python tools/install_effects.py client ; python tools/install_effects.py check ; "
+              "then restart any open client (the server needs nothing: no id or frame count changed).")
+        sys.exit(0)
     if args and args[0] == "text":                          # text <name> <frame>
         text(args[1], int(args[2]))
         sys.exit(0)
