@@ -264,6 +264,21 @@ class Party:
                 t.play(steps, f"party: down from the labyrinth by {point}")
         self.together(fn, "out of the labyrinth")
 
+    TODO = re.compile(r"Still to do: finish (.+?)'s (.+?)\.")
+
+    def finish_key(self):
+        """(party proof 2026-12-23: the hall's door said "Stair Key (2 of 3 pieces). Still to do: finish Hunter Brannoch's
+        Iron for the Stair" on every try, the quest hunted and never reported) a member the door sent back reports what
+        it named to whoever gives it, as a player reads the door and goes."""
+        def fn(t):
+            todo = [m for m in t.heard_log()[-200:] if self.TODO.search(m)]
+            if not todo:
+                return
+            who, quest = self.TODO.search(todo[-1]).groups()
+            said = t.npc_talk(who, ["report"], f"party: report {quest} to {who}")
+            self.note("stair_key_report", who=t.tag, to=who, quest=quest, said=said[:200])
+        self.together(fn, "the Stair Key's last piece")
+
     def labyrinth(self):
         """On foot through the three levels: on each, walk to the teleport up and step onto it."""
         w = HD.wp()
@@ -495,6 +510,7 @@ class Party:
                 break
             if attempt:
                 self.out_of_labyrinth()
+                self.finish_key()
             self.ready_up("before the labyrinth" + (f" (try {attempt + 1})" if attempt else ""))
             self.gather("gate_pass_1", "the Pass again")
             if self.labyrinth():
