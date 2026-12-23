@@ -778,9 +778,10 @@ for n, (role, voc) in enumerate((("Blade", 4), ("Arcanist", 1), ("Mystic", 2))):
 
 # FB8: the first-kill rewards (scripts/spirebound/first_kill.lua; scene commands in dev_first_kill.lua). A Vanguard and an
 # Arcanist at level 50 finish the floor boss from 3% health through the real fight (credit, last hit, death, first kill;
-# for this run a party of test characters counts). Then: both glow, the weapon in hand is lit, the last hitter holds a
-# bound Last Blow Shard that will not drop on the floor or go in a trade, the Weaponsmith's upgrade takes it in place of
-# the Hearth Shards, the glow moves to the next weapon taken up, and after logging out and in the glow is still there.
+# for this run a party of test characters counts). Then: the last hitter holds a bound Last Blow Shard that will not
+# drop on the floor or go in a trade, and the Weaponsmith's upgrade takes it in place of the Hearth Shards. No weapon is
+# marked with a glow, not after the kill, nor one put down and taken up, nor after logging in again (FB20: Jay said no
+# to the boss glow once he saw it, Q169).
 def fk_fighter(boss, floor, voc, slot):
     skill = "/uk skill 75 18" if voc == 4 else "/uk skill 30 55"
     hits = ["heavy strike", "rending blow"] if voc == 4 else ["ember strike", "volt strike"]
@@ -797,7 +798,7 @@ def fk_fighter(boss, floor, voc, slot):
           (1, "say", "/fk upgrade %d" % floor), (1, "say", "/fk look upgraded"),
           (1, "say", "/fk hand down {sparfile}.h"), (0.5, "rawfile", "{sparfile}.h"), (1.5, "say", "/fk look down"),
           (1, "say", "/fk hand up {sparfile}.h"), (0.5, "rawfile", "{sparfile}.h"), (1.5, "say", "/fk look up")]
-    return [s, [(3, "say", "/fk read relog")]]   # a second login: the glow is still there
+    return [s, [(3, "say", "/fk read relog")]]   # a second login: still no glow
 
 
 def fk_check(floor):
@@ -809,18 +810,18 @@ def fk_check(floor):
         dn, upl = looks.get("down", {}), looks.get("up", {})
         sh = "shards%d" % floor
         holder = str(k.get(sh, "0")) == "1"
-        ok = (str(k.get("cleared" if floor == 1 else "cleared2")) == "1" and str(k.get("glow")) == "1" and str(k.get("lit")) == "1"
-              and k.get("lasthit", "-") != "-" and dn.get("floor") == "plain" and upl.get("hand") == "Spirebound_Glow"
-              and str(r.get("glow")) == "1" and str(r.get("lit")) == "1")
+        ok = (str(k.get("cleared" if floor == 1 else "cleared2")) == "1" and str(k.get("lit")) == "0"
+              and k.get("lasthit", "-") != "-" and dn.get("floor") == "plain" and upl.get("hand") == "plain"
+              and str(r.get("lit")) == "0")
         if holder:
             ok = ok and str(d.get(sh)) == "1" and str(d.get("onfloor")) == "0" and str(t.get(sh)) == "1" \
                 and str(up.get("ok")) == "1" and str(up.get("after")) == "0"
-        return ok, ("floor cleared %s; glow %s, lit %s; last hit %s; this one holds the shard: %s; after the drop %s on hand, %s "
+        return ok, ("floor cleared %s; credited %s, weapon lit %s (want 0); last hit %s; this one holds the shard: %s; after the drop %s on hand, %s "
                     "on the floor; after the trade %s; upgrade ok %s (tier %s, shards %s -> %s); weapon put down: on the floor %s, "
-                    "taken up again: in hand %s; after logging in again glow %s lit %s") % (
-            k.get("cleared" if floor == 1 else "cleared2"), k.get("glow"), k.get("lit"), k.get("lasthit"), holder,
+                    "taken up again: in hand %s; after logging in again lit %s") % (
+            k.get("cleared" if floor == 1 else "cleared2"), k.get("credited"), k.get("lit"), k.get("lasthit"), holder,
             d.get(sh), d.get("onfloor"), t.get(sh), up.get("ok"), up.get("tier"), up.get("before"), up.get("after"),
-            dn.get("floor"), upl.get("hand"), r.get("glow"), r.get("lit"))
+            dn.get("floor"), upl.get("hand"), r.get("lit"))
     return check
 
 

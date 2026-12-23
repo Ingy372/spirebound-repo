@@ -2,15 +2,15 @@
 -- was started with SPIRE_LOADTEST=1 (the test copies), and only for the loadbotN@localhost test accounts.
 --   /fk prep <floor>              the floor is not yet cleared, and for this run a party of test characters counts
 --                                 (on the real server a test party's kill never counts: Floors.onlyTesters); this
---                                 character's glow, waiting rewards and shards from earlier runs are cleared
+--                                 character's waiting rewards and shards from earlier runs are cleared
 --   /fk boss <axe|aurochs> <file> <slot>   the floor boss at its spawn, set to 3% health, this character beside it
 --                                 (slot 0-7 beside it, 8-9 four tiles off); its id into the file. The last blows, the credit, the death and the
 --                                 first kill are the real fight's own code.
 --   /fk safe                      after the kill: to the Hearthgate temple, healed (the boss room's others keep hitting)
---   /fk weapon                    a weapon of this character's class in hand (so the glow has something to light)
+--   /fk weapon                    a weapon of this character's class in hand (to check no first-kill glow lights it, FB20)
 --   /fk hand <down|up> <file>     writes the packet that puts the weapon in hand down on the floor east, or takes it
---                                 back up into the hand (the test client sends it: the real move, so the glow follows)
---   /fk look [tag]                the glow on the weapon in hand and on a weapon lying east
+--                                 back up into the hand (the test client sends it: the real move)
+--   /fk look [tag]                any shader on the weapon in hand and on a weapon lying east (there should be none)
 --   /fk packet <drop|trade> <file> [partner]   puts this character's Last Blow Shard in the ammo slot and writes the
 --                                 packet that drops it on the floor, or offers it in trade to the partner (sent with
 --                                 the test client's "rawfile")
@@ -22,6 +22,12 @@ if os.getenv("SPIRE_LOADTEST") ~= "1" then
 end
 
 local F = setmetatable({}, { __index = function(_, k) return SpireFirstKill[k] end }) -- looked up when used: the scripts load in no fixed order
+
+-- a weapon, not a shield, ammunition or an empty hand
+local function isWeapon(it)
+	local t = ItemType(it:getId()):getWeaponType()
+	return t ~= WEAPON_NONE and t ~= WEAPON_SHIELD and t ~= WEAPON_AMMO
+end
 
 local function isBot(player)
 	local q = db.storeQuery("SELECT `email` FROM `accounts` WHERE `id` = " .. player:getAccountId())
@@ -95,7 +101,7 @@ end
 local function handWeapon(player)
 	for _, slot in ipairs({ CONST_SLOT_LEFT, CONST_SLOT_RIGHT }) do
 		local it = player:getSlotItem(slot)
-		if it and F.glows(ItemType(it:getId()):getWeaponType()) then
+		if it and isWeapon(it) then
 			return it
 		end
 	end
@@ -121,8 +127,6 @@ function cmd.onSay(player, words, param)
 			Floors.recordClear(floor - 1, { player:getName() }, player:getName(), 0)
 		end
 		counting = true
-		player:kv():scoped("spirebound-bossglow"):remove("floor")
-		kv.scoped("spirebound-lastblow-pending"):remove(player:getName() .. ":glow")
 		kv.scoped("spirebound-lastblow-pending"):remove(player:getName() .. ":shard")
 		for f = 1, 2 do
 			while F.useShard(player, f) do end
@@ -173,7 +177,7 @@ function cmd.onSay(player, words, param)
 			local t = Tile(Position(p.x + 1, p.y, p.z))
 			local w = nil
 			for _, it in ipairs(t and t:getItems() or {}) do
-				if F.glows(ItemType(it:getId()):getWeaponType()) then w = it end
+				if isWeapon(it) then w = it end
 			end
 			if w then
 				hex = "78" .. le16(p.x + 1) .. le16(p.y) .. string.format("%02x", p.z) .. le16(w:getId())
@@ -182,12 +186,12 @@ function cmd.onSay(player, words, param)
 		end
 		write(b, hex)
 		out("fkhand", player, { kind = a, ready = hex ~= "" and 1 or 0 })
-	elseif c == "look" then -- the glow on the weapon in hand, and on a weapon lying on the floor east
+	elseif c == "look" then -- any shader on the weapon in hand, and on a weapon lying on the floor east
 		local p = player:getPosition()
 		local t = Tile(Position(p.x + 1, p.y, p.z))
 		local lying = "none"
 		for _, it in ipairs(t and t:getItems() or {}) do
-			if F.glows(ItemType(it:getId()):getWeaponType()) then lying = it:getShader() ~= "" and it:getShader() or "plain" end
+			if isWeapon(it) then lying = it:getShader() ~= "" and it:getShader() or "plain" end
 		end
 		local w = handWeapon(player)
 		out("fklook", player, { tag = a ~= "" and a or "-", hand = w and (w:getShader() ~= "" and w:getShader() or "plain") or "empty",
@@ -245,10 +249,10 @@ function cmd.onSay(player, words, param)
 				if t and t:getItemById(F.SHARD) then onFloor = onFloor + 1 end
 			end
 		end
-		out("fkread", player, { tag = a ~= "" and a or "-", glow = F.hasGlow(player) and 1 or 0, lit = w and (w:getShader() == F.GLOW and 1 or 0) or -1,
+		out("fkread", player, { tag = a ~= "" and a or "-", lit = w and (w:getShader() ~= "" and 1 or 0) or -1,
 			shards1 = n[1], shards2 = n[2], onfloor = onFloor, cleared = Floors.get(1).bossDeadAt and 1 or 0,
 			cleared2 = Floors.get(2).bossDeadAt and 1 or 0, lasthit = F.trace and F.trace.shard or "-",
-			glowed = F.trace and #F.trace.glow or 0 })
+			credited = F.trace and #F.trace.credit or 0 })
 	end
 	return true
 end

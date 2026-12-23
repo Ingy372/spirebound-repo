@@ -1,7 +1,6 @@
 -- A floor boss's FIRST kill (DESIGN.md 3.2, roadmap FB8): on top of the floor title and "Last Blow (Floor N)",
---   * every credited fighter earns the boss glow: a gold shimmer on whatever weapon they hold, for good (the client
---     draws it with the "Spirebound Glow" item shader, client/modules/game_spirebound_glow); it follows the weapon in
---     hand, and leaves a weapon put down;
+--   * (the boss glow on credited fighters' weapons was built and taken out again: Jay saw it and said no, Q169, roadmap
+--     FB20; a different reward for everyone credited is asked in QUESTIONS.md;)
 --   * the climber who struck the last blow gets a Last Blow Shard (Floor N): bound to them (it cannot be traded, dropped
 --     or handed over, and only its owner can use it), and an upgrade material only: at the Weaponsmith it stands in for
 --     all the shards of one tier-up of that floor's gear (the gold is still paid). No stats, no weapon.
@@ -10,49 +9,13 @@
 SpireFirstKill = SpireFirstKill or {}
 local F = SpireFirstKill
 
-F.GLOW = "Spirebound Glow"   -- the client's item shader of that name
 F.SHARD = 16123              -- the Last Blow Shard (named in data/item_renames_firstkill.json; its own icon is an art request)
 F.A_OWNER, F.A_FLOOR = "spire_lb_owner", "spire_lb_floor"
-local GLOW_KV, PENDING_KV = "spirebound-bossglow", "spirebound-lastblow-pending"
-
--- Pure: is an item of this weapon type one that glows? (a weapon, not a shield, ammunition or an empty hand)
-function F.glows(weaponType)
-	return weaponType ~= nil and weaponType ~= WEAPON_NONE and weaponType ~= WEAPON_SHIELD and weaponType ~= WEAPON_AMMO
-end
+local PENDING_KV = "spirebound-lastblow-pending"
 
 -- Pure: the text a shard carries
 function F.shardText(floor, owner)
 	return string.format("Struck the last blow on the Floor %d boss's first fall. Bound to %s. At the Weaponsmith it takes the place of all the shards one tier-up of Floor %d gear needs (the gold is still paid).", floor, owner, floor)
-end
-
-function F.hasGlow(player)
-	return (tonumber(player:kv():scoped(GLOW_KV):get("floor")) or 0) > 0
-end
-
-local function isHand(pos)
-	return pos and pos.x == CONTAINER_POSITION and (pos.y == CONST_SLOT_LEFT or pos.y == CONST_SLOT_RIGHT)
-end
-
-local function itemGlows(item)
-	return item and item:isItem() and F.glows(ItemType(item:getId()):getWeaponType())
-end
-
--- Light the weapon(s) in hand if this climber has the glow. Returns how many glow.
-function F.applyGlow(player)
-	if not F.hasGlow(player) then
-		return 0
-	end
-	local n = 0
-	for _, slot in ipairs({ CONST_SLOT_LEFT, CONST_SLOT_RIGHT }) do
-		local item = player:getSlotItem(slot)
-		if itemGlows(item) then
-			if item:getShader() ~= F.GLOW then
-				item:setShader(F.GLOW)
-			end
-			n = n + 1
-		end
-	end
-	return n
 end
 
 -- The shard itself, made for its owner
@@ -108,26 +71,9 @@ function F.useShard(player, floor)
 	return s ~= nil and s:remove(1)
 end
 
-local function giveGlow(player, floor)
-	local s = player:kv():scoped(GLOW_KV)
-	s:set("floor", math.max(tonumber(s:get("floor")) or 0, floor))
-	local lit = F.applyGlow(player)
-	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The boss glow is yours: your weapon shines gold for having fought at the Floor " .. floor .. " boss's first fall. It follows whatever weapon you hold.")
-	return lit
-end
-
 -- called by the floor bosses' first kill (bosses_floor1.lua, bosses_floor2.lua), after the floor is recorded
 function F.grant(floor, credit, lastHit)
-	F.trace = { floor = floor, glow = {}, shard = nil }
-	for _, name in ipairs(credit or {}) do
-		local p = Player(name)
-		if p then
-			giveGlow(p, floor)
-		else
-			kv.scoped(PENDING_KV):set(name .. ":glow", floor)
-		end
-		table.insert(F.trace.glow, name)
-	end
+	F.trace = { floor = floor, credit = credit or {}, shard = nil }
 	if lastHit then
 		local p = Player(lastHit)
 		if p and F.makeShard(p, floor) then
@@ -137,42 +83,24 @@ function F.grant(floor, credit, lastHit)
 		end
 		F.trace.shard = lastHit
 	end
-	logger.info("[Spirebound] first kill rewards, Floor {}: glow to {}; Last Blow Shard to {}", floor, table.concat(credit or {}, ", "), tostring(lastHit))
+	logger.info("[Spirebound] first kill rewards, Floor {}: credited {}; Last Blow Shard to {}", floor, table.concat(credit or {}, ", "), tostring(lastHit))
 end
 
--- Login: what was earned while away, and the glow back on the weapon in hand
+-- Login: a Last Blow Shard earned while away
 local login = CreatureEvent("SpireFirstKillLogin")
 function login.onLogin(player)
 	local name = player:getName()
-	local glow = tonumber(kv.scoped(PENDING_KV):get(name .. ":glow"))
-	if glow then
-		kv.scoped(PENDING_KV):remove(name .. ":glow")
-		giveGlow(player, glow)
-	end
 	local shard = tonumber(kv.scoped(PENDING_KV):get(name .. ":shard"))
 	if shard and F.makeShard(player, shard) then
 		kv.scoped(PENDING_KV):remove(name .. ":shard")
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "While you were away: your Last Blow Shard (Floor " .. shard .. ") is in your backpack. It is bound to you.")
 	end
-	local lit = F.applyGlow(player)
 	if os.getenv("SPIRE_LOADTEST") == "1" then -- the test copies say what happened at each login (tools/ai4_review.py FK)
-		logger.info("[LOADTEST] rv fklogin {} glow={} lit={}", name, F.hasGlow(player) and 1 or 0, lit)
+		logger.info("[LOADTEST] rv fklogin {} shards={}", name, F.countShards(player, 1) + F.countShards(player, 2))
 	end
 	return true
 end
 login:register()
-
--- The glow follows the weapon in hand: on when one is taken up, off when it is put down
-local moved = EventCallback("SpireFirstKillGlowMoved")
-function moved.playerOnItemMoved(player, item, count, fromPosition, toPosition, fromCylinder, toCylinder)
-	if isHand(fromPosition) and not isHand(toPosition) and item:getShader() == F.GLOW then
-		item:setShader("")
-	end
-	if isHand(toPosition) then
-		F.applyGlow(player)
-	end
-end
-moved:register()
 
 -- Bound: a Last Blow Shard stays with its owner (no ground, no other player's things, no trade)
 local function holdsShard(item)

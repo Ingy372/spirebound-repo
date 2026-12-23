@@ -38,6 +38,13 @@ The price of a gold house is set per floor so that a typical house in that floor
 - **My recommendation:** A, no change. The odd row comes from stand-in towns and fixes itself as they are built. Nothing changes until you answer.
 - **Jay's answer:**
 
+### Q191. A new reward for everyone in a floor boss's first fall, in place of the glow (2026-12-23, roadmap FB20)
+You said no to the weapon glow (Q169), so it is gone. The Last Blow Shard stays. Everyone credited already gets the floor title ("Gatebreaker", "Hornbreaker"...), which others see when they look at them, and the first-kill loot. The stone in the Arrival Yard shows only the first five names. What I checked can be shown today, with no new art blocking it: an item can carry its own engraved text (the Last Blow Shard and the Arena statue already do), a reward can be sent to a player's house inbox (the Chronicle Cup already is), a stone in town can show a page of text (the Monument does), and the game can play any of its effects around a player (the auras you pick with !aura). A new line under a player's name in the game window would need client work, so I left that out.
+- **A. A boss trophy for the house:** every credited fighter gets a trophy of that boss, sent to their house inbox and bound to them. Look at it and it reads, for example: "The Axe-Lord of the Stair, felled at its first fall on 23 Dec 2026 by Ana, Bo, Cyr and 9 others." Visitors to the house can read it too. It uses a Tibia trophy look until our own icon is drawn.
+- **B. The Roll of First Falls:** a new stone beside the Monument lists every credited name for every floor, not only the first five, with the date and how long the fight took. The website gets the same roll, and each character's page gets the line.
+- **C. A boss aura:** a new aura in !aura for each floor's first fall, played round the player when they pick it. It is easy to see, but close to the glow you turned down.
+- **My recommendation:** A. It is a keepsake people show off in their houses, every credited fighter has a copy, and it needs nothing the game cannot already do. B costs little and could come with it. I build nothing new until you answer.
+
 ## Answered
 
 ### Q169. The rewards for a floor boss's first fall: the weapon glow and the Last Blow Shard (2026-12-23, roadmap FB8)

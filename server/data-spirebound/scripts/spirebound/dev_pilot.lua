@@ -9,7 +9,6 @@
 --   /pilot mode m          (RV2 pace tests) normal, hardcore or deathgame
 --   /pilot cavebot on|off  (RV2 pace tests) the server counts the cavebot as on
 --   /pilot rare            (RV3) wear your class's Floor 1 rare weapon
---   /pilot glow            (FB14) the boss glow, lit on the weapon in hand
 --   /pilot fishlegend      (AD1b) your next catch is the floor's legendary fish
 --   /pilot wearaddons      (6.5c) wear the addons you own for your outfit
 --   /pilot gearreset       (gear tests) forget the barracks weapon, style and trophies; drop Spirebound gear
@@ -97,10 +96,6 @@ function pilot.onSay(player, words, param)
 		local id = ({ [4] = "f1_vanguard_drop", [3] = "f1_ranger_drop", [1] = "f1_arcanist_drop", [2] = "f1_mystic_drop" })[voc]
 		local item = id and SpireGear.equip(player, id)
 		player:sendTextMessage(MESSAGE_STATUS, "pilot: rare " .. (item and item:getName() or "none"))
-	elseif cmd == "glow" then -- (FB14) the boss glow, as a Floor 1 first kill gives it, lit on the weapon in hand
-		local s = player:kv():scoped("spirebound-bossglow")
-		s:set("floor", math.max(tonumber(s:get("floor")) or 0, 1))
-		player:sendTextMessage(MESSAGE_STATUS, "pilot: glow on " .. tostring(SpireFirstKill.applyGlow(player)) .. " weapon(s)")
 	elseif cmd == "fishlegend" then -- (AD1b) your next catch is the floor's legendary fish
 		SpireFishing.forceNext = SpireFishing.forceNext or {}
 		SpireFishing.forceNext[player:getId()] = "old_whiskers"

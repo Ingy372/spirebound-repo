@@ -146,7 +146,7 @@
    "evidence": "party: mentor mode on|Mentor mode is on"
   },
   "first_kill.lua": {
-   "not_tested": "the boss glow and the Last Blow Shard come only with a floor boss's first kill, and a party of testers never counts as one (Floors.onlyTesters), so the night testers never earn or carry them: proven by tools/ai4_review.py --only FK (a test copy where the test party counts for that run: the kill, the glow on the weapon in hand and after logging in again, the shard that will not drop or trade, the Weaponsmith taking it)"
+   "not_tested": "the Last Blow Shard comes only with a floor boss's first kill, and a party of testers never counts as one (Floors.onlyTesters), so the night testers never earn or carry it: proven by tools/ai4_review.py --only FK (a test copy where the test party counts for that run: the kill, no glow on any weapon (taken out, FB20), the shard that will not drop or trade, the Weaponsmith taking it)"
   },
   "floors.lua": {
    "test": "Pilot test characters can never open a floor (their e-mails mark them)",

@@ -13,13 +13,16 @@ local function wallet(counts, gold, lastBlows)
 end
 local T1 = SpireGearData.tokens[1]
 
-SpireTest.add("first kill: a weapon glows, a shield, ammunition or an empty hand does not", function()
-	SpireTest.eq(F.glows(WEAPON_SWORD), true, "a sword")
-	SpireTest.eq(F.glows(WEAPON_DISTANCE), true, "a bow")
-	SpireTest.eq(F.glows(WEAPON_WAND), true, "a wand or rod")
-	SpireTest.eq(F.glows(WEAPON_SHIELD), false, "a shield")
-	SpireTest.eq(F.glows(WEAPON_AMMO), false, "arrows")
-	SpireTest.eq(F.glows(WEAPON_NONE), false, "nothing")
+SpireTest.add("first kill: no boss glow is given any more (Jay said no once he saw it, Q169, FB20)", function()
+	F.grant(9, { "Nobody Online Here" }, nil)
+	SpireTest.eq(kv.scoped("spirebound-lastblow-pending"):get("Nobody Online Here:glow"), nil, "nothing waits for an absent fighter")
+	SpireTest.eq(F.trace.credit[1], "Nobody Online Here", "the credit list is still kept")
+	SpireTest.eq(F.applyGlow == nil and F.hasGlow == nil and F.GLOW == nil, true, "the glow's code is gone")
+	local f = io.open("data-spirebound/scripts/spirebound/first_kill.lua", "r")
+	local src = f and f:read("*a") or ""
+	if f then f:close() end
+	SpireTest.eq(src:find("setShader", 1, true), nil, "the first kill marks no item with a shader")
+	F.trace = nil
 end)
 
 SpireTest.add("first kill: the Last Blow Shard pays all the shards of one tier-up of its floor, the gold still paid", function()
