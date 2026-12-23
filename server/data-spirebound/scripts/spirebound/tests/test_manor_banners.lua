@@ -1,6 +1,6 @@
 -- HB19: the great hall's banners in the manor owner's colours (lib/spirebound/manor.lua SpireManor.bannerColour,
 -- scripts/spirebound/manor.lua SpireManor.hangBanners). A real owner's outfit: tools/loadtest.py review --only HB19.
-SpireTest.add("manor banners: the colour nearest the owner's outfit, hung on the great hall's four banner points", function()
+SpireTest.add("manor banners: the colour nearest the owner's outfit, hung on the great hall's banner points", function()
 	local M = SpireManor
 	local r, g, b = M.outfitRGB(94) -- the palette's pure red (19 hues x 7 tones, as the client paints outfits)
 	SpireTest.eq(r == 255 and g == 0 and b == 0, true, "colour 94 is pure red")
@@ -13,8 +13,9 @@ SpireTest.add("manor banners: the colour nearest the owner's outfit, hung on the
 	for k = 1, M.BANNER_POINTS do
 		SpireTest.eq(WorldPoints["manor_banner_" .. k] ~= nil, true, "banner point " .. k .. " is on the map")
 	end
+	SpireTest.eq(M.BANNER_POINTS, 3, "three banners on the hall's west wall")
 	local n = M.hangBanners("blue")
-	SpireTest.eq(n, 4, "all four banners found")
+	SpireTest.eq(n, M.BANNER_POINTS, "every banner found")
 	local blue = 0
 	for k = 1, M.BANNER_POINTS do
 		local t = Tile(WorldPoints["manor_banner_" .. k])
@@ -22,7 +23,7 @@ SpireTest.add("manor banners: the colour nearest the owner's outfit, hung on the
 			blue = blue + 1
 		end
 	end
-	SpireTest.eq(blue, 4, "all four now hang in blue")
+	SpireTest.eq(blue, M.BANNER_POINTS, "every banner now hangs in blue")
 	M.hangBanners() -- back to the owner's (no owner on the test copy: red)
 	local red = 0
 	for k = 1, M.BANNER_POINTS do
@@ -31,5 +32,5 @@ SpireTest.add("manor banners: the colour nearest the owner's outfit, hung on the
 			red = red + 1
 		end
 	end
-	SpireTest.eq(red, 4, "and back in the owner's colour")
+	SpireTest.eq(red, M.BANNER_POINTS, "and back in the owner's colour")
 end)

@@ -98,11 +98,12 @@ function SpireManor.lines(house)
 	return out
 end
 
--- HB19 (housing design 8): the great hall's four banners (map points manor_banner_1..4, maps/manor.py) hang in the
+-- HB19 (housing design 8): the great hall's three banners (map points manor_banner_1..3 on its west wall, maps/manor.py) hang in the
 -- colour nearest the owner's outfit: the same tapestry in red, blue, green or white (maps/spire_foot.py TAPESTRY, the
 -- north-wall pieces). Red with no owner, as the map lays them.
-SpireManor.BANNERS = { red = 2654, blue = 2657, green = 2645, white = 2665 }
-SpireManor.BANNER_POINTS = 4
+-- the tapestries' west-wall pieces: the great hall's banners hang on its west wall (maps/manor.py, 2026-12-23)
+SpireManor.BANNERS = { red = 2655, blue = 2658, green = 2646, white = 2666 }
+SpireManor.BANNER_POINTS = 3
 -- the colour each name stands for, to measure "nearest" against
 SpireManor.BANNER_RGB = { red = { 190, 35, 35 }, blue = { 45, 70, 185 }, green = { 50, 140, 55 }, white = { 225, 225, 215 } }
 

@@ -23,6 +23,7 @@ CHAIR_S, CHAIR_E, CHAIR_N, CHAIR_W = 2362, 2363, 2364, 2365          # the purpl
 BED, DRESSER, DRAWER, WARDROBE, MIRROR, CLOCK = 2487, 2427, 2431, 2441, 2630, 2445
 BOOKCASE_N, BOOKCASE_W, CHEST, TREASURE = 2437, 2438, 2472, 2478
 TAPESTRY_RED, TAPESTRY_BLUE, TAPESTRY_PURPLE, PICTURE = 2654, 2657, 2642, 2640
+TAPESTRY_RED_V = 2655  # the red tapestry's west-wall piece (the great hall's banners)
 TROPHY_WALL, WEAPON_RACK, ARMOUR_RACK = 2670, 6110, 6112
 DUMMIES = (28559, 28561, 28563)
 MAILBOX, POT_A, POT_B, BARREL, OVEN = 3501, 316, 321, 2523, 2535
@@ -98,12 +99,14 @@ def build(m, x0, y0, z):
     P(13, 11, z, CHAIR_E)
     P(15, 11, z, CHAIR_W)
     DG.hang(m, x0, y0, W, H, z, every=3, h_item=TAPESTRY_RED, v_item=DG.LAMP_V, offset=2)
-    # HB19 (map side): four banners on the great hall's north wall, either side of its two doorways, as named points
-    # (manor_banner_1..4) so the server can hang them in the owner's outfit colours (scripts/spirebound/manor.lua swaps
-    # each for the same tapestry in the colour nearest the owner's: red, blue, green or white)
-    for k, bx in enumerate((2, 6, 15, 19), 1):
-        p = (x0 + bx, y0 + 7, z)
-        m.put(*p, TAPESTRY_RED)
+    # HB19 (map side): three banners on the great hall's west wall, between its lamps (y0 + 8, 11, 14) and clear of the
+    # window (y0 + 10), as named points (manor_banner_1..3) so the server can hang them in the owner's outfit colours
+    # (scripts/spirebound/manor.lua swaps each for the same tapestry in the colour nearest the owner's: red, blue, green or
+    # white). Vertical pieces, as Canary hangs them on a west wall (2655 on wall 1450). Until 2026-12-23 there were four
+    # on the hall's thin north partition, which has no face to hang on: in the client they lay flat as strips.
+    for k, by in enumerate((9, 12, 15), 1):
+        p = (x0, y0 + by, z)
+        m.put(*p, TAPESTRY_RED_V)
         m.points[f"manor_banner_{k}"] = p
     m.stairs(x0 + 20, y0 + 3, z, floor="wood", name="spire_manor_1")
     # the first custom house set (housing design 8): the great hall's pale stone floor with the gold ring before the
