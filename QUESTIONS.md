@@ -54,6 +54,22 @@ Moss Crawlers and Rootbound Husks heal 3% of their health every 4 seconds. Fire,
 - **My recommendation:** (b). You get the jump scare without the whole floor feeling unfair. I assume (b) until you answer.
 - **Jay's answer:**
 
+### Q178. How fast should levels come from 61 up? (2026-12-23, roadmap FX1; design `docs/superpowers/specs/2026-12-23-floor3-monsters.md` part 6)
+**What is wrong today:** the game multiplies the experience of every kill. The multiplier is 3 up to level 60 and jumps to 15 at level 61. Floor 3's monsters were made weak in experience to fit the 15, but Floor 2's were not. So from level 61, Floor 2 pays nearly twice as much an hour as Floor 3. Someone who stays on Floor 2 goes from 60 to 90 in about 9 hours; someone who climbs needs 16. Nobody sensible would climb.
+
+**The fix:** one lower multiplier from level 61 up, on every floor, with the monsters of Floor 3 and up worth more to match. Your planned hours stay the same either way: 16 for Floor 3, 18 for Floor 4, 22 for Floor 5, and so on up to 45 for Floor 10. What changes is how much better the next floor pays, and how tempting it is to go up too early:
+
+| | Today | (a) 4 times | (b) 3 times |
+|---|---|---|---|
+| Hours from 60 to 90 on Floor 3 | 16 | 16 | 16 |
+| The same levels if you stay on Floor 2 | 9 | 30 | 40 |
+| A level 45 player who goes up to Floor 3 early earns, against Floor 2 | half | 1.8 times | 2.3 times |
+
+- **(a) 4 times from level 61.** Floor 3 is clearly the better place from 61, and a level 45 visitor gets a good reward for a real risk.
+- **(b) 3 times all the way,** the same as before level 61. Simpler, but strong friends could pull a level 45 player through Floor 3 at more than twice the normal speed, and much of Floor 2 would be skipped.
+- **My recommendation:** (a). The Floor 3 design uses 4 as its working number. Nothing in the game changes until you answer, because the hours and rates are yours.
+- **Jay's answer:**
+
 ### Q179. What should Rootwell, Floor 3's town, look like? (2026-12-23, roadmap FX1; design `docs/superpowers/specs/2026-12-23-floor3-design.md` part 6)
 - **(a) One giant hollow tree.** The temple, depot and bank are inside a tree as wide as two screens. Its five roots run out through the town as walls, streets pass under them, and rope bridges link the rooftops.
 - **(b) A town in the treetops.** Everything stands on platforms up in the branches. Striking, but every trip to the bank means stairs, and nobody sees the crowd from the ground.

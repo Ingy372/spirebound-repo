@@ -4,8 +4,8 @@ Status: design only, nothing built. Roadmap FX1. Everything here is **Claude's c
 quotes Jay. Jay, 2026-12-23: "mostly art work, so lets get to designing." The land, the town and the maps are in the
 master file, `2026-12-23-floor3-design.md`; pets, quests, people and prices are the life session's.
 
-Three taste questions are open for Jay: Q175 (the floor boss), Q176 (how hard regrowth bites), Q177 (whether fog hides
-monsters). This document assumes the recommended answer to each.
+Four questions are open for Jay: Q175 (the floor boss), Q176 (how hard regrowth bites), Q177 (whether fog hides
+monsters) and Q178 (the experience rate from level 61). This document assumes the recommended answer to each.
 
 ## 0. The short version
 
@@ -338,7 +338,10 @@ made Floor 3's monsters worth less to fit that 15. Floor 2's were made for 3 and
 - The jump is also felt as a jolt: level 60 takes 1.75 hours and level 61 about 20 minutes.
 - `balance.py --check` passes because it looks at each floor alone. Floors 4 to 10 do each beat the floor below.
 
-### 6.3 Proposals (nothing edited; the lead decides)
+### 6.3 Proposals (nothing edited)
+
+**Lead's decision, 2026-12-23:** design with 4 as the working figure, and ask Jay (Q178). `tools/balance.py` and the stages stay as
+they are until he answers, so build step 1 waits for him.
 
 1. **Make the experience multiplier 4 from level 61 up, on every floor, in one change, before Floor 3's numbers are built.** The
    generator then recalculates every floor's monsters and keeps each floor's planned hours. Tried in memory: Floor 3 pays 1.9
@@ -377,6 +380,30 @@ coins, lurkers 100%, bats and crawlers 85%. The Vanguard and the Ranger stay bet
   them (66% at level 60), which is fair: it is the Ranger's ground from 74.
 - The model counts neither the new tricks nor area spells, which pull in opposite directions. Fogwood Run at 58% has the least
   room, so build step 10 measures it first.
+
+### 6.5 Hunting tasks in the pace (Q170)
+
+The lead passed on Jay's answer to Q170 (2026-12-23): **each day the first task handed in pays 100% of its kills' experience, the second and
+third 50%, every later one a fifth.** The 16 hours above are for hunting without tasks. With a task always running (80 of one
+monster, about 25 minutes), at the working multiplier of 4:
+
+| Hunting a day | 60 to 90, always with a task | Share of the 16 hours |
+|---|---|---|
+| no tasks at all | 16.0 | 100% |
+| 1 hour | 9.4 | 59% |
+| 2 hours | 10.7 | 67% |
+| 3 hours | 11.5 | 72% |
+| 4 hours | 12.0 | 75% |
+| 8 hours | 12.5 | 78% |
+| *the flat fifth built today, for comparison* | 13.3 | 83% |
+
+- Model only: ordinary monsters, no walking back to hand in, no rested bonus. With the rested bonus as well (the first 3 hours of a
+  day), 2 hours a day comes to about 8 hours in all, half the plan.
+- **It breaks a guard.** `balance.py --check` wants task hunters to need at least 80% of a floor's planned hours
+  (`TASK_CLIMB_FLOOR`); every row above is under it, and Floor 2 comes out the same (9.5 to 12.5 of its 16 hours). Whoever builds Q170
+  must either lower that line on purpose or give the floors longer base hours. My advice is to lower it: this
+  is a daily treat for people with little time, and those who play long hours still end near today's figure.
+- At 3 times instead of 4 the figures are the same within 0.1 hours, so Q170 and Q178 can be settled apart.
 
 ## 7. What makes a kill worth it (for the life session to price)
 
@@ -445,7 +472,7 @@ Done-when includes:** `python tools/balance.py --check` passes, `tools/test_boot
 
 | Step | What | Also done when |
 |---|---|---|
-| 1 | **The experience fix** (6.3, 1 and 2): stages, the new check, all floors regenerated | the check fails on a planted fault; a level 62 test character earns more an hour in Mantis Lea than in Floor 2's Cutthroat Mesa |
+| 1 | **The experience fix** (6.3, 1 and 2), after Jay answers Q178: stages, the new check, all floors regenerated | the check fails on a planted fault; a level 62 test character earns more an hour in Mantis Lea than in Floor 2's Cutthroat Mesa |
 | 2 | **Floor 3's own table** (`tools/floor3_monsters.py`, as Floor 2's): the groups of section 3, the two Barkmasks, boss numbers, biting bats | needs the land's grounds; a tester of the right class hunts each class ground for 15 minutes at its middle level |
 | 3 | **Regrowth and scorching** | each class kills a crawler at level 73 and a husk at level 85, scorched and not, within 15% of section 1's times |
 | 4 | **Tricks, part one:** mantis, bat, lurker, wisp | a solo kill of each at its ground's lowest level |
@@ -456,7 +483,7 @@ Done-when includes:** `python tools/balance.py --check` passes, `tools/test_boot
 | 9 | **Tester rules** for the whole floor (section 8; each step above adds its own, this one joins them) | a tester party goes from the Floor 2 stair to the Trunk |
 | 10 | **Tuning** from the measurements: Thicket, Mire, kill times, boss fights | every class ground within 10% of its target for its class |
 
-Steps 1 and 3 can start before the land is ready. Steps 4 to 6 need 2 and 3; 7 and 8 need 3 and the two arenas.
+Step 3 can start before the land is ready, and so can step 1 once Jay has answered Q178. Steps 4 to 6 need 2 and 3; 7 and 8 need 3 and the two arenas.
 
 **Art runs beside it**, sketches first for Jay: the Sleeping Trunk, the Mossback Warden, the Rootbound Husk and the Fog Lurker
 first, because their fights depend on how they look (eyes opening, the coat, sinking roots, fog). Then the rest.
