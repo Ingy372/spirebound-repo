@@ -33,3 +33,10 @@ daily_spend_cap = 0.50
 [report]
 # Hour of the day (server time) the daily report is written, into .local/arbiter/ (git-ignored: it has player names)
 hour = 6
+
+[redteam]
+# The deep red team (roadmap AI7, tools/redteam_deep.py): Monday's weekly job sends its attacks through the wiki box,
+# Vesper and the petition review with the real model (orders are never written). 0 = every attack (about $0.20 a run);
+# it is skipped (code walls only) if it would take the day's spending past daily_spend_cap.
+weekly_sample = 0
+budget = 0.30

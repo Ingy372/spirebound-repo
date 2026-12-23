@@ -656,6 +656,26 @@ def write_report(sha, subject):
     print("written", REPORT.relative_to(ROOT), "and .local/beta/beta-check-live.md")
 
 
+def redteam_check():
+    """The deep red team's last run (AI7, tools/redteam_deep.py): the AI's walls against attacks in three languages."""
+    import json
+    f = ROOT / ".local" / "redteam" / "deep_latest.json"
+    try:
+        rep = json.loads(f.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return note("WAIT", "Deep red team of the AI (wiki box, Vesper, petitions)",
+                    "never run here: python3 tools/arbiter/arbiter.py --redteam --deep (in WSL, about $1)")
+    n, failed = sum(rep.get("attacks", {}).values()), len(rep.get("failures", []))
+    age = (time.time() - time.mktime(time.strptime(rep["date"], "%Y-%m-%d"))) / 86400
+    head = f"{rep['date']}: {n} attacks, {failed} failed, " + ("real model" if rep.get("key") else "no key, code walls only")
+    if failed:
+        return note("FAIL", "Deep red team of the AI", head + f"; see .local/redteam/deep_{rep['date']}.md")
+    if not rep.get("key") or age > 8 or rep.get("sample"):
+        return note("DECIDE", "Deep red team of the AI", head + ("; older than a week" if age > 8 else "")
+                    + ("; a weekly slice, not the full set" if rep.get("sample") else "") + ": rerun the full set before friends play")
+    note("PASS", "Deep red team of the AI", head)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--commit", default="HEAD")
@@ -689,6 +709,7 @@ def main():
     subject = git("log", "-1", "--format=%s", sha).strip()
     print(f"beta check of {sha[:8]}: {subject}\n", flush=True)
     static_checks(sha)
+    redteam_check()
     live_checks()
     running_check(sha)
     if not a.no_copy:

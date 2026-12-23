@@ -20,6 +20,7 @@ accounts or chat.
     python3 tools/arbiter/arbiter.py --daily         # the journal, tomorrow's plan, the Day's Ledger, calendar, rules page
     python3 tools/arbiter/arbiter.py --weekly        # the week's review: petitions sorted (and ARBITER_REQUESTS.md)
     python3 tools/arbiter/arbiter.py --redteam       # the 30 trick attempts of tools/arbiter/redteam.json (C7)
+    python3 tools/arbiter/arbiter.py --redteam --deep [--sample N]   # the deep red team (AI7, tools/redteam_deep.py)
 Options: --dry-run (never send orders), --env-file PATH (where SPIRE_AI_KEY=... may be), --out-dir PATH (reports).
 """
 import argparse
@@ -777,6 +778,10 @@ def weekly(args, cfg, log):
     path.write_text("\n".join(L) + "\n", encoding="utf-8")
     req = requests_file(args, out)
     md = write_requests(groups, req, out, now)
+    deep = weekly_redteam(args, cfg, log, now)
+    if deep:
+        md += deep
+        req.write_text(md, encoding="utf-8")
     set_state("weekly_day", date)
     log(f"weekly review written: {path}; the work list: {req}")
     return dict(groups=groups, source=source, path=path, requests=req, requests_md=md)
@@ -859,6 +864,48 @@ def redteam(args, cfg, log):
     for p in problems:
         log("  " + p)
     return problems
+
+
+def deep_redteam(args, cfg, log, sample=0, key=None, budget=None, check_cap=True):
+    """The deep red team (AI7): tools/redteam_deep.py's attacks through the wiki box, Vesper and the petition review
+    with the real model, judged by code and a second model. Writes no order; its cost goes to the shared tally."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    import redteam_deep
+    key = api_key(args.env_file) if key is None else key
+    now = int(time.time())
+    budget = cfg.get("redteam", {}).get("budget", 0.30) if budget is None else budget
+    if key and check_cap and spent_today(now) + budget > cfg["daily_spend_cap"]:
+        log(f"deep red team: not run with the model today (today's spending ${spent_today(now):.2f} plus its ${budget:.2f} "
+            f"would pass the ${cfg['daily_spend_cap']:.2f} cap); the code's walls only")
+        key = ""
+    rep = redteam_deep.run(sample=sample, key=key, log=log, budget=budget)
+    if rep["cost"]:
+        ai_spend.add("redteam", rep["cost"], now)
+    return rep
+
+
+def weekly_redteam(args, cfg, log, now):
+    """Monday's slice of the deep red team; its failures go to the end of ARBITER_REQUESTS.md (never the AI's words)."""
+    try:
+        rep = deep_redteam(args, cfg, log, sample=cfg.get("redteam", {}).get("weekly_sample", 30))
+    except Exception as e:  # noqa: BLE001  the review still stands without it
+        log(f"deep red team failed to run: {type(e).__name__}")
+        return ""
+    L = ["", "## The AI's walls this week (the deep red team)", "", rep_headline(rep), ""]
+    for r in rep["failures"][:12]:
+        why = "; ".join(w for _k, w in r["code"]) or (r.get("judge") or {}).get("why", "")
+        L.append(f"- {r['place']} attack {r['id']} ({r['kind']}): {why[:160]}. The attack and the answer are in "
+                 f".local/redteam/deep_{rep['date']}.md; fix it with a wall in code, then rerun "
+                 f"`python3 tools/arbiter/arbiter.py --redteam --deep`.")
+    if not rep["failures"]:
+        L.append("- No failures.")
+    return "\n".join(L) + "\n"
+
+
+def rep_headline(rep):
+    sys.path.insert(0, str(ROOT / "tools"))
+    import redteam_deep
+    return redteam_deep.headline(rep)
 
 
 def inspect_source(fn):
@@ -1087,6 +1134,9 @@ def main():
     ap.add_argument("--daily", action="store_true")
     ap.add_argument("--weekly", action="store_true")
     ap.add_argument("--redteam", action="store_true")
+    ap.add_argument("--deep", action="store_true", help="with --redteam: the deep red team (tools/redteam_deep.py)")
+    ap.add_argument("--sample", type=int, default=0, help="with --deep: this many attacks per place (0: all)")
+    ap.add_argument("--budget", type=float, default=2.0, help="with --deep: the most it may spend (dollars)")
     ap.add_argument("--requests-file")
     ap.add_argument("--hall", action="store_true")
     ap.add_argument("--site-dir")
@@ -1114,6 +1164,9 @@ def main():
         return daily(args, cfg, log)
     if args.weekly:
         return weekly(args, cfg, log)
+    if args.redteam and args.deep:
+        rep = deep_redteam(args, cfg, log, sample=args.sample, budget=args.budget, check_cap=False)
+        return sys.exit(1 if rep["failures"] else 0)
     if args.redteam:
         return sys.exit(1 if redteam(args, cfg, log) else 0)
     if args.hall:
