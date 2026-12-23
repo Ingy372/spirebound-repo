@@ -8,6 +8,19 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q188. A party holds at most 8 players: how big is a raid? (2026-12-23, PL2 boss fights; write-up `docs/playtests/2026-12-23-pl2-group-rules-bosses.md`)
+The game lets a party have at most 8 players ("That party is full"). Our raid plans count more: the Axe-Lord was set for "about 8-10 level-30s" (Q78, "Keep him a raid"), the Crowned Aurochs for ten, Floor 3's Sleeping Trunk for about ten (Q175). Under your group rules (one party, ready in the temple, tank first), a ninth or tenth player is outside the party.
+What the test fights showed (Pilot test characters, by your group rules):
+- Four at level 30 cannot kill the Axe-Lord: the best try left him at 21%, and the healer ran out of mana potions.
+- Nine at level 30 (eight in the party, one outside) killed him with no deaths, the tanks never below 47%. He started at 74%; his full health at that pace is about 5 minutes.
+- Eight at level 55 killed the Horn Brute in about 3 minutes, nobody below 80%, and took a quarter of the Crowned Aurochs' health in 30 seconds before the run stopped.
+The choices:
+- **(a) A raid is one party of eight.** The two raid bosses are judged for eight, and retuned only if eight cannot fairly do it; Floor 3's boss is planned for eight too.
+- **(b) The party cap rises to ten.** Raids stay at the sizes planned; shared experience is split ten ways.
+- **(c) Two parties may share a raid boss room,** each getting the kill and its loot. Bigger raids, but two groups of strangers can get in each other's way.
+- **My recommendation:** (a). Eight is already a big group to gather, the Axe-Lord looks fair for eight from what we saw, and nothing in the game has to change. I assume (a) until you answer: the next fights are played with eight.
+- **Jay's answer:**
+
 ### Q174. How big should pets be, the new thing Floor 3 brings? (2026-12-23, roadmap FX1 and FU1; design `docs/superpowers/specs/2026-12-23-floor3-life.md` part 1)
 Isla at Hearthgate's kennel already promises pets for Floor 3. A pet is a small animal you find, raise and name. It walks with you, in town too, and hides by itself whenever there is a fight.
 - **Small:** three kinds, grown from the start, one trick each. About 3 sessions of building.
