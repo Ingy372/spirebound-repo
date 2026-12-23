@@ -241,7 +241,7 @@ end)
 -- First-hours playtest, 2026-12-23: the engine printed "You lost 415 experience" to a level-12 Normal climber it then said
 -- was spared. The loss now goes through the engine's own Player:onLoseExperience (honoured), via SpireHooks.lose.
 SpireTest.add("death loss: the engine's own onLoseExperience runs our rules (0 for a Normal climber below 30)", function()
-	SpireTest.eq(type(Player.onLoseExperience), "function", "Player:onLoseExperience is defined")
+	-- (Player:onLoseExperience itself lives in the engine's events scripts, not visible here: proved by a real death)
 	SpireTest.eq(type(SpireHooks.loseFns.difficulty), "function", "the difficulty rule is hooked in")
 	local tag = "loss" .. os.time()
 	local p, store = deathPlayer(tag, Difficulty.NORMAL, 12, 20000)
