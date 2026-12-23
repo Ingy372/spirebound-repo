@@ -68,6 +68,11 @@ Each of these was done by a made-up friend on the scratch copy, and all of them 
 - A death on a hunting ground counts, and they can log in again after it. The training grounds right outside town keep a
   newcomer safe.
 - Banker Tolliver greets them and tells them their balance.
+- Another player cannot hurt a new character. In the rehearsal a seasoned level-80 player tried four times: in the
+  Estates (town), while she was level 1, at level 50 in her first two hours, and at level 50 across the level range.
+  She took nothing each time, and he read why in plain words ("You can't fight in town.", "Players below level 20 are
+  protected ...", "That player is a new climber, protected for their first 2 hours of play.", "That player is far
+  below your level ...").
 - After a crash, the night watch brought the server back in about 65 seconds, built from the same `<sha>`, and both
   friends got back in.
 
@@ -81,6 +86,9 @@ Each of these was done by a made-up friend on the scratch copy, and all of them 
   the player, at once or at their next login. `/reports close <number>` closes it. The ban ladder is in `docs/RULES.md`:
   `/ban <name>, <1d | 7d | 30d | permanent>, <reason>` and `/unban <name>`. `/gms` lists everyone who holds GM rights.
   Every ban, unban, answer and close goes in the GM log.
+- A friend who loses their password: the lost-password page (`/forgot`) writes the mail with the link into
+  `.local\mail\` on Jay's PC, because no mail service is switched on yet. Jay can send the friend that link (it works
+  once, for an hour), with `localhost:8080` in it changed to the address the friends use for the website.
 - If the server crashes, the night watch restarts it on its own within about a minute, on the same `<sha>`. If it does
   not come back, run `windows\Restart-Server.ps1` (it still builds `<sha>`). To go back to a backup, see
   `docs/playtests/beta/weekend-sheet.md`.

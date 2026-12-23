@@ -1,0 +1,12 @@
+{
+  "id": "pl11-terms-privacy",
+  "title": "The terms of service and privacy page (PL11)",
+  "kind": "design",
+  "date": "2026-12-22",
+  "status": "open",
+  "ask": "New players must agree to two new pages at sign-up, next to the rules: the terms of service (docs/legal/terms.md, on the website as terms.html) and the privacy page (docs/legal/privacy.md, privacy.html). Read both and say yes, or say what to change. Three choices in them are mine for you to check: players must be 13 or older; account deletion is asked for with '!report other, please delete my account' and done within 30 days; a ban stays on the record after a deletion so a banned player cannot simply start again.",
+  "recommend": "Yes to both as written. They promise only what the game already does (what is stored, the backup counts, what is sent to the AI service for Ask the Arbiter and Vesper).",
+  "old": [],
+  "new": [],
+  "pictures": []
+}

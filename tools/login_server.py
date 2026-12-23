@@ -33,6 +33,7 @@ import name_rules  # noqa: E402  the name checker (rude words, names from other 
 import player_rules  # noqa: E402  the rulebook new players agree to
 import ask_arbiter  # noqa: E402  "Ask the Arbiter", the wiki's AI helper (POST /api/ask)
 import broker_talk  # noqa: E402  Vesper's talk through the same AI helper (roadmap AI3)
+import account_mail  # noqa: E402  PL10: the e-mail check and the lost-password link (a pretend sender until Jay picks one)
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 8080
 DB = dict(host=os.environ.get("MYSQL_HOST", "127.0.0.1"), user=os.environ.get("MYSQL_USER", "spire"),
@@ -278,7 +279,7 @@ def signup(name, email, password, password2, addr, now=None, character="", sex="
     if sex not in ("0", "1"):
         return False, "Please pick male or female."
     if not agree:
-        return False, "Please read the rules and tick the box to agree to them."
+        return False, "Please read the rules, the terms of service and the privacy page, and tick the box to agree to them."
     if sql(f"SELECT id FROM accounts WHERE name={hexlit(name)} OR email={hexlit(email)} LIMIT 1"):
         return False, "That account name or e-mail is already taken."
     if sql(f"SELECT id FROM players WHERE name={hexlit(character)} LIMIT 1") or name_held(character):
@@ -288,7 +289,17 @@ def signup(name, email, password, password2, addr, now=None, character="", sex="
     acc = sql(f"SELECT id FROM accounts WHERE name={hexlit(name)} LIMIT 1")
     sql(NEW_CHAR.format(name=hexlit(character), acc=int(acc[0][0]) if acc else 0, look=128 if sex == "1" else 136, sex=int(sex)))
     _signups.setdefault(addr, []).append(now)
-    return True, f"Account {name} is ready with your character {character}. Log in with it in the game client."
+    note = ""
+    if acc:
+        try:
+            send_check_mail(int(acc[0][0]), name, email, now)
+            note = (f" We sent a mail to {email} to check the address; open its link within {VERIFY_HOURS} hours. "
+                    "A checked address is how you get back in if you ever lose your password.")
+            if account_mail.is_pretend():
+                note += " (" + PRETEND_NOTE + ")"
+        except Exception as e:  # the account stands even if the mail could not go out
+            print("signup mail error:", type(e).__name__, flush=True)
+    return True, f"Account {name} is ready with your character {character}. Log in with it in the game client.{note}"
 
 
 _newchars = {}
@@ -366,7 +377,7 @@ NEWCHAR_FORM = """<p>Extra characters are welcome: up to 10 on one account, and 
 <p><label class="choice"><input name="agree" type="checkbox" value="yes" required> I have read the
 <a href="rules.html" target="_blank">rules</a> and agree to them</label></p>
 <button class="btn">Make character</button></form>
-<p>No account yet? <a href="/signup">Create one</a>.</p>"""
+<p>No account yet? <a href="/signup">Create one</a>. Lost your password? <a href="/forgot">Choose a new one</a>.</p>"""
 
 
 def newchar_page(msg="", account="", character=""):
@@ -405,6 +416,7 @@ cannot get in. The game client asks for the code after your password.</p>
 <label>New password (at least 8 characters; a few unrelated words make a strong one)<input name="new" type="password"></label>
 <label>New password again<input name="new2" type="password"></label>
 <button class="btn small">Change password</button></form>
+<p>Lost your password? <a href="/forgot">Get a link to choose a new one</a>.</p>
 <p>Lost your phone? Use one of your backup codes in place of the app's code, then switch two-step login off and on
 again. Lost those too? Ask a gamemaster.</p>"""
     return gen_site.shell("Account security", body)
@@ -473,6 +485,7 @@ def security_post(form, addr, now=None):
             return security_page("The two new passwords are not the same.", account)
         sql(f"UPDATE accounts SET password={hexlit(sec.hash_password(new))} WHERE id={acc}")
         sql(f"DELETE FROM account_sessions WHERE account_id={acc}")      # log out everywhere else
+        void_reset_links(acc, now)                                        # PL10: an old lost-password link stops working
         return security_page("Your password is changed. Use the new one next time you log in.", account)
     return security_page()
 
@@ -529,15 +542,22 @@ guided start, not here.</p>
 <p><label class="choice"><input name="sex" type="radio" value="1" checked> Male</label>
 <label class="choice"><input name="sex" type="radio" value="0"> Female</label></p>
 <p><label class="choice"><input name="agree" type="checkbox" value="yes" required> I have read the
-<a href="rules.html" target="_blank">rules</a> and agree to them</label></p>
+<a href="/rules" target="_blank">rules</a>, the <a href="/terms" target="_blank">terms of service</a> and the
+<a href="/privacy" target="_blank">privacy page</a>, and I agree to them</label></p>
 <button class="btn">Create account</button></form>
-<p>Already have an account? <a href="/newchar">Make another character</a>.</p>"""
+<p>Already have an account? <a href="/newchar">Make another character</a>. Lost your password? <a href="/forgot">Choose a new one</a>.</p>"""
 
 
 def rules_page():
     """The rules in the website's frame (the same page as rules.html)."""
     return gen_site.shell("Rules", player_rules.to_html({"pvp": "pvp.html", "modes": "modes.html", "ledger": "exile-ledger.html"}),
                           "rules.html")
+
+
+def legal_page(name):
+    """PL11: the terms of service or the privacy page (docs/legal/<name>.md) in the website's frame."""
+    title = {"terms": "Terms of service", "privacy": "Privacy"}[name]
+    return gen_site.shell(title, gen_site.legal_html(name), f"{name}.html")
 
 
 def signup_page(msg="", name="", email="", character=""):
@@ -603,6 +623,188 @@ def with_status(page_bytes):
     return (text[:m.end()] + status_line() + text[m.end():]).encode("utf-8")
 
 
+# PL10: e-mail for accounts. After sign-up a mail with a link checks the address; "forgot my password" mails a link
+# that works once and for an hour. Links are random tokens; only their SHA-256 is stored, as with sessions. A link is
+# always built from SITE_URL, never from what the browser says the site is called (a forged Host header would otherwise
+# send someone's reset link to another site). Mail goes through tools/account_mail.py: a pretend sender (files in
+# .local/mail/) until Jay picks a free mail service, whose password then lives only in the git-ignored .local/mail.json.
+SITE_URL = os.environ.get("SPIRE_SITE_URL", f"http://localhost:{PORT}").rstrip("/")
+VERIFY_HOURS = 48
+RESET_MINUTES = 60
+FORGOT_TRIES = 5            # lost-password requests per address per hour
+FORGOT_PER_ACCOUNT = 3      # reset mails per account per hour
+PRETEND_NOTE = ("Mail is not switched on yet on this server, so the mail may not reach you. If you lose your password, "
+                "ask Jay or a gamemaster in the game.")
+MAIL_TABLE = ("CREATE TABLE IF NOT EXISTS spirebound_mail_links (token CHAR(64) NOT NULL PRIMARY KEY, account_id INT UNSIGNED "
+              "NOT NULL, kind VARCHAR(8) NOT NULL, email VARCHAR(255) NOT NULL, created BIGINT NOT NULL, expires BIGINT NOT NULL, "
+              "used BIGINT NOT NULL DEFAULT 0, KEY account_kind (account_id, kind))")
+VERIFIED_TABLE = ("CREATE TABLE IF NOT EXISTS spirebound_mail_checked (account_id INT UNSIGNED NOT NULL PRIMARY KEY, "
+                  "email VARCHAR(255) NOT NULL, checked BIGINT NOT NULL)")
+_mail_ready = []
+_forgot_tries = {}
+TOKEN_RULE = re.compile(r"^[A-Za-z0-9_-]{20,100}\Z")
+
+
+def mail_tables():
+    if not _mail_ready:
+        sql(MAIL_TABLE)
+        sql(VERIFIED_TABLE)
+        _mail_ready.append(True)
+
+
+def new_link(acc, kind, email, minutes, now):
+    """A one-use link token for the account (stored as its hash)."""
+    mail_tables()
+    token = secrets.token_urlsafe(32)
+    sql(f"DELETE FROM spirebound_mail_links WHERE expires < {int(now) - 86400}")
+    sql("INSERT INTO spirebound_mail_links (token, account_id, kind, email, created, expires) VALUES "
+        f"({hexlit(hashlib.sha256(token.encode()).hexdigest())}, {int(acc)}, {hexlit(kind)}, {hexlit(email)}, {int(now)}, "
+        f"{int(now + minutes * 60)})")
+    return token
+
+
+def find_link(token, kind, now):
+    """(account id, e-mail) for a link that is unused and not expired, else None."""
+    if not TOKEN_RULE.match(token or ""):
+        return None
+    mail_tables()
+    rows = sql("SELECT account_id, email FROM spirebound_mail_links WHERE token="
+               f"{hexlit(hashlib.sha256(token.encode()).hexdigest())} AND kind={hexlit(kind)} AND used=0 AND expires>={int(now)} LIMIT 1")
+    return (int(rows[0][0]), rows[0][1]) if rows else None
+
+
+def use_link(token, now):
+    sql(f"UPDATE spirebound_mail_links SET used={int(now)} WHERE token={hexlit(hashlib.sha256(token.encode()).hexdigest())}")
+
+
+def void_reset_links(acc, now):
+    mail_tables()
+    sql(f"UPDATE spirebound_mail_links SET used={int(now)} WHERE account_id={int(acc)} AND kind='reset' AND used=0")
+
+
+def send_check_mail(acc, name, email, now):
+    token = new_link(acc, "check", email, VERIFY_HOURS * 60, now)
+    account_mail.send(email, "Spirebound: check your e-mail address", f"""Hello,
+
+someone (we hope you) made the Spirebound account "{name}" with this e-mail address. To confirm that the address is
+yours, open this link within {VERIFY_HOURS} hours:
+
+{SITE_URL}/verify?t={token}
+
+A checked address is how you get back in if you ever lose your password. If you did not make this account, you can
+ignore this mail.
+
+Spirebound""")
+
+
+def is_checked(acc):
+    mail_tables()
+    rows = sql(f"SELECT c.email FROM spirebound_mail_checked c JOIN accounts a ON a.id=c.account_id WHERE c.account_id={int(acc)} "
+               "AND c.email=a.email LIMIT 1")
+    return bool(rows)
+
+
+def verify(token, now=None):
+    """The link in the check mail. Returns the message to show."""
+    now = now or time.time()
+    found = find_link(token, "check", now)
+    if not found:
+        return "That link is not valid any more: it may be used already or older than two days."
+    acc, email = found
+    use_link(token, now)
+    sql(f"REPLACE INTO spirebound_mail_checked (account_id, email, checked) VALUES ({acc}, {hexlit(email)}, {int(now)})")
+    return f"Thank you: {email} is checked. If you ever lose your password, a link to choose a new one can be sent there."
+
+
+FORGOT_REPLY = ("If that account exists, a mail with a link to choose a new password is on its way to its e-mail address. "
+                f"The link works once, for {RESET_MINUTES} minutes.")
+
+
+def forgot(who, addr, now=None):
+    """'Forgot my password': mail a reset link. The answer is the same whether or not the account exists."""
+    now = now or time.time()
+    tries = [t for t in _forgot_tries.get(addr, []) if now - t < 3600]
+    if len(tries) >= FORGOT_TRIES:
+        return "Too many requests from here. Please wait an hour."
+    _forgot_tries[addr] = tries + [now]
+    prune_counters(_forgot_tries, 3600, now)
+    reply = FORGOT_REPLY + (" (" + PRETEND_NOTE + ")" if account_mail.is_pretend() else "")
+    if not valid_name(who):
+        return reply
+    rows = sql(f"SELECT id, name, email FROM accounts WHERE (email={hexlit(who)} OR name={hexlit(who)}) LIMIT 1")
+    if not rows or not EMAIL_RULE.match(rows[0][2] or ""):
+        return reply
+    acc, name, email = int(rows[0][0]), rows[0][1], rows[0][2]
+    mail_tables()
+    sent = sql(f"SELECT COUNT(*) FROM spirebound_mail_links WHERE account_id={acc} AND kind='reset' AND created>{int(now) - 3600}")
+    if sent and int(sent[0][0]) >= FORGOT_PER_ACCOUNT:
+        return reply
+    token = new_link(acc, "reset", email, RESET_MINUTES, now)
+    account_mail.send(email, "Spirebound: choose a new password", f"""Hello,
+
+someone (we hope you) asked to choose a new password for the Spirebound account "{name}". Open this link within
+{RESET_MINUTES} minutes; it works once:
+
+{SITE_URL}/reset?t={token}
+
+If you did not ask for this, ignore this mail: your password stays as it is.
+
+Spirebound""")
+    return reply
+
+
+def reset_password(token, new, new2, addr, now=None):
+    """The form behind the reset link. Returns (ok, message)."""
+    now = now or time.time()
+    if too_many_fails(addr, now):
+        return False, "Too many wrong tries. Wait a few minutes and try again."
+    found = find_link(token, "reset", now)
+    if not found:
+        note_fail(addr, now)
+        return False, "That link is not valid any more: it may be used already or older than an hour. Ask for a new one."
+    acc = found[0]
+    rows = sql(f"SELECT name, email FROM accounts WHERE id={acc} LIMIT 1")
+    names = [r[0] for r in sql(f"SELECT name FROM players WHERE account_id={acc}")]
+    problem = sec.password_problem(new or "", *(rows[0] if rows else ()), *names)
+    if problem:
+        return False, problem
+    if new != new2:
+        return False, "The two new passwords are not the same."
+    sql(f"UPDATE accounts SET password={hexlit(sec.hash_password(new))} WHERE id={acc}")
+    sql(f"DELETE FROM account_sessions WHERE account_id={acc}")      # whoever had the old password is logged out
+    void_reset_links(acc, now)
+    return True, "Your new password is set. Log in with it in the game client. Everyone else logged in to this account was logged out."
+
+
+def forgot_page(msg=""):
+    box = f'<p class="msg">{html.escape(msg)}</p>' if msg else ""
+    return gen_site.shell("Lost your password?", f"""{box}<p>Type your account name or e-mail. We mail a link to the
+account's e-mail address; with it you choose a new password. The link works once, for {RESET_MINUTES} minutes.</p>
+<form class="form" method="post" action="/forgot">
+<label>Account name or e-mail<input name="account"></label>
+<button class="btn">Send the link</button></form>""")
+
+
+def reset_page(msg="", token="", done=False):
+    box = f'<p class="msg">{html.escape(msg)}</p>' if msg else ""
+    if done:
+        return gen_site.shell("Choose a new password", box)
+    return gen_site.shell("Choose a new password", f"""{box}<form class="form" method="post" action="/reset">
+<input type="hidden" name="t" value="{html.escape(token)}">
+<label>New password (at least 8 characters; a few unrelated words make a strong one)<input name="new" type="password"></label>
+<label>New password again<input name="new2" type="password"></label>
+<button class="btn">Set the new password</button></form>""")
+
+
+def verify_page(msg):
+    return gen_site.shell("Your e-mail address", f'<p class="msg">{html.escape(msg)}</p>')
+
+
+def query_value(path, key):
+    qs = parse_qs(path.split("?", 1)[1]) if "?" in path else {}
+    return (qs.get(key) or [""])[0]
+
+
 class Handler(BaseHTTPRequestHandler):
     # CR5 exploit review: without a time limit a client could open connections and send nothing (or one byte a
     # minute), keeping one thread each busy for ever. A request must arrive within this many seconds.
@@ -664,6 +866,20 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as e:
                 print("signup error:", e, flush=True)
                 return self.page(signup_page("Something went wrong. Please try again."))
+        if self.path.split("?", 1)[0] in ("/forgot", "/forgot/", "/reset", "/reset/"):     # PL10
+            forgetting = self.path.split("?", 1)[0].startswith("/forgot")
+            try:
+                size = int(self.headers.get("Content-Length", 0))
+                if size < 0 or size > MAX_BODY:
+                    return self.page((forgot_page if forgetting else reset_page)("That request was too large."))
+                form = {k: v[0] for k, v in parse_qs(self.rfile.read(size).decode("utf-8", "replace")).items()}
+                if forgetting:
+                    return self.page(forgot_page(forgot(form.get("account", ""), addr)))
+                ok, msg = reset_password(form.get("t", ""), form.get("new", ""), form.get("new2", ""), addr)
+                return self.page(reset_page(msg, form.get("t", ""), done=ok))
+            except Exception as e:
+                print("lost-password error:", type(e).__name__, flush=True)
+                return self.page((forgot_page if forgetting else reset_page)("Something went wrong. Please try again."))
         if self.path.split("?", 1)[0] in ("/api/ask", "/api/ask/"):
             try:
                 size = int(self.headers.get("Content-Length", 0))
@@ -704,10 +920,28 @@ class Handler(BaseHTTPRequestHandler):
             return self.page(signup_page())
         if self.path.split("?", 1)[0] in ("/rules", "/rules/"):
             return self.page(rules_page())
+        if self.path.split("?", 1)[0] in ("/terms", "/terms/", "/privacy", "/privacy/"):   # PL11
+            return self.page(legal_page(self.path.split("?", 1)[0].strip("/")))
         if self.path.split("?", 1)[0] in ("/newchar", "/newchar/"):
             return self.page(newchar_page())
         if self.path.split("?", 1)[0] in ("/security", "/security/"):
             return self.page(security_page())
+        if self.path.split("?", 1)[0] in ("/forgot", "/forgot/"):           # PL10
+            return self.page(forgot_page())
+        if self.path.split("?", 1)[0] in ("/reset", "/reset/"):
+            token = query_value(self.path, "t")
+            try:
+                ok = find_link(token, "reset", time.time()) is not None
+            except Exception:
+                ok = False
+            return self.page(reset_page("" if ok else "That link is not valid any more: it may be used already or older "
+                                        "than an hour. Ask for a new one on the lost-password page.", token, done=not ok))
+        if self.path.split("?", 1)[0] in ("/verify", "/verify/"):
+            try:
+                return self.page(verify_page(verify(query_value(self.path, "t"))))
+            except Exception as e:
+                print("verify error:", type(e).__name__, flush=True)
+                return self.page(verify_page("Something went wrong. Please try again."))
         if self.path.split("?", 1)[0] in ("/status.json",):     # BT6 (the download page on port 8090 reads it)
             body = json.dumps(server_status()).encode()
             self.send_response(200)
@@ -958,8 +1192,38 @@ def selftest():
     finally:
         globals()["sql"] = keep
     _signup_tries.pop("hostile", None)
+    selftest_mail()
     selftest_ask()
     print("login_server selftest: OK (with two-step login and Ask the Arbiter)")
+
+
+def selftest_mail():
+    """PL10: the lost-password page says the same whether or not the account exists, bad links never reach the
+    database, and links are built from SITE_URL only."""
+    global sql
+    real, seen = sql, []
+
+    def fake(q):
+        seen.append(q)
+        return []
+    sql = fake
+    try:
+        _forgot_tries.clear()
+        a = forgot("nobody@example.com", "9.9.9.9", 5000)
+        b = forgot("x' OR 1=1", "9.9.9.9", 5001)
+        assert a == b and a.startswith(FORGOT_REPLY), (a, b)
+        for _ in range(FORGOT_TRIES):
+            forgot("nobody", "8.8.8.8", 6000)
+        assert forgot("nobody", "8.8.8.8", 6001).startswith("Too many")
+        n = len(seen)
+        assert find_link("short", "reset", 1) is None and find_link("a'b" * 10, "reset", 1) is None and len(seen) == n
+        assert not reset_password("bad", "new password here", "new password here", "7.7.7.7", 7000)[0]
+        assert SITE_URL.startswith("http") and "Host" not in SITE_URL
+    finally:
+        sql = real
+        _forgot_tries.clear()
+        _mail_ready.clear()
+    assert account_mail.selftest() == 0
 
 
 def selftest_ask():

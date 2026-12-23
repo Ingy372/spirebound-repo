@@ -63,7 +63,7 @@ MENU = [
                    ("memorial.html", "Memorial"), ("exile-ledger.html", "Exile Ledger")]),
     ("Wiki", [("wiki/index.html", "Spirebound Wiki"), ("wiki/monsters.html", "Monsters"), ("wiki/items.html", "Items"),
               ("wiki/quests.html", "Quests"), ("wiki/spells.html", "Spells")]),
-    ("Support", [("rules.html", "Rules")]),
+    ("Support", [("rules.html", "Rules"), ("terms.html", "Terms of service"), ("privacy.html", "Privacy")]),
 ]
 NAV = [item for _g, items in MENU for item in items]
 
@@ -787,6 +787,56 @@ def rules() -> str:
     return player_rules.to_html({"pvp": "pvp.html", "modes": "modes.html", "ledger": "exile-ledger.html"})
 
 
+def legal_html(name: str) -> str:
+    """PL11: the terms or the privacy page, from docs/legal/<name>.md (headings, paragraphs, lists, **bold**, `code` and
+    [links](url) only). The drafting note above the first heading is left out."""
+    e = html.escape
+    lines = (ROOT / "docs" / "legal" / f"{name}.md").read_text(encoding="utf8").splitlines()
+    while lines and not lines[0].startswith("## "):
+        lines.pop(0)
+
+    def inline(s):
+        s = e(s, quote=False)
+        s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
+        s = re.sub(r"`(.+?)`", r"<code>\1</code>", s)
+        return re.sub(r"\[(.+?)\]\((/?[a-z0-9_-]*(?:\.html)?|https?://[^)\s]+)\)", r'<a href="\2">\1</a>', s)
+    out, para, items = [], [], []
+
+    def flush():
+        if para:
+            out.append("<p>" + inline(" ".join(para)) + "</p>")
+            para.clear()
+        if items:
+            out.append("<ul>" + "".join(f"<li>{inline(i)}</li>" for i in items) + "</ul>")
+            items.clear()
+    for line in lines:
+        if line.startswith("## "):
+            flush()
+            out.append(f"<h2>{inline(line[3:])}</h2>")
+        elif line.startswith("- "):
+            if para:
+                flush()
+            items.append(line[2:].strip())
+        elif line.startswith("  ") and items:
+            items[-1] += " " + line.strip()
+        elif not line.strip():
+            flush()
+        else:
+            if items:
+                flush()
+            para.append(line.strip())
+    flush()
+    return "\n".join(out)
+
+
+def terms() -> str:
+    return legal_html("terms")
+
+
+def privacy() -> str:
+    return legal_html("privacy")
+
+
 PAGES = {
     "index.html": ("Welcome to the tower", home),
     "how-to-play.html": ("How to play", how_to_play),
@@ -796,6 +846,8 @@ PAGES = {
     "pvp.html": ("PvP rules", pvp),
     "events.html": ("Events", events),
     "rules.html": ("Rules", rules),
+    "terms.html": ("Terms of service", terms),
+    "privacy.html": ("Privacy", privacy),
     "join.html": ("Join the tower", join),
     "hall-of-fame.html": ("Hall of Fame", hall_of_fame),
     "characters.html": ("Characters", characters),

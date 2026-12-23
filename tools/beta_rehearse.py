@@ -21,6 +21,7 @@ carrying. Results: docs/playtests/beta/rehearsal.md (timings and findings), .loc
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -262,7 +263,98 @@ def play():
     out["bank_errors"] = s["errors"]
     out["bank_balance"] = heard("b_bank")
     out["gm_password_still_works"] = bool(tok["gm"])
+
+    # 6. PvP (8bf0b84c made the rules hold): a seasoned player tries to hit Wren, and must be refused in plain words,
+    # with Wren taking nothing: in town, while she is below the protected level, in her first two hours whatever her
+    # level, and across the level range. The seasoned player is made straight in the scratch database (level 80,
+    # 50 hours played), as a friend of the beta who has played a while would be.
+    out.update(pvp(A, d, gm_char, mysql, friends, pw, client_login, tok))
     print("PLAY " + json.dumps(out))
+
+
+def creature_id(listen_file, name):
+    """The game's id of a creature, read from the packet that showed it to this client: a new creature is sent as
+    0x61 0x00, the id it replaces, its own id, its kind (0 for a player), then its name."""
+    want = name.encode("latin-1")
+    try:
+        lines = Path(listen_file).read_text().splitlines()
+    except OSError:
+        return 0
+    for line in lines:
+        data = bytes.fromhex(line.split()[1])
+        at = data.find(want)
+        while at >= 13:
+            if data[at - 2:at] == len(want).to_bytes(2, "little") and data[at - 3] == 0 and data[at - 13:at - 11] == b"\x61\x00":
+                cid = int.from_bytes(data[at - 7:at - 3], "little")
+                if cid >= 0x10000000:
+                    return cid
+            at = data.find(want, at + 1)
+    return 0
+
+
+def pvp(A, d, gm_char, mysql, friends, pw, client_login, tok):
+    import asyncio
+    import loadbot
+    out = {}
+    rook = "Rook Varn"
+    mysql("DELETE p FROM players p JOIN accounts a ON a.id = p.account_id WHERE a.name = 'rookfriend'; DELETE FROM accounts WHERE name = 'rookfriend'; "
+          "INSERT INTO accounts (name, email, password, type, creation) VALUES ('rookfriend', 'rook.varn@rehearsal-mail.com', '', 1, UNIX_TIMESTAMP()); "
+          f"INSERT INTO players (name, group_id, account_id, level, experience, vocation, health, healthmax, town_id, conditions, sex, onlinetime) "
+          f"SELECT '{rook}', 1, id, 80, {int(50 / 3 * (80 ** 3 - 6 * 80 ** 2 + 17 * 80 - 12))}, 4, 1200, 1200, 50, '', 1, 180000 "
+          "FROM accounts WHERE name = 'rookfriend'")
+    points = Path(f"{SB}/server/data-spirebound/lib/spirebound/world_points.lua").read_text()
+
+    def point(name, dy=0):
+        x, y, z = re.search(r'\["%s"\] = Position\((\d+), (\d+), (\d+)\)' % name, points).groups()
+        return x, str(int(y) + dy), z
+    # the town: the Estates' street by its plaque (the town zone; a temple floor is a protection zone, where the engine
+    # refuses before the game's own rules are asked); outside town: the quiet gate of Boar Meadow (no monsters there)
+    street, gate = point("estates_plaque", 1), point("gate_boar_meadow")
+    rounds = [
+        ("town", street, 1, 0, "You can't fight in town"),
+        ("low_level", gate, 1, 0, "are protected (unless they choose to fight"),
+        ("first_two_hours", gate, 50, 0, "is a new climber, protected for their first 2 hours"),
+        ("level_range", gate, 50, 3 * 3600, "far below your level"),
+    ]
+    for label, (x, y, z), level, played, words in rounds:
+        # (Wren is logged out between rounds: her level and play time are set as they would stand after real play)
+        mysql(f"UPDATE players SET level = {level}, experience = {int(50 / 3 * (level ** 3 - 6 * level ** 2 + 17 * level - 12))}, "
+              f"health = {150 + 15 * level}, healthmax = {150 + 15 * level}, onlinetime = {played} WHERE name = '{A}'")
+        ta = client_login(friends["a"][1], pw["a"])[0]
+        sess = secrets.token_urlsafe(32)
+        mysql(f"INSERT INTO account_sessions (id, account_id, expires) SELECT '{hashlib.sha256(sess.encode()).hexdigest()}', id, "
+              f"{int(time.time()) + 900} FROM accounts WHERE name = 'rookfriend'")
+        gm = client_login("jay@localhost", (d / "gm.secret").read_text())[0]
+        raw, idf = d / f"pvp_{label}_seen.txt", d / f"pvp_{label}_id.txt"
+        for f in (raw, idf):
+            f.unlink(missing_ok=True)
+        stats = {"online": 0, "failed": 0, "bytes": 0, "errors": []}
+        # the id the game gives Wren's character: Canary numbers a player 0x10000000 + the character's database id
+        # (seen on the wire: Rook, database id 44, is 0x1000002c)
+        guid = mysql(f"SELECT id FROM players WHERE name = '{A}'")
+        idf.write_text(str(0x10000000 + int(guid)) if guid.isdigit() else "0")
+
+        async def go():
+            async def watch():          # (kept for a server that sends the packet uncompressed)
+                return
+            runs = [(A, ta["session"]["sessionkey"] if ta else "", [(1, "listen", f"{d}/pvp_{label}_hurt.txt attack by {rook}"), (34, "say", "hm")]),
+                    (rook, sess, [(0, "listen", f"{raw} {A}"), (14, "listen", f"{d}/pvp_{label}_why.txt {os.environ.get('PVP_DEBUG_WORDS') or words}"), (0, "redfist", ""),
+                                  (1, "attackfile", str(idf)), (6, "say", "come on"), (1, "attackfile", str(idf)), (6, "say", "!pvp")]),
+                    (gm_char, gm["session"]["sessionkey"] if gm else "", [(2, "say", f"/pos {x}, {y}, {z}"), (2, "say", f"/c {A}"),
+                                                                         (2, "say", f"/c {rook}")])]
+            ts = [asyncio.create_task(watch())]
+            for name, token, script in runs:
+                ts.append(asyncio.create_task(loadbot.Bot(name, token, "127.0.0.1", GAME_PORT, stats, script).run(2)))
+                await asyncio.sleep(1.0)
+            await asyncio.gather(*ts)
+        asyncio.run(go())
+        hurt = (d / f"pvp_{label}_hurt.txt").exists() and (d / f"pvp_{label}_hurt.txt").stat().st_size > 0
+        why = (d / f"pvp_{label}_why.txt").exists() and (d / f"pvp_{label}_why.txt").stat().st_size > 0
+        out[f"pvp_{label}"] = why and not hurt and not stats["errors"]
+        if not out[f"pvp_{label}"]:
+            out[f"pvp_{label}_why"] = {"her_id": idf.read_text() if idf.exists() else "", "told_why": why, "she_was_hurt_by_rook": hurt,
+                                       "errors": stats["errors"]}
+    return out
 
 
 # ---------------------------------------------------------------- the rehearsal (Windows side)
@@ -376,7 +468,8 @@ EOF""", timeout=120)
         state["play"] = r
         want = ["signup_a", "signup_b", "newchar", "login_a", "login_b", "gm_password_changed", "gm_old_password_refused",
                 "a_online", "welcome", "welcome_has_wipe_date", "rules", "report_thanks", "report_stored", "shop_closed_line",
-                "b_online", "b_welcome", "store_window_stays_shut", "death", "login_after_death", "bank_balance"]
+                "b_online", "b_welcome", "store_window_stays_shut", "death", "login_after_death", "bank_balance",
+                "pvp_town", "pvp_low_level", "pvp_first_two_hours", "pvp_level_range"]
         bad = [k for k in want if not r.get(k)]
         return ("PASS" if not bad else "FAIL"), ("all " + str(len(want)) + " things a friend does worked" if not bad
                                                 else "did not work: " + ", ".join(bad))
@@ -516,8 +609,9 @@ def main():
         # (the website's sign-up limit counts per address and lives in its memory: a fresh website for the replay)
         wsl(f"{ENV}; sb_stop TERM 5 $(sb_pids {SB} login_server.py); cd {SB} && SPIRE_GAME_PORT={GAME_PORT} setsid python3 tools/login_server.py "
             f"{WEB_PORT} > /root/sbrehearse_web.out 2>&1 < /dev/null & sleep 4; echo web", timeout=60)
+        dbg = os.environ.get("PVP_DEBUG_WORDS", "").replace("'", "")   # (only for finding out what a PvP round says)
         rc, out = wsl(f"mkdir -p /root/sbrehearse_tools && cp {WSL_REPO}/tools/beta_rehearse.py {WSL_REPO}/tools/loadbot.py /root/sbrehearse_tools/ "
-                      f"&& sed -i 's/\\r$//' /root/sbrehearse_tools/*.py && cd /root/sbrehearse_tools && python3 beta_rehearse.py --inside-play; "
+                      f"&& sed -i 's/\\r$//' /root/sbrehearse_tools/*.py && cd /root/sbrehearse_tools && PVP_DEBUG_WORDS='{dbg}' python3 beta_rehearse.py --inside-play; "
                       f"cp {HOME}/.local/server.log {WSL_REPO}/.local/rehearse/play_server.log", timeout=900)
         print(out[-3000:])
         return 0
