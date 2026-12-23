@@ -3,12 +3,16 @@
   "title": "Floor 2 creatures, your picks drawn properly: Crowned Aurochs, Fell Wether, Mesa Wyrmling, Sunscale (standing frame)",
   "kind": "art",
   "date": "2026-12-23",
-  "status": "open",
+  "status": "answered",
   "ask": "Approve each standing frame, or say what to change?",
   "recommend": "Approve the Aurochs and Sunscale; the Wether and Wyrmling are plainer, say if you want more on them. The Slinger and Hornguard are still being redrawn.",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/hl9/finish/hl9_four_for_jay.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve hl9-four-standing-frames",
+    "date": "2026-12-23"
+  }
 }
