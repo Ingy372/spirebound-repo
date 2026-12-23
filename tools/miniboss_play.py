@@ -114,7 +114,6 @@ def fight(boss, classes, level, seconds, gear=-1):
     for i, c in enumerate(classes):
         tag = TEAM[c][0]
         st = [{"do": "say", "text": "/pilot give 266, 10"}] if c in ("Arcanist", "Mystic") else []
-        st += [{"do": "say", "text": "/pilot gearreset"}, {"do": "watch", "seconds": 2}]   # trophies of earlier fights
         st += [{"do": "say", "text": f"/pilot gear {tier} 1"}, {"do": "watch", "seconds": 2}] if tier else []
         st += [{"do": "inventory"}, {"do": "jump", "to": list(start)}, {"do": "watch", "seconds": 3}]
         if len(classes) > 1:
