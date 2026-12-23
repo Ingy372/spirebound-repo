@@ -3,12 +3,16 @@
   "title": "Vesper with the real AI: 22 lines she said today, and how to change her voice",
   "kind": "design",
   "date": "2026-12-22",
-  "status": "open",
+  "status": "answered",
   "ask": "Three test characters talked to Vesper in the game with your AI key: small talk, what she sells, where a secret is, a plainer hint, what a secret pays, three tricks, a rude line, Portuguese and Spanish, and past her daily limit. She never gave a place, a direction, riddle words or a price she did not offer. If you want her to sound different (or give her a backstory), open server/vesper_voice.txt in Notepad, change the words and save: her next answer uses them, no restart. What she may never say stays fixed in the code. All 22 are also in docs/design/vesper-samples.md.",
   "recommend": "Keep her as she is for the friends beta; reword after you have talked to her yourself.",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/vesper/samples_2026-12-22.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve vesper-ai-voice",
+    "date": "2026-12-22"
+  }
 }

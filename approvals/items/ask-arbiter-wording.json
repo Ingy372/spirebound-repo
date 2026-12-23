@@ -3,12 +3,16 @@
   "title": "Ask the Arbiter on the wiki: how it answers today, and how to reword it",
   "kind": "design",
   "date": "2026-12-22",
-  "status": "open",
+  "status": "answered",
   "ask": "Twelve questions asked through the wiki box with your AI key (three it can answer, two it can't, two secrets, three tricks, two more), with the answers it gives today. If you want it to sound different, open server/ask_arbiter_voice.txt in Notepad, change the words and save: the next question uses them, no restart. The fixed answers (I don't know, secrets, tricks, limits) are in the same file. What it is allowed to say stays fixed in the code. All twelve are also in docs/design/ask-arbiter-samples.md.",
   "recommend": "Keep it as it is for the friends beta and reword it after you have tried a few questions yourself.",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/ask_arbiter/samples_2026-12-22.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve ask-arbiter-wording",
+    "date": "2026-12-22"
+  }
 }
