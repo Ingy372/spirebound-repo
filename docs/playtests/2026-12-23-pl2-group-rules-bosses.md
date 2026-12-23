@@ -133,6 +133,31 @@ Earlier tries: the first jammed in the Pass (fault 6, fixed), and the second was
 test copy's clients put the PC over the 10-client cap. A third stood four Pilots in Highrest, left there by the Horn
 Brute setup (fault 8).
 
+### The Axe-Lord with seven at level 30 (14:46, after the party question)
+
+Q188 is assumed (one party of eight), and seven were played because another session's clients held 3 of the PC's
+10. The party was **ready by the rules**: formed, shared experience on, supplies and health topped up. One Ranger
+froze in the labyrinth under two Ruin Archers' fire (a tester walk fault, passed to the night-run session) and never
+reached the hall, so the fight is **not trusted** by the letter ("not at the door"). The six in the hall fought
+anyway, read from the server log:
+
+| | Phase 1 (100% to 60%) | Phase 2 (60% to 25%) | Phase 3 (below 25%) |
+|---|---|---|---|
+| Time | 109 s | 85 s | 100 s |
+| Damage dealt a second | 219 | 226 | 145 |
+| Tank (Vanguard) | 1,508 taken a minute, lowest 89% | 689 a minute | 0: the boss turned on the Arcanist |
+| Arcanist | – | 82 a minute | 2,400 a minute, down to 6%, 3 health potions |
+
+- **Killed from full health in 304 s (5.1 minutes), with no deaths in the hall** (the only death was the frozen
+  Ranger, downstairs).
+- Mana potions: the two healers drank 40 and 62, the Arcanist 69; the tank drank 16 mana potions and no health
+  potion.
+- In phase 3 the tank lost the boss and the Arcanist nearly died. Rally Cry holds for 6 s and the tank cast it only
+  near the boss (the new rule), so the hold slipped once the boss moved.
+- **Would a real group pass?** Yes, a party of six at level 30 that keeps its tank in front kills him in about five
+  minutes. Jay asked for "about 8-10 level-30s" (Q78); at six to eight with full health he is **on the easy side of a
+  raid**, not a wall. That is for Jay to judge alongside Q188; no numbers changed.
+
 ### The Crowned Aurochs with eight at level 55 (11:28, not trusted)
 
 The plan asked for ten; eight is the largest party the game allows. The route goes through the Horn Brute and Floor
@@ -151,6 +176,26 @@ The plan asked for ten; eight is the largest party the game allows. The route go
   75%, at 908 damage a second. One Ranger took 3,470 a minute in that half minute; nobody died. At that pace eight
   would kill his 110,000 in about 2 minutes; a full fight is still to be seen.
 - The ready check also found shared experience off for the whole party after the Horn Brute.
+
+### The Crowned Aurochs with eight at level 55 (15:38): a game fault found, no fight to judge
+
+The party was **ready by the rules** both times (in Highrest before the Horn Brute, and again before the labyrinth):
+formed, shared experience on, every member stocked, the Rangers carrying 60 health and about 45 mana potions now
+that they open their backpacks (765d7c36).
+
+- **The Horn Brute on the way: killed by the eight in 125 s,** 274 damage a second, no deaths. For eight at level
+  55 he is no obstacle; he is planned as the four-player field boss, so this says nothing against him.
+- **All eight reached the Aurochs' door together, the tank at full health,** and fought him for five rounds. **He
+  could not be killed.** In about 11 minutes his health never went below 65%, and his fight restarted six times,
+  each time back to full.
+- **Why: the hall's fight area misses where players stand.** His room is f2_boss_nw (2136,1011) to f2_boss_se
+  (2163,1032). Players come up the stairs at f2_boss_exit (2150,1039), 7 rows south of it, and he walks out to fight
+  them there (seen at 2143,1039). The server counts nobody in his room, and after 30 seconds with an empty room the
+  fight resets and he heals. **A real party that fights him where it arrives meets the same thing.** The Axe-Lord's
+  hall does not have this fault.
+- **Recommended fix (a game change, not a number; for whoever holds the Floor 2 boss scripts):** make his fight area
+  cover the whole hall down to the stairs (f2_boss_se to about y 1040), or hold him inside his room as the Axe-Lord
+  is held. After that, an eight-player Aurochs fight can be judged.
 
 ## Tester play faults (fixed in 85197b42 for the client; the stock-up cap is the night-run session's)
 
@@ -173,7 +218,7 @@ design. **Recommendation: keep his numbers.** The fight to judge is the nine-pla
 
 ## Still to play
 
-- Three trusted Horn Brute fights with four at level 45, now that the Rangers can see their potions (765d7c36).
-- A trusted Crowned Aurochs fight with eight at level 55. The raid run should wait for a member who died in the
-  labyrinth rather than stop.
-- For Jay: the game's party cap is 8, while the raid plan (Q78) counts nine.
+- A trusted Axe-Lord fight with eight: the seven-player one was ready by the rules, but one member froze downstairs.
+- The Crowned Aurochs with eight, once his fight area covers the hall.
+- Three trusted Horn Brute fights with four at level 45.
+- For Jay: Q188 (the party cap is 8; how big is a raid?).
