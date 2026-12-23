@@ -4,6 +4,12 @@ local function walkable(pos)
 	return t ~= nil and t:getGround() ~= nil and t:isWalkable(false, false, false, false, true)
 end
 
+SpireTest.add("tutorial: every gate has a hint for the player who is not ready yet", function()
+	for _, step in ipairs(SpireTutorial.STEPS) do
+		SpireTest.eq(type(SpireTutorial.HELP[step]), "string", "a hint for the " .. step .. " gate")
+	end
+end)
+
 SpireTest.add("tutorial: each gate opens only after its step and the ones before it", function()
 	local done = {}
 	local function d(s)

@@ -9,6 +9,8 @@ SpireTutorial.HELP = {
 	loot = "Open a rat's body (right-click it, then drag the cheese into your backpack) before you go on. If the body is gone, beat another rat.",
 	spells = "Say !spells to see the skills and spells each path will teach you.",
 	potion = "Drink the health potion in your backpack: right-click it, choose 'Use with...', then click yourself.",
+	-- (missing until 2026-12-22: a new player at the fifth gate got a script error and "You cannot use this object")
+	journal = "Open your Journal once: press J, or click the Journal button at the top right of the screen.",
 }
 
 local function scope(player)
