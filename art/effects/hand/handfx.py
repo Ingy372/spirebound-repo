@@ -3,6 +3,7 @@
 
   python art/effects/hand/handfx.py steel_arc [--as steel_arc_r2] [--beside 216 171]   # frames + a sheet under
                                                                     # .local/review/fx_hand/ (--as: the sheet's name)
+  python art/effects/hand/handfx.py --page rank3_r1 ember_pillar:16 ice_spires:53   # several effects on one sheet
   python art/effects/hand/handfx.py --check                         # every hand effect keeps the manner's rules
 
 An effect is a text file here, <name>.txt: a line "# palette" with letter=rrggbb pairs, then "# frame N" and the
@@ -25,6 +26,9 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent.parent
 OUT = ROOT / ".local" / "review" / "fx_hand"
 BG = (96, 112, 84)
+
+
+SIZE = {}                                                   # name -> 32 or 64, as drawn
 
 
 def load(name):
@@ -51,6 +55,7 @@ def load(name):
                 if ch != ".":
                     a[64 - h + y, 64 - w + x] = (*pal[ch], 255)
         out.append(a)
+        SIZE[name] = w
     return pal, out
 
 
@@ -71,8 +76,7 @@ def faults(name):
     return px, bad
 
 
-def sheet(name, beside=(), out=None):
-    out = out or name
+def rows_for(name, beside=()):
     sys.path.insert(0, str(ROOT / "art" / "workbench"))
     import fxview
     pal, fs = load(name)
@@ -86,6 +90,36 @@ def sheet(name, beside=(), out=None):
         rows.append((f"{name}: as it is in the game today", [Image.open(f).convert("RGBA") for f in old]))
     for b in beside:
         rows.append((f"stock effect {b} (comparison only)", fxview.frames(int(b))))
+    return rows
+
+
+def page(out, groups, Z=3):
+    """Several effects on one sheet: groups is [(name, [stock numbers])]; each row enlarged with game size under it."""
+    rows = [r for name, beside in groups for r in rows_for(name, beside)]
+    n = max(len(r[1]) for r in rows)
+    im = Image.new("RGB", (n * 64 * Z + 20, len(rows) * (64 * Z + 64 + 30) + 10), (150, 150, 150))
+    dr = ImageDraw.Draw(im)
+    y = 6
+    for label, frs in rows:
+        dr.text((8, y), label, fill=(0, 0, 0))
+        y += 14
+        for i, f in enumerate(frs):
+            c = Image.new("RGBA", (64, 64), BG + (255,))
+            c.alpha_composite(f, (64 - f.width, 64 - f.height))
+            im.paste(c.resize((64 * Z, 64 * Z), Image.NEAREST).convert("RGB"), (10 + i * 64 * Z, y))
+            im.paste(c.convert("RGB"), (10 + i * 64 * Z + (64 * Z - 64) // 2, y + 64 * Z + 4))
+        y += 64 * Z + 64 + 16
+    im.save(OUT / f"{out}.png")
+    for name, _ in groups:
+        px, bad = faults(name)
+        print(f"{name}: pixels per frame {px}", *("FAULT: " + b for b in bad))
+    print(OUT / f"{out}.png")
+
+
+def sheet(name, beside=(), out=None):
+    out = out or name
+    rows = rows_for(name, beside)
+    pal, fs = load(name)
     Z = 4
     n = max(len(r[1]) for r in rows)
     im = Image.new("RGB", (n * 64 * Z + 20, len(rows) * (64 * Z + 64 + 30) + 10), (150, 150, 150))
@@ -102,7 +136,8 @@ def sheet(name, beside=(), out=None):
         y += 64 * Z + 64 + 16
     im.save(OUT / f"{out}.png")
     Z = 10                                                  # the frames alone, large, for the pixel-by-pixel look
-    w = fs[0].shape[1] // 2
+    w = SIZE[name]
+    Z = 10 if w == 32 else 6
     big = Image.new("RGB", (len(fs) * (w * Z + 8) + 8, w * Z + 16), (150, 150, 150))
     for i, f in enumerate(fs):
         c = Image.new("RGBA", (w, w), BG + (255,))
@@ -126,6 +161,9 @@ if __name__ == "__main__":
             n += len(bad)
             print(f.stem, "ok" if not bad else bad)
         sys.exit(1 if n else 0)
+    if args and args[0] == "--page":                        # --page <sheet name> name:216,249 name2:53 ...
+        page(args[1], [(g.split(":")[0], g.split(":")[1].split(",") if ":" in g else []) for g in args[2:]])
+        sys.exit(0)
     out = None
     if "--as" in args:                                      # a new file name for the sheet (a new round keeps the old)
         i = args.index("--as")
