@@ -469,7 +469,7 @@ One manor in each floor's town, sold only in the Spire Shop, one account at a ti
 | Mannequins | 1 | 3 | 3 | 10 |
 | Trophy stands | 2 | 6 | 6 | the whole gallery |
 | Kitchen oven (cook at home) | yes (Jay, Q111/QA1b) | yes | yes | yes |
-| Garden, fish pond | - | garden | garden | garden and pond |
+| Garden, fish pond (Jay, Q186: "not every house has to have a garden") | - | grand gold mansion only: 2 planters | garden 2, town 3, grand 4 planters | 4 planters and the pond (a fish a day) |
 | Banker | - | in the dearest only **(Jay)** | - | Steward Aldous (bank) |
 | Supplies and loot NPC (town prices) | - | - | - | Housekeeper Mirelle |
 | Private depot / mailbox | - | - | mailbox | both |
