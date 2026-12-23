@@ -112,19 +112,20 @@ for (B, T, hw), (a, b, d) in zip(SPIRES, fall):
 F.append(c)
 # 7: the points lie where they fell, big shards still in the air
 c = Lay(64)
-for B, T, hw in [((34, 60), (12, 54), 5.5), ((42, 61), (62, 57), 5.0), ((40, 50), (30, 36), 4.2), ((52, 50), (61, 38), 4.0)]:
-    spire(c, B, T, hw, 1.0, (0.40, 1.0))
-for x, y, s, ch, a in [(44, 30, 5, "l", 70), (20, 38, 5, "m", 120), (33, 24, 4, "l", 95), (56, 26, 4, "m", 40),
-                       (24, 62, 4, "l", 10), (48, 63, 4, "m", 175)]:
+for B, T, hw in [((36, 60), (10, 53), 6.0), ((42, 61), (63, 56), 5.5), ((42, 50), (29, 30), 5.0), ((50, 46), (62, 30), 4.6),
+                 ((30, 40), (17, 30), 3.6)]:
+    spire(c, B, T, hw, 1.0, (0.38, 1.0))
+for x, y, s, ch, a in [(46, 22, 6, "l", 75), (22, 44, 5, "m", 130), (56, 44, 5, "l", 30), (28, 62, 5, "l", 10), (50, 62, 5, "m", 172)]:
     shard(c, x, y, s, ch, a)
-frost(c, [(38, 16, "w"), (14, 30, "w"), (50, 18, "l"), (27, 46, "w"), (60, 48, "l"), (46, 42, "w"), (36, 63, "w"), (56, 63, "l")])
+frost(c, [(38, 14, "w"), (14, 24, "w"), (54, 14, "l"), (24, 50, "w"), (61, 50, "l"), (40, 44, "w"), (36, 63, "w"), (57, 63, "l")])
 F.append(c)
-# 8: the last few
+# 8: three points left lying, a few shards
 c = Lay(64)
-for x, y, s, ch, a in [(18, 58, 5, "l", 165), (54, 60, 5, "m", 15), (36, 61, 4, "l", 5), (28, 40, 4, "l", 120),
-                       (48, 32, 4, "m", 60)]:
+for B, T, hw in [((34, 62), (10, 57), 5.0), ((44, 62), (63, 59), 4.6), ((44, 50), (36, 38), 3.8)]:
+    spire(c, B, T, hw, 1.0, (0.55, 1.0))
+for x, y, s, ch, a in [(26, 44, 5, "l", 120), (54, 40, 5, "m", 50), (30, 60, 4, "l", 5)]:
     shard(c, x, y, s, ch, a)
-frost(c, [(15, 44, "w"), (42, 22, "w"), (61, 36, "l"), (24, 30, "w"), (33, 52, "l"), (52, 48, "w"), (29, 62, "w"), (45, 63, "l"), (58, 52, "w")])
+frost(c, [(15, 44, "w"), (42, 26, "w"), (61, 30, "l"), (22, 32, "w"), (33, 50, "l"), (52, 50, "w"), (40, 63, "w"), (58, 56, "w")])
 F.append(c)
 write("ice_spires", ["# ice_spires (effect 413, 9 frames, two tiles): pale blue crystals shooting up, white edges, breaking into shards.",
                      "# o the dark line, k deep blue (shadow face), m blue (broad face), l pale (lit face), w white (edges, glints)."],

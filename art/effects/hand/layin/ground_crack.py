@@ -44,7 +44,7 @@ def crack(c, r, core, part=1.0):
                 c.g[((xs - x) ** 2 / (q * 2 + 0.3) ** 2 + (ys - y) ** 2 / (q + 0.3) ** 2) <= 1] = ch
 
 
-def tooth(c, B, T, hw, grow=1.0, cut=(0.0, 1.0), shift=(0, 0)):
+def tooth(c, B, T, hw, grow=1.0, cut=(0.0, 1.0), shift=(0, 0), earthy=False):
     """A stone tooth: lit face left, dark face right, a broken top, earth clinging to its foot."""
     B, T = np.array(B, float), np.array(T, float)
     T = B + (T - B) * grow
@@ -61,14 +61,19 @@ def tooth(c, B, T, hw, grow=1.0, cut=(0.0, 1.0), shift=(0, 0)):
     R, RS = B + p * hw * 0.05, S + p * hw * 0.1
     tmp = Lay(c.n)
     full = tmp.mask([BL, SL, T, T2, SR, BR])
-    tmp.g[full] = "g"
+    tmp.g[full] = "n" if earthy else "g"
     tmp.g[tmp.mask([BL, SL, T, RS, R]) & full] = "t"
     tmp.g[tmp.mask([B + p * hw * 0.55, S + p * hw * 0.6, T2, SR, BR]) & full] = "b"
     tmp.line(SL + ax * 0.02, T, "h", full)                                 # the lit edge
     tmp.line(R + ax * 0.2, RS + ax * 0.2, "g", full)                       # the ridge between the faces
     ys, xs = np.mgrid[0:c.n, 0:c.n]
     t = ((xs - B[0]) * ax[0] + (ys - B[1]) * ax[1]) / (L * L)
-    tmp.g[full & (t < min(0.22, 3.0 / L)) & (tmp.g != "b")] = "n"          # earth at the foot
+    foot = min(0.30, 4.5 / L)
+    tmp.g[full & (t < foot) & (tmp.g != "b")] = "n"                        # earth at the foot
+    tmp.g[full & (t >= foot) & (t < foot + 1.2 / L) & (tmp.g == "t")] = "g"   # its edge on the lit face
+    if not earthy:
+        band = full & (abs(t - 0.52 - (xs - B[0]) * 0.02) < 1.1 / L) & (tmp.g == "t")
+        tmp.g[band] = "n"                                                  # a seam of earth across the stone
     piece = full & (t >= cut[0]) & (t <= cut[1])
     tmp.g[Lay.rim(piece)] = "o"
     for y, x in zip(*np.nonzero(piece)):
@@ -86,12 +91,12 @@ def clod(c, x, y, s, lit="n"):
 def scene(crack_r, core, part, gb, gf, clods=(), dust=(), cut=(0, 1)):
     c = Lay(64)
     crack(c, crack_r, core, part)
-    for (B, T, hw), g in zip(BACK, gb):
+    for k, ((B, T, hw), g) in enumerate(zip(BACK, gb)):
         if g:
-            tooth(c, B, T, hw, g, cut)
-    for (B, T, hw), g in zip(FRONT, gf):
+            tooth(c, B, T, hw, g, cut, earthy=k in (1, 3))
+    for k, ((B, T, hw), g) in enumerate(zip(FRONT, gf)):
         if g:
-            tooth(c, B, T, hw, g, cut)
+            tooth(c, B, T, hw, g, cut, earthy=k in (0, 2))
     for x, y, s, lit in clods:
         clod(c, _sq(x), y, s, lit)
     for x, y, ch in dust:

@@ -55,13 +55,27 @@ class Lay:
     def edge(self, m, ch):
         self.g[self.rim(m)] = ch
 
-    def line(self, a, b, ch, within=None):
-        im = Image.new("1", (self.n, self.n), 0)
-        ImageDraw.Draw(im).line([tuple(map(round, a)), tuple(map(round, b))], fill=1)
-        m = np.array(im, bool)
+    def line(self, a, b, ch, within=None, width=1):
+        if width > 1:                                       # a round brush pressed along the stroke: one even thickness
+            m = np.zeros((self.n, self.n), bool)
+            ys, xs = np.mgrid[0:self.n, 0:self.n]
+            steps = int(max(abs(b[0] - a[0]), abs(b[1] - a[1])) * 2) + 1
+            r = (width - 1) / 2 + 0.25
+            for i in range(steps + 1):
+                x, y = a[0] + (b[0] - a[0]) * i / steps, a[1] + (b[1] - a[1]) * i / steps
+                m |= (xs - round(x)) ** 2 + (ys - round(y)) ** 2 <= r * r
+        else:
+            im = Image.new("1", (self.n, self.n), 0)
+            ImageDraw.Draw(im).line([tuple(map(round, a)), tuple(map(round, b))], fill=1)
+            m = np.array(im, bool)
         if within is not None:
             m &= within
         self.g[m] = ch
+
+    def path(self, pts, ch, width=1):
+        """A run of straight strokes through pts (a bolt, a stem)."""
+        for a, b in zip(pts, pts[1:]):
+            self.line(a, b, ch, width=width)
 
     def dot(self, x, y, ch):
         if 0 <= x < self.n and 0 <= y < self.n:

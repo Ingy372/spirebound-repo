@@ -4,6 +4,8 @@
   python art/effects/hand/handfx.py steel_arc [--as steel_arc_r2] [--beside 216 171]   # frames + a sheet under
                                                                     # .local/review/fx_hand/ (--as: the sheet's name)
   python art/effects/hand/handfx.py --page rank3_r1 ember_pillar:16 ice_spires:53   # several effects on one sheet
+  python art/effects/hand/handfx.py text ice_spires 7                # one frame's letters with a ruler (read before a hand pass)
+  python art/effects/hand/handfx.py put ice_spires 7 30 40 "olo/_w_"  # the hand pass: letters written at x y ("/" next row, "_" keep)
   python art/effects/hand/handfx.py --check                         # every hand effect keeps the manner's rules
 
 An effect is a text file here, <name>.txt: a line "# palette" with letter=rrggbb pairs, then "# frame N" and the
@@ -152,8 +154,72 @@ def sheet(name, beside=(), out=None):
     print(OUT / f"{out}_big.png")
 
 
+def _split(name):
+    """The file as (head lines, [frame rows]) so one frame can be read or changed in place."""
+    lines = (HERE / f"{name}.txt").read_text(encoding="utf-8").splitlines()
+    head, frames = [], []
+    for ln in lines:
+        if ln.startswith("# frame"):
+            frames.append([])
+        elif frames and ln.strip() and not ln.startswith("#"):
+            frames[-1].append(ln)
+        elif not frames:
+            head.append(ln)
+    return head, frames
+
+
+def _join(name, head, frames):
+    out = list(head)
+    for i, rows in enumerate(frames):
+        out.append(f"# frame {i}")
+        out += rows
+    (HERE / f"{name}.txt").write_bytes(("\n".join(out) + "\n").encode())
+
+
+def text(name, n):
+    """One frame's letters with a ruler, cut to where the drawing is: the picture to read before a hand pass."""
+    _, frames = _split(name)
+    rows = frames[n]
+    ys = [y for y, r in enumerate(rows) if r.strip(".")]
+    if not ys:
+        print("(empty)")
+        return
+    x0 = min(len(r) - len(r.lstrip(".")) for r in rows if r.strip("."))
+    x1 = max(len(r.rstrip(".")) for r in rows)
+    x0 = max(0, x0 - 2)
+    x1 = min(len(rows[0]), x1 + 2)
+    print("    " + "".join(str((x // 10) % 10) for x in range(x0, x1)))
+    print("    " + "".join(str(x % 10) for x in range(x0, x1)))
+    for y in range(max(0, ys[0] - 1), min(len(rows), ys[-1] + 2)):
+        print(f"{y:3d} " + rows[y][x0:x1])
+
+
+def put(name, n, x, y, art):
+    """Hand pass: write letters into frame n from (x, y); "/" starts the next row, "_" leaves a pixel as it is."""
+    head, frames = _split(name)
+    pal, _ = load(name)
+    for dy, run in enumerate(art.split("/")):
+        row = list(frames[n][y + dy])
+        for dx, ch in enumerate(run):
+            if ch == "_":
+                continue
+            if ch != "." and ch not in pal:
+                raise SystemExit(f"{name}: '{ch}' is not in the palette ({''.join(pal)})")
+            row[x + dx] = ch
+        frames[n][y + dy] = "".join(row)
+    _join(name, head, frames)
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
+    if args and args[0] == "text":                          # text <name> <frame>
+        text(args[1], int(args[2]))
+        sys.exit(0)
+    if args and args[0] == "put":                           # put <name> <frame> <x> <y> <letters/next row>  (repeatable: x y art ...)
+        rest = args[3:]
+        for i in range(0, len(rest), 3):
+            put(args[1], int(args[2]), int(rest[i]), int(rest[i + 1]), rest[i + 2])
+        sys.exit(0)
     if args and args[0] == "--check":
         n = 0
         for f in sorted(HERE.glob("*.txt")):
