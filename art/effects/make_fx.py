@@ -138,7 +138,9 @@ LIGHT = {"steel_arc": (215, 2), "skyrend": (205, 5), "oath_halo": (205, 3), "gro
          "war_banner": (186, 2), "light_needles": (213, 4), "sun_sigil": (213, 3), "violet_bolt": (119, 5),
          "meteor": (198, 6), "ember_pillar": (198, 5), "thorn_burst": (103, 2), "leaf_ward": (103, 3),
          "ice_spires": (101, 3), "bloom": (103, 3), "clash": (215, 4), "void_pull": (119, 3),
-         "ember_sigil": (198, 3), "frost_sigil": (101, 3)}
+         "ember_sigil": (198, 3), "frost_sigil": (101, 3),
+         "hew_finish": (186, 3), "spring_ring": (101, 3), "banner_plant": (186, 2), "banner_fall": (186, 2),
+         "static_ground": (119, 3)}
 
 
 def cip_sheet(img: Image.Image) -> bytes:
@@ -165,13 +167,20 @@ def cip_sheet(img: Image.Image) -> bytes:
     return bytes(32 - len(head)) + head + comp
 
 
+PACK_ALL_HAND = False           # set by handfx.py while it stages or installs: every hand-only effect is packed
+
+
 def pack():
     """every effect's frames -> art/effects/game/sheet_<n>.bmp.lzma + effects.json"""
     GAME.mkdir(exist_ok=True)
     for old in GAME.glob("sheet_*.bmp.lzma"):
         old.unlink()
     frames, manifest = [], []
-    for name, eid, n, ms, has_solid in paints.EFFECTS:
+    listed = HERE / "hand" / "installed.json"               # hand-only effects join once they have been installed
+    by_hand = set(json.loads(listed.read_text())["names"]) if listed.exists() else set()
+    rows = list(paints.EFFECTS) + [r for r in getattr(paints, "HAND_ONLY", []) if r[0] in by_hand or PACK_ALL_HAND]
+    rows.sort(key=lambda r: r[1])                           # ids ascending: the client's table is written in order
+    for name, eid, n, ms, has_solid in rows:
         fs = [Image.open(f).convert("RGBA") for f in sorted((OUT / name).glob("frame_*.png"))]
         assert len(fs) == n, f"{name}: expected {n} frames, found {len(fs)} (run make_fx.py {name})"
         box = None

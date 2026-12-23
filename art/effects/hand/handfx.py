@@ -311,10 +311,9 @@ def put(name, n, x, y, art):
 
 
 STAGE = ROOT / ".local" / "staging" / "fx_hand"
-# Effects that are not in the game yet: staged with the ids the spell session set aside (2026-12-23), never installed
-# from here. Each needs its row in paints.EFFECTS (and SpireFx on the server) once the lead and Jay have passed it.
-NEW = [("hew_finish", 419, 6, 60, False), ("static_ground", 420, 8, 125, False), ("spring_ring", 421, 6, 90, False),
-       ("banner_plant", 422, 8, 125, False), ("banner_fall", 423, 6, 125, False)]
+# Not passed by the lead yet: staged with the id the spell session set aside (2026-12-23), never installed from here.
+# The passed hand-only effects have their rows in art/effects/paints.py HAND_ONLY.
+NEW = [("static_ground", 420, 8, 125, False)]
 NEW_MISSILES = [("lance_arrow", 101)]                       # tools/install_effects.py writes no missiles yet
 
 
@@ -351,7 +350,7 @@ def build(out_dir, game_dir, new=False):
     """Every effect in paints.EFFECTS from its letters: frame PNGs in out_dir/<name>/, then the maker's own packing.
     new: the not-yet-installed effects too (staging only)."""
     make_fx, paints = _maker()
-    table = list(paints.EFFECTS) + (NEW if new else [])
+    table = list(paints.EFFECTS) + list(paints.HAND_ONLY) + (NEW if new else [])
     for name, eid, n, ms, _ in table:
         if marks(name)[0] == "missile":
             raise SystemExit(f"{name}: a missile cannot stand in for effect {eid}")
@@ -365,11 +364,14 @@ def build(out_dir, game_dir, new=False):
         for i, f in enumerate(fs):
             Image.fromarray(f).save(d / f"frame_{i:02d}.png")
     keep = make_fx.OUT, make_fx.GAME, paints.EFFECTS
-    make_fx.OUT, make_fx.GAME, paints.EFFECTS = out_dir, game_dir, table
+    make_fx.OUT, make_fx.GAME = out_dir, game_dir
+    paints.EFFECTS = [r for r in table if r not in paints.HAND_ONLY]
+    make_fx.PACK_ALL_HAND = True
     try:
         make_fx.pack()
     finally:
         make_fx.OUT, make_fx.GAME, paints.EFFECTS = keep
+        make_fx.PACK_ALL_HAND = False
     if new:                                                 # the missiles: nine directions each, as pictures only
         for name, mid in NEW_MISSILES:
             d = out_dir.parent / "missiles" / f"{mid}_{name}"

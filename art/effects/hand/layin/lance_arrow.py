@@ -9,14 +9,16 @@ from lay import Lay, write
 def arrow(deg):
     c = Lay(32)
     a = math.radians(deg)
-    L = 15.5 if deg == 0 else 19.5                          # half its length: the diagonal has more room
+    L = 15.5 if deg == 0 else 17.0                          # half its length (the diagonal a little more: its pixels step)
 
     def at(u, v):                                           # u along the flight (the tip at +L), v across it
         return (15.5 + u * math.cos(a) + v * math.sin(a), 15.5 - u * math.sin(a) + v * math.cos(a))
 
-    for u0, u1 in ((-L, -L + 2), (-L + 4, -L + 7)):          # the trail: broken strokes of green light
-        c.line(at(u0, 0), at(u1, 0), "n", width=2)
-        c.line(at(u0 + 0.5, 0), at(u1, 0), "e")
+    for u0, u1 in ((-L, -L + 2.5), (-L + 4.5, -L + 8)):      # the trail: broken strokes of green light, a dark edge
+        c.line(at(u0, 0), at(u1, 0), "d", width=4)
+        c.line(at(u0, 0), at(u1, 0), "n", width=3)
+        c.line(at(u0 + 0.5, 0), at(u1, 0), "e", width=2)
+        c.line(at(u0 + 1.5, 0), at(u1, 0), "w")
     for s in (-1, 1):                                       # the fletching: two green feathers swept back
         m = c.poly([at(-L + 6, s * 5.2), at(-L + 10, s * 5.2), at(-L + 14.5, s * 0.8), at(-L + 9, s * 0.8)], "n")
         c.g[c.mask([at(-L + 7.5, s * 4), at(-L + 10, s * 4), at(-L + 13, s * 1.2), at(-L + 10.5, s * 1.2)]) & m] = "e"
