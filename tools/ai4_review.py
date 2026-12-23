@@ -883,6 +883,47 @@ CASES.append(dict(name="BM killer", voc=4, level=60, stay=3, delay=10, partner="
                   check=bm_check("killer")))
 
 
+# FB10: Mentor mode (scripts/spirebound/mentor.lua; scene commands in dev_mentor.lua). A level-100 Vanguard leads a party
+# with a level-20 Arcanist (far past the 1.5x shared-experience rule) and kills a Bristle Boar twice: first with Mentor mode
+# off (the Vanguard earns it all, the newer player nothing), then after "!mentor on" (the Vanguard earns nothing and half of
+# it goes to the newer player). The newer player's own "!mentor on" is refused: only the leader switches it.
+def mentor_leader():
+    return [[(2, "say", "/ai4 clean"), (1, "say", "/mm go 0"), (1, "say", "/q5 prep f1_vanguard_sword average 5 10"),
+             (1, "say", "/ai4 swordsman"), (5, "invite", "{partner_id}"), (6, "say", "/mm read before"),
+             (1, "say", "/mm foe {sparfile}"), (0.5, "chase", ""), (0.5, "attackfile", "{sparfile}"), (8, "say", "/mm read kill1"),
+             (4, "say", "!mentor on"), (1.5, "say", "/mm read on"), (1, "say", "/mm foe {sparfile}"), (0.5, "chase", ""),
+             (0.5, "attackfile", "{sparfile}"), (8, "say", "/mm read kill2"), (1, "say", "!mentor off"), (1.5, "say", "/mm read off")]]
+
+
+def mentor_newer():
+    return [[(2, "say", "/ai4 clean"), (1, "say", "/mm go 1"), (6, "join", "{partner_id}"), (2, "join", "{partner_id}"),
+             (2, "say", "/mm read start"), (2, "say", "!mentor on"), (1.5, "say", "/mm read tried"), (34, "say", "/mm read end")]]
+
+
+def mentor_check(role):
+    def check(L):
+        r = {kv.get("tag"): kv for w, kv in L if w == "mmread"}
+        n = lambda kv, k: int(kv[k]) if kv.get(k) is not None else -1   # the log reader already gives numbers (0 is a value)
+        if role == "leader":
+            b, k1, on, k2, off = r.get("before", {}), r.get("kill1", {}), r.get("on", {}), r.get("kill2", {}), r.get("off", {})
+            g1, g2 = n(k1, "exp") - n(b, "exp"), n(k2, "exp") - n(on, "exp")
+            ok = (n(b, "party") == 2 and g1 > 0 and n(on, "mentor") == 1 and g2 == 0 and n(k2, "to") == 1
+                  and n(k2, "each") == n(k2, "kept") // 2 and n(off, "mentor") == 0)
+            return ok, ("party of %s; Mentor mode off: the leader earned %s; on: earned %s, kept back %s and passed %s to %s newer "
+                        "player(s); switched off again: %s") % (b.get("party"), g1, g2, k2.get("kept"), k2.get("each"), k2.get("to"),
+                                                                 "yes" if n(off, "mentor") == 0 else "NO")
+        st, tr, en = r.get("start", {}), r.get("tried", {}), r.get("end", {})
+        gain = n(en, "exp") - n(st, "exp")
+        ok = n(st, "party") == 2 and gain > 0 and gain == n(en, "each") and n(tr, "mentor") == 0
+        return ok, "in the party: %s; gained %s across both kills (the hand-out was %s); Mentor mode after this player's own !mentor on: %s (refused: only the leader)" % (
+            st.get("party"), gain, en.get("each"), tr.get("mentor"))
+    return check
+
+
+CASES.append(dict(name="MENTOR leader", voc=4, level=100, stay=3, partner="MENTOR newer", logins=mentor_leader(), check=mentor_check("leader")))
+CASES.append(dict(name="MENTOR newer", voc=1, level=20, stay=3, delay=4, partner="MENTOR leader", logins=mentor_newer(), check=mentor_check("newer")))
+
+
 def main():
     only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
     cases = CASES

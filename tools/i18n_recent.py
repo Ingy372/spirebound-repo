@@ -431,3 +431,17 @@ ROWS += [
      "Você caiu em terreno Disputado: <1> das coisas que carregava caíram com você.",
      "Caíste en terreno Disputado: <1> de las cosas que llevabas cayeron contigo."),
 ]
+
+# ---------------------------------------------------------------- Mentor mode (FB10, 2026-12-23): !mentor (scripts/spirebound/mentor.lua)
+ROWS += [
+    ("Mentor mode is for parties: form one first, then its leader can say !mentor on.",
+     "O modo mentor é para grupos: forme um primeiro, e o líder pode dizer !mentor on.",
+     "El modo mentor es para grupos: forma uno primero y su líder puede decir !mentor on."),
+    ("Only the party leader can switch Mentor mode.", "Só o líder do grupo pode ligar ou desligar o modo mentor.", "Solo el líder del grupo puede activar o desactivar el modo mentor."),
+    ("Mentor mode is on. Anyone above 1.5 times the lowest level in the party earns no experience; half of what they would have earned goes to the newer players within 30 tiles.",
+     "O modo mentor está ligado. Quem estiver acima de 1,5 vez o nível mais baixo do grupo não ganha experiência; metade do que ganharia vai para os jogadores mais novos a até 30 quadrados.",
+     "El modo mentor está activado. Quien esté por encima de 1,5 veces el nivel más bajo del grupo no gana experiencia; la mitad de lo que ganaría va a los jugadores más nuevos a 30 casillas o menos."),
+    ("Mentor mode is off. Experience is shared as usual.", "O modo mentor está desligado. A experiência é dividida como sempre.", "El modo mentor está desactivado. La experiencia se reparte como siempre."),
+    ("Mentor mode is on. Mentors (no experience for them): <1>.", "O modo mentor está ligado. Mentores (sem experiência para eles): <1>.", "El modo mentor está activado. Mentores (sin experiencia para ellos): <1>."),
+    ("Mentor mode is off. The party leader can say !mentor on.", "O modo mentor está desligado. O líder do grupo pode dizer !mentor on.", "El modo mentor está desactivado. El líder del grupo puede decir !mentor on."),
+]

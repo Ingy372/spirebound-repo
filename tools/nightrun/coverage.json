@@ -137,6 +137,10 @@
   "blood_marks.lua": {
    "not_tested": "Blood Marks come only from killing another player on Contested ground, and the night testers never attack each other (a tester that fights players would spoil every other tester's night): proven by tools/ai4_review.py --only BM (a real swing on Contested ground, the mark, the victim's bigger drop with the bound things kept, and the mark spent at Bounty Warden Cass)"
   },
+  "mentor.lua": {
+   "test": "a tester party whose highest level is more than 1.5x its lowest has its leader say !mentor on once the party is formed in the temple, and notes the reply (tools/nightrun/party.py Party.mentor); the night parties are one level for their ground, so it fires only in a mixed party. The rule itself is proven by tools/ai4_review.py --only MENTOR (a level-100 leader and a level-20 newer player: off, the leader earns the kill; on, the leader earns nothing and half goes to the newer player; only the leader can switch it)",
+   "evidence": "party: mentor mode on|Mentor mode is on"
+  },
   "first_kill.lua": {
    "not_tested": "the boss glow and the Last Blow Shard come only with a floor boss's first kill, and a party of testers never counts as one (Floors.onlyTesters), so the night testers never earn or carry them: proven by tools/ai4_review.py --only FK (a test copy where the test party counts for that run: the kill, the glow on the weapon in hand and after logging in again, the shard that will not drop or trade, the Weaponsmith taking it)"
   },

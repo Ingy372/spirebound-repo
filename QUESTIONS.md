@@ -8,6 +8,17 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q172. Mentor mode: how a high-level player brings a newer one along (2026-12-23, roadmap FB10)
+DESIGN 6.5 and 7.1 promised Mentor mode. Normally a party shares experience only if its highest level is at most 1.5 times its lowest. It is now built, and every number is my call:
+- **The switch:** only the party leader can turn it on or off (`!mentor on` / `!mentor off`, also a button in the Journal). It ends when the leader leaves or the party breaks up.
+- **Who is a mentor:** anyone above 1.5 times the party's lowest level.
+- **What a mentor gets:** no experience at all while it is on. Nobody can use it to level up their own character.
+- **What the newer players get:** half of what a mentor would have earned from a kill, split evenly among the newer members within 30 tiles on the same floor. Never to a character on the mentor's own account (an alt).
+- **Played:** a level 100 and a level 20 killed a boar with it off (the 100 earned 630, the 20 nothing), then with it on (the 100 earned 0, the 20 earned 315).
+- **My recommendation:** keep it as built.
+- **Other ways:** pass on all of it instead of half, or allow it only between guildmates (DESIGN's own example).
+- **Jay's answer:**
+
 ### Q171. Blood Marks: what a kill on Contested ground pays, and what Cass sells for them (2026-12-23, roadmap FB9)
 DESIGN 6.3 promised Blood Marks and a bigger drop for a victim on Contested ground (each floor's apex hunt). They are now built. Every number here is my call:
 - **Earning:** each player with a real share in a kill on Contested ground (or the Deadzone inside it) gets 1 Blood Mark. None is given between guildmates, party members, players who partied together in the last 24 hours, or players on the same connection. None for a victim more than 30 levels below you, and none for the same victim again within 30 minutes.
