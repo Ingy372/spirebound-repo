@@ -1231,11 +1231,25 @@ function handlers.shot()
     nextStep()
 end
 
+local potionsLeft -- health and mana potions in the bag (set below, where the potion lists stand)
 function handlers.hunt(player)
     if plan.fair then
         local hp = player:getHealth() / math.max(1, player:getMaxHealth())
         local list, adj = monsters(player), 0
         for _, m in ipairs(list) do if m.d <= 1 then adj = adj + 1 end end
+        -- (the lead, 2026-12-22, after the level 28 band run: 23 of 24 deaths with no potion left) out of potions, a
+        -- player leaves the hunt, with a few kept for the walk back: { "leaveBelow": { "health": 3 } } (casters: "mana").
+        -- Once nothing is next to it, the rest of this command's steps are dropped and the head sends it to town.
+        local lb = step.leaveBelow
+        if lb and adj == 0 then
+            local h, m = potionsLeft()
+            if (lb.health and h < lb.health) or (lb.mana and m < lb.mana) then
+                log(string.format('hunt: leaving, potions nearly gone (%d health, %d mana left)', h, m))
+                if g_game.isAttacking() then g_game.cancelAttack() end
+                idx = #plan.steps
+                return nextStep()
+            end
+        end
         local canHeal = false
         for _, e in ipairs(kit and kit.heal or {}) do if player:getMana() >= e.mana then canHeal = true end end
         local losing = (hp < 0.3 and not canHeal) or (hp < 0.55 and adj > NightHands.hold(player:getVocation()))
@@ -1821,6 +1835,12 @@ end
 
 -- the best potion of a kind in the bag (strongest first); one the server refused (level or class) is not tried again
 local HEALTH_POTIONS, MANA_POTIONS, refusedPotion, lastPotionTried = { 239, 236, 266 }, { 238, 237, 268 }, {}, nil
+potionsLeft = function()
+    local h, m = 0, 0
+    for _, id in ipairs(HEALTH_POTIONS) do h = h + bagCount(id) end
+    for _, id in ipairs(MANA_POTIONS) do m = m + bagCount(id) end
+    return h, m
+end
 local lastPotionAt = 0
 local function bestPotion(list)
     for _, id in ipairs(list) do

@@ -195,6 +195,39 @@ def hour_of(f, boxes, temple, skip=0.0):
     return out
 
 
+def money(run, summary, facts, trips, boxes):
+    """(The lead, 2026-12-22, for Jay's rule Q154: casters may lose money on mana "as long as the burn isnt ridiculous")
+    each class's gold earned (coins looted and loot sold) against gold spent on potions, net per town trip and per hour
+    hunted (on a ground, fighting or not), potions drunk a minute fighting, and mana spent per kill (the client's own
+    totals, every client of the run added up)."""
+    import head as H
+    temple = H.places().get("temple hearthgate") or (1232, 1285, 7)
+    L = ["", "**Gold earned against gold spent on potions** (each client's own lines; the casters' question, Q154):", "",
+         "| Class | Town trips | Earned | Spent on potions | Net | Net per trip | Hours hunted | Net per hour hunted | "
+         "Health / mana potions drunk a minute fighting | Mana spent per kill |",
+         "|---|---|---|---|---|---|---|---|---|---|"]
+    for tag in summary:
+        f, n = facts[tag], max(1, trips[tag])
+        earned = f["looted"] + f["sold"]
+        spent = f["spent"]["health"] + f["spent"]["mana"]
+        net = earned - spent
+        skip = 60 * float(((json.loads((run / "run.json").read_text(encoding="utf-8")).get("kit_up") or {}).get(tag) or {}).get("minutes") or 0)
+        h = hour_of(run / f"client_{tag}.txt", boxes, temple, skip)
+        hunted = (h["ground"] + h["fight"]) / 3600
+        fmin = max(1e-9, h["fight"] / 60)
+        mana = kills = 0
+        cf = run / f"client_{tag}.txt"
+        if cf.exists():
+            for ln in cf.read_text(encoding="utf-8", errors="replace").splitlines():
+                m = re.search(r"WHOLE RUN: .*kills (\d+),.*mana spent (\d+)", ln)
+                if m:
+                    kills, mana = kills + int(m.group(1)), mana + int(m.group(2))
+        L.append(f"| {NAME.get(tag, tag)} | {trips[tag]} | {earned:,} | {spent:,} | {net:,} | {net // n:,} | {hunted:.2f} | "
+                 f"{(net / hunted if hunted else 0):,.0f} | {f['drank']['health'] / fmin:.2f} / {f['drank']['mana'] / fmin:.2f} | "
+                 f"{(mana / kills if kills else 0):.0f} |")
+    return L
+
+
 def where_the_hour_went(run, summary, troubles, laps, boxes, ledger):
     """For each class: the hour split, kills a minute while fighting, what ended its laps, the grounds against the
     plan's best for its level, and every death (monster, ground, potions left, health, mana shield)."""
@@ -353,6 +386,7 @@ def section(run: Path) -> str:
         L.append(f"| {NAME.get(tag, tag)} | {trips[tag]} | {f['bought']['health']} ({f['spent']['health']:,}) | "
                  f"{f['bought']['mana']} ({f['spent']['mana']:,}) | {inc:,} | {(f['spent']['health'] + f['spent']['mana']) // n:,} | "
                  f"{inc // n:,} | {no_h} of {len(dd)} / " + (f"{no_m} of {len(dd)}" if has_m else "not recorded") + " |")
+    L += money(run, summary, facts, trips, boxes)
     L += where_the_hour_went(run, summary, troubles, laps, boxes, ledger)
     return "\n".join(L) + "\n"
 

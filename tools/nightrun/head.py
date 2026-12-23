@@ -167,6 +167,31 @@ KEEP_IDS = {3031, 3035, 3043, 266, 236, 239, 268, 237, 238, 283, 284, 285, 3447,
 # "carrying too much", so it walked back to town after each lap)
 SUPPLY = {"Vanguard": (25, 8, 4, 0), "Ranger": (20, 15, 4, 300), "Arcanist": (4, 70, 4, 0), "Mystic": (4, 70, 4, 0)}
 CASTERS = ("Arcanist", "Mystic")
+# (the lead, 2026-12-22, after the level 28 band run: 23 of 24 deaths with no potion left; the Ranger bought its 20
+# health potions at every level and drank them in two minutes) SUPPLY is the least a tester buys; from the second trip
+# on it buys what the last trip drank plus a quarter, as a player learns its hunt, within what it can carry (a potion
+# weighs 2.7 oz, and 60 oz stay free for loot) and afford (wants() shares the money out)
+POTION_OZ, LOOT_ROOM = 2.7, 60
+GROW = 1.25
+
+
+def grown(base: int, left_after_last: int | None, left_now: int) -> int:
+    """Pure: the potions to want this trip: the least (SUPPLY), or what the last trip drank plus a quarter."""
+    if left_after_last is None:
+        return base
+    drank = max(0, left_after_last - left_now)
+    return max(base, -(-drank * 5 // 4))
+
+
+def fit_weight(hp: int, mp: int, cap: float) -> tuple[int, int]:
+    """Pure: potions to buy, cut in proportion so they weigh no more than the free capacity less the room for loot."""
+    room = max(0, int((cap - LOOT_ROOM) / POTION_OZ))
+    if hp + mp <= room:
+        return hp, mp
+    if hp + mp == 0:
+        return 0, 0
+    h = hp * room // (hp + mp)
+    return h, room - h
 # How the tester passes each Arrival Yard gate (scripts/spirebound/tutorial.lua SpireTutorial.STEPS). The self-test
 # (night.py selftest) fails when the yard gets a gate this table does not know, so a new gate is never met at night.
 PREFER = {"Vanguard": ("sword", "axe", "club", "mace"), "Ranger": ("bow", "crossbow", "spear"),
@@ -514,10 +539,22 @@ class Tester:
             self.wd.trouble(self, "no_next_step", "!upgrade gave no 'Next' line")
         return self.upgrade_line
 
+    def want(self):
+        """SUPPLY grown to what the last trip drank (grown() above)."""
+        return getattr(self, "_want", None) or SUPPLY[self.cls]
+
+    def leave_below(self):
+        """The hunt step's 'leaveBelow' (client autopilot.lua handlers.hunt): a hunt is left, as a player leaves, when
+        its potions are gone; a few are kept for the walk back. Fighters go by health potions, casters by mana."""
+        hp, mp = self.want()[0], self.want()[1]
+        if self.cls in CASTERS:
+            return {"mana": max(2, mp // 10)}
+        return {"health": max(2, hp // 10)}
+
     def needs_town(self):
         st = self.st
         hp, mp = count(st, HP_POTIONS), count(st, MANA_POTIONS)
-        want = SUPPLY[self.cls]
+        want = self.want()
         if st.get("cap", 999) < 40:
             return "carrying too much"
         # only stacks it would sell count: potions, food, arrows, coins and tools stay whatever happens (triage
@@ -541,7 +578,7 @@ class Tester:
         nobody heals between fights), a few health potions, arrows (at most two fifths of the money), then the rest on
         potions. (Pre-check 2026-12-07: wanting 300 arrows at an assumed 3 gold each spent all 660 gold on arrows and
         left none for potions.)"""
-        st, want = self.st, SUPPLY[self.cls]
+        st, want = self.st, self.want()
         each = price or PRICE
         need = {"ham": want[2] - sum(n for i, n in st.get("bagIds", []) if i in FOOD_IDS),
                 "health potion": want[0] - count(st, HP_POTIONS), "mana potion": want[1] - count(st, MANA_POTIONS),
@@ -566,6 +603,11 @@ class Tester:
             take("mana potion", need["mana potion"], cap=budget * 70 // 100)
         take("health potion", need["health potion"])
         take("mana potion", need["mana potion"])
+        h, m = fit_weight(plan.get("health potion", 0), plan.get("mana potion", 0), st.get("cap", 999))
+        if "health potion" in plan:
+            plan["health potion"] = h
+        if "mana potion" in plan:
+            plan["mana potion"] = m
         return [[n, k] for n, k in plan.items() if k > 0]
 
     def town_due(self):
@@ -573,7 +615,11 @@ class Tester:
         why = self.needs_town()
         recent = self.played - getattr(self, "last_town", -1e9) < 1200
         # a full bag or too much weight sends it at once, unless the last trip was for the same thing and did not fix it
-        if why and (not recent or (("carrying" in why or "full" in why) and why != self.last_town_why)):
+        # (2026-12-22) "recent" holds back only a trip for supplies the last one could not afford: the Ranger, out of
+        # potions 11 minutes after a trip that had bought them, was kept hunting dry and died
+        short = getattr(self, "last_trip_short", True)
+        if why and (not recent or (("carrying" in why or "full" in why) and why != self.last_town_why)
+                    or ("low on" in why and not short)):
             self.last_town_why = why
             return why
         return None
@@ -591,6 +637,13 @@ class Tester:
         self.note(f"town trip: {why}")
         st = self.st
         start_gold = coins(st)
+        base, last = SUPPLY[self.cls], getattr(self, "trip_left", None)
+        w = (grown(base[0], last and last[0], count(st, HP_POTIONS)), grown(base[1], last and last[1], count(st, MANA_POTIONS)),
+             base[2], base[3])
+        if w != tuple(self.want()):
+            self.note(f"shopping list: {w[0]} health and {w[1]} mana potions (the last trip drank "
+                      f"{(last[0] - count(st, HP_POTIONS)) if last else 0} and {(last[1] - count(st, MANA_POTIONS)) if last else 0}, plus a quarter)")
+        self._want = w
         self.walk(places()["temple hearthgate"], label="to town")
         self.play([{"do": "drop", "ids": [3577]}], "drop meat")
         self.change_gold()
@@ -630,6 +683,8 @@ class Tester:
                 self.play([{"do": "trade", "buy": buy, "sell": ["empty potion flask"] if "Alchemist" in npc else []},
                            {"do": "wait", "seconds": 1}], f"buy at {npc}")
         end = self.st
+        self.trip_left = (count(end, HP_POTIONS), count(end, MANA_POTIONS))
+        self.last_trip_short = self.needs_town() is not None and "low on" in (self.needs_town() or "")
         self.wd.town_trip(self, start_gold, funds, end)
 
     def bless_up(self, money):
@@ -900,6 +955,7 @@ class Tester:
             for s in steps:
                 if s.get("do") == "hunt":
                     s["seconds"], s["home"] = 90, list(gate)
+                    s["leaveBelow"] = self.leave_below()
             self.play(steps, f"{g['title']} {kind}")
             if kind == "hunt":
                 self.chest_stop(g)

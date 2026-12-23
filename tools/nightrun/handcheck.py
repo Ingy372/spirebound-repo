@@ -48,6 +48,21 @@ def selftest() -> bool:
     dev = (ROOT / "server/data-spirebound/scripts/spirebound/dev_pilot.lua").read_text(encoding="utf-8")
     wiring += [w for w in ('"pilot marks: " .. table.concat(parts, " ") .. " in "', "if isPilotAccount(c) then",
                            "return markTiles(bossId, tiles, minDmg, maxDmg, minMs)") if w not in dev]
+    # (the lead, 2026-12-22) right-sized shopping and leaving a hunt when the potions are gone
+    wiring += [w for w in ("local lb = step.leaveBelow", "hunt: leaving, potions nearly gone", "idx = #plan.steps") if w not in pilot]
+    head_src = (ROOT / "tools/nightrun/head.py").read_text(encoding="utf-8")
+    wiring += [w for w in ('s["leaveBelow"] = self.leave_below()', "self.trip_left = (count(end, HP_POTIONS)",
+                           'or ("low on" in why and not short)', "h, m = fit_weight(") if w not in head_src]
+    import sys
+    sys.path.insert(0, str(ROOT / "tools/nightrun"))
+    import head as HD
+    sums = [(HD.grown(20, None, 0), 20, "first trip buys the least"), (HD.grown(20, 40, 0), 50, "drank 40: 50"),
+            (HD.grown(20, 40, 35), 20, "drank 5: never below the least"), (HD.fit_weight(100, 50, 300), (58, 30), "weight cut"),
+            (HD.fit_weight(10, 10, 300), (10, 10), "light enough")]
+    for got, exp, what in sums:
+        if got != exp:
+            out += f"\nshopping: {what}: got {got}, expected {exp}"
+            ok = False
     loose = [w for w in ("text:find('can only be')", "text:find('may drink')", "text:find('only be consumed')") if w in pilot]
     if wiring or loose:
         out += f"\nthe autopilot does not use the hands' refusal rule ({wiring}) or still matches loosely ({loose})"
