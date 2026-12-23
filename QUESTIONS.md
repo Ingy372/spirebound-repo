@@ -111,6 +111,33 @@ You said tasks should pay experience too. Each one now does, on top of its gold 
 - **The guard:** even someone who always hunts with a task still takes the planned time per floor, give or take: Floor 1 about 13 hours instead of 15, Floor 2 about 13 instead of 16. The balance check fails if a change would let tasks push any floor under four fifths of its planned hours.
 - **My recommendation:** a fifth, as built.
 - **Other ways:** a tenth (a small bonus you barely notice), or a third (tasks become close to required, and Floor 2 drops to about 12 hours for task hunters).
+
+### Q185. The workshop bench in houses: keep it cut? (2026-12-23, roadmap 3.5b and J5c)
+In Q57 (8 Dec) you took my recommendation to shrink crafting and to cut the house workshop bench and the garden. Crafting today is five people in town who turn monster materials and a fee into arrows, potions, runes and the hunter outfit's two addons. All five were played today by test characters and work. One fault was fixed: if you couldn't carry what you ordered, the goods used to fall on the floor.
+- **A. Strike it (as you said in Q57):** no bench. Crafting stays at the five townspeople, and houses keep their oven for cooking.
+- **B. A small bench:** one in each estate and the manor. It makes the same things as the townspeople, at the same price, without the walk to town. It's handy, but adds nothing new.
+- **C. A full workshop:** house-only recipes that turn materials into decorations for your own house (rugs, lamps, trophies). It gives materials a second use and houses more life, but it's a new system to build, with art for every piece.
+- **My recommendation:** A, keeping your Q57 answer. If you'd like houses to be busier, C is the one worth building, after the beta.
+
+### Q186. Gardens at home: strike them, planters, or a full garden? (2026-12-23, roadmap HB6b)
+The housing plan promises a garden in gold mansions, the estates and the manor, and a fish pond in the manor. In Q57 you cut the garden along with the workbench, but the housing table still lists it, so here are the three sizes:
+- **A. Strike it:** gardens stay as decoration (beds of flowers, no harvest), and the housing table is changed to say so.
+- **B. Small planters:** two to four planters per garden. You plant a seed bought from a townsperson, and a day later you pick a cooking ingredient (truffles, sling herbs, bramble berries, honeycomb). That's one trip a day, it feeds the cooking you already have, and nothing is sold for more than it costs. The manor's pond gives one fish a day the same way.
+- **C. A full garden:** soil you dig and water, crops that grow in stages and can wilt, many seeds, and garden-only dishes. It's a farming game inside the game: a big build, and it pulls players out of the tower.
+- **My recommendation:** B. It makes the garden do something, as "houses do things" promises, using cooking you already approved, with little to build: planters, seeds and one daily timer. A is fine if you'd rather keep Q57 exactly as it stands.
+
+### Q187. The six once-a-season monsters: are these the six? (2026-12-23, roadmap AI2i2; the whole page: `docs/design/once-a-season-monsters.md`)
+In Q125 you said yes to six monsters on Floor 1 that the Arbiter sends once a season, each to one climber hunting alone, and that leave after 10 minutes. Here are my six, one per level band:
+- **Thimble, the Hedge Queen** (levels 6 to 11, Waspgrass Fields in the late morning): a pony-sized hedgehog that rolls at you and hurts whoever hits it while it's curled up.
+- **Mattock, the Old Digger** (11 to 16, Burrow Hills in the afternoon): a badger that digs under you and bursts up beneath your feet.
+- **The Heron King** (15 to 20, Reedmarsh at dawn): pins you with its beak and beats everyone back into the water.
+- **The Glass Fox** (19 to 24, Shard Fields at night): splits into three, and only the real one leaves tracks of light.
+- **The Walking Cairn** (24 to 30, the Old Quarry at dusk): throws a ring of boulders that shrinks the space you fight in.
+- **The Unrelieved Watchman** (30 to 35, the Fallen Bastion at midnight): a ghost guard who fights only one climber and fades if a second one comes near.
+
+Each one comes at its own hour of the day, so players talk about "the dawn heron". Each is about five times as tough as the band's strongest ordinary monster. Killing it always gives a trophy for your house with your name and the season on it, plus a title. It gives no power, so nobody gets stronger just by being in the right place.
+- **My recommendation:** these six, with no-power trophies and titles. Then three rough sketches of each look for you to pick from, before any is built.
+- **Other ways:** drops with a little power (say, a ring with a small bonus), which players chase harder but which breaks "no bullying"; or one monster per two bands (three instead of six), half the art.
 - **Jay's answer (2026-12-23, afternoon):** "this is going to take more thought than just simply saying a fifth. that would make it one flat training rate always. 5 tasks and a level even at level 1000 for example. this should be more of an algorithm or something that scales as levels increase. so that its a boost to XP per hour, not the core training method."
 - **Still open:** the lead is explaining that the fifth is of the task's own kills (so it already grows with the monsters a level hunts, and never a set number of tasks per level), and asking whether he still wants a curve. The fifth stays as built until he answers.
 
