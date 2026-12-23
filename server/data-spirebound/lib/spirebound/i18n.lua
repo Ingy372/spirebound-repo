@@ -348,6 +348,14 @@ if not SpireI18n.hookedMore then
 					for _, h in pairs(msg.held or {}) do
 						h.kind, h.why = SpireI18n.t(player, h.kind), SpireI18n.t(player, h.why)
 					end
+				elseif msg.t == "shopwin" then -- the Spire Shop window: its note, category names and each row's reasons (names stay)
+					msg.note = SpireI18n.t(player, msg.note)
+					for _, c in ipairs(msg.cats or {}) do
+						c.name = SpireI18n.t(player, c.name)
+					end
+					for _, row in ipairs(msg.items or {}) do
+						row.label, row.why, row.tryonWhy = SpireI18n.t(player, row.label), SpireI18n.t(player, row.why), SpireI18n.t(player, row.tryonWhy)
+					end
 				elseif msg.t == "shopwinsaid" and type(msg.text) == "string" then
 					msg.text = SpireI18n.t(player, msg.text)
 				end

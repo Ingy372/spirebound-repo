@@ -2,6 +2,7 @@
 -- The server sends {t="tasks", master, floor, points, active, list={...}} when you greet a taskmaster;
 -- the buttons send {t="task", a="take"|"report"|"cancel", id} back. Server side: lib/spirebound/tasks.lua
 SpireTasksUi = {}
+local label = SpireLabels.get -- the window's fixed words in the player's language (labels.lua)
 local win = nil
 
 local function send(action, id)
@@ -15,13 +16,17 @@ local function waitText(seconds)
   local h = math.floor(seconds / 3600)
   local m = math.floor((seconds % 3600) / 60)
   if h > 0 then
-    return string.format('in %dh %dm', h, m)
+    return string.format(label('waitHours', 'in %dh %dm'), h, m)
   end
-  return string.format('in %dm', math.max(1, m))
+  return string.format(label('waitMinutes', 'in %dm'), math.max(1, m))
 end
 
-local function plural(n, word)
-  return n .. ' ' .. word .. (n == 1 and '' or 's')
+local function points(n)
+  return string.format(n == 1 and label('onePoint', '%d point') or label('manyPoints', '%d points'), n)
+end
+
+local function taskPoints(n)
+  return string.format(n == 1 and label('oneTaskPoint', '%d task point') or label('manyTaskPoints', '%d task points'), n)
 end
 
 function SpireTasksUi.hide()
@@ -37,11 +42,16 @@ function SpireTasksUi.show(data)
   end
   if not win then
     win = g_ui.loadUI('/modules/game_spirebound/tasks', g_ui.getRootWidget())
+    win:getChildById('activeBox'):getChildById('report'):setText(label('taskReport', 'Report'))
+    win:getChildById('activeBox'):getChildById('cancel'):setText(label('taskCancel', 'Cancel task'))
+    win:getChildById('hint'):setText(label('taskHint', 'One task at a time. Each task can be done once a day. Spend points with !taskshop.'))
+    win:getChildById('closeButton'):setText(label('close', 'Close'))
     win:getChildById('activeBox'):getChildById('report').onClick = function() send('report') end
     win:getChildById('activeBox'):getChildById('cancel').onClick = function() send('cancel') end
   end
-  win:setText(string.format('%s - Floor %d hunting tasks', data.master or 'Taskmaster', data.floor or 0))
-  win:getChildById('points'):setText(string.format('Task points: %d        Pick a task:', data.points or 0))
+  win:setText(data.master and string.format(label('tasksMaster', '%s - Floor %d hunting tasks'), data.master, data.floor or 0)
+    or label('tasksTitle', 'Hunting Tasks'))
+  win:getChildById('points'):setText(string.format(label('taskPoints', 'Task points: %d        Pick a task:'), data.points or 0))
 
   local box = win:getChildById('activeBox')
   local a = data.active
@@ -49,15 +59,15 @@ function SpireTasksUi.show(data)
   local bar = box:getChildById('activeBar')
   if hasActive then
     local done = (a.kills or 0) >= (a.count or 1)
-    box:getChildById('activeText'):setText(string.format('Current task: %s (Floor %d)  -  %d of %d  -  reward %d gold, %s',
-      a.monster, a.floor or 0, a.kills or 0, a.count or 0, a.gold or 0, plural(a.points or 0, 'point')))
+    box:getChildById('activeText'):setText(string.format(label('taskCurrent', 'Current task: %s (Floor %d)  -  %d of %d  -  reward %d gold, %s'),
+      a.monster, a.floor or 0, a.kills or 0, a.count or 0, a.gold or 0, points(a.points or 0)))
     bar:setPercent(math.floor(100 * (a.kills or 0) / math.max(1, a.count or 1)))
-    bar:setText(done and 'Done! Press Report.' or string.format('%d / %d', a.kills or 0, a.count or 0))
+    bar:setText(done and label('taskDone', 'Done! Press Report.') or string.format('%d / %d', a.kills or 0, a.count or 0))
     bar:setVisible(true)
     box:getChildById('report'):setEnabled(done)
     box:getChildById('cancel'):setEnabled(true)
   else
-    box:getChildById('activeText'):setText('No task yet. Pick one below.')
+    box:getChildById('activeText'):setText(label('taskNone', 'No task yet. Pick one below.'))
     bar:setVisible(false)
     box:getChildById('report'):setEnabled(false)
     box:getChildById('cancel'):setEnabled(false)
@@ -72,25 +82,26 @@ function SpireTasksUi.show(data)
       w:getChildById('look'):setOutfit({ type = look[1], head = look[2] or 0, body = look[3] or 0, legs = look[4] or 0, feet = look[5] or 0 })
     end
     w:getChildById('name'):setText(row.monster)
-    local info = string.format('Hunt %d   -   %d gold   -   %s', row.count, row.gold, plural(row.points, 'task point'))
+    local info = string.format(label('taskRow', 'Hunt %d   -   %d gold   -   %s'), row.count, row.gold, taskPoints(row.points))
     if type(row.lo) == 'number' then -- the levels its hunting grounds suit (first-hours playtest, 2026-12-23)
-      info = info .. string.format('   -   levels %d-%d%s', row.lo, row.hi or row.lo, row.fit == 0 and ' (your level)' or '')
+      info = info .. string.format(label('taskLevels', '   -   levels %d-%d'), row.lo, row.hi or row.lo)
+        .. (row.fit == 0 and label('taskYourLevel', ' (your level)') or '')
     end
     w:getChildById('info'):setText(info)
     local b = w:getChildById('take')
     if row.status == 'active' then
-      b:setText('Your task')
+      b:setText(label('taskYours', 'Your task'))
       b:setEnabled(false)
       w:setBorderColor('#4a6a4a')
     elseif row.status == 'wait' then
       b:setText(waitText(row.wait or 0))
       b:setEnabled(false)
-      b:setTooltip('You did this one recently. It comes back after 20 hours.')
+      b:setTooltip(label('taskWaitTip', 'You did this one recently. It comes back after 20 hours.'))
     else
-      b:setText('Take task')
+      b:setText(label('taskTake', 'Take task'))
       b:setEnabled(not hasActive)
       if hasActive then
-        b:setTooltip('Finish or cancel your current task first.')
+        b:setTooltip(label('taskBusyTip', 'Finish or cancel your current task first.'))
       end
       b.onClick = function() send('take', row.id) end
     end

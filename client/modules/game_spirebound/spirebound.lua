@@ -1,14 +1,15 @@
 -- Spirebound client UI (roadmap 1.20). Talks to the server over extended opcode 210 (JSON);
 -- server side: server/data-spirebound/lib/spirebound/client_link.lua
 local OPCODE = 210
+local label = SpireLabels.get -- our fixed words in the player's language (labels.lua)
 local floorLabel, diffLabel = nil, nil
 local floorText, zoneText, beaconText = '', '', '' -- beaconText: Floor Beacons (roadmap M1)
 local pvpLockText = '' -- M5: shown while helpers only heal
 local pvpLockOn = false
 local arbiterText = '' -- the Arbiter (v2 design 5.3/5.4): the Spire's mood word and the favour on this ground
 local ZONES = {
-  town = { 'Safe zone', '#7fff7f' }, guarded = { 'Guarded', '#c8e6ff' }, open = { 'Open PvP', '#ffffff' },
-  contested = { 'Contested', '#ffb347' }, deadzone = { 'DEADZONE', '#ff4040' }, bossroom = { 'Boss room: PvP on', '#ff7f7f' },
+  town = { 'zoneTown', 'Safe zone' }, guarded = { 'zoneGuarded', 'Guarded' }, open = { 'zoneOpen', 'Open PvP' },
+  contested = { 'zoneContested', 'Contested' }, deadzone = { 'zoneDead', 'DEADZONE' }, bossroom = { 'zoneBoss', 'Boss room: PvP on' },
 }
 
 local function updateFloorLabel()
@@ -143,42 +144,59 @@ local function addSpellToBar(words, replaces)
   end
 end
 
+-- The last message of each kind that writes our own words on the screen: they are read again when the language changes
+local WORDED = { floor = true, arbiter = true, pvplock = true, beacon = true, zone = true, difficulty = true }
+local last = {}
+
+local function buttonTips()
+  if SpireJournalUi.button then
+    SpireJournalUi.button:setTooltip(label('journalTip', 'Journal (J): quests, secrets, commands'))
+  end
+  if SpireShopUi.button then
+    SpireShopUi.button:setTooltip(label('shopTip', 'The Spire Shop: looks, homes and comforts'))
+  end
+end
+
 local function onMessage(protocol, opcode, data)
   if type(data) ~= 'table' then
     return
   end
+  if WORDED[data.t] then
+    last[data.t] = data
+  end
   if data.t == 'floor' then
-    floorText = (data.n and data.n > 0) and ('Floor ' .. data.n .. ' - ' .. (data.name or '')) or ''
+    floorText = (data.n and data.n > 0) and string.format(label('floor', 'Floor %d - %s'), data.n, data.name or '') or ''
     updateFloorLabel()
   elseif data.t == 'arbiter' then
     -- the Spire's mood (Calm, Stirring, Restless, Wrathful) and the Arbiter's favour on the ground you stand in
-    arbiterText = '   The Spire: ' .. (data.mood or 'Calm') .. ((data.favour and data.favour > 0) and string.format("   Arbiter's favour +%d%%", data.favour) or '')
+    arbiterText = '   ' .. string.format(label('spireMood', 'The Spire: %s'), data.mood or '')
+      .. ((data.favour and data.favour > 0) and '   ' .. string.format(label('favour', "Arbiter's favour +%d%%"), data.favour) or '')
     updateFloorLabel()
   elseif data.t == 'pvplock' then
     -- M5 (DESIGN.md 12): in a fight with a player the built-in helpers only heal (client/modules/game_spirebound/bot/spirebound_pvp_guard.lua)
     pvpLockOn = data.on == true
-    pvpLockText = pvpLockOn and '   [Player fight: helpers heal only]' or ''
+    pvpLockText = pvpLockOn and '   [' .. label('pvpLock', 'Player fight: helpers heal only') .. ']' or ''
     updateFloorLabel()
   elseif data.t == 'beacon' then
     -- Floor Beacons: how many of the town's fire bowls burn on this floor (each +5% experience and loot)
     if data.n and data.n > 0 and data.lit and data.lit > 0 then
-      beaconText = string.format('   Beacon %d/%d (+%d%%, %d min)', data.lit, data.slots or 4, data.lit * 5, data.mins or 0)
+      beaconText = '   ' .. string.format(label('beacon', 'Beacon %d/%d (+%d%%, %d min)'), data.lit, data.slots or 4, data.lit * 5, data.mins or 0)
     else
       beaconText = ''
     end
     updateFloorLabel()
   elseif data.t == 'zone' then
     local z = ZONES[data.tier]
-    zoneText = z and z[1] or ''
+    zoneText = z and label(z[1], z[2]) or ''
     updateFloorLabel()
   elseif data.t == 'difficulty' then
     if diffLabel then
       local text = ''
       if data.mode == 2 then
-        text = 'Hardcore'
+        text = label('hardcore', 'Hardcore')
         diffLabel:setColor('#ff9a3c')
       elseif data.mode == 3 then
-        text = 'Death Game'
+        text = label('deathGame', 'Death Game')
         diffLabel:setColor('#ff4040')
       end
       diffLabel:setText(text)
@@ -195,6 +213,10 @@ local function onMessage(protocol, opcode, data)
     end
   elseif data.t == 'lang' then
     SpireJournalUi.lang = data.lang or 'en'
+    buttonTips()
+    for _, message in pairs(last) do
+      onMessage(protocol, opcode, message)
+    end
   elseif data.t == 'journal' then
     SpireJournalUi.show(data)
   elseif data.t == 'tasks' then
@@ -298,6 +320,7 @@ local function onGameStart()
 end
 
 local function onGameEnd()
+  last = {}
   pvpLockOn, pvpLockText = false, '' -- a new login starts without a player fight
   SpireJournalUi.hide()
   SpireTasksUi.hide()
@@ -374,12 +397,13 @@ end
 -- NF8 (live check 2026-12-07): the Company Board's windows stayed on screen after the player walked away from the
 -- board. They are server windows the client keeps until answered, so the client closes them itself once the player
 -- is more than 2 tiles from where the window opened (or changes floor).
-local BOARD_TITLES = { ["Company Board"] = true, ["List me for..."] = true, ["A word for the board"] = true,
-  ["Hire a companion"] = true }
+-- Known by their window numbers (server: company.lua 7601 to 7603, companions.lua 7611), not their titles: the titles
+-- reach the client in the player's language.
+local BOARD_WINDOWS = { [7601] = true, [7602] = true, [7603] = true, [7611] = true }
 local boardWindowAt = nil
 local function onModalDialog(id, title)
   local p = g_game.getLocalPlayer()
-  boardWindowAt = (BOARD_TITLES[title] and p) and p:getPosition() or nil
+  boardWindowAt = (BOARD_WINDOWS[id] and p) and p:getPosition() or nil
 end
 local function closeBoardWindow()
   boardWindowAt = nil
@@ -437,12 +461,12 @@ function init()
   g_keyboard.bindKeyDown('J', SpireJournalUi.toggle)
   -- R19: a top-bar button opens the Journal too (its Commands tab sends every chat command with a click)
   pcall(function()
-    SpireJournalUi.button = modules.client_topmenu.addRightGameToggleButton('spireJournal', 'Journal (J): quests, secrets, commands',
+    SpireJournalUi.button = modules.client_topmenu.addRightGameToggleButton('spireJournal', label('journalTip', 'Journal (J): quests, secrets, commands'),
       '/images/topbuttons/questlog', SpireJournalUi.toggle)
   end)
   -- SH2: the Spire Shop window (the server keeps it shut until launch)
   pcall(function()
-    SpireShopUi.button = modules.client_topmenu.addRightGameToggleButton('spireShop', 'The Spire Shop: looks, homes and comforts',
+    SpireShopUi.button = modules.client_topmenu.addRightGameToggleButton('spireShop', label('shopTip', 'The Spire Shop: looks, homes and comforts'),
       '/images/topbuttons/shop', SpireShopUi.toggle)
   end)
   connect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd, onModalDialog = onModalDialog })

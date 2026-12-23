@@ -5,6 +5,7 @@
 -- {t="shopwin", a="open"|"cat"|"tryon"|"buy", cat, id}. While the shop is off the server closes the window again.
 SpireShopUi = { cat = nil, items = {}, me = nil }
 local win, turnEvent, dir = nil, nil, 0
+local label = SpireLabels.get -- the window's fixed words in the player's language (labels.lua)
 
 local function send(a, extra)
   local protocol = g_game.getProtocolGame()
@@ -74,9 +75,9 @@ function SpireShopUi.preview(row)
   end
   local note = row.label or ''
   if pic.self then
-    note = note .. '\n(Its art is still being made: you see yourself as you are.)'
+    note = note .. '\n' .. label('shopArtMaking', '(Its art is still being made: you see yourself as you are.)')
   elseif row.placeholder then
-    note = note .. '\n(A placeholder picture until its own art is made.)'
+    note = note .. '\n' .. label('shopArtLater', '(A placeholder picture until its own art is made.)')
   end
   box:getChildById('previewNote'):setText(note)
 end
@@ -99,18 +100,21 @@ end
 
 local function priceText(row)
   if row.given then
-    return 'Given, never sold'
+    return label('shopGiven', 'Given, never sold')
   end
-  return string.format('%d coins', row.price or 0)
+  return string.format(label('shopPrice', '%d coins'), row.price or 0)
 end
 
 function SpireShopUi.show(data)
   if not g_game.isOnline() then return end
   if not win then
     win = g_ui.loadUI('/modules/game_spirebound/shop', g_ui.getRootWidget())
+    win:setText(label('shopTitle', 'The Spire Shop'))
+    win:getChildById('closeButton'):setText(label('close', 'Close'))
+    win:getChildById('previewBox'):getChildById('previewTitle'):setText(label('shopPick', 'Pick Preview on an item to see it on you.'))
   end
   SpireShopUi.cat, SpireShopUi.items, SpireShopUi.me = data.cat, data.items or {}, data.me
-  win:getChildById('coins'):setText(string.format('Your %s: %d', data.currency or 'Spire Coins', data.coins or 0))
+  win:getChildById('coins'):setText(string.format(label('shopCoins', 'Your %s: %d'), data.currency or 'Spire Coins', data.coins or 0))
   win:getChildById('note'):setText(data.note or '')
 
   local cats = win:getChildById('cats')
@@ -137,19 +141,28 @@ function SpireShopUi.show(data)
       w:getChildById('item'):setVisible(false)
       w:getChildById('look'):setOutfit(outfitFor(pic))
     end
-    w:getChildById('name'):setText(row.name .. (row.owned and '  (yours)' or '') .. (row.placeholder and '  [placeholder picture]' or ''))
+    w:getChildById('name'):setText(row.name .. (row.owned and label('shopOwned', '  (yours)') or '')
+      .. (row.placeholder and label('shopNoArt', '  [placeholder picture]') or ''))
     w:getChildById('label'):setText(row.label or '')
     w:getChildById('price'):setText(priceText(row))
+    w:getChildById('preview'):setText(label('shopPreview', 'Preview'))
+    if SpireLabels.translated() then -- "Ver" is short and "Comprar" is long: the row stays as wide
+      w:getChildById('preview'):setWidth(46)
+      w:getChildById('buy'):setWidth(60)
+    end
     w:getChildById('preview').onClick = function() SpireShopUi.preview(row) end
     local t = w:getChildById('tryon')
+    t:setText(label('shopTryOn', 'Try on'))
     if row.tryon == 'yes' then
       t.onClick = function() send('tryon', { id = row.id, cat = data.cat }) end
-      t:setTooltip('Wear it for five minutes in town, once a day.')
+      t:setTooltip(label('shopTryTip', 'Wear it for five minutes in town, once a day.'))
     else
       t:setEnabled(false)
-      t:setTooltip(row.tryon == 'used' and (row.tryonWhy or 'Tried on today.') or 'Only outfits and mounts can be tried on.')
+      t:setTooltip(row.tryon == 'used' and (row.tryonWhy or label('shopTriedTip', 'Tried on today.'))
+        or label('shopNoTryTip', 'Only outfits and mounts can be tried on.'))
     end
     local b = w:getChildById('buy')
+    b:setText(label('shopBuy', 'Buy'))
     b:setEnabled(row.buy == true)
     if row.buy then
       b.onClick = function() send('buy', { id = row.id, cat = data.cat }) end

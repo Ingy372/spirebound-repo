@@ -11,7 +11,9 @@ a part the script adds; <t1> in a translation: that part is translated too, from
 How the game looks a text up (lib/spirebound/i18n.lua, SpireI18n.translateLine and translateText, copied in `look_up` here):
 the whole text, else line by line; a line that is not known is tried once more without its indent or its "[x] " in front.
 The Journal's fixed words on the client (tab names, the Commands tab) are in client/modules/game_spirebound/journal.lua:
-the sweep checks that every one of them has its Portuguese and Spanish there.
+the sweep checks that every one of them has its Portuguese and Spanish there. The task window, the Spire Shop window and the
+floor line (tasks, shop, spirebound .lua and .otui) keep theirs in labels.lua, one line a word and language: the sweep reads
+every label('key', 'English') there, and also reports a shown text that does not go through label() at all.
 """
 from __future__ import annotations
 
@@ -20,6 +22,22 @@ import sys
 from pathlib import Path
 
 ROWS: list[tuple[str, str, str]] = []
+ROWS += [   # the Spire Shop window's own words (the server sends them; lib/spirebound/i18n.lua translates the message)
+    ("Everything here is looks, homes and comforts: nothing gives strength. Coins are bought on the website.",
+     "Tudo aqui é aparência, casa e conforto: nada dá força. As moedas são compradas no site.",
+     "Todo aquí es apariencia, hogar y comodidad: nada da fuerza. Las monedas se compran en la web."),
+    ("Given to accounts that have bought <1> coins in all: never sold.",
+     "Dado às contas que já compraram <1> moedas no total: nunca é vendido.",
+     "Se da a las cuentas que han comprado <1> monedas en total: nunca se vende."),
+    ("Outfits", "Trajes", "Atuendos"),
+    ("Mounts and tack", "Montarias e arreios", "Monturas y arreos"),
+    ("Wings, auras, trails", "Asas, auras, rastros", "Alas, auras, estelas"),
+    ("Effects", "Efeitos", "Efectos"),
+    ("Name and identity", "Nome e identidade", "Nombre e identidad"),
+    ("This season only", "Só nesta temporada", "Solo esta temporada"),
+    ("House pieces", "Peças para a casa", "Piezas para la casa"),
+    ("Room sets", "Conjuntos de sala", "Conjuntos de sala"),
+]
 ITEMS: list[tuple[str, str, str]] = []
 
 
@@ -854,6 +872,55 @@ def client_missing(src: str | None = None):
     return out, len(tabs) + len(commands)
 
 
+CLIENT = "client/modules/game_spirebound"
+LUA_TEXT = r"""'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*\""""
+# a line of client code that shows a text, or makes one ready to be shown
+SHOWS = re.compile(r"setText\(|setTooltip\(|TopMenu|ToggleButton\(|format\(|\breturn\b|\b(?:\w*[tT]ext|note|info|tip)\s*=|^\s*(?:\.\.|or\b|and\b)")
+CLIENT_NAMES = {"Spire Coins"}   # names stay as they are
+
+
+def client_labels(files: dict[str, str] | None = None):
+    """The fixed words of the client's other windows. Gives ({key: English}, problems). files: other text for a file, by name."""
+    import i18n_commands as C
+    names_ = ("labels.lua", "tasks.lua", "tasks.otui", "shop.lua", "shop.otui", "spirebound.lua")
+    src = {n: (files or {}).get(n) or (C.ROOT / CLIENT / n).read_text(encoding="utf-8") for n in names_}
+    plain = lambda s: re.sub(r"\\(.)", r"\1", s[1:-1])
+    tables = {}
+    for lang in ("pt", "es"):
+        block = re.search(r"\n  %s = \{\n(.*?)\n  \}," % lang, src["labels.lua"], re.S).group(1)
+        tables[lang] = {k: plain(v) for k, v in re.findall(r"^    (\w+) = (%s),$" % LUA_TEXT, block, re.M)}
+    used, probs = {}, []
+    for name in ("tasks.lua", "shop.lua", "spirebound.lua"):
+        here = set()
+
+        def take(m):
+            key, english = m.group(1), plain(m.group(2))
+            if used.setdefault(key, english) != english:
+                probs.append(f"{name}: {key} stands for two English texts")
+            here.add(english)
+            return "LABEL"
+        code = re.sub(r"(?m)(^|\s)--.*$", "", src[name])
+        code = re.sub(r"\blabel\('(\w+)',\s*(%s)\)" % LUA_TEXT, take, code)
+        code = re.sub(r"\{ '(zone\w+)', (%s) \}" % LUA_TEXT, take, code)   # (spirebound.lua's ZONES)
+        for line in code.split("\n"):
+            for s in map(plain, re.findall(LUA_TEXT, line) if SHOWS.search(line) else []):
+                shown = re.sub(r"%[\d.]*[a-z]|\\n", " ", s)
+                if s not in CLIENT_NAMES and re.search(r"[A-Za-z]{2}", shown) and re.search(r"^\W*[A-Z]|[a-z]{2} |  [a-z]", shown):
+                    probs.append(f"{name}: {s!r} is shown without label()")
+        layout = name.replace(".lua", ".otui")
+        for s in re.findall(r"^\s*!?(?:text|tooltip):\s*(?:tr\()?(.+?)\)?\s*$", src.get(layout, ""), re.M):
+            s = plain(s) if s[0] in "'\"" else s
+            if s not in here:
+                probs.append(f"{layout}: {s!r} is not set again from {name} with label()")
+    marks = lambda s: re.findall(r"%[\d.]*[a-z%]", s)
+    for lang, words in tables.items():
+        probs += [f"labels.lua, {lang}: {k} ({e!r}): no translation" for k, e in used.items() if not words.get(k)]
+        probs += [f"labels.lua, {lang}: {k}: its %d and %s differ from the English" for k, e in used.items()
+                  if words.get(k) and marks(words[k]) != marks(e)]
+        probs += [f"labels.lua, {lang}: {k} is used nowhere" for k in words if k not in used]
+    return used, probs
+
+
 def sweep(verbose=False, extra=None, quiet=False):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import i18n_commands as C
@@ -901,6 +968,13 @@ def sweep(verbose=False, extra=None, quiet=False):
                     probs.append(f"{lang} by hand: {a!r}")
     lost, fixed = client_missing()
     probs += [f"client journal.lua, {x}: no translation" for x in lost]
+    labels, bad_labels = client_labels()
+    say(f"client labels (tasks, shop, spirebound): {len(labels)} words, {len(bad_labels)} problems")
+    if verbose:
+        for k, e in labels.items():
+            say(f"    {k}: {e!r}")
+    probs += [f"client {x}" for x in bad_labels]
+    fixed += len(labels)
     for x in probs:
         say("PROBLEM:", x)
     say(f"i18n_windows: {len(found)} windows and pages, {total} texts, {len(missing)} untranslated, {skipped} skipped, "
@@ -931,12 +1005,38 @@ def selftest():
     new = sorted(set(planted) - set(clean))
     import i18n_commands as C
     src = (C.ROOT / "client/modules/game_spirebound/journal.lua").read_text(encoding="utf-8")
+    read = lambda n: (C.ROOT / CLIENT / n).read_text(encoding="utf-8")
+
+    def label_probs(name, old, new):
+        text = read(name)
+        assert old in text, (name, old)
+        return client_labels({name: text.replace(old, new, 1)})[1]
     checks = [
         ("without the plant nothing is left in English", clean == [] and probs == []),
         ("the planted title, choice, button, page and line are reported, and only those", new == [
             "A planted button", "A planted choice", "A planted page", "A planted title", "[x] A planted line nobody has translated."]),
         ("a Journal tab with no translation on the client is reported",
          client_missing(src.replace("local TABS = {", "local TABS = {\n  { 'planted', 'Planted' },", 1))[0] == ["pt: tab planted", "es: tab planted"]),
+    ]
+    for name, start in (("tasks.lua", "function SpireTasksUi.hide()\n"), ("shop.lua", "function SpireShopUi.hide()\n"),
+                        ("spirebound.lua", "local function buttonTips()\n")):
+        checks += [
+            (f"{name}: a label with no translation is reported in both languages",
+             label_probs(name, start, start + "  x:setText(label('planted', 'Planted words'))\n")
+             == [f"labels.lua, {lang}: planted ('Planted words'): no translation" for lang in ("pt", "es")]),
+            (f"{name}: a text shown without label() is reported",
+             label_probs(name, start, start + "  x:setTooltip('Planted words')\n") == [f"{name}: 'Planted words' is shown without label()"]),
+        ]
+    checks += [
+        ("a word missing in one language only is reported",
+         label_probs("labels.lua", "    taskReport = 'Entregar',\n", "") == ["labels.lua, pt: taskReport ('Report'): no translation"]),
+        ("a zone word with no translation is reported",
+         label_probs("spirebound.lua", "open = {", "planted = { 'zonePlanted', 'Planted zone' }, open = {")
+         == [f"labels.lua, {lang}: zonePlanted ('Planted zone'): no translation" for lang in ("pt", "es")]),
+        ("a translation that lost a number is reported",
+         label_probs("labels.lua", "'%d moedas'", "'moedas'") == ["labels.lua, pt: shopPrice: its %d and %s differ from the English"]),
+        ("a fixed text added to a layout is reported",
+         label_probs("tasks.otui", "!text: 'Close'", "!text: 'Planted'") == ["tasks.otui: 'Planted' is not set again from tasks.lua with label()"]),
     ]
     for what, ok in checks:
         print("ok  " if ok else "FAIL", what)
