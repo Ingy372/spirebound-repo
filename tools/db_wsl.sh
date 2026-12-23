@@ -9,6 +9,9 @@
 set -euo pipefail
 CMD="${1:?backup or restore}"; ROOT="${2:?repo path}"; FILE="${3:-}"
 DB="${MYSQL_DATABASE:-spirebound}"
+# every command here is the database's root through the local socket: the game's own MYSQL_HOST, port and password
+# (set on a rented host, tools/host/) must not send it over the network, where root is refused
+unset MYSQL_HOST MYSQL_TCP_PORT MYSQL_PWD
 OUT="$ROOT/backups"; mkdir -p "$OUT"
 service mariadb start >/dev/null 2>&1 || true
 for _ in $(seq 1 20); do mysqladmin ping >/dev/null 2>&1 && break; sleep 1; done
