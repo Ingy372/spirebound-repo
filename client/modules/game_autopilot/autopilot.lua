@@ -1451,6 +1451,17 @@ function handlers.chase(player)
             st.chaseTargets = (st.chaseTargets or 0) + 1
         end
         stepData.inSight = (stepData.inSight or 0) + 1
+        -- (Arbiter list, 2026-12-23: in the Axe-Lord's third phase he left the tank for the Arcanist, the tank stood off
+        -- and its Rally Cry, cast only with a monster within 3 tiles, lapsed; the Arcanist fell to 6%) the tank of a boss
+        -- fight walks back to the boss whenever it is more than 2 tiles off, so its taunt is in reach again
+        if NightHands and NightHands.VOCN[player:getVocation()] == 'Vanguard' and dist(boss:getPosition(), me) > 2
+                and not player:isWalking() and now() - (stepData.tankWalk or 0) > 1 then
+            stepData.tankWalk = now()
+            local bp = boss:getPosition()
+            local sx = bp.x > me.x and -1 or (bp.x < me.x and 1 or 0)     -- the tile beside the boss on the tank's side
+            local sy = bp.y > me.y and -1 or (bp.y < me.y and 1 or 0)
+            if not player:autoWalk({ x = bp.x + sx, y = bp.y + sy, z = bp.z }) then player:autoWalk(bp) end
+        end
     else
         -- (2026-12-22) the time after the boss fell is not time out of sight: the Gate Hound died in 37 s of a longer
         -- step and the tank's share read 15%
