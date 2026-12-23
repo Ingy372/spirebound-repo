@@ -890,7 +890,10 @@ class Handler(BaseHTTPRequestHandler):
                 except ValueError:
                     data = {}
                 question = data.get("question", "") if isinstance(data, dict) else ""
-                return self.reply(200, ask_arbiter.default().ask(question, addr))
+                # (who: the browser's own random id, so friends over Tailscale, who all arrive from this PC's address, get
+                # one daily count each. It can be faked; the day's total of questions and the day's spending cap count
+                # everyone together whatever it says.)
+                return self.reply(200, ask_arbiter.default().ask(question, addr, who=data.get("who") if isinstance(data, dict) else None))
             except Exception as e:  # the wiki keeps working whatever happens here
                 print("ask error:", type(e).__name__, flush=True)
                 return self.reply(200, {"status": "error", "answer": ask_arbiter.ERROR, "links": []})
