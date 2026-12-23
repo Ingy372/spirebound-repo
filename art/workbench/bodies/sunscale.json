@@ -1,0 +1,19 @@
+{
+ "name": "sunscale",
+ "kind": "quadruped",
+ "note": "HL9 brief underlay (2026-12-22): Sunscale, the golden roaming boss, in torso lengths: a deeper, longer-legged drake than the Wyrmling, a thick neck carried up and forward, a blunt head, a very long whip tail. The back sail and folded wings are not in the block. Numbers only.",
+ "body": {
+  "depth": 0.42,
+  "height": 0.52,
+  "neck_angle": 45,
+  "neck_len": 0.4,
+  "neck_girth": 0.17,
+  "head_len": 0.24,
+  "head_angle": -25,
+  "head_girth": 0.13,
+  "leg_girth": 0.1,
+  "tail_angle": -15,
+  "tail_len": 1.0,
+  "tail_girth": 0.09
+ }
+}
