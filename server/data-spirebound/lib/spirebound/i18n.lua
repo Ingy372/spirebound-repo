@@ -137,6 +137,19 @@ function SpireI18n.setLang(player, lang)
 	return true
 end
 
+-- Pure: the language to store when the client says which language it runs in, or nil for no change. stored: what the
+-- character has chosen before (nil = never). picked: the player has just chosen it in the client's language picker;
+-- otherwise the client's language only fills in for a character that has never chosen (so "!language es" is kept).
+function SpireI18n.fromClient(stored, lang, picked)
+	if type(lang) ~= "string" or not SpireI18n.LANGS[lang] then
+		return nil
+	end
+	if lang == stored or (stored ~= nil and not picked) then
+		return nil
+	end
+	return lang
+end
+
 function SpireI18n.load(player)
 	local lang = player:kv():scoped("spirebound-lang"):get("lang")
 	SpireI18n.cache[player:getGuid()] = (lang and lang ~= "en" and SpireI18n.LANGS[lang]) and lang or nil

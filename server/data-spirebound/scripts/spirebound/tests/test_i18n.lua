@@ -85,6 +85,14 @@ SpireTest.add("i18n: this week's herd and meadow translate in every combination,
 			end
 		end
 	end
+	-- the client's language picker: a fresh pick always counts, the client's language alone only for a character
+	-- that has never chosen, and a language the game has no translation for never
+	SpireTest.eq(SpireI18n.fromClient(nil, "pt", false), "pt", "never chosen: the client's language is taken")
+	SpireTest.eq(SpireI18n.fromClient("es", "pt", false), nil, "chosen before: the client's language alone changes nothing")
+	SpireTest.eq(SpireI18n.fromClient("es", "pt", true), "pt", "a fresh pick in the client replaces it")
+	SpireTest.eq(SpireI18n.fromClient("pt", "pt", true), nil, "the same language again: nothing to do")
+	SpireTest.eq(SpireI18n.fromClient(nil, "de", true), nil, "no German: the game has no translation for it")
+	SpireTest.eq(SpireI18n.fromClient(nil, nil, true), nil, "no language named")
 	SpireTest.eq(SpireI18n.translate("es", "Ember Strike has learned Brand: it leaves the monster burning."),
 		"Ember Strike ha aprendido Brand: deja al monstruo ardiendo.", "spell gain, its part translated too")
 end)

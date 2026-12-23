@@ -1,6 +1,24 @@
 -- !language en|pt|es: pick the language of Spirebound's server messages and the Journal (roadmap 6.3).
+-- The client's language picker tells the server its language (client/modules/client_locales), so a player picks once
+local fromClient = CreatureEvent("SpireLanguageOpcode")
+function fromClient.onExtendedOpcode(player, op, buffer)
+	if op ~= SpireClient.OPCODE or not buffer:find('"t"%s*:%s*"lang"') then
+		return true
+	end
+	local lang = buffer:match('"lang"%s*:%s*"(%a+)"')
+	local picked = buffer:find('"picked"%s*:%s*1') ~= nil
+	local set = SpireI18n.fromClient(player:kv():scoped("spirebound-lang"):get("lang"), lang, picked)
+	if set and SpireI18n.setLang(player, set) then
+		SpireClient.send(player, { t = "lang", lang = set })
+		player:sendTextMessage(MESSAGE_STATUS, "Language set to " .. SpireI18n.LANGS[set] .. ".")
+	end
+	return true
+end
+fromClient:register()
+
 local login = CreatureEvent("SpireLanguageLogin")
 function login.onLogin(player)
+	player:registerEvent("SpireLanguageOpcode")
 	SpireI18n.load(player)
 	SpireClient.send(player, { t = "lang", lang = SpireI18n.langOf(player) })
 	return true
