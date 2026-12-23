@@ -145,7 +145,15 @@ function SpirePortals.mayUse(a)
 	if a.inFight then
 		return false, "You can't use a portal right after a fight."
 	end
+	-- Jay, 2026-12-23, Q192 (d): the floor and the level hold for everyone, the owner's account too (a paid house counts
+	-- every character of its account as an owner, so a level 1 alt stepped onto a high ground)
 	if a.isOwner then
+		if (a.reached or 1) < (a.targetFloor or 1) then
+			return false, "This portal leads to a floor you haven't reached yet."
+		end
+		if a.levelOk == false then
+			return false, "This portal leads to a hunting ground above your level."
+		end
 		return true
 	end
 	if not a.guestRank or a.guestRank < 1 then -- (no place on the list yet)

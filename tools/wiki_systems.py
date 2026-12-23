@@ -644,7 +644,7 @@ class Pages:
                       "<code>!lfg</code> is for guilds: it lists you for guild leaders at Guildwarden Sela.",
                       "The Arbiter gives standing for helping newer climbers (see the Arbiter's page)."])
                 + "<h2>Hired companions</h2><p>Climbing alone or as a pair? The Company Board's <b>Hire</b> button hires a "
-                "companion for an hour of your time with it: a <b>shieldbearer</b> (draws monsters to itself), a <b>mender</b> "
+                "companion for an hour of your time with it, to use within a day of hiring: a <b>shieldbearer</b> (draws monsters to itself), a <b>mender</b> "
                 "(heals you and your other companion) or a <b>striker</b> (melee). Up to two for a party of one or two "
                 "climbers; a party of three or more can't hire. A companion is about 60% as strong as a climber of your level "
                 "and an hour costs about a tenth of what an hour's hunting pays at your level. Each companion takes a share "
@@ -969,10 +969,14 @@ class Pages:
         inns = sorted({h["name"].rsplit(", room", 1)[0] for h in rooms})
         rents = sorted({h["rent"] for h in rooms})
         rent = f"{n(rents[0])} gold" if len(rents) == 1 else f"{n(rents[0])} to {n(rents[-1])} gold"
+        weeks = int(val("houses.lua", r"ROOM_WEEKS\s*=\s*(\d+)"))   # Jay, Q189: four weeks' rent to take a room
+        take = (f"{n(rents[0] * weeks)} gold" if len(rents) == 1
+                else f"{n(rents[0] * weeks)} to {n(rents[-1] * weeks)} gold")
         has = [f"its own portal ({portals})" if portals else "", "a bed"]
         return ("<h2>Inn rooms</h2>"
                 f"<p>The cheapest place of your own: {len(rooms)} rooms to rent in "
-                + " and ".join(e(x) for x in inns) + f", {rent} a week, bought like a house with <code>!buyhouse</code>. "
+                + " and ".join(e(x) for x in inns) + f", {rent} a week. Taking a room costs {weeks} weeks' rent "
+                f"({take}), paid at its door with <code>!buyhouse</code>. "
                 "A room has " + " and ".join(x for x in has if x) + ", but no mannequins, trophy stands or Open House: "
                 "it cannot be opened to the public.</p>")
 

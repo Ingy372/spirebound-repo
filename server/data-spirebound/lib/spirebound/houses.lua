@@ -225,9 +225,14 @@ end
 
 -- The gold price of a house: gold mansions from the housing ladder (house_ladder.lua), every other gold house by its
 -- tiles (Floor 1: 1,000 a tile). DESIGN.md 7.3.
+SpireHouses.ROOM_WEEKS = 4 -- Jay, 2026-12-23, Q189 (B): an inn room costs four weeks' rent to take, not its tiles
+
 function SpireHouses.housePrice(house)
 	local floor = SpireHouses.floorOfTown(house:getTown():getId())
 	local tier = SpirePortals.tierOf(house:getId())
+	if tier == "room" then
+		return SpireHouses.ROOM_WEEKS * house:getRent()
+	end
 	local grade = (SpireLadder.GRADES[floor] or SpireLadder.GRADES[1])[tier]
 	if (tier == "mansion" or tier == "grand_mansion") and grade then
 		return grade.buy

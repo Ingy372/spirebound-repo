@@ -96,7 +96,13 @@ function SpireHouseRent.step(rec, owner, now, rent, bank)
 		return rec, "none", 0
 	end
 	if bank >= rent then
-		return { owner = owner, paidUntil = now + SpireHouseRent.WEEK, warnings = 0 }, "paid", rent
+		-- Jay, 2026-12-23, Q192 (e): the week runs from the day it was due, so rent paid late buys no extra days
+		-- (later than the warnings allow only when the server was off that long: then the week starts now, never
+		-- several weeks charged back to back; inside the warnings the week owed is the one charged)
+		local due = rec.paidUntil or now
+		local longest = ((SpireHouseRent.WARNINGS or 7) + 2) * SpireHouseRent.DAY
+		local untilT = now - due > longest and now + SpireHouseRent.WEEK or due + SpireHouseRent.WEEK
+		return { owner = owner, paidUntil = math.max(untilT, now + 1), warnings = 0 }, "paid", rent
 	end
 	if rec.lastWarn and now - rec.lastWarn < SpireHouseRent.DAY then
 		return rec, "none", 0

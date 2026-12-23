@@ -39,6 +39,10 @@ function SC.stats(level, role)
 	return { hp = r[1], lo = r[2], hi = r[3] }
 end
 
+-- Jay, 2026-12-23, Q192 (b): a hire ends a real day after it was paid for, out or waiting, so a companion hired cheap
+-- at a low level is not kept for when its hirer is much higher (the price is the hirer's level's)
+SC.HIRE_LIFE = 24 * 3600
+
 -- what each real player keeps of their share of a kill's experience
 function SC.expFactor(real, companions)
 	if (companions or 0) <= 0 then
@@ -154,7 +158,7 @@ end
 local function save(player)
 	local list = {}
 	for _, h in ipairs(SC.hires[player:getGuid()] or {}) do
-		table.insert(list, { role = h.role, left = h.left, down = h.downUntil, falls = h.falls })
+		table.insert(list, { role = h.role, left = h.left, down = h.downUntil, falls = h.falls, expires = h.expires })
 	end
 	player:kv():scoped(SC.KV):set("hires", list)
 end
@@ -164,8 +168,10 @@ local function load(player)
 	if not SC.hires[guid] then
 		local list = {}
 		for _, h in ipairs(player:kv():scoped(SC.KV):get("hires") or {}) do
-			if h.left and h.left > 0 and D().roles[h.role] then
-				table.insert(list, { role = h.role, left = h.left, downUntil = h.down, falls = h.falls })
+			-- (a hire saved before Q192 had no end: it gets a day from now)
+			local expires = h.expires or (os.time() + SC.HIRE_LIFE)
+			if h.left and h.left > 0 and D().roles[h.role] and expires > os.time() then
+				table.insert(list, { role = h.role, left = h.left, downUntil = h.down, falls = h.falls, expires = expires })
 			end
 		end
 		SC.hires[guid] = list
@@ -279,7 +285,7 @@ function SC.hire(player, role)
 	if not player:removeMoneyBank(cost) then
 		return false, string.format("An hour of a companion costs %d gold at your level.", cost)
 	end
-	local h = { role = role, left = D().HOUR }
+	local h = { role = role, left = D().HOUR, expires = os.time() + SC.HIRE_LIFE }
 	table.insert(load(player), h)
 	save(player)
 	local where = SC.placeReason(player:getPosition(), Tile(player:getPosition()) and Tile(player:getPosition()):hasFlag(TILESTATE_PROTECTIONZONE))
@@ -289,7 +295,7 @@ function SC.hire(player, role)
 	if SpireArbiter and SpireArbiter.noteContent then
 		pcall(SpireArbiter.noteContent, os.time(), "companion_hired", role)
 	end
-	return true, string.format("%s hired for an hour of your time with it (%d gold).%s Say !dismiss to send your companions away.",
+	return true, string.format("%s hired for an hour of your time with it, to use within a day (%d gold).%s Say !dismiss to send your companions away.",
 		D().roles[role].name, cost, where and " It waits for you outside town and boss halls." or "")
 end
 
@@ -340,9 +346,14 @@ function SC.beat(player, seconds, now)
 		if m then
 			h.left = h.left - seconds
 		end
+		local spent = h.expires and now >= h.expires and h.left > 0
+		if spent then -- Q192 (b): a real day after the hire, used or not
+			h.left = 0
+		end
 		if h.left <= 0 then
 			despawn(h, true, player)
-			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Your hired companion's hour is up. The Company Board can hire another.")
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, spent and "Your companion's hire has run its day and ended. The Company Board can hire another."
+				or "Your hired companion's hour is up. The Company Board can hire another.")
 			table.remove(list, i)
 			changed = true
 		elseif m then
