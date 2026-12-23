@@ -383,27 +383,26 @@ coins, lurkers 100%, bats and crawlers 85%. The Vanguard and the Ranger stay bet
 
 ### 6.5 Hunting tasks in the pace (Q170)
 
-The lead passed on Jay's answer to Q170 (2026-12-23): **each day the first task handed in pays 100% of its kills' experience, the second and
-third 50%, every later one a fifth.** The 16 hours above are for hunting without tasks. With a task always running (80 of one
-monster, about 25 minutes), at the working multiplier of 4:
+Jay, 2026-12-23, as the lead passed it on: "do 1 at 100% 2 at 70% and then a fifth like we planned from there." So **each day the first
+task handed in pays 100% of its kills' experience, the second and third 70%, every later one a fifth.** The 16 hours above are for
+hunting without tasks. With a task always running (80 of one monster, about 25 minutes), at the working multiplier of 4:
 
 | Hunting a day | 60 to 90, always with a task | Share of the 16 hours |
 |---|---|---|
 | no tasks at all | 16.0 | 100% |
-| 1 hour | 9.4 | 59% |
-| 2 hours | 10.7 | 67% |
-| 3 hours | 11.5 | 72% |
-| 4 hours | 12.0 | 75% |
-| 8 hours | 12.5 | 78% |
-| *the flat fifth built today, for comparison* | 13.3 | 83% |
+| 1 hour | 8.9 | 56% |
+| 2 hours | 10.1 | 63% |
+| 3 hours | 11.0 | 69% |
+| 4 hours | 11.6 | 73% |
+| 8 hours | 12.2 | 76% |
+| *a flat fifth for every task, for comparison* | 13.3 | 83% |
 
 - Model only: ordinary monsters, no walking back to hand in, no rested bonus. With the rested bonus as well (the first 3 hours of a
-  day), 2 hours a day comes to about 8 hours in all, half the plan.
-- **It breaks a guard.** `balance.py --check` wants task hunters to need at least 80% of a floor's planned hours
-  (`TASK_CLIMB_FLOOR`); every row above is under it, and Floor 2 comes out the same (9.5 to 12.5 of its 16 hours). Whoever builds Q170
-  must either lower that line on purpose or give the floors longer base hours. My advice is to lower it: this
-  is a daily treat for people with little time, and those who play long hours still end near today's figure.
-- At 3 times instead of 4 the figures are the same within 0.1 hours, so Q170 and Q178 can be settled apart.
+  day), 2 hours a day comes to 7.7 hours in all, about half the plan.
+- **The faster pace is accepted.** Jay: "accept the faster pace. we can always adjust later if it turns out to not be the right call".
+  So no floor gets longer base hours for this. Every row is under the 80% line for task hunters in `balance.py`
+  (`TASK_CLIMB_FLOOR`), and so is Floor 2 (8.9 to 12.2 of its 16 hours); the session building Q170 settles that line.
+- At 3 times instead of 4 the figures are the same within 0.1 hours, so Q178 does not change this.
 
 ## 7. What makes a kill worth it (for the life session to price)
 
