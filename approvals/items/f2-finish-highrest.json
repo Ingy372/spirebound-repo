@@ -1,0 +1,16 @@
+{
+  "id": "f2-finish-highrest",
+  "title": "Highrest: thin rooms furnished, lanes joined up, a wheat garden on the empty lawn",
+  "kind": "map",
+  "date": "2026-12-23",
+  "status": "fyi",
+  "ask": "",
+  "recommend": "",
+  "old": [
+    ".local/review/f2finish/pairs/highrest_before.png"
+  ],
+  "new": [
+    ".local/review/f2finish/pairs/highrest_after.png"
+  ],
+  "pictures": []
+}

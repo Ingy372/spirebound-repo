@@ -1,8 +1,14 @@
 # Floor 2 map review (2026-12-23)
 
 Every Floor 2 level was drawn with `tools/maprender.py` and looked at: Highrest, the eight grounds, the caves, the Roost, the
-labyrinth, the boss hall, the manor. **Nothing is fixed yet: this is the list and the plan.** Not covered: the real client, close-up
-views of each ground (only seen at about a third of full size), and the insides of the estates.
+labyrinth, the boss hall, the manor. **All six faults below were fixed the
+same day** (`maps/floor2_finish.py`, and `Map.soft_edges` in `tools/mapgen.py`). Still not covered: walking it in the real client, and the
+insides of the estates (they are players' own rooms).
+
+**A seventh fault, found while fixing them and worse than the rest: three ramps were missing** (the Bone Chime's hill, the chime estate's hill,
+the gorge wall by the rope bridge). The road's dirt ran under a ramp's foot but not under its slope, so `Map.complete_objects` removed the
+ramp as half an object. `floor2_finish._ramps` lays one ground under each ramp, and `floor2_country.walk_check` now fails if a planned ramp
+is not on the finished map; before, it took every planned ramp for granted.
 
 The four checks (finished, wall, way-up, cave floor) already stood at zero, so none of the faults below is caught by a checker.
 
@@ -24,7 +30,7 @@ The four checks (finished, wall, way-up, cave floor) already stood at zero, so n
 Good as it stands: town streets and roofs, the Crown, the houses and estates from outside, the Stampede Deeps, Blighthive's cave, the chapel, the
 mess hall, the hall of horns, road lamps (0 problems).
 
-## The plan
+## The plan (done)
 
 **Fault 1 is one rule.** Add these sets to `tools/ground_edges.json` and lay them in `Map.edge_grounds`, under the grass pieces, Floor 2 only
 at first (x 2000-2399). Learned from Canary's map; all can be walked over. Order N, E, S, W, dNW, dNE, dSW, dSE, iNW, iNE, iSW, iSE:

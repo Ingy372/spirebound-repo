@@ -1,0 +1,16 @@
+{
+  "id": "f2-finish-caves",
+  "title": "Floor 2 caves: the Dry Wells and Hornpath Hollow are no longer bare",
+  "kind": "map",
+  "date": "2026-12-23",
+  "status": "fyi",
+  "ask": "",
+  "recommend": "",
+  "old": [
+    ".local/review/f2finish/pairs/caves_before.png"
+  ],
+  "new": [
+    ".local/review/f2finish/pairs/caves_after.png"
+  ],
+  "pictures": []
+}

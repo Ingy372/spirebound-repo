@@ -1,0 +1,16 @@
+{
+  "id": "f2-finish-edges",
+  "title": "Floor 2 ground: soft edges instead of square steps",
+  "kind": "map",
+  "date": "2026-12-23",
+  "status": "fyi",
+  "ask": "",
+  "recommend": "",
+  "old": [
+    ".local/review/f2finish/pairs/edges_before.png"
+  ],
+  "new": [
+    ".local/review/f2finish/pairs/edges_after.png"
+  ],
+  "pictures": []
+}

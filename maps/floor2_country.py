@@ -1242,10 +1242,15 @@ def walk_check(m, home):
     if L is None:
         return []
     block = wilds.blockers()
-    links = {}
+    links, gone = {}, []
     for x, y, f, _h in L.ramps:
         wx, wy = L.w(x, y)
         dy = -1 if f == "n" else 1
+        slope = 1956 if f == "n" else 1954                 # the ramp itself must have come through Map.finish (2026-12-23)
+        lost = [q for q in ((wx, wy, Z), (wx + 1, wy, Z)) if not any(i == slope for i, _a in m.items.get(q, []))]
+        if lost:
+            gone.append(f"Floor 2 land: the ramp at {lost[0]} is not on the finished map")
+            continue
         links[(wx, wy, Z)] = (wx, wy + dy, UP)
         links[(wx + 1, wy, Z)] = (wx + 1, wy + dy, UP)
         links[(wx, wy, UP)] = (wx, wy - dy, Z)
@@ -1263,7 +1268,7 @@ def walk_check(m, home):
             if wilds.walkable(m, q, block) or q in links:
                 seen.add(q)
                 todo.append(q)
-    problems = []
+    problems = list(gone)
     for name in ("f2_waystation", "f2_bone_chime", "f2_falls_lip", "f2_rope_bridge", "f2_scorched_hollow",
                  "f2_waterfall_pool", "f2_barn", "f2_herders_camp", "f2_standing_stones", "f2_downs_fold",
                  "f2_lake_jetty"):

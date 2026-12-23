@@ -330,4 +330,6 @@ def build(ctx):
     print(f"Floor 2 outlines: {c['grass']} grass tiles moved, {c['rock']} rock tiles notched ({c['hill']} of them hill "
           f"edges, both levels), {c['rim']} bare rim tiles given the floor round them; {sum(1 for r in left if r[0] == 'grass')} grass and {sum(1 for r in left if r[0] == 'rock')} "
           f"rock runs over {RUN} tiles left (protected places)")
+    import floor2_finish                         # the bare rooms, caves and yards furnished; the ramps kept whole (2026-12-23)
+    floor2_finish.build(ctx)
     return c

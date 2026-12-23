@@ -1,0 +1,16 @@
+{
+  "id": "f2-finish-labyrinth",
+  "title": "Floor 2 labyrinth: the empty rooms are furnished (feed store, dipping yard, wash room, kitchen, barracks)",
+  "kind": "map",
+  "date": "2026-12-23",
+  "status": "fyi",
+  "ask": "",
+  "recommend": "",
+  "old": [
+    ".local/review/f2finish/pairs/labyrinth_before.png"
+  ],
+  "new": [
+    ".local/review/f2finish/pairs/labyrinth_after.png"
+  ],
+  "pictures": []
+}

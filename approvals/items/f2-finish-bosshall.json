@@ -1,0 +1,16 @@
+{
+  "id": "f2-finish-bosshall",
+  "title": "Floor 2 boss hall: the trampled earth no longer lies in square stripes",
+  "kind": "map",
+  "date": "2026-12-23",
+  "status": "fyi",
+  "ask": "",
+  "recommend": "",
+  "old": [
+    ".local/review/f2finish/pairs/bosshall_before.png"
+  ],
+  "new": [
+    ".local/review/f2finish/pairs/bosshall_after.png"
+  ],
+  "pictures": []
+}

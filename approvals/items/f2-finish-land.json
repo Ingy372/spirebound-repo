@@ -1,0 +1,16 @@
+{
+  "id": "f2-finish-land",
+  "title": "Floor 2 land: three missing hill ramps are back, the river reaches the lake, the manor pond has a bank",
+  "kind": "map",
+  "date": "2026-12-23",
+  "status": "fyi",
+  "ask": "",
+  "recommend": "",
+  "old": [
+    ".local/review/f2finish/pairs/land_before.png"
+  ],
+  "new": [
+    ".local/review/f2finish/pairs/land_after.png"
+  ],
+  "pictures": []
+}
