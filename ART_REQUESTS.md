@@ -153,6 +153,9 @@ The donation shop (closed until launch) uses placeholder looks for 2 outfits (He
 | [~] | `npc_fisher_corwin_*` (drafted by the pipeline, in ART_FOR_JAY/corwin, waiting for Jay's OK) | 32×32, 12 | A lean fisher in a patched oilskin coat and a floppy hat, a fishing rod over his shoulder. |
 | [~] | `npc_guide_pell_*` (drafted by the pipeline, in ART_FOR_JAY/pell, waiting for Jay's OK) | 32×32, 12 | A friendly young guide in a bright tabard with a satchel and a small pennant on a stick, wide smile. |
 
+## First Fall Trophies (Q191, 2026-12-23; Priority: medium, a placeholder works)
+- **One First Fall Trophy per floor boss** (Floor 1: the Axe-Lord of the Stair; Floor 2: the Crowned Aurochs; later floors as they come): a house keepsake for everyone credited with the boss's first fall. Today every one borrows Tibia's golden trophy of excellence (item 9212); the engraving says which boss. Ours must not look like any Tibia trophy (`art/ITEM_RULES.md`), and must read apart from the bosses' own trophy drops (Vane's Broken Haft, the Gate Hound Pelt). Item icon, drawn by Claude; it stands on a house floor.
+
 ## PL6 sorting (2026-12-23): which item requests are ours to draw and which keep Tibia's item (Q85)
 
 Every item-icon line in this file was counted: 107 items, and the three Highland Shards that had no row (now in Batch 6) make 110 (the roadmap's "109" was an estimate). The lines below stay as written; this is where each stands.

@@ -23,6 +23,7 @@ SpireTest.add("first kill: no boss glow is given any more (Jay said no once he s
 	if f then f:close() end
 	SpireTest.eq(src:find("setShader", 1, true), nil, "the first kill marks no item with a shader")
 	F.trace = nil
+	kv.scoped("spirebound-firstfall-pending"):remove("Nobody Online Here:9")
 end)
 
 SpireTest.add("first kill: the Last Blow Shard pays all the shards of one tier-up of its floor, the gold still paid", function()
@@ -62,4 +63,72 @@ SpireTest.add("first kill: both floor bosses' first kills give the rewards", fun
 	f2:close()
 	SpireTest.eq(t1:find("SpireFirstKill.grant(FLOOR, credit, lastHit)", 1, true) ~= nil, true, "the Axe-Lord")
 	SpireTest.eq(t2:find("SpireFirstKill.grant(n, credit, lastHit)", 1, true) ~= nil, true, "the Crowned Aurochs")
+end)
+
+SpireTest.add("first fall trophy: every credited fighter gets one, an absent one at login, never two (Q191)", function()
+	local P, G = kv.scoped("spirebound-firstfall-pending"), kv.scoped("spirebound-firstfall-given")
+	F.grant(9, { "Nobody Online Here", "Nor Here Either" }, nil)
+	SpireTest.eq(F.trace.trophies["Nobody Online Here"], "pending", "an absent fighter's waits for the login")
+	SpireTest.eq(F.trace.trophies["Nor Here Either"], "pending", "every credited name gets one")
+	SpireTest.eq(F.trophyPending("Nobody Online Here", 9), true, "it is saved")
+	G:set("Nobody Online Here:9", os.time())
+	SpireTest.eq(F.giveTrophy("Nobody Online Here", 9, {}, os.time()), "had", "one per character and floor")
+	for _, n in ipairs({ "Nobody Online Here", "Nor Here Either" }) do
+		P:remove(n .. ":9")
+		G:remove(n .. ":9")
+	end
+	F.trace = nil
+end)
+
+SpireTest.add("first fall trophy: the engraving names the boss, the date, the fighters and its owner", function()
+	local when = os.time({ year = 2026, month = 12, day = 23, hour = 12 })
+	local three = F.trophyText(1, { "Ana", "Bo", "Cyr" }, "Ana", when)
+	SpireTest.eq(three, "The Axe-Lord of the Stair, felled at its first fall on 23 Dec 2026 by Ana, Bo and Cyr. This one is Ana's.", "three names")
+	local twelve = {}
+	for i = 1, 12 do twelve[i] = "N" .. i end
+	local t12 = F.trophyText(2, twelve, "N12", when)
+	SpireTest.eq(t12:find("N1, N2, N3, N4, N5, N6, N7, N8 and 4 others", 1, true) ~= nil, true, "eight names, then the rest counted")
+	SpireTest.eq(t12:find("The Crowned Aurochs", 1, true) == 1, true, "the Floor 2 boss")
+	SpireTest.eq(t12:find("This one is N12's.", 1, true) ~= nil, true, "the owner, even past the eight")
+	local nine = {}
+	for i = 1, 9 do nine[i] = "M" .. i end
+	SpireTest.eq(F.trophyText(1, nine, "M1", when):find("and 1 other.", 1, true) ~= nil, true, "one other, not others")
+	SpireTest.eq(F.trophyName(2), "First Fall Trophy (Floor 2)", "its name")
+	SpireTest.eq(F.trophyText(5, { "Ana" }, "Ana", when):find("The Floor 5 boss, felled", 1, true) == 1, true, "a later floor's boss")
+end)
+
+SpireTest.add("first fall trophy: it stays in its owner's things or stands in a house they may use", function()
+	SpireTest.eq(F.trophyMayGo(7, { kind = "player", guid = 7 }), true, "its owner's bags")
+	SpireTest.eq(F.trophyMayGo(7, { kind = "player", guid = 8 }), false, "not another player's")
+	SpireTest.eq(F.trophyMayGo(7, { kind = "container" }), true, "a depot, an inbox, a chest")
+	SpireTest.eq(F.trophyMayGo(7, { kind = "house", mayUse = true }), true, "a house the mover may use")
+	SpireTest.eq(F.trophyMayGo(7, { kind = "house", mayUse = false }), false, "not a stranger's house")
+	SpireTest.eq(F.trophyMayGo(7, { kind = "ground" }), false, "not the street")
+	local plain = Game.createItem(F.TROPHY, 1)
+	SpireTest.eq(F.isTrophy(plain), false, "the plain Tibia trophy is not bound")
+	plain:setCustomAttribute(F.T_FLOOR, 1)
+	SpireTest.eq(F.isTrophy(plain), true, "one made for a first fall is")
+	plain:remove()
+end)
+
+SpireTest.add("first fall trophy: first falls from before it existed queue one for every credited fighter", function()
+	local P, G = kv.scoped("spirebound-firstfall-pending"), kv.scoped("spirebound-firstfall-given")
+	local real = Floors.get
+	Floors.get = function(n)
+		if n == 9 then return { bossDeadAt = 1000, credit = { "Old Clear One", "Old Clear Two" } } end
+		return {}
+	end
+	G:set("Old Clear Two:9", 5)
+	local ok, err = pcall(function()
+		SpireTest.eq(F.backfillTrophies(), 1, "only the one who has none")
+		SpireTest.eq(F.trophyPending("Old Clear One", 9), true, "queued for the login")
+		SpireTest.eq(F.trophyPending("Old Clear Two", 9), false, "nothing for the one who has it")
+		SpireTest.eq(F.backfillTrophies(), 0, "a second boot queues nothing more")
+	end)
+	Floors.get = real
+	for _, n in ipairs({ "Old Clear One", "Old Clear Two" }) do
+		P:remove(n .. ":9")
+		G:remove(n .. ":9")
+	end
+	if not ok then error(err) end
 end)

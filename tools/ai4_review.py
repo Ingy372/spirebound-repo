@@ -818,16 +818,17 @@ def fk_check(floor):
         holder = str(k.get(sh, "0")) == "1"
         ok = (str(k.get("cleared" if floor == 1 else "cleared2")) == "1" and str(k.get("lit")) == "0"
               and k.get("lasthit", "-") != "-" and dn.get("floor") == "plain" and upl.get("hand") == "plain"
-              and str(r.get("lit")) == "0")
+              and str(r.get("lit")) == "0"
+              and str(k.get("trophies")) == "1" and str(k.get("engraved")) == "1" and str(r.get("trophies")) == "1")
         if holder:
             ok = ok and str(d.get(sh)) == "1" and str(d.get("onfloor")) == "0" and str(t.get(sh)) == "1" \
                 and str(up.get("ok")) == "1" and str(up.get("after")) == "0"
         return ok, ("floor cleared %s; credited %s, weapon lit %s (want 0); last hit %s; this one holds the shard: %s; after the drop %s on hand, %s "
                     "on the floor; after the trade %s; upgrade ok %s (tier %s, shards %s -> %s); weapon put down: on the floor %s, "
-                    "taken up again: in hand %s; after logging in again lit %s") % (
+                    "taken up again: in hand %s; after logging in again lit %s; First Fall Trophy %s (engraved for this one %s), after the relog %s") % (
             k.get("cleared" if floor == 1 else "cleared2"), k.get("credited"), k.get("lit"), k.get("lasthit"), holder,
             d.get(sh), d.get("onfloor"), t.get(sh), up.get("ok"), up.get("tier"), up.get("before"), up.get("after"),
-            dn.get("floor"), upl.get("hand"), r.get("lit"))
+            dn.get("floor"), upl.get("hand"), r.get("lit"), k.get("trophies"), k.get("engraved"), r.get("trophies"))
     return check
 
 

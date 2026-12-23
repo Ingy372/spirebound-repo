@@ -24,6 +24,17 @@ end
 local F = setmetatable({}, { __index = function(_, k) return SpireFirstKill[k] end }) -- looked up when used: the scripts load in no fixed order
 
 -- a weapon, not a shield, ammunition or an empty hand
+-- Q191: 1 when a First Fall Trophy in the store inbox names this character as its owner
+local function engraved(player)
+	local inbox = player.getStoreInbox and player:getStoreInbox()
+	for _, it in ipairs(inbox and inbox:getItems(true) or {}) do
+		if F.isTrophy(it) and (it:getAttribute(ITEM_ATTRIBUTE_DESCRIPTION) or ""):find("This one is " .. player:getName() .. "'s.", 1, true) then
+			return 1
+		end
+	end
+	return 0
+end
+
 local function isWeapon(it)
 	local t = ItemType(it:getId()):getWeaponType()
 	return t ~= WEAPON_NONE and t ~= WEAPON_SHIELD and t ~= WEAPON_AMMO
@@ -252,7 +263,7 @@ function cmd.onSay(player, words, param)
 		out("fkread", player, { tag = a ~= "" and a or "-", lit = w and (w:getShader() ~= "" and 1 or 0) or -1,
 			shards1 = n[1], shards2 = n[2], onfloor = onFloor, cleared = Floors.get(1).bossDeadAt and 1 or 0,
 			cleared2 = Floors.get(2).bossDeadAt and 1 or 0, lasthit = F.trace and F.trace.shard or "-",
-			credited = F.trace and #F.trace.credit or 0 })
+			credited = F.trace and #F.trace.credit or 0, trophies = F.countTrophies(player), engraved = engraved(player) })
 	end
 	return true
 end
