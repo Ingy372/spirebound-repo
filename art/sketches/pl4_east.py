@@ -169,73 +169,71 @@ def near_pauldron(p, T, s, plate, lo=2.0):
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-GATE = [(46, 26), (51.4, 24), (52, 49), (50.6, 53.6), (49, 49.6), (47.4, 54.4), (46, 50.4)]      # the portcullis, nearly edge-on
+MACE0, MACE1 = (26.0, 40.6), (53.6, 33.4)         # the mace: from the near hand out to the east
+GATE = [(42, 26), (47.4, 24), (48, 49), (46.6, 53.6), (45, 49.6), (43.4, 54.4), (42, 50.4)]      # the portcullis, nearly edge-on
 
 
-@fig("keep_warden_east", [("mace", ["mace_shaft", "mace_bit", "mace_tip"]), ("gate", ["arm_far", "gate_edge", "gate"]),
+@fig("keep_warden_east", [("gate", ["arm_far", "gate_edge", "gate"]),
                           ("legs", ["leg_far", "boot_far", "leg_near", "knee_near", "boot_near"]),
-                          ("body", ["pauldron_far", "torso", "fauld", "tabard", "pauldron", "arm_near", "hand_near"]),
-                          ("helm", ["crest", "helm"])])
+                          ("body", ["pauldron_far", "torso", "fauld", "tabard", "pauldron"]),
+                          ("helm", ["helm", "crest"]),
+                          ("mace", ["mace_shaft", "mace_bit", "mace_tip", "arm_near", "hand_near"])])
 def keep_warden_east():
     """The gate, facing east: bright plate and the keep's blue seen from his near side; the length of portcullis on the
     far arm is held out ahead and shows its edge; the key mace hangs from the near hand, its head low behind him; the
     helm is in profile, a pointed visor to the east and the plume streaming back."""
     p = Pix()
     s = 0.86
-    T = tr(s, 30, 61)
-    # the mace, lowered: from the near hand down and back
-    p.part("mace_shaft", Pix.m_tube([(24, 45), (11, 51)], (2.6, 2.6), smooth=False), IRON, lo=3, hi=7, r=1)
-    p.part("mace_bit", Pix.m_ell(8.6, 52, 4.8, 4.4), IRON, lo=2, hi=6.6, r=2)
-    p.part("mace_tip", Pix.m_tube([(4.4, 53.6), (1.6, 54.8)], (2.2, 0.8), smooth=False), IRON, lo=3, hi=7, r=1)
+    T = tr(s, 26, 61)
     p.part("arm_far", Pix.m_tube(T((37, 23), (43, 27), (49, 31)), (6 * s, 5 * s)), STEEL, lo=1, hi=4.6)
     p.part("gate_edge", Pix.m_poly([(x - 2.2, y + 0.6) for x, y in GATE]), IRON, lo=0.5, hi=2.4, r=1)
     p.part("gate", Pix.m_poly(GATE), IRON, lo=1, hi=3, r=1)
     east_body(p, T, s, STEEL, lo=1.6, hi=6)
     p.part("tabard", Pix.m_blob(T((26, 21), (31, 20), (37.4, 21), (40, 30), (39, 45), (32, 48.6), (26, 46.4), (24.6, 33))), ROYAL, lo=1.5, hi=5.4, r=3, sep=None)
-    p.part("crest", Pix.m_blob(T((31, 4), (26, -2), (18, -1), (12, 5), (17, 4.4), (16, 9), (22, 6), (26, 8))), ROYAL, lo=2, hi=6, r=2)
-    p.part("helm", Pix.m_blob(T((24, 7), (30, 3.4), (37, 4.8), (40.6, 9), (46.4, 14.4), (40.6, 17.6), (33, 20), (25.6, 18.4), (23.4, 12))), STEEL, lo=2, hi=7, r=3)
+    # the helm and crest exactly as on the frame Jay was shown first (Jay, 2026-12-23: "his helmet got pointy at the face")
+    p.part("helm", Pix.m_blob(T((24, 6), (31, 2.4), (38, 5.4), (40.4, 12), (38.6, 18), (31.5, 20), (25, 18), (23.4, 12))), STEEL, lo=2, hi=7, r=3)
+    p.part("crest", Pix.m_blob(T((22, 4), (27, -1), (33, -1.6), (37, 2), (31, 1.6), (26, 4.6))), ROYAL, lo=2, hi=6, r=1)
     near_pauldron(p, T, s, STEEL, lo=2.8)
-    p.part("arm_near", Pix.m_tube(T((21, 28), (20, 35), (22, 41)), (7 * s, 6 * s)), STEEL, lo=1.6, hi=6)
-    p.part("hand_near", Pix.m_ell(*T((22.6, 43.6)), 2.8, 2.8), STEEL, lo=3, hi=7, r=1)
+    # the mace points east (Jay: "needs to have his mace pointing east"): out of the near hand, ahead of him, across the gate
+    p.part("mace_shaft", Pix.m_tube([MACE0, MACE1], (2.6, 2.6), smooth=False), IRON, lo=3, hi=7, r=1)
+    p.part("mace_bit", Pix.m_ell(MACE1[0] + 2.6, MACE1[1] - 0.8, 5.2, 4.6), IRON, lo=2, hi=6.6, r=2)
+    p.part("mace_tip", Pix.m_tube([(MACE1[0] + 7, MACE1[1] - 2), (MACE1[0] + 10, MACE1[1] - 2.8)], (2.2, 0.8), smooth=False), IRON, lo=3, hi=7, r=1)
+    p.part("arm_near", Pix.m_tube(T((21, 28), (23, 35), (30, 37.4)), (7 * s, 6 * s)), STEEL, lo=1.6, hi=6)
+    p.part("hand_near", Pix.m_ell(*T((32.6, 36.6)), 2.8, 2.8), STEEL, lo=3, hi=7, r=1)
     return p
 
 
 def keep_warden_east_fix(p):
-    T = tr(0.86, 30, 61)
+    T = tr(0.86, 26, 61)
     R = lambda q: tuple(round(v) for v in T(q))                                    # noqa: E731
-    # the helm: the visor's point turns from the light; a sight slit along its upper edge, breaths under it, and
-    # nothing on the side of the helm that could be an eye
-    v = p.of("helm") & Pix.m_poly(T((38, 5), (47, 14), (40, 19), (37, 12)))
-    p.tone[v] = np.clip(p.tone[v] - 0.6, 3.6, 5.0)                               # the visor: mid steel, so the sight shows
-    p.stroke(T((37, 6), (38, 12), (36.6, 18)), 1.4, on=["helm"])                 # where the visor meets the skull
-    p.set([tuple(q) for q in path([R((39.4, 12.4)), R((44.4, 14.6))])], IRON, 0)    # the sight
-    for q in ((41, 15.4), (43, 15.4), (42, 16.8)):
-        p.set([R(q)], IRON, 0)
-    p.set([R((36.6, 14))], GOLD, 6)                                              # the visor's pivot
-    line(p, T((24.4, 16.6), (31, 18.8), (37, 17.6)), GOLD, 5, on=["helm"])
+    # the great helm turned east: the cross visor sits on its east face, so it shows narrow (a short sight, a longer
+    # breath slit under it), and nothing on the helm's side; the face plate keeps the first frame's mid steel
+    hx, hy = R((38.4, 11))
+    f = p.of("helm") & box(hx - 4, hy - 7, hx + 5, hy + 9)
+    p.tone[f] = np.clip(p.tone[f], 3.6, 5.4)
+    p.set([(hx - 1, hy), (hx, hy), (hx + 1, hy), (hx, hy - 1), (hx, hy + 1), (hx, hy + 2), (hx, hy + 3)], IRON, 0)
+    p.set([(hx + 1, hy + 5), (hx - 1, hy + 6)], IRON, 0)
     p.stroke(T((25, 9), (24, 13), (26, 18)), 1.0, on=["helm"])
-    p.stroke(T((27, 2), (20, 2), (15, 6)), 1.2, on=["crest"])
-    p.stroke(T((27, 5), (21, 5), (17, 8)), -1.4, on=["crest"])
+    line(p, T((24, 17), (31, 19.4), (39, 17)), GOLD, 5, on=["helm"])
     # the portcullis from its edge: two bars up it, three cross bars, a rivet where they meet
     g = p.of("gate")
     yy, xx = np.indices((64, 64))
-    for x, t in ((47, 5.6), (50, 4.6)):
+    for x, t in ((43, 5.6), (46, 4.6)):
         m = g & (xx == x)
         p.tone[m] = t
         p.fixed |= m
     for y0 in (29, 37, 45):
-        for x in range(45, 53):
-            y = y0 - round((x - 46) / 3)
+        for x in range(41, 49):
+            y = y0 - round((x - 42) / 3)
             if g[y, x]:
                 p.tone[y, x] = 5.6
                 p.fixed[y, x] = True
-                if g[y + 1, x] and x not in (47, 50):
+                if g[y + 1, x] and x not in (43, 46):
                     p.tone[y + 1, x] = 0.4
-        for x in (47, 50):
-            p.set([(x, y0 - round((x - 46) / 3))], STEEL, 7)
+        for x in (43, 46):
+            p.set([(x, y0 - round((x - 42) / 3))], STEEL, 7)
     # the tabard seen three-quarter: the breast is the narrow strip to the east, with the gold key on it
-    p.shade(Pix.m_poly(T((36, 20), (42, 20), (42, 48), (35.4, 48))), -1.2, on=["tabard"])
-    p.stroke(T((35.4, 22), (36.2, 33), (35.4, 46)), 1.2, on=["tabard"])
+    p.stroke(T((35.4, 22), (36.2, 33), (35.4, 46)), -1.0, on=["tabard"])        # the fold where the breast turns east (no shade laid over the blue)
     line(p, T((38, 27), (38.2, 37)), GOLD, 6, on=["tabard"])
     p.set([R((37, 25.4)), R((39.2, 25.4))], GOLD, 6)
     line(p, T((26, 46.4), (32, 48.6), (39, 45)), GOLD, 4.6, on=["tabard"])
@@ -246,11 +244,12 @@ def keep_warden_east_fix(p):
     line(p, T((24, 56), (27, 55), (31, 56)), GOLD, 5, on=["boot_near", "leg_near"])
     line(p, T((35, 53), (38, 52), (41, 53)), GOLD, 3.6, on=["boot_far", "leg_far"])
     p.stroke(T((23, 59), (37, 59)), -1.4, on=["boot_near"])
-    # the mace: dark cuts between lit flanges, across the way it lies
+    # the mace: dark cuts between lit flanges, a groove down the shaft
+    mx, my = MACE1[0] + 2.6, MACE1[1] - 0.8
     for k in (-2.4, 0, 2.4):
-        p.stroke([(8.6 + k * 0.4 - 1.4, 52 + k - 3.4), (8.6 + k * 0.4 + 1.4, 52 + k + 3.4)], -2.4, on=["mace_bit"]) if k else None
-    p.stroke([(5.4, 50.6), (11.6, 50)], 1.4, on=["mace_bit"])
-    p.stroke([(23, 46.4), (12, 51.6)], -1.6, on=["mace_shaft"])
+        p.stroke([(mx + k, my - 4), (mx + k, my + 4)], -2.4, on=["mace_bit"])
+    p.stroke([(mx - 4, my - 1), (mx + 4, my - 1)], 1.2, on=["mace_bit"])
+    p.stroke([(MACE0[0] + 3, MACE0[1] + 0.4), (MACE1[0] - 3, MACE1[1] + 1.4)], -1.6, on=["mace_shaft"])
     kx, ky = R((28, 43.6))                                                       # the gaoler's keys at his belt
     for x, y, t in ((kx, ky, 6), (kx + 1, ky - 1, 6), (kx + 2, ky, 6), (kx + 1, ky + 1, 6), (kx, ky + 2, 5), (kx, ky + 3, 4), (kx + 2, ky + 2, 6), (kx + 2, ky + 3, 5)):
         p.set([(x, y)], GOLD, t)
@@ -258,7 +257,7 @@ def keep_warden_east_fix(p):
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-ANCH0, ANCH1 = (46.0, 17.0), (54.0, 57.0)      # the anchor's shaft: its ring end by his far shoulder, its crown on the ground ahead
+ANCH0, ANCH1 = (33.6, 17.0), (51.6, 57.0)      # the anchor's shaft: its ring end by his far shoulder, its crown on the ground ahead
 
 
 def _anch(t, off=0.0):
@@ -278,9 +277,9 @@ def drowned_warden_east():
     p = Pix()
     s = 0.74
     T = tr(s, 25, 61)
-    arc = spl([_anch(0.80, 9.4), _anch(0.93, 6.6), _anch(1.0), _anch(0.97, -6.4), _anch(0.84, -9.6)])
+    arc = spl([_anch(0.82, 7.4), _anch(0.94, 5.4), _anch(1.0), _anch(0.97, -5.4), _anch(0.85, -7.6)])
     p.part("fluke", Pix.m_tube(arc, (3.4, 3.4)), RUST, lo=1, hi=5, r=2)
-    a, b = _anch(0.80, 9.4), _anch(0.84, -9.6)
+    a, b = _anch(0.82, 7.4), _anch(0.85, -7.6)
     p.part("fluke_a", Pix.m_poly([(a[0] - 2.8, a[1] + 2.6), (a[0] + 0.6, a[1] - 6.4), (a[0] + 3.6, a[1] + 1.6)]), RUST, lo=1.5, hi=5.6, r=1)
     p.part("fluke_b", Pix.m_poly([(b[0] + 3.0, b[1] + 2.4), (b[0] + 0.4, b[1] - 6.4), (b[0] - 3.4, b[1] + 1.6)]), RUST, lo=1.5, hi=5.6, r=1)
     p.part("anchor_shaft", Pix.m_tube([ANCH0, ANCH1], (3.0, 3.0), smooth=False), RUST, lo=1.5, hi=5.6, r=1)
@@ -292,7 +291,7 @@ def drowned_warden_east():
     east_body(p, T, s, DROWN, lo=0.8, hi=5)
     hx, hy = _anch(0.5)
     p.part("arm_far", Pix.m_tube([T((37, 23)), T((42, 30)), (hx - 2, hy)], (6 * s, 5 * s)), DROWN, lo=0.5, hi=4, under=["torso", "pauldron_far"]) \
-        if False else p.part("arm_far", Pix.m_tube([T((38, 24)), T((43, 30)), (hx - 2, hy)], (6 * s, 5 * s)), DROWN, lo=0.5, hi=4)
+        if False else p.part("arm_far", Pix.m_tube([T((38, 24)), ((T((38, 24))[0] + hx) / 2, hy - 0.6), (hx - 2, hy)], (6 * s, 5 * s)), DROWN, lo=0.5, hi=4)
     p.part("hand", Pix.m_ell(hx, hy, 3.0, 2.8), DROWN, lo=2.4, hi=6.4, r=1)
     p.part("weed_b", Pix.m_tube(T((25, 9), (20, 15), (21.6, 22), (19, 28)), (3.0, 1.2)), WEED, lo=1.5, hi=5.6, r=1)
     p.part("helm", Pix.m_blob(T((24, 6), (31, 3.4), (38, 4.8), (41.6, 9.6), (43.4, 14.4), (40, 18.6), (32.4, 20), (25.6, 18.4), (23.4, 12))), DROWN, lo=1.2, hi=6, r=3)
@@ -332,8 +331,8 @@ def drowned_warden_east_fix(p):
     p.stroke(T((23, 59), (37, 59)), 1.0, on=["boot_near"])
     # the anchor: a dark side down the shaft, light on the fluke that faces the sky
     p.stroke([_anch(0.16, 1), _anch(0.96, 1)], -1.6, on=["anchor_shaft"])
-    p.stroke([_anch(0.82, 9), _anch(0.93, 6)], 1.4, on=["fluke"])
-    p.stroke([_anch(0.96, -5), _anch(0.86, -9)], -1.0, on=["fluke"])
+    p.stroke([_anch(0.84, 7), _anch(0.94, 5)], 1.4, on=["fluke"])
+    p.stroke([_anch(0.96, -4.6), _anch(0.87, -7)], -1.0, on=["fluke"])
     sx, sy = (round(v) for v in _anch(0.1))
     p.set([(sx, sy)], RUST, 0.6)                                                 # the stock's end grain
     p.set([(sx - 1, sy - 1)], RUST, 7)
