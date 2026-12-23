@@ -62,15 +62,15 @@ kill the healer. Here each plant mends *itself*, and the answer is which spell y
 
 ## 2. The roster
 
-Health, experience and hits are today's generated figures. The levels are where each monster is met.
+Health and hits are today's generated figures, except the mantis and the wisp, which hit softer (109 and 119 today; section 6.4). The levels are where each monster is met.
 
 | Monster | Habit (weight) | Levels | Health | Biggest hit | Role in a fight |
 |---|---|---|---|---|---|
 | Spore Bat | swarm (0.5) | 62-82 | 623 | 79 | many weak ones, for area spells |
 | Moss Crawler | colony (0.7) | 60-90 | 716 | 89 | wears you down |
 | Fog Lurker | loner (1.6) | 64-90 | 810 | 99 | ambusher |
-| Bark Mantis | pair (1.0) | 60-72 | 903 | 109 | duellist |
-| Lantern Wisp | sentry (1.0) | 72-90 | 997 | 119 at range | shooter that will not be cornered |
+| Bark Mantis | pair (1.0) | 60-72 | 903 | 90 | duellist |
+| Lantern Wisp | sentry (1.0) | 72-90 | 997 | 100 at range | shooter that will not be cornered |
 | Rootbound Husk | pack (1.5) | 80-90 | 1,324 | 154 | front line of a pack |
 | Moss Elder | loner (2.5) | 64-90 | 2,025 | 178 | leader, cuts off your retreat |
 | Grove Hydraling | loner (3.0) | 85-90 | 3,505 | 214 | the apex hunt |
@@ -351,6 +351,32 @@ made Floor 3's monsters worth less to fit that 15. Floor 2's were made for 3 and
    table as Floor 2's are.
 4. **Bats bite instead of shooting** (section 2).
 5. **`TWISTS` stays as it is.** Scorching and going to ground are new scripts beside it.
+6. **A softer mantis and wisp, and coins moved between monsters** (6.4).
+
+### 6.4 Casters' supplies, once the old gear drops go
+
+Floor 3's monsters today drop a few old pieces an outfitter buys for 1,800 gold. The life session's new gear ladder removes them,
+which is right, but they were hiding a problem: without them a solo caster spends too much of an hour's income on supplies. The
+limit is 60% (`SUPPLY_MAX_SHARE`). Worked out with `tools/economy_floor2.py`'s own formulas on section 3's laps, strong potions,
+coins plus a tenth for materials:
+
+| Ground (middle level) | Caster's supplies, today's hits and coins | With the change below | Caster keeps an hour |
+|---|---|---|---|
+| Mantis Lea | **68%** | 52% | 7,900 |
+| Batroost Thicket | 36% | 43% | 8,900 |
+| Fogwood Run | **69%** | 58% | 7,200 |
+| Lurkfog Tangle | 57% | 52% | 8,200 |
+| Mosswallow Mire | 42% | 49% | 7,700 |
+| Glowcap Dell | 39% | 41% | 10,000 |
+| Wisplight Glade | **70%** | 52% | 8,700 |
+
+**The change:** the Bark Mantis hits for 90 (109 today) and the Lantern Wisp for 100 (119); mantises and wisps carry 115% of the
+coins, lurkers 100%, bats and crawlers 85%. The Vanguard and the Ranger stay between 16% and 36% on every ground.
+
+- Casters at level 60 sit at 55% in Mantis Lea, so the first hunt is safe. Below its levels the Glade is still too dear for
+  them (66% at level 60), which is fair: it is the Ranger's ground from 74.
+- The model counts neither the new tricks nor area spells, which pull in opposite directions. Fogwood Run at 58% has the least
+  room, so build step 10 measures it first.
 
 ## 7. What makes a kill worth it (for the life session to price)
 
@@ -384,8 +410,8 @@ common pieces, the elder, husk and guards uncommon, named elites rare, bosses th
   floor; a hydraling's scorched neck smokes. These cost little and are what a player tells a friend.
 - **For pets:** the Moss Crawler, Spore Bat and Lantern Wisp are the natural ones to want as a pet. The life session decides.
   Pets never fight or draw a monster, so no number here allows for them.
-- Coins per kill are the same for all five hunting monsters today (71). I suggest wisps and bats at about 115% and crawlers and
-  lurkers at about 90%, with the floor's average unchanged.
+- Coins per kill are the same for all five hunting monsters today (71). I ask for mantises and wisps at 115%, lurkers at
+  100%, bats and crawlers at 85%: the floor's average is unchanged (section 6.4 says why).
 
 ## 8. What the testers must learn (`tools/nightrun/` and the client autopilot)
 
