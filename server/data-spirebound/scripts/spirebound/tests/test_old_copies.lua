@@ -82,3 +82,48 @@ SpireTest.add("old copies: keepsakes on their old items move to their own, ordin
 	SpireTest.eq(SpireOldCopies.sweep(bag), 0, "a second sweep changes nothing")
 	bag:remove()
 end)
+
+SpireTest.add("old copies: a rare weapon and secret gear on their old items move and keep everything they had", function()
+	local bag = Game.createItem(2854, 1)
+	local d = SpireGear.def("f1_vanguard_drop")
+	SpireTest.eq(d.base ~= 3273, true, "the Briarguard Sabre has an item of its own, not the smith's sabre")
+	local now = SpireGear.create("f1_vanguard_drop", "fine")
+	local old = Game.createItem(3273, 1)
+	old:setCustomAttribute("sb_gear", "f1_vanguard_drop")
+	SpireGear.setState(old, { tier = 3, famPoints = 40, awakened = false, quality = "fine" })
+	old:setCustomAttribute("sb_bond", 4242)
+	local wand = Game.createItem(3075, 1)
+	wand:setCustomAttribute("sb_gear", "f1_arcanist_drop")
+	SpireGear.setState(wand, { tier = 0, famPoints = 0, awakened = false, quality = "average" })
+	local g = SpireGear.secretDef("millrace_boots")
+	local boots = Game.createItem(3552, 1)
+	boots:setCustomAttribute("sb_secret", g.id)
+	boots:setAttribute(ITEM_ATTRIBUTE_NAME, g.name)
+	local plain = Game.createItem(3552, 1)
+	local name, text = old:getName(), old:getAttribute(ITEM_ATTRIBUTE_DESCRIPTION)
+	local attack = old:hasAttribute(ITEM_ATTRIBUTE_ATTACK) and old:getAttribute(ITEM_ATTRIBUTE_ATTACK) or -1
+	for _, it in ipairs({ old, wand, boots, plain, now }) do
+		bag:addItemEx(it)
+	end
+	SpireTest.eq(SpireOldCopies.sweep(bag), 3, "three old copies: the sabre, the wand and the boots")
+	local seen = {}
+	for i = 0, bag:getSize() - 1 do
+		local it = bag:getItem(i)
+		seen[it:getId()] = (seen[it:getId()] or 0) + 1
+		if it:getCustomAttribute("sb_bond") == 4242 then
+			SpireTest.eq(it:getId(), d.base, "the bonded sabre is on its own item")
+			SpireTest.eq(it:getName(), name, "with its name")
+			SpireTest.eq(it:getAttribute(ITEM_ATTRIBUTE_DESCRIPTION), text, "its look text")
+			SpireTest.eq(it:hasAttribute(ITEM_ATTRIBUTE_ATTACK) and it:getAttribute(ITEM_ATTRIBUTE_ATTACK) or -1, attack, "its attack")
+			local s = SpireGear.state(it)
+			SpireTest.eq(s and s.tier, 3, "its tier")
+			SpireTest.eq(it:getCustomAttribute("sb_quality") ~= nil, true, "and its quality")
+		end
+	end
+	SpireTest.eq(seen[d.base], 2, "both sabres on the sabre's own item")
+	SpireTest.eq(seen[SpireGear.def("f1_arcanist_drop").base], 1, "the wand on its own item")
+	SpireTest.eq(seen[g.base], 1, "the Millrace Boots on their own item")
+	SpireTest.eq(seen[3552], 1, "ordinary leather boots are still leather boots")
+	SpireTest.eq(seen[3273], nil, "no named sabre is left on the smith's sabre")
+	bag:remove()
+end)

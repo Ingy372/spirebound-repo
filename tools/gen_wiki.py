@@ -1555,7 +1555,12 @@ def own_icons(ids, out: Path) -> set:
     import shutil
     import gen_gear as g
     done = set()
-    for iid, (icon, *_rest) in g.OWN_PIECES.items():
+    pieces = {iid: icon for iid, (icon, *_rest) in g.OWN_PIECES.items()}
+    # FB6: every approved row of the install list too (art/items/install.json), as the client draws them
+    import json
+    rows = json.loads((ROOT / "art" / "items" / "install.json").read_text(encoding="utf-8"))["rows"]
+    pieces.update({r["item"]: r["icon"] for r in rows if r.get("approved")})
+    for iid, icon in pieces.items():
         src = ROOT / "art" / "output" / icon / "icon.png"
         if iid in ids and src.exists():
             out.mkdir(parents=True, exist_ok=True)

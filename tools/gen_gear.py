@@ -78,10 +78,10 @@ WEAPONS = [
     ("f1_ranger_spear", "Trailwarden Spear", 1, RANGER, "spear", "main", 3347, "Stair-Iron Spear"),
     ("f1_arcanist_wand", "Wand of Hearth Sparks", 1, ARCANIST, "wand", "main", 3074, "Wand of the Long Stair"),
     ("f1_mystic_rod", "Reedroot Rod", 1, MYSTIC, "rod", "main", 3066, "Rod of the Long Stair"),
-    ("f1_vanguard_drop", "Briarguard Sabre", 1, VANGUARD, "sword", "drop", 3273, "Briarguard Sabre, Awakened"),
+    ("f1_vanguard_drop", "Briarguard Sabre", 1, VANGUARD, "sword", "drop", 3308, "Briarguard Sabre, Awakened"),
     ("f1_ranger_drop", "Copsewood Bow", 1, RANGER, "bow", "drop", 9378, "Copsewood Bow, Awakened"),
-    ("f1_arcanist_drop", "Wand of Ember Script", 1, ARCANIST, "wand", "drop", 3075, "Wand of Ember Script, Awakened"),
-    ("f1_mystic_drop", "Thornward Rod", 1, MYSTIC, "rod", "drop", 3070, "Thornward Rod, Awakened"),
+    ("f1_arcanist_drop", "Wand of Ember Script", 1, ARCANIST, "wand", "drop", 21348, "Wand of Ember Script, Awakened"),
+    ("f1_mystic_drop", "Thornward Rod", 1, MYSTIC, "rod", "drop", 21350, "Thornward Rod, Awakened"),
     # Floor 2: two or three choices per class (spec 4.6)
     ("f2_vanguard_main", "Highland Edge", 2, VANGUARD, "sword", "main", 3271, "Aurochs-Crown Blade"),
     ("f2_vanguard_axe", "Hornbreaker Axe", 2, VANGUARD, "axe", "main", 3274, "Aurochs-Crown Axe"),
@@ -116,8 +116,12 @@ CRIT_BONUS = 0.5
 # arrive). Bow 9378 has the plain bow's numbers. The wand and rod pictures are stronger items (13-25 damage against
 # the starter wand's and rod's 8-18), so their damage is scaled back to the quest weapon's: a rare weapon never
 # out-damages the quest path (gear spec 2026-11-23). base item id -> damage multiplier.
-BASE_DAMAGE = {3074: (8, 18), 3066: (8, 18), 3075: (13, 25), 3070: (13, 25)}
-SCALE_TO = {3075: 3074, 3070: 3066}
+# FB6 (2026-12-23): the four rare weapons and three keepsakes wear our own icons (Jay: "approve pl6-nine-more-icons"),
+# and an item is drawn once in the client, so each stands on a spare Tibia item of its kind used nowhere else in our
+# game: the sabre on 3308, the wand on 21348 and the rod on 21350 (weak fire and ice wands, 4-8 a shot, scaled UP to
+# the starter wand's), the boots on 3556; the bow (9378), pendant (3014) and signet (3063) already stood alone.
+BASE_DAMAGE = {3074: (8, 18), 3066: (8, 18), 3075: (13, 25), 3070: (13, 25), 21348: (4, 8), 21350: (4, 8)}
+SCALE_TO = {3075: 3074, 3070: 3066, 21348: 3074, 21350: 3066}
 def base_scale(base):
     if base not in SCALE_TO:
         return None
@@ -177,7 +181,7 @@ TIER_ARMOR = {1: 1, 2: 2}     # armour points per tier
 # weapon path), once per character; tradeable like other gear (Jay, Q100: "secret gear can be traded."). Bonuses stay at or under the hidden beasts'
 # trophies (SECRET_CAPS), checked below. (id, name, floor, slot, placeholder item, bonus, text)
 SECRET_GEAR = [
-    ("millrace_boots", "Millrace Boots", 1, "feet", 3552, {"speed": 5}, "+5 movement speed"),
+    ("millrace_boots", "Millrace Boots", 1, "feet", 3556, {"speed": 5}, "+5 movement speed"),
     ("shrinekeepers_pendant", "Shrinekeeper's Pendant", 1, "necklace", 3014, {"health": 0.03, "mana": 0.03}, "+3% maximum health and mana"),
     ("wardens_signet", "Warden's Signet", 1, "ring", 3063, {"skill": 1}, "+1 to your class's main skill"),
 ]

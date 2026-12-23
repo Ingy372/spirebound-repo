@@ -6,7 +6,11 @@
   },
   {
    "file": "items_1.bmp.lzma",
-   "count": 28
+   "count": 36
+  },
+  {
+   "file": "items_2.bmp.lzma",
+   "count": 1
   }
  ],
  "pieces": [
@@ -418,7 +422,7 @@
   },
   {
    "name": "item_hornguards_helm_horn",
-   "item": 15827,
+   "item": 20055,
    "label": "hornguard's helm horn",
    "batch": "floor2",
    "sprite": 58
@@ -457,6 +461,69 @@
    "label": "Sunscale's Golden Scale",
    "batch": "floor2",
    "sprite": 63
+  },
+  {
+   "name": "item_roll_call_wisp",
+   "item": 3061,
+   "label": "roll-call wisp",
+   "batch": "extras",
+   "sprite": 64
+  },
+  {
+   "name": "item_spire_token",
+   "item": 6498,
+   "label": "Spire token",
+   "batch": "extras",
+   "sprite": 65
+  },
+  {
+   "name": "item_briarguard_sabre",
+   "item": 3308,
+   "label": "Briarguard Sabre",
+   "batch": "batch14",
+   "sprite": 66
+  },
+  {
+   "name": "item_copsewood_bow",
+   "item": 9378,
+   "label": "Copsewood Bow",
+   "batch": "batch14",
+   "sprite": 67
+  },
+  {
+   "name": "item_wand_of_ember_script",
+   "item": 21348,
+   "label": "Wand of Ember Script",
+   "batch": "batch14",
+   "sprite": 68
+  },
+  {
+   "name": "item_thornward_rod",
+   "item": 21350,
+   "label": "Thornward Rod",
+   "batch": "batch14",
+   "sprite": 69
+  },
+  {
+   "name": "item_shrinekeepers_pendant",
+   "item": 3014,
+   "label": "Shrinekeeper's Pendant",
+   "batch": "batch14",
+   "sprite": 70
+  },
+  {
+   "name": "item_wardens_signet",
+   "item": 3063,
+   "label": "Warden's Signet",
+   "batch": "batch14",
+   "sprite": 71
+  },
+  {
+   "name": "item_millrace_boots",
+   "item": 3556,
+   "label": "Millrace Boots",
+   "batch": "batch14",
+   "sprite": 72
   }
  ]
 }

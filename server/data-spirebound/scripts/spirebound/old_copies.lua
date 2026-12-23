@@ -3,11 +3,17 @@
 -- character already held kept the old item, and so Tibia's picture. This moves each one to the item its table names
 -- today, once, wherever it is: on the character, in a bag, the depot, the inboxes, or lying in a house.
 -- It reads the tables, not a list of old numbers, so a later move is picked up the same way. It never touches an
--- ordinary item: only things carrying our own mark (sb_keepsake, sb_reward) or one of the three names below.
+-- ordinary item: only things carrying our own mark (sb_keepsake, sb_reward, sb_gear, sb_secret) or one of the three
+-- names below.
 SpireOldCopies = SpireOldCopies or {}
 local O = SpireOldCopies
-O.VERSION = 1
+O.VERSION = 2 -- 2: the four rare Floor 1 weapons and the Millrace Boots moved to spare items too (gear and secret gear)
 O.KIT = 23398 -- the engine's one decoration kit: a wrapped house piece remembers what it unwraps into
+
+O.ATTRS = { ITEM_ATTRIBUTE_NAME, ITEM_ATTRIBUTE_DESCRIPTION, ITEM_ATTRIBUTE_ARTICLE, ITEM_ATTRIBUTE_PLURALNAME, ITEM_ATTRIBUTE_ACTIONID,
+	ITEM_ATTRIBUTE_ATTACK, ITEM_ATTRIBUTE_DEFENSE, ITEM_ATTRIBUTE_EXTRADEFENSE, ITEM_ATTRIBUTE_ARMOR, ITEM_ATTRIBUTE_TIER }
+O.MARKS = { "sb_keepsake", "sb_reward", "sb_gear", "sb_tier", "sb_fam", "sb_awake", "sb_bond", "sb_quality", "sb_ascended",
+	"sb_ascended_by", "sb_rested", "sb_reissued", "sb_secret" }
 
 -- things that carry no mark of ours, known by the name the game gave them: name -> the item they should be
 function O.named()
@@ -24,7 +30,7 @@ function O.named()
 end
 
 -- Pure: the item this thing should be today, or nil when it is not one of ours
-function O.want(keepsakeId, rewardId, hasOwnName, name)
+function O.want(keepsakeId, rewardId, hasOwnName, name, gearId, secretId)
 	if keepsakeId and SpireKeepsakes then
 		for _, k in ipairs(SpireKeepsakes.LIST) do
 			if k.id == keepsakeId then
@@ -36,6 +42,18 @@ function O.want(keepsakeId, rewardId, hasOwnName, name)
 	if rewardId and d and d[rewardId] then
 		return d[rewardId].item
 	end
+	if gearId and SpireGear and SpireGear.def then
+		local d = SpireGear.def(gearId)
+		if d and d.base then
+			return d.base
+		end
+	end
+	if secretId and SpireGear and SpireGear.secretDef then
+		local g = SpireGear.secretDef(secretId)
+		if g and g.base then
+			return g.base
+		end
+	end
 	if hasOwnName then
 		return O.named()[name]
 	end
@@ -45,7 +63,7 @@ end
 -- One item: moved to today's item if it is an old copy. Returns true when it changed.
 function O.fix(item)
 	local want = O.want(item:getCustomAttribute("sb_keepsake"), item:getCustomAttribute("sb_reward"),
-		item:hasAttribute(ITEM_ATTRIBUTE_NAME), item:getName())
+		item:hasAttribute(ITEM_ATTRIBUTE_NAME), item:getName(), item:getCustomAttribute("sb_gear"), item:getCustomAttribute("sb_secret"))
 	if not want then
 		return false
 	end
@@ -65,28 +83,25 @@ function O.fix(item)
 	end
 	-- the engine does not always carry a thing's own name and marks over to the new item (seen in a bag inside a bag),
 	-- so they are read first and written back
-	local keep = {
-		name = item:hasAttribute(ITEM_ATTRIBUTE_NAME) and item:getName() or nil,
-		text = item:hasAttribute(ITEM_ATTRIBUTE_DESCRIPTION) and item:getAttribute(ITEM_ATTRIBUTE_DESCRIPTION) or nil,
-		aid = item:getActionId(),
-		keepsake = item:getCustomAttribute("sb_keepsake"),
-		reward = item:getCustomAttribute("sb_reward"),
-	}
+	local keep, marks = {}, {}
+	for _, key in ipairs(O.ATTRS) do
+		if item:hasAttribute(key) then
+			keep[key] = item:getAttribute(key)
+		end
+	end
+	for _, key in ipairs(O.MARKS) do
+		marks[key] = item:getCustomAttribute(key)
+	end
 	item:transform(want)
-	if keep.name and not item:hasAttribute(ITEM_ATTRIBUTE_NAME) then
-		item:setAttribute(ITEM_ATTRIBUTE_NAME, keep.name)
+	for key, v in pairs(keep) do
+		if not item:hasAttribute(key) then
+			item:setAttribute(key, v)
+		end
 	end
-	if keep.text and not item:hasAttribute(ITEM_ATTRIBUTE_DESCRIPTION) then
-		item:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, keep.text)
-	end
-	if keep.aid and keep.aid > 0 and item:getActionId() ~= keep.aid then
-		item:setActionId(keep.aid)
-	end
-	if keep.keepsake and not item:getCustomAttribute("sb_keepsake") then
-		item:setCustomAttribute("sb_keepsake", keep.keepsake)
-	end
-	if keep.reward and not item:getCustomAttribute("sb_reward") then
-		item:setCustomAttribute("sb_reward", keep.reward)
+	for key, v in pairs(marks) do
+		if v ~= nil and item:getCustomAttribute(key) == nil then
+			item:setCustomAttribute(key, v)
+		end
 	end
 	return true
 end

@@ -346,7 +346,7 @@
   },
   {
    "icon": "item_hornguards_helm_horn",
-   "item": 15827,
+   "item": 20055,
    "label": "hornguard's helm horn",
    "batch": "floor2",
    "approved": true
@@ -391,15 +391,64 @@
    "item": 3061,
    "label": "roll-call wisp",
    "batch": "extras",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_spire_token",
    "item": 6498,
    "label": "Spire token",
    "batch": "extras",
-   "approved": false
+   "approved": true
+  },
+  {
+   "icon": "item_briarguard_sabre",
+   "item": 3308,
+   "label": "Briarguard Sabre",
+   "batch": "batch14",
+   "approved": true
+  },
+  {
+   "icon": "item_copsewood_bow",
+   "item": 9378,
+   "label": "Copsewood Bow",
+   "batch": "batch14",
+   "approved": true
+  },
+  {
+   "icon": "item_wand_of_ember_script",
+   "item": 21348,
+   "label": "Wand of Ember Script",
+   "batch": "batch14",
+   "approved": true
+  },
+  {
+   "icon": "item_thornward_rod",
+   "item": 21350,
+   "label": "Thornward Rod",
+   "batch": "batch14",
+   "approved": true
+  },
+  {
+   "icon": "item_shrinekeepers_pendant",
+   "item": 3014,
+   "label": "Shrinekeeper's Pendant",
+   "batch": "batch14",
+   "approved": true
+  },
+  {
+   "icon": "item_wardens_signet",
+   "item": 3063,
+   "label": "Warden's Signet",
+   "batch": "batch14",
+   "approved": true
+  },
+  {
+   "icon": "item_millrace_boots",
+   "item": 3556,
+   "label": "Millrace Boots",
+   "batch": "batch14",
+   "approved": true
   }
  ],
- "approved_by": "Jay, 2026-12-23: \"approve pl6-item-icons-55\" (the four batches of 55; the wisp and the Spire token wait for the lead)"
+ "approved_by": "Jay, 2026-12-23: \"approve pl6-item-icons-55\" (the four batches of 55); \"approve pl6-nine-more-icons\" (Batch 14's seven, the roll-call wisp and the Spire token)"
 }
