@@ -229,10 +229,10 @@ def _():
 
 
 def skirmisher():
-    f = Fig("bandit")                    # a standing figure (the Cutthroat lunges, which muddled the east view)
-    f.tint(lambda h, s_, v: s_ < 0.32 and v < 0.5, RED, lo=1, hi=6)          # the dark tunic becomes the herd's red
-    f.tint(lambda h, s_, v: s_ < 0.3 and v >= 0.5, WOOD, lo=2, hi=6)         # the blade in his hand: a javelin shaft
-    f.tint(hue(340, 9), BONE, lo=3, hi=7)                                    # the scarf: a bone-white sash at the neck
+    # our watchguard's standing figure: the Cutthroat lunges and the Bandit lies flatter than Tibia's people do, which
+    # made the east view "lie almost flat" (the lead, 2026-12-23)
+    f = P.no_mace(Fig("watchguard"))
+    f.tint(hue(340, 25), RED, lo=1, hi=6)                                    # the herd's red
     return f
 
 

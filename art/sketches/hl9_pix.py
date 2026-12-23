@@ -264,8 +264,10 @@ def wyrmling(frill="fan", tail="drag", flat=False):
     p = Pix()
     # the tail and its club
     if tail == "drag":
-        tp = [(29, 51), (23, 54), (17, 53), (12, 55), (8, 54)]
-        club = (6, 53.5)
+        # the tail lies curled round to the near side on the ground, as a basker's does (a tail trailing straight
+        # back stood up "like a pole" in the south view, which is this drawing turned about the diagonal)
+        tp = [(30, 51), (24.6, 50), (20.6, 46.6), (20, 42), (22.6, 38.6)]
+        club = (25.4, 37)
     else:                                                   # arched over the back, the club held high
         tp = [(29, 49), (24, 44), (23, 37), (27, 31), (34, 29)]
         club = (38, 29.5)
@@ -295,7 +297,7 @@ def wyrmling(frill="fan", tail="drag", flat=False):
     if tail != "drag":
         p.part("tail", Pix.m_tube(tp, (6, 2.6)), SAND, lo=1.5, hi=6, r=2)
     p.scales(["tail"], gap=3, seed=5)
-    for i, (dx, dy) in enumerate(((-3.5, -4), (-5, 0.5), (-2, 4.5)) if tail == "drag" else ((0, -5.5), (5.5, -1), (2, 5))):
+    for i, (dx, dy) in enumerate(((3.4, -3.6), (5.2, 0.6), (-1, -4.8)) if tail == "drag" else ((0, -5.5), (5.5, -1), (2, 5))):
         horn(p, f"cs{i}", [club, (club[0] + dx, club[1] + dy)], (3.4, 1.2), PALE, sep=None)
     p.part("club", Pix.m_ell(club[0], club[1], 3.2, 3.2), PALE, lo=2, hi=7, r=2, sep=None)
     # near legs, splayed toward us (down the screen)
@@ -382,13 +384,20 @@ def sunscale(sail_kind="full", disc=0, wings="folded", tailfan=False):
     else:
         horn(p, "horn_far", [(55, 36), (53, 31), (49, 27)], (5.0, 1.6), WHITEGOLD, lo=3)
         horn(p, "horn_near", [(52, 40), (48, 37), (44, 32)], (5.0, 1.6), WHITEGOLD, lo=3)
-    head = [(51, 38), (55, 35.5), (60, 37.5), (62.5, 42.5), (62.5, 47), (59.5, 50), (55, 48), (51.5, 43.5)]
-    p.part("head", Pix.m_blob(head), SUNGOLD, lo=1.5, hi=6.8, r=2, top=0.4)
-    p.stroke([(55, 38), (59, 41), (61, 45)], 1.0, on=["head"])
-    p.paint(Pix.m_blob([(57, 47), (61, 45.5), (62.5, 47.5), (60, 50.5)]), WHITEGOLD, d=0.5, on=["head"])
-    p.set([(61, 48)], SUNGOLD_D, 0)
-    p.colour([(56, 42), (57, 42)], (255, 96, 30))
-    p.colour([(56, 43), (57, 43)], (60, 16, 4))
+    # a boss's head: a hard wedge with a heavy bone brow, a slit eye under it, a jaw line with teeth, cheek spikes
+    horn(p, "cheek_a", [(53, 46), (50, 49.6), (47.6, 51)], (3.6, 1.0), WHITEGOLD, lo=3)
+    head = [(50.6, 38.6), (55, 35), (60.6, 36.6), (62.4, 41), (62.4, 46), (60.4, 50.4), (55, 49), (51, 44.6)]
+    p.part("head", Pix.m_poly(head), SUNGOLD, lo=1.2, hi=6.4, r=2, top=0.3)
+    p.part("brow", Pix.m_tube([(52.6, 39), (57, 39.6), (61.4, 42.6)], (3.2, 2.2)), WHITEGOLD, lo=3, hi=7, r=1, sep="dr")
+    horn(p, "brow_spike", [(53, 38.6), (50, 35.6), (48.6, 32.6)], (3.2, 1.0), WHITEGOLD, lo=3)
+    horn(p, "nose_horn", [(60.8, 40.6), (61.6, 37.6), (61, 35)], (2.8, 0.9), WHITEGOLD, lo=3)
+    p.stroke([(54, 47), (58, 47.6), (62, 46)], -3, on=["head"])               # the mouth
+    p.colour([(57, 48), (59, 48), (61, 47)], WHITEGOLD[7])                    # teeth
+    p.stroke([(52, 44), (54, 46)], -1.6, on=["head"])                         # the cheek plate
+    p.set([(61, 44)], SUNGOLD_D, 0)                                 # the nostril
+    p.colour([(57, 42), (58, 43)], (30, 8, 2))
+    p.colour([(57, 43)], (255, 70, 20))                                       # a slit eye under the brow
+    p.colour([(56, 43), (58, 44)], (60, 16, 4))
     return p
 
 
