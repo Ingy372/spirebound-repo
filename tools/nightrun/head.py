@@ -1041,12 +1041,21 @@ class Tester:
             self.to_npc(npc_named(master), f"to {master}", master)
             st = self.play(talk + [{"do": "closeui"}], "hunting task, again")
             said = " ".join(m for m in self.messages(st) if m.startswith(master))
-        paid = re.search(r"Good work\. (\d+) gold", said)
+        # (Q170, 2026-12-23) "Good work: daily task N of 3. <gold> gold ..., <xp> experience and ..." for the day's first
+        # three, "Good work. ..." after them; the day turns at the 10:00 save
+        paid = re.search(r"Good work(?:: daily task (\d+) of (\d+))?\. (\d+) gold", said)
         if paid and held:
-            self.note(f"hunting task handed in: {held['count']} {held['monster']}s, {paid.group(1)} gold")
+            gold = int(paid.group(3))
+            xpm = re.search(r"(\d+) experience", said[paid.start():])
+            xp = int(xpm.group(1)) if xpm else 0
+            daily = f"daily {paid.group(1)} of {paid.group(2)}" if paid.group(1) else "past the day's dailies"
+            self.note(f"hunting task handed in: {held['count']} {held['monster']}s, {gold} gold")
+            self.note(f"TASKS {daily} paid {xp} experience")
+            self.task_xp = getattr(self, "task_xp", 0) + xp
             gs = self.ground_stats.setdefault(held.get("ground", ""), dict(secs=0, xp=0, gold=0, deaths=0, laps=0))
-            gs["task_gold"] = gs.get("task_gold", 0) + int(paid.group(1))
-            self.task_money = getattr(self, "task_money", 0) + int(paid.group(1))
+            gs["task_gold"] = gs.get("task_gold", 0) + gold
+            gs["task_xp"] = gs.get("task_xp", 0) + xp
+            self.task_money = getattr(self, "task_money", 0) + gold
             cooling[held["id"]] = self.played + 20 * 3600
             self.task = None
         elif "Task dropped" in said:

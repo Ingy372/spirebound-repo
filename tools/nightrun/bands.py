@@ -296,8 +296,12 @@ def tasks_and_unlocks(run, summary):
         taken = len(re.findall(r"hunting task taken:", text))
         q_t, q_r = len(re.findall(r"quest taken:", text)), len(re.findall(r"quest reported:", text))
         skipped = sorted(set(re.findall(r"unlock skipped: ([^\n]+)", text)))
+        txp = re.findall(r"TASKS (daily \d+ of \d+|past the day's dailies) paid (\d+) experience", text)
+        dailies = sum(1 for k, _ in txp if k.startswith("daily"))
         L.append(f"- {NAME.get(tag, tag)}: {taken} hunting tasks taken, {len(paid)} handed in for {sum(paid):,} gold "
-                 f"({sum(paid) / hours:,.0f} gold an hour of play, apart from kills); {q_t} quests taken, {q_r} reported.")
+                 f"({sum(paid) / hours:,.0f} gold an hour of play, apart from kills) and {sum(int(x) for _, x in txp):,} "
+                 f"task experience ({dailies} dailies, {len(txp) - dailies} past them; apart from kill experience); "
+                 f"{q_t} quests taken, {q_r} reported.")
         for line in skipped:
             L.append(f"  - skipped: {line}")
     return L
