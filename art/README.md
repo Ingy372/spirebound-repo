@@ -148,3 +148,26 @@ two parts meet, and any view whose chest, neck, back or markings differ from the
 2 px (unless Tibia's own base frames differ the same way). Before a mount is started on a Tibia base, run
 `construct.py poses tibia:<id>`: if its four standing frames are different poses, fit each direction to its own base
 frame instead of carrying an approved part across. Details: `art/workbench/README.md`.
+
+## Winged creatures through the camera tool, and the leg count's two readings (2026-12-22)
+
+`camera.py fit tibia:<id> --body winged [--legs 2|4] [--sail]` fits Tibia's camera for a drake, wyvern or other
+winged creature. The winged body is the four-legged block plus:
+- a pitch that rears the upper body about the hips;
+- two wing planes from the shoulders, folded along the flank or raised and spread;
+- on four legs or on the two hind legs;
+- with `--sail`, a sail along the back and a frill round the poll.
+
+The four-legged block has no wings, so it never fitted these bases' outlines. `block` and `check` read the kind
+from the body file (`"kind": "winged"`, `"legs": 2`). Cameras fitted so far are in `art/workbench/cameras/hl9_*.json`.
+
+`construct.py legs` now reads the legs two ways.
+- **The lit legs:** long legs with a coat lighter than their outline. This stays the count wherever it finds two
+  or more long legs, so the counts the approved mounts were matched to do not move.
+- **The leg shapes:** pieces of the figure cut off by transparent pixels below the last full-width row. This finds
+  the short or dark legs the lit reading misses, such as Tibia's sheep under its fleece, a black sheep, or a rat's
+  feet.
+
+A count the two readings disagree on, feet only, or no legs at all is marked `?` and named UNSURE in the output.
+Count those by eye on the picture. The selftest holds a made-up sheep, dark creature and rat, and Tibia's own when
+the client files are on the PC.

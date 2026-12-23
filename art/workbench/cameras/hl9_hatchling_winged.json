@@ -1,0 +1,188 @@
+{
+ "name": "hl9_hatchling_winged",
+ "from": "tibia:271",
+ "frame": 0,
+ "frames": [
+  0,
+  3,
+  7
+ ],
+ "body_kind": "winged",
+ "note": "numbers only; south = east turned about the diagonal, north = west turned (Tibia's rule). Tilt chosen by the legs: how many legs come free of the body mass and how much of their length shows, traced the same way on Tibia's pixels and on the block figure lined like a drawing, with the body held to a real horse's build (leg 0.9-1.4 times the chest depth); the outline alone fits any tilt",
+ "tilt_settled": true,
+ "views": {
+  "E": {
+   "azimuth": -16.2,
+   "elevation": 40,
+   "elevation_range": [
+    40,
+    40
+   ],
+   "shear": -0.068,
+   "scale": 32.8,
+   "cx": 45.6,
+   "ground": 59.3,
+   "overlap": 0.742,
+   "overlap_per_frame": [
+    0.729,
+    0.735,
+    0.761
+   ],
+   "wrong_px": 260,
+   "outline_px": 828,
+   "far_feet": [
+    [
+     3.0,
+     7.7
+    ],
+    [
+     3.0,
+     7.7
+    ]
+   ],
+   "body_pose": {
+    "pitch": 3.0,
+    "wing_span": 0.9,
+    "wing_raise": -15.4,
+    "wing_sweep": 34.2,
+    "tail_bend": 98.9,
+    "neck_angle": 18.6,
+    "head_angle": -66.6,
+    "tail_angle": -36.3
+   },
+   "free_leg_tibia": 0.278,
+   "free_leg_fit": 0.25,
+   "profile": [
+    {
+     "elevation": 20,
+     "overlap": 0.725,
+     "free_leg": 0.455,
+     "score": 0.717
+    },
+    {
+     "elevation": 40,
+     "overlap": 0.742,
+     "free_leg": 0.25,
+     "score": 0.327
+    },
+    {
+     "elevation": 60,
+     "overlap": 0.773,
+     "free_leg": 0.216,
+     "score": 0.381
+    }
+   ]
+  },
+  "W": {
+   "azimuth": 26.1,
+   "elevation": 60,
+   "elevation_range": [
+    60,
+    60
+   ],
+   "shear": 0.306,
+   "scale": 32.93,
+   "cx": 41.7,
+   "ground": 54.5,
+   "overlap": 0.756,
+   "overlap_per_frame": [
+    0.729,
+    0.757,
+    0.783
+   ],
+   "wrong_px": 203,
+   "outline_px": 708,
+   "far_feet": [
+    [
+     -2.6,
+     9.8
+    ],
+    [
+     -2.6,
+     9.8
+    ]
+   ],
+   "body_pose": {
+    "pitch": 61.4,
+    "wing_span": 0.3,
+    "wing_raise": 37.8,
+    "wing_sweep": -8.9,
+    "tail_bend": -25.2,
+    "neck_angle": 81.9,
+    "head_angle": -53.8,
+    "tail_angle": -59.9
+   },
+   "free_leg_tibia": 0.351,
+   "free_leg_fit": 0.444,
+   "profile": [
+    {
+     "elevation": 20,
+     "overlap": 0.733,
+     "free_leg": 0.974,
+     "score": 1.823
+    },
+    {
+     "elevation": 40,
+     "overlap": 0.674,
+     "free_leg": 0.194,
+     "score": 0.718
+    },
+    {
+     "elevation": 60,
+     "overlap": 0.756,
+     "free_leg": 0.444,
+     "score": 0.477
+    }
+   ]
+  }
+ },
+ "S": {
+  "from": "E",
+  "turn": "diagonal",
+  "exact_in_tibia": true
+ },
+ "N": {
+  "from": "W",
+  "turn": "diagonal",
+  "exact_in_tibia": true
+ },
+ "body": {
+  "depth": 0.747,
+  "height": 0.481,
+  "neck_angle": 18.574,
+  "neck_len": 0.628,
+  "neck_girth": 0.087,
+  "head_len": 0.365,
+  "head_angle": -66.582,
+  "head_girth": 0.092,
+  "leg_girth": 0.057,
+  "tail_angle": -36.342,
+  "tail_len": 0.488,
+  "tail_girth": 0.11,
+  "pitch": 3.015,
+  "wing_span": 0.885,
+  "wing_raise": -15.395,
+  "wing_sweep": 34.23,
+  "wing_chord": 0.477,
+  "tail_bend": 98.939,
+  "kind": "winged",
+  "legs": 4
+ },
+ "width_of_depth": 0.8,
+ "body_prior": null,
+ "pose": {
+  "E": {
+   "swing_nf": 6.1,
+   "swing_ff": -0.9,
+   "swing_nh": 22.6,
+   "swing_fh": 33.2
+  },
+  "W": {
+   "swing_nf": -34.9,
+   "swing_ff": 18.4,
+   "swing_nh": 36.1,
+   "swing_fh": -15.0
+  }
+ },
+ "history": "2026-12-08 first fit (tilt from the far feet: about 5 deg, 'nearly level') was wrong: the far legs are mostly hidden, so that cue measured almost nothing (Jay, 2026-12-09: 'the tibian horse looks like its drawn more from a top view almost. 1 of its legs isnt visable')"
+}

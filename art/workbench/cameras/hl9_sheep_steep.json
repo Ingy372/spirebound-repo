@@ -1,0 +1,175 @@
+{
+ "name": "hl9_sheep_steep",
+ "from": "tibia:14",
+ "frame": 0,
+ "frames": [
+  0,
+  3,
+  7
+ ],
+ "body_kind": "quadruped",
+ "note": "numbers only; south = east turned about the diagonal, north = west turned (Tibia's rule). Tilt chosen by the legs: how many legs come free of the body mass and how much of their length shows, traced the same way on Tibia's pixels and on the block figure lined like a drawing, with the body held to a real horse's build (leg 0.9-1.4 times the chest depth); the outline alone fits any tilt",
+ "tilt_settled": true,
+ "views": {
+  "E": {
+   "azimuth": 17.4,
+   "elevation": 60,
+   "elevation_range": [
+    60,
+    60
+   ],
+   "shear": -0.153,
+   "scale": 27.3,
+   "cx": 45.6,
+   "ground": 62.3,
+   "overlap": 0.832,
+   "overlap_per_frame": [
+    0.792,
+    0.846,
+    0.858
+   ],
+   "wrong_px": 88,
+   "outline_px": 471,
+   "far_feet": [
+    [
+     -4.3,
+     8.5
+    ],
+    [
+     -4.3,
+     8.5
+    ]
+   ],
+   "free_leg_tibia": 0.182,
+   "free_leg_fit": 0.304,
+   "profile": [
+    {
+     "elevation": 50,
+     "overlap": 0.829,
+     "free_leg": 0.5,
+     "score": 0.966
+    },
+    {
+     "elevation": 60,
+     "overlap": 0.832,
+     "free_leg": 0.304,
+     "score": 0.474
+    },
+    {
+     "elevation": 70,
+     "overlap": 0.853,
+     "free_leg": 0.348,
+     "score": 0.562
+    },
+    {
+     "elevation": 80,
+     "overlap": 0.864,
+     "free_leg": 0.391,
+     "score": 0.66
+    }
+   ]
+  },
+  "W": {
+   "azimuth": -15.5,
+   "elevation": 80,
+   "elevation_range": [
+    80,
+    80
+   ],
+   "shear": 0.439,
+   "scale": 29.03,
+   "cx": 53.1,
+   "ground": 53.7,
+   "overlap": 0.87,
+   "overlap_per_frame": [
+    0.87,
+    0.872,
+    0.869
+   ],
+   "wrong_px": 62,
+   "outline_px": 441,
+   "far_feet": [
+    [
+     7.4,
+     10.3
+    ],
+    [
+     7.4,
+     10.3
+    ]
+   ],
+   "free_leg_tibia": 0.182,
+   "free_leg_fit": 0.143,
+   "profile": [
+    {
+     "elevation": 50,
+     "overlap": 0.824,
+     "free_leg": 0.36,
+     "score": 0.621
+    },
+    {
+     "elevation": 60,
+     "overlap": 0.83,
+     "free_leg": 0.292,
+     "score": 0.445
+    },
+    {
+     "elevation": 70,
+     "overlap": 0.837,
+     "free_leg": 0.292,
+     "score": 0.438
+    },
+    {
+     "elevation": 80,
+     "overlap": 0.87,
+     "free_leg": 0.143,
+     "score": 0.227
+    }
+   ]
+  }
+ },
+ "S": {
+  "from": "E",
+  "turn": "diagonal",
+  "exact_in_tibia": true
+ },
+ "N": {
+  "from": "W",
+  "turn": "diagonal",
+  "exact_in_tibia": true
+ },
+ "body": {
+  "depth": 0.732,
+  "height": 0.882,
+  "neck_angle": 74.232,
+  "neck_len": 0.217,
+  "neck_girth": 0.086,
+  "head_len": 0.194,
+  "head_angle": -72.435,
+  "head_girth": 0.078,
+  "leg_girth": 0.086,
+  "tail_angle": -89.95,
+  "tail_len": 0.518,
+  "tail_girth": 0.088
+ },
+ "width_of_depth": 0.8,
+ "body_prior": [
+  0.9,
+  1.4
+ ],
+ "pose": {
+  "E": {
+   "swing_nf": 7.1,
+   "swing_ff": -32.5,
+   "swing_nh": 27.3,
+   "swing_fh": -5.9
+  },
+  "W": {
+   "swing_nf": -34.2,
+   "swing_ff": -31.4,
+   "swing_nh": -26.3,
+   "swing_fh": 18.7
+  }
+ },
+ "history": "2026-12-08 first fit (tilt from the far feet: about 5 deg, 'nearly level') was wrong: the far legs are mostly hidden, so that cue measured almost nothing (Jay, 2026-12-09: 'the tibian horse looks like its drawn more from a top view almost. 1 of its legs isnt visable')"
+}

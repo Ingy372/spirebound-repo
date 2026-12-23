@@ -2099,15 +2099,91 @@ def leg_rows_of(img, facing):
     return rows, int(line)
 
 
-def leg_count(img, facing):
+def lit_leg_count(img, facing):
+    """Legs read from lit stretches only (see above): exact for long legs with a coat lighter than their outline."""
     rows, _ = leg_rows_of(img, facing)
     n = [len(v) for v in rows.values()]
     return max((k for k in range(1, 9) if sum(1 for v in n if v >= k) >= LEG_ROWS), default=0)
 
 
+def shape_leg_rows(img, facing):
+    """The second reading, for short or dark legs (HL9, 2026-12-22: Tibia's sheep standing east shows its short legs
+    under the fleece, and the lit reading found none, because the legs are under LEG_LONG lit rows and end in a row of
+    outline): the leg band starts under the last row, from the bottom, that is still one solid stretch at least half
+    the figure's widest; below it every piece of the figure, outline included, that is cut off from the others by
+    transparent pixels is one leg (or a pair seen as one). Returns ({row: [(x0, x1)]}, band top, band rows)."""
+    a = np.asarray(img)
+    if facing in "SN":
+        a = a.transpose(1, 0, 2)
+    on = a[..., 3] > 0
+    if not on.any():
+        return {}, 0, 0
+    ys = np.nonzero(on.any(1))[0]
+    top, bottom = int(ys.min()), int(ys.max())
+    widest = int(on.sum(1).max())
+    mid = (top + bottom) // 2
+    line = mid
+    for y in range(bottom, mid - 1, -1):
+        runs = _runs(on[y])
+        if len(runs) == 1 and runs[0][1] - runs[0][0] + 1 >= 0.5 * widest:
+            line = y
+            break
+    band = bottom - line
+    if band <= 0:
+        return {}, line, 0
+    region = on.copy()
+    region[:line + 1] = False
+    min_h = 3 if band >= 4 else 1                  # feet only (a rat): a single row of feet still counts
+    reach = line + 0.5 * band
+    keep = np.zeros_like(region)
+    for _n, cy, cx in components(region, eight=False):
+        if cy.max() - cy.min() + 1 >= min_h and cy.max() >= reach:
+            keep[cy, cx] = True
+    rows = {}
+    for y in range(line + 1, bottom + 1):
+        segs = [(x0, x1) for x0, x1 in _runs(keep[y]) if x1 - x0 + 1 >= LEG_WIDE]
+        if segs:
+            rows[int(y)] = segs
+    return rows, int(line), int(band)
+
+
+def shape_leg_count(img, facing):
+    rows, _line, band = shape_leg_rows(img, facing)
+    need = LEG_ROWS if band >= 3 else 1
+    n = [len(v) for v in rows.values()]
+    return max((k for k in range(1, 9) if sum(1 for v in n if v >= k) >= need), default=0)
+
+
+def leg_reading(img, facing):
+    """(legs showing, unsure reason or ''): the larger of the two readings; unsure when they disagree, when the legs
+    are short (feet only), or when nothing shows at all. Unsure counts are marked with ? and must be checked by eye."""
+    lit, shape = lit_leg_count(img, facing), shape_leg_count(img, facing)
+    _rows, _line, band = shape_leg_rows(img, facing)
+    # the lit reading stays the count wherever it finds long legs (so the counts the approved mounts were matched to
+    # do not move); the shape reading takes over only where the lit one finds under two legs or the legs are short
+    n = lit if (lit >= 2 and band >= LEG_LONG) else max(lit, shape)
+    why = ""
+    if lit != shape:
+        why = f"the lit legs ({lit}) and the leg shapes ({shape}) disagree: short or dark legs, or legs that touch"
+    elif band < LEG_LONG and n:
+        why = f"the legs show only {band} rows below the body: feet only"
+    elif n == 0:
+        why = "no leg found below the body: legs hidden, or dark against a dark body"
+    return n, why
+
+
+def leg_count(img, facing):
+    return leg_reading(img, facing)[0]
+
+
 def leg_counts(look):
     """{direction: [legs showing in the standing frame, walk frame 1, ...]}"""
     return {d: [leg_count(f, d) for f in look.frames[d]] for d in DIRS}
+
+
+def leg_unsure(look):
+    """{direction: [reason or '' per frame]}"""
+    return {d: [leg_reading(f, d)[1] for f in look.frames[d]] for d in DIRS}
 
 
 def legs_picture(looks, path, zoom=4):
@@ -2141,11 +2217,26 @@ def legs_picture(looks, path, zoom=4):
     sheet.save(path)
 
 
-def legs_table(looks, counts):
+def legs_table(looks, counts, unsure=None):
     lines = []
+    unsure = unsure or [None] * len(looks)
     for d in DIRS:
-        for lk, c in zip(looks, counts):
-            lines.append(f"  facing {d}  {lk.label:<22} stand {c[d][0]}   walk " + " ".join(str(v) for v in c[d][1:]))
+        for lk, c, u in zip(looks, counts, unsure):
+            mark = (lambda k: "?" if u and u[d][k] else "")
+            lines.append(f"  facing {d}  {lk.label:<22} stand {c[d][0]}{mark(0)}   walk "
+                         + " ".join(f"{v}{mark(k + 1)}" for k, v in enumerate(c[d][1:])))
+    notes = []
+    for lk, u in zip(looks, unsure):
+        if not u:
+            continue
+        for d in DIRS:
+            for k, why in enumerate(u[d]):
+                if why:
+                    notes.append(f"  UNSURE {lk.label} facing {d} {'standing' if k == 0 else 'walk frame ' + str(k)}: "
+                                 f"{why}; count them by eye on the picture")
+    if notes:
+        lines.append(f"{len(notes)} counts marked ? are unsure (the two readings below are information, not a count):")
+        lines += notes[:12] + ([f"  ... and {len(notes) - 12} more in legs.txt"] if len(notes) > 12 else [])
     return lines
 
 
@@ -2165,10 +2256,11 @@ def legs_differences(ours, ref, co, cr):
 def cmd_legs(a):
     looks = [load_look(a.ours)] + [load_look(r) for r in a.refs]
     counts = [leg_counts(lk) for lk in looks]
+    unsure = [leg_unsure(lk) for lk in looks]
     out = guard_out(Path(a.out_dir) if a.out_dir else OUT_BASE / (a.out or f"legs_{looks[0].label}"))
     out.mkdir(parents=True, exist_ok=True)
     print("Legs that show (lit stretches side by side below the body line; information for the artist, checked by eye on the picture):")
-    lines = legs_table(looks, counts)
+    lines = legs_table(looks, counts, unsure)
     for ref, cr in zip(looks[1:], counts[1:]):
         lines.append(f"against {ref.label}:")
         lines += legs_differences(looks[0], ref, counts[0], cr)
@@ -2640,6 +2732,34 @@ def selftest():
     check(leg_count(ltoy([16, 40], tail=True), "E") == 2, "a wisp of tail hair is not a leg")
     check(leg_count(ltoy([16, 40], split=18), "E") == 2, "a hoof's own short dark line does not make two legs of one")
     check(leg_count(ltoy([16, 34, 40]).transpose(1, 0, 2), "S") == 3, "south is counted turned about the diagonal")
+    def stubs(coat, leg, xs, rows=4, outline_foot=True):
+        """A wide round fleece (or a rat's body) over short leg stubs whose last row is all outline."""
+        pil = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+        dd = ImageDraw.Draw(pil)
+        dd.ellipse([20, 34, 56, 58 - rows + 2], fill=coat, outline=(8, 6, 4, 255))
+        for x in xs:
+            dd.rectangle([x, 58 - rows, x + 3, 58], fill=leg, outline=(8, 6, 4, 255))
+        im = np.array(pil)
+        if outline_foot:
+            for x in xs:
+                im[58, x:x + 4] = (8, 6, 4, 255)
+        return im
+    sheep = stubs((220, 220, 216, 255), (140, 100, 60, 255), [27, 34, 44, 50])
+    black = stubs((40, 36, 34, 255), (34, 30, 28, 255), [27, 34, 44, 50])
+    rat = stubs((120, 110, 100, 255), (120, 110, 100, 255), [30, 46], rows=1)
+    ns, ws = leg_reading(sheep, "E")
+    check(ns >= 3, "short sheep legs under a wide fleece are found (Tibia's sheep standing east showed 0)", (ns, ws))
+    nb, wb = leg_reading(black, "E")
+    check(nb >= 3, "dark legs under a dark body are found", (nb, wb))
+    nr, wr = leg_reading(rat, "E")
+    check(nr >= 1 and wr, "a rat's feet are found and said to be unsure (feet only)", (nr, wr))
+    check(leg_reading(ltoy([16, 40]), "E")[1] == "", "long clear legs are not called unsure")
+    try:                                                   # the real looks, when this PC has the client files
+        real = {lid: leg_reading(load_look(f"tibia:{lid}").frames["E"][0], "E") for lid in (14, 13, 21)}
+        check(real[14][0] >= 2 and real[13][0] >= 2 and real[21][0] >= 1,
+              "Tibia's sheep, black sheep and rat standing east show legs", real)
+    except (SystemExit, Exception) as e:                   # no client files here: the made-up ones above still run
+        check(True, f"Tibia's looks not here ({type(e).__name__}); the made-up sheep, rat and dark creature stand in")
     two, three = Look("two", {d: [ltoy([16, 40])] * 2 for d in DIRS}), Look("three", {d: [ltoy([16, 34, 40])] * 2 for d in DIRS})
     ld = legs_differences(three, two, leg_counts(three), leg_counts(two))
     check(any("facing E: 2 of 2 frames differ" in t and "ours 3, two 2" in t for t in ld), "a leg too many is said per frame", ld[1:2])

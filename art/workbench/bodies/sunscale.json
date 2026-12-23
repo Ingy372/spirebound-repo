@@ -1,7 +1,7 @@
 {
  "name": "sunscale",
  "kind": "quadruped",
- "note": "HL9 brief underlay (2026-12-22): Sunscale, the golden roaming boss, in torso lengths: a deeper, longer-legged drake than the Wyrmling, a thick neck carried up and forward, a blunt head, a very long whip tail. The back sail and folded wings are not in the block. Numbers only.",
+ "note": "HL9 brief underlay (2026-12-22): Sunscale, the golden roaming boss, in torso lengths: a deeper, longer-legged drake than the Wyrmling, a thick neck carried up and forward, a blunt head, a very long whip tail. The back sail and folded wings are not in the block. Numbers only. 2026-12-22: made a winged body (camera.py's winged kind): folded wings, the back sail and a curled whip tail now in the block.",
  "body": {
   "depth": 0.42,
   "height": 0.52,
@@ -14,6 +14,16 @@
   "leg_girth": 0.1,
   "tail_angle": -15,
   "tail_len": 1.0,
-  "tail_girth": 0.09
+  "tail_girth": 0.09,
+  "kind": "winged",
+  "legs": 4,
+  "pitch": 0.0,
+  "wing_span": 0.5,
+  "wing_raise": -15.0,
+  "wing_sweep": 50.0,
+  "wing_chord": 0.35,
+  "tail_bend": 60.0,
+  "sail": 0.45,
+  "frill": 0.0
  }
 }

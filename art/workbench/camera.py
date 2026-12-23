@@ -65,6 +65,35 @@ POSE_PARAMS = [("swing_nf", -40, 40), ("swing_ff", -40, 40), ("swing_nh", -40, 4
 CAM_PARAMS = [("azimuth", -45, 45), ("elevation", 0, 60), ("shear", -0.6, 0.6), ("scale", 14, 48),
               ("cx", 8, 56), ("ground", 36, 63)]
 LEGS = (("nf", 0.33, 1), ("ff", 0.33, -1), ("nh", -0.33, 1), ("fh", -0.33, -1))    # near/far fore/hind: x, side
+LEGS_2 = (("nh", -0.10, 1), ("fh", -0.10, -1))           # a two-legged winged creature stands on its hind legs
+
+# The winged kind (HL9, 2026-12-22, for the Dragon Hatchling and Wyvern class: the four-legged block has no wings, so
+# its outline never fitted them): the same torso, neck, head, tail and legs (four, or two hind legs), a pitch that
+# rears the whole upper body about the hips, two wing planes from the shoulders (folded down along the flank, or
+# raised and spread), and an optional sail along the back and frill round the poll. Plane parts are sheets of points.
+WING_PARAMS = [("pitch", 0, 70), ("wing_span", 0.15, 1.10), ("wing_raise", -30, 85), ("wing_sweep", -20, 70),
+               ("wing_chord", 0.10, 0.60), ("tail_bend", -150, 150)]     # tail_bend: the tail's second half curls
+SAIL_PARAMS = [("sail", 0.0, 0.60), ("frill", 0.0, 0.35)]
+WING_POSE = ("pitch", "wing_span", "wing_raise", "wing_sweep", "tail_bend", "neck_angle", "head_angle", "tail_angle")
+PART_IDS = {"torso": 1, "neck": 2, "head": 3, "tail": 4, "leg_nf": 5, "leg_ff": 6, "leg_nh": 7, "leg_fh": 8,
+            "wing_n": 9, "wing_f": 10, "sail": 11, "frill": 12}
+_rng_s = np.random.default_rng(11)
+_SHEET = _rng_s.uniform(0, 1, (900, 2))
+
+
+def body_params(kind, extras=False):
+    """The parameters fitted for a kind of body: 'quadruped' (the horse block) or 'winged'."""
+    if kind == "winged":                      # drakes carry far longer tails than horses
+        base = [(n, lo, 1.20 if n == "tail_len" else hi) for n, lo, hi in BODY_PARAMS]
+        return base + WING_PARAMS + (SAIL_PARAMS if extras else [])
+    return BODY_PARAMS
+
+
+def _sheet(origin, a, b, taper=0.0, n=1.0):
+    """Points on a flat plane part: origin + u*a + v*b*(1 - taper*u), u and v in [0, 1]."""
+    k = max(120, int(len(_SHEET) * n))
+    u, v = _SHEET[:k, 0:1], _SHEET[:k, 1:2]
+    return np.asarray(origin, float) + u * np.asarray(a, float) + v * (1 - taper * u) * np.asarray(b, float)
 
 _rng = np.random.default_rng(7)
 _BALL = _rng.uniform(-1, 1, (4000, 3))
@@ -110,6 +139,7 @@ def figure(b, pose):
     D, H = b["depth"], b["height"]
     Wd = WIDTH_OF_DEPTH * D
     parts, joints = {}, {}
+    winged = b.get("kind") == "winged"
     parts["torso"] = _ellipsoid((0, 0, H), (0.5, Wd / 2, D / 2))
     nb = np.array([0.36, 0, H + 0.18 * D])                      # neck base: front top of the torso
     na = math.radians(b["neck_angle"])
@@ -121,10 +151,45 @@ def figure(b, pose):
     tb = np.array([-0.49, 0, H + 0.25 * D])
     ta = math.radians(b["tail_angle"])
     te = tb + b["tail_len"] * np.array([-abs(math.cos(ta)), 0, math.sin(ta)])
-    parts["tail"] = _limb(tb, te, b["tail_girth"], 0.4)
+    if winged and abs(b.get("tail_bend", 0.0)) > 1:          # a drake's tail curls: two halves, the second bent
+        tm = tb + 0.5 * (te - tb)
+        d = (te - tb) * 0.5
+        bend = math.radians(b["tail_bend"])
+        d2 = np.array([d[0] * math.cos(bend) - d[2] * math.sin(bend), 0, d[0] * math.sin(bend) + d[2] * math.cos(bend)])
+        te = tm + d2
+        parts["tail"] = np.r_[_limb(tb, tm, b["tail_girth"], 0.3), _limb(tm, te, b["tail_girth"] * 0.7, 0.3)]
+    else:
+        parts["tail"] = _limb(tb, te, b["tail_girth"], 0.4)
     joints.update(neck_base=nb, poll=ne, muzzle=he, tail_root=tb)
-    for key, x, side in LEGS:
+    if winged:
+        for key, side in (("wing_n", 1), ("wing_f", -1)):
+            root = np.array([0.18, side * Wd / 2 * 0.9, H + 0.30 * D])
+            ra, sw = math.radians(b["wing_raise"]), math.radians(b["wing_sweep"])
+            span = b["wing_span"] * np.array([-math.sin(sw), side * math.cos(ra) * math.cos(sw), math.sin(ra) * math.cos(sw)])
+            chord = np.array([-b["wing_chord"], 0, -0.25 * b["wing_chord"]])
+            parts[key] = _sheet(root, span, chord, taper=0.6, n=0.6)
+            joints[key + "_tip"] = root + span
+        if b.get("sail", 0) > 0.02:
+            xs = _SHEET[:500, 0] * 0.75 - 0.42
+            zs = H + D / 2 * 0.9 + _SHEET[:500, 1] * b["sail"] * np.sin(np.pi * (xs + 0.42) / 0.75)
+            parts["sail"] = np.c_[xs, np.zeros_like(xs), zs]
+        if b.get("frill", 0) > 0.02:
+            ang = _SHEET[:400, 0] * 2 * np.pi
+            rad = np.sqrt(_SHEET[:400, 1]) * b["frill"]
+            parts["frill"] = ne + np.c_[np.zeros_like(ang), rad * np.cos(ang), rad * np.sin(ang)]
+        pitch = b.get("pitch", 0.0)
+        if pitch:                                     # rear the upper body about the hips
+            piv = np.array([-0.33, 0, H])
+            R = _rot_y(pitch)
+            for k in list(parts):
+                parts[k] = (parts[k] - piv) @ R.T + piv
+            for k in list(joints):
+                joints[k] = (joints[k] - piv) @ R.T + piv
+    legs = LEGS_2 if b.get("legs", 4) == 2 else LEGS
+    for key, x, side in legs:
         top = np.array([x, side * 0.32 * Wd, H - 0.25 * D])
+        if winged and b.get("pitch", 0.0):
+            top = (top - np.array([-0.33, 0, H])) @ _rot_y(b["pitch"]).T + np.array([-0.33, 0, H])
         sw = math.radians(pose.get("swing_" + key, 0.0))
         length = top[2] / max(math.cos(sw), 0.3)
         foot = top + length * np.array([math.sin(sw), 0, -math.cos(sw)])
@@ -161,10 +226,12 @@ def project(points, cam, facing="E"):
 def render(b, pose, cam, facing="E", size=SIZE, clean=False):
     """Silhouette mask and a part map (0 none, 1 torso, 2 neck, 3 head, 4 tail, 5-8 legs) by depth order."""
     parts, joints = figure(b, pose)
-    order = ["leg_ff", "leg_fh", "tail", "torso", "neck", "head", "leg_nh", "leg_nf"]
-    ids = {"torso": 1, "neck": 2, "head": 3, "tail": 4, "leg_nf": 5, "leg_ff": 6, "leg_nh": 7, "leg_fh": 8}
+    order = ["wing_f", "leg_ff", "leg_fh", "tail", "sail", "torso", "neck", "frill", "head", "leg_nh", "leg_nf", "wing_n"]
+    ids = PART_IDS
     pmap = np.zeros((size, size), np.uint8)
     for name in order:
+        if name not in parts:
+            continue
         sx, sy = project(parts[name], cam, facing)
         ix, iy = np.floor(sx).astype(int), np.floor(sy).astype(int)
         ok = (ix >= 0) & (ix < size) & (iy >= 0) & (iy < size)
@@ -203,14 +270,16 @@ def fit_view(target, facing, effort=1.0, fixed_body=None, fixed_cam=None, seed=1
     return r
 
 
-def fit_frames(targets, facing, effort=1.0, fixed_body=None, fixed_cam=None, seed=1, feet_up=None, prior=None):
+def fit_frames(targets, facing, effort=1.0, fixed_body=None, fixed_cam=None, seed=1, feet_up=None, prior=None,
+               kind="quadruped", legs=4, extras=False, refit=()):
     """Fit one body (unless fixed) and one camera (keys in fixed_cam held) to several frames of the same view at
     once, each frame with its own leg pose: the camera then has to explain every frame, so it cannot bend to stand in
     for one frame's leg positions. feet_up: the measured rise of the far feet over the near feet (px); when given,
     the camera must also reproduce it (each px of difference costs as much as 4 % of outline overlap)."""
     from scipy.optimize import differential_evolution
     names, bounds = [], []
-    for n, lo, hi in (BODY_PARAMS if fixed_body is None else []) + CAM_PARAMS:
+    bp = body_params(kind, extras)
+    for n, lo, hi in (bp if fixed_body is None else [x for x in bp if x[0] in refit]) + CAM_PARAMS:
         if fixed_cam and n in fixed_cam:
             continue
         names.append(n)
@@ -222,7 +291,11 @@ def fit_frames(targets, facing, effort=1.0, fixed_body=None, fixed_cam=None, see
 
     def split(x):
         d = _unpack(x, names)
-        b = dict(fixed_body) if fixed_body else {k: d[k] for k, _l, _h in BODY_PARAMS}
+        b = dict(fixed_body) if fixed_body else {k: d[k] for k, _l, _h in bp}
+        if fixed_body is not None:
+            b.update({k: d[k] for k in refit if k in d})
+        if fixed_body is None and kind != "quadruped":
+            b.update(kind=kind, legs=legs)
         poses = [{k: d[f"{k}@{i}"] for k, _l, _h in POSE_PARAMS} for i in range(len(targets))]
         cam = {k: (fixed_cam[k] if fixed_cam and k in fixed_cam else d[k]) for k, _l, _h in CAM_PARAMS}
         return b, poses, cam
@@ -302,14 +375,16 @@ def cue_mismatch(ours, ref):
     return abs(ours - ref) * 2.5
 
 
-def tilt_profile(look, facing, frames, tilts, effort, body=None, prior=REAL_HORSE, seed=11, log=print):
+def tilt_profile(look, facing, frames, tilts, effort, body=None, prior=REAL_HORSE, seed=11, log=print,
+                 kind="quadruped", legs=4, extras=False, refit=()):
     """For each tilt, the best block figure (body held to a real horse's build unless given) and how well its outline
     and its free leg length (traced the same way on the block figure lined like a drawing) match the look."""
     targets = [look.frames[facing][i][..., 3] > 0 for i in frames]
     ref = free_leg(look.frames[facing], facing)
     rows = []
     for el in tilts:
-        f = fit_frames(targets, facing, effort, fixed_body=body, fixed_cam={"elevation": el}, seed=seed, prior=prior)
+        f = fit_frames(targets, facing, effort, fixed_body=body, fixed_cam={"elevation": el}, seed=seed, prior=prior,
+                       kind=kind, legs=legs, extras=extras, refit=refit)
         ours = free_leg([drawn_block(f["body"], ps, f["camera"], facing) for ps in f["poses"]], facing)
         score = (1 - f["iou"]) + cue_mismatch(ours, ref)
         rows.append({"elevation": el, "overlap": f["iou"], "free_leg": round(ours, 3), "score": round(score, 3), "fit": f})
@@ -325,6 +400,8 @@ def far_feet(b, pose, cam, facing):
     _parts, j = figure(b, pose)
     out = []
     for near, far in (("nf", "ff"), ("nh", "fh")):
+        if "foot_" + near not in j:
+            continue
         p0 = j["foot_" + near].copy()
         p1 = p0.copy()
         p1[1] = -p0[1]                                   # the same foot position on the far side
@@ -344,9 +421,16 @@ def cmd_fit(a):
     tilts = [int(v) for v in a.tilts.split(",")]
     print(f"fitting {look.label} frames {frs}; south = east turned: {diag['S']}, north = west turned: {diag['N']} "
           f"(when both hold, south and north add nothing the side views do not already show)")
-    prof_e = tilt_profile(look, "E", frs, tilts, a.effort)
+    kind = "winged" if a.body == "winged" else "quadruped"
+    prior = REAL_HORSE if kind == "quadruped" else None      # a horse's leg-to-chest rule does not hold for drakes
+    kw = dict(kind=kind, legs=a.legs, extras=a.sail)
+    prof_e = tilt_profile(look, "E", frs, tilts, a.effort, prior=prior, **kw)
     body = prof_e["best"]["fit"]["body"]
-    prof_w = tilt_profile(look, "W", frs, tilts, a.effort * 0.7, body=body, seed=12)
+    # Tibia often draws a winged creature's west in another pose than its east (construct.py poses): the west keeps
+    # the east's proportions but re-poses wings, pitch, neck, head and tail
+    refit = WING_POSE if kind == "winged" else ()
+    prof_w = tilt_profile(look, "W", frs, tilts, a.effort * (1.0 if refit else 0.7), body=body, seed=12, prior=prior,
+                          refit=refit, **kw)
     name = a.name or look.label
     views = {}
     for d, prof in (("E", prof_e), ("W", prof_w)):
@@ -357,6 +441,8 @@ def cmd_fit(a):
                     "cx": round(c["cx"], 1), "ground": round(c["ground"], 1), "overlap": f["iou"],
                     "overlap_per_frame": f["ious"], "wrong_px": f["wrong_px"], "outline_px": f["target_px"],
                     "far_feet": far_feet(f["body"], f["pose"], c, d),
+                    "body_pose": ({k: round(f["body"][k], 1) for k in WING_POSE if k in f["body"]}
+                                  if kind == "winged" else {}),
                     "free_leg_tibia": prof["ref_free_leg"], "free_leg_fit": prof["best"]["free_leg"],
                     "profile": [{k: r[k] for k in ("elevation", "overlap", "free_leg", "score")}
                                 for r in prof["rows"]]}
@@ -370,7 +456,8 @@ def cmd_fit(a):
            "tilt_settled": settled,
            "views": views, "S": {"from": "E", "turn": "diagonal", "exact_in_tibia": diag["S"]},
            "N": {"from": "W", "turn": "diagonal", "exact_in_tibia": diag["N"]},
-           "body": {k: round(v, 3) for k, v in body.items()}, "width_of_depth": WIDTH_OF_DEPTH, "body_prior": REAL_HORSE,
+           "body": {k: (round(v, 3) if isinstance(v, float) else v) for k, v in body.items()},
+           "width_of_depth": WIDTH_OF_DEPTH, "body_prior": prior,
            "pose": {d: {k: round(v, 1) for k, v in prof["best"]["fit"]["pose"].items()}
                     for d, prof in (("E", prof_e), ("W", prof_w))},
            "history": "2026-12-08 first fit (tilt from the far feet: about 5 deg, 'nearly level') was wrong: the far "
@@ -443,7 +530,8 @@ def fit_picture(look, fr, fits, path, zoom=5):
 
 # ---------------------------------------------------------------- our creature through a camera
 TONES = {1: (150, 150, 150), 2: (165, 165, 165), 3: (185, 185, 185), 4: (110, 110, 110), 5: (200, 200, 200),
-         6: (95, 95, 95), 7: (200, 200, 200), 8: (95, 95, 95)}
+         6: (95, 95, 95), 7: (200, 200, 200), 8: (95, 95, 95), 9: (215, 205, 180), 10: (120, 112, 96),
+         11: (175, 160, 130), 12: (190, 170, 140)}
 
 
 def load_camera(name):
@@ -489,8 +577,8 @@ def block_frames(body, cam, pose):
             xi, yi = int(math.floor(x)), int(math.floor(y))
             if 0 <= xi < SIZE and 0 <= yi < SIZE and m[yi, xi]:
                 img[yi, xi] = (230, 40, 40, 255) if ("foot" in jn or "hip" in jn) else (40, 120, 230, 255)
-        near = [project([joints[f"foot_{k}"]], v, src) for k in ("nf", "nh")]
-        far = [project([joints[f"foot_{k}"]], v, src) for k in ("ff", "fh")]
+        near = [project([joints[f"foot_{k}"]], v, src) for k in ("nf", "nh") if f"foot_{k}" in joints]
+        far = [project([joints[f"foot_{k}"]], v, src) for k in ("ff", "fh") if f"foot_{k}" in joints]
         for pts, col in ((near, (255, 150, 0, 255)), (far, (0, 200, 255, 255))):
             y = int(math.floor(max(p[1][0] for p in pts)))
             if 0 <= y + 1 < SIZE:
@@ -1341,6 +1429,30 @@ def selftest():
               and "picked render" in lr.label,
               "a ladder-built camera is checked against its picked render (its saved outline when the renders are gone)")
     CAMERAS = keep
+    # the winged kind: wings raised add outline above the back, folded ones stay on the flank; two legs; a sail
+    wb = dict(b, kind="winged", legs=4, pitch=0, wing_span=0.7, wing_raise=60, wing_sweep=20, wing_chord=0.35)
+    up = render(wb, {}, cam, "E")[0]
+    down = render(dict(wb, wing_raise=-25, wing_span=0.4), {}, cam, "E")[0]
+    plain = render(b, {}, cam, "E")[0]
+    top = lambda m: int(np.nonzero(m.any(1))[0].min())  # noqa: E731
+    check(top(up) < top(plain) - 4 and abs(top(down) - top(plain)) <= 3,
+          "raised wings rise above the back; folded wings stay on the flank", (top(up), top(down), top(plain)))
+    _p2, j2 = figure(dict(wb, legs=2), {})
+    check(sum(k.startswith("foot_") for k in j2) == 2 and sum(k.startswith("foot_") for k in figure(wb, {})[1]) == 4,
+          "a winged body stands on four legs or on two")
+    reared = render(dict(wb, pitch=45, wing_raise=-25, wing_span=0.4), {}, cam, "E")[0]
+    check(top(reared) < top(down) - 3, "pitch rears the upper body about the hips", (top(reared), top(down)))
+    sail = render(dict(wb, wing_raise=-25, wing_span=0.4, sail=0.5), {}, cam, "E")[0]
+    check(top(sail) < top(down) - 3, "a sail raises the outline along the back", (top(sail), top(down)))
+    fw = fit_view(up, "E", effort=0.6, fixed_body=wb)
+    check(fw["iou"] >= 0.8, "a known winged figure is fitted back by its outline", fw["iou"])
+    fq = fit_frames([up], "E", effort=0.5, seed=3)
+    fk = fit_frames([up], "E", effort=0.5, seed=3, kind="winged")
+    check(fk["iou"] > fq["iou"], "a winged outline is fitted better by the winged kind than the four-legged block",
+          (fk["iou"], fq["iou"]))
+    frw = block_frames({"body": dict(wb, legs=2)}, camj, {})
+    check(np.array_equal(frw["S"], frw["E"].transpose(1, 0, 2)) and (frw["E"][..., 3] > 0).sum() > 200,
+          "a two-legged winged underlay is drawn, south = east turned")
     try:
         cs.guard_out(ROOT / "art" / "x.png")
         check(False, "pictures outside .local are refused")
@@ -1356,7 +1468,9 @@ def main(argv=None):
     sub = p.add_subparsers(dest="cmd", required=True)
     f = sub.add_parser("fit")
     f.add_argument("look")
-    f.add_argument("--body", default="quadruped", choices=["quadruped"])
+    f.add_argument("--body", default="quadruped", choices=["quadruped", "winged"])
+    f.add_argument("--legs", type=int, default=4, choices=[2, 4], help="winged kind: four legs, or two hind legs")
+    f.add_argument("--sail", action="store_true", help="winged kind: also fit a sail along the back and a frill")
     f.add_argument("--name")
     f.add_argument("--frames", default="0,3,7", help="frames fitted together (one camera and body, a pose each)")
     f.add_argument("--tilts", default="0,10,20,30,40,50,60", help="tilts tried (degrees looking down)")
