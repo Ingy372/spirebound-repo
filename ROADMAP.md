@@ -22,7 +22,7 @@ Jay, 2026-12-22: "once floor 1 and 2 get EVERYTHING built for them, you can begi
 - every custom item, spell, outfit, addon, mount, rider and companion;
 - every map place, quest and system.
 
-Anything with no task got one (FB1 to FB12; FB13 added 2026-12-23). The task's own text stays where it is; this is the list and the order. **The friends fell through (lead, 2026-12-22): the beta may be Jay alone, so BT2, BT7 and 9.3 are no longer urgent and are not part of this gate.**
+Anything with no task got one (FB1 to FB12; FB13 to FB17 added 2026-12-23). The task's own text stays where it is; this is the list and the order. **The friends fell through (lead, 2026-12-22): the beta may be Jay alone, so BT2, BT7 and 9.3 are no longer urgent and are not part of this gate.**
 
 **Columns.**
 - **Size:** S is about a session-hour, M is a session evening, L is several sessions or nights.
@@ -49,6 +49,18 @@ Anything with no task got one (FB1 to FB12; FB13 added 2026-12-23). The task's o
 - Owners: FB4 (a) the records session, done (every stale `coverage.json` line rewritten, `night.py selftest` passes), (b) to (d) the night-run testers session (night-testers); FB11 the spell session (sp2-prove) after its current work; FB12 the records session; the seven cave floors the map session (mw-floor), as MW8's last piece; the 55 icons' install pl6-install (FB6); PL4's eight standing frames the Fable art session (pl4-floor).
 - Also recorded: 32d28b92 (the four solo caves), 4c478521 (FB3), 17417e27 (FB5's map half), cc6a7622 (a "hi" to an NPC you are still talking to is answered), 3c7f2520 (the Journal fits a 1,000-pixel client), 75f15b19 (pop-ups and the Journal in Portuguese and Spanish), 846eef18 and 57acefe7 (PL7), 689b7620 and c6ecd7ba (testers buy potions; the night report), 141ff026 and 0f6b07d8 (raid runs). New task FB13: the engine's Tibia-named blessing line.
 
+**Recorded 2026-12-23 (about 10:00): Jay answered from his phone.**
+- The twelve cave floors: "Map work is approved" (approvals items answered, 77c9db6a). MW8's floors are done; its full client walk is left.
+- Floor 2's sketches (HL9): Aurochs A, Wether A, Wyrmling A, Sunscale B, Slinger A. The Hornguard went back: "For color and concept I like C" (the Fable art session, hl9-hornguard, redraws it).
+- Q168 (FB1's two Underkeep fights): "yes go with recommended", both kept as built, moved to answered.
+- Q169 (FB8's glow and Last Blow Shard): "I would prefer to answer after seeing". Stays open until he has seen the glow in a client (FB14 first).
+- Rally Cry: "6 seconds is fine. Refer to what tibia uses for its challenge spell." In DESIGN 5.3b: the hold is his; the cooldown and the details are checked against Tibia's challenge spell (Claude's call).
+- Hunting tasks: "Yes they should pay xp as well". New task FB16 (the beta-dress session, task-experience, is building it); DESIGN 15.
+- The wiki: Floor 2 "should be hidden until it's unlocked". New task FB17 (the wiki session); DESIGN 16.
+- The live server was restarted at 09:36 on 94b0d334 (backup spirebound_2026-12-23_09-36-31).
+- Commits: FB8 done (54deb549; FB14 is its client look); FB2 done (94b0d334 the first part, 126fdd29 the Dusk elites and the Page-Thief); FB4 (b) done (4c8e870f, eleven NPCs tested; it found the house floors blocked, fixed in 9caa0e8e, and bfc3ef8b checks both cats); the coaches never sell a ride to their own town (bfc3ef8b); testers cook (620b3be4, 502daf01), visit quest givers only with work (8948b5ed), stock boss potions and walk the Axe-Lord's hall (1e41bb1b), fight in boss rooms by the new rules (85197b42) and fight their way out when pinned (53c066de, 71c1120d); the night design says what the testers play and why the rest is left out (bdc7e15e); the 55 icons are installed (8d7eba9c); every cave has its own floor (e3cc8fa5); PL4's standing frames rounds 1 to 4 (37c12df8, 9db6d67c, a02349e4, 21c14421); keepsakes moved to their own items (c2487fcd); the client's language survives a module reload (6a8c622c); the client windows in Portuguese and Spanish (49ad6cac); PL2's Axe-Lord write-up (2a78475a).
+- The one-hour tester run (08:25, `PLAYTEST_AUTO.md`): all four classes from level 10 to 21 or 22 in about an hour, four deaths in all. Its open points: Taskmaster Rhen refusing a second task while one is open, a Wolf Copse hold-up at (1044, 1295, 7), supplies costing far more than the hunting earned, and four Vanguard attacks never cast.
+
 ### A. Proof and balance (the game plays at the planned pace)
 | What is left | Task | Size | Jay | Who |
 |---|---|---|---|---|
@@ -68,7 +80,7 @@ Anything with no task got one (FB1 to FB12; FB13 added 2026-12-23). The task's o
 ### B. Map places
 | What is left | Task | Size | Jay | Who |
 |---|---|---|---|---|
-| The full client walk of every Floor 1 area. It has never been done. *(2026-12-22 night, the finishing sweep (43875cd8): the cave levels the review skipped (Floor 1 levels 8 to 11, Floor 2 level 8) were checked in renders, with nothing bare and no dead end; the client walk is what is left. 2026-12-23 (32d28b92): the four solo caves still on the old ring plan (the Sunken Grotto, the Root Hollow, the Under-Hive, the Wallows) each got a plan of their own; the Warren and the Molework already had one. 2026-12-23, Jay (e689fcd5): five party caves approved; the other seven keep their layouts but each needs a floor of its own: "it doesnt have to be totally unique every time, but we dont want every dungeon looking the same".)* | MW8 | L | 👁 | mw-floor (the floors), client (the walk) |
+| The full client walk of every Floor 1 area. It has never been done. *(2026-12-22 night, the finishing sweep (43875cd8): the cave levels the review skipped (Floor 1 levels 8 to 11, Floor 2 level 8) were checked in renders, with nothing bare and no dead end; the client walk is what is left. 2026-12-23 (32d28b92): the four solo caves still on the old ring plan (the Sunken Grotto, the Root Hollow, the Under-Hive, the Wallows) each got a plan of their own; the Warren and the Molework already had one. 2026-12-23, Jay (e689fcd5): five party caves approved; the other seven keep their layouts but each needs a floor of its own: "it doesnt have to be totally unique every time, but we dont want every dungeon looking the same". The floors were built (e3cc8fa5) and Jay approved them about 10:00: "Map work is approved". The full client walk is left.)* | MW8 | L | 👁 | mw-floor (the floors), client (the walk) |
 | Roads and open country, and Millcross: seen in the client after the live restart (Jay approved the pictures). The live restart happened 2026-12-23 05:37 on cdaeae89, so only the client look is left. | MW6, MW7 | S | | client, lead |
 | Floor 2's eight grounds and four caves, and Highrest: the lead's look; the Switchback is dark at dusk | HL2, HL3 | S | | lead |
 | Hearthgate: the houses' shapes (Q69), then Jay says it looks like a town | N3 | M | 👁 | free |
@@ -85,7 +97,7 @@ Anything with no task got one (FB1 to FB12; FB13 added 2026-12-23). The task's o
 | What is left | Task | Size | Jay | Who |
 |---|---|---|---|---|
 | Floor 1's 8 creatures in Tibia looks (Deep Sentinel, Iron Shade, Keep Warden, Vault Warden, Drowned Warden, Ironpurse, Patrolman Teodric, Ember Sprite) and its 13 cousins. *(2026-12-23: Jay picked "artwork A" on all eight sketches (e689fcd5); the standing frames are being finished.)* | PL4 | L | 👁 | pl4-floor (Fable art) |
-| Floor 2's own looks: the Mesa Wyrmling (the apex wears a human hunter's outfit today), Sunscale (also a human outfit), the Crowned Aurochs (model built, not approved), the two Hornguards and the 7 cousins. The Lost Lamb (a Floor 2 secret, `f2_lost_lamb.lua`) moves here from the NPCs (lead, 2026-12-23). | HL9 | L | 👁 | Fable art |
+| Floor 2's own looks: the Mesa Wyrmling (the apex wears a human hunter's outfit today), Sunscale (also a human outfit), the Crowned Aurochs (model built, not approved), the two Hornguards and the 7 cousins. The Lost Lamb (a Floor 2 secret, `f2_lost_lamb.lua`) moves here from the NPCs (lead, 2026-12-23). *(2026-12-23 about 10:00, Jay picked: Aurochs A, Wether A, Wyrmling A, Sunscale B, Slinger A; the Hornguard is redrawn on sketch C's colour and concept.)* | HL9 | L | 👁 | Fable art |
 | ~~Art requests written for every look nobody has asked for~~: done 2026-12-23, `ART_REQUESTS.md` Batch FB12 (20 rows) | FB12 | — | | done |
 | The wild Fell Ponies wear Tibia horses while the mount wears our look (below) | FB3 | S | | map session |
 | The six once-a-season monsters: no file, design or art exists | AI2i2 | L | 👁 | free (design), Fable art |
@@ -98,7 +110,7 @@ Anything with no task got one (FB1 to FB12; FB13 added 2026-12-23). The task's o
 | The townsfolk who already have ours, rebuilt with the outfits' finish | OA3 | L | 👁 | Fable art |
 | The hired companions' own looks (sketch first) and their last played checks | AI6 | M | 👁 | ai6-deep (checks), Fable art (looks) |
 | Floor 2's services and thin shops decided (below) | FB5 | S | | map session (the map half), free (the shops) |
-| Tester lines and tests for the NPCs and systems nobody plays, and the stale lines in `coverage.json` (below) | FB4 | M | | (a) done 2026-12-23 (records); (b) to (d) night-testers |
+| Tester lines and tests for the NPCs and systems nobody plays, and the stale lines in `coverage.json` (below) | FB4 | M | | (a) done 2026-12-23 (records); (b) done (4c8e870f); (c) and (d) night-testers |
 
 ### E. Items
 | What is left | Task | Size | Jay | Who |
@@ -133,6 +145,8 @@ Anything with no task got one (FB1 to FB12; FB13 added 2026-12-23). The task's o
 | Ask the Arbiter: the ten real questions through the wiki box | AI5 | S | | free |
 | The Arbiter's layered mind with the key, then the alerts on Jay's phone (his Discord webhook) | AI2j2, AI2k2 | M | 👁 | ai2j2-arbiter, Jay |
 | Our own blessing line on death: the engine lists Tibia's blessing names (below) | FB13 | S | | free (engine build) |
+| Hunting tasks pay experience as well as gold and task points (Jay, 2026-12-23) (below) | FB16 | S | | task-experience (beta-dress) |
+| The wiki keeps a floor hidden until it is unlocked in the game (Jay, 2026-12-23) (below) | FB17 | S | | the wiki session |
 | DESIGN promises for Floors 1 and 2 with no task until today (LG1): the boss weapon glow and the Last Blow Shard, Blood Marks, Mentor mode, and the client's bosstiary, boss timers, gold pouch and analysers (below) | FB8 (done), FB9, FB10, FB11, FB14 | M each | | FB8 to FB10 and FB14 combat session (house-guest); FB11 spell session (sp2-prove), after its current work |
 
 ### The new tasks
@@ -163,6 +177,8 @@ Anything with no task got one (FB1 to FB12; FB13 added 2026-12-23). The task's o
   - (2) skip the "You were blessed with" line when a script flag says the blessings were given free.
 
   The only way without an engine patch is our client rewriting the line before it shows (a text-message filter in `client/modules`), which helps only players on our client. Done when: a death below level 30 on a test copy shows no Tibia name (route 1 or 2, Claude's call; the patch is logged with the pin as on purpose), the Windows and Linux builds both carry it, `check_names.py` finds no blessing name a player can see, and the boot test passes. *Opus now (a test copy and an engine build).*
+- [ ] **FB16 Hunting tasks pay experience** (new, 2026-12-23, Jay: "Yes they should pay xp as well"): a task's hand-in pays experience as well as its gold and task points. The amount comes from `tools/balance.py` (written into the tasks table it generates), so a task is worth taking but hunting with tasks never beats plain hunting by more than a modest margin, and a climber who only hunts with tasks still takes most of each floor's planned hours. Done when: `balance.py --check` passes with the new numbers; an in-game test hands in a real task and sees the experience arrive (at the climber's stage); the taskmaster's words, the task window and the wiki say tasks pay experience, in all three languages; and the testers' coverage line is current. *The beta-dress session (task-experience) is building it.*
+- [ ] **FB17 The wiki hides a floor until it is unlocked** (new, 2026-12-23, Jay, of Floor 2: "should be hidden until it's unlocked"): today the wiki and the website cover the floors in the hand-kept list `released_floors` (`data/wiki_secrets.json`, now `[1]`). Make a floor's monsters, NPCs, quests, grounds and items appear only once that floor is open in the game (the first kill of the boss below it, as the server records it), and make sure nothing else gives Floor 2 away before then: the systems pages, the bestiary, the search, and Ask the Arbiter's answers. Done when: a wiki built while Floor 2 is locked names nothing on it (a check fails if it does), the same build after the unlock shows it, the server start rebuilds it (W1b2), and `tools/wiki_publish_check.py` passes. *For the wiki session.*
 
 ### Not counted in this gate (my call; the lead or Jay can move any of it)
 - **The beta:** BT1, BT2, BT7, 9.1, 9.3. The friends fell through, so these are no longer urgent (Jay may play alone).

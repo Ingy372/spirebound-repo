@@ -15,7 +15,14 @@ DESIGN 3.2 promised these two and they were never built. They now are:
 - Anyone offline at the kill gets theirs at their next login. The shard gets an icon of its own (ART_REQUESTS); until then it borrows a Tibia crystal.
 - **My recommendation:** keep both as built.
 - **Other ways:** the glow only on the weapon held at the kill (it would be lost when they change weapons), or the shard as a tier-up of its own with no gold.
-- **Jay's answer:**
+- **Jay's answer (2026-12-23, about 10:00):** "I would prefer to answer after seeing."
+- **Still open:** he answers once he has seen the glow in a game client (roadmap FB14 comes first). Both stay as built meanwhile.
+
+---
+
+---
+
+## Answered
 
 ### Q168. The two Underkeep bosses that open early: what each fight asks of you (2026-12-23, roadmap FB1)
 The Sluice Warden (Wing 1's mini-boss) and the Drain Matron (Wing 2's boss, opens with Floor 2) were plain monsters that only hit. Each now has one thing to answer:
@@ -25,15 +32,7 @@ The Sluice Warden (Wing 1's mini-boss) and the Drain Matron (Wing 2's boss, open
 - Their health, hits and loot are unchanged. The Vault Warden and the Underkeeper open on Floors 8 and 10, so their fights wait for those floors.
 - **My recommendation:** keep both as built. They teach "read the floor" and "spread out" before Floor 2's bigger fights.
 - **Other ways:** a slow flood that rises over the whole den unless you stand on raised stones (needs map work), or the Matron calling drain rats that must die first (close to the Crowned Aurochs' bulls).
-- **Jay's answer:**
-
----
-
----
-
----
-
-## Answered
+- **Jay's answer (2026-12-23, about 10:00, from his phone):** "yes go with recommended." Both fights stay as built.
 
 ### Q167. Backups every hour and every night, with a copy on your T7 drive? (2026-12-22, roadmap PL13)
 Today the game saves a backup only when the server starts or restarts. Everything for a schedule is built and tested: an hourly backup while the server runs (the last 24 kept), a nightly one (the last 30 kept), and a copy of each on a second disk. Two things change your PC, so they wait for your yes: Windows' scheduler gets two new tasks ("Spirebound hourly backup" and "Spirebound nightly backup", which can be removed again with one command), and the copies go onto your Samsung T7 Shield drive (D:), in a folder "D:\Spirebound backups" (about 80 KB each, a few MB in all). If the drive is unplugged, the backup still happens on C: and the log notes it.
