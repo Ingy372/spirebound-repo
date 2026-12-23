@@ -274,6 +274,8 @@ def play():
     # level, and across the level range. The seasoned player is made straight in the scratch database (level 80,
     # 50 hours played), as a friend of the beta who has played a while would be.
     out.update(pvp(A, d, gm_char, mysql, friends, pw, client_login, tok))
+    # 7. the Ember Gauntlets (Vesper's quest), Vesper's own talk through the AI, and the wiki's question box
+    out.update(vesper_and_wiki(A, d, gm_char, mysql, friends, pw, client_login, tok))
     print("PLAY " + json.dumps(out))
 
 
@@ -295,6 +297,109 @@ def creature_id(listen_file, name):
                     return cid
             at = data.find(want, at + 1)
     return 0
+
+
+def wait_offline(mysql, name, most=30):
+    """Until the game has saved and logged the character out (its last save would undo a change made before it)."""
+    for _ in range(most):
+        if mysql(f"SELECT COUNT(*) FROM players_online o JOIN players p ON p.id = o.player_id WHERE p.name = '{name}'") == "0":
+            time.sleep(2)
+            return True
+        time.sleep(1)
+    return False
+
+
+def boss_hall(points):
+    x1, y1, x2, y2, z = re.search(r'\{ tier = "bossroom", x1 = (\d+), y1 = (\d+), x2 = (\d+), y2 = (\d+), z = (\d+) \}', points).groups()
+    return str((int(x1) + int(x2)) // 2), str((int(y1) + int(y2)) // 2), z
+
+
+def spoken(path, speaker):
+    """The lines a speaker said, read from a "listen" file (each line: offset and the packet in hex)."""
+    out = []
+    if not Path(path).exists():
+        return out
+    for line in Path(path).read_text().splitlines():
+        try:
+            data = bytes.fromhex(line.split()[1])
+        except (IndexError, ValueError):
+            continue
+        for m in re.finditer(re.escape(speaker.encode()) + rb".{3,12}?([ -~]{12,})", data, re.S):
+            text = m.group(1).decode("latin-1")
+            if text not in out:
+                out.append(text)
+    return out
+
+
+def vesper_and_wiki(A, d, gm_char, mysql, friends, pw, client_login, tok):
+    """The Ember Gauntlets from Vesper start to finish, Vesper's own talk through the AI, and the wiki's question box."""
+    import asyncio
+    import json as _json
+    import loadbot
+    import urllib.request
+    out = {}
+    wait_offline(mysql, A)
+    # Wren as an Arcanist of level 25 with the first addon done (o_arc1 rewarded), as she would stand after real play
+    mysql(f"UPDATE players SET vocation = 1, level = 25, experience = {int(50 / 3 * (25 ** 3 - 6 * 25 ** 2 + 17 * 25 - 12))}, "
+          f"health = 300, healthmax = 300, mana = 400, manamax = 400 WHERE name = '{A}'; "
+          f"DELETE s FROM player_storage s JOIN players p ON p.id = s.player_id WHERE p.name = '{A}' AND s.`key` IN (51205, 51206, 51216); "
+          f"INSERT INTO player_storage (player_id, `key`, value) SELECT id, 51205, 3 FROM players WHERE name = '{A}'")
+
+    # Wren logs in standing two tiles west of Vesper, across her counter (set while she is logged out, as the game
+    # would have saved her there); pulling her over with the GM was too often out of Vesper's hearing
+    vx, vy, vz = re.search(r'<npc centerx="(\d+)" centery="(\d+)" centerz="(\d+)" radius="\d+">\s*<npc name="Vesper"',
+                           Path(f"{SB}/server/data-spirebound/world/spirebound-npc.xml").read_text()).groups()
+
+    def visit(name, words):
+        for _ in range(3):
+            said, errs = visit_once(name, words)
+            if any(A in s for s in said):   # (she greets Wren by name once she hears her)
+                break
+        return said, errs
+
+    def visit_once(name, words):
+        wait_offline(mysql, A)
+        mysql(f"UPDATE players SET posx = {int(vx) - 2}, posy = {vy}, posz = {vz} WHERE name = '{A}'")
+        ta = client_login(friends["a"][1], pw["a"])[0]
+        f = d / f"{name}.txt"
+        f.unlink(missing_ok=True)
+        stats = {"online": 0, "failed": 0, "bytes": 0, "errors": []}
+
+        async def go():
+            await loadbot.Bot(A, ta["session"]["sessionkey"] if ta else "", "127.0.0.1", GAME_PORT, stats,
+                              [(1, "listen", f"{f} Vesper"), (4, "say", "hi")] + words).run(3)
+        asyncio.run(go())
+        return spoken(f, "Vesper"), stats["errors"]
+
+    # 1. she offers the Ember Gauntlets; Wren takes the quest; then one line of plain talk for her AI voice
+    said, errs = visit("vesper_offer", [(3, "npc", "addon"), (4, "npc", "yes"),
+                                        (4, "npc", "what do you think of climbers who never come back down?"), (22, "npc", "bye")])
+    asleep = "Words are cheap"
+    fixed = [s for s in said if asleep in s]
+    out["gauntlets_offered"] = any("Page-Thief" in s for s in said)
+    out["gauntlets_taken"] = mysql(f"SELECT s.value FROM player_storage s JOIN players p ON p.id = s.player_id WHERE p.name = '{A}' AND s.`key` = 51206") == "1"
+    row = mysql("SELECT CONCAT(status, '|', CHAR_LENGTH(answer)) FROM spirebound_broker_talk ORDER BY id DESC LIMIT 1")
+    out["vesper_ai_answered"] = row.startswith("done|") and not fixed
+    out["vesper_talk"] = {"row": row, "asleep_line": bool(fixed), "errors": errs}
+    # 2. the hunt done (15 hexers and the Page-Thief, as play would leave it): she pays out the addon
+    wait_offline(mysql, A)
+    mysql(f"UPDATE player_storage s JOIN players p ON p.id = s.player_id SET s.value = 2 WHERE p.name = '{A}' AND s.`key` = 51206")
+    said, errs = visit("vesper_report", [(3, "npc", "report"), (6, "npc", "bye")])
+    wait_offline(mysql, A)
+    out["gauntlets_given"] = any("Ember Gauntlets" in s for s in said) and mysql(
+        f"SELECT s.value FROM player_storage s JOIN players p ON p.id = s.player_id WHERE p.name = '{A}' AND s.`key` = 51206") == "3"
+    if not (out["gauntlets_offered"] and out["gauntlets_taken"] and out["gauntlets_given"]):
+        out["gauntlets_heard"] = said[:6]
+    # 3. the wiki's question box, as a friend's browser asks it (its own random id)
+    try:
+        req = urllib.request.Request(f"http://127.0.0.1:{WEB_PORT}/api/ask", data=_json.dumps(
+            {"question": "Where should I hunt at level 10?", "who": "rehearsalWren01"}).encode(), headers={"Content-Type": "application/json"})
+        r = _json.loads(urllib.request.urlopen(req, timeout=60).read())
+    except Exception as e:  # noqa: BLE001
+        r = {"status": "error", "answer": str(e)}
+    out["wiki_box_answered"] = r.get("status") == "answer"
+    out["wiki_box"] = {"status": r.get("status"), "answer": (r.get("answer") or "")[:160]}
+    return out
 
 
 def pvp(A, d, gm_char, mysql, friends, pw, client_login, tok):
@@ -320,9 +425,13 @@ def pvp(A, d, gm_char, mysql, friends, pw, client_login, tok):
         ("low_level", gate, 1, 0, "are protected (unless they choose to fight"),
         ("first_two_hours", gate, 50, 0, "is a new climber, protected for their first 2 hours"),
         ("level_range", gate, 50, 3 * 3600, "far below your level"),
+        # Jay, 2026-12-22: no PvP inside a boss room. Wren at level 70 with three hours played: nothing else would stop
+        # him there (the Axe-Lord's hall on Floor 1, the first bossroom zone in world_points.lua)
+        ("boss_room", boss_hall(points), 70, 3 * 3600, "can't fight each other in a boss room"),
     ]
     for label, (x, y, z), level, played, words in rounds:
         # (Wren is logged out between rounds: her level and play time are set as they would stand after real play)
+        wait_offline(mysql, A)
         mysql(f"UPDATE players SET level = {level}, experience = {int(50 / 3 * (level ** 3 - 6 * level ** 2 + 17 * level - 12))}, "
               f"health = {150 + 15 * level}, healthmax = {150 + 15 * level}, onlinetime = {played} WHERE name = '{A}'")
         ta = client_login(friends["a"][1], pw["a"])[0]
@@ -376,6 +485,8 @@ ss -ltn | grep -E ':({LOGIN_PORT}|{GAME_PORT}|{WEB_PORT}) ' && {{ echo PORTS-BUS
 [[ -z "$(sb_game {SB})" ]] || {{ echo COPY-RUNNING; exit 1; }}
 rm -rf {HOME} {SB} {SB}_beta_src /root/sbrehearse_play && mkdir -p {HOME} {SB}
 git -c safe.directory='*' -C {WSL_REPO} archive {base} | tar -x -C {HOME}
+# the AI key, as on Jay's PC (his git-ignored server/local.env; gone with the copy): Vesper and the wiki box need it
+[[ -f {WSL_REPO}/server/local.env ]] && install -m 600 {WSL_REPO}/server/local.env {HOME}/server/local.env
 # the live copy's downloaded engine and client files (read only), so the scratch build needs no download
 rsync -a /root/sb/.cache/ {SB}/.cache/ 2>/dev/null || true
 mysql -uroot --protocol=socket -e "DROP DATABASE IF EXISTS {DB}"
@@ -474,7 +585,8 @@ EOF""", timeout=120)
         want = ["signup_a", "signup_b", "newchar", "login_a", "login_b", "gm_password_changed", "gm_old_password_refused",
                 "a_online", "welcome", "welcome_has_wipe_date", "rules", "report_thanks", "report_stored", "shop_closed_line",
                 "b_online", "b_welcome", "store_window_stays_shut", "death", "login_after_death", "bank_balance",
-                "pvp_town", "pvp_low_level", "pvp_first_two_hours", "pvp_level_range"]
+                "pvp_town", "pvp_low_level", "pvp_first_two_hours", "pvp_level_range", "pvp_boss_room",
+                "gauntlets_offered", "gauntlets_taken", "gauntlets_given", "vesper_ai_answered", "wiki_box_answered"]
         bad = [k for k in want if not r.get(k)]
         return ("PASS" if not bad else "FAIL"), ("all " + str(len(want)) + " things a friend does worked" if not bad
                                                 else "did not work: " + ", ".join(bad))
@@ -612,7 +724,7 @@ def main():
         return 0
     if a.play_again:
         # (the website's sign-up limit counts per address and lives in its memory: a fresh website for the replay)
-        wsl(f"{ENV}; sb_stop TERM 5 $(sb_pids {SB} login_server.py); cd {SB} && SPIRE_GAME_PORT={GAME_PORT} setsid python3 tools/login_server.py "
+        wsl(f"{ENV}; sb_stop TERM 5 $(sb_pids {SB} login_server.py); cd {SB} && SPIRE_GAME_PORT={GAME_PORT} SPIRE_AI_ENV_FILE={HOME}/server/local.env SPIRE_AI_SPEND_FILE={HOME}/.local/ai_spend.json setsid python3 tools/login_server.py "
             f"{WEB_PORT} > /root/sbrehearse_web.out 2>&1 < /dev/null & sleep 4; echo web", timeout=60)
         dbg = os.environ.get("PVP_DEBUG_WORDS", "").replace("'", "")   # (only for finding out what a PvP round says)
         rc, out = wsl(f"mkdir -p /root/sbrehearse_tools && cp {WSL_REPO}/tools/beta_rehearse.py {WSL_REPO}/tools/loadbot.py /root/sbrehearse_tools/ "
