@@ -521,13 +521,16 @@ def watchman(view, kind="helm"):
             p.set([(round(fx + k), hy + 5) for k in ((-2, 0, 2) if not e else (0, 2))], BLACK, 0)   # teeth
             eyes = []
         else:
-            eyes = [(fx - 2, hy + 1), (fx + 2, hy + 1)] if not e else [(fx + 1.6, hy + 1)]
+            eyes = [(fx - 2, hy + 3), (fx + 2, hy + 3)] if not e else [(fx, hy + 3)]
         # the kettle helm: a dome and a wide brim
         p.part("helm", Pix.m_blob([(hcx - 5.4, hy - 2), (hcx - 4, hy - 7.6), (hcx, hy - 9.4), (hcx + 4, hy - 7.6), (hcx + 5.4, hy - 2)]), GHOST_D, lo=2, hi=6.6, r=2)
         p.part("brim", Pix.m_ell(hcx, hy - 1.6, 8.6, 1.9), GHOST_D, lo=2.5, hi=7, r=1, sep=None)
     for x, y in eyes:
         p.set([(round(x), round(y))], BLACK, 0)
-        glow(p, [(x, y)], GLOWC, 7)
+        if kind == "hood":
+            glow(p, [(x, y)], GLOWC, 7)            # lights in the dark of the hood; on a pale face the eyes are dark hollows
+        else:
+            p.set([(round(x), round(y) + 1)], BLACK, 0)
     # the near arm and the lantern that went out long ago
     lx, ly = (c - 14, 44) if not e else (c - 3, 46)
     if kind == "hood":
