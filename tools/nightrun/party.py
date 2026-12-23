@@ -587,7 +587,7 @@ def selftest() -> bool:
     pilot = (HD.ROOT / "client/modules/game_autopilot/autopilot.lua").read_text(encoding="utf-8")
     moves = [h for h in ("function handlers.party", "function handlers.assist", "function handlers.chase",
                          "['Gate Hound howls'] = 'ring2'", "smokeDodge(player)", "stairsBack(player, pos, to)", "assist: ranged, stepping back", "local bossFight = step and",
-                         "function handlers.outlast()", "still not allowed to log out after 120 s") if h not in pilot]
+                         "function handlers.outlast(", "still not allowed to log out after 120 s") if h not in pilot]
     fl1 = (HD.ROOT / "server/data-spirebound/scripts/spirebound/bosses_floor1.lua").read_text(encoding="utf-8")
     howl = 'boss:say("The Gate Hound howls!"' in fl1
     good = {"shield": 5, "health": 100, "maxHealth": 100, "bagIds": [[266, 20], [268, 20]]}
