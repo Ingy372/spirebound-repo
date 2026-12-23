@@ -467,9 +467,10 @@ EFFECTS = [
 # Effects that exist only as hand-drawn letters (art/effects/hand/<name>.txt): no painter and no Blender part. Their
 # rows are kept apart so nothing here tries to paint them; make_fx.py packs one only once art/effects/hand/handfx.py
 # install has put its frames in output/ and listed it in art/effects/hand/installed.json. Ids from the spell session
-# (2026-12-23); 420 is kept for the charged ground and missile 101 for the long arrow, neither passed yet.
+# (2026-12-23); missile 101 (the long arrow) is packed apart by art/effects/pack_missiles.py.
 HAND_ONLY = [
     ("hew_finish", 419, 6, 60, False),
+    ("static_ground", 420, 8, 125, False),
     ("spring_ring", 421, 6, 90, False),
     ("banner_plant", 422, 8, 125, False),
     ("banner_fall", 423, 6, 125, False),

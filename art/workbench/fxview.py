@@ -114,6 +114,10 @@ def frames(tid: int, cat: int = 3) -> list:
     """Every frame of a thing as RGBA pictures (missiles: the nine directions of its first frame)."""
     if cat == 3 and tid >= 401:
         name = {v: k for k, v in spirefx().items()}.get(tid, "").lower()
+        packed_list = ROOT / "art" / "effects" / "game" / "effects.json"     # the packed list knows every id of ours
+        if packed_list.exists():
+            import json
+            name = {e["id"]: e["name"] for e in json.loads(packed_list.read_text())["effects"]}.get(tid, name)
         fs = sorted((ROOT / "art" / "effects" / "output" / name).glob("frame_*.png"))
         if fs:
             return [Image.open(f).convert("RGBA") for f in fs]

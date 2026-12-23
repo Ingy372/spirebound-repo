@@ -115,7 +115,10 @@ def make(name, eid, frames, ms, has_solid):
 
 def overview():
     rows = []
-    for name, eid, frames, ms, has_solid in paints.EFFECTS:
+    listed = HERE / "hand" / "installed.json"               # the hand-only effects too, once installed
+    by_hand = set(json.loads(listed.read_text())["names"]) if listed.exists() else set()
+    table = list(paints.EFFECTS) + [r for r in getattr(paints, "HAND_ONLY", []) if r[0] in by_hand and r not in paints.EFFECTS]
+    for name, eid, frames, ms, has_solid in sorted(table, key=lambda r: r[1]):
         fs = sorted((OUT / name).glob("frame_*.png"))
         if fs:
             rows.append([Image.open(f).convert("RGBA") for f in fs])

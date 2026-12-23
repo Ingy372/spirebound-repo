@@ -1,0 +1,28 @@
+{
+ "about": "effects whose game frames come from the letters in this folder (handfx.py install); make_fx.py leaves their frames alone",
+ "names": [
+  "steel_arc",
+  "skyrend",
+  "oath_halo",
+  "ground_crack",
+  "war_banner",
+  "light_needles",
+  "sun_sigil",
+  "violet_bolt",
+  "meteor",
+  "ember_pillar",
+  "thorn_burst",
+  "leaf_ward",
+  "ice_spires",
+  "bloom",
+  "clash",
+  "void_pull",
+  "ember_sigil",
+  "frost_sigil",
+  "hew_finish",
+  "static_ground",
+  "spring_ring",
+  "banner_plant",
+  "banner_fall"
+ ]
+}

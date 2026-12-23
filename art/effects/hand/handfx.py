@@ -311,10 +311,10 @@ def put(name, n, x, y, art):
 
 
 STAGE = ROOT / ".local" / "staging" / "fx_hand"
-# Not passed by the lead yet: staged with the id the spell session set aside (2026-12-23), never installed from here.
+# Effects drawn but not passed by the lead yet: staged only, never installed from here (none on 2026-12-23).
 # The passed hand-only effects have their rows in art/effects/paints.py HAND_ONLY.
-NEW = [("static_ground", 420, 8, 125, False)]
-NEW_MISSILES = [("lance_arrow", 101)]                       # tools/install_effects.py writes no missiles yet
+NEW = []
+NEW_MISSILES = [("lance_arrow", 101)]                       # staged as nine pictures; art/effects/pack_missiles.py packs them
 
 
 def _maker():
@@ -361,13 +361,25 @@ def build(out_dir, game_dir, new=False):
         d.mkdir(parents=True, exist_ok=True)
         for old in d.glob("frame_*.png"):
             old.unlink()
-        for i, f in enumerate(fs):
-            Image.fromarray(f).save(d / f"frame_{i:02d}.png")
+        ims = [Image.fromarray(f) for f in fs]
+        for i, im in enumerate(ims):
+            im.save(d / f"frame_{i:02d}.png")
+        w = 256                                             # the maker's own previews, so none keeps the old look
+        sh = Image.new("RGB", (w * n, w * 2), make_fx.GREY)
+        for i, im in enumerate(ims):
+            sh.paste(make_fx.on(make_fx.GREY, im), (i * w, 0))
+            sh.paste(make_fx.on(make_fx.DARK, im), (i * w, w))
+        sh.save(d / f"{name}_sheet.png")
+        g = [make_fx.on(make_fx.GREY, im) for im in ims]
+        g[0].save(d / f"{name}.gif", save_all=True, append_images=g[1:], duration=ms, loop=0)
     keep = make_fx.OUT, make_fx.GAME, paints.EFFECTS
     make_fx.OUT, make_fx.GAME = out_dir, game_dir
     paints.EFFECTS = [r for r in table if r not in paints.HAND_ONLY]
     make_fx.PACK_ALL_HAND = True
     try:
+        paints.EFFECTS = table
+        make_fx.overview()
+        paints.EFFECTS = [r for r in table if r not in paints.HAND_ONLY]
         make_fx.pack()
     finally:
         make_fx.OUT, make_fx.GAME, paints.EFFECTS = keep
@@ -379,7 +391,7 @@ def build(out_dir, game_dir, new=False):
             _, nine = missile(name)
             for k in DIRS:
                 Image.fromarray(nine[k]).save(d / f"{DIRS.index(k)}_{k}.png")
-            print(f"missile {mid} {name}: nine directions staged in {d} (pictures only: the installer writes no missiles yet)")
+            print(f"missile {mid} {name}: nine directions staged in {d} (pictures only: art/effects/pack_missiles.py packs them for the game)")
     return table
 
 
@@ -406,7 +418,7 @@ def prove(game_dir):
     for s in strips:
         im.paste(s.convert("RGB"), (0, y))
         y += s.height + 2
-    path = game_dir.parent / "staged_strips.png"
+    path = STAGE / "staged_strips.png"
     im.save(path)
     print(path)
     return bad
@@ -431,7 +443,8 @@ if __name__ == "__main__":
                                              "this folder (handfx.py install); make_fx.py leaves their frames alone",
                                              "names": [r[0] for r in table]}, indent=1) + "\n")
         print("In the game files. Next: python tools/install_effects.py client ; python tools/install_effects.py check ; "
-              "then restart any open client (the server needs nothing: no id or frame count changed).")
+              "then restart any open client. The server learns the new ids (419 and up) at its next build "
+              "(tools/install_effects.py server, run by the build), so a restart of the server is needed too.")
         sys.exit(0)
     if args and args[0] == "text":                          # text <name> <frame>
         text(args[1], int(args[2]))

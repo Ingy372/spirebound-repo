@@ -1,0 +1,72 @@
+{
+ "about": "Spirebound missiles, packed by art/effects/pack_missiles.py; installed by tools/install_effects.py",
+ "sheets": [
+  {
+   "file": "missiles_0.bmp.lzma",
+   "count": 9
+  }
+ ],
+ "missiles": [
+  {
+   "name": "lance_arrow",
+   "id": 101,
+   "first": 0,
+   "boxes": [
+    [
+     3,
+     3,
+     27,
+     27
+    ],
+    [
+     10,
+     0,
+     12,
+     32
+    ],
+    [
+     2,
+     3,
+     27,
+     27
+    ],
+    [
+     0,
+     10,
+     32,
+     12
+    ],
+    [
+     12,
+     12,
+     8,
+     8
+    ],
+    [
+     0,
+     10,
+     32,
+     12
+    ],
+    [
+     3,
+     2,
+     27,
+     27
+    ],
+    [
+     10,
+     0,
+     12,
+     32
+    ],
+    [
+     2,
+     2,
+     27,
+     27
+    ]
+   ]
+  }
+ ]
+}
