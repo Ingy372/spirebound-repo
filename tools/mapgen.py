@@ -652,7 +652,7 @@ class Map:
         sets = json.loads(path.read_text())
         grass = set(ID["grass"]) | set(ID["dark_grass"])
         water = set(ID["water"]) | set(range(4597, 4626))
-        under_grass = {g for k in ("dirt", "mud", "gravel", "sand", "cobble", "pave", "earth", "rocksoil", "dried", "swamp")
+        under_grass = {g for k in ("dirt", "mud", "gravel", "sand", "cobble", "pave", "earth", "rocksoil", "dried", "swamp", "deepswamp")
                        for g in ID[k]}
         under_grass |= {430, 436, 6388}          # HL1: Floor 2's town stones and scorched earth (on no other floor by grass)
         under_grass |= set(range(7062, 7067)) | set(range(20374, 20380))   # dark rock and stone slabs (maps/ground_dressing.py)
