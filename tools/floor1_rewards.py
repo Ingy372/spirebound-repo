@@ -175,13 +175,14 @@ QUESTS = {
 # (First Climb 4 already gives a keepsake by the player's choice; chapter 8 gives a title and the perk.)
 
 KEEPSAKES = {   # item = Tibia placeholder picture until the art is approved
+    # (the whistle, the lock, the inkwell, the rubbing and the scoop are ordinary things: they keep Tibia's own item, Q85)
     "millcross_stew_pot": dict(name="Millcross Stew Pot", item=2873,
                                text="Miller Agna's spare stew pot. The climbers ate from it for a week."),
     "empty_wasp_comb": dict(name="Empty Wasp Comb", item=2879,
                             text="A wasp comb from the fields north of the gate, empty and quiet at last."),
     "mole_claw_rivet": dict(name="Mole-Claw Rivet", item=3110,
                             text="A rivet made from a burrow mole's claw. The Hall's armourer swears they never rust."),
-    "teodrics_whistle": dict(name="Teodric's Watch Whistle", item=3456,
+    "teodrics_whistle": dict(name="Teodric's Watch Whistle", item=12602,
                              text="Patrolman Teodric's whistle. He blew it every night in the cellar, in case anyone came."),
     "corwins_lucky_float": dict(name="Corwin's Lucky Float", item=2875,
                                 text="A cork float from Fisher Corwin's best net. He says it has never come back empty."),
@@ -197,9 +198,9 @@ KEEPSAKES = {   # item = Tibia placeholder picture until the art is approved
                              text="A charcoal rubbing of the Monument's scraped top rows. Almost a name, here and there."),
     "agnas_flour_scoop": dict(name="Agna's Flour Scoop", item=3468,
                               text="The scoop the miller's girl used to fill the First Climb's bread sacks."),
-    "pay_chest_lock": dict(name="Pay Chest Lock", item=3110,
+    "pay_chest_lock": dict(name="Pay Chest Lock", item=29992,
                            text="A lock the bandits cut from a chest they thought was Vane's. It held only rocks."),
-    "rearguards_inkwell": dict(name="Rearguard's Inkwell", item=2876,
+    "rearguards_inkwell": dict(name="Rearguard's Inkwell", item=3509,
                                text="The dry inkwell from Aldric Vane's field desk. He wrote one letter with it, and never "
                                     "sent it."),
 }

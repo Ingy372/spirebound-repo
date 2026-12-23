@@ -624,7 +624,7 @@ local function takeCaptain(player)
 end
 
 local function takeScout(player)
-	local bag = Game.createItem(5801, 1)
+	local bag = Game.createItem(2869, 1) -- an ordinary blue backpack (Q85); it was the jewelled one
 	if not bag then
 		return false, "The chest is stuck. Try again."
 	end

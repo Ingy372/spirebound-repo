@@ -153,6 +153,15 @@ The donation shop (closed until launch) uses placeholder looks for 2 outfits (He
 | [~] | `npc_fisher_corwin_*` (drafted by the pipeline, in ART_FOR_JAY/corwin, waiting for Jay's OK) | 32×32, 12 | A lean fisher in a patched oilskin coat and a floppy hat, a fishing rod over his shoulder. |
 | [~] | `npc_guide_pell_*` (drafted by the pipeline, in ART_FOR_JAY/pell, waiting for Jay's OK) | 32×32, 12 | A friendly young guide in a bright tabard with a satchel and a small pennant on a stick, wide smile. |
 
+## PL6 sorting (2026-12-23): which item requests are ours to draw and which keep Tibia's item (Q85)
+
+Every item-icon line in this file was counted: 107 items, and the three Highland Shards that had no row (now in Batch 6) make 110 (the roadmap's "109" was an estimate). The lines below stay as written; this is where each stands.
+
+- **Drawn by Claude, waiting for Jay's look, not installed (57;** code `art/sketches/pl6_finish.py`, install list `art/items/install.json`**):** Batch 6's three Hearth Shards and the three Highland Shards; Batch 9's Beacon Ember; Batch 12's ten waycrystals; Batch 15's eight keepsakes; the First Climb's Agna's wreath and Tam's pendant; the lieutenant badge; Batch FU's four; Batch RW's five boss rewards and seven keepsakes (stew pot, wasp comb, mole-claw rivet, lucky float, stuffed mole, grey pelt, sluice seal); Batch HL7's ten materials and the golden scale; the roll-call wisp; the Spire token.
+- **Ordinary things that keep Tibia's own item, no art (41):** Mastery Respec Scroll 28650; Chronicle Cup 5805; tattered map 5706; vault key 9172; stone rubbing 2819, 2833, 4831; Smuggler's Lantern 10289; Captain's Sea Chest 8773; record page 2815; watch log 2821; unsent letter 2818; archive seal 2834; Oathbound Pack 2869 (a blue backpack, was the jewelled one); truffle 3728; turtle egg 5678; the thirteen Floor 1 dishes (Tibia foods 13992, 22187, 14085, 12310, 3724, 10453, 10219, 31560, 3583, 3602, 17820, 6393, 16103); monument rubbing 2815; Agna's flour scoop 3468; Teodric's whistle 12602 (a small whistle, was a pick); pay chest lock 29992 (an old lock, was a piece of iron); Rearguard's inkwell 3509 (an inkwell, was a vase); grazer horn 12312 (stays: the plain horn 19359 is the aurochs crown-horn's until that icon installs); ridge cat pelt 10293; herd bull hide 10307; bellwether fleece 10319; Bellwether's bell 21204; Sallow's coil 3003; First Climb bell 15832; halter 12307; oat cake 11685.
+- **Drawn earlier with the Blender pipeline, waiting for the lead's look (11, Batch 14 of 2026-11-27):** the lead's first question for three of them is whether they are ordinary things (inn tankard, plains map, message bottle).
+- **Not an icon (1):** the Spire depot chest (Batch SH3) is furniture with more than one view; it stays with the shop's own batch.
+
 ## Batch 6 — Gear progression (added 2026-11-23, Priority: medium)
 Moving sprites (the mini-bosses) are made by Claude with the Blender pipeline; the still icons below keep a Grok prompt.
 
@@ -162,6 +171,7 @@ Moving sprites (the mini-bosses) are made by Claude with the Blender pipeline; t
 | [ ] | `mon_briar_mother_*` (pipeline, crawler rules) | 32×32, 12 | Hidden mini-boss in Thornsnap Hollow: a bloated thornsnap queen, a crown of curled thorns, dark red blooms. Compare with Tibia's carniphila. |
 | [ ] | `mon_drowned_warden_*` (pipeline, outfit rules) | 32×32, 12 | Hidden mini-boss under the ruined well: a waterlogged stone knight, moss and weed hanging from rusted plate, green light in the visor. |
 | [ ] | `item_hearth_shard_rough.png`, `_cut.png`, `_flawless.png` | 32×32, 1 | "32x32 pixel-art item icon, Tibia style, transparent background: a small warm-orange crystal shard; rough = jagged dull chip, cut = clean faceted shard, flawless = glowing gem with a soft halo." |
+| [ ] | `item_highland_shard_rough.png`, `_cut.png`, `_flawless.png` (now 16122, 16121, 16127) | 32×32, 1 | Floor 2's upgrade shards (roadmap FB6: custom items that had no row here): the Hearth Shard's three grades in the Highlands' green glass, the same shapes (rough = dull points in a stone crust, cut = a knapped flake, flawless = a whole kite-shaped crystal with a star at its heart). Drawn 2026-12-22 (`art/sketches/pl6_finish.py`), waiting for Jay's look; not installed. |
 | [ ] | `item_mastery_respec_scroll.png` | 32×32, 1 | "32x32 pixel-art item icon, Tibia style, transparent background: a rolled parchment tied with a silver ribbon and a blue wax seal showing a branching tree." |
 
 ## Batch 7 (2026-11-24): Floor 1 elites (no art needed yet)
