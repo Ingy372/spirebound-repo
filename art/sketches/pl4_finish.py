@@ -270,13 +270,21 @@ def A(*pts, feet=FEET):
     return q if len(q) > 1 else q[0]
 
 
-def person(p, coat, legs, boots, coat_lo=0.8, coat_hi=5, wide=11.5):
-    p.part("leg_far", Pix.m_tube(A((13, 2.6), (7, 3.4), (2.6, 3.2)), (5.4, 4.4)), legs, lo=0.5, hi=3.4, r=2)
-    p.part("boot_far", Pix.m_tube(A((2.6, 2.4), (1.4, 6.4)), (4.2, 3.6)), boots, lo=0.6, hi=4, r=1)
-    p.part("leg_near", Pix.m_tube(A((13, -2.2), (7, -2.2), (2.6, -2.4)), (6.2, 5)), legs, lo=1, hi=5, r=2)
-    p.part("boot_near", Pix.m_tube(A((2.2, -3.4), (0.8, 1.6)), (4.8, 4.2)), boots, lo=1, hi=5.4, r=1)
-    p.part("torso", Pix.m_tube(A((11.6, 0.2), (20, 0.4), (27.6, 0)), (wide - 1, wide)), coat, lo=coat_lo, hi=coat_hi, r=3)
-    p.part("shoulders", Pix.m_tube(A((28, -4.6), (28.6, 4.6)), (5.6, 5.2)), coat, lo=coat_lo + 0.6, hi=coat_hi + 1, r=2)
+def person(p, coat, legs, boots, coat_lo=0.8, coat_hi=5, near_arm=True, sleeve=None, hand=SKIN):
+    """A person as Tibia and our watchguard build one, part for part (measured on both, 2026-12-23): a head, a torso
+    about 9 px across, two SEPARATE legs that part below the hip with the background showing between them, a boot on
+    each pointing east, the near arm hanging clear of the body. The second round's figures were one thick slab with
+    no legs to be seen and "read as a body lying on the ground" (the lead)."""
+    hx, hy = A((13.6, 0))
+    p.part("leg_far", Pix.m_tube([(hx + 1.6, hy - 2.2), (hx + 6.6, hy - 3.4), (hx + 10.6, hy - 3.0)], (4.4, 3.4)), legs, lo=0.5, hi=3.6, r=1)
+    p.part("boot_far", Pix.m_tube([(hx + 11, hy - 3.2), (hx + 14.4, hy - 2.4)], (4.2, 3.4)), boots, lo=0.8, hi=4.4, r=1)
+    p.part("leg_near", Pix.m_tube([(hx - 0.6, hy + 1.4), (hx + 3.6, hy + 5.6), (hx + 6.6, hy + 9)], (4.8, 3.6)), legs, lo=1, hi=5, r=1)
+    p.part("boot_near", Pix.m_tube([(hx + 6.6, hy + 9.6), (hx + 10.6, hy + 10.6)], (4.4, 3.6)), boots, lo=1, hi=5.4, r=1)
+    p.part("torso", Pix.m_tube(A((13, 0), (20, 0.2), (26.6, 0)), (8.4, 9.4)), coat, lo=coat_lo, hi=coat_hi, r=2)
+    p.part("shoulders", Pix.m_tube(A((27, -4), (27.4, 4)), (4.6, 4.2)), coat, lo=coat_lo + 0.6, hi=coat_hi + 1, r=2)
+    if near_arm:
+        p.part("arm_near", Pix.m_tube(A((26, -5.6), (21, -7.2), (16.6, -6.8)), (3.6, 3.0)), sleeve or coat, lo=coat_lo + 0.6, hi=coat_hi + 1, r=1)
+        p.part("hand_near", Pix.m_ell(*A((15.2, -6.8)), 1.5, 1.5), hand, lo=3, hi=6.4, r=1)
 
 
 def face_east(p, hair, at=34.6, r=5.3, skin=SKIN):
@@ -287,91 +295,68 @@ def face_east(p, hair, at=34.6, r=5.3, skin=SKIN):
     return round(cx), round(cy)
 
 
-@fig("teodric", [("cloak", ["cloak"]), ("crutch", ["shaft", "pad", "blade"]), ("legs", ["leg_far", "boot_far", "leg_near", "boot_near"]),
+@fig("teodric", [("crutch", ["shaft", "pad", "blade"]), ("legs", ["leg_far", "boot_far", "leg_near", "boot_near"]),
                  ("body", ["torso", "shoulders", "arm_far", "sling", "hand"]), ("head", ["head", "face", "bandage"])])
 def teodric():
     """The survivor: helmet lost, head bandaged, one arm in a sling, a broken halberd for a crutch, the watch's red
-    faded and muddy, a torn patrol cloak."""
+    faded and muddy. Bandage, sling and crutch are kept thin so the man still reads."""
     p = Pix()
-    p.part("cloak", Pix.m_blob(A((30, -3), (27, -8.4), (18, -9.6), (9, -9), (5.6, -6.4), (8.6, -5), (7, -2), (14, 0), (26, 1))), MUD, lo=1, hi=4.6, r=2)
-    p.part("shaft", Pix.m_tube(A((25.6, 8.4), (1.6, 9.6)), (1.8, 1.8)), WOOD, lo=2.4, hi=6, r=1)
-    p.part("blade", Pix.m_poly(A((6.4, 9.4), (7, 13), (3.6, 13.6), (1.6, 11.6), (1.4, 9.2))), STEEL, lo=2.4, hi=6.8, r=1)
-    person(p, WATCH, LEATHER, MUD, coat_hi=4.8)
-    p.part("arm_far", Pix.m_tube(A((27.6, 4.6), (25.4, 8.2), (22, 8.8)), (4.2, 3.6)), WATCH, lo=1, hi=4.6, r=1)
-    p.part("pad", Pix.m_tube(A((26.4, 5.6), (26.4, 10.4)), (2.6, 2.6)), LEATHER, lo=3, hi=6.4, r=1)
-    p.part("sling", Pix.m_poly(A((28.6, -5.4), (27.6, 0.6), (19, 5.6), (15.6, 3.4), (16.4, -3.4), (22, -6))), LINEN, lo=3.2, hi=6.8, r=2)
-    p.part("hand", Pix.m_ell(*A((17.6, 4.6)), 1.7, 1.6), SKIN, lo=3.4, hi=6, r=1)
-    cx, cy = face_east(p, LEATHER)
-    p.part("bandage", Pix.m_tube([(cx - 4.6, cy - 0.6), (cx - 0.4, cy - 2.4), (cx + 4.4, cy - 2.2)], (2.2, 2.2)), LINEN, lo=3.6, hi=7, r=1, sep=None)
+    p.part("shaft", Pix.m_tube(A((25, 8), (1.6, 8.6)), (1.5, 1.5)), WOOD, lo=3, hi=6, r=1)
+    p.part("blade", Pix.m_poly(A((5, 8.2), (5.6, 10.8), (2.6, 11), (1.6, 9.6))), STEEL, lo=3, hi=6.8, r=1)
+    person(p, WATCH, LEATHER, MUD, coat_hi=4.8, near_arm=False)
+    p.part("arm_far", Pix.m_tube(A((27, 4.4), (25.6, 7.4)), (3.2, 2.8)), WATCH, lo=1, hi=4.6, r=1)
+    p.part("pad", Pix.m_tube(A((25.8, 6.4), (25.8, 9.6)), (2.0, 2.0)), LEATHER, lo=3.4, hi=6.4, r=1)
+    p.part("sling", Pix.m_tube(A((21, -5.2), (19.4, -1), (19.6, 2.6)), (3.4, 3.0)), LINEN, lo=3.6, hi=6.8, r=1)
+    p.part("hand", Pix.m_ell(*A((19.8, 3.8)), 1.4, 1.4), SKIN, lo=3.4, hi=6, r=1)
+    face_east(p, LEATHER, at=33.4, r=5.2)
     return p
 
 
 def teodric_fix(p):
-    cx, cy = (round(v) for v in A((34.6, 0.4)))
-    p.set([(cx + 3, cy)], LEATHER, 0)                                      # the eye
-    p.set([(cx + 3, cy + 2)], SKIN, 2.4)                                   # the mouth's shadow
-    p.set([(cx - 2, cy - 2), (cx - 1, cy - 3)], WATCH, 5)                  # blood through the bandage
-    p.stroke([(cx - 4, cy + 1), (cx - 2, cy + 4)], -1.2, on=["head"])
-    line(p, A((13, -5.4), (12.6, 0), (13, 5.4)), LEATHER, 2.4, on=["torso"])          # the belt
-    p.set([tuple(round(v) for v in A((12.6, 1)))], BRASS, 6)
-    line(p, A((25.6, -3.6), (20, 2.4)), LINEN, 3.4, on=["sling"])                     # the sling's folds
-    line(p, A((21.4, -4.6), (17.6, 0.4)), LINEN, 4.2, on=["sling"])
-    for pts in (A((27, -6), (16, -7.6), (9, -7)), A((22, -3.4), (12, -4))):
-        p.stroke(pts, -1.3, on=["cloak"])
-    p.stroke(A((5.6, 10), (6, 12.6)), 1.5, on=["blade"])
-    p.stroke(A((2.6, 10), (3, 12.4)), -2, on=["blade"])                           # the break in the blade
-    line(p, A((11.4, -5), (11, 0), (11.4, 5.2)), WATCH, 6, on=["torso"])              # the tabard's hem
+    line(p, A((13.6, -4), (13.2, 0), (13.6, 4)), LEATHER, 2.4, on=["torso"])          # the belt
+    p.set([tuple(round(v) for v in A((13.2, 1)))], BRASS, 6)
+    line(p, A((27, 3), (21.6, -3.6)), LINEN, 5.4, on=["torso", "shoulders"])          # the sling's strap, one pixel
+    p.stroke(A((4.6, 8.6), (5, 10.2)), 1.5, on=["blade"])
     return p
 
 
 # ---------------------------------------------------------------------------------------------------------------------
 @fig("ironpurse", [("chest", ["chest", "lid"]), ("legs", ["leg_far", "boot_far", "leg_near", "boot_near"]),
-                   ("body", ["torso", "shoulders", "arm_near", "hand"]), ("head", ["head", "face", "mask"]), ("flail", ["sack", "neck"])])
+                   ("body", ["torso", "shoulders", "arm_near", "hand_near", "arm_far", "hand"]), ("head", ["head", "face"]), ("flail", ["sack", "neck"])])
 def ironpurse():
-    """The strongbox: an iron-banded chest chained high on his back, a coin sack on a chain for a flail; a green coat,
-    a plum hood, the face masked."""
+    """The strongbox: a small iron-banded chest strapped high on his back, a coin sack on a chain held out in front,
+    clear of his legs; a green coat, a plum hood, the face masked."""
     p = Pix()
-    p.part("chest", Pix.m_poly(A((31, -5), (31, -15.6), (17.6, -15.6), (17.6, -5))), WOOD, lo=1.6, hi=5.4, r=2)
-    p.part("lid", Pix.m_poly(A((34.4, -5.6), (34.4, -15), (30.4, -16.4), (30.4, -4.6))), WOOD, lo=3.4, hi=6.8, r=1)
-    person(p, GREEN, COAL, LEATHER, coat_lo=1, coat_hi=5.4, wide=12.5)
-    p.part("arm_near", Pix.m_tube(A((27.6, -4), (22, 2.6), (19, 8.6)), (4.8, 4)), GREEN, lo=1.6, hi=6, r=1)
-    p.part("hand", Pix.m_ell(*A((18.4, 9.6)), 1.9, 1.8), LEATHER, lo=3.4, hi=6.6, r=1)
-    cx, cy = face_east(p, PLUM)
-    p.part("mask", Pix.m_poly([(cx + 0.4, cy + 1.4), (cx + 5.4, cy + 1.4), (cx + 4.4, cy + 5), (cx + 0.6, cy + 4.6)]), PLUM, lo=1, hi=3.4, r=1, sep=None)
-    sx, sy = 55.4, 49
-    p.part("neck", Pix.m_ell(sx - 0.4, sy - 5.6, 1.6, 1.5), LEATHER, lo=2, hi=5, r=1)
-    p.part("sack", Pix.m_blob([(sx - 3, sy - 4.6), (sx + 1.6, sy - 5), (sx + 4.6, sy - 2), (sx + 4.8, sy + 2.6), (sx + 2, sy + 5.4), (sx - 2.6, sy + 5),
-                               (sx - 5, sy + 1.6), (sx - 4.8, sy - 2.4)]), LINEN, lo=2.4, hi=6.8, r=3)
+    p.part("chest", Pix.m_poly(A((28.6, -4.6), (28.6, -11), (21.6, -11), (21.6, -4.6))), WOOD, lo=2, hi=5.4, r=1)
+    p.part("lid", Pix.m_poly(A((30.8, -5), (30.8, -10.6), (28.2, -11.4), (28.2, -4.4))), WOOD, lo=3.6, hi=6.8, r=1)
+    person(p, GREEN, COAL, LEATHER, coat_lo=1, coat_hi=5.4, hand=LEATHER)
+    p.part("arm_far", Pix.m_tube(A((27, 4.4), (24.6, 8.6), (22, 11)), (3.4, 2.8)), GREEN, lo=1, hi=5, r=1)
+    p.part("hand", Pix.m_ell(*A((21.2, 12)), 1.5, 1.5), LEATHER, lo=3.4, hi=6.6, r=1)
+    face_east(p, PLUM, at=33.4, r=5.2)
+    sx, sy = SACK
+    p.part("neck", Pix.m_ell(sx - 0.2, sy - 3.8, 1.3, 1.2), LEATHER, lo=2, hi=5, r=1)
+    p.part("sack", Pix.m_blob([(sx - 2.2, sy - 3), (sx + 1.4, sy - 3.2), (sx + 3.4, sy - 0.6), (sx + 3.2, sy + 2.6), (sx + 0.6, sy + 3.8), (sx - 2.6, sy + 3),
+                               (sx - 3.6, sy + 0.4)]), LINEN, lo=2.6, hi=6.8, r=2)
     return p
 
 
+SACK = (53.4, 37.6)
+
+
 def ironpurse_fix(p):
-    cx, cy = (round(v) for v in A((34.6, 0.4)))
-    p.set([(cx + 3, cy - 1)], PLUM, 0)
-    p.set([(cx + 4, cy - 1)], SKIN, 7)
-    p.stroke([(cx - 4, cy - 1), (cx - 1, cy - 4), (cx + 3, cy - 4)], 1.2, on=["head"])
-    for c in (-7.6, -13):                                                  # two iron bands, a gold lock
-        line(p, A((30.4, c), (18, c)), IRON, 3, on=["chest"])
-        line(p, A((34, c), (30.8, c)), IRON, 4.6, on=["lid"])
-    p.set([tuple(round(v) for v in A((29, -10.4))), tuple(round(v) for v in A((27.8, -10.4)))], GOLD, 6)
-    for k, (x, y) in enumerate(path([tuple(round(v) for v in q) for q in A((29, -4.6), (28.4, 4.6))])):   # the chain over the shoulder
-        if p.owner[y, x] >= 0:
-            p.set([(x, y)], STEEL, 6.4 if k % 2 else 2)
-    hx, hy = (round(v) for v in A((18.4, 9.6)))
-    for k, (x, y) in enumerate(path([(hx + 1, hy + 1), (55, 42)])[1:]):                                   # the chain down to the sack
+    line(p, A((28, -7.8), (22, -7.8)), IRON, 3, on=["chest"])                         # one iron band, a gold lock
+    line(p, A((30.4, -7.8), (28.6, -7.8)), IRON, 4.6, on=["lid"])
+    p.set([tuple(round(v) for v in A((27.2, -9.4)))], GOLD, 6)
+    hx, hy = (round(v) for v in A((21.2, 12)))
+    sx, sy = SACK
+    for k, (x, y) in enumerate(path([(hx + 1, hy + 1), (round(sx), round(sy - 5))])[1:]):   # the chain down to the sack
         p.colour([(x, y)], STEEL[6] if k % 2 else STEEL[2])
-    p.stroke([(52, 46), (57, 45)], -1.6, on=["sack"])
-    p.set([(55, 48), (56, 49), (55, 50), (56, 51), (54, 49)], GOLD, 5)                # the coin mark
-    p.set([(55, 49)], GOLD, 7)
-    p.stroke([(58, 48), (59, 51), (58, 53)], -1.4, on=["sack"])
-    for x, y in ((58, 57), (49, 60)):
-        p.colour([(x, y)], GOLD[6])
-        p.colour([(x + 1, y)], GOLD[3])
-    line(p, A((13, -6), (12.6, 0), (13, 6)), LEATHER, 3.4, on=["torso"])
-    p.set([tuple(round(v) for v in A((12.6, 2)))], GOLD, 6)
-    p.stroke(A((27, 2.6), (13.6, 2.6)), -1.4, on=["torso"])                           # the coat's front edge
-    for a in (24, 20, 16):
-        p.set([tuple(round(v) for v in A((a, 3.8)))], BRASS, 6.4)
+    p.set([(round(sx), round(sy)), (round(sx) - 1, round(sy) + 1)], GOLD, 5)              # the coin mark
+    p.set([(round(sx), round(sy) + 1)], GOLD, 7)
+    line(p, A((13.6, -4), (13.2, 0), (13.6, 4)), LEATHER, 3.4, on=["torso"])
+    p.set([tuple(round(v) for v in A((13.2, 1.6)))], GOLD, 6)
+    for a in (23.6, 20, 16.6):
+        p.set([tuple(round(v) for v in A((a, 2.6)))], BRASS, 6.4)
     return p
 
 
@@ -380,53 +365,43 @@ def ironpurse_fix(p):
                     ("body", ["torso", "shoulders", "collar", "arm_far", "arm_near", "hand_far", "hand_near", "pauldron"]),
                     ("fire", ["fire"]), ("helm", ["helm", "comb"])])
 def iron_shade():
-    """The empty armour: black plate with nobody inside; the helm floats a hand above the collar, a thin violet fire in
-    the gap, lightning between the gauntlets."""
+    """The empty armour: black plate with nobody inside, slim limbs; the helm floats a hand above the collar, a thin
+    violet fire standing in the gap, lightning at the raised gauntlet."""
     p = Pix()
-    p.part("arm_far", Pix.m_tube(A((27.6, 4.6), (27, 9.6), (25.6, 13.4)), (4.4, 3.8)), IRON, lo=0.4, hi=3.8, r=1)
-    p.part("hand_far", Pix.m_ell(*A((25, 14.6)), 2.4, 2.3), IRON, lo=2, hi=6, r=1)
-    person(p, IRON, IRON, IRON, coat_lo=0.5, coat_hi=4.4)
-    p.part("collar", Pix.m_ell(*A((30.4, 0.2)), 3.6, 2.6), IRON, flat=0, sep=None)
-    p.part("pauldron", Pix.m_ell(*A((27.4, -4.4)), 4.4, 4.0), IRON, lo=2.4, hi=7, r=2)
-    p.part("arm_near", Pix.m_tube(A((25, -4), (19.6, 2.6), (17.6, 9)), (5.2, 4.4)), IRON, lo=1.2, hi=5.6, r=1)
-    p.part("hand_near", Pix.m_ell(*A((17.4, 10.6)), 2.6, 2.5), IRON, lo=2.4, hi=6.8, r=1)
-    fx, fy = A((31.4, 0.2))
-    p.part("fire", Pix.m_tube([(fx, fy), (fx - 0.4, fy - 3), (fx, fy - 6.4)], (2.4, 0.8), smooth=False), VIOLET, lo=4.6, hi=7, r=1, sep=None)
-    hx, hy = A((41, 0.6))
-    p.part("helm", Pix.m_blob([(hx - 5, hy - 2.6), (hx - 1, hy - 5.4), (hx + 3.6, hy - 4.6), (hx + 6.4, hy - 0.4), (hx + 5, hy + 3.6), (hx, hy + 5), (hx - 4.4, hy + 3)]),
+    person(p, IRON, IRON, IRON, coat_lo=0.5, coat_hi=4.6, hand=IRON)
+    p.part("arm_far", Pix.m_tube(A((27, 4.4), (25.6, 8.6), (23.4, 11.6)), (3.4, 2.8)), IRON, lo=0.6, hi=4.4, r=1)
+    p.part("hand_far", Pix.m_ell(*A((22.6, 12.8)), 1.8, 1.8), IRON, lo=2.4, hi=6.6, r=1)
+    p.part("collar", Pix.m_ell(*A((29.4, 0.2)), 2.8, 2.0), IRON, flat=0, sep=None)
+    p.part("pauldron", Pix.m_ell(*A((27, -4.6)), 3.2, 3.0), IRON, lo=2.6, hi=7, r=1)
+    fx, fy = A((30.4, 0.2))
+    p.part("fire", Pix.m_tube([(fx, fy), (fx - 0.3, fy - 2.6), (fx, fy - 5.6)], (2.2, 0.8), smooth=False), VIOLET, lo=4.6, hi=7, r=1, sep=None)
+    hx, hy = A((39.6, 0.6))
+    p.part("helm", Pix.m_blob([(hx - 4.6, hy - 2.4), (hx - 1, hy - 5), (hx + 3.2, hy - 4.2), (hx + 5.6, hy - 0.4), (hx + 4.4, hy + 3.2), (hx, hy + 4.6), (hx - 4, hy + 2.8)]),
            IRON, lo=1.2, hi=6.4, r=2)
-    p.part("comb", Pix.m_blob([(hx - 6.4, hy - 1.6), (hx - 3.6, hy - 6.4), (hx + 1, hy - 7.6), (hx + 4, hy - 5.6), (hx, hy - 5.6), (hx - 3.6, hy - 2.6)]),
+    p.part("comb", Pix.m_blob([(hx - 5.8, hy - 1.6), (hx - 3.2, hy - 6), (hx + 1, hy - 7), (hx + 3.6, hy - 5.2), (hx, hy - 5.2), (hx - 3.2, hy - 2.6)]),
            IRON, lo=2.4, hi=6.8, r=1)
     return p
 
 
 def iron_shade_fix(p):
-    hx, hy = (round(v) for v in A((41, 0.6)))
-    p.shade(box(hx + 1, hy - 5, hx + 7, hy + 5), -1.0, on=["helm"])
-    for dx in range(0, 6):
+    hx, hy = (round(v) for v in A((39.6, 0.6)))
+    p.shade(box(hx + 1, hy - 5, hx + 6, hy + 5), -1.0, on=["helm"])
+    for dx in range(0, 5):
         p.set([(hx + dx, hy - 2), (hx + dx, hy)], IRON, 0)
     for x, t in ((hx, 4), (hx + 1, 6), (hx + 2, 7), (hx + 3, 7), (hx + 4, 5)):
         p.set([(x, hy - 1)], VIOLET, t)                                    # the visor: a slit of violet light
-    p.set([(hx + 3, hy + 2), (hx + 1, hy + 3)], IRON, 0)
-    fx, fy = (round(v) for v in A((31.4, 0.2)))                             # two thin tongues beside the first, sparks above
-    p.colour([(fx - 2, fy - 1), (fx - 2, fy - 2), (fx + 2, fy - 2), (fx + 2, fy - 3)], VIOLET[5])
-    p.colour([(fx - 3, fy - 5), (fx + 1, fy - 8)], VIOLET[6])
-    # the armour is empty: black at the waist and the cuffs, violet light on the plate edges
-    p.stroke(A((12.4, -5), (12, 0), (12.4, 5)), -3, on=["torso"])
-    line(p, A((11, -5), (10.6, 0), (11, 5)), VIOLET, 2.6, on=["torso"])
-    line(p, A((25.4, -7.6), (24, -5), (24.4, -2)), VIOLET, 3.4, on=["pauldron"])
-    p.stroke(A((22, -4.6), (21.6, 0), (22, 4.6)), -1.2, on=["torso"])
-    p.set([tuple(round(v) for v in A((18, 0.6))), tuple(round(v) for v in A((15.6, 0.6)))], VIOLET, 5)
-    p.stroke(A((7.4, -4.4), (7.4, -0.4)), 1.4, on=["leg_near"])            # the knee plate
-    # lightning between the gauntlets
-    a, b = A((25, 14.6)), A((17.4, 10.6))
-    bolt = path([(a[0] + 1, a[1] + 2), (a[0] + 3, a[1] + 4), (a[0], a[1] + 5), (b[0] + 4, b[1] - 1), (b[0] + 2, b[1])])
-    for x, y in bolt:
-        p.colour([(x + 1, y)], SPARK[2])
-    for x, y in bolt:
+    fx, fy = (round(v) for v in A((30.4, 0.2)))
+    p.colour([(fx - 2, fy - 1), (fx + 2, fy - 2)], VIOLET[5])              # two sparks of the fire
+    # the armour is empty: black at the waist, violet light on the plate edges
+    p.stroke(A((13.4, -4), (13, 0), (13.4, 4)), -3, on=["torso"])
+    line(p, A((12.2, -3.6), (11.8, 0), (12.2, 3.6)), VIOLET, 2.6, on=["torso"])
+    p.stroke(A((21, -4), (20.6, 0), (21, 4)), -1.2, on=["torso"])
+    p.set([tuple(round(v) for v in A((17.6, 0.4)))], VIOLET, 5)
+    # lightning forking from the raised gauntlet
+    a = tuple(round(v) for v in A((22.6, 12.8)))
+    for x, y in path([(a[0] + 2, a[1] - 2), (a[0] + 4, a[1] - 3), (a[0] + 4, a[1] - 1), (a[0] + 7, a[1] - 2)]):
         p.colour([(x, y)], SPARK[7])
-    for x, y in ((a[0] + 3, a[1] - 2), (b[0] + 4, b[1] + 3), (a[0] + 5, a[1] + 2)):
-        p.colour([(round(x), round(y))], SPARK[4])
+    p.colour([(a[0] + 1, a[1] - 4), (a[0] + 6, a[1] + 1)], SPARK[5])
     return p
 
 
@@ -740,7 +715,7 @@ RIGID_WITH = {"helm_top": "helm", "face": "head", "bandage": "head", "mask": "he
 def head_teodric(img):
     """The approved head (the Vanguard's, art/STYLE_BOOK.md entry vanguard_head) in his own hair, then the bandage."""
     import heads
-    cx, cy = (round(v) for v in A((34.6, 0.4)))
+    cx, cy = (round(v) for v in A((33.4, 0.4)))
     ox, oy = cx - 10, cy - 10
     heads.stamp(img, "E", [], origin=(ox, oy), hair="brown")
     for x, y, c in ((5, 7, 5), (6, 7, 6), (7, 7, 7), (8, 7, 6), (9, 7, 7), (10, 7, 6), (11, 7, 5), (12, 8, 6), (13, 8, 5),
@@ -755,7 +730,7 @@ def head_ironpurse(img):
     """The approved head under a plum hood, a mask over the mouth and chin."""
     import heads
     import library as L
-    cx, cy = (round(v) for v in A((34.6, 0.4)))
+    cx, cy = (round(v) for v in A((33.4, 0.4)))
     ox, oy = cx - 10, cy - 10
     L.HAIR["plum_hood"] = [PLUM[1], PLUM[2], PLUM[4], PLUM[5], PLUM[6]]
     heads.stamp(img, "E", [], origin=(ox, oy), hair="plum_hood")
@@ -789,6 +764,43 @@ def faults(img):
     return spurs, holes
 
 
+def tidy(img, keep_spurs=False):
+    """The hand pass's two mechanical checks (art/JAY_SAID.md: "a few pixels sticking out", "a notch of background"):
+    a lone pixel sticking out of the outline is taken off, a speck of background shut inside the figure (1 to 3 px)
+    is closed with the dark line colour, and every larger opening is listed with its size so each is looked at."""
+    img = img.copy()
+    took = 0
+    for _ in range(2):
+        sp, _h = faults(img)
+        if keep_spurs:
+            break
+        for x, y in sp:
+            img[y, x] = 0
+            took += 1
+    _sp, ho = faults(img)
+    left, seen, closed, gaps = set(ho), set(), 0, []
+    for q in sorted(left):
+        if q in seen:
+            continue
+        comp, todo = [], [q]
+        seen.add(q)
+        while todo:
+            x, y = todo.pop()
+            comp.append((x, y))
+            for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if n in left and n not in seen:
+                    seen.add(n)
+                    todo.append(n)
+        if len(comp) <= 3:
+            for x, y in comp:
+                img[y, x] = (12, 9, 9, 255)
+            closed += len(comp)
+        else:
+            xs, ys = [c[0] for c in comp], [c[1] for c in comp]
+            gaps.append(f"{len(comp)} px at x {min(xs)}-{max(xs)}, y {min(ys)}-{max(ys)}")
+    return img, f"{took} lone px taken off, {closed} px of shut-in background closed; openings left: {'; '.join(gaps) or 'none'}"
+
+
 def build(name):
     fn, groups = FIGS[name]
     p = fn()
@@ -800,8 +812,8 @@ def build(name):
     img = np.array(p.render("E"))
     if name in POST:
         img = POST[name](img)
-    sp, ho = faults(img)
-    print(f"  {name}: lone pixels {sp}; background inside {ho}")
+    img, note = tidy(img, keep_spurs=name in ("ember_sprite", "iron_shade", "deep_sentinel"))
+    print(f"  {name}: {note}")
     # ---- the studio project: one layer per group of parts, the outline its own layer
     import studio
     d = studio.STUDIO / f"pl4_{name}"
