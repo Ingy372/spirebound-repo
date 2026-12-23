@@ -183,6 +183,7 @@ class Party:
                 break
             if attempt == 0 and any("potions" in x for v in problems.values() for x in v):
                 self.stock_up(f"{why} (again: someone was short)", always=False)
+        self.mentor()
         self.ready = not problems
         self.note("ready" if not problems else "not_ready", why=why, problems=problems,
                   shields={t.tag: t.st.get("shield") for t in self.members()})
@@ -285,6 +286,19 @@ class Party:
             self.note("labyrinth", step=point, z={k: (v["pos"] or (0, 0, 0))[2] for k, v in after.items()},
                       deaths={k: after[k]["died"] - before[k]["died"] for k in after})
         return all(t.st and t.st.get("z") == 4 for t in self.members())
+
+    MENTOR_GAP = 1.5     # FB10: above 1.5x the party's lowest level a member earns nothing while Mentor mode is on
+
+    def mentor(self):
+        """FB10 (scripts/spirebound/mentor.lua): when the party's highest level is more than 1.5x its lowest, the leader
+        says !mentor on once the party is formed, so the newest member still gains; otherwise nothing changes."""
+        lv = [t.st.get("level") or 0 for t in self.members() if t.st]
+        if not lv or min(lv) <= 0 or max(lv) <= self.MENTOR_GAP * min(lv) or getattr(self, "mentor_on", False):
+            return
+        st = self.lead.play([{"do": "say", "text": "!mentor on"}, {"do": "wait", "seconds": 2}], "party: mentor mode on")
+        said = [m for m in self.lead.messages(st) if "Mentor mode" in m]
+        self.mentor_on = any(m.startswith("Mentor mode is on.") for m in said)
+        self.note("mentor", levels=sorted(lv), on=self.mentor_on, heard=said[-2:])
 
     def find_boss(self, boss, points):
         """(raid session, 2026-12-23: the Axe-Lord wanders up to 11 tiles from his spawn, and the fight waited at the
