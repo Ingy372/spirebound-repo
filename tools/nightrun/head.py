@@ -763,6 +763,12 @@ class Tester:
         # 2026-12-07: the Vanguard's bag of keepers sent it to town every 3 minutes all night)
         if sum(1 for i, _ in st.get("bagIds", []) if i not in KEEP_IDS) >= 14:
             return "backpack nearly full"
+        # (proof 2026-12-23: 35 minutes of "You cannot put more objects in this container" with fewer than 14 stacks to
+        # sell) the game's own word that the bag is full sends it too
+        if any("cannot put more objects in this container" in m for m in self.heard_log()[-30:]) \
+                and self.played - self.__dict__.get("full_trip", -1e9) > 300:
+            self.full_trip = self.played
+            return "backpack full"
         if hp < (1 if self.cls in CASTERS else max(3, want[0] // 5)):   # (casters heal with spells: only none left counts)
             self.ran_low = self.ran_low or self.played
             return "low on health potions"
@@ -1024,6 +1030,25 @@ class Tester:
     def heard_log(self):
         """Every game line heard this run (the client keeps the last few per state: added up here)."""
         log = self.__dict__.setdefault("_heard", [])
+        # (proof 2026-12-23: a quest's "done!" came mid-lap and had left the client's last few lines by the lap's end,
+        # so the tester hunted on for 35 minutes) the client's own log holds every line: read on from where it was left
+        try:
+            f = NC.path(self.tag, 2)
+            with open(f, "rb") as fh:
+                fh.seek(0, 2)
+                end = fh.tell()
+                at = self.__dict__.get("_heard_at", 0)
+                if at > end:
+                    at = 0                                  # a new client run started the file again
+                fh.seek(at)
+                chunk = fh.read().decode("utf-8", "replace")
+                self._heard_at = end
+            for line in chunk.splitlines():
+                m = re.match(r"\s*[\d.]+\s+message: (.*)", line)
+                if m and m.group(1) not in log[-40:]:
+                    log.append(m.group(1))
+        except OSError:
+            pass
         for m in self.messages():
             if not log or m not in log[-40:]:
                 log.append(m)
