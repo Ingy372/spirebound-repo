@@ -926,7 +926,7 @@ class Pages:
                 + "<h2>What each kind of house has</h2>"
                 + self.w.table(["House", "Portals", "Guests", "Mannequins", "Trophy stands", "Open House", "Summoning Circle", "Also"], t_rows)
                 + "<p>Estates and Spire Manor are bought in the Spire Shop when it opens; they are kept by the account across seasons "
-                "and pay no rent.</p>"
+                "and pay no rent. The Estates quarter is part of town: nobody can attack anyone there.</p>"
                 "<h2>House features</h2>"
                 + ul(["<b>Portals</b> (<code>!portal</code>): a house's portal takes you to a spot you set. Moving it costs gold, more each "
                       f"time on Floor 1: {', '.join(n(f) for f in fees)} gold; a new floor opening gives one free move.",

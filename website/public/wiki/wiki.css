@@ -10,6 +10,7 @@
 .wiki-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0 16px}
 .wiki-tile{display:block;padding:10px;border:1px solid #5a4a30;border-radius:8px;text-decoration:none}.wiki-tile span{display:block;opacity:.7;font-size:.85em}
 .wiki-all{columns:2 260px}.wiki-ver{margin-top:18px;font-size:.8em;opacity:.65}
+@media (max-width:700px){.wikitable,.box-body table{display:block;max-width:100%;overflow-x:auto}.infobox{float:none;width:auto;max-width:100%;margin:0 0 12px}code,.wiki-ver,li,p,td{overflow-wrap:anywhere}img{max-width:100%;height:auto}}
 .wiki-crumbs{font-size:.85em;margin:0 0 8px;opacity:.85}
 body.wiki .layout{grid-template-columns:210px minmax(0,1fr)}body.wiki .side{display:none}
 @media (max-width:980px){body.wiki .layout{grid-template-columns:1fr}}

@@ -239,6 +239,44 @@ def lua_num(file: str, pattern: str, default=None):
         return default
 
 
+def blessing_numbers() -> dict:
+    """The temple's blessings: the engine's price per blessing (data/libs/systems/blessing.lua, read from the local
+    engine build when it is there), the young characters' free ones (config-overrides.lua) and Hardcore's item rule."""
+    eng = ROOT / ".build" / "server" / "data" / "libs" / "systems" / "blessing.lua"
+    t = read(eng) if eng.exists() else ""
+    def g(pat, default):
+        m = re.search(pat, t)
+        return int(m.group(1)) if m else default
+    cfg = read(ROOT / "server" / "config-overrides.lua")
+    m = re.search(r"adventurersBlessingLevel\s*=\s*(\d+)", cfg)
+    return {"low_level": g(r"if level <= (\d+) then", 30), "low_cost": g(r"if level <= \d+ then\s+cost = (\d+)", 2000),
+            "high_level": g(r"elseif level >= (\d+) then", 120),
+            "high_base": g(r"enhanced and \d+ or (\d+)\s+local multiplier", 20000),
+            "high_step": g(r"local multiplier = enhanced and \d+ or (\d+)\s+cost = base_cost", 75),
+            "mid_step": g(r"local multiplier = enhanced and \d+ or (\d+)\s+cost = multiplier \* \(level - \d+\)", 200),
+            "mid_from": g(r"cost = multiplier \* \(level - (\d+)\)", 20),
+            "hardcore_free_below": (int(m.group(1)) + 1) if m else 8,
+            "count": 5, "hardcore_drop_percent": int(num(lua_num("difficulty.lua", r"ITEM_DROP_BASE\s*=\s*(\d+)", 10)))}
+
+
+def blessings_html(free, b) -> str:
+    return ("<h2>Blessings</h2><p>Blessings soften the price of death: with them you lose less experience and keep your "
+            "items. The temple priest prays all " + str(b["count"]) + " over you; you pay only for the ones you lack, from your "
+            "backpack or the bank.</p><ul>"
+            f"<li><b>Normal</b> characters get every blessing free below level {free}, and again after each death. At level "
+            f"{free} the free ones are taken back (ones you bought are kept).</li>"
+            f"<li><b>Hardcore</b> and <b>Death Game</b> characters get them free only below level {b['hardcore_free_below']}. On "
+            "Hardcore, blessings can take away at most half of what you would lose, and every equipped item has an extra "
+            f"{b['hardcore_drop_percent']}% chance to drop; each blessing takes a fifth of that chance away.</li></ul>"
+            + "<table class=\"wikitable\"><thead><tr><th>Your level</th><th>Price of one blessing</th><th>All "
+            + str(b["count"]) + "</th></tr></thead><tbody>"
+            f"<tr><td>up to {b['low_level']}</td><td>{b['low_cost']:,} gold</td><td>{b['low_cost'] * b['count']:,} gold</td></tr>"
+            f"<tr><td>{b['low_level'] + 1} to {b['high_level'] - 1}</td><td>{b['mid_step']} gold x (level - {b['mid_from']})"
+            f"</td><td>at level 50: {b['mid_step'] * (50 - b['mid_from']) * b['count']:,} gold</td></tr>"
+            f"<tr><td>{b['high_level']} and up</td><td>{b['high_base']:,} gold + {b['high_step']} x (level - {b['high_level']})"
+            f"</td><td>at level {b['high_level']}: {b['high_base'] * b['count']:,} gold</td></tr></tbody></table>")
+
+
 def look_art() -> dict:
     """lookType -> our own art's name, when website/public/img/stand_<name>.png exists."""
     t = read(ROOT / "tools" / "make_creature_sheets.py")
@@ -387,7 +425,7 @@ class Wiki:
         """Text with every sentence that names a secret or a hidden thing taken out."""
         if not isinstance(text, str) or not text:
             return ""
-        names = self.secret_words() | {n for k in ("monsters", "npcs", "items") for n, _w in self.hidden[k]}
+        names = self.secret_words() | {n for k in ("monsters", "npcs", "items", "unreleased") for n, _w in self.hidden[k]}
         parts = re.split(r"(?<=[.!?])\s+", text)
         keep = [s for s in parts if not any(re.search(r"\b%s\b" % re.escape(n), s, re.I) for n in names if len(n) > 3)]
         return " ".join(keep)
@@ -567,6 +605,13 @@ class Wiki:
                 continue
             word = self.looks_secret(name)
             if word and self.hide("items", name, f"name looks like a secret ({word})"):
+                del self.item_use[iid]
+                continue
+            # a material of a floor not open yet ("Dropped on Floor 2 by ..."), only bought by an NPC: not on the wiki
+            u = self.item_use[iid]
+            fl = re.search(r"\bon Floor (\d+)\b", (it or {}).get("attrs", {}).get("description", ""))
+            if fl and int(fl.group(1)) not in self.released and not (u["dropped"] or u["sold"] or u["reward"]):
+                self.hidden["items"].append((name, f"a Floor {fl.group(1)} item"))
                 del self.item_use[iid]
         # several item ids can share a name (e.g. two "gold coin"s): one page per name
         self.item_pages = {}
@@ -823,10 +868,12 @@ class Wiki:
                 place += f" ({n['level']})"
             gives = [q for q in self.quests.values() if q.get("giver") == name]
             greet = self.scrub(re.sub(r"[{}]", "", n["greet"]).replace("|PLAYERNAME|", "climber"))
+            gone = {h.lower() for h, _w in self.hidden["items"]}     # hidden items stay off the shop tables too
+            shop = [s for s in n["shop"] if str(s.get("itemName") or self.items.get(s.get("clientId"), {}).get("name") or "").lower() not in gone]
             sells = [[self.item_icon(s["clientId"]) + self.link_item(s["clientId"], s.get("itemName")), f"{s['buy']:,} gold"]
-                     for s in n["shop"] if num(s.get("buy")) > 0 and isinstance(s.get("clientId"), int)]
+                     for s in shop if num(s.get("buy")) > 0 and isinstance(s.get("clientId"), int)]
             buys = [[self.item_icon(s["clientId"]) + self.link_item(s["clientId"], s.get("itemName")), f"{s['sell']:,} gold"]
-                    for s in n["shop"] if num(s.get("sell")) > 0 and isinstance(s.get("clientId"), int)]
+                    for s in shop if num(s.get("sell")) > 0 and isinstance(s.get("clientId"), int)]
             box = self.infobox(name, [("Job", e(n["description"])), ("Where", place), ("Floor", "1")], self.creature_img(n["outfit"]))
             body = (box + f"<p><b>{e(name)}</b> is {e(n['description'] or 'a resident')} {'' if place.startswith('just outside') else 'in '}{place}.</p>"
                     + (f'<blockquote>"{e(greet)}"</blockquote>' if greet else "")
@@ -838,8 +885,8 @@ class Wiki:
                    "where": self.place_by_id.get(n["place"] or n.get("near"), {}).get("title", "open country")
                    + (" (just outside)" if not n["place"] and n.get("near") else ""),
                    "greeting": greet, "quests": [q["name"] for q in gives],
-                   "sells": [{"item": s.get("itemName"), "price": s["buy"]} for s in n["shop"] if num(s.get("buy")) > 0],
-                   "buys": [{"item": s.get("itemName"), "pays": s["sell"]} for s in n["shop"] if num(s.get("sell")) > 0]}
+                   "sells": [{"item": s.get("itemName"), "price": s["buy"]} for s in shop if num(s.get("buy")) > 0],
+                   "buys": [{"item": s.get("itemName"), "pays": s["sell"]} for s in shop if num(s.get("sell")) > 0]}
             self.add(f"npc-{slug(name)}.html", name, body, "NPC", rec, n["description"])
             rows.append([self.link_npc(name), e(n["description"]), place, "yes" if n["shop"] else ""])
         self.add("npcs.html", "NPCs", self.table(["Name", "Job", "Where", "Shop"], rows), "List")
@@ -1074,6 +1121,7 @@ class Wiki:
                               "changing": "You may step down to a milder mode (Death Game to Hardcore, Hardcore to Normal) in town at any time; it costs the extra experience the harder mode gave you. You can never move up to a harder mode."}, "Normal Hardcore Death Game")
         dg_share = round(num(lua_num("deathgame.lua", r"at least (\d+)% of max health", 15)))
         dg_window = round(num(lua_num("deathgame.lua", r"in the last (\d+) s", 60)))
+        bl = blessing_numbers()
         self.add("mech-death.html", "Death",
                  f"<p>When you die you lose some experience and may drop items, like in classic Tibia.</p><ul>"
                  f"<li><b>Normal</b> characters below <b>level {free}</b> lose nothing when they die.</li>"
@@ -1082,8 +1130,10 @@ class Wiki:
                  "(<code>!memorial</code>). Only a fair death counts: if another player (not your party, guild or IP) did "
                  f"{dg_share}% of your health in damage in the last {dg_window} seconds, or dragged the monster onto you, "
                  "you are not deleted.</li></ul>"
+                 + blessings_html(free, bl) +
                  '<p>See <a href="wiki/mech-difficulty.html">difficulty modes</a>.</p>', "Mechanic",
-                 {"free_death_below_level": free, "hardcore_loss_multiplier": loss.get(2), "death_game": "character deleted"})
+                 {"free_death_below_level": free, "hardcore_loss_multiplier": loss.get(2), "death_game": "character deleted",
+                  "blessings": bl})
         self.build_beginner(free)
         pv = lambda pat, default=None: lua_num("pvp.lua", pat, default)  # noqa: E731
         newbie = pv(r"NEWBIE_LEVEL\s*=\s*(\d+)", 50)
@@ -1510,6 +1560,7 @@ WIKI_CSS = """
 .wiki-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0 16px}
 .wiki-tile{display:block;padding:10px;border:1px solid #5a4a30;border-radius:8px;text-decoration:none}.wiki-tile span{display:block;opacity:.7;font-size:.85em}
 .wiki-all{columns:2 260px}.wiki-ver{margin-top:18px;font-size:.8em;opacity:.65}
+@media (max-width:700px){.wikitable,.box-body table{display:block;max-width:100%;overflow-x:auto}.infobox{float:none;width:auto;max-width:100%;margin:0 0 12px}code,.wiki-ver,li,p,td{overflow-wrap:anywhere}img{max-width:100%;height:auto}}
 .wiki-crumbs{font-size:.85em;margin:0 0 8px;opacity:.85}
 body.wiki .layout{grid-template-columns:210px minmax(0,1fr)}body.wiki .side{display:none}
 @media (max-width:980px){body.wiki .layout{grid-template-columns:1fr}}
