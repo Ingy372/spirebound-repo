@@ -835,7 +835,7 @@ BASTION = dict(
             # 10.4 pass 3: the bastion's cellars, a party cave for 3-4 (the Shard Grotto's plan, mirrored like the surface)
             8: dict(_flip(SHARDS["levels"][8], 52, 48, False, True,
                           swap={k: [_LW1] if k in ("p2", "p5") else [_LW2] for k in ("p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8")}),
-                    name="The Bastion Cellars", box=(0, -10, 52, 50))},
+                    name="The Bastion Cellars", box=(0, -10, 52, 50), built=True)},   # 2026-12-23: cut stone walls
     links=[("stairs", 9, 5, 8)],               # on the path into the flipped south-west clearing, clear of its spot
 )
 _bl = BASTION["levels"][7]

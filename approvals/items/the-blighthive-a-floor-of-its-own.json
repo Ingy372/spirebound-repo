@@ -1,0 +1,16 @@
+{
+  "id": "the-blighthive-a-floor-of-its-own",
+  "title": "The Blighthive: a floor of its own",
+  "kind": "map",
+  "date": "2026-12-23",
+  "status": "open",
+  "ask": "New floor and walls: the hive's own waxy floor. Same layout, monsters and stairs. Does it suit the place?",
+  "recommend": "Keep it. No two neighbouring caves look alike now; layouts are unchanged.",
+  "old": [
+    ".local/review/cavefloors/old_the_blighthive.png"
+  ],
+  "new": [
+    ".local/review/cavefloors/new_the_blighthive.png"
+  ],
+  "pictures": []
+}

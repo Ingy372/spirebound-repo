@@ -1,0 +1,16 @@
+{
+  "id": "the-alpha-s-den-a-floor-of-its-own",
+  "title": "The Alpha's Den: a floor of its own",
+  "kind": "map",
+  "date": "2026-12-23",
+  "status": "open",
+  "ask": "New floor and walls: trampled den earth strewn with bones, fur and bedding. Same layout, monsters and stairs. Does it suit the place?",
+  "recommend": "Keep it. No two neighbouring caves look alike now; layouts are unchanged.",
+  "old": [
+    ".local/review/cavefloors/old_the_alpha_s_den.png"
+  ],
+  "new": [
+    ".local/review/cavefloors/new_the_alpha_s_den.png"
+  ],
+  "pictures": []
+}

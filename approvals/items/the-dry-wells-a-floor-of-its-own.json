@@ -1,0 +1,16 @@
+{
+  "id": "the-dry-wells-a-floor-of-its-own",
+  "title": "The Dry Wells: a floor of its own",
+  "kind": "map",
+  "date": "2026-12-23",
+  "status": "open",
+  "ask": "New floor and walls: dry grey dust of an old well bed. Same layout, monsters and stairs. Does it suit the place?",
+  "recommend": "Keep it. No two neighbouring caves look alike now; layouts are unchanged.",
+  "old": [
+    ".local/review/cavefloors/old_the_dry_wells.png"
+  ],
+  "new": [
+    ".local/review/cavefloors/new_the_dry_wells.png"
+  ],
+  "pictures": []
+}

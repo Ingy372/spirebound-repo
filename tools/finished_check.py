@@ -44,6 +44,10 @@ for _g in GRASS:
     GROUND_KIND[_g] = 1
 for _g in CAVE_DIRT:
     GROUND_KIND[_g] = 2
+for _g in range(4394, 4411):                                       # rock soil (maps/cave_grounds.py)
+    GROUND_KIND[_g] = 3
+for _g in range(19271, 19278):                                     # grey sand
+    GROUND_KIND[_g] = 4
 FLAT_ITEMS = {2576, 2577, 2578, 2579, 2580, 2581, 2582, 2583, 2584, 2585, 2586, 2587, 2588, 2589, 2590}  # carpets: ground-like
 # things that make an outline "natural" (rule 4): trees, bushes, thorns, ferns, rocks, reeds, dirt-wall pieces
 NATURAL_GROUNDS = {1128, 101, 4680, 4740, 4741} | set(range(4597, 4645))

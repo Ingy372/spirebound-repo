@@ -1,0 +1,16 @@
+{
+  "id": "the-bastion-cellars-a-floor-of-its-own",
+  "title": "The Bastion Cellars: a floor of its own",
+  "kind": "map",
+  "date": "2026-12-23",
+  "status": "open",
+  "ask": "New floor and walls: the old keep's flagged cellars. Same layout, monsters and stairs. Does it suit the place?",
+  "recommend": "Keep it. No two neighbouring caves look alike now; layouts are unchanged.",
+  "old": [
+    ".local/review/cavefloors/old_the_bastion_cellars.png"
+  ],
+  "new": [
+    ".local/review/cavefloors/new_the_bastion_cellars.png"
+  ],
+  "pictures": []
+}

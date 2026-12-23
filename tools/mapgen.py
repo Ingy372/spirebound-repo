@@ -705,6 +705,8 @@ class Map:
         """Last steps before writing: a roof on every building at ground level (over its top storey), then complete
         every multi-piece object."""
         if not getattr(self, "_finished", False):
+            import cave_grounds                 # Jay, 2026-12-23: no two caves dressed alike (tools/cave_floor_check.py)
+            cave_grounds.apply(self)
             self.wall_grounds()                 # Jay, 2026-12-22: no square of floor past a wall corner (tools/wall_check.py)
             self.wall_doors()                   # ... no doorway left as a bare hole in a wall
             self.wall_owners()                  # ... no run that changes kind of wall part way along
@@ -1437,6 +1439,13 @@ def main(argv):
             for f in found[:20]:
                 print("  " + underground_check.describe(f))
             sys.exit("FAIL: places below ground on Floors 1 and 2 with no way up (python tools/underground_check.py)")
+        import cave_floor_check             # Jay, 2026-12-23: "we dont want every dungeon looking the same"
+        found = cave_floor_check.check(m)
+        print("cave floor check: " + cave_floor_check.summary(m) + " (python tools/cave_floor_check.py)")
+        if found:
+            for f in found:
+                print("  " + cave_floor_check.describe(f))
+            sys.exit("FAIL: too many caves on one floor laid in the same ground (python tools/cave_floor_check.py)")
         loose = movable_in_houses(m)        # the engine drops (and warns about) a movable thing on a house tile
         if loose is None:
             print("house tiles: no appearances file here, movable-item check skipped")

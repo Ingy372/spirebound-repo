@@ -1,0 +1,16 @@
+{
+  "id": "hornpath-hollow-a-floor-of-its-own",
+  "title": "Hornpath Hollow: a floor of its own",
+  "kind": "map",
+  "date": "2026-12-23",
+  "status": "open",
+  "ask": "New floor and walls: bare grey rock, rougher rock soil where the old floor had earth patches. Same layout, monsters and stairs. Does it suit the place?",
+  "recommend": "Keep it. No two neighbouring caves look alike now; layouts are unchanged.",
+  "old": [
+    ".local/review/cavefloors/old_hornpath_hollow.png"
+  ],
+  "new": [
+    ".local/review/cavefloors/new_hornpath_hollow.png"
+  ],
+  "pictures": []
+}

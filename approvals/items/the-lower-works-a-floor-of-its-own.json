@@ -1,0 +1,16 @@
+{
+  "id": "the-lower-works-a-floor-of-its-own",
+  "title": "The Lower Works: a floor of its own",
+  "kind": "map",
+  "date": "2026-12-23",
+  "status": "open",
+  "ask": "New floor and walls: a mine's cut stone. Same layout, monsters and stairs. Does it suit the place?",
+  "recommend": "Keep it. No two neighbouring caves look alike now; layouts are unchanged.",
+  "old": [
+    ".local/review/cavefloors/old_the_lower_works.png"
+  ],
+  "new": [
+    ".local/review/cavefloors/new_the_lower_works.png"
+  ],
+  "pictures": []
+}
