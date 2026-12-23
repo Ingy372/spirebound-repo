@@ -3,7 +3,7 @@
   "title": "The Molework (Burrow Hills party cave)",
   "kind": "map",
   "date": "2026-12-23",
-  "status": "open",
+  "status": "answered",
   "ask": "A mole warren now: one narrow burrow winds from the north-west corner to the south-east, with dead-end chambers dug off both sides. The party fights in the burrow mouths, so the tank holds the front. Same moles, same numbers. Every party cave used to be the same ring of chambers round a solid core. Does this one look and feel like the place it should be?",
   "recommend": "Keep it. Each cave now has its own shape, and the monsters, rewards and stairs are all unchanged.",
   "old": [
@@ -12,5 +12,9 @@
   "new": [
     ".local/review/caves/burrow_hills_new_1258_1180_9.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "same for all the other map work. (the floor needs to look different from the other caves; lead: layout taken as accepted)",
+    "date": "2026-12-23"
+  }
 }

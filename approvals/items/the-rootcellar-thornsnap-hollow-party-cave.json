@@ -3,7 +3,7 @@
   "title": "The Rootcellar (Thornsnap Hollow party cave)",
   "kind": "map",
   "date": "2026-12-23",
-  "status": "open",
+  "status": "answered",
   "ask": "A root tangle now: narrow tunnels braided round and round with many small loops, so a party can be caught from two sides. Same thornsnaps, same numbers. Every party cave used to be the same ring of chambers round a solid core. Does this one look and feel like the place it should be?",
   "recommend": "Keep it. Each cave now has its own shape, and the monsters, rewards and stairs are all unchanged.",
   "old": [
@@ -12,5 +12,9 @@
   "new": [
     ".local/review/caves/thornsnap_hollow_new_1138_1122_8.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-23"
+  }
 }

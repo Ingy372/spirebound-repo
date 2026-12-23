@@ -3,7 +3,7 @@
   "title": "The Alpha's Den (Wolf Copse party cave)",
   "kind": "map",
   "date": "2026-12-23",
-  "status": "open",
+  "status": "answered",
   "ask": "A hunting run now: the pack lies along a north gorge and a south spur. At the far west end a quiet antechamber opens through a one-tile gap onto the den, where both Grey Alphas lie together. Same wolves, same numbers. Every party cave used to be the same ring of chambers round a solid core. Does this one look and feel like the place it should be?",
   "recommend": "Keep it. Each cave now has its own shape, and the monsters, rewards and stairs are all unchanged.",
   "old": [
@@ -12,5 +12,9 @@
   "new": [
     ".local/review/caves/wolf_copse_new_1028_1258_8.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "same for all the other map work. (the floor needs to look different from the other caves; lead: layout taken as accepted)",
+    "date": "2026-12-23"
+  }
 }

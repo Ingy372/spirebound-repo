@@ -3,7 +3,7 @@
   "title": "Floor 1's last eight monsters in Tibia looks: three sketches each, pick one per sheet",
   "kind": "art",
   "date": "2026-12-23",
-  "status": "open",
+  "status": "answered",
   "ask": "For each of the eight (Vault Warden, Teodric, Ember Sprite, Deep Sentinel, Drowned Warden, Iron Shade, Ironpurse, Keep Warden): A, B or C? Rough sketches only; your pick gets finished in every view with its walk.",
   "recommend": "The pick written at the bottom of each sheet (Vault Warden B, Teodric A, Ember Sprite A).",
   "old": [],
@@ -17,5 +17,9 @@
     ".local/review/pl4/iron_shade.png",
     ".local/review/pl4/ironpurse.png",
     ".local/review/pl4/keep_warden.png"
-  ]
+  ],
+  "answer": {
+    "words": "lets go with artwork A (lead: taken as A on all eight sheets)",
+    "date": "2026-12-23"
+  }
 }

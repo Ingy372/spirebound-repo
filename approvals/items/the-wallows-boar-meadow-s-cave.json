@@ -3,7 +3,7 @@
   "title": "The Wallows (Boar Meadow's cave)",
   "kind": "map",
   "date": "2026-12-23",
-  "status": "open",
+  "status": "answered",
   "ask": "Two wide mud basins now, with a muddy pool in each, joined by one trampled run past Old Tusk's lair and a second run up the east side. Same boars, same numbers. Does it look like a boar wallow?",
   "recommend": "Keep it.",
   "old": [
@@ -12,5 +12,9 @@
   "new": [
     ".local/review/caves/solo_new_1134_1340_8.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "approve",
+    "date": "2026-12-23"
+  }
 }

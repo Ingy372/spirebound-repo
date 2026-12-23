@@ -3,7 +3,7 @@
   "title": "The Sunken Grotto (Toad Pond's cave)",
   "kind": "map",
   "date": "2026-12-23",
-  "status": "open",
+  "status": "answered",
   "ask": "Shore branches round a spring lake now: three branches of toad pools leave the lake hall below the stairs, and none of them joins another, so there is no lap to run. Same toads, same numbers. The cave used to be the same ring of chambers round a solid core as three others. Does it look like a flooded grotto?",
   "recommend": "Keep it. The four solo caves now each have their own shape; monsters, rewards and stairs are unchanged.",
   "old": [
@@ -12,5 +12,9 @@
   "new": [
     ".local/review/caves/solo_new_1307_1234_8.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "the sunken grotto needs a different floor. they all have the same exact floor style",
+    "date": "2026-12-23"
+  }
 }
