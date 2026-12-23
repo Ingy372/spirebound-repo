@@ -1,0 +1,14 @@
+{
+  "id": "hl18-robed-riders-seated",
+  "title": "Arcanist riding the Fell Pony, sitting upright, all four directions and every walk frame (top), Tibia's rider below",
+  "kind": "art",
+  "date": "2026-12-23",
+  "status": "open",
+  "ask": "The robed riders used to lie along the pony. Do they sit right now? The Mystic and both men's versions are built the same way.",
+  "recommend": "Yes. Install for all four robed riders.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/hl18/stage/arcanist/sheet_grass_4x.png"
+  ]
+}
