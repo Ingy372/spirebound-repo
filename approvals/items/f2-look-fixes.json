@@ -1,0 +1,20 @@
+{
+  "id": "f2-look-fixes",
+  "title": "Floor 2: Strider Flats' thickets, Cutthroat Mesa's rock and Hornpath Ridge tidied",
+  "kind": "map",
+  "date": "2026-12-23",
+  "status": "fyi",
+  "ask": "For your information: the thorn thickets on Strider Flats no longer stand in rows, the outer rock of the mesa is broken up, and stray grey slabs and cut-off trees on the Ridge are gone. No monsters or paths changed.",
+  "recommend": "",
+  "old": [
+    ".local/scratch/f2/v/old/2_flats.png",
+    ".local/scratch/f2/v/old/7_mesa.png",
+    ".local/scratch/f2/v/old/5_ridge.png"
+  ],
+  "new": [
+    ".local/scratch/f2/v/2_flats.png",
+    ".local/scratch/f2/v/7_mesa.png",
+    ".local/scratch/f2/v/5_ridge.png"
+  ],
+  "pictures": []
+}

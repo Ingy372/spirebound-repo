@@ -40,6 +40,7 @@ def w(*pairs):
     return [i for i, n in pairs for _ in range(n)]
 
 
+# clumps: like trees, but neighbours share a list (a stand of one kind, then of another).
 # place: trees: what a blocking plant becomes, bits: what a walk-over bit becomes, rocks: what a blocking stone becomes,
 # ground: {old ground: new grounds} (same walking speed: gravel 4584, dark rock 7062-7066 and stone slabs 20374-20379 are all 150)
 STYLES = {
@@ -55,7 +56,7 @@ STYLES = {
     "The Bandit Road": dict(trees=w((3622, 5), (3620, 4), (3618, 4), (3621, 3), (3631, 1), (3632, 1), (3681, 2)),
                             bits=w((5560, 1), (5561, 1), (6475, 2), (1855, 1), (1857, 1))),
     "Hornpath Ridge": dict(trees=w((957, 8), (3622, 3), (3626, 3), (3698, 3), (3681, 3)),
-                           bits=w((1101, 2), (1102, 2), (1103, 1), (1854, 1), (1858, 1))),
+                           bits=w((1855, 2), (1857, 2), (1856, 1), (1854, 1), (1858, 1))),
     "East Cross": dict(trees=w((3617, 7), (3619, 7), (9225, 3), (3681, 3)), bits=w((3656, 2), (6227, 1), (6230, 1))),
     # B. the rocky grounds: one crystal, one quarried, one ruined
     "Shard Fields": dict(ground={4584: list(range(7062, 7067))}, bits=w((15466, 2), (14952, 2), (1101, 1), (1102, 1)), rocks=w((1772, 3), (1851, 2), (7812, 1))),
@@ -74,8 +75,9 @@ STYLES = {
                             bits=w((1049, 1), (1050, 1), (1051, 1), (3914, 1), (3915, 1))),
     # E and F, Floor 2: a dry steppe, and flats with fewer thorns
     "Dustwind Steppe": dict(trees=w((3698, 8), (3631, 2), (3632, 2), (3681, 4), (3625, 4)),
-                            bits=w((1101, 1), (1102, 1), (1854, 1), (1858, 1))),
-    "Strider Flats": dict(trees=w((3703, 3), (3704, 2), (3698, 3), (3681, 2), (3747, 1))),
+                            bits=w((1855, 1), (1857, 1), (1854, 1), (1858, 1))),
+    "Strider Flats": dict(clumps=[w((9817, 3), (3698, 4), (3632, 1)), w((3703, 4), (3704, 3), (3631, 1), (3698, 2)),
+                                  w((3636, 1), (3681, 3), (3696, 2), (3747, 1)), w((3703, 3), (9817, 2), (3704, 3), (3696, 1))]),
 }
 
 HAMLET_BOX = {"East Cross": ((338, 270), 22), "Copse End": ((92, 285), 16)}    # maps/hamlets.py, Floor 1 offsets
@@ -115,7 +117,10 @@ def apply(m, z=7):
             if not its:
                 continue
             for k, (i, a) in enumerate(its):
-                if i in BLOCKING and "trees" in st:
+                if i in BLOCKING and "clumps" in st:
+                    c = st["clumps"]
+                    new = rng.choice(c[min(len(c) - 1, max(0, int((S.noise(x * 3.1, y * 3.1, 9) - 0.2) / 0.6 * len(c))))])
+                elif i in BLOCKING and "trees" in st:
                     new = rng.choice(st["trees"])
                 elif i in WALKOVER and "bits" in st:
                     new = rng.choice(st["bits"])

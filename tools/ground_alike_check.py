@@ -27,6 +27,7 @@ def natural(m):
     for st in G.STYLES.values():
         for k in ("trees", "bits", "rocks"):
             ids |= set(st.get(k, []))
+        ids |= {i for c in st.get("clumps", []) for i in c}
     return ids
 
 

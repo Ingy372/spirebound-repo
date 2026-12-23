@@ -9,6 +9,8 @@ on it. Coordinates are tiles from Floor 2's corner.
 import random
 
 import dungeon as DG
+import floor2_outlines as OL
+import ground_dressing as GD
 import scenery as S
 import spire_foot as SF
 from floor2_spire import (BONE_HEAP, BONE_PILES, BONE_TOTEM, BONE_TOTEM_2, Dress, GRATE, HIDES, OLD_BONES, RIBS, RIB_TIPS,
@@ -440,10 +442,139 @@ def _lane_ends(F):
                 F.m.road_tiles.add(p)
 
 
+def _flats_brakes(F):
+    """Strider Flats: the thorn brakes stood on lawn, a bush to a tile, and read as a grid. The dry earth of the scrapes
+    runs in under them in patches, so the brakes and the scrapes are one piece of country."""
+    m = F.m
+    brakes = {(x, y) for x in range(205, 249) for y in range(252, 294)
+              if any(i in GD.BLOCKING for i, _a in m.items.get((F.X0 + x, F.Y0 + y, 7), []))}
+    dry = {c for c in brakes if S.noise(c[0] * 2.3, c[1] * 2.3, 5) > 0.42}
+    dry |= {(x + a, y + b) for x, y in dry for a, b in ((1, 0), (0, 1)) if (x + a + 1, y + b) in dry or (x + a, y + b + 1) in dry}
+    for x, y in sorted(dry):
+        p = (F.X0 + x, F.Y0 + y, 7)
+        if m.ground.get(p) in OL.GRASS and p not in m.road_tiles and OL._no_wall(m, p):
+            m.ground[p] = F.rng.choice((970, 971, 972))
+
+
+def _outer_rock(F):
+    """The outer rock of Cutthroat Mesa and Stampede Canyon followed its rectangle for 25 tiles at a stretch. Outcrops
+    are added on the outside only: a wall that gets thicker can never open a way round the gate."""
+    m, rng = F.m, F.rng
+    O = OL.Outline(F.ctx)
+    for gx, gy, gw, gh in ((205, 15, 52, 48), (66, 72, 60, 40)):
+        x0, y0, x1, y1 = F.X0 + gx, F.Y0 + gy, F.X0 + gx + gw - 1, F.Y0 + gy + gh - 1
+        box = (x0 - 3, y0 - 3, x1 + 3, y1 + 3)
+        inside = lambda t: box[0] - 1 <= t[0] <= box[2] + 1 and box[1] - 1 <= t[1] <= box[3] + 1
+        mid = (x0 + x1) / 2, (y0 + y1) / 2
+
+        def grow(t, step):
+            """Rock on t if it and the three tiles past it are open, empty country."""
+            for d in range(4):
+                q = (t[0] + step[0] * d, t[1] + step[1] * d)
+                its = m.items.get((*q, 7), [])
+                if not O.floor(q) or q in O.prot or (d == 0 and (its and not all(i in S.SCENERY for i, _a in its))):
+                    return False
+            m.items.pop((*t, 7), None)
+            m.ground[(*t, 7)] = OL.MOUNTAIN
+            return True
+
+        for group, length, horiz, side, a, start in OL._runs(m, box, inside):
+            if group != "rock" or (a - mid[1 if horiz else 0]) * side < 0:
+                continue
+            step = (0, side) if horiz else (side, 0)
+            at = lambda k, d: (k, a + side * d) if horiz else (a + side * d, k)
+            k = start + rng.randint(0, 2)
+            while k < start + length - 1:
+                wide = rng.randint(2, 5)
+                row = [j for j in range(k, min(k + wide, start + length)) if grow(at(j, 1), step)]
+                if len(row) >= 4 and row[-1] - row[0] == len(row) - 1 and rng.random() < 0.6:
+                    for j in row[1:-1]:
+                        grow(at(j, 2), step)
+                k += wide + rng.randint(2, 4)
+
+
+def _grass_patches(F):
+    """Scraps of grass on the rock grounds came out as neat rounded boxes: the smallest go, the rest lose corners and
+    grow a tile here and there."""
+    m, rng = F.m, F.rng
+    D4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
+    for gx, gy, gw, gh in ((205, 15, 52, 48), (66, 72, 60, 40), (8, 190, 52, 48), (240, 190, 52, 48)):
+        rect = {(F.X0 + x, F.Y0 + y) for x in range(gx, gx + gw) for y in range(gy, gy + gh)}
+        ok = lambda t: (*t, 7) not in m.road_tiles and (*t, 6) not in m.ground and OL._no_wall(m, (*t, 7))
+        grass = {t for t in rect if m.ground.get((*t, 7)) in OL.GRASS}
+        todo = set(grass)
+        for t0 in sorted(grass):
+            if t0 not in todo:
+                continue
+            patch, stack = {t0}, [t0]
+            while stack:
+                x, y = stack.pop()
+                for a, b in D4:
+                    n = (x + a, y + b)
+                    if n in grass and n not in patch:
+                        patch.add(n)
+                        stack.append(n)
+            todo -= patch
+            if len(patch) > 70:
+                continue
+            for t in sorted(patch):
+                open_ = [(a, b) for a, b in D4 if (t[0] + a, t[1] + b) not in patch]
+                if not ok(t) or not (len(patch) <= 9 or len(open_) >= 2 and rng.random() < 0.55):
+                    continue
+                for a, b in open_:
+                    g = m.ground.get((t[0] + a, t[1] + b, 7))
+                    if g in OL.NATURAL and g != OL.RIM:
+                        m.ground[(*t, 7)] = g
+                        break
+            if len(patch) <= 9:
+                continue
+            for t in sorted(patch):
+                a, b = rng.choice(D4)
+                n = (t[0] + a, t[1] + b)
+                if rng.random() < 0.2 and n in rect and ok(n) and m.ground.get((*n, 7)) in OL.NATURAL - {OL.RIM}:
+                    m.ground[(*n, 7)] = rng.choice(sorted(OL.GRASS - {106}))
+
+
+def _brick_bits(F):
+    """A lone square of broken red brick (or one corner of it) on a cave or country floor is a piece of a bigger heap:
+    loose stones instead. Built places keep theirs."""
+    for (x, y, z), its in F.m.items.items():
+        if z in (7, 8) and F.X0 <= x < F.X0 + 300 and F.Y0 <= y < F.Y0 + 300 and F.m.ground.get((x, y, z)) in OL.NATURAL | OL.GRASS | set(range(351, 356)):
+            its[:] = [(1854 + (x * 7 + y * 3) % 5, a) if i in (6475, 6482) else (i, a) for i, a in its]
+
+
+def _lip_trees(F):
+    """A tree on the lip of a rock mass is cut in half by the rock's edge pieces. The rock blocks by itself, so the tree
+    goes; the ones further in stay."""
+    m = F.m
+    plants = GD.BLOCKING | {i for st in GD.STYLES.values() for i in st.get("trees", [])}
+    for (x, y, z) in sorted(m.items):
+        if z != 7 or not (F.X0 <= x < F.X0 + 300 and F.Y0 <= y < F.Y0 + 300) or m.ground.get((x, y, z)) != OL.MOUNTAIN:
+            continue
+        if any(m.ground.get((x + a, y + b, z)) != OL.MOUNTAIN for a in range(-2, 2) for b in range(-2, 2)):
+            left = [(i, a) for i, a in m.items[(x, y, z)] if i not in plants]
+            if left:
+                m.items[(x, y, z)] = left
+            else:
+                del m.items[(x, y, z)]
+
+
+def _wells_bed(F):
+    """The Dry Wells' widest bed had nothing on it: the cracked bottom of the biggest well, with what was dropped down it."""
+    F.near(8, (121, 153, BUCKET), (123, 155, OLD_BONES[1]), (124, 152, SHARDS[0]), (120, 155, OLD_BONES[3]), (122, 151, ROPE),
+           (125, 154, STONES[0]), (123, 153, STONES[1]), (112, 151, SHARDS[1]), (113, 152, OLD_BONES[2]))
+    for x in range(74, 134):                         # the old floor left as a dark square under a stone
+        for y in range(143, 176):
+            p = (F.X0 + x, F.Y0 + y, 8)
+            if F.m.ground.get(p) == EARTH and p not in F.stairs and OL._no_wall(F.m, p):
+                F.m.ground[p] = 351
+
+
 def build(ctx):
     F = Finish(ctx["m"], ctx["X0"], ctx["Y0"])
+    F.ctx = ctx
     for part in (_level1, _level2, _level3, _hall, _cellar, _dry_wells, _hornpath, _stampede, _blighthive, _highrest, _water, _ramps,
-                 _lane_ends):
+                 _lane_ends, _wells_bed, _brick_bits, _flats_brakes, _outer_rock, _grass_patches, _lip_trees):
         part(F)
     print(f"Floor 2 finish: {len(F.missed)} things did not fit" + (": " + "; ".join(map(str, F.missed)) if F.missed else ""))
     return F
