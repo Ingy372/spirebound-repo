@@ -82,7 +82,9 @@ SHOW = [("short", {}), ("cropped", {"hair": "black"}), ("long", {"hair": "fair"}
         ("thin", {"hair": "grey", "skin": "tan"}), (("woman", "bun"), {"hair": "brown", "skin": "dark"}),
         ("hood", {"hat": "archive"}), ("hood", {"hat": "charcoal"}),
         ("kerchief", {"hat": "mustard"}), ("flat_cap", {"hat": "olive"}), ("flat_cap", {"hat": "grey"}),
-        ("feathered_cap", {"hat": "wine", "feather": "white"})]
+        ("feathered_cap", {"hat": "wine", "feather": "white"}),
+        ("mask", {"hat": "wine"}), (("mask", "hood"), {"hat": "wine"}), ("bandage", {"hat": "linen"}),
+        (("cropped", "bandage"), {"hat": "linen", "hair": "black"})]
 
 
 def sheet(out=None):
