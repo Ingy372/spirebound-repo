@@ -37,6 +37,12 @@ SHARED = {
     2818: "old letter",       # their letters and scraps
     2821: "old ledger",       # their boards, ledgers and logs
 }
+# ids the server hands our things out on without naming them in its data: a house decoration that can't be carried
+# comes wrapped as a kit (scripts/spirebound/rewards.lua makeItem), and Tibia's kit has no name of its own, so the
+# client showed "item 23398" for the Gate Hound Pelt (seen in a client 2026-12-23); the exercise dummy kit shares it
+WRAPPED = {
+    23398: "decoration kit",
+}
 # custom items on an id that players also get as an ordinary Tibia item: the client can only show Tibia's name.
 # Each needs a look of its own (ART_REQUESTS) before it can show ours.
 KEEP_TIBIA = {
@@ -101,6 +107,7 @@ def build():
     for i, name, source in collected():
         by_id[i].add((name, source))
     names = dict(ren)
+    names.update(WRAPPED)
     problems = []
     for i, items in sorted(by_id.items()):
         own = {n for n, _ in items}

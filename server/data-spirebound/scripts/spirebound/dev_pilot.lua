@@ -349,6 +349,44 @@ function pilot.onSay(player, words, param)
 		o.lookType, o.lookMount, o.lookAddons = n, 0, 0
 		player:setOutfit(o)
 		player:sendTextMessage(MESSAGE_STATUS, "pilot: look " .. n)
+	elseif cmd == "camp" then -- (FU3 client run) "/pilot camp open [target]": the Stair Camp acts as if the Axe-Lord still
+		-- stood, its bar emptied and its target small (60); the floor record itself is untouched. "/pilot camp real" ends it.
+		local a, n = rest:match("^(%a*)%s*(%d*)")
+		if a == "open" then
+			SpireCamp.testRec = {}
+			SpireCamp.reset()
+			local s = SpireCamp.state()
+			s.target = tonumber(n) or 60
+			SpireCamp.save(s)
+		else
+			SpireCamp.testRec = nil
+			SpireCamp.reset()
+		end
+		player:sendTextMessage(MESSAGE_STATUS, "pilot: camp " .. (SpireCamp.isOpen() and "open" or "closed"))
+	elseif cmd == "manor" then -- (HB19b client look) "/pilot manor own <body colour>": this character owns Spire Manor and
+		-- wears that body colour (88 blue, 82 green, 0 white, 94 red), and the banners are hung again; "/pilot manor clear"
+		-- leaves the manor with no owner and the banners as they hang for nobody
+		local a, n = rest:match("^(%a*)%s*(%d*)")
+		local house = SpireManor.house()
+		if house and a == "own" then
+			house:setHouseOwner(player:getGuid())
+			local o = player:getOutfit()
+			o.lookBody = tonumber(n) or 88
+			player:setOutfit(o)
+		elseif house then
+			house:setHouseOwner(0)
+		end
+		local ok, hung, colour = pcall(SpireManor.hangBanners)
+		player:sendTextMessage(MESSAGE_STATUS, "pilot: manor " .. tostring(a) .. ", banners " .. tostring(colour or SpireManor.bannerNow))
+	elseif cmd == "hound" then -- (RW2 client look) "/pilot hound prep" (each member: a forced lucky roll, beside the Gate
+		-- Hound), "/pilot hound kill" (the leader: the party's equal shares kill the real Gate Hound); the same steps as the
+		-- test copy's /rv rwhound (dev_review.lua), for Pilot characters in a real client
+		if SpireRw2 and SpireRw2.hound then
+			SpireRw2.hound(player, rest)
+			player:sendTextMessage(MESSAGE_STATUS, "pilot: hound " .. rest)
+		else
+			player:sendCancelMessage("pilot: the review commands are not loaded here")
+		end
 	elseif cmd == "give" then
 		local id, n = rest:match("(%d+)%D+(%d+)")
 		local before = player:getItemCount(tonumber(id))

@@ -1,0 +1,24 @@
+{
+  "id": "seen-in-the-real-client-the-manor-s-banners-take",
+  "title": "Seen in the real client: the manor's banners take the owner's colour, smoke over the chimneys, two crafts, the Gate Hound's party rewards, a quest offer in Portuguese and Spanish",
+  "kind": "design",
+  "date": "2026-12-23",
+  "status": "fyi",
+  "ask": "Nothing to decide. On the test copy: Spire Manor's four great-hall banners went red, blue and green with the owner's outfit; smoke rises from an estate's and the manor's chimneys; Runewright Mael and Alchemist Ivo each made their goods and each refused (taking nothing) when the backpack was full; a party of two killed the Gate Hound and both got the pelt, the chain link and the aura; Miller Agna offered Bread for the Road in Portuguese and in Spanish. The four waiting-quarter keepers and Quartermaster Reyne answered, and the Stair Camp filled from empty to full.",
+  "recommend": "",
+  "old": [
+    ".local/review/client_checks_1340/hb19b_banners_red_blue_green.png"
+  ],
+  "new": [
+    ".local/review/client_checks_1340/hb19b_banners_west_east_blue.png"
+  ],
+  "pictures": [
+    ".local/review/client_checks_1340/hb14_estates_zoom.png",
+    ".local/review/client_checks_1340/hb14_manor_zoom.png",
+    ".local/review/client_checks_1340/j5c_mael.png",
+    ".local/review/client_checks_1340/j5c_ivo.png",
+    ".local/review/client_checks_1340/rw2_gate_hound_party_kill.png",
+    ".local/review/client_checks_1340/quest_offer_pt.png",
+    ".local/review/client_checks_1340/quest_offer_es.png"
+  ]
+}

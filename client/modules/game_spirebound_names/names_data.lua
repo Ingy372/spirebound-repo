@@ -125,6 +125,7 @@ SpireNames.NAMES = {
 	[21204] = "Bellwether's Bell",
 	[21400] = "ember-bound grimoire",
 	[22187] = "Seared Meat",
+	[23398] = "decoration kit",
 	[23512] = "Brass Spyglass",
 	[24415] = "Fallen Colours",
 	[24947] = "sea-chart of unknown water",
