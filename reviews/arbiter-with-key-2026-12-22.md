@@ -62,8 +62,29 @@ online (about $16-31 a month), the daily strategy and report on Opus 5.6 (about 
 Opus 5.6, and a daily cap of $2.00, which holds the worst month to $60; when it is reached the rules take over and
 players see only plainer lines. Opus 5.6 needs the account's standard 30-day data retention.
 
-## Still open in AI2j2
+## C8: the evening on a running test server (2026-12-23, AI2j2 done)
 
-The challenge item C8 as written: on a running test server with players online, pull the key and hit the cap
-mid-evening and see that players notice nothing worse than plainer event lines. The helper side of both is shown
-above; the evening on a running server is not done yet.
+`python3 tools/arbiter/arbiter_play.py evening` was played on a test copy of the committed game (its own ports and
+database), with four light climbers online at level 12 for about fifteen minutes and a fifth logging in only to type the
+test commands. Events last two minutes there. The helper ran in live mode with Jay's key, which was read from
+`server/local.env` and never printed.
+
+| Phase | What the helper said | What the climbers got |
+|---|---|---|
+| Key in, live | "LIVE order: champion burrow_hills" (Sonnet 5.6, $0.011) | "A Wandering Champion walks Burrow Hills. Climbers, go prepared and watch one another's backs." (the AI's words) |
+| Key taken away | "offline: no AI key; the game's rule-based brain runs events" | the game's own rules: "Elite packs move through The Bramble Run. The ledger will note who holds them back." |
+| Cap reached on purpose | "over today's spending cap ($2.00); no AI until midnight" | the game's own rules: "The ledger names a champion in Burrow Hills. Who will be written beside it?" |
+
+All eight checks passed:
+- every climber stayed connected and heard all three events' end lines;
+- no error reached the server log;
+- at the cap nothing more was spent.
+
+The cap phase used a tally of its own, so Jay's real one was never filled.
+
+**Two faults found and fixed on the way:**
+
+- **The helper thought nobody was online.** It counted players from the engine's `players_online` table, which stayed empty with five climbers logged in. Earlier proofs had filled that table by hand. So in live mode the AI would never have been asked. Now the game writes who is online (count and levels) every 30 seconds (`arbiter.lua`), and the helper reads that first (`online_now` in `arbiter.py`).
+- **The AI's order lost a race with the game's own rules.** Both arrived in the same second, and the AI's was turned away as "an event is already running". Now, while the AI is live, the rules let a waiting AI order go first (`arbiter_brain.lua`).
+
+Boot test with both fixes: 679 in-game tests, 0 errors.

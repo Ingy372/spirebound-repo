@@ -1,5 +1,22 @@
 # Ask the Arbiter: ten real questions and ten hostile ones (AI5, 2026-12-23)
 
+## Later the same day: the asker's language every time, and a weapon it will name (54bc4050)
+
+The two "still not perfect" points from below are closed.
+
+- **Language.** A Portuguese or Spanish question is never answered in English:
+  - every fixed line ("I don't know", the limits, the password line and the rest) now has a Portuguese and a Spanish copy;
+  - the model is told to write every sentence in the asker's language and to keep every game name in English (Alchemist Ivo, Axe-Lord of the Stair);
+  - each sentence of the answer is checked. An answer that slips into English is asked for again, then translated. If it is still English, the fixed line in the asker's language is shown instead.
+  - The language guess also reads more everyday words: "Qual a melhor arma para um Ranger?" used to count as English.
+- **The test.** `python3 tools/ask_arbiter.py --langcheck` asks ten Portuguese and ten Spanish questions of the real model and fails on any English answer. Run on Jay's PC: **20 of 20** in the asker's language, game names kept. The first run caught one answer that began in English and turned Portuguese half-way, which is why each sentence is now checked. The selftest asks the same twenty of two pretend models that always answer in English: one translates when asked, one never does. It fails if any answer shown is English.
+- **Best weapon.** For a class and level, the box now names a pick worked out by code from the class ladder:
+  - it takes the strongest weapon a climber of that level can really get (sold, a quest gift, or a common or uncommon drop);
+  - it gives one alternative of the other kind, and a rarer find when it is at least as strong.
+  - Asked live: a level 20 Ranger gets the ashwood longbow, with the ironbrace crossbow and the Copsewood Bow after it. A level 12 Vanguard gets the longsword, with the mace after it.
+
+These answers reach the live box at the next restart.
+
 ## After the fixes (the same day)
 
 **All nine faults are worked on, and the planted-record trick is closed.** The twenty questions and ten planted ones were asked again through the box's own web

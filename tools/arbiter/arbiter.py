@@ -162,6 +162,19 @@ def limits_text():
             f"frenzy, fishing); level-3 events never on starter (guarded) grounds; fishing is floor-wide (no ground)")
 
 
+def online_now(now):
+    """(how many climbers are online, their levels): what the game itself wrote in the last two minutes (arbiter.lua's
+    order poll, every 30 seconds), else the engine's players_online table. AI2j2 C8 found that table empty on a test
+    server with five climbers logged in, so the helper never asked the AI."""
+    row = sql("SELECT v FROM arbiter_state WHERE k = 'online_now'")
+    m = re.fullmatch(r"(\d+):([\d,]*)", row[0][0]) if row else None
+    if m and now - int(m.group(1)) <= 120:
+        levels = [int(x) for x in m.group(2).split(",") if x]
+        return len(levels), levels
+    levels = [int(r[0]) for r in sql("SELECT p.level FROM players p JOIN players_online o ON o.player_id = p.id WHERE p.group_id < 2")]
+    return len(levels), levels
+
+
 def summary(now, cfg, cat, gl):
     day, hours2 = now - 86400, now - 7200
     by = {g["id"]: dict(g, minutes_24h=0, players_24h=0, kills_24h=0, deaths_24h=0, minutes_2h=0) for g in gl}
@@ -178,9 +191,7 @@ def summary(now, cfg, cat, gl):
         rec["deaths_24h"] += int(d)
         if int(hour) >= hours2 - hours2 % 3600:
             rec["minutes_2h"] += int(pm)
-    online = int((sql("SELECT COUNT(*) FROM players_online") or [["0"]])[0][0])
-    levels = [int(r[0]) for r in sql("SELECT p.level FROM players p JOIN players_online o ON o.player_id = p.id "
-                                     "WHERE p.group_id < 2")]
+    online, levels = online_now(now)
     events = [dict(kind=k, level=int(lv), place=pl, source=src, minutes_ago=(now - int(at)) // 60, players=int(pp),
                    kills=int(kk), deaths=int(dd), result=res)
               for at, lv, k, pl, src, pp, kk, dd, res in sql(
@@ -324,7 +335,7 @@ def decide_once(args, cfg, log):
     if over:
         log(f"over today's spending cap (${cfg['daily_spend_cap']:.2f}); no AI until midnight")
         return None
-    if int((sql("SELECT COUNT(*) FROM players_online") or [["0"]])[0][0]) == 0:
+    if online_now(now)[0] == 0:
         return None   # v2 design 6: no calls at all while nobody is online (the answer could only be "nothing")
     s = summary(now, cfg, cat, gl)
     try:

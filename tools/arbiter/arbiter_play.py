@@ -798,7 +798,7 @@ def watch():
     p.sql("UPDATE arbiter_state SET v = '0' WHERE k = 'paused';")
     code, out = helper(p, "--weekly", "--requests-file", str(OUT / "ARBITER_REQUESTS.md"))
     req = (OUT / "ARBITER_REQUESTS.md").read_text(encoding="utf-8") if (OUT / "ARBITER_REQUESTS.md").exists() else ""
-    first = re.search(r"### 1\. (.+)\n- Evidence: (.+)", req)
+    first = re.search(r"#{3,4} 1\. (.+)\n- Evidence: (.+)", req)
     p.check(first, "a weekly run wrote a request with its evidence", first.group(0)[:220] if first else out[-200:])
     return all(p.results)
 
@@ -962,8 +962,125 @@ def houndreset():
     return all(p.results)
 
 
+# ---------------------------------------------------------------- AI2j2 C8
+def evening():
+    """C8: an evening on a test server with climbers online. The helper decides with the key in live mode (the AI's
+    event and its words), then the key is taken away, then today's spending cap is reached on purpose. Each time the
+    climbers must notice nothing worse than plainer lines: the game's own rules start the next event, every climber
+    stays connected and hears the event lines, and no error reaches the server log. The key comes from the repository's
+    server/local.env and is never printed; the cap phase uses a tally of its own, so Jay's real one is never filled."""
+    p = Play()
+    try:
+        p.clean(["arbiter_events", "arbiter_orders", "arbiter_state", "arbiter_journal"])
+    except SystemExit:
+        pass
+    win = Path(os.environ.get("SPIRE_WIN_REPO", "/mnt/c/Users/Muth3/Desktop/spirebound-repo"))
+    key = ""
+    for line in (win / "server" / "local.env").read_text(encoding="utf-8", errors="ignore").splitlines():
+        if line.strip().startswith("SPIRE_AI_KEY="):
+            key = line.split("=", 1)[1].strip().strip('"')
+    if not key:
+        return p.check(False, "the key is in server/local.env", "")
+    real_tally = win / ".local" / "ai_spend.json"
+    cap_tally = OUT / "c8_cap_tally.json"
+    rows, names = p.bots([(881, "boar_meadow"), (882, "boar_meadow"), (883, "boar_meadow"), (884, "boar_meadow")], level=12)
+    rows_gm, (gm,) = p.bots([(885, "boar_meadow")], level=12)   # logs in only to type the test commands between phases
+    heard = {n: OUT / f"c8_heard_{n.split()[-1]}.txt" for n in names}
+    for f in heard.values():
+        f.unlink(missing_ok=True)
+    p.start(rows + rows_gm)
+
+    def run_helper(phase, with_key, tally):
+        env = dict(os.environ, MYSQL_DATABASE=p.db, MYSQL_HOST=p.e["MYSQL_HOST"], MYSQL_USER=p.e["MYSQL_USER"], MYSQL_PASS=p.e["MYSQL_PASS"],
+                   SPIRE_ARBITER_MODE="live", SPIRE_AI_SPEND_FILE=str(tally), SPIRE_AI_KEY=key if with_key else "")
+        r = subprocess.run([sys.executable, str(ROOT / "tools/arbiter/arbiter.py"), "--once", "--out-dir", str(OUT),
+                            "--env-file", "/nonexistent"], env=env, capture_output=True, text=True, timeout=180)
+        out = re.sub(r"sk-ant-[A-Za-z0-9_-]+", "[KEY]", r.stdout + r.stderr)
+        print(f"  [{phase}] helper: {out.strip().splitlines()[-1] if out.strip() else '(nothing)'}"[:300], flush=True)
+        return out
+
+    def events_since(t):
+        return p.rows(f"SELECT id, source, kind, place, text FROM arbiter_events WHERE at >= {t} ORDER BY id")
+
+    def wait_event(t, seconds):
+        for _ in range(seconds // 5):
+            got = events_since(t)
+            if got:
+                return got
+            time.sleep(5)
+        return events_since(t)
+
+    phases = {}
+
+    async def climbers():
+        # each climber listens for the event lines' fixed ending, then stays the whole evening (about 15 minutes)
+        await asyncio.gather(*[p.later(3 * i, n, [(2, "listen", f"{heard[n]} has ended"), (5, "say", "/arb lua arcsauto off")]
+                                       + [(60, "say", "/arb state")] * 16, 30) for i, n in enumerate(names)])
+
+    def director():
+        time.sleep(40)   # everyone in
+        # A: the key, live mode: the AI decides (it may choose "nothing": asked up to four times, a minute apart)
+        t = int(time.time())
+        for _ in range(4):
+            out = run_helper("key", True, real_tally)
+            if "LIVE" in out and p.rows(f"SELECT id FROM arbiter_orders WHERE created >= {t}"):
+                break
+            time.sleep(60)
+        phases["key"] = (out, wait_event(t, 90))
+        time.sleep(150)  # the event runs its two minutes and ends (its end line reaches every climber)
+        # B: the key taken away mid-evening: the helper says so and the game's own rules carry on
+        asyncio.run(say_all("/arb lua forgetgap"))
+        t = int(time.time())
+        out = run_helper("no key", False, real_tally)
+        phases["no key"] = (out, wait_event(t, 200))
+        time.sleep(150)
+        # C: the cap reached on purpose (a tally of its own at the cap): no AI until midnight, the rules carry on
+        cap_tally.write_text(json.dumps({dt_today(): {"test": 2.0}}), encoding="utf-8")
+        asyncio.run(say_all("/arb lua forgetgap"))
+        t = int(time.time())
+        out = run_helper("cap", True, cap_tally)
+        phases["cap"] = (out, wait_event(t, 200))
+        time.sleep(150)
+
+    async def say_all(text):
+        await p.play(gm, [(1, "say", text)], 2)
+
+    import threading
+    th = threading.Thread(target=director)
+    th.start()
+    try:
+        asyncio.run(climbers())
+    finally:
+        th.join()
+        time.sleep(3)
+        p.stop()
+    log = p.log()
+    out, ev = phases.get("key", ("", []))
+    ai = [e for e in ev if e[1] == "arbiter"]
+    p.check("LIVE" in out and ai, "with the key in live mode, the AI chose an event and the game ran it in the AI's words",
+            [(e[2], e[3], e[4]) for e in ai[:1]] or out[-200:])
+    for phase, why in (("no key", "offline: no AI key"), ("cap", "over today's spending cap")):
+        out, ev = phases.get(phase, ("", []))
+        rules = [e for e in ev if e[1] == "instinct"]
+        p.check(why in out, f"{phase}: the helper said so and asked no model", out.strip().splitlines()[-1:] if out.strip() else "")
+        p.check(rules, f"{phase}: the game's own rules started the next event, with a plainer line", [(e[2], e[3], e[4]) for e in rules[:1]])
+    ends = {n: (heard[n].read_text().count("\n") if heard[n].exists() else 0) for n in names}
+    p.check(all(v >= 3 for v in ends.values()), "every climber stayed connected and heard each event's end line", ends)
+    errs = [l for l in log.splitlines() if re.search(r"(?i)lua script error|\berror\b.*arbiter|attempt to (index|call|compare)", l)]
+    p.check(not errs, "no error reached the server log", errs[:3])
+    spent = json.loads(cap_tally.read_text(encoding="utf-8")) if cap_tally.exists() else {}
+    p.check(spent.get(dt_today(), {}).get("test") == 2.0 and len(spent.get(dt_today(), {})) == 1,
+            "at the cap nothing more was spent", spent)
+    return all(p.results)
+
+
+def dt_today():
+    import datetime
+    return datetime.date.today().isoformat()
+
+
 MODES = {"houndreset": houndreset, "moresenses": moresenses, "senses": senses, "brain": brain, "dials": dials, "moments": moments, "arcs": arcs, "scar": scar, "fourmoments": fourmoments, "boosted": boosted, "justice": justice, "workshop": workshop, "mind": mindcheck,
-         "watch": watch}
+         "watch": watch, "evening": evening}
 
 if __name__ == "__main__":
     if len(sys.argv) != 2 or sys.argv[1] not in MODES:

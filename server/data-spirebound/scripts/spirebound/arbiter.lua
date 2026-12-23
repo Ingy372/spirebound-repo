@@ -336,6 +336,13 @@ A.pollOrders = pollOrders
 local orders = GlobalEvent("SpireArbiterOrders")
 function orders.onThink(interval)
 	pollOrders()
+	-- who is online, as the game sees it, for the helper (AI2j2 C8: the engine's players_online table stayed empty on a
+	-- test server with five climbers in, so the helper thought nobody was there and never asked the AI)
+	local lv = {}
+	for _, p in ipairs(climbers()) do
+		lv[#lv + 1] = p:getLevel()
+	end
+	A.setState("online_now", now() .. ":" .. table.concat(lv, ","))
 	for i = #A.runs, 1, -1 do
 		local run = A.runs[i]
 		if run and now() >= run.untilTime then

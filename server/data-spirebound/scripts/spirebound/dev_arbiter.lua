@@ -425,3 +425,12 @@ SpireArbiterDev.hurtboss = function(player, arg) -- "/arb lua hurtboss <name>": 
 	end
 	return { boss = name, hp = -1 }
 end
+
+-- AI2j2 C8: "/arb lua forgetgap": every past event moved back a day, so the director's gaps and daily counts let the
+-- next phase of the evening test start an event (test servers only; the history is the director's memory)
+SpireArbiterDev.forgetgap = function(player)
+	for _, h in ipairs(A.history) do
+		h.at = h.at - 86400
+	end
+	return { moved = #A.history }
+end

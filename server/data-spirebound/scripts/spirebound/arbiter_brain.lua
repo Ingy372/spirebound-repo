@@ -35,6 +35,16 @@ function A.think(force)
 	if not okThink and not force then
 		return nil, why
 	end
+	-- an AI order waiting when the rules wake up goes first (AI2j2 C8: both came in the same second and the AI's was
+	-- turned away as "an event is already running"); the rules then choose only if nothing started
+	if A.aiLive(t) and A.pollOrders and not force then
+		local before = #A.runs
+		A.pollOrders()
+		if #A.runs > before then
+			A.setState("last_thought", t)
+			return nil, "an AI order went first"
+		end
+	end
 	A.setState("last_thought", t)
 	local minutes = {}
 	local q = db.storeQuery("SELECT `ground`, SUM(`player_minutes`) AS `m` FROM `arbiter_ground_hours` WHERE `hour` >= " .. (t - 86400) .. " GROUP BY `ground`")
