@@ -44,6 +44,7 @@ local tickEvent, loginEvent
 local tick -- (defined below; finish() restarts it while a night client waits to log out)
 local st, total
 local lastPotion, lastSample, lastHp = 0, 0, nil
+local lastBackpackOpen = 0 -- (PL2 raid) when the backpack was last asked open
 -- the fight kit (Jay, 2026-11-25: the pilot only swung its weapon, so kill speed and mana use were never measured):
 -- what this character can cast, from "/pilot fightkit"; asked at login and after every level change
 local kit, kitAsked, lastAttackCast, lastHealCast, lastManaPotion = nil, 0, 0, 0, 0
@@ -259,11 +260,18 @@ local function writeState(reason)
         end
     end
     local bag = {}
-    local open = 0
-    for _ in pairs(g_game.getContainers()) do open = open + 1 end
-    if open == 0 then -- a tester needs to see its potions and loot: open the backpack (shows from the next state on)
-        local bp = p:getInventoryItem(InventorySlotBack)
-        if bp then g_game.open(bp, nil) end
+    -- a tester needs to see its potions and loot: open the backpack (shows from the next state on)
+    -- (PL2 raid, 2026-12-23) whenever the backpack itself is not open, not only when nothing is: a Ranger with its
+    -- quiver open never opened its backpack, so it counted 0 potions and drank none in a whole boss fight
+    local bp = p:getInventoryItem(InventorySlotBack)
+    local bpOpen = false
+    for _, c in pairs(g_game.getContainers()) do
+        local ci = c:getContainerItem()
+        if ci and bp and ci:getId() == bp:getId() then bpOpen = true end
+    end
+    if bp and not bpOpen and now() - (lastBackpackOpen or 0) > 5 then
+        lastBackpackOpen = now()
+        g_game.open(bp, nil)
     end
     for _, c in pairs(g_game.getContainers()) do
         for _, it in ipairs(c:getItems()) do
