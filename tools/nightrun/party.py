@@ -384,14 +384,14 @@ class Party:
         self.note("fight", **res)
         return res
 
-    def stock_up(self, why, always=False):
+    def stock_up(self, why, always=False, boss=True):
         """Everyone to town for potions first, as a party of players does before a boss (the first party run,
         2026-12-21, went out with none: the kit-up hands over weapons and tiers, not supplies)."""
         def fn(t):
             if always or t.needs_town():
                 # (raid session, 2026-12-23: the Mystic was stocked to 150 mana potions and drank 149 in one Horn Brute
                 # fight) a boss trip carries what a player of the class takes to one (raid_play.BOSS_SUPPLY_F2's numbers)
-                t.potion_cap = BOSS_LOAD.get(t.cls)
+                t.potion_cap = BOSS_LOAD.get(t.cls) if boss else None
                 try:
                     t.town(f"party: stock up {why}")
                 finally:
@@ -399,6 +399,55 @@ class Party:
         self.together(fn, f"stock up {why}")
         self.note("stocked", why=why, potions={t.tag: [HD.count(t.st, HD.HP_POTIONS), HD.count(t.st, HD.MANA_POTIONS)]
                                                 for t in self.members()})
+
+    # ------------------------------------------------------------------ N1: the grounds as one party
+    def ground_for(self):
+        """The Floor 1 ground a party of these levels hunts: the highest whose lowest level the party's newest member
+        has reached (the plan's party caves included: four together may go down)."""
+        low = min((t.st.get("level") or 1) for t in self.members())
+        fits = [g for g in HD.grounds(1) if g["lo"] <= low and g["id"] not in HD.NEEDS_PARTY]
+        return max(fits, key=lambda g: (g["lo"], g["hi"])) if fits else None
+
+    def ground_lap(self, g):
+        """One lap of a ground's plan, all together, the hunt shared (experience shared since form); kills, deaths and
+        potions per lap in party.jsonl."""
+        before, t0 = self.snapshot(), time.time()
+        k0 = {t.tag: t.total("kills") for t in self.members()}
+        gate = HD.wp().get(f"gate_{g['id']}") or HD.wp()[f"camp_{g['id']}"]
+        for kind, p in PP.lap_plan(g["id"], skip_z=set()):
+            def fn(t, kind=kind, p=p):
+                steps = PP.segment_steps(kind, p, here(t.st))
+                for s_ in steps:
+                    if s_.get("do") == "hunt":
+                        s_["seconds"], s_["home"] = 90, list(gate)
+                        s_["leaveBelow"] = t.leave_below()
+                t.play(steps, f"party: {g['title']} {kind}")
+            self.together(fn, f"{g['title']} {kind}")
+            self.back_to_party()
+        after = self.snapshot()
+        self.note("ground_lap", ground=g["id"], minutes=round((time.time() - t0) / 60, 1),
+                  levels={k: after[k]["level"] for k in after},
+                  kills={t.tag: t.total("kills") - k0[t.tag] for t in self.members()},
+                  deaths={k: after[k]["died"] - before[k]["died"] for k in after},
+                  potions={k: (after[k]["potions"] - before[k]["potions"], after[k]["mana"] - before[k]["mana"]) for k in after})
+
+    def grounds(self, until_level, minutes):
+        """N1 stage 2: the starter grounds, Boar Meadow and Wolf Copse as the party's levels allow, played for real until
+        the newest member reaches until_level or the time is spent; town when anyone needs it."""
+        end = time.time() + minutes * 60
+        self.ready_up("before the grounds")
+        while time.time() < end and min((t.st.get("level") or 1) for t in self.members()) < until_level:
+            if any(t.needs_town() for t in self.members()):
+                self.stock_up("between grounds", boss=False)
+                self.form()
+            g = self.ground_for()
+            if not g:
+                self.note("no_ground", levels={t.tag: t.st.get("level") for t in self.members()})
+                break
+            self.gather(f"gate_{g['id']}" if f"gate_{g['id']}" in HD.wp() else f"camp_{g['id']}", g["title"])
+            self.ground_lap(g)
+        self.note("grounds_done", levels={t.tag: t.st.get("level") for t in self.members()},
+                  minutes=round((time.time() - (end - minutes * 60)) / 60, 1))
 
     def ram_lap(self):
         """One lap of the Old Watchtower, all together (every Stonehorn Ram it kills is a Stair Key piece)."""

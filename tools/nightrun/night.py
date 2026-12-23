@@ -12,6 +12,7 @@ No AI model is called while they play; the report is built from the records.
         starts with a 15-minute pre-check; a failed pre-check ends the run with a report that says why.
         --watch: the testers play in a window on screen at 30 frames a second, to be watched (windows\\Watch-One-Tester.bat)
     python tools/nightrun/night.py fresh [--classes ...]       re-create the testers at level 1 in the Arrival Yard
+    python tools/nightrun/night.py n1 [--until-level 14] [--from-level 30] [--hours 1.5]   Floor 1 end to end as a party
     python tools/nightrun/night.py server start|stop|status|wipe
     python tools/nightrun/night.py report [<run folder>] [--records]   (re)write a run's report (--records: rebuild its
                                                                  deaths, levels and gold from the night server's database)
@@ -489,6 +490,134 @@ def party(argv):
     return 0
 
 
+def n1(argv):
+    """N1 (beta-dress, 2026-12-23): Floor 1 end to end by a party of four, each stage played for real: fresh characters
+    through the Arrival Yard to the Registrar (each alone, as the yard is), the grounds as one party until the newest
+    member reaches --until-level (default 14), then the one shortcut, written down: each set to --from-level (default
+    30) as a real player of that level is (prove.real_player); then the party evening (party.py: the temple, the Gate
+    Hound, the Rams for a missing key piece, the labyrinth, the Axe-Lord). Night server only; report in n1.md."""
+    import watchdog as WD
+    import report as RP
+    until = int(opt(argv, "--until-level", 14))
+    level = int(opt(argv, "--from-level", 30))
+    grounds_min = float(opt(argv, "--grounds-minutes", 90))
+    hours = float(opt(argv, "--hours", 1.5))
+    tags = ["vanguard", "ranger", "arcanist", "mystic"]
+    keep_awake(True)
+    STOP.unlink(missing_ok=True)
+    if NC.jay_playing():
+        print("nightrun: Jay's own game client is open: not starting")
+        return 3
+    game, frozen = freeze()
+    NC.FROZEN = str(frozen)
+    os.environ["SPIRE_LOCAL"] = str(NC.ROOT / ".local")
+    sys.path[:0] = [str(frozen / "tools" / "nightrun"), str(frozen / "tools")]
+    import head as HD
+    import prove as PV
+    import party as PT
+    print(f"nightrun n1: playing commit {game}; starting the night server from it...", flush=True)
+    print("nightrun:", NC.server("start"))
+    NC.setup()
+    fresh(tags)
+    out = RUNS / (time.strftime("%Y-%m-%d_%H%M") + "_n1")
+    out.mkdir(parents=True, exist_ok=True)
+    stages, shortcuts = [], []
+    (out / "run.json").write_text(json.dumps(dict(start=time.time(), tags=tags, commit=game, frozen=True, party=True, n1=True,
+                                                   until_level=until, from_level=level), indent=1), encoding="utf-8")
+    wd = WD.Watchdog(out, NC.write_dir(), NC.OUT / "server.log")
+    testers = [HD.Tester(t, *TESTERS[t], out, wd) for t in tags]
+    for t in testers:
+        for i in range(3):
+            NC.path(t.tag, i).unlink(missing_ok=True)
+    done = threading.Event()
+
+    def watch_stop():
+        while not done.wait(5):
+            if STOP.exists() or NC.jay_playing():
+                for t in testers:
+                    t.stop_flag.set()
+                return
+    threading.Thread(target=watch_stop, daemon=True).start()
+
+    def stage(name, t0, **kw):
+        rec = dict(stage=name, minutes=round((time.time() - t0) / 60, 1), **kw)
+        stages.append(rec)
+        with open(out / "n1.jsonl", "a", encoding="utf-8") as f:
+            f.write(json.dumps(rec) + "\n")
+        print(f"n1: {name}: {kw}", flush=True)
+
+    pt = None
+    try:
+        # 1. the Arrival Yard to the Registrar, each alone (the yard's gates are one player's)
+        t0, picked = time.time(), {}
+
+        def yard(t):
+            t.client.start()
+            end = time.time() + 30 * 60
+            while time.time() < end and not t.stop_flag.is_set():
+                st = t.st
+                if st.get("vocation", 0) and st.get("z") == 7 and not (1270 <= st["x"] <= 1333 and 1336 <= st["y"] <= 1360):
+                    break
+                if st.get("vocation", 0) == 0 and st["z"] in (7, 8):
+                    t.yard()
+                elif st["z"] == 9:
+                    t.proving()
+                else:
+                    t.play([{"do": "wait", "seconds": 3}], "wait")
+            picked[t.tag] = dict(vocation=t.st.get("vocation"), level=t.st.get("level"), at=HD.here(t.st),
+                                 minutes=round(t.played / 60, 1))
+        ths = []
+        for t in testers:
+            th = threading.Thread(target=yard, args=(t,), daemon=True, name=f"yard_{t.tag}")
+            th.start()
+            ths.append(th)
+            time.sleep(20)
+        for th in ths:
+            th.join(40 * 60)
+        stage("yard_to_registrar", t0, testers=picked, through=all(v.get("vocation") for v in picked.values()))
+        # 2. the grounds as one party
+        t0 = time.time()
+        pt = PT.Party(testers, out)
+        pt.grounds(until, grounds_min)
+        stage("grounds", t0, levels={t.tag: t.st.get("level") for t in testers},
+              laps=[e for e in pt.events if e["kind"] == "ground_lap"])
+        # the one shortcut: the levels between the grounds and the end of Floor 1
+        for t in testers:
+            t.client.stop()
+        lv = {t.tag: t.st.get("level") for t in testers}
+        for t in testers:
+            shortcuts += PV.real_player(TESTERS[t.tag][0], HD.CLASSES[t.tag], level)
+        stage("shortcut", time.time(), note=f"levels {lv} set to {level} as a real player of that level is (prove.real_player)",
+              lines=shortcuts)
+        # 3 to 6. the party evening: the Hound, the Stair Key, the labyrinth, the Axe-Lord
+        t0 = time.time()
+        kit_up(testers, out, tags)
+        pt = PT.Party(testers, out)
+        fights = pt.play(hours)
+        stage("floor1_end", t0, fights=fights, key=pt.key_count())
+    except HD.StopRun:
+        pass
+    finally:
+        for t in testers:
+            try:
+                t.client.stop()
+            except Exception:
+                pass
+        done.set()
+        finish(out, testers, tags, {}, RP, count_run=False, save_climb=False)
+        L = ["# N1: Floor 1 end to end by a party of four", "", f"Commit {game}; folder {out}.", "",
+             "Shortcut (the only one, between the grounds and the end of Floor 1):", ""] + [f"- {x}" for x in shortcuts] + [""]
+        for s_ in stages:
+            L.append(f"- **{s_['stage']}** ({s_['minutes']} min): " + json.dumps({k: v for k, v in s_.items()
+                                                                                 if k not in ('stage', 'minutes', 'lines', 'laps')})[:1500])
+        L += ["", "Stage 7, Floor 2's opening: kept by the in-game test (test accounts never open a floor: Floors.onlyTesters).",
+              "", "Party lines:", ""] + (PT.report(out) if (out / "party.jsonl").exists() else ["(none)"])
+        (out / "n1.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+        keep_awake(False)
+    print((out / "n1.md").read_text(encoding="utf-8"))
+    return 0
+
+
 def main(argv):
     if not argv:
         print(__doc__)
@@ -528,6 +657,8 @@ def main(argv):
         return 0
     if cmd == "party":
         return party(rest)
+    if cmd == "n1":
+        return n1(rest)
     if cmd == "plant":
         return plant(rest)
     if cmd == "prove":
