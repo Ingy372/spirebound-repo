@@ -54,6 +54,29 @@ Moss Crawlers and Rootbound Husks heal 3% of their health every 4 seconds. Fire,
 - **My recommendation:** (b). You get the jump scare without the whole floor feeling unfair. I assume (b) until you answer.
 - **Jay's answer:**
 
+### Q179. What should Rootwell, Floor 3's town, look like? (2026-12-23, roadmap FX1; design `docs/superpowers/specs/2026-12-23-floor3-design.md` part 6)
+- **(a) One giant hollow tree.** The temple, depot and bank are inside a tree as wide as two screens. Its five roots run out through the town as walls, streets pass under them, and rope bridges link the rooftops.
+- **(b) A town in the treetops.** Everything stands on platforms up in the branches. Striking, but every trip to the bank means stairs, and nobody sees the crowd from the ground.
+- **(c) A lamplit village among ordinary big trees.** The safest to build, and the most like towns players have already seen.
+- **My recommendation:** (a). It looks like nothing on Floors 1 or 2, and everything you need is still a few steps apart on the ground. I assume (a) until you answer.
+- **Jay's answer:**
+
+### Q180. How thick should Floor 3's fog look? (2026-12-23, roadmap FX1; part 4 of the same design)
+This is only the look, not whether monsters can hide in it (that is Q177). The fog has not been tried in the real client yet; the picture is a mock-up.
+- **(a) A thin haze.** You notice it at the edges of the screen.
+- **(b) Drifting fog.** Clear for about three tiles round you, thicker toward the edges, and lanterns shine through it. Thinner in town, thicker in a few wild places, none in caves.
+- **(c) Thick fog everywhere.** The strongest mood, but tiring after an hour, and hard on people with weak screens.
+- **My recommendation:** (b), with a setting to turn it down or off. I assume (b) until you answer.
+- **Jay's answer:**
+
+### Q181. What should be the one big sight on Floor 3 that people take screenshots of? (2026-12-23, roadmap FX1)
+All three can be built; this picks the one that gets the most time.
+- **(a) The Crown.** You climb the inside of the town's tree and step out above the fog into full sun, with the Spire standing over the white.
+- **(b) The broken Spire.** A root as thick as a house has split the Spire's wall open, and that crack is the way into the labyrinth.
+- **(c) The lake of lights.** Lantern Mere at night, with the town's lamps reflected all over the water.
+- **My recommendation:** (a). After hours in the fog, sunlight is a reward, and every player can reach it on their first day. I assume (a) until you answer.
+- **Jay's answer:**
+
 ### Q169. The rewards for a floor boss's first fall: the weapon glow and the Last Blow Shard (2026-12-23, roadmap FB8)
 DESIGN 3.2 promised these two and they were never built. They now are:
 - **The boss glow:** everyone credited with the first kill of a floor boss (the Axe-Lord, the Crowned Aurochs, and later floors' bosses) gets a slow gold shimmer on the weapon in their hand. It is theirs for good: it moves to whatever weapon they pick up and leaves the one they put down. It is only a look: no stats.
