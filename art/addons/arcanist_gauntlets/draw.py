@@ -9,7 +9,14 @@ flame sits in the hand. Nothing is worn on the head (A14).
 
 The flame has no dark outline (the base flame has none); the gauntlets get one where they leave the figure.
 
-  python art/addons/arcanist_gauntlets/draw.py      writes S.png and E.png here and local previews
+In the walk (and standing north and west) the pieces follow the body: the casting arm's drawing and the flame move
+with the base's own small flame, found by its colours in every frame; the swinging arm, which no single drawing can
+follow, is plated by rule along the arm the render's id pass names (parts.py): fist, plate, glowing seam, plate, gilt
+rim, counted from the fist, lit on the upper left. The flame flickers through the eight walk frames (FLICKER) and
+stands straight up and down in every view (Jay, 2026-12-22: "it should be up and down in the hand").
+
+  python art/addons/arcanist_gauntlets/draw.py      writes frames/<look>/<view>_<frame>.png (what the overlay
+                                                    pipeline reads), S E N W.png (standing) and local previews
 """
 import sys
 from pathlib import Path
@@ -20,6 +27,7 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import drawlib as D  # noqa: E402
+import parts as P  # noqa: E402
 
 T = {"Y": ("gilt", 7), "g": ("gilt", 5), "G": ("gilt", 3), "h": ("gilt", 1), "d": ("gilt", 0),
      # blackened steel: a cool lit edge, a mid plate, two shades (the lead, 2026-12-22: gold gauntlets were "gold lumps
@@ -28,7 +36,6 @@ T = {"Y": ("gilt", 7), "g": ("gilt", 5), "G": ("gilt", 3), "h": ("gilt", 1), "d"
      "t": ("torso", 2), "u": ("torso", 1),            # robe, where the base's own small flame is painted out
      "e": ("blaze", 0), "E": ("blaze", 2), "X": ("blaze", 5),
      **{str(i): ("blaze", i) for i in range(8)}}
-EMPTY = {d: D.empty_of("arcanist", d) for d in "SE"}
 
 
 def rows(c, spec):
@@ -125,57 +132,157 @@ OFF_E = [(36, 45, "Yg"),
 LEAN_E = [0]                           # straight up and down (Jay, 2026-12-22)
 
 
-def south(c):
-    rows(c, CAST_S[:6])
-    rows(c, OFF_S)
+# ---- north and west --------------------------------------------------------------------------------------------
+# North: the casting arm is raised past the shoulder and is plated by rule; the flame stands from its fist.
+# West: the casting hand is on the far side, held forward at the height of the brow: only its fist and the flame show.
+FIST_W = [(30, 24, "oooo"),
+          (31, 23, "oIiko"),
+          (32, 23, "oikKo"),
+          (33, 24, "oKo")]
+
+# Where the flame stands in the standing frame (x0, y0 of its 9 x 14 box), its lean, and whether it is mirrored.
+FLAME_AT = {"S": (21, 38, LEAN_S, True), "E": (47, 38, LEAN_E, False),
+            "N": (44, 21, [0], False), "W": (20, 17, [0], True)}
+COVER = {"S": ("torso", 1), "E": ("torso", 1), "N": ("torso", 1), "W": None}      # W: the outline colour (the hood's edge)
 
 
-def east(c):
-    rows(c, OFF_E)
-    rows(c, CAST_E)
+def centroid(m):
+    ys, xs = np.nonzero(m)
+    return (xs.mean(), ys.mean()) if len(xs) else None
 
 
-def draw(d, frame=0):
-    c = D.Canvas("arcanist")
-    {"S": south, "E": east}[d](c)
-    c.outline(keep_inside=EMPTY[d])
-    if d == "S":
-        flame(c, 21, 38, LEAN_S, mirror=True, frame=frame)
-        rows(c, [(47, 31, "0"), (48, 30, "42"), (49, 30, "42"), (50, 29, "2")])     # over the base flame's last pixels
-        rows(c, CAST_S[6:])                       # the hand lies over the flame's foot
+def near(m, target, r):
+    """The pixels of m within r of any pixel of target."""
+    out = np.zeros_like(m)
+    ty, tx = np.nonzero(target)
+    if not len(tx):
+        return out
+    for y, x in zip(*np.nonzero(m)):
+        if ((tx - x) ** 2 + (ty - y) ** 2).min() <= r * r:
+            out[y, x] = True
+    return out
+
+
+def plate_arm(c, pm, arm, length=7.5):
+    """Plate one arm by rule: the pixels the id pass names as this arm, its sleeve trim and its hand, counted from the
+    fist: fist, plate, glowing seam (a hot core at its middle), plate, gilt rim. Lit on the upper left."""
+    A = pm == arm
+    if A.sum() < 3:
+        return
+    C = near(pm == "cuff", A, 2.0) | near(pm == "rune", A, 1.5)      # the sleeve's trim and its rune mark
+    H = near(pm == "hand", A | C, 2.5)
+    F = centroid(H) or centroid(C)
+    if F is None:                                   # no hand or trim in sight: count from the end away from the head
+        hc = centroid(np.isin(pm, ["skin", "hair"]))
+        ys, xs = np.nonzero(A)
+        k = ((xs - hc[0]) ** 2 + (ys - hc[1]) ** 2).argmax()
+        F = (xs[k], ys[k])
+    G = np.zeros_like(A)
+    r = np.full(A.shape, 99.0)
+    for y, x in zip(*np.nonzero(A | C | H)):
+        r[y, x] = float(np.hypot(x - F[0], y - F[1]))
+        G[y, x] = H[y, x] or r[y, x] <= length
+    inside = lambda x, y: 0 <= x < 64 and 0 <= y < 64 and G[y, x]  # noqa: E731
+    seam = [(x, y) for y, x in zip(*np.nonzero(G)) if 3.2 <= r[y, x] < 4.3 and not H[y, x]]
+    core = min(seam, key=lambda q: (q[0] - np.mean([s[0] for s in seam])) ** 2 + (q[1] - np.mean([s[1] for s in seam])) ** 2) if seam else None
+    for y, x in zip(*np.nonzero(G)):
+        lit = (not inside(x - 1, y)) + (not inside(x, y - 1))
+        shade = (not inside(x + 1, y)) + (not inside(x, y + 1))
+        if (x, y) in seam:
+            t = "X" if (x, y) == core else "E" if lit + shade == 0 or lit else "e"
+        elif r[y, x] >= 6.5 and not H[y, x]:
+            t = "Y" if lit > shade else "G" if shade > lit else "g"
+        else:
+            t = ("I" if lit == 2 else "i") if lit > shade else "K" if shade > lit else "k"
+        c.put(x, y, c.col(*T[t]))
+
+
+def shift_of(base, d, i):
+    """How far the casting hand has moved from the standing frame (the base's own small flame, by its colours)."""
+    if i == 0:
+        return 0, 0
+    a, b = centroid(P.ember_mask(base, f"{d}_0")), centroid(P.ember_mask(base, f"{d}_{i}"))
+    return (round(b[0] - a[0]), round(b[1] - a[1])) if a and b else (0, 0)
+
+
+def moved(spec, dx, dy):
+    return [(y + dy, x + dx, s) for y, x, s in spec]
+
+
+def draw(d, frame=0, base="arcanist"):
+    key = f"{d}_{frame}"
+    c = D.Canvas(base)
+    pm = P.parts(base, key)
+    body = np.array(Image.open(D.ART / "output" / base / "frames" / f"{key}.png").convert("RGBA"))[..., 3] > 0
+    dx, dy = shift_of(base, d, frame)
+    # the swinging arm
+    if frame == 0 and d == "S":
+        rows(c, OFF_S)
+    elif frame == 0 and d == "E":
+        rows(c, OFF_E)
     else:
-        rows(c, COVER_E)
-        flame(c, 47, 38, LEAN_E, frame=frame)
+        plate_arm(c, pm, "arm_a")
+    # the casting arm
+    if d == "S":
+        rows(c, moved(CAST_S[:6], dx, dy))
+    elif d == "E":
+        rows(c, moved(CAST_E, dx, dy))
+    elif d == "N":
+        plate_arm(c, pm, "arm_b")
+    else:                                           # the far fist, behind the head
+        fist = D.Canvas(base)
+        rows(fist, moved(FIST_W, dx, dy))
+        fist.px[body] = 0
+        on = fist.px[..., 3] > 0
+        c.px[on] = fist.px[on]
+    c.outline(keep_inside=~body)
+    x0, y0, lean, mirror = FLAME_AT[d]
+    fl = D.Canvas(base)
+    if d == "E":
+        rows(fl, moved(COVER_E, dx, dy))
+    flame(fl, x0 + dx, y0 + dy, lean, mirror=mirror, frame=frame)
+    if d == "S":
+        rows(fl, moved([(47, 31, "0"), (48, 30, "42"), (49, 30, "42"), (50, 29, "2")], dx, dy))
+        rows(fl, moved(CAST_S[6:], dx, dy))          # the hand lies over the flame's foot
+    ember = P.ember_mask(base, key)
+    if d == "W":                                    # the far flame stands behind the figure
+        fl.px[body & ~ember] = 0
+    on = fl.px[..., 3] > 0
+    c.px[on] = fl.px[on]
+    # whatever is left of the base's own small flame: into the new flame where it touches it, else painted out
+    have = c.px[..., 3] > 0
+    blaze = {tuple(v[:3]) for v in c.r["blaze"]}
+    for y, x in zip(*np.nonzero(ember & ~have)):
+        touch = any(0 <= y + j < 64 and 0 <= x + k < 64 and tuple(int(v) for v in c.px[y + j, x + k, :3]) in blaze and c.px[y + j, x + k, 3]
+                    for j in (-1, 0, 1) for k in (-1, 0, 1))
+        c.put(x, y, D.OUTLINE if not COVER[d] else c.col("blaze", 2) if touch else c.col(*COVER[d]))
     return c
 
 
-def composite(base, d, a1=True):
-    im = Image.open(D.ART / "output" / base / "frames" / f"{d}_0.png").convert("RGBA")
-    if a1:
-        im.alpha_composite(Image.open(D.ART / "output" / f"{base}_a1" / "overlay" / f"{d}_0.png").convert("RGBA"))
-    im.alpha_composite(Image.open(HERE / f"{d}.png"))
+def composite(base, d, frame=0, a1=True):
+    im = Image.fromarray(P.dressed(base, f"{d}_{frame}", a1=a1))
+    im.alpha_composite(Image.open(HERE / "frames" / base / f"{d}_{frame}.png"))
     return im
 
 
 if __name__ == "__main__":
     loc = D.ART.parent / ".local" / "review" / "addons" / "gauntlets"
     loc.mkdir(parents=True, exist_ok=True)
-    for d in "SE":
-        draw(d).save(HERE, d)
-        for base in ("arcanist", "arcanist_m"):
+    for base in ("arcanist", "arcanist_m"):
+        (HERE / "frames" / base).mkdir(parents=True, exist_ok=True)
+        for d in "SENW":
+            for i in range(9):
+                c = draw(d, i, base)
+                Image.fromarray(c.px).save(HERE / "frames" / base / f"{d}_{i}.png")
+                if base == "arcanist" and i == 0:
+                    c.save(HERE, d)
             composite(base, d).save(loc / f"g_{base}_{d}.png")
             composite(base, d, a1=False).save(loc / f"g_{base}_{d}_noa1.png")
-        # the flicker, on the standing figure (the walk poses come after the lead passes these two views)
+    for d in "SENW":                                 # the flicker on the standing figure, as first shown to Jay
         strip = Image.new("RGBA", (8 * 64, 64), (128, 128, 128, 255))
-        frames = []
         for k in range(1, 9):
-            im = Image.open(D.ART / "output" / "arcanist" / "frames" / f"{d}_0.png").convert("RGBA")
-            im.alpha_composite(Image.open(D.ART / "output" / "arcanist_a1" / "overlay" / f"{d}_0.png").convert("RGBA"))
-            im.alpha_composite(Image.fromarray(draw(d, k).px))
+            im = Image.fromarray(P.dressed("arcanist", f"{d}_{k}"))
+            im.alpha_composite(Image.open(HERE / "frames" / "arcanist" / f"{d}_{k}.png"))
             strip.alpha_composite(im, ((k - 1) * 64, 0))
-            fr = Image.new("RGBA", (64, 64), (128, 128, 128, 255))
-            fr.alpha_composite(im)
-            frames.append(fr.resize((256, 256), Image.NEAREST).convert("P", palette=Image.ADAPTIVE))
         strip.save(loc / f"flicker_{d}.png")
-        frames[0].save(loc / f"flicker_{d}_4x.gif", save_all=True, append_images=frames[1:], duration=100, loop=0)
     print("drawn")

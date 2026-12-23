@@ -145,6 +145,9 @@ def hand_overlays(base: str, name: str) -> dict:
     import numpy as np
     conf = CONF[name]
     folder = ART / "addons" / conf["hand"]
+    if conf.get("per_frame"):                      # a piece its own draw.py poses frame by frame (a flame that
+        return {f"{d}_{i}": Image.open(folder / "frames" / base / f"{d}_{i}.png").convert("RGBA")       # flickers, an arm
+                for d in "SENW" for i in range(9)}                                                    # that swings)
     ramps = json.loads((ART / "pipeline" / "palette.json").read_text(encoding="utf-8"))["ramps"][conf["ramps"]]
     sp = _sprite(base)
     outline = tuple(sp.rgba(sp.colour("outline")))
