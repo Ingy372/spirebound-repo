@@ -134,3 +134,84 @@ SpireTest.add("town: all Hearthgate NPCs are standing in town", function()
 		end
 	end
 end)
+
+-- The telegraph (boss mechanics design, 2026-12-23): one warning language, at least 1.8 s, safe places, the wind-up pause
+SpireTest.add("telegraph: a danger tile hits who stands on it; a safe place hits everyone off it", function()
+	local P = function(x, y) return { x = x, y = y, z = 7 } end
+	local people = { { name = "On", pos = P(1, 1) }, { name = "Off", pos = P(5, 5) }, { name = "Safe", pos = P(2, 2) } }
+	local hit = SpireBoss.whoIsHit({ P(1, 1) }, nil, people)
+	SpireTest.eq(table.concat(hit, ","), "On", "danger: only the one on the orange tile")
+	hit = SpireBoss.whoIsHit(nil, { P(2, 2), P(1, 1) }, people)
+	SpireTest.eq(table.concat(hit, ","), "Off", "safe: everyone not on a teal tile")
+	hit = SpireBoss.whoIsHit({}, {}, people)
+	SpireTest.eq(#hit, 0, "nothing marked, nobody hit")
+end)
+
+SpireTest.add("telegraph: never under 1.8 s, a Pathfinder adds its share, the circles are the hand-drawn 417 and 418", function()
+	SpireTest.eq(SpireBoss.telegraphMs(600, false), 1800, "a short warning is raised to the floor")
+	SpireTest.eq(SpireBoss.telegraphMs(3000, false), 3000, "a longer one is kept")
+	SpireTest.eq(SpireBoss.telegraphMs(2000, true), 2000 + SpireBoss.PATHFINDER_WARN_MS, "a Pathfinder near adds 0.3 s")
+	SpireTest.eq(SpireBoss.WARN_DANGER, 417, "orange: leave this tile")
+	SpireTest.eq(SpireBoss.WARN_SAFE, 418, "teal: stand here")
+end)
+
+SpireTest.add("telegraph: the old marks go through it, and a winding-up boss lands no ordinary blow", function()
+	local real, seen = SpireBoss.telegraph, nil
+	SpireBoss.telegraph = function(id, spec) seen = spec; return 0 end
+	local ok, err = pcall(SpireBoss.markTiles, 1, { Position(10, 10, 7) }, -150, -260)
+	SpireBoss.telegraph = real
+	if not ok then error(err) end
+	SpireTest.eq(seen ~= nil and #seen.danger == 1 and seen.min == -150 and seen.max == -260, true, "markTiles hands its tiles and damage over")
+	SpireBoss.fights[-77] = { windUntil = 5000 }
+	SpireTest.eq(SpireBoss.windingUp(-77, 4999), true, "winding up until it lands")
+	SpireTest.eq(SpireBoss.windingUp(-77, 5000), false, "then its blows come back")
+	SpireTest.eq(SpireBoss.windingUp(-78, 1), false, "a boss with no fight is not winding up")
+	SpireBoss.fights[-77] = nil
+end)
+
+-- The Axe-Lord's four (boss mechanics design, 2026-12-23)
+SpireTest.add("Axe-Lord: Marked Cleave is a 3x3 every 8 s; Come Closer and Whirl from phase 2; the Stair Cut in phase 3", function()
+	SpireTest.eq(#SpireBoss.squareAround({ x = 5, y = 5, z = 7 }, 1), 9, "a 3x3")
+	SpireTest.eq(#SpireBoss.squareAround({ x = 5, y = 5, z = 7 }, 2), 25, "within 2: 25 tiles, 24 round him")
+	SpireTest.eq(SpireBoss.cutStripe(10, 10, 0), 2, "a stripe")
+	SpireTest.eq(SpireBoss.cutStripe(10, 10, 1), 0, "the next wave hits the stripe that was last before it")
+	SpireTest.eq(SpireBoss.cutStripe(10, 11, 0) == 0 and SpireBoss.cutStripe(10, 11, 1) == 1, true, "a hit stripe is safe the next wave")
+	SpireTest.eq(SpireBoss.cutStripe(9, 11, 0), SpireBoss.cutStripe(10, 10, 0), "stripes run diagonally, like steps")
+	SpireTest.eq(SpireBoss.axeBigOrder(2, 0) .. "," .. SpireBoss.axeBigOrder(2, 1) .. "," .. SpireBoss.axeBigOrder(2, 2), "closer,whirl,closer", "phase 2: in turn")
+	SpireTest.eq(SpireBoss.axeBigOrder(3, 2), "cut", "phase 3 adds the Stair Cut")
+	local A = SpireBoss.AXE
+	SpireTest.eq(A.CLEAVE_EVERY, 8, "the random mark every 8 s (was 6): part of the price")
+	SpireTest.eq(A.CLOSER_MS >= 3000 and A.WHIRL_MS >= 3000 and A.CLEAVE_MS >= 2000 and A.CUT_MS >= 2000, true, "2 s for a step or two, 3 s for three or four tiles")
+end)
+
+SpireTest.add("Axe-Lord: the mechanics come in order, never two big ones at once, and the old random Sentinel calls are gone", function()
+	local real, realPlayers = SpireBoss.telegraph, SpireBoss.playersInArea
+	local seen = {}
+	SpireBoss.telegraph = function(id, spec) table.insert(seen, spec); return spec.ms end
+	local here = WorldPoints["axe_lord_spawn"]
+	local fake = { getPosition = function() return Position(here.x + 3, here.y, here.z) end }
+	SpireBoss.playersInArea = function() return { fake } end
+	local boss = { getId = function() return -91 end, getPosition = function() return Position(here.x, here.y, here.z) end }
+	local state = { phase = 1, flags = {} }
+	local ok, err = pcall(function()
+		SpireBoss.axeLordMechanics(boss, state, 1000)
+		SpireTest.eq(#seen == 1 and seen[1].danger ~= nil and seen[1].safe == nil, true, "phase 1: a cleave")
+		SpireBoss.axeLordMechanics(boss, state, 1004)
+		SpireTest.eq(#seen, 1, "not again within 8 s")
+		state.phase = 2
+		SpireBoss.axeLordMechanics(boss, state, 1010)
+		SpireBoss.axeLordMechanics(boss, state, 1015)
+		local closer = seen[#seen]
+		SpireTest.eq(closer.safe ~= nil and closer.yell == "Come closer!" and closer.pause and closer.root, true, "phase 2: Come Closer, 5 s in")
+		SpireTest.eq(#closer.safe <= 24 and #closer.safe > 0, true, "teal round him (" .. #closer.safe .. " tiles)")
+		local n = #seen
+		SpireBoss.axeLordMechanics(boss, state, 1017)
+		SpireTest.eq(#seen, n, "no cleave right on top of it")
+		SpireBoss.axeLordMechanics(boss, state, 1030)
+		SpireTest.eq(seen[#seen].yell == "Stand back from the blade!" and seen[#seen].danger ~= nil, true, "15 s later: Whirl")
+	end)
+	SpireBoss.telegraph, SpireBoss.playersInArea = real, realPlayers
+	if not ok then error(err) end
+	local mt = MonsterType("Axe-Lord of the Stair")
+	SpireTest.eq(mt ~= nil and #(mt:getSummonList() or {}), 0, "no random Sentinel calls")
+end)

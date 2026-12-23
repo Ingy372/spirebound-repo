@@ -645,6 +645,7 @@ def write(rows, problems, tasks):
            + ", ".join(f"{v:.1f} h at {h} h a day" for h, v in d.band_hours_at_dusk_tasks().items())
            + f" (tools/gen_dusk.py; held to {TASK_CLIMB_FLOOR:.0%} of its {d.BAND_HOURS_MIN:g} h least).")(__import__("gen_dusk")), "",
           *([f"**Warnings (the guard, {TASK_CLIMB_FLOOR:.0%} of the target):**"] + ["- " + w for w in WARNINGS] + [""] if WARNINGS else []),
+          *boss_mechanics_lines(),
           "## Checks", "All checks pass." if not problems else "**Problems:**\n" + "\n".join("- " + p for p in problems)]
     (ROOT / "BALANCE.md").write_text("\n".join(L) + "\n", encoding="utf-8")
 
@@ -1014,6 +1015,49 @@ def reward_problems():
         elif float(r["vs_solo"]) < 0.95 * target:
             out.append(f"reward: a party of four in {r['ground']} earns {r['vs_solo']}x a solo hunter there, want {target}x")
     return out
+
+
+# Boss mechanics (design docs/superpowers/specs/2026-12-23-boss-mechanics-floors-1-2-design.md): each telegraphed
+# mechanic's warning and damage, read from the boss scripts' own tables (NAME_MS = warning, NAME = { min, max }), and what
+# it costs a level-30 and a level-50 character of each kind who ignores it. Health: 185 at level 8, then 5 (casters),
+# 10 (Ranger) or 15 (Vanguard) a level.
+BOSS_MECHANICS = [
+    # (boss, the script, its table, [(key, name, what to do)])
+    ("Axe-Lord of the Stair", "bosses_floor1.lua", "SpireBoss.AXE", [
+        ("CLEAVE", "Marked Cleave (every 8 s; was a 1-tile mark every 6 s)", "step off the orange 3x3"),
+        ("CLOSER", "Come Closer (phases 2-3)", "stand on the teal ring within 2 of him"),
+        ("WHIRL", "Whirl (phases 2-3, 15 s after Come Closer)", "get off the orange within 2 of him"),
+        ("CUT", "The Stair Cut (phase 3, three waves 4 s apart)", "step onto the teal stripe each wave"),
+    ]),
+]
+
+
+def boss_health(level, per):
+    return 185 + per * (level - 8)
+
+
+def boss_mechanics_lines():
+    out = ["## Boss mechanics (2026-12-23)",
+           "Every warned mechanic: the orange circle means leave that tile, the teal circle means stand there; never under "
+           "1.8 s of warning. Each is paid for: the boss lands no ordinary blow while a big one winds up, and the random "
+           "marks come less often. Damage is before the enrage timer. The last columns: one ignored hit at its most, as a "
+           "share of a level-30 / level-50 character's health (caster, Ranger, Vanguard; more with gear).", "",
+           "| Boss | Mechanic | Answer | Warning | Damage | Level 30 caster / Ranger / Vanguard | Level 50 |",
+           "|---|---|---|---|---|---|---|"]
+    for boss, script, table, rows in BOSS_MECHANICS:
+        src = (ROOT / "server/data-spirebound/scripts/spirebound" / script).read_text(encoding="utf-8")
+        m = re.search(re.escape(table) + r"\s*=\s*\{(.*?)\n\}", src, re.S)
+        body = m.group(1) if m else ""
+        for key, name, answer in rows:
+            ms = re.search(r"\b" + key + r"_MS\s*=\s*(\d+)", body)
+            dmg = re.search(r"\b" + key + r"\s*=\s*\{\s*(-?\d+),\s*(-?\d+)\s*\}", body)
+            if not (ms and dmg):
+                out.append(f"| {boss} | {name} | {answer} | ? | ? (not found in {script}) | | |")
+                continue
+            lo, hi = abs(int(dmg.group(1))), abs(int(dmg.group(2)))
+            share = lambda lvl: " / ".join(f"{hi / boss_health(lvl, per):.0%}" for per in (5, 10, 15))
+            out.append(f"| {boss} | {name} | {answer} | {max(int(ms.group(1)), 1800) / 1000:.1f} s | {lo}-{hi} | {share(30)} | {share(50)} |")
+    return out + [""]
 
 
 def main(argv):

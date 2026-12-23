@@ -21,6 +21,7 @@ SpireTest.add("ST1b: Hex Spread is the Spellbreaker's own area spell; Sundering 
 end)
 
 SpireTest.add("ST1b: a boss's marked hit with no Pathfinder near keeps its usual warning", function()
-	SpireTest.eq(SpireBoss.markWarningMs({ Position(10, 10, 7) }, -100, -200), SpireBoss.warningMs(200), "no Pathfinder: the usual warning")
+	SpireTest.eq(SpireBoss.markWarningMs({ Position(10, 10, 7) }, -100, -200), SpireBoss.telegraphMs(SpireBoss.warningMs(200), false), "no Pathfinder: the usual warning")
+	SpireTest.eq(SpireBoss.telegraphMs(600, true) - SpireBoss.telegraphMs(600, false), SpireBoss.PATHFINDER_WARN_MS, "a Pathfinder near adds its share on top")
 	SpireTest.eq(SpireBoss.PATHFINDER_WARN_MS, 300, "a Pathfinder adds 0.3 s")
 end)

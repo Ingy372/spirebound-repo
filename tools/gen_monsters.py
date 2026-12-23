@@ -249,7 +249,8 @@ MONSTERS = {
                                   # review A4-6: one body for the whole party, so most of his coins now go straight to each
                                   # credited fighter's bank (SpireBoss payEach, 10 platinum each); the body keeps a little
                                   loot=[(GOLD, 100000, 100), (PLAT, 100000, 5), (266, 100000, 10), (268, 100000, 10)],
-                                  voices=["The stair is mine!", "None shall climb!"], summons=[("Ruin Sentinel", 2)],
+                                  # boss mechanics (2026-12-23): the random Sentinel calls go; the four guards at 60% stay (bosses_floor1.lua)
+                                  voices=["The stair is mine!", "None shall climb!"],
                                   elements={"physical": 10},
                                   events=["SpireBossHealth", "SpireBossDeath", "SpireBossThink"]),
     # ---------------------------------------------------------------- the Underkeep, Wing 1 (tuned to Floor 2)

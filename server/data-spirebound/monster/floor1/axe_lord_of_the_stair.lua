@@ -32,9 +32,6 @@ monster.voices = {
 	{ text = "The stair is mine!", yell = true },
 	{ text = "None shall climb!", yell = true },
 }
-monster.summon = { maxSummons = 2, summons = {
-	{ name = "Ruin Sentinel", chance = 10, interval = 2000, count = 2 },
-} }
 monster.events = { "SpireBuffDamage", "SpireTwinFangOffhand", "SpireBossHealth", "SpireBossDeath", "SpireBossThink" }
 
 monster.loot = {

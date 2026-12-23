@@ -612,29 +612,27 @@ local function isPilotAccount(player)
 	end
 	return pilotAccount[id]
 end
-if SpireBoss and SpireBoss.markTiles and not SpireBoss.pilotMarksWrapped then
-	local markTiles = SpireBoss.markTiles
-	SpireBoss.pilotMarksWrapped = true
-	SpireBoss.markTiles = function(bossId, tiles, minDmg, maxDmg, minMs, opts)
-		local ok, err = pcall(function()
-			if not tiles or not tiles[1] then
-				return
-			end
-			local parts = {}
-			for _, p in ipairs(tiles) do
-				parts[#parts + 1] = string.format("%d,%d,%d", p.x, p.y, p.z)
-			end
-			local ms = SpireBoss.markWarningMs(tiles, minDmg, maxDmg, minMs)
-			local text = "pilot marks: " .. table.concat(parts, " ") .. " in " .. math.floor(ms)
-			for _, c in ipairs(Game.getSpectators(tiles[1], false, true, 9, 9, 7, 7)) do
-				if isPilotAccount(c) then
-					c:sendTextMessage(MESSAGE_STATUS, text)
-				end
-			end
-		end)
-		if not ok then
-			logger.warn("[Spirebound] pilot marks: {}", tostring(err))
+-- (2026-12-23) every boss warning goes through SpireBoss.telegraph, which calls this: danger tiles as "pilot marks: ..."
+-- (the autopilot already steps off them), safe tiles as "pilot safe: x,y,z ... in ms" (stand on one until it lands)
+if SpireBoss then
+	SpireBoss.pilotNotify = function(kind, tiles, ms)
+		if not tiles or not tiles[1] then
+			return
 		end
-		return markTiles(bossId, tiles, minDmg, maxDmg, minMs, opts)
+		local parts = {}
+		for _, p in ipairs(tiles) do
+			parts[#parts + 1] = string.format("%d,%d,%d", p.x, p.y, p.z)
+		end
+		local text
+		if kind == "safe" then
+			text = "pilot safe: " .. table.concat(parts, " ") .. " in " .. math.floor(ms)
+		else
+			text = "pilot marks: " .. table.concat(parts, " ") .. " in " .. math.floor(ms)
+		end
+		for _, c in ipairs(Game.getSpectators(tiles[1], false, true, 9, 9, 7, 7)) do
+			if isPilotAccount(c) then
+				c:sendTextMessage(MESSAGE_STATUS, text)
+			end
+		end
 	end
 end

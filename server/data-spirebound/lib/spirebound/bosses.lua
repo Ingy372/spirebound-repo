@@ -244,42 +244,162 @@ end
 -- Floor 2 third walk, 2026-12-08: a 0.6 s warning is shorter than two steps).
 function SpireBoss.markWarningMs(tiles, minDmg, maxDmg, minMs)
 	local ms = math.max(SpireBoss.warningMs(math.max(math.abs(minDmg or 0), math.abs(maxDmg or 0))), minMs or 0)
-	if SpireBoss.pathfinderNear(tiles[1]) then
-		ms = ms + SpireBoss.PATHFINDER_WARN_MS
+	return SpireBoss.telegraphMs(ms, SpireBoss.pathfinderNear(tiles[1]))
+end
+
+-- Telegraphed mechanics (design docs/superpowers/specs/2026-12-23-boss-mechanics-floors-1-2-design.md; Jay, 2026-12-23:
+-- "things to dodge, times to move in closer to the boss, times to move away"). One warning language for every boss:
+-- an orange circle (417, hand-drawn) on a tile that is about to be hit, a teal circle (418) on the safe place, both drawn
+-- again every second until it lands; never under 1.8 s (a level-30 character walks about 0.65 s a tile).
+SpireBoss.WARN_DANGER = (SpireFx and SpireFx.EMBER_SIGIL) or 417
+SpireBoss.WARN_SAFE = (SpireFx and SpireFx.FROST_SIGIL) or 418
+SpireBoss.MIN_WARN_MS = 1800
+SpireBoss.REDRAW_MS = 1000
+SpireBoss.landing = false -- true while a telegraph's own blow lands (the wind-up pause does not stop it)
+
+-- The Pilots cannot see an effect on a tile, so the server tells them: dev_pilot.lua fills this in (danger tiles come as
+-- "pilot marks: x,y,z ... in ms", which the autopilot already steps off; safe tiles as "pilot safe: x,y,z ... in ms").
+function SpireBoss.pilotNotify(kind, tiles, ms)
+end
+
+-- Pure: who a landing hits. people = { { name = , pos = {x,y,z} } }. danger: everyone on a danger tile. safe (with
+-- victims given): everyone not standing on a safe tile. Both together: either.
+local function key(p)
+	return p.x .. ":" .. p.y .. ":" .. p.z
+end
+function SpireBoss.whoIsHit(danger, safe, people)
+	local d, sf = {}, {}
+	for _, t in ipairs(danger or {}) do d[key(t)] = true end
+	for _, t in ipairs(safe or {}) do sf[key(t)] = true end
+	local hasSafe = safe and #safe > 0
+	local out = {}
+	for _, who in ipairs(people or {}) do
+		local k = key(who.pos)
+		if d[k] or (hasSafe and not sf[k]) then
+			table.insert(out, who.name)
+		end
 	end
+	return out
+end
+
+-- Pure: the warning before a telegraph lands (the floor, then the Pathfinder's share where one stands near)
+function SpireBoss.telegraphMs(ms, nearPathfinder)
+	return math.max(ms or 0, SpireBoss.MIN_WARN_MS) + (nearPathfinder and SpireBoss.PATHFINDER_WARN_MS or 0)
+end
+
+-- Is this boss winding up (its ordinary blows stop while a big mechanic is warned: the enrage event reads it)
+function SpireBoss.windingUp(bossId, nowMs)
+	local st = SpireBoss.fights[bossId]
+	return st ~= nil and st.windUntil ~= nil and (nowMs or systemTime()) < st.windUntil
+end
+
+-- A boss's yell, in each listener's language (tools/i18n_bosses.py holds the Portuguese and Spanish; its sweep fails a
+-- yell with none)
+function SpireBoss.yell(boss, text)
+	if not boss then return end
+	local pos = boss:getPosition()
+	for _, c in ipairs(Game.getSpectators(pos, false, true, 9, 9, 7, 7)) do
+		local said = (SpireI18n and SpireI18n.t) and SpireI18n.t(c, text) or text
+		boss:say(said, TALKTYPE_MONSTER_YELL, false, c, pos)
+	end
+end
+
+-- The mechanic itself. spec = {
+--   danger = { Position, ... }   tiles about to be hit (orange)
+--   safe = { Position, ... }     the safe place (teal); everyone from victims() not on it is hit
+--   victims = function() -> { players }   who a safe-place mechanic can hit (the boss's room)
+--   hint = { Position, ... }     teal drawn only (a safe stripe beside danger tiles; it changes nobody's hit)
+--   ms = warning, min = , max = (damage, negative), type = COMBAT_..., effect = CONST_ME_... (where it lands)
+--   yell = "text", pause = true (the boss's ordinary blows stop until it lands), root = true (he stands where the
+--   circles were drawn until it lands), onDone = function(namesHit) }
+function SpireBoss.telegraph(bossId, spec)
+	local boss = Creature(bossId)
+	local first = (spec.danger and spec.danger[1]) or (spec.safe and spec.safe[1]) or (boss and boss:getPosition())
+	local ms = SpireBoss.telegraphMs(spec.ms, first and SpireBoss.pathfinderNear(first))
+	if boss and spec.yell then
+		SpireBoss.yell(boss, spec.yell)
+	end
+	local landAt = systemTime() + ms
+	if spec.pause and SpireBoss.fights[bossId] then
+		local st = SpireBoss.fights[bossId]
+		st.windUntil = math.max(st.windUntil or 0, landAt)
+	end
+	local function draw()
+		for _, pos in ipairs(spec.danger or {}) do pos:sendMagicEffect(SpireBoss.WARN_DANGER) end
+		for _, pos in ipairs(spec.safe or {}) do pos:sendMagicEffect(SpireBoss.WARN_SAFE) end
+		for _, pos in ipairs(spec.hint or {}) do pos:sendMagicEffect(SpireBoss.WARN_SAFE) end
+	end
+	local rooted = 0
+	if spec.root and boss and boss:getSpeed() > 0 then
+		rooted = boss:getSpeed()
+		boss:changeSpeed(-rooted)
+	end
+	draw()
+	for t = SpireBoss.REDRAW_MS, ms - 400, SpireBoss.REDRAW_MS do
+		addEvent(function()
+			if Creature(bossId) then draw() end
+		end, t)
+	end
+	local ok, err = pcall(function()
+		if spec.danger and #spec.danger > 0 then SpireBoss.pilotNotify("danger", spec.danger, ms) end
+		if spec.safe and #spec.safe > 0 then SpireBoss.pilotNotify("safe", spec.safe, ms) end
+		if spec.hint and #spec.hint > 0 then SpireBoss.pilotNotify("safe", spec.hint, ms) end
+	end)
+	if not ok then
+		logger.warn("[Spirebound] pilot notify: {}", tostring(err))
+	end
+	addEvent(function()
+		local b = Creature(bossId)
+		if not b then
+			return
+		end
+		if rooted > 0 then
+			b:changeSpeed(rooted)
+		end
+		local people, byName = {}, {}
+		local seen = {}
+		local function add(c)
+			if c and c:isPlayer() and not seen[c:getId()] then
+				seen[c:getId()] = true
+				local p = c:getPosition()
+				table.insert(people, { name = c:getName(), pos = { x = p.x, y = p.y, z = p.z } })
+				byName[c:getName()] = c
+			end
+		end
+		for _, pos in ipairs(spec.danger or {}) do
+			local tile = Tile(pos)
+			for _, c in ipairs(tile and tile:getCreatures() or {}) do add(c) end
+			pos:sendMagicEffect(spec.effect or CONST_ME_HITAREA)
+		end
+		if spec.safe and #spec.safe > 0 and spec.victims then
+			for _, c in ipairs(spec.victims() or {}) do add(c) end
+		end
+		local hit = SpireBoss.whoIsHit(spec.danger, spec.safe, people)
+		SpireBoss.landing = true
+		for _, name in ipairs(hit) do
+			local c = byName[name]
+			if c then
+				pcall(doTargetCombatHealth, b, c, spec.type or COMBAT_PHYSICALDAMAGE, spec.min or 0, spec.max or 0,
+					spec.type and CONST_ME_NONE or CONST_ME_DRAWBLOOD)
+				if spec.effect and not (spec.danger and #spec.danger > 0) then c:getPosition():sendMagicEffect(spec.effect) end
+			end
+		end
+		SpireBoss.landing = false
+		if spec.onDone then
+			spec.onDone(hit)
+		end
+	end, ms)
 	return ms
 end
 
--- Telegraphed hit: show a warning on the tiles, damage whoever still stands there after the warning (warningMs).
--- opts (optional, FB1): { type = COMBAT_..., effect = CONST_ME_..., onDone = function(namesHit) } for a boss whose
--- marked hit is not a physical blow (the Sluice Warden's flood is water)
+-- Telegraphed hit on tiles (the older marks): now drawn and timed by SpireBoss.telegraph (the orange circle, at least
+-- 1.8 s). opts (optional, FB1): { type = COMBAT_..., effect = CONST_ME_..., onDone = function(namesHit) } for a boss
+-- whose marked hit is not a physical blow (the Sluice Warden's flood is water)
 function SpireBoss.markTiles(bossId, tiles, minDmg, maxDmg, minMs, opts)
 	opts = opts or {}
-	for _, pos in ipairs(tiles) do
-		pos:sendMagicEffect(CONST_ME_REDSMOKE)
-	end
-	addEvent(function()
-		local boss = Creature(bossId)
-		if not boss then
-			return
-		end
-		local hit = {}
-		for _, pos in ipairs(tiles) do
-			pos:sendMagicEffect(opts.effect or CONST_ME_HITAREA)
-			local tile = Tile(pos)
-			if tile then
-				for _, c in ipairs(tile:getCreatures() or {}) do
-					if c:isPlayer() then
-						doTargetCombatHealth(boss, c, opts.type or COMBAT_PHYSICALDAMAGE, minDmg, maxDmg, opts.type and CONST_ME_NONE or CONST_ME_DRAWBLOOD)
-						table.insert(hit, c:getName())
-					end
-				end
-			end
-		end
-		if opts.onDone then
-			opts.onDone(hit)
-		end
-	end, SpireBoss.markWarningMs(tiles, minDmg, maxDmg, minMs))
+	return SpireBoss.telegraph(bossId, { danger = tiles, min = minDmg, max = maxDmg,
+		ms = math.max(SpireBoss.warningMs(math.max(math.abs(minDmg or 0), math.abs(maxDmg or 0))), minMs or 0),
+		type = opts.type, effect = opts.effect, onDone = opts.onDone })
 end
 
 function SpireBoss.spawn(name)

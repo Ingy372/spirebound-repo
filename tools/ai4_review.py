@@ -602,6 +602,49 @@ for label, vplace, aplace in (("both inside", "/ai4 house", "/ai4 houseguest"),
 # UKBOSS plays a kill by a test party at the wing's level through the real fight (the mechanics fire; the bots do not
 # dodge, so a party that answers them has it easier). The casters get a mana potion's worth every ten seconds (/uk mana).
 # UKWALK walks Wing 2 from its door through its six rooms to the Drain Matron's chamber.
+# Boss mechanics (2026-12-23, scripts/spirebound/dev_axe.lua): the Axe-Lord's four on real characters through the real
+# fight code (the circles, the hit; ai4_review.py --only BOSSMECH): who each one hits when they stand in the wrong place and when they stand right.
+# One scene at a time (one boss), each scene's characters leave for the temple when it is over.
+def axe_read(L):
+    return [kv for w, kv in L if w == "axeread"]
+
+
+def axe_scene(stand, fire, kind, read_after, step_away=False):
+    steps = [(3, "say", "/axe boss"), (1, "say", "/axe stand " + stand)]
+    if fire:
+        steps.append((1, "say", "/axe fire " + kind))
+    else:
+        steps.append((1, "say", "/axe read none"))
+    if step_away:
+        steps.append((0.8, "say", "/axe stand near"))   # the step off the circle, four tiles (a teleport stands in for the walk)
+        read_after -= 0.8
+    return [steps + [(read_after, "say", "/axe read " + kind), (1, "say", "/axe leave")]]
+
+
+def axe_check(kind, want_hit):
+    def check(L):
+        r = [kv for kv in axe_read(L) if kv.get("kind") == kind]
+        if not r:
+            return False, "no reading"
+        me, age = str(r[-1].get("me")), int(r[-1].get("age", 999))
+        ok = age <= 6 and me == ("1" if want_hit else "0")
+        return ok, "%s landed %ss ago and hit %s; this character %s" % (kind, age, r[-1].get(kind, "-"), "hit" if me == "1" else "not hit")
+    return check
+
+
+for name, stand, fire, kind, hit, delay, after, away in (
+        ("BOSSMECH Axe-Lord Come Closer: in close, safe", "near", False, "closer", False, 0, 4.0, False),
+        ("BOSSMECH Axe-Lord Come Closer: far off, hit", "far", True, "closer", True, 0, 3.6, False),
+        ("BOSSMECH Axe-Lord Whirl: in close, hit", "near", True, "whirl", True, 14, 3.6, False),
+        ("BOSSMECH Axe-Lord Whirl: far off, safe", "far", False, "whirl", False, 14, 4.0, False),
+        ("BOSSMECH Axe-Lord Stair Cut: on the cut stripe, hit", "stripe0", True, "cut", True, 28, 2.6, False),
+        ("BOSSMECH Axe-Lord Stair Cut: on the safe stripe, safe", "stripe1", False, "cut", False, 28, 3.0, False),
+        ("BOSSMECH Axe-Lord Marked Cleave: stays, hit", "far", True, "cleave", True, 42, 2.6, False),
+        ("BOSSMECH Axe-Lord Marked Cleave: steps off, safe", "far", True, "cleave", False, 54, 2.6, True)):
+    CASES.append(dict(name=name, voc=4, level=100, stay=2, delay=delay, logins=axe_scene(stand, fire, kind, after, away),
+                      check=axe_check(kind, hit)))
+
+
 def uk_read(L):
     return [kv for w, kv in L if w == "ukread"]
 

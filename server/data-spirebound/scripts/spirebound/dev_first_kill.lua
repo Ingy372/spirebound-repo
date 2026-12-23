@@ -139,6 +139,14 @@ function cmd.onSay(player, words, param)
 		end
 		counting = true
 		kv.scoped("spirebound-lastblow-pending"):remove(player:getName() .. ":shard")
+		-- Q191: a trophy from an earlier run, and its "given" mark, go, so this run proves the gift afresh
+		kv.scoped("spirebound-firstfall-given"):remove(player:getName() .. ":" .. floor)
+		kv.scoped("spirebound-firstfall-pending"):remove(player:getName() .. ":" .. floor)
+		for _, box in ipairs({ player.getStoreInbox and player:getStoreInbox(), player:getSlotItem(CONST_SLOT_BACKPACK) }) do
+			for _, it in ipairs(box and box:getItems(true) or {}) do
+				if F.isTrophy(it) then it:remove() end
+			end
+		end
 		for f = 1, 2 do
 			while F.useShard(player, f) do end
 		end

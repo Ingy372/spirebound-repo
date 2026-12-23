@@ -1389,6 +1389,9 @@ SpireI18n.register("es", {
 	["How do I wear a title or an aura? Say !title or !aura. Both are earned in play, never bought."] = "¿Cómo uso un título o un aura? Di !title o !aura. Ambos se ganan jugando, nunca se compran.",
 	["Something is broken, or I have a wish for the tower? Say !petition and one sentence; the Arbiter reads them. !ledger shows your page in its ledger."] = "¿Algo está roto, o tengo un deseo para la torre? Di !petition y una frase; el Arbiter las lee. !ledger muestra tu página en su libro.",
 	["How do floors open? When anyone beats a floor's boss, the way up opens for the whole server."] = "¿Cómo se abren los pisos? Cuando alguien vence al jefe de un piso, el camino hacia arriba se abre para todo el servidor.",
+	["Come closer!"] = "¡Acercaos!",
+	["Stand back from the blade!"] = "¡Apartaos de la hoja!",
+	["Down the stair!"] = "¡Escalera abajo!",
 }, {
 	{ "^You fished up (.+)%.$", "Pescaste %1." },
 	{ "^You brought down (.+)%.$", "Derribaste a %1." },

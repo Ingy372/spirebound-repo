@@ -322,7 +322,7 @@ SpireTest.add("floor 2 bosses: every warned hit gives at least a second, even th
 	for name, d in pairs(F2.DMG) do
 		SpireTest.eq(SpireBoss.markWarningMs(here, d[1], d[2], F2.WARN_MS) >= 1000, true, name .. " waits at least 1 s")
 	end
-	SpireTest.eq(SpireBoss.markWarningMs(here, -120, -220) < 1000, true, "the floor is Floor 2's own: other callers keep theirs")
+	SpireTest.eq(SpireBoss.markWarningMs(here, -120, -220) >= SpireBoss.MIN_WARN_MS, true, "every boss's warning is at least 1.8 s now (the telegraph floor, 2026-12-23)")
 end)
 
 -- Round 5 (2026-12-08): a Floor 2 boss with a climber in its sights is still fighting, so it never "recovers" mid-fight

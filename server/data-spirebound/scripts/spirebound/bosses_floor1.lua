@@ -67,12 +67,141 @@ SpireBoss.register("Gate Hound", {
 	respawn = true,
 })
 
+-- The Axe-Lord's four (boss mechanics design, 2026-12-23; Jay: "things to dodge, times to move in closer to the boss,
+-- times to move away"). No health or damage raise: each mechanic is paid for by the random marks coming every 8 s (was
+-- 6) and by no melee or line attack while he winds up (SpireBoss.telegraph pause). Every number is in BALANCE.md.
+SpireBoss.AXE = {
+	CLEAVE_EVERY = 8, CLEAVE_MS = 2000, CLEAVE = { -150, -260 }, -- 1. Marked Cleave: a 3x3 under a random player
+	CLOSER_MS = 3000, CLOSER = { -180, -280 }, CLOSER_R = 2, -- 2. Come Closer: teal within 2 of him, the rest of the hall is hit
+	WHIRL_MS = 3000, WHIRL = { -250, -400 }, WHIRL_R = 2, -- 3. Whirl: orange within 2 of him
+	CUT_MS = 2000, CUT = { -200, -320 }, CUT_WAVES = 3, CUT_GAP = 4, -- 4. The Stair Cut: diagonal stripes, three waves
+	BIG_GAP = 15, -- seconds between big mechanics: phase 2 Come Closer, Whirl; phase 3 Come Closer, Whirl, Stair Cut
+	FIRST_BIG = 5, -- the first big one comes this long after a phase starts
+	CUT_NEAR = 7, -- stripes are drawn within this many tiles of a player (the hall is 28 by 22)
+}
+
+-- Pure: the tiles within r of c (a square), the centre included
+function SpireBoss.squareAround(c, r)
+	local out = {}
+	for dx = -r, r do
+		for dy = -r, r do
+			table.insert(out, Position(c.x + dx, c.y + dy, c.z))
+		end
+	end
+	return out
+end
+
+-- Pure: the Stair Cut's stripe of a tile in a wave: 0 is hit, 1 is the safe stripe (it is not hit next wave either)
+function SpireBoss.cutStripe(x, y, wave)
+	return (x + y + wave) % 3
+end
+
+-- Pure: which big mechanic comes next in this phase (step counts from 0)
+function SpireBoss.axeBigOrder(phase, step)
+	local order = phase >= 3 and { "closer", "whirl", "cut" } or { "closer", "whirl" }
+	return order[(step % #order) + 1]
+end
+
+local function inRoom(pos, nw, se)
+	return pos.x >= nw.x and pos.x <= se.x and pos.y >= nw.y and pos.y <= se.y and pos.z == nw.z
+end
+
+local function floorTile(pos)
+	local t = Tile(pos)
+	return t and t:getGround() and not t:hasProperty(CONST_PROP_BLOCKSOLID) and true or false
+end
+
+-- One of the four now (the fight's own timing calls it; the test copies' /axe fire too). target: the cleave's player.
+-- SpireBoss.axeTrace[kind] = the names it hit, when it lands (the checks read it).
+SpireBoss.axeTrace = {}
+function SpireBoss.axeFire(boss, kind, target)
+	local A, id = SpireBoss.AXE, boss:getId()
+	local nw, se = WorldPoints["boss_room_floor1_nw"], WorldPoints["boss_room_floor1_se"]
+	local function done(hit) SpireBoss.axeTrace[kind] = { hit = hit, at = os.time() } end
+	if kind == "cleave" then
+		local p = (target or boss):getPosition()
+		local tiles = {}
+		for _, pos in ipairs(SpireBoss.squareAround(p, 1)) do
+			if floorTile(pos) then table.insert(tiles, pos) end
+		end
+		SpireBoss.telegraph(id, { danger = tiles, ms = A.CLEAVE_MS, min = A.CLEAVE[1], max = A.CLEAVE[2], onDone = done })
+		return
+	end
+	local bp = boss:getPosition()
+	if kind == "closer" then
+		local safe = {}
+		for _, pos in ipairs(SpireBoss.squareAround(bp, A.CLOSER_R)) do
+			if (pos.x ~= bp.x or pos.y ~= bp.y) and floorTile(pos) then table.insert(safe, pos) end
+		end
+		SpireBoss.telegraph(id, { safe = safe, ms = A.CLOSER_MS, min = A.CLOSER[1], max = A.CLOSER[2], pause = true,
+			root = true, yell = "Come closer!", effect = CONST_ME_GROUNDSHAKER,
+			victims = function() return SpireBoss.playersInArea(nw, se) end, onDone = done })
+	elseif kind == "whirl" then
+		local danger = {}
+		for _, pos in ipairs(SpireBoss.squareAround(bp, A.WHIRL_R)) do
+			if floorTile(pos) then table.insert(danger, pos) end
+		end
+		SpireBoss.telegraph(id, { danger = danger, ms = A.WHIRL_MS, min = A.WHIRL[1], max = A.WHIRL[2], pause = true,
+			root = true, yell = "Stand back from the blade!", effect = CONST_ME_HITAREA, onDone = done })
+	else
+		for wave = 0, A.CUT_WAVES - 1 do
+			addEvent(function()
+				local b = Creature(id)
+				if not b then return end
+				local danger, hint, seen = {}, {}, {}
+				for _, pl in ipairs(SpireBoss.playersInArea(nw, se)) do
+					for _, pos in ipairs(SpireBoss.squareAround(pl:getPosition(), A.CUT_NEAR)) do
+						local k = pos.x .. ":" .. pos.y
+						if not seen[k] and inRoom(pos, nw, se) and floorTile(pos) then
+							seen[k] = true
+							local s = SpireBoss.cutStripe(pos.x, pos.y, wave)
+							if s == 0 then table.insert(danger, pos) elseif s == 1 then table.insert(hint, pos) end
+						end
+					end
+				end
+				SpireBoss.telegraph(id, { danger = danger, hint = hint, ms = A.CUT_MS, min = A.CUT[1], max = A.CUT[2],
+					pause = true, yell = wave == 0 and "Down the stair!" or nil, effect = CONST_ME_HITAREA, onDone = done })
+			end, wave * A.CUT_GAP * 1000)
+		end
+	end
+end
+
+function SpireBoss.axeLordMechanics(boss, state, now)
+	local A, f = SpireBoss.AXE, state.flags
+	local nw, se = WorldPoints["boss_room_floor1_nw"], WorldPoints["boss_room_floor1_se"]
+	local players = SpireBoss.playersInArea(nw, se)
+	if #players == 0 then
+		return
+	end
+	local id = boss:getId()
+	-- the big mechanics, from phase 2 on, one every 15 s in turn
+	if state.phase >= 2 then
+		if f.bigPhase ~= state.phase then
+			f.bigPhase, f.nextBig = state.phase, now + A.FIRST_BIG
+			f.bigStep = f.bigStep or 0
+		end
+		if now >= f.nextBig and not SpireBoss.windingUp(id) then
+			f.nextBig = now + A.BIG_GAP
+			local kind = SpireBoss.axeBigOrder(state.phase, f.bigStep)
+			f.bigStep = f.bigStep + 1
+			f.nextMark = math.max(f.nextMark or 0, now + 4) -- no cleave on top of a big one
+			SpireBoss.axeFire(boss, kind)
+			return
+		end
+	end
+	-- 1. Marked Cleave: a 3x3 under a random player, every 8 s
+	if (not f.nextMark or now >= f.nextMark) and not SpireBoss.windingUp(id) then
+		f.nextMark = now + A.CLEAVE_EVERY
+		SpireBoss.axeFire(boss, "cleave", players[math.random(#players)])
+	end
+end
+
 SpireBoss.register("Axe-Lord of the Stair", {
 	floor = FLOOR, kind = "floor", spawnPoint = "axe_lord_spawn",
 	roomNW = "boss_room_floor1_nw", roomSE = "boss_room_floor1_se",
 	onThink = function(boss, state, now)
 		local hpPct = boss:getHealth() / boss:getMaxHealth()
-		-- Phase 2 at 60%: summon four Sentinel guards (once; RV1: a raid boss, Q78); mark covers 2 tiles
+		-- Phase 2 at 60%: summon four Sentinel guards (once; RV1: a raid boss, Q78); Come Closer and Whirl begin
 		if state.phase == 1 and hpPct <= 0.60 then
 			state.phase = 2
 			boss:say("Guards! To me!", TALKTYPE_MONSTER_YELL)
@@ -80,7 +209,7 @@ SpireBoss.register("Axe-Lord of the Stair", {
 				Game.createMonster("Ruin Sentinel", boss:getPosition(), true, false)
 			end
 		end
-		-- Phase 3 below 25%: drops the axe, draws a long curved blade; 3-tile line toward the furthest player
+		-- Phase 3 below 25%: drops the axe, draws a long curved blade (the Stair Cut joins his big mechanics)
 		if state.phase == 2 and hpPct <= 0.25 then
 			state.phase = 3
 			boss:say("Enough! Face the blade!", TALKTYPE_MONSTER_YELL)
@@ -89,38 +218,7 @@ SpireBoss.register("Axe-Lord of the Stair", {
 			o.lookHead, o.lookBody, o.lookLegs, o.lookFeet, o.lookAddons = 0, 0, 0, 0, 0
 			boss:setOutfit(o)
 		end
-		if not state.flags.nextMark or now >= state.flags.nextMark then
-			state.flags.nextMark = now + 6
-			local players = SpireBoss.playersInArea(WorldPoints["boss_room_floor1_nw"], WorldPoints["boss_room_floor1_se"])
-			if #players == 0 then
-				return
-			end
-			local tiles = {}
-			if state.phase < 3 then
-				local p = players[math.random(#players)]:getPosition()
-				table.insert(tiles, Position(p.x, p.y, p.z))
-				if state.phase == 2 then
-					table.insert(tiles, Position(p.x + 1, p.y, p.z))
-				end
-				SpireBoss.markTiles(boss:getId(), tiles, -150, -260) -- RV1 (a raid again, Q78): was 110-200 for a party of 5
-			else
-				-- furthest player, 3-tile line from the boss toward them
-				local bp, far, best = boss:getPosition(), nil, -1
-				for _, pl in ipairs(players) do
-					local d = bp:getDistance(pl:getPosition())
-					if d > best then
-						far, best = pl, d
-					end
-				end
-				local tp = far:getPosition()
-				local dx = tp.x == bp.x and 0 or (tp.x > bp.x and 1 or -1)
-				local dy = tp.y == bp.y and 0 or (tp.y > bp.y and 1 or -1)
-				for i = 1, 3 do
-					table.insert(tiles, Position(bp.x + dx * i, bp.y + dy * i, bp.z))
-				end
-				SpireBoss.markTiles(boss:getId(), tiles, -220, -360) -- RV1 (a raid again, Q78): was 160-260 for a party of 5
-			end
-		end
+		SpireBoss.axeLordMechanics(boss, state, now)
 	end,
 	onFirstKill = function(credit, lastHit, duration)
 		if not Floors.onlyTesters(credit) and Floors.recordClear(FLOOR, credit, lastHit, duration) then
@@ -385,6 +483,12 @@ function enrage.onHealthChange(creature, attacker, primaryDamage, primaryType, s
 				SpireBoss.recordHit(st, attacker:getName(), healed, now)
 			end
 		end
+	end
+	-- a boss winding up a telegraphed mechanic does not also land its ordinary blows (the mechanic is paid for by them;
+	-- design docs/superpowers/specs/2026-12-23-boss-mechanics-floors-1-2-design.md); the mechanic's own blow still lands
+	if state and primaryType ~= COMBAT_HEALING and creature:isPlayer() and not SpireBoss.landing
+		and SpireBoss.windingUp(attacker:getId()) then
+		return 0, primaryType, 0, secondaryType
 	end
 	if state and primaryType ~= COMBAT_HEALING and creature:isPlayer() then
 		-- soaking the boss's hits counts half (R9)

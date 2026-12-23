@@ -161,7 +161,8 @@ import i18n_commands    # the replies to the player commands (!pvp, !house...); 
 import i18n_recent      # the lines added before the friends' beta (riding, HL15, spells, rent, chests, companions, shop)
 import i18n_windows     # the pop-up windows (buttons, choices) and the Journal's pages
 import i18n_moderation  # PL14: a report's number, a GM's answer, a ban
-NPC_ROWS = i18n_npc_floor1.ROWS + i18n_npc_floor2.ROWS + i18n_commands.ROWS + i18n_recent.ROWS + i18n_moderation.ROWS + i18n_windows.ROWS
+import i18n_bosses      # the bosses' yells (telegraphed mechanics, 2026-12-23)
+NPC_ROWS = i18n_npc_floor1.ROWS + i18n_npc_floor2.ROWS + i18n_commands.ROWS + i18n_recent.ROWS + i18n_moderation.ROWS + i18n_windows.ROWS + i18n_bosses.ROWS
 NPC_DONE = i18n_npc_floor1.DONE + i18n_npc_floor2.DONE
 for _row in NPC_ROWS:
     _kind, *_r = marked_row(*_row)
