@@ -27,6 +27,10 @@ HL9 = ["crowned_aurochs", "fell_wether", "mesa_wyrmling", "sunscale"]
 PL4 = ["vault_warden", "keep_warden", "drowned_warden", "deep_sentinel", "ember_sprite"]
 SENT = {**{f"hl9_{k}": ROOT / ".local/review/hl9/finish" / f"{k}_E.png" for k in HL9},
         **{f"pl4_{k}": ROOT / ".local/review/pl4/finish" / f"{k}_E.png" for k in PL4}}
+# the four Floor 1 figures redrawn as true east views, each approved by Jay on 2026-12-23 (the Keep Warden last, with
+# his mace upright): frozen the same way with  python art/sketches/prep_projects.py --lock-east
+EAST = ["vault_warden_east", "keep_warden_east", "drowned_warden_east", "ember_sprite_east"]
+SENT.update({f"pl4_{k}": ROOT / ".local/review/pl4/finish" / f"{k}_E.png" for k in EAST})
 VIEWS = ("E", "S", "N", "W")
 
 
@@ -125,8 +129,14 @@ def verify():
 if __name__ == "__main__":
     if "--verify" in sys.argv:
         sys.exit(1 if verify() else 0)
+    if "--lock-east" in sys.argv:
+        for k in EAST:
+            if not studio.Project(f"pl4_{k}").data.get("locks"):
+                lock_all(f"pl4_{k}")
+        sys.exit(1 if verify() else 0)
     for k in HL9:
         make_hl9(k)
     for n in SENT:
-        lock_all(n)
+        if not n.endswith("_east"):
+            lock_all(n)
     sys.exit(1 if verify() else 0)

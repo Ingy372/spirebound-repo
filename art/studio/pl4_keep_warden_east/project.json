@@ -2,10 +2,13 @@
  "name": "pl4_keep_warden_east",
  "size": 64,
  "views": [
-  "E"
+  "E",
+  "S",
+  "N",
+  "W"
  ],
  "diagonal": false,
- "note": "",
+ "note": "standing east frame as sent to Jay 2026-12-23, every part locked; S, N and W are empty and wait for his answer",
  "palette": {},
  "layers": [
   {
@@ -51,9 +54,37 @@
    "locked": false
   }
  ],
- "locks": {},
+ "locks": {
+  "E/gate": "b2f8b3bd8a97e4ec",
+  "E/legs": "1902cb79db4c5fc1",
+  "E/body": "5e9c45c1ffa704a1",
+  "E/helm": "630ceac9aea9e28d",
+  "E/mace": "3c8e3505f9d92554",
+  "E/outline": "fe36b3c7a8ae26dc"
+ },
  "frames": {
   "E": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ],
+  "S": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ],
+  "N": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ],
+  "W": [
    {
     "name": "stand",
     "ms": 0,

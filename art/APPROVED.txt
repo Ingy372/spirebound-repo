@@ -3,6 +3,7 @@
 # To change one on purpose (only when Jay asks), run:  FORCE=1 sh art/pipeline/render.sh <name>
 # Keep this list in step with the folder: python tools/art_approved.py
 # fell_pony_c taken off 2026-12-23: it was listed when installed, but Jay: "the fell pony was never approved. i dont like the neck/head area still."
+# fell_pony_c back on 2026-12-23 evening: Jay marked the one place ("this is the area that is messed up and needs work. everything else on the pony is good."), and approved its rework (the throat); installed again for playtest on the lead's word.
 # Corpses for the three monsters with no fitting Tibia corpse (Jay, 2026-11-26: "Approve all three"; art/CORPSE_RULES.md)
 # Gate Hound corpse (Jay, 2026-11-26: "Approve it"; Q67b)
 # Floor 1 placeholder creatures drawn by the art session (Jay, 2026-11-27: "approved, put them in the game")
@@ -51,6 +52,7 @@ dapple_fawn
 dorrow
 drain_matron
 elder_sproutling
+fell_pony_c
 gate_hound
 glasswing
 goldback_toad

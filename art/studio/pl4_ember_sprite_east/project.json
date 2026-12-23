@@ -2,10 +2,13 @@
  "name": "pl4_ember_sprite_east",
  "size": 64,
  "views": [
-  "E"
+  "E",
+  "S",
+  "N",
+  "W"
  ],
  "diagonal": false,
- "note": "",
+ "note": "standing east frame as sent to Jay 2026-12-23, every part locked; S, N and W are empty and wait for his answer",
  "palette": {},
  "layers": [
   {
@@ -51,9 +54,37 @@
    "locked": false
   }
  ],
- "locks": {},
+ "locks": {
+  "E/shadow": "8cecbf4418a46991",
+  "E/hand_far": "a6a37730f96cb6a5",
+  "E/flame": "e84f8e443d4fa3a6",
+  "E/cage": "1aae511fa4c476c3",
+  "E/hand_near": "83b5c219fe302457",
+  "E/outline": "f16edab3c1a99314"
+ },
  "frames": {
   "E": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ],
+  "S": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ],
+  "N": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ],
+  "W": [
    {
     "name": "stand",
     "ms": 0,
