@@ -560,6 +560,42 @@ function F2.stillFighting(boss, state, now)
 	end
 end
 
+-- (PL2, 2026-12-23) the Aurochs' fight area is the whole hall down to the stair landing. f2_boss_nw .. f2_boss_se
+-- cover only the hall floor; players come up the stairs into the antechamber at f2_boss_exit, 7 rows south of it,
+-- and the Aurochs walked out to fight them there. Nobody counted as in its room, so the fight reset every 30 seconds
+-- and it healed to full: eight Pilots at level 55 fought it 11 minutes and it never went below 65%. The point is made
+-- here from the map's own points (the hall's east edge, one row past the landing), so no map file changes.
+F2.HALL_SE = "f2_boss_hall_se"
+function F2.hallBox()
+	local nw, se, exit = WorldPoints.f2_boss_nw, WorldPoints.f2_boss_se, WorldPoints.f2_boss_exit
+	if not (nw and se and exit) then
+		return nil
+	end
+	if not WorldPoints[F2.HALL_SE] then
+		WorldPoints[F2.HALL_SE] = Position(se.x, math.max(se.y, exit.y + 1), se.z)
+	end
+	return nw, WorldPoints[F2.HALL_SE]
+end
+F2.hallBox()
+
+-- Pure: is pos inside the box nw .. se (same floor)?
+function F2.inBox(pos, nw, se)
+	return pos.z == nw.z and pos.x >= nw.x and pos.x <= se.x and pos.y >= nw.y and pos.y <= se.y
+end
+
+-- The Aurochs stays in its hall: if it is ever outside the fight area it is put back on its spawn point, so the count
+-- of climbers in its room is right wherever a party stands. Returns true when it was moved.
+function F2.holdInHall(boss)
+	local nw, se = F2.hallBox()
+	local home = WorldPoints.f2_boss_spawn
+	if not (nw and home) or F2.inBox(boss:getPosition(), nw, se) then
+		return false
+	end
+	boss:teleportTo(home)
+	logger.info("[Spirebound] Crowned Aurochs left its hall: put back on its spawn point")
+	return true
+end
+
 -- ------------------------------------------------------------------ registration
 
 SpireBoss.register("Horn Brute", {
@@ -578,8 +614,11 @@ SpireBoss.register("Horn Brute", {
 
 SpireBoss.register("Crowned Aurochs", {
 	floor = FLOOR, kind = "floor", spawnPoint = "f2_boss_spawn",
-	roomNW = "f2_boss_nw", roomSE = "f2_boss_se",
-	onThink = function(boss, state, now) F2.stillFighting(boss, state, now); F2.aurochsThink(boss, state, now) end,
+	roomNW = "f2_boss_nw", roomSE = F2.HALL_SE,
+	onThink = function(boss, state, now)
+		F2.holdInHall(boss)
+		F2.stillFighting(boss, state, now); F2.aurochsThink(boss, state, now)
+	end,
 	-- the first kill does exactly what bosses_floors.lua did for Floor 2 before HL7
 	onFirstKill = function(credit, lastHit, duration)
 		local n = FLOOR

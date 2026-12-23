@@ -340,3 +340,60 @@ SpireTest.add("floor 2 bosses: a boss still fighting someone does not count as u
 	SpireF2Bosses.stillFighting(fake(140, 100), far, 1070)
 	SpireTest.eq(far.lastPlayerDamage, 1000, "a target out of the hall does not")
 end)
+
+-- (PL2, 2026-12-23) the Aurochs' fight area covers every tile a climber can stand on in its hall, the stair landing
+-- included: eight Pilots fought it from the landing for 11 minutes and its fight reset six times (nobody counted as
+-- in its room). Walks the real map from the landing over every open tile of level 4.
+SpireTest.add("floor 2 bosses: the Crowned Aurochs' fight area holds the whole hall and the stair landing", function()
+	local def = SpireBoss.defs["Crowned Aurochs"]
+	local nw, se = WorldPoints[def.roomNW], WorldPoints[def.roomSE]
+	local exit = WorldPoints.f2_boss_exit
+	SpireTest.eq(nw ~= nil and se ~= nil and exit ~= nil, true, "the hall's points exist")
+	SpireTest.eq(F2.inBox(exit, nw, se), true, "the stair landing is in the fight area")
+	-- every open tile reachable on foot from the landing is inside it
+	local seen, queue, outside, n = {}, { exit }, {}, 0
+	local function key(p) return p.x .. ":" .. p.y end
+	seen[key(exit)] = true
+	while #queue > 0 and n < 4000 do
+		local p = table.remove(queue)
+		n = n + 1
+		if not F2.inBox(p, nw, se) then
+			table.insert(outside, p.x .. "," .. p.y)
+		end
+		for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) do
+			local q = Position(p.x + d[1], p.y + d[2], p.z)
+			local t = not seen[key(q)] and Tile(q)
+			if t and t:getGround() and not t:hasProperty(CONST_PROP_BLOCKSOLID) then
+				seen[key(q)] = true
+				table.insert(queue, q)
+			end
+		end
+	end
+	SpireTest.eq(n > 300 and n < 4000, true, "the walk covered the hall (" .. n .. " tiles)")
+	SpireTest.eq(#outside, 0, "open tiles outside the fight area: " .. table.concat(outside, " ", 1, math.min(#outside, 8)))
+	-- a climber standing on the landing keeps the fight on (no reset), an empty hall still resets
+	local inRoom = F2.inBox(exit, nw, se) and 1 or 0
+	local now = os.time()
+	local state = { started = now - 100, lastPlayerDamage = now - 5 }
+	SpireTest.eq(SpireBoss.shouldReset(state, now, inRoom), false, "a climber on the landing: the fight goes on")
+	SpireTest.eq(SpireBoss.shouldReset(state, now + SpireBoss.RESET_EMPTY + 1, inRoom), false, "and still after 30 s")
+	local empty = { started = now - 100, lastPlayerDamage = now - 5 }
+	SpireBoss.shouldReset(empty, now, 0)
+	SpireTest.eq(SpireBoss.shouldReset(empty, now + SpireBoss.RESET_EMPTY + 1, 0), true, "an empty hall still resets")
+end)
+
+-- (PL2, 2026-12-23) a Crowned Aurochs outside its hall is put back on its spawn point; inside, it is left alone
+SpireTest.add("floor 2 bosses: the Crowned Aurochs is held in its hall", function()
+	local nw, se = F2.hallBox()
+	local home = WorldPoints.f2_boss_spawn
+	local moved
+	local function fake(pos)
+		return { getPosition = function() return pos end, teleportTo = function(_, to) moved = to end }
+	end
+	moved = nil
+	SpireTest.eq(F2.holdInHall(fake(WorldPoints.f2_boss_exit)), false, "on the landing it stays")
+	SpireTest.eq(moved, nil, "and is not moved")
+	SpireTest.eq(F2.holdInHall(fake(Position(se.x + 5, se.y + 5, se.z))), true, "outside the hall it is moved")
+	SpireTest.eq(moved and moved.x == home.x and moved.y == home.y and moved.z == home.z, true, "back to its spawn point")
+	SpireTest.eq(F2.holdInHall(fake(Position(home.x, home.y, home.z - 1))), true, "on another level too")
+end)
