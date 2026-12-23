@@ -18,6 +18,15 @@ server's limit); the extra accounts come from tools/raid_accounts.sh.
     python tools/raid_play.py phases <n> <boss> <HH:MM:SS>  the fight per boss phase: time, damage dealt a second, each
                                                         Pilot's damage taken a minute, potions and deaths
 
+Group content by Jay's rules (2026-12-22: the party forms, shops and gets ready in the temple and leaves together; the
+tank draws the boss with Rally Cry; healers keep the tank above 90%), played by the night testers' own code:
+    python tools/raid_play.py group-prep <boss> <n> <level> [tier]  (Pilots logged out) the real player of the level;
+                                                        for Floor 2 at Highrest's temple in Floor 2's quest gear
+    python tools/raid_play.py open-ways                 (raid server stopped) the Passes of Floors 1 and 2 open
+    python tools/raid_play.py group <boss> <n> <level>  temple, party, shops, blessings, the walk, the door, the fight
+                                                        by party.py's rules; its report and the per-phase numbers
+    python tools/raid_play.py group-selftest            offline check of the above (no client, no server)
+
 With SPIRE_CLIENT_SET=raid set, every command plays on the raid test server (tools/raid_server.sh, its own ports and
 database) instead of Jay's live server.
 
@@ -247,7 +256,7 @@ def realkit(level: int, n: int):
     return "\n".join(out)
 
 
-def phases(n: int, boss: str, since: str):
+def phases(n: int, boss: str, since: str, roster=None):
     """PL2: a fight's numbers per phase. The boss's health comes from the server log's [bosslog] lines (dev_bosslog.lua,
     every 5 s); each Pilot's damage taken, potions and deaths from its client log, put on the server's clock by its
     login line. Phases: the boss's own (phase=1, 2, 3 in the log). since: the server log time the fight began after,
@@ -300,7 +309,7 @@ def phases(n: int, boss: str, since: str):
         lines.append(f"  phase {ph}: {a:%H:%M:%S} to {b:%H:%M:%S}, {secs:.0f} s, boss health {h0} to {h1}: "
                      f"{(h0 - h1) / secs:.0f} a second dealt")
     d = logdir()
-    for tag, name, _a in raid(n):
+    for tag, name, _a in (roster or raid(n)):
         p = d / f"autopilot_log_{tag}.txt"
         if not p.exists() or name not in logins:
             lines.append(f"  {name}: no log or no login")
@@ -345,6 +354,386 @@ def phases(n: int, boss: str, since: str):
                          + (f", {v['deaths']} death" if v["deaths"] else ""))
         lines.append(f"  {name} ({CLASS[VOC[tag]]}): lowest {low}%; " + "; ".join(parts))
     return "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------------------------- group content (PL2)
+# (Jay, 2026-12-22, through the lead) "if they are doing any group content, they always need to party before they leave
+# the temple area ... all forming of the party, gearing up, anything else should be done before leaving"; "vanguard
+# needs to be spamming the spell to draw aggro ... the healers need to heal the tank when he drops below 90% health. its
+# top priority tank stays alive". A boss measurement is played by the night testers' own code, pointed at the raid test
+# server, so the two can never drift: tools/nightrun/head.py's Tester (shops, blessings, potions, the spell rotation, a
+# fair client: no test command and 10 frames a second) and tools/nightrun/party.py's Party (ready_up in the temple,
+# at_door, the tank in first, the not-trusted mark). The client's own rules come with it (autopilot.lua: Rally Cry on
+# cooldown for the tank of a boss fight, the others wait for its first cast, healers keep the tank above 90%).
+# Only what a night party cannot hold is added here: more than four members, and the way to Floor 2's bosses.
+GROUP = [  # tag (the client's files), character, account (two per account: Canary's limit), class
+    ("vanguard", "Pilot Vanguard", "autopilot", "Vanguard"), ("ranger", "Pilot Ranger", "autopilot", "Ranger"),
+    ("arcanist", "Pilot Sage", "autopilot2", "Arcanist"), ("mystic", "Pilot Healer", "autopilot3", "Mystic"),
+    ("vanguard2", "Pilot Bulwark", "autopilot3", "Vanguard"), ("ranger2", "Pilot Scout", "autopilot2", "Ranger"),
+    ("mystic2", "Pilot Seer", "autopilot4", "Mystic"), ("ranger3", "Pilot Archer", "autopilot4", "Ranger"),
+    ("arcanist2", "Pilot Magus", "autopilot5", "Arcanist"), ("mystic3", "Pilot Mender", "autopilot5", "Mystic"),
+]
+# boss -> the floor, where the party waits before going in (outside the boss's room: head.py NEEDS_PARTY), the boss's
+# own spot (the tank's chase home) and rounds of a minute at most. door None: the labyrinth's last teleport sets the
+# party down at the hall (party.py labyrinth). Floor 1's Gate Hound is played on the way to the Axe-Lord, as the night
+# party plays it: its kill and a Stonehorn Ram are two of the Stair Key's three pieces, earned in the game.
+GROUP_BOSSES = {
+    "hound": dict(floor=1, boss="Gate Hound", door="gate_pass_1", home="gate_hound_spawn"),
+    "axe": dict(floor=1, boss="Axe-Lord of the Stair", door=None, home="axe_lord_spawn"),
+    "brute": dict(floor=2, boss="Horn Brute", door=(2156, 1082, 7), home="f2_field_spawn", rounds=8),
+    "aurochs": dict(floor=2, boss="Crowned Aurochs", door=None, home="f2_boss_spawn", rounds=12),
+}
+F2_LABYRINTH = ("f2_lab1_up", "f2_lab2_up", "f2_lab3_up")   # the teleports up, z 7, 6 and 5 (maps/floor2_spire.py)
+F2_TEMPLE, F2_TOWN = "f2_temple", 3                          # Highrest's temple; its town id (maps/layout_floor.py: n + 1)
+GROUP_OUT = ROOT / ".local" / "raid" / "group"
+
+
+def group_roster(n: int):
+    return GROUP[:n]
+
+
+def raid_set():
+    """The night testers' modules, pointed at the raid test server and its client (never the night server: nothing
+    here starts, stops or reads it). Returns (NC, HD, PT, WD)."""
+    sys.path.insert(0, str(ROOT / "tools" / "nightrun"))
+    import client as NC                                  # noqa: E402
+    import head as HD                                    # noqa: E402
+    import party as PT                                   # noqa: E402
+    import watchdog as WD                                # noqa: E402
+    if getattr(NC, "_raid_set", False):
+        return NC, HD, PT, WD
+    NC.CLIENT, NC.NAME = ROOT / ".local" / "client_raid", "otclient_raid"
+    NC.LOGIN_PORT, NC.GAME_PORT = 8680, 7672
+    NC.OUT = ROOT / ".local" / "raid"
+    night_wsl = NC.wsl
+    NC.wsl = lambda cmd, timeout=900: night_wsl(cmd.replace("spirebound_night", "spirebound_raid"), timeout)
+    NC.server = lambda action="status": "raid_play: the night server is not this tool's"   # never the night server
+    HD.CHEST_MEMORY = NC.OUT / "chests.json"
+    for tag, _nm, _acc, cls in GROUP:
+        HD.CLASSES[tag] = cls
+    PT.FIGHTS.update({b["boss"]: (None, b["home"], b.get("rounds", 10)) for b in GROUP_BOSSES.values()
+                      if b["boss"] not in PT.FIGHTS})
+    NC._raid_set = True
+    return NC, HD, PT, WD
+
+
+def raid_party_class(PT, HD):
+    class RaidParty(PT.Party):
+        """party.py's Party for up to ten, on Floor 1 or 2. Every rule is the night party's own method; only who the
+        members are, where they stand when gathered, and Floor 2's temple, Pass and labyrinth are told to it."""
+
+        def __init__(self, testers, out, floor):
+            super().__init__(testers, out)
+            self.order, self.floor = [t.tag for t in testers], floor
+
+        def members(self):
+            return [self.m[k] for k in self.order if k in self.m]
+
+        def gather(self, point, label):
+            w = HD.wp()
+            p = tuple(w[point]) if isinstance(point, str) else tuple(point)
+            if self.floor == 2:      # ready_up gathers at Hearthgate's temple and labyrinth() at Floor 1's Pass
+                if p == tuple(HD.places()["temple hearthgate"]):
+                    p, label = tuple(w[F2_TEMPLE]), label.replace("the temple", "Highrest's temple")
+                elif p == tuple(w["gate_pass_1"]):
+                    p, label = tuple(w["f2_gate_pass_1"]), label.replace("the Pass", "Floor 2's Pass")
+
+            def fn(t):
+                i = self.order.index(t.tag)
+                goal = (p[0] + (i % 3) - 1, p[1] + (i // 3), p[2])   # three a row, nobody on another
+                for _ in range(3):
+                    if not t.st or t.st.get("z") != p[2]:
+                        return
+                    if max(abs(t.st["x"] - goal[0]), abs(t.st["y"] - goal[1])) <= 3:
+                        return
+                    t.play(PT.PP.walk_steps(PT.here(t.st), goal), f"party: to {label}")
+            self.together(fn, label)
+            far = {t.tag: PT.here(t.st) for t in self.members()
+                   if t.st and (t.st.get("z") != p[2] or max(abs(t.st["x"] - p[0]), abs(t.st["y"] - p[1])) > 6)}
+            if far:
+                self.note("not_gathered", at=label, who=far)
+            return not far
+
+        def labyrinth(self):
+            if self.floor != 2:
+                return super().labyrinth()
+            keep = PT.LABYRINTH
+            PT.LABYRINTH = F2_LABYRINTH          # the same climb, Floor 2's teleports
+            try:
+                return super().labyrinth()
+            finally:
+                PT.LABYRINTH = keep
+    return RaidParty
+
+
+def group_prep(boss: str, n: int, level: int, tier: int):
+    """Before the run, in the database and the temple (as realkit is): the real player of the level, and for Floor 2
+    at Highrest's temple with Highrest as home, wearing Floor 2's class quest weapon and armour at that tier (the
+    night testers' kit-up gets them on Floor 1 only). The Pilots must be logged out; nothing here goes near a boss."""
+    out = [realkit(level, n)]
+    names = ",".join(f"'{nm}'" for _t, nm, _a, _c in group_roster(n))
+    if GROUP_BOSSES[boss]["floor"] == 2:
+        sys.path.insert(0, str(ROOT / "maps"))
+        x, y, z = AP.world_points()[F2_TEMPLE]
+        raid_sql(f"UPDATE players SET town_id={F2_TOWN}, posx={x}, posy={y}, posz={z} WHERE name IN ({names})")
+        moves = {}
+        for tag, name, _acc in [(t, nm, a) for t, nm, a in RAID if nm in names]:
+            moves[tag] = [{"do": "say", "text": f"/pilot gear {tier} 2"}, {"do": "inventory"}, {"do": "watch", "seconds": 2}]
+        for tag, name, acc in [(t, nm, a) for t, nm, a in RAID if nm in names]:
+            out.append(cp("start", "--as", tag, "--char", name, "--account", acc).strip().splitlines()[0])
+        out.append(cp("party", json.dumps(moves), "--noshot")[-600:])
+        for tag in moves:
+            out.append(cp("stop", "--as", tag).strip())
+    return "\n".join(out)
+
+
+def open_ways(floor_rec: dict | None = None) -> str:
+    """The raid database's floor records with the field bosses down (Floors.isLabyrinthOpen): a kill by test accounts
+    never opens a gate (Floors.onlyTesters), so the walk in to the Axe-Lord and the Aurochs needs the Pass opened here,
+    as on a server where players have opened it. Run only while the raid server is stopped (it keeps the store in
+    memory). floor_rec: for the self-check, {key: value hex} instead of the database."""
+    import struct
+    now = struct.pack("<d", float(int(__import__("time").time())))
+
+    def entry(key: str, payload: bytes) -> bytes:
+        k = key.encode()
+        body = b"\x0a" + bytes([len(k)]) + k + b"\x12" + bytes([len(payload)]) + payload
+        return b"\x0a" + bytes([len(body)]) + body
+
+    rows = floor_rec if floor_rec is not None else dict(
+        ln.split("\t") for ln in raid_sql("SELECT key_name, HEX(value) FROM kv_store WHERE key_name LIKE "
+                                          "'spirebound-floors.floor-%'").splitlines() if "\t" in ln)
+    done = {}
+    for n in (1, 2):
+        key = f"spirebound-floors.floor-{n}"
+        v = bytes.fromhex(rows.get(key, "2A00"))
+        if v[:1] != b"\x2a" or v[1] >= 0x80 or len(v) != v[1] + 2:
+            raise SystemExit(f"open_ways: {key} is not the small record this expects ({v.hex()[:40]}...)")
+        inner = v[2:]
+        if b"fieldBossDeadAt" not in inner:
+            inner += entry("fieldBossDeadAt", b"\x19" + now)
+        new = b"\x2a" + bytes([len(inner)]) + inner
+        done[key] = new.hex().upper()
+        if floor_rec is None and new != v:
+            raid_sql(f"DELETE FROM kv_store WHERE key_name='{key}'; INSERT INTO kv_store (key_name, timestamp, value) "
+                     f"VALUES ('{key}', {int(__import__('time').time() * 1000)}, UNHEX('{done[key]}'))")
+    return done if floor_rec is not None else "the field bosses of Floors 1 and 2 count as down in the raid database"
+
+
+def group_fight(boss: str, n: int, level: int):
+    """The whole of one boss measurement by the night testers' rules: all meet in the temple, shop, get blessed and
+    form the party there (checked from every client), leave together, wait at the door for everyone and a full tank,
+    the tank goes in first; then the fight in rounds of a minute (party.py), and the per-phase numbers (phases)."""
+    import threading
+    import time
+    NC, HD, PT, WD = raid_set()
+    sys.path.insert(0, str(ROOT / "tools" / "nightrun"))
+    import night as NT                                    # noqa: E402 (kit_up: weapon, quest rewards, tiers in the game)
+    spec = GROUP_BOSSES[boss]
+    out = GROUP_OUT / (time.strftime("%Y-%m-%d_%H%M") + f"_{boss}_{n}")
+    out.mkdir(parents=True, exist_ok=True)
+    roster = group_roster(n)
+    for tag, name, acc, _c in roster:
+        NT.TESTERS[tag] = (name, acc)
+    (out / "run.json").write_text(json.dumps(dict(start=time.time(), boss=boss, n=n, level=level, party=True)), encoding="utf-8")
+    wd = WD.Watchdog(out, NC.write_dir(), ROOT / ".local" / "raid" / "server.log")
+    testers = [HD.Tester(tag, name, acc, out, wd) for tag, name, acc, _c in roster]
+    for t in testers:
+        for i in range(3):
+            NC.path(t.tag, i).unlink(missing_ok=True)
+    since = None
+    pt = raid_party_class(PT, HD)(testers, out, spec["floor"])
+    try:
+        if spec["floor"] == 1:
+            NT.kit_up(testers, out, [t.tag for t in testers])     # the night party's own start (Floor 1 only)
+        else:
+            def login(t):
+                t.client.start()
+            ths = [threading.Thread(target=login, args=(t,), daemon=True) for t in testers]
+            for th in ths:
+                th.start()
+                time.sleep(20)                  # one at a time into the game, as kit_up does
+            for th in ths:
+                th.join(400)
+        pt.note("start", members={t.tag: t.client.character for t in pt.members()}, snap=pt.snapshot())
+        w = HD.wp()
+        if boss in ("hound", "axe"):
+            pt.ready_up("before the Gate Hound")
+            pt.gather(GROUP_BOSSES["hound"]["door"], "the Pass")
+            since = time.strftime("%H:%M:%S")
+            res = pt.fight("Gate Hound", w[GROUP_BOSSES["hound"]["home"]])
+            if boss == "axe":
+                if any(v < 3 for v in pt.key_count().values()):
+                    pt.gather(PT.WATCHTOWER, "the Old Watchtower")
+                    pt.ram_lap()
+                pt.note("stair_key", storage=pt.key_count())
+                pt.ready_up("before the labyrinth")
+                pt.gather("gate_pass_1", "the Pass again")
+                if pt.labyrinth():
+                    since = time.strftime("%H:%M:%S")
+                    res = pt.fight(spec["boss"], w[spec["home"]])
+                else:
+                    pt.note("no_hall", z={t.tag: t.st.get("z") for t in pt.members()})
+        else:
+            # Floor 2's Pass gate stands in the Horn Brute's arena: the way to the Aurochs goes through the Brute, as
+            # Floor 1's goes through the Gate Hound; after it the party readies again in Highrest, as the night party
+            # does before its labyrinth (the Brute is back 10 minutes after a kill: met again on the way, it is fought)
+            brute = GROUP_BOSSES["brute"]
+            pt.ready_up("before the Horn Brute")
+            pt.gather(brute["door"], "the Horn Brute's door")
+            since = time.strftime("%H:%M:%S")
+            pt.fight(brute["boss"], w[brute["home"]])
+            if boss == "aurochs":
+                pt.ready_up("before the labyrinth")
+                pt.gather(brute["door"], "the Pass again")
+                pt.gather("gate_pass_1", "the Pass's gate")
+                if not pt.labyrinth():
+                    pt.note("no_hall", z={t.tag: t.st.get("z") for t in pt.members()})
+                    raise HD.StopRun()
+                since = time.strftime("%H:%M:%S")
+                pt.fight(spec["boss"], w[spec["home"]])
+    except HD.StopRun:
+        pass
+    finally:
+        for t in testers:
+            try:
+                t.client.stop()
+            except Exception:                    # noqa: BLE001
+                pass
+    lines = PT.report(out)
+    if since:
+        lines += ["", "## Per phase", "", "```", phases(n, boss, since, [(t, nm, a) for t, nm, a, _c in roster]), "```"]
+    (out / "group.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return "\n".join(lines) + f"\n(written to {out / 'group.md'})"
+
+
+def group_selftest() -> bool:
+    """Offline (no client, no server): the roster, the rules wired to the night party's own methods, the ways in, and
+    the not-trusted mark."""
+    NC, HD, PT, WD = raid_set()
+    ok = True
+
+    def bad(msg):
+        nonlocal ok
+        ok = False
+        print("raid_play group selftest:", msg)
+    per_acc = {}
+    for tag, name, acc, cls in GROUP:
+        per_acc[acc] = per_acc.get(acc, 0) + 1
+        voc_of = {nm: VOC[t] for t, nm, _a in RAID}
+        if HD.CLASSES.get(tag) != cls or voc_of.get(name) != {"Vanguard": 4, "Ranger": 3, "Arcanist": 1, "Mystic": 2}[cls] \
+                or (name, acc) not in {(nm, a) for _t, nm, a in RAID}:
+            bad(f"{name}'s class {cls} differs from the raid's own")
+    if max(per_acc.values()) > 2:
+        bad(f"more than two characters on one account: {per_acc}")
+    if [t for t, *_ in group_roster(4)] != list(PT.ORDER):
+        bad("a party of four is not the night party's four")
+    if NC.write_dir().parts[-1] != "otclient_raid" or NC.LOGIN_PORT != 8680 or "raid" not in NC.server():
+        bad("the testers are not pointed at the raid test server")
+    w = HD.wp()
+    for b in GROUP_BOSSES.values():
+        if b["home"] not in w:
+            bad(f"no named point {b['home']}")
+        door = b["door"] if isinstance(b["door"], tuple) else w.get(b["door"]) if b["door"] else None
+        if door and HD.party_room(tuple(door)):
+            bad(f"{b['boss']}'s door {door} is inside a boss's room")
+    for p in F2_LABYRINTH + (F2_TEMPLE, "f2_gate_pass_1"):
+        if p not in w:
+            bad(f"no named point {p}")
+    if not ok:
+        return False
+    # the walk in exists on the map, and goes into no boss's room before the door
+    # (the gate tile itself is shut on the map file the planner reads and opens in the game, as Floor 1's does: the
+    # walk onto it is the client's own, party.py walk_steps' fallback). The first leg may enter no boss's room.
+    g = tuple(w["f2_gate_pass_1"])
+    legs = [(tuple(w[F2_TEMPLE]), GROUP_BOSSES["brute"]["door"], True),
+            (GROUP_BOSSES["brute"]["door"], (g[0], g[1] + 4, g[2]), False),
+            ((g[0], g[1] - 4, g[2]), tuple(w["f2_lab1_up"]), False),
+            (tuple(w["f2_lab2_down"]), tuple(w["f2_lab2_up"]), False),
+            (tuple(w["f2_lab3_down"]), tuple(w["f2_lab3_up"]), False)]
+    for a, b, clear in legs:
+        steps = PT.PP.walk_steps(a, b)
+        if len(steps) < 2 and max(abs(a[0] - b[0]), abs(a[1] - b[1])) > 8:
+            bad(f"no planned path from {a} to {b}")
+        inside = [s["to"] for s in steps if HD.party_room(tuple(s["to"]))]
+        if clear and inside:
+            bad(f"the way from {a} to {b} goes through a boss's room at {inside[0]}")
+
+    # the party's own rules, played by stand-in testers (no client): Floor 2's temple and Pass, ten members gathered
+    # apart, the night party's ready_up, and a fight reached unready marked not to be trusted
+    class Fake:
+        def __init__(self, tag, cls, pos, shield=5):
+            self.tag, self.cls = tag, cls
+            self.client = type("C", (), {"character": tag})()
+            self.st = {"x": pos[0], "y": pos[1], "z": pos[2], "shield": shield, "health": 100, "maxHealth": 100,
+                       "bagIds": [[266, 60], [268, 80]], "around": [], "messages": []}
+            self.goals = []
+
+        def play(self, steps, label):
+            for s in steps:
+                if s.get("to"):
+                    self.goals.append(tuple(s["to"]))
+                    self.st.update(x=s["to"][0], y=s["to"][1], z=s["to"][2])
+                if s.get("do") == "party":
+                    self.st["shield"] = 5
+            return self.st
+
+        def total(self, k):
+            return 0
+
+        def messages(self, st=None):
+            return []
+
+        def town(self, why):
+            pass
+
+        def needs_town(self):
+            return False
+    import tempfile
+    tmp = Path(tempfile.mkdtemp(prefix="raidgroup_"))
+    t2 = tuple(w[F2_TEMPLE])
+    fakes = [Fake(tag, cls, (t2[0] + 20 + i, t2[1] + 15, t2[2])) for i, (tag, _n, _a, cls) in enumerate(GROUP)]
+    rp = raid_party_class(PT, HD)(fakes, tmp, 2)
+    if len(rp.members()) != 10 or rp.lead.tag != "vanguard":
+        bad("the raid party does not hold ten with the Vanguard leading")
+    PT.PP.walk_steps = (lambda f: (lambda a, b, fight=True: [{"do": "walk", "to": list(b)}]))(PT.PP.walk_steps)
+    rp.gather(HD.places()["temple hearthgate"], "the temple, to get ready")
+    spots = {tuple((f.st["x"], f.st["y"])) for f in fakes}
+    if len(spots) != 10 or any(max(abs(f.st["x"] - t2[0]), abs(f.st["y"] - t2[1])) > 4 for f in fakes):
+        bad(f"ten did not gather apart at Highrest's temple: {sorted(spots)}")
+    if not rp.ready_up("in the self-check"):
+        bad(f"ready_up refused a ready party: {rp.events[-1]}")
+    fakes[3].st["shield"] = 0
+    rp.ready = False
+    rp.m["vanguard"].st["around"] = []
+    PT.FIGHTS["Horn Brute"] = (None, "f2_field_spawn", 1)
+    res = rp.fight("Horn Brute", w["f2_field_spawn"])
+    if not any("not ready" in u for u in res["untrusted"]) or not any("outside the party" in u for u in res["untrusted"]):
+        bad(f"a fight reached unready and unpartied was not marked: {res['untrusted']}")
+    rep = "\n".join(PT.report(tmp))
+    if "NOT TO BE TRUSTED" not in rep:
+        bad("the report does not carry the not-trusted mark")
+    PT.FIGHTS["Horn Brute"] = (None, "f2_field_spawn", GROUP_BOSSES["brute"]["rounds"])
+    # Floor 2's gates in the floor records: the field boss added once, the record otherwise kept
+    raw = {"spirebound-floors.floor-1": "2A490A170A0A626F73734465616441741209190000C020A8CADA410A170A06637265646974120D220B0A"
+                                         "090A074C6F6164626F740A150A086475726174696F6E1209190000000000000000",
+           "spirebound-floors.floor-2": "2A170A150A086F70656E656441741209190000C020A8CADA41"}
+    got = open_ways(raw)
+    again = open_ways(got)
+    for k, v in got.items():
+        b = bytes.fromhex(v)
+        if b"fieldBossDeadAt" not in b or not v.startswith("2A") or raw[k][4:] not in v or len(b) != b[1] + 2:
+            bad(f"open_ways wrote a wrong record for {k}: {v}")
+        if again[k] != v:
+            bad(f"open_ways is not idempotent for {k}")
+    # the client side of Jay's rules is there (the testers' session wrote it; these lines are what this relies on)
+    pilot = (ROOT / "client/modules/game_autopilot/autopilot.lua").read_text(encoding="utf-8")
+    for need in ("local at = c:getName():find('Vanguard') and 90 or 70", "taunt (tank of a boss fight)",
+                 "local rallied = (rallyHeard[step.leader] or 0) >= stepT", "plan.fair and (plan.fps or 10)"):
+        if need not in pilot:
+            bad(f"the client no longer has: {need}")
+    print(f"raid_play group selftest: {'PASS' if ok else 'FAIL'}")
+    return ok
 
 
 def make_client(name="raid") -> str:
@@ -393,6 +782,14 @@ def main(argv):
         print(f"first hit at {first}, kill at {kill}" + (f": {kill - first:.0f} s" if first and kill else ": no kill"))
     elif cmd == "skills":
         print(set_skills(int(rest[0]) if rest else 10))
+    elif cmd == "group":
+        print(group_fight(rest[0], int(rest[1]), int(rest[2])))
+    elif cmd == "group-prep":
+        print(group_prep(rest[0], int(rest[1]), int(rest[2]), int(rest[3]) if len(rest) > 3 else 3))
+    elif cmd == "open-ways":
+        print(open_ways())
+    elif cmd == "group-selftest":
+        sys.exit(0 if group_selftest() else 1)
     elif cmd == "client":
         print(make_client(rest[0] if rest else "raid"))
     elif cmd == "stop":
