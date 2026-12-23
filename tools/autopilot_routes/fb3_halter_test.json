@@ -1,0 +1,79 @@
+{
+ "character": "Pilot Vanguard",
+ "noSpells": true,
+ "note": "FB3 on the map session's test copy (SPIRE_CLIENT_SET=mw): the First Saddle's last oat cake through the game's path, the haltered pony and the stable in look 2359",
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "say",
+   "text": "/pilot emptybag"
+  },
+  {
+   "do": "say",
+   "text": "/nq saddle"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "say",
+   "text": "/hl10 goto meadow"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "shot",
+   "name": "fb3h_meadow"
+  },
+  {
+   "do": "say",
+   "text": "/hl10 cake"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "shot",
+   "name": "fb3h_haltered"
+  },
+  {
+   "do": "say",
+   "text": "/hl10 state"
+  },
+  {
+   "do": "say",
+   "text": "/hl10 goto nearhome"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "shot",
+   "name": "fb3h_led"
+  },
+  {
+   "do": "say",
+   "text": "/hl10 goto stable"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "shot",
+   "name": "fb3h_stable"
+  },
+  {
+   "do": "say",
+   "text": "/hl10 state"
+  }
+ ]
+}
