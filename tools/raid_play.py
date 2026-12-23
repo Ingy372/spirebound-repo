@@ -417,6 +417,7 @@ GROUP_BOSSES = {
 }
 F2_LABYRINTH = ("f2_lab1_up", "f2_lab2_up", "f2_lab3_up")   # the teleports up, z 7, 6 and 5 (maps/floor2_spire.py)
 F2_TEMPLE, F2_TOWN = "f2_temple", 3                          # Highrest's temple; its town id (maps/layout_floor.py: n + 1)
+AXE_HALL = [(1231, 1024, 4), (1222, 1021, 4), (1226, 1030, 4), (1239, 1024, 4), (1228, 1016, 4)]   # the hall, walked to find him
 GROUP_OUT = ROOT / ".local" / "raid" / "group"
 
 
@@ -497,6 +498,18 @@ def raid_party_class(PT, HD):
             if far:
                 self.note("not_gathered", at=label, who=far)
             return not far
+
+        def find_boss(self, boss, points):
+            """(2026-12-23) The Axe-Lord leaves its spawn point (found 11 tiles west of it after a restart): the night
+            party's fight waits at the spawn, sees nothing for two rounds and gives up. The party walks the hall
+            together, point by point, until a member sees the boss; the fight then starts from there."""
+            for i, pt_ in enumerate(points):
+                if self.seen(boss):
+                    break
+                self.gather(pt_, f"the hall, looking for {boss} ({i + 1})")
+            s = self.seen(boss)
+            self.note("found", boss=boss, seen=s, at=PT.here(self.lead.st) if self.lead.st else None)
+            return tuple(PT.here(self.lead.st)) if s and self.lead.st else None
 
         def labyrinth(self):
             if self.floor != 2:
@@ -621,7 +634,8 @@ def group_fight(boss: str, n: int, level: int):
             pt.gather("gate_pass_1", "the Pass")
             if pt.labyrinth():
                 since = time.strftime("%H:%M:%S")
-                pt.fight(spec["boss"], w[spec["home"]])
+                found = pt.find_boss(spec["boss"], AXE_HALL)
+                pt.fight(spec["boss"], found or w[spec["home"]])
             else:
                 pt.note("no_hall", z={t.tag: t.st.get("z") for t in pt.members()})
         elif boss == "hound":
