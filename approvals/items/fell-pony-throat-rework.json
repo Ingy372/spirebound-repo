@@ -3,12 +3,16 @@
   "title": "Fell Pony: the jaw, throat and neck front reworked where you marked it",
   "kind": "art",
   "date": "2026-12-23",
-  "status": "open",
+  "status": "answered",
   "ask": "Is that area right now? Only that spot changed (33 pixels); the rest of the pony is untouched.",
   "recommend": "Yes. The notch behind the jaw is closed and the neck front falls in one line.",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/pony_head/pony_throat_sheet.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve fell-pony-throat-rework",
+    "date": "2026-12-23"
+  }
 }
