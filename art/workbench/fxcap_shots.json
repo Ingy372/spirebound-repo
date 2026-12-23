@@ -220,31 +220,23 @@
    "class": "R",
    "title": "Missile 101 Long arrow",
    "says": "Lance Shot (Ranger, level 47)",
-   "setup": [
-    "/pilot heal"
-   ],
    "cast": [
     {
      "words": "lance shot",
-     "dir": "north"
+     "dir": "west"
     }
    ],
-   "seconds": 2.6,
-   "length": 1400,
+   "seconds": 2.8,
+   "length": 1500,
    "tiles": [
-    3,
-    7
+    11,
+    3
    ],
-   "monsters": 0,
    "at": [
-    0,
-    -2
+    -2,
+    0
    ],
-   "place": [
-    1153,
-    1270,
-    7
-   ]
+   "monsters": 0
   },
   {
    "name": "408_violet_bolt",

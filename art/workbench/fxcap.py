@@ -314,6 +314,13 @@ def make_client() -> Path:
         raise SystemExit("fxcap: could not point the filming client at its test server (init.lua changed?)")
     init.write_text(t, encoding="utf-8")
     shutil.copytree(ROOT / "client" / "modules", CLIENT / "modules", dirs_exist_ok=True)
+    # today's effect and missile pack into this copy: the test client it was copied from may be a pack behind (on
+    # 2026-12-23 it had no missile 101, so the long arrow was wiped at every refresh and never showed in a film)
+    import subprocess
+    r = subprocess.run([sys.executable, str(ROOT / "tools" / "install_effects.py"), "client", str(CLIENT)],
+                       capture_output=True, text=True)
+    if r.returncode:
+        raise SystemExit("fxcap: could not install the effect pack in the filming client:\n" + (r.stdout + r.stderr)[-600:])
     return CLIENT
 
 
