@@ -1497,6 +1497,20 @@ def p_rotation_mystic():
     return _rotation("Mystic", 22, "bandit_road")
 
 
+def p_cook():
+    """FB4 (c): raw meat in the bag: it cooks Seared Meat at the inn's oven (finding the recipe first) and eats it."""
+    how = prepare("Vanguard", level=20, add=((3577, 5),), clear_loot=True)
+    p = Proof("cook", "Vanguard")
+    try:
+        p.start()
+        settled(p.t)
+        p.t.cook_meal()
+        n = getattr(p.t, "meals", 0)
+        return n == 1, f"meals cooked and eaten {n}; notes {[x for x in getattr(p.t, 'notes', []) if 'cook' in x.lower()][-2:]} [{how}]", p
+    finally:
+        p.stop()
+
+
 PROOFS = {"own_ranger": p_own_ranger, "own_crossbow": p_own_crossbow, "own_caster": p_own_caster,
           "found_weapon": p_found_weapon, "resupply": p_resupply, "weapon10": p_weapon10, "yard": p_yard, "ground_choice": p_ground_choice,
           "give_up": p_give_up, "sell_bank": p_sell_bank, "tier": p_tier, "attack_one": p_attack_one,
@@ -1508,7 +1522,7 @@ PROOFS = {"own_ranger": p_own_ranger, "own_crossbow": p_own_crossbow, "own_caste
           "fill_up": p_fill_up, "junk": p_junk, "heal_marks": p_heal_marks, "stand": p_stand, "phases": p_phases,
           "task": p_task, "quest_level": p_quest_level, "rotation_vanguard": p_rotation_vanguard,
           "rotation_ranger": p_rotation_ranger, "rotation_arcanist": p_rotation_arcanist,
-          "rotation_mystic": p_rotation_mystic}
+          "rotation_mystic": p_rotation_mystic, "cook": p_cook}
 OFFLINE = {"f2_choice", "f2_no_boss"}         # rule proofs with no client and no server (they run beside a night run)
 
 

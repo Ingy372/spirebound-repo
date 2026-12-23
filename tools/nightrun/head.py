@@ -444,6 +444,7 @@ def chest_spot(gid, frm):
     return best
 
 
+OVEN, MEAT, SEARED = (1222, 1303, 7), 3577, 22187   # the Lantern & Lark's kitchen oven (maps/hearthgate.py), raw meat, Seared Meat
 STEP_DOWN = 6          # (lead, 2026-12-23) a ground stepped down to tops out at most this many levels under its own
 
 
@@ -823,9 +824,45 @@ class Tester:
             return why
         return None
 
+    def cook_meal(self):
+        """(lead, 2026-12-23, roadmap FB4 c) a player with raw meat cooks it at the Lantern & Lark's oven before selling
+        anything, then eats the dish for its boost (Seared Meat: Cooking 0, the spiced meal for 30 minutes of play). The
+        first time it finds the recipe through Try new; after that it picks the dish and presses Cook."""
+        st = self.st
+        if not st or floor_of(st) != 1 or count(st, (MEAT,)) == 0 or self.played - getattr(self, "meal_at", -1e9) < 1800:
+            return
+        self.play([{"do": "walk", "to": [OVEN[0] + 1, OVEN[1], OVEN[2]], "near": list(OVEN), "within": 1, "timeout": 40}],
+                  "to the inn's oven")
+        steps = [{"do": "use", "at": list(OVEN)}, {"do": "wait", "seconds": 1}]
+        if getattr(self, "cook_known", False):
+            steps += [{"do": "modal", "choice": "seared meat", "button": "Cook", "timeout": 6}]
+        else:
+            steps += [{"do": "modal", "button": "Try new", "timeout": 6},
+                      {"do": "modal", "choice": "meat", "button": "Add", "timeout": 6},
+                      {"do": "modal", "button": "Cook these", "timeout": 6}]
+        steps += [{"do": "modal", "button": "Close", "timeout": 6}, {"do": "wait", "seconds": 1}]
+        had = count(st, (SEARED,))
+        st = self.play(steps, "cook at the oven")
+        said = " | ".join(m for m in self.messages(st) if "seared" in m.lower() or "cook" in m.lower() or "recipe" in m.lower())
+        if count(st, (SEARED,)) > had:
+            self.cook_known = True
+            st = self.play([{"do": "useitem", "id": SEARED}, {"do": "wait", "seconds": 1}], "eat the seared meat")
+            self.meal_at = self.played
+            self.meals = getattr(self, "meals", 0) + 1
+            self.note(f"cooked and ate Seared Meat at the inn's oven ({said[-120:]})")
+        else:
+            self.meal_at = self.played                   # not tried again for half an hour
+            self.wd.trouble(self, "cooking", f"no dish from the inn's oven: {said[-200:] or 'nothing said'}")
+
     def town(self, why):
         before = count(self.st, HP_POTIONS) + count(self.st, MANA_POTIONS)
         try:
+            try:
+                self.cook_meal()
+            except StopRun:
+                raise
+            except Exception as e:                       # cooking must never end the run
+                self.wd.trouble(self, "errand", f"cooking failed: {e!r}")
             self._town(why)
             self.town_errands()
         finally:
