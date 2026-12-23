@@ -4,8 +4,9 @@ Status: design only, nothing built. Roadmap FX1. Everything here is **Claude's c
 quotes Jay. Jay, 2026-12-23: "mostly art work, so lets get to designing." The land, the town and the maps are in the
 master file, `2026-12-23-floor3-design.md`; pets, quests, people and prices are the life session's.
 
-Four questions are open for Jay: Q175 (the floor boss), Q176 (how hard regrowth bites), Q177 (whether fog hides
-monsters) and Q178 (the experience rate from level 61). This document assumes the recommended answer to each.
+Two questions are open for Jay: Q175 (the floor boss) and Q176 (how hard regrowth bites); this document assumes the recommended
+answer to each. He said yes to Q177 (Fog Lurkers hide in marked patches of thick fog) and Q178 (4 times the experience from level 61)
+on 2026-12-23.
 
 ## 0. The short version
 
@@ -16,8 +17,8 @@ monsters) and Q178 (the experience rate from level 61). This document assumes th
 - **The best hunting is the Husk Hollows**, which needs three or four people, as Jay asked.
 - **The two bosses teach the floor.** The Mossback Warden must be stripped of its moss. The Sleeping Trunk never moves: the
   party has to split up, cut its roots, and wake the friends it puts to sleep.
-- **One problem to fix first (section 6):** from level 61 on, Floor 2 gives about 1.8 times as much experience an hour as
-  Floor 3. Nobody would hunt here until that is changed.
+- **One problem, fixed first (section 6, build step 1):** from level 61 on, Floor 2 gave about 1.8 times as much experience an
+  hour as Floor 3. Since 2026-12-23 Floor 3 gives 1.9 times as much as Floor 2 at level 75.
 
 ## 1. The rule of the floor: regrowth
 
@@ -290,7 +291,9 @@ Matched to Floor 2's share of a level at the posted level, whatever the experien
 
 ## 6. The climb from 60 to 90
 
-### 6.1 What the tool says today (`tools/balance.py`, run 2026-12-23, passes untouched)
+**Sections 6.1 and 6.2 are the state before the fix**, kept to show why it was made. Section 6.3 says what was built.
+
+### 6.1 What the tool said before the fix (`tools/balance.py`, 2026-12-23)
 
 Floor 3 as a whole at level 75: 197 kills, 36,847 base experience and 14,000 gold an hour, 2,061 gold of supplies, **16.0
 hours** from 60 to 90 (target 16; 10.7 for a fully rested character).
@@ -338,10 +341,20 @@ made Floor 3's monsters worth less to fit that 15. Floor 2's were made for 3 and
 - The jump is also felt as a jolt: level 60 takes 1.75 hours and level 61 about 20 minutes.
 - `balance.py --check` passes because it looks at each floor alone. Floors 4 to 10 do each beat the floor below.
 
-### 6.3 Proposals (nothing edited)
+### 6.3 The fix, and what is still proposed
 
-**Lead's decision, 2026-12-23:** design with 4 as the working figure, and ask Jay (Q178). `tools/balance.py` and the stages stay as
-they are until he answers, so build step 1 waits for him.
+**Points 1 and 2 are built (2026-12-23, Jay on Q178: "yes").** The multiplier is 4 from level 61 up
+(`server/core-overrides/stages.lua`); Floors 3 to 10's monsters give what that needs (the average Floor 3 monster 645, it was 187); each
+floor's planned hours are unchanged. `balance.py --check` now fails when a floor pays no more than the one below it at its first, middle or
+last level. **Weapon Mastery is kept where it was:** its steps are counted in monster experience, so unchanged they would have put
+Mastery 20 at level 69 instead of Jay's level 85. Every step now arrives at the character level it did before (`tools/gen_gear.py`
+`style_thresholds`); up to level 60 nothing moves at all. Points 3 to 6 wait for their build steps.
+
+**Played on a test copy** (`tools/climb_play.py`, level 62): one real kill of each ordinary monster of Floors 2 and 3 gave exactly
+the table's experience, ten of ten. Then a 15-minute hunt on all 14 solo grounds, on today's placeholder Floor 3: Floor 2 paid 394,000 an
+hour on average and Floor 3 580,000, **1.47 times as much**. The model says 1.87. The test hunter takes 2 seconds between kills where
+the model allows 8, so both floors came out above the model (151% to 180% on Floor 2, 110% to 151% on Floor 3), and Floor 2's weaker
+monsters gained more from it.
 
 1. **Make the experience multiplier 4 from level 61 up, on every floor, in one change, before Floor 3's numbers are built.** The
    generator then recalculates every floor's monsters and keeps each floor's planned hours. Tried in memory: Floor 3 pays 1.9
@@ -471,7 +484,7 @@ Done-when includes:** `python tools/balance.py --check` passes, `tools/test_boot
 
 | Step | What | Also done when |
 |---|---|---|
-| 1 | **The experience fix** (6.3, 1 and 2), after Jay answers Q178: stages, the new check, all floors regenerated | the check fails on a planted fault; a level 62 test character earns more an hour in Mantis Lea than in Floor 2's Cutthroat Mesa |
+| 1 | **Done 2026-12-23. The experience fix** (6.3, 1 and 2): stages, the new check, all floors regenerated | the check fails on a planted fault; a level 62 test character earns more an hour in Mantis Lea than in Floor 2's Cutthroat Mesa |
 | 2 | **Floor 3's own table** (`tools/floor3_monsters.py`, as Floor 2's): the groups of section 3, the two Barkmasks, boss numbers, biting bats | needs the land's grounds; a tester of the right class hunts each class ground for 15 minutes at its middle level |
 | 3 | **Regrowth and scorching** | each class kills a crawler at level 73 and a husk at level 85, scorched and not, within 15% of section 1's times |
 | 4 | **Tricks, part one:** mantis, bat, lurker, wisp | a solo kill of each at its ground's lowest level |
@@ -482,7 +495,7 @@ Done-when includes:** `python tools/balance.py --check` passes, `tools/test_boot
 | 9 | **Tester rules** for the whole floor (section 8; each step above adds its own, this one joins them) | a tester party goes from the Floor 2 stair to the Trunk |
 | 10 | **Tuning** from the measurements: Thicket, Mire, kill times, boss fights | every class ground within 10% of its target for its class |
 
-Step 3 can start before the land is ready, and so can step 1 once Jay has answered Q178. Steps 4 to 6 need 2 and 3; 7 and 8 need 3 and the two arenas.
+Step 1 is done; step 3 can start before the land is ready. Steps 4 to 6 need 2 and 3; 7 and 8 need 3 and the two arenas.
 
 **Art runs beside it**, sketches first for Jay: the Sleeping Trunk, the Mossback Warden, the Rootbound Husk and the Fog Lurker
 first, because their fights depend on how they look (eyes opening, the coat, sinking roots, fog). Then the rest.

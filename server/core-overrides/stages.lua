@@ -11,12 +11,10 @@ experienceStages = {
 	-- assumed until Jay answers: Floor 2 lasts 16-20 hours with the jump smoothed). Floor 2's monsters give the
 	-- experience that makes it last that long (tools/balance.py TARGETS, tools/gen_monsters.py).
 	{ minlevel = 51, maxlevel = 60, multiplier = 3 },
-	{ minlevel = 61, maxlevel = 100, multiplier = 15 },
-	{ minlevel = 101, maxlevel = 150, multiplier = 10 },
-	{ minlevel = 151, maxlevel = 200, multiplier = 7 },
-	{ minlevel = 201, maxlevel = 300, multiplier = 5 },
-	{ minlevel = 301, maxlevel = 400, multiplier = 3 },
-	{ minlevel = 401, multiplier = 2 },
+	-- 4x from level 61 up (Q178, Jay 2026-12-23: "yes"). It was 15x at 61, then 10, 7, 5, 3 and 2: Floor 3's monsters were
+	-- made weak in experience to fit the 15, so Floor 2 paid nearly twice as much an hour as Floor 3. Every floor's
+	-- planned hours are unchanged: the generator works out what its monsters give (tools/balance.py TARGETS).
+	{ minlevel = 61, multiplier = 4 },
 }
 
 -- Skills (sword/axe/club/distance/shielding/fishing): flat 10x.

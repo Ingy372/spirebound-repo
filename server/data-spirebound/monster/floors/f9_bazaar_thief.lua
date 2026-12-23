@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Bazaar Thief")
 local monster = {}
 
 monster.description = "a bazaar thief"
-monster.experience = 11050
+monster.experience = 8347
 monster.outfit = {
 	lookType = 19, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

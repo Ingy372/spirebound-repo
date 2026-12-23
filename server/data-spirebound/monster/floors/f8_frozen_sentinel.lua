@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Frozen Sentinel")
 local monster = {}
 
 monster.description = "a frozen sentinel"
-monster.experience = 11004
+monster.experience = 13755
 monster.outfit = {
 	lookType = 34, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

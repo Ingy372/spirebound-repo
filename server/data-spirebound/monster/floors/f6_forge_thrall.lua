@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Forge Thrall")
 local monster = {}
 
 monster.description = "a forge thrall"
-monster.experience = 2214
+monster.experience = 3875
 monster.outfit = {
 	lookType = 197, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

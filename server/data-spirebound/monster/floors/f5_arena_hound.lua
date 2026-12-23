@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Arena Hound")
 local monster = {}
 
 monster.description = "an arena hound"
-monster.experience = 1081
+monster.experience = 2431
 monster.outfit = {
 	lookType = 28, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

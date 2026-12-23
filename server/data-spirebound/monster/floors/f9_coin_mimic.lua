@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Coin Mimic")
 local monster = {}
 
 monster.description = "a coin mimic"
-monster.experience = 12491
+monster.experience = 9436
 monster.outfit = {
 	lookType = 137, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

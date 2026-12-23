@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Siege Beast")
 local monster = {}
 
 monster.description = "a siege beast"
-monster.experience = 2230
+monster.experience = 6236
 monster.outfit = {
 	lookType = 52, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

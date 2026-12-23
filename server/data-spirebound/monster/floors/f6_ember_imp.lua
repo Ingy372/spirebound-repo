@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Ember Imp")
 local monster = {}
 
 monster.description = "an ember imp"
-monster.experience = 1986
+monster.experience = 3475
 monster.outfit = {
 	lookType = 291, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Marsh Troll")
 local monster = {}
 
 monster.description = "a marsh troll"
-monster.experience = 5829
+monster.experience = 7322
 monster.outfit = {
 	lookType = 119, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

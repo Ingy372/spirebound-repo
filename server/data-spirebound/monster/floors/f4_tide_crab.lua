@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Tide Crab")
 local monster = {}
 
 monster.description = "a tide crab"
-monster.experience = 479
+monster.experience = 1340
 monster.outfit = {
 	lookType = 53, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

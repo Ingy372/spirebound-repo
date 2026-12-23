@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Gilded Husk")
 local monster = {}
 
 monster.description = "a gilded husk"
-monster.experience = 15374
+monster.experience = 11613
 monster.outfit = {
 	lookType = 139, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

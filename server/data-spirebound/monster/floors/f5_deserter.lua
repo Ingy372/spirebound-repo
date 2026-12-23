@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Deserter")
 local monster = {}
 
 monster.description = "a deserter"
-monster.experience = 831
+monster.experience = 1868
 monster.outfit = {
 	lookType = 56, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

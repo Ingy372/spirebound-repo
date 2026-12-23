@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Reed Stalker")
 local monster = {}
 
 monster.description = "a reed stalker"
-monster.experience = 4189
+monster.experience = 5262
 monster.outfit = {
 	lookType = 238, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

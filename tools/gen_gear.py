@@ -1275,12 +1275,33 @@ def raw_xp_to(level):
     return sum((b.xp_for(l + 1) - b.xp_for(l)) / b.stage(l) for l in range(1, level))
 
 
+# The experience stages the Mastery steps were spaced with (up to 2026-12-23). When the stages change (Q178: 4x from level
+# 61), every Mastery level keeps the character level it was planned for: Floor 2's pace stays, and Mastery 20 stays
+# around level 85 (Jay, 2026-11-28). Only the experience each step needs moves.
+STYLE_PLAN_STAGES = ((8, 10), (20, 4), (60, 3), (100, 15), (150, 10), (200, 7), (300, 5), (400, 3))
+
+
 def style_thresholds():
-    """30 cumulative raw-experience thresholds: style stage s level k needs STYLE_POINTS[(s-1)*10+k-1]."""
-    out, prev = [], 0
+    """30 cumulative raw-experience thresholds: style stage s level k needs STYLE_POINTS[(s-1)*10+k-1]. The steps are
+    equal shares of each style stage on STYLE_PLAN_STAGES; each is then read as a (part) character level and priced in
+    the raw experience that level needs on the stages the game uses now."""
+    b = _model()
+    plan = lambda l: next((m for top, m in STYLE_PLAN_STAGES if l <= top), 2)     # noqa: E731
+    top = STAGE_END_LEVEL[3]
+    planned, real = [0.0, 0.0], [0.0, 0.0]                                       # [level] = raw experience to reach it
+    for l in range(1, top):
+        step = b.xp_for(l + 1) - b.xp_for(l)
+        planned.append(planned[-1] + step / plan(l))
+        real.append(real[-1] + step / b.stage(l))
+    out, prev, l = [], 0, 1
     for s in (1, 2, 3):
-        end = raw_xp_to(STAGE_END_LEVEL[s])
-        out += [round(prev + (end - prev) * k / 10) for k in range(1, 11)]
+        end = planned[STAGE_END_LEVEL[s]]
+        for k in range(1, 11):
+            goal = prev + (end - prev) * k / 10
+            while l < top - 1 and planned[l + 1] < goal:
+                l += 1
+            part = min(1.0, (goal - planned[l]) / (planned[l + 1] - planned[l]))
+            out.append(round(real[l] + part * (real[l + 1] - real[l])))
         prev = end
     return out
 

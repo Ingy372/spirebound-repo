@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Azure Wraith")
 local monster = {}
 
 monster.description = "an azure wraith"
-monster.experience = 13321
+monster.experience = 9991
 monster.outfit = {
 	lookType = 122, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

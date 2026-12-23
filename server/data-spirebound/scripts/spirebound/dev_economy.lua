@@ -11,6 +11,8 @@
 --   /ec goto <npc>                 stand beside that NPC
 --   /ec state                      log gold, the Floor 2 materials and the strong potions you carry
 --   /ec wait                       nothing (keeps the test character active between long steps)
+--   /ec open <n>                   open the floors up to <n> on this test copy (tools/climb_play.py)
+--   /ec exp                        log the level, the experience and the stamina
 --   /ec reset                      close the floors again (the test database is shared between runs)
 if os.getenv("SPIRE_LOADTEST") ~= "1" then
 	return
@@ -102,6 +104,21 @@ function ec.onSay(player, words, param)
 			player:teleportTo(Game.getClosestFreeTile and Game.getClosestFreeTile(player, d) or d, true)
 		end
 		state(player, "prep")
+	elseif cmd == "open" then
+		if SpireScope and not SpireScope.realFloorSealed then -- the friends test seals Floors 3 and up: lifted in this test
+			SpireScope.realFloorSealed = SpireScope.floorSealed -- server's process only, as dev_review.lua does (reset puts it back)
+			SpireScope.floorSealed = function()
+				return false
+			end
+		end
+		for n = 1, (tonumber(rest) or 2) - 1 do
+			if not Floors.get(n).bossDeadAt then
+				Floors.recordClear(n, { "Loadbot" }, nil, 0)
+			end
+		end
+		logger.info("[LOADTEST] ec open {} floor={} open={}", player:getName(), tonumber(rest) or 2, Floors.isOpen(tonumber(rest) or 2) and 1 or 0)
+	elseif cmd == "exp" then
+		logger.info("[LOADTEST] ec exp {} level={} exp={} stamina={}", player:getName(), player:getLevel(), player:getExperience(), player:getStamina())
 	elseif cmd == "gather" then
 		local list, npcName = rest:match("^(.-)%s*@%s*(.*)$")
 		list = list or rest
@@ -122,6 +139,9 @@ function ec.onSay(player, words, param)
 	elseif cmd == "reset" then
 		for n = 1, 10 do
 			Floors.reset(n)
+		end
+		if SpireScope and SpireScope.realFloorSealed then
+			SpireScope.floorSealed, SpireScope.realFloorSealed = SpireScope.realFloorSealed, nil
 		end
 		state(player, "reset")
 	end

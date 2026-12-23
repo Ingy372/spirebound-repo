@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Shard Hydra")
 local monster = {}
 
 monster.description = "a shard hydra"
-monster.experience = 24604
+monster.experience = 30905
 monster.outfit = {
 	lookType = 222, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

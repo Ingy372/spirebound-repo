@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Catacomb Rat")
 local monster = {}
 
 monster.description = "a catacomb rat"
-monster.experience = 13932
+monster.experience = 10525
 monster.outfit = {
 	lookType = 152, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

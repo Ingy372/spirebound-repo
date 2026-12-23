@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Helm Knight")
 local monster = {}
 
 monster.description = "a helm knight"
-monster.experience = 772
+monster.experience = 2160
 monster.outfit = {
 	lookType = 27, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

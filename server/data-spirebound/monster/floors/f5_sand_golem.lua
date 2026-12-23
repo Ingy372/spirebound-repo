@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Sand Golem")
 local monster = {}
 
 monster.description = "a sand golem"
-monster.experience = 1943
+monster.experience = 4368
 monster.outfit = {
 	lookType = 22, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

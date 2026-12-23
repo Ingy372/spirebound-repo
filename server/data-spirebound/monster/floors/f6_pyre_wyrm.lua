@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Pyre Wyrm")
 local monster = {}
 
 monster.description = "a pyre wyrm"
-monster.experience = 10310
+monster.experience = 18042
 monster.outfit = {
 	lookType = 152, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

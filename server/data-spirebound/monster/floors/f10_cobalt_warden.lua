@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Cobalt Warden")
 local monster = {}
 
 monster.description = "a cobalt warden"
-monster.experience = 27081
+monster.experience = 20311
 monster.outfit = {
 	lookType = 131, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

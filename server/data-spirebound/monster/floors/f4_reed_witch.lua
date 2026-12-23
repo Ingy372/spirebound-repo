@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Reed Witch")
 local monster = {}
 
 monster.description = "a reed witch"
-monster.experience = 429
+monster.experience = 1201
 monster.outfit = {
 	lookType = 139, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

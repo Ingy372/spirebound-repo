@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Undying Champion")
 local monster = {}
 
 monster.description = "an undying champion"
-monster.experience = 5613
+monster.experience = 12619
 monster.outfit = {
 	lookType = 61, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

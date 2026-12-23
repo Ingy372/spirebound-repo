@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Crystal Leech")
 local monster = {}
 
 monster.description = "a crystal leech"
-monster.experience = 5285
+monster.experience = 6638
 monster.outfit = {
 	lookType = 52, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

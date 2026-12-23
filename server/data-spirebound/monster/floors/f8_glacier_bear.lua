@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Glacier Bear")
 local monster = {}
 
 monster.description = "a glacier bear"
-monster.experience = 7535
+monster.experience = 9418
 monster.outfit = {
 	lookType = 55, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

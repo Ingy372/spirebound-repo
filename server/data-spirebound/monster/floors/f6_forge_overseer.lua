@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Forge Overseer")
 local monster = {}
 
 monster.description = "a forge overseer"
-monster.experience = 5957
+monster.experience = 10425
 monster.outfit = {
 	lookType = 19, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

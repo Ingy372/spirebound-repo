@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Moss Elder")
 local monster = {}
 
 monster.description = "a moss elder"
-monster.experience = 561
+monster.experience = 1936
 monster.outfit = {
 	lookType = 121, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

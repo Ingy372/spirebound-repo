@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Debt Collector")
 local monster = {}
 
 monster.description = "a debt collector"
-monster.experience = 37473
+monster.experience = 28308
 monster.outfit = {
 	lookType = 53, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Magma Sentinel")
 local monster = {}
 
 monster.description = "a magma sentinel"
-monster.experience = 3569
+monster.experience = 6246
 monster.outfit = {
 	lookType = 137, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

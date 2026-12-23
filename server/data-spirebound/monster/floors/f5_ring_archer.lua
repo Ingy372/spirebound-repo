@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Ring Archer")
 local monster = {}
 
 monster.description = "a ring archer"
-monster.experience = 1330
+monster.experience = 2991
 monster.outfit = {
 	lookType = 131, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

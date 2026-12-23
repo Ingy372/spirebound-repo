@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Vault Guardian")
 local monster = {}
 
 monster.description = "a vault guardian"
-monster.experience = 22455
+monster.experience = 16963
 monster.outfit = {
 	lookType = 280, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

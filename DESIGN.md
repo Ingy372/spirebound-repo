@@ -285,14 +285,9 @@ Bonus percentages are **(Claude's call, Jay can veto)**.
 | 9–20 | 4× |
 | 21–50 | 3× |
 | 51–60 | 3× (Floor 2 on one stage: HL8, Q149 assumed) |
-| 61–100 | 15× |
-| 101–150 | 10× |
-| 151–200 | 7× |
-| 201–300 | 5× |
-| 301–400 | 3× |
-| 401+ | 2× |
+| 61+ | 4× (Q178; it was 15× at 61, falling to 2× past 400) |
 
-**From level 61 (Jay, 2026-12-23, Q178: "yes"):** one lower multiplier from level 61 up, 4 times, on every floor, with Floor 3's and higher floors' monsters worth more to match, so each floor pays better than the one below and the planned hours per floor stay the same. The table above changes when this is built (FX1's build step 1).
+**From level 61 (Jay, 2026-12-23, Q178: "yes"):** one lower multiplier from level 61 up, 4 times, on every floor, with Floor 3's and higher floors' monsters worth more to match, so each floor pays better than the one below and the planned hours per floor stay the same. Built 2026-12-23 (FX1's build step 1): `balance.py --check` fails if a floor pays no more than the one below, and every Weapon Mastery level still arrives at the character level it did before.
 
 - Skill rate 10×, magic level 5×, loot rate 2×, fishing 5× **(Claude's call)**.
 - **Currency:** Tibia's gold, platinum and crystal coins (100 gold = 1 platinum, 100 platinum = 1 crystal). Bank in every town. Looted coins stay in your backpack until you deposit them (Jay, 2026-11-27, Q76; roadmap QA4). **All gear can be traded, including each floor's best** (Jay, Q15: "you can trade the best gear. that makes an economy and market."). **Spirebound gear trades hand to hand, not on the engine's market (Claude's call, 2026-11-28, roadmap WA2):** the market keeps only an item's type, so a weapon's tier, familiarity and name would be lost; opening the market moves such items from the depot to the Store Inbox and says why.

@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Rime Wisp")
 local monster = {}
 
 monster.description = "a rime wisp"
-monster.experience = 6827
+monster.experience = 8534
 monster.outfit = {
 	lookType = 61, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

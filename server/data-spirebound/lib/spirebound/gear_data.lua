@@ -455,7 +455,7 @@ SpireGearData.PASSIVES = {
 }
 SpireGearData.RETIRED_STYLE = { aegis_warden = "bladeward", rootcaller = "blightcaller", wardkeeper = "briarmender" }
 SpireGearData.CC_CAP = { path = 0.2, final = 0.25 }
-SpireGearData.STYLE_POINTS = { 22857, 45715, 68572, 91429, 114287, 137144, 160001, 182859, 205716, 228573, 359645, 490717, 621789, 752861, 883933, 1015005, 1146077, 1277149, 1408221, 1539293, 7217413, 12895533, 18573652, 24251772, 29929892, 35608012, 41286131, 46964251, 52642371, 58320490 }
+SpireGearData.STYLE_POINTS = { 22857, 45715, 68572, 91429, 114287, 137144, 160001, 182859, 205716, 228573, 359645, 490717, 621789, 752861, 883933, 1015005, 1184680, 1676200, 2167720, 2659240, 16404084, 26340794, 35373942, 42471592, 49569242, 56666891, 63764541, 70862191, 77959840, 85057490 }
 SpireGearData.QUALITY_ORDER = { "poor", "average", "fine", "masterwork" }
 SpireGearData.QUALITY = { poor = 0.95, average = 1.0, fine = 1.05, masterwork = 1.1 }
 SpireGearData.QUALITY_WORD = { poor = "Poor", average = "Average", fine = "Fine", masterwork = "Masterwork" }

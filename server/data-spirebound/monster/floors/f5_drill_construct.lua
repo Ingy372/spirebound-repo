@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Drill Construct")
 local monster = {}
 
 monster.description = "a drill construct"
-monster.experience = 956
+monster.experience = 2149
 monster.outfit = {
 	lookType = 222, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

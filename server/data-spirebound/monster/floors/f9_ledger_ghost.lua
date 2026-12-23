@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Ledger Ghost")
 local monster = {}
 
 monster.description = "a ledger ghost"
-monster.experience = 9609
+monster.experience = 7258
 monster.outfit = {
 	lookType = 607, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

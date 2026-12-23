@@ -364,6 +364,27 @@ def potion_for(level, prices):
     return 150, prices.get(266, 50)
 
 
+def floor_pay_problems(monsters, floors):
+    """Q178 (Jay, 2026-12-23): climbing must pay. At a floor's first, middle and last level its hunting monsters give more
+    experience an hour than the floor below's do (until 2026-12-23 Floor 2 out-paid Floor 3 by 1.8 times from level 61,
+    and nothing noticed: each floor was only checked against its own hours). Floor 1 has its own model (ECONOMY.md)."""
+    def pay(n, level):
+        camp = [monsters[c] for c in floors[n]["camp"]]
+        hp, xp = (sum(m[k] for m in camp) / len(camp) for k in ("hp", "xp"))
+        return xp * kills_per_hour(hp, level)
+    out = []
+    for n in sorted(floors):
+        if n < 3 or n - 1 not in floors:
+            continue
+        lo, hi = floors[n]["band"]
+        for level in (lo, (lo + hi) // 2, hi):
+            here, below = pay(n, level), pay(n - 1, level)
+            if here <= below:
+                out.append(f"Floor {n} pays {here:.0f} experience an hour at level {level}, no more than Floor {n - 1}'s "
+                           f"{below:.0f}: nobody would climb (Q178)")
+    return out
+
+
 def rows_and_problems(monsters, floors, prices, houses, tasks):
     rows, problems = [], []
     for n in sorted(floors):
@@ -404,6 +425,7 @@ def rows_and_problems(monsters, floors, prices, houses, tasks):
             problems.append(f"Floor {n}: supplies ({supplies:.0f}/h) eat more than {SUPPLY_MAX_SHARE:.0%} of the coins ({gold * kph:.0f}/h)")
         if house and not (HOUSE_HOURS[0] <= house_h <= HOUSE_HOURS[1]):
             problems.append(f"Floor {n}: a typical house costs {house_h:.1f} hours of hunting (want {HOUSE_HOURS[0]}-{HOUSE_HOURS[1]})")
+    problems += floor_pay_problems(monsters, floors)
     for t in tasks:
         m = monsters.get(t["monster"])
         if not m:
@@ -1014,6 +1036,11 @@ def main(argv):
         assert not any("a day with tasks" in p for p in probs) and WARNINGS, "...and only warn while it is a warning"
         TASK_XP_SHARE, TASK_CLIMB_WARN_ONLY = was, warn
         assert task_pay(1000, 1) == 1000 and task_pay(1000, 3) == 700 and task_pay(1000, 4) == int(1000 * TASK_XP_SHARE)
+        # Q178: Floor 3's monsters at the experience they gave before the fix must fail the check (and the real ones pass)
+        assert not floor_pay_problems(monsters, floors), floor_pay_problems(monsters, floors)
+        poor3 = {**monsters, **{c: dict(monsters[c], xp=monsters[c]["xp"] / 3.45) for c in floors[3]["camp"]}}
+        _rows, probs = rows_and_problems(poor3, floors, prices, houses, tasks)
+        assert any("Floor 3 pays" in p and "nobody would climb" in p for p in probs), "a floor that pays less than the one below must fail"
         # QA5: broken weapon-quality entries must fail the check (and the real ones pass)
         assert not quality_problems(), quality_problems()
         broken = {"QUALITY": {"poor": 0.95, "average": 1.0, "fine": 1.05, "masterwork": 1.30}}   # Masterwork worth 7 tiers

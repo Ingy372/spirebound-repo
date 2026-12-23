@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Cinder Drake")
 local monster = {}
 
 monster.description = "a cinder drake"
-monster.experience = 2443
+monster.experience = 4275
 monster.outfit = {
 	lookType = 607, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }

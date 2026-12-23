@@ -3,7 +3,7 @@ local mType = Game.createMonsterType("Lake Eel")
 local monster = {}
 
 monster.description = "a lake eel"
-monster.experience = 330
+monster.experience = 924
 monster.outfit = {
 	lookType = 137, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }
