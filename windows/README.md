@@ -56,8 +56,10 @@ Grok Bot (its cloud computer runs Linux; the setup script installs the client wi
    still decide which ports they reach.)
 2. Double-click `windows\Share-Client.bat` and leave its window open while they install.
 3. Open `.local\friend_invite.txt`, paste the share link where it says `PASTE-THE-SHARE-LINK-HERE`, and send the whole
-   message to your friend. It walks them through installing Tailscale, making their account on the website, and one
-   line in PowerShell that installs the game with a desktop shortcut. The same steps with pictures are on the download
+   message to your friend. It walks them through Tailscale on a phone or a PC (install, accept your invite with the
+   same account, switch it on, type http:// and not https://, what the page looks like when it worked, and the three
+   commonest problems with their fix), making their account on the website, and one line in PowerShell that installs
+   the game with a desktop shortcut. One share link per friend. The same steps with pictures are on the download
    page, `http://<your 100. address>:8090/`.
 4. Running the same PowerShell line again later updates their game to your latest client.
 

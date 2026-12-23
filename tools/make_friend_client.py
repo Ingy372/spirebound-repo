@@ -12,6 +12,7 @@ windows\\Share-Client.bat serves the folder on port 8090.
 The package is for Jay's own testers only: it contains the Tibia client files, which never go to GitHub.
 Run: python tools/make_friend_client.py [tailscale-ip]   (the address is read from Tailscale when left out)
 """
+import json
 import os
 import shutil
 import subprocess
@@ -25,6 +26,16 @@ OUT = ROOT / ".local" / "friend"
 SKIP_SUFFIX = (".pdb", ".ilk")
 # (otclient.log: Jay's own client log, 2026-12-22 friend-path check)
 SKIP_NAMES = {"run.json", "autopilot_cmd.json", "autopilot_state.json", "otclient.log", "autopilot_log.txt"}
+
+
+def tailscale_name():
+    """This PC's name in friends' Tailscale lists (what the invite tells them to look for)."""
+    try:
+        out = subprocess.run([r"C:\Program Files\Tailscale\tailscale.exe", "status", "--self", "--peers=false", "--json"],
+                             capture_output=True, text=True, timeout=10).stdout
+        return json.loads(out)["Self"]["HostName"].lower() or "Jay's PC"
+    except Exception:
+        return "Jay's PC"
 
 
 def tailscale_ip():
@@ -139,16 +150,48 @@ stone path in the Arrival Yard. The website has <a href="http://__IP__:8080/how-
 <p style="color:#a99f88;font-size:.9rem">On Linux? <code>curl -fsSL http://__IP__:8090/setup.sh | bash</code></p></div></body></html>
 """
 
-INVITE = """Hey! Want to try Spirebound, my Open Tibia server? It isn't public yet, so you join through a private network.
+INVITE = """Hey! Want to try Spirebound, my Open Tibia server? It isn't public yet: it runs on my PC, and you reach it
+through Tailscale, a free app that makes a private link between your device and my PC (it shows you my game and
+nothing else of mine). The game itself is for a Windows PC; the website, wiki and sign-up also work on a phone.
 
-1. Install Tailscale (free): https://tailscale.com/download - and sign in (Google, Microsoft or GitHub is fine).
-2. Open this link to get access to my server (it only shows you my game, nothing else of mine):
+STEP 1. Install Tailscale
+   Phone: search "Tailscale" in the App Store or Google Play and install it.
+   PC: go to https://tailscale.com/download and install it.
+   Open it and sign in with Google, Microsoft, Apple or GitHub. Remember which one: use the same one in step 2.
+
+STEP 2. Accept my invite
+   Open this link on the same device, signed in with the same account:
    PASTE-THE-SHARE-LINK-HERE
-3. Make your account: http://__IP__:8080/signup
-4. Install the game: open PowerShell (Windows key, type PowerShell) and paste this line:
+   Press Accept. My PC now shows in your Tailscale list as __HOST__.
+
+STEP 3. Switch Tailscale on
+   Phone: in the Tailscale app, switch it on. The first time, your phone asks to allow a VPN: say Allow.
+   PC: click the Tailscale icon by the clock (Windows) and choose Connect.
+   It has to be on whenever you visit or play. You can switch it off afterwards.
+
+STEP 4. Open my website
+   Type this in your browser's address bar, exactly, starting with http:// (NOT https://):
+   http://__IP__:8080/
+   It worked if you see a dark page with SPIREBOUND in gold and "The server is up" at the top.
+   Your browser may say "Not secure": that is normal here (the link runs inside Tailscale's private connection).
+
+STEP 5. Make your account
+   On that page press "Create account", or go to http://__IP__:8080/signup
+
+STEP 6. Install the game (Windows PC)
+   Press the Windows key, type PowerShell, open it, paste this line and press Enter:
    irm http://__IP__:8090/setup.ps1 | iex
-   It puts a Spirebound shortcut on your desktop. (Everything with pictures: http://__IP__:8090/)
-5. Log in, follow the stone path, and tell me what you think!
+   It puts a Spirebound shortcut on your desktop. (The same with pictures: http://__IP__:8090/)
+   Log in with the account you made, follow the stone path, and tell me what you think!
+
+IF IT DOES NOT WORK
+   * The page never loads ("took too long", "can't be reached"): Tailscale is switched off, or your phone paused it.
+     Open Tailscale and switch it on (step 3), then try again.
+   * The page says "can't provide a secure connection", or the address changed to https://: type the address again
+     with http:// at the start. Some browsers add https:// by themselves: type the whole thing, http:// included.
+   * My PC (__HOST__) is not in your Tailscale list: the invite was accepted with a different account, or not at all.
+     Open the invite link again, signed in with the account you use in the Tailscale app, and press Accept.
+   Still nothing? My PC may be off. The page says "The server is down" when the PC is on but the game is not. Message me.
 """
 
 
@@ -188,6 +231,9 @@ def selftest():
     assert "Unblock-File" in WIN_SETUP and "Expand-Archive" in WIN_SETUP
     assert {"otclient.log", "run.json"} <= SKIP_NAMES, "Jay's own log and the autopilot's run file never ship"
     assert "__IP__:8080/status.json" in INDEX and "is down" in INDEX, "BT6: the page says whether the server is up"
+    for must in ("http:// (NOT https://)", "PASTE-THE-SHARE-LINK-HERE", "Allow", "SPIREBOUND in gold", "IF IT DOES NOT WORK",
+                 "__HOST__", "same account"):
+        assert must in INVITE, f"the friend's Tailscale steps keep: {must}"
     print("make_friend_client selftest: OK")
 
 
@@ -220,8 +266,9 @@ def main(argv):
     (OUT / "setup.ps1").write_text(WIN_SETUP.replace("__IP__", ip), encoding="ascii", newline="\r\n")
     (OUT / "index.html").write_text(INDEX.replace("__IP__", ip), encoding="utf-8")
     invite = ROOT / ".local" / "friend_invite.txt"     # kept outside the shared folder: Jay sends it himself
-    invite.write_text(INVITE.replace("__IP__", ip), encoding="utf-8")
-    print(f"make_friend_client: a message to send a friend is in {invite} (add your Tailscale share link)")
+    invite.write_text(INVITE.replace("__IP__", ip).replace("__HOST__", tailscale_name()), encoding="utf-8")
+    print(f"make_friend_client: a message to send a friend is in {invite}. Put your share link in it: on "
+          "login.tailscale.com open Machines, the ... beside this PC, Share, Copy link (one link per friend).")
     pw_file = ROOT / ".local" / "grokbot_password.txt"
     if pw_file.exists():                        # the Grok Bot's brief: kept outside the shared folder (it holds a password)
         brief = ROOT / ".local" / "grok_bot_brief.txt"
