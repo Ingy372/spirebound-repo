@@ -31,26 +31,6 @@ Moss Crawlers and Rootbound Husks heal 3% of their health every 4 seconds. Fire,
 - **My recommendation:** (b). You get the jump scare without the whole floor feeling unfair. I assume (b) until you answer.
 - **Jay's answer:**
 
-### Q172. Mentor mode: how a high-level player brings a newer one along (2026-12-23, roadmap FB10)
-DESIGN 6.5 and 7.1 promised Mentor mode. Normally a party shares experience only if its highest level is at most 1.5 times its lowest. It is now built, and every number is my call:
-- **The switch:** only the party leader can turn it on or off (`!mentor on` / `!mentor off`, also a button in the Journal). It ends when the leader leaves or the party breaks up.
-- **Who is a mentor:** anyone above 1.5 times the party's lowest level.
-- **What a mentor gets:** no experience at all while it is on. Nobody can use it to level up their own character.
-- **What the newer players get:** half of what a mentor would have earned from a kill, split evenly among the newer members within 30 tiles on the same floor. Never to a character on the mentor's own account (an alt).
-- **Played:** a level 100 and a level 20 killed a boar with it off (the 100 earned 630, the 20 nothing), then with it on (the 100 earned 0, the 20 earned 315).
-- **My recommendation:** keep it as built.
-- **Other ways:** pass on all of it instead of half, or allow it only between guildmates (DESIGN's own example).
-- **Jay's answer:**
-
-### Q171. Blood Marks: what a kill on Contested ground pays, and what Cass sells for them (2026-12-23, roadmap FB9)
-DESIGN 6.3 promised Blood Marks and a bigger drop for a victim on Contested ground (each floor's apex hunt). They are now built. Every number here is my call:
-- **Earning:** each player with a real share in a kill on Contested ground (or the Deadzone inside it) gets 1 Blood Mark. None is given between guildmates, party members, players who partied together in the last 24 hours, or players on the same connection. None for a victim more than 30 levels below you, and none for the same victim again within 30 minutes.
-- **Spending:** Bounty Warden Cass in Hearthgate sells 10 strong health potions for 1 mark, 10 strong mana potions for 1 mark, the title Blooded for 5 marks and the title Bloodsworn for 25.
-- **Bigger drop:** each loose thing in the victim's backpack has a 15% chance to fall into the corpse, on top of the normal death loss. Bound things always stay: our own gear, named keepsakes and Last Blow Shards. A corpse holds 10 things, so at most 10 fall.
-- **My recommendation:** keep it as built, and add a Contested outfit or addon to Cass's wares once the art exists.
-- **Other ways:** give a mark to the last hitter only, or let marks be traded.
-- **Jay's answer:**
-
 ### Q169. The rewards for a floor boss's first fall: the weapon glow and the Last Blow Shard (2026-12-23, roadmap FB8)
 DESIGN 3.2 promised these two and they were never built. They now are:
 - **The boss glow:** everyone credited with the first kill of a floor boss (the Axe-Lord, the Crowned Aurochs, and later floors' bosses) gets a slow gold shimmer on the weapon in their hand. It is theirs for good: it moves to whatever weapon they pick up and leaves the one they put down. It is only a look: no stats.
@@ -59,6 +39,7 @@ DESIGN 3.2 promised these two and they were never built. They now are:
 - **My recommendation:** keep both as built.
 - **Other ways:** the glow only on the weapon held at the kill (it would be lost when they change weapons), or the shard as a tier-up of its own with no gold.
 - **Jay's answer (2026-12-23, about 10:00):** "I would prefer to answer after seeing."
+- **Jay (2026-12-23, afternoon):** "q169 still waiting to see the glow".
 - **Still open:** he answers once he has seen the glow in a game client (roadmap FB14 comes first). Both stay as built meanwhile.
 
 ### Q170. How much experience a hunting task pays (2026-12-23, roadmap FB18)
@@ -68,12 +49,34 @@ You said tasks should pay experience too. Each one now does, on top of its gold 
 - **The guard:** even someone who always hunts with a task still takes the planned time per floor, give or take: Floor 1 about 13 hours instead of 15, Floor 2 about 13 instead of 16. The balance check fails if a change would let tasks push any floor under four fifths of its planned hours.
 - **My recommendation:** a fifth, as built.
 - **Other ways:** a tenth (a small bonus you barely notice), or a third (tasks become close to required, and Floor 2 drops to about 12 hours for task hunters).
+- **Jay's answer (2026-12-23, afternoon):** "this is going to take more thought than just simply saying a fifth. that would make it one flat training rate always. 5 tasks and a level even at level 1000 for example. this should be more of an algorithm or something that scales as levels increase. so that its a boost to XP per hour, not the core training method."
+- **Still open:** the lead is explaining that the fifth is of the task's own kills (so it already grows with the monsters a level hunts, and never a set number of tasks per level), and asking whether he still wants a curve. The fifth stays as built until he answers.
 
 ---
 
 ---
 
 ## Answered
+
+### Q172. Mentor mode: how a high-level player brings a newer one along (2026-12-23, roadmap FB10)
+DESIGN 6.5 and 7.1 promised Mentor mode. Normally a party shares experience only if its highest level is at most 1.5 times its lowest. It is now built, and every number is my call:
+- **The switch:** only the party leader can turn it on or off (`!mentor on` / `!mentor off`, also a button in the Journal). It ends when the leader leaves or the party breaks up.
+- **Who is a mentor:** anyone above 1.5 times the party's lowest level.
+- **What a mentor gets:** no experience at all while it is on. Nobody can use it to level up their own character.
+- **What the newer players get:** half of what a mentor would have earned from a kill, split evenly among the newer members within 30 tiles on the same floor. Never to a character on the mentor's own account (an alt).
+- **Played:** a level 100 and a level 20 killed a boar with it off (the 100 earned 630, the 20 nothing), then with it on (the 100 earned 0, the 20 earned 315).
+- **My recommendation:** keep it as built.
+- **Other ways:** pass on all of it instead of half, or allow it only between guildmates (DESIGN's own example).
+- **Jay's answer (2026-12-23, afternoon):** "Q172: yes". Kept as built.
+
+### Q171. Blood Marks: what a kill on Contested ground pays, and what Cass sells for them (2026-12-23, roadmap FB9)
+DESIGN 6.3 promised Blood Marks and a bigger drop for a victim on Contested ground (each floor's apex hunt). They are now built. Every number here is my call:
+- **Earning:** each player with a real share in a kill on Contested ground (or the Deadzone inside it) gets 1 Blood Mark. None is given between guildmates, party members, players who partied together in the last 24 hours, or players on the same connection. None for a victim more than 30 levels below you, and none for the same victim again within 30 minutes.
+- **Spending:** Bounty Warden Cass in Hearthgate sells 10 strong health potions for 1 mark, 10 strong mana potions for 1 mark, the title Blooded for 5 marks and the title Bloodsworn for 25.
+- **Bigger drop:** each loose thing in the victim's backpack has a 15% chance to fall into the corpse, on top of the normal death loss. Bound things always stay: our own gear, named keepsakes and Last Blow Shards. A corpse holds 10 things, so at most 10 fall.
+- **My recommendation:** keep it as built, and add a Contested outfit or addon to Cass's wares once the art exists.
+- **Other ways:** give a mark to the last hitter only, or let marks be traded.
+- **Jay's answer (2026-12-23, afternoon):** "Q171: yes". Kept as built.
 
 ### Q168. The two Underkeep bosses that open early: what each fight asks of you (2026-12-23, roadmap FB1)
 The Sluice Warden (Wing 1's mini-boss) and the Drain Matron (Wing 2's boss, opens with Floor 2) were plain monsters that only hit. Each now has one thing to answer:

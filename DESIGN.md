@@ -327,7 +327,7 @@ Towns only (Jay's rule): town streets, temple, depot, bank, shops, houses. No at
 |---|---|---|
 | **Guarded** | roads and fields near towns, Floor 1 starter fields | PvP possible, but an unjust kill here counts as 3 unjust kills (straight to red) and town guards hunt the killer for 30 min |
 | **Open** | most hunting grounds, labyrinths, the Underkeep's first wings | normal skull rules |
-| **Contested** | each floor's apex spawn | kills don't count as unjust and give no skull; killers earn Blood Marks (spent on supplies/cosmetics). Victims drop more items. Newbie protection still applies |
+| **Contested** | each floor's apex spawn | kills don't count as unjust and give no skull; killers earn Blood Marks (spent on supplies/cosmetics). Victims drop more items. *(Built as Q171 describes; Jay, 2026-12-23: "Q171: yes".)* Newbie protection still applies |
 | **Deadzone** | apex inner layers, the Underkeep's deepest wings | Contested rules + bigger losses + the best XP/loot on the floor. Warning sign and a "Are you sure?" on first entry |
 | **Boss room** | every boss room and hall, on every floor (private halls and house summoning circles too) | **No PvP** (Jay, 2026-12-22: "i think there should be no PVP inside of a boss room. that doesnt make any sense and doesnt create any situations other than griefing"): no player can hurt another by any path (swing, spell, area spell, field, summon or companion), whether the attacker or the target stands in the room; no skull, no unjust kill. Healing and party buffs still work, and area spells still hit the boss and its guards with players standing in them |
 
@@ -358,7 +358,7 @@ The current zone is shown in the corner of the client (icon + color).
 
 ### 6.5 New-player welcome
 - Guild recruitment board, a "looking for guild" flag and LFG chat channel (Jay: finding a clan was the hardest part).
-- Mentor mode for parties lets high-level guildmates bring new players along (from the old pack).
+- Mentor mode for parties lets high-level guildmates bring new players along (from the old pack). *(Built as Q172 describes: the leader's `!mentor on`, mentors earn nothing, newer members get half of what a mentor would have earned; Jay, 2026-12-23: "Q172: yes".)*
 
 ### 6.6 Death Game characters and player killers
 **Rule: a Death Game character is only deleted by PvE.** **(Claude's call on mechanism, Jay can veto)**

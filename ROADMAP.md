@@ -14,7 +14,7 @@ Finished tasks live in `ROADMAP_DONE.md` (move each task there when it is ticked
 
 ## Floors 1 and 2: everything left to build (the gate for Floor 3)
 
-Jay, 2026-12-22: "once floor 1 and 2 get EVERYTHING built for them, you can begin designing and building floor 3". **This list is that gate.** Floor 3 (FX1) starts when every line below is ticked, or Jay has accepted it as it stands.
+Jay, 2026-12-22: "once floor 1 and 2 get EVERYTHING built for them, you can begin designing and building floor 3". **This list was that gate.** Jay opened Floor 3 on 2026-12-23 (afternoon): "lets get to designing. put a few sessions of opus on it ... lets also get working on the areas that are still left to build". So FX1's design runs now (f3-design-land, f3-design-monsters, f3-design-life), and this list keeps going beside it: everything below is still to be built.
 
 **How it was made (2026-12-22, evening, records session).** Four read-only checks were run against the game itself, and their findings were set beside the open tasks below:
 - every monster and boss file on the two floors, with the map spawns, looks, fight scripts and tests;
@@ -55,11 +55,20 @@ Anything with no task got one (FB1 to FB12; FB13 to FB17 added 2026-12-23). The 
 - Q168 (FB1's two Underkeep fights): "yes go with recommended", both kept as built, moved to answered.
 - Q169 (FB8's glow and Last Blow Shard): "I would prefer to answer after seeing". Stays open until he has seen the glow in a client (FB14 first).
 - Rally Cry: "6 seconds is fine. Refer to what tibia uses for its challenge spell." In DESIGN 5.3b: the hold is his; the cooldown and the details are checked against Tibia's challenge spell (Claude's call).
-- Hunting tasks: "Yes they should pay xp as well". New task FB16 (the beta-dress session, task-experience, is building it); DESIGN 15.
+- Hunting tasks: "Yes they should pay xp as well". Built and filed as FB18 (FB16 was the same task, dropped); DESIGN 15.
 - The wiki: Floor 2 "should be hidden until it's unlocked". New task FB17 (the wiki session); DESIGN 16.
 - The live server was restarted at 09:36 on 94b0d334 (backup spirebound_2026-12-23_09-36-31).
 - Commits: FB8 done (54deb549; FB14 is its client look); FB2 done (94b0d334 the first part, 126fdd29 the Dusk elites and the Page-Thief); FB4 (b) done (4c8e870f, eleven NPCs tested; it found the house floors blocked, fixed in 9caa0e8e, and bfc3ef8b checks both cats); the coaches never sell a ride to their own town (bfc3ef8b); testers cook (620b3be4, 502daf01), visit quest givers only with work (8948b5ed), stock boss potions and walk the Axe-Lord's hall (1e41bb1b), fight in boss rooms by the new rules (85197b42) and fight their way out when pinned (53c066de, 71c1120d); the night design says what the testers play and why the rest is left out (bdc7e15e); the 55 icons are installed (8d7eba9c); every cave has its own floor (e3cc8fa5); PL4's standing frames rounds 1 to 4 (37c12df8, 9db6d67c, a02349e4, 21c14421); keepsakes moved to their own items (c2487fcd); the client's language survives a module reload (6a8c622c); the client windows in Portuguese and Spanish (49ad6cac); PL2's Axe-Lord write-up (2a78475a).
 - The one-hour tester run (08:25, `PLAYTEST_AUTO.md`): all four classes from level 10 to 21 or 22 in about an hour, four deaths in all. Its open points: Taskmaster Rhen refusing a second task while one is open, a Wolf Copse hold-up at (1044, 1295, 7), supplies costing far more than the hunting earned, and four Vanguard attacks never cast.
+
+**Recorded 2026-12-23 (afternoon): Jay's answers.**
+- Q172 Mentor mode: "Q172: yes". Q171 Blood Marks: "Q171: yes". Both kept as built, moved to answered, noted in DESIGN 6.3 and 6.5.
+- Q169: "q169 still waiting to see the glow". Open until FB14.
+- Q170 (how much experience a task pays) stays **open**: "this should be more of an algorithm or something that scales as levels increase. so that its a boost to XP per hour, not the core training method." The lead is explaining that the fifth is of the task's own kills and asking whether he still wants a curve.
+- Floor 3: "lets get to designing. put a few sessions of opus on it ... lets also get working on the areas that are still left to build". FX1's design is open (f3-design-land, f3-design-monsters, f3-design-life); this list keeps going beside it.
+- Art: approved pl6-nine-more-icons, pl5-first-ten-npcs-sketches (the lead picks the letters) and hl9-four-standing-frames; pl4-five-standing-frames sent back: "certain aspects are drawn almost still facing the camera instead of facing east" (73eaa35c).
+- The raid found that the party cap is 8, so a fight of nine or ten cannot be one party (a question is coming from pl2-raid).
+- Commits since the 10:00 entry: FB9 Blood Marks (6d067af4), FB10 Mentor mode (2a82c75b, 2d7af2a8), FB17 the wiki and website hide unreached floors (9e1594b9, 90329b54), FB18 tasks pay experience (e9ead5e1, b66dee0b, 4e8ec3fe, e6af8040), Rally Cry matched to Tibia's challenge spell: 30 mana and a 2-second cooldown (4985f88d, a745a232), Dusk kills at the climber's stage (64ee5c19), testers hire companions (cb38357d), raid setup sends the Pilots home (6a65ef40), HL9 frames (a97275bc, 7c48aa40), the head library and the first hand-drawn spell effect (7fa98aea), and Floor 3's monsters on paper (9b851452, 4d85ae73, 6ed2c2b6).
 
 ### A. Proof and balance (the game plays at the planned pace)
 | What is left | Task | Size | Jay | Who |
@@ -68,7 +77,7 @@ Anything with no task got one (FB1 to FB12; FB13 to FB17 added 2026-12-23). The 
 | Casters and the Ranger at levels 20 to 30: behind the plan and dying (13 to 14 deaths an hour on the Bandit Road, Ridge, Quarry and Bastion); the three-hour band runs, then the fixes | NR16, NF2 | M | | night |
 | Floor 2's class grounds kill their own class: the Flats Arcanist, the Gully Mystic (dies on the first screen), the Mesa Ranger; Bullrun Canyon had one death where the standard is none | R13b | M | | night, then free |
 | Every class from the Arrival Yard to level 55 inside the economy plan | PL1 | L | | night (after SP2, NR16) |
-| Every boss killed at its posted level. Done so far: Gate Hound, Horn Brute (four players in 117 s), Crowned Aurochs (raid of 10 Pilots). Left: the Axe-Lord as a raid (Q78), Bramblejaw, the Oathkeeper, Old Tusk, Hollowfang, the Briar Mother, the Drowned Warden, the Underkeep's bosses, Floor 2's named elites and roamers. *(2026-12-23: the raid group runs now walk the Axe-Lord's hall to find him (cdaeae89); the Underkeeper, the Twin Fang Warden and the Vault Warden never vanished, they killed the testers, and Rally Cry holds all three once the testers can survive (adc84a32).)* | PL2 | L | | pl2-raid |
+| Every boss killed at its posted level. Done so far: Gate Hound, Horn Brute (four players in 117 s), Crowned Aurochs (raid of 10 Pilots). Left: the Axe-Lord as a raid (Q78), Bramblejaw, the Oathkeeper, Old Tusk, Hollowfang, the Briar Mother, the Drowned Warden, the Underkeep's bosses, Floor 2's named elites and roamers. *(2026-12-23: the raid group runs now walk the Axe-Lord's hall to find him (cdaeae89); the Underkeeper, the Twin Fang Warden and the Vault Warden never vanished, they killed the testers, and Rally Cry holds all three once the testers can survive (adc84a32). 2026-12-23: Canary's party cap is 8, so a fight of nine or ten players cannot be one party; pl2-raid is writing the question.)* | PL2 | L | | pl2-raid |
 | Floor 1 at launch size: about 40 more hunters' room at levels 17 to 30, Boar Meadow (Q73), the newest grounds walked in the client | 10.4 | M | | free, client |
 | Solo pace and Burrow Hills inside `balance.py`, or Jay accepts the numbers | PT3 | S | 👁 | night |
 | The yard's rat cellar, the cheese gate and money at levels 2 to 8: changed and rechecked, or accepted by Jay | NR6 | S | 👁 | night |
@@ -96,7 +105,7 @@ Anything with no task got one (FB1 to FB12; FB13 to FB17 added 2026-12-23). The 
 ### C. Monsters (built, tested, in our own looks)
 | What is left | Task | Size | Jay | Who |
 |---|---|---|---|---|
-| Floor 1's 8 creatures in Tibia looks (Deep Sentinel, Iron Shade, Keep Warden, Vault Warden, Drowned Warden, Ironpurse, Patrolman Teodric, Ember Sprite) and its 13 cousins. *(2026-12-23: Jay picked "artwork A" on all eight sketches (e689fcd5); the standing frames are being finished.)* | PL4 | L | 👁 | pl4-floor (Fable art) |
+| Floor 1's 8 creatures in Tibia looks (Deep Sentinel, Iron Shade, Keep Warden, Vault Warden, Drowned Warden, Ironpurse, Patrolman Teodric, Ember Sprite) and its 13 cousins. *(2026-12-23: Jay picked "artwork A" on all eight sketches (e689fcd5); the standing frames are being finished. 2026-12-23 afternoon: four Floor 2 frames approved (HL9), but Floor 1's five sent back: "certain aspects are drawn almost still facing the camera instead of facing east".)* | PL4 | L | 👁 | pl4-floor (Fable art) |
 | Floor 2's own looks: the Mesa Wyrmling (the apex wears a human hunter's outfit today), Sunscale (also a human outfit), the Crowned Aurochs (model built, not approved), the two Hornguards and the 7 cousins. The Lost Lamb (a Floor 2 secret, `f2_lost_lamb.lua`) moves here from the NPCs (lead, 2026-12-23). *(2026-12-23 about 10:00, Jay picked: Aurochs A, Wether A, Wyrmling A, Sunscale B, Slinger A; the Hornguard is redrawn on sketch C's colour and concept.)* | HL9 | L | 👁 | Fable art |
 | ~~Art requests written for every look nobody has asked for~~: done 2026-12-23, `ART_REQUESTS.md` Batch FB12 (20 rows) | FB12 | — | | done |
 | The wild Fell Ponies wear Tibia horses while the mount wears our look (below) | FB3 | S | | map session |
@@ -106,7 +115,7 @@ Anything with no task got one (FB1 to FB12; FB13 to FB17 added 2026-12-23). The 
 ### D. NPCs
 | What is left | Task | Size | Jay | Who |
 |---|---|---|---|---|
-| 59 NPCs in Tibia looks, including all 22 on Floor 2 (the Lost Lamb moved to HL9, lead 2026-12-23); the two cats count as cousins | PL5 | L | 👁 | free (after OA3), lead |
+| 59 NPCs in Tibia looks, including all 22 on Floor 2 (the Lost Lamb moved to HL9, lead 2026-12-23); the two cats count as cousins. *(2026-12-23 afternoon: Jay approved the first ten NPC sketches; the lead picks the letters.)* | PL5 | L | 👁 | free (after OA3), lead |
 | The townsfolk who already have ours, rebuilt with the outfits' finish | OA3 | L | 👁 | Fable art |
 | The hired companions' own looks (sketch first) and their last played checks | AI6 | M | 👁 | ai6-deep (checks), Fable art (looks) |
 | Floor 2's services and thin shops decided (below) | FB5 | S | | map session (the map half), free (the shops) |
@@ -115,7 +124,7 @@ Anything with no task got one (FB1 to FB12; FB13 to FB17 added 2026-12-23). The 
 ### E. Items
 | What is left | Task | Size | Jay | Who |
 |---|---|---|---|---|
-| Custom item icons. *(2026-12-23: 55 drawn and waiting for Jay's pick on the approvals page (5421f03f): Batch 15's eight keepsakes (f6b64bb6), the ten waycrystals, the Hearth and Highland Shards and the Beacon Ember (03937d38), nineteen Floor 1 rewards and keepsakes (4d35eeaf) and eleven Floor 2 materials and keepsakes (861959ea). None installed. About 34 are not started, and Batch 14's seven redesigns still have no approvals item. Jay approved the 55 (e689fcd5: "approve pl6-item-icons-55"); they are being installed.)* The lead judges the fit; Jay judges only whether it looks good. | PL6 | L | 👁 | pl6-install, lead |
+| Custom item icons. *(2026-12-23: 55 drawn and waiting for Jay's pick on the approvals page (5421f03f): Batch 15's eight keepsakes (f6b64bb6), the ten waycrystals, the Hearth and Highland Shards and the Beacon Ember (03937d38), nineteen Floor 1 rewards and keepsakes (4d35eeaf) and eleven Floor 2 materials and keepsakes (861959ea). None installed. About 34 are not started, and Batch 14's seven redesigns still have no approvals item. Jay approved the 55 (e689fcd5: "approve pl6-item-icons-55"); they are installed (8d7eba9c). Nine more approved 2026-12-23 afternoon (pl6-nine-more-icons).)* The lead judges the fit; Jay judges only whether it looks good. | PL6 | L | 👁 | pl6-install, lead |
 | Our icons install only for the Armoury today: an install path for every batch (below). The Highland Shards are now drawn (03937d38); their `ART_REQUESTS.md` row is still owed. | FB6 | M | | item session (pl6-install) |
 | The 12 ascended weapon icons, their own item numbers and the swap at ascension | WA9 | M | 👁 | free, lead |
 
@@ -145,7 +154,7 @@ Anything with no task got one (FB1 to FB12; FB13 to FB17 added 2026-12-23). The 
 | Ask the Arbiter: the ten real questions through the wiki box | AI5 | S | | free |
 | The Arbiter's layered mind with the key, then the alerts on Jay's phone (his Discord webhook) | AI2j2, AI2k2 | M | 👁 | ai2j2-arbiter, Jay |
 | Our own blessing line on death: the engine lists Tibia's blessing names (below) | FB13 | S | | free (engine build) |
-| Hunting tasks pay experience as well as gold and task points (Jay, 2026-12-23) (below) | FB16 | S | | task-experience (beta-dress) |
+| Hunting tasks pay experience as well as gold and task points (Jay, 2026-12-23). Built and filed as FB18 (e9ead5e1; FB16 was the same task and is dropped). How much stays open: Q170, Jay wants it to scale with level as a boost, not the core way to train | FB18 (done), Q170 | S | 🧑 | lead (asking Jay) |
 | The wiki keeps a floor hidden until it is unlocked in the game (Jay, 2026-12-23) | FB17 (done) | S | | the wiki session (wiki-floor) |
 | DESIGN promises for Floors 1 and 2 with no task until today (LG1): the boss weapon glow and the Last Blow Shard, Blood Marks, Mentor mode, and the client's bosstiary, boss timers, gold pouch and analysers (below) | FB8 to FB10 (done), FB11, FB14 | M each | | FB8 to FB10 and FB14 combat session (house-guest); FB11 spell session (sp2-prove), after its current work |
 
@@ -175,14 +184,13 @@ Anything with no task got one (FB1 to FB12; FB13 to FB17 added 2026-12-23). The 
   - (2) skip the "You were blessed with" line when a script flag says the blessings were given free.
 
   The only way without an engine patch is our client rewriting the line before it shows (a text-message filter in `client/modules`), which helps only players on our client. Done when: a death below level 30 on a test copy shows no Tibia name (route 1 or 2, Claude's call; the patch is logged with the pin as on purpose), the Windows and Linux builds both carry it, `check_names.py` finds no blessing name a player can see, and the boot test passes. *Opus now (a test copy and an engine build).*
-- [ ] **FB16 Hunting tasks pay experience** (new, 2026-12-23, Jay: "Yes they should pay xp as well"): a task's hand-in pays experience as well as its gold and task points. The amount comes from `tools/balance.py` (written into the tasks table it generates), so a task is worth taking but hunting with tasks never beats plain hunting by more than a modest margin, and a climber who only hunts with tasks still takes most of each floor's planned hours. Done when: `balance.py --check` passes with the new numbers; an in-game test hands in a real task and sees the experience arrive (at the climber's stage); the taskmaster's words, the task window and the wiki say tasks pay experience, in all three languages; and the testers' coverage line is current. *The beta-dress session (task-experience) is building it.*
 
 ### Not counted in this gate (my call; the lead or Jay can move any of it)
 - **The beta:** BT1, BT2, BT7, 9.1, 9.3. The friends fell through, so these are no longer urgent (Jay may play alone).
 - **Launch work:** the host, payment, the shop, the public website, two-step login, load and the challenge gate. That is 10.1 to 10.5, 7.1b, 7.3 to 7.5, PL9 to PL17, SH2 to SH7, CR1 to CR4, M2, 1.5 and 6.5b.
 - **The testers' own tools:** NR1, NR2, NR4, NR5, NR8, TB2, WB1b. NR4 and NR8 are used where PL2 needs a party.
 - **Waits for real players:** J15c, 2.13, 3.7.
-- **Floors 3 and up:** FX1 to FX8, SR1, S6, J5b's later floors, QA25, 4.7, 5.8, 8.4, HW1, FU1, LG2, LG3.
+- **Floors 3 and up:** FX1 (open since 2026-12-23, its own track beside this list), FX2 to FX8, SR1, S6, J5b's later floors, QA25, 4.7, 5.8, 8.4, HW1, FU1, LG2, LG3.
 - **The Season 1 DESIGN promises that are not about Floors 1 and 2:** they stay in LG1. These are the Death Game outfit at level 100, mastery respecs, Polish, holidays, the Twitch cosmetic and the mid-season boost. The shop's starter gear set and fishing looks are Jay's own decisions (2026-11-23) and sit in the shop catalogue (`shop.lua`, SH5), which is off until launch.
 
 ---
@@ -316,7 +324,7 @@ The counts are uncertain in a few places: whether the Fell Pony counts as approv
 **(j) Stale or shelved tasks.**
 
 ### Milestone 3: Floors 3 to 10, the whole tower (about 11% of their own work done)
-**Building waits for Jay's go.** Jay's standing word is that Floors 3 and up wait for him. Floor 3 is the first thing to ask him about after the friends weekend, because Q54 puts it in the launch. Planning (the design and plan files) is allowed now.
+**Floor 3 has Jay's go (2026-12-23: "lets get to designing. put a few sessions of opus on it").** FX1's design is open; Floors 4 and up still wait for him (planning, the design and plan files, is allowed).
 
 **The template: what one finished floor needs** (from what Floors 1 and 2 needed):
 1. **The floor's design and its twist**, in `DESIGN.md`, by the spawn recipe of DESIGN 9.4 (`TWISTS` in `tools/gen_monsters.py`; `balance.py --check` enforces the recipe).
@@ -336,7 +344,7 @@ The counts are uncertain in a few places: whether the Fell Pony counts as approv
 
 **What exists for every floor today** (`maps/floors.py`, `DESIGN.md` 62-75): name, town, level band, roster (five camp monsters, an elite, a labyrinth monster, an apex, a field boss, a floor boss, seven fish); hour and gold targets (`tools/balance.py`, `data/balance_floors.csv`); ten generated monsters (`monster/floors/f<n>_*.lua`); twelve riddles (bare trigger tiles); seven placeholder townsfolk; three kill quests, a perk pair and fishing tables (`floor_content.lua`); a placeholder boss fight; six houses; a placeholder map in `spirebound.otbm`. **What none has:** economy tables, wiki pages, translations, art of its own, real secrets, a feature.
 
-- [ ] **FX1 Floor 3: Rootwell Fogwood** (fog jungle, levels 60-90, the town of Rootwell; new, 2026-12-22): **has** the plan file (`maps/floor3_plan.py`, eight grounds), the twist (plants regrow: the Moss Crawler and the Rootbound Husk heal 3% every 4 seconds), its map built from the plan's grounds, the Mossback Warden and the Sleeping Trunk as placeholders. **Feature idea (FU1):** pets. Done when: all fourteen template parts are done and a tester party has played it from the Floor 2 boss to its floor boss. *Waits for Jay's go; part of the launch by Q54.*
+- [ ] **FX1 Floor 3: Rootwell Fogwood** (fog jungle, levels 60-90, the town of Rootwell; new, 2026-12-22): **has** the plan file (`maps/floor3_plan.py`, eight grounds), the twist (plants regrow: the Moss Crawler and the Rootbound Husk heal 3% every 4 seconds), its map built from the plan's grounds, the Mossback Warden and the Sleeping Trunk as placeholders. **Feature idea (FU1):** pets. Done when: all fourteen template parts are done and a tester party has played it from the Floor 2 boss to its floor boss. *Jay's go, 2026-12-23 (afternoon): "lets get to designing. put a few sessions of opus on it". Design open: f3-design-land, f3-design-monsters, f3-design-life (9b851452, 4d85ae73, 6ed2c2b6; Q175 to Q177). Part of the launch by Q54.*
 - [ ] **FX2 Floor 4: Lakehold** (lake castle, 90-120; new, 2026-12-22): **has** the plan file (`maps/floor4_plan.py`), the twist (Reed Witches mend the monsters around them), its map from the plan's grounds, the Lake Knight and the Knight of the Closed Helm. **Feature idea:** boats and guild halls (the manor's private hunting ground starts here, DESIGN 7.6). Done when: as FX1. *Waits for Jay's go.*
 - [ ] **FX3 Floor 5: Ringhold** (arena city, 120-160; new, 2026-12-22): **has** the roster, the Arena Warden and the Empty Colossus, a Lost Art (4.6b). **No** plan file or twist (S6 left). **Feature idea:** the ranked arena and the weekly siege. Done when: as FX1. *Waits for Jay's go.*
 - [ ] **FX4 Floor 6: Emberreach** (volcanic forges, 160-200, the town of Cinderhold; new, 2026-12-22): **has** the roster, the Bellows Giant and the Cinder Matriarch. **No** plan file or twist. **Feature idea:** the forge (J10 was dropped: the engine's Forge stays off, so this needs a new design). Done when: as FX1. *Waits for Jay's go.*
