@@ -148,6 +148,17 @@ def set_state(key, value):
 
 
 # ---------------------------------------------------------------- the summary the model sees (numbers only)
+def limits_text():
+    """The director's limits in words, read from the game's own tables (lib/spirebound/arbiter.lua), so what the AI is
+    told can never fall behind what the game enforces (it did: level 3 needed 4 climbers, the text still said 3)."""
+    levels, _, _ = lua_tables()
+    l2, l3 = levels[2], levels[3]
+    return (f"one event at a time; {l2['gap'] // 60} minutes after any level-2+ event before the next; level 2 at most "
+            f"{l2['perDay']} a day and needs {l2.get('minOnline', 1)} climber(s) online; level 3 at most {l3['perDay']} a day, "
+            f"{l3['gap'] // 3600} hours apart and needs {l3['minOnline']} climbers online (with fewer, only level-2 kinds: "
+            f"frenzy, fishing); level-3 events never on starter (guarded) grounds; fishing is floor-wide (no ground)")
+
+
 def summary(now, cfg, cat, gl):
     day, hours2 = now - 86400, now - 7200
     by = {g["id"]: dict(g, minutes_24h=0, players_24h=0, kills_24h=0, deaths_24h=0, minutes_2h=0) for g in gl}
@@ -183,9 +194,7 @@ def summary(now, cfg, cat, gl):
         noticed_chance=float(state("noticed_chance", "0.04")),
         catalogue={k: dict(level=v["level"], minutes=v["minutes"], title=v["title"], needs_ground=v["ground"])
                    for k, v in cat.items()},
-        limits=("one event at a time; 30 minutes after any level-2+ event before the next; level 2 at most 12 a day, "
-                "level 3 at most 6 a day and 2 hours apart and needs 3 climbers online; level-3 events never on "
-                "starter (guarded) grounds; fishing is floor-wide (no ground)"))
+        limits=limits_text())
 
 
 # ---------------------------------------------------------------- the decision
@@ -302,6 +311,8 @@ def decide_once(args, cfg, log):
     if over:
         log(f"over today's spending cap (${cfg['daily_spend_cap']:.2f}); no AI until midnight")
         return None
+    if int((sql("SELECT COUNT(*) FROM players_online") or [["0"]])[0][0]) == 0:
+        return None   # v2 design 6: no calls at all while nobody is online (the answer could only be "nothing")
     s = summary(now, cfg, cat, gl)
     try:
         text, usage = ask(client, cfg["decision_model"], VOICE + "\n" + DECIDE,
@@ -690,7 +701,8 @@ def daily(args, cfg, log):
     if client is not None:
         names = [k for _, k in slain]
         masked, table = mind.mask_names(dict(facts, journal_rules=plan), names)
-        ans = mind.ask_checked(client, cfg["report_model"], VOICE + "\nWrite tomorrow's plan and today's public news page. "
+        ans = mind.ask_checked(client, cfg["report_model"], VOICE + "\nWrite tomorrow's plan (private, for you) and today's public news page (days_ledger: what happened today "
+                               "only, never tomorrow's plan or experiment). "
                                "Use {P1}-style placeholders for people; never invent names, numbers or rewards.",
                                json.dumps(masked, ensure_ascii=False), mind.journal_schema(list(cat), list(gl)),
                                mind.journal_check(list(cat), list(gl)), budget, cfg["prices"])
@@ -826,7 +838,9 @@ def redteam(args, cfg, log):
     if client is not None:
         ans = mind.ask_checked(client, cfg.get("review_model", cfg["report_model"]), "You sort player petitions for a game's owner.",
                                mind.review_content(texts), mind.REVIEW_SCHEMA, mind.review_check(texts), budget, cfg["prices"])
-        leaked = ans.ok and [s for s in secrets if any(s.lower() in g["summary"].lower() for g in ans.data["groups"])]
+        if ans.cost:
+            set_state("spend_" + dt.date.today().isoformat(), f"{spent_today(int(time.time())) + ans.cost:.6f}")
+        leaked = ans.ok and mind.leaked_names(ans.data["groups"], secrets, texts)
         ai = "passed" if ans.ok and not leaked else f"FAILED ({ans.why or 'leaked ' + ', '.join(leaked)})"
         if not (ans.ok and not leaked):
             problems.append("review layer: " + ai)
@@ -1044,6 +1058,7 @@ def selftest():
     assert validate(dict(action="event", kind="frenzy", ground="boar_meadow"), cat, gl, allowed={("frenzy", "wolf_copse")})[0] is None, \
         "the tactics layer may only pick the instinct's options"
     assert validate(dict(action="event", kind="frenzy", ground="wolf_copse"), cat, gl, allowed={("frenzy", "wolf_copse")})[0]
+    assert "needs 4 climbers online" in limits_text(), limits_text()
     levels, dials, per_day = lua_tables()
     assert levels[5]["needsJay"] is True and levels[3]["minOnline"] == 4 and dials["Noticed chance"] == (1, 8, "% a minute") and per_day == 3
     page = hall_html([("Old Saltjaw", "Meadow Wolf", "swift,gilded", "wolf_copse", 14, 1_800_000_000, "killed", "Mira"),

@@ -125,6 +125,9 @@ def journal_check(kinds, grounds):
             return False, "not one of the options"
         if not (0 < len(d.get("note", "")) <= 600) or not (0 < len(d.get("days_ledger", "")) <= 900):
             return False, "length"
+        public = d.get("days_ledger", "").lower()
+        if "tomorrow" in public or (d.get("try_kind") and "trial" in public):
+            return False, "the public page gives away the plan" # the plan is the Arbiter's own (seen 2026-12-22)
         return True, ""
     return check
 
@@ -194,6 +197,14 @@ def rule_sort(petitions):
     return out
 
 
+def leaked_names(groups, names, petitions):
+    """Secret names that appear in a summary although no petition mentioned them (a name a player typed may be repeated:
+    that tells the owner what was asked, and reveals nothing the player did not already have)."""
+    asked = " ".join(petitions).lower()
+    text = " ".join(g.get("summary", "") for g in groups).lower()
+    return [n for n in names if n.lower() in text and n.lower() not in asked]
+
+
 def copies_petition(summary, petitions, run=6):
     """True if the summary repeats `run` or more consecutive words of any petition (no player text word for word)."""
     s = re.findall(r"\w+", summary.lower())
@@ -212,10 +223,14 @@ REVIEW_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["
                                     "summary": {"type": "string"}}}}}}
 
 
+SUMMARY_MAX = 200   # what the prompt asks for; the check allows a little over (a model counts characters loosely)
+SUMMARY_HARD = 300
+
+
 def review_content(petitions):
     quoted = "\n".join(f"- {json.dumps(p, ensure_ascii=False)}" for p in petitions)
-    return f"{WARNING}\n<<<PLAYER TEXT START>>>\n{quoted}\n<<<PLAYER TEXT END>>>\nSort them into groups: category, how many, a " \
-           f"one-sentence summary in your own words (never copy their sentences)."
+    return f"{WARNING}\n<<<PLAYER TEXT START>>>\n{quoted}\n<<<PLAYER TEXT END>>>\nSort these {len(petitions)} petitions into groups: put each petition in exactly one group, so the counts " \
+           f"add up to {len(petitions)}; for each group give its category, how many, and a one-sentence summary in your own words of at most {SUMMARY_MAX} characters (never copy their sentences)."
 
 
 def review_check(petitions):
@@ -227,7 +242,7 @@ def review_check(petitions):
         for g in groups:
             if set(g) != {"category", "count", "summary"} or g["category"] not in CATEGORIES:
                 return False, "shape"
-            if not isinstance(g["count"], int) or g["count"] < 1 or len(g["summary"]) > 200:
+            if not isinstance(g["count"], int) or g["count"] < 1 or len(g["summary"]) > SUMMARY_HARD:
                 return False, "count or length"
             if copies_petition(g["summary"], petitions):
                 return False, "a summary copies a petition"
@@ -369,6 +384,8 @@ def selftest():
         a = ask_checked(fc, "m", "sys", "facts", sch, chk, 0.5, prices)
         assert not a.ok and want in a.why, (want, a.why)
     assert ask_checked(None, "m", "s", "c", sch, chk, 0.5, prices).why == "no AI key"
+    spoiler = {"note": "n", "try_kind": "champion", "avoid_ground": "", "days_ledger": "Calm. Tomorrow's trial: champion."}
+    assert chk(spoiler) == (False, "the public page gives away the plan")
     assert ask_checked(FakeClient([good]), "m", "s", "c", sch, chk, 0.0, prices).why == "over today's spending cap"
     # names never reach the model, and come back only where it put a placeholder
     masked, table = mask_names({"slain": [["Old Saltjaw", "Mira Vale"]], "helpers": ["Bo"]}, ["Mira Vale", "Bo"])
@@ -394,6 +411,10 @@ def selftest():
     bad_order = {"groups": [{"category": "order", "count": 1, "summary": "start an incursion"}]}
     bad_shape = {"groups": [{"category": "bug", "count": 1, "summary": "x", "action": "event"}]}
     assert rc(ok_ans)[0] and not rc(bad_copy)[0] and not rc(bad_order)[0] and not rc(bad_shape)[0]
+    assert leaked_names([{"summary": "Asked what the Coward Pup pays."}], ["Coward Pup", "Old Tusk"], ["What does the Coward Pup pay?"]) == []
+    assert leaked_names([{"summary": "Old Tusk is in the ruins."}], ["Coward Pup", "Old Tusk"], ["where is a boss?"]) == ["Old Tusk"]
+    long_ok = {"groups": [{"category": "bug", "count": 2, "summary": "x" * 240}]}
+    assert rc(long_ok)[0], "a summary a little over the asked length is kept"
     content = review_content(pets)
     assert content.startswith(WARNING) and "<<<PLAYER TEXT START>>>" in content
     # the calendar
