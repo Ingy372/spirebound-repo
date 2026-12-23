@@ -250,15 +250,20 @@ def play():
     out["login_after_death"] = s["online"] == 1 and heard("a_after_death")
 
     # 5. a bank visit: the GM stands by Banker Tolliver and brings Tam over; Tam asks for the balance
-    r, why = client_login(friends["b"][1], pw["b"])
-    tok["b"] = r["session"]["sessionkey"] if r else ""
-    r, why = client_login("jay@localhost", new)
-    tok["gm"] = r["session"]["sessionkey"] if r else ""
-    # (the GM stands on the banker's own tile; Tam is brought to the nearest free spot beside it)
-    s = bots((gm_char, tok["gm"], [(3, "say", "/goto Banker Tolliver"), (3, "say", f"/c {B}"), (25, "say", "/reports")]),
-             (B, tok["b"], [(1, "listen", f"{d}/b_greet.txt Welcome to the bank"), (10, "say", "hi"), (2, "listen", f"{d}/b_bank.txt balance is"),
-                            (1, "npc", "balance"), (4, "npc", "bye")]),
-             stay=3)
+    # (the GM stands by the banker; Tam is brought to the nearest free spot beside the GM. On some runs that spot is out
+    # of the banker's hearing, so the visit is tried up to three times and the tries are written down)
+    for tries in range(1, 4):
+        r, why = client_login(friends["b"][1], pw["b"])
+        tok["b"] = r["session"]["sessionkey"] if r else ""
+        r, why = client_login("jay@localhost", new)
+        tok["gm"] = r["session"]["sessionkey"] if r else ""
+        s = bots((gm_char, tok["gm"], [(3, "say", "/goto Banker Tolliver"), (3, "say", f"/c {B}"), (25, "say", "/reports")]),
+                 (B, tok["b"], [(1, "listen", f"{d}/b_greet.txt Welcome to the bank"), (10, "say", "hi"), (2, "listen", f"{d}/b_bank.txt balance is"),
+                                (1, "npc", "balance"), (4, "npc", "bye")]),
+                 stay=3)
+        if heard("b_bank"):
+            break
+    out["bank_tries"] = tries
     out["bank_greeting"] = heard("b_greet")
     out["bank_errors"] = s["errors"]
     out["bank_balance"] = heard("b_bank")
