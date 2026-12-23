@@ -1,0 +1,16 @@
+# The NPC kit (PL5)
+
+NPCs and human monsters built on `art/models/humanoid.py` with clothes, props and the head library
+(`art/heads/library.py`, stamped after pixelize). Rough sketches and picks; nothing here is approved art by itself.
+
+- `python art/npckit/run.py [key[_V] ...]` renders. `PL5_TABLE=monsters` selects the five human monsters and
+  `PL5_TABLE=next10` the next ten NPCs. Frames go to `.local/review/pl5/frames/<tag>/`; the temporary
+  `art/output/pl5sk_*` and `art/models/pl5sk_*` files are removed.
+- `sketches.py`, `monsters.py` and `next10.py` are the tables. `npckit.py` builds and poses the clothes and props;
+  `npkpal.py` holds the colours. `pxsave.py` saves a part map with every render.
+- `python art/npckit/legcheck.py check [tags]` is the leg check (Jay, 2026-12-23: "all npc's calves are drawn huge
+  ... they also look like they are bent at the knee"). It fails a standing knee bent over 3 degrees, a shin or boot
+  wider than the thigh, and a sprite calf more than 1 px wider than its thigh. `study` measures ours beside Tibia's
+  citizen looks (`tibia:128`, `tibia:136`).
+- The sheet scripts (`beforeafter.py`, `picksheet2.py`, `monsheet2.py`, `next10sheet.py`) write to
+  `.local/review/pl5/`. They hold Tibia sprites, so they stay local.
