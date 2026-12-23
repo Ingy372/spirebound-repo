@@ -125,3 +125,4 @@ footer{border-top:3px solid var(--edge);background:#0b0907;color:var(--mute);fon
 .layout .side-left{order:3}.banner{height:240px}.banner .tower{right:50%;transform:translateX(50%);height:220px;opacity:.35}.banner .tower.far{display:none}
 .banner .inner{padding-bottom:70px}}
 @media (max-width:560px){.topbar .btn{display:none}}
+@media (max-width:700px){.box,.box-body,.box-title{max-width:100%;box-sizing:border-box}.box-body table{display:block;max-width:100%;overflow-x:auto}main,.layout{min-width:0;max-width:100%}p,li,td{overflow-wrap:anywhere}img{max-width:100%;height:auto}.btn{white-space:normal}}

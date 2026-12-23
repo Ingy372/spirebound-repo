@@ -215,6 +215,7 @@ footer{border-top:3px solid var(--edge);background:#0b0907;color:var(--mute);fon
 .layout .side-left{order:3}.banner{height:240px}.banner .tower{right:50%;transform:translateX(50%);height:220px;opacity:.35}.banner .tower.far{display:none}
 .banner .inner{padding-bottom:70px}}
 @media (max-width:560px){.topbar .btn{display:none}}
+@media (max-width:700px){.box,.box-body,.box-title{max-width:100%;box-sizing:border-box}.box-body table{display:block;max-width:100%;overflow-x:auto}main,.layout{min-width:0;max-width:100%}p,li,td{overflow-wrap:anywhere}img{max-width:100%;height:auto}.btn{white-space:normal}}
 """
 
 # Our own tower, drawn here (no borrowed art): stacked tiers narrowing upwards, glowing windows, a crystal at the top.
@@ -389,19 +390,29 @@ def floors() -> str:
     sys.path.insert(0, str(ROOT / "maps"))
     from floor1_plan import CAMPS
     f1 = sorted({mon for c in CAMPS for mon, _g, _s in c["mix"]})
+    # a floor not open yet shows only its name and level band: its town, monsters, bosses and fish stay a surprise
+    # (data/wiki_secrets.json "released_floors", the wiki's own list, so both open up together)
+    released = set(json.loads((ROOT / "data" / "wiki_secrets.json").read_text(encoding="utf8")).get("released_floors", [1]))
     rows = [[1, FLOOR1["name"], FLOOR1["town"], "1-35", ", ".join(f1[:8]), "Axe-Lord of the Stair"]]
     for n, f in sorted(FLOORS.items()):
-        hunt = list(f["camp"]) + [f["elite"], f["apex"]]
-        rows.append([n, f["name"], f["town"], f"{f['band'][0]}-{f['band'][1]}", ", ".join(hunt), f"{f['floor_boss']} (field boss: {f['field_boss']})"])
+        band = f"{f['band'][0]}-{f['band'][1]}"
+        if n in released:
+            hunt = list(f["camp"]) + [f["elite"], f["apex"]]
+            rows.append([n, f["name"], f["town"], band, ", ".join(hunt), f"{f['floor_boss']} (field boss: {f['field_boss']})"])
+        else:
+            rows.append([n, f["name"], "", band, f"Sealed until Floor {n - 1}'s boss falls", ""])
     out.append(table(["Floor", "Name", "Town", "Level band", "Hunting grounds", "Bosses"], rows))
-    out.append("<h2>Fish by floor</h2>")
-    out.append(table(["Floor", "Fish to catch"], [[n, ", ".join(f["fish"])] for n, f in sorted(FLOORS.items())]))
+    fish = [[n, ", ".join(f["fish"])] for n, f in sorted(FLOORS.items()) if n in released]
+    if fish:
+        out.append("<h2>Fish by floor</h2>")
+        out.append(table(["Floor", "Fish to catch"], fish))
     out.append("<h2>Secrets</h2>")
     with open(ROOT / "tools" / "secrets_src.csv", encoding="utf8", newline="") as fh:
         sec = list(csv.DictReader(fh))
     by_floor: dict[str, int] = {}
     for s in sec:
-        by_floor[s["floor"]] = by_floor.get(s["floor"], 0) + 1
+        if int(s["floor"]) in released:
+            by_floor[s["floor"]] = by_floor.get(s["floor"], 0) + 1
     out.append("<p>Secrets are not listed here: finding them is the game. Your in-game Journal shows hints for the ones you have not found.</p>")
     out.append(table(["Floor", "Secrets hidden"], [[k, v] for k, v in sorted(by_floor.items(), key=lambda kv: int(kv[0]))]))
     return "\n".join(out)
@@ -490,7 +501,7 @@ def vocations() -> str:
             f"<h3>Style tree</h3>{tree}"
             f"<h3>Spells by level</h3><div class=\"chips\">{chips}</div>"
             + (f'<p>Earned in the style tree:</p><div class="chips">{earned}</div>' if earned else "")
-            + (f"<p>Lost Arts, taught only by the story quests of later floors: {e(', '.join(lost))}.</p>" if lost else "")
+            + ("<p>Some spells are Lost Arts, taught only by the story quests of later floors.</p>" if lost else "")
             + f'<p>Every spell with its words, mana and cooldown: <a href="wiki/spells-{key}.html">{key.title()} spells on the wiki</a>.</p>'
             + f'<h3>Weapon ladder on Floor 1</h3><p>From the first shop weapon to the rare drops, each a little stronger and '
             f'asking a little more: a higher level, a harder ground or a lucky find. In the game, <code>!upgrade</code> shows the '
@@ -531,9 +542,10 @@ def pvp() -> str:
         ["Open", "Most hunting grounds. Normal skull rules."],
         ["Contested", "Each floor's apex spawn. Kills give no skull; killers earn Blood Marks. Victims drop more."],
         ["Deadzone", "The deepest areas. Contested rules, bigger losses, the best experience and loot."],
+        ["Boss rooms", "No PvP of any kind, on any floor: boss rooms, private halls and house summoning circles. You can still heal each other."],
     ]) + "<h2>Protections</h2><ol>" + "".join(f"<li>{e(x)}</li>" for x in [
-        f"Newbie protection: below level {lua_number('lib/spirebound/pvp.lua', 'NEWBIE_LEVEL')} you cannot attack players and they cannot attack you anywhere, boss rooms included, even on Contested and Deadzone ground. From level {lua_number('lib/spirebound/arbiter.lua', 'OPT_OUT_LEVEL')} you may give that up with !pvp fight. The line rises as more floors open. New characters also get 2 hours of play-time protection.",
-        "Level-range protection: you cannot start a fight with a player below 70% of your level, outside Contested, Deadzone and boss rooms. They can still defend themselves.",
+        f"Newbie protection: below level {lua_number('lib/spirebound/pvp.lua', 'NEWBIE_LEVEL')} you cannot attack players and they cannot attack you anywhere, even on Contested and Deadzone ground. From level {lua_number('lib/spirebound/arbiter.lua', 'OPT_OUT_LEVEL')} you may give that up with !pvp fight. The line rises as more floors open. New characters also get 2 hours of play-time protection.",
+        "Level-range protection: you cannot start a fight with a player below 70% of your level, outside Contested and Deadzone. They can still defend themselves.",
         "Outnumbered shield: if 3 or more different players hit you within 10 seconds, you take 10% less player damage per attacker beyond 2 (up to 40% less).",
         "Guild-farming shield: if the same guild kills you twice within 6 hours outside a war, you get a 30-minute Sanctuary against that guild.",
         "Bounties on red players, paid only to killers who are not in the same guild, party or network as the target.",
@@ -605,7 +617,7 @@ def join() -> str:
               "<p>The sign-up page asks for an e-mail address, a password (8 characters or more) and your first "
               "character's name.</p>")
     else:
-        go = not_yet("Account sign-up opens here when the server opens. During the friends test, Jay sends you the address.", records=False)
+        go = not_yet("Account sign-up opens here when the server opens. During the friends test, the person who invited you sends you the address.", records=False)
     more = ("<p>Extra characters are welcome: up to 10 on one account, and they can hunt anywhere. "
             + (f'<a href="{e(newchar_url())}">Make another character</a> with your account name and password.</p>'
                if SIGNUP_URL else "The page to make them opens with the server.</p>"))
