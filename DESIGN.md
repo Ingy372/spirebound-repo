@@ -152,6 +152,16 @@ Jay's brief: 20–30 floors per season with seasonal resets; account-wide reward
 - Old-season characters are frozen in a read-only "Hall of Seasons" on the website (name, level, achievements).
 - Final two weeks of a season: "Last Stand" events (double XP weekends, the season's final boss rushes), announced well ahead.
 
+### The first public season's calendar (roadmap PL17, 2026-12-22) **(Claude's call, Jay can veto)**
+Every date the game reads is in one settings file, `server/season_calendar.json` (the game's copy is made by `python tools/gen_season.py`, and the boot test fails if they differ). Days count from the real start, the owner's `/launch start`, so nothing moves if the start day moves; `/season calendar` shows the dates.
+- **Start:** a Saturday at 18:00 UTC, picked when Jay announces the launch (CR3). Not set yet: art, not code, sets the launch date.
+- **Length:** 154 days (22 weeks, about five months). Every date below is a whole number of weeks from the start, so each falls on the launch's weekday (a Saturday evening, when most players are on). The launch week is the first 7 days (the crowd boost and the cavebot's first-week ban on Floor 1).
+- **Floors:** Floors 1 to 3 at launch (Q54). Then a new floor goes on the server every week or two: Floor 4 two weeks in (day 14), then one every two weeks to Floor 10 on day 98, which leaves eight weeks to climb it before the Last Stand. Floors 11 and up come only when built, at most one a week, never promised by date (this replaces "launches with 10 floors" and the target of 25 above, which Q54 overtook).
+- **Boss doors and the Stair Camp:** no date. A floor's boss door opens when players are ready (Jay, Q13: "no set day when the boss doors open. its upon players being ready."); the Stair Camp's bar closes at the Axe-Lord's first kill. A floor's planned day is when we put it on the server, never a lock on players.
+- **Last Stand:** the last 14 days (from day 140), for LG3's events.
+- **Wipe:** 154 days after the start; the date is announced with the start.
+- **Weekends** (the lucky climber and the Tower Quiz, N5): Saturday and Sunday.
+
 ### Spire Chronicle: a season-long journey (Jay, 2026-11-25: "love the idea", from Grok's research R3)
 - A **5-chapter goal track per season, shared across your whole account** (all your characters count). Chapters 1–2 teach the game (a guide for new players); chapters 3–5 ask for floor clears, Underkeep wings and secrets.
 - Finishing it gives a **permanent Chronicle seal and title** that upgrades each season, a line on the Monument and a house trophy. **No experience or power carries over** into the next season: cosmetics and bragging rights only (seasons stay a fair race).

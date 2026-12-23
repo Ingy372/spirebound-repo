@@ -1,6 +1,7 @@
 -- /season: season tools for the owner (god only).
 --   /season              -> current season number and what an end of season does
 --   /season remix [n]    -> preview what season n (default: next) changes
+--   /season calendar     -> the season's calendar (PL17): launch week, floors planned, Last Stand, wipe
 --   /season end <number> -> archive everyone and wipe for the next season. Type the CURRENT season number to confirm.
 --                           Nobody may be online except you. The server shuts down; then run windows\Season-Reset.bat.
 local cmd = TalkAction("/season")
@@ -27,6 +28,10 @@ function cmd.onSay(player, words, param)
 		table.insert(lines, "")
 		table.insert(lines, moved .. " secrets change reward size. Locations and hints stay.")
 		player:showTextDialog(2821, table.concat(lines, "\n"))
+		return false
+	end
+	if param == "calendar" then   -- PL17: the season's calendar (server/season_calendar.json)
+		player:showTextDialog(2821, table.concat(SpireSeason.calendarLines(SpireSeason.startedAt()), "\n"))
 		return false
 	end
 	if action ~= "end" then

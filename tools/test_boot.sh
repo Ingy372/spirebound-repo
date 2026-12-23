@@ -28,6 +28,7 @@ python3 "$ROOT/tools/gen_site.py" --check || { echo "FAIL: website build"; exit 
 python3 "$ROOT/tools/login_server.py" --selftest || { echo "FAIL: login service safety checks"; exit 1; }
 python3 "$ROOT/tools/name_rules.py" --selftest || { echo "FAIL: name checker"; exit 1; }
 python3 "$ROOT/tools/gen_name_lists.py" --check || { echo "FAIL: the server's name lists (run python tools/gen_name_lists.py)"; exit 1; }
+python3 "$ROOT/tools/gen_season.py" --check || { echo "FAIL: the season calendar (run python tools/gen_season.py)"; exit 1; }
 python3 "$ROOT/tools/arbiter/arbiter.py" --selftest || { echo "FAIL: the Arbiter's helper"; exit 1; }
 python3 "$ROOT/tools/sorted_copy.py" --selftest || { echo "FAIL: the boot test's alphabetical copy"; exit 1; }
 python3 "$ROOT/tools/arbiter/nightwatch.py" --selftest || { echo "FAIL: the Arbiter's night watch"; exit 1; }

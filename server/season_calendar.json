@@ -1,0 +1,30 @@
+{
+  "_read_me": "The first public season's calendar (roadmap PL17, DESIGN.md 4, Claude's call, Jay can veto). Every date the game reads is here. Days count from the real start (the owner's /launch start), so nothing moves if the start day moves. Whole weeks keep every date on the launch's weekday. After an edit run: python tools/gen_season.py",
+  "season": 1,
+  "planned_start": "a Saturday at 18:00 UTC, picked when Jay announces the launch (CR3); not set yet",
+  "planned_start_date": null,
+  "length_days": 154,
+  "launch_week_days": 7,
+  "floors_at_launch": [
+    1,
+    2,
+    3
+  ],
+  "floor_release_days": {
+    "4": 14,
+    "5": 28,
+    "6": 42,
+    "7": 56,
+    "8": 70,
+    "9": 84,
+    "10": 98
+  },
+  "later_floors": "Floors 11 and up only when built, at most one every 7 days, never promised by date",
+  "boss_doors": "no date: a floor's boss door opens when players are ready (Jay, Q13, 2026-11-27)",
+  "stair_camp_closes": "no date: at the Axe-Lord's first kill",
+  "last_stand_days": 14,
+  "weekend_days": [
+    "Saturday",
+    "Sunday"
+  ]
+}

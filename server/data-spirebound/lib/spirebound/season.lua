@@ -16,9 +16,73 @@ end
 -- When this season's launch began (the owner's /launch start), or nil. Since Jay's answer of 2026-11-27 (Q13: "no set
 -- day when the boss doors open. its upon players being ready.") it no longer gates boss doors; it only tells the launch
 -- week apart: the crowd boost (QA15) and the cavebot's first-week ban on Floor 1 (QA16).
-SpireSeason.LAUNCH_WEEK = 7 * 86400
+-- PL17: the season's calendar (lengths in days from the start) is server/season_calendar.json, read through
+-- SpireCalendarData (tools/gen_season.py).
+local CAL = SpireCalendarData or { lengthDays = 150, launchWeekDays = 7, lastStandDays = 14, floorReleaseDays = {} }
+SpireSeason.CALENDAR = CAL
+SpireSeason.LAUNCH_WEEK = CAL.launchWeekDays * 86400
 function SpireSeason.startedAt()
 	return seasonKv():get("startedAt")
+end
+
+-- Pure: the season's day (1 on the start day) at `now`, or nil before the start
+function SpireSeason.dayAt(start, now)
+	if start == nil or now < start then
+		return nil
+	end
+	return math.floor((now - start) / 86400) + 1
+end
+
+-- Pure: when the wipe is due (the season's last moment), and when the Last Stand weeks begin
+function SpireSeason.wipeAt(start)
+	return start ~= nil and start + CAL.lengthDays * 86400 or nil
+end
+function SpireSeason.lastStandFrom(start)
+	return start ~= nil and start + (CAL.lengthDays - CAL.lastStandDays) * 86400 or nil
+end
+
+-- Pure: is `now` inside the season's last two weeks (DESIGN 4's "Last Stand" events)?
+function SpireSeason.lastStandAt(start, now)
+	return start ~= nil and now >= SpireSeason.lastStandFrom(start) and now < SpireSeason.wipeAt(start)
+end
+function SpireSeason.inLastStand(now)
+	if SpireSeason.forceLastStand ~= nil then
+		return SpireSeason.forceLastStand
+	end
+	return SpireSeason.lastStandAt(SpireSeason.startedAt(), now or os.time())
+end
+
+-- Pure: the day a floor is planned to go on the server (0 = at launch), or nil (not dated). Only a plan: a floor's
+-- boss door still opens when players are ready (Q13), never on a date.
+function SpireSeason.floorReleaseDay(floor)
+	for _, f in ipairs(CAL.floorsAtLaunch or {}) do
+		if f == floor then
+			return 0
+		end
+	end
+	return CAL.floorReleaseDays[floor]
+end
+
+-- The calendar in plain lines (the owner's /season calendar)
+function SpireSeason.calendarLines(start)
+	local function at(day)
+		return start and os.date("%a %d %b %Y", start + day * 86400) or ("day " .. (day + 1))
+	end
+	local out = { string.format("Season %d: %d days (%s to %s).", SpireSeason.current(), CAL.lengthDays,
+		start and os.date("%a %d %b %Y", start) or "not started; say /launch start on the day", at(CAL.lengthDays)) }
+	table.insert(out, string.format("Launch week: until %s.", at(CAL.launchWeekDays)))
+	table.insert(out, "Floors 1 to 3 at launch. Boss doors open when players are ready, never on a date.")
+	local floors = {}
+	for f in pairs(CAL.floorReleaseDays) do
+		table.insert(floors, f)
+	end
+	table.sort(floors)
+	for _, f in ipairs(floors) do
+		table.insert(out, string.format("Floor %d planned on the server: %s.", f, at(CAL.floorReleaseDays[f])))
+	end
+	table.insert(out, string.format("Last Stand weeks: from %s.", at(CAL.lengthDays - CAL.lastStandDays)))
+	table.insert(out, string.format("Wipe: %s.", at(CAL.lengthDays)))
+	return out
 end
 
 -- Pure: is `now` inside the first 7 days after `start`?

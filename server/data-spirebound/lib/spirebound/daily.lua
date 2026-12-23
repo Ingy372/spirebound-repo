@@ -6,8 +6,10 @@
 SpireDaily = SpireDaily or {}
 
 -- Pure: are the weekend extras (lucky climber, Tower Quiz) on? wday as os.date("*t").wday: 1 = Sunday, 7 = Saturday.
+-- Which days are the weekend comes from the season calendar (PL17, server/season_calendar.json).
 function SpireDaily.extrasOn(wday)
-	return wday == 1 or wday == 7
+	local w = SpireCalendarData and SpireCalendarData.weekend or { [1] = true, [7] = true }
+	return w[wday] == true
 end
 
 -- Live: the extras today, or a GM's /rv override for tests (true / false / nil)

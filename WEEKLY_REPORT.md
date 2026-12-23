@@ -127,6 +127,17 @@ From `python tools/check_records.py --waiting` and the approvals page, not from 
   the outskirts, the winding trails, Smugglers' Ridge's own layout, the Fallen Bastion's fort, Highrest, Highrest's
   outskirts and Floor 2's ground fixes.
 
+**The first public season's calendar (PL17, my call, you can veto; added 2026-12-22).** In `DESIGN.md` 4, and the
+game reads every date from one file (`server/season_calendar.json`). Everything counts from the day you start the
+season, so nothing moves if launch day moves:
+- launch on a Saturday evening, with Floors 1 to 3; the day itself is picked when you announce the launch;
+- 22 weeks (about five months) in all;
+- a new floor goes on the server every two weeks: Floor 4 in week 3, Floor 10 in week 15;
+- boss doors have no date (your answer to Q13: "its upon players being ready"), and the Stair Camp closes at the
+  Axe-Lord's first kill;
+- the last two weeks are the "Last Stand", then the wipe.
+If you'd like a shorter season or floors every week, say so and only that one file changes.
+
 **Things only you can do** (13 roadmap tasks marked for you; the ones that matter soonest):
 - the Phase 1 first-hour sign-off (R0) and the Phase 2 and 4 checklists;
 - "Ask the Arbiter" with a real key (AI5);
