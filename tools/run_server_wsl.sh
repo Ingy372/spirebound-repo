@@ -79,6 +79,7 @@ sb_stop TERM 5 $(sb_pids "$SB" login_server.py)
 # so an edit takes effect at the next question without a restart) and one day's AI spending shared by both (one cap).
 export SPIRE_AI_ENV_FILE="$WIN_REPO/server/local.env"
 export SPIRE_ASK_VOICE="$WIN_REPO/server/ask_arbiter_voice.txt"
+export SPIRE_VESPER_VOICE="$WIN_REPO/server/vesper_voice.txt"
 export SPIRE_AI_SPEND_FILE="$WIN_REPO/.local/ai_spend.json"
 python3 tools/login_server.py "$WEB_PORT" &
 LOGIN_PID=$!

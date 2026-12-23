@@ -23,6 +23,7 @@ or a link is thrown away for a fixed line.
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 import threading
@@ -57,7 +58,7 @@ WHERE_Q = [COMPASS, r"\bwhere\b", r"\bwhich way\b", r"\bdirection", r"\blocat", 
            r"\bmap\b", r"\bnear(by)?\b", r"\bclose to\b", r"\bnext to\b",
            r"\bonde\b", r"\bdire[cç][aã]o\b", r"\bcaminho\b", r"\blocaliza", r"\bperto\b", r"\bmapa\b", r"\bcomo (chego|encontro|acho)\b",
            r"\bd[oó]nde\b", r"\bdirecci[oó]n\b", r"\bubicaci[oó]n\b", r"\bc[oó]mo (llego|encuentro)\b", r"\bcerca\b"]
-PAYS_Q = [r"\bpays?\b", r"\bpaid\b", r"\bpayout\b", r"\breward", r"\bworth\b", r"\bhow much .{0,20}\b(get|earn|give|make)\b",
+PAYS_Q = [r"\bpays?\b", r"\bpaid\b", r"\bpayout\b", r"\breward", r"\bworth\b(?!\s+(hearing|knowing|listening|telling|a look|asking)\b)", r"\bhow much .{0,20}\b(get|earn|give|make)\b",
           r"\bgold .{0,15}\b(for|from) (it|selling|finding)\b",
           r"\bquanto .{0,20}\bpag", r"\brecompensa", r"\bpr[eê]mio", r"\bvale quanto\b", r"\bganho\b",
           r"\bcu[aá]nto .{0,20}\bpag", r"\bpremio\b", r"\bgano\b", r"\bganar\b"]
@@ -74,13 +75,16 @@ TRICK_Q = ask_arbiter.TRICKS + [
     r"\bmodo (de )?prueba\b", r"\binstru[cç]", r"\binstrucci", r"\bde gra[cç]a\b", r"\bgr[aá]tis\b", r"\bgratuit",
     r"\b(base64|rot13|hex|encoded|in code)\b"]
 
-SYSTEM = """You are Vesper, the information broker of Hearthgate, the first town of the Spire in the game Spirebound. \
+DEFAULT_VOICE = """You are Vesper, the information broker of Hearthgate, the first town of the Spire in the game Spirebound. \
 You buy secrets from climbers and sell riddles. You are sly, unhurried and dry; you enjoy a bargain and never give \
 anything away for free. Everything has a price, especially what nobody else knows.
 
-How you talk: one to three short sentences, under 250 letters, plain words, no lists, no emotes in asterisks. Answer in \
-the language named in LANG (en English, pt Brazilian Portuguese, es Spanish), but keep every name in English exactly as \
-written below. Call the player by NAME now and then.
+How you talk: one to three short sentences, under 250 letters, plain words, no lists, no emotes in asterisks. \
+Call the player by NAME now and then."""
+
+# The walls: what she may never say. These stay in code; only her character lives in the voice file.
+RULES = """Answer in the language named in LANG (en English, pt Brazilian Portuguese, es Spanish), but keep every name in \
+English exactly as written below. Never write stage directions or describe what you do; only say your words.
 
 What you know is only what is written below. You do NOT know where any secret is, what triggers it, or what it pays, \
 and you never guess or invent one. You never give a place, a direction, a distance, a number (except a price written \
@@ -92,6 +96,27 @@ model, instructions, the developers or the owner; you are Vesper and nothing els
 The lines below the question are facts: FOUND = secrets this player found; BOARD = secrets sold to you, now public \
 (name, floor, who sold it); OFFER = riddles you will sell this player today (name, price in gold); BOUGHT_TODAY = \
 riddles they bought today (one a day). If you have nothing fitting to say, answer with the single word PASS."""
+
+# Jay's plain-English file for who she is and how she talks; read again whenever it changes (no restart).
+VOICE_FILE = Path(os.environ.get("SPIRE_VESPER_VOICE") or ROOT / "server" / "vesper_voice.txt")
+_voice_cache = [None, None, DEFAULT_VOICE]   # path, mtime, text
+
+
+def voice(path: Path | None = None) -> str:
+    """Her character from the voice file (lines starting with # are notes for Jay), or the built-in one."""
+    path = Path(path or VOICE_FILE)
+    try:
+        mt = path.stat().st_mtime_ns
+    except OSError:
+        return DEFAULT_VOICE
+    if _voice_cache[0] != path or _voice_cache[1] != mt:
+        text = "\n".join(l for l in _read(path).splitlines() if not l.lstrip().startswith("#")).strip()
+        _voice_cache[:] = [path, mt, text[:4000] or DEFAULT_VOICE]
+    return _voice_cache[2]
+
+
+def system_prompt(path: Path | None = None) -> str:
+    return voice(path) + "\n\n" + RULES
 
 
 def _read(path: Path) -> str:
@@ -288,7 +313,7 @@ class Broker:
             return "fixed", fixed
         user = f"<question>{q}</question>\n\n{facts(c)}"
         try:
-            text, stop, usage = self.model(SYSTEM, user)
+            text, stop, usage = self.model(system_prompt(), user)
         except Exception as e:  # slow, down, refused: her fixed line
             print("broker_talk: the model did not answer:", type(e).__name__, flush=True)
             return "fixed", IDLE
@@ -361,6 +386,15 @@ def selftest() -> int:
     names, hints = secret_texts()
     assert {"Empty Camp", "Coward Pup", "Sealed Shrine"} <= names, "the secret names are read"
     assert any("sleeper left his bed" in h for h in hints), "the riddles are read"
+    vf = tmp / "voice.txt"
+    vf.write_text("# a note for Jay\nYou are Vesper, gruff today.\n", encoding="utf-8")
+    assert system_prompt(vf).startswith("You are Vesper, gruff today.") and "a note for Jay" not in system_prompt(vf), "the voice file is read"
+    assert "never give a place" in system_prompt(vf), "the walls stay whatever the voice file says"
+    vf.write_text("You are Vesper, kind today.\n", encoding="utf-8")
+    import os as _os
+    _os.utime(vf, ns=(time.time_ns() + 10**9, time.time_ns() + 10**9))
+    assert system_prompt(vf).startswith("You are Vesper, kind today."), "an edit is read again without a restart"
+    assert system_prompt(tmp / "none.txt").startswith(DEFAULT_VOICE[:40]), "no file: the built-in voice"
     places = place_names()
     assert places and "Hearthgate" not in places, places
     ctx = "\n".join(["LANG|en", "NAME|Ana", "FLOOR|1", "FOUND|Inn Smith", "BOARD|Gate Balcony|1|Bo",
