@@ -1,0 +1,65 @@
+{
+ "name": "pl4_deep_sentinel",
+ "size": 64,
+ "views": [
+  "E"
+ ],
+ "diagonal": false,
+ "note": "",
+ "palette": {},
+ "layers": [
+  {
+   "name": "club",
+   "tag": "club",
+   "pivot": null,
+   "z": 0,
+   "locked": false
+  },
+  {
+   "name": "legs",
+   "tag": "legs",
+   "pivot": null,
+   "z": 1,
+   "locked": false
+  },
+  {
+   "name": "body",
+   "tag": "body",
+   "pivot": null,
+   "z": 2,
+   "locked": false
+  },
+  {
+   "name": "head",
+   "tag": "head",
+   "pivot": null,
+   "z": 3,
+   "locked": false
+  },
+  {
+   "name": "crystals",
+   "tag": "crystals",
+   "pivot": null,
+   "z": 4,
+   "locked": false
+  },
+  {
+   "name": "outline",
+   "tag": "outline",
+   "pivot": null,
+   "z": 5,
+   "locked": false
+  }
+ ],
+ "locks": {},
+ "frames": {
+  "E": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ]
+ },
+ "source": null
+}

@@ -1,0 +1,65 @@
+{
+ "name": "pl4_teodric",
+ "size": 64,
+ "views": [
+  "E"
+ ],
+ "diagonal": false,
+ "note": "",
+ "palette": {},
+ "layers": [
+  {
+   "name": "cloak",
+   "tag": "cloak",
+   "pivot": null,
+   "z": 0,
+   "locked": false
+  },
+  {
+   "name": "crutch",
+   "tag": "crutch",
+   "pivot": null,
+   "z": 1,
+   "locked": false
+  },
+  {
+   "name": "legs",
+   "tag": "legs",
+   "pivot": null,
+   "z": 2,
+   "locked": false
+  },
+  {
+   "name": "body",
+   "tag": "body",
+   "pivot": null,
+   "z": 3,
+   "locked": false
+  },
+  {
+   "name": "head",
+   "tag": "head",
+   "pivot": null,
+   "z": 4,
+   "locked": false
+  },
+  {
+   "name": "outline",
+   "tag": "outline",
+   "pivot": null,
+   "z": 5,
+   "locked": false
+  }
+ ],
+ "locks": {},
+ "frames": {
+  "E": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ]
+ },
+ "source": null
+}
