@@ -398,9 +398,88 @@ for label, cmd in (("Floor 1 (the Axe-Lord's private hall)", "/ai4 go bossf1"), 
                       logins=bosspvp_attacker(), check=check_bosspvp_attacker))
 
 
+
+# Rally Cry (the Vanguard's challenge; Jay, 2026-12-22: "the challenge spell would probably be the much better option"): a
+# hitter stands next to a monster that is on him, the tank one tile further off (so the hitter is nearest), and the tank casts
+# Rally Cry once ("once") or on every cooldown ("spam"). The tank reads whom the monster targets and follows every second.
+TAUNT_FOES = [("Floor 1 camp: Bristle Boar", "Bristle Boar", "gate_bandit_road"),
+              ("Floor 1 elite: Old Bristleback", "Old Bristleback", "gate_boar_meadow"),
+              ("Floor 1 field boss: Gate Hound", "Gate Hound", "gate_bramble_run"),
+              ("Floor 1 boss: Axe-Lord of the Stair", "Axe-Lord of the Stair", "bossf1"),
+              ("Floor 1 boss guard: Ruin Sentinel", "Ruin Sentinel", "gate_burrow_hills"),
+              ("Floor 1 boss: The Oathkeeper", "The Oathkeeper", "gate_fallen_bastion"),
+              ("Floor 1 boss: The Underkeeper", "The Underkeeper", "gate_old_quarry"),
+              ("Floor 1 boss: Twin Fang Warden", "Twin Fang Warden", "gate_reed_marsh"),
+              ("Floor 1 boss: Vault Warden", "Vault Warden", "gate_shard_fields"),
+              ("Floor 1 boss: Bramblejaw", "Bramblejaw", "gate_smugglers_ridge"),
+              ("Floor 1 boss: Drain Matron", "Drain Matron", "gate_starter_east"),
+              ("Floor 2 camp: Herd Bull", "Herd Bull", "gate_f2_crags"),
+              ("Floor 2 elite: Scarback", "Scarback", "gate_f2_downs"),
+              ("Floor 2 field boss: Horn Brute", "Horn Brute", "gate_f2_flats"),
+              ("Floor 2 boss: Crowned Aurochs", "Crowned Aurochs", "bossf2"),
+              ("Floor 1 boss on open ground: Axe-Lord of the Stair", "Axe-Lord of the Stair", "gate_thornsnap_hollow"),
+              ("Floor 1 boss in its public room: Axe-Lord of the Stair", "Axe-Lord of the Stair", "boss")]
+
+
+def taunt_hitter(place):
+    return [[(3, "say", "/ai4 clean"), (1, "say", "/ai4 veteran"), (1, "say", "/ai4 floors cleared"), (1, "say", "/ai4 swordsman"),
+             (1, "say", "/q5 prep f1_vanguard_sword average 5 10"), (1, "say", "/ai4 go " + place), (1, "say", "/ai4 clear"),
+             (16, "attackfile", "{sparfile}"), (34, "say", "/ai4 where")]]
+
+
+def taunt_tank(monster, mode):
+    casts = [(5, "say", "rally cry")] if mode == "once" else [(5, "say", "rally cry")] + [(4.2, "say", "rally cry")] * 7
+    return [[(2, "say", "/ai4 clean"), (1, "say", "/ai4 veteran"), (1, "say", "/ai4 floors cleared"), (1, "say", "/ai4 near {partner}"),
+             (1, "say", "/ai4 tauntfoe %s|{partner}" % monster)] + casts + [(36 - (5 if mode == "once" else 34.4), "say", "/ai4 where")]]
+
+
+def taunt_read(L):
+    """seconds from the cast: whom it targeted each second (t=h hitter, T tank, - none), when it turned, how long it held"""
+    rows = sorted((kv for w, kv in L if w == "ai4tw"), key=lambda kv: int(kv["t"]))
+    line = "".join({"tank": "T", "hitter": "h", "none": "-"}.get(kv["target"], "?") for kv in rows)
+    fol = "".join({"tank": "T", "hitter": "h", "none": "-"}.get(kv["follow"], "?") for kv in rows)
+    cast = 5  # the first cast is about 5 s after the readings start
+    after = line[cast:]
+    turned = after.find("T")
+    held = 0
+    if turned >= 0:
+        for ch in after[turned:]:
+            if ch != "T":
+                break
+            held += 1
+    return line, fol, turned, held, len(after)
+
+
+def taunt_check(mode):
+    """once: it turns within a second, walks to the tank within two and stays on him for the 6 s hold (5 readings).
+    spam (cast every 4.2 s): from two seconds after the first cast to the end, it targets and follows only the tank."""
+    def check(L):
+        line, fol, turned, held, n = taunt_read(L)
+        after_t, after_f = line[5 + 2:], fol[5 + 2:]
+        if mode == "once":
+            ok = 0 <= turned <= 1 and held >= 5 and "T" in fol[5:5 + 3]
+        else:
+            ok = len(after_t) >= 25 and set(after_t) == {"T"} and set(after_f) == {"T"}
+        return ok, "target %s | follow %s | turned %s s after the cast, held %s s" % (line, fol, turned if turned >= 0 else "never", held)
+    return check
+
+
+for label, monster, place in TAUNT_FOES:
+    for mode in ("once", "spam"):
+        hname = "TAUNT %s hitter %s" % (mode, label)
+        CASES.append(dict(name=hname, voc=4, level=40, stay=3, logins=taunt_hitter(place), check=lambda L: (True, "hitter")))
+        CASES.append(dict(name="TAUNT %s tank %s" % (mode, label), voc=4, level=40, stay=3, delay=8, partner=hname,
+                          logins=taunt_tank(monster, mode), check=taunt_check(mode)))
+
+
 def main():
     only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
-    LT.REVIEW_CASES[:] = CASES
+    cases = CASES
+    if "--foes" in sys.argv:   # TAUNT in small batches ("0-4": the first five monsters), so the bots don't crowd the server
+        a, b = (int(x) for x in sys.argv[sys.argv.index("--foes") + 1].split("-"))
+        keep = {label for label, _m, _p in TAUNT_FOES[a:b + 1]}
+        cases = [c for c in CASES if not c["name"].startswith("TAUNT") or any(c["name"].endswith(" " + k) for k in keep)]
+    LT.REVIEW_CASES[:] = cases
     asyncio.run(LT.review_test(only))
 
 

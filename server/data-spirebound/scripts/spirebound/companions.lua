@@ -408,8 +408,11 @@ function SC.act(player, m, h, idle, now)
 			for _, c in ipairs(Game.getSpectators(m:getPosition(), false, false, radius, radius, radius, radius) or {}) do
 				local tg = c:isMonster() and SC.mayFight(c) and c:getTarget()
 				if tg and (tg == player or SC.body[tg:getId()]) and tg ~= m then
-					c:addTarget(m, true)
-					c:selectTarget(m)
+					-- the same challenge as the players' Rally Cry: it walks to the shieldbearer and stays on it for the hold
+					if not (SpireSpells.challenge and SpireSpells.challenge(c, m, spell.hold)) then
+						c:addTarget(m, true)
+						c:selectTarget(m)
+					end
 					pulled = pulled + 1
 				end
 			end

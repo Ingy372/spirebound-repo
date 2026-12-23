@@ -51,7 +51,7 @@ WHAT = {
     "party_buff": "Strengthens you and your party for a while", "heal_self": "Heals you",
     "form": "Takes on a battle form for a while", "heal_party": "Heals you and your party nearby",
     "haste": "Makes you faster for a while, and frees you from slows and roots", "dr_party": "Your party takes less damage for a while",
-    "taunt": "Makes nearby monsters attack you", "summon": "Calls a creature to fight beside you",
+    "taunt": "Makes nearby monsters walk to you and attack only you for a few seconds", "summon": "Calls a creature to fight beside you",
     "strike": "A heavy melee blow", "heal_zone": "Heals everyone of your party standing in the area for a while",
     "heal_target": "Heals a friend (say the name; no name heals you)", "blink": "Jumps you a few tiles forward",
     "vine_wall": "Grows a wall of vines across the way ahead (fire burns it)", "undying": "The next killing blow leaves you at 1 health",

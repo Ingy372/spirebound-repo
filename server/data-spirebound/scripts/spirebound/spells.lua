@@ -307,11 +307,87 @@ KINDS.party_haste = function(row, player)
 	return true
 end
 
+-- The Vanguard's challenge (Jay, 2026-12-22: "the challenge spell would probably be the much better option", for the tank
+-- to hold a boss). A challenged monster turns on the caster, walks to the caster, and for SpireSpells.TAUNT_HOLD seconds does not
+-- choose another target by itself (the engine's challenge, as Tibia's own). Played 2026-12-22: the old setTarget turned
+-- only the monster's target, not whom it walks to, so a melee monster stood beside the other player hitting nobody, and a
+-- boss went back to the nearest player at its next target change. Only wild monsters: never a player, a companion or any
+-- other summon. Returns true when the monster turned.
+-- The creatures standing within r tiles of pos on its floor, read tile by tile. Played 2026-12-22: Game.getSpectators
+-- missed a monster that had just appeared and not yet moved (its first Rally Cry turned nothing) and listed others 8 tiles
+-- away for a radius of 3; the tiles themselves are always right.
+function SpireSpells.around(pos, r)
+	local list = {}
+	for dx = -r, r do
+		for dy = -r, r do
+			local t = Tile(Position(pos.x + dx, pos.y + dy, pos.z))
+			for _, c in ipairs(t and t:getCreatures() or {}) do
+				table.insert(list, c)
+			end
+		end
+	end
+	return list
+end
+
+SpireSpells.TAUNT_HOLD = 6
+SpireSpells.challenged = SpireSpells.challenged or {} -- monster id -> { caster = creature id, untilTime = os.time() }
+SpireSpells.holdPutBack = SpireSpells.holdPutBack or 0 -- (tests) how often the hold had to turn a monster back
+function SpireSpells.challenge(m, caster, seconds)
+	if not (m and caster and m ~= caster and m:isMonster() and not m:getMaster()) then
+		return false
+	end
+	local secs = seconds or SpireSpells.TAUNT_HOLD
+	local ms = math.floor(secs * 1000)
+	m:addTarget(caster, true)
+	doChallengeCreature(caster, m, ms) -- the engine's own challenge: it stops the monster's own target changes
+	if m:getTarget() ~= caster then
+		m:selectTarget(caster)
+	end
+	if m:getTarget() ~= caster then
+		return false
+	end
+	SpireSpells.challenged[m:getId()] = { caster = caster:getId(), untilTime = os.time() + secs }
+	return true
+end
+
+-- Played 2026-12-22: a boss's own scripts and the engine could still turn it away within half a second (the Axe-Lord
+-- went back to the nearest player). Five times a second, a challenged monster that looks elsewhere is turned back to the
+-- caster until the hold ends. The hold ends early when the caster dies, leaves, goes out of sight or into a safe zone.
+local holdTick = GlobalEvent("SpireTauntHold")
+local function holdStep(mid, h, now)
+	local m, c = Monster(mid), Creature(h.caster)
+	local keep = m and c and now < h.untilTime and c:getHealth() > 0
+	if keep then
+		local mp, cp = m:getPosition(), c:getPosition()
+		local tile = Tile(cp)
+		keep = mp.z == cp.z and math.max(math.abs(mp.x - cp.x), math.abs(mp.y - cp.y)) <= 8
+			and not (tile and tile:hasFlag(TILESTATE_PROTECTIONZONE))
+	end
+	if not keep then
+		SpireSpells.challenged[mid] = nil
+	elseif m:getTarget() ~= c then
+		m:addTarget(c, true)
+		m:selectTarget(c)
+		SpireSpells.holdPutBack = SpireSpells.holdPutBack + 1
+	end
+end
+function holdTick.onThink(interval)
+	local now = os.time()
+	for mid, h in pairs(SpireSpells.challenged) do
+		local ok, err = pcall(holdStep, mid, h, now)
+		if not ok then
+			SpireSpells.challenged[mid] = nil
+			logger.error("[SpireTauntHold] {}", tostring(err))
+		end
+	end
+	return true
+end
+holdTick:interval(200)
+holdTick:register()
+
 KINDS.taunt = function(row, player)
-	local pos = player:getPosition()
-	for _, c in ipairs(Game.getSpectators(pos, false, false, row.radius, row.radius, row.radius, row.radius)) do
-		if c:isMonster() and not c:getMaster() then
-			c:setTarget(player)
+	for _, c in ipairs(SpireSpells.around(player:getPosition(), row.radius)) do
+		if SpireSpells.challenge(c, player, row.hold) then
 			fx(c:getPosition(), row.effect)
 		end
 	end
@@ -404,9 +480,8 @@ KINDS.dr_self = function(row, player)
 		SpireBuffs.unpushable[player:getId()] = os.time() + row.duration
 	end
 	if row.taunt then -- ST1 Iron Bastion: every monster close by turns on you
-		for _, c in ipairs(Game.getSpectators(player:getPosition(), false, false, row.taunt, row.taunt, row.taunt, row.taunt)) do
-			if c:isMonster() and not c:getMaster() then
-				c:setTarget(player)
+		for _, c in ipairs(SpireSpells.around(player:getPosition(), row.taunt)) do
+			if SpireSpells.challenge(c, player, row.duration) then
 				fx(c:getPosition(), CONST_ME_ANGRY_NOTES or CONST_ME_MAGIC_RED)
 			end
 		end
@@ -1335,9 +1410,8 @@ KINDS.banner = function(row, player)
 		later(t * 1000, pid, function(caster)
 			fx(pos, row.effect)
 			if t % 2 == 0 and caster:getPosition().z == pos.z and caster:getPosition():getDistance(pos) <= r + 2 then
-				for _, c in ipairs(Game.getSpectators(pos, false, false, r, r, r, r)) do
-					if wild(c) then
-						c:setTarget(caster)
+				for _, c in ipairs(SpireSpells.around(pos, r)) do
+					if SpireSpells.challenge(c, caster, 3) then
 						fx(c:getPosition(), CONST_ME_SOUND_RED)
 					end
 				end
@@ -1430,9 +1504,8 @@ local function formPulse(caster, row)
 	local pos = caster:getPosition()
 	local r = p.radius
 	if p.kind == "taunt" then
-		for _, c in ipairs(Game.getSpectators(pos, false, false, r, r, r, r)) do
-			if wild(c) then
-				c:setTarget(caster)
+		for _, c in ipairs(SpireSpells.around(pos, r)) do
+			if SpireSpells.challenge(c, caster) then
 				fx(c:getPosition(), p.effect)
 			end
 		end

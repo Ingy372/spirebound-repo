@@ -357,6 +357,48 @@ function cmd.onSay(player, words, param)
 			moved = player:teleportTo(spot)
 		end
 		out("ai4house", player, { found = spot and 1 or 0, moved = moved and 1 or 0 })
+	elseif c == "tauntfoe" then -- (Rally Cry hold) "<monster>|<hitter>": a monster on the far side of the hitter from this
+		-- character (the hitter is nearest), already on the hitter; then 34 one-second readings of whom it targets and follows.
+		-- Both players are kept at full health so nobody dies during the reading.
+		local mname, hname = rest:match("^(.-)|(.-)$")
+		local b = hname and Player(hname)
+		local m
+		if b then
+			local bp, tp = b:getPosition(), player:getPosition()
+			local sx = bp.x > tp.x and 1 or (bp.x < tp.x and -1 or 0)
+			local sy = bp.y > tp.y and 1 or (bp.y < tp.y and -1 or 0)
+			m = Game.createMonster(mname, free(Position(bp.x + sx, bp.y + sy, bp.z)), true, true)
+			if m then
+				m:setMaxHealth(500000)
+				m:addHealth(500000)
+				m:addTarget(b, true)
+				m:selectTarget(b)
+				writeId(sparfile(b), m:getId())
+			end
+		end
+		player:setMaxMana(math.max(player:getMaxMana(), 2000))
+		player:addMana(2000)
+		local mid, tid, bid = m and m:getId() or 0, player:getId(), b and b:getId() or 0
+		out("ai4tauntfoe", player, { made = m and 1 or 0, monster = mname or "-" })
+		for t = 0, 33 do
+			addEvent(function()
+				local mm, tk, hb = Monster(mid), Player(tid), Player(bid)
+				if not mm or not tk then
+					return
+				end
+				local tankHp = tk:getHealth()
+				for _, p in ipairs({ tk, hb }) do
+					if p then p:addHealth(p:getMaxHealth()) end
+				end
+				local tg, fo = mm:getTarget(), mm.getFollowCreature and mm:getFollowCreature()
+				local function who(c) return not c and "none" or (c == tk and "tank" or (hb and c == hb and "hitter" or c:getName())) end
+				out("ai4tw", tk, { t = t, target = who(tg), follow = who(fo), dt = mm:getPosition():getDistance(tk:getPosition()),
+					dh = hb and mm:getPosition():getDistance(hb:getPosition()) or -1, mana = tk:getMana(), monster = mm:getName(), putback = SpireSpells.holdPutBack or 0, tank_hp = tankHp, tank_max = tk:getMaxHealth() })
+				if t == 33 then
+					mm:remove()
+				end
+			end, t * 1000)
+		end
 	elseif c == "near" then -- (PvP by zone) stand next to that player
 		local other = Player(rest)
 		if other then

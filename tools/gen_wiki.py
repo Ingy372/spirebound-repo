@@ -62,7 +62,8 @@ SPELL_KIND = {"attack_target": "Attack, one target", "attack_area": "Attack, are
               "party_haste": "Support: party speed", "dr_self": "Support: less damage taken", "dr_party":
               "Support: party takes less damage", "root": "Control: hold a target", "slow_area": "Control: slow an area",
               "snare_ring": "Control: snare ring", "riposte": "Support: strike back", "trail_dash": "Attack: fire trail dash",
-              "conjure": "Utility: make an item", "cure": "Healing: cure"}
+              "conjure": "Utility: make an item", "cure": "Healing: cure",
+              "taunt": "Control: challenge the monsters near you"}
 
 
 # --------------------------------------------------------------------------------------------- small helpers
@@ -1003,6 +1004,9 @@ class Wiki:
                         later.append(f"At level {num(g.get('level'))} it learns <b>{e(str(g.get('name', '')))}</b>: {e(str(g.get('text', '')))}.")
                 if s.get("untilLevel") and s.get("becomes"):
                     later.append(f"At level {num(s.get('untilLevel'))} it becomes {e(str(s.get('becomes')))}.")
+                if s.get("kind") == "taunt" and s.get("hold"):   # Rally Cry, the Vanguard's challenge (2026-12-22)
+                    later.append(f"Every monster within {num(s.get('radius'))} tiles walks to you and attacks only you for "
+                                 f"{num(s.get('hold'))} s; cast it again before that ends to keep them. It never touches players or companions.")
                 if s.get("ranks") is True:
                     later.append("Grows by being cast (see ranks below).")
                 elif s.get("ranks") == "ward":
