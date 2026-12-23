@@ -264,13 +264,75 @@ def heron(kind="tall"):
     return p
 
 
+def heron_south(kind="tall"):
+    """The heron facing south, drawn for that view (the lead, 2026-12-23: the side view turned about the diagonal read
+    as a bird lying down): a tall bird turned to face us still stands on its legs, the body seen from the front, the
+    neck rising over it and the long beak pointing down toward us."""
+    p = Pix()
+    strike = kind == "strike"
+    cx = 32
+    for nm, x, lo, hi in (("leg_far", cx + 3.6, 1.0, 4.4), ("leg_near", cx - 3.4, 1.5, 5.4)):
+        p.part(nm, Pix.m_tube([(x, 43), (x + 0.8, 51), (x - 0.4, 59)], (2.2, 1.6), smooth=False), BEAK, lo=lo, hi=hi, r=1)
+        for i, dx in enumerate((-2.6, 0, 2.6)):                                                         # three toes toward us
+            p.part(f"{nm}_toe{i}", Pix.m_tube([(x - 0.4, 59), (x - 0.4 + dx, 61.6)], 1.3, smooth=False), BEAK, lo=lo, hi=hi, r=1, sep=None)
+    if kind == "cloak":                       # the wings held half open to both sides, black flight feathers for a hem
+        for nm, sx in (("wing_far", 1), ("wing", -1)):
+            pts = [(cx + sx * 6, 25), (cx + sx * 17, 21), (cx + sx * 25, 30), (cx + sx * 24, 43), (cx + sx * 18, 52), (cx + sx * 12, 47), (cx + sx * 7, 40)]
+            p.part(nm, Pix.m_blob(pts), HERON if sx < 0 else HERON_D, lo=1.5, hi=6.4, r=3)
+            for i in range(4):
+                p.stroke([(cx + sx * (11 + i * 3.4), 27 + i), (cx + sx * (12 + i * 3.2), 48 - i * 2)], -2.4, on=[nm])
+            p.paint(Pix.m_blob([(cx + sx * 25, 36), (cx + sx * 24, 43), (cx + sx * 18, 52), (cx + sx * 13, 47), (cx + sx * 19, 44)]), BLACK, d=1.0, on=[nm])
+    body = [(cx - 8, 30), (cx - 4, 25), (cx + 4, 25), (cx + 8, 30), (cx + 8.6, 38), (cx + 5, 44.6), (cx - 5, 44.6), (cx - 8.6, 38)]
+    p.part("body", Pix.m_blob(body), HERON, lo=1.5, hi=6.6, r=4, top=0.4)
+    p.paint(Pix.m_blob([(cx - 4, 28), (cx + 4, 28), (cx + 5, 38), (cx + 2.6, 44.6), (cx - 2.6, 44.6), (cx - 5, 38)]), WHITE, d=0.5, on=["body"])   # the pale breast
+    if kind != "cloak":                       # folded wings down both flanks, black at the tips
+        for nm, sx, rmp in (("wing_far", 1, HERON_D), ("wing", -1, HERON_D)):
+            p.part(nm, Pix.m_blob([(cx + sx * 6, 26.6), (cx + sx * 9.6, 30), (cx + sx * 10, 40), (cx + sx * 7, 47), (cx + sx * 5, 40), (cx + sx * 5.4, 31)]),
+                   rmp, lo=1.5 if sx < 0 else 1, hi=6 if sx < 0 else 4.6, r=2)
+            p.paint(Pix.m_blob([(cx + sx * 9.6, 40), (cx + sx * 7, 47.6), (cx + sx * 5.4, 42)]), BLACK, d=1.0, on=[nm])
+    if strike:                                # the neck thrown down in front of the breast, the beak at the water
+        neck = [(cx + 1, 27), (cx + 4, 34), (cx + 1, 41), (cx, 46)]
+        hx, hy, tip = cx, 49, (cx - 0.6, 59.6)
+    else:                                     # the neck in its S, seen from the front, the head high
+        neck = [(cx, 27), (cx + 2.6, 21), (cx - 1.6, 15), (cx, 10)]
+        hx, hy, tip = cx, 8.6, (cx - 0.6, 21)
+    p.part("plume", Pix.m_tube([(hx + 2.6, hy - 1.6), (hx + 6.4, hy - 0.6), (hx + 8.6, hy + 3.4)], (1.6, 0.8)), BLACK, lo=1, hi=4, r=1, sep=None)
+    p.part("neck", Pix.m_tube(neck, (4.6, 3.2)), WHITE, lo=2, hi=7, r=1)
+    p.stroke(neck[:3], -2.0, on=["neck"])
+    p.part("head", Pix.m_ell(hx, hy, 3.8, 3.2), WHITE, lo=2.5, hi=7, r=1, sep="all")
+    p.part("beak", Pix.m_tube([(hx, hy + 1.6), tip], (3.0, 0.8), smooth=False), BEAK, lo=3, hi=7, r=1)                     # pointing down, toward us
+    p.paint(Pix.m_tube([(hx - 3.6, hy - 1.4), (hx + 3.6, hy - 1.4)], 1.6, smooth=False), BLACK, d=-2, on=["head"])        # the black brow, both sides
+    dots(p, [(hx - 2, hy), (hx + 2, hy)], BLACK, 0)
+    glow(p, [(hx - 2, hy), (hx + 2, hy)], LIGHT, 5)
+    if kind == "tall":
+        reed_crown(p, hx, hy - 2.8)
+    elif kind == "cloak":
+        reed_crown(p, hx, hy - 2.8, cattails=True)
+        for i, (x, y) in enumerate(((cx - 3, 30), (cx + 3, 30))):
+            p.part(f"lily{i}", Pix.m_ell(x, y, 1.6, 1.6), WHITE, lo=5, hi=7, r=1)
+    else:
+        reed_crown(p, hx, hy - 2.8, n=3)
+        p.part("fish", Pix.m_blob([(tip[0] - 4.6, tip[1] - 1), (tip[0] - 1, tip[1] - 2.4), (tip[0] + 3.6, tip[1] - 1), (tip[0] + 1, tip[1] + 2), (tip[0] - 3, tip[1] + 1.6)]),
+               SILVER, lo=3, hi=7, r=1)
+        p.part("fish_tail", Pix.m_poly([(tip[0] + 3, tip[1] - 0.4), (tip[0] + 6.4, tip[1] - 2.6), (tip[0] + 6.4, tip[1] + 2)], 0.4), SILVER, lo=2, hi=6, r=1, sep=None)
+    return p
+
+
+class HeronViews:
+    def __init__(self, kind):
+        self.f = {"S": heron_south(kind), "E": heron(kind)}
+
+    def render(self, view):
+        return self.f[view].render("E")
+
+
 monster("heron_king", title="The Heron King (once a season, levels 15 to 20)",
         where="A tall grey heron in a crown of reeds, standing in the shallows of the Reedmarsh at dawn. Beside Tibia's Marsh Stalker and Terror Bird: ours is grey and white, crowned, and all spear.",
         now=530, alikes=[(530, "Marsh Stalker"), (218, "Terror Bird")], ours=None,
         pick="A. Tall, still and crowned is what a king of herons should be, and the long beak reads at game size; B is the grander picture if he may take more room.")
-idea("heron_king", "A", "The still king: standing tall on two long legs, the neck in its S, a crown of green reed blades, a long black plume behind the head")(lambda: heron())
-idea("heron_king", "B", "The cloak: his wings held half open like a mantle, black flight feathers for its hem, cattails in the crown, water lilies at the breast")(lambda: heron("cloak"))
-idea("heron_king", "C", "The spear: the neck thrown forward and low for the strike, a silver fish on the point of the beak")(lambda: heron("strike"))
+idea("heron_king", "A", "The still king: standing tall on two long legs, the neck in its S, a crown of green reed blades, a long black plume behind the head")(lambda: HeronViews("tall"))
+idea("heron_king", "B", "The cloak: his wings held half open like a mantle, black flight feathers for its hem, cattails in the crown, water lilies at the breast")(lambda: HeronViews("cloak"))
+idea("heron_king", "C", "The spear: the neck thrown forward and low for the strike, a silver fish on the point of the beak")(lambda: HeronViews("strike"))
 
 
 # =====================================================================================================================
@@ -450,7 +512,7 @@ class Views:
 
 monster("walking_cairn", title="The Walking Cairn (once a season, levels 24 to 30)",
         where="A pile of quarry stones that stands up, with a cracked foreman's lantern for a heart. Beside Tibia's Stone Golem: ours is loose stacked stones, not a carved body.",
-        now=67, alikes=[(67, "Stone Golem"), (95, "Gargoyle")], ours=None,
+        now=67, alikes=[(67, "Stone Golem")], ours=None,
         pick="A. A balanced stack with a light inside is what a cairn is, and the tall little pile on its head gives it a shape of its own; C is the strangest and the easiest to tell from a golem.")
 idea("walking_cairn", "A", "The stack: flat stones balanced one on another, a small cairn for a head, the cracked lantern burning in a hollow of the chest, moss on the old stones")(
     lambda: Views(lambda v: cairn(v)))
@@ -521,7 +583,7 @@ def watchman(view, kind="helm"):
             p.set([(round(fx + k), hy + 5) for k in ((-2, 0, 2) if not e else (0, 2))], BLACK, 0)   # teeth
             eyes = []
         else:
-            eyes = [(fx - 2, hy + 3), (fx + 2, hy + 3)] if not e else [(fx, hy + 3)]
+            eyes = [(fx - 2, hy + 3), (fx + 2, hy + 3)] if not e else [(fx - 1.4, hy + 3)]
         # the kettle helm: a dome and a wide brim
         p.part("helm", Pix.m_blob([(hcx - 5.4, hy - 2), (hcx - 4, hy - 7.6), (hcx, hy - 9.4), (hcx + 4, hy - 7.6), (hcx + 5.4, hy - 2)]), GHOST_D, lo=2, hi=6.6, r=2)
         p.part("brim", Pix.m_ell(hcx, hy - 1.6, 8.6, 1.9), GHOST_D, lo=2.5, hi=7, r=1, sep=None)
