@@ -1057,10 +1057,53 @@ def p_f2_stable():
         t = p.t
         t.f2_log_at = t.played                       # (the quest log has its own proof)
         t.f2_errand()
+    finally:
+        p.stop()
+    log = (p.out / f"{TAG}_head.log").read_text(encoding="utf-8", errors="replace")
+    saddled = "MILESTONE The First Saddle" in log
+    board = bool(re.search(r"talked to Stablehand Wyn: .*board", log))
+    # NR15b: the halter line as the real client got it (its own log, kept in this proof's folder), and no tester note
+    # that grazing ponies boxed it in on the road home
+    seen = " ".join(f.read_text(encoding="utf-8", errors="replace") for f in p.out.rglob("*") if f.is_file()
+                    and f.suffix in (".log", ".txt", ".jsonl", ".json"))
+    halter = "lowers its head and lets you slip the halter on" in seen
+    boxed = "grazing ponies did not make way" in seen
+    return saddled and board, (f"saddled: {saddled}; Wyn's board shown: {board}; the halter line in the client: {halter}; "
+                               f"ponies made way: {not boxed} [{how}]"), p
+
+
+def p_hl19():
+    """HL19 (HL15's tester rules in the real client): a level 44 Vanguard on Floor 2 chips salt from the salt-white stones
+    on the Bone Mesa and gentles the Horned Grazer Yearling at the edge of the Grazing Downs, then cuts reed at the
+    Hornwater and gentles the Hornwater Steer at the drinking bank at dusk (tools/nightrun/saddle.py wild_beasts, as a
+    night run plays it). Floor 2's evening is game hours 17 to 8, most of each real hour: in the day the proof waits for
+    it. The account's stable and this character's offerings and gathering are cleared first, so a gentling is new."""
+    how = prepare("Vanguard", level=44, pos=f2_point("f2_waystation"), coins=500, add=SUPPLIED + VERDANT_PAIR,
+                  clear_loot=True, floor2=True, fight=True)
+    import saddle as SD
+    acc = NC.sql(f"SELECT id FROM accounts WHERE name='{ACCOUNT}'")[0][0]
+    new = _row()
+    mysql(f"DELETE FROM kv_store WHERE key_name = 'spirebound-mounts.acc-{acc}' "
+          f"OR key_name LIKE 'player.{new}.spirebound-gentle%';")
+    left_over = NC.sql(f"SELECT COUNT(*) FROM kv_store WHERE key_name = 'spirebound-mounts.acc-{acc}'")[0][0]
+    how += f"; the account's stable and this character's offerings forgotten ({'not ' if left_over not in ('0', 0) else ''}cleared)"
+    p = Proof("hl19", "Vanguard")
+    try:
+        p.start()
+        t = p.t
+        t.wild_left = [SD.YEARLING, SD.STEER]          # (the Chime Hart waits on a riddle: not this proof)
+        began = time.time()
+        while t.wild_left and time.time() - began < 45 * 60:
+            SD.wild_beasts(t, p.HD.wp)
+            if t.wild_left:                              # the steer comes at dusk: wait a game hour or so and look again
+                t.play([{"do": "wait", "seconds": 90}], "waiting for dusk at the Hornwater")
         log = (p.out / f"{TAG}_head.log").read_text(encoding="utf-8", errors="replace")
-        saddled = "MILESTONE The First Saddle" in log
-        board = bool(re.search(r"talked to Stablehand Wyn: .*board", log))
-        return saddled and board, f"saddled: {saddled}; Wyn's board shown: {board} [{how}]", p
+        yearling = "MILESTONE The yearling: gentled" in log
+        steer = "MILESTONE The steer: gentled" in log
+        mins = (time.time() - began) / 60
+        return (yearling and steer and left_over in ("0", 0)), (
+            f"yearling gentled: {yearling}; steer gentled: {steer}; still to do: {t.wild_left or 'nothing'}; "
+            f"{mins:.0f} min [{how}]"), p
     finally:
         p.stop()
 
@@ -1558,7 +1601,7 @@ PROOFS = {"own_ranger": p_own_ranger, "own_crossbow": p_own_crossbow, "own_caste
           "give_up": p_give_up, "sell_bank": p_sell_bank, "tier": p_tier, "attack_one": p_attack_one,
           "attack_three": p_attack_three, "heal": p_heal, "quest_step": p_quest_step, "party": p_party,
           "f2_choice": p_f2_choice, "f2_no_boss": p_f2_no_boss, "f2_arrival": p_f2_arrival, "f2_town": p_f2_town,
-          "f2_crystal": p_f2_crystal, "f2_quests": p_f2_quests, "f2_stable": p_f2_stable, "gold_change": p_gold_change, "gold_selfuse": p_gold_selfuse,
+          "f2_crystal": p_f2_crystal, "f2_quests": p_f2_quests, "f2_stable": p_f2_stable, "hl19": p_hl19, "gold_change": p_gold_change, "gold_selfuse": p_gold_selfuse,
           "chest": p_chest, "death_young": p_death_young, "death_30": p_death_30, "bless": p_bless,
           "potion_look": p_potion_look, "gear_rod": p_gear_rod, "area_mana": p_area_mana,
           "fill_up": p_fill_up, "junk": p_junk, "heal_marks": p_heal_marks, "stand": p_stand, "phases": p_phases,
