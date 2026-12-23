@@ -1384,6 +1384,237 @@ BORROWS.update({"highland edge": 3271, "hornbreaker axe": 3274, "mesa warhammer"
                 "grazer-hide coat": 3378, "bellwether's bell": 21204, "fallen colours": 24415, "last blow shard": 16123})
 
 
+# --- Floor 1's class weapons and class armour, the last custom gear on Tibia pictures (2026-12-23) ---------------------
+MOSSG = R((14, 40, 20), (176, 216, 130), (64, 116, 60))           # the Trailwardens' green
+THORN = R((6, 26, 16), (124, 172, 112), (30, 72, 46))
+MAILGREY = R((30, 34, 42), (214, 220, 230), (112, 120, 134))
+MILLBLUE = R((16, 28, 56), (170, 196, 232), (66, 96, 150))
+
+
+def ember(s, x, y, r=1.6):
+    s.ell(x, y, r, r, FIRE, lo=3, hi=7)
+    s.px([(round(x - 0.5), round(y - 0.5))], WHITE, 7)
+
+
+def marker(s, x, y, d=1):
+    """The Trailwardens' yellow trail ribbon, tied on and blowing."""
+    s.line(bez((x, y), (x - 3 * d, y + 1), (x - 4.6 * d, y + 5), 6), (2.0, 0.8), SUN, lo=3, hi=7)
+    s.line(bez((x, y), (x - 1 * d, y + 3), (x - 1.6 * d, y + 6.4), 6), (1.8, 0.8), SUN, lo=2, hi=6)
+
+
+@fin("hearthguard sword", "item_hearthguard_sword", None)
+def _(s):
+    """Silhouette: a straight guard's sword with a round ember set where blade meets guard, and a guard whose ends
+    lick upward like two flames. Tibia's swords have plain bars; ours carries the town's hearth."""
+    s.poly([(13, 17.4), (26.6, 2.6), (29.6, 2.4), (29.4, 5.4), (15.6, 20)], STEEL, lo=2, hi=7)
+    s.stroke([(15, 18), (28, 4)], -1.6, w=0.6)
+    s.stroke([(13.6, 17), (26.6, 3.2)], 1.6, w=0.5)
+    s.line(bez((7.4, 14.6), (9, 19.6), (14, 20.4), 8), (0.9, 2.8), BRONZE, lo=3, hi=7)    # flame guard
+    s.line(bez((17.6, 25), (13.6, 24), (13.6, 20), 8), (0.9, 2.8), BRONZE, lo=2, hi=6)
+    ember(s, 14.6, 18.6, 2.0)
+    s.line([(12.2, 21.6), (7, 27)], 2.8, SASH, lo=1, hi=5)                                # the red grip
+    for k in range(2):
+        s.stroke([(9.4 - 2 * k, 22.4 + 2 * k), (11.4 - 2 * k, 24.4 + 2 * k)], -1.6, w=0.5)
+    s.ell(5.6, 28.2, 2.2, 2.2, BRONZE, lo=2, hi=7)
+    s.px([(29, 3)], WHITE, 7)
+
+
+@fin("hearthguard axe", "item_hearthguard_axe", None)
+def _(s):
+    """Silhouette: a bearded axe, the beard hanging long below the haft, with a flame-shaped hole cut clean through
+    the blade. Tibia's axe is a solid wedge; ours is pierced."""
+    s.line([(5, 28), (22, 8)], 2.6, DARKWOOD, lo=1, hi=5)
+    s.stroke([(5.6, 26.4), (21, 8.4)], 1.2, w=0.5)
+    s.poly([(18, 9.6), (22.6, 3), (29.6, 6), (30.4, 14), (27, 22), (23.4, 20.6), (25, 14.6), (22, 12.6)], STEEL, lo=2, hi=7)
+    s.stroke([(29.4, 6.6), (30, 13.6), (27.4, 21)], 2.0, w=0.7)                           # the edge
+    s.cut([(24.4, 6), (26.6, 8), (26.4, 11.4), (24.6, 12), (23.6, 9.4)])                  # the flame hole
+    s.px([(25, 9), (25, 10)], FIRE, 5)
+    s.line([(18.6, 12), (21.4, 8.8)], 3.6, BRONZE, lo=2, hi=6)
+    s.line([(7.4, 25.2), (9.6, 22.6)], 3.2, SASH, lo=2, hi=6)
+    s.px([(29, 7)], WHITE, 7)
+
+
+@fin("hearthguard mace", "item_hearthguard_mace", None)
+def _(s):
+    """Silhouette: a mace whose head is an iron cage, four bars round a live ember, capped by a short spike.
+    Tibia's mace is a solid flanged knob; ours is a brazier on a stick."""
+    s.line([(5, 28), (18, 13)], 2.6, DARKWOOD, lo=1, hi=5)
+    s.stroke([(5.6, 26.4), (17, 13.6)], 1.2, w=0.5)
+    s.ell(22, 9, 6.2, 6.2, DARKIRON, lo=2, hi=7)
+    s.ell(22, 9, 3.6, 3.6, FIRE, lo=3, hi=7).o(ol=False)                                  # the ember in the cage
+    s.line([(17.4, 13.6), (26.6, 4.4)], 1.3, DARKIRON, lo=3, hi=6).o(ol=False)            # the bars
+    s.line([(17.6, 4.6), (26.4, 13.4)], 1.3, DARKIRON, lo=2, hi=5).o(ol=False)
+    s.px([(21, 8), (23, 10)], WHITE, 7).o(ol=False)
+    s.line([(26, 5), (29.6, 1.4)], (2.2, 0.6), DARKIRON, lo=3, hi=7)                      # the spike
+    s.line([(16.6, 14.6), (18.6, 12.4)], 3.6, BRONZE, lo=2, hi=6)
+    s.line([(7.4, 25.2), (9.6, 22.6)], 3.2, SASH, lo=2, hi=6)
+    s.px([(18, 5), (27, 13)], FIRE, 5)
+
+
+@fin("trailwarden bow", "item_trailwarden_bow", None)
+def _(s):
+    """Silhouette: a green-stained bow with leaf-shaped tips and the wardens' yellow trail ribbon tied at the grip.
+    Tibia's bow is bare brown; ours is a forester's, marked like a trail."""
+    pts = bow(s, MOSSG, 1, 6, w=(1.8, 3.2, 1.8))
+    s.stroke([(x + 1.0, y + 1.0) for x, y in pts[3:27]], -1.5, w=0.6)
+    s.poly([(25, 5), (27.6, 1), (30.4, 2.6), (28.4, 6)], GRASS, lo=3, hi=7)               # leaf tips
+    s.poly([(4, 26), (6.6, 29), (5.4, 31.4), (2.4, 29.6)], GRASS, lo=2, hi=6)
+    x, y = pts[15]
+    s.line([(x - 1.2, y + 1.6), (x + 1.8, y - 1.2)], 3.8, LEATHER, lo=1, hi=5)
+    marker(s, x + 1.6, y + 1.6, -1)
+
+
+@fin("trailwarden crossbow", "item_trailwarden_crossbow", None)
+def _(s):
+    """Silhouette: a short crossbow with a green stock, straight dark limbs and the yellow trail ribbon at the butt.
+    Tibia's crossbow is all brown; ours is two-coloured and flagged."""
+    s.line([(9, 8), (26, 25)], (1.2, 1.2), DARKWOOD, lo=2, hi=5)
+    s.line(bez((23.6, 8.4), (14, 5), (8, 8.6), 12), (3.0, 1.2), DARKWOOD, lo=2, hi=6)     # limbs
+    s.line(bez((23.6, 8.4), (27, 18), (25, 24.6), 12), (3.0, 1.2), DARKWOOD, lo=1, hi=5)
+    s.cut([(9.6, 9.4), (25, 24.4), (24.4, 25), (9, 10)])
+    s.line([(8, 8.6), (15.4, 16.6), (25, 24.6)], 0.9, PAGE, lo=4, hi=7)                   # the string
+    s.line([(7.4, 24.6), (23.6, 8.4)], 3.4, MOSSG, lo=1, hi=6)                            # the green stock
+    s.stroke([(8, 23), (22.6, 8.4)], 1.6, w=0.6)
+    s.line([(16, 16), (21, 11)], 1.0, STEEL, lo=5, hi=7).o(ol=False)
+    s.ell(24.4, 7.6, 2.2, 2.2, BRASS, lo=2, hi=7)
+    s.line([(6.6, 25.6), (9.2, 23)], 3.8, LEATHER, lo=2, hi=6)
+    marker(s, 7, 26, 1)
+    s.px([(24, 7)], WHITE, 7)
+
+
+@fin("trailwarden spear", "item_trailwarden_spear", None)
+def _(s):
+    """Silhouette: a long spear with a broad leaf blade, a green binding under it and the yellow trail ribbon flying.
+    Tibia's spear is a bare stick with a small point; ours is a warden's way-marker with an edge."""
+    s.line([(3.4, 29.6), (21, 10.6)], 2.0, OAK, lo=1, hi=5)
+    s.stroke([(4, 28.4), (20.4, 10.8)], 1.2, w=0.4)
+    s.poly([(19.4, 12), (20.6, 6.4), (29.6, 1.6), (25.6, 11), (20.6, 13)], STEEL, lo=2, hi=7)     # the leaf blade
+    s.stroke([(21, 11.6), (28.6, 2.8)], -1.6, w=0.5)                                      # its rib
+    s.stroke([(20.8, 7), (28.4, 2.4)], 1.6, w=0.5)
+    s.line([(17.6, 14.6), (20.2, 11.6)], 3.4, MOSSG, lo=2, hi=6)
+    marker(s, 18.4, 14.6, 1)
+    s.px([(29, 2)], WHITE, 7)
+
+
+@fin("wand of hearth sparks", "item_wand_of_hearth_sparks", None)
+def _(s):
+    """Silhouette: a blacksmith's fire poker, black iron with a hooked beak at the tip glowing orange, sparks jumping
+    off it. Tibia's wands are jewelled sticks; ours came out of a hearth."""
+    s.mute = 0.05
+    s.line([(5, 28), (21, 10.6)], (2.6, 1.8), DARKIRON, lo=2, hi=6)
+    s.stroke([(5.6, 26.6), (20.4, 10.8)], 1.4, w=0.5)
+    s.line(bez((21, 10.6), (24.6, 6.4), (27, 8.6), 8), (1.8, 1.4), FIRE, lo=2, hi=6)      # the hot hooked beak
+    s.line([(21, 10.6), (25.6, 3.6)], (1.8, 0.8), FIRE, lo=3, hi=7)                       # the hot point
+    s.line([(18, 14), (20.2, 11.6)], 2.6, FIRE, lo=1, hi=4).o(ol=False)                   # the iron still red below it
+    s.px([(25, 4), (24, 6)], WHITE, 7)
+    s.line(oval(5.4, 27.6, 2.4, 2.4), 1.4, DARKIRON, lo=3, hi=7)                          # the ring handle
+    s.line([(8.6, 24.4), (11, 21.8)], 3.2, LEATHER, lo=2, hi=5)
+    s.px([(29, 2), (30, 7), (22, 2), (28, 12), (19, 5)], FIRE, 6)                         # sparks
+    s.px([(29, 2), (22, 2)], WHITE, 6)
+
+
+@fin("reedroot rod", "item_reedroot_rod", None)
+def _(s):
+    """Silhouette: a marsh reed pulled up whole: a brown cattail head, a long blade of leaf beside it, and a knot of
+    pale roots at the foot. Tibia's rods are carved; ours is a plant."""
+    s.line(bez((9, 24), (14, 12), (12, 2.4), 12), (2.2, 0.6), GRASS, lo=2, hi=6)          # the leaf blade
+    s.line([(8.4, 25), (20.6, 10.6)], 1.8, GRASS, lo=1, hi=5)                             # the stalk
+    s.stroke([(8.8, 23.6), (20, 10.6)], 1.3, w=0.4)
+    s.line([(19.6, 11.6), (26.4, 3.6)], 4.2, LEATHER, lo=1, hi=5).o(tex=0.5, grain=(1, 1))   # the cattail head
+    s.stroke([(19.6, 10), (25.4, 3.2)], 1.5, w=0.6)
+    s.line([(26.4, 3.6), (29, 0.8)], 0.9, GRASS, lo=3, hi=6)                              # its spike
+    s.ell(7.6, 26, 2.6, 2.4, HORN, lo=2, hi=6)                                            # the root knot
+    for cx, cy, ex, ey in ((3, 26, 1.6, 30), (5, 30, 6, 31.4), (9, 30.6, 11.6, 29.6)):    # roots
+        s.line(bez((7.4, 27), (cx, cy), (ex, ey), 6), (1.2, 0.5), HORN, lo=2, hi=6)
+    s.px([(24, 5)], WHITE, 6)
+
+
+@fin("hearthward mail", "item_hearthward_mail", None)
+def _(s):
+    """Silhouette: a short-sleeved mail shirt under an orange tabard strip with a flame cut out of its middle.
+    Tibia's chain armour is bare links; ours wears the town's colours."""
+    torso(s, MAILGREY, 2, 6, skirt=27.6)
+    for y in range(8, 27, 2):                                                             # the links
+        s.px([(x, y) for x in range(9 + (y // 2) % 2, 23, 2)], MAILGREY, 1).o(ol=False)
+    for y in (10, 12, 14):
+        s.px([(5 + (y // 2) % 2, y), (7, y - 1), (25, y - 1), (27 - (y // 2) % 2, y)], MAILGREY, 1).o(ol=False)
+    s.poly([(12.6, 5), (16, 7.4), (19.4, 5), (20.4, 28.6), (11.6, 28.6)], FIRE, lo=1, hi=4)       # the tabard
+    s.stroke([(13, 7), (12.4, 28)], 1.4, w=0.6)
+    s.poly([(16, 12), (18.4, 16), (17.6, 19.6), (16, 20.6), (14.4, 19.6), (13.6, 16)], SUN, lo=4, hi=7).o(ol=False)   # the flame
+    s.px([(16, 17), (16, 18)], WHITE, 7).o(ol=False)
+    s.line([(11.4, 22.6), (20.6, 22.6)], 1.5, DARKWOOD, lo=2, hi=5)                       # the belt
+    s.px([(16, 22), (16, 23)], BRASS, 7)
+
+
+@fin("trailwarden greaves", "item_trailwarden_greaves", None)
+def _(s):
+    """Silhouette: green wool legs with a long brown shin guard strapped on each by yellow ties.
+    Tibia's legs are one piece and one colour; ours are a walker's, built for brush."""
+    s.poly([(9, 5.6), (23, 5.6), (24.4, 12), (23.4, 29), (18.6, 29), (16.6, 13.6), (15.4, 13.6), (13.4, 29), (8.6, 29), (7.6, 12)], MOSSG, lo=1, hi=6)
+    s.stroke([(10, 8), (10, 17)], 1.5, w=0.9)
+    s.stroke([(22.4, 8), (22.4, 17)], -1.5, w=1.0)
+    s.poly([(8.2, 16.6), (14.2, 16.6), (13.4, 29.4), (8.4, 29.4)], LEATHER, lo=2, hi=7)   # the shin guards
+    s.poly([(17.8, 16.6), (23.8, 16.6), (23.6, 29.4), (18.6, 29.4)], LEATHER, lo=1, hi=6)
+    s.stroke([(9.4, 18), (9.6, 28.6)], 1.5, w=0.6)
+    for y in (19.6, 25):                                                                  # the yellow ties
+        s.line([(8.4, y), (13.8, y)], 1.2, SUN, lo=4, hi=7).o(ol=False)
+        s.line([(18.2, y), (23.6, y)], 1.2, SUN, lo=3, hi=6).o(ol=False)
+    s.line([(8.6, 5.8), (23.4, 5.8)], 2.6, DARKWOOD, lo=2, hi=5)
+    s.px([(15, 5), (16, 5), (15, 6), (16, 6)], BRASS, 7)
+
+
+@fin("millward mantle", "item_millward_mantle", None)
+def _(s):
+    """Silhouette: a long dark-blue robe with sleeves, and over its shoulders a lighter cape cut to a point at the
+    chest, pinned by a brass mill wheel. Tibia's robes have no cape; ours is a miller's hood thrown back."""
+    torso(s, STARIRON, 2, 6, skirt=28.4)
+    s.stroke([(16, 16), (16, 28)], -1.5, w=0.6)
+    s.stroke([(10.4, 16), (10, 27.6)], 1.3, w=0.8)
+    s.poly([(12.6, 4.4), (16, 6.4), (19.4, 4.4), (25.6, 8.4), (24.6, 13), (16, 19), (7.4, 13), (6.4, 8.4)], MILLBLUE, lo=2, hi=7)   # the cape
+    s.stroke([(8, 9), (8.6, 12.6), (15.4, 17.4)], 1.6, w=0.8)
+    s.stroke([(24, 9), (23.4, 12.6), (16.6, 17.4)], -1.5, w=0.8)
+    s.line([(7.8, 13), (16, 18.4), (24.2, 13)], 0.9, DULLGOLD, lo=4, hi=7).o(ol=False)    # its gold hem
+    s.ell(16, 9.6, 2.6, 2.6, BRASS, lo=3, hi=7)                                           # the mill wheel
+    s.px([(16, 9), (16, 10), (15, 9), (17, 10)], DARKWOOD, 1).o(ol=False)
+    s.px([(15, 8)], WHITE, 7)
+    s.line([(9.6, 27.8), (22.4, 27.8)], 1.2, MILLBLUE, lo=4, hi=7).o(ol=False)
+    s.line([(4, 15.6), (7.2, 16.4)], 1.4, MILLBLUE, lo=4, hi=7).o(ol=False)               # cuffs
+    s.line([(24.8, 16.4), (28, 15.6)], 1.4, MILLBLUE, lo=3, hi=6).o(ol=False)
+
+
+@fin("thornward robe", "item_thornward_robe", None)
+def _(s):
+    """Silhouette: a dark green robe with a bramble vine laid over both shoulders and across the chest, short pale
+    thorns standing off it all the way. Tibia's robes are soft all over; ours bites."""
+    torso(s, THORN, 2, 6, skirt=28.4)
+    s.stroke([(16, 12), (16, 28)], -1.6, w=0.6)
+    s.stroke([(10.4, 12), (10, 27)], 1.4, w=0.8)
+    s.stroke([(20.6, 12), (21.6, 27)], -1.2, w=1.4)
+    vine = bez((4.4, 12), (8, 3.6), (16, 9.6), 10) + bez((16, 9.6), (24, 3.6), (27.6, 12), 10)[1:]
+    s.line(vine, 2.0, LEATHER, lo=2, hi=6)                                                # the bramble
+    for i in (1, 4, 7, 12, 15, 18):                                                       # its thorns
+        x, y = vine[i]
+        s.line([(x, y - 0.6), (x + (-1.2 if i < 10 else 1.2), y - 3.4)], (1.4, 0.5), HORN, lo=4, hi=7)
+    s.px([(16, 10), (16, 11), (15, 10), (17, 10)], SASH, 6)                               # a rose hip at the throat
+    s.px([(15, 9)], WHITE, 6)
+    s.line(bez((9.4, 20), (16, 23), (22.6, 19), 12), 1.4, LEATHER, lo=2, hi=6)            # a second strand for a belt
+    for x, y in ((12, 20), (19, 21)):
+        s.px([(x, y - 1)], HORN, 7)
+    s.line([(9.6, 27.8), (22.4, 27.8)], 1.2, GRASS, lo=3, hi=6).o(ol=False)
+
+
+BATCHES["floor1gear"] = ("Floor 1: the eight class weapons and the four class armours",
+                         ["hearthguard sword", "hearthguard axe", "hearthguard mace", "trailwarden bow", "trailwarden crossbow",
+                          "trailwarden spear", "wand of hearth sparks", "reedroot rod", "hearthward mail", "trailwarden greaves",
+                          "millward mantle", "thornward robe"],
+                         [3264, "hearthguard sword", 3274, "hearthguard axe", 3286, "hearthguard mace", 3350, "trailwarden bow", 3349,
+                          "trailwarden crossbow", 3347, "trailwarden spear", 3074, "wand of hearth sparks", 3066, "reedroot rod", 3359,
+                          "hearthward mail", 3372, "trailwarden greaves", 3361, "millward mantle", "thornward robe"])
+BORROWS.update({"hearthguard sword": 3264, "hearthguard axe": 3274, "hearthguard mace": 3286, "trailwarden bow": 3350,
+                "trailwarden crossbow": 3349, "trailwarden spear": 3347, "wand of hearth sparks": 3074, "reedroot rod": 3066,
+                "hearthward mail": 3359, "trailwarden greaves": 3372, "millward mantle": 3361, "thornward robe": 3361})
+
+
 def draw(name):
     s = Fine()
     FIN[name][2](s)
