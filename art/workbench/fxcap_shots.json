@@ -223,7 +223,7 @@
    "cast": [
     {
      "words": "lance shot",
-     "dir": "west"
+     "dir": "east"
     }
    ],
    "seconds": 2.8,
@@ -233,10 +233,15 @@
     3
    ],
    "at": [
-    -2,
+    2,
     0
    ],
-   "monsters": 0
+   "monsters": 0,
+   "place": [
+    1315,
+    1273,
+    7
+   ]
   },
   {
    "name": "408_violet_bolt",
