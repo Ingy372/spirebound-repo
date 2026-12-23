@@ -1,0 +1,12 @@
+Module
+  name: game_spirebound_words
+  description: Spirebound words - rewrites the engine's lines that name Tibia's own things before any window shows them (roadmap FB13)
+  author: Spirebound
+  website: https://github.com/Ingy372/spirebound-repo
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1060
+  dependencies: [ game_interface ]
+  scripts: [ words ]
+  @onLoad: init()
+  @onUnload: terminate()

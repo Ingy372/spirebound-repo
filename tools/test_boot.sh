@@ -39,6 +39,7 @@ python3 "$ROOT/tools/site_snapshot.py" --selftest || { echo "FAIL: website snaps
 python3 "$ROOT/tools/make_friend_client.py" --selftest || { echo "FAIL: friend installers"; exit 1; }
 python3 "$ROOT/tools/make_item_icons.py" --check >/dev/null || { echo "FAIL: the item icon install list (python tools/make_item_icons.py --check)"; exit 1; }
 python3 "$ROOT/tools/check_commands.py" || { echo "FAIL: a player command has no button (R19)"; exit 1; }
+python3 "$ROOT/tools/check_client_words.py" || { echo "FAIL: the client still shows a Tibia blessing name on death (FB13)"; exit 1; }
 python3 "$ROOT/tools/check_materials.py" || { echo "FAIL: a material does not say where it drops"; exit 1; }
 python3 "$ROOT/tools/check_dev_gates.py" || { echo "FAIL: a test-only script loads on a public server (review A6-2)"; exit 1; }
 python3 "$ROOT/tools/check_npc_text.py" || { echo "FAIL: an NPC line would vanish in the client"; exit 1; }
