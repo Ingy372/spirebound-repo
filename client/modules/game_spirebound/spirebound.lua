@@ -213,6 +213,9 @@ local function onMessage(protocol, opcode, data)
     end
   elseif data.t == 'lang' then
     SpireJournalUi.lang = data.lang or 'en'
+    if type(data.off) == 'table' then -- (commands switched off this season: the Commands tab leaves them out)
+      SpireJournalUi.show({ off = data.off })
+    end
     buttonTips()
     for _, message in pairs(last) do
       onMessage(protocol, opcode, message)
