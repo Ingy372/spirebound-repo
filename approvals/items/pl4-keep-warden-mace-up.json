@@ -1,0 +1,14 @@
+{
+  "id": "pl4-keep-warden-mace-up",
+  "title": "Keep Warden: the mace held straight up and down",
+  "kind": "art",
+  "date": "2026-12-23",
+  "status": "open",
+  "ask": "Is the Keep Warden right now? Only the mace changed.",
+  "recommend": "Yes.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/pl4/east/pl4_keep_warden_mace_up.png"
+  ]
+}
