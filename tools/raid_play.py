@@ -48,7 +48,8 @@ SPOTS = {"brute": (2156, 1072, 7), "aurochs": (2150, 1030, 4),
 BOSS = {"brute": "Horn Brute", "aurochs": "Crowned Aurochs", "hound": "Gate Hound", "axe": "Axe-Lord of the Stair"}
 # where the tank looks for a boss it cannot see (PL2: the party gathers out of the Floor 1 bosses' sight, so their own
 # spawn points, server/data-spirebound/lib/spirebound/world_points.lua)
-HOME = {"hound": (1232, 1079, 7), "axe": (1231, 1024, 4)}
+HOME = {"hound": (1232, 1079, 7), "axe": (1231, 1024, 4),
+        "brute": (2156, 1065, 7), "aurochs": (2150, 1020, 4)}   # PL2 Floor 2: f2_field_spawn, f2_boss_spawn
 # (PL2, 2026-12-22) a party of four is one of each class, as the night testers' party is: not the raid's first four
 PARTY4 = ("tank", "rng", "heal", "sage")   # a party of three (the Gate Hound is posted for 3) takes the first three
 CLASS = {4: "Vanguard", 3: "Ranger", 1: "Arcanist", 2: "Mystic"}
@@ -87,8 +88,12 @@ def setup(level, boss, n, real_tier=None):
     moves = {}
     for (tag, name, _acc), (dx, dy) in zip(raid(n), OFFS):
         if real_tier is not None:
-            st = [{"do": "say", "text": "/pilot stairkey"}, {"do": "say", "text": f"/pilot gear {real_tier} 1"},
-                  {"do": "say", "text": "/pilot heal"}, {"do": "inventory"}, {"do": "watch", "seconds": 2},
+            fl = 2 if boss in FLOOR2 else 1
+            st = [{"do": "say", "text": "/pilot stairkey" if fl == 1 else "/pilot openfloor"},
+                  {"do": "say", "text": f"/pilot gear {real_tier} {fl}"}]
+            if fl == 2:                                  # the boss trip a Highrest player buys (BOSS_SUPPLY_F2)
+                st += [{"do": "say", "text": f"/pilot give {item}, {cnt}"} for item, cnt in BOSS_SUPPLY_F2[VOC[tag]] if cnt]
+            st += [{"do": "say", "text": "/pilot heal"}, {"do": "inventory"}, {"do": "watch", "seconds": 2},
                   {"do": "jump", "to": [cx + dx, cy + dy, z]}, {"do": "watch", "seconds": 3}]
         else:
             st = [{"do": "say", "text": "/pilot openfloor"}, {"do": "say", "text": "/pilot emptybag"}, {"do": "say", "text": f"/pilot level {level}"},
@@ -181,6 +186,21 @@ SKILLS_30 = {4: dict(skill_sword=56, skill_axe=10, skill_club=10, skill_shieldin
              1: dict(maglevel=39, skill_shielding=20), 2: dict(maglevel=36, skill_shielding=19)}
 
 
+# (PL2 Floor 2, 2026-12-22) skills at level 45, between the night testers' own at 30 (SKILLS_30) and the FW4 estimate at
+# 55 (SKILLS_55), about two thirds of the way along. An estimate, said so in the report.
+SKILLS_45 = {4: dict(skill_sword=68, skill_axe=10, skill_club=10, skill_shielding=63, maglevel=6),
+             3: dict(skill_dist=71, skill_shielding=25, maglevel=14),
+             1: dict(maglevel=47, skill_shielding=23), 2: dict(maglevel=46, skill_shielding=22)}
+SKILLS_AT = {30: SKILLS_30, 45: SKILLS_45, 55: SKILLS_55}
+FLOOR2 = ("brute", "aurochs")
+# (PL2 Floor 2) the potions a player takes to a Floor 2 boss, bought from Quartermaster Tavish of Highrest (strong
+# health 236 at 115 gold, strong mana 237 at 108, health 266 at 50, mana 268 at 56), on top of the tester's least
+# (head.py SUPPLY, given by realkit). About what FW4's raid carried; checked against the purse in realkit.
+BOSS_SUPPLY_F2 = {4: [(236, 50), (268, 20)], 3: [(236, 40), (237, 30)], 1: [(236, 15), (237, 70)], 2: [(236, 15), (237, 70)]}
+PRICE = {236: 115, 237: 108, 266: 50, 268: 56}
+PURSE_TOP = 31
+
+
 def raid_sql(q: str):
     r = subprocess.run(["wsl", "-u", "root", "--", "mysql", "-h127.0.0.1", "-uspire", "-pspiretest", "spirebound_raid", "-N", "-e", q],
                        capture_output=True, text=True, env=dict(os.environ, MSYS_NO_PATHCONV="1"))
@@ -192,7 +212,7 @@ def raid_sql(q: str):
 def realkit(level: int, n: int):
     """Make the Pilots what the night testers count as a real player of this level (tools/nightrun/prove.py
     real_player: health, mana and capacity of the level, the Armoury pieces it may wear, its purse, and HD.SUPPLY's
-    potions, ham and arrows), on the raid test server's database, then SKILLS_30. The Pilots must be logged out."""
+    potions, ham and arrows), on the raid test server's database, then the skills of the level (SKILLS_AT). The Pilots must be logged out."""
     if AP.CLIENT_SET != "raid":
         raise SystemExit("raid_play: realkit only writes the raid test server's database (SPIRE_CLIENT_SET=raid)")
     sys.path.insert(0, str(ROOT / "tools" / "nightrun"))
@@ -200,6 +220,11 @@ def realkit(level: int, n: int):
     import prove                                         # noqa: E402
     night_wsl = NC.wsl
     NC.wsl = lambda cmd, timeout=900: night_wsl(cmd.replace("spirebound_night", "spirebound_raid"), timeout)
+    # (PL2 Floor 2) ECONOMY.md's purse model ends at level 31 (Floor 1's grounds): above it the purse of level 31 is
+    # used, an underestimate, said so in the report. Armour stays Floor 1's Armoury pieces; `setup` adds Floor 2's class
+    # quest weapon and armour at the tier asked.
+    night_purse = prove.purse_for
+    prove.purse_for = lambda cls, lv: night_purse(cls, min(lv, PURSE_TOP))
     out = []
     try:
         for tag, name, _a in raid(n):
@@ -208,7 +233,14 @@ def realkit(level: int, n: int):
     finally:
         NC.wsl = night_wsl
     names = ",".join(f"'{nm}'" for _t, nm, _a in raid(n))
-    for voc, cols in SKILLS_30.items():
+    skills = SKILLS_AT.get(level, SKILLS_30)
+    for tag, name, _a in raid(n):
+        cost = sum(PRICE[i] * c for i, c in BOSS_SUPPLY_F2[VOC[tag]]) if level >= 35 else 0
+        if cost:
+            out.append(f"  {name}: a Floor 2 boss trip's potions cost {cost:,} gold "
+                       f"(the purse at level {level}: {prove.purse_for(CLASS[VOC[tag]], level):,})")
+    prove.purse_for = night_purse
+    for voc, cols in skills.items():
         raid_sql(f"UPDATE players SET {', '.join(f'{k}={v}' for k, v in cols.items())} WHERE vocation={voc} AND name IN ({names});")
     out.append(raid_sql(f"SELECT name, level, healthmax, manamax, skill_sword, skill_dist, skill_shielding, maglevel FROM players "
                         f"WHERE name IN ({names})"))
