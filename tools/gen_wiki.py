@@ -1070,7 +1070,8 @@ class Wiki:
                  "You can pick any mode at the start, and later only ever move <b>down</b> (Death Game to Hardcore to Normal), never up.</p>"
                  + self.table(["Mode", "Extra experience", "Extra loot", "When you die", "Dying deletes the character"], modes),
                  "Mechanic", {"modes": [dict(zip(["mode", "extra_experience", "extra_loot", "death", "deletes_character"], r)) for r in modes],
-                              "move_down_only": True}, "Normal Hardcore Death Game")
+                              "move_down_only": True,   # "changing" says it in words: the AI helper read the flag backwards
+                              "changing": "You may step down to a milder mode (Death Game to Hardcore, Hardcore to Normal) in town at any time; it costs the extra experience the harder mode gave you. You can never move up to a harder mode."}, "Normal Hardcore Death Game")
         dg_share = round(num(lua_num("deathgame.lua", r"at least (\d+)% of max health", 15)))
         dg_window = round(num(lua_num("deathgame.lua", r"in the last (\d+) s", 60)))
         self.add("mech-death.html", "Death",

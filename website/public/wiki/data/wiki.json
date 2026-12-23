@@ -20631,6 +20631,7 @@
     }
    ],
    "move_down_only": true,
+   "changing": "You may step down to a milder mode (Death Game to Hardcore, Hardcore to Normal) in town at any time; it costs the extra experience the harder mode gave you. You can never move up to a harder mode.",
    "page": "wiki/mech-difficulty.html",
    "kind": "Mechanic",
    "title": "Difficulty modes"
