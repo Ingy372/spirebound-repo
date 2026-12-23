@@ -40,10 +40,15 @@ def selftest() -> bool:
                           # 80%), the Pilots step off a boss's warning marks the server tells them of, a ranged Pilot
                           # boxed in a corner holds instead of walking into the boss, the tank looks for a lost boss
                           # among its party
-                          "local at = c:getName():find('Vanguard') and 80 or 70", "if partyNear and #hurt > 0 then return end",
+                          "local at = c:getName():find('Vanguard') and 90 or 70", "if partyNear and #hurt > 0 then return end",
                           "if e.kind == 'party' and groupHurt >= 2 then", "if heardMarks(text) then return end",
                           "if marked(tp) then return true end", "local n = walkSteps(me, to, 8)",
-                          "holding and shooting for 3 s", "goal = goal or friend or") if w not in pilot]
+                          "holding and shooting for 3 s", "goal = goal or friend or",
+                          # Jay's tester rules (2026-12-22): stand and fight, leave a lost fight's ground, the tank's
+                          # taunt on cooldown, nobody on the boss before the tank, the cheapest spell on one monster,
+                          # close enough to a taken waypoint
+                          "not plan.fair and kite(player)", "fight lost: health", "taunt (tank of a boss fight)",
+                          "assist: the tank has", "score = 40 - e.mana / 10", "close enough to ") if w not in pilot]
     # the server tells only Pilot accounts of a boss's marks, and still lays the boss's own marks
     dev = (ROOT / "server/data-spirebound/scripts/spirebound/dev_pilot.lua").read_text(encoding="utf-8")
     wiring += [w for w in ('"pilot marks: " .. table.concat(parts, " ") .. " in "', "if isPilotAccount(c) then",
@@ -52,13 +57,27 @@ def selftest() -> bool:
     wiring += [w for w in ("local lb = step.leaveBelow", "hunt: leaving, potions nearly gone", "idx = #plan.steps") if w not in pilot]
     head_src = (ROOT / "tools/nightrun/head.py").read_text(encoding="utf-8")
     wiring += [w for w in ('s["leaveBelow"] = self.leave_below()', "self.trip_left = (count(end, HP_POTIONS)",
-                           'or ("low on" in why and not short)', "h, m = fit_weight(") if w not in head_src]
+                           'or ("low on" in why and not short)', "bh, bm = fill(room, budget, health_share(",
+                           "self.drop_junk()", "need = tier_level_needed(", 'per = ((s["gold"] + s.get("loot", 0)) if money',
+                           "lost a fight in ") if w not in head_src]
     import sys
     sys.path.insert(0, str(ROOT / "tools/nightrun"))
     import head as HD
-    sums = [(HD.grown(20, None, 0), 20, "first trip buys the least"), (HD.grown(20, 40, 0), 50, "drank 40: 50"),
-            (HD.grown(20, 40, 35), 20, "drank 5: never below the least"), (HD.fit_weight(100, 50, 300), (58, 30), "weight cut"),
-            (HD.fit_weight(10, 10, 300), (10, 10), "light enough")]
+    import weights as WT
+    sums = [(HD.fill(300, 10_000, 0.3, 0, 0, 2.7, 2.7, 50, 56), (33, 78), "fills the room, 30% health"),
+            (HD.fill(300, 1_000, 0.3, 0, 0, 2.7, 2.7, 50, 56), (5, 13), "the gold runs out first"),
+            (HD.fill(50, 10**6, 0.5, 10, 10, 2.7, 2.7, 50, 56), (9, 9), "what it carries weighs nothing more"),
+            (HD.fill(0, 10**6, 0.5, 0, 0, 2.7, 2.7, 50, 56), (0, 0), "no room, nothing"),
+            (round(HD.health_share(20, 15, 0, 0), 3), round(20 / 35, 3), "first trip: SUPPLY's split"),
+            (round(HD.health_share(4, 70, 0, 300), 3), round(4 / 374, 3), "later: its own drinking"),
+            (HD.junk([(1, 1), (2, 1), (3, 1)], {1: 10, 2: 200}.get, {1: 30, 2: 20, 3: 40}.get, set(), True), [1],
+             "drops only what a shop paid little an ounce for"),
+            (HD.junk([(1, 1)], {1: 10}.get, {1: 30}.get, set(), False), [], "nothing dropped while there is room"),
+            (HD.junk([(1, 1)], {1: 10}.get, {1: 30}.get, {1}, True), [], "keepers stay"),
+            (HD.money_floor("Mystic", 28), 6000, "the casters' floor at 28"), (HD.phase_of("Vanguard", 31, 9000), "money", "under the floor"),
+            (HD.phase_of("Vanguard", 31, 20000), "grind", "over it"),
+            (HD.tier_level_needed("Weaponsmith Garrick: Tier 5 needs level 30 to wear, and you are level 29."), 30, "Garrick's level"),
+            (WT.selftest(), True, "weights")]
     for got, exp, what in sums:
         if got != exp:
             out += f"\nshopping: {what}: got {got}, expected {exp}"

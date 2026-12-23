@@ -292,6 +292,9 @@ local function writeState(reason)
         state.kit = kit and NightHands.describeKit(kit) or ''
         state.fpsMin, state.lowFps, state.kills = total.fpsMin, total.lowFps or 0, total.kills
         state.potions, state.manaPots, state.casts = total.potions, total.manaPots, total.casts
+        -- (2026-12-22) fights lost (the head takes the tester off that ground) and its whole capacity (the supplies table)
+        state.fightsLost = total.fightsLost or 0
+        state.capTotal = (function() local ok, v = pcall(function() return p:getTotalCapacity() end); return ok and v or nil end)()
         -- HL13: in a protection zone (a town, Floor 2's arrival ledge): the testers check the ledge is safe
         state.pz = PlayerStates and PlayerStates.Pz and bit.band(p:getStates(), PlayerStates.Pz) > 0 or false
         NightHands.notes = {}
@@ -1252,18 +1255,21 @@ function handlers.hunt(player)
         end
         local canHeal = false
         for _, e in ipairs(kit and kit.heal or {}) do if player:getMana() >= e.mana then canHeal = true end end
-        local losing = (hp < 0.3 and not canHeal) or (hp < 0.55 and adj > NightHands.hold(player:getVocation()))
-        if losing and step.home and now() - (stepData.retreat or 0) > 8 then
-            stepData.retreat = now()
+        -- (Jay, 2026-12-22: "it would probably be better to let them stand and fight") it stands and fights; only a
+        -- fight that is really lost (low on health with no heal and no potion left, or low with a crowd on it) ends the
+        -- hunt: it walks off towards the ground's gate, the rest of this command is dropped, and the head takes it off
+        -- this ground (state.fightsLost). The old rule backed off two tiles at 55% and walked back in 5 s later.
+        local hpLeft = potionsLeft()
+        local lost = (hp < 0.3 and not canHeal and hpLeft == 0) or (hp < 0.35 and adj > NightHands.hold(player:getVocation()))
+        if lost and step.home then
             st.retreats, total.retreats = (st.retreats or 0) + 1, (total.retreats or 0) + 1
+            total.fightsLost = (total.fightsLost or 0) + 1
             if g_game.isAttacking() then g_game.cancelAttack() end
             player:autoWalk(toPos(step.home))
-            log(string.format('retreat: health %d%%, %d monsters next to you: backing off', math.floor(hp * 100), adj))
-            remember('backed off from a fight it was losing')
-        end
-        if stepData.retreat and now() - stepData.retreat < 5 then
-            if now() - stepT >= (step.seconds or 30) then nextStep() end
-            return
+            log(string.format('fight lost: health %d%%, %d monsters next to you, %d health potions: leaving the ground', math.floor(hp * 100), adj, hpLeft))
+            remember('left a fight it had lost')
+            idx = #plan.steps
+            return nextStep()
         end
     end
     if not fight(player, step.radius or 7) and not stepData.idleSince then
@@ -1291,9 +1297,20 @@ function handlers.assist(player)
             -- keep fighting this one
         else
             local best, bd
+            -- (Jay, 2026-12-22, party rules) nobody pulls before the tank has the boss: the boss is attacked only once the
+            -- leader has stood next to it for 2 seconds
             for _, m in ipairs(monsters(player)) do
+                if step.boss and m.c:getName():lower() == step.boss:lower() and not stepData.tankHas then
+                    if dist(m.c:getPosition(), lp) <= 1 then
+                        stepData.tankNear = stepData.tankNear or now()
+                        if now() - stepData.tankNear >= 2 then stepData.tankHas = true; log('assist: the tank has ' .. step.boss) end
+                    else
+                        stepData.tankNear = nil
+                    end
+                end
                 local d = dist(m.c:getPosition(), lp)
-                if d <= radius and (not bd or d < bd) then best, bd = m.c, d end
+                local mine = not (step.boss and m.c:getName():lower() == step.boss:lower() and not stepData.tankHas)
+                if mine and d <= radius and (not bd or d < bd) then best, bd = m.c, d end
             end
             if best and near then
                 g_game.setChaseMode(step.ranged and DontChase or ChaseOpponent)
@@ -1827,6 +1844,12 @@ function handlers.walk(player)
         log('waypoint skipped at ' .. fmtPos(pos) .. ': cannot reach ' .. fmtPos(to))
         return nextStep()
     end
+    -- (level 28 band run, 2026-12-22) a waypoint whose own tile is taken (The Fallen Bastion's loop at 1352,1131, The
+    -- Old Quarry's at 1258,1116: 19 STUCK lines, 10 s each) is reached once it stands within 2 tiles of it
+    if plan.fair and to.z == pos.z and dist(pos, to) <= 2 and now() - (stepData.lastMove or stepT) > 4 then
+        log('close enough to ' .. fmtPos(to) .. ' at ' .. fmtPos(pos))
+        return nextStep()
+    end
     if now() - (stepData.lastMove or stepT) > 10 then
         log('STUCK at ' .. fmtPos(pos) .. ' trying to reach ' .. fmtPos(to))
         return nextStep()
@@ -2024,7 +2047,9 @@ local function useKit(player)
         for _, c in ipairs(g_map.getSpectators(me, false) or {}) do
             local cp = c:getPosition()
             local pct = c:getHealthPercent()
-            local at = c:getName():find('Vanguard') and 80 or 70
+            -- (Jay, 2026-12-22: "the healers need to heal the tank when he drops below 90% health. its top priority tank
+            -- stays alive") the tank below 90%, the others below 70%
+            local at = c:getName():find('Vanguard') and 90 or 70
             if c:isPlayer() and not c:isLocalPlayer() and isParty(c:getShield()) and cp and cp.z == me.z and dist(cp, me) <= 7
                     and pct < at and pct > 0 then
                 hurt[#hurt + 1] = c
@@ -2056,7 +2081,9 @@ local function useKit(player)
     local cheapestHeal = kit.heal[1] and kit.heal[1].mana or math.huge
     local shieldOn = PlayerStates and PlayerStates.ManaShield and bit.band(player:getStates(), PlayerStates.ManaShield) > 0
     local wantMana = (maxMana >= 200 and mana / maxMana < 0.3 and g_game.isAttacking())
-        or (hp < 0.5 and mana < cheapestHeal and maxMana >= cheapestHeal)
+        -- (Jay, 2026-12-22: heal spells "below 70-80%") the mana for the heal comes first: a fighter below its heal mark
+        -- without the mana for its heal drinks a mana potion
+        or (hp < (plan.fair and NightHands.healAt(player:getVocation()) or 0.5) and mana < cheapestHeal and maxMana >= cheapestHeal)
         -- (Jay, 2026-12-09) behind a mana shield, damage takes mana: keep it over half with mana potions
         or (shieldOn and mana / maxMana < 0.5 and (g_game.isAttacking() or #monsters(player) > 0))
         -- a caster without a shield keeps the mana for its healing spells up the same way
@@ -2096,6 +2123,22 @@ local function useKit(player)
         pcall(function() lastPotionTried, lastPotionAt = bestPotion(MANA_POTIONS), now(); g_game.useInventoryItemWith(lastPotionTried, player) end)
         st.manaPots, total.manaPots = st.manaPots + 1, total.manaPots + 1
         log('mana ' .. math.floor(100 * mana / maxMana) .. '%: drinking a mana potion' .. (forArea and ' for an area spell' or ''))
+    end
+    -- (Jay, 2026-12-22: "vanguard needs to be spamming the spell to draw aggro") the tank of a boss fight casts its
+    -- taunt (Rally Cry, level 15, every 4 s) the moment it is ready, keeping the mana for a heal and drinking for it
+    if step and step['do'] == 'chase' and NightHands and NightHands.VOCN[player:getVocation()] == 'Vanguard' then
+        local hm = kit.heal[1] and kit.heal[1].mana or 0
+        for _, e in ipairs(kit.buff or {}) do
+            if e.kind == 'taunt' and t >= (ready[e.words] or 0) then
+                if mana >= e.mana + hm then return cast(e, 'taunt (tank of a boss fight)') end
+                if not plan.noPotions and t - lastManaPotion > 2 and t - lastPotion > 1 and bagCount(bestPotion(MANA_POTIONS)) > 0 then
+                    lastManaPotion = t
+                    pcall(function() lastPotionTried, lastPotionAt = bestPotion(MANA_POTIONS), now(); g_game.useInventoryItemWith(lastPotionTried, player) end)
+                    st.manaPots, total.manaPots = st.manaPots + 1, total.manaPots + 1
+                    log('mana ' .. math.floor(100 * mana / maxMana) .. '%: drinking a mana potion for the taunt')
+                end
+            end
+        end
     end
     -- taunts, party buffs and damage reduction in a fight, keeping enough mana for a heal
     if g_game.isAttacking() and #(kit.buff or {}) > 0 then
@@ -2155,6 +2198,14 @@ local function useKit(player)
                     score = close >= 2 and (e.mana + 60) or (d <= 1 and e.mana * 0.5 or -1)
                 elseif e.dir then -- a beam or wave lined up on the target from range (P0-23)
                     score = e.mana + 10
+                end
+                -- (level 28 band run, 2026-12-22: the casters spent 99 and 131 mana a kill, the Vanguard 14, and lost 5,000
+                -- to 6,000 gold an hour on mana) one monster gets the cheapest spell, a free skill before any spell, and
+                -- none at all once it is nearly dead (its weapon or wand finishes it); the dear spells are for a crowd
+                if plan.fair and close < 2 then
+                    if e.mana == 0 then score = 50
+                    elseif target:getHealthPercent() <= 25 then score = -1
+                    else score = 40 - e.mana / 10 end
                 end
                 if score >= 0 and (not bestScore or score > bestScore) then best, bestScore = e, score end
             end
@@ -2503,7 +2554,8 @@ tick = function()
         end
     end
     if not plan.noDodge and (dodge(player) or smokeDodge(player)) then return end
-    if not plan.noKite and kite(player) then return end
+    -- (Jay, 2026-12-22) no two-step kiting in a fair run: "it can attract the entire spawn"; they stand and fight
+    if not plan.noKite and not plan.fair and kite(player) then return end
     local h = handlers[step['do']]
     if not h then
         log('unknown step "' .. tostring(step['do']) .. '"')

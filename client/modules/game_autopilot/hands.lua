@@ -162,10 +162,12 @@ function H.describeKit(k)
 end
 
 -- class thresholds (design 6.1: "by health thresholds that depend on the class")
-local HEAL_AT = { Vanguard = 0.5, Ranger = 0.6, Arcanist = 0.65, Mystic = 0.65 }
+-- (Jay, 2026-12-22: "i always ran my bot healing spells below 70-80% and then potions below 50 ... its easy for monsters
+-- to combo and kill the hunter if they are that low") heal spells below 75% and health potions below 50% for every class
+local HEAL_AT = { Vanguard = 0.75, Ranger = 0.75, Arcanist = 0.75, Mystic = 0.75 }
 -- casters drink health potions only as a last resort: they heal health with their spells and live on mana potions
 -- (Jay, 2026-12-09: "using almost solely magic potions. their healings bots should be set to use magic spells to heal")
-local POTION_AT = { Vanguard = 35, Ranger = 45, Arcanist = 30, Mystic = 30 }
+local POTION_AT = { Vanguard = 50, Ranger = 50, Arcanist = 50, Mystic = 50 }
 local HOLD = { Vanguard = 4, Ranger = 2, Arcanist = 2, Mystic = 2 }   -- monsters next to it before it backs off when hurt
 function H.healAt(voc) return HEAL_AT[VOCN[voc] or ''] or 0.6 end
 function H.potionAt(voc) return POTION_AT[VOCN[voc] or ''] or 45 end

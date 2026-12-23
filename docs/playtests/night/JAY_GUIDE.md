@@ -1,6 +1,6 @@
 # The self-playing testers: a guide for Jay
 
-*Written 2026-12-22. Nothing is running as of tonight: you said to run no testers until you have looked, so none will start until you say so.*
+*Written 2026-12-22, updated the same night with your rules. Nothing is running: you said to run no testers until you have looked, so none will start until you say so.*
 
 ## What it is
 
@@ -62,42 +62,47 @@ A run first checks itself for 15 minutes (the pre-check), unless you add `--no-p
     - every death: monster, ground, potions left, shield up or not;
     - gold earned against gold spent on potions.
 
-## The rules a tester follows
+## The rules a tester follows (your rules of 2026-12-22)
 
-- **Where it hunts:** the grounds the hunting guide lists for its level, its own class's grounds or open ones. It tries every ground that fits once, then goes back to the one that gave the most experience an hour. A quest that names a ground comes first.
-  - Two deaths on a ground within an hour: it stays away from there for 45 minutes.
-  - More than three deaths there within an hour: it never goes back that run.
-  - No progress for 30 minutes: it tries other content.
-- **Shopping:**
-  - The first trip buys a set amount: the Vanguard 25 health and 8 mana potions; the Ranger 20 health, 15 mana and 300 arrows; the casters 4 health and 70 mana; everyone 4 hams.
-  - After that it buys what the last trip drank, plus a quarter. That is new tonight, after the level 28 run showed testers running dry.
-  - It never buys more than it can afford or carry; it keeps room for loot.
-  - The casters buy mana first.
-- **In a fight:**
-  - It casts its best spell for the moment: an area spell on a crowd, its strongest single spell otherwise.
-  - It heals with spells (the Vanguard below 50% health, the Ranger below 60%, the casters below 65%).
-  - It drinks a health potion lower down (the Vanguard at 35%, the Ranger at 45%, the casters at 30%).
+Every rule marked **(not yet played)** is written and passes its rule tests, but no tester has played it yet: you said no runs until you have looked. Watch-One-Tester will be the first time they are played.
+
+- **Where it hunts** (unchanged; you said "ill leave that for you to decide"):
+  - It uses the grounds the hunting guide lists for its level, its own class's or open ones, and tries each once.
+  - After that it goes back to the best one: the most gold an hour while it is saving money, the most experience an hour while it is grinding (see Goals). A quest that names a ground comes first.
+  - Two deaths on a ground within an hour keep it away for 45 minutes; more than three, for the rest of the run. A lost fight keeps it away for 20 minutes **(not yet played)**.
+- **Shopping (not yet played):**
+  - It fills its bag with potions up to what it can carry or what its gold and bank can buy, whichever comes first. A fifth of its capacity stays free for loot.
+  - The split between health and mana potions follows what its own trips drank.
+  - Weights are the game's real ones (a health potion is 2.7 oz), and its capacity is the one its own client shows.
+  - It banks all its coins at every trip, and the shops take payment from the bank.
+- **Loot (not yet played):**
+  - The game's autoloot takes everything.
+  - When the bag's spare room runs short, it leaves behind what the shops pay under 2 gold an ounce for.
+  - Anything no shop has bought stays, since it may be a quest item.
+  - It sells everything at every trip.
+- **In a fight (not yet played):**
+  - Every class heals by spell below 75% health and drinks a health potion below 50%. If it is below 75% without the mana for its heal, it drinks a mana potion first.
+  - It stands and fights; the two-step back-off is gone.
+  - It leaves only a fight that is really lost: low on health with no heal and no potion left, or low with a crowd on it. It then walks off that ground.
+  - On one monster it casts its cheapest spell, a free skill first, and no spell once the monster is nearly dead. Its expensive spells are kept for crowds.
   - The casters keep a mana shield up.
-  - The Ranger and the casters step back when two or more monsters are next to them.
-  - It backs away when it is losing.
-- **When it leaves a hunt and goes to town:**
-  - its potions are nearly gone (health potions for fighters, mana potions for casters);
-  - its bag is nearly full, or it is carrying too much;
-  - it is low on arrows;
-  - it is carrying loot worth 1,500 gold or more;
-  - it died.
-
-  In town it sells its loot, banks its gold, and buys supplies.
-- **On death:** below level 30 the young climbers' blessings keep its items. From level 30 it buys the five blessings from Priest Odran (10,000 gold) before hunting, and again after every death.
-- **In a party (the boss fights):**
-  - The Vanguard holds the boss and the others fight from range.
-  - The Mystic heals first, keeping the tank above 80% and the others above 70%.
+- **Goals and town trips (not yet played):**
+  - While its gold (purse and bank) is under the floor for its class and level, it is in the money phase. It hunts the ground that paid best, and only a full bag, its weight, or running low on potions ends a trip.
+  - At or above the floor, it spends on the next thing on its list, then grinds: the best experience ground and the longest trips its potions allow.
+  - If its gold falls under the floor again, it goes back to making money.
+  - The floors and the list are a small table in the design (`docs/superpowers/specs/2026-12-06-night-run-playtesters-design.md`, section 15). Change any number there and I'll carry it into the testers. A level 30 Vanguard's floor, for example, is 15,000 gold.
+- **On death** (unchanged; you said "fine"): below level 30 the young climbers' blessings keep its items. From level 30 it buys the five blessings from Priest Odran (10,000 gold) before hunting, and again after every death.
+- **In a party (not yet played):**
+  - The Vanguard tanking a boss casts Rally Cry, our taunt, the moment it is ready (every 4 seconds), and drinks mana for it.
+  - The healers heal the tank below 90% before anything else, the others below 70%.
+  - Nobody attacks the boss until the tank has been next to it for 2 seconds.
   - Everyone steps out of a boss's warning marks.
+  - The Ranger never walks into the boss from a corner.
 
 ## Known weak spots as of tonight
 
-1. **The level 28 run:** 23 of its 24 deaths came with no potions left. The new shopping and the leave-when-nearly-out rule are meant to fix this. Neither has been played yet.
-2. **The casters lose a lot of gold** on mana at level 28: about 5,000 to 6,000 gold an hour hunted, drinking about 14 mana potions a minute while fighting. It isn't settled yet whether that is the testers drinking too eagerly or the game's prices. Your rule (Q154) is that some loss is fine "as long as the burn isnt ridiculous".
-3. **The party fixes are written but not played yet:** the healer heals first, the warning marks are seen and stepped off, and the Ranger no longer walks into the boss from a corner. This client can't see the red smoke on the floor, so the server whispers the marked tiles to the test characters only.
-4. **A few places the testers get stuck:** a corner of The Fallen Bastion and one of The Old Quarry. Weaponsmith Garrick sometimes doesn't make the next weapon tier.
-5. **New tonight:** the stop button now stops a party run too. Before, it only stopped a band run.
+1. **None of tonight's rules has been played yet.** The first run will show whether full bags and earlier healing stop the deaths. In the level 28 run, 23 of 24 deaths came with no potions left.
+2. **The casters lose a lot of gold** on mana at level 28: about 5,000 to 6,000 gold an hour hunted under the old rules. The cheaper single-target spells should cut that. The new report table shows gold earned against gold spent per class and per hour, so we can judge it against your rule (Q154).
+3. **What a class can carry:** the report now has a table per class and level showing capacity, worn gear, room left, potions carried, and how many minutes of fighting they buy. If a class can't carry enough for a sensible trip, that is a game finding I'll bring to you with the numbers.
+4. **The warning marks:** this client can't see red smoke on the floor, so the server whispers the marked tiles to the test characters only.
+5. **Map spots:** two loop points the testers couldn't reach (on The Fallen Bastion and The Old Quarry) now count as reached from 2 tiles away. The map itself is unchanged.

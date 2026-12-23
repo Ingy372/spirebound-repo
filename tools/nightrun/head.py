@@ -167,31 +167,104 @@ KEEP_IDS = {3031, 3035, 3043, 266, 236, 239, 268, 237, 238, 283, 284, 285, 3447,
 # "carrying too much", so it walked back to town after each lap)
 SUPPLY = {"Vanguard": (25, 8, 4, 0), "Ranger": (20, 15, 4, 300), "Arcanist": (4, 70, 4, 0), "Mystic": (4, 70, 4, 0)}
 CASTERS = ("Arcanist", "Mystic")
-# (the lead, 2026-12-22, after the level 28 band run: 23 of 24 deaths with no potion left; the Ranger bought its 20
-# health potions at every level and drank them in two minutes) SUPPLY is the least a tester buys; from the second trip
-# on it buys what the last trip drank plus a quarter, as a player learns its hunt, within what it can carry (a potion
-# weighs 2.7 oz, and 60 oz stay free for loot) and afford (wants() shares the money out)
-POTION_OZ, LOOT_ROOM = 2.7, 60
-GROW = 1.25
+# (Jay, 2026-12-22: "hold as many potions as they can carry or as much as their money can buy. this is how a lot of
+# players will do to build up quick xp, long hunting trips. make sure to bank extra gold and have them use it if its ever
+# needed") a tester fills its bag with potions up to what it can carry (its free capacity less the room it keeps for
+# loot) or what its gold and bank can buy, whichever comes first, split between health and mana as its last trips drank
+# them. SUPPLY is the least it buys when it can afford it, and the split it starts from. Weights: the game's own items
+# file (weights.py).
+LOOT_ROOM_SHARE, LOOT_ROOM_MIN = 0.2, 60     # a fifth of its capacity (at least 60 oz) stays free for loot
 
 
-def grown(base: int, left_after_last: int | None, left_now: int) -> int:
-    """Pure: the potions to want this trip: the least (SUPPLY), or what the last trip drank plus a quarter."""
-    if left_after_last is None:
-        return base
-    drank = max(0, left_after_last - left_now)
-    return max(base, -(-drank * 5 // 4))
+# (Jay, 2026-12-22: "bot should priorities full inventories and selling until x amount of gold is reached, then purchase
+# this gear or do this this quest, then grind as long as possible and as quickly to this level, if money falls below x,
+# lean back towards making money") the goals, in order. Below its class's money floor for its level (gold in the purse
+# and the bank together) a tester is in the money phase: it hunts the ground that paid it the most gold an hour and
+# carries every trip until its bag or its weight is full. At or above the floor it spends (the purchase list, in order,
+# whenever it can afford one: blessings from level 30, the barracks weapon at level 10, the next weapon tier at
+# Garrick, the quest the Journal names next) and then grinds: the ground that gave it the most experience an hour, the
+# longest trips its potions allow. It falls back to the money phase when its gold drops under the floor.
+# (Claude's call, Jay can veto: the floors hold two full trips of potions, and from level 30 the 10,000 gold blessings
+# as well; the casters' higher, since their mana costs more.) Level band starts -> gold.
+MONEY_FLOOR = {
+    "Vanguard": ((1, 200), (10, 1500), (20, 4000), (30, 15000)),
+    "Ranger":   ((1, 200), (10, 1500), (20, 4000), (30, 15000)),
+    "Arcanist": ((1, 300), (10, 2500), (20, 6000), (30, 20000)),
+    "Mystic":   ((1, 300), (10, 2500), (20, 6000), (30, 20000)),
+}
+PURCHASES = ("blessings from Priest Odran (level 30 and up, after every death)", "the level 10 weapon from Captain Dorrow",
+             "the next weapon tier at Weaponsmith Garrick", "the quest the Journal's Next line names")
 
 
-def fit_weight(hp: int, mp: int, cap: float) -> tuple[int, int]:
-    """Pure: potions to buy, cut in proportion so they weigh no more than the free capacity less the room for loot."""
-    room = max(0, int((cap - LOOT_ROOM) / POTION_OZ))
-    if hp + mp <= room:
-        return hp, mp
-    if hp + mp == 0:
-        return 0, 0
-    h = hp * room // (hp + mp)
-    return h, room - h
+# (Jay, 2026-12-22: "they should loot whatever items are lucrative for selling") the game's autoloot takes everything, so
+# a tester leaves heavy junk behind as a player does: when its free capacity falls under the room it keeps for loot, it
+# drops what pays under LOOT_FLOOR gold an ounce at the shops (prices it has seen them pay). Anything no shop has paid
+# for stays (it may be a quest's), and potions, food, arrows, coins and keepers are never dropped. (Claude's call, Jay
+# can veto.)
+LOOT_FLOOR = 2
+
+
+def junk(bag, price_of, weight_of, keep, tight: bool) -> list[int]:
+    """Pure: the item ids to drop: price_of(id) is the gold a shop paid for one (None: no shop has paid for it),
+    weight_of(id) its ounces. Nothing is dropped while there is room."""
+    out = []
+    for i, _n in bag:
+        if i in keep or i in out:
+            continue
+        w, p = weight_of(i), price_of(i)
+        if not tight or not w or not p:
+            continue
+        if p / w < LOOT_FLOOR:
+            out.append(i)
+    return out
+
+
+def money_floor(cls: str, level: int) -> int:
+    """Pure: the class's money floor at this level (MONEY_FLOOR)."""
+    floor = 0
+    for start, gold in MONEY_FLOOR.get(cls, ()):
+        if level >= start:
+            floor = gold
+    return floor
+
+
+def phase_of(cls: str, level: int, gold: int) -> str:
+    """Pure: 'money' below the floor, else 'grind' (spending happens on the town trips of either)."""
+    return "money" if gold < money_floor(cls, level) else "grind"
+
+
+def health_share(base_h: int, base_m: int, drank_h: int, drank_m: int) -> float:
+    """Pure: the share of health potions among the potions to carry: what it drank on its trips so far, starting from
+    SUPPLY's split (counted as one trip's worth), so a first trip follows SUPPLY and later trips its own drinking."""
+    return (base_h + drank_h) / max(1, base_h + base_m + drank_h + drank_m)
+
+
+def fill(room_oz: float, gold: int, share_h: float, have_h: int, have_m: int, oz_h: float, oz_m: float,
+         price_h: int, price_m: int, least_h: int = 0, least_m: int = 0) -> tuple[int, int]:
+    """Pure: health and mana potions to buy: as many as the room and the gold allow, so that what it then carries is
+    split share_h : 1 - share_h (never less than least_h / least_m while they fit); potions it already has weigh nothing
+    more."""
+    best = (0, 0)
+    lo, hi = 0, int(max(0, room_oz) / max(0.01, min(oz_h, oz_m))) + 1
+    while lo <= hi:                                     # the largest total that fits both the room and the gold
+        k = (lo + hi) // 2
+        total = have_h + have_m + k
+        want_h = max(least_h, round(total * share_h))
+        want_m = max(least_m, total - want_h)
+        bh, bm = max(0, want_h - have_h), max(0, want_m - have_m)
+        if bh * oz_h + bm * oz_m <= room_oz + 1e-9 and bh * price_h + bm * price_m <= gold:
+            best, lo = (bh, bm), k + 1
+        else:
+            hi = k - 1
+    return best
+
+
+def tier_level_needed(said: str) -> int | None:
+    """Pure: the level Garrick names when a tier is too high to wear ("Tier 5 needs level 30 to wear"), or None."""
+    m = re.search(r"Tier \d+ needs level (\d+) to wear", said)
+    return int(m.group(1)) if m else None
+
+
 # How the tester passes each Arrival Yard gate (scripts/spirebound/tutorial.lua SpireTutorial.STEPS). The self-test
 # (night.py selftest) fails when the yard gets a gate this table does not know, so a new gate is never met at night.
 PREFER = {"Vanguard": ("sword", "axe", "club", "mace"), "Ranger": ("bow", "crossbow", "spear"),
@@ -540,8 +613,53 @@ class Tester:
         return self.upgrade_line
 
     def want(self):
-        """SUPPLY grown to what the last trip drank (grown() above)."""
+        """What it carried out of town last time (wants() sets it; SUPPLY before the first trip)."""
         return getattr(self, "_want", None) or SUPPLY[self.cls]
+
+    def phase(self):
+        """The goal it follows now (phase_of): its purse and its bank against its class's floor for its level."""
+        st = self.st or {}
+        p = phase_of(self.cls, st.get("level", 1), coins(st) + (getattr(self, "funds", 0) or 0))
+        if p != getattr(self, "_phase", None):
+            self._phase = p
+            self.note(f"phase: {p} (gold {coins(st) + (getattr(self, 'funds', 0) or 0):,}, floor "
+                      f"{money_floor(self.cls, st.get('level', 1)):,} at level {st.get('level', 1)})")
+        return p
+
+    def learn_prices(self, st):
+        """What the shops paid, from the client's own lines ("sold 3 rat tail for 12 gold"), by item name."""
+        prices = self.__dict__.setdefault("prices", {})
+        for m in self.messages(st):
+            mm = re.match(r"sold (\d+) (.+?) for (\d+) gold", m or "")
+            if mm and int(mm.group(1)) > 0:
+                prices[mm.group(2).lower()] = int(mm.group(3)) // int(mm.group(1))
+
+    def drop_junk(self):
+        import weights as WT
+        st = self.st
+        cap_total = st.get("capTotal") or WT.capacity(self.cls, st.get("level", 1))
+        tight = st.get("cap", 999) < max(LOOT_ROOM_MIN, LOOT_ROOM_SHARE * cap_total)
+        prices = self.__dict__.get("prices", {})
+
+        def price(i):
+            return prices.get((WT.name(i) or "").lower())
+        ids = junk(st.get("bagIds", []), price, lambda i: WT.weight(i), KEEP_IDS | set(HP_POTIONS) | set(MANA_POTIONS)
+                   | set(ARROWS), tight)
+        if ids:
+            self.note(f"leaving junk behind: {', '.join(WT.name(i) or str(i) for i in ids)}")
+            self.play([{"do": "drop", "ids": ids}], "drop junk")
+
+    def supplies_note(self, st):
+        """(The lead, 2026-12-22) one line per town trip for the report's carrying table: level, capacity, what the
+        bag and the worn gear weigh, the potions carried and the room left."""
+        import weights as WT
+        cap_total = st.get("capTotal") or WT.capacity(self.cls, st.get("level", 1))
+        bag = sum((WT.weight(i, 0) or 0) * max(1, n) for i, n in st.get("bagIds", []))
+        free = st.get("cap", 0)
+        self.note("supplies " + json.dumps(dict(level=st.get("level"), cap_total=round(cap_total, 1),
+                  cap_from="client" if st.get("capTotal") else "vocations", free=round(free, 1), bag=round(bag, 1),
+                  worn=round(max(0, cap_total - free - bag), 1), health=count(st, HP_POTIONS), mana=count(st, MANA_POTIONS),
+                  phase=self.phase())))
 
     def leave_below(self):
         """The hunt step's 'leaveBelow' (client autopilot.lua handlers.hunt): a hunt is left, as a player leaves, when
@@ -569,8 +687,12 @@ class Tester:
             return "low on mana potions"
         if want[3] and count(st, ARROWS) < 40:
             return "low on arrows"
-        if st.get("lootValue", 0) >= 1500:
-            return "carrying loot worth selling"
+        # (Jay, 2026-12-22: "full inventories and selling") no trip for loot alone: the bag and its weight decide; a goal
+        # sends it too: the next weapon tier, once it is affordable and it may wear it
+        ready = self.tier_ready()
+        if ready and self.phase() == "grind" and st.get("level", 1) >= self.__dict__.get("tier_level", {}).get(ready, 0) \
+                and self.__dict__.get("tries", {}).get(f"tier{ready}", 0) < 3:
+            return f"the next weapon tier ({ready}) is ready"
         return None
 
     def wants(self, money, price=None):
@@ -595,19 +717,22 @@ class Tester:
                 budget -= k * each[name]
 
         take("ham", need["ham"], cap=max(3 * each["ham"], budget * 15 // 100))
-        if self.cls in CASTERS:                          # (Jay, 2026-12-09) mana first: it is the caster's health
-            take("mana potion", need["mana potion"], cap=budget * 85 // 100)
-        take("health potion", min(5, want[0]))
         take("arrow", need["arrow"], cap=budget * 40 // 100)
-        if want[1] >= 20:                                # a caster lives on mana: its potions before more health ones
-            take("mana potion", need["mana potion"], cap=budget * 70 // 100)
-        take("health potion", need["health potion"])
-        take("mana potion", need["mana potion"])
-        h, m = fit_weight(plan.get("health potion", 0), plan.get("mana potion", 0), st.get("cap", 999))
-        if "health potion" in plan:
-            plan["health potion"] = h
-        if "mana potion" in plan:
-            plan["mana potion"] = m
+        import weights as WT
+        oz = lambda i, d: WT.weight(i, d) or d
+        cap_total = st.get("capTotal") or WT.capacity(self.cls, st.get("level", 1))
+        room = (st.get("cap", 0) - max(LOOT_ROOM_MIN, LOOT_ROOM_SHARE * cap_total)
+                - plan.get("ham", 0) * oz(3582, 20.0) - plan.get("arrow", 0) * oz(3447, 0.7))
+        base = SUPPLY[self.cls]
+        drank = getattr(self, "drank", (0, 0))
+        bh, bm = fill(room, budget, health_share(base[0], base[1], drank[0], drank[1]), count(st, HP_POTIONS),
+                      count(st, MANA_POTIONS), oz(266, 2.7), oz(268, 2.7), each["health potion"], each["mana potion"],
+                      least_h=base[0], least_m=base[1])
+        for n, k in (("health potion", bh), ("mana potion", bm)):
+            if k > 0:
+                plan[n] = k
+                budget -= k * each[n]
+        self._want = (count(st, HP_POTIONS) + bh, count(st, MANA_POTIONS) + bm, base[2], base[3])
         return [[n, k] for n, k in plan.items() if k > 0]
 
     def town_due(self):
@@ -637,13 +762,10 @@ class Tester:
         self.note(f"town trip: {why}")
         st = self.st
         start_gold = coins(st)
-        base, last = SUPPLY[self.cls], getattr(self, "trip_left", None)
-        w = (grown(base[0], last and last[0], count(st, HP_POTIONS)), grown(base[1], last and last[1], count(st, MANA_POTIONS)),
-             base[2], base[3])
-        if w != tuple(self.want()):
-            self.note(f"shopping list: {w[0]} health and {w[1]} mana potions (the last trip drank "
-                      f"{(last[0] - count(st, HP_POTIONS)) if last else 0} and {(last[1] - count(st, MANA_POTIONS)) if last else 0}, plus a quarter)")
-        self._want = w
+        last = getattr(self, "trip_left", None)
+        if last:                                         # what the last trip drank, added up over the run
+            d = getattr(self, "drank", (0, 0))
+            self.drank = (d[0] + max(0, last[0] - count(st, HP_POTIONS)), d[1] + max(0, last[1] - count(st, MANA_POTIONS)))
         self.walk(places()["temple hearthgate"], label="to town")
         self.play([{"do": "drop", "ids": [3577]}], "drop meat")
         self.change_gold()
@@ -656,6 +778,7 @@ class Tester:
                 self.play([{"do": "trade", "sell": ["*"], "buy": self.wants(coins(self.st) + getattr(self, "funds", 0))},
                            {"do": "wait", "seconds": 1}], f"sell at {seller}")
         self.sell_upstairs()
+        self.learn_prices(self.st)
         bank_name, bank = nearest_npc("Banker", self.st and here(self.st))
         funds = coins(self.st)
         if bank:
@@ -684,6 +807,7 @@ class Tester:
                            {"do": "wait", "seconds": 1}], f"buy at {npc}")
         end = self.st
         self.trip_left = (count(end, HP_POTIONS), count(end, MANA_POTIONS))
+        self.supplies_note(end)
         self.last_trip_short = self.needs_town() is not None and "low on" in (self.needs_town() or "")
         self.wd.town_trip(self, start_gold, funds, end)
 
@@ -821,9 +945,17 @@ class Tester:
         m = re.search(r"take (\d+) (.+?) and (\d+) gold to weaponsmith garrick: tier (\d+)", line)
         m2 = re.search(r"tier (\d+) is ready at weaponsmith garrick", line)       # the Next line's wording since NF6
         ready = int(m.group(4)) if m else int(m2.group(1)) if m2 else self.tier_ready()
-        if ready and tries.get(f"tier{ready}", 0) < 3:
+        wait = self.__dict__.setdefault("tier_level", {})
+        if ready and tries.get(f"tier{ready}", 0) < 3 and lvl >= wait.get(ready, 0):
             tries[f"tier{ready}"] = tries.get(f"tier{ready}", 0) + 1
             said = self.converse("Weaponsmith Garrick", ["tier", "upgrade", "yes", "temper"], first=["upgrade"])
+            # (level 28 band run, 2026-12-22) "Tier 5 needs level 30 to wear, and you are level 29": asked three times a
+            # trip all run. Once he names a level, it waits for that level, and the tries start again there
+            need = tier_level_needed(" ".join(said))
+            if need and need > lvl:
+                wait[ready], tries[f"tier{ready}"] = need, 0
+                self.note(f"Weaponsmith Garrick: tier {ready} needs level {need}; asking again then")
+                return True
             self.read_upgrade()
             text = chr(10).join(getattr(self, "upgrade_window", []))
             if re.search(rf"tier {ready}/\d", text):
@@ -872,10 +1004,12 @@ class Tester:
         untried = [g for g in fits if g["id"] not in self.ground_stats]
         if untried:
             return max(untried, key=lambda g: g["lo"])
-        def value(g):
+        money = self.phase() == "money"
+
+        def value(g):                                    # money phase: gold an hour (coins and loot); grind: experience
             s = self.ground_stats[g["id"]]
-            xph = s["xp"] * 3600 / max(60, s["secs"])
-            return xph * (0.5 if s["deaths"] >= 2 else 1)
+            per = ((s["gold"] + s.get("loot", 0)) if money else s["xp"]) * 3600 / max(60, s["secs"])
+            return per * (0.5 if s["deaths"] >= 2 else 1)
         return max(fits, key=value)
 
     HIRE_GOLD = 3000   # AI4 (Claude's call): a tester hires only with gold to spare (two hours of two at level 25)
@@ -942,6 +1076,7 @@ class Tester:
     def hunt_lap(self, g):
         st = self.st
         b_xp, b_gold, b_dead, t = st.get("experience", 0), coins(st), self.total("died"), self.played
+        b_loot = st.get("lootValue", 0)
         gate = wp().get(f"gate_{g['id']}") or wp()[f"camp_{g['id']}"]
         self.current_ground = g["id"]
         self.note(f"hunting {g['title']} (levels {g['lo']}-{g['hi']}) at level {st.get('level')}")
@@ -956,9 +1091,15 @@ class Tester:
                 if s.get("do") == "hunt":
                     s["seconds"], s["home"] = 90, list(gate)
                     s["leaveBelow"] = self.leave_below()
+            lost0 = self.st.get("fightsLost", 0)
             self.play(steps, f"{g['title']} {kind}")
             if kind == "hunt":
                 self.chest_stop(g)
+                self.drop_junk()
+            if self.st.get("fightsLost", 0) > lost0:         # (Jay, 2026-12-22) a lost fight: off this ground for 20 min
+                self.avoid[g["id"]] = self.played + 1200
+                self.note(f"lost a fight in {g['title']}: leaving it for 20 minutes of play")
+                break
             why = self.town_due() or ("a death" if self.total("died") > b_dead else None) \
                 or ("the run's end" if time.time() > getattr(self, "end", 1e18) else None)
             if why:
@@ -973,6 +1114,7 @@ class Tester:
         s["secs"] += self.played - t
         s["xp"] += st.get("experience", 0) - b_xp
         s["gold"] += coins(st) - b_gold
+        s["loot"] = s.get("loot", 0) + max(0, st.get("lootValue", 0) - b_loot)
         died = self.total("died") - b_dead
         s["deaths"] += died
         s["laps"] += 1

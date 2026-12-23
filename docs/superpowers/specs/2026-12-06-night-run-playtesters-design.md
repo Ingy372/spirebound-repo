@@ -272,3 +272,47 @@ server ran; the run was restarted twice onto changed code; and the report's own 
 stall handling and the frozen game; NR10 runs from a prepared level; NR11 the self-test that fails on unknown
 content. Each is proven in minutes, by day, with at most two client windows unless Jay is away.
 
+
+## 15. Jay's tester rules (2026-12-22)
+
+Jay read the tester guide (`docs/playtests/night/JAY_GUIDE.md`) and set these rules. His words:
+
+- "where they hunt is fine, ill leave that for you to decide."
+- "shopping: they should loot whatever items are lucrative for selling and hold as many potions as they can carry or as much as their money can buy. this is how a lot of players will do to build up quick xp, long hunting trips. make sure to bank extra gold and have them use it if its ever needed. that also might be a reason they are dying; healing supplies vs weight allowed to carry may not equal out. something to explore."
+- "in a fight: healing is set to low. i always ran my bot healing spells below 70-80% and then potions below 50. another reason they are dying. its easy for monsters to combo and kill the hunter if they are that low. also another reason rangers and casters might die [the step back]. this can work good depending on how heavily populated the area is (running away) or it can attract the entire spawn. it would probably be better to let them stand and fight oppose to run 2 steps away."
+- "when they go to town: needs to be altered. they should have priority. this isnt hard set, ill let you decide it ... bot should priorities full inventories and selling until x amount of gold is reached, then purchase this gear or do this this quest, then grind as long as possible and as quickly to this level, if money falls below x, lean back towards making money over long hunting trips or tasks."
+- "on death: fine"
+- "in a party: vanguard needs to be spamming the spell to draw aggro, tibia calls it exeta res. the healers need to heal the tank when he drops below 90% health. its top priority tank stays alive"
+- "lastly, tighten up areas you see yourself that are flawed. you recognize patterns that arent good and already see how to fix it. so go for it."
+
+How the testers follow them (`tools/nightrun/head.py`, `client/modules/game_autopilot/`):
+
+1. **Supplies:** a tester fills its bag with potions up to what it can carry or what its purse and bank can buy, whichever comes first (`fill`). A fifth of its capacity (at least 60 oz) is kept free for loot. The split between health and mana potions starts from the class's SUPPLY and follows what its trips really drank (`health_share`). Weights come from the game's own items file (`tools/nightrun/weights.py`), and capacity from the tester's own client (our vocations file as the fallback). It deposits all its coins at every town trip, and the shops draw on the bank.
+2. **Loot:** the game's autoloot takes everything. When the room kept for loot runs short, the tester leaves behind what a shop has paid it under 2 gold an ounce for (`junk`, `LOOT_FLOOR`). Anything no shop has paid for stays, since it may belong to a quest. It sells everything at every town trip.
+3. **Fight:** every class heals by spell below 75% and drinks a health potion below 50%. A fighter below its heal mark without the mana for its heal drinks a mana potion first. There is no two-step kiting: the tester stands and fights. Only a fight that is really lost (low with no heal and no potion, or low with a crowd on it) ends the hunt. The tester then walks off and the head keeps it off that ground for 20 minutes of play.
+4. **Goals:** the money phase runs while purse and bank together are under the class's floor for its level. In it the tester hunts the ground that paid it the most gold an hour, and the bag or the weight decides the trip. At or over the floor it spends (the purchase list) and grinds: the ground with the most experience an hour, the longest trips its potions allow. It goes to town only when potions run low, the bag or the weight is full, or a goal needs it (the next weapon tier is affordable and wearable).
+
+   Money floors (gold in purse and bank; `MONEY_FLOOR`; Claude's call, Jay can veto):
+
+   | Class | Level 1 | Level 10 | Level 20 | Level 30 |
+   |---|---|---|---|---|
+   | Vanguard | 200 | 1,500 | 4,000 | 15,000 |
+   | Ranger | 200 | 1,500 | 4,000 | 15,000 |
+   | Arcanist | 300 | 2,500 | 6,000 | 20,000 |
+   | Mystic | 300 | 2,500 | 6,000 | 20,000 |
+
+   Purchase list, in order, whenever affordable (`PURCHASES`):
+   1. blessings from Priest Odran (level 30 and up, and again after every death);
+   2. the level 10 weapon from Captain Dorrow;
+   3. the next weapon tier at Weaponsmith Garrick, once its level allows (Garrick says "Tier 5 needs level 30 to wear", and the tester waits for that level);
+   4. the quest the Journal's Next line names.
+
+5. **Party:** the Vanguard tanking a boss casts Rally Cry, our taunt (level 15, 40 mana, every 4 seconds, 3 tiles round it), the moment it is ready, and drinks mana for it. The healers heal the tank below 90% before anything else, the others below 70%, and attack only with what is left. No one attacks the boss until the tank has stood next to it for 2 seconds.
+6. **Fixed from the level 28 run's logs:**
+   - one monster gets the cheapest spell, a free skill before any spell, and no spell once it is under 25% health (the casters spent 99 and 131 mana a kill, the Vanguard 14);
+   - a waypoint whose tile is taken counts as reached within 2 tiles;
+   - Garrick is not asked for a tier the tester cannot yet wear;
+   - the Ranger stops retrying a refused arrow move;
+   - a trip for potions is not held back because the last trip was recent.
+
+The report adds, per class and level, what it can carry: capacity, worn gear, bag, room left, the potions carried, and the minutes of fighting they buy.

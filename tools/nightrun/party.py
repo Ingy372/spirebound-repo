@@ -229,7 +229,7 @@ class Party:
                     t.play([{"do": "chase", "boss": boss, "seconds": 60, "home": list(home)}], f"party: {boss}")
                 else:
                     t.play([{"do": "assist", "leader": lead_name, "seconds": 60, "radius": 7, "leash": 6,
-                             "ranged": True}], f"party: {boss} (assist)")
+                             "ranged": True, "boss": boss}], f"party: {boss} (assist)")
             self.together(fn, f"{boss} round {r + 1}")
             now = self.snapshot()
             for t in self.members():

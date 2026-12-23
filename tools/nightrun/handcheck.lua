@@ -57,4 +57,11 @@ check(H.arrowRefusal("You cannot put more objects in this container.", 0.4), "a 
 check(not H.arrowRefusal("You cannot dress this object there.", 5), "a late refusal read as the arrow move's")
 check(not H.arrowRefusal("You cannot dress this object there.", nil), "a refusal with no arrow move read")
 
+-- 7. (Jay, 2026-12-22) heal spells below 75% and health potions below 50% for every class
+for _, v in ipairs({ 'Vanguard', 'Ranger', 'Arcanist', 'Mystic' }) do
+    local id
+    for k, name in pairs(H.VOCN) do if name == v then id = k end end
+    check(id and H.healAt(id) == 0.75 and H.potionAt(id) == 50, v .. ": heals by spell below 75% and drinks below 50%")
+end
+
 print(bad == 0 and 'handcheck ok' or ('handcheck: ' .. bad .. ' failed'))

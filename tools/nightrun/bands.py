@@ -228,6 +228,42 @@ def money(run, summary, facts, trips, boxes):
     return L
 
 
+def carrying(run, summary, facts, boxes):
+    """(The lead, 2026-12-22) per class and level, from the head's "supplies" line after each town trip: capacity, what
+    the worn gear and the bag weigh, the room left, the potions carried, and the minutes of fighting they buy at the
+    drink rate this run measured (health potions for the fighters, mana potions for the casters)."""
+    import head as H
+    temple = H.places().get("temple hearthgate") or (1232, 1285, 7)
+    L = ["", "**What each class can carry** (after each town trip; capacity from its own client, or from the vocations "
+         "file where marked; minutes = potions carried / potions drunk a minute fighting this run):", "",
+         "| Class | Level | Capacity | Worn gear | Bag | Room left | Health / mana potions carried | Minutes of fighting they buy |",
+         "|---|---|---|---|---|---|---|---|"]
+    for tag in summary:
+        f = run / f"{tag}_head.log"
+        if not f.exists():
+            continue
+        last = {}
+        for ln in f.read_text(encoding="utf-8").splitlines():
+            m = re.search(r"\] supplies (\{.*\})", ln)
+            if m:
+                d = json.loads(m.group(1))
+                last[d.get("level")] = d
+        if not last:
+            continue
+        skip = 60 * float(((json.loads((run / "run.json").read_text(encoding="utf-8")).get("kit_up") or {}).get(tag) or {}).get("minutes") or 0)
+        h = hour_of(run / f"client_{tag}.txt", boxes, temple, skip)
+        fmin = max(1e-9, h["fight"] / 60)
+        caster = tag in ("arcanist", "mystic")
+        rate = facts[tag]["drank"]["mana" if caster else "health"] / fmin
+        for lv in sorted(k for k in last if k is not None):
+            d = last[lv]
+            carried = d["mana"] if caster else d["health"]
+            mins = f"{carried / rate:.0f}" if rate > 0 else "no drinking measured"
+            L.append(f"| {NAME.get(tag, tag)} | {lv} | {d['cap_total']:,.0f} oz" + (" (vocations)" if d.get("cap_from") != "client" else "")
+                     + f" | {d['worn']:,.0f} oz | {d['bag']:,.0f} oz | {d['free']:,.0f} oz | {d['health']} / {d['mana']} | {mins} |")
+    return L
+
+
 def where_the_hour_went(run, summary, troubles, laps, boxes, ledger):
     """For each class: the hour split, kills a minute while fighting, what ended its laps, the grounds against the
     plan's best for its level, and every death (monster, ground, potions left, health, mana shield)."""
@@ -387,6 +423,7 @@ def section(run: Path) -> str:
                  f"{f['bought']['mana']} ({f['spent']['mana']:,}) | {inc:,} | {(f['spent']['health'] + f['spent']['mana']) // n:,} | "
                  f"{inc // n:,} | {no_h} of {len(dd)} / " + (f"{no_m} of {len(dd)}" if has_m else "not recorded") + " |")
     L += money(run, summary, facts, trips, boxes)
+    L += carrying(run, summary, facts, boxes)
     L += where_the_hour_went(run, summary, troubles, laps, boxes, ledger)
     return "\n".join(L) + "\n"
 
