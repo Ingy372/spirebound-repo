@@ -412,7 +412,7 @@ GROUP = [  # tag (the client's files), character, account (two per account: Cana
 GROUP_BOSSES = {
     "hound": dict(floor=1, boss="Gate Hound", door="gate_pass_1", home="gate_hound_spawn"),
     "axe": dict(floor=1, boss="Axe-Lord of the Stair", door=None, home="axe_lord_spawn"),
-    "brute": dict(floor=2, boss="Horn Brute", door=(2156, 1082, 7), home="f2_field_spawn", rounds=8),
+    "brute": dict(floor=2, boss="Horn Brute", door=(2155, 1083, 7), home="f2_field_spawn", rounds=8),
     "aurochs": dict(floor=2, boss="Crowned Aurochs", door=None, home="f2_boss_spawn", rounds=12),
 }
 F2_LABYRINTH = ("f2_lab1_up", "f2_lab2_up", "f2_lab3_up")   # the teleports up, z 7, 6 and 5 (maps/floor2_spire.py)
@@ -551,7 +551,11 @@ def group_prep(boss: str, n: int, level: int, tier: int):
         raid_sql(f"UPDATE players SET town_id={F2_TOWN}, posx={x}, posy={y}, posz={z} WHERE name IN ({names})")
         moves = {}
         for tag, name, _acc in [(t, nm, a) for t, nm, a in RAID if nm in names]:
-            moves[tag] = [{"do": "say", "text": f"/pilot gear {tier} 2"}, {"do": "inventory"}, {"do": "watch", "seconds": 2}]
+            # (2026-12-23) and the boss trip's potions a real player brings (BOSS_SUPPLY_F2): the testers' Floor 2
+            # town trip buys none, and a Ranger with none leaves the party "not ready" (the fight not trusted)
+            moves[tag] = ([{"do": "say", "text": f"/pilot gear {tier} 2"}]
+                          + [{"do": "say", "text": f"/pilot give {item}, {cnt}"} for item, cnt in BOSS_SUPPLY_F2[VOC[tag]] if cnt]
+                          + [{"do": "inventory"}, {"do": "watch", "seconds": 2}])
         for tag, name, acc in [(t, nm, a) for t, nm, a in RAID if nm in names]:
             out.append(cp("start", "--as", tag, "--char", name, "--account", acc).strip().splitlines()[0])
         out.append(cp("party", json.dumps(moves), "--noshot")[-600:])
