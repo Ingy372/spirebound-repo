@@ -368,12 +368,10 @@ function cmd.onSay(player, words, param)
 			if c == "house" then
 				hs:setHouseOwner(player:getGuid()) -- (test copy only) the victim owns it, so it may stand inside
 			else
+				-- invited by name only (the engine refuses a name with digits, which no player can have: a numbered test bot
+				-- reads "refused" here, and the case that needs a guest inside plays it with a letters-only name)
 				hs:setAccessList(GUEST_LIST, player:getName())
-				SC.guestHow = "name"
-				if not hs:isInvited(player) then -- the engine did not take the name: everyone is the guest list's other form
-					hs:setAccessList(GUEST_LIST, "*")
-					SC.guestHow = hs:isInvited(player) and "everyone" or "refused"
-				end
+				SC.guestHow = hs:isInvited(player) and "name" or "refused"
 				logger.info("[LOADTEST] rv ai4guest {} how={} list={}", player:getName():gsub(" ", "_"), SC.guestHow,
 					(hs:getAccessList(GUEST_LIST) or ""):gsub("%s", "_"))
 			end
@@ -396,6 +394,31 @@ function cmd.onSay(player, words, param)
 		out("ai4house", player, { house = hs and hs:getId() or 0, found = spot and 1 or 0, moved = moved and 1 or 0, why = why,
 			inhouse = here and here:getHouse() and 1 or 0, pz = here and here:hasFlag(TILESTATE_PROTECTIONZONE) and 1 or 0,
 			invited = hs and hs:isInvited(player) and 1 or 0, pzlock = player:isPzLocked() and 1 or 0 })
+	elseif c == "guestname" then -- (house guests by name) the run's test house, owned by another character, gets this
+		-- character on its guest list typed the ways a player types it in the house window (the engine reads the window's
+		-- text with the same House:setAccessList); each form is logged with whether the engine then counts them invited
+		local hs
+		for _, h in ipairs(Game.getHouses()) do
+			local ex = h:getExitPosition()
+			if not hs and ex and ex.z == 7 and #(h:getTiles() or {}) >= 6 and Tile(ex) and not Tile(ex):getHouse() then hs = h end
+		end
+		local q = db.storeQuery("SELECT `id` FROM `players` WHERE `id` <> " .. player:getGuid() .. " ORDER BY `id` LIMIT 1")
+		local other = q and Result.getNumber(q, "id") or 0
+		if q then Result.free(q) end
+		local n = player:getName()
+		local forms = { exact = n, lower = n:lower(), upper = n:upper(), spaced = "  " .. n .. "  ",
+			inlist = "Somebody One\n" .. n .. "\nSomebody Two", nobody = "Somebody One" }
+		local res = { house = hs and hs:getId() or 0, owner = other }
+		if hs and other > 0 then
+			hs:setHouseOwner(other)
+			for k, v in pairs(forms) do
+				hs:setAccessList(GUEST_LIST, v)
+				res[k] = hs:isInvited(player) and 1 or 0
+			end
+			hs:setAccessList(GUEST_LIST, "")
+			hs:setHouseOwner(0)
+		end
+		out("ai4guestname", player, res)
 	elseif c == "watchfoe" then -- (vanishing bosses) "<monster>|<hit 0/1>": the monster made 2 tiles east, 500000 health,
 		-- read every second for 20 s (health, place, target); its death, if any, is logged with the killer
 		local mname, hit = rest:match("^(.-)|(%d)$")

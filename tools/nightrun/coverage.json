@@ -172,7 +172,7 @@
    "not_tested": "houses: not yet built into the night run (roadmap PT2b)"
   },
   "houses.lua": {
-   "not_tested": "houses: not yet built into the night run (roadmap PT2b)"
+   "not_tested": "houses: not yet built into the night run (roadmap PT2b); a guest invited by name in every typed form is proved on a test copy by tools/ai4_review.py --only GUEST"
   },
   "hunting_guide.lua": {
    "test": "picks grounds by the hunting guide's levels",

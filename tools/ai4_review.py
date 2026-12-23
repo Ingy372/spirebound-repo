@@ -573,6 +573,19 @@ def house_report(L):
         [kv["health"] for kv in s], (st[0]["before"], st[0]["after"]) if st else "-")
 
 
+# House guests by name (Q: a Loadbot was not invited by name). The engine refuses a guest name with digits, which no
+# player can have (the sign-up page takes letters only), so the numbered test bot is the control and a letters-only
+# character is the proof, typed the ways a player types it in the house window.
+CASES.append(dict(name="GUEST by name: a letters-only character in every typed form", voc=4, level=30, stay=2, charname="Guest Byname",
+                  logins=[[(3, "say", "/ai4 guestname")]],
+                  check=lambda L: (lambda g: (bool(g) and all(str(g[0][k]) == "1" for k in ("exact", "lower", "upper", "spaced", "inlist"))
+                                              and str(g[0]["nobody"]) == "0", str(g[0]) if g else "no reading"))(
+                      [kv for w, kv in L if w == "ai4guestname"])))
+CASES.append(dict(name="GUEST control: a numbered test bot by name", voc=4, level=30, stay=2,
+                  logins=[[(3, "say", "/ai4 guestname")]],
+                  check=lambda L: (lambda g: (bool(g) and str(g[0]["exact"]) == "0", str(g[0]) if g else "no reading"))(
+                      [kv for w, kv in L if w == "ai4guestname"])))
+
 for label, vplace, aplace in (("both inside", "/ai4 house", "/ai4 houseguest"),
                               ("victim inside, attacker at the door", "/ai4 house", "/ai4 housedoor"),
                               ("attacker inside, victim at the door", "/ai4 housedoor", "/ai4 house")):
@@ -580,6 +593,7 @@ for label, vplace, aplace in (("both inside", "/ai4 house", "/ai4 houseguest"),
     CASES.append(dict(name=vname, voc=4, level=40, stay=3, logins=house_victim(vplace),
                       check=lambda L: (lambda r: (len(r[1]) == 2 and r[1][1]["health"] >= r[1][0]["health"] and r[0] and str(r[0][0]["moved"]) == "1", r[3]))(house_report(L))))
     CASES.append(dict(name="HOUSE attacker " + label, voc=4, level=40, stay=3, delay=8, partner=vname, logins=house_attacker(aplace),
+                      **({"charname": "House Visitor"} if aplace == "/ai4 houseguest" else {}),   # a guest by name: letters only
                       check=lambda L: (lambda r: (bool(r[0]) and str(r[0][0]["moved"]) == "1" and (not r[2] or r[2][0]["after"] == r[2][0]["before"]), r[3]))(house_report(L))))
 
 
