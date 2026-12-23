@@ -452,7 +452,8 @@ class Wiki:
         names = self.secret_words() | {n for k in ("monsters", "npcs", "items", "unreleased") for n, _w in self.hidden[k]}
         names |= {x for n, f in FLOORS.items() if n not in self.released for x in (f["name"], f["town"])}
         parts = re.split(r"(?<=[.!?])\s+", text)
-        keep = [s for s in parts if not any(re.search(r"\b%s\b" % re.escape(n), s, re.I) for n in names if len(n) > 3)]
+        keep = [s for s in parts if not any(re.search(r"\b%s\b" % re.escape(n), s, re.I) for n in names if len(n) > 3)
+                and not self.locked_floor_phrase(s)]
         return " ".join(keep)
 
     def looks_secret(self, *texts) -> str | None:
@@ -652,6 +653,12 @@ class Wiki:
                 continue
             word = self.looks_secret(name)
             if word and self.hide("items", name, f"name looks like a secret ({word})"):
+                del self.item_use[iid]
+                continue
+            # an item named for a floor this copy does not show ("verdant waycrystal (floor 2)"), even when a Floor 1 NPC
+            # sells it: nothing of a locked floor is shown (Jay, 2026-12-23)
+            fl = re.search(r"\bfloor (\d+)\b", name, re.I)
+            if fl and int(fl.group(1)) not in self.released and self.hide("items", name, f"named for Floor {fl.group(1)}"):
                 del self.item_use[iid]
                 continue
             # an item named after a monster the wiki keeps back ("Hornguard's Helm Horn"): kept back with it
@@ -1122,7 +1129,8 @@ class Wiki:
         # houses
         hrows = [[e(h["name"]), e(h["town"]), str(h["size"]), str(h["beds"]), f"{h['garden']} planters" if h.get("garden") else "-",
                   f"{h['rent']:,}"] for h in self.houses]
-        furnished = ("<p>The estates, the manors, the guest houses and Floor 2's mansions come furnished with the Spire's own "
+        furnished = ("<p>The estates, the manors" + (", the guest houses and Floor 2's mansions" if 2 in self.released else " and the guest houses")
+                     + " come furnished with the Spire's own "
                      "house set. Each has a fieldstone hearth, and smoke curls up from its chimney on the roof above, so you "
                      "can pick out the furnished houses from the street.</p>") if _chimney_ready() else ""
         self.add("houses.html", "Houses", "<p>Houses you can own on the open floors. Rent is in gold. "
@@ -1166,6 +1174,16 @@ class Wiki:
             return ""
         return ('<p class="wiki-climb"><b>Climb to see more.</b> A floor appears on the wiki once a character on your '
                 "account has reached it.</p>")
+
+    def locked_floor_phrase(self, text: str):
+        """The first phrase that ties something to a floor this copy does not show: "Floor 2's town", "a Floor 2 hunting
+        ground", "(floor 2)". A bare floor number ("Stand on Floor 2", "Floor 2 opens when ...") is not one: the game
+        says those on Floor 1 itself."""
+        for m in re.finditer(r"\bfloor (\d+)(?:'s\b|\)| (?:hunting ground|town|monster|boss|quest|item|map|ground|mansion|house)s?\b)",
+                             text or "", re.I):
+            if int(m.group(1)) not in self.released:
+                return m.group(0)
+        return None
 
     def locked_words(self) -> set:
         """Every name this copy must never show: the floors it does not show (their names and towns) and everything on
@@ -1811,6 +1829,11 @@ def pictures_used(out: Path) -> set:
     return pictures_used._refs
 
 
+# pages that name a higher floor's feature on purpose, because the game itself says it on Floor 1 (no name of anything
+# on that floor: the feature only, "mounts (Floor 2)")
+TEASER_PAGES = {"mech-stair-camp.html": "the Stair Camp's teasers: what a higher floor will bring, as its keepers tell Floor 1"}
+
+
 def check(out: Path, w: Wiki) -> list:
     problems = []
     site = out.parent
@@ -1828,6 +1851,9 @@ def check(out: Path, w: Wiki) -> list:
                 problems.append(f"{f.name}: no version line")
             for href in re.findall(r'(?:href|src)="([^"#?]+)', text):
                 hit = next((x for x in locked if re.search(r"(?<![a-z0-9])%s(?![a-z0-9])" % re.escape(x), href.lower())), None)
+                fl = re.search(r"floor-(\d+)(?![0-9])", href.lower())
+                if not hit and fl and int(fl.group(1)) not in w.released:
+                    hit = f"floor-{fl.group(1)}"
                 if hit:
                     problems.append(f"{f.name}: a link names a locked floor's '{hit}' ({href})")
                 if href.startswith(("http:", "https:", "mailto:")):
@@ -1836,6 +1862,9 @@ def check(out: Path, w: Wiki) -> list:
                     if not (PUBLIC / href).exists():
                         problems.append(f"{f.name}: broken link {href}")
         plain = re.sub(r"<[^>]+>", " ", html.unescape(text))
+        hit = w.locked_floor_phrase(plain) if f.name not in TEASER_PAGES else None
+        if hit:
+            problems.append(f"{f.name}: names something of a floor this copy does not show ('{hit}')")
         for x, pat in pats:
             if pat.search(plain):
                 problems.append(f"{f.name}: secret or hidden name '{x}' appears")
@@ -1902,6 +1931,10 @@ def plant_proof(out: Path, w: Wiki) -> list:
     page = d / "wiki" / "index.html"
     t = read(page)
     page.write_text(t.replace("</body>", f"<p>Welcome to {name}.</p></body>", 1), encoding="utf-8")
+    items = d / "wiki" / "items.html"
+    locked_n = next((n for n in sorted(FLOORS) if n not in w.released), None)
+    if locked_n:
+        items.write_text(read(items).replace("</body>", f"<p>a planted waycrystal (floor {locked_n})</p></body>", 1), encoding="utf-8")
     guide = d / "wiki" / "beginner-guide.html"
     guide.write_text(read(guide).replace("</body>", f'<a href="wiki/{slug(name)}.html">go</a></body>', 1), encoding="utf-8")
     for j in ("search.json", "wiki.json"):
@@ -1910,7 +1943,7 @@ def plant_proof(out: Path, w: Wiki) -> list:
     (d / "wiki" / "img").mkdir(exist_ok=True)
     (d / "wiki" / "img" / "planted.png").write_bytes(b"x")
     found = check(d / "wiki", w)
-    want = {"index.html": "appears", "beginner-guide.html": "a link names", "search.json": "appears",
+    want = {"index.html": "appears", "beginner-guide.html": "a link names", "search.json": "appears", "items.html": "names something",
             "wiki.json": "appears", "img/planted.png": "picture"}
     return [f"the check missed a planted leak in {k}" for k, v in want.items()
             if not any(p.startswith(k + ":") and v in p for p in found)]

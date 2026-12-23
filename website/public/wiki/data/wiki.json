@@ -1,6 +1,6 @@
 {
  "version": {
-  "commit": "eaf45d4b",
+  "commit": "e2776a39",
   "date": "2026-12-23",
   "built": "2026-12-23"
  },
@@ -11388,27 +11388,6 @@
    "title": "Vault Key"
   },
   {
-   "name": "verdant waycrystal (floor 2)",
-   "description": "Hold it still for 3 seconds to travel to Floor 2's town, or to the gate of a Floor 2 hunting ground you have the level for. Used up on arrival. Not in a fight, a boss room or a party cave.",
-   "attack": null,
-   "defense": null,
-   "armor": null,
-   "weight_oz": "0.94 oz",
-   "used_by": "",
-   "dropped_by": [],
-   "sold_by": [
-    {
-     "npc": "Runewright Mael",
-     "price": 730
-    }
-   ],
-   "bought_by": [],
-   "reward_from": [],
-   "page": "wiki/item-verdant-waycrystal-floor-2.html",
-   "kind": "Item",
-   "title": "verdant waycrystal (floor 2)"
-  },
-  {
    "name": "viking helmet",
    "description": "Helmet for a Ranger, level 14. Dropped by Bandit Crossbowmen (Smugglers' Ridge) and Grey Alphas (Wolf Copse, The Bramble Run).",
    "attack": null,
@@ -13999,10 +13978,6 @@
     {
      "item": "amber waycrystal (floor 1)",
      "price": 150
-    },
-    {
-     "item": "verdant waycrystal (floor 2)",
-     "price": 730
     }
    ],
    "buys": [

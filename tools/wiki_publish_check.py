@@ -113,6 +113,13 @@ def check(folder: Path = DEFAULT, quiet: bool = False) -> bool:
     cmds = staff_commands()
     pats = [(re.compile(r"(?<![\w'])%s(?![\w'])" % re.escape(n), re.I), n, why) for n, why in names.items()]
     problems = []
+    try:                                    # a phrase tying something to a floor not shown ("(floor 2)", "Floor 2's town")
+        import gen_wiki
+        wk = gen_wiki.Wiki()
+        floor_phrase, teasers = wk.locked_floor_phrase, gen_wiki.TEASER_PAGES
+    except Exception as e:  # noqa: BLE001
+        print("wiki_publish_check: the wiki builder did not load, floor phrases not checked:", e)
+        floor_phrase, teasers = (lambda t: None), {}
     files = [p for p in folder.rglob("*") if p.is_file()]
     for p in files:
         rel = p.relative_to(folder).as_posix()
@@ -130,6 +137,9 @@ def check(folder: Path = DEFAULT, quiet: bool = False) -> bool:
             m = rx.search(text)
             if m:
                 problems.append(f"{rel}: names {n!r} ({why}): ...{_near(text, m)}...")
+        hit = floor_phrase(text) if p.name not in teasers else None
+        if hit:
+            problems.append(f"{rel}: names something of a floor the public site does not show ({hit!r})")
         for word, why in cmds.items():
             if re.search(r"(?<![\w/.])%s(?![\w])" % re.escape(word), text):
                 problems.append(f"{rel}: shows {word} ({why})")
@@ -182,7 +192,7 @@ def selftest() -> bool:
     gm = next(iter(cmds))
     plants = {"secret": f"<p>The {secret} is here.</p>", "command": f"<p>Type {gm} now.</p>", "slash": "<p>Say /goto x</p>",
               "address": "<p>Connect to 192.168.1.20</p>", "mail": "<p>Write to someone@example.org</p>",
-              "owner": "<p>Ask Jay.</p>", "floor": "<p>Floor 7 is Glasswater Marsh.</p>", "link": '<p><a href="nowhere.html">x</a></p>',
+              "owner": "<p>Ask Jay.</p>", "floor": "<p>Floor 7 is Glasswater Marsh.</p>", "floor item": "<p>Buy a planted waycrystal (floor 2) here.</p>", "link": '<p><a href="nowhere.html">x</a></p>',
               "outside": '<p><a href="https://example.org/">x</a></p>', "picture": None}
     ok = True
     for kind in [None] + list(plants):
@@ -197,7 +207,7 @@ def selftest() -> bool:
         if passed != (kind is None):
             print(f"wiki_publish_check selftest: {'a clean site failed' if kind is None else 'the planted ' + kind + ' was MISSED'}")
             ok = False
-    print("wiki_publish_check selftest:", "OK (a clean site passes; 10 planted leaks each caught)" if ok else "FAILED")
+    print("wiki_publish_check selftest:", "OK (a clean site passes; 11 planted leaks each caught)" if ok else "FAILED")
     return ok
 
 

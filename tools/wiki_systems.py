@@ -959,6 +959,23 @@ class Pages:
         self.add("Money and houses", "mech-bank.html", "The bank and the account vault", body, {"vault": "account-wide gold at any banker"},
                  "bank banker vault deposit withdraw transfer gold")
 
+    def inn_rooms(self, tier, portals) -> str:
+        """The inn rooms (QA24, Q20): the cheapest place of your own, in the town inns (house_tiers.lua's "room")."""
+        if not isinstance(tier, dict):
+            return ""
+        rooms = [h for h in self.w.houses if re.search(r", room \d+$", h["name"])]
+        if not rooms:
+            return ""
+        inns = sorted({h["name"].rsplit(", room", 1)[0] for h in rooms})
+        rents = sorted({h["rent"] for h in rooms})
+        rent = f"{n(rents[0])} gold" if len(rents) == 1 else f"{n(rents[0])} to {n(rents[-1])} gold"
+        has = [f"its own portal ({portals})" if portals else "", "a bed"]
+        return ("<h2>Inn rooms</h2>"
+                f"<p>The cheapest place of your own: {len(rooms)} rooms to rent in "
+                + " and ".join(e(x) for x in inns) + f", {rent} a week, bought like a house with <code>!buyhouse</code>. "
+                "A room has " + " and ".join(x for x in has if x) + ", but no mannequins, trophy stands or Open House: "
+                "it cannot be opened to the public.</p>")
+
     def housing(self):
         grades = tab("house_ladder.lua", "SpireLadder.GRADES[1] =")
         fees = L.array(tab("house_ladder.lua", "SpireLadder.FEES[1] ="))
@@ -994,6 +1011,7 @@ class Pages:
                 '<a href="wiki/houses.html">list of houses</a>.</p>'
                 "<h2>The housing ladder (Floor 1 prices)</h2><p>Houses bought with gold come in these grades, by size. "
                 "Rent is paid weekly.</p>" + self.w.table(["Grade", "Buy", "Weekly rent"], g_rows)
+                + self.inn_rooms(tiers.get("room"), portals.get("room"))
                 + "<h2>What each kind of house has</h2>"
                 + self.w.table(["House", "Portals", "Guests", "Mannequins", "Trophy stands", "Open House", "Summoning Circle", "Also"], t_rows)
                 + "<p>Estates and Spire Manor are bought in the Spire Shop when it opens; they are kept by the account across seasons "
