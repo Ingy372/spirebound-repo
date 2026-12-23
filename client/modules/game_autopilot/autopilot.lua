@@ -2195,7 +2195,7 @@ local function useKit(player)
         log('mana ' .. math.floor(100 * mana / maxMana) .. '%: drinking a mana potion' .. (forArea and ' for an area spell' or ''))
     end
     -- (Jay, 2026-12-22: "vanguard needs to be spamming the spell to draw aggro") the tank of a boss fight casts its
-    -- taunt (Rally Cry, level 15, every 4 s) the moment it is ready, keeping the mana for a heal and drinking for it
+    -- taunt (Rally Cry, level 15, 30 mana, every 2 s since 4985f88d) the moment it is ready, keeping the mana for a heal and drinking for it
     if step and step['do'] == 'chase' and NightHands and NightHands.VOCN[player:getVocation()] == 'Vanguard' then
         local hm = kit.heal[1] and kit.heal[1].mana or 0
         -- (PL2 raid, 2026-12-23) only with a monster in its reach (3 tiles): the tank cast it 28 times at the door, 10
