@@ -325,7 +325,8 @@ made Floor 3's monsters worth less to fit that 15. Floor 2's were made for 3 and
 1. **Make the experience multiplier 4 from level 61 up, on every floor, in one change, before Floor 3's numbers are built.** The
    generator then recalculates every floor's monsters and keeps each floor's planned hours. Tried in memory: Floor 3 pays 1.9
    times Floor 2 at the same level, every later floor beats the one below it (1.1 to 1.7 times), and 60 to 90 stays at 16.0
-   hours with no jolt. Keeping 3 the whole way also works, but pays an under-levelled climber more than twice Floor 2's rate.
+   hours with no jolt. Keeping 3 the whole way also works, but pays an under-levelled climber more than twice Floor 2's rate
+   (at level 45: 2.3 times, against 1.8 at the proposed 4). The life session found the same fault on its own.
 2. **Add a line to `balance.py --check`:** fail when a floor pays less at its middle level than the floor below it. This fault
    would have been caught.
 3. **Boss health and hits** from section 5 in place of the generator's (27,077 and 84,622 health today), kept in Floor 3's own
@@ -335,27 +336,36 @@ made Floor 3's monsters worth less to fit that 15. Floor 2's were made for 3 and
 
 ## 7. What makes a kill worth it (for the life session to price)
 
-Every monster drops one material, worth about a tenth of its coins, as on Floor 2. Names are suggestions.
+Every monster drops one material, worth about a tenth of its coins, as on Floor 2. The names were agreed with the life
+session on 2026-12-23; it sets the prices. Weapons and armour by rung are in the life session's file: hunting monsters carry
+common pieces, the elder, husk and guards uncommon, named elites rare, bosses the best.
 
-| Monster | Material | Something to hope for |
-|---|---|---|
-| Bark Mantis | mantis blade | a sword or spear made from it |
-| Spore Bat | glowing puffball | light or cooking use |
-| Moss Crawler | living moss | potion ingredient |
-| Fog Lurker | lurker gill | a cloak piece |
-| Lantern Wisp | wisp seed | coins: the floor's money monster along with the bats |
-| Rootbound Husk | red heartwood | the shard and gear drop of the group ground |
-| Moss Elder | elder's beard | first real chance at a good piece |
-| Grove Hydraling | hydraling bud | rare: one flower bud in each head's colour, a set of three |
-| Barkmask Keeper, Piper | carved mask splinter | rare: a whole mask to wear or hang |
-| Hollowgrin, Old Quagback, the Ferry Light | three of their kin's material | one named piece each, for the class whose ground it is |
-| Wandering Stump, Old Nightcap | a purse of about 10 minutes' gold | a keepsake and a title, as Floor 2's roamers |
-| Mossback Warden | Warden's garden moss | its flower as a house plant that blooms at night |
-| Sleeping Trunk | heartwood | the floor's best weapons, and a sapling for the garden |
+| Monster | Material | Chance, most at once | Something to hope for |
+|---|---|---|---|
+| Bark Mantis | bark plate | 15%, 1 | |
+| Spore Bat | spore sac | 12%, 1 | glows: a light or cooking use |
+| Moss Crawler | moss mat | 15%, 1 | potion ingredient |
+| Fog Lurker | lurker barb | 15%, 1 | |
+| Lantern Wisp | wisp glass | 14%, 1 | coins: a money monster, with the bats |
+| Rootbound Husk | husk splinter | 20%, 1 | the group ground's shard and gear drop |
+| Moss Elder | elder burl | 30%, 1 | first real chance at a good piece |
+| Grove Hydraling | hydraling tooth | 30%, 2 | rare: one flower bud in each head's colour, a set of three |
+| Barkmask Keeper | mask splinter | 15%, 1 | rare: a whole mask to wear or hang |
+| Barkmask Piper | bone reed | 15%, 1 | the same mask |
+| Hollowgrin | lurker barb | always, 3 | a named piece for the Vanguard |
+| Old Quagback | moss mat | always, 4 | a named piece for the Mystic |
+| The Ferry Light | wisp glass | always, 3 | a named piece for the Ranger |
+| The Wandering Stump | elder burl | always, 2 | purse of about 10 minutes' gold, a keepsake, a title |
+| Old Nightcap | spore sac | always, 4 | the same, its own keepsake and title |
+| Mossback Warden | warden's shellmoss | always, 2 | its flower as a house plant that blooms at night |
+| Sleeping Trunk | waking knot | always, 3 | the floor's best weapons, a sapling for the garden, a rare pet that follows you out |
+
+(The husk's piece is not called "heartroot" because the Trunk's heartroots are something players must cut.)
 
 - **Feel, not only prices:** a husk killed while gone to ground should burst apart; a stripped Warden sheds its garden over the
   floor; a hydraling's scorched neck smokes. These cost little and are what a player tells a friend.
 - **For pets:** the Moss Crawler, Spore Bat and Lantern Wisp are the natural ones to want as a pet. The life session decides.
+  Pets never fight or draw a monster, so no number here allows for them.
 - Coins per kill are the same for all five hunting monsters today (71). I suggest wisps and bats at about 115% and crawlers and
   lurkers at about 90%, with the floor's average unchanged.
 
