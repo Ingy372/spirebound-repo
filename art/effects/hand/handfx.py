@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Spell effects drawn by hand (brief 2026-12-23: our 18 effects were soft and half see-through beside the stock ones).
 
-  python art/effects/hand/handfx.py steel_arc [--beside 216 171]   # frames + a sheet under .local/review/fx_hand/
+  python art/effects/hand/handfx.py steel_arc [--as steel_arc_r2] [--beside 216 171]   # frames + a sheet under
+                                                                    # .local/review/fx_hand/ (--as: the sheet's name)
   python art/effects/hand/handfx.py --check                         # every hand effect keeps the manner's rules
 
 An effect is a text file here, <name>.txt: a line "# palette" with letter=rrggbb pairs, then "# frame N" and the
@@ -39,8 +40,11 @@ def load(name):
         elif line.strip() and not line.startswith("#") and cur is not None:
             cur.append(line.rstrip("\n"))
     out = []
-    for rows in frames:
+    for n, rows in enumerate(frames):
         h, w = len(rows), max(len(r) for r in rows)
+        if h not in (32, 64) or h != w or any(len(r) != w for r in rows):
+            raise SystemExit(f"{name}: frame {n} is not a square of 32 or 64 letters "
+                             f"({h} rows, widths {sorted(set(len(r) for r in rows))})")
         a = np.zeros((64, 64, 4), np.uint8)
         for y, row in enumerate(rows):
             for x, ch in enumerate(row):
@@ -67,7 +71,8 @@ def faults(name):
     return px, bad
 
 
-def sheet(name, beside=()):
+def sheet(name, beside=(), out=None):
+    out = out or name
     sys.path.insert(0, str(ROOT / "art" / "workbench"))
     import fxview
     pal, fs = load(name)
@@ -95,7 +100,7 @@ def sheet(name, beside=()):
             im.paste(c.resize((64 * Z, 64 * Z), Image.NEAREST).convert("RGB"), (10 + i * 64 * Z, y))
             im.paste(c.convert("RGB"), (10 + i * 64 * Z + 96, y + 64 * Z + 4))
         y += 64 * Z + 64 + 16
-    im.save(OUT / f"{name}.png")
+    im.save(OUT / f"{out}.png")
     Z = 10                                                  # the frames alone, large, for the pixel-by-pixel look
     w = fs[0].shape[1] // 2
     big = Image.new("RGB", (len(fs) * (w * Z + 8) + 8, w * Z + 16), (150, 150, 150))
@@ -103,13 +108,13 @@ def sheet(name, beside=()):
         c = Image.new("RGBA", (w, w), BG + (255,))
         c.alpha_composite(Image.fromarray(f).crop((64 - w, 64 - w, 64, 64)))
         big.paste(c.resize((w * Z, w * Z), Image.NEAREST).convert("RGB"), (8 + i * (w * Z + 8), 8))
-    big.save(OUT / f"{name}_big.png")
+    big.save(OUT / f"{out}_big.png")
     px, bad = faults(name)
     print(f"{name}: {len(fs)} frames, {len(pal)} colours, pixels per frame {px}")
     for b in bad:
         print("  FAULT:", b)
-    print(OUT / f"{name}.png")
-    print(OUT / f"{name}_big.png")
+    print(OUT / f"{out}.png")
+    print(OUT / f"{out}_big.png")
 
 
 if __name__ == "__main__":
@@ -121,5 +126,10 @@ if __name__ == "__main__":
             n += len(bad)
             print(f.stem, "ok" if not bad else bad)
         sys.exit(1 if n else 0)
+    out = None
+    if "--as" in args:                                      # a new file name for the sheet (a new round keeps the old)
+        i = args.index("--as")
+        out = args[i + 1]
+        del args[i:i + 2]
     beside = args[args.index("--beside") + 1:] if "--beside" in args else []
-    sheet(args[0], beside)
+    sheet(args[0], beside, out)
