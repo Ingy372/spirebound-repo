@@ -59,7 +59,9 @@ function H.kindOf(s)
     if d:find('^strikes your target') then return 'attack_target' end
     if d:find('^a heavy melee blow') then return 'strike' end
     if d:find('^hits every monster') then return 'attack_area' end
-    if d:find('^makes nearby monsters attack you') then return 'taunt' end
+    -- (2026-12-23) Rally Cry's line became "Makes nearby monsters walk to you and attack only you ..." (1b2fb5fe): the
+    -- old match read it as 'other' and the tank of a boss fight never cast it
+    if d:find('^makes nearby monsters attack you') or d:find('^makes nearby monsters walk to you') then return 'taunt' end
     if d:find('^strengthens you and your party') then return 'party_buff' end
     if d:find('^your party takes less damage') then return 'dr_party' end
     if d:find('^you take less damage') then return 'dr_self' end

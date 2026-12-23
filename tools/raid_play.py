@@ -224,6 +224,31 @@ def realkit(level: int, n: int):
     potions, ham and arrows), on the raid test server's database, then the skills of the level (SKILLS_AT). The Pilots must be logged out."""
     if AP.CLIENT_SET != "raid":
         raise SystemExit("raid_play: realkit only writes the raid test server's database (SPIRE_CLIENT_SET=raid)")
+    # 2026-12-23: a Pilot still in the game (a client closed a moment ago is kicked by ping timeout a minute later)
+    # saves itself over these changes when it logs out: the run then played level 2 characters. The server log's
+    # last login/logout line per Pilot says who is still in.
+    log = ROOT / ".local" / "raid" / "server.log"
+    if log.exists():
+        last = {}
+        for ln in log.read_text(encoding="utf-8", errors="replace").splitlines()[-4000:]:
+            if "raid server start" in ln:          # a restart logs everyone out without a line
+                last = {}
+            m = re.search(r"^\[(\d+)-(\d+)-(\d+) (\d+):(\d+):(\d+)\.\d+\] \[info\] (Pilot \w+) has logged (in|out)", ln)
+            if m:
+                y, d, mo, hh, mi, ss = (int(v) for v in m.groups()[:6])     # the log writes year-day-month
+                last[m.group(7)] = (m.group(8), __import__("datetime").datetime(y, mo, d, hh, mi, ss))
+        # a death logs no "logged out": a character dead since its last login whose client never logged in again is
+        # out (the death table's time); players_online lags and is not trusted
+        died = {}
+        for row in raid_sql("SELECT p.name, MAX(d.time) FROM player_deaths d JOIN players p ON p.id = d.player_id "
+                            "WHERE p.name LIKE 'Pilot %' GROUP BY p.name").splitlines():
+            if "\t" in row:
+                nm, t_ = row.split("\t")
+                died[nm] = __import__("datetime").datetime.fromtimestamp(int(t_))
+        inside = sorted(nm for nm, (s, at) in last.items() if s == "in" and not (nm in died and died[nm] >= at))
+        if inside:
+            raise SystemExit(f"raid_play: still logged in on the raid server ({', '.join(inside)}): wait for their "
+                             "logout (a closed client is kicked about a minute later), or the logout save undoes the kit")
     sys.path.insert(0, str(ROOT / "tools" / "nightrun"))
     import client as NC                                  # noqa: E402 (the night testers' tools, pointed at the raid database)
     import prove                                         # noqa: E402
@@ -256,7 +281,7 @@ def realkit(level: int, n: int):
     return "\n".join(out)
 
 
-def phases(n: int, boss: str, since: str, roster=None):
+def phases(n: int, boss: str, since: str, roster=None, run_start=None):
     """PL2: a fight's numbers per phase. The boss's health comes from the server log's [bosslog] lines (dev_bosslog.lua,
     every 5 s); each Pilot's damage taken, potions and deaths from its client log, put on the server's clock by its
     login line. Phases: the boss's own (phase=1, 2, 3 in the log). since: the server log time the fight began after,
@@ -271,14 +296,18 @@ def phases(n: int, boss: str, since: str, roster=None):
             continue
         y, a, b, clock, text = m.groups()
         ts = datetime.strptime(f"{y}-{b}-{a} {clock}", "%Y-%m-%d %H:%M:%S")   # the server writes year-day-month
-        if clock < since:
-            mm = re.match(r"(Pilot \w+) has logged in", text)
-            if mm:
+        mm = re.match(r"(Pilot \w+) has logged in", text)
+        if mm and run_start is not None:
+            # a group run's clients start fresh: the first login since the run began is the log's first "in game as"
+            # (a death logs in again later, 2026-12-23)
+            if ts >= run_start - timedelta(seconds=5) and mm.group(1) not in logins:
+                logins[mm.group(1)] = ts
+        if clock < since or (run_start is not None and ts < run_start):   # (a run past midnight: clock alone misleads)
+            if mm and run_start is None:
                 logins[mm.group(1)] = ts
             continue
         day = day or ts
-        mm = re.match(r"(Pilot \w+) has logged in", text)
-        if mm:
+        if mm and run_start is None:
             logins[mm.group(1)] = ts
         mm = re.match(r"\[bosslog\] (.+?) hp=(\d+) max=(\d+) pct=(\d+) phase=(\d+) fight_s=(\d+) headcount=(\d+) enrage=([\d.]+)", text)
         if mm and mm.group(1) == BOSS[boss]:
@@ -320,6 +349,8 @@ def phases(n: int, boss: str, since: str, roster=None):
             mm = re.match(r"\s*([\d.]+)\s+in game as ", ln)
             if mm:
                 t0 = float(mm.group(1))
+                if run_start is not None:
+                    break
         if t0 is None:
             continue
         base = logins[name] - timedelta(seconds=t0)
@@ -352,7 +383,8 @@ def phases(n: int, boss: str, since: str, roster=None):
             v = per[ph]
             parts.append(f"ph{ph} {v['dmg'] / mins:.0f}/min taken, {v['hp']} health and {v['mp']} mana potions"
                          + (f", {v['deaths']} death" if v["deaths"] else ""))
-        lines.append(f"  {name} ({CLASS[VOC[tag]]}): lowest {low}%; " + "; ".join(parts))
+        cls = CLASS[VOC[tag]] if tag in VOC else next((c for t_, _n, _a, c in GROUP if t_ == tag), "?")
+        lines.append(f"  {name} ({cls}): lowest {low}%; " + "; ".join(parts))
     return "\n".join(lines)
 
 
@@ -446,7 +478,19 @@ def raid_party_class(PT, HD):
                         return
                     if max(abs(t.st["x"] - goal[0]), abs(t.st["y"] - goal[1])) <= 3:
                         return
-                    t.play(PT.PP.walk_steps(PT.here(t.st), goal), f"party: to {label}")
+                    steps = PT.PP.walk_steps(PT.here(t.st), goal)
+                    # 2026-12-23: the Pass's gather point is on the gate's own row, which the map plans no path to
+                    # (the gate opens in the game); the planner then gives one 200-tile walk that times out at the
+                    # temple. A goal with no planned way is moved a row south (away from the gate), up to three rows,
+                    # when the moved goal has one.
+                    if len(steps) <= 1 and max(abs(t.st["x"] - goal[0]), abs(t.st["y"] - goal[1])) > 15:
+                        for dy in (1, 2, 3):
+                            alt = (goal[0], goal[1] + dy, goal[2])
+                            alt_steps = PT.PP.walk_steps(PT.here(t.st), alt)
+                            if len(alt_steps) > 1:
+                                goal, steps = alt, alt_steps
+                                break
+                    t.play(steps, f"party: to {label}")
             self.together(fn, label)
             far = {t.tag: PT.here(t.st) for t in self.members()
                    if t.st and (t.st.get("z") != p[2] or max(abs(t.st["x"] - p[0]), abs(t.st["y"] - p[1])) > 6)}
@@ -472,6 +516,18 @@ def group_prep(boss: str, n: int, level: int, tier: int):
     night testers' kit-up gets them on Floor 1 only). The Pilots must be logged out; nothing here goes near a boss."""
     out = [realkit(level, n)]
     names = ",".join(f"'{nm}'" for _t, nm, _a, _c in group_roster(n))
+    if boss == "axe":
+        # 2026-12-23: the night party collects the Stair Key's pieces on the way (the Gate Hound, a lap of the Rams); at
+        # level 30 the Ram lap killed all four in the first run and the Axe-Lord was never reached. The key is opened by
+        # the test command before the run (as open-ways opens the Pass), so the run measures the Axe-Lord itself.
+        moves = {}
+        for tag, name, acc in [(t, nm, a) for t, nm, a in RAID if nm in names]:
+            moves[tag] = [{"do": "say", "text": "/pilot stairkey"}, {"do": "watch", "seconds": 2}]
+        for tag, name, acc in [(t, nm, a) for t, nm, a in RAID if nm in names]:
+            out.append(cp("start", "--as", tag, "--char", name, "--account", acc).strip().splitlines()[0])
+        out.append(cp("party", json.dumps(moves), "--noshot")[-600:])
+        for tag in moves:
+            out.append(cp("stop", "--as", tag).strip())
     if GROUP_BOSSES[boss]["floor"] == 2:
         sys.path.insert(0, str(ROOT / "maps"))
         x, y, z = AP.world_points()[F2_TEMPLE]
@@ -535,6 +591,8 @@ def group_fight(boss: str, n: int, level: int):
     roster = group_roster(n)
     for tag, name, acc, _c in roster:
         NT.TESTERS[tag] = (name, acc)
+    run_t0 = time.time()
+    from datetime import datetime
     (out / "run.json").write_text(json.dumps(dict(start=time.time(), boss=boss, n=n, level=level, party=True)), encoding="utf-8")
     wd = WD.Watchdog(out, NC.write_dir(), ROOT / ".local" / "raid" / "server.log")
     testers = [HD.Tester(tag, name, acc, out, wd) for tag, name, acc, _c in roster]
@@ -557,23 +615,20 @@ def group_fight(boss: str, n: int, level: int):
                 th.join(400)
         pt.note("start", members={t.tag: t.client.character for t in pt.members()}, snap=pt.snapshot())
         w = HD.wp()
-        if boss in ("hound", "axe"):
+        if boss == "axe":                       # the Stair Key opened in group-prep: temple, the Pass, the climb
+            pt.note("stair_key", storage=pt.key_count())
+            pt.ready_up("before the labyrinth")
+            pt.gather("gate_pass_1", "the Pass")
+            if pt.labyrinth():
+                since = time.strftime("%H:%M:%S")
+                pt.fight(spec["boss"], w[spec["home"]])
+            else:
+                pt.note("no_hall", z={t.tag: t.st.get("z") for t in pt.members()})
+        elif boss == "hound":
             pt.ready_up("before the Gate Hound")
             pt.gather(GROUP_BOSSES["hound"]["door"], "the Pass")
             since = time.strftime("%H:%M:%S")
-            res = pt.fight("Gate Hound", w[GROUP_BOSSES["hound"]["home"]])
-            if boss == "axe":
-                if any(v < 3 for v in pt.key_count().values()):
-                    pt.gather(PT.WATCHTOWER, "the Old Watchtower")
-                    pt.ram_lap()
-                pt.note("stair_key", storage=pt.key_count())
-                pt.ready_up("before the labyrinth")
-                pt.gather("gate_pass_1", "the Pass again")
-                if pt.labyrinth():
-                    since = time.strftime("%H:%M:%S")
-                    res = pt.fight(spec["boss"], w[spec["home"]])
-                else:
-                    pt.note("no_hall", z={t.tag: t.st.get("z") for t in pt.members()})
+            pt.fight("Gate Hound", w[GROUP_BOSSES["hound"]["home"]])
         else:
             # Floor 2's Pass gate stands in the Horn Brute's arena: the way to the Aurochs goes through the Brute, as
             # Floor 1's goes through the Gate Hound; after it the party readies again in Highrest, as the night party
@@ -602,7 +657,8 @@ def group_fight(boss: str, n: int, level: int):
                 pass
     lines = PT.report(out)
     if since:
-        lines += ["", "## Per phase", "", "```", phases(n, boss, since, [(t, nm, a) for t, nm, a, _c in roster]), "```"]
+        lines += ["", "## Per phase", "", "```", phases(n, boss, since, [(t, nm, a) for t, nm, a, _c in roster],
+                                                          datetime.fromtimestamp(run_t0)), "```"]
     (out / "group.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return "\n".join(lines) + f"\n(written to {out / 'group.md'})"
 
