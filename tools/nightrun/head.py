@@ -893,8 +893,40 @@ class Tester:
                 self.wd.trouble(self, "errand", f"cooking failed: {e!r}")
             self._town(why)
             self.town_errands()
+            try:
+                self.snowball()
+            except StopRun:
+                raise
+            except Exception as e:                       # a ten-minute event must never end the run
+                self.wd.trouble(self, "errand", f"snowball fight failed: {e!r}")
         finally:
             self.bought_potions += max(0, count(self.st, HP_POTIONS) + count(self.st, MANA_POTIONS) - before)
+
+    SNOW_START = "Snowball Fight in the towns for 10 minutes!"
+
+    def snowball(self):
+        """J9 (scripts/spirebound/mini_events.lua): in town while a Snowball Fight is on (its call heard in the last ten
+        minutes), the tester joins with !snowball and throws a few times, one every 2 to 3 seconds; testers in the same
+        town throw at each other. Noted as SNOWBALL lines."""
+        heard = self.heard_log()
+        at = max((i for i, m in enumerate(heard) if m.startswith(self.SNOW_START)), default=None)
+        if at is None or getattr(self, "snow_seen", None) == at:
+            return
+        if time.time() - getattr(self, "snow_heard_t", 0) > 600 and getattr(self, "snow_heard_i", None) != at:
+            self.snow_heard_i, self.snow_heard_t = at, time.time()
+        if time.time() - self.snow_heard_t > 600:
+            return
+        self.snow_seen = at
+        steps = [{"do": "say", "text": "!snowball"}, {"do": "wait", "seconds": 2}]
+        for _ in range(5):
+            steps += [{"do": "say", "text": "!snowball"}, {"do": "wait", "seconds": 2.5}]
+        st = self.play(steps, "snowball fight")
+        said = [m for m in self.messages(st) if "snowball" in m.lower() or m.startswith("Hit ")]
+        joined = any(m.startswith("You joined the Snowball Fight!") for m in self.heard_log()[-40:])
+        hits = sum(m.startswith("Hit ") for m in self.heard_log()[-40:])
+        self.note(f"SNOWBALL joined {joined}; hits {hits}; {' | '.join(said[-3:])}")
+        if not joined and not said:                  # (an ended fight answers; only silence is a fault)
+            self.wd.trouble(self, "refused", "the Snowball Fight did not take the tester: " + " | ".join(said[-3:]))
 
     def town_errands(self):
         """(Jay, 2026-12-22) on every town trip: the quests, tiers and unlocks its level now allows (unlocks.py), then
