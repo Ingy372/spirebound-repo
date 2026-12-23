@@ -17,6 +17,11 @@ local function now()
 end
 
 local function stageFor(level)
+	-- Canary has no Game.getExperienceStage (that was TFS 1.4): read the stages table as the engine does, so the bonus
+	-- is paid at the stage tools/gen_dusk.py plans for (it paid stage 1 until 2026-12-23)
+	if experienceStages and getRateFromTable then
+		return getRateFromTable(experienceStages, level, 1)
+	end
 	if Game.getExperienceStage then
 		local ok, v = pcall(Game.getExperienceStage, level)
 		if ok and type(v) == "number" and v > 0 then

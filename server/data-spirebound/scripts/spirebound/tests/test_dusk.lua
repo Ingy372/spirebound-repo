@@ -104,6 +104,8 @@ SpireTest.add("dusk: who may buy a writ, the weekly track, the titles and the pa
 	SpireTest.eq(K.markTitle(30), "Warden of the Dusk", "Warden of the Dusk at 30")
 	SpireTest.eq(K.bonusShare(100, 5, 1), 500, "alone: all of it, times the stage")
 	SpireTest.eq(K.bonusShare(100, 5, 4), 150, "a party of four: a fifth more, shared")
+	SpireTest.eq(K.stageFor(33), getRateFromTable(experienceStages, 33, 1), "the bonus uses the real stage (it was 1 on Canary)")
+	SpireTest.eq(K.stageFor(33) > 1, true, "level 33 is above stage 1")
 	SpireTest.eq(K.packRoom(5, D.grounds.old_quarry), 0, "the Quarry's cap of five")
 	SpireTest.eq(K.packRoom(0, D.grounds.wolf_copse), 4, "a full wolf pack")
 end)
