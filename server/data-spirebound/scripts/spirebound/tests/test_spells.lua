@@ -212,6 +212,15 @@ SpireTest.add("spells: looks evolve with level, riders add up, the next unlock i
 		SpireTest.eq(id > 309 and not seen[id], true, "effect " .. name)
 		seen[id] = true
 	end
+	for name, id in pairs(SpireFxNext) do -- the looks waiting for a yes: their own numbers, none of them in use yet
+		if name ~= "ON" then
+			SpireTest.eq(id > 309 and not seen[id], true, "waiting effect " .. name)
+			seen[id] = true
+		end
+	end
+	for name, id in pairs(SpireMissile) do
+		SpireTest.eq(id > 100, true, "missile " .. name .. " is above the engine's own")
+	end
 	-- there is always a next spell to look forward to: no gap longer than 70 levels up to the level 300 capstone
 	for v = 1, 4 do
 		local levels = {}

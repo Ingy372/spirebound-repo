@@ -5,6 +5,11 @@
   python tools/install_effects.py server <appearances.dat>  the server's copy: the effect ids, so it agrees to send them
   python tools/install_effects.py check [client_dir]      decode the installed sheets the way the client does
 
+Missiles of our own (the thing that flies from caster to target) ride along when art/effects/game/missiles.json is
+there (made by art/effects/pack_missiles.py): nine pictures each, one per direction, numbers 101 and up
+(SpireMissile in spells.lua). SPIREBOUND_FX_GAME=<folder> reads the effect and missile pack from another folder
+(a staging build tried on a test copy before anything is installed).
+
 Standard library only (runs on Windows Python or WSL's python3). Safe to run again and again: the client keeps its
 original appearances file untouched and gets a patched copy, rebuilt from the original every time.
 Effect ids come from SpireFx in server/data-spirebound/lib/spirebound/spells.lua (401 and up).
@@ -18,7 +23,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-GAME = ROOT / "art" / "effects" / "game"
+GAME = Path(os.environ.get("SPIREBOUND_FX_GAME") or ROOT / "art" / "effects" / "game")
+MISSILE_SHEET_PREFIX = "sprites-spirebound-missiles-"     # starts with SHEET_PREFIX, so the same clean-up finds them
 OURS = "appearances-spirebound.dat"
 SHEET_PREFIX = "sprites-spirebound-"
 STATE = "spirebound_effects.json"
@@ -88,6 +94,44 @@ def effect_message(e: dict, first_sprite: int | None) -> bytes:
     info += field(6, anim) + field(7, max(w, h)) + field(8, 0) + field(9, field(1, x) + field(2, y) + field(3, w) + field(4, h))
     group = field(1, 2) + field(2, 2) + field(3, info)
     return field(1, e["id"]) + field(2, group) + field(3, flags)
+
+
+def missile_message(m: dict, first_sprite: int | None) -> bytes:
+    """One Appearance (a missile): nine 32x32 pictures, one per direction, in the order the client asks for them
+    (north-west, north, north-east, west, centre, east, south-west, south, south-east), as Tibia's own missiles are
+    written. first_sprite None = id only (the server needs nothing else)."""
+    if first_sprite is None:
+        return field(1, m["id"]) + field(3, b"")
+    info = field(1, 3) + field(2, 3) + field(3, 1) + field(4, 1)        # a 3 x 3 pattern: the direction picks the picture
+    for k in range(9):
+        info += field(5, first_sprite + m["first"] + k)
+    info += field(7, 32) + field(8, 0)
+    for x, y, w, h in m.get("boxes", [[0, 0, 32, 32]]):
+        info += field(9, field(1, x) + field(2, y) + field(3, w) + field(4, h))
+    return field(1, m["id"]) + field(2, field(1, 2) + field(2, 2) + field(3, info)) + field(3, b"")
+
+
+def missile_manifest() -> dict:
+    """Our own missiles (art/effects/pack_missiles.py); none until the first one is packed."""
+    path = GAME / "missiles.json"
+    return json.loads(path.read_text()) if path.exists() else {"sheets": [], "missiles": []}
+
+
+def strip_missiles(data: bytes, ids: set[int]) -> bytes:
+    """the appearances file without any missile entry (field 4) whose id is one of ours"""
+    out = bytearray()
+    for num, wt, v, raw in top_fields(data):
+        if num == 4 and next((x for n, w, x, _ in top_fields(v) if n == 1), None) in ids:
+            continue
+        out += raw
+    return bytes(out)
+
+
+def check_missile_ids(data: bytes, ours: dict) -> None:
+    taken = {next((x for n, w, x, _ in top_fields(v) if n == 1), None) for num, wt, v, raw in top_fields(data) if num == 4}
+    for m in ours["missiles"]:
+        if m["id"] in taken:
+            sys.exit(f"install_effects: missile {m['id']} ({m['name']}) is one of Tibia's own numbers; ours start at 101")
 
 
 CREATURES = ROOT / "art" / "creatures" / "game"
@@ -408,12 +452,21 @@ def install_client(client: Path) -> None:
         if piece.get("label"):
             item_label[int(piece["item"])] = (piece["label"], piece.get("level"))
     sid += 36 * len(am.get("sheets", []))
+    mm = missile_manifest()               # our own missiles: sheets of 32x32 pictures (sprite type 0, 144 to a sheet)
+    missile_first = sid
+    for i, sh in enumerate(mm["sheets"]):
+        name = f"{MISSILE_SHEET_PREFIX}{i}.bmp.lzma"
+        (things / name).write_bytes((GAME / sh["file"]).read_bytes())
+        catalog.append({"type": "sprite", "file": name, "spritetype": 0, "firstspriteid": sid + 144 * i,
+                        "lastspriteid": sid + 144 * i + sh["count"] - 1, "area": 0})
+    sid += 144 * len(mm["sheets"])
     for old in things.glob(SHEET_PREFIX + "*"):
         if not any(c.get("file") == old.name for c in catalog):
             old.unlink()
     ids = {e["id"] for e in m["effects"]}
     people = new_looks()
     data = strip_effects((things / original).read_bytes(), ids)
+    check_missile_ids(data, mm)
     data = strip_outfits(data, {c["new_look"] for c in people})
     check_new_ids(data, people)
     if creature_first or item_sprite or item_anim:   # our approved creatures in place of the placeholder looks
@@ -437,12 +490,16 @@ def install_client(client: Path) -> None:
         data += field(2, new_outfit(c, people_first[c["new_look"]]))
     for e in m["effects"]:
         data += field(3, effect_message(e, first))
+    for mis in mm["missiles"]:
+        data += field(4, missile_message(mis, missile_first))
     (things / OURS).write_bytes(data)
     app = next(c for c in catalog if c.get("type") == "appearances")
     app["file"] = OURS
     cat_path.write_text(json.dumps(catalog, indent=1))
-    state.update({"first_sprite": first, "effects": sorted(ids)})
+    state.update({"first_sprite": first, "effects": sorted(ids), "missiles": sorted(x["id"] for x in mm["missiles"])})
     state_path.write_text(json.dumps(state, indent=1))
+    if mm["missiles"]:
+        print(f"install_effects: {len(mm['missiles'])} missile(s) of our own: " + ", ".join(f"{x['id']} {x['name']}" for x in mm["missiles"]))
     print(f"install_effects: {len(ids)} spell effects and {len(m['sheets'])} sprite sheets installed in the client "
           f"(sprites {first}-{sid - 1}); creatures: {', '.join(c['name'] for c in creature_manifest() if not c.get('new_look') and not c.get('items')) or 'none'}; corpses: {', '.join(c['name'] for c in creature_manifest() if c.get('items')) or 'none'}; "
           f"people with their own look: {', '.join(str(c['name']) + ' ' + str(c['new_look']) for c in people) or 'none'}")
@@ -489,6 +546,19 @@ def check_client(client: Path) -> None:
         group = next(x for n, w, x, _ in top_fields(found[e["id"]][2]) if n == 3)
         sprites = [x for n, w, x, _ in top_fields(group) if n == 5]
         assert len(sprites) == e["frames"] and all(lo <= s <= hi for s in sprites), e["name"]
+    missiles = {next(x for n, w, x, _ in top_fields(v) if n == 1): v for num, wt, v, raw in top_fields(data) if num == 4}
+    mm = missile_manifest()
+    types = {c["firstspriteid"]: c["spritetype"] for c in ours}
+    for mis in mm["missiles"]:
+        v = missiles.get(mis["id"])
+        assert v is not None, f"missile {mis['id']} ({mis['name']}) missing"
+        sprites = [x4 for n, w, x, _ in top_fields(v) if n == 2
+                   for n3, w3, i3, _ in top_fields(x) if n3 == 3 for n4, w4, x4, _ in top_fields(i3) if n4 == 5]
+        assert len(sprites) == 9, f"missile {mis['id']} ({mis['name']}): {len(sprites)} pictures, nine directions wanted"
+        for s in sprites:
+            home = max((f for f in types if f <= s), default=None)
+            assert home is not None and types[home] == 0 and lo <= s <= hi, \
+                f"missile {mis['id']} ({mis['name']}): picture {s} is not in one of our 32x32 sheets"
     outfits = {}
     for num, wt, v, raw in top_fields(data):
         if num == 2:
@@ -521,6 +591,7 @@ def check_client(client: Path) -> None:
                    for n3, w3, i3, _ in top_fields(x) if n3 == 3 for n4, w4, x4, _ in top_fields(i3) if n4 == 5]
         assert len(sprites) == 1 and lo <= sprites[0] <= hi, f"{piece['name']}: item {piece['item']} does not show our icon"
     print(f"install_effects check: {len(ours)} sheets decode like the client does; {len(m['effects'])} effects present; "
+          f"{len(mm['missiles'])} missile(s) of our own; "
           f"{len(new_looks())} people with their own look")
 
 
@@ -588,6 +659,10 @@ def patch_server(path: Path) -> int:
         data += field(2, new_outfit(c, None))
     for e in m["effects"]:
         data += field(3, effect_message(e, None))
+    mm = missile_manifest()                        # our own missiles: Canary sends only the missile numbers listed here
+    data = strip_missiles(data, {x["id"] for x in mm["missiles"]})
+    for mis in mm["missiles"]:
+        data += field(4, missile_message(mis, None))
     path.write_bytes(data)
     return len(ids)
 

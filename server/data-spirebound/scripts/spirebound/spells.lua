@@ -180,6 +180,9 @@ SpireSpells.buffed = buffed
 
 KINDS.heal_party = function(row, player)
 	local mn, mx = formula(row, player)
+	if SpireFxNext.ON and row.ring then -- Springtide: the water ring rises round the caster as the party is healed
+		fx(player:getPosition(), row.ring)
+	end
 	for _, m in ipairs(partyAround(player, row.radius)) do
 		m:addHealth(math.random(mn, mx))
 		if row.ward then
@@ -1159,6 +1162,9 @@ local function castTarget(player, row, combat, var)
 	if bonus > 0 then
 		fx(target:getPosition(), CONST_ME_CRITICAL_DAMAGE)
 	end
+	if SpireFxNext.ON and row.execute and row.execute.effect and target:getHealth() / math.max(1, target:getMaxHealth()) <= row.execute.below then
+		fx(target:getPosition(), row.execute.effect) -- the finishing cut (Hew): its own red look on a monster nearly down
+	end
 	if row.ringFx then
 		for _, t in ipairs(SpireSpells.areaOffsets("ring1", 0)) do
 			fx(Position(target:getPosition().x + t.dx, target:getPosition().y + t.dy, target:getPosition().z), row.ringFx)
@@ -1390,9 +1396,17 @@ end
 KINDS.banner = function(row, player)
 	local pos, pid = player:getPosition(), player:getId()
 	local r = row.radius
+	-- the banner is planted in its first second, waves once a second after that (a closed one-second wave) and is torn
+	-- away when the last second is over; until the new looks are on, the wave alone plays every second as before
+	local plant = SpireFxNext.ON and row.plant or row.effect
+	if SpireFxNext.ON and row.fall then
+		later(row.duration * 1000, pid, function()
+			fx(pos, row.fall)
+		end)
+	end
 	for t = 0, row.duration - 1 do
 		later(t * 1000, pid, function(caster)
-			fx(pos, row.effect)
+			fx(pos, t == 0 and plant or row.effect)
 			if t % 2 == 0 and caster:getPosition().z == pos.z and caster:getPosition():getDistance(pos) <= r + 2 then
 				for _, c in ipairs(SpireSpells.around(pos, r)) do
 					if SpireSpells.challenge(c, caster, 3) then

@@ -45,6 +45,26 @@ def spirefx() -> dict:
     return {k: int(v) for k, v in re.findall(r"(\w+)\s*=\s*(\d+)", block)}
 
 
+def spiremissile() -> dict:
+    """Our own missiles by name (SpireMissile in spells.lua), 101 and up."""
+    t = SPELLS.read_text(encoding="utf-8")
+    if "SpireMissile = {" not in t:
+        return {}
+    block = t[t.index("SpireMissile = {"):]
+    return {k: int(v) for k, v in re.findall(r"(\w+)\s*=\s*(\d+)", block[:block.index("}")])}
+
+
+def our_missile(tid: int) -> list:
+    """The nine direction pictures of one of our missiles: the game's own copy first (art/effects/missiles/), else the
+    staged one waiting for a yes (.local/staging/fx_hand/missiles/)."""
+    for home in (ROOT / "art" / "effects" / "missiles", ROOT / ".local" / "staging" / "fx_hand" / "missiles"):
+        for d in sorted(home.glob(f"{tid}_*")):
+            fs = sorted(d.glob("*.png"))
+            if len(fs) == 9:
+                return [Image.open(f).convert("RGBA") for f in fs]
+    return []
+
+
 def things(cat: int) -> dict:
     """id -> dict(sprites, pw, ph, pd, layers, phases) for effects (cat 3) or missiles (cat 4) in the client's file."""
     if cat in _cache:
@@ -81,6 +101,8 @@ def resolve(word: str):
         return int(word), word
     if word.startswith("SpireFx."):
         return spirefx()[word[8:]], word
+    if word.startswith("SpireMissile."):
+        return spiremissile()[word[13:]], word
     c = consts()
     if word not in c:
         raise SystemExit(f"fxview: no number known for {word}. Print the names once from a test server "
@@ -95,6 +117,8 @@ def frames(tid: int, cat: int = 3) -> list:
         fs = sorted((ROOT / "art" / "effects" / "output" / name).glob("frame_*.png"))
         if fs:
             return [Image.open(f).convert("RGBA") for f in fs]
+    if cat == 4 and tid >= 101:
+        return our_missile(tid)
     info = things(cat).get(tid)
     if not info:
         return []

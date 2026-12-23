@@ -80,6 +80,23 @@ SpireFx = {
 	FROST_SIGIL = 418, -- teal warning circle
 }
 
+-- Hand-drawn looks that wait for Jay's yes on the approvals page (2026-12-23). Their pictures are not in the game's
+-- files yet, so the spells below keep today's look until ON is set true, the day handfx.py install has been run.
+-- (420 is set aside for Static Field's ground, which is being redrawn.)
+SpireFxNext = {
+	ON = false,
+	HEW_FINISH = 419, -- a red finishing cut with a red spray (Heavy Strike with Hew, on a monster below a third)
+	SPRING_RING = 421, -- a ring of water rising round the caster (Springtide)
+	BANNER_PLANT = 422, -- the war banner driven into the ground (the first second of Standard of Defiance)
+	BANNER_FALL = 423, -- the war banner torn away (after its last second)
+}
+
+-- Our own missiles (the thing that flies from caster to target): tools/install_effects.py writes them, 101 and up.
+-- None is in the game's files yet; no spell shoots one until its pictures are installed.
+SpireMissile = {
+	LANCE_ARROW = 101, -- a long golden-green arrow (drawn for Lance Shot)
+}
+
 SpireSpells.list = {
 	-- Shared utilities: every vocation gets them, each at its own level -----------------------------------------
 	{ name = "Kindle", words = "kindle", voc = "all", level = { [A] = 8, [M] = 8, [R] = 9, [V] = 10 }, mana = 20, cd = 2, kind = "light", lightLevel = 7, duration = 600, effect = CONST_ME_FIRE_SPARKLES },
@@ -90,7 +107,7 @@ SpireSpells.list = {
 	{ name = "Quickstep", words = "quickstep", voc = "all", level = { [A] = 14, [M] = 14, [R] = 10, [V] = 16 }, mana = 60, cd = 2, kind = "haste", speed = 0.3, duration = 30, effect = CONST_ME_WHIRLWIND_BLOW_WHITE },
 
 	-- Vanguard: crimson and gold, steel impacts. Slow burn: sparse early, defensive milestones, late power. ---------
-	{ name = "Heavy Strike", ranks = true, words = "heavy strike", voc = { V }, level = 1, mana = 20, cd = 2, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "melee", min = 0.8, max = 1.5, range = 1, effect = CONST_ME_HITAREA_RED, evolve = { { level = 50, impact2 = CONST_ME_GROUNDSHAKER }, { level = 120, effect = SpireFx.STEEL_ARC, impact2 = CONST_ME_GROUNDSHAKER } }, gains = { { level = 53, name = "Hew", text = "it hits a third harder on a monster below a third of its health", set = { execute = { below = 0.33, bonus = 0.33 } } } } },
+	{ name = "Heavy Strike", ranks = true, words = "heavy strike", voc = { V }, level = 1, mana = 20, cd = 2, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "melee", min = 0.8, max = 1.5, range = 1, effect = CONST_ME_HITAREA_RED, evolve = { { level = 50, impact2 = CONST_ME_GROUNDSHAKER }, { level = 120, effect = SpireFx.STEEL_ARC, impact2 = CONST_ME_GROUNDSHAKER } }, gains = { { level = 53, name = "Hew", text = "it hits a third harder on a monster below a third of its health", set = { execute = { below = 0.33, bonus = 0.33, effect = SpireFxNext.HEW_FINISH } } } } },
 	{ name = "Second Wind", words = "second wind", voc = { V }, level = 3, mana = 30, cd = 1, kind = "heal_self", scale = "level", min = 1.0, max = 1.6, base = 20, effect = CONST_ME_OUTBURST_YELLOW },
 	{ name = "Shield Bash", words = "shield bash", voc = { V }, level = 5, mana = 25, cd = 8, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "melee", min = 0.5, max = 0.9, range = 1, push = 1, root = 2, pvpMove = true, effect = CONST_ME_BLOCKHIT, impact2 = CONST_ME_STUN },
 	{ name = "Rending Blow", words = "rending blow", voc = { V }, level = 9, mana = 35, cd = 6, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "melee", min = 0.9, max = 1.6, range = 1, effect = CONST_ME_SLASH, impact2 = CONST_ME_DRAWBLOOD, dot = { type = CONDITION_BLEEDING, ticks = 5, interval = 2000, pct = 0.12 } },
@@ -106,7 +123,7 @@ SpireSpells.list = {
 	{ name = "Intimidate", words = "intimidate", voc = { V }, level = 34, mana = 90, cd = 16, kind = "slow_area", radius = 2, duration = 4, cast = CONST_ME_SOUND_RED, effect = CONST_ME_STUN },
 	{ name = "Sunder", words = "sunder", voc = { V }, level = 38, mana = 60, cd = 15, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "melee", min = 0.8, max = 1.3, range = 1, vuln = { pct = 10, duration = 10 }, effect = CONST_ME_HITAREA_ORANGE, impact2 = CONST_ME_STONES },
 	{ name = "Battle Hymn", words = "battle hymn", voc = { V }, level = 49, mana = 150, cd = 30, kind = "party_buff", buff = "melee", amount = 10, duration = 120, cast = CONST_ME_OUTBURST_YELLOW, effect = CONST_ME_MAGIC_RED },
-	{ name = "Standard of Defiance", words = "standard of defiance", voc = { V }, level = 56, mana = 110, cd = 30, kind = "banner", duration = 8, radius = 4, cast = CONST_ME_CHIVALRIOUS_CHALLENGE, effect = SpireFx.WAR_BANNER },
+	{ name = "Standard of Defiance", words = "standard of defiance", voc = { V }, level = 56, mana = 110, cd = 30, kind = "banner", duration = 8, radius = 4, cast = CONST_ME_CHIVALRIOUS_CHALLENGE, effect = SpireFx.WAR_BANNER, plant = SpireFxNext.BANNER_PLANT, fall = SpireFxNext.BANNER_FALL },
 	{ name = "Guardian Stance", words = "guardian stance", voc = { V }, level = 60, mana = 120, cd = 24, kind = "dr_adjacent", pct = 20, duration = 8, cast = CONST_ME_YELLOW_RINGS, effect = CONST_ME_BLOCKHIT },
 	{ name = "Recovery", words = "recovery", voc = { V }, level = 70, mana = 120, cd = 2, kind = "heal_self", scale = "level", min = 2.0, max = 3.0, base = 60, cast = CONST_ME_MAGIC_RED, effect = CONST_ME_OUTBURST_YELLOW },
 	{ name = "Vault Strike", words = "vault strike", voc = { V }, level = 80, mana = 100, cd = 14, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "melee", min = 1.2, max = 2.0, base = 10, range = 4, dashTo = true, effect = SpireFx.GROUND_CRACK, impact2 = CONST_ME_HITAREA_RED },
@@ -269,7 +286,7 @@ SpireSpells.list = {
 	{ name = "Lance Shot", big = true, words = "lance shot", voc = { R }, level = 47, mana = 80, cd = 8, kind = "attack_area", area = "beam7", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.8, max = 1.3, anim = "sweep", step = 35, cast = CONST_ME_WHIRLWIND_BLOW_GREEN, effect = CONST_ME_HITAREA_GREEN },
 	{ name = "Cinder Burst", big = true, words = "cinder burst", voc = { A }, level = 6, mana = 35, cd = 6, kind = "attack_area", area = "target1", element = COMBAT_FIREDAMAGE, min = 0.7, max = 1.2, shoot = CONST_ANI_FIRE, effect = CONST_ME_FIREAREA, anim = "burst", step = 70 },
 	{ name = "Static Field", words = "static field", voc = { A }, level = 49, mana = 160, cd = 16, kind = "zone", at = "target", area = "target1", duration = 6, element = COMBAT_ENERGYDAMAGE, min = 0.4, max = 0.7, base = 2, shoot = CONST_ANI_ENERGY, effect = CONST_ME_ENERGYAREA },
-	{ name = "Springtide", big = true, words = "springtide", voc = { M }, level = 17, mana = 90, cd = 4, kind = "heal_party", min = 0.6, max = 1.0, base = 12, radius = 3, cast = CONST_ME_GREEN_RINGS, effect = SpireFx.BLOOM },
+	{ name = "Springtide", big = true, words = "springtide", voc = { M }, level = 17, mana = 90, cd = 4, kind = "heal_party", min = 0.6, max = 1.0, base = 12, radius = 3, cast = CONST_ME_GREEN_RINGS, effect = SpireFx.BLOOM, ring = SpireFxNext.SPRING_RING },
 }
 
 -- Retired in the 2026-11-13 overhaul (docs/design/spells.md, "Retired"): First Aid (each vocation now has its own
