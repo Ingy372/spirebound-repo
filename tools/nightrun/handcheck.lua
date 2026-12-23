@@ -51,4 +51,10 @@ H.considered({ words = 'mend other "Pilot Dusk Vanguard"', key = 'mend other' })
 H.cast({ words = 'mend other "Pilot Dusk Vanguard"', key = 'mend other' })
 check(H.use['mend other'].used == 1 and H.use['mend other'].considered == 1, "a heal said with a name not counted as cast")
 
+-- 6. a refused arrow move rests the arrow rule; anything else, or a late line, does not
+check(H.arrowRefusal("You cannot dress this object there.", 0.2), "a refused arrow move not read")
+check(H.arrowRefusal("You cannot put more objects in this container.", 0.4), "a full quiver not read")
+check(not H.arrowRefusal("You cannot dress this object there.", 5), "a late refusal read as the arrow move's")
+check(not H.arrowRefusal("You cannot dress this object there.", nil), "a refusal with no arrow move read")
+
 print(bad == 0 and 'handcheck ok' or ('handcheck: ' .. bad .. ' failed'))

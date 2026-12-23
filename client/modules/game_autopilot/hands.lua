@@ -230,6 +230,10 @@ function H.onText(text)
     if text:find('^You see ') and H.pendingLook then
         H.readLook(text)
     end
+    -- (band run 2026-12-22, level 28) a refused arrow move rests the arrow rule 5 minutes: the Ranger moved looted
+    -- arrows into a full quiver, and after losing its quiver into the ammo slot, every 5 s for three hours (1,038
+    -- "You cannot dress this object there.", 40 "You cannot put more objects in this container.")
+    if H.arrowRefusal(text, H.arrowTry and clock() - H.arrowTry) then H.arrowRest = clock() + H.ARROW_REST end
     if text:find('You advanced') then H.unlearned = {} end
 end
 
@@ -420,7 +424,7 @@ function H.gearTick(player, log)
     -- a ranger keeps its arrows where the bow takes them from: inside the quiver it wears, or else in the ammo slot
     -- (moving them onto a torch there swaps the torch into the bag). (triage 2026-12-07: a quiver in the right hand
     -- and a torch in the ammo slot left 9 arrows in the backpack all night, so the bow never shot)
-    if VOCN[player:getVocation()] == 'Ranger' and t - (H.arrowTry or 0) > 5 then
+    if VOCN[player:getVocation()] == 'Ranger' and t - (H.arrowTry or 0) > 5 and t >= (H.arrowRest or 0) then
         local q = H.wornQuiver(player)
         local ammo = player:getInventoryItem(InventorySlotAmmo)
         local target
@@ -434,7 +438,7 @@ function H.gearTick(player, log)
                 local ci = c.getContainerItem and c:getContainerItem()
                 if not (q and ci and ci:getId() == q:getId()) then
                     for _, it in ipairs(c:getItems()) do
-                        if H.isArrow(it) then
+                        if H.isArrow(it) and H.fitsBow(player, it) then
                             H.arrowTry = t
                             local to = target.getPosition and target:getPosition() or target
                             g_game.move(it, to, it:getCount())
@@ -458,6 +462,24 @@ function H.wornQuiver(player)
             end
         end
     end
+end
+H.ARROW_REST = 300
+function H.arrowRefusal(text, since)
+    return since ~= nil and since >= 0 and since < 2
+        and (text == 'You cannot dress this object there.' or text == 'You cannot put more objects in this container.')
+end
+-- bolts are for a crossbow and arrows for a bow: looted bolts (a bandit crossbowman drops them) stay in the bag
+function H.fitsBow(player, it)
+    local id = it:getId()
+    local L = H.looks[keyOf(it)]
+    local bolt = id == 3446 or ((L and L.name or ''):find('bolt') ~= nil)
+    local crossbow = false
+    for _, slot in ipairs({ InventorySlotLeft, InventorySlotRight }) do
+        local w = player:getInventoryItem(slot)
+        local WL = w and H.looks[keyOf(w)]
+        if w and (w:getId() == 3349 or ((WL and WL.name or ''):find('crossbow') ~= nil)) then crossbow = true end
+    end
+    return bolt == crossbow
 end
 function H.isArrow(it)
     local id = it:getId()
