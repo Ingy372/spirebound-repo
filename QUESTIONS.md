@@ -700,6 +700,7 @@ Today anyone can attack anyone in the Gate Hound's arena and the Axe-Lord's hall
 - Assumed until you answer: no change.
 - Jay's answer:
 - **Jay's answer (2026-11-27):** "yes" Roadmap QA7.
+- **Changed by Jay (2026-12-22):** "i think there should be no PVP inside of a boss room. that doesnt make any sense and doesnt create any situations other than griefing". So from now on no player can attack another inside any boss room, at any level (this replaces the level rule above). The PvP session builds it and writes it into DESIGN.md; roadmap task QA27.
 
 ### Q85. Do Tibia's item names count as "CipSoft names"? (2026-11-26, Floor 1 review)
 Many items keep their Tibia names ("magic plate armor", "wand of vortex"). Our name rule covers monsters, NPCs and places.
