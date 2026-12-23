@@ -1419,7 +1419,7 @@ def p_task():
         took = getattr(p.t, "task", None)
         if not took:
             return False, f"no task taken for {g['title']} [{how}]", p
-        t_end = time.time() + 1800
+        t_end = time.time() + 2700      # 75 wasps took over 30 minutes at level 12 (70 of 75 at 30)
         while time.time() < t_end and not any("Task complete" in m for m in p.t.heard_log()):
             settled(p.t)
             p.t.hunt_lap(g)
