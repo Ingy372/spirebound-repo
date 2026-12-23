@@ -1,0 +1,19 @@
+{
+  "id": "hl9-floor2-six-sketches",
+  "title": "Floor 2's six creatures still in Tibia looks: three sketches each, pick one per sheet",
+  "kind": "art",
+  "date": "2026-12-23",
+  "status": "open",
+  "ask": "A, B or C for each: Crowned Aurochs (raid boss), Fell Wether, Mesa Wyrmling, Sunscale (roaming boss), Hornguard and its officer, Hornguard Slinger? Rough sketches for direction only; your pick is then drawn properly, one standing frame first.",
+  "recommend": "A on each sheet (and B as the Hornguard's officer), as written at the bottom of each.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/hl9/fable/crowned_aurochs.png",
+    ".local/review/hl9/fable/fell_wether.png",
+    ".local/review/hl9/fable/mesa_wyrmling.png",
+    ".local/review/hl9/fable/sunscale.png",
+    ".local/review/hl9/fable/hornguard.png",
+    ".local/review/hl9/fable/hornguard_slinger.png"
+  ]
+}
