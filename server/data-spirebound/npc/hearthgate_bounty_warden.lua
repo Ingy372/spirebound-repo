@@ -1,4 +1,5 @@
--- Bounty Warden Cass (Hearthgate): bounty board on murderers (DESIGN.md 6.4 item 5).
+-- Bounty Warden Cass (Hearthgate): bounty board on murderers (DESIGN.md 6.4 item 5), and the Blood Mark trade for
+-- kills on Contested ground (DESIGN.md 6.3, roadmap FB9, scripts/spirebound/blood_marks.lua).
 local npcName = "Bounty Warden Cass"
 local npcType = Game.createNpcType(npcName)
 local npcConfig = {}
@@ -26,6 +27,41 @@ local function creatureSayCallback(npc, player, type, msg)
 		return false
 	end
 	local lower = msg:lower()
+	local BM = SpireBloodMarks
+	local pending = BM and BM.pending or {}
+	if BM then
+		BM.pending = pending
+	end
+	if BM and pending[player:getId()] and (MsgContains(lower, "yes") or MsgContains(lower, "no")) then
+		local w = pending[player:getId()]
+		pending[player:getId()] = nil
+		if MsgContains(lower, "yes") then
+			local _, text = BM.buy(player, w)
+			npcHandler:say(text, npc, player)
+		else
+			npcHandler:say("As you like.", npc, player)
+		end
+		return true
+	end
+	if BM and (MsgContains(lower, "mark") or MsgContains(lower, "blood")) and not lower:match("^buy") then
+		npcHandler:say(string.format("You carry %d Blood Marks. Earn them on Contested ground, each floor's apex hunt, where a kill paints no skull. Spend them on my {wares}.", BM.count(player)), npc, player)
+		return true
+	end
+	if BM and (MsgContains(lower, "wares") or MsgContains(lower, "trade") or MsgContains(lower, "offer")) then
+		npcHandler:say("For Blood Marks: " .. BM.wareList() .. ". Say {buy} and the ware.", npc, player)
+		return true
+	end
+	local want = BM and lower:match("^buy%s+(.+)$")
+	if want then
+		local w = BM.ware(want)
+		if not w then
+			npcHandler:say("I don't trade that. My {wares}, then.", npc, player)
+		else
+			pending[player:getId()] = w
+			npcHandler:say(string.format("%s for %d Blood Marks? You have %d. Say {yes}.", (w.name:gsub("^%l", string.upper)), w.cost, BM.count(player)), npc, player)
+		end
+		return true
+	end
 	if MsgContains(lower, "board") or MsgContains(lower, "list") then
 		local list = SpireBounty.list()
 		if #list == 0 then
@@ -63,7 +99,7 @@ local function creatureSayCallback(npc, player, type, msg)
 	return true
 end
 
-npcHandler:setMessage(MESSAGE_GREET, "Looking for work, |PLAYERNAME|? See the {board}, or post one: say {bounty} <amount> <name>. Gold comes from your bank. Friends, guildmates and partners can't collect on each other.")
+npcHandler:setMessage(MESSAGE_GREET, "Looking for work, |PLAYERNAME|? See the {board}, or post one: say {bounty} <amount> <name>. Gold comes from your bank. Friends, guildmates and partners can't collect on each other. Blood {marks} from Contested ground buy my {wares}.")
 npcHandler:setMessage(MESSAGE_FAREWELL, "Keep your blade clean.")
 npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)

@@ -8,6 +8,15 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q171. Blood Marks: what a kill on Contested ground pays, and what Cass sells for them (2026-12-23, roadmap FB9)
+DESIGN 6.3 promised Blood Marks and a bigger drop for a victim on Contested ground (each floor's apex hunt). They are now built. Every number here is my call:
+- **Earning:** each player with a real share in a kill on Contested ground (or the Deadzone inside it) gets 1 Blood Mark. None is given between guildmates, party members, players who partied together in the last 24 hours, or players on the same connection. None for a victim more than 30 levels below you, and none for the same victim again within 30 minutes.
+- **Spending:** Bounty Warden Cass in Hearthgate sells 10 strong health potions for 1 mark, 10 strong mana potions for 1 mark, the title Blooded for 5 marks and the title Bloodsworn for 25.
+- **Bigger drop:** each loose thing in the victim's backpack has a 15% chance to fall into the corpse, on top of the normal death loss. Bound things always stay: our own gear, named keepsakes and Last Blow Shards. A corpse holds 10 things, so at most 10 fall.
+- **My recommendation:** keep it as built, and add a Contested outfit or addon to Cass's wares once the art exists.
+- **Other ways:** give a mark to the last hitter only, or let marks be traded.
+- **Jay's answer:**
+
 ### Q169. The rewards for a floor boss's first fall: the weapon glow and the Last Blow Shard (2026-12-23, roadmap FB8)
 DESIGN 3.2 promised these two and they were never built. They now are:
 - **The boss glow:** everyone credited with the first kill of a floor boss (the Axe-Lord, the Crowned Aurochs, and later floors' bosses) gets a slow gold shimmer on the weapon in their hand. It is theirs for good: it moves to whatever weapon they pick up and leaves the one they put down. It is only a look: no stats.

@@ -401,3 +401,33 @@ ROWS += [
      "Te pruebas <1> durante cinco minutos. Termina al salir del pueblo. (Solo el aspecto: tu atuendo sigue igual.)"),
     ("You bought <1>.", "Você comprou <1>.", "Has comprado <1>."),
 ]
+
+# ---------------------------------------------------------------- Blood Marks (FB9, 2026-12-23): Bounty Warden Cass's trade
+# and the messages of a kill on Contested ground (scripts/spirebound/blood_marks.lua)
+ROWS += [
+    ("Looking for work, |PLAYERNAME|? See the {board}, or post one: say {bounty} <amount> <name>. Gold comes from your bank. Friends, guildmates and partners can't collect on each other. Blood {marks} from Contested ground buy my {wares}.",
+     "Procurando trabalho, |PLAYERNAME|? Veja o quadro ({board}) ou publique uma recompensa: diga {bounty} <valor> <nome>. O ouro sai do seu banco. Amigos, colegas de guilda e parceiros não podem cobrar uns dos outros. Marcas de sangue ({marks}) do terreno Disputado compram as minhas mercadorias ({wares}).",
+     "¿Buscas trabajo, |PLAYERNAME|? Mira el tablón ({board}) o publica una recompensa: di {bounty} <cantidad> <nombre>. El oro sale de tu banco. Amigos, compañeros de gremio y socios no pueden cobrarse entre sí. Las marcas de sangre ({marks}) del terreno Disputado compran mis mercancías ({wares})."),
+    ("As you like.", "Como quiser.", "Como quieras."),
+    ("I don't trade that. My {wares}, then.", "Isso eu não negocio. Veja as minhas mercadorias ({wares}).", "Eso no lo cambio. Mira mis mercancías ({wares})."),
+    ("You carry <1> Blood Marks. Earn them on Contested ground, each floor's apex hunt, where a kill paints no skull. Spend them on my {wares}.",
+     "Você carrega <1> marcas de sangue. Ganhe-as no terreno Disputado, a caçada mais alta de cada andar, onde uma morte não pinta caveira. Gaste-as nas minhas mercadorias ({wares}).",
+     "Llevas <1> marcas de sangre. Se ganan en el terreno Disputado, la caza más alta de cada piso, donde una muerte no pinta calavera. Gástalas en mis mercancías ({wares})."),
+    ("For Blood Marks: <1>. Say {buy} and the ware.",
+     "Por marcas de sangue: <1>. Diga {buy} e a mercadoria.",
+     "Por marcas de sangre: <1>. Di {buy} y la mercancía."),
+    ("<1> for <2> Blood Marks? You have <3>. Say {yes}.",
+     "<1> por <2> marcas de sangue? Você tem <3>. Diga {yes}.",
+     "¿<1> por <2> marcas de sangre? Tienes <3>. Di {yes}."),
+    ("That costs <1> Blood Marks and you have <2>.", "Isso custa <1> marcas de sangue e você tem <2>.", "Eso cuesta <1> marcas de sangre y tienes <2>."),
+    ("You already carry that title.", "Você já tem esse título.", "Ya llevas ese título."),
+    ("Make room in your backpack first.", "Abra espaço na sua mochila primeiro.", "Haz sitio en tu mochila primero."),
+    ("Done: <1>. You have <2> Blood Marks left.", "Feito: <1>. Restam <2> marcas de sangue.", "Hecho: <1>. Te quedan <2> marcas de sangre."),
+    ("Blood Mark earned for <1> (<2> in all). Bounty Warden Cass in Hearthgate trades them.",
+     "Marca de sangue ganha por <1> (<2> no total). Bounty Warden Cass, em Hearthgate, troca por elas.",
+     "Marca de sangre ganada por <1> (<2> en total). Bounty Warden Cass, en Hearthgate, las cambia."),
+    ("No Blood Mark for <1> (<2>).", "Nenhuma marca de sangue por <1> (<2>).", "Ninguna marca de sangre por <1> (<2>)."),
+    ("You fell on Contested ground: <1> of the things you carried fell with you.",
+     "Você caiu em terreno Disputado: <1> das coisas que carregava caíram com você.",
+     "Caíste en terreno Disputado: <1> de las cosas que llevabas cayeron contigo."),
+]

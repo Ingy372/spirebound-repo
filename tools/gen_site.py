@@ -540,7 +540,7 @@ def pvp() -> str:
         ["Safe (towns)", "No attacks of any kind: streets, temple, depot, bank, shops, houses."],
         ["Guarded", "Roads and starter fields. An unjust kill counts as three, and town guards hunt the killer for 30 minutes."],
         ["Open", "Most hunting grounds. Normal skull rules."],
-        ["Contested", "Each floor's apex spawn. Kills give no skull; killers earn Blood Marks. Victims drop more."],
+        ["Contested", "Each floor's apex spawn. Kills give no skull; killers earn Blood Marks, spent at the Bounty Warden in Hearthgate on potions and titles. No marks between guildmates, party members or the same connection, or on someone far below your level. Victims drop more of what they carry, never what is bound to them."],
         ["Deadzone", "The deepest areas. Contested rules, bigger losses, the best experience and loot."],
         ["Boss rooms", "No PvP of any kind, on any floor: boss rooms, private halls and house summoning circles. You can still heal each other."],
     ]) + "<h2>Protections</h2><ol>" + "".join(f"<li>{e(x)}</li>" for x in [

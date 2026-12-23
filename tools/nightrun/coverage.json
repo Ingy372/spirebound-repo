@@ -134,6 +134,9 @@
   "floor_content.lua": {
    "not_tested": "Floors 2-10: not open (Floor 1 first)"
   },
+  "blood_marks.lua": {
+   "not_tested": "Blood Marks come only from killing another player on Contested ground, and the night testers never attack each other (a tester that fights players would spoil every other tester's night): proven by tools/ai4_review.py --only BM (a real swing on Contested ground, the mark, the victim's bigger drop with the bound things kept, and the mark spent at Bounty Warden Cass)"
+  },
   "first_kill.lua": {
    "not_tested": "the boss glow and the Last Blow Shard come only with a floor boss's first kill, and a party of testers never counts as one (Floors.onlyTesters), so the night testers never earn or carry them: proven by tools/ai4_review.py --only FK (a test copy where the test party counts for that run: the kill, the glow on the weapon in hand and after logging in again, the shard that will not drop or trade, the Weaponsmith taking it)"
   },

@@ -133,6 +133,9 @@ function death.onDeath(player, corpse, killer, mostDamageKiller, unjustified, mo
 	SpirePvP.damage[player:getGuid()] = nil
 	local target = Difficulty.playerInfo(player)
 	target.partiedRecently = SpirePvP.partnersOf(player:getGuid(), now)
+	if SpireBloodMarks then -- FB9: Contested ground pays Blood Marks to the fighters, and the victim drops more
+		SpireBloodMarks.onKill(player, parts, zone, corpse, now)
+	end
 	-- Bounty on the victim: shared by everyone in the kill who may claim it, by damage
 	local bounty = SpireBounty.get(player:getGuid())
 	if (bounty.total or 0) > 0 then

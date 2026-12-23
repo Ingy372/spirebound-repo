@@ -832,6 +832,57 @@ for boss, floor, lvl in (("axe", 1, 50), ("aurochs", 2, 80)):   # the Aurochs ki
                       logins=fk_fighter(boss, floor, 1, 8), check=fk_check(floor)))
 
 
+# FB9: Blood Marks (scripts/spirebound/blood_marks.lua; scene commands in dev_blood_marks.lua). On Floor 1's Contested ground a
+# level-60 Vanguard kills a level-50 Vanguard with a real swing (the victim carries 36 plain torches and 2 named ones, at 1
+# health). Then the killer spends the mark at Bounty Warden Cass in Hearthgate (10 strong health potions), is refused a title
+# he cannot afford, is given 5 more and buys the title Blooded. Pass: the killer has no skull and earned 1 mark; the victim
+# lost some plain torches into the corpse and kept both named ones (or, when the game's own death loss took the whole
+# backpack, lost everything, said in the line).
+def bm_victim():
+    # all five blessings, so the game's own death loss keeps everything and only Contested ground's extra drop shows
+    first = [(3, "say", "/ai4 clean"), (1, "say", "/bm prep"), (1, "say", "/ai4 bless all"), (1, "say", "/bm go 1"), (1, "say", "/bm load"),
+             (1, "say", "/bm read before"), (25, "say", "/bm read alive")]
+    return [first, [(4, "say", "/bm read after")]]
+
+
+def bm_killer():
+    s = [(2, "say", "/ai4 clean"), (1, "say", "/bm prep"), (1, "say", "/q5 prep f1_vanguard_sword average 5 10"),
+         (1, "say", "/ai4 swordsman"), (1, "say", "/bm go 0"), (1, "redfist", ""), (1, "attack", "{partner_id}"),
+         (6, "say", "/bm read kill"), (1, "say", "/bm cass"), (2, "say", "hi"), (1.5, "npc", "wares"), (1.5, "npc", "marks"),
+         (1.5, "npc", "buy health"), (1.5, "npc", "yes"), (1.5, "say", "/bm read bought"),
+         (1, "npc", "buy blooded"), (1.5, "npc", "yes"), (1.5, "say", "/bm read poor"),
+         (1, "say", "/bm grant 5"), (1, "npc", "buy blooded"), (1.5, "npc", "yes"), (1.5, "say", "/bm read title"), (1, "npc", "bye")]
+    return [s]
+
+
+def bm_check(role):
+    def check(L):
+        r = {kv.get("tag"): kv for w, kv in L if w == "bmread"}
+        if role == "killer":
+            k, b, p, t = r.get("kill", {}), r.get("bought", {}), r.get("poor", {}), r.get("title", {})
+            ok = (str(k.get("marks")) == "1" and str(k.get("skull")) == "0" and str(b.get("marks")) == "0"
+                  and str(b.get("health")) == "10" and str(p.get("blooded")) == "0" and str(t.get("blooded")) == "1"
+                  and str(t.get("marks")) == "0")
+            return ok, ("after the kill: marks %s, skull %s (victim %s, marked %s, %s things fell); after buying potions: marks %s, "
+                        "strong health potions %s; a title he cannot afford: %s; after 5 more and the title: Blooded %s, marks %s") % (
+                k.get("marks"), k.get("skull"), k.get("victim"), k.get("marked"), k.get("dropped"), b.get("marks"), b.get("health"),
+                "refused" if str(p.get("blooded")) == "0" else "SOLD", t.get("blooded"), t.get("marks"))
+        bf, af = r.get("before", {}), r.get("after", {})
+        dropped = int(af.get("dropped", -1) or -1)
+        loose0, loose1, named1 = int(bf.get("loose", 0)), int(af.get("loose", -1)), int(af.get("named", -1))
+        whole_bag = loose1 == 0 and named1 == 0
+        ok = dropped >= 1 and (whole_bag or (named1 == 2 and loose1 == loose0 - dropped))
+        return ok, "before: %s plain and %s named torches; after the death: %s plain, %s named, %s fell into the corpse%s" % (
+            bf.get("loose"), bf.get("named"), af.get("loose"), af.get("named"), dropped,
+            " (the game's own death loss took the whole backpack)" if whole_bag else "")
+    return check
+
+
+CASES.append(dict(name="BM victim", voc=4, level=50, stay=3, gap=4, logins=bm_victim(), check=bm_check("victim")))
+CASES.append(dict(name="BM killer", voc=4, level=60, stay=3, delay=10, partner="BM victim", logins=bm_killer(),
+                  check=bm_check("killer")))
+
+
 def main():
     only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
     cases = CASES

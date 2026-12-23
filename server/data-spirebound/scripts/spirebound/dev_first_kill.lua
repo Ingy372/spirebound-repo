@@ -21,7 +21,7 @@ if os.getenv("SPIRE_LOADTEST") ~= "1" then
 	return
 end
 
-local F = SpireFirstKill
+local F = setmetatable({}, { __index = function(_, k) return SpireFirstKill[k] end }) -- looked up when used: the scripts load in no fixed order
 
 local function isBot(player)
 	local q = db.storeQuery("SELECT `email` FROM `accounts` WHERE `id` = " .. player:getAccountId())
