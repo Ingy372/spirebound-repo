@@ -142,11 +142,11 @@ function SpirePortals.mayUse(a)
 	if a.isOwner then
 		return true
 	end
-	if not a.guestRank then
+	if not a.guestRank or a.guestRank < 1 then -- (no place on the list yet)
 		return false, "Only the owner and invited guests may use this portal."
 	end
 	if a.guestRank > a.limit then
-		return false, "This house's portals take the first " .. a.limit .. " guests on its guest list; you are number " .. a.guestRank .. "."
+		return false, "This house's portals take the first " .. (a.limit == 1 and "guest" or a.limit .. " guests") .. " on its guest list; you are number " .. a.guestRank .. "."
 	end
 	if (a.reached or 1) < (a.targetFloor or 1) then
 		return false, "This portal leads to a floor you haven't reached yet."

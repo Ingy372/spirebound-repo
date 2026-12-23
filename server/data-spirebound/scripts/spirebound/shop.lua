@@ -152,7 +152,7 @@ end
 local function accountAllows(player, e)
 	local acc = player:getAccountId()
 	if (e.id == "staff_livery" or e.id:match("^staff_outfit_")) and SpireShop.hasCredit(acc, e.id) then
-		return false, "Your account already has " .. e.name .. ": it is kept for good."
+		return false, "Your account already has " .. e.name .. (SpireWords.isMany(e.name) and ": they are kept for good." or ": it is kept for good.")
 	end
 	local used = SpireShop.accountScope(acc):get("used") or {}
 	if e.limit and (SpireShop.credits(acc)[e.id] or 0) + (tonumber(used[e.id]) or 0) >= e.limit then
@@ -195,7 +195,7 @@ function SpireShop.buy(player, e)
 	SpireSave.now("shop purchase") -- R8: a bought item is never lost to a crash
 	logger.info("[Spirebound] shop: {} bought {} for {}", player:getName(), e.id, e.price)
 	local where = (SpireShop.isLook(e) or SpireShop.isPiece(e) or e.kind == "set" or e.kind == "seasonal")
-		and " It is in your Store Inbox (the box in your equipment)." or ""
+		and ((SpireWords.isMany(e.name) and " They are" or " It is") .. " in your Store Inbox (the box in your equipment).") or ""
 	if SpireShop.CREDIT_KINDS[e.kind] then
 		where = " It is kept on your account until you use it."
 	end
@@ -260,7 +260,7 @@ function SpireShop.gift(player, e, name, note)
 	SpireSave.now("shop gift")
 	logger.info("[Spirebound] shop: {} gave {} to {} for {}", player:getName(), e.id, exact, e.price)
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("You bought %s as a gift for %s.%s", e.name, exact,
-		to and "" or " It waits for them at their next login."))
+		to and "" or (SpireWords.isMany(e.name) and " They wait for them at their next login." or " It waits for them at their next login.")))
 	return true
 end
 
@@ -337,7 +337,7 @@ function SpireShop.openToken(player, item)
 	SpireShop.wearOwned(player, e)
 	SpireSave.now("shop token opened")
 	logger.info("[Spirebound] shop: {} opened token {} ({})", player:getName(), no, e.id)
-	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, e.name .. " is now your account's for good: every character on it, every season."
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, e.name .. (SpireWords.isMany(e.name) and " are" or " is") .. " now your account's for good: every character on it, every season."
 		.. (e.placeholder and " (Its art is still being made: it appears the day it is ready.)" or ""))
 	player:getPosition():sendMagicEffect(CONST_ME_MAGIC_BLUE)
 	return true
@@ -536,7 +536,7 @@ function cmd.onSay(player, words, param)
 			if e then
 				local left = SpireShop.RETURN_SECONDS - (now - rec.boughtAt)
 				table.insert(lines, string.format("%s - %s%s", e.id, e.name, (SpireShop.returnCheck(rec, acc, now))
-					and string.format(" (returnable for %d more hours)", math.ceil(left / 3600)) or ""))
+					and string.format(" (returnable for %s)", SpireWords.count(math.ceil(left / 3600), "more hour", "more hours")) or ""))
 			end
 		end
 		player:showTextDialog(SpireShop.TOKEN_ITEM, table.concat(lines, "\n"))

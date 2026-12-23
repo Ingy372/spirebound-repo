@@ -550,7 +550,7 @@ function SpireCooking.journalLines(player)
 	end
 	local m = SpireCooking.current(player)
 	local cur = m and SpireCooking.byId[m.id]
-	table.insert(lines, cur and string.format("Well fed: %s (%s), %d minutes of play left.", cur.name, C.families[cur.family].name, math.ceil((m.left or 0) / 60))
+	table.insert(lines, cur and string.format("Well fed: %s (%s), %s of play left.", cur.name, C.families[cur.family].name, SpireWords.count(math.ceil((m.left or 0) / 60), "minute", "minutes"))
 		or "Not well fed. Eat a cooked dish for its boost (30 minutes of play, ends on death).")
 	table.insert(lines, string.format("Cookbook: %d of %d Floor 1 dishes. Use any camp fire, the Hearth or an oven to cook.", SpireCooking.count(player), #C.dishes))
 	for _, d in ipairs(C.dishes) do

@@ -59,7 +59,7 @@ function open.onUse(player, item)
 	end
 	local kind, wait = SpireChests.claim(rec, now)
 	if not kind then
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("The chest is empty. It fills again in about %d hours.", math.ceil(wait / 3600)))
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("The chest is empty. It fills again in about %s.", SpireWords.count(math.ceil(wait / 3600), "hour", "hours")))
 		return true
 	end
 	if kind == "first" then

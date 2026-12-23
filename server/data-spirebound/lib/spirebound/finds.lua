@@ -95,7 +95,7 @@ function SpireFinds.line(kind, names, thing, ground)
 		local g = SpireFinds.theGround(ground)
 		local t = tostring(thing)
 		local subject = t:match("^[Tt]he ") and ("The " .. t:sub(5)) or ("A " .. t)
-		return g and string.format("%s has been sighted in %s!", subject, g) or (subject .. " has been sighted!")
+		return g and string.format("%s has been sighted %s!", subject, SpireWords.at(g)) or (subject .. " has been sighted!")
 	elseif kind == "roamer_killed" then
 		return string.format("%s brought down %s!", who, SpireFinds.theThing(tostring(thing)))
 	elseif kind == "keepsake" then

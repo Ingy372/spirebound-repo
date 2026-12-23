@@ -301,8 +301,8 @@ SpireMemorials = {
 	STORE = "spirebound-memorial-style",
 	EPITAPH_MAX = 80,
 	STONES = {
-		granite = { credit = "grave_granite", label = "weathered granite" },
-		marble = { credit = "grave_marble", label = "black marble" },
+		granite = { credit = "grave_granite", label = "weathered granite stone" },
+		marble = { credit = "grave_marble", label = "black marble stone" },
 		gilt = { credit = "grave_gilt", label = "white stone with gilt letters" },
 	},
 	EPITAPH = "memorial_epitaph", CANDLES = "memorial_candles", STATUE = "memorial_statue",
@@ -345,7 +345,7 @@ function SpireMemorials.suffix(style, season)
 	end
 	local parts = {}
 	if style.stone and SpireMemorials.STONES[style.stone] then
-		table.insert(parts, SpireMemorials.STONES[style.stone].label .. " stone")
+		table.insert(parts, SpireMemorials.STONES[style.stone].label)
 	end
 	if style.epitaph then
 		table.insert(parts, '"' .. style.epitaph .. '"')

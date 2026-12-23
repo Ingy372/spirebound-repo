@@ -206,7 +206,7 @@ for _, s in ipairs(SETS) do
 	for _, p in ipairs(s.pieces) do
 		table.insert(pieces, { id = p[1].id, count = p[2] })
 	end
-	add({ id = "set_" .. s.id, kind = "set", name = "the " .. s.name .. " room set", price = s.price, pieces = pieces,
+	add({ id = "set_" .. s.id, kind = "set", name = "the " .. s.name .. (s.name:find("Room$") and " set" or " room set"), price = s.price, pieces = pieces,
 		launch = s.launch, placeholder = true })
 end
 -- More house things (spec 3.5). House pets wander the house: their behaviour waits for SH3 with the staff.
@@ -741,7 +741,7 @@ function SpireShop.tryOnCheck(e, zone, last, now)
 	end
 	if last and now - last < SpireShop.TRYON.GAP then
 		local left = SpireShop.TRYON.GAP - (now - last)
-		return false, string.format("You tried that one on today. Again in %d hours %d minutes.", math.floor(left / 3600), math.floor(left % 3600 / 60))
+		return false, string.format("You tried that one on today. Again in %s.", SpireWords.wait(left))
 	end
 	return true
 end

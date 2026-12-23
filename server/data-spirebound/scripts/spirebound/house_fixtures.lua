@@ -1,6 +1,6 @@
 -- House fixtures (DESIGN.md 7.5, roadmap 3.5):
 --   !trophies           inside any house: the owner's Trophy Hall (bosses beaten, first date, kills)
---   !mannequin save|wear <1-3>   inside your house: store or put on an outfit (outfit, colours, addons, mount)
+--   !mannequin save|wear <number>   inside your house: store or put on an outfit (outfit, colours, addons, mount)
 --   !pond               inside a house: the fish collection; !pond stock (owner) adds every fish kind you've caught
 --   !pond bait          owner, once a day: worms bred by the pond
 --   !warroom            inside a house owned by a guildmate: your guild's active wars
@@ -63,7 +63,7 @@ function mannequin.onSay(player, words, param)
 		return false
 	end
 	if slot < 1 or slot > slots then
-		player:sendCancelMessage("Mannequins 1 to " .. slots .. ".")
+		player:sendCancelMessage(slots == 1 and "Mannequin 1." or "Mannequins 1 to " .. slots .. ".")
 		return false
 	end
 	local store = player:kv():scoped("spirebound-mannequins")
@@ -85,7 +85,7 @@ function mannequin.onSay(player, words, param)
 		player:setOutfit(o)
 		player:getPosition():sendMagicEffect(CONST_ME_MAGIC_BLUE)
 	else
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "!mannequin save <1-3> stores your outfit, !mannequin wear <1-3> puts it on.")
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, SpireHouseTier.mannequinHelp(slots))
 	end
 	return false
 end
@@ -123,7 +123,7 @@ function pond.onSay(player, words, param)
 			end
 		end
 		store:set("fish", stocked)
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, added > 0 and ("You released " .. added .. " new kinds of fish into your pond.") or "Your pond already has every kind you've caught.")
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, added > 0 and ("You released " .. SpireWords.count(added, "new kind", "new kinds") .. " of fish into your pond.") or "Your pond already has every kind you've caught.")
 	elseif p == "bait" then
 		if not isOwner(player, house) then
 			player:sendCancelMessage("Only the owner collects bait.")
@@ -141,7 +141,7 @@ function pond.onSay(player, words, param)
 		end
 		store:set("baitDay", today)
 		player:addItem(SpireFishing.WORM, n)
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You collect " .. n .. " worms from the pond's edge.")
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You collect " .. SpireWords.count(n, "worm", "worms") .. " from the pond's edge.")
 	else
 		local names = {}
 		for _, name in pairs(stocked) do

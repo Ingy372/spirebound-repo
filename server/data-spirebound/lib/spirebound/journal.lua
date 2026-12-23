@@ -227,10 +227,7 @@ function SpireJournal.build(player, tab)
 		return nil
 	end
 	if type(player.getGuid) == "function" then
-		title = SpireI18n.t(player, title)
-		for i, l in ipairs(lines) do
-			lines[i] = SpireI18n.t(player, l)
-		end
+		title = SpireI18n.page(player, title, lines)
 	end
 	while #lines > SpireJournal.MAX_LINES do
 		table.remove(lines)

@@ -21,7 +21,6 @@ EXACT = [
  ("Your amulet of loss shatters. It cannot protect a Hardcore climber.", "Seu amuleto da perda se despedaça. Ele não protege um escalador Hardcore.", "Tu amuleto de pérdida se hace añicos. No protege a un escalador Hardcore."),
  ("Your house is already a Fortune Hall.", "Sua casa já é um Salão da Fortuna.", "Tu casa ya es un Salón de la Fortuna."),
  ("Your house is now a Fortune Hall. Players inside can bet with !dice <amount> high|low. Gold only; the hall keeps 5%.", "Sua casa agora é um Salão da Fortuna. Quem estiver dentro pode apostar com !dice <valor> high|low. Apenas ouro; o salão fica com 5%.", "Tu casa ahora es un Salón de la Fortuna. Quienes estén dentro pueden apostar con !dice <cantidad> high|low. Solo oro; el salón se queda con el 5%."),
- ("!mannequin save <1-3> stores your outfit, !mannequin wear <1-3> puts it on.", "!mannequin save <1-3> guarda seu visual, !mannequin wear <1-3> o veste.", "!mannequin save <1-3> guarda tu atuendo, !mannequin wear <1-3> te lo pone."),
  ("Press J to open your Journal: secrets, fishing log, quests, hunting task, top climbers and the Memorial.", "Pressione J para abrir seu Diário: segredos, registro de pesca, missões, tarefa de caça, melhores escaladores e o Memorial.", "Pulsa J para abrir tu Diario: secretos, registro de pesca, misiones, tarea de caza, mejores escaladores y el Memorial."),
  ("You murdered someone near town. The guards will hunt you for 30 minutes.", "Você assassinou alguém perto da cidade. Os guardas vão caçar você por 30 minutos.", "Asesinaste a alguien cerca del pueblo. Los guardias te perseguirán durante 30 minutos."),
  ("You are now a murderer (red). Towns, shops and boss rooms are closed to you, and death will cost you everything you carry.", "Você agora é um assassino (vermelho). Cidades, lojas e salas de chefes estão fechadas para você, e a morte custará tudo o que você carrega.", "Ahora eres un asesino (rojo). Los pueblos, las tiendas y las salas de jefe están cerradas para ti, y la muerte te costará todo lo que llevas."),
@@ -137,14 +136,15 @@ import i18n_npc_floor1  # Floor 1's people, written with marks (6.3 / 6.3b)
 import i18n_npc_floor2  # Floor 2's people, the same way
 import i18n_commands    # the replies to the player commands (!pvp, !house...); before i18n_recent, whose "You bought <1>." is wider
 import i18n_recent      # the lines added before the friends' beta (riding, HL15, spells, rent, chests, companions, shop)
+import i18n_windows     # the pop-up windows (buttons, choices) and the Journal's pages
 import i18n_moderation  # PL14: a report's number, a GM's answer, a ban
-NPC_ROWS = i18n_npc_floor1.ROWS + i18n_npc_floor2.ROWS + i18n_commands.ROWS + i18n_recent.ROWS + i18n_moderation.ROWS
+NPC_ROWS = i18n_npc_floor1.ROWS + i18n_npc_floor2.ROWS + i18n_commands.ROWS + i18n_recent.ROWS + i18n_moderation.ROWS + i18n_windows.ROWS
 NPC_DONE = i18n_npc_floor1.DONE + i18n_npc_floor2.DONE
 for _row in NPC_ROWS:
     _kind, *_r = marked_row(*_row)
     (EXACT if _kind == "exact" else RULES).append(tuple(_r))
 ITEM_EXACT, ITEM_RULES = [], []   # parts of a list inside a line (a quest's reward), used only for marked captures
-for _row in i18n_npc_floor1.ITEMS + getattr(i18n_npc_floor2, "ITEMS", []) + i18n_commands.ITEMS + i18n_recent.ITEMS:
+for _row in i18n_npc_floor1.ITEMS + getattr(i18n_npc_floor2, "ITEMS", []) + i18n_commands.ITEMS + i18n_recent.ITEMS + i18n_windows.ITEMS:
     _kind, *_r = marked_row(*_row)
     (ITEM_EXACT if _kind == "exact" else ITEM_RULES).append(tuple(_r))
 

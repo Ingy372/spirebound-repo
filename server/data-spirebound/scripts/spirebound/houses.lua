@@ -263,7 +263,7 @@ function openhouse.onSay(player, words, param)
 	local ok, hours = SpireHouseTier.openAllowed(tier, rec.opened, os.time())
 	local openFor = SpireHouseTier.get(tier).open * 3600
 	if not ok then
-		player:sendCancelMessage("Your house was open recently. You can open it again in " .. hours .. " hours.")
+		player:sendCancelMessage("Your house was open recently. You can open it again in " .. SpireWords.count(hours, "hour", "hours") .. ".")
 		return false
 	end
 	if not rec.closesAt or rec.closesAt < os.time() then

@@ -1,6 +1,7 @@
 -- Core API functions implemented in Lua
 -- Spirebound systems first (the quest catalog in lib/core reads SpireQuests)
 dofile(DATA_DIRECTORY .. "/lib/spirebound/test_api.lua")
+dofile(DATA_DIRECTORY .. "/lib/spirebound/words.lua") -- "1 hour", "2 hours"; on a road, in a field
 dofile(DATA_DIRECTORY .. "/lib/spirebound/cleanup.lua")
 dofile(DATA_DIRECTORY .. "/lib/spirebound/hooks.lua")
 dofile(DATA_DIRECTORY .. "/lib/spirebound/kills.lua")

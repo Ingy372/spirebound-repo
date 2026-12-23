@@ -225,7 +225,8 @@ function cmd.onSay(player, words, param)
 	local lines = SpirePortals.lines(rec, tier, floor, SpirePortals.latestOpening())
 	table.insert(lines, "")
 	table.insert(lines, "Travel: !portal <number> (or step on its pad). The owner sets one by standing at the spot: !portal set <number>.")
-	table.insert(lines, string.format("Guests: the first %d names on this house's guest list may use them, to floors they have reached.", SpirePortals.guestLimit(tier)))
+	table.insert(lines, string.format("Guests: the first %s on this house's guest list may use them, to floors they have reached.",
+		SpirePortals.guestLimit(tier) == 1 and "name" or SpirePortals.guestLimit(tier) .. " names"))
 	player:showTextDialog(2821, house:getName() .. " - portals\n\n" .. table.concat(lines, "\n"))
 	return true
 end

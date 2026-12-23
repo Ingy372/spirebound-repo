@@ -9,7 +9,7 @@ SpireTest.add("adventure: find lines read right and never give a place away", fu
 	SpireTest.eq(L("roamer_seen", {}, "Goldback Toad", "Millcross"), "A Goldback Toad has been sighted in Millcross!", "no article for a town")
 	SpireTest.eq(L("beast", {}, nil, 1), "A hidden beast has fallen somewhere on Floor 1.", "beast")
 	SpireTest.eq(L("roamer_seen", {}, "Frenzied Boar", "Boar Meadow"), "A Frenzied Boar has been sighted in the Boar Meadow!", "sighted")
-	SpireTest.eq(L("roamer_seen", {}, "The Paymaster", "Bandit Road"), "The Paymaster has been sighted in the Bandit Road!", "sighted, the")
+	SpireTest.eq(L("roamer_seen", {}, "The Paymaster", "Bandit Road"), "The Paymaster has been sighted on the Bandit Road!", "sighted, the")
 	SpireTest.eq(L("roamer_killed", { "Ana", "Bo", "Cy" }, "The Paymaster"), "Ana, Bo and Cy brought down the Paymaster!", "killed")
 	SpireTest.eq(L("roamer_killed", { "Ana", false }, "Frenzied Boar"), "Ana and one other brought down the Frenzied Boar!", "an anonymous name")
 	SpireTest.eq(L("keepsake", { false }, "Smuggler's Lantern"), "Someone dug up a Smuggler's Lantern!", "anonymous finder")

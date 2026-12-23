@@ -154,7 +154,7 @@ function SpireRoamers.say(kind, names, thing, groundName)
 	end
 	local text
 	if kind == "roamer_seen" then
-		text = string.format("%s has been sighted in %s!", thing:match("^The ") and thing or ("A " .. thing), groundName)
+		text = string.format("%s has been sighted %s!", thing:match("^The ") and thing or ("A " .. thing), SpireWords.at(groundName))
 	elseif kind == "roamer_killed" then
 		local list = {}
 		for _, n in ipairs(names or {}) do

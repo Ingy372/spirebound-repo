@@ -51,8 +51,8 @@ function SpirePaid.onSale(floor, openedAt, now)
 	end
 	if now < at then
 		local left = at - now
-		return false, string.format("That house goes on sale %s (in %d hours %d minutes): 24 hours after its floor opened.",
-			os.date("!%Y-%m-%d %H:%M UTC", at), math.floor(left / 3600), math.floor(left % 3600 / 60))
+		return false, string.format("That house goes on sale %s (in %s): 24 hours after its floor opened.",
+			os.date("!%Y-%m-%d %H:%M UTC", at), SpireWords.wait(left))
 	end
 	return true
 end

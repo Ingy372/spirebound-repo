@@ -196,7 +196,7 @@ A.onDeathDetail = function(p, killer)
 		A.wantMoment(p, "hard_lesson", function(q)
 			local wiki = "/wiki/monsters/" .. killer:lower():gsub("[^%w]+", "_") .. ".html"
 			return say(q, string.format("Recorded: three falls in half an hour, the last to the %s%s. The ledger keeps a page on it in the wiki (%s). Read it, then return.",
-				killer, where and (" in " .. where.title) or "", wiki))
+				killer, where and (" " .. SpireWords.at(where.title)) or "", wiki))
 		end)
 	end
 end
@@ -329,8 +329,9 @@ function login.onLogin(player)
 				Result.free(r)
 			end
 			local g = A.bestGroundFor(q:getLevel(), SpireWilds.grounds, 1)
-			return say(q, string.format("Welcome back, climber. %d days away; the Spire ran %d events meanwhile and Floor %d is the highest open. At your level, %s suits you now.",
-				math.floor((now() - away) / 86400), events, Floors.highestOpen(), g and g.title or "the higher grounds"))
+			return say(q, string.format("Welcome back, climber. %s away; the Spire ran %s meanwhile and Floor %d is the highest open. At your level, %s you now.",
+				SpireWords.count(math.floor((now() - away) / 86400), "day", "days"), SpireWords.count(events, "event", "events"), Floors.highestOpen(),
+				g and (g.title .. " suits") or "the higher grounds suit"))
 		end)
 	end
 	return true
@@ -363,7 +364,7 @@ function tick.onThink(interval)
 					if not m then
 						return nil
 					end
-					return say(q, string.format("Two hours in %s are recorded. A champion of its %s comes for you.", A.ground(st.gid).title, m:getName()))
+					return say(q, string.format("Two hours %s are recorded. A champion of its %s comes for you.", SpireWords.at(A.ground(st.gid).title), m:getName()))
 				end)
 			end
 			-- company: a party of 3 or 4 together in one ground for an hour (counted on the leader)
@@ -388,7 +389,7 @@ function tick.onThink(interval)
 							if not m then
 								return nil
 							end
-							return say(q, string.format("Your party is recorded: an hour together in %s. %s comes for the group.", A.ground(ps.gid).title, m:getName()))
+							return say(q, string.format("Your party is recorded: an hour together %s. %s comes for the group.", SpireWords.at(A.ground(ps.gid).title), m:getName()))
 						end)
 					end
 				else

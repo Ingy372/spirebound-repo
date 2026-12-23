@@ -262,7 +262,7 @@ function SpireTonight.lines(player)
 	local t = SpireTasks.get(ts:get("active"))
 	if t then
 		local n = math.min(ts:get("kills") or 0, t.count)
-		section("Hunting task", { string.format("%s: %d of %d%s.", t.monster, n, t.count, n >= t.count and ", report to Taskmaster Rhen" or "") }, true)
+		section("Hunting task", { string.format("%s: %d of %d defeated%s.", t.monster, n, t.count, n >= t.count and ", report to Taskmaster Rhen" or "") }, true)
 	else
 		local openTasks = 0
 		for _, row in ipairs(SpireTasks.forFloor(1)) do
@@ -283,7 +283,7 @@ function SpireTonight.lines(player)
 			if q.kind == "errand" then
 				local st = SpireQuests.state(player, q)
 				if st == 1 or st == 2 then
-					section("Story", { q.name .. ": " .. SpireQuests.logText(q, st, SpireQuests.progress(player, q)) }, true)
+					section("Story", { q.name, "  " .. SpireQuests.logText(q, st, SpireQuests.progress(player, q)) }, true)
 					break
 				elseif SpireQuests.available(q, st, SpireQuests.doneIds(player), ctx) then
 					section("Story", { q.name .. ": Archivist Maren has it for you." }, true)
@@ -296,11 +296,11 @@ function SpireTonight.lines(player)
 	local world = {}
 	local cur = SpireRoamers.current
 	if cur and Creature(cur.cid) then
-		table.insert(world, string.format("%s is out in %s.", cur.roamer.name, SpireRoamers.groundTitle(cur.ground)))
+		table.insert(world, string.format("%s is out %s.", cur.roamer.name, SpireWords.at(SpireRoamers.groundTitle(cur.ground))))
 	end
 	local ev = SpireEvents.active
 	if ev and ev.untilTime and ev.untilTime > now then
-		table.insert(world, string.format("%s on Floor %d for %d more minutes.", ev.kind.name, ev.floor or 1, math.ceil((ev.untilTime - now) / 60)))
+		table.insert(world, string.format("%s on Floor %d for %s.", ev.kind.name, ev.floor or 1, SpireWords.count(math.ceil((ev.untilTime - now) / 60), "more minute", "more minutes")))
 	end
 	local wk = SpireEvents.currentWeekend and SpireEvents.currentWeekend()
 	if wk then
@@ -350,10 +350,7 @@ if not SpireJournal.eveningWrapped then
 		else
 			title, lines = "Floor 1 bestiary", B.lines(B.counts(player))
 		end
-		title = SpireI18n.t(player, title)
-		for i, l in ipairs(lines) do
-			lines[i] = SpireI18n.t(player, l)
-		end
+		title = SpireI18n.page(player, title, lines)
 		while #lines > SpireJournal.MAX_LINES do
 			table.remove(lines)
 		end

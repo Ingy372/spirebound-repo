@@ -16,7 +16,7 @@ SpireTest.add("memorials: epitaphs are checked for names and language; the Memor
 	SpireTest.eq(SpireMemorials.suffix({ candles = 2 }, 3), "", "last season's candles have burnt out")
 	local lines = SpireBoards.memorialLines({ ["Pip Hollow"] = { level = 22, vocation = "Ranger", cause = "a wolf", time = 0,
 		style = { stone = "gilt" } } })
-	SpireTest.eq(lines[1]:find("white stone with gilt letters stone", 1, true) ~= nil, true, "the Memorial shows the stone")
+	SpireTest.eq(lines[1]:find("white stone with gilt letters", 1, true) ~= nil, true, "the Memorial shows the stone")
 	for _, st in pairs(SpireMemorials.STONES) do
 		SpireTest.eq(SpireShop.get(st.credit) ~= nil and SpireShop.get(st.credit).kind, "memorial", st.credit .. " is sold")
 	end

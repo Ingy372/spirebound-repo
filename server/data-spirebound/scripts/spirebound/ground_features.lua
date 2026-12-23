@@ -132,7 +132,7 @@ function bell.onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	local c = F.conf("starter_west", "bell")
 	local ok, left = cooldown(player, "bell", c.cooldown)
 	if not ok then
-		say(player, string.format("The bell is still humming. The rats will answer again in about %d minutes.", F.minutes(left)))
+		say(player, string.format("The bell is still humming. The rats will answer again in about %s.", SpireWords.count(F.minutes(left), "minute", "minutes")))
 		return true
 	end
 	item:getPosition():sendMagicEffect(CONST_ME_SOUND_YELLOW)
@@ -557,7 +557,7 @@ function howl.onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	end
 	local ok, left = cooldown(player, "howl", c.cooldown)
 	if not ok then
-		say(player, string.format("Your throat is raw. You can howl again in about %d minutes.", F.minutes(left)))
+		say(player, string.format("Your throat is raw. You can howl again in about %s.", SpireWords.count(F.minutes(left), "minute", "minutes")))
 		return true
 	end
 	st[gk] = now() + c.ground_gap
@@ -1042,7 +1042,7 @@ function signal.onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	local S = st.signal
 	if F.signalBurning() then
 		if S.party and S.party[player:getGuid()] then
-			say(player, string.format("The signal fire burns for another %d minutes.", F.minutes(S.burnsUntil - now())))
+			say(player, string.format("The signal fire burns for another %s.", SpireWords.count(F.minutes(S.burnsUntil - now()), "minute", "minutes")))
 		else
 			signalEnd(player:getName() .. " has put out the signal fire of the Old Watchtower!")
 		end
@@ -1151,7 +1151,7 @@ function ballista.onUse(player, item, fromPosition, target, toPosition, isHotkey
 	end
 	local ok, left = cooldown(player, "ballista", c.cooldown)
 	if not ok then
-		say(player, string.format("You are still winding the ballista back. Ready in about %d minutes.", F.minutes(left)))
+		say(player, string.format("You are still winding the ballista back. Ready in about %s.", SpireWords.count(F.minutes(left), "minute", "minutes")))
 		return true
 	end
 	local at = best:getPosition()

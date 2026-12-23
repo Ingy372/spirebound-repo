@@ -185,6 +185,51 @@ function SpireI18n.t(player, text)
 	return SpireI18n.translate(lang, text)
 end
 
+-- One line of a page (the Journal): as it stands, else without its indent and its "[x] " or "[ ] ", which are put back
+-- (the Journal colours a line by them).
+function SpireI18n.translateLine(lang, line)
+	local out = SpireI18n.translate(lang, line)
+	if out ~= line or type(line) ~= "string" then
+		return out
+	end
+	local mark, rest = line:match("^(  )(.+)$") -- one step of indent at a time: some lines are known with theirs
+	if not mark then
+		mark, rest = line:match("^(%s+)(.+)$")
+	end
+	if not mark then
+		mark, rest = line:match("^(%[[x ]%] )(.+)$")
+	end
+	return mark and mark .. SpireI18n.translateLine(lang, rest) or line
+end
+
+-- A text of one or more lines (a pop-up window's title, words, buttons and choices): as a whole, else line by line.
+function SpireI18n.translateText(lang, text)
+	if type(text) ~= "string" then
+		return text
+	end
+	local whole = SpireI18n.translate(lang, text)
+	if whole ~= text or not text:find("\n", 1, true) then
+		return whole
+	end
+	local lines = {}
+	for line in (text .. "\n"):gmatch("(.-)\n") do
+		table.insert(lines, SpireI18n.translateLine(lang, line))
+	end
+	return table.concat(lines, "\n")
+end
+
+-- A page's title and lines for a player, changed in place; returns the title
+function SpireI18n.page(player, title, lines)
+	local lang = SpireI18n.langOf(player)
+	if lang == "en" then
+		return title
+	end
+	for i, l in ipairs(lines) do
+		lines[i] = SpireI18n.translateLine(lang, l)
+	end
+	return SpireI18n.translate(lang, title)
+end
+
 -- The game protocol carries Latin-1 text (the client turns it into UTF-8 for display), but our translation
 -- files are UTF-8. Convert accented letters (U+0080..U+00FF) to single Latin-1 bytes before sending.
 function SpireI18n.toLatin1(text)
@@ -243,21 +288,48 @@ if not SpireI18n.hookedMore then
 			return origCancel(self, ok and out or message, ...)
 		end
 	end
-	if ModalWindow and ModalWindow.sendToPlayer and ModalWindow.getMessage and ModalWindow.setMessage then
-		local origModal = ModalWindow.sendToPlayer
-		function ModalWindow:sendToPlayer(player, ...)
-			pcall(function()
-				if player and SpireI18n.langOf(player) ~= "en" then
-					local title, text = self:getTitle(), self:getMessage()
-					local t1, t2 = SpireI18n.t(player, title), SpireI18n.t(player, text)
-					if t1 ~= title then
-						self:setTitle(SpireI18n.toLatin1(t1))
-					end
-					if t2 ~= text then
-						self:setMessage(SpireI18n.toLatin1(t2))
-					end
+	-- Pop-up windows: title, words, buttons and choices, for the player the window goes to. The engine's window has no
+	-- way to change a button or choice once it is added, so each is kept back (its id and its English) and added when the
+	-- window is sent, in the same order: the ids, and so the answer that comes back, stay the same in every language.
+	if ModalWindow and ModalWindow.sendToPlayer and ModalWindow.getId then
+		local origModal, origButton, origChoice = ModalWindow.sendToPlayer, ModalWindow.addButton, ModalWindow.addChoice
+		SpireI18n.modalParts = setmetatable({}, { __mode = "k" }) -- window -> { { add, id, text }, ... }
+		local function keep(add)
+			return function(self, id, text, ...)
+				if type(id) ~= "number" or type(text) ~= "string" then
+					return add(self, id, text, ...)
 				end
-			end)
+				local parts = SpireI18n.modalParts[self]
+				if not parts then
+					parts = {}
+					SpireI18n.modalParts[self] = parts
+				end
+				table.insert(parts, { add, id, text })
+				return true
+			end
+		end
+		if origButton and origChoice then
+			ModalWindow.addButton, ModalWindow.addChoice = keep(origButton), keep(origChoice)
+		end
+		local function say(lang, text)
+			local ok, out = pcall(SpireI18n.translateText, lang, text)
+			return ok and type(out) == "string" and out ~= text and SpireI18n.toLatin1(out) or text
+		end
+		function ModalWindow:sendToPlayer(player, ...)
+			local okLang, lang = pcall(SpireI18n.langOf, player)
+			lang = okLang and lang or "en"
+			if lang ~= "en" and self.getTitle and self.getMessage and self.setTitle and self.setMessage then
+				pcall(function()
+					local title, text = self:getTitle(), self:getMessage()
+					self:setTitle(say(lang, title))
+					self:setMessage(say(lang, text))
+				end)
+			end
+			local parts = SpireI18n.modalParts[self]
+			SpireI18n.modalParts[self] = nil -- (sent twice: they are in the window already)
+			for _, p in ipairs(parts or {}) do
+				p[1](self, p[2], lang ~= "en" and say(lang, p[3]) or p[3])
+			end
 			return origModal(self, player, ...)
 		end
 	end

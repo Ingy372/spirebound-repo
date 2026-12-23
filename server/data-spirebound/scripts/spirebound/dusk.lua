@@ -177,7 +177,7 @@ function K.spawnElite(w, near)
 	if m then
 		w.eliteOut = true
 		m:say("The light is going.", TALKTYPE_MONSTER_YELL)
-		tellGroup(w, string.format("%s comes out of the dusk in %s!", g.elite, g.title))
+		tellGroup(w, string.format("%s comes out of the dusk %s!", g.elite, SpireWords.at(g.title)))
 	end
 	return m
 end

@@ -49,8 +49,18 @@ function SpireHouseTier.onStands(lines, stands)
 	for i = 1, stands do
 		out[i] = lines[i]
 	end
-	table.insert(out, string.format("(%d more trophies wait for a bigger house: this one has %d stands)", #lines - stands, stands))
+	table.insert(out, string.format("(%s for a bigger house: this one has %s)",
+		SpireWords.count(#lines - stands, "more trophy waits", "more trophies wait"), SpireWords.count(stands, "stand", "stands")))
 	return out
+end
+
+-- Pure: how !mannequin is used in a house with this many of them
+function SpireHouseTier.mannequinHelp(slots)
+	if slots < 1 then
+		return "This house has no mannequin."
+	end
+	local which = slots == 1 and "1" or "<1-" .. slots .. ">"
+	return "!mannequin save " .. which .. " stores your outfit, !mannequin wear " .. which .. " puts it on."
 end
 
 -- The !house window for the house you stand in
@@ -60,9 +70,13 @@ function SpireHouseTier.lines(house)
 	local floor = SpirePortals.floorAt(house:getExitPosition())
 	local out = { house:getName() .. " (" .. t.label .. ")" }
 	table.insert(out, string.format("- %d portal%s (!portal)", SpirePortals.count(tier, floor), SpirePortals.count(tier, floor) == 1 and "" or "s"))
-	table.insert(out, string.format("- %d mannequin%s (!mannequin)", t.mannequins, t.mannequins == 1 and "" or "s"))
-	table.insert(out, "- " .. (t.stands == 0 and "a whole trophy gallery" or (t.stands .. " trophy stands")) .. " (!trophies)")
-	table.insert(out, string.format("- Open House for %d hours, every %d hours (!openhouse)", t.open, t.openCooldown))
+	if t.room then
+		table.insert(out, "- no mannequin, trophy stands or Open House: rent a house for those")
+	else
+		table.insert(out, "- " .. SpireWords.count(t.mannequins, "mannequin", "mannequins") .. " (!mannequin)")
+		table.insert(out, "- " .. (t.stands == 0 and "a whole trophy gallery" or SpireWords.count(t.stands, "trophy stand", "trophy stands")) .. " (!trophies)")
+		table.insert(out, string.format("- Open House for %d hours, every %d hours (!openhouse)", t.open, t.openCooldown))
+	end
 	if t.circle == "own" then
 		table.insert(out, "- its own boss room: !summon <boss>, no sigil needed")
 	elseif t.circle == "sigil" then

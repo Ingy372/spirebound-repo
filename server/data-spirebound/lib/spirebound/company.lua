@@ -282,11 +282,11 @@ function C.noticeLine(c, ready)
 	if not c or ready < c.need then
 		return nil
 	end
-	local who = WORDS[ready] or tostring(ready)
+	local who = ready == 1 and "One stands" or (WORDS[ready] or ready) .. " stand"
 	if ready >= c.max then
-		return string.format("%s stand ready for %s. The company is whole. (!company)", who, c.name)
+		return string.format("%s ready for %s. The company is whole. (!company)", who, c.name)
 	end
-	return string.format("%s stand ready for %s; %s would not be turned away. (!company)", who, c.name, ORDINAL[ready + 1] or "another")
+	return string.format("%s ready for %s; %s would not be turned away. (!company)", who, c.name, ORDINAL[ready + 1] or "another")
 end
 
 -- How many wait for each content: each listed company counts its members, and climbers listed alone add up

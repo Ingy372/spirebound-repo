@@ -197,7 +197,7 @@ function St.livery(player)
 		n = n + 1
 	end
 	St.setRecord(h:getId(), recs)
-	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("%d staff member%s now wear your colours.", n, n == 1 and "" or "s"))
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, SpireWords.count(n, "staff member now wears", "staff members now wear") .. " your colours.")
 	return true
 end
 

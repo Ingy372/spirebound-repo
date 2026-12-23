@@ -124,3 +124,46 @@ SpireTest.add("i18n: this week's herd and meadow translate in every combination,
 	SpireTest.eq(SpireI18n.translate("es", "Ember Strike has learned Brand: it leaves the monster burning."),
 		"Ember Strike ha aprendido Brand: deja al monstruo ardiendo.", "spell gain, its part translated too")
 end)
+
+SpireTest.add("i18n: one and several each read right in English, Portuguese and Spanish", function()
+	SpireTest.eq(SpireWords.count(1, "hour", "hours"), "1 hour", "one hour")
+	SpireTest.eq(SpireWords.count(3, "hour", "hours"), "3 hours", "three hours")
+	SpireTest.eq(SpireWords.count(0, "hour", "hours"), "0 hours", "none")
+	SpireTest.eq(SpireWords.wait(3660), "1 hour 1 minute", "a wait")
+	SpireTest.eq(SpireWords.at("The Bandit Road") .. ", " .. SpireWords.at("Wolf Copse"), "on The Bandit Road, in Wolf Copse", "on a road, in a wood")
+	SpireTest.eq(SpireWords.isMany("Ember wings"), true, "wings are")
+	SpireTest.eq(SpireWords.isMany("Trail of sparks"), false, "a trail is")
+	SpireTest.eq(SpireHouseTier.mannequinHelp(1):find("1 to", 1, true), nil, "one mannequin is no range")
+	SpireTest.eq(SpireHouseTier.mannequinHelp(0):find("1 to", 1, true), nil, "nor is none")
+	for _, r in ipairs({ -- { English, Portuguese, Spanish }
+		{ "The chest is empty. It fills again in about " .. SpireWords.count(1, "hour", "hours") .. ".",
+			"O baú está vazio. Ele se enche de novo em cerca de 1 hora.", "El cofre está vacío. Se vuelve a llenar en aproximadamente 1 hora." },
+		{ "The chest is empty. It fills again in about " .. SpireWords.count(5, "hour", "hours") .. ".",
+			"O baú está vazio. Ele se enche de novo em cerca de 5 horas.", "El cofre está vacío. Se vuelve a llenar en unas 5 horas." },
+		{ "You changed this recently. Try again in 1 hour.", "Você mudou isso há pouco. Tente de novo em 1 hora.", "Cambiaste esto hace poco. Inténtalo de nuevo en 1 hora." },
+		{ "You collect 1 worm from the pond's edge.", "Você coleta 1 minhoca na beira do lago.", "Recoges 1 gusano a la orilla del estanque." },
+		{ "You collect 4 worms from the pond's edge.", "Você coleta 4 minhocas na beira do lago.", "Recoges 4 gusanos a la orilla del estanque." },
+		{ "You tried that one on today. Again in " .. SpireWords.wait(3660) .. ".", "Você já provou esse hoje. De novo em 1 hora e 1 minuto.",
+			"Ya te probaste ese hoy. De nuevo en 1 hora y 1 minuto." },
+		{ "Tonight: 1 thing open for you right now.", "Esta noite: 1 coisa aberta para você agora.", "Esta noche: 1 cosa abierta para ti ahora mismo." },
+		{ "Tonight: 4 things open for you right now.", "Esta noite: 4 coisas abertas para você agora.", "Esta noche: 4 cosas abiertas para ti ahora mismo." },
+	}) do
+		SpireTest.eq(SpireI18n.translate("pt", r[1]), r[2], "pt")
+		SpireTest.eq(SpireI18n.translate("es", r[1]), r[3], "es")
+	end
+	for _, line in ipairs({ "1 staff member now wears your colours.", "3 staff members now wear your colours." }) do
+		SpireTest.eq(SpireI18n.translate("pt", line) ~= line and SpireI18n.translate("es", line) ~= line, true, line)
+	end
+end)
+
+SpireTest.add("i18n: a pop-up's lines, buttons and choices, and the Journal's indented and ticked lines", function()
+	local function t(lang, text)
+		return SpireI18n.translateText(lang, text)
+	end
+	SpireTest.eq(t("pt", "Close") .. "/" .. t("es", "Close"), "Fechar/Cerrar", "a button")
+	SpireTest.eq(t("es", "Bulwark (the shield tank)"), "Bulwark (el tanque de escudo)", "a choice: the name stays")
+	SpireTest.eq(t("pt", "Cooking 10 (the highest).\n\nPick a dish and press Cook, or try new ingredients together to find a recipe."),
+		"Culinária 10 (o máximo).\n\nEscolha um prato e aperte Cozinhar, ou experimente ingredientes novos juntos para encontrar uma receita.", "line by line")
+	SpireTest.eq(SpireI18n.translateLine("pt", "  [x] Reach level 8 (8/8)"), "  [x] Chegue ao nível 8 (8/8)", "the indent and the tick are kept")
+	SpireTest.eq(SpireI18n.translateLine("es", "  [ ] Nobody translated this"), "  [ ] Nobody translated this", "unknown stays English")
+end)

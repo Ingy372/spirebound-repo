@@ -103,11 +103,12 @@ guide:register()
 
 -- Pure: before a path is chosen, each path's first spells (the Arrival Yard's gate sends new players here)
 SpireGuide.PREVIEW_LEVEL = 10
+local PATHS = { "Arcanist", "Mystic", "Ranger", "Vanguard" } -- (only if the engine has no name for a path)
 function SpireGuide.previewLines()
 	local lines = { "What each path learns first. Choose your path with Registrar Maelis at the end of the stone path;", "after that, !spells lists everything your path will learn.", "" }
 	for _, voc in ipairs({ 4, 3, 1, 2 }) do -- Vanguard, Ranger, Arcanist, Mystic
 		local v = Vocation(voc)
-		table.insert(lines, (v and v:getName() or ("Path " .. voc)) .. ":")
+		table.insert(lines, (v and v:getName() or PATHS[voc]) .. ":")
 		local rows = {}
 		for _, row in ipairs(SpireSpells.list) do
 			if not row.lostArt and not row.style and SpireSpells.allowed(row, voc) and SpireSpells.levelFor(row, voc) <= SpireGuide.PREVIEW_LEVEL then

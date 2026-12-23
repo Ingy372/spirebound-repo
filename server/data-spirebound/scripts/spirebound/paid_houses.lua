@@ -331,8 +331,8 @@ function cmd.onSay(player, words, param)
 		local rec = SpirePaid.record(held.house)
 		table.insert(lines, "Your account's paid house: " .. held.house .. ".")
 		if rec and rec.refundable and os.time() - rec.boughtAt <= SpirePaid.REFUND_SECONDS then
-			table.insert(lines, string.format("You can hand it back for %d %s with !house refund for %d more hours (once a season).",
-				rec.price, SpireShop.CURRENCY, math.ceil((SpirePaid.REFUND_SECONDS - (os.time() - rec.boughtAt)) / 3600)))
+			table.insert(lines, string.format("You can hand it back for %d %s with !house refund for %s (once a season).",
+				rec.price, SpireShop.CURRENCY, SpireWords.count(math.ceil((SpirePaid.REFUND_SECONDS - (os.time() - rec.boughtAt)) / 3600), "more hour", "more hours")))
 		end
 		table.insert(lines, "Trade up to a dearer one in the Spire Shop: you pay only the difference.")
 	end

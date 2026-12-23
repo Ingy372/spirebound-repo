@@ -50,7 +50,7 @@ function M.dress(player, param)
 		if not s then
 			return false, "Say !gravestone stone granite, marble or gilt."
 		end
-		credit, style.stone, said = s.credit, (arg or ""):lower(), s.label .. " stone"
+		credit, style.stone, said = s.credit, (arg or ""):lower(), s.label
 	elseif verb == "epitaph" then
 		local ok, text = M.checkEpitaph(arg)
 		if not ok then

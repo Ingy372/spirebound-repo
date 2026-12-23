@@ -52,7 +52,7 @@ local function header(player)
 	local m = SpireCooking.current(player)
 	local d = m and SpireCooking.byId[m.id]
 	if d then
-		table.insert(lines, string.format("Well fed: %s, %d minutes of play left.", d.name, math.ceil((m.left or 0) / 60)))
+		table.insert(lines, string.format("Well fed: %s, %s of play left.", d.name, SpireWords.count(math.ceil((m.left or 0) / 60), "minute", "minutes")))
 	end
 	table.insert(lines, string.format("Cookbook: %d of %d Floor 1 dishes found.", SpireCooking.count(player), #C.dishes))
 	if not SpireCooking.fireNear(player:getPosition()) then

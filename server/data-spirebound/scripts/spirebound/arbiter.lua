@@ -53,7 +53,7 @@ function pvpCmd.onSay(player, words, param)
 			lines = string.format("You are protected: below level %d nobody can attack you and you can't attack anyone. From level %d you may say !pvp fight to give that up.", prot, A.OPT_OUT_LEVEL)
 		end
 		if lock > 0 then
-			lines = lines .. string.format(" (You can change this again in %d hours.)", math.ceil(lock / 3600))
+			lines = lines .. string.format(" (You can change this again in %s.)", SpireWords.count(math.ceil(lock / 3600), "hour", "hours"))
 		end
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, lines)
 		return false
@@ -67,7 +67,7 @@ function pvpCmd.onSay(player, words, param)
 		return false
 	end
 	if lock > 0 then
-		player:sendCancelMessage(string.format("You changed this recently. Try again in %d hours.", math.ceil(lock / 3600)))
+		player:sendCancelMessage(string.format("You changed this recently. Try again in %s.", SpireWords.count(math.ceil(lock / 3600), "hour", "hours")))
 		return false
 	end
 	if param == "fight" then
@@ -251,7 +251,7 @@ function A.endEvent(run)
 	run.scorecard = sc
 	logger.info("[Spirebound] Arbiter scorecard {} at {}: {} of {} came, stayed {} min, {} kills, {} deaths, score {}", run.kind,
 		run.ground or "floor", sc.came, sc.eligible, math.floor(sc.stay + 0.5), sc.kills, sc.deaths, sc.score)
-	Game.broadcastMessage(string.format("%s%s has ended.", c.title, run.ground and (" in " .. A.ground(run.ground).title) or ""), MESSAGE_EVENT_ADVANCE)
+	Game.broadcastMessage(string.format("%s%s has ended.", c.title, run.ground and (" " .. SpireWords.at(A.ground(run.ground).title)) or ""), MESSAGE_EVENT_ADVANCE)
 	local wasPrimary = A.runs[1] == run
 	for i, r in ipairs(A.runs) do
 		if r == run then

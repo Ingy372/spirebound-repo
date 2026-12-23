@@ -29,7 +29,7 @@ local function describeTree(player)
 	if v.choiceReady then
 		local o = v.options
 		table.insert(L, string.format("Your choice is ready: %s (%s) or %s (%s). %s runs the Path Trial for each; then you choose there (say calling).",
-			o[1].name, o[1].role, o[2].name, o[2].role, trainer))
+			o[1].name, o[1].role, o[2].name, o[2].role, SpireCalling and SpireCalling.trainerOf(player) or "Your class trainer"))
 	elseif v.final then
 		table.insert(L, "Your style is complete.")
 	elseif v.path then

@@ -63,7 +63,7 @@ function mute.onSay(player, words, param)
 		c:setParameter(CONDITION_PARAM_TICKS, minutes * 60 * 1000)
 		target:addCondition(c)
 	end
-	target:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("A gamemaster has muted you for %d minutes. Say !rules to read the rules.", minutes))
+	target:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("A gamemaster has muted you for %s. Say !rules to read the rules.", SpireWords.count(minutes, "minute", "minutes")))
 	SpireMod.log(player:getName(), "muted", target:getName(), minutes .. " minutes")
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, target:getName() .. " is muted for " .. minutes .. " minutes.")
 	return false

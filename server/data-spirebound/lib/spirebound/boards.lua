@@ -1,11 +1,16 @@
 -- In-game Memorial and leaderboards (DESIGN.md 5.5, 13). Roadmap 6.2.
 SpireBoards = { TOP = 20, SCAN = 300 }
 
+-- Pure: a class as the boards show it ("None" is the engine's word for a character who has not chosen yet)
+function SpireBoards.className(vocation)
+	return (vocation == nil or vocation == "None" or vocation == "") and "with no class yet" or vocation
+end
+
 -- Pure: Memorial records (name -> {level, vocation, cause, time}) to sorted lines, highest level first
 function SpireBoards.memorialLines(records)
 	local list = {}
 	for name, r in pairs(records or {}) do
-		table.insert(list, { name = name, level = r.level or 0, vocation = r.vocation or "?", cause = r.cause or "unknown", time = r.time or 0,
+		table.insert(list, { name = name, level = r.level or 0, vocation = SpireBoards.className(r.vocation), cause = r.cause or "unknown", time = r.time or 0,
 			style = r.style })
 	end
 	table.sort(list, function(a, b)
@@ -32,7 +37,7 @@ function SpireBoards.rankLines(rows, mode, limit)
 		if not mode or r.mode == mode then
 			local mark = r.retired and " [fallen]" or ""
 			local tag = (not mode and r.mode == 3) and " (Death Game)" or ((not mode and r.mode == 2) and " (Hardcore)" or "")
-			table.insert(lines, string.format("%d. %s, level %d %s%s%s", #lines + 1, r.name, r.level, r.vocation, tag, mark))
+			table.insert(lines, string.format("%d. %s, level %d %s%s%s", #lines + 1, r.name, r.level, SpireBoards.className(r.vocation), tag, mark))
 			if #lines >= (limit or SpireBoards.TOP) then
 				break
 			end

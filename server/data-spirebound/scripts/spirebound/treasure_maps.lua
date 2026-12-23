@@ -28,7 +28,7 @@ function readMap.onUse(player, item, fromPosition, target, toPosition, isHotkey)
 		end
 		s = assign(item)
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You smooth out the tattered map. " .. s.clue
-			.. " (Use the map again once you are in " .. SpireRoamers.groundTitle(s.gid) .. ": it tells you how close you are.)")
+			.. " (Use the map again once you are " .. SpireWords.at(SpireRoamers.groundTitle(s.gid)) .. ": it tells you how close you are.)")
 		return true
 	end
 	local here = player:getPosition()
