@@ -121,3 +121,14 @@ SpireTest.add("Fortune Hall: !house and the manor's page offer the license only 
 		end)
 	end
 end)
+
+SpireTest.add("Fortune Hall: the Journal's Commands tab is told to leave !dice and !fortune out while it is closed", function()
+	local was = SpireHouses.FORTUNE_HALL_ENABLED
+	SpireHouses.FORTUNE_HALL_ENABLED = false
+	local off = SpireJournal.closedCommands()
+	SpireHouses.FORTUNE_HALL_ENABLED = true
+	local on = SpireJournal.closedCommands()
+	SpireHouses.FORTUNE_HALL_ENABLED = was
+	SpireTest.eq(table.concat(off, " "), "!dice !fortune", "closed: both are named")
+	SpireTest.eq(#on, 0, "open: none is")
+end)

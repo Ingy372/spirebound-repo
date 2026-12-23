@@ -232,7 +232,17 @@ function SpireJournal.build(player, tab)
 	while #lines > SpireJournal.MAX_LINES do
 		table.remove(lines)
 	end
-	return { t = "journal", tab = tab, title = title, lines = lines }
+	return { t = "journal", tab = tab, title = title, lines = lines, off = SpireJournal.closedCommands() }
+end
+
+-- Pure: the commands the Journal's Commands tab must not offer just now (the Fortune Hall while it is closed, FB7)
+function SpireJournal.closedCommands()
+	local off = {}
+	if SpireHouses and SpireHouses.FORTUNE_HALL_ENABLED == false then
+		table.insert(off, "!dice")
+		table.insert(off, "!fortune")
+	end
+	return off
 end
 
 function SpireJournal.tabFromRequest(buffer)

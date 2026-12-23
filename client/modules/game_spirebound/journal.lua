@@ -34,14 +34,119 @@ local function firstTab()
   return 'tonight'
 end
 local LABELS = {
-  pt = { tonight = 'Esta noite', bestiary = 'Bestiário', upgrade = 'Melhoria', secrets = 'Segredos', discoveries = 'Descobertas', fishing = 'Pesca', quests = 'Missões', task = 'Tarefa', chronicle = 'Crônica', top = 'Top', memorial = 'Memorial', howto = 'Como faço', commands = 'Comandos', close = 'Fechar', journal = 'Diário', loading = 'carregando...' },
-  es = { tonight = 'Esta noche', bestiary = 'Bestiario', upgrade = 'Mejora', secrets = 'Secretos', discoveries = 'Descubrimientos', fishing = 'Pesca', quests = 'Misiones', task = 'Tarea', chronicle = 'Crónica', top = 'Top', memorial = 'Memorial', howto = 'Cómo hago', commands = 'Comandos', close = 'Cerrar', journal = 'Diario', loading = 'cargando...' },
+  pt = { tonight = 'Esta noite', bestiary = 'Bestiário', upgrade = 'Melhoria', secrets = 'Segredos', discoveries = 'Descobertas', fishing = 'Pesca', cooking = 'Culinária', quests = 'Missões', task = 'Tarefa', chronicle = 'Crônica', top = 'Top', memorial = 'Memorial', howto = 'Como faço', commands = 'Comandos', close = 'Fechar', journal = 'Diário', loading = 'carregando...' },
+  es = { tonight = 'Esta noche', bestiary = 'Bestiario', upgrade = 'Mejora', secrets = 'Secretos', discoveries = 'Descubrimientos', fishing = 'Pesca', cooking = 'Cocina', quests = 'Misiones', task = 'Tarea', chronicle = 'Crónica', top = 'Top', memorial = 'Memorial', howto = 'Cómo hago', commands = 'Comandos', close = 'Cerrar', journal = 'Diario', loading = 'cargando...' },
+}
+-- The Commands tab's words in the other languages (tools/i18n_windows.py checks that every command has them)
+local COMMAND_TEXT = {
+  pt = {
+    ['!upgrade'] = 'Minha próxima melhoria: arma, caminho e estilo',
+    ['!style'] = 'Minha árvore de estilo e a próxima escolha',
+    ['!hunt'] = 'Onde devo caçar no meu nível?',
+    ['!guide'] = 'Ler de novo a carta inicial',
+    ['!spells'] = 'Todas as magias do meu caminho',
+    ['!rules'] = 'As regras',
+    ['!taskshop'] = 'Gastar pontos de tarefa',
+    ['!top'] = 'Melhores escaladores',
+    ['!memorial'] = 'Os caídos do Death Game',
+    ['!beacon'] = 'Os fogos do Floor Beacon',
+    ['!camp'] = 'O Stair Camp: o esforço do servidor inteiro antes do Axe-Lord',
+    ['!ledger'] = 'O que o Arbiter registrou sobre mim',
+    ['!petition'] = 'Falar com o Arbiter: um erro, um desejo, uma queixa, ou breach: ...',
+    ['!path'] = 'Metas do Season Path',
+    ['!chronicle'] = 'Minha Spire Chronicle (esta temporada)',
+    ['!trophies'] = 'Meus troféus de chefes',
+    ['!openhouse'] = 'Abrir minha casa a visitantes',
+    ['!manor'] = 'Spire Manor: o que ela oferece (!manor recall num portão)',
+    ['!house'] = 'O que esta casa pode fazer; minha casa comprada',
+    ['!tour'] = 'Visitar uma propriedade à venda ou a mansão (na porta)',
+    ['!rent'] = 'Alugar uma casa de hóspedes livre da mansão (na porta)',
+    ['!portal'] = 'Portais da minha casa (viajar, ou !portal set <n>)',
+    ['!private'] = 'Salão de chefe particular (líder do grupo, topo de um labirinto)',
+    ['!pvp'] = 'Minha proteção de PvP (do nível 10: !pvp fight ou !pvp safe)',
+    ['!company'] = 'O Company Board: achar um grupo, anunciar-se ou contratar um companheiro',
+    ['!dismiss'] = 'Dispensar seus companheiros contratados (o contrato acaba)',
+    ['!lfg'] = 'Mostrar ou esconder que procuro uma guilda (Guildwarden Sela)',
+    ['!language'] = 'Mudar o idioma (en, pt, es)',
+    ['!arena join'] = 'Entrar no evento da arena',
+    ['!siege join'] = 'Entrar no Spire Siege',
+    ['!buyhouse'] = 'Comprar a casa da porta à minha frente',
+    ['!report'] = 'Denunciar um jogador (escreva: nome, o que houve)',
+    ['!summon'] = 'Summoning Circle na minha casa (escreva: nome do chefe)',
+    ['!dice'] = 'Apostar num Fortune Hall (escreva: valor high|low)',
+    ['!fortune'] = 'Fazer da minha casa um Fortune Hall (escreva: license)',
+    ['!mannequin'] = 'Mostrar meu traje num manequim da casa',
+    ['!cooking'] = 'Minha Culinária e a janela de cozinhar',
+    ['!pond'] = 'O lago da minha casa',
+    ['!answer'] = 'Responder ao Tower Quiz (escreva: sua resposta)',
+    ['!warroom'] = 'A sala de guerra da minha guilda',
+    ['!journal'] = 'Abrir este Diário',
+    ['!dusk'] = 'Minha ordem do crepúsculo e minhas Marcas (do nível 30)',
+    ['!bestiary'] = 'Meu bestiário do Andar 1',
+    ['!finds'] = 'Minhas Descobertas do Andar 1',
+    ['!finds anonymous'] = 'Esconder ou mostrar meu nome nos anúncios de achados',
+    ['!aura'] = 'Minhas auras (escreva: nome ou off)',
+    ['!title'] = 'Meus títulos: escolha o que os outros veem (escreva: nome ou off)',
+  },
+  es = {
+    ['!upgrade'] = 'Mi próxima mejora: arma, camino y estilo',
+    ['!style'] = 'Mi árbol de estilo y mi próxima elección',
+    ['!hunt'] = '¿Dónde debo cazar en mi nivel?',
+    ['!guide'] = 'Leer otra vez la carta inicial',
+    ['!spells'] = 'Todos los hechizos de mi camino',
+    ['!rules'] = 'Las reglas',
+    ['!taskshop'] = 'Gastar puntos de tarea',
+    ['!top'] = 'Mejores escaladores',
+    ['!memorial'] = 'Los caídos del Death Game',
+    ['!beacon'] = 'Los fuegos del Floor Beacon',
+    ['!camp'] = 'El Stair Camp: el esfuerzo de todo el servidor antes del Axe-Lord',
+    ['!ledger'] = 'Lo que el Arbiter ha registrado sobre mí',
+    ['!petition'] = 'Hablar con el Arbiter: un error, un deseo, una queja, o breach: ...',
+    ['!path'] = 'Metas del Season Path',
+    ['!chronicle'] = 'Mi Spire Chronicle (esta temporada)',
+    ['!trophies'] = 'Mis trofeos de jefes',
+    ['!openhouse'] = 'Abrir mi casa a visitantes',
+    ['!manor'] = 'Spire Manor: lo que ofrece (!manor recall en una puerta)',
+    ['!house'] = 'Lo que puede hacer esta casa; mi casa comprada',
+    ['!tour'] = 'Visitar una finca en venta o la mansión (en su puerta)',
+    ['!rent'] = 'Alquilar una casa de huéspedes libre de la mansión (en su puerta)',
+    ['!portal'] = 'Portales de mi casa (viajar, o !portal set <n>)',
+    ['!private'] = 'Sala de jefe privada (líder del grupo, cima de un laberinto)',
+    ['!pvp'] = 'Mi protección de PvP (desde el nivel 10: !pvp fight o !pvp safe)',
+    ['!company'] = 'El Company Board: encontrar un grupo, anunciarte o contratar un compañero',
+    ['!dismiss'] = 'Despedir a tus compañeros contratados (su contrato termina)',
+    ['!lfg'] = 'Mostrar u ocultar que busco un gremio (Guildwarden Sela)',
+    ['!language'] = 'Cambiar el idioma (en, pt, es)',
+    ['!arena join'] = 'Unirse al evento de la arena',
+    ['!siege join'] = 'Unirse al Spire Siege',
+    ['!buyhouse'] = 'Comprar la casa de la puerta que tengo delante',
+    ['!report'] = 'Denunciar a un jugador (añade: nombre, qué pasó)',
+    ['!summon'] = 'Summoning Circle en mi casa (añade: nombre del jefe)',
+    ['!dice'] = 'Apostar en un Fortune Hall (añade: cantidad high|low)',
+    ['!fortune'] = 'Hacer de mi casa un Fortune Hall (añade: license)',
+    ['!mannequin'] = 'Mostrar mi atuendo en un maniquí de la casa',
+    ['!cooking'] = 'Mi Cocina y la ventana de cocinar',
+    ['!pond'] = 'El estanque de mi casa',
+    ['!answer'] = 'Responder al Tower Quiz (añade: tu respuesta)',
+    ['!warroom'] = 'La sala de guerra de mi gremio',
+    ['!journal'] = 'Abrir este Diario',
+    ['!dusk'] = 'Mi orden del crepúsculo y mis Marcas (desde el nivel 30)',
+    ['!bestiary'] = 'Mi bestiario del Piso 1',
+    ['!finds'] = 'Mis Descubrimientos del Piso 1',
+    ['!finds anonymous'] = 'Ocultar o mostrar mi nombre en los anuncios de hallazgos',
+    ['!aura'] = 'Mis auras (añade: nombre u off)',
+    ['!title'] = 'Mis títulos: elige el que ven los demás (añade: nombre u off)',
+  },
 }
 SpireJournalUi.lang = 'en'
 local function label(key, english)
   local l = LABELS[SpireJournalUi.lang]
   return (l and l[key]) or english
 end
+
+-- Commands the server says are switched off (the Fortune Hall in Season 1, FB7): every Journal page carries the
+-- list, and the Commands tab leaves them out.
+local closedCommands = {}
 
 local function showCommands()
   if not win then
@@ -51,8 +156,10 @@ local function showCommands()
   local body = win:getChildById('body')
   body:destroyChildren()
   for _, c in ipairs(COMMANDS) do
+   if not closedCommands[c[1]] then -- (a command the server has switched off this season is not offered)
     local b = g_ui.createWidget('Button', body)
-    b:setText(c[1] .. '   ' .. c[2])
+    local said = COMMAND_TEXT[SpireJournalUi.lang]
+    b:setText(c[1] .. '   ' .. (said and said[c[1]] or c[2]))
     b:setHeight(20)
     b.onClick = function()
       if c[3] then -- the command needs more words: put it in the chat line to finish
@@ -61,6 +168,7 @@ local function showCommands()
         g_game.talk(c[1])
       end
     end
+   end
   end
 end
 
@@ -80,6 +188,15 @@ local function request(tab)
 end
 
 function SpireJournalUi.show(data)
+  if type(data.off) == 'table' then
+    closedCommands = {}
+    for _, c in ipairs(data.off) do
+      closedCommands[c] = true
+    end
+    if win and current == 'commands' and data.tab ~= 'commands' then
+      showCommands()
+    end
+  end
   if data.open and data.tab then -- the server asked to open the window on this tab (!upgrade)
     current = data.tab
     if not win then

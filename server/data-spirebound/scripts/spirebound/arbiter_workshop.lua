@@ -277,7 +277,7 @@ function A.postBounty(force)
 	end
 	A.bounty = { id = id, ground = gid, monster = monster, wanted = wanted, done = 0, pay = pay, untilTime = untilTime, status = "open", by = {}, names = {} }
 	A.setState("bounty_last", now())
-	local line = string.format("The ledger wants %d %s culled in %s within %d hours. %d gold, shared by kills.", wanted, A.plural(monster, wanted), g.title, hours, pay)
+	local line = string.format("The ledger wants %d %s culled %s within %d hours. %d gold, shared by kills.", wanted, A.plural(monster, wanted), SpireWords.at(g.title), hours, pay)
 	A.bounty.line = line
 	Game.broadcastMessage(line, MESSAGE_EVENT_ADVANCE)
 	A.recordMove("bounty", id, "", string.format("%d %s at %s for %d gold", wanted, monster, gid, pay), why)
@@ -320,7 +320,7 @@ function A.finishBounty()
 	end
 	b.status = "paid"
 	db.query(string.format("UPDATE `arbiter_bounties` SET `status` = 'paid', `paid_to` = %s WHERE `id` = %d", db.escapeString(table.concat(paid, ", "):sub(1, 255)), b.id))
-	Game.broadcastMessage(string.format("Recorded: the bounty on %s in %s is met. %d gold paid by the Arbiter.", b.monster, A.ground(b.ground).title, b.pay), MESSAGE_EVENT_ADVANCE)
+	Game.broadcastMessage(string.format("Recorded: the bounty on %s %s is met. %d gold paid by the Arbiter.", b.monster, SpireWords.at(A.ground(b.ground).title), b.pay), MESSAGE_EVENT_ADVANCE)
 	logger.info("[Spirebound] Arbiter bounty {} finished and paid: {}", b.id, table.concat(paid, ", "))
 	if A.arc and A.arc.ground == b.ground then
 		A.arcBounties = (A.arcBounties or 0) + 1 -- a finished bounty answers the arc
