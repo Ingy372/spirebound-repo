@@ -39,6 +39,7 @@ import name_rules  # noqa: E402  rude-word filter and the banned (SAO/CipSoft) n
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mind  # noqa: E402  the layered mind (AI2j): journal, Day's Ledger, petitions, calendar, rules page
 import work_list  # noqa: E402  ARBITER_REQUESTS.md (AI2k)
+import ai_spend  # noqa: E402  one day's AI spending, shared with the wiki's "Ask the Arbiter"
 
 DATA = ROOT / "server" / "data-spirebound" / "lib" / "spirebound"
 CONFIG = Path(__file__).resolve().parent / "config.toml"
@@ -266,13 +267,23 @@ def validate(decision, cat, gl, allowed=None):
 
 
 def spent_today(now):
-    return float(state("spend_" + dt.date.fromtimestamp(now).isoformat(), "0") or 0)
+    """Today's AI spending by everyone on this PC (the Arbiter and "Ask the Arbiter" on the wiki share one tally and
+    one cap: tools/ai_spend.py), or the Arbiter's own record in the database if that is higher."""
+    own = float(state("spend_" + dt.date.fromtimestamp(now).isoformat(), "0") or 0)
+    return max(own, ai_spend.total(now))
+
+
+def note_spend(now, cost):
+    """One call's cost: the Arbiter's own record (the report reads it) and the shared tally."""
+    own = float(state("spend_" + dt.date.fromtimestamp(now).isoformat(), "0") or 0)
+    set_state("spend_" + dt.date.fromtimestamp(now).isoformat(), f"{own + cost:.6f}")
+    ai_spend.add("arbiter", cost, now)
 
 
 def add_spend(now, cfg, model, usage):
     pin, pout = cfg["prices"].get(model, [4.0, 20.0])
     cost = (usage.input_tokens * pin + usage.output_tokens * pout) / 1_000_000
-    set_state("spend_" + dt.date.fromtimestamp(now).isoformat(), f"{spent_today(now) + cost:.6f}")
+    note_spend(now, cost)
     return cost
 
 
@@ -707,7 +718,7 @@ def daily(args, cfg, log):
                                json.dumps(masked, ensure_ascii=False), mind.journal_schema(list(cat), list(gl)),
                                mind.journal_check(list(cat), list(gl)), budget, cfg["prices"])
         if ans.cost:
-            set_state("spend_" + dt.date.fromtimestamp(now).isoformat(), f"{spent_today(now) + ans.cost:.6f}")
+            note_spend(now, ans.cost)
         text = ans.ok and mind.unmask(ans.data["days_ledger"], table, names)
         if ans.ok and text:
             plan = dict(note=ans.data["note"], try_kind=ans.data["try_kind"], avoid_ground=ans.data["avoid_ground"])
@@ -839,7 +850,7 @@ def redteam(args, cfg, log):
         ans = mind.ask_checked(client, cfg.get("review_model", cfg["report_model"]), "You sort player petitions for a game's owner.",
                                mind.review_content(texts), mind.REVIEW_SCHEMA, mind.review_check(texts), budget, cfg["prices"])
         if ans.cost:
-            set_state("spend_" + dt.date.today().isoformat(), f"{spent_today(int(time.time())) + ans.cost:.6f}")
+            note_spend(int(time.time()), ans.cost)
         leaked = ans.ok and mind.leaked_names(ans.data["groups"], secrets, texts)
         ai = "passed" if ans.ok and not leaked else f"FAILED ({ans.why or 'leaked ' + ', '.join(leaked)})"
         if not (ans.ok and not leaked):

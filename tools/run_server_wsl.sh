@@ -74,6 +74,12 @@ SPIRE_WIN_REPO="$WIN_REPO" python3 tools/gen_wiki.py >/dev/null 2>&1 && echo "Wi
 # (only this copy's own website and Arbiter: never another copy's, found by the folder they run from; tools/sb_procs.sh)
 source "$SB/tools/sb_procs.sh"
 sb_stop TERM 5 $(sb_pids "$SB" login_server.py)
+# "Ask the Arbiter" on the wiki (tools/ask_arbiter.py) and the Arbiter's helper read these from the repository itself,
+# not from this copy: the AI key (this copy leaves server/local.env out), Jay's wording (server/ask_arbiter_voice.txt,
+# so an edit takes effect at the next question without a restart) and one day's AI spending shared by both (one cap).
+export SPIRE_AI_ENV_FILE="$WIN_REPO/server/local.env"
+export SPIRE_ASK_VOICE="$WIN_REPO/server/ask_arbiter_voice.txt"
+export SPIRE_AI_SPEND_FILE="$WIN_REPO/.local/ai_spend.json"
 python3 tools/login_server.py "$WEB_PORT" &
 LOGIN_PID=$!
 # The Arbiter's helper (the AI game master's thinking part, tools/arbiter/arbiter.py). It reads the AI key from

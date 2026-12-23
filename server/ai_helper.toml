@@ -11,12 +11,18 @@ model = "claude-haiku-5-5"
 price_in = 0.10
 price_out = 0.50
 
-# Questions one player may ask per day (counted by network address until website accounts exist).
+# Questions one person may ask per day: one browser (it keeps a random id of its own) at one address. Friends who
+# come in over Tailscale all arrive from this PC's address, so the browser's id is what tells them apart.
 # Every question counts, also one answered from the cache, so nobody can hammer the service.
 questions_per_player_per_day = 20
 
-# Total spending per day for everyone together, in US dollars. Once reached, the Arbiter rests until tomorrow.
-# At this model's prices one answer costs well under a tenth of a cent.
+# Questions everyone together may ask per day (a second wall: clearing a browser's id gives a new 20, not more than
+# this). About 150 answers cost well under 15 cents.
+questions_per_day_total = 150
+
+# Total AI spending per day, in US dollars. The wiki box and the Arbiter's helper share one day's tally
+# (.local/ai_spend.json, tools/ai_spend.py): once everything together has spent this much, the wiki box rests until
+# tomorrow. At this model's prices one answer costs well under a tenth of a cent.
 daily_spend_cap = 0.50
 
 # The longest question allowed (letters) and the longest answer shown (letters; longer ones are cut at a sentence).

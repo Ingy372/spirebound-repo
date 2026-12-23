@@ -1569,7 +1569,12 @@ SEARCH_JS = r"""// The wiki's search box: our own script, no outside services. R
     var y=new XMLHttpRequest(); y.open('POST','api/ask'); y.setRequestHeader('Content-Type','application/json');
     y.onload=function(){ btn.disabled=false; try{ var r=JSON.parse(y.responseText); if(r.status==='offline')rest(r.answer); else say(r.answer, r.links); }catch(e){ say(ERR); } };
     y.onerror=function(){ btn.disabled=false; say(ERR); };
-    y.send(JSON.stringify({question:text})); });
+    y.send(JSON.stringify({question:text, who:who()})); });
+  // this browser's own random id: friends behind one address each get their own daily count (tools/ask_arbiter.py)
+  function who(){ try{ var w=localStorage.getItem('arbiter-who'); if(!w||!/^[A-Za-z0-9]{16,40}$/.test(w)){
+    w=''; var c='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    for(var i=0;i<24;i++){ w+=c.charAt(Math.floor(Math.random()*c.length)); } localStorage.setItem('arbiter-who',w); }
+    return w; }catch(e){ return ''; } }
 })();
 """
 
