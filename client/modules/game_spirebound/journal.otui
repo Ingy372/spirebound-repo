@@ -1,7 +1,6 @@
 SpireTabButton < Button
   height: 22
-  width: 72
-  margin-right: 3
+  width: 100
   font: verdana-11px-rounded
 
 MainWindow
@@ -16,9 +15,12 @@ MainWindow
     anchors.left: parent.left
     anchors.right: parent.right
     margin-top: 4
-    height: 24
+    height: 50
     layout:
-      type: horizontalBox
+      type: grid
+      cell-size: 100 22
+      cell-spacing: 3
+      flow: true
 
   ScrollablePanel
     id: body

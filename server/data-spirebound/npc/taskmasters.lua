@@ -15,7 +15,7 @@ local JOBS = {
 local JOB_DEFAULT = "I keep this floor's task board: what needs hunting, and who gets paid for it."
 
 local function openMenu(player, floor)
-	SpireClient.send(player, SpireTasks.menu(player, floor))
+	SpireTasks.open(player, floor)
 end
 
 for floor, npcName in pairs(SpireTasks.MASTERS) do

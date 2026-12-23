@@ -66,7 +66,7 @@ function SpireTasks.handleRequest(player, buffer)
 	if text then
 		player:sendTextMessage(ok and MESSAGE_EVENT_ADVANCE or MESSAGE_FAILURE, text)
 	end
-	SpireClient.send(player, SpireTasks.menu(player, floor))
+	SpireTasks.open(player, floor)
 	return ok
 end
 

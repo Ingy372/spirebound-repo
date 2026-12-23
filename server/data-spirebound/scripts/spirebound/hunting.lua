@@ -2,9 +2,9 @@
 -- The rules live in lib/spirebound/hunting_guide.lua (generated from maps/floor1_plan.py, see BESTIARY.md).
 local hunt = TalkAction("!hunt")
 function hunt.onSay(player, words, param)
-	player:sendTextMessage(MESSAGE_STATUS, SpireHunt.advice(player:getLevel()))
+	player:sendTextMessage(MESSAGE_STATUS, SpireHunt.adviceFor(player))
 	-- how busy the grounds for your level are right now (the crowd system, FLOOR1_WILDS_PLAN.md Part 7)
-	local r = SpireHunt.recommend(player:getLevel())
+	local r = SpireHunt.recommend(player:getLevel(), SpireHunt.classOf(player))
 	for _, c in ipairs({ r.xp or false, r.money or false }) do
 		local line = c and SpireCrowd.statusLine(c.id)
 		if line then
@@ -24,10 +24,11 @@ function advance.onAdvance(player, skill, oldLevel, newLevel)
 	if skill ~= SKILL_LEVEL or player:getVocation():getId() == 0 then
 		return true
 	end
-	local before, after = SpireHunt.recommend(oldLevel), SpireHunt.recommend(newLevel)
+	local cls = SpireHunt.classOf(player)
+	local before, after = SpireHunt.recommend(oldLevel, cls), SpireHunt.recommend(newLevel, cls)
 	local was, now = before.xp and before.xp.id, after.xp and after.xp.id
 	if was ~= now or (before.money and before.money.id) ~= (after.money and after.money.id) then
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Level " .. newLevel .. "! " .. SpireHunt.advice(newLevel))
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Level " .. newLevel .. "! " .. SpireHunt.advice(newLevel, cls))
 	end
 	return true
 end

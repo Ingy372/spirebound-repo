@@ -15,24 +15,25 @@ SpireHooks.xp("difficulty", function(player, target, exp, rawExp)
 	return math.floor(withBonus * SpireCavebot.xpFactor(player) * SpireSiege.factor(player) * focus)
 end)
 
--- Heavier death XP loss for Hardcore (and for Death Game deaths saved by PvP)
-local lose = EventCallback("SpireDifficultyLoseXp")
-function lose.playerOnLoseExperience(player, exp)
+-- Heavier death XP loss for Hardcore (and for Death Game deaths saved by PvP), none for a Normal climber below 30.
+-- Through SpireHooks (lib/spirebound/hooks.lua): until 2026-12-23 this was an EventCallback, which Canary 3.6.1 hands
+-- only a copy of the amount, so the engine took its own loss and printed it ("You lost 415 experience" to a level-12
+-- Normal climber it then said was spared; first-hours playtest). The engine's own Player:onLoseExperience is
+-- honoured: the amount returned here is the amount taken and the amount the death message names.
+SpireHooks.lose("difficulty", function(player, exp)
 	local lost = Difficulty.finalDeathLoss(Difficulty.get(player), exp, player:getLevel(), player:getExperience())
 	if lost == 0 and exp > 0 and player:getHealth() <= 0 then -- G12 (a real death, not a GM taking levels away): the catch-up rule kept it all; say so after the respawn (the death window doesn't)
 		player:kv():scoped("spirebound"):set("youngGrace", exp)
 	end
 	lost = math.floor(lost * SpirePvP.deathLossMultiplier(player:getSkull()))
 	if player:getHealth() <= 0 then
-		-- Party playtest 2026-11-26 (hand-off P1-5b): Canary 3.6.1 takes the engine's loss whatever this callback returns
-		-- (a level-25 Normal Mystic lost 19,757 experience and was told she was spared). So the experience the player
-		-- should end with is written down here and set right at the next login, i.e. after the respawn
-		-- (SpireDifficulty.settleExperience). If the engine ever honours the return, the login finds nothing to fix.
+		-- Kept as a safety net (party playtest 2026-11-26, hand-off P1-5b): the experience the player should end with is
+		-- written down and set right at the next login (SpireDifficulty.settleExperience). Now that the engine takes
+		-- the returned amount, the login finds nothing to fix.
 		player:kv():scoped("spirebound"):set("deathExpTarget", math.max(0, player:getExperience() - lost))
 	end
 	return lost
-end
-lose:register()
+end)
 
 -- Catch-up: skills train twice as fast below level 50 (DESIGN.md 15)
 SpireHooks.skill("difficulty", function(player, skill, tries)

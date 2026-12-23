@@ -72,7 +72,11 @@ function SpireTasksUi.show(data)
       w:getChildById('look'):setOutfit({ type = look[1], head = look[2] or 0, body = look[3] or 0, legs = look[4] or 0, feet = look[5] or 0 })
     end
     w:getChildById('name'):setText(row.monster)
-    w:getChildById('info'):setText(string.format('Hunt %d   -   %d gold   -   %s', row.count, row.gold, plural(row.points, 'task point')))
+    local info = string.format('Hunt %d   -   %d gold   -   %s', row.count, row.gold, plural(row.points, 'task point'))
+    if type(row.lo) == 'number' then -- the levels its hunting grounds suit (first-hours playtest, 2026-12-23)
+      info = info .. string.format('   -   levels %d-%d%s', row.lo, row.hi or row.lo, row.fit == 0 and ' (your level)' or '')
+    end
+    w:getChildById('info'):setText(info)
     local b = w:getChildById('take')
     if row.status == 'active' then
       b:setText('Your task')

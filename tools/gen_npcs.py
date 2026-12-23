@@ -410,7 +410,7 @@ def render(d):
                                "\t\treturn false\n"
                                "\tend\n" for words, said in d.get("talk", []))
                      + "\tif SpireHunt and MsgContains(msg, \"hunt\") then\n"
-                     "\t\tnpcHandler:say(SpireHunt.advice(player:getLevel()), npc, player)\n"
+                     "\t\tnpcHandler:say(SpireHunt.adviceFor(player), npc, player)\n"
                      "\t\treturn false\n"
                      "\tend\n"
                      "\treturn true\n"

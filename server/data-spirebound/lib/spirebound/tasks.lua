@@ -106,6 +106,89 @@ function SpireTasks.cancel(player)
 	return true, "Task dropped."
 end
 
+-- The levels a task's monster is hunted at: the lowest and highest level of the Floor 1 hunting grounds it lives in
+-- (lib/spirebound/hunting_guide.lua), or nil when the guide does not list it (other floors, caves, bosses).
+function SpireTasks.levels(t)
+	local lo, hi
+	if t.floor ~= 1 or not SpireHunt then
+		return nil
+	end
+	for _, c in ipairs(SpireHunt.camps) do
+		for _, m in ipairs(c.monsters) do
+			if m == t.monster then
+				lo, hi = math.min(lo or c.lo, c.lo), math.max(hi or c.hi, c.hi)
+			end
+		end
+	end
+	return lo, hi
+end
+
+-- Pure: how a task suits a level. 0: its grounds' range includes the level. 1: later (above the level). 2: earlier
+-- (below it). 3: not on the guide.
+function SpireTasks.fit(lo, hi, level)
+	if not lo then
+		return 3
+	end
+	if level >= lo and level <= hi then
+		return 0
+	end
+	return (lo > level) and 1 or 2
+end
+
+-- Pure: the menu's rows in the order a player wants them (first-hours playtest, 2026-12-23: a level-5 climber was shown
+-- all 30 of Floor 1's tasks in table order, Chain Ghouls beside Field Rats): the tasks for the player's level first,
+-- then the next ones up from the nearest, then the ones already outgrown, then the rest in table order.
+function SpireTasks.sortForLevel(rows)
+	for i, r in ipairs(rows) do
+		r.order = i
+	end
+	table.sort(rows, function(a, b)
+		if a.fit ~= b.fit then
+			return a.fit < b.fit
+		end
+		if a.fit == 1 and a.lo ~= b.lo then
+			return a.lo < b.lo
+		end
+		if a.fit == 2 and a.hi ~= b.hi then
+			return a.hi > b.hi
+		end
+		return a.order < b.order
+	end)
+	for _, r in ipairs(rows) do
+		r.order = nil
+	end
+	return rows
+end
+
+-- Open a taskmaster's window, and close it once the player walks away from every taskmaster (first-hours playtest,
+-- 2026-12-23: the window stayed open across town). Checked every second while the window is open, for up to an hour.
+SpireTasks.watching = SpireTasks.watching or {}
+function SpireTasks.open(player, floor)
+	SpireClient.send(player, SpireTasks.menu(player, floor))
+	local pid = player:getId()
+	local token = (SpireTasks.watching[pid] or 0) + 1
+	SpireTasks.watching[pid] = token
+	local function watch(left)
+		if SpireTasks.watching[pid] ~= token then
+			return -- a newer window took over
+		end
+		local p = Player(pid)
+		if not p then
+			SpireTasks.watching[pid] = nil
+			return
+		end
+		if not SpireTasks.nearMaster(p) then
+			SpireTasks.watching[pid] = nil
+			SpireClient.send(p, { t = "tasksclose" })
+			return
+		end
+		if left > 0 then
+			addEvent(watch, 1000, left - 1)
+		end
+	end
+	addEvent(watch, 1000, 3600)
+end
+
 -- The menu a taskmaster shows (sent to the client as {t="tasks", ...})
 function SpireTasks.menu(player, floor)
 	local s = SpireTasks.scope(player)
@@ -122,8 +205,11 @@ function SpireTasks.menu(player, floor)
 		if o then
 			look = { o.lookType or 0, o.lookHead or 0, o.lookBody or 0, o.lookLegs or 0, o.lookFeet or 0 }
 		end
-		table.insert(rows, { id = t.id, monster = t.monster, count = t.count, gold = t.gold, points = t.points, status = status, wait = wait, look = look })
+		local lo, hi = SpireTasks.levels(t)
+		table.insert(rows, { id = t.id, monster = t.monster, count = t.count, gold = t.gold, points = t.points, status = status,
+			wait = wait, look = look, lo = lo or false, hi = hi or false, fit = SpireTasks.fit(lo, hi, player:getLevel()) })
 	end
+	SpireTasks.sortForLevel(rows)
 	local active = nil
 	if activeTask then
 		active = { id = activeTask.id, monster = activeTask.monster, count = activeTask.count, kills = math.min(s:get("kills") or 0, activeTask.count), floor = activeTask.floor, gold = activeTask.gold, points = activeTask.points }

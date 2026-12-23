@@ -126,10 +126,10 @@ def build_ladder() -> list[dict]:
         monsters = [m for m, _, _ in c["mix"]]
         rows.append(dict(id=c["id"], title=c["title"], lo=c["levels"][0], hi=c["levels"][1], role=c["role"], monsters=monsters,
                          where=route(c), note=c["note"], zone=c["zone"], area=c["w"] * c["h"], kind=kind_text(c),
-                         den=c.get("den")))
+                         den=c.get("den"), type=c["type"], cls=c.get("cls", "")))
     rows.append(dict(id=APEX["id"], title=APEX["title"], lo=APEX["levels"][0], hi=APEX["levels"][1], role="xp+money",
                      monsters=["Stonehorn Ram"], where=route(APEX), note=APEX["note"], zone="contested", area=44 * 44,
-                     kind=kind_text(APEX)))
+                     kind=kind_text(APEX), type=APEX["type"], cls=""))
     return sorted(rows, key=lambda r: (r["lo"], r["hi"]))
 
 
@@ -159,32 +159,63 @@ def write_lua(ladder: list[dict]) -> None:
     for r in ladder:
         mons = ", ".join(lua_string(m) for m in r["monsters"])
         out.append(f"\t{{ id = {lua_string(r['id'])}, title = {lua_string(r['title'])}, lo = {r['lo']}, hi = {r['hi']}, role = {lua_string(r['role'])}, "
-                   f"zone = {lua_string(r['zone'])}, kind = {lua_string(r['kind'])}, monsters = {{ {mons} }}, where = {lua_string(r['where'])}, note = {lua_string(r['note'])} }},")
+                   f"zone = {lua_string(r['zone'])}, type = {lua_string(r['type'])}, cls = {lua_string(r['cls'])}, kind = {lua_string(r['kind'])}, monsters = {{ {mons} }}, where = {lua_string(r['where'])}, note = {lua_string(r['note'])} }},")
     out.append("} }")
     out.append(LUA_RULES)
     (ROOT / "server" / "data-spirebound" / "lib" / "spirebound" / "hunting_guide.lua").write_text("\n".join(out) + "\n", encoding="utf-8", newline="\n")
 
 
 LUA_RULES = '''
--- Pure: what to hunt at `level`. Returns { xp = camp or nil, money = camp or nil, next = camp or nil, beyond = bool }.
--- xp: the best experience ground you are ready for (the hardest camp whose range includes your level).
--- money: the best coin ground for your level. next: the first ground you have not reached yet.
-function SpireHunt.recommend(level)
+-- The classes by base vocation (1 Arcanist, 2 Mystic, 3 Ranger, 4 Vanguard).
+SpireHunt.CLASS = { [1] = "Arcanist", [2] = "Mystic", [3] = "Ranger", [4] = "Vanguard" }
+
+-- How well a ground suits a class (first-hours playtest, 2026-12-23: every class was sent to the hardest ground of its
+-- level, so a level 9 Arcanist went to Boar Meadow, a Vanguard ground, and died three times there; Waspgrass Fields,
+-- the Arcanist ground, gave level 10 in five minutes). 3: the class's own ground. 2: a training or mixed ground, good
+-- for everyone. 1: another class's ground ("other classes can hunt it, just slower"). 0: a group ground, named only
+-- when nothing else fits the level. No class (the Arrival Yard, or a level-only question): every ground counts the
+-- same as before, the hardest first.
+function SpireHunt.fit(c, cls)
+	if c.type == "group" or c.type == "large" then
+		return 0
+	end
+	if not cls or cls == "" then
+		return 2
+	end
+	if c.type == "class" then
+		return (c.cls == cls) and 3 or 1
+	end
+	return 2
+end
+
+-- Pure: what to hunt at `level` for the class `cls` ("Arcanist", "Mystic", "Ranger", "Vanguard" or nil).
+-- Returns { xp = camp or nil, money = camp or nil, next = camp or nil, beyond = bool }.
+-- xp: the experience ground that suits the class best among those whose range includes the level (then the hardest).
+-- money: the coin ground chosen the same way. next: the first ground you have not reached yet (never another class's own ground).
+function SpireHunt.recommend(level, cls)
 	local best = { xp = nil, money = nil, next = nil, beyond = false }
+	local function better(c, have)
+		if not have then
+			return true
+		end
+		local a, b = SpireHunt.fit(c, cls), SpireHunt.fit(have, cls)
+		if a ~= b then
+			return a > b
+		end
+		return c.lo > have.lo
+	end
 	local top = 0
 	for _, c in ipairs(SpireHunt.camps) do
 		top = math.max(top, c.hi)
 		if level >= c.lo and level <= c.hi then
 			local slot = (c.role == "money") and "money" or "xp"
-			if not best[slot] or c.lo > best[slot].lo then
+			if better(c, best[slot]) then
 				best[slot] = c
 			end
-			if c.role == "xp+money" then
-				if not best.money or c.lo > best.money.lo then
-					best.money = c
-				end
+			if c.role == "xp+money" and better(c, best.money) then
+				best.money = c
 			end
-		elseif c.lo > level and (not best.next or c.lo < best.next.lo) then
+		elseif c.lo > level and SpireHunt.fit(c, cls) ~= 1 and (not best.next or c.lo < best.next.lo) then
 			best.next = c
 		end
 	end
@@ -192,13 +223,19 @@ function SpireHunt.recommend(level)
 	return best
 end
 
+-- The class of a player ("Arcanist"...), or nil before a path is chosen.
+function SpireHunt.classOf(player)
+	local ok, id = pcall(function() return player:getVocation():getBaseId() end)
+	return ok and SpireHunt.CLASS[id] or nil
+end
+
 local function describe(c)
 	return string.format("%s (%s, levels %d-%d): %s", table.concat(c.monsters, " and "), c.title, c.lo, c.hi, c.where)
 end
 
--- Pure: the advice text for a level
-function SpireHunt.advice(level)
-	local r = SpireHunt.recommend(level)
+-- Pure: the advice text for a level (and a class, when known)
+function SpireHunt.advice(level, cls)
+	local r = SpireHunt.recommend(level, cls)
 	local parts = {}
 	if r.beyond then
 		return "You have outgrown Floor 1's hunting grounds. The Old Watchtower is still rewarding, the Underkeep hides stronger prey, and the Gate Hound and the Axe-Lord stand between you and Floor 2."
@@ -218,6 +255,11 @@ function SpireHunt.advice(level)
 		table.insert(parts, "Try the grounds around Hearthgate.")
 	end
 	return table.concat(parts, " ")
+end
+
+-- The advice for a player: their level and their class.
+function SpireHunt.adviceFor(player)
+	return SpireHunt.advice(player:getLevel(), SpireHunt.classOf(player))
 end
 '''
 
@@ -299,7 +341,7 @@ def write_md(ladder: list[dict]) -> None:
     L.append("- The ladder lives in `maps/floor1_plan.py`. The map builder draws each ground at its position and places its monsters "
              "(about one monster per 30 tiles, in groups of at most nine, never closer than eight tiles apart).")
     L.append("- `tools/gen_bestiary.py` turns the same data into this file and into `lib/spirebound/hunting_guide.lua`.")
-    L.append("- In game, `SpireHunt.recommend(level)` picks the hardest experience ground and the hardest money ground whose level range includes the player, "
+    L.append("- In game, `SpireHunt.recommend(level, class)` picks, among the grounds whose level range includes the player, the player's own class ground first, then a training or mixed ground, then another class's ground (group grounds only when nothing else fits), the hardest first, "
              "plus the next ground to aim for. `!hunt` and several NPCs use it.")
     L.append("- Later floors follow the same recipe: one plan file per floor, camps in level order, an apex spawn, a field boss and a floor boss.")
     (ROOT / "BESTIARY.md").write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")

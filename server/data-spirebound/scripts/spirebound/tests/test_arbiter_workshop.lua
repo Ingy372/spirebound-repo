@@ -60,3 +60,12 @@ SpireTest.add("arbiter v2: a one-of-a-kind in the game, and its name is gone for
 		m:remove()
 	end
 end)
+
+SpireTest.add("arbiter workshop: the bounty line names its monster in the plural", function()
+	SpireTest.eq(A.plural("Field Rat", 38), "Field Rats", "rats")
+	SpireTest.eq(A.plural("Field Rat", 1), "Field Rat", "one rat")
+	SpireTest.eq(A.plural("Meadow Wolf", 10), "Meadow Wolves", "wolves")
+	SpireTest.eq(A.plural("Bandit Crossbowman", 12), "Bandit Crossbowmen", "crossbowmen")
+	SpireTest.eq(A.plural("Meadow Wasp", 20), "Meadow Wasps", "wasps")
+end)
+

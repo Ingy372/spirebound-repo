@@ -174,7 +174,7 @@ function skip.onStepIn(creature, item, position, fromPosition)
 	local temple = player:getTown() and player:getTown():getTemplePosition() or point("temple_hearthgate")
 	player:teleportTo(temple)
 	temple:sendMagicEffect(CONST_ME_TELEPORT)
-	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Welcome to Hearthgate. " .. SpireHunt.advice(player:getLevel()) .. " Say !hunt any time to hear this again.")
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Welcome to Hearthgate. " .. SpireHunt.adviceFor(player) .. " Say !hunt any time to hear this again.")
 	return true
 end
 if WorldPoints.proving_skip then
@@ -250,7 +250,7 @@ function death.onDeath(creature, corpse, killer, mostDamageKiller, lastHitUnjust
 			SpireProving.close(pi, temple)
 		end
 		if p then
-			p:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Welcome to Hearthgate. " .. SpireHunt.advice(p:getLevel()) .. " Say !hunt any time to hear this again.")
+			p:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Welcome to Hearthgate. " .. SpireHunt.adviceFor(p) .. " Say !hunt any time to hear this again.")
 		end
 	end, 10000)
 	return true

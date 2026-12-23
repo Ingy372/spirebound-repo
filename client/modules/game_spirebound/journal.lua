@@ -23,7 +23,16 @@ local COMMANDS = {
   { '!dusk', 'My Dusk writ and Dusk Marks (from level 30)' }, { '!bestiary', 'My Floor 1 bestiary' },
   { '!finds', 'My Floor 1 Discoveries' }, { '!finds anonymous', 'Hide or show my name in find announcements' }, { '!aura', 'My auras (add: name or off)', true }, { '!title', 'My titles: choose the one others see (add: name or off)', true },
 }
-local current = 'tonight'
+-- The first page: "How do I" for a climber below level 10, "Tonight" for everyone else (first-hours playtest,
+-- 2026-12-23: a new player's first Journal was a wall of tonight's events). After that, the last tab opened.
+local current = nil
+local function firstTab()
+  local player = g_game.getLocalPlayer()
+  if player and player:getLevel() < 10 then
+    return 'howto'
+  end
+  return 'tonight'
+end
 local LABELS = {
   pt = { tonight = 'Esta noite', bestiary = 'Bestiário', upgrade = 'Melhoria', secrets = 'Segredos', discoveries = 'Descobertas', fishing = 'Pesca', quests = 'Missões', task = 'Tarefa', chronicle = 'Crônica', top = 'Top', memorial = 'Memorial', howto = 'Como faço', commands = 'Comandos', close = 'Fechar', journal = 'Diário', loading = 'carregando...' },
   es = { tonight = 'Esta noche', bestiary = 'Bestiario', upgrade = 'Mejora', secrets = 'Secretos', discoveries = 'Descubrimientos', fishing = 'Pesca', quests = 'Misiones', task = 'Tarea', chronicle = 'Crónica', top = 'Top', memorial = 'Memorial', howto = 'Cómo hago', commands = 'Comandos', close = 'Cerrar', journal = 'Diario', loading = 'cargando...' },
@@ -124,5 +133,5 @@ function SpireJournalUi.toggle()
   win:show()
   win:raise()
   win:focus()
-  request(current)
+  request(current or firstTab())
 end

@@ -6,7 +6,8 @@
 -- A script adds its factor with SpireHooks.xp(name, fn) or SpireHooks.skill(name, fn); fn returns the new amount.
 -- Order: the order the scripts are named in ORDER (so the bookkeeping of the difficulty bonus sees the same amounts
 -- on every start), then any others by name.
-SpireHooks = SpireHooks or { xpFns = {}, skillFns = {} }
+SpireHooks = SpireHooks or { xpFns = {}, skillFns = {}, loseFns = {} }
+SpireHooks.loseFns = SpireHooks.loseFns or {}
 
 local ORDER = { boost = 1, beacons = 2, events = 3, difficulty = 4 }
 
@@ -31,6 +32,19 @@ end
 
 function SpireHooks.skill(name, fn)
 	SpireHooks.skillFns[name] = fn
+end
+
+-- Experience lost at a death (2026-12-23): fn(player, exp) returns the new amount. The engine takes what comes back and
+-- names it in its "You lost N experience" line (Player:onLoseExperience, enabled by tools/build_server.py).
+function SpireHooks.lose(name, fn)
+	SpireHooks.loseFns[name] = fn
+end
+
+function SpireHooks.loseExperience(player, exp)
+	for _, name in ipairs(sorted(SpireHooks.loseFns)) do
+		exp = SpireHooks.loseFns[name](player, exp) or exp
+	end
+	return math.max(0, math.floor(exp))
 end
 
 -- The engine gives (exp * (1 + boost% + lowLevel%)) * stamina * baseRate. Q83 (Jay, 2026-11-27: Floor 1 should take

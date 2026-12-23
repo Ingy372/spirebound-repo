@@ -283,7 +283,7 @@ function HR.talk(npc, handler, player, msg, name)
 		return true
 	end
 	if SpireHunt and MsgContains(lower, "hunt") then
-		say(SpireHunt.advice(player:getLevel()))
+		say(SpireHunt.adviceFor(player))
 		return true
 	end
 	return false

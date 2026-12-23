@@ -277,13 +277,31 @@ function A.postBounty(force)
 	end
 	A.bounty = { id = id, ground = gid, monster = monster, wanted = wanted, done = 0, pay = pay, untilTime = untilTime, status = "open", by = {}, names = {} }
 	A.setState("bounty_last", now())
-	local line = string.format("The ledger wants %d %s culled in %s within %d hours. %d gold, shared by kills.", wanted, monster, g.title, hours, pay)
+	local line = string.format("The ledger wants %d %s culled in %s within %d hours. %d gold, shared by kills.", wanted, A.plural(monster, wanted), g.title, hours, pay)
 	A.bounty.line = line
 	Game.broadcastMessage(line, MESSAGE_EVENT_ADVANCE)
 	A.recordMove("bounty", id, "", string.format("%d %s at %s for %d gold", wanted, monster, gid, pay), why)
 	logger.info("[Spirebound] Arbiter bounty {} posted: {} {} at {} for {} gold ({}; task {} kills for {} gold)", id, wanted, monster, gid, pay, why or "",
 		task.count, task.gold)
 	return A.bounty
+end
+
+-- Pure: a monster's name for a count (first-hours playtest, 2026-12-23: "The ledger wants 38 Field Rat culled").
+function A.plural(name, n)
+	if n == 1 then
+		return name
+	end
+	local lower = name:lower()
+	if lower:sub(-3) == "man" then
+		return name:sub(1, -3) .. "en" -- Bandit Crossbowman -> Bandit Crossbowmen
+	elseif lower:sub(-4) == "wolf" then
+		return name:sub(1, -2) .. "ves" -- Meadow Wolf -> Meadow Wolves
+	elseif lower:match("[^aeiou]y$") then
+		return name:sub(1, -2) .. "ies"
+	elseif lower:match("[sxz]$") or lower:match("[cs]h$") then
+		return name .. "es"
+	end
+	return name .. "s"
 end
 
 function A.finishBounty()

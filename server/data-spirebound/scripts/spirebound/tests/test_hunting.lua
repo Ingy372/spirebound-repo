@@ -43,3 +43,43 @@ SpireTest.add("hunting: promotion vocations exist for all four paths", function(
 		SpireTest.eq(Vocation(id + 4):getBaseId(), id, "promotion keeps its base path")
 	end
 end)
+
+-- First-hours playtest, 2026-12-23: a level 9 Arcanist was sent to Boar Meadow (a Vanguard ground) and died three times.
+SpireTest.add("hunting: each class is sent to its own ground or a shared one, never another class's, at every level", function()
+	for _, cls in pairs(SpireHunt.CLASS) do
+		for level = 1, 40 do
+			local r = SpireHunt.recommend(level, cls)
+			SpireTest.eq(r.xp ~= nil or r.money ~= nil, true, cls .. " level " .. level .. " has somewhere to hunt")
+			for _, slot in ipairs({ "xp", "money" }) do
+				local c = r[slot]
+				if c and c.type == "class" and c.cls ~= cls then
+					-- allowed only when the level has no own-class, training or mixed ground of that kind at all
+					for _, o in ipairs(SpireHunt.camps) do
+						local kind = (o.role == "money") and "money" or "xp"
+						if (kind == slot or (slot == "money" and o.role == "xp+money")) and level >= o.lo and level <= o.hi
+							and SpireHunt.fit(o, cls) >= 2 then
+							error(cls .. " level " .. level .. " " .. slot .. ": sent to " .. c.title .. " (" .. c.cls
+								.. " ground) though " .. o.title .. " fits")
+						end
+					end
+				end
+			end
+		end
+	end
+	SpireTest.eq(SpireHunt.recommend(9, "Arcanist").xp.id, "wasp_fields", "level 9 Arcanist: Waspgrass Fields")
+	SpireTest.eq(SpireHunt.recommend(9, "Vanguard").xp.id, "boar_meadow", "level 9 Vanguard: Boar Meadow")
+	SpireTest.eq(SpireHunt.recommend(9, "Ranger").xp.type ~= "class", true, "level 9 Ranger: a shared ground")
+	SpireTest.eq(SpireHunt.recommend(15, "Mystic").xp.id, "thornsnap_hollow", "level 15 Mystic: Thornsnap Hollow")
+	SpireTest.eq(SpireHunt.recommend(15, "Ranger").money.id, "reed_marsh", "level 15 Ranger money: Reedmarsh")
+	SpireTest.eq(SpireHunt.advice(9, "Arcanist"):find("Boar Meadow", 1, true), nil, "the Arcanist's level 9 advice leaves out Boar Meadow")
+end)
+
+SpireTest.add("hunting: the advice reads a player's class from the vocation", function()
+	local p = {}
+	function p:getLevel() return 9 end
+	function p:getVocation() return { getBaseId = function() return 1 end } end
+	SpireTest.eq(SpireHunt.classOf(p), "Arcanist", "base vocation 1 is the Arcanist")
+	SpireTest.eq(SpireHunt.adviceFor(p):find("Waspgrass Fields", 1, true) ~= nil, true, "the advice names Waspgrass Fields")
+	function p:getVocation() return { getBaseId = function() return 0 end } end
+	SpireTest.eq(SpireHunt.classOf(p), nil, "no class before a path is chosen")
+end)

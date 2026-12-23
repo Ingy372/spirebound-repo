@@ -26,3 +26,13 @@ function Player:onGainSkillTries(skill, tries)
 	end
 	return out
 end
+
+-- Experience lost at a death (first-hours playtest, 2026-12-23): Canary passes the amount to this function by reference
+-- and takes what it returns, then names it in "You lost N experience"; the EventCallback version only gets a copy.
+-- tools/build_server.py switches this event on in data/events/events.xml (it ships switched off).
+function Player:onLoseExperience(exp)
+	if SpireHooks and SpireHooks.loseExperience then
+		return SpireHooks.loseExperience(self, exp)
+	end
+	return exp
+end

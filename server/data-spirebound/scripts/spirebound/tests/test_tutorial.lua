@@ -85,3 +85,28 @@ SpireTest.add("tutorial: a cheese seen in the backpack opens the loot gate even 
 		store:remove(s)
 	end
 end)
+
+-- First-hours playtest, 2026-12-23: 48 cheese from the cellar made the Proving's loot "too heavy".
+SpireTest.add("tutorial: a rat leaves no cheese for someone who already carries enough", function()
+	local pos = WorldPoints.tutorial_pen
+	local function body()
+		local c = Game.createItem(2853, 1, pos) -- a bag stands in for the rat's body
+		c:addItem(SpireTutorial.CHEESE, 1)
+		c:addItem(3031, 2)
+		return c
+	end
+	local function owner(n) return { getItemCount = function(_, id) return id == SpireTutorial.CHEESE and n or 0 end } end
+	local a = body()
+	SpireTest.eq(SpireTutorial.trimCheese(a, owner(0)), 0, "a new player gets the cheese")
+	SpireTest.eq(a:getItemCountById(SpireTutorial.CHEESE), 1, "it stays in the body")
+	local b2 = body()
+	SpireTest.eq(SpireTutorial.trimCheese(b2, owner(SpireTutorial.CHEESE_ENOUGH)), 1, "enough already: the cheese is taken out")
+	SpireTest.eq(b2:getItemCountById(SpireTutorial.CHEESE), 0, "no cheese left in the body")
+	SpireTest.eq(b2:getItemCountById(3031), 2, "the coins stay")
+	SpireTest.eq(SpireTutorial.trimCheese(body(), nil), 0, "no owner: left alone")
+	SpireTest.eq(SpireTutorial.DOORWAY_HINT:find("safe", 1, true) ~= nil, true, "the cellar doorway hint says it is safe")
+	for _, it in ipairs(Tile(pos):getItems() or {}) do
+		if it:getId() == 2853 then it:remove() end
+	end
+end)
+

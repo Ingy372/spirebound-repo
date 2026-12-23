@@ -23,17 +23,17 @@ Level ranges overlap on purpose, so there is always a choice. Type `!hunt` in ga
 | 2 | 3-7 | **Toad Pond** | experience | Hopper Toad, Field Rat | leave Hearthgate by the east gate, follow the road east about 25 steps, then follow the road south-east about 10 steps, then follow the road north about 5 steps to its south entrance |
 | 3 | 5-10 | **Sproutling Glade** | experience | Sproutling, Hopper Toad | leave Hearthgate by the south gate, follow the road west about 30 steps to its north entrance |
 | 4 | 7-12 | **Waspgrass Fields** | experience | Meadow Wasp | leave Hearthgate by the north gate, follow the road north about 35 steps to its east entrance |
-| 5 | 9-15 | **Boar Meadow** | experience | Bristle Boar | leave Hearthgate by the west gate, walk south about 30 steps, then follow the road west about 10 steps, then follow the road south about 25 steps to its north entrance |
+| 5 | 9-15 | **Boar Meadow** | experience | Bristle Boar | leave Hearthgate by the west gate, walk south about 30 steps, then follow the road west about 10 steps, then follow the road south about 20 steps to its north entrance |
 | 6 | 11-16 | **Burrow Hills** | experience | Burrow Mole, Bristle Boar | leave Hearthgate by the north gate, follow the road north about 35 steps, then follow the road east about 10 steps to its west entrance |
-| 7 | 12-18 | **Wolf Copse** | experience | Meadow Wolf, Grey Alpha | leave Hearthgate by the west gate, follow the road west about 55 steps, then follow the road north about 25 steps, then walk west about 20 steps, then follow the road south about 25 steps to its east entrance |
+| 7 | 12-18 | **Wolf Copse** | experience | Meadow Wolf, Grey Alpha | leave Hearthgate by the west gate, follow the road west about 55 steps, then follow the road north about 30 steps, then walk west about 15 steps, then follow the road south about 20 steps to its east entrance |
 | 8 | 14-19 | **Reedmarsh** | money | Reed Snapper | leave Hearthgate by the west gate, follow the road west about 100 steps, then follow the road south about 75 steps to its north entrance |
-| 9 | 14-20 | **The Bramble Run** | experience | Meadow Wolf, Thornsnap, Grey Alpha | leave Hearthgate by the north gate, follow the road north about 135 steps, then follow the road west about 65 steps, then follow the road north about 25 steps to its south entrance |
+| 9 | 14-20 | **The Bramble Run** | experience | Meadow Wolf, Thornsnap, Grey Alpha | leave Hearthgate by the north gate, follow the road north about 135 steps, then follow the road west about 60 steps, then follow the road north about 25 steps to its south entrance |
 | 10 | 14-20 | **Thornsnap Hollow** | experience | Thornsnap, Bristle Boar | leave Hearthgate by the north gate, follow the road north about 70 steps, then follow the road north-west about 15 steps, then follow the road west about 10 steps to its east entrance |
-| 11 | 17-24 | **Shard Fields** | experience | Field Shardling | leave Hearthgate by the east gate, follow the road east about 45 steps, then follow the road south-east about 5 steps, then follow the road east about 25 steps, then follow the road south about 10 steps to its north entrance |
-| 12 | 19-26 | **Smugglers' Ridge** | money | Road Bandit, Bandit Crossbowman, Hedge Hexer, Bandit Captain | leave Hearthgate by the east gate, follow the road north-east about 160 steps, then follow the road north about 165 steps, then follow the road west about 50 steps to its south entrance |
-| 13 | 19-27 | **The Bandit Road** | money | Road Bandit, Bandit Captain | leave Hearthgate by the east gate, follow the road east about 80 steps, then follow the road north about 55 steps, then follow the road north-west about 15 steps to its south entrance |
+| 11 | 17-24 | **Shard Fields** | experience | Field Shardling | leave Hearthgate by the east gate, follow the road east about 45 steps, then follow the road south-east about 10 steps, then follow the road east about 20 steps, then follow the road south about 10 steps to its north entrance |
+| 12 | 19-26 | **Smugglers' Ridge** | money | Road Bandit, Bandit Crossbowman, Hedge Hexer, Bandit Captain | leave Hearthgate by the east gate, follow the road east about 75 steps, then follow the road north-east about 80 steps, then follow the road north about 160 steps, then follow the road west about 50 steps to its south entrance |
+| 13 | 19-27 | **The Bandit Road** | money | Road Bandit, Bandit Captain | leave Hearthgate by the east gate, follow the road east about 75 steps, then follow the road north about 70 steps to its south entrance |
 | 14 | 23-30 | **The Old Quarry** | money | Ruin Sentinel, Ruin Archer, Field Shardling | leave Hearthgate by the north gate, follow the road north about 100 steps, then follow the road east about 10 steps to its west entrance |
-| 15 | 23-30 | **The Fallen Bastion** | money | Ruin Archer, Ruin Sentinel | leave Hearthgate by the east gate, follow the road east about 80 steps, then follow the road north about 140 steps, then follow the road west about 45 steps to its south entrance |
+| 15 | 23-30 | **The Fallen Bastion** | money | Ruin Archer, Ruin Sentinel | leave Hearthgate by the east gate, follow the road east about 80 steps, then follow the road north about 130 steps, then follow the road west about 50 steps to its south entrance |
 | 16 | 28-40 | **The Old Watchtower** | experience and money | Stonehorn Ram | leave Hearthgate by the west gate, follow the road west about 60 steps, then follow the road north about 260 steps to its south entrance |
 
 ### The suggested route
@@ -81,7 +81,7 @@ Sproutlings spit a little poison-green magic. Still inside the Guarded ring arou
 
 | Monster | Health | Experience | Kills per level (start / end) | Drops |
 |---|---|---|---|---|
-| Sproutling | 35 | 13 | 2 / 11 | gold (up to 7), meat (20%), item 3738 (rare, 14%), item 10195 (rare, 8%), item 647 (rare, 5%) |
+| Sproutling | 35 | 13 | 2 / 11 | gold (up to 7), meat (20%), item 3738 (rare, 14%), item 3129 (rare, 8%), item 647 (rare, 5%) |
 | Hopper Toad | 28 | 9 | 3 / 16 | gold (up to 6), item 9640 (rare, 12%), item 30975 (rare, 8%), item 3723 (rare, 8%) |
 
 - **Sproutling:** Spits an earth blast from a few tiles away; step up to it and it stops spitting.
@@ -99,7 +99,7 @@ Fast and stingy, little health. Just north of the city gate, beside the Pass roa
 - **Meadow Wasp:** Fast, low health, poisons. Kill it quickly and let the poison wear off.
 
 ### Boar Meadow  (levels 9-15, experience)
-*leave Hearthgate by the west gate, walk south about 30 steps, then follow the road west about 10 steps, then follow the road south about 25 steps to its north entrance. Safety: open. Who it is for: best for a Vanguard; other classes can hunt it, just slower.*
+*leave Hearthgate by the west gate, walk south about 30 steps, then follow the road west about 10 steps, then follow the road south about 20 steps to its north entrance. Safety: open. Who it is for: best for a Vanguard; other classes can hunt it, just slower.*
 
 Where most climbers spend their first real hours. Boars drop ham. Old Tusk wallows somewhere in here.
 
@@ -125,7 +125,7 @@ Sturdy diggers with plenty of health. Slow and steady experience. Climb the Crow
 - **Bristle Boar:** Straight melee, no tricks. The classic early experience stop. Drops ham: free healing food.
 
 ### Wolf Copse  (levels 12-18, experience)
-*leave Hearthgate by the west gate, follow the road west about 55 steps, then follow the road north about 25 steps, then walk west about 20 steps, then follow the road south about 25 steps to its east entrance. Safety: open. Who it is for: mixed, fine alone and better as a pair.*
+*leave Hearthgate by the west gate, follow the road west about 55 steps, then follow the road north about 30 steps, then walk west about 15 steps, then follow the road south about 20 steps to its east entrance. Safety: open. Who it is for: mixed, fine alone and better as a pair.*
 
 Its party cave, The Alpha's Den, is a group ground: bring 3 or 4 players.
 
@@ -151,7 +151,7 @@ Snappers carry more coins than their level suggests. Good first money run; fishi
 - **Reed Snapper:** Tough shell, slow. It carries more coins than anything else at this level.
 
 ### The Bramble Run  (levels 14-20, experience)
-*leave Hearthgate by the north gate, follow the road north about 135 steps, then follow the road west about 65 steps, then follow the road north about 25 steps to its south entrance. Safety: open. Who it is for: mixed, fine alone and better as a pair.*
+*leave Hearthgate by the north gate, follow the road north about 135 steps, then follow the road west about 60 steps, then follow the road north about 25 steps to its south entrance. Safety: open. Who it is for: mixed, fine alone and better as a pair.*
 
 Wolf packs and thornsnaps share the bramble trails. North of Thornsnap Hollow, below the Pass.
 
@@ -181,7 +181,7 @@ Poison bites; bring antidotes or healing. Good experience for the effort.
 - **Bristle Boar:** Straight melee, no tricks. The classic early experience stop. Drops ham: free healing food.
 
 ### Shard Fields  (levels 17-24, experience)
-*leave Hearthgate by the east gate, follow the road east about 45 steps, then follow the road south-east about 5 steps, then follow the road east about 25 steps, then follow the road south about 10 steps to its north entrance. Safety: open. Who it is for: mixed, fine alone and better as a pair.*
+*leave Hearthgate by the east gate, follow the road east about 45 steps, then follow the road south-east about 10 steps, then follow the road east about 20 steps, then follow the road south about 10 steps to its north entrance. Safety: open. Who it is for: mixed, fine alone and better as a pair.*
 
 Its party cave, Shard Grotto, is a group ground: bring 3 or 4 players.
 
@@ -194,7 +194,7 @@ Shardlings hit with energy and resist it; wands are weak here. Strong experience
 - **Field Shardling:** Hits with energy and shrugs off energy: Arcanist wands do little here. Use fire or melee.
 
 ### Smugglers' Ridge  (levels 19-26, money)
-*leave Hearthgate by the east gate, follow the road north-east about 160 steps, then follow the road north about 165 steps, then follow the road west about 50 steps to its south entrance. Safety: open. Who it is for: mixed, fine alone and better as a pair.*
+*leave Hearthgate by the east gate, follow the road east about 75 steps, then follow the road north-east about 80 steps, then follow the road north about 160 steps, then follow the road west about 50 steps to its south entrance. Safety: open. Who it is for: mixed, fine alone and better as a pair.*
 
 Its party cave, The Ridge Tunnels, is a group ground: bring 3 or 4 players.
 
@@ -211,7 +211,7 @@ The bandits' second camp, up in the north-east firs. Coins, crossbows and hexers
 - **Bandit Captain:** A tough leader who calls two bandits. Drops platinum coins. Take friends the first time.
 
 ### The Bandit Road  (levels 19-27, money)
-*leave Hearthgate by the east gate, follow the road east about 80 steps, then follow the road north about 55 steps, then follow the road north-west about 15 steps to its south entrance. Safety: open. Who it is for: mixed, fine alone and better as a pair.*
+*leave Hearthgate by the east gate, follow the road east about 75 steps, then follow the road north about 70 steps to its south entrance. Safety: open. Who it is for: mixed, fine alone and better as a pair.*
 
 Its party cave, Smugglers' Cellar, is a group ground: bring 3 or 4 players.
 
@@ -243,7 +243,7 @@ Stone sentinels and archers guard the old works. Tough, but arrows and gear sell
 - **Field Shardling:** Hits with energy and shrugs off energy: Arcanist wands do little here. Use fire or melee.
 
 ### The Fallen Bastion  (levels 23-30, money)
-*leave Hearthgate by the east gate, follow the road east about 80 steps, then follow the road north about 140 steps, then follow the road west about 45 steps to its south entrance. Safety: open. Who it is for: mixed, fine alone and better as a pair.*
+*leave Hearthgate by the east gate, follow the road east about 80 steps, then follow the road north about 130 steps, then follow the road west about 50 steps to its south entrance. Safety: open. Who it is for: mixed, fine alone and better as a pair.*
 
 Its party cave, The Bastion Cellars, is a group ground: bring 3 or 4 players.
 
@@ -302,5 +302,5 @@ The floor's apex spawn, for 4 to 8: an easy outer ring of rams, then bandits wit
 
 - The ladder lives in `maps/floor1_plan.py`. The map builder draws each ground at its position and places its monsters (about one monster per 30 tiles, in groups of at most nine, never closer than eight tiles apart).
 - `tools/gen_bestiary.py` turns the same data into this file and into `lib/spirebound/hunting_guide.lua`.
-- In game, `SpireHunt.recommend(level)` picks the hardest experience ground and the hardest money ground whose level range includes the player, plus the next ground to aim for. `!hunt` and several NPCs use it.
+- In game, `SpireHunt.recommend(level, class)` picks, among the grounds whose level range includes the player, the player's own class ground first, then a training or mixed ground, then another class's ground (group grounds only when nothing else fits), the hardest first, plus the next ground to aim for. `!hunt` and several NPCs use it.
 - Later floors follow the same recipe: one plan file per floor, camps in level order, an apex spawn, a field boss and a floor boss.

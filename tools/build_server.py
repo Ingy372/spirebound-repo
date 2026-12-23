@@ -290,6 +290,13 @@ def main(argv: list[str]) -> None:
     if "function Player:onGainExperience" not in text or "function Player:onGainSkillTries" not in text:
         raise SystemExit("core data changed: Player:onGainExperience / onGainSkillTries not found in events/scripts/player.lua")
     events.write_text(text + "\n" + patch, encoding="utf-8")
+    # Player:onLoseExperience ships switched off; Spirebound's death rules set the loss through it (2026-12-23)
+    xml = BUILD / "data" / "events" / "events.xml"
+    xt = xml.read_text(encoding="utf-8")
+    off = '<event class="Player" method="onLoseExperience" enabled="0" />'
+    if off not in xt and 'method="onLoseExperience" enabled="1"' not in xt:
+        raise SystemExit("core data changed: Player onLoseExperience not found in events/events.xml")
+    xml.write_text(xt.replace(off, off.replace('enabled="0"', 'enabled="1"')), encoding="utf-8")
 
     # map: our generated map is part of the datapack (tools/mapgen.py); Canary's sample map only as a fallback
     world = BUILD / "data-spirebound" / "world"

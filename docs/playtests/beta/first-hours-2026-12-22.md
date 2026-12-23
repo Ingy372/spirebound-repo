@@ -41,6 +41,17 @@ experience) ran the whole time, so real pace is slower. Screenshots are local on
 Pace: about an hour of real play to level 10 and the first weapon. Level 15 is 27,000 more experience: about 80 more
 minutes at the Arcanist ground, so level 15 lands near the 2.5-hour mark, slower without the Frenzy event.
 
+## Causes found (2026-12-23, before any change)
+
+1. **No regeneration in town: the engine, set off by us.** Canary (v3.6.1) lets food regeneration heal a player
+   standing in a protection zone only when the player's daily-reward streak (the player's stored value
+   `daily-reward` / `streak`) is at least 2 for health and 3 for mana; at 0 a safe zone heals nothing. Our login
+   override (`server/core-overrides/scripts/creaturescripts/player/login.lua`) switches Canary's daily-reward streak
+   off, because the Season Path replaces it, so the streak is never set and stays 0 for every player: no town, temple
+   or depot ever heals. Outside the walls the same food regeneration works. No config setting changes this; a login
+   script that sets the streak to 3 (health and mana in safe zones, none of the stamina, soul or double bonuses)
+   does.
+
 ## Ranked: what to fix before Jay plays this himself
 
 1. **No regeneration in town.** A new player who goes back to rest sees nothing happen. Find whether it is the engine

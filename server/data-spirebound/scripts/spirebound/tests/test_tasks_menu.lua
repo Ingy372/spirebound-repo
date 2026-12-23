@@ -14,6 +14,7 @@ local function fakePlayer(pos, tag)
 	function p:sendTextMessage(_, m) table.insert(self.msgs, m) end
 	function p:getPosition() return pos end
 	function p:kv() return store end
+	function p:getLevel() return self.level or 5 end
 	return p
 end
 
@@ -112,4 +113,30 @@ SpireTest.add("tasks: take, hunt, report through Taskmaster Rhen's menu", functi
 	s:remove("points")
 	p.bp:remove()
 	far.bp:remove()
+end)
+
+-- First-hours playtest, 2026-12-23: a level-5 climber saw all 30 tasks in table order.
+SpireTest.add("tasks: the menu lists the tasks for the player's level first, with their levels", function()
+	local pos = masterPosition("Taskmaster Rhen")
+	local p = fakePlayer(Position(pos.x, pos.y + 1, pos.z), "levels")
+	p.level = 5
+	local list = SpireTasks.menu(p, 1).list
+	SpireTest.eq(list[1].fit, 0, "the first row suits level 5")
+	local seen = {}
+	for i, row in ipairs(list) do
+		seen[row.monster] = i
+		if i > 1 then
+			SpireTest.eq(row.fit >= list[i - 1].fit, true, "row " .. i .. " is not better suited than the one above")
+		end
+	end
+	SpireTest.eq(seen["Field Rat"] < seen["Chain Ghoul"], true, "rats come before Chain Ghouls")
+	SpireTest.eq(seen["Hopper Toad"] < seen["Bristle Boar"], true, "toads (3-7) before boars (9-15)")
+	SpireTest.eq(seen["Bristle Boar"] < seen["Ruin Sentinel"], true, "the next grounds up in level order")
+	local rat = list[seen["Field Rat"]]
+	SpireTest.eq(rat.lo, 1, "the rat task names its levels")
+	p.level = 12
+	local list12 = SpireTasks.menu(p, 1).list
+	SpireTest.eq(list12[#list12].fit >= 2, true, "at level 12 the outgrown or unlisted tasks come last")
+	SpireTest.eq(SpireTasks.fit(nil, nil, 5), 3, "a monster not on the guide sorts last")
+	p.bp:remove()
 end)

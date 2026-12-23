@@ -237,3 +237,24 @@ SpireTest.add("party fixes PT4: strong potions can be drunk on Floor 1 (level 14
 	SpireTest.eq(text:find("[236] = { health = { 250, 350 }", 1, true) ~= nil and text:find("level = 14, flask = 283, description = \"Only Vanguards", 1, true) ~= nil, true, "strong health from level 14")
 	SpireTest.eq(text:find("[237] = { mana = { 115, 185 }, level = 14,", 1, true) ~= nil, true, "strong mana from level 14")
 end)
+
+-- First-hours playtest, 2026-12-23: the engine printed "You lost 415 experience" to a level-12 Normal climber it then said
+-- was spared. The loss now goes through the engine's own Player:onLoseExperience (honoured), via SpireHooks.lose.
+SpireTest.add("death loss: the engine's own onLoseExperience runs our rules (0 for a Normal climber below 30)", function()
+	SpireTest.eq(type(Player.onLoseExperience), "function", "Player:onLoseExperience is defined")
+	SpireTest.eq(type(SpireHooks.loseFns.difficulty), "function", "the difficulty rule is hooked in")
+	local tag = "loss" .. os.time()
+	local p, store = deathPlayer(tag, Difficulty.NORMAL, 12, 20000)
+	function p:getHealth() return 0 end
+	function p:getSkull() return SKULL_NONE end
+	SpireTest.eq(SpireHooks.loseExperience(p, 415), 0, "a young Normal climber loses nothing")
+	SpireTest.eq(tonumber(store("spirebound"):get("youngGrace")), 415, "and is told after the respawn what was kept")
+	SpireTest.eq(tonumber(store("spirebound"):get("deathExpTarget")), 20000, "the safety net agrees: nothing to fix")
+	local h, hs = deathPlayer(tag .. "h", Difficulty.HARDCORE, 40, 900000)
+	function h:getHealth() return 0 end
+	function h:getSkull() return SKULL_NONE end
+	SpireTest.eq(SpireHooks.loseExperience(h, 1000) > 1000, true, "Hardcore loses more than the engine's own amount")
+	store("spirebound"):remove("youngGrace")
+	store("spirebound"):remove("deathExpTarget")
+	hs("spirebound"):remove("deathExpTarget")
+end)

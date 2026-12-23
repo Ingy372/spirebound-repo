@@ -255,6 +255,27 @@ for _, step in ipairs(SpireTutorial.STEPS) do
 end
 gateFront:register()
 
+-- The cellar's doorway is still part of the safe stair room (rats can't cross it), so a player standing in it who
+-- clicks a rat only gets the engine's "not permitted in a protection zone" (first-hours playtest, 2026-12-23). Said
+-- once per character, on the first step into the doorway before the first rat is beaten.
+SpireTutorial.DOORWAY_HINT = "This doorway is still part of the safe room: nobody can fight here. Take one more step into the cellar, then click a rat to attack it."
+local doorway = MoveEvent()
+doorway:type("stepin")
+function doorway.onStepIn(creature, item, position, fromPosition)
+	local player = creature:getPlayer()
+	if not player or player:getVocation():getId() ~= 0 or SpireTutorial.done(player, "kill")
+		or scope(player):get("doorwayHint") == true then
+		return true
+	end
+	scope(player):set("doorwayHint", true)
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, SpireTutorial.DOORWAY_HINT)
+	return true
+end
+if WorldPoints.tutorial_cellar_door then
+	doorway:position(WorldPoints.tutorial_cellar_door)
+	doorway:register()
+end
+
 -- step 1: beat a rat
 local kill = {} -- N8: counted through SpireKills (one death callback), not the deprecated onKill event
 function kill.onKill(player, target)
@@ -283,6 +304,33 @@ function kill.onKill(player, target)
 	return true
 end
 SpireKills.on("SpireTutorialKill", kill.onKill)
+
+-- Enough cheese (first-hours playtest, 2026-12-23): every Pen Rat drops a cheese (4 oz) for the loot gate, the cellar's
+-- rats come back every 15 seconds, and a new player reached the Proving with 48 of them: "The loot you are trying to
+-- pick up is too heavy". A rat killed by someone who already carries SpireTutorial.CHEESE_ENOUGH cheese leaves none.
+-- Runs after the engine's own loot callback has filled the body (core callbacks register first) and before autoloot.
+SpireTutorial.CHEESE_ENOUGH = 3
+function SpireTutorial.trimCheese(corpse, owner)
+	if not owner or owner:getItemCount(SpireTutorial.CHEESE) < SpireTutorial.CHEESE_ENOUGH then
+		return 0
+	end
+	local removed = 0
+	for i = corpse:getSize() - 1, 0, -1 do
+		local it = corpse:getItem(i)
+		if it and it:getId() == SpireTutorial.CHEESE then
+			removed = removed + it:getCount()
+			it:remove()
+		end
+	end
+	return removed
+end
+local cheese = EventCallback("SpireTutorialCheese")
+function cheese.monsterOnDropLoot(monster, corpse)
+	if monster:getName() == "Pen Rat" and corpse and corpse:isContainer() then
+		SpireTutorial.trimCheese(corpse, Player(corpse:getCorpseOwner()))
+	end
+end
+cheese:register()
 
 -- step 2: take something out of a body
 local loot = EventCallback("SpireTutorialLoot")

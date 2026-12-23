@@ -46,7 +46,7 @@ local function creatureSayCallback(npc, player, type, msg)
 		return false
 	end
 	if SpireHunt and MsgContains(msg, "hunt") then
-		npcHandler:say(SpireHunt.advice(player:getLevel()), npc, player)
+		npcHandler:say(SpireHunt.adviceFor(player), npc, player)
 		return true
 	end
 	if SpireRumours and SpireRumours.talk(npc, npcHandler, player, msg, npcName) then

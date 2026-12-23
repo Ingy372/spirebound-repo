@@ -136,7 +136,7 @@ npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, function(npc, player, type, msg
 		return false
 	end
 	if SpireHunt and MsgContains(msg, "hunt") then
-		npcHandler:say(SpireHunt.advice(player:getLevel()), npc, player)
+		npcHandler:say(SpireHunt.adviceFor(player), npc, player)
 		return false
 	end
 	return true
