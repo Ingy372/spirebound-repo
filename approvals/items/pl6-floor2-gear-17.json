@@ -3,12 +3,16 @@
   "title": "Floor 2's seventeen item icons: class weapons and armours, Bellwether's Bell, the Fallen Colours, the Last Blow Shard",
   "kind": "art",
   "date": "2026-12-23",
-  "status": "open",
+  "status": "answered",
   "ask": "Do these look cool? Name any you dislike.",
   "recommend": "Approve. The Mesa Warhammer is the plainest.",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/items_pl6/floor2gear_finished.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve pl6-floor2-gear-17",
+    "date": "2026-12-23"
+  }
 }

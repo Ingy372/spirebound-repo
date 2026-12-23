@@ -3,7 +3,7 @@
   "title": "Floor 3's one big sight: the Crown (A) or the lake of lights (C)? (Q181)",
   "kind": "map",
   "date": "2026-12-23",
-  "status": "open",
+  "status": "answered",
   "ask": "Which should be the sight people take screenshots of on Floor 3? A: the Crown. You climb up inside Rootwell's hollow tree and step out on a deck above the fog, with the town's roofs and lamps below. C: the lake of lights. Lantern Mere at night, just outside the town, with floating lamps all over the water. Both can be on the floor; your pick gets the most work. These are mock-ups made with real game pieces: the fog and the glow on the water are painted on and still have to be proven in the game. The broken Spire is dropped, as you said.",
   "recommend": "A, the Crown",
   "old": [],
@@ -11,5 +11,9 @@
   "pictures": [
     ".local/review/floor3/q181_a_crown.png",
     ".local/review/floor3/q181_c_lake_of_lights.png"
-  ]
+  ],
+  "answer": {
+    "words": "WOW nice job on both, thats a hard pick. im going to lean towards A though, you were right on your call. seeing in game, that looks awesome. the lake of lights would be a really cool event fishing area, quest area, or nice area to own a luxury house.",
+    "date": "2026-12-23"
+  }
 }

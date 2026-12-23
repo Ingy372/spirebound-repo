@@ -3,12 +3,16 @@
   "title": "The first ten town NPCs, finished: standing in four directions and the walk",
   "kind": "art",
   "date": "2026-12-23",
-  "status": "open",
+  "status": "answered",
   "ask": "Approve these ten for install, or name any to change? (Ketta, Hesta, Tamsin, Roan, Osric, Rhen, Halsey, Gimble, Nell, Maren. The two small figures on the left of each row are what they wear today.)",
   "recommend": "Approve. They replace ten Tibia citizen looks with people who each read by their job.",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/pl5/picks/ten_npcs_for_jay.png"
-  ]
+  ],
+  "answer": {
+    "words": "npc's need work. they were drawn with a visable mouth or open mouth. tibias native art doesnt do that. second for everyone with an apron, it looks like a box they are holding instead of what its suppose to be. there are no strings or details to make it an apron. trader osric has weird legs on the north and west view. the triangle in taskmaster rhens hand is not recognizable. if i didnt read the description i wouldn't have guessed that. upon closer inspection all npc's calves are drawn huge for some reason. they also look like they are bent at the knee.",
+    "date": "2026-12-23"
+  }
 }
