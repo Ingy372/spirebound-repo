@@ -16,7 +16,9 @@ set -euo pipefail
 W="${SPIRE_WIN_REPO:-/mnt/c/Users/Muth3/Desktop/spirebound-repo}"
 T=/root/sbraid
 DB=spirebound_raid
-LOGDIR="$W/.local/raid"
+# SPIRE_RAID_LOGDIR: a start from a clean copy of the last commit (SPIRE_WIN_REPO pointing at it, so other sessions'
+# half-done edits stay out) still keeps its logs where raid_play reads them
+LOGDIR="${SPIRE_RAID_LOGDIR:-$W/.local/raid}"
 mkdir -p "$LOGDIR"
 export MYSQL_HOST=127.0.0.1 MYSQL_USER=spire MYSQL_PASS=spiretest MYSQL_DATABASE=$DB SPIRE_DEV=1 SPIRE_BOSSLOG=1
 
