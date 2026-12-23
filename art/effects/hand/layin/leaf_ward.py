@@ -17,16 +17,18 @@ def leaf(c, x, y, ang, size, far=False):
     def at(s, t):
         return (x + u[0] * s + v[0] * t, y + u[1] * s + v[1] * t)
 
-    w = size * 0.42
+    w = size * 0.46
     outline = [at(-size, 0), at(-size * 0.3, w), at(size * 0.35, w * 0.8), at(size, 0), at(size * 0.35, -w * 0.8), at(-size * 0.3, -w)]
-    m = c.poly(outline, "d" if far else "g")
-    if not far:
-        up = c.mask([at(-size, 0), at(-size * 0.3, -w), at(size * 0.35, -w * 0.8), at(size, 0)]) if v[1] > 0 else \
-            c.mask([at(-size, 0), at(-size * 0.3, w), at(size * 0.35, w * 0.8), at(size, 0)])
-        c.g[up & m] = "l"
+    m = c.poly(outline, "g")
+    lit = c.mask([at(-size, 0), at(-size * 0.3, -w), at(size * 0.35, -w * 0.8), at(size, 0)]) if v[1] > 0 else \
+        c.mask([at(-size, 0), at(-size * 0.3, w), at(size * 0.35, w * 0.8), at(size, 0)])
+    c.g[lit & m] = "g" if far else "l"                      # far leaves: green with a darker half, still lit enough to read
+    if far:
+        c.g[m & ~lit] = "d"
     c.edge(m, "o")
-    if size >= 4:
-        c.line(at(-size * 0.7, 0), at(size * 0.6, 0), "o" if far else "d", m & ~Lay.rim(m))
+    c.line(at(-size * 0.75, 0), at(size * 0.7, 0), "d" if not far else "o", m & ~Lay.rim(m))
+    if not far and size >= 6:
+        c.line(at(-size * 0.2, -w * 0.45 if v[1] > 0 else w * 0.45), at(size * 0.3, -w * 0.4 if v[1] > 0 else w * 0.4), "w", m & ~Lay.rim(m))
 
 
 def orbit(c, n, rx, ry, turn, size, ring=None):
@@ -42,7 +44,7 @@ def orbit(c, n, rx, ry, turn, size, ring=None):
                 c.dot(round(x), round(y) + 1, "l")
     for s, x, y, ang in sorted(places, reverse=True):       # far leaves first
         far = s > 0.25
-        leaf(c, x, y, ang if not far else ang + 180, size * (0.75 if far else 1.0), far)
+        leaf(c, x, y, ang if not far else ang + 180, size * (0.85 if far else 1.0), far)
 
 
 def dots(c, pts):
@@ -51,14 +53,14 @@ def dots(c, pts):
 
 
 F = []
-c = Lay(64); orbit(c, 4, 19, 13, 20, 6.5); F.append(c)
-c = Lay(64); orbit(c, 6, 19, 13, 50, 6.5); F.append(c)
-c = Lay(64); orbit(c, 8, 18, 12.5, 78, 6.5); dots(c, [(24, 28, "l"), (63, 58, "l")]); F.append(c)
-c = Lay(64); orbit(c, 8, 16, 11.5, 108, 6.5); dots(c, [(26, 26, "w"), (62, 30, "l")]); F.append(c)
-c = Lay(64); orbit(c, 8, 14, 10, 136, 6.5, ring="l"); dots(c, [(28, 24, "l"), (60, 26, "w"), (41, 22, "l")]); F.append(c)
-c = Lay(64); orbit(c, 8, 14, 10, 160, 6.5, ring="w"); dots(c, [(30, 20, "w"), (58, 22, "l"), (41, 18, "w"), (24, 44, "l"), (63, 44, "l")]); F.append(c)
-c = Lay(64); orbit(c, 8, 20, 15, 185, 4.4); dots(c, [(41, 44, "l"), (40, 40, "w"), (50, 48, "l")]); F.append(c)
-c = Lay(64); orbit(c, 4, 21, 17, 215, 3.4); dots(c, [(34, 30, "l"), (56, 56, "g"), (41, 24, "w")]); F.append(c)
+c = Lay(64); orbit(c, 4, 19, 14, 20, 8.5); F.append(c)
+c = Lay(64); orbit(c, 6, 19, 14, 50, 8.5); F.append(c)
+c = Lay(64); orbit(c, 8, 18.5, 13.5, 78, 8.5); dots(c, [(18, 22, "l"), (62, 62, "l")]); F.append(c)
+c = Lay(64); orbit(c, 8, 17.5, 12.5, 108, 8.5); dots(c, [(20, 20, "w"), (62, 22, "l")]); F.append(c)
+c = Lay(64); orbit(c, 8, 16, 11.5, 136, 8.5, ring="l"); dots(c, [(22, 18, "l"), (60, 20, "w"), (41, 16, "l")]); F.append(c)
+c = Lay(64); orbit(c, 8, 16, 11.5, 160, 8.5, ring="w"); dots(c, [(24, 16, "w"), (58, 18, "l"), (41, 14, "w"), (18, 44, "l"), (63, 44, "l")]); F.append(c)
+c = Lay(64); orbit(c, 8, 20, 16, 185, 5.5); dots(c, [(41, 44, "l"), (36, 40, "w"), (46, 48, "l")]); F.append(c)
+c = Lay(64); orbit(c, 4, 21, 17, 215, 4.0); dots(c, [(30, 30, "l"), (52, 56, "g"), (41, 24, "w")]); F.append(c)
 write("leaf_ward", ["# leaf_ward (effect 412, 8 frames): leaves circling a character and closing into a ward.",
                     "# o the dark line, d deep green (far leaves), g green, l the lit half and the ward's line, w white (the ward lit)."],
-      {"o": "0e200e", "d": "1c531c", "g": "3c8a28", "l": "9bdc5a", "w": "f2ffe6"}, F)
+      {"o": "0c1e0c", "d": "2a7024", "g": "4cae30", "l": "b0ee5c", "w": "f2ffe6"}, F)

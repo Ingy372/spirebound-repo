@@ -52,46 +52,64 @@ def dots(c, n, r, ch, turn=0):
         c.dot(round(C + r * math.cos(a)), round(C - r * math.sin(a)), ch)
 
 
-# ---- the sun circle: drawn line by line, then lit
+# ---- the sun circle: drawn stroke by stroke, then lit. Round 2 (the lead: one-pixel lines were too faint): a bold ring
+# with a dark edge and a filled sun inside it.
+def band(c, body, inner, a0=0, a1=360, dashes=0):
+    arc(c, 15.5, "o", a0, a1, 1.2, dashes)
+    arc(c, 14.4, body, a0, a1, 2.2, dashes)
+    arc(c, 12.4, inner, a0, a1, 1.0, dashes)
+
+
+def sun_glyph(c, body, core, rays=8, turn=0.0, long=10.5, outline=True):
+    for k in range(rays):
+        tick(c, 360 * k / rays + turn + 180, 4.5, long if k % 2 == 0 else long - 2.5, 2.0, body, rim="o" if outline else None)
+    disc(c, 5.2, "o" if outline else body)
+    disc(c, 4.2, body)
+    if core:
+        disc(c, 2.2, core)
+
+
 def sun(step):
     c = Lay(32)
     if step == 0:
-        arc(c, 14.5, "g", 20, 130)
+        band(c, "g", "d", 30, 150)
     elif step == 1:
-        arc(c, 14.5, "g", 20, 250)
+        band(c, "g", "d", 30, 270)
     elif step == 2:
-        arc(c, 14.5, "g")
-        arc(c, 6.5, "g", 0, 200)
+        band(c, "g", "d")
+        disc(c, 5.2, "o"); disc(c, 4.2, "d")
     elif step == 3:
-        arc(c, 14.5, "g"); arc(c, 6.5, "g")
-        for k in range(8):
-            ray(c, 45 * k, 8, 12, "g")
-    elif step in (4, 5, 6):
-        hot = step >= 5
-        arc(c, 14.5, "d"); arc(c, 13.5, "l" if hot else "g", thick=1.6)
-        arc(c, 6.5, "l" if hot else "g", thick=1.4)
-        for k in range(8):
-            ray(c, 45 * k + (22.5 if step == 6 else 0), 8, 12, "w" if hot and k % 2 == 0 else "l", width=2 if hot and k % 2 == 0 and step == 5 else 1)
-        disc(c, 3.2, "l" if hot else "g")
-        if hot:
-            disc(c, 1.2, "w")
-        if step == 6:
-            dots(c, 4, 10, "w", 45)
+        band(c, "g", "d")
+        sun_glyph(c, "d", None)
+    elif step == 4:
+        band(c, "g", "l")
+        sun_glyph(c, "g", "l")
+    elif step == 5:
+        band(c, "l", "w")
+        sun_glyph(c, "l", "w")
+        dots(c, 4, 13.6, "w", 45)
+    elif step == 6:
+        band(c, "l", "w")
+        sun_glyph(c, "l", "w", turn=22.5)
+        dots(c, 4, 13.6, "w", 0)
     elif step == 7:
-        arc(c, 14.5, "g", dashes=0); arc(c, 6.5, "g", dashes=45)
-        for k in range(0, 8, 2):
-            ray(c, 45 * k + 22.5, 9, 11, "g")
-        c.dot(15, 15, "l"); c.dot(16, 16, "l")
+        band(c, "g", "d")
+        sun_glyph(c, "g", "l", long=8)
     elif step == 8:
-        arc(c, 14.5, "d", dashes=20); dots(c, 4, 6, "g", 30); c.dot(15, 16, "g")
+        band(c, "d", "d", dashes=30)
+        disc(c, 3.2, "o"); disc(c, 2.2, "g")
     else:
-        dots(c, 6, 14, "d", 15); dots(c, 3, 7, "g", 50)
+        for k in range(6):
+            a = math.radians(60 * k + 15)
+            x, y = round(C + 13 * math.cos(a)), round(C - 13 * math.sin(a))
+            c.dot(x, y, "g"); c.dot(x + 1, y, "d")
+        c.dot(15, 15, "g"); c.dot(16, 16, "d")
     return c
 
 
 write("sun_sigil", ["# sun_sigil (effect 407, 10 frames, one tile): a golden circle drawn on the ground, lines first, then lit.",
-                    "# d dark gold, g gold, l pale gold, w white."],
-      {"d": "a86a10", "g": "e8a81c", "l": "ffe070", "w": "fffbe0"}, [sun(i) for i in range(10)])
+                    "# o the dark line, d dark gold, g gold, l pale gold, w white."],
+      {"o": "4e2e08", "d": "a86a10", "g": "e8a81c", "l": "ffe070", "w": "fffbe0"}, [sun(i) for i in range(10)])
 
 
 # ---- the warning circles: plain, flat, readable under feet; they pulse
