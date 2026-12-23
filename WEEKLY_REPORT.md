@@ -138,6 +138,7 @@ From `python tools/check_records.py --waiting` and the approvals page, not from 
 ## 4. Art and map requests
 
 **Art** (`ART_REQUESTS.md`; I make all of these myself, you only judge them):
+- **The art job, counted** (refreshed by `python tools/art_ledger.py`; the full table is `docs/ART_LEDGER.md`): 138 of 513 pieces are ours and approved (27%); 14 wait for the lead or Jay; 359 are not started.
 - **New this fortnight:**
   - batch WA9: ascended weapon icons, low priority until the real Floor 2 boss;
   - the mounts built on Tibia bases: the Chime Hart (first frame approved) and the Hornwater Steer (round 4).
