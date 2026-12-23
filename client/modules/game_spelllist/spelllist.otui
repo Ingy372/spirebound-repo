@@ -39,7 +39,7 @@ FilterButton < Button
 MainWindow
   id: spelllistWindow
   !text: tr('Spell List')
-  size: 550 400
+  size: 550 450
   @onEscape: toggle()
 
   TextList
@@ -195,6 +195,10 @@ MainWindow
     id: labelDescriptionValue
     anchors.left: labelDescription.right
     anchors.top: labelPremiumValue.bottom
+    anchors.right: parent.right
+    height: 70
+    text-align: topLeft
+    text-wrap: true
 
   Label
     id: labelVocationFilter
@@ -203,7 +207,7 @@ MainWindow
     width: 70
     font: verdana-11px-monochrome
     !text: tr('Vocation')
-    margin-top: 30
+    margin-top: 80
     margin-left: 20
 
   CheckBox
@@ -263,7 +267,7 @@ MainWindow
     width: 70
     font: verdana-11px-monochrome
     !text: tr('Group')
-    margin-top: 30
+    margin-top: 80
     margin-left: 20
 
   CheckBox
@@ -306,7 +310,7 @@ MainWindow
     width: 70
     font: verdana-11px-monochrome
     !text: tr('Premium')
-    margin-top: 30
+    margin-top: 80
     margin-left: 20
 
   CheckBox
