@@ -397,3 +397,45 @@ SpireTest.add("floor 2 bosses: the Crowned Aurochs is held in its hall", functio
 	SpireTest.eq(moved and moved.x == home.x and moved.y == home.y and moved.z == home.z, true, "back to its spawn point")
 	SpireTest.eq(F2.holdInHall(fake(Position(home.x, home.y, home.z - 1))), true, "on another level too")
 end)
+
+-- (PL2, 2026-12-23) the Horn Brute's fight area holds its basin and the canyon's top, where parties gather (2155,1083)
+-- before going in: a climber standing there must count as in its room. Walks the real map from the arena's middle
+-- over every open tile of its level between the gate's row and the area's south edge.
+SpireTest.add("floor 2 bosses: the Horn Brute's fight area holds the basin and the way up from the south", function()
+	local def = SpireBoss.defs["Horn Brute"]
+	local nw, se = WorldPoints[def.roomNW], WorldPoints[def.roomSE]
+	SpireTest.eq(nw ~= nil and se ~= nil, true, "the Pass's fight points exist")
+	local c = WorldPoints.f2_pass_arena
+	local door = Position(2155, 1083, c.z)
+	SpireTest.eq(F2.inBox(door, nw, se), true, "where parties gather at its door is in the fight area")
+	SpireTest.eq(F2.inBox(Position(2152, 1085, c.z), nw, se), true, "and the canyon's mouth below it")
+	SpireTest.eq(F2.inBox(WorldPoints.f2_field_spawn, nw, se) and F2.inBox(WorldPoints.f2_gate_pass_1, nw, se), true,
+		"its spawn and the Pass gate are in it")
+	local seen, queue, outside, n = {}, { c }, {}, 0
+	local function key(p) return p.x .. ":" .. p.y end
+	seen[key(c)] = true
+	while #queue > 0 and n < 6000 do
+		local p = table.remove(queue)
+		n = n + 1
+		if p.x < nw.x or p.x > se.x then
+			table.insert(outside, p.x .. "," .. p.y)
+		end
+		for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) do
+			local q = Position(p.x + d[1], p.y + d[2], p.z)
+			local t = not seen[key(q)] and q.y >= nw.y and q.y <= se.y and Tile(q)
+			if t and t:getGround() and not t:hasProperty(CONST_PROP_BLOCKSOLID) then
+				seen[key(q)] = true
+				table.insert(queue, q)
+			end
+		end
+	end
+	SpireTest.eq(n > 300 and n < 6000, true, "the walk covered the basin (" .. n .. " tiles)")
+	SpireTest.eq(seen[key(door)] == true, true, "the door spot is reached on foot from the basin")
+	SpireTest.eq(#outside, 0, "open tiles beside the fight area: " .. table.concat(outside, " ", 1, math.min(#outside, 8)))
+	local now = os.time()
+	local state = { started = now - 100, lastPlayerDamage = now - 5 }
+	local inRoom = F2.inBox(door, nw, se) and 1 or 0
+	SpireBoss.shouldReset(state, now, inRoom)
+	SpireTest.eq(SpireBoss.shouldReset(state, now + SpireBoss.RESET_EMPTY + 1, inRoom), false,
+		"a climber at the door keeps the fight on")
+end)

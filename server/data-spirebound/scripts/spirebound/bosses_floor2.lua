@@ -578,6 +578,27 @@ function F2.hallBox()
 end
 F2.hallBox()
 
+-- (PL2, 2026-12-23) the Horn Brute's fight area is the whole basin and the top of the canyon that leads up to it.
+-- It was the 12 tiles round f2_pass_arena, which ends at row 1078, while parties come up the canyon from the south
+-- and gather at its mouth (2155,1083): standing there, nobody counted as in its room. The box runs from the Pass
+-- gate's row down to 19 rows below the arena's middle (the canyon's mouth, where the rock ends; further
+-- south is open land), and 14 tiles each side
+-- (the basin is about 26 wide). Made from the map's own points, so no map file changes.
+F2.PASS_NW, F2.PASS_SE = "f2_pass_fight_nw", "f2_pass_fight_se"
+F2.PASS_HALF_W, F2.PASS_SOUTH = 14, 19
+function F2.passBox()
+	local c, gate = WorldPoints.f2_pass_arena, WorldPoints.f2_gate_pass_1
+	if not (c and gate) then
+		return nil
+	end
+	if not WorldPoints[F2.PASS_NW] then
+		WorldPoints[F2.PASS_NW] = Position(c.x - F2.PASS_HALF_W, math.min(gate.y, c.y - 12), c.z)
+		WorldPoints[F2.PASS_SE] = Position(c.x + F2.PASS_HALF_W, c.y + F2.PASS_SOUTH, c.z)
+	end
+	return WorldPoints[F2.PASS_NW], WorldPoints[F2.PASS_SE]
+end
+F2.passBox()
+
 -- Pure: is pos inside the box nw .. se (same floor)?
 function F2.inBox(pos, nw, se)
 	return pos.z == nw.z and pos.x >= nw.x and pos.x <= se.x and pos.y >= nw.y and pos.y <= se.y
@@ -600,7 +621,7 @@ end
 
 SpireBoss.register("Horn Brute", {
 	floor = FLOOR, kind = "field", spawnPoint = "f2_field_spawn",
-	room = { nw = "f2_pass_arena", radius = 12 },
+	roomNW = F2.PASS_NW, roomSE = F2.PASS_SE,
 	onThink = function(boss, state, now) F2.stillFighting(boss, state, now); F2.bruteThink(boss, state, now) end,
 	onFirstKill = function(credit)
 		if not Floors.onlyTesters(credit) and Floors.markFieldBoss(FLOOR, credit) then
