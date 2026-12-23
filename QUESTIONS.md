@@ -8,6 +8,29 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q174. How big should pets be, the new thing Floor 3 brings? (2026-12-23, roadmap FX1 and FU1; design `docs/superpowers/specs/2026-12-23-floor3-life.md` part 1)
+Isla at Hearthgate's kennel already promises pets for Floor 3. A pet is a small animal you find, raise and name. It walks with you, in town too, and hides by itself whenever there is a fight.
+- **Small:** three kinds, grown from the start, one trick each. About 3 sessions of building.
+- **Medium:** six kinds. Three for anyone with patience, one found back on Floor 2, two rare: one hatches from Floor 1's strange warm egg, one follows you out of the floor boss's hall. They grow from little to grown, learn tricks, and bring back small finds from every hunting ground on Floors 1 to 3. About 5 sessions, plus 12 small drawings.
+- **Large:** twelve kinds with colours, breeding and pet shows. 12 sessions or more, and it would hold up Floor 4.
+- **My recommendation:** medium. There is something to raise and to show off, and breeding can still come later. I assume medium until you answer.
+- **Jay's answer:**
+
+### Q182. Should a pet make its owner stronger? (2026-12-23, roadmap FX1)
+- **(a) No.** Company, tricks and small finds worth about 100 gold an hour. A rare pet is only rarer, never better.
+- **(b) A little.** For example 1% more gold or a little more carrying room, the same for every pet.
+- **(c) Yes,** each kind with its own bonus. Then everyone needs the best one, and parties turn away people without it.
+- **My recommendation:** (a). I assume (a) until you answer.
+- **Jay's answer:**
+
+### Q183. May a rare pet be bought from another player? (2026-12-23, roadmap FX1)
+The strange warm egg from Floor 1's Burrow Moles can already be traded, and it hatches into the rarest-looking pet.
+- **(a) The egg can be sold, a hatched pet never.** A new player who finds one has something a level 80 player will pay well for.
+- **(b) Nothing can be sold:** only the finder can hatch it. Purer, but it takes away a trade that exists today.
+- **(c) Everything can be sold,** grown pets too.
+- **My recommendation:** (a). I assume (a) until you answer.
+- **Jay's answer:**
+
 ### Q175. Floor 3's floor boss: what kind of fight should the Sleeping Trunk be? (2026-12-23, roadmap FX1; design `docs/superpowers/specs/2026-12-23-floor3-monsters.md`)
 A raid of about ten players at level 85 meets it at the end of Floor 3.
 - **(a) A tree that wakes up.** A stump as wide as a house, rooted in the middle of the hall. It never moves; the room is the fight. Roots shoot out like the spokes of a wheel, the raid splits up to cut thick roots that heal it, and it yawns some players to sleep until a friend walks over and wakes them.
