@@ -10,6 +10,7 @@ No AI model is called while they play; the report is built from the records.
         ledge with two Verdant Waycrystals, as climbers who came up the stair (Floor 2's levels are 35-60).
         Every run plays ONE commit (exported to .local/nightrun/frozen/<commit>, server and testers' map from it) and
         starts with a 15-minute pre-check; a failed pre-check ends the run with a report that says why.
+        --watch: the testers play in a window on screen at 30 frames a second, to be watched (windows\\Watch-One-Tester.bat)
     python tools/nightrun/night.py fresh [--classes ...]       re-create the testers at level 1 in the Arrival Yard
     python tools/nightrun/night.py server start|stop|status|wipe
     python tools/nightrun/night.py report [<run folder>] [--records]   (re)write a run's report (--records: rebuild its
@@ -225,6 +226,7 @@ def HD_COUNTERS():
 def run(argv):
     import watchdog as WD
     import report as RP
+    NC.WATCH = "--watch" in argv
     hours = float(opt(argv, "--hours", 8))
     tags = (opt(argv, "--classes", "vanguard,ranger,arcanist,mystic")).split(",")
     until = opt(argv, "--until-level")

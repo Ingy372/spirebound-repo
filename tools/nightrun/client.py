@@ -79,6 +79,10 @@ def jay_playing() -> bool:
     return any(".local" not in exe.lower() for _, exe in other)
 
 
+# night.py run/party --watch: the testers' windows stay on screen, normal size, at 30 frames a second (a night run hides
+# them off screen at 10 a second so Jay's PC stays light)
+WATCH = False
+
 class Client:
     """One night-run game client in live mode."""
 
@@ -105,6 +109,8 @@ class Client:
         plan = {"name": f"nightrun_{self.tag}", "account": f"{self.account}@localhost", "password": PASSWORD,
                 "character": self.character, "exit": True, "live": True, "fair": True, "home": False,
                 "tag": self.tag, "log": files(self.tag)[2], "steps": []}
+        if WATCH:   # (Jay, 2026-12-22: "i need to examine that system and try it") a window on screen at 30 a second
+            plan.update(hide=False, fps=30)
         run.write_text(json.dumps(plan), encoding="utf-8")
         self.proc = subprocess.Popen([str(CLIENT / "otclient.exe")], cwd=str(CLIENT), stdout=subprocess.DEVNULL,
                                      stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
