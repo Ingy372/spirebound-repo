@@ -103,7 +103,7 @@ def rules_for(v, parts):
         weight={k: x for k, x in w.items() if k in parts},
         thin={k: 2 for k in ("wood", "iron", "brass", "feather", "quilt", "sash", "bone", "spark", "tie", "apron_fold") if k in parts},
         soft=[g for g in (["skin", "beard"], ["hair", "hat"], ["torso", "quilt"], ["skirt", "hem"]) if all(p in parts for p in g)],
-        texture={k: [0.35, 0.15] for k in ("apron", "vest", "tabard", "coat", "mantle", "skirt", "sack", "hood") if k in parts},
+        texture={k: ([0.14, 0.06] if k == "apron" else [0.35, 0.15]) for k in ("apron", "vest", "tabard", "coat", "mantle", "skirt", "sack", "hood") if k in parts},
         selout=[k for k in ("coat", "skirt", "mantle", "hood") if k in parts],
         no_outline=[k for k in ("glow", "soulfire", "spark") if k in parts],
     )
@@ -790,18 +790,20 @@ def _pose_prop(m, pr, p, s, up, hl, hr, lag, head):
         pts = [Vector((tr[0] * (1.08 - 0.1 * abs(f - 0.5)), tr[1] * (0.85 - 1.7 * f), 0.86 - 0.30 * f)) + up for f in [i / 5 for i in range(6)]]
         m.set_tube("bsash", [tuple(q) for q in pts], [0.030] * 6)
     elif pr == "horn_curved":
-        # (Jay, 2026-12-23: "the triangle in taskmaster rhens hand is not recognizable"): an ox horn held out at his
-        # side by its middle, curving forward and up like a crescent, wide bell with a bright brass rim, on a strap
-        b = hr + Vector((-0.090, 0.090, -0.030))            # the mouthpiece, behind the hand; the horn runs out on the diagonal
-        pts = [b + Vector((0.040 * i, -0.044 * i, -0.004 * i + 0.011 * i * i)) for i in range(6)]
-        m.set_tube("chorn", [tuple(q) for q in pts], [0.012, 0.018, 0.025, 0.033, 0.042, 0.052])
+        # (Jay, 2026-12-23: "the triangle in taskmaster rhens hand is not recognizable"; the lead: held out it read as
+        # a torch): an ox horn hung at his right hip on its strap, mouthpiece up at the belt, curving down to the
+        # bell, which ends low and points down with a bright brass rim
+        bz = s["belt_z"]
+        b = Vector((tr[0] * 0.55, -(tr[1] + 0.030), bz + 0.030)) + up
+        pts = [b + Vector((0.007 * i * i - 0.014 * i, -0.006 * i, -0.040 * i + lag(0.004) * i)) for i in range(6)]
+        m.set_tube("chorn", [tuple(q) for q in pts], [0.012, 0.017, 0.023, 0.030, 0.038, 0.046])
         bell = pts[-1]; d = (pts[-1] - pts[-2]).normalized()
-        H.frustum(m, "chorn_rim", bell + d * 0.004 - Vector((0, 0, 0.012)), (0.056, 0.056), 0.022)
-        m.put_segment("chorn_mouth", b - d * 0.020, b + d * 0.010, 0.016)
+        H.frustum(m, "chorn_rim", bell + d * 0.006 - Vector((0, 0, 0.011)), (0.050, 0.050), 0.020)
+        m.put_segment("chorn_mouth", b - d * 0.020, b + d * 0.006, 0.015)
         sh2 = p["shoulder_l"] + Vector((-0.020, 0.010, 0.030))
-        sp = [pts[1], pts[1] + Vector((-0.040, 0.050, 0.120)), Vector((tr[0] * 0.9, 0.0, 0.820)) + up, sh2,
-              pts[4] + Vector((-0.020, 0.040, 0.060))]
-        m.set_tube("chorn_strap", [tuple(q) for q in sp[:4]] + [tuple(sh2 + Vector((-0.060, 0, -0.060)))], [0.010] * 5)
+        sp = [b + Vector((0, 0, 0.010)), Vector((tr[0] * 1.02, -tr[1] * 0.45, bz + 0.140)) + up,
+              Vector((tr[0] * 0.95, tr[1] * 0.30, s["shoulder_z"] - 0.020)) + up, sh2, sh2 + Vector((-0.060, 0, -0.060))]
+        m.set_tube("chorn_strap", [tuple(q) for q in sp], [0.010] * 5)
     elif pr == "horn_held":                         # carried at the chest, bell forward: the face stays clear
         b = hr + Vector((-0.020, 0, 0.000))
         m.put_segment("bighorn", b, b + Vector((0.260, 0.000, 0.090)), 0.066)

@@ -33,7 +33,7 @@ def plan(tag, frame):
     d = frame[0]
     fr = WORK / "frames" / tag
     P = json.loads((fr / "parts.json").read_text())
-    pm = np.load(fr / f"parts_{d}.npy")
+    pm = np.load(fr / f"parts_{frame}.npy") if (fr / f"parts_{frame}.npy").exists() else np.load(fr / f"parts_{d}.npy")
     im = np.array(Image.open(fr / f"{frame}.png").convert("RGBA"))
     idx = {n: i for i, n in enumerate(P)}
     def mask(*names):
@@ -48,7 +48,9 @@ def plan(tag, frame):
     key, vn = tag.rsplit("_", 1)
     h = sketches.S[key]["variants"][vn].get("head")
     if h:
-        ox, oy = HL.L.ORIGIN
+        walk = json.loads((KIT / "walk_head_offsets.json").read_text())
+        ddx, ddy = walk[d][int(frame[2:])]
+        ox, oy = HL.L.ORIGIN[0] + ddx, HL.L.ORIGIN[1] + ddy
         for r, row in enumerate(HL.grid(d, h["pieces"])):
             for c, ch in enumerate(row):
                 if ch != "." and 0 <= oy + r < 64 and 0 <= ox + c < 64:
@@ -88,7 +90,11 @@ def plan(tag, frame):
         x0, x1 = widths[wy]
         for x, sx in ((x0, -1), (x1, 1)):
             ed[(x, wy)] = OUT                             # the pinch: the edge steps in a pixel
-            if 0 <= x + sx < 64:
+            # a tie end only where it touches the figure's colour above or below (never a lone pixel)
+            tx = x + sx
+            touch = 0 <= tx < 64 and any(0 <= wy + q < 64 and im[wy + q, tx, 3] > 0 and tuple(im[wy + q, tx, :3]) != OUT
+                                         and (tx, wy + q) not in ed for q in (-1, 1))
+            if touch:
                 ed[(x + sx, wy)] = light if tc else ac[-1]  # the tie end showing past the edge
                 for nx, ny in ((x + 2 * sx, wy), (x + sx, wy - 1), (x + sx, wy + 1), (x + 2 * sx, wy - 1), (x + 2 * sx, wy + 1)):
                     if 0 <= nx < 64 and 0 <= ny < 64 and im[ny, nx, 3] == 0 and (nx, ny) not in ed:
@@ -106,8 +112,14 @@ def plan(tag, frame):
 
 
 def main():
-    tag, frame = sys.argv[1], sys.argv[2]
+    tag, which = sys.argv[1], sys.argv[2]
     sprite = "pl5hp_" + tag.lower()
+    frames = [f"{d}_{i}" for d in "SENW" for i in range(9)] if which == "all" else which.split(",")
+    for frame in frames:
+        one(tag, sprite, frame)
+
+
+def one(tag, sprite, frame):
     ed = plan(tag, frame)
     cm = codes(sprite, frame)
     ops = []

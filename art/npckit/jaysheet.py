@@ -10,11 +10,11 @@ import sketches
 BASE = "legs straightened and slimmed (no more bent knees or big calves), no mouth"
 WHAT = {
     "ketta_C": BASE,
-    "hesta_A": BASE + "; the apron hangs from neck straps, is tied in at the waist and ends above the knee",
+    "hesta_A": BASE + "; a mid-brown leather apron over a grey shirt, on two neck straps, tied in at the waist, ending above the knee",
     "tamsin_B": BASE + "; apron straps and ties in dark leather so they show, hem above the knee",
     "roan_A": BASE + "; a russet apron over the white shirt, on straps, tied at the waist, hem above the knee",
     "osric_C": BASE + "; his legs in the north and west views fixed the same way; apron straps that show",
-    "rhen_B": BASE + "; a curved ox horn on a strap instead of the triangle (facing east he shows the bow alone)",
+    "rhen_B": BASE + "; a curved ox horn hung at his hip on its strap, bell down, instead of the triangle",
     "halsey_B": BASE, "gimble_A": BASE, "nell_A": "no mouth (her legs are under the skirt)", "maren_B": BASE,
 }
 Z, CROP = 6, (16, 20, 64, 64)                       # the figure's part of the 64 x 64 frame
