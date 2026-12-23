@@ -160,6 +160,17 @@ def patch_core(build: Path) -> None:
             rest = re.sub(r'\s*<attribute key="description"[^>]*/>', "", rest, count=1)
             body = head + ">" + f'\n\t\t<attribute key="description" value="{e["description"]}"/>' + rest
         text = text[:m.start()] + body + text[m.end():]
+    # FB6: a custom piece that wears our own icon stands on a spare Tibia item (an item is drawn once in the client).
+    # The spare keeps its number, name and picture and takes the WHOLE entry of the item the piece stood on before
+    # (tools/gen_gear.py SPARE_LIKE -> data/item_spares.json), as the Armoury left it above: no play number rides in
+    # on an icon (lead, 2026-12-23).
+    for spare, like in json.loads((ROOT / "data" / "item_spares.json").read_text(encoding="utf-8")).items():
+        src = re.search(r'<item id="%s"[^>]*>(.*?</item>)' % like, text, flags=re.S)
+        dst = re.search(r'(<item id="%s"[^>]*>)(.*?</item>)' % spare, text, flags=re.S)
+        if not src or not dst:
+            raise SystemExit(f"spare item {spare} or the item it copies ({like}) is missing from items.xml")
+        body = re.sub(r'\s*<attribute key="description"[^>]*/>', "", src.group(1), count=1)
+        text = text[:dst.start()] + dst.group(1) + body + text[dst.end():]
     # Spirebound's own item names (tools/gen_gear.py -> data/item_renames.json): Hearth Shards and other tokens
     renames = json.loads((ROOT / "data" / "item_renames.json").read_text(encoding="utf-8"))
     # other generators keep their own file (data/item_renames_<name>.json, e.g. tools/gen_adventure.py), so two

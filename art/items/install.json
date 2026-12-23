@@ -448,7 +448,126 @@
    "label": "Millrace Boots",
    "batch": "batch14",
    "approved": true
+  },
+  {
+   "icon": "item_highland_edge",
+   "item": 3345,
+   "label": "Highland Edge",
+   "batch": "floor2gear",
+   "approved": true
+  },
+  {
+   "icon": "item_hornbreaker_axe",
+   "item": 26050,
+   "label": "Hornbreaker Axe",
+   "batch": "floor2gear",
+   "approved": true
+  },
+  {
+   "icon": "item_mesa_warhammer",
+   "item": 3208,
+   "label": "Mesa Warhammer",
+   "batch": "floor2gear",
+   "approved": true
+  },
+  {
+   "icon": "item_ridgecat_longbow",
+   "item": 20082,
+   "label": "Ridgecat Longbow",
+   "batch": "floor2gear",
+   "approved": true
+  },
+  {
+   "icon": "item_strider_arbalest",
+   "item": 20085,
+   "label": "Strider Arbalest",
+   "batch": "floor2gear",
+   "approved": true
+  },
+  {
+   "icon": "item_mesa_recurve",
+   "item": 8030,
+   "label": "Mesa Recurve",
+   "batch": "floor2gear",
+   "approved": true
+  },
+  {
+   "icon": "item_wand_of_dust_storms",
+   "item": 12603,
+   "label": "Wand of Dust Storms",
+   "batch": "floor2gear",
+   "approved": true
+  },
+  {
+   "icon": "item_wand_of_mesa_lightning",
+   "item": 16096,
+   "label": "Wand of Mesa Lightning",
+   "batch": "floor2gear",
+   "approved": true
+  },
+  {
+   "icon": "item_highwind_rod",
+   "item": 16118,
+   "label": "Highwind Rod",
+   "batch": "floor2gear",
+   "approved": true
+  },
+  {
+   "icon": "item_grazer_bone_rod",
+   "item": 16117,
+   "label": "Grazer-Bone Rod",
+   "batch": "floor2gear",
+   "approved": true
+  },
+  {
+   "icon": "item_hornbreaker_plate",
+   "item": 40533,
+   "label": "Hornbreaker Plate",
+   "batch": "floor2gear",
+   "approved": true
+  },
+  {
+   "icon": "item_strider_leggings",
+   "item": 9383,
+   "label": "Strider Leggings",
+   "batch": "floor2gear",
+   "approved": true
+  },
+  {
+   "icon": "item_mesa_weave_coat",
+   "item": 3563,
+   "label": "Mesa-Weave Coat",
+   "batch": "floor2gear",
+   "approved": true
+  },
+  {
+   "icon": "item_grazer_hide_coat",
+   "item": 3566,
+   "label": "Grazer-Hide Coat",
+   "batch": "floor2gear",
+   "approved": true
+  },
+  {
+   "icon": "item_bellwethers_bell",
+   "item": 21204,
+   "label": "Bellwether's Bell",
+   "batch": "floor2gear",
+   "approved": true
+  },
+  {
+   "icon": "item_fallen_colours",
+   "item": 24415,
+   "label": "Fallen Colours",
+   "batch": "floor2gear",
+   "approved": true
+  },
+  {
+   "icon": "item_last_blow_shard",
+   "item": 16123,
+   "label": "Last Blow Shard",
+   "batch": "floor2gear",
+   "approved": true
   }
  ],
- "approved_by": "Jay, 2026-12-23: \"approve pl6-item-icons-55\" (the four batches of 55); \"approve pl6-nine-more-icons\" (Batch 14's seven, the roll-call wisp and the Spire token)"
+ "approved_by": "Jay, 2026-12-23: \"approve pl6-item-icons-55\" (the four batches of 55); \"approve pl6-nine-more-icons\" (Batch 14's seven, the roll-call wisp and the Spire token); \"approve pl6-floor2-gear-17\" (Floor 2's seventeen)"
 }

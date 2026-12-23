@@ -10,7 +10,7 @@
   },
   {
    "file": "items_2.bmp.lzma",
-   "count": 1
+   "count": 18
   }
  ],
  "pieces": [
@@ -524,6 +524,125 @@
    "label": "Millrace Boots",
    "batch": "batch14",
    "sprite": 72
+  },
+  {
+   "name": "item_highland_edge",
+   "item": 3345,
+   "label": "Highland Edge",
+   "batch": "floor2gear",
+   "sprite": 73
+  },
+  {
+   "name": "item_hornbreaker_axe",
+   "item": 26050,
+   "label": "Hornbreaker Axe",
+   "batch": "floor2gear",
+   "sprite": 74
+  },
+  {
+   "name": "item_mesa_warhammer",
+   "item": 3208,
+   "label": "Mesa Warhammer",
+   "batch": "floor2gear",
+   "sprite": 75
+  },
+  {
+   "name": "item_ridgecat_longbow",
+   "item": 20082,
+   "label": "Ridgecat Longbow",
+   "batch": "floor2gear",
+   "sprite": 76
+  },
+  {
+   "name": "item_strider_arbalest",
+   "item": 20085,
+   "label": "Strider Arbalest",
+   "batch": "floor2gear",
+   "sprite": 77
+  },
+  {
+   "name": "item_mesa_recurve",
+   "item": 8030,
+   "label": "Mesa Recurve",
+   "batch": "floor2gear",
+   "sprite": 78
+  },
+  {
+   "name": "item_wand_of_dust_storms",
+   "item": 12603,
+   "label": "Wand of Dust Storms",
+   "batch": "floor2gear",
+   "sprite": 79
+  },
+  {
+   "name": "item_wand_of_mesa_lightning",
+   "item": 16096,
+   "label": "Wand of Mesa Lightning",
+   "batch": "floor2gear",
+   "sprite": 80
+  },
+  {
+   "name": "item_highwind_rod",
+   "item": 16118,
+   "label": "Highwind Rod",
+   "batch": "floor2gear",
+   "sprite": 81
+  },
+  {
+   "name": "item_grazer_bone_rod",
+   "item": 16117,
+   "label": "Grazer-Bone Rod",
+   "batch": "floor2gear",
+   "sprite": 82
+  },
+  {
+   "name": "item_hornbreaker_plate",
+   "item": 40533,
+   "label": "Hornbreaker Plate",
+   "batch": "floor2gear",
+   "sprite": 83
+  },
+  {
+   "name": "item_strider_leggings",
+   "item": 9383,
+   "label": "Strider Leggings",
+   "batch": "floor2gear",
+   "sprite": 84
+  },
+  {
+   "name": "item_mesa_weave_coat",
+   "item": 3563,
+   "label": "Mesa-Weave Coat",
+   "batch": "floor2gear",
+   "sprite": 85
+  },
+  {
+   "name": "item_grazer_hide_coat",
+   "item": 3566,
+   "label": "Grazer-Hide Coat",
+   "batch": "floor2gear",
+   "sprite": 86
+  },
+  {
+   "name": "item_bellwethers_bell",
+   "item": 21204,
+   "label": "Bellwether's Bell",
+   "batch": "floor2gear",
+   "sprite": 87
+  },
+  {
+   "name": "item_fallen_colours",
+   "item": 24415,
+   "label": "Fallen Colours",
+   "batch": "floor2gear",
+   "sprite": 88
+  },
+  {
+   "name": "item_last_blow_shard",
+   "item": 16123,
+   "label": "Last Blow Shard",
+   "batch": "floor2gear",
+   "sprite": 89
   }
  ]
 }

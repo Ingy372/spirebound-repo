@@ -1674,16 +1674,19 @@ def _(s):
 
 @fin("climber's rod", "item_climbers_rod", None)
 def _(s):
-    """Silhouette: a walking staff with an iron hook at the top like an ice-axe head, rope wound below the hook.
-    Tibia's rods are for casting only; ours is a climber's stick first."""
-    s.line([(5, 28.6), (21, 10)], 2.2, OAK, lo=1, hi=5)
-    s.stroke([(5.6, 27), (20.4, 10.4)], 1.2, w=0.5)
-    s.line(bez((17, 6), (22, 6), (27, 12.6), 10), (1.6, 2.8), SLATE, lo=3, hi=7)          # the pick
-    s.line([(17, 6), (14.4, 4.6)], (1.8, 0.8), SLATE, lo=3, hi=7)
-    s.line([(27, 12.6), (27.6, 16)], (2.0, 0.6), SLATE, lo=2, hi=6)                       # its hooked beak
-    rope(s, (16.4, 15.4), (19.6, 11.8), 3.4)
+    """Silhouette: a forked walking stick: an oak staff that splits into two short tines at the top, a green glow
+    held between them, orange rope wound under the fork with one tail hanging, an iron foot. The fork is even on both
+    sides of the shaft so it can never be read as a pick (lead, 2026-12-23); Tibia's rods are carved and jewelled."""
+    s.line([(5, 28.6), (19, 12.3)], 2.2, OAK, lo=1, hi=5)
+    s.stroke([(5.6, 27), (18.6, 11.8)], 1.2, w=0.5)
+    s.line(bez((19, 12.3), (17.4, 8.4), (20.4, 3.6), 8), (2.0, 1.2), OAK, lo=1, hi=5)     # the left tine
+    s.line(bez((19, 12.3), (23.4, 12.6), (27.6, 9.4), 8), (2.0, 1.2), OAK, lo=1, hi=4)    # the right tine
+    s.ell(23.2, 7.6, 2.3, 2.3, MOSSG, lo=4, hi=7)                                         # the glow in the fork
+    s.px([(22, 6), (23, 6)], WHITE, 7)
+    s.px([(26, 4), (27, 6), (24, 3)], MOSSG, 6)
+    rope(s, (14.6, 17.6), (17.8, 13.8), 3.4)
+    s.line(bez((15, 18), (17.6, 20.6), (16.6, 24), 6), (1.4, 1.0), CLIMBROPE, lo=2, hi=6) # the rope's hanging tail
     s.ell(4.6, 29.2, 1.6, 1.6, SLATE, lo=3, hi=7)                                         # the iron foot
-    s.px([(21, 6)], WHITE, 7)
 
 
 def harness(s, d=0):

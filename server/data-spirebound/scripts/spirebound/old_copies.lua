@@ -7,7 +7,7 @@
 -- names below.
 SpireOldCopies = SpireOldCopies or {}
 local O = SpireOldCopies
-O.VERSION = 2 -- 2: the four rare Floor 1 weapons and the Millrace Boots moved to spare items too (gear and secret gear)
+O.VERSION = 3 -- 2: the four rare Floor 1 weapons and the Millrace Boots moved to spare items (gear and secret gear); 3: Floor 2's fourteen class pieces
 O.KIT = 23398 -- the engine's one decoration kit: a wrapped house piece remembers what it unwraps into
 
 O.ATTRS = { ITEM_ATTRIBUTE_NAME, ITEM_ATTRIBUTE_DESCRIPTION, ITEM_ATTRIBUTE_ARTICLE, ITEM_ATTRIBUTE_PLURALNAME, ITEM_ATTRIBUTE_ACTIONID,

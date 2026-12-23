@@ -127,3 +127,37 @@ SpireTest.add("old copies: a rare weapon and secret gear on their old items move
 	SpireTest.eq(seen[3273], nil, "no named sabre is left on the smith's sabre")
 	bag:remove()
 end)
+
+-- FB6, Floor 2 (Jay, 2026-12-23: "approve pl6-floor2-gear-17"): the class pieces moved to spare items for their icons
+SpireTest.add("old copies: Floor 2's class pieces move to their own items, and a spare plays as the old item did", function()
+	local bag = Game.createItem(2854, 1)
+	local old = { f2_arcanist_main = 3073, f2_ranger_main = 3350, f2_vanguard_armour = 3357, f2_mystic_drop = 3067 }
+	local n = 0
+	for id, was in pairs(old) do
+		local d = SpireGear.def(id)
+		SpireTest.eq(d.base ~= was, true, id .. " has an item of its own")
+		SpireTest.eq(ItemType(d.base):getWeight(), ItemType(was):getWeight(), id .. ": the spare weighs what the old item did")
+		SpireTest.eq(ItemType(d.base):getArmor(), ItemType(was):getArmor(), id .. ": the same armour")
+		SpireTest.eq(ItemType(d.base):getAttack(), ItemType(was):getAttack(), id .. ": the same attack")
+		local it = Game.createItem(was, 1)
+		it:setCustomAttribute("sb_gear", id)
+		SpireGear.setState(it, { tier = 2, famPoints = 10, awakened = false, quality = "average" })
+		bag:addItemEx(it)
+		n = n + 1
+	end
+	bag:addItemEx(Game.createItem(3073, 1)) -- an ordinary wand of the same kind stays what it is
+	SpireTest.eq(SpireOldCopies.sweep(bag), n, "every old Floor 2 piece moved")
+	local plain = 0
+	for i = 0, bag:getSize() - 1 do
+		local it = bag:getItem(i)
+		local id = it:getCustomAttribute("sb_gear")
+		if id then
+			SpireTest.eq(it:getId(), SpireGear.def(id).base, id .. " is on its own item")
+			SpireTest.eq(SpireGear.state(it).tier, 2, id .. " kept its tier")
+		elseif it:getId() == 3073 then
+			plain = plain + 1
+		end
+	end
+	SpireTest.eq(plain, 1, "the ordinary wand is still an ordinary wand")
+	bag:remove()
+end)

@@ -83,16 +83,16 @@ WEAPONS = [
     ("f1_arcanist_drop", "Wand of Ember Script", 1, ARCANIST, "wand", "drop", 21348, "Wand of Ember Script, Awakened"),
     ("f1_mystic_drop", "Thornward Rod", 1, MYSTIC, "rod", "drop", 21350, "Thornward Rod, Awakened"),
     # Floor 2: two or three choices per class (spec 4.6)
-    ("f2_vanguard_main", "Highland Edge", 2, VANGUARD, "sword", "main", 3271, "Aurochs-Crown Blade"),
-    ("f2_vanguard_axe", "Hornbreaker Axe", 2, VANGUARD, "axe", "main", 3274, "Aurochs-Crown Axe"),
-    ("f2_vanguard_drop", "Mesa Warhammer", 2, VANGUARD, "club", "drop", 3286, "Mesa Warhammer, Awakened"),
-    ("f2_ranger_main", "Ridgecat Longbow", 2, RANGER, "bow", "main", 3350, "Crowned Longbow"),
-    ("f2_ranger_cross", "Strider Arbalest", 2, RANGER, "crossbow", "main", 3349, "Crowned Arbalest"),
-    ("f2_ranger_drop", "Mesa Recurve", 2, RANGER, "bow", "drop", 3350, "Mesa Recurve, Awakened"),
-    ("f2_arcanist_main", "Wand of Dust Storms", 2, ARCANIST, "wand", "main", 3073, "Wand of the Crowned Herd"),
-    ("f2_arcanist_drop", "Wand of Mesa Lightning", 2, ARCANIST, "wand", "drop", 3073, "Wand of Mesa Lightning, Awakened"),
-    ("f2_mystic_main", "Highwind Rod", 2, MYSTIC, "rod", "main", 3067, "Rod of the Crowned Herd"),
-    ("f2_mystic_drop", "Grazer-Bone Rod", 2, MYSTIC, "rod", "drop", 3067, "Grazer-Bone Rod, Awakened"),
+    ("f2_vanguard_main", "Highland Edge", 2, VANGUARD, "sword", "main", 3345, "Aurochs-Crown Blade"),
+    ("f2_vanguard_axe", "Hornbreaker Axe", 2, VANGUARD, "axe", "main", 26050, "Aurochs-Crown Axe"),
+    ("f2_vanguard_drop", "Mesa Warhammer", 2, VANGUARD, "club", "drop", 3208, "Mesa Warhammer, Awakened"),
+    ("f2_ranger_main", "Ridgecat Longbow", 2, RANGER, "bow", "main", 20082, "Crowned Longbow"),
+    ("f2_ranger_cross", "Strider Arbalest", 2, RANGER, "crossbow", "main", 20085, "Crowned Arbalest"),
+    ("f2_ranger_drop", "Mesa Recurve", 2, RANGER, "bow", "drop", 8030, "Mesa Recurve, Awakened"),
+    ("f2_arcanist_main", "Wand of Dust Storms", 2, ARCANIST, "wand", "main", 12603, "Wand of the Crowned Herd"),
+    ("f2_arcanist_drop", "Wand of Mesa Lightning", 2, ARCANIST, "wand", "drop", 16096, "Wand of Mesa Lightning, Awakened"),
+    ("f2_mystic_main", "Highwind Rod", 2, MYSTIC, "rod", "main", 16118, "Rod of the Crowned Herd"),
+    ("f2_mystic_drop", "Grazer-Bone Rod", 2, MYSTIC, "rod", "drop", 16117, "Grazer-Bone Rod, Awakened"),
 ]
 # Melee weapons get an attack and defence of their own, written onto the item (lib/spirebound/gear.lua setState), so a
 # class's sword, axe and mace hit alike and no shop sword out-damages the barracks' weapon (Floor 1 review B4-1,
@@ -120,7 +120,13 @@ CRIT_BONUS = 0.5
 # and an item is drawn once in the client, so each stands on a spare Tibia item of its kind used nowhere else in our
 # game: the sabre on 3308, the wand on 21348 and the rod on 21350 (weak fire and ice wands, 4-8 a shot, scaled UP to
 # the starter wand's), the boots on 3556; the bow (9378), pendant (3014) and signet (3063) already stood alone.
-BASE_DAMAGE = {3074: (8, 18), 3066: (8, 18), 3075: (13, 25), 3070: (13, 25), 21348: (4, 8), 21350: (4, 8)}
+# FB6, Floor 2 (Jay, 2026-12-23: "approve pl6-floor2-gear-17"): the fourteen class pieces stand on spares too. A spare
+# keeps only its number and its picture: the server build writes the whole of the old item's entry onto it (SPARE_LIKE,
+# data/item_spares.json: level, damage, mana, range, armour, weight, who may wield it), so no play number changes with
+# an icon. That holds for the Floor 1 wand and rod as well: they are the old 13-25 wands again (3 mana a shot), scaled
+# down to the starter wand's as before.
+BASE_DAMAGE = {3074: (8, 18), 3066: (8, 18), 3075: (13, 25), 3070: (13, 25), 21348: (13, 25), 21350: (13, 25)}
+SPARE_LIKE = {3345: 3271, 26050: 3274, 3208: 3286, 20082: 3350, 20085: 3349, 8030: 3350, 12603: 3073, 16096: 3073, 16118: 3067, 16117: 3067, 40533: 3357, 9383: 3362, 3563: 3378, 3566: 3378, 21348: 3075, 21350: 3070}
 SCALE_TO = {3075: 3074, 3070: 3066, 21348: 3074, 21350: 3066}
 def base_scale(base):
     if base not in SCALE_TO:
@@ -168,10 +174,10 @@ ARMOUR = [
     ("f1_ranger_armour", "Trailwarden Greaves", 1, RANGER, "quest", 3372, 2),
     ("f1_arcanist_armour", "Millward Mantle", 1, ARCANIST, "quest", 3361, 3),
     ("f1_mystic_armour", "Thornward Robe", 1, MYSTIC, "quest", 3361, 3),
-    ("f2_vanguard_armour", "Hornbreaker Plate", 2, VANGUARD, "quest", 3357, 2),
-    ("f2_ranger_armour", "Strider Leggings", 2, RANGER, "quest", 3362, 2),
-    ("f2_arcanist_armour", "Mesa-Weave Coat", 2, ARCANIST, "quest", 3378, 2),
-    ("f2_mystic_armour", "Grazer-Hide Coat", 2, MYSTIC, "quest", 3378, 2),
+    ("f2_vanguard_armour", "Hornbreaker Plate", 2, VANGUARD, "quest", 40533, 2),
+    ("f2_ranger_armour", "Strider Leggings", 2, RANGER, "quest", 9383, 2),
+    ("f2_arcanist_armour", "Mesa-Weave Coat", 2, ARCANIST, "quest", 3563, 2),
+    ("f2_mystic_armour", "Grazer-Hide Coat", 2, MYSTIC, "quest", 3566, 2),
 ]
 TIER_ARMOR = {1: 1, 2: 2}     # armour points per tier
 
@@ -1721,6 +1727,7 @@ def main():
         name = next(p["name"] for p in ladder_pieces() if p["item"] == iid)
         renames[str(iid)] = dict(name=name, plural=plural, article=article, description=looks[iid])
     (ROOT / "data/item_renames.json").write_text(json.dumps(renames, indent=1) + "\n", encoding="utf-8")
+    (ROOT / "data/item_spares.json").write_bytes((json.dumps({str(k): v for k, v in SPARE_LIKE.items()}, indent=1) + "\n").encode("utf-8"))
     (ROOT / "data/armoury_items.json").write_bytes((json.dumps(armoury_items(), indent=1, sort_keys=True) + "\n").encode("utf-8"))
     for prob in armoury_problems() + ar2_problems():
         print("ARMOURY PROBLEM: " + prob)
