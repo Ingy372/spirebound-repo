@@ -1,0 +1,14 @@
+{
+  "id": "fx-three-more-hand",
+  "title": "Three more spell effects redrawn by hand: flame pillar, ice crystals, ground crack",
+  "kind": "art",
+  "date": "2026-12-23",
+  "status": "open",
+  "ask": "Same question as the blade sweep: is this the look you want for our spell effects? For each, the top row is the new one, the second row is what is in the game today, the third is Tibia's nearest effect.",
+  "recommend": "Yes. These are the three the top-rank spell looks are built on.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/fx_hand/rank3_r1.png"
+  ]
+}

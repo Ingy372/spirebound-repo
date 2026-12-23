@@ -1,0 +1,14 @@
+{
+  "id": "pl4-three-more-east",
+  "title": "Keep Warden, Drowned Warden and Ember Sprite redrawn to face east (left), beside the ones you sent back (middle)",
+  "kind": "art",
+  "date": "2026-12-23",
+  "status": "open",
+  "ask": "Do these three face east properly now?",
+  "recommend": "Yes: helm in profile, gate and anchor seen from the edge, the sprite's flame streaming back.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/pl4/east/pl4_three_east.png"
+  ]
+}
