@@ -55,11 +55,11 @@ H.KIND = {
     heal_self = 'heal', heal = 'heal', heal_burst = 'heal', heal_last_stand = 'heal_last',
     heal_target = 'heal_target', hot_target = 'ally_target', heal_party = 'heal_party', heal_zone = 'ally_party',
     heal_chain = 'ally_party', taunt = 'taunt', party_buff = 'party_buff', dr_party = 'dr_party', dr_self = 'dr_self',
-    food = 'food', manashield = 'manashield',
+    food = 'food', manashield = 'manashield', banner = 'dr_party',
 }
 -- the kinds the testers do not cast (movement, utility, summons, forms, and spells aimed at a single friend)
 H.UNUSED = {
-    banner = true, blink = true, breach = true, break_free = true, cleanse = true, conjure = true, dash = true,
+    blink = true, breach = true, break_free = true, cleanse = true, conjure = true, dash = true,
     decoy = true, dr_adjacent = true, dr_target = true, find_person = true, form = true, gravity = true, haste = true,
     invisible = true, leap_away = true, levitate = true, light = true, mana_party = true, mark = true,
     party_haste = true, purify = true, reflect = true, reveal = true, riposte = true, root = true, seed = true,

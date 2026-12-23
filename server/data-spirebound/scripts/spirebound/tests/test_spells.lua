@@ -528,3 +528,39 @@ SpireTest.add("spells: every class has an attack spell at level 1 and a heal by 
 		SpireTest.eq(heal, true, "vocation " .. voc .. ": a heal by level 4")
 	end
 end)
+
+-- Standard of Defiance (Jay, 2026-12-23): the banner shelters its own side while they stand within its radius, and
+-- only then; it stands where it was planted and falls when its time is up.
+SpireTest.add("spells: Standard of Defiance shelters its party inside its radius only", function()
+	local row
+	for _, r in ipairs(SpireSpells.list) do
+		if r.name == "Standard of Defiance" then
+			row = r
+		end
+	end
+	SpireTest.eq(row.kind, "banner", "the banner spell")
+	SpireTest.eq(row.pct, 12, "12% less damage by the banner")
+	SpireTest.eq(row.duration, 8, "it stands 8 seconds (unchanged)")
+	SpireTest.eq(row.radius, 4, "4 tiles round it (unchanged)")
+	local banners = { { owner = 1, x = 100, y = 100, z = 7, radius = 4, pct = 12, untilTime = 50 } }
+	local yes, no = function() return true end, function() return false end
+	SpireTest.eq(SpireBuffs.bannerPct(banners, 100, 100, 7, 10, yes), 12, "at the banner")
+	SpireTest.eq(SpireBuffs.bannerPct(banners, 104, 96, 7, 10, yes), 12, "four tiles off, cornerwise: still inside")
+	SpireTest.eq(SpireBuffs.bannerPct(banners, 105, 100, 7, 10, yes), 0, "five tiles off: outside, no shelter")
+	SpireTest.eq(SpireBuffs.bannerPct(banners, 100, 100, 6, 10, yes), 0, "another level: no shelter")
+	SpireTest.eq(SpireBuffs.bannerPct(banners, 100, 100, 7, 50, yes), 0, "the banner has fallen: no shelter")
+	SpireTest.eq(SpireBuffs.bannerPct(banners, 100, 100, 7, 10, no), 0, "someone else's banner: no shelter")
+	banners[2] = { owner = 2, x = 101, y = 100, z = 7, radius = 4, pct = 15, untilTime = 50 }
+	SpireTest.eq(SpireBuffs.bannerPct(banners, 100, 100, 7, 10, yes), 15, "two banners: the stronger counts, they never add up")
+	-- the real path: a hit on a creature is not sheltered (monsters never are), and the damage event reads the list
+	local keep = SpireBuffs.banners
+	SpireBuffs.banners = { { owner = 0, x = 0, y = 0, z = 0, radius = 4, pct = 12, untilTime = os.time() + 5 } }
+	local m = Game.createMonster("Field Rat", WorldPoints.centre_boar_meadow, false, true)
+	if m then
+		local before = m:getHealth()
+		doTargetCombatHealth(0, m, COMBAT_PHYSICALDAMAGE, -10, -10, CONST_ME_NONE, ORIGIN_SPELL)
+		SpireTest.eq(before - m:getHealth(), 10, "a monster by a banner takes the full hit")
+		m:remove()
+	end
+	SpireBuffs.banners = keep
+end)

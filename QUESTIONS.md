@@ -8,6 +8,11 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q193. The war banner's team buff: how strong, and does it still call monsters? (2026-12-23)
+You asked for the Vanguard's banner (Standard of Defiance, level 56) to be a team area buff from the flag. It now works that way: the banner stands 8 seconds where it is planted, and the planter and their party take 12% less damage while they stand within 4 tiles of it; step out and it is gone, step back in and it returns. Two things were my choice: the 12% (between the Mystic's Barkskin at 10% and the Vanguard's level 60 Guardian Stance at 20%; it does not add to other damage shields, the strongest one counts), and that the banner still calls nearby monsters onto the planter as it did before, since that was all it did until today.
+- **Recommendation:** keep 12% and keep the monster call.
+- Jay's answer:
+
 ## Answered
 
 ### Q192. Eight small loopholes from today's exploit review that are choices, not bugs (2026-12-23, roadmap CR8)

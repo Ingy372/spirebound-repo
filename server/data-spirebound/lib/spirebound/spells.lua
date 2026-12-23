@@ -123,7 +123,7 @@ SpireSpells.list = {
 	{ name = "Intimidate", words = "intimidate", voc = { V }, level = 34, mana = 90, cd = 16, kind = "slow_area", radius = 2, duration = 4, cast = CONST_ME_SOUND_RED, effect = CONST_ME_STUN },
 	{ name = "Sunder", words = "sunder", voc = { V }, level = 38, mana = 60, cd = 15, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "melee", min = 0.8, max = 1.3, range = 1, vuln = { pct = 10, duration = 10 }, effect = CONST_ME_HITAREA_ORANGE, impact2 = CONST_ME_STONES },
 	{ name = "Battle Hymn", words = "battle hymn", voc = { V }, level = 49, mana = 150, cd = 30, kind = "party_buff", buff = "melee", amount = 10, duration = 120, cast = CONST_ME_OUTBURST_YELLOW, effect = CONST_ME_MAGIC_RED },
-	{ name = "Standard of Defiance", words = "standard of defiance", voc = { V }, level = 56, mana = 110, cd = 30, kind = "banner", duration = 8, radius = 4, cast = CONST_ME_CHIVALRIOUS_CHALLENGE, effect = SpireFx.WAR_BANNER, plant = SpireFxNext.BANNER_PLANT, fall = SpireFxNext.BANNER_FALL },
+	{ name = "Standard of Defiance", words = "standard of defiance", voc = { V }, level = 56, mana = 110, cd = 30, kind = "banner", duration = 8, radius = 4, pct = 12, cast = CONST_ME_CHIVALRIOUS_CHALLENGE, effect = SpireFx.WAR_BANNER, plant = SpireFxNext.BANNER_PLANT, fall = SpireFxNext.BANNER_FALL },
 	{ name = "Guardian Stance", words = "guardian stance", voc = { V }, level = 60, mana = 120, cd = 24, kind = "dr_adjacent", pct = 20, duration = 8, cast = CONST_ME_YELLOW_RINGS, effect = CONST_ME_BLOCKHIT },
 	{ name = "Recovery", words = "recovery", voc = { V }, level = 70, mana = 120, cd = 2, kind = "heal_self", scale = "level", min = 2.0, max = 3.0, base = 60, cast = CONST_ME_MAGIC_RED, effect = CONST_ME_OUTBURST_YELLOW },
 	{ name = "Vault Strike", words = "vault strike", voc = { V }, level = 80, mana = 100, cd = 14, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "melee", min = 1.2, max = 2.0, base = 10, range = 4, dashTo = true, effect = SpireFx.GROUND_CRACK, impact2 = CONST_ME_HITAREA_RED },
@@ -778,6 +778,23 @@ function SpireBuffs.addReduction(creatureId, pct, seconds)
 		return -- a stronger buff is already running; same buff never stacks
 	end
 	SpireBuffs.reduce[creatureId] = { pct = pct, untilTime = os.time() + seconds }
+end
+
+-- Standard of Defiance (Jay, 2026-12-23: "some kinda of team area buff that from the flag everyone x amount of tiles
+-- away receives it as long as they are in the area"): a planted banner shelters its planter's party while they stand
+-- within its radius, and only then. banners: list of { owner, x, y, z, radius, pct, untilTime }.
+SpireBuffs.banners = SpireBuffs.banners or {}
+
+-- Pure: the damage reduction a creature standing at (x, y, z) has from the banners that are its own side's.
+-- mine(b) says whether banner b was planted by the creature or by someone in its party. The strongest one counts.
+function SpireBuffs.bannerPct(banners, x, y, z, now, mine)
+	local best = 0
+	for _, b in ipairs(banners) do
+		if b.untilTime > now and b.z == z and math.max(math.abs(b.x - x), math.abs(b.y - y)) <= b.radius and b.pct > best and mine(b) then
+			best = b.pct
+		end
+	end
+	return best
 end
 
 SpireBuffs.unpushable = SpireBuffs.unpushable or {} -- ST1b Iron Bastion: creature id -> until (os.time)

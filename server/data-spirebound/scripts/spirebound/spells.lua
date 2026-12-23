@@ -1413,10 +1413,22 @@ KINDS.gravity = function(row, player, var)
 	return true
 end
 
--- Standard of Defiance: a banner that keeps calling the monsters around it onto you
+-- Standard of Defiance: a banner that stands where it is planted. While it stands, the planter and their party
+-- take less damage for as long as they are within its radius (and lose that on stepping out), and it keeps calling
+-- the monsters around it onto the planter.
 KINDS.banner = function(row, player)
 	local pos, pid = player:getPosition(), player:getId()
 	local r = row.radius
+	local now = os.time()
+	for i = #SpireBuffs.banners, 1, -1 do -- fallen banners are cleared away here
+		if SpireBuffs.banners[i].untilTime <= now then
+			table.remove(SpireBuffs.banners, i)
+		end
+	end
+	table.insert(SpireBuffs.banners, { owner = pid, x = pos.x, y = pos.y, z = pos.z, radius = r, pct = buffed(player, row.pct or 0), untilTime = now + row.duration })
+	for _, m in ipairs(partyAround(player, r)) do
+		fx(m:getPosition(), CONST_ME_BLOCKHIT)
+	end
 	-- the banner is planted in its first second, waves once a second after that (a closed one-second wave) and is torn
 	-- away when the last second is over; until the new looks are on, the wave alone plays every second as before
 	local plant = SpireFxNext.ON and row.plant or row.effect
@@ -1940,6 +1952,17 @@ function buffs.onHealthChange(creature, attacker, primaryDamage, primaryType, se
 	local r = SpireBuffs.reduce[cid]
 	local m = SpireBuffs.mark[cid]
 	local rp = (r and r.untilTime >= now) and r.pct or 0
+	if #SpireBuffs.banners > 0 and creature:isPlayer() and primaryDamage < 0 then -- a banner of your own side, while you stand by it
+		local p, party = creature:getPosition(), creature:getPlayer():getParty()
+		local bp = SpireBuffs.bannerPct(SpireBuffs.banners, p.x, p.y, p.z, now, function(b)
+			if b.owner == cid then
+				return true
+			end
+			local owner = party and Player(b.owner)
+			return owner ~= nil and owner:getParty() == party
+		end)
+		rp = math.max(rp, bp)
+	end
 	local mp = (m and m.untilTime >= now and attacker and attacker:isPlayer()) and m.pct or 0
 	if rp > 0 or mp > 0 then
 		primaryDamage = SpireBuffs.apply(primaryDamage, rp, mp)
