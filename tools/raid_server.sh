@@ -49,6 +49,9 @@ start() {
   grep -q '^gameProtocolPort = 7672' "$B/config.lua" || { echo "FAIL: could not move the raid server's ports"; exit 1; }
   grep -q "mysqlDatabase = \"$DB\"" "$B/config.lua" || sed -i -E "s/^mysqlDatabase = \".*\"/mysqlDatabase = \"$DB\"/" "$B/config.lua"
   grep -q "mysqlDatabase = \"$DB\"" "$B/config.lua" || { echo "FAIL: the raid server is not on its own database"; exit 1; }
+  # (2026-12-23) the engine's daily save shuts the server down at 06:05; the live and night servers start again by their
+  # own scripts, the raid server did not and a fight was lost: a test server stays up through the save
+  sed -i -E 's/^globalServerSaveShutdown = true/globalServerSaveShutdown = false/' "$B/config.lua"
   MY=(mysql -h127.0.0.1 -uspire -pspiretest "$DB")
   if ! "${MY[@]}" -N -e "SHOW TABLES LIKE 'server_config'" 2>/dev/null | grep -q server_config; then "${MY[@]}" < "$B/schema.sql"; fi
   "${MY[@]}" < "$T/server/sql/dev_accounts.sql"     # the autopilot and raid Pilot test accounts
