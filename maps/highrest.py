@@ -935,7 +935,10 @@ def _ropewalk(T, b):
         T.put(x, mid, ROPES[(x - x0) % 3], force=True)
     T.put(x0 + 2, mid, YARN_WINCH, force=True)
     T.put(x0 + w - 3, mid, LOOM_A, force=True)
-    _row(T, x0 + 1, x0 + 6, y0 + 1, [SPOOL, BALE_WHITE, SPOOL, HEMP_ROPE], step=2)
+    # FB5: the sales corner at the west end: the ropemaker works the twisting winch behind a counter across the shed
+    S.counter(T.m, *T.w(x0 + 3, y0 + 1), h - 2, Z, vertical=True)
+    T.put(x0 + 1, y0 + h - 2, SPOOL, force=True)
+    T.put(x0 + 1, y0 + 1, BALE_WHITE, force=True)
     _row(T, x0 + w - 8, x0 + w - 2, y0 + h - 2, [HEMP_ROPE, ROPE_LADDER, HEMP_ROPE, BASKET], step=2)
     for x in range(x0 + 4, x0 + w - 3, 3):                  # coils and spools along both walls, clear of the doors
         if all(abs(x - (d[0])) > 1 for d in [b["at"]] + b.get("gaps", [])):

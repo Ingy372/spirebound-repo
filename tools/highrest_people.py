@@ -197,7 +197,7 @@ CAST = {
         talk=[(("stable", "stables", "mount", "mounts", "ride", "riding", "horse"), "Shut, for now. No beast on the Highlands has been gentled to the saddle yet. When one is, this yard opens first, and I'll be here with the brushes.")]),
     "highrest_ropemaker": dict(
         name="Ropemaker Iwan", desc="the ropemaker of the Ropewalk", look=(128, 58, 79, 109, 115, 0),
-        place=("near", town(66, 62), 4, True), indoor=True, where="the Ropewalk, the long shed on Rimside",
+        place=("point", "f2_npc_ropemaker"), where="the Ropewalk, the long shed on Rimside",
         greet="Forty paces of rope, |PLAYERNAME|, laid right here, twisted tight. Buy the rope before the boots. Ask for a {trade}.",
         voices=["Buy the rope before the boots!", "Forty paces, laid and twisted!"],
         job="I lay rope on this walk, forty paces at a time, the way my grandfather did. Every cliff on this floor has a rope on it somewhere. Mine, mostly.",
@@ -205,7 +205,7 @@ CAST = {
         highlands="Every cliff on this floor has a rope on it somewhere. If it's frayed, it isn't mine."),
     "highrest_woolfactor": dict(
         name="Woolfactor Petrin", desc="the wool factor of the Old Wool Hall", look=(132, 0, 79, 79, 115, 0), giver=True,
-        place=("near", town(25, 16), 4, True), indoor=True, where="the Old Wool Hall, the depot, by the weighing beam",
+        place=("point", "f2_npc_woolfactor"), where="the Old Wool Hall, the depot, by the weighing beam",
         greet="Oh. Hello, |PLAYERNAME|. Mind the lockers. Are you here about the wool? Nobody is ever here about the wool. Ask me for a {quest}, if you like.",
         voices=["Two hundred fleeces this season, and no buyer.", "The weighing beam doesn't lie."],
         job="I was the wool factor. I still am, in a way: I weigh the fleeces, write them in the book, and wait for a buyer who never comes up the winch.",

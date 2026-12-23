@@ -99,7 +99,7 @@ BUILDINGS = [
     dict(key="inn", name="The Tethered Ram, inn", rect=(2, 9, 14, 13), style="timber", roof="moss", door="s",
          at=(9, 21), storeys=2, stairs=(13, 12), spot=("f2_npc_innkeeper", (12, 16))),
     dict(key="depot", name="The Old Wool Hall", rect=(17, 9, 19, 13), style="stone", roof="shingle", door="s",
-         at=(26, 21), storeys=2, stairs=(33, 19)),
+         at=(26, 21), storeys=2, stairs=(33, 19), spot=("f2_npc_woolfactor", (32, 15))),   # FB5: at the clerk's desk
     dict(key="moot", name="The Moot House", rect=(18, 1, 14, 6), style="stone", roof="moss", door="s", at=(24, 6),
          npc=("Elder of Highrest", (24, 3))),
     dict(key="watch", name="The Gate Watch, guard", rect=(36, 1, 7, 6), style="stone", roof="shingle", door="e",
@@ -120,7 +120,7 @@ BUILDINGS = [
     dict(key="rune", name="The Runewright's shop", rect=(41, 49, 7, 8), style="stone", roof="shingle", door="e",
          at=(47, 52), spot=("f2_npc_runewright", (44, 51))),
     dict(key="ropewalk", name="The Ropewalk, rope-makers' shed", rect=(56, 61, 24, 5), style="timber", roof="moss",
-         door="n", at=(66, 61), gaps=[(74, 61)]),
+         door="n", at=(66, 61), gaps=[(74, 61)], spot=("f2_npc_ropemaker", (58, 62))),   # FB5: the sales corner
 ]
 SCOUT = (47, 3)                    # the Scout of Highrest stands at the North Gate (the quests say so)
 
