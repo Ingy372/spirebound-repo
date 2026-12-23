@@ -888,7 +888,12 @@ function handlers.watch(player)
 end
 
 -- (night run) after the end: keep fighting back where it stands while finish() waits for the logout to be allowed
-function handlers.outlast() end
+-- (raid session, 2026-12-23: two Ruin Archers shot a stopped Ranger from 4 tiles for two minutes; it only healed and drank
+-- and died, the logout refused all the while) it fights whatever is in reach of a bow or a spell, not only what is next
+-- to it, so the fight that keeps it from logging out can end
+function handlers.outlast(player)
+    fight(player, 7)
+end
 
 function handlers.wait()
     if now() - stepT >= (step.seconds or 1) then nextStep() end
