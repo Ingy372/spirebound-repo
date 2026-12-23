@@ -1531,6 +1531,14 @@ HOUSING_CASES = [
                                           % (g[0]["beds"], g[0]["growing"], g[0]["bank"], g[1]["truffle"], g[1]["herb"], g[1]["berry"],
                                              g[2]["beds"], g[2]["bank"], g[3]["river_perch"], g[4]["river_perch"]) if len(g) >= 5 else "only %d garden reads" % len(g)))
                               (_hs(lines, "garden")))),
+    dict(name="HS10 gardens: a guest in someone else's garden estate sees the planters but cannot plant or pick",
+         voc=4, level=30, stay=2, charname="Housing Guest",
+         logins=[[(3, "say", "/hs resetall"), (1, "say", "/hs other 40"), (1, "say", "/hs gardenclear 40"), (1, "say", "/hs gold 1000"),
+                  (1, "say", "/hs inside 40"), (1, "say", "!garden"), (1, "say", "!garden plant truffle"), (1, "say", "!garden pick"),
+                  (1, "say", "/hs garden 40"), (1, "say", "/hs resetall")]],
+         check=lambda lines: ((lambda g: (len(g) == 1 and g[0]["growing"] == 0 and g[0]["bank"] == 1000 and g[0]["truffle"] == 0,
+                                          "a guest: %s growing, bank %s (want 0 and 1000: nothing planted, nothing paid)"
+                                          % (g[0]["growing"], g[0]["bank"]) if g else "no garden read"))(_hs(lines, "garden")))),
     # the season reset needs the real wipe between two runs (tools: /root/hb_wipe.sh): HW1, then the wipe, then HW2
     dict(name="HW1 before the season wipe: an estate and a rope inside", voc=4, level=30, stay=2,
          logins=[[(3, "say", "/hs resetall"), (1, "say", "/hs coins 1500"), (1, "say", "/hs shop on"), (1, "say", "!shop buy estate_lindenhall"),
