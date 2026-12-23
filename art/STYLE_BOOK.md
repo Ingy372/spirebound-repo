@@ -351,6 +351,10 @@ What Jay approved:
   approvals page's second round of three sketches worn off the head). The Magister's Sash was sent back ("needs more
   detail") and its drawings are set aside. The gauntlets are being finished (`art/addons/arcanist_gauntlets/`); until
   Jay approves the finished piece, the Floating Grimoire stays in the game.
+  Jay on the standing south and east, 2026-12-22: "the fire on the side view is at a forward slant. it should be up
+  and down in the hand. other than that i love it". Approved direction: blackened steel plates, ember-red seams with
+  a warm core, a thin gilt cuff rim, and the tall hand flame (red rim to a small white-hot core) standing straight up
+  and down from the hand in every view; the hand is held clear of the body so the flame is, never a leaning flame.
 
 ## chime_hart_east (2026-12-20, the Chime Hart, a mount built on a Tibia base)
 

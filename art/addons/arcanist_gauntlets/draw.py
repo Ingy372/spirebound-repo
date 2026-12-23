@@ -25,6 +25,7 @@ T = {"Y": ("gilt", 7), "g": ("gilt", 5), "G": ("gilt", 3), "h": ("gilt", 1), "d"
      # blackened steel: a cool lit edge, a mid plate, two shades (the lead, 2026-12-22: gold gauntlets were "gold lumps
      # that fight the mantle's gold"; the plates are steel, only the cuff rim is gilt, the seams ember red)
      "I": ("iron", 7), "i": ("iron", 5), "k": ("iron", 3), "K": ("iron", 1),
+     "t": ("torso", 2), "u": ("torso", 1),            # robe, where the base's own small flame is painted out
      "e": ("blaze", 0), "E": ("blaze", 2), "X": ("blaze", 5),
      **{str(i): ("blaze", i) for i in range(8)}}
 EMPTY = {d: D.empty_of("arcanist", d) for d in "SE"}
@@ -111,16 +112,17 @@ LEAN_S = [-6, -5, -4, -4, -3, -3, -2, -1, 0]
 CAST_E = [(48, 38, "oYIo"),            # the flared cuff stands a pixel above the forearm: a gilt rim, then steel
           (49, 38, "oYiKIo"),
           (50, 38, "ogkKIieo"),
-          (51, 38, "oGKKikXIio"),
-          (52, 39, "oKKkKEikIio"),
-          (53, 40, "ooKKekKiko"),
-          (54, 42, "oooKKKo")]
+          (51, 38, "oGKKikXIiIo"),
+          (52, 39, "oKKkKEikIikIio"),  # the fist is held three pixels forward of the base hand, so the upright
+          (53, 40, "ooKKekKikKiko"),   # flame clears the chest (Jay: "it should be up and down in the hand")
+          (54, 42, "oooKKKKKKoo")]
+COVER_E = [(47, 44, "utu"), (48, 44, "tut"), (49, 44, "utu"), (50, 46, "uu")]     # the base flame, painted out
 OFF_E = [(36, 45, "Yg"),
          (37, 44, "IikK"),
          (38, 45, "eEe"),
          (39, 45, "ikK"),
          (40, 46, "KK")]
-LEAN_E = [5, 5, 4, 4, 3, 3, 2, 2, 1, 1, 0]
+LEAN_E = [0]                           # straight up and down (Jay, 2026-12-22)
 
 
 def south(c):
@@ -139,9 +141,11 @@ def draw(d, frame=0):
     c.outline(keep_inside=EMPTY[d])
     if d == "S":
         flame(c, 21, 38, LEAN_S, mirror=True, frame=frame)
+        rows(c, [(47, 31, "0"), (48, 30, "42"), (49, 30, "42"), (50, 29, "2")])     # over the base flame's last pixels
         rows(c, CAST_S[6:])                       # the hand lies over the flame's foot
     else:
-        flame(c, 44, 37, LEAN_E, frame=frame)
+        rows(c, COVER_E)
+        flame(c, 47, 38, LEAN_E, frame=frame)
     return c
 
 

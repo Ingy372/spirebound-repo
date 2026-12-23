@@ -99,3 +99,8 @@ For anything Jay judges by eye (an outfit, an addon, a mount, a boss, a shop loo
 ## 2026-12-22, Arcanist second addon (the sash, sketch B), four standing views
 
 - [ ] "sash needs more detail. its close, but it looks a little weird rather than cool." Rule: an addon is a style upgrade a player chases. A plain band with dots is not enough: give it things worth looking at (layered cloth, a buckle or brooch, tassels, a richer book) and make it sit on the body like worn clothing, not a stripe laid over it.
+
+## 2026-12-22, Arcanist second addon (the Ember Gauntlets, sketch A), standing south and east
+
+- [ ] "the fire on the side view is at a forward slant. it should be up and down in the hand. other than that i love it" Rule: a flame, torch or anything that burns stands straight up and down on the screen from the hand that holds it, in every view. If it has to clear the body, move the hand, never lean the flame. (Its tip may curl a pixel as it flickers; its body does not slant.)
+- What worked ("i love it"): the tall flame with a small white-hot core as the big change to the figure's shape; blackened steel plates with ember-red seams and only a thin gilt rim, so the mantle keeps the gold.
