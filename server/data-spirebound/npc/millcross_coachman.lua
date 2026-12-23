@@ -77,6 +77,13 @@ local function creatureSayCallback(npc, player, type, msg)
 	local pid = player:getId()
 	for i, r in ipairs(ROUTES) do
 		if MsgContains(msg, r[1]) and WorldPoints and WorldPoints[r[2]] then
+			-- (FB4, 2026-12-23) a coach never sells a ride to the town it stands in
+			local here, dest = npc:getPosition(), WorldPoints[r[2]]
+			if here.z == dest.z and math.max(math.abs(here.x - dest.x), math.abs(here.y - dest.y)) <= 40 then
+				npcHandler:say("We're there already. Say {route} to hear where I drive.", npc, player)
+				npcHandler:setTopic(pid, 0)
+				return true
+			end
 			npcHandler:say("To " .. r[1] .. " for " .. r[3] .. " gold? Climb in and say {yes}.", npc, player)
 			npcHandler:setTopic(pid, i)
 			return true

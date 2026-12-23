@@ -77,6 +77,7 @@ SpireI18n.register("pt", {
 	["Not with blood still on your hands. Calm down first."] = "Não com sangue ainda nas mãos. Acalme-se primeiro.",
 	["You can't pay the fare."] = "Você não pode pagar a passagem.",
 	["Hold on to your hat!"] = "Segure o chapéu!",
+	["We're there already. Say {route} to hear where I drive."] = "Já estamos aqui. Diga {route} para saber para onde eu vou.",
 	["I drive between {Millcross} and {Hearthgate}. The fare is 20 gold."] = "Levo passageiros entre {Millcross} e {Hearthgate}. A passagem custa 20 de ouro.",
 	["May your banner fly high."] = "Que seu estandarte tremule alto.",
 	["Be whole again."] = "Esteja curado.",

@@ -151,20 +151,11 @@ end
 
 -- in the spawn file, on a real floor tile, and standing there now
 -- knownBlocked: a fault found by this test and left for the lead (FB4 rule: write it down, do not fix it here)
-local function checkPlaced(name, knownBlocked)
+local function checkPlaced(name)
 	local at = spawnOf(name)
 	SpireTest.eq(at ~= nil, true, name .. " is in world/spirebound-npc.xml")
-	if knownBlocked then
-		SpireTest.eq(Tile(at) ~= nil and Tile(at):getGround() ~= nil, true, name .. "'s spawn has a ground (" .. knownBlocked .. ")")
-	else
-		SpireTest.eq(floorTile(at), true, name .. "'s spawn is a floor tile (" .. whatIsOn(at) .. ")")
-	end
+	SpireTest.eq(floorTile(at), true, name .. "'s spawn is a floor tile (" .. whatIsOn(at) .. ")")
 	local live = Npc(name)
-	if knownBlocked and not live then
-		-- with no free tile round its spawn the engine places no one (Saffron, 2026-12-23): written down, not failed
-		logger.info("[SPIRETEST] FB4 known fault: {} is not in the world ({})", name, knownBlocked)
-		return at
-	end
 	SpireTest.eq(live ~= nil, true, name .. " is standing in the world")
 	SpireTest.eq(near(live:getPosition(), at, 2), true, name .. " stands by its spawn")
 	return at
@@ -251,9 +242,15 @@ local function checkCoach(file, name, homeKey)
 	for _, r in ipairs({ { "millcross", "carriage_millcross" }, { "hearthgate", "carriage_hearthgate" } }) do
 		local dest = WorldPoints[r[2]]
 		SpireTest.eq(floorTile(dest), true, r[2] .. " is a floor tile")
-		-- paid
 		local p = fakePlayer(990411, { bank = 100 })
 		_, said = talk(cap, npc, p, r[1])
+		if r[2] == homeKey then
+			-- (FB4, 2026-12-23) no ride to the town the coach stands in
+			SpireTest.eq(said, "We're there already. Say {route} to hear where I drive.", name .. " sells no ride to its own town")
+			_, said = talk(cap, npc, p, "yes")
+			SpireTest.eq(p.bank == 100 and p.movedTo == nil, true, "and a 'yes' after it is no ride")
+		else
+		-- paid
 		SpireTest.eq(said, "To " .. r[1] .. " for 20 gold? Climb in and say {yes}.", name .. " offers " .. r[1])
 		_, said = talk(cap, npc, p, "yes")
 		SpireTest.eq(said, "Hold on to your hat!", name .. " drives to " .. r[1])
@@ -271,6 +268,7 @@ local function checkCoach(file, name, homeKey)
 		talk(cap, npc, hot, r[1])
 		talk(cap, npc, hot, "yes")
 		SpireTest.eq(hot.movedTo == nil and hot.bank == 100, true, "no ride with a fight still on you")
+		end
 	end
 	-- a 'yes' with no route asked is not a ride
 	local p = fakePlayer(990414, { bank = 100 })
@@ -280,11 +278,11 @@ local function checkCoach(file, name, homeKey)
 	SpireTest.eq(near(WorldPoints[homeKey], at, 4), true, name .. " stands by the " .. homeKey .. " arrival point")
 end
 
-SpireTest.add("FB4 Coachman Ferro: the 20-gold carriage both ways from Hearthgate", function()
+SpireTest.add("FB4 Coachman Ferro: the 20-gold carriage to Millcross, no ride to Hearthgate where he stands", function()
 	checkCoach("hearthgate_coachman", "Coachman Ferro", "carriage_hearthgate")
 end)
 
-SpireTest.add("FB4 Coachwoman Dara: the 20-gold carriage both ways from Millcross", function()
+SpireTest.add("FB4 Coachwoman Dara: the 20-gold carriage to Hearthgate, no ride to Millcross where she stands", function()
 	checkCoach("millcross_coachman", "Coachwoman Dara", "carriage_millcross")
 end)
 
@@ -357,8 +355,8 @@ SpireTest.add("FB4 Housekeeper Tansy: Hornwater Manor's shop, no gold made by bu
 end)
 
 -- the two house cats: a greeting with their own name, no trade, no service
-local function checkCat(file, name, knownBlocked)
-	checkPlaced(name, knownBlocked)
+local function checkCat(file, name)
+	checkPlaced(name)
 	local cap = loadNpc(file)
 	SpireTest.eq(cap.name, name, "the file is " .. name .. "'s")
 	SpireTest.eq(cap.messages[MESSAGE_GREET]:find(name, 1, true) ~= nil, true, name .. "'s greeting names the cat")
@@ -374,14 +372,14 @@ local function checkCat(file, name, knownBlocked)
 end
 
 SpireTest.add("FB4 house cats: Marmalade and Saffron", function()
-	-- FOUND 2026-12-23 (FB4 b): Marmalade's spawn in the manor's great hall is on the custom house set's pale stone floor
-	-- (item 20013), and the server counts that ground as blocking (Saffron's too, below), as it does the honey parquet (20012) and the
-	-- gold-inlaid ring (20014): Tile:hasProperty(CONST_PROP_BLOCKSOLID) is true there and ItemType(20013):isBlocking()
-	-- is true. Reported to the lead, not fixed here; once it is fixed, drop the third argument.
-	checkCat("house_cat_manor", "Marmalade", "house set floor 20013 counts as blocking on the server")
-	-- the same fault in the grand estate: Saffron's spawn is on the honey parquet (20012) under a Spire rug, and with
-	-- the whole room's floor blocking the engine finds nowhere to put her: she is not in the world at all
-	checkCat("house_cat_highcrest", "Saffron", "house set floor 20012 counts as blocking on the server")
+	-- (found 2026-12-23 by this test: the house set's floors 20012 to 20014 blocked walking, so Marmalade stood two tiles
+	-- off and Saffron was not in the world; fixed in 9caa0e8e, which moved the floors to 32859 to 32862) both now on an
+	-- ordinary floor tile and in the world
+	for _, id in ipairs({ 32859, 32860, 32861, 32862 }) do
+		SpireTest.eq(ItemType(id):isBlocking(), false, "house set floor " .. id .. " can be walked on")
+	end
+	checkCat("house_cat_manor", "Marmalade")
+	checkCat("house_cat_highcrest", "Saffron")
 end)
 
 SpireTest.add("FB4 Patrolman Teodric: in the Smugglers' Cellar, and 'follow' starts the escort only for Dorrow's climbers", function()

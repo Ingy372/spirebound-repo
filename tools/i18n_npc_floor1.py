@@ -124,6 +124,7 @@ ROWS = [
     ("Not with blood still on your hands. Calm down first.", "Não com sangue ainda nas mãos. Acalme-se primeiro.", "No con sangre aún en las manos. Cálmate primero."),
     ("You can't pay the fare.", "Você não pode pagar a passagem.", "No puedes pagar el pasaje."),
     ("Hold on to your hat!", "Segure o chapéu!", "¡Sujétate el sombrero!"),
+    ("We're there already. Say {route} to hear where I drive.", "Já estamos aqui. Diga {route} para saber para onde eu vou.", "Ya estamos aquí. Di {route} para saber adónde voy."),
     ("I drive between {Millcross} and {Hearthgate}. The fare is 20 gold.", "Levo passageiros entre {Millcross} e {Hearthgate}. A passagem custa 20 de ouro.",
      "Llevo pasajeros entre {Millcross} y {Hearthgate}. El pasaje cuesta 20 de oro."),
     ("Need a ride, |PLAYERNAME|? I drive to {Millcross} and back to {Hearthgate}.", "Precisa de uma carona, |PLAYERNAME|? Vou até {Millcross} e volto para {Hearthgate}.",
