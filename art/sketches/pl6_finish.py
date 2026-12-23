@@ -1615,6 +1615,144 @@ BORROWS.update({"hearthguard sword": 3264, "hearthguard axe": 3274, "hearthguard
                 "hearthward mail": 3359, "trailwarden greaves": 3372, "millward mantle": 3361, "thornward robe": 3361})
 
 
+# --- The Climber's set (the gold shop's plain gear): one family, slate and iron with the climbers' orange rope ---------
+SLATE = R((22, 28, 36), (176, 190, 204), (84, 98, 114))
+CLIMBROPE = R((120, 40, 0), (255, 214, 150), (240, 130, 40))
+
+
+def rope(s, a, b, w=3.4, n=2):
+    """The climbers' orange rope wound round a shaft from a to b, n pale strands across it."""
+    s.line([a, b], w, CLIMBROPE, lo=2, hi=6)
+    for k in range(n):
+        t = (k + 0.5) / n
+        x, y = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+        s.stroke([(x - 1.2, y - 1.2), (x + 1.2, y + 1.2)], 1.8, w=0.5)
+
+
+def ring(s, x, y, r=2.2):
+    s.line(oval(x, y, r, r), 1.3, PEWTER, lo=3, hi=7)
+
+
+@fin("climber's sword", "item_climbers_sword", None)
+def _(s):
+    """Silhouette: a short plain blade with a flat chisel tip, an iron ring for a pommel and orange rope for a grip.
+    Tibia's swords have leather grips and knob pommels; ours hangs from a belt ring."""
+    s.poly([(13, 17.4), (25.6, 4), (28.6, 4.4), (28, 7.4), (15.6, 20)], STEEL, lo=2, hi=7)
+    s.stroke([(15, 18), (27, 5.6)], -1.6, w=0.6)
+    s.stroke([(13.6, 17), (25.8, 4.6)], 1.6, w=0.5)
+    s.line([(10.6, 15.6), (17.4, 22.4)], 2.2, SLATE, lo=2, hi=6)                          # a plain bar guard
+    rope(s, (12.4, 21.4), (8, 26), 3.0)
+    ring(s, 5.6, 28.4, 2.4)
+    s.px([(28, 5)], WHITE, 7)
+
+
+@fin("climber's bow", "item_climbers_bow", None)
+def _(s):
+    """Silhouette: a plain slate-grey bow, rope-bound at the grip, an iron ring hanging from its lower tip."""
+    pts = bow(s, SLATE, 2, 7, w=(1.8, 3.0, 1.8))
+    s.stroke([(x + 1.0, y + 1.0) for x, y in pts[3:27]], -1.4, w=0.6)
+    x, y = pts[15]
+    rope(s, (x - 1.6, y + 2.2), (x + 2.2, y - 1.6), 3.8)
+    ring(s, 4.4, 29.4, 2.0)
+    s.px([(26, 4)], WHITE, 6)
+
+
+@fin("climber's wand", "item_climbers_wand", None)
+def _(s):
+    """Silhouette: an iron piton for a wand: a flat spike with an eye at the top, a short rope tail through the eye,
+    a small blue spark at the point. Tibia's wands are jewelled; ours was hammered into rock."""
+    s.mute = 0.06
+    s.poly([(5.4, 29.6), (4.4, 27.4), (18.6, 11.4), (22, 13.6), (8, 28.6)], SLATE, lo=2, hi=7)   # the spike, point down-left
+    s.stroke([(6, 27.6), (19, 12.4)], 1.6, w=0.5)
+    s.line(oval(22.6, 9.6, 3.4, 3.4), 2.0, SLATE, lo=3, hi=7)                             # the eye
+    s.line(bez((24.6, 8), (29.6, 9), (28.6, 16), 8), (1.8, 1.2), CLIMBROPE, lo=2, hi=6)   # the rope tail
+    s.line(bez((24.6, 8), (27, 3), (30.4, 4), 6), (1.8, 1.2), CLIMBROPE, lo=3, hi=7)
+    s.ell(4.4, 29.2, 1.5, 1.5, BOLT, lo=4, hi=7)                                          # the spark at the point
+    s.px([(2, 26), (8, 31), (1, 30)], BOLT, 6)
+    s.px([(21, 8)], WHITE, 7)
+
+
+@fin("climber's rod", "item_climbers_rod", None)
+def _(s):
+    """Silhouette: a walking staff with an iron hook at the top like an ice-axe head, rope wound below the hook.
+    Tibia's rods are for casting only; ours is a climber's stick first."""
+    s.line([(5, 28.6), (21, 10)], 2.2, OAK, lo=1, hi=5)
+    s.stroke([(5.6, 27), (20.4, 10.4)], 1.2, w=0.5)
+    s.line(bez((17, 6), (22, 6), (27, 12.6), 10), (1.6, 2.8), SLATE, lo=3, hi=7)          # the pick
+    s.line([(17, 6), (14.4, 4.6)], (1.8, 0.8), SLATE, lo=3, hi=7)
+    s.line([(27, 12.6), (27.6, 16)], (2.0, 0.6), SLATE, lo=2, hi=6)                       # its hooked beak
+    rope(s, (16.4, 15.4), (19.6, 11.8), 3.4)
+    s.ell(4.6, 29.2, 1.6, 1.6, SLATE, lo=3, hi=7)                                         # the iron foot
+    s.px([(21, 6)], WHITE, 7)
+
+
+def harness(s, d=0):
+    s.line([(11, 6.4), (20.6, 20)], 1.6, CLIMBROPE, lo=3 - d, hi=7 - d)                   # the rope coil worn across the chest
+    s.line([(12.6, 6.4), (22, 19)], 1.2, CLIMBROPE, lo=2 - d, hi=5 - d)
+    ring(s, 20.6, 20.6, 2.0)
+
+
+@fin("climber's mail", "item_climbers_mail", None)
+def _(s):
+    """Silhouette: a plain grey mail shirt with a coil of orange rope slung shoulder to hip and an iron ring on it."""
+    torso(s, MAILGREY, 2, 6, skirt=27.6)
+    for y in range(8, 27, 2):
+        s.px([(x, y) for x in range(9 + (y // 2) % 2, 23, 2)], MAILGREY, 1).o(ol=False)
+    s.stroke([(20.6, 8), (21.6, 27)], -1.2, w=1.4)
+    harness(s)
+    s.line([(9.6, 27), (22.4, 27)], 1.4, SLATE, lo=2, hi=5).o(ol=False)
+
+
+@fin("climber's greaves", "item_climbers_greaves", None)
+def _(s):
+    """Silhouette: slate trousers with a rope belt, its ends hanging, and an iron knee cup on each leg."""
+    s.poly([(9, 5.6), (23, 5.6), (24.4, 12), (23.4, 29), (18.6, 29), (16.6, 13.6), (15.4, 13.6), (13.4, 29), (8.6, 29), (7.6, 12)], SLATE, lo=1, hi=6)
+    s.stroke([(10, 8), (10.4, 28)], 1.5, w=0.9)
+    s.stroke([(22.4, 8), (22, 28)], -1.5, w=1.0)
+    s.ell(11.2, 19, 2.8, 2.6, PEWTER, lo=3, hi=7)
+    s.ell(20.8, 19, 2.8, 2.6, PEWTER, lo=2, hi=6)
+    s.line([(8.6, 6), (23.4, 6)], 2.4, CLIMBROPE, lo=2, hi=6)
+    s.line(bez((19, 6.6), (21, 10), (19.6, 14), 6), (1.6, 1.0), CLIMBROPE, lo=3, hi=7)
+    s.line(bez((18, 6.6), (17, 9.6), (17.6, 12.4), 6), (1.6, 1.0), CLIMBROPE, lo=2, hi=6)
+    s.px([(10, 18)], WHITE, 7)
+
+
+@fin("climber's mantle", "item_climbers_mantle", None)
+def _(s):
+    """Silhouette: a short slate travelling coat with a turned-up collar, the rope coil across the chest."""
+    torso(s, SLATE, 2, 6, skirt=26.6)
+    s.poly([(11.6, 3.2), (16, 7.4), (20.4, 3.2), (21.6, 7.4), (16, 11), (10.4, 7.4)], SLATE, lo=4, hi=7)     # the collar
+    s.stroke([(16, 11), (16, 26)], -1.6, w=0.6)
+    s.stroke([(20.6, 9), (21.6, 26)], -1.2, w=1.4)
+    s.stroke([(10.4, 10), (10, 25.6)], 1.3, w=0.8)
+    harness(s)
+    s.line([(9.6, 26), (22.4, 26)], 1.3, CLIMBROPE, lo=3, hi=6).o(ol=False)
+
+
+@fin("climber's robe", "item_climbers_robe", None)
+def _(s):
+    """Silhouette: a long slate robe hitched up at one side by a rope belt, an iron ring at the knot."""
+    torso(s, SLATE, 1, 5, skirt=28.6)
+    s.poly([(13, 4.4), (16, 6.4), (19, 4.4), (16.6, 12), (15.4, 12)], MAILGREY, lo=4, hi=7).o(ol=False)      # a pale undershirt at the neck
+    s.stroke([(10.4, 9), (10, 28)], 1.3, w=0.8)
+    s.stroke([(20.6, 9), (21.6, 28)], -1.2, w=1.4)
+    s.cut([(17, 28.8), (23, 28.8), (23, 24), (20, 25.4)])                                 # the hitched hem
+    s.stroke([(13, 19), (19.6, 25)], -1.4, w=0.6)                                         # the folds it pulls
+    s.stroke([(11, 20), (15.6, 28)], -1.2, w=0.5)
+    s.line([(9.4, 18), (22.6, 18)], 2.0, CLIMBROPE, lo=2, hi=6)
+    s.line(bez((13, 18.6), (11.6, 22), (12.6, 25), 6), (1.6, 1.0), CLIMBROPE, lo=3, hi=7)
+    ring(s, 13.4, 18.2, 2.0)
+
+
+BATCHES["climbers"] = ("The Climber's set (the gold shop's gear): four weapons and four armours",
+                       ["climber's sword", "climber's bow", "climber's wand", "climber's rod", "climber's mail", "climber's greaves",
+                        "climber's mantle", "climber's robe"],
+                       [3264, "climber's sword", 3350, "climber's bow", 3074, "climber's wand", 3066, "climber's rod", 3359,
+                        "climber's mail", 3372, "climber's greaves", 3361, "climber's mantle", "climber's robe"])
+BORROWS.update({"climber's sword": 3264, "climber's bow": 3350, "climber's wand": 3074, "climber's rod": 3066,
+                "climber's mail": 3359, "climber's greaves": 3372, "climber's mantle": 3361, "climber's robe": 3361})
+
+
 def draw(name):
     s = Fine()
     FIN[name][2](s)
