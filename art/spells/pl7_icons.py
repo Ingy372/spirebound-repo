@@ -8,10 +8,10 @@ white glints. So the best IDEA of each spell is kept and redrawn that way:
 
   Crescent Cut   A  one steel half-moon sweep with a red inner edge        (on steel-grey wind)
   Earthsplitter  B  the ground torn open bottom to top, molten inside       (on brown rock)
-  Tremor Stomp   A  an armoured boot coming down on spreading shock rings   (on dust)
+  Tremor Stomp   A  the ground breaking in plates under a foot coming down    (on dust; redrawn 2026-12-23)
   Lance Shot     A  one long golden arrow corner to corner, a bright trail  (on Ranger green)
   Cinder Burst   A  cinders flying out from a violet core                   (on ember red)
-  Static Field   A  a slab of violet ground with forks standing up from it  (on violet storm)
+  Static Field   A  yellow-white forks standing on a lit round of ground   (on storm-dark violet; redrawn 2026-12-23)
   Springtide     A  a ring of spring water rising round a sprouting leaf    (on frost blue)
 
   python art/spells/pl7_icons.py            # icons -> art/output/spells/spell_<name>.png, sheets -> .local/review/spells_pl7/
@@ -216,21 +216,29 @@ def _():
 
 @icon("tremor_stomp")
 def _():
-    ic = Icon(field(F_DUST, 5, centre=(16, 25), arms=0, twist=0.0, rough=1.2, glow=0.55, vignette=0.28), F_DUST, 5)
-    for r, t in ((14.5, 2), (10.8, 4), (7.0, 6)):
-        ring = [(16.5 + r * math.cos(math.radians(a)), 25.5 + 0.5 * r * math.sin(math.radians(a))) for a in range(150, 391, 6)]
-        ic.over(Sketch().line(ring, 1.3, RED, tone=t, thresh=0.3), outline=False)
-    boot = [(11, 1.5), (19, 1.5), (19.5, 14.5), (25.5, 17.5), (26.5, 23.5), (9, 23.5), (10.5, 14.5)]
-    s = Sketch().poly(boot, STEEL, lo=2, hi=7)
-    s.poly([(9, 21.6), (26.5, 21.6), (26.5, 23.5), (9, 23.5)], STEEL, lo=1, hi=3)                 # the sole
-    s.poly([(10.6, 11.8), (19.4, 11.8), (19.5, 14.2), (10.5, 14.2)], RED, lo=3, hi=6)             # ankle strap
-    s.poly([(11, 1.5), (19, 1.5), (19, 3.8), (11, 3.8)], STEEL, lo=1, hi=4)                       # cuff
+    # the lead, 2026-12-23: "the boot reads as an item, show the ground breaking under a foot". So the ground is the
+    # picture: plates of it tilting up round the point of impact with light in the cracks, and only a shin and foot
+    # coming down into the frame from the top.
+    hit = (15, 17)
+    ic = Icon(field(F_DUST, 5, centre=hit, arms=0, twist=0.0, rough=1.3, glow=0.3, vignette=0.5), F_DUST, 5)
+    ic.light([hit, (15, 20)], 0.55, 9.0)
+    cracks = ([hit, (8, 19), (4, 17), (0, 19)], [hit, (22, 19), (27, 17), (32, 19)], [hit, (10, 24), (5, 27), (3, 32)],
+              [hit, (21, 24), (25, 27), (28, 32)], [hit, (15, 24), (17, 28), (15, 32)])
+    for c in cracks:
+        ic.over(Sketch().line(c, (2.6, 1.0), HOT, lo=3, hi=7, thresh=0.3), colour=(46, 14, 4))
+    for pts in ([(1, 21), (7, 20.5), (9, 23), (4.5, 26.5), (0.5, 26)], [(31, 21), (24, 20.5), (22.5, 23), (26, 26.5), (31.5, 26)],
+                [(7, 27), (12, 24.5), (15, 28.5), (12.5, 31.5), (5.5, 31.5)], [(19, 26), (23.5, 27.5), (25.5, 31.5), (18, 31.5), (17.5, 29)]):
+        ic.over(Sketch().poly(pts, ROCK, lo=2, hi=7))                                             # plates tilted up
+    foot = [(18, -1), (25.5, -1), (23.5, 9), (24, 16), (6.5, 16), (6, 13.5), (10, 11), (16.5, 9.5)]   # shin from the top right, toe to the left
+    s = Sketch().poly(foot, STEEL, lo=1, hi=6)
+    s.poly([(6.5, 14.4), (24, 14.4), (24, 16), (6.5, 16)], STEEL, lo=0, hi=2)                     # the sole, in shadow
+    s.poly([(17.2, 5.2), (24.4, 5.2), (23.8, 8), (16.8, 8)], RED, lo=3, hi=6)                     # the Vanguard's red band
     ic.over(s)
-    ic.dots([(13, 5), (13, 6), (13, 7), (13, 8), (13, 9)], (255, 255, 255))
-    for x, y in ((4, 18), (7, 14), (28, 12), (29, 18)):                                           # stones thrown up
-        ic.over(Sketch().ell(x, y, 1.4, 1.2, ROCK, lo=3, hi=7))
-    ic.dots([(3, 9), (26, 6), (30, 24), (2, 25)], (250, 236, 200))
-    ic.glint(22, 19, arm=0)
+    ic.dots([(20, 0), (20, 1), (20, 2), (20, 3), (11, 12), (12, 12), (13, 11)], (236, 242, 255))
+    for x, y in ((3, 9), (28, 11), (6, 4), (30, 5)):                                              # stones thrown up
+        ic.over(Sketch().ell(x, y, 1.5, 1.3, ROCK, lo=3, hi=7))
+    ic.dots([(1, 3), (12, 2), (28, 15), (2, 14)], (250, 236, 200))
+    ic.glint(15, 21, colour=(255, 255, 230), arm=1, soft=(255, 226, 150)).glint(27, 18, colour=(255, 255, 230), arm=0)
     return ic.render()
 
 
@@ -269,26 +277,28 @@ def _():
 
 @icon("static_field")
 def _():
-    ic = Icon(field(F_VIOLET, 6, centre=(16, 12), arms=3, twist=2.6, rough=0.9, glow=0.25, vignette=0.5), F_VIOLET, 6)
-    slab = [(1.5, 23.5), (16, 17.5), (30.5, 23.5), (16, 30)]
-    ic.shade([(16, 30), (8, 28), (24, 28)], 0.3, 4)
-    s = Sketch().poly(slab, VIOLET, lo=2, hi=5)
-    s.poly([(1.5, 23.5), (16, 30), (16, 32), (1.5, 25.5)], VIOLET, lo=0, hi=2)
-    s.poly([(30.5, 23.5), (16, 30), (16, 32), (30.5, 25.5)], VIOLET, lo=0, hi=1)
-    ic.over(s, colour=(16, 4, 30))
-    forks = ([(8, 23), (11, 17), (7, 14), (10, 7)], [(16, 22), (19, 14), (14, 11), (18, 2)], [(24, 23), (21, 17), (25, 14), (22, 8)])
+    # the lead, 2026-12-23: "the bolt is lost in the purple". The field is now storm-dark and the forks are thick,
+    # yellow-white and outlined like any other object on the game's icons, standing on a lit patch of ground.
+    dark = T((8, 2, 20), (30, 8, 62), (70, 26, 124), (142, 82, 206))
+    ic = Icon(field(dark, 6, centre=(16, 22), arms=3, twist=2.2, rough=0.9, glow=0.2, vignette=0.6), dark, 6)
+    ground = [(16 + 14.5 * math.cos(math.radians(a)), 25.5 + 5.2 * math.sin(math.radians(a))) for a in range(0, 360, 15)]
+    ic.over(Sketch().poly(ground, VIOLET, lo=1, hi=4), colour=(10, 2, 24))
+    inner = [(16 + 10.5 * math.cos(math.radians(a)), 25.5 + 3.4 * math.sin(math.radians(a))) for a in range(0, 360, 15)]
+    ic.over(Sketch().poly(inner, VIOLET, lo=4, hi=7), outline=False)
+    bolt = R((150, 96, 10), (255, 255, 255), (255, 236, 130))
+    forks = ([(6, 25), (8.5, 19), (4.5, 16.5), (6, 10)], [(16, 26.5), (19.5, 16), (13.5, 12.5), (18, 0)],
+             [(26, 25), (23.5, 19.5), (27.5, 17), (26, 11)])
     for f in forks:
-        ic.light(f, 0.34, 2.4)
-    for f in forks:
+        ic.over(Sketch().line(f, (2.3, 1.2), bolt, lo=5, hi=7, thresh=0.3), colour=(10, 2, 24))
+    for f in forks:                                                                # the white heart of each fork
         pix = []
         for a, b in zip(f, f[1:]):
-            pix += bres(a, b)
-        halo = {(x + dx, y) for x, y in pix for dx in (-1, 1)} - set(pix)
-        ic.dots(sorted(halo), (150, 84, 214))
-        ic.dots(pix, (255, 255, 255))
-        ic.dots([(f[0][0] + d, f[0][1] + e) for d, e in ((-2, 0), (2, 0), (-1, 1), (1, 1))], (236, 214, 255))   # where it stands on the slab
-    ic.glint(18, 2, arm=1).glint(10, 7, arm=0).glint(22, 8, arm=0)
-    ic.dots([(4, 6), (28, 5), (29, 17), (3, 16), (13, 26), (19, 27)], (236, 214, 255))
+            pix += bres((round(a[0]), round(a[1])), (round(b[0]), round(b[1])))
+        ic.dots([q for q in pix if q[1] < 25], (255, 255, 255))
+    for x, y in ((6, 25), (16, 26), (26, 25)):                                     # where each one bites the ground
+        ic.glint(x, y, colour=(255, 255, 255), arm=1, soft=(255, 236, 130))
+    ic.dots([(10, 6), (28, 3), (2, 12), (13, 30), (20, 30), (24, 6)], (255, 236, 130))
+    ic.glint(27, 7, arm=0).glint(4, 4, arm=0)
     return ic.render()
 
 
