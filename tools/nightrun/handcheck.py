@@ -58,7 +58,7 @@ def selftest() -> bool:
     # the server tells only Pilot accounts of a boss's marks, and still lays the boss's own marks
     dev = (ROOT / "server/data-spirebound/scripts/spirebound/dev_pilot.lua").read_text(encoding="utf-8")
     wiring += [w for w in ('"pilot marks: " .. table.concat(parts, " ") .. " in "', "if isPilotAccount(c) then",
-                           "return markTiles(bossId, tiles, minDmg, maxDmg, minMs, opts)") if w not in dev]   # (FB1: opts carries a flood's water)
+                           "SpireBoss.pilotNotify = function(kind, tiles, ms)") if w not in dev]   # (boss mechanics 2026-12-23: every warning goes through SpireBoss.telegraph)
     # (the lead, 2026-12-22) right-sized shopping and leaving a hunt when the potions are gone
     wiring += [w for w in ("local lb = step.leaveBelow", "hunt: leaving, potions nearly gone", "idx = #plan.steps") if w not in pilot]
     head_src = (ROOT / "tools/nightrun/head.py").read_text(encoding="utf-8")
