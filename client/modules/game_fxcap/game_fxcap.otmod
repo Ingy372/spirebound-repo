@@ -1,0 +1,12 @@
+Module
+  name: game_fxcap
+  description: Spirebound effect filmer helper - sizes the window and tells art/workbench/fxcap.py where the caster's tile is drawn. Does nothing unless started with SPIRE_FXCAP=1 and a run file is present.
+  author: Spirebound
+  website: https://github.com/Ingy372/spirebound-repo
+  sandboxed: false
+  autoload: true
+  autoload-priority: 1210
+  dependencies: [ game_interface ]
+  scripts: [ fxcap ]
+  @onLoad: Fxcap.init()
+  @onUnload: Fxcap.terminate()

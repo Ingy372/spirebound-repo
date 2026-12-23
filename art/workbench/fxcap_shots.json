@@ -1,0 +1,541 @@
+{
+ "about": "The shots art/workbench/fxcap.py films: one per custom spell look. setup = things said first (test commands), cast = the words cast while filming (target: aim at the nearest monster first), seconds = how long to film, tiles = the crop round the caster in tiles (odd numbers), at = crop centre moved by this many tiles, from/to = the cut in ms (left out: from the first change).",
+ "shots": [
+  {
+   "name": "401_steel_arc",
+   "order": 401,
+   "class": "V",
+   "title": "401 Blade sweep",
+   "says": "Crescent Cut (Vanguard, level 12)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "crescent cut",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.6,
+   "length": 1600
+  },
+  {
+   "name": "402_skyrend",
+   "order": 402,
+   "class": "V",
+   "title": "402 Falling sword",
+   "says": "Skyrend (Vanguard, level 90)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "skyrend",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.6,
+   "length": 1600
+  },
+  {
+   "name": "403_oath_halo",
+   "order": 403,
+   "class": "V",
+   "title": "403 Guard ring",
+   "says": "Undying Oath (Vanguard, level 200)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "undying oath"
+    }
+   ],
+   "seconds": 2.6,
+   "length": 1600
+  },
+  {
+   "name": "404_ground_crack",
+   "order": 404,
+   "class": "V",
+   "title": "404 Ground crack",
+   "says": "Tremor Stomp (Vanguard, level 45)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "tremor stomp",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.6,
+   "length": 1600,
+   "tiles": [
+    7,
+    7
+   ]
+  },
+  {
+   "name": "405_war_banner",
+   "order": 405,
+   "class": "V",
+   "title": "405, 422, 423 War banner: planted, flying, torn away",
+   "says": "Standard of Defiance (Vanguard, level 56): the whole eight seconds",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "standard of defiance"
+    }
+   ],
+   "seconds": 11.5,
+   "length": 10800,
+   "tiles": [
+    5,
+    5
+   ]
+  },
+  {
+   "name": "419_hew_finish",
+   "order": 419,
+   "class": "V",
+   "title": "419 Finishing cut",
+   "says": "Heavy Strike with Hew, on a monster below a third of its health (Vanguard, level 53)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "heavy strike",
+     "gap": 2.15,
+     "target": "monster",
+     "face": "target"
+    },
+    {
+     "words": "heavy strike",
+     "gap": 2.15,
+     "target": "monster",
+     "face": "target"
+    },
+    {
+     "words": "heavy strike",
+     "gap": 2.15,
+     "target": "monster",
+     "face": "target"
+    },
+    {
+     "words": "heavy strike",
+     "gap": 2.15,
+     "target": "monster",
+     "face": "target"
+    },
+    {
+     "words": "heavy strike",
+     "gap": 2.15,
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 12.5,
+   "length": 1500,
+   "health": 4000,
+   "settle": 1.0,
+   "cut_cast": 4
+  },
+  {
+   "name": "406_light_needles",
+   "order": 406,
+   "class": "R",
+   "title": "406 Needles of light",
+   "says": "Lightrain (Ranger, level 160)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "lightrain",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 3.2,
+   "length": 2200,
+   "tiles": [
+    7,
+    7
+   ]
+  },
+  {
+   "name": "407_sun_sigil",
+   "order": 407,
+   "class": "R",
+   "title": "407 Sun circle",
+   "says": "Sanctified Ground (Ranger, level 65)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "sanctified ground"
+    }
+   ],
+   "seconds": 4.5,
+   "length": 3500,
+   "tiles": [
+    7,
+    7
+   ]
+  },
+  {
+   "name": "407b_falling_star",
+   "order": 407,
+   "class": "R",
+   "title": "407 and 406 Sun circle as a warning, then the needles",
+   "says": "Falling Star (Ranger, level 72)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "falling star",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 4.5,
+   "length": 3500,
+   "tiles": [
+    7,
+    7
+   ]
+  },
+  {
+   "name": "101_lance_arrow",
+   "order": 101,
+   "class": "R",
+   "title": "Missile 101 Long arrow",
+   "says": "Lance Shot (Ranger, level 47)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "lance shot",
+     "dir": "north"
+    }
+   ],
+   "seconds": 2.6,
+   "length": 1400,
+   "tiles": [
+    3,
+    7
+   ],
+   "monsters": 0,
+   "at": [
+    0,
+    -2
+   ],
+   "place": [
+    1153,
+    1270,
+    7
+   ]
+  },
+  {
+   "name": "408_violet_bolt",
+   "order": 408,
+   "class": "A",
+   "title": "408 Violet bolt",
+   "says": "Storm Lash (Arcanist, level 160)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "storm lash",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.6,
+   "length": 1600
+  },
+  {
+   "name": "409_meteor",
+   "order": 409,
+   "class": "A",
+   "title": "409 Meteor",
+   "says": "Ember Barrage (Arcanist, level 17)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "ember barrage",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 3.2,
+   "length": 2200
+  },
+  {
+   "name": "410_ember_pillar",
+   "order": 410,
+   "class": "A",
+   "title": "410 Flame pillar",
+   "says": "Inferno Core (Arcanist, level 80)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "inferno core",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 3.2,
+   "length": 2200,
+   "tiles": [
+    7,
+    7
+   ]
+  },
+  {
+   "name": "416_void_pull",
+   "order": 416,
+   "class": "A",
+   "title": "416 Dark pull",
+   "says": "Gravity Well (Arcanist, level 37)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "gravity well",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 3.5,
+   "length": 2500,
+   "tiles": [
+    7,
+    7
+   ]
+  },
+  {
+   "name": "417_ember_sigil",
+   "order": 417,
+   "class": "A",
+   "title": "417 and 409 Fire warning circle, then the meteor",
+   "says": "Skybrand (Arcanist, level 70)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "skybrand",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 5,
+   "length": 4000,
+   "tiles": [
+    7,
+    7
+   ]
+  },
+  {
+   "name": "420_static_ground",
+   "order": 420,
+   "class": "A",
+   "title": "420 Charged ground",
+   "says": "Static Field (Arcanist, level 49): the six seconds it lasts",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "static field",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 8.5,
+   "length": 7500,
+   "tiles": [
+    7,
+    7
+   ]
+  },
+  {
+   "name": "415_clash",
+   "order": 415,
+   "class": "A",
+   "title": "415 Clash starburst",
+   "says": "Two elements meeting on one monster: Ember Strike, then Volt Strike (Arcanist)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "ember strike",
+     "gap": 2.2,
+     "target": "monster",
+     "face": "target"
+    },
+    {
+     "words": "volt strike",
+     "gap": 0.3,
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 5,
+   "length": 1500,
+   "last_cast": true
+  },
+  {
+   "name": "411_thorn_burst",
+   "order": 411,
+   "class": "M",
+   "title": "411 Thorn burst",
+   "says": "Thornfield (Mystic, level 54)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "thornfield",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 3.2,
+   "length": 2200,
+   "tiles": [
+    7,
+    7
+   ]
+  },
+  {
+   "name": "412_leaf_ward",
+   "order": 412,
+   "class": "M",
+   "title": "412 Leaf ward",
+   "says": "Mist Veil (Mystic, level 7)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "mist veil"
+    }
+   ],
+   "seconds": 2.6,
+   "length": 1600
+  },
+  {
+   "name": "413_ice_spires",
+   "order": 413,
+   "class": "M",
+   "title": "413 Ice spires",
+   "says": "Hailshards (Mystic, level 16)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "hailshards",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 3.2,
+   "length": 2200
+  },
+  {
+   "name": "414_bloom",
+   "order": 414,
+   "class": "M",
+   "title": "414 Bloom",
+   "says": "Verdant Renewal (Mystic, level 100)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "verdant renewal"
+    }
+   ],
+   "seconds": 2.6,
+   "length": 1600,
+   "tiles": [
+    7,
+    7
+   ]
+  },
+  {
+   "name": "418_frost_sigil",
+   "order": 418,
+   "class": "M",
+   "title": "418 and 413 Frost warning circle, then the ice",
+   "says": "Icefall (Mystic, level 90)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "icefall",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 5,
+   "length": 4000,
+   "tiles": [
+    7,
+    7
+   ]
+  },
+  {
+   "name": "421_spring_ring",
+   "order": 421,
+   "class": "M",
+   "title": "421 Water ring (with 414 Bloom)",
+   "says": "Springtide (Mystic, level 17)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "springtide"
+    }
+   ],
+   "seconds": 2.6,
+   "length": 1600,
+   "tiles": [
+    7,
+    7
+   ]
+  }
+ ],
+ "scene": {
+  "at": [
+   1323,
+   1276,
+   7
+  ],
+  "monster": "Field Shardling",
+  "health": 200000,
+  "level": 300
+ }
+}

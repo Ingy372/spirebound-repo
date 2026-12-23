@@ -45,6 +45,7 @@ CLIENT = ROOT / ".local" / ({"nightwatch": "client_fh"}.get(CLIENT_SET) or (f"cl
 # q5: the combat session's test copy (/root/sbtest_q5, game 7392, login service 8392, database spirebound_test_rw), 2026-12-23
 LOGIN_PORT, GAME_PORT = {"raid": (8680, 7672), "fh": (8780, 7772), "q5": (8392, 7392),
                          "r13b": (8880, 7872),
+                         "fx": (8981, 8172),          # the effect filmer's copy (/root/sbfx, art/workbench/fxcap.py), 2026-12-23
                          "nightwatch": (8580, 7572),
                          "mw": (8932, 7932)}.get(CLIENT_SET, (8080, 7172))
 MODULE_SRC = ROOT / "client" / "modules" / "game_autopilot"
