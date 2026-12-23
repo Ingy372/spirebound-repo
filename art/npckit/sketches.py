@@ -181,6 +181,9 @@ if os.environ.get("PL5_TABLE") == "monsters":
 elif os.environ.get("PL5_TABLE") == "next10":
     import next10
     S = next10.S
+elif os.environ.get("PL5_TABLE") == "batch3":
+    import batch3
+    S = batch3.S
 
 # probes for placing the library head on each build (PL5_PROBE=1 python run.py): plain figures, with the model's own
 # head (M) and with the head hidden (H, the library's stamp skipped by giving no pieces)

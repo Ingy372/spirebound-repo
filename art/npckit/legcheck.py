@@ -196,6 +196,21 @@ def model_legs(tag):
     return json.loads(f.read_text()) if f.exists() else None
 
 
+def _long_dress(tag):
+    """True when the figure wears a garment whose hem crosses the thigh (from the kit's tables)."""
+    import importlib, os
+    key, vn = tag.replace("old_", "", 1).rsplit("_", 1) if tag.startswith("old_r") else tag.rsplit("_", 1)
+    for table in ("sketches", "monsters", "next10", "batch3"):
+        try:
+            mod = importlib.import_module(table)
+        except Exception:
+            continue
+        S = getattr(mod, "S", getattr(mod, "M", {}))
+        if key in S and vn in S[key].get("variants", {}):
+            return bool(set(S[key]["variants"][vn].get("dress", [])) & {"mantle", "longcoat", "skirt"})
+    return False
+
+
 def check(tags):
     fails = []
     res = study(tags)
@@ -209,10 +224,13 @@ def check(tags):
         if mo["shin_r"] > mo["thigh_r"] or mo["boot_cuff_r"] > mo["thigh_r"]:
             fails.append(f"{sp}: the calf (shin {mo['shin_r']}, boot cuff {mo['boot_cuff_r']}) is wider than the thigh ({mo['thigh_r']})")
     for sp, per in res.items():
+        long_dress = _long_dress(sp)
         for d, r in per.items():
             if r is None:
                 continue
-            if r["length"] >= SHOWN and r["calf"] > r["thigh"] + WIDE:
+            # under a mantle, long coat or skirt hem the thigh shows as a sliver; the model's radii (above) still
+            # guard the calf there
+            if not long_dress and r["length"] >= SHOWN and r["calf"] > r["thigh"] + WIDE:
                 fails.append(f"{sp} {d}: calf {r['calf']:.0f} px is wider than the thigh {r['thigh']:.0f} px")
 
     return res, fails

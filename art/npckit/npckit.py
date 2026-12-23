@@ -53,6 +53,8 @@ NEEDS = {
     "basket_flowers": ["wood", "petal", "leaf"], "basket_hip": ["wood", "petal", "leaf"], "lute": ["wood", "pale_wood"],
     "bread_tray": ["wood", "bread"], "cloth_bolt": ["cloth"], "whip": ["wood", "leather2"], "plank_shoulder": ["pale_wood"],
     "letter_bag": ["sack", "paper"], "posy": ["petal", "leaf"],
+    # the third ten (Highrest and the hired companions)
+    "rope_coil": ["rope"], "crook": ["wood"],
 }
 # standing poses that need the elbow pointing out (re-posed after humanoid.pose)
 REARM = ("hip", "fold", "carry")
@@ -96,7 +98,7 @@ def spec_for(v):
 
 def rules_for(v, parts):
     w = {"wood": 2.4, "steel": 2.6, "iron": 2.6, "brass": 3.0, "paper": 2.0, "feather": 3.0, "glow": 4.0,
-         "emblem": 4.0, "sash": 2.2, "quilt": 2.4, "hat": 1.6, "helm": 1.6, "book": 2.0, "flag": 1.6, "horn": 3.0,
+         "emblem": 4.0, "sash": 2.2, "quilt": 2.4, "hat": 1.6, "helm": 1.6, "book": 2.0, "flag": 1.6, "horn": 3.0, "rope": 2.6,
          "leather2": 2.6, "linen": 1.8, "tie": 3.0, "apron_fold": 2.0, "petal": 3.6, "leaf": 2.6, "bread": 2.4, "cloth": 2.0, "pale_wood": 2.4, "beard": 1.5, "hem": 2.2,
          "visor": 4.0, "bone": 3.0, "soulfire": 4.0, "spark": 4.0, "shield": 1.6, "plate2": 2.2}
     return H.pixel_rules(
@@ -319,6 +321,11 @@ def _build_prop(m, p):
         m.capsule("whip_stock", "wood", segments=6); m.tube("whip_lash", "leather2", points=6)
     elif p == "plank_shoulder":
         m.box("plank", "pale_wood", size=(0.060, 0.700, 0.030))
+    elif p == "rope_coil":
+        for i in range(3):
+            m.tube(f"rcoil{i}", "rope", points=9)
+    elif p == "crook":
+        m.tube("crook", "wood", points=6)
     elif p == "letter_bag":
         m.box("lbag", "sack", size=(0.070, 0.180, 0.160))
         for i in range(3):
@@ -676,6 +683,20 @@ def _pose_prop(m, pr, p, s, up, hl, hr, lag, head):
     elif pr == "plank_shoulder":
         O["plank"].location = p["shoulder_r"] + Vector((0.020, -0.020, 0.060))
         O["plank"].rotation_mode = "XYZ"; O["plank"].rotation_euler = Euler((0, 0, math.radians(80)))
+    elif pr == "rope_coil":                          # three loops of rope hung over the left shoulder, down the side
+        sh = p["shoulder_l"]
+        c = Vector((0.030, tr[1] + 0.095, sh.z - 0.150)) + up        # outside the left arm, hung from the shoulder
+        for i in range(3):
+            rr, off = 0.140 - 0.014 * i, Vector((0.016 * i, 0.012 * i, -0.010 * i))
+            pts = [c + off + Vector((rr * 0.70 * math.cos(a), rr * 0.20 * math.cos(a), rr * math.sin(a)))
+                   for a in [k * 2 * math.pi / 8 for k in range(9)]]
+            m.set_tube(f"rcoil{i}", [tuple(q) for q in pts], [0.024] * 9)
+    elif pr == "crook":                              # a shepherd's crook: a tall staff ending in a hook
+        b = hr + Vector((0.0, 0.0, -0.420))
+        top = hr + Vector((0.0, 0.0, 0.420))
+        hook = [top + Vector((0.050 * (1 - math.cos(a)), 0.0, 0.055 * math.sin(a))) for a in (0.0, 1.0, 2.0, 3.0)]
+        pts = [b, hr, top] + hook[1:]
+        m.set_tube("crook", [tuple(q) for q in pts], [0.014] * len(pts))
     elif pr == "letter_bag":                        # a satchel at the left hip, letters showing
         c = Vector((0.040, tr[1] + 0.040, s["belt_z"] - 0.020)) + up
         O["lbag"].location = c

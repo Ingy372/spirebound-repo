@@ -21,3 +21,5 @@ NPCs and human monsters built on `art/models/humanoid.py` with clothes, props an
 - A variant's `views` entry swaps props per direction (Rhen hides his horn facing east: `{"E": {"hide": [...]}}`).
 - `jaysheet.py` draws Jay's 6x sheet, the ten as he sent them back beside the new ones; `next10picks.py` draws the
   picked next ten.
+- `PL5_TABLE=batch3` selects batch three: ten of Highrest's people and the three hired companions (AI6). The
+  companions share the Hirers' mark (a teal tabard with a brass emblem). `batch3sheet.py` draws its overview.
