@@ -1038,6 +1038,20 @@ local function castArea(player, row, combat, var)
 	elseif delay == 0 then
 		shootFx(origin, centre, vis.shoot)
 	end
+	if row.lance and SpireFxNext.ON and DIRECTIONAL[row.area] then -- the long arrow flies the length of the line
+		local far, reach = origin, 0
+		for _, stage in ipairs(stages) do
+			for _, t in ipairs(stage) do
+				local pos = Position(centre.x + t.dx, centre.y + t.dy, centre.z)
+				local tile = Tile(pos)
+				local d = math.max(math.abs(t.dx), math.abs(t.dy))
+				if d > reach and tile and tile:getGround() and not tile:hasProperty(CONST_PROP_BLOCKPROJECTILE) and origin:isSightClear(pos) then
+					far, reach = pos, d
+				end
+			end
+		end
+		shootFx(origin, far, row.lance)
+	end
 	if row.warn then
 		for _, stage in ipairs(stages) do
 			for _, t in ipairs(stage) do
@@ -1227,6 +1241,11 @@ end
 local function runZone(player, row, combat, tiles)
 	local vis = looks(row, player)
 	local pid = player:getId()
+	-- a hand-drawn ground (a loop of one second) is shown once a second by the damage tick, never between ticks
+	local ground = SpireFxNext.ON and row.ground
+	if ground then
+		vis = setmetatable({ effect = ground }, { __index = vis })
+	end
 	for tick = 0, row.duration - 1 do
 		later(tick * 1000, pid, function(caster)
 			for _, pos in ipairs(tiles) do
@@ -1246,11 +1265,13 @@ local function runZone(player, row, combat, tiles)
 			end
 		end)
 		-- the picture is refreshed between damage ticks too, so burning or thorny ground never blinks out
-		later(tick * 1000 + 500, pid, function()
-			for _, pos in ipairs(tiles) do
-				fx(pos, vis.effect)
-			end
-		end)
+		if not ground then
+			later(tick * 1000 + 500, pid, function()
+				for _, pos in ipairs(tiles) do
+					fx(pos, vis.effect)
+				end
+			end)
+		end
 	end
 end
 

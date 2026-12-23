@@ -80,19 +80,19 @@ SpireFx = {
 	FROST_SIGIL = 418, -- teal warning circle
 }
 
--- Hand-drawn looks that wait for Jay's yes on the approvals page (2026-12-23). Their pictures are not in the game's
--- files yet, so the spells below keep today's look until ON is set true, the day handfx.py install has been run.
--- (420 is set aside for Static Field's ground, which is being redrawn.)
+-- Hand-drawn looks Jay approved on 2026-12-23 (installed by art/effects/hand/handfx.py install). ON = false puts
+-- every spell below back to its older look; Lance Shot's long arrow (SpireMissile) follows the same switch.
 SpireFxNext = {
-	ON = false,
+	ON = true,
 	HEW_FINISH = 419, -- a red finishing cut with a red spray (Heavy Strike with Hew, on a monster below a third)
+	STATIC_GROUND = 420, -- forks of charge crawling over the tile, a loop of one second (Static Field's ground)
 	SPRING_RING = 421, -- a ring of water rising round the caster (Springtide)
 	BANNER_PLANT = 422, -- the war banner driven into the ground (the first second of Standard of Defiance)
 	BANNER_FALL = 423, -- the war banner torn away (after its last second)
 }
 
 -- Our own missiles (the thing that flies from caster to target): tools/install_effects.py writes them, 101 and up.
--- None is in the game's files yet; no spell shoots one until its pictures are installed.
+-- A spell shoots one only while SpireFxNext.ON is true (its pictures must be in the game's files).
 SpireMissile = {
 	LANCE_ARROW = 101, -- a long golden-green arrow (drawn for Lance Shot)
 }
@@ -283,9 +283,9 @@ SpireSpells.list = {
 	{ name = "Crescent Cut", big = true, words = "crescent cut", voc = { V }, level = 12, mana = 30, cd = 6, kind = "attack_area", area = "front3", element = COMBAT_PHYSICALDAMAGE, scale = "melee", min = 0.6, max = 1.0, cast = CONST_ME_WHIRLWIND_BLOW_WHITE, effect = SpireFx.STEEL_ARC },
 	{ name = "Earthsplitter", ranks = true, big = true, evolve = { { impact2 = CONST_ME_STONES }, { impact2 = CONST_ME_STONES, cast = CONST_ME_STONES } }, words = "earthsplitter", voc = { V }, level = 32, mana = 70, cd = 10, kind = "attack_area", area = "beam", element = COMBAT_PHYSICALDAMAGE, scale = "melee", min = 0.7, max = 1.1, anim = "sweep", step = 80, cast = CONST_ME_GROUNDSHAKER, effect = SpireFx.GROUND_CRACK },
 	{ name = "Tremor Stomp", big = true, words = "tremor stomp", voc = { V }, level = 45, mana = 80, cd = 14, kind = "attack_area", area = "ring1", element = COMBAT_PHYSICALDAMAGE, scale = "melee", min = 0.5, max = 0.8, root = 1, anim = "burst", cast = CONST_ME_GROUNDSHAKER, effect = SpireFx.GROUND_CRACK },
-	{ name = "Lance Shot", big = true, words = "lance shot", voc = { R }, level = 47, mana = 80, cd = 8, kind = "attack_area", area = "beam7", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.8, max = 1.3, anim = "sweep", step = 35, cast = CONST_ME_WHIRLWIND_BLOW_GREEN, effect = CONST_ME_HITAREA_GREEN },
+	{ name = "Lance Shot", big = true, words = "lance shot", voc = { R }, level = 47, mana = 80, cd = 8, kind = "attack_area", area = "beam7", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.8, max = 1.3, anim = "sweep", step = 35, cast = CONST_ME_WHIRLWIND_BLOW_GREEN, effect = CONST_ME_HITAREA_GREEN, lance = SpireMissile.LANCE_ARROW },
 	{ name = "Cinder Burst", big = true, words = "cinder burst", voc = { A }, level = 6, mana = 35, cd = 6, kind = "attack_area", area = "target1", element = COMBAT_FIREDAMAGE, min = 0.7, max = 1.2, shoot = CONST_ANI_FIRE, effect = CONST_ME_FIREAREA, anim = "burst", step = 70 },
-	{ name = "Static Field", words = "static field", voc = { A }, level = 49, mana = 160, cd = 16, kind = "zone", at = "target", area = "target1", duration = 6, element = COMBAT_ENERGYDAMAGE, min = 0.4, max = 0.7, base = 2, shoot = CONST_ANI_ENERGY, effect = CONST_ME_ENERGYAREA },
+	{ name = "Static Field", words = "static field", voc = { A }, level = 49, mana = 160, cd = 16, kind = "zone", at = "target", area = "target1", duration = 6, element = COMBAT_ENERGYDAMAGE, min = 0.4, max = 0.7, base = 2, shoot = CONST_ANI_ENERGY, effect = CONST_ME_ENERGYAREA, ground = SpireFxNext.STATIC_GROUND },
 	{ name = "Springtide", big = true, words = "springtide", voc = { M }, level = 17, mana = 90, cd = 4, kind = "heal_party", min = 0.6, max = 1.0, base = 12, radius = 3, cast = CONST_ME_GREEN_RINGS, effect = SpireFx.BLOOM, ring = SpireFxNext.SPRING_RING },
 }
 
