@@ -38,12 +38,14 @@ sys.path.insert(0, str(ROOT / "maps"))
 # SPIRE_CLIENT_SET=raid (FW4 rerun, 2026-12-22): play on the raid test server (tools/raid_server.sh) with its own client
 # copy .local/client_raid and settings folder %APPDATA%/otcr/otclient_raid, made by `python tools/raid_play.py client`
 CLIENT_SET = os.environ.get("SPIRE_CLIENT_SET", "")
-CLIENT = ROOT / ".local" / (f"client_{CLIENT_SET}" if CLIENT_SET else "client")
+# nightwatch (N1, 2026-12-23): a watching client on the night server (login service 8580, game 7572) from the fh client copy
+CLIENT = ROOT / ".local" / ({"nightwatch": "client_fh"}.get(CLIENT_SET) or (f"client_{CLIENT_SET}" if CLIENT_SET else "client"))
 # fh: a playtest copy of its own (/root/sbfh, game 7772, login service 8780), 2026-12-23
 # mw: the map session's test copy (/root/sbmw, game 7932, login service 8932), 2026-12-23
 # q5: the combat session's test copy (/root/sbtest_q5, game 7392, login service 8392, database spirebound_test_rw), 2026-12-23
 LOGIN_PORT, GAME_PORT = {"raid": (8680, 7672), "fh": (8780, 7772), "q5": (8392, 7392),
                          "r13b": (8880, 7872),
+                         "nightwatch": (8580, 7572),
                          "mw": (8932, 7932)}.get(CLIENT_SET, (8080, 7172))
 MODULE_SRC = ROOT / "client" / "modules" / "game_autopilot"
 MODULE_DST = CLIENT / "modules" / "game_autopilot"
