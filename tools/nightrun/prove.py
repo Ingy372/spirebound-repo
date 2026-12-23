@@ -1504,10 +1504,10 @@ def p_pinned():
     p = Proof("pinned", "Vanguard")
     try:
         p.start()
-        temple = tuple(HD.wp()["temple_hearthgate"])
+        temple = tuple(p.HD.wp()["temple_hearthgate"])
         # out by the lap plan's own way up, as a tester leaves the tunnel at the end of its lap (the walk planner keeps to
         # one floor), then home
-        p.t.play(HD.PP.segment_steps("up", (1214, 1203, 8), HD.here(p.t.st)), "up out of the wasp tunnel")
+        p.t.play(p.HD.PP.segment_steps("up", (1214, 1203, 8), p.HD.here(p.t.st)), "up out of the wasp tunnel")
         p.t.walk(temple, label="home from the Waspgrass Fields")
         L = _log(p)
         timeouts = sum("TIMEOUT walking" in x for x in L)
