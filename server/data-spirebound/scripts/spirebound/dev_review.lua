@@ -837,6 +837,44 @@ function rv.onSay(player, words, param)
 			end
 		end
 		sp2[player:getId()] = nil
+	elseif cmd == "sppvp" then -- SP2 ranks: what your last signature cast did to a player (each hit as origin:before>after the rank is taken off)
+		local last = SpireSpells.LAST[player:getId()] or {}
+		local row
+		for _, r in ipairs(SpireSpells.list) do
+			if r.words == last.words then
+				row = r
+			end
+		end
+		logger.info("[LOADTEST] rv sppvp {} k={} hits={} casts={} rank={}", player:getName(), math.floor((last.pvpK or 0) * 100 + 0.5), last.pvp or "none",
+			row and SpireRanks.casts(player, row) or -1, row and SpireRanks.of(player, row) or 0)
+		SpireSpells.LAST[player:getId()] = nil
+	elseif cmd == "spfriend" then -- SP2 ranks "/rv spfriend <come|full|monster|blow> <other player>": the other player is brought
+		-- beside you, made whole, hit for 12 by a real monster, or hit for 12 by you (a friend's blow)
+		local mode, name = rest:match("^(%a+)%s+(.+)$")
+		local o = name and Player(name)
+		if not o then
+			logger.info("[LOADTEST] rv spfriend {} mode={} lost=-1 owed=-1 party=-1 missing=-1", player:getName(), mode or "none")
+			return true
+		end
+		local hp0 = o:getHealth()
+		if mode == "come" then
+			local p = player:getPosition()
+			o:teleportTo(Position(p.x + 1, p.y, p.z), true)
+		elseif mode == "full" then
+			o:addHealth(o:getMaxHealth())
+		elseif mode == "monster" then
+			local p = o:getPosition()
+			local m = Game.createMonster("Field Rat", Position(p.x + 1, p.y, p.z), false, true)
+			if m then
+				doTargetCombatHealth(m, o, COMBAT_PHYSICALDAMAGE, -12, -12, CONST_ME_NONE, ORIGIN_MELEE)
+				m:remove()
+			end
+		elseif mode == "blow" then
+			doTargetCombatHealth(player, o, COMBAT_PHYSICALDAMAGE, -12, -12, CONST_ME_NONE, ORIGIN_MELEE)
+		end
+		local party = player:getParty()
+		logger.info("[LOADTEST] rv spfriend {} mode={} lost={} owed={} party={} missing={}", player:getName(), mode, hp0 - o:getHealth(), SpireSpells.owed[o:getId()] or 0,
+			(party ~= nil and o:getParty() == party) and 1 or 0, o:getMaxHealth() - o:getHealth())
 	elseif cmd == "spfull" then -- SP2 ranks: your health comes back by itself (stands for natural regeneration)
 		player:addHealth(player:getMaxHealth())
 		logger.info("[LOADTEST] rv spfull {} missing={}", player:getName(), player:getMaxHealth() - player:getHealth())

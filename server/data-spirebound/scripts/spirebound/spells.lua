@@ -1785,9 +1785,15 @@ function buffs.onHealthChange(creature, attacker, primaryDamage, primaryType, se
 	local ranked = attacker and attacker ~= creature and attacker:isPlayer() and SpireSpells.pending[attacker:getId()]
 	if ranked and ranked.untilTime >= now and (primaryDamage ~= 0 or secondaryDamage ~= 0) then
 		if creature:isPlayer() then
+			local before = math.abs(primaryDamage) + math.abs(secondaryDamage)
 			if ranked.k > 1 then
 				primaryDamage = primaryDamage < 0 and math.ceil(primaryDamage / ranked.k) or math.floor(primaryDamage / ranked.k)
 				secondaryDamage = secondaryDamage < 0 and math.ceil(secondaryDamage / ranked.k) or math.floor(secondaryDamage / ranked.k)
+			end
+			local seen = SpireSpells.LAST[attacker:getId()] -- read by the real-cast tests (/rv sppvp)
+			if seen then
+				seen.pvp = (seen.pvp and seen.pvp .. "," or "") .. string.format("%d:%d>%d", origin or -1, before, math.abs(primaryDamage) + math.abs(secondaryDamage))
+				seen.pvpK = ranked.k
 			end
 		elseif not ranked.counted and realFoe(creature, attacker) then
 			ranked.counted = true

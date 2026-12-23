@@ -687,6 +687,49 @@ REVIEW_CASES = [
              "a monster's hit, grown back, then a wound no monster made (%s health): the heal counts %s; after a new monster's hit the next heal counts %s"
              % (s[0]["health"] if s else "?", r[2]["casts"] if len(r) > 2 else "?", r[4]["casts"] if len(r) > 4 else "?")))(
                  _rv(lines, "sprank"), _rv(lines, "spself")))),
+    # 2026-12-22: the rank rules between two real characters (until now by pure test only)
+    dict(name="SP2 a rank gives nothing against a player, and a cast on a player counts nothing", voc=1, level=55, partner="SP2 the player who is struck", stay=3,
+         logins=[[(3, "say", "/s0 jump 1278 1056 7"), (1, "say", "/rv spset single"), (0.5, "say", "/rv spclear"),
+                  (0.5, "say", "/rv spfriend come {partner}"), (1, "say", "/s0 arm"), (1, "redfist", ""),
+                  (0.5, "say", "/s0 canhit {partner}"),
+                  (0.5, "say", "/rv sprank ember strike 0"), (0.5, "attack", "{partner_id}"), (0.05, "say", "ember strike"), (0.9, "say", "/rv sppvp"),
+                  (0.5, "say", "/rv sprank ember strike 9000"), (2.6, "say", "ember strike"), (1.2, "say", "/rv sppvp"),
+                  (0.5, "say", "/rv spfriend full {partner}")]],
+         check=lambda lines: ((lambda v, c: (
+             len(v) == 2 and v[0]["hits"] != "none" and v[1]["hits"] != "none" and v[0]["k"] == 100 and v[1]["k"] == 110
+             and v[0]["casts"] == 0 and v[1]["casts"] == 9000 and v[1]["rank"] == 3
+             and all(int(h.split(":")[1].split(">")[0]) == int(h.split(">")[1]) for h in str(v[0]["hits"]).split(","))
+             and all(abs(int(h.split(":")[1].split(">")[0]) / 1.1 - int(h.split(">")[1])) <= 1 for h in str(v[1]["hits"]).split(",")),
+             "may strike: %s; Ember Strike on a player at rank 1: hits %s (origin:before>after), count %s; at rank 3 (a tenth stronger): hits %s, count stays %s"
+             % (c[0]["ok"] if c else "?", v[0]["hits"] if v else "?", v[0]["casts"] if v else "?", v[1]["hits"] if len(v) > 1 else "?", v[1]["casts"] if len(v) > 1 else "?")))(
+                 _rv(lines, "sppvp"), _s0(lines, "canhit")))),
+    dict(name="SP2 the player who is struck", voc=4, level=55, partner="SP2 a rank gives nothing against a player, and a cast on a player counts nothing", stay=2,
+         logins=[[(19, "say", "/s0 hp")]],
+         check=lambda lines: (len(_s0(lines, "hp")) == 1, "stood there to be struck")),
+    dict(name="SP2 a heal counts for a party friend's monster wound, never for a stranger's or for a player's blow", voc=2, level=55, partner="SP2 the friend who is healed", stay=3,
+         logins=[[(3, "say", "/s0 jump 1278 1076 7"), (1, "say", "/rv spset single"), (0.5, "say", "/rv spclear"),
+                  (0.5, "say", "/rv spfriend come {partner}"), (0.5, "redfist", ""), (0.5, "say", "/s0 canhit {partner}"), (0.5, "say", "/rv sprank mend other 0"),
+                  (0.5, "say", "/rv spfriend blow {partner}"), (2.6, "say", 'mend other "{partner}"'), (0.5, "say", "/rv sprank mend other"),
+                  (0.5, "say", "/rv spfriend monster {partner}"), (2.6, "say", 'mend other "{partner}"'), (0.5, "say", "/rv sprank mend other"),
+                  (0.5, "invite", "{partner_id}"), (7, "say", "/rv spfriend full {partner}"),
+                  (0.5, "say", "/rv spfriend blow {partner}"),
+                  (0.5, "say", "/rv spfriend monster {partner}"), (2.6, "say", 'mend other "{partner}"'), (0.5, "say", "/rv sprank mend other"),
+                  (0.5, "say", "/rv spfriend full {partner}")]],
+         check=lambda lines: ((lambda r, f: (
+             [x["casts"] for x in r] == [0, 0, 0, 1] and len(f) == 7
+             and f[1]["lost"] > 0 and (f[1]["party"], f[1]["owed"]) == (0, 0)                   # a player's blow: nothing owed
+             and f[2]["lost"] > 0 and (f[2]["party"], f[2]["owed"]) == (0, f[2]["lost"])        # a stranger's monster wound
+             and (f[4]["party"], f[4]["owed"]) == (1, 0)                                        # a blow inside the party
+             and f[5]["lost"] > 0 and (f[5]["party"], f[5]["owed"]) == (1, f[5]["lost"])        # a party friend's monster wound
+             and f[6]["missing"] == 0,
+             "Mend Other on a player the healer struck (lost %s): count %s; on a stranger a monster hit: %s; on a party friend a monster hit: %s "
+             "(a blow inside the party took %s health)"
+             % (f[1]["lost"] if len(f) > 1 else "?", r[1]["casts"] if len(r) > 1 else "?", r[2]["casts"] if len(r) > 2 else "?",
+                r[3]["casts"] if len(r) > 3 else "?", f[4]["lost"] if len(f) > 4 else "?")))(
+                 _rv(lines, "sprank"), _rv(lines, "spfriend")))),
+    dict(name="SP2 the friend who is healed", voc=4, level=55, partner="SP2 a heal counts for a party friend's monster wound, never for a stranger's or for a player's blow", stay=14,
+         logins=[[(16, "join", "{partner_id}"), (1, "say", "/s0 hp")]],
+         check=lambda lines: (len(_s0(lines, "hp")) == 1, "joined the healer's party")),
     dict(name="SP2 a Vanguard has no shield to rank: a hit costs health, never mana", voc=4, level=30, stay=3,
          logins=[[(3, "say", "/rv spward 250"), (0.5, "say", "/rv sphit 100")]],
          check=lambda lines: ((lambda w, h: (w[0]["rank"] == 0 and h[0]["mana"] == 0 and h[0]["health"] > 0,
