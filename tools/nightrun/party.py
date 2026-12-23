@@ -117,11 +117,13 @@ class Party:
         """Run fn(tester) for every member at once (each drives its own client); exceptions are noted, not raised."""
         errs = {}
 
+        stopped = []
+
         def one(t):
             try:
                 fn(t)
             except HD.StopRun:
-                raise
+                stopped.append(t.tag)            # (N1, 2026-12-23) raised in a thread it died quietly: passed on below
             except Exception as e:                 # noqa: BLE001 (a member's trouble is noted, the party goes on)
                 errs[t.tag] = f"{type(e).__name__}: {e}"
         ths = [threading.Thread(target=one, args=(t,), daemon=True, name=f"party_{t.tag}") for t in self.members()]
@@ -131,6 +133,10 @@ class Party:
             th.join()
         if errs:
             self.note("trouble", during=label, errors=errs)
+        if stopped or any(t.stop_flag.is_set() for t in self.members()):
+            # (N1, 2026-12-23: stopped at 17:49, the party went round its loops for 40 minutes, each step refused) a
+            # stop in any member stops the party
+            raise HD.StopRun()
         return errs
 
     def snapshot(self):

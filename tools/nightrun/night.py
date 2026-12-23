@@ -466,6 +466,11 @@ def party(argv):
     def watch_stop():
         while not done.wait(5):
             if STOP.exists() or NC.jay_playing():
+                # (N1, 2026-12-23: the party stopped at 17:49 and nothing said why) the reason and the clients seen
+                why = "the stop button" if STOP.exists() else "a game client outside .local (taken as Jay's): " + \
+                    ", ".join(e for _, e in NC.running_pids()[1] if ".local" not in e.lower())
+                print(f"nightrun: stopping ({why})", flush=True)
+                (out / "stopped.txt").write_text(f"{time.strftime('%H:%M:%S')} {why}", encoding="utf-8")
                 for t in testers:
                     t.stop_flag.set()
                 return
@@ -534,6 +539,11 @@ def n1(argv):
     def watch_stop():
         while not done.wait(5):
             if STOP.exists() or NC.jay_playing():
+                # (N1, 2026-12-23: the party stopped at 17:49 and nothing said why) the reason and the clients seen
+                why = "the stop button" if STOP.exists() else "a game client outside .local (taken as Jay's): " + \
+                    ", ".join(e for _, e in NC.running_pids()[1] if ".local" not in e.lower())
+                print(f"nightrun: stopping ({why})", flush=True)
+                (out / "stopped.txt").write_text(f"{time.strftime('%H:%M:%S')} {why}", encoding="utf-8")
                 for t in testers:
                     t.stop_flag.set()
                 return
