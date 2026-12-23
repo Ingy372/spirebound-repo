@@ -85,6 +85,34 @@ SpireTest.add("i18n: this week's herd and meadow translate in every combination,
 			end
 		end
 	end
+	-- replies to the player commands (tools/i18n_commands.py; its sweep finds the ones still in English)
+	for _, line in ipairs({
+		"You are level 20. Protection ends at level 20, so other players can fight you outside town.",
+		"You don't have that title.",
+		"This house has 3 portals: say !portal set 1 to 3.",
+		"Your report is number 12. A gamemaster's answer reaches you here, also if you are offline when it is written.",
+		"Harbour Lane 3 (house)",
+		"You bought a name change. It is kept on your account until you use it.",
+		"You need 200 Spire Coins; you have 50.",
+		"Your account has no cook to place. Buy one with !shop buy staff_cook.",
+		"Your style: Bulwark 4/10.",
+		"Your titles: Old Tusk's Bane. Shown: none. Say !title <name> or !title off.",
+		"Next: choose Bulwark or Reaver. Your class trainer runs the Path Trial for each, then you choose (say calling to them). (Journal: Upgrade tab, or !upgrade)",
+		"Dusk writs open at level 30 (Quartermaster Reyne at the Stair Camp). Dusk Marks: 0 this week, 0 in all.",
+		"Task point shop (you have 14 points). Say !taskshop <number>:",
+		"  an epitaph in your own words: 1",
+		"Zorvak's record: Title: Wanderer of the Plains. Secrets found: 5. First finder (2).",
+	}) do
+		for _, lang in ipairs({ "pt", "es" }) do
+			if SpireI18n.translate(lang, line) == line then
+				error(lang .. " missing: " .. line)
+			end
+		end
+	end
+	SpireTest.eq(SpireI18n.translate("pt", "You are level 20. Protection ends at level 20, so other players can fight you outside town."),
+		"Você está no nível 20. A proteção acaba no nível 20, então outros jogadores podem lutar com você fora da cidade.", "!pvp, whole")
+	SpireTest.eq(SpireI18n.translate("es", "You bought Lindenhall 3 for 900 Spire Coins. It belongs to your account: every character on it can live there. Say !house inside to see what it can do."),
+		"Compraste Lindenhall 3 por 900 Spire Coins. Pertenece a tu cuenta: todos sus personajes pueden vivir allí. Di !house dentro para ver lo que puede hacer.", "a bought house, whole: the wider \"You bought\" line must not catch it")
 	-- the client's language picker: a fresh pick always counts, the client's language alone only for a character
 	-- that has never chosen, and a language the game has no translation for never
 	SpireTest.eq(SpireI18n.fromClient(nil, "pt", false), "pt", "never chosen: the client's language is taken")

@@ -135,15 +135,16 @@ def marked_row(en, pt, es):
 
 import i18n_npc_floor1  # Floor 1's people, written with marks (6.3 / 6.3b)
 import i18n_npc_floor2  # Floor 2's people, the same way
+import i18n_commands    # the replies to the player commands (!pvp, !house...); before i18n_recent, whose "You bought <1>." is wider
 import i18n_recent      # the lines added before the friends' beta (riding, HL15, spells, rent, chests, companions, shop)
 import i18n_moderation  # PL14: a report's number, a GM's answer, a ban
-NPC_ROWS = i18n_npc_floor1.ROWS + i18n_npc_floor2.ROWS + i18n_recent.ROWS + i18n_moderation.ROWS
+NPC_ROWS = i18n_npc_floor1.ROWS + i18n_npc_floor2.ROWS + i18n_commands.ROWS + i18n_recent.ROWS + i18n_moderation.ROWS
 NPC_DONE = i18n_npc_floor1.DONE + i18n_npc_floor2.DONE
 for _row in NPC_ROWS:
     _kind, *_r = marked_row(*_row)
     (EXACT if _kind == "exact" else RULES).append(tuple(_r))
 ITEM_EXACT, ITEM_RULES = [], []   # parts of a list inside a line (a quest's reward), used only for marked captures
-for _row in i18n_npc_floor1.ITEMS + getattr(i18n_npc_floor2, "ITEMS", []) + i18n_recent.ITEMS:
+for _row in i18n_npc_floor1.ITEMS + getattr(i18n_npc_floor2, "ITEMS", []) + i18n_commands.ITEMS + i18n_recent.ITEMS:
     _kind, *_r = marked_row(*_row)
     (ITEM_EXACT if _kind == "exact" else ITEM_RULES).append(tuple(_r))
 
@@ -154,7 +155,7 @@ HEADERS = {
 
 
 def lua_str(s):
-    return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
+    return '"' + s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'
 
 
 def main():
