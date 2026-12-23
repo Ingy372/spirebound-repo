@@ -105,6 +105,19 @@ def _grow(m):
     return p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:] | m
 
 
+FLIP = False        # True: every shape, point and hair angle is mirrored left to right as it is laid, while the light
+                    # stays upper left. A west view drawn from an east view's own description (Tibia's west is the
+                    # east animal seen from the other side under the same light, never the east picture flipped).
+
+
+def _fx(pts):
+    return [(N - x, y) for x, y in pts] if FLIP else pts
+
+
+def _fpx(pts):
+    return [(N - 1 - int(x), y) for x, y in pts] if FLIP else pts
+
+
 class Pix:
     def __init__(self):
         self.owner = -np.ones((N, N), int)
@@ -119,7 +132,7 @@ class Pix:
     @staticmethod
     def m_poly(pts, thresh=0.5):
         im = Image.new("L", (N * SS, N * SS), 0)
-        ImageDraw.Draw(im).polygon([(x * SS, y * SS) for x, y in pts], fill=255)
+        ImageDraw.Draw(im).polygon([(x * SS, y * SS) for x, y in _fx(pts)], fill=255)
         return np.asarray(im, np.float32).reshape(N, SS, N, SS).mean((1, 3)) / 255 >= thresh
 
     @classmethod
@@ -129,6 +142,7 @@ class Pix:
     @staticmethod
     def m_tube(pts, w, thresh=0.45, smooth=True):
         w0, w1 = (w, w) if isinstance(w, (int, float)) else w
+        pts = _fx(pts)
         p = spline(pts, n=6) if smooth and len(pts) > 2 else list(pts)
         if len(p) < 8:                                     # a straight piece: enough steps for the taper
             q = []
@@ -148,6 +162,7 @@ class Pix:
 
     @staticmethod
     def m_ell(cx, cy, rx, ry, thresh=0.5):
+        cx = N - cx if FLIP else cx
         im = Image.new("L", (N * SS, N * SS), 0)
         ImageDraw.Draw(im).ellipse([(cx - rx) * SS, (cy - ry) * SS, (cx + rx) * SS, (cy + ry) * SS], fill=255)
         return np.asarray(im, np.float32).reshape(N, SS, N, SS).mean((1, 3)) / 255 >= thresh
@@ -155,7 +170,7 @@ class Pix:
     @staticmethod
     def m_px(pts):
         m = np.zeros((N, N), bool)
-        for x, y in pts:
+        for x, y in _fpx(pts):
             if 0 <= x < N and 0 <= y < N:
                 m[int(y), int(x)] = True
         return m
@@ -226,7 +241,7 @@ class Pix:
     def set(self, pts, rmp, tone, fix=True):
         """Exact pixels: an eye, a glint, a hoof line."""
         rid = self._rid(rmp)
-        for x, y in pts:
+        for x, y in _fpx(pts):
             if 0 <= x < N and 0 <= y < N and self.owner[int(y), int(x)] >= 0:
                 self.ramp[int(y), int(x)] = rid
                 self.tone[int(y), int(x)] = tone
@@ -234,13 +249,13 @@ class Pix:
         return self
 
     def colour(self, pts, rgb):
-        for x, y in pts:
+        for x, y in _fpx(pts):
             self.raw[(int(x), int(y))] = rgb
         return self
 
     def stroke(self, pts, d, on=None, absolute=None):
         """A one-pixel drawn line over what is there: d tones lighter or darker (or an absolute tone)."""
-        for x, y in path(pts):
+        for x, y in path(_fx(pts) if not FLIP else [(N - 1 - x, y) for x, y in pts]):
             if not (0 <= x < N and 0 <= y < N) or self.owner[y, x] < 0:
                 continue
             if on and self.owner[y, x] not in [self.names[n] for n in on]:
@@ -261,7 +276,8 @@ class Pix:
                 y = gy + int(_hash(gy, gx, seed + 7) * gap)
                 if not (0 <= x < N and 0 <= y < N) or not m[y, x]:
                     continue
-                a = math.radians((angle(x, y) if callable(angle) else angle) + (_hash(x, y, seed + 3) - 0.5) * 36)
+                a0 = angle(N - 1 - x if FLIP else x, y) if callable(angle) else angle
+                a = math.radians((180 - a0 if FLIP else a0) + (_hash(x, y, seed + 3) - 0.5) * 36)
                 ln = length[0] + int(_hash(x, y, seed + 5) * (length[1] - length[0] + 1))
                 h = _hash(x, y, seed + 11)
                 d = -amp if h < dark else amp

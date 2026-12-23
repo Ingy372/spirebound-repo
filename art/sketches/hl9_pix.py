@@ -85,6 +85,8 @@ def aurochs(horns="wide", crown="tines", spikes=4, mask=False, saddle=True):
     spine = [(8, 34), (18, 29), (28, 23), (37, 19), (45, 22)]
     flank = Pix.m_poly(K.spline(spine) + [(52, 40), (48, 58), (5, 58), (4, 38)])
     p.shade(flank, -0.6, on=["body"])
+    if K.FLIP:                                             # facing west the light falls on the head end, so the back's
+        p.shade(~flank, 0.8, on=["body"])                  # top plane is lifted to stay the lit band it is facing east
     p.shade(Pix.m_blob([(8, 46), (20, 49), (34, 50), (46, 46), (46, 58), (8, 58)]), -1.0, on=["body"])
     if saddle:                                             # the pale saddle over the withers
         sad = Pix.m_blob([(24, 17), (31, 12.5), (35, 13), (37, 25), (35, 38), (31, 45), (26, 43), (24, 30)])
