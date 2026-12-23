@@ -38,6 +38,28 @@ The price of a gold house is set per floor so that a typical house in that floor
 - **My recommendation:** A, no change. The odd row comes from stand-in towns and fixes itself as they are built. Nothing changes until you answer.
 - **Jay's answer:**
 
+## Answered
+
+### Q169. The rewards for a floor boss's first fall: the weapon glow and the Last Blow Shard (2026-12-23, roadmap FB8)
+DESIGN 3.2 promised these two and they were never built. They now are:
+- **The boss glow:** everyone credited with the first kill of a floor boss (the Axe-Lord, the Crowned Aurochs, and later floors' bosses) gets a slow gold shimmer on the weapon in their hand. It is theirs for good: it moves to whatever weapon they pick up and leaves the one they put down. It is only a look: no stats.
+- **The Last Blow Shard:** whoever strikes the last blow gets one, with their name on it. It is bound to them: it cannot be traded, dropped or handed over, and nobody else can use it. At the Weaponsmith it takes the place of all the shards one tier-up of that floor's gear needs (the gold is still paid).
+- Anyone offline at the kill gets theirs at their next login. The shard gets an icon of its own (ART_REQUESTS); until then it borrows a Tibia crystal.
+- **My recommendation:** keep both as built.
+- **Other ways:** the glow only on the weapon held at the kill (it would be lost when they change weapons), or the shard as a tier-up of its own with no gold.
+- **Jay's answer (2026-12-23, about 10:00):** "I would prefer to answer after seeing."
+- **Jay (2026-12-23, afternoon):** "q169 still waiting to see the glow".
+- **Jay's answer (2026-12-23, about 13:10):** **No** to the glow: "for weapon glow, that is not a good reward. i was imagining the weapon the character was holding would be glowing. either way i dont like it as a reward upon seeing it. we will need something different." The glow is to be removed and a different first-kill reward proposed in a new question.
+
+### Q181. What should be the one big sight on Floor 3 that people take screenshots of? (2026-12-23, roadmap FX1)
+All three can be built; this picks the one that gets the most time.
+- **(a) The Crown.** You climb the inside of the town's tree and step out above the fog into full sun, with the town's roofs and lamps below you.
+- **(b)** *(The broken Spire: dropped by Jay, see his answer.)*
+- **(c) The lake of lights.** Lantern Mere at night, with the town's lamps reflected all over the water.
+- **My recommendation:** (a). After hours in the fog, sunlight is a reward, and every player can reach it on their first day. I assume (a) until you answer.
+- **Jay's answer (2026-12-23, about 12:30):** "i would want to see a sample or example of A and C. the broken spire wouldnt fit, according to the lore player are already in the tower and climbing."
+- **Jay's answer (2026-12-23, about 13:10):** "Q181: yes" and "WOW nice job on both, thats a hard pick. im going to lean towards A though, you were right on your call. seeing in game, that looks awesome. the lake of lights would be a really cool event fishing area, quest area, or nice area to own a luxury house." (a), the Crown. The lake of lights stays in the design as a place: a fishing event spot, a quest area or luxury housing.
+
 ### Q188. A party holds at most 8 players: how big is a raid? (2026-12-23, PL2 boss fights; write-up `docs/playtests/2026-12-23-pl2-group-rules-bosses.md`)
 The game lets a party have at most 8 players ("That party is full"). Our raid plans count more: the Axe-Lord was set for "about 8-10 level-30s" (Q78, "Keep him a raid"), the Crowned Aurochs for ten, Floor 3's Sleeping Trunk for about ten (Q175). Under your group rules (one party, ready in the temple, tank first), a ninth or tenth player is outside the party.
 What the test fights showed (Pilot test characters, by your group rules):
@@ -49,15 +71,7 @@ The choices:
 - **(b) The party cap rises to ten.** Raids stay at the sizes planned; shared experience is split ten ways.
 - **(c) Two parties may share a raid boss room,** each getting the kill and its loot. Bigger raids, but two groups of strangers can get in each other's way.
 - **My recommendation:** (a). Eight is already a big group to gather, the Axe-Lord looks fair for eight from what we saw, and nothing in the game has to change. I assume (a) until you answer: the next fights are played with eight.
-- **Jay's answer:**
-
-### Q174. How big should pets be, the new thing Floor 3 brings? (2026-12-23, roadmap FX1 and FU1; design `docs/superpowers/specs/2026-12-23-floor3-life.md` part 1)
-Isla at Hearthgate's kennel already promises pets for Floor 3. A pet is a small animal you find, raise and name. It walks with you, in town too, and hides by itself whenever there is a fight.
-- **Small:** three kinds, grown from the start, one trick each. About 3 sessions of building.
-- **Medium:** six kinds. Three for anyone with patience, one found back on Floor 2, two rare: one hatches from Floor 1's strange warm egg, one follows you out of the floor boss's hall. They grow from little to grown, learn tricks, and bring back small finds from every hunting ground on Floors 1 to 3. About 5 sessions, plus 12 small drawings.
-- **Large:** twelve kinds with colours, breeding and pet shows. 12 sessions or more, and it would hold up Floor 4.
-- **My recommendation:** medium. There is something to raise and to show off, and breeding can still come later. I assume medium until you answer.
-- **Jay's answer:**
+- **Jay's answer (2026-12-23, about 13:10):** "Q188: yes". (a): a raid is one party of eight.
 
 ### Q183. May a rare pet be bought from another player? (2026-12-23, roadmap FX1)
 The strange warm egg from Floor 1's Burrow Moles can already be traded, and it hatches into the rarest-looking pet.
@@ -65,15 +79,7 @@ The strange warm egg from Floor 1's Burrow Moles can already be traded, and it h
 - **(b) Nothing can be sold:** only the finder can hatch it. Purer, but it takes away a trade that exists today.
 - **(c) Everything can be sold,** grown pets too.
 - **My recommendation:** (a). I assume (a) until you answer.
-- **Jay's answer:**
-
-### Q175. Floor 3's floor boss: what kind of fight should the Sleeping Trunk be? (2026-12-23, roadmap FX1; design `docs/superpowers/specs/2026-12-23-floor3-monsters.md`)
-A raid of about ten players at level 85 meets it at the end of Floor 3.
-- **(a) A tree that wakes up.** A stump as wide as a house, rooted in the middle of the hall. It never moves; the room is the fight. Roots shoot out like the spokes of a wheel, the raid splits up to cut thick roots that heal it, and it yawns some players to sleep until a friend walks over and wakes them.
-- **(b) A walking giant.** It pulls itself out of the ground and stomps after the tank, more like the Crowned Aurochs.
-- **(c) A quiet fight.** It stays asleep while the raid is careful, and loud spells wake it. Unusual, but strangers in a raid would ruin it for each other.
-- **My recommendation:** (a). Nothing on Floors 1 or 2 plays like it, and waking a friend is something people remember. I assume (a) until you answer.
-- **Jay's answer:**
+- **Jay's answer (2026-12-23, about 13:10):** "Q183: yes". (a): the egg can be sold, a hatched pet never.
 
 ### Q176. Floor 3's plants grow back: how hard should that bite? (2026-12-23, roadmap FX1)
 Moss Crawlers and Rootbound Husks heal 3% of their health every 4 seconds. Fire, frost, holy light or a bleeding cut would stop it for 8 seconds, so every class has an answer.
@@ -81,27 +87,23 @@ Moss Crawlers and Rootbound Husks heal 3% of their health every 4 seconds. Fire,
 - **(b) Gentle alone, sharp in groups.** The same slow healing, and in the group grounds a husk that is nearly dead sinks its roots and heals fast for a few seconds, so the whole party has to finish it at once.
 - **(c) Harsh everywhere.** The healing is more than doubled, and a player without the right spell can hardly kill a plant.
 - **My recommendation:** (b). Solo players stay happy, and groups get something to shout about. I assume (b) until you answer.
-- **Jay's answer:**
+- **Jay's answer (2026-12-23, about 13:10):** "Q176: yes". (b): gentle alone, sharp in groups.
 
-### Q181. What should be the one big sight on Floor 3 that people take screenshots of? (2026-12-23, roadmap FX1)
-All three can be built; this picks the one that gets the most time.
-- **(a) The Crown.** You climb the inside of the town's tree and step out above the fog into full sun, with the town's roofs and lamps below you.
-- **(b)** *(The broken Spire: dropped by Jay, see his answer.)*
-- **(c) The lake of lights.** Lantern Mere at night, with the town's lamps reflected all over the water.
-- **My recommendation:** (a). After hours in the fog, sunlight is a reward, and every player can reach it on their first day. I assume (a) until you answer.
-- **Jay's answer (2026-12-23, about 12:30):** "i would want to see a sample or example of A and C. the broken spire wouldnt fit, according to the lore player are already in the tower and climbing."
-- **Still open:** he wants a sample of (a) the Crown and (c) the lake of lights before he picks; (b) the broken Spire is out (players are already inside the tower). Both samples are on the approvals page (`floor3-big-sight-q181`); they are mock-ups.
+### Q175. Floor 3's floor boss: what kind of fight should the Sleeping Trunk be? (2026-12-23, roadmap FX1; design `docs/superpowers/specs/2026-12-23-floor3-monsters.md`)
+A raid of about ten players at level 85 meets it at the end of Floor 3.
+- **(a) A tree that wakes up.** A stump as wide as a house, rooted in the middle of the hall. It never moves; the room is the fight. Roots shoot out like the spokes of a wheel, the raid splits up to cut thick roots that heal it, and it yawns some players to sleep until a friend walks over and wakes them.
+- **(b) A walking giant.** It pulls itself out of the ground and stomps after the tank, more like the Crowned Aurochs.
+- **(c) A quiet fight.** It stays asleep while the raid is careful, and loud spells wake it. Unusual, but strangers in a raid would ruin it for each other.
+- **My recommendation:** (a). Nothing on Floors 1 or 2 plays like it, and waking a friend is something people remember. I assume (a) until you answer.
+- **Jay's answer (2026-12-23, about 13:10):** "Q175: yes". (a): a tree that wakes up.
 
-### Q169. The rewards for a floor boss's first fall: the weapon glow and the Last Blow Shard (2026-12-23, roadmap FB8)
-DESIGN 3.2 promised these two and they were never built. They now are:
-- **The boss glow:** everyone credited with the first kill of a floor boss (the Axe-Lord, the Crowned Aurochs, and later floors' bosses) gets a slow gold shimmer on the weapon in their hand. It is theirs for good: it moves to whatever weapon they pick up and leaves the one they put down. It is only a look: no stats.
-- **The Last Blow Shard:** whoever strikes the last blow gets one, with their name on it. It is bound to them: it cannot be traded, dropped or handed over, and nobody else can use it. At the Weaponsmith it takes the place of all the shards one tier-up of that floor's gear needs (the gold is still paid).
-- Anyone offline at the kill gets theirs at their next login. The shard gets an icon of its own (ART_REQUESTS); until then it borrows a Tibia crystal.
-- **My recommendation:** keep both as built.
-- **Other ways:** the glow only on the weapon held at the kill (it would be lost when they change weapons), or the shard as a tier-up of its own with no gold.
-- **Jay's answer (2026-12-23, about 10:00):** "I would prefer to answer after seeing."
-- **Jay (2026-12-23, afternoon):** "q169 still waiting to see the glow".
-- **Still open:** he answers once he has seen the glow in a game client (roadmap FB14 comes first). Both stay as built meanwhile.
+### Q174. How big should pets be, the new thing Floor 3 brings? (2026-12-23, roadmap FX1 and FU1; design `docs/superpowers/specs/2026-12-23-floor3-life.md` part 1)
+Isla at Hearthgate's kennel already promises pets for Floor 3. A pet is a small animal you find, raise and name. It walks with you, in town too, and hides by itself whenever there is a fight.
+- **Small:** three kinds, grown from the start, one trick each. About 3 sessions of building.
+- **Medium:** six kinds. Three for anyone with patience, one found back on Floor 2, two rare: one hatches from Floor 1's strange warm egg, one follows you out of the floor boss's hall. They grow from little to grown, learn tricks, and bring back small finds from every hunting ground on Floors 1 to 3. About 5 sessions, plus 12 small drawings.
+- **Large:** twelve kinds with colours, breeding and pet shows. 12 sessions or more, and it would hold up Floor 4.
+- **My recommendation:** medium. There is something to raise and to show off, and breeding can still come later. I assume medium until you answer.
+- **Jay's answer (2026-12-23, about 13:10):** "Q174: yes - hold off on breeding. that could come in future updates possibly." Medium, with no breeding.
 
 ### Q173. The two ten-minute events: Snowball Fight and Quick Last Man Standing (2026-12-23, roadmap J9)
 Between the world events (every 3 hours) there are now two short events. Every number is my call:
@@ -111,9 +113,7 @@ Between the world events (every 3 hours) there are now two short events. Every n
 - **Friends test:** the Arena is switched off for the friends test, so until it is switched on that slot is always a Snowball Fight.
 - **Played:** two characters in Hearthgate: 2 and 3 points, paid 500 and 1,000. Two level-30 Vanguards in the Quick run: the winner was paid 1,500 after about 3.5 minutes of fighting.
 - **My recommendation:** keep it as built.
-- **Jay's answer:**
-
-## Answered
+- **Jay's answer (2026-12-23, about 13:10):** "Q173: yes". Kept as built.
 
 ### Q182. Should a pet make its owner stronger? (2026-12-23, roadmap FX1)
 - **(a) No.** Company, tricks and small finds worth about 100 gold an hour. A rare pet is only rarer, never better.
