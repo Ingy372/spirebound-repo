@@ -72,7 +72,7 @@ check(H.role('heavy strike', vid, 20) == 'everyday', 'Heavy Strike is the Vangua
 check(H.role('crescent cut', vid, 15) == 'area' and H.role('crescent cut', vid, 10) == '-', 'Crescent Cut is an area spell from 15, not at 10')
 H.use['heavy strike'] = H.use['heavy strike'] or { considered = 0, used = 0, refused = 0 }
 H.cast({ words = 'heavy strike', mana = 20 })
-H.damageLine('A Field Rat loses 31 hitpoints due to your attack.')
+H.damageLine('A Field Rat loses 31 hitpoints due to your  attack.')   -- the game's own line, two spaces
 check(H.use['heavy strike'].damage == 31 and H.use['heavy strike'].mana == 20, 'damage and mana counted by spell')
 
 print(bad == 0 and 'handcheck ok' or ('handcheck: ' .. bad .. ' failed'))

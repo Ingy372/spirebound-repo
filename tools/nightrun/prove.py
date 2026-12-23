@@ -1299,6 +1299,204 @@ def p_chest():
         p.stop()
 
 
+# ---------------------------------------------------------------- Jay's tester rules (2026-12-22), one proof each
+def _health_at(L, i):
+    """The health % of the last sample line before log line i."""
+    for j in range(i, max(0, i - 40), -1):
+        m = re.search(r"health (\d+)%", L[j])
+        if m and " at (" in L[j]:
+            return int(m.group(1))
+    return None
+
+
+def p_fill_up():
+    """Rule 1: no potions, 20,000 gold in the bank and none carried: it fills its bag to its weight or purse, drawing
+    on the bank, split as SUPPLY starts it."""
+    how = prepare("Vanguard", level=20, bank=20000, coins=0, drop=POTIONS, clear_loot=True)
+    p = Proof("fill_up", "Vanguard")
+    try:
+        st = p.start()
+        HD = p.HD
+        p.t.town("proof: fill up")
+        st = p.t.st
+        hp, mp = HD.count(st, HD.HP_POTIONS), HD.count(st, HD.MANA_POTIONS)
+        bank = int(NC.sql(f"SELECT balance FROM players WHERE name='{CHAR}'")[0][0])
+        cap, tot = st.get("cap", 0), st.get("capTotal") or 0
+        least = HD.SUPPLY["Vanguard"]
+        ok = hp + mp > 2 * (least[0] + least[1]) and bank < 20000
+        return ok, (f"health {hp} and mana {mp} potions (SUPPLY's least {least[0]} and {least[1]}); bank 20000 -> {bank}; "
+                    f"free capacity after {cap} of {tot} oz [{how}]"), p
+    finally:
+        p.stop()
+
+
+def p_junk():
+    """Rule 2: a bag nearly full of a heavy item the shops paid little for: it drops that, and keeps what pays."""
+    import weights as WT
+    heavy = next(i for i, (n, w) in sorted(WT.items().items()) if n == "plate armor")
+    how = prepare("Vanguard", level=20, add=((heavy, 1),) * 8, clear_loot=False)
+    p = Proof("junk", "Vanguard")
+    try:
+        st = p.start()
+        HD = p.HD
+        p.t.prices = {"plate armor": 40}             # as a shop paid it on an earlier trip (learn_prices)
+        before = HD.count(st, (heavy,))
+        tight = st.get("cap", 999)
+        p.t.drop_junk()
+        after = HD.count(p.t.st, (heavy,))
+        ok = before > 0 and after < before
+        return ok, (f"plate armor ({WT.weight(heavy)} oz, paid 40 gold) {before} -> {after}; free capacity was {tight} oz; "
+                    f"potions kept {HD.count(p.t.st, HD.HP_POTIONS)} [{how}]"), p
+    finally:
+        p.stop()
+
+
+def p_heal_marks():
+    """Rule 3: hunting, it heals by spell under 75% and drinks a health potion only under 50%."""
+    how = prepare("Vanguard", level=24, add=SUPPLIED, clear_loot=True, room=5000, real=True, fight=True)
+    p = Proof("heal_marks", "Vanguard")
+    try:
+        p.start()
+        _hunt(p, "bandit_road")
+        L = _log(p)
+        heals = [_health_at(L, i) for i, x in enumerate(L) if "heal spell:" in x]
+        pots = [int(m.group(1)) for x in L for m in [re.search(r"health (\d+)%: drinking a potion", x)] if m]
+        heals = [h for h in heals if h is not None]
+        ok = bool(heals) and max(heals) <= 80 and min(heals) >= 40 and all(h < 50 for h in pots)
+        return ok, (f"heal spells cast at health {sorted(heals)[:6]}...{sorted(heals)[-3:] if heals else ''} ({len(heals)}); "
+                    f"health potions at {sorted(pots)[-5:]} ({len(pots)}) [{how}]"), p
+    finally:
+        p.stop()
+
+
+def p_stand():
+    """Rule 3: a Ranger stands and fights: no two-step kiting on a hunt, and it kills."""
+    how = prepare("Ranger", level=22, add=SUPPLIED + ((3447, 400),), clear_loot=True, room=5000, real=True, fight=True)
+    p = Proof("stand", "Ranger")
+    try:
+        p.start()
+        _hunt(p, "bandit_road")
+        L = _log(p)
+        kites = sum("kiting:" in x for x in L)
+        lost = sum("fight lost:" in x for x in L)
+        ok = kites == 0 and p.t.total("kills") > 0
+        return ok, f"kiting lines {kites}; fights lost {lost}; kills {p.t.total('kills')}; deaths {p.t.total('died')} [{how}]", p
+    finally:
+        p.stop()
+
+
+def p_phases():
+    """Rule 4: little gold at level 25 is the money phase (no mana potions for speed on its hunt); a full bank is the
+    grind phase."""
+    how = prepare("Vanguard", level=25, bank=0, coins=200)
+    p = Proof("phases", "Vanguard")
+    try:
+        p.start()
+        p.t.funds = 0
+        first = p.t.phase()
+        p.t.funds = 50000
+        second = p.t.phase()
+        notes = [n for n in p.t.notes if n.startswith("phase:")] if hasattr(p.t, "notes") else []
+        ok = first == "money" and second == "grind"
+        return ok, f"200 gold: {first}; 50,200 gold: {second} (floor {p.HD.money_floor('Vanguard', 25):,}) [{how}]", p
+    finally:
+        p.stop()
+
+
+def p_task():
+    """Rule 7: it takes the hunting task of the ground it hunts next, hunts it out, and hands it in on its next trip."""
+    how = prepare("Vanguard", level=12, add=SUPPLIED, clear_loot=True, room=5000, real=True, fight=True)
+    new = NC.sql(f"SELECT id FROM players WHERE name='{CHAR}'")[0][0]
+    mysql(f"DELETE FROM kv_store WHERE key_name LIKE 'player.{new}.spirebound-tasks%';")
+    how += "; its hunting tasks cleared"
+    p = Proof("task", "Vanguard")
+    try:
+        p.start()
+        HD = p.HD
+        settled(p.t)
+        g = next(x for x in HD.grounds() if x["id"] == "wasp_fields")
+        p.t.task_errand(g)
+        took = getattr(p.t, "task", None)
+        if not took:
+            return False, f"no task taken for {g['title']} [{how}]", p
+        t_end = time.time() + 1800
+        while time.time() < t_end and not any("Task complete" in m for m in p.t.heard_log()):
+            settled(p.t)
+            p.t.hunt_lap(g)
+        done = any("Task complete" in m for m in p.t.heard_log())
+        p.t.task_errand(g)
+        paid = getattr(p.t, "task_money", 0)
+        ok = done and paid > 0
+        return ok, (f"took {took['count']} {took['monster']}s; complete: {done}; handed in for {paid} gold; "
+                    f"holds now: {(getattr(p.t, 'task', None) or {}).get('monster')} [{how}]"), p
+    finally:
+        p.stop()
+
+
+def p_quest_level():
+    """Rule 8: at the level a quest allows, it asks its giver, hunts it and reports it (Miller Agna's Bread for the
+    Road, cleared on the copy)."""
+    how = prepare("Vanguard", level=14, add=SUPPLIED, clear_loot=True, room=5000, real=True, fight=True)
+    new = NC.sql(f"SELECT id FROM players WHERE name='{CHAR}'")[0][0]
+    mysql(f"DELETE FROM player_storage WHERE player_id={new} AND player_storage.key IN (50101, 50111);")
+    how += "; Bread for the Road cleared"
+    p = Proof("quest_level", "Vanguard")
+    try:
+        p.start()
+        HD = p.HD
+        p.t.unlock_errands()
+        held = dict(getattr(p.t, "quests_held", {}))
+        if "Bread for the Road" not in held:
+            return False, f"not taken; held {list(held)} [{how}]", p
+        g = next(x for x in HD.grounds() if x["id"] == "boar_meadow")
+        t_end = time.time() + 1500
+        while time.time() < t_end and not any("Bread for the Road: done!" in m for m in p.t.heard_log()):
+            settled(p.t)
+            p.t.hunt_lap(g)
+        p.t.unlock_errands()
+        ok = "Bread for the Road" not in getattr(p.t, "quests_held", {})
+        return ok, f"taken: yes; reported: {ok}; notes {[n for n in getattr(p.t, 'notes', [])][-3:]} [{how}]", p
+    finally:
+        p.stop()
+
+
+def _rotation(cls, level, ground, extra=()):
+    how = prepare(cls, level=level, add=SUPPLIED + tuple(extra), clear_loot=True, room=5000, real=True, fight=True)
+    p = Proof(f"rotation_{cls.lower()}", cls)
+    try:
+        p.start()
+        st = _hunt(p, ground)
+        sp = {w: u for w, u in (st.get("spells") or {}).items() if u.get("used") or u.get("damage")}
+        rows = sorted(sp.items(), key=lambda kv: -(kv[1].get("used") or 0))
+        table = "; ".join(f"{u.get('name') or w} {u.get('used', 0)} casts, {u.get('mana', 0)} mana, {u.get('damage', 0)} dmg"
+                          for w, u in rows)
+        attack = [u for u in sp.values() if u.get("kind") in ("attack_target", "attack_area", "strike")]
+        ok = bool(attack) and p.t.total("kills") > 0 and any(u.get("damage") for u in sp.values())
+        return ok, f"kills {p.t.total('kills')}; {table} [{how}]", p
+    finally:
+        p.stop()
+
+
+def p_rotation_vanguard():
+    """Rule 9: the Vanguard's rotation on one lap, with its casts, mana and damage by spell."""
+    return _rotation("Vanguard", 24, "bandit_road")
+
+
+def p_rotation_ranger():
+    """Rule 9: the Ranger's rotation."""
+    return _rotation("Ranger", 22, "bandit_road", ((3447, 400),))
+
+
+def p_rotation_arcanist():
+    """Rule 9: the Arcanist's rotation."""
+    return _rotation("Arcanist", 22, "bandit_road")
+
+
+def p_rotation_mystic():
+    """Rule 9: the Mystic's rotation."""
+    return _rotation("Mystic", 22, "bandit_road")
+
+
 PROOFS = {"own_ranger": p_own_ranger, "own_crossbow": p_own_crossbow, "own_caster": p_own_caster,
           "found_weapon": p_found_weapon, "resupply": p_resupply, "weapon10": p_weapon10, "yard": p_yard, "ground_choice": p_ground_choice,
           "give_up": p_give_up, "sell_bank": p_sell_bank, "tier": p_tier, "attack_one": p_attack_one,
@@ -1306,7 +1504,11 @@ PROOFS = {"own_ranger": p_own_ranger, "own_crossbow": p_own_crossbow, "own_caste
           "f2_choice": p_f2_choice, "f2_no_boss": p_f2_no_boss, "f2_arrival": p_f2_arrival, "f2_town": p_f2_town,
           "f2_crystal": p_f2_crystal, "f2_quests": p_f2_quests, "f2_stable": p_f2_stable, "gold_change": p_gold_change, "gold_selfuse": p_gold_selfuse,
           "chest": p_chest, "death_young": p_death_young, "death_30": p_death_30, "bless": p_bless,
-          "potion_look": p_potion_look, "gear_rod": p_gear_rod, "area_mana": p_area_mana}
+          "potion_look": p_potion_look, "gear_rod": p_gear_rod, "area_mana": p_area_mana,
+          "fill_up": p_fill_up, "junk": p_junk, "heal_marks": p_heal_marks, "stand": p_stand, "phases": p_phases,
+          "task": p_task, "quest_level": p_quest_level, "rotation_vanguard": p_rotation_vanguard,
+          "rotation_ranger": p_rotation_ranger, "rotation_arcanist": p_rotation_arcanist,
+          "rotation_mystic": p_rotation_mystic}
 OFFLINE = {"f2_choice", "f2_no_boss"}         # rule proofs with no client and no server (they run beside a night run)
 
 

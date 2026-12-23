@@ -204,7 +204,7 @@ end
 -- a second of a spell are that spell's (an area spell's lines are added up), the rest the weapon's
 H.weaponDamage = 0
 function H.damageLine(text)
-    local n = text:match('loses (%d+) hitpoints? due to your attack')
+    local n = text:match('loses (%d+) hitpoints? due to your')   -- the game writes "due to your  attack" (two spaces)
     if not n then return false end
     local lc = H.lastCast
     local u = lc and clock() - lc.t < 1.0 and H.use[lc.words]
