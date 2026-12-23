@@ -1,0 +1,538 @@
+{
+ "character": "Pilot Vanguard",
+ "noSpells": true,
+ "note": "MW8: every Floor 1 area, one look each",
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1153,
+    1276,
+    7
+   ],
+   "note": "The Ratwarren"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw8_areas_00"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1323,
+    1276,
+    7
+   ],
+   "note": "Toad Pond"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw8_areas_01"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1206,
+    1343,
+    7
+   ],
+   "note": "Sproutling Glade"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw8_areas_02"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1221,
+    1205,
+    7
+   ],
+   "note": "Waspgrass Fields"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw8_areas_03"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1159,
+    1343,
+    7
+   ],
+   "note": "Boar Meadow"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw8_areas_04"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1248,
+    1199,
+    7
+   ],
+   "note": "Burrow Hills"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw8_areas_05"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1082,
+    1282,
+    7
+   ],
+   "note": "Wolf Copse"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw8_areas_06"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1070,
+    1327,
+    7
+   ],
+   "note": "Reedmarsh"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw8_areas_07"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1169,
+    1071,
+    7
+   ],
+   "note": "The Bramble Run"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw8_areas_08"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1210,
+    1152,
+    7
+   ],
+   "note": "Thornsnap Hollow"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw8_areas_09"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1366,
+    1305,
+    7
+   ],
+   "note": "Shard Fields"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw8_areas_10"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1358,
+    1212,
+    7
+   ],
+   "note": "The Bandit Road"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw8_areas_11"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1246,
+    1136,
+    7
+   ],
+   "note": "The Old Quarry"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw8_areas_12"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1347,
+    1049,
+    7
+   ],
+   "note": "Smugglers' Ridge"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw8_areas_13"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1143,
+    1193,
+    7
+   ],
+   "note": "Fisher's Huts. Cheap homes on "
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw8_areas_14"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1264,
+    1364,
+    7
+   ],
+   "note": "Southfield. The town spilled o"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw8_areas_15"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1119,
+    1266,
+    7
+   ],
+   "note": "Ferryside. Boatmen and net-men"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw8_areas_16"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1232,
+    1121,
+    7
+   ],
+   "note": "Passfoot. Stone houses for the"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw8_areas_17"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1075,
+    1150,
+    7
+   ],
+   "note": "Watchside. Houses along the Wa"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw8_areas_18"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1094,
+    1287,
+    7
+   ],
+   "note": "Copse End. Woodcutters' houses"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw8_areas_19"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1070,
+    1089,
+    7
+   ],
+   "note": "Oldfield. The first farms west"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw8_areas_20"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1172,
+    1116,
+    7
+   ],
+   "note": "Highmeadow. Shepherds' houses "
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw8_areas_21"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1367,
+    1098,
+    7
+   ],
+   "note": "Larkfield. A handful of houses"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw8_areas_22"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1232,
+    1285,
+    7
+   ],
+   "note": "Hearthgate temple"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw8_areas_23"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1200,
+    1250,
+    7
+   ],
+   "note": "Northside"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw8_areas_24"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1185,
+    1290,
+    7
+   ],
+   "note": "Lantern Row"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw8_areas_25"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1205,
+    1330,
+    7
+   ],
+   "note": "Southgate Row"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw8_areas_26"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1260,
+    1300,
+    7
+   ],
+   "note": "Spire Manor gate"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw8_areas_27"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1300,
+    1310,
+    7
+   ],
+   "note": "the estates"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw8_areas_28"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1276,
+    1345,
+    7
+   ],
+   "note": "the Spire foot"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw8_areas_29"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1250,
+    1378,
+    7
+   ],
+   "note": "Odell and the south yards"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw8_areas_30"
+  }
+ ]
+}

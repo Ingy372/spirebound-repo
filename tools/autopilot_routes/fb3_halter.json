@@ -1,0 +1,70 @@
+{
+ "character": "Pilot Vanguard",
+ "noSpells": true,
+ "note": "FB3: the Dun Fell Pony herd and the haltered stand-in wear our look 2359 in the client",
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2284,
+    1258,
+    7
+   ],
+   "note": "the Dun herd's first meadow"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "shot",
+   "name": "fb3_dun_meadow1"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2014,
+    1270,
+    7
+   ],
+   "note": "the Dun herd's second meadow"
+  },
+  {
+   "do": "wait",
+   "seconds": 4
+  },
+  {
+   "do": "shot",
+   "name": "fb3_dun_meadow2"
+  },
+  {
+   "do": "say",
+   "text": "/m Haltered Fell Pony"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "fb3_haltered"
+  },
+  {
+   "do": "jump",
+   "to": "f2_npc_stablemaster",
+   "note": "Wyn's stable yard: the stabled ponies"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "shot",
+   "name": "fb3_stable"
+  }
+ ]
+}

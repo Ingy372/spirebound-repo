@@ -1,0 +1,1320 @@
+{
+ "character": "Pilot Vanguard",
+ "noSpells": true,
+ "note": "MW6: the open country, every thing to find with a sign",
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1311,
+    1289,
+    7
+   ],
+   "note": "The Estates of Hearthgate. Six estates s"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_00"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1078,
+    1183,
+    7
+   ],
+   "note": "Agna's Mill"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_01"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1295,
+    1346,
+    7
+   ],
+   "note": "Gate 1: beat a rat in the pen, then clic"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_02"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1301,
+    1346,
+    7
+   ],
+   "note": "Gate 2: open a rat's body and take what "
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_03"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1307,
+    1346,
+    7
+   ],
+   "note": "Gate 3: say !spells to see the skills an"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_04"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1313,
+    1346,
+    7
+   ],
+   "note": "Gate 4: drink the health potion in your "
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_05"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1317,
+    1346,
+    7
+   ],
+   "note": "Gate 5: press J (or the book button) to "
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_06"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1287,
+    1346,
+    7
+   ],
+   "note": "The Old Granary. Rats have taken its cel"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_07"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1327,
+    1348,
+    7
+   ],
+   "note": "The Registrar's hall: its door is two st"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_08"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1230,
+    1091,
+    7
+   ],
+   "note": "The Pass. The Gate Hound guards the way "
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_09"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1232,
+    1142,
+    7
+   ],
+   "note": "The oath stones of the First Climb. Four"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_10"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1053,
+    1054,
+    7
+   ],
+   "note": "The signal brazier of the Old Watchtower"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_11"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1236,
+    1097,
+    7
+   ],
+   "note": "The site of the Stair Camp. The Works Bo"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_12"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1028,
+    1146,
+    7
+   ],
+   "note": "The Outlaw Camp. Murderers wake here ins"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_13"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1242,
+    1235,
+    7
+   ],
+   "note": "The Stair Camp's board."
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_14"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1214,
+    1014,
+    7
+   ],
+   "note": "Burnt into the wall with a torch: 'The H"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_15"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1227,
+    1023,
+    7
+   ],
+   "note": "Someone has cut an arrow into the wall, "
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_16"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1233,
+    1038,
+    7
+   ],
+   "note": "'The archers stand behind the stone ones"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_17"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1229,
+    1055,
+    7
+   ],
+   "note": "The duty roster of the last watch, naile"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_18"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1231,
+    1045,
+    7
+   ],
+   "note": "The gatehouse of the Spire. Beyond this "
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_19"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1037,
+    1050,
+    7
+   ],
+   "note": "Here lie the last watch of the tower. Th"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_20"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1088,
+    1190,
+    7
+   ],
+   "note": "The mill of Millcross. The race turns th"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_21"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1010,
+    1205,
+    7
+   ],
+   "note": "A shepherd's hut. Scratched on the door:"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_22"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1012,
+    1362,
+    7
+   ],
+   "note": "Old standing stones. Somebody has left f"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_23"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1024,
+    1106,
+    7
+   ],
+   "note": "A cart on its side, its load long gone. "
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_24"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1090,
+    1029,
+    7
+   ],
+   "note": "A hunter's blind. From here you can watc"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_25"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1276,
+    1010,
+    7
+   ],
+   "note": "A wayside shrine. Travellers leave a coi"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_26"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1086,
+    1094,
+    7
+   ],
+   "note": "A farm plot, fenced against the boars. T"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_27"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1010,
+    1014,
+    7
+   ],
+   "note": "A woodcutters' camp: stumps, a sawhorse,"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_28"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1287,
+    1088,
+    7
+   ],
+   "note": "A cairn of stones over somebody's grave."
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_29"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1093,
+    1171,
+    7
+   ],
+   "note": "A shepherd's hut. Scratched on the door:"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_30"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1048,
+    1386,
+    7
+   ],
+   "note": "Old standing stones. Somebody has left f"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_31"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1108,
+    1311,
+    7
+   ],
+   "note": "A hunter's blind. From here you can watc"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_32"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1336,
+    1388,
+    7
+   ],
+   "note": "A wayside shrine. Travellers leave a coi"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_33"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1118,
+    1023,
+    7
+   ],
+   "note": "A farm plot, fenced against the boars. T"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_34"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1028,
+    1170,
+    7
+   ],
+   "note": "A woodcutters' camp: stumps, a sawhorse,"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_35"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1011,
+    1052,
+    7
+   ],
+   "note": "A cairn of stones over somebody's grave."
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_36"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1375,
+    1280,
+    7
+   ],
+   "note": "A shepherd's hut. Scratched on the door:"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_37"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1192,
+    1014,
+    7
+   ],
+   "note": "Old standing stones. Somebody has left f"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_38"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1060,
+    1016,
+    7
+   ],
+   "note": "A cart on its side, its load long gone. "
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_39"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1012,
+    1322,
+    7
+   ],
+   "note": "A wayside shrine. Travellers leave a coi"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_40"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1193,
+    1126,
+    7
+   ],
+   "note": "A farm plot, fenced against the boars. T"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_41"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1256,
+    1086,
+    7
+   ],
+   "note": "A woodcutters' camp: stumps, a sawhorse,"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_42"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1155,
+    1118,
+    7
+   ],
+   "note": "A cairn of stones over somebody's grave."
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_43"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1382,
+    1070,
+    7
+   ],
+   "note": "A shepherd's hut. Scratched on the door:"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_44"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1114,
+    1356,
+    7
+   ],
+   "note": "Old standing stones. Somebody has left f"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_45"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1222,
+    1118,
+    7
+   ],
+   "note": "A cart on its side, its load long gone. "
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_46"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1330,
+    1070,
+    7
+   ],
+   "note": "A wayside shrine. Travellers leave a coi"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_47"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1375,
+    1372,
+    7
+   ],
+   "note": "A farm plot, fenced against the boars. T"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_48"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1088,
+    1062,
+    7
+   ],
+   "note": "A woodcutters' camp: stumps, a sawhorse,"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_49"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1161,
+    1010,
+    7
+   ],
+   "note": "A cairn of stones over somebody's grave."
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_50"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1013,
+    1291,
+    7
+   ],
+   "note": "A shepherd's hut. Scratched on the door:"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_51"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1270,
+    1044,
+    7
+   ],
+   "note": "Old standing stones. Somebody has left f"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_52"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1252,
+    1346,
+    7
+   ],
+   "note": "A cart on its side, its load long gone. "
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_53"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1042,
+    1137,
+    7
+   ],
+   "note": "A hunter's blind. From here you can watc"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_54"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1148,
+    1328,
+    7
+   ],
+   "note": "A wayside shrine. Travellers leave a coi"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_55"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1384,
+    1244,
+    7
+   ],
+   "note": "A farm plot, fenced against the boars. T"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_56"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1106,
+    1386,
+    7
+   ],
+   "note": "A woodcutters' camp: stumps, a sawhorse,"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_57"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1075,
+    1109,
+    7
+   ],
+   "note": "A waystone where the track gives out. So"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_58"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1090,
+    1247,
+    7
+   ],
+   "note": "A waystone where the track gives out. So"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_59"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1093,
+    1316,
+    7
+   ],
+   "note": "A waystone where the track gives out. So"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_60"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1367,
+    1225,
+    7
+   ],
+   "note": "A waystone where the track gives out. So"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_61"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1325,
+    1106,
+    7
+   ],
+   "note": "A fishing jetty. The fish here bite at d"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_62"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1103,
+    1137,
+    7
+   ],
+   "note": "A fishing jetty. The fish here bite at d"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_63"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1093,
+    1189,
+    7
+   ],
+   "note": "A fishing jetty. The fish here bite at d"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_64"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1206,
+    1122,
+    7
+   ],
+   "note": "Here lies Oswin Hale, who climbed to the"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_65"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1011,
+    1307,
+    7
+   ],
+   "note": "For Brannagh, who carried water to the W"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_66"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1115,
+    1372,
+    7
+   ],
+   "note": "Hides pegged out to dry, well away from "
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_67"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1091,
+    1052,
+    7
+   ],
+   "note": "Tomas, aged nine. He wanted to see the t"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_68"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1272,
+    1057,
+    7
+   ],
+   "note": "Someone left in a hurry: the fire is sti"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_69"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1016,
+    1342,
+    7
+   ],
+   "note": "A climber with no name. We found him by "
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_70"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1100,
+    1107,
+    7
+   ],
+   "note": "Hides pegged out to dry, well away from "
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_71"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1295,
+    1082,
+    7
+   ],
+   "note": "Hides pegged out to dry, well away from "
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_72"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1275,
+    1087,
+    7
+   ],
+   "note": "Hides pegged out to dry, well away from "
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_73"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1257,
+    1077,
+    7
+   ],
+   "note": "Someone left in a hurry: the fire is sti"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_74"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1335,
+    1283,
+    7
+   ],
+   "note": "East Cross. A trading hamlet where the B"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_75"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1367,
+    1098,
+    7
+   ],
+   "note": "Larkfield. A handful of houses in the no"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw6_country_76"
+  }
+ ]
+}

@@ -1,0 +1,181 @@
+{
+ "character": "Pilot Vanguard",
+ "noSpells": true,
+ "note": "MW7: Millcross village",
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1060,
+    1213,
+    7
+   ],
+   "note": "Millcross temple"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw7_millcross_00"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1078,
+    1183,
+    7
+   ],
+   "note": "Agna's Mill"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw7_millcross_01"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1088,
+    1190,
+    7
+   ],
+   "note": "the mill and its wheel"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw7_millcross_02"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1093,
+    1189,
+    7
+   ],
+   "note": "the jetty"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw7_millcross_03"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1060,
+    1225,
+    7
+   ],
+   "note": "south of the green"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw7_millcross_04"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1048,
+    1205,
+    7
+   ],
+   "note": "west lanes"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw7_millcross_05"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1072,
+    1205,
+    7
+   ],
+   "note": "east lanes"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw7_millcross_06"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1060,
+    1198,
+    7
+   ],
+   "note": "north lanes"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw7_millcross_07"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1040,
+    1220,
+    7
+   ],
+   "note": "south-west cottages"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw7_millcross_08"
+  },
+  {
+   "do": "jump",
+   "to": [
+    1078,
+    1222,
+    7
+   ],
+   "note": "south-east cottages"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "mw7_millcross_09"
+  }
+ ]
+}
