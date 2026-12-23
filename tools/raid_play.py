@@ -473,7 +473,10 @@ def raid_party_class(PT, HD):
 
             def fn(t):
                 i = self.order.index(t.tag)
-                goal = (p[0] + (i % 3) - 1, p[1] + (i // 3), p[2])   # three a row, nobody on another
+                # three a row, nobody on another; at the Pass the rows start south of the gate's row, which has no
+                # planned path (2026-12-23: nine queued in the 3-wide Pass behind a tank walking to the gate row)
+                gate = p in (tuple(w["gate_pass_1"]), tuple(w.get("f2_gate_pass_1", (0, 0, 0))))
+                goal = (p[0] + (i % 3) - 1, p[1] + (i // 3) + (1 if gate else 0), p[2])
                 for _ in range(3):
                     if not t.st or t.st.get("z") != p[2]:
                         return
@@ -493,8 +496,9 @@ def raid_party_class(PT, HD):
                                 break
                     t.play(steps, f"party: to {label}")
             self.together(fn, label)
-            far = {t.tag: PT.here(t.st) for t in self.members()
-                   if t.st and (t.st.get("z") != p[2] or max(abs(t.st["x"] - p[0]), abs(t.st["y"] - p[1])) > 6)}
+            far = {t.tag: PT.here(t.st) for t in self.members()      # each row further back is allowed a tile more
+                   if t.st and (t.st.get("z") != p[2] or max(abs(t.st["x"] - p[0]), abs(t.st["y"] - p[1]))
+                                > 6 + self.order.index(t.tag) // 3)}
             if far:
                 self.note("not_gathered", at=label, who=far)
             return not far
