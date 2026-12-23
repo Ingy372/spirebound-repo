@@ -3,7 +3,7 @@
   "title": "Hunting grounds on Floors 1 and 2: each its own wood, stones and ground",
   "kind": "map",
   "date": "2026-12-23",
-  "status": "open",
+  "status": "answered",
   "ask": "Seven grass grounds had the same seven trees, and three rocky ones the same gravel and loose stones, so they read as one place many times. Now each has its own: the Ratwarren a scrub of bushes and dead trees, Toad Pond willows and moon flowers, Waspgrass Fields maples and flowers, Boar Meadow beech and old trees with mushrooms, the Bandit Road an autumn wood with debris, Hornpath Ridge birches, East Cross an orchard; Shard Fields dark rock with crystals, the Old Quarry stone slabs and rubble; Wolf Copse dark firs with deadfall, Smugglers' Ridge pines and dry bushes, Copse End firs, birches and stumps; Sproutling Glade flowering, the Bramble Run a bramble thicket; Dustwind Steppe dry. Paths, spawns and houses are where they were, and walking speed is the same. Keep this?",
   "recommend": "Keep it",
   "old": [
@@ -12,5 +12,9 @@
   "new": [
     ".local/review/alike/contact_sheet_after.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "approve hunting-grounds-on-floors-1-and-2-each-its-own-w",
+    "date": "2026-12-23"
+  }
 }
