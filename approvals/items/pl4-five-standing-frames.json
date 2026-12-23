@@ -1,0 +1,14 @@
+{
+  "id": "pl4-five-standing-frames",
+  "title": "Floor 1 monsters, your pick A drawn properly: Vault Warden, Keep Warden, Drowned Warden, Deep Sentinel, Ember Sprite (standing frame)",
+  "kind": "art",
+  "date": "2026-12-23",
+  "status": "open",
+  "ask": "Approve each standing frame, or say what to change? Once approved, the other three directions and the walk are made from it.",
+  "recommend": "Approve all five. Teodric, Ironpurse and the Iron Shade are still being redrawn.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/pl4/finish/pl4_five_for_jay.png"
+  ]
+}
