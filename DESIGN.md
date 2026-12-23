@@ -548,6 +548,11 @@ Every floor has story quests and side quests. Every quest has a quest-log entry 
 - **Gate Hound** (field boss at the pass): three-headed hound, howl fear every 20 s, summons wolves at 50%.
 - **Axe-Lord of the Stair** (floor boss): marked-tile cleaves; at 60% summons captains; below 25% switches to a long curved blade and a 3-tile line attack. The in-game strategy book only describes the first two phases.
 
+### 9.2b Boss fights have mechanics (Jay, 2026-12-23)
+Jay, on the Axe-Lord taking six players about five minutes: "no, 6 players at 5 minutes is probably ok. there should be boss mechanics that are happening. things to dodge, times to move in closer to the boss, times to move away, and other fun boss mechanics."
+- The Axe-Lord's numbers stay: six players at about five minutes is fine.
+- Every boss on Floors 1 and 2 gets mechanics the players have to play: attacks to dodge, moments to close in on the boss, moments to back away, and other fun mechanics, each warned before it lands (9.1). A boss is not only a big pile of health. Roadmap FB21; the mechanics themselves are designed by the combat session (Claude's call, Jay can veto).
+
 ### 9.3 Azhrakkar, the Cerulean Ruin (Jay's Gleam Eyes–inspired boss)
 - **Where:** Floor 10 floor boss, at the end of the Cobalt Labyrinth (a three-level blue-lit maze), behind a huge sealed double door. Season 1's capstone boss **(Claude's call on placement)**.
 - **Look:** a giant blue fiend carrying an enormous sword. Original design: no copied details beyond "giant blue fiend, huge sword, boss room at the end of a labyrinth". 2×2 tiles (64×64 sprite).
