@@ -1798,6 +1798,19 @@ function handlers.walk(player)
         blocked = false -- badly hurt and still moving: keep going, do not stop to fight
         if g_game.isAttacking() then g_game.cancelAttack() end
     end
+    -- (proof 2026-12-23: pinned in the Waspgrass tunnel, a Vanguard killed 290 wasps in ten minutes and never left,
+    -- the nest filling each gap) after a minute of fighting on one walk it breaks off every 20 seconds and tries
+    -- three seconds of walking on, as a player pushes through instead of clearing a nest that keeps coming
+    if plan.fair and (stepData.fightExt or 0) > 60 and player:getHealth() >= 0.5 * player:getMaxHealth() then
+        if now() - (stepData.breakT or 0) > 23 then
+            stepData.breakT = now()
+            log('pushing on through the monsters toward ' .. fmtPos(to))
+        end
+        if now() - stepData.breakT < 3 then
+            blocked = false
+            if g_game.isAttacking() then g_game.cancelAttack() end
+        end
+    end
     if step.fight ~= false and blocked and fight(player, NEAR) then
         stepData.lastMove = now()
         -- (night run) time spent fighting is not time lost walking, up to 90 seconds a step (NR16: surrounded by seven

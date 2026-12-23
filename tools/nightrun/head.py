@@ -1474,7 +1474,7 @@ class Tester:
         # AI4: alone with hired companions, a tester also hunts the ground's party cave (alone without them: never)
         skip = party_levels(g["id"])
         if skip and self.hire_companions(g):
-            skip = None
+            skip = set()                             # (proof 2026-12-23: None broke the lap plan the first time one hired)
         for kind, p in PP.lap_plan(g["id"], skip_z=skip):
             st = self.st
             steps = PP.segment_steps(kind, p, here(st))
