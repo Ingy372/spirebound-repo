@@ -276,10 +276,12 @@ def person(p, coat, legs, boots, coat_lo=0.8, coat_hi=5, near_arm=True, sleeve=N
     each pointing east, the near arm hanging clear of the body. The second round's figures were one thick slab with
     no legs to be seen and "read as a body lying on the ground" (the lead)."""
     hx, hy = A((13.6, 0))
-    p.part("leg_far", Pix.m_tube([(hx + 1.6, hy - 2.2), (hx + 6.6, hy - 3.4), (hx + 10.6, hy - 3.0)], (4.4, 3.4)), legs, lo=0.5, hi=3.6, r=1)
-    p.part("boot_far", Pix.m_tube([(hx + 11, hy - 3.2), (hx + 14.4, hy - 2.4)], (4.2, 3.4)), boots, lo=0.8, hi=4.4, r=1)
-    p.part("leg_near", Pix.m_tube([(hx - 0.6, hy + 1.4), (hx + 3.6, hy + 5.6), (hx + 6.6, hy + 9)], (4.8, 3.6)), legs, lo=1, hi=5, r=1)
-    p.part("boot_near", Pix.m_tube([(hx + 6.6, hy + 9.6), (hx + 10.6, hy + 10.6)], (4.4, 3.6)), boots, lo=1, hi=5.4, r=1)
+    # a STANDING frame: the feet nearly together under the hips, as the watchguard's are (the third round's legs were
+    # wide apart and read as a stride or a leap); a line of background still parts the two legs below the knee
+    p.part("leg_far", Pix.m_tube(A((13, 2.4), (8, 3.0), (4.4, 3.2)), (4.0, 3.2)), legs, lo=0.5, hi=3.6, r=1)
+    p.part("boot_far", Pix.m_tube(A((3.8, 2.8), (3.2, 6.4)), (3.6, 3.0)), boots, lo=0.8, hi=4.4, r=1)
+    p.part("leg_near", Pix.m_tube(A((13, -2.2), (7, -2.6), (2.6, -2.6)), (4.4, 3.4)), legs, lo=1, hi=5, r=1)
+    p.part("boot_near", Pix.m_tube(A((1.8, -3.0), (0.8, 0.8)), (3.8, 3.2)), boots, lo=1, hi=5.4, r=1)
     p.part("torso", Pix.m_tube(A((13, 0), (20, 0.2), (26.6, 0)), (8.4, 9.4)), coat, lo=coat_lo, hi=coat_hi, r=2)
     p.part("shoulders", Pix.m_tube(A((27, -4), (27.4, 4)), (4.6, 4.2)), coat, lo=coat_lo + 0.6, hi=coat_hi + 1, r=2)
     if near_arm:
@@ -301,8 +303,8 @@ def teodric():
     """The survivor: helmet lost, head bandaged, one arm in a sling, a broken halberd for a crutch, the watch's red
     faded and muddy. Bandage, sling and crutch are kept thin so the man still reads."""
     p = Pix()
-    p.part("shaft", Pix.m_tube(A((25, 8), (1.6, 8.6)), (1.5, 1.5)), WOOD, lo=3, hi=6, r=1)
-    p.part("blade", Pix.m_poly(A((5, 8.2), (5.6, 10.8), (2.6, 11), (1.6, 9.6))), STEEL, lo=3, hi=6.8, r=1)
+    p.part("shaft", Pix.m_tube(A((25, 8), (1.6, 9)), (2.3, 2.3)), WOOD, lo=4.4, hi=7, r=1)
+    p.part("blade", Pix.m_poly(A((5.4, 9.4), (6, 12), (3, 12.2), (2, 10.6))), STEEL, lo=3, hi=6.8, r=1)
     person(p, WATCH, LEATHER, MUD, coat_hi=4.8, near_arm=False)
     p.part("arm_far", Pix.m_tube(A((27, 4.4), (25.6, 7.4)), (3.2, 2.8)), WATCH, lo=1, hi=4.6, r=1)
     p.part("pad", Pix.m_tube(A((25.8, 6.4), (25.8, 9.6)), (2.0, 2.0)), LEATHER, lo=3.4, hi=6.4, r=1)
@@ -316,7 +318,7 @@ def teodric_fix(p):
     line(p, A((13.6, -4), (13.2, 0), (13.6, 4)), LEATHER, 2.4, on=["torso"])          # the belt
     p.set([tuple(round(v) for v in A((13.2, 1)))], BRASS, 6)
     line(p, A((27, 3), (21.6, -3.6)), LINEN, 5.4, on=["torso", "shoulders"])          # the sling's strap, one pixel
-    p.stroke(A((4.6, 8.6), (5, 10.2)), 1.5, on=["blade"])
+    p.stroke(A((5, 10), (5.4, 11.4)), 1.5, on=["blade"])
     return p
 
 
@@ -330,8 +332,8 @@ def ironpurse():
     p.part("chest", Pix.m_poly(A((28.6, -4.6), (28.6, -11), (21.6, -11), (21.6, -4.6))), WOOD, lo=2, hi=5.4, r=1)
     p.part("lid", Pix.m_poly(A((30.8, -5), (30.8, -10.6), (28.2, -11.4), (28.2, -4.4))), WOOD, lo=3.6, hi=6.8, r=1)
     person(p, GREEN, COAL, LEATHER, coat_lo=1, coat_hi=5.4, hand=LEATHER)
-    p.part("arm_far", Pix.m_tube(A((27, 4.4), (24.6, 8.6), (22, 11)), (3.4, 2.8)), GREEN, lo=1, hi=5, r=1)
-    p.part("hand", Pix.m_ell(*A((21.2, 12)), 1.5, 1.5), LEATHER, lo=3.4, hi=6.6, r=1)
+    p.part("arm_far", Pix.m_tube(A((27, 4.4), (25.6, 9), (23.6, 12.4)), (3.4, 2.8)), GREEN, lo=1, hi=5, r=1)
+    p.part("hand", Pix.m_ell(*A((22.8, 13.4)), 1.5, 1.5), LEATHER, lo=3.4, hi=6.6, r=1)
     face_east(p, PLUM, at=33.4, r=5.2)
     sx, sy = SACK
     p.part("neck", Pix.m_ell(sx - 0.2, sy - 3.8, 1.3, 1.2), LEATHER, lo=2, hi=5, r=1)
@@ -340,16 +342,16 @@ def ironpurse():
     return p
 
 
-SACK = (53.4, 37.6)
+SACK = (47.6, 43.4)
 
 
 def ironpurse_fix(p):
     line(p, A((28, -7.8), (22, -7.8)), IRON, 3, on=["chest"])                         # one iron band, a gold lock
     line(p, A((30.4, -7.8), (28.6, -7.8)), IRON, 4.6, on=["lid"])
     p.set([tuple(round(v) for v in A((27.2, -9.4)))], GOLD, 6)
-    hx, hy = (round(v) for v in A((21.2, 12)))
+    hx, hy = (round(v) for v in A((22.8, 13.4)))
     sx, sy = SACK
-    for k, (x, y) in enumerate(path([(hx + 1, hy + 1), (round(sx), round(sy - 5))])[1:]):   # the chain down to the sack
+    for k, (x, y) in enumerate(path([(hx, hy + 2), (round(sx), round(sy - 5))])):   # the chain down to the sack
         p.colour([(x, y)], STEEL[6] if k % 2 else STEEL[2])
     p.set([(round(sx), round(sy)), (round(sx) - 1, round(sy) + 1)], GOLD, 5)              # the coin mark
     p.set([(round(sx), round(sy) + 1)], GOLD, 7)
@@ -399,9 +401,13 @@ def iron_shade_fix(p):
     p.set([tuple(round(v) for v in A((17.6, 0.4)))], VIOLET, 5)
     # lightning forking from the raised gauntlet
     a = tuple(round(v) for v in A((22.6, 12.8)))
-    for x, y in path([(a[0] + 2, a[1] - 2), (a[0] + 4, a[1] - 3), (a[0] + 4, a[1] - 1), (a[0] + 7, a[1] - 2)]):
-        p.colour([(x, y)], SPARK[7])
-    p.colour([(a[0] + 1, a[1] - 4), (a[0] + 6, a[1] + 1)], SPARK[5])
+    ax, ay = a
+    forks = ([(ax + 2, ay - 1), (ax + 3, ay - 1), (ax + 3, ay - 2), (ax + 4, ay - 2), (ax + 5, ay - 2), (ax + 5, ay - 3), (ax + 6, ay - 3), (ax + 7, ay - 3)],
+             [(ax + 2, ay + 1), (ax + 3, ay + 1), (ax + 3, ay + 2), (ax + 4, ay + 2), (ax + 5, ay + 2), (ax + 5, ay + 3), (ax + 6, ay + 3)],
+             [(ax, ay - 2), (ax, ay - 3), (ax + 1, ay - 3), (ax + 1, ay - 4), (ax + 1, ay - 5), (ax + 2, ay - 5)])
+    for fork in forks:
+        for k, q in enumerate(fork):
+            p.colour([q], SPARK[7] if k < len(fork) - 2 else SPARK[4])
     return p
 
 
@@ -547,7 +553,7 @@ ROYAL = H("#060a24 #0c1440 #14205e #1e3080 #2c46a4 #4464c4 #6a8ade #9cb6f2")
 def keep_warden_fix(p):
     T = tr(0.86, 30, 61)
     hx, hy = (round(v) for v in T((36, 11)))
-    p.shade(box(hx - 2, hy - 6, hx + 6, hy + 8), -1.0, on=["helm"])
+    p.tone[p.of("helm") & box(hx - 3, hy - 7, hx + 7, hy + 9)] = np.clip(p.tone[p.of("helm") & box(hx - 3, hy - 7, hx + 7, hy + 9)], 3.6, 5.4)   # the face plate: mid steel, so the visor shows
     p.set([(hx - 1, hy), (hx, hy), (hx + 1, hy), (hx + 2, hy), (hx + 3, hy), (hx + 1, hy - 1), (hx + 1, hy + 1), (hx + 1, hy + 2), (hx + 1, hy + 3)], IRON, 0)   # a cross visor
     p.set([(hx + 3, hy + 5), (hx + 1, hy + 6)], IRON, 0)
     p.stroke(T((25, 9), (24, 13), (26, 18)), 1.0, on=["helm"])
@@ -791,7 +797,7 @@ def tidy(img, keep_spurs=False):
                 if n in left and n not in seen:
                     seen.add(n)
                     todo.append(n)
-        if len(comp) <= 3:
+        if len(comp) <= 5:
             for x, y in comp:
                 img[y, x] = (12, 9, 9, 255)
             closed += len(comp)
@@ -872,7 +878,11 @@ NOW = {"vault_warden": (131, "axe_lord"), "teodric": (134, "watchguard"), "ironp
        "ember_sprite": (49, None), "iron_shade": (129, "vault_wraith"), "keep_warden": (131, "oathkeeper"), "deep_sentinel": (131, "sentinel")}
 
 
-def sheet():
+FIVE = ["vault_warden", "keep_warden", "drowned_warden", "deep_sentinel", "ember_sprite"]
+THREE = ["teodric", "ironpurse", "iron_shade"]
+
+
+def sheet(order=None, out="pl4_standing_east.png", cols=4):
     """The eight standing east frames on one sheet for the lead: 5x and game size, each with the Tibia look it wears
     today and our approved figure of its family beside it (local picture: it holds Tibia sprites)."""
     from PIL import ImageDraw, ImageFont
@@ -882,12 +892,13 @@ def sheet():
     except OSError:
         fnt = small = ImageFont.load_default()
     Z, CW, CH = 5, 64 * 5 + 280, 64 * 5 + 44
-    sh = Image.new("RGBA", (4 * CW + 20, 2 * CH + 40), (150, 150, 150, 255))
+    order = order or ORDER
+    sh = Image.new("RGBA", (cols * CW + 20, -(-len(order) // cols) * CH + 40), (150, 150, 150, 255))
     d = ImageDraw.Draw(sh)
     d.text((10, 6), "PL4: sketch A finished, standing east frame only (5x and game size), beside today's Tibia look and our approved figure",
            fill=(0, 0, 0), font=fnt)
-    for i, n in enumerate(ORDER):
-        x, y = 10 + (i % 4) * CW, 34 + (i // 4) * CH
+    for i, n in enumerate(order):
+        x, y = 10 + (i % cols) * CW, 34 + (i // cols) * CH
         im = Image.open(OUT / f"{n}_E.png").convert("RGBA")
         d.text((x, y), TITLE[n], fill=(0, 0, 0), font=fnt)
         sh.alpha_composite(big(im, Z), (x, y + 20))
@@ -907,13 +918,15 @@ def sheet():
             o = Image.open(ROOT / "art" / "output" / ours / "frames" / "E_0.png").convert("RGBA")
             d.text((rx, yy), f"ours: {ours}", fill=(40, 40, 40), font=small)
             sh.alpha_composite(big(o, 2), (rx, yy + 12))
-    sh.convert("RGB").save(OUT / "pl4_standing_east.png")
-    print("wrote", OUT / "pl4_standing_east.png")
+    sh.convert("RGB").save(OUT / out)
+    print("wrote", OUT / out)
 
 
 if __name__ == "__main__":
     if "--sheet" in sys.argv:
         sheet()
+        sheet(FIVE, "pl4_five_for_jay.png", 3)
+        sheet(THREE, "pl4_three_people.png", 3)
         sys.exit()
     if "--beside" in sys.argv:
         beside([n for n in FIGS if (OUT / f"{n}_E.png").exists()], OUT / "beside.png", ["axe_lord", "watchguard", "oathkeeper"])

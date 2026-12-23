@@ -40,6 +40,8 @@ LAP = {35: (33, "KKKKKKKK"),
        49: (39, "KxyyyK"),
        50: (39, "KxxyywK"),
        51: (39, "KKKKKKK")}
+RISE = 4                               # how far the head rises, in pixels
+LEAN = 6                               # how far the head and shoulders come forward, in pixels
 OLD_BOX = (31, 34, 46, 54)             # where the old panel and boot are, below and right of the hip
 
 
@@ -49,6 +51,21 @@ def seated(name):
     x0, y0, x1, y1 = OLD_BOX
     keep = a.copy()
     a[y0:y1 + 1, x0:x1 + 1] = 0
+    # the upper body sat up (the lead, 2026-12-23: "redraw the upper body upright"): the head and shoulders move
+    # forward whole, so no approved head pixel is redrawn, and the waist below them closes the distance a column a
+    # row, which stands the back up from about 45 degrees to about 60 over the hip. A first pass for the direction:
+    # the waist rows are moved, not yet redrawn by hand.
+    up = np.zeros_like(a)
+    for yt in range(64 - RISE):
+        if yt <= 29 - RISE:
+            ys, k = yt + RISE, LEAN                         # the head and hood: whole, up and forward
+        elif yt <= 39:
+            ys = 30 + round((yt - (30 - RISE)) * 9 / (9 + RISE))    # the chest and waist drawn out to a longer back
+            k = min(LEAN, round((39 - yt) * LEAN / (9 + RISE) + 0.4))
+        else:
+            ys, k = yt, 0
+        up[yt, k:] = a[ys, :64 - k]
+    a = up
     for y in range(34, 40):                                 # the torso's own pixels left of the hip line stay
         for x in range(x0, 33 - (y - 34) // 3):
             pass
