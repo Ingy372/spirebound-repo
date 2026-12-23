@@ -129,7 +129,7 @@ number is the group's size. "Lap" lists one loop's groups from the gate inward.
 | **Fogwood Run** | mixed | 64-72 | M2, L1, M1 + L1, M2, L1, E1 | Fog Cellar (party): L1 + M2; L1 + M2 + W1; K1 + P1 + M2; E1 + L1 + M2 | 6.1 (22) |
 | **Lurkfog Tangle** | class, Vanguard | 66-75 | L1, L1, M2, L1, L1 | two L1 posts five tiles apart, then Hollowgrin | 3.2 (22) |
 | **Mosswallow Mire** | class, Mystic | 68-78 | C2, C3, C3, C6, C9 | Rootmire: C3, C4, C5, C4, C6, nest C12; Old Quagback | 8.4 (22) |
-| **Glowcap Dell** | mixed | 72-82 | B5, W2, B7, W1 + B3, B6, W3 | none | 3.5 (22) |
+| **Glowcap Dell** | mixed | 72-82 | B5, W2, B7, W1 + B3, B6, W3 | the Capvault (party of 3 to 4, 74-84): C4 + W1; B6 + W2; L1 + B5 + W1; E1 + W2; B8 + W2 | 6 (22) |
 | **Wisplight Glade** | class, Ranger | 74-84 | W1, W2, W3, W2, W4 | four W2 posts round a pond; the Ferry Light | 8 (22) |
 | **The Husk Hollows** | group, 3 to 4 | 80-90 | H3, H3 + W1, H4, H2 + L1 + W1, H3 + C2, E1 + H3 | Root Deeps (party): H3 + W1; H3 + P1; K2 + P1 + W1; H4 + P1; E1 + H3 + P1 | 8.1 (22) |
 | **The Hydraling's Grove** | large, 4 to 8 | 85-90 | shelf: C4, B6, W2 | heart: Y1 + C4, three times; rope spot: Y1 + Y1 + W2; side dungeon: C5, B8, C6 | 8 (36) |
@@ -144,6 +144,16 @@ The heaviest moment is one group arriving at once. Two groups waking together is
   group is the same size except the lone lurkers, broken by one mantis pair.
 - **The first lesson:** Mantis Lea's single crawlers teach regrowth where it cannot hurt.
 - **Respawn:** as the plan file has it today (90 to 150 seconds).
+- **Group hunting:** the Hollows with the Root Deeps, the Fog Cellar and the Capvault, and the Grove for a larger party.
+
+**The labyrinth** (three levels, 85 to 90, for a party): K1 + P1 at every stair, back 6 minutes after they fall. Between them,
+level one H3; level two H3 and H3 + P1; level three H4, H3 + P1 and one E1 near the boss door. The stretch before the
+Trunk's door is empty, so a raid can gather.
+
+**Small game** for the open land, harmless, shy and worth almost nothing (at most 8% of a mantis's experience, no coins, no
+material), never on roads or near a gate: the **Fernmouse** (threes and fours under ferns; compare with Tibia's Rabbit), the
+**Glimmer Moth** (singles and pairs round lamps and glowcaps, out at night; compare with Butterfly) and the **Mist Heron** (alone
+at the water's edge; compare with Flamingo).
 
 ### Who hunts where, solo and together
 
@@ -203,6 +213,9 @@ least 1 second.
 
 ### 5.2 The Mossback Warden (field boss at the Pass)
 
+**The floor it needs:** a clear middle of at least 14 x 12, so two bound climbers can get 7 tiles apart; the land's 36 x 26 with
+four root buttresses fits, with the buttresses outside that middle.
+
 **Posted: level 72, party of 4 to 5.** Health 45,000. Plain hit up to 340. Expected fight: about 3 minutes (four players at
 the model's 304 damage a second need 148 seconds before coats and dodging).
 
@@ -245,7 +258,7 @@ Vanguard, who must stay within 3 tiles of it all fight.
 - **Spokes.** *Yell: "The roots stir!"* Four straight lines of tiles, 9 long, run out from the Trunk like the spokes of a wheel:
   either north, east, south and west, or the four diagonals. 220 to 360. **Answer:** one step sideways, into the space
   between spokes. In phase 3 the second set lands 1.2 seconds after the first: step off, then step back.
-- **Heartroots.** *Yell: "Its heartroots break the ground!"* Thick roots burst up near the hall's corners: two for a party of up
+- **Heartroots.** *Yell: "Its heartroots break the ground!"* Thick roots burst up around the hall, between the spokes: two for a party of up
   to 5, three for 6 to 12, four for 13 or more. Each has 6,000 health, does not move or hit, and feeds the Trunk 150 health a
   second along a green line. **Answer:** split up and cut them; the tank and a healer stay. Ten players clear three in about
   20 seconds. The healing never lifts the Trunk above the health at which they came, so a slow raid loses time, not the fight.
@@ -257,6 +270,11 @@ Vanguard, who must stay within 3 tiles of it all fight.
 *Taught to a tester party:* pair up. The Vanguard stands south of the Trunk and casts Rally Cry on cooldown, the Mystic two
 tiles behind. On "heartroots", pair one goes to the nearest root, pair two to the next. On "yawns", whoever is nearest walks
 to the sleeper.
+
+**The floor it needs:** the Trunk in the exact middle; clear floor for 9 tiles in all eight directions; four points for the
+heartroots at (-7,-4), (7,-4), (-7,4) and (7,4) from the middle, off every spoke and open on every side (`f3_heartroot_1` to `_4`); two free tiles
+beside the tank's spot for the husks. No doors for extra monsters and no safe spots are needed. The land's round hall, 34 across
+with an outer ring, fits.
 
 **The private repeat (1 to 5 players)** works by the same rules: two heartroots, one sleeper, no Yawn for a lone climber.
 
