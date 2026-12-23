@@ -354,3 +354,27 @@ Rule 10 (`tools/nightrun/party.py` `ready_up`, `readiness`, `at_door`):
 - **Trust:** a fight entered not ready, with a member outside the party or away from the door, or with the tank below full health is marked NOT TO BE TRUSTED in the report, with the reasons.
 - **Long buffs:** the kits have none that last past a few seconds at these levels, so none is cast before leaving.
 - **The raid Pilots:** `tools/raid_play.py` belongs to the raid session, which applies the same rule there.
+
+## 18. What the testers play, and what they leave out on purpose (roadmap FB4, 2026-12-23)
+
+Added this morning:
+- **Hunting tasks:** the tester takes the task for the ground it hunts next, keeps it until it is done (no more cancelling), and hands it in on the next town trip. It only goes to the taskmaster when it has a task to hand in or take.
+- **Cooking:** raw meat is cooked into Seared Meat at the Lantern & Lark's oven on a town trip, before anything is sold, and eaten for its 30-minute boost (`head.py cook_meal`, proof `cook`). It is the only dish a new cook can make; better dishes need a higher Cooking level than a tester reaches yet.
+- **Town trips:** a quest giver is visited only for a quest of theirs not yet offered at this level.
+
+Left out, each with its reason:
+
+| System | Why the testers leave it out | What proves it instead |
+|---|---|---|
+| Fishing | needs a rod, water and minutes of waiting on one tile; it pays little next to hunting at the testers' levels | `test_fishing` |
+| Crafting (the Fletcher's arrows and other recipes) | the materials come from many grounds and a player crafts rarely; one wrong craft would hide a hunting problem | `test_npc_talk` (crafting), `test_cavebot` |
+| The Chronicle | written story pages read at the player's own pace; nothing a bot's choices would test | `test_chronicle` |
+| Dusk writs (levels 31 to 35) | only at night in the game's clock, and the testers' runs stop at level 30 | `test_dusk` |
+| Addon hunts | each needs a rare elite or a hunt on a party ground; the testers hunt alone | `tools/loadtest.py addon` (every class earns both addons through the real NPC) |
+| Delivery, collecting and escort quests | they need an item carried, stones found on the map or someone walked home; the testers do not carry quest items or escort yet | `test_floor1_path`, `test_fb4_npcs` (Patrolman Teodric) |
+| Trial rooms (the Oathroom, the Proving) | a room with its own rules; a bot's death there says nothing about the hunting grounds | their own in-game tests |
+| Bounties (Bounty Warden Cass) | a player against player system: the testers never fight each other | `test_bounty_war` |
+| Floor Beacons, Town Works, the season path, daily rewards | rewards for coming back over days; a night run is one sitting | `test_beacons`, `test_daily` and their own tests |
+| The arena and the siege | ten-minute events for many players at once | `test_arena`, `test_events` |
+| Houses, mail, the market, the coaches | bought or used once by a player, not part of a hunting hour | `test_houses`, `test_fb4_npcs` |
+| The Stair Camp quartermaster, the kennel keeper | the testers buy in Hearthgate; the kennel stays closed until there is a beast to keep | `test_fb4_npcs` and their own tests |
