@@ -3,7 +3,7 @@
   "title": "The Root Hollow: a floor of its own",
   "kind": "map",
   "date": "2026-12-23",
-  "status": "open",
+  "status": "answered",
   "ask": "New floor and walls: dark root earth, roots through the walls, caps growing in the damp. Same layout, monsters and stairs. Does it suit the place?",
   "recommend": "Keep it. No two neighbouring caves look alike now; layouts are unchanged.",
   "old": [
@@ -12,5 +12,9 @@
   "new": [
     ".local/review/cavefloors/new_the_root_hollow.png"
   ],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "Map work is approved",
+    "date": "2026-12-23"
+  }
 }

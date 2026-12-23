@@ -3,7 +3,7 @@
   "title": "Floor 2's six creatures still in Tibia looks: three sketches each, pick one per sheet",
   "kind": "art",
   "date": "2026-12-23",
-  "status": "open",
+  "status": "answered",
   "ask": "A, B or C for each: Crowned Aurochs (raid boss), Fell Wether, Mesa Wyrmling, Sunscale (roaming boss), Hornguard and its officer, Hornguard Slinger? Rough sketches for direction only; your pick is then drawn properly, one standing frame first.",
   "recommend": "A on each sheet (and B as the Hornguard's officer), as written at the bottom of each.",
   "old": [],
@@ -15,5 +15,9 @@
     ".local/review/hl9/fable/sunscale.png",
     ".local/review/hl9/fable/hornguard.png",
     ".local/review/hl9/fable/hornguard_slinger.png"
-  ]
+  ],
+  "answer": {
+    "words": "on the image with bone or spined bull I would say A. On the sheep with horns I would say A. On the small lizard I would go with A. On the bigger lizard/dragon I would say B. For the hornguard I don't like any. The design is cool but it's all broken for the facing west. For color and concept I like C. Hornguard slinger A.",
+    "date": "2026-12-23"
+  }
 }
