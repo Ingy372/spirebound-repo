@@ -1,0 +1,16 @@
+{
+  "id": "floor-1-soft-edges-where-swamp-meets-dirt-reedma",
+  "title": "Floor 1: soft edges where swamp meets dirt (Reedmarsh)",
+  "kind": "map",
+  "date": "2026-12-23",
+  "status": "fyi",
+  "ask": "Nothing to decide: Reedmarsh's swamp now meets the dirt trails and camp with soft edges, the way Canary's own maps do, instead of square steps.",
+  "recommend": "",
+  "old": [
+    ".local/review/softedges/reedmarsh_before.png"
+  ],
+  "new": [
+    ".local/review/softedges/reedmarsh_after.png"
+  ],
+  "pictures": []
+}

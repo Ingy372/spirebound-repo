@@ -3,12 +3,16 @@
   "title": "Keep Warden and Drowned Warden facing east, redrawn to your notes (left), beside the first frames (middle)",
   "kind": "art",
   "date": "2026-12-23",
-  "status": "open",
+  "status": "answered",
   "ask": "Keep Warden: mace now points east, the rounded helm is back, original colours. Drowned Warden: shorter arm, anchor held closer. Good now?",
   "recommend": "Yes.",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/pl4/east/pl4_three_east.png"
-  ]
+  ],
+  "answer": {
+    "words": "the shield looks much better. make the mace straight up and down. the anchor creature and fire spirit and approved.",
+    "date": "2026-12-23"
+  }
 }
