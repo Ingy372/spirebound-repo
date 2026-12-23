@@ -1,6 +1,6 @@
 {
  "version": {
-  "commit": "64ee5c19",
+  "commit": "d3e59e54",
   "date": "2026-12-23",
   "built": "2026-12-23"
  },
@@ -15994,8 +15994,8 @@
      "name": "Rally Cry",
      "words": "rally cry",
      "unlock": "level 15",
-     "mana": 40,
-     "cooldown_seconds": 4,
+     "mana": 30,
+     "cooldown_seconds": 2,
      "effect": "Control: challenge the monsters near you",
      "element": ""
     },
@@ -17950,7 +17950,8 @@
      "size": 25,
      "beds": 2,
      "rent": 1050,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Northside 2",
@@ -17958,7 +17959,8 @@
      "size": 73,
      "beds": 2,
      "rent": 1750,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Northside 3",
@@ -17966,7 +17968,8 @@
      "size": 37,
      "beds": 2,
      "rent": 1600,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Northside 4",
@@ -17974,7 +17977,8 @@
      "size": 37,
      "beds": 2,
      "rent": 1600,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Northside 5",
@@ -17982,7 +17986,8 @@
      "size": 73,
      "beds": 2,
      "rent": 1600,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Crownhill Mansion",
@@ -17990,7 +17995,8 @@
      "size": 177,
      "beds": 2,
      "rent": 17500,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 2
     },
     {
      "name": "Crown Row 3",
@@ -17998,7 +18004,8 @@
      "size": 51,
      "beds": 2,
      "rent": 2200,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Oakridge Mansion",
@@ -18006,7 +18013,8 @@
      "size": 180,
      "beds": 2,
      "rent": 10500,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Greenside 1",
@@ -18014,7 +18022,8 @@
      "size": 37,
      "beds": 2,
      "rent": 1800,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Greenside 2",
@@ -18022,7 +18031,8 @@
      "size": 37,
      "beds": 2,
      "rent": 2000,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Greenside 3",
@@ -18030,7 +18040,8 @@
      "size": 37,
      "beds": 2,
      "rent": 1800,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Greenside 4",
@@ -18038,7 +18049,8 @@
      "size": 25,
      "beds": 2,
      "rent": 1200,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Greenside 5",
@@ -18046,7 +18058,8 @@
      "size": 31,
      "beds": 2,
      "rent": 1500,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Greenside 6",
@@ -18054,7 +18067,8 @@
      "size": 37,
      "beds": 2,
      "rent": 1800,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Lantern Row 1",
@@ -18062,7 +18076,8 @@
      "size": 26,
      "beds": 2,
      "rent": 850,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Lantern Row 2",
@@ -18070,7 +18085,8 @@
      "size": 26,
      "beds": 2,
      "rent": 850,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Lantern Row 3",
@@ -18078,7 +18094,8 @@
      "size": 16,
      "beds": 2,
      "rent": 500,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Lantern Row 4",
@@ -18086,7 +18103,8 @@
      "size": 26,
      "beds": 2,
      "rent": 900,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Lantern Row 5",
@@ -18094,7 +18112,8 @@
      "size": 26,
      "beds": 2,
      "rent": 850,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Lantern Row 6",
@@ -18102,7 +18121,8 @@
      "size": 26,
      "beds": 2,
      "rent": 850,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Lantern Row 7",
@@ -18110,7 +18130,8 @@
      "size": 21,
      "beds": 2,
      "rent": 650,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Southgate Row 1",
@@ -18118,7 +18139,8 @@
      "size": 73,
      "beds": 2,
      "rent": 1600,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Southgate Row 2",
@@ -18126,7 +18148,8 @@
      "size": 37,
      "beds": 2,
      "rent": 1750,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Southgate Row 3",
@@ -18134,7 +18157,8 @@
      "size": 73,
      "beds": 2,
      "rent": 1600,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Manor Lane 1",
@@ -18142,7 +18166,8 @@
      "size": 37,
      "beds": 2,
      "rent": 1800,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Manor Lane 2",
@@ -18150,7 +18175,8 @@
      "size": 73,
      "beds": 2,
      "rent": 1800,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Manor Guest House 2",
@@ -18158,7 +18184,8 @@
      "size": 101,
      "beds": 2,
      "rent": 0,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Wallside Longhouse 30",
@@ -18166,7 +18193,8 @@
      "size": 53,
      "beds": 2,
      "rent": 1700,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Wallside Cabin 31",
@@ -18174,7 +18202,8 @@
      "size": 21,
      "beds": 2,
      "rent": 600,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Wallside Cabin 32",
@@ -18182,7 +18211,8 @@
      "size": 21,
      "beds": 2,
      "rent": 600,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Wallside Cabin 33",
@@ -18190,7 +18220,8 @@
      "size": 21,
      "beds": 2,
      "rent": 600,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Wallside Cabin 35",
@@ -18198,7 +18229,8 @@
      "size": 21,
      "beds": 2,
      "rent": 600,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Wallside Cabin 36",
@@ -18206,7 +18238,8 @@
      "size": 21,
      "beds": 2,
      "rent": 600,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Wallside Longhouse 37",
@@ -18214,7 +18247,8 @@
      "size": 53,
      "beds": 2,
      "rent": 1550,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Willowmere Estate",
@@ -18222,7 +18256,8 @@
      "size": 89,
      "beds": 2,
      "rent": 0,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 2
     },
     {
      "name": "Brightwell Estate",
@@ -18230,7 +18265,8 @@
      "size": 193,
      "beds": 2,
      "rent": 0,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 3
     },
     {
      "name": "Lindenhall Estate",
@@ -18238,7 +18274,8 @@
      "size": 84,
      "beds": 2,
      "rent": 0,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 2
     },
     {
      "name": "Highcrest Estate",
@@ -18246,7 +18283,8 @@
      "size": 393,
      "beds": 2,
      "rent": 0,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 4
     },
     {
      "name": "Ashcourt Estate",
@@ -18254,7 +18292,8 @@
      "size": 192,
      "beds": 2,
      "rent": 0,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 3
     },
     {
      "name": "Rosewater Estate",
@@ -18262,7 +18301,8 @@
      "size": 86,
      "beds": 2,
      "rent": 0,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 2
     },
     {
      "name": "Fisher's Hut 46",
@@ -18270,7 +18310,8 @@
      "size": 21,
      "beds": 2,
      "rent": 500,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Fisher's Boathouse 47",
@@ -18278,7 +18319,8 @@
      "size": 61,
      "beds": 2,
      "rent": 1500,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Fisher's Hut 48",
@@ -18286,7 +18328,8 @@
      "size": 21,
      "beds": 2,
      "rent": 550,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Fisher's Hut 49",
@@ -18294,7 +18337,8 @@
      "size": 21,
      "beds": 2,
      "rent": 500,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Fisher's Hut 51",
@@ -18302,7 +18346,8 @@
      "size": 21,
      "beds": 2,
      "rent": 500,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Fisher's Hut 52",
@@ -18310,7 +18355,8 @@
      "size": 21,
      "beds": 2,
      "rent": 500,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Fisher's Boathouse 53",
@@ -18318,7 +18364,8 @@
      "size": 61,
      "beds": 2,
      "rent": 1500,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Millcross Cottage 54",
@@ -18326,7 +18373,8 @@
      "size": 45,
      "beds": 2,
      "rent": 850,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Millcross Cottage 55",
@@ -18334,7 +18382,8 @@
      "size": 43,
      "beds": 2,
      "rent": 750,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Millcross Cottage 56",
@@ -18342,7 +18391,8 @@
      "size": 17,
      "beds": 2,
      "rent": 350,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Millcross Cottage 57",
@@ -18350,7 +18400,8 @@
      "size": 73,
      "beds": 2,
      "rent": 700,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Millcross Cottage 58",
@@ -18358,7 +18409,8 @@
      "size": 31,
      "beds": 2,
      "rent": 550,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Millcross Cottage 59",
@@ -18366,7 +18418,8 @@
      "size": 36,
      "beds": 2,
      "rent": 650,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Millcross Cottage 60",
@@ -18374,7 +18427,8 @@
      "size": 40,
      "beds": 2,
      "rent": 750,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Millcross Cottage 61",
@@ -18382,7 +18436,8 @@
      "size": 31,
      "beds": 2,
      "rent": 650,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Manor Guest House 1",
@@ -18390,7 +18445,8 @@
      "size": 101,
      "beds": 2,
      "rent": 0,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Spire Manor",
@@ -18398,7 +18454,8 @@
      "size": 1171,
      "beds": 2,
      "rent": 0,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 4
     },
     {
      "name": "Ferryside 1",
@@ -18406,7 +18463,8 @@
      "size": 31,
      "beds": 2,
      "rent": 750,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Watchside 2",
@@ -18414,7 +18472,8 @@
      "size": 28,
      "beds": 2,
      "rent": 700,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Ferryside 2",
@@ -18422,7 +18481,8 @@
      "size": 21,
      "beds": 2,
      "rent": 500,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Southfield 1",
@@ -18430,7 +18490,8 @@
      "size": 19,
      "beds": 2,
      "rent": 450,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Ferryside 3",
@@ -18438,7 +18499,8 @@
      "size": 25,
      "beds": 2,
      "rent": 600,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Ferryside 4",
@@ -18446,7 +18508,8 @@
      "size": 21,
      "beds": 2,
      "rent": 500,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Southfield 2",
@@ -18454,7 +18517,8 @@
      "size": 25,
      "beds": 2,
      "rent": 600,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Ferryside 5",
@@ -18462,7 +18526,8 @@
      "size": 26,
      "beds": 2,
      "rent": 700,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Southfield 3",
@@ -18470,7 +18535,8 @@
      "size": 26,
      "beds": 2,
      "rent": 700,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Southfield 4",
@@ -18478,7 +18544,8 @@
      "size": 33,
      "beds": 2,
      "rent": 800,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Southfield 5",
@@ -18486,7 +18553,8 @@
      "size": 36,
      "beds": 2,
      "rent": 900,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Southfield 7",
@@ -18494,7 +18562,8 @@
      "size": 36,
      "beds": 2,
      "rent": 900,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Southfield 12",
@@ -18502,7 +18571,8 @@
      "size": 25,
      "beds": 2,
      "rent": 600,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Southfield 17",
@@ -18510,7 +18580,8 @@
      "size": 37,
      "beds": 2,
      "rent": 900,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Ferryside 6",
@@ -18518,7 +18589,8 @@
      "size": 21,
      "beds": 2,
      "rent": 500,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Ferryside 7",
@@ -18526,7 +18598,8 @@
      "size": 19,
      "beds": 2,
      "rent": 450,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Ferryside 8",
@@ -18534,7 +18607,8 @@
      "size": 25,
      "beds": 2,
      "rent": 600,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Ferryside 10",
@@ -18542,7 +18616,8 @@
      "size": 21,
      "beds": 2,
      "rent": 500,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Ferryside 11",
@@ -18550,7 +18625,8 @@
      "size": 36,
      "beds": 2,
      "rent": 900,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Ferryside 12",
@@ -18558,7 +18634,8 @@
      "size": 19,
      "beds": 2,
      "rent": 450,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Millcross Lanes 1",
@@ -18566,7 +18643,8 @@
      "size": 25,
      "beds": 2,
      "rent": 600,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Millcross Lanes 2",
@@ -18574,7 +18652,8 @@
      "size": 21,
      "beds": 2,
      "rent": 550,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Millcross Lanes 3",
@@ -18582,7 +18661,8 @@
      "size": 21,
      "beds": 2,
      "rent": 500,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Millcross Lanes 4",
@@ -18590,7 +18670,8 @@
      "size": 13,
      "beds": 2,
      "rent": 300,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Millcross Lanes 5",
@@ -18598,7 +18679,8 @@
      "size": 19,
      "beds": 2,
      "rent": 450,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Millcross Lanes 6",
@@ -18606,7 +18688,8 @@
      "size": 21,
      "beds": 2,
      "rent": 500,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Millcross Lanes 7",
@@ -18614,7 +18697,8 @@
      "size": 25,
      "beds": 2,
      "rent": 600,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Millcross Lanes 8",
@@ -18622,7 +18706,8 @@
      "size": 33,
      "beds": 2,
      "rent": 800,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Millcross Lanes 9",
@@ -18630,7 +18715,8 @@
      "size": 17,
      "beds": 2,
      "rent": 400,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Watchside 9",
@@ -18638,7 +18724,8 @@
      "size": 21,
      "beds": 2,
      "rent": 550,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Watchside 11",
@@ -18646,7 +18733,8 @@
      "size": 21,
      "beds": 2,
      "rent": 500,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Watchside 12",
@@ -18654,7 +18742,8 @@
      "size": 16,
      "beds": 2,
      "rent": 400,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Watchside 15",
@@ -18662,7 +18751,8 @@
      "size": 33,
      "beds": 2,
      "rent": 800,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Watchside 17",
@@ -18670,7 +18760,8 @@
      "size": 19,
      "beds": 2,
      "rent": 450,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Watchside 18",
@@ -18678,7 +18769,8 @@
      "size": 21,
      "beds": 2,
      "rent": 500,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Watchside 20",
@@ -18686,7 +18778,8 @@
      "size": 36,
      "beds": 2,
      "rent": 900,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Watchside 21",
@@ -18694,7 +18787,8 @@
      "size": 11,
      "beds": 2,
      "rent": 250,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Watchside 26",
@@ -18702,7 +18796,8 @@
      "size": 16,
      "beds": 2,
      "rent": 400,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Watchside 29",
@@ -18710,7 +18805,8 @@
      "size": 26,
      "beds": 2,
      "rent": 600,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "The Lantern and Lark, room 1",
@@ -18718,7 +18814,8 @@
      "size": 13,
      "beds": 2,
      "rent": 150,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "The Lantern and Lark, room 2",
@@ -18726,7 +18823,8 @@
      "size": 13,
      "beds": 2,
      "rent": 150,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "The Lantern and Lark, room 3",
@@ -18734,7 +18832,8 @@
      "size": 13,
      "beds": 2,
      "rent": 150,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Millcross Inn, room 1",
@@ -18742,7 +18841,8 @@
      "size": 11,
      "beds": 2,
      "rent": 150,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Millcross Inn, room 2",
@@ -18750,7 +18850,8 @@
      "size": 11,
      "beds": 2,
      "rent": 150,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     },
     {
      "name": "Millcross Inn, room 3",
@@ -18758,7 +18859,8 @@
      "size": 13,
      "beds": 2,
      "rent": 150,
-     "guildhall": false
+     "guildhall": false,
+     "garden": 0
     }
    ],
    "page": "wiki/houses.html",
@@ -20385,6 +20487,7 @@
      "count": 75,
      "gold": 30,
      "experience_at_level_9": 360,
+     "first_daily_experience_at_level_9": 1800,
      "points": 1
     },
     {
@@ -20392,6 +20495,7 @@
      "count": 75,
      "gold": 40,
      "experience_at_level_9": 540,
+     "first_daily_experience_at_level_9": 2700,
      "points": 1
     },
     {
@@ -20399,6 +20503,7 @@
      "count": 75,
      "gold": 50,
      "experience_at_level_9": 780,
+     "first_daily_experience_at_level_9": 3900,
      "points": 1
     },
     {
@@ -20406,6 +20511,7 @@
      "count": 75,
      "gold": 50,
      "experience_at_level_9": 1020,
+     "first_daily_experience_at_level_9": 5100,
      "points": 1
     },
     {
@@ -20413,6 +20519,7 @@
      "count": 65,
      "gold": 70,
      "experience_at_level_9": 1872,
+     "first_daily_experience_at_level_9": 9360,
      "points": 1
     },
     {
@@ -20420,6 +20527,7 @@
      "count": 65,
      "gold": 100,
      "experience_at_level_9": 1456,
+     "first_daily_experience_at_level_9": 7280,
      "points": 1
     },
     {
@@ -20427,6 +20535,7 @@
      "count": 65,
      "gold": 130,
      "experience_at_level_9": 3016,
+     "first_daily_experience_at_level_9": 15080,
      "points": 2
     },
     {
@@ -20434,6 +20543,7 @@
      "count": 55,
      "gold": 150,
      "experience_at_level_9": 1716,
+     "first_daily_experience_at_level_9": 8580,
      "points": 1
     },
     {
@@ -20441,6 +20551,7 @@
      "count": 60,
      "gold": 130,
      "experience_at_level_9": 2688,
+     "first_daily_experience_at_level_9": 13440,
      "points": 1
     },
     {
@@ -20448,6 +20559,7 @@
      "count": 55,
      "gold": 220,
      "experience_at_level_9": 1716,
+     "first_daily_experience_at_level_9": 8580,
      "points": 1
     },
     {
@@ -20455,6 +20567,7 @@
      "count": 60,
      "gold": 490,
      "experience_at_level_9": 2400,
+     "first_daily_experience_at_level_9": 12000,
      "points": 2
     },
     {
@@ -20462,6 +20575,7 @@
      "count": 50,
      "gold": 330,
      "experience_at_level_9": 3120,
+     "first_daily_experience_at_level_9": 15600,
      "points": 2
     },
     {
@@ -20469,6 +20583,7 @@
      "count": 50,
      "gold": 350,
      "experience_at_level_9": 2880,
+     "first_daily_experience_at_level_9": 14400,
      "points": 2
     },
     {
@@ -20476,6 +20591,7 @@
      "count": 50,
      "gold": 550,
      "experience_at_level_9": 3320,
+     "first_daily_experience_at_level_9": 16600,
      "points": 2
     },
     {
@@ -20483,6 +20599,7 @@
      "count": 20,
      "gold": 160,
      "experience_at_level_9": 1712,
+     "first_daily_experience_at_level_9": 8560,
      "points": 2
     },
     {
@@ -20490,6 +20607,7 @@
      "count": 55,
      "gold": 490,
      "experience_at_level_9": 4224,
+     "first_daily_experience_at_level_9": 21120,
      "points": 2
     },
     {
@@ -20497,6 +20615,7 @@
      "count": 50,
      "gold": 590,
      "experience_at_level_9": 8040,
+     "first_daily_experience_at_level_9": 40200,
      "points": 2
     },
     {
@@ -20504,6 +20623,7 @@
      "count": 20,
      "gold": 320,
      "experience_at_level_9": 4160,
+     "first_daily_experience_at_level_9": 20800,
      "points": 2
     },
     {
@@ -20511,6 +20631,7 @@
      "count": 50,
      "gold": 990,
      "experience_at_level_9": 19200,
+     "first_daily_experience_at_level_9": 96000,
      "points": 2
     }
    ],
@@ -20868,17 +20989,20 @@
     "<code>!portal</code>",
     "<code>!private</code>",
     "<code>!pvp</code>",
+    "<code>!mentor</code>",
     "<code>!company</code>",
     "<code>!dismiss</code>",
     "<code>!lfg</code>",
     "<code>!language</code>",
     "<code>!arena join</code>",
+    "<code>!snowball</code>",
     "<code>!siege join</code>",
     "<code>!report</code>",
     "<code>!summon</code>",
     "<code>!mannequin</code>",
     "<code>!cooking</code>",
     "<code>!pond</code>",
+    "<code>!garden</code>",
     "<code>!answer</code>",
     "<code>!warroom</code>",
     "<code>!journal</code>",

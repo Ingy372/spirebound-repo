@@ -520,6 +520,20 @@ class Wiki:
         for x, y, z, name, _st in npc_spawns:
             npc_where.setdefault(name, place_of(x, y, z, self.places))
             npc_pos.setdefault(name, (x, y, z))
+        # Highrest's people that the start-up script places (lib/spirebound/highrest_people.lua: a named world point,
+        # or a spot near one or near a position), not the map's spawn file
+        points = {k: (int(x), int(y), int(z)) for k, x, y, z in re.findall(
+            r'\["(\w+)"\]\s*=\s*Position\((\d+),\s*(\d+),\s*(\d+)\)', read(LIB / "world_points.lua"))}
+        for line in read(LIB / "highrest_people.lua").splitlines():
+            m = re.match(r'\s*\["([^"]+)"\]\s*=\s*\{', line)
+            if not m or m.group(1) in npc_pos:
+                continue
+            pt = re.search(r'\b(?:point|nearPoint)\s*=\s*"(\w+)"', line)
+            near = re.search(r'\bnear\s*=\s*\{\s*(\d+),\s*(\d+),\s*(\d+)\s*\}', line)
+            pos = points.get(pt.group(1)) if pt else (tuple(map(int, near.groups())) if near else None)
+            if pos:
+                npc_where[m.group(1)] = place_of(*pos, self.places)
+                npc_pos[m.group(1)] = pos
         self.npcs = {}
         for name, n in npcs.items():
             if name in npc_pos and floor_at(*npc_pos[name][:2]):     # where they stand wins over the file name
@@ -1195,6 +1209,26 @@ class Wiki:
         rng = pv(r"LEVEL_RANGE\s*=\s*([\d.]+)", 0.7)
         red = [pv(r"RED_DAY\s*=\s*(\d+)"), pv(r"RED_WEEK\s*=\s*(\d+)"), pv(r"RED_MONTH\s*=\s*(\d+)")]
         black = [pv(r"BLACK_DAY\s*=\s*(\d+)"), pv(r"BLACK_WEEK\s*=\s*(\d+)")]
+        bm = read(DATA / "scripts" / "spirebound" / "blood_marks.lua")
+        def bnum(k):     # "30 * 60" or "15": a whole number, multiplied out
+            m = re.search(r"\b%s\s*=\s*(\d+(?:\s*\*\s*\d+)*)\s*," % k, bm)
+            if not m:
+                raise ValueError(f"blood_marks.lua: {k} moved")
+            out = 1
+            for x in m.group(1).split("*"):
+                out *= int(x)
+            return out
+        wares = re.findall(r'\{ key = "\w+", name = "([^"]+)", cost = (\d+)', bm)
+        blood = ("<h2>Blood Marks</h2><p>Each floor's apex spawn is <b>Contested</b> ground (the Deadzones keep its rules). A kill "
+                 "there gives no skull, and each fighter with a real share of the kill earns one <b>Blood Mark</b>. The victim drops "
+                 f"more: each loose thing in their backpack has a {bnum('DROP_CHANCE')}% chance to fall into the corpse, on top of the "
+                 "usual loss; Spirebound pieces, named keepsakes and Last Blow Shards stay with them.</p>"
+                 "<p>No mark for killing a guildmate, a party member, someone you partied with today, someone on your own connection, "
+                 f"someone more than {bnum('LEVEL_GAP')} levels below you, or the same climber again within "
+                 f"{bnum('REPEAT') // 60} minutes. Marks belong to the character and cannot be traded.</p>"
+                 f"<p>Spend them at {self.link_npc('Bounty Warden Cass')} in Hearthgate (say <i>marks</i>, <i>wares</i>, then "
+                 "<i>buy</i> and the ware):</p>"
+                 + self.table(["Ware", "Blood Marks"], [[e(nm), c] for nm, c in wares]))
         self.add("mech-pvp.html", "PvP, cursors and safe zones",
                  "<p>Players can fight each other outside towns, with protections for weaker and newer players.</p>"
                  "<h2>Safe zones</h2><p>Towns, depots and houses are safe: nobody can attack anyone there. <b>Boss rooms</b> are free of "
@@ -1206,7 +1240,8 @@ class Wiki:
                  f"<li>You cannot start a fight with someone below <b>{round(num(rng) * 100)}%</b> of your level, except in Contested zones.</li></ul>"
                  "<h2>Cursors</h2><p>Every player has a coloured cursor: <b>green</b> for peaceful players, <b>orange</b> for someone who attacked "
                  "another player recently, and <b>red</b> for a murderer. Murderers get no service from town NPCs.</p>"
-                 f"<p>Unjust kills turn you red at {red[0]} in a day, {red[1]} in a week or {red[2]} in a month, and black at {black[0]} in a day or {black[1]} in a week.</p>",
+                 f"<p>Unjust kills turn you red at {red[0]} in a day, {red[1]} in a week or {red[2]} in a month, and black at {black[0]} in a day or {black[1]} in a week.</p>"
+                 + blood,
                  "Mechanic", {"safe_zones": "towns, depots and houses", "no_pvp": "boss rooms", "no_pvp_below_level": newbie,
                               "new_character_protection_hours": round(num(new_time) / 3600), "level_range_percent": round(num(rng) * 100),
                               "red_after_unjust_kills": {"day": red[0], "week": red[1], "month": red[2]},

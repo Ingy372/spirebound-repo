@@ -98,6 +98,7 @@ NOT_FOR_WIKI = {
     "teasers_data.lua": "generated numbers for the Stair Camp and the teasers (tools/gen_teasers.py), shown on mech-stair-camp.html",
     "test_api.lua": "test helpers",
     "world_points.lua": "map coordinates for scripts: they would give secret places away",
+    "words.lua": "English grammar helpers for the game's lines (one hour, two hours; a plural name), nothing a player reads",
 }
 
 
@@ -113,6 +114,14 @@ def src(f: str) -> str:
     if p not in _cache:
         _cache[p] = p.read_text(encoding="utf-8", errors="replace")
     return _cache[p]
+
+
+def val_raw(f: str, pattern: str) -> str:
+    """The text captured by `pattern` (group 1) in file f, as it is written."""
+    m = re.search(pattern, src(f), re.S)
+    if not m:
+        raise Missing(f"{f}: no match for {pattern!r}")
+    return m.group(1)
 
 
 def val(f: str, pattern: str):
@@ -606,11 +615,22 @@ class Pages:
             raise Missing("companions.lua: the fallen companion's wait or the boss range was not found")
         fall_wait, fall_long, fall_limit, fall_window = (int(x) for x in m.groups())
         boss_range = int(b.group(1))
+        mratio = val("mentor.lua", r"RATIO\s*=\s*([\d.]+)")
+        mpass = val("mentor.lua", r"PASS_ON\s*=\s*([\d.]+)")
+        mrange = val("mentor.lua", r"RANGE\s*=\s*(\d+)")
         body = ("<p>Hunting together is how the best grounds are meant to be hunted: the group grounds and the deep caves need "
                 "three or more, and some quests (and the floor boss) need a party.</p><h2>Experience</h2>"
                 "<p>In a party, a kill's experience is split evenly between the members who were part of the fight and within "
                 f"<b>{rng} tiles</b>, so nobody loses by helping. Each member's kills still count for their own weapon's familiarity "
                 "and mastery, and for hunting tasks.</p>"
+                f"<p>Experience is shared only while the party's highest level is at most {mratio:g} times its lowest.</p>"
+                "<h2>Mentor mode</h2>"
+                "<p>To bring a newer climber along anyway, the party leader says <code>!mentor on</code> (and "
+                "<code>!mentor off</code>). Every member above "
+                f"{mratio:g} times the party's lowest level is then a <b>mentor</b>: a mentor earns no experience at all while it is on, "
+                f"and {pct(mpass)} of what they would have earned from a kill goes to the newer members within {mrange} tiles on the "
+                "same floor, split evenly (never to a character on the mentor's own account). A party with no mentor shares as "
+                "usual, and the mode ends when the leader leaves or the party breaks up.</p>"
                 "<h2>Finding a group: the Company Board</h2>"
                 "<p>Use the notice board at the Stair Camp, say <code>!company</code>, or press its button in the Journal. "
                 "<b>List me</b> asks what you are looking for and a short note from a fixed list; <b>Join</b> puts you straight "
@@ -642,7 +662,7 @@ class Pages:
                 '<a href="wiki/mech-ground-features.html">ground features</a>).</p>')
         self.add("Getting around", "mech-parties.html", "Parties and group hunting", body,
                  {"share_range_tiles": rng, "split": "even between members in the fight", "company_board": [r[0] for r in company_rows()]},
-                 "party group share experience lfg company board join list")
+                 "party group share experience lfg company board join list mentor newer climber")
 
     # ------------------------------------------------------------------------------------------ rewards
     def tasks(self):
@@ -827,6 +847,31 @@ class Pages:
         body += ("<h2>The Arena</h2><p>Equal-footing arena events (<code>!arena join</code>): everyone fights with the same health "
                  "and mana and every hit or heal is a fixed amount, so level and gear do not matter."
                  + (f" Kinds: {e(ar.group(1).replace('--', '').strip())}" if ar else "") + "</p>")
+        # J9: two ten-minute events between the world events (scripts/spirebound/mini_events.lua)
+        sn = {k: val("mini_events.lua", r"S\.%s\s*=\s*([\d.]+)" % k) for k in ("MINUTES", "COOLDOWN", "RANGE", "HIT", "SAME_TARGET", "MIN_ONLINE")}
+        share = [float(x) for x in re.findall(r"[\d.]+", val_raw("mini_events.lua", r"S\.SHARE\s*=\s*\{([^}]*)\}"))]
+        cap, per = (int(x) for x in re.search(r"math\.min\((\d+),\s*(\d+)\s*\*\s*math\.max\(1, level\)\)", src("mini_events.lua")).groups())
+        qk = re.search(r"SpireArena\.QUICK = \{ SIGNUP = (\d+) \* 60, MAX_TIME = (\d+) \* 60, MIN_LEVEL = (\d+) \}", src("arena.lua"))
+        if not qk:
+            raise Missing("arena.lua: the Quick Last Man Standing's numbers moved")
+        q_sign, q_time, q_level = (int(x) for x in qk.groups())
+        words = {1.0: "all of it", 0.5: "half", 0.25: "a quarter"}
+        places = ", ".join(f"the {('best', 'second', 'third')[i]} {words.get(f, pct(f))}" for i, f in enumerate(share[:3]))
+        scope = src("scope.lua")
+        arena_off = bool(re.search(r"FRIENDS_TEST\s*=\s*true", scope) and re.search(r"OFF\s*=\s*\{[^}]*\barena\s*=\s*true", scope))
+        body += (f"<h2>Small events between them</h2><p>Halfway between two world events there is a ten-minute event when at "
+                 f"least {sn['MIN_ONLINE']} climbers are online:</p>"
+                 + ul([f"<b>Snowball Fight</b> (in the towns, {sn['MINUTES']} minutes): say <code>!snowball</code> in a town to "
+                       f"join, then <code>!snowball</code> again to throw at the nearest other thrower within {sn['RANGE']} tiles that "
+                       f"you can see. One throw every {sn['COOLDOWN']} seconds; {pct(sn['HIT'])} of them hit, and a hit is a point "
+                       f"(the same target counts again only after {sn['SAME_TARGET']} seconds). No damage, nothing lost. The three "
+                       f"best throwers win gold: {n(per)} gold for each of their levels, at most {n(cap)}; {places}.",
+                       f"<b>Quick Last Man Standing</b> (in the Arena): the Arena's equal-footing fight with a "
+                       f"{q_sign}-minute sign-up (<code>!arena join</code>), at most {q_time} minutes of fighting, from level "
+                       f"{q_level}. The winner gets gold as the Snowball Fight's best thrower does; the Arena Victor title and the "
+                       "statue stay with the evening events. It runs only when enough fighters are online and the Arena is free; "
+                       "otherwise that slot is a Snowball Fight too."
+                       + (" The Arena is closed for the test season, so for now every slot is a Snowball Fight." if arena_off else "")]))
         sg = re.search(r"guild scores a point every (\d+) seconds.*?After (\d+) minutes.*?\+(\d+)% XP and loot", src("siege.lua"), re.S)
         if not sg:
             raise Missing("siege.lua: the siege's numbers moved")
@@ -837,7 +882,7 @@ class Pages:
         self.add("The Spire", "mech-world-events.html", "World events, Beacons and the Arena", body,
                  {"interval_hours": ev["INTERVAL"] // 3600, "events": [k["name"] for k in kinds], "weekend": [k["name"] for k in weekend],
                   "boosted_creature_xp_percent": round((boost_xp - 1) * 100)},
-                 "event frenzy incursion weekend double beacon ember boosted arena siege")
+                 "event frenzy incursion weekend double beacon ember boosted arena siege snowball snow fight last man standing quick")
 
     def finds(self):
         ad = tab("adventure_data.lua", "SpireAdventureData = ")
