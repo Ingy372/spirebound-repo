@@ -990,6 +990,9 @@ class Pages:
         hall = fortune_hall_open()
         cut = val("houses.lua", r"DICE_CUT\s*=\s*([\d.]+)")
         bait = val("houses.lua", r"POND_BAIT_BASE\s*=\s*(\d+)")
+        banner_n = val("manor.lua", r"BANNER_POINTS\s*=\s*(\d+)")      # HB19b: the great hall's banners, in the owner's colour
+        colours = re.findall(r"(\w+) = \{", val_raw("manor.lua", r"BANNER_RGB\s*=\s*(\{.*?\}\s*\})"))
+        banner_words = ", ".join(colours[:-1]) + f" or {colours[-1]}" if len(colours) > 1 else "".join(colours)
         g_rows = [[e(k.replace("_", " ").capitalize()), f"{n(g['buy'])} gold", f"{n(g['rent'])} gold"] for k, g in grades.items() if isinstance(g, dict)]
         order = ["house", "mansion", "grand_mansion", "estate_garden", "estate_town", "estate_grand", "manor", "guest_house"]
         t_rows = []
@@ -1032,6 +1035,8 @@ class Pages:
                       "cooking, not your purse.",
                       f"<b>Fish pond</b> (<code>!pond</code>, Spire Manor): {bait} worms a day plus one for each kind of fish stocked, "
                       "and one fish a day to cook (<code>!pond fish</code>): the best kind stocked.",
+                      (f"<b>Banners</b> (Spire Manor): the great hall's {banner_n} banners hang in the colour nearest its owner's "
+                       f"outfit, {banner_words}; red while it has no owner."),
                       "<b>War room</b> (<code>!warroom</code>) for guilds."] if x])
                 + f"<p><b>Head start:</b> the climbers credited with a floor's first clear get {mins(head)} to buy in the new floor's "
                 "town before anyone else.</p>"

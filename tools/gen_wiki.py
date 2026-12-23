@@ -1481,6 +1481,14 @@ class Wiki:
                   "salvage": {words[q]: {"grade": gr, "shards": n} for q, (gr, n) in g.SALVAGE.items()}},
                  "quality poor average fine masterwork refine salvage weapon")
 
+    def ladder_items(self) -> set:
+        """The pieces the class ladders list on the floors this copy shows: their pictures are drawn even when the piece
+        has no page of its own (Floor 2's class pieces stand on spare items that nothing sells or drops)."""
+        sys.path.insert(0, str(ROOT / "tools"))
+        import gen_gear as g
+        return {r["item"] for r in g.ladder_rows(rare={n for n, _ in self.hidden["monsters"]} | self.secret_words())
+                if r["item"] and r["floor"] in self.released}
+
     def build_ladders(self):
         """AR3: each class's ladders, one table per kind: every rung on Floor 1 with its level and where it comes from
         (shops, monsters, the class's own quest pieces). Read from tools/gen_gear.py, the same rows as the game's
@@ -1499,8 +1507,10 @@ class Wiki:
         rows_all = g.ladder_rows(rare={n for n, _ in self.hidden["monsters"]} | self.secret_words())
         index, out = [], []
         for v, vname in voc:
-            mine = [r for r in rows_all if v in r["classes"] and r["floor"] == 1]     # the wiki shows the open floors only
-            body = [f"<p>Every {vname} weapon and armour piece on Floor 1, from the first shop piece to the rare drops, "
+            mine = [r for r in rows_all if v in r["classes"] and r["floor"] in self.released]   # the floors this copy shows
+            shown = sorted({r["floor"] for r in mine}) or [1]
+            on = f"Floor {shown[0]}" if len(shown) == 1 else "Floors " + ", ".join(map(str, shown[:-1])) + f" and {shown[-1]}"
+            body = [f"<p>Every {vname} weapon and armour piece on {on}, from the first shop piece to the rare drops, "
                     "kind by kind. Each step up the ladder is a little stronger and asks a little more of you: a higher level, "
                     "a harder ground, or a lucky drop. In the game, <code>!upgrade</code> (the Journal's Upgrade tab) shows the "
                     "best piece for your level in each kind and the next rung, with where it comes from.</p>"
@@ -1516,15 +1526,17 @@ class Wiki:
                         rs = [r for r in mine if r["kind"] == k]
                     if not rs:
                         continue
-                    rs.sort(key=lambda r: (r["level"], order.get(r["rung"], 0), r["name"]))
+                    rs.sort(key=lambda r: (r["floor"], r["level"], order.get(r["rung"], 0), r["name"]))
                     head = ("Two-handed " + title[k].lower()) if two else title[k]
                     trs = []
                     for r in rs:
                         name = (self.item_icon(r["item"]) + self.link_item(r["item"], r["name"])) if r["item"] and r["item"] in self.items else e(r["name"])
                         where = e(r["where"])          # AR5: every rung is a real item
                         extra = " (used up as you fight)" if r["usedUp"] else ""
-                        trs.append([str(r["level"]), name + extra, rung_word.get(r["rung"], r["rung"]), where])
-                    body.append(f"<h2>{e(head)}</h2>" + self.table(["Level", "Piece", "Rung", "Where it comes from"], trs))
+                        row = [str(r["level"]), name + extra, rung_word.get(r["rung"], r["rung"]), where]
+                        trs.append(row if len(shown) == 1 else [str(r["floor"])] + row)
+                    cols = ["Level", "Piece", "Rung", "Where it comes from"]
+                    body.append(f"<h2>{e(head)}</h2>" + self.table(cols if len(shown) == 1 else ["Floor"] + cols, trs))
                     rec["kinds"][head] = [{"level": r["level"], "name": r["name"], "rung": r["rung"],
                                            "where": r["where"]} for r in rs]
             fname = f"ladder-{slug(vname)}.html"
@@ -1789,7 +1801,7 @@ def frame(w: Wiki, fname: str, title: str, body: str, kind: str) -> str:
 def build(out: Path, released=None) -> Wiki:
     global ICONS, CREATURES
     w = Wiki(released)
-    ICONS = render_icons(sorted(w.item_use), out / "img")
+    ICONS = render_icons(sorted(set(w.item_use) | w.ladder_items()), out / "img")
     CREATURES = render_creatures([m.get("outfit") for m in w.monsters.values() if not w.art.get((m.get("outfit") or {}).get("lookType"))]
                                  + [n["outfit"] for n in w.npcs.values() if not w.art.get(n["outfit"].get("lookType"))], out / "img")
     w.build_monsters()
