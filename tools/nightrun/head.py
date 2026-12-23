@@ -444,7 +444,7 @@ def chest_spot(gid, frm):
     return best
 
 
-OVEN, MEAT, SEARED = (1222, 1303, 7), 3577, 22187   # the Lantern & Lark's kitchen oven (maps/hearthgate.py), raw meat, Seared Meat
+OVEN, MEAT, SEARED = (1222, 1302, 7), 3577, 22187   # the Lantern & Lark's kitchen oven (read from the built map: maps/hearthgate.py's R(46, 66) lands one row north), raw meat, Seared Meat
 STEP_DOWN = 6          # (lead, 2026-12-23) a ground stepped down to tops out at most this many levels under its own
 
 
@@ -835,7 +835,7 @@ class Tester:
         st = self.st
         if not st or floor_of(st) != 1 or count(st, (MEAT,)) == 0 or self.played - getattr(self, "meal_at", -1e9) < 1800:
             return
-        self.play([{"do": "walk", "to": [OVEN[0] + 1, OVEN[1], OVEN[2]], "near": list(OVEN), "within": 1, "timeout": 40}],
+        self.play([{"do": "walk", "to": [OVEN[0] + 1, OVEN[1] + 1, OVEN[2]], "near": list(OVEN), "within": 1, "timeout": 40}],
                   "to the inn's oven")
         steps = [{"do": "use", "at": list(OVEN)}, {"do": "wait", "seconds": 1}]
         if getattr(self, "cook_known", False):
