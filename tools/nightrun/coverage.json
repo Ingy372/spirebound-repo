@@ -249,6 +249,9 @@
   "season.lua": {
    "not_tested": "seasons: the season reset, not a player action"
   },
+  "season_calendar_data.lua": {
+   "not_tested": "the season calendar's dates (PL17): settings, not play; checked by tools/gen_season.py --check at boot and the in-game test test_season_calendar.lua"
+  },
   "season_path.lua": {
    "not_tested": "the season path: not yet built"
   },
