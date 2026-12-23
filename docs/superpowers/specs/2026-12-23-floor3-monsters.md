@@ -4,9 +4,10 @@ Status: design only, nothing built. Roadmap FX1. Everything here is **Claude's c
 quotes Jay. Jay, 2026-12-23: "mostly art work, so lets get to designing." The land, the town and the maps are in the
 master file, `2026-12-23-floor3-design.md`; pets, quests, people and prices are the life session's.
 
-Two questions are open for Jay: Q175 (the floor boss) and Q176 (how hard regrowth bites); this document assumes the recommended
-answer to each. He said yes to Q177 (Fog Lurkers hide in marked patches of thick fog) and Q178 (4 times the experience from level 61)
-on 2026-12-23.
+No question here is open. On 2026-12-23 Jay said yes to every recommendation: Q175 (the Sleeping Trunk is a tree that wakes up), Q176
+(how hard regrowth bites), Q177 (Fog Lurkers hide in marked patches of thick fog), Q178 (4 times the experience from level 61; live since
+that day, 13:10) and Q188 (a raid is one party of eight, so the Trunk is sized for eight). Build step 1 is done; the lead hands out
+the others.
 
 ## 0. The short version
 
@@ -240,9 +241,9 @@ spell until the green goes. On "binds", the two named walk directly away from ea
 
 ### 5.3 The Sleeping Trunk (floor boss)
 
-**Posted: level 85, a raid of about 10** (up to 20 in the room). Health 150,000. Plain hit up to 420. Expected fight: about
-4 minutes (ten players at the model's 890 a second need 169 seconds, plus two root breaks and dodging). Jay's word for
-floor bosses is raids (Q78).
+**Posted: level 85, a raid: one party of eight, the most the room takes** (Jay, Q188). Health 120,000. Plain hit up to 420. Expected
+fight: about 4 minutes (eight players at the model's 712 a second need 169 seconds, plus two root breaks and dodging). It was first
+drawn for ten with 150,000 health; the pace is the same. Jay's word for floor bosses is raids (Q78).
 
 **The idea:** the boss is part of the room. It is a stump as wide as a house, rooted in the middle of the hall, and it never
 moves. You are not fighting a monster that chases you; you are fighting a place that is waking up.
@@ -260,10 +261,10 @@ Vanguard, who must stay within 3 tiles of it all fight.
   either north, east, south and west, or the four diagonals. 220 to 360. **Answer:** one step sideways, into the space
   between spokes. In phase 3 the second set lands 1.2 seconds after the first: step off, then step back.
 - **Heartroots.** *Yell: "Its heartroots break the ground!"* Thick roots burst up around the hall, between the spokes: two for a party of up
-  to 5, three for 6 to 12, four for 13 or more. Each has 6,000 health, does not move or hit, and feeds the Trunk 150 health a
-  second along a green line. **Answer:** split up and cut them; the tank and a healer stay. Ten players clear three in about
-  20 seconds. The healing never lifts the Trunk above the health at which they came, so a slow raid loses time, not the fight.
-- **The Yawn.** *Yell: "The Trunk yawns... <names> fall asleep!"* One climber in five (three at most) falls asleep. Never the one
+  to 5, three for 6 to 8, at points picked afresh from the four each time. Each has 4,500 health, does not move or hit, and feeds the Trunk 150 health a
+  second along a green line. **Answer:** split up and cut them; the tank and a healer stay. The other six clear three in about
+  25 seconds. The healing never lifts the Trunk above the health at which they came, so a slow raid loses time, not the fight.
+- **The Yawn.** *Yell: "The Trunk yawns... <names> fall asleep!"* One climber falls asleep, two in a party of 6 to 8. Never the one
   it is lashing, never two Mystics at once, never when only one climber is there. **Answer:** a friend who is awake steps next to
   the sleeper and wakes them. After 6 seconds alone, the sleeper wakes by themself, but loses 40% of their health, and the
   Trunk regains 1% of its own. Spokes never come while someone sleeps.
@@ -281,9 +282,9 @@ with an outer ring, fits.
 
 ### 5.4 What each boss pays in experience
 
-Matched to Floor 2's share of a level at the posted level, whatever the experience stages end up being:
+Matched to Floor 2's share of a level at the posted level, at the experience rate live since 2026-12-23:
 
-| Boss | Share of a level | Base experience at today's 15x | At the proposed 4x |
+| Boss | Share of a level | Base experience at the old 15x | At today's 4x |
 |---|---|---|---|
 | Horn Brute, Crowned Aurochs (for comparison) | 16%, 31% | | |
 | Mossback Warden, level 72 | 16% | 2,650 | 10,000 |
@@ -491,7 +492,7 @@ Done-when includes:** `python tools/balance.py --check` passes, `tools/test_boot
 | 5 | **Tricks, part two:** husk, elder, hydraling, Keeper, Piper | a party of four at level 85 clears one lap of the Hollows and kills a hydraling |
 | 6 | **Elites and roamers** | each killed by one player at its listed level |
 | 7 | **The Mossback Warden** | killed by a party of four at level 72, with a coat stripped and a vine snapped in the log |
-| 8 | **The Sleeping Trunk** | killed by ten at level 85, with roots cut and a sleeper woken in the log; the private version by five |
+| 8 | **The Sleeping Trunk** | killed by one party of eight at level 85, with roots cut and a sleeper woken in the log; the private version by five |
 | 9 | **Tester rules** for the whole floor (section 8; each step above adds its own, this one joins them) | a tester party goes from the Floor 2 stair to the Trunk |
 | 10 | **Tuning** from the measurements: Thicket, Mire, kill times, boss fights | every class ground within 10% of its target for its class |
 
