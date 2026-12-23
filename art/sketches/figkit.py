@@ -44,8 +44,8 @@ class Fig:
         self.s = scale
         self.parts = []                 # (depth_S, depth_E, kind, args)
         self.tints = []
-        self.erase = {"S": [], "E": []}
-        self.raw = {"S": [], "E": []}   # screen-space extras: (front, fn(sketch))
+        self.erase = {"S": [], "E": [], "W": []}
+        self.raw = {"S": [], "E": [], "W": []}   # screen-space extras: (front, fn(sketch))
 
     # ---- projection
     def p(self, view, pt):
@@ -53,6 +53,8 @@ class Fig:
         gx, gy = self.b["G"]
         if view == "S":
             return gx - side - self.b["hx"] * h, gy + 0.45 * fwd - self.b["hy"] * h
+        if view == "W":                 # facing west: ahead is to the left, the figure's right side is the far side
+            return gx - fwd - self.b["hx"] * h, gy - 0.45 * side - self.b["hy"] * h
         return gx + fwd - self.b["hx"] * h, gy + 0.45 * side - self.b["hy"] * h
 
     @staticmethod
@@ -134,9 +136,10 @@ class Fig:
     def _layer(self, view, want_front):
         sk = K.Sketch()
         fl = []
-        order = sorted(self.parts, key=lambda q: q[0] if view == "S" else q[1])
+        dep = (lambda q: q[0]) if view == "S" else (lambda q: q[1]) if view == "E" else (lambda q: -q[1])
+        order = sorted(self.parts, key=dep)
         for ds, de, front, kind, pts, a in order:
-            d = ds if view == "S" else de
+            d = ds if view == "S" else de if view == "E" else -de
             is_front = front if front is not None else d >= 0
             if (is_front if is_front == 2 else bool(is_front)) != want_front:
                 continue
