@@ -179,6 +179,26 @@ LOOKALIKES = {
     "chain_ghoul": [(18, "Ghoul"), (33, "Skeleton")],
     # HL9 Floor 2 Pass boss (2026-12-07): the closest bull-beasts and horned brutes in Tibia
     "horn_brute": [(199, "Mammoth"), (523, "Water Buffalo"), (25, "Minotaur"), (55, "Behemoth")],
+    # FB12 (2026-12-23): every Floors 1 and 2 look nobody had asked for (ART_REQUESTS.md Batch FB12)
+    "deep_sentinel": [(67, "Stone Golem"), (95, "Gargoyle")],
+    "iron_shade": [(48, "Ghost"), (298, "Skeleton Warrior")],
+    "keep_warden": [(298, "Skeleton Warrior"), (131, "Knight (outfit)")],
+    "vault_warden": [(298, "Skeleton Warrior"), (131, "Knight (outfit)")],
+    "drowned_warden": [(48, "Ghost"), (131, "Knight (outfit)")],
+    "patrolman_teodric": [(128, "Citizen (outfit)"), (131, "Knight (outfit)")],
+    "mesa_wyrmling": [(271, "Dragon Hatchling")],
+    "duskfang": [(3, "War Wolf"), (52, "Winter Wolf")],
+    "gloamthorn": [(120, "Carniphila"), (221, "Spit Nettle")],
+    "old_siltjaw": [(198, "Thornback Tortoise"), (112, "Crab")],
+    "the_dimming_prism": [(294, "Wisp"), (263, "Crystal Spider")],
+    "lanternless_kett": [(129, "Hunter (outfit)"), (128, "Citizen (outfit)")],
+    "the_grey_foreman": [(67, "Stone Golem"), (55, "Behemoth")],
+    "the_undermother": [(1048, "Mole"), (105, "Badger")],
+    "vigil_captain_ossery": [(298, "Skeleton Warrior"), (131, "Knight (outfit)")],
+    "pen_rat": [(21, "Rat"), (56, "Cave Rat")],
+    "vault_rat": [(21, "Rat"), (56, "Cave Rat")],
+    "the_page_thief": [(129, "Hunter (outfit)"), (128, "Citizen (outfit)")],
+    "deadeye_sorrel": [(129, "Hunter (outfit)")],
 }
 
 
