@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""HL9 (Floor 2's six creatures still in Tibia looks): three sketches of each picked idea, south and east, drawn
-through Tibia's camera with the beast kit (art/sketches/beastkit.py); the two soldiers on our own figures with the
+"""HL9 (Floor 2's six creatures still in Tibia looks): three sketches of each picked idea, south and east. The four
+creatures are drawn as pixel art (art/sketches/hl9_pix.py on pixkit.py); the two soldiers on our own figures with the
 figure kit. Sketch stage only: Jay picks through the lead, and only his pick is finished.
 
   python art/sketches/hl9_fable.py [name ...]      # sheets -> .local/review/hl9/fable/<name>.png (local only)
@@ -15,10 +15,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import beastkit as B  # noqa: E402
 import figkit as F  # noqa: E402
+import hl9_pix as X  # noqa: E402
 import pl4_sketches as P  # noqa: E402
-from beastkit import Beast, bez  # noqa: E402
 from figkit import Fig, anything, grey, hue  # noqa: E402
 
 P.MONSTERS.clear()
@@ -57,326 +56,62 @@ WOOD = H("#24160a #382412 #4c321b #5f4023 #73502e #85603a #977147 #aa8254")
 LEATHER = H("#22140a #372313 #4d321c #634225 #795432 #906942 #a77e53 #be9464")
 SKIN = H("#502c1c #6b412c #86563c #a26b4c #b8805d #c99470 #daa983 #ecbe96")
 
-CAM = dict(elevation=48, azimuth=12, shear=-0.2)
-
 
 # =====================================================================================================================
-# 1. Crowned Aurochs (raid boss): the Steppe King
+# The four creatures: drawn as pixel art (art/sketches/hl9_pix.py on pixkit.py), east once, south turned about the
+# diagonal as Tibia builds them.
 monster("crowned_aurochs", title="Crowned Aurochs (Floor 2 raid boss)",
         where="The picked idea, the Steppe King: ash grey, a low black head, wide horns, bone spikes, a crown of bone tines. "
               "Three ways to wear the crown.",
         now=15, alikes=[(199, "Mammoth (base)"), (523, "Water Buffalo")], ours="horn_brute",
-        pick="A. The crown reads as a crown from both sides and the wide horns stay the widest thing on the screen; "
-             "B is the wilder animal if a crown of tines looks too tidy.")
+        pick="A. The wide horns and the four spikes on the hump read at game size from both sides, and the pale saddle "
+             "sets it apart from every Tibia ox; C has the clearest crown if the tines matter most.")
+idea("crowned_aurochs", "A", "The crown of tines: four bone tines spray back from the poll between the horn roots; horns "
+     "spread wide, one up and one down the screen; four spikes on the hump, a pale saddle, a black mane and beard")(
+    lambda: X.aurochs())
+idea("crowned_aurochs", "B", "The horns are the crown: tall lyre horns rise over the head, each with two tines; no saddle, "
+     "a row of spikes all down the spine")(lambda: X.aurochs(horns="lyre", crown=None, spikes=5, saddle=False))
+idea("crowned_aurochs", "C", "The bone mask: a plate of bone over the black face with a fan of six tines behind it; short "
+     "horns hooked forward to charge; three spikes")(lambda: X.aurochs(horns="forward", crown="fan", spikes=3, mask=True))
 
-
-def aurochs(horns="wide", crown="tines", spikes=4, mask=False, mane=False, scale=1.0):
-    b = Beast(scale=scale, **CAM)
-    sh = B.strands(1.0, width=1.2, length=7)
-    sad = [(lambda Q: (Q[:, 0] > -5) & (Q[:, 0] < 4) & (Q[:, 2] > 20), SADDLE)]
-    for x, y, rmp in ((13, -7, ASH_D), (-12, -7, ASH_D), (13, 7, ASH), (-12, 7, ASH)):
-        g = f"leg{x}{y}"
-        b.limb([(x, y, 19), (x + 1.5, y, 10), (x, y, 3)], (4.8, 3.0), rmp, grp=g, tex=sh, hi=5)
-        b.limb([(x + 0.3, y, 2.4), (x + 1.8, y, 1.6)], 3.1, HOOF, grp=g, hi=4)
-    b.limb([(-17, 0, 26), (-21, 0, 18), (-21, 0, 10)], (1.6, 1.0), ASH_D, grp="tail")
-    b.ball((-21, 0, 8), 2.4, BLACKH, grp="tail")
-    b.ell((-9, 0, 23), (10.5, 9.5, 10), ASH, grp="rump", tex=sh, lo=0, hi=6)
-    b.ell((1, 0, 25), (14, 10.5, 11), ASH, grp="body", tex=sh, paint=sad, lo=0, hi=7)
-    b.ell((8, 0, 32), (9.5, 9.5, 12), ASH, grp="body", tex=sh, paint=sad, lo=0, hi=7)
-    ridge = [(-13, 33, 5), (-7, 35, 6), (-1, 37.5, 8), (4, 41.5, 11), (8, 43.5, 14), (12, 41.5, 10)][6 - spikes:]
-    for x, z, h in ridge:
-        b.limb([(x, 0, z - 3), (x - 1.5, 0, z + h)], (2.1, 0.4), BONE, grp=f"spike{x}", lo=3, hi=7)
-    b.ell((14, 0, 26), (5.5, 10.5, 12.5), SADDLE if mane else BLACKH, grp="mane", tex=sh, lo=1, hi=6)
-    b.ell((21, 0, 20), (8.5, 7, 7.5), BLACKH, pitch=-35, grp="head", hi=6, tex=sh)
-    b.ell((28, 0, 13), (5.6, 4.7, 4.3), BLACKH, pitch=-35, grp="head", hi=6)
-    b.ell((31.5, 0, 9.5), (2.8, 3.5, 2.9), MUZZLE, grp="head", lo=2, hi=6)
-    b.limb([(23, 0, 11), (22, 0, 2.5)], (2.9, 0.8), BLACKH, grp="beard", hi=5, tex=sh)
-    if mask:
-        b.ell((25.5, 0, 18.5), (7, 4.9, 3.8), BONE, pitch=-35, grp="mask", lo=3, hi=7)
-    for s in (1, -1):
-        if horns == "wide":
-            c = [(19, s * 5, 23), (10, s * 17, 21), (12, s * 28, 24), (27, s * 28, 36)]
-        elif horns == "lyre":
-            c = [(20, s * 5, 25), (21, s * 22, 25), (24, s * 22, 44), (20, s * 6, 52)]
-        else:
-            c = [(20, s * 5, 25), (21, s * 16, 21), (31, s * 18, 21), (38, s * 10, 29)]
-        pts = bez(c, 16)
-        b.limb(pts, (3.0, 0.5), BONE, grp=f"horn{s}", lo=2, hi=7)
-        if horns == "lyre":
-            for k in (6, 9, 12):
-                q = pts[k]
-                b.limb([q, q + (-3.5, s * 3.0, 6)], (1.3, 0.3), BONE, grp=f"horn{s}", lo=3, hi=7)
-    if crown == "tines":
-        for y, h in ((-5.5, 14), (-1.8, 21), (1.8, 21), (5.5, 14)):
-            b.limb([(25.5, y, 22), (25.5, y * 1.35, 25 + h)], (2.5, 0.5), BONE, grp=f"crown{y}", lo=3, hi=7)
-    elif crown == "fan":
-        for a in (-65, -39, -13, 13, 39, 65):
-            h = 18 - abs(a) / 8
-            b.limb([(24, 0, 23), (22, math.sin(math.radians(a)) * h, 23 + math.cos(math.radians(a)) * h)], (1.8, 0.4),
-                   BONE, grp=f"crown{a}", lo=3, hi=7)
-    b.dot((26.5, 5.0, 18.5), (255, 210, 60))
-    b.dot((27.2, 4.8, 18.1), (255, 210, 60))
-    return b
-
-
-@idea("crowned_aurochs", "A", "The crown of tines: four bone tines stand between the horn roots, the middle pair tallest; horns "
-      "spread wider than the body is deep; four spikes on the hump, a pale saddle")
-def _():
-    return aurochs(scale=0.9)
-
-
-@idea("crowned_aurochs", "B", "The horns are the crown: lyre horns sweep up and close over the head, each with three tines; a "
-      "pale mane round the neck; spikes all down the spine")
-def _():
-    return aurochs(horns="lyre", crown=None, spikes=6, mane=True)
-
-
-@idea("crowned_aurochs", "C", "The bone mask: a plate of bone over the black face with a fan of six tines rising from it; "
-      "horns hook forward to charge; three spikes")
-def _():
-    return aurochs(horns="forward", crown="fan", spikes=3, mask=True, scale=0.93)
-
-
-# =====================================================================================================================
-# 2. Fell Wether (herd animal): the bell ram
 monster("fell_wether", title="Fell Wether (Floor 2 herd animal)",
         where="The picked idea, the bell ram: stocky, deep curly grey fleece, a tan face, cream horns that read at game "
               "size, a red collar and gold bell. Three horns and three fleeces.",
         now=607, alikes=[(14, "Sheep (base)")], ours="grazer",
         pick="A. The curled horns read at game size and the bell shows; C is the one to take if the herd should look "
              "wilder than a farm animal.")
+idea("fell_wether", "A", "The bell ram: a heavy ridged horn curled round each side of the head, deep fleece in clumps, a "
+     "red collar and a gold bell under the throat")(lambda: X.wether())
+idea("fell_wether", "B", "The shag ram: fleece hanging to the ground so only the hooves show, a beard, thick horns "
+     "standing straight out to the sides")(lambda: X.wether("wide", "ground"))
+idea("fell_wether", "C", "The crag ram: horns swept back over the shoulders, fleece only as a mantle over the front, "
+     "the hindquarters shorn to tan hide")(lambda: X.wether("back", "mantle"))
 
-
-def wether(horns="spiral", fleece="deep"):
-    b = Beast(**CAM)
-    skirt = fleece == "ground"
-    for x, y, far in ((6.5, -4.2, 1), (-6.5, -4.2, 1), (6.5, 4.2, 0), (-6.5, 4.2, 0)):
-        g = f"leg{x}{y}"
-        b.limb([(x, y, 11), (x + 0.4, y, 2)], (2.1, 1.4), FACE_T, grp=g, lo=1, hi=4 if far else 6)
-        b.ball((x + 0.7, y, 1.3), 1.7, HOOF, grp=g, hi=4)
-    if fleece == "mantle":
-        b.ell((-5, 0, 14.5), (8, 6.6, 6.3), FACE_T, grp="hind", lo=1, hi=6)
-        b.limb([(-12.5, 0, 16), (-14.5, 0, 13)], (1.4, 0.8), FACE_T, grp="hind")
-    cx, rx = (3.5, 8) if fleece == "mantle" else (0, 11.5)
-    cz, rz = (11.5, 10) if skirt else (15, 7.6)
-    b.ell((cx, 0, cz), (rx, 7.8, rz), FLEECE, grp="fleece", lo=0, hi=4)
-    n = 0
-    for i in range(140):                                  # the curls: clumps over the fleece, each lit on its own
-        h1, h2, h3 = (float(B._hash(i * 7 + k)) for k in (1, 2, 3))
-        th, ph = h1 * 2 * math.pi, (h2 * 1.5 - (0.75 if skirt else 0.45)) * math.pi / 2
-        px, py, pz = cx + rx * math.cos(ph) * math.cos(th), 7.8 * math.cos(ph) * math.sin(th), cz + rz * math.sin(ph)
-        if pz < (1.5 if skirt else 9):
-            continue
-        n += 1
-        b.ball((px * 0.97, py * 0.97, pz), 2.3 + h3 * 1.0, FLEECE, grp=f"curl{i % 5}", lo=2, hi=7)
-    b.limb([(10, 0, 16), (14, 0, 17)], 3.6, FACE_T, grp="head", lo=1, hi=5)
-    b.ell((16, 0, 17), (5.6, 3.9, 4.1), FACE_T, pitch=-32, grp="head", lo=1, hi=6)
-    b.ell((20.3, 0, 13.6), (3.1, 2.6, 2.6), FACE_T, pitch=-32, grp="head", lo=2, hi=7)
-    if skirt:
-        b.limb([(18.5, 0, 12), (18, 0, 4)], (1.9, 0.5), FLEECE, grp="beard", lo=2, hi=6)
-    ring = [(9.3, 6.0 * math.cos(math.radians(a)), 15.5 + 6.0 * math.sin(math.radians(a))) for a in range(0, 361, 20)]
-    b.limb(ring, 1.3, RED, grp="collar", lo=3, hi=7)
-    b.ball((10.2, 3.5, 8.4), 2.3, GOLD, grp="bell", lo=4, hi=7)
-    rdg = B.bands((0.7, 0.2, 0.7), 2.4, 1.2, 0.34)
-    for s in (1, -1):
-        if horns == "spiral":
-            pts = []
-            for k in range(25):
-                t = k / 24
-                a = math.radians(55 + 390 * t)
-                rho = 7.2 - 3.2 * t
-                pts.append((13.5 + rho * math.cos(a), s * (4.6 + 4.0 * t), 18 + rho * math.sin(a)))
-            b.limb(pts, (2.1, 0.8), CREAM, grp=f"horn{s}", lo=3, hi=7)
-        elif horns == "wide":
-            pts = []
-            for k in range(29):
-                t = k / 28
-                a = math.radians(90 + 540 * t)
-                rho = 3.6 - 1.6 * t
-                pts.append((14 + rho * math.cos(a), s * (3.6 + 13 * t), 20 + rho * math.sin(a)))
-            b.limb(pts, (1.9, 0.5), CREAM, grp=f"horn{s}", lo=3, hi=7)
-        else:
-            b.limb(bez([(15, s * 3, 20.5), (12, s * 6, 32), (-1, s * 9, 33), (-9, s * 8.5, 22)], 16), (2.6, 0.5), CREAM,
-                   grp=f"horn{s}", lo=3, hi=7, tex=B.bands((1, 0, 0.3), 2.6, 1.2, 0.34))
-    b.dot((18.4, 3.5, 17.6), (20, 14, 12))
-    b.dot((19.0, 3.4, 17.2), (20, 14, 12))
-    return b
-
-
-@idea("fell_wether", "A", "The bell ram: a heavy spiral horn curled round each side of the head, deep curly fleece over "
-      "short legs, the red collar and gold bell")
-def _():
-    return wether()
-
-
-@idea("fell_wether", "B", "The shag ram: fleece hanging to the ground so only the hooves show, a long beard, corkscrew "
-      "horns standing straight out to the sides")
-def _():
-    return wether(horns="wide", fleece="ground")
-
-
-@idea("fell_wether", "C", "The crag ram: long ridged horns swept back over the shoulders, fleece only as a mantle over "
-      "the front, the tan hindquarters shorn")
-def _():
-    return wether(horns="back", fleece="mantle")
-
-
-# =====================================================================================================================
-# 3. Mesa Wyrmling: the low basker
-FRILL_IN = H("#7a3a10 #9c5a1c #bd7a2a #d89a3c #e8b452 #f2c96c #f8dc8c #fff0b0")
 monster("mesa_wyrmling", title="Mesa Wyrmling (Floor 2, the Bone Mesa)",
-        where="The picked idea, the low basker: long and low on all fours, a ribbed red neck frill, stubby folded wings, a "
-              "bone club tail. Three attitudes.",
-        now=129, alikes=[(271, "Dragon Hatchling (base)")], ours="goldback_toad",
+        where="The picked idea, the low basker: long and low on four splayed legs, a ribbed red neck frill, stubby folded "
+              "wings, a bone club on the tail. Three ways to carry frill and tail.",
+        now=271, alikes=[(271, "Dragon Hatchling (base)")], ours=None,
         pick="A for the everyday monster (the frill and the club both read, and it stays low); B is the better picture "
-             "and could be its angry pose or an elite.")
+             "and would suit its angry pose or an elite.")
+idea("mesa_wyrmling", "A", "Basking: belly down, legs splayed, the ribbed red frill fanned behind the head, the club "
+     "tail trailing behind on the ground")(lambda: X.wyrmling())
+idea("mesa_wyrmling", "B", "The threat: a double frill, red outside and gold inside, the tail arched over the back with "
+     "the club held high")(lambda: X.wyrmling("double", "high"))
+idea("mesa_wyrmling", "C", "The sand-flat: pressed wide and flat like a horned lizard, bone spines down both flanks, a "
+     "frill of loose red and bone quills")(lambda: X.wyrmling("quills", "drag", flat=True))
 
-
-def wyrmling(frill="fan", tail="drag", flat=False):
-    b = Beast(scale=0.92 if tail == "drag" else 1.0, **CAM)
-    wb, hb = (8.0, 4.0) if flat else (5.8, 5.0)
-    belly = [(lambda Q: Q[:, 2] < 4.0, PALE)]
-    for x in (7, -7):
-        for s in (-1, 1):
-            g = f"leg{x}{s}"
-            rmp = SAND if s > 0 else SAND_D
-            b.limb([(x, s * 4, 5.5), (x + 1, s * (wb + 4), 7), (x + 3.5, s * (wb + 5.5), 1.4)], (2.5, 1.5), rmp, grp=g, hi=6)
-            for d in (-1.2, 0, 1.2):
-                b.limb([(x + 3.5, s * (wb + 5.5) + d, 1.2), (x + 6, s * (wb + 5.5) + d * 1.6, 0.8)], (0.8, 0.4), BONE, grp=g, lo=4, hi=7)
-    tb = B.bands((1, 0, 0), 4.0, 1.0, 0.3)
-    if tail == "drag":
-        tp = bez([(-9, 0, 6), (-18, 1, 4.5), (-25, 5, 3.5), (-31, 4, 4)], 16)
-    else:
-        tp = bez([(-9, 0, 6), (-22, 0, 3), (-27, 0, 20), (-13, 0, 25)], 18)
-    b.limb(tp, (4.4, 1.7), SAND, grp="tail", tex=tb)
-    c = tp[-1]
-    b.ball(c + (-1.5, 0, 0.5) if tail == "drag" else c + (1.5, 0, 0.5), 3.4, BONE, grp="club", lo=2, hi=7)
-    for d in ((-1, 0.2, 1), (-1, 0.9, -0.1), (-0.6, -0.9, 0.3)) if tail == "drag" else ((0.6, 0.2, 1), (1, 0.8, 0), (1, -0.8, 0.2)):
-        cc = c + (-1.5, 0, 0.5) if tail == "drag" else c + (1.5, 0, 0.5)
-        b.limb([cc, cc + 6.0 * B._unit(d)], (1.4, 0.3), BONE, grp="club", lo=3, hi=7)
-    b.ell((0, 0, 6.5), (12.5, wb, hb), SAND, grp="body", paint=belly, tex=B.bands((1, 0, 0), 3.0, 0.7, 0.3))
-    if flat:
-        for x in range(-9, 10, 3):                         # a fringe of side spines on the flat body
-            for s in (-1, 1):
-                b.limb([(x, s * 7, 6), (x - 1, s * 10.5, 6.5)], (1.1, 0.3), BONE, grp="fringe", lo=3, hi=7)
-    for s in (-1, 1):
-        b.ell((-2, s * 3.0, 6.5 + hb), (7, 2.7, 1.5), RUST, yaw=s * -10, grp=f"wing{s}", lo=1, hi=6)
-    b.limb([(9, 0, 7.5), (15, 0, 10.5)], (4.0, 3.3), SAND, grp="neck")
-    hub = (14.5, 0, 9.5)
-    e1, e2 = (0, 1, 0), (-0.72, 0, 0.7)
-    nrm = (0.7, 0, 0.72)
-    if frill == "fan":
-        b.fan(hub, e1, e2, 12, -25, 205, RUST, n=7, scallop=0.2, grp="frill", lo=2, hi=7, tex=B.ribs(hub, nrm, 230 / 7, 1.8, 25))
-    elif frill == "double":
-        b.fan(hub, e1, e2, 16, -35, 215, RUST, n=9, scallop=0.22, grp="frill", lo=2, hi=7, tex=B.ribs(hub, nrm, 250 / 9, 1.8, 35))
-        b.fan((15.2, 0, 10.2), e1, e2, 8.5, -35, 215, FRILL_IN, n=9, scallop=0.15, grp="frill2", lo=3, hi=7)
-    else:
-        for a in range(-20, 201, 22):
-            d = math.cos(math.radians(a)) * B.np.array(e1) + math.sin(math.radians(a)) * B.np.array(e2) + B.np.array((-0.5, 0, 0))
-            b.limb([hub, B.np.array(hub) + 15 * B._unit(d)], (1.5, 0.3), RUST, grp=f"quill{a}", lo=2, hi=7)
-    b.ell((20, 0, 11.5), (5.6, 3.4, 2.9), SAND, pitch=12, grp="head", paint=[(lambda Q: Q[:, 2] < 10.3, PALE)])
-    b.ell((24, 0, 11.8), (2.6, 2.6, 2.0), SAND, pitch=12, grp="head", lo=2, hi=7)
-    b.dot((21.5, 3.1, 12.6), (255, 244, 200))
-    b.dot((22.3, 3.0, 12.5), (30, 16, 8))
-    return b
-
-
-@idea("mesa_wyrmling", "A", "Basking: belly down, legs splayed, the ribbed red frill fanned up behind the head, the club "
-      "tail dragging in a curve")
-def _():
-    return wyrmling()
-
-
-@idea("mesa_wyrmling", "B", "The threat: a double frill, red outside and gold inside, flared as wide as the body is long, "
-      "and the club tail arched up over its back to strike")
-def _():
-    return wyrmling(frill="double", tail="high")
-
-
-@idea("mesa_wyrmling", "C", "The sand-flat: pressed wide and flat like a horned lizard, a fringe of bone spines down both "
-      "sides, the frill a fan of loose red quills")
-def _():
-    return wyrmling(frill="quills", flat=True)
-
-
-# =====================================================================================================================
-# 4. Sunscale (roaming boss)
-FLAME = H("#5a1404 #86260a #b03c10 #d4561a #ea742a #f69644 #fcb866 #ffdc92")
 monster("sunscale", title="Sunscale (Floor 2 roaming boss)",
-        where="The Wyrmling's great golden relative, a ground-walking boss that fills the canvas. The sun-sail (picked), the "
-              "sun-disc frill (allowed), and both.",
-        now=129, alikes=[(239, "Wyvern (base)"), (271, "Dragon Hatchling")], ours="azhrakkar",
+        where="The Wyrmling's great golden relative, filling the canvas. The lead left the choice between the sun-sail and "
+              "the sun-disc open: both are here.",
+        now=239, alikes=[(239, "Wyvern (base)"), (271, "Dragon Hatchling")], ours=None,
         pick="A. The sail is one shape nobody will mistake at game size and it keeps the boss a walker; B is showier but "
-             "its raised wings say it flies.")
-
-
-def sunscale(sail="full", disc=False, wings="folded", tailfan=False):
-    b = Beast(scale=0.9, **CAM)
-    belly = [(lambda Q: Q[:, 2] < 10.5, WHITEGOLD)]
-    for x in (9, -9):
-        for s in (-1, 1):
-            g = f"leg{x}{s}"
-            rmp = SUNGOLD if s > 0 else SUNGOLD_D
-            b.limb([(x, s * 5.5, 12), (x + 2.5, s * 8.5, 7), (x + 1.5, s * 8.5, 1.8)], (3.8, 2.3), rmp, grp=g)
-            for d in (-1.4, 0, 1.4):
-                b.limb([(x + 1.5, s * 8.5 + d, 1.4), (x + 4.5, s * 8.5 + d * 1.6, 0.9)], (0.9, 0.4), WHITEGOLD, grp=g, lo=4, hi=7)
-    tp = bez([(-12, 0, 13), (-22, 0, 7), (-33, 2, 7), (-34, 4, 20), (-27, 5, 24)], 20)
-    b.limb(tp, (4.4, 0.8), SUNGOLD, grp="tail", tex=B.bands((1, 0, 0.4), 4, 0.8, 0.3))
-    if tailfan:
-        b.fan(tp[-1], (1, 0, 0), (0, 0, 1), 9, 20, 200, AMBER, n=5, scallop=0.2, grp="tailfan", lo=4, hi=7,
-              tex=B.ribs(tp[-1], (0, 1, 0), 36, 1.8))
-    hubS = (-1, 0, 17)
-    rb = B.ribs(hubS, (0, 1, 0), 18, 2.0, 0)
-    glow = lambda Q: rb(Q) + B.np.clip((B.np.linalg.norm(Q - B.np.array(hubS), axis=1) - 12) / 6, -1.2, 1.5)  # noqa: E731
-    if sail == "full":
-        b.fan(hubS, (1, 0, 0), (0, 0, 1), 27, 18, 162, AMBER, n=8, scallop=0.18, grp="sail", lo=4, hi=6, tex=glow)
-    elif sail == "lobes":
-        for hx, rr in ((7, 15), (-3, 19), (-12, 13)):
-            hb_ = (hx, 0, 18)
-            rl = B.ribs(hb_, (0, 1, 0), 30, 2.0, 0)
-            b.fan(hb_, (1, 0, 0), (0, 0, 1), rr, 35, 145, AMBER, n=4, scallop=0.3, grp=f"sail{hx}", lo=5, hi=6, tex=rl)
-    b.ell((0, 0, 14), (15, 7.6, 7.6), SUNGOLD, grp="body", paint=belly, tex=B.bands((1, 0, 0), 3.0, 0.7, 0.3), lo=1, hi=7)
-    if wings == "folded":
-        for s in (-1, 1):
-            b.ell((-1, s * 6.8, 15.5), (11, 2.2, 4.6), SUNGOLD_D, pitch=-8, grp=f"wing{s}", lo=1, hi=6,
-                  tex=B.bands((1, 0, 0.5), 4.5, 1.0, 0.25))
-    else:
-        for s in (-1, 1):
-            hw = (5, s * 5, 19)
-            e1w, e2w = (-0.75, s * 0.6, 0.25), (-0.1, s * 0.45, 0.9)
-            b.fan(hw, e1w, e2w, 27, -8, 82, FLAME, n=5, scallop=0.28, grp=f"wing{s}", lo=3, hi=7,
-                  tex=B.ribs(hw, B.np.cross(e1w, e2w), 18, 1.8, 8))
-            b.limb([hw, B.np.array(hw) + 27 * B._unit(e2w)], (1.8, 0.6), SUNGOLD_D, grp=f"wing{s}")
-    b.limb(bez([(11, 0, 16), (17, 0, 19), (20, 0, 27)], 10), (5.2, 3.7), SUNGOLD, grp="neck", paint=[(lambda Q: (Q[:, 0] > 17.5) & (Q[:, 2] < 22), WHITEGOLD)])
-    if disc:
-        hd = (18.5, 0, 25)
-        e1, e2, nrm = (0, 1, 0), (-0.62, 0, 0.78), (0.78, 0, 0.62)
-        b.fan(hd, e1, e2, 14, -50, 230, AMBER, n=10, scallop=0.2, grp="disc", lo=4, hi=7, tex=B.ribs(hd, nrm, 28, 2.0, 50))
-        b.fan((19.2, 0, 25.6), e1, e2, 7, -50, 230, WHITEGOLD, n=10, scallop=0.0, grp="disc2", lo=5, hi=7)
-    b.ell((24.5, 0, 28.5), (5.8, 3.8, 3.5), SUNGOLD, pitch=-8, grp="head", paint=[(lambda Q: Q[:, 2] < 26.8, WHITEGOLD)], lo=2, hi=7)
-    for s in (-1, 1):
-        b.limb(bez([(22, s * 2.6, 30.5), (17, s * 4.5, 35), (11, s * 5.5, 36)], 10), (1.7, 0.4), WHITEGOLD, grp=f"hn{s}", lo=4, hi=7)
-    b.dot((26.5, 3.5, 29.4), (255, 80, 20))
-    b.dot((27.3, 3.4, 29.3), (255, 80, 20))
-    return b
-
-
-@idea("sunscale", "A", "The sun-sail: a tall ribbed half-disc of amber membrane along the back, wings folded tight, a whip "
-      "tail curled up, a blunt horned head")
-def _():
-    return sunscale()
-
-
-@idea("sunscale", "B", "The sun-disc: a round rayed frill behind the head like a rising sun, broad scalloped flame wings "
-      "raised, no sail")
-def _():
-    return sunscale(sail=None, disc=True, wings="raised")
-
-
-@idea("sunscale", "C", "Three suns: the sail broken into three flame-shaped lobes down the back, a small disc behind the "
-      "head and a fan on the tail tip, wings folded")
-def _():
-    return sunscale(sail="lobes", disc=True, tailfan=True)
+             "its raised wings crowd the canvas.")
+idea("sunscale", "A", "The sun-sail: a tall ribbed sail of amber membrane along the back, wings folded on the flanks, a "
+     "whip tail curled up, two pale horns swept back")(lambda: X.sunscale())
+idea("sunscale", "B", "The sun-disc: a round rayed frill behind the head like a rising sun, broad scalloped flame wings "
+     "raised, no sail")(lambda: X.sunscale(None, disc=11, wings="raised"))
+idea("sunscale", "C", "Three suns: the sail broken into three flame-shaped lobes down the back, a small disc behind the "
+     "head, a fan on the tail tip")(lambda: X.sunscale("lobes", disc=7, tailfan=True))
 
 
 # =====================================================================================================================
@@ -395,6 +130,8 @@ def guard(metal=BRONZE, cloth=OXRED):
     f.tint(hue(200, 260), cloth)
     f.tint(grey(0.2, 0.3), metal, lo=1, hi=7)
     f.tint(hue(25, 60), BONE, lo=2, hi=7)
+    if metal is not IRON:
+        f.tint(lambda h, s_, v: True, IRON, lo=1, hi=6, rows=(42, 64), keep=cloth)      # iron legs under bronze plate
     f.cut("S", [(46, 28), (64, 28), (64, 50), (52, 50), (46, 44)])
     f.cut("E", [(46, 4), (64, 4), (64, 32), (56, 32), (46, 12)])
     return f
@@ -459,13 +196,13 @@ def _():
     for v in "SE":
         f = guard(metal=IRON, cloth=BLACKH)
         helm_horns(f, forward=True)
-        f.rod((0, -7, 22), (0, -8, 66), 1.6, WOOD, front=False)
+        f.rod((0, -7, 22), (0, -8, 57), 1.6, WOOD, front=False)        # the pole top stays inside the canvas
         if v == "S":
-            pts = [(0, -8, 65), (-16, -8, 64), (-14, -8, 56), (-17, -8, 47), (0, -8, 49)]
-            sk = (-8, -7.8, 57)
+            pts = [(0, -8, 56), (-16, -8, 55), (-14, -8, 48), (-17, -8, 40), (0, -8, 42)]
+            sk = (-8, -7.8, 49)
         else:
-            pts = [(0, -8, 65), (0, -24, 64), (0, -22, 56), (0, -25, 47), (0, -8, 49)]
-            sk = (0.2, -16, 57)
+            pts = [(0, -8, 56), (0, -24, 55), (0, -22, 48), (0, -25, 40), (0, -8, 42)]
+            sk = (0.2, -16, 49)
         f.plate(pts, OXRED, front=False if v == "S" else True, lo=3, hi=7)
         f.ball(sk, 2.8, BONE, front=True if v == "E" else False, lo=4, hi=7)
         f.rod((14, 4, 0), (17, 14, 56), 1.8, WOOD, front=True)
@@ -492,9 +229,10 @@ def _():
 
 
 def skirmisher():
-    f = Fig("cutthroat")
-    f.tint(anything, RED, lo=1, hi=6)
-    f.tint(hue(10, 45), LEATHER, lo=1, hi=6)
+    f = Fig("bandit")                    # a standing figure (the Cutthroat lunges, which muddled the east view)
+    f.tint(lambda h, s_, v: s_ < 0.32 and v < 0.5, RED, lo=1, hi=6)          # the dark tunic becomes the herd's red
+    f.tint(lambda h, s_, v: s_ < 0.3 and v >= 0.5, WOOD, lo=2, hi=6)         # the blade in his hand: a javelin shaft
+    f.tint(hue(340, 9), BONE, lo=3, hi=7)                                    # the scarf: a bone-white sash at the neck
     return f
 
 
@@ -520,8 +258,8 @@ def javelin(f, a, b, w=1.4):
 def bundle(f, n=3):
     for k in range(n):
         x = (k - (n - 1) / 2) * 3.2
-        f.rod((x, -6, 12), (x * 1.6, -9, 43), 1.3, WOOD, front=False)
-        f.rod((x * 1.6, -9, 43), (x * 1.7, -9.5, 49), (2.0, 0.5), IRON, front=False, lo=4, hi=7)
+        f.rod((x, -6, 12), (x * 2.2, -9 - k * 2.5, 43), 1.0, WOOD, front=False)
+        f.rod((x * 2.2, -9 - k * 2.5, 43), (x * 2.3, -9.5 - k * 2.7, 49), (2.0, 0.5), IRON, front=False, lo=4, hi=7)
     f.plate([(-5, -5.5, 26), (5, -5.5, 26), (5, -5.5, 21), (-5, -5.5, 21)], LEATHER, front=False, lo=2, hi=5)
 
 
@@ -595,6 +333,7 @@ if __name__ == "__main__":
         P.sheet(key)
         for letter, (fn, _t) in sorted(P.MONSTERS[key]["ideas"].items()):
             f = fn()
-            if isinstance(f, Beast):
+            if isinstance(f, X.Pix):
                 f.render("E")
-                print(f"  {key} {letter}: {f.size[0]}x{f.size[1]} px" + ("  CLIPPED" if f.clipped else ""))
+                x0, y0, x1, y1 = f.box
+                print(f"  {key} {letter}: {x1 - x0 + 1}x{y1 - y0 + 1} px" + ("  CLIPPED" if f.clipped else ""))

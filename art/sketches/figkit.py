@@ -84,9 +84,10 @@ class Fig:
         return self._add("flame", [c], front, size, cold)
 
     # ---- the mannequin
-    def tint(self, pick, rmp, lo=1, hi=6):
-        """Recolour the mannequin's pixels that `pick(h, s, v)` chooses (h in degrees) with a ramp, keeping their light."""
-        self.tints.append((pick, rmp, lo, hi))
+    def tint(self, pick, rmp, lo=1, hi=6, rows=None, keep=None):
+        """Recolour the mannequin's pixels that `pick(h, s, v)` chooses (h in degrees) with a ramp, keeping their light.
+        rows=(y0, y1) limits it to those rows of the canvas (legs only); keep = a ramp whose pixels are left alone."""
+        self.tints.append((pick, rmp, lo, hi, rows, keep))
         return self
 
     def cut(self, view, poly):
@@ -107,9 +108,14 @@ class Fig:
         hsv = np.zeros_like(rgb)
         for y, x in zip(*np.nonzero(a[..., 3])):
             hsv[y, x] = colorsys.rgb_to_hsv(*rgb[y, x])
-        for pick, rmp, lo, hi in self.tints:
+        for pick, rmp, lo, hi, rows, keep in self.tints:
             m = np.zeros(a.shape[:2], bool)
+            kept = {tuple(c) for c in keep} if keep else ()
             for y, x in zip(*np.nonzero(a[..., 3])):
+                if rows and not (rows[0] <= y < rows[1]):
+                    continue
+                if kept and tuple(int(c) for c in a[y, x, :3]) in kept:
+                    continue
                 h, s, v = hsv[y, x]
                 m[y, x] = lum[y, x] > 0.13 and bool(pick(h * 360, s, v))
             if m.any():
