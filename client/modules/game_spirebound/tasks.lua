@@ -59,8 +59,8 @@ function SpireTasksUi.show(data)
   local bar = box:getChildById('activeBar')
   if hasActive then
     local done = (a.kills or 0) >= (a.count or 1)
-    box:getChildById('activeText'):setText(string.format(label('taskCurrent', 'Current task: %s (Floor %d)  -  %d of %d  -  reward %d gold, %s'),
-      a.monster, a.floor or 0, a.kills or 0, a.count or 0, a.gold or 0, points(a.points or 0)))
+    box:getChildById('activeText'):setText(string.format(label('taskCurrent', 'Current task: %s (Floor %d)  -  %d of %d  -  reward %d gold, %d exp, %s'),
+      a.monster, a.floor or 0, a.kills or 0, a.count or 0, a.gold or 0, a.xp or 0, points(a.points or 0)))
     bar:setPercent(math.floor(100 * (a.kills or 0) / math.max(1, a.count or 1)))
     bar:setText(done and label('taskDone', 'Done! Press Report.') or string.format('%d / %d', a.kills or 0, a.count or 0))
     bar:setVisible(true)
@@ -82,7 +82,7 @@ function SpireTasksUi.show(data)
       w:getChildById('look'):setOutfit({ type = look[1], head = look[2] or 0, body = look[3] or 0, legs = look[4] or 0, feet = look[5] or 0 })
     end
     w:getChildById('name'):setText(row.monster)
-    local info = string.format(label('taskRow', 'Hunt %d   -   %d gold   -   %s'), row.count, row.gold, taskPoints(row.points))
+    local info = string.format(label('taskRow', 'Hunt %d   -   %d gold   -   %d exp   -   %s'), row.count, row.gold, row.xp or 0, taskPoints(row.points))
     if type(row.lo) == 'number' then -- the levels its hunting grounds suit (first-hours playtest, 2026-12-23)
       info = info .. string.format(label('taskLevels', '   -   levels %d-%d'), row.lo, row.hi or row.lo)
         .. (row.fit == 0 and label('taskYourLevel', ' (your level)') or '')

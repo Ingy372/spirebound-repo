@@ -18,6 +18,14 @@ DESIGN 3.2 promised these two and they were never built. They now are:
 - **Jay's answer (2026-12-23, about 10:00):** "I would prefer to answer after seeing."
 - **Still open:** he answers once he has seen the glow in a game client (roadmap FB14 comes first). Both stay as built meanwhile.
 
+### Q170. How much experience a hunting task pays (2026-12-23, roadmap FB18)
+You said tasks should pay experience too. Each one now does, on top of its gold and task points:
+- **The amount:** a fifth of the experience its kills gave. Example: the Meadow Wolf task (65 wolves) gives about 9,400 experience at level 12 from the wolves themselves, and handing it in to Rhen adds about 1,900 more. It grows with your level the same way a kill's experience does.
+- **What it means:** hunting with a task earns about 20% more experience an hour than hunting without one, so taking tasks is clearly worth it. The taskmaster's list, the task window and the Journal show the amount.
+- **The guard:** even someone who always hunts with a task still takes the planned time per floor, give or take: Floor 1 about 13 hours instead of 15, Floor 2 about 13 instead of 16. The balance check fails if a change would let tasks push any floor under four fifths of its planned hours.
+- **My recommendation:** a fifth, as built.
+- **Other ways:** a tenth (a small bonus you barely notice), or a third (tasks become close to required, and Floor 2 drops to about 12 hours for task hunters).
+
 ---
 
 ---

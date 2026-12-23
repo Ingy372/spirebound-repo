@@ -44,7 +44,7 @@ SpireTaskRow < Panel
 MainWindow
   id: spireTasks
   !text: 'Hunting Tasks'
-  size: 540 500
+  size: 680 500
   @onEscape: modules.game_spirebound.hideTasks()
 
   Panel

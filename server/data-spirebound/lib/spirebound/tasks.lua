@@ -25,6 +25,19 @@ function SpireTasks.get(id)
 	end
 end
 
+-- The experience a task pays on hand-in (Jay, 2026-12-23: "Yes they should pay xp as well"): t.xp is base experience
+-- (tools/balance.py: TASK_XP_SHARE of its kills' base experience), times the climber's stage at hand-in, as a kill's is.
+function SpireTasks.stage(level)
+	if experienceStages and getRateFromTable then
+		return getRateFromTable(experienceStages, level, 1)
+	end
+	return 1
+end
+
+function SpireTasks.experience(t, level)
+	return math.floor((t.xp or 0) * SpireTasks.stage(level))
+end
+
 function SpireTasks.forFloor(n)
 	local out = {}
 	for _, t in ipairs(SpireTasks.list) do
@@ -95,7 +108,9 @@ function SpireTasks.report(player)
 	s:set("done_" .. t.id, os.time())
 	s:set("points", (s:get("points") or 0) + t.points)
 	local bag, bank = SpireGive.gold(player, t.gold) -- the bank only if the backpack is full (tester 2026-11-26; Q76)
-	return true, string.format("Good work. %d gold %s and %d task point%s (you have %d).", t.gold, SpireGive.goldWhere(bag, bank), t.points, t.points > 1 and "s" or "", s:get("points"))
+	local xp = SpireTasks.experience(t, player:getLevel())
+	if xp > 0 then player:addExperience(xp, true) end
+	return true, string.format("Good work. %d gold %s, %d experience and %d task point%s (you have %d).", t.gold, SpireGive.goldWhere(bag, bank), xp, t.points, t.points > 1 and "s" or "", s:get("points"))
 end
 
 function SpireTasks.cancel(player)
@@ -206,13 +221,13 @@ function SpireTasks.menu(player, floor)
 			look = { o.lookType or 0, o.lookHead or 0, o.lookBody or 0, o.lookLegs or 0, o.lookFeet or 0 }
 		end
 		local lo, hi = SpireTasks.levels(t)
-		table.insert(rows, { id = t.id, monster = t.monster, count = t.count, gold = t.gold, points = t.points, status = status,
+		table.insert(rows, { id = t.id, monster = t.monster, count = t.count, gold = t.gold, points = t.points, status = status, xp = SpireTasks.experience(t, player:getLevel()),
 			wait = wait, look = look, lo = lo or false, hi = hi or false, fit = SpireTasks.fit(lo, hi, player:getLevel()) })
 	end
 	SpireTasks.sortForLevel(rows)
 	local active = nil
 	if activeTask then
-		active = { id = activeTask.id, monster = activeTask.monster, count = activeTask.count, kills = math.min(s:get("kills") or 0, activeTask.count), floor = activeTask.floor, gold = activeTask.gold, points = activeTask.points }
+		active = { id = activeTask.id, monster = activeTask.monster, count = activeTask.count, kills = math.min(s:get("kills") or 0, activeTask.count), floor = activeTask.floor, gold = activeTask.gold, points = activeTask.points, xp = SpireTasks.experience(activeTask, player:getLevel()) }
 	end
 	return {
 		t = "tasks", master = SpireTasks.MASTERS[floor], floor = floor, points = s:get("points") or 0,

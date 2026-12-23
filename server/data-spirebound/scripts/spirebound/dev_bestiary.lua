@@ -94,6 +94,7 @@ end
 
 local STURDY = 30000
 
+local taskBefore = {} -- by player id: the hand-in test's numbers before the last kill
 local fights = {} -- by player id: { id, name, xp, bag, dead, items, outside, finished }
 
 -- what the character carries, item id -> count (the engine's autoloot moves a kill's drop from the corpse into it)
@@ -329,6 +330,29 @@ function cmd.onSay(player, words, param)
 			end
 		end
 		out("fb2quest", player, { arc1 = st.o_arc1 or -1, arc2 = st.o_arc2 or -1, hunt = SpireAddonHunts.count(player, { id = "o_arc2" }) })
+	elseif c == "rhen" then -- stand beside Taskmaster Rhen (the hand-in test: Jay, 2026-12-23, tasks pay experience)
+		local rp = SpireNpcPick.homes()["Taskmaster Rhen"] or Npc("Taskmaster Rhen"):getPosition()
+		player:teleportTo(free(Position(rp.x, rp.y + 1, rp.z)))
+		player:setDirection(DIRECTION_NORTH)
+		out("fb2rhen", player, { x = player:getPosition().x, y = player:getPosition().y })
+	elseif c == "task" then -- the task taken from Rhen; "task short" sets its count one kill short, "task paid" reads the hand-in
+		local s = SpireTasks.scope(player)
+		local tk = SpireTasks.get(s:get("active") or "")
+		if rest == "short" and tk then
+			s:set("kills", tk.count - 1)
+			taskBefore = taskBefore or {}
+			taskBefore[pid] = { id = tk.id, xp = player:getExperience(), money = player:getMoney() + player:getBankBalance(),
+				points = s:get("points") or 0, want = SpireTasks.experience(tk, player:getLevel()), gold = tk.gold, level = player:getLevel() }
+		end
+		if rest == "mark" and taskBefore[pid] then -- just before the report: the kill's own experience is not the task's
+			local b = taskBefore[pid]
+			b.xp, b.money, b.points = player:getExperience(), player:getMoney() + player:getBankBalance(), s:get("points") or 0
+		end
+		local b = (taskBefore or {})[pid] or {}
+		out("fb2task", player, { active = tk and tk.id or "-", kills = s:get("kills") or 0, count = tk and tk.count or 0,
+			task = b.id or "-", gainedxp = b.xp and (player:getExperience() - b.xp) or -1, wantxp = b.want or -1,
+			gainedgold = b.money and (player:getMoney() + player:getBankBalance() - b.money) or -1, gold = b.gold or -1,
+			points = (s:get("points") or 0) - (b.points or 0), level = b.level or player:getLevel() })
 	elseif c == "xp" then
 		local f = fights[pid] or {}
 		out("fb2xp", player, { gained = player:getExperience() - (f.xp or player:getExperience()), level = player:getLevel(),

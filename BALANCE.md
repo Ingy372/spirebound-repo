@@ -84,6 +84,7 @@ Measured again after the change (`docs/playtests/measure/before_vs_after.md`):
 - Supplies never eat more than 60% of the coins.
 - A typical house on Floors 1-2 costs 2-20 hours of hunting.
 - A hunting task pays at most 30% of what the hunting time it takes earns on its floor.
+- A hunting task pays 20% of its kills' base experience on hand-in (times the climber's stage), and a climber who hunts only with tasks still takes at least 80% of each floor's planned hours.
 - No shop sells anything back for as much as it charges.
 
 ## Checks

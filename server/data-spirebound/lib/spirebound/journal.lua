@@ -135,7 +135,7 @@ function SpireJournal.task(player)
 	end
 	local n = s:get("kills") or 0
 	local lines = { string.format("%s: %d of %d defeated.", t.monster, math.min(n, t.count), t.count) }
-	table.insert(lines, n >= t.count and "Report to Taskmaster Rhen." or string.format("Reward: %d gold, %d task point%s.", t.gold, t.points, t.points == 1 and "" or "s"))
+	table.insert(lines, n >= t.count and "Report to Taskmaster Rhen." or string.format("Reward: %d gold, %d experience, %d task point%s.", t.gold, SpireTasks.experience(t, player:getLevel()), t.points, t.points == 1 and "" or "s"))
 	return "Hunting task", lines
 end
 
@@ -163,7 +163,7 @@ SpireJournal.HOWTO = {
 	"How do we share gold in a party? At any banker say transfer, then the amount and the name (e.g. transfer 200 to Fern).",
 	"My backpack is too heavy! Sell meat and ham to Innkeeper Roan, loot to Trader Osric, and deposit coins at the bank.",
 	"How do I sell loot? Trader Osric in the Hearth buys what monsters drop. Players pay more on the market (any depot locker).",
-	"What are hunting tasks? Every town has a taskmaster (Floor 1: Taskmaster Rhen) with a task menu of that floor's monsters. Each task pays gold and task points once a day. Spend points with !taskshop.",
+	"What are hunting tasks? Every town has a taskmaster (Floor 1: Taskmaster Rhen) with a task menu of that floor's monsters. Each task pays gold, experience and task points once a day. Spend points with !taskshop.",
 	"How do I get home fast? An Amber Waycrystal (Runewright Mael) takes you to Hearthgate, or to the gate of a hunting ground you have the level for. Hold still 3 seconds; not in a fight.",
 	"What is a secret? Hidden places on every floor. Find one and sell word of it to Vesper, the Info Broker, or keep it.",
 	"What does dying cost? On Normal, nothing below level #free_death#. From level #free_death# a death costs experience and can cost items; Priest Odran sells blessings that soften it. Hardcore costs more, Death Game ends the character.",

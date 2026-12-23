@@ -87,6 +87,17 @@ RULES = [
   "Bem-vindo ao beta de Spirebound! Tudo aqui será apagado em %1. Diga !rules para ler as regras, e !report bug, <o que aconteceu> para nos contar sobre um erro.",
   "¡Bienvenido a la beta de Spirebound! Todo aquí se borrará el %1. Di !rules para leer las reglas, y !report bug, <qué pasó> para contarnos un error."),
  ("^Reward: (%d+) gold, (%d+) task points?%.$", "Recompensa: %1 de ouro, %2 ponto(s) de tarefa.", "Recompensa: %1 de oro, %2 punto(s) de tarea."),
+ # a hunting task's reward line and its hand-in at the taskmaster (Jay, 2026-12-23: tasks pay experience too)
+ ("^Reward: (%d+) gold, (%d+) experience, (%d+) task points?%.$", "Recompensa: %1 de ouro, %2 de experiência, %3 ponto(s) de tarefa.", "Recompensa: %1 de oro, %2 de experiencia, %3 punto(s) de tarea."),
+ ("^Good work%. (%d+) gold in your backpack, (%d+) experience and (%d+) task points? %(you have (%d+)%)%.$",
+  "Bom trabalho. %1 de ouro na sua mochila, %2 de experiência e %3 ponto(s) de tarefa (você tem %4).",
+  "Buen trabajo. %1 de oro en tu mochila, %2 de experiencia y %3 punto(s) de tarea (tienes %4)."),
+ ("^Good work%. (%d+) gold in your bank %(your backpack was full%), (%d+) experience and (%d+) task points? %(you have (%d+)%)%.$",
+  "Bom trabalho. %1 de ouro no seu banco (sua mochila estava cheia), %2 de experiência e %3 ponto(s) de tarefa (você tem %4).",
+  "Buen trabajo. %1 de oro en tu banco (tu mochila estaba llena), %2 de experiencia y %3 punto(s) de tarea (tienes %4)."),
+ ("^Good work%. (%d+) gold in your backpack, (%d+) of it in your bank %(your backpack was full%), (%d+) experience and (%d+) task points? %(you have (%d+)%)%.$",
+  "Bom trabalho. %1 de ouro na sua mochila, %2 dele no seu banco (sua mochila estava cheia), %3 de experiência e %4 ponto(s) de tarefa (você tem %5).",
+  "Buen trabajo. %1 de oro en tu mochila, %2 de él en tu banco (tu mochila estaba llena), %3 de experiencia y %4 punto(s) de tarea (tienes %5)."),
 ]
 
 import sys

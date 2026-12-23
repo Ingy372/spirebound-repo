@@ -7,7 +7,7 @@ local D = SpireDuskData
 for _, t in ipairs(D.tasks) do
 	if not SpireTasks.get(t.id) then
 		table.insert(SpireTasks.list, { id = t.id, floor = 1, monster = t.monster, count = t.count, gold = t.gold,
-			points = t.points, minLevel = t.minLevel, dusk = t.kind })
+			points = t.points, xp = t.xp, minLevel = t.minLevel, dusk = t.kind })
 	end
 end
 

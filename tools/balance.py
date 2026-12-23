@@ -43,6 +43,13 @@ OPEN_FLOORS = (1, 2, 3)
 SUPPLY_MAX_SHARE = 0.6        # supplies may eat at most 60% of the coins (else hunting there is a loss)
 TASK_GOLD_SHARE = 0.3         # a hunting task pays at most 30% of what the hunting time it takes earns on its floor
 TASK_POINTS = {"camp": 1, "elite": 2, "apex": 3}
+# Jay, 2026-12-23 ("Yes they should pay xp as well"; earlier: testers take tasks because "they give more xp per hour"):
+# a hunting task's hand-in pays a fifth of the base experience of the kills it asked for, times the climber's stage at
+# hand-in (lib/spirebound/tasks.lua), so hunting with a task earns 20% more experience an hour than without. The guard:
+# a climber who only ever hunts with tasks still takes at least TASK_CLIMB_FLOOR of each floor's planned hours.
+# (Claude's call, Jay can veto: Q in QUESTIONS.md.)
+TASK_XP_SHARE = 0.2
+TASK_CLIMB_FLOOR = 0.8
 HOUSE_HOURS = (2, 20)         # a typical house in a floor's town should cost 2-20 hours of that floor's coins
 HOUSE_TARGET = 8              # R10c: floors 2-10 price their houses at about this many hours of that floor's coins
 TOWN_OF_FLOOR = {1: 1}        # floor -> town id (floors 2-10: town n + 1, see maps/layout_floor.py)
@@ -289,6 +296,12 @@ def coin_value(loot, rate=1.0):
     return v
 
 
+def task_xp(count, monster_xp):
+    """A task's base experience on hand-in: TASK_XP_SHARE of the base experience of the kills it asks for (the game
+    multiplies it by the climber's stage at hand-in, as it does a kill's)."""
+    return int(TASK_XP_SHARE * count * monster_xp)
+
+
 def task_cap(n, monster, count, band):
     """The most a task may pay: 30% of the floor's gold target over the time its kills take."""
     lo, hi = band
@@ -361,6 +374,14 @@ def rows_and_problems(monsters, floors, prices, houses, tasks):
         cap = t.get("cap") or task_cap(n, m, t["count"], floors[n]["band"])
         if t["gold"] > cap + 1:
             problems.append(f"task {t['id']}: pays {t['gold']} gold, more than {TASK_GOLD_SHARE:.0%} of what its hunting time earns ({cap:.0f})")
+        xp_cap = task_xp(t["count"], m["xp"])
+        if t.get("xp", 0) > xp_cap:
+            problems.append(f"task {t['id']}: pays {t['xp']} base experience, more than {TASK_XP_SHARE:.0%} of its kills' ({xp_cap})")
+    for r in rows:   # a climber who hunts only with tasks: every kill earns 1 + TASK_XP_SHARE times as much
+        with_tasks = r["band_hours"] / (1 + TASK_XP_SHARE)
+        if with_tasks < TASK_CLIMB_FLOOR * TARGETS[r["floor"]]["hours"]:
+            problems.append(f"Floor {r['floor']}: hunting only with tasks climbs its levels in {with_tasks:.1f} hours, "
+                            f"under {TASK_CLIMB_FLOOR:.0%} of its {TARGETS[r['floor']]['hours']}-hour target")
     for name, (buy, sell) in prices.get("_pairs", {}).items():
         if sell and buy and sell >= buy:
             problems.append(f"price loop: {name} sells for {sell} but can be bought for {buy}")
@@ -469,7 +490,7 @@ def floor_tasks(monsters, floors):
             step = 100 if cap >= 2000 else 10
             gold = max(step, int(cap * 0.8) // step * step)
             out.append(dict(id=f"t{n}_{re.sub(r'[^a-z]', '', name.lower())}", floor=n, monster=name, count=count,
-                            gold=gold, points=points, cap=cap))
+                            gold=gold, points=points, xp=task_xp(count, m["xp"]), cap=cap))
     return out
 
 
@@ -488,7 +509,7 @@ def write(rows, problems, tasks):
     for t in tasks:
         if True:
             lua.append(f'\t{{ id = "{t["id"]}", floor = {t["floor"]}, monster = "{t["monster"]}", count = {t["count"]}, '
-                       f'gold = {t["gold"]}, points = {t["points"]} }},')
+                       f'gold = {t["gold"]}, points = {t["points"]}, xp = {t["xp"]} }},')
     lua.append("}")
     lua.append("for _, t in ipairs(SpireTasks.floorList) do\n\ttable.insert(SpireTasks.list, t)\nend")
     (ROOT / "server/data-spirebound/lib/spirebound/tasks_floors.lua").write_text("\n".join(lua) + "\n", encoding="utf-8")
@@ -538,6 +559,8 @@ def write(rows, problems, tasks):
           f"- Supplies never eat more than {SUPPLY_MAX_SHARE:.0%} of the coins.",
           f"- A typical house on Floors 1-2 costs {HOUSE_HOURS[0]}-{HOUSE_HOURS[1]} hours of hunting.",
           f"- A hunting task pays at most {TASK_GOLD_SHARE:.0%} of what the hunting time it takes earns on its floor.",
+          f"- A hunting task pays {TASK_XP_SHARE:.0%} of its kills' base experience on hand-in (times the climber's stage), and a "
+          f"climber who hunts only with tasks still takes at least {TASK_CLIMB_FLOOR:.0%} of each floor's planned hours.",
           "- No shop sells anything back for as much as it charges.", "",
           "## Checks", "All checks pass." if not problems else "**Problems:**\n" + "\n".join("- " + p for p in problems)]
     (ROOT / "BALANCE.md").write_text("\n".join(L) + "\n", encoding="utf-8")
@@ -920,6 +943,15 @@ def main(argv):
         greedy = tasks + [dict(id="t_greedy", monster=floors[2]["camp"][0], count=10, gold=10 ** 6)]
         _rows, probs = rows_and_problems(monsters, floors, prices, houses, greedy)
         assert any("t_greedy" in p for p in probs), "the check must fail on an overpaid task"
+        m0 = floors[2]["camp"][0]
+        greedy_xp = tasks + [dict(id="t_greedy_xp", monster=m0, count=10, gold=1, xp=10 * monsters[m0]["xp"])]
+        _rows, probs = rows_and_problems(monsters, floors, prices, houses, greedy_xp)
+        assert any("t_greedy_xp" in p for p in probs), "the check must fail on a task that pays too much experience"
+        global TASK_XP_SHARE
+        was, TASK_XP_SHARE = TASK_XP_SHARE, 0.6   # a share that makes task hunting outrun the planned hours must fail
+        _rows, probs = rows_and_problems(monsters, floors, prices, houses, tasks)
+        TASK_XP_SHARE = was
+        assert any("hunting only with tasks" in p for p in probs), "the check must fail when tasks outrun a floor's hours"
         # QA5: broken weapon-quality entries must fail the check (and the real ones pass)
         assert not quality_problems(), quality_problems()
         broken = {"QUALITY": {"poor": 0.95, "average": 1.0, "fine": 1.05, "masterwork": 1.30}}   # Masterwork worth 7 tiers

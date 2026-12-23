@@ -226,6 +226,41 @@ CASES.append(dict(name="FB2THIEF the Page-Thief comes out of its hunt", voc=1, l
                   logins=thief_steps(), check=thief_check))
 
 
+# Jay, 2026-12-23 ("Yes they should pay xp as well"): a hunting task pays experience on hand-in. A level-12 Mystic
+# takes the Meadow Wolf task by naming it to Taskmaster Rhen, has its count set one kill short, kills one real Meadow
+# Wolf in the field, walks back to Rhen and says "report": the experience paid must be the task's base experience
+# times the level's stage (SpireTasks.experience), with the task's gold and points.
+def rhen(*words):
+    return [(1, "say", "/fb2 rhen"), (2, "say", "hi")] + [(2, "npc", w) for w in words]
+
+
+def task_steps():
+    s = [(3, "say", "/s0 arm"), (1, "say", "/uk skill 65 12")] + rhen("meadow wolf") + [(1, "npc", "bye"),
+         (1, "say", "/fb2 task short"), (1, "say", "/fb2 go"), (1, "say", "/fb2 heal"),
+         (1, "say", "/fb2 foe Meadow Wolf 120"), (0.5, "chase", ""), (0.5, "attackfile", "{sparfile}")]
+    s += [(1.0, "say", ("heavy strike", "rending blow")[i % 2]) for i in range(8)]
+    s += [(1, "say", "/fb2 finish"), (1.5, "say", "/fb2 read"), (0.5, "say", "/fb2 task")]
+    s += rhen() + [(1, "say", "/fb2 task mark"), (1, "npc", "report"), (2, "say", "/fb2 task"), (1, "npc", "bye")]
+    return [s]
+
+
+def task_check(L):
+    rows = [kv for w, kv in L if w == "fb2task"]
+    if len(rows) < 4:
+        return False, "missing lines: %s" % [w for w, _ in L]
+    took, before, after = rows[0], rows[-2], rows[-1]
+    ok = (took["active"] == "t1_meadowwolf" and int(before["kills"]) == int(before["count"])
+          and after["active"] == "-" and int(after["gainedxp"]) == int(after["wantxp"]) > 0
+          and int(after["gainedgold"]) == int(after["gold"]) and int(after["points"]) > 0)
+    return ok, ("took from Rhen: %s; kills before the report %s of %s; paid %s experience (want %s at level %s), "
+                "%s gold (want %s), %s task point(s)" % (took["active"], before["kills"], before["count"], after["gainedxp"],
+                after["wantxp"], after["level"], after["gainedgold"], after["gold"], after["points"]))
+
+
+CASES.append(dict(name="TASKXP a hunting task pays experience at Taskmaster Rhen", voc=4, level=12, stay=3,
+                  logins=task_steps(), check=task_check))
+
+
 def main():
     if "--list" in sys.argv:
         for n, lv, why in FOES:

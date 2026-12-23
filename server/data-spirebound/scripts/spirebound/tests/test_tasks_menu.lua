@@ -15,6 +15,7 @@ local function fakePlayer(pos, tag)
 	function p:getPosition() return pos end
 	function p:kv() return store end
 	function p:getLevel() return self.level or 5 end
+	function p:addExperience(n) self.xp = (self.xp or 0) + n return true end
 	return p
 end
 
@@ -91,7 +92,14 @@ SpireTest.add("tasks: take, hunt, report through Taskmaster Rhen's menu", functi
 	s:set("kills", t.count)
 	m = SpireTasks.menu(p, 1)
 	SpireTest.eq(m.active.kills, t.count, "menu shows the hunt done")
+	local xpRow
+	for _, row in ipairs(m.list) do if row.id == "t1_meadowwolf" then xpRow = row.xp end end
+	local want = math.floor(t.xp * getRateFromTable(experienceStages, 5, 1))
+	SpireTest.eq(want > 0, true, "the Meadow Wolf task pays experience (Jay, 2026-12-23)")
+	SpireTest.eq(xpRow, want, "the menu shows the experience at the climber's stage")
+	SpireTest.eq(m.active.xp, want, "the current task shows it too")
 	SpireTest.eq((SpireTasks.report(p)), true, "report it")
+	SpireTest.eq(p.xp, want, "the hand-in paid the task's experience times the stage")
 	SpireTest.eq(SpireTest.coinValue(p.bp), t.gold, "paid the task's gold into the backpack (Q76)")
 	SpireTest.eq(p.money, 0, "not into the bank")
 	SpireTest.eq(s:get("points"), t.points, "task points added")
@@ -139,4 +147,17 @@ SpireTest.add("tasks: the menu lists the tasks for the player's level first, wit
 	SpireTest.eq(list12[#list12].fit >= 2, true, "at level 12 the outgrown or unlisted tasks come last")
 	SpireTest.eq(SpireTasks.fit(nil, nil, 5), 3, "a monster not on the guide sorts last")
 	p.bp:remove()
+end)
+
+-- Jay, 2026-12-23 ("Yes they should pay xp as well"): every hunting task pays experience, a fifth of its kills' base
+-- experience (tools/balance.py TASK_XP_SHARE), and the stage multiplies it as it does a kill's
+SpireTest.add("tasks: every hunting task pays experience on hand-in", function()
+	for _, t in ipairs(SpireTasks.list) do
+		SpireTest.eq((t.xp or 0) > 0, true, t.id .. " pays experience")
+		local mt = not t.dusk and MonsterType(t.monster)
+		if mt then
+			SpireTest.eq(t.xp, math.floor(0.2 * t.count * mt:experience()), t.id .. ": a fifth of its kills' base experience")
+		end
+	end
+	SpireTest.eq(SpireTasks.experience({ xp = 100 }, 50), 100 * getRateFromTable(experienceStages, 50, 1), "times the stage")
 end)
