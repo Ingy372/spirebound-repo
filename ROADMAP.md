@@ -61,6 +61,17 @@ Anything with no task got one (FB1 to FB12; FB13 to FB17 added 2026-12-23). The 
 - Commits: FB8 done (54deb549; FB14 is its client look); FB2 done (94b0d334 the first part, 126fdd29 the Dusk elites and the Page-Thief); FB4 (b) done (4c8e870f, eleven NPCs tested; it found the house floors blocked, fixed in 9caa0e8e, and bfc3ef8b checks both cats); the coaches never sell a ride to their own town (bfc3ef8b); testers cook (620b3be4, 502daf01), visit quest givers only with work (8948b5ed), stock boss potions and walk the Axe-Lord's hall (1e41bb1b), fight in boss rooms by the new rules (85197b42) and fight their way out when pinned (53c066de, 71c1120d); the night design says what the testers play and why the rest is left out (bdc7e15e); the 55 icons are installed (8d7eba9c); every cave has its own floor (e3cc8fa5); PL4's standing frames rounds 1 to 4 (37c12df8, 9db6d67c, a02349e4, 21c14421); keepsakes moved to their own items (c2487fcd); the client's language survives a module reload (6a8c622c); the client windows in Portuguese and Spanish (49ad6cac); PL2's Axe-Lord write-up (2a78475a).
 - The one-hour tester run (08:25, `PLAYTEST_AUTO.md`): all four classes from level 10 to 21 or 22 in about an hour, four deaths in all. Its open points: Taskmaster Rhen refusing a second task while one is open, a Wolf Copse hold-up at (1044, 1295, 7), supplies costing far more than the hunting earned, and four Vanguard attacks never cast.
 
+**Recorded 2026-12-23 (about 12:30): Jay's answers.** His instruction for the next hours: "continue work on getting floor 1 and 2 complete, whatever is left for them on the roadmap".
+- Q187, the six once-a-season monsters: "yes this sounds good to me" (sketches next, AI2i2). His Q170 words had been copied under Q187 by mistake; they are back under Q170.
+- Q186, gardens: "yes. and to specify not every house has to have a garden. that will add another layer of 'luxury' to some homes." Planters, at some houses only (HB6b; DESIGN 7.5).
+- Q185, the workbench: "yes, same as last answer as well." It stays cut (DESIGN 7.5).
+- Q182, pets: "i love the idea of pets have effects but for now lets shelf the idea. we have enough to work with and balance at the moment. so answer A".
+- Q178 (4 times from level 61, his go for the number), Q177 (Fog Lurkers hide in marked thick fog), Q179 (Rootwell is one giant hollow tree), Q180 (drifting fog with a setting): "yes". f3-step is building the 4 times (DESIGN 5.5, 3.1).
+- Q181 stays **open**: "i would want to see a sample or example of A and C. the broken spire wouldnt fit, according to the lore player are already in the tower and climbing."
+- Still open: Q169, Q173, Q174, Q175, Q176, Q181, Q183, and the new Q188 (a party holds 8: how big is a raid).
+- Approved: the hunting grounds' own dressing (18e10144, 39336ccc).
+- Done since the last entry: FB5 (b39a9a83, Highrest's thin shops), J9 (be1dc22e, c83d5f71), FB18b daily tasks (a609c9f3, 2b7af389), FB13's client half (ce119f21), the glow test tools (ac189af3), PL2's nine-player Axe-Lord (a80bdb7b), nine more icons in the game (c8bef757), Floor 2's seventeen items drawn (a85769bf, d02f826b, ba0d63f2), the Crowned Aurochs' west and the Vault Warden redrawn (fbfdb66f).
+
 **Recorded 2026-12-23 (afternoon): Jay's answers.**
 - Q172 Mentor mode: "Q172: yes". Q171 Blood Marks: "Q171: yes". Both kept as built, moved to answered, noted in DESIGN 6.3 and 6.5.
 - Q169: "q169 still waiting to see the glow". Open until FB14.
@@ -100,7 +111,7 @@ Anything with no task got one (FB1 to FB12; FB13 to FB17 added 2026-12-23). The 
 | The manor's banners and the chimney smoke seen in the client | HB19b, HB14 | S | | client |
 | A real `!buyhouse` on Floor 2 in the client | R10c | S | | client |
 | The first custom house set (hearth, rug and the rest) | HB12 | L | 👁 | Fable art |
-| Gardens at home: there is no gardening system yet. Build one, or strike it with Jay's word. | HB6b | M | 👁 | free (design first) |
+| Gardens at home: small planters, and only some houses have a garden (Jay, 2026-12-23, Q186: "not every house has to have a garden. that will add another layer of 'luxury' to some homes"). Design, then build | HB6b | M | | ai6-companion (design) |
 
 ### C. Monsters (built, tested, in our own looks)
 | What is left | Task | Size | Jay | Who |
@@ -109,7 +120,7 @@ Anything with no task got one (FB1 to FB12; FB13 to FB17 added 2026-12-23). The 
 | Floor 2's own looks: the Mesa Wyrmling (the apex wears a human hunter's outfit today), Sunscale (also a human outfit), the Crowned Aurochs (model built, not approved), the two Hornguards and the 7 cousins. The Lost Lamb (a Floor 2 secret, `f2_lost_lamb.lua`) moves here from the NPCs (lead, 2026-12-23). *(2026-12-23 about 10:00, Jay picked: Aurochs A, Wether A, Wyrmling A, Sunscale B, Slinger A; the Hornguard is redrawn on sketch C's colour and concept.)* | HL9 | L | 👁 | Fable art |
 | ~~Art requests written for every look nobody has asked for~~: done 2026-12-23, `ART_REQUESTS.md` Batch FB12 (20 rows) | FB12 | — | | done |
 | The wild Fell Ponies wear Tibia horses while the mount wears our look (below) | FB3 | S | | map session |
-| The six once-a-season monsters: no file, design or art exists | AI2i2 | L | 👁 | free (design), Fable art |
+| The six once-a-season monsters: the six approved as designed (Jay, 2026-12-23, Q187: "yes this sounds good to me", `docs/design/once-a-season-monsters.md`); three sketches of each look come next, then the build | AI2i2 | L | 👁 | Fable art (sketches), free (build) |
 | The money monsters' banner renders | N6 | M | 👁 | Fable art |
 
 ### D. NPCs
@@ -146,12 +157,12 @@ Anything with no task got one (FB1 to FB12; FB13 to FB17 added 2026-12-23). The 
 ### H. Quests and systems
 | What is left | Task | Size | Jay | Who |
 |---|---|---|---|---|
-| Crafting played in the client; the workshop bench needs a design | J5c, 3.5b | M | 👁 | client, free |
+| Crafting played in the client. The workshop bench stays cut (Jay, 2026-12-23, Q185: "yes, same as last answer as well"); bots played all five crafters (25ce8331) | J5c, 3.5b | S | | client |
 | A quest offer heard in Portuguese or Spanish in a real client. *(2026-12-23: every player command now answers in both (a649de62: 1,299 reply lines, a sweep fails on any left in English), and claude_play reads the client when the server speaks them (55622abc). Pop-up buttons and the Journal windows are not covered yet.)* | 6.3 | S | | client |
 | The wiki rebuilt by a real server start | W1b2 | S | | lead |
 | Ask the Arbiter: the ten real questions through the wiki box | AI5 | S | | free |
 | The Arbiter's layered mind with the key, then the alerts on Jay's phone (his Discord webhook) | AI2j2, AI2k2 | M | 👁 | ai2j2-arbiter, Jay |
-| Our own blessing line on death: the engine lists Tibia's blessing names (below) | FB13 | S | | free (engine build) |
+| Our own blessing line on death: the engine lists Tibia's blessing names (below). *(2026-12-23: our client now rewrites the line into our words (ce119f21); the engine patch is still to do.)* | FB13 | S | | j9-ten |
 | Hunting tasks pay experience as well as gold and task points (Jay, 2026-12-23). Built and filed as FB18 (e9ead5e1; FB16 was the same task and is dropped). How much stays open: Q170, Jay wants it to scale with level as a boost, not the core way to train | FB18 (done), Q170 | S | 🧑 | lead (asking Jay) |
 | The wiki keeps a floor hidden until it is unlocked in the game (Jay, 2026-12-23) | FB17 (done) | S | | the wiki session (wiki-floor) |
 | DESIGN promises for Floors 1 and 2 with no task until today (LG1): the boss weapon glow and the Last Blow Shard, Blood Marks, Mentor mode, and the client's bosstiary, boss timers, gold pouch and analysers (below) | FB8 to FB10 (done), FB11, FB14 | M each | | FB8 to FB10 and FB14 combat session (house-guest); FB11 spell session (sp2-prove), after its current work |

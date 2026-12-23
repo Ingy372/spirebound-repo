@@ -29,13 +29,6 @@ Isla at Hearthgate's kennel already promises pets for Floor 3. A pet is a small 
 - **My recommendation:** medium. There is something to raise and to show off, and breeding can still come later. I assume medium until you answer.
 - **Jay's answer:**
 
-### Q182. Should a pet make its owner stronger? (2026-12-23, roadmap FX1)
-- **(a) No.** Company, tricks and small finds worth about 100 gold an hour. A rare pet is only rarer, never better.
-- **(b) A little.** For example 1% more gold or a little more carrying room, the same for every pet.
-- **(c) Yes,** each kind with its own bonus. Then everyone needs the best one, and parties turn away people without it.
-- **My recommendation:** (a). I assume (a) until you answer.
-- **Jay's answer:**
-
 ### Q183. May a rare pet be bought from another player? (2026-12-23, roadmap FX1)
 The strange warm egg from Floor 1's Burrow Moles can already be traded, and it hatches into the rarest-looking pet.
 - **(a) The egg can be sold, a hatched pet never.** A new player who finds one has something a level 80 player will pay well for.
@@ -60,12 +53,59 @@ Moss Crawlers and Rootbound Husks heal 3% of their health every 4 seconds. Fire,
 - **My recommendation:** (b). Solo players stay happy, and groups get something to shout about. I assume (b) until you answer.
 - **Jay's answer:**
 
-### Q177. Should Floor 3's fog hide monsters? (2026-12-23, roadmap FX1)
-- **(a) No.** The fog is only a look.
-- **(b) In some places.** In marked patches of thick fog, a Fog Lurker cannot be seen until you are 3 tiles away. A small puff of fog gives it away if you watch for it, and a Ranger's Keen Sight shows it sooner. Everything else stays visible.
-- **(c) Everywhere.** The whole floor has short sight and any monster can step out of the fog.
-- **My recommendation:** (b). You get the jump scare without the whole floor feeling unfair. I assume (b) until you answer.
+### Q181. What should be the one big sight on Floor 3 that people take screenshots of? (2026-12-23, roadmap FX1)
+All three can be built; this picks the one that gets the most time.
+- **(a) The Crown.** You climb the inside of the town's tree and step out above the fog into full sun, with the Spire standing over the white.
+- **(b) The broken Spire.** A root as thick as a house has split the Spire's wall open, and that crack is the way into the labyrinth.
+- **(c) The lake of lights.** Lantern Mere at night, with the town's lamps reflected all over the water.
+- **My recommendation:** (a). After hours in the fog, sunlight is a reward, and every player can reach it on their first day. I assume (a) until you answer.
+- **Jay's answer (2026-12-23, about 12:30):** "i would want to see a sample or example of A and C. the broken spire wouldnt fit, according to the lore player are already in the tower and climbing."
+- **Still open:** he wants a sample of (a) the Crown and (c) the lake of lights before he picks; (b) the broken Spire is out (players are already inside the tower).
+
+### Q169. The rewards for a floor boss's first fall: the weapon glow and the Last Blow Shard (2026-12-23, roadmap FB8)
+DESIGN 3.2 promised these two and they were never built. They now are:
+- **The boss glow:** everyone credited with the first kill of a floor boss (the Axe-Lord, the Crowned Aurochs, and later floors' bosses) gets a slow gold shimmer on the weapon in their hand. It is theirs for good: it moves to whatever weapon they pick up and leaves the one they put down. It is only a look: no stats.
+- **The Last Blow Shard:** whoever strikes the last blow gets one, with their name on it. It is bound to them: it cannot be traded, dropped or handed over, and nobody else can use it. At the Weaponsmith it takes the place of all the shards one tier-up of that floor's gear needs (the gold is still paid).
+- Anyone offline at the kill gets theirs at their next login. The shard gets an icon of its own (ART_REQUESTS); until then it borrows a Tibia crystal.
+- **My recommendation:** keep both as built.
+- **Other ways:** the glow only on the weapon held at the kill (it would be lost when they change weapons), or the shard as a tier-up of its own with no gold.
+- **Jay's answer (2026-12-23, about 10:00):** "I would prefer to answer after seeing."
+- **Jay (2026-12-23, afternoon):** "q169 still waiting to see the glow".
+- **Still open:** he answers once he has seen the glow in a game client (roadmap FB14 comes first). Both stay as built meanwhile.
+
+### Q173. The two ten-minute events: Snowball Fight and Quick Last Man Standing (2026-12-23, roadmap J9)
+Between the world events (every 3 hours) there are now two short events. Every number is my call:
+- **When:** 45 minutes after each world event, a Snowball Fight. 45 minutes before the next one, a Quick Last Man Standing if 4 players of level 10+ are online, otherwise another Snowball Fight. Both need at least 2 players online. The Tower Quiz keeps its weekend slot halfway.
+- **Snowball Fight (10 minutes, in any town):** say `!snowball` to join, then `!snowball` to throw at the nearest other thrower within 6 tiles (every 2 seconds, 3 in 4 hit). The same target scores again only after 10 seconds. No damage, nothing lost. The best three get gold as the Tower Quiz pays: all of it, half and a quarter (up to 2,000 / 1,000 / 500).
+- **Quick Last Man Standing:** the arena's own equal-footing fight with a 2-minute sign-up (`!arena join`), from level 10, at most 6 minutes of fighting. The winner gets gold (50 per level, up to 2,000). The Arena Victor title and the statue stay with the evening arena events.
+- **Friends test:** the Arena is switched off for the friends test, so until it is switched on that slot is always a Snowball Fight.
+- **Played:** two characters in Hearthgate: 2 and 3 points, paid 500 and 1,000. Two level-30 Vanguards in the Quick run: the winner was paid 1,500 after about 3.5 minutes of fighting.
+- **My recommendation:** keep it as built.
 - **Jay's answer:**
+
+## Answered
+
+### Q182. Should a pet make its owner stronger? (2026-12-23, roadmap FX1)
+- **(a) No.** Company, tricks and small finds worth about 100 gold an hour. A rare pet is only rarer, never better.
+- **(b) A little.** For example 1% more gold or a little more carrying room, the same for every pet.
+- **(c) Yes,** each kind with its own bonus. Then everyone needs the best one, and parties turn away people without it.
+- **My recommendation:** (a). I assume (a) until you answer.
+- **Jay's answer (2026-12-23, about 12:30):** "i love the idea of pets have effects but for now lets shelf the idea. we have enough to work with and balance at the moment. so answer A"
+
+### Q180. How thick should Floor 3's fog look? (2026-12-23, roadmap FX1; part 4 of the same design)
+This is only the look, not whether monsters can hide in it (that is Q177). The fog has not been tried in the real client yet; the picture is a mock-up.
+- **(a) A thin haze.** You notice it at the edges of the screen.
+- **(b) Drifting fog.** Clear for about three tiles round you, thicker toward the edges, and lanterns shine through it. Thinner in town, thicker in a few wild places, none in caves.
+- **(c) Thick fog everywhere.** The strongest mood, but tiring after an hour, and hard on people with weak screens.
+- **My recommendation:** (b), with a setting to turn it down or off. I assume (b) until you answer.
+- **Jay's answer (2026-12-23, about 12:30):** "yes" (b, drifting fog, with a setting to turn it down or off).
+
+### Q179. What should Rootwell, Floor 3's town, look like? (2026-12-23, roadmap FX1; design `docs/superpowers/specs/2026-12-23-floor3-design.md` part 6)
+- **(a) One giant hollow tree.** The temple, depot and bank are inside a tree as wide as two screens. Its five roots run out through the town as walls, streets pass under them, and rope bridges link the rooftops.
+- **(b) A town in the treetops.** Everything stands on platforms up in the branches. Striking, but every trip to the bank means stairs, and nobody sees the crowd from the ground.
+- **(c) A lamplit village among ordinary big trees.** The safest to build, and the most like towns players have already seen.
+- **My recommendation:** (a). It looks like nothing on Floors 1 or 2, and everything you need is still a few steps apart on the ground. I assume (a) until you answer.
+- **Jay's answer (2026-12-23, about 12:30):** "yes" (a, one giant hollow tree).
 
 ### Q178. How fast should levels come from 61 up? (2026-12-23, roadmap FX1; design `docs/superpowers/specs/2026-12-23-floor3-monsters.md` part 6)
 **What is wrong today:** the game multiplies the experience of every kill. The multiplier is 3 up to level 60 and jumps to 15 at level 61. Floor 3's monsters were made weak in experience to fit the 15, but Floor 2's were not. So from level 61, Floor 2 pays nearly twice as much an hour as Floor 3. Someone who stays on Floor 2 goes from 60 to 90 in about 9 hours; someone who climbs needs 16. Nobody sensible would climb.
@@ -81,55 +121,30 @@ Moss Crawlers and Rootbound Husks heal 3% of their health every 4 seconds. Fire,
 - **(a) 4 times from level 61.** Floor 3 is clearly the better place from 61, and a level 45 visitor gets a good reward for a real risk.
 - **(b) 3 times all the way,** the same as before level 61. Simpler, but strong friends could pull a level 45 player through Floor 3 at more than twice the normal speed, and much of Floor 2 would be skipped.
 - **My recommendation:** (a). The Floor 3 design uses 4 as its working number. Nothing in the game changes until you answer, because the hours and rates are yours.
-- **Jay's answer:**
+- **Jay's answer (2026-12-23, about 12:30):** "yes" (a, 4 times from level 61: his go for the number).
 
-### Q179. What should Rootwell, Floor 3's town, look like? (2026-12-23, roadmap FX1; design `docs/superpowers/specs/2026-12-23-floor3-design.md` part 6)
-- **(a) One giant hollow tree.** The temple, depot and bank are inside a tree as wide as two screens. Its five roots run out through the town as walls, streets pass under them, and rope bridges link the rooftops.
-- **(b) A town in the treetops.** Everything stands on platforms up in the branches. Striking, but every trip to the bank means stairs, and nobody sees the crowd from the ground.
-- **(c) A lamplit village among ordinary big trees.** The safest to build, and the most like towns players have already seen.
-- **My recommendation:** (a). It looks like nothing on Floors 1 or 2, and everything you need is still a few steps apart on the ground. I assume (a) until you answer.
-- **Jay's answer:**
-
-### Q180. How thick should Floor 3's fog look? (2026-12-23, roadmap FX1; part 4 of the same design)
-This is only the look, not whether monsters can hide in it (that is Q177). The fog has not been tried in the real client yet; the picture is a mock-up.
-- **(a) A thin haze.** You notice it at the edges of the screen.
-- **(b) Drifting fog.** Clear for about three tiles round you, thicker toward the edges, and lanterns shine through it. Thinner in town, thicker in a few wild places, none in caves.
-- **(c) Thick fog everywhere.** The strongest mood, but tiring after an hour, and hard on people with weak screens.
-- **My recommendation:** (b), with a setting to turn it down or off. I assume (b) until you answer.
-- **Jay's answer:**
-
-### Q181. What should be the one big sight on Floor 3 that people take screenshots of? (2026-12-23, roadmap FX1)
-All three can be built; this picks the one that gets the most time.
-- **(a) The Crown.** You climb the inside of the town's tree and step out above the fog into full sun, with the Spire standing over the white.
-- **(b) The broken Spire.** A root as thick as a house has split the Spire's wall open, and that crack is the way into the labyrinth.
-- **(c) The lake of lights.** Lantern Mere at night, with the town's lamps reflected all over the water.
-- **My recommendation:** (a). After hours in the fog, sunlight is a reward, and every player can reach it on their first day. I assume (a) until you answer.
-- **Jay's answer:**
-
-### Q169. The rewards for a floor boss's first fall: the weapon glow and the Last Blow Shard (2026-12-23, roadmap FB8)
-DESIGN 3.2 promised these two and they were never built. They now are:
-- **The boss glow:** everyone credited with the first kill of a floor boss (the Axe-Lord, the Crowned Aurochs, and later floors' bosses) gets a slow gold shimmer on the weapon in their hand. It is theirs for good: it moves to whatever weapon they pick up and leaves the one they put down. It is only a look: no stats.
-- **The Last Blow Shard:** whoever strikes the last blow gets one, with their name on it. It is bound to them: it cannot be traded, dropped or handed over, and nobody else can use it. At the Weaponsmith it takes the place of all the shards one tier-up of that floor's gear needs (the gold is still paid).
-- Anyone offline at the kill gets theirs at their next login. The shard gets an icon of its own (ART_REQUESTS); until then it borrows a Tibia crystal.
-- **My recommendation:** keep both as built.
-- **Other ways:** the glow only on the weapon held at the kill (it would be lost when they change weapons), or the shard as a tier-up of its own with no gold.
-- **Jay's answer (2026-12-23, about 10:00):** "I would prefer to answer after seeing."
-- **Jay (2026-12-23, afternoon):** "q169 still waiting to see the glow".
-- **Still open:** he answers once he has seen the glow in a game client (roadmap FB14 comes first). Both stay as built meanwhile.
+### Q177. Should Floor 3's fog hide monsters? (2026-12-23, roadmap FX1)
+- **(a) No.** The fog is only a look.
+- **(b) In some places.** In marked patches of thick fog, a Fog Lurker cannot be seen until you are 3 tiles away. A small puff of fog gives it away if you watch for it, and a Ranger's Keen Sight shows it sooner. Everything else stays visible.
+- **(c) Everywhere.** The whole floor has short sight and any monster can step out of the fog.
+- **My recommendation:** (b). You get the jump scare without the whole floor feeling unfair. I assume (b) until you answer.
+- **Jay's answer (2026-12-23, about 12:30):** "yes" (b, Fog Lurkers hidden in marked patches of thick fog).
 
 ### Q185. The workshop bench in houses: keep it cut? (2026-12-23, roadmap 3.5b and J5c)
 In Q57 (8 Dec) you took my recommendation to shrink crafting and to cut the house workshop bench and the garden. Crafting today is five people in town who turn monster materials and a fee into arrows, potions, runes and the hunter outfit's two addons. All five were played today by test characters and work. One fault was fixed: if you couldn't carry what you ordered, the goods used to fall on the floor.
 - **A. Strike it (as you said in Q57):** no bench. Crafting stays at the five townspeople, and houses keep their oven for cooking.
 - **B. A small bench:** one in each estate and the manor. It makes the same things as the townspeople, at the same price, without the walk to town. It's handy, but adds nothing new.
 - **C. A full workshop:** house-only recipes that turn materials into decorations for your own house (rugs, lamps, trophies). It gives materials a second use and houses more life, but it's a new system to build, with art for every piece.
-- **My recommendation:** A, keeping your Q57 answer. If you'd like houses to be busier, C is the one worth building, after the beta.
+- **My recommendation was:** A, keeping your Q57 answer. If you'd like houses to be busier, C is the one worth building, after the beta.
+- **Jay's answer (2026-12-23):** "yes, same as last answer as well". The bench stays cut and is struck from the housing table.
 
 ### Q186. Gardens at home: strike them, planters, or a full garden? (2026-12-23, roadmap HB6b)
 The housing plan promises a garden in gold mansions, the estates and the manor, and a fish pond in the manor. In Q57 you cut the garden along with the workbench, but the housing table still lists it, so here are the three sizes:
 - **A. Strike it:** gardens stay as decoration (beds of flowers, no harvest), and the housing table is changed to say so.
 - **B. Small planters:** two to four planters per garden. You plant a seed bought from a townsperson, and a day later you pick a cooking ingredient (truffles, sling herbs, bramble berries, honeycomb). That's one trip a day, it feeds the cooking you already have, and nothing is sold for more than it costs. The manor's pond gives one fish a day the same way.
 - **C. A full garden:** soil you dig and water, crops that grow in stages and can wilt, many seeds, and garden-only dishes. It's a farming game inside the game: a big build, and it pulls players out of the tower.
-- **My recommendation:** B. It makes the garden do something, as "houses do things" promises, using cooking you already approved, with little to build: planters, seeds and one daily timer. A is fine if you'd rather keep Q57 exactly as it stands.
+- **My recommendation was:** B. It makes the garden do something, as "houses do things" promises, using cooking you already approved, with little to build: planters, seeds and one daily timer. A is fine if you'd rather keep Q57 exactly as it stands.
+- **Jay's answer (2026-12-23):** "yes. and to specify not every house has to have a garden. that will add another layer of 'luxury' to some homes." Option B, at chosen houses only (roadmap HB6b).
 
 ### Q187. The six once-a-season monsters: are these the six? (2026-12-23, roadmap AI2i2; the whole page: `docs/design/once-a-season-monsters.md`)
 In Q125 you said yes to six monsters on Floor 1 that the Arbiter sends once a season, each to one climber hunting alone, and that leave after 10 minutes. Here are my six, one per level band:
@@ -141,26 +156,9 @@ In Q125 you said yes to six monsters on Floor 1 that the Arbiter sends once a se
 - **The Unrelieved Watchman** (30 to 35, the Fallen Bastion at midnight): a ghost guard who fights only one climber and fades if a second one comes near.
 
 Each one comes at its own hour of the day, so players talk about "the dawn heron". Each is about five times as tough as the band's strongest ordinary monster. Killing it always gives a trophy for your house with your name and the season on it, plus a title. It gives no power, so nobody gets stronger just by being in the right place.
-- **My recommendation:** these six, with no-power trophies and titles. Then three rough sketches of each look for you to pick from, before any is built.
+- **My recommendation was:** these six, with no-power trophies and titles. Then three rough sketches of each look for you to pick from, before any is built.
 - **Other ways:** drops with a little power (say, a ring with a small bonus), which players chase harder but which breaks "no bullying"; or one monster per two bands (three instead of six), half the art.
-- **Jay's answer (2026-12-23, afternoon):** "this is going to take more thought than just simply saying a fifth. that would make it one flat training rate always. 5 tasks and a level even at level 1000 for example. this should be more of an algorithm or something that scales as levels increase. so that its a boost to XP per hour, not the core training method."
-- **Still open:** the lead is explaining that the fifth is of the task's own kills (so it already grows with the monsters a level hunts, and never a set number of tasks per level), and asking whether he still wants a curve. The fifth stays as built until he answers.
-
----
-
----
-
-### Q173. The two ten-minute events: Snowball Fight and Quick Last Man Standing (2026-12-23, roadmap J9)
-Between the world events (every 3 hours) there are now two short events. Every number is my call:
-- **When:** 45 minutes after each world event, a Snowball Fight. 45 minutes before the next one, a Quick Last Man Standing if 4 players of level 10+ are online, otherwise another Snowball Fight. Both need at least 2 players online. The Tower Quiz keeps its weekend slot halfway.
-- **Snowball Fight (10 minutes, in any town):** say `!snowball` to join, then `!snowball` to throw at the nearest other thrower within 6 tiles (every 2 seconds, 3 in 4 hit). The same target scores again only after 10 seconds. No damage, nothing lost. The best three get gold as the Tower Quiz pays: all of it, half and a quarter (up to 2,000 / 1,000 / 500).
-- **Quick Last Man Standing:** the arena's own equal-footing fight with a 2-minute sign-up (`!arena join`), from level 10, at most 6 minutes of fighting. The winner gets gold (50 per level, up to 2,000). The Arena Victor title and the statue stay with the evening arena events.
-- **Friends test:** the Arena is switched off for the friends test, so until it is switched on that slot is always a Snowball Fight.
-- **Played:** two characters in Hearthgate: 2 and 3 points, paid 500 and 1,000. Two level-30 Vanguards in the Quick run: the winner was paid 1,500 after about 3.5 minutes of fighting.
-- **My recommendation:** keep it as built.
-- **Jay's answer:**
-
-## Answered
+- **Jay's answer (2026-12-23, about 12:30):** "q187 doesnt make sense paired with my recorded answer given. but to answer: yes this sounds good to me." (His Q170 words had been copied under this question by mistake; they are back under Q170.) The six, with no-power trophies and titles; next, three sketches of each look from the Fable art session, no files yet.
 
 ### Q170. How much experience a hunting task pays (2026-12-23, roadmap FB18)
 You said tasks should pay experience too. Each one now does, on top of its gold and task points:
@@ -169,6 +167,8 @@ You said tasks should pay experience too. Each one now does, on top of its gold 
 - **The guard:** even someone who always hunts with a task still takes the planned time per floor, give or take: Floor 1 about 13 hours instead of 15, Floor 2 about 13 instead of 16. The balance check fails if a change would let tasks push any floor under four fifths of its planned hours.
 - **My recommendation was:** a fifth, as built.
 - **Other ways:** a tenth (a small bonus you barely notice), or a third (tasks become close to required, and Floor 2 drops to about 12 hours for task hunters).
+- **Jay's answer (2026-12-23, afternoon):** "this is going to take more thought than just simply saying a fifth. that would make it one flat training rate always. 5 tasks and a level even at level 1000 for example. this should be more of an algorithm or something that scales as levels increase. so that its a boost to XP per hour, not the core training method."
+- **Then (settled by the daily tasks below):** the lead explained that the fifth is of the task's own kills (so it already grows with the monsters a level hunts, and never a set number of tasks per level), and asking whether he still wants a curve. The fifth stays as built until he answers.
 - **Jay's answer (2026-12-23):** "cyntara had a pretty nice method for scaling xp on tasks. the first 3 tasks you completed were called daily tasks, and they gave a huge chunk of xp. every task after the dailies just gave you a scaled amount of xp like you explained." and "do 1 at 100% 2 at 70% and then a fifth like we planned from there."; confirmed: "yes, three dailies total. one at 100, two at 70".
 - **Built (FB18b):** each character's first three hand-ins of the day are daily tasks. The first pays as much experience as the task's kills gave, the second and third 70% of it, and every later one a fifth. It resets at the 10:00 server save, and Rhen's Dusk tasks count too. The list, the task window and the Journal show how many dailies are left and what the next hand-in pays.
 - **The faster pace (Jay, 2026-12-23):** "accept the faster pace. we can always adjust later if it turns out to not be the right call". With the dailies, someone who always hunts with tasks climbs Floor 2 in about 9 to 13 hours instead of 16 (1 to 8 hours of play a day). Floor 1 takes 10 to 12.5 hours, against 15 without tasks and a target of 12. The floors keep their planned hours as the pace without tasks, and the balance check's line for task hunters is now 55% of those hours (it was 80%). The slowest case, 1 hour a day on Floor 2, comes to 57%.

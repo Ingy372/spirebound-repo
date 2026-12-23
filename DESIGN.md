@@ -64,7 +64,7 @@ Canary ships many newer-Tibia systems. To keep Spirebound focused and avoid pay-
 |---|---|---|---|---|---|
 | 1 | Hearthgate Plains | meadows, ruins, windmills, river | 1–35 | Axe-Lord of the Stair | names and bands |
 | 2 | Highrest Highlands | cliffs, herds, bone mesas | 35–60 | Crowned Aurochs | |
-| 3 | Rootwell Fogwood | fog forest, giant roots | 60–90 | Sleeping Trunk (field boss: Mossback Warden) | |
+| 3 | Rootwell Fogwood | fog forest, giant roots | 60–90 | Sleeping Trunk (field boss: Mossback Warden) | Jay, 2026-12-23: Rootwell is one giant hollow tree (Q179); drifting fog with a setting to turn it down (Q180); Fog Lurkers hide only in marked thick fog (Q177); pets give no power for now (Q182: "lets shelf the idea"). Design: `docs/superpowers/specs/2026-12-23-floor3-design.md` |
 | 4 | Lakehold | lake castle, islands, boats | 90–120 | Knight of the Closed Helm (field boss: Lake Knight) | |
 | 5 | Ringhold | arena city, colosseum ruins | 120–160 | Empty Colossus (field boss: Arena Warden) | |
 | 6 | Emberreach | volcanic badlands, forges | 160–200 | Cinder Matriarch | |
@@ -292,6 +292,8 @@ Bonus percentages are **(Claude's call, Jay can veto)**.
 | 301–400 | 3× |
 | 401+ | 2× |
 
+**From level 61 (Jay, 2026-12-23, Q178: "yes"):** one lower multiplier from level 61 up, 4 times, on every floor, with Floor 3's and higher floors' monsters worth more to match, so each floor pays better than the one below and the planned hours per floor stay the same. The table above changes when this is built (FX1's build step 1).
+
 - Skill rate 10×, magic level 5×, loot rate 2×, fishing 5× **(Claude's call)**.
 - **Currency:** Tibia's gold, platinum and crystal coins (100 gold = 1 platinum, 100 platinum = 1 crystal). Bank in every town. Looted coins stay in your backpack until you deposit them (Jay, 2026-11-27, Q76; roadmap QA4). **All gear can be traded, including each floor's best** (Jay, Q15: "you can trade the best gear. that makes an economy and market."). **Spirebound gear trades hand to hand, not on the engine's market (Claude's call, 2026-11-28, roadmap WA2):** the market keeps only an item's type, so a weapon's tier, familiarity and name would be lost; opening the market moves such items from the depot to the Store Inbox and says why.
 - **Stamina:** standard Tibia stamina (full XP for the first hours of a day's play, reduced after) **(Claude's call, it also limits botting; Cyntara uses a similar system)**.
@@ -451,7 +453,7 @@ When a floor boss dies for the first time, the credited players get a 1-hour hea
 | Trophy Hall | Stands for boss trophies (cosmetic drops). Visitors see who you've beaten. |
 | Garden & Fish Pond **(Claude's idea)** | Grow herbs for cooking; stock a pond with fish you caught (shows off your collection, slowly breeds bait). |
 | Mannequins **(Claude's idea)** | Display outfits and gear sets. |
-| Workshop Bench **(Claude's idea)** | Craft at home. *(Waits for a crafting system; not built yet. No repairs: gear never wears out, Q160, Jay 2026-12-22.)* |
+| Workshop Bench **(Claude's idea)** | Craft at home. *(Cut: Jay, Q57 and again 2026-12-23, Q185: "yes, same as last answer as well." Crafting stays with the five townspeople. No repairs: gear never wears out, Q160, Jay 2026-12-22.)* |
 | Open House **(Claude's idea)** | Owners can open their house to the public for 2 hours; it appears on a list in town. Great for showing off and for gambling nights. |
 | Guild Hall War Room **(Claude's idea)** | Guild halls get a war board showing active wars and a teleport to agreed war arenas. |
 
@@ -482,7 +484,7 @@ One manor in each floor's town, sold only in the Spire Shop, one account at a ti
 | Rent | weekly gold | weekly gold | none | none |
 | `!tour` while unsold | - | - | yes | yes |
 
-(The garden waits for a gardening system: roadmap HB6b.)
+(The garden is small planters (Jay, 2026-12-23, Q186: "yes. and to specify not every house has to have a garden. that will add another layer of 'luxury' to some homes."): two to four planters where a house has a garden, a seed from a townsperson picked a day later as a cooking ingredient; only some houses get one. Roadmap HB6b.)
 
 - **The Floor 1 manor:** four floors, nearly 900 tiles. Great hall with a fountain, dining hall with its kitchen, the steward's office with a private depot and mailbox; a trophy and mannequin gallery, a library and a training hall with three dummies; a master suite, a lounge and two guest rooms; the roof garden with its fish pond, a telescope and the **portal room** (six portals on a dais); under the house, the manor's own **boss room**. It comes furnished and the furniture is fixed.
 - **Recall:** the manor's owner can say `!manor recall` at any hunting ground's gate and, after 3 seconds standing still and out of a fight, is back on the roof. (This replaces the old Waystone, `!manor travel` and `!manor home`: the portals do that job now.)
