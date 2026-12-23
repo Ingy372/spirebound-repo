@@ -612,6 +612,7 @@ class Map:
         under_grass = {g for k in ("dirt", "mud", "gravel", "sand", "cobble", "pave", "earth", "rocksoil", "dried", "swamp")
                        for g in ID[k]}
         under_grass |= {430, 436, 6388}          # HL1: Floor 2's town stones and scorched earth (on no other floor by grass)
+        under_grass |= set(range(7062, 7067)) | set(range(20374, 20380))   # dark rock and stone slabs (maps/ground_dressing.py)
         no_shore = {408, 409} | water            # bridges, marble and water itself never get a shoreline
         # tidy the coastline first: a bit of land almost surrounded by water becomes water, a lone water tile becomes
         # land (shorelines cannot be drawn around single-tile islands and puddles)
@@ -707,6 +708,8 @@ class Map:
         if not getattr(self, "_finished", False):
             import cave_grounds                 # Jay, 2026-12-23: no two caves dressed alike (tools/cave_floor_check.py)
             cave_grounds.apply(self)
+            import ground_dressing              # ... and no two hunting grounds dressed alike (tools/ground_alike_check.py)
+            ground_dressing.apply(self)
             self.wall_grounds()                 # Jay, 2026-12-22: no square of floor past a wall corner (tools/wall_check.py)
             self.wall_doors()                   # ... no doorway left as a bare hole in a wall
             self.wall_owners()                  # ... no run that changes kind of wall part way along
@@ -1464,6 +1467,9 @@ def main(argv):
             for f in found:
                 print("  " + cave_floor_check.describe(f))
             sys.exit("FAIL: too many caves on one floor laid in the same ground (python tools/cave_floor_check.py)")
+        import ground_alike_check           # Jay, 2026-12-23: "same for all the other map work"
+        if ground_alike_check.report(m):
+            sys.exit("FAIL: hunting grounds on one floor dressed alike (python tools/ground_alike_check.py)")
         loose = movable_in_houses(m)        # the engine drops (and warns about) a movable thing on a house tile
         if loose is None:
             print("house tiles: no appearances file here, movable-item check skipped")
