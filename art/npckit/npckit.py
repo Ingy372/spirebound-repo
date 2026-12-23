@@ -466,13 +466,13 @@ def pose(m, t):
         O["hood"].location = head + Vector((-0.060, 0, 0.012))
         O["cowl"].location = Vector((-0.010, 0, s["shoulder_z"] + 0.030)) + up
     if "apron" in O:
-        low = (0.330 if "skirt" in v.get("dress", []) else 0.360) - 0.060
+        low = (0.330 if "skirt" in v.get("dress", []) else 0.360) + 0.010   # above the knee, the legs show below
         bz = s["belt_z"]
         top = bz + 0.200                                   # the bib's top edge, on the chest
         hgt = bz - low                                     # the panel, from the waist down
         fx = tr[0] * 1.16
         O["apron_bib"].location = Vector((tr[0] * 1.04, 0, (bz + top) / 2)) + up
-        O["apron_bib"].scale = (0.020, tr[1] * 0.95, top - bz)
+        O["apron_bib"].scale = (0.020, tr[1] * 0.78, top - bz)   # narrower than the skirt, so the tie pinches it
         O["apron"].location = Vector((fx, 0, bz - hgt / 2)) + up
         O["apron"].scale = (0.022, tr[1] * 1.10, hgt)
         O["apron_hem"].location = Vector((fx + 0.006, 0, low + 0.016)) + up
@@ -485,14 +485,14 @@ def pose(m, t):
             O[f"apron_crease_{k}"].location = Vector((fx + 0.012, sg * tr[1] * 0.30, bz - hgt / 2 - 0.030)) + up
             O[f"apron_crease_{k}"].scale = (0.008, 0.016, hgt * 0.75)
             # neck strap: bib corner, over the collar, to the back of the neck
-            a0 = Vector((tr[0] * 1.04, sg * tr[1] * 0.42, top - 0.010)) + up
+            a0 = Vector((tr[0] * 1.04, sg * tr[1] * 0.36, top - 0.010)) + up
             pts = [a0, a0 + Vector((-0.030, sg * 0.004, 0.060)), Vector((0.010, sg * 0.060, s["shoulder_z"] + 0.050)) + up,
                    Vector((-0.050, sg * 0.030, s["shoulder_z"] + 0.060)) + up]
-            m.set_tube(f"apron_strap_{k}", [tuple(q) for q in pts], [0.013] * 4)
+            m.set_tube(f"apron_strap_{k}", [tuple(q) for q in pts], [0.019] * 4)
             # waist tie: from the panel's top corner round the side to the knot at the back
             pts = [Vector((tr[0] * math.cos(a) * 1.06, sg * tr[1] * math.sin(a) * 1.06, bz + 0.005)) + up
                    for a in (0.55, 1.05, 1.55, 2.15, 2.75)]
-            m.set_tube(f"apron_tie_{k}", [tuple(q) for q in pts], [0.015] * 5)
+            m.set_tube(f"apron_tie_{k}", [tuple(q) for q in pts], [0.020] * 5)
             kb = Vector((-tr[0] * 1.08, sg * 0.016, bz - 0.006)) + up
             m.put_segment(f"apron_tail_{k}", kb, kb + Vector((-0.012, sg * 0.030, -0.150 + lag(0.01))), 0.013)
         O["apron_knot"].location = Vector((-tr[0] * 1.10, 0, bz)) + up

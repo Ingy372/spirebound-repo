@@ -14,3 +14,10 @@ NPCs and human monsters built on `art/models/humanoid.py` with clothes, props an
   citizen looks (`tibia:128`, `tibia:136`).
 - The sheet scripts (`beforeafter.py`, `picksheet2.py`, `monsheet2.py`, `next10sheet.py`) write to
   `.local/review/pl5/`. They hold Tibia sprites, so they stay local.
+- `python art/npckit/apronpass.py <tag> S_0` is the apron hand pass through the pixel workbench: straps drawn as one
+  line, the waist pinched with tie ends, a light folded hem. It works on a copy in `art/output/pl5hp_<tag>/`; keep the
+  touch file under `.local/review/pl5/touchups/` and remove the copy afterwards. A re-render of that NPC undoes the
+  pass, so run it again.
+- A variant's `views` entry swaps props per direction (Rhen hides his horn facing east: `{"E": {"hide": [...]}}`).
+- `jaysheet.py` draws Jay's 6x sheet, the ten as he sent them back beside the new ones; `next10picks.py` draws the
+  picked next ten.

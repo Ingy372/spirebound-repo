@@ -25,7 +25,7 @@ S["hesta"] = dict(name="Armorer Hesta", job="sells armour in the market row", va
     "A": dict(shape="apron", note="smith: long leather apron, a big hammer held upright, hand on the hip",
               build="stout", dress=["apron"], hair="bun", hands={"r": "staff", "l": "hip"}, props=["hammer_big"],
               colours=dict(hair="h_chestnut", torso="linen", arms="linen", legs="olive", boots="dark_leather",
-                           apron="leather", wood="wood", iron="iron")),
+                           apron="dark_leather", wood="wood", iron="iron")),
     "B": dict(shape="armour", note="wears her goods: mail shirt, kettle helm, arms folded",
               build="stout", dress=[], hair="bun", hat="kettle", hands={"l": "fold", "r": "fold"},
               colours=dict(hair="h_chestnut", torso="steel", arms="steel", legs="wine", boots="iron", helm="steel")),
@@ -196,4 +196,6 @@ for _npc in S.values():
         _c = _v.get("colours", {})
         if "apron" in _v.get("dress", []):
             _c.setdefault("apron_fold", _c["apron"])
-            _c.setdefault("tie", "leather" if _c["apron"] in ("linen", "cream", "oat", "paper") else "linen")
+            # straps and ties must stand out from the apron and from the shirt under it (linen straps vanished on a
+            # linen shirt): dark leather, or bone where the apron itself is dark leather
+            _c.setdefault("tie", "bone" if _c["apron"] in ("dark_leather", "black_leather") else "dark_leather")

@@ -66,7 +66,7 @@ S["corwin"] = dict(name="Corwin the Minstrel", job="a minstrel who sings in the 
 S["wenna"] = dict(name="Baker Wenna", job="the baker's wife; bread from the bakery", tibia=136, variants={
     "A": V("tray", "the baker: a tray of loaves held up on one hand, long apron, kerchief", "stout", ["apron"],
            {"l": "raise", "r": "hip"}, ["bread_tray"],
-           dict(torso="linen", arms="linen", legs="rust", boots="leather", apron="cream", wood="wood", bread="mustard"),
+           dict(torso="wine", arms="wine", legs="cocoa", boots="leather", apron="cream", wood="wood", bread="mustard"),
            ["woman", "low_bun", "kerchief"], hair="brown", hat="linen"),
     "B": V("sack", "the flour sack: a sack over her shoulder, long skirt dusted pale", "stout", ["skirt"],
            {"l": "shoulder", "r": "hip"}, ["sack"],
