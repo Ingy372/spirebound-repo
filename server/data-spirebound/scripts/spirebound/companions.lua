@@ -536,7 +536,7 @@ function fell.onDeath(creature)
 				local wait = SC.fallWait(h, now)
 				h.downUntil = now + wait
 				p:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format(
-					"Your hired companion has fallen. It will be back beside you in %d minutes, with the rest of its hour.", math.floor(wait / 60)))
+					"Your hired companion has fallen. It will be back beside you in %s, with the rest of its hour.", SpireWords.count(math.floor(wait / 60), "minute", "minutes")))
 			end
 		end
 		save(p)

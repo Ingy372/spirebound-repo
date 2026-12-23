@@ -116,7 +116,7 @@ end
 function C.mayChange(times, now)
 	times = times or {}
 	if #times > 0 and now - times[#times] < C.LIST_GAP then
-		return false, string.format("Wait %d seconds before changing your listing again.", C.LIST_GAP - (now - times[#times]))
+		return false, string.format("Wait %s before changing your listing again.", SpireWords.count(C.LIST_GAP - (now - times[#times]), "second", "seconds"))
 	end
 	local recent = 0
 	for _, t in ipairs(times) do
