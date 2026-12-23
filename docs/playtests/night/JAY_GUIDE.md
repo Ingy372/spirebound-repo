@@ -113,6 +113,9 @@ Every rule marked **(not yet played)** is written and passes its rule tests, but
   - The Vanguard tanking a boss casts Rally Cry, our taunt, the moment it is ready (every 4 seconds), and drinks mana for it.
   - The healers heal the tank below 90% before anything else, the others below 70%.
   - Nobody attacks the boss until they have heard the tank cast its first Rally Cry next to it (6 seconds next to it if the tank has none).
+  - **Everything is done in the temple before leaving (not yet played).** You said: "they always need to party before they leave the temple area ... all forming of the party, gearing up, anything else should be done before leaving". The whole group meets in the temple. They shop, get blessings at 30 and up, and form the party with shared experience on, each member's own client checked. They leave only when all are ready.
+  - At the boss's door they wait until everyone is there and the tank is healed to full, and the tank goes in first.
+  - A fight someone reaches outside the party or not ready is marked **NOT TO BE TRUSTED** in the report.
   - Everyone steps out of a boss's warning marks.
   - The Ranger never walks into the boss from a corner.
 

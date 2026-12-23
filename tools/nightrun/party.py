@@ -59,6 +59,35 @@ def here(st):
     return (st["x"], st["y"], st["z"])
 
 
+# (Jay, 2026-12-22: "if they are doing any group content, they always need to party before they leave the temple area.
+# ive seen they have teleported to a boss or testing area, began getting beat up by the boss while still trying to party
+# up. that will give very inaccurate results. so all forming of the party, gearing up, anything else should be done
+# before leaving") Rule 10: before any group content the whole group meets in the temple, forms the party with shared
+# experience on (checked from each member's own client), shops (supplies, blessings), and leaves only when every member
+# is ready; at the boss's door it waits for everyone and a tank at full health, and the tank goes in first. A fight a
+# member reaches unpartied or unready is marked not to be trusted.
+PARTIED = {3, 4, 5, 6, 7, 8, 9, 10}         # the client's party shields (gamelib/const.lua): blue member, yellow leader
+SHARED_ON = {5, 6, 7, 8}                    # shared experience on (7 and 8: on, but blinking while a member lags)
+
+
+def readiness(st: dict, want_hp: int, want_mana: int) -> list[str]:
+    """Pure: what keeps one member from being ready (empty when ready): its party shield, shared experience, its
+    health and its potions against what it wants to carry."""
+    why = []
+    sh = st.get("shield") or 0
+    if sh not in PARTIED:
+        why.append("not in the party")
+    elif sh not in SHARED_ON:
+        why.append("shared experience off")
+    if st.get("maxHealth") and st.get("health", 0) < 0.9 * st["maxHealth"]:
+        why.append(f"health {st.get('health')}/{st['maxHealth']}")
+    if HD.count(st, HD.HP_POTIONS) < want_hp:
+        why.append(f"{HD.count(st, HD.HP_POTIONS)} health potions (wants {want_hp})")
+    if HD.count(st, HD.MANA_POTIONS) < want_mana:
+        why.append(f"{HD.count(st, HD.MANA_POTIONS)} mana potions (wants {want_mana})")
+    return why
+
+
 class Party:
     def __init__(self, testers, out: Path):
         self.m = {t.tag: t for t in testers}
@@ -124,6 +153,55 @@ class Party:
                 break
         self.note("formed", shields=shields)
         return all(s for s in shields.values())
+
+    def ready_up(self, why):
+        """Rule 10: in the temple, everything before leaving: shops and blessings for all, the party formed with shared
+        experience on, health topped up; then every member's own client is checked, and anything missing is tried once
+        more. Returns True when all are ready (noted either way)."""
+        temple = "temple hearthgate" if "temple hearthgate" in HD.wp() else HD.places()["temple hearthgate"]
+        self.stock_up(why, always=True)              # supplies, the bank and, from level 30, Priest Odran's blessings
+        problems = {}
+        for attempt in range(2):
+            self.gather(temple, f"the temple, to get ready {why}")
+            shields = {t.tag: t.st.get("shield") or 0 for t in self.members()}
+            if not all(sh in PARTIED and sh in SHARED_ON for sh in shields.values()):
+                self.form()
+            self.together(lambda t: t.play([{"do": "wait", "seconds": 8}], "party: rest in the temple"), "rest")
+            problems = {}
+            for t in self.members():
+                least = HD.SUPPLY[t.cls]
+                p = readiness(t.st, min(least[0], 5), min(least[1], 10))
+                if p:
+                    problems[t.tag] = p
+            if not problems:
+                break
+            if attempt == 0 and any("potions" in x for v in problems.values() for x in v):
+                self.stock_up(f"{why} (again: someone was short)", always=False)
+        self.ready = not problems
+        self.note("ready" if not problems else "not_ready", why=why, problems=problems,
+                  shields={t.tag: t.st.get("shield") for t in self.members()})
+        return self.ready
+
+    def at_door(self, door, boss):
+        """Rule 10: at the boss's door the party waits (up to 90 s) until every member is within 3 tiles of the tank and
+        the tank is at full health; then the tank goes in first. What was found goes on the fight's record."""
+        lp = tuple(door) if door else here(self.lead.st)
+        far, hp = {}, None
+        for _ in range(9):
+            ls = self.lead.st
+            far = {t.tag: here(t.st) for t in self.members() if t is not self.lead and t.st and
+                   (t.st["z"] != ls["z"] or max(abs(t.st["x"] - ls["x"]), abs(t.st["y"] - ls["y"])) > 3)}
+            hp = (ls.get("health"), ls.get("maxHealth"))
+            if not far and hp[0] == hp[1]:
+                break
+            if far:
+                self.back_to_party()
+            heal = [{"do": "say", "text": "second wind"}, {"do": "wait", "seconds": 2}] * 4   # the tank heals to full
+            self.together(lambda t: t.play((heal if t is self.lead and hp[0] != hp[1] else [])
+                                           + [{"do": "wait", "seconds": 2 if t is self.lead and hp[0] != hp[1] else 10}],
+                                           "party: wait at the door"), "door")
+        self.note("door", boss=boss, missing=far, tank_health=hp)
+        return far, hp
 
     def gather(self, point, label):
         """Everyone walks to a point (side by side, so nobody stands on another)."""
@@ -213,6 +291,17 @@ class Party:
     def fight(self, boss, home):
         lead_name = self.lead.client.character
         rounds = FIGHTS[boss][2]
+        far, tank_hp = self.at_door(home, boss)
+        untrusted = []                           # rule 10: what makes this fight's numbers not worth trusting
+        if not getattr(self, "ready", False):
+            untrusted.append("the party left the temple not ready")
+        for t in self.members():
+            if (t.st.get("shield") or 0) not in PARTIED:
+                untrusted.append(f"{t.tag} reached {boss} outside the party")
+        if far:
+            untrusted.append(f"not at the door: {', '.join(far)}")
+        if tank_hp and tank_hp[0] != tank_hp[1]:
+            untrusted.append(f"the tank went in at {tank_hp[0]}/{tank_hp[1]} health")
         before, t0 = self.snapshot(), time.time()
         lowest = {t.tag: 100 for t in self.members()}
         fought, gone, words, felled, low_boss = False, 0, [], False, 100
@@ -228,8 +317,9 @@ class Party:
                 if t is self.lead:
                     t.play([{"do": "chase", "boss": boss, "seconds": 60, "home": list(home)}], f"party: {boss}")
                 else:
-                    t.play([{"do": "assist", "leader": lead_name, "seconds": 60, "radius": 7, "leash": 6,
-                             "ranged": True, "boss": boss}], f"party: {boss} (assist)")
+                    t.play(([{"do": "wait", "seconds": 3}] if r == 0 else [])     # rule 10: the tank goes in first
+                           + [{"do": "assist", "leader": lead_name, "seconds": 60, "radius": 7, "leash": 6,
+                              "ranged": True, "boss": boss}], f"party: {boss} (assist)")
             self.together(fn, f"{boss} round {r + 1}")
             now = self.snapshot()
             for t in self.members():
@@ -259,7 +349,7 @@ class Party:
                    potions={k: after[k]["potions"] - before[k]["potions"] for k in after},
                    mana_potions={k: after[k]["mana"] - before[k]["mana"] for k in after},
                    lowest_health_pct=lowest, boss_lowest_pct=low_boss if fought else None,
-                   heard=sorted(set(words))[:12])
+                   heard=sorted(set(words))[:12], untrusted=untrusted)
         self.note("fight", **res)
         return res
 
@@ -302,11 +392,7 @@ class Party:
         end = time.time() + hours * 3600
         fights = []
         self.note("start", members={t.tag: t.client.character for t in self.members()}, snap=self.snapshot())
-        self.stock_up("before the Gate Hound", always=True)
-        self.gather("temple hearthgate" if "temple hearthgate" in HD.wp() else HD.places()["temple hearthgate"],
-                    "the temple, to form the party")       # (run 2: after the shops two were out of sight of the invite)
-        if not self.form():
-            self.note("not_formed")
+        self.ready_up("before the Gate Hound")          # rule 10 (run 2: after the shops two were out of sight of the invite)
         gather, spot, _ = FIGHTS["Gate Hound"]
         self.gather(gather, "the Pass")
         fights.append(self.fight("Gate Hound", HD.wp()[spot]))
@@ -323,7 +409,7 @@ class Party:
                 break
             if attempt:
                 self.out_of_labyrinth()
-            self.stock_up("before the labyrinth" + (f" (try {attempt + 1})" if attempt else ""), always=bool(attempt))
+            self.ready_up("before the labyrinth" + (f" (try {attempt + 1})" if attempt else ""))
             self.gather("gate_pass_1", "the Pass again")
             if self.labyrinth():
                 res = self.fight("Axe-Lord of the Stair", HD.wp()["axe_lord_spawn"])
@@ -363,6 +449,8 @@ def report(out: Path) -> list[str]:
                      + (f" (its health seen down to {e['boss_lowest_pct']}%)" if e.get("boss_lowest_pct") is not None else "")
                      + f"; deaths {d}; "
                      f"lowest health {low}; health potions {e['potions']}, mana potions {e['mana_potions']}.")
+            if e.get("untrusted"):
+                L.append("  - **NOT TO BE TRUSTED** (rule 10): " + "; ".join(e["untrusted"]))
             if e.get("heard"):
                 L.append("  - heard: " + " / ".join(h[:120] for h in e["heard"]))
         elif e["kind"] == "watchtower":
@@ -377,7 +465,12 @@ def report(out: Path) -> list[str]:
             L.append(f"- Frame rate over {e['minutes']} min with four clients open (each client is held to 10 at most): "
                      + "; ".join(f"{k} lowest {v['lowest']}, middle {v['median']} ({v['samples']} looks; the client's own "
                                  f"lowest {v['client_lowest']}, {v['client_under_20']} samples low)" for k, v in e["frames"].items()))
-        elif e["kind"] in ("not_formed", "no_hall", "trouble", "not_gathered"):
+        elif e["kind"] == "ready":
+            L.append(f"- Ready in the temple {e['why']}: every member partied with shared experience, healthy and stocked.")
+        elif e["kind"] == "door":
+            L.append(f"- At {e['boss']}'s door: " + (f"missing {e['missing']}; " if e["missing"] else "all there; ")
+                     + f"tank health {e['tank_health']}.")
+        elif e["kind"] in ("not_formed", "not_ready", "no_hall", "trouble", "not_gathered"):
             L.append(f"- {e['kind']}: {json.dumps({k: v for k, v in e.items() if k not in ('t', 'kind')})}")
     return L
 
@@ -394,7 +487,14 @@ def selftest() -> bool:
                          "function handlers.outlast()", "still not allowed to log out after 120 s") if h not in pilot]
     fl1 = (HD.ROOT / "server/data-spirebound/scripts/spirebound/bosses_floor1.lua").read_text(encoding="utf-8")
     howl = 'boss:say("The Gate Hound howls!"' in fl1
-    ok = not missing and not moves and howl
+    good = {"shield": 5, "health": 100, "maxHealth": 100, "bagIds": [[266, 20], [268, 20]]}
+    ready = (readiness(good, 5, 10) == [] and readiness(dict(good, shield=9), 5, 10) == ["shared experience off"]
+             and readiness(dict(good, shield=0), 5, 10) == ["not in the party"]
+             and readiness(dict(good, health=60), 5, 10) == ["health 60/100"] and readiness(dict(good, health=95), 5, 10) == []
+             and readiness(dict(good, bagIds=[[266, 2]]), 5, 10)[0].startswith("2 health potions"))
+    if not ready:
+        print("nightrun party selftest: the temple ready check (rule 10) is wrong")
+    ok = not missing and not moves and howl and ready
     if not ok:
         print(f"nightrun party selftest: missing places {missing}, client moves missing {moves}, the Hound still yells "
               f"its howl: {howl}")

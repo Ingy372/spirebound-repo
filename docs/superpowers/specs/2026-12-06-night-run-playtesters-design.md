@@ -342,3 +342,15 @@ Jay, the same night: "they should also take on tasks (they give more xp per hour
      - (f) the tank casts Rally Cry on cooldown, and the others wait for its first Rally Cry heard next to the boss (6 s fallback).
    - **Hidden spells:** the design keeps some spells hidden. They are left out of the rotation, so nothing the testers run on names them.
    - **Report:** casts, mana spent, damage and damage for each mana by spell, from the game's damage lines within a second of a cast (the rest counts as the weapon's).
+
+## 17. Group content starts in the temple (2026-12-22)
+
+Jay: "if they are doing any group content, they always need to party before they leave the temple area. ive seen they have teleported to a boss or testing area, began getting beat up by the boss while still trying to party up. that will give very inaccurate results. so all forming of the party, gearing up, anything else should be done before leaving".
+
+Rule 10 (`tools/nightrun/party.py` `ready_up`, `readiness`, `at_door`):
+- **Getting ready:** before the Gate Hound and before every climb of the labyrinth, everyone shops (supplies, the bank, Priest Odran's blessings from level 30) and meets in the temple. The party is formed or re-formed until every member's own client shows a party shield with shared experience on.
+- **The ready check:** each member must be at 90% health or more and carry at least its least load of potions. A member short of potions shops once more. Leaving not ready is noted.
+- **At the boss's door:** the party waits up to 90 seconds until all are within 3 tiles of the tank. The tank casts Second Wind until it is at full health. The others wait 3 seconds after the tank goes in, then wait for its first Rally Cry (rule 9f).
+- **Trust:** a fight entered not ready, with a member outside the party or away from the door, or with the tank below full health is marked NOT TO BE TRUSTED in the report, with the reasons.
+- **Long buffs:** the kits have none that last past a few seconds at these levels, so none is cast before leaving.
+- **The raid Pilots:** `tools/raid_play.py` belongs to the raid session, which applies the same rule there.
