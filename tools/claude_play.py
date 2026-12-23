@@ -96,12 +96,33 @@ def read_state(tag, seq):
     f = find(files(tag)[0])
     if f:
         try:
-            s = json.loads(f.read_text(encoding="utf-8"))
+            s = json.loads(client_text(f.read_bytes()))
             if s.get("seq") == seq:
                 return s
         except (json.JSONDecodeError, OSError):
             pass
     return None
+
+
+def client_text(raw: bytes) -> str:
+    """The client's state file as text. The game protocol carries Latin-1, so a Portuguese or Spanish server line
+    reaches the file as single bytes (0xE1 for an accented a) between UTF-8 parts: read it as UTF-8, and if that
+    fails, byte by byte (found 2026-12-22: every move failed once the server spoke Portuguese)."""
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError:
+        out, i = [], 0
+        while i < len(raw):
+            for n in (4, 3, 2, 1):
+                try:
+                    out.append(raw[i:i + n].decode("utf-8"))
+                    i += n
+                    break
+                except UnicodeDecodeError:
+                    if n == 1:
+                        out.append(raw[i:i + 1].decode("latin-1"))
+                        i += 1
+        return "".join(out)
 
 
 def wait_state(tag, seq, limit=900):
