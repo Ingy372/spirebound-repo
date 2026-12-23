@@ -1756,6 +1756,292 @@ BORROWS.update({"climber's sword": 3264, "climber's bow": 3350, "climber's wand"
                 "climber's mail": 3359, "climber's greaves": 3372, "climber's mantle": 3361, "climber's robe": 3361})
 
 
+# --- Batch 16 (2026-12-23): the First Fall trophies, the keepsakes and shop house pieces still on Tibia pictures --------
+BOTTLE, FELT = SK.BOTTLE, SK.FELT
+PETAL = R((70, 30, 90), (250, 214, 255), (176, 110, 200))          # marsh-flower violet
+BERRY = R((20, 6, 34), (190, 140, 230), (84, 36, 120))
+CATFISH = R((14, 20, 22), (170, 190, 170), (58, 76, 70))
+VELVET = R((50, 6, 20), (240, 120, 130), (150, 24, 50))
+WATER = R((10, 50, 90), (200, 240, 255), (60, 140, 200))
+LINEN = R((80, 66, 46), (250, 240, 214), (196, 176, 136))
+
+
+def plinth(s, top=20):
+    """The First Fall trophies' shared foot: three worn stone steps and a small gold plate, so the set reads as one."""
+    s.poly([(3, 30.6), (29, 30.6), (29, 27), (3, 27)], STONE, lo=1, hi=5).o(tex=0.35)
+    s.poly([(6, 27), (26, 27), (26, 23.6), (6, 23.6)], STONE, lo=2, hi=6).o(tex=0.35)
+    s.poly([(9, 23.6), (23, 23.6), (23, top), (9, top)], STONE, lo=2, hi=7).o(tex=0.35)
+    s.poly([(12.6, 29.8), (19.4, 29.8), (19.4, 27.8), (12.6, 27.8)], GOLD, lo=3, hi=7).o(ol=False)
+    s.px([(14, 28), (16, 28), (18, 28)], GOLD, 1).o(ol=False)
+
+
+@fin("first fall trophy, floor 1", "item_first_fall_trophy_f1", None)
+def _(s):
+    """Silhouette: the Axe-Lord's great axe planted haft-down in a stair of three stone steps: a tall haft, one wide
+    crescent blade with a notch broken out of its edge, a back spike, a gold band. Tibia's trophies are cups and
+    statuettes; ours is the weapon that lost, left standing where it fell."""
+    s.mute = 0.06
+    plinth(s)
+    s.line([(14.6, 1.6), (15.6, 20)], 2.2, DARKWOOD, lo=2, hi=6)                          # the haft
+    s.stroke([(14.2, 2), (15, 19)], 1.2, w=0.5)
+    s.poly([(16, 3.6), (22, 1), (27.6, 4), (29.4, 9.6), (27, 15.4), (21.6, 17), (16.4, 13)], STEEL, lo=2, hi=7)   # the blade
+    s.cut([(17.6, 6), (21, 8.4), (17.6, 10.6)])                                            # the hollow by the haft
+    s.stroke([(22.6, 2.2), (27.6, 5), (28.6, 9.6), (26.4, 14.6), (22, 16)], 2.2, w=0.9)    # the bright edge
+    s.stroke([(18, 4.6), (24, 8.6), (18.6, 12.6)], -1.6, w=0.8)
+    s.cut([(30, 8), (26.6, 9.6), (30, 11.4)])                                              # the notch
+    s.poly([(14, 4.6), (8.6, 7), (14, 9.4)], STEEL, lo=2, hi=6)                            # the back spike
+    s.px([(14, 15), (15, 15), (16, 15), (14, 16), (15, 16), (16, 16)], GOLD, 6).o(ol=False)   # the gold band
+    s.px([(14, 1), (15, 1)], GOLD, 5)
+    s.px([(27, 5)], WHITE, 7).o(ol=False)
+
+
+@fin("first fall trophy, floor 2", "item_first_fall_trophy_f2", None)
+def _(s):
+    """Silhouette: the Crowned Aurochs' two great horns rising from the same three steps, its gold crown ring hung
+    between them. The same foot as Floor 1's trophy, a different fall on top."""
+    s.mute = 0.06
+    plinth(s)
+    left = bez((12.6, 21), (5, 16), (6.6, 3), 16)
+    right = bez((19.4, 21), (27, 16), (25.4, 3), 16)
+    s.line(left, (5.4, 1.0), HORN, lo=2, hi=7).o(tex=0.25)
+    s.line(right, (5.4, 1.0), HORN, lo=1, hi=6).o(tex=0.25)
+    s.stroke([(x - 1.2, y) for x, y in left[2:13]], 1.4, w=0.6)
+    for i in (4, 8):
+        s.stroke([(left[i][0] - 2.4, left[i][1]), (left[i][0] + 2.4, left[i][1] + 1)], -1.2, w=0.5)
+        s.stroke([(right[i][0] - 2.4, right[i][1] + 1), (right[i][0] + 2.4, right[i][1])], -1.2, w=0.5)
+    s.poly([(11.6, 16.6), (20.4, 16.6), (21, 11), (18.6, 13.6), (16, 10), (13.4, 13.6), (11, 11)], GOLD, lo=3, hi=7)   # the crown
+    s.px([(16, 15), (13, 15), (19, 15)], RUBY, 5).o(ol=False)
+    s.px([(16, 11), (12, 12)], WHITE, 7).o(ol=False)
+
+
+@fin("one-of-a-kind trophy", "item_one_of_a_kind_trophy", None)
+def _(s):
+    """Silhouette: one huge curved fang standing on a dark wood block with a brass name plate. Tibia's goblet says
+    'a prize'; ours says 'I killed the only one of these'."""
+    s.poly([(5, 30.4), (27, 30.4), (25, 24), (7, 24)], DARKWOOD, lo=1, hi=5).o(tex=0.4, grain=(1, 0))
+    s.poly([(11, 29), (21, 29), (21, 26.4), (11, 26.4)], BRASS, lo=3, hi=7).o(ol=False)
+    s.px([(13, 27), (15, 27), (17, 27), (19, 27)], BRASS, 1).o(ol=False)
+    fang = bez((14, 24.4), (9, 10), (22.6, 3), 24)
+    s.line(fang, (7.6, 1.0), IVORY, lo=2, hi=7)
+    s.stroke([(x - 1.6, y) for x, y in fang[3:18]], 1.4, w=0.6)
+    s.stroke([(x + 2.2, y + 0.6) for x, y in fang[2:14]], -1.4, w=0.6)
+    s.px([(12, 22), (13, 20), (15, 23)], CREST, 3).o(ol=False)                             # old blood at the root
+    s.px([(22, 3)], WHITE, 7)
+
+
+@fin("pressed marsh flower", "item_pressed_marsh_flower", None)
+def _(s):
+    """Silhouette: a violet marsh flower pressed flat on a square of cream card, one corner of the card bent, a strip
+    of paper holding the stem. Tibia's flowers stand in pots; ours has been kept in a book."""
+    s.poly([(5, 4), (27, 6), (25.6, 29), (4, 27)], PAGE, lo=3, hi=7).o(tex=0.15)
+    s.cut([(27, 6), (27, 10), (23, 6)])
+    s.poly([(27, 10.4), (22.6, 6), (23.6, 10)], PAGE, lo=1, hi=4)                          # the bent corner
+    s.px(path([(15, 25), (15, 19), (16, 15)]), LILY, 2).o(ol=False)                        # the stem
+    s.px(path([(15, 21), (12, 19), (10, 20)]) + path([(15, 22), (18, 21), (20, 22)]), LILY, 3).o(ol=False)   # leaves
+    for a in range(0, 360, 72):                                                            # five flat petals
+        x, y = 16 + 4.4 * math.cos(math.radians(a - 90)), 11.6 + 4.4 * math.sin(math.radians(a - 90))
+        s.ell(x, y, 2.5, 2.5, PETAL, lo=3, hi=7).o(ol=False)
+    s.ell(16, 11.6, 1.5, 1.5, GOLD, lo=4, hi=7).o(ol=False)
+    s.poly([(12, 23), (19, 23.6), (19, 25.4), (12, 24.8)], ASHWHITE, lo=4, hi=7).o(ol=False)   # the paper strip
+
+
+@fin("fallen's rest flower", "item_fallens_rest_flower", None)
+def _(s):
+    """Silhouette: a single white bell-flower on a bowed stem, head hanging, a black mourning ribbon tied under it
+    with two long tails. Not a bouquet and not a pot plant: one flower laid down for someone."""
+    stem = bez((9, 30), (12, 14), (21, 8), 18)
+    s.line(stem, 1.6, LILY, lo=1, hi=5)
+    s.line(bez((11, 23), (5, 20), (4.6, 15), 8), (2.6, 0.8), LILY, lo=2, hi=6)             # a long leaf
+    s.poly([(20, 7), (26.6, 8.6), (28.6, 14), (26.6, 18.6), (24.6, 15.6), (22.6, 18.6), (20.6, 15), (19, 11)], ASHWHITE, lo=3, hi=7)   # the bell
+    s.stroke([(21, 9), (21.6, 15)], -1.2, w=0.6)
+    s.px([(24, 18), (24, 19)], GOLD, 6)                                                    # the stamen
+    s.line(bez((14.6, 16.6), (17, 22), (14, 27), 8), (2.0, 1.0), FELT, lo=2, hi=6)         # the ribbon's tails
+    s.line(bez((14.6, 16.6), (20, 19), (21, 25), 8), (2.0, 1.0), FELT, lo=2, hi=6)
+    s.ell(14.6, 16.4, 1.9, 1.7, FELT, lo=3, hi=7)                                          # the knot
+    s.px([(26, 10)], WHITE, 7).o(ol=False)
+
+
+@fin("token of the moot", "item_token_of_the_moot", None)
+def _(s):
+    """Silhouette: a thick round token of pale horn on a braided cord loop, a bull's head burned into its face, the
+    rim notched. Tibia's certificate is paper; the herders' word is carried on horn."""
+    s.line(bez((12, 9), (16, -1), (20, 9), 12), 1.4, CORD, lo=3, hi=7)                     # the cord loop
+    s.ell(16, 19, 10.4, 10.4, HORN, lo=2, hi=7).o(tex=0.2)
+    s.line(oval(16, 19, 8, 8), 0.9, HORN, lo=1, hi=3).o(ol=False)                          # the inner ring
+    s.ell(16, 10.6, 1.3, 1.3, DARKHORN, lo=0, hi=1).o(ol=False)                            # the cord hole
+    s.poly([(12.6, 17), (19.4, 17), (18.4, 23.6), (16, 25), (13.6, 23.6)], DARKHORN, lo=0, hi=2).o(ol=False)   # the bull's face
+    s.px(path([(12, 17), (10, 15), (10, 13)]) + path([(20, 17), (22, 15), (22, 13)]), DARKHORN, 0).o(ol=False)   # its horns
+    s.px([(14, 19), (18, 19)], HORN, 7).o(ol=False)
+    for a in range(20, 360, 40):                                                           # the notched rim
+        s.px([(round(16 + 10 * math.cos(math.radians(a))), round(19 + 10 * math.sin(math.radians(a))))], DARKHORN, 1).o(ol=False)
+
+
+@fin("old whiskers", "item_old_whiskers", None)
+def _(s):
+    """Silhouette: a fat old catfish curled head-down in a C, a pale belly, four long whiskers trailing from a wide
+    mouth, an old hook still in its lip. Tibia's fish lie straight; this one is the legend of Floor 1."""
+    body = bez((24, 5), (30, 20), (12, 27), 20)
+    s.line(body, (3.0, 9.6), CATFISH, lo=1, hi=6)
+    s.stroke([(x - 1.6, y + 2.2) for x, y in body[8:19]], 2.0, w=1.0)                      # the pale belly
+    s.poly([(22.6, 6.6), (20, 1.6), (27.6, 2.6), (26, 6.6)], CATFISH, lo=1, hi=5)          # the tail fin
+    s.poly([(24.6, 14), (29.6, 12), (29, 17)], CATFISH, lo=1, hi=4)                        # the back fin
+    s.ell(10.6, 25.6, 5.6, 4.6, CATFISH, lo=2, hi=6)                                       # the broad head
+    s.px([(9, 24), (10, 24)], WHITE, 7).o(ol=False)
+    s.px([(9, 25)], FELT, 0).o(ol=False)                                                   # the eye
+    for end, mid in (((2, 20), (5, 24)), ((1, 26), (4, 26)), ((3, 31), (5, 28)), ((12, 31), (9, 30))):
+        s.px(path([(7, 27), mid, end]), CATFISH, 5)                                        # the whiskers
+    s.px(path([(6, 28), (5, 30), (7, 31)]), STEEL, 6)                                      # the old hook
+
+
+@fin("bramble berry", "item_bramble_berry", None)
+def _(s):
+    """Silhouette: two fat blackberries, each a tight cone of tiny beads, hanging point-down from a hooked thorny
+    sprig with one saw-edged leaf. Tibia's berries and grapes are smooth round balls; ours are knobbly, nearly black
+    and armed."""
+    s.line(bez((4, 6), (13, 3), (22, 8), 12), 1.6, THORN, lo=1, hi=5)                      # the sprig
+    s.px([(7, 3), (11, 2), (16, 3), (19, 5)], THORN, 6)                                    # thorns
+    s.poly([(20, 8), (24.6, 2), (30, 4.6), (28.6, 10), (24, 11.6)], MOSSG, lo=2, hi=6)     # the leaf
+    s.stroke([(21, 8.6), (29, 5)], -1.4, w=0.5)
+    s.px([(23, 3), (26, 2), (30, 8)], MOSSG, 1)
+    for cx, top, h, w in ((10.6, 8.6, 15, 6.6), (20.6, 12.6, 16, 7.0)):
+        s.poly([(cx - w, top + 3), (cx - w * 0.6, top), (cx + w * 0.6, top), (cx + w, top + 3), (cx + w * 0.55, top + h - 3),
+                (cx, top + h), (cx - w * 0.55, top + h - 3)], BERRY, lo=1, hi=5)
+        for row in range(int(h // 3)):                                                      # the beads
+            y = top + 2 + row * 3
+            half = max(1, int((w - row * 1.1)))
+            for k, x in enumerate(range(int(cx - half) + (row % 2), int(cx + half), 3)):
+                s.px([(x, int(y))], BERRY, 7 if (x < cx) else 5).o(ol=False)
+                s.px([(x + 1, int(y) + 1)], BERRY, 0).o(ol=False)
+        s.px([(round(cx - 1), round(top - 1)), (round(cx), round(top - 1)), (round(cx + 1), round(top - 1))], MOSSG, 4)   # the cap
+    s.px([(8, 11), (18, 15)], WHITE, 6).o(ol=False)
+
+
+@fin("mounted fish plaque", "item_mounted_fish_plaque", None)
+def _(s):
+    """Silhouette: an oak shield-shaped plaque with a silver fish leaping across it in a bow, head left and low, forked
+    tail high at the right, a back fin, and a small brass plate under it. For a house wall."""
+    s.poly([(4, 5), (28, 5), (28, 20), (16, 30.6), (4, 20)], OAK, lo=1, hi=6).o(tex=0.4, grain=(1, 0))
+    s.poly([(6, 7), (26, 7), (26, 19.4), (16, 28), (6, 19.4)], DARKWOOD, lo=2, hi=5).o(ol=False, tex=0.3, grain=(1, 0))
+    fish = bez((7.6, 18), (13, 7), (22, 11), 16)
+    s.line(fish, (5.8, 2.2), STEEL, lo=3, hi=7)
+    s.poly([(21, 11.6), (26.6, 6.6), (24.6, 11.4), (26.6, 15.6)], STEEL, lo=2, hi=6)       # the forked tail
+    s.poly([(13, 9.6), (16.6, 6.6), (18, 10)], STEEL, lo=2, hi=5)                          # the back fin
+    s.stroke([(x + 0.6, y + 1.8) for x, y in fish[3:13]], 1.8, w=0.9)                      # the white belly
+    s.stroke([(x - 0.4, y - 1.6) for x, y in fish[3:13]], -1.6, w=0.8)                     # the dark back
+    s.px([(9, 16)], FELT, 0).o(ol=False)                                                   # the eye
+    s.px([(11, 15), (11, 16)], STEEL, 1).o(ol=False)                                       # the gill
+    s.poly([(12, 24.6), (20, 24.6), (20, 22.4), (12, 22.4)], BRASS, lo=3, hi=7).o(ol=False)
+
+
+@fin("summit flag", "item_summit_flag", None)
+def _(s):
+    """Silhouette: a short pole wedged in a cairn of three stones, a swallow-tailed orange pennant snapping to the
+    right with a white peak sewn on it. Tibia's flags are banners on walls; ours was planted at the top."""
+    s.line([(9.6, 26), (11, 2.6)], 1.6, POLE, lo=2, hi=6)
+    s.poly([(11.6, 3.6), (29, 6), (24, 9.6), (28.6, 13.6), (11.6, 14.6)], CLIMBROPE, lo=2, hi=7)   # the pennant
+    s.stroke([(13, 5.6), (26, 7.4)], 1.4, w=0.6)
+    s.stroke([(13, 13), (25, 12.6)], -1.6, w=0.7)
+    s.poly([(14, 12), (17.6, 6.6), (20, 10), (21.6, 8.6), (23.6, 12)], ASHWHITE, lo=4, hi=7).o(ol=False)   # the peak
+    s.ell(6.6, 27.6, 4.6, 3.2, STONE, lo=1, hi=5).o(tex=0.4)
+    s.ell(14.6, 28, 5.2, 3.0, STONE, lo=2, hi=6).o(tex=0.4)
+    s.ell(10.4, 24.6, 4.2, 2.8, STONE, lo=3, hi=7).o(tex=0.4)
+    s.px([(11, 2)], GOLD, 6)
+
+
+@fin("trophy stand", "item_trophy_stand", None)
+def _(s):
+    """Silhouette: an empty waist of dark wood, wide foot, narrow neck, wide top, with a red velvet cushion on it and
+    a brass plate on the front. It is plainly waiting for something."""
+    s.poly([(5, 30.6), (27, 30.6), (25, 26), (7, 26)], DARKWOOD, lo=1, hi=5).o(tex=0.35, grain=(1, 0))
+    s.poly([(10.6, 26), (21.4, 26), (20, 16), (12, 16)], DARKWOOD, lo=2, hi=6).o(tex=0.35, grain=(0, 1))
+    s.poly([(6, 16), (26, 16), (27, 12), (5, 12)], DARKWOOD, lo=2, hi=7).o(tex=0.35, grain=(1, 0))
+    s.poly([(7, 12), (25, 12), (23, 7.6), (9, 7.6)], VELVET, lo=2, hi=7)                   # the cushion
+    s.stroke([(10, 9), (22, 9)], 1.6, w=0.7)
+    s.px([(6, 11), (26, 11)], GOLD, 6)                                                     # its tassels
+    s.px([(6, 12), (26, 12)], GOLD, 4)
+    s.poly([(13.4, 23), (18.6, 23), (18.6, 20), (13.4, 20)], BRASS, lo=3, hi=7).o(ol=False)
+    s.px([(14, 21), (16, 21), (15, 22), (17, 22)], BRASS, 1).o(ol=False)
+
+
+@fin("aquarium", "item_aquarium", None)
+def _(s):
+    """Silhouette: a low glass tank in an oak frame on four stub feet, water to the brim, weed on the left, one orange
+    fish, a line of bubbles. Tibia's birdcage is its stand-in; this holds what you caught."""
+    s.mute = 0.05
+    s.poly([(3, 28), (29, 28), (29, 8), (3, 8)], OAK, lo=1, hi=6).o(tex=0.3, grain=(1, 0))
+    s.poly([(5, 26), (27, 26), (27, 10), (5, 10)], WATER, lo=2, hi=6).o(ol=False)
+    s.stroke([(6, 11), (26, 11)], 2.0, w=0.8)                                              # the water line
+    s.px(path([(8, 25), (9, 20), (8, 16), (9, 13)]) + path([(11, 25), (11, 21), (12, 18)]), LILY, 4).o(ol=False)   # weed
+    s.ell(19.6, 18.6, 3.6, 2.4, FIRE, lo=3, hi=7).o(ol=False)                              # the fish
+    s.poly([(22.6, 18.6), (25.6, 16), (25.6, 21)], FIRE, lo=2, hi=5).o(ol=False)
+    s.px([(18, 18)], FELT, 0).o(ol=False)
+    s.px([(15, 15), (16, 13), (15, 11)], WHITE, 6).o(ol=False)                             # bubbles
+    s.poly([(6, 25.6), (26, 25.6), (26, 24)], SAND, lo=3, hi=6).o(ol=False)                # sand
+    s.px([(4, 29), (5, 29), (4, 30), (5, 30), (26, 29), (27, 29), (26, 30), (27, 30)], OAK, 2)   # feet
+    s.stroke([(24, 12), (25.6, 20)], 1.2, w=0.5)                                           # the glass's shine
+
+
+@fin("mannequin", "item_mannequin", None)
+def _(s):
+    """Silhouette: a tailor's dummy: a linen torso with no head or arms, a turned wooden knob for a neck, one pole and
+    three splayed feet. Tibia has armour racks; ours is for showing an outfit off at home."""
+    s.poly([(9, 7), (23, 7), (24.6, 11), (21.6, 17.6), (22.6, 21.6), (9.4, 21.6), (10.4, 17.6), (7.4, 11)], LINEN, lo=2, hi=7).o(tex=0.2)
+    s.stroke([(11, 9), (12.4, 20)], 1.5, w=0.8)
+    s.stroke([(21, 9), (20, 20)], -1.5, w=0.8)
+    s.px(path([(16, 8), (16, 21)]), LINEN, 2).o(ol=False)                                  # the centre seam
+    s.px([(14, 11), (14, 14), (14, 17)], BRASS, 6).o(ol=False)                             # pins
+    s.ell(16, 5, 2.6, 2.2, OAK, lo=2, hi=6)                                                # the neck knob
+    s.line([(16, 21.6), (16, 28)], 1.8, OAK, lo=2, hi=6)                                   # the pole
+    s.line([(16, 27), (8, 30.4)], 1.6, OAK, lo=1, hi=5)
+    s.line([(16, 27), (24, 30.4)], 1.6, OAK, lo=1, hi=5)
+    s.line([(16, 27), (16, 30.8)], 1.6, OAK, lo=2, hi=6)
+
+
+@fin("room style kit", "item_room_style_kit", None)
+def _(s):
+    """Silhouette: a tall roll of blue wall-cloth sewn with gold diamonds, standing, with a short stack of three square
+    floor tiles at its foot, pale stone on dark wood on pale stone. Everything needed to redo one room."""
+    s.poly([(5, 4), (17, 4), (17, 27), (5, 27)], FADEDBLUE, lo=2, hi=7)
+    s.ell(11, 4.4, 6, 2.2, FADEDBLUE, lo=1, hi=4)
+    s.ell(11, 4.4, 2.4, 0.9, FELT, lo=0, hi=2).o(ol=False)                                 # the roll's hollow
+    s.stroke([(7, 7), (7, 26)], 1.8, w=1.0)
+    s.stroke([(15.6, 7), (15.6, 26)], -1.6, w=0.9)
+    for y in (9, 14, 19, 24):
+        s.px([(9, y), (13, y)], GOLD, 6).o(ol=False)
+        s.px([(11, y + 2)], GOLD, 5).o(ol=False)
+    for k, rmp in enumerate((STONE, DARKWOOD, STONE)):                                     # the tile stack, bottom first
+        y = 28.6 - k * 3.4
+        s.poly([(13, y), (21, y + 2), (30, y - 1), (30, y - 3.4), (22, y - 5.6), (13, y - 2.6)], rmp, lo=2, hi=7).o(tex=0.3)
+        s.stroke([(13.6, y - 2.4), (21, y - 0.4), (29.6, y - 3.2)], -1.8, w=0.5)           # the tile's front edge
+    s.stroke([(16, 19.4), (22, 17.6), (27, 18.8)], 1.4, w=0.6)
+
+
+@fin("climber's dirk", "item_climbers_dirk", None)
+def _(s):
+    """Silhouette: a short broad dirk, a leaf of slate-grey steel, a stub guard, the grip wound in orange climbing
+    rope and an iron ring for a pommel: the Climber's set's own off-hand. Tibia's daggers are slim and jewelled."""
+    s.mute = 0.06
+    s.poly([(13.4, 17), (17.6, 21), (27.6, 8), (28.6, 3.4), (24, 4.4)], SLATE, lo=2, hi=7)   # the blade
+    s.stroke([(15.6, 18), (27, 5)], 1.6, w=0.5)
+    s.stroke([(17, 19.6), (27.6, 7)], -1.4, w=0.5)
+    s.line([(11, 15.4), (19, 23.4)], 2.2, SLATE, lo=2, hi=6)                               # the guard
+    rope(s, (8.6, 25.6), (13.6, 20.4), 3.8)
+    ring(s, 5.6, 28.4, 2.4)
+    s.px([(27, 4)], WHITE, 7).o(ol=False)
+
+
+B16 = ["first fall trophy, floor 1", "first fall trophy, floor 2", "one-of-a-kind trophy",
+       "pressed marsh flower", "fallen's rest flower", "token of the moot",
+       "old whiskers", "bramble berry", "mounted fish plaque", "summit flag", "trophy stand", "aquarium", "mannequin",
+       "room style kit", "climber's dirk"]
+BORROWS.update({"first fall trophy, floor 1": 9212, "first fall trophy, floor 2": 9212, "one-of-a-kind trophy": 5806,
+                "pressed marsh flower": 2981, "fallen's rest flower": 2981, "token of the moot": 2834, "old whiskers": 901,
+                "bramble berry": 3588, "mounted fish plaque": 2656, "summit flag": 2656, "trophy stand": 2786,
+                "aquarium": 2796, "mannequin": 2802, "room style kit": 2790, "climber's dirk": 3290})
+BATCHES["batch16"] = ("Batch 16: the First Fall trophies, keepsakes, the legendary fish and the shop's house pieces", B16,
+                      [x for n in B16 for x in (BORROWS[n], n)])
+
+
 def draw(name):
     s = Fine()
     FIN[name][2](s)
