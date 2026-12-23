@@ -88,6 +88,12 @@ def readiness(st: dict, want_hp: int, want_mana: int) -> list[str]:
     return why
 
 
+# the Axe-Lord's hall, walked point by point to find him (tools/raid_play.py AXE_HALL)
+AXE_HALL = [(1231, 1024, 4), (1222, 1021, 4), (1226, 1030, 4), (1239, 1024, 4), (1228, 1016, 4)]
+# health and mana potions a player of the class carries to a boss (tools/raid_play.py BOSS_SUPPLY_F2, the raid session)
+BOSS_LOAD = {"Vanguard": (50, 20), "Ranger": (40, 30), "Arcanist": (15, 70), "Mystic": (15, 70)}
+
+
 class Party:
     def __init__(self, testers, out: Path):
         self.m = {t.tag: t for t in testers}
@@ -280,6 +286,17 @@ class Party:
                       deaths={k: after[k]["died"] - before[k]["died"] for k in after})
         return all(t.st and t.st.get("z") == 4 for t in self.members())
 
+    def find_boss(self, boss, points):
+        """(raid session, 2026-12-23: the Axe-Lord wanders up to 11 tiles from his spawn, and the fight waited at the
+        spawn seeing nothing) the party walks the hall together, point by point, until a member sees the boss."""
+        for i, p in enumerate(points):
+            if self.seen(boss):
+                break
+            self.gather(p, f"the hall, looking for {boss} ({i + 1})")
+        s = self.seen(boss)
+        self.note("found", boss=boss, seen=s, at=HD.here(self.lead.st) if self.lead.st else None)
+        return tuple(HD.here(self.lead.st)) if s and self.lead.st else None
+
     def seen(self, boss):
         """The boss as any member sees it: (health %, position) or None."""
         for t in self.members():
@@ -358,7 +375,13 @@ class Party:
         2026-12-21, went out with none: the kit-up hands over weapons and tiers, not supplies)."""
         def fn(t):
             if always or t.needs_town():
-                t.town(f"party: stock up {why}")
+                # (raid session, 2026-12-23: the Mystic was stocked to 150 mana potions and drank 149 in one Horn Brute
+                # fight) a boss trip carries what a player of the class takes to one (raid_play.BOSS_SUPPLY_F2's numbers)
+                t.potion_cap = BOSS_LOAD.get(t.cls)
+                try:
+                    t.town(f"party: stock up {why}")
+                finally:
+                    t.potion_cap = None
         self.together(fn, f"stock up {why}")
         self.note("stocked", why=why, potions={t.tag: [HD.count(t.st, HD.HP_POTIONS), HD.count(t.st, HD.MANA_POTIONS)]
                                                 for t in self.members()})
@@ -412,7 +435,8 @@ class Party:
             self.ready_up("before the labyrinth" + (f" (try {attempt + 1})" if attempt else ""))
             self.gather("gate_pass_1", "the Pass again")
             if self.labyrinth():
-                res = self.fight("Axe-Lord of the Stair", HD.wp()["axe_lord_spawn"])
+                found = self.find_boss("Axe-Lord of the Stair", AXE_HALL)
+                res = self.fight("Axe-Lord of the Stair", found or HD.wp()["axe_lord_spawn"])
                 fights.append(res)
                 if res["killed"]:
                     break

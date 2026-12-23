@@ -803,6 +803,10 @@ class Tester:
         bh, bm = fill(room, budget, health_share(base[0], base[1], drank[0], drank[1]), count(st, HP_POTIONS),
                       count(st, MANA_POTIONS), oz(266, 2.7), oz(268, 2.7), each["health potion"], each["mana potion"],
                       least_h=base[0], least_m=base[1])
+        cap = getattr(self, "potion_cap", None)          # (raid session, 2026-12-23) a boss trip carries a player's load
+        if cap:
+            bh = max(0, min(bh, cap[0] - count(st, HP_POTIONS)))
+            bm = max(0, min(bm, cap[1] - count(st, MANA_POTIONS)))
         for n, k in (("health potion", bh), ("mana potion", bm)):
             if k > 0:
                 plan[n] = k
@@ -1812,10 +1816,10 @@ KNOWN_ANSWERS = {"yes", "no", "normal", "vanguard", "ranger", "arcanist", "mysti
     | {k for kinds in PREFER.values() for k in kinds}
 # questions the testers rightly never answer, each with its reason (a new entry needs one)
 NOT_FOR_TESTERS = {
-    "supplies or shards": "the Stair Camp quartermaster (FU3): not on the map yet",
+    "supplies or shards": "Quartermaster Reyne at the Stair Camp (FU3, on the map): the testers buy from Hearthgate's shops and Garrick; the camp's supplies and shard trade are not played yet",
     "board or bounty": "bounties: not built into the night run yet (coverage: Bounty Warden Cass)",
     "tasks or cancel or shop": "tasks: the task errand says the monster's name and report itself (head.py task_errand)",
-    "kennel or errand": "the kennel keeper (FU2): not on the map yet",
+    "kennel or errand": "the kennel keeper (FU2, on the map): the kennel stays closed until there is a beast to keep, and its errand is not played yet",
 }
 QUESTION_FILES = ("server/data-spirebound/npc", "server/data-spirebound/scripts/spirebound", "server/data-spirebound/lib/spirebound")
 
