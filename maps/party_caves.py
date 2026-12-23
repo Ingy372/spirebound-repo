@@ -26,6 +26,11 @@ the old plan so they cannot drift), the same crowd spots, the stairs and the lev
 them. Spot spacing keeps the party pull limit (tools/hunt_check.py): no tile is within notice range of three spots.
 The eight score at most 32% alike, and at most 34% against Floor 2's four (finished_check._likeness).
 Coordinates are the ground's own (after maps/floor1_plan.py widened the grounds). caves.dig_party digs them.
+
+The four solo caves that were still the ring (SOLO below, MW8's look at the cave level, 2026-12-23) are dug the same
+way: the Sunken Grotto (shore branches off a spring lake), the Root Hollow (a taproot with side roots), the Under-Hive
+(a comb of cells) and the Wallows (two mud basins and the runs between). They score at most 32% alike with each other
+and 34% with every other cave on Floors 1 and 2.
 """
 
 # spots: (name, x, y, r) in the old plan's group order; rests: (name, x, y, r); crowd: (x, y) in the old crowd order;
@@ -108,6 +113,70 @@ PLANS = {
 }
 
 
+# Four solo caves were the same ring too (MW8's look at the cave level, 2026-12-23): the Sunken Grotto, the Root
+# Hollow, the Under-Hive and the Wallows. Their packs keep their places, bands and routes (their danger is tuned:
+# tools/hunt_check.py); only what lies between them changes. moves: name -> (x, y, r) for clearings that move or
+# change size; add: extra quiet chambers (name, x, y, r, band); paths replace the old ones.
+SOLO = {
+    "TOADPOND": dict(                     # the Sunken Grotto: three shore branches off a spring lake, no way round
+        z=8, style=dict(chambers="round", wiggle=True, pockets=3, great=False,
+                        halls=[(36, 29, 9, 6)], pools=[(36, 29, 4, 2)]),
+        moves={"q2": (40, 61, 2)}, add=[("lk", 31, 29, 2, "middle"), ("wp", 32, 60, 2, "deep"), ("js", 68, 63, 1, "deep")],
+        paths=[("gn", "q4", 2), ("gn", "lk", 3), ("lk", "ge", 3), ("gn", "r41", 2), ("r41", "r40", 2),
+               ("r40", "q3", 2), ("q3", "r31", 1), ("r31", "r30", 2), ("r31", "wp", 1), ("ge", "x1", 2),
+               ("x1", "r00", 2), ("r00", "r01", 2), ("r01", "q0", 2), ("q0", "r10", 2), ("r10", "r11", 2),
+               ("ge", "x2", 3), ("x2", "js", 2), ("js", "q1", 2), ("q1", "r20", 2), ("r20", "r21", 2),
+               ("r21", "q2", 1)]),
+    "GLADE": dict(                        # the Root Hollow: one taproot east to west, side roots up and down, all dead ends
+        z=8, style=dict(chambers="round", wiggle=True, pockets=6, great=False),
+        moves={}, add=[("k1", 12, 31, 2, "deep"), ("k2", 30, 33, 2, "deep"), ("k4", 61, 20, 1, "deep")],
+        paths=[("q4", "k1", 3), ("k1", "rt", 3), ("rt", "k2", 3), ("k2", "re", 3), ("re", "x2", 3), ("x2", "rm", 2),
+               ("rm", "r20", 3), ("r20", "r21", 2), ("r21", "q2", 2), ("q4", "r00", 2), ("r00", "r01", 1),
+               ("q4", "r41", 2), ("r41", "r40", 1), ("k2", "q0", 2), ("q0", "r10", 2), ("re", "r31", 2),
+               ("r31", "q3", 1), ("x2", "r30", 2), ("rm", "x1", 2), ("rm", "k4", 2), ("k4", "r11", 2),
+               ("r11", "q1", 2)]),
+    "WASPS": dict(                        # the Under-Hive: a comb of small cells in the middle, the swarms round its rim
+        z=8, style=dict(chambers="round", wiggle=False, pockets=0, great=False),
+        moves={"um": (34, 24, 3), "q0": (28, 3, 2), "q1": (62, 8, 2), "q2": (60, 44, 2), "q3": (21, 44, 2),
+               "q4": (5, 26, 2)},
+        add=[("h1", 20, 10, 2, "middle"), ("h2", 30, 9, 2, "middle"), ("h3", 40, 11, 2, "middle"),
+             ("h4", 15, 20, 2, "middle"), ("h5", 25, 18, 2, "middle"), ("h6", 44, 21, 2, "middle"),
+             ("h7", 18, 31, 2, "deep"), ("h8", 27, 32, 2, "deep"), ("h9", 38, 33, 2, "deep"),
+             ("h10", 48, 33, 2, "deep"), ("h11", 33, 41, 2, "deep"), ("h12", 52, 13, 2, "deep")],
+        paths=[("h1", "h2", 1), ("h2", "h3", 1), ("h1", "h4", 1), ("h4", "h5", 1), ("h5", "h2", 1), ("h5", "um", 1),
+               ("um", "h3", 1), ("um", "h6", 1), ("h6", "uw", 2), ("h3", "h12", 1), ("h4", "h7", 1), ("h7", "h8", 1),
+               ("h8", "um", 1), ("h8", "h9", 1), ("h9", "h10", 1), ("h10", "uw", 1), ("h9", "h11", 1), ("h11", "us", 2),
+               ("r00", "r01", 2), ("r01", "h1", 2), ("q0", "h2", 2), ("r10", "r11", 2), ("r10", "h12", 2),
+               ("q1", "r11", 2), ("r20", "r21", 2), ("r20", "uw", 2), ("q2", "r21", 2), ("r30", "r31", 2),
+               ("r30", "h10", 2), ("q3", "r31", 2), ("r40", "r41", 2), ("r40", "q3", 2), ("q3", "h7", 2), ("q4", "h4", 2)]),
+    "BOARS": dict(                        # the Wallows: two wide mud basins joined by one trampled run past Old Tusk's
+        z=8, style=dict(chambers="round", wiggle=True, pockets=2, great=False,       # lair, and a run up the east side
+                        halls=[(3, 12, 11, 6), (19, 55, 14, 5)], pools=[(6, 15, 4, 2), (24, 57, 4, 1)]),
+        moves={"q2": (-1, 26, 3), "q0": (24, 20, 3)}, add=[],
+        paths=[("r00", "r01", 4), ("r00", "q2", 2), ("r01", "tusk", 3), ("tusk", "wm", 3), ("r21", "r20", 4),
+               ("r20", "wl", 3), ("wl", "wm", 4), ("wm", "wr", 4), ("wr", "q1", 3), ("wr", "r11", 3),
+               ("r11", "r10", 3), ("r10", "q0", 2)]),
+}
+
+
+def apply_solo(designs):
+    """The solo caves' plans: every clearing keeps its band, route and content (and its place unless moved)."""
+    for key, plan in SOLO.items():
+        d = designs[key]
+        z = plan["z"]
+        lv = d["levels"][z]
+        cl = []
+        for (n, x, y, r, band, route, content) in lv["clearings"]:
+            x, y, r = plan["moves"].get(n, (x, y, r))
+            cl.append((n, x, y, r, band, route, content))
+        cl += [(n, x, y, r, band, None, "rest") for n, x, y, r, band in plan["add"]]
+        names = {c[0] for c in cl}
+        for a, b, _w in plan["paths"]:
+            assert a in names and b in names, (key, a, b)
+        d["levels"][z] = dict(lv, clearings=cl, paths=list(plan["paths"]), style=plan["style"],
+            old_plan=lv)                             # designed.build draws the old plan's numbers first
+
+
 def apply(designs):
     """Replace each party level's clearings and paths with its plan (the groups and crowd spots taken over in order)."""
     for key, plan in PLANS.items():
@@ -125,3 +194,4 @@ def apply(designs):
         for a, b, _w in plan["paths"]:
             assert a in names and b in names, (key, a, b)
         d["levels"][z] = dict(lv, clearings=cl, paths=list(plan["paths"]), style=plan["style"])
+    apply_solo(designs)

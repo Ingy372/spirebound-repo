@@ -371,7 +371,7 @@ def dig_party(c, d, z, lv, named, cells, inner, origin):
     stairs = {(ox + l[1] + a_, oy + l[2] + b_) for l in d["links"] if z in (l[3], l[3] - 1)
               for a_ in range(-3, 4) for b_ in range(-3, 4)}
     pool -= stairs
-    pool -= {(p[0] + a_, p[1] + b_) for p in solid for a_ in range(-2, 3) for b_ in range(-2, 3)}
+    pool -= {(p[0] + a_, p[1] + b_) for p in named.values() for a_ in range(-2, 3) for b_ in range(-2, 3)}
     if pool:
         POOLS[(c["id"], z)] = pool & inner
     base = sorted(dug & inner)
@@ -388,18 +388,34 @@ def dig_party(c, d, z, lv, named, cells, inner, origin):
             dig(near, far, rng, 2, st["wiggle"])
         PENDING.append(dict(id=c["id"], z=z, spot=far, kind=FEATURES.get(c["id"], "shaft")))
     out = (dug & inner) | (cells & stairs)
-    seen, todo = set(), [p for p in solid if p in out]   # keep what joins up side to side (no tile met only corner-wise)
-    while todo:
-        t = todo.pop()
-        if t in seen or t not in out:
+    wet = POOLS.get((c["id"], z), set())
+    if wet:                                              # a lone rock left standing at a pool's edge becomes water
+        N4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
+        holes = {(t[0] + a, t[1] + b) for t in wet & out for a, b in N4} - out
+        holes = {t for t in holes & inner if sum((t[0] + a, t[1] + b) in out for a, b in N4) >= 3}
+        out |= holes
+        wet |= holes
+    seen, todo = set(), [p for p in solid if p in out]   # keep what joins up side to side (no tile met only corner-wise),
+    while todo:                                          # walking round the water, never through it (a strip of floor
+        t = todo.pop()                                   # cut off beyond a pool has no way out: underground_check)
+        if t in seen or t not in out or t in wet:
             continue
         seen.add(t)
         todo += [(t[0] + 1, t[1]), (t[0] - 1, t[1]), (t[0], t[1] + 1), (t[0], t[1] - 1)]
+    if wet:                                              # the water itself, where it lies against the kept floor
+        lake, todo = set(), [t for t in wet & out if any((t[0] + a, t[1] + b) in seen for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+        while todo:
+            t = todo.pop()
+            if t in lake or t not in out or t not in wet:
+                continue
+            lake.add(t)
+            todo += [(t[0] + 1, t[1]), (t[0] - 1, t[1]), (t[0], t[1] + 1), (t[0], t[1] - 1)]
+        seen |= lake
     return seen
 
 
 def vary(c, d, z, lv, named, cells, inner, origin):
-    if lv.get("style"):                               # a party cave with a plan of its own (maps/party_caves.py)
+    if lv.get("style"):                               # a cave with a plan of its own (maps/party_caves.py: party and solo)
         return dig_party(c, d, z, lv, named, cells, inner, origin)
     if not lv.get("party"):                           # only the party caves were the ring; the hunting levels keep
         # their plans (their monster pull is tuned: tools/hunt_check.py), but their deepest quiet clearing gets the

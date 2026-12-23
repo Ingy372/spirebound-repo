@@ -916,6 +916,9 @@ def build(m):
     import teasers
     teasers.build(m)                                  # FU2/FU3: the waiting quarter and the Stair Camp (first: their ground)
     caves.dress_designed(m)                           # MW5: each cave's feature chamber (shapes: maps/designed.py)
+    _pin("after_cave_features")                       # MW8 (2026-12-23): a cave's feature draws as many numbers as its
+    # shape asks, so a reshaped cave moved everything dressed after it, the hamlets' houses too (saved in the database);
+    # the numbers go back where the old caves left them (saved once, like the pins above)
     import outlines
     outlines.build(m)                                 # MW4: the grounds' borders grow out in wandering bulges
     import glades

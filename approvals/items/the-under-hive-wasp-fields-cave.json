@@ -1,0 +1,16 @@
+{
+  "id": "the-under-hive-wasp-fields-cave",
+  "title": "The Under-Hive (Wasp Fields' cave)",
+  "kind": "map",
+  "date": "2026-12-23",
+  "status": "open",
+  "ask": "A comb of small cells now: a cluster of round cells joined by narrow necks fills the middle, and the wasp swarms sit round its rim. Same wasps, same numbers. Does it look like the inside of a hive?",
+  "recommend": "Keep it.",
+  "old": [
+    ".local/review/caves/solo_old_1154_1174_8.png"
+  ],
+  "new": [
+    ".local/review/caves/solo_new_1154_1174_8.png"
+  ],
+  "pictures": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "the-root-hollow-sproutling-glade-s-cave",
+  "title": "The Root Hollow (Sproutling Glade's cave)",
+  "kind": "map",
+  "date": "2026-12-23",
+  "status": "open",
+  "ask": "A taproot now: one long root runs east to west under the glade, and side roots go up and down from it to the sproutling chambers, each one a dead end. Same sproutlings, same numbers. Does it read as roots?",
+  "recommend": "Keep it.",
+  "old": [
+    ".local/review/caves/solo_old_1180_1340_8.png"
+  ],
+  "new": [
+    ".local/review/caves/solo_new_1180_1340_8.png"
+  ],
+  "pictures": []
+}

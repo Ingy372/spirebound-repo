@@ -176,7 +176,11 @@ def build(m, c):
     order = sorted(d["levels"], key=lambda z: (z != Z, z))      # the surface first: a hill keeps clear of its valleys
     for z in order:
         lv = d["levels"][z]
-        cells, named, box, gate = _carve(c, d, z, lv, rng, below=lv_cells[Z][0] if z < Z else None)
+        if lv.get("old_plan"):                       # MW8: a solo cave with a plan of its own (maps/party_caves.py) draws
+            _carve(c, d, z, lv["old_plan"], rng)     # the old plan's numbers and throws them away, then digs from its own,
+            cells, named, box, gate = _carve(c, d, z, lv, random.Random(sum(map(ord, c["id"])) * 7919 + z))
+        else:                                        # so the ground above and everything after it stay as they were
+            cells, named, box, gate = _carve(c, d, z, lv, rng, below=lv_cells[Z][0] if z < Z else None)
         if z != Z:
             used = [t for t in box if (t[0], t[1], z) in m.ground]
             if used:

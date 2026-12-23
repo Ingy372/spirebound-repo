@@ -292,7 +292,7 @@
 	<monster centerx="1370" centery="1283" centerz="8" radius="2">
 		<monster name="Hopper Toad" x="0" y="0" z="8" spawntime="22" />
 		<monster name="Hopper Toad" x="0" y="-1" z="8" spawntime="22" />
-		<monster name="Hopper Toad" x="0" y="1" z="8" spawntime="22" />
+		<monster name="Hopper Toad" x="1" y="0" z="8" spawntime="22" />
 	</monster>
 	<monster centerx="1350" centery="1302" centerz="8" radius="2">
 		<monster name="Hopper Toad" x="0" y="0" z="8" spawntime="22" />
@@ -307,8 +307,8 @@
 	</monster>
 	<monster centerx="1337" centery="1302" centerz="8" radius="2">
 		<monster name="Hopper Toad" x="0" y="0" z="8" spawntime="22" />
-		<monster name="Hopper Toad" x="-1" y="0" z="8" spawntime="22" />
 		<monster name="Hopper Toad" x="0" y="-1" z="8" spawntime="22" />
+		<monster name="Hopper Toad" x="1" y="0" z="8" spawntime="22" />
 	</monster>
 	<monster centerx="1317" centery="1302" centerz="8" radius="2">
 		<monster name="Hopper Toad" x="0" y="0" z="8" spawntime="22" />
@@ -341,7 +341,7 @@
 	</monster>
 	<monster centerx="1308" centery="1259" centerz="8" radius="2">
 		<monster name="Hopper Toad" x="0" y="0" z="8" spawntime="22" />
-		<monster name="Hopper Toad" x="0" y="-1" z="8" spawntime="22" />
+		<monster name="Hopper Toad" x="0" y="1" z="8" spawntime="22" />
 	</monster>
 	<monster centerx="1352" centery="1260" centerz="8" radius="2">
 		<monster name="Hopper Toad" x="0" y="0" z="8" spawntime="22" />
@@ -350,7 +350,7 @@
 	<monster centerx="1355" centery="1260" centerz="8" radius="2">
 		<monster name="Hopper Toad" x="0" y="0" z="8" spawntime="22" />
 		<monster name="Hopper Toad" x="-1" y="0" z="8" spawntime="22" />
-		<monster name="Hopper Toad" x="0" y="-1" z="8" spawntime="22" />
+		<monster name="Hopper Toad" x="0" y="1" z="8" spawntime="22" />
 	</monster>
 	<monster centerx="1350" centery="1284" centerz="8" radius="2">
 		<monster name="Hopper Toad" x="0" y="0" z="8" spawntime="22" />
@@ -484,8 +484,8 @@
 	</monster>
 	<monster centerx="1185" centery="1392" centerz="8" radius="2">
 		<monster name="Sproutling" x="0" y="0" z="8" spawntime="22" />
+		<monster name="Sproutling" x="-1" y="0" z="8" spawntime="22" />
 		<monster name="Sproutling" x="0" y="-1" z="8" spawntime="22" />
-		<monster name="Sproutling" x="0" y="1" z="8" spawntime="22" />
 	</monster>
 	<monster centerx="1225" centery="1360" centerz="8" radius="2">
 		<monster name="Sproutling" x="0" y="0" z="8" spawntime="22" />
@@ -629,9 +629,9 @@
 	</monster>
 	<monster centerx="1165" centery="1178" centerz="8" radius="2">
 		<monster name="Meadow Wasp" x="0" y="0" z="8" spawntime="22" />
+		<monster name="Meadow Wasp" x="-1" y="0" z="8" spawntime="22" />
 		<monster name="Meadow Wasp" x="0" y="-1" z="8" spawntime="22" />
 		<monster name="Meadow Wasp" x="0" y="1" z="8" spawntime="22" />
-		<monster name="Meadow Wasp" x="1" y="0" z="8" spawntime="22" />
 	</monster>
 	<monster centerx="1205" centery="1178" centerz="8" radius="2">
 		<monster name="Meadow Wasp" x="0" y="0" z="8" spawntime="22" />
@@ -659,7 +659,7 @@
 		<monster name="Meadow Wasp" x="0" y="0" z="8" spawntime="22" />
 		<monster name="Meadow Wasp" x="-1" y="0" z="8" spawntime="22" />
 		<monster name="Meadow Wasp" x="0" y="-1" z="8" spawntime="22" />
-		<monster name="Meadow Wasp" x="0" y="1" z="8" spawntime="22" />
+		<monster name="Meadow Wasp" x="-2" y="0" z="8" spawntime="22" />
 	</monster>
 	<monster centerx="1230" centery="1203" centerz="8" radius="2">
 		<monster name="Meadow Wasp" x="0" y="0" z="8" spawntime="22" />
@@ -685,9 +685,9 @@
 	</monster>
 	<monster centerx="1227" centery="1213" centerz="8" radius="2">
 		<monster name="Meadow Wasp" x="0" y="0" z="8" spawntime="22" />
+		<monster name="Meadow Wasp" x="-1" y="0" z="8" spawntime="22" />
 		<monster name="Meadow Wasp" x="0" y="-1" z="8" spawntime="22" />
 		<monster name="Meadow Wasp" x="0" y="1" z="8" spawntime="22" />
-		<monster name="Meadow Wasp" x="1" y="0" z="8" spawntime="22" />
 	</monster>
 	<monster centerx="1205" centery="1231" centerz="8" radius="2">
 		<monster name="Meadow Wasp" x="0" y="0" z="8" spawntime="22" />
@@ -715,7 +715,7 @@
 		<monster name="Meadow Wasp" x="0" y="0" z="8" spawntime="22" />
 		<monster name="Meadow Wasp" x="-1" y="0" z="8" spawntime="22" />
 		<monster name="Meadow Wasp" x="0" y="-1" z="8" spawntime="22" />
-		<monster name="Meadow Wasp" x="0" y="1" z="8" spawntime="22" />
+		<monster name="Meadow Wasp" x="1" y="0" z="8" spawntime="22" />
 	</monster>
 	<monster centerx="1170" centery="1231" centerz="8" radius="2">
 		<monster name="Meadow Wasp" x="0" y="0" z="8" spawntime="22" />
@@ -741,9 +741,9 @@
 	</monster>
 	<monster centerx="1157" centery="1231" centerz="8" radius="2">
 		<monster name="Meadow Wasp" x="0" y="0" z="8" spawntime="22" />
-		<monster name="Meadow Wasp" x="-1" y="0" z="8" spawntime="22" />
 		<monster name="Meadow Wasp" x="0" y="-1" z="8" spawntime="22" />
-		<monster name="Meadow Wasp" x="0" y="1" z="8" spawntime="22" />
+		<monster name="Meadow Wasp" x="1" y="0" z="8" spawntime="22" />
+		<monster name="Meadow Wasp" x="0" y="-2" z="8" spawntime="22" />
 	</monster>
 	<monster centerx="1143" centery="1358" centerz="7" radius="2">
 		<monster name="Bristle Boar" x="0" y="0" z="7" spawntime="20" />
