@@ -120,8 +120,26 @@ if __name__ == "__main__":
     # overlays, 4457-4468 the solid rock faces, which is what we want (they block walking like the rock itself)
     rock = {i: [j for j in v if 4457 <= j <= 4468] for i, v in items.items()}
     sets["mountain"] = learn(ground, rock, {1128}, GRASS)
+    # the natural grounds against each other (Map.soft_edges, 2026-12-23): learned where Canary's map lays them, each set
+    # one run of twelve numbers; a corner the map never uses alone is filled in from the run
+    keys = ["N", "E", "S", "W", "dNW", "dNE", "dSW", "dSE", "iNW", "iNE", "iSW", "iSE"]
+    cave, rocksoil = set(range(351, 356)), set(range(4394, 4411))
+    soft = {"cave": (cave, {103, 429, 436} | rocksoil, range(4785, 4797)),
+            "dirt": ({103}, {408, 416, 429, 430, 436, 870, 6388}, range(4656, 4668)),
+            "dry": ({970, 971, 972}, {103}, [994, 1005, 1004, 995, *range(996, 1004)]),
+            "rocksoil": (rocksoil, {103} | cave, range(4503, 4515)),
+            "sand": ({104}, rocksoil | {103}, range(4585, 4597)),
+            "swamp": ({4680, 4740, 4741}, set(ground.values()) - {4680, 4740, 4741}, range(4702, 4714))}
+    for name, (overlay, on, run) in soft.items():
+        run = dict(zip(keys, run))
+        seen = learn(ground, {p: [i for i in v if i in run.values()] for p, v in items.items()}, overlay, on)
+        odd = {k: v for k, v in seen.items() if run[k] != v}
+        print(name, len(seen), "of 12 seen in the map; not as the run has them:", odd or "none")
+        sets[name] = run
     for k, v in sets.items():
         print(k, len(v), dict(sorted(v.items())))
     out = ROOT / "tools" / "ground_edges.json"
-    out.write_text(json.dumps({"_about": "edge pieces where grounds meet; learned by tools/learn_ground_edges.py", **sets}, indent=1))
+    out.write_text(json.dumps({"_about": "edge pieces where grounds meet; learned by tools/learn_ground_edges.py (mountain: the rock-face pieces "
+                              "round mountain ground 1128). cave, dirt, dry, rocksoil, sand, swamp: the natural grounds "
+                              "against each other (Map.soft_edges)", **sets}, indent=1))
     print("->", out)

@@ -719,6 +719,54 @@ class Map:
             if add:
                 self.items[(x, y, z)] = [(i, b"") for i in add] + list(here)
 
+    # the floors whose natural grounds get soft edges against each other (soft_edges below). Add 1 to switch it on for
+    # Floor 1 too.
+    SOFT_EDGE_FLOORS = {2}
+    # which ground lies over which, lowest first (the names are sets in tools/ground_edges.json); BARE_UNDER has no
+    # edge pieces of its own, so everything else spills over it
+    SOFT_ORDER = [("cave", set(range(351, 356))), ("dirt", {103}), ("dry", {970, 971, 972}),
+                  ("rocksoil", set(range(4394, 4411))), ("sand", {104}), ("swamp", {4680, 4740, 4741})]
+    BARE_UNDER = {280, 4584, 6388} | set(range(7062, 7067)) | set(range(20374, 20380))
+
+    def soft_edges(self):
+        """Soft edges between the natural grounds themselves (Jay's bar for Floor 2, 2026-12-23): sand over rock soil over
+        dry earth over dirt, instead of square steps. Same pieces as Canary's map (tools/ground_edges.json), all of them
+        walked over. Last of all and under everything already on the tile, so no object, sign or door is affected."""
+        import json
+        sets = json.loads((Path(__file__).resolve().parent / "ground_edges.json").read_text())
+        rank = {g: 0 for g in self.BARE_UNDER}
+        for k, (_name, gids) in enumerate(self.SOFT_ORDER):
+            rank.update({g: k + 1 for g in gids})
+        edges = [None] + [sets[name] for name, _g in self.SOFT_ORDER]
+        d8 = {"N": (0, -1), "E": (1, 0), "S": (0, 1), "W": (-1, 0), "NW": (-1, -1), "NE": (1, -1), "SE": (1, 1), "SW": (-1, 1)}
+        adj = {"NW": ("N", "W"), "NE": ("N", "E"), "SW": ("S", "W"), "SE": ("S", "E")}
+        walled = {p for p, its in self.items.items() if any(i in WALL_IDS for i, _a in its)}
+        laid = 0
+        for (x, y, z), g in list(self.ground.items()):
+            floor = 1 if x < 2000 else (x - 2000) // 400 + 2
+            mine = rank.get(g)
+            if floor not in self.SOFT_EDGE_FLOORS or mine is None or (x, y, z) in walled or (x, y, z) in self.house:
+                continue
+            over = {}
+            for d, (dx, dy) in d8.items():
+                q = (x + dx, y + dy, z)
+                r = rank.get(self.ground.get(q), 0)
+                if r > mine and q not in walled:
+                    over.setdefault(r, set()).add(d)
+            add = []
+            for r in sorted(over):                       # the lower ground's edge first, the one on top last
+                nb, e, covered = over[r], edges[r], set()
+                for c, (a, b) in adj.items():
+                    if a in nb and b in nb:
+                        add.append(e["i" + c])
+                        covered |= {a, b}
+                add += [e[d] for d in "NESW" if d in nb and d not in covered]
+                add += [e["d" + c] for c, (a, b) in adj.items() if c in nb and a not in nb and b not in nb]
+            if add:
+                self.items[(x, y, z)] = [(i, b"") for i in add] + list(self.items.get((x, y, z), []))
+                laid += 1
+        return laid
+
     HEARTH_OVEN = 2535       # QA1b: every house gets a kitchen oven, a cooking station (tools/gen_depth.py FIRES)
     HEARTH_IDS = {1996, 1997, 2002, 2003, 2113, 2535, 2536, 2537, 2538, 2539, 2540, 2541, 2542, 30965}
 
@@ -776,6 +824,7 @@ class Map:
             self.complete_objects()
             self.chimneys()
             self.mud_ropes()                    # 2026-12-23: no mud a rope lifts a player off (onto a roof)
+            self.soft_edges()                   # ... no square steps where earth, dirt, sand, rock soil and swamp meet
             self._finished = True
 
     MUD, EARTH = 17238, 103
