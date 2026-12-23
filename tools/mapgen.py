@@ -1323,6 +1323,24 @@ def movable_in_houses(m: Map):
     return out
 
 
+def blocked_floors(m: Map):
+    """2026-12-23 (a house cat's spawn could not be stood on): every house tile whose ground blocks the way (a house
+    floor nobody can walk on), and every NPC whose spawn tile blocks. None when no appearances file is on this machine."""
+    import wilds
+    try:
+        block = wilds.blockers()
+    except Exception:                                  # noqa: BLE001 - no appearances file: the hand list is no proof
+        return None
+    if wilds.appearances_file(ROOT) is None:
+        return None
+    WATERY = set(ID["water"]) | set(range(4597, 4645))   # a house's pond (the manor's roof garden) is water on purpose
+    out = [f"house {hid} floor at {p} is ground {m.ground[p]}, which blocks the way"
+           for p, hid in sorted(m.house.items()) if m.ground.get(p) in block and m.ground.get(p) not in WATERY]
+    out += [f"{name}'s spawn at {pos} is ground {m.ground.get(pos)}, which blocks the way"
+            for name, pos in m.npcs if m.ground.get(pos) in block]
+    return out
+
+
 def check_ids(m: Map, appearances_path: str):
     import appearances
     items = appearances.load(appearances_path)
@@ -1454,6 +1472,12 @@ def main(argv):
             sys.exit(f"FAIL: {len(loose)} movable items on house tiles (the engine throws them away on boot)")
         else:
             print("house tiles: nothing movable on any (python tools/mapgen.py)")
+        stuck = blocked_floors(m)            # 2026-12-23: the house set's first floors blocked the way (~540 tiles)
+        if stuck:
+            print("\n".join(stuck[:20]))
+            sys.exit(f"FAIL: {len(stuck)} house floors or NPC spawns that cannot be stood on")
+        elif stuck is not None:
+            print("house floors and NPC spawns: every one can be stood on (python tools/mapgen.py)")
     out = m.write()
     m.preview()
     print(f"map: {len(m.ground)} tiles, {sum(len(v) for v in m.items.values())} items, {len(m.houses)} houses, "

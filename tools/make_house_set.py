@@ -222,7 +222,11 @@ FRAME_MS = 180                 # each frame of a moving piece
 WALK = [32996, 32997, 32998, 32999, 33000, 33001, 33091, 33092, 33131, 33132, 33133, 33134, 33135, 33136, 33137, 33138,
         33139, 33141, 33142, 33143, 33144, 33145, 33146, 33147, 33148, 33276, 33277, 33684, 33685, 33705, 33706, 33723,
         33727, 33728, 33729, 33730]
-SPARE = {"floor_parquet": 20012, "floor_stone": 20013, "floor_stone_ring_nw": 20014, "floor_stone_ring_ne": 20015,
+# 2026-12-23 (the FB4 NPC test: a house cat's spawn at 1265,1313,7 could not be stood on): 20012 to 20015, the first
+# parquet, stone and two ring floors, are grounds Tibia marks as blocking, so ~540 tiles of furnished floor in nine houses
+# and halls could not be walked. They are now 32859 to 32862: unnamed grounds that walk at normal speed, on no map.
+# check_spares() refuses a floor that blocks or is slow, and a walk-over piece that blocks, whenever the set is built.
+SPARE = {"floor_parquet": 32859, "floor_stone": 32860, "floor_stone_ring_nw": 32861, "floor_stone_ring_ne": 32862,
          "floor_stone_ring_sw": 20232, "floor_stone_ring_se": 20658,
          "house_hearth": 33296, "house_statue": 20661, "house_songbird": 20659, "house_chandelier": 32539,
          "house_chimney": 33297}         # HB14: blocks and can't be moved, like the hearth; stands on the roof over it
@@ -251,6 +255,31 @@ APPROVED = True
 # Pieces drawn after that approval wait for Jay's own yes (the approvals page): the installer leaves them out and the map
 # build leaves them off the map, so no Tibia stand-in ever shows; SPIRE_HOUSESET_TEST=1 takes them in for a test copy.
 PENDING: set[str] = set()         # HB14's chimney: Jay, 2026-12-22: "chimney and hawk cowl are approved"
+
+
+def check_spares():
+    """Each spare item must behave as its piece does (HOUSE_SET H6): a floor is a ground that does not block and walks
+    at normal speed, a walk-over piece does not block. Reads the game's appearances file when it is on this PC; returns
+    the faults (empty when the file is missing)."""
+    sys.path.insert(0, str(ROOT / "maps"))
+    try:
+        import appearances
+        import wilds
+        path = wilds.appearances_file(ROOT)
+        if path is None:
+            return []
+        app = appearances.load(str(path))
+    except (ImportError, OSError, StopIteration):
+        return []
+    faults = []
+    for name, iid in SPARE.items():
+        flags = app.get(iid, ({}, ""))[0]
+        if name.startswith("floor_stone") or name == "floor_parquet":
+            if "bank" not in flags or flags.get("unpass") or flags.get("bank", 0) > 120:
+                faults.append(f"{name} ({iid}) is not a walkable ground at normal speed: {flags}")
+        elif name in _walkers and flags.get("unpass"):
+            faults.append(f"{name} ({iid}) blocks the way but is a walk-over piece: {flags}")
+    return faults
 
 
 def piece_ready(name: str) -> bool:
@@ -323,6 +352,9 @@ def main():
     for name, im in ps.items():
         im.save(OUT / f"{name}.png")
     print(f"make_house_set: {len(ps)} flat pieces in {OUT.relative_to(ROOT)}")
+    faults = check_spares()
+    if faults:
+        sys.exit("make_house_set: spare items that do not behave as their pieces:\n  " + "\n  ".join(faults))
     if "--sheet" in sys.argv:
         n, s = write_sheets()
         print(f"make_house_set: {n} game sprites in {s} sheets in {GAME.relative_to(ROOT)} (approved: {APPROVED})")

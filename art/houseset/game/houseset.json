@@ -16,7 +16,7 @@
    "sprite": 0,
    "frames": 1,
    "frame_ms": 180,
-   "item": 20012
+   "item": 32859
   },
   {
    "name": "floor_parquet_border_n",
@@ -79,21 +79,21 @@
    "sprite": 9,
    "frames": 1,
    "frame_ms": 180,
-   "item": 20013
+   "item": 32860
   },
   {
    "name": "floor_stone_ring_nw",
    "sprite": 10,
    "frames": 1,
    "frame_ms": 180,
-   "item": 20014
+   "item": 32861
   },
   {
    "name": "floor_stone_ring_ne",
    "sprite": 11,
    "frames": 1,
    "frame_ms": 180,
-   "item": 20015
+   "item": 32862
   },
   {
    "name": "floor_stone_ring_sw",
