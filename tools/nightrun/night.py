@@ -456,9 +456,20 @@ def party(argv):
     for t in testers:
         for i in range(3):
             NC.path(t.tag, i).unlink(missing_ok=True)
-    kit_up(testers, out, tags)
-    pt = PT.Party(testers, out)
+    # (2026-12-22) the stop button stops a party run too: the Axe-Lord rerun went on after night.py stop, because only
+    # the band run looked for the STOP file; this sets every tester's stop flag, so each logs out at its next step
+    done = threading.Event()
+
+    def watch_stop():
+        while not done.wait(5):
+            if STOP.exists() or NC.jay_playing():
+                for t in testers:
+                    t.stop_flag.set()
+                return
+    threading.Thread(target=watch_stop, daemon=True).start()
     try:
+        kit_up(testers, out, tags)     # inside the try: a stop during the kit-up still logs everyone out and writes the report
+        pt = PT.Party(testers, out)
         pt.play(hours)
     except HD.StopRun:
         pass
@@ -468,6 +479,7 @@ def party(argv):
                 t.client.stop()
             except Exception:
                 pass
+        done.set()
         finish(out, testers, tags, {}, RP, count_run=False, save_climb=False)
         (out / "party.md").write_text("\n".join(PT.report(out)) + "\n", encoding="utf-8")
         keep_awake(False)
