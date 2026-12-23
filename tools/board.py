@@ -51,6 +51,11 @@ KEEP_NUMBERS = 7 * 24 * 3600
 LOCK_TIMEOUT = 20.0
 LOCK_STALE = 30.0
 SAFE_REMOVE_LIMIT = 200
+# The three record files every session ticks into. A claim on one is meant for the minute it takes to write it
+# (2026-12-23: one session held all three for hours and two others could not tick finished work). Held longer
+# than RECORD_HOLD, such a claim no longer blocks: the next claim takes it over with a warning, and status says so.
+RECORD_FILES = ("ROADMAP.md", "ROADMAP_DONE.md", "PROGRESS.md")
+RECORD_HOLD = 10 * 60
 THINGS = ("live-server", "test-server", "night-server", "client", "map-build")
 SNAP_PREFIX = "spire_snapshot_"
 TEMP_PREFIX = "spire_temp_"
@@ -301,14 +306,24 @@ def clock(t):
     return datetime.datetime.fromtimestamp(t).strftime("%H:%M")
 
 
-def holders(data, thing, me=None, now=None):
-    """Active claims by others that overlap this thing: list of (session, claim)."""
+def long_held(c, now=None):
+    """A claim on one of the record files held longer than RECORD_HOLD (it no longer blocks)."""
+    return c["thing"] in RECORD_FILES and (now or time.time()) - c["since"] > RECORD_HOLD
+
+
+def holders(data, thing, me=None, now=None, long_out=None):
+    """Active claims by others that overlap this thing: list of (session, claim). Record-file claims held too
+    long are left out (and put in long_out, if given)."""
     out = []
     for name, s in data["sessions"].items():
         if name == me or not active(s, now):
             continue
         for c in s.get("claims", []):
             if overlaps(thing, c["thing"]):
+                if long_held(c, now):
+                    if long_out is not None:
+                        long_out.append((name, c))
+                    continue
                 out.append((name, c))
     return out
 
@@ -345,6 +360,8 @@ def show(data, me=None):
         print("- %s%s: %s  (last heard %s)%s" % (name, tag, s.get("what", ""), ago(s.get("seen", 0), now), state))
         for c in s.get("claims", []):
             extra = "  forced: %s" % c["force"] if c.get("force") else ""
+            if long_held(c, now):
+                extra += "  [record file held over %d minutes: no longer blocks; release it]" % (RECORD_HOLD // 60)
             print("    holds %s since %s%s" % (c["thing"], clock(c["since"]), extra))
     if data["temp_dirs"]:
         print("Registered temporary folders:")
@@ -371,7 +388,14 @@ def cmd_claim(a):
             if any(c["thing"] == t for c in mine):
                 print("You already hold %s." % t)
                 continue
-            hit = holders(data, t, me)
+            gone = []
+            hit = holders(data, t, me, long_out=gone)
+            for name, c in gone:
+                print("WARNING %s: '%s' has held it since %s (%s), longer than the %d minutes a record file is held; "
+                      "taken over" % (t, name, clock(c["since"]), ago(c["since"]), RECORD_HOLD // 60))
+                note(data, me, "took over %s from %s (held %s, record files are held at most %d minutes)"
+                     % (t, name, ago(c["since"]), RECORD_HOLD // 60))
+                data["sessions"][name]["claims"] = [x for x in data["sessions"][name].get("claims", []) if x is not c]
             if hit and not a.force:
                 refused += 1
                 for name, c in hit:
@@ -386,6 +410,9 @@ def cmd_claim(a):
                 print("FORCED %s over %s (reason recorded: %s)" % (t, ", ".join(n for n, _ in hit), a.force))
             else:
                 print("Claimed %s." % t)
+            if t in RECORD_FILES:
+                print("  (a record file: write it and release it within %d minutes, or the next claim takes it over)"
+                      % (RECORD_HOLD // 60))
             mine.append(claim)
         if refused:
             print("Refused %d. Wait, work on something else, or ask; --force \"reason\" overrides." % refused)
@@ -837,6 +864,21 @@ def selftest(real_render=True):
            "check names the claimed file only", out)
         c, out = run("--as", "beta", "claim", "maps/scenery.py", "--force", "self-test override")
         ok(c == 0 and "FORCED" in out, "--force overrides and records the reason", out)
+        # 2b. a record file held over 10 minutes no longer blocks: the next claim takes it over with a warning
+        run("--as", "alpha", "claim", "ROADMAP.md")
+        c, out = run("--as", "beta", "claim", "ROADMAP.md")
+        ok(c == 2, "a fresh claim on a record file still blocks", out)
+        edit_sheet(lambda d: [x.__setitem__("since", time.time() - 11 * 60)
+                              for x in d["sessions"]["alpha"]["claims"] if x["thing"] == "ROADMAP.md"])
+        c, out = run("status")
+        ok("no longer blocks" in out, "status marks a record file held over 10 minutes", out)
+        c, out = run("--as", "beta", "check", "ROADMAP.md")
+        ok(c == 0, "check does not count a record file held over 10 minutes", out)
+        c, out = run("--as", "beta", "claim", "ROADMAP.md")
+        ok(c == 0 and "WARNING" in out and "taken over" in out, "a record file held over 10 minutes is taken over", out)
+        c, out = run("--as", "gamma", "claim", "ROADMAP.md")
+        ok(c == 2 and "beta" in out, "after the takeover the new holder blocks as usual", out)
+        run("--as", "beta", "release", "ROADMAP.md")
         # 3. a stale claim no longer blocks; an expired one is removed
         edit_sheet(lambda d: d["sessions"]["alpha"].__setitem__("seen", time.time() - 4 * 3600))
         c, out = run("--as", "gamma", "claim", "maps/wilds.py")
