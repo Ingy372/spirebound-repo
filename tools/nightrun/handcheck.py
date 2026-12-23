@@ -58,7 +58,7 @@ def selftest() -> bool:
     # the server tells only Pilot accounts of a boss's marks, and still lays the boss's own marks
     dev = (ROOT / "server/data-spirebound/scripts/spirebound/dev_pilot.lua").read_text(encoding="utf-8")
     wiring += [w for w in ('"pilot marks: " .. table.concat(parts, " ") .. " in "', "if isPilotAccount(c) then",
-                           "return markTiles(bossId, tiles, minDmg, maxDmg, minMs)") if w not in dev]
+                           "return markTiles(bossId, tiles, minDmg, maxDmg, minMs, opts)") if w not in dev]   # (FB1: opts carries a flood's water)
     # (the lead, 2026-12-22) right-sized shopping and leaving a hunt when the potions are gone
     wiring += [w for w in ("local lb = step.leaveBelow", "hunt: leaving, potions nearly gone", "idx = #plan.steps") if w not in pilot]
     head_src = (ROOT / "tools/nightrun/head.py").read_text(encoding="utf-8")
@@ -81,6 +81,7 @@ def selftest() -> bool:
             (HD.fill(300, 1_000, 0.3, 0, 0, 2.7, 2.7, 50, 56), (5, 13), "the gold runs out first"),
             (HD.fill(50, 10**6, 0.5, 10, 10, 2.7, 2.7, 50, 56), (9, 9), "what it carries weighs nothing more"),
             (HD.fill(0, 10**6, 0.5, 0, 0, 2.7, 2.7, 50, 56), (0, 0), "no room, nothing"),
+            (HD.fill(180, 8000, 0.1, 0, 0, 2.7, 2.7, 50, 56, 4, 70), (7, 59), "a least that does not fit still fills (night 2026-12-23)"),
             (round(HD.health_share(20, 15, 0, 0), 3), round(20 / 35, 3), "first trip: SUPPLY's split"),
             (round(HD.health_share(4, 70, 0, 300), 3), round(4 / 374, 3), "later: its own drinking"),
             (HD.junk([(1, 1), (2, 1), (3, 1)], {1: 10, 2: 200}.get, {1: 30, 2: 20, 3: 40}.get, set(), True), [1],

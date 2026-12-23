@@ -292,6 +292,12 @@ def fill(room_oz: float, gold: int, share_h: float, have_h: int, have_m: int, oz
     split share_h : 1 - share_h (never less than least_h / least_m while they fit); potions it already has weigh nothing
     more."""
     best = (0, 0)
+    # (night run 2026-12-23) the least (a caster's 70 mana potions) may not fit the room or the purse: then every size
+    # failed and it bought nothing at all, and the casters left town dry 60 times with 8,000 gold in the bank. A least
+    # that cannot be met is dropped: it fills what fits, split by share
+    need_h, need_m = max(0, least_h - have_h), max(0, least_m - have_m)
+    if need_h * oz_h + need_m * oz_m > room_oz or need_h * price_h + need_m * price_m > gold:
+        least_h = least_m = 0
     lo, hi = 0, int(max(0, room_oz) / max(0.01, min(oz_h, oz_m))) + 1
     while lo <= hi:                                     # the largest total that fits both the room and the gold
         k = (lo + hi) // 2
@@ -780,6 +786,11 @@ class Tester:
         room = (st.get("cap", 0) - max(LOOT_ROOM_MIN, LOOT_ROOM_SHARE * cap_total)
                 - plan.get("ham", 0) * oz(3582, 20.0) - plan.get("arrow", 0) * oz(3447, 0.7))
         base = SUPPLY[self.cls]
+        # (night run 2026-12-23) the Ranger's arrows and loot left less than the loot share free, so it bought no potions
+        # at all: the room kept for loot never comes before the least potions it needs
+        least_oz = max(0, base[0] - count(st, HP_POTIONS)) * oz(266, 2.7) + max(0, base[1] - count(st, MANA_POTIONS)) * oz(268, 2.7)
+        if room < least_oz:
+            room = min(least_oz, st.get("cap", 0) - plan.get("ham", 0) * oz(3582, 20.0) - plan.get("arrow", 0) * oz(3447, 0.7))
         drank = getattr(self, "drank", (0, 0))
         bh, bm = fill(room, budget, health_share(base[0], base[1], drank[0], drank[1]), count(st, HP_POTIONS),
                       count(st, MANA_POTIONS), oz(266, 2.7), oz(268, 2.7), each["health potion"], each["mana potion"],
@@ -1800,7 +1811,9 @@ def dodge_selftest(bosses_text=None) -> bool:
     warning smoke off a tile, so the autopilot goes by the boss's warning yell (WARN_WORDS in
     client/modules/game_autopilot/autopilot.lua): every attack in scripts/spirebound/bosses_floor2.lua that marks tiles
     (SpireBoss.markTiles) must yell words the autopilot knows."""
-    text = bosses_text if bosses_text is not None else (ROOT / "server/data-spirebound/scripts/spirebound/bosses_floor2.lua").read_text(encoding="utf-8")
+    text = bosses_text if bosses_text is not None else "\n".join(
+        (ROOT / "server/data-spirebound/scripts/spirebound" / f).read_text(encoding="utf-8")
+        for f in ("bosses_floor2.lua", "underkeep_bosses.lua"))   # FB1: the Underkeep's flood marks tiles too
     pilot = (ROOT / "client/modules/game_autopilot/autopilot.lua").read_text(encoding="utf-8")
     m = re.search(r"WARN_WORDS\s*=\s*\{(.*?)\n\}", pilot, re.S)
     words = re.findall(r"\['([^']+)'\]\s*=\s*'\w+'", m.group(1)) if m else []
@@ -1815,6 +1828,7 @@ def dodge_selftest(bosses_text=None) -> bool:
     ok = (bool(words) and not silent and "heardWarning(name, text)" in pilot and "dodge(player)" in pilot
           and "stampSquares" in pilot
           and "kite(player)" in pilot and "cls == 'Ranger'" in pilot    # round 7: a Ranger keeps its distance and kites
+          and "['spits drain sickness at'] = 'leave'" in pilot and "d.kind == 'leave'" in pilot   # FB1: the carrier walks away
           and "name == g_game.getCharacterName() and potionRefused(text, true)" in pilot)   # 2026-12-09: a spoken refusal counts
     if not ok:
         print(f"nightrun dodge selftest: boss attacks that mark tiles without a warning the autopilot knows: {silent or '-'}"
