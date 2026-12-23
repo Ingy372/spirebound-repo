@@ -1046,6 +1046,15 @@ class Tester:
             self.to_npc(npc_named(master), f"to {master}", master)
             st = self.play(talk + [{"do": "closeui"}], "hunting task, again")
             said = " ".join(m for m in self.messages(st) if m.startswith(master))
+        if "Finish your current task first" in said and not held and want:
+            # (Arbiter list, 2026-12-23: twelve refusals) a character carries an earlier run's task into this one, which
+            # the tester never took: it drops that one and takes this ground's, in the same talk
+            again = [{"do": "say", "text": "hi"}, {"do": "wait", "seconds": 2}]
+            for w in ["cancel", want["monster"].lower(), "bye"]:
+                again += [{"do": "npc", "text": w}, {"do": "wait", "seconds": 2}]
+            st = self.play(again + [{"do": "closeui"}], "hunting task, an earlier run's dropped")
+            said = " ".join(m for m in self.messages(st) if m.startswith(master))
+            self.note(f"hunting task: an earlier run's task dropped at {master}")
         # (Q170, 2026-12-23) "Good work: daily task N of 3. <gold> gold ..., <xp> experience and ..." for the day's first
         # three, "Good work. ..." after them; the day turns at the 10:00 save
         paid = re.search(r"Good work(?:: daily task (\d+) of (\d+))?\. (\d+) gold", said)
