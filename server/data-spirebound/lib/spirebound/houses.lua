@@ -1,5 +1,10 @@
 -- Houses that do things (DESIGN.md 7.3 - 7.5). Roadmap phase 3.
 SpireHouses = {
+	-- The Fortune Hall's ONE switch (roadmap FB7). Off for Season 1: Jay, 2026-12-08, took Q56's recommendation (no
+	-- gambling with gold until a professional has been asked). Off: !fortune and !dice refuse, !house and !manor do not
+	-- offer the license, the wiki leaves it out. The rooms and the code stay, and a license already held is kept.
+	-- tools/beta_check.py fails while it is true.
+	FORTUNE_HALL_ENABLED = false,
 	HEAD_START = 60 * 60, -- credited first-clear players get one hour to buy in the new floor's town
 	DICE_MAX_BET = 1000000,
 	DICE_CUT = 0.05, -- the hall keeps 5%, destroyed (gold sink)

@@ -71,7 +71,9 @@ function SpireHouseTier.lines(house)
 	if t.pond then
 		table.insert(out, "- a fish pond (!pond)")
 	end
-	if t.freeLicense then
+	if not SpireHouses.FORTUNE_HALL_ENABLED then
+		-- FB7: closed this season, so nothing is offered
+	elseif t.freeLicense then
 		table.insert(out, "- a Fortune Hall license at no cost (!fortune license)")
 	else
 		table.insert(out, string.format("- a Fortune Hall license for %d gold (!fortune license)", SpireLadder.LICENSE[floor] or SpireLadder.LICENSE[1]))

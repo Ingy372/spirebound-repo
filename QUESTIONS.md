@@ -178,8 +178,8 @@ You said on 23 Nov you're "not a fan of crafting", and the gear path has replace
 - **Fortune Hall** (gambling with gold) is a legal risk once gold can be bought indirectly through shop items sold on the market. **Recommendation:** leave it out of season 1 and decide after talking to a professional (roadmap 7.5).
 - Assumed until you answer: both stay as designed; neither gets more work.
 - **Jay's answer (2026-12-08):** "i trust your answers. ive gone through a few of them and you answered pretty solid. ill take your recommendation for all 36 open questions."
-- **Twin Fang part moved to Q114 (2026-11-28).** The Fortune Hall part is still open here.
-- **Fortune Hall settled (2026-12-22, records):** Jay's answer of 2026-12-08 above takes the recommendation, so the Fortune Hall stays out of Season 1. The code still has it live; switching it off is roadmap FB7.
+- **Twin Fang part moved to Q114 (2026-11-28).** The Fortune Hall part is answered below.
+- **Fortune Hall settled (2026-12-22, records):** Jay's answer of 2026-12-08 above takes the recommendation, so the Fortune Hall stays out of Season 1. It is switched off by one setting, `SpireHouses.FORTUNE_HALL_ENABLED = false` (roadmap FB7, 2026-12-23): `!fortune` and `!dice` refuse and take no gold, the rooms and the code stay, and a license already held is kept. It comes back only after a professional has been asked (7.5).
 
 ### Q54. Launch with 3 finished floors instead of 10? (2026-11-25)
 The design says 10 floors at launch. But floors unlock about 6 days apart (the calendar gate), so Floor 4 isn't needed until about week 3 and Floor 10 until about week 8. Ten floors of our own maps and art before launch is most of a year's work; three is a few months.

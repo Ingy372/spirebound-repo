@@ -22674,7 +22674,6 @@
     17900,
     33500
    ],
-   "fortune_license_floor1": 17900,
    "head_start_minutes": 60,
    "page": "wiki/mech-housing.html",
    "kind": "Mechanic",
@@ -22789,8 +22788,6 @@
     "<code>!siege join</code>",
     "<code>!report</code>",
     "<code>!summon</code>",
-    "<code>!dice</code>",
-    "<code>!fortune</code>",
     "<code>!mannequin</code>",
     "<code>!cooking</code>",
     "<code>!pond</code>",

@@ -90,7 +90,10 @@ function SpireManor.lines(house)
 		"Everything a house can do works here too: !portal, !summon, !trophies, !pond, !mannequin, !openhouse, !house.",
 		"No experience, damage, defence or loot is sold with it.",
 	}) do
-		table.insert(out, l)
+		-- FB7: the license line only while the Fortune Hall is open
+		if SpireHouses.FORTUNE_HALL_ENABLED or not l:find("Fortune Hall", 1, true) then
+			table.insert(out, l)
+		end
 	end
 	return out
 end

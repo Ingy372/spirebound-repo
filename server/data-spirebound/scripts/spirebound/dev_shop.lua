@@ -11,7 +11,7 @@
 --                          plain backpack is worn first if there is none); the client then opens the backpack
 --   /sh1 offer             a leather helmet worn on the head (the counter-offer in the trade window)
 --   /sh1 meet <name>       stand next to that character
---   /sh1 hall              own gold house 30, stand inside it, its Fortune Hall licensed
+--   /sh1 hall              own gold house 30, stand inside it, its Fortune Hall licensed (and the hall switched on)
 --   /sh1 age <id> <hours>  the newest held token of that item bought <hours> earlier
 --   /sh1 token <id>        how many tokens of that item this character carries, and the first one's state
 --   /sh1 state             coins, looks owned, credits, tokens and house pieces carried, the season
@@ -274,6 +274,7 @@ function sh.onSay(player, words, param)
 		out("sh1meet", player, { found = other and 1 or 0, dist = other and q:getDistance(other:getPosition()) or -1 })
 	elseif cmd == "hall" then
 		local h = House(30)
+		SpireHouses.FORTUNE_HALL_ENABLED = true -- test servers only (closed in Season 1, FB7): its own refusals are tried here
 		for _, other in ipairs(Game.getHouses()) do
 			if other:getOwnerGuid() == player:getGuid() and not SpireShop.SHOP_HOUSES[other:getName()] then
 				other:setHouseOwner(0)

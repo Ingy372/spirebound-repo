@@ -4,6 +4,7 @@
 --   !summon <boss name>            Summoning Circle: gold mansions and estates spend a Boss Sigil; Spire Manor needs none
 --   !dice <amount> <high|low>      bet against the owner of a licensed Fortune Hall you're standing in
 --   !fortune license               buy a Fortune Hall license for your house
+--   (!dice and !fortune refuse while SpireHouses.FORTUNE_HALL_ENABLED is false: lib/spirebound/houses.lua, FB7)
 --   !openhouse                     open your house to everyone (2, 4 or 6 hours by tier, DESIGN.md 7.6)
 
 local function inOwnHouse(player)
@@ -93,8 +94,20 @@ summon:groupType("normal")
 summon:register()
 
 -- !fortune license / !dice ------------------------------------------------
-local fortune = TalkAction("!fortune")
-function fortune.onSay(player, words, param)
+-- FB7: both refuse first of all while the hall is closed, before any gold, license or bet is looked at. They are plain
+-- functions so the in-game tests (tests/test_fortune_hall.lua) call exactly what the commands run.
+local function hallClosed(player)
+	if SpireHouses.FORTUNE_HALL_ENABLED then
+		return false
+	end
+	player:sendCancelMessage("The Fortune Hall is closed this season.")
+	return true
+end
+
+function SpireHouses.sayFortune(player)
+	if hallClosed(player) then
+		return false
+	end
 	local house = inOwnHouse(player)
 	if not house then
 		player:sendCancelMessage("Stand in your own house to buy a Fortune Hall license.")
@@ -116,12 +129,19 @@ function fortune.onSay(player, words, param)
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Your house is now a Fortune Hall. Players inside can bet with !dice <amount> high|low. Gold only; the hall keeps 5%.")
 	return false
 end
+
+local fortune = TalkAction("!fortune")
+function fortune.onSay(player, words, param)
+	return SpireHouses.sayFortune(player)
+end
 fortune:separator(" ")
 fortune:groupType("normal")
 fortune:register()
 
-local dice = TalkAction("!dice")
-function dice.onSay(player, words, param)
+function SpireHouses.sayDice(player, param)
+	if hallClosed(player) then
+		return false
+	end
 	local tile = Tile(player:getPosition())
 	local house = tile and tile:getHouse()
 	local ownerGuid = house and kv.scoped("spirebound-fortune"):get("license_" .. house:getId())
@@ -214,6 +234,11 @@ function dice.onSay(player, words, param)
 	logger.info("[Spirebound] dice: {} gold destroyed by the hall's cut", burned)
 	logger.info("[Spirebound] dice: {} bet {} {} in {}'s hall, roll {}", player:getName(), amount, call, host:getName(), roll)
 	return false
+end
+
+local dice = TalkAction("!dice")
+function dice.onSay(player, words, param)
+	return SpireHouses.sayDice(player, param)
 end
 dice:separator(" ")
 dice:groupType("normal")

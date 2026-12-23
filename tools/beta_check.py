@@ -5,8 +5,8 @@
 
 Run on Jay's PC (Windows). It edits nothing in the game. In order:
 
-  1. Reads the chosen commit's own files (git show) for the switches a friend must never meet: the Spire Shop, its test
-     coins, the test commands (SPIRE_DEV, SPIRE_TESTS, SPIRE_LOADTEST), what the sign-up page accepts, the settings
+  1. Reads the chosen commit's own files (git show) for the switches a friend must never meet: the Fortune Hall
+     (Q56, FB7), the Spire Shop, its test coins, the test commands (SPIRE_DEV, SPIRE_TESTS, SPIRE_LOADTEST), what the sign-up page accepts, the settings
      the beta section of ROADMAP.md names (the Stair Camp bar at 1,200, Q141), and Canary's own player commands.
   2. Reads the LIVE database, read only: who has gamemaster rights, whether a gamemaster or test account still has a
      password anyone could know (compared as hashes; no password is printed and nothing logs in), store coins.
@@ -120,6 +120,11 @@ def static_checks(sha):
     m = re.search(r"^\s*ENABLED\s*=\s*(\w+)", shop, re.M)
     note("PASS" if m and m.group(1) == "false" else "FAIL", "The Spire Shop is off",
          f"SpireShop.ENABLED = {m.group(1) if m else 'not found'}")
+
+    halls = show(sha, "server/data-spirebound/lib/spirebound/houses.lua")
+    m = re.search(r"^\s*FORTUNE_HALL_ENABLED\s*=\s*(\w+)", halls, re.M)
+    note("PASS" if m and m.group(1) == "false" else "FAIL", "The Fortune Hall is off (no gambling with gold in Season 1, Q56)",
+         f"SpireHouses.FORTUNE_HALL_ENABLED = {m.group(1) if m else 'not found'}")
 
     starts = {p: show(sha, p) for p in ("tools/run_server_wsl.sh", "windows/Start-Spirebound.ps1", "windows/Start-Spirebound.bat",
                                         "windows/Restart-Server.ps1")}
@@ -504,6 +509,14 @@ def inside_probes():
         return (not seen), ("the store-open packet got no store back (no 'Mounts' page)" if not seen else
                             "CANARY'S STORE OPENED (its 'Mounts' page came back)")
 
+    def check_fortune(lines):   # FB7: the owner stands in the house with 50,000 gold; a license would cost 17,900
+        b = rv(lines, "cr7bank")
+        heard = {w: Path(hearfile("BT1 fortune: the Fortune Hall is closed") + w).exists() for w in (".license", ".dice")}
+        still = len(b) >= 3 and all((x["bank"], x["money"]) == (50000, 0) for x in b)
+        return still and all(heard.values()), "!fortune license: %s; !dice 100 high: %s; the bank %s" % (
+            "refused" if heard[".license"] else "NO REFUSAL", "refused" if heard[".dice"] else "NO REFUSAL",
+            " -> ".join(str(x["bank"]) for x in b))
+
     def check_partner(lines):
         b = rv(lines, "cr7bank")
         return (len(b) >= 2 and b[-1]["bank"] == b[0]["bank"]), "the partner's bank %s" % " -> ".join(str(x["bank"]) for x in b)
@@ -516,7 +529,7 @@ def inside_probes():
         here = rv(lines, "cr7bank")
         return bool(here), "INFO: a second character of the same account played at the same time" if here else "the second character could not log in"
 
-    room = 2203
+    room, hall = 2203, 2211   # inn rooms (maps/inn_rooms.py)
     STORE_HEX.write_text("fa00")   # the client's "open the store" packet (0xFA), as the store button sends it
     cases = [
         dict(name="BT1 house a: the owner puts a guest on the list", voc=4, level=30, stay=8, partner="BT1 house b: a guest takes the owner's things",
@@ -541,6 +554,12 @@ def inside_probes():
         dict(name="BT1 store: Canary's store window does not open", voc=4, level=20, stay=3,
              logins=[[(3, "say", "/cr7 temple"), (1, "listen", "{hear} Mounts"), (1, "rawfile", str(STORE_HEX)), (4, "say", "/cr7 bank")]],
              check=check_store),
+        dict(name="BT1 fortune: the Fortune Hall is closed", voc=4, level=30, stay=3,
+             logins=[[(3, "say", "/hs owngold %d" % hall), (1, "say", "/hs inside %d" % hall), (1, "say", "/hs gold 50000"),
+                      (1, "say", "/cr7 bank"), (1, "listen", "{hear}.license Fortune Hall is closed"), (1, "say", "!fortune license"),
+                      (2, "say", "/cr7 bank"), (1, "listen", "{hear}.dice Fortune Hall is closed"), (1, "say", "!dice 100 high"),
+                      (2, "say", "/cr7 bank")]],
+             check=check_fortune),
         dict(name="BT1 bank b: the partner", voc=4, level=30, stay=26, partner="BT1 bank a: odd amounts in the bank commands",
              logins=[[(3, "say", "/cr7 temple"), (1, "say", "/hs gold 500"), (1, "say", "/cr7 bank"), (24, "say", "/cr7 bank")]],
              check=check_partner),
@@ -555,12 +574,13 @@ def inside_probes():
         cases[:] = [c for c in cases if os.environ["BT1_ONLY"] in c["name"]]
     for c in cases:
         f = hearfile(c["name"])
-        Path(f).unlink(missing_ok=True)
+        for end in ("", ".license", ".dice"):
+            Path(f + end).unlink(missing_ok=True)
         c["logins"] = [[(d, k, x.replace("{hear}", f)) for d, k, x in s] for s in c["logins"]]
     e, db = L.env(), L.config_value("mysqlDatabase")
     if db != DB:
         raise SystemExit(f"FAIL  not the beta copy's database ({db})")
-    L.sql(e, db, "UPDATE houses SET owner = 0, new_owner = -1 WHERE id = %d;" % room)
+    L.sql(e, db, "UPDATE houses SET owner = 0, new_owner = -1 WHERE id IN (%d, %d);" % (room, hall))
     L.REVIEW_CASES = cases
     ok = asyncio.run(L.review_test())
     print("RESULT", "ok" if ok else "some failed")

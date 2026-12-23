@@ -163,6 +163,11 @@ def nums(f: str, pattern: str) -> tuple:
     return tuple(float(g) if "." in g else int(g) for g in m.groups())
 
 
+def fortune_hall_open() -> bool:
+    """The Fortune Hall's one switch (lib/spirebound/houses.lua, roadmap FB7)."""
+    return bool(val("houses.lua", r"FORTUNE_HALL_ENABLED\s*=\s*(\w+)"))
+
+
 def tab(f: str, marker: str):
     v = L.table_after(src(f), marker, ENV)
     if v is None:
@@ -901,6 +906,7 @@ class Pages:
         guests = tab("house_portals.lua", "GUESTS = ")
         manor_p = L.array(tab("house_portals.lua", "MANOR_PORTALS = "))
         head = val("houses.lua", r"HEAD_START\s*=\s*([\d *]+)")
+        hall = fortune_hall_open()
         cut = val("houses.lua", r"DICE_CUT\s*=\s*([\d.]+)")
         bait = val("houses.lua", r"POND_BAIT_BASE\s*=\s*(\d+)")
         g_rows = [[e(k.replace("_", " ").capitalize()), f"{n(g['buy'])} gold", f"{n(g['rent'])} gold"] for k, g in grades.items() if isinstance(g, dict)]
@@ -916,7 +922,7 @@ class Pages:
                            f"{t['open']} h, every {t['openCooldown']} h",
                            {"sigil": "with a Boss Sigil", "own": "its own boss room"}.get(t.get("circle"), "no"),
                            ", ".join(x for x, on in (("fish pond", t.get("pond")), ("mailbox", t.get("mailbox")), ("depot", t.get("depot")),
-                                                     ("banker", t.get("banker")), ("free Fortune Hall license", t.get("freeLicense"))) if on)])
+                                                     ("banker", t.get("banker")), ("free Fortune Hall license", hall and t.get("freeLicense"))) if on)])
         buy_level = val("server/config-overrides.lua", r"houseBuyLevel\s*=\s*(\d+)")
         body = ("<p>Houses do things. Every house has a bed and a kitchen oven for cooking at home. From <b>level "
                 f"{buy_level}</b>, buy the house whose door you face "
@@ -929,7 +935,7 @@ class Pages:
                 + "<p>Estates and Spire Manor are bought in the Spire Shop when it opens; they are kept by the account across seasons "
                 "and pay no rent. The Estates quarter is part of town: nobody can attack anyone there.</p>"
                 "<h2>House features</h2>"
-                + ul(["<b>Portals</b> (<code>!portal</code>): a house's portal takes you to a spot you set. Moving it costs gold, more each "
+                + ul([x for x in ["<b>Portals</b> (<code>!portal</code>): a house's portal takes you to a spot you set. Moving it costs gold, more each "
                       f"time on Floor 1: {', '.join(n(f) for f in fees)} gold; a new floor opening gives one free move.",
                       "<b>Mannequins</b> (<code>!mannequin</code>) show your outfits; <b>trophy stands</b> (<code>!trophies</code>) "
                       "show your boss trophies.",
@@ -937,16 +943,17 @@ class Pages:
                       "<b>Summoning Circle</b> (<code>!summon &lt;boss&gt;</code>): fight a boss you have beaten again at home; it shares "
                       "the private hall's lockout.",
                       f"<b>Fortune Hall</b> (<code>!fortune license</code>, {n(lic)} gold on Floor 1): your house hosts dice "
-                      f"(<code>!dice</code>); the hall keeps {pct(cut)} of every pot, which is destroyed.",
+                      f"(<code>!dice</code>); the hall keeps {pct(cut)} of every pot, which is destroyed." if hall else "",
                       f"<b>Fish pond</b> (<code>!pond</code>, Spire Manor): {bait} worms a day plus one for each kind of fish stocked.",
-                      "<b>War room</b> (<code>!warroom</code>) for guilds."])
+                      "<b>War room</b> (<code>!warroom</code>) for guilds."] if x])
                 + f"<p><b>Head start:</b> the climbers credited with a floor's first clear get {mins(head)} to buy in the new floor's "
                 "town before anyone else.</p>"
                 "<h2>Spire Manor's guest houses</h2><p>The manor's owner can keep its two guest houses or let them: a tenant says "
                 "<code>!rent</code> at the door. <code>!tour</code> at the door of an unsold estate or the manor shows you round.</p>")
         self.add("Money and houses", "mech-housing.html", "The housing ladder and house features", body,
                  {"grades_floor1": {k: dict(g) for k, g in grades.items() if isinstance(g, dict)}, "portal_move_fees_floor1": fees,
-                  "fortune_license_floor1": lic, "head_start_minutes": head // 60}, "house housing ladder portal mannequin fortune pond rent")
+                  **({"fortune_license_floor1": lic} if hall else {}), "head_start_minutes": head // 60},
+                 "house housing ladder portal mannequin " + ("fortune " if hall else "") + "pond rent")
 
     def bounties(self):
         fine = val("bounty_war.lua", r"FINE_PER_LEVEL\s*=\s*(\d+)")
@@ -980,6 +987,9 @@ class Pages:
                 continue
             talk |= set(re.findall(r'TalkAction\("(![a-z]+)"\)', f.read_text(encoding="utf-8", errors="replace")))
         off = set(re.findall(r'OFF = \{([^}]*)\}', (ROOT / "tools" / "check_commands.py").read_text(encoding="utf-8"))[0].replace('"', "").replace(" ", "").split(","))
+        if not fortune_hall_open():   # closed this season (FB7): the commands only refuse, so the wiki leaves them out
+            off |= {"!fortune", "!dice"}
+            buttons = [b for b in buttons if b[0].split(" ")[0] not in ("!fortune", "!dice")]
         seen, rows = set(), []
         for cmd, text in buttons:
             base = cmd.split(" ")[0]
