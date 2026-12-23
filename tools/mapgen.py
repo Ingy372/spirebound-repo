@@ -721,12 +721,12 @@ class Map:
 
     # the floors whose natural grounds get soft edges against each other (soft_edges below). Add 1 to switch it on for
     # Floor 1 too.
-    SOFT_EDGE_FLOORS = {2}
+    SOFT_EDGE_FLOORS = {1, 2}
     # which ground lies over which, lowest first (the names are sets in tools/ground_edges.json); BARE_UNDER has no
     # edge pieces of its own, so everything else spills over it
     SOFT_ORDER = [("cave", set(range(351, 356))), ("dirt", {103}), ("dry", {970, 971, 972}),
                   ("rocksoil", set(range(4394, 4411))), ("sand", {104}), ("swamp", {4680, 4740, 4741})]
-    BARE_UNDER = {280, 4584, 6388} | set(range(7062, 7067)) | set(range(20374, 20380))
+    BARE_UNDER = {280, 4584, 6388, 7356} | set(range(19271, 19278)) | set(range(7062, 7067)) | set(range(20374, 20380))
 
     def soft_edges(self):
         """Soft edges between the natural grounds themselves (Jay's bar for Floor 2, 2026-12-23): sand over rock soil over

@@ -53,7 +53,7 @@ def _cart(m, x, y, z, rng):
 def _meal(m, x, y, z, rng):
     cx, cy = x + 4, y + 3
     S.patch(m, cx, cy, 2, 2, z, "dirt", wobble=0.7)
-    m.put(cx, cy, z, 1998)                                  # the fire, still going (1997 is drawn unlit)
+    m.put(cx, cy, z, 2003)                                  # the fire, still going, the pot on it (1998-2000 burn whoever steps in)
     sx, sy = cx + rng.choice((-2, 2)), cy + rng.choice((-1, 1))
     SF._place(m, sx, sy, z, SF.TABLE)
     SF._place(m, sx + (1 if sx < cx else -1) * 0, sy + 1, z, SF.CHAIR_N)

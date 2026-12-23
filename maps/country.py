@@ -28,7 +28,7 @@ RUMOURS = {
     "blind": "A hunter's blind. From here you can watch the game come down to drink without being seen.",
     "shrine": "A wayside shrine. Travellers leave a coin for a safe road; the bowl is empty.",
     "farm": "A farm plot, fenced against the boars. The farmer is in town most days, selling what the boars leave.",
-    "woodcut": "A woodcutters' camp: stumps, a bench, a fire someone keeps fed. The axes are out in the trees.",
+    "woodcut": "A woodcutters' camp: stumps, a bench, a cold fire. The axes went with the men.",
     "cairn": "A cairn of stones over somebody's grave. No name, only a climber's mark cut into the top stone.",
 }
 KINDS = list(RUMOURS)
@@ -143,7 +143,7 @@ def _find(m, kind, x, y, z, rng):
     if kind == "woodcut":
         S.patch(m, x + 4, y + 3, 3, 2, z, "dirt", wobble=0.6)
         _clear(m, x + 1, y + 1, 7, 5, z)
-        m.put(x + 4, y + 3, z, 1998)      # the woodcutters' fire, burning (MW6 walk: the kettle 2003 read as a blue ball)
+        m.put(x + 4, y + 3, z, 2001)      # the woodcutters' fire, cold (1998-2000 burn whoever steps in; 2003 is a kettle)
         for dx, dy in ((1, 1), (7, 2), (2, 5), (6, 5)):
             SF._place(m, x + dx, y + dy, z, rng.choice([7957, 7960, 3605]))      # tree stumps and a sheaf
         SF._place(m, x + 2, y + 3, z, BENCH)
