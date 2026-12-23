@@ -53,7 +53,7 @@ COVERAGE = {
     "moderation.lua": "commands.html", "offhand.lua": "mech-style.html", "paid_houses.lua": "mech-housing.html",
     "perks.lua": "mech-style.html", "progress.lua": "mech-parties.html", "pvp.lua": "mech-pvp.html",
     "quests.lua": "quests.html", "roamers.lua": "mech-finds.html", "rumours.lua": "mech-finds.html", "broker.lua": "mech-finds.html",
-    "season.lua": "mech-chronicle.html", "stair_camp.lua": "mech-stair-camp.html", "company.lua": "mech-parties.html", "teasers.lua": "mech-stair-camp.html", "season_path.lua": "mech-daily.html", "secrets.lua": "mech-finds.html",
+    "season.lua": "mech-chronicle.html", "stair_camp.lua": "mech-stair-camp.html", "beta.lua": "mech-stair-camp.html", "company.lua": "mech-parties.html", "teasers.lua": "mech-stair-camp.html", "season_path.lua": "mech-daily.html", "secrets.lua": "mech-finds.html",
     "siege.lua": "mech-world-events.html", "spells.lua": "spells.html", "spell_ranks.lua": "spells.html", "style.lua": "mech-style.html",
     "tasks.lua": "mech-tasks.html", "tasks_floors.lua": "mech-tasks.html",
     "townsfolk.lua": "npcs.html", "treasure_maps.lua": "mech-finds.html", "trophies.lua": "mech-finds.html",
@@ -593,6 +593,13 @@ class Pages:
         entry_hours = val("company.lua", r"ENTRY_TIME\s*=\s*(\d+)\s*\*\s*3600")
         list_gap = val("company.lua", r"LIST_GAP\s*=\s*(\d+)")
         team = None
+        comp = (SCRIPTS / "companions.lua").read_text(encoding="utf-8")
+        m = re.search(r"SC\.FALL_WAIT, SC\.FALL_LONG, SC\.FALL_LIMIT, SC\.FALL_WINDOW = (\d+), (\d+), (\d+), (\d+)", comp)
+        b = re.search(r"SC\.BOSS_RANGE = (\d+)", comp)
+        if not m or not b:
+            raise Missing("companions.lua: the fallen companion's wait or the boss range was not found")
+        fall_wait, fall_long, fall_limit, fall_window = (int(x) for x in m.groups())
+        boss_range = int(b.group(1))
         body = ("<p>Hunting together is how the best grounds are meant to be hunted: the group grounds and the deep caves need "
                 "three or more, and some quests (and the floor boss) need a party.</p><h2>Experience</h2>"
                 "<p>In a party, a kill's experience is split evenly between the members who were part of the fight and within "
@@ -617,8 +624,11 @@ class Pages:
                 "and an hour costs about a tenth of what an hour's hunting pays at your level. Each companion takes a share "
                 "of the experience that nobody gets, so a real party always earns more. Companions wait outside town, boss "
                 "rooms and halls and places where players fight; they never fight a boss, a hidden beast or a player, and "
-                "they stand idle while your cavebot runs. Logged-out time doesn't count; the hire ends when your hour is up, "
-                "when it falls, when you die, or when you say <code>!dismiss</code>.</p>"
+                f"they stand idle while your cavebot runs. They step away from any boss or hidden beast within {boss_range} tiles. "
+                f"A companion that falls comes back beside you after {mins(fall_wait)} with the rest of its hour (after "
+                f"{mins(fall_long)} if it has fallen {fall_limit} times within {mins(fall_window)}); its hour doesn't run while it is down. "
+                "Logged-out time doesn't count either; the hire ends when your hour is up, when you die, or when you say "
+                "<code>!dismiss</code>.</p>"
                 + "<h2>The floor boss's private hall</h2><p>A party leader at the top of the labyrinth can say <code>!private</code> "
                 "to fight the floor boss in a hall of the party's own, after the first kill (see "
                 '<a href="wiki/mech-floor-unlocks.html">floor unlocks</a>).</p>'
@@ -993,6 +1003,10 @@ class Pages:
         PLACES = {"stable": "the empty stable", "kennel": "the boarded-up kennel", "harbour": "the harbour office with no boats",
                   "forge": "the cold Great Forge"}
         miles = L.array(c["milestones"])
+        bt = re.search(r"SpireBeta\.CAMP_TARGET\s*=\s*(\d+)", src("beta.lua"))
+        if not bt:
+            raise Missing("beta.lua: the beta's Stair Camp bar (SpireBeta.CAMP_TARGET) was not found")
+        beta_target = int(bt.group(1))
         titles = L.array(c["titles"])
         rows = [[self.item(iid, r["name"]), r["kind"], str(r["points"])] for iid, r in sorted(c["points"].items(), key=lambda x: (x[1]["kind"], -x[1]["points"]))]
         rows.append(["a labyrinth sector you walked today (scouting report)", "scouting", str(c["sectorPoints"])])
@@ -1006,7 +1020,9 @@ class Pages:
                   "What does not fit stays in your bag. Points never buy anything.</p>"
                 + f"<h2>Milestones</h2><p>The bar is {c['target']:,} points. Each milestone readies a benefit for <b>everyone</b>; they all "
                   f"switch on together on opening day, the Axe-Lord's first kill, for {c['benefitHours']} hours. If the Axe-Lord falls "
-                  "before the bar is full, only the milestones reached pay out.</p>"
+                  "before the bar is full, only the milestones reached pay out. "
+                  f"<b>During the friends' beta</b> the bar is {beta_target:,} points, and the milestones come at "
+                  f"{', '.join(f'{beta_target * (i + 1) // len(miles):,}' for i in range(len(miles)))}.</p>"
                 + self.w.table(["Milestone", "At", "On opening day"], [[e(m["name"]), f"{m['at']:,}", e(m["text"])] for m in miles])
                 + "<h2>Keepsakes</h2><p>On opening day every helper gets a title by their total: "
                 + ", ".join(f"<b>{e(x['title'])}</b> ({x['at']}+ points)" for x in sorted(titles, key=lambda x: x["at"])) + ".</p>"
