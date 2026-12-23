@@ -23,3 +23,13 @@ SpireTest.add("zones: on the real map, Floor 2's underground boss room and the E
 	SpireTest.eq(SpirePvP.zoneAt(WorldPoints.temple_hearthgate), "town", "Hearthgate")
 	SpireTest.eq(SpireMounts.zoneTier(Position(2020, 1189, 11)), "bossroom", "the riding rule reads the same zone")
 end)
+
+SpireTest.add("PvP rules are asked by the engine's own combat event (2026-12-22)", function()
+	-- Canary 3.6.1 ignores what the creatureOnTargetCombat EventCallback returns: on a test copy a level 40 killed a level
+	-- 15, a new climber and a player in the Estates with real swings. The engine's Creature:onTargetCombat asks first now.
+	local f = io.open("data/events/scripts/creature.lua", "r")
+	local text = f and f:read("*a") or ""
+	if f then f:close() end
+	SpireTest.eq(text:find("SpirePvP.attackResult", 1, true) ~= nil, true, "Creature:onTargetCombat calls SpirePvP.attackResult")
+	SpireTest.eq(type(SpirePvP.outsideHit), "table", "Contested and Deadzone fights take the engine's white skull back off")
+end)

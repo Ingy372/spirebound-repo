@@ -123,6 +123,14 @@ function cmd.onSay(player, words, param)
 	elseif c == "go" then
 		local f = PLACES[rest]
 		local to = f and f() or WorldPoints[rest] -- or any world point by name (camp_wolf_copse, gate_bandit_road ...)
+		local gx, gy = rest:match("^(%d+)x(%d+)$") -- or a tile on level 7: "1240x1270"
+		if gx then
+			to = Position(tonumber(gx), tonumber(gy), 7)
+		end
+		if rest == "bossf1" then -- the Axe-Lord's private hall (no boss in it unless summoned)
+			local p = WorldPoints.boss_private_floor1_nw
+			to = Position(p.x + 4, p.y + 4, p.z)
+		end
 		local gid = rest:match("^ground (%S+)$") -- or the middle of a hunting ground: "ground wolf_copse"
 		for _, g in ipairs(gid and SpireWilds.grounds or {}) do
 			if g.id == gid then
@@ -222,6 +230,9 @@ function cmd.onSay(player, words, param)
 			end
 		end
 		out("ai4clear", player, {})
+	elseif c == "newclimber" then -- (PvP by zone) inside the two-hour shield (test characters are past it by default)
+		SpirePvP.setPlayTime(player, 0)
+		out("ai4newclimber", player, {})
 	elseif c == "veteran" then -- (zone checks) past the two-hour new-climber shield, so player fights are possible
 		SpirePvP.setPlayTime(player, 3 * 3600)
 		out("ai4veteran", player, {})
@@ -241,6 +252,105 @@ function cmd.onSay(player, words, param)
 	elseif c == "heal" then -- (the Bandit Road measure) the hirer drinks back to full, as a player with potions would
 		player:addHealth(player:getMaxHealth())
 		out("ai4heal", player, {})
+	elseif c == "strike" then -- (PvP by zone) one hit of n from this character to the named one, through the engine's combat
+		local name, n = rest:match("^(.-)%s+(%d+)$")
+		local v = name and Player(name)
+		local before = v and v:getHealth() or -1
+		if v then
+			doTargetCombatHealth(player, v, COMBAT_PHYSICALDAMAGE, -tonumber(n), -tonumber(n), CONST_ME_HITAREA, ORIGIN_MELEE)
+		end
+		local after = v and not v:isRemoved() and v:getHealth() or -1
+		out("ai4strike", player, { found = v and 1 or 0, before = before, after = after, skull = player:getSkull() })
+	elseif c == "swordsman" then -- (PvP by zone) sword fighting at 90, so the attacker's real swings get through armour
+		for _ = 1, 120 do
+			local lv = player:getSkillLevel(SKILL_SWORD)
+			if lv >= 90 then break end
+			player:addSkillTries(SKILL_SWORD, player:getVocation():getRequiredSkillTries(SKILL_SWORD, lv + 1))
+		end
+		out("ai4swordsman", player, { sword = player:getSkillLevel(SKILL_SWORD) })
+	elseif c == "clean" then -- (PvP by zone) no skull, no unjust kills, no guard mark, full health
+		player:setSkull(SKULL_NONE)
+		player:setSkullTime(0)
+		SpirePvP.scope(player):remove("frags")
+		SpirePvP.scope(player):remove("guardMarkUntil")
+		player:addHealth(player:getMaxHealth())
+		out("ai4clean", player, {})
+	elseif c == "hpset" then -- (PvP by zone) health down to n, so one hit can kill
+		player:addHealth((tonumber(rest) or 30) - player:getHealth())
+		out("ai4hpset", player, { health = player:getHealth() })
+	elseif c == "stuff" then -- (PvP by zone) ten numbered things in the backpack and plain armour worn, to see what a death takes
+		local bp = player:getSlotItem(CONST_SLOT_BACKPACK)
+		if not bp then
+			player:addItemEx(Game.createItem(2854, 1), false, CONST_SLOT_BACKPACK)
+			bp = player:getSlotItem(CONST_SLOT_BACKPACK)
+		end
+		for _ = 1, 10 do
+			bp:addItem(3003, 1)
+		end
+		if not player:getSlotItem(CONST_SLOT_ARMOR) then
+			player:addItemEx(Game.createItem(3359, 1), false, CONST_SLOT_ARMOR)
+		end
+		out("ai4stuff", player, { ropes = player:getItemCount(3003) })
+	elseif c == "bless" then -- (PvP by zone) all of Tibia's blessings, or none
+		for i = 1, 8 do
+			if rest == "all" then
+				if not player:hasBlessing(i) then player:addBlessing(i, 1) end
+			elseif player:hasBlessing(i) then
+				player:removeBlessing(i, 1)
+			end
+		end
+		out("ai4bless", player, { all = rest == "all" and 1 or 0 })
+	elseif c == "house" then -- (PvP by zone) a floor tile inside that house
+		local hs
+		for _, h in ipairs(Game.getHouses()) do
+			if h:getId() == (tonumber(rest) or 0) then
+				hs = h
+			end
+		end
+		local t = hs and hs:getTiles() or {}
+		local spot
+		for _, tl in ipairs(t) do
+			if tl:getGround() and not tl:getTopCreature() and tl:isWalkable(false, false, false, false, true) then
+				spot = tl:getPosition()
+				break
+			end
+		end
+		local moved = false
+		if spot then
+			hs:setOwnerGuid(player:getGuid()) -- (test copy only) the victim owns it, so it may stand inside
+			moved = player:teleportTo(spot)
+		end
+		out("ai4house", player, { found = spot and 1 or 0, moved = moved and 1 or 0 })
+	elseif c == "near" then -- (PvP by zone) stand next to that player
+		local other = Player(rest)
+		if other then
+			local q = other:getPosition()
+			for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { -1, -1 }, { 1, -1 }, { -1, 1 } }) do
+				local t = Tile(Position(q.x + d[1], q.y + d[2], q.z))
+				if t and t:getGround() and not t:getTopCreature() and player:teleportTo(Position(q.x + d[1], q.y + d[2], q.z)) then
+					break
+				end
+			end
+		end
+		out("ai4near", player, { found = other and 1 or 0 })
+	elseif c == "pvp" then -- (PvP by zone) what the game says about this character now
+		local pos = player:getPosition()
+		local frags = 0
+		for _, f in ipairs(SpirePvP.scope(player):get("frags") or {}) do
+			frags = frags + (f.w or 1)
+		end
+		local bless = 0
+		for i = 1, 8 do
+			if player:hasBlessing(i) then bless = bless + 1 end
+		end
+		local hits = 0
+		for _, m in ipairs(SpireCompanions.out(player)) do
+			hits = hits + ((SpireCompanions.lastCast[m:getId()] or {}).hits or 0)
+		end
+		out("ai4pvp", player, { zone = SpirePvP.zoneAt(pos), skull = player:getSkull(), health = player:getHealth(), max = player:getMaxHealth(),
+			ropes = player:getItemCount(3003), armor = player:getSlotItem(CONST_SLOT_ARMOR) and 1 or 0, level = player:getLevel(),
+			frags = frags, bless = bless, pz = Tile(pos) and Tile(pos):hasFlag(TILESTATE_PROTECTIONZONE) and 1 or 0,
+			companions = #SpireCompanions.out(player), comphits = hits, x = pos.x, y = pos.y, z = pos.z })
 	elseif c == "tank" then -- (boss checks) the character survives standing beside any boss for a few seconds
 		player:setMaxHealth(1000000)
 		player:addHealth(1000000)

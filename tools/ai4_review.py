@@ -282,6 +282,70 @@ ROAD_CASES = [
 CASES += ROAD_CASES
 
 
+# ---------------------------------------------------------------- PvP by zone (2026-12-22, the lead: "friends will try to kill each
+# other in the first hour of the beta"): two level 40 characters in every kind of place on Floors 1 and 2. The victim carries ten
+# ropes and wears brass armor, at 40 health, so one real hit from the attacker's tier-5 sword can kill; after a death it logs in
+# again to show what it lost. Reports, not pass marks: the session writes the table "design says / game does" from them.
+PVP_PLACES = [
+    ("town street", "/ai4 go 1240x1270"), ("temple", "/ai4 go temple"), ("Estates", "/ai4 go 1310x1310"),
+    ("guarded field", "/ai4 go gate_starter_south"), ("open ground", "/ai4 go gate_bandit_road"),
+    ("contested", "/ai4 go 1028x1028"), ("deadzone", "/ai4 go 1050x1050"),
+    ("boss room F1 (private hall)", "/ai4 go bossf1"), ("boss room F2 (underground)", "/ai4 room 6"),
+    ("party cave", "/ai4 go cellar"), ("house in town", "/ai4 house 1"), ("house on guarded ground", "/ai4 house 31"),
+    ("house on Floor 2", "/ai4 house 220"),
+]
+
+
+def pvp_victim(place_cmd, bless="none", veteran=True):
+    first = [(3, "say", "/ai4 clean"), (1, "say", "/ai4 veteran" if veteran else "/ai4 newclimber"), (1, "say", "/ai4 floors cleared"), (1, "say", "/ai4 stuff"),
+             (1, "say", "/ai4 bless " + bless), (1, "say", place_cmd), (1, "say", "/ai4 clear"), (1, "say", "/ai4 pvp"),
+             (6, "say", "/ai4 hpset 40"), (1, "say", "/ai4 pvp"), (16, "say", "/ai4 pvp")]
+    return [first, [(4, "say", "/ai4 pvp")]]
+
+
+def pvp_attacker(companion=False):
+    steps = [(2, "say", "/ai4 clean"), (1, "say", "/ai4 veteran"), (1, "say", "/q5 prep f1_vanguard_sword average 5 10"),
+             (1, "say", "/ai4 swordsman"),
+             (1, "say", "/ai4 prep 20000") if companion else (1, "say", "/ai4 pvp")]
+    if companion:
+        steps += hire(3)
+    # the client's own attack with a tier-5 sword at sword fighting 90 (a scripted hit skips the game's PvP check, so
+    # only real swings count): the victim is at 40 health, so a swing that lands kills
+    steps += [(1, "say", "/ai4 near {partner}"), (1, "redfist", ""), (1, "say", "/ai4 pvp"), (1, "attack", "{partner_id}"),
+              (5, "say", "/ai4 pvp"), (8, "say", "/ai4 pvp"),
+              # then one scripted hit (the path the game's own spells take: doTargetCombatHealth) on a victim still standing
+              (1, "say", "/ai4 strike {partner} 100"), (2, "say", "/ai4 pvp")]
+    return [steps]
+
+
+def pvp_report(role):
+    def check(L):
+        s = [kv for w, kv in L if w == "ai4pvp"]
+        st = [kv for w, kv in L if w == "ai4strike"]
+        return True, role + ": strikes " + str([(x["before"], x["after"]) for x in st]) + " | " + " | ".join("%(zone)s pz %(pz)s health %(health)s/%(max)s skull %(skull)s frags %(frags)s ropes %(ropes)s armor %(armor)s bless %(bless)s companions %(companions)s comphits %(comphits)s at %(x)s,%(y)s,%(z)s" % x for x in s)
+    return check
+
+
+PVP_CASES = []
+for label, cmd in PVP_PLACES + [("open ground, victim blessed", "/ai4 go gate_wolf_copse")]:
+    vname = "PVP victim " + label
+    PVP_CASES.append(dict(name=vname, voc=4, level=40, stay=3, gap=4,
+                          logins=pvp_victim(cmd, "all" if "blessed" in label else "none"), check=pvp_report("victim")))
+    PVP_CASES.append(dict(name="PVP attacker " + label, voc=4, level=40, stay=3, delay=10, partner=vname,
+                          logins=pvp_attacker(), check=pvp_report("attacker")))
+for label, lvl, vet in (("a level 15 victim (newbie protection)", 15, True), ("a new climber in their first 2 hours", 40, False)):
+    vname = "PVP victim open ground, " + label
+    PVP_CASES.append(dict(name=vname, voc=4, level=lvl, stay=3, gap=4, logins=pvp_victim("/ai4 go 1360x1222", veteran=vet),
+                          check=pvp_report("victim")))
+    PVP_CASES.append(dict(name="PVP attacker open ground, " + label, voc=4, level=40, stay=3, delay=10, partner=vname,
+                          logins=pvp_attacker(), check=pvp_report("attacker")))
+vname = "PVP victim open ground, attacker with a companion"
+PVP_CASES.append(dict(name=vname, voc=4, level=40, stay=3, gap=4, logins=pvp_victim("/ai4 go 1345x1222"), check=pvp_report("victim")))
+PVP_CASES.append(dict(name="PVP attacker open ground, attacker with a companion", voc=4, level=40, stay=3, delay=4, partner=vname,
+                      logins=pvp_attacker(companion=True), check=pvp_report("attacker")))
+CASES += PVP_CASES
+
+
 def main():
     only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
     LT.REVIEW_CASES[:] = CASES

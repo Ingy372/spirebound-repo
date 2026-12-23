@@ -69,6 +69,8 @@ end
 target:register()
 
 -- Remember who hit whom (for "fight back" and the outnumbered shield)
+SpirePvP.outsideHit = SpirePvP.outsideHit or {} -- attacker guid -> time of the last hit on a player outside Contested/Deadzone
+SpirePvP.WHITE_SKULL_SECONDS = 15 * 60
 local hits = CreatureEvent("SpirePvPHits")
 function hits.onHealthChange(creature, attacker, primaryDamage, primaryType, secondaryDamage, secondaryType, origin)
 	local v = creature:getPlayer()
@@ -76,6 +78,14 @@ function hits.onHealthChange(creature, attacker, primaryDamage, primaryType, sec
 	if v and a and a ~= v and primaryType == COMBAT_HEALING and SpirePvP.isSkulled(v:getSkull()) and not SpirePvP.isSkulled(a:getSkull()) then
 		SpirePvP.noteAid(a:getGuid(), os.time()) -- healing a skulled player costs your own protection for 5 minutes
 		a:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You are helping a marked player: for 5 minutes, anyone may attack you.")
+	end
+	-- DESIGN.md 6.3: Contested and Deadzone fights "give no skull"; a hit anywhere else is remembered, so the white skull
+	-- the engine puts on an attacker is only taken back off (SpirePvPTick) when every recent hit was on such ground
+	if v and a and a ~= v and primaryType ~= COMBAT_HEALING then
+		local vz = SpirePvP.zoneAt(v:getPosition())
+		if vz ~= "contested" and vz ~= "deadzone" then
+			SpirePvP.outsideHit[a:getGuid()] = os.time()
+		end
 	end
 	if v and a and a ~= v and primaryType ~= COMBAT_HEALING and SpirePvP.zoneAt(v:getPosition()) ~= "arena" and SpirePvP.zoneAt(v:getPosition()) ~= "siege" then
 		local now = os.time()
@@ -244,6 +254,10 @@ function tick.onThink(interval)
 					.. "freely, with no skulls. Below level %d you are still protected: nobody can attack you, and you can't attack anyone.",
 					SpirePvP.protectedBelow(), SpirePvP.protectedBelow()))
 			end
+		end
+		if (zone == "contested" or zone == "deadzone") and p:getSkull() == SKULL_WHITE
+			and (SpirePvP.outsideHit[p:getGuid()] or 0) < now - SpirePvP.WHITE_SKULL_SECONDS then
+			p:setSkull(SKULL_NONE) -- the engine's mark for a fight that, by DESIGN.md 6.3, gives no skull here
 		end
 		if out and lastSafe[pid] then
 			p:teleportTo(lastSafe[pid])
