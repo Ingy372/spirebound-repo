@@ -118,6 +118,7 @@ Repo: GitHub `Ingy372/spirebound-repo` (private). Jay's local copy: `C:\Users\Mu
 | tools/underground_check.py | The way-up checker: every underground tile can walk to a way up, no hole onto nothing, no rope spot onto a roof (run by the map build) |
 | tools/cave_floor_check.py | The cave floor check: no more than about a third of a floor's caves laid in one floor style (run by the map build) |
 | art/workbench/fxview.py | The effect viewer: effects, missiles and the signature spells' rank looks frame by frame (`effect`, `missile`, `ranks`, `selftest`); no spell look is changed without its strip having been looked at; pictures stay under `.local/` |
+| art/effects/hand/handfx.py | The hand-drawn effect tool: spell effect frames drawn as letters in `art/effects/hand/<name>.txt` and built into effect frames; used for redrawing our soft effects by hand |
 | art/workbench/lineup.py | The lineup check for NPCs: flags two looks whose outlines are too alike, one look in two colourings, or an NPC borrowing a class outfit's look (`selftest`) |
 | tools/i18n_commands.py, tools/i18n_windows.py | The translation sweeps: every command reply, pop-up and Journal text must have a Portuguese and a Spanish line |
 | art/JAY_SAID.md | Everything Jay has sent back in art, in his words, as a checklist run before any piece goes to the lead or to Jay |
