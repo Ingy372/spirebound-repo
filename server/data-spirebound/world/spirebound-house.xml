@@ -1,29 +1,29 @@
 <?xml version="1.0"?>
 <houses>
-	<house name="Northside 1" houseid="1" entryx="1205" entryy="1246" entryz="7" rent="1050" townid="1" size="25" clientid="1" guildhall="false" beds="2" />
+	<house name="Northside 1" houseid="1" entryx="1205" entryy="1246" entryz="7" rent="1050" townid="1" size="31" clientid="1" guildhall="false" beds="2" />
 	<house name="Northside 2" houseid="2" entryx="1214" entryy="1246" entryz="7" rent="1750" townid="1" size="73" clientid="2" guildhall="false" beds="2" />
-	<house name="Northside 3" houseid="3" entryx="1223" entryy="1246" entryz="7" rent="1600" townid="1" size="37" clientid="3" guildhall="false" beds="2" />
+	<house name="Northside 3" houseid="3" entryx="1223" entryy="1246" entryz="7" rent="1600" townid="1" size="43" clientid="3" guildhall="false" beds="2" />
 	<house name="Northside 4" houseid="4" entryx="1250" entryy="1246" entryz="7" rent="1600" townid="1" size="37" clientid="4" guildhall="false" beds="2" />
-	<house name="Northside 5" houseid="5" entryx="1259" entryy="1246" entryz="7" rent="1600" townid="1" size="73" clientid="5" guildhall="false" beds="2" />
+	<house name="Northside 5" houseid="5" entryx="1259" entryy="1246" entryz="7" rent="1600" townid="1" size="79" clientid="5" guildhall="false" beds="2" />
 	<house name="Crownhill Mansion" houseid="6" entryx="1258" entryy="1256" entryz="7" rent="17500" townid="1" size="177" clientid="6" guildhall="false" beds="2" />
 	<house name="Crown Row 3" houseid="8" entryx="1271" entryy="1256" entryz="7" rent="2200" townid="1" size="51" clientid="8" guildhall="false" beds="2" />
 	<house name="Oakridge Mansion" houseid="9" entryx="1273" entryy="1258" entryz="7" rent="10500" townid="1" size="180" clientid="9" guildhall="false" beds="2" />
-	<house name="Greenside 1" houseid="11" entryx="1186" entryy="1267" entryz="7" rent="1800" townid="1" size="37" clientid="11" guildhall="false" beds="2" />
-	<house name="Greenside 2" houseid="12" entryx="1186" entryy="1276" entryz="7" rent="2000" townid="1" size="37" clientid="12" guildhall="false" beds="2" />
+	<house name="Greenside 1" houseid="11" entryx="1186" entryy="1267" entryz="7" rent="1800" townid="1" size="46" clientid="11" guildhall="false" beds="2" />
+	<house name="Greenside 2" houseid="12" entryx="1186" entryy="1276" entryz="7" rent="2000" townid="1" size="46" clientid="12" guildhall="false" beds="2" />
 	<house name="Greenside 3" houseid="13" entryx="1207" entryy="1253" entryz="7" rent="1800" townid="1" size="37" clientid="13" guildhall="false" beds="2" />
-	<house name="Greenside 4" houseid="14" entryx="1207" entryy="1262" entryz="7" rent="1200" townid="1" size="25" clientid="14" guildhall="false" beds="2" />
-	<house name="Greenside 5" houseid="15" entryx="1193" entryy="1272" entryz="7" rent="1500" townid="1" size="31" clientid="15" guildhall="false" beds="2" />
+	<house name="Greenside 4" houseid="14" entryx="1207" entryy="1262" entryz="7" rent="1200" townid="1" size="31" clientid="14" guildhall="false" beds="2" />
+	<house name="Greenside 5" houseid="15" entryx="1193" entryy="1272" entryz="7" rent="1500" townid="1" size="40" clientid="15" guildhall="false" beds="2" />
 	<house name="Greenside 6" houseid="16" entryx="1202" entryy="1272" entryz="7" rent="1800" townid="1" size="37" clientid="16" guildhall="false" beds="2" />
 	<house name="Lantern Row 1" houseid="17" entryx="1182" entryy="1287" entryz="7" rent="850" townid="1" size="26" clientid="17" guildhall="false" beds="2" />
 	<house name="Lantern Row 2" houseid="18" entryx="1190" entryy="1287" entryz="7" rent="850" townid="1" size="26" clientid="18" guildhall="false" beds="2" />
 	<house name="Lantern Row 3" houseid="19" entryx="1198" entryy="1287" entryz="7" rent="500" townid="1" size="16" clientid="19" guildhall="false" beds="2" />
 	<house name="Lantern Row 4" houseid="20" entryx="1191" entryy="1296" entryz="7" rent="900" townid="1" size="26" clientid="20" guildhall="false" beds="2" />
 	<house name="Lantern Row 5" houseid="21" entryx="1199" entryy="1296" entryz="7" rent="850" townid="1" size="26" clientid="21" guildhall="false" beds="2" />
-	<house name="Lantern Row 6" houseid="22" entryx="1191" entryy="1306" entryz="7" rent="850" townid="1" size="26" clientid="22" guildhall="false" beds="2" />
-	<house name="Lantern Row 7" houseid="23" entryx="1199" entryy="1306" entryz="7" rent="650" townid="1" size="21" clientid="23" guildhall="false" beds="2" />
+	<house name="Lantern Row 6" houseid="22" entryx="1191" entryy="1306" entryz="7" rent="850" townid="1" size="32" clientid="22" guildhall="false" beds="2" />
+	<house name="Lantern Row 7" houseid="23" entryx="1199" entryy="1306" entryz="7" rent="650" townid="1" size="27" clientid="23" guildhall="false" beds="2" />
 	<house name="Southgate Row 1" houseid="24" entryx="1202" entryy="1319" entryz="7" rent="1600" townid="1" size="73" clientid="24" guildhall="false" beds="2" />
 	<house name="Southgate Row 2" houseid="25" entryx="1211" entryy="1319" entryz="7" rent="1750" townid="1" size="37" clientid="25" guildhall="false" beds="2" />
-	<house name="Southgate Row 3" houseid="26" entryx="1220" entryy="1319" entryz="7" rent="1600" townid="1" size="73" clientid="26" guildhall="false" beds="2" />
+	<house name="Southgate Row 3" houseid="26" entryx="1220" entryy="1319" entryz="7" rent="1600" townid="1" size="82" clientid="26" guildhall="false" beds="2" />
 	<house name="Manor Lane 1" houseid="27" entryx="1251" entryy="1320" entryz="7" rent="1800" townid="1" size="37" clientid="27" guildhall="false" beds="2" />
 	<house name="Manor Lane 2" houseid="28" entryx="1260" entryy="1320" entryz="7" rent="1800" townid="1" size="73" clientid="28" guildhall="false" beds="2" />
 	<house name="Manor Guest House 2" houseid="29" entryx="1270" entryy="1293" entryz="7" rent="0" townid="1" size="101" clientid="29" guildhall="false" beds="2" />

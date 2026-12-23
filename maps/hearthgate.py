@@ -552,6 +552,10 @@ def build(m, tx, ty, Z, claim, hid=1):
             HP.fit(m, hid, fx, fy, fw, fh, Z, side, style, plan, storeys)
             if (fw, fh) != (lw, lh):
                 HP.yard(m, (hx0, hy0, lw, lh), (fx, fy, fw, fh), Z, S, rng)
+            if hid in P.ANNEXES:                          # N3: a wing, so not every house is a square box
+                aside, alen, aal = P.ANNEXES[hid]
+                m.house_annex(hid, aside, alen, P.ANNEX_REACH.get(hid, 3), aal, style=style,
+                              floor="marble" if style == "white" else "wood", furnish=HP.DRESSER if hid % 2 else HP.BOOKCASE_N)
             hid += 1
 
     # ---------------------------------------------------------------- HB5: the gold mansions (maps/estates.py)

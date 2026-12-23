@@ -238,3 +238,14 @@ MANOR_ANNEXES = [(75, 62, 6, 9), (103, 62, 7, 9)]   # HB20: the side gardens, we
 MANOR_GATE_N = [(91, 52), (92, 52), (93, 52)] + [(81, 62), (103, 62)]   # the main gate, and the side gardens' gateways
 # (house id, name, top-left, wall style, w, h): door on the west wall. Guest house 2 keeps Garden Row 1's number.
 GUEST_HOUSES = [(98, "Manor Guest House 1", (81, 52), "white", "e"), (29, "Manor Guest House 2", (95, 52), "white", "w")]
+
+
+# N3 (Q69: "every house is the same square box"): a wing on ten of the town houses, so the streets read as built over
+# years, not stamped. house number: (side, length along the wall, align: "a" start, "b" end, "c" middle). Each wing reaches
+# 3 tiles out from a side with room for it (never the door's, never against the town wall or another building, measured
+# 2026-12-23); the other houses stay plain boxes.
+ANNEXES = {
+    1: ("w", 4, "a"), 3: ("e", 4, "b"), 5: ("e", 4, "b"), 11: ("n", 5, "b"), 12: ("s", 5, "a"),
+    14: ("s", 4, "c"), 15: ("s", 5, "b"), 22: ("w", 4, "a"), 23: ("s", 4, "a"), 26: ("e", 5, "b"),
+}
+ANNEX_REACH = {}

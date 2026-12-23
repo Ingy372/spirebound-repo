@@ -1,0 +1,18 @@
+{
+  "id": "hearthgate-ten-town-houses-get-a-wing-n3",
+  "title": "Hearthgate: ten town houses get a wing (N3)",
+  "kind": "map",
+  "date": "2026-12-23",
+  "status": "open",
+  "ask": "Every town house in Hearthgate was the same square box. Ten of them now have a wing on a side with room for it (back or side, never the street door's), so they become L or T shapes with one roof: Northside 1, 3 and 5, Greenside 1, 2, 4 and 5, Lantern Row 6 and 7, and Southgate Row 3. The other houses stay plain boxes so the streets still vary. Doors, streets, rents and every other building are where they were; each wing has a dresser or a bookcase. Left: before, right: after (roofs, as you see the town from outside). Does Hearthgate look like a town now?",
+  "recommend": "Keep it",
+  "old": [
+    ".local/review/hearthgate_now_roofs.png"
+  ],
+  "new": [
+    ".local/review/hearthgate_after_roofs.png"
+  ],
+  "pictures": [
+    ".local/review/hearthgate_after_z7.png"
+  ]
+}

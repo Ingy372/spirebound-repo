@@ -233,6 +233,7 @@ class Map:
                 if (x, y, rz) not in self.ground:
                     self.ground[(x, y, rz)] = r["g"]
                     self.flags[(x, y, rz)] = self.flags.get((x, y, z), 0)
+                    self.clear_items(x, y, rz)     # a neighbouring wing's roof edge hung here (Map.house_annex)
         inside = lambda x, y: rx0 <= x <= rx1 and ry0 <= y <= ry1
         for y in range(ry0 - 1, ry1 + 2):
             for x in range(rx0 - 1, rx1 + 2):
@@ -394,6 +395,48 @@ class Map:
         entry = {"s": (door[0], door[1] + 1), "n": (door[0], door[1] - 1), "e": (door[0] + 1, door[1]), "w": (door[0] - 1, door[1])}[door_side]
         self.houses[hid] = {"name": name, "town": town, "rent": rent, "entry": (entry[0], entry[1], z), "size": len(tiles)}
         self.houses[hid]["rect"], self.houses[hid]["door"] = (x0, y0, w, h, z), (door[0], door[1], z)
+
+    def house_annex(self, hid, side, length, beyond, align, style="brick", floor="wood", furnish=None):
+        """A wing on a house built by house_building (N3, Q69: "every house is the same square box"): a smaller
+        building on its `side` ("n", "s", "e", "w", never the door's), `length` tiles along that wall, reaching `beyond`
+        tiles past it, at the start ("a"), end ("b") or middle ("c") of the wall. The two share the wall line, which is
+        opened between them, so the house becomes an L or a T with one roof outline; the wing is part of the house.
+        Map.finish's wall passes fit the pieces where the walls meet."""
+        x0, y0, w, h, z = self.houses[hid]["rect"]
+        along = w if side in ("n", "s") else h
+        off = {"a": 0, "b": along - length, "c": (along - length) // 2}[align]
+        if side == "n":
+            ax, ay, aw, ah = x0 + off, y0 - beyond, length, beyond + 1
+            seam = [(ax + i, y0) for i in range(1, length - 1)]
+        elif side == "s":
+            ax, ay, aw, ah = x0 + off, y0 + h - 1, length, beyond + 1
+            seam = [(ax + i, ay) for i in range(1, length - 1)]
+        elif side == "w":
+            ax, ay, aw, ah = x0 - beyond, y0 + off, beyond + 1, length
+            seam = [(x0, ay + i) for i in range(1, length - 1)]
+        else:
+            ax, ay, aw, ah = x0 + w - 1, y0 + off, beyond + 1, length
+            seam = [(ax, ay + i) for i in range(1, length - 1)]
+        keep = {(x, yy): list(self.items.get((x, yy, z), [])) for x in range(x0, x0 + w) for yy in range(y0, y0 + h)
+                if not (x in (x0, x0 + w - 1) or yy in (y0, y0 + h - 1))}
+        self.building(ax, ay, aw, ah, z, floor=floor, door_side=None, style=style)
+        for (x, yy), its in keep.items():                    # the main room's furniture stays where it was
+            if (x, yy, z) in self.items or its:
+                self.items[(x, yy, z)] = its
+        for x, yy in seam:
+            self.clear_items(x, yy, z)
+            self.ground[(x, yy, z)] = self.pick(floor)
+        tiles = [(x, yy) for x in range(ax + 1, ax + aw - 1) for yy in range(ay + 1, ay + ah - 1)] + seam
+        for x, yy in tiles:
+            self.house[(x, yy, z)] = hid
+        self.houses[hid]["size"] += len(set(tiles))
+        self.houses[hid].setdefault("annex", []).append((ax, ay, aw, ah, z))
+        if furnish:                                          # one fixed piece against the wing's far wall
+            far = {"n": (ax + aw // 2, ay + 1), "s": (ax + aw // 2, ay + ah - 2),
+                   "w": (ax + 1, ay + ah // 2), "e": (ax + aw - 2, ay + ah // 2)}[side]
+            if not self.items.get(far + (z,)):
+                self.put(far[0], far[1], z, furnish)
+        return (ax, ay, aw, ah)
 
     def scatter(self, x0, y0, w, h, z, key, density, avoid=None):
         for y in range(y0, y0 + h):
