@@ -594,6 +594,9 @@ SpireBoss.register("Crowned Aurochs", {
 			if lastHit then
 				SpireBoss.grantTitle(lastHit, "Last Blow (Floor " .. n .. ")")
 			end
+			if SpireFirstKill then -- FB8: the boss glow for every credited fighter, the Last Blow Shard for the last hit
+				SpireFirstKill.grant(n, credit, lastHit)
+			end
 			local town = SpireHouses.floorTown[n + 1]
 			if town then
 				local size = 0

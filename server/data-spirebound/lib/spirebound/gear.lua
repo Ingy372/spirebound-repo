@@ -718,6 +718,9 @@ function SpireGear.playerWallet(player)
 		pay = function(n) return player:removeMoneyBank(n) end,
 		level = function() return player:getLevel() end,
 		refund = function(n) player:setBankBalance(player:getBankBalance() + n) end,
+		-- FB8: the climber's own Last Blow Shards of a floor (scripts/spirebound/first_kill.lua)
+		lastBlow = function(floor) return SpireFirstKill and SpireFirstKill.countShards(player, floor) or 0 end,
+		useLastBlow = function(floor) return SpireFirstKill and SpireFirstKill.useShard(player, floor) end,
 	}
 end
 
@@ -746,14 +749,16 @@ function SpireGear.upgradeCheck(item, wallet)
 	local cost = SpireGearData.TIER_COST[s.tier + 1]
 	local shard, need, gold = tokens[cost.grade], SpireGearData.SHARDS_PER_TIER, cost.gold * d.floor
 	local have = wallet.count(shard)
-	if have < need then
+	-- FB8: a Last Blow Shard of this floor, owned by this climber, takes the place of all the shards (the gold is paid)
+	local lastBlow = have < need and wallet.lastBlow and wallet.lastBlow(d.floor) > 0
+	if have < need and not lastBlow then
 		return false, string.format("Tier %d needs %d %s and %d gold; you have %d. %s", s.tier + 1, need, shardName(shard, need),
 			gold, have, SpireGearData.tokenWhere[shard])
 	end
 	if wallet.money() < gold then
 		return false, string.format("Tier %d costs %d gold as well as the shards.", s.tier + 1, gold)
 	end
-	return true, { tier = s.tier + 1, shard = shard, count = need, gold = gold }
+	return true, { tier = s.tier + 1, shard = shard, count = lastBlow and 0 or need, gold = gold, lastBlow = lastBlow and d.floor or nil }
 end
 
 function SpireGear.upgradeWith(item, wallet)
@@ -764,9 +769,14 @@ function SpireGear.upgradeWith(item, wallet)
 	if not wallet.pay(cost.gold) then
 		return false, "You could not pay the fee."
 	end
-	wallet.remove(cost.shard, cost.count)
+	if cost.lastBlow then
+		wallet.useLastBlow(cost.lastBlow)
+	else
+		wallet.remove(cost.shard, cost.count)
+	end
 	SpireGear.setState(item, { tier = cost.tier })
-	return true, string.format("Done: %s is now tier %d.", item:getName(), cost.tier)
+	return true, string.format("Done: %s is now tier %d.%s", item:getName(), cost.tier,
+		cost.lastBlow and " Your Last Blow Shard took the place of the shards." or "")
 end
 
 -- Remake a weapon in another family of its class and floor: tier kept, familiarity 0. Returns the new item or nil, message.

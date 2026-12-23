@@ -1,0 +1,12 @@
+Module
+  name: game_spirebound_glow
+  description: Spirebound boss glow - the gold shimmer on a weapon earned at a floor boss's first fall (roadmap FB8)
+  author: Spirebound
+  website: https://github.com/Ingy372/spirebound-repo
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1050
+  dependencies: [ game_interface ]
+  scripts: [ glow ]
+  @onLoad: init()
+  @onUnload: terminate()

@@ -8,6 +8,15 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q169. The rewards for a floor boss's first fall: the weapon glow and the Last Blow Shard (2026-12-23, roadmap FB8)
+DESIGN 3.2 promised these two and they were never built. They now are:
+- **The boss glow:** everyone credited with the first kill of a floor boss (the Axe-Lord, the Crowned Aurochs, and later floors' bosses) gets a slow gold shimmer on the weapon in their hand. It is theirs for good: it moves to whatever weapon they pick up and leaves the one they put down. It is only a look: no stats.
+- **The Last Blow Shard:** whoever strikes the last blow gets one, with their name on it. It is bound to them: it cannot be traded, dropped or handed over, and nobody else can use it. At the Weaponsmith it takes the place of all the shards one tier-up of that floor's gear needs (the gold is still paid).
+- Anyone offline at the kill gets theirs at their next login. The shard gets an icon of its own (ART_REQUESTS); until then it borrows a Tibia crystal.
+- **My recommendation:** keep both as built.
+- **Other ways:** the glow only on the weapon held at the kill (it would be lost when they change weapons), or the shard as a tier-up of its own with no gold.
+- **Jay's answer:**
+
 ### Q168. The two Underkeep bosses that open early: what each fight asks of you (2026-12-23, roadmap FB1)
 The Sluice Warden (Wing 1's mini-boss) and the Drain Matron (Wing 2's boss, opens with Floor 2) were plain monsters that only hit. Each now has one thing to answer:
 - **Sluice Warden:** it yells "opens the sluice!", and red marks cover two rows of every three around it. A second later the water rushes through those rows (about 90 to 160 damage). Every spot is one step from a dry row, so you read the marks and step.

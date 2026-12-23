@@ -327,8 +327,12 @@ function SpireGear.talk(npc, handler, player, msg, npcName)
 			end
 			return text
 		end
-		say(string.format("%s to tier %d: %d %s and %d gold. Shall I? Say {yes}.", item:getName(), cost.tier, cost.count,
-			SpireGearData.tokenNames[cost.shard][2], cost.gold))
+		if cost.lastBlow then -- FB8: the climber's Last Blow Shard takes the place of the shards
+			say(string.format("%s to tier %d: your Last Blow Shard and %d gold. Shall I? Say {yes}.", item:getName(), cost.tier, cost.gold))
+		else
+			say(string.format("%s to tier %d: %d %s and %d gold. Shall I? Say {yes}.", item:getName(), cost.tier, cost.count,
+				SpireGearData.tokenNames[cost.shard][2], cost.gold))
+		end
 		return true
 	end
 	if MsgContains(lower, "reforge") then

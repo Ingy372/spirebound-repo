@@ -776,6 +776,62 @@ for n, (role, voc) in enumerate((("Blade", 4), ("Arcanist", 1), ("Mystic", 2))):
                       logins=uk_walk(voc, False), check=uk_walk_check(False)))
 
 
+# FB8: the first-kill rewards (scripts/spirebound/first_kill.lua; scene commands in dev_first_kill.lua). A Vanguard and an
+# Arcanist at level 50 finish the floor boss from 3% health through the real fight (credit, last hit, death, first kill;
+# for this run a party of test characters counts). Then: both glow, the weapon in hand is lit, the last hitter holds a
+# bound Last Blow Shard that will not drop on the floor or go in a trade, the Weaponsmith's upgrade takes it in place of
+# the Hearth Shards, the glow moves to the next weapon taken up, and after logging out and in the glow is still there.
+def fk_fighter(boss, floor, voc, slot):
+    skill = "/uk skill 75 18" if voc == 4 else "/uk skill 30 55"
+    hits = ["heavy strike", "rending blow"] if voc == 4 else ["ember strike", "volt strike"]
+    s = [(3, "say", "/ai4 clean"), (1, "say", "/s0 arm"), (1, "say", skill), (1, "say", "/fk prep %d" % floor),
+         (1, "say", "/fk weapon"), (1, "say", "/fk boss %s {sparfile} %d" % (boss, slot)),
+         (0.5, "chase" if voc == 4 else "redfist", ""), (0.5, "attackfile", "{sparfile}")]
+    for r in range(40):
+        s += [(1.0, "say", hits[r % 2]), (1.0, "say", "/uk drink")]
+        if r % 8 == 7:
+            s += [(0.3, "attackfile", "{sparfile}"), (1.0, "say", "/uk mana")]
+    s += [(1, "say", "/fk safe"), (2, "say", "/fk read kill"),
+          (1, "say", "/fk packet drop {sparfile}.p"), (0.5, "rawfile", "{sparfile}.p"), (1.5, "say", "/fk read drop"),
+          (1, "say", '/fk packet trade {sparfile}.p {partner}'), (0.5, "rawfile", "{sparfile}.p"), (1.5, "say", "/fk read trade"),
+          (1, "say", "/fk upgrade %d" % floor), (1, "say", "/fk look upgraded"),
+          (1, "say", "/fk hand down {sparfile}.h"), (0.5, "rawfile", "{sparfile}.h"), (1.5, "say", "/fk look down"),
+          (1, "say", "/fk hand up {sparfile}.h"), (0.5, "rawfile", "{sparfile}.h"), (1.5, "say", "/fk look up")]
+    return [s, [(3, "say", "/fk read relog")]]   # a second login: the glow is still there
+
+
+def fk_check(floor):
+    def check(L):
+        reads = {kv.get("tag"): kv for w, kv in L if w == "fkread"}
+        k, d, t, r = reads.get("kill", {}), reads.get("drop", {}), reads.get("trade", {}), reads.get("relog", {})
+        up = next((kv for w, kv in L if w == "fkupgrade"), {})
+        looks = {kv.get("tag"): kv for w, kv in L if w == "fklook"}
+        dn, upl = looks.get("down", {}), looks.get("up", {})
+        sh = "shards%d" % floor
+        holder = str(k.get(sh, "0")) == "1"
+        ok = (str(k.get("cleared" if floor == 1 else "cleared2")) == "1" and str(k.get("glow")) == "1" and str(k.get("lit")) == "1"
+              and k.get("lasthit", "-") != "-" and dn.get("floor") == "plain" and upl.get("hand") == "Spirebound_Glow"
+              and str(r.get("glow")) == "1" and str(r.get("lit")) == "1")
+        if holder:
+            ok = ok and str(d.get(sh)) == "1" and str(d.get("onfloor")) == "0" and str(t.get(sh)) == "1" \
+                and str(up.get("ok")) == "1" and str(up.get("after")) == "0"
+        return ok, ("floor cleared %s; glow %s, lit %s; last hit %s; this one holds the shard: %s; after the drop %s on hand, %s "
+                    "on the floor; after the trade %s; upgrade ok %s (tier %s, shards %s -> %s); weapon put down: on the floor %s, "
+                    "taken up again: in hand %s; after logging in again glow %s lit %s") % (
+            k.get("cleared" if floor == 1 else "cleared2"), k.get("glow"), k.get("lit"), k.get("lasthit"), holder,
+            d.get(sh), d.get("onfloor"), t.get(sh), up.get("ok"), up.get("tier"), up.get("before"), up.get("after"),
+            dn.get("floor"), upl.get("hand"), r.get("glow"), r.get("lit"))
+    return check
+
+
+for boss, floor, lvl in (("axe", 1, 50), ("aurochs", 2, 80)):   # the Aurochs killed a level-50 Arcanist even from range
+    lead = "FK %s Vanguard" % boss
+    CASES.append(dict(name=lead, voc=4, level=lvl, stay=3, gap=4, partner="FK %s Arcanist" % boss,
+                      logins=fk_fighter(boss, floor, 4, 0), check=fk_check(floor)))
+    CASES.append(dict(name="FK %s Arcanist" % boss, voc=1, level=lvl, stay=3, gap=4, delay=2, partner=lead,
+                      logins=fk_fighter(boss, floor, 1, 8), check=fk_check(floor)))
+
+
 def main():
     only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
     cases = CASES

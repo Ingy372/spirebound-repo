@@ -140,6 +140,9 @@ SpireBoss.register("Axe-Lord of the Stair", {
 			if lastHit then
 				SpireBoss.grantTitle(lastHit, "Last Blow (Floor " .. FLOOR .. ")")
 			end
+			if SpireFirstKill then -- FB8: the boss glow for every credited fighter, the Last Blow Shard for the last hit
+				SpireFirstKill.grant(FLOOR, credit, lastHit)
+			end
 			for _, cid in ipairs(Game.getPlayers()) do
 				cid:getPosition():sendMagicEffect(CONST_ME_FIREWORK_YELLOW)
 			end
