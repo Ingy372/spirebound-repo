@@ -989,6 +989,54 @@ BATCHES["extras"] = ("The roll-call wisp and the Spire token (Batches 14 and SH1
 BORROWS.update({"roll-call wisp": 3061, "spire token": 6498})
 
 
+# --- Batch 14's two sent back by the lead (2026-12-23): redrawn by hand in place of the Blender renders ----------------
+DARKIRON = R((10, 12, 18), (150, 160, 178), (52, 58, 72))
+BOOT = R((40, 22, 10), (226, 170, 110), (140, 88, 48))
+CUFF = R((24, 40, 60), (190, 214, 232), (90, 124, 156))
+
+
+@fin("warden's signet", "item_wardens_signet", None)
+def _(s):
+    """Silhouette: a heavy dark ring under a big SQUARE face, one pale key on it with a blue stone for its bow.
+    Tibia's rings are thin gold hoops with round stones; ours is iron, square and carries a device."""
+    s.line(oval(16, 20, 9.4, 8), 3.0, DARKIRON, lo=2, hi=7)                             # a wide band, lit like metal
+    s.stroke(oval(16, 20, 10.6, 9.2)[14:22], 1.8, w=0.6)
+    s.stroke(oval(16, 20, 8, 6.6)[2:10], -1.6, w=0.6)
+    s.tone([(7, 19), (8, 24), (24, 24), (25, 19)], -1.4)                                # wear on the band
+    s.poly([(11, 5), (21, 5), (22, 6), (22, 14), (21, 15), (11, 15), (10, 14), (10, 6)], DARKIRON, lo=4, hi=7)   # the square face, small enough to sit ON the band
+    s.poly([(12, 7), (20, 7), (20, 13), (12, 13)], DARKIRON, lo=1, hi=3).o(ol=False)
+    s.px(bres((15, 9), (19, 12)), WHITE, 7).o(ol=False)                                 # the key's shank
+    s.px([(18, 12), (17, 12), (19, 11)], WHITE, 6).o(ol=False)                          # its teeth
+    s.px([(12, 7), (13, 7), (14, 7), (12, 8), (14, 8), (12, 9), (13, 9), (14, 9)], WHITE, 6).o(ol=False)        # its bow
+    s.px([(13, 8)], GLASSBLUE, 5).o(ol=False)                                           # the blue stone in the bow
+    s.stroke([(11.4, 5.6), (20.6, 5.6)], 1.6, w=0.5)
+
+
+def boot(s, dx, dy, d):
+    s.poly([(11 + dx, 7 + dy), (18 + dx, 7 + dy), (18.6 + dx, 17 + dy), (25 + dx, 19.6 + dy), (26.6 + dx, 24 + dy),
+            (25.6 + dx, 26.6 + dy), (11 + dx, 26.6 + dy), (10.4 + dx, 16 + dy)], BOOT, lo=2 - d, hi=6 - d)
+    s.poly([(10.4 + dx, 5.6 + dy), (18.6 + dx, 5.6 + dy), (18.6 + dx, 9.6 + dy), (10.4 + dx, 9.6 + dy)], CUFF, lo=3 - d, hi=7 - d)   # the waterproofed cuff
+    s.poly([(10.6 + dx, 24.4 + dy), (26.4 + dx, 24.4 + dy), (25.6 + dx, 26.8 + dy), (10.8 + dx, 26.8 + dy)], DARKWOOD, lo=0, hi=2).o(ol=False)   # the wet band at the sole
+    s.stroke([(12 + dx, 11 + dy), (12.4 + dx, 22 + dy)], 1.2, w=0.6)                    # the sheen down the shaft
+    s.stroke([(15 + dx, 18.6 + dy), (18.6 + dx, 17.6 + dy)], -1.4, w=0.5)               # the ankle crease
+    s.px([(17 + dx, 19 + dy), (18 + dx, 19 + dy), (17 + dx, 20 + dy), (18 + dx, 20 + dy)], BRASS, 6)     # the millwheel buckle
+    s.px([(17 + dx, 19 + dy)], WHITE, 7)
+
+
+@fin("millrace boots", "item_millrace_boots", None)
+def _(s):
+    """Silhouette: two boots in step, seen from the side, a pale blue cuff on each and a dark wet band at the sole.
+    Tibia's leather boots stand side by side from the front, all brown; ours walk, and are two-coloured."""
+    boot(s, -6, -3, 1)
+    boot(s, 2, 2, 0)
+    s.px([(4, 29), (9, 30), (27, 30)], CUFF, 6).o(ol=False)                             # drops of the mill stream
+
+
+BATCHES["batch14fix"] = ("Batch 14's Warden's signet and Millrace boots, redrawn by hand", ["warden's signet", "millrace boots"],
+                         [3063, "warden's signet", 31592, 3552, "millrace boots", 3079])
+BORROWS.update({"warden's signet": 3063, "millrace boots": 3552})
+
+
 def draw(name):
     s = Fine()
     FIN[name][2](s)
