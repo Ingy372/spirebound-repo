@@ -204,7 +204,7 @@
    "evidence": "shard"
   },
   "moderation.lua": {
-   "not_tested": "moderation: staff only"
+   "not_tested": "moderation: the bans, unbans, report answers and closes are staff commands (PL14); a stranger's side (!report, the report number, a GM's answer reaching them, a banned login refused) is played by real characters in tools/pl14_moderation.py on a test copy"
   },
   "oathroom.lua": {
    "not_tested": "the Oathroom: needs its level and a party (roadmap PT4)"

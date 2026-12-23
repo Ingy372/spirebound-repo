@@ -1057,6 +1057,12 @@ SpireI18n.register("es", {
 	{ "^A companion fights beside you for an hour of your time with it: (.-) gold at your level%. Up to (.-) for a party of one or two%. Each takes a share of the experience, so a real party earns more%. Never in town, boss halls or player fights; idle while your cavebot runs%. Your party has (.-)%.$", "Un compañero lucha a tu lado durante una hora de tu tiempo con él: %1 de oro a tu nivel. Hasta %2 para un grupo de una o dos personas. Cada uno se lleva una parte de la experiencia, así que un grupo de verdad gana más. Nunca en el pueblo, en salas de jefe ni en peleas entre jugadores; quieto mientras funcione tu cavebot. Tu grupo tiene %3." },
 	{ "^You try on (.-) for five minutes%. It ends when you leave town%. %(A look only: your own outfit is unchanged%.%)$", "Te pruebas %1 durante cinco minutos. Termina al salir del pueblo. (Solo el aspecto: tu atuendo sigue igual.)" },
 	{ "^You bought (.-)%.$", "Has comprado %1." },
+	{ "^Your report is number (.-)%. A gamemaster's answer reaches you here, also if you are offline when it is written%.$", "Tu denuncia es la número %1. La respuesta de un gamemaster te llega aquí, aunque estés desconectado cuando se escriba." },
+	{ "^A gamemaster %((.-)%) answered your report #(.-): (.-)$", "Un gamemaster (%1) respondió a tu denuncia n.º %2: %3" },
+	{ "^This character is banned until (.-)%. Reason: (.-)%. The rules are on the website and in !rules%.$", "Este personaje está baneado hasta %1. Motivo: %2. Las reglas están en la web y en !rules." },
+	{ "^This character is banned for good%. Reason: (.-)%. The rules are on the website and in !rules%.$", "Este personaje está baneado para siempre. Motivo: %1. Las reglas están en la web y en !rules." },
+	{ "^Your account is banned until (.-)%. Reason: (.-)%. The rules are on the website and in !rules%.$", "Tu cuenta está baneada hasta %1. Motivo: %2. Las reglas están en la web y en !rules." },
+	{ "^Your account is banned for good%. Reason: (.-)%. The rules are on the website and in !rules%.$", "Tu cuenta está baneada para siempre. Motivo: %1. Las reglas están en la web y en !rules." },
 }, { exact = {
 	["a piece of Floor gear"] = "una pieza de equipo del Piso",
 	["your weapon tempered one tier"] = "tu arma templada un grado",

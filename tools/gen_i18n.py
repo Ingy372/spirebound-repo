@@ -136,7 +136,8 @@ def marked_row(en, pt, es):
 import i18n_npc_floor1  # Floor 1's people, written with marks (6.3 / 6.3b)
 import i18n_npc_floor2  # Floor 2's people, the same way
 import i18n_recent      # the lines added before the friends' beta (riding, HL15, spells, rent, chests, companions, shop)
-NPC_ROWS = i18n_npc_floor1.ROWS + i18n_npc_floor2.ROWS + i18n_recent.ROWS
+import i18n_moderation  # PL14: a report's number, a GM's answer, a ban
+NPC_ROWS = i18n_npc_floor1.ROWS + i18n_npc_floor2.ROWS + i18n_recent.ROWS + i18n_moderation.ROWS
 NPC_DONE = i18n_npc_floor1.DONE + i18n_npc_floor2.DONE
 for _row in NPC_ROWS:
     _kind, *_r = marked_row(*_row)

@@ -77,8 +77,12 @@ def read_game(sql) -> tuple[list[dict], list[dict]]:
     return reports, log
 
 
+STABLE = ("about", "from", "t", "text")   # PL14: a report's number, state and answer change; its id must not
+
+
 def _id(kind: str, d: dict) -> str:
-    raw = json.dumps([kind] + [str(d.get(k, "")) for k in sorted(d)], ensure_ascii=False)
+    keys = [k for k in sorted(d) if kind != "r" or k in STABLE]
+    raw = json.dumps([kind] + [str(d.get(k, "")) for k in keys], ensure_ascii=False)
     return hashlib.sha1(raw.encode("utf8")).hexdigest()[:12]
 
 
@@ -130,8 +134,11 @@ def new_lines(text: str, reports, log, name, now=None) -> tuple[list[str], int, 
         if i in seen:
             continue
         test = " (test)" if is_test(r.get("from")) else ""
-        rep.append("- [ ] %s, **%s**%s about **%s**: %s <!-- id:%s -->"
-                   % (when(r.get("t")), clean(name(r.get("from"))), test, clean(name(r.get("about"))), clean(r.get("text")), i))
+        num = ("#%s " % clean(r.get("id"))) if r.get("id") else ""
+        state = state_text(r, name)
+        rep.append("- [ ] %s%s, **%s**%s about **%s**: %s%s <!-- id:%s -->"
+                   % (num, when(r.get("t")), clean(name(r.get("from"))), test, clean(name(r.get("about"))), clean(r.get("text")),
+                      state, i))
     for e in sorted(log, key=lambda e: float(e.get("t") or 0)):
         i = _id("g", e)
         if i in seen or is_test(e.get("gm")):        # the in-game tests' own TestGM lines are left out
@@ -142,9 +149,21 @@ def new_lines(text: str, reports, log, name, now=None) -> tuple[list[str], int, 
         return [], 0, 0
     out = ["", "## Read %s" % time.strftime("%Y-%m-%d %H:%M", time.localtime(now or time.time())), ""]
     out += (["**Reports (%d new):**" % len(rep), ""] + rep + [""]) if rep else ["No new reports.", ""]
+    counts = {s: sum(1 for r in reports if str(r.get("state") or "open") == s) for s in ("open", "answered", "closed")}
+    out += ["In the game now: %d open, %d answered, %d closed (a GM answers with `/reports answer <n>, <text>` and closes "
+            "with `/reports close <n>`; each answer and close is in the gamemaster actions)." % (counts["open"], counts["answered"],
+                                                                                              counts["closed"]), ""]
     if gm:
         out += ["**Gamemaster actions (%d new):**" % len(gm), ""] + gm + [""]
     return out, len(rep), len(gm)
+
+
+def state_text(r: dict, name) -> str:
+    """PL14: " (open)", " (answered by X: ...)" or " (closed)" as the report stood when it was read."""
+    s = str(r.get("state") or "open")
+    if s == "answered":
+        return " (answered by %s: %s)" % (clean(name(r.get("by"))), clean(r.get("answer")))
+    return " (%s)" % clean(s)
 
 
 def run(sql, out: Path, anon: bool, dry: bool, now=None) -> tuple[int, int]:
@@ -220,6 +239,15 @@ def selftest():
         state["log"].append(table([("t", num(1795009000)), ("gm", text("TestGM")), ("action", text("muted")),
                                    ("target", text("Bad Guy")), ("detail", text("60 minutes"))]))
         assert run(fake, out2, True, False) == (0, 0), "the in-game tests' TestGM lines are left out"
+        # PL14: a report's state and answer change without it being written again; a new one shows its number and state
+        old = state["reports"][0]
+        state["reports"] = [table([("t", num(1795007200)), ("from", text("Tom Reed")), ("about", text("Mira Vale")),
+                                   ("text", text("kept blocking the cave")), ("id", num(4)), ("state", text("closed"))]),
+                            table([("t", num(1795010000)), ("from", text("Ann Lee")), ("about", text("bug")), ("text", text("the well")),
+                                   ("id", num(5)), ("state", text("answered")), ("by", text("Gm Owner")), ("answer", text("fixed"))])]
+        assert old is not None and run(fake, out2, False, False) == (1, 0), "the closed one was written before; only #5 is new"
+        body = out2.read_text(encoding="utf8")
+        assert "#5 " in body and "(answered by Gm Owner: fixed)" in body and "1 answered, 1 closed" in body, body
     print("beta_reports selftest: OK")
 
 

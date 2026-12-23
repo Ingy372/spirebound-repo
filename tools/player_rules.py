@@ -95,8 +95,17 @@ DETAILS = [
 ]
 
 GM_NOTES = [
-    "`/reports` lists open reports (`/reports clear` when done). `/mute <name>, <minutes>` and `/unmute <name>`.",
-    "`/gmlog` shows the last GM actions. Every mute, restore, launch and scope change is written there and in the server log.",
+    "`/reports` lists the reports still waiting (open or answered), each with its number; `/reports all` lists every one. "
+    "`/reports answer <number or name>, <text>` sends the answer to the player, at once if online, otherwise at their next "
+    "login. `/reports close <number or name>` closes it. `/reports clear` closes them all.",
+    "`/mute <name>, <minutes>` and `/unmute <name>`.",
+    "`/ban <name>, <length>, <reason>` follows the ladder above. The length is `1d` or `7d` (the character), `30d` (the "
+    "account) or `permanent` (the account). A reason is required. The player reads the reason and the end date, and so does "
+    "anyone who tries to log in to it. Staff cannot be banned this way. `/unban <name>` lifts a character ban and the "
+    "account's ban. The answer to `/ban` also says how often the player was muted or banned before.",
+    "`/gms` lists every account and character that holds GM rights.",
+    "`/gmlog` shows the last GM actions. Every mute, ban, unban, report answer and close, restore, launch and scope change is "
+    "written there and in the server log.",
     "Unfair Death Game deaths (a server crash or server lag): `/restore <name>`.",
 ]
 

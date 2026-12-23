@@ -214,6 +214,10 @@ def patch_core(build: Path) -> None:
         bank.write_text(text, encoding="utf-8")
     for name in ("refill.lua", "reward.lua", "flask.lua", "hidden_npc_sell_shop_items.lua"):
         (talk / name).unlink(missing_ok=True)
+    # PL14: Spirebound's own /ban and /unban (scripts/spirebound/moderation.lua) follow the punishment ladder, need a
+    # reason and write the GM log; Canary's (any number of days, broadcast to everyone, no GM log) would take the word first
+    for name in ("ban.lua", "unban.lua"):
+        (build / "data" / "scripts" / "talkactions" / "gm" / name).unlink(missing_ok=True)
     # Canary's store window (its gamestore module, Tibia's coin shop) never opens: the Spire Shop has its own window
     # (scripts/spirebound/shop_window.lua) and is off until launch (SpireShop.ENABLED)
     mods = build / "data" / "modules" / "modules.xml"

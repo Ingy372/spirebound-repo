@@ -106,19 +106,209 @@ function SpireMod.reportAllowed(times, now)
 	return true, kept
 end
 
+-- PL14: every report has a number and a state: open (just sent), answered (a GM wrote back), closed (dealt with).
+-- The list stays under the key "open" (its old name; tools/beta_reports.py reads it), closed ones included.
+SpireMod.STATES = { open = "open", answered = "answered", closed = "closed" }
+
+local function reportStore()
+	return kv.scoped("spirebound-reports")
+end
+
+-- old reports (before PL14) have no number or state: they get them the first time the list is read
+local function normalized(list, store)
+	local changed, top = false, store:get("next") or 0
+	for i, r in ipairs(list) do
+		if not r.id then
+			r.id, changed = math.max(top, 0) + i, true
+		end
+		if not r.state then
+			r.state, changed = "open", true
+		end
+		top = math.max(top, r.id)
+	end
+	if changed then
+		store:set("open", list)
+		store:set("next", top)
+	end
+	return list
+end
+
 function SpireMod.addReport(from, about, text)
-	local store = kv.scoped("spirebound-reports")
-	local list = store:get("open") or {}
-	table.insert(list, { t = os.time(), from = from, about = about, text = text })
+	local store = reportStore()
+	local list = normalized(store:get("open") or {}, store)
+	local id = (store:get("next") or 0) + 1
+	store:set("next", id)
+	table.insert(list, { id = id, t = os.time(), from = from, about = about, text = text, state = "open" })
 	while #list > SpireMod.REPORT_KEEP do
 		table.remove(list, 1)
 	end
 	store:set("open", list)
-	return #list
+	return id
 end
 
 function SpireMod.reports()
-	return kv.scoped("spirebound-reports"):get("open") or {}
+	local store = reportStore()
+	return normalized(store:get("open") or {}, store)
+end
+
+-- Pure: the reports a GM still has to deal with (open and answered), oldest first
+function SpireMod.pending(list)
+	local out = {}
+	for _, r in ipairs(list or {}) do
+		if r.state ~= "closed" then
+			table.insert(out, r)
+		end
+	end
+	return out
+end
+
+-- answer or close one report by its number: returns the report, or nil and why
+local function change(id, fn)
+	local store = reportStore()
+	local list = normalized(store:get("open") or {}, store)
+	for _, r in ipairs(list) do
+		if r.id == id then
+			local ok, why = fn(r)
+			if ok == false then
+				return nil, why
+			end
+			store:set("open", list)
+			return r
+		end
+	end
+	return nil, "There is no report #" .. tostring(id) .. " (say /reports for the list)."
+end
+
+function SpireMod.answerReport(id, gm, text)
+	return change(id, function(r)
+		if r.state == "closed" then
+			return false, "Report #" .. id .. " is closed already."
+		end
+		r.state, r.answer, r.by, r.answeredAt = "answered", text, gm, os.time()
+	end)
+end
+
+function SpireMod.closeReport(id, gm)
+	return change(id, function(r)
+		if r.state == "closed" then
+			return false, "Report #" .. id .. " is closed already."
+		end
+		r.state, r.closedBy, r.closedAt = "closed", gm, os.time()
+	end)
+end
+
+-- "/reports answer 12, ..." or "/reports answer Mira Vale, ...": a number, or a player's newest report still open
+function SpireMod.reportNumber(who)
+	who = (who or ""):match("^%s*(.-)%s*$")
+	if who:match("^%d+$") then
+		return tonumber(who)
+	end
+	local list = SpireMod.pending(SpireMod.reports())
+	for i = #list, 1, -1 do
+		if (list[i].from or ""):lower() == who:lower() then
+			return list[i].id
+		end
+	end
+	return nil
+end
+
+-- a GM's answer for a player who is offline waits here until the next login
+function SpireMod.queueAnswer(name, text)
+	local store = kv.scoped("spirebound-answers")
+	local key = name:lower()
+	local list = store:get(key) or {}
+	table.insert(list, text)
+	store:set(key, list)
+end
+
+function SpireMod.takeAnswers(name)
+	local store = kv.scoped("spirebound-answers")
+	local key = name:lower()
+	local list = store:get(key) or {}
+	if #list > 0 then
+		store:set(key, {})
+	end
+	return list
+end
+
+-- Pure: the line a player reads when a GM answers
+function SpireMod.answerText(id, gm, text)
+	return string.format("A gamemaster (%s) answered your report #%d: %s", gm, id, text)
+end
+
+-- PL14: bans follow the ladder in docs/RULES.md: the character for 1 day, then 7 days; the account for 30 days; the
+-- account for good. Nothing else can be typed, and a reason is required (the player reads it, the GM log keeps it).
+SpireMod.BAN_STEPS = {
+	["1d"] = { days = 1, kind = "character" },
+	["7d"] = { days = 7, kind = "character" },
+	["30d"] = { days = 30, kind = "account" },
+	["forever"] = { kind = "account" },
+}
+local BAN_ALIASES = { ["1"] = "1d", ["7"] = "7d", ["30"] = "30d", permanent = "forever", perm = "forever" }
+SpireMod.FOREVER = 100 * 365 * 86400   -- "for good": a hundred years
+SpireMod.BAN_USAGE = "Say: /ban <name>, <1d | 7d | 30d | forever>, <reason>. 1d and 7d ban the character, 30d and forever "
+	.. "the whole account (the ladder in docs/RULES.md). /unban <name> lifts both."
+
+-- Pure: "/ban <name>, <length>, <reason>" -> name, length, reason; or nil and why
+function SpireMod.parseBan(param)
+	local name, len, reason = (param or ""):match("^%s*([^,]-)%s*,%s*([^,]-)%s*,%s*(.-)%s*$")
+	if not name or name == "" then
+		return nil, SpireMod.BAN_USAGE
+	end
+	len = len:lower():gsub("%s+", "")
+	len = BAN_ALIASES[len] or len
+	if not SpireMod.BAN_STEPS[len] then
+		return nil, "The length must be a step of the ladder: 1d or 7d (the character), 30d or forever (the account)."
+	end
+	if #reason < 3 then
+		return nil, "Give a reason: the player reads it and the GM log keeps it."
+	end
+	return name:sub(1, 30), len, reason:sub(1, 200)
+end
+
+-- Pure: when a ban of this length, given now, ends
+function SpireMod.banEnds(len, now)
+	local step = SpireMod.BAN_STEPS[len]
+	return now + (step.days and step.days * 86400 or SpireMod.FOREVER)
+end
+
+-- Pure: the line a banned player reads
+function SpireMod.banText(kind, ends, reason, now)
+	local whom = kind == "account" and "Your account" or "This character"
+	local untilText = (ends - now > 50 * 365 * 86400) and "for good" or ("until " .. os.date("%d %b %Y %H:%M", ends))
+	return string.format("%s is banned %s. Reason: %s. The rules are on the website and in !rules.", whom, untilText, reason)
+end
+
+-- character bans (the account's other characters can still play), by name
+function SpireMod.charBan(name, now)
+	local b = kv.scoped("spirebound-bans"):get((name or ""):lower())
+	if b and b.ends and b.ends > (now or os.time()) then
+		return b
+	end
+	return nil
+end
+
+function SpireMod.setCharBan(name, ends, reason, gm)
+	kv.scoped("spirebound-bans"):set(name:lower(), { ends = ends, reason = reason, by = gm, t = os.time() })
+end
+
+function SpireMod.clearCharBan(name)
+	local store = kv.scoped("spirebound-bans")
+	local had = SpireMod.charBan(name) ~= nil
+	store:set(name:lower(), {})
+	return had
+end
+
+-- Pure: what the GM log says this name has had so far (warnings, mutes, bans), so a GM can pick the next step
+function SpireMod.history(name, log)
+	local n = { muted = 0, banned = 0 }
+	local key = (name or ""):lower()
+	for _, e in ipairs(log or {}) do
+		if (e.target or ""):lower() == key and n[e.action] then
+			n[e.action] = n[e.action] + 1
+		end
+	end
+	return n
 end
 
 -- Pure: parse "!report <name>, <what happened>"
