@@ -7,6 +7,6 @@ Module
   autoload: true
   autoload-priority: 1200
   dependencies: [ client_entergame, game_interface ]
-  scripts: [ hands, autopilot ]
+  scripts: [ hands, rotation, autopilot ]
   @onLoad: Autopilot.init()
   @onUnload: Autopilot.terminate()

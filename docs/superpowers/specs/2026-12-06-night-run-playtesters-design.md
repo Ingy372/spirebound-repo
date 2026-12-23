@@ -316,3 +316,29 @@ How the testers follow them (`tools/nightrun/head.py`, `client/modules/game_auto
    - a trip for potions is not held back because the last trip was recent.
 
 The report adds, per class and level, what it can carry: capacity, worn gear, bag, room left, the potions carried, and the minutes of fighting they buy.
+
+## 16. Tasks, quests by level, and a player's spells (2026-12-22)
+
+Jay, the same night: "they should also take on tasks (they give more xp per hour) and they should probably auto complete quests or be set to run the quests when the level req is right. that way they stay on top of gear, spells and unlocks. lastly, i want you to examine theyre spell set. i dont want them just spamming the best most expensive spell ... figure out a pretty good idea of what players would probably do and give that spell logic to them as well." On the tank: "they didnt have a proper tank."
+
+7. **Tasks** (`head.py` `task_errand`, `task_for`):
+   - On each town trip, after its errands, the tester picks its next ground. It hands in a finished task at the floor's taskmaster and takes the task for the ground's most common monster that its level allows and that is not waiting out its day.
+   - It keeps a task that is half done or more, and drops one under half done for monsters it is no longer hunting.
+   - A ground with the task it holds wins when its value is within a tenth of the best.
+   - Task gold counts in the ground's money value and in the report's task line, apart from kills.
+   - Our tasks pay gold and task points, not experience. Jay believes they give more experience an hour; that is a game question for the lead.
+8. **Quests by level** (`tools/nightrun/unlocks.py` and `docs/playtests/night/UNLOCKS.md`; `head.py` `unlock_errands`):
+   - There is one table per class of every quest, addon, weapon tier, unlock and story on the open floors, with its level, what it gives, and "played" or "skipped: why".
+   - Each town trip on Floor 1 it reports finished quests and asks up to three givers for the work its level allows, once per giver per level. The grounds of its held quests are hunted first. Floor 2's jobs and errands go through its quest log (`f2_errand`).
+   - Skipped rows go in the report the first time their level is reached.
+9. **Spells** (`tools/gen_rotation.py` writes `client/modules/game_autopilot/rotation.lua` and `docs/playtests/night/ROTATIONS.md` from the spell table):
+   - **Roles:** each class's spells get a role by level. The *everyday* spell is the quick one (cooldown 8 s or less) with the best damage for its mana. The *big* spell is the one that hits hardest. Every *area* spell is valued by damage for its mana times the monsters its shape would hold.
+   - **How they are used:**
+     - (a) mana for one heal is always kept;
+     - (b) one monster gets the everyday spell on cooldown, the big one only in a boss or long fight (over 10 s), and no spell under 25% health;
+     - (c) three or more in the area's shape get the area spell with the best damage for mana across them;
+     - (d) party buffs only in long or boss fights;
+     - (e) under the heal plus a third of the pool, weapon only (but in a boss fight). Mana potions for speed only on a grind trip (`speed`, set by the head while gold is over the floor), in a boss fight, or when the fight goes badly (under 50% health or three monsters adjacent);
+     - (f) the tank casts Rally Cry on cooldown, and the others wait for its first Rally Cry heard next to the boss (6 s fallback).
+   - **Hidden spells:** the design keeps some spells hidden. They are left out of the rotation, so nothing the testers run on names them.
+   - **Report:** casts, mana spent, damage and damage for each mana by spell, from the game's damage lines within a second of a cast (the rest counts as the weapon's).

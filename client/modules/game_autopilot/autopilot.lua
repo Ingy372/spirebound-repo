@@ -1298,12 +1298,17 @@ function handlers.assist(player)
         else
             local best, bd
             -- (Jay, 2026-12-22, party rules) nobody pulls before the tank has the boss: the boss is attacked only once the
-            -- leader has stood next to it for 2 seconds
+            -- tank has been heard casting Rally Cry next to it (the lead's rule f), or has stood next to it for 6 seconds
+            -- (a tank without the spell)
             for _, m in ipairs(monsters(player)) do
                 if step.boss and m.c:getName():lower() == step.boss:lower() and not stepData.tankHas then
                     if dist(m.c:getPosition(), lp) <= 1 then
                         stepData.tankNear = stepData.tankNear or now()
-                        if now() - stepData.tankNear >= 2 then stepData.tankHas = true; log('assist: the tank has ' .. step.boss) end
+                        local rallied = (rallyHeard[step.leader] or 0) >= stepT
+                        if rallied or now() - stepData.tankNear >= 6 then
+                            stepData.tankHas = true
+                            log('assist: the tank has ' .. step.boss .. (rallied and ' (Rally Cry heard)' or ''))
+                        end
                     else
                         stepData.tankNear = nil
                     end
@@ -2010,6 +2015,44 @@ local function partyAround(player)
     return false
 end
 -- fight like a player: heal when hurt, drink mana when low, and weave attack spells into the fight
+-- (Jay, 2026-12-22: "i dont want them just spamming the best most expensive spell") the fight as a player plays it
+-- (tools/gen_rotation.py, docs/playtests/night/ROTATIONS.md): a boss fight, a long fight on one target, and a
+-- fight going badly change what is worth the mana
+local fightSince = {}  -- creature id -> when it was first attacked
+local rallyHeard = {}  -- player name -> when it was last heard casting Rally Cry (a cast spell's words are said aloud)
+local function bossy()
+    return step and (step['do'] == 'chase' or step['do'] == 'assist' or step.boss) and true or false
+end
+local function longFight()
+    local c = g_game.getAttackingCreature and g_game.getAttackingCreature()
+    if not c then return false end
+    local id = c:getId()
+    fightSince[id] = fightSince[id] or now()
+    return now() - fightSince[id] > 10
+end
+local function goingBadly(player, hp)
+    local adj = 0
+    for _, m in ipairs(monsters(player)) do
+        if m.d <= 1 then adj = adj + 1 end
+    end
+    return hp < 0.5 or adj >= 3
+end
+-- the monsters an area spell would hit: round the caster for rings, squares, waves and beams, round the target for a
+-- spell aimed at it
+local function crowdFor(player, shape, target)
+    local around, r = player:getPosition(), 1
+    if shape and shape:find('^target') then
+        around, r = target and target:getPosition() or around, tonumber(shape:match('%d')) or 1
+    elseif shape == 'ring2' then r = 2
+    elseif shape == 'ring3' then r = 3
+    elseif shape and (shape:find('wave') or shape:find('beam')) then r = 3 end
+    local n = 0
+    for _, m in ipairs(monsters(player)) do
+        if dist(m.c:getPosition(), around) <= r then n = n + 1 end
+    end
+    return n
+end
+
 local function useKit(player)
     if plan.noSpells or not kit then return end
     local hp = player:getHealth() / math.max(1, player:getMaxHealth())
@@ -2080,7 +2123,11 @@ local function useKit(player)
     -- refills on its own, drink one only when hurt and short of the mana for their healing spell
     local cheapestHeal = kit.heal[1] and kit.heal[1].mana or math.huge
     local shieldOn = PlayerStates and PlayerStates.ManaShield and bit.band(player:getStates(), PlayerStates.ManaShield) > 0
-    local wantMana = (maxMana >= 200 and mana / maxMana < 0.3 and g_game.isAttacking())
+    -- (Jay, 2026-12-22, the lead's rotation rule e) mana potions for speed only on a grind-phase trip (step.speed, set by
+    -- the head while its gold is over the floor), in a boss fight, or when the fight is going badly; the heal, the
+    -- shield and a party healer's mana are always kept up
+    local speedOk = not plan.fair or (step and step.speed) or bossy() or goingBadly(player, hp)
+    local wantMana = (speedOk and maxMana >= 200 and mana / maxMana < 0.3 and g_game.isAttacking())
         -- (Jay, 2026-12-22: heal spells "below 70-80%") the mana for the heal comes first: a fighter below its heal mark
         -- without the mana for its heal drinks a mana potion
         or (hp < (plan.fair and NightHands.healAt(player:getVocation()) or 0.5) and mana < cheapestHeal and maxMana >= cheapestHeal)
@@ -2090,13 +2137,13 @@ local function useKit(player)
         -- (2026-12-22) a party's healer keeps half its mana for heals while anyone near it is hurt or fighting
         or (plan.fair and #(kit.ally or {}) > 0 and maxMana >= 150 and mana / maxMana < 0.5 and partyAround(player)
             and (#hurt > 0 or g_game.isAttacking() or #monsters(player) > 0))
-        or (plan.fair and #(kit.heal or {}) > 0 and maxMana >= 150 and mana / maxMana < 0.4 and g_game.isAttacking()
+        or (speedOk and plan.fair and #(kit.heal or {}) > 0 and maxMana >= 150 and mana / maxMana < 0.4 and g_game.isAttacking()
             and NightHands and (NightHands.VOCN[player:getVocation()] == 'Arcanist' or NightHands.VOCN[player:getVocation()] == 'Mystic'))
     -- (2026-12-22, the spell session's measuring) a fighter with a crowd on it and its area spell ready but not the mana
     -- for it (and its heal) drinks a mana potion to cast it, as a player would: the Vanguard weighed its area spell about
     -- 2,000 times a measuring cell and cast it 2 or 3 times, its small pool kept for Second Wind
     local forArea = nil
-    if not wantMana and plan.fair and NightHands then
+    if not wantMana and plan.fair and NightHands and speedOk then
         local voc = NightHands.VOCN[player:getVocation()]
         if voc == 'Vanguard' or voc == 'Ranger' then
             local close = 0
@@ -2145,7 +2192,9 @@ local function useKit(player)
         for _, e in ipairs(kit.buff) do
             if t >= (ready[e.words] or 0) and mana >= e.mana + (kit.heal[1] and kit.heal[1].mana or 0) then
                 local want = true
-                if e.kind == 'taunt' or e.kind == 'dr_self' then -- only when several monsters are close
+                if plan.fair and (e.kind == 'party_buff' or e.kind == 'dr_party') then -- (rule d) long fights only
+                    want = bossy() or longFight()
+                elseif e.kind == 'taunt' or e.kind == 'dr_self' then -- only when several monsters are close
                     local n = 0
                     for _, m in ipairs(monsters(player)) do
                         if m.d <= 3 then n = n + 1 end
@@ -2202,10 +2251,20 @@ local function useKit(player)
                 -- (level 28 band run, 2026-12-22: the casters spent 99 and 131 mana a kill, the Vanguard 14, and lost 5,000
                 -- to 6,000 gold an hour on mana) one monster gets the cheapest spell, a free skill before any spell, and
                 -- none at all once it is nearly dead (its weapon or wand finishes it); the dear spells are for a crowd
-                if plan.fair and close < 2 then
-                    if e.mana == 0 then score = 50
-                    elseif target:getHealthPercent() <= 25 then score = -1
-                    else score = 40 - e.mana / 10 end
+                if plan.fair then
+                    local role, dpm, cap, shape = NightHands.role(e.words, player:getVocation(), player:getLevel())
+                    local big = bossy() or longFight()
+                    -- (rule e) under the heal plus a third of the pool: weapon only, but in a boss fight
+                    local low = mana - e.mana < healMana + maxMana / 3 and not bossy()
+                    if e.mana == 0 then score = 50                            -- a free skill whenever it is ready
+                    elseif low then score = -1
+                    elseif role == 'area' or (role == nil and e.area) then    -- (rule c) three or more in its shape
+                        local n = crowdFor(player, shape, target)
+                        score = n >= 3 and (100 + (dpm or 1) * math.min(n, cap or n)) or -1
+                    elseif target:getHealthPercent() <= 25 and not big then score = -1   -- the weapon finishes it
+                    elseif role == 'everyday' then score = 40                 -- (rule b) on cooldown on one monster
+                    elseif role == 'big' or role == nil then score = big and (60 + (dpm or 0)) or -1
+                    else score = -1 end                                       -- 'other': a better spell does its job
                 end
                 if score >= 0 and (not bestScore or score > bestScore) then best, bestScore = e, score end
             end
@@ -2717,6 +2776,7 @@ local function onTalk(name, level, mode, text)
         strikePotion(text)
         lastPotion = 0                                   -- the next potion of the kind goes at once
     end
+    if text:lower() == 'rally cry' then rallyHeard[name] = now() end
     if mode == MessageModes.NpcFrom or mode == MessageModes.NpcFromStartBlock then
         log('npc ' .. name .. ': ' .. text)
     elseif name ~= g_game.getCharacterName() then

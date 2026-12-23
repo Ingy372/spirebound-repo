@@ -182,8 +182,34 @@ end
 
 function H.cast(e)
     local u = H.use[e.key or e.words]
-    if u then u.used = u.used + 1 end
+    if u then u.used = u.used + 1; u.mana = (u.mana or 0) + (e.mana or 0) end
     H.lastCast = { words = e.words, t = clock() }
+end
+
+-- (Jay, 2026-12-22) the rotation a player plays (rotation.lua, made by tools/gen_rotation.py from the spell list):
+-- a spell's role at this level (everyday / big / area / other), its damage for its mana, how many an area holds, and
+-- its shape. nil for a spell the rotation does not list (a style ability, a Lost Art).
+function H.role(words, clientVoc, lvl)
+    local R = NightRotation and NightRotation.spells[words]
+    local roles = R and R.roles[VOCN[clientVoc] or '']
+    if not roles then return nil end
+    local i = 1
+    for j, b in ipairs(NightRotation.bands) do
+        if lvl >= b then i = j end
+    end
+    return roles[i], R.dpm[i], R.cap, R.shape
+end
+
+-- (the lead, 2026-12-22) damage by spell for the report: the game's "loses N hitpoints due to your attack" lines within
+-- a second of a spell are that spell's (an area spell's lines are added up), the rest the weapon's
+H.weaponDamage = 0
+function H.damageLine(text)
+    local n = text:match('loses (%d+) hitpoints? due to your attack')
+    if not n then return false end
+    local lc = H.lastCast
+    local u = lc and clock() - lc.t < 1.0 and H.use[lc.words]
+    if u then u.damage = (u.damage or 0) + tonumber(n) else H.weaponDamage = H.weaponDamage + tonumber(n) end
+    return true
 end
 
 -- (2026-12-22, the spell session's finding) a drink the game refused, read from the game's own answer only: the
@@ -210,6 +236,7 @@ end
 local NOT_LEARNED = { 'learn this spell', 'vocation cannot', 'do not have enough level', 'need to learn', 'not learned',
     'mastery reaches', 'style ability', 'has become' }
 function H.onText(text)
+    if H.damageLine(text) then return end
     local lc = H.lastCast
     -- (2026-12-22) only the game's answer: never a look ("You see ... has become ...") or a line with a speaker
     if lc and clock() - lc.t < 1.5 and not text:find('^You see ') and not text:find('^[%a ]+: ') then
@@ -550,7 +577,10 @@ end
 function H.spellTable()
     local t = {}
     for words, u in pairs(H.use) do
-        t[words] = { name = u.name, kind = u.kind, considered = u.considered, used = u.used, refused = u.refused }
+        t[words] = { name = u.name, kind = u.kind, considered = u.considered, used = u.used, refused = u.refused,
+            mana = u.mana or 0, damage = u.damage or 0 }
     end
+    t['(weapon)'] = { name = 'weapon or wand', kind = 'weapon', considered = 0, used = 0, refused = 0, mana = 0,
+        damage = H.weaponDamage }
     return t
 end

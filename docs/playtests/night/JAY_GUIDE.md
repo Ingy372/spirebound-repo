@@ -84,18 +84,35 @@ Every rule marked **(not yet played)** is written and passes its rule tests, but
   - Every class heals by spell below 75% health and drinks a health potion below 50%. If it is below 75% without the mana for its heal, it drinks a mana potion first.
   - It stands and fights; the two-step back-off is gone.
   - It leaves only a fight that is really lost: low on health with no heal and no potion left, or low with a crowd on it. It then walks off that ground.
-  - On one monster it casts its cheapest spell, a free skill first, and no spell once the monster is nearly dead. Its expensive spells are kept for crowds.
   - The casters keep a mana shield up.
+- **Its spells, as a player casts them (not yet played).** You said: "i dont want them just spamming the best most expensive spell ... figure out a pretty good idea of what players would probably do and give that spell logic to them as well."
+  - Mana for one heal (and the shield) is never spent on attacks.
+  - On one monster: the weapon or wand, a free skill when it is ready, and the class's everyday spell on cooldown. The big spell only on a boss, an elite or a fight over 10 seconds. No spell on a monster under a quarter of its health.
+  - On three or more monsters in reach: the area spell that does the most damage for its mana across the monsters it would hit, not the biggest one.
+  - Buffs only in long fights and boss fights.
+  - Low on mana: weapon only until it comes back. Mana potions are drunk for speed only on a grind trip, in a boss fight, or when the fight is going badly. In the money phase they are saved.
+  - Each class's rotation by level is on one page: `docs\playtests\night\ROTATIONS.md` (for example, the Vanguard's everyday spell is Heavy Strike and its big one Rending Blow). The report now shows, per class, every spell's casts, mana spent, damage, and damage for each mana, so you can see what was really played.
 - **Goals and town trips (not yet played):**
   - While its gold (purse and bank) is under the floor for its class and level, it is in the money phase. It hunts the ground that paid best, and only a full bag, its weight, or running low on potions ends a trip.
   - At or above the floor, it spends on the next thing on its list, then grinds: the best experience ground and the longest trips its potions allow.
   - If its gold falls under the floor again, it goes back to making money.
   - The floors and the list are a small table in the design (`docs/superpowers/specs/2026-12-06-night-run-playtesters-design.md`, section 15). Change any number there and I'll carry it into the testers. A level 30 Vanguard's floor, for example, is 15,000 gold.
+- **Hunting tasks (not yet played).** You said: "they should also take on tasks (they give more xp per hour)".
+  - Before it leaves town, it takes the hunting task for the main monster of the ground it is about to hunt, from the floor's taskmaster (Rhen, or Doral on Floor 2). On the next trip it hands the task in and takes the next one.
+  - Between two grounds that are close for it, it picks the one its task is for.
+  - A task half done is kept. One under half done for a monster it is no longer hunting is dropped.
+  - The report shows the task gold an hour apart from kills.
+  - One thing to know: in our game a task pays gold and task points, not experience. If you want tasks to pay experience too, that's a game change for the lead.
+- **Quests when its level is right (not yet played).** You said: "they should probably auto complete quests or be set to run the quests when the level req is right. that way they stay on top of gear, spells and unlocks."
+  - Every quest, addon, weapon tier and unlock for each class, with its level and what it gives, is on one page: `docs\playtests\night\UNLOCKS.md`.
+  - On each town trip it reports what it finished, then asks up to three quest givers for the work its level now allows. It hunts the monster on a ground where it lives, and reports back.
+  - Spells need nothing: the game gives them at their level.
+  - What it can't play yet is in the report as "skipped" with the reason: the escort, the collecting and delivery quests, and the addon quests whose target is a boss or rare it doesn't seek. Floor 2's smith and story are skipped too.
 - **On death** (unchanged; you said "fine"): below level 30 the young climbers' blessings keep its items. From level 30 it buys the five blessings from Priest Odran (10,000 gold) before hunting, and again after every death.
 - **In a party (not yet played):**
   - The Vanguard tanking a boss casts Rally Cry, our taunt, the moment it is ready (every 4 seconds), and drinks mana for it.
   - The healers heal the tank below 90% before anything else, the others below 70%.
-  - Nobody attacks the boss until the tank has been next to it for 2 seconds.
+  - Nobody attacks the boss until they have heard the tank cast its first Rally Cry next to it (6 seconds next to it if the tank has none).
   - Everyone steps out of a boss's warning marks.
   - The Ranger never walks into the boss from a corner.
 

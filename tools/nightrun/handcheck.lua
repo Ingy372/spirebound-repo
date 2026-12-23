@@ -64,4 +64,15 @@ for _, v in ipairs({ 'Vanguard', 'Ranger', 'Arcanist', 'Mystic' }) do
     check(id and H.healAt(id) == 0.75 and H.potionAt(id) == 50, v .. ": heals by spell below 75% and drinks below 50%")
 end
 
+-- 8. (Jay, 2026-12-22) the rotation: a spell's role by class and level, and damage lines given to the last spell
+dofile((arg[1]:gsub('hands%.lua$', 'rotation.lua')))
+local vid
+for k, name in pairs(H.VOCN) do if name == 'Vanguard' then vid = k end end
+check(H.role('heavy strike', vid, 20) == 'everyday', 'Heavy Strike is the Vanguard\'s everyday spell at 20')
+check(H.role('crescent cut', vid, 15) == 'area' and H.role('crescent cut', vid, 10) == '-', 'Crescent Cut is an area spell from 15, not at 10')
+H.use['heavy strike'] = H.use['heavy strike'] or { considered = 0, used = 0, refused = 0 }
+H.cast({ words = 'heavy strike', mana = 20 })
+H.damageLine('A Field Rat loses 31 hitpoints due to your attack.')
+check(H.use['heavy strike'].damage == 31 and H.use['heavy strike'].mana == 20, 'damage and mana counted by spell')
+
 print(bad == 0 and 'handcheck ok' or ('handcheck: ' .. bad .. ' failed'))

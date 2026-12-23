@@ -219,6 +219,53 @@ def junk(bag, price_of, weight_of, keep, tight: bool) -> list[int]:
     return out
 
 
+# (Jay, 2026-12-22: "they should also take on tasks (they give more xp per hour)") a tester always holds the hunting
+# task of the ground it is about to grind: taken at the floor's taskmaster on the town trip before it leaves, handed
+# in on the next town trip once done, and the next one taken. A ground with an open task wins when its experience an
+# hour is within a tenth of the best. Task money is counted apart from kills in the report.
+TASKS_LUA = ROOT / "server" / "data-spirebound" / "lib" / "spirebound" / "tasks_floors.lua"
+TASKMASTER = {1: "Taskmaster Rhen", 2: "Taskmaster Doral"}
+TASK_CLOSE = 0.9
+
+
+def task_list(text: str | None = None) -> list[dict]:
+    """Pure on its argument: every hunting task (id, floor, monster, count, gold, points, minLevel) from the generated
+    task table."""
+    text = text if text is not None else TASKS_LUA.read_text(encoding="utf-8")
+    out = []
+    for m in re.finditer(r'\{ id = "(\w+)", floor = (\d+), monster = "([^"]+)", count = (\d+), gold = (\d+), '
+                         r'points = (\d+)([^}]*)\}', text):
+        lv = re.search(r"minLevel = (\d+)", m.group(7))
+        out.append(dict(id=m.group(1), floor=int(m.group(2)), monster=m.group(3), count=int(m.group(4)),
+                        gold=int(m.group(5)), points=int(m.group(6)), minLevel=int(lv.group(1)) if lv else 0))
+    return out
+
+
+def ground_monsters(camp: dict) -> list[tuple[str, float]]:
+    """Pure: a ground's monsters with their share, the most common first (its mix, or its groups counted)."""
+    if camp.get("mix"):
+        out = [(n, sh) for n, _k, sh in camp["mix"]]
+    else:
+        counts: dict[str, int] = {}
+        for grp in camp.get("groups") or []:
+            for n, k in grp:
+                counts[n] = counts.get(n, 0) + k
+        tot = sum(counts.values()) or 1
+        out = [(n, k / tot) for n, k in counts.items()]
+    return sorted(out, key=lambda t: -t[1])
+
+
+def task_for(camp: dict, tasks: list[dict], level: int, cooling: dict, now: float) -> dict | None:
+    """Pure: the task to hold for this ground: the most common monster's task there that the level allows and that is
+    not waiting out its day."""
+    by = {t["monster"]: t for t in tasks}
+    for name, _share in ground_monsters(camp):
+        t = by.get(name)
+        if t and level >= t["minLevel"] and cooling.get(t["id"], 0) <= now:
+            return t
+    return None
+
+
 def money_floor(cls: str, level: int) -> int:
     """Pure: the class's money floor at this level (MONEY_FLOOR)."""
     floor = 0
@@ -333,6 +380,14 @@ def grounds(floor=1):
                            type=F2_APEX["type"], cls=None, cave=None, floor=2)]
     return [dict(id=c["id"], title=c["title"], lo=c["levels"][0], hi=c["levels"][1], type=c["type"], cls=c.get("cls"))
             for c in CAMPS]
+
+
+def camp_of(gid):
+    """The plan's camp of a ground id (Floor 1 or Floor 2), or None."""
+    for c in list(CAMPS) + list(F2_CAMPS):
+        if c["id"] == gid:
+            return c
+    return None
 
 
 def npc_named(name):
@@ -753,8 +808,146 @@ class Tester:
         before = count(self.st, HP_POTIONS) + count(self.st, MANA_POTIONS)
         try:
             self._town(why)
+            self.town_errands()
         finally:
             self.bought_potions += max(0, count(self.st, HP_POTIONS) + count(self.st, MANA_POTIONS) - before)
+
+    def town_errands(self):
+        """(Jay, 2026-12-22) on every town trip: the quests, tiers and unlocks its level now allows (unlocks.py), then
+        the hunting task for the ground it picks next."""
+        try:
+            self.unlock_errands()
+        except Exception as e:                         # an errand must never end the run: a trouble for the report
+            self.wd.trouble(self, "errand", f"unlock errands failed: {e!r}")
+        self.next_ground = self.pick_ground()
+        try:
+            self.task_errand(self.next_ground)
+        except Exception as e:
+            self.wd.trouble(self, "errand", f"task errand failed: {e!r}")
+
+    def unlock_errands(self):
+        """(Jay, 2026-12-22) the quests its level allows (unlocks.py "played" rows of its class and floor): a finished one
+        is reported, then each giver with work at its level is asked once per level, at most three people a trip. A
+        skipped row is noted once when its level is reached, with its reason, for the report."""
+        import unlocks as UL
+        st, lvl, floor = self.st, self.st.get("level", 1), floor_of(self.st)
+        hunted = self.__dict__.get("_hunted") or UL.hunted_monsters()
+        self._hunted = hunted
+        held = self.__dict__.setdefault("quests_held", {})       # quest name -> its row
+        asked = self.__dict__.setdefault("quests_asked", set())  # (giver, level)
+        noted = self.__dict__.setdefault("unlocks_noted", set())
+        rows = [r for r in UL.rows(self.cls, hunted) if r["level"] <= lvl]
+        for r in rows:
+            if r["how"].startswith("skipped") and r["name"] not in noted:
+                noted.add(r["name"])
+                self.note(f"unlock skipped: {r['name']} (level {r['level']}, {r['who']}): {r['how'][9:]}")
+        heard = " | ".join(self.heard_log()[-400:])
+        visits = 0
+        for name, r in list(held.items()):                      # (1) report what is done
+            if f"{name}: done!" in heard and visits < 3:
+                visits += 1
+                said = self.npc_talk(r["who"], ["report"], f"report {name}")
+                if said and "nothing to report" not in said.lower() and "not done yet" not in said.lower():
+                    self.note(f"quest reported: {name} to {r['who']}")
+                    del held[name]
+        givers = []
+        for r in rows:                                           # (2) ask for the work its level allows
+            q = r.get("quest")
+            # (Floor 2's jobs and errands go through its quest log: f2_errand)
+            if not q or r["how"] != "played" or q["floor"] != floor or floor != 1 or r["name"] in held:
+                continue
+            if (r["who"], lvl) in asked or r["who"] in givers or r["who"] == "Guide Pell":
+                continue
+            givers.append(r["who"])
+        for who in givers[:max(0, 3 - visits)]:
+            asked.add((who, lvl))
+            word = "quest"
+            said = self.npc_talk(who, [word, "yes"], f"quest from {who}")
+            if "It's in your quest log" in said:
+                for r in rows:
+                    q = r.get("quest")
+                    if q and r["who"] == who and q["target"] and q["target"].lower()[:-1] in said.lower() \
+                            and r["name"] not in held:
+                        held[r["name"]] = r
+                        self.note(f"quest taken: {r['name']} from {who} ({r['what']})")
+                        break
+                else:
+                    self.note(f"quest taken from {who}, but which one is not clear: {said[-120:]}")
+
+    def npc_talk(self, who, words, label):
+        """Walk to someone, say hi and the words in turn; what they said back."""
+        pos = npc_named(who)
+        if not pos:
+            return ""
+        self.to_npc(pos, f"to {who}", who)
+        talk = [{"do": "say", "text": "hi"}, {"do": "wait", "seconds": 2}]
+        for w in list(words) + ["bye"]:
+            talk += [{"do": "npc", "text": w}, {"do": "wait", "seconds": 2}]
+        st = self.play(talk, label)
+        return " ".join(m for m in self.messages(st) if m.startswith(who))
+
+    def task_errand(self, g):
+        """Hand in a finished hunting task and hold the one of ground g (task_for), at the floor's taskmaster."""
+        st = self.st
+        floor = floor_of(st)
+        master = TASKMASTER.get(floor)
+        camp = camp_of(g["id"]) if g else None
+        if not master or not camp or not npc_named(master):
+            return
+        cooling = self.__dict__.setdefault("task_cooling", {})
+        held = getattr(self, "task", None)
+        done = held and any(f"Task complete: {held['count']} {held['monster']}s" in m for m in self.heard_since_task())
+        want = task_for(camp, [t for t in task_list() if t["floor"] == floor], st.get("level", 1), cooling, self.played)
+        if held and not done and want and held["monster"] == want["monster"]:
+            return                                   # it already holds this ground's task
+        words = []
+        if done:
+            words.append("report")
+        elif held and want and held["monster"] != want["monster"] and held.get("kills", 0) < held["count"] // 2:
+            words.append("cancel")                   # under half done and the next ground has other monsters
+        elif held:
+            want = None                              # half done: it keeps hunting for it
+        if want:
+            words.append(want["monster"].lower())
+        if not words:
+            return
+        self.to_npc(npc_named(master), f"to {master}", master)
+        talk = [{"do": "say", "text": "hi"}, {"do": "wait", "seconds": 2}]
+        for w in words + ["bye"]:
+            talk += [{"do": "npc", "text": w}, {"do": "wait", "seconds": 2}]
+        st = self.play(talk + [{"do": "closeui"}], "hunting task")
+        said = " ".join(m for m in self.messages(st) if m.startswith(master))
+        paid = re.search(r"Good work\. (\d+) gold", said)
+        if paid and held:
+            self.note(f"hunting task handed in: {held['count']} {held['monster']}s, {paid.group(1)} gold")
+            gs = self.ground_stats.setdefault(held.get("ground", ""), dict(secs=0, xp=0, gold=0, deaths=0, laps=0))
+            gs["task_gold"] = gs.get("task_gold", 0) + int(paid.group(1))
+            self.task_money = getattr(self, "task_money", 0) + int(paid.group(1))
+            cooling[held["id"]] = self.played + 20 * 3600
+            self.task = None
+        elif "Task dropped" in said:
+            self.note(f"hunting task dropped: {held['monster']} (for {g['title']})")
+            self.task = None
+        if want and f"Hunt {want['count']} {want['monster']}s" in said:
+            self.task = dict(want, ground=g["id"], kills=0, taken=self.played)
+            self.task_mark = len(self.heard_log())
+            self.note(f"hunting task taken: {want['count']} {want['monster']}s for {g['title']}")
+        elif want and "recently" in said:
+            cooling[want["id"]] = self.played + 3600
+            self.note(f"hunting task {want['monster']}: done recently; another ground's task until then")
+        elif want and not self.task:
+            self.wd.trouble(self, "refused", f"{master} gave no {want['monster']} task: {said[-160:]}")
+
+    def heard_log(self):
+        """Every game line heard this run (the client keeps the last few per state: added up here)."""
+        log = self.__dict__.setdefault("_heard", [])
+        for m in self.messages():
+            if not log or m not in log[-40:]:
+                log.append(m)
+        return log
+
+    def heard_since_task(self):
+        return self.heard_log()[getattr(self, "task_mark", 0):]
 
     def _town(self, why):
         if on_floor2(self.st):
@@ -1001,6 +1194,11 @@ class Tester:
         for g in fits:                                       # a quest that names a ground goes first
             if g["title"].lower() in line:
                 return g
+        wanted = {r["quest"]["target"] for r in getattr(self, "quests_held", {}).values() if r.get("quest")}
+        for g in fits:                                       # (Jay, 2026-12-22) then a ground with a held quest's monster
+            camp = camp_of(g["id"])
+            if camp and wanted & {n for n, _ in ground_monsters(camp)}:
+                return g
         untried = [g for g in fits if g["id"] not in self.ground_stats]
         if untried:
             return max(untried, key=lambda g: g["lo"])
@@ -1008,9 +1206,17 @@ class Tester:
 
         def value(g):                                    # money phase: gold an hour (coins and loot); grind: experience
             s = self.ground_stats[g["id"]]
-            per = ((s["gold"] + s.get("loot", 0)) if money else s["xp"]) * 3600 / max(60, s["secs"])
+            per = ((s["gold"] + s.get("loot", 0) + s.get("task_gold", 0)) if money else s["xp"] + s.get("task_xp", 0)) \
+                * 3600 / max(60, s["secs"])
             return per * (0.5 if s["deaths"] >= 2 else 1)
-        return max(fits, key=value)
+        best = max(fits, key=value)
+        held = getattr(self, "task", None)
+        for g in fits:                                   # (Jay, 2026-12-22) a ground with the task it holds, when close
+            camp = camp_of(g["id"])
+            if held and camp and held["monster"] in [n for n, _ in ground_monsters(camp)] \
+                    and value(g) >= TASK_CLOSE * value(best):
+                return g
+        return best
 
     HIRE_GOLD = 3000   # AI4 (Claude's call): a tester hires only with gold to spare (two hours of two at level 25)
 
@@ -1091,8 +1297,15 @@ class Tester:
                 if s.get("do") == "hunt":
                     s["seconds"], s["home"] = 90, list(gate)
                     s["leaveBelow"] = self.leave_below()
+                    s["speed"] = self.phase() == "grind"   # (rule e) mana potions for speed on a grind trip only
             lost0 = self.st.get("fightsLost", 0)
             self.play(steps, f"{g['title']} {kind}")
+            self.heard_log()
+            if getattr(self, "task", None):
+                for m in self.messages():
+                    mm = re.match(rf"Task: (\d+) of \d+ {re.escape(self.task['monster'])}s", m)
+                    if mm:
+                        self.task["kills"] = max(self.task["kills"], int(mm.group(1)))
             if kind == "hunt":
                 self.chest_stop(g)
                 self.drop_junk()
@@ -1181,7 +1394,8 @@ class Tester:
             return
         if on_floor2(st) and self.played - getattr(self, "f2_life_at", -1e12) > FLOOR2_LIFE_EVERY:
             return self.floor2_life()
-        self.hunt_lap(self.pick_ground())
+        g, self.next_ground = getattr(self, "next_ground", None) or self.pick_ground(), None
+        self.hunt_lap(g)
 
     # ------------------------------------------------------------------ HL13: Floor 2
     def arrive_f2(self):
@@ -1518,7 +1732,7 @@ KNOWN_ANSWERS = {"yes", "no", "normal", "vanguard", "ranger", "arcanist", "mysti
 NOT_FOR_TESTERS = {
     "supplies or shards": "the Stair Camp quartermaster (FU3): not on the map yet",
     "board or bounty": "bounties: not built into the night run yet (coverage: Bounty Warden Cass)",
-    "tasks or cancel or shop": "tasks: not built into the night run yet (coverage: taskmasters, roadmap PT2b)",
+    "tasks or cancel or shop": "tasks: the task errand says the monster's name and report itself (head.py task_errand)",
     "kennel or errand": "the kennel keeper (FU2): not on the map yet",
 }
 QUESTION_FILES = ("server/data-spirebound/npc", "server/data-spirebound/scripts/spirebound", "server/data-spirebound/lib/spirebound")

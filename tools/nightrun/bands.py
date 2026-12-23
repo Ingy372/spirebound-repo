@@ -264,6 +264,45 @@ def carrying(run, summary, facts, boxes):
     return L
 
 
+def rotation_played(run, summary):
+    """(The lead, 2026-12-22) the rotation that was really played, per class: casts, mana and damage by spell, and the
+    damage each spell did for its mana (the game's "loses N hitpoints due to your attack" lines within a second of a
+    cast are that spell's; the rest is the weapon's)."""
+    L = ["", "**The spells each class really cast** (damage measured from the game's damage lines):", ""]
+    for tag, s in summary.items():
+        sp = {w: u for w, u in (s.get("spells") or {}).items() if u.get("used") or u.get("damage")}
+        if not sp:
+            continue
+        L += [f"*{NAME.get(tag, tag)}*", "", "| Spell | Casts | Mana spent | Damage | Damage for each mana |", "|---|---|---|---|---|"]
+        for w, u in sorted(sp.items(), key=lambda kv: -(kv[1].get("damage") or 0)):
+            mana, dmg = u.get("mana", 0), u.get("damage", 0)
+            dpm = f"{dmg / mana:.1f}" if mana else ("free" if dmg else "-")
+            L.append(f"| {u.get('name') or w} | {u.get('used', 0):,} | {mana:,} | {dmg:,} | {dpm} |")
+        L.append("")
+    return L
+
+
+def tasks_and_unlocks(run, summary):
+    """(Jay, 2026-12-22) hunting tasks taken and paid (task gold an hour of play, apart from kills), quests taken and
+    reported, and every unlock a tester reached and skipped, with why."""
+    L = ["", "**Hunting tasks, quests and unlocks:**", ""]
+    for tag in summary:
+        f = run / f"{tag}_head.log"
+        if not f.exists():
+            continue
+        text = f.read_text(encoding="utf-8")
+        hours = max(1e-9, (summary[tag].get("played") or 0) / 3600)
+        paid = [int(g) for g in re.findall(r"hunting task handed in: .*?, (\d+) gold", text)]
+        taken = len(re.findall(r"hunting task taken:", text))
+        q_t, q_r = len(re.findall(r"quest taken:", text)), len(re.findall(r"quest reported:", text))
+        skipped = sorted(set(re.findall(r"unlock skipped: ([^\n]+)", text)))
+        L.append(f"- {NAME.get(tag, tag)}: {taken} hunting tasks taken, {len(paid)} handed in for {sum(paid):,} gold "
+                 f"({sum(paid) / hours:,.0f} gold an hour of play, apart from kills); {q_t} quests taken, {q_r} reported.")
+        for line in skipped:
+            L.append(f"  - skipped: {line}")
+    return L
+
+
 def where_the_hour_went(run, summary, troubles, laps, boxes, ledger):
     """For each class: the hour split, kills a minute while fighting, what ended its laps, the grounds against the
     plan's best for its level, and every death (monster, ground, potions left, health, mana shield)."""
@@ -424,6 +463,8 @@ def section(run: Path) -> str:
                  f"{inc // n:,} | {no_h} of {len(dd)} / " + (f"{no_m} of {len(dd)}" if has_m else "not recorded") + " |")
     L += money(run, summary, facts, trips, boxes)
     L += carrying(run, summary, facts, boxes)
+    L += rotation_played(run, summary)
+    L += tasks_and_unlocks(run, summary)
     L += where_the_hour_went(run, summary, troubles, laps, boxes, ledger)
     return "\n".join(L) + "\n"
 

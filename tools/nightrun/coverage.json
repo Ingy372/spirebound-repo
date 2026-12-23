@@ -226,8 +226,8 @@
    "not_tested": "player fights: one tester hitting another is not built yet (roadmap PT4b); every zone, boss rooms (no PvP, Jay 2026-12-22) included, is played with two real characters by tools/ai4_review.py (cases PVP and BOSSPVP)"
   },
   "quests.lua": {
-   "test": "autoloot is on for new characters; quest talk from the Next upgrade line; a band run's tester is made the player of its level (NR16, prove.py real_player): the upgrade quests done up to it, and the temper and Iron for the Stair armour it has earned reported to Captain Dorrow and Hunter Brannoch in the game; the class addon quests (the eight o_ quests: the Ember Gauntlets, the Hawk Cowl and the rest) are not played by the testers, who hunt no named addon target: the in-game tests give and check the addons (tests/test_addon_hunts.lua, tests/test_quests.lua)",
-   "evidence": "loot: Loot of|tempered|The iron's back"
+   "test": "autoloot is on for new characters; quest talk from the Next upgrade line; a band run's tester is made the player of its level (NR16, prove.py real_player): the upgrade quests done up to it, and the temper and Iron for the Stair armour it has earned reported to Captain Dorrow and Hunter Brannoch in the game; the side quests its level allows are asked for at each town trip, hunted and reported (head.py unlock_errands, tools/nightrun/unlocks.py, Jay 2026-12-22); the class addon quests (the eight o_ quests: the Ember Gauntlets, the Hawk Cowl and the rest) are not played by the testers, who hunt no named addon target (listed as skipped in the report): the in-game tests give and check the addons (tests/test_addon_hunts.lua, tests/test_quests.lua)",
+   "evidence": "loot: Loot of|tempered|The iron's back|quest taken:"
   },
   "remix.lua": {
    "not_tested": "remix events: not yet built"
@@ -289,7 +289,8 @@
    "not_tested": "the Twin Fang trial is on Floor 8, which is sealed; its sword-kill count and the trial are checked on a real character by tools/loadtest.py review (cases SK2)"
   },
   "tasks.lua": {
-   "not_tested": "tasks: not yet built into the night run (roadmap PT2b)"
+   "test": "hunting tasks: the tester holds the task of the ground it hunts (taken before it leaves town, handed in on the next trip; head.py task_errand, Jay 2026-12-22)",
+   "evidence": "hunting task (taken|handed in):"
   },
   "tasks_floors.lua": {
    "not_tested": "Floors 2-10: not open (Floor 1 first)"
@@ -897,7 +898,8 @@
   },
   "taskmasters": {
    "name": "taskmasters",
-   "not_tested": "tasks: not yet built (roadmap PT2b)"
+   "test": "each town trip the tester hands in a finished hunting task and takes the task of the ground it hunts next (head.py task_errand, Jay 2026-12-22)",
+   "evidence": "hunting task taken:"
   },
   "town_baker": {
    "name": "Baker Wenna",

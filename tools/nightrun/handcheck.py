@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -48,7 +49,12 @@ def selftest() -> bool:
                           # taunt on cooldown, nobody on the boss before the tank, the cheapest spell on one monster,
                           # close enough to a taken waypoint
                           "not plan.fair and kite(player)", "fight lost: health", "taunt (tank of a boss fight)",
-                          "assist: the tank has", "score = 40 - e.mana / 10", "close enough to ") if w not in pilot]
+                          "assist: the tank has", "close enough to ",
+                          # the rotation a player plays (rules 9a-f): roles from rotation.lua, weapon only when low,
+                          # area on three or more, buffs on long fights, mana for speed by phase, Rally Cry heard
+                          "NightHands.role(e.words", "local low = mana - e.mana < healMana + maxMana / 3",
+                          "score = n >= 3 and (100 +", "want = bossy() or longFight()", "local speedOk = not plan.fair",
+                          "rallyHeard[name] = now()") if w not in pilot]
     # the server tells only Pilot accounts of a boss's marks, and still lays the boss's own marks
     dev = (ROOT / "server/data-spirebound/scripts/spirebound/dev_pilot.lua").read_text(encoding="utf-8")
     wiring += [w for w in ('"pilot marks: " .. table.concat(parts, " ") .. " in "', "if isPilotAccount(c) then",
@@ -58,8 +64,15 @@ def selftest() -> bool:
     head_src = (ROOT / "tools/nightrun/head.py").read_text(encoding="utf-8")
     wiring += [w for w in ('s["leaveBelow"] = self.leave_below()', "self.trip_left = (count(end, HP_POTIONS)",
                            'or ("low on" in why and not short)', "bh, bm = fill(room, budget, health_share(",
-                           "self.drop_junk()", "need = tier_level_needed(", 'per = ((s["gold"] + s.get("loot", 0)) if money',
-                           "lost a fight in ") if w not in head_src]
+                           "self.drop_junk()", "need = tier_level_needed(", 'per = ((s["gold"] + s.get("loot", 0) + s.get("task_gold", 0)) if money',
+                           "lost a fight in ", "self.task_errand(self.next_ground)", "self.unlock_errands()",
+                           's["speed"] = self.phase() == "grind"', "wanted & {n for n, _ in ground_monsters(camp)}")
+              if w not in head_src]
+    hands = (ROOT / "client" / "modules" / "game_autopilot" / "hands.lua").read_text(encoding="utf-8")
+    otmod = (ROOT / "client" / "modules" / "game_autopilot" / "game_autopilot.otmod").read_text(encoding="utf-8")
+    wiring += [w for w in ("function H.role(", "function H.damageLine(", "mana = u.mana or 0, damage = u.damage or 0")
+               if w not in hands]
+    wiring += [w for w in ("scripts: [ hands, rotation, autopilot ]",) if w not in otmod]
     import sys
     sys.path.insert(0, str(ROOT / "tools/nightrun"))
     import head as HD
@@ -78,6 +91,21 @@ def selftest() -> bool:
             (HD.phase_of("Vanguard", 31, 20000), "grind", "over it"),
             (HD.tier_level_needed("Weaponsmith Garrick: Tier 5 needs level 30 to wear, and you are level 29."), 30, "Garrick's level"),
             (WT.selftest(), True, "weights")]
+    sys.path.insert(0, str(ROOT / "tools"))
+    import gen_rotation as RO
+    import unlocks as UL
+    tasks = HD.task_list()
+    sums += [(RO.selftest(), True, "rotation"), (UL.selftest(), True, "unlocks"),
+             (HD.task_list('{ id = "t1_x", floor = 1, monster = "Field Rat", count = 75, gold = 30, points = 1, minLevel = 9 },')[0]["minLevel"],
+              9, "task table"),
+             (HD.task_for(HD.camp_of("bramble_run"), tasks, 20, {}, 0)["monster"], "Meadow Wolf", "the ground's main monster"),
+             (HD.task_for(HD.camp_of("bramble_run"), tasks, 20, {"t1_meadowwolf": 99}, 0)["monster"], "Thornsnap",
+              "the next one while the first waits out its day"),
+             (HD.ground_monsters(HD.camp_of("f2_crags"))[0][0], "Ridge Cat", "Floor 2's grounds counted from their groups"),
+             ((ROOT / "client" / "modules" / "game_autopilot" / "rotation.lua").read_text(encoding="utf-8")
+              .count("NightRotation"), 1, "rotation.lua generated"),
+             ("| Heavy Strike |" in (ROOT / "docs" / "playtests" / "night" / "ROTATIONS.md").read_text(encoding="utf-8"),
+              True, "the rotation page for Jay")]
     for got, exp, what in sums:
         if got != exp:
             out += f"\nshopping: {what}: got {got}, expected {exp}"
