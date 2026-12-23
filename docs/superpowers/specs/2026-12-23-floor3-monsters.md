@@ -213,7 +213,7 @@ least 1 second.
 
 ### 5.2 The Mossback Warden (field boss at the Pass)
 
-**The floor it needs:** a clear middle of at least 14 x 12, so two bound climbers can get 7 tiles apart; the land's 36 x 26 with
+**The floor it needs:** a clear middle of at least 14 x 12, so two bound climbers can get 7 tiles apart; the land's 40 x 30 with
 four root buttresses fits, with the buttresses outside that middle.
 
 **Posted: level 72, party of 4 to 5.** Health 45,000. Plain hit up to 340. Expected fight: about 3 minutes (four players at
