@@ -1,0 +1,16 @@
+{
+  "id": "garden-planters-in-the-better-houses-16-houses",
+  "title": "Garden planters in the better houses (16 houses)",
+  "kind": "map",
+  "date": "2026-12-23",
+  "status": "fyi",
+  "ask": "The houses whose tier has a garden (!garden) now show their planters: potted plants against an inside wall (4 in the grand estates, 3 in the town estates, 2 in the garden estates and the grand gold mansions), and herb beds in the two manors' roof gardens (4 each). Plain houses, plain mansions, guest houses and inn rooms have none. Yellow squares mark them in the after pictures.",
+  "recommend": "",
+  "old": [
+    ".local/review/gardens/planters_sheet.png"
+  ],
+  "new": [
+    ".local/review/gardens/planters_sheet.png"
+  ],
+  "pictures": []
+}

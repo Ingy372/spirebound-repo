@@ -710,6 +710,11 @@ class Map:
             cave_grounds.apply(self)
             import ground_dressing              # ... and no two hunting grounds dressed alike (tools/ground_alike_check.py)
             ground_dressing.apply(self)
+            import house_gardens                # Q186: planters in the better houses, as many as !garden counts
+            planted = house_gardens.apply(self)
+            short = {h: n for h, n in planted.items() if n < house_gardens.PLANTERS[h]}
+            if short:
+                sys.exit(f"FAIL: houses short of their garden planters (maps/house_gardens.py): {short}")
             self.wall_grounds()                 # Jay, 2026-12-22: no square of floor past a wall corner (tools/wall_check.py)
             self.wall_doors()                   # ... no doorway left as a bare hole in a wall
             self.wall_owners()                  # ... no run that changes kind of wall part way along
