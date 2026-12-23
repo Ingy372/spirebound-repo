@@ -666,7 +666,7 @@ REVIEW_CASES = [
                   (0.5, "say", "/rv sphurt"), (2.6, "say", "mend other"), (1, "say", "/rv sprank mend other"),
                   (1, "say", "/s0 jump 1246 %d 7" % (1060 + 10 * _sp2_spot())), (1, "say", "/rv spset single"), (0.5, "say", "/rv spclear"),
                   (0.5, "say", "/rv sphit 100"), (0.5, "say", "/rv sprank mist veil"), (0.5, "say", "/rv sphit 100"), (0.5, "say", "/rv sprank mist veil"),
-                  (0.5, "say", "/rv sphit 30 0"), (0.5, "say", "/rv sprank mend other"), (2.6, "say", "mend other"), (1, "say", "/rv sprank mend other"),
+                  (0.5, "say", "/rv sphit 12 0"), (0.5, "say", "/rv sprank mend other"), (2.6, "say", "mend other"), (1, "say", "/rv sprank mend other"),
                   (2.6, "say", "mend other"), (1, "say", "/rv sprank mend other")]],
          check=lambda lines: ((lambda r: (
              [x["casts"] for x in r if x["words"] == "mist_veil"] == [0, 0, 0, 1, 1]
@@ -676,6 +676,17 @@ REVIEW_CASES = [
              "before and after healing a monster's hit outside, and once more on a full bar: %s; in the temple for the first six readings: %s"
              % ([x["casts"] for x in r if x["words"] == "mist_veil"][1:], [x["casts"] for x in r if x["words"] == "mend_other"][1:], [x["pz"] for x in r])))(
                  _rv(lines, "sprank")))),
+    # 2026-12-22: health a monster took stayed owed after it had grown back, so a later wound could be healed for a count
+    dict(name="SP2 ranks cannot be farmed: a monster's hit that has grown back by itself leaves nothing for a heal to count", voc=2, level=30, stay=4,
+         logins=[[(3, "say", "/s0 jump 1246 %d 7" % (1060 + 10 * _sp2_spot())), (1, "say", "/rv spset single"), (0.5, "say", "/rv spclear"),
+                  (0.5, "say", "/rv sprank mend other 0"), (0.5, "say", "/rv sphit 30 0"), (0.5, "say", "/rv spfull"), (0.5, "say", "/rv spself 40"),
+                  (0.5, "say", "/rv sprank mend other"), (2.6, "say", "mend other"), (1, "say", "/rv sprank mend other"),
+                  (0.5, "say", "/rv sphit 30 0"), (0.5, "say", "/rv sprank mend other"), (2.6, "say", "mend other"), (1, "say", "/rv sprank mend other")]],
+         check=lambda lines: ((lambda r, s: (
+             [x["casts"] for x in r] == [0, 0, 0, 0, 1] and len(s) == 1 and s[0]["health"] > 0 and r[2]["owed"] == 0 and r[3]["owed"] > 0,
+             "a monster's hit, grown back, then a wound no monster made (%s health): the heal counts %s; after a new monster's hit the next heal counts %s"
+             % (s[0]["health"] if s else "?", r[2]["casts"] if len(r) > 2 else "?", r[4]["casts"] if len(r) > 4 else "?")))(
+                 _rv(lines, "sprank"), _rv(lines, "spself")))),
     dict(name="SP2 a Vanguard has no shield to rank: a hit costs health, never mana", voc=4, level=30, stay=3,
          logins=[[(3, "say", "/rv spward 250"), (0.5, "say", "/rv sphit 100")]],
          check=lambda lines: ((lambda w, h: (w[0]["rank"] == 0 and h[0]["mana"] == 0 and h[0]["health"] > 0,

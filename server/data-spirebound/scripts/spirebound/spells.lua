@@ -1760,6 +1760,8 @@ end
 -- A ranked heal that landed: it counts for health a real monster took from the caster or a party member
 function SpireSpells.healDone(player, row, target, healed)
 	local tid = target:getId()
+	-- the debt is never more than the health that was missing before this heal (regeneration pays it off)
+	SpireSpells.owed[tid] = SpireRanks.owedNow(SpireSpells.owed[tid], target:getMaxHealth() - target:getHealth() + healed)
 	local credit = SpireRanks.healCredit(healed, SpireSpells.owed[tid])
 	if credit <= 0 then
 		return
@@ -1880,6 +1882,10 @@ function buffs.onHealthChange(creature, attacker, primaryDamage, primaryType, se
 		if size > 0 then
 			SpireSpells.owed[cid] = math.min(creature:getMaxHealth(), (SpireSpells.owed[cid] or 0) + size)
 		end
+	elseif creature:isPlayer() and SpireSpells.owed[cid] then
+		-- a wound from anything else: first forget whatever part of the debt has already grown back, so this wound
+		-- is never healed for a count in its place
+		SpireSpells.owed[cid] = SpireRanks.owedNow(SpireSpells.owed[cid], creature:getMaxHealth() - creature:getHealth())
 	end
 	if SpirePerks and SpirePerks.onDealt and creature:isMonster() then -- floor perks (R12)
 		primaryDamage = SpirePerks.onDealt(attacker, creature, primaryDamage)

@@ -169,6 +169,13 @@ function SpireRanks.healCredit(healed, owed)
 	return math.max(0, math.min(healed or 0, owed or 0))
 end
 
+-- Pure: health a monster took is owed to a ranked heal only while it is still missing. Once natural regeneration, a
+-- potion or anything else has given it back, the debt is gone: a later wound from something that is not a monster
+-- (a fire field, a friend's blow) must not be healed for a count against it.
+function SpireRanks.owedNow(owed, missing)
+	return math.max(0, math.min(owed or 0, missing or 0))
+end
+
 -- Pure: the rank that works against this attacker: a rank never helps against a player
 function SpireRanks.against(rank, attackerIsPlayer)
 	return attackerIsPlayer and math.min(rank, 1) or rank

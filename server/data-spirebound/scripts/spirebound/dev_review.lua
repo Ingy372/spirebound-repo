@@ -806,9 +806,9 @@ function rv.onSay(player, words, param)
 		end
 		player:addMana(player:getMaxMana())
 		local here = Tile(player:getPosition())
-		logger.info("[LOADTEST] rv sprank {} casts={} rank={} listed={} nextlevel={} next={} words={} pz={} held={} heldstyle={}", player:getName(), row and SpireRanks.casts(player, row) or -1,
+		logger.info("[LOADTEST] rv sprank {} casts={} rank={} listed={} nextlevel={} next={} words={} pz={} held={} heldstyle={} owed={} missing={}", player:getName(), row and SpireRanks.casts(player, row) or -1,
 			row and SpireRanks.of(player, row) or 0, #pay.list, pay.nextLevel, (pay.nextName:gsub(" ", "_")), (words:gsub(" ", "_")),
-			here and here:hasFlag(TILESTATE_PROTECTIONZONE) and 1 or 0, heldCount, heldStyle1)
+			here and here:hasFlag(TILESTATE_PROTECTIONZONE) and 1 or 0, heldCount, heldStyle1, SpireSpells.owed[player:getId()] or 0, player:getMaxHealth() - player:getHealth())
 	elseif cmd == "spdummy" then -- SP2 ranks: a creature that gives no experience in front of you, targeted (an Ember Sprite)
 		local p = player:getPosition()
 		local m = Game.createMonster("Ember Sprite", Position(p.x + 1, p.y, p.z), false, true)
@@ -837,6 +837,13 @@ function rv.onSay(player, words, param)
 			end
 		end
 		sp2[player:getId()] = nil
+	elseif cmd == "spfull" then -- SP2 ranks: your health comes back by itself (stands for natural regeneration)
+		player:addHealth(player:getMaxHealth())
+		logger.info("[LOADTEST] rv spfull {} missing={}", player:getName(), player:getMaxHealth() - player:getHealth())
+	elseif cmd == "spself" then -- SP2 ranks "/rv spself <damage>": a wound no monster made (as a fire field's)
+		local hp0 = player:getHealth()
+		doTargetCombatHealth(0, player, COMBAT_FIREDAMAGE, -(tonumber(rest) or 30), -(tonumber(rest) or 30), CONST_ME_NONE)
+		logger.info("[LOADTEST] rv spself {} health={}", player:getName(), hp0 - player:getHealth())
 	elseif cmd == "sphurt" then -- SP2: you lose most of your health (for a heal test)
 		player:addHealth(-(player:getHealth() - 20))
 		logger.info("[LOADTEST] rv sp2hurt {} health={}", player:getName(), player:getHealth())
