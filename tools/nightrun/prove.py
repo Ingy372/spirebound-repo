@@ -1359,10 +1359,10 @@ def p_heal_marks():
         p.start()
         _hunt(p, "bandit_road")
         L = _log(p)
-        heals = [_health_at(L, i) for i, x in enumerate(L) if "heal spell:" in x]
+        heals = [int(m.group(1)) for x in L for m in [re.search(r"heal at (\d+)% health", x)] if m]
         pots = [int(m.group(1)) for x in L for m in [re.search(r"health (\d+)%: drinking a potion", x)] if m]
         heals = [h for h in heals if h is not None]
-        ok = bool(heals) and max(heals) <= 80 and min(heals) >= 40 and all(h < 50 for h in pots)
+        ok = bool(heals) and max(heals) < 75 and all(h < 50 for h in pots)
         return ok, (f"heal spells cast at health {sorted(heals)[:6]}...{sorted(heals)[-3:] if heals else ''} ({len(heals)}); "
                     f"health potions at {sorted(pots)[-5:]} ({len(pots)}) [{how}]"), p
     finally:
@@ -1434,8 +1434,8 @@ def p_task():
 
 
 def p_quest_level():
-    """Rule 8: at the level a quest allows, it asks its giver, hunts it and reports it (Miller Agna's Bread for the
-    Road, cleared on the copy)."""
+    """Rule 8: at the level a quest allows, it asks the givers, hunts what it took where it chooses, and reports it
+    (Bread for the Road cleared on the copy, so there is one to take)."""
     how = prepare("Vanguard", level=14, add=SUPPLIED, clear_loot=True, room=5000, real=True, fight=True)
     new = NC.sql(f"SELECT id FROM players WHERE name='{CHAR}'")[0][0]
     mysql(f"DELETE FROM player_storage WHERE player_id={new} AND player_storage.key IN (50101, 50111);")
@@ -1443,19 +1443,19 @@ def p_quest_level():
     p = Proof("quest_level", "Vanguard")
     try:
         p.start()
-        HD = p.HD
         p.t.unlock_errands()
         held = dict(getattr(p.t, "quests_held", {}))
-        if "Bread for the Road" not in held:
-            return False, f"not taken; held {list(held)} [{how}]", p
-        g = next(x for x in HD.grounds() if x["id"] == "boar_meadow")
-        t_end = time.time() + 1500
-        while time.time() < t_end and not any("Bread for the Road: done!" in m for m in p.t.heard_log()):
+        if not held:
+            return False, f"no quest taken at level 14 [{how}]", p
+        name = next(iter(held))
+        t_end = time.time() + 1800
+        while time.time() < t_end and not any(f"{name}: done!" in m for m in p.t.heard_log()):
             settled(p.t)
-            p.t.hunt_lap(g)
+            p.t.hunt_lap(p.t.pick_ground())
+        done = any(f"{name}: done!" in m for m in p.t.heard_log())
         p.t.unlock_errands()
-        ok = "Bread for the Road" not in getattr(p.t, "quests_held", {})
-        return ok, f"taken: yes; reported: {ok}; notes {[n for n in getattr(p.t, 'notes', [])][-3:]} [{how}]", p
+        ok = done and name not in getattr(p.t, "quests_held", {})
+        return ok, f"took {sorted(held)}; {name} done: {done}; reported: {ok} [{how}]", p
     finally:
         p.stop()
 

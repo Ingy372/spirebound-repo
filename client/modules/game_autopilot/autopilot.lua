@@ -2075,6 +2075,7 @@ local function useKit(player)
             if plan.fair then NightHands.considered(e) end
             if mana >= e.mana and t >= (ready[e.words] or 0) and (not e.last or hp < 0.35) then
                 lastHealCast = t
+                log(('heal at %d%% health'):format(math.floor(hp * 100)))   -- the health the heal was cast at (proof heal_marks)
                 return cast(e, 'heal spell')
             end
         end

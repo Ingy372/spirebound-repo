@@ -447,6 +447,7 @@ class Tester:
         self.client.keep = out / f"client_{tag}.txt"   # every client's log, in order (NR16)
         self.out, self.wd = out, watchdog
         self.ground_stats = {}         # ground id -> {secs, xp, gold, deaths, laps}
+        self.task = None               # the hunting task it holds (task_errand); none at the start
         self.upgrade_line = ""
         self.milestones = {}           # name -> seconds of play when reached
         self.t0 = None
@@ -866,8 +867,9 @@ class Tester:
             if "It's in your quest log" in said:
                 for r in rows:
                     q = r.get("quest")
-                    if q and r["who"] == who and q["target"] and q["target"].lower()[:-1] in said.lower() \
-                            and r["name"] not in held:
+                    # the giver names the quest it gives ("... Sluice-Keeper's Seal. Say {yes}"): that name first
+                    if q and r["who"] == who and r["name"] not in held and (r["name"].lower() in said.lower() or (
+                            q["target"] and q["target"].lower()[:-1] in said.lower())):
                         held[r["name"]] = r
                         self.note(f"quest taken: {r['name']} from {who} ({r['what']})")
                         break
