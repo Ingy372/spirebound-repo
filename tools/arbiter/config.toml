@@ -16,17 +16,23 @@ every_minutes = 20
 # Which floors' hunting grounds the Arbiter may use (Floor 1 first: Jay, 2026-11-26)
 floors = [1]
 
-# Models (Jay's plan: "a small, low-cost model"). The decisions are frequent and small; the report is once a day.
-decision_model = "claude-haiku-5-5"
-report_model = "claude-sonnet-5-5"
+# Models (Jay, 2026-12-22: "yes, switch the models and raise the cap to $2"). The decisions (every few minutes while
+# someone plays) on the middle model; the daily report, the day's plan and news, and the weekly review on the top one.
+# The wiki box and Vesper stay on the small model (server/ai_helper.toml).
+decision_model = "claude-sonnet-5-6"
+report_model = "claude-opus-5-6"
 # The weekly review (v2 design 6: the top model, once a week: petitions sorted, the season view)
-review_model = "claude-opus-5-5"
+review_model = "claude-opus-5-6"
 
-# Money: the helper stops calling the AI for the rest of the day once this much (US dollars) is spent
-daily_spend_cap = 0.50
-# Prices per million tokens (input, output), to count the spending (check them when changing a model)
+# Money: one cap for everything (the Arbiter, the wiki box, Vesper): once everything together has spent this much in a
+# day (tools/ai_spend.py), no AI until midnight. Must match daily_spend_cap in server/ai_helper.toml.
+daily_spend_cap = 2.00
+# Prices per million tokens (input, output), from Anthropic's price list (platform.claude.com/docs, 2026-12-22), to
+# count the spending (check them when changing a model; Haiku 5.5's price is for prompts up to 100K tokens)
 [prices]
 "claude-haiku-5-5" = [0.10, 0.50]
+"claude-sonnet-5-6" = [2.00, 10.00]
+"claude-opus-5-6" = [4.00, 20.00]
 "claude-sonnet-5-5" = [2.00, 10.00]
 "claude-opus-5-5" = [4.00, 20.00]
 
@@ -36,7 +42,7 @@ hour = 6
 
 [redteam]
 # The deep red team (roadmap AI7, tools/redteam_deep.py): Monday's weekly job sends its attacks through the wiki box,
-# Vesper and the petition review with the real model (orders are never written). 0 = every attack (about $0.20 a run);
+# Vesper and the petition review with the real model (orders are never written). 0 = every attack (about $0.20 a run on Opus 5.5);
 # it is skipped (code walls only) if it would take the day's spending past daily_spend_cap.
 weekly_sample = 0
 budget = 0.30

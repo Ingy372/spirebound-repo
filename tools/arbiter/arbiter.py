@@ -40,6 +40,7 @@ import name_rules  # noqa: E402  rude-word filter and the banned (SAO/CipSoft) n
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mind  # noqa: E402  the layered mind (AI2j): journal, Day's Ledger, petitions, calendar, rules page
 import work_list  # noqa: E402  ARBITER_REQUESTS.md (AI2k)
+import distress  # noqa: E402  words of self-harm or harm (AI8): shown to Jay at once, never to a model
 import ai_spend  # noqa: E402  one day's AI spending, shared with the wiki's "Ask the Arbiter"
 
 DATA = ROOT / "server" / "data-spirebound" / "lib" / "spirebound"
@@ -586,6 +587,70 @@ def senses_sections(now, log_path=None):
     return L, facts
 
 
+def distress_rows(since):
+    """Every distress flag since `since` (AI8): the game's table (petitions, !report, Vesper) and the wiki box's file.
+    Names and words are for Jay's eyes only: never put in anything a model reads."""
+    out = []
+    try:
+        for at, place, name, lang, text in sql(f"SELECT at, place, name, lang, text FROM spirebound_distress WHERE at >= {int(since)} ORDER BY at"):
+            out.append(dict(at=int(at), place=place, who=name, lang=lang, text=text))
+    except RuntimeError:
+        pass        # the game has not made the table yet (no flag ever)
+    out += [dict(r) for r in distress.read(since)]
+    return sorted(out, key=lambda r: r["at"])
+
+
+def pets_kept(texts):
+    """The petitions a model may read: none with words of self-harm or harm (the game already keeps them out)."""
+    return [t for t in texts if not distress.check(t)]
+
+
+def distress_section(now):
+    rows = distress_rows(now - 86400)
+    if not rows:
+        return []
+    out = ["## Someone may need help", "",
+           "A player wrote words of hurting themselves or someone else. The game gave them a kind line pointing to someone they "
+           "trust and local emergency help, and sent nothing to any AI. Please look at this first.", ""]
+    for r in reversed(rows):
+        out.append(f"- {dt.datetime.fromtimestamp(r['at']):%Y-%m-%d %H:%M}, through {r['place']}: **{r['who']}** wrote "
+                   f"\"{r['text']}\"")
+    return out + [""]
+
+
+def distress_requests(path, rows):
+    """The heading at the top of ARBITER_REQUESTS.md: when and where, never who or what (Claude's sessions read that
+    file, and a name is shown to Jay only, in the day's report)."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        text = ""
+    text = re.sub(r"(?s)## Someone may need help \(look first\).*?(?=\n## |\Z)", "", text).lstrip("\n")
+    if rows:
+        lines = ["## Someone may need help (look first)", "",
+                 "For Jay, not a task for Claude: a player wrote words of hurting themselves or someone else. Who and what is in "
+                 "the day's report (.local/arbiter/report_<date>.md), never here.", ""]
+        lines += [f"- {dt.datetime.fromtimestamp(r['at']):%Y-%m-%d %H:%M}, through {r['place']}" for r in reversed(rows)]
+        text = "\n".join(lines) + "\n\n" + text
+    path.write_text(text, encoding="utf-8")
+
+
+def distress_watch(args, out, log, now=None):
+    """Every helper cycle: a new flag goes into ARBITER_REQUESTS.md and help_now.md at once, not the next morning."""
+    now = int(time.time()) if now is None else now
+    rows = distress_rows(now - 7 * 86400)
+    last = int(state("distress_seen", "0") or 0)
+    new = [r for r in rows if r["at"] > last]
+    if not new and not (last and not rows):
+        return rows
+    distress_requests(requests_file(args, out), rows)
+    (out / "help_now.md").write_text("\n".join(distress_section(now) or ["Nobody in the last 24 hours."]) + "\n", encoding="utf-8")
+    if new:
+        set_state("distress_seen", str(max(r["at"] for r in new)))
+        log(f"distress: {len(new)} new flag(s); at the top of ARBITER_REQUESTS.md and in help_now.md")
+    return rows
+
+
 def alert_section(now):
     """Tripwires, roll-call flags and night-watch notes: the top of the report (AI2h, AI2k), newest first."""
     try:
@@ -755,7 +820,7 @@ def weekly(args, cfg, log):
     """Once a week: the petitions sorted (rule-based, or the review layer with a key: quoted, shape-checked)."""
     now = int(time.time())
     rows = sql(f"SELECT id, text FROM arbiter_petitions WHERE reviewed = 0 AND at >= {now - 14 * 86400} ORDER BY id")
-    pets = [t for _, t in rows]
+    pets = pets_kept([t for _, t in rows])   # AI8: the game keeps these out; never sorted, never a model
     groups, source = mind.rule_sort(pets), "rules"
     client, budget = strategy_client(args, cfg, now)
     if client is not None and pets:
@@ -782,6 +847,7 @@ def weekly(args, cfg, log):
     if deep:
         md += deep
         req.write_text(md, encoding="utf-8")
+    distress_requests(req, distress_rows(now - 7 * 86400))   # AI8: the heading stays on top through the rewrite
     set_state("weekly_day", date)
     log(f"weekly review written: {path}; the work list: {req}")
     return dict(groups=groups, source=source, path=path, requests=req, requests_md=md)
@@ -935,6 +1001,7 @@ def report(args, cfg, log):
     date = dt.date.fromtimestamp(now).isoformat()
     L = [f"# The Arbiter's report, {date}", "",
          "What happened in the last 24 hours, from the game's own records. Written by tools/arbiter/arbiter.py.", ""]
+    L += distress_section(now)
     L += alert_section(now)
     L += ["## Players", ""]
     if online:
@@ -1065,7 +1132,25 @@ def report_selftest():
         "FROM arbiter_content": [("secret_found", "well_vein", 1), ("task_taken", "f1_rats", 4)],
         "FROM arbiter_company": [(1, 300), (3, 100)],
         "FROM arbiter_alerts": [(now - 60, "tripwire_gold", "Loadbot 845", "500000 gold in 20 seconds")],
+        "FROM spirebound_distress": [(now - 120, "petition", "Sad Tester", "en", "I feel like hurting myself tonight")],
     })
+    import tempfile
+    tmp = Path(tempfile.mkdtemp())
+    os.environ["SPIRE_DISTRESS_FILE"] = str(tmp / "d.jsonl")
+    distress.note("wiki", "a wiki visitor (ip 1.2.3.4)", "quiero morir", "es", now=now - 30)
+    try:
+        care = distress_section(now)
+        req = tmp / "ARBITER_REQUESTS.md"
+        req.write_text("# The Arbiter's work list\n\n## Players report\n- x\n", encoding="utf-8")
+        distress_requests(req, distress_rows(now - 86400))
+        distress_requests(req, distress_rows(now - 86400))       # twice: still one heading
+    finally:
+        os.environ.pop("SPIRE_DISTRESS_FILE", None)
+    rt = req.read_text(encoding="utf-8")
+    assert care[0] == "## Someone may need help" and "**Sad Tester** wrote" in "\n".join(care) and "wiki" in care[4], care
+    assert rt.startswith("## Someone may need help (look first)") and rt.count("## Someone may need help") == 1, rt
+    assert "Sad Tester" not in rt and "hurting myself" not in rt and "morir" not in rt and "## Players report" in rt, "the work list has when and where only"
+    assert pets_kept(["I feel like hurting myself tonight", "more boars please"]) == ["more boars please"]
     try:
         gl = {"wolf_copse": dict(title="Wolf Copse"), "wasp_fields": dict(title="Waspgrass Fields")}
         L, facts = ledger_sections(now, gl)
@@ -1108,7 +1193,11 @@ def selftest():
     assert clean_text("You stupid fuck") == "", "rude"
     cfg = load_config()
     assert cfg["mode"] in ("dry", "live") and cfg["daily_spend_cap"] > 0
-    assert cfg["decision_model"] in cfg["prices"] and cfg["report_model"] in cfg["prices"]
+    assert all(cfg[m] in cfg["prices"] for m in ("decision_model", "report_model", "review_model")), "every model has its price"
+    import tomllib
+    wiki = tomllib.loads((ROOT / "server" / "ai_helper.toml").read_text(encoding="utf-8"))
+    assert wiki["daily_spend_cap"] == cfg["daily_spend_cap"], "one cap: tools/arbiter/config.toml and server/ai_helper.toml agree"
+    assert list(cfg["prices"].get(wiki["model"], [])) == [wiki["price_in"], wiki["price_out"]], "the wiki box's price matches"
     assert q("a'b") == "0x" + "a'b".encode().hex() and q("") == "''"
     report_selftest()
     print(work_list.selftest())
@@ -1185,6 +1274,7 @@ def main():
             if dt.date.today().isoweekday() == 1 and state("weekly_day") != today:
                 weekly(args, cfg, log)
             hall(args, cfg, log)
+            distress_watch(args, out, log)
         except Exception as e:  # noqa: BLE001  the database may be down, or the game still making its tables
             log(f"error: {type(e).__name__}: {str(e).splitlines()[-1] if str(e) else ''}; trying again in a minute")
             wait = 60

@@ -104,6 +104,11 @@ function B.talk(npc, handler, player, msg)
 	if text:match("^%s*$") then
 		return false
 	end
+	local care = SpireDistress and SpireDistress.flag(player, "vesper", text) -- AI8: kind words, never the model
+	if care then
+		handler:say(care, npc, player)
+		return true
+	end
 	if B.pending[guid] then
 		handler:say(B.BUSY, npc, player)
 		return true

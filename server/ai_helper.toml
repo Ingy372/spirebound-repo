@@ -22,8 +22,9 @@ questions_per_day_total = 150
 
 # Total AI spending per day, in US dollars. The wiki box and the Arbiter's helper share one day's tally
 # (.local/ai_spend.json, tools/ai_spend.py): once everything together has spent this much, the wiki box rests until
-# tomorrow. At this model's prices one answer costs well under a tenth of a cent.
-daily_spend_cap = 0.50
+# tomorrow. One cap for everything (Jay, 2026-12-22: "raise the cap to $2"): must match tools/arbiter/config.toml.
+# At this model's prices one answer costs well under a tenth of a cent.
+daily_spend_cap = 2.00
 
 # The longest question allowed (letters) and the longest answer shown (letters; longer ones are cut at a sentence).
 max_question_chars = 300

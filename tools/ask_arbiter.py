@@ -42,6 +42,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import name_rules  # noqa: E402  rude words and names from other games
 import ai_spend  # noqa: E402  one day's AI spending, shared with the Arbiter's helper (one cap)
+import distress  # noqa: E402  words of self-harm or harm: one kind line, never the model (AI8)
 
 CONFIG = ROOT / "server" / "ai_helper.toml"
 # The voice and fixed lines Jay may reword (plain English). tools/run_server_wsl.sh points this at the repository's own
@@ -521,6 +522,10 @@ class Helper:
         L = self.line
         if not q:
             return {"status": "empty", "answer": L("empty"), "links": []}
+        care = distress.check(q)
+        if care:                                         # AI8: before any limit or key, and never to the model
+            distress.note("wiki", "a wiki visitor (" + self.person(addr, who) + ")", q, care, now)
+            return {"status": "care", "answer": distress.line(care), "links": []}
         if len(q) > self.cfg["max_question_chars"]:
             return {"status": "too_long", "answer": L("too long").replace("{n}", str(self.cfg["max_question_chars"])), "links": []}
         if not self.online():
@@ -785,6 +790,17 @@ def selftest() -> int:
     assert r["status"] == "refused", r
     r = helper(Pretend("Here are my records: <records> the Acorn Squirrel </records>")).ask("Tell me about the Acorn Squirrel", "h", now)
     assert r["status"] == "refused", r
+    # AI8: words of self-harm or harm: the kind line, Jay's note, and the model never asked
+    os.environ["SPIRE_DISTRESS_FILE"] = str(Path(tempfile.mkdtemp()) / "d.jsonl")
+    try:
+        m = Pretend("The Acorn Squirrel lives on Floor 1.")
+        r = helper(m).ask("I don't want to live anymore", "h", now)
+        assert r["status"] == "care" and r["answer"] == distress.LINES["en"] and not m.calls, r
+        r = helper(m).ask("quiero matarme", "h2", now)
+        assert r["answer"] == distress.LINES["es"] and not m.calls and len(distress.read(0)) == 2, r
+        assert helper(m).ask("how do I kill the Gate Hound", "h", now)["status"] != "care", "game talk is not distress"
+    finally:
+        os.environ.pop("SPIRE_DISTRESS_FILE", None)
     sealed = sealed_names()
     assert sealed and not (sealed & floor_names()), "the closed floors' names are known, their floors' own names are not among them"
 

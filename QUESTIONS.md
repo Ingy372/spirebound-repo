@@ -38,6 +38,7 @@ Her talk would use the same small model and key as "Ask the Arbiter" (AI5), insi
 - **My recommendation:** yes, share the Ask the Arbiter key and cap; no extra cost beyond what AI5 already asks.
 - **Other ways:** keywords only, no AI talk (free, but she reads like any other shopkeeper); or give her a cap of her own on top.
 - **Jay's answer (2026-12-22):** "for the questions that you had earlier. i will take your recommendations on all of them." (all seven open questions, Q158 to Q164, answered together). So the recommendation stands as the decision: Yes: Vesper's talk shares the Ask the Arbiter key and cap (the same small model, inside the same $0.50-a-day spending cap for everything, 15 lines per player a day); no extra cost beyond what AI5 already asks. Her riddle shop works without the AI.
+- **Changed by Jay (2026-12-22):** "yes, switch the models and raise the cap to $2". The one cap for everything (the Arbiter, the wiki box and Vesper) is now $2.00 a day; Vesper and the wiki box stay on the small model (Haiku 5.5); the Arbiter's decisions moved to Sonnet 5.6 and its daily report, day plan and weekly review to Opus 5.6 (roadmap AI8).
 
 ### Q161. Vesper, the AI info broker: what may she sell? (2026-12-21, roadmap AI3; design `docs/superpowers/specs/2026-12-21-ai-info-broker-design.md`)
 She would talk freely in her own voice and sell riddles. You said hints must be thick riddles and nothing should point at a secret.

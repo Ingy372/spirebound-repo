@@ -61,6 +61,11 @@ function petition.onSay(player, words, param)
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "!petition <one sentence>: a bug, a wish, a complaint, or \"breach: ...\" for an exploit you found instead of using it. Three a day. The Arbiter reads them every week.")
 		return true
 	end
+	local care = SpireDistress and SpireDistress.flag(player, "petition", text) -- AI8: never a petition, never a model
+	if care then
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, care)
+		return true
+	end
 	local k = player:kv():scoped("spirebound-arbiter")
 	local today = math.floor(now() / 86400)
 	local n = k:get("petDay") == today and (k:get("petCount") or 0) or 0

@@ -3,6 +3,10 @@
 -- !report <name>, <what happened>
 local report = TalkAction("!report")
 function report.onSay(player, words, param)
+	local care = SpireDistress and SpireDistress.flag(player, "report", param) -- AI8: first, whatever shape the report has
+	if care then
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, care)
+	end
 	local about, what = SpireMod.parseReport(param)
 	if not about then
 		player:sendCancelMessage("Say: !report <name>, <what happened>   (for example: !report Bad Guy, kept blocking the cave)")
