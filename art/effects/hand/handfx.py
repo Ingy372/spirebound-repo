@@ -7,6 +7,12 @@
   python art/effects/hand/handfx.py text ice_spires 7                # one frame's letters with a ruler (read before a hand pass)
   python art/effects/hand/handfx.py put ice_spires 7 30 40 "olo/_w_"  # the hand pass: letters written at x y ("/" next row, "_" keep)
   python art/effects/hand/handfx.py --check                         # every hand effect keeps the manner's rules
+  python art/effects/hand/handfx.py missile lance_arrow --beside 49 4   # a missile: its nine directions, and in flight
+
+A missile is the same kind of file with a line "# missile e ne": its frames are the directions drawn by hand, in that
+order (one tile each). The directions not drawn are turned or mirrored from those, pixel for pixel (north from east,
+north-west from north-east, and so on), so two drawings make all eight; any direction may be drawn itself instead.
+A line "# loop" marks an effect that repeats while it lasts (no swell and break-up asked of it).
 
 An effect is a text file here, <name>.txt: a line "# palette" with letter=rrggbb pairs, then "# frame N" and the
 frame's rows of letters ("." is nothing). A row is one tile wide (32) or two (64); the frame stands on the bottom-right
@@ -61,6 +67,81 @@ def load(name):
     return pal, out
 
 
+def marks(name):
+    """The file's own marks: ("missile", [directions drawn]) / ("loop", []) / ("", [])."""
+    for line in (HERE / f"{name}.txt").read_text(encoding="utf-8").splitlines():
+        if line.startswith("# missile"):
+            return "missile", line.split()[2:]
+        if line.strip() == "# loop":
+            return "loop", []
+    return "", []
+
+
+DIRS = ["nw", "n", "ne", "w", "c", "e", "sw", "s", "se"]     # the client's order: three across, three down
+TURN = {"n": ("e", lambda a: np.rot90(a, 1)), "s": ("e", lambda a: np.rot90(a, 3)), "w": ("e", lambda a: a[:, ::-1]),
+        "nw": ("ne", lambda a: a[:, ::-1]), "se": ("ne", lambda a: np.rot90(a, 3)), "sw": ("ne", lambda a: np.rot90(a, 2))}
+
+
+def missile(name):
+    """The nine directions of a missile as 32x32 pictures (the middle one: the east drawing's bright head only)."""
+    pal, fs = load(name)
+    drawn = dict(zip(marks(name)[1], (f[32:, 32:] for f in fs)))
+    if "e" not in drawn or "ne" not in drawn:
+        raise SystemExit(f"{name}: a missile needs at least the east and north-east drawings")
+    out = {}
+    for d in DIRS:
+        if d in drawn:
+            out[d] = drawn[d]
+        elif d == "c":
+            c = np.zeros((32, 32, 4), np.uint8)
+            c[12:20, 12:20] = drawn["e"][12:20, 22:30]
+            out[d] = c
+        else:
+            src, fn = TURN[d]
+            out[d] = np.ascontiguousarray(fn(drawn[src]))
+    return pal, out
+
+
+def missile_sheet(name, beside=(), out=None, Z=4):
+    """Ours in nine directions (large and at game size), stock missiles the same way, and ours flying over grass."""
+    sys.path.insert(0, str(ROOT / "art" / "workbench"))
+    import fxview
+    pal, ours = missile(name)
+    sets = [(name, [Image.fromarray(ours[d]) for d in DIRS])]
+    for b in beside:
+        st = fxview.frames(int(b), 4)
+        if len(st) >= 9:
+            sets.append((f"stock {b}", st[:9]))
+    W = len(sets) * (3 * 32 * Z + 20) + 3 * 32 + 320
+    im = Image.new("RGB", (W, 3 * 32 * Z + 150), (150, 150, 150))
+    d = ImageDraw.Draw(im)
+    x = 6
+    for label, fs in sets:
+        d.text((x, 2), label, fill=(20, 20, 20))
+        for i, f in enumerate(fs):
+            cell = Image.new("RGBA", (32, 32), BG + (255,))
+            cell.alpha_composite(f.convert("RGBA").crop((f.width - 32, f.height - 32, f.width, f.height)))
+            im.paste(cell.resize((32 * Z, 32 * Z), Image.NEAREST), (x + (i % 3) * 32 * Z, 16 + (i // 3) * 32 * Z))
+            im.paste(cell.convert("RGB"), (x + (i % 3) * 33, 22 + 3 * 32 * Z + (i // 3) * 33))
+        x += 3 * 32 * Z + 20
+    d.text((x, 2), "in flight, game size", fill=(20, 20, 20))                  # east, north-east and south at game size
+    fly = Image.new("RGBA", (300, 200), BG + (255,))
+    for dname, pts in (("e", [(10, 20), (90, 20), (170, 20)]), ("ne", [(20, 150), (80, 90), (140, 30)]), ("s", [(230, 10), (230, 80), (230, 150)])):
+        for sname, fs in sets[:2]:
+            f = fs[DIRS.index(dname)].convert("RGBA")
+            f = f.crop((f.width - 32, f.height - 32, f.width, f.height))
+            off = 0 if sname == name else (40 if dname != "s" else 0)
+            for (px, py) in pts:
+                fly.alpha_composite(f, (px + (36 if (dname == "s" and sname != name) else 0), py + off))
+    im.paste(fly.convert("RGB"), (x, 16))
+    im.paste(fly.resize((600, 400), Image.NEAREST).convert("RGB").crop((0, 0, min(600, W - x), 3 * 32 * Z + 130 - 220)), (x, 222))
+    OUT.mkdir(parents=True, exist_ok=True)
+    path = OUT / f"{out or name}.png"
+    im.save(path)
+    print(path)
+    return path
+
+
 def faults(name):
     """The manner's rules that can be counted: clean tone count, a beat (grow, hold, break), nothing see-through."""
     pal, fs = load(name)
@@ -68,6 +149,16 @@ def faults(name):
     bad = []
     if len(pal) > 9:
         bad.append(f"{len(pal)} colours (3 to 5 tones per colour, two colours at most)")
+    kind = marks(name)[0]
+    if kind == "missile":
+        _, nine = missile(name)
+        if any(int((nine[d][..., 3] > 0).sum()) < 20 for d in DIRS if d != "c"):
+            bad.append("a direction with almost nothing in it")
+        return px, bad
+    if kind == "loop":
+        if min(px) < max(px) * 0.4:
+            bad.append("a loop with a frame far emptier than the rest: it would blink")
+        return px, bad
     peak = px.index(max(px))
     if not (1 <= peak <= len(fs) - 2):
         bad.append(f"the fullest frame is frame {peak}: no swell before it or no break-up after it")
@@ -219,6 +310,11 @@ if __name__ == "__main__":
         rest = args[3:]
         for i in range(0, len(rest), 3):
             put(args[1], int(args[2]), int(rest[i]), int(rest[i + 1]), rest[i + 2])
+        sys.exit(0)
+    if args and args[0] == "missile":                       # missile <name> [--as <sheet>] [--beside <stock missile> ...]
+        rest = args[2:]
+        as_ = rest[rest.index("--as") + 1] if "--as" in rest else None
+        missile_sheet(args[1], rest[rest.index("--beside") + 1:] if "--beside" in rest else [], as_)
         sys.exit(0)
     if args and args[0] == "--check":
         n = 0
