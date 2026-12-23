@@ -1,0 +1,19 @@
+{
+ "name": "mesa_wyrmling",
+ "kind": "quadruped",
+ "note": "HL9 sketch underlay (2026-12-22): a young sand wyrm, in torso lengths: a long low body, a long neck held up and forward, a wedge head, short splayed legs, a long tail; the folded wings are not in the block.",
+ "body": {
+  "depth": 0.36,
+  "height": 0.4,
+  "neck_angle": 40,
+  "neck_len": 0.45,
+  "neck_girth": 0.14,
+  "head_len": 0.26,
+  "head_angle": -30,
+  "head_girth": 0.11,
+  "leg_girth": 0.08,
+  "tail_angle": -20,
+  "tail_len": 0.85,
+  "tail_girth": 0.09
+ }
+}

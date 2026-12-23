@@ -1,0 +1,19 @@
+{
+ "name": "crowned_aurochs",
+ "kind": "quadruped",
+ "note": "HL9 sketch underlay (2026-12-22): a giant wild ox, in torso lengths: deep barrel and hump, short thick neck carried low and forward, a broad head held level, short heavy legs. Numbers only; a guide for proportions, never an outline to trace.",
+ "body": {
+  "depth": 0.62,
+  "height": 0.7,
+  "neck_angle": 18,
+  "neck_len": 0.26,
+  "neck_girth": 0.3,
+  "head_len": 0.3,
+  "head_angle": -55,
+  "head_girth": 0.2,
+  "leg_girth": 0.13,
+  "tail_angle": -80,
+  "tail_len": 0.4,
+  "tail_girth": 0.05
+ }
+}
