@@ -525,11 +525,61 @@ def check_client(client: Path) -> None:
 
 
 # ---------------------------------------------------------------- server
+TIER_FLAGS = ROOT / "art" / "items" / "server_flags.json"
+
+
+def item_tier_classes(data: bytes) -> dict:
+    """item id -> its tier class (flags field 48) in an appearances file; 0 when the item has none"""
+    out = {}
+    for num, wt, v, raw in top_fields(data):
+        if num != 1:
+            continue
+        iid, cls = None, 0
+        for n2, w2, v2, _ in top_fields(v):
+            if n2 == 1:
+                iid = v2
+            elif n2 == 3 and w2 == 2:
+                for n3, w3, v3, _ in top_fields(v2):
+                    if n3 == 48 and w3 == 2:
+                        cls = next((x for k, w, x, _ in top_fields(v3) if k == 1), 0)
+        if iid is not None:
+            out[iid] = cls
+    return out
+
+
+def patch_item_tiers(data: bytes, table: dict) -> bytes:
+    """The server's item table with the tier class of the items in `table` set to the client's (2026-12-23: the client's
+    table gives items 21348 and 21350 a tier class and Canary's does not, so the server left a byte out when it sent one
+    and the client threw the whole packet away: the item never showed). Safe to run twice."""
+    def flags_fn(b: bytes, cls: int) -> bytes:
+        out = b"".join(raw for num, wt, v, raw in top_fields(b) if num != 48)
+        return out + (field(48, field(1, cls)) if cls else b"")
+    out = bytearray()
+    for num, wt, v, raw in top_fields(data):
+        if num == 1:
+            iid = next((x for k, w, x, _ in top_fields(v) if k == 1), None)
+            if iid in table:
+                msg = b"".join(field(3, flags_fn(x, table[iid])) if (k == 3 and w == 2) else r
+                               for k, w, x, r in top_fields(v))
+                out += field(1, msg)
+                continue
+        out += raw
+    return bytes(out)
+
+
+def tier_table() -> dict:
+    import json
+    if not TIER_FLAGS.exists():
+        return {}
+    return {int(k): int(v) for k, v in json.loads(TIER_FLAGS.read_text(encoding="utf-8"))["tier_class"].items()}
+
+
 def patch_server(path: Path) -> int:
     """append our effect ids to the server's appearances file (Canary only allows effects listed there)"""
     m = manifest()
     ids = {e["id"] for e in m["effects"]}
     data = strip_effects(path.read_bytes(), ids)
+    data = patch_item_tiers(data, tier_table())    # the items whose tier class the client knows and Canary's file lacks
     # our people's new look numbers too: Canary refuses an NPC, monster or player outfit whose look is not listed
     people = new_looks()
     data = strip_outfits(data, {c["new_look"] for c in people})

@@ -170,7 +170,40 @@ def check_rows(rows=None, armoury=None):
         n = len(re.findall(rf"(?<![\w.]){r['item']}(?![\w.])", lua))
         if n > 4:
             notes.append(f"{r['icon']}: item {r['item']} appears {n} times in the server's files; make sure no ordinary thing uses it")
+    errors += wire_errors()
     return errors, notes
+
+
+def wire_tables():
+    """(client, server) tier classes by item id, or None when this PC has not both files (the client's own item table,
+    and the built server's)."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    import install_effects as fx
+    ours = ROOT / ".local" / "client" / "data" / "things" / "1511" / "appearances-spirebound.dat"   # what the client reads
+    srv = ROOT / ".build" / "server" / "data" / "items" / "appearances.dat"
+    if not ours.exists() or not srv.exists():
+        return None
+    return fx.item_tier_classes(ours.read_bytes()), fx.item_tier_classes(srv.read_bytes())
+
+
+def wire_errors(tables=None, listed=None):
+    """An item is sent with one byte more when it has a tier class, and the client reads that byte when ITS table says
+    so. Where the two tables differ the client throws the whole packet away and the item never shows (found in the real
+    client 2026-12-23 on items 21348 and 21350). Every such item must stand in art/items/server_flags.json, which the
+    server build writes into the server's table."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    import install_effects as fx
+    tables = wire_tables() if tables is None else tables
+    if tables is None:
+        return []
+    listed = fx.tier_table() if listed is None else listed
+    cl, sv = tables
+    out = []
+    for iid in sorted(cl):
+        if iid in sv and cl[iid] != sv[iid] and listed.get(iid) != cl[iid]:
+            out.append(f"item {iid}: the client reads tier class {cl[iid]}, the server sends {sv[iid]}; add it to "
+                       "art/items/server_flags.json or the item will never show in the client")
+    return out
 
 
 def write_game_sheet(out: Path = GAME, rows=None):
@@ -230,6 +263,14 @@ def selftest():
     real = ROOT / ".local" / "client" / "data" / "things" / "1511"
     errors, _ = check_rows([{"icon": "item_agnas_wreath", "item": 3605}, {"icon": "item_tams_pendant", "item": 3605}])
     assert any("already drawn" in e for e in errors), "two icons on one item were not refused"
+    import install_effects as fx
+    obj = lambda iid, fl: fx.field(1, fx.field(1, iid) + fx.field(3, fl))
+    dat = obj(7, fx.field(18, 1)) + obj(8, fx.field(18, 1) + fx.field(48, fx.field(1, 2)))
+    assert fx.item_tier_classes(dat) == {7: 0, 8: 2}
+    assert wire_errors(({7: 1, 8: 2}, fx.item_tier_classes(dat)), {}), "a tier class the server lacks was not caught"
+    fixed = fx.patch_item_tiers(dat, {7: 1})
+    assert fx.item_tier_classes(fixed) == {7: 1, 8: 2} and fx.patch_item_tiers(fixed, {7: 1}) == fixed
+    assert not wire_errors(({7: 1, 8: 2}, fx.item_tier_classes(fixed)), {})
     errors, _ = check_rows([{"icon": "item_no_such_icon", "item": 3605}])
     assert any("no finished icon" in e for e in errors), "a row with no icon was not refused"
     assert install_rows() == [r for r in install_rows(True) if r.get("approved") is True]

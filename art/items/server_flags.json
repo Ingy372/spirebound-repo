@@ -1,0 +1,8 @@
+{
+  "about": "Items whose tier class (appearance flag 48) the client's item table has and Canary's server table lacks. The server sends one byte more for an item with a tier class and the client reads it when its own table says so; where they differ the client throws the packet away and the item never shows (seen in the real client 2026-12-23 on the Wand of Ember Script and the Thornward Rod). tools/install_effects.py patch_server writes these into the server's table at every build; tools/make_item_icons.py --check fails if an item differs and is not here.",
+  "tier_class": {
+    "21348": 1,
+    "21350": 1,
+    "50166": 1
+  }
+}
