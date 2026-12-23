@@ -241,6 +241,29 @@ local function onModal(id, title, message, buttons, enterButton, escapeButton, c
     remember('dialog: ' .. lastModal.title .. ': ' .. table.concat(names, ' | '))
 end
 
+-- open the backpack only when it is shut: g_game.open on an open bag shuts it, and with the bag shut the tester counts no
+-- potions and will not drink (Arbiter request 11, 2026-12-23: an Arcanist died twice on Strider Flats with a full bag).
+-- Returns true when it asked the bag open.
+local function backpackIsOpen(player)
+    local bp = player and player:getInventoryItem(InventorySlotBack)
+    if not bp then return true, nil end
+    for _, c in pairs(g_game.getContainers()) do
+        local ci = c:getContainerItem()
+        if ci and ci:getId() == bp:getId() then return true, bp end
+    end
+    return false, bp
+end
+
+local function openBackpack(player)
+    local bpOpen, bp = backpackIsOpen(player)
+    if bp and not bpOpen then -- (also when another container, a Ranger's quiver, is open: PL2 raid)
+        lastBackpackOpen = now()
+        g_game.open(bp, nil)
+        return true
+    end
+    return false
+end
+
 local function itemName(it)
     local ok, md = pcall(function() return it:getMarketData() end)
     if ok and md and md.name and md.name ~= '' then return md.name end
@@ -263,16 +286,7 @@ local function writeState(reason)
     -- a tester needs to see its potions and loot: open the backpack (shows from the next state on)
     -- (PL2 raid, 2026-12-23) whenever the backpack itself is not open, not only when nothing is: a Ranger with its
     -- quiver open never opened its backpack, so it counted 0 potions and drank none in a whole boss fight
-    local bp = p:getInventoryItem(InventorySlotBack)
-    local bpOpen = false
-    for _, c in pairs(g_game.getContainers()) do
-        local ci = c:getContainerItem()
-        if ci and bp and ci:getId() == bp:getId() then bpOpen = true end
-    end
-    if bp and not bpOpen and now() - (lastBackpackOpen or 0) > 5 then
-        lastBackpackOpen = now()
-        g_game.open(bp, nil)
-    end
+    if now() - (lastBackpackOpen or 0) > 5 then openBackpack(p) end
     for _, c in pairs(g_game.getContainers()) do
         for _, it in ipairs(c:getItems()) do
             bag[#bag + 1] = itemName(it) .. (it:getCount() > 1 and (' x' .. it:getCount()) or '')
@@ -571,8 +585,7 @@ function handlers.equip(player)
         end
     end
     if not stepData.opened then
-        local bp = player:getInventoryItem(InventorySlotBack)
-        if bp then g_game.open(bp, nil) end
+        openBackpack(player)
         stepData.opened = true
     elseif now() - stepT > 4 then
         log('equip: item ' .. step.id .. ' not found')
@@ -903,10 +916,14 @@ end
 -- (Grok session 3: a new Ranger had no arrows; the check must see the real equipment, not a test kit)
 function handlers.inventory(player)
     if not stepData.opened then
-        local bp = player:getInventoryItem(InventorySlotBack)
-        if bp then g_game.open(bp, nil) end
+        openBackpack(player)
         local rh = player:getInventoryItem(InventorySlotRight) -- NF5: a worn quiver's contents too
-        if rh and rh:isContainer() then g_game.open(rh, nil) end
+        local rhOpen = false
+        for _, c in pairs(g_game.getContainers()) do
+            local ci = c:getContainerItem()
+            if rh and ci and ci:getId() == rh:getId() then rhOpen = true end
+        end
+        if rh and rh:isContainer() and not rhOpen then g_game.open(rh, nil) end -- (an open quiver would shut too)
         stepData.opened = true
         return
     end
