@@ -90,6 +90,7 @@ NOT_FOR_WIKI = {
     "oathroom.lua": "the Oathroom is a secret (lib/spirebound/secrets.lua): found, never on the wiki",
     "remix.lua": "how seasons move the secrets' rewards around: it would tell veterans what to expect",
     "save.lua": "when the server saves",
+    "season_calendar_data.lua": "the season's dates (when each floor opens, when the wipe comes): settings the game reads, announced in game by /season calendar, not printed on the wiki",
     "scope.lua": "the owner's switches for the friends test",
     "shop.lua": "the Spire Shop is switched off until the public launch",
     "facts.lua": "the levels other texts state, read from the rules (no system of its own)",

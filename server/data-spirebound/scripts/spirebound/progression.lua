@@ -135,7 +135,7 @@ function reveal.onThink(interval)
 	for _, p in ipairs(Game.getPlayers()) do
 		if SpireStyle.partyDodge(SpireStyle.get(p)) > 0 then
 			local r = SpireStyle.REVEAL_RANGE
-			for _, c in ipairs(Game.getSpectators(p:getPosition(), false, false, r, r, r, r)) do
+			for _, c in ipairs(SpireSpells.around(p:getPosition(), r)) do
 				if c:isMonster() and c:getCondition(CONDITION_INVISIBLE) then
 					c:removeCondition(CONDITION_INVISIBLE)
 					c:getPosition():sendMagicEffect(CONST_ME_MAGIC_GREEN)

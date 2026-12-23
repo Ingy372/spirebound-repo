@@ -32,6 +32,6 @@ Jay, 2026-12-22: "i think we will need to have some form of challenge spell ... 
 | The Oathkeeper, Bramblejaw, Drain Matron | held | held |
 | Herd Bull (Floor 2 camp), Scarback (Floor 2 elite) | held | held |
 | Horn Brute (Floor 2 field boss), Crowned Aurochs (Floor 2 boss) | held | held |
-| The Underkeeper, Twin Fang Warden, Vault Warden | the monster was gone 2 to 6 s after it was made, with the tank at full health (not a Rally Cry fault; not yet explained) | not measured |
+| The Underkeeper, Twin Fang Warden, Vault Warden | first runs read "gone" after 2 to 6 s: the boss had killed both test characters between the test's one-second heals (a death log, added 2026-12-23, names the boss as killer every time); the boss itself never left. With boss-proof health for the test characters: | held 28 of 28 s, all three |
 
 **Immunity:** no Floor 1 or Floor 2 boss or guard is immune. None of them picks its own target in script. The Floor 3+ bosses do: the "bounce" patterns in `bosses_floors.lua` jump the boss's attention to a random player every 10 s, marked as Jay's favourite fight. A bounce still wins over the challenge for that moment, and the next Rally Cry takes the boss back.

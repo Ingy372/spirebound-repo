@@ -48,3 +48,17 @@ SpireTest.add("Rally Cry: every taunt goes through the challenge (Rally Cry, Iro
 		SpireTest.eq(src:find("c:setTarget%(player%)%s+fx%(c:getPosition%(%), row%.effect%)") == nil, true, "no bare setTarget taunt is left")
 	end
 end)
+
+-- 2026-12-23: the engine's "who is near" list missed just-made monsters and named some outside the radius, so every
+-- spell, heal and aura reads the tiles through SpireSpells.around (docs/reviews/spell-targets-2026-12-23.md)
+SpireTest.add("Spell targets: spells, the Pathfinder aura and companions find creatures by reading the tiles", function()
+	for _, path in ipairs({ "scripts/spirebound/spells.lua", "scripts/spirebound/progression.lua", "scripts/spirebound/companions.lua" }) do
+		local f = io.open("data-spirebound/" .. path, "r") or io.open("data/" .. path, "r")
+		local src = f and f:read("*a") or ""
+		if f then f:close() end
+		SpireTest.eq(src ~= "", true, path .. " is read")
+		SpireTest.eq(src:find("Game%.getSpectators") == nil, true, path .. " has no getSpectators lookup left")
+	end
+	local p = Position(100, 100, 7)
+	SpireTest.eq(type(SpireSpells.around(p, 2, 1, true)), "table", "the finder takes a width, a height and players-only")
+end)

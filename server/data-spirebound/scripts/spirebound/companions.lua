@@ -119,7 +119,7 @@ end
 SC.BOSS_RANGE = 8
 function SC.bossNear(pos)
 	local r = SC.BOSS_RANGE
-	for _, c in ipairs(Game.getSpectators(pos, false, false, r, r, r, r) or {}) do
+	for _, c in ipairs(SpireSpells.around(pos, r) or {}) do
 		if c:isMonster() and not c:getMaster() and not SC.body[c:getId()] and not SC.mayFight(c) then
 			return true
 		end
@@ -405,7 +405,7 @@ function SC.act(player, m, h, idle, now)
 		if spell and now - (st.taunt or 0) >= math.max(spell.cd or 4, 1) then
 			local radius = spell.radius or 3
 			local pulled = 0
-			for _, c in ipairs(Game.getSpectators(m:getPosition(), false, false, radius, radius, radius, radius) or {}) do
+			for _, c in ipairs(SpireSpells.around(m:getPosition(), radius) or {}) do
 				local tg = c:isMonster() and SC.mayFight(c) and c:getTarget()
 				if tg and (tg == player or SC.body[tg:getId()]) and tg ~= m then
 					-- the same challenge as the players' Rally Cry: it walks to the shieldbearer and stays on it for the hold
@@ -441,7 +441,7 @@ function SC.act(player, m, h, idle, now)
 		end
 	end
 	if not target and h.role ~= "mender" then -- hit what comes: a monster beside it that is after its hirer or a companion
-		for _, c in ipairs(Game.getSpectators(m:getPosition(), false, false, 1, 1, 1, 1) or {}) do
+		for _, c in ipairs(SpireSpells.around(m:getPosition(), 1) or {}) do
 			local tg = c:isMonster() and SC.mayFight(c) and c:getTarget()
 			if tg and (tg == player or SC.body[tg:getId()]) then
 				target = c

@@ -313,22 +313,6 @@ end
 -- only the monster's target, not whom it walks to, so a melee monster stood beside the other player hitting nobody, and a
 -- boss went back to the nearest player at its next target change. Only wild monsters: never a player, a companion or any
 -- other summon. Returns true when the monster turned.
--- The creatures standing within r tiles of pos on its floor, read tile by tile. Played 2026-12-22: Game.getSpectators
--- missed a monster that had just appeared and not yet moved (its first Rally Cry turned nothing) and listed others 8 tiles
--- away for a radius of 3; the tiles themselves are always right.
-function SpireSpells.around(pos, r)
-	local list = {}
-	for dx = -r, r do
-		for dy = -r, r do
-			local t = Tile(Position(pos.x + dx, pos.y + dy, pos.z))
-			for _, c in ipairs(t and t:getCreatures() or {}) do
-				table.insert(list, c)
-			end
-		end
-	end
-	return list
-end
-
 SpireSpells.TAUNT_HOLD = 6
 SpireSpells.challenged = SpireSpells.challenged or {} -- monster id -> { caster = creature id, untilTime = os.time() }
 SpireSpells.holdPutBack = SpireSpells.holdPutBack or 0 -- (tests) how often the hold had to turn a monster back
@@ -589,7 +573,7 @@ end
 
 KINDS.slow_area = function(row, player)
 	local pos = player:getPosition()
-	for _, c in ipairs(Game.getSpectators(pos, false, false, row.radius, row.radius, row.radius, row.radius)) do
+	for _, c in ipairs(SpireSpells.around(pos, row.radius)) do
 		if SpireSpells.affects(c, player) and SpireSpells.pin(c, row.duration, 0.45, player) then
 			fx(c:getPosition(), row.effect)
 		end
@@ -611,7 +595,7 @@ end
 
 KINDS.reveal = function(row, player)
 	local pos = player:getPosition()
-	for _, c in ipairs(Game.getSpectators(pos, false, false, row.radius, row.radius, row.radius, row.radius)) do
+	for _, c in ipairs(SpireSpells.around(pos, row.radius)) do
 		if c:isMonster() and c:getCondition(CONDITION_INVISIBLE) then
 			c:removeCondition(CONDITION_INVISIBLE)
 			fx(c:getPosition(), row.effect)
@@ -666,7 +650,7 @@ KINDS.heal_zone = function(row, player)
 				return
 			end
 			local mn, mx = formula(row, caster)
-			for _, c in ipairs(Game.getSpectators(center, false, true, row.radius, row.radius, row.radius, row.radius)) do
+			for _, c in ipairs(SpireSpells.around(center, row.radius, nil, true)) do
 				local party = caster:getParty()
 				if c == caster or (party and c:getParty() == party) then
 					c:addHealth(math.random(mn, mx))
@@ -693,7 +677,7 @@ KINDS.decoy = function(row, player)
 		return false
 	end
 	local pos = m:getPosition()
-	for _, c in ipairs(Game.getSpectators(pos, false, false, 4, 4, 4, 4)) do
+	for _, c in ipairs(SpireSpells.around(pos, 4)) do
 		if c:isMonster() and c ~= m and not c:getMaster() then
 			c:setTarget(m)
 		end
@@ -897,7 +881,7 @@ local function riders(player, row, target, dealt, from)
 		end
 		if row.vuln.spread then -- and a weaker mark on a couple of monsters nearby (Hex Spread, folded in)
 			local n = 0
-			for _, c in ipairs(Game.getSpectators(target:getPosition(), false, false, row.vuln.spread.range, row.vuln.spread.range, row.vuln.spread.range, row.vuln.spread.range)) do
+			for _, c in ipairs(SpireSpells.around(target:getPosition(), row.vuln.spread.range)) do
 				if n < row.vuln.spread.count and c ~= target and wild(c) and c:getHealth() > 0 then
 					SpireBuffs.addMark(c:getId(), row.vuln.spread.pct, row.vuln.duration)
 					fx(c:getPosition(), CONST_ME_MAGIC_RED)
@@ -1130,7 +1114,7 @@ end
 -- the nearest wild monster to `pos` within `range` that is not in `done`
 local function nextInChain(pos, range, done)
 	local best, bestDist
-	for _, c in ipairs(Game.getSpectators(pos, false, false, range, range, range, range)) do
+	for _, c in ipairs(SpireSpells.around(pos, range)) do
 		if wild(c) and not done[c:getId()] and c:getHealth() > 0 and pos:isSightClear(c:getPosition()) then
 			local d = pos:getDistance(c:getPosition())
 			if not best or d < bestDist then
@@ -1382,7 +1366,7 @@ KINDS.gravity = function(row, player, var)
 	shootFx(player:getPosition(), centre, row.shoot)
 	fx(centre, row.effect)
 	local r = row.radius
-	local list = Game.getSpectators(centre, false, false, r, r, r, r)
+	local list = SpireSpells.around(centre, r)
 	-- nearest first, so the ones in front make room for the ones behind
 	table.sort(list, function(a, b)
 		return centre:getDistance(a:getPosition()) < centre:getDistance(b:getPosition())
@@ -1517,7 +1501,7 @@ local function formPulse(caster, row)
 		end
 	elseif p.kind == "strike" then
 		local pool = {}
-		for _, c in ipairs(Game.getSpectators(pos, false, false, r, r, r, r)) do
+		for _, c in ipairs(SpireSpells.around(pos, r)) do
 			if wild(c) and c:getHealth() > 0 and pos:isSightClear(c:getPosition()) then
 				table.insert(pool, c)
 			end
@@ -1574,7 +1558,7 @@ SpireSpells.LAST = {} -- playerId -> what their last single-target cast did (tes
 local function traceCast(row, player, var, cast)
 	local pid = player:getId()
 	local before, others = {}, {}
-	for _, c in ipairs(Game.getSpectators(player:getPosition(), false, false, 9, 9, 7, 7)) do
+	for _, c in ipairs(SpireSpells.around(player:getPosition(), 9, 7)) do
 		if c:isMonster() then
 			before[c:getId()] = { hp = c:getHealth(), pos = c:getPosition() }
 		elseif c:isPlayer() and c:getId() ~= pid then
@@ -2146,7 +2130,7 @@ SpireKills.on("SpireMarkJump", function(player, target)
 	end
 	SpireBuffs.markJump[target:getId()] = nil
 	local pos, best, bestDist = target:getPosition(), nil, nil
-	for _, c in ipairs(Game.getSpectators(pos, false, false, 5, 5, 5, 5)) do
+	for _, c in ipairs(SpireSpells.around(pos, 5)) do
 		if c ~= target and c:isMonster() and not c:getMaster() and c:getHealth() > 0 then
 			local d = pos:getDistance(c:getPosition())
 			if not best or d < bestDist then

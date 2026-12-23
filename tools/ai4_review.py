@@ -472,6 +472,117 @@ for label, monster, place in TAUNT_FOES:
                           logins=taunt_tank(monster, mode), check=taunt_check(mode)))
 
 
+
+# Spell targets by tiles (2026-12-22): each class casts its area spells ten times at a boar made a moment before, one tile
+# away (inside every area tested), with a second boar four tiles away (outside them all). Hits are health lost or speed
+# taken (a slow); the two zone heals are read on the caster at half health.
+AREA_CLASSES = [("Vanguard", 4, "gate_bandit_road", ["whirlwind", "intimidate"]),
+                ("Ranger", 3, "gate_boar_meadow", ["scatterwind", "sanctified ground"]),
+                ("Arcanist", 1, "gate_bramble_run", ["repulse", "stormcall"]),
+                ("Mystic", 2, "gate_burrow_hills", ["thornfield"])]   # Wellspring is a Lost Art: found, not learned by level
+HEALS = {"sanctified ground", "wellspring"}
+
+
+def area_steps(place, words):
+    steps = [(3, "say", "/ai4 clean"), (1, "say", "/ai4 veteran"), (1, "say", "/ai4 go " + place), (1, "say", "/ai4 clear"),
+             (1, "say", "/ai4 arearead warmup")]
+    for w in words:
+        for _ in range(10):
+            steps += [(1.2, "say", "/ai4 areaprep ext"), (0.3, "say", w), (1.6, "say", "/ai4 arearead " + w.replace(" ", "_"))]
+    return [steps]
+
+
+def area_check(words):
+    def check(L):
+        rows = [kv for w, kv in L if w == "ai4area" and str(kv.get("spell")) != "warmup"]
+        parts, ok = [], True
+        for w in words:
+            key = w.replace(" ", "_")
+            mine = [kv for kv in rows if str(kv["spell"]) == key]
+            if w in HEALS:
+                n = sum(1 for kv in mine if str(kv["healed"]) == "1")
+                parts.append("%s healed the caster %d of %d" % (w, n, len(mine)))
+                ok = ok and len(mine) == 10 and n == 10
+            else:
+                hit = sum(1 for kv in mine if str(kv["in_hit"]) == "1")
+                out = sum(1 for kv in mine if str(kv["out_hit"]) == "1")
+                parts.append("%s hit the near boar %d of %d, the far one %d" % (w, hit, len(mine), out))
+                ok = ok and len(mine) == 10 and hit == 10 and out == 0
+        return ok, "; ".join(parts)
+    return check
+
+
+for cname, voc, place, words in AREA_CLASSES:
+    CASES.append(dict(name="AREA " + cname, voc=voc, level=130, stay=3, logins=area_steps(place, words), check=area_check(words)))
+
+
+
+# Three bosses vanished seconds after the Rally Cry test made them (2026-12-22): each is made alone beside a character
+# that does not fight, then beside one that does, and read every second for 20 s (a Bristle Boar as the control).
+VANISH = [("Bristle Boar", "gate_starter_east"), ("The Underkeeper", "gate_old_quarry"), ("Twin Fang Warden", "gate_reed_marsh"),
+          ("Vault Warden", "gate_shard_fields")]
+
+
+def vanish_check(L):
+    reads = [kv for w, kv in L if w == "ai4foeread"]
+    dead = [kv for w, kv in L if w == "ai4foedeath"]
+    made = [kv for w, kv in L if w == "ai4watchfoe"]
+    gone = next((kv["t"] for kv in reads if str(kv["gone"]) == "1"), None)
+    last = [kv for kv in reads if str(kv["gone"]) == "0"]
+    return True, ("made %s (health %s of %s); %s; last reading health %s at %s,%s,%s target %s; deaths %s" % (
+        made[0]["made"] if made else "-", made[0]["hp"] if made else "-", made[0]["max"] if made else "-",
+        ("gone after %s s" % gone) if gone else "still there after 20 s", last[-1]["hp"] if last else "-",
+        last[-1].get("x") if last else "-", last[-1].get("y") if last else "-", last[-1].get("z") if last else "-",
+        last[-1].get("target") if last else "-", [d.get("killer") for d in dead] or "none"))
+
+
+for mname, place in VANISH:
+    for fight in (0, 1):
+        steps = [(3, "say", "/ai4 clean"), (1, "say", "/ai4 veteran"), (1, "say", "/ai4 go " + place), (1, "say", "/ai4 clear")]
+        if fight:
+            steps += [(1, "say", "/ai4 swordsman"), (1, "say", "/q5 prep f1_vanguard_sword average 5 10")]
+        steps += [(1, "say", "/ai4 watchfoe %s|%d" % (mname, fight))]
+        if fight:
+            steps += [(1, "say", "/ai4 nearest"), (0.5, "attackfile", "{sparfile}")]
+        steps += [(22, "say", "/ai4 where")]
+        CASES.append(dict(name="VANISH %s %s" % ("fought" if fight else "alone", mname), voc=4, level=40, stay=3,
+                          logins=[steps], check=vanish_check))
+
+
+
+# Houses (the PvP table's never-played row): a real attack and a scripted hit tried inside a house and across its door,
+# both ways. Pass: both stand where asked and the victim loses no health.
+def house_victim(place):
+    return [[(3, "say", "/ai4 clean"), (1, "say", "/ai4 veteran"), (1, "say", place), (2, "say", "/ai4 hpset 400"),
+             (1, "say", "/ai4 pvp"), (30, "say", "/ai4 pvp")]]
+
+
+def house_attacker(place):
+    return [[(2, "say", "/ai4 clean"), (1, "say", "/ai4 veteran"), (1, "say", "/ai4 prep 20000"), (1, "say", "/ai4 swordsman"),
+             (1, "say", "/q5 prep f1_vanguard_sword average 5 10"), (1, "say", place), (1, "redfist", ""), (1, "attack", "{partner_id}"),
+             (8, "say", "/ai4 pvp"), (1, "say", "/ai4 strike {partner} 100"), (2, "say", "/ai4 pvp")]]
+
+
+def house_report(L):
+    h = [kv for w, kv in L if w == "ai4house"]
+    s = [kv for w, kv in L if w == "ai4pvp"]
+    st = [kv for w, kv in L if w == "ai4strike"]
+    place = ("in the house" if h and str(h[0]["inhouse"]) == "1" else "outside") + (" (protection zone)" if h and str(h[0]["pz"]) == "1" else "") \
+        if h else "-"
+    return h, s, st, "stood %s, moved %s; health %s; scripted hit %s" % (place, h[0]["moved"] if h else "-",
+        [kv["health"] for kv in s], (st[0]["before"], st[0]["after"]) if st else "-")
+
+
+for label, vplace, aplace in (("both inside", "/ai4 house", "/ai4 houseguest"),
+                              ("victim inside, attacker at the door", "/ai4 house", "/ai4 housedoor"),
+                              ("attacker inside, victim at the door", "/ai4 housedoor", "/ai4 house")):
+    vname = "HOUSE victim " + label
+    CASES.append(dict(name=vname, voc=4, level=40, stay=3, logins=house_victim(vplace),
+                      check=lambda L: (lambda r: (len(r[1]) == 2 and r[1][1]["health"] >= r[1][0]["health"] and r[0] and str(r[0][0]["moved"]) == "1", r[3]))(house_report(L))))
+    CASES.append(dict(name="HOUSE attacker " + label, voc=4, level=40, stay=3, delay=8, partner=vname, logins=house_attacker(aplace),
+                      check=lambda L: (lambda r: (bool(r[0]) and str(r[0][0]["moved"]) == "1" and (not r[2] or r[2][0]["after"] == r[2][0]["before"]), r[3]))(house_report(L))))
+
+
 def main():
     only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
     cases = CASES

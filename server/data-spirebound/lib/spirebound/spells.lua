@@ -30,6 +30,26 @@
 
 SpireSpells = {}
 
+-- The creatures within rx tiles across and ry tiles up and down of pos, on its floor, read tile by tile (ry defaults to
+-- rx; playersOnly keeps players). Every spell, heal and aura finds its targets here. Played 2026-12-22: Game.getSpectators
+-- missed a monster that had just appeared and not yet moved (a first Rally Cry turned nothing) and named creatures
+-- outside the radius asked for; the tiles themselves are always right.
+function SpireSpells.around(pos, rx, ry, playersOnly)
+	ry = ry or rx
+	local list = {}
+	for dx = -rx, rx do
+		for dy = -ry, ry do
+			local t = Tile(Position(pos.x + dx, pos.y + dy, pos.z))
+			for _, c in ipairs(t and t:getCreatures() or {}) do
+				if not playersOnly or c:isPlayer() then
+					table.insert(list, c)
+				end
+			end
+		end
+	end
+	return list
+end
+
 -- Group cooldowns in milliseconds (Tibia's standard: attack 2 s, healing 1 s, support 2 s).
 SpireSpells.GROUP_COOLDOWN = { attack = 2000, healing = 1000, support = 2000 }
 

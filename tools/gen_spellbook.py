@@ -194,6 +194,7 @@ def build():
     o = (STOCK / "game_spelllist" / "spelllist.otui").read_text(encoding="utf-8")
     for old, new in (("Sorcerer", "Arcanist"), ("Druid", "Mystic"), ("Paladin", "Ranger"), ("Knight", "Vanguard")):
         o = o.replace(f"!text: tr('{old}')", f"!text: tr('{new}')")
+    o = spelllist_room(o)
     if "    !text: tr('Monk')\n    visible: false\n" not in o:
         o = o.replace("    !text: tr('Monk')\n", "    !text: tr('Monk')\n    visible: false\n")
     # NF4 (second night run): the "my class" filter compared the client's class number (Knight 1, Paladin 2,
@@ -207,6 +208,21 @@ def build():
     m = sp2_spelllist(m)
     return {OUT / "gamelib" / "spells.lua": s, OUT / "game_spelllist" / "spelllist.otui": o,
             OUT / "game_spelllist" / "spelllist.lua": m}
+
+
+
+def spelllist_room(o: str) -> str:
+    """3876f640 (2026-12-22): a spell's rank, cast count and the note on a style ability or Lost Art were cut off, so the
+    window is 50 px taller, the description wraps over four lines and the three filters sit 50 px lower. Made here so
+    the generator keeps it (it was a hand edit the next run undid). Safe to run on a window that already has it."""
+    o = o.replace("  id: spelllistWindow\n  !text: tr('Spell List')\n  size: 550 400\n",
+                  "  id: spelllistWindow\n  !text: tr('Spell List')\n  size: 550 450\n")
+    desc = "    id: labelDescriptionValue\n    anchors.left: labelDescription.right\n    anchors.top: labelPremiumValue.bottom\n"
+    if desc in o and desc + "    anchors.right: parent.right\n" not in o:
+        o = o.replace(desc, desc + "    anchors.right: parent.right\n    height: 70\n    text-align: topLeft\n    text-wrap: true\n")
+    for label in ("Vocation", "Group", "Premium"):
+        o = o.replace(f"    !text: tr('{label}')\n    margin-top: 30\n", f"    !text: tr('{label}')\n    margin-top: 80\n")
+    return o
 
 
 # SP2 (2026-12-21, docs/superpowers/specs/2026-12-21-spell-progression-design.md 5.3 and 5.4): the spell list opens on

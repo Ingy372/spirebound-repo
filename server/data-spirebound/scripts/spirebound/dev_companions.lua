@@ -73,6 +73,14 @@ local function free(pos)
 	return pos
 end
 
+local foeDeath = CreatureEvent("SpireDevFoeDeath")
+function foeDeath.onDeath(creature, corpse, killer, mostDamageKiller)
+	logger.info("[LOADTEST] rv ai4foedeath {} killer={} most={}", (creature:getName():gsub(" ", "_")),
+		killer and (killer:getName():gsub(" ", "_")) or "none", mostDamageKiller and (mostDamageKiller:getName():gsub(" ", "_")) or "none")
+	return true
+end
+foeDeath:register()
+
 local cmd = TalkAction("/ai4")
 function cmd.onSay(player, words, param)
 	if not isBot(player) then
@@ -336,27 +344,138 @@ function cmd.onSay(player, words, param)
 			end
 		end
 		out("ai4bless", player, { all = rest == "all" and 1 or 0 })
-	elseif c == "house" then -- (PvP by zone) a floor tile inside that house
+	elseif c == "house" or c == "houseguest" or c == "housedoor" then -- (PvP by zone) "house" makes this character the owner
+		-- of one ground-floor house and puts them inside; "houseguest" invites them into the same house and puts them inside
+		-- too; "housedoor" stands them on the street tile in front of its door. The same house for everyone in the run.
 		local hs
+		if not SC.testHouse then
+			for _, h in ipairs(Game.getHouses()) do
+				local ex = h:getExitPosition()
+				local tiles = h:getTiles() or {}
+				if not hs and ex and ex.z == 7 and #tiles >= 6 and Tile(ex) and not Tile(ex):getHouse() then
+					hs = h
+				end
+			end
+			SC.testHouse = hs and hs:getId()
+		end
 		for _, h in ipairs(Game.getHouses()) do
-			if h:getId() == (tonumber(rest) or 0) then
-				hs = h
+			if h:getId() == SC.testHouse then hs = h end
+		end
+		local spot, moved, why = nil, false, "-"
+		if hs and c == "housedoor" then
+			spot = hs:getExitPosition()
+		elseif hs then
+			if c == "house" then
+				hs:setHouseOwner(player:getGuid()) -- (test copy only) the victim owns it, so it may stand inside
+			else
+				hs:setAccessList(GUEST_LIST, player:getName())
+				SC.guestHow = "name"
+				if not hs:isInvited(player) then -- the engine did not take the name: everyone is the guest list's other form
+					hs:setAccessList(GUEST_LIST, "*")
+					SC.guestHow = hs:isInvited(player) and "everyone" or "refused"
+				end
+				logger.info("[LOADTEST] rv ai4guest {} how={} list={}", player:getName():gsub(" ", "_"), SC.guestHow,
+					(hs:getAccessList(GUEST_LIST) or ""):gsub("%s", "_"))
+			end
+			-- the house tile nearest its door that nobody stands on
+			local ex, best = hs:getExitPosition(), nil
+			for _, tl in ipairs(hs:getTiles() or {}) do
+				local q = tl:getPosition()
+				if tl:getGround() and not tl:getTopCreature() and not tl:hasFlag(TILESTATE_BLOCKSOLID) and q.z == ex.z then
+					local d = math.max(math.abs(q.x - ex.x), math.abs(q.y - ex.y))
+					if not best or d < best then best, spot = d, q end
+				end
 			end
 		end
-		local t = hs and hs:getTiles() or {}
-		local spot
-		for _, tl in ipairs(t) do
-			if tl:getGround() and not tl:getTopCreature() and tl:isWalkable(false, false, false, false, true) then
-				spot = tl:getPosition()
-				break
-			end
-		end
-		local moved = false
 		if spot then
-			hs:setOwnerGuid(player:getGuid()) -- (test copy only) the victim owns it, so it may stand inside
-			moved = player:teleportTo(spot)
+			local r = player:teleportTo(spot)
+			moved = player:getPosition() == spot
+			why = tostring(r)
 		end
-		out("ai4house", player, { found = spot and 1 or 0, moved = moved and 1 or 0 })
+		local here = Tile(player:getPosition())
+		out("ai4house", player, { house = hs and hs:getId() or 0, found = spot and 1 or 0, moved = moved and 1 or 0, why = why,
+			inhouse = here and here:getHouse() and 1 or 0, pz = here and here:hasFlag(TILESTATE_PROTECTIONZONE) and 1 or 0,
+			invited = hs and hs:isInvited(player) and 1 or 0, pzlock = player:isPzLocked() and 1 or 0 })
+	elseif c == "watchfoe" then -- (vanishing bosses) "<monster>|<hit 0/1>": the monster made 2 tiles east, 500000 health,
+		-- read every second for 20 s (health, place, target); its death, if any, is logged with the killer
+		local mname, hit = rest:match("^(.-)|(%d)$")
+		local p = player:getPosition()
+		local m = Game.createMonster(mname or rest, free(Position(p.x + 2, p.y, p.z)), true, true)
+		if m then
+			m:setMaxHealth(500000)
+			m:addHealth(500000)
+			m:registerEvent("SpireDevFoeDeath")
+		end
+		local mid, pid = m and m:getId() or 0, player:getId()
+		out("ai4watchfoe", player, { made = m and 1 or 0, hp = m and m:getHealth() or 0, max = m and m:getMaxHealth() or 0 })
+		for t = 1, 20 do
+			addEvent(function()
+				local mm, pl = Monster(mid), Player(pid)
+				if not pl then return end
+				pl:addHealth(pl:getMaxHealth())
+				if not mm then
+					out("ai4foeread", pl, { t = t, gone = 1 })
+					return
+				end
+				local q = mm:getPosition()
+				out("ai4foeread", pl, { t = t, gone = 0, hp = mm:getHealth(), x = q.x, y = q.y, z = q.z,
+					target = mm:getTarget() and mm:getTarget():getName() or "none" })
+				if t == 20 then mm:remove() end
+			end, t * 1000)
+		end
+	elseif c == "areaprep" then -- (spell targets by tiles) a boar just made one tile east (inside every area tested) and one
+		-- four tiles east (outside them all), this character at half health, then the spell is cast at once. "ext" makes them
+		-- the way the Rally Cry test did (the engine's extended placement), which is when the old lookup missed one
+
+		local A = SC.areaFoes and SC.areaFoes[player:getId()]
+		for _, id in ipairs(A or {}) do
+			local m = Monster(id)
+			if m then m:remove() end
+		end
+		local p = player:getPosition()
+		local made, rec = {}, { hp = player:getHealth() }
+		for i, dx in ipairs({ 1, 4 }) do
+			local q = Position(p.x + dx, p.y, p.z)
+			local t = Tile(q)
+			local m = t and not t:getTopCreature() and Game.createMonster("Bristle Boar", q, rest == "ext", true)
+			if m then
+				m:setMaxHealth(50000)
+				m:addHealth(50000)
+				made[i] = m:getId()
+				rec[i] = { hp = m:getHealth(), speed = m:getSpeed() }
+			end
+		end
+		player:addHealth(-math.floor(player:getHealth() / 2))
+		rec.hp = player:getHealth()
+		SC.areaFoes = SC.areaFoes or {}
+		SC.areaFoes[player:getId()] = { made[1] or 0, made[2] or 0, rec = rec }
+		out("ai4areaprep", player, { inside = made[1] and 1 or 0, outside = made[2] and 1 or 0 })
+	elseif c == "arearead" then -- what the cast just did to the two boars and to this character; then clean up and reset
+		local A = SC.areaFoes and SC.areaFoes[player:getId()]
+		local f = {}
+		for i, key in ipairs({ "in", "out" }) do
+			local m = A and Monster(A[i])
+			local r = A and A.rec[i]
+			if m and r then
+				f[key .. "_hit"] = (m:getHealth() < r.hp or m:getSpeed() < r.speed) and 1 or 0
+				m:remove()
+			else
+				f[key .. "_hit"] = -1
+			end
+		end
+		f.healed = A and (player:getHealth() > A.rec.hp) and 1 or 0
+		f.spell = rest ~= "" and rest or "-"
+		out("ai4area", player, f)
+		if SC.areaFoes then SC.areaFoes[player:getId()] = nil end
+		for id = 1, 600 do
+			player:removeCondition(CONDITION_SPELLCOOLDOWN, CONDITIONID_DEFAULT, id)
+		end
+		for g = 1, 8 do
+			player:removeCondition(CONDITION_SPELLGROUPCOOLDOWN, CONDITIONID_DEFAULT, g)
+		end
+		player:setMaxMana(math.max(player:getMaxMana(), 5000))
+		player:addMana(5000)
+		player:addHealth(player:getMaxHealth())
 	elseif c == "tauntfoe" then -- (Rally Cry hold) "<monster>|<hitter>": a monster on the far side of the hitter from this
 		-- character (the hitter is nearest), already on the hitter; then 34 one-second readings of whom it targets and follows.
 		-- Both players are kept at full health so nobody dies during the reading.
@@ -368,6 +487,14 @@ function cmd.onSay(player, words, param)
 			local sx = bp.x > tp.x and 1 or (bp.x < tp.x and -1 or 0)
 			local sy = bp.y > tp.y and 1 or (bp.y < tp.y and -1 or 0)
 			m = Game.createMonster(mname, free(Position(bp.x + sx, bp.y + sy, bp.z)), true, true)
+			player:registerEvent("SpireDevFoeDeath") -- a tank or hitter that dies says who killed it
+			b:registerEvent("SpireDevFoeDeath")
+			-- a Floor 1 boss hits a test character dead between the one-second heals: both get boss-proof health
+			-- (played 2026-12-22: the Underkeeper, Twin Fang Warden and Vault Warden killed both, read as the boss "vanishing")
+			for _, pl in ipairs({ player, b }) do
+				pl:setMaxHealth(200000)
+				pl:addHealth(200000)
+			end
 			if m then
 				m:setMaxHealth(500000)
 				m:addHealth(500000)
@@ -384,6 +511,11 @@ function cmd.onSay(player, words, param)
 			addEvent(function()
 				local mm, tk, hb = Monster(mid), Player(tid), Player(bid)
 				if not mm or not tk then
+					if t == 33 or not (SC.tauntGone or {})[mid] then
+						SC.tauntGone = SC.tauntGone or {}
+						SC.tauntGone[mid] = true
+						logger.info("[LOADTEST] rv ai4twgone {} t={} monster={} tank={}", mname:gsub(" ", "_"), t, mm and 1 or 0, tk and 1 or 0)
+					end
 					return
 				end
 				local tankHp = tk:getHealth()

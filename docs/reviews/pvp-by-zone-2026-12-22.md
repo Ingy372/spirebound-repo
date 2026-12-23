@@ -17,7 +17,7 @@ whose answer Canary 3.6.1 ignores, the same trap `lib/spirebound/hooks.lua` foun
 |---|---|---|
 | Town street, temple (protection zone) | no attacks of any kind (6.2) | no attack lands, no skull (engine's protection zone) |
 | The Estates (town zone, no protection-zone tiles) | town: no attacks | **was:** killed, white skull, 1 unjust kill. **now:** refused, no damage, no skull |
-| House (all floors) | houses are safe (6.2) | house tiles are built as protection zones (`Map.building(pz=True)`): no attacks. The house tests could not place the victim inside (the engine refused the teleport), so this row is from the map builder, not played |
+| House (all floors) | houses are safe (6.2) | played 2026-12-23 on a town house (house 41): both inside (owner and a guest), victim inside with the attacker on the street at the door, and attacker inside with the victim at the door. In all three a real attack and a scripted 100 hit took no health; the house tiles read as protection zone. (The old test's teleport failed because it called a house function that does not exist; fixed.) |
 | Guarded field | PvP possible; an unjust kill counts as 3 (straight to red) | kill lands; the attacker goes red at once (skull 4, 3 unjust) |
 | Open ground | normal skull rules | kill lands; white skull, 1 unjust kill |
 | Party cave (Smugglers' Cellar) | (its ground's tier: open) | as open ground |
