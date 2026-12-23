@@ -1,6 +1,6 @@
 {
  "version": {
-  "commit": "d3e59e54",
+  "commit": "eaf45d4b",
   "date": "2026-12-23",
   "built": "2026-12-23"
  },
@@ -42,6 +42,7 @@
   },
   {
    "name": "Axe-Lord of the Stair",
+   "where": "his hall at the top of the labyrinth",
    "type": "Floor boss",
    "floor": 1,
    "health": 60000,
@@ -433,6 +434,7 @@
   },
   {
    "name": "Bramblejaw",
+   "where": "The Proving, the trial right after the Arrival Yard. You fight him alone, and you cannot die there.",
    "type": "Monster",
    "floor": 1,
    "health": 240,
@@ -981,6 +983,7 @@
   },
   {
    "name": "Gate Hound",
+   "where": "the Pass, in front of the labyrinth",
    "type": "Field boss",
    "floor": 1,
    "health": 4000,
@@ -3401,7 +3404,8 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "price": 1
+     "price": 1,
+     "only_for": "Spire Manor's owner and guests (she works inside the manor)"
     }
    ],
    "bought_by": [],
@@ -4048,7 +4052,8 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "price": 2
+     "price": 2,
+     "only_for": "Spire Manor's owner and guests (she works inside the manor)"
     }
    ],
    "bought_by": [],
@@ -4321,7 +4326,8 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "price": 4
+     "price": 4,
+     "only_for": "Spire Manor's owner and guests (she works inside the manor)"
     },
     {
      "npc": "Innkeeper Bess",
@@ -7053,7 +7059,8 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "price": 50
+     "price": 50,
+     "only_for": "Spire Manor's owner and guests (she works inside the manor)"
     }
    ],
    "bought_by": [],
@@ -8033,7 +8040,8 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "price": 56
+     "price": 56,
+     "only_for": "Spire Manor's owner and guests (she works inside the manor)"
     }
    ],
    "bought_by": [],
@@ -10621,7 +10629,8 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "price": 115
+     "price": 115,
+     "only_for": "Spire Manor's owner and guests (she works inside the manor)"
     }
    ],
    "bought_by": [],
@@ -10650,7 +10659,8 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "price": 108
+     "price": 108,
+     "only_for": "Spire Manor's owner and guests (she works inside the manor)"
     }
    ],
    "bought_by": [],
@@ -12607,6 +12617,7 @@
   {
    "name": "Housekeeper Mirelle",
    "job": "the housekeeper of Spire Manor",
+   "only_for": "Spire Manor's owner and guests (she works inside the manor)",
    "where": "Hearthgate",
    "greeting": "Good day, climber. The pantry is stocked and I'll take the hunt's leavings off your hands: ask for a trade.",
    "quests": [],
@@ -17503,10 +17514,10 @@
    "good_for": "experience",
    "note": "Your first fights. Hit it, loot it, hit the next. Safe: no one can attack you here.",
    "monsters": {
-    "7": {
+    "surface: The Yard": {
      "Field Rat": 6
     },
-    "8": {
+    "underground: The Warren": {
      "Field Rat": 126,
      "Hopper Toad": 4
     }
@@ -17523,11 +17534,11 @@
    "good_for": "experience",
    "note": "Toads hit a little harder and give a little more. Five ponds, five loops; fishing works here.",
    "monsters": {
-    "7": {
+    "surface": {
      "Field Rat": 4,
      "Hopper Toad": 33
     },
-    "8": {
+    "underground: The Sunken Grotto": {
      "Hopper Toad": 53
     }
    },
@@ -17543,11 +17554,11 @@
    "good_for": "experience",
    "note": "Sproutlings spit a little poison-green magic. Still inside the Guarded ring around town.",
    "monsters": {
-    "7": {
+    "surface": {
      "Hopper Toad": 2,
      "Sproutling": 13
     },
-    "8": {
+    "underground: The Root Hollow": {
      "Sproutling": 66
     }
    },
@@ -17563,14 +17574,14 @@
    "good_for": "experience",
    "note": "Fast and stingy, little health. Just north of the city gate, beside the Pass road.",
    "monsters": {
-    "7": {
+    "surface": {
      "Meadow Wasp": 20,
      "Sproutling": 8
     },
-    "6": {
+    "up the hill: Hive Knoll": {
      "Meadow Wasp": 34
     },
-    "8": {
+    "underground: The Under-Hive": {
      "Meadow Wasp": 96
     }
    },
@@ -17586,14 +17597,14 @@
    "good_for": "experience",
    "note": "Where most climbers spend their first real hours. Boars drop ham.",
    "monsters": {
-    "7": {
+    "surface": {
      "Bristle Boar": 8,
      "Burrow Mole": 3
     },
-    "8": {
+    "underground: The Wallows": {
      "Bristle Boar": 12
     },
-    "6": {
+    "up the hill: Oak Ridge": {
      "Old Bristleback": 1
     }
    },
@@ -17609,18 +17620,18 @@
    "good_for": "experience",
    "note": "Sturdy diggers with plenty of health. Slow and steady experience. Climb the Crown or dig down into the Molework.",
    "monsters": {
-    "7": {
+    "surface: the Hollows": {
      "Bristle Boar": 2,
      "Burrow Mole": 26,
      "Meadow Wolf": 12
     },
-    "6": {
+    "up the hill: The Crown": {
      "Burrow Mole": 26
     },
-    "8": {
+    "underground: The Molework": {
      "Burrow Mole": 76
     },
-    "9": {
+    "deep underground: The Deep Molework": {
      "Burrow Mole": 64
     }
    },
@@ -17636,16 +17647,16 @@
    "good_for": "experience",
    "note": "Wolves hunt in packs, and one pack in each loop follows a Grey Alpha. Across the river, south of Millcross.",
    "monsters": {
-    "7": {
+    "surface": {
      "Bristle Boar": 2,
      "Meadow Wolf": 18,
      "Moonhowl": 3
     },
-    "6": {
+    "up the hill: Howling Rock": {
      "Grey Alpha": 2,
      "Meadow Wolf": 6
     },
-    "8": {
+    "underground: The Alpha's Den": {
      "Grey Alpha": 4,
      "Meadow Wolf": 60
     }
@@ -17662,7 +17673,7 @@
    "good_for": "money",
    "note": "Snappers carry more coins than their level suggests. Good first money run; fishing works on every pool.",
    "monsters": {
-    "7": {
+    "surface": {
      "Hopper Toad": 2,
      "Mossback Snapper": 1,
      "Reed Snapper": 20
@@ -17680,7 +17691,7 @@
    "good_for": "experience",
    "note": "Wolf packs and thornsnaps share the bramble trails. North of Thornsnap Hollow, below the Pass.",
    "monsters": {
-    "7": {
+    "surface": {
      "Grey Alpha": 2,
      "Meadow Wolf": 10,
      "Thornsnap": 9
@@ -17698,12 +17709,12 @@
    "good_for": "experience",
    "note": "Poison bites; bring antidotes or healing. Good experience for the effort.",
    "monsters": {
-    "7": {
+    "surface": {
      "Blackthorn": 1,
      "Hedge Hexer": 6,
      "Thornsnap": 16
     },
-    "8": {
+    "underground: The Rootcellar": {
      "Thornsnap": 64
     }
    },
@@ -17719,15 +17730,15 @@
    "good_for": "experience",
    "note": "Shardlings hit with energy and resist it; wands are weak here. Strong experience.",
    "monsters": {
-    "7": {
+    "surface": {
      "Field Shardling": 14,
      "Ruin Sentinel": 2
     },
-    "6": {
+    "up the hill: The Terraces": {
      "Field Shardling": 4,
      "Prism Shardling": 1
     },
-    "8": {
+    "underground: The Shard Grotto": {
      "Field Shardling": 64
     }
    },
@@ -17743,12 +17754,12 @@
    "good_for": "money",
    "note": "Bandits carry coins and gear you can sell. Captains lead them and drop platinum. Best early money.",
    "monsters": {
-    "7": {
+    "surface": {
      "Bandit Captain": 3,
      "Bandit Crossbowman": 4,
      "Road Bandit": 18
     },
-    "8": {
+    "underground: The Smugglers' Cellar": {
      "Bandit Captain": 4,
      "Bandit Crossbowman": 14,
      "Hedge Hexer": 14,
@@ -17767,17 +17778,17 @@
    "good_for": "money",
    "note": "Stone sentinels and archers guard the old works. Tough, but arrows and gear sell well.",
    "monsters": {
-    "7": {
+    "surface": {
      "Field Shardling": 5,
      "Ruin Archer": 11,
      "Ruin Sentinel": 9
     },
-    "8": {
+    "underground: The Lower Works": {
      "Field Shardling": 14,
      "Ruin Archer": 20,
      "Ruin Sentinel": 22
     },
-    "6": {
+    "up the hill: The Upper Cut": {
      "Granite Warden": 1,
      "Ruin Archer": 3
     }
@@ -17794,13 +17805,13 @@
    "good_for": "money",
    "note": "The bandits' second camp, up in the north-east firs. Coins, crossbows and hexers who mend their friends.",
    "monsters": {
-    "7": {
+    "surface": {
      "Bandit Captain": 3,
      "Bandit Crossbowman": 6,
      "Hedge Hexer": 4,
      "Road Bandit": 9
     },
-    "8": {
+    "underground: The Ridge Tunnels": {
      "Bandit Captain": 4,
      "Bandit Crossbowman": 14,
      "Hedge Hexer": 14,
@@ -17819,12 +17830,12 @@
    "good_for": "money",
    "note": "An old fort's broken walls, held by stone sentinels and their archers. North of the Bandit Road.",
    "monsters": {
-    "8": {
+    "underground: The Bastion Cellars": {
      "Field Shardling": 16,
      "Ruin Archer": 28,
      "Ruin Sentinel": 20
     },
-    "7": {
+    "surface": {
      "Ruin Archer": 15,
      "Ruin Sentinel": 15
     }
@@ -17841,12 +17852,12 @@
    "good_for": "experience and money",
    "note": "The floor's apex spawn, for 4 to 8: an easy outer ring of rams, then bandits with their rams in the inner room and a hidden cave. Contested: players can fight here.",
    "monsters": {
-    "7": {
+    "surface": {
      "Bandit Crossbowman": 4,
      "Hedge Hexer": 4,
      "Stonehorn Ram": 26
     },
-    "8": {
+    "underground": {
      "Bandit Crossbowman": 8,
      "Hedge Hexer": 8,
      "Stonehorn Ram": 16
@@ -17947,7 +17958,7 @@
     {
      "name": "Northside 1",
      "town": "Hearthgate",
-     "size": 25,
+     "size": 31,
      "beds": 2,
      "rent": 1050,
      "guildhall": false,
@@ -17965,7 +17976,7 @@
     {
      "name": "Northside 3",
      "town": "Hearthgate",
-     "size": 37,
+     "size": 43,
      "beds": 2,
      "rent": 1600,
      "guildhall": false,
@@ -17983,7 +17994,7 @@
     {
      "name": "Northside 5",
      "town": "Hearthgate",
-     "size": 73,
+     "size": 79,
      "beds": 2,
      "rent": 1600,
      "guildhall": false,
@@ -18019,7 +18030,7 @@
     {
      "name": "Greenside 1",
      "town": "Hearthgate",
-     "size": 37,
+     "size": 46,
      "beds": 2,
      "rent": 1800,
      "guildhall": false,
@@ -18028,7 +18039,7 @@
     {
      "name": "Greenside 2",
      "town": "Hearthgate",
-     "size": 37,
+     "size": 46,
      "beds": 2,
      "rent": 2000,
      "guildhall": false,
@@ -18046,7 +18057,7 @@
     {
      "name": "Greenside 4",
      "town": "Hearthgate",
-     "size": 25,
+     "size": 31,
      "beds": 2,
      "rent": 1200,
      "guildhall": false,
@@ -18055,7 +18066,7 @@
     {
      "name": "Greenside 5",
      "town": "Hearthgate",
-     "size": 31,
+     "size": 40,
      "beds": 2,
      "rent": 1500,
      "guildhall": false,
@@ -18118,7 +18129,7 @@
     {
      "name": "Lantern Row 6",
      "town": "Hearthgate",
-     "size": 26,
+     "size": 32,
      "beds": 2,
      "rent": 850,
      "guildhall": false,
@@ -18127,7 +18138,7 @@
     {
      "name": "Lantern Row 7",
      "town": "Hearthgate",
-     "size": 21,
+     "size": 27,
      "beds": 2,
      "rent": 650,
      "guildhall": false,
@@ -18154,7 +18165,7 @@
     {
      "name": "Southgate Row 3",
      "town": "Hearthgate",
-     "size": 73,
+     "size": 82,
      "beds": 2,
      "rent": 1600,
      "guildhall": false,
@@ -18938,9 +18949,20 @@
    "title": "Difficulty modes"
   },
   {
+   "in_words": [
+    "A Normal character below level 30 loses nothing when it dies: no experience, no skills, no items.",
+    "A Normal character of level 30 or higher loses some experience and skill progress when it dies, and without blessings may drop items. The character is kept.",
+    "A Hardcore character loses 1.5 times as much, at any level, and may drop items; blessings take away at most half of the loss. The character is kept.",
+    "Only Death Game characters are deleted. Death Game characters are deleted when the Spire kills them; a death that another player caused does not delete them.",
+    "Blessings from the temple priest make the loss smaller. Normal characters have them free below level 30."
+   ],
    "free_death_below_level": 30,
    "hardcore_loss_multiplier": 1.5,
-   "death_game": "character deleted",
+   "deleted_when_it_dies": {
+    "Normal": "no",
+    "Hardcore": "no",
+    "Death Game": "yes"
+   },
    "blessings": {
     "low_level": 30,
     "low_cost": 2000,
@@ -18994,6 +19016,10 @@
    "title": "PvP, cursors and safe zones"
   },
   {
+   "in_words": [
+    "The cavebot walks and hunts for you, and that costs you: while it is on you get only 45% of the normal experience and 50% of the normal loot, and no secrets, rare rewards or boss rooms.",
+    "The penalty lasts 10 minutes more after you switch it off. Auto-targeting alone costs nothing."
+   ],
    "experience_percent": 45,
    "loot_percent": 50,
    "lingers_minutes": 10,
@@ -19002,6 +19028,11 @@
    "title": "The cavebot"
   },
   {
+   "in_words": [
+    "A floor opens for every player on the server at once, the first time anyone defeats the floor boss below it. Nobody unlocks a floor alone, and there is no level or price to pay.",
+    "So Floor 2 opens for everyone when the Axe-Lord of the Stair, Floor 1's boss, is defeated for the first time.",
+    "The way to him: defeat the Gate Hound, the field boss at the Pass, which opens the labyrinth; make the Stair Key (the quest The Stair Key: help defeat the Gate Hound and the Stonehorn Ram, and finish Hunter Brannoch's Iron for the Stair); then fight the Axe-Lord at the top of the labyrinth with a party."
+   ],
    "room_cap": 20,
    "credit_window_seconds": 90,
    "repeat_lockout_hours": 20,
@@ -20479,6 +20510,11 @@
    "title": "Parties and group hunting"
   },
   {
+   "in_words": [
+    "Taskmaster Rhen gives one hunting task at a time: kill the number of monsters, then come back for gold, experience and task points.",
+    "The first three tasks handed in each day are daily tasks: the first pays 100% of the experience its kills gave, the second pays 70% and the third 70%, and every later one that day pays 20%. The day starts again at the 10:00 server save.",
+    "The same task can be taken again 20 hours after it was last taken."
+   ],
    "taskmaster": "Taskmaster Rhen",
    "repeat_hours": 20,
    "tasks": [
@@ -20854,6 +20890,10 @@
    "title": "The bank and the account vault"
   },
   {
+   "in_words": [
+    "A house is bought with gold and its rent is paid in gold.",
+    "An estate is a larger furnished house in the Estates quarter. Estates and Spire Manor are bought in the Spire Shop when it opens, not with gold; they belong to the account across seasons and pay no rent. The shop shows the price."
+   ],
    "grades_floor1": {
     "small": {
      "buy": 7000,

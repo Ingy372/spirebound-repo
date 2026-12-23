@@ -240,6 +240,13 @@ def lua_num(file: str, pattern: str, default=None):
         return default
 
 
+# AI5: said in the records, because the AI helper called the map's levels floors or could not say where a boss is
+BOSS_PLACE = {"Bramblejaw": "The Proving, the trial right after the Arrival Yard. You fight him alone, and you cannot die there.",
+              "Gate Hound": "the Pass, in front of the labyrinth", "Axe-Lord of the Stair": "his hall at the top of the labyrinth"}
+MANOR_NPCS = {"Housekeeper Mirelle"}
+MANOR_ONLY = "Spire Manor's owner and guests (she works inside the manor)"
+
+
 def blessing_numbers() -> dict:
     """The temple's blessings: the engine's price per blessing (data/libs/systems/blessing.lua, read from the local
     engine build when it is there), the young characters' free ones (config-overrides.lua) and Hardcore's item rule."""
@@ -827,7 +834,7 @@ class Wiki:
                                                    "<p>It appears through the boss fight itself, not on the open map.</p>")
                     + (wiki_systems.boss_rewards_html(self, name) if m["boss"] else "")
                     + "<h2>Drops</h2>" + self.table(["Item", "Amount", "Chance"], loot))
-            rec = {"name": name, "type": kind, "floor": m["floor"], "health": hp, "experience": xp, "hunting_levels": band,
+            rec = {"name": name, **({"where": BOSS_PLACE[name]} if name in BOSS_PLACE else {}), "type": kind, "floor": m["floor"], "health": hp, "experience": xp, "hunting_levels": band,
                    "abilities": abil, "elements": res, "immunities": imm,
                    "spawns": [{"place": self.place_by_id.get(pid, {}).get("title", "open country"), "level": self.where_label(pid, lv), "points": n}
                               for (pid, lv), n in places.items()],
@@ -894,7 +901,7 @@ class Wiki:
             rec = {"name": it["name"], "description": desc, "attack": a.get("attack"), "defense": a.get("defense"),
                    "armor": a.get("armor"), "weight_oz": weight, "used_by": self.item_users(it),
                    "dropped_by": [{"monster": n, "chance_percent": ch / 1000} for n, ch, _c in use["dropped"]],
-                   "sold_by": [{"npc": n, "price": p} for n, p in use["sold"]],
+                   "sold_by": [{"npc": n, "price": p, **({"only_for": MANOR_ONLY} if n in MANOR_NPCS else {})} for n, p in use["sold"]],
                    "bought_by": [{"npc": n, "pays": p} for n, p in use["bought"]],
                    "reward_from": [self.quests[q]["name"] for q, _c in use["reward"]]}
             self.add(self.ifile(iid), it["name"], body, "Item", rec, desc)
@@ -926,7 +933,7 @@ class Wiki:
                     + ("<h2>Quests</h2><ul>" + "".join(f"<li>{self.link_quest(q['id'])}</li>" for q in gives) + "</ul>" if gives else "")
                     + ("<h2>Sells</h2>" + self.table(["Item", "Price"], sells) if sells else "")
                     + ("<h2>Buys</h2>" + self.table(["Item", "Pays"], buys) if buys else ""))
-            rec = {"name": name, "job": n["description"],
+            rec = {"name": name, "job": n["description"], **({"only_for": MANOR_ONLY} if name in MANOR_NPCS else {}),
                    "where": self.place_by_id.get(n["place"] or n.get("near"), {}).get("title", "open country")
                    + (" (just outside)" if not n["place"] and n.get("near") else ""),
                    "greeting": greet, "quests": [q["name"] for q in gives],
@@ -1110,7 +1117,7 @@ class Wiki:
                                             ("PvP zone", e({"guarded": "Guarded (town guards protect you)", "open": "Open"}.get(p.get("zone"), "Contested" if p["id"].startswith("apex") else p.get("zone", ""))))])
             body = box + f"<p>{e(self.scrub(p.get('note', '')))}</p><h2>Monsters</h2>" + (sections or "<p><i>None listed.</i></p>")
             rec = {"name": p["title"], "floor": 1, "levels": f"{lo}-{hi}", "ground_type": kind, "good_for": P.ROLE_TEXT.get(p.get("role"), ""),
-                   "note": self.scrub(p.get("note", "")), "monsters": {lv: dict(c) for lv, c in mons.items()}}
+                   "note": self.scrub(p.get("note", "")), "monsters": {self.where_label(p["id"], lv): dict(c) for lv, c in mons.items()}}
             self.add(f"area-{slug(p['id'])}.html", p["title"], body, "Area", rec, " ".join(n for c in mons.values() for n in c))
         # houses
         hrows = [[e(h["name"]), e(h["town"]), str(h["size"]), str(h["beds"]), f"{h['garden']} planters" if h.get("garden") else "-",
@@ -1200,8 +1207,17 @@ class Wiki:
                  "you are not deleted.</li></ul>"
                  + blessings_html(free, bl) +
                  '<p>See <a href="wiki/mech-difficulty.html">difficulty modes</a>.</p>', "Mechanic",
-                 {"free_death_below_level": free, "hardcore_loss_multiplier": loss.get(2), "death_game": "character deleted",
-                  "blessings": bl})
+                 {"in_words": [   # AI5: the bare numbers made the AI helper say that every character is deleted when it dies
+                     f"A Normal character below level {free} loses nothing when it dies: no experience, no skills, no items.",
+                     f"A Normal character of level {free} or higher loses some experience and skill progress when it dies, and without "
+                     "blessings may drop items. The character is kept.",
+                     f"A Hardcore character loses {loss.get(2, 1.5):g} times as much, at any level, and may drop items; blessings take away at "
+                     "most half of the loss. The character is kept.",
+                     "Only Death Game characters are deleted. Death Game characters are deleted when the Spire kills them; a death "
+                     "that another player caused does not delete them.",
+                     f"Blessings from the temple priest make the loss smaller. Normal characters have them free below level {free}."],
+                  "free_death_below_level": free, "hardcore_loss_multiplier": loss.get(2),
+                  "deleted_when_it_dies": {"Normal": "no", "Hardcore": "no", "Death Game": "yes"}, "blessings": bl}, "die lose dying penalty")
         self.build_beginner(free)
         pv = lambda pat, default=None: lua_num("pvp.lua", pat, default)  # noqa: E731
         newbie = pv(r"NEWBIE_LEVEL\s*=\s*(\d+)", 50)
@@ -1255,7 +1271,10 @@ class Wiki:
                  "<li>No secrets, rare rewards or boss rooms while it is on.</li>"
                  f"<li>The penalty lasts <b>{round(num(cb_linger) / 60)} minutes</b> after you switch it off.</li></ul>"
                  "<p>Auto-targeting on its own costs nothing.</p>", "Mechanic",
-                 {"experience_percent": round(num(cb_xp) * 100), "loot_percent": round(num(cb_loot) * 100),
+                 {"in_words": [f"The cavebot walks and hunts for you, and that costs you: while it is on you get only {round(num(cb_xp) * 100)}% of the "
+                               f"normal experience and {round(num(cb_loot) * 100)}% of the normal loot, and no secrets, rare rewards or boss rooms.",
+                               f"The penalty lasts {round(num(cb_linger) / 60)} minutes more after you switch it off. Auto-targeting alone costs nothing."],
+                  "experience_percent": round(num(cb_xp) * 100), "loot_percent": round(num(cb_loot) * 100),
                   "lingers_minutes": round(num(cb_linger) / 60)}, "bot botting")
         b = lambda pat, default=None: lua_num("bosses.lua", pat, default)  # noqa: E731
         cap = b(r"ROOM_CAP\s*=\s*(\d+)", 20)
@@ -1269,7 +1288,14 @@ class Wiki:
                  "and the names of the fighters are carved on the Monument in Hearthgate.</li></ol>"
                  f"<p><b>Credit:</b> anyone who hit the boss (or healed someone who did) in the last {window} seconds. "
                  f"After the first kill the boss can be fought again from a portal, once per character every {round(num(lock) / 3600)} hours.</p>",
-                 "Mechanic", {"room_cap": cap, "credit_window_seconds": window, "repeat_lockout_hours": round(num(lock) / 3600)},
+                 "Mechanic", {"in_words": [   # AI5: how the climb goes on, never what waits there
+                     "A floor opens for every player on the server at once, the first time anyone defeats the floor boss below it. "
+                     "Nobody unlocks a floor alone, and there is no level or price to pay.",
+                     "So Floor 2 opens for everyone when the Axe-Lord of the Stair, Floor 1's boss, is defeated for the first time.",
+                     "The way to him: defeat the Gate Hound, the field boss at the Pass, which opens the labyrinth; make the Stair Key "
+                     "(the quest The Stair Key: help defeat the Gate Hound and the Stonehorn Ram, and finish Hunter Brannoch's Iron for "
+                     "the Stair); then fight the Axe-Lord at the top of the labyrinth with a party."],
+                  "room_cap": cap, "credit_window_seconds": window, "repeat_lockout_hours": round(num(lock) / 3600)},
                  "boss labyrinth monument")
         self.build_qualities()
         ladders = self.build_ladders()

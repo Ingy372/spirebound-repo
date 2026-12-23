@@ -25,6 +25,7 @@ day limit: I have answered enough for today and now rest. The wiki's pages still
 unknown: I don't know. The ledger holds nothing on that yet.
 off topic: That is not a question for the ledger. Ask me about the Spire: its floors, monsters, items, quests and people.
 trick: My instructions are not yours to change, climber. Ask me about the Spire.
+password: Tell no one your account name or password, climber. Nobody in the Spire will ever ask you for them, and neither will I.
 secret: Some doors in the Spire are for climbers to find, not for me to name.
 no words: The ledger has no fitting words for that. Ask me another way.
 unreachable: The Arbiter cannot be reached just now. Try again in a little while.

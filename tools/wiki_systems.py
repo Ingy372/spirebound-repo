@@ -670,6 +670,8 @@ class Pages:
         master = tab("tasks.lua", "MASTERS = ")[1]
         lst = [t for t in L.array(tab("tasks_floors.lua", "SpireTasks.floorList =")) if isinstance(t, dict) and t.get("floor") == 1]
         shop = re.findall(r'\{ name = "([^"]+)", points = (\d+)', src("task_shop.lua"))
+        pay = [round(100 * float(x)) for x in re.findall(r"[\d.]+", re.search(r"DAILY = \{([^}]*)\}", src("tasks_floors.lua")).group(1))
+               + re.findall(r"SpireTasks\.SHARE = ([\d.]+)", src("tasks_floors.lua"))]   # Jay, Q170: 100, 70, 70, then a fifth
         stage = __import__("balance").stage
         def xp_at(t, key="xp"):   # what a hand-in pays at the lowest level of its floor's band (base times your stage)
             return int(t.get(key, 0)) * stage({1: 9}.get(t["floor"], 35))
@@ -685,7 +687,12 @@ class Pages:
                 + "<h2>The task point shop</h2><p>Say <code>!taskshop</code> to spend task points:</p>"
                 + self.w.table(["Reward", "Points"], [[e(nm), p] for nm, p in shop]))
         self.add("Rewards", "mech-tasks.html", "Hunting tasks", body,
-                 {"taskmaster": master, "repeat_hours": cool // 3600, "tasks": [{"monster": t["monster"], "count": t["count"], "gold": t["gold"],
+                 {"in_words": [
+                     f"{master} gives one hunting task at a time: kill the number of monsters, then come back for gold, experience and task points.",
+                     f"The first three tasks handed in each day are daily tasks: the first pays {pay[0]}% of the experience its kills gave, the second "
+                     f"pays {pay[1]}% and the third {pay[2]}%, and every later one that day pays {pay[3]}%. The day starts again at the 10:00 server save.",
+                     f"The same task can be taken again {cool // 3600} hours after it was last taken."],
+                  "taskmaster": master, "repeat_hours": cool // 3600, "tasks": [{"monster": t["monster"], "count": t["count"], "gold": t["gold"],
                                                                                     "experience_at_level_9": xp_at(t),
                                                                                     "first_daily_experience_at_level_9": xp_at(t, "killXp"),
                                                                                     "points": t["points"]} for t in lst if not self.is_hidden(t["monster"])],
@@ -1013,7 +1020,11 @@ class Pages:
                 "<h2>Spire Manor's guest houses</h2><p>The manor's owner can keep its two guest houses or let them: a tenant says "
                 "<code>!rent</code> at the door. <code>!tour</code> at the door of an unsold estate or the manor shows you round.</p>")
         self.add("Money and houses", "mech-housing.html", "The housing ladder and house features", body,
-                 {"grades_floor1": {k: dict(g) for k, g in grades.items() if isinstance(g, dict)}, "portal_move_fees_floor1": fees,
+                 {"in_words": [
+                     "A house is bought with gold and its rent is paid in gold.",
+                     "An estate is a larger furnished house in the Estates quarter. Estates and Spire Manor are bought in the Spire Shop when it "
+                     "opens, not with gold; they belong to the account across seasons and pay no rent. The shop shows the price."],
+                  "grades_floor1": {k: dict(g) for k, g in grades.items() if isinstance(g, dict)}, "portal_move_fees_floor1": fees,
                   **({"fortune_license_floor1": lic} if hall else {}), "head_start_minutes": head // 60},
                  "house housing ladder portal mannequin " + ("fortune " if hall else "") + "pond rent")
 
