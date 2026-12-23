@@ -1,0 +1,14 @@
+{
+  "id": "pl5-ten-npcs-finished",
+  "title": "The first ten town NPCs, finished: standing in four directions and the walk",
+  "kind": "art",
+  "date": "2026-12-23",
+  "status": "open",
+  "ask": "Approve these ten for install, or name any to change? (Ketta, Hesta, Tamsin, Roan, Osric, Rhen, Halsey, Gimble, Nell, Maren. The two small figures on the left of each row are what they wear today.)",
+  "recommend": "Approve. They replace ten Tibia citizen looks with people who each read by their job.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/pl5/picks/ten_npcs_for_jay.png"
+  ]
+}
