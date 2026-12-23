@@ -1291,6 +1291,7 @@ function handlers.assist(player)
     local radius, leash = step.radius or 4, step.leash or 5
     if leader and leader:getPosition().z == me.z then
         local lp = leader:getPosition()
+        stepData.lastLp, stepData.lost = { x = lp.x, y = lp.y, z = lp.z }, false
         local cur = g_game.getAttackingCreature()
         local near = dist(me, lp) <= leash
         if cur and cur:getHealthPercent() > 0 and near and dist(cur:getPosition(), lp) <= radius + 2 then
@@ -1345,7 +1346,10 @@ function handlers.assist(player)
             end
             stepData.backFrom = nil
         end
-        if step.ranged and tgt and tgt:getHealthPercent() > 0 and now() - (stepData.backAt or 0) > 1.2
+        -- (PL2 raid, 2026-12-23) in a boss fight it steps back from the boss only and holds its ground against what the
+        -- boss calls in: the Ranger backed away from the Horn Brute's calves all fight, lost the tank and hit twice
+        local fromBoss = not step.boss or (tgt and tgt:getName():lower() == step.boss:lower())
+        if step.ranged and fromBoss and tgt and tgt:getHealthPercent() > 0 and now() - (stepData.backAt or 0) > 1.2
                 and now() >= (stepData.holdUntil or 0)
                 and not player:isWalking() and dist(me, tgt:getPosition()) <= 1 then
             local cp, best, score = tgt:getPosition(), nil, nil
@@ -1353,7 +1357,7 @@ function handlers.assist(player)
                 for dy = -3, 3 do
                     local to = { x = me.x + dx, y = me.y + dy, z = me.z }
                     local tile = (dx ~= 0 or dy ~= 0) and g_map.getTile(to)
-                    if tile and tile:isWalkable() and not tile:getTopCreature() and dist(to, lp) <= leash
+                    if tile and tile:isWalkable() and not tile:getTopCreature() and dist(to, lp) <= (step.boss and math.min(leash, 4) or leash)
                             and dist(to, cp) >= 3 then
                         local n = walkSteps(me, to, 8)
                         if n then -- a way the path finder can walk, round the monster if need be; a long way round costs
@@ -1379,7 +1383,16 @@ function handlers.assist(player)
             log('assist: ' .. tostring(step.leader) .. ' is not in sight on this floor')
             stepData.lost = true
         end
-        fight(player, radius)
+        -- (PL2 raid, 2026-12-23) back toward where the leader was last seen, so a member that stepped away finds it again
+        local back = stepData.lastLp
+        if back and back.z == me.z and dist(me, back) > 2 and not player:isWalking() and now() - (stepData.backToAt or 0) > 2 then
+            stepData.backToAt = now()
+            if g_game.isAttacking() then g_game.cancelAttack() end
+            player:autoWalk(back)
+            log('assist: walking back to where ' .. tostring(step.leader) .. ' was last seen ' .. fmtPos(back))
+        else
+            fight(player, radius)
+        end
     end
     if now() - stepT >= (step.seconds or 60) then
         pcall(function() g_game.cancelAttackAndFollow() end)
@@ -2171,6 +2184,10 @@ local function useKit(player)
     -- (night run 2026-12-09) none in the bag: nothing to drink (it tried 2,370 times a night, each "Sorry, not possible",
     -- and counted every try as a mana potion drunk)
     if wantMana and plan.fair and bagCount(bestPotion(MANA_POTIONS)) == 0 then wantMana = false end
+    -- (PL2 raid, 2026-12-23) health first: below half health with a health potion in the bag, no mana potion (they share
+    -- the game's potion cooldown; the Axe-Lord's tank drank mana for area spells and died in 18 s without a health potion)
+    local healthFirst = hp < 0.5 and bagCount(bestPotion(HEALTH_POTIONS)) > 0
+    if healthFirst then wantMana = false end
     if wantMana and not plan.noPotions and t - lastManaPotion > 2 and t - lastPotion > 1 then
         lastManaPotion = t
         pcall(function() lastPotionTried, lastPotionAt = bestPotion(MANA_POTIONS), now(); g_game.useInventoryItemWith(lastPotionTried, player) end)
@@ -2181,10 +2198,16 @@ local function useKit(player)
     -- taunt (Rally Cry, level 15, every 4 s) the moment it is ready, keeping the mana for a heal and drinking for it
     if step and step['do'] == 'chase' and NightHands and NightHands.VOCN[player:getVocation()] == 'Vanguard' then
         local hm = kit.heal[1] and kit.heal[1].mana or 0
+        -- (PL2 raid, 2026-12-23) only with a monster in its reach (3 tiles): the tank cast it 28 times at the door, 10
+        -- tiles from the Axe-Lord, emptying its mana while the boss killed the casters
+        local inReach = false
+        for _, m in ipairs(monsters(player)) do
+            if m.d <= 3 then inReach = true end
+        end
         for _, e in ipairs(kit.buff or {}) do
-            if e.kind == 'taunt' and t >= (ready[e.words] or 0) then
+            if e.kind == 'taunt' and inReach and t >= (ready[e.words] or 0) then
                 if mana >= e.mana + hm then return cast(e, 'taunt (tank of a boss fight)') end
-                if not plan.noPotions and t - lastManaPotion > 2 and t - lastPotion > 1 and bagCount(bestPotion(MANA_POTIONS)) > 0 then
+                if not plan.noPotions and not healthFirst and t - lastManaPotion > 2 and t - lastPotion > 1 and bagCount(bestPotion(MANA_POTIONS)) > 0 then
                     lastManaPotion = t
                     pcall(function() lastPotionTried, lastPotionAt = bestPotion(MANA_POTIONS), now(); g_game.useInventoryItemWith(lastPotionTried, player) end)
                     st.manaPots, total.manaPots = st.manaPots + 1, total.manaPots + 1

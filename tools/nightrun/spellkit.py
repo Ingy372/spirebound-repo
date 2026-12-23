@@ -23,6 +23,24 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 HANDS = ROOT / "client" / "modules" / "game_autopilot" / "hands.lua"
+AUTOPILOT = ROOT / "client" / "modules" / "game_autopilot" / "autopilot.lua"
+# (PL2 raid, 2026-12-23) the boss-fight rules the kit is played by: each line of the client that keeps one, and what
+# breaks when it is lost
+FIGHT_RULES = [
+    ("if healthFirst then wantMana = false end",
+     "below half health with a health potion, a tester drinks a mana potion (the tank died drinking mana for area spells)"),
+    ("e.kind == 'taunt' and inReach",
+     "the tank casts its taunt with no monster within its 3 tiles (Rally Cry cast 28 times at the door)"),
+    ("step.ranged and fromBoss",
+     "a ranged member in a boss fight steps back from whatever the boss calls in and loses the tank"),
+    ("walking back to where",
+     "a member that lost sight of the leader does not walk back to where it last saw it"),
+]
+
+
+def fight_rule_problems(src=None):
+    src = src if src is not None else AUTOPILOT.read_text(encoding="utf-8")
+    return [f"autopilot.lua: {why}" for line, why in FIGHT_RULES if line not in src]
 BOOK = ROOT / "client" / "modules" / "gamelib" / "spells.lua"
 DESIGN = ROOT / "docs" / "superpowers" / "specs" / "2026-12-21-spell-progression-design.md"
 CLASSES = {1: "Arcanist", 2: "Mystic", 3: "Ranger", 4: "Vanguard"}
@@ -181,6 +199,7 @@ def problems(spells=None, patterns=None, hands=None, files=None):
         bad.append("Ranger: a level 57 tester has lost Double Nock a level early")
     if "'has become'" not in hands:
         bad.append("hands.lua no longer takes \"X has become Y\" as a refusal (a tester would cast the old spell for ever)")
+    bad += fight_rule_problems()
     names = sleepers()
     if len(names) != 12:
         bad.append(f"the design's sleeper table gave {len(names)} names, 12 expected (section 4 has changed its shape)")
@@ -209,6 +228,11 @@ def selftest() -> bool:
     if not any("warcry" in p for p in problems(spells=spells)):
         print("nightrun spell kit: the self-test did not notice a kind the testers have not sorted")
         ok = False
+    src = AUTOPILOT.read_text(encoding="utf-8")
+    for line, why in FIGHT_RULES:
+        if not any(why in p for p in fight_rule_problems(src.replace(line, ""))):
+            print(f"nightrun spell kit: the self-test did not notice a lost fight rule ({why[:50]})")
+            ok = False
     names = sleepers()
     if not names or not told(names, {"tools/nightrun/planted.py": "go and try " + names[0].upper() + " there"}):
         print("nightrun spell kit: the self-test did not notice a planted sleeper name")
