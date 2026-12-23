@@ -27,7 +27,15 @@ Found and fixed on the way:
   now always use the local socket (install, update, rollback and `tools/db_wsl.sh`, 1eaf8f39);
 - systemd's crash limit (3 starts an hour) also counted planned restarts from updates: they reset it first;
 - a short commit id cannot be fetched shallowly: the scripts say to give the full one;
-- every WSL machine shares one network, so the test needed ports no other copy uses (the firewall step was left out
-  here for the same reason: it would have closed ports for the live server; its rules were checked with a dry run).
+- every WSL machine shares one network, so the test needed ports no other copy uses, and the firewall could not be
+  switched on in it (it would have closed ports for the live server);
+- `ufw allow OpenSSH` fails on a machine without that profile, which would have stopped the install there: SSH is
+  opened by its number (22) now.
+
+The firewall (`tools/host/firewall.sh`), proven on its own: run inside a separate network space in the test machine
+(its own network card, so the shared network and the live server were untouched), with something answering on
+22, 8171, 8172, 8181, 3317 (the database's port) and 9999. Before it every port answered; after it 22, 8171, 8172 and
+8181 still answered and 3317 and 9999 were closed. Afterwards the shared network had no firewall rules and the test
+machine's firewall was switched off.
 
 Not done yet (the second half of PL12): running the same scripts on the machine Jay rents (10.1).

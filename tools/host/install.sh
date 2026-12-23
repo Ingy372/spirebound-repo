@@ -97,9 +97,8 @@ say "5. services"
 bash "$HERE/services.sh"
 
 if [[ $FIREWALL == 1 ]]; then
-  say "6. firewall: SSH, $LOGIN, $GAME, $WEB"
-  ufw allow OpenSSH >/dev/null; ufw allow "$LOGIN"/tcp >/dev/null; ufw allow "$GAME"/tcp >/dev/null; ufw allow "$WEB"/tcp >/dev/null
-  ufw --force enable >/dev/null && ufw status | head -8
+  say "6. firewall: SSH, $LOGIN, $GAME, $WEB open; everything else closed"
+  bash "$HERE/firewall.sh"
 else
   say "6. firewall left alone (--no-firewall)"
 fi
