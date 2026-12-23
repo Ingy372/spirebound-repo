@@ -1,0 +1,289 @@
+{
+ "how": "FB6, prepared 2026-12-23, NOT installed (waiting for Jay on pl6-floor2-gear-17). One row an icon: 'today' is the Tibia item it borrows, 'spare' the item of the same kind used nowhere else in our game that it moves to at install, 'differs' the engine numbers of the spare that are not the same as today's item [today, spare]. At install: change the base in tools/gen_gear.py (and BASE_DAMAGE / SCALE_TO for the wands and rods), have tools/build_server.py write today's numbers onto the spare (level, attack, hitchance, range, armour; the class armours read their armour from the base item), add the rows to art/items/install.json, and the login sweep (scripts/spirebound/old_copies.lua, bump VERSION) moves copies players hold. The grazer-bone rod's spare shoots earth where today's shoots ice: the only clean spare rods are one ice and one earth.",
+ "rows": [
+  {
+   "icon": "item_highland_edge",
+   "gear": "f2_vanguard_main",
+   "today": 3271,
+   "spare": 3345,
+   "differs": {
+    "attack": [
+     "20",
+     "23"
+    ]
+   }
+  },
+  {
+   "icon": "item_hornbreaker_axe",
+   "gear": "f2_vanguard_axe",
+   "today": 3274,
+   "spare": 26050,
+   "differs": {
+    "attack": [
+     "13",
+     "5"
+    ],
+    "defense": [
+     "6",
+     "5"
+    ]
+   }
+  },
+  {
+   "icon": "item_mesa_warhammer",
+   "gear": "f2_vanguard_drop",
+   "today": 3286,
+   "spare": 3208,
+   "differs": {
+    "attack": [
+     "16",
+     "24"
+    ],
+    "defense": [
+     "10",
+     "14"
+    ]
+   }
+  },
+  {
+   "icon": "item_ridgecat_longbow",
+   "gear": "f2_ranger_main",
+   "today": 3350,
+   "spare": 20082,
+   "differs": {
+    "attack": [
+     null,
+     "2"
+    ],
+    "hitchance": [
+     null,
+     "5"
+    ],
+    "level": [
+     null,
+     "75"
+    ],
+    "range": [
+     "6",
+     "7"
+    ]
+   }
+  },
+  {
+   "icon": "item_strider_arbalest",
+   "gear": "f2_ranger_cross",
+   "today": 3349,
+   "spare": 20085,
+   "differs": {
+    "attack": [
+     null,
+     "3"
+    ],
+    "hitchance": [
+     null,
+     "1"
+    ],
+    "level": [
+     null,
+     "75"
+    ]
+   }
+  },
+  {
+   "icon": "item_mesa_recurve",
+   "gear": "f2_ranger_drop",
+   "today": 3350,
+   "spare": 8030,
+   "differs": {
+    "attack": [
+     null,
+     "7"
+    ],
+    "level": [
+     null,
+     "70"
+    ],
+    "range": [
+     "6",
+     "4"
+    ]
+   }
+  },
+  {
+   "icon": "item_wand_of_dust_storms",
+   "gear": "f2_arcanist_main",
+   "today": 3073,
+   "spare": 12603,
+   "differs": {
+    "fromDamage": [
+     "37",
+     "44"
+    ],
+    "level": [
+     "28",
+     "37"
+    ],
+    "mana": [
+     "8",
+     "9"
+    ],
+    "toDamage": [
+     "53",
+     "62"
+    ]
+   }
+  },
+  {
+   "icon": "item_wand_of_mesa_lightning",
+   "gear": "f2_arcanist_drop",
+   "today": 3073,
+   "spare": 16096,
+   "differs": {
+    "fromDamage": [
+     "37",
+     "75"
+    ],
+    "level": [
+     "28",
+     "65"
+    ],
+    "mana": [
+     "8",
+     "17"
+    ],
+    "range": [
+     "3",
+     "4"
+    ],
+    "toDamage": [
+     "53",
+     "95"
+    ]
+   }
+  },
+  {
+   "icon": "item_highwind_rod",
+   "gear": "f2_mystic_main",
+   "today": 3067,
+   "spare": 16118,
+   "differs": {
+    "fromDamage": [
+     "56",
+     "75"
+    ],
+    "level": [
+     "33",
+     "65"
+    ],
+    "mana": [
+     "13",
+     "17"
+    ],
+    "range": [
+     "3",
+     "4"
+    ],
+    "toDamage": [
+     "74",
+     "95"
+    ]
+   }
+  },
+  {
+   "icon": "item_grazer_bone_rod",
+   "gear": "f2_mystic_drop",
+   "today": 3067,
+   "spare": 16117,
+   "differs": {
+    "fromDamage": [
+     "56",
+     "75"
+    ],
+    "level": [
+     "33",
+     "65"
+    ],
+    "mana": [
+     "13",
+     "17"
+    ],
+    "range": [
+     "3",
+     "4"
+    ],
+    "shootType": [
+     "smallice",
+     "smallearth"
+    ],
+    "toDamage": [
+     "74",
+     "95"
+    ]
+   }
+  },
+  {
+   "icon": "item_hornbreaker_plate",
+   "gear": "f2_vanguard_armour",
+   "today": 3357,
+   "spare": 40533,
+   "differs": {
+    "armor": [
+     "10",
+     "1"
+    ]
+   }
+  },
+  {
+   "icon": "item_strider_leggings",
+   "gear": "f2_ranger_armour",
+   "today": 3362,
+   "spare": 9383,
+   "differs": {}
+  },
+  {
+   "icon": "item_mesa_weave_coat",
+   "gear": "f2_arcanist_armour",
+   "today": 3378,
+   "spare": 3563,
+   "differs": {
+    "armor": [
+     "5",
+     "1"
+    ]
+   }
+  },
+  {
+   "icon": "item_grazer_hide_coat",
+   "gear": "f2_mystic_armour",
+   "today": 3378,
+   "spare": 3566,
+   "differs": {
+    "armor": [
+     "5",
+     "1"
+    ]
+   }
+  },
+  {
+   "icon": "item_bellwethers_bell",
+   "gear": null,
+   "today": 21204,
+   "spare": 21204,
+   "differs": {}
+  },
+  {
+   "icon": "item_fallen_colours",
+   "gear": null,
+   "today": 24415,
+   "spare": 24415,
+   "differs": {}
+  },
+  {
+   "icon": "item_last_blow_shard",
+   "gear": null,
+   "today": 16123,
+   "spare": 16123,
+   "differs": {}
+  }
+ ]
+}
