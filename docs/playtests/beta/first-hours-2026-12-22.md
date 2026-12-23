@@ -52,6 +52,24 @@ minutes at the Arcanist ground, so level 15 lands near the 2.5-hour mark, slower
    script that sets the streak to 3 (health and mana in safe zones, none of the stamina, soul or double bonuses)
    does.
 
+2. **Hunting advice: ours.** `SpireHunt.recommend(level)` took the hardest ground whose range held the level and
+   never looked at the class.
+3. **Death lines: the engine, at the moment of death** (Canary v3.6.1, `Player::death` in `player.cpp`). In order it
+   sends "You are dead.", "You lost N experience.", "You died during PvE." and then "You were blessed with ..." with
+   the names of the blessings the player holds, written out from the engine's own list of names (`Blessings` in the
+   C++ code, so "The Embrace Of Tibia" and its "Hearth Of The Mountain"). Normal climbers below level 30 hold all
+   eight blessings because our login gives them (`SpireDifficulty.youngBlessings`), which is what keeps their items.
+   - "You lost N experience" named the engine's own loss because our rule ran in an event callback that only gets a
+     copy of the amount. The engine's older `Player:onLoseExperience` gets it by reference and the engine takes what
+     it returns, so the rule now runs there (fixed, see below): a spared climber reads "You lost 0 experience."
+   - The blessing names cannot be changed from scripts or config: no script sees the line before it is sent, and the
+     names are built into the program. **Engine patch needed** (not made): in `Player::getBlessingsName()`
+     (`src/creatures/players/player.cpp`) take each name from the Lua `Blessings.Credits` table, or our own list, in
+     place of `magic_enum::enum_name(bless)`, and give our blessings original names; or skip the "You were blessed
+     with" line when a script flag says the blessings were given free. Without an engine patch, the only other way
+     is our client rewriting the line before it shows (`client/modules`, a new text-message filter), which only helps
+     players on our client.
+
 ## Ranked: what to fix before Jay plays this himself
 
 1. **No regeneration in town.** A new player who goes back to rest sees nothing happen. Find whether it is the engine
@@ -71,3 +89,17 @@ minutes at the Arcanist ground, so level 15 lands near the 2.5-hour mark, slower
    and cheese weight.
 
 The Journal gate (5th gate) is fixed in 77a4754e.
+
+## Fixed (2026-12-23, commit 7216841f and after)
+
+1. Towns heal: every player's daily-reward streak is set to 3 at login (`scripts/spirebound/town_rest.lua`).
+2. Hunting advice by class at every level 1-40: own class ground, then training or mixed, another class's ground only
+   when nothing else fits; group grounds last (`tools/gen_bestiary.py`, `!hunt`, level-up advice, 52 NPCs).
+3. The death message names the real loss ("You lost 0 experience" for a Normal climber below 30): the loss rule runs
+   in the engine's `Player:onLoseExperience`. The blessing names need the engine patch above (not made).
+4. NPCs not answering: retested after fcd358a1 (see the in-game checks).
+5. The cellar doorway says once that it is still safe; a rat leaves no cheese for someone carrying 3 or more; the
+   taskmaster lists the tasks for the player's level first and names each task's levels; the task window closes when
+   the player walks away; the bounty line uses the plural; the Journal opens on "How do I" below level 10 and its
+   tabs wrap onto two rows. Left for Jay's own client: the bot panel and the arcs at first login.
+

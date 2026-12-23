@@ -39,7 +39,8 @@ sys.path.insert(0, str(ROOT / "maps"))
 # copy .local/client_raid and settings folder %APPDATA%/otcr/otclient_raid, made by `python tools/raid_play.py client`
 CLIENT_SET = os.environ.get("SPIRE_CLIENT_SET", "")
 CLIENT = ROOT / ".local" / (f"client_{CLIENT_SET}" if CLIENT_SET else "client")
-LOGIN_PORT, GAME_PORT = {"raid": (8680, 7672)}.get(CLIENT_SET, (8080, 7172))
+# fh: a playtest copy of its own (/root/sbfh, game 7772, login service 8780), 2026-12-23
+LOGIN_PORT, GAME_PORT = {"raid": (8680, 7672), "fh": (8780, 7772)}.get(CLIENT_SET, (8080, 7172))
 MODULE_SRC = ROOT / "client" / "modules" / "game_autopilot"
 MODULE_DST = CLIENT / "modules" / "game_autopilot"
 ROUTES = ROOT / "tools" / "autopilot_routes"
