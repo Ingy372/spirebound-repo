@@ -336,6 +336,8 @@ local function pstore(player)
 	return player:kv():scoped(M.PKV)
 end
 
+M.CAKE_TOPUPS = 3 -- times Wyn tops up a climber's oat cakes during The First Saddle
+
 function M.saddle(player)
 	return pstore(player):get("state") or {}
 end
@@ -836,9 +838,16 @@ function M.wynTalk(npc, handler, player, msg)
 				say(M.TEXT.lead)
 			end
 		elseif s.stage == "herd" then
-			if player:getItemCount(D.OAT_CAKE) < D.OFFERINGS - (s.offers or 0) then
-				player:addItem(D.OAT_CAKE, D.OFFERINGS - (s.offers or 0) - player:getItemCount(D.OAT_CAKE))
+			-- exploit review 2026-12-23: three top-ups in the quest for lost cakes, not a free supply (Wyn sells cakes only to
+			-- those who finished the quest)
+			local short = D.OFFERINGS - (s.offers or 0) - player:getItemCount(D.OAT_CAKE)
+			if short > 0 and (s.topUps or 0) < M.CAKE_TOPUPS then
+				player:addItem(D.OAT_CAKE, short)
+				s.topUps = (s.topUps or 0) + 1
+				M.setSaddle(player, s)
 				say(M.TEXT.cakes)
+			elseif short > 0 then
+				say("That's all the cakes I can spare you. Use the ones you have well.")
 			end
 			M.markMeadow(player, s)
 			say(string.format(M.TEXT.herd, M.meadowWords(s), s.offers or 0, D.OFFERINGS))

@@ -329,6 +329,7 @@ function SC.beat(player, seconds, now)
 		end
 		if wait then
 			despawn(h, false, player)
+			m = nil -- (exploit review 2026-12-23: the removed body still took time off the hire and struck one last blow)
 		elseif h.left > 0 and not m and now >= (h.downUntil or 0) then
 			m = spawn(player, h, h.downUntil ~= nil) -- back beside its hirer, not where it fell
 			if m and h.downUntil then
@@ -496,8 +497,28 @@ SpireHooks.xp("companions", function(player, target, exp)
 	if n <= 0 then
 		return exp
 	end
-	local _, real = SC.partyCount(player)
-	return exp * SC.expFactor(real, n)
+	-- exploit review 2026-12-23: only real players who hunt beside the hirer count (near, and sharing by the party
+	-- fair-share rule, progress.lua); a character left standing in town in the party no longer raised the hirer's share
+	local real, now, me = 0, os.time(), player:getPosition()
+	local party = player:getParty()
+	local highest = player:getLevel()
+	local members = party and party:getMembers() or {}
+	if party then
+		table.insert(members, party:getLeader())
+		for _, m in ipairs(members) do
+			highest = math.max(highest, m:getLevel())
+		end
+	end
+	local seen = {}
+	for _, m in ipairs(members) do
+		local mp = m:getPosition()
+		if m ~= player and not seen[m:getId()] and mp.z == me.z and mp:getDistance(me) <= 15
+			and SpireProgress.wouldShare(m:getLevel(), highest, SpireProgress.activeAt[m:getId()], now) then
+			real = real + 1
+		end
+		seen[m:getId()] = true
+	end
+	return exp * SC.expFactor(real + 1, n)
 end)
 
 local hurt = CreatureEvent("SpireCompanionHurt")

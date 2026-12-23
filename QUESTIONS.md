@@ -45,6 +45,19 @@ You said no to the weapon glow (Q169), so it is gone. The Last Blow Shard stays.
 - **C. A boss aura:** a new aura in !aura for each floor's first fall, played round the player when they pick it. It is easy to see, but close to the glow you turned down.
 - **My recommendation:** A. It is a keepsake people show off in their houses, every credited fighter has a copy, and it needs nothing the game cannot already do. B costs little and could come with it. I build nothing new until you answer.
 
+### Q192. Eight small loopholes from today's exploit review that are choices, not bugs (2026-12-23, roadmap CR8)
+Today's exploit review (`docs/reviews/exploit-review-2026-12-23.md`) fixed eleven real holes. These eight are ways to get a bit more than intended that could also be how you want the game to work. Nothing changes until you answer; one letter each is enough ("a yes, b no...").
+- **(a) Party tasks:** four friends on the same hunting task each get the task's full experience for the same kills. *Recommend: keep* (it makes hunting together worth it).
+- **(b) Companions hired cheap:** a companion costs the price of the level you hire it at, and its hour only runs while it is out, so one hired at level 8 can be used at level 60 for a fraction of the price. *Recommend: change* (the hire ends after a real day).
+- **(c) House portal fees:** moving your portal costs more each time, but a new house starts the count again. *Recommend: keep* (buying a house costs more than the fees saved).
+- **(d) Alts and house portals:** your other characters may use your paid house's portal past the floor and level gates. *Recommend: change* (they need the floor and level like a guest).
+- **(e) Late rent:** paying overdue rent buys a full week from the day you pay, so paying late saves about half the rent. *Recommend: change* (the week runs from the due date).
+- **(f) Snowball Fight:** a player who joins, scores and walks off still gets the prize at the end. *Recommend: keep* (it's a light event).
+- **(g) Salt and reed:** the daily gathering limit is per character, so several characters gather more (reed sells for 8 gold). *Recommend: keep* (about 48 gold a day per character).
+- **(h) The paid-house refund:** a paid house can be refunded within 72 hours, so a player can try the manor's pond, garden and circle for free. *Recommend: keep* (it is how a refund works; the boss lock still applies).
+- **My recommendation:** as marked above: change b, d and e; keep the rest.
+- **Jay's answer:**
+
 ## Answered
 
 ### Q169. The rewards for a floor boss's first fall: the weapon glow and the Last Blow Shard (2026-12-23, roadmap FB8)

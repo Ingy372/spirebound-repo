@@ -367,13 +367,21 @@ function K.onKill(player, target)
 			table.insert(members, m)
 		end
 	end
+	-- exploit review 2026-12-23: the Dusk task's kills count by the same fair-share rule as every task kill (QA23,
+	-- progress.lua), so an idle party member in the writ is not handed the task; the bonus experience is shared as before
+	local counted = {}
+	for _, m in ipairs(SpireProgress.fairSharers(player, members, os.time())) do
+		counted[m:getId()] = true
+	end
 	if not tag.elite then
 		for _, m in ipairs(members) do
 			local share = K.bonusShare(g.bonusXp, stageFor(m:getLevel()), #members)
 			if share > 0 and not (SpireCavebot and SpireCavebot.blocksRewards(m)) then
 				m:addExperience(share, true)
 			end
-			SpireTasks.countKill(m, "Dusk-touched monster")
+			if counted[m:getId()] then
+				SpireTasks.countKill(m, "Dusk-touched monster")
+			end
 			K.errandEvent(m, "grounds", tag.ground)
 		end
 		if w then

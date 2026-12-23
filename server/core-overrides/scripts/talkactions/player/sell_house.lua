@@ -20,6 +20,15 @@ function sellHouse.onSay(player, words, param)
 		return true
 	end
 
+	-- exploit review 2026-12-23: Spire Manor's guest houses go with the manor (scripts/spirebound/guest_houses.lua puts a
+	-- kept one back at the next restart, and a tenant only rents one): never sold for gold
+	for _, id in ipairs(SpireGuest and SpireGuest.HOUSES or {}) do
+		if house:getId() == id then
+			player:sendCancelMessage(house:getName() .. " belongs to Spire Manor and can't be sold or given away.")
+			return true
+		end
+	end
+
 	local returnValue = house:startTrade(player, tradePartner)
 	if returnValue ~= RETURNVALUE_NOERROR then
 		player:sendCancelMessage(returnValue)

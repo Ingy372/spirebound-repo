@@ -47,6 +47,12 @@ function summon.onSay(player, words, param)
 		player:sendCancelMessage("You have no " .. name .. " sigil. Sigils come from defeating bosses.")
 		return false
 	end
+	-- exploit review 2026-12-23: Spire Manor's circle needs no sigil, but only a boss its owner has beaten (a trophy),
+	-- never one from a floor nobody has reached
+	if own and not player:kv():scoped("spirebound-trophies"):get(name) then
+		player:sendCancelMessage("The manor's circle can only call a boss you have beaten.")
+		return false
+	end
 	-- the fairness rule: every summon shares the per-character boss lock (the private hall's 20 hours), so a house never
 	-- gives more kills than a diligent free player
 	local lock = player:kv():scoped("spirebound-bosslock")
@@ -77,7 +83,11 @@ function summon.onSay(player, words, param)
 		player:sendCancelMessage("The circle arena is blocked. Try again soon.")
 		return false
 	end
-	-- a private copy: no first-clear credit (it never gets a fight record), normal loot
+	-- a private copy: no first-clear credit, no world events and no respawn (bosses_floor1.lua's death handler reads this
+	-- mark; exploit review 2026-12-23: unmarked, it counted as a world kill, could open a floor and left a second boss
+	-- at the public spawn), normal loot
+	SpireHouses.summoned = SpireHouses.summoned or {}
+	SpireHouses.summoned[m:getId()] = { by = player:getName(), at = os.time() }
 	if not own then
 		sigils:set(name, have - 1)
 	end

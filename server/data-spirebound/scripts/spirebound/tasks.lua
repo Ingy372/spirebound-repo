@@ -7,7 +7,14 @@ function SpireTasks.countKill(player, name)
 		return true
 	end
 	local t = SpireTasks.get(active)
-	if t and t.monster == name and SpireCavebot.botting(player) then
+	-- exploit review 2026-12-23: where the cavebot earns nothing (the starter grounds, Floor 1 in a season's first week)
+	-- its kills count for no task either, or the hand-in pays the experience the kills did not; a member following a
+	-- botter (its 45% experience, cavebot.lua) counts every second kill as the botter does
+	local botting = SpireCavebot.botting(player) or (SpireCavebot.followingBot and SpireCavebot.followingBot(player))
+	if t and t.monster == name and botting and SpireCavebot.banReason(player) then
+		return true
+	end
+	if t and t.monster == name and botting then
 		local half = (s:get("botHalf") or 0) + 1 -- R15: while botting, only every second kill counts
 		s:set("botHalf", half % 2)
 		if half % 2 == 1 then

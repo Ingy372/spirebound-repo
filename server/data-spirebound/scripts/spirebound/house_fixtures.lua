@@ -105,7 +105,9 @@ function pond.onSay(player, words, param)
 	local store = ownerKv(house):scoped("spirebound-pond")
 	local stocked = store:get("fish") or {}
 	local p = param:lower()
-	if (p == "stock" or p == "bait") and not SpireHouseTier.of(house).pond then
+	-- (exploit review 2026-12-23: "fish" too: a pond stocked in a manor, then refunded, fed a cooking fish a day into
+	-- any later house of the same owner)
+	if (p == "stock" or p == "bait" or p == "fish") and not SpireHouseTier.of(house).pond then
 		player:sendCancelMessage("This house has no fish pond. (Spire Manor has one on its roof garden.)")
 		return false
 	end

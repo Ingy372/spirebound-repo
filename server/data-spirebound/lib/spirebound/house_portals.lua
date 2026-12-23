@@ -20,8 +20,14 @@ SpirePortals = {
 	GATE_RADIUS = 4, -- how close to a ground's gate the recall works
 }
 
--- Which floor a position is on (Floor n occupies x n*1000 .. n*1000+999)
+-- Which floor a position is on: the floors' own areas (Floors.at), as every other check reads them. (Exploit review
+-- 2026-12-23: "x / 1000" read Floor 3 as 2 and Floor 5 as 3 once the floors above 2 sat at x 2400 and up, so a
+-- portal there had no level gate and paid a lower floor's fee.)
 function SpirePortals.floorAt(pos)
+	local f = Floors and Floors.at and Floors.at(pos) or 0
+	if f > 0 then
+		return f
+	end
 	return math.max(1, math.floor(pos.x / 1000))
 end
 

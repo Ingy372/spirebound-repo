@@ -90,9 +90,16 @@ function S.finish()
 	local rank = S.ranking(st.players)
 	local lines = {}
 	S.last = { rank = rank, paid = {} }
+	local paidAccount = {} -- one prize per account (exploit review 2026-12-23)
 	for place = 1, math.min(3, #rank) do
 		local r = rank[place]
 		local p = Player(r.name)
+		if p and paidAccount[p:getAccountId()] then
+			p = nil
+		end
+		if p then
+			paidAccount[p:getAccountId()] = true
+		end
 		local gold = p and S.prize(p:getLevel(), place) or 0
 		if p and gold > 0 then
 			SpireGive.gold(p, gold)
@@ -149,6 +156,12 @@ function S.throw(player)
 	q:sendMagicEffect(CONST_ME_ICEATTACK)
 	me.hits = me.hits or {}
 	local scored = S.scores(me.hits[t.id], now)
+	-- exploit review 2026-12-23: two characters of one player (one account, or one address) score nothing off each other
+	if scored and S.samePlayer(player, t.creature) then
+		t.creature:sendTextMessage(MESSAGE_STATUS, player:getName() .. " got you with a snowball!")
+		player:sendTextMessage(MESSAGE_STATUS, "No point for hitting your own other character.")
+		return
+	end
 	if scored then
 		me.hits[t.id] = now
 		me.points = me.points + 1
@@ -156,6 +169,18 @@ function S.throw(player)
 	t.creature:sendTextMessage(MESSAGE_STATUS, player:getName() .. " got you with a snowball!")
 	player:sendTextMessage(MESSAGE_STATUS, scored and string.format("Hit %s! Points: %d.", t.name, me.points)
 		or string.format("Hit %s again, but no point: pick on someone else for a moment.", t.name))
+end
+
+-- two characters of one player: the same account, or the same address (a second account on the same PC)
+function S.samePlayer(a, b)
+	if not a or not b or not b:isPlayer() then
+		return false
+	end
+	if a:getAccountId() == b:getAccountId() then
+		return true
+	end
+	local ia, ib = a:getIp(), b:getIp()
+	return ia ~= nil and ia ~= 0 and ia == ib
 end
 
 local cmd = TalkAction("!snowball")
@@ -224,10 +249,13 @@ end
 
 function M.run(late)
 	local levels = {}
-	local online = 0
+	local online, accounts = 0, {}
 	for _, p in ipairs(Game.getPlayers()) do
 		if p:getGroup():getAccess() == false then
-			online = online + 1
+			if not accounts[p:getAccountId()] then -- (players, not characters: one account's two make no crowd)
+				accounts[p:getAccountId()] = true
+				online = online + 1
+			end
 			table.insert(levels, p:getLevel())
 		end
 	end

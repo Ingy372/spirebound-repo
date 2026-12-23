@@ -268,13 +268,36 @@ function death.onDeath(creature, corpse, killer, mostDamageKiller, unjustified, 
 		return true
 	end
 	local now = os.time()
-	if not state then -- the fight record was lost (a script reload): rebuild it from the engine's damage map
+	local summoned = SpireHouses and SpireHouses.summoned and SpireHouses.summoned[creature:getId()]
+	if summoned then
+		SpireHouses.summoned[creature:getId()] = nil
+	end
+	if not state then -- the fight record was lost (a script reload), or a house summon: credit from the engine's damage map
 		state = SpireBoss.stateFromDamageMap(creature:getDamageMap(), function(cid)
 			local c = Creature(cid)
 			local p = c and (c:getPlayer() or (c:getMaster() and c:getMaster():getPlayer()))
 			return p and p:getName() or nil
 		end, now)
-		logger.error("[Spirebound] {} died with no fight record (scripts reloaded?): credit rebuilt from the damage map", creature:getName())
+		if not summoned then
+			logger.error("[Spirebound] {} died with no fight record (scripts reloaded?): credit rebuilt from the damage map", creature:getName())
+		end
+	end
+	if summoned then -- a house Summoning Circle's copy (houses.lua !summon): as a private repeat, never a world kill
+		local credit = SpireBoss.credited(state, now, SpireBoss.minShare(def.kind))
+		SpireBoss.lastCredit = { boss = creature:getName(), names = credit, summoned = true }
+		SpireGear.grantBoss(creature:getName(), credit)
+		if def.payEach then
+			SpireBoss.payCredited(credit, def.payEach, creature:getName())
+		end
+		for _, name in ipairs(credit) do -- helpers share the 20-hour lock the summoner took
+			local p = Player(name)
+			if p then
+				p:kv():scoped("spirebound-bosslock"):set(tostring(def.floor or 1), now)
+			end
+			SpireHouses.awardSigil(name, creature:getName())
+		end
+		logger.info("[Spirebound] summoned {} killed; credit: {}", creature:getName(), table.concat(credit, ", "))
+		return true
 	end
 	-- QA19: the first Axe-Lord kill caps each guild at 10 of the 20 places
 	local capped = def.kind == "floor" and def.floor == 1 and not state.private and not Floors.isOpen(2)
@@ -304,6 +327,11 @@ function death.onDeath(creature, corpse, killer, mostDamageKiller, unjustified, 
 	if killer then
 		local kp = killer:getPlayer() or (killer:getMaster() and killer:getMaster():getPlayer())
 		lastHit = kp and kp:getName() or nil
+	end
+	-- exploit review 2026-12-23: the Last Blow (its title and shard) goes only to someone credited with the fight, never
+	-- to a stranger who waited by the first kill to land the final hit
+	if lastHit and not table.contains(credit, lastHit) then
+		lastHit = nil
 	end
 	logger.info("[Spirebound] {} killed; credit: {}; last hit: {}", creature:getName(), table.concat(credit, ", "), tostring(lastHit))
 	if def.payEach then
@@ -338,16 +366,23 @@ end
 death:register()
 
 -- Enrage: bosses hit harder after the enrage timer (applies to damage players take from a boss)
+SpireBoss.HEAL_REACH = 15 -- a healer this near the boss (any boss room fits in it) has its heals counted
 local enrage = CreatureEvent("SpireBossEnrage")
 function enrage.onHealthChange(creature, attacker, primaryDamage, primaryType, secondaryDamage, secondaryType, origin)
 	local state = attacker and SpireBoss.fights[attacker:getId()]
 	local now = os.time()
 	if primaryType == COMBAT_HEALING and attacker and attacker:isPlayer() and creature:isPlayer() then
-		-- healing a fighter counts toward the healer's credit in that fight (R9)
-		for _, st in pairs(SpireBoss.fights) do
+		-- healing a fighter counts toward the healer's credit in that fight (R9). Exploit review 2026-12-23: only the
+		-- health it really gives back (a potion on a player at full health counted in full), and only from a healer near
+		-- that boss (a fighter who had walked to town was topped up there to farm the credit)
+		local healed = math.min(math.abs(primaryDamage), math.max(0, creature:getMaxHealth() - creature:getHealth()))
+		local hp = attacker:getPosition()
+		for cid, st in pairs(SpireBoss.fights) do
 			local h = st.started and st.hits[creature:getName()]
-			if h and now - h.last <= SpireBoss.CREDIT_WINDOW then
-				SpireBoss.recordHit(st, attacker:getName(), math.abs(primaryDamage), now)
+			local boss = Creature(cid)
+			local near = boss and boss:getPosition().z == hp.z and boss:getPosition():getDistance(hp) <= SpireBoss.HEAL_REACH
+			if h and near and healed > 0 and now - h.last <= SpireBoss.CREDIT_WINDOW then
+				SpireBoss.recordHit(st, attacker:getName(), healed, now)
 			end
 		end
 	end
