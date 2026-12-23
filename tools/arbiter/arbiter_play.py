@@ -126,7 +126,7 @@ def brain():
     t0 = int(time.time())
 
     async def session():
-        jobs = [p.play(hunters[0], [(4, "say", "/arb state"), (2, "say", "/arb pay 250")] + [(25, "say", "/arb state")] * 9, 10),
+        jobs = [p.play(hunters[0], [(1, "say", "/arb lua arcsauto off"), (3, "say", "/arb state"), (2, "say", "/arb pay 250")] + [(25, "say", "/arb state")] * 9, 10),
                 p.play(hunters[1], [(6, "say", "/arb state")], 240),
                 # a real death: a real monster appears beside the climber and kills it (dev_review.lua /rv die)
                 p.play(low[0], [(3, "say", "/arb state"), (5, "say", "/rv die"), (30, "say", "/rv die")], 240)]
