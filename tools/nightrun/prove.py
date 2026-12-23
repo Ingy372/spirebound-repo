@@ -1497,6 +1497,25 @@ def p_rotation_mystic():
     return _rotation("Mystic", 22, "bandit_road")
 
 
+def p_pinned():
+    """(lead, 2026-12-23) a tester pinned by monsters fights its way out: placed in the Waspgrass tunnel where the task
+    proof timed out three walks in a row among Meadow Wasps, it walks back to the temple."""
+    how = prepare("Vanguard", level=15, add=SUPPLIED, clear_loot=True, room=5000, real=True, fight=True, pos=(1227, 1211, 8))
+    p = Proof("pinned", "Vanguard")
+    try:
+        p.start()
+        temple = tuple(p.HD.wp()["temple_hearthgate"])
+        p.t.walk(temple, label="out of the wasp tunnel")
+        L = _log(p)
+        timeouts = sum("TIMEOUT walking" in x for x in L)
+        st = p.t.st
+        home = st.get("z") == temple[2] and abs(st.get("x", 0) - temple[0]) + abs(st.get("y", 0) - temple[1]) <= 6
+        ok = home and timeouts == 0
+        return ok, f"back at the temple: {home}; walk timeouts {timeouts}; kills {p.t.total('kills')}; deaths {p.t.total('died')} [{how}]", p
+    finally:
+        p.stop()
+
+
 def p_cook():
     """FB4 (c): raw meat in the bag: it cooks Seared Meat at the inn's oven (finding the recipe first) and eats it."""
     how = prepare("Vanguard", level=20, add=((3577, 5),), clear_loot=True)
@@ -1522,7 +1541,7 @@ PROOFS = {"own_ranger": p_own_ranger, "own_crossbow": p_own_crossbow, "own_caste
           "fill_up": p_fill_up, "junk": p_junk, "heal_marks": p_heal_marks, "stand": p_stand, "phases": p_phases,
           "task": p_task, "quest_level": p_quest_level, "rotation_vanguard": p_rotation_vanguard,
           "rotation_ranger": p_rotation_ranger, "rotation_arcanist": p_rotation_arcanist,
-          "rotation_mystic": p_rotation_mystic, "cook": p_cook}
+          "rotation_mystic": p_rotation_mystic, "cook": p_cook, "pinned": p_pinned}
 OFFLINE = {"f2_choice", "f2_no_boss"}         # rule proofs with no client and no server (they run beside a night run)
 
 
