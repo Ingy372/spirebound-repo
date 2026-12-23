@@ -148,7 +148,6 @@ Anything with no task got one (FB1 to FB12; FB13 to FB17 added 2026-12-23). The 
 | What is left | Task | Size | Jay | Who |
 |---|---|---|---|---|
 | Crafting played in the client; the workshop bench needs a design | J5c, 3.5b | M | 👁 | client, free |
-| The two missing ten-minute events (snowball fight, last man standing) | J9 | M | | free |
 | A quest offer heard in Portuguese or Spanish in a real client. *(2026-12-23: every player command now answers in both (a649de62: 1,299 reply lines, a sweep fails on any left in English), and claude_play reads the client when the server speaks them (55622abc). Pop-up buttons and the Journal windows are not covered yet.)* | 6.3 | S | | client |
 | The wiki rebuilt by a real server start | W1b2 | S | | lead |
 | Ask the Arbiter: the ten real questions through the wiki box | AI5 | S | | free |
@@ -226,7 +225,7 @@ Who can do it: **Jay** = Jay himself; **client** = the game client on Jay's PC (
 - **Public-launch work** (7.1b public website, 10.5 two-step login, CR1 to CR4, CR7, AI5, AI2, AI2j2, 7.3, 7.4, 7.5, 10.1 to 10.3, M2): friends come in over Tailscale, so none of this is in their way.
 - **Scale and pace** (10.4 launch-size Floor 1, PT3): a weekend of friends is far below the 150 at once these are built for.
 - **Floor 2 beyond the walk** (HL2, HL3 for the lead's look, HL10's meadows, FW4's raid, J5b's later floors) and **Floors 3 and up** (SR1, S6, 8.4): friends will not get there in a weekend (Q150).
-- **Systems waiting on a decision or on players** (3.5b, J5, J9, J15c, HB6b, HW1, FU1 to FU4, QA22, SP1, MR2, N3, R10c, 2.13, 3.7, 4.7, 6.5b): none blocks a weekend.
+- **Systems waiting on a decision or on players** (3.5b, J5, J15c, HB6b, HW1, FU1 to FU4, QA22, SP1, MR2, N3, R10c, 2.13, 3.7, 4.7, 6.5b): none blocks a weekend.
 - **1.5** (the one-click setup on a new PC): friends use the friend installer instead; 1.5 is for setting up Jay's own PC again. *Jay, whenever.*
 - **G10b** (the keyboard check, rewritten 2026-12-22 for the spells and the Journal key) goes with the client pass after BT1. G6 was dropped and P7 ticked the same day.
 - **N1** (a real party clears Floor 1): that is what the weekend itself is for; it happens during 9.3, not before.
@@ -645,7 +644,6 @@ Kept so nothing is lost. Several wait on Jay's answers to Q54-Q61 (the review's 
 **Systems waiting on a decision**
 - [ ] **3.5b Workshop bench and garden** (needs a crafting/cooking design; Q57 may cut it).
 - [~] **J5 Economy** / **J5c Crafting playtest in the client** (Q57).
-- [~] **J9 Ten-minute mini events** *(the Tower Quiz is built. Still to do: snowball fight, last man standing)* (Q59: events wait for players).
 - [ ] **J15c Wild PvP verdict**: after a few weeks of the weekly event, ask the players.
 - [ ] **2.13 🧑 Phase 2 playtest** (core systems). **3.7 🧑 Phase 3 playtest** (houses and gambling; Q56). Done when: Jay has played each phase's checklist and written his notes (or "fine") in PLAYTEST.md.
 

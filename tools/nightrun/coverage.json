@@ -137,6 +137,10 @@
   "blood_marks.lua": {
    "not_tested": "Blood Marks come only from killing another player on Contested ground, and the night testers never attack each other (a tester that fights players would spoil every other tester's night): proven by tools/ai4_review.py --only BM (a real swing on Contested ground, the mark, the victim's bigger drop with the bound things kept, and the mark spent at Bounty Warden Cass)"
   },
+  "mini_events.lua": {
+   "test": "after each town trip, a tester who heard 'Snowball Fight in the towns for 10 minutes!' in the last 10 minutes says !snowball and throws 5 times (tools/nightrun, c83d5f71); it fires only when a fight comes during a night run. The Quick Last Man Standing is not tested at night: it needs 4 players of level 10+ and the Arena, which is switched off for the friends test. Both are proven by tools/ai4_review.py --only MINI (two throwers paid by place; two Vanguards in a real Quick run, the winner paid)",
+   "evidence": "SNOWBALL joined True"
+  },
   "mentor.lua": {
    "test": "a tester party whose highest level is more than 1.5x its lowest has its leader say !mentor on once the party is formed in the temple, and notes the reply (tools/nightrun/party.py Party.mentor); the night parties are one level for their ground, so it fires only in a mixed party. The rule itself is proven by tools/ai4_review.py --only MENTOR (a level-100 leader and a level-20 newer player: off, the leader earns the kill; on, the leader earns nothing and half goes to the newer player; only the leader can switch it)",
    "evidence": "party: mentor mode on|Mentor mode is on"

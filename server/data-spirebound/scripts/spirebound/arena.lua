@@ -79,7 +79,7 @@ local function enter(player, st)
 	player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
 	local team = st.players[guid].team
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("%s begins!%s Everyone has %d health and the same hits and heals.",
-		SpireArena.KINDS[st.kind].name, team and (" You are on the " .. (team == "a" and "West" or "East") .. " team.") or "", SpireArena.HP))
+		SpireArena.kindName(st), team and (" You are on the " .. (team == "a" and "West" or "East") .. " team.") or "", SpireArena.HP))
 end
 
 local function leaveArena(player)
@@ -123,12 +123,17 @@ local function finish(st, winners)
 	for _, guid in ipairs(winners or {}) do
 		table.insert(names, st.players[guid].name)
 		local p = Player(st.players[guid].name)
-		if p then
+		if p and st.quick then -- J9: the Quick event pays gold; the title stays with the evening events
+			local gold = SpireArena.quickPrize(p:getLevel())
+			SpireGive.gold(p, gold)
+			p:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("You won the Quick %s: %d gold.", SpireArena.KINDS[st.kind].name, gold))
+			SpireArena.lastQuick = { name = p:getName(), gold = gold }
+		elseif p then
 			p:kv():scoped("spirebound-titles"):set(SpireArena.TITLE, os.time())
 		end
 	end
-	local kind = SpireArena.KINDS[st.kind].name
-	local mvp = SpireArena.mvp(st)
+	local kind = SpireArena.kindName(st)
+	local mvp = not st.quick and SpireArena.mvp(st)
 	if mvp then
 		local m = st.players[mvp]
 		SpireArena.raiseStatue({ name = m.name, kind = kind, kills = m.kills, at = os.time() })
@@ -257,7 +262,7 @@ function SpireArena.begin()
 	st.order, st.players = active, players
 	local ok, why = SpireArena.start(st, os.time())
 	if not ok then
-		Game.broadcastMessage(SpireArena.KINDS[st.kind].name .. " is cancelled: " .. why, MESSAGE_EVENT_ADVANCE)
+		Game.broadcastMessage(SpireArena.kindName(st) .. " is cancelled: " .. why, MESSAGE_EVENT_ADVANCE)
 		SpireArena.current = nil
 		return
 	end
@@ -267,22 +272,23 @@ function SpireArena.begin()
 			enter(p, st)
 		end
 	end
-	Game.broadcastMessage(string.format("%s has begun with %d fighters!", SpireArena.KINDS[st.kind].name, #st.order), MESSAGE_EVENT_ADVANCE)
+	Game.broadcastMessage(string.format("%s has begun with %d fighters!", SpireArena.kindName(st), #st.order), MESSAGE_EVENT_ADVANCE)
 	addEvent(tick, 1000)
 end
 
-function SpireArena.open(kind)
+function SpireArena.open(kind, quick)
 	if SpireScope.off("arena") then -- R13: off for the friends test
 		return false
 	end
 	if SpireArena.current then
 		return false
 	end
-	local st = SpireArena.new(kind, os.time())
+	local st = SpireArena.new(kind, os.time(), quick)
 	SpireArena.current = st
+	local signup = quick and SpireArena.QUICK.SIGNUP or SpireArena.SIGNUP_TIME
 	Game.broadcastMessage(string.format("Arena: %s sign-ups are open for %d minutes! Say !arena join (level %d+). Same health, hits and heals for everyone.",
-		SpireArena.KINDS[kind].name, SpireArena.SIGNUP_TIME / 60, SpireArena.MIN_LEVEL), MESSAGE_EVENT_ADVANCE)
-	st.timer = addEvent(SpireArena.begin, SpireArena.SIGNUP_TIME * 1000)
+		SpireArena.kindName(st), signup / 60, SpireArena.minLevel(st)), MESSAGE_EVENT_ADVANCE)
+	st.timer = addEvent(SpireArena.begin, signup * 1000)
 	return true
 end
 
@@ -396,7 +402,7 @@ function cmd.onSay(player, words, param)
 			return false
 		end
 		local ok, why = SpireArena.join(st, player:getGuid(), player:getName(), player:getLevel())
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, ok and ("You are signed up for " .. SpireArena.KINDS[st.kind].name .. ". Stay online!") or why)
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, ok and ("You are signed up for " .. SpireArena.kindName(st) .. ". Stay online!") or why)
 	elseif p == "leave" then
 		if st and st.phase == "signup" and st.players[player:getGuid()] then
 			SpireArena.leave(st, player:getGuid())
@@ -406,7 +412,7 @@ function cmd.onSay(player, words, param)
 		if not st then
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The Arena opens sign-ups daily at " .. table.concat(SpireArena.HOURS, ":00 and ") .. ":00 server time. Today: " .. SpireArena.KINDS[SpireArena.kindForDay(math.floor(os.time() / 86400))].name .. ".")
 		else
-			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("%s: %s, %d signed up.", SpireArena.KINDS[st.kind].name, st.phase, #st.order))
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("%s: %s, %d signed up.", SpireArena.kindName(st), st.phase, #st.order))
 		end
 	end
 	return false

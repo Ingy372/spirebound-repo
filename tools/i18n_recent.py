@@ -445,3 +445,29 @@ ROWS += [
     ("Mentor mode is on. Mentors (no experience for them): <1>.", "O modo mentor está ligado. Mentores (sem experiência para eles): <1>.", "El modo mentor está activado. Mentores (sin experiencia para ellos): <1>."),
     ("Mentor mode is off. The party leader can say !mentor on.", "O modo mentor está desligado. O líder do grupo pode dizer !mentor on.", "El modo mentor está desactivado. El líder del grupo puede decir !mentor on."),
 ]
+
+# ---------------------------------------------------------------- Ten-minute mini events (J9, 2026-12-23): !snowball and the Quick Last Man Standing
+ROWS += [
+    ("There is no Snowball Fight right now. One comes to the towns every few hours.",
+     "Não há Guerra de Bolas de Neve agora. Uma chega às cidades a cada poucas horas.",
+     "No hay Guerra de Bolas de Nieve ahora. Llega una a las ciudades cada pocas horas."),
+    ("The Snowball Fight is in the towns: go to one and say !snowball there.",
+     "A Guerra de Bolas de Neve é nas cidades: vá a uma e diga !snowball lá.",
+     "La Guerra de Bolas de Nieve es en las ciudades: ve a una y di !snowball allí."),
+    ("You joined the Snowball Fight! Say !snowball to throw at the nearest other thrower.",
+     "Você entrou na Guerra de Bolas de Neve! Diga !snowball para atirar no jogador mais próximo que também joga.",
+     "¡Te uniste a la Guerra de Bolas de Nieve! Di !snowball para lanzar al jugador más cercano que también juega."),
+    ("Snowballs only fly in the towns.", "Bolas de neve só voam nas cidades.", "Las bolas de nieve solo vuelan en las ciudades."),
+    ("No other thrower within 6 tiles. Get closer to someone who has joined!",
+     "Nenhum outro jogador a até 6 quadrados. Chegue mais perto de alguém que entrou!",
+     "Ningún otro jugador a 6 casillas o menos. ¡Acércate a alguien que se haya unido!"),
+    ("<1> dodged your snowball.", "<1> desviou da sua bola de neve.", "<1> esquivó tu bola de nieve."),
+    ("<1> got you with a snowball!", "<1> acertou você com uma bola de neve!", "¡<1> te dio con una bola de nieve!"),
+    ("Hit <1>! Points: <2>.", "Acertou <1>! Pontos: <2>.", "¡Le diste a <1>! Puntos: <2>."),
+    ("Hit <1> again, but no point: pick on someone else for a moment.",
+     "Acertou <1> de novo, mas sem ponto: mire em outra pessoa por um momento.",
+     "Le diste a <1> otra vez, pero sin punto: apunta a otra persona un momento."),
+    ("You won the Quick <1>: <2> gold.", "Você venceu o Quick <1>: <2> de ouro.", "Ganaste el Quick <1>: <2> de oro."),
+    ("You need level 10 to fight in the Arena.", "Você precisa do nível 10 para lutar na Arena.", "Necesitas el nivel 10 para luchar en la Arena."),
+] + [("Quick %s: <1>, <2> signed up." % k, "Quick %s: <t1>; inscritos: <2>." % k, "Quick %s: <t1>; inscritos: <2>." % k)
+     for k in ("Last Man Standing", "Team Rush", "Capture the Banner", "Wild PvP")]

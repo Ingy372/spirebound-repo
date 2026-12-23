@@ -118,6 +118,16 @@ You said tasks should pay experience too. Each one now does, on top of its gold 
 
 ---
 
+### Q173. The two ten-minute events: Snowball Fight and Quick Last Man Standing (2026-12-23, roadmap J9)
+Between the world events (every 3 hours) there are now two short events. Every number is my call:
+- **When:** 45 minutes after each world event, a Snowball Fight. 45 minutes before the next one, a Quick Last Man Standing if 4 players of level 10+ are online, otherwise another Snowball Fight. Both need at least 2 players online. The Tower Quiz keeps its weekend slot halfway.
+- **Snowball Fight (10 minutes, in any town):** say `!snowball` to join, then `!snowball` to throw at the nearest other thrower within 6 tiles (every 2 seconds, 3 in 4 hit). The same target scores again only after 10 seconds. No damage, nothing lost. The best three get gold as the Tower Quiz pays: all of it, half and a quarter (up to 2,000 / 1,000 / 500).
+- **Quick Last Man Standing:** the arena's own equal-footing fight with a 2-minute sign-up (`!arena join`), from level 10, at most 6 minutes of fighting. The winner gets gold (50 per level, up to 2,000). The Arena Victor title and the statue stay with the evening arena events.
+- **Friends test:** the Arena is switched off for the friends test, so until it is switched on that slot is always a Snowball Fight.
+- **Played:** two characters in Hearthgate: 2 and 3 points, paid 500 and 1,000. Two level-30 Vanguards in the Quick run: the winner was paid 1,500 after about 3.5 minutes of fighting.
+- **My recommendation:** keep it as built.
+- **Jay's answer:**
+
 ## Answered
 
 ### Q172. Mentor mode: how a high-level player brings a newer one along (2026-12-23, roadmap FB10)

@@ -924,6 +924,65 @@ CASES.append(dict(name="MENTOR leader", voc=4, level=100, stay=3, partner="MENTO
 CASES.append(dict(name="MENTOR newer", voc=1, level=20, stay=3, delay=4, partner="MENTOR leader", logins=mentor_newer(), check=mentor_check("newer")))
 
 
+# J9: the ten-minute mini events (scripts/spirebound/mini_events.lua; scene commands in dev_mini.lua). MINI snow: two
+# players beside Hearthgate's temple start the real Snowball Fight, join it with !snowball, throw at each other, and the
+# end pays the best throwers. MINI lms: two Vanguards sign up for the real Quick Last Man Standing with !arena join,
+# fight in the Arena on equal footing, and the winner gets the gold.
+def mini_snow(first):
+    throws = []
+    for _ in range(9):
+        throws += [(2.6, "say", "!snowball")]
+    s = [(2, "say", "/ai4 clean"), (1, "say", "/mini go %d" % (0 if first else 1)), (1.5, "say", "/mini read before")]
+    if first:
+        s += [(1, "say", "/mini snow 3")]
+    s += [(4 if first else 1, "say", "!snowball"), (1.5, "say", "/mini read joined")] + throws + [(1, "say", "/mini read thrown")]
+    if first:
+        s += [(5, "say", "/mini end")]
+    s += [(2 if first else 8, "say", "/mini read after")]
+    return [s]
+
+
+def mini_snow_check(L):
+    r = {kv.get("tag"): kv for w, kv in L if w == "miniread"}
+    n = lambda kv, k: int(kv[k]) if kv.get(k) is not None else -1
+    b, j, t, a = r.get("before", {}), r.get("joined", {}), r.get("thrown", {}), r.get("after", {})
+    gain = n(a, "money") - n(b, "money")
+    ok = b.get("zone") == "town" and n(j, "joined") == 1 and n(t, "points") >= 1 and n(a, "paid") > 0 and gain == n(a, "paid")
+    return ok, "in a town: %s; joined: %s; points: %s; paid %s gold, carried %s more" % (
+        b.get("zone"), j.get("joined"), t.get("points"), a.get("paid"), gain)
+
+
+def mini_lms(first):
+    s = [(2, "say", "/ai4 clean"), (1, "say", "/mini go %d" % (0 if first else 1)), (1, "say", "/q5 prep f1_vanguard_sword average 5 10"),
+         (1, "say", "/ai4 swordsman"), (1.5, "say", "/mini read before")]
+    if first:
+        s += [(1, "say", "/mini lms"), (2, "say", "!arena join"), (6, "say", "/mini begin")]
+    else:
+        s += [(4, "say", "!arena join"), (6, "say", "/mini read waiting")]
+    s += [(2, "say", "/mini read fighting"), (1, "say", "/mini close %d" % (0 if first else 1)), (1.5, "redchase", ""),
+          (0.5, "attack", "{partner_id}"), (3, "attack", "{partner_id}"), (2, "say", "/mini read hitting"),
+          (60, "say", "/mini read mid"), (60, "say", "/mini read mid2"), (60, "say", "/mini read mid3"), (50, "say", "/mini read after")]
+    return [s]
+
+
+def mini_lms_check(L):
+    r = {kv.get("tag"): kv for w, kv in L if w == "miniread"}
+    n = lambda kv, k: int(kv[k]) if kv.get(k) is not None else -1
+    b, f, a = r.get("before", {}), r.get("fighting", {}), r.get("after", {})
+    gain = n(a, "money") - n(b, "money")
+    won = gain > 0
+    ok = (f.get("arena") == "running" and n(f, "quick") == 1 and a.get("arena") == "none" and a.get("winner") not in (None, "-")
+          and (gain == n(a, "wgold") if won else gain == 0))
+    return ok, "Quick run while fighting: %s (quick %s); after: arena %s, winner %s with %s gold; this player carried %s more" % (
+        f.get("arena"), f.get("quick"), a.get("arena"), a.get("winner"), a.get("wgold"), gain)
+
+
+CASES.append(dict(name="MINI snow a", voc=1, level=20, stay=3, partner="MINI snow b", logins=mini_snow(True), check=mini_snow_check))
+CASES.append(dict(name="MINI snow b", voc=3, level=20, stay=3, delay=3, partner="MINI snow a", logins=mini_snow(False), check=mini_snow_check))
+CASES.append(dict(name="MINI lms a", voc=4, level=30, stay=5, partner="MINI lms b", logins=mini_lms(True), check=mini_lms_check))
+CASES.append(dict(name="MINI lms b", voc=4, level=30, stay=5, delay=2, partner="MINI lms a", logins=mini_lms(False), check=mini_lms_check))
+
+
 def main():
     only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
     cases = CASES

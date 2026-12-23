@@ -12,6 +12,27 @@ SpireArena = {
 	TITLE = "Arena Victor",
 	HOURS = { 19, 22 }, -- server hours an event opens sign-ups (kinds rotate by day)
 }
+-- J9: the Quick Last Man Standing, a ten-minute mini event between the world events (scripts/spirebound/mini_events.lua):
+-- the same equal-footing fight with a 2-minute sign-up, at most 6 minutes of fighting, from level 10, and gold for the
+-- winner instead of the Arena Victor title and the statue (those stay with the evening events). Claude's call (Q173).
+SpireArena.QUICK = { SIGNUP = 2 * 60, MAX_TIME = 6 * 60, MIN_LEVEL = 10 }
+
+function SpireArena.minLevel(st)
+	return (st and st.quick) and SpireArena.QUICK.MIN_LEVEL or SpireArena.MIN_LEVEL
+end
+
+function SpireArena.maxTime(st)
+	return (st and st.quick) and SpireArena.QUICK.MAX_TIME or SpireArena.MAX_TIME
+end
+
+-- Pure: the Quick winner's gold, as the Tower Quiz's prize
+function SpireArena.quickPrize(level)
+	return math.min(2000, 50 * math.max(1, level))
+end
+
+function SpireArena.kindName(st)
+	return (st.quick and "Quick " or "") .. SpireArena.KINDS[st.kind].name
+end
 SpireArena.KINDS = {
 	lms = { id = "lms", name = "Last Man Standing", teams = false },
 	rush = { id = "rush", name = "Team Rush", teams = true },
@@ -38,8 +59,8 @@ SpireArena.IDLE_DESERT = 120
 SpireArena.DESERTER_BAN = 7 * 86400
 
 -- Pure state machine --------------------------------------------------------
-function SpireArena.new(kind, now)
-	return { kind = kind, phase = "signup", opened = now, players = {}, order = {}, score = { a = 0, b = 0 }, kills = {} }
+function SpireArena.new(kind, now, quick)
+	return { kind = kind, quick = quick or nil, phase = "signup", opened = now, players = {}, order = {}, score = { a = 0, b = 0 }, kills = {} }
 end
 
 function SpireArena.join(st, id, name, level)
@@ -49,8 +70,8 @@ function SpireArena.join(st, id, name, level)
 	if st.players[id] then
 		return false, "You are already signed up."
 	end
-	if level < SpireArena.MIN_LEVEL then
-		return false, "You need level " .. SpireArena.MIN_LEVEL .. " to fight in the Arena."
+	if level < SpireArena.minLevel(st) then
+		return false, "You need level " .. SpireArena.minLevel(st) .. " to fight in the Arena."
 	end
 	if #st.order >= SpireArena.MAX_PLAYERS then
 		return false, "The Arena is full."
@@ -142,7 +163,7 @@ function SpireArena.result(st, now)
 	if st.phase ~= "running" then
 		return nil
 	end
-	local timeUp = now - st.started >= SpireArena.MAX_TIME
+	local timeUp = now - st.started >= SpireArena.maxTime(st)
 	if not SpireArena.KINDS[st.kind].teams then -- every free-for-all (Last Man Standing, Wild PvP)
 		local alive = {}
 		for _, id in ipairs(st.order) do

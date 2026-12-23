@@ -270,6 +270,8 @@ class Bot:
                         self.send(bytes([0xA0, 1, 0, 0, 3]))
                     elif kind == "chase":             # offensive, CHASE (follow the target, as a melee fighter does), secure
                         self.send(bytes([0xA0, 1, 1, 1, 0]))   # mode on, pvp mode dove (FB1: a boss that moves)
+                    elif kind == "redchase":          # offensive, CHASE, secure mode off, red fist: follow and hit any player
+                        self.send(bytes([0xA0, 1, 1, 0, 3]))   # (J9: the Quick Last Man Standing's arena fight)
                     elif kind == "unsecure":           # fight modes: offensive, stand, secure mode OFF (may attack
                         self.send(bytes([0xA0, 1, 0, 0, 0]))   # unmarked players), pvp mode dove
                     else:
