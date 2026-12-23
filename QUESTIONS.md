@@ -55,12 +55,12 @@ Moss Crawlers and Rootbound Husks heal 3% of their health every 4 seconds. Fire,
 
 ### Q181. What should be the one big sight on Floor 3 that people take screenshots of? (2026-12-23, roadmap FX1)
 All three can be built; this picks the one that gets the most time.
-- **(a) The Crown.** You climb the inside of the town's tree and step out above the fog into full sun, with the Spire standing over the white.
-- **(b) The broken Spire.** A root as thick as a house has split the Spire's wall open, and that crack is the way into the labyrinth.
+- **(a) The Crown.** You climb the inside of the town's tree and step out above the fog into full sun, with the town's roofs and lamps below you.
+- **(b)** *(The broken Spire: dropped by Jay, see his answer.)*
 - **(c) The lake of lights.** Lantern Mere at night, with the town's lamps reflected all over the water.
 - **My recommendation:** (a). After hours in the fog, sunlight is a reward, and every player can reach it on their first day. I assume (a) until you answer.
 - **Jay's answer (2026-12-23, about 12:30):** "i would want to see a sample or example of A and C. the broken spire wouldnt fit, according to the lore player are already in the tower and climbing."
-- **Still open:** he wants a sample of (a) the Crown and (c) the lake of lights before he picks; (b) the broken Spire is out (players are already inside the tower).
+- **Still open:** he wants a sample of (a) the Crown and (c) the lake of lights before he picks; (b) the broken Spire is out (players are already inside the tower). Both samples are on the approvals page (`floor3-big-sight-q181`); they are mock-ups.
 
 ### Q169. The rewards for a floor boss's first fall: the weapon glow and the Last Blow Shard (2026-12-23, roadmap FB8)
 DESIGN 3.2 promised these two and they were never built. They now are:

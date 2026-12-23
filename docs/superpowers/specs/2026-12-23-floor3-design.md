@@ -2,7 +2,8 @@
 
 Status: design only, nothing built. Roadmap FX1. Jay gave the go on 2026-12-23: "mostly art work, so lets get to
 designing. put a few sessions of opus on it." Everything here is **(Claude's call, Jay can veto)** unless it quotes Jay.
-Three questions wait for him: Q179 (the town's look), Q180 (how thick the fog looks), Q181 (the one big sight).
+Jay answered Q179 "yes" (the hollow-tree town) and Q180 "yes" (drifting fog, with the setting) on 2026-12-23. Q181 (the one big sight)
+waits for him to see samples of the Crown and the lake of lights.
 
 | Part | File |
 |---|---|
@@ -104,8 +105,9 @@ lanterns, a bench, a lamplighter's box and a sign. A root end breaks up through 
 each lantern just in sight of the last. Walking it to town takes under a minute and passes both early hunting grounds.
 Rootwell's temple stays the home point for death and the waycrystal.
 
-**The Spire** stands in the north-east corner. The Spire Root has grown into its foot and split the wall: the forest is
-winning. That broken wall is the picture players will remember when the Pass opens.
+**The way up** is in the north-east corner: a stretch of the tower's own stone, whole and sealed, with the labyrinth inside. The floor
+is inside the tower, so nobody here ever sees the tower from outside (Jay, 2026-12-23: "the broken spire wouldnt fit, according to the
+lore player are already in the tower and climbing"). Where this file says "the Spire" as a place, it means this labyrinth. The Pass and the seal work as before.
 
 **The Grey** (18 to 84 across, 91 to 110 down) is open land with the thickest fog and no hunting: standing stones, a
 stream you hear before you see it, and two secrets.
@@ -267,7 +269,7 @@ goes on north between root walls to the Spire's door, sealed by two boulders unt
 
 | Level | Idea | Holds |
 |---|---|---|
-| 1, **the Breach** | half dressed stone, half root; the garrison's old gatehouse, stores and kitchen | the puzzle below |
+| 1, **the Old Gatehouse** | dressed stone with roots working in between the blocks; the garrison's guardrooms, stores and kitchen | the puzzle below |
 | 2, **the Bark Halls** | the Barkmask people live here: drying lofts, a mask-carver's shop, a song room, sleeping nooks | the garrison, a prisoner to talk to |
 | 3, **the Heartwood** | you are inside the root: ring-grained floors, bark walls, sap pools, no straight wall | the last landing, a rest fire |
 
@@ -377,4 +379,10 @@ decision before the monsters are built, and changes nothing on the map.
 
 ## 14. Questions for Jay
 
-Q179 the town's look, Q180 how thick the fog looks, Q181 the floor's one big sight. Each assumes my recommendation until answered.
+- Q179, the town's look: **"yes"** (2026-12-23), one giant hollow tree.
+- Q180, the fog's look: **"yes"** (2026-12-23), drifting fog with a setting to turn it down or off.
+- Q181, the one big sight: open. His words: "i would want to see a sample or example of A and C. the broken spire wouldnt fit, according to
+  the lore player are already in the tower and climbing." The broken Spire is dropped. Samples: `q181_a_crown.png` and
+  `q181_c_lake_of_lights.png` in `.local/review/floor3/`. What each still needs:
+  - *The Crown:* the fog overlay must stay off the deck and lie only on what is below. FL1 has to prove that too.
+  - *The lake of lights:* people float a lamp for everyone still out in the fog (my idea, new). It needs one item of our own, a floating lamp with its reflection. The game's light has no reflections by itself.
