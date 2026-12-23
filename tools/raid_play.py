@@ -533,6 +533,12 @@ def group_prep(boss: str, n: int, level: int, tier: int):
     night testers' kit-up gets them on Floor 1 only). The Pilots must be logged out; nothing here goes near a boss."""
     out = [realkit(level, n)]
     names = ",".join(f"'{nm}'" for _t, nm, _a, _c in group_roster(n))
+    if GROUP_BOSSES[boss]["floor"] == 1:
+        # (2026-12-23) home and place back on Floor 1: after a Horn Brute run the first four were still in Highrest and
+        # the nine-player Axe-Lord run stood them there for 20 minutes trying to walk to Hearthgate's temple
+        sys.path.insert(0, str(ROOT / "maps"))
+        x, y, z = AP.world_points()["temple_hearthgate"]
+        raid_sql(f"UPDATE players SET town_id=1, posx={x}, posy={y}, posz={z} WHERE name IN ({names})")
     if boss == "axe":
         # 2026-12-23: the night party collects the Stair Key's pieces on the way (the Gate Hound, a lap of the Rams); at
         # level 30 the Ram lap killed all four in the first run and the Axe-Lord was never reached. The key is opened by
