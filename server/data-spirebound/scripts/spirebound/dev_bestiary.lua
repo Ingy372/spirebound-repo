@@ -94,6 +94,7 @@ end
 
 local STURDY = 30000
 
+local crafting = {} -- by player id and recipe: what the bot carried before the crafter
 local taskBefore = {} -- by player id: the hand-in test's numbers before the last kill
 local fights = {} -- by player id: { id, name, xp, bag, dead, items, outside, finished }
 
@@ -353,6 +354,64 @@ function cmd.onSay(player, words, param)
 			task = b.id or "-", gainedxp = b.xp and (player:getExperience() - b.xp) or -1, wantxp = b.want or -1,
 			gainedgold = b.money and (player:getMoney() + player:getBankBalance() - b.money) or -1, gold = b.gold or -1,
 			points = (s:get("points") or 0) - (b.points or 0), level = b.level or player:getLevel() })
+	elseif c == "highrest" then -- Floor 2 open on this test copy (else the floor guard sends a bot in Highrest back)
+		if not Floors.isOpen(2) then Floors.recordClear(1, { player:getName() }, player:getName(), 0) end
+		out("fb2highrest", player, { open = Floors.isOpen(2) and 1 or 0 })
+	elseif c == "craft" then -- J5c: "craft give <recipe>" hands over its materials and fee; "craft read <recipe>" what it made
+		local how, who, rname = rest:match("^(%a+)%s+(%S+)%s+(.+)$") -- "craft give Alchemist_Ivo strong health potions"
+		who = (who or ""):gsub("_", " ")
+		local r
+		for _, x in ipairs(SpireCraft.recipes) do
+			if x.name == rname and x.npc == who then r = x end
+		end
+		if r then
+			crafting[pid] = crafting[pid] or {}
+			local b = crafting[pid][rname]
+			if how == "load" then -- weigh the bag down until this recipe's goods no longer fit (plate armours, kept on the bot)
+				local w = ItemType(r.item):getWeight(r.count)
+				local n = 0
+				while player:getFreeCapacity() >= w and n < 200 do
+					if not player:addItem(3357, 1, false) then break end
+					n = n + 1
+				end
+				out("fb2craftload", player, { added = n, cap = math.floor(player:getFreeCapacity() / 100), need = math.floor(w / 100) })
+				return true
+			end
+			if how == "done" then -- give back what this recipe made, so the next one has room
+				local made = player:getItemCount(r.item) - ((crafting[pid] or {})[rname] or { item = 0 }).item
+				if made > 0 then player:removeItem(r.item, made) end
+				out("fb2craftdone", player, { removed = made })
+				return true
+			end
+			if how == "give" or not b then -- "read" first, with nothing handed over, sets the empty-bag baseline
+				if how == "give" then
+					for _, need in ipairs(r.needs) do player:addItem(need[1], need[2]) end
+					player:setBankBalance(player:getBankBalance() + r.gold)
+					local w = ItemType(r.item):getWeight(r.count) -- room for the goods (the full-bag case tests the refusal)
+					if not r.addon and player:getFreeCapacity() < w + 1000 then
+						player:setCapacity(player:getCapacity() + w + 1000 - player:getFreeCapacity())
+					end
+				end
+				b = { item = player:getItemCount(r.item), money = player:getMoney() + player:getBankBalance(),
+					addon = r.addon and ((player:hasOutfit(r.item, r.addon) or player:hasOutfit(r.female or r.item, r.addon)) and 1 or 0) or -1 }
+				for i, need in ipairs(r.needs) do b["need" .. i] = player:getItemCount(need[1]) end
+				crafting[pid][rname] = b
+			end
+			local left, taken = 0, 0
+			for i, need in ipairs(r.needs) do
+				left = left + player:getItemCount(need[1])
+				taken = taken + (b["need" .. i] - player:getItemCount(need[1]))
+			end
+			out("fb2craft", player, { recipe = rname:gsub(" ", "_"), how = how, npc = r.npc:gsub(" ", "_"),
+				made = player:getItemCount(r.item) - b.item, want = r.addon and 0 or r.count,
+				taken = taken, needed = (function() local n = 0 for _, x in ipairs(r.needs) do n = n + x[2] end return n end)(),
+				paid = b.money - (player:getMoney() + player:getBankBalance()), fee = r.gold,
+				addon = r.addon and ((player:hasOutfit(r.item, r.addon) or player:hasOutfit(r.female or r.item, r.addon)) and 1 or 0) or -1,
+				floor = (Tile(player:getPosition()) and Tile(player:getPosition()):getItemCountById(r.item)) or 0,
+				cap = math.floor(player:getFreeCapacity() / 100), slots = player:getSlotItem(CONST_SLOT_BACKPACK) and player:getSlotItem(CONST_SLOT_BACKPACK):getEmptySlots(false) or -1 })
+		else
+			out("fb2craft", player, { recipe = (rname or "-"):gsub(" ", "_"), how = how or "-", npc = "NONE" })
+		end
 	elseif c == "xp" then
 		local f = fights[pid] or {}
 		out("fb2xp", player, { gained = player:getExperience() - (f.xp or player:getExperience()), level = player:getLevel(),

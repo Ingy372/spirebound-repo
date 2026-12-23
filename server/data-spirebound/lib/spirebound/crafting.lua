@@ -89,6 +89,24 @@ function SpireCraft.talk(npc, npcHandler, player, msg, npcName)
 				npcHandler:say("For that I still need " .. table.concat(parts, ", ") .. ". Hunters sell materials on the market.", npc, player)
 				return true
 			end
+			if not r.addon then -- the goods go into the bag first: if they don't fit, nothing is taken (J5c, 2026-12-23:
+				-- a full or overweight climber paid in full and found the goods on the floor at the crafter's feet)
+				local it = ItemType(r.item)
+				local fits = it:getWeight(r.count) <= player:getFreeCapacity()
+				if fits and it:isStackable() then
+					local made = Game.createItem(r.item, r.count)
+					fits = made and player:addItemEx(made, false) == RETURNVALUE_NOERROR
+					if not fits and made then made:remove() end
+				elseif fits then
+					local bp = player:getSlotItem(CONST_SLOT_BACKPACK)
+					fits = bp and bp:getEmptySlots(true) >= r.count
+					if fits then player:addItem(r.item, r.count, false) end
+				end
+				if not fits then
+					npcHandler:say("Make room in your backpack first.", npc, player)
+					return true
+				end
+			end
 			for _, need in ipairs(r.needs) do
 				player:removeItem(need[1], need[2])
 			end
@@ -98,7 +116,6 @@ function SpireCraft.talk(npc, npcHandler, player, msg, npcName)
 				player:addOutfitAddon(r.female, r.addon)
 				npcHandler:say("There: your " .. r.name .. ". Wear it well. Change your outfit to see it.", npc, player)
 			else
-				player:addItem(r.item, r.count)
 				npcHandler:say("Here you are: " .. (r.label or (r.count .. " " .. r.name)) .. ".", npc, player)
 			end
 			return true

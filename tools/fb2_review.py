@@ -261,6 +261,82 @@ CASES.append(dict(name="TASKXP a hunting task pays experience at Taskmaster Rhen
                   logins=task_steps(), check=task_check))
 
 
+# J5c (crafting played through its real path): a bot of the crafter's floor walks to each crafter, asks for its list,
+# asks for each recipe with an empty bag (refused: nothing made, nothing taken), then with the recipe's materials and fee
+# handed over (made: the count, or the addon; the materials and the fee taken). Floor 1's four crafters and Floor 2's
+# Quartermaster Tavish, every recipe in SpireCraft.recipes.
+CRAFTERS = {"Fletcher Tamsin": ["sniper arrows", "piercing bolts"],
+            "Alchemist Ivo": ["strong health potions", "strong mana potions"],
+            "Runewright Mael": ["blank runes"],
+            "Tailor Quill": ["hunter hat", "hunter cloak"],
+            "Quartermaster Tavish": ["onyx arrows", "power bolts", "enchanted spears", "strong health potions",
+                                     "strong mana potions", "burst arrows", "horn brew", "crown draught",
+                                     "fleece-wrapped spears"]}
+
+
+def craft_steps(npc, recipes):
+    who = npc.replace(" ", "_")
+    s = [(3, "say", "/fb2 highrest"), (1, "say", "/lt goto " + npc), (2, "say", "hi " + npc.split()[-1].lower()), (2, "npc", "craft")]
+    for r in recipes:
+        s += [(1, "say", "/fb2 craft read %s %s" % (who, r)), (2, "npc", r), (1, "say", "/fb2 craft read %s %s" % (who, r)),
+              (1, "say", "/fb2 craft give %s %s" % (who, r)), (2, "npc", r), (1.5, "say", "/fb2 craft read %s %s" % (who, r)),
+              (0.5, "say", "/fb2 craft done %s %s" % (who, r))]
+    return [s + [(1, "npc", "bye")]]
+
+
+# A climber who can't carry the goods: Alchemist Ivo is asked for strong health potions with the materials and the fee
+# in the bag but the bag weighed down (plate armours) until five potions no longer fit. He must refuse and take nothing,
+# not drop the potions on the floor at his feet (J5c, 2026-12-23: Tavish did, for three recipes in a row).
+def full_steps():
+    who, r = "Alchemist_Ivo", "strong health potions"
+    return [[(3, "say", "/lt goto Alchemist Ivo"), (2, "say", "hi ivo"), (1, "say", "/fb2 craft read %s %s" % (who, r)),
+             (1, "say", "/fb2 craft give %s %s" % (who, r)), (1, "say", "/fb2 craft load %s %s" % (who, r)),
+             (2, "npc", r), (1.5, "say", "/fb2 craft read %s %s" % (who, r)), (1, "npc", "bye")]]
+
+
+def full_check(L):
+    rows = [kv for w, kv in L if w == "fb2craft"]
+    load = [kv for w, kv in L if w == "fb2craftload"]
+    if len(rows) < 3 or not load:
+        return False, "missing lines: %s" % [w for w, _ in L]
+    last = rows[-1]
+    ok = int(last["made"]) == 0 and int(last["taken"]) == 0 and int(last["paid"]) == 0 and int(last["floor"]) == 0
+    return ok, "bag weighed down to %s oz free (five potions weigh %s): made %s, %s materials and %s gold taken, %s on the floor" % (
+        load[0]["cap"], load[0]["need"], last["made"], last["taken"], last["paid"], last["floor"])
+
+
+def craft_check(npc, recipes):
+    def check(L):
+        rows = [kv for w, kv in L if w == "fb2craft"]
+        notes, ok = [], len(rows) == 4 * len(recipes)
+        for i, r in enumerate(recipes):
+            got = rows[4 * i:4 * i + 4]
+            if len(got) < 4:
+                notes.append("%s: missing lines" % r)
+                ok = False
+                continue
+            refused, made = got[1], got[3]
+            fine_refusal = int(refused["made"]) == 0 and int(refused["taken"]) == 0 and int(refused["paid"]) == 0
+            if int(made["addon"]) >= 0:
+                fine_made = int(made["addon"]) == 1
+                what = "the addon" if fine_made else "NO ADDON"
+            else:
+                fine_made = int(made["made"]) == int(made["want"])
+                what = "%s of %s made" % (made["made"], made["want"])
+            fine_cost = int(made["taken"]) == int(made["needed"]) and int(made["paid"]) == int(made["fee"])
+            ok = ok and fine_refusal and fine_made and fine_cost
+            notes.append("%s: empty bag %s; with materials %s, %s of %s materials and %s of %s gold taken" % (
+                r, "refused" if fine_refusal else "NOT REFUSED", what, made["taken"], made["needed"], made["paid"], made["fee"]))
+        return ok, "; ".join(notes)
+    return check
+
+
+CASES += [dict(name="CRAFT " + npc, voc=4 if npc != "Quartermaster Tavish" else 4, level=20 if npc != "Quartermaster Tavish" else 40,
+               stay=3, gap_after=60, logins=craft_steps(npc, rs), check=craft_check(npc, rs)) for npc, rs in CRAFTERS.items()]
+CASES.append(dict(name="CRAFT a full bag: the crafter refuses and takes nothing", voc=4, level=20, stay=3, gap_after=60,
+                  logins=full_steps(), check=full_check))
+
+
 def main():
     if "--list" in sys.argv:
         for n, lv, why in FOES:
