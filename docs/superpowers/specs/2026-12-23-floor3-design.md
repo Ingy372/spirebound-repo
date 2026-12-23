@@ -312,6 +312,11 @@ The riddles are already written (`tools/gen_floor_content.py`), and each now has
 | Rootwell's oldest lamp | the Underwell |
 | The rope post; the memorial | the ropewalk; Lantern Hall |
 | Dewcaps to pick | the verges of Lantern Road |
+| A fishing pool for the Mire Otter | (89, 134), outside Mosswallow Mire, near Sorcha's hut |
+| Three unlit posts for the Fogmoth | outside Wisplight Glade: (110, 84), (174, 88) and (152, 116) |
+
+**Still open:** the life file works out what happens at Hollow Baobab, Firefly Path and Mushroom Ring, and what Waking Root holds. The other
+eight secrets have a riddle, a reward and a place, but nobody has designed what the player does there. FL11 needs that first.
 
 ## 11. Lighting
 

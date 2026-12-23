@@ -113,6 +113,7 @@ QUEST_SPOTS = {   # places the quests in 2026-12-23-floor3-life.md need, on the 
     "the eleven notches": (24, 257), "the Drowned Camp": (223, 284), "Eelwife Marta": (228, 258), "Charcoaler Gunn": (106, 88),
     "cry-hollow, Mantis Lea": (134, 217), "cry-hollow, Mosswallow Mire": (92, 156), "cry-hollow, Wisplight Glade": (134, 116),
     "five dead lamp-posts": (105, 68), "Herbwife Sorcha": (92, 140),
+    "otter pool, Mosswallow Mire": (89, 134), "unlit post, west": (110, 84), "unlit post, east": (174, 88), "unlit post, south": (152, 116),
 }
 GREY = (18, 91, 66, 19)                        # the Grey: the thickest fog on the floor, no monsters' ground
 LANDMARKS = {   # name: spot (each at the end of a road or path, or found by leaving one)
