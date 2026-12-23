@@ -251,6 +251,38 @@ def write_game_sheet(out: Path = GAME, rows=None):
         print("  note:", n)
 
 
+def client_errors():
+    """The install step's last check: today's whole install list goes into a throw-away copy of the client's files and
+    is read back as the client reads it (tools/install_effects.py check). Jay's client is not touched. [] when this PC
+    has no client files."""
+    import json
+    import shutil
+    import tempfile
+    sys.path.insert(0, str(ROOT / "tools"))
+    import install_effects as fx
+    real = ROOT / ".local" / "client" / "data" / "things" / "1511"
+    if not (real / "catalog-content.json").exists():
+        return []
+    with tempfile.TemporaryDirectory() as tmp:
+        things = Path(tmp) / "client" / "data" / "things" / "1511"
+        things.mkdir(parents=True)
+        cat = json.loads((real / "catalog-content.json").read_text())
+        state = json.loads((real / "spirebound_effects.json").read_text()) if (real / "spirebound_effects.json").exists() else {}
+        app = next(c for c in cat if c.get("type") == "appearances")["file"]
+        for f in {"catalog-content.json", "spirebound_effects.json", app, state.get("original", app)}:
+            if (real / f).exists():
+                shutil.copy(real / f, things / f)
+        import contextlib
+        import io
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                fx.install_client(Path(tmp) / "client")
+                fx.check_client(Path(tmp) / "client")
+        except AssertionError as e:
+            return [f"installed in a copy of the client files, the check fails: {e}"]
+    return []
+
+
 def selftest():
     """FB6's proof: one icon that is not an Armoury piece goes the whole way into a throw-away copy of the client files and
     is read back the way the client reads it. Jay's own client files are not touched (checked)."""
@@ -345,6 +377,7 @@ def main():
         return
     if sys.argv[1:] == ["--check"]:
         errors, notes = check_rows()
+        errors += client_errors()
         for n in notes:
             print("note:", n)
         for e in errors:

@@ -589,7 +589,10 @@ def check_client(client: Path) -> None:
         assert v is not None, f"{piece['name']}: item {piece['item']} missing"
         sprites = [x4 for n, w, x, _ in top_fields(v) if n == 2
                    for n3, w3, i3, _ in top_fields(x) if n3 == 3 for n4, w4, x4, _ in top_fields(i3) if n4 == 5]
-        assert len(sprites) == 1 and lo <= sprites[0] <= hi, f"{piece['name']}: item {piece['item']} does not show our icon"
+        # an item that stacks or shimmers has a slot per pile size or frame, and each is given our one picture
+        # (2026-12-23: the check wanted exactly one slot and failed the Frenzied Tusk and thirteen more that were fine)
+        assert sprites and len(set(sprites)) == 1 and lo <= sprites[0] <= hi, \
+            f"{piece['name']}: item {piece['item']} does not show our icon"
     print(f"install_effects check: {len(ours)} sheets decode like the client does; {len(m['effects'])} effects present; "
           f"{len(mm['missiles'])} missile(s) of our own; "
           f"{len(new_looks())} people with their own look")
