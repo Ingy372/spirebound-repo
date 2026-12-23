@@ -919,6 +919,10 @@ class Tester:
             talk += [{"do": "npc", "text": w}, {"do": "wait", "seconds": 2}]
         st = self.play(talk + [{"do": "closeui"}], "hunting task")
         said = " ".join(m for m in self.messages(st) if m.startswith(master))
+        if not said:                                 # (2026-12-23) Bounty Warden Cass, 4 tiles off, answered instead
+            self.to_npc(npc_named(master), f"to {master}", master)
+            st = self.play(talk + [{"do": "closeui"}], "hunting task, again")
+            said = " ".join(m for m in self.messages(st) if m.startswith(master))
         paid = re.search(r"Good work\. (\d+) gold", said)
         if paid and held:
             self.note(f"hunting task handed in: {held['count']} {held['monster']}s, {paid.group(1)} gold")
@@ -976,17 +980,30 @@ class Tester:
         self.learn_prices(self.st)
         bank_name, bank = nearest_npc("Banker", self.st and here(self.st))
         funds = coins(self.st)
-        if bank:
-            self.to_npc(bank, "to the bank", bank_name.replace("NPC ", ""))
+        # (2026-12-23 proof fill_up) Banker Ansel by the guild hall gave no answer to a tester beside him, so it never
+        # learnt its bank gold and bought nothing (one bank answer in the whole 3-hour band run): when a banker is
+        # silent it goes to the next one (Tolliver in the market, Roswyn), as a player would
+        tried = []
+        for name, pos in ([(bank_name, bank)] if bank else []) + [("NPC Banker Tolliver", (1222, 1282, 6)),
+                                                                  ("NPC Banker Roswyn", (1252, 1250, 7))]:
+            if name in tried or len(tried) >= 3:
+                continue
+            tried.append(name)
+            self.to_npc(pos, "to the bank", name.replace("NPC ", ""))
             talk = [{"do": "say", "text": "hi"}, {"do": "wait", "seconds": 2}]
             for w in ("deposit all", "yes", "balance", "bye"):
                 talk += [{"do": "npc", "text": w}, {"do": "wait", "seconds": 2}]
             st = self.play(talk, "bank")
+            heard = None
             for m in self.messages(st):
                 mm = re.search(r"balance is ([\d,]+) gold", m.lower())
                 if mm:
-                    funds = int(mm.group(1).replace(",", ""))
-            self.funds = funds
+                    heard = int(mm.group(1).replace(",", ""))
+            if heard is not None:
+                funds = heard
+                break
+            self.note(f"bank: {name.replace('NPC ', '')} gave no balance; trying another banker")
+        self.funds = funds
         funds -= self.bless_up(funds + coins(self.st))
         plan = self.wants(funds + coins(self.st))          # the shops take coins from the bank as well
         for npc, sells in (("Innkeeper Roan", ("ham",)), ("Fletcher Tamsin", ("arrow",)),
