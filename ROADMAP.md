@@ -113,7 +113,6 @@ Anything with no task got one (FB1 to FB12; FB13 to FB17 added 2026-12-23). The 
 | ~~Hearthgate: the houses' shapes (Q69), then Jay says it looks like a town~~: done 2026-12-23, ten town houses got a wing (49fd05e0), Jay: "approve hearthgate-ten-town-houses-get-a-wing-n3" | N3 | — | | done |
 | ~~Floor 1's eight party caves were one plan~~: each has a plan of its own (537777a9), found by the finishing sweep (43875cd8, rooms dressed, fences closed, two empty upstairs fixed). Done. | — | — | | done |
 | The Underkeep: Jay's call on thinning the column hall. Wing 2, which opens with Floor 2, was walked on a test copy on 2026-12-23 (FB1, `docs/reviews/underkeep-bosses-2026-12-23.md`). | MR2, FB1 | S | 👁 | Jay, free |
-| Inn rooms: one rented in the client, and Jay's second look at the Hunters' Hall rooms he sent back | QA24 | S | 👁 | client, inn-room session |
 | The first custom house set (hearth, rug and the rest) | HB12 | L | 👁 | Fable art |
 
 ### C. Monsters (built, tested, in our own looks)
@@ -206,7 +205,7 @@ Who can do it: **Jay** = Jay himself; **client** = the game client on Jay's PC (
 - [ ] **BT7 Jay's weekend sheet** (new, 2026-12-22): one plain page for Jay: start the server, open friend access, send the invite, what to do if it breaks (restart, restore), and how to end the weekend (the wipe). Done when: the page is in docs/playtests/beta/ and linked from `WEEKLY_REPORT.md`. *Opus now, after BT1 to BT6.* *(2026-12-22: draft for the lead in `docs/playtests/beta/weekend-sheet.md`; dates in brackets, checked against BT1 to BT6 once they are done.)* *(2026-12-22, lead: the friends fell through, so the beta may be Jay alone; no longer urgent. Done-when unchanged.)*
 - **R0 / 1.21** (Jay plays the first hour on the beta build before friends do): the cheapest way to catch a blocker. *Jay.*
 - **NR16 / NF2** (levels 20 to 30, the casters behind the plan and short of potions): friends who play a caster will feel it by Sunday. *night.*
-- **The client looks owed since the last restarts:** (MW6, MW7, MW8's walk and HB19b done 2026-12-23) QA24 (rent an inn room), RW2's party kill and keepsake, HB19b's banners, SH2's autopilot round, NR15b's halter line. Friends will walk these places. *client (one session, one pass, after BT1 is live).*
+- **The client looks owed since the last restarts:** (MW6, MW7, MW8's walk, HB19b and QA24 done 2026-12-23) RW2's keepsake icons, SH2's autopilot round, NR15b's halter line. Friends will walk these places. *client (one session, one pass, after BT1 is live).*
 - **AI2k2** (alerts on Jay's phone): a crash at night would otherwise go unnoticed until morning. *Jay (a Discord webhook address in `server/local.env`).*
 - **R13b, HL7** (Floor 2's grounds and bosses walked at their levels): only for a friend who gets that far. *client.*
 - **6.3** (a quest offer heard in a real client): only if a friend plays in Portuguese or Spanish. *client.* *(2026-12-22: the herd lines and the beta sweep are done, job 7 below.)*
@@ -457,7 +456,7 @@ The order for everything still open on Floors 1 and 2. The tasks themselves stay
 | 2 | Class outfits to hand-drawn standard | OA1, OA2, WB2, then OA3 | waits for the art session |
 | 2 | Floor 2's own monsters | HL9 (HL15 done 2026-12-22; its client proof HL19) | waits for the art session; HL19 waits for the night server |
 | 2 | Floor 2's economy and its boss | J5b, FW4 | J5b's Floor 2 part done (the rest waits for Floors 3 and up); FW4 done 2026-12-22 (ten Pilots killed the Aurochs in 4.0 minutes against the model's 3.1) |
-| 2 | Homes | QA24, HB12, HB14, HB6b | QA24 built (renting a room in the client left), QA26 done 2026-12-22; HB12, HB14 and HB6b wait for art or a gardening system |
+| 2 | Homes | HB12 | QA24, HB14 and HB6b done 2026-12-23, QA26 2026-12-22; HB12 waits for art |
 | 3 | Art that players chase | WA9, AI2i2, N6, QA25 | after the outfits |
 | 3 | The testers as a party, on a schedule | NR4, NR5, NR8 | NR4's party played seven times 2026-12-22 (the Gate Hound every time, the Axe-Lord not yet); NR8 has only the party proof left; NR5 not installed |
 | 3 | The other languages | 6.3 / 6.3b | Floors 1 and 2 done; this week's herd lines and a client check left |
@@ -576,7 +575,6 @@ Art, not code, sets the launch date: only 13 monsters are ours.
 
 ## Step 4i — From Jay's answers of 2026-12-08 ("ill take your recommendation for all 36 open questions")
 
-- [ ] **QA24 About three times more houses, and rentable inn rooms** (Q20): more ordinary houses on the real maps, plus cheap rooms in each town's inn that give the portal, workshop and Fortune Hall table. Done when: designed, built on Floor 1, and a room is rented by a real character. Built 2026-12-21 (design `docs/superpowers/specs/2026-12-21-more-houses-and-inn-rooms-design.md`): 90 new houses in seven hamlets (`maps/hamlets.py`, numbers 2001 up), three rooms upstairs in each inn (`maps/inn_rooms.py`, 2201-2203 and 2211-2213, 150 gold a week) and the "room" tier (one portal, no mannequin, trophy stands or Open House). Waits on: renting a room in the client after the next live restart. *(2026-12-22: Jay approved the seven hamlets ("approve more-houses-seven-new-hamlets-on-floor-1-qa24-wa") and QA26's last houses ("qa26 approved"); the inn rooms were sent back ("same thing for the second image. broken counter tops and walls arent finished"), fixed by rule in b3c36bb3 and back on the approvals page for his look.)* *(2026-12-23, client: a test character on the test copy rented The Lantern and Lark's room 1 with !buyhouse at its door, for 13,000 gold: 13 tiles at Floor 1's 1,000 a tile, as any house; `!house` inside lists 1 portal, no mannequin, trophy stands or Open House, rent 150 a week. Pictures in `.local/review/item5/`. Still waits on Jay's second look at the rooms.)*
 - [ ] **QA25 Azhrakkar's own look** (Q24): deep red and black, no goat head, a chained halberd; size and sweep kept. Done when: drawn with the art tools, approved by Jay and in the game.
 
 ## Step 4j — The Armoury, and sword skills shelved (Jay, 2026-12-11)
