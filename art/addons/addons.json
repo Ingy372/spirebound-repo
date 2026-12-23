@@ -1011,10 +1011,16 @@
   }
  },
  "arcanist_a2": {
-  "frozen": true
+  "hand": "arcanist_gauntlets",
+  "ramps": "arcanist",
+  "covers_head": false,
+  "per_frame": true
  },
  "arcanist_m_a2": {
-  "frozen": true
+  "hand": "arcanist_gauntlets",
+  "ramps": "arcanist_m",
+  "covers_head": false,
+  "per_frame": true
  },
  "mystic_a2": {
   "frozen": true
@@ -1339,17 +1345,5 @@
     ]
    ]
   }
- },
- "arcanist_n2": {
-  "hand": "arcanist_gauntlets",
-  "ramps": "arcanist",
-  "covers_head": false,
-  "per_frame": true
- },
- "arcanist_m_n2": {
-  "hand": "arcanist_gauntlets",
-  "ramps": "arcanist_m",
-  "covers_head": false,
-  "per_frame": true
  }
 }

@@ -1,5 +1,5 @@
-"""The Arcanist's addon 2 (DRAFT; Jay's pick from the sketches, 2026-12-22: "A for the arcanist."): the Ember
-Gauntlets, drawn by hand.
+"""The Arcanist's addon 2 (Jay's pick from the sketches, 2026-12-22: "A for the arcanist."; approved the same day:
+"gauntlets are good, install them"): the Ember Gauntlets, drawn by hand.
 
 Plated gauntlets of blackened steel with a thin gilt cuff rim, from the elbow to the knuckles on both arms: a flared cuff at the elbow that stands a pixel
 proud of the sleeve, two plates, and between the plates seams that glow (a red-orange seam with a hot core). The
@@ -123,6 +123,16 @@ CAST_E = [(48, 38, "oYIo"),            # the flared cuff stands a pixel above th
           (52, 39, "oKKkKEikIikIio"),  # the fist is held three pixels forward of the base hand, so the upright
           (53, 40, "ooKKekKikKiko"),   # flame clears the chest (Jay: "it should be up and down in the hand")
           (54, 42, "oooKKKKKKoo")]
+# Riding, the fist is held in at the chest (three pixels back), so the flame stands over the saddle's front and not in
+# the mount's neck (checked on the mount stage with the Fell Pony and the three playtest mounts).
+CAST_E_RIDE = [(48, 38, "oYIo"),
+               (49, 38, "oYiKIo"),
+               (50, 38, "ogkKIieo"),
+               (51, 38, "oGKKikXIio"),
+               (52, 39, "oKKkKEikIio"),
+               (53, 40, "ooKKekKiko"),
+               (54, 42, "oooKKKo")]
+RIDE_FLAME_X = {"E": 44, "W": 20}
 COVER_E = [(47, 44, "utu"), (48, 44, "tut"), (49, 44, "utu"), (50, 46, "uu")]     # the base flame, painted out
 OFF_E = [(36, 45, "Yg"),
          (37, 44, "IikK"),
@@ -182,18 +192,30 @@ def plate_arm(c, pm, arm, length=7.5):
     for y, x in zip(*np.nonzero(A | C | H)):
         r[y, x] = float(np.hypot(x - F[0], y - F[1]))
         G[y, x] = H[y, x] or r[y, x] <= length
+    if G.sum() < 4:                                 # a sliver of arm behind the body: nothing to plate
+        return
     inside = lambda x, y: 0 <= x < 64 and 0 <= y < 64 and G[y, x]  # noqa: E731
-    seam = [(x, y) for y, x in zip(*np.nonzero(G)) if 3.2 <= r[y, x] < 4.3 and not H[y, x]]
+
+    def run(x, y, dx, dy):                          # how many of the gauntlet's pixels lie that way, this one included
+        n = 0
+        while inside(x, y):
+            n, x, y = n + 1, x + dx, y + dy
+        return n
+
+    seam = [(x, y) for y, x in zip(*np.nonzero(G)) if 3.2 <= r[y, x] < 4.3 and not H[y, x]] if G.sum() >= 10 else []
     core = min(seam, key=lambda q: (q[0] - np.mean([s[0] for s in seam])) ** 2 + (q[1] - np.mean([s[1] for s in seam])) ** 2) if seam else None
+    rim = [(x, y) for y, x in zip(*np.nonzero(G)) if r[y, x] >= 6.5 and not H[y, x]]
+    if len(rim) < 2:
+        rim = []
     for y, x in zip(*np.nonzero(G)):
-        lit = (not inside(x - 1, y)) + (not inside(x, y - 1))
-        shade = (not inside(x + 1, y)) + (not inside(x, y + 1))
+        lit = min(run(x, y, -1, 0), run(x, y, 0, -1))          # 1 = on the lit edge (upper left), 2 = next to it
+        shade = min(run(x, y, 1, 0), run(x, y, 0, 1))          # 1 = on the shaded edge
         if (x, y) in seam:
-            t = "X" if (x, y) == core else "E" if lit + shade == 0 or lit else "e"
-        elif r[y, x] >= 6.5 and not H[y, x]:
-            t = "Y" if lit > shade else "G" if shade > lit else "g"
-        else:
-            t = ("I" if lit == 2 else "i") if lit > shade else "K" if shade > lit else "k"
+            t = "X" if (x, y) == core else "e" if shade == 1 and lit > 1 else "E"
+        elif (x, y) in rim:
+            t = "Y" if lit == 1 else "G" if shade == 1 else "g"
+        else:                                       # the standing drawing's own order across a plate: I i k K
+            t = "I" if lit == 1 and shade > 1 else "K" if shade == 1 and lit > 1 else "i" if lit <= 2 else "k"
         c.put(x, y, c.col(*T[t]))
 
 
@@ -209,7 +231,7 @@ def moved(spec, dx, dy):
     return [(y + dy, x + dx, s) for y, x, s in spec]
 
 
-def draw(d, frame=0, base="arcanist"):
+def draw(d, frame=0, base="arcanist", with_flame=True, riding=False):
     key = f"{d}_{frame}"
     c = D.Canvas(base)
     pm = P.parts(base, key)
@@ -226,7 +248,7 @@ def draw(d, frame=0, base="arcanist"):
     if d == "S":
         rows(c, moved(CAST_S[:6], dx, dy))
     elif d == "E":
-        rows(c, moved(CAST_E, dx, dy))
+        rows(c, CAST_E_RIDE if riding else moved(CAST_E, dx, dy))
     elif d == "N":
         plate_arm(c, pm, "arm_b")
     else:                                           # the far fist, behind the head
@@ -236,6 +258,10 @@ def draw(d, frame=0, base="arcanist"):
         on = fist.px[..., 3] > 0
         c.px[on] = fist.px[on]
     c.outline(keep_inside=~body)
+    if not with_flame:                              # the plates alone (the riding frames place their own flame)
+        if d == "S":
+            rows(c, moved(CAST_S[6:], dx, dy))
+        return c
     x0, y0, lean, mirror = FLAME_AT[d]
     fl = D.Canvas(base)
     if d == "E":
@@ -249,14 +275,55 @@ def draw(d, frame=0, base="arcanist"):
         fl.px[body & ~ember] = 0
     on = fl.px[..., 3] > 0
     c.px[on] = fl.px[on]
-    # whatever is left of the base's own small flame: into the new flame where it touches it, else painted out
+    cover(c, ember, COVER[d])
+    return c
+
+
+def cover(c, ember, tone):
+    """Whatever is left of the base's own small flame: into the new flame where it touches it, else painted out."""
     have = c.px[..., 3] > 0
     blaze = {tuple(v[:3]) for v in c.r["blaze"]}
     for y, x in zip(*np.nonzero(ember & ~have)):
         touch = any(0 <= y + j < 64 and 0 <= x + k < 64 and tuple(int(v) for v in c.px[y + j, x + k, :3]) in blaze and c.px[y + j, x + k, 3]
                     for j in (-1, 0, 1) for k in (-1, 0, 1))
-        c.put(x, y, D.OUTLINE if not COVER[d] else c.col("blaze", 2) if touch else c.col(*COVER[d]))
-    return c
+        c.put(x, y, D.OUTLINE if not tone else c.col("blaze", 2) if touch else c.col(*tone))
+
+
+def ride_export(base, R, allf, dst):
+    """The riding overlays (called by art/studio/vanguard_ride/ride.py --export, R is that module set to this look).
+    The plates ride as every addon does: the standing east and west drawings moved onto the saddle, south and north
+    those turned about the diagonal. The flame is never turned with the figure: it is drawn again, straight up and
+    down from the fist, in every view and every frame, and flickers as it does on foot."""
+    ramp = {tuple(v[:3]) for v in D.ramps(base)["ember"]}
+    for d in "EW":
+        r = R.load(R.OUT / f"{base}_ride" / "frames" / f"{d}_0.png")
+        b0 = R.pushed(R.load(R.OUT / base / "bench_base" / f"{d}_0.png"))
+        pl = R.pushed(draw(d, 0, base, with_flame=False, riding=True).px)
+        pl[(r != b0).any(-1)] = 0                   # where the pose moved the figure the standing drawing no longer fits
+        bob = R.back_bob(d)
+        _x0, y0, _lean, mirror = FLAME_AT[d]
+        x0 = RIDE_FLAME_X[d]
+        for k in range(9):
+            dx, dy = R.SEAT[d]
+            dy += bob[k]
+            plates, _ = R.moved(pl, dx, dy)
+            fx, fy = x0 - R.PUSH + dx + 4, y0 - R.PUSH + dy + 14          # the pixel under the flame's foot: the fist
+            for view, turn in ((d, False), ("S" if d == "E" else "N", True)):
+                fig = allf[view][k]
+                body = fig[..., 3] > 0
+                ember = body & np.isin(fig[..., 0].astype(int) * 65536 + fig[..., 1].astype(int) * 256 + fig[..., 2],
+                                       [a * 65536 + b * 256 + c_ for a, b, c_ in ramp])
+                c = D.Canvas(base)
+                c.px[:] = np.ascontiguousarray(plates.transpose(1, 0, 2)) if turn else plates
+                px, py = (fy, fx) if turn else (fx, fy)
+                fl = D.Canvas(base)
+                flame(fl, px - 4, py - 14, [0], mirror=mirror, frame=k)
+                if d == "W":                        # the far hand's flame stands behind the rider
+                    fl.px[body & ~ember] = 0
+                on = fl.px[..., 3] > 0
+                c.px[on] = fl.px[on]
+                cover(c, ember, COVER[view])
+                Image.fromarray(c.px).save(dst / f"{view}_{k}.png")
 
 
 def composite(base, d, frame=0, a1=True):

@@ -1,6 +1,6 @@
 {
  "version": {
-  "commit": "31a4e808",
+  "commit": "d044830d",
   "date": "2026-12-22",
   "built": "2026-12-22"
  },
@@ -16656,7 +16656,7 @@
    "quests": [
     "The Builders' Stones",
     "Outfit: Magister's Mantle",
-    "Outfit: Floating Grimoire"
+    "Outfit: Ember Gauntlets"
    ],
    "sells": [],
    "buys": [],
@@ -17328,7 +17328,7 @@
    "title": "Outfit: Magister's Mantle"
   },
   {
-   "name": "Outfit: Floating Grimoire",
+   "name": "Outfit: Ember Gauntlets",
    "giver": "Vesper",
    "floor": 1,
    "requirements": [
@@ -17338,17 +17338,17 @@
    "target": "The Page-Thief",
    "count": 1,
    "steps": [
-    "Talk to Vesper and accept: One hexer on the Bandit Road carries a stolen book of the builders. The others call her the Page-Thief, and she hides behind them until they start to fall. Bring down fifteen hexers, then take the book from her, and I'll bind it for you. Will you?",
+    "Talk to Vesper and accept: One hexer on the Bandit Road carries a stolen book of the builders. The others call her the Page-Thief, and she hides behind them until they start to fall. Bring down fifteen hexers, then take the book from her: it tells how the builders bound fire into steel, and I'll forge you the ember gauntlets by it. Will you?",
     "Bring down 15 Hedge Hexers on the Bandit Road (north-east of Hearthgate) until the Page-Thief comes out, then take the book from her: 0 of 1.",
     "Return to Vesper and say 'report'."
    ],
    "rewards": [
     "12,000 experience",
-    "the Floating Grimoire outfit addon"
+    "the Ember Gauntlets outfit addon"
    ],
-   "page": "wiki/quest-outfit-floating-grimoire.html",
+   "page": "wiki/quest-outfit-ember-gauntlets.html",
    "kind": "Quest",
-   "title": "Outfit: Floating Grimoire"
+   "title": "Outfit: Ember Gauntlets"
   },
   {
    "name": "Outfit: Moonkeeper's Stole",

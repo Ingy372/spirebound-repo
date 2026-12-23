@@ -229,6 +229,17 @@ def main(argv):
                 continue
             dst = OUT / f"{NAME}_a{a}" / "ride"
             dst.mkdir(parents=True, exist_ok=True)
+            conf = json.loads((ROOT / "art" / "addons" / "addons.json").read_text(encoding="utf-8")).get(f"{NAME}_a{a}", {})
+            if conf.get("per_frame"):                      # a piece posed frame by frame exports its own riding frames
+                import importlib.util                      # (a flame must stand upright in every view, never turned)
+                folder = ROOT / "art" / "addons" / conf["hand"]
+                sys.path.insert(0, str(folder))
+                spec = importlib.util.spec_from_file_location(f"addon_{conf['hand']}", folder / "draw.py")
+                piece = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(piece)
+                piece.ride_export(NAME, sys.modules[__name__], allf, dst)
+                print(f"exported addon {a} to {dst} (posed by art/addons/{conf['hand']}/draw.py)")
+                continue
             for d in "EW":
                 r = load(OUT / f"{NAME}_ride" / "frames" / f"{d}_0.png")
                 base = pushed(load(OUT / NAME / "bench_base" / f"{d}_0.png"))

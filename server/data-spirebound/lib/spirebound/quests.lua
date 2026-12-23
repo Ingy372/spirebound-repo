@@ -159,7 +159,7 @@ end
 -- it'll give us more content for quests"). Two quests per class, only for that class (vocation = base vocation id:
 -- 1 Arcanist, 2 Mystic, 3 Ranger, 4 Vanguard), each from a townsperson who fits the class. Addon 1 hunts a ground's
 -- elite (the rare lone leader), addon 2 needs addon 1 and a harder ground. The reward unlocks the addon on both the
--- man's and the woman's body of the class outfit (ClassOutfits.giveAddon). Art approved by Jay 2026-11-25/26; the Vanguard's pair replaced 2026-12-08 (Jay: "Love it."), and addon 1 of the other three the same day; the Ranger's addon 2 is the Hawk Cowl from 2026-12-22 (Jay: "chimney and hawk cowl are approved") (Jay: "i like the gold trim and cloak on the ranger but nothing else, i like the cloak on the arcanist but nothing else, and the cloak on the mystic and the owl").
+-- man's and the woman's body of the class outfit (ClassOutfits.giveAddon). Art approved by Jay 2026-11-25/26; the Vanguard's pair replaced 2026-12-08 (Jay: "Love it."), and addon 1 of the other three the same day; the Ranger's addon 2 is the Hawk Cowl from 2026-12-22 (Jay: "chimney and hawk cowl are approved") and the Arcanist's the Ember Gauntlets from the same day (Jay: "gauntlets are good, install them") (Jay: "i like the gold trim and cloak on the ranger but nothing else, i like the cloak on the arcanist but nothing else, and the cloak on the mystic and the owl").
 -- Levels and targets are Claude's call (Jay can veto).
 for _, q in ipairs({
 	{ id = "o_van1", vocation = 4, addon = 1, addonName = "the Commander's Cape", giver = "Captain Dorrow", storage = 51201, killStorage = 51211,
@@ -190,13 +190,13 @@ for _, q in ipairs({
 		offer = "The builders' stones answer to light. In the Shard Fields lives a prism shardling, grown huge on the tower's light. Shatter it and bring me its heart: I'll set it in a magister's mantle for you. Will you?",
 		step = "Shatter the Prism Shardling in the Shard Fields (south-east of Hearthgate): %d of %d.",
 		thanks = "Its heart still hums. There: the Magister's Mantle, with the heart for its pendant. Wear it well, Arcanist." },
-	{ id = "o_arc2", vocation = 1, addon = 2, addonName = "the Floating Grimoire", giver = "Vesper", storage = 51206, killStorage = 51216,
+	{ id = "o_arc2", vocation = 1, addon = 2, addonName = "the Ember Gauntlets", giver = "Vesper", storage = 51206, killStorage = 51216,
 		-- AD5: the Page-Thief comes out after 15 hexers fall on the Bandit Road
 		target = "The Page-Thief", count = 1, minLevel = 22, requires = "o_arc1", exp = 12000,
 		hunt = { kind = "Hedge Hexer", plural = "Hedge Hexers", count = 15, ground = "bandit_road" },
-		offer = "One hexer on the Bandit Road carries a stolen book of the builders. The others call her the Page-Thief, and she hides behind them until they start to fall. Bring down fifteen hexers, then take the book from her, and I'll bind it for you. Will you?",
+		offer = "One hexer on the Bandit Road carries a stolen book of the builders. The others call her the Page-Thief, and she hides behind them until they start to fall. Bring down fifteen hexers, then take the book from her: it tells how the builders bound fire into steel, and I'll forge you the ember gauntlets by it. Will you?",
 		step = "Bring down 15 Hedge Hexers on the Bandit Road (north-east of Hearthgate) until the Page-Thief comes out, then take the book from her: %d of %d.",
-		thanks = "Every page, and not one torn. The book is bound, and it has chosen you: the Floating Grimoire." },
+		thanks = "Every page, and not one torn. The fire is bound in the steel, and it answers to you: the Ember Gauntlets." },
 	{ id = "o_mys1", vocation = 2, addon = 1, addonName = "the Moonkeeper's Stole", giver = "Fisher Corwin", storage = 51207, killStorage = 51217,
 		target = "Mossback Snapper", count = 1, minLevel = 14, exp = 6000,
 		offer = "The marsh folk crown a healer who frees the reeds. An old mossback snapper has choked Reedmarsh for years. Free the marsh of it and I'll weave you the moonkeeper's stole. Will you?",

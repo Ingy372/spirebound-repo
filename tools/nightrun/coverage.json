@@ -226,7 +226,7 @@
    "not_tested": "player fights: one tester hitting another is not built yet (roadmap PT4b); every zone, boss rooms (no PvP, Jay 2026-12-22) included, is played with two real characters by tools/ai4_review.py (cases PVP and BOSSPVP)"
   },
   "quests.lua": {
-   "test": "autoloot is on for new characters; quest talk from the Next upgrade line; a band run's tester is made the player of its level (NR16, prove.py real_player): the upgrade quests done up to it, and the temper and Iron for the Stair armour it has earned reported to Captain Dorrow and Hunter Brannoch in the game",
+   "test": "autoloot is on for new characters; quest talk from the Next upgrade line; a band run's tester is made the player of its level (NR16, prove.py real_player): the upgrade quests done up to it, and the temper and Iron for the Stair armour it has earned reported to Captain Dorrow and Hunter Brannoch in the game; the class addon quests (the eight o_ quests: the Ember Gauntlets, the Hawk Cowl and the rest) are not played by the testers, who hunt no named addon target: the in-game tests give and check the addons (tests/test_addon_hunts.lua, tests/test_quests.lua)",
    "evidence": "loot: Loot of|tempered|The iron's back"
   },
   "remix.lua": {

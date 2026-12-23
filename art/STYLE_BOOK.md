@@ -355,6 +355,10 @@ What Jay approved:
   and down in the hand. other than that i love it". Approved direction: blackened steel plates, ember-red seams with
   a warm core, a thin gilt cuff rim, and the tall hand flame (red rim to a small white-hot core) standing straight up
   and down from the hand in every view; the hand is held clear of the body so the flame is, never a leaning flame.
+  **Approved and installed as addon 2**, Jay on the four standing views, 2026-12-22: "gauntlets are good, install
+  them". The Floating Grimoire is retired. South and east are hand-drawn; in the walk the flame follows the casting
+  hand and flickers through eight frames, and the swinging arm is plated by rule along the arm (fist, plate, glowing
+  seam, plate, gilt rim). Riding, the flame is drawn upright again in every view, never turned with the figure.
 
 ## chime_hart_east (2026-12-20, the Chime Hart, a mount built on a Tibia base)
 
