@@ -103,5 +103,7 @@ Hours to climb each floor's levels for someone who always hunts with a task, by 
 | 9 | 40.0 h | 24 min | 24.0 h | 25.8 h | 31.1 h | 40 h |
 | 10 | 45.0 h | 24 min | 26.8 h | 28.9 h | 34.9 h | 45 h |
 
+Floor 1's last levels (31-35) hunted only at Dusk: 2.4 h without tasks; with a band task always taken (one takes 23 min) 1.5 h at 1 h a day, 1.6 h at 2 h a day, 1.9 h at 8 h a day (tools/gen_dusk.py; held to 55% of its 2 h least).
+
 ## Checks
 All checks pass.

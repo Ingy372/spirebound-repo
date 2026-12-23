@@ -222,6 +222,23 @@ def band_hours_at_dusk():
     return sum((xp_for(l + 1) - xp_for(l)) / (best * stage(l)) for l in range(*BAND))
 
 
+def band_task_hours():
+    """The band's average task at Taskmaster Rhen, in hours of Dusk hunting (the 60 Dusk kills, or two writs' elites)."""
+    m = model()
+    kph = sum(v["kph"] for v in m.values()) / len(m)
+    hours = [t["count"] / kph if t["kind"] == "dusk" else t["count"] * (ELITE_AFTER / kph + 0.1) for t in BAND_TASKS]
+    return sum(hours) / len(hours)
+
+
+def band_hours_at_dusk_tasks():
+    """{hours a day: plan hours} for levels 31-35 hunting only at Dusk with a band task always taken: the game pays the
+    day's first three hand-ins (the daily tasks) 100/70/70% of their kills' base experience and every later one the
+    share (lib/spirebound/tasks.lua, Jay Q170), on top of the kills; counted the way tools/balance.py counts each floor."""
+    from balance import task_day_hours, TASK_HOURS_A_DAY
+    plain, th = band_hours_at_dusk(), band_task_hours()
+    return {h: task_day_hours(plain, th, h) for h in TASK_HOURS_A_DAY}
+
+
 def writ_fee():
     _, gold = targets()
     return int(round(gold * WRIT_FEE_MINUTES / 60 / 100) * 100)
@@ -339,6 +356,13 @@ def problems():
     hours = band_hours_at_dusk()
     if hours < BAND_HOURS_MIN:
         out.append(f"dusk: levels {BAND[0]}-{BAND[1]} would take {hours:.1f} plan hours at Dusk, under {BAND_HOURS_MIN}")
+    # With a task always taken the dailies make the band faster on purpose (Jay, Q170: "accept the faster pace"): held to
+    # the same guard as every floor's climb, TASK_CLIMB_FLOOR of the band's least hours (2026-12-23: 1.5-1.9 h of 2.0).
+    from balance import TASK_CLIMB_FLOOR
+    for h, th in band_hours_at_dusk_tasks().items():
+        if th < TASK_CLIMB_FLOOR * BAND_HOURS_MIN:
+            out.append(f"dusk: levels {BAND[0]}-{BAND[1]} would take {th:.1f} plan hours at Dusk with tasks ({h} h a day), "
+                       f"under {TASK_CLIMB_FLOOR:.0%} of {BAND_HOURS_MIN}")
     for t in band_task_rows():
         if t["gold"] > t["cap"]:
             out.append(f"dusk: task {t['id']} pays {t['gold']}, over the task rule's {t['cap']}")
@@ -358,6 +382,8 @@ if __name__ == "__main__":
     m = build()
     print(f"wrote {OUT_LUA.name}: {len(m)} Dusk grounds, writ fee {writ_fee()} gold, elite experience {elite_xp()}, "
           f"levels {BAND[0]}-{BAND[1]} at least {band_hours_at_dusk():.1f} plan hours at Dusk")
+    print(f"  with a task always taken (a task takes {band_task_hours() * 60:.0f} min): "
+          + ", ".join(f"{h} h a day {v:.1f} h" for h, v in band_hours_at_dusk_tasks().items()))
     for gid, v in m.items():
         print(f"  {gid}: health x{v['hp_times']}, hits x{v['hit_times']}, {v['kph']} kills/h, +{v['bonus_xp']} xp "
               f"+{v['bonus_gold']} gold a kill -> {v['xp_h']} xp/h, {v['gold_h']} gold/h; danger {v['load']}/{v['deep']}")

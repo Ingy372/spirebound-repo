@@ -640,6 +640,10 @@ def write(rows, problems, tasks):
           "|---" * (4 + len(TASK_HOURS_A_DAY)) + "|",
           *[f"| {n} | {v['plain']:.1f} h | {v['task_hours'] * 60:.0f} min | " + " | ".join(f"{v['climb'][h]:.1f} h" for h in TASK_HOURS_A_DAY)
             + f" | {TARGETS[n]['hours']} h |" for n, v in task_hours_by_floor(rows, tasks).items()], "",
+          (lambda d: f"Floor 1's last levels ({d.BAND[0]}-{d.BAND[1]}) hunted only at Dusk: {d.band_hours_at_dusk():.1f} h without "
+           f"tasks; with a band task always taken (one takes {d.band_task_hours() * 60:.0f} min) "
+           + ", ".join(f"{v:.1f} h at {h} h a day" for h, v in d.band_hours_at_dusk_tasks().items())
+           + f" (tools/gen_dusk.py; held to {TASK_CLIMB_FLOOR:.0%} of its {d.BAND_HOURS_MIN:g} h least).")(__import__("gen_dusk")), "",
           *([f"**Warnings (the guard, {TASK_CLIMB_FLOOR:.0%} of the target):**"] + ["- " + w for w in WARNINGS] + [""] if WARNINGS else []),
           "## Checks", "All checks pass." if not problems else "**Problems:**\n" + "\n".join("- " + p for p in problems)]
     (ROOT / "BALANCE.md").write_text("\n".join(L) + "\n", encoding="utf-8")
