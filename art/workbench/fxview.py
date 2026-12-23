@@ -8,6 +8,7 @@ rank look is called finished its three ranks are looked at here, frame by frame.
   python art/workbench/fxview.py effect 35 CONST_ME_FIREAREA SpireFx.STEEL_ARC    # frames in a row, 3x, on grass-grey
   python art/workbench/fxview.py missile CONST_ANI_SNIPERARROW 49
   python art/workbench/fxview.py ranks                                             # the 12 signature spells, rank 1/2/3
+  python art/workbench/fxview.py classes                                           # one sheet per class: every spell's effects, ours or stock
   python art/workbench/fxview.py selftest
 
 Pictures hold the client's own (stock) effects and stay under .local/review/tools/fxview/ (never committed).
@@ -201,6 +202,94 @@ def ranks():
     print("\n".join(lines))
     print(f"pictures: {OUT / 'rank_looks_1.png'} ... ({(len(sheets) + 3) // 4} pages)")
 
+# ------------------------------------------------------------------------------------------------ class sheets
+ANY_FIELD = re.compile(r"\b(cast|shoot|effect|impact2|aura|warn|burstEffect|ringFx|skyshot)\s*=\s*(CONST_(?:ME|ANI)_\w+|SpireFx\.\w+)")
+CLASS_NAMES = {"V": "Vanguard", "R": "Ranger", "A": "Arcanist", "M": "Mystic"}
+
+
+def class_spells():
+    """{class letter: [(level, name, [(field, look name)])]} for every spell row, with every look its line names
+    (the rank looks of a signature spell included, each once)."""
+    out = {k: [] for k in CLASS_NAMES}
+    for line in SPELLS.read_text(encoding="utf-8").splitlines():
+        if not line.lstrip().startswith("{ name"):
+            continue
+        name = re.search(r'name = "([^"]+)"', line).group(1)
+        voc = re.search(r"voc = \{([^}]*)\}", line)
+        level = re.search(r"\blevel = (\d+)", line)
+        looks = []
+        for pair in ANY_FIELD.findall(line):
+            if pair not in looks:
+                looks.append(pair)
+        for letter in re.findall(r"\b([VRAM])\b", voc.group(1) if voc else ""):
+            out[letter].append((int(level.group(1)) if level else 0, name, looks))
+    for k in out:
+        out[k].sort(key=lambda r: (r[0], r[1]))
+    return out
+
+
+def classes():
+    """One sheet (in pages) per class: every spell with every effect and missile it shows today, each marked OURS
+    (drawn by us, SpireFx) or stock (Tibia's own), so Jay can say which read as nothing special (SP1)."""
+    OUT.mkdir(parents=True, exist_ok=True)
+    lines = []
+    for letter, spells in class_spells().items():
+        rows = []
+        for level, name, looks in spells:
+            cells, x = [], 0
+            for field, word in looks:
+                try:
+                    tid, _ = resolve(word)
+                except SystemExit:
+                    continue
+                fs = frames(tid, 4 if field in ("shoot", "skyshot") else 3)
+                if field in ("shoot", "skyshot"):
+                    fs = fs[:3]
+                ours = word.startswith("SpireFx.")
+                cells.append((field, word.replace("CONST_ME_", "").replace("CONST_ANI_", "").replace("SpireFx.", ""), tid, ours,
+                              strip(fs[:8], 2) if fs else None))
+                lines.append(f"{CLASS_NAMES[letter]} | level {level} | {name} | {field} | {word} = {tid} | {'OURS' if ours else 'stock'}")
+            w = max(700, sum((c[4].width if c[4] else 60) + 10 for c in cells) + 12)
+            h = max([64 * 2] + [c[4].height for c in cells if c[4]]) + 34
+            row = Image.new("RGB", (w, h), (150, 150, 150))
+            d = ImageDraw.Draw(row)
+            d.text((6, 2), f"level {level}   {name}" + ("" if cells else "   (shows no effect of its own)"), fill=(20, 20, 60))
+            x = 6
+            for field, label, tid, ours, im in cells:
+                d.text((x, 16), f"{field}: {label} ({tid}) " + ("OURS" if ours else "stock"), fill=(0, 90, 0) if ours else (90, 30, 30))
+                if im:
+                    row.paste(im, (x, 30))
+                    if ours:
+                        d.rectangle((x - 1, 29, x + im.width, 30 + im.height), outline=(0, 140, 0))
+                x += max((im.width if im else 60), 150) + 10
+            rows.append(row.crop((0, 0, max(700, x + 6), h)))
+        page, n, y, part = 1, 0, 0, []
+
+        def flush():
+            nonlocal page, part
+            if not part:
+                return
+            sheet = Image.new("RGB", (max(r.width for r in part), sum(r.height for r in part) + 22), (150, 150, 150))
+            ImageDraw.Draw(sheet).text((6, 4), f"{CLASS_NAMES[letter]}: every spell's effects today (green box = ours, the rest Tibia's stock), page {page}",
+                                       fill=(0, 0, 0))
+            yy = 22
+            for r in part:
+                sheet.paste(r, (0, yy))
+                yy += r.height
+            sheet.save(OUT / f"class_{CLASS_NAMES[letter].lower()}_{page}.png")
+            page, part = page + 1, []
+        for r in rows:
+            if sum(q.height for q in part) + r.height > 1900:
+                flush()
+            part.append(r)
+        flush()
+        print(f"{CLASS_NAMES[letter]}: {len(spells)} spells, {page - 1} page(s)")
+    (OUT / "class_effects.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    ours = sorted({l.split(" | ")[4] for l in lines if l.endswith("OURS")})
+    stock = sorted({l.split(" | ")[4] for l in lines if l.endswith("stock")})
+    print(f"{len(ours)} of our own looks in use, {len(stock)} stock looks in use; list: {OUT / 'class_effects.txt'}")
+    print(f"pictures: {OUT / 'class_vanguard_1.png'} ...")
+
 
 def selftest():
     s = signature_spells()
@@ -209,6 +298,9 @@ def selftest():
     assert spirefx()["STEEL_ARC"] == 401
     hs = dict(s)["Heavy Strike"]
     assert hs[0].get("effect") and hs[1] != hs[0], "Heavy Strike's rank 2 look was not read"
+    cs = class_spells()
+    assert all(len(cs[k]) >= 20 for k in cs), {k: len(v) for k, v in cs.items()}
+    assert any(w == "SpireFx.STEEL_ARC" for _, _, looks in cs["V"] for _, w in looks), "no Vanguard spell shows our steel arc"
     print("fxview selftest: ok")
 
 
@@ -221,6 +313,8 @@ def main(argv):
         show(argv[1:], 4)
     elif argv[0] == "ranks":
         ranks()
+    elif argv[0] == "classes":
+        classes()
     elif argv[0] == "selftest":
         selftest()
     else:
