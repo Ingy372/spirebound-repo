@@ -57,11 +57,41 @@ def pose(key, k):
     return out
 
 
+HEAD = {"crowned_aurochs": ("head", "beard", "horn_near", "horn_far", "tine"),
+        "sunscale": ("head", "brow", "brow_spike", "nose_horn", "cheek_a", "horn_far", "horn_near", "disc")}
+NOD = (0, 1, 0, 0, 1, 1, 0, 0, 1)      # the head dips a pixel while the body is down, so it travels two pixels in all
+
+
+def nod(p, key, dy):
+    """Move the head's parts down dy pixels as one piece, on top of what is there. A pixel the head leaves is filled
+    from the body above it, or left empty where the head stood against the background."""
+    if not dy:
+        return
+    ids = [i for n, i in p.names.items() if n.startswith(HEAD[key])]
+    m = np.isin(p.owner, ids)
+    lay = {a: getattr(p, a).copy() for a in ("owner", "tone", "ramp", "fixed")}
+    to = np.roll(m, dy, 0)
+    left = m & ~to
+    for a, arr in lay.items():
+        src = getattr(p, a)
+        arr[to] = np.roll(src, dy, 0)[to]
+        up = np.roll(src, dy, 0)                # the pixel above a vacated one
+        ok = left & ~np.roll(m, dy, 0)
+        arr[ok] = up[ok]
+    void = left & (np.roll(p.owner, dy, 0) < 0)
+    lay["owner"][void] = -1
+    for a, arr in lay.items():
+        setattr(p, a, arr)
+    p.raw = {((x, y + dy) if m[y, x] else (x, y)): c for (x, y), c in p.raw.items()}
+
+
 def frame(key, k, west=False):
     X.POSE = pose(key, k) if k > 0 else {}
     K.FLIP = west
     try:
-        img = np.array(V.PICK[key][1]().render("E"))
+        p = V.PICK[key][1]()
+        nod(p, key, NOD[k] if k > 0 else 0)
+        img = np.array(p.render("E"))
     finally:
         K.FLIP = False
         X.POSE = {}

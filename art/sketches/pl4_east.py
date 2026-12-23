@@ -209,27 +209,29 @@ def keep_warden_east_fix(p):
     # the great helm turned east: the cross visor sits on its east face, so it shows narrow (a short sight, a longer
     # breath slit under it), and nothing on the helm's side; the face plate keeps the first frame's mid steel
     hx, hy = R((38.4, 11))
-    f = p.of("helm") & box(hx - 4, hy - 7, hx + 5, hy + 9)
+    import pixkit as K
+    E = (lambda a: a[:, ::-1]) if K.FLIP else (lambda a: a)      # arrays seen in the east drawing's own columns, so the
+    f = p.of("helm") & E(box(hx - 4, hy - 7, hx + 5, hy + 9))    # west view (laid mirrored) gets the same details
     p.tone[f] = np.clip(p.tone[f], 3.6, 5.4)
     p.set([(hx - 1, hy), (hx, hy), (hx + 1, hy), (hx, hy - 1), (hx, hy + 1), (hx, hy + 2), (hx, hy + 3)], IRON, 0)
     p.set([(hx + 1, hy + 5), (hx - 1, hy + 6)], IRON, 0)
     p.stroke(T((25, 9), (24, 13), (26, 18)), 1.0, on=["helm"])
     line(p, T((24, 17), (31, 19.4), (39, 17)), GOLD, 5, on=["helm"])
     # the portcullis from its edge: two bars up it, three cross bars, a rivet where they meet
-    g = p.of("gate")
+    g, tone, fixed = E(p.of("gate")), E(p.tone), E(p.fixed)
     yy, xx = np.indices((64, 64))
     for x, t in ((43, 5.6), (46, 4.6)):
         m = g & (xx == x)
-        p.tone[m] = t
-        p.fixed |= m
+        tone[m] = t
+        fixed[m] = True
     for y0 in (29, 37, 45):
         for x in range(41, 49):
             y = y0 - round((x - 42) / 3)
             if g[y, x]:
-                p.tone[y, x] = 5.6
-                p.fixed[y, x] = True
+                tone[y, x] = 5.6
+                fixed[y, x] = True
                 if g[y + 1, x] and x not in (43, 46):
-                    p.tone[y + 1, x] = 0.4
+                    tone[y + 1, x] = 0.4
         for x in (43, 46):
             p.set([(x, y0 - round((x - 42) / 3))], STEEL, 7)
     # the tabard seen three-quarter: the breast is the narrow strip to the east, with the gold key on it
