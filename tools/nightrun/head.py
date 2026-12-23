@@ -444,6 +444,20 @@ def chest_spot(gid, frm):
     return best
 
 
+HIRE_SPARE = 2000      # gold kept for the next supply trip when hiring companions (Claude's call)
+_COMPANION_PRICE = {}
+
+
+def companion_price(level):
+    """The game's price of one companion for an hour at this level (scripts/spirebound/companion_data.lua)."""
+    if not _COMPANION_PRICE:
+        f = NC.ROOT / "server" / "data-spirebound" / "scripts" / "spirebound" / "companion_data.lua"
+        for m in re.finditer(r"\[(\d+)\] = \{ price = (\d+)", f.read_text(encoding="utf-8")):
+            _COMPANION_PRICE[int(m.group(1))] = int(m.group(2))
+    keys = sorted(_COMPANION_PRICE)
+    return _COMPANION_PRICE[min(keys, key=lambda k: abs(k - level))] if keys else 1000
+
+
 OVEN, MEAT, SEARED = (1222, 1302, 7), 3577, 22187   # the Lantern & Lark's kitchen oven (read from the built map: maps/hearthgate.py's R(46, 66) lands one row north), raw meat, Seared Meat
 STEP_DOWN = 6          # (lead, 2026-12-23) a ground stepped down to tops out at most this many levels under its own
 
@@ -1304,7 +1318,6 @@ class Tester:
                 return g
         return best
 
-    HIRE_GOLD = 3000   # AI4 (Claude's call): a tester hires only with gold to spare (two hours of two at level 25)
 
     def hire_companions(self, g):
         """AI4: before a ground with a party cave, a lone tester with gold to spare hires a shieldbearer and a mender at the
@@ -1312,7 +1325,23 @@ class Tester:
         if time.time() < getattr(self, "hired_until", 0):
             return True
         st = self.st
-        if not st or coins(st) < self.HIRE_GOLD or (st.get("level") or 0) < g["lo"]:
+        if not st:
+            return False
+        # (lead, 2026-12-23, from the AI6 check: no night run ever hired, because 3,000 gold had to be in the bag right
+        # after the town trip had spent it on supplies) the game takes the fee from the bank too (SC.hire: money + bank),
+        # so the bank counts; the bar is the real price of the two at its level, with a supply trip's worth left over
+        lvl = st.get("level") or 0
+        money = coins(st) + getattr(self, "funds", 0)
+        need = 2 * companion_price(lvl) + HIRE_SPARE
+        why = None
+        if lvl < g["lo"]:
+            why = f"level {lvl} is under the ground's {g['lo']}"
+        elif money < need:
+            why = f"{money:,} gold carried and banked, under the {need:,} two companions and a supply trip need at level {lvl}"
+        if why:
+            if self.played - getattr(self, "hire_skip_noted", -1e9) > 1800:
+                self.hire_skip_noted = self.played
+                self.wd.trouble(self, "companions", f"no companions hired before {g['title']}'s party cave: {why}")
             return False
         steps = []
         for kind in ("Shieldbearer", "Mender"):

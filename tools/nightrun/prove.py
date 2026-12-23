@@ -1516,6 +1516,26 @@ def p_pinned():
         p.stop()
 
 
+def p_companions():
+    """(lead, 2026-12-23) a lone tester with gold in the bank hires a shieldbearer and a mender at the Company Board and
+    takes them into the Bandit Road's party cave (COMPANIONS lines in the report)."""
+    how = prepare("Vanguard", level=22, bank=20000, coins=300, add=SUPPLIED, clear_loot=True, room=5000, real=True, fight=True)
+    p = Proof("companions", "Vanguard")
+    try:
+        p.start()
+        settled(p.t)
+        p.t.funds = 20000                                 # as its bank visit on the town trip tells it
+        g = next(x for x in p.HD.grounds() if x["id"] == "bandit_road")
+        p.t.hunt_lap(g)
+        f = p.t.out / f"{p.t.tag}_head.log"
+        notes = [n for n in (f.read_text(encoding="utf-8").splitlines() if f.exists() else []) if "COMPANIONS" in n or "companions" in n]
+        heard = [m for m in p.t.heard_log() if "hired for an hour" in m]
+        ok = bool(heard)
+        return ok, f"hired: {heard[-1:] or 'no'}; notes {notes[-1:]}; kills {p.t.total('kills')}; deaths {p.t.total('died')} [{how}]", p
+    finally:
+        p.stop()
+
+
 def p_cook():
     """FB4 (c): raw meat in the bag: it cooks Seared Meat at the inn's oven (finding the recipe first) and eats it."""
     how = prepare("Vanguard", level=20, add=((3577, 5),), clear_loot=True)
@@ -1541,7 +1561,7 @@ PROOFS = {"own_ranger": p_own_ranger, "own_crossbow": p_own_crossbow, "own_caste
           "fill_up": p_fill_up, "junk": p_junk, "heal_marks": p_heal_marks, "stand": p_stand, "phases": p_phases,
           "task": p_task, "quest_level": p_quest_level, "rotation_vanguard": p_rotation_vanguard,
           "rotation_ranger": p_rotation_ranger, "rotation_arcanist": p_rotation_arcanist,
-          "rotation_mystic": p_rotation_mystic, "cook": p_cook, "pinned": p_pinned}
+          "rotation_mystic": p_rotation_mystic, "cook": p_cook, "pinned": p_pinned, "companions": p_companions}
 OFFLINE = {"f2_choice", "f2_no_boss"}         # rule proofs with no client and no server (they run beside a night run)
 
 
