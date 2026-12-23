@@ -235,6 +235,10 @@ class Helper:
         self.lock = threading.Lock()
         self.state = self.load_state()
         self.voice_path = Path(voice_path) if voice_path else VOICE_FILE
+        # the shared day's tally (tools/ai_spend.py) only for the real helper; a helper with a state file of its own (every
+        # test, Vesper's included) keeps its pretend spending beside that file, never in the real tally
+        if spend_file is None and self.state_path != STATE:
+            spend_file = self.state_path.with_name(self.state_path.stem + "_spend.json")
         self.spend_file = spend_file
         self._voice = (None, DEFAULT_VOICE, {k: globals()[v] for k, v in LINE_NAMES.items()})
 
