@@ -1818,6 +1818,7 @@ KNOWN_ANSWERS = {"yes", "no", "normal", "vanguard", "ranger", "arcanist", "mysti
 NOT_FOR_TESTERS = {
     "supplies or shards": "Quartermaster Reyne at the Stair Camp (FU3, on the map): the testers buy from Hearthgate's shops and Garrick; the camp's supplies and shard trade are not played yet",
     "board or bounty": "bounties: not built into the night run yet (coverage: Bounty Warden Cass)",
+    "board or bounty or marks or wares": "bounties and Blood Marks at Bounty Warden Cass: player against player, which the testers never play (design 18)",
     "tasks or cancel or shop": "tasks: the task errand says the monster's name and report itself (head.py task_errand)",
     "kennel or errand": "the kennel keeper (FU2, on the map): the kennel stays closed until there is a beast to keep, and its errand is not played yet",
 }
