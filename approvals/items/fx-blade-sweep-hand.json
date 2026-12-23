@@ -1,0 +1,14 @@
+{
+  "id": "fx-blade-sweep-hand",
+  "title": "Spell animations, the first one redrawn by hand: the blade sweep",
+  "kind": "art",
+  "date": "2026-12-23",
+  "status": "open",
+  "ask": "Is this the right direction for all 18 of our spell effects? Top row is the new hand-drawn one, second row is what is in the game today (the soft Grok-style one), the bottom two rows are Tibia's own effects for comparison.",
+  "recommend": "Yes. Hard edges and few colours like Tibia's, but our own shape and colours. The other 17 follow this style.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/fx_hand/steel_arc_r2.png"
+  ]
+}

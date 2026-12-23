@@ -1,0 +1,14 @@
+{
+  "id": "hl9-aurochs-four-views",
+  "title": "Crowned Aurochs in all four directions (top row), with Tibia's mammoth below for how Tibia turns an animal",
+  "kind": "art",
+  "date": "2026-12-23",
+  "status": "open",
+  "ask": "Approve the south, north and west views? East is the one you approved.",
+  "recommend": "Approve. South and north are built the way Tibia builds them, by turning the side view.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/hl9/views/crowned_aurochs_four_views.png"
+  ]
+}
