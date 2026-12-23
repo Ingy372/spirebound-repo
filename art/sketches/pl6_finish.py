@@ -1037,6 +1037,353 @@ BATCHES["batch14fix"] = ("Batch 14's Warden's signet and Millrace boots, redrawn
 BORROWS.update({"warden's signet": 3063, "millrace boots": 3552})
 
 
+# --- Floor 2's class weapons, class armour and the keepsakes still on Tibia pictures (2026-12-23) ----------------------
+MESA = R((70, 20, 10), (250, 176, 124), (186, 86, 50))            # the red rock of the Highlands' mesas
+TURQ = R((0, 50, 60), (176, 250, 240), (30, 172, 170))
+TAWNY = R((70, 40, 10), (250, 216, 150), (204, 142, 70))          # the ridge cat's coat
+DUST = R((104, 80, 50), (252, 242, 212), (216, 190, 140))
+BOLT = R((30, 60, 170), (255, 255, 255), (150, 214, 255))
+GRASS = R((20, 50, 10), (204, 240, 130), (92, 152, 50))
+FLEECE = R((90, 80, 70), (252, 248, 236), (196, 186, 170))
+FADEDRED = R((60, 20, 26), (220, 150, 140), (150, 66, 66))
+FADEDBLUE = R((24, 30, 60), (160, 176, 214), (74, 90, 140))
+GOLDGLASS = R((110, 60, 0), (255, 250, 190), (250, 190, 50))
+
+
+@fin("highland edge", "item_highland_edge", None)
+def _(s):
+    """Silhouette: a long broad blade cut off at a slant (no point), a horn guard curling forward like a grazer's.
+    Tibia's swords taper to a point with a straight crossguard; ours is a cleaver-sword with horns."""
+    s.poly([(11.4, 17.4), (24.4, 2.4), (29.6, 2.4), (29.6, 7), (15.6, 21.6)], STEEL, lo=2, hi=7)    # the blade, slant tip
+    s.stroke([(14.4, 18.4), (28.2, 4.4)], -1.8, w=0.8)                                   # the fuller
+    s.stroke([(12.4, 16.8), (24.8, 3.2)], 1.8, w=0.6)                                    # the lit back edge
+    s.px([(28, 3), (29, 3), (29, 4)], WHITE, 7)
+    s.line(bez((6.4, 13), (7.6, 19.4), (13, 20), 10), (1.0, 3.0), HORN, lo=3, hi=7)      # horn guard, upper curl
+    s.line(bez((19.4, 26), (13.6, 25), (13.4, 20), 10), (1.0, 3.0), HORN, lo=2, hi=6)    # horn guard, lower curl
+    s.px([(6, 13), (19, 26)], DARKHORN, 1)
+    s.line([(12.4, 21.4), (7, 27)], 2.8, LEATHER, lo=1, hi=5)                            # the grip
+    for k in range(2):
+        s.stroke([(9.6 - 2 * k, 22.2 + 2 * k), (11.6 - 2 * k, 24.2 + 2 * k)], -1.6, w=0.5)
+    s.ell(5.6, 28.2, 2.2, 2.2, BRONZE, lo=2, hi=7)                                       # the pommel
+    s.px([(5, 27)], WHITE, 6)
+
+
+@fin("hornbreaker axe", "item_hornbreaker_axe", None)
+def _(s):
+    """Silhouette: a single heavy bit like a quarter moon, and behind it a real horn tip for a back spike.
+    Tibia's axes are symmetric or plain; ours is a hook of steel with a horn on its back."""
+    s.line([(5, 28), (21.6, 8.4)], 2.6, DARKWOOD, lo=1, hi=5)                            # the haft
+    s.stroke([(5.6, 26.4), (20, 9.4)], 1.2, w=0.5)
+    s.line(bez((20.4, 9.4), (14, 6), (10.4, 9), 10), (3.4, 0.8), HORN, lo=2, hi=7)        # the horn back spike
+    s.poly([(19, 6.6), (24, 2.4), (30, 4.4), (30.4, 12), (27, 18), (23.6, 13), (21.6, 11)], STEEL, lo=2, hi=7)   # the bit
+    s.cut([(24.4, 3.6), (27, 7.4), (25, 12), (22, 9)])                                   # hollow of the moon
+    s.poly([(22, 9), (24.4, 4.4), (26.4, 7.4), (24.8, 11.4)], STEEL, lo=1, hi=4)
+    s.stroke([(29.4, 5), (29.6, 11.6), (27, 16.6)], 2.0, w=0.7)                          # the honed edge
+    s.px([(29, 5), (30, 8)], WHITE, 7)
+    s.line([(19.4, 11), (21.6, 8.4)], 3.6, BRONZE, lo=2, hi=6)                           # the socket band
+    s.line([(7.4, 25.2), (9.6, 22.6)], 3.2, CORD, lo=2, hi=6)                            # cord at the hand
+    s.px([(4, 28), (5, 29)], BRONZE, 5)
+
+
+@fin("mesa warhammer", "item_mesa_warhammer", None)
+def _(s):
+    """Silhouette: a square block of banded red rock on a haft, bound in bronze, one corner knocked off.
+    Tibia's hammers are iron; ours is a piece of the mesa itself."""
+    s.line([(5, 28), (19, 12)], 2.6, DARKWOOD, lo=1, hi=5)
+    s.stroke([(5.6, 26.4), (18, 12.6)], 1.2, w=0.5)
+    s.poly([(13, 8.6), (20.6, 2.4), (29.6, 9.6), (28.6, 13.4), (22, 19), (13.4, 12.4)], MESA, lo=2, hi=7).o(tex=0.35, grain=(1, 1))
+    s.stroke([(13.4, 10.6), (21.4, 17), (29, 11.4)], -1.8, w=0.8)                        # the dark underside
+    s.stroke([(16, 6.6), (24.6, 13.6)], 1.4, w=0.5)                                      # a pale band in the rock
+    s.stroke([(18.4, 4.6), (27, 11.6)], -1.2, w=0.5)                                     # a dark band
+    s.cut([(27.6, 7.4), (30.4, 8.4), (30, 11)])                                          # the knocked corner
+    s.line([(15.4, 13.6), (22.4, 7.6)], 1.6, BRONZE, lo=3, hi=7)                         # the binding strap
+    s.px([(18, 10), (19, 10)], TURQ, 6)                                                  # a turquoise stud
+    s.px([(18, 10)], WHITE, 7)
+    s.line([(7.4, 25.2), (9.6, 22.6)], 3.2, LEATHER, lo=2, hi=6)
+
+
+def bow(s, limb, lo, hi, w=(1.4, 3.0, 1.4)):
+    top, ctrl, bot = (26.6, 3.6), (5.6, 5.6), (5.6, 27.6)
+    pts = bez(top, ctrl, bot, 30)
+    s.line([top, bot], 0.8, PAGE, lo=3, hi=6)                                            # the string
+    s.line(pts[:16], (w[0], w[1]), limb, lo=lo, hi=hi)
+    s.line(pts[15:], (w[1], w[2]), limb, lo=lo, hi=hi)
+    return pts
+
+
+@fin("ridgecat longbow", "item_ridgecat_longbow", None)
+def _(s):
+    """Silhouette: a tall tawny bow, spotted like the ridge cat, each tip a hooked claw, a ruff of fur at the grip.
+    Tibia's bow is plain brown wood; ours wears a cat's coat and claws."""
+    pts = bow(s, TAWNY, 1, 6, w=(1.8, 3.4, 1.8))
+    s.stroke([(x + 1.0, y + 1.0) for x, y in pts[3:27]], -1.6, w=0.7)
+    for i in (4, 7, 10, 20, 23, 26):                                                     # the spots
+        x, y = pts[i]
+        s.px([(round(x), round(y)), (round(x) - 1, round(y))], DARKHORN, 0).o(ol=False)
+    s.line(bez((26.6, 3.6), (30.4, 1.6), (30, 7), 6), (2.0, 0.6), HORN, lo=4, hi=7)       # the claws
+    s.line(bez((5.6, 27.6), (3.6, 31.4), (9, 30.6), 6), (2.0, 0.6), HORN, lo=4, hi=7)
+    x, y = pts[15]
+    s.ell(x + 0.6, y + 0.6, 3.0, 3.0, SOOT, lo=3, hi=6).o(tex=0.7, grain=(1, 1))          # the dark fur ruff
+    s.px([(round(x), round(y) - 1), (round(x) - 1, round(y))], FLEECE, 6)
+
+
+@fin("mesa recurve", "item_mesa_recurve", None)
+def _(s):
+    """Silhouette: a short bow whose tips curl hard away from the archer, red wood banded in sand and turquoise.
+    Tibia has no recurve of this shape; the bands are the mesa's own layers."""
+    s.line([(27, 7), (8.6, 26)], 0.8, PAGE, lo=3, hi=6)
+    body = bez((24.6, 5.4), (9, 8), (7, 23.6), 24)
+    s.line(body, (1.8, 3.2), MESA, lo=2, hi=7)
+    s.line(body[12:], (3.2, 1.8), MESA, lo=2, hi=7)
+    s.line(bez((24.6, 5.4), (27.6, 2), (29.6, 5.4), 8) + [(27, 7)], (1.8, 1.0), MESA, lo=2, hi=7)      # the curled tips
+    s.line(bez((7, 23.6), (3.4, 26.6), (6.4, 29), 8) + [(8.6, 26)], (1.8, 1.0), MESA, lo=2, hi=7)
+    for i, rmp in ((5, SAND), (8, TURQ), (16, TURQ), (19, SAND)):                        # the bands
+        x, y = body[i]
+        s.line([(x - 1.2, y - 1.2), (x + 1.4, y + 1.4)], 1.4, rmp, lo=4, hi=7).o(ol=False)
+    x, y = body[12]
+    s.line([(x - 1.4, y + 1.6), (x + 1.8, y - 1.4)], 3.6, LEATHER, lo=1, hi=5)            # the grip
+    s.px([(29, 5), (6, 28)], WHITE, 6)
+
+
+@fin("strider arbalest", "item_strider_arbalest", None)
+def _(s):
+    """Silhouette: a crossbow with a dark stock and pale bone limbs swept far back, its rose plume flying from the butt.
+    Tibia's crossbows are squat brown wood; ours is long-limbed, two-coloured and feathered."""
+    s.line(bez((23.6, 8.4), (13, 4.4), (7, 9.6), 12), (3.2, 1.2), HORN, lo=3, hi=7)       # the limbs, bone
+    s.line(bez((23.6, 8.4), (27.6, 19), (22.4, 25), 12), (3.2, 1.2), HORN, lo=2, hi=6)
+    s.line([(7, 9.6), (14.6, 17.4), (22.4, 25)], 0.9, PAGE, lo=4, hi=7)                   # the string, drawn back
+    s.line([(7.4, 24.6), (23.6, 8.4)], 3.4, DARKWOOD, lo=1, hi=5)                         # the stock
+    s.stroke([(8, 23), (22.6, 8.4)], 1.6, w=0.6)
+    s.line([(16, 16), (21, 11)], 1.0, STEEL, lo=5, hi=7).o(ol=False)                      # the bolt in its groove
+    s.px([(22, 10), (23, 9)], STEEL, 7).o(ol=False)
+    s.ell(24.4, 7.6, 2.2, 2.2, BRONZE, lo=2, hi=7)                                        # the nose cap
+    s.line(bez((7.6, 25), (1.6, 24), (2, 16.6), 10), (3.6, 1.0), PLUME, lo=2, hi=7)       # the plume
+    s.line(bez((8.4, 26.4), (6.4, 31), (12.6, 30.4), 8), (3.0, 0.8), SASH, lo=2, hi=6)    # a second, red feather
+    s.stroke(bez((6.6, 24), (3, 22.6), (2.6, 18), 8), 1.6, w=0.5)
+    s.line([(6.6, 25.6), (9.2, 23)], 3.8, BRONZE, lo=2, hi=6)                             # the butt band
+    s.px([(24, 7)], WHITE, 7)
+
+
+@fin("wand of dust storms", "item_wand_of_dust_storms", None)
+def _(s):
+    """Silhouette: a dark wand tipped with a sand-gold bead, and two open curls of blowing dust hooking round the tip,
+    one over and one under. Tibia's wands end in a gem or a claw; ours has the wind caught on it."""
+    s.mute = 0.06
+    s.line([(5, 28.4), (18.6, 14.4)], (2.8, 2.0), DARKWOOD, lo=1, hi=5)
+    s.stroke([(5.6, 26.8), (17.8, 14.6)], 1.3, w=0.5)
+    s.line([(6.6, 27.2), (8.8, 24.8)], 3.4, BRONZE, lo=2, hi=6)
+    s.line([(14.6, 18.8), (16, 17.2)], 3.2, TURQ, lo=2, hi=6)                             # a turquoise band under the tip
+    big_curl = [(8.6, 12.6)] + bez((8.6, 12.6), (14, 2), (25, 4.4), 10) + bez((25, 4.4), (30.6, 7.6), (26.4, 12.4), 6) + bez((26.4, 12.4), (23, 14.4), (22, 10.6), 5)
+    s.line(big_curl, (1.2, 2.6), SAND, lo=3, hi=7)                                        # the curl over the tip
+    small = bez((30, 17.6), (27.6, 23.6), (20.6, 21.4), 8) + bez((20.6, 21.4), (17.6, 19.6), (21, 17.6), 5)
+    s.line(small, (1.0, 2.2), SAND, lo=2, hi=6)                                           # the curl under it
+    s.stroke(bez((11, 9), (16, 3.6), (24.6, 5), 8), 1.6, w=0.5)
+    s.ell(19.4, 13.6, 2.4, 2.4, SUN, lo=3, hi=7)                                          # the bead
+    s.px([(19, 13)], WHITE, 7)
+    s.px([(5, 15), (30, 13), (13, 22), (29, 26)], SAND, 5)                                # flying grains
+
+
+@fin("wand of mesa lightning", "item_wand_of_mesa_lightning", None)
+def _(s):
+    """Silhouette: a red forked branch gripping a jagged bolt of blue-white glass that stabs up past the fork.
+    Tibia's wands are straight rods; ours is a struck tree holding the lightning that struck it."""
+    s.mute = 0.04
+    s.poly([(17, 17), (21, 12), (19.6, 11.6), (25, 5), (23, 5.4), (29.4, 1), (27.6, 7.4), (29, 7.4), (23.4, 13.6), (24.6, 14), (19, 19)], BOLT, lo=3, hi=7)
+    s.px([(22, 12), (24, 9), (26, 6), (27, 4)], WHITE, 7).o(ol=False)
+    s.line([(5, 28), (15.6, 16.6)], (2.8, 2.2), MESA, lo=1, hi=5).o(tex=0.35, grain=(1, -1))   # the branch
+    s.line(bez((15.6, 16.6), (15, 11), (18.6, 9.4), 8), (2.0, 0.9), MESA, lo=2, hi=6)     # the fork, left tine
+    s.line(bez((15.6, 16.6), (21, 18), (23.6, 15.6), 8), (2.0, 0.9), MESA, lo=1, hi=5)    # the fork, right tine
+    s.stroke([(5.6, 26.6), (14.6, 16.8)], 1.3, w=0.5)
+    s.line([(7, 26), (9.2, 23.6)], 3.2, TURQ, lo=2, hi=6)                                 # a turquoise wrap
+    s.px([(13, 11), (30, 12)], BOLT, 6)
+
+
+@fin("highwind rod", "item_highwind_rod", None)
+def _(s):
+    """Silhouette: a straight pale rod crowned by an open ring, two long teal streamers blown sideways through it.
+    Tibia's rods end in a crystal ball or a moon; ours is a wind-gauge."""
+    s.line([(6, 28), (19.4, 12.6)], 2.2, PAGE, lo=2, hi=6)
+    s.stroke([(6.6, 26.6), (18.6, 12.8)], 1.2, w=0.5)
+    s.line(bez((20, 9.4), (13, 9), (5, 12.6), 12), (2.4, 0.8), SEAINK, lo=3, hi=7)        # the streamers
+    s.line(bez((21, 11), (16, 15), (10, 15.6), 12), (2.2, 0.8), SEAINK, lo=2, hi=6)
+    s.line(oval(22.6, 8.4, 4.4, 4.4), 1.8, DULLGOLD, lo=3, hi=7)                          # the ring
+    s.stroke(oval(22.6, 8.4, 4.4, 4.4)[16:24], 1.6, w=0.5)
+    s.px([(26, 5)], WHITE, 7)
+    s.line([(7.4, 26.6), (9.4, 24.2)], 3.0, LEATHER, lo=2, hi=5)
+    s.px([(3, 13), (8, 16)], SEAINK, 6)
+
+
+@fin("grazer-bone rod", "item_grazer_bone_rod", None)
+def _(s):
+    """Silhouette: a long leg bone, knuckle at the top, a small dark horn curled from the knuckle and grass tied below it.
+    Tibia's rods are wood and crystal; ours is plainly an animal's bone."""
+    s.line([(6.4, 27.4), (20, 11.6)], (2.4, 2.8), HORN, lo=3, hi=7)                       # the shaft
+    s.stroke([(7.6, 27), (20.4, 12.6)], -1.4, w=0.5)
+    s.ell(20.2, 9.4, 2.6, 2.4, HORN, lo=3, hi=7)                                          # the two knuckles
+    s.ell(23.2, 12.2, 2.4, 2.4, HORN, lo=2, hi=6)
+    s.ell(5.4, 28.4, 2.2, 2.0, HORN, lo=2, hi=6)                                          # the foot of the bone
+    s.line(bez((21.6, 8), (24, 1.6), (29.4, 4.6), 12), (2.6, 0.8), DARKHORN, lo=2, hi=7)   # the horn
+    s.stroke(bez((22, 7), (24.4, 3), (28.4, 4.6), 8), 1.4, w=0.5)
+    s.line([(15.4, 18.4), (17.6, 15.8)], 3.6, GRASS, lo=2, hi=6)                          # the grass binding
+    s.line(bez((16, 18), (12, 20), (11.4, 24), 6), (1.2, 0.6), GRASS, lo=3, hi=7)         # its loose ends
+    s.line(bez((17.6, 18), (19, 21), (17.4, 24), 6), (1.2, 0.6), GRASS, lo=2, hi=6)
+    s.px([(20, 8)], WHITE, 7)
+
+
+def torso(s, rmp, lo, hi, skirt=27.6, sleeve=True):
+    s.poly([(10, 6), (13, 4.4), (16, 6.4), (19, 4.4), (22, 6), (23.4, 13), (22.6, skirt), (9.4, skirt), (8.6, 13)], rmp, lo=lo, hi=hi)
+    if sleeve:
+        s.poly([(10, 6), (5.4, 8.4), (3.6, 16), (7.4, 17), (8.8, 12.4)], rmp, lo=lo, hi=hi)
+        s.poly([(22, 6), (26.6, 8.4), (28.4, 16), (24.6, 17), (23.2, 12.4)], rmp, lo=lo - 1, hi=hi - 1)
+
+
+@fin("hornbreaker plate", "item_hornbreaker_plate", None)
+def _(s):
+    """Silhouette: a dark steel cuirass, narrow at the waist, with a great horn swept up and out from each shoulder
+    and a bronze bull-boss on the chest. Tibia's plate armour has round pauldrons; ours carries a grazer's horns."""
+    s.line(bez((7, 9.4), (0.6, 8), (2.4, 0.8), 10), (3.6, 0.8), HORN, lo=3, hi=7)         # the horns
+    s.line(bez((25, 9.4), (31.4, 8), (29.6, 0.8), 10), (3.6, 0.8), HORN, lo=2, hi=6)
+    s.poly([(9.6, 7), (13.4, 5.4), (16, 8), (18.6, 5.4), (22.4, 7), (24, 14), (21, 20), (22, 27.6), (10, 27.6), (11, 20), (8, 14)], PEWTER, lo=1, hi=6)
+    s.poly([(10, 8.4), (15.4, 8.4), (15.4, 17), (11.6, 18.6), (9, 14)], PEWTER, lo=4, hi=7).o(ol=False)      # the lit left breast
+    s.poly([(16.6, 8.4), (22, 8.4), (23, 14), (20.4, 18.6), (16.6, 17)], PEWTER, lo=2, hi=5).o(ol=False)     # the right breast
+    s.stroke([(16, 8), (16, 20)], -2.0, w=0.6)                                           # the keel
+    for y in (21.4, 24.4):                                                                # the lames of the belly
+        s.stroke([(11, y), (21, y)], -1.8, w=0.5)
+        s.stroke([(11, y + 1), (15, y + 1)], 1.4, w=0.5)
+    s.line([(10.4, 27.4), (21.6, 27.4)], 1.5, BRONZE, lo=3, hi=7)                         # the hem band
+    s.ell(7.4, 10, 3.4, 3.2, PEWTER, lo=3, hi=7)                                          # the pauldrons
+    s.ell(24.6, 10, 3.4, 3.2, PEWTER, lo=1, hi=5)
+    s.stroke([(5, 9), (8.6, 7.6)], 1.6, w=0.6)
+    s.ell(16, 13, 2.6, 2.6, BRONZE, lo=3, hi=7)                                          # the boss
+    s.px([(16, 13), (15, 14), (17, 14)], DARKWOOD, 1).o(ol=False)
+    s.px([(15, 12), (11, 10)], WHITE, 7)
+
+
+@fin("strider leggings", "item_strider_leggings", None)
+def _(s):
+    """Silhouette: long slim legs in brown scale leather, standing apart, a pale bone knee guard on each and a spray of
+    plume feathers at the belt. Tibia's legs are plain tubes; ours are a running bird's."""
+    s.poly([(9, 5.6), (23, 5.6), (24.4, 12), (23.4, 29), (18.6, 29), (16.6, 13.6), (15.4, 13.6), (13.4, 29), (8.6, 29), (7.6, 12)], LEATHER, lo=1, hi=6)
+    s.stroke([(10, 9), (10.4, 28)], 1.6, w=0.9)                                          # the lit outside of the left leg
+    s.stroke([(22.4, 9), (22, 28)], -1.6, w=1.0)
+    s.stroke([(14, 14), (12.8, 28)], -1.4, w=0.6)
+    s.stroke([(18, 14), (19.2, 28)], -1.4, w=0.6)
+    for y in (10, 13, 24, 27):                                                            # rows of scales
+        s.px([(9 + 2 * k, y + (k % 2)) for k in range(3)] + [(19 + 2 * k, y + (k % 2)) for k in range(3)], SAND, 6).o(ol=False)
+    s.poly([(8.2, 16.6), (14.4, 16.6), (13.8, 20.6), (11.2, 22.4), (8.6, 20.6)], HORN, lo=3, hi=7)     # the bone knee guards
+    s.poly([(17.6, 16.6), (23.8, 16.6), (23.4, 20.6), (20.8, 22.4), (18.2, 20.6)], HORN, lo=2, hi=6)
+    s.line([(8.6, 5.8), (23.4, 5.8)], 2.6, DARKWOOD, lo=2, hi=5)                          # the belt
+    s.px([(15, 5), (16, 5), (15, 6), (16, 6)], BRONZE, 7)
+    s.line(bez((22, 6.4), (28, 6), (29.6, 14.6), 8), (3.0, 0.8), SASH, lo=2, hi=6)        # plume feathers at the hip
+    s.line(bez((21.6, 7.6), (25.6, 10.6), (25.6, 17.6), 8), (2.6, 0.8), PLUME, lo=3, hi=7)
+    s.px([(9, 9)], WHITE, 6)
+
+
+@fin("mesa-weave coat", "item_mesa_weave_coat", None)
+def _(s):
+    """Silhouette: a wide-sleeved coat woven in level bands, red, sand and turquoise, like the layers of a mesa wall.
+    Tibia's robes are one colour with a trim; ours is striped cloth, cut straight."""
+    torso(s, MESA, 2, 6, skirt=28)
+    for y, rmp, w in ((9.6, SAND, 1.6), (14, TURQ, 1.4), (18.6, SAND, 2.2), (23.6, TURQ, 1.4)):
+        s.line([(9.2, y), (22.8, y)], w, rmp, lo=4, hi=7).o(ol=False)
+    for y, rmp in ((11.6, SAND), (14.6, TURQ)):                                          # the bands carry onto the sleeves
+        s.line([(4.6, y + 1), (8.2, y - 0.6)], 1.3, rmp, lo=4, hi=7).o(ol=False)
+        s.line([(23.8, y - 0.6), (27.4, y + 1)], 1.3, rmp, lo=3, hi=6).o(ol=False)
+    s.poly([(13, 4.4), (16, 6.4), (19, 4.4), (16.6, 12), (15.4, 12)], DARKWOOD, lo=1, hi=3).o(ol=False)   # the open collar
+    s.stroke([(16, 12), (16, 28)], -1.6, w=0.6)                                           # the front seam
+    s.stroke([(20.6, 7), (21.6, 27)], -1.2, w=1.4)                                        # the shaded side
+    s.px([(16, 14), (16, 19), (16, 24)], DULLGOLD, 6).o(ol=False)                         # toggles
+
+
+@fin("grazer-hide coat", "item_grazer_hide_coat", None)
+def _(s):
+    """Silhouette: a shaggy hide coat with a thick pale fleece collar and ragged hem, closed by two horn toggles.
+    Tibia's robes are smooth cloth; ours is an animal's hide worn fur-side out."""
+    torso(s, TAWNY, 1, 6, skirt=27)
+    for x in range(9, 23, 2):                                                             # the ragged hem
+        s.line([(x + 0.6, 26.6), (x + 0.4, 28.6 + (x % 4) * 0.5)], 1.6, TAWNY, lo=1, hi=5)
+    for k in range(9):                                                                    # shag
+        x, y = 10 + (k * 5) % 12, 11 + (k * 7) % 14
+        s.stroke([(x, y), (x - 0.6, y + 2.2)], -1.3 if k % 2 else 1.2, w=0.5)
+    s.stroke([(20.6, 8), (21.6, 26)], -1.2, w=1.4)
+    s.line(bez((9.4, 7), (16, 12.6), (22.6, 7), 12), 3.6, FLEECE, lo=2, hi=7).o(tex=0.6, grain=(1, 1))   # the fleece collar
+    s.line([(4.4, 16), (7.2, 16.8)], 2.0, FLEECE, lo=2, hi=6)                             # fleece cuffs
+    s.line([(24.8, 16.8), (27.6, 16), ], 2.0, FLEECE, lo=1, hi=5)
+    s.stroke([(16, 12), (16, 27)], -1.6, w=0.6)
+    for y in (16, 21):                                                                    # horn toggles
+        s.line([(14.4, y + 0.6), (17.6, y - 0.6)], 1.5, HORN, lo=4, hi=7)
+
+
+@fin("bellwether's bell", "item_bellwethers_bell", None)
+def _(s):
+    """Silhouette: a fat flared bronze bell hung on a torn leather collar strap, split by one long crack, clapper showing.
+    Tibia's bells are small gold handbells; ours is a beast's neck bell, dented and cracked."""
+    s.line(bez((8, 9), (16, -1.4), (24, 9), 14), 2.6, LEATHER, lo=1, hi=5)                # the collar strap
+    s.cut([(21, 3), (24.4, 4.4), (22.4, 6.4)])                                            # where it tore
+    s.poly([(12, 9), (20, 9), (22, 14), (25.6, 24.4), (6.4, 24.4), (10, 14)], BRONZE, lo=2, hi=7)
+    s.ell(16, 24.4, 9.6, 2.6, BRONZE, lo=1, hi=5)                                         # the flared mouth
+    s.ell(16, 24.8, 7.0, 1.5, DARKWOOD, lo=0, hi=1).o(ol=False)
+    s.ell(16, 27.2, 2.0, 2.0, DULLGOLD, lo=2, hi=7)                                       # the clapper
+    s.stroke([(11.6, 11), (9, 22.6)], 1.8, w=0.9)                                         # the lit flank
+    s.stroke([(20.4, 11), (23, 22.6)], -1.4, w=1.0)
+    s.stroke([(10.4, 16), (21.6, 16)], -1.2, w=0.5)                                       # a cast band
+    s.px(path([(18, 10), (17, 13), (19, 16), (18, 19), (20, 22), (19, 24)]), DARKWOOD, 0).o(ol=False)   # the crack
+    s.ell(16, 8.6, 2.6, 1.6, DULLGOLD, lo=2, hi=6)                                        # the crown loop
+    s.px([(11, 12), (10, 15)], WHITE, 7)
+
+
+@fin("fallen colours", "item_fallen_colours", None)
+def _(s):
+    """Silhouette: a war banner furled round the broken stub of its pole and tied with cord, its swallow-tailed end
+    hanging loose, a gold tassel at the finial. Tibia's flags fly open; ours is rolled up and put away."""
+    s.line([(5, 27.6), (26.6, 5.4)], 1.8, DARKWOOD, lo=1, hi=5)                           # the pole
+    s.poly([(3.6, 27), (6.6, 26), (5, 29.4), (3.4, 29.4)], DARKWOOD, lo=2, hi=6)          # its splintered break
+    s.line([(8.6, 24.4), (23, 9.4)], 6.4, FADEDRED, lo=1, hi=6)                           # the furled cloth
+    s.stroke([(7.4, 22), (21.4, 7.6)], 1.8, w=0.9)
+    s.stroke([(10.4, 26.4), (24.6, 11.6)], -1.6, w=1.0)
+    for k in range(4):                                                                    # the turns of the roll, blue lining
+        x, y = 10.4 + 3.2 * k, 22.4 - 3.3 * k
+        s.line([(x - 2.2, y - 2.6), (x + 2.6, y + 2.2)], 1.1, FADEDBLUE, lo=3, hi=6).o(ol=False)
+    s.poly([(18, 15.6), (23.4, 12), (29.4, 22), (26, 21.6), (25.4, 26), (20.6, 20.6)], FADEDRED, lo=2, hi=6)   # the loose swallow tail
+    s.stroke([(21, 14.6), (26.4, 21)], 1.4, w=0.6)
+    s.poly([(21.4, 17.4), (23.4, 16.4), (25.4, 19.6), (23.6, 20.6)], DULLGOLD, lo=3, hi=6).o(ol=False)         # a faded gold device
+    s.line([(12.4, 17.6), (16.4, 21.6)], 1.4, CORD, lo=4, hi=7)                           # the cord
+    s.ell(27.4, 4.6, 2.2, 2.2, DULLGOLD, lo=3, hi=7)                                      # the finial
+    s.line([(26, 6.6), (24.4, 3.4), (22.4, 5)], (1.4, 1.0), DULLGOLD, lo=2, hi=6)          # its tassel
+    s.px([(27, 4)], WHITE, 7)
+
+
+@fin("last blow shard", "item_last_blow_shard", None)
+def _(s):
+    """Silhouette: a tall leaning spike of gold glass, sharp at both ends, with a dark splinter of broken blade frozen
+    inside it and a white crack running from the splinter to the tip. The Hearth Shards are orange and whole."""
+    s.mute = 0.04
+    s.poly([(20.6, 1), (25.4, 10), (22.6, 21), (13, 30.6), (8, 24), (10.4, 13.4)], GOLDGLASS, lo=2, hi=6)
+    s.poly([(20.6, 1), (10.4, 13.4), (8, 24), (13, 30.6), (16.4, 13)], GOLDGLASS, lo=4, hi=7).o(ol=False)   # the lit left facets
+    s.poly([(20.6, 1), (25.4, 10), (22.6, 21), (13, 30.6), (16.4, 13)], GOLDGLASS, lo=1, hi=4).o(ol=False)  # the shaded right
+    s.stroke([(20.4, 2), (16.4, 13), (13, 30)], 2.0, w=0.5)                               # the ridge
+    s.stroke([(10.6, 13.6), (16.4, 13), (25, 10.4)], -1.4, w=0.5)                         # the girdle facet line
+    s.poly([(17.6, 12.6), (20.6, 13.6), (17.4, 23.4), (15.6, 22)], DARKIRON, lo=1, hi=4).o(ol=False)        # the blade splinter
+    s.px([(18, 15), (17, 18), (17, 21)], STEEL, 6).o(ol=False)
+    s.px(path([(19, 12), (20, 9), (19, 6), (20, 3)]), WHITE, 7).o(ol=False)               # the crack of light
+    s.px([(11, 15), (10, 21)], WHITE, 7)
+    s.px([(5, 10), (28, 20), (27, 3)], GOLDGLASS, 6)
+
+
+BATCHES["floor2gear"] = ("Floor 2: the ten class weapons, the four class armours, Bellwether's Bell, the Fallen Colours and the Last Blow Shard",
+                         ["highland edge", "hornbreaker axe", "mesa warhammer", "ridgecat longbow", "strider arbalest", "mesa recurve",
+                          "wand of dust storms", "wand of mesa lightning", "highwind rod", "grazer-bone rod", "hornbreaker plate",
+                          "strider leggings", "mesa-weave coat", "grazer-hide coat", "bellwether's bell", "fallen colours", "last blow shard"],
+                         [3271, "highland edge", 3274, "hornbreaker axe", 3286, "mesa warhammer", 3350, "ridgecat longbow", "mesa recurve", 3349,
+                          "strider arbalest", 3073, "wand of dust storms", "wand of mesa lightning", 3067, "highwind rod", "grazer-bone rod",
+                          3357, "hornbreaker plate", 3362, "strider leggings", 3378, "mesa-weave coat", "grazer-hide coat", 21204,
+                          "bellwether's bell", 24415, "fallen colours", 16123, "last blow shard"])
+BORROWS.update({"highland edge": 3271, "hornbreaker axe": 3274, "mesa warhammer": 3286, "ridgecat longbow": 3350, "strider arbalest": 3349,
+                "mesa recurve": 3350, "wand of dust storms": 3073, "wand of mesa lightning": 3073, "highwind rod": 3067,
+                "grazer-bone rod": 3067, "hornbreaker plate": 3357, "strider leggings": 3362, "mesa-weave coat": 3378,
+                "grazer-hide coat": 3378, "bellwether's bell": 21204, "fallen colours": 24415, "last blow shard": 16123})
+
+
 def draw(name):
     s = Fine()
     FIN[name][2](s)
