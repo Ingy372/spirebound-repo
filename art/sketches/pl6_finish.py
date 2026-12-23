@@ -219,6 +219,113 @@ def _(s):
 
 
 # =====================================================================================================================
+# Batch "crystals": the ten waycrystals (ART_REQUESTS Batch 12), the Hearth and Highland Shards (Batch 6) and the
+# Beacon Ember (Batch 9). No sketches went before these: one design each, drawn finished, for the lead to send back.
+# Ordinary things in the same requests keep their Tibia item (Q85): the Mastery Respec Scroll (28650, a scroll) and
+# the Chronicle Cup (5805, a goblet).
+# =====================================================================================================================
+PEWTER = R((36, 40, 46), (236, 240, 244), (130, 138, 148))
+SOOT = R((10, 8, 10), (110, 96, 100), (44, 36, 40))
+FIRE = R((110, 14, 0), (255, 246, 170), (255, 120, 16))
+FLOOR_GLASS = {            # one colour a floor (DESIGN.md 3.7), shared by that floor's waycrystal and its shards
+    1: R((90, 30, 0), (255, 244, 180), (250, 150, 30)), 2: R((10, 50, 10), (220, 255, 170), (90, 190, 50)),
+    3: R((10, 40, 100), (230, 248, 255), (80, 170, 250)), 4: R((30, 6, 70), (230, 200, 255), (120, 50, 200)),
+    5: R((60, 0, 4), (255, 190, 170), (200, 16, 20)), 6: R((10, 70, 90), (240, 255, 255), (120, 230, 240)),
+    7: R((100, 30, 60), (255, 236, 240), (250, 150, 180)), 8: R((80, 86, 100), (255, 255, 255), (206, 212, 224)),
+    9: R((6, 4, 10), (190, 150, 230), (40, 30, 56)), 10: R((0, 30, 90), (200, 240, 255), (0, 120, 220)),
+}
+SAPPHIRE = R((4, 10, 70), (120, 160, 255), (20, 50, 170))
+
+
+def waycrystal(s, n):
+    """Silhouette: a long six-sided prism hanging point-down from a pewter cap and ring, like a mason's plumb.
+    One pip on the cap for every floor. Tibia's crystals and orbs are loose stones and balls: none hangs from a cap."""
+    g = FLOOR_GLASS[n]
+    s.mute = 0.05
+    s.line(circle(16, 3.3, 2.1), 1.0, PEWTER, tone=5, thresh=0.3)                      # ring
+    s.poly([(12.5, 5.5), (19.5, 5.5), (22, 10.6), (10, 10.6)], PEWTER, lo=2, hi=6)     # cap
+    s.stroke([(10.6, 9.8), (21.4, 9.8)], -1.6, w=0.5)
+    s.px([(12 + 2 * (i % 5) + (i // 5), 6 + 2 * (i // 5)) for i in range(n)], g, 7)    # floor pips
+    L, A, B, Rr, top, bot, tip = 10.6, 14.2, 18.2, 21.6, 10.6, 22.0, (16.2, 30.8)
+    s.poly([(L, top), (A, top), (A, bot), (L, bot)], g, lo=5, hi=7)                    # lit face
+    s.poly([(A, top), (B, top), (B, bot), (A, bot)], g, lo=3, hi=5)                    # middle face
+    s.poly([(B, top), (Rr, top), (Rr, bot), (B, bot)], g, lo=0, hi=2)                  # shadow face
+    s.poly([(L, bot), (A, bot), tip], g, lo=4, hi=6)                                   # the point's three faces
+    s.poly([(A, bot), (B, bot), tip], g, lo=2, hi=4)
+    s.poly([(B, bot), (Rr, bot), tip], g, lo=0, hi=1)
+    s.tone([(x, 12) for x in range(11, 22)], -1.4)                                     # the shoulder bevel under the cap
+    s.tone([(x, 11) for x in range(11, 22)], 1.0)
+    s.tone([(14, y) for y in range(13, 22)], 1.2)                                      # facet edges catch the light
+    s.tone([(18, y) for y in range(13, 22)], -1.2)
+    if n == 10:                                                                         # the last floor's sapphire heart
+        s.poly([(15, 13.4), (17.6, 13.4), (17.6, 21), (16.3, 26), (15, 21)], SAPPHIRE, lo=2, hi=6)
+    s.px([(12, 14), (12, 15), (13, 14)], WHITE, 7)                                      # glint
+    s.tone([(16, 16), (17, 17), (16, 20)], 1.3)                                         # light inside
+    s.tone([(12, 20), (20, 15)], -1.0)                                                  # a flaw
+
+
+for _n in range(1, 11):
+    FIN[f"waycrystal, floor {_n}"] = (f"item_waycrystal_f{_n}", None, (lambda n: (lambda s: waycrystal(s, n)))(_n))
+
+
+def shard(s, floor, grade):
+    """Silhouette: a loose splinter lying on the weapon diagonal, never a round-cut gem (Tibia's gems are round or
+    drop-shaped). rough = a crusted lump, cut = a clean three-faced splinter, flawless = a double point with a star."""
+    g = FLOOR_GLASS[floor]
+    if grade == "rough":
+        s.mute = 0.38
+        s.poly([(8, 24), (5, 17), (10.4, 12), (14, 14.4), (18, 7), (26, 9.4), (23, 16.4), (20, 19), (18, 26), (11, 28)], g, lo=1, hi=5).o(tex=0.5)
+        s.poly([(5, 17), (10.4, 12), (13, 15), (9.4, 20)], STONE, lo=2, hi=5).o(tex=0.4)               # stone crust
+        s.poly([(19, 19.4), (24, 17), (22.4, 21), (18.4, 23)], STONE, lo=1, hi=3).o(tex=0.4)
+        s.stroke([(15, 13.4), (16.6, 19), (12.6, 26)], -1.6, w=0.55)                                    # break lines
+        s.stroke([(19, 8.6), (20.4, 14), (24, 16.6)], -1.2, w=0.55)
+        s.tone([(17, 11), (18, 10), (14, 16)], 1.6)
+        return
+    s.mute = 0.05
+    if grade == "cut":                                                                                  # a knapped flake
+        tip, a, b, mid = (27.6, 4.4), (6, 19.6), (12.4, 26.6), (9.2, 23.2)
+        s.poly([a, (4.4, 23), (9.4, 28.6), b, mid], g, lo=2, hi=4)                                      # the broken end
+        s.poly([tip, a, mid], g, lo=5, hi=7)                                                            # lit face
+        s.poly([tip, mid, b], g, lo=1, hi=4)                                                            # shadow face
+        s.px(bres((10, 23), (26, 6)), g, 7)                                                             # the ridge
+        s.stroke([(8, 19.6), (13, 16), (16, 16.4)], -1.0, w=0.5)                                        # a chip scar
+        s.px([(20, 9), (19, 10)], WHITE, 7)
+    else:                                                                                               # a whole kite-shaped crystal
+        tip, lf, rt, tail, c = (28, 4), (9, 13.6), (18.4, 23), (4.6, 27.4), (14, 18)
+        s.poly([tip, lf, c], g, lo=6, hi=7)
+        s.poly([tip, c, rt], g, lo=2, hi=4)
+        s.poly([lf, tail, c], g, lo=4, hi=6)
+        s.poly([c, tail, rt], g, lo=0, hi=2)
+        s.px(bres((6, 26), (27, 5)), g, 7)                                                              # ridges
+        s.px(bres((10, 14), (17, 22)), g, 5)
+        s.px([(14, 18), (13, 18), (15, 18), (14, 17), (14, 19)], WHITE, 7)                              # star at its heart
+        s.px([(14, 16), (14, 20), (12, 18), (16, 18)], WHITE, 5)
+        s.px([(7, 9), (24, 19), (19, 27), (3, 20)], g, 6).o(ol=False)                                   # motes of its light
+
+
+for _fl, _nm in ((1, "hearth"), (2, "highland")):
+    for _gr in ("rough", "cut", "flawless"):
+        FIN[f"{_gr} {_nm.title()} Shard"] = (f"item_{_nm}_shard_{_gr}", None, (lambda f, gr: (lambda s: shard(s, f, gr)))(_fl, _gr))
+
+
+@fin("beacon ember", "item_beacon_ember", None)
+def _(s):
+    """Silhouette: a walnut of black coal split by glowing cracks, one small flame standing on it.
+    Tibia's fiery heart is a red heart shape; ours is a lump of coal."""
+    s.mute = 0.06
+    s.poly([(15, 14), (12.4, 9), (14.6, 9.6), (15.6, 4.4), (18.6, 9), (20.4, 7.6), (19.4, 14)], FIRE, lo=3, hi=7)        # flame
+    s.px([(16, 9), (16, 10), (17, 11), (16, 11), (16, 12)], WHITE, 7)
+    s.poly([(7, 21), (9, 15.4), (14, 12.6), (20, 13), (24.6, 17), (25, 23), (21, 27.4), (13, 28), (8.4, 25.4)], SOOT, lo=1, hi=4).o(tex=0.45)
+    s.ell(16.6, 15.6, 3.6, 2.2, FIRE, lo=3, hi=7)                                                                        # the open, glowing top
+    for c in ([(11, 17), (12, 20), (11, 23), (13, 25)], [(17, 18), (18, 21), (21, 22), (22, 25)], [(21, 16), (23, 18)], [(15, 22), (16, 25)]):
+        pp = path(c)
+        s.px(pp, FIRE, 3)
+        s.px(pp[1::2], FIRE, 6)
+    s.px([(12, 20), (18, 21)], WHITE, 6)
+    s.px([(10, 8), (22, 5), (23, 11)], FIRE, 5).o(ol=False)                                                              # sparks
+
+
+# =====================================================================================================================
 BATCHES = {   # batch -> (title, [names], backpack row: names of ours and the Tibia ids they sit with)
     "batch15": ("Batch 15: the rare roamers' keepsakes and the dug treasure",
                 ["goldback's crown", "frenzied tusk", "pale antlers", "paymaster's strongbox",
@@ -226,8 +333,19 @@ BATCHES = {   # batch -> (title, [names], backpack row: names of ours and the Ti
                 [3011, "goldback's crown", 3044, "frenzied tusk", 12544, "pale antlers", 35571, "paymaster's strongbox",
                  10415, "bandit banner", 8146, "ruin idol", 10302, "old climber's compass", 28538, "wardwright tablet"]),
 }
+BATCHES["crystals"] = ("Waycrystals, shards and the Beacon Ember (Batches 12, 6 and 9)",
+                       [f"waycrystal, floor {n}" for n in range(1, 11)]
+                       + [f"{g} {f} Shard" for f in ("Hearth", "Highland") for g in ("rough", "cut", "flawless")] + ["beacon ember"],
+                       [3251, "waycrystal, floor 1", 11454, "waycrystal, floor 2", 9240, "waycrystal, floor 3", 5944, "waycrystal, floor 4",
+                        8225, "waycrystal, floor 5", 9102, "waycrystal, floor 6", 9697, "waycrystal, floor 7", 942, "waycrystal, floor 8",
+                        9237, "waycrystal, floor 9", 7281, "waycrystal, floor 10",
+                        16124, "rough Hearth Shard", 16119, "cut Hearth Shard", 16120, "flawless Hearth Shard",
+                        16122, "rough Highland Shard", 16121, "cut Highland Shard", 16127, "flawless Highland Shard", 9636, "beacon ember"])
 BORROWS = {"goldback's crown": 5799, "frenzied tusk": 3044, "pale antlers": 12544, "paymaster's strongbox": 35571,
-           "bandit banner": 10415, "ruin idol": 8146, "old climber's compass": 10302, "wardwright tablet": 28538}
+           "bandit banner": 10415, "ruin idol": 8146, "old climber's compass": 10302, "wardwright tablet": 28538,
+           **{f"waycrystal, floor {n}": i for n, i in enumerate((3251, 11454, 9240, 5944, 8225, 9102, 9697, 942, 9237, 7281), 1)},
+           "rough Hearth Shard": 16124, "cut Hearth Shard": 16119, "flawless Hearth Shard": 16120,
+           "rough Highland Shard": 16122, "cut Highland Shard": 16121, "flawless Highland Shard": 16127, "beacon ember": 9636}
 
 
 def draw(name):
@@ -253,7 +371,9 @@ def sheet(batch, lead):
     cw, rh = (3 if lead else 2) * (32 * Z + 12) + 40, 32 * Z + 64
     refs = tibia({i for i in row if isinstance(i, int)} | {BORROWS[n] for n in names if n in BORROWS}) if lead else {}
     nrows = (len(names) + cols - 1) // cols
-    img = Image.new("RGB", (20 + cols * cw, 34 + nrows * rh + (160 if lead else 0)), BG)
+    PER = 16                                             # backpack cells a line
+    lines = (len(row) + PER - 1) // PER
+    img = Image.new("RGB", (20 + cols * cw, 34 + nrows * rh + (20 + lines * 142 if lead else 0)), BG)
     d = ImageDraw.Draw(img)
     d.text((10, 8), f"PL6 finished, {title}. Each: finished (4x, real size under), the rough it came from"
            + (", the Tibia item it borrows today.  LEAD ONLY." if lead else "."), fill=(20, 20, 20))
@@ -261,19 +381,25 @@ def sheet(batch, lead):
         x, y = 10 + (n % cols) * cw, 30 + (n // cols) * rh
         slug, letter, _ = FIN[name]
         d.text((x, y), name, fill=(10, 10, 60))
-        ims = [draw(name), SK.draw(name, letter)] + ([refs[BORROWS[name]][1]] if lead and BORROWS.get(name) in refs else [])
-        for c, im in enumerate(ims):
+        ims = [(draw(name), "finished", (0, 0, 0))]
+        if letter:
+            ims.append((SK.draw(name, letter), "rough " + letter, (0, 0, 0)))
+        if lead and BORROWS.get(name) in refs:
+            ims.append((refs[BORROWS[name]][1], "Tibia", (90, 30, 20)))
+        for c, (im, label, col) in enumerate(ims):
             xx = x + c * (32 * Z + 12)
             img.paste(big(im, Z), (xx, y + 14), big(im, Z))
             img.paste(im, (xx + 2, y + 18 + 32 * Z), im)
-            d.text((xx + 40, y + 22 + 32 * Z), ("finished", "rough " + letter, "Tibia")[c], fill=((0, 0, 0), (0, 0, 0), (90, 30, 20))[c])
+            d.text((xx + 40, y + 22 + 32 * Z), label, fill=col)
     if lead:
         y = 34 + nrows * rh
         d.text((10, y), "As a backpack shows them (real size, then 3x): each of ours after the Tibia item it sits with", fill=(20, 20, 20))
         cells = [(draw(i) if isinstance(i, str) else refs.get(i, (None, None))[1]) for i in row]
-        for z, yy in ((1, y + 16), (3, y + 16 + 38)):
-            for k, im in enumerate(c for c in cells if c is not None):
-                xx = 10 + k * (34 * z + 2)
+        cells = [c for c in cells if c is not None]
+        for k, im in enumerate(cells):
+            ln, col = divmod(k, PER)
+            for z, yy in ((1, y + 16 + ln * 142), (3, y + 16 + 38 + ln * 142)):
+                xx = 10 + col * (34 * z + 2)
                 img.paste(Image.new("RGB", (34 * z, 34 * z), SLOT), (xx, yy))
                 img.paste(big(im, z), (xx + z, yy + z), big(im, z))
     OUT.mkdir(parents=True, exist_ok=True)
