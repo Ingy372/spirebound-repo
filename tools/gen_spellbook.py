@@ -172,7 +172,9 @@ def spellinfo():
                          soul=0, maglevel=0, icon="", clientId=icon_of(r), group={GROUP_ID[g]: GROUP_MS[g]},
                          needTarget=r["kind"] == "attack_target", parameter=r["kind"] in ("find_person", "levitate", "heal_target", "hot_target", "dr_target"),
                          range=-1, exhaustion=int(r["cd"] * 1000), premium=False, vocations=vocs, special=bool(r["lostArt"] or r["style"]),
-                         source=0, description=desc))
+                         # (2026-12-23) the game's own kind, so the testers tell a taunt, heal, area spell or buff by
+                         # it rather than by the line's wording (hands.lua H.KIND; tools/nightrun/spellkit.py checks)
+                         source=0, kind=r["kind"], description=desc))
     return out
 
 

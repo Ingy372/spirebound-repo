@@ -47,9 +47,34 @@ local function becameAt(s)
     return tonumber((s.description or ''):match('At level (%d+) it becomes '))
 end
 
--- what the spellbook's one-line description says the spell does
+-- (2026-12-23) the spell's own kind from the game's spell table (tools/gen_spellbook.py writes it into the spellbook
+-- entry), in the testers' words. Rally Cry's line was reworded and the old match below read it as 'other': no tester
+-- tank taunted. A kind that is neither here nor in H.UNUSED fails tools/nightrun/spellkit.py --selftest.
+H.KIND = {
+    attack_target = 'attack_target', strike = 'strike', attack_area = 'attack_area', zone = 'zone',
+    heal_self = 'heal', heal = 'heal', heal_burst = 'heal', heal_last_stand = 'heal_last',
+    heal_target = 'heal_target', hot_target = 'ally_target', heal_party = 'heal_party', heal_zone = 'ally_party',
+    heal_chain = 'ally_party', taunt = 'taunt', party_buff = 'party_buff', dr_party = 'dr_party', dr_self = 'dr_self',
+    food = 'food', manashield = 'manashield',
+}
+-- the kinds the testers do not cast (movement, utility, summons, forms, and spells aimed at a single friend)
+H.UNUSED = {
+    banner = true, blink = true, breach = true, break_free = true, cleanse = true, conjure = true, dash = true,
+    decoy = true, dr_adjacent = true, dr_target = true, find_person = true, form = true, gravity = true, haste = true,
+    invisible = true, leap_away = true, levitate = true, light = true, mana_party = true, mark = true,
+    party_haste = true, purify = true, reflect = true, reveal = true, riposte = true, root = true, seed = true,
+    slow_area = true, snare_ring = true, summon = true, trail_dash = true, undying = true, vine_wall = true,
+}
+
+-- what the spell does: its kind from the game's table, else what the spellbook's one-line description says
 function H.kindOf(s)
     local d = (s.description or ''):lower()
+    if s.kind then
+        local k = H.KIND[s.kind]
+        -- ground that only slows names no element and stays out of the fight kit (as the line match below does)
+        if k == 'zone' and not d:find('hurts whatever stands in it with ') then return 'other' end
+        return k or 'other'
+    end
     if d:find('^heals you and your party') then return 'heal_party' end
     if d:find('^heals everyone of your party') or d:find('^a heal that jumps') then return 'ally_party' end
     if d:find('^heals a friend %(say the name') then return 'heal_target' end
