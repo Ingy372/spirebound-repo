@@ -713,6 +713,7 @@ class Map:
             self.wall_joins()                   # ... every room wall joined to the wall it meets, on every storey
             self.table_runs()                   # ... no lone or end-less piece of a built-up table
             self.rugs()                         # ... every carpet a whole rectangle with all its edges
+            self.fence_runs()                   # ... every small fence's corner closed, no lone piece
             self.edge_grounds()
             for b in self.buildings:
                 if b["z"] == 7 and b.get("roof"):
@@ -977,6 +978,47 @@ class Map:
                 continue
             new = self.TABLE_PIECES.get(key)
             if new and new != iid:                  # three or four neighbours: a joiner was meant; left as laid
+                self.items[(x, y, z)] = [(new if i == iid else i, a) for i, a in its]
+                reshaped += 1
+        return reshaped, lone
+
+    # the small wooden fence (yards, paddocks, farm plots): three pieces, joined the way the walls are, toward the
+    # north and west: across, down, and the corner that closes a pen's south-east end
+    FENCE_V, FENCE_H, FENCE_C = 17232, 17233, 17234
+
+    @classmethod
+    def fence_piece(cls, n, e, s, w):
+        """The piece for a fence tile from which of its four neighbours are fence (None: nothing, a lone piece)."""
+        if n and w and not e and not s:
+            return cls.FENCE_C                      # the south-east corner: down meets across
+        if (n or s) and e and not w:
+            return cls.FENCE_V                      # a west corner: the post runs on and the rail starts east of it
+        if e or w:
+            return cls.FENCE_H
+        if n or s:
+            return cls.FENCE_V
+        return None
+
+    def fence_runs(self):
+        """2026-12-22 (the half-object sweep after Jay's broken counters and rug): a pen's south-east corner laid as an
+        across piece left a gap where the rails should meet (20 on Floor 1), a gate cut next to a corner left the
+        corner floating, and two loose pieces stood in a Highrest street. Every piece is chosen again from its
+        neighbours (Map.fence_piece); a piece with none is taken away. Returns (pieces reshaped, lone pieces removed)."""
+        fam = {self.FENCE_V, self.FENCE_H, self.FENCE_C}
+        tiles = {p for p, its in self.items.items() if any(i in fam for i, _a in its)}
+        reshaped = lone = 0
+        for (x, y, z) in sorted(tiles):
+            its = self.items[(x, y, z)]
+            iid = next(i for i, _a in its if i in fam)
+            new = self.fence_piece(*(q in tiles for q in ((x, y - 1, z), (x + 1, y, z), (x, y + 1, z), (x - 1, y, z))))
+            if new is None:
+                rest = [t for t in its if t[0] != iid]
+                if rest:
+                    self.items[(x, y, z)] = rest
+                else:
+                    del self.items[(x, y, z)]
+                lone += 1
+            elif new != iid:
                 self.items[(x, y, z)] = [(new if i == iid else i, a) for i, a in its]
                 reshaped += 1
         return reshaped, lone

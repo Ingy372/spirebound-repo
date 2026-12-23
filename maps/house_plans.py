@@ -69,9 +69,11 @@ def fit(m, hid, x0, y0, w, h, z, door_side, style, plan, storeys=1):
 
     door_a = (w // 2 if door_side in ("n", "s") else h // 2) - 1
     used = {at(door_a, 0), at(door_a, 1)}
+    stair = set()
     if storeys > 1:                                           # the stairs stand in the back right corner (mapgen)
         sx, sy = x0 + w - 2, (y0 + h - 3 if door_side == "n" else y0 + 2)
-        used |= {(sx + dx, sy + dy) for dx in (-1, 0) for dy in (-1, 0, 1)}
+        stair = {(sx + dx, sy + dy) for dx in (-1, 0) for dy in (-1, 0, 1)}
+        used |= stair
     wall = plan["wall"]
     if storeys > 1:                                           # two-storey houses: the upstairs is the second room
         wall = None
@@ -98,6 +100,8 @@ def fit(m, hid, x0, y0, w, h, z, door_side, style, plan, storeys=1):
         spots = [(x, y)] + ([(x, y + 1)] if tall else [])
         if zz == z and any(s in used for s in spots):
             return False
+        if zz != z and any(s in stair for s in spots):        # 2026-12-22: upstairs too, the stairs come up there
+            return False
         if any((sx_, sy_, zz) not in m.ground or m.items.get((sx_, sy_, zz)) for sx_, sy_ in spots):
             return False
         m.put(x, y, zz, iid)
@@ -117,6 +121,14 @@ def fit(m, hid, x0, y0, w, h, z, door_side, style, plan, storeys=1):
     for bx, by in order:
         if placed < plan["beds"] and put(bx, by, bz, BED, tall=True):
             placed += 1
+    if storeys > 1 and not placed:
+        # 2026-12-22: in a house with its door on the west the back corner is where the stairs come up, so the bed
+        # was laid over them and cleared away with them, and the upstairs stood empty (Pass Road 1 and 4): the bed
+        # takes the first other corner that fits
+        for bx, by in ((left[0] - 2, left[1]), (ix0, iy0), (ix0 + iw - 1, iy0), (ix0, iy0 + ih - 2),
+                       (ix0 + iw - 1, iy0 + ih - 2)):
+            if placed < plan["beds"] and ix0 <= bx < ix0 + iw and put(bx, by, bz, BED, tall=True):
+                placed += 1
     # a bookcase on the north wall, a dresser beside the bed, a bench or chairs in the front room
     for bx in (ix0 + 1, ix0 + iw - 2, ix0, ix0 + iw - 1):
         if put(bx, iy0, z, BOOKCASE_N if hid % 2 else DRESSER):

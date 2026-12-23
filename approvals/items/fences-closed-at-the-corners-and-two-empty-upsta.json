@@ -1,0 +1,18 @@
+{
+  "id": "fences-closed-at-the-corners-and-two-empty-upsta",
+  "title": "Fences closed at the corners, and two empty upstairs on the Pass Road",
+  "kind": "map",
+  "date": "2026-12-22",
+  "status": "fyi",
+  "ask": "The sweep for anything else laid in runs that could be cut found the small wooden fences: 20 pens had a gap where the rails meet at the south-east corner, one farm gate left its corner piece floating, and two loose fence pieces stood in a Highrest street. Every fence piece is now chosen from its neighbours when the map is built, and the build fails on a wrong one. Also: two Pass Road houses (door on the west, two storeys) had their upstairs bed laid over the stairs and lost; it now stands in the next corner.",
+  "recommend": "",
+  "old": [
+    ".local/review/finish/pairs/fences_before.png",
+    ".local/review/finish/pairs/upstairs_before.png"
+  ],
+  "new": [
+    ".local/review/finish/pairs/fences_after.png",
+    ".local/review/finish/pairs/upstairs_after.png"
+  ],
+  "pictures": []
+}

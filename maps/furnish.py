@@ -143,6 +143,11 @@ PLANS = {   # what goes where: (along the north wall, along the west wall, along
     "hall": ([SF.BOOKCASE_N], [SF.BOOKCASE_W], [SF.CHEST, SF.BARREL], "table"),
     "barracks": ([SF.BED], [SF.WEAPON_RACK, SF.ARMOUR_RACK], [SF.CHEST], "table"),
     "stable": ([SF.BARREL] + SF.CRATES, [SF.BARREL], SF.CRATES + [SF.BARREL], "table"),
+    # 2026-12-22: the landing of an inn's guest floor once its rooms are let (maps/inn_rooms.py): a bench to wait on,
+    # potted plants, the guests' barrels and chests; its middle stays open as the way to every room door
+    # and its taproom below: the drink and the stores along the walls, tables in the middle; the beds are upstairs
+    "taproom": ([SF.BARREL] + SF.CRATES[1:], [SF.BARREL], [SF.CHEST, SF.BARREL] + SF.CRATES[1:], "table"),
+    "landing": ([SF.BENCH, POTS[0]], [POTS[1]], [SF.BARREL, SF.CHEST, POTS[0]], "none"),
 }
 
 
@@ -161,7 +166,7 @@ def _furnish_room(m, room, z, purpose, rng, block, protect):
         nonlocal before, placed
         if (x, y) not in room or (x, y) in protect or m.items.get((x, y, z)):
             return False
-        SF._put(m, x, y, z, iid)
+        m.put(x, y, z, iid, SF.FIXTURE if iid in SF.MOVABLE or iid in POTS else b"")   # potted plants are locked too
         after = _reach(m, room, z, starts, block)
         if len(after) < len(before) - (0 if _walkable(m, x, y, z, block) else 1):
             m.items.pop((x, y, z), None)
@@ -261,23 +266,35 @@ def furnish(m, box, min_area=16, max_share=0.22):    # second look: rooms under 
     x1, y1, x2, y2 = box
     names = getattr(m, "claimed", [])
     report = []
+    from mapgen import Map
+    rugs = set(Map.rug_family()) | {RED, RED_E, RED_S, RED_SE, WOVEN}
     for b in m.buildings:
         x0, y0, w, h = b["rect"]
         if not (x1 <= x0 < x2 and y1 <= y0 < y2):
             continue
         levels = list(range(b["top"], b["z"] + 1))
-        if any((x, y, z) in m.house for z in levels for x in range(x0 + 1, x0 + w - 1) for y in range(y0 + 1, y0 + h - 1)):
-            continue                                   # a home: its owner furnishes it
+        let = any((x, y, z) in m.house for z in levels for x in range(x0 + 1, x0 + w - 1) for y in range(y0 + 1, y0 + h - 1))
         purpose = _purpose(m, (x0, y0, w, h), levels, names)
+        if let and purpose != "inn":
+            continue                                   # a home: its owner furnishes it
         for z in levels:
             protect = _protect(m, z, (x0, y0, w, h))
             for room in _rooms(m, (x0, y0, w, h), z):
                 if len(room) < min_area:
                     continue
-                things = sum(1 for (x, y) in room if any(i not in SF.MOVABLE or True for i, _a in m.items.get((x, y, z), [])
-                                                          if i not in (RED, RED_E, RED_S, RED_SE, WOVEN)))
+                # 2026-12-22: an inn with rooms to let (QA24) still has its public rooms dressed; the let rooms are
+                # left to their tenants, and the guest floor's landing gets a landing's furniture, not beds
+                if let and any((x, y, z) in m.house for x, y in room):
+                    continue
+                kind = purpose
+                if let:
+                    kind = "landing" if any((x, y, z) in m.house for x in range(x0, x0 + w)
+                                            for y in range(y0, y0 + h)) else "taproom"
+                # 2026-12-22: no carpet counts as furniture (the guildhall's whole blue rug made its bare hall read
+                # as a fifth full, so it was never dressed)
+                things = sum(1 for (x, y) in room if any(i not in rugs for i, _a in m.items.get((x, y, z), [])))
                 if things / len(room) >= max_share:
                     continue
-                n = _furnish_room(m, room, z, purpose, rng, block, protect)
-                report.append((purpose, (x0, y0, z), len(room), n))
+                n = _furnish_room(m, room, z, kind, rng, block, protect)
+                report.append((kind, (x0, y0, z), len(room), n))
     return report

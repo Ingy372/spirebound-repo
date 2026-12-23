@@ -1,0 +1,18 @@
+{
+  "id": "floors-1-and-2-finishing-sweep-bare-rooms-dresse",
+  "title": "Floors 1 and 2 finishing sweep: bare rooms dressed (the Lark's landing, the guildhall, two taprooms)",
+  "kind": "map",
+  "date": "2026-12-22",
+  "status": "fyi",
+  "ask": "A walk through every room of Floors 1 and 2 found the rooms the furnishing rule had skipped: the Lantern & Lark's upstairs landing was bare once its three rooms were let, the guildhall and its council room had only a rug and a desk (a rug counted as furniture), and the two inn taprooms were never dressed. Now the landing has a bench, potted plants and a chest, the guildhall bookcases, chests and lamps, and the taprooms barrels, crates and more tables. No beds downstairs.",
+  "recommend": "",
+  "old": [
+    ".local/review/finish/pairs/rooms_before.png",
+    ".local/review/finish/pairs/taprooms_before.png"
+  ],
+  "new": [
+    ".local/review/finish/pairs/rooms_after.png",
+    ".local/review/finish/pairs/taprooms_after.png"
+  ],
+  "pictures": []
+}

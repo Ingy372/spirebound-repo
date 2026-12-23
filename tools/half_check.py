@@ -9,8 +9,13 @@ Furniture made of several pieces must stand whole. On the finished map this list
   COUNTER  a counter section (2317, 2318, 2320, 2321) standing alone, with no counter beside it;
   RUG      a carpet that is not a whole rectangle with all its edges and corners (Jay, 2026-12-22, on the Hunters'
            Hall: "the rug is broken on this image"): a patch that is not a rectangle, a strip one tile wide, or a
-           piece whose edge or corner does not match its place in the rug (Map.RUG_KEYS, learned from Canary's map).
-The build repairs what it can by rule (Map.complete_objects, Map.table_runs, Map.rugs); builders lay tables with
+           piece whose edge or corner does not match its place in the rug (Map.RUG_KEYS, learned from Canary's map);
+  FENCE    a piece of the small wooden fence (17232 down, 17233 across, 17234 the south-east corner) that does not
+           fit its neighbours (Map.fence_piece): a pen's corner laid as an across piece leaves a gap where the rails
+           meet; a piece with no fence beside it is a cut-off scrap. (2026-12-22, the fourth line: the sweep of
+           everything else laid in runs found the fences cut; the hedges are bushes, the bridges are ground, the stone
+           railings and the depot railings stood whole.)
+The build repairs what it can by rule (Map.complete_objects, Map.table_runs, Map.rugs, Map.fence_runs); builders lay tables with
 scenery.table() (a whole run) or scenery.desk() (a one-tile table), never a loose piece.
 
     python tools/half_check.py            the whole map as tools/mapgen.py builds it (Floors 1 and 2)
@@ -94,11 +99,22 @@ def check(m):
             if rt[(x, y, z)][1] not in want:
                 found.append(dict(rule="RUG", at=(x, y, z), item=rt[(x, y, z)][1],
                                   how=f"a carpet piece that does not fit its place ({key or 'alone'})"))
+    # FENCE: each piece the one its neighbours call for
+    ffam = {Map.FENCE_V, Map.FENCE_H, Map.FENCE_C}
+    for (x, y, z), here in sorted(ids.items()):
+        for iid in here & ffam:
+            nb = [has(q, ffam) for q in ((x, y - 1, z), (x + 1, y, z), (x, y + 1, z), (x - 1, y, z))]
+            want = Map.fence_piece(*nb)
+            if want != iid:
+                found.append(dict(rule="FENCE", at=(x, y, z), item=iid,
+                                  how="a fence piece on its own" if want is None else
+                                  f"a fence piece where {want} belongs (fence at "
+                                  f"{''.join(d for d, ok in zip('NESW', nb) if ok)})"))
     return found
 
 
 def counts(found):
-    out = {"PART": 0, "TABLE": 0, "COUNTER": 0, "RUG": 0}
+    out = {"PART": 0, "TABLE": 0, "COUNTER": 0, "RUG": 0, "FENCE": 0}
     for f in found:
         out[f["rule"]] += 1
     return out
@@ -124,6 +140,10 @@ def _plant(m):
     m.put(x0 + 1, y0 + 4, z, 2370)                    # PART: half a bench
     for x in range(x0 + 4, x0 + 10):                  # RUG: Jay's half rug, a red runner one tile deep with only its
         m.put(x, y0 + 4, z, 2579 if x < x0 + 9 else 2580)   # south fringe and south-east corner
+    m.put(x0 + 11, y0 + 1, z, Map.FENCE_V)            # FENCE: a pen's south-east corner laid as an across piece
+    m.put(x0 + 10, y0 + 2, z, Map.FENCE_H)
+    m.put(x0 + 11, y0 + 2, z, Map.FENCE_H)
+    m.put(x0 + 11, y0 + 5, z, Map.FENCE_V)            # FENCE: a scrap of fence on its own
     return x0, y0, z
 
 
