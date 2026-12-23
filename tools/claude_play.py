@@ -211,7 +211,7 @@ def fresh(char, account):
            f"lookhead, looklegs, looktype, mana, manamax, town_id, conditions, cap, sex) VALUES ('{char}', 1, @acc, 1, 0, "
            f"150, 150, 0, 68, 76, 78, 58, 128, 55, 55, 1, '', 400, 1);")
     r = subprocess.run(["wsl", "-d", "Ubuntu", "-u", "root", "--", "mysql", "-h127.0.0.1", "-uspire", "-pspiretest",
-                        {"raid": "spirebound_raid", "fh": "spirebound_fh"}.get(AP.CLIENT_SET, "spirebound"), "-e", sql], capture_output=True, text=True)
+                        {"raid": "spirebound_raid", "fh": "spirebound_fh", "q5": "spirebound_test_rw"}.get(AP.CLIENT_SET, "spirebound"), "-e", sql], capture_output=True, text=True)
     if r.returncode != 0:
         sys.exit(f"claude_play: could not re-create {char}: {r.stderr.strip()}")
     print(f"claude_play: {char} re-created on {account} (level 1, starts in the Arrival Yard)")

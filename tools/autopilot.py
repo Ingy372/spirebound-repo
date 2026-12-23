@@ -40,7 +40,8 @@ sys.path.insert(0, str(ROOT / "maps"))
 CLIENT_SET = os.environ.get("SPIRE_CLIENT_SET", "")
 CLIENT = ROOT / ".local" / (f"client_{CLIENT_SET}" if CLIENT_SET else "client")
 # fh: a playtest copy of its own (/root/sbfh, game 7772, login service 8780), 2026-12-23
-LOGIN_PORT, GAME_PORT = {"raid": (8680, 7672), "fh": (8780, 7772)}.get(CLIENT_SET, (8080, 7172))
+# q5: the combat session's test copy (/root/sbtest_q5, game 7392, login service 8392, database spirebound_test_rw), 2026-12-23
+LOGIN_PORT, GAME_PORT = {"raid": (8680, 7672), "fh": (8780, 7772), "q5": (8392, 7392)}.get(CLIENT_SET, (8080, 7172))
 MODULE_SRC = ROOT / "client" / "modules" / "game_autopilot"
 MODULE_DST = CLIENT / "modules" / "game_autopilot"
 ROUTES = ROOT / "tools" / "autopilot_routes"
