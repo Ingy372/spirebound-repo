@@ -1,0 +1,17 @@
+{
+  "id": "pl6-item-icons-55",
+  "title": "55 new item icons (keepsakes, waycrystals, Floor 1 and Floor 2 rewards)",
+  "kind": "art",
+  "date": "2026-12-23",
+  "status": "open",
+  "ask": "Do these look cool? The lead has checked they sit right beside Tibia's items. Name any you dislike.",
+  "recommend": "Approve; five weaker ones are already being redrawn (helm horn, stonehide plate, sluice seal, strongbox, rough shards).",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/items_pl6/floor1_finished.png",
+    ".local/review/items_pl6/batch15_finished.png",
+    ".local/review/items_pl6/crystals_finished.png",
+    ".local/review/items_pl6/floor2_finished.png"
+  ]
+}
