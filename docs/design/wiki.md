@@ -87,9 +87,27 @@ Secret content is sold by the info broker later; it never appears on the wiki or
 
 ## 5. Released content
 
-Only content players can reach now goes on the wiki. `data/wiki_secrets.json` holds `released_floors` (now `[1]`).
-Monsters, NPCs and grounds of other floors stay off until that list grows; the sealed floors keep a short overview
-(name, theme, level band, "sealed until Floor N-1's boss falls"), like the public "The tower" page already does.
+Only content a reader can reach goes on the wiki (Jay, 2026-12-23, of Floor 2: "Yes it should be hidden until it's
+unlocked"; roadmap FB17). A floor stays hidden from a reader until a character on their account has reached it:
+
+- **The public copy** (`website/public/wiki`, and what a signed-out reader gets) shows the floors in
+  `data/wiki_secrets.json` `released_floors` (now `[1]`). Other floors are not named at all, not even their name or
+  level band: the floors page and the front page say only "Climb to see more".
+- **Floor copies:** `python tools/gen_wiki.py` also builds one whole wiki per floor n (floors 1 to n) into the
+  git-ignored `.local/wiki_floors/<n>/wiki`, up to the highest floor the game can open (the friends test's
+  `MAX_FLOOR` in `lib/spirebound/scope.lua`). The server start rebuilds them with the public copy.
+- **Sign-in:** the website (`tools/login_server.py`) has its own sign-in at `/signin`: a random cookie, HttpOnly and
+  SameSite=Strict, whose hash maps to the account in the login service's memory only (a restart signs everyone out;
+  the game's `account_sessions` tokens are never used for it). Two-step login and the wrong-password limit apply.
+  A signed-in reader is served the copy of the highest floor any of their characters has stood on
+  (`player.<id>.spirebound-house.reached`, kept by `SpirePortals.reached`), never past the floors the tower has opened,
+  and every wiki page says how far it shows. Any trouble reading the game's records gives Floor 1.
+- **Ask the Arbiter** reads the same copy as the asker and treats every floor above it as a secret; its answer cache
+  is kept apart per floor. **Vesper** never names a higher floor's secret: her board, the AI's facts and the news of
+  a sale go only to players who reached that floor.
+- **The check:** `gen_wiki --check` builds every copy and fails if a floor a copy does not show is named in a page,
+  a link address, the search index, the records or a picture no page uses, and plants leaks to prove it still
+  catches them. `tools/wiki_publish_check.py` fails on any floor not in `released_floors` on the public site.
 
 ## 6. "Ask the Arbiter" (the AI helper) — built 2026-12-21 (roadmap AI1: `tools/ask_arbiter.py`, `server/ai_helper.toml`; the first real answers are AI5)
 

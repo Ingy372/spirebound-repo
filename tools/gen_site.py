@@ -390,18 +390,22 @@ def floors() -> str:
     sys.path.insert(0, str(ROOT / "maps"))
     from floor1_plan import CAMPS
     f1 = sorted({mon for c in CAMPS for mon, _g, _s in c["mix"]})
-    # a floor not open yet shows only its name and level band: its town, monsters, bosses and fish stay a surprise
-    # (data/wiki_secrets.json "released_floors", the wiki's own list, so both open up together)
+    # a floor not shown here is not named at all (Jay, 2026-12-23, of Floor 2: "Yes it should be hidden until it's
+    # unlocked"): data/wiki_secrets.json "released_floors", the wiki's own list; the wiki shows a signed-in reader
+    # every floor their characters have reached (tools/login_server.py)
     released = set(json.loads((ROOT / "data" / "wiki_secrets.json").read_text(encoding="utf8")).get("released_floors", [1]))
     rows = [[1, FLOOR1["name"], FLOOR1["town"], "1-35", ", ".join(f1[:8]), "Axe-Lord of the Stair"]]
     for n, f in sorted(FLOORS.items()):
+        if n not in released:
+            continue
         band = f"{f['band'][0]}-{f['band'][1]}"
-        if n in released:
-            hunt = list(f["camp"]) + [f["elite"], f["apex"]]
-            rows.append([n, f["name"], f["town"], band, ", ".join(hunt), f"{f['floor_boss']} (field boss: {f['field_boss']})"])
-        else:
-            rows.append([n, f["name"], "", band, f"Sealed until Floor {n - 1}'s boss falls", ""])
+        hunt = list(f["camp"]) + [f["elite"], f["apex"]]
+        rows.append([n, f["name"], f["town"], band, ", ".join(hunt), f"{f['floor_boss']} (field boss: {f['field_boss']})"])
     out.append(table(["Floor", "Name", "Town", "Level band", "Hunting grounds", "Bosses"], rows))
+    if any(n not in released for n in FLOORS):
+        sign = f'<a href="{e(signin_url())}">Sign in</a>' if signin_url() else "Sign in on the website"
+        out.append(f'<p><b>Climb to see more.</b> The floors above stay hidden until you reach them. {sign} '
+                   'and the <a href="wiki/index.html">wiki</a> shows every floor your characters have reached.</p>')
     fish = [[n, ", ".join(f["fish"])] for n, f in sorted(FLOORS.items()) if n in released]
     if fish:
         out.append("<h2>Fish by floor</h2>")
@@ -604,6 +608,11 @@ def taken() -> str:
 def security_url() -> str:
     """The account security page (two-step login, new password) of tools/login_server.py."""
     return SIGNUP_URL.rsplit("signup", 1)[0] + "security" if "signup" in SIGNUP_URL else ""
+
+
+def signin_url() -> str:
+    """The website sign-in of tools/login_server.py (the wiki then shows the floors the account has reached)."""
+    return SIGNUP_URL.rsplit("signup", 1)[0] + "signin" if "signup" in SIGNUP_URL else ""
 
 
 def newchar_url() -> str:
@@ -899,7 +908,7 @@ def check(out: Path, names: list[str]) -> list[str]:
     for name in names:
         text = (out / name).read_text(encoding="utf8")
         for href in re.findall(r'href="([^"#]+)"', text):
-            if SIGNUP_URL and html.unescape(href) in (SIGNUP_URL, newchar_url(), security_url()):
+            if SIGNUP_URL and html.unescape(href) in (SIGNUP_URL, newchar_url(), security_url(), signin_url()):
                 continue
             if href.startswith("http"):
                 problems.append(f"{name}: external link {href}")
