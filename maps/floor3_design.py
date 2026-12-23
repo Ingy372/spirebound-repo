@@ -109,6 +109,11 @@ FOG_POCKETS = {   # thick fog, where a Fog Lurker waits unseen (Q177): middles, 
     "f3_run": [(66, 8), (36, 19), (42, 36), (8, 21), (16, 8)],
     "f3_tangle": [(19, 13), (19, 33), (32, 24), (45, 13), (44, 36), (55, 24)],
 }
+SECRET_ROOMS = {   # what each secret's scene needs (life file, 2.4): rectangle, and the level where it is not the ground
+    "Canopy Mother boughs": (182, 280, 16, 12, 6), "Stash Nest platform": (219, 229, 7, 5, 6),
+    "Root Apothecary room": (186, 102, 5, 5), "Still Door room": (29, 98, 4, 4), "Waking Root, kept clear": (257, 282, 11, 11),
+    "Weapon Master hut and yard": (7, 281, 12, 12), "Root Tunnel west mouth": (160, 246, 1, 1), "Root Tunnel east mouth": (168, 246, 1, 1),
+}
 QUEST_SPOTS = {   # places the quests in 2026-12-23-floor3-life.md need, on the floor's own tiles
     "the eleven notches": (24, 257), "the Drowned Camp": (223, 284), "Eelwife Marta": (228, 258), "Charcoaler Gunn": (106, 88),
     "cry-hollow, Mantis Lea": (134, 217), "cry-hollow, Mosswallow Mire": (92, 156), "cry-hollow, Wisplight Glade": (134, 116),
@@ -125,7 +130,7 @@ SECRETS = {     # the twelve riddles of tools/gen_floor_content.py, each a real 
     1: ("Hollow Baobab", (66, 284)), 2: ("Canopy Mother", (190, 293)), 3: ("Firefly Path", (76, 101)),
     4: ("Root Apothecary", (188, 104)), 5: ("Still Door", (30, 100)), 6: ("Lost Cutter", (156, 62)),
     7: ("Waking Root", (262, 287)), 8: ("Mushroom Ring", (262, 269)), 9: ("Root Tunnel", (164, 246)),
-    10: ("False Mapper", (88, 240)), 11: ("Weapon Master", (12, 288)), 12: ("Stash Nest", (215, 239)),
+    10: ("False Mapper", (88, 240)), 11: ("Weapon Master", (12, 288)), 12: ("Stash Nest", (218, 235)),
 }
 
 # ------------------------------------------------------------------ Rootwell (tiles from the town's corner)

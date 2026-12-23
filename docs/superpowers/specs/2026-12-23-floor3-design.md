@@ -251,7 +251,7 @@ comes near the one-third limit. Floors marked "speed ok" are 100 to 125, like to
 | **The Drowned Floor** | the Grove | large group | the old lake bed: a wide hall between standing trunks, two pools | new "silt": grey sand (19271 on, speed ok), mangrove roots, shells |
 | **The Spawning Cellar** | the Drowned Floor | large group, easier | tight round cells like a clutch of eggs | "hive" (12851) with pools |
 | **The Underwell** | Rootwell | story, no hunting | a stair behind the well to the first climbers' lamp room, where Rootwell's oldest lamp burns | "cut_stone" (499), lamps, water |
-| **The Root Tunnel** | the South Root | secret 9 | a short crawl from Mantis Lea to Batroost Thicket | "roots" (368), under 200 tiles |
+| **The Root Tunnel** | the South Root | secret 9 | a short crawl under the root, between the open land beside Mantis Lea and beside Batroost Thicket, with a niche halfway | "roots" (368), under 200 tiles |
 
 Light: the Drowned Floor and the Root Deeps' lower room are pitch dark, and their entrances say so. The Rootmire and the
 Capvault are lit only by their own glowing caps. The rest keep wall lamps on north and west walls.
@@ -296,7 +296,7 @@ The riddles are already written (`tools/gen_floor_content.py`), and each now has
 | 9 | Root Tunnel | (164, 246), under the South Root | two grounds that cannot see each other |
 | 10 | False Mapper | (88, 240), Lampfoot's edge | every newcomer passes him |
 | 11 | Weapon Master | (12, 288), the far corner | where no path bothers to go |
-| 12 | Stash Nest | (215, 239), up a tree in Batroost Thicket | grey feathers on the ground below |
+| 12 | Stash Nest | (218, 235), up a tree at a clearing's edge in Batroost Thicket | grey feathers on the ground below |
 
 **Places the quests need** (life file, section 3.2; spots in `QUEST_SPOTS`):
 
@@ -315,8 +315,18 @@ The riddles are already written (`tools/gen_floor_content.py`), and each now has
 | A fishing pool for the Mire Otter | (89, 134), outside Mosswallow Mire, near Sorcha's hut |
 | Three unlit posts for the Fogmoth | outside Wisplight Glade: (110, 84), (174, 88) and (152, 116) |
 
-**Still open:** the life file works out what happens at Hollow Baobab, Firefly Path and Mushroom Ring, and what Waking Root holds. The other
-eight secrets have a riddle, a reward and a place, but nobody has designed what the player does there. FL11 needs that first.
+**What the secrets' scenes need** (steps in the life file, section 2.4; boxes in `SECRET_ROOMS`):
+
+| Secret | Room | Fits because |
+|---|---|---|
+| Canopy Mother | boughs 16 by 12, one level up at (182, 280), a nest in the middle, three cocoon spots on the far boughs | over plain forest, off every ground |
+| Root Apothecary | 5 by 5 behind the vines, a green lamp | beside the Spire Root, off every ground |
+| Still Door | 4 by 4 behind the stone, a shelf | the Grey has no monsters |
+| Lost Cutter | 73 tiles from his stump to a chopping block at the Cutters' Camp; three spots beside the track for false lights | the track runs between Wisplight Glade and the Husk Hollows and enters neither |
+| Waking Root | five clear tiles all round the stump | open forest corner |
+| Root Tunnel | mouths at (160, 246) and (168, 246) | open land on both sides, outside both grounds; the strips are only about 3 tiles wide, so keep them walkable |
+| Weapon Master | a hut and a small yard, 12 by 12 at most | the far corner |
+| Stash Nest | platform 7 by 5, one level up at (219, 229), three nests, two leafy tiles by the trunk | over the trees beside the clearing, so it hides no monster |
 
 ## 11. Lighting
 
