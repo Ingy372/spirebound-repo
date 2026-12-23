@@ -24,6 +24,7 @@ tank draws the boss with Rally Cry; healers keep the tank above 90%), played by 
                                                         for Floor 2 at Highrest's temple in Floor 2's quest gear
     python tools/raid_play.py open-ways                 (raid server stopped) the Passes of Floors 1 and 2 open
     python tools/raid_play.py group <boss> <n> <level>  temple, party, shops, blessings, the walk, the door, the fight
+    python tools/raid_play.py group <boss> <n> <level> --planted   the same, every client ignoring the boss warnings
                                                         by party.py's rules; its report and the per-phase numbers
     python tools/raid_play.py group-selftest            offline check of the above (no client, no server)
 
@@ -603,24 +604,26 @@ def open_ways(floor_rec: dict | None = None) -> str:
     return done if floor_rec is not None else "the field bosses of Floors 1 and 2 count as down in the raid database"
 
 
-def group_fight(boss: str, n: int, level: int):
+def group_fight(boss: str, n: int, level: int, planted: bool = False):
     """The whole of one boss measurement by the night testers' rules: all meet in the temple, shop, get blessed and
     form the party there (checked from every client), leave together, wait at the door for everyone and a full tank,
-    the tank goes in first; then the fight in rounds of a minute (party.py), and the per-phase numbers (phases)."""
+    the tank goes in first; then the fight in rounds of a minute (party.py), and the per-phase numbers (phases).
+    planted (2026-12-23, the boss-mechanics proof): every client ignores the boss's warnings ("pilot marks" and
+    "pilot safe") from the start, so the same party can be measured answering them and not."""
     import threading
     import time
     NC, HD, PT, WD = raid_set()
     sys.path.insert(0, str(ROOT / "tools" / "nightrun"))
     import night as NT                                    # noqa: E402 (kit_up: weapon, quest rewards, tiers in the game)
     spec = GROUP_BOSSES[boss]
-    out = GROUP_OUT / (time.strftime("%Y-%m-%d_%H%M") + f"_{boss}_{n}")
+    out = GROUP_OUT / (time.strftime("%Y-%m-%d_%H%M") + f"_{boss}_{n}" + ("_planted" if planted else ""))
     out.mkdir(parents=True, exist_ok=True)
     roster = group_roster(n)
     for tag, name, acc, _c in roster:
         NT.TESTERS[tag] = (name, acc)
     run_t0 = time.time()
     from datetime import datetime
-    (out / "run.json").write_text(json.dumps(dict(start=time.time(), boss=boss, n=n, level=level, party=True)), encoding="utf-8")
+    (out / "run.json").write_text(json.dumps(dict(start=time.time(), boss=boss, n=n, level=level, party=True, planted=planted)), encoding="utf-8")
     wd = WD.Watchdog(out, NC.write_dir(), ROOT / ".local" / "raid" / "server.log")
     testers = [HD.Tester(tag, name, acc, out, wd) for tag, name, acc, _c in roster]
     for t in testers:
@@ -640,7 +643,10 @@ def group_fight(boss: str, n: int, level: int):
                 time.sleep(20)                  # one at a time into the game, as kit_up does
             for th in ths:
                 th.join(400)
-        pt.note("start", members={t.tag: t.client.character for t in pt.members()}, snap=pt.snapshot())
+        # every client is told its warning rules, both ways, so a run never inherits the last run's switch
+        for t in testers:
+            t.play([{"do": "marks", "off": planted}], "planted: boss warnings ignored" if planted else "boss warnings answered", limit=60)
+        pt.note("start", members={t.tag: t.client.character for t in pt.members()}, snap=pt.snapshot(), planted=planted)
         w = HD.wp()
         if boss == "axe":                       # the Stair Key opened in group-prep: temple, the Pass, the climb
             pt.note("stair_key", storage=pt.key_count())
@@ -867,7 +873,7 @@ def main(argv):
     elif cmd == "skills":
         print(set_skills(int(rest[0]) if rest else 10))
     elif cmd == "group":
-        print(group_fight(rest[0], int(rest[1]), int(rest[2])))
+        print(group_fight(rest[0], int(rest[1]), int(rest[2]), planted="--planted" in rest))
     elif cmd == "group-prep":
         print(group_prep(rest[0], int(rest[1]), int(rest[2]), int(rest[3]) if len(rest) > 3 else 3))
     elif cmd == "open-ways":
