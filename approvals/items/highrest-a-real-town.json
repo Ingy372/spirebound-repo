@@ -14,5 +14,7 @@
     ".local/review/hl3_east/town_whole_z7.png",
     ".local/review/hl3_east/town_whole_roofs.png"
   ],
-  "pictures": []
+  "pictures": [
+    ".local/review/highrest/highrest_all_levels.png"
+  ]
 }
