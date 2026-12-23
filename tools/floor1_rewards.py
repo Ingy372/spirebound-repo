@@ -125,17 +125,18 @@ SIDEGRADE = dict(id="rearguard_shield", name="Rearguard Shield", item=3421, defe
                       "shield and turns a little of every blow.")
 BEST_SHIELD = 26  # dwarven or tortoise shield, the best Floor 1 drop
 
-# Named items (item = the Tibia placeholder until the art is approved; text = the look line)
+# Named items (item = a spare Tibia item of its own, used nowhere else in our game, drawn in the client with our icon:
+# art/items/install.json, FB6; the haft and the shield still share nothing, so they kept theirs; text = the look line)
 ITEMS = {
-    "gate_hound_pelt": dict(name="Gate Hound Pelt", item=24427, deco=True,
+    "gate_hound_pelt": dict(name="Gate Hound Pelt", item=26117, deco=True,
                             text="The singed pelt of the Gate Hound, still warm at the edges. A trophy for a house floor."),
-    "pass_chain_link": dict(name="Pass-Chain Link", item=3110, deco=True,
+    "pass_chain_link": dict(name="Pass-Chain Link", item=9115, deco=True,
                             text="A link of the chain that held the Gate Hound at the Pass. It was forged to hold the "
                                  "hound in, not to keep climbers out."),
     "vanes_broken_haft": dict(name="Vane's Broken Haft", item=3119, deco=True,
                               text="The haft of the Axe-Lord's first axe, snapped in the last phase of the fight. A trophy "
                                    "for a house wall."),
-    "vanes_signet": dict(name="Vane's Signet", item=3039, deco=True,
+    "vanes_signet": dict(name="Vane's Signet", item=7924, deco=True,
                          text="The signet of Captain Aldric Vane. Inside the band, forty-one small notches; one is "
                               "scratched out."),
 }
@@ -174,24 +175,24 @@ QUESTS = {
 }
 # (First Climb 4 already gives a keepsake by the player's choice; chapter 8 gives a title and the perk.)
 
-KEEPSAKES = {   # item = Tibia placeholder picture until the art is approved
+KEEPSAKES = {   # item = a spare Tibia item of its own drawn with our icon (art/items/install.json), or Tibia's own for an ordinary thing
     # (the whistle, the lock, the inkwell, the rubbing and the scoop are ordinary things: they keep Tibia's own item, Q85)
-    "millcross_stew_pot": dict(name="Millcross Stew Pot", item=2873,
+    "millcross_stew_pot": dict(name="Millcross Stew Pot", item=7932,
                                text="Miller Agna's spare stew pot. The climbers ate from it for a week."),
-    "empty_wasp_comb": dict(name="Empty Wasp Comb", item=2879,
+    "empty_wasp_comb": dict(name="Empty Wasp Comb", item=8760,
                             text="A wasp comb from the fields north of the gate, empty and quiet at last."),
-    "mole_claw_rivet": dict(name="Mole-Claw Rivet", item=3110,
+    "mole_claw_rivet": dict(name="Mole-Claw Rivet", item=9154,
                             text="A rivet made from a burrow mole's claw. The Hall's armourer swears they never rust."),
     "teodrics_whistle": dict(name="Teodric's Watch Whistle", item=12602,
                              text="Patrolman Teodric's whistle. He blew it every night in the cellar, in case anyone came."),
-    "corwins_lucky_float": dict(name="Corwin's Lucky Float", item=2875,
+    "corwins_lucky_float": dict(name="Corwin's Lucky Float", item=8759,
                                 text="A cork float from Fisher Corwin's best net. He says it has never come back empty."),
     "stuffed_burrow_mole": dict(name="Stuffed Burrow Mole", item=10294,
                                 text="Miller Agna stuffed the biggest mole from the grain road and gave it to you. It "
                                      "looks surprised."),
-    "alphas_grey_pelt": dict(name="Alpha's Grey Pelt", item=7394,
+    "alphas_grey_pelt": dict(name="Alpha's Grey Pelt", item=4832,
                              text="The grey pelt of a pack leader from Wolf Copse, cured at the Hunters' Hall."),
-    "sluice_keepers_seal": dict(name="Sluice-Keeper's Seal", item=3039,
+    "sluice_keepers_seal": dict(name="Sluice-Keeper's Seal", item=9041,
                                 text="A bronze seal from the strongbox under the old sluice. The builders stamped every "
                                      "barge with it."),
     "monument_rubbing": dict(name="Monument Rubbing", item=2815,

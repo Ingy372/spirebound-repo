@@ -17,10 +17,10 @@ SpireRewardData.boss = {
 	},
 }
 SpireRewardData.items = {
-	["gate_hound_pelt"] = { name = "Gate Hound Pelt", item = 24427, text = "The singed pelt of the Gate Hound, still warm at the edges. A trophy for a house floor." },
-	["pass_chain_link"] = { name = "Pass-Chain Link", item = 3110, text = "A link of the chain that held the Gate Hound at the Pass. It was forged to hold the hound in, not to keep climbers out." },
+	["gate_hound_pelt"] = { name = "Gate Hound Pelt", item = 26117, text = "The singed pelt of the Gate Hound, still warm at the edges. A trophy for a house floor." },
+	["pass_chain_link"] = { name = "Pass-Chain Link", item = 9115, text = "A link of the chain that held the Gate Hound at the Pass. It was forged to hold the hound in, not to keep climbers out." },
 	["vanes_broken_haft"] = { name = "Vane's Broken Haft", item = 3119, text = "The haft of the Axe-Lord's first axe, snapped in the last phase of the fight. A trophy for a house wall." },
-	["vanes_signet"] = { name = "Vane's Signet", item = 3039, text = "The signet of Captain Aldric Vane. Inside the band, forty-one small notches; one is scratched out." },
+	["vanes_signet"] = { name = "Vane's Signet", item = 7924, text = "The signet of Captain Aldric Vane. Inside the band, forty-one small notches; one is scratched out." },
 	["rearguard_shield"] = { name = "Rearguard Shield", item = 3421, text = "Aldric Vane's own shield, notched forty-one times along the rim. It blocks less than a dwarven shield and turns a little of every blow.", defense = 24, armor = 2 },
 }
 SpireRewardData.auras = {
@@ -30,14 +30,14 @@ SpireRewardData.auras = {
 	{ id = "watchfire", name = "Watchfire", every = 4, effects = { CONST_ME_FIREWORK_YELLOW or 30 } },
 }
 SpireRewardData.keepsakes = {
-	{ id = "millcross_stew_pot", name = "Millcross Stew Pot", item = 2873, text = "Miller Agna's spare stew pot. The climbers ate from it for a week." },
-	{ id = "empty_wasp_comb", name = "Empty Wasp Comb", item = 2879, text = "A wasp comb from the fields north of the gate, empty and quiet at last." },
-	{ id = "mole_claw_rivet", name = "Mole-Claw Rivet", item = 3110, text = "A rivet made from a burrow mole's claw. The Hall's armourer swears they never rust." },
+	{ id = "millcross_stew_pot", name = "Millcross Stew Pot", item = 7932, text = "Miller Agna's spare stew pot. The climbers ate from it for a week." },
+	{ id = "empty_wasp_comb", name = "Empty Wasp Comb", item = 8760, text = "A wasp comb from the fields north of the gate, empty and quiet at last." },
+	{ id = "mole_claw_rivet", name = "Mole-Claw Rivet", item = 9154, text = "A rivet made from a burrow mole's claw. The Hall's armourer swears they never rust." },
 	{ id = "teodrics_whistle", name = "Teodric's Watch Whistle", item = 12602, text = "Patrolman Teodric's whistle. He blew it every night in the cellar, in case anyone came." },
-	{ id = "corwins_lucky_float", name = "Corwin's Lucky Float", item = 2875, text = "A cork float from Fisher Corwin's best net. He says it has never come back empty." },
+	{ id = "corwins_lucky_float", name = "Corwin's Lucky Float", item = 8759, text = "A cork float from Fisher Corwin's best net. He says it has never come back empty." },
 	{ id = "stuffed_burrow_mole", name = "Stuffed Burrow Mole", item = 10294, text = "Miller Agna stuffed the biggest mole from the grain road and gave it to you. It looks surprised." },
-	{ id = "alphas_grey_pelt", name = "Alpha's Grey Pelt", item = 7394, text = "The grey pelt of a pack leader from Wolf Copse, cured at the Hunters' Hall." },
-	{ id = "sluice_keepers_seal", name = "Sluice-Keeper's Seal", item = 3039, text = "A bronze seal from the strongbox under the old sluice. The builders stamped every barge with it." },
+	{ id = "alphas_grey_pelt", name = "Alpha's Grey Pelt", item = 4832, text = "The grey pelt of a pack leader from Wolf Copse, cured at the Hunters' Hall." },
+	{ id = "sluice_keepers_seal", name = "Sluice-Keeper's Seal", item = 9041, text = "A bronze seal from the strongbox under the old sluice. The builders stamped every barge with it." },
 	{ id = "monument_rubbing", name = "Monument Rubbing", item = 2815, text = "A charcoal rubbing of the Monument's scraped top rows. Almost a name, here and there." },
 	{ id = "agnas_flour_scoop", name = "Agna's Flour Scoop", item = 3468, text = "The scoop the miller's girl used to fill the First Climb's bread sacks." },
 	{ id = "pay_chest_lock", name = "Pay Chest Lock", item = 29992, text = "A lock the bandits cut from a chest they thought was Vane's. It held only rocks." },

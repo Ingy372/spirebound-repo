@@ -4,387 +4,387 @@
   {
    "icon": "item_goldbacks_crown",
    "item": 5799,
-   "label": "goldback's crown",
+   "label": "Goldback's Crown",
    "batch": "batch15",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_frenzied_tusk",
    "item": 3044,
-   "label": "frenzied tusk",
+   "label": "Frenzied Tusk",
    "batch": "batch15",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_pale_antlers",
    "item": 12544,
-   "label": "pale antlers",
+   "label": "Pale Antlers",
    "batch": "batch15",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_paymasters_strongbox",
    "item": 35571,
-   "label": "paymaster's strongbox",
+   "label": "Paymaster's Strongbox",
    "batch": "batch15",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_bandit_banner",
    "item": 10415,
-   "label": "bandit banner",
+   "label": "Bandit Banner",
    "batch": "batch15",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_ruin_idol",
    "item": 8146,
-   "label": "ruin idol",
+   "label": "Ruin Idol",
    "batch": "batch15",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_climbers_compass",
    "item": 10302,
-   "label": "old climber's compass",
+   "label": "Old Climber's Compass",
    "batch": "batch15",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_wardwright_tablet",
    "item": 28538,
-   "label": "wardwright tablet",
+   "label": "Wardwright Tablet",
    "batch": "batch15",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_waycrystal_f1",
    "item": 3251,
-   "label": "waycrystal, floor 1",
+   "label": "amber waycrystal (floor 1)",
    "batch": "crystals",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_waycrystal_f2",
    "item": 11454,
-   "label": "waycrystal, floor 2",
+   "label": "verdant waycrystal (floor 2)",
    "batch": "crystals",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_waycrystal_f3",
    "item": 9240,
-   "label": "waycrystal, floor 3",
+   "label": "azure waycrystal (floor 3)",
    "batch": "crystals",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_waycrystal_f4",
    "item": 5944,
-   "label": "waycrystal, floor 4",
+   "label": "violet waycrystal (floor 4)",
    "batch": "crystals",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_waycrystal_f5",
    "item": 8225,
-   "label": "waycrystal, floor 5",
+   "label": "crimson waycrystal (floor 5)",
    "batch": "crystals",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_waycrystal_f6",
    "item": 9102,
-   "label": "waycrystal, floor 6",
+   "label": "cyan waycrystal (floor 6)",
    "batch": "crystals",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_waycrystal_f7",
    "item": 9697,
-   "label": "waycrystal, floor 7",
+   "label": "rose waycrystal (floor 7)",
    "batch": "crystals",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_waycrystal_f8",
    "item": 942,
-   "label": "waycrystal, floor 8",
+   "label": "frost waycrystal (floor 8)",
    "batch": "crystals",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_waycrystal_f9",
    "item": 9237,
-   "label": "waycrystal, floor 9",
+   "label": "onyx waycrystal (floor 9)",
    "batch": "crystals",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_waycrystal_f10",
    "item": 7281,
-   "label": "waycrystal, floor 10",
+   "label": "cerulean waycrystal (floor 10)",
    "batch": "crystals",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_hearth_shard_rough",
    "item": 16124,
    "label": "rough Hearth Shard",
    "batch": "crystals",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_hearth_shard_cut",
    "item": 16119,
    "label": "cut Hearth Shard",
    "batch": "crystals",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_hearth_shard_flawless",
    "item": 16120,
    "label": "flawless Hearth Shard",
    "batch": "crystals",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_highland_shard_rough",
    "item": 16122,
    "label": "rough Highland Shard",
    "batch": "crystals",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_highland_shard_cut",
    "item": 16121,
    "label": "cut Highland Shard",
    "batch": "crystals",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_highland_shard_flawless",
    "item": 16127,
    "label": "flawless Highland Shard",
    "batch": "crystals",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_beacon_ember",
    "item": 9636,
-   "label": "beacon ember",
+   "label": "Beacon Ember",
    "batch": "crystals",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_gate_hound_pelt",
-   "item": 24427,
-   "label": "gate hound pelt",
+   "item": 26117,
+   "label": "Gate Hound Pelt",
    "batch": "floor1",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_pass_chain_link",
-   "item": 3110,
-   "label": "pass chain link",
+   "item": 9115,
+   "label": "Pass-Chain Link",
    "batch": "floor1",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_vanes_broken_haft",
    "item": 3119,
-   "label": "vane's broken haft",
+   "label": "Vane's Broken Haft",
    "batch": "floor1",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_vanes_signet",
-   "item": 3039,
-   "label": "vane's signet",
+   "item": 7924,
+   "label": "Vane's Signet",
    "batch": "floor1",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_rearguard_shield",
    "item": 3421,
-   "label": "rearguard shield",
+   "label": "Rearguard Shield",
    "batch": "floor1",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_millcross_stew_pot",
-   "item": 2873,
-   "label": "millcross stew pot",
+   "item": 7932,
+   "label": "Millcross Stew Pot",
    "batch": "floor1",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_empty_wasp_comb",
-   "item": 2879,
-   "label": "empty wasp comb",
+   "item": 8760,
+   "label": "Empty Wasp Comb",
    "batch": "floor1",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_mole_claw_rivet",
-   "item": 3110,
-   "label": "mole claw rivet",
+   "item": 9154,
+   "label": "Mole-Claw Rivet",
    "batch": "floor1",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_corwins_lucky_float",
-   "item": 2875,
-   "label": "corwin's lucky float",
+   "item": 8759,
+   "label": "Corwin's Lucky Float",
    "batch": "floor1",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_stuffed_burrow_mole",
    "item": 10294,
-   "label": "stuffed burrow mole",
+   "label": "Stuffed Burrow Mole",
    "batch": "floor1",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_alphas_grey_pelt",
-   "item": 7394,
-   "label": "alpha's grey pelt",
+   "item": 4832,
+   "label": "Alpha's Grey Pelt",
    "batch": "floor1",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_sluice_keepers_seal",
-   "item": 3039,
-   "label": "sluice keeper's seal",
+   "item": 9041,
+   "label": "Sluice-Keeper's Seal",
    "batch": "floor1",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_strange_warm_egg",
    "item": 4839,
    "label": "strange warm egg",
    "batch": "floor1",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_star_iron",
    "item": 5888,
-   "label": "star iron",
+   "label": "lump of star-iron",
    "batch": "floor1",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_oversized_bridle",
    "item": 12308,
    "label": "oversized bridle",
    "batch": "floor1",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_sea_chart",
    "item": 24947,
-   "label": "sea chart",
+   "label": "sea-chart of unknown water",
    "batch": "floor1",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_agnas_wreath",
-   "item": 3605,
-   "label": "agna's wreath",
+   "item": 3214,
+   "label": "Agna's wheat wreath",
    "batch": "floor1",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_tams_pendant",
-   "item": 3039,
-   "label": "tam's pendant",
+   "item": 7939,
+   "label": "Brother Tam's pendant",
    "batch": "floor1",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_lieutenant_badge",
    "item": 9218,
-   "label": "lieutenant badge",
+   "label": "Lieutenant's Badge",
    "batch": "floor1",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_strider_plume",
    "item": 11684,
    "label": "strider plume",
    "batch": "floor2",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_cutthroats_knife_belt",
    "item": 17846,
    "label": "cutthroat's knife belt",
    "batch": "floor2",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_blight_stinger",
    "item": 9651,
    "label": "blight stinger",
    "batch": "floor2",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_stonehide_plate",
    "item": 10452,
    "label": "stonehide plate",
    "batch": "floor2",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_wyrmling_scale",
    "item": 9665,
    "label": "wyrmling scale",
    "batch": "floor2",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_hornguards_helm_horn",
    "item": 15827,
    "label": "hornguard's helm horn",
    "batch": "floor2",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_slingers_woven_cord",
    "item": 11448,
    "label": "slinger's woven cord",
    "batch": "floor2",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_brute_horn",
    "item": 10321,
    "label": "brute horn",
    "batch": "floor2",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_aurochs_crown_horn",
    "item": 19359,
-   "label": "aurochs crown horn",
+   "label": "aurochs crown-horn",
    "batch": "floor2",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_sunscale_shard",
    "item": 11550,
    "label": "sunscale shard",
    "batch": "floor2",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_sunscales_golden_scale",
    "item": 5920,
-   "label": "sunscale's golden scale",
+   "label": "Sunscale's Golden Scale",
    "batch": "floor2",
-   "approved": false
+   "approved": true
   },
   {
    "icon": "item_roll_call_wisp",
@@ -396,9 +396,10 @@
   {
    "icon": "item_spire_token",
    "item": 6498,
-   "label": "spire token",
+   "label": "Spire token",
    "batch": "extras",
    "approved": false
   }
- ]
+ ],
+ "approved_by": "Jay, 2026-12-23: \"approve pl6-item-icons-55\" (the four batches of 55; the wisp and the Spire token wait for the lead)"
 }

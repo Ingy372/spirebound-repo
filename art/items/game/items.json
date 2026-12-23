@@ -2,7 +2,11 @@
  "sheets": [
   {
    "file": "items_0.bmp.lzma",
-   "count": 9
+   "count": 36
+  },
+  {
+   "file": "items_1.bmp.lzma",
+   "count": 28
   }
  ],
  "pieces": [
@@ -68,6 +72,391 @@
    "label": "ember-bound grimoire",
    "level": 26,
    "sprite": 8
+  },
+  {
+   "name": "item_goldbacks_crown",
+   "item": 5799,
+   "label": "Goldback's Crown",
+   "batch": "batch15",
+   "sprite": 9
+  },
+  {
+   "name": "item_frenzied_tusk",
+   "item": 3044,
+   "label": "Frenzied Tusk",
+   "batch": "batch15",
+   "sprite": 10
+  },
+  {
+   "name": "item_pale_antlers",
+   "item": 12544,
+   "label": "Pale Antlers",
+   "batch": "batch15",
+   "sprite": 11
+  },
+  {
+   "name": "item_paymasters_strongbox",
+   "item": 35571,
+   "label": "Paymaster's Strongbox",
+   "batch": "batch15",
+   "sprite": 12
+  },
+  {
+   "name": "item_bandit_banner",
+   "item": 10415,
+   "label": "Bandit Banner",
+   "batch": "batch15",
+   "sprite": 13
+  },
+  {
+   "name": "item_ruin_idol",
+   "item": 8146,
+   "label": "Ruin Idol",
+   "batch": "batch15",
+   "sprite": 14
+  },
+  {
+   "name": "item_climbers_compass",
+   "item": 10302,
+   "label": "Old Climber's Compass",
+   "batch": "batch15",
+   "sprite": 15
+  },
+  {
+   "name": "item_wardwright_tablet",
+   "item": 28538,
+   "label": "Wardwright Tablet",
+   "batch": "batch15",
+   "sprite": 16
+  },
+  {
+   "name": "item_waycrystal_f1",
+   "item": 3251,
+   "label": "amber waycrystal (floor 1)",
+   "batch": "crystals",
+   "sprite": 17
+  },
+  {
+   "name": "item_waycrystal_f2",
+   "item": 11454,
+   "label": "verdant waycrystal (floor 2)",
+   "batch": "crystals",
+   "sprite": 18
+  },
+  {
+   "name": "item_waycrystal_f3",
+   "item": 9240,
+   "label": "azure waycrystal (floor 3)",
+   "batch": "crystals",
+   "sprite": 19
+  },
+  {
+   "name": "item_waycrystal_f4",
+   "item": 5944,
+   "label": "violet waycrystal (floor 4)",
+   "batch": "crystals",
+   "sprite": 20
+  },
+  {
+   "name": "item_waycrystal_f5",
+   "item": 8225,
+   "label": "crimson waycrystal (floor 5)",
+   "batch": "crystals",
+   "sprite": 21
+  },
+  {
+   "name": "item_waycrystal_f6",
+   "item": 9102,
+   "label": "cyan waycrystal (floor 6)",
+   "batch": "crystals",
+   "sprite": 22
+  },
+  {
+   "name": "item_waycrystal_f7",
+   "item": 9697,
+   "label": "rose waycrystal (floor 7)",
+   "batch": "crystals",
+   "sprite": 23
+  },
+  {
+   "name": "item_waycrystal_f8",
+   "item": 942,
+   "label": "frost waycrystal (floor 8)",
+   "batch": "crystals",
+   "sprite": 24
+  },
+  {
+   "name": "item_waycrystal_f9",
+   "item": 9237,
+   "label": "onyx waycrystal (floor 9)",
+   "batch": "crystals",
+   "sprite": 25
+  },
+  {
+   "name": "item_waycrystal_f10",
+   "item": 7281,
+   "label": "cerulean waycrystal (floor 10)",
+   "batch": "crystals",
+   "sprite": 26
+  },
+  {
+   "name": "item_hearth_shard_rough",
+   "item": 16124,
+   "label": "rough Hearth Shard",
+   "batch": "crystals",
+   "sprite": 27
+  },
+  {
+   "name": "item_hearth_shard_cut",
+   "item": 16119,
+   "label": "cut Hearth Shard",
+   "batch": "crystals",
+   "sprite": 28
+  },
+  {
+   "name": "item_hearth_shard_flawless",
+   "item": 16120,
+   "label": "flawless Hearth Shard",
+   "batch": "crystals",
+   "sprite": 29
+  },
+  {
+   "name": "item_highland_shard_rough",
+   "item": 16122,
+   "label": "rough Highland Shard",
+   "batch": "crystals",
+   "sprite": 30
+  },
+  {
+   "name": "item_highland_shard_cut",
+   "item": 16121,
+   "label": "cut Highland Shard",
+   "batch": "crystals",
+   "sprite": 31
+  },
+  {
+   "name": "item_highland_shard_flawless",
+   "item": 16127,
+   "label": "flawless Highland Shard",
+   "batch": "crystals",
+   "sprite": 32
+  },
+  {
+   "name": "item_beacon_ember",
+   "item": 9636,
+   "label": "Beacon Ember",
+   "batch": "crystals",
+   "sprite": 33
+  },
+  {
+   "name": "item_gate_hound_pelt",
+   "item": 26117,
+   "label": "Gate Hound Pelt",
+   "batch": "floor1",
+   "sprite": 34
+  },
+  {
+   "name": "item_pass_chain_link",
+   "item": 9115,
+   "label": "Pass-Chain Link",
+   "batch": "floor1",
+   "sprite": 35
+  },
+  {
+   "name": "item_vanes_broken_haft",
+   "item": 3119,
+   "label": "Vane's Broken Haft",
+   "batch": "floor1",
+   "sprite": 36
+  },
+  {
+   "name": "item_vanes_signet",
+   "item": 7924,
+   "label": "Vane's Signet",
+   "batch": "floor1",
+   "sprite": 37
+  },
+  {
+   "name": "item_rearguard_shield",
+   "item": 3421,
+   "label": "Rearguard Shield",
+   "batch": "floor1",
+   "sprite": 38
+  },
+  {
+   "name": "item_millcross_stew_pot",
+   "item": 7932,
+   "label": "Millcross Stew Pot",
+   "batch": "floor1",
+   "sprite": 39
+  },
+  {
+   "name": "item_empty_wasp_comb",
+   "item": 8760,
+   "label": "Empty Wasp Comb",
+   "batch": "floor1",
+   "sprite": 40
+  },
+  {
+   "name": "item_mole_claw_rivet",
+   "item": 9154,
+   "label": "Mole-Claw Rivet",
+   "batch": "floor1",
+   "sprite": 41
+  },
+  {
+   "name": "item_corwins_lucky_float",
+   "item": 8759,
+   "label": "Corwin's Lucky Float",
+   "batch": "floor1",
+   "sprite": 42
+  },
+  {
+   "name": "item_stuffed_burrow_mole",
+   "item": 10294,
+   "label": "Stuffed Burrow Mole",
+   "batch": "floor1",
+   "sprite": 43
+  },
+  {
+   "name": "item_alphas_grey_pelt",
+   "item": 4832,
+   "label": "Alpha's Grey Pelt",
+   "batch": "floor1",
+   "sprite": 44
+  },
+  {
+   "name": "item_sluice_keepers_seal",
+   "item": 9041,
+   "label": "Sluice-Keeper's Seal",
+   "batch": "floor1",
+   "sprite": 45
+  },
+  {
+   "name": "item_strange_warm_egg",
+   "item": 4839,
+   "label": "strange warm egg",
+   "batch": "floor1",
+   "sprite": 46
+  },
+  {
+   "name": "item_star_iron",
+   "item": 5888,
+   "label": "lump of star-iron",
+   "batch": "floor1",
+   "sprite": 47
+  },
+  {
+   "name": "item_oversized_bridle",
+   "item": 12308,
+   "label": "oversized bridle",
+   "batch": "floor1",
+   "sprite": 48
+  },
+  {
+   "name": "item_sea_chart",
+   "item": 24947,
+   "label": "sea-chart of unknown water",
+   "batch": "floor1",
+   "sprite": 49
+  },
+  {
+   "name": "item_agnas_wreath",
+   "item": 3214,
+   "label": "Agna's wheat wreath",
+   "batch": "floor1",
+   "sprite": 50
+  },
+  {
+   "name": "item_tams_pendant",
+   "item": 7939,
+   "label": "Brother Tam's pendant",
+   "batch": "floor1",
+   "sprite": 51
+  },
+  {
+   "name": "item_lieutenant_badge",
+   "item": 9218,
+   "label": "Lieutenant's Badge",
+   "batch": "floor1",
+   "sprite": 52
+  },
+  {
+   "name": "item_strider_plume",
+   "item": 11684,
+   "label": "strider plume",
+   "batch": "floor2",
+   "sprite": 53
+  },
+  {
+   "name": "item_cutthroats_knife_belt",
+   "item": 17846,
+   "label": "cutthroat's knife belt",
+   "batch": "floor2",
+   "sprite": 54
+  },
+  {
+   "name": "item_blight_stinger",
+   "item": 9651,
+   "label": "blight stinger",
+   "batch": "floor2",
+   "sprite": 55
+  },
+  {
+   "name": "item_stonehide_plate",
+   "item": 10452,
+   "label": "stonehide plate",
+   "batch": "floor2",
+   "sprite": 56
+  },
+  {
+   "name": "item_wyrmling_scale",
+   "item": 9665,
+   "label": "wyrmling scale",
+   "batch": "floor2",
+   "sprite": 57
+  },
+  {
+   "name": "item_hornguards_helm_horn",
+   "item": 15827,
+   "label": "hornguard's helm horn",
+   "batch": "floor2",
+   "sprite": 58
+  },
+  {
+   "name": "item_slingers_woven_cord",
+   "item": 11448,
+   "label": "slinger's woven cord",
+   "batch": "floor2",
+   "sprite": 59
+  },
+  {
+   "name": "item_brute_horn",
+   "item": 10321,
+   "label": "brute horn",
+   "batch": "floor2",
+   "sprite": 60
+  },
+  {
+   "name": "item_aurochs_crown_horn",
+   "item": 19359,
+   "label": "aurochs crown-horn",
+   "batch": "floor2",
+   "sprite": 61
+  },
+  {
+   "name": "item_sunscale_shard",
+   "item": 11550,
+   "label": "sunscale shard",
+   "batch": "floor2",
+   "sprite": 62
+  },
+  {
+   "name": "item_sunscales_golden_scale",
+   "item": 5920,
+   "label": "Sunscale's Golden Scale",
+   "batch": "floor2",
+   "sprite": 63
   }
  ]
 }

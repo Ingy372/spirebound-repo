@@ -135,8 +135,8 @@ SpireFirstClimb.CHOICES = {
 }
 
 SpireFirstClimb.ITEMS = {
-	wreath = 3605,  -- Agna's wheat wreath: a bunch of wheat, an item you use ON something (the flowers first used could not be aimed at the grave; FD1b)
-	pendant = 3039, -- Brother Tam's pendant (placeholder: a red stone, so nobody can wear it for its stats)
+	wreath = 3214,  -- Agna's wheat wreath: a spare use-with item of its own, drawn with our icon (FB6; it was a bunch of wheat), an item you use ON something (the flowers first used could not be aimed at the grave; FD1b)
+	pendant = 7939, -- Brother Tam's pendant (a spare item of its own, drawn with our icon, FB6; not wearable, so nobody wears it for stats)
 }
 
 -- ---------------------------------------------------------------- pure

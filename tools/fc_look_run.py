@@ -36,9 +36,9 @@ def subject():
     s += npc("quest", "yes")
     s += [{"do": "jump", "to": [GRAVE[0], GRAVE[1] + 1, 7], "note": "Brother Tam's grave"}, {"do": "wait", "seconds": 2},
           {"do": "use", "at": GRAVE}, {"do": "wait", "seconds": 3}, {"do": "inventory"}, {"do": "wait", "seconds": 3},
-          {"do": "useitem", "id": 3605, "on": GRAVE, "note": "lay Agna's wreath on the grave"}, {"do": "wait", "seconds": 3},
+          {"do": "useitem", "id": 3214, "on": GRAVE, "note": "lay Agna's wreath on the grave"}, {"do": "wait", "seconds": 3},
           {"do": "inventory"}, {"do": "wait", "seconds": 3},
-          {"do": "useitem", "id": 3605, "on": GRAVE, "note": "lay Agna's wreath on the grave (again)"}, {"do": "wait", "seconds": 3},
+          {"do": "useitem", "id": 3214, "on": GRAVE, "note": "lay Agna's wreath on the grave (again)"}, {"do": "wait", "seconds": 3},
           {"do": "shot", "name": "fc_wreath"}]
     s += npc("report")
     s += [{"do": "jump", "to": [MAREN[0] + 1, MAREN[1] + 1, 7], "note": "stand still to be looked at"},
