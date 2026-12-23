@@ -1,0 +1,14 @@
+{
+  "id": "fell-pony-head-neck-sketches",
+  "title": "Fell Pony head and neck: three rough sketches (A arched, B level, C tucked), beside the pony now and Tibia's horse",
+  "kind": "art",
+  "date": "2026-12-23",
+  "status": "open",
+  "ask": "Which head and neck direction do you want finished: A, B or C? These are rough sketches for direction only; the halter and shading get drawn properly on your pick.",
+  "recommend": "A. The neck rises in one curve and the head hangs from it, the way Tibia's horse carries its head, with a clear throat under the jaw.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/pony_head/pony_head_sketches.png"
+  ]
+}

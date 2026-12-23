@@ -1,0 +1,14 @@
+{
+  "id": "pl4-two-wardens-east-r2",
+  "title": "Keep Warden and Drowned Warden facing east, redrawn to your notes (left), beside the first frames (middle)",
+  "kind": "art",
+  "date": "2026-12-23",
+  "status": "open",
+  "ask": "Keep Warden: mace now points east, the rounded helm is back, original colours. Drowned Warden: shorter arm, anchor held closer. Good now?",
+  "recommend": "Yes.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/pl4/east/pl4_three_east.png"
+  ]
+}
