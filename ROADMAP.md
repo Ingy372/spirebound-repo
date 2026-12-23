@@ -22,7 +22,7 @@ Jay, 2026-12-22: "once floor 1 and 2 get EVERYTHING built for them, you can begi
 - every custom item, spell, outfit, addon, mount, rider and companion;
 - every map place, quest and system.
 
-Anything with no task got one (FB1 to FB12). The task's own text stays where it is; this is the list and the order. **The friends fell through (lead, 2026-12-22): the beta may be Jay alone, so BT2, BT7 and 9.3 are no longer urgent and are not part of this gate.**
+Anything with no task got one (FB1 to FB12; FB13 added 2026-12-23). The task's own text stays where it is; this is the list and the order. **The friends fell through (lead, 2026-12-22): the beta may be Jay alone, so BT2, BT7 and 9.3 are no longer urgent and are not part of this gate.**
 
 **Columns.**
 - **Size:** S is about a session-hour, M is a session evening, L is several sessions or nights.
@@ -42,6 +42,13 @@ Anything with no task got one (FB1 to FB12). The task's own text stays where it 
 - Commits recorded on their lines below: adc84a32, 537777a9, 77a4754e, c609afdd, 15fa692b, c224d222, cdaeae89, PL6's f6b64bb6, 03937d38, 4d35eeaf and 861959ea, PL7's 70ed4b29, a649de62 and 55622abc.
 - Assigned by the lead: FB1, FB8, FB9 and FB10 to the combat session (house-guest); FB3 and the map half of FB5 to the map session; FB6 to the item session (pl6-item); FB7 to the spell session (sp2-prove). The Lost Lamb moves from the NPCs to the creatures (HL9), the lead's decision.
 
+**Recorded 2026-12-23 (mid-morning).**
+- Jay answered on the approvals page (e689fcd5): five party caves approved; the other seven keep their layouts but need a floor of their own ("we dont want every dungeon looking the same"); the 55 item icons approved; "lets go with artwork A" on PL4's eight sketches.
+- The live server was restarted at 08:04 on 70c7117c (backup spirebound_2026-12-23_08-03-44).
+- Done and filed: FB1 (70c7117c; **Q168 is open**: what the Sluice Warden's and the Drain Matron's fights ask of you, with the builder's recommendation, keep both as built, assumed until Jay answers) and FB7 (1b1f8303, the Fortune Hall closed by one setting).
+- Owners: FB2 the beta-dress session on its own test copy (fb2-game); FB4 (a) the records session, done (every stale `coverage.json` line rewritten, `night.py selftest` passes), (b) to (d) the night-run testers session (night-testers); FB11 the spell session (sp2-prove) after its current work; FB12 the records session; the seven cave floors the map session (mw-floor), as MW8's last piece; the 55 icons' install pl6-install (FB6); PL4's eight standing frames the Fable art session (pl4-floor).
+- Also recorded: 32d28b92 (the four solo caves), 4c478521 (FB3), 17417e27 (FB5's map half), cc6a7622 (a "hi" to an NPC you are still talking to is answered), 3c7f2520 (the Journal fits a 1,000-pixel client), 75f15b19 (pop-ups and the Journal in Portuguese and Spanish), 846eef18 and 57acefe7 (PL7), 689b7620 and c6ecd7ba (testers buy potions; the night report), 141ff026 and 0f6b07d8 (raid runs). New task FB13: the engine's Tibia-named blessing line.
+
 ### A. Proof and balance (the game plays at the planned pace)
 | What is left | Task | Size | Jay | Who |
 |---|---|---|---|---|
@@ -54,14 +61,14 @@ Anything with no task got one (FB1 to FB12). The task's own text stays where it 
 | Solo pace and Burrow Hills inside `balance.py`, or Jay accepts the numbers | PT3 | S | 👁 | night |
 | The yard's rat cellar, the cheese gate and money at levels 2 to 8: changed and rechecked, or accepted by Jay | NR6 | S | 👁 | night |
 | A party of test characters from the yard to the Axe-Lord to Floor 2's opening, in the client | N1 | L | 👁 | Jay, client |
-| Jay plays the first hour and signs off Phase 1. *(2026-12-23: a fresh Arcanist was played from the Arrival Yard to level 10 (c609afdd, `docs/playtests/beta/first-hours-2026-12-22.md`); the fifth gate now says what it wants (77a4754e). Four ranked fixes are with beta-dress: no regeneration in town, hunting advice that ignores the class, Tibia's blessing names in the death lines, NPCs that sometimes don't answer.)* | R0 / 1.21 | S | 👁 | Jay; beta-dress (the fixes) |
+| Jay plays the first hour and signs off Phase 1. *(2026-12-23: a fresh Arcanist was played from the Arrival Yard to level 10 (c609afdd, `docs/playtests/beta/first-hours-2026-12-22.md`); the fifth gate now says what it wants (77a4754e). Four ranked fixes are with beta-dress: no regeneration in town, hunting advice that ignores the class, Tibia's blessing names in the death lines, NPCs that sometimes don't answer. NPCs answer a fresh "hi" now (cc6a7622); the blessing names need an engine patch (FB13).)* | R0 / 1.21 | S | 👁 | Jay; beta-dress (the fixes) |
 | Floor 2's tester rules proven in the real client (salt and reed beasts, `f2_stable`), and the halter line seen there | HL19, NR15b | S | | night, client |
 | Rewards seen once in the client: an armour drop, the Gate Hound's rows, a keepsake handed over | RW2 | S | | client |
 
 ### B. Map places
 | What is left | Task | Size | Jay | Who |
 |---|---|---|---|---|
-| The full client walk of every Floor 1 area. It has never been done. *(2026-12-22 night, the finishing sweep (43875cd8): the cave levels the review skipped (Floor 1 levels 8 to 11, Floor 2 level 8) were checked in renders, with nothing bare and no dead end; the client walk is what is left. 2026-12-23 (32d28b92): the four solo caves still on the old ring plan (the Sunken Grotto, the Root Hollow, the Under-Hive, the Wallows) each got a plan of their own; the Warren and the Molework already had one.)* | MW8 | L | | client |
+| The full client walk of every Floor 1 area. It has never been done. *(2026-12-22 night, the finishing sweep (43875cd8): the cave levels the review skipped (Floor 1 levels 8 to 11, Floor 2 level 8) were checked in renders, with nothing bare and no dead end; the client walk is what is left. 2026-12-23 (32d28b92): the four solo caves still on the old ring plan (the Sunken Grotto, the Root Hollow, the Under-Hive, the Wallows) each got a plan of their own; the Warren and the Molework already had one. 2026-12-23, Jay (e689fcd5): five party caves approved; the other seven keep their layouts but each needs a floor of its own: "it doesnt have to be totally unique every time, but we dont want every dungeon looking the same".)* | MW8 | L | 👁 | mw-floor (the floors), client (the walk) |
 | Roads and open country, and Millcross: seen in the client after the live restart (Jay approved the pictures). The live restart happened 2026-12-23 05:37 on cdaeae89, so only the client look is left. | MW6, MW7 | S | | client, lead |
 | Floor 2's eight grounds and four caves, and Highrest: the lead's look; the Switchback is dark at dusk | HL2, HL3 | S | | lead |
 | Hearthgate: the houses' shapes (Q69), then Jay says it looks like a town | N3 | M | 👁 | free |
@@ -77,11 +84,11 @@ Anything with no task got one (FB1 to FB12). The task's own text stays where it 
 ### C. Monsters (built, tested, in our own looks)
 | What is left | Task | Size | Jay | Who |
 |---|---|---|---|---|
-| Floor 1's 8 creatures in Tibia looks (Deep Sentinel, Iron Shade, Keep Warden, Vault Warden, Drowned Warden, Ironpurse, Patrolman Teodric, Ember Sprite) and its 13 cousins | PL4 | L | 👁 | Fable art |
+| Floor 1's 8 creatures in Tibia looks (Deep Sentinel, Iron Shade, Keep Warden, Vault Warden, Drowned Warden, Ironpurse, Patrolman Teodric, Ember Sprite) and its 13 cousins. *(2026-12-23: Jay picked "artwork A" on all eight sketches (e689fcd5); the standing frames are being finished.)* | PL4 | L | 👁 | pl4-floor (Fable art) |
 | Floor 2's own looks: the Mesa Wyrmling (the apex wears a human hunter's outfit today), Sunscale (also a human outfit), the Crowned Aurochs (model built, not approved), the two Hornguards and the 7 cousins. The Lost Lamb (a Floor 2 secret, `f2_lost_lamb.lua`) moves here from the NPCs (lead, 2026-12-23). | HL9 | L | 👁 | Fable art |
-| Art requests written for every look nobody has asked for (below) | FB12 | S | | lead to assign (briefed 2026-12-23) |
+| Art requests written for every look nobody has asked for (below) | FB12 | S | | records session |
 | The wild Fell Ponies wear Tibia horses while the mount wears our look (below) | FB3 | S | | map session |
-| A test for every monster no test touches (below) | FB2 | M | | lead to assign (briefed 2026-12-23) |
+| A test for every monster no test touches (below) | FB2 | M | | beta-dress, own test copy (fb2-game) |
 | The six once-a-season monsters: no file, design or art exists | AI2i2 | L | 👁 | free (design), Fable art |
 | The money monsters' banner renders | N6 | M | 👁 | Fable art |
 
@@ -92,13 +99,13 @@ Anything with no task got one (FB1 to FB12). The task's own text stays where it 
 | The townsfolk who already have ours, rebuilt with the outfits' finish | OA3 | L | 👁 | Fable art |
 | The hired companions' own looks (sketch first) and their last played checks | AI6 | M | 👁 | ai6-deep (checks), Fable art (looks) |
 | Floor 2's services and thin shops decided (below) | FB5 | S | | map session (the map half), free (the shops) |
-| Tester lines and tests for the NPCs and systems nobody plays, and the stale lines in `coverage.json` (below) | FB4 | M | | lead to assign (briefed 2026-12-23) |
+| Tester lines and tests for the NPCs and systems nobody plays, and the stale lines in `coverage.json` (below) | FB4 | M | | (a) done 2026-12-23 (records); (b) to (d) night-testers |
 
 ### E. Items
 | What is left | Task | Size | Jay | Who |
 |---|---|---|---|---|
-| Custom item icons. *(2026-12-23: 55 drawn and waiting for Jay's pick on the approvals page (5421f03f): Batch 15's eight keepsakes (f6b64bb6), the ten waycrystals, the Hearth and Highland Shards and the Beacon Ember (03937d38), nineteen Floor 1 rewards and keepsakes (4d35eeaf) and eleven Floor 2 materials and keepsakes (861959ea). None installed. About 34 are not started, and Batch 14's seven redesigns still have no approvals item.)* The lead judges the fit; Jay judges only whether it looks good. | PL6 | L | 👁 | pl6-item, lead |
-| Our icons install only for the Armoury today: an install path for every batch (below). The Highland Shards are now drawn (03937d38); their `ART_REQUESTS.md` row is still owed. | FB6 | M | | item session (pl6-item) |
+| Custom item icons. *(2026-12-23: 55 drawn and waiting for Jay's pick on the approvals page (5421f03f): Batch 15's eight keepsakes (f6b64bb6), the ten waycrystals, the Hearth and Highland Shards and the Beacon Ember (03937d38), nineteen Floor 1 rewards and keepsakes (4d35eeaf) and eleven Floor 2 materials and keepsakes (861959ea). None installed. About 34 are not started, and Batch 14's seven redesigns still have no approvals item. Jay approved the 55 (e689fcd5: "approve pl6-item-icons-55"); they are being installed.)* The lead judges the fit; Jay judges only whether it looks good. | PL6 | L | 👁 | pl6-install, lead |
+| Our icons install only for the Armoury today: an install path for every batch (below). The Highland Shards are now drawn (03937d38); their `ART_REQUESTS.md` row is still owed. | FB6 | M | | item session (pl6-install) |
 | The 12 ascended weapon icons, their own item numbers and the swap at ascension | WA9 | M | 👁 | free, lead |
 
 ### F. Spells
@@ -115,7 +122,7 @@ Anything with no task got one (FB1 to FB12). The task's own text stays where it 
 | A real walk on the eight looks: the Arcanist's swing is waiting for the lead; the Mystic's is not started | OA2 | L | 👁 | Fable art |
 | Mounts: the Grulla, the Red Dun and the Crowned Calf are not drawn; the Hart's west and north are being finished; the steer and the grazer each need three views and a walk. Drawn mounts are on Jay's PC only (Q165), and a fresh character still has to tame and ride one in the client. | HL10 | L | 👁 | bell-steer session, Fable art |
 | The four robed riders redrawn as seated, then Jay's yes on all eight riders | HL18, HL17 | M | 👁 | Fable art |
-| The addons: all 16 pieces are approved and in the game; the Ember Gauntlets went in today (edf3da52) and no run has been made since (FB4) | FB4 | S | | free |
+| The addons: all 16 pieces are approved and in the game; the Ember Gauntlets went in today (edf3da52) and no run has been made since (FB4 d) | FB4 | S | | night-testers |
 
 ### H. Quests and systems
 | What is left | Task | Size | Jay | Who |
@@ -126,7 +133,8 @@ Anything with no task got one (FB1 to FB12). The task's own text stays where it 
 | The wiki rebuilt by a real server start | W1b2 | S | | lead |
 | Ask the Arbiter: the ten real questions through the wiki box | AI5 | S | | free |
 | The Arbiter's layered mind with the key, then the alerts on Jay's phone (his Discord webhook) | AI2j2, AI2k2 | M | 👁 | ai2j2-arbiter, Jay |
-| DESIGN promises for Floors 1 and 2 with no task until today (LG1): the boss weapon glow and the Last Blow Shard, Blood Marks, Mentor mode, and the client's bosstiary, boss timers, gold pouch and analysers (below) | FB8, FB9, FB10, FB11 | M each | | FB8 to FB10 combat session (house-guest); FB11 lead to assign (briefed 2026-12-23) |
+| Our own blessing line on death: the engine lists Tibia's blessing names (below) | FB13 | S | | free (engine build) |
+| DESIGN promises for Floors 1 and 2 with no task until today (LG1): the boss weapon glow and the Last Blow Shard, Blood Marks, Mentor mode, and the client's bosstiary, boss timers, gold pouch and analysers (below) | FB8, FB9, FB10, FB11 | M each | | FB8 to FB10 combat session (house-guest); FB11 spell session (sp2-prove), after its current work |
 
 ### The new tasks
 - [ ] **FB2 Every Floor 1 and 2 monster is tested** (new, 2026-12-22): no test of any kind names these: the Stairwarden; the elites Mossback Snapper, Blackthorn, Prism Shardling and Granite Warden; the Chain Ghoul, Trap Mimic, Vault Wraith, Iron Shade, Keep Warden and Deep Sentinel; the four small game; the Page-Thief; 5 of the 8 Dusk elites; and Floor 2's Mesa Wyrmling (the apex). The Floor 2 garrison, named elites and roamers are tested in the game but never played. Done when: every monster file on the two floors is named by an in-game test that spawns it, fights it and checks its loot, and the rare and scripted ones are met once through their real event. *Opus now.*
@@ -136,6 +144,8 @@ Anything with no task got one (FB1 to FB12). The task's own text stays where it 
   - (b) These have no tester line and no test that names them: Postmaster Hobb, Broker Nell, Coachman Ferro, Coachwoman Dara, Banker Roswyn, Banker Odran, Steward Bramwell, Housekeeper Tansy, the two cats and Patrolman Teodric. Warden Ketta has a tester line but no test.
   - (c) The testers never hunt tasks, cook, fish, craft, play the Chronicle, take a Dusk writ (levels 31 to 35) or do an addon hunt.
   - (d) The Ember Gauntlets addon has had no run since it was installed (edf3da52).
+
+  *(2026-12-23, records session: (a) done: all 39 stale lines (23 systems, 16 NPCs) now say what is built, which in-game tests prove it and that the night run does not play it yet, pointing at (b) or (c); `night.py selftest` passes. `head.py`'s NOT_FOR_TESTERS still says the Stair Camp quartermaster and the kennel keeper are "not on the map yet"; they are, so that goes to the testers session with (c).)*
 
   Done when: (a) is true line by line; every NPC in (b) is named by an in-game test of its service; each system in (c) has a tester rule or a written reason why not, and `night.py selftest` passes; and (d) passes `loadtest.py addon`. *Opus now; `tools/nightrun/` is claimed by jay-s tonight.*
 - [ ] **FB5 Floor 2's services and thin shops** (new, 2026-12-22):
@@ -156,6 +166,12 @@ Anything with no task got one (FB1 to FB12). The task's own text stays where it 
   - **Cousins with no request:** the eight Dusk elites, the Pen Rat, the Vault Rat, the Page-Thief and Deadeye Sorrel.
 
   This widens PL4's "the six never requested are requested first". Done when: each has a row in `ART_REQUESTS.md` with its closest Tibia look (`tools/art_refs.py` `LOOKALIKES`) and its signature feature. *Opus now (records).*
+
+- [ ] **FB13 Our own blessing line on death** (new, 2026-12-23, from the first-hours playtest, `docs/playtests/beta/first-hours-2026-12-22.md` section 3): when a climber dies, the engine (`Player::death` in `player.cpp`, Canary v3.6.1) says "You were blessed with ..." and lists Tibia's own blessing names ("The Embrace Of Tibia" and the rest, with the engine's typo). Climbers below level 30 hold all eight because our login gives them (`SpireDifficulty.youngBlessings`), so every young death shows the line. No script sees it before it is sent and the names are built into the program, so it needs an engine patch. Two routes:
+  - (1) in `Player::getBlessingsName()` (`src/creatures/players/player.cpp`), take each name from the Lua `Blessings.Credits` table or our own list instead of `magic_enum::enum_name(bless)`, and give our blessings original names;
+  - (2) skip the "You were blessed with" line when a script flag says the blessings were given free.
+
+  The only way without an engine patch is our client rewriting the line before it shows (a text-message filter in `client/modules`), which helps only players on our client. Done when: a death below level 30 on a test copy shows no Tibia name (route 1 or 2, Claude's call; the patch is logged with the pin as on purpose), the Windows and Linux builds both carry it, `check_names.py` finds no blessing name a player can see, and the boot test passes. *Opus now (a test copy and an engine build).*
 
 ### Not counted in this gate (my call; the lead or Jay can move any of it)
 - **The beta:** BT1, BT2, BT7, 9.1, 9.3. The friends fell through, so these are no longer urgent (Jay may play alone).

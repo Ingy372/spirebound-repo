@@ -2,7 +2,7 @@
  "about": "One line for every system file in server/data-spirebound/lib/spirebound/ and every NPC (design 7). 'test' says what the night run does with it and 'evidence' is a pattern in the run's logs that proves it worked; 'not_tested' says why a player bot cannot or does not test it yet. tools/nightrun/coverage.py --selftest fails when a file or NPC has no line.",
  "systems": {
   "adventure_data.lua": {
-   "not_tested": "Floor 1 adventures (side quests): not yet built (roadmap PT2b)"
+   "not_tested": "built: Floor 1's side quests, addon hunts and signposts, proved by in-game tests (test_addon_hunts, test_signposts, test_treasure_maps); the night run does not play it yet (roadmap FB4 c)"
   },
   "arbiter.lua": {
    "test": "the test copy runs the Arbiter (its mood and favour lines reach the client)",
@@ -36,10 +36,10 @@
    "not_tested": "the friends' beta switch and welcome line (BT3): on only for the beta weekend, never on the night server; checked by the in-game test test_beta.lua and a real login on a test copy (tools/loadtest.py review --only BT3)"
   },
   "beacons.lua": {
-   "not_tested": "Floor Beacons: not yet built (roadmap PT2b)"
+   "not_tested": "built: Floor Beacons, proved by in-game tests (test_beacons, test_stair_camp); the night run does not play it yet (roadmap FB4 c)"
   },
   "boards.lua": {
-   "not_tested": "the bounty board: not yet built (roadmap PT2b)"
+   "not_tested": "built: the bounty board, proved by in-game tests (test_boards); the night run does not play it yet (roadmap FB4 c)"
   },
   "boost.lua": {
    "not_tested": "boosted monsters: met only if boosted that day"
@@ -63,7 +63,7 @@
    "evidence": "CHEST opened"
   },
   "chronicle.lua": {
-   "not_tested": "the Chronicle: not yet built (roadmap PT2b)"
+   "not_tested": "built: the Chronicle, proved by in-game tests (test_chronicle, test_evening); the night run does not play it yet (roadmap FB4 c)"
   },
   "cleanup.lua": {
    "test": "logging out and back in cleanly",
@@ -77,10 +77,10 @@
    "evidence": "Next upgrade: "
   },
   "cooking.lua": {
-   "not_tested": "cooking: not yet built into the night run (roadmap PT2b)"
+   "not_tested": "built: cooking, proved by in-game tests (test_cooking); the night run cooks raw meat into Seared Meat at the Lantern & Lark's oven on a town trip and eats it (head.py cook_meal, proof cook)"
   },
   "crafting.lua": {
-   "not_tested": "crafting: not yet built (roadmap PT2b)"
+   "not_tested": "built: crafting, touched by in-game tests (test_economy_floor2, test_npc_talk) but with no test of its own; the night run does not play it yet (roadmap FB4 c)"
   },
   "crafting_floor2.lua": {
    "not_tested": "Floor 2's crafting at the Quartermaster of Highrest (HL8): no tester rule crafts yet (Floor 1's crafting is not played either); checked by tools/loadtest.py review --only HL8"
@@ -97,7 +97,7 @@
    "evidence": "Waycrystal to Highrest \\(.*\\): arrived"
   },
   "daily.lua": {
-   "not_tested": "daily and weekly rewards: not yet built (roadmap PT2b)"
+   "not_tested": "built: daily and weekly rewards, proved by in-game tests (test_daily); the night run does not play it yet (roadmap FB4 c)"
   },
   "deathgame.lua": {
    "not_tested": "the Death Game mode: the testers live on Normal"
@@ -123,10 +123,10 @@
    "evidence": "talked to (Captain Dorrow|Hunter Brannoch)"
   },
   "fishing.lua": {
-   "not_tested": "fishing: not yet built into the night run (roadmap PT2b)"
+   "not_tested": "built: fishing, proved by in-game tests (test_fishing, test_events); the night run does not play it yet (roadmap FB4 c)"
   },
   "floor1_adventure.lua": {
-   "not_tested": "Floor 1 adventures (side quests): not yet built (roadmap PT2b)"
+   "not_tested": "built: Floor 1's hidden places, proved by in-game tests (test_hidden_places, test_floor1_path); the night run does not play it yet (roadmap FB4 c)"
   },
   "floor2_data.lua": {
    "not_tested": "Floor 2's labyrinth garrison, named elites and roamers (HL7): the labyrinth leads to the Crowned Aurochs, a raid of about ten; a lone tester keeps out of both bosses' rooms (head.py NEEDS_PARTY) and meets a roamer only by chance on its grounds"
@@ -153,26 +153,26 @@
    "not_tested": "ground features: only if met on a ground"
   },
   "guest_houses.lua": {
-   "not_tested": "houses: not yet built into the night run (roadmap PT2b)"
+   "not_tested": "built: house guests, proved by in-game tests (test_housing_rules, test_exploits); the night run does not play it yet (roadmap FB4 c)"
   },
   "hooks.lua": {
    "test": "server hooks under kills and logins",
    "evidence": "loot: Loot of"
   },
   "house_ladder.lua": {
-   "not_tested": "houses: not yet built into the night run (roadmap PT2b)"
+   "not_tested": "built: the house ladder, proved by in-game tests (test_housing, test_housing_rules); the night run does not play it yet (roadmap FB4 c)"
   },
   "house_portals.lua": {
-   "not_tested": "houses: not yet built into the night run (roadmap PT2b)"
+   "not_tested": "built: house portals, proved by in-game tests (test_houses, test_house_r16); the night run does not play it yet (roadmap FB4 c)"
   },
   "house_prices.lua": {
-   "not_tested": "houses: not yet built into the night run (roadmap PT2b)"
+   "not_tested": "built: house prices, proved by in-game tests (test_houses, test_balance); the night run does not play it yet (roadmap FB4 c)"
   },
   "house_tiers.lua": {
-   "not_tested": "houses: not yet built into the night run (roadmap PT2b)"
+   "not_tested": "built: house tiers, proved by in-game tests (test_housing_rules); the night run does not play it yet (roadmap FB4 c)"
   },
   "houses.lua": {
-   "not_tested": "houses: not yet built into the night run (roadmap PT2b); a guest invited by name in every typed form is proved on a test copy by tools/ai4_review.py --only GUEST"
+   "not_tested": "built: houses, proved by in-game tests (test_houses, test_e2e); a guest invited by name in every typed form is proved on a test copy by tools/ai4_review.py --only GUEST; the night run does not play it yet (roadmap FB4 c)"
   },
   "hunting_guide.lua": {
    "test": "picks grounds by the hunting guide's levels",
@@ -210,7 +210,7 @@
    "not_tested": "the Oathroom: needs its level and a party (roadmap PT4)"
   },
   "offhand.lua": {
-   "not_tested": "the off-hand: not yet built into the gear rules"
+   "not_tested": "built: the off-hand, proved by an in-game test (test_step0); the testers' gear rules do not use it yet"
   },
   "paid_houses.lua": {
    "not_tested": "paid houses: real money, never for a test"
@@ -230,7 +230,7 @@
    "evidence": "loot: Loot of|tempered|The iron's back|quest taken:"
   },
   "remix.lua": {
-   "not_tested": "remix events: not yet built"
+   "not_tested": "built: remix events, proved by in-game tests (test_remix); they run only when a gamemaster starts one, so the night run does not play it yet (roadmap FB4 c)"
   },
   "roamers.lua": {
    "not_tested": "roaming bosses: fought only if met"
@@ -253,7 +253,7 @@
    "not_tested": "the season calendar's dates (PL17): settings, not play; checked by tools/gen_season.py --check at boot and the in-game test test_season_calendar.lua"
   },
   "season_path.lua": {
-   "not_tested": "the season path: not yet built"
+   "not_tested": "built: the season path, proved by in-game tests (test_season_path, test_daily); the night run does not play it yet (roadmap FB4 c)"
   },
   "secrets.lua": {
    "not_tested": "secrets: found by solving riddle hints, which rules cannot do (design 6.4)"
@@ -273,7 +273,7 @@
    "evidence": "\\] cast: |heal spell: |mana shield: "
   },
   "stair_camp.lua": {
-   "not_tested": "the Stair Camp (FU3): its quartermaster is not on the map yet (fu2-map-request); covered by in-game tests"
+   "not_tested": "built and on the map: the Stair Camp and Quartermaster Reyne, proved by in-game tests (test_stair_camp); the night run does not play it yet (roadmap FB4 c)"
   },
   "style.lua": {
    "test": "the style line in the Next upgrade window",
@@ -296,7 +296,7 @@
    "not_tested": "Floors 2-10: not open (Floor 1 first)"
   },
   "teasers.lua": {
-   "not_tested": "Floor 1 teasers (FU2): the keepers are not on the map yet; the drops are too rare for a night run; covered by in-game tests"
+   "not_tested": "built and on the map: the waiting quarter's four keepers, proved by in-game tests (test_teasers); the teaser drops are too rare for a night run"
   },
   "teasers_data.lua": {
    "not_tested": "generated numbers for the teasers and the Stair Camp (tools/gen_teasers.py)"
@@ -309,7 +309,7 @@
    "evidence": "town trip: "
   },
   "treasure_maps.lua": {
-   "not_tested": "treasure maps: used only if found; not yet built (roadmap PT2b)"
+   "not_tested": "built: treasure maps, proved by in-game tests (test_treasure_maps); used only when a tester finds one, which a night run seldom does"
   },
   "trophies.lua": {
    "not_tested": "trophies: only if a rare monster dies"
@@ -325,13 +325,13 @@
    "not_tested": "the wilds of Floors 2-10: not open"
   },
   "works.lua": {
-   "not_tested": "Town Works: not yet built (roadmap PT2b)"
+   "not_tested": "built: Town Works, proved by in-game tests (test_ground_features); the night run does not play it yet (roadmap FB4 c)"
   },
   "words.lua": {
    "not_tested": "helpers for the words of a line (one or several, plural names, on or in): checked by its own in-game tests and the translation sweeps tools/i18n_commands.py and tools/i18n_windows.py, not by playing"
   },
   "works_pieces.lua": {
-   "not_tested": "Town Works: not yet built (roadmap PT2b)"
+   "not_tested": "built: Town Works pieces, proved by in-game tests (test_ground_features); the night run does not play it yet (roadmap FB4 c)"
   },
   "world_points.lua": {
    "test": "walks the town and the grounds by the public map",
@@ -416,7 +416,7 @@
  "npcs": {
   "archivist_maren": {
    "name": "Archivist Maren",
-   "not_tested": "the Chronicle's archivist: not yet built (roadmap PT2b)"
+   "not_tested": "on the map; the Chronicle's archivist, met by in-game tests (test_dusk, test_first_climb); the night run does not play it yet (roadmap FB4 c)"
   },
   "floor10_banker": {
    "name": "Banker of Bluegate",
@@ -668,15 +668,15 @@
   },
   "hearthgate_bounty_warden": {
    "name": "Bounty Warden Cass",
-   "not_tested": "bounties: not yet built (roadmap PT2b)"
+   "not_tested": "on the map; bounties, met by in-game tests (test_bosses, test_npc_pick); the testers only meet her when she answers in another NPC's place; the night run does not play it yet (roadmap FB4 c)"
   },
   "hearthgate_broker": {
    "name": "Broker Nell",
-   "not_tested": "the broker (market): not yet built"
+   "not_tested": "on the map; the broker (market): no tester line and no in-game test names her yet (roadmap FB4 b)"
   },
   "hearthgate_coachman": {
    "name": "Coachman Ferro",
-   "not_tested": "coaches: walking only, not yet built"
+   "not_tested": "on the map; coaches: the testers walk; no in-game test names him yet (roadmap FB4 b)"
   },
   "hearthgate_fletcher": {
    "name": "Fletcher Tamsin",
@@ -689,7 +689,7 @@
   },
   "hearthgate_housewright": {
    "name": "Housewright Orla",
-   "not_tested": "houses: not yet built (roadmap PT2b)"
+   "not_tested": "on the map; houses, met by in-game tests (test_house_fixtures, test_bosses); the night run does not play it yet (roadmap FB4 c)"
   },
   "hearthgate_innkeeper": {
    "name": "Innkeeper Roan",
@@ -720,11 +720,11 @@
   },
   "hearthgate_quartermaster": {
    "name": "Quartermaster Bryn",
-   "not_tested": "the quartermaster: not yet built"
+   "not_tested": "on the map; the testers count his prices (head.py) and the no-potion-seller plant marks him unreachable; no tester trades with him yet (roadmap FB4 c)"
   },
   "hearthgate_runewright": {
    "name": "Runewright Mael",
-   "not_tested": "runes: not yet built (roadmap PT2b)"
+   "not_tested": "on the map; runes, met by in-game tests (test_npc_talk, test_npc_pick); the night run does not play it yet (roadmap FB4 c)"
   },
   "hearthgate_tailor": {
    "name": "Tailor Quill",
@@ -833,15 +833,15 @@
   },
   "keeper_forge": {
    "name": "Forgemistress Brannagh",
-   "not_tested": "FU2/FU3: not on the map yet (waits on the map session); talk covered by in-game tests"
+   "not_tested": "on the map (the waiting quarter); talk covered by in-game tests (test_teasers); the night run does not play it yet (roadmap FB4 c)"
   },
   "keeper_harbour": {
    "name": "Harbour-master Corlo",
-   "not_tested": "FU2/FU3: not on the map yet (waits on the map session); talk covered by in-game tests"
+   "not_tested": "on the map (the waiting quarter); talk covered by in-game tests (test_teasers); the night run does not play it yet (roadmap FB4 c)"
   },
   "keeper_kennel": {
    "name": "Kennelwarden Isla",
-   "not_tested": "FU2/FU3: not on the map yet (waits on the map session); talk covered by in-game tests"
+   "not_tested": "on the map (the waiting quarter); talk covered by in-game tests (test_teasers); the night run does not play it yet (roadmap FB4 c)"
   },
   "keeper_stable": {
    "name": "Stablemaster Odell",
@@ -861,7 +861,7 @@
   },
   "millcross_coachman": {
    "name": "Coachwoman Dara",
-   "not_tested": "coaches: not yet built"
+   "not_tested": "on the map; coaches: met by an in-game test (test_stair_camp); the testers walk (roadmap FB4 b)"
   },
   "millcross_innkeeper": {
    "name": "Innkeeper Bess",
@@ -869,7 +869,7 @@
   },
   "quest_agna": {
    "name": "Miller Agna",
-   "not_tested": "Miller Agna's side quest: not yet built (roadmap PT2b)"
+   "not_tested": "on the map; the testers know her as a quest giver (head.py QUEST_GIVERS); her side quest is not played through yet (roadmap FB4 c)"
   },
   "quest_brannoch": {
    "name": "Hunter Brannoch",
@@ -878,7 +878,7 @@
   },
   "quest_corwin": {
    "name": "Fisher Corwin",
-   "not_tested": "Fisher Corwin: fishing, not yet built (roadmap PT2b)"
+   "not_tested": "on the map; the testers know him as a quest giver (head.py QUEST_GIVERS); fishing is not played yet (roadmap FB4 c)"
   },
   "quest_dorrow": {
    "name": "Captain Dorrow",
@@ -887,11 +887,11 @@
   },
   "quest_marrow": {
    "name": "Fence Marrow",
-   "not_tested": "a side quest: not yet built (roadmap PT2b)"
+   "not_tested": "a quest NPC placed by his quest; met by an in-game test (test_quests); the night run does not play it yet (roadmap FB4 c)"
   },
   "quest_teodric": {
    "name": "Patrolman Teodric",
-   "not_tested": "a side quest: not yet built (roadmap PT2b)"
+   "not_tested": "a quest NPC placed by his quest (The Last of the Patrol); no tester line and no in-game test names him yet (roadmap FB4 b)"
   },
   "registrar": {
    "name": "Registrar Maelis",
@@ -900,7 +900,7 @@
   },
   "stair_quartermaster": {
    "name": "Quartermaster Reyne",
-   "not_tested": "FU2/FU3: not on the map yet (waits on the map session); talk covered by in-game tests"
+   "not_tested": "on the map (the Stair Camp); talk covered by in-game tests (test_stair_camp, test_dusk); the night run does not play it yet (roadmap FB4 c)"
   },
   "taskmasters": {
    "name": "taskmasters",
