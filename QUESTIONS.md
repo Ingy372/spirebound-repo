@@ -8,6 +8,36 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q189. What renting an inn room costs (2026-12-23, roadmap QA24)
+In Q20 you asked for "cheap rentable rooms in each town's inn". A test character rented The Lantern and Lark's room 1 today in the real client. It works, but renting it costs **13,000 gold up front**, because a room is priced per tile like any house (13 tiles at Floor 1's 1,000 gold a tile), plus 150 gold a week. A new climber at level 20 rarely has 13,000 gold.
+- **A. As built:** 13,000 gold up front, then 150 a week.
+- **B. Four weeks' rent up front:** a room costs 600 gold to take (room 1; each room four times its weekly rent), then 150 a week. Cheap, as Q20 said, and still a choice to make.
+- **C. Rent only:** nothing up front; the first week's 150 is paid at once.
+- **My recommendation:** B. A room is the cheap step before a house, and 600 gold is about a third of an hour's hunting at that level. Nothing changes until you answer.
+- **Jay's answer:**
+
+### Q190. House prices on Floors 3 to 10 per tile (2026-12-23, roadmap R10c)
+The price of a gold house is set per floor so that a typical house in that floor's town costs about 8 hours of the gold its hunting grounds give. Floor 1 keeps the old price, 1,000 a tile. Bought today in the client: Ledge Row 1 in Highrest, 43 tiles, 133,300 gold. The price per tile looks odd, because Floor 2 is dearer per tile than Floors 3 and 4:
+
+| Floor | Gold an hour (after supplies) | Typical house | Price per tile | Typical house costs |
+|---|---|---|---|---|
+| 1 | 1,756 | 25 tiles | 1,000 | 25,000 (14 hours) |
+| 2 | 9,718 | 25 tiles | 3,100 | 77,500 (8 hours) |
+| 3 | 11,939 | 43 tiles | 2,200 | 94,600 (8 hours) |
+| 4 | 14,460 | 43 tiles | 2,700 | 116,100 (8 hours) |
+| 5 | 17,306 | 43 tiles | 3,200 | 137,600 (8 hours) |
+| 6 | 20,283 | 43 tiles | 3,750 | 161,250 (8 hours) |
+| 7 | 27,397 | 43 tiles | 5,100 | 219,300 (8 hours) |
+| 8 | 25,996 | 43 tiles | 4,850 | 208,550 (8 hours) |
+| 9 | 32,383 | 43 tiles | 6,000 | 258,000 (8 hours) |
+| 10 | 41,073 | 43 tiles | 7,650 | 328,950 (8 hours) |
+
+- **Why:** it isn't a slip. The typical house gets dearer on every floor except Floor 8. Floor 2's tiles cost more because Highrest's real houses are small (typically 25 tiles), while Floors 3 to 10 still have stand-in towns of six 43-tile houses. When those towns are built, their price per tile is worked out again from their real houses. Floor 8 sits below Floor 7 because its hunting earns a little less an hour; that will be looked at when Floor 8 is designed.
+- **A. Keep the rule:** a typical house is 8 hours of its floor's gold, so the price per tile follows each town's own houses.
+- **B. Price per tile always rises:** each floor's tile at least as dear as the floor below. A big house on Floor 2 would then be cheaper than the rule says.
+- **My recommendation:** A, no change. The odd row comes from stand-in towns and fixes itself as they are built. Nothing changes until you answer.
+- **Jay's answer:**
+
 ### Q188. A party holds at most 8 players: how big is a raid? (2026-12-23, PL2 boss fights; write-up `docs/playtests/2026-12-23-pl2-group-rules-bosses.md`)
 The game lets a party have at most 8 players ("That party is full"). Our raid plans count more: the Axe-Lord was set for "about 8-10 level-30s" (Q78, "Keep him a raid"), the Crowned Aurochs for ten, Floor 3's Sleeping Trunk for about ten (Q175). Under your group rules (one party, ready in the temple, tank first), a ninth or tenth player is outside the party.
 What the test fights showed (Pilot test characters, by your group rules):
