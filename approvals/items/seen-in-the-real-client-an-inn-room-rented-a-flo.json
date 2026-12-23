@@ -1,0 +1,18 @@
+{
+  "id": "seen-in-the-real-client-an-inn-room-rented-a-flo",
+  "title": "Seen in the real client: an inn room rented, a Floor 2 house bought, a quest keepsake handed over",
+  "kind": "design",
+  "date": "2026-12-23",
+  "status": "fyi",
+  "ask": "For your information: a test character on my test copy rented The Lantern and Lark's room 1 for 13,000 gold, then gave it up (one gold house per character) and bought Ledge Row 1 in Highrest with !buyhouse for 133,300 gold (43 tiles at Floor 2's price). Miller Agna's Bread for the Road report handed over the Millcross Stew Pot. The armour drop was already seen on 21 Dec.",
+  "recommend": "",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/item5/move_001.png",
+    ".local/review/item5/move_002.png",
+    ".local/review/item5/move_004.png",
+    ".local/review/item5/move_005.png",
+    ".local/review/item5/move_009.png"
+  ]
+}
