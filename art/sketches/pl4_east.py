@@ -144,7 +144,7 @@ def vault_warden_east_fix(p):
 P.FIX["vault_warden_east"] = vault_warden_east_fix
 P.LEAN["vault_warden_east"] = 0.3
 P.RIGID["vault_warden_east"] = ["helm", "helm_top", "door_edge", "door_rim", "door_face", "door_hub", "key_bit", "key_bow"]
-P.RIGID_WITH.update({"door_edge": "door_rim"})
+P.RIGID_WITH.update({"door_edge": "door_rim", "mace_bit": "mace_shaft", "mace_tip": "mace_shaft", "hand_near": "mace_shaft"})
 # =====================================================================================================================
 # the other three Jay sent back, redrawn the same way: the body three-quarter from its near side, the helm in profile,
 # whatever is carried seen from its side or its edge
@@ -169,7 +169,7 @@ def near_pauldron(p, T, s, plate, lo=2.0):
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-MACE0, MACE1 = (26.0, 40.6), (53.6, 33.4)         # the mace: from the near hand out to the east
+MACE0, MACE1 = (39.0, 39.0), (39.0, 20.0)         # the mace, upright in the near hand: its foot, and where the head sits (Jay: "straight up and down")
 GATE = [(42, 26), (47.4, 24), (48, 49), (46.6, 53.6), (45, 49.6), (43.4, 54.4), (42, 50.4)]      # the portcullis, nearly edge-on
 
 
@@ -196,10 +196,10 @@ def keep_warden_east():
     near_pauldron(p, T, s, STEEL, lo=2.8)
     # the mace points east (Jay: "needs to have his mace pointing east"): out of the near hand, ahead of him, across the gate
     p.part("mace_shaft", Pix.m_tube([MACE0, MACE1], (2.6, 2.6), smooth=False), IRON, lo=3, hi=7, r=1)
-    p.part("mace_bit", Pix.m_ell(MACE1[0] + 2.6, MACE1[1] - 0.8, 5.2, 4.6), IRON, lo=2, hi=6.6, r=2)
-    p.part("mace_tip", Pix.m_tube([(MACE1[0] + 7, MACE1[1] - 2), (MACE1[0] + 10, MACE1[1] - 2.8)], (2.2, 0.8), smooth=False), IRON, lo=3, hi=7, r=1)
-    p.part("arm_near", Pix.m_tube(T((21, 28), (23, 35), (30, 37.4)), (7 * s, 6 * s)), STEEL, lo=1.6, hi=6)
-    p.part("hand_near", Pix.m_ell(*T((32.6, 36.6)), 2.8, 2.8), STEEL, lo=3, hi=7, r=1)
+    p.part("mace_bit", Pix.m_ell(MACE1[0], MACE1[1] - 3.4, 4.6, 5.2), IRON, lo=2, hi=6.6, r=2)
+    p.part("mace_tip", Pix.m_tube([(MACE1[0], MACE1[1] - 8.4), (MACE1[0], MACE1[1] - 11)], (2.2, 0.8), smooth=False), IRON, lo=3, hi=7, r=1)
+    p.part("arm_near", Pix.m_tube([T((21, 28)), T((25, 36)), (MACE0[0] - 5.4, MACE0[1] - 4.6)], (7 * s, 6 * s)), STEEL, lo=1.6, hi=6)
+    p.part("hand_near", Pix.m_ell(MACE0[0] - 2.2, MACE0[1] - 5, 2.8, 2.8), STEEL, lo=3, hi=7, r=1)
     return p
 
 
@@ -245,11 +245,11 @@ def keep_warden_east_fix(p):
     line(p, T((35, 53), (38, 52), (41, 53)), GOLD, 3.6, on=["boot_far", "leg_far"])
     p.stroke(T((23, 59), (37, 59)), -1.4, on=["boot_near"])
     # the mace: dark cuts between lit flanges, a groove down the shaft
-    mx, my = MACE1[0] + 2.6, MACE1[1] - 0.8
-    for k in (-2.4, 0, 2.4):
-        p.stroke([(mx + k, my - 4), (mx + k, my + 4)], -2.4, on=["mace_bit"])
-    p.stroke([(mx - 4, my - 1), (mx + 4, my - 1)], 1.2, on=["mace_bit"])
-    p.stroke([(MACE0[0] + 3, MACE0[1] + 0.4), (MACE1[0] - 3, MACE1[1] + 1.4)], -1.6, on=["mace_shaft"])
+    mx, my = MACE1[0], MACE1[1] - 3.4
+    for k in (-2.4, 0, 2.4):                               # the flanges lie across the upright head
+        p.stroke([(mx - 4, my + k), (mx + 4, my + k)], -2.4, on=["mace_bit"])
+    p.stroke([(mx - 1, my - 4), (mx - 1, my + 4)], 1.2, on=["mace_bit"])
+    p.stroke([(MACE0[0] + 0.6, MACE0[1] - 2), (MACE1[0] + 0.6, MACE1[1] + 2)], -1.6, on=["mace_shaft"])
     kx, ky = R((28, 43.6))                                                       # the gaoler's keys at his belt
     for x, y, t in ((kx, ky, 6), (kx + 1, ky - 1, 6), (kx + 2, ky, 6), (kx + 1, ky + 1, 6), (kx, ky + 2, 5), (kx, ky + 3, 4), (kx + 2, ky + 2, 6), (kx + 2, ky + 3, 5)):
         p.set([(x, y)], GOLD, t)
@@ -382,7 +382,7 @@ def ember_sprite_east_fix(p):
     return p
 
 
-for _n, _f, _k, _r in (("keep_warden_east", keep_warden_east_fix, 0.3, ["helm", "crest", "mace_bit", "mace_tip"]),
+for _n, _f, _k, _r in (("keep_warden_east", keep_warden_east_fix, 0.3, ["helm", "crest", "mace_shaft", "mace_bit", "mace_tip", "hand_near"]),
                        ("drowned_warden_east", drowned_warden_east_fix, 0.4,
                         ["helm", "fluke", "fluke_a", "fluke_b", "anchor_shaft", "stock", "anchor_ring", "weed_c"]),
                        ("ember_sprite_east", ember_sprite_east_fix, 0.0, [])):
