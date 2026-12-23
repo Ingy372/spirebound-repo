@@ -37,30 +37,36 @@ Anything with no task got one (FB1 to FB12). The task's own text stays where it 
 
 **Kept current through the night.** Sessions report their commits to the lead, and the line is ticked or changed here the same hour.
 
+**Recorded 2026-12-23 (morning).**
+- The live server was restarted at 05:37 on cdaeae89 (backup spirebound_2026-12-23_05-36-50; only the two standing error lines).
+- Commits recorded on their lines below: adc84a32, 537777a9, 77a4754e, c609afdd, 15fa692b, c224d222, cdaeae89, PL6's f6b64bb6, 03937d38, 4d35eeaf and 861959ea, PL7's 70ed4b29, a649de62 and 55622abc.
+- Assigned by the lead: FB1, FB8, FB9 and FB10 to the combat session (house-guest); FB3 and the map half of FB5 to the map session; FB6 to the item session (pl6-item); FB7 to the spell session (sp2-prove). The Lost Lamb moves from the NPCs to the creatures (HL9), the lead's decision.
+
 ### A. Proof and balance (the game plays at the planned pace)
 | What is left | Task | Size | Jay | Who |
 |---|---|---|---|---|
-| Spell ladder: the look in a real client, and the testers' casting proofs. The new area spells (Crescent Cut, Earthsplitter, Cinder Burst, Springtide) were weighed 300 to 377 times a night and never cast; Static Field has never been seen. The sleeper grid is placed again from measurements. | SP2 | M | | sp2-build, sp2-prove |
+| Spell ladder: the look in a real client, and the testers' casting proofs. The new area spells (Crescent Cut, Earthsplitter, Cinder Burst, Springtide) were weighed 300 to 377 times a night and never cast; Static Field has never been seen. The sleeper grid is placed again from measurements. *(2026-12-23: every spell, heal and aura now finds its targets by reading the tiles, and each class's area spell hit a just-made boar 10 of 10, never one outside its radius (adc84a32). The testers tell a spell by the game's own kind, so the tester tank taunts again (15fa692b, c224d222). The spell list was seen in a real client (3876f640).)* | SP2 | M | | sp2-build, sp2-prove |
 | Casters and the Ranger at levels 20 to 30: behind the plan and dying (13 to 14 deaths an hour on the Bandit Road, Ridge, Quarry and Bastion); the three-hour band runs, then the fixes | NR16, NF2 | M | | night |
 | Floor 2's class grounds kill their own class: the Flats Arcanist, the Gully Mystic (dies on the first screen), the Mesa Ranger; Bullrun Canyon had one death where the standard is none | R13b | M | | night, then free |
 | Every class from the Arrival Yard to level 55 inside the economy plan | PL1 | L | | night (after SP2, NR16) |
-| Every boss killed at its posted level. Done so far: Gate Hound, Horn Brute (four players in 117 s), Crowned Aurochs (raid of 10 Pilots). Left: the Axe-Lord as a raid (Q78), Bramblejaw, the Oathkeeper, Old Tusk, Hollowfang, the Briar Mother, the Drowned Warden, the Underkeep's bosses, Floor 2's named elites and roamers | PL2 | L | | pl2-floor session |
-| The Underkeep's bosses get fights of their own and a kill at level (below) | FB1 | M | | free |
+| Every boss killed at its posted level. Done so far: Gate Hound, Horn Brute (four players in 117 s), Crowned Aurochs (raid of 10 Pilots). Left: the Axe-Lord as a raid (Q78), Bramblejaw, the Oathkeeper, Old Tusk, Hollowfang, the Briar Mother, the Drowned Warden, the Underkeep's bosses, Floor 2's named elites and roamers. *(2026-12-23: the raid group runs now walk the Axe-Lord's hall to find him (cdaeae89); the Underkeeper, the Twin Fang Warden and the Vault Warden never vanished, they killed the testers, and Rally Cry holds all three once the testers can survive (adc84a32).)* | PL2 | L | | pl2-raid |
+| The Underkeep's bosses get fights of their own and a kill at level (below) | FB1 | M | | combat session (house-guest) |
 | Floor 1 at launch size: about 40 more hunters' room at levels 17 to 30, Boar Meadow (Q73), the newest grounds walked in the client | 10.4 | M | | free, client |
 | Solo pace and Burrow Hills inside `balance.py`, or Jay accepts the numbers | PT3 | S | 👁 | night |
 | The yard's rat cellar, the cheese gate and money at levels 2 to 8: changed and rechecked, or accepted by Jay | NR6 | S | 👁 | night |
 | A party of test characters from the yard to the Axe-Lord to Floor 2's opening, in the client | N1 | L | 👁 | Jay, client |
-| Jay plays the first hour and signs off Phase 1 | R0 / 1.21 | S | 👁 | Jay |
+| Jay plays the first hour and signs off Phase 1. *(2026-12-23: a fresh Arcanist was played from the Arrival Yard to level 10 (c609afdd, `docs/playtests/beta/first-hours-2026-12-22.md`); the fifth gate now says what it wants (77a4754e). Four ranked fixes are with beta-dress: no regeneration in town, hunting advice that ignores the class, Tibia's blessing names in the death lines, NPCs that sometimes don't answer.)* | R0 / 1.21 | S | 👁 | Jay; beta-dress (the fixes) |
 | Floor 2's tester rules proven in the real client (salt and reed beasts, `f2_stable`), and the halter line seen there | HL19, NR15b | S | | night, client |
 | Rewards seen once in the client: an armour drop, the Gate Hound's rows, a keepsake handed over | RW2 | S | | client |
 
 ### B. Map places
 | What is left | Task | Size | Jay | Who |
 |---|---|---|---|---|
-| The full client walk of every Floor 1 area. It has never been done; half the cave level has never been looked at. | MW8 | L | | client |
-| Roads and open country, and Millcross: seen in the client after the live restart (Jay approved the pictures) | MW6, MW7 | S | | client, lead |
+| The full client walk of every Floor 1 area. It has never been done. *(2026-12-22 night, the finishing sweep (43875cd8): the cave levels the review skipped (Floor 1 levels 8 to 11, Floor 2 level 8) were checked in renders, with nothing bare and no dead end; the client walk is what is left.)* | MW8 | L | | client |
+| Roads and open country, and Millcross: seen in the client after the live restart (Jay approved the pictures). The live restart happened 2026-12-23 05:37 on cdaeae89, so only the client look is left. | MW6, MW7 | S | | client, lead |
 | Floor 2's eight grounds and four caves, and Highrest: the lead's look; the Switchback is dark at dusk | HL2, HL3 | S | | lead |
 | Hearthgate: the houses' shapes (Q69), then Jay says it looks like a town | N3 | M | 👁 | free |
+| ~~Floor 1's eight party caves were one plan~~: each has a plan of its own (537777a9), found by the finishing sweep (43875cd8, rooms dressed, fences closed, two empty upstairs fixed). Done. | — | — | | done |
 | The Underkeep: Jay's call on thinning the column hall. Wing 2, which opens with Floor 2, is dressed but no walk is recorded (FB1). | MR2, FB1 | S | 👁 | Jay, free |
 | Inn rooms: one rented in the client, and Jay's second look at the Hunters' Hall rooms he sent back | QA24 | S | 👁 | client, inn-room session |
 | The waiting quarter's keepers and the Stair Camp quartermaster answering in the client, then one Stair Camp run there | FU4, FU2, FU3 | S | | client |
@@ -73,33 +79,33 @@ Anything with no task got one (FB1 to FB12). The task's own text stays where it 
 | What is left | Task | Size | Jay | Who |
 |---|---|---|---|---|
 | Floor 1's 8 creatures in Tibia looks (Deep Sentinel, Iron Shade, Keep Warden, Vault Warden, Drowned Warden, Ironpurse, Patrolman Teodric, Ember Sprite) and its 13 cousins | PL4 | L | 👁 | Fable art |
-| Floor 2's own looks: the Mesa Wyrmling (the apex wears a human hunter's outfit today), Sunscale (also a human outfit), the Crowned Aurochs (model built, not approved), the two Hornguards and the 7 cousins | HL9 | L | 👁 | Fable art |
-| Art requests written for every look nobody has asked for (below) | FB12 | S | | free |
-| The wild Fell Ponies wear Tibia horses while the mount wears our look (below) | FB3 | S | | free |
-| A test for every monster no test touches (below) | FB2 | M | | free |
+| Floor 2's own looks: the Mesa Wyrmling (the apex wears a human hunter's outfit today), Sunscale (also a human outfit), the Crowned Aurochs (model built, not approved), the two Hornguards and the 7 cousins. The Lost Lamb (a Floor 2 secret, `f2_lost_lamb.lua`) moves here from the NPCs (lead, 2026-12-23). | HL9 | L | 👁 | Fable art |
+| Art requests written for every look nobody has asked for (below) | FB12 | S | | lead to assign (briefed 2026-12-23) |
+| The wild Fell Ponies wear Tibia horses while the mount wears our look (below) | FB3 | S | | map session |
+| A test for every monster no test touches (below) | FB2 | M | | lead to assign (briefed 2026-12-23) |
 | The six once-a-season monsters: no file, design or art exists | AI2i2 | L | 👁 | free (design), Fable art |
 | The money monsters' banner renders | N6 | M | 👁 | Fable art |
 
 ### D. NPCs
 | What is left | Task | Size | Jay | Who |
 |---|---|---|---|---|
-| 60 NPCs in Tibia looks, including all 23 on Floor 2; the two cats count as cousins | PL5 | L | 👁 | free (after OA3), lead |
+| 59 NPCs in Tibia looks, including all 22 on Floor 2 (the Lost Lamb moved to HL9, lead 2026-12-23); the two cats count as cousins | PL5 | L | 👁 | free (after OA3), lead |
 | The townsfolk who already have ours, rebuilt with the outfits' finish | OA3 | L | 👁 | Fable art |
 | The hired companions' own looks (sketch first) and their last played checks | AI6 | M | 👁 | ai6-deep (checks), Fable art (looks) |
-| Floor 2's services and thin shops decided (below) | FB5 | S | | free |
-| Tester lines and tests for the NPCs and systems nobody plays, and the stale lines in `coverage.json` (below) | FB4 | M | | free (`tools/nightrun/` after jay-s releases it) |
+| Floor 2's services and thin shops decided (below) | FB5 | S | | map session (the map half), free (the shops) |
+| Tester lines and tests for the NPCs and systems nobody plays, and the stale lines in `coverage.json` (below) | FB4 | M | | lead to assign (briefed 2026-12-23) |
 
 ### E. Items
 | What is left | Task | Size | Jay | Who |
 |---|---|---|---|---|
-| Custom item icons. About 81 not started, 8 sketched (Batch 15, waiting for the lead's look), 7 drawn (Batch 14, waiting since 2026-11-27, with no approvals item open). The lead judges the fit; Jay judges only whether it looks good. | PL6 | L | 👁 | free, lead |
-| Our icons install only for the Armoury today: an install path for every batch (below) | FB6 | M | | free |
+| Custom item icons. *(2026-12-23: 55 drawn and waiting for Jay's pick on the approvals page (5421f03f): Batch 15's eight keepsakes (f6b64bb6), the ten waycrystals, the Hearth and Highland Shards and the Beacon Ember (03937d38), nineteen Floor 1 rewards and keepsakes (4d35eeaf) and eleven Floor 2 materials and keepsakes (861959ea). None installed. About 34 are not started, and Batch 14's seven redesigns still have no approvals item.)* The lead judges the fit; Jay judges only whether it looks good. | PL6 | L | 👁 | pl6-item, lead |
+| Our icons install only for the Armoury today: an install path for every batch (below). The Highland Shards are now drawn (03937d38); their `ART_REQUESTS.md` row is still owed. | FB6 | M | | item session (pl6-item) |
 | The 12 ascended weapon icons, their own item numbers and the swap at ascension | WA9 | M | 👁 | free, lead |
 
 ### F. Spells
 | What is left | Task | Size | Jay | Who |
 |---|---|---|---|---|
-| Spell art. All 158 spells use stock Tibia icons. The 7 new spells' icons are sketched (`.local/review/spells_pl7/`); another session has drawn icons that are not committed yet (`art/spells/pl7_icons.py`). The other 30 SP2 pieces (effects, rank looks, the locked frame, the Dawn arrow) are not started. | PL7 | L | 👁 | free, lead |
+| Spell art. All 158 spells use stock Tibia icons in the game. *(2026-12-23: the 7 new spells' icons are finished (70ed4b29), not installed; the lead passed five for Jay and sent Tremor Stomp and Static Field back. The rank looks were judged frame by frame with the new `art/workbench/fxview.py`: 13 of 24 honest, 4 wrong, 3 faint. The locked frame is dropped, so the batch is 36. The effects and the Dawn arrow are not started.)* | PL7 | L | 👁 | sp2-prove, lead |
 | Every class's spells looked at in the client for "nothing special"; which stock effects to replace. Jay has never approved our 18 effects. | SP1 | M | 👁 | client |
 | The keyboard check for the spells and the Journal key | G10b | S | | client |
 
@@ -115,14 +121,14 @@ Anything with no task got one (FB1 to FB12). The task's own text stays where it 
 ### H. Quests and systems
 | What is left | Task | Size | Jay | Who |
 |---|---|---|---|---|
-| The Fortune Hall is live in the code, but Jay took Q56's recommendation (leave it out of Season 1) on 2026-12-08 (below) | FB7 | S | | free |
+| The Fortune Hall is live in the code, but Jay took Q56's recommendation (leave it out of Season 1) on 2026-12-08 (below) | FB7 | S | | spell session (sp2-prove) |
 | Crafting played in the client; the workshop bench needs a design | J5c, 3.5b | M | 👁 | client, free |
 | The two missing ten-minute events (snowball fight, last man standing) | J9 | M | | free |
-| A quest offer heard in Portuguese or Spanish in a real client | 6.3 | S | | client |
+| A quest offer heard in Portuguese or Spanish in a real client. *(2026-12-23: every player command now answers in both (a649de62: 1,299 reply lines, a sweep fails on any left in English), and claude_play reads the client when the server speaks them (55622abc). Pop-up buttons and the Journal windows are not covered yet.)* | 6.3 | S | | client |
 | The wiki rebuilt by a real server start | W1b2 | S | | lead |
 | Ask the Arbiter: the ten real questions through the wiki box | AI5 | S | | free |
 | The Arbiter's layered mind with the key, then the alerts on Jay's phone (his Discord webhook) | AI2j2, AI2k2 | M | 👁 | ai2j2-arbiter, Jay |
-| DESIGN promises for Floors 1 and 2 with no task until today (LG1): the boss weapon glow and the Last Blow Shard, Blood Marks, Mentor mode, and the client's bosstiary, boss timers, gold pouch and analysers (below) | FB8, FB9, FB10, FB11 | M each | | free |
+| DESIGN promises for Floors 1 and 2 with no task until today (LG1): the boss weapon glow and the Last Blow Shard, Blood Marks, Mentor mode, and the client's bosstiary, boss timers, gold pouch and analysers (below) | FB8, FB9, FB10, FB11 | M each | | FB8 to FB10 combat session (house-guest); FB11 lead to assign (briefed 2026-12-23) |
 
 ### The new tasks
 - [ ] **FB1 The Underkeep's bosses fight like bosses** (new, 2026-12-22): The Sluice Warden, the Drain Matron, the Vault Warden and the Underkeeper are stat blocks only. None has its own fight script, and none has a played kill. First read from the map which wing each one sits in. Wing 1 is tuned to Floor 2; Wings 2 to 6 are tuned to Floors 2, 4, 6, 8 and 10. Then give each boss in a wing that opens on Floor 1 or 2 a fight of its own (the Floor 2 pattern, `bosses_floor2.lua`). Walk Wing 2 at its level, since it is dressed but no walk is recorded. Done when: each of those bosses is killed by a test party at its level, through the real fight, and the walk is written up. The wings that open on later floors go to that floor's FX task, with a line here. *Opus now (test copy); the party run needs night or client.*
