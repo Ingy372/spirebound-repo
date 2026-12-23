@@ -8,6 +8,29 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q175. Floor 3's floor boss: what kind of fight should the Sleeping Trunk be? (2026-12-23, roadmap FX1; design `docs/superpowers/specs/2026-12-23-floor3-monsters.md`)
+A raid of about ten players at level 85 meets it at the end of Floor 3.
+- **(a) A tree that wakes up.** A stump as wide as a house, rooted in the middle of the hall. It never moves; the room is the fight. Roots shoot out like the spokes of a wheel, the raid splits up to cut thick roots that heal it, and it yawns some players to sleep until a friend walks over and wakes them.
+- **(b) A walking giant.** It pulls itself out of the ground and stomps after the tank, more like the Crowned Aurochs.
+- **(c) A quiet fight.** It stays asleep while the raid is careful, and loud spells wake it. Unusual, but strangers in a raid would ruin it for each other.
+- **My recommendation:** (a). Nothing on Floors 1 or 2 plays like it, and waking a friend is something people remember. I assume (a) until you answer.
+- **Jay's answer:**
+
+### Q176. Floor 3's plants grow back: how hard should that bite? (2026-12-23, roadmap FX1)
+Moss Crawlers and Rootbound Husks heal 3% of their health every 4 seconds. Fire, frost, holy light or a bleeding cut would stop it for 8 seconds, so every class has an answer.
+- **(a) Gentle.** Only that slow healing. A kill takes about 10% longer if you ignore it.
+- **(b) Gentle alone, sharp in groups.** The same slow healing, and in the group grounds a husk that is nearly dead sinks its roots and heals fast for a few seconds, so the whole party has to finish it at once.
+- **(c) Harsh everywhere.** The healing is more than doubled, and a player without the right spell can hardly kill a plant.
+- **My recommendation:** (b). Solo players stay happy, and groups get something to shout about. I assume (b) until you answer.
+- **Jay's answer:**
+
+### Q177. Should Floor 3's fog hide monsters? (2026-12-23, roadmap FX1)
+- **(a) No.** The fog is only a look.
+- **(b) In some places.** In marked patches of thick fog, a Fog Lurker cannot be seen until you are 3 tiles away. A small puff of fog gives it away if you watch for it, and a Ranger's Keen Sight shows it sooner. Everything else stays visible.
+- **(c) Everywhere.** The whole floor has short sight and any monster can step out of the fog.
+- **My recommendation:** (b). You get the jump scare without the whole floor feeling unfair. I assume (b) until you answer.
+- **Jay's answer:**
+
 ### Q172. Mentor mode: how a high-level player brings a newer one along (2026-12-23, roadmap FB10)
 DESIGN 6.5 and 7.1 promised Mentor mode. Normally a party shares experience only if its highest level is at most 1.5 times its lowest. It is now built, and every number is my call:
 - **The switch:** only the party leader can turn it on or off (`!mentor on` / `!mentor off`, also a button in the Journal). It ends when the leader leaves or the party breaks up.
