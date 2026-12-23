@@ -354,10 +354,8 @@ workings life; 9 and 10 life; 11 homes here, people life; 12 life; 13 section 8 
 **Monsters** (`2026-12-23-floor3-monsters.md`, as of commit 22405761): section 7's groups are its table; the Pass and the hall
 meet its sizes; fog pockets are placed for its lurkers; the Capvault and the small game are in.
 
-**Life** (`2026-12-23-floor3-life.md`): all its buildings and quest places have a spot, under its names. Three things differ from its
-text, and this file has the last word on places: the bank counter is inside the Hollow beside the depot (as it asks), but Ilsa's
-lodge is in the Spire Quarter; Scout Davin's north gate is called the Cutters' Gate; "the Kennels" is the Fosterage. Herbwife
-Sorcha has a hut at (92, 140) if she is built.
+**Life** (`2026-12-23-floor3-life.md`): all its buildings and quest places have a spot, and both files use the same names. This file
+has the last word on where things stand. Herbwife Sorcha has a hut at (92, 140) if she is built.
 
 **For the lead, from the other two files:** both found that Floor 2 pays more experience than Floor 3 from level 61. It needs a
 decision before the monsters are built, and changes nothing on the map.
