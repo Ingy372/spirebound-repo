@@ -28,6 +28,18 @@ if [[ "$MODE" == "beta" ]]; then
   git -c safe.directory='*' -C "$GIT_REPO" archive "$BETA_SHA" | tar -x -C "$SRC.new" || { echo "REFUSED: could not copy the beta commit $BETA_SHA"; exit 1; }
   rm -rf "$SRC" && mv "$SRC.new" "$SRC"
   echo "Beta start: the server is built from commit $BETA_SHA, not from the working folder."
+elif [[ -f "$WIN_REPO/.local/beta/dev-from-commit" ]]; then
+  # A dev start from the last commit (2026-12-23): with many sessions editing the working folder, a restart kept
+  # waiting hours for it to be clean. While .local/beta/dev-from-commit exists, a dev start copies the last commit
+  # (HEAD), never half-finished edits. Test commands stay on. Delete the file to build from the working folder again.
+  HEAD_SHA="$(git -c safe.directory='*' -C "$GIT_REPO" rev-parse HEAD 2>/dev/null | tr -d '\r')"
+  [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "REFUSED: could not read the last commit"; exit 1; }
+  SRC="${SB}_head_src"
+  rm -rf "$SRC.new" && mkdir -p "$SRC.new"
+  git -c safe.directory='*' -C "$GIT_REPO" archive "$HEAD_SHA" | tar -x -C "$SRC.new" || { echo "REFUSED: could not copy the last commit $HEAD_SHA"; exit 1; }
+  rm -rf "$SRC" && mv "$SRC.new" "$SRC"
+  BETA_SHA="$HEAD_SHA"   # only so starts.log records what was built
+  echo "Dev start from the last commit ${HEAD_SHA:0:8}, not from the working folder."
 fi
 rsync -a --delete --exclude .git --exclude .claude --exclude .build --exclude .cache --exclude .local --exclude backups --exclude screenshots --exclude 'server/local.env' "$SRC/" "$SB/"
 # the wiki's pictures are drawn on Windows and never committed: kept from the working folder
