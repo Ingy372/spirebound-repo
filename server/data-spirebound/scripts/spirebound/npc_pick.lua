@@ -135,6 +135,25 @@ function P.choose(px, py, dir, message, cands, busy, others)
 	return best(cands, px, py), "nearest"
 end
 
+-- Pure: should a "hi" to an NPC the player is still talking to start the talk over? First-hours playtest 2026-12-22:
+-- Registrar Maelis and Banker Tolliver "ignored hi". They had not: a talk left open (the player walked a step off, or
+-- said "bye" in the ordinary chat, which an open talk does not hear: it listens only in the NPCs tab) kept every new
+-- "hi" in the ordinary chat unanswered. Now a "hi" from within reach starts over, and a "bye" in the ordinary chat
+-- ends the talk; from further off the open talk is left alone.
+function P.restart(npcPos, playerPos)
+	return reach(npcPos, playerPos.x, playerPos.y)
+end
+
+-- Pure: is the message a greeting ("hi", "hello ivo") or a goodbye ("bye", "farewell")? nil otherwise
+function P.greetOrBye(msg)
+	local first = tostring(msg or ""):lower():match("^%s*(%a+)")
+	if first == "hi" or first == "hello" then
+		return "greet"
+	elseif first == "bye" or first == "farewell" then
+		return "bye"
+	end
+end
+
 -- the NPCs near a player (creatures that are NPCs, within P.HEAR tiles on the same floor)
 local function npcsNear(pos)
 	local out = {}
@@ -206,6 +225,15 @@ function P.install()
 	local onGreet, onSay, onTrade = NpcHandler.onGreet, NpcHandler.onSay, NpcHandler.onTradeRequest
 	function NpcHandler:onSay(npc, player, msgtype, msg)
 		P.handlers[npc:getId()] = self
+		if self:checkInteraction(npc, player) and P.restart(npc:getPosition(), player:getPosition()) then
+			local word = P.greetOrBye(msg)
+			if word == "greet" then
+				self:removeInteraction(npc, player) -- start over, quietly: the greeting says hello again
+			elseif word == "bye" and msgtype ~= TALKTYPE_PRIVATE_PN then
+				self:unGreet(npc, player) -- a goodbye in the ordinary chat ends the talk too
+				return
+			end
+		end
 		return onSay(self, npc, player, msgtype, msg)
 	end
 	function NpcHandler:onGreet(npc, player, message)

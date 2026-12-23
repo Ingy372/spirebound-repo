@@ -113,3 +113,15 @@ SpireTest.add("NF1: every Floor 1 and 2 NPC answers 'hi' from beside it, whichev
 	SpireTest.eq(bankers >= 4, true, "the bankers are in the check (" .. bankers .. ")")
 	SpireTest.eq(#bad, 0, "every NPC has a tile where 'hi' always gets it: " .. table.concat(bad, ", "))
 end)
+
+SpireTest.add("first hours: a new hi within reach starts an open talk over (Maelis and Tolliver seemed to ignore hi)", function()
+	local maelis = { x = 1325, y = 1341 }
+	SpireTest.eq(P.restart(maelis, { x = 1325, y = 1343 }), true, "two tiles in front of her desk: she says hello again")
+	SpireTest.eq(P.restart(maelis, { x = 1325, y = 1342 }), true, "right beside her: hello again")
+	SpireTest.eq(P.restart(maelis, { x = 1325, y = 1345 }), false, "four tiles off: the open talk is left alone")
+	SpireTest.eq(P.greetOrBye("hi"), "greet", "hi is a greeting")
+	SpireTest.eq(P.greetOrBye("Hello Maelis"), "greet", "hello with a name too")
+	SpireTest.eq(P.greetOrBye("bye"), "bye", "bye")
+	SpireTest.eq(P.greetOrBye("arcanist"), nil, "any other word: neither")
+	SpireTest.eq(P.greetOrBye("this is high"), nil, "a word that only contains hi: neither")
+end)
