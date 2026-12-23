@@ -387,11 +387,27 @@ def _chimney_ready() -> bool:
     piece = next((p for p in m.get("pieces", []) if p.get("name") == "house_chimney"), None)
     return bool(m.get("approved") and piece and (piece.get("approved", True) or os.environ.get("SPIRE_HOUSESET_TEST") == "1"))
 
+def floor_areas() -> list:
+    """Floors.areas from the game (lib/spirebound/client_link.lua and floor_content.lua): (floor, x1, y1, x2, y2)."""
+    pat = r"floor = (\d+), x1 = (\d+), y1 = (\d+), x2 = (\d+), y2 = (\d+)"
+    return [tuple(map(int, m)) for f in ("client_link.lua", "floor_content.lua") for m in re.findall(pat, read(LIB / f))]
+
+
+def floor_at(x: int, y: int) -> int:
+    """The floor a map spot is on (0 when it is on none), as Floors.at does in the game."""
+    for fl, x1, y1, x2, y2 in floor_areas():
+        if x1 <= x <= x2 and y1 <= y <= y2:
+            return fl
+    return 0
+
+
 class Wiki:
-    def __init__(self):
+    def __init__(self, released=None):
         self.ver = version()
         self.flags = load_flags()
-        self.released = set(self.flags["released_floors"])
+        # the floors this copy of the wiki shows: the public copy shows data/wiki_secrets.json's "released_floors"
+        # (Floor 1); a floor pack (build_packs) shows floors 1 to n, for accounts with a character who reached floor n
+        self.released = set(released) if released else set(self.flags["released_floors"])
         self.reveal = low(self.flags["reveal"])
         self.hidden = collections.defaultdict(list)          # kind -> [names], for the report and the leak check
         self.items = read_items_xml()
@@ -427,6 +443,7 @@ class Wiki:
         if not isinstance(text, str) or not text:
             return ""
         names = self.secret_words() | {n for k in ("monsters", "npcs", "items", "unreleased") for n, _w in self.hidden[k]}
+        names |= {x for n, f in FLOORS.items() if n not in self.released for x in (f["name"], f["town"])}
         parts = re.split(r"(?<=[.!?])\s+", text)
         keep = [s for s in parts if not any(re.search(r"\b%s\b" % re.escape(n), s, re.I) for n in names if len(n) > 3)]
         return " ".join(keep)
@@ -505,6 +522,8 @@ class Wiki:
             npc_pos.setdefault(name, (x, y, z))
         self.npcs = {}
         for name, n in npcs.items():
+            if name in npc_pos and floor_at(*npc_pos[name][:2]):     # where they stand wins over the file name
+                n["floor"] = floor_at(*npc_pos[name][:2])               # (Highrest's people are in highrest_*.lua)
             if n["floor"] not in self.released:
                 self.hidden["unreleased"].append((name, f"Floor {n['floor']} NPC"))
                 continue
@@ -606,6 +625,11 @@ class Wiki:
                 continue
             word = self.looks_secret(name)
             if word and self.hide("items", name, f"name looks like a secret ({word})"):
+                del self.item_use[iid]
+                continue
+            # an item named after a monster the wiki keeps back ("Hornguard's Helm Horn"): kept back with it
+            gone = next((m for m in hidden_monster_names if len(m) > 3 and re.search(r"\b%s\b" % re.escape(m), name, re.I)), None)
+            if gone and self.hide("items", name, f"named after {gone}, which the wiki keeps back"):
                 del self.item_use[iid]
                 continue
             # a material of a floor not open yet ("Dropped on Floor 2 by ..."), only bought by an NPC: not on the wiki
@@ -1095,16 +1119,33 @@ class Wiki:
                   "field_boss": bosses.get("field"), "floor_boss": bosses.get("floor")})
         rows = [[f'<a href="wiki/floor-1.html">1</a>', e(fnames.get(1, "")), "1-35", "Open"]]
         for n in sorted(FLOORS):
-            f = FLOORS[n]
-            state = "Open" if n in self.released else f"Sealed until Floor {n - 1}'s boss falls"
-            rows.append([str(n), e(f["name"]), f"{f['band'][0]}-{f['band'][1]}", e(state)])
-            if n not in self.released:
+            if n not in self.released:       # a floor this copy does not show is not named at all (Jay, 2026-12-23)
                 continue
+            f = FLOORS[n]
+            rows.append([str(n), e(f["name"]), f"{f['band'][0]}-{f['band'][1]}", "Open"])
         self.add("floors.html", "The floors", "<p>The Spire has ten floors. Floor 1 is open from the start; every other floor "
                  "opens for the whole server the first time someone kills the floor boss below it. Level bands are hunting targets, not doors.</p>"
-                 + self.table(["Floor", "Name", "Levels", "State"], rows), "List",
+                 + self.table(["Floor", "Name", "Levels", "State"], rows) + self.climb(), "List",
                  {"floors": [{"floor": 1, "name": fnames.get(1), "open": True}] +
-                  [{"floor": n, "name": FLOORS[n]["name"], "levels": list(FLOORS[n]["band"]), "open": n in self.released} for n in sorted(FLOORS)]})
+                  [{"floor": n, "name": FLOORS[n]["name"], "levels": list(FLOORS[n]["band"]), "open": True}
+                   for n in sorted(FLOORS) if n in self.released]})
+
+    def climb(self) -> str:
+        """The plain line for the floors this copy does not show (no names, no numbers beyond the open ones)."""
+        if all(n in self.released for n in FLOORS):
+            return ""
+        return ('<p class="wiki-climb"><b>Climb to see more.</b> A floor appears on the wiki once a character on your '
+                "account has reached it.</p>")
+
+    def locked_words(self) -> set:
+        """Every name this copy must never show: the floors it does not show (their names and towns) and everything on
+        them (the monsters, people, quests and spells left out as 'unreleased')."""
+        # (things on no floor at all, "Floor 0": scripted visitors such as the Warden-Mage, stay as the public copy has them)
+        words = {n for n, why in self.hidden["unreleased"] if "Floor 0 " not in why}
+        for n, f in FLOORS.items():
+            if n not in self.released:
+                words |= {f["name"], f["town"]}
+        return {x for x in words if len(x) > 3}
 
     def build_mechanics(self):
         d = lambda pat, default=None: lua_num("difficulty.lua", pat, default)  # noqa: E731
@@ -1408,10 +1449,11 @@ class Wiki:
         counts = collections.Counter(k for _t, _b, k in self.pages.values())
         body = (f"<p>Welcome to the Spirebound wiki. Every page here is generated from the game's own data, so it matches "
                 "the game exactly. Secrets are not on the wiki: those you find yourself, or buy from the Info Broker.</p>"
+                + self.climb() +
                 '<div class="wiki-grid">'
                 + "".join(f'<a class="wiki-tile" href="wiki/{f}"><b>{t}</b><span>{s}</span></a>' for f, t, s in [
                     ("beginner-guide.html", "Beginner guide", "new here? start with this"),
-                    ("floors.html", "The floors", "ten floors, one open"),
+                    ("floors.html", "The floors", "ten floors, one open" if len(self.released) <= 1 else f"ten floors, {len(self.released)} shown"),
                     ("floor-1.html", "Floor 1", "Hearthgate Plains"),
                     ("monsters.html", "Monsters", f"{counts['Monster']} creatures"),
                     ("items.html", "Items", f"{counts['Item']} items"),
@@ -1566,6 +1608,7 @@ WIKI_CSS = """
 .wiki-all{columns:2 260px}.wiki-ver{margin-top:18px;font-size:.8em;opacity:.65}
 @media (max-width:700px){.wikitable,.box-body table{display:block;max-width:100%;overflow-x:auto}.infobox{float:none;width:auto;max-width:100%;margin:0 0 12px}code,.wiki-ver,li,p,td{overflow-wrap:anywhere}img{max-width:100%;height:auto}}
 .wiki-crumbs{font-size:.85em;margin:0 0 8px;opacity:.85}
+.wiki-account{font-size:.85em;margin:4px 0 10px;opacity:.85}.wiki-climb{border-left:3px solid #8a6d3b;padding:6px 10px;margin:10px 0}
 body.wiki .layout{grid-template-columns:210px minmax(0,1fr)}body.wiki .side{display:none}
 @media (max-width:980px){body.wiki .layout{grid-template-columns:1fr}}
 @media(max-width:640px){.infobox{float:none;width:auto;margin:0 0 12px}}
@@ -1643,16 +1686,16 @@ def frame(w: Wiki, fname: str, title: str, body: str, kind: str) -> str:
               '<button class="btn small" type="submit">Search</button></form><ul id="wiki-results" class="wiki-results"></ul>')
     ver = (f'<div class="wiki-ver">Generated from game version {e(w.ver["commit"])} ({e(w.ver["date"])}) on {e(w.ver["built"])}. '
            "Every number on this page comes from the game's own files.</div>")
-    page = gen_site.page("wiki/" + fname, title, crumbs + search + body + '<div style="clear:both"></div>' + ver)
+    page = gen_site.page("wiki/" + fname, title, crumbs + search + "<!--wiki-account-->" + body + '<div style="clear:both"></div>' + ver)
     page = page.replace("<head>", '<head><base href="../">', 1)
     page = page.replace('<link rel="stylesheet" href="style.css">', '<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="wiki/wiki.css">', 1)
     page = page.replace("<body>", '<body class="wiki">', 1)
     return page.replace("</body>", '<script src="wiki/search.js"></script></body>', 1)
 
 
-def build(out: Path) -> Wiki:
+def build(out: Path, released=None) -> Wiki:
     global ICONS, CREATURES
-    w = Wiki()
+    w = Wiki(released)
     ICONS = render_icons(sorted(w.item_use), out / "img")
     CREATURES = render_creatures([m.get("outfit") for m in w.monsters.values() if not w.art.get((m.get("outfit") or {}).get("lookType"))]
                                  + [n["outfit"] for n in w.npcs.values() if not w.art.get(n["outfit"].get("lookType"))], out / "img")
@@ -1676,7 +1719,21 @@ def build(out: Path) -> Wiki:
     (out / "data" / "wiki.json").write_text(json.dumps(
         {"version": w.ver, "game_master": GAME_MASTER, "note": "Generated by tools/gen_wiki.py from the game's data. Secret content is never included.",
          "records": w.records}, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    for f in sorted((out / "img").glob("*")) if (out / "img").is_dir() else []:
+        if f.is_file() and f.name not in pictures_used(out):     # a picture no page of this copy shows (a locked
+            f.unlink()                                          # floor's creature, an old build's item) is not served
     return w
+
+
+def pictures_used(out: Path) -> set:
+    """The picture files this copy's pages, search index and records point to."""
+    if getattr(pictures_used, "_for", None) != (out, len(list(out.glob("*.html")))):
+        refs = set()
+        for f in list(out.glob("*.html")) + list((out / "data").glob("*.json")) + [out / "search.js", out / "wiki.css"]:
+            if f.is_file():
+                refs |= set(re.findall(r"img/([\w.-]+\.(?:png|gif|svg|jpg))", read(f)))
+        pictures_used._for, pictures_used._refs = (out, len(list(out.glob("*.html")))), refs
+    return pictures_used._refs
 
 
 def check(out: Path, w: Wiki) -> list:
@@ -1686,13 +1743,18 @@ def check(out: Path, w: Wiki) -> list:
     for kind in ("monsters", "npcs", "quests", "items", "spells"):
         words |= {n for n, _why in w.hidden[kind] if not n.startswith("item ")}
     words |= w.secret_words()
+    words |= w.locked_words()          # the floors this copy does not show, and everything on them
     pats = [(x, re.compile(r"\b%s\b" % re.escape(x), re.I)) for x in sorted(words) if len(x) > 3]
+    locked = sorted({slug(x) for x in w.locked_words()} - {""})     # a locked name in a link or picture address
     for f in sorted(out.glob("*.html")) + [out / "data" / "search.json", out / "data" / "wiki.json"]:
         text = read(f)
         if f.suffix == ".html":
             if "Generated from game version" not in text:
                 problems.append(f"{f.name}: no version line")
             for href in re.findall(r'(?:href|src)="([^"#?]+)', text):
+                hit = next((x for x in locked if re.search(r"(?<![a-z0-9])%s(?![a-z0-9])" % re.escape(x), href.lower())), None)
+                if hit:
+                    problems.append(f"{f.name}: a link names a locked floor's '{hit}' ({href})")
                 if href.startswith(("http:", "https:", "mailto:")):
                     problems.append(f"{f.name}: outside link {href}")
                 elif not (site / href).exists() and not href.startswith(("img/", "wiki/img/")) and href not in wiki_systems.LIVE_PAGES:
@@ -1704,8 +1766,79 @@ def check(out: Path, w: Wiki) -> list:
                 problems.append(f"{f.name}: secret or hidden name '{x}' appears")
         for g in check_sleepers.giveaways(re.sub(r"\s+", " ", plain)):     # SP2: nothing a player reads pairs these
             problems.append(f"{f.name}: {g} (docs/superpowers/specs/2026-12-21-spell-progression-design.md 4: the game never points it out)")
+    for f in sorted((out / "img").glob("*")) if (out / "img").is_dir() else []:
+        if f.is_file() and f.name not in pictures_used(out):
+            problems.append(f"img/{f.name}: a picture no page of this copy shows (it may belong to a locked floor)")
     problems += wiki_systems.coverage_problems({f.name for f in out.glob("*.html")})
     return problems
+
+
+PACKS = ROOT / ".local" / "wiki_floors"     # the floor packs: never committed, never on a public site
+
+
+def pack_top() -> int:
+    """The highest floor a pack is built for: the highest floor the game can open (the friends test's
+    lib/spirebound/scope.lua MAX_FLOOR while FRIENDS_TEST is on, else every launch floor)."""
+    t = read(LIB / "scope.lua")
+    if re.search(r"FRIENDS_TEST\s*=\s*true", t):
+        m = re.search(r"MAX_FLOOR\s*=\s*(\d+)", t)
+        return int(m.group(1)) if m else 2
+    return max(FLOORS)
+
+
+def pack_floors(base: set) -> list:
+    return [n for n in range(2, pack_top() + 1) if n not in base]
+
+
+def build_packs(base: set, root: Path = PACKS) -> dict:
+    """One whole wiki per floor n (floors 1 to n shown) for the login service (tools/login_server.py), which serves an
+    account the pack of the highest floor any of its characters has reached. Returns {n: Wiki}."""
+    import shutil
+    out = {}
+    for n in pack_floors(base):
+        d = root / str(n) / "wiki"
+        if (PUBLIC / "wiki" / "img").is_dir():
+            shutil.copytree(PUBLIC / "wiki" / "img", d / "img", dirs_exist_ok=True)
+        out[n] = build(d, base | set(range(1, n + 1)))
+    root.mkdir(parents=True, exist_ok=True)
+    (root / "packs.json").write_text(json.dumps({"floors": sorted(out), "base": sorted(base)}), encoding="utf-8")
+    return out
+
+
+def check_levels(base_out: Path, base: Wiki, packs: dict, root: Path) -> list:
+    """Every copy is checked with its own locked names; on top, the public copy must not name anything that only a
+    floor pack shows (search index, links and pictures included)."""
+    problems = check(base_out, base)
+    for n, w in packs.items():
+        problems += [f"floor {n} pack: {p}" for p in check(root / str(n) / "wiki", w)]
+    return problems
+
+
+def plant_proof(out: Path, w: Wiki) -> list:
+    """Plants a locked floor's name in a page, a link, the search index and the records, and an unused picture,
+    into a copy of a built wiki: check() must catch every one. Returns what it missed."""
+    import shutil
+    locked = sorted(x for x in w.locked_words() if re.fullmatch(r"[A-Za-z' -]{4,}", x))
+    if not locked:
+        return []
+    name = next((x for x in locked if x in {f["town"] for f in FLOORS.values()}), locked[0])
+    d = out.parent / "plant"
+    shutil.copytree(out, d / "wiki")
+    page = d / "wiki" / "index.html"
+    t = read(page)
+    page.write_text(t.replace("</body>", f"<p>Welcome to {name}.</p></body>", 1), encoding="utf-8")
+    guide = d / "wiki" / "beginner-guide.html"
+    guide.write_text(read(guide).replace("</body>", f'<a href="wiki/{slug(name)}.html">go</a></body>', 1), encoding="utf-8")
+    for j in ("search.json", "wiki.json"):
+        f = d / "wiki" / "data" / j
+        f.write_text(read(f).replace('"', f'"{name} ', 1) if j == "wiki.json" else read(f)[:-1] + f',"{name}"]', encoding="utf-8")
+    (d / "wiki" / "img").mkdir(exist_ok=True)
+    (d / "wiki" / "img" / "planted.png").write_bytes(b"x")
+    found = check(d / "wiki", w)
+    want = {"index.html": "appears", "beginner-guide.html": "a link names", "search.json": "appears",
+            "wiki.json": "appears", "img/planted.png": "picture"}
+    return [f"the check missed a planted leak in {k}" for k, v in want.items()
+            if not any(p.startswith(k + ":") and v in p for p in found)]
 
 
 def report(w: Wiki):
@@ -1736,15 +1869,20 @@ def main() -> int:
                 shutil.copytree(PUBLIC / "wiki" / "img", out / "img")
             w = build(out)
             report(w)
-            problems = check(out, w)
+            packs = build_packs(w.released, Path(d) / "floors")
+            problems = check_levels(out, w, packs, Path(d) / "floors")
+            problems += plant_proof(out, w)             # proof the check still catches a locked floor's name
+            print(f"  floor packs checked: {', '.join(str(n) for n in packs) or 'none'}")
         print(f"wiki check: {len(problems)} problems")
         for p in problems[:80]:
             print("  " + p)
         return 1 if problems else 0
+    packs = build_packs(set(load_flags()["released_floors"]))    # first: they start from the public pictures
     out = PUBLIC / "wiki"
     w = build(out)
     report(w)
     print(f"wiki: wrote {out}")
+    print(f"wiki: floor packs {', '.join(str(n) for n in packs) or 'none'} in {PACKS} (served to accounts that reached them)")
     return 0
 
 

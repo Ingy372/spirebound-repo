@@ -1,7 +1,7 @@
 {
  "version": {
-  "commit": "1b2fb5fe",
-  "date": "2026-12-22",
+  "commit": "64ee5c19",
+  "date": "2026-12-23",
   "built": "2026-12-23"
  },
  "game_master": "the Arbiter",
@@ -3297,10 +3297,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 10
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 10
     }
    ],
    "reward_from": [],
@@ -3351,10 +3347,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 50
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 50
     }
    ],
@@ -3408,15 +3400,7 @@
      "price": 1
     },
     {
-     "npc": "Quartermaster Tavish",
-     "price": 3
-    },
-    {
      "npc": "Housekeeper Mirelle",
-     "price": 1
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "price": 1
     }
    ],
@@ -3452,10 +3436,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 61
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 61
     }
    ],
@@ -3496,10 +3476,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 26
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 26
     }
    ],
    "reward_from": [],
@@ -3538,10 +3514,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 100
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 100
     }
    ],
@@ -3588,10 +3560,6 @@
     {
      "npc": "Tailor Quill",
      "price": 20
-    },
-    {
-     "npc": "Trader Gethin",
-     "price": 20
     }
    ],
    "bought_by": [],
@@ -3627,10 +3595,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 10
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 10
     }
    ],
    "reward_from": [],
@@ -3654,10 +3618,6 @@
     },
     {
      "npc": "Tailor Quill",
-     "price": 4
-    },
-    {
-     "npc": "Trader Gethin",
      "price": 4
     }
    ],
@@ -3736,10 +3696,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 61
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 61
     }
    ],
    "reward_from": [],
@@ -3791,10 +3747,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 55
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 55
     }
    ],
    "reward_from": [],
@@ -3824,10 +3776,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 55
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 55
     }
    ],
@@ -3863,10 +3811,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 95
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 95
     }
    ],
    "reward_from": [],
@@ -3891,10 +3835,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 74
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 74
     }
    ],
@@ -4005,10 +3945,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 44
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 44
     }
    ],
    "reward_from": [],
@@ -4033,10 +3969,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 66
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 66
     }
    ],
@@ -4115,15 +4047,7 @@
      "price": 2
     },
     {
-     "npc": "Quartermaster Tavish",
-     "price": 4
-    },
-    {
      "npc": "Housekeeper Mirelle",
-     "price": 2
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "price": 2
     }
    ],
@@ -4159,10 +4083,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 27
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 27
     }
    ],
@@ -4232,10 +4152,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 14
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 14
     }
    ],
    "reward_from": [],
@@ -4294,15 +4210,7 @@
      "pays": 34
     },
     {
-     "npc": "Outfitter Rhosyn",
-     "pays": 38
-    },
-    {
      "npc": "Housekeeper Mirelle",
-     "pays": 34
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 34
     }
    ],
@@ -4333,10 +4241,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 12
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 12
     }
    ],
@@ -4416,15 +4320,7 @@
      "price": 4
     },
     {
-     "npc": "Trader Gethin",
-     "price": 4
-    },
-    {
      "npc": "Housekeeper Mirelle",
-     "price": 4
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "price": 4
     },
     {
@@ -4460,10 +4356,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 49
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 49
     }
    ],
@@ -4504,10 +4396,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 50
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 50
     }
    ],
    "reward_from": [],
@@ -4537,10 +4425,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 12
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 12
     }
    ],
@@ -4575,10 +4459,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 8
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 8
     }
    ],
@@ -4694,10 +4574,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 30
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 30
     }
    ],
    "reward_from": [],
@@ -4753,10 +4629,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 1
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 1
     }
    ],
    "reward_from": [],
@@ -4808,10 +4680,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 123
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 123
     }
    ],
    "reward_from": [],
@@ -4861,15 +4729,7 @@
      "pays": 10
     },
     {
-     "npc": "Outfitter Rhosyn",
-     "pays": 11
-    },
-    {
      "npc": "Housekeeper Mirelle",
-     "pays": 10
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 10
     }
    ],
@@ -4914,10 +4774,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 15
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 15
     }
    ],
    "reward_from": [],
@@ -4960,10 +4816,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 2
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 2
     }
    ],
@@ -5019,10 +4871,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 61
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 61
     }
    ],
@@ -5088,10 +4936,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 100
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 100
     }
    ],
@@ -5165,10 +5009,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 111
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 111
     }
    ],
    "reward_from": [],
@@ -5199,10 +5039,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 25
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 25
     }
    ],
    "reward_from": [],
@@ -5232,10 +5068,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 50
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 50
     }
    ],
@@ -5282,10 +5114,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 84
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 84
     }
    ],
@@ -5351,10 +5179,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 12000
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 12000
     }
    ],
    "reward_from": [],
@@ -5379,10 +5203,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 2500
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 2500
     }
    ],
@@ -5409,10 +5229,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 12000
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 12000
     }
    ],
    "reward_from": [],
@@ -5437,10 +5253,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 3000
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 3000
     }
    ],
@@ -5542,10 +5354,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 39
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 39
     }
    ],
    "reward_from": [],
@@ -5579,10 +5387,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 49
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 49
     }
    ],
@@ -5618,10 +5422,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 45
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 45
     }
    ],
    "reward_from": [],
@@ -5655,10 +5455,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 250
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 250
     }
    ],
@@ -5727,10 +5523,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 90
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 90
     }
    ],
    "reward_from": [],
@@ -5755,10 +5547,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 102
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 102
     }
    ],
@@ -5785,10 +5573,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 120
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 120
     }
    ],
    "reward_from": [],
@@ -5814,10 +5598,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 37
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 37
     }
    ],
    "reward_from": [],
@@ -5842,10 +5622,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 114
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 114
     }
    ],
@@ -5927,10 +5703,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 100
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 100
     }
    ],
    "reward_from": [],
@@ -5982,10 +5754,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 300
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 300
     }
    ],
    "reward_from": [],
@@ -6010,10 +5778,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 64
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 64
     }
    ],
@@ -6053,10 +5817,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 46
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 46
     }
    ],
    "reward_from": [],
@@ -6090,10 +5850,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 50
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 50
     }
    ],
@@ -6139,23 +5895,11 @@
      "pays": 5
     },
     {
-     "npc": "Quartermaster Tavish",
-     "pays": 5
-    },
-    {
      "npc": "Alchemist Ivo",
      "pays": 5
     },
     {
-     "npc": "Quartermaster Tavish",
-     "pays": 5
-    },
-    {
      "npc": "Alchemist Ivo",
-     "pays": 5
-    },
-    {
-     "npc": "Quartermaster Tavish",
      "pays": 5
     }
    ],
@@ -6181,10 +5925,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 98
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 98
     }
    ],
@@ -6219,10 +5959,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 3000
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 3000
     }
    ],
@@ -6265,19 +6001,11 @@
     {
      "npc": "Merchant Wenna",
      "price": 150
-    },
-    {
-     "npc": "Trader Gethin",
-     "price": 150
     }
    ],
    "bought_by": [
     {
      "npc": "Merchant Wenna",
-     "pays": 40
-    },
-    {
-     "npc": "Trader Gethin",
      "pays": 40
     }
    ],
@@ -6383,10 +6111,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 200
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 200
     }
    ],
    "reward_from": [],
@@ -6425,10 +6149,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 100
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 100
     }
    ],
    "reward_from": [],
@@ -6459,10 +6179,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 76
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 76
     }
    ],
    "reward_from": [],
@@ -6487,10 +6203,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 17000
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 17000
     }
    ],
@@ -6736,10 +6448,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 20000
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 20000
     }
    ],
    "reward_from": [],
@@ -6765,10 +6473,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 30000
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 30000
     }
    ],
    "reward_from": [],
@@ -6793,10 +6497,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 450
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 450
     }
    ],
@@ -6897,10 +6597,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 9000
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 9000
     }
    ],
@@ -7011,10 +6707,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 2000
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 2000
     }
    ],
    "reward_from": [],
@@ -7024,7 +6716,7 @@
   },
   {
    "name": "hailstorm rod",
-   "description": "Rod for a Mystic, level 33. Sold in Highrest. It adds 27% to your damage.",
+   "description": "Rod for a Mystic, level 33. It adds 27% to your damage.",
    "attack": null,
    "defense": null,
    "armor": null,
@@ -7039,10 +6731,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 102
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 102
     }
    ],
@@ -7068,10 +6756,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 102
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 102
     }
    ],
@@ -7116,10 +6800,6 @@
      "price": 8
     },
     {
-     "npc": "Trader Gethin",
-     "price": 8
-    },
-    {
      "npc": "Innkeeper Bess",
      "price": 8
     }
@@ -7135,10 +6815,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 4
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 4
     },
     {
@@ -7216,10 +6892,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 33
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 33
     }
    ],
    "reward_from": [],
@@ -7254,10 +6926,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 27
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 27
     }
    ],
    "reward_from": [],
@@ -7288,10 +6956,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 76
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 76
     }
    ],
    "reward_from": [],
@@ -7316,10 +6980,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 84
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 84
     }
    ],
@@ -7392,15 +7052,7 @@
      "price": 50
     },
     {
-     "npc": "Quartermaster Tavish",
-     "price": 50
-    },
-    {
      "npc": "Housekeeper Mirelle",
-     "price": 50
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "price": 50
     }
    ],
@@ -7474,10 +7126,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 10
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 10
     }
    ],
@@ -7555,10 +7203,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 44
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 44
     }
    ],
    "reward_from": [],
@@ -7596,10 +7240,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 150
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 150
     }
    ],
@@ -7647,10 +7287,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 12
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 12
     }
    ],
    "reward_from": [],
@@ -7684,10 +7320,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 61
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 61
     }
    ],
@@ -7745,10 +7377,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 49
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 49
     }
    ],
    "reward_from": [],
@@ -7783,10 +7411,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 27
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 27
     }
    ],
    "reward_from": [],
@@ -7796,7 +7420,7 @@
   },
   {
    "name": "knight armor",
-   "description": "Body armour for a Vanguard, level 32. Sold in Highrest.",
+   "description": "Body armour for a Vanguard, level 32.",
    "attack": null,
    "defense": null,
    "armor": "12",
@@ -7812,10 +7436,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 86
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 86
     }
    ],
    "reward_from": [],
@@ -7825,7 +7445,7 @@
   },
   {
    "name": "knight legs",
-   "description": "Legs for a Vanguard, level 32. Sold in Highrest.",
+   "description": "Legs for a Vanguard, level 32.",
    "attack": null,
    "defense": null,
    "armor": "8",
@@ -7840,10 +7460,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 57
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 57
     }
    ],
@@ -7955,10 +7571,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 9
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 9
     }
    ],
    "reward_from": [],
@@ -7997,10 +7609,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 2
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 2
     }
    ],
@@ -8126,10 +7734,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 50
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 50
     }
    ],
    "reward_from": [],
@@ -8154,10 +7758,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 76
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 76
     }
    ],
@@ -8231,10 +7831,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 84
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 84
     }
    ],
    "reward_from": [],
@@ -8274,10 +7870,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 50
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 50
     }
    ],
    "reward_from": [],
@@ -8302,10 +7894,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 90000
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 90000
     }
    ],
@@ -8337,10 +7925,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 12
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 12
     }
    ],
    "reward_from": [],
@@ -8371,10 +7955,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 30
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 30
     }
    ],
    "reward_from": [],
@@ -8404,10 +7984,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 300
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 300
     }
    ],
@@ -8456,15 +8032,7 @@
      "price": 56
     },
     {
-     "npc": "Quartermaster Tavish",
-     "price": 56
-    },
-    {
      "npc": "Housekeeper Mirelle",
-     "price": 56
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "price": 56
     }
    ],
@@ -8544,10 +8112,6 @@
      "pays": 2
     },
     {
-     "npc": "Housekeeper Tansy",
-     "pays": 2
-    },
-    {
      "npc": "Innkeeper Bess",
      "pays": 2
     }
@@ -8596,10 +8160,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 105
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 105
     }
    ],
    "reward_from": [],
@@ -8634,10 +8194,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 200
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 200
     }
    ],
    "reward_from": [],
@@ -8666,15 +8222,7 @@
      "pays": 100
     },
     {
-     "npc": "Outfitter Rhosyn",
-     "pays": 800
-    },
-    {
      "npc": "Housekeeper Mirelle",
-     "pays": 100
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 100
     }
    ],
@@ -8706,10 +8254,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 8
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 8
     }
    ],
    "reward_from": [],
@@ -8734,10 +8278,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 98
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 98
     }
    ],
@@ -8777,10 +8317,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 150
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 150
     }
    ],
    "reward_from": [],
@@ -8819,10 +8355,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 49
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 49
     }
    ],
    "reward_from": [],
@@ -8853,10 +8385,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 900
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 900
     }
    ],
    "reward_from": [],
@@ -8881,10 +8409,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 94
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 94
     }
    ],
@@ -8920,37 +8444,12 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 55
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 55
     }
    ],
    "reward_from": [],
    "page": "wiki/item-northwind-rod.html",
    "kind": "Item",
    "title": "northwind rod"
-  },
-  {
-   "name": "onyx arrow",
-   "description": "Arrows for a Ranger, level 35. Sold in Highrest.",
-   "attack": "38",
-   "defense": null,
-   "armor": null,
-   "weight_oz": "0.7 oz",
-   "used_by": "Ranger",
-   "dropped_by": [],
-   "sold_by": [
-    {
-     "npc": "Quartermaster Tavish",
-     "price": 6
-    }
-   ],
-   "bought_by": [],
-   "reward_from": [],
-   "page": "wiki/item-onyx-arrow.html",
-   "kind": "Item",
-   "title": "onyx arrow"
   },
   {
    "name": "orcish axe",
@@ -8974,10 +8473,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 58
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 58
     }
    ],
@@ -9138,10 +8633,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 400
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 400
     }
    ],
    "reward_from": [],
@@ -9184,10 +8675,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 115
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 115
     }
    ],
    "reward_from": [],
@@ -9221,10 +8708,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 45
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 45
     }
    ],
@@ -9410,10 +8893,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 10
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 10
     }
    ],
    "reward_from": [],
@@ -9441,27 +8920,6 @@
    "page": "wiki/item-potted-flower.html",
    "kind": "Item",
    "title": "potted flower"
-  },
-  {
-   "name": "power bolt",
-   "description": "Bolts for a Ranger, level 40. Sold in Highrest.",
-   "attack": "40",
-   "defense": null,
-   "armor": null,
-   "weight_oz": "0.9 oz",
-   "used_by": "Ranger",
-   "dropped_by": [],
-   "sold_by": [
-    {
-     "npc": "Quartermaster Tavish",
-     "price": 7
-    }
-   ],
-   "bought_by": [],
-   "reward_from": [],
-   "page": "wiki/item-power-bolt.html",
-   "kind": "Item",
-   "title": "power bolt"
   },
   {
    "name": "protection amulet",
@@ -9498,10 +8956,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 100
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 100
     }
    ],
@@ -9554,10 +9008,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 50
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 50
     }
    ],
    "reward_from": [],
@@ -9582,10 +9032,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 50
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 50
     }
    ],
@@ -9616,10 +9062,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 25
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 25
     }
    ],
@@ -9709,10 +9151,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 94
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 94
     }
    ],
    "reward_from": [],
@@ -9751,10 +9189,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 100
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 100
     }
    ],
@@ -9818,19 +9252,11 @@
     {
      "npc": "Merchant Wenna",
      "price": 50
-    },
-    {
-     "npc": "Trader Gethin",
-     "price": 50
     }
    ],
    "bought_by": [
     {
      "npc": "Merchant Wenna",
-     "pays": 15
-    },
-    {
-     "npc": "Trader Gethin",
      "pays": 15
     }
    ],
@@ -9870,10 +9296,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 10
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 10
     }
    ],
    "reward_from": [],
@@ -9903,10 +9325,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 15
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 15
     }
    ],
@@ -9953,10 +9371,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 30000
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 30000
     }
    ],
@@ -10039,10 +9453,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 33
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 33
     }
    ],
    "reward_from": [],
@@ -10082,10 +9492,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 5
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 5
     }
    ],
    "reward_from": [],
@@ -10119,10 +9525,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 44
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 44
     }
    ],
@@ -10175,10 +9577,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 5
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 5
     }
    ],
    "reward_from": [],
@@ -10213,10 +9611,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 39
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 39
     }
    ],
    "reward_from": [],
@@ -10247,10 +9641,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 10
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 10
     }
    ],
    "reward_from": [],
@@ -10271,19 +9661,11 @@
     {
      "npc": "Merchant Wenna",
      "price": 50
-    },
-    {
-     "npc": "Trader Gethin",
-     "price": 50
     }
    ],
    "bought_by": [
     {
      "npc": "Merchant Wenna",
-     "pays": 8
-    },
-    {
-     "npc": "Trader Gethin",
      "pays": 8
     }
    ],
@@ -10318,10 +9700,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 26
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 26
     }
    ],
@@ -10362,10 +9740,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 50
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 50
     }
    ],
    "reward_from": [],
@@ -10390,10 +9764,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 74
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 74
     }
    ],
@@ -10433,10 +9803,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 10
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 10
     }
    ],
    "reward_from": [],
@@ -10471,10 +9837,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 200
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 200
     }
    ],
    "reward_from": [],
@@ -10499,10 +9861,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 300
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 300
     }
    ],
@@ -10529,10 +9887,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 250
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 250
     }
    ],
    "reward_from": [],
@@ -10557,10 +9911,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 250
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 250
     }
    ],
@@ -10612,10 +9962,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 200
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 200
     }
    ],
@@ -10727,10 +10073,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 16
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 16
     }
    ],
    "reward_from": [],
@@ -10761,10 +10103,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 5
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 5
     }
    ],
    "reward_from": [],
@@ -10793,10 +10131,6 @@
     {
      "npc": "Weaponsmith Garrick",
      "price": 10
-    },
-    {
-     "npc": "Quartermaster Tavish",
-     "price": 10
     }
    ],
    "bought_by": [
@@ -10810,10 +10144,6 @@
     },
     {
      "npc": "Weaponsmith Garrick",
-     "pays": 3
-    },
-    {
-     "npc": "Quartermaster Tavish",
      "pays": 3
     }
    ],
@@ -10866,10 +10196,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 76
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 76
     }
    ],
    "reward_from": [],
@@ -10908,10 +10234,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 12
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 12
     }
    ],
    "reward_from": [],
@@ -10937,10 +10259,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 58
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 58
     }
    ],
    "reward_from": [],
@@ -10965,10 +10283,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 94
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 94
     }
    ],
@@ -11008,10 +10322,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 47
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 47
     }
    ],
    "reward_from": [],
@@ -11036,10 +10346,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 77
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 77
     }
    ],
@@ -11096,10 +10402,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 25
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 25
     }
    ],
    "reward_from": [],
@@ -11134,10 +10436,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 49
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 49
     }
    ],
    "reward_from": [],
@@ -11162,10 +10460,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 12
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 12
     }
    ],
@@ -11208,10 +10502,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 293
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 293
     }
    ],
@@ -11330,15 +10620,7 @@
      "price": 115
     },
     {
-     "npc": "Quartermaster Tavish",
-     "price": 115
-    },
-    {
      "npc": "Housekeeper Mirelle",
-     "price": 115
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "price": 115
     }
    ],
@@ -11367,15 +10649,7 @@
      "price": 108
     },
     {
-     "npc": "Quartermaster Tavish",
-     "price": 108
-    },
-    {
      "npc": "Housekeeper Mirelle",
-     "price": 108
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "price": 108
     }
    ],
@@ -11495,10 +10769,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 20
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 20
     }
    ],
    "reward_from": [],
@@ -11589,10 +10859,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 100
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 100
     }
    ],
@@ -11690,10 +10956,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 65
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 65
     }
    ],
    "reward_from": [],
@@ -11732,10 +10994,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 1000
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 1000
     }
    ],
    "reward_from": [],
@@ -11765,10 +11023,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 10
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 10
     }
    ],
@@ -11867,10 +11121,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 100
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 100
     }
    ],
    "reward_from": [],
@@ -11890,10 +11140,6 @@
    "sold_by": [
     {
      "npc": "Merchant Wenna",
-     "price": 2
-    },
-    {
-     "npc": "Trader Gethin",
      "price": 2
     }
    ],
@@ -11925,10 +11171,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 150
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 150
     }
    ],
@@ -12027,10 +11269,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 12
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 12
     }
    ],
    "reward_from": [],
@@ -12065,10 +11303,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 65
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 65
     }
    ],
    "reward_from": [],
@@ -12093,10 +11327,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 89
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 89
     }
    ],
@@ -12195,10 +11425,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 66
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 66
     }
    ],
    "reward_from": [],
@@ -12233,10 +11459,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 85
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 85
     }
    ],
    "reward_from": [],
@@ -12266,10 +11488,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 1
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 1
     }
    ],
@@ -12309,10 +11527,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 3000
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 3000
     }
    ],
    "reward_from": [],
@@ -12347,10 +11561,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 1000
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 1000
     }
    ],
    "reward_from": [],
@@ -12384,10 +11594,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 55
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 55
     }
    ],
@@ -12427,10 +11633,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 37
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 37
     }
    ],
    "reward_from": [],
@@ -12456,10 +11658,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 77
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 77
     }
    ],
    "reward_from": [],
@@ -12484,10 +11682,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 89
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 89
     }
    ],
@@ -12548,10 +11742,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 470
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 470
     }
    ],
    "reward_from": [],
@@ -12585,10 +11775,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 1000
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 1000
     }
    ],
@@ -12683,10 +11869,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 2
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 2
     }
    ],
    "reward_from": [],
@@ -12716,10 +11898,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 20
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 20
     }
    ],
@@ -12759,10 +11937,6 @@
     {
      "npc": "Housekeeper Mirelle",
      "pays": 12
-    },
-    {
-     "npc": "Housekeeper Tansy",
-     "pays": 12
     }
    ],
    "reward_from": [],
@@ -12796,10 +11970,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 100
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 100
     }
    ],
@@ -12868,10 +12038,6 @@
     {
      "npc": "Merchant Wenna",
      "price": 1
-    },
-    {
-     "npc": "Trader Gethin",
-     "price": 1
     }
    ],
    "bought_by": [],
@@ -12897,10 +12063,6 @@
     },
     {
      "npc": "Housekeeper Mirelle",
-     "pays": 74
-    },
-    {
-     "npc": "Housekeeper Tansy",
      "pays": 74
     }
    ],
@@ -13183,30 +12345,6 @@
    "title": "Banker Ansel"
   },
   {
-   "name": "Banker Hollis",
-   "job": "the banker of Highrest",
-   "where": "open country",
-   "greeting": "The bank of Highrest, climber. Coin doesn't wander off in the night; sheep do. Your balance, deposit, withdraw, or your account vault.",
-   "quests": [],
-   "sells": [],
-   "buys": [],
-   "page": "wiki/npc-banker-hollis.html",
-   "kind": "NPC",
-   "title": "Banker Hollis"
-  },
-  {
-   "name": "Banker Odran",
-   "job": "the banker of Ramsfold Mansion",
-   "where": "open country",
-   "greeting": "Ramsfold keeps its own strongbox, climber: your balance, deposit, withdraw and your account vault.",
-   "quests": [],
-   "sells": [],
-   "buys": [],
-   "page": "wiki/npc-banker-odran.html",
-   "kind": "NPC",
-   "title": "Banker Odran"
-  },
-  {
    "name": "Banker Roswyn",
    "job": "the banker of Crownhill Mansion",
    "where": "Hearthgate",
@@ -13234,7 +12372,7 @@
    "name": "Bounty Warden Cass",
    "job": "the bounty warden",
    "where": "Hearthgate",
-   "greeting": "Looking for work, climber? See the board, or post one: say bounty <amount> <name>. Gold comes from your bank. Friends, guildmates and partners can't collect on each other.",
+   "greeting": "Looking for work, climber? See the board, or post one: say bounty <amount> <name>. Gold comes from your bank. Friends, guildmates and partners can't collect on each other. Blood marks from Contested ground buy my wares.",
    "quests": [],
    "sells": [],
    "buys": [],
@@ -13320,18 +12458,6 @@
    "page": "wiki/npc-crier-halsey.html",
    "kind": "NPC",
    "title": "Crier Halsey"
-  },
-  {
-   "name": "Elder Odila",
-   "job": "the elder of Highrest's Moot",
-   "where": "open country",
-   "greeting": "Sit, climber, the Moot's benches don't bite. A herd goes as fast as its slowest ewe, and so does a story. Ask me about the first climb, the highlands, or a quest.",
-   "quests": [],
-   "sells": [],
-   "buys": [],
-   "page": "wiki/npc-elder-odila.html",
-   "kind": "NPC",
-   "title": "Elder Odila"
   },
   {
    "name": "Fence Marrow",
@@ -14185,712 +13311,6 @@
    "title": "Housekeeper Mirelle"
   },
   {
-   "name": "Housekeeper Tansy",
-   "job": "the housekeeper of Hornwater Manor",
-   "where": "open country",
-   "greeting": "Mind the flagstones, climber, they're fresh-scrubbed. The pantry's full and I'll take what the hunt left you: ask for a trade.",
-   "quests": [],
-   "sells": [
-    {
-     "item": "health potion",
-     "price": 50
-    },
-    {
-     "item": "mana potion",
-     "price": 56
-    },
-    {
-     "item": "strong health potion",
-     "price": 115
-    },
-    {
-     "item": "strong mana potion",
-     "price": 108
-    },
-    {
-     "item": "arrow",
-     "price": 1
-    },
-    {
-     "item": "bolt",
-     "price": 2
-    },
-    {
-     "item": "bread",
-     "price": 4
-    }
-   ],
-   "buys": [
-    {
-     "item": "badger fur",
-     "pays": 10
-    },
-    {
-     "item": "wolf tooth chain",
-     "pays": 100
-    },
-    {
-     "item": "small diamond",
-     "pays": 300
-    },
-    {
-     "item": "small sapphire",
-     "pays": 250
-    },
-    {
-     "item": "small emerald",
-     "pays": 250
-    },
-    {
-     "item": "small amethyst",
-     "pays": 200
-    },
-    {
-     "item": "terra rod",
-     "pays": 1000
-    },
-    {
-     "item": "hailstorm rod",
-     "pays": 102
-    },
-    {
-     "item": "crystal wand",
-     "pays": 3000
-    },
-    {
-     "item": "moonlight rod",
-     "pays": 200
-    },
-    {
-     "item": "wand of decay",
-     "pays": 1000
-    },
-    {
-     "item": "wand of cosmic energy",
-     "pays": 3000
-    },
-    {
-     "item": "axe",
-     "pays": 26
-    },
-    {
-     "item": "war hammer",
-     "pays": 470
-    },
-    {
-     "item": "fire sword",
-     "pays": 3000
-    },
-    {
-     "item": "giant sword",
-     "pays": 17000
-    },
-    {
-     "item": "morning star",
-     "pays": 100
-    },
-    {
-     "item": "mace",
-     "pays": 50
-    },
-    {
-     "item": "short sword",
-     "pays": 10
-    },
-    {
-     "item": "great axe",
-     "pays": 450
-    },
-    {
-     "item": "bow",
-     "pays": 14
-    },
-    {
-     "item": "steel helmet",
-     "pays": 293
-    },
-    {
-     "item": "chain helmet",
-     "pays": 10
-    },
-    {
-     "item": "plate armor",
-     "pays": 400
-    },
-    {
-     "item": "brass armor",
-     "pays": 34
-    },
-    {
-     "item": "golden armor",
-     "pays": 20000
-    },
-    {
-     "item": "leather armor",
-     "pays": 9
-    },
-    {
-     "item": "golden legs",
-     "pays": 30000
-    },
-    {
-     "item": "magic plate armor",
-     "pays": 90000
-    },
-    {
-     "item": "knight armor",
-     "pays": 86
-    },
-    {
-     "item": "knight legs",
-     "pays": 57
-    },
-    {
-     "item": "crown armor",
-     "pays": 12000
-    },
-    {
-     "item": "crown legs",
-     "pays": 12000
-    },
-    {
-     "item": "crown helmet",
-     "pays": 2500
-    },
-    {
-     "item": "royal helmet",
-     "pays": 30000
-    },
-    {
-     "item": "guardian shield",
-     "pays": 2000
-    },
-    {
-     "item": "great shield",
-     "pays": 9000
-    },
-    {
-     "item": "meat",
-     "pays": 2
-    },
-    {
-     "item": "ham",
-     "pays": 4
-    },
-    {
-     "item": "cheese",
-     "pays": 2
-    },
-    {
-     "item": "sling herb",
-     "pays": 10
-    },
-    {
-     "item": "spider silk",
-     "pays": 12
-    },
-    {
-     "item": "iron ore",
-     "pays": 12
-    },
-    {
-     "item": "wolf paw",
-     "pays": 12
-    },
-    {
-     "item": "turtle shell",
-     "pays": 12
-    },
-    {
-     "item": "honeycomb",
-     "pays": 10
-    },
-    {
-     "item": "white piece of cloth",
-     "pays": 20
-    },
-    {
-     "item": "brown piece of cloth",
-     "pays": 12
-    },
-    {
-     "item": "poisonous slime",
-     "pays": 10
-    },
-    {
-     "item": "mutated rat tail",
-     "pays": 8
-    },
-    {
-     "item": "rope belt",
-     "pays": 10
-    },
-    {
-     "item": "compound eye",
-     "pays": 25
-    },
-    {
-     "item": "bunch of reed",
-     "pays": 8
-    },
-    {
-     "item": "seeds",
-     "pays": 5
-    },
-    {
-     "item": "walnut",
-     "pays": 1
-    },
-    {
-     "item": "some leaves",
-     "pays": 5
-    },
-    {
-     "item": "iron helmet",
-     "pays": 150
-    },
-    {
-     "item": "studded legs",
-     "pays": 20
-    },
-    {
-     "item": "viking helmet",
-     "pays": 66
-    },
-    {
-     "item": "warrior helmet",
-     "pays": 1000
-    },
-    {
-     "item": "soldier helmet",
-     "pays": 16
-    },
-    {
-     "item": "noble armor",
-     "pays": 900
-    },
-    {
-     "item": "dark helmet",
-     "pays": 250
-    },
-    {
-     "item": "elven legs",
-     "pays": 300
-    },
-    {
-     "item": "plate shield",
-     "pays": 45
-    },
-    {
-     "item": "battle shield",
-     "pays": 95
-    },
-    {
-     "item": "dwarven shield",
-     "pays": 100
-    },
-    {
-     "item": "copper shield",
-     "pays": 50
-    },
-    {
-     "item": "viking shield",
-     "pays": 85
-    },
-    {
-     "item": "leather boots",
-     "pays": 2
-    },
-    {
-     "item": "plate legs",
-     "pays": 115
-    },
-    {
-     "item": "chain legs",
-     "pays": 15
-    },
-    {
-     "item": "mystic turban",
-     "pays": 150
-    },
-    {
-     "item": "carrot",
-     "pays": 1
-    },
-    {
-     "item": "white mushroom",
-     "pays": 2
-    },
-    {
-     "item": "tortoise shield",
-     "pays": 150
-    },
-    {
-     "item": "fur boots",
-     "pays": 200
-    },
-    {
-     "item": "fur cap",
-     "pays": 100
-    },
-    {
-     "item": "mammoth fur cape",
-     "pays": 300
-    },
-    {
-     "item": "small topaz",
-     "pays": 200
-    },
-    {
-     "item": "thorn",
-     "pays": 10
-    },
-    {
-     "item": "acorn",
-     "pays": 10
-    },
-    {
-     "item": "antlers",
-     "pays": 50
-    },
-    {
-     "item": "carniphila seeds",
-     "pays": 30
-    },
-    {
-     "item": "rabbit's foot",
-     "pays": 50
-    },
-    {
-     "item": "blue crystal splinter",
-     "pays": 15
-    },
-    {
-     "item": "katana",
-     "pays": 27
-    },
-    {
-     "item": "serpent sword",
-     "pays": 39
-    },
-    {
-     "item": "scimitar",
-     "pays": 44
-    },
-    {
-     "item": "jagged sword",
-     "pays": 49
-    },
-    {
-     "item": "spike sword",
-     "pays": 58
-    },
-    {
-     "item": "broadsword",
-     "pays": 49
-    },
-    {
-     "item": "two handed sword",
-     "pays": 65
-    },
-    {
-     "item": "hatchet",
-     "pays": 27
-    },
-    {
-     "item": "daramian axe",
-     "pays": 39
-    },
-    {
-     "item": "steel axe",
-     "pays": 49
-    },
-    {
-     "item": "orcish axe",
-     "pays": 58
-    },
-    {
-     "item": "barbarian axe",
-     "pays": 61
-    },
-    {
-     "item": "battle axe",
-     "pays": 55
-    },
-    {
-     "item": "bone club",
-     "pays": 27
-    },
-    {
-     "item": "iron hammer",
-     "pays": 44
-    },
-    {
-     "item": "daramian mace",
-     "pays": 49
-    },
-    {
-     "item": "clerical mace",
-     "pays": 61
-    },
-    {
-     "item": "battle hammer",
-     "pays": 55
-    },
-    {
-     "item": "taurus mace",
-     "pays": 65
-    },
-    {
-     "item": "elvish bow",
-     "pays": 46
-    },
-    {
-     "item": "ashwood longbow",
-     "pays": 61
-    },
-    {
-     "item": "hawkline recurve",
-     "pays": 76
-    },
-    {
-     "item": "ironbrace crossbow",
-     "pays": 61
-    },
-    {
-     "item": "galewind arbalest",
-     "pays": 76
-    },
-    {
-     "item": "wand of dragonbreath",
-     "pays": 37
-    },
-    {
-     "item": "wand of draconia",
-     "pays": 55
-    },
-    {
-     "item": "necrotic rod",
-     "pays": 49
-    },
-    {
-     "item": "northwind rod",
-     "pays": 55
-    },
-    {
-     "item": "wyvern fang",
-     "pays": 74
-    },
-    {
-     "item": "crimson sword",
-     "pays": 84
-    },
-    {
-     "item": "relic sword",
-     "pays": 94
-    },
-    {
-     "item": "mystic blade",
-     "pays": 98
-    },
-    {
-     "item": "dragon slayer",
-     "pays": 114
-    },
-    {
-     "item": "beastslayer axe",
-     "pays": 74
-    },
-    {
-     "item": "headchopper",
-     "pays": 84
-    },
-    {
-     "item": "noble axe",
-     "pays": 94
-    },
-    {
-     "item": "fire axe",
-     "pays": 98
-    },
-    {
-     "item": "double axe",
-     "pays": 90
-    },
-    {
-     "item": "halberd",
-     "pays": 102
-    },
-    {
-     "item": "dragon lance",
-     "pays": 120
-    },
-    {
-     "item": "skull staff",
-     "pays": 74
-    },
-    {
-     "item": "lunar staff",
-     "pays": 84
-    },
-    {
-     "item": "spiked squelcher",
-     "pays": 94
-    },
-    {
-     "item": "dragon hammer",
-     "pays": 102
-    },
-    {
-     "item": "composite hornbow",
-     "pays": 111
-    },
-    {
-     "item": "modified crossbow",
-     "pays": 105
-    },
-    {
-     "item": "chain bolter",
-     "pays": 123
-    },
-    {
-     "item": "wand of starstorm",
-     "pays": 77
-    },
-    {
-     "item": "wand of voodoo",
-     "pays": 89
-    },
-    {
-     "item": "springsprout rod",
-     "pays": 77
-    },
-    {
-     "item": "underworld rod",
-     "pays": 89
-    },
-    {
-     "item": "brass helmet",
-     "pays": 12
-    },
-    {
-     "item": "ranger's hood",
-     "pays": 25
-    },
-    {
-     "item": "magician hat",
-     "pays": 12
-    },
-    {
-     "item": "starweave hat",
-     "pays": 25
-    },
-    {
-     "item": "dark armor",
-     "pays": 45
-    },
-    {
-     "item": "scale armor",
-     "pays": 33
-    },
-    {
-     "item": "ranger's cloak",
-     "pays": 50
-    },
-    {
-     "item": "magician's robe",
-     "pays": 30
-    },
-    {
-     "item": "spirit cloak",
-     "pays": 47
-    },
-    {
-     "item": "silkweave skirt",
-     "pays": 26
-    },
-    {
-     "item": "ember-bound grimoire",
-     "pays": 50
-    },
-    {
-     "item": "hat of the mad",
-     "pays": 33
-    },
-    {
-     "item": "elven mail",
-     "pays": 64
-    },
-    {
-     "item": "blue robe",
-     "pays": 66
-    },
-    {
-     "item": "lightning robe",
-     "pays": 76
-    },
-    {
-     "item": "blue legs",
-     "pays": 44
-    },
-    {
-     "item": "steel boots",
-     "pays": 12
-    },
-    {
-     "item": "dragon shield",
-     "pays": 37
-    },
-    {
-     "item": "spellbook of warding",
-     "pays": 76
-    },
-    {
-     "item": "life ring",
-     "pays": 50
-    },
-    {
-     "item": "ring of healing",
-     "pays": 100
-    },
-    {
-     "item": "sword ring",
-     "pays": 100
-    },
-    {
-     "item": "axe ring",
-     "pays": 100
-    },
-    {
-     "item": "club ring",
-     "pays": 100
-    },
-    {
-     "item": "time ring",
-     "pays": 100
-    },
-    {
-     "item": "protection amulet",
-     "pays": 100
-    },
-    {
-     "item": "bronze amulet",
-     "pays": 50
-    },
-    {
-     "item": "silver amulet",
-     "pays": 50
-    },
-    {
-     "item": "scarf",
-     "pays": 5
-    }
-   ],
-   "page": "wiki/npc-housekeeper-tansy.html",
-   "kind": "NPC",
-   "title": "Housekeeper Tansy"
-  },
-  {
    "name": "Housewright Orla",
    "job": "the housewright",
    "where": "Hearthgate",
@@ -15213,18 +13633,6 @@
    "title": "Innkeeper Roan"
   },
   {
-   "name": "Keeper Anwen",
-   "job": "the keeper of Highrest's temple",
-   "where": "open country",
-   "greeting": "Be still a moment, climber. The Crown keeps the wind off. I can heal you, and pray the blessings over you.",
-   "quests": [],
-   "sells": [],
-   "buys": [],
-   "page": "wiki/npc-keeper-anwen.html",
-   "kind": "NPC",
-   "title": "Keeper Anwen"
-  },
-  {
    "name": "Kennelwarden Isla",
    "job": "the warden of a boarded-up kennel",
    "where": "Hearthgate (just outside)",
@@ -15380,31 +13788,6 @@
    "title": "Old Teodric"
   },
   {
-   "name": "Outfitter Rhosyn",
-   "job": "the outfitter of Highrest",
-   "where": "open country",
-   "greeting": "Hides, horns, plumes and stings, climber: I buy everything this floor grows on its beasts, and the gear its cutthroats steal. Ask for a trade.",
-   "quests": [],
-   "sells": [],
-   "buys": [
-    {
-     "item": "chain helmet",
-     "pays": 11
-    },
-    {
-     "item": "brass armor",
-     "pays": 38
-    },
-    {
-     "item": "morning star",
-     "pays": 800
-    }
-   ],
-   "page": "wiki/npc-outfitter-rhosyn.html",
-   "kind": "NPC",
-   "title": "Outfitter Rhosyn"
-  },
-  {
    "name": "Patrolman Teodric",
    "job": "a bruised patrolman of the Hearthgate watch",
    "where": "open country",
@@ -15526,72 +13909,6 @@
    "page": "wiki/npc-quartermaster-reyne.html",
    "kind": "NPC",
    "title": "Quartermaster Reyne"
-  },
-  {
-   "name": "Quartermaster Tavish",
-   "job": "the quartermaster of Highrest",
-   "where": "open country",
-   "greeting": "Supplies, climber. Every ounce you carry is an ounce you climb, so buy what you need and not a flask more. Ask for a trade, or bring Highland hides and horns and I'll craft them into arrows, bolts and potions.",
-   "quests": [],
-   "sells": [
-    {
-     "item": "health potion",
-     "price": 50
-    },
-    {
-     "item": "mana potion",
-     "price": 56
-    },
-    {
-     "item": "strong health potion",
-     "price": 115
-    },
-    {
-     "item": "strong mana potion",
-     "price": 108
-    },
-    {
-     "item": "arrow",
-     "price": 3
-    },
-    {
-     "item": "bolt",
-     "price": 4
-    },
-    {
-     "item": "spear",
-     "price": 10
-    },
-    {
-     "item": "onyx arrow",
-     "price": 6
-    },
-    {
-     "item": "power bolt",
-     "price": 7
-    }
-   ],
-   "buys": [
-    {
-     "item": "spear",
-     "pays": 3
-    },
-    {
-     "item": "empty potion flask",
-     "pays": 5
-    },
-    {
-     "item": "empty potion flask",
-     "pays": 5
-    },
-    {
-     "item": "empty potion flask",
-     "pays": 5
-    }
-   ],
-   "page": "wiki/npc-quartermaster-tavish.html",
-   "kind": "NPC",
-   "title": "Quartermaster Tavish"
   },
   {
    "name": "Registrar Maelis",
@@ -15748,18 +14065,6 @@
    "title": "Saffron"
   },
   {
-   "name": "Scout Lowen",
-   "job": "the scout of Highrest's north gate",
-   "where": "open country",
-   "greeting": "North gate. quest, report, or keep walking, climber.",
-   "quests": [],
-   "sells": [],
-   "buys": [],
-   "page": "wiki/npc-scout-lowen.html",
-   "kind": "NPC",
-   "title": "Scout Lowen"
-  },
-  {
    "name": "Stablemaster Odell",
    "job": "the keeper of an empty stable",
    "where": "Hearthgate (just outside)",
@@ -15782,18 +14087,6 @@
    "page": "wiki/npc-steward-aldous.html",
    "kind": "NPC",
    "title": "Steward Aldous"
-  },
-  {
-   "name": "Steward Bramwell",
-   "job": "the steward of Hornwater Manor",
-   "where": "open country",
-   "greeting": "You're home, climber, and the river's high. The accounts stand ready: your balance, deposit and withdraw gold, and your account vault.",
-   "quests": [],
-   "sells": [],
-   "buys": [],
-   "page": "wiki/npc-steward-bramwell.html",
-   "kind": "NPC",
-   "title": "Steward Bramwell"
   },
   {
    "name": "Tailor Quill",
@@ -15856,68 +14149,6 @@
    "page": "wiki/npc-tailor-quill.html",
    "kind": "NPC",
    "title": "Tailor Quill"
-  },
-  {
-   "name": "Trader Gethin",
-   "job": "the trader of Highrest",
-   "where": "open country",
-   "greeting": "Hello hello, climber! Everything I sell came up the winch and everything you sell me goes down it. Rope, shovels, food, fishing gear: ask for a trade.",
-   "quests": [],
-   "sells": [
-    {
-     "item": "rope",
-     "price": 50
-    },
-    {
-     "item": "shovel",
-     "price": 50
-    },
-    {
-     "item": "backpack",
-     "price": 20
-    },
-    {
-     "item": "fishing rod",
-     "price": 150
-    },
-    {
-     "item": "worm",
-     "price": 1
-    },
-    {
-     "item": "ham",
-     "price": 8
-    },
-    {
-     "item": "torch",
-     "price": 2
-    },
-    {
-     "item": "bag",
-     "price": 4
-    },
-    {
-     "item": "bread",
-     "price": 4
-    }
-   ],
-   "buys": [
-    {
-     "item": "rope",
-     "pays": 15
-    },
-    {
-     "item": "shovel",
-     "pays": 8
-    },
-    {
-     "item": "fishing rod",
-     "pays": 40
-    }
-   ],
-   "page": "wiki/npc-trader-gethin.html",
-   "kind": "NPC",
-   "title": "Trader Gethin"
   },
   {
    "name": "Trader Osric",
@@ -20568,87 +18799,6 @@
      "floor": 1,
      "name": "Hearthgate Plains",
      "open": true
-    },
-    {
-     "floor": 2,
-     "name": "Highrest Highlands",
-     "levels": [
-      35,
-      60
-     ],
-     "open": false
-    },
-    {
-     "floor": 3,
-     "name": "Rootwell Fogwood",
-     "levels": [
-      60,
-      90
-     ],
-     "open": false
-    },
-    {
-     "floor": 4,
-     "name": "Lakehold",
-     "levels": [
-      90,
-      120
-     ],
-     "open": false
-    },
-    {
-     "floor": 5,
-     "name": "Ringhold",
-     "levels": [
-      120,
-      160
-     ],
-     "open": false
-    },
-    {
-     "floor": 6,
-     "name": "Emberreach",
-     "levels": [
-      160,
-      200
-     ],
-     "open": false
-    },
-    {
-     "floor": 7,
-     "name": "Glasswater Marsh",
-     "levels": [
-      200,
-      250
-     ],
-     "open": false
-    },
-    {
-     "floor": 8,
-     "name": "Frostspire",
-     "levels": [
-      250,
-      300
-     ],
-     "open": false
-    },
-    {
-     "floor": 9,
-     "name": "The Hollow Bazaar",
-     "levels": [
-      300,
-      350
-     ],
-     "open": false
-    },
-    {
-     "floor": 10,
-     "name": "The Cobalt Labyrinth",
-     "levels": [
-      350,
-      400
-     ],
-     "open": false
     }
    ],
    "page": "wiki/floors.html",
@@ -20712,88 +18862,7 @@
     "The Proving: beat Bramblejaw alone (you cannot die there)",
     "Hearthgate: read the letter, say !guide"
    ],
-   "hunting_ladder": [
-    {
-     "levels": "1-4",
-     "ground": "The Ratwarren",
-     "where": "leave Hearthgate by the west gate, follow the road west about 25 steps to its south entrance"
-    },
-    {
-     "levels": "3-7",
-     "ground": "Toad Pond",
-     "where": "leave Hearthgate by the east gate, follow the road east about 25 steps, then follow the road south-east about 10 steps, then follow the road north about 5 steps to its south entrance"
-    },
-    {
-     "levels": "5-10",
-     "ground": "Sproutling Glade",
-     "where": "leave Hearthgate by the south gate, follow the road west about 30 steps to its north entrance"
-    },
-    {
-     "levels": "7-12",
-     "ground": "Waspgrass Fields",
-     "where": "leave Hearthgate by the north gate, follow the road north about 35 steps to its east entrance"
-    },
-    {
-     "levels": "9-15",
-     "ground": "Boar Meadow",
-     "where": "leave Hearthgate by the west gate, walk south about 30 steps, then follow the road west about 10 steps, then follow the road south about 25 steps to its north entrance"
-    },
-    {
-     "levels": "11-16",
-     "ground": "Burrow Hills",
-     "where": "leave Hearthgate by the north gate, follow the road north about 35 steps, then follow the road east about 10 steps to its west entrance"
-    },
-    {
-     "levels": "12-18",
-     "ground": "Wolf Copse",
-     "where": "leave Hearthgate by the west gate, follow the road west about 55 steps, then follow the road north about 25 steps, then walk west about 20 steps, then follow the road south about 25 steps to its east entrance"
-    },
-    {
-     "levels": "14-19",
-     "ground": "Reedmarsh",
-     "where": "leave Hearthgate by the west gate, follow the road west about 100 steps, then follow the road south about 75 steps to its north entrance"
-    },
-    {
-     "levels": "14-20",
-     "ground": "The Bramble Run",
-     "where": "leave Hearthgate by the north gate, follow the road north about 135 steps, then follow the road west about 65 steps, then follow the road north about 25 steps to its south entrance"
-    },
-    {
-     "levels": "14-20",
-     "ground": "Thornsnap Hollow",
-     "where": "leave Hearthgate by the north gate, follow the road north about 70 steps, then follow the road north-west about 15 steps, then follow the road west about 10 steps to its east entrance"
-    },
-    {
-     "levels": "17-24",
-     "ground": "Shard Fields",
-     "where": "leave Hearthgate by the east gate, follow the road east about 45 steps, then follow the road south-east about 5 steps, then follow the road east about 25 steps, then follow the road south about 10 steps to its north entrance"
-    },
-    {
-     "levels": "19-26",
-     "ground": "Smugglers' Ridge",
-     "where": "leave Hearthgate by the east gate, follow the road north-east about 160 steps, then follow the road north about 165 steps, then follow the road west about 50 steps to its south entrance"
-    },
-    {
-     "levels": "19-27",
-     "ground": "The Bandit Road",
-     "where": "leave Hearthgate by the east gate, follow the road east about 80 steps, then follow the road north about 55 steps, then follow the road north-west about 15 steps to its south entrance"
-    },
-    {
-     "levels": "23-30",
-     "ground": "The Old Quarry",
-     "where": "leave Hearthgate by the north gate, follow the road north about 100 steps, then follow the road east about 10 steps to its west entrance"
-    },
-    {
-     "levels": "23-30",
-     "ground": "The Fallen Bastion",
-     "where": "leave Hearthgate by the east gate, follow the road east about 80 steps, then follow the road north about 140 steps, then follow the road west about 45 steps to its south entrance"
-    },
-    {
-     "levels": "28-40",
-     "ground": "The Old Watchtower",
-     "where": "leave Hearthgate by the west gate, follow the road west about 60 steps, then follow the road north about 260 steps to its south entrance"
-    }
-   ],
+   "hunting_ladder": [],
    "free_death_below_level": 30,
    "gate_hound": {
     "level": 24,
@@ -22315,114 +20384,133 @@
      "monster": "Field Rat",
      "count": 75,
      "gold": 30,
+     "experience_at_level_9": 360,
      "points": 1
     },
     {
      "monster": "Hopper Toad",
      "count": 75,
      "gold": 40,
+     "experience_at_level_9": 540,
      "points": 1
     },
     {
      "monster": "Sproutling",
      "count": 75,
      "gold": 50,
+     "experience_at_level_9": 780,
      "points": 1
     },
     {
      "monster": "Meadow Wasp",
      "count": 75,
      "gold": 50,
+     "experience_at_level_9": 1020,
      "points": 1
     },
     {
      "monster": "Meadow Wolf",
      "count": 65,
      "gold": 70,
+     "experience_at_level_9": 1872,
      "points": 1
     },
     {
      "monster": "Bristle Boar",
      "count": 65,
      "gold": 100,
+     "experience_at_level_9": 1456,
      "points": 1
     },
     {
      "monster": "Field Shardling",
      "count": 65,
      "gold": 130,
+     "experience_at_level_9": 3016,
      "points": 2
     },
     {
      "monster": "Burrow Mole",
      "count": 55,
      "gold": 150,
+     "experience_at_level_9": 1716,
      "points": 1
     },
     {
      "monster": "Thornsnap",
      "count": 60,
      "gold": 130,
+     "experience_at_level_9": 2688,
      "points": 1
     },
     {
      "monster": "Reed Snapper",
      "count": 55,
      "gold": 220,
+     "experience_at_level_9": 1716,
      "points": 1
     },
     {
      "monster": "Road Bandit",
      "count": 60,
      "gold": 490,
+     "experience_at_level_9": 2400,
      "points": 2
     },
     {
      "monster": "Hedge Hexer",
      "count": 50,
      "gold": 330,
+     "experience_at_level_9": 3120,
      "points": 2
     },
     {
      "monster": "Bandit Crossbowman",
      "count": 50,
      "gold": 350,
+     "experience_at_level_9": 2880,
      "points": 2
     },
     {
      "monster": "Ruin Archer",
      "count": 50,
      "gold": 550,
+     "experience_at_level_9": 3320,
      "points": 2
     },
     {
      "monster": "Grey Alpha",
      "count": 20,
      "gold": 160,
+     "experience_at_level_9": 1712,
      "points": 2
     },
     {
      "monster": "Ruin Sentinel",
      "count": 55,
      "gold": 490,
+     "experience_at_level_9": 4224,
      "points": 2
     },
     {
      "monster": "Bandit Captain",
      "count": 50,
      "gold": 590,
+     "experience_at_level_9": 8040,
      "points": 2
     },
     {
      "monster": "Stairwarden",
      "count": 20,
      "gold": 320,
+     "experience_at_level_9": 4160,
      "points": 2
     },
     {
      "monster": "Stonehorn Ram",
      "count": 50,
      "gold": 990,
+     "experience_at_level_9": 19200,
      "points": 2
     }
    ],

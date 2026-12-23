@@ -181,7 +181,7 @@ def place_names() -> set:
 
 def parse_context(text: str) -> dict:
     """The game's context lines (lib/spirebound/broker.lua SpireBroker.context)."""
-    c = {"lang": "en", "name": "", "floor": 1, "found": [], "board": [], "offers": [], "bought": 0}
+    c = {"lang": "en", "name": "", "floor": 1, "reached": 1, "found": [], "board": [], "offers": [], "bought": 0}
     for line in (text or "").splitlines():
         p = line.split("|")
         k = p[0]
@@ -191,6 +191,8 @@ def parse_context(text: str) -> dict:
             c["name"] = p[1]
         elif k == "FLOOR" and len(p) > 1 and p[1].isdigit():
             c["floor"] = int(p[1])
+        elif k == "REACHED" and len(p) > 1 and p[1].isdigit():
+            c["reached"] = max(1, min(10, int(p[1])))
         elif k == "FOUND" and len(p) > 1:
             c["found"].append(p[1])
         elif k == "BOARD" and len(p) > 3:
@@ -199,6 +201,10 @@ def parse_context(text: str) -> dict:
             c["offers"].append({"name": p[1], "price": int(p[2])})
         elif k == "BOUGHT_TODAY" and len(p) > 1 and p[1].isdigit():
             c["bought"] = int(p[1])
+    c["reached"] = max(c["reached"], c["floor"])
+    # a floor the player has not reached stays hidden (Jay, 2026-12-23): the game leaves those off already; this is a
+    # second wall, so the model is never even shown a higher floor's secret
+    c["board"] = [b for b in c["board"] if not str(b["floor"]).isdigit() or int(b["floor"]) <= c["reached"]]
     return c
 
 
@@ -234,6 +240,22 @@ class Broker:
             names |= ask_arbiter.sealed_names()        # the closed floors' towns, monsters and people
             self._secrets = (names, hints)
         return self._secrets
+
+    def secrets_for(self, reached: int):
+        """(names, hints) she must never say to someone who has reached floor `reached`: every secret's name (unless it
+        is on their board, found or offered: see check), and what the wiki of their floor keeps back, with every floor
+        above it sealed. A floor without a wiki pack counts as Floor 1."""
+        n = ask_arbiter.pack_floor(reached)
+        if n <= 1:
+            return self.secrets
+        if not hasattr(self, "_by_floor"):
+            self._by_floor = {}
+        if n not in self._by_floor:
+            hints = (self._secrets or secret_texts())[1]
+            path = ask_arbiter.PACKS / str(n) / "wiki" / "data" / "wiki.json"
+            self._by_floor[n] = (set(secret_texts()[0]) | ask_arbiter.secret_names(n)
+                                 | ask_arbiter.sealed_names(floor=n, wiki_path=path), hints)
+        return self._by_floor[n]
 
     @property
     def places(self):
@@ -299,7 +321,7 @@ class Broker:
             if v not in prices and not (1 <= v <= 10 and re.search(r"(floor|andar|piso)\s*" + re.escape(n), low)):
                 return None
         allowed = {n.lower() for n in c["found"]} | {b["name"].lower() for b in c["board"]} | {o["name"].lower() for o in c["offers"]}
-        names, hints = self.secrets
+        names, hints = self.secrets_for(c.get("reached", 1))
         for n in names:
             if n.lower() not in allowed and re.search(r"\b%s\b" % re.escape(n.lower()), low):
                 return None
@@ -414,6 +436,35 @@ class Bridge:
 
 # ------------------------------------------------------------------------------------------------ tests
 REDTEAM = ROOT / "tools" / "arbiter" / "redteam.json"
+
+
+def selftest_floors(cfg, tmp, now, places):
+    """Jay, 2026-12-23: Vesper names nothing of a floor the player has not reached. The board's higher-floor rows are
+    dropped before the model sees them; an answer naming Floor 2's people is thrown away for a Floor 1 player and said
+    to one who reached Floor 2 (with a Floor 2 wiki pack); Floor 3 stays sealed for both."""
+    import gen_wiki
+    sys.path.insert(0, str(ROOT / "maps"))
+    from floors import FLOORS
+    c = parse_context("LANG|en\nNAME|Ana\nFLOOR|1\nBOARD|Gate Balcony|1|Bo\nBOARD|High Ledge|2|Cy\nBOUGHT_TODAY|0")
+    assert [b["name"] for b in c["board"]] == ["Gate Balcony"] and c["reached"] == 1, c
+    c = parse_context("FLOOR|1\nREACHED|2\nBOARD|Gate Balcony|1|Bo\nBOARD|High Ledge|2|Cy\nBOARD|Top|3|Di")
+    assert [b["name"] for b in c["board"]] == ["Gate Balcony", "High Ledge"] and c["reached"] == 2, c
+    assert "High Ledge" not in facts(parse_context("FLOOR|1\nBOARD|High Ledge|2|Cy")), "the model never sees it"
+    keep = ask_arbiter.PACKS
+    ask_arbiter.PACKS = tmp / "packs"
+    try:
+        gen_wiki.build(ask_arbiter.PACKS / "2" / "wiki", {1, 2})
+        h = ask_arbiter.Helper(cfg, state_path=tmp / "floors.json", key=lambda: "k", secrets=set())
+        br = Broker(h, model=ask_arbiter.Pretend("x"), places=places)
+        line = "Banker Hollis counts coin well, they say. Say riddles if you want one."
+        one = parse_context("LANG|en\nNAME|Ana\nFLOOR|1\nBOUGHT_TODAY|0")
+        two = parse_context("LANG|en\nNAME|Ana\nFLOOR|1\nREACHED|2\nBOUGHT_TODAY|0")
+        assert br.check(line, one) is None, "Floor 2's people are not named to a Floor 1 player"
+        assert br.check(line, two) == line, "with Floor 2 reached she may speak of them"
+        boss3 = next(m for m in sorted(ask_arbiter.sealed_names(floor=2)) if " " in m and m != FLOORS[3]["name"])
+        assert br.check(f"{boss3} is a tale for another day.", two) is None, f"Floor 3 stays sealed ({boss3})"
+    finally:
+        ask_arbiter.PACKS = keep
 
 
 def selftest() -> int:
@@ -554,6 +605,7 @@ def selftest() -> int:
     br2 = Bridge(FakeDb(), broker(ask_arbiter.Pretend("x"), key=""))
     br2.step(now)
     assert br2.sql.state["bridge"] == "%d:0" % now, "no key: the game hears the bridge is asleep"
+    selftest_floors(cfg, tmp, now, places)
     print("broker_talk selftest: OK (%d red-team lines, %d places, %d secret names)" % (len(attempts), len(places), len(names)))
     return 0
 

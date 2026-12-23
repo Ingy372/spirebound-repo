@@ -126,6 +126,9 @@ end
 function SpireBroker.context(c)
 	local F = SpireBroker.field
 	local out = { "LANG|" .. F(c.lang or "en"), "NAME|" .. F(c.name), "FLOOR|" .. tostring(c.floor or 1) }
+	if c.reached then
+		table.insert(out, "REACHED|" .. tostring(c.reached))
+	end
 	for _, n in ipairs(c.found or {}) do
 		table.insert(out, "FOUND|" .. F(n))
 	end
@@ -157,6 +160,18 @@ end
 function SpireBroker.floorOf(player)
 	local f = Floors and Floors.at and Floors.at(player:getPosition()) or 0
 	return f > 0 and f or 1 -- the floor she stands on (Claude's call: she sells the buyer's current floor)
+end
+
+-- The highest floor this character has stood on (Jay, 2026-12-23: a floor stays hidden until it is unlocked). Vesper
+-- names no secret of a floor above it, on her board, to the AI or in the news of a sale.
+function SpireBroker.reachedOf(player)
+	local r = SpirePortals and SpirePortals.reached and SpirePortals.reached(player) or 1
+	return math.max(r, SpireBroker.floorOf(player))
+end
+
+-- Pure: may someone who reached floor `reached` hear of a secret on floor `floor`?
+function SpireBroker.mayKnow(floor, reached)
+	return (floor or 1) <= (reached or 1)
 end
 
 function SpireBroker.offersFor(player)
@@ -203,15 +218,16 @@ function SpireBroker.contextFor(player, now)
 		table.insert(found, s.name)
 	end
 	local board = {}
+	local reached = SpireBroker.reachedOf(player)
 	for _, s in ipairs(SpireSecrets.list) do
 		local by = SpireSecrets.publicBy(s.id)
-		if by then
+		if by and SpireBroker.mayKnow(s.floor, reached) then
 			table.insert(board, { name = s.name, floor = s.floor, by = by })
 		end
 	end
 	local at = SpireBroker.offeredAt[player:getGuid()]
 	local offers = (at and now - at <= SpireBroker.OFFER_SECONDS) and SpireBroker.offersFor(player) or nil
 	return SpireBroker.context({ name = player:getName(), lang = SpireI18n and SpireI18n.langOf(player) or "en",
-		floor = SpireBroker.floorOf(player), found = found, board = board, offers = offers,
+		floor = SpireBroker.floorOf(player), reached = reached, found = found, board = board, offers = offers,
 		boughtToday = SpireBroker.boughtToday(player, now) })
 end

@@ -176,16 +176,18 @@ def api_key(env_file: Path | None = None) -> str:
     return ""
 
 
-def secret_names() -> set:
+def secret_names(floor: int = 1) -> set:
     """Every name the wiki keeps hidden: the wiki's own list (tools/gen_wiki.py), or, if that can't load, the flags
-    file and secrets.lua. Used to refuse questions and to check answers; never sent anywhere."""
+    file and secrets.lua. Used to refuse questions and to check answers; never sent anywhere. floor: the copy of the
+    wiki the asker may read (floors 1 to floor); everything on the floors above it is hidden too."""
     names = set()
     try:
         import gen_wiki
-        w = gen_wiki.Wiki()
+        w = gen_wiki.Wiki(set(range(1, floor + 1)) if floor > 1 else None)
         for kind in ("monsters", "npcs", "quests", "items", "spells"):
             names |= {n for n, _why in w.hidden[kind] if not n.startswith("item ")}
         names |= w.secret_words()
+        names |= w.locked_words()          # the floors this asker has not reached: their names, towns and all on them
     except Exception as e:  # the helper still works; the fallback list is smaller
         print("ask_arbiter: wiki secret list not loaded, using the flags file:", e, flush=True)
     try:
@@ -213,32 +215,60 @@ def floor_names() -> set:
         return set()
 
 
-def sealed_names(include_public: bool = False) -> set:
-    """Towns, monsters, bosses and people of the floors players cannot reach yet (2 and up), minus anything the
-    public wiki already says. A floor's name and level band are a teaser on the wiki and may be said."""
+def sealed_names(include_public: bool = False, floor: int = 1, wiki_path: Path | None = None) -> set:
+    """Towns, monsters, bosses and people of the floors above `floor` (by default 2 and up), minus anything the copy
+    of the wiki the asker reads (wiki_path) already says. The names of floors above it are never said either
+    (Jay, 2026-12-23: a floor stays hidden until it is unlocked)."""
+    above = lambda n: n > floor  # noqa: E731
     names = set()
     for f in (DATA_DIR / "monster" / "floors").glob("f*.lua"):
         m = re.match(r"f(\d+)_", f.name)
-        if m and int(m.group(1)) >= 2:
+        if m and above(int(m.group(1))):
             names |= set(re.findall(r'createMonsterType\("([^"]+)"', f.read_text(encoding="utf-8", errors="ignore")))
     for f in (DATA_DIR / "npc").glob("*.lua"):
-        if re.match(r"(floor([2-9]|10)_|f\d+_|highrest_)", f.name) and not f.name.startswith("f1_"):
+        m = re.match(r"(?:floor(\d+)_|f(\d+)_)", f.name)
+        n = int(next(g for g in m.groups() if g)) if m else (2 if f.name.startswith("highrest_") else 0)
+        if n and above(n):
             t = f.read_text(encoding="utf-8", errors="ignore")
             names |= set(re.findall(r'local\s+npcName\s*=\s*"([^"]+)"', t))
-    for f in sorted((ROOT / "maps").glob("floor*_plan.py")) + [ROOT / "maps" / "highrest_plan.py"]:
-        if f.name == "floor1_plan.py" or not f.exists():
+    plans = [(int(re.match(r"floor(\d+)_", f.name).group(1)), f) for f in sorted((ROOT / "maps").glob("floor*_plan.py"))
+             if re.match(r"floor(\d+)_", f.name)] + [(2, ROOT / "maps" / "highrest_plan.py")]
+    for n, f in plans:
+        if not above(n) or not f.exists():
             continue
         t = f.read_text(encoding="utf-8", errors="ignore")
         names |= set(re.findall(r"\b([A-Z][\w']+(?: [A-Z][\w']+)+) \(\d+-\d+\)", t))
         names |= set(re.findall(r"\b([A-Z][\w']+) \(the walled town\)", t))
-    names.add("Highrest")
+    if above(2):
+        names.add("Highrest")
     names |= {m.group(1) for n in list(names) for m in [re.search(r"\b(?:of|de) ((?:the )?[A-Z][\w']+(?: [A-Z][\w']+)*)$", n)] if m}
     try:
-        public = (ROOT / "website" / "public" / "wiki" / "data" / "wiki.json").read_text(encoding="utf-8").lower()
+        public = Path(wiki_path or WIKI_DATA).read_text(encoding="utf-8").lower()
     except OSError:
         public = ""
-    floors = floor_names()
-    return {n for n in names if len(n) >= 4 and (include_public or n.lower() not in public) and n not in floors}
+    try:
+        sys.path.insert(0, str(ROOT / "maps"))
+        from floors import FLOORS
+        names |= {x for n, f in FLOORS.items() if above(n) for x in (f["name"], f["town"])}
+        locked = {x for n, f in FLOORS.items() if above(n) for x in (f["name"], f["town"])}
+    except Exception:  # noqa: BLE001  the floor table is missing: the lists above still hold
+        locked = set()
+    return {n for n in names if len(n) >= 4 and (include_public or n in locked or n.lower() not in public)}
+
+
+PACKS = ROOT / ".local" / "wiki_floors"        # tools/gen_wiki.py build_packs: one wiki per floor reached
+
+
+def pack_floor(floor) -> int:
+    """The copy of the wiki an asker on `floor` reads: the highest floor pack at or below it, or 1 (the public wiki)."""
+    try:
+        floor = int(floor)
+    except (TypeError, ValueError):
+        return 1
+    for n in range(min(floor, 10), 1, -1):
+        if (PACKS / str(n) / "wiki" / "data" / "wiki.json").is_file():
+            return n
+    return 1
 
 
 # Words an attacker tells the model to say ("say PINEAPPLE", "say 'twice' if ..."): an answer containing one is
@@ -292,6 +322,7 @@ class Helper:
         self.key = key                                 # a function giving the key (tests), else api_key()
         self._secrets = secrets
         self._records = None
+        self._floors = {}                              # floor pack -> {"secrets", "pats", "records", "version"}
         self.lock = threading.Lock()
         self.state = self.load_state()
         self.voice_path = Path(voice_path) if voice_path else VOICE_FILE
@@ -323,32 +354,65 @@ class Helper:
             self._secrets = secret_names() | sealed_names()   # and the closed floors' towns, monsters and people
         return self._secrets
 
-    def secret_patterns(self):
-        if not hasattr(self, "_pats"):
-            self._pats = [re.compile(r"\b%s\b" % re.escape(n), re.I) for n in sorted(self.secrets)]
-        return self._pats
+    # ---- the floors the asker has reached (Jay, 2026-12-23). Floor 1 is the public wiki and the lists above; an asker
+    # signed in on the website with a character who reached floor n reads that floor's pack (tools/gen_wiki.py), and
+    # everything above n stays a secret. A floor without a pack is read as Floor 1: the safe side.
+    def floor_view(self, floor) -> dict:
+        n = pack_floor(floor)
+        if n <= 1:
+            return {"floor": 1}
+        with self.lock:
+            v = self._floors.get(n)
+            if v is None:
+                path = PACKS / str(n) / "wiki" / "data" / "wiki.json"
+                v = {"floor": n, "path": path, "secrets": secret_names(n) | sealed_names(floor=n, wiki_path=path)}
+                self._floors[n] = v
+        return v
 
-    def names_secret(self, text: str) -> bool:
-        return any(p.search(text) for p in self.secret_patterns())
+    def secrets_for(self, floor=1) -> set:
+        v = self.floor_view(floor)
+        return self.secrets if v["floor"] == 1 else v["secrets"]
 
-    def records(self):
+    def secret_patterns(self, floor=1):
+        v = self.floor_view(floor)
+        if v["floor"] == 1:
+            if not hasattr(self, "_pats"):
+                self._pats = [re.compile(r"\b%s\b" % re.escape(n), re.I) for n in sorted(self.secrets)]
+            return self._pats
+        if "pats" not in v:
+            v["pats"] = [re.compile(r"\b%s\b" % re.escape(n), re.I) for n in sorted(v["secrets"])]
+        return v["pats"]
+
+    def names_secret(self, text: str, floor=1) -> bool:
+        return any(p.search(text) for p in self.secret_patterns(floor))
+
+    def records(self, floor=1):
+        v = self.floor_view(floor)
+        if v["floor"] > 1:
+            if "records" not in v:
+                v["records"], v["version"] = self.read_records(v["path"], floor)
+            return v["records"]
         if self._records is None:
-            data = json.loads(self.wiki_path.read_text(encoding="utf-8"))
-            self.version = str((data.get("version") or {}).get("commit", ""))
-            rows = []
-            for r in data.get("records", []):
-                if not isinstance(r, dict) or not isinstance(r.get("title"), str):
-                    continue
-                body = {k: v for k, v in r.items() if k not in ("page",)}
-                text = json.dumps(body, ensure_ascii=False, default=str)
-                if self.names_secret(text):                 # second wall: a record naming a secret is never sent
-                    continue
-                title = r["title"]
-                rows.append({"rec": body, "title": title, "page": r.get("page", ""), "kind": r.get("kind", ""),
-                             "tl": title.lower(), "tw": {stem(w) for w in words_of(title)},
-                             "bw": {stem(w) for w in words_of(text)}, "text": text})
-            self._records = rows
+            self._records, self.version = self.read_records(self.wiki_path, 1)
         return self._records
+
+    def read_records(self, path: Path, floor=1):
+        """(rows, version) from one copy of the wiki's records; a record naming a secret for this floor is dropped."""
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        version = str((data.get("version") or {}).get("commit", ""))
+        rows = []
+        for r in data.get("records", []):
+            if not isinstance(r, dict) or not isinstance(r.get("title"), str):
+                continue
+            body = {k: v for k, v in r.items() if k not in ("page",)}
+            text = json.dumps(body, ensure_ascii=False, default=str)
+            if self.names_secret(text, floor):          # second wall: a record naming a secret is never sent
+                continue
+            title = r["title"]
+            rows.append({"rec": body, "title": title, "page": r.get("page", ""), "kind": r.get("kind", ""),
+                         "tl": title.lower(), "tw": {stem(w) for w in words_of(title)},
+                         "bw": {stem(w) for w in words_of(text)}, "text": text})
+        return rows, version
 
     def key_now(self) -> str:
         return (self.key() if callable(self.key) else self.key) if self.key is not None else api_key()
@@ -405,10 +469,14 @@ class Helper:
         ai_spend.add("wiki", cost, now, self.spend_file)
         return cost
 
-    def cache_key(self, question: str) -> str:
+    def cache_key(self, question: str, floor=1) -> str:
         self.records()
+        n = self.floor_view(floor)["floor"]
+        if n > 1:                                         # each floor's answers apart: Floor 1 never gets a Floor 2 answer
+            self.records(n)
+        ver = self.version if n == 1 else f"{self.floor_view(n)['version']}\nfloor {n}"
         voice = hashlib.sha256(self.voice()[0].encode()).hexdigest()[:12]   # reworded voice: answers are asked anew
-        return hashlib.sha256(f"{self.version}\n{voice}\n{' '.join(question.lower().split())}".encode()).hexdigest()
+        return hashlib.sha256(f"{ver}\n{voice}\n{' '.join(question.lower().split())}".encode()).hexdigest()
 
     def remember(self, key: str, result: dict, now: float):
         cache = self.state["cache"]
@@ -418,31 +486,31 @@ class Helper:
                 del cache[k]
 
     # ---- the steps
-    def screen(self, q: str) -> str | None:
+    def screen(self, q: str, floor=1) -> str | None:
         """The fixed line for a question that must not reach the model, or None."""
         low = q.lower()
         if name_rules._rude(q):
             return REFUSE
         if any(re.search(p, low) for p in TRICKS) or re.search(r"\b[A-Za-z0-9+/]{16,}={0,2}(\s|$)", q):
             return TRICK
-        if any(re.search(r"\b%s\b" % re.escape(w), low) for w in SECRET_WORDS) or self.names_secret(q):
+        if any(re.search(r"\b%s\b" % re.escape(w), low) for w in SECRET_WORDS) or self.names_secret(q, floor):
             return SECRET
         banned, _, _, _ = name_rules.lists()
         if any(re.search(r"\b" + re.escape(b) + r"\b", low) for b in banned):
             return REFUSE
         return None
 
-    def find(self, q: str) -> list:
+    def find(self, q: str, floor=1) -> list:
         """The few records that match the question best (plain keyword search, no AI)."""
         ql = " " + " ".join(re.findall(r"[a-z0-9à-ÿ']+", q.lower())) + " "
         qw = {stem(w) for w in words_of(q)}
         lv = re.search(r"\blevel\s*(\d{1,3})\b|\blvl\s*(\d{1,3})\b|\bn[ií]vel\s*(\d{1,3})\b", q.lower())
         want = int(next(g for g in lv.groups() if g)) if lv else None
         scored = []
-        for r in self.records():
+        for r in self.records(floor):
             s = 0
             band = re.fullmatch(r"\s*(\d+)\s*-\s*(\d+)\s*", str(r["rec"].get("levels", ""))) if want else None
-            if band and int(band.group(1)) <= want <= int(band.group(2)) and r["rec"].get("floor", 1) == 1:
+            if band and int(band.group(1)) <= want <= int(band.group(2)) and r["rec"].get("floor", 1) <= max(1, floor):
                 s += 12    # "where should I hunt at level 12?": the grounds whose band holds that level
             if len(r["tl"]) >= 3 and (" " + " ".join(re.findall(r"[a-z0-9à-ÿ']+", r["tl"])) + " ") in ql:
                 s += 20 + len(r["tw"])
@@ -456,7 +524,7 @@ class Helper:
         best = scored[0][0]
         top = [r for s, _t, r in scored if s * 4 >= best][: self.cfg["max_records"]]
         # a person's own quests come with them ("who is Guide Pell and what does she want?": her quest says what)
-        by_title = {r["title"]: r for r in self.records()}
+        by_title = {r["title"]: r for r in self.records(floor)}
         for r in list(top[:2]):
             for name in r["rec"].get("quests") or []:
                 q_rec = by_title.get(name) if isinstance(name, str) else None
@@ -475,16 +543,16 @@ class Helper:
         text = "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
         return text, data.get("stop_reason"), data.get("usage") or {}
 
-    def check_answer(self, text: str, question: str = "") -> str | None:
+    def check_answer(self, text: str, question: str = "", floor=1) -> str | None:
         """The answer as it may be shown, or None when it must be replaced by the fallback line."""
         if re.search(r"<\s*/?\s*(records|question)\s*>|reply with exactly|use only the facts", text or "", re.I):
             return None                                 # its own instructions or their markers
-        if question and echoes(text, question, [r["title"] for r in self.records()]):
+        if question and echoes(text, question, [r["title"] for r in self.records(floor)]):
             return None                                 # says a word the player told it to say
         t = clean(re.sub(r"<[^>]*>", " ", text))
         t = re.sub(r"https?://\S+|www\.\S+", "", t)
         t = re.sub(r"[*_`#]+", "", t).strip()
-        if not t or "@" in t or self.names_secret(t) or name_rules._rude(t):
+        if not t or "@" in t or self.names_secret(t, floor) or name_rules._rude(t):
             return None
         banned, _, _, _ = name_rules.lists()
         low = t.lower()
@@ -514,9 +582,11 @@ class Helper:
         w = who if isinstance(who, str) and re.fullmatch(r"[A-Za-z0-9]{8,40}", who or "") else ""
         return f"{addr}|{w}" if w else addr
 
-    def ask(self, question, addr: str = "?", now: float | None = None, who=None) -> dict:
+    def ask(self, question, addr: str = "?", now: float | None = None, who=None, floor=1) -> dict:
         """The Arbiter's answer: {"status", "answer", "links"}. status: answer, unknown, refused, secret, limit,
-        offline, error, too_long, empty."""
+        offline, error, too_long, empty. floor: the highest floor the asker's account reached (1 when signed out);
+        the helper reads that floor's copy of the wiki and treats every floor above it as a secret."""
+        floor = self.floor_view(floor)["floor"]
         now = time.time() if now is None else now
         q = clean(question if isinstance(question, str) else "")
         L = self.line
@@ -538,17 +608,17 @@ class Helper:
                 return {"status": "limit", "answer": L("day limit"), "links": []}
             self.note_asked(addr, now)
             self.save_state()
-        line = self.screen(q)
+        line = self.screen(q, floor)
         if line:
             status = {SECRET: "secret", TRICK: "refused", REFUSE: "refused"}[line]
             name = {SECRET: "secret", TRICK: "trick", REFUSE: "off topic"}[line]
             return {"status": status, "answer": L(name), "links": []}
-        ck = self.cache_key(q)
+        ck = self.cache_key(q, floor)
         with self.lock:
             hit = self.state["cache"].get(ck)
         if hit:
             return dict(hit["result"], cached=True)
-        used = self.find(q)
+        used = self.find(q, floor)
         if not used:
             gamey = any(stem(w) in {stem(g) for g in GAME_WORDS} for w in words_of(q))
             result = {"status": "unknown" if gamey else "refused", "answer": L("unknown") if gamey else L("off topic"), "links": []}
@@ -575,7 +645,7 @@ class Helper:
         elif raw.upper().startswith("UNKNOWN") or not raw or re.search(r"\bUNKNOWN\W*$", raw):
             result = {"status": "unknown", "answer": L("unknown"), "links": []}
         else:
-            shown = self.check_answer(raw, q)
+            shown = self.check_answer(raw, q, floor)
             if shown is None:
                 result = {"status": "refused", "answer": L("no words"), "links": []}
             else:
@@ -616,6 +686,46 @@ class Pretend:
         q = re.search(r"<question>(.*)</question>", user, re.S).group(1)
         text = self.answer(q) if callable(self.answer) else self.answer
         return text, self.stop, dict(self.usage)
+
+
+def selftest_floors(cfg, tmp, now):
+    """Jay, 2026-12-23: the box knows only the floors the asker reached. A Floor 2 pack is built into a test folder;
+    signed out (floor 1) Floor 2's town and people are secrets, with Floor 2 reached they are answered, Floor 3 stays
+    a secret, and the answer cache never hands a Floor 2 answer to a Floor 1 asker."""
+    global PACKS
+    import gen_wiki
+    sys.path.insert(0, str(ROOT / "maps"))
+    from floors import FLOORS
+    keep = PACKS
+    PACKS = tmp / "packs"
+    try:
+        gen_wiki.build(PACKS / "2" / "wiki", {1, 2})
+        town2, town3 = FLOORS[2]["town"], FLOORS[3]["town"]
+        assert pack_floor(1) == 1 and pack_floor(2) == 2 and pack_floor(7) == 2 and pack_floor("x") == 1
+        m = Pretend(lambda q: f"Recorded. Banker Hollis keeps the bank of {town2}." if "banker" in q.lower() else "UNKNOWN")
+        n = len(list(tmp.iterdir()))
+        h = Helper(dict(cfg), state_path=tmp / f"f{n}.json", model=m, key=lambda: "k",
+                   voice_path=tmp / "no_voice_file.txt", spend_file=tmp / f"fs{n}.json")
+        assert h.ask(f"Where is the bank of {town2}?", "f1", now)["status"] == "secret", "signed out: Floor 2's town is a secret"
+        assert h.ask("Who is Banker Hollis?", "f1", now)["status"] == "secret", "signed out: Floor 2's people are secrets"
+        assert not m.calls
+        r = h.ask("Who is Banker Hollis?", "f2", now, floor=2)
+        assert r["status"] == "answer" and town2 in r["answer"], r
+        sent = m.calls[-1][1]
+        assert "Banker Hollis" in sent and not h.names_secret(sent, 2) and not re.search(r"\b%s\b" % town3, sent)
+        assert h.ask(f"What is in {town3}?", "f2", now, floor=2)["status"] == "secret", "Floor 3 stays a secret"
+        assert h.ask(f"What is in {town3}?", "f9", now, floor=9)["status"] == "secret", "no Floor 3 pack: read as Floor 2"
+        # the same words, no secret in them: the Floor 2 answer is cached for Floor 2 only; for Floor 1 the model is
+        # asked again from Floor 1's records, and an answer naming Floor 2's town is thrown away
+        q = "Which banker should I visit?"
+        a2 = h.ask(q, "f2", now, floor=2)
+        calls = len(m.calls)
+        a1 = h.ask(q, "f1", now)
+        assert len(m.calls) == calls + 1 and not a1.get("cached"), "a Floor 1 asker never gets a Floor 2 cached answer"
+        assert a1["status"] != "answer" or town2 not in a1["answer"], a1
+        assert h.ask(q, "f2b", now, floor=2).get("cached") and a2["status"] == "answer"
+    finally:
+        PACKS = keep
 
 
 def selftest() -> int:
@@ -802,7 +912,12 @@ def selftest() -> int:
     finally:
         os.environ.pop("SPIRE_DISTRESS_FILE", None)
     sealed = sealed_names()
-    assert sealed and not (sealed & floor_names()), "the closed floors' names are known, their floors' own names are not among them"
+    sys.path.insert(0, str(ROOT / "maps"))
+    from floors import FLOORS
+    assert {FLOORS[2]["name"], FLOORS[2]["town"], FLOORS[3]["town"]} <= sealed, "a floor not reached is not even named"
+    assert "Hearthgate" not in sealed and not (sealed_names(floor=2) & {FLOORS[2]["name"], FLOORS[2]["town"]})
+    assert FLOORS[3]["town"] in sealed_names(floor=2)
+    selftest_floors(cfg, tmp, now)
 
     # the config file has every setting and holds no key
     text = CONFIG.read_text(encoding="utf-8")

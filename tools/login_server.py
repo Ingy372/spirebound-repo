@@ -514,8 +514,10 @@ def site_loop():
         time.sleep(SITE_REFRESH)
 
 
-def site_file(path):
-    """(bytes, content type) for a website page, or None. Only plain page names: no folders, nothing else on disk."""
+def site_file(path, floor=1):
+    """(bytes, content type) for a website page, or None. Only plain page names: no folders, nothing else on disk.
+    A wiki file comes from the floor pack of the reader's floor (tools/gen_wiki.py build_packs) when there is one;
+    the public wiki shows Floor 1 only."""
     path = path.split("?", 1)[0]
     if path == "/":
         path = "/index.html"
@@ -524,11 +526,174 @@ def site_file(path):
     m = PAGE_NAME.match(path)
     if not m:
         return None
-    for folder in (SITE_DIR, PUBLIC_DIR):
+    folders = [SITE_DIR, PUBLIC_DIR]
+    pack = pack_for(floor) if m.group(1).startswith("wiki/") else None
+    if pack:
+        folders = [WIKI_PACKS / str(pack)] + folders
+    for folder in folders:
         f = folder / m.group(1)
         if f.is_file():
             return f.read_bytes(), TYPES[m.group(2)]
     return None
+
+
+# ---------------------------------------------------------------- the wiki by floor (Jay, 2026-12-23: Floor 2's town and
+# monsters stay hidden "until it's unlocked"). A reader signed in on the website sees the floors a character on their
+# account has reached (lib/spirebound/... SpirePortals.reached keeps it as player.<id>.spirebound-house.reached), never
+# beyond the floors the tower has opened; signed out, Floor 1. The sign-in is the website's own: a random cookie whose
+# hash maps to the account in this program's memory only (the game's account_sessions tokens are never used for it).
+WIKI_PACKS = ROOT / ".local" / "wiki_floors"
+WEB_COOKIE = "spire_web"
+WEB_HOURS = 12
+_web = {}                     # sha256(cookie) -> (account id, expires)
+_web_lock = threading.Lock()
+WEB_MAX = 5000
+
+
+def pack_for(floor):
+    """The highest floor pack that exists at or below floor (None for Floor 1: the public wiki)."""
+    try:
+        floor = int(floor)
+    except (TypeError, ValueError):
+        return None
+    for n in range(min(floor, 10), 1, -1):
+        if (WIKI_PACKS / str(n) / "wiki" / "index.html").is_file():
+            return n
+    return None
+
+
+def open_floors():
+    """The highest floor the tower has opened: floor n+1 is open once floor n's boss has died (Floors.isOpen)."""
+    top = 1
+    rows = sql("SELECT key_name, HEX(value) FROM kv_store WHERE key_name LIKE 'spirebound-floors.floor-%'")
+    done = set()
+    for key, hexval in rows:
+        m = re.fullmatch(r"spirebound-floors\.floor-(\d+)", key)
+        try:
+            rec = site_snapshot.decode(bytes.fromhex(hexval)) if m else None
+        except (ValueError, IndexError):
+            rec = None
+        if isinstance(rec, dict) and rec.get("bossDeadAt") is not None:
+            done.add(int(m.group(1)))
+    while top in done and top < 10:
+        top += 1
+    return top
+
+
+def account_floor(acc):
+    """The highest floor any character on the account has stood on, capped by the floors open now. 1 at the least."""
+    ids = [int(r[0]) for r in sql(f"SELECT id FROM players WHERE account_id={int(acc)} AND deletion=0") if r and r[0].isdigit()]
+    if not ids:
+        return 1
+    keys = ",".join(hexlit(f"player.{i}.spirebound-house.reached") for i in ids)
+    best = 1
+    for _key, hexval in sql(f"SELECT key_name, HEX(value) FROM kv_store WHERE key_name IN ({keys})"):
+        try:
+            v = site_snapshot.decode(bytes.fromhex(hexval))
+        except (ValueError, IndexError):
+            continue
+        if isinstance(v, (int, float)) and 1 <= v <= 10:
+            best = max(best, int(v))
+    return min(best, open_floors()) if best > 1 else 1
+
+
+def web_signin(acc, now=None):
+    """A new website cookie for the account (only its hash is kept, in memory)."""
+    now = now or time.time()
+    token = secrets.token_urlsafe(32)
+    with _web_lock:
+        for k in [k for k, (_a, exp) in _web.items() if exp < now]:
+            del _web[k]
+        if len(_web) >= WEB_MAX:
+            for k in sorted(_web, key=lambda k: _web[k][1])[: len(_web) - WEB_MAX + 1]:
+                del _web[k]
+        _web[hashlib.sha256(token.encode()).hexdigest()] = (int(acc), now + WEB_HOURS * 3600)
+    return token
+
+
+def web_account(cookie_header, now=None):
+    """The account id behind the request's website cookie, or None."""
+    now = now or time.time()
+    m = re.search(r"(?:^|;\s*)%s=([A-Za-z0-9_-]{20,100})(?:;|$)" % WEB_COOKIE, cookie_header or "")
+    if not m:
+        return None
+    h = hashlib.sha256(m.group(1).encode()).hexdigest()
+    with _web_lock:
+        got = _web.get(h)
+        if got and got[1] < now:
+            del _web[h]
+            got = None
+    return got[0] if got else None
+
+
+def web_signout(cookie_header):
+    m = re.search(r"(?:^|;\s*)%s=([A-Za-z0-9_-]{20,100})(?:;|$)" % WEB_COOKIE, cookie_header or "")
+    if m:
+        with _web_lock:
+            _web.pop(hashlib.sha256(m.group(1).encode()).hexdigest(), None)
+
+
+_floor_seen = {}              # account id -> (floor, when): one look at the database a minute, not one per picture
+FLOOR_CACHE = 60
+
+
+def reader_floor(cookie_header, now=None):
+    """(account id or None, the floor the wiki shows this reader). Any trouble reading the game's records: Floor 1."""
+    now = now or time.time()
+    acc = web_account(cookie_header, now)
+    if acc is None:
+        return None, 1
+    seen = _floor_seen.get(acc)
+    if seen and now - seen[1] < FLOOR_CACHE:
+        return acc, seen[0]
+    try:
+        floor = account_floor(acc)
+    except Exception as e:  # the database is down: the safe answer
+        print("wiki floor lookup failed:", type(e).__name__, flush=True)
+        return acc, 1
+    if len(_floor_seen) > WEB_MAX:
+        _floor_seen.clear()
+    _floor_seen[acc] = (floor, now)
+    return acc, floor
+
+
+def account_line(acc, floor):
+    """The line at the top of every wiki page: signed in or not, and how far the wiki shows."""
+    if acc is None:
+        return ('<p class="wiki-account">The wiki shows Floor 1. <a href="/signin">Sign in</a> to see the floors your '
+                "characters have reached.</p>")
+    shown = "Floor 1" if floor <= 1 else f"Floors 1 to {floor}"
+    return (f'<p class="wiki-account">Signed in. The wiki shows {shown}, as far as your characters have climbed. '
+            '<a href="/signout">Sign out</a></p>')
+
+
+SIGNIN_FORM = """<p>Sign in to see the wiki pages of every floor a character on your account has reached. Floors you
+have not reached stay hidden, so nothing is spoiled.</p>
+{msg}<form class="form" method="post" action="/signin">
+<label>Account name or e-mail<input name="account" value="{account}" autocomplete="username"></label>
+<label>Password<input name="password" type="password" autocomplete="current-password"></label>
+<label>Two-step code (only if it is on)<input name="code" autocomplete="one-time-code" inputmode="numeric"></label>
+<button class="btn">Sign in</button></form>
+<p>No account yet? <a href="/signup">Make one</a>. Lost your password? <a href="/forgot">Get a new one</a>.</p>"""
+
+
+def signin_page(msg="", account=""):
+    box = f'<p class="msg">{html.escape(msg)}</p>' if msg else ""
+    return gen_site.shell("Sign in", SIGNIN_FORM.format(msg=box, account=html.escape(account)))
+
+
+def signin(form, addr, now=None):
+    """(account id or None, message) for the website sign-in form. Uses the same wrong-password limit as the game login."""
+    if too_many_fails(addr, now):
+        return None, "Too many wrong passwords. Wait a few minutes and try again."
+    acc = check_account(form.get("account", ""), form.get("password", ""))
+    if acc is None:
+        note_fail(addr, now)
+        return None, "Account name or password is not correct."
+    if two_factor(acc) is not None and not check_second_step(acc, form.get("code", ""), now=now):
+        note_fail(addr, now)
+        return None, "Two-step login is on for this account: enter the 6-digit code from your app (or a backup code)."
+    return acc, ""
 
 
 SIGNUP_FORM = """<p>One account holds all your characters. You pick your vocation in the game, at the end of a short
@@ -831,6 +996,20 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         addr = client_addr(self.client_address[0], self.headers.get("X-Forwarded-For"))
+        if self.path.split("?", 1)[0] in ("/signin", "/signin/"):
+            try:
+                size = int(self.headers.get("Content-Length", 0))
+                if size < 0 or size > MAX_BODY:
+                    return self.page(signin_page("That request was too large."))
+                form = {k: v[0] for k, v in parse_qs(self.rfile.read(size).decode("utf-8", "replace")).items()}
+                acc, msg = signin(form, addr)
+                if acc is None:
+                    return self.page(signin_page(msg, form.get("account", "")))
+                cookie = (f"{WEB_COOKIE}={web_signin(acc)}; Path=/; Max-Age={WEB_HOURS * 3600}; HttpOnly; SameSite=Strict")
+                return self.go("/wiki/", cookie)
+            except Exception as e:
+                print("signin error:", type(e).__name__, flush=True)
+                return self.page(signin_page("Something went wrong. Please try again."))
         if self.path.split("?", 1)[0] in ("/newchar", "/newchar/"):
             try:
                 size = int(self.headers.get("Content-Length", 0))
@@ -893,7 +1072,9 @@ class Handler(BaseHTTPRequestHandler):
                 # (who: the browser's own random id, so friends over Tailscale, who all arrive from this PC's address, get
                 # one daily count each. It can be faked; the day's total of questions and the day's spending cap count
                 # everyone together whatever it says.)
-                return self.reply(200, ask_arbiter.default().ask(question, addr, who=data.get("who") if isinstance(data, dict) else None))
+                _acc, floor = reader_floor(self.headers.get("Cookie"))      # it knows only the floors the asker reached
+                return self.reply(200, ask_arbiter.default().ask(question, addr, who=data.get("who") if isinstance(data, dict) else None,
+                                                                 floor=floor))
             except Exception as e:  # the wiki keeps working whatever happens here
                 print("ask error:", type(e).__name__, flush=True)
                 return self.reply(200, {"status": "error", "answer": ask_arbiter.ERROR, "links": []})
@@ -918,7 +1099,36 @@ class Handler(BaseHTTPRequestHandler):
             print("login error:", e, flush=True)  # details stay in the server window, not in the reply
             self.reply(200, {"errorCode": 2, "errorMessage": "Login service error. Please try again."})
 
+    def go(self, where, cookie=None):
+        self.send_response(303)
+        self.send_header("Location", where)
+        if cookie is not None:
+            self.send_header("Set-Cookie", cookie)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def wiki_reply(self, found):
+        """A wiki file for this reader: their floor's line on every page, and never kept by a browser or proxy cache
+        for another reader."""
+        acc, floor = self.reader
+        body, ctype = found
+        if ctype.startswith("text/html"):
+            body = body.replace(b"<!--wiki-account-->", account_line(acc, floor).encode(), 1)
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Cache-Control", "private, no-store")
+        self.send_header("Vary", "Cookie")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def do_GET(self):
+        if self.path.split("?", 1)[0] in ("/signin", "/signin/"):
+            return self.page(signin_page())
+        if self.path.split("?", 1)[0] in ("/signout", "/signout/"):
+            web_signout(self.headers.get("Cookie"))
+            return self.go("/wiki/", f"{WEB_COOKIE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict")
         if self.path.split("?", 1)[0] in ("/signup", "/signup/"):
             return self.page(signup_page())
         if self.path.split("?", 1)[0] in ("/rules", "/rules/"):
@@ -963,10 +1173,14 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as e:
                 print("ask status error:", type(e).__name__, flush=True)
                 return self.reply(200, {"online": False, "message": ask_arbiter.OFFLINE})
-        found = site_file(self.path)
+        wiki = self.path.split("?", 1)[0].startswith("/wiki")
+        self.reader = reader_floor(self.headers.get("Cookie")) if wiki else (None, 1)
+        found = site_file(self.path, self.reader[1])
         if found:
             if self.path.split("?", 1)[0] in ("/", "/index.html"):   # BT6: up or down, and the play hours
                 return self.page(with_status(found[0]), found[1])
+            if wiki:
+                return self.wiki_reply(found)
             return self.page(*found)
         self.reply(200, {"service": "Spirebound local login"})
 
@@ -1197,7 +1411,8 @@ def selftest():
     _signup_tries.pop("hostile", None)
     selftest_mail()
     selftest_ask()
-    print("login_server selftest: OK (with two-step login and Ask the Arbiter)")
+    selftest_wiki_floors()
+    print("login_server selftest: OK (with two-step login, Ask the Arbiter and the wiki by floor)")
 
 
 def selftest_mail():
@@ -1227,6 +1442,106 @@ def selftest_mail():
         _forgot_tries.clear()
         _mail_ready.clear()
     assert account_mail.selftest() == 0
+
+
+def selftest_wiki_floors():
+    """The wiki by floor: signed out shows Floor 1 and the sign-in line; a signed-in account sees the pack of the highest
+    floor its characters reached, never past the floors open; a forged or old cookie is Floor 1; wrong passwords count."""
+    import tempfile
+    import urllib.error
+    import urllib.request
+    import struct
+    g = globals()
+    keep = {k: g[k] for k in ("sql", "check_account", "two_factor", "WIKI_PACKS", "PUBLIC_DIR", "SITE_DIR")}
+    tmp = Path(tempfile.mkdtemp())
+    for folder, text in ((tmp / "public" / "wiki", "Floor one only <!--wiki-account-->"),
+                         (tmp / "packs" / "2" / "wiki", "Floor two pack <!--wiki-account-->")):
+        folder.mkdir(parents=True)
+        (folder / "index.html").write_text(f"<html><body>{text}</body></html>", encoding="utf-8")
+    (tmp / "packs" / "2" / "wiki" / "highland.html").write_text("<p>pack only</p>", encoding="utf-8")
+    num = lambda v: "19" + struct.pack("<d", v).hex()  # noqa: E731  a ValueWrapper number, as Canary stores it
+    world = {"reached": {11: 2, 12: 1}, "open": True}
+
+    def fake(q):
+        if q.startswith("SELECT id FROM players WHERE account_id=7"):
+            return [["11"], ["12"]]
+        if q.startswith("SELECT id FROM players"):
+            return []
+        if "key_name IN (" in q:            # the names go in as hex: only the characters asked for come back
+            return [[f"player.{i}.spirebound-house.reached", num(v)] for i, v in world["reached"].items()
+                    if hexlit(f"player.{i}.spirebound-house.reached") in q]
+        if "spirebound-floors.floor-" in q:
+            return [["spirebound-floors.floor-1", boss_dead_hex()]] if world["open"] else []
+        return []
+
+    def boss_dead_hex():
+        key = b"bossDeadAt"
+        val = bytes.fromhex(num(1700000000))
+        item = b"\x0a" + bytes([len(key)]) + key + b"\x12" + bytes([len(val)]) + val
+        table = b"\x0a" + bytes([len(item)]) + item
+        return (b"\x2a" + bytes([len(table)]) + table).hex()
+
+    g.update(sql=fake, check_account=lambda a, p: 7 if (a, p) == ("tomr", "right pass") else None,
+             two_factor=lambda acc: None, WIKI_PACKS=tmp / "packs", PUBLIC_DIR=tmp / "public", SITE_DIR=tmp / "none")
+    _web.clear()
+    _floor_seen.clear()
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+
+    class NoFollow(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *a, **k):
+            return None
+    raw = urllib.request.build_opener(NoFollow)
+
+    def get(path, cookie=""):
+        req = urllib.request.Request(base + path, headers={"Cookie": cookie} if cookie else {})
+        try:
+            r = urllib.request.urlopen(req, timeout=10)
+            return r.read().decode(), r.headers
+        except urllib.error.HTTPError as e:
+            return e.read().decode(), e.headers
+
+    def sign_in(pw):
+        data = f"account=tomr&password={pw.replace(' ', '+')}".encode()
+        try:
+            raw.open(urllib.request.Request(base + "/signin", data=data, method="POST"), timeout=10)
+            return None
+        except urllib.error.HTTPError as e:
+            return e.headers.get("Set-Cookie")
+    try:
+        page, hdr = get("/wiki/")
+        assert "Floor one only" in page and "/signin" in page and "pack" not in page, page
+        assert "no-store" in hdr.get("Cache-Control", "") and "Cookie" in hdr.get("Vary", ""), dict(hdr)
+        assert "pack only" not in get("/wiki/highland.html")[0], "signed out never reaches a pack page"
+        assert sign_in("wrong") is None and "not correct" in urllib.request.urlopen(urllib.request.Request(
+            base + "/signin", data=b"account=tomr&password=bad", method="POST"), timeout=10).read().decode()
+        cookie = sign_in("right pass")
+        assert cookie and "HttpOnly" in cookie and "SameSite=Strict" in cookie, cookie
+        c = cookie.split(";", 1)[0]
+        page, _ = get("/wiki/", c)
+        assert "Floor two pack" in page and "Floors 1 to 2" in page and "/signout" in page, page
+        assert "pack only" in get("/wiki/highland.html", c)[0]
+        assert "Floor one only" in get("/wiki/", c.replace(c[-4:], "AAAA"))[0], "a forged cookie is signed out"
+        world["open"] = False                            # Floor 1's boss has not died: no pack, whatever was reached
+        _floor_seen.clear()
+        assert "Floor one only" in get("/wiki/", c)[0], "never past the floors the tower has opened"
+        world.update(open=True, reached={11: 1, 12: 1})
+        _floor_seen.clear()
+        assert "Floor one only" in get("/wiki/", c)[0], "an account that reached only Floor 1 sees Floor 1"
+        world["reached"] = {11: 2}
+        _floor_seen.clear()
+        assert "Floor two pack" in get("/wiki/", c)[0]
+        get("/signout", c)
+        assert "Floor one only" in get("/wiki/", c)[0], "after signing out the old cookie is Floor 1"
+        assert pack_for(9) == 2 and pack_for(1) is None and pack_for("x") is None
+        for k in list(_fails):
+            _fails.pop(k, None)
+    finally:
+        srv.shutdown()
+        g.update(keep)
+        _web.clear()
+        _floor_seen.clear()
 
 
 def selftest_ask():

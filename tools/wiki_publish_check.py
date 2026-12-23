@@ -65,6 +65,8 @@ def forbidden_names() -> dict:
         for n in w.secret_words():
             if len(n) > 3:
                 out[n] = "a secret word (data/wiki_secrets.json or a secret)"
+        for n in w.locked_words():          # a floor the public copy does not show: its name, town and all on it
+            out.setdefault(n, "on a floor the public site does not show (Jay, 2026-12-23)")
     except Exception as e:  # noqa: BLE001  the check still runs on the files below
         print("wiki_publish_check: the wiki builder's hidden list did not load:", e)
     flags = json.loads((ROOT / "data" / "wiki_secrets.json").read_text(encoding="utf-8"))
@@ -77,12 +79,13 @@ def forbidden_names() -> dict:
         if p.exists():
             for m in re.finditer(r'\{\s*id\s*=\s*"((?:f\d+)?s\d+)"[^\n]*?\bname\s*=\s*"([^"]+)"', p.read_text(encoding="utf-8")):
                 out.setdefault(m.group(2), f"a secret ({f} {m.group(1)})")
-    # Floors 3 to 10: their names (lib/spirebound/floors.lua's name table); their monsters, NPCs and quests are in the
-    # wiki builder's hidden list above
+    # every floor the public copy does not show (data/wiki_secrets.json "released_floors"): its name too (Jay,
+    # 2026-12-23: a floor stays hidden until it is unlocked; the website shows the others to accounts that reached them)
     fl = (LIB / "floors.lua").read_text(encoding="utf-8")
+    shown = set(flags.get("released_floors", [1]))
     for n, name in re.findall(r'\[(\d+)\]\s*=\s*"([^"]+)"', fl):
-        if int(n) >= 3:
-            out.setdefault(name, f"the name of Floor {n}, not open")
+        if int(n) not in shown:
+            out.setdefault(name, f"the name of Floor {n}, not shown")
     return out
 
 

@@ -45,9 +45,10 @@ local function creatureSayCallback(npc, player, type, msg)
 	end
 	if lower == "list" or lower == "board" then
 		local lines = {}
+		local reached = SpireBroker.reachedOf(player) -- a floor not reached yet stays hidden (Jay, 2026-12-23)
 		for _, s in ipairs(SpireSecrets.list) do
 			local by = SpireSecrets.publicBy(s.id)
-			if by then
+			if by and SpireBroker.mayKnow(s.floor, reached) then
 				table.insert(lines, s.name .. " (Floor " .. s.floor .. "): " .. s.hint)
 			end
 		end
@@ -68,7 +69,12 @@ local function creatureSayCallback(npc, player, type, msg)
 				player:setBankBalance(player:getBankBalance() + pay)
 				player:kv():scoped("spirebound-informant"):set(s.id, os.time())
 				npcHandler:say("A pleasure. " .. pay .. " gold, straight to your bank.", npc, player)
-				Game.broadcastMessage(string.format("%s has sold word of %s on Floor %d! Ask Vesper in Hearthgate for directions.", player:getName(), s.name, s.floor), MESSAGE_EVENT_ADVANCE)
+				local news = string.format("%s has sold word of %s on Floor %d! Ask Vesper in Hearthgate for directions.", player:getName(), s.name, s.floor)
+				for _, p in ipairs(Game.getPlayers()) do -- only to those who have reached that floor (Jay, 2026-12-23)
+					if SpireBroker.mayKnow(s.floor, SpireBroker.reachedOf(p)) then
+						p:sendTextMessage(MESSAGE_EVENT_ADVANCE, news)
+					end
+				end
 				return true
 			end
 		end
