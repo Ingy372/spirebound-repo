@@ -9,9 +9,11 @@ function fromClient.onExtendedOpcode(player, op, buffer)
 	local picked = buffer:find('"picked"%s*:%s*1') ~= nil
 	local set = SpireI18n.fromClient(player:kv():scoped("spirebound-lang"):get("lang"), lang, picked)
 	if set and SpireI18n.setLang(player, set) then
-		SpireClient.send(player, { t = "lang", lang = set })
 		player:sendTextMessage(MESSAGE_STATUS, "Language set to " .. SpireI18n.LANGS[set] .. ".")
 	end
+	-- always answered: the client forgets the language when it reloads its modules (a pick of the language the
+	-- server already holds changed nothing here, and the Journal and windows stayed English until the next login)
+	SpireClient.send(player, { t = "lang", lang = SpireI18n.langOf(player) })
 	return true
 end
 fromClient:register()
