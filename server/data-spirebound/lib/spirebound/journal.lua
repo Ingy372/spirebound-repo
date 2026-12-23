@@ -126,6 +126,17 @@ SpireJournal.GROUP_LINES = {
 	"The Lost Patrol (Captain Dorrow) is for a party of four, and the Axe-Lord of the Stair for 4 to 6.",
 }
 
+-- The reward line of the current task: what its hand-in pays now, and whether it is one of today's daily tasks (Q170)
+function SpireJournal.taskReward(player, t)
+	local d = SpireTasks.dailyInfo(player)
+	local xp = SpireTasks.experience(t, player:getLevel(), nil, player)
+	local pts = t.points == 1 and "" or "s"
+	if d.left > 0 then
+		return string.format("Reward: %d gold, %d experience (daily task %d of %d), %d task point%s.", t.gold, xp, d.done + 1, d.total, t.points, pts)
+	end
+	return string.format("Reward: %d gold, %d experience, %d task point%s.", t.gold, xp, t.points, pts)
+end
+
 function SpireJournal.task(player)
 	local s = SpireTasks.scope(player)
 	local id = s:get("active")
@@ -135,7 +146,7 @@ function SpireJournal.task(player)
 	end
 	local n = s:get("kills") or 0
 	local lines = { string.format("%s: %d of %d defeated.", t.monster, math.min(n, t.count), t.count) }
-	table.insert(lines, n >= t.count and "Report to Taskmaster Rhen." or string.format("Reward: %d gold, %d experience, %d task point%s.", t.gold, SpireTasks.experience(t, player:getLevel()), t.points, t.points == 1 and "" or "s"))
+	table.insert(lines, n >= t.count and "Report to Taskmaster Rhen." or SpireJournal.taskReward(player, t))
 	return "Hunting task", lines
 end
 

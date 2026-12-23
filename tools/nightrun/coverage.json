@@ -306,6 +306,10 @@
    "test": "hunting tasks: the tester holds the task of the ground it hunts (taken before it leaves town, handed in on the next trip; head.py task_errand, Jay 2026-12-22)",
    "evidence": "hunting task (taken|handed in):"
   },
+  "tasks.lua (daily tasks)": {
+   "test": "the day's first three hand-ins pay as dailies and the count turns at the 10:00 save (head.py task_errand; Jay, Q170)",
+   "evidence": "TASKS daily [123] of 3 paid"
+  },
   "tasks_floors.lua": {
    "not_tested": "Floors 2-10: not open (Floor 1 first)"
   },

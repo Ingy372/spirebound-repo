@@ -89,6 +89,17 @@ RULES = [
  ("^Reward: (%d+) gold, (%d+) task points?%.$", "Recompensa: %1 de ouro, %2 ponto(s) de tarefa.", "Recompensa: %1 de oro, %2 punto(s) de tarea."),
  # a hunting task's reward line and its hand-in at the taskmaster (Jay, 2026-12-23: tasks pay experience too)
  ("^Reward: (%d+) gold, (%d+) experience, (%d+) task points?%.$", "Recompensa: %1 de ouro, %2 de experiência, %3 ponto(s) de tarefa.", "Recompensa: %1 de oro, %2 de experiencia, %3 punto(s) de tarea."),
+ # the day's first three hand-ins (Jay, Q170: daily tasks)
+ ("^Reward: (%d+) gold, (%d+) experience %(daily task (%d+) of (%d+)%), (%d+) task points?%.$", "Recompensa: %1 de ouro, %2 de experiência (tarefa diária %3 de %4), %5 ponto(s) de tarefa.", "Recompensa: %1 de oro, %2 de experiencia (tarea diaria %3 de %4), %5 punto(s) de tarea."),
+ ("^Good work: daily task (%d+) of (%d+)%. (%d+) gold in your backpack, (%d+) experience and (%d+) task points? %(you have (%d+)%)%.$",
+  "Bom trabalho: tarefa diária %1 de %2. %3 de ouro na sua mochila, %4 de experiência e %5 ponto(s) de tarefa (você tem %6).",
+  "Buen trabajo: tarea diaria %1 de %2. %3 de oro en tu mochila, %4 de experiencia y %5 punto(s) de tarea (tienes %6)."),
+ ("^Good work: daily task (%d+) of (%d+)%. (%d+) gold in your bank %(your backpack was full%), (%d+) experience and (%d+) task points? %(you have (%d+)%)%.$",
+  "Bom trabalho: tarefa diária %1 de %2. %3 de ouro no seu banco (sua mochila estava cheia), %4 de experiência e %5 ponto(s) de tarefa (você tem %6).",
+  "Buen trabajo: tarea diaria %1 de %2. %3 de oro en tu banco (tu mochila estaba llena), %4 de experiencia y %5 punto(s) de tarea (tienes %6)."),
+ ("^Good work: daily task (%d+) of (%d+)%. (%d+) gold in your backpack, (%d+) of it in your bank %(your backpack was full%), (%d+) experience and (%d+) task points? %(you have (%d+)%)%.$",
+  "Bom trabalho: tarefa diária %1 de %2. %3 de ouro na sua mochila, %4 dele no seu banco (sua mochila estava cheia), %5 de experiência e %6 ponto(s) de tarefa (você tem %7).",
+  "Buen trabajo: tarea diaria %1 de %2. %3 de oro en tu mochila, %4 de él en tu banco (tu mochila estaba llena), %5 de experiencia y %6 punto(s) de tarea (tienes %7)."),
  ("^Good work%. (%d+) gold in your backpack, (%d+) experience and (%d+) task points? %(you have (%d+)%)%.$",
   "Bom trabalho. %1 de ouro na sua mochila, %2 de experiência e %3 ponto(s) de tarefa (você tem %4).",
   "Buen trabajo. %1 de oro en tu mochila, %2 de experiencia y %3 punto(s) de tarea (tienes %4)."),

@@ -49,7 +49,19 @@ TASK_POINTS = {"camp": 1, "elite": 2, "apex": 3}
 # a climber who only ever hunts with tasks still takes at least TASK_CLIMB_FLOOR of each floor's planned hours.
 # (Claude's call, Jay can veto: Q in QUESTIONS.md.)
 TASK_XP_SHARE = 0.2
-TASK_CLIMB_FLOOR = 0.8
+# Jay, 2026-12-23 (Q170): "the first 3 tasks you completed were called daily tasks, and they gave a huge chunk of xp.
+# every task after the dailies just gave you a scaled amount of xp like you explained"; "yes, three dailies total. one
+# at 100, two at 70". Per character, per day (the day turns at the 10:00 server save), counted at hand-in: the first
+# hand-in pays 100% of its kills' base experience, the second and third 70%, every later one TASK_XP_SHARE.
+TASK_DAILY = (1.0, 0.7, 0.7)
+# The guard: hunting with tasks (1, 2 or 8 hours a day) must still take this share of a floor's planned hours. The
+# planned hours are the pace without tasks; the dailies make task hunters faster on purpose (Jay, 2026-12-23: "accept
+# the faster pace. we can always adjust later if it turns out to not be the right call"). Was 0.8 with the plain fifth;
+# with 100/70/70 the slowest-playing climber (1 hour a day) reaches 57% of Floor 2's hours, so the line is 0.55.
+TASK_CLIMB_FLOOR = 0.55
+TASK_CLIMB_WARN_ONLY = False    # True reports a shortfall as a warning instead of failing the check
+TASK_HOURS_A_DAY = (1, 2, 8)    # the players the guard models: one, two and eight hours of hunting a day, with tasks
+WARNINGS = []                   # what --check reports without failing
 HOUSE_HOURS = (2, 20)         # a typical house in a floor's town should cost 2-20 hours of that floor's coins
 HOUSE_TARGET = 8              # R10c: floors 2-10 price their houses at about this many hours of that floor's coins
 TOWN_OF_FLOOR = {1: 1}        # floor -> town id (floors 2-10: town n + 1, see maps/layout_floor.py)
@@ -296,6 +308,33 @@ def coin_value(loot, rate=1.0):
     return v
 
 
+def task_pay(kill_xp, nth):
+    """The base experience the nth hand-in of the day pays (1 = the first) for a task whose kills gave kill_xp."""
+    return int(kill_xp * (TASK_DAILY[nth - 1] if nth <= len(TASK_DAILY) else TASK_XP_SHARE))
+
+
+def task_day_hours(band_hours, task_hours, hours_a_day):
+    """Hours to climb a band of band_hours plain hunting for someone who hunts hours_a_day with a task always taken:
+    each day's whole tasks pay the dailies first, then the share, each as a part of the kills' own experience."""
+    n = int(hours_a_day / task_hours + 1e-9)
+    paid = sum(TASK_DAILY[i] if i < len(TASK_DAILY) else TASK_XP_SHARE for i in range(n))
+    return band_hours / (1 + paid * task_hours / hours_a_day)
+
+
+def task_hours_by_floor(rows, tasks):
+    """Per floor: the average task's hours (its count at the floor's kills an hour), and the climb in hours for each of
+    TASK_HOURS_A_DAY."""
+    out = {}
+    for r in rows:
+        mine = [t for t in tasks if t.get("floor") == r["floor"] and not t.get("dusk")]
+        if not mine or not r["kills_h"]:
+            continue
+        th = sum(t["count"] for t in mine) / len(mine) / r["kills_h"]
+        out[r["floor"]] = dict(task_hours=th, plain=r["band_hours"],
+                               climb={h: task_day_hours(r["band_hours"], th, h) for h in TASK_HOURS_A_DAY})
+    return out
+
+
 def task_xp(count, monster_xp):
     """A task's base experience on hand-in: TASK_XP_SHARE of the base experience of the kills it asks for (the game
     multiplies it by the climber's stage at hand-in, as it does a kill's)."""
@@ -377,11 +416,15 @@ def rows_and_problems(monsters, floors, prices, houses, tasks):
         xp_cap = task_xp(t["count"], m["xp"])
         if t.get("xp", 0) > xp_cap:
             problems.append(f"task {t['id']}: pays {t['xp']} base experience, more than {TASK_XP_SHARE:.0%} of its kills' ({xp_cap})")
-    for r in rows:   # a climber who hunts only with tasks: every kill earns 1 + TASK_XP_SHARE times as much
-        with_tasks = r["band_hours"] / (1 + TASK_XP_SHARE)
-        if with_tasks < TASK_CLIMB_FLOOR * TARGETS[r["floor"]]["hours"]:
-            problems.append(f"Floor {r['floor']}: hunting only with tasks climbs its levels in {with_tasks:.1f} hours, "
-                            f"under {TASK_CLIMB_FLOOR:.0%} of its {TARGETS[r['floor']]['hours']}-hour target")
+        if t.get("killxp") is not None and t["killxp"] != t["count"] * m["xp"]:
+            problems.append(f"task {t['id']}: its kills' experience is {t['killxp']}, want {t['count'] * m['xp']}")
+    WARNINGS.clear()
+    for n, v in task_hours_by_floor(rows, tasks).items():   # someone who hunts 1, 2 or 8 hours a day, always with a task
+        for h, climb in v["climb"].items():
+            if climb < TASK_CLIMB_FLOOR * TARGETS[n]["hours"]:
+                line = (f"Floor {n}: hunting {h} hour{'s' if h > 1 else ''} a day with tasks climbs its levels in {climb:.1f} "
+                        f"hours, under {TASK_CLIMB_FLOOR:.0%} of its {TARGETS[n]['hours']}-hour target")
+                (WARNINGS if TASK_CLIMB_WARN_ONLY else problems).append(line)
     for name, (buy, sell) in prices.get("_pairs", {}).items():
         if sell and buy and sell >= buy:
             problems.append(f"price loop: {name} sells for {sell} but can be bought for {buy}")
@@ -490,7 +533,7 @@ def floor_tasks(monsters, floors):
             step = 100 if cap >= 2000 else 10
             gold = max(step, int(cap * 0.8) // step * step)
             out.append(dict(id=f"t{n}_{re.sub(r'[^a-z]', '', name.lower())}", floor=n, monster=name, count=count,
-                            gold=gold, points=points, xp=task_xp(count, m["xp"]), cap=cap))
+                            gold=gold, points=points, xp=task_xp(count, m["xp"]), killxp=count * m["xp"], cap=cap))
     return out
 
 
@@ -505,11 +548,15 @@ def write(rows, problems, tasks):
         w.writerows(rows)
     lua = ["-- GENERATED by tools/balance.py (roadmap R10). Do not edit by hand.",
            "-- Every floor's hunting tasks: one per monster that spawns there; each pays 80% of the most the check allows.",
+           "-- The experience a hand-in pays: the day's first hand-ins pay DAILY's shares of the task's kills' base experience",
+           "-- (killXp), every later one SHARE; times the climber's stage (Jay, Q170).",
+           f"SpireTasks.DAILY = {{ {', '.join(repr(x) for x in TASK_DAILY)} }}",
+           f"SpireTasks.SHARE = {TASK_XP_SHARE!r}",
            "SpireTasks.floorList = {"]
     for t in tasks:
         if True:
             lua.append(f'\t{{ id = "{t["id"]}", floor = {t["floor"]}, monster = "{t["monster"]}", count = {t["count"]}, '
-                       f'gold = {t["gold"]}, points = {t["points"]}, xp = {t["xp"]} }},')
+                       f'gold = {t["gold"]}, points = {t["points"]}, xp = {t["xp"]}, killXp = {t["killxp"]} }},')
     lua.append("}")
     lua.append("for _, t in ipairs(SpireTasks.floorList) do\n\ttable.insert(SpireTasks.list, t)\nend")
     (ROOT / "server/data-spirebound/lib/spirebound/tasks_floors.lua").write_text("\n".join(lua) + "\n", encoding="utf-8")
@@ -559,9 +606,19 @@ def write(rows, problems, tasks):
           f"- Supplies never eat more than {SUPPLY_MAX_SHARE:.0%} of the coins.",
           f"- A typical house on Floors 1-2 costs {HOUSE_HOURS[0]}-{HOUSE_HOURS[1]} hours of hunting.",
           f"- A hunting task pays at most {TASK_GOLD_SHARE:.0%} of what the hunting time it takes earns on its floor.",
-          f"- A hunting task pays {TASK_XP_SHARE:.0%} of its kills' base experience on hand-in (times the climber's stage), and a "
-          f"climber who hunts only with tasks still takes at least {TASK_CLIMB_FLOOR:.0%} of each floor's planned hours.",
+          f"- A hunting task's hand-in pays part of its kills' base experience (times the climber's stage): the day's first three "
+          f"(the daily tasks) {', '.join(f'{x:.0%}' for x in TASK_DAILY)}, every later one {TASK_XP_SHARE:.0%} (Jay, Q170). "
+          f"Hunting with tasks should still take {TASK_CLIMB_FLOOR:.0%} of each floor's planned hours"
+          + (" (reported as a warning until Jay decides)." if TASK_CLIMB_WARN_ONLY else "."),
           "- No shop sells anything back for as much as it charges.", "",
+          "## Climbing with hunting tasks (Jay, Q170)",
+          "Hours to climb each floor's levels for someone who always hunts with a task, by hours of hunting a day "
+          "(each task takes the floor's average task time; the dailies come first each day):", "",
+          "| Floor | Without tasks | A task takes | " + " | ".join(f"{h} h a day" for h in TASK_HOURS_A_DAY) + " | Target |",
+          "|---" * (4 + len(TASK_HOURS_A_DAY)) + "|",
+          *[f"| {n} | {v['plain']:.1f} h | {v['task_hours'] * 60:.0f} min | " + " | ".join(f"{v['climb'][h]:.1f} h" for h in TASK_HOURS_A_DAY)
+            + f" | {TARGETS[n]['hours']} h |" for n, v in task_hours_by_floor(rows, tasks).items()], "",
+          *([f"**Warnings (the guard, {TASK_CLIMB_FLOOR:.0%} of the target):**"] + ["- " + w for w in WARNINGS] + [""] if WARNINGS else []),
           "## Checks", "All checks pass." if not problems else "**Problems:**\n" + "\n".join("- " + p for p in problems)]
     (ROOT / "BALANCE.md").write_text("\n".join(L) + "\n", encoding="utf-8")
 
@@ -947,11 +1004,16 @@ def main(argv):
         greedy_xp = tasks + [dict(id="t_greedy_xp", monster=m0, count=10, gold=1, xp=10 * monsters[m0]["xp"])]
         _rows, probs = rows_and_problems(monsters, floors, prices, houses, greedy_xp)
         assert any("t_greedy_xp" in p for p in probs), "the check must fail on a task that pays too much experience"
-        global TASK_XP_SHARE
-        was, TASK_XP_SHARE = TASK_XP_SHARE, 0.6   # a share that makes task hunting outrun the planned hours must fail
+        global TASK_XP_SHARE, TASK_CLIMB_WARN_ONLY
+        was, TASK_XP_SHARE, warn = TASK_XP_SHARE, 3.0, TASK_CLIMB_WARN_ONLY   # tasks that outrun a floor's hours...
+        TASK_CLIMB_WARN_ONLY = False
         _rows, probs = rows_and_problems(monsters, floors, prices, houses, tasks)
-        TASK_XP_SHARE = was
-        assert any("hunting only with tasks" in p for p in probs), "the check must fail when tasks outrun a floor's hours"
+        assert any("a day with tasks" in p for p in probs), "...must fail the check when the guard is on"
+        TASK_CLIMB_WARN_ONLY = True
+        _rows, probs = rows_and_problems(monsters, floors, prices, houses, tasks)
+        assert not any("a day with tasks" in p for p in probs) and WARNINGS, "...and only warn while it is a warning"
+        TASK_XP_SHARE, TASK_CLIMB_WARN_ONLY = was, warn
+        assert task_pay(1000, 1) == 1000 and task_pay(1000, 3) == 700 and task_pay(1000, 4) == int(1000 * TASK_XP_SHARE)
         # QA5: broken weapon-quality entries must fail the check (and the real ones pass)
         assert not quality_problems(), quality_problems()
         broken = {"QUALITY": {"poor": 0.95, "average": 1.0, "fine": 1.05, "masterwork": 1.30}}   # Masterwork worth 7 tiers
@@ -1053,6 +1115,8 @@ def main(argv):
     problems += fold_problems()
     write(rows, problems, tasks)
     print(f"wrote BALANCE.md, data/balance_floors.csv and tasks_floors.lua ({len(rows)} floors, {len(tasks)} tasks)")
+    if WARNINGS:
+        print("BALANCE WARNINGS (not failing):\n" + "\n".join(WARNINGS))
     if problems:
         print("BALANCE PROBLEMS:\n" + "\n".join(problems))
         if "--check" in argv:

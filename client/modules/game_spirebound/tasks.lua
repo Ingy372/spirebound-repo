@@ -51,7 +51,13 @@ function SpireTasksUi.show(data)
   end
   win:setText(data.master and string.format(label('tasksMaster', '%s - Floor %d hunting tasks'), data.master, data.floor or 0)
     or label('tasksTitle', 'Hunting Tasks'))
-  win:getChildById('points'):setText(string.format(label('taskPoints', 'Task points: %d        Pick a task:'), data.points or 0))
+  local d = type(data.daily) == 'table' and data.daily or nil
+  local pts = string.format(label('taskPoints', 'Task points: %d        Pick a task:'), data.points or 0)
+  if d then -- Jay, Q170: the day's first three hand-ins are daily tasks and pay most
+    pts = string.format(label('taskDailyLeft', 'Daily tasks left: %d of %d (next: %d%% of its kills\' exp)'),
+      d.left or 0, d.total or 0, d.nextShare or 0) .. '        ' .. pts
+  end
+  win:getChildById('points'):setText(pts)
 
   local box = win:getChildById('activeBox')
   local a = data.active

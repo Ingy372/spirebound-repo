@@ -79,6 +79,8 @@ SpireTest.add("tasks: take, hunt, report through Taskmaster Rhen's menu", functi
 	for _, t in ipairs(SpireTasks.list) do s:remove("done_" .. t.id) end
 	s:remove("active")
 	s:set("points", 0)
+	s:remove("daily_day") -- a new day: three daily tasks waiting
+	s:remove("daily_n")
 	local m = SpireTasks.menu(p, 1)
 	SpireTest.eq(m.master, "Taskmaster Rhen", "menu is Rhen's")
 	SpireTest.eq(#m.list, 28 + #SpireDuskData.tasks, "28 tasks listed, and the two Dusk tasks")
@@ -94,12 +96,16 @@ SpireTest.add("tasks: take, hunt, report through Taskmaster Rhen's menu", functi
 	SpireTest.eq(m.active.kills, t.count, "menu shows the hunt done")
 	local xpRow
 	for _, row in ipairs(m.list) do if row.id == "t1_meadowwolf" then xpRow = row.xp end end
-	local want = math.floor(t.xp * getRateFromTable(experienceStages, 5, 1))
+	local want = math.floor(t.killXp * getRateFromTable(experienceStages, 5, 1)) -- the day's first: a daily task, 100%
 	SpireTest.eq(want > 0, true, "the Meadow Wolf task pays experience (Jay, 2026-12-23)")
+	SpireTest.eq(SpireTasks.menu(p, 1).daily.left, 3, "three daily tasks waiting (Jay, Q170)")
 	SpireTest.eq(xpRow, want, "the menu shows the experience at the climber's stage")
 	SpireTest.eq(m.active.xp, want, "the current task shows it too")
 	SpireTest.eq((SpireTasks.report(p)), true, "report it")
-	SpireTest.eq(p.xp, want, "the hand-in paid the task's experience times the stage")
+	SpireTest.eq(p.xp, want, "the first hand-in of the day paid all of its kills' experience times the stage")
+	local d = SpireTasks.menu(p, 1).daily
+	SpireTest.eq(d.left, 2, "two daily tasks left")
+	SpireTest.eq(d.nextShare, 70, "the next pays 70%")
 	SpireTest.eq(SpireTest.coinValue(p.bp), t.gold, "paid the task's gold into the backpack (Q76)")
 	SpireTest.eq(p.money, 0, "not into the bank")
 	SpireTest.eq(s:get("points"), t.points, "task points added")
@@ -157,7 +163,14 @@ SpireTest.add("tasks: every hunting task pays experience on hand-in", function()
 		local mt = not t.dusk and MonsterType(t.monster)
 		if mt then
 			SpireTest.eq(t.xp, math.floor(0.2 * t.count * mt:experience()), t.id .. ": a fifth of its kills' base experience")
+			SpireTest.eq(t.killXp, t.count * mt:experience(), t.id .. ": its kills' base experience")
 		end
 	end
-	SpireTest.eq(SpireTasks.experience({ xp = 100 }, 50), 100 * getRateFromTable(experienceStages, 50, 1), "times the stage")
+	local st = getRateFromTable(experienceStages, 50, 1)
+	local k = { killXp = 1000 }
+	SpireTest.eq(SpireTasks.experience(k, 50, 1), 1000 * st, "daily task 1: all of the kills' experience, times the stage")
+	SpireTest.eq(SpireTasks.experience(k, 50, 2), 700 * st, "daily task 2: 70%")
+	SpireTest.eq(SpireTasks.experience(k, 50, 3), 700 * st, "daily task 3: 70%")
+	SpireTest.eq(SpireTasks.experience(k, 50, 4), 200 * st, "the fourth and later: a fifth")
+	SpireTest.eq(SpireTasks.dayNumber(10 * 3600 + 86400) - SpireTasks.dayNumber(10 * 3600 + 86400 - 1), 1, "the day turns at the 10:00 save")
 end)

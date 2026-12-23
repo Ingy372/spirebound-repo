@@ -34,8 +34,37 @@ function SpireTasks.stage(level)
 	return 1
 end
 
-function SpireTasks.experience(t, level)
-	return math.floor((t.xp or 0) * SpireTasks.stage(level))
+-- Daily tasks (Jay, 2026-12-23, Q170: "yes, three dailies total. one at 100, two at 70"): a character's first hand-ins
+-- of the day pay SpireTasks.DAILY's shares of the task's kills' base experience (killXp), every later one SHARE. The
+-- day turns at the 10:00 server save (SpireBoost.dayNumber); the shares are written by tools/balance.py.
+function SpireTasks.share(nth)
+	local daily = SpireTasks.DAILY or {}
+	return daily[nth] or SpireTasks.SHARE or 0.2
+end
+
+function SpireTasks.dayNumber(now)
+	return math.floor(((now or os.time()) - 10 * 3600) / 86400)
+end
+
+-- How many tasks this character has handed in today
+function SpireTasks.handedToday(player, now)
+	local s = SpireTasks.scope(player)
+	if s:get("daily_day") ~= SpireTasks.dayNumber(now) then return 0 end
+	return s:get("daily_n") or 0
+end
+
+-- The experience the nth hand-in of the day pays for task t (nth: the next hand-in when left out)
+function SpireTasks.experience(t, level, nth, player)
+	nth = nth or (player and SpireTasks.handedToday(player) + 1) or (#(SpireTasks.DAILY or {}) + 1)
+	local kill = t.killXp or math.floor((t.xp or 0) / (SpireTasks.SHARE or 0.2) + 0.5)
+	return math.floor(kill * SpireTasks.share(nth) * SpireTasks.stage(level))
+end
+
+-- What the menu and the Journal say about today's dailies: how many are left and what the next hand-in pays
+function SpireTasks.dailyInfo(player)
+	local n = SpireTasks.handedToday(player)
+	local total = #(SpireTasks.DAILY or {})
+	return { left = math.max(0, total - n), total = total, nextShare = math.floor(SpireTasks.share(n + 1) * 100 + 0.5), done = n }
 end
 
 function SpireTasks.forFloor(n)
@@ -108,9 +137,14 @@ function SpireTasks.report(player)
 	s:set("done_" .. t.id, os.time())
 	s:set("points", (s:get("points") or 0) + t.points)
 	local bag, bank = SpireGive.gold(player, t.gold) -- the bank only if the backpack is full (tester 2026-11-26; Q76)
-	local xp = SpireTasks.experience(t, player:getLevel())
+	local nth = SpireTasks.handedToday(player) + 1
+	local xp = SpireTasks.experience(t, player:getLevel(), nth)
+	s:set("daily_day", SpireTasks.dayNumber())
+	s:set("daily_n", nth)
 	if xp > 0 then player:addExperience(xp, true) end
-	return true, string.format("Good work. %d gold %s, %d experience and %d task point%s (you have %d).", t.gold, SpireGive.goldWhere(bag, bank), xp, t.points, t.points > 1 and "s" or "", s:get("points"))
+	local total = #(SpireTasks.DAILY or {})
+	local head = nth <= total and string.format("Good work: daily task %d of %d.", nth, total) or "Good work."
+	return true, string.format("%s %d gold %s, %d experience and %d task point%s (you have %d).", head, t.gold, SpireGive.goldWhere(bag, bank), xp, t.points, t.points > 1 and "s" or "", s:get("points"))
 end
 
 function SpireTasks.cancel(player)
@@ -221,16 +255,16 @@ function SpireTasks.menu(player, floor)
 			look = { o.lookType or 0, o.lookHead or 0, o.lookBody or 0, o.lookLegs or 0, o.lookFeet or 0 }
 		end
 		local lo, hi = SpireTasks.levels(t)
-		table.insert(rows, { id = t.id, monster = t.monster, count = t.count, gold = t.gold, points = t.points, status = status, xp = SpireTasks.experience(t, player:getLevel()),
+		table.insert(rows, { id = t.id, monster = t.monster, count = t.count, gold = t.gold, points = t.points, status = status, xp = SpireTasks.experience(t, player:getLevel(), nil, player),
 			wait = wait, look = look, lo = lo or false, hi = hi or false, fit = SpireTasks.fit(lo, hi, player:getLevel()) })
 	end
 	SpireTasks.sortForLevel(rows)
 	local active = nil
 	if activeTask then
-		active = { id = activeTask.id, monster = activeTask.monster, count = activeTask.count, kills = math.min(s:get("kills") or 0, activeTask.count), floor = activeTask.floor, gold = activeTask.gold, points = activeTask.points, xp = SpireTasks.experience(activeTask, player:getLevel()) }
+		active = { id = activeTask.id, monster = activeTask.monster, count = activeTask.count, kills = math.min(s:get("kills") or 0, activeTask.count), floor = activeTask.floor, gold = activeTask.gold, points = activeTask.points, xp = SpireTasks.experience(activeTask, player:getLevel(), nil, player) }
 	end
 	return {
-		t = "tasks", master = SpireTasks.MASTERS[floor], floor = floor, points = s:get("points") or 0,
+		t = "tasks", master = SpireTasks.MASTERS[floor], floor = floor, points = s:get("points") or 0, daily = SpireTasks.dailyInfo(player),
 		list = rows, active = active or false,
 	}
 end

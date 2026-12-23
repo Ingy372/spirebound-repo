@@ -84,8 +84,24 @@ Measured again after the change (`docs/playtests/measure/before_vs_after.md`):
 - Supplies never eat more than 60% of the coins.
 - A typical house on Floors 1-2 costs 2-20 hours of hunting.
 - A hunting task pays at most 30% of what the hunting time it takes earns on its floor.
-- A hunting task pays 20% of its kills' base experience on hand-in (times the climber's stage), and a climber who hunts only with tasks still takes at least 80% of each floor's planned hours.
+- A hunting task's hand-in pays part of its kills' base experience (times the climber's stage): the day's first three (the daily tasks) 100%, 70%, 70%, every later one 20% (Jay, Q170). Hunting with tasks should still take 55% of each floor's planned hours.
 - No shop sells anything back for as much as it charges.
+
+## Climbing with hunting tasks (Jay, Q170)
+Hours to climb each floor's levels for someone who always hunts with a task, by hours of hunting a day (each task takes the floor's average task time; the dailies come first each day):
+
+| Floor | Without tasks | A task takes | 1 h a day | 2 h a day | 8 h a day | Target |
+|---|---|---|---|---|---|---|
+| 1 | 15.3 h | 10 min | 10.3 h | 11.4 h | 12.4 h | 12 h |
+| 2 | 16.0 h | 19 min | 9.1 h | 10.9 h | 12.6 h | 16 h |
+| 3 | 16.0 h | 21 min | 10.1 h | 10.8 h | 12.5 h | 16 h |
+| 4 | 18.0 h | 22 min | 11.1 h | 11.9 h | 14.1 h | 18 h |
+| 5 | 22.0 h | 23 min | 13.4 h | 14.4 h | 17.1 h | 22 h |
+| 6 | 26.0 h | 23 min | 15.7 h | 16.9 h | 20.3 h | 26 h |
+| 7 | 30.0 h | 23 min | 18.1 h | 19.4 h | 23.4 h | 30 h |
+| 8 | 35.0 h | 23 min | 21.0 h | 22.6 h | 27.3 h | 35 h |
+| 9 | 40.0 h | 24 min | 24.0 h | 25.8 h | 31.1 h | 40 h |
+| 10 | 45.0 h | 24 min | 26.8 h | 28.9 h | 34.9 h | 45 h |
 
 ## Checks
 All checks pass.

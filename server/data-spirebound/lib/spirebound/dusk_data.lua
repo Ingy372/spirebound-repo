@@ -18,8 +18,8 @@ SpireDuskData = {
 	},
 	order = { "burrow_hills", "wolf_copse", "reed_marsh", "thornsnap_hollow", "shard_fields", "bandit_road", "old_quarry", "fallen_bastion" },
 	tasks = {
-		{ id = "t1_dusk", monster = "Dusk-touched monster", count = 60, points = 3, kind = "dusk", gold = 1000, xp = 1502, minLevel = 30 },
-		{ id = "t1_duskelite", monster = "Dusk elite", count = 2, points = 4, kind = "elite", gold = 1700, xp = 1052, minLevel = 30 },
+		{ id = "t1_dusk", monster = "Dusk-touched monster", count = 60, points = 3, kind = "dusk", gold = 1000, xp = 1502, killXp = 7513, minLevel = 30 },
+		{ id = "t1_duskelite", monster = "Dusk elite", count = 2, points = 4, kind = "elite", gold = 1700, xp = 1052, killXp = 5260, minLevel = 30 },
 	},
 	errands = {
 		e1_shadow = { level = 31, minutes = 10, gold = 3000, exp = 4300 },

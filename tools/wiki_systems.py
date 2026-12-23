@@ -651,20 +651,23 @@ class Pages:
         lst = [t for t in L.array(tab("tasks_floors.lua", "SpireTasks.floorList =")) if isinstance(t, dict) and t.get("floor") == 1]
         shop = re.findall(r'\{ name = "([^"]+)", points = (\d+)', src("task_shop.lua"))
         stage = __import__("balance").stage
-        def xp_at(t):   # what the hand-in pays at the lowest level of its floor's band (the game: base times your stage)
-            return int(t.get("xp", 0)) * stage({1: 9}.get(t["floor"], 35))
-        rows = [[self.mon(t["monster"]), str(t["count"]), f"{n(t['gold'])} gold", n(xp_at(t)), str(t["points"])] for t in lst if not self.is_hidden(t["monster"])]
+        def xp_at(t, key="xp"):   # what a hand-in pays at the lowest level of its floor's band (base times your stage)
+            return int(t.get(key, 0)) * stage({1: 9}.get(t["floor"], 35))
+        rows = [[self.mon(t["monster"]), str(t["count"]), f"{n(t['gold'])} gold", n(xp_at(t, "killXp")), n(xp_at(t)), str(t["points"])]
+                for t in lst if not self.is_hidden(t["monster"])]
         body = (f"<p>{self.npc(master)} hands out <b>hunting tasks</b>: kill a number of one monster, then come back for gold, "
                 f"experience and task points. One task at a time; each task can be done again {mins(cool)} after you last took it.</p>"
-                "<p>The experience is a fifth of what the kills themselves gave, so hunting with a task earns about a fifth more "
-                "experience an hour than hunting without one. Like a kill's, it grows with your experience stage: the table "
-                "shows it at level 9, and the taskmaster's list shows what it pays you.</p>"
-                + self.w.table(["Monster", "Kills", "Pays", "Experience", "Task points"], rows)
+                "<p><b>Daily tasks:</b> your first three hand-ins each day are daily tasks. The first pays as much experience "
+                "as its kills gave you, the second and third 70% of it; every hand-in after that pays a fifth. The day starts "
+                "again at the 10:00 server save. Like a kill's, the experience grows with your experience stage: the table "
+                "shows it at level 9, and the taskmaster's list shows what your next hand-in pays.</p>"
+                + self.w.table(["Monster", "Kills", "Pays", "Experience (first daily)", "Experience (after the dailies)", "Task points"], rows)
                 + "<h2>The task point shop</h2><p>Say <code>!taskshop</code> to spend task points:</p>"
                 + self.w.table(["Reward", "Points"], [[e(nm), p] for nm, p in shop]))
         self.add("Rewards", "mech-tasks.html", "Hunting tasks", body,
                  {"taskmaster": master, "repeat_hours": cool // 3600, "tasks": [{"monster": t["monster"], "count": t["count"], "gold": t["gold"],
                                                                                     "experience_at_level_9": xp_at(t),
+                                                                                    "first_daily_experience_at_level_9": xp_at(t, "killXp"),
                                                                                     "points": t["points"]} for t in lst if not self.is_hidden(t["monster"])],
                   "shop": [{"reward": nm, "points": int(p)} for nm, p in shop]}, "task taskmaster points taskshop")
 

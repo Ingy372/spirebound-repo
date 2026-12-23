@@ -343,7 +343,13 @@ function cmd.onSay(player, words, param)
 			s:set("kills", tk.count - 1)
 			taskBefore = taskBefore or {}
 			taskBefore[pid] = { id = tk.id, xp = player:getExperience(), money = player:getMoney() + player:getBankBalance(),
-				points = s:get("points") or 0, want = SpireTasks.experience(tk, player:getLevel()), gold = tk.gold, level = player:getLevel() }
+				points = s:get("points") or 0, want = SpireTasks.experience(tk, player:getLevel(), nil, player), gold = tk.gold, level = player:getLevel(),
+				nth = SpireTasks.handedToday(player) + 1, share = math.floor(SpireTasks.share(SpireTasks.handedToday(player) + 1) * 100 + 0.5) }
+		end
+		if rest == "reset" then -- the 10:00 server save has passed: the day's count belongs to yesterday
+			s:set("daily_day", SpireTasks.dayNumber() - 1)
+			out("fb2taskreset", player, { today = SpireTasks.handedToday(player), left = SpireTasks.dailyInfo(player).left })
+			return true
 		end
 		if rest == "mark" and taskBefore[pid] then -- just before the report: the kill's own experience is not the task's
 			local b = taskBefore[pid]
@@ -353,7 +359,8 @@ function cmd.onSay(player, words, param)
 		out("fb2task", player, { active = tk and tk.id or "-", kills = s:get("kills") or 0, count = tk and tk.count or 0,
 			task = b.id or "-", gainedxp = b.xp and (player:getExperience() - b.xp) or -1, wantxp = b.want or -1,
 			gainedgold = b.money and (player:getMoney() + player:getBankBalance() - b.money) or -1, gold = b.gold or -1,
-			points = (s:get("points") or 0) - (b.points or 0), level = b.level or player:getLevel() })
+			points = (s:get("points") or 0) - (b.points or 0), level = b.level or player:getLevel(),
+			nth = b.nth or -1, share = b.share or -1, today = SpireTasks.handedToday(player), left = SpireTasks.dailyInfo(player).left })
 	elseif c == "highrest" then -- Floor 2 open on this test copy (else the floor guard sends a bot in Highrest back)
 		if not Floors.isOpen(2) then Floors.recordClear(1, { player:getName() }, player:getName(), 0) end
 		out("fb2highrest", player, { open = Floors.isOpen(2) and 1 or 0 })

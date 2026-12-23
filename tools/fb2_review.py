@@ -261,6 +261,44 @@ CASES.append(dict(name="TASKXP a hunting task pays experience at Taskmaster Rhen
                   logins=task_steps(), check=task_check))
 
 
+# Jay, Q170 (2026-12-23): "yes, three dailies total. one at 100, two at 70". Four hand-ins at Rhen in one day (four
+# different tasks: each can be done once a day), then the day turns over (the 10:00 save, set back by the test) and a
+# fifth: they must pay 100%, 70%, 70%, a fifth, then 100% again of each task's kills' experience, times the stage.
+DAILY_RUN = [("field rat", "Field Rat", 40), ("hopper toad", "Hopper Toad", 60), ("sproutling", "Sproutling", 60),
+             ("meadow wolf", "Meadow Wolf", 120), ("meadow wasp", "Meadow Wasp", 60)]
+DAILY_WANT = [100, 70, 70, 20, 100]
+
+
+def daily_steps():
+    s = [(3, "say", "/s0 arm"), (1, "say", "/uk skill 65 12")]
+    for i, (word, name, hp) in enumerate(DAILY_RUN):
+        if i == 4:
+            s.append((1, "say", "/fb2 task reset"))
+        s += rhen(word) + [(1, "npc", "bye"), (1, "say", "/fb2 task short"), (1, "say", "/fb2 go"), (1, "say", "/fb2 heal"),
+                           (1, "say", "/fb2 foe %s %d" % (name, hp)), (0.5, "chase", ""), (0.5, "attackfile", "{sparfile}")]
+        s += [(1.0, "say", ("heavy strike", "rending blow")[k % 2]) for k in range(5)]
+        s += [(1, "say", "/fb2 finish"), (1.5, "say", "/fb2 read")]
+        s += rhen() + [(1, "say", "/fb2 task mark"), (1, "npc", "report"), (2, "say", "/fb2 task paid"), (1, "npc", "bye")]
+    return [s]
+
+
+def daily_check(L):
+    paid = [kv for w, kv in L if w == "fb2task" and kv.get("active") == "-" and int(kv.get("gainedxp", -1)) >= 0]
+    if len(paid) < len(DAILY_RUN):
+        return False, "only %d hand-ins read: %s" % (len(paid), [w for w, _ in L][-12:])
+    ok, notes = True, []
+    for (word, _n, _h), want, kv in zip(DAILY_RUN, DAILY_WANT, paid):
+        good = int(kv["share"]) == want and int(kv["gainedxp"]) == int(kv["wantxp"]) > 0
+        ok = ok and good
+        notes.append("%s %s: hand-in %s paid %s experience (%s%%, want %s%%)" % ("ok" if good else "WRONG", word, kv["nth"],
+                                                                                 kv["gainedxp"], kv["share"], want))
+    return ok, "; ".join(notes) + "; dailies left after the last: %s" % paid[-1]["left"]
+
+
+CASES.append(dict(name="TASKDAILY four hand-ins at Rhen in a day, then a new day", voc=4, level=12, stay=3,
+                  logins=daily_steps(), check=daily_check))
+
+
 # J5c (crafting played through its real path): a bot of the crafter's floor walks to each crafter, asks for its list,
 # asks for each recipe with an empty bag (refused: nothing made, nothing taken), then with the recipe's materials and fee
 # handed over (made: the count, or the addon; the materials and the fee taken). Floor 1's four crafters and Floor 2's

@@ -238,13 +238,15 @@ def band_task_rows():
         if t["kind"] == "dusk":
             hours = t["count"] / kph
             xp = task_xp(t["count"], dusk_kill_xp)
+            killxp = int(t["count"] * dusk_kill_xp)
         else:   # one elite = one writ's 30 Dusk kills plus the fight
             hours = t["count"] * (ELITE_AFTER / kph + 0.1)
             xp = task_xp(t["count"], elite_xp())
+            killxp = t["count"] * elite_xp()
         cap = TASK_GOLD_SHARE * gold_h * hours
         step = 100 if cap >= 2000 else 10
         # Jay, 2026-12-23: tasks pay experience too (the share is tools/balance.py's TASK_XP_SHARE)
-        rows.append(dict(t, gold=max(step, int(cap * 0.8) // step * step), xp=xp, cap=round(cap), minLevel=MIN_LEVEL))
+        rows.append(dict(t, gold=max(step, int(cap * 0.8) // step * step), xp=xp, killXp=killxp, cap=round(cap), minLevel=MIN_LEVEL))
     return rows
 
 

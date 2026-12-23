@@ -104,14 +104,6 @@ DESIGN 3.2 promised these two and they were never built. They now are:
 - **Jay (2026-12-23, afternoon):** "q169 still waiting to see the glow".
 - **Still open:** he answers once he has seen the glow in a game client (roadmap FB14 comes first). Both stay as built meanwhile.
 
-### Q170. How much experience a hunting task pays (2026-12-23, roadmap FB18)
-You said tasks should pay experience too. Each one now does, on top of its gold and task points:
-- **The amount:** a fifth of the experience its kills gave. Example: the Meadow Wolf task (65 wolves) gives about 9,400 experience at level 12 from the wolves themselves, and handing it in to Rhen adds about 1,900 more. It grows with your level the same way a kill's experience does.
-- **What it means:** hunting with a task earns about 20% more experience an hour than hunting without one, so taking tasks is clearly worth it. The taskmaster's list, the task window and the Journal show the amount.
-- **The guard:** even someone who always hunts with a task still takes the planned time per floor, give or take: Floor 1 about 13 hours instead of 15, Floor 2 about 13 instead of 16. The balance check fails if a change would let tasks push any floor under four fifths of its planned hours.
-- **My recommendation:** a fifth, as built.
-- **Other ways:** a tenth (a small bonus you barely notice), or a third (tasks become close to required, and Floor 2 drops to about 12 hours for task hunters).
-
 ### Q185. The workshop bench in houses: keep it cut? (2026-12-23, roadmap 3.5b and J5c)
 In Q57 (8 Dec) you took my recommendation to shrink crafting and to cut the house workshop bench and the garden. Crafting today is five people in town who turn monster materials and a fee into arrows, potions, runes and the hunter outfit's two addons. All five were played today by test characters and work. One fault was fixed: if you couldn't carry what you ordered, the goods used to fall on the floor.
 - **A. Strike it (as you said in Q57):** no bench. Crafting stays at the five townspeople, and houses keep their oven for cooking.
@@ -156,6 +148,17 @@ Between the world events (every 3 hours) there are now two short events. Every n
 - **Jay's answer:**
 
 ## Answered
+
+### Q170. How much experience a hunting task pays (2026-12-23, roadmap FB18)
+You said tasks should pay experience too. Each one now does, on top of its gold and task points:
+- **The amount:** a fifth of the experience its kills gave. Example: the Meadow Wolf task (65 wolves) gives about 9,400 experience at level 12 from the wolves themselves, and handing it in to Rhen adds about 1,900 more. It grows with your level the same way a kill's experience does.
+- **What it means:** hunting with a task earns about 20% more experience an hour than hunting without one, so taking tasks is clearly worth it. The taskmaster's list, the task window and the Journal show the amount.
+- **The guard:** even someone who always hunts with a task still takes the planned time per floor, give or take: Floor 1 about 13 hours instead of 15, Floor 2 about 13 instead of 16. The balance check fails if a change would let tasks push any floor under four fifths of its planned hours.
+- **My recommendation was:** a fifth, as built.
+- **Other ways:** a tenth (a small bonus you barely notice), or a third (tasks become close to required, and Floor 2 drops to about 12 hours for task hunters).
+- **Jay's answer (2026-12-23):** "cyntara had a pretty nice method for scaling xp on tasks. the first 3 tasks you completed were called daily tasks, and they gave a huge chunk of xp. every task after the dailies just gave you a scaled amount of xp like you explained." and "do 1 at 100% 2 at 70% and then a fifth like we planned from there."; confirmed: "yes, three dailies total. one at 100, two at 70".
+- **Built (FB18b):** each character's first three hand-ins of the day are daily tasks. The first pays as much experience as the task's kills gave, the second and third 70% of it, and every later one a fifth. It resets at the 10:00 server save, and Rhen's Dusk tasks count too. The list, the task window and the Journal show how many dailies are left and what the next hand-in pays.
+- **The faster pace (Jay, 2026-12-23):** "accept the faster pace. we can always adjust later if it turns out to not be the right call". With the dailies, someone who always hunts with tasks climbs Floor 2 in about 9 to 13 hours instead of 16 (1 to 8 hours of play a day). Floor 1 takes 10 to 12.5 hours, against 15 without tasks and a target of 12. The floors keep their planned hours as the pace without tasks, and the balance check's line for task hunters is now 55% of those hours (it was 80%). The slowest case, 1 hour a day on Floor 2, comes to 57%.
 
 ### Q172. Mentor mode: how a high-level player brings a newer one along (2026-12-23, roadmap FB10)
 DESIGN 6.5 and 7.1 promised Mentor mode. Normally a party shares experience only if its highest level is at most 1.5 times its lowest. It is now built, and every number is my call:
