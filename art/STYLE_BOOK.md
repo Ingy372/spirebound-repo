@@ -492,3 +492,19 @@ Working rules these were finished to (the lead's list, 2026-12-20; rules of ours
 - A5. **A wrap is stripes, not a patch:** cord wound on wood is drawn as alternate lit and shadowed turns the width
   of the limb, with bare wood showing at both ends.
 - A6. **Sets share their colours:** the ranger's hood and cloak use one moss and one pair of feather colours.
+
+## pl6_custom_items (2026-12-22, drawn by the lead art session; not yet seen by Jay, not installed)
+
+The custom items that still wore a Tibia item (roadmap PL6). Code: `art/sketches/pl6_finish.py` (one function an item,
+its first line says the silhouette and how it differs from the Tibia item it borrowed). Rules added while drawing them:
+
+- **P1. Sort before drawing.** An ordinary thing (a letter, an inkwell, a lock, a plain pelt, wool, a cowbell) keeps its
+  Tibia item and gets no art (Jay, Q85). Only a thing with a story or a look of its own is drawn.
+- **P2. One colour a floor.** Waycrystals and shards share their floor's glass colour (`FLOOR_GLASS`); a crystal of ours
+  is a cut prism in a metal cap, never a loose cluster or an orb (those are Tibia's).
+- **P3. Say what it is by its outline.** A first try that read as something else was redrawn whole, not patched: the
+  chain link (a tyre), the stuffed mole (a pig), the golden scale (a seashell), the plume (a grub), the helm horn (a hat).
+  The fix each time was the outline: a second sheared link, paws at the sides, a keel in place of ribs, one soft vane.
+- **P4. Three of a kind must differ in pose.** Three horns: one short on its helm plate, one a thick dark bow, one
+  standing point-up in gold. Three scales: a dull kite, a snapped wedge, a round sun.
+- **P5. Glowing things lose less colour.** Set `s.mute` to 0.03 to 0.06 for fire, glass, venom and gold.

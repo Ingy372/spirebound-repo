@@ -723,6 +723,219 @@ BORROWS.update({"gate hound pelt": 24427, "pass chain link": 3110, "vane's broke
                 "agna's wreath": 3605, "tam's pendant": 3039, "lieutenant badge": 9218})
 
 
+# --- Floor 2 trade materials and the roamers' keepsakes (Batch HL7) -----------------------------------------------------
+HORN = R((30, 22, 16), (236, 220, 190), (140, 116, 90))
+DARKHORN = R((14, 10, 10), (170, 150, 130), (70, 56, 48))
+PLUME = R((80, 50, 40), (250, 226, 200), (200, 150, 120))        # the strider's dusty rose-tan
+VENOM = R((6, 40, 10), (190, 255, 120), (60, 190, 40))
+CHITIN = R((6, 14, 10), (110, 150, 110), (30, 54, 40))
+SAND = R((90, 60, 20), (255, 236, 170), (220, 176, 96))
+SUN = R((120, 60, 0), (255, 252, 200), (255, 200, 40))
+HIDEGREY = R((40, 40, 44), (214, 212, 204), (124, 122, 120))
+CORD = R((60, 30, 16), (240, 200, 150), (170, 110, 66))
+SASH = R((70, 6, 10), (255, 130, 110), (190, 30, 34))
+
+
+@fin("strider plume", "item_strider_plume", None)
+def _(s):
+    """Silhouette: one long plume bowed like a sickle, loose barbs trailing off its back, a dark eye near the tip.
+    Tibia's feathers are small and straight; ours is as long as the slot and droops under its own weight."""
+    spine = bez((6, 29), (10, 6), (27, 5), 30)
+    for i in range(3, 30):                                                              # the vane, one soft mass behind the quill
+        x, y = spine[i]
+        k = 1.2 + 5.2 * math.sin((i - 3) / 27 * math.pi) ** 0.7
+        s.line([(x, y), (x + k * 0.75, y + k * 0.75)], 1.7, PLUME, lo=2, hi=6).o(ol=(i % 2 == 0))
+    for i in (9, 15, 21):                                                               # splits in the vane
+        x, y = spine[i]
+        s.cut([(x + 2.4, y + 2.2), (x + 6, y + 4.8), (x + 6, y + 6)])
+    s.stroke([(x + 3.4, y + 3.6) for x, y in spine[6:26]], -1.2, w=0.6)                 # the vane's soft shadow edge
+    s.line(spine, (1.1, 1.5), HORN, lo=4, hi=7)                                         # the quill
+    s.ell(23.6, 9.4, 2.0, 1.6, DARKHORN, lo=1, hi=3).o(ol=False)                        # the eye near its tip
+    s.px([(23, 9)], SASH, 6).o(ol=False)
+    s.tone([(13, 19), (16, 15), (20, 12), (10, 24)], -1.2)                              # dust
+    s.px([(6, 28), (6, 29), (5, 30)], HORN, 6)                                          # the bare quill
+
+
+@fin("cutthroat's knife belt", "item_cutthroats_knife_belt", None)
+def _(s):
+    """Silhouette: a belt coiled once, three sheathed knives standing out of it like teeth, a red sash knotted on.
+    Tibia's belts are flat buckled straps; ours bristles."""
+    s.line(oval(16, 20, 11.4, 6.4), 3.6, LEATHER, lo=1, hi=5).o(tex=0.3)
+    s.stroke(oval(16, 20, 11.4, 6.4)[15:27], 1.4, w=0.5)                                # the belt's top edge
+    for x, h in ((9.6, 0), (15.6, 1.4), (21.6, 0)):                                     # three knives in their sheaths
+        s.poly([(x - 1.9, 15.6 + h), (x + 1.9, 15.6 + h), (x + 1.3, 24.4 + h), (x, 27 + h), (x - 1.3, 24.4 + h)], DARKWOOD, lo=2, hi=5)
+        s.line([(x - 2.6, 15 + h), (x + 2.6, 15 + h)], 1.3, STEEL, lo=4, hi=7)          # guard
+        s.line([(x, 14 + h), (x, 8.6 + h)], 2.2, HORN, lo=3, hi=7)                      # bone grip
+        s.px([(int(x), int(9 + h))], BRASS, 7)
+        s.tone([(int(x), int(11 + h)), (int(x), int(13 + h))], -1.6)
+    s.line([(25.4, 17), (29, 24), (27, 29)], (3, 1.6), SASH, lo=2, hi=6)                # the red sash
+    s.ell(25.6, 16.6, 1.9, 1.9, SASH, lo=3, hi=7)
+    s.px([(4, 19), (5, 18), (4, 20), (5, 21)], BRASS, 6)                                # buckle
+
+
+@fin("blight stinger", "item_blight_stinger", None)
+def _(s):
+    """Silhouette: a barbed black needle with its poison sac still on, one bright drop hanging from the point.
+    Tibia's scorpion tail is a jointed brown curl; ours is straight, green-black and wet."""
+    s.mute = 0.05
+    needle = bez((10, 9), (22, 12), (26, 27), 24)
+    s.line(needle, (5.4, 0.8), CHITIN, lo=1, hi=6)
+    s.ell(9, 8.6, 5.6, 4.9, CHITIN, lo=1, hi=5)                                         # the poison sac, black with a green window
+    s.ell(8.6, 8.4, 2.6, 2.1, VENOM, lo=2, hi=6).o(ol=False)
+    s.px([(8, 7)], WHITE, 7)
+    s.stroke([(x + 0.9, y - 0.9) for x, y in needle[3:20]], 1.8, w=0.45)                # the wet edge
+    for i in (8, 12, 16):                                                               # barbs
+        x, y = needle[i]
+        s.px([(round(x - 2), round(y + 1)), (round(x - 3), round(y))], CHITIN, 3)
+    s.px([(26, 28), (26, 29), (27, 29), (26, 30), (27, 30)], VENOM, 6)                  # the drop
+    s.px([(26, 29)], WHITE, 7)
+    s.px([(15, 11), (19, 14), (22, 19)], VENOM, 6).o(ol=False)                          # poison running down the needle
+
+
+@fin("stonehide plate", "item_stonehide_plate", None)
+def _(s):
+    """Silhouette: a thick six-sided slab with a ragged fringe of hide still hanging under it.
+    Tibia's shells and furs are round and soft; ours is a paving stone that grew on an animal."""
+    s.poly([(7, 22), (25, 22), (27, 26), (24, 30), (21, 27), (18, 30), (14, 27), (11, 30), (8, 27), (5, 28)], LEATHER, lo=1, hi=4).o(tex=0.4)   # the hide under it
+    s.poly([(9, 5), (22, 4), (28.4, 11), (27, 21), (18, 25.4), (6, 23), (3.6, 13)], HIDEGREY, lo=1, hi=4)        # the slab's thickness
+    s.poly([(9.6, 5), (21.6, 4), (27.4, 10.4), (25.6, 18), (17.6, 21.4), (7, 19.4), (4.6, 12)], HIDEGREY, lo=3, hi=7).o(tex=0.45, ol=False)   # its top
+    s.px(path([(10, 7), (13, 11), (12, 15), (15, 19)]), HIDEGREY, 1).o(ol=False)        # cracks like dry mud
+    s.px(path([(13, 11), (18, 10), (22, 13), (24, 17)]), HIDEGREY, 1).o(ol=False)
+    s.px(path([(18, 10), (19, 6)]), HIDEGREY, 1).o(ol=False)
+    s.px([(8, 12), (20, 16), (16, 7), (23, 9)], LICHEN, 4).o(ol=False)                  # lichen
+    s.stroke([(9.6, 5.6), (21.4, 4.6)], 1.4, w=0.5)
+
+
+@fin("wyrmling scale", "item_wyrmling_scale", None)
+def _(s):
+    """Silhouette: a long kite-shaped scale with a raised keel, sand-coloured and dull.
+    Tibia's dragon scales are round, glossy and red or green; ours is matt, ridged and the colour of the mesa."""
+    s.poly([(16, 2.6), (24.6, 12), (22, 24), (16, 29.6), (10, 24), (7.4, 12)], SAND, lo=1, hi=6).o(tex=0.3)
+    s.poly([(16, 2.6), (24.6, 12), (22, 24), (16, 29.6)], SAND, lo=0, hi=3).o(tex=0.3, ol=False)               # the shadow side of the keel
+    s.px(bres((16, 4), (16, 28)), SAND, 7).o(ol=False)                                  # the keel
+    for y in (9, 13, 17, 21):                                                           # growth lines
+        s.px(path([(16 - (25 - y) // 3 - 2, y + 2), (13, y), (16, y - 2)]), SAND, 2).o(ol=False)
+        s.px(path([(16, y - 2), (19, y), (16 + (25 - y) // 3 + 2, y + 2)]), SAND, 0).o(ol=False)
+    s.px([(15, 28), (16, 29), (17, 28)], DARKHORN, 3)                                   # the root it tore from
+    s.px([(11, 11), (12, 10)], WHITE, 5)
+
+
+@fin("hornguard's helm horn", "item_hornguards_helm_horn", None)
+def _(s):
+    """Silhouette: a short straight horn standing on its own riveted helm plate, a bronze cap on the tip.
+    Tibia's horns are loose and curved; ours was plainly cut off a helmet."""
+    s.poly([(4, 22), (9, 19.6), (21, 19), (27.6, 22.6), (26, 27.6), (22, 26.4), (19, 29.6), (12, 28), (8, 29.4), (5, 26)], BRONZE, lo=0, hi=4).o(tex=0.3)   # the hacked piece of helm
+    s.px([(7, 23), (12, 26), (20, 25), (24, 23)], BRASS, 7)                             # rivets
+    s.stroke([(5, 22.4), (9.4, 20.2), (20.6, 19.6)], 1.6, w=0.5)
+    horn = bez((14, 22), (12, 10), (23, 3), 22)
+    s.line(horn, (8.6, 1.4), HORN, lo=2, hi=7).o(tex=0.3, grain=(0, 1))
+    for i in (3, 7, 11):                                                                # horn rings
+        x, y = horn[i]
+        s.stroke([(x - 3.6, y), (x + 3.6, y + 0.8)], -1.3, w=0.5)
+    s.line(horn[15:], (3.4, 1.2), BRONZE, lo=3, hi=7)                                   # the bronze cap
+    s.px([(21, 4)], WHITE, 7)
+    s.line(oval(14.4, 21.6, 5, 1.9), 1.2, BRASS, lo=2, hi=6)                            # the collar that held it
+
+
+@fin("slinger's woven cord", "item_slingers_woven_cord", None)
+def _(s):
+    """Silhouette: a sling laid in a loose S: a diamond cradle in the middle, a finger loop at one end, a knot at the other.
+    Tibia's ropes are coils; ours is two braided cords and a woven pocket with a stone still in it."""
+    a = bez((5, 6), (2, 16), (13, 15), 16)
+    b = bez((19, 17), (30, 16), (26, 27), 16)
+    for c in (a, b):
+        s.px(thick(path([(round(x), round(y)) for x, y in c[::2]] + [(round(c[-1][0]), round(c[-1][1]))]), 2), CORD, 5)
+        s.tone([(round(x), round(y)) for x, y in c[1::3]], -1.8)                        # the braid
+    s.line(oval(6.4, 5, 2.4, 2.4), 1.3, CORD, lo=3, hi=7)                               # finger loop
+    s.poly([(11, 15.6), (16, 11.6), (21, 16.4), (16, 20.4)], CORD, lo=2, hi=6).o(tex=0.6)        # the woven cradle
+    s.px([(14, 15), (16, 14), (18, 16), (16, 18), (15, 17), (17, 15)], CORD, 1).o(ol=False)      # its weave
+    s.ell(16, 16, 2.1, 1.9, STONE, lo=3, hi=7)                                          # a sling stone
+    s.px([(25, 27), (26, 28), (27, 27), (26, 29), (25, 29)], CORD, 3)                   # the release knot
+    s.px([(27, 30), (24, 30)], CORD, 6)
+
+
+@fin("brute horn", "item_brute_horn", None)
+def _(s):
+    """Silhouette: a horn as thick as an arm, a deep bow from a torn root to a blunt chipped point.
+    Tibia's horns are slim pale crescents; ours is dark, split and heavy enough to be a club."""
+    horn = bez((7, 26), (10, 4), (27, 6), 30)
+    s.line(horn, (10.4, 1.0), DARKHORN, lo=1, hi=6).o(tex=0.45, grain=(1, -1))
+    s.stroke([(x - 2.4, y - 1.2) for x, y in horn[4:24]], 1.5, w=0.7)                   # the lit back of the curve
+    for i in (5, 9, 13, 17):                                                            # growth rings
+        x, y = horn[i]
+        s.stroke([(x - 3.6, y + 0.4), (x + 3.6, y + 2.4)], -1.4, w=0.5)
+    s.px([(26, 6), (27, 6)], HORN, 6)                                                  # the worn point
+    s.cut([(13, 12), (15.6, 10.4), (16, 13)])                                           # a chip out of the inside
+    s.px([(14, 13), (15, 13)], HORN, 5)
+    s.ell(7, 26.4, 4.9, 3.1, HORN, lo=1, hi=5)                                          # the torn root
+    s.ell(7, 26.4, 2.6, 1.5, DARKHORN, lo=0, hi=1).o(ol=False)
+    s.px(path([(17, 8), (20, 9), (23, 8)]), DARKHORN, 0).o(ol=False)                    # a split
+
+
+@fin("aurochs crown horn", "item_aurochs_crown_horn", None)
+def _(s):
+    """Silhouette: a tall horn standing point-up in an easy S, gold from the tip to a crown band of points and red stones.
+    Tibia's horns are bare; ours is regalia, the Crowned Aurochs' own."""
+    s.mute = 0.05
+    horn = bez((12, 28), (9, 14), (17, 12), 16) + bez((17, 12), (24, 10), (22, 2), 14)[1:]
+    s.line(horn, (8.4, 1.2), HORN, lo=2, hi=7).o(tex=0.25)
+    s.line(horn[17:], (3.6, 1.2), GOLD, lo=3, hi=7)                                     # the gilded upper half
+    s.stroke([(x - 1.6, y - 0.4) for x, y in horn[3:15]], 1.4, w=0.6)
+    for i in (4, 8):                                                                    # rings on the bare horn
+        x, y = horn[i]
+        s.stroke([(x - 3.6, y), (x + 3.6, y + 0.6)], -1.2, w=0.5)
+    s.poly([(7.4, 23), (17.6, 23), (17, 19), (15.4, 21), (14, 18), (12.4, 21), (11, 18), (9.6, 21), (8, 19)], GOLD, lo=3, hi=7)   # the crown band
+    s.px([(11, 22), (14, 22)], RUBY, 5).o(ol=False)
+    s.px([(8, 22), (17, 22)], RUBY, 3).o(ol=False)
+    s.px([(11, 19), (14, 19)], WHITE, 7)
+    s.ell(12.4, 28.6, 4.6, 2.2, HORN, lo=1, hi=4)                                       # the cut base
+    s.px([(22, 3), (21, 5)], WHITE, 7).o(ol=False)
+
+
+@fin("sunscale shard", "item_sunscale_shard", None)
+def _(s):
+    """Silhouette: a broken wedge of scale with a clean snapped edge, gold with a white-hot rim.
+    Tibia's scales are whole; ours is a fragment, and brighter than any of them."""
+    s.mute = 0.03
+    s.poly([(6, 9), (17, 4), (27, 9.6), (22, 15), (24.6, 20), (15, 27.6), (11, 19), (13, 14)], SUN, lo=1, hi=6)
+    s.poly([(6, 9), (17, 4), (27, 9.6), (22, 15), (16.6, 11)], SUN, lo=5, hi=7).o(ol=False)                    # the lit outer curve
+    s.px(path([(22, 15), (24, 20), (15, 27)]), WHITE, 5).o(ol=False)                    # the snapped edge
+    s.px(path([(8, 10), (16, 12), (21, 15)]), SUN, 2).o(ol=False)                       # a growth line
+    s.px(path([(12, 17), (17, 18), (22, 21)]), SUN, 1).o(ol=False)
+    s.px([(11, 7), (12, 6), (18, 6)], WHITE, 7)
+    s.px([(27, 16), (9, 25), (4, 15)], SUN, 6).o(ol=False)                              # sparks
+
+
+@fin("sunscale's golden scale", "item_sunscales_golden_scale", None)
+def _(s):
+    """Silhouette: one great round scale like a small sun, ribs fanning from its root, light leaving its edge.
+    Tibia's dragon scales are thumb-sized and dull; ours fills the slot and shines by itself."""
+    s.mute = 0.03
+    scale = [(16, 30)] + [(16 + 12 * math.cos(math.radians(a)) * (1 if a < 340 or a > 20 else 1), 13.6 + 11 * math.sin(math.radians(a))) for a in range(140, 401, 10)]
+    s.poly(scale, SUN, lo=1, hi=6)
+    s.poly([(16, 26)] + [(16 + 9 * math.cos(math.radians(a)), 13 + 8 * math.sin(math.radians(a))) for a in range(150, 391, 12)], SUN, lo=4, hi=7).o(ol=False)   # the raised middle
+    s.poly([(16, 22)] + [(16 + 5 * math.cos(math.radians(a)), 12 + 4.4 * math.sin(math.radians(a))) for a in range(150, 391, 15)], SUN, lo=6, hi=7).o(ol=False)  # its white-gold heart
+    s.px(bres((16, 6), (16, 28)), SUN, 3).o(ol=False)                                   # the keel
+    s.px(bres((17, 6), (17, 27)), WHITE, 6).o(ol=False)
+    s.stroke([(16 + 11 * math.cos(math.radians(a)), 13.6 + 10 * math.sin(math.radians(a))) for a in range(20, 140, 10)], -1.6, w=0.7)    # the heavy lower rim
+    s.px([(9, 8), (10, 7), (10, 8)], WHITE, 7)
+    s.px([(15, 29), (16, 30), (17, 29)], DARKHORN, 3)                                   # the root
+    s.px([(3, 6), (29, 5), (30, 22), (2, 20), (16, 0)], SUN, 6).o(ol=False)             # its light
+    s.px([(4, 6), (3, 7), (28, 5)], SUN, 4).o(ol=False)
+
+
+BATCHES["floor2"] = ("Floor 2 trade materials and the roamers' keepsakes (Batch HL7)",
+                     ["strider plume", "cutthroat's knife belt", "blight stinger", "stonehide plate", "wyrmling scale",
+                      "hornguard's helm horn", "slinger's woven cord", "brute horn", "aurochs crown horn", "sunscale shard",
+                      "sunscale's golden scale"],
+                     [11684, "strider plume", 17846, "cutthroat's knife belt", 9651, "blight stinger", 10452, "stonehide plate",
+                      9665, "wyrmling scale", 15827, "hornguard's helm horn", 11492, "slinger's woven cord", 10321, "brute horn",
+                      19359, "aurochs crown horn", 11550, "sunscale shard", 5920, "sunscale's golden scale", 12312, 5882])
+BORROWS.update({"strider plume": 11684, "cutthroat's knife belt": 17846, "blight stinger": 9651, "stonehide plate": 10452,
+                "wyrmling scale": 9665, "hornguard's helm horn": 15827, "slinger's woven cord": 11448, "brute horn": 10321,
+                "aurochs crown horn": 19359, "sunscale shard": 11550, "sunscale's golden scale": 5920})
+
+
 def draw(name):
     s = Fine()
     FIN[name][2](s)
