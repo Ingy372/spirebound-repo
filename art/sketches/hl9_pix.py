@@ -200,8 +200,8 @@ def wether(horns="spiral", fleece="deep"):
     ground = 61
     # the far legs stand beside the near ones and two pixels higher, as the Sheep's do (the leg check, 2026-12-23:
     # "no far foot shows beside a near foot ... reads as a flat side view")
-    leg(p, "hind_far", [(34, 53), (34, 56), (33.6, ground - 2)], (3.4, 2.6), FACE_T, lo=0, hi=3)
-    leg(p, "fore_far", [(42, 53), (42, 56), (42.2, ground - 2)], (3.4, 2.6), FACE_T, lo=0, hi=3)
+    leg(p, "hind_far", [(34, 53), (34, 56), (33.6, ground - 2)], (3.6, 2.8), FACE_T, lo=1, hi=4.4)
+    leg(p, "fore_far", [(42, 53), (42, 56), (42.2, ground - 2)], (3.6, 2.8), FACE_T, lo=1, hi=4.4)
     p.part("tail", Pix.m_ell(24.5, 45, 2, 2.6), FLEECE, lo=1, hi=4, r=1)
     if fleece == "ground":
         body = [(24, 47), (26, 38), (33, 33), (43, 32), (50, 35), (53, 43), (52, 53), (47, 58), (36, 59), (27, 57)]
@@ -344,9 +344,9 @@ def sunscale(sail_kind="full", disc=0, wings="folded", tailfan=False):
     # far legs
     # the far legs come down under the belly beside the near ones, their feet three pixels higher, as the Wyvern's
     # stand (the leg check, 2026-12-23); they were splayed up the screen behind the back before
-    p.part("hind_far", Pix.m_tube([(28, 47), (27, 53), (30, 57)], (5, 3.2)), SUNGOLD_D, lo=1, hi=4.6, r=1)
-    p.part("fore_far", Pix.m_tube([(48, 46), (48, 53), (51, 57)], (5, 3.2)), SUNGOLD_D, lo=1, hi=4.6, r=1)
-    for x, y in ((30, 58), (51, 58)):
+    p.part("hind_far", Pix.m_tube([(28, 47), (27, 52), (30, 56)], (5, 3.2)), SUNGOLD_D, lo=1, hi=4.6, r=1)
+    p.part("fore_far", Pix.m_tube([(48, 46), (48, 52), (51, 56)], (5, 3.2)), SUNGOLD_D, lo=1, hi=4.6, r=1)
+    for x, y in ((30, 57), (51, 57)):
         p.colour([(x - 1, y), (x + 1, y), (x + 3, y)], WHITEGOLD[5])
     if wings == "raised":                                   # the far flame wing, raised
         fan(p, "wing_far", (38, 31), lambda t: 22 + 4 * (1 - abs(2 * t - 1)), 205, 285, 5, AMBER, scallop=0.22)
