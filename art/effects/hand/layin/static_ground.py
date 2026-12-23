@@ -33,6 +33,8 @@ FORKS = [   # per frame: (stem points, branch points)
     [([(10, 2), (13, 7), (10, 11), (12, 16)], [(10, 11), (6, 13)]), ([(18, 14), (21, 19), (18, 24), (20, 29)], [(21, 19), (25, 21)]), ([(27, 5), (25, 9), (27, 13)], None)],
     [([(19, 5), (16, 10), (20, 14), (17, 20)], [(20, 14), (24, 16)]), ([(6, 15), (9, 20), (6, 24), (8, 29)], None), ([(27, 18), (25, 23), (27, 28)], None)],
     [([(13, 8), (16, 13), (13, 17), (15, 23)], [(13, 17), (9, 19)]), ([(25, 9), (22, 14), (25, 18), (23, 24)], [(22, 14), (18, 15)]), ([(4, 4), (6, 8), (4, 12)], None)],
+    [([(21, 2), (18, 7), (22, 11), (19, 16)], [(18, 7), (14, 8)]), ([(10, 14), (13, 19), (10, 23), (12, 29)], [(13, 19), (17, 21)])],
+    [([(5, 5), (8, 10), (5, 14), (7, 19)], [(8, 10), (12, 11)]), ([(16, 16), (19, 21), (16, 25), (18, 30)], None), ([(27, 10), (25, 15), (27, 20)], [(25, 15), (22, 17)])],
 ]
 F = []
 for i, fs in enumerate(FORKS):
@@ -42,7 +44,7 @@ for i, fs in enumerate(FORKS):
     for stem, br in fs:
         fork(c, stem, br)
     F.append(c)
-write("static_ground", ["# static_ground (a loop of 6, one tile): small violet-white forks dancing on charged ground.",
+write("static_ground", ["# static_ground (a loop of 8 at 125 ms: one second, one tile): small violet-white forks dancing on charged ground.",
                         "# loop",
                         "# d deep violet (the dark edge), v violet, l pale violet, w white."],
       {"d": "34146e", "v": "8a4ee0", "l": "cdb4ff", "w": "ffffff"}, F)

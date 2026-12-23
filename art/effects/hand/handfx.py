@@ -16,7 +16,8 @@
 A missile is the same kind of file with a line "# missile e ne": its frames are the directions drawn by hand, in that
 order (one tile each). The directions not drawn are turned or mirrored from those, pixel for pixel (north from east,
 north-west from north-east, and so on), so two drawings make all eight; any direction may be drawn itself instead.
-A line "# loop" marks an effect that repeats while it lasts (no swell and break-up asked of it).
+A line "# loop" marks an effect that repeats while it lasts (no swell and break-up asked of it); "# part" marks one
+that another effect carries on from or hands over to (the banner's planting and its fall).
 
 An effect is a text file here, <name>.txt: a line "# palette" with letter=rrggbb pairs, then "# frame N" and the
 frame's rows of letters ("." is nothing). A row is one tile wide (32) or two (64); the frame stands on the bottom-right
@@ -78,6 +79,8 @@ def marks(name):
             return "missile", line.split()[2:]
         if line.strip() == "# loop":
             return "loop", []
+        if line.strip() == "# part":                        # one part of a look that another effect carries on
+            return "part", []
     return "", []
 
 
@@ -158,6 +161,8 @@ def faults(name):
         _, nine = missile(name)
         if any(int((nine[d][..., 3] > 0).sum()) < 20 for d in DIRS if d != "c"):
             bad.append("a direction with almost nothing in it")
+        return px, bad
+    if kind == "part":
         return px, bad
     if kind == "loop":
         if min(px) < max(px) * 0.4:
@@ -306,6 +311,11 @@ def put(name, n, x, y, art):
 
 
 STAGE = ROOT / ".local" / "staging" / "fx_hand"
+# Effects that are not in the game yet: staged with the ids the spell session set aside (2026-12-23), never installed
+# from here. Each needs its row in paints.EFFECTS (and SpireFx on the server) once the lead and Jay have passed it.
+NEW = [("hew_finish", 419, 6, 60, False), ("static_ground", 420, 8, 125, False), ("spring_ring", 421, 6, 90, False),
+       ("banner_plant", 422, 8, 125, False), ("banner_fall", 423, 6, 125, False)]
+NEW_MISSILES = [("lance_arrow", 101)]                       # tools/install_effects.py writes no missiles yet
 
 
 def _maker():
@@ -337,12 +347,14 @@ def _unpack(game):
     return m, frames
 
 
-def build(out_dir, game_dir):
-    """Every effect in paints.EFFECTS from its letters: frame PNGs in out_dir/<name>/, then the maker's own packing."""
+def build(out_dir, game_dir, new=False):
+    """Every effect in paints.EFFECTS from its letters: frame PNGs in out_dir/<name>/, then the maker's own packing.
+    new: the not-yet-installed effects too (staging only)."""
     make_fx, paints = _maker()
-    for name, eid, n, ms, _ in paints.EFFECTS:
-        if marks(name)[0]:
-            raise SystemExit(f"{name}: a missile or a loop cannot stand in for effect {eid}")
+    table = list(paints.EFFECTS) + (NEW if new else [])
+    for name, eid, n, ms, _ in table:
+        if marks(name)[0] == "missile":
+            raise SystemExit(f"{name}: a missile cannot stand in for effect {eid}")
         _, fs = load(name)
         if len(fs) != n:
             raise SystemExit(f"{name}: the game shows effect {eid} in {n} frames; the letters hold {len(fs)}")
@@ -352,13 +364,21 @@ def build(out_dir, game_dir):
             old.unlink()
         for i, f in enumerate(fs):
             Image.fromarray(f).save(d / f"frame_{i:02d}.png")
-    keep = make_fx.OUT, make_fx.GAME
-    make_fx.OUT, make_fx.GAME = out_dir, game_dir
+    keep = make_fx.OUT, make_fx.GAME, paints.EFFECTS
+    make_fx.OUT, make_fx.GAME, paints.EFFECTS = out_dir, game_dir, table
     try:
         make_fx.pack()
     finally:
-        make_fx.OUT, make_fx.GAME = keep
-    return paints.EFFECTS
+        make_fx.OUT, make_fx.GAME, paints.EFFECTS = keep
+    if new:                                                 # the missiles: nine directions each, as pictures only
+        for name, mid in NEW_MISSILES:
+            d = out_dir.parent / "missiles" / f"{mid}_{name}"
+            d.mkdir(parents=True, exist_ok=True)
+            _, nine = missile(name)
+            for k in DIRS:
+                Image.fromarray(nine[k]).save(d / f"{DIRS.index(k)}_{k}.png")
+            print(f"missile {mid} {name}: nine directions staged in {d} (pictures only: the installer writes no missiles yet)")
+    return table
 
 
 def prove(game_dir):
@@ -393,18 +413,21 @@ def prove(game_dir):
 if __name__ == "__main__":
     args = sys.argv[1:]
     if args and args[0] == "stage":                         # build the eighteen as the game takes them; installs nothing
-        build(STAGE / "output", STAGE / "game")
+        build(STAGE / "output", STAGE / "game", new=True)
         sys.exit(1 if prove(STAGE / "game") else 0)
     if args and args[0] == "install":                       # ON JAY'S YES ONLY (the lead runs it): into the game's own files
         if "--yes-jay-approved" not in args:
             raise SystemExit("install puts the hand effects into the game's files; the lead runs it on Jay's yes: "
                              "handfx.py install --yes-jay-approved")
         make_fx, _ = _maker()
-        build(make_fx.OUT, make_fx.GAME)
+        import json
+        table = build(make_fx.OUT, make_fx.GAME)
         if prove(make_fx.GAME):
             raise SystemExit("the built frames do not match the letters: nothing more was done")
-        (HERE / "installed.json").write_text('{"about": "effects whose game frames come from the letters in this folder '
-                                             '(handfx.py install); make_fx.py leaves their frames alone", "all": true}\n')
+        # the one list of hand-installed effects: make_fx.py reads it and leaves those frames alone
+        (HERE / "installed.json").write_text(json.dumps({"about": "effects whose game frames come from the letters in "
+                                             "this folder (handfx.py install); make_fx.py leaves their frames alone",
+                                             "names": [r[0] for r in table]}, indent=1) + "\n")
         print("In the game files. Next: python tools/install_effects.py client ; python tools/install_effects.py check ; "
               "then restart any open client (the server needs nothing: no id or frame count changed).")
         sys.exit(0)

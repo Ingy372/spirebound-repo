@@ -202,9 +202,10 @@ def main(argv):
     wanted = set(argv)
     # Effects drawn by hand (art/effects/hand/, installed with handfx.py install) keep their frames: rendering them
     # again here would put the old soft look back over the hand-drawn one.
-    by_hand = (HERE / "hand" / "installed.json").exists()
+    listed = HERE / "hand" / "installed.json"               # written by art/effects/hand/handfx.py install: the one list
+    by_hand = set(json.loads(listed.read_text())["names"]) if listed.exists() else set()
     for name, eid, frames, ms, has_solid in paints.EFFECTS:
-        if by_hand:
+        if name in by_hand:
             print(f"{name}: drawn by hand (art/effects/hand/{name}.txt); its frames are left alone")
         elif not wanted or name in wanted:
             make(name, eid, frames, ms, has_solid)

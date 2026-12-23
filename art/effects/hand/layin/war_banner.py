@@ -80,24 +80,47 @@ def dots(c, pts):
         c.dot(x, y, ch)
 
 
+PAL = {"o": "30080a", "c": "98101a", "r": "cc2622", "h": "f06648", "y": "f0c040", "w": "fffbe0", "k": "4a3220", "n": "8a6a48"}
+KEY = "# o the dark line, c deep crimson (folds away), r crimson, h the lit fold, y gold, w white, k dark wood, n wood."
+TURN = 2 * math.pi / 8
+
+
+def wave(i, **kw):
+    """One of the eight frames of the standing banner's wave: frame 8 would be frame 0 again."""
+    c = Lay(64)
+    cloth(c, 10, 22, 3.2, -i * TURN, **kw)                  # the wave runs out from the pole to the free end
+    pole(c, 62, top=8)
+    return c
+
+
+# The game shows the banner once a second for as long as it stands (the spell session, 2026-12-23), so 405 is a wave
+# that closes on itself; the planting and the tearing away are effects of their own for the first and last second.
+write("war_banner", ["# war_banner (effect 405, a loop of 8, two tiles tall): the crimson banner standing, its cloth waving.",
+                     "# loop", KEY], PAL, [wave(i) for i in range(8)])
+
 F = []
 c = Lay(64); cloth(c, 2, 20, 2, 0.5, lift=0.8); pole(c, 40, top=-4); F.append(c)                 # 0: coming down, cloth streaming up
-c = Lay(64); cloth(c, 12, 21, 2, 1.5, lift=0.45); pole(c, 62, top=8); dust(c, 5); F.append(c)       # 1: driven in
-c = Lay(64); cloth(c, 10, 23, 1.2, 0.0); pole(c, 62, top=8); dust(c, 9)                             # 2: the cloth snaps out
+c = Lay(64); cloth(c, 8, 20, 2, 1.0, lift=0.6); pole(c, 54, top=2); F.append(c)                   # 1: nearly down
+c = Lay(64); cloth(c, 12, 21, 2, 1.5, lift=0.45); pole(c, 62, top=8); dust(c, 5); F.append(c)     # 2: driven in
+c = Lay(64); cloth(c, 10, 23, 1.2, 0.0); pole(c, 62, top=8); dust(c, 9)                           # 3: the cloth snaps out
 dots(c, [(30, 56, "n"), (50, 58, "k")]); F.append(c)
-c = Lay(64); cloth(c, 10, 22, 3.2, 1.6); pole(c, 62, top=8); dots(c, [(26, 60, "n"), (54, 61, "k")]); F.append(c)   # 3
-c = Lay(64); cloth(c, 10, 22, 3.6, 3.4); pole(c, 62, top=8); F.append(c)                            # 4
-c = Lay(64); cloth(c, 10, 21, 2.6, 5.0, lift=-0.12); pole(c, 62, top=8); F.append(c)                # 5: settling
-c = Lay(64); cloth(c, 10, 21, 2.6, 5.6, lift=-0.16, tatter=3)                                       # 6: it goes in tatters
+c = wave(4); dots(c, [(26, 60, "n"), (54, 61, "k")]); F.append(c)                                 # 4 to 7: into the wave, so 405 follows on
+F += [wave(5), wave(6), wave(7)]
+write("banner_plant", ["# banner_plant (8 frames, two tiles tall): the banner driven into the ground and snapping out; it ends in the",
+                       "# standing banner's wave, so war_banner (405) follows it without a jump.", "# part", KEY], PAL, F)
+
+F = [wave(0), wave(1, lift=-0.12)]                                                                  # 0, 1: still waving
+c = Lay(64); cloth(c, 10, 21, 2.6, -2 * TURN, lift=-0.16, tatter=3); pole(c, 62, top=8); F.append(c)   # 2: the cloth goes in tatters
+c = Lay(64); cloth(c, 12, 20, 2.6, -3 * TURN, lift=-0.3, tatter=5)                                  # 3: the pole goes too
 for y in range(8, 63, 3):
     c.dot(PX, y, "n"); c.dot(PX + 1, y + 1, "k")
 dots(c, [(48, 40, "r"), (56, 36, "c"), (44, 46, "h")]); F.append(c)
-c = Lay(64)                                                                                          # 7: scraps
+c = Lay(64)                                                                                          # 4: scraps
 dots(c, [(46, 14, "r"), (52, 20, "c"), (58, 16, "r"), (44, 26, "h"), (50, 30, "c"), (56, 34, "r"), (48, 40, "c"), (PX, 20, "n"),
          (PX, 34, "k"), (PX, 48, "n"), (PX + 1, 58, "k"), (60, 28, "y"), (42, 18, "y")])
 m = c.poly([(50, 24), (54, 23), (55, 27), (51, 28)], "r"); c.edge(m, "o")
 m = c.poly([(44, 34), (47, 33), (48, 37), (45, 38)], "c"); c.edge(m, "o")
 F.append(c)
-write("war_banner", ["# war_banner (effect 405, 8 frames, two tiles tall): a crimson banner driven into the ground, cloth snapping once.",
-                     "# o the dark line, c deep crimson (folds away), r crimson, h the lit fold, y gold, w white, k dark wood, n wood."],
-      {"o": "30080a", "c": "98101a", "r": "cc2622", "h": "f06648", "y": "f0c040", "w": "fffbe0", "k": "4a3220", "n": "8a6a48"}, F)
+c = Lay(64); dots(c, [(48, 30, "r"), (55, 40, "c"), (44, 44, "h"), (58, 26, "y"), (PX, 52, "n"), (50, 50, "c")]); F.append(c)   # 5: the last of it
+write("banner_fall", ["# banner_fall (6 frames, two tiles tall): the standing banner torn away when its time is up; it starts in",
+                      "# war_banner's first frames.", "# part", KEY], PAL, F)
