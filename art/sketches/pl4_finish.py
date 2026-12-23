@@ -818,7 +818,7 @@ def build(name):
     img = np.array(p.render("E"))
     if name in POST:
         img = POST[name](img)
-    img, note = tidy(img, keep_spurs=name in ("ember_sprite", "iron_shade", "deep_sentinel"))
+    img, note = tidy(img, keep_spurs=name.replace("_east", "") in ("ember_sprite", "iron_shade", "deep_sentinel"))
     print(f"  {name}: {note}")
     # ---- the studio project: one layer per group of parts, the outline its own layer
     import studio

@@ -1,0 +1,65 @@
+{
+ "name": "pl4_ember_sprite_east",
+ "size": 64,
+ "views": [
+  "E"
+ ],
+ "diagonal": false,
+ "note": "",
+ "palette": {},
+ "layers": [
+  {
+   "name": "shadow",
+   "tag": "shadow",
+   "pivot": null,
+   "z": 0,
+   "locked": false
+  },
+  {
+   "name": "hand_far",
+   "tag": "hand_far",
+   "pivot": null,
+   "z": 1,
+   "locked": false
+  },
+  {
+   "name": "flame",
+   "tag": "flame",
+   "pivot": null,
+   "z": 2,
+   "locked": false
+  },
+  {
+   "name": "cage",
+   "tag": "cage",
+   "pivot": null,
+   "z": 3,
+   "locked": false
+  },
+  {
+   "name": "hand_near",
+   "tag": "hand_near",
+   "pivot": null,
+   "z": 4,
+   "locked": false
+  },
+  {
+   "name": "outline",
+   "tag": "outline",
+   "pivot": null,
+   "z": 5,
+   "locked": false
+  }
+ ],
+ "locks": {},
+ "frames": {
+  "E": [
+   {
+    "name": "stand",
+    "ms": 0,
+    "pose": {}
+   }
+  ]
+ },
+ "source": null
+}
