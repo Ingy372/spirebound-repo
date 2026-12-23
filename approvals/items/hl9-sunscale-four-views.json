@@ -3,12 +3,16 @@
   "title": "Sunscale in all four directions (top row), east is the one you approved",
   "kind": "art",
   "date": "2026-12-23",
-  "status": "open",
+  "status": "answered",
   "ask": "Approve the south, north and west views?",
   "recommend": "Approve. Built the same way as the Aurochs: the side view turned, as Tibia does it.",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/hl9/views/sunscale_four_views.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve hl9-sunscale-four-views",
+    "date": "2026-12-23"
+  }
 }

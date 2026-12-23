@@ -3,12 +3,16 @@
   "title": "All 18 spell effects redrawn by hand, at the size you see them in the game",
   "kind": "art",
   "date": "2026-12-23",
-  "status": "open",
+  "status": "answered",
   "ask": "Each row is one of our effects, frame by frame; the three pictures at the right end of a row are Tibia's nearest effect for comparison. Approve the set for installing, or name the rows that should come back?",
   "recommend": "Approve the set. They are hard-edged and bold like Tibia's, and each is our own design. After your yes they are installed and you see them in play.",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/fx_hand/study/gamesize_r2.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve fx-all-eighteen-game-size (still same as last answer. i would want to see everything in game before giving final approval.)",
+    "date": "2026-12-23"
+  }
 }

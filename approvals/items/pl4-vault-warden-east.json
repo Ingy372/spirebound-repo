@@ -3,12 +3,16 @@
   "title": "Vault Warden redrawn to face east (left), beside the one you sent back",
   "kind": "art",
   "date": "2026-12-23",
-  "status": "open",
+  "status": "answered",
   "ask": "Does he face east properly now? If yes, the other four Floor 1 monsters you sent back get the same treatment.",
   "recommend": "Yes: the shield is seen edge-on, the key rests on the shoulder and the visor sits on the east side of the helm.",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/pl4/east/vault_warden_east.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve pl4-vault-warden-east",
+    "date": "2026-12-23"
+  }
 }

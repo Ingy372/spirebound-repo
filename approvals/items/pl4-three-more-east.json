@@ -3,12 +3,16 @@
   "title": "Keep Warden, Drowned Warden and Ember Sprite redrawn to face east (left), beside the ones you sent back (middle)",
   "kind": "art",
   "date": "2026-12-23",
-  "status": "open",
+  "status": "answered",
   "ask": "Do these three face east properly now?",
   "recommend": "Yes: helm in profile, gate and anchor seen from the edge, the sprite's flame streaming back.",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/pl4/east/pl4_three_east.png"
-  ]
+  ],
+  "answer": {
+    "words": "the knight at the top needs to have his mace pointing east. also his helmet got pointy at the face and his color scheme is a little distorted. the one with the anchors arm is to long. and fire lantern looks good.",
+    "date": "2026-12-23"
+  }
 }
