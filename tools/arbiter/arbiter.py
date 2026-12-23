@@ -853,6 +853,22 @@ def weekly(args, cfg, log):
     return dict(groups=groups, source=source, path=path, requests=req, requests_md=md)
 
 
+def requests_now(args, cfg, log):
+    """ARBITER_REQUESTS.md written between Mondays (the lead, 2026-12-23): the game's numbers and the outside evidence, the
+    petitions sorted by the rules. It only reads the database: no petition is marked reviewed, no model is asked, nothing
+    is spent, so it is safe against the live game."""
+    now = int(time.time())
+    rows = sql(f"SELECT id, text FROM arbiter_petitions WHERE reviewed = 0 AND at >= {now - 14 * 86400} ORDER BY id")
+    groups = mind.rule_sort(pets_kept([t for _, t in rows]))
+    out = Path(args.out_dir) if args.out_dir else ROOT / ".local" / "arbiter"
+    out.mkdir(parents=True, exist_ok=True)
+    req = requests_file(args, out)
+    md = write_requests(groups, req, out, now, save=False)
+    distress_requests(req, distress_rows(now - 7 * 86400))
+    log(f"the work list written now (read only, no model): {req}")
+    return md
+
+
 def requests_file(args, out):
     """Where ARBITER_REQUESTS.md goes: the repo Claude's sessions read. On Jay's PC the helper runs in a copy
     (/root/sb) with --out-dir <the Windows repo>/.local/arbiter, so the file goes two folders up from there."""
@@ -863,7 +879,92 @@ def requests_file(args, out):
     return ROOT / "ARBITER_REQUESTS.md"
 
 
-def write_requests(groups, path, out, now):
+EVIDENCE = Path(__file__).resolve().parent / "evidence"
+TROUBLE = re.compile(r"^\d+\. \*\*(\w+)\*\* x(\d+) \(([^)]*)\) at \((\d+), (\d+), (\d+)\): (.*?)(?: !\[picture\]\(([^)]+)\))?$")
+
+
+def floor_mark(x, y):
+    """Floor 1, Floor 2 or later, from a map spot (tools/balance.py's floor_of)."""
+    import balance
+    n = balance.floor_of(int(x), int(y))
+    return {1: "Floor 1", 2: "Floor 2"}.get(n, "later" if n > 2 else "Floors 1 and 2")
+
+
+def outside_evidence(now, root=None):
+    """The evidence the game's tables do not hold (the lead, 2026-12-23): the last night run's trouble list (PLAYTEST_AUTO.md
+    and the full report it links; each line marked by the floor its spot is on), and the notes sessions leave in
+    tools/arbiter/evidence/<date>.json after a playtest, proof or review (a week old at most). Returns (items, notes)."""
+    root = root or ROOT
+    items, notes = [], []
+    week = dt.date.fromtimestamp(now - 7 * 86400).isoformat()
+    try:
+        auto = (root / "PLAYTEST_AUTO.md").read_text(encoding="utf-8")
+        m = re.search(r"\]\((docs/playtests/night/([0-9-]+)_[^)]+\.md)\)", auto)
+    except OSError:
+        m = None
+    if m and m.group(2) >= week:
+        rel = m.group(1)
+        text = (root / rel).read_text(encoding="utf-8")
+        trust = re.search(r"## Can this run be trusted\?\s+(.+)", text)
+        hunt = re.search(r"Time spent hunting: ([0-9.]+) of ([0-9.]+) tester hours", text)
+        no_hunting = bool(hunt) and float(hunt.group(1)) == 0
+        if trust:
+            notes.append(f"The night run {Path(rel).stem}: {trust.group(1).replace('**', '').strip()} "
+                         + (f"Time spent hunting: {hunt.group(1)} of {hunt.group(2)} tester hours" if hunt else "")
+                         + (", so its 'too easy' and 'no experience' lines prove nothing and are left out." if no_hunting else "."))
+        block = text.split("## Trouble list", 1)[1].split("\n## ", 1)[0] if "## Trouble list" in text else ""
+        merged = {}
+        for line in block.splitlines():
+            t = TROUBLE.match(line.strip())
+            if not t:
+                continue
+            kind, n, who, x, y, z, what, pic = t.groups()
+            if no_hunting and kind in ("too_easy", "no_progress"):
+                continue
+            said = re.search(r"(Finish your current task first[^.]*\.)", what)
+            what = what.strip().rstrip(":").strip()
+            if kind == "refused":
+                what = re.sub(r": '.*|:\s*$", "", what)
+                npc, _, thing = what.partition(" gave no ")
+                group, title = (kind, npc), f"{npc} refused what the testers asked for" if thing else what
+                part = thing or what
+            elif kind == "stuck":
+                group, title, part = (kind, x, y, z), f"Testers stuck at ({x}, {y}, {z})", re.sub(r":\s*[0-9.]+\s+STUCK.*", "", what)
+            else:
+                group, title, part = (kind, what[:60]), what[:140], ""
+            g = merged.setdefault(group, dict(floor=floor_mark(x, y), kind=f"night run: {kind}", title=title, n=0, who=set(), parts=[],
+                                              spots=set(), pics=[], said=None, source=rel, counts={},
+                                              key=f"night:{kind}:{title[:50]}"))
+            g["n"] += int(n)
+            g["who"] |= {w.strip() for w in who.split(",")}
+            g["spots"].add(f"({x}, {y}, {z})")
+            g["said"] = g["said"] or (said.group(1) if said else None)
+            if part and part not in g["counts"]:
+                g["parts"].append(part)
+            g["counts"][part] = g["counts"].get(part, 0) + int(n)
+            if pic:
+                g["pics"].append(f"{Path(rel).parent.as_posix()}/{pic}")
+        for g in merged.values():
+            ev = f"{g['n']} time(s), {', '.join(sorted(g['who']))}, at {', '.join(sorted(g['spots']))}"
+            parts = [f"{x} x{g['counts'][x]}" for x in g["parts"]]
+            ev += f"; {'; '.join(parts)}" if parts else ""
+            ev += f"; the NPC said: \"{g['said']}\"" if g["said"] else ""
+            ev += f"; picture {g['pics'][0]}" if g["pics"] else ""
+            items.append(dict(floor=g["floor"], kind=g["kind"], title=g["title"], evidence=ev, source=g["source"], key=g["key"],
+                              number=g["n"], weight=30 + min(g["n"], 20),
+                              ask="Look at the picture and the testers' log first: say whether the game or the tester is at fault, then "
+                                  "fix that one (a tester rule is the night-testers' work)."))
+    for f in sorted((root / "tools" / "arbiter" / "evidence").glob("*.json")) if (root / "tools" / "arbiter" / "evidence").is_dir() else []:
+        d = json.loads(f.read_text(encoding="utf-8"))
+        if d.get("date", "") < week:
+            continue
+        for it in d["items"]:
+            assert it["floor"] in work_list.FLOORS, f"{f.name}: {it['key']} has no floor mark"
+            items.append(dict(it))
+    return items, notes
+
+
+def write_requests(groups, path, out, now, save=True):
     """The week's evidence -> ARBITER_REQUESTS.md (v2 design 5.8, Q133), compared with last week's numbers."""
     week = now - 7 * 86400
     gl = {g["id"]: g for g in grounds([1])}
@@ -882,12 +983,15 @@ def write_requests(groups, path, out, now):
     tasks = re.findall(r'id = "(t1_\w+)", floor = 1, monster = "([^"]+)"', (DATA / "tasks_floors.lua").read_text(encoding="utf-8"))
     taken = {w for (w,) in sql(f"SELECT DISTINCT what FROM arbiter_content WHERE kind = 'task_taken' AND day >= {week // 86400}")}
     never = [m for tid, m in tasks if tid not in taken] if taken else []
-    facts = dict(week=dt.date.fromtimestamp(now), death_rate=rate, deaths=deaths, quit=quit_, empty=empty, tasks_never=never, petitions=groups)
+    outside, notes = outside_evidence(now)
+    facts = dict(week=dt.date.fromtimestamp(now), death_rate=rate, deaths=deaths, quit=quit_, empty=empty, tasks_never=never, petitions=groups,
+                 outside=outside, outside_notes=notes)
     prev_file = out / "requests_numbers.json"
     previous = json.loads(prev_file.read_text(encoding="utf-8")) if prev_file.exists() else None
     md, numbers = work_list.build(facts, previous)
     path.write_text(md, encoding="utf-8")
-    prev_file.write_text(json.dumps(numbers), encoding="utf-8")
+    if save:   # only the Monday list sets the numbers next week's is measured against
+        prev_file.write_text(json.dumps(numbers), encoding="utf-8")
     return md
 
 
@@ -1213,7 +1317,38 @@ def selftest():
                      [(1_800_000_000, "wolf_copse", "Meadow Wolf", 30, 30, 900, "paid")], {"wolf_copse": "Wolf Copse"})
     assert "<b>Old Saltjaw</b>" in page and "Swift, Gilded" in page and "slain by Mira" in page and "got away" in page, page
     assert "30 Meadow Wolf" in page and "900 gold" in page and "<script" not in hall_html([("<script>", "x", "", "", 1, 0, "killed", "y")], [], {}).lower()
-    print("arbiter selftest: OK (catalogue, grounds, decision checks, announcement filter, config, report sections)")
+    # the outside evidence (2026-12-23): the night report's trouble list marked by floor, a session's note file read, an old one not
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        r = Path(tmp)
+        (r / "docs/playtests/night").mkdir(parents=True)
+        (r / "tools/arbiter/evidence").mkdir(parents=True)
+        today = dt.date.fromtimestamp(1_800_000_000).isoformat()
+        (r / "PLAYTEST_AUTO.md").write_text(f"Full report: [x](docs/playtests/night/{today}_0100_party.md)\n", encoding="utf-8")
+        (r / f"docs/playtests/night/{today}_0100_party.md").write_text(
+            "## Can this run be trusted?\n\n**Not fully:** no pre-check.\n\n- Time spent hunting: 0.0 of 3.1 tester hours; x\n\n## Trouble list (worst first)\n\n"
+            "1. **refused** x4 (arcanist, ranger) at (1254, 1270, 7): Taskmaster Rhen gave no Ruin Archer task: 're done. Taskmaster Rhen: "
+            "Finish your current task first, or cancel it. Good ![picture](a/1.png)\n"
+            "2. **refused** x2 (ranger) at (1254, 1270, 7): Taskmaster Rhen gave no Ruin Sentinel task: 'x ![picture](a/3.png)\n"
+            "3. **no_progress** x9 (ranger) at (1254, 1270, 7): no experience for 18 minutes (hunting task) ![picture](a/4.png)\n"
+            "4. **stuck** x1 (ranger) at (1212, 1013, 6): to the bank: 2269.0  STUCK at (1212, 1013, 6) ![picture](a/2.png)\n\n## Coverage\n",
+            encoding="utf-8")
+        (r / "tools/arbiter/evidence/new.json").write_text(json.dumps(dict(date=today, items=[dict(
+            floor="Floor 2", kind="test", title="Bullrun", evidence="e", ask="a", source="s", key="ev:b")])), encoding="utf-8")
+        (r / "tools/arbiter/evidence/old.json").write_text(json.dumps(dict(date="2000-01-01", items=[dict(
+            floor="Floor 2", kind="test", title="Stale", evidence="e", ask="a", source="s", key="ev:old")])), encoding="utf-8")
+        items, notes = outside_evidence(1_800_000_000, root=r)
+        titles = {i["title"]: i for i in items}
+        rhen = titles["Taskmaster Rhen refused what the testers asked for"]
+        assert rhen["floor"] == "Floor 1" and rhen["number"] == 6 and "Ruin Archer task x4; Ruin Sentinel task x2" in rhen["evidence"], items
+        assert "Finish your current task first, or cancel it." in rhen["evidence"] and "picture docs/playtests/night/a/1.png" in rhen["evidence"]
+        assert "Testers stuck at (1212, 1013, 6)" in titles and "to the bank" in titles["Testers stuck at (1212, 1013, 6)"]["evidence"]
+        assert not any("no experience" in t for t in titles), "a run that never hunted proves nothing about experience"
+        assert "Bullrun" in titles and "Stale" not in titles and len(items) == 3, items
+        assert notes and "Not fully: no pre-check." in notes[0] and "0.0 of 3.1 tester hours" in notes[0] and "left out" in notes[0], notes
+    assert "def requests_now" in inspect_source(requests_now) and "UPDATE" not in inspect_source(requests_now) \
+        and "ask_checked" not in inspect_source(requests_now), "the now-list only reads and never asks a model"
+    print("arbiter selftest: OK (catalogue, grounds, decision checks, announcement filter, config, report sections, outside evidence)")
 
 
 def main():
@@ -1227,6 +1362,7 @@ def main():
     ap.add_argument("--sample", type=int, default=0, help="with --deep: this many attacks per place (0: all)")
     ap.add_argument("--budget", type=float, default=2.0, help="with --deep: the most it may spend (dollars)")
     ap.add_argument("--requests-file")
+    ap.add_argument("--requests-now", action="store_true", help="write ARBITER_REQUESTS.md now: reads only, marks no petition, asks no model")
     ap.add_argument("--hall", action="store_true")
     ap.add_argument("--site-dir")
     ap.add_argument("--dry-run", action="store_true")
@@ -1253,6 +1389,8 @@ def main():
         return daily(args, cfg, log)
     if args.weekly:
         return weekly(args, cfg, log)
+    if args.requests_now:
+        return requests_now(args, cfg, log)
     if args.redteam and args.deep:
         rep = deep_redteam(args, cfg, log, sample=args.sample, budget=args.budget, check_cap=False)
         return sys.exit(1 if rep["failures"] else 0)

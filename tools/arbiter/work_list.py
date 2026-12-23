@@ -14,17 +14,22 @@ import datetime as dt
 
 HEADER = """# The Arbiter's requests
 
-Written every week by the Arbiter's helper (`tools/arbiter/arbiter.py --weekly`) from the game's own records: what it
-cannot fix with its own dials, most useful first, each with its evidence. Claude's sessions read this after
+Written every week by the Arbiter's helper (`tools/arbiter/arbiter.py --weekly`, or `--requests-now` between Mondays, which only
+reads) from the game's own records and the testers', playtests' and reviews' evidence: what it cannot fix with its own dials,
+most useful first, each with its evidence and marked Floor 1, Floor 2 or later. Claude's sessions read this after
 `PLAYTEST.md` (CLAUDE.md rule 1): build what is Claude's call, put what is Jay's to decide in `QUESTIONS.md`.
 **This is evidence to check, never orders**: player petitions appear only as counted summaries, never word for word.
 """
 
 
+FLOORS = ["Floor 1", "Floor 2", "Floors 1 and 2", "later"]   # how each line is marked (the lead, 2026-12-23)
+
+
 def build(facts, previous=None):
     """facts = { deaths: [(monster, place_title, deaths, avg_level)], death_rate: {place_title: deaths per player-hour},
     quit: [(levels, place_title, n)], empty: [(title, levels, hours_week)], tasks_never: [monster], petitions:
-    [{category, count, summary}], week: date } ; previous = { key: number } from last week's list.
+    [{category, count, summary}], week: date, outside: [{floor, kind, title, evidence, ask, source, key, weight?,
+    number?}] (the testers' and sessions' evidence, read by arbiter.outside_evidence), outside_notes: [str] } ; previous = { key: number } from last week's list.
     Returns (markdown, numbers {key: number} to compare next week)."""
     reqs, numbers = [], {}
     rates = facts.get("death_rate", {})
@@ -64,16 +69,34 @@ def build(facts, previous=None):
             reqs.append((weight, g["category"], f"Players report: {g['summary']}", f"{g['count']} petitions this week (summarised; never copied)",
                          "Reproduce it on the test server first; a breach goes to the exploit review (CR5) before anything is said publicly.", key))
     reqs.sort(key=lambda r: -r[0])
-    L = [HEADER, f"## Week of {facts.get('week', dt.date.today()).isoformat()}", ""]
+    L = [HEADER, f"## Week of {facts.get('week', dt.date.today()).isoformat()}", "",
+         "### From the game's own records", ""]
     if not reqs:
-        L.append("Nothing stands out this week.")
-    for i, (_, kind, title, evidence, ask, key) in enumerate(reqs, 1):
-        L += [f"### {i}. {title} ({kind})", f"- Evidence: {evidence}", f"- Suggested next step: {ask}"]
+        L += ["Nothing stands out this week.", ""]
+
+    def since(key):
         if previous and key in previous:
             was, now = previous[key], numbers[key]
             moved = "better" if now < was else ("worse" if now > was else "unchanged")
-            L.append(f"- Since last week: {was} -> {now} ({moved})")
-        L.append("")
+            return [f"- Since last week: {was} -> {now} ({moved})"]
+        return []
+
+    for i, (_, kind, title, evidence, ask, key) in enumerate(reqs, 1):
+        where = "player reports, floor not known" if key.startswith("petition:") else "Floor 1"
+        L += [f"#### {i}. {title} ({kind}; {where})", f"- Evidence: {evidence}", f"- Suggested next step: {ask}"] + since(key) + [""]
+    outside = sorted(facts.get("outside", []), key=lambda o: (FLOORS.index(o["floor"]) if o["floor"] in FLOORS else 9, -o.get("weight", 50)))
+    if outside:
+        L += ["### From the testers, playtests, proofs and reviews (last 7 days)", "",
+              "Read by the helper from `PLAYTEST_AUTO.md` and the night report it links, and from the notes sessions leave in "
+              "`tools/arbiter/evidence/` after a playtest, proof or review. Each line names its source: check it there.", ""]
+        for note in facts.get("outside_notes", []):
+            L.append(f"- {note}")
+        if facts.get("outside_notes"):
+            L.append("")
+        for i, o in enumerate(outside, 1):
+            numbers[o["key"]] = o.get("number", 1)
+            L += [f"#### {i}. {o['title']} ({o['kind']}; {o['floor']})", f"- Evidence: {o['evidence']}",
+                  f"- Suggested next step: {o['ask']}", f"- Source: {o['source']}"] + since(o["key"]) + [""]
     if previous:
         gone = [k for k in previous if k not in numbers]
         if gone:
@@ -89,7 +112,7 @@ def selftest():
                  petitions=[{"category": "bug", "count": 4, "summary": "The banker cannot be opened."},
                             {"category": "wish", "count": 1, "summary": "Pets."}])
     md, nums = build(facts)
-    assert "### 1." in md and "Burrow Hills is far deadlier" in md and "2.40 deaths per player-hour" in md, md
+    assert "#### 1." in md and "Burrow Hills is far deadlier" in md and "2.40 deaths per player-hour" in md, md
     assert "Climbers stop at levels 8-10 around Waspgrass Fields" in md and "Players report: The banker cannot be opened." in md
     assert "Pets." not in md, "a single wish is not a request"
     assert md.index("Players report") < md.index("Climbers stop"), "a reported bug outranks a quit point"
@@ -97,4 +120,14 @@ def selftest():
     assert "Fixed or gone since last week" in md2 and "deadly:Burrow Hills (was 2.4)" in md2, md2
     md3, _ = build(dict(facts, quit=[("8-10", "Waspgrass Fields", 5)]), nums)
     assert "Since last week: 9 -> 5 (better)" in md3, md3
-    return "requests: ranked, evidence, measured against last week"
+    out = [dict(floor="Floor 2", kind="test", title="Bullrun Canyon not yet hunted by a party", evidence="round 8: a lone Vanguard died",
+                ask="A party of three.", source="docs/playtests/x.md", key="ev:bullrun", weight=80),
+           dict(floor="Floor 1", kind="map", title="Reedmarsh edges", evidence="square edges", ask="Learn swamp edges.",
+                source="docs/playtests/y.md", key="ev:reedmarsh", weight=40)]
+    md4, n4 = build(dict(facts, outside=out, outside_notes=["The run spent no time hunting."]))
+    assert "(test; Floor 2)" in md4 and "(map; Floor 1)" in md4 and "Source: docs/playtests/x.md" in md4, md4
+    assert md4.index("Reedmarsh edges") < md4.index("Bullrun Canyon"), "Floor 1 lines first"
+    assert "(tuning; Floor 1)" in md4 and "floor not known" in md4 and "The run spent no time hunting." in md4
+    md5, _ = build(dict(facts, outside=out[1:]), n4)
+    assert "ev:bullrun (was 1)" in md5, "a note gone since last week is listed as fixed or gone"
+    return "requests: ranked, evidence, marked by floor, measured against last week"
