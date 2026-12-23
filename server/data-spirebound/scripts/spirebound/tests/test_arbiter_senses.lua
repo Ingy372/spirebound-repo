@@ -5,8 +5,15 @@
 
 local A = SpireArbiter
 
+-- (2026-12-22) today and tomorrow together: the ledger's day is the UTC day (A.day), and the boss test notes its
+-- abandoned fight at a time about 18 minutes ahead, so a boot test run in the last 18 minutes before midnight UTC filed
+-- it under the next day and read "expected 2, got 1" (three sessions saw it between 23:42 and 00:00 UTC)
 local function buffered(kind, what)
-	return A.content[A.day(os.time()) .. "|" .. kind .. "|" .. tostring(what or "")] or 0
+	local n, today = 0, A.day(os.time())
+	for d = today, today + 1 do
+		n = n + (A.content[d .. "|" .. kind .. "|" .. tostring(what or "")] or 0)
+	end
+	return n
 end
 
 SpireTest.add("arbiter senses: a quest started through its giver's talk is counted", function()
