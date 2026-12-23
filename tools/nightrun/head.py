@@ -472,6 +472,10 @@ class Tester:
         self.out, self.wd = out, watchdog
         self.ground_stats = {}         # ground id -> {secs, xp, gold, deaths, laps}
         self.task = None               # the hunting task it holds (task_errand); none at the start
+        try:                           # lines an earlier run left in the client's log are not this run's (heard_log)
+            self._heard_at = NC.path(tag, 2).stat().st_size
+        except OSError:
+            self._heard_at = 0
         self.upgrade_line = ""
         self.milestones = {}           # name -> seconds of play when reached
         self.t0 = None
