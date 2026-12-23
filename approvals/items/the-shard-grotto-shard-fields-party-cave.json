@@ -1,0 +1,16 @@
+{
+  "id": "the-shard-grotto-shard-fields-party-cave",
+  "title": "The Shard Grotto (Shard Fields party cave)",
+  "kind": "map",
+  "date": "2026-12-23",
+  "status": "open",
+  "ask": "A crystal hall now: one great cavern with two packs in it, and small grottos at the ends of narrow cracks all round it. Same shardlings, same numbers. Every party cave used to be the same ring of chambers round a solid core. Does this one look and feel like the place it should be?",
+  "recommend": "Keep it. Each cave now has its own shape, and the monsters, rewards and stairs are all unchanged.",
+  "old": [
+    ".local/review/caves/shard_fields_old_1340_1308_8.png"
+  ],
+  "new": [
+    ".local/review/caves/shard_fields_new_1340_1308_8.png"
+  ],
+  "pictures": []
+}

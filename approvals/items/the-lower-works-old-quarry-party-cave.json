@@ -1,0 +1,16 @@
+{
+  "id": "the-lower-works-old-quarry-party-cave",
+  "title": "The Lower Works (Old Quarry party cave)",
+  "kind": "map",
+  "date": "2026-12-23",
+  "status": "open",
+  "ask": "Old mine galleries now: three long straight galleries joined by cross-tunnels, long sight lines for the ruin archers and for pulling from range. Same monsters, same numbers. Every party cave used to be the same ring of chambers round a solid core. Does this one look and feel like the place it should be?",
+  "recommend": "Keep it. Each cave now has its own shape, and the monsters, rewards and stairs are all unchanged.",
+  "old": [
+    ".local/review/caves/old_quarry_old_1242_1112_8.png"
+  ],
+  "new": [
+    ".local/review/caves/old_quarry_new_1242_1112_8.png"
+  ],
+  "pictures": []
+}

@@ -245,8 +245,15 @@ def build(m, c):
             for (x, y) in wall:
                 m.ground[(x, y, z)] = m.pick("stonefloor")
             m.autowall(sorted(wall), z, "stone")
-            continue
-        DG.cave(m, cells, z)                                  # (zones for these levels: maps/layout_floor1.py)
+        else:
+            DG.cave(m, cells, z)                              # (zones for these levels: maps/layout_floor1.py)
+        import caves as CV                                    # a flooded hall: water over its floor (party caves)
+        pool = CV.POOLS.get((gid, z), set()) & cells
+        for (x, y) in sorted(pool):
+            m.clear_items(x, y, z)
+            m.ground[(x, y, z)] = m.pick("water")
+        if pool:
+            lv_cells[z] = (cells - pool, named, box)
     # ---- stairs between levels: stairs up at (x, y, z_low), the way down above it
     party_z = next((z for z, lv in d["levels"].items() if lv.get("party")), None)
     L["party_z"] = party_z

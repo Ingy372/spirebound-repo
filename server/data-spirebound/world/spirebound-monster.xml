@@ -879,7 +879,7 @@
 	<monster centerx="1321" centery="1212" centerz="7" radius="2">
 		<monster name="Meadow Wolf" x="0" y="0" z="7" spawntime="108" />
 		<monster name="Meadow Wolf" x="-1" y="0" z="7" spawntime="108" />
-		<monster name="Meadow Wolf" x="0" y="1" z="7" spawntime="108" />
+		<monster name="Meadow Wolf" x="-2" y="0" z="7" spawntime="108" />
 	</monster>
 	<monster centerx="1270" centery="1196" centerz="6" radius="2">
 		<monster name="Burrow Mole" x="0" y="0" z="6" spawntime="108" />
@@ -1053,97 +1053,97 @@
 		<monster name="Burrow Mole" x="-1" y="0" z="8" spawntime="108" />
 		<monster name="Burrow Mole" x="0" y="-1" z="8" spawntime="108" />
 	</monster>
-	<monster centerx="1265" centery="1186" centerz="9" radius="2">
-		<monster name="Burrow Mole" x="0" y="0" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="-1" y="0" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="0" y="-1" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="0" y="1" z="9" spawntime="80" />
-	</monster>
-	<monster centerx="1262" centery="1186" centerz="9" radius="2">
-		<monster name="Burrow Mole" x="0" y="0" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="-1" y="0" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="0" y="-1" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="0" y="1" z="9" spawntime="80" />
-	</monster>
-	<monster centerx="1287" centery="1184" centerz="9" radius="2">
-		<monster name="Burrow Mole" x="0" y="0" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="-1" y="0" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="0" y="-1" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="0" y="1" z="9" spawntime="80" />
-	</monster>
-	<monster centerx="1290" centery="1184" centerz="9" radius="2">
-		<monster name="Burrow Mole" x="0" y="0" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="-1" y="0" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="0" y="-1" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="0" y="1" z="9" spawntime="80" />
-	</monster>
-	<monster centerx="1309" centery="1186" centerz="9" radius="2">
-		<monster name="Burrow Mole" x="0" y="0" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="-1" y="0" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="0" y="-1" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="0" y="1" z="9" spawntime="80" />
-	</monster>
-	<monster centerx="1312" centery="1186" centerz="9" radius="2">
-		<monster name="Burrow Mole" x="0" y="0" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="-1" y="0" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="0" y="-1" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="0" y="1" z="9" spawntime="80" />
-	</monster>
-	<monster centerx="1310" centery="1201" centerz="9" radius="2">
-		<monster name="Burrow Mole" x="0" y="0" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="-1" y="0" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="0" y="-1" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="0" y="1" z="9" spawntime="80" />
-	</monster>
-	<monster centerx="1313" centery="1201" centerz="9" radius="2">
-		<monster name="Burrow Mole" x="0" y="0" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="-1" y="0" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="0" y="-1" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="0" y="1" z="9" spawntime="80" />
-	</monster>
-	<monster centerx="1309" centery="1216" centerz="9" radius="2">
-		<monster name="Burrow Mole" x="0" y="0" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="-1" y="0" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="0" y="-1" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="0" y="1" z="9" spawntime="80" />
-	</monster>
-	<monster centerx="1312" centery="1216" centerz="9" radius="2">
-		<monster name="Burrow Mole" x="0" y="0" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="-1" y="0" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="0" y="-1" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="0" y="1" z="9" spawntime="80" />
-	</monster>
-	<monster centerx="1287" centery="1217" centerz="9" radius="2">
-		<monster name="Burrow Mole" x="0" y="0" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="-1" y="0" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="0" y="-1" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="0" y="1" z="9" spawntime="80" />
-	</monster>
-	<monster centerx="1290" centery="1217" centerz="9" radius="2">
-		<monster name="Burrow Mole" x="0" y="0" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="-1" y="0" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="0" y="-1" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="0" y="1" z="9" spawntime="80" />
-	</monster>
-	<monster centerx="1265" centery="1216" centerz="9" radius="2">
-		<monster name="Burrow Mole" x="0" y="0" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="-1" y="0" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="0" y="-1" z="9" spawntime="80" />
-		<monster name="Burrow Mole" x="0" y="1" z="9" spawntime="80" />
-	</monster>
-	<monster centerx="1262" centery="1216" centerz="9" radius="2">
+	<monster centerx="1259" centery="1182" centerz="9" radius="2">
 		<monster name="Burrow Mole" x="0" y="0" z="9" spawntime="80" />
 		<monster name="Burrow Mole" x="0" y="-1" z="9" spawntime="80" />
 		<monster name="Burrow Mole" x="0" y="1" z="9" spawntime="80" />
 		<monster name="Burrow Mole" x="1" y="0" z="9" spawntime="80" />
 	</monster>
-	<monster centerx="1264" centery="1201" centerz="9" radius="2">
+	<monster centerx="1262" centery="1182" centerz="9" radius="2">
 		<monster name="Burrow Mole" x="0" y="0" z="9" spawntime="80" />
 		<monster name="Burrow Mole" x="-1" y="0" z="9" spawntime="80" />
 		<monster name="Burrow Mole" x="0" y="-1" z="9" spawntime="80" />
 		<monster name="Burrow Mole" x="0" y="1" z="9" spawntime="80" />
 	</monster>
-	<monster centerx="1261" centery="1201" centerz="9" radius="2">
+	<monster centerx="1276" centery="1185" centerz="9" radius="2">
+		<monster name="Burrow Mole" x="0" y="0" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="-1" y="0" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="0" y="-1" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="0" y="1" z="9" spawntime="80" />
+	</monster>
+	<monster centerx="1273" centery="1185" centerz="9" radius="2">
+		<monster name="Burrow Mole" x="0" y="0" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="0" y="-1" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="0" y="1" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="1" y="0" z="9" spawntime="80" />
+	</monster>
+	<monster centerx="1262" centery="1208" centerz="9" radius="2">
+		<monster name="Burrow Mole" x="0" y="0" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="-1" y="0" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="0" y="-1" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="0" y="1" z="9" spawntime="80" />
+	</monster>
+	<monster centerx="1259" centery="1208" centerz="9" radius="2">
+		<monster name="Burrow Mole" x="0" y="0" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="0" y="-1" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="0" y="1" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="1" y="0" z="9" spawntime="80" />
+	</monster>
+	<monster centerx="1292" centery="1190" centerz="9" radius="2">
+		<monster name="Burrow Mole" x="0" y="0" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="-1" y="0" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="0" y="-1" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="0" y="1" z="9" spawntime="80" />
+	</monster>
+	<monster centerx="1295" centery="1190" centerz="9" radius="2">
+		<monster name="Burrow Mole" x="0" y="0" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="-1" y="0" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="0" y="-1" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="0" y="1" z="9" spawntime="80" />
+	</monster>
+	<monster centerx="1280" centery="1216" centerz="9" radius="2">
+		<monster name="Burrow Mole" x="0" y="0" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="-1" y="0" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="0" y="-1" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="0" y="1" z="9" spawntime="80" />
+	</monster>
+	<monster centerx="1277" centery="1216" centerz="9" radius="2">
+		<monster name="Burrow Mole" x="0" y="0" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="0" y="-1" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="0" y="1" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="1" y="0" z="9" spawntime="80" />
+	</monster>
+	<monster centerx="1308" centery="1195" centerz="9" radius="2">
+		<monster name="Burrow Mole" x="0" y="0" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="-1" y="0" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="0" y="-1" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="0" y="1" z="9" spawntime="80" />
+	</monster>
+	<monster centerx="1311" centery="1195" centerz="9" radius="2">
+		<monster name="Burrow Mole" x="0" y="0" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="-1" y="0" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="0" y="-1" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="0" y="1" z="9" spawntime="80" />
+	</monster>
+	<monster centerx="1298" centery="1217" centerz="9" radius="2">
+		<monster name="Burrow Mole" x="0" y="0" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="-1" y="0" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="0" y="-1" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="0" y="1" z="9" spawntime="80" />
+	</monster>
+	<monster centerx="1301" centery="1217" centerz="9" radius="2">
+		<monster name="Burrow Mole" x="0" y="0" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="-1" y="0" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="0" y="-1" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="0" y="1" z="9" spawntime="80" />
+	</monster>
+	<monster centerx="1313" centery="1216" centerz="9" radius="2">
+		<monster name="Burrow Mole" x="0" y="0" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="-1" y="0" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="0" y="-1" z="9" spawntime="80" />
+		<monster name="Burrow Mole" x="0" y="1" z="9" spawntime="80" />
+	</monster>
+	<monster centerx="1313" centery="1216" centerz="9" radius="2">
 		<monster name="Burrow Mole" x="0" y="0" z="9" spawntime="80" />
 		<monster name="Burrow Mole" x="-1" y="0" z="9" spawntime="80" />
 		<monster name="Burrow Mole" x="0" y="-1" z="9" spawntime="80" />
@@ -1161,8 +1161,8 @@
 	</monster>
 	<monster centerx="1035" centery="1267" centerz="7" radius="2">
 		<monster name="Moonhowl" x="0" y="0" z="7" spawntime="450" />
-		<monster name="Meadow Wolf" x="0" y="-1" z="7" spawntime="28" />
 		<monster name="Meadow Wolf" x="0" y="1" z="7" spawntime="28" />
+		<monster name="Meadow Wolf" x="1" y="0" z="7" spawntime="28" />
 	</monster>
 	<monster centerx="1038" centery="1270" centerz="7" radius="2">
 		<monster name="Moonhowl" x="0" y="0" z="7" spawntime="450" />
@@ -1200,97 +1200,97 @@
 		<monster name="Meadow Wolf" x="0" y="1" z="6" spawntime="28" />
 		<monster name="Meadow Wolf" x="1" y="0" z="6" spawntime="28" />
 	</monster>
-	<monster centerx="1036" centery="1265" centerz="8" radius="2">
+	<monster centerx="1083" centery="1266" centerz="8" radius="2">
 		<monster name="Meadow Wolf" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1033" centery="1265" centerz="8" radius="2">
+	<monster centerx="1086" centery="1266" centerz="8" radius="2">
 		<monster name="Meadow Wolf" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Meadow Wolf" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="0" y="1" z="8" spawntime="80" />
-		<monster name="Meadow Wolf" x="1" y="0" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1058" centery="1262" centerz="8" radius="2">
+	<monster centerx="1036" centery="1291" centerz="8" radius="2">
 		<monster name="Grey Alpha" x="0" y="0" z="8" spawntime="450" />
 		<monster name="Meadow Wolf" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1061" centery="1262" centerz="8" radius="2">
+	<monster centerx="1033" centery="1291" centerz="8" radius="2">
 		<monster name="Grey Alpha" x="0" y="0" z="8" spawntime="450" />
 		<monster name="Meadow Wolf" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1080" centery="1265" centerz="8" radius="2">
+	<monster centerx="1066" centery="1261" centerz="8" radius="2">
 		<monster name="Meadow Wolf" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1083" centery="1265" centerz="8" radius="2">
+	<monster centerx="1069" centery="1261" centerz="8" radius="2">
 		<monster name="Meadow Wolf" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1083" centery="1282" centerz="8" radius="2">
+	<monster centerx="1052" centery="1264" centerz="8" radius="2">
 		<monster name="Meadow Wolf" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1086" centery="1282" centerz="8" radius="2">
+	<monster centerx="1049" centery="1264" centerz="8" radius="2">
 		<monster name="Meadow Wolf" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1080" centery="1300" centerz="8" radius="2">
+	<monster centerx="1084" centery="1298" centerz="8" radius="2">
 		<monster name="Meadow Wolf" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1083" centery="1300" centerz="8" radius="2">
+	<monster centerx="1081" centery="1298" centerz="8" radius="2">
 		<monster name="Meadow Wolf" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1058" centery="1303" centerz="8" radius="2">
+	<monster centerx="1047" centery="1295" centerz="8" radius="2">
 		<monster name="Grey Alpha" x="0" y="0" z="8" spawntime="450" />
 		<monster name="Meadow Wolf" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1061" centery="1303" centerz="8" radius="2">
+	<monster centerx="1044" centery="1295" centerz="8" radius="2">
 		<monster name="Grey Alpha" x="0" y="0" z="8" spawntime="450" />
 		<monster name="Meadow Wolf" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1036" centery="1300" centerz="8" radius="2">
+	<monster centerx="1066" centery="1302" centerz="8" radius="2">
 		<monster name="Meadow Wolf" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1033" centery="1300" centerz="8" radius="2">
-		<monster name="Meadow Wolf" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Meadow Wolf" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Meadow Wolf" x="0" y="1" z="8" spawntime="80" />
-		<monster name="Meadow Wolf" x="1" y="0" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="1033" centery="1282" centerz="8" radius="2">
+	<monster centerx="1069" centery="1302" centerz="8" radius="2">
 		<monster name="Meadow Wolf" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1030" centery="1282" centerz="8" radius="2">
+	<monster centerx="1034" centery="1268" centerz="8" radius="2">
+		<monster name="Meadow Wolf" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Meadow Wolf" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Meadow Wolf" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Meadow Wolf" x="0" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="1031" centery="1268" centerz="8" radius="2">
 		<monster name="Meadow Wolf" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Meadow Wolf" x="0" y="-1" z="8" spawntime="80" />
@@ -1449,97 +1449,97 @@
 	<monster centerx="1185" centery="1167" centerz="7" radius="2">
 		<monster name="Thornsnap" x="0" y="0" z="7" spawntime="20" />
 	</monster>
-	<monster centerx="1149" centery="1130" centerz="8" radius="2">
+	<monster centerx="1146" centery="1128" centerz="8" radius="2">
 		<monster name="Thornsnap" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Thornsnap" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Thornsnap" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Thornsnap" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1146" centery="1130" centerz="8" radius="2">
-		<monster name="Thornsnap" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="0" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="1178" centery="1127" centerz="8" radius="2">
-		<monster name="Thornsnap" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="0" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="1181" centery="1127" centerz="8" radius="2">
-		<monster name="Thornsnap" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="0" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="1208" centery="1130" centerz="8" radius="2">
-		<monster name="Thornsnap" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="0" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="1211" centery="1130" centerz="8" radius="2">
-		<monster name="Thornsnap" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="0" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="1212" centery="1144" centerz="8" radius="2">
-		<monster name="Thornsnap" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="0" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="1215" centery="1144" centerz="8" radius="2">
-		<monster name="Thornsnap" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="0" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="1208" centery="1166" centerz="8" radius="2">
-		<monster name="Thornsnap" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="0" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="1211" centery="1166" centerz="8" radius="2">
-		<monster name="Thornsnap" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="0" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="1178" centery="1166" centerz="8" radius="2">
-		<monster name="Thornsnap" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="0" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="1181" centery="1166" centerz="8" radius="2">
-		<monster name="Thornsnap" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="0" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="1149" centery="1165" centerz="8" radius="2">
-		<monster name="Thornsnap" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Thornsnap" x="0" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="1146" centery="1165" centerz="8" radius="2">
+	<monster centerx="1143" centery="1128" centerz="8" radius="2">
 		<monster name="Thornsnap" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Thornsnap" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Thornsnap" x="0" y="1" z="8" spawntime="80" />
 		<monster name="Thornsnap" x="1" y="0" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1145" centery="1147" centerz="8" radius="2">
+	<monster centerx="1168" centery="1126" centerz="8" radius="2">
 		<monster name="Thornsnap" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Thornsnap" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Thornsnap" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Thornsnap" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1142" centery="1147" centerz="8" radius="2">
+	<monster centerx="1165" centery="1126" centerz="8" radius="2">
+		<monster name="Thornsnap" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="0" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="1192" centery="1127" centerz="8" radius="2">
+		<monster name="Thornsnap" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="0" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="1195" centery="1127" centerz="8" radius="2">
+		<monster name="Thornsnap" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="0" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="1212" centery="1136" centerz="8" radius="2">
+		<monster name="Thornsnap" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="0" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="1215" centery="1136" centerz="8" radius="2">
+		<monster name="Thornsnap" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="0" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="1148" centery="1154" centerz="8" radius="2">
+		<monster name="Thornsnap" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="0" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="1145" centery="1154" centerz="8" radius="2">
+		<monster name="Thornsnap" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="1" y="0" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="1172" centery="1162" centerz="8" radius="2">
+		<monster name="Thornsnap" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="0" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="1169" centery="1162" centerz="8" radius="2">
+		<monster name="Thornsnap" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="1" y="0" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="1182" centery="1142" centerz="8" radius="2">
+		<monster name="Thornsnap" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="0" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="1185" centery="1142" centerz="8" radius="2">
+		<monster name="Thornsnap" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="0" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="1211" centery="1164" centerz="8" radius="2">
+		<monster name="Thornsnap" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Thornsnap" x="0" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="1211" centery="1164" centerz="8" radius="2">
 		<monster name="Thornsnap" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Thornsnap" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Thornsnap" x="0" y="-1" z="8" spawntime="80" />
@@ -1588,41 +1588,41 @@
 	<monster centerx="1378" centery="1315" centerz="6" radius="2">
 		<monster name="Prism Shardling" x="0" y="0" z="6" spawntime="450" />
 	</monster>
-	<monster centerx="1345" centery="1314" centerz="8" radius="2">
+	<monster centerx="1345" centery="1312" centerz="8" radius="2">
 		<monster name="Field Shardling" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1342" centery="1314" centerz="8" radius="2">
+	<monster centerx="1348" centery="1312" centerz="8" radius="2">
+		<monster name="Field Shardling" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Field Shardling" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Field Shardling" x="1" y="0" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="1366" centery="1311" centerz="8" radius="2">
 		<monster name="Field Shardling" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1366" centery="1312" centerz="8" radius="2">
+	<monster centerx="1366" centery="1311" centerz="8" radius="2">
 		<monster name="Field Shardling" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1369" centery="1312" centerz="8" radius="2">
+	<monster centerx="1386" centery="1313" centerz="8" radius="2">
 		<monster name="Field Shardling" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1386" centery="1314" centerz="8" radius="2">
+	<monster centerx="1389" centery="1313" centerz="8" radius="2">
 		<monster name="Field Shardling" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Field Shardling" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="1389" centery="1314" centerz="8" radius="2">
-		<monster name="Field Shardling" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Field Shardling" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Field Shardling" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Field Shardling" x="-2" y="0" z="8" spawntime="80" />
+		<monster name="Field Shardling" x="-1" y="-1" z="8" spawntime="80" />
 	</monster>
 	<monster centerx="1387" centery="1331" centerz="8" radius="2">
 		<monster name="Field Shardling" x="0" y="0" z="8" spawntime="80" />
@@ -1633,52 +1633,52 @@
 	<monster centerx="1390" centery="1331" centerz="8" radius="2">
 		<monster name="Field Shardling" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Field Shardling" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Field Shardling" x="-2" y="0" z="8" spawntime="80" />
+		<monster name="Field Shardling" x="-1" y="-1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1385" centery="1350" centerz="8" radius="2">
+	<monster centerx="1386" centery="1354" centerz="8" radius="2">
 		<monster name="Field Shardling" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1388" centery="1350" centerz="8" radius="2">
+	<monster centerx="1389" centery="1354" centerz="8" radius="2">
 		<monster name="Field Shardling" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1367" centery="1351" centerz="8" radius="2">
+	<monster centerx="1344" centery="1331" centerz="8" radius="2">
 		<monster name="Field Shardling" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1370" centery="1351" centerz="8" radius="2">
-		<monster name="Field Shardling" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Field Shardling" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Field Shardling" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="1344" centery="1352" centerz="8" radius="2">
-		<monster name="Field Shardling" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Field Shardling" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Field Shardling" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="1341" centery="1352" centerz="8" radius="2">
+	<monster centerx="1341" centery="1331" centerz="8" radius="2">
 		<monster name="Field Shardling" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="1" y="0" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1345" centery="1331" centerz="8" radius="2">
+	<monster centerx="1360" centery="1333" centerz="8" radius="2">
 		<monster name="Field Shardling" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1342" centery="1331" centerz="8" radius="2">
+	<monster centerx="1357" centery="1333" centerz="8" radius="2">
+		<monster name="Field Shardling" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Field Shardling" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Field Shardling" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="1375" centery="1336" centerz="8" radius="2">
+		<monster name="Field Shardling" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Field Shardling" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Field Shardling" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="1378" centery="1336" centerz="8" radius="2">
 		<monster name="Field Shardling" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="-1" z="8" spawntime="80" />
@@ -1692,8 +1692,8 @@
 		<monster name="Road Bandit" x="-1" y="0" z="7" spawntime="28" />
 	</monster>
 	<monster centerx="1331" centery="1183" centerz="7" radius="2">
+		<monster name="Road Bandit" x="0" y="0" z="7" spawntime="28" />
 		<monster name="Road Bandit" x="0" y="-1" z="7" spawntime="28" />
-		<monster name="Road Bandit" x="0" y="1" z="7" spawntime="28" />
 	</monster>
 	<monster centerx="1385" centery="1195" centerz="7" radius="2">
 		<monster name="Road Bandit" x="0" y="0" z="7" spawntime="28" />
@@ -1717,8 +1717,8 @@
 	<monster centerx="1360" centery="1169" centerz="7" radius="2">
 		<monster name="Bandit Captain" x="0" y="-1" z="7" spawntime="450" />
 	</monster>
-	<monster centerx="1360" centery="1169" centerz="7" radius="2">
-		<monster name="Bandit Captain" x="0" y="-1" z="7" spawntime="450" />
+	<monster centerx="1363" centery="1169" centerz="7" radius="2">
+		<monster name="Bandit Captain" x="-1" y="0" z="7" spawntime="450" />
 	</monster>
 	<monster centerx="1360" centery="1172" centerz="7" radius="2">
 		<monster name="Bandit Captain" x="0" y="0" z="7" spawntime="450" />
@@ -1739,7 +1739,7 @@
 		<monster name="Road Bandit" x="0" y="0" z="7" spawntime="28" />
 	</monster>
 	<monster centerx="1370" centery="1169" centerz="7" radius="2">
-		<monster name="Road Bandit" x="-1" y="0" z="7" spawntime="28" />
+		<monster name="Road Bandit" x="0" y="0" z="7" spawntime="28" />
 	</monster>
 	<monster centerx="1367" centery="1172" centerz="7" radius="2">
 		<monster name="Road Bandit" x="0" y="0" z="7" spawntime="28" />
@@ -1747,65 +1747,65 @@
 	<monster centerx="1385" centery="1201" centerz="7" radius="2">
 		<monster name="Road Bandit" x="0" y="0" z="7" spawntime="28" />
 	</monster>
-	<monster centerx="1339" centery="1176" centerz="8" radius="2">
+	<monster centerx="1340" centery="1176" centerz="8" radius="2">
 		<monster name="Road Bandit" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1336" centery="1176" centerz="8" radius="2">
+	<monster centerx="1337" centery="1176" centerz="8" radius="2">
 		<monster name="Road Bandit" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Road Bandit" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="1359" centery="1173" centerz="8" radius="2">
+		<monster name="Bandit Captain" x="0" y="0" z="8" spawntime="450" />
+		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="1356" centery="1173" centerz="8" radius="2">
+		<monster name="Bandit Captain" x="0" y="0" z="8" spawntime="450" />
+		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="1377" centery="1185" centerz="8" radius="2">
+		<monster name="Road Bandit" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="1380" centery="1185" centerz="8" radius="2">
+		<monster name="Road Bandit" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="1377" centery="1203" centerz="8" radius="2">
+		<monster name="Road Bandit" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="1380" centery="1203" centerz="8" radius="2">
+		<monster name="Road Bandit" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="1381" centery="1172" centerz="8" radius="2">
+		<monster name="Bandit Captain" x="0" y="0" z="8" spawntime="450" />
+		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Bandit Crossbowman" x="0" y="1" z="8" spawntime="80" />
 		<monster name="Hedge Hexer" x="1" y="0" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1360" centery="1175" centerz="8" radius="2">
+	<monster centerx="1384" centery="1172" centerz="8" radius="2">
 		<monster name="Bandit Captain" x="0" y="0" z="8" spawntime="450" />
 		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="1357" centery="1175" centerz="8" radius="2">
-		<monster name="Bandit Captain" x="0" y="0" z="8" spawntime="450" />
-		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="1380" centery="1176" centerz="8" radius="2">
-		<monster name="Road Bandit" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="1383" centery="1176" centerz="8" radius="2">
-		<monster name="Road Bandit" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="1381" centery="1194" centerz="8" radius="2">
-		<monster name="Road Bandit" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="1384" centery="1194" centerz="8" radius="2">
-		<monster name="Road Bandit" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="1377" centery="1211" centerz="8" radius="2">
-		<monster name="Bandit Captain" x="0" y="0" z="8" spawntime="450" />
-		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="1380" centery="1211" centerz="8" radius="2">
-		<monster name="Bandit Captain" x="0" y="0" z="8" spawntime="450" />
-		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Bandit Crossbowman" x="-2" y="0" z="8" spawntime="80" />
-		<monster name="Hedge Hexer" x="-1" y="-1" z="8" spawntime="80" />
+		<monster name="Bandit Crossbowman" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Hedge Hexer" x="1" y="0" z="8" spawntime="80" />
 	</monster>
 	<monster centerx="1341" centery="1211" centerz="8" radius="2">
 		<monster name="Road Bandit" x="0" y="0" z="8" spawntime="80" />
@@ -1819,13 +1819,13 @@
 		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1339" centery="1194" centerz="8" radius="2">
+	<monster centerx="1340" centery="1193" centerz="8" radius="2">
 		<monster name="Road Bandit" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1336" centery="1194" centerz="8" radius="2">
+	<monster centerx="1337" centery="1193" centerz="8" radius="2">
 		<monster name="Road Bandit" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
@@ -1880,7 +1880,7 @@
 		<monster name="Ruin Archer" x="0" y="0" z="7" spawntime="30" />
 	</monster>
 	<monster centerx="1292" centery="1143" centerz="7" radius="2">
-		<monster name="Ruin Archer" x="0" y="0" z="7" spawntime="30" />
+		<monster name="Ruin Archer" x="0" y="1" z="7" spawntime="30" />
 	</monster>
 	<monster centerx="1295" centery="1146" centerz="7" radius="2">
 		<monster name="Ruin Archer" x="0" y="0" z="7" spawntime="30" />
@@ -1900,85 +1900,85 @@
 	<monster centerx="1286" centery="1135" centerz="6" radius="2">
 		<monster name="Granite Warden" x="0" y="0" z="6" spawntime="450" />
 	</monster>
-	<monster centerx="1248" centery="1122" centerz="8" radius="2">
+	<monster centerx="1248" centery="1119" centerz="8" radius="2">
 		<monster name="Ruin Sentinel" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Sentinel" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1245" centery="1122" centerz="8" radius="2">
+	<monster centerx="1245" centery="1119" centerz="8" radius="2">
 		<monster name="Ruin Sentinel" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Sentinel" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1264" centery="1119" centerz="8" radius="2">
+	<monster centerx="1270" centery="1118" centerz="8" radius="2">
 		<monster name="Ruin Sentinel" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1261" centery="1119" centerz="8" radius="2">
+	<monster centerx="1273" centery="1118" centerz="8" radius="2">
 		<monster name="Ruin Sentinel" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1280" centery="1119" centerz="8" radius="2">
+	<monster centerx="1292" centery="1119" centerz="8" radius="2">
 		<monster name="Ruin Sentinel" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Sentinel" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1283" centery="1119" centerz="8" radius="2">
+	<monster centerx="1295" centery="1119" centerz="8" radius="2">
 		<monster name="Ruin Sentinel" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Sentinel" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1293" centery="1124" centerz="8" radius="2">
+	<monster centerx="1272" centery="1133" centerz="8" radius="2">
 		<monster name="Ruin Sentinel" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1296" centery="1124" centerz="8" radius="2">
+	<monster centerx="1275" centery="1133" centerz="8" radius="2">
 		<monster name="Ruin Sentinel" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1293" centery="1148" centerz="8" radius="2">
+	<monster centerx="1294" centery="1133" centerz="8" radius="2">
 		<monster name="Ruin Sentinel" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Sentinel" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1296" centery="1148" centerz="8" radius="2">
+	<monster centerx="1297" centery="1133" centerz="8" radius="2">
 		<monster name="Ruin Sentinel" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Sentinel" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1280" centery="1154" centerz="8" radius="2">
+	<monster centerx="1272" centery="1155" centerz="8" radius="2">
 		<monster name="Ruin Sentinel" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1283" centery="1154" centerz="8" radius="2">
+	<monster centerx="1275" centery="1155" centerz="8" radius="2">
 		<monster name="Ruin Sentinel" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1266" centery="1154" centerz="8" radius="2">
+	<monster centerx="1292" centery="1154" centerz="8" radius="2">
 		<monster name="Ruin Sentinel" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Sentinel" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1263" centery="1154" centerz="8" radius="2">
+	<monster centerx="1295" centery="1154" centerz="8" radius="2">
 		<monster name="Ruin Sentinel" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Sentinel" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />
@@ -2011,8 +2011,8 @@
 		<monster name="Hedge Hexer" x="-1" y="0" z="7" spawntime="28" />
 	</monster>
 	<monster centerx="1340" centery="1031" centerz="7" radius="2">
-		<monster name="Bandit Crossbowman" x="0" y="0" z="7" spawntime="28" />
-		<monster name="Hedge Hexer" x="0" y="-1" z="7" spawntime="28" />
+		<monster name="Bandit Crossbowman" x="0" y="-1" z="7" spawntime="28" />
+		<monster name="Hedge Hexer" x="0" y="1" z="7" spawntime="28" />
 	</monster>
 	<monster centerx="1342" centery="1013" centerz="7" radius="2">
 		<monster name="Bandit Captain" x="0" y="0" z="7" spawntime="450" />
@@ -2038,85 +2038,85 @@
 	<monster centerx="1369" centery="1047" centerz="7" radius="2">
 		<monster name="Road Bandit" x="0" y="0" z="7" spawntime="28" />
 	</monster>
-	<monster centerx="1369" centery="1017" centerz="8" radius="2">
+	<monster centerx="1322" centery="1017" centerz="8" radius="2">
 		<monster name="Road Bandit" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1372" centery="1017" centerz="8" radius="2">
-		<monster name="Road Bandit" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="1346" centery="1016" centerz="8" radius="2">
-		<monster name="Bandit Captain" x="0" y="0" z="8" spawntime="450" />
-		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="1343" centery="1016" centerz="8" radius="2">
-		<monster name="Bandit Captain" x="0" y="0" z="8" spawntime="450" />
-		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="1323" centery="1017" centerz="8" radius="2">
-		<monster name="Road Bandit" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="1320" centery="1017" centerz="8" radius="2">
-		<monster name="Road Bandit" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="1321" centery="1033" centerz="8" radius="2">
-		<monster name="Road Bandit" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="1318" centery="1033" centerz="8" radius="2">
+	<monster centerx="1319" centery="1017" centerz="8" radius="2">
 		<monster name="Road Bandit" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Road Bandit" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Bandit Crossbowman" x="0" y="1" z="8" spawntime="80" />
 		<monster name="Hedge Hexer" x="1" y="0" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1327" centery="1048" centerz="8" radius="2">
+	<monster centerx="1347" centery="1015" centerz="8" radius="2">
 		<monster name="Bandit Captain" x="0" y="0" z="8" spawntime="450" />
 		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1324" centery="1048" centerz="8" radius="2">
+	<monster centerx="1350" centery="1015" centerz="8" radius="2">
+		<monster name="Bandit Captain" x="0" y="0" z="8" spawntime="450" />
+		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Hedge Hexer" x="-2" y="0" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="1373" centery="1017" centerz="8" radius="2">
+		<monster name="Road Bandit" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="1376" centery="1017" centerz="8" radius="2">
+		<monster name="Road Bandit" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="1373" centery="1047" centerz="8" radius="2">
+		<monster name="Road Bandit" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="1376" centery="1047" centerz="8" radius="2">
+		<monster name="Road Bandit" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="1322" centery="1047" centerz="8" radius="2">
 		<monster name="Bandit Captain" x="0" y="0" z="8" spawntime="450" />
 		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1366" centery="1048" centerz="8" radius="2">
+	<monster centerx="1319" centery="1047" centerz="8" radius="2">
+		<monster name="Bandit Captain" x="0" y="0" z="8" spawntime="450" />
+		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="1332" centery="1030" centerz="8" radius="2">
 		<monster name="Road Bandit" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1363" centery="1048" centerz="8" radius="2">
+	<monster centerx="1329" centery="1030" centerz="8" radius="2">
+		<monster name="Road Bandit" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Road Bandit" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Bandit Crossbowman" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Hedge Hexer" x="1" y="0" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="1362" centery="1030" centerz="8" radius="2">
 		<monster name="Road Bandit" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1369" centery="1033" centerz="8" radius="2">
-		<monster name="Road Bandit" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Hedge Hexer" x="0" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="1372" centery="1033" centerz="8" radius="2">
+	<monster centerx="1365" centery="1030" centerz="8" radius="2">
 		<monster name="Road Bandit" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Road Bandit" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Bandit Crossbowman" x="0" y="-1" z="8" spawntime="80" />
@@ -2132,7 +2132,7 @@
 		<monster name="Ruin Sentinel" x="0" y="0" z="7" spawntime="30" />
 	</monster>
 	<monster centerx="1319" centery="1117" centerz="7" radius="2">
-		<monster name="Ruin Sentinel" x="0" y="-1" z="7" spawntime="30" />
+		<monster name="Ruin Sentinel" x="0" y="0" z="7" spawntime="30" />
 	</monster>
 	<monster centerx="1322" centery="1120" centerz="7" radius="2">
 		<monster name="Ruin Sentinel" x="0" y="0" z="7" spawntime="30" />
@@ -2206,97 +2206,97 @@
 	<monster centerx="1379" centery="1141" centerz="7" radius="2">
 		<monster name="Ruin Archer" x="0" y="0" z="7" spawntime="30" />
 	</monster>
-	<monster centerx="1324" centery="1143" centerz="8" radius="2">
+	<monster centerx="1347" centery="1104" centerz="8" radius="2">
 		<monster name="Ruin Sentinel" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1321" centery="1143" centerz="8" radius="2">
+	<monster centerx="1344" centery="1104" centerz="8" radius="2">
 		<monster name="Ruin Sentinel" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Ruin Archer" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Ruin Archer" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Field Shardling" x="1" y="0" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1352" centery="1145" centerz="8" radius="2">
+	<monster centerx="1369" centery="1106" centerz="8" radius="2">
 		<monster name="Ruin Sentinel" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Sentinel" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1355" centery="1145" centerz="8" radius="2">
+	<monster centerx="1372" centery="1106" centerz="8" radius="2">
 		<monster name="Ruin Sentinel" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Sentinel" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1379" centery="1143" centerz="8" radius="2">
+	<monster centerx="1381" centery="1124" centerz="8" radius="2">
 		<monster name="Ruin Sentinel" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1382" centery="1143" centerz="8" radius="2">
+	<monster centerx="1384" centery="1124" centerz="8" radius="2">
 		<monster name="Ruin Sentinel" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1381" centery="1126" centerz="8" radius="2">
+	<monster centerx="1373" centery="1144" centerz="8" radius="2">
 		<monster name="Ruin Sentinel" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1384" centery="1126" centerz="8" radius="2">
+	<monster centerx="1376" centery="1144" centerz="8" radius="2">
 		<monster name="Ruin Sentinel" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1378" centery="1107" centerz="8" radius="2">
+	<monster centerx="1347" centery="1136" centerz="8" radius="2">
 		<monster name="Ruin Sentinel" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Sentinel" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1381" centery="1107" centerz="8" radius="2">
+	<monster centerx="1344" centery="1136" centerz="8" radius="2">
 		<monster name="Ruin Sentinel" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Ruin Sentinel" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Ruin Sentinel" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Ruin Archer" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Field Shardling" x="1" y="0" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1354" centery="1106" centerz="8" radius="2">
-		<monster name="Ruin Sentinel" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Ruin Archer" x="-1" y="0" z="8" spawntime="80" />
-		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="1357" centery="1106" centerz="8" radius="2">
+	<monster centerx="1323" centery="1124" centerz="8" radius="2">
 		<monster name="Ruin Sentinel" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1322" centery="1105" centerz="8" radius="2">
+	<monster centerx="1320" centery="1124" centerz="8" radius="2">
+		<monster name="Ruin Sentinel" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Ruin Archer" x="0" y="1" z="8" spawntime="80" />
+		<monster name="Field Shardling" x="1" y="0" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="1323" centery="1105" centerz="8" radius="2">
 		<monster name="Ruin Sentinel" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1319" centery="1105" centerz="8" radius="2">
-		<monster name="Ruin Sentinel" x="0" y="0" z="8" spawntime="80" />
-		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />
-		<monster name="Ruin Archer" x="1" y="0" z="8" spawntime="80" />
-		<monster name="Field Shardling" x="0" y="2" z="8" spawntime="80" />
-	</monster>
-	<monster centerx="1324" centery="1126" centerz="8" radius="2">
+	<monster centerx="1320" centery="1105" centerz="8" radius="2">
 		<monster name="Ruin Sentinel" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />
 		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
 	</monster>
-	<monster centerx="1321" centery="1126" centerz="8" radius="2">
+	<monster centerx="1357" centery="1126" centerz="8" radius="2">
+		<monster name="Ruin Sentinel" x="0" y="0" z="8" spawntime="80" />
+		<monster name="Ruin Archer" x="-1" y="0" z="8" spawntime="80" />
+		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />
+		<monster name="Field Shardling" x="0" y="1" z="8" spawntime="80" />
+	</monster>
+	<monster centerx="1360" centery="1126" centerz="8" radius="2">
 		<monster name="Ruin Sentinel" x="0" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="-1" y="0" z="8" spawntime="80" />
 		<monster name="Ruin Archer" x="0" y="-1" z="8" spawntime="80" />

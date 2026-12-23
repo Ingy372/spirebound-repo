@@ -311,7 +311,96 @@ def cave(m, L, z=8, w=36, h=26):
 PENDING = []
 
 
+POOLS = {}                                            # (ground id, z) -> water tiles of a flooded hall (designed.build)
+
+
+def _ragged(cx, cy, rx, ry, rng):
+    """An ellipse with a ragged rim, for natural chambers and halls."""
+    out = set()
+    for x in range(cx - rx - 1, cx + rx + 2):
+        for y in range(cy - ry - 1, cy + ry + 2):
+            e = ((x - cx) / (rx + 0.5)) ** 2 + ((y - cy) / (ry + 0.5)) ** 2
+            if e <= 0.75 or (e <= 1.25 and rng.random() < 0.5):
+                out.add((x, y))
+    return out
+
+
+def _ltunnel(a, b, rng, width, wiggle):
+    """A built corridor: along x, then along y (no staircase diagonals)."""
+    h = width // 2
+    (x0, y0), (x1, y1) = a, b
+    line = [(x, y0) for x in range(min(x0, x1), max(x0, x1) + 1)] + [(x1, y) for y in range(min(y0, y1), max(y0, y1) + 1)]
+    return {(x + i, y + j) for x, y in line for i in range(-h, width - h) for j in range(-h, width - h)}
+
+
+def dig_party(c, d, z, lv, named, cells, inner, origin):
+    """A party cave dug from its own plan (maps/party_caves.py): chambers round or square, passages at exactly the
+    plan's widths, its halls and pools, a few side pockets and the feature chamber."""
+    st = lv["style"]
+    rng = random.Random(sum(map(ord, c["id"])) * 131 + z)
+    ox, oy = origin
+    rooms = st["chambers"] == "rooms"
+    built = lv.get("built")
+    shape = (lambda cx, cy, rx, ry, rng_: _ellipse(cx, cy, rx, ry)) if built else _ragged   # stone walls want clean curves
+    dig = _ltunnel if rooms else (lambda a_, b_, rng_, w_, wig: _tunnel(a_, b_, rng_, w_, wig))
+    radius = {n: r for (n, x, y, r, band, route, content) in lv["clearings"]}
+    kind = {n: content for (n, x, y, r, band, route, content) in lv["clearings"]}
+    dug = set()
+    for n, (px, py) in named.items():
+        r = radius[n]
+        if kind[n] == "crowd":
+            continue
+        if rooms:
+            dug |= _rect(px, py, r + 1 if r >= 2 else r, r)
+        elif r <= 1:
+            dug |= _ellipse(px, py, r, r)
+        else:
+            dug |= shape(px, py, max(2, r + rng.randint(-1, 1)), max(2, r + rng.randint(-1, 1)), rng)
+    for a_, b_, w in lv["paths"]:
+        dug |= dig(named[a_], named[b_], rng, w, st["wiggle"])
+    solid = [p for n, p in named.items() if kind[n] != "crowd"]
+    for n, p in named.items():
+        if kind[n] == "crowd":
+            near = min((q for q in solid if q != p), key=lambda q: (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2)
+            dug |= dig(p, near, rng, 2, st["wiggle"]) | (_rect(p[0], p[1], 1, 1) if rooms else _ellipse(p[0], p[1], 1, 1))
+    for hx, hy, rx, ry in st.get("halls", []):
+        dug |= _rect(ox + hx, oy + hy, rx, ry) if rooms else shape(ox + hx, oy + hy, rx, ry, rng)
+    pool = set()
+    for px, py, rx, ry in st.get("pools", []):
+        pool |= shape(ox + px, oy + py, rx, ry, rng)
+    stairs = {(ox + l[1] + a_, oy + l[2] + b_) for l in d["links"] if z in (l[3], l[3] - 1)
+              for a_ in range(-3, 4) for b_ in range(-3, 4)}
+    pool -= stairs
+    pool -= {(p[0] + a_, p[1] + b_) for p in solid for a_ in range(-2, 3) for b_ in range(-2, 3)}
+    if pool:
+        POOLS[(c["id"], z)] = pool & inner
+    base = sorted(dug & inner)
+    for _ in range(st.get("pockets", 0)):              # side pockets off the passages: short dead ends
+        sx, sy = rng.choice(base)
+        a = rng.random() * 2 * math.pi
+        px, py = int(round(sx + 5 * math.cos(a))), int(round(sy + 4 * math.sin(a)))
+        dug |= _tunnel((sx, sy), (px, py), rng, 1, True) | shape(px, py, 1, 1, rng)
+    cand = [t for t in inner if all((t[0] + a, t[1] + b) in inner for a in range(-4, 5) for b in range(-3, 4))]
+    if cand:                                          # the feature chamber, as in vary()
+        far = max(cand[::7], key=lambda t: min(abs(t[0] - p[0]) + abs(t[1] - p[1]) for p in solid))
+        near = min(solid, key=lambda p: abs(p[0] - far[0]) + abs(p[1] - far[1]))
+        dug |= (_rect(far[0], far[1], 3, 2) if rooms else shape(far[0], far[1], 3, 2, rng)) | \
+            dig(near, far, rng, 2, st["wiggle"])
+        PENDING.append(dict(id=c["id"], z=z, spot=far, kind=FEATURES.get(c["id"], "shaft")))
+    out = (dug & inner) | (cells & stairs)
+    seen, todo = set(), [p for p in solid if p in out]   # keep what joins up side to side (no tile met only corner-wise)
+    while todo:
+        t = todo.pop()
+        if t in seen or t not in out:
+            continue
+        seen.add(t)
+        todo += [(t[0] + 1, t[1]), (t[0] - 1, t[1]), (t[0], t[1] + 1), (t[0], t[1] - 1)]
+    return seen
+
+
 def vary(c, d, z, lv, named, cells, inner, origin):
+    if lv.get("style"):                               # a party cave with a plan of its own (maps/party_caves.py)
+        return dig_party(c, d, z, lv, named, cells, inner, origin)
     if not lv.get("party"):                           # only the party caves were the ring; the hunting levels keep
         # their plans (their monster pull is tuned: tools/hunt_check.py), but their deepest quiet clearing gets the
         # ground's feature, dressed in place (second look, 2026-12-07), once per ground

@@ -1,0 +1,16 @@
+{
+  "id": "the-bastion-cellars-fallen-bastion-party-cave",
+  "title": "The Bastion Cellars (Fallen Bastion party cave)",
+  "kind": "map",
+  "date": "2026-12-23",
+  "status": "open",
+  "ask": "A half-collapsed cellar now: the north gallery is a dead end. The inner vault and east wing are reached through a one-tile crawl from the stairs, or the long way round by the west and south cellars. Same monsters, same numbers. Every party cave used to be the same ring of chambers round a solid core. Does this one look and feel like the place it should be?",
+  "recommend": "Keep it. Each cave now has its own shape, and the monsters, rewards and stairs are all unchanged.",
+  "old": [
+    ".local/review/caves/fallen_bastion_old_1317_1100_8.png"
+  ],
+  "new": [
+    ".local/review/caves/fallen_bastion_new_1317_1100_8.png"
+  ],
+  "pictures": []
+}

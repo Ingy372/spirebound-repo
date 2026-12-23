@@ -1,0 +1,16 @@
+{
+  "id": "the-ridge-tunnels-smugglers-ridge-party-cave",
+  "title": "The Ridge Tunnels (Smugglers' Ridge party cave)",
+  "kind": "map",
+  "date": "2026-12-23",
+  "status": "open",
+  "ask": "A flooded hall now: a cold lake in the middle with walkways round it and chambers on the rim. Same bandits, same numbers. Every party cave used to be the same ring of chambers round a solid core. Does this one look and feel like the place it should be?",
+  "recommend": "Keep it. Each cave now has its own shape, and the monsters, rewards and stairs are all unchanged.",
+  "old": [
+    ".local/review/caves/smugglers_ridge_old_1317_1012_8.png"
+  ],
+  "new": [
+    ".local/review/caves/smugglers_ridge_new_1317_1012_8.png"
+  ],
+  "pictures": []
+}

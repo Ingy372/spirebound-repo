@@ -992,6 +992,10 @@ N2_DENSITY = {
 for _k, _d in N2_DENSITY.items():
     DESIGNS[_k]["density"] = dict(DESIGNS[_k].get("density", {}), **_d)
 
+# The party caves (2026-12-23): each with a plan of its own, the same groups in the same order (maps/party_caves.py)
+import party_caves as _PC  # noqa: E402
+_PC.apply(DESIGNS)
+
 APEX = dict(id="apex_watchtower", type="large", title="The Old Watchtower", levels=(28, 40), role="xp+money",
             x=30, y=30, w=44, h=44,
             # plan Part 6: fixed groups instead of four big spawn areas (real respawn seconds)

@@ -1,0 +1,16 @@
+{
+  "id": "the-smugglers-cellar-bandit-road-party-cave",
+  "title": "The Smugglers' Cellar (Bandit Road party cave)",
+  "kind": "map",
+  "date": "2026-12-23",
+  "status": "open",
+  "ask": "A built cellar now: a corridor with store rooms off it, each entered through a one-tile door, so the tank holds the door. The Bandit Captain's strong room sits behind another room. Same bandits, same numbers. Every party cave used to be the same ring of chambers round a solid core. Does this one look and feel like the place it should be?",
+  "recommend": "Keep it. Each cave now has its own shape, and the monsters, rewards and stairs are all unchanged.",
+  "old": [
+    ".local/review/caves/bandit_road_old_1333_1171_8.png"
+  ],
+  "new": [
+    ".local/review/caves/bandit_road_new_1333_1171_8.png"
+  ],
+  "pictures": []
+}

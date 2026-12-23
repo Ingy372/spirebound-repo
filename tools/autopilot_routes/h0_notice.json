@@ -186,7 +186,7 @@
    "do": "jump",
    "to": [
     1059,
-    1264,
+    1263,
     8
    ],
    "note": "notice: 12 tiles from crowd_wolf_copse_d_1"
@@ -267,7 +267,7 @@
   {
    "do": "jump",
    "to": [
-    1353,
+    1354,
     1207,
     8
    ],
