@@ -48,7 +48,7 @@ COVERAGE = {
     "gear.lua": "mech-gear.html", "gear_data.lua": "mech-gear.html", "ground_features.lua": "mech-ground-features.html",
     "guest_houses.lua": "mech-housing.html", "house_ladder.lua": "mech-housing.html",
     "house_portals.lua": "mech-housing.html", "house_prices.lua": "mech-housing.html",
-    "house_tiers.lua": "mech-housing.html", "houses.lua": "mech-housing.html", "hunting_guide.lua": "floor-1.html",
+    "house_tiers.lua": "mech-housing.html", "garden.lua": "mech-housing.html", "houses.lua": "mech-housing.html", "hunting_guide.lua": "floor-1.html",
     "i18n.lua": "commands.html", "journal.lua": "commands.html", "manor.lua": "mech-housing.html",
     "moderation.lua": "commands.html", "offhand.lua": "mech-style.html", "paid_houses.lua": "mech-housing.html",
     "perks.lua": "mech-style.html", "progress.lua": "mech-parties.html", "pvp.lua": "mech-pvp.html",
@@ -912,6 +912,8 @@ class Pages:
         fees = L.array(tab("house_ladder.lua", "SpireLadder.FEES[1] ="))
         lic = val("house_ladder.lua", r"SpireLadder\.LICENSE\[1\]\s*=\s*(\d+)")
         tiers = tab("house_tiers.lua", "T = ")
+        beds = tab("garden.lua", "PLANTERS = ")          # HB6b (Jay, Q186): only the better houses have a garden
+        seed = val("garden.lua", r"SEED_GOLD\s*=\s*(\d+)")
         portals = tab("house_portals.lua", "COUNT = ")
         guests = tab("house_portals.lua", "GUESTS = ")
         manor_p = L.array(tab("house_portals.lua", "MANOR_PORTALS = "))
@@ -931,7 +933,7 @@ class Pages:
                            "a whole gallery" if t["stands"] == 0 else str(t["stands"]),
                            f"{t['open']} h, every {t['openCooldown']} h",
                            {"sigil": "with a Boss Sigil", "own": "its own boss room"}.get(t.get("circle"), "no"),
-                           ", ".join(x for x, on in (("fish pond", t.get("pond")), ("mailbox", t.get("mailbox")), ("depot", t.get("depot")),
+                           ", ".join(x for x, on in ((f"garden ({beds.get(k)} planters)", beds.get(k)), ("fish pond", t.get("pond")), ("mailbox", t.get("mailbox")), ("depot", t.get("depot")),
                                                      ("banker", t.get("banker")), ("free Fortune Hall license", hall and t.get("freeLicense"))) if on)])
         buy_level = val("server/config-overrides.lua", r"houseBuyLevel\s*=\s*(\d+)")
         body = ("<p>Houses do things. Every house has a bed and a kitchen oven for cooking at home. From <b>level "
@@ -954,7 +956,12 @@ class Pages:
                       "the private hall's lockout.",
                       f"<b>Fortune Hall</b> (<code>!fortune license</code>, {n(lic)} gold on Floor 1): your house hosts dice "
                       f"(<code>!dice</code>); the hall keeps {pct(cut)} of every pot, which is destroyed." if hall else "",
-                      f"<b>Fish pond</b> (<code>!pond</code>, Spire Manor): {bait} worms a day plus one for each kind of fish stocked.",
+                      "<b>Garden</b> (<code>!garden</code>): not every house has one. The estates, the grand gold mansions and Spire Manor "
+                      f"have planters (see the table above). A seed costs {seed} gold; 20 hours later it is a truffle, a sling herb, a "
+                      "bramble berry or a honeycomb for cooking. A seed costs more than its crop sells for, so a garden feeds your "
+                      "cooking, not your purse.",
+                      f"<b>Fish pond</b> (<code>!pond</code>, Spire Manor): {bait} worms a day plus one for each kind of fish stocked, "
+                      "and one fish a day to cook (<code>!pond fish</code>): the best kind stocked.",
                       "<b>War room</b> (<code>!warroom</code>) for guilds."] if x])
                 + f"<p><b>Head start:</b> the climbers credited with a floor's first clear get {mins(head)} to buy in the new floor's "
                 "town before anyone else.</p>"

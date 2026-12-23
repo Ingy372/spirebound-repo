@@ -166,6 +166,9 @@
   "ground_features.lua": {
    "not_tested": "ground features: only if met on a ground"
   },
+  "garden.lua": {
+   "not_tested": "built: house gardens and the manor pond's daily fish (Q186), proved by in-game tests (test_house_fixtures) and the review case HS9; the night run does not play houses yet (roadmap FB4 c)"
+  },
   "guest_houses.lua": {
    "not_tested": "built: house guests, proved by in-game tests (test_housing_rules, test_exploits); the night run does not play it yet (roadmap FB4 c)"
   },

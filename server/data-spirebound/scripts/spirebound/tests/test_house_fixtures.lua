@@ -23,6 +23,22 @@ SpireTest.add("house fixtures: kits, trophies, pond, mannequins, Housewright", f
 	SpireTest.eq(SpireHouses.pondBait(4, nil, 10), 9, "5 worms + 1 per fish kind")
 	SpireTest.eq(SpireHouses.pondBait(4, 10, 10), 0, "once a day")
 	SpireTest.eq(SpireHouses.pondBait(40, 9, 10), 20, "capped at 20")
+	-- HB6b gardens (Jay, Q186: "not every house has to have a garden")
+	SpireTest.eq(SpireGarden.planters("house"), 0, "a plain house has no garden")
+	SpireTest.eq(SpireGarden.planters("mansion"), 0, "nor a plain gold mansion")
+	SpireTest.eq(SpireGarden.planters("estate_garden"), 2, "a garden estate: 2 planters")
+	SpireTest.eq(SpireGarden.planters("manor"), 4, "Spire Manor: 4 planters")
+	SpireTest.eq(SpireGarden.state(nil, 100), "empty", "an empty planter")
+	SpireTest.eq(SpireGarden.state({ crop = "truffle", at = 100 }, 100 + 3600), "growing", "growing an hour in")
+	SpireTest.eq(SpireGarden.state({ crop = "truffle", at = 100 }, 100 + 20 * 3600), "ripe", "ripe after 20 hours")
+	SpireTest.eq(SpireGarden.crop("berry").item, 3588, "berry: a bramble berry")
+	SpireTest.eq(SpireGarden.crop("sling herb").item, 3738, "by its full name")
+	SpireTest.eq(SpireGarden.crop("rose"), nil, "only the four crops")
+	SpireTest.eq(SpireGarden.pondFish({ hearth_minnow = "Hearth Minnow", silver_carp = "Silver Carp" }), 3579, "the best stocked fish")
+	SpireTest.eq(SpireGarden.pondFish({}), nil, "an empty pond gives no fish")
+	for _, c in ipairs(SpireGarden.CROPS) do
+		if ItemType(c.item):getId() == 0 then error("crop " .. c.key .. " is no item") end
+	end
 	SpireTest.eq(type(GUEST_LIST), "number", "house guest list constant")
 	local found = Npc("Housewright Orla") ~= nil
 	SpireTest.eq(found, true, "Housewright Orla stands in Hearthgate")

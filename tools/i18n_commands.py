@@ -146,6 +146,55 @@ ROWS: list[tuple[str, str, str]] = []
 ROWS += [   # the Fortune Hall is closed for Season 1 (FB7)
     ("The Fortune Hall is closed this season.", "O Salão da Fortuna está fechado nesta temporada.", "El Salón de la Fortuna está cerrado esta temporada."),
 ]
+# HB6b gardens at home and the pond's daily fish (Jay, Q186). The crop names are spelled out (the sweep walks each).
+_CROPS = [("truffle", "trufa", "trufa"), ("sling herb", "erva-de-funda", "hierba de honda"),
+          ("bramble berry", "amora-silvestre", "mora silvestre"), ("honeycomb", "favo de mel", "panal"), ("?", "?", "?")]
+ROWS += [
+    ("Stand inside a house to see its garden.", "Fique dentro de uma casa para ver o jardim dela.", "Quédate dentro de una casa para ver su jardín."),
+    ("This house has no garden. Estates, grand gold mansions and Spire Manor have one.",
+     "Esta casa não tem jardim. As propriedades, as grandes mansões de ouro e a Mansão da Torre têm um.",
+     "Esta casa no tiene jardín. Las fincas, las grandes mansiones de oro y la Mansión de la Torre tienen uno."),
+    ("Only the owner tends the garden.", "Só o dono cuida do jardim.", "Solo el dueño cuida el jardín."),
+    ("Plant what? !garden plant truffle, herb, berry or honeycomb.",
+     "Plantar o quê? !garden plant truffle, herb, berry ou honeycomb.",
+     "¿Plantar qué? !garden plant truffle, herb, berry o honeycomb."),
+    ("Every planter is in use. Pick what is ripe first.", "Todos os canteiros estão em uso. Colha primeiro o que está maduro.",
+     "Todas las jardineras están en uso. Recoge primero lo que esté maduro."),
+    ("A seed costs 15 gold.", "Uma semente custa 15 de ouro.", "Una semilla cuesta 15 de oro."),
+    ("Nothing is ripe yet (or your backpack is full).", "Nada está maduro ainda (ou sua mochila está cheia).",
+     "Nada está maduro todavía (o tu mochila está llena)."),
+    ("You pick 1 ripe crop from the garden.", "Você colhe 1 planta madura do jardim.", "Recoges 1 cosecha madura del jardín."),
+    ("You pick 0 ripe crops from the garden.", "Você colhe 0 plantas maduras do jardim.", "Recoges 0 cosechas maduras del jardín."),
+    ("You pick <1> ripe crops from the garden.", "Você colhe <1> plantas maduras do jardim.", "Recoges <1> cosechas maduras del jardín."),
+    ("The garden of <1>", "O jardim de <1>", "El jardín de <1>"),
+    ("Planter <1>: empty", "Canteiro <1>: vazio", "Jardinera <1>: vacía"),
+    ("Owner: '!garden plant <crop>' (truffle, herb, berry or honeycomb; a seed costs 15 gold), ripe 20 hours later; '!garden pick' takes everything ripe.",
+     "Dono: '!garden plant <planta>' (truffle, herb, berry ou honeycomb; uma semente custa 15 de ouro), madura 20 horas depois; '!garden pick' colhe tudo o que está maduro.",
+     "Dueño: '!garden plant <planta>' (truffle, herb, berry o honeycomb; una semilla cuesta 15 de oro), madura 20 horas después; '!garden pick' recoge todo lo maduro."),
+    ("Only the owner nets the pond's fish.", "Só o dono pesca os peixes do lago.", "Solo el dueño pesca los peces del estanque."),
+    ("Stock the pond first: '!pond stock' adds every fish kind you've caught.",
+     "Abasteça o lago primeiro: '!pond stock' coloca cada tipo de peixe que você já pescou.",
+     "Llena el estanque primero: '!pond stock' añade cada tipo de pez que has pescado."),
+    ("You have netted today's fish. The pond has another after the morning server save.",
+     "Você já pescou o peixe de hoje. O lago tem outro depois do salvamento matinal do servidor.",
+     "Ya has pescado el pez de hoy. El estanque tiene otro tras el guardado matutino del servidor."),
+    ("You net a fish from the pond: <1>.", "Você pesca um peixe do lago: <1>.", "Pescas un pez del estanque: <1>."),
+    ("Owner: '!pond bait' once a day for worms, and '!pond fish' once a day for a fish to cook.",
+     "Dono: '!pond bait' uma vez por dia para minhocas, e '!pond fish' uma vez por dia para um peixe para cozinhar.",
+     "Dueño: '!pond bait' una vez al día para gusanos, y '!pond fish' una vez al día para un pez para cocinar."),
+    ("- a fish pond, with a fish a day (!pond)", "- um lago de peixes, com um peixe por dia (!pond)", "- un estanque de peces, con un pez al día (!pond)"),
+    ("- a garden of 1 planter (!garden)", "- um jardim de 1 canteiro (!garden)", "- un jardín de 1 jardinera (!garden)"),
+    ("- a garden of 0 planters (!garden)", "- um jardim de 0 canteiros (!garden)", "- un jardín de 0 jardineras (!garden)"),
+] + [(f"- a garden of {n} planters (!garden)", f"- um jardim de {n} canteiros (!garden)", f"- un jardín de {n} jardineras (!garden)") for n in (2, 3, 4)]
+for _en, _pt, _es in _CROPS:
+    ROWS += [
+        (f"You plant {_en} in planter <1> for 15 gold. It is ripe in 20 hours.",
+         f"Você planta {_pt} no canteiro <1> por 15 de ouro. Fica madura em 20 horas.",
+         f"Plantas {_es} en la jardinera <1> por 15 de oro. Estará madura en 20 horas."),
+        (f"Planter <1>: {_en}, ripe", f"Canteiro <1>: {_pt}, madura", f"Jardinera <1>: {_es}, madura"),
+        (f"Planter <1>: {_en}, ripe in 1 hour", f"Canteiro <1>: {_pt}, madura em 1 hora", f"Jardinera <1>: {_es}, madura en 1 hora"),
+        (f"Planter <1>: {_en}, ripe in <2> hours", f"Canteiro <1>: {_pt}, madura em <2> horas", f"Jardinera <1>: {_es}, madura en <2> horas"),
+    ]
 ITEMS: list[tuple[str, str, str]] = []
 
 # ---------------------------------------------------------------- one or several (lib/spirebound/words.lua): the parts of a

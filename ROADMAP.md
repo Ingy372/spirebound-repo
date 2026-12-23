@@ -515,7 +515,6 @@ Jay: "there should also be an array of weapons that players get", familiarity "r
 
 ## Step 4e — The housing ladder (Jay, 2026-11-28: "get working on building everything housing related")
 Design: `docs/superpowers/specs/2026-11-28-housing-design.md` (assumptions Q116), rulebook DESIGN.md 7.3-7.6, plan `docs/superpowers/plans/2026-11-28-housing-build.md`. Floor 1 only on the map; code reads per-floor data.
-- [ ] **HB6b Gardens at home** (cut from HB6: no gardening system yet): the garden in gold mansions, estates and the manor. Done when: a gardening system exists and a real owner harvests at home.
 - [ ] **HB12 The first custom house set** (Jay, 2026-11-28: "the estates and manors should have custom items. they should have life to them"; housing design 8): hearth with a moving fire, Spire rug in three colourways, Keeper's statue, two inlaid floors, ring chandelier, house plate, songbird stand, house cat; brief first (`art/ITEM_RULES.md` I0), one custom floor tile tested in the real client first, review sheet on grey in `ART_FOR_JAY/`. Done when: Jay approves the sheet and the pieces stand in the estates and the manor, seen in the client.
 - **HB13 dropped (Jay, 2026-11-28: "the only ones you have to pre-furnish are the estates and manor ... its a big thing for players to decorate their house their own way"):** gold houses and gold mansions stay bare (rooms, beds, a few fixed pieces); Housewright Orla's stock was widened instead (HB16).
 - [ ] **HB14 Chimney smoke over houses with a hearth** (housing design 8, outside): waits on the hearth piece of HB12. *(2026-12-22: built: the chimney is drawn (`tools/make_chimney.py`, the lead's pick of three sketches), on spare item 33297 in the house set, and `Map.chimneys` in `tools/mapgen.py` stands it over all 18 house-set hearths (on the roof; on the terrace railing at the two manors; against the wall on Ramsfold's balcony), proved in a test copy with `test_chimneys.lua`. Jay approved it the same day ("chimney and hawk cowl are approved"): the hold is lifted and the 18 chimneys are on the committed map; left: a look in the client after the restart.)* Done when: smoke rises over the estates' and the manor's chimneys in the client.
@@ -646,7 +645,6 @@ Kept so nothing is lost. Several wait on Jay's answers to Q54-Q61 (the review's 
 - **J10 dropped (Jay, 2026-11-27, Q27: "off sounds good"):** the engine's Forge stays off; weapon tiers and qualities are the one way to upgrade gear.
 
 **Systems waiting on a decision**
-- [ ] **3.5b Workshop bench and garden** (needs a crafting/cooking design; Q57 may cut it).
 - [~] **J5 Economy** / **J5c Crafting playtest in the client** (Q57).
 - [ ] **J15c Wild PvP verdict**: after a few weeks of the weekly event, ask the players.
 - [ ] **2.13 🧑 Phase 2 playtest** (core systems). **3.7 🧑 Phase 3 playtest** (houses and gambling; Q56). Done when: Jay has played each phase's checklist and written his notes (or "fine") in PLAYTEST.md.

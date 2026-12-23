@@ -3,8 +3,10 @@
 --   !mannequin save|wear <number>   inside your house: store or put on an outfit (outfit, colours, addons, mount)
 --   !pond               inside a house: the fish collection; !pond stock (owner) adds every fish kind you've caught
 --   !pond bait          owner, once a day: worms bred by the pond
+--   !pond fish          owner, once a day (Spire Manor): the best cooking fish the pond is stocked with
+--   !garden             inside a house with a garden (Q186): its planters; owner: !garden plant <crop>, !garden pick
 --   !warroom            inside a house owned by a guildmate: your guild's active wars
--- Workshop bench and garden: waiting for crafting/cooking (not in the game yet; noted in DESIGN.md).
+-- No workshop bench: struck (Jay, Q57 and Q185, "yes, same as last answer as well").
 
 local function houseHere(player)
 	local tile = Tile(player:getPosition())
@@ -124,6 +126,27 @@ function pond.onSay(player, words, param)
 		end
 		store:set("fish", stocked)
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, added > 0 and ("You released " .. SpireWords.count(added, "new kind", "new kinds") .. " of fish into your pond.") or "Your pond already has every kind you've caught.")
+	elseif p == "fish" then
+		if not isOwner(player, house) then
+			player:sendCancelMessage("Only the owner nets the pond's fish.")
+			return false
+		end
+		local item = SpireGarden.pondFish(stocked)
+		if not item then
+			player:sendCancelMessage("Stock the pond first: '!pond stock' adds every fish kind you've caught.")
+			return false
+		end
+		local today = SpireGarden.dayNumber()
+		if store:get("fishDay") == today then
+			player:sendCancelMessage("You have netted today's fish. The pond has another after the morning server save.")
+			return false
+		end
+		if not player:addItem(item, 1) then
+			player:sendCancelMessage("Make room in your backpack first.")
+			return false
+		end
+		store:set("fishDay", today)
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You net a fish from the pond: " .. ItemType(item):getName() .. ".")
 	elseif p == "bait" then
 		if not isOwner(player, house) then
 			player:sendCancelMessage("Only the owner collects bait.")
@@ -149,13 +172,102 @@ function pond.onSay(player, words, param)
 		end
 		table.sort(names)
 		player:showTextDialog(2821, "The pond of " .. house:getName() .. "\n\n" .. (#names > 0 and table.concat(names, "\n") or "Empty. The owner can '!pond stock' every fish kind they've caught.")
-			.. "\n\nOwner: '!pond bait' once a day for worms.")
+			.. "\n\nOwner: '!pond bait' once a day for worms, and '!pond fish' once a day for a fish to cook.")
 	end
 	return false
 end
 pond:separator(" ")
 pond:groupType("normal")
 pond:register()
+
+-- !garden (roadmap HB6b; Jay, Q186): a few planters in the better houses. A seed (15 gold) grows into one cooking
+-- ingredient 20 hours later. The planters belong to the house's owner (any character of a paid house's account).
+local garden = TalkAction("!garden")
+function garden.onSay(player, words, param)
+	local house = houseHere(player)
+	if not house or house:getOwnerGuid() == 0 then
+		player:sendCancelMessage("Stand inside a house to see its garden.")
+		return false
+	end
+	local beds = SpireGarden.planters(SpirePortals.tierOf(house:getId()))
+	if beds == 0 then
+		player:sendCancelMessage("This house has no garden. Estates, grand gold mansions and Spire Manor have one.")
+		return false
+	end
+	local store = ownerKv(house):scoped("spirebound-garden")
+	local now = os.time()
+	local action, rest = (param or ""):lower():match("^%s*(%a*)%s*(.-)%s*$")
+	if action == "plant" or action == "pick" then
+		if not isOwner(player, house) then
+			player:sendCancelMessage("Only the owner tends the garden.")
+			return false
+		end
+	end
+	if action == "plant" then
+		local crop = SpireGarden.crop(rest)
+		if not crop then
+			player:sendCancelMessage("Plant what? !garden plant truffle, herb, berry or honeycomb.")
+			return false
+		end
+		local free
+		for i = 1, beds do
+			if SpireGarden.state(store:get(tostring(i)), now) == "empty" then
+				free = i
+				break
+			end
+		end
+		if not free then
+			player:sendCancelMessage("Every planter is in use. Pick what is ripe first.")
+			return false
+		end
+		if not player:removeMoneyBank(SpireGarden.SEED_GOLD) then
+			player:sendCancelMessage("A seed costs " .. SpireGarden.SEED_GOLD .. " gold.")
+			return false
+		end
+		store:set(tostring(free), { crop = crop.key, at = now })
+		player:getPosition():sendMagicEffect(CONST_ME_SMALLPLANTS)
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You plant " .. crop.one .. " in planter " .. free .. " for " .. SpireGarden.SEED_GOLD .. " gold. It is ripe in 20 hours.")
+	elseif action == "pick" then
+		local got = 0
+		for i = 1, beds do
+			local bed = store:get(tostring(i))
+			if SpireGarden.state(bed, now) == "ripe" then
+				local crop = SpireGarden.crop(bed.crop)
+				if not crop or not player:addItem(crop.item, 1) then
+					break
+				end
+				store:remove(tostring(i))
+				got = got + 1
+			end
+		end
+		if got == 0 then
+			player:sendCancelMessage("Nothing is ripe yet (or your backpack is full).")
+			return false
+		end
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You pick " .. SpireWords.count(got, "ripe crop", "ripe crops") .. " from the garden.")
+	else
+		local lines = {}
+		for i = 1, beds do
+			local bed = store:get(tostring(i))
+			local st, left = SpireGarden.state(bed, now)
+			local crop = bed and SpireGarden.crop(bed.crop)
+			if st == "empty" then
+				table.insert(lines, "Planter " .. i .. ": empty")
+			elseif st == "growing" then
+				table.insert(lines, "Planter " .. i .. ": " .. (crop and crop.one or "?") .. ", ripe in " .. SpireWords.count(math.ceil(left / 3600), "hour", "hours"))
+			else
+				table.insert(lines, "Planter " .. i .. ": " .. (crop and crop.one or "?") .. ", ripe")
+			end
+		end
+		player:showTextDialog(2821, "The garden of " .. house:getName() .. "\n\n" .. table.concat(lines, "\n")
+			.. "\n\nOwner: '!garden plant <crop>' (truffle, herb, berry or honeycomb; a seed costs " .. SpireGarden.SEED_GOLD
+			.. " gold), ripe 20 hours later; '!garden pick' takes everything ripe.")
+	end
+	return false
+end
+garden:separator(" ")
+garden:groupType("normal")
+garden:register()
 
 local warroom = TalkAction("!warroom")
 function warroom.onSay(player, words, param)

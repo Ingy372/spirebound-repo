@@ -576,6 +576,11 @@ class Wiki:
         # houses
         self.houses = []
         hx = read(DATA / "world" / "spirebound-house.xml")
+        # HB6b (Jay, Q186: "not every house has to have a garden"): planters by the house's tier
+        lib = DATA / "lib" / "spirebound"
+        tier_of = dict(re.findall(r'\[(\d+)\]\s*=\s*\{\s*tier\s*=\s*"(\w+)"', read(lib / "world_points.lua")))
+        m = re.search(r"PLANTERS\s*=\s*\{([^}]*)\}", read(lib / "garden.lua"))
+        planters = {k: int(v) for k, v in re.findall(r"(\w+)\s*=\s*(\d+)", m.group(1))} if m else {}
         for h in re.finditer(r"<house ([^>]*)/>", hx):
             a = dict(re.findall(r'(\w+)="([^"]*)"', h.group(1)))
             pid, _lvl = place_of(int(a["entryx"]), int(a["entryy"]), int(a["entryz"]), self.places)
@@ -589,7 +594,8 @@ class Wiki:
             if not town:
                 continue                                          # a house of a sealed floor's town
             self.houses.append(dict(name=a["name"], town=town, size=int(a.get("size", 0)), beds=int(a.get("beds", 0)),
-                                    rent=int(a.get("rent", 0)), guildhall=a.get("guildhall") == "true"))
+                                    rent=int(a.get("rent", 0)), guildhall=a.get("guildhall") == "true",
+                                    garden=planters.get(tier_of.get(a.get("houseid", ""), ""), 0)))
 
         # items: only those that appear in visible content
         self.item_use = collections.defaultdict(lambda: {"dropped": [], "sold": [], "bought": [], "reward": []})
@@ -1093,12 +1099,15 @@ class Wiki:
                    "note": self.scrub(p.get("note", "")), "monsters": {lv: dict(c) for lv, c in mons.items()}}
             self.add(f"area-{slug(p['id'])}.html", p["title"], body, "Area", rec, " ".join(n for c in mons.values() for n in c))
         # houses
-        hrows = [[e(h["name"]), e(h["town"]), str(h["size"]), str(h["beds"]), f"{h['rent']:,}"] for h in self.houses]
+        hrows = [[e(h["name"]), e(h["town"]), str(h["size"]), str(h["beds"]), f"{h['garden']} planters" if h.get("garden") else "-",
+                  f"{h['rent']:,}"] for h in self.houses]
         furnished = ("<p>The estates, the manors, the guest houses and Floor 2's mansions come furnished with the Spire's own "
                      "house set. Each has a fieldstone hearth, and smoke curls up from its chimney on the roof above, so you "
                      "can pick out the furnished houses from the street.</p>") if _chimney_ready() else ""
         self.add("houses.html", "Houses", "<p>Houses you can own on the open floors. Rent is in gold. "
-                 "Houses do things: see the house ladder in the game's guide.</p>" + furnished + self.table(["House", "Town", "Size (tiles)", "Beds", "Rent"], hrows),
+                 "Houses do things: see the house ladder in the game's guide. Not every house has a garden: the estates, the "
+                 "grand gold mansions and Spire Manor do (<code>!garden</code>).</p>" + furnished
+                 + self.table(["House", "Town", "Size (tiles)", "Beds", "Garden", "Rent"], hrows),
                  "List", {"houses": self.houses})
 
     def build_floors(self):

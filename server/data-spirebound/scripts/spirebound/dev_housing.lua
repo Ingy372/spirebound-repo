@@ -27,6 +27,8 @@
 --   /hs opentwo <s> | sealall     HL11: Floor 2 opened <s> seconds ago (sale broadcasts unsaid) / every floor sealed again
 --   /hs sale                      HL11: Floor 2's sale broadcasts sent so far, and whether its paid houses are on sale
 --   /hs quiet                     HB10: this account quiet for 61 days, then the daily sweep (its house, the deed)
+--   /hs garden <hid> | ripen <hid> | gardenclear <hid>   HB6b: the planters and what was picked / ripe now / emptied
+--   /hs caught <fish id> | fishday <hid>   a fish kind in this character's log / the pond's fish netted yesterday
 --   /hs reachedset <n> | otherhigh <hid>   the highest floor reached / a gold house whose portal 1 points at Highrest
 --   /hs goto <npc> | count <id> | hand <id> | keeper <hid> | nearfix <hid> <i> | look x y z id | save
 if os.getenv("SPIRE_LOADTEST") ~= "1" then
@@ -352,6 +354,56 @@ function hs.onSay(player, words, param)
 		end
 		out("hsfixtures", player, { mq3 = mq:get("3") and 1 or 0, mq4 = mq:get("4") and 1 or 0, open = (rec.closesAt or 0) - (rec.opened or 0), dummy = dummy,
 			mailbox = mailbox, stands = SpireHouseTier.of(h).stands, shown = #SpireHouseTier.onStands({ "1", "2", "3", "4", "5", "6", "7", "8" }, SpireHouseTier.of(h).stands) })
+	elseif cmd == "garden" then -- HB6b (Q186): the planters of house <hid>, what this character carries, the pond's fish day
+		local h = house(args[1])
+		local owner = kv.scoped("player"):scoped(tostring(h:getOwnerGuid()))
+		local g = owner:scoped("spirebound-garden")
+		local f = { beds = SpireGarden.planters(SpirePortals.tierOf(h:getId())), bank = player:getBankBalance(),
+			fishday = owner:scoped("spirebound-pond"):get("fishDay") or -1, today = SpireGarden.dayNumber() }
+		local ripe, growing = 0, 0
+		for i = 1, f.beds do
+			local st = SpireGarden.state(g:get(tostring(i)), os.time())
+			if st == "ripe" then ripe = ripe + 1 elseif st == "growing" then growing = growing + 1 end
+		end
+		f.ripe, f.growing = ripe, growing
+		for _, c in ipairs(SpireGarden.CROPS) do
+			f[c.key] = player:getItemCount(c.item)
+		end
+		for _, fish in ipairs(SpireGarden.POND_FISH) do
+			f[fish.id] = player:getItemCount(fish.item)
+		end
+		out("hsgarden", player, f)
+	elseif cmd == "ripen" then -- every planter of house <hid> planted 21 hours ago
+		local g = kv.scoped("player"):scoped(tostring(house(args[1]):getOwnerGuid())):scoped("spirebound-garden")
+		for i = 1, SpireGarden.planters(SpirePortals.tierOf(tonumber(args[1]))) do
+			local bed = g:get(tostring(i))
+			if bed then
+				bed.at = os.time() - 21 * 3600
+				g:set(tostring(i), bed)
+			end
+		end
+		out("hsripen", player, { ok = 1 })
+	elseif cmd == "gardenclear" then -- house <hid>'s planters emptied, its pond's fish day and stock forgotten
+		local owner = kv.scoped("player"):scoped(tostring(house(args[1]):getOwnerGuid()))
+		for i = 1, 4 do
+			owner:scoped("spirebound-garden"):remove(tostring(i))
+		end
+		owner:scoped("spirebound-pond"):remove("fishDay")
+		owner:scoped("spirebound-pond"):remove("fish")
+		for _, c in ipairs(SpireGarden.CROPS) do
+			player:removeItem(c.item, player:getItemCount(c.item))
+		end
+		for _, fish in ipairs(SpireGarden.POND_FISH) do
+			player:removeItem(fish.item, player:getItemCount(fish.item))
+		end
+		out("hsgardenclear", player, { ok = 1 })
+	elseif cmd == "caught" then -- this character's fishing log: one <fish id> caught (for !pond stock)
+		local log = SpireFishing.log(player)
+		log:set(args[1], { count = 1, best = 1 })
+		out("hscaught", player, { fish = args[1] })
+	elseif cmd == "fishday" then -- house <hid>'s pond netted yesterday (the morning server save has passed)
+		kv.scoped("player"):scoped(tostring(house(args[1]):getOwnerGuid())):scoped("spirebound-pond"):set("fishDay", SpireGarden.dayNumber() - 1)
+		out("hsfishday", player, { ok = 1 })
 	elseif cmd == "sigil" then
 		local s = player:kv():scoped("spirebound-sigils")
 		s:set(rest, (s:get(rest) or 0) + 1)

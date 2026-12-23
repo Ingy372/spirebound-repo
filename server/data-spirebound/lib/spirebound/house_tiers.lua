@@ -82,8 +82,12 @@ function SpireHouseTier.lines(house)
 	elseif t.circle == "sigil" then
 		table.insert(out, "- a Summoning Circle: !summon <boss> with a Boss Sigil")
 	end
+	local beds = SpireGarden and SpireGarden.planters(tier) or 0
+	if beds > 0 then -- Q186: only the better houses have a garden
+		table.insert(out, "- a garden of " .. SpireWords.count(beds, "planter", "planters") .. " (!garden)")
+	end
 	if t.pond then
-		table.insert(out, "- a fish pond (!pond)")
+		table.insert(out, "- a fish pond, with a fish a day (!pond)")
 	end
 	if not SpireHouses.FORTUNE_HALL_ENABLED then
 		-- FB7: closed this season, so nothing is offered

@@ -1509,6 +1509,28 @@ HOUSING_CASES = [
                                              "mannequin 3 %s, mannequin 4 %s (refused), Open House %s s (want 14400), dummy %s, mailbox %s, %s trophy stands "
                                              "(8 trophies show as %s lines), summon -> (%s, %s, %s)"
                                              % (f["mq3"], f["mq4"], f["open"], f["dummy"], f["mailbox"], f["stands"], f["shown"], w["x"], w["y"], w["z"])))(_hs(lines, "fixtures")[0], _hs(lines, "where")[0]))),
+    # HB6b (Jay, Q186: "not every house has to have a garden"): a garden estate's two planters, a gold house with none,
+    # and Spire Manor's pond giving one fish a day, through the real commands
+    dict(name="HS9 gardens: a garden estate's 2 planters grow and are picked, a gold house has none, the manor's pond a fish a day",
+         voc=4, level=30, stay=2,
+         logins=[[(3, "say", "/hs resetall"), (1, "say", "/hs owngold 40"), (1, "say", "/hs gardenclear 40"), (1, "say", "/hs gold 1000"),
+                  (1, "say", "/hs inside 40"), (1, "say", "!garden plant truffle"), (1, "say", "!garden plant herb"),
+                  (1, "say", "!garden plant berry"), (1, "say", "!garden pick"), (1, "say", "/hs garden 40"),
+                  (1, "say", "/hs ripen 40"), (1, "say", "!garden"), (1, "say", "!garden pick"), (1, "say", "/hs garden 40"),
+                  (1, "say", "/hs owngold 30"), (1, "say", "/hs inside 30"), (1, "say", "!garden plant truffle"), (1, "say", "/hs garden 30"),
+                  (1, "say", "/hs owngold 99"), (1, "say", "/hs gardenclear 99"), (1, "say", "/hs caught river_perch"),
+                  (1, "say", "/hs inside 99"), (1, "say", "!pond fish"), (1, "say", "!pond stock"), (1, "say", "!pond fish"),
+                  (1, "say", "!pond fish"), (1, "say", "/hs garden 99"), (1, "say", "/hs fishday 99"), (1, "say", "!pond fish"),
+                  (1, "say", "/hs garden 99"), (1, "say", "/hs resetall")]],
+         check=lambda lines: ((lambda g: (len(g) >= 5 and g[0]["growing"] == 2 and g[0]["bank"] == 970 and g[0]["truffle"] == 0
+                                          and g[1]["truffle"] == 1 and g[1]["herb"] == 1 and g[1]["berry"] == 0 and g[1]["ripe"] + g[1]["growing"] == 0
+                                          and g[2]["beds"] == 0 and g[2]["bank"] == 970
+                                          and g[3]["river_perch"] == 1 and g[4]["river_perch"] == 2,
+                                          "estate: %s planters, %s growing, bank %s (want 2, 2, 970: the third seed refused, nothing ripe yet); "
+                                          "picked truffle %s herb %s berry %s; gold house: %s planters, bank %s; pond: %s perch, then %s after the day turned"
+                                          % (g[0]["beds"], g[0]["growing"], g[0]["bank"], g[1]["truffle"], g[1]["herb"], g[1]["berry"],
+                                             g[2]["beds"], g[2]["bank"], g[3]["river_perch"], g[4]["river_perch"]) if len(g) >= 5 else "only %d garden reads" % len(g)))
+                              (_hs(lines, "garden")))),
     # the season reset needs the real wipe between two runs (tools: /root/hb_wipe.sh): HW1, then the wipe, then HW2
     dict(name="HW1 before the season wipe: an estate and a rope inside", voc=4, level=30, stay=2,
          logins=[[(3, "say", "/hs resetall"), (1, "say", "/hs coins 1500"), (1, "say", "/hs shop on"), (1, "say", "!shop buy estate_lindenhall"),
