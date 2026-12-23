@@ -31,7 +31,7 @@ monster.voices = {
 	interval = 5000, chance = 10,
 	{ text = "The water remembers!", yell = false },
 }
-monster.events = { "SpireBuffDamage", "SpireTwinFangOffhand" }
+monster.events = { "SpireBuffDamage", "SpireTwinFangOffhand", "SpireUkSluiceThink" }
 
 monster.loot = {
 	{ id = 3031, chance = 100000, maxCount = 100 },

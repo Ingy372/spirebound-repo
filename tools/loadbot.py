@@ -268,7 +268,9 @@ class Bot:
                             self.send(bytes([0xA1]) + struct.pack("<II", cid, cid))
                     elif kind == "redfist":           # offensive, stand, secure mode off, PvP mode red fist (attacks anyone)
                         self.send(bytes([0xA0, 1, 0, 0, 3]))
-                    elif kind == "unsecure":            # fight modes: offensive, stand, secure mode OFF (may attack
+                    elif kind == "chase":             # offensive, CHASE (follow the target, as a melee fighter does), secure
+                        self.send(bytes([0xA0, 1, 1, 1, 0]))   # mode on, pvp mode dove (FB1: a boss that moves)
+                    elif kind == "unsecure":           # fight modes: offensive, stand, secure mode OFF (may attack
                         self.send(bytes([0xA0, 1, 0, 0, 0]))   # unmarked players), pvp mode dove
                     else:
                         self.say(text, npc=(kind == "npc"))

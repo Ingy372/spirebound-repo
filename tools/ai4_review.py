@@ -597,6 +597,185 @@ for label, vplace, aplace in (("both inside", "/ai4 house", "/ai4 houseguest"),
                       check=lambda L: (lambda r: (bool(r[0]) and str(r[0][0]["moved"]) == "1" and (not r[2] or r[2][0]["after"] == r[2][0]["before"]), r[3]))(house_report(L))))
 
 
+# FB1: the Underkeep's bosses (scripts/spirebound/underkeep_bosses.lua; scene commands in dev_underkeep.lua).
+# UKFLOOD and UKSICK play each fight's one mechanic on real characters: who it hits when they stay and when they answer.
+# UKBOSS plays a kill by a test party at the wing's level through the real fight (the mechanics fire; the bots do not
+# dodge, so a party that answers them has it easier). The casters get a mana potion's worth every ten seconds (/uk mana).
+# UKWALK walks Wing 2 from its door through its six rooms to the Drain Matron's chamber.
+def uk_read(L):
+    return [kv for w, kv in L if w == "ukread"]
+
+
+def uk_flood(row):
+    return [[(3, "say", "/ai4 clean"), (1, "say", "/uk flood " + row), (3.5, "say", "/uk read")]]
+
+
+def uk_flood_check(row):
+    def check(L):
+        r, f = uk_read(L), [kv for w, kv in L if w == "ukflood"]
+        me = f and str(f[0].get("wet")) == ("1" if row == "wet" else "0")
+        hit = r and str(r[0].get("mewet", "0")) == "1"   # was THIS climber hit by any flood (another one's is not counted)
+        ok = bool(me and r and int(r[0]["floodtiles"]) > 0 and (bool(hit) == (row == "wet")))
+        return ok, "stood on a %s row (%s); the water hit: %s; %s tiles" % (row, f[0] if f else "-", r[0].get("flooded", "nobody") if r else "-",
+                                                                         r[0]["floodtiles"] if r else "-")
+    return check
+
+
+CASES.append(dict(name="UKFLOOD a climber on a water row is hit", voc=4, level=35, stay=2, logins=uk_flood("wet"), check=uk_flood_check("wet")))
+CASES.append(dict(name="UKFLOOD a climber on a dry row is not", voc=4, level=35, stay=2, delay=16, logins=uk_flood("dry"),
+                  check=uk_flood_check("dry")))
+
+
+def uk_sick(role, walk):
+    if role == "carrier":
+        steps = [(3, "say", "/ai4 clean"), (1, "say", "/uk sick carrier"), (3, "say", "/uk sick fire {sparfile}")]
+        steps += [(0.5, "walkfile", "{sparfile} 0.5")] if walk else []
+        return [steps + [(6 - (1.6 if walk else 0), "say", "/uk read")]]
+    # the bystanders drink while they wait: the Matron's own blows nearly killed "near" in 9 seconds
+    return [[(3, "say", "/ai4 clean"), (1, "say", "/uk sick " + role), (3, "say", "/uk drink"), (3, "say", "/uk drink"),
+             (3, "say", "/uk read")]]
+
+
+def uk_sick_check(walk):
+    def check(L):
+        r = uk_read(L)
+        if not r:
+            return False, "no reading"
+        hit, car = str(r[0].get("bursthit", "")), str(r[0].get("carrier", "-"))
+        n = len([x for x in hit.split(",") if x])
+        ok = car not in ("-", "") and car not in hit and (n == 0 if walk else n == 1)
+        return ok, "carrier %s; the burst hit %s" % (car, hit or "nobody")
+    return check
+
+
+for walk in (False, True):
+    tag = "UKSICK %s:" % ("walks away" if walk else "stays")
+    CASES.append(dict(name=tag + " carrier", voc=4, level=50, stay=2, delay=4, logins=uk_sick("carrier", walk), check=uk_sick_check(walk)))
+    CASES.append(dict(name=tag + " near", voc=4, level=50, stay=2, logins=uk_sick("near", walk), check=lambda L: (bool(uk_read(L)), str(uk_read(L)[:1]))))
+    CASES.append(dict(name=tag + " far", voc=4, level=50, stay=2, logins=uk_sick("far", walk), check=lambda L: (bool(uk_read(L)), str(uk_read(L)[:1]))))
+
+
+def uk_fighter(which, slot, level, voc, partner_heal=False, rounds=50):
+    skill, ml = (65, 12) if level < 45 else (75, 18)
+    if voc in (1, 2):
+        skill, ml = (25, 40) if level < 45 else (30, 55)
+    steps = [(3, "say", "/ai4 clean"), (1, "say", "/s0 arm"), (1, "say", "/uk skill %d %d" % (skill, ml))]
+    if voc == 4:
+        steps += [(1, "say", "/q5 prep f1_vanguard_sword average 5 10")]
+    steps += [(1, "say", "/uk boss %s {sparfile} %d" % (which, slot)), (1, "chase" if voc == 4 else "redfist", ""), (0.5, "attackfile", "{sparfile}")]
+    attack = {4: ["heavy strike", "rending blow"], 1: ["ember strike", "volt strike"], 2: ["frost strike", "thorn strike"]}[voc]
+    # (a command spoken within half a second of a spell is not heard: each line gets its own second)
+    for i in range(rounds):
+        if voc == 2 and partner_heal and i % 2 == 0:
+            steps.append((1.0, "say", 'mend other "{partner}'))
+        elif voc == 4 and i % 3 == 2:
+            steps.append((1.0, "say", "second wind"))
+        else:
+            steps.append((1.0, "say", attack[i % 2]))
+        steps.append((1.0, "say", "/uk drink"))   # a health potion when below 70%, as a player drinks
+        if i % 5 == 4:
+            steps.append((1.0, "say", "/uk mana"))
+            steps.append((0.2, "attackfile", "{sparfile}"))
+        if i % 10 == 9:
+            steps.append((1.0, "say", "/uk read"))
+    return [steps + [(1, "say", "/uk read")]]
+
+
+def uk_kill_check(which):
+    def check(L):
+        r = uk_read(L)
+        hp = [int(x[which]) for x in r]
+        # a death after a reading that shows the boss already down is not the fight's (the wing's packs wander in)
+        down = next((i for i, (w, kv) in enumerate(L) if w == "ukread" and int(kv.get(which, 0)) == -1), len(L))
+        dead = any(str(x["dead"]) == "1" for x in r) or any(w == "ukdeath" for w, _kv in L[:down])
+        killed = hp and hp[-1] == -1
+        drinks = len([1 for w, kv in L if w == "ukdrink" and int(kv["after"]) > int(kv["before"])])
+        return bool(killed and not dead), "boss health through the fight %s; this climber %s; least health %s; potions %d" % (
+            hp, "died (%s)" % [kv.get("killer") for w, kv in L[:down] if w == "ukdeath"] if dead else "lived",
+            min((int(x["health"]) for x in r), default="-"), drinks)
+    return check
+
+
+# the Sluice Warden: a pair at level 35 (Wing 1 is for one or two climbers at 30 to 40)
+CASES.append(dict(name="UKBOSS sluice tank", voc=4, level=35, stay=3, logins=uk_fighter("sluice", 0, 35, 4, rounds=40),
+                  check=uk_kill_check("sluice")))
+CASES.append(dict(name="UKBOSS sluice mystic", voc=2, level=35, stay=3, delay=2, partner="UKBOSS sluice tank",
+                  logins=uk_fighter("sluice", 2, 35, 2, partner_heal=True, rounds=40), check=uk_kill_check("sluice")))
+# the Drain Matron: four at level 50 (Wing 2 opens with Floor 2)
+CASES.append(dict(name="UKBOSS matron tank", voc=4, level=50, stay=3, logins=uk_fighter("matron", 0, 50, 4, rounds=60),
+                  check=uk_kill_check("matron")))
+CASES.append(dict(name="UKBOSS matron blade", voc=4, level=50, stay=3, delay=2, logins=uk_fighter("matron", 1, 50, 4, rounds=60),
+                  check=uk_kill_check("matron")))
+CASES.append(dict(name="UKBOSS matron arcanist", voc=1, level=50, stay=3, delay=4, logins=uk_fighter("matron", 4, 50, 1, rounds=60),
+                  check=uk_kill_check("matron")))
+CASES.append(dict(name="UKBOSS matron mystic", voc=2, level=50, stay=3, delay=6, partner="UKBOSS matron tank",
+                  logins=uk_fighter("matron", 5, 50, 2, partner_heal=True, rounds=60), check=uk_kill_check("matron")))
+
+
+# Wing 2's walk: the Drain Matron's party (four at level 50: Vanguard, Blade, Arcanist, Mystic) from the sealed door
+# through the rooms to her. The rooms are a 3 x 2 grid and room 6 is the Matron's own corner, so the route is rooms
+# 1, 2, 3 across the north, 4 and 5 across the south, then her corner (she notices a party in room 5, so it is last:
+# with 5 before 4 the leader walked off while she chased, and the party was lost, 2026-12-23). The followers catch
+# up at each stop, not while the leader walks, so a long leg can meet a pack alone: the lead's check can fail for that
+# (two of four runs reached every stop alive); read its line. The Vanguard leads (walks the path, fights the nearest monster at each stop, drinks
+# when hurt); the others keep up (/uk join steps them beside the Vanguard, as following does) and fight beside it, the
+# Mystic healing. Whoever carries the Matron's drain sickness steps away from the rest (/uk answer, as the testers'
+# rule does); the party that stood stacked lost its Arcanist to her (played 2026-12-23). (A duo at level 50, Vanguard and Mystic, was played first, 2026-12-23: both died in room 5 to a Chain
+# Ghoul pack; written up in docs/reviews/underkeep-bosses-2026-12-23.md.)
+UK_ROUTE = ("1", "2", "3", "4", "5", "boss")
+UK_LEAD = "UKWALK Wing 2 lead (Vanguard)"
+
+
+def uk_walk(voc, lead):
+    skill = "/uk skill 75 18" if voc == 4 else "/uk skill 30 55"
+    hits = {4: ("heavy strike", "rending blow", "heavy strike"), 1: ("ember strike", "volt strike", "ember strike"),
+            2: ('mend other "{partner}', "mending spark", "frost strike")}[voc]
+    s = [(3, "say", "/ai4 clean"), (1, "say", "/s0 arm"), (1, "say", skill), (1, "say", "/uk open"),
+         (1, "say", "/uk door"), (1, "walk", "e"), (2, "say", "/uk wing"), (0.5, "chase" if voc == 4 else "redfist", "")]
+    for room in UK_ROUTE:
+        if lead:
+            s += [(1, "say", "/uk walk %s {sparfile}" % room), (0.5, "walkfile", "{sparfile} 0.45")]
+            blocks = 3
+        else:
+            s += [(1, "say", "/uk join {partner}")]
+            blocks = 4   # a follower's stops run a little longer, so it never gets ahead of the walk
+        for _ in range(blocks):
+            s += [(0.5, "say", "/uk nearest {sparfile}.t"), (0.3, "attackfile", "{sparfile}.t")]
+            if not lead:
+                s += [(1.0, "say", "/uk join {partner}")]
+            for spell in hits:   # each second: a spell, a potion when hurt, and the sickness answered when carried
+                s += [(1.0, "say", spell), (1.0, "say", "/uk drink"), (1.0, "say", "/uk answer")]
+            s += [(1.0, "say", "/uk mana")]
+        s += [(1.0, "say", "/uk wing")]
+    return [s]
+
+
+def uk_walk_check(lead):
+    # The leader's walk passes when it was inside Wing 2 at every stop (the door and the six legs, the Matron's corner
+    # last), alive, with every leg finding a path (her kill is UKBOSS's to prove). A follower's passes when it walked in
+    # with them. Who died, and to what, is printed: that is the walk's write-up, not a pass mark.
+    def check(L):
+        w = [kv for k, kv in L if k == "ukwing"]
+        legs = [kv for k, kv in L if k == "ukwalk"]
+        inside = [x for x in w if str(x["wing2"]) == "1"]
+        end = w[-1] if w else {}
+        deaths = [kv.get("killer") for k, kv in L if k == "ukdeath"]
+        if lead:
+            ok = len(inside) >= 1 + len(UK_ROUTE) and not deaths and all(int(x["steps"]) >= 0 for x in legs)
+        else:
+            ok = len(inside) >= 1
+        return ok, "died to %s; inside Wing 2 at %d of %d stops; legs %s; met %s; health at the end %s/%s" % (
+            deaths or "nothing", len(inside), len(w), [x["steps"] for x in legs],
+            sorted({k for x in w for k in str(x["kinds"]).split(",")} - {"none"}), end.get("health"), end.get("maxhealth"))
+    return check
+
+
+CASES.append(dict(name=UK_LEAD, voc=4, level=50, stay=3, logins=uk_walk(4, True), check=uk_walk_check(True)))
+for n, (role, voc) in enumerate((("Blade", 4), ("Arcanist", 1), ("Mystic", 2))):
+    CASES.append(dict(name="UKWALK Wing 2 %s" % role, voc=voc, level=50, stay=3, delay=1 + n, partner=UK_LEAD,
+                      logins=uk_walk(voc, False), check=uk_walk_check(False)))
+
+
 def main():
     only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
     cases = CASES

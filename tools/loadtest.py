@@ -3085,6 +3085,8 @@ async def review_test(only=None):
         await asyncio.sleep(2)
     finally:
         srv.stop()
+    for err in stats.get("errors", [])[:10]:   # (FB1) a test character dropped before its script ended: say why
+        print("  bot dropped:", err)
     srv.poll_log()
     seen = {}
     for _t, line in srv.lines:

@@ -327,6 +327,9 @@
   "works.lua": {
    "not_tested": "Town Works: not yet built (roadmap PT2b)"
   },
+  "words.lua": {
+   "not_tested": "helpers for the words of a line (one or several, plural names, on or in): checked by its own in-game tests and the translation sweeps tools/i18n_commands.py and tools/i18n_windows.py, not by playing"
+  },
   "works_pieces.lua": {
    "not_tested": "Town Works: not yet built (roadmap PT2b)"
   },
@@ -402,6 +405,9 @@
   },
   "companion_data.lua": {
    "not_tested": "generated numbers for hired companions (tools/gen_companions.py); played through companions.lua"
+  },
+  "underkeep_bosses.lua": {
+   "not_tested": "the Underkeep is not on the testers' route yet; their answers to its two fights are in the autopilot (the Sluice Warden's flood marks come as pilot marks and they step off them; the climber the Drain Matron's sickness is on walks three tiles from every friend, WARN_WORDS leave), and the fights, the answers and Wing 2's walk are played on a test copy by tools/ai4_review.py --only UK"
   },
   "dev_companions.lua": {
    "not_tested": "test commands for tools/ai4_review.py (load tests only, never on a real server)"

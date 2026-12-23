@@ -251,7 +251,10 @@ function SpireBoss.markWarningMs(tiles, minDmg, maxDmg, minMs)
 end
 
 -- Telegraphed hit: show a warning on the tiles, damage whoever still stands there after the warning (warningMs).
-function SpireBoss.markTiles(bossId, tiles, minDmg, maxDmg, minMs)
+-- opts (optional, FB1): { type = COMBAT_..., effect = CONST_ME_..., onDone = function(namesHit) } for a boss whose
+-- marked hit is not a physical blow (the Sluice Warden's flood is water)
+function SpireBoss.markTiles(bossId, tiles, minDmg, maxDmg, minMs, opts)
+	opts = opts or {}
 	for _, pos in ipairs(tiles) do
 		pos:sendMagicEffect(CONST_ME_REDSMOKE)
 	end
@@ -260,16 +263,21 @@ function SpireBoss.markTiles(bossId, tiles, minDmg, maxDmg, minMs)
 		if not boss then
 			return
 		end
+		local hit = {}
 		for _, pos in ipairs(tiles) do
-			pos:sendMagicEffect(CONST_ME_HITAREA)
+			pos:sendMagicEffect(opts.effect or CONST_ME_HITAREA)
 			local tile = Tile(pos)
 			if tile then
 				for _, c in ipairs(tile:getCreatures() or {}) do
 					if c:isPlayer() then
-						doTargetCombatHealth(boss, c, COMBAT_PHYSICALDAMAGE, minDmg, maxDmg, CONST_ME_DRAWBLOOD)
+						doTargetCombatHealth(boss, c, opts.type or COMBAT_PHYSICALDAMAGE, minDmg, maxDmg, opts.type and CONST_ME_NONE or CONST_ME_DRAWBLOOD)
+						table.insert(hit, c:getName())
 					end
 				end
 			end
+		end
+		if opts.onDone then
+			opts.onDone(hit)
 		end
 	end, SpireBoss.markWarningMs(tiles, minDmg, maxDmg, minMs))
 end

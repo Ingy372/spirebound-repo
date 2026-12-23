@@ -2294,6 +2294,9 @@ local WARN_WORDS = {
     ['Step in behind the ring'] = 'close',                                     -- a ring well away from the boss
     ['stampedes from'] = 'none',                                               -- the herd's rows: no safe spot by words
     ['Gate Hound howls'] = 'ring2',                                            -- (NR4) Floor 1: a ring two tiles round the Hound
+    ['opens the sluice'] = 'none',                                             -- (FB1) the Sluice Warden's water rows: their marks come
+                                                                               -- as 'pilot marks' and the step off a mark answers them
+    ['spits drain sickness at'] = 'leave',                                     -- (FB1) the Drain Matron: the marked climber walks away
 }
 -- the stamp is laid round wherever each player stands 1.2 s after the yell (F2.bruteStamp), so stepping at once only
 -- moves the square: wait for it to be laid, then step out of it before it lands
@@ -2428,6 +2431,7 @@ local function dodge(player)
     if d.kind == 'back' and dist(me, bp) > 2 then return false end   -- (bp is known for every kind but the stamp)
     if d.kind == 'close' and dist(me, bp) <= 1 then return false end
     if d.kind == 'ring2' and dist(me, bp) ~= 2 then return false end -- next to it or 3+ away: the howl misses
+    if d.kind == 'leave' and d.target ~= g_game.getCharacterName() then return false end   -- only the one it is on walks
     if d.kind == 'spread' then
         stampSquares, stampUntil = { me }, now() + 1.6
         for _, o in ipairs(others) do stampSquares[#stampSquares + 1] = o end
@@ -2450,6 +2454,9 @@ local function dodge(player)
                 end
                 if d.kind == 'close' then s = s + 10 * dist(to, bp) end
                 if d.kind == 'ring2' and dist(to, bp) == 2 then s = s + 100 end   -- in, or out, of the ring
+                if d.kind == 'leave' then                                        -- (FB1) three tiles from every friend
+                    for _, o in ipairs(others) do if dist(to, o) <= 2 then s = s + 100 end end
+                end
                 if not score or s < score then best, score = to, s end
             end
         end

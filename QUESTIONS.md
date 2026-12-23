@@ -8,6 +8,16 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q168. The two Underkeep bosses that open early: what each fight asks of you (2026-12-23, roadmap FB1)
+The Sluice Warden (Wing 1's mini-boss) and the Drain Matron (Wing 2's boss, opens with Floor 2) were plain monsters that only hit. Each now has one thing to answer:
+- **Sluice Warden:** it yells "opens the sluice!", and red marks cover two rows of every three around it. A second later the water rushes through those rows (about 90 to 160 damage). Every spot is one step from a dry row, so you read the marks and step.
+- **Drain Matron:** she spits drain sickness at one climber (a green glow). Five seconds later it bursts, hitting everyone else within two tiles of them (about 180 to 300). The climber with the glow walks away from the group. It never hurts someone fighting her alone.
+- Played on a test copy: a pair at level 35 killed the Sluice Warden in about 15 seconds, and four at level 50 killed the Matron in about 20, nobody dying. At their current health each trick shows only once or twice. I would keep their health as it is and see how they feel in play.
+- Their health, hits and loot are unchanged. The Vault Warden and the Underkeeper open on Floors 8 and 10, so their fights wait for those floors.
+- **My recommendation:** keep both as built. They teach "read the floor" and "spread out" before Floor 2's bigger fights.
+- **Other ways:** a slow flood that rises over the whole den unless you stand on raised stones (needs map work), or the Matron calling drain rats that must die first (close to the Crowned Aurochs' bulls).
+- **Jay's answer:**
+
 ---
 
 ---

@@ -577,7 +577,7 @@ end
 if SpireBoss and SpireBoss.markTiles and not SpireBoss.pilotMarksWrapped then
 	local markTiles = SpireBoss.markTiles
 	SpireBoss.pilotMarksWrapped = true
-	SpireBoss.markTiles = function(bossId, tiles, minDmg, maxDmg, minMs)
+	SpireBoss.markTiles = function(bossId, tiles, minDmg, maxDmg, minMs, opts)
 		local ok, err = pcall(function()
 			if not tiles or not tiles[1] then
 				return
@@ -597,6 +597,6 @@ if SpireBoss and SpireBoss.markTiles and not SpireBoss.pilotMarksWrapped then
 		if not ok then
 			logger.warn("[Spirebound] pilot marks: {}", tostring(err))
 		end
-		return markTiles(bossId, tiles, minDmg, maxDmg, minMs)
+		return markTiles(bossId, tiles, minDmg, maxDmg, minMs, opts)
 	end
 end
