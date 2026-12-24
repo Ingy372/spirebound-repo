@@ -477,6 +477,7 @@ HAND_ONLY = [
     # 424 to 447 are kept for the signature spells' rank looks (PL7)
     ("boss_danger", 448, 10, 100, False),
     ("boss_safe", 449, 10, 100, False),
+    ("star_warning", 450, 6, 120, False),
 ]
 
 PAINTERS = {name: globals()[name] for name, *_ in EFFECTS}

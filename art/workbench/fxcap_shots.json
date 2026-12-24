@@ -575,6 +575,32 @@
     3,
     0
    ]
+  },
+  {
+   "name": "450_star_warning",
+   "order": 450,
+   "class": "V",
+   "title": "450 Star warning",
+   "says": "The Ranger's warning where light is about to fall, on twenty tiles (played once a second here)",
+   "monsters": 0,
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "/pilot fx 450 20 3"
+    }
+   ],
+   "seconds": 4.2,
+   "length": 3600,
+   "tiles": [
+    9,
+    7
+   ],
+   "at": [
+    3,
+    0
+   ]
   }
  ],
  "scene": {
