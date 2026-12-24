@@ -3,12 +3,16 @@
   "title": "Ten house pieces that give estates and manors life (kettle stand, pantry shelf, map table, wash stand, hound bed, bee skep, dovecote, shard chime, herb rack, clothes line)",
   "kind": "art",
   "date": "2026-12-24",
-  "status": "open",
+  "status": "answered",
   "ask": "Do these ten look good as furniture for estates and manors? None is a Tibia piece redrawn.",
   "recommend": "Approve. The lead has passed them; on your yes they are installed and the map session places them.",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/items_pl6/hb12_finished.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve pl6-hb12-house-pieces",
+    "date": "2026-12-24"
+  }
 }

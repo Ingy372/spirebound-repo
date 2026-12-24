@@ -3,12 +3,16 @@
   "title": "Ten item pictures: the First Climb's papers, the Seal of the Archive, five reward keepsakes and the sunken purse",
   "kind": "art",
   "date": "2026-12-24",
-  "status": "open",
+  "status": "answered",
   "ask": "Do these ten look good? They replace Tibia's scroll, document, book, whistle, spoon, lock, inkwell and coin pictures on our own named things.",
   "recommend": "Approve. The lead has passed them as fitting beside Tibia's items; they go into the game on your yes.",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/items_pl6/batch17_finished.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve pl6-batch17-papers-keepsakes",
+    "date": "2026-12-24"
+  }
 }

@@ -3,12 +3,16 @@
   "title": "Floor 1 rare creatures, sketches 1 of 3: Pen Rat, Vault Rat, Frenzied Boar, the Undermother, Duskfang",
   "kind": "art",
   "date": "2026-12-24",
-  "status": "open",
+  "status": "answered",
   "ask": "Rough sketches only (shape and idea, nothing here is finished art). Pick A, B or C for each, or say 'recommended' and I finish my picks.",
   "recommend": "Pen Rat C (up on its hind legs with the cheese), Vault Rat A (coin in its teeth), Frenzied Boar B (great tusks, standing mane), Undermother A (long claws), Duskfang A (raised hackles)",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/pl4/cousins/cousins_1_small_and_wild.png"
-  ]
+  ],
+  "answer": {
+    "words": "same for Floor 1 rare creatures, sketches 1 of 3 ... this one is probably the worst.",
+    "date": "2026-12-24"
+  }
 }
