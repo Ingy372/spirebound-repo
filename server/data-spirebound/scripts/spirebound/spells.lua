@@ -372,10 +372,20 @@ end
 holdTick:interval(200)
 holdTick:register()
 
+-- The look is Tibia's own for its challenge spell (Jay, 2026-12-23: "keep exeta res ... and the effects with it.
+-- tibia players know it"): the red shimmer on every tile the cry reaches, whether or not a monster stands there.
 KINDS.taunt = function(row, player)
-	for _, c in ipairs(SpireSpells.around(player:getPosition(), row.radius)) do
-		if SpireSpells.challenge(c, player, row.hold) then
-			fx(c:getPosition(), row.effect)
+	local centre = player:getPosition()
+	for _, c in ipairs(SpireSpells.around(centre, row.radius)) do
+		SpireSpells.challenge(c, player, row.hold)
+	end
+	for dx = -row.radius, row.radius do
+		for dy = -row.radius, row.radius do
+			local pos = Position(centre.x + dx, centre.y + dy, centre.z)
+			local tile = Tile(pos)
+			if tile and tile:getGround() and not tile:hasProperty(CONST_PROP_BLOCKPROJECTILE) and centre:isSightClear(pos) then
+				fx(pos, row.effect)
+			end
 		end
 	end
 	return true
@@ -950,9 +960,16 @@ local function hitCreature(player, row, combat, target, mult, vis, from)
 	local before = target:getHealth()
 	local mn, mx = formula(row, player)
 	cast.mn, cast.mx = math.floor(mn * mult), math.floor(mx * mult)
+	SpireClash.burst[tid] = nil
 	combat:execute(player, Variant(tid))
 	fx(tpos, vis.effect)
-	fx(tpos, vis.impact2)
+	-- a hit that set off an elemental clash shows the clash burst and no second hit look (Jay, 2026-12-23, on Volt
+	-- Strike landing on a burning monster: "the blue throws it off and makes it hard to tell whats happening")
+	if SpireClash.burst[tid] then
+		SpireClash.burst[tid] = nil
+	else
+		fx(tpos, vis.impact2)
+	end
 	local after = Creature(tid)
 	local dealt = before - (after and after:getHealth() or 0)
 	if dealt > 0 then
@@ -1414,8 +1431,9 @@ KINDS.gravity = function(row, player, var)
 end
 
 -- Standard of Defiance: a banner that stands where it is planted. While it stands, the planter and their party
--- take less damage for as long as they are within its radius (and lose that on stepping out), and it keeps calling
--- the monsters around it onto the planter.
+-- take less damage for as long as they are within its radius (and lose that on stepping out). It calls no monster:
+-- that is Rally Cry's work alone (Jay, 2026-12-23: "it should not be a combined effect ... i would save the war
+-- banner for a different thing entirely, like the buff").
 KINDS.banner = function(row, player)
 	local pos, pid = player:getPosition(), player:getId()
 	local r = row.radius
@@ -1438,15 +1456,8 @@ KINDS.banner = function(row, player)
 		end)
 	end
 	for t = 0, row.duration - 1 do
-		later(t * 1000, pid, function(caster)
+		later(t * 1000, pid, function()
 			fx(pos, t == 0 and plant or row.effect)
-			if t % 2 == 0 and caster:getPosition().z == pos.z and caster:getPosition():getDistance(pos) <= r + 2 then
-				for _, c in ipairs(SpireSpells.around(pos, r)) do
-					if SpireSpells.challenge(c, caster, 3) then
-						fx(c:getPosition(), CONST_ME_SOUND_RED)
-					end
-				end
-			end
 		end)
 	end
 	return true
@@ -1911,6 +1922,7 @@ function buffs.onHealthChange(creature, attacker, primaryDamage, primaryType, se
 		if bonus > 0 then
 			primaryDamage = math.floor(primaryDamage * (1 + bonus / 100))
 			creature:getPosition():sendMagicEffect(SpireFx.CLASH)
+			SpireClash.burst[cid] = true -- read by the hit that caused it
 			creature:say(name .. "!", TALKTYPE_MONSTER_SAY)
 		end
 		if newMark == false then

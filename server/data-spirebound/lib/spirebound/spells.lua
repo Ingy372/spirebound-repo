@@ -111,7 +111,7 @@ SpireSpells.list = {
 	{ name = "Second Wind", words = "second wind", voc = { V }, level = 3, mana = 30, cd = 1, kind = "heal_self", scale = "level", min = 1.0, max = 1.6, base = 20, effect = CONST_ME_OUTBURST_YELLOW },
 	{ name = "Shield Bash", words = "shield bash", voc = { V }, level = 5, mana = 25, cd = 8, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "melee", min = 0.5, max = 0.9, range = 1, push = 1, root = 2, pvpMove = true, effect = CONST_ME_BLOCKHIT, impact2 = CONST_ME_STUN },
 	{ name = "Rending Blow", words = "rending blow", voc = { V }, level = 9, mana = 35, cd = 6, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "melee", min = 0.9, max = 1.6, range = 1, effect = CONST_ME_SLASH, impact2 = CONST_ME_DRAWBLOOD, dot = { type = CONDITION_BLEEDING, ticks = 5, interval = 2000, pct = 0.12 } },
-	{ name = "Rally Cry", words = "rally cry", voc = { V }, level = 15, mana = 30, cd = 2, kind = "taunt", radius = 3, hold = 6, cast = CONST_ME_CHIVALRIOUS_CHALLENGE, effect = CONST_ME_SOUND_RED },
+	{ name = "Rally Cry", words = "rally cry", voc = { V }, level = 15, mana = 30, cd = 2, kind = "taunt", radius = 3, hold = 6, effect = CONST_ME_MAGIC_RED },
 	-- PvP (DESIGN 6.7, Jay 2026-11-17): the Vanguard is the one class whose spells move players (pvpMove)
 	{ name = "Iron Reach", words = "iron reach", voc = { V }, level = 21, mana = 50, cd = 14, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "melee", min = 0.2, max = 0.4, range = 5, pull = true, pvpMove = true, shoot = CONST_ANI_WHIRLWINDCLUB, effect = CONST_ME_GROUNDSHAKER },
 	{ name = "Charge", words = "charge", voc = { V }, level = 23, mana = 70, cd = 12, kind = "dash", tiles = 3, cast = CONST_ME_BLOODYSTEPS, effect = CONST_ME_GROUNDSHAKER },
@@ -175,7 +175,7 @@ SpireSpells.list = {
 	-- Arcanist: ember orange and storm violet. Front-loaded glass cannon: most attacks by 30, big spikes at 55, 80, 100. --
 	{ name = "Ember Strike", ranks = true, words = "ember strike", voc = { A }, level = 1, mana = 20, cd = 2, kind = "attack_target", element = COMBAT_FIREDAMAGE, min = 1.2, max = 2.0, shoot = CONST_ANI_FIRE, effect = CONST_ME_FIREATTACK, evolve = { { level = 50, impact2 = CONST_ME_EXPLOSIONHIT }, { level = 120, effect = SpireFx.EMBER_PILLAR, impact2 = CONST_ME_EXPLOSIONHIT } }, gains = { { level = 31, name = "Brand", text = "it leaves the monster burning", set = { dot = { type = CONDITION_FIRE, ticks = 4, interval = 2000, pct = 0.1 } } } } },
 	{ name = "Mending Spark", words = "mending spark", voc = { A }, level = 4, mana = 25, cd = 1, kind = "heal_self", min = 1.0, max = 1.6, base = 10, effect = CONST_ME_PURPLEENERGY },
-	{ name = "Volt Strike", words = "volt strike", voc = { A }, level = 9, mana = 20, cd = 2, kind = "attack_target", element = COMBAT_ENERGYDAMAGE, min = 1.2, max = 2.0, shoot = CONST_ANI_ENERGY, effect = CONST_ME_PURPLE_ELECTRIC_SPARK, evolve = { { level = 50, impact2 = CONST_ME_ENERGYHIT }, { level = 120, effect = SpireFx.VIOLET_BOLT, impact2 = CONST_ME_ENERGYHIT } } },
+	{ name = "Volt Strike", words = "volt strike", voc = { A }, level = 9, mana = 20, cd = 2, kind = "attack_target", element = COMBAT_ENERGYDAMAGE, min = 1.2, max = 2.0, shoot = CONST_ANI_ENERGY, effect = CONST_ME_PURPLE_ELECTRIC_SPARK, evolve = { { level = 50, impact2 = CONST_ME_ENERGYHIT }, { level = 120, effect = SpireFx.VIOLET_BOLT, impact2 = false } } }, -- the violet bolt is the hit: the cyan after it read as a second spell (seen 2026-12-23)
 	{ name = "Mana Ward", words = "mana ward", voc = { A }, level = 7, mana = 20, cd = 14, kind = "manashield", duration = 180, effect = CONST_ME_PURPLETELEPORT, ranks = "ward" },
 	{ name = "Forked Arc", words = "forked arc", voc = { A }, level = 12, mana = 45, cd = 6, kind = "attack_target", element = COMBAT_ENERGYDAMAGE, min = 0.9, max = 1.5, chain = { jumps = 3, range = 3, falloff = 0.75 }, shoot = CONST_ANI_ENERGY, effect = CONST_ME_PURPLE_ELECTRIC_SPARK },
 	{ name = "Fireburst Wave", ranks = true, big = true, evolve = { { impact2 = CONST_ME_EXPLOSIONHIT }, { impact2 = CONST_ME_EXPLOSIONHIT, cast = CONST_ME_FIREAREA } }, words = "fireburst wave", voc = { A }, level = 14, mana = 80, cd = 4, kind = "attack_area", area = "wave", element = COMBAT_FIREDAMAGE, min = 1.3, max = 2.1, cast = CONST_ME_ORANGE_ENERGY_SPARK, effect = CONST_ME_FIREAREA, anim = "sweep", step = 80 },
@@ -454,8 +454,8 @@ function SpireSpells.visuals(row, level, rank)
 		end
 		if reached then
 			for _, k in ipairs({ "cast", "shoot", "effect", "impact2" }) do
-				if step[k] then
-					v[k] = step[k]
+				if step[k] ~= nil then -- false takes an earlier step's look away
+					v[k] = step[k] or nil
 				end
 			end
 		end
@@ -479,6 +479,7 @@ end
 -- spell of a DIFFERENT element (from anyone) clashes with it for extra damage and uses the mark up.
 -- Physical spells and weapon arts never leave a mark, but they do set off a clash.
 SpireClash = { BONUS_PCT = 25, SECONDS = 8, state = {} } -- creatureId -> { el, untilTime }
+SpireClash.burst = {} -- creatureId -> true while the hit that set off a clash is being shown
 SpireClash.NAMES = {
 	["energy+fire"] = "Flashfire", ["fire+ice"] = "Steamburst", ["earth+fire"] = "Wildfire", ["fire+holy"] = "Sunflare",
 	["energy+ice"] = "Shatterstorm", ["earth+energy"] = "Groundstrike", ["energy+holy"] = "Skyfire",

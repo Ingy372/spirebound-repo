@@ -37,14 +37,21 @@ SpireTest.add("Rally Cry: only wild monsters are challenged, never a summon, a c
 	if a then a:remove() end
 end)
 
-SpireTest.add("Rally Cry: every taunt goes through the challenge (Rally Cry, Iron Bastion, the forms' pulse, the banner, the shieldbearer)", function()
+SpireTest.add("Rally Cry: every taunt goes through the challenge (Rally Cry, Iron Bastion, the forms' pulse, the shieldbearer)", function()
 	local f = io.open("data-spirebound/scripts/spirebound/spells.lua", "r") or io.open("data/scripts/spirebound/spells.lua", "r")
 	local src = f and f:read("*a") or ""
 	if f then f:close() end
 	SpireTest.eq(src ~= "", true, "spells.lua is read")
 	do
 		local _, n = src:gsub("SpireSpells%.challenge%(c, ", "")
-		SpireTest.eq(n, 4, "the four taunts in spells.lua call the challenge")
+		SpireTest.eq(n, 3, "the three taunts in spells.lua call the challenge")
+		-- Jay, 2026-12-23: "it should not be a combined effect": the banner is a buff and calls no monster
+		local a = src:find("KINDS%.banner = function")
+		local b = a and src:find("\nend\n", a)
+		SpireTest.eq(a ~= nil and b ~= nil and src:sub(a, b):find("challenge") == nil, true, "the banner challenges nothing")
+		local rc = row("Rally Cry")
+		SpireTest.eq(rc.effect, CONST_ME_MAGIC_RED, "Rally Cry shows Tibia's own challenge look")
+		SpireTest.eq(rc.cast, nil, "and no other look on the caster")
 		SpireTest.eq(src:find("c:setTarget%(player%)%s+fx%(c:getPosition%(%), row%.effect%)") == nil, true, "no bare setTarget taunt is left")
 	end
 end)

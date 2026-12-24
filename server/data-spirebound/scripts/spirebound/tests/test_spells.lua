@@ -197,6 +197,8 @@ SpireTest.add("spells: looks evolve with level, riders add up, the next unlock i
 	SpireTest.eq(SpireSpells.visuals(ember, 10, 2).impact2, CONST_ME_EXPLOSIONHIT, "second look at rank 2")
 	SpireTest.eq(SpireSpells.visuals(ember, 10, 3).effect, SpireFx.EMBER_PILLAR, "third look at rank 3")
 	SpireTest.eq(#(volt.evolve or {}) > 0 and SpireSpells.visuals(volt, 10).impact2 == nil and SpireSpells.visuals(volt, 60).impact2 ~= nil, true, "Volt Strike still grows with level")
+	SpireTest.eq(SpireSpells.visuals(volt, 120).impact2, nil, "at 120 the violet bolt is the whole hit: no cyan after it")
+	SpireTest.eq(SpireSpells.visuals(volt, 120).effect, SpireFx.VIOLET_BOLT, "and the violet bolt is its look")
 	local mercy, ambush = rowNamed("Mercy Shot"), SpireSpells.effective(rowNamed("Piercing Shot"), 18) -- SP2: Ambush folded in
 	SpireTest.eq(SpireSpells.riderBonus(mercy, 0.25), 0.75, "Mercy Shot on a wounded target")
 	SpireTest.eq(SpireSpells.riderBonus(mercy, 0.8), 0, "Mercy Shot on a healthy target")
