@@ -869,8 +869,15 @@ class Tester:
         st = self.st
         if not st or floor_of(st) != 1 or count(st, (MEAT,)) == 0 or self.played - getattr(self, "meal_at", -1e9) < 1800:
             return
-        self.play([{"do": "walk", "to": [OVEN[0] + 1, OVEN[1] + 1, OVEN[2]], "near": list(OVEN), "within": 1, "timeout": 40}],
-                  "to the inn's oven")
+        # (trial 1, 2026-12-23: on a town trip to Millcross all four walked for the Hearthgate inn's oven, 110 tiles east,
+        # and stood 9 minutes each at a walk's timeout) only on a Hearthgate trip, by a planned walk
+        me = here(st)
+        if me[2] != OVEN[2] or max(abs(me[0] - OVEN[0]), abs(me[1] - OVEN[1])) > 40:
+            return
+        to = (OVEN[0] + 1, OVEN[1] + 1, OVEN[2])
+        steps = PP.walk_steps(me, to)
+        steps[-1].update({"near": list(OVEN), "within": 1})
+        self.play(steps, "to the inn's oven")
         steps = [{"do": "use", "at": list(OVEN)}, {"do": "wait", "seconds": 1}]
         if getattr(self, "cook_known", False):
             steps += [{"do": "modal", "choice": "seared meat", "button": "Cook", "timeout": 6}]
@@ -1444,6 +1451,12 @@ class Tester:
                       {"do": "modal", "choice": kind, "button": "Hire", "timeout": 6}, {"do": "wait", "seconds": 1}]
         st = self.play(steps, "hire companions")
         said = " | ".join(m for m in self.messages(st) if "hire" in m.lower() or "compan" in m.lower())
+        if "already have 2 companions between them" in said:
+            # (trial 1, 2026-12-23) the testers share accounts and the game allows two companions an account: the first
+            # to hire takes them; the others stop asking (a set-up limit, not the game's fault)
+            self.hired_until = time.time() + 1e9
+            self.note(f"COMPANIONS: this account's two companions are with another tester; not hiring")
+            return
         if re.search(r"hired for an hour", said):
             self.hired_until = time.time() + 3300
             self.note(f"COMPANIONS hired a shieldbearer and a mender before {g['title']}: {said}")
