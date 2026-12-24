@@ -488,6 +488,7 @@ function SpireGear.talk(npc, handler, player, msg, npcName)
 				return "You have no room for it. I've put your gold back in your bank account."
 			end
 			SpireGear.markReissued(item) -- CR5: a replacement can't be broken down for shards
+			SpireGear.whereNote(player, where)
 			return "Here: a new " .. item:getName() .. ", tier 0. Look after this one." .. SpireGear.whereLine(where)
 		end
 		say(string.format("Lost it? I can make you a new one, tier 0, for %d gold. Say {yes}.", fee))
@@ -549,14 +550,22 @@ function SpireGear.equip(player, id)
 	return SpireGear.make(player, id)
 end
 
--- What Dorrow / Garrick add about where the weapon went
+-- What Dorrow / Garrick say about where the weapon went: short, because a long reply is drawn over the top of the screen
+-- (Dorrow play, 2026-12-23); the rest goes to the Server Log (SpireGear.whereNote).
 function SpireGear.whereLine(where)
 	if where == "hand" then
-		return " I've put it in your hand; anything you held is in your backpack. Keep holding it: your familiarity and Mastery only grow while it's in your hand."
+		return " It's in your hand now."
 	elseif where == "inbox" then
-		return " Your backpack was full, so it's in your Store Inbox. Hold it in your hand: your familiarity and Mastery only grow while you do."
+		return " Your backpack was full: it's in your Store Inbox."
 	end
-	return " It's in your backpack: drag it into your weapon hand. Your familiarity and Mastery only grow while you hold it."
+	return " It's in your backpack: drag it into your weapon hand."
+end
+
+function SpireGear.whereNote(player, where)
+	if where == "hand" then
+		player:sendTextMessage(MESSAGE_STATUS, "Your new weapon is in your hand; what you held before is in your backpack.")
+	end
+	player:sendTextMessage(MESSAGE_STATUS, "Keep the weapon in your hand: your familiarity and Mastery with it only grow while you hold it.")
 end
 
 function SpireGear.dorrowTalk(npc, handler, player, msg)
@@ -573,7 +582,8 @@ function SpireGear.dorrowTalk(npc, handler, player, msg)
 				choosing[pid] = nil
 				local item, where = SpireGear.giveMain(player, family)
 				if item then
-					say("The " .. item:getName() .. ". It's yours: the more you fight with it, the better you'll know it." .. SpireGear.whereLine(where) .. " When you're ready, ask me for a {quest} to temper it.")
+					say("Here: the " .. item:getName() .. ", yours to keep." .. SpireGear.whereLine(where) .. " Ask me for a {quest} to temper it.")
+					SpireGear.whereNote(player, where)
 				else
 					say("Make room in your backpack first, then ask me for a {weapon} again.")
 				end
@@ -584,6 +594,15 @@ function SpireGear.dorrowTalk(npc, handler, player, msg)
 	local offer = SpireGear.dorrowOffer(player:getLevel(), voc, SpireGear.earnedMain(player, 1))
 	local asksWeapon = MsgContains(lower, "weapon")
 	local asksQuest = MsgContains(lower, "quest") or MsgContains(lower, "mission") or MsgContains(lower, "help")
+	-- Dorrow play, 2026-12-23: "quest" while the choice was open repeated the whole weapon offer
+	if choosing[pid] and asksQuest and offer == "offer" then
+		local fams = {}
+		for family in SpireGear.familiesOf(voc, 1):gmatch("%a+") do
+			table.insert(fams, "{" .. family .. "}")
+		end
+		say("Pick your weapon first: " .. table.concat(fams, " or ") .. ". Then ask me for a {quest}.")
+		return true
+	end
 	if offer == "offer" and (asksWeapon or asksQuest) then
 		local fams, only = {}, nil
 		for family in SpireGear.familiesOf(voc, 1):gmatch("%a+") do
@@ -593,14 +612,15 @@ function SpireGear.dorrowTalk(npc, handler, player, msg)
 		if #fams == 1 then -- party playtest 2026-11-26 (hand-off P2-9): "Which kind: {rod}?" with one choice
 			local item, where = SpireGear.giveMain(player, only)
 			if item then
-				say("Level " .. player:getLevel() .. "! Every climber who gets this far earns a weapon from the barracks. Here: the " .. item:getName() .. ". It's yours: the more you fight with it, the better you'll know it." .. SpireGear.whereLine(where) .. " When you're ready, ask me for a {quest} to temper it.")
+				say("Level " .. player:getLevel() .. "! The barracks owes you a weapon: the " .. item:getName() .. "." .. SpireGear.whereLine(where) .. " Ask me for a {quest} to temper it.")
+				SpireGear.whereNote(player, where)
 			else
 				say("Make room in your backpack first, then ask me for a {weapon} again.")
 			end
 			return true
 		end
 		choosing[pid] = true
-		say("Level " .. player:getLevel() .. "! Every climber who gets this far earns a weapon from the barracks. Which kind: " .. table.concat(fams, " or ") .. "?")
+		say("Level " .. player:getLevel() .. "! The barracks owes you a weapon. Which kind: " .. table.concat(fams, " or ") .. "?")
 		return true
 	end
 	if asksWeapon then

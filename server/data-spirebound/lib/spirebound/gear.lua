@@ -651,7 +651,7 @@ function SpireGear.make(into, id, quality)
 		end
 		local inbox = into.getStoreInbox and into:getStoreInbox()
 		if inbox and inbox:addItemEx(item, INDEX_WHEREEVER, FLAG_NOLIMIT) == RETURNVALUE_NOERROR then
-			into:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Your backpack is full: " .. item:getName() .. " was put in your Store Inbox (the box in your equipment).")
+			SpireGive.inboxNote(into, item:getName())
 			return item, "inbox"
 		end
 		item:remove()

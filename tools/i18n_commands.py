@@ -3592,5 +3592,46 @@ def main():
     sys.exit(__doc__)
 
 
+
+# ---------------------------------------------------------------- the Store Inbox, gold, Captain Dorrow's weapon (Dorrow play,
+# 2026-12-23): one sentence per row, because Dorrow's reply is put together from sentences
+ITEMS += [
+    ("{sword} or {axe} or {club}", "{sword} ou {axe} ou {club}", "{sword} o {axe} o {club}"),
+    ("{bow} or {crossbow} or {spear}", "{bow} ou {crossbow} ou {spear}", "{bow} o {crossbow} o {spear}"),
+]
+ROWS += [
+    ("To open your Store Inbox, click the purse button in your equipment panel, then drag the item into your backpack or hand.",
+     "Para abrir sua caixa de entrada da loja, clique no botão da bolsa no painel de equipamento e arraste o item para a mochila ou a mão.",
+     "Para abrir tu buzón de la tienda, pulsa el botón de la bolsa en el panel de equipo y arrastra el objeto a tu mochila o tu mano."),
+    ("Your gold coins take up room: right-click a stack of 100 gold coins to change it into 1 platinum coin, or bank your gold with Banker Tolliver in Hearthgate.",
+     "Suas moedas de ouro ocupam espaço: clique com o botão direito numa pilha de 100 moedas de ouro para trocá-la por 1 moeda de platina, ou guarde seu ouro com Banker Tolliver em Hearthgate.",
+     "Tus monedas de oro ocupan sitio: haz clic derecho en una pila de 100 monedas de oro para cambiarla por 1 moneda de platino, o guarda tu oro con Banker Tolliver en Hearthgate."),
+    ("Level 7! Gold piles up fast: right-click a stack of 100 gold coins to change it into 1 platinum coin, or bank it with Banker Tolliver in Hearthgate.",
+     "Nível 7! O ouro se acumula rápido: clique com o botão direito numa pilha de 100 moedas de ouro para trocá-la por 1 moeda de platina, ou guarde-o com Banker Tolliver em Hearthgate.",
+     "¡Nivel 7! El oro se acumula rápido: haz clic derecho en una pila de 100 monedas de oro para cambiarla por 1 moneda de platino, o guárdalo con Banker Tolliver en Hearthgate."),
+    ("Your new weapon is in your hand; what you held before is in your backpack.",
+     "Sua arma nova está na sua mão; o que você segurava antes está na mochila.",
+     "Tu arma nueva está en tu mano; lo que tenías antes está en tu mochila."),
+    ("Keep the weapon in your hand: your familiarity and Mastery with it only grow while you hold it.",
+     "Mantenha a arma na mão: sua familiaridade e sua Mastery com ela só crescem enquanto você a segura.",
+     "Mantén el arma en tu mano: tu familiaridad y tu Mastery con ella solo crecen mientras la sostienes."),
+    ("Here: the <1>, yours to keep.", "Aqui: a <1>, é sua.", "Aquí: la <1>, es tuya."),
+    ("It's in your hand now.", "Agora está na sua mão.", "Ahora está en tu mano."),
+    ("Your backpack was full: it's in your Store Inbox.", "Sua mochila estava cheia: está na sua caixa de entrada da loja.",
+     "Tu mochila estaba llena: está en tu buzón de la tienda."),
+    ("It's in your backpack: drag it into your weapon hand.", "Está na sua mochila: arraste-a para a mão da arma.",
+     "Está en tu mochila: arrástrala a la mano del arma."),
+    ("Ask me for a {quest} to temper it.", "Peça-me uma {quest} para temperá-la.", "Pídeme una {quest} para templarla."),
+    ("Level <1>! The barracks owes you a weapon: the <2>.", "Nível <1>! O quartel lhe deve uma arma: a <2>.",
+     "¡Nivel <1>! El cuartel te debe un arma: la <2>."),
+    ("Level <1>! The barracks owes you a weapon.", "Nível <1>! O quartel lhe deve uma arma.", "¡Nivel <1>! El cuartel te debe un arma."),
+    ("Which kind: <1>?", "De que tipo: <t1>?", "¿De qué tipo: <t1>?"),
+    ("Pick your weapon first: <1>.", "Escolha sua arma primeiro: <t1>.", "Elige tu arma primero: <t1>."),
+    ("Then ask me for a {quest}.", "Depois me peça uma {quest}.", "Después pídeme una {quest}."),
+    ("Here: a new <1>, tier 0.", "Aqui: uma nova <1>, tier 0.", "Aquí: una nueva <1>, tier 0."),
+    ("Look after this one.", "Cuide bem desta.", "Cuida bien de esta."),
+]
+
+
 if __name__ == "__main__":
     main()

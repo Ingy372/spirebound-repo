@@ -39,6 +39,9 @@ local HINTS = {
 	[2] = "Level 2! Your health and mana grow with every level. Keep fighting: the first levels come fast.",
 	[5] = "Level 5! Visit the shops along Hearthgate's north wall: Armorer Hesta, Weaponsmith Garrick, Alchemist Ivo for potions and Fletcher Tamsin for arrows. Say 'hi' and then 'trade' to a merchant.",
 	[4] = "Level 4! Your class has its first healing spell by now. Say !spells to read your list.",
+	-- Dorrow play 2026-12-23: by level 10 the backpack was full of 100-coin gold stacks and the barracks weapon went to the
+	-- Store Inbox
+	[7] = "Level 7! Gold piles up fast: right-click a stack of 100 gold coins to change it into 1 platinum coin, or bank it with Banker Tolliver in Hearthgate.",
 	[8] = "Level 8! New spells unlocked. Say !spells to read them, and say a spell's words to cast it.",
 	-- review A9: the drop from 10x to 4x experience at level 9 felt like the game broke
 	[9] = "Level 9! The tower's first stretch is behind you: from here, experience comes slower (each kill gives less than half of what it did). That is normal. Try a harder hunting ground: say !hunt.",

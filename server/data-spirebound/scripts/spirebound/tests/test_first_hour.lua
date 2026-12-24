@@ -81,3 +81,46 @@ SpireTest.add("first hour: the Registrar's sign-in line is said before the move 
 	SpireTest.eq(said ~= nil and moved ~= nil and said < moved, true, "said, then moved")
 	SpireTest.eq(src:find("as it always has", 1, true), nil, "the Normal rules read plainly")
 end)
+
+SpireTest.add("first hour: a reward that goes to the Store Inbox says how to open it, and how to change gold up", function()
+	local function fake(gold)
+		local p = { msgs = {} }
+		function p:sendTextMessage(_, m) table.insert(self.msgs, m) end
+		function p:getItemCount(id) return id == ITEM_GOLD_COIN and gold or 0 end
+		return p
+	end
+	local rich = fake(700)
+	SpireGive.inboxNote(rich, "Average Hearthguard Sword")
+	local all = table.concat(rich.msgs, " | ")
+	SpireTest.eq(all:find("Average Hearthguard Sword", 1, true) ~= nil, true, "names the item")
+	SpireTest.eq(all:find("purse button", 1, true) ~= nil, true, "says how to open the Store Inbox")
+	SpireTest.eq(all:find("platinum", 1, true) ~= nil, true, "a backpack of gold: says how to change it up")
+	local poor = fake(30)
+	SpireGive.inboxNote(poor)
+	SpireTest.eq(#poor.msgs, 1, "little gold: only the how-to-open line")
+	SpireTest.eq(SpireI18n.translate("pt", SpireGive.INBOX_HOW) ~= SpireGive.INBOX_HOW, true, "the how-to line has Portuguese")
+	SpireTest.eq(SpireI18n.translate("es", SpireGive.GOLD_HOW) ~= SpireGive.GOLD_HOW, true, "the gold line has Spanish")
+end)
+
+SpireTest.add("first hour: Captain Dorrow's weapon reply is short, and 'quest' during the choice asks for the weapon first", function()
+	for _, where in ipairs({ "hand", "bag", "inbox" }) do
+		SpireTest.eq(#SpireGear.whereLine(where) <= 60, true, "short where-line for " .. where)
+	end
+	local said = {}
+	local handler = { say = function(_, text) table.insert(said, text) end }
+	local store = { get = function() return nil end, set = function() end }
+	local p = { msgs = {} }
+	function p:getId() return 990777 end
+	function p:getLevel() return 10 end
+	function p:getVocation() return { getBaseId = function() return 4 end } end
+	function p:kv() return { scoped = function() return store end } end
+	function p:sendTextMessage(_, m) table.insert(self.msgs, m) end
+	SpireGear.dorrowTalk(nil, handler, p, "weapon")
+	SpireTest.eq((said[1] or ""):find("Which kind", 1, true) ~= nil, true, "he asks which kind: " .. tostring(said[1]))
+	SpireTest.eq(#(said[1] or "") <= 110, true, "in a short line")
+	SpireGear.dorrowTalk(nil, handler, p, "quest")
+	SpireTest.eq((said[2] or ""):find("Pick your weapon first", 1, true) ~= nil, true, "quest during the choice: " .. tostring(said[2]))
+	SpireTest.eq(SpireI18n.translate("pt", said[2]) ~= said[2], true, "and it has Portuguese")
+	SpireGear.dorrowTalk(nil, handler, p, "bye") -- no family said: the choice stays open; clear it for other tests
+	SpireCleanup.run(990777)
+end)

@@ -54,6 +54,21 @@ function SpireGive.into(container, id, count)
 	return nil
 end
 
+-- Something that found no room went to the Store Inbox: say so, and how to open it (Dorrow play, 2026-12-23: a new
+-- player does not know the Store Inbox; at level 10 the backpack was full of 100-coin gold stacks). name: what went
+-- there, or nil for a line without it (the caller said what).
+SpireGive.INBOX_HOW = "To open your Store Inbox, click the purse button in your equipment panel, then drag the item into your backpack or hand."
+SpireGive.GOLD_HOW = "Your gold coins take up room: right-click a stack of 100 gold coins to change it into 1 platinum coin, or bank your gold with Banker Tolliver in Hearthgate."
+function SpireGive.inboxNote(player, name)
+	if name then
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Your backpack is full: " .. name .. " was put in your Store Inbox (the box in your equipment).")
+	end
+	player:sendTextMessage(MESSAGE_STATUS, SpireGive.INBOX_HOW)
+	if ITEM_GOLD_COIN and player.getItemCount and player:getItemCount(ITEM_GOLD_COIN) >= 200 then
+		player:sendTextMessage(MESSAGE_STATUS, SpireGive.GOLD_HOW)
+	end
+end
+
 -- A reward that must reach the player (shards, chest prizes): ignores carrying weight; with no free backpack slot it
 -- goes to the Store Inbox instead of the floor (party playtest 2026-11-26, hand-off P1-1). Returns the item or nil.
 function SpireGive.reward(player, id, count)
@@ -66,7 +81,7 @@ function SpireGive.reward(player, id, count)
 	end
 	local inbox = player.getStoreInbox and player:getStoreInbox()
 	if inbox and inbox:addItemEx(item, INDEX_WHEREEVER, FLAG_NOLIMIT) == RETURNVALUE_NOERROR then
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Your backpack is full: " .. item:getName() .. " was put in your Store Inbox (the box in your equipment).")
+		SpireGive.inboxNote(player, item:getName())
 		return item
 	end
 	if player:addItemEx(item, true) == RETURNVALUE_NOERROR then

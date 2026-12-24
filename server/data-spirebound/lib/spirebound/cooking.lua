@@ -296,6 +296,7 @@ function SpireCooking.cook(player, d, roll)
 				item:remove()
 			else
 				player:sendTextMessage(MESSAGE_STATUS, "Your backpack is full: the dish went to your Store Inbox.")
+				if SpireGive and SpireGive.inboxNote then SpireGive.inboxNote(player) end
 			end
 		end
 	end
