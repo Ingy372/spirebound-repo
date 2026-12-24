@@ -1515,18 +1515,22 @@ def _(s):
 
 @fin("reedroot rod", "item_reedroot_rod", None)
 def _(s):
-    """Silhouette: a marsh reed pulled up whole: a brown cattail head, a long blade of leaf beside it, and a knot of
-    pale roots at the foot. Tibia's rods are carved; ours is a plant."""
-    s.line(bez((9, 24), (14, 12), (12, 2.4), 12), (2.2, 0.6), GRASS, lo=2, hi=6)          # the leaf blade
-    s.line([(8.4, 25), (20.6, 10.6)], 1.8, GRASS, lo=1, hi=5)                             # the stalk
-    s.stroke([(8.8, 23.6), (20, 10.6)], 1.3, w=0.4)
-    s.line([(19.6, 11.6), (26.4, 3.6)], 4.2, LEATHER, lo=1, hi=5).o(tex=0.5, grain=(1, 1))   # the cattail head
-    s.stroke([(19.6, 10), (25.4, 3.2)], 1.5, w=0.6)
-    s.line([(26.4, 3.6), (29, 0.8)], 0.9, GRASS, lo=3, hi=6)                              # its spike
-    s.ell(7.6, 26, 2.6, 2.4, HORN, lo=2, hi=6)                                            # the root knot
-    for cx, cy, ex, ey in ((3, 26, 1.6, 30), (5, 30, 6, 31.4), (9, 30.6, 11.6, 29.6)):    # roots
-        s.line(bez((7.4, 27), (cx, cy), (ex, ey), 6), (1.2, 0.5), HORN, lo=2, hi=6)
-    s.px([(24, 5)], WHITE, 6)
+    """Silhouette: a thick knotted shaft of root-wood with a gnarled root ball at the foot and, at the head, a sheaf
+    of green reeds bound tight with cord and fanning out, one blue glass bead swinging from the binding. Tibia's
+    snakebite rod is a thin stick with a snake on it."""
+    s.ell(6.6, 25.6, 4.0, 3.6, DARKWOOD, lo=1, hi=5).o(tex=0.5)                             # the root ball
+    s.px(path([(3, 27), (1, 30)]) + path([(6, 29), (6, 31)]) + path([(9, 28), (11, 30)]), DARKWOOD, 4)   # rootlets
+    s.line([(7, 24), (20, 11)], 3.6, OAK, lo=1, hi=6).o(tex=0.4, grain=(1, -1))             # the shaft
+    s.ell(13, 18.4, 2.4, 2.2, OAK, lo=2, hi=6)                                             # a knot
+    s.px([(13, 18)], DARKWOOD, 1).o(ol=False)
+    for tip, tone in (((30, 2), 5), ((27, 1), 6), ((31, 6), 4), ((24, 2), 5), ((30, 10), 4)):
+        s.line([(20, 11), tip], (2.2, 0.9), HERB, lo=tone - 3, hi=tone + 1)                # the reeds
+    s.px([(30, 1), (27, 0), (31, 5)], STRAW, 6)                                            # their seed tips
+    s.line([(17.6, 9.6), (22.4, 13.4)], 2.4, STRAW, lo=3, hi=7)                            # the cord binding
+    s.px([(19, 10), (21, 12)], STRAW, 1).o(ol=False)
+    s.px(path([(22, 14), (23, 18)]), CORD, 5)                                              # the bead's thread
+    s.ell(23.4, 20.4, 2.2, 2.2, SHARDGLOW, lo=2, hi=7)                                     # the bead
+    s.px([(23, 19)], WHITE, 7).o(ol=False)
 
 
 @fin("hearthward mail", "item_hearthward_mail", None)
@@ -1659,17 +1663,20 @@ def _(s):
 
 @fin("climber's wand", "item_climbers_wand", None)
 def _(s):
-    """Silhouette: an iron piton for a wand: a flat spike with an eye at the top, a short rope tail through the eye,
-    a small blue spark at the point. Tibia's wands are jewelled; ours was hammered into rock."""
-    s.mute = 0.06
-    s.poly([(5.4, 29.6), (4.4, 27.4), (18.6, 11.4), (22, 13.6), (8, 28.6)], SLATE, lo=2, hi=7)   # the spike, point down-left
-    s.stroke([(6, 27.6), (19, 12.4)], 1.6, w=0.5)
-    s.line(oval(22.6, 9.6, 3.4, 3.4), 2.0, SLATE, lo=3, hi=7)                             # the eye
-    s.line(bez((24.6, 8), (29.6, 9), (28.6, 16), 8), (1.8, 1.2), CLIMBROPE, lo=2, hi=6)   # the rope tail
-    s.line(bez((24.6, 8), (27, 3), (30.4, 4), 6), (1.8, 1.2), CLIMBROPE, lo=3, hi=7)
-    s.ell(4.4, 29.2, 1.5, 1.5, BOLT, lo=4, hi=7)                                          # the spark at the point
-    s.px([(2, 26), (8, 31), (1, 30)], BOLT, 6)
-    s.px([(21, 8)], WHITE, 7)
+    """Silhouette: a short stout rod of slate-dark wood, its grip wrapped in orange climbing rope with a loop hanging
+    from the butt, and at the tip a long steel piton spike: a flat tapered blade with a round eye punched through its
+    base. Tibia's wand of vortex is a thin stick with a blue cube."""
+    s.line(bez((8, 27), (2, 31), (3, 23), 10), 1.2, CLIMBROPE, lo=2, hi=6)                  # the rope loop
+    s.line([(7, 25), (19, 13)], 3.8, SLATE, lo=1, hi=6)                                    # the rod
+    for k in range(5):                                                                     # the rope wrap
+        x, y = 8.6 + k * 1.9, 23.4 - k * 1.9
+        s.line([(x - 1.9, y - 1.9), (x + 1.9, y + 1.9)], 1.5, CLIMBROPE, lo=2 + k % 2, hi=7)
+    s.ell(19.4, 12.6, 3.3, 3.3, STEEL, lo=2, hi=7)                                         # the piton's eye plate
+    s.ell(19.4, 12.6, 1.3, 1.3, FELT, lo=0, hi=1).o(ol=False)                              # the eye
+    s.poly([(18, 9.6), (22.4, 14), (30.6, 1.4)], STEEL, lo=3, hi=7)                        # the spike
+    s.stroke([(21, 11), (29, 3)], 1.8, w=0.6)
+    s.px([(30, 1), (31, 0)], WHITE, 7)
+    s.px([(6, 26), (5, 27)], DARKIRON, 3)                                                  # the butt cap
 
 
 @fin("climber's rod", "item_climbers_rod", None)
@@ -1722,14 +1729,20 @@ def _(s):
 
 @fin("climber's mantle", "item_climbers_mantle", None)
 def _(s):
-    """Silhouette: a short slate travelling coat with a turned-up collar, the rope coil across the chest."""
-    torso(s, SLATE, 2, 6, skirt=26.6)
-    s.poly([(11.6, 3.2), (16, 7.4), (20.4, 3.2), (21.6, 7.4), (16, 11), (10.4, 7.4)], SLATE, lo=4, hi=7)     # the collar
-    s.stroke([(16, 11), (16, 26)], -1.6, w=0.6)
-    s.stroke([(20.6, 9), (21.6, 26)], -1.2, w=1.4)
-    s.stroke([(10.4, 10), (10, 25.6)], 1.3, w=0.8)
-    harness(s)
-    s.line([(9.6, 26), (22.4, 26)], 1.3, CLIMBROPE, lo=3, hi=6).o(ol=False)
+    """Silhouette: a sleeveless cloth cloak hanging open: a rolled collar, a wide bell flaring to a ragged hem, a dark
+    gap down the front between its two edges, a round brass clasp at the throat and orange rope stitched along both
+    front edges and the hem. The Climber's Mail is a short-sleeved ringed shirt; this has no sleeves and no rings."""
+    s.poly([(11, 5), (21, 5), (26, 11), (29.4, 27), (24, 29.6), (19, 27.6), (16, 29.6), (13, 27.6), (8, 29.6), (2.6, 27), (6, 11)],
+           SLATE, lo=1, hi=6).o(tex=0.2)                                                   # the bell of cloth
+    s.poly([(15.4, 9), (16.6, 9), (19.6, 28), (16, 29.8), (12.4, 28)], FELT, lo=0, hi=2).o(ol=False)   # the open front
+    s.poly([(9.6, 4.6), (16, 2.6), (22.4, 4.6), (21.6, 8.6), (16, 10.4), (10.4, 8.6)], SLATE, lo=3, hi=7)   # the rolled collar
+    for pts, v in (([(8, 12), (6, 26)], 1.6), ([(11, 13), (10, 27)], -1.2), ([(24, 12), (26, 26)], -1.6), ([(21, 13), (22, 27)], 1.0)):
+        s.stroke(pts, v, w=0.8)                                                            # the folds
+    s.px(path([(15, 10), (12, 28)]) + path([(17, 10), (20, 28)]), CLIMBROPE, 5).o(ol=False)   # rope along the front edges
+    s.px([(x, 27 + (x % 3 == 0)) for x in range(4, 12)] + [(x, 27 + (x % 3 == 0)) for x in range(21, 29)], CLIMBROPE, 5).o(ol=False)   # and the hem
+    s.ell(16, 9.6, 2.3, 2.3, BRASS, lo=3, hi=7)                                            # the clasp
+    s.px([(16, 10)], FELT, 0).o(ol=False)
+    s.px([(15, 9)], WHITE, 7).o(ol=False)
 
 
 @fin("climber's robe", "item_climbers_robe", None)
@@ -2679,6 +2692,7 @@ BATCHES["batch18"] = ("Batch 18: Floor 1's six fish and the Mastery Respec Scrol
 
 # --- Batch 19 (2026-12-24): Floor 2's seven named fish, each its own shape and lie. For the lead's look; not installed.
 AMBER = R((110, 50, 6), (255, 226, 150), (240, 150, 50))
+PEBBLEDARK = R((16, 14, 12), (96, 88, 76), (52, 48, 42))
 HEATHER = R((40, 30, 70), (226, 214, 255), (120, 104, 176))
 PEBBLE = R((50, 46, 40), (226, 218, 200), (136, 126, 108))
 CHARGREEN = R((14, 36, 30), (170, 220, 180), (50, 104, 82))
@@ -2705,16 +2719,24 @@ def _(s):
 
 @fin("stone loach", "item_stone_loach", None)
 def _(s):
-    """Silhouette: a long thin bottom fish lying level, nose left, a gentle sag in its back, pebble-grey with five dark
-    saddles, four whiskers at its blunt mouth, a small tail and pebbles under it. Tibia's perch is deep and green."""
-    at = fishbody(s, PEBBLE, (4, 14), (26, 19), 3.8, bend=1.8, tl=3.6, tw=3.0)
-    for t in (0.3, 0.43, 0.56, 0.69, 0.82):
-        a, b = at(t, -1), at(t + 0.02, -0.1)
-        s.px(path([(round(a[0]), round(a[1])), (round(b[0]), round(b[1]))]) + [(round(a[0]) + 1, round(a[1]))], PEBBLE, 0).o(ol=False)   # saddles
-    s.px(path([(3, 15), (0, 18)]) + path([(4, 16), (2, 20)]) + path([(3, 13), (0, 11)]), PEBBLE, 6)   # whiskers
-    s.poly([at(0.45, -1), at(0.53, -2.2), at(0.63, -1)], PEBBLE, lo=1, hi=4)                # a low back fin
-    s.ell(9, 28, 2.4, 1.6, STONE, lo=2, hi=6)                                               # two pebbles it lies by
-    s.ell(21, 28.6, 1.8, 1.3, STONE, lo=2, hi=5)
+    """Silhouette: a full-bodied bottom fish lying level, a big blunt head at the left with a wide mouth and four long
+    barbels, a rounded back mottled like river stones in dark and pale blotches, a small rounded tail. Tibia's perch is
+    deep, green and spiny; ours is a smooth stone-coloured whiskered thing."""
+    at = fishbody(s, PEBBLE, (6, 17), (26, 19), 5.2, bend=0.8, tl=3.6, tw=3.4)
+    s.ell(7.6, 17, 4.6, 4.8, PEBBLE, lo=2, hi=7)                                            # the big blunt head
+    s.px(path([(3, 19), (8, 20)]), PEBBLE, 0).o(ol=False)                                   # the wide mouth
+    s.px([(6, 15)], FELT, 0).o(ol=False)                                                    # the eye
+    s.px([(5, 14), (6, 14)], PEBBLE, 7).o(ol=False)
+    for (x, y), tone in (((12, 14), 1), ((13, 14), 1), ((12, 15), 1), ((16, 13), 0), ((17, 13), 0), ((17, 14), 0), ((16, 14), 1),
+                         ((20, 15), 1), ((21, 15), 1), ((21, 16), 0), ((23, 17), 1), ((13, 15), 0), ((18, 14), 1), ((24, 18), 0),
+                         ((15, 19), 1), ((16, 19), 1), ((20, 19), 0), ((14, 17), 6), ((15, 17), 6), ((19, 17), 6),
+                         ((18, 18), 7), ((22, 19), 6), ((11, 17), 7)):
+        s.px([(x, y)], PEBBLEDARK if tone < 2 else PEBBLE, 3 if tone < 2 else tone).o(ol=False)   # the stone mottling
+    s.px(path([(3, 18), (0, 21)]) + path([(4, 20), (1, 24)]) + path([(6, 21), (5, 25)]) + path([(3, 16), (0, 14)]), PEBBLE, 6)   # the barbels
+    s.poly([at(0.42, -1), at(0.52, -1.7), at(0.66, -1)], PEBBLE, lo=1, hi=4)                # a low back fin
+    s.poly([at(0.4, 1), at(0.48, 1.7), at(0.56, 1)], PEBBLE, lo=1, hi=5)
+    s.ell(12, 28.6, 2.4, 1.5, STONE, lo=2, hi=6)                                           # a river stone beside it
+    s.ell(22, 28.2, 1.7, 1.2, STONE, lo=2, hi=5)
 
 
 @fin("ridge char", "item_ridge_char", None)
