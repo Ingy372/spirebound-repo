@@ -1083,7 +1083,7 @@ class Tester:
             self.task_money = getattr(self, "task_money", 0) + gold
             cooling[held["id"]] = self.played + 20 * 3600
             self.task = None
-        elif "Task dropped" in said:
+        elif "Task dropped" in said and held:   # (trial 1: after dropping an earlier run's task it holds none)
             self.note(f"hunting task dropped: {held['monster']} (for {g['title']})")
             self.task = None
         if want and f"Hunt {want['count']} {want['monster']}s" in said:
