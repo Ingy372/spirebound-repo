@@ -235,11 +235,43 @@ class Party:
                     return
                 t.play(PP.walk_steps(here(t.st), goal), f"party: to {label}")
         self.together(fn, label)
+        self.clear_the_way(p, label)
         far = {t.tag: here(t.st) for t in self.members()
                if t.st and (t.st.get("z") != p[2] or max(abs(t.st["x"] - p[0]), abs(t.st["y"] - p[1])) > 6)}
         if far:
             self.note("not_gathered", at=label, who=far)
         return not far
+
+    def clear_the_way(self, p, label, rounds=2):
+        """(raid, 2026-12-24: four testers stood stuck in the pocket south of the Pass while the other four stood on the
+        gather rows in the narrow way at the labyrinth's foot and walked on without them) members still more than 3 tiles
+        off the point, on its level, are stragglers: the members standing on or beside their way in step aside to free
+        tiles off it, and the stragglers walk in again."""
+        pl = PP.planner()
+        for _ in range(rounds):
+            late = [t for t in self.members() if t.st and t.st.get("z") == p[2]
+                    and max(abs(t.st["x"] - p[0]), abs(t.st["y"] - p[1])) > 3]
+            if not late:
+                return
+            way = set()
+            for t in late:
+                way |= set(pl.path(here(t.st), tuple(p), lim=200, allow_end=True) or [])
+            early = [t for t in self.members() if t not in late and t.st and t.st.get("z") == p[2]]
+            blocking = [t for t in early if near_way(here(t.st), way)]
+            spots = clear_spots(p, way, len(blocking), pl.ok, taken={here(t.st) for t in early if t not in blocking})
+            self.note("clear_the_way", at=label, late={t.tag: here(t.st) for t in late},
+                      aside={t.tag: s_ for t, s_ in zip(blocking, spots)})
+            moves = dict(zip(blocking, spots))
+
+            def fn(t):
+                if t in moves:
+                    t.play(PP.walk_steps(here(t.st), moves[t]), f"party: aside at {label}")
+            self.together(fn, f"aside at {label}")
+
+            def fn2(t):
+                if t in late and t.st and t.st.get("z") == p[2]:
+                    t.play(PP.walk_steps(here(t.st), tuple(p)), f"party: to {label}, the way cleared")
+            self.together(fn2, f"in at {label}")
 
     def back_to_party(self):
         """A member who died stands at the temple: it walks to where the leader is, on the leader's floor (z 7 only)."""
@@ -588,6 +620,26 @@ def report(out: Path) -> list[str]:
     return L
 
 
+def near_way(pos, way) -> bool:
+    """Pure: a tile on a straggler's way in, or right beside it."""
+    return any((pos[0] + dx, pos[1] + dy, pos[2]) in way for dx in (-1, 0, 1) for dy in (-1, 0, 1))
+
+
+def clear_spots(p, way, n, ok, taken=(), radius=6) -> list:
+    """Pure: n free tiles near the point for members to step aside to: walkable, not taken, off the stragglers' way
+    (best two or more tiles from it, then one, then any off it), nearest the point first."""
+    cand = []
+    for dx in range(-radius, radius + 1):
+        for dy in range(-radius, radius + 1):
+            q = (p[0] + dx, p[1] + dy, p[2])
+            if q in way or q in taken or not ok(q):
+                continue
+            gap = min((max(abs(q[0] - w[0]), abs(q[1] - w[1])) for w in way), default=99)
+            cand.append((0 if gap >= 2 else 1, max(abs(dx), abs(dy)), dx, dy, q))
+    cand.sort()
+    return [c[-1] for c in cand[:n]]
+
+
 def selftest() -> bool:
     """The party's places exist on the map and the client knows the party's moves and the howl."""
     w = HD.wp()
@@ -607,7 +659,16 @@ def selftest() -> bool:
              and readiness(dict(good, bagIds=[[266, 2]]), 5, 10)[0].startswith("2 health potions"))
     if not ready:
         print("nightrun party selftest: the temple ready check (rule 10) is wrong")
-    ok = not missing and not moves and howl and ready
+    # the way-clearing at a narrow gather point: a corridor 3 wide running north to the point with a room beyond it;
+    # members on the corridor step into the room, never onto the stragglers' way
+    floor = {(x, y, 7) for x in range(9, 12) for y in range(10, 20)} | {(x, y, 7) for x in range(5, 16) for y in range(4, 10)}
+    way = {(10, y, 7) for y in range(10, 19)}
+    sp = clear_spots((10, 10, 7), way, 3, lambda q: q in floor)
+    clears = (len(sp) == 3 and all(q in floor and q not in way and not near_way(q, way) for q in sp)
+              and near_way((11, 12, 7), way) and not near_way((14, 6, 7), way))
+    if not clears:
+        print(f"nightrun party selftest: clear_spots picked {sp}, on or beside the stragglers' way")
+    ok = not missing and not moves and howl and ready and clears
     if not ok:
         print(f"nightrun party selftest: missing places {missing}, client moves missing {moves}, the Hound still yells "
               f"its howl: {howl}")
