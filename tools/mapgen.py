@@ -1494,6 +1494,8 @@ def main(argv):
     link_floors(m)
     m.finish()
     import estates                          # HB12: a house set piece that the finished furniture walls in comes out
+    import highrest_stills                  # HB12: the same pieces in Highrest's rooms and yards
+    highrest_stills.place(m)
     kept, out = estates.settle_stills(m)
     print(f"house set pieces: {kept} placed, {out} taken out where they would wall a tile in")
     if getattr(m, "chimney_misses", None):    # HB14: every house-set hearth gets its chimney once the piece is in

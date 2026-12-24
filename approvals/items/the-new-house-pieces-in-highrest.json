@@ -1,0 +1,22 @@
+{
+  "id": "the-new-house-pieces-in-highrest",
+  "title": "The new house pieces in Highrest (HB12, Floor 2)",
+  "kind": "map",
+  "date": "2026-12-24",
+  "status": "fyi",
+  "ask": "Nothing to decide. Before and after: the Tethered Ram and its guest rooms, the Moot House, and Ridgeview Lane. 44 pieces in the town's rooms and yards, each where it leaves every way open. They show in the game after the next restart.",
+  "recommend": "",
+  "old": [
+    ".local/review/hb12_f2/inn_before.png",
+    ".local/review/hb12_f2/inn_upstairs_before.png",
+    ".local/review/hb12_f2/moot_before.png",
+    ".local/review/hb12_f2/ridgeview_before.png"
+  ],
+  "new": [
+    ".local/review/hb12_f2/inn_after.png",
+    ".local/review/hb12_f2/inn_upstairs_after.png",
+    ".local/review/hb12_f2/moot_after.png",
+    ".local/review/hb12_f2/ridgeview_after.png"
+  ],
+  "pictures": []
+}
