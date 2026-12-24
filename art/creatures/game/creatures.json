@@ -3415,6 +3415,45 @@
    "size": 56
   },
   {
+   "name": "old_siltjaw",
+   "file": "old_siltjaw.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2364,
+   "shift": [
+    0,
+    0
+   ],
+   "boxes": [
+    [
+     17,
+     3,
+     45,
+     60
+    ],
+    [
+     5,
+     3,
+     57,
+     60
+    ],
+    [
+     17,
+     2,
+     46,
+     60
+    ],
+    [
+     7,
+     3,
+     57,
+     60
+    ]
+   ],
+   "addons": 0,
+   "size": 60
+  },
+  {
    "name": "npc_ketta",
    "file": "npc_ketta.bmp.lzma",
    "count": 36,

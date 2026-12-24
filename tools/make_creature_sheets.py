@@ -83,6 +83,8 @@ NEW_LOOKS = {"vanguard": 2001, "ranger": 2002, "arcanist": 2003, "mystic": 2004,
              # PL4, Floor 1's rare creatures in four views with their walks (Jay: approve pl4c-undermother, pl4c-gloamthorn,
              # pl4c-frenzied-boar, pl4c-dimming-prism): built on the mole, blackthorn, boar and prism shardling, placed like the animals
              "frenzied_boar": 2360, "undermother": 2361, "gloamthorn": 2362, "dimming_prism": 2363,
+             # Old Siltjaw, with its reeds swaying through the walk (Jay: approve pl4c-old-siltjaw-2)
+             "old_siltjaw": 2364,
              # PL5, the NPCs of Floors 1 and 2 in our own looks (Jay: approve pl5-first-ten-npcs-round2): people, placed like people (the 8 px shift)
              "npc_ketta": 2029, "npc_hesta": 2030, "npc_tamsin": 2031, "npc_roan": 2032, "npc_osric": 2033,
              "npc_rhen": 2034, "npc_halsey": 2035, "npc_gimble": 2036, "npc_nell": 2037, "npc_maren": 2038,

@@ -199,3 +199,5 @@ frenzied_boar
 undermother
 gloamthorn
 dimming_prism
+# Old Siltjaw in four views with its swaying reeds (Jay: approve pl4c-old-siltjaw-2; 2026-12-24)
+old_siltjaw

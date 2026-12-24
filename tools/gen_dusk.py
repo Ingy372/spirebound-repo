@@ -55,7 +55,7 @@ GROUNDS = {
                        elite=dict(name="Duskfang", look=2330, corpse=5968, race="blood",
                                   trick_text="when one Dusk wolf is hurt, every Dusk wolf near it speeds up")),
     "reed_marsh": dict(kinds=["Reed Snapper"], pack=3, alive=6, trick="undertow",
-                       elite=dict(name="Old Siltjaw", look=2332, corpse=6073, race="blood",
+                       elite=dict(name="Old Siltjaw", look=2364, corpse=6073, race="blood",
                                   trick_text="a Dusk snapper's bite can slow you hard for a moment")),
     "thornsnap_hollow": dict(kinds=["Thornsnap"], pack=3, alive=6, trick="seeds",
                              elite=dict(name="Gloamthorn", look=2362, corpse=6047, race="venom",
