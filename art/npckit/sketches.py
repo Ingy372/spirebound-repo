@@ -24,8 +24,8 @@ S["ketta"] = dict(name="Warden Ketta", job="keeps the Proving under the Arrival 
 S["hesta"] = dict(name="Armorer Hesta", job="sells armour in the market row", variants={
     "A": dict(shape="apron", note="smith: long leather apron, a big hammer held upright, hand on the hip",
               build="stout", dress=["apron"], hair="bun", hands={"r": "staff", "l": "hip"}, props=["hammer_big"],
-              colours=dict(hair="h_chestnut", torso="grey", arms="grey", legs="olive", boots="dark_leather",
-                           apron="leather", wood="wood", iron="iron")),
+              colours=dict(hair="h_chestnut", torso="grey", arms="grey", legs="slate", boots="dark_leather",
+                           apron="tan_leather", wood="wood", iron="iron")),
     "B": dict(shape="armour", note="wears her goods: mail shirt, kettle helm, arms folded",
               build="stout", dress=[], hair="bun", hat="kettle", hands={"l": "fold", "r": "fold"},
               colours=dict(hair="h_chestnut", torso="steel", arms="steel", legs="wine", boots="iron", helm="steel")),
@@ -184,6 +184,9 @@ elif os.environ.get("PL5_TABLE") == "next10":
 elif os.environ.get("PL5_TABLE") == "batch3":
     import batch3
     S = batch3.S
+elif os.environ.get("PL5_TABLE") == "ai2i2":
+    import ai2i2
+    S = ai2i2.M
 elif os.environ.get("PL5_TABLE") in ("batch4", "batch5", "batch6"):
     import importlib
     S = importlib.import_module(os.environ["PL5_TABLE"]).S

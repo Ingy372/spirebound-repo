@@ -10,7 +10,7 @@ import sketches
 BASE = "legs straightened and slimmed (no more bent knees or big calves), no mouth"
 WHAT = {
     "ketta_C": BASE,
-    "hesta_A": BASE + "; a mid-brown leather apron over a grey shirt, on two neck straps, tied in at the waist, ending above the knee",
+    "hesta_A": BASE + "; a tan leather apron over a grey shirt and dark slate trousers, on two neck straps, tied in at the waist, ending above the knee",
     "tamsin_B": BASE + "; apron straps and ties in dark leather so they show, hem above the knee",
     "roan_A": BASE + "; a russet apron over the white shirt, on straps, tied at the waist, hem above the knee",
     "osric_C": BASE + "; his legs in the north and west views fixed the same way; apron straps that show",

@@ -9,10 +9,12 @@ KIT = Path(__file__).resolve().parent
 WORK = KIT.parents[1] / ".local" / "review" / "pl5"   # frames, sheets and leg poses (local only)
 sys.path.insert(0, str(KIT))
 import sketches3_frames as F
-next10 = importlib.import_module(TABLE)
+_m = importlib.import_module(TABLE)
+next10 = type("T", (), {"S": getattr(_m, "S", None) or _m.M})
 TITLES = {"batch4": "PL5 batch four: the last seven of Highrest, Taskmaster Doral, Pedlar Ysolde and Quartermaster Reyne",
           "batch5": "PL5 batch five: the fence, the coachwoman, the manor and mansion staff, two of the waiting quarter's keepers",
-          "batch6": "PL5 batch six: the last two keepers and the four hired house staff"}
+          "batch6": "PL5 batch six: the last two keepers and the four hired house staff",
+          "ai2i2": "AI2i2: the Unrelieved Watchman, the one once-a-season monster on two legs"}
 Z, GREY, WHITE, DIM = 2, (128, 128, 128), (255, 255, 255), (215, 215, 215)
 G = 64 * Z
 rows = list(next10.S.items())

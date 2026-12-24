@@ -200,7 +200,7 @@ def _long_dress(tag):
     """True when the figure wears a garment whose hem crosses the thigh (from the kit's tables)."""
     import importlib, os
     key, vn = tag.replace("old_", "", 1).rsplit("_", 1) if tag.startswith("old_r") else tag.rsplit("_", 1)
-    for table in ("sketches", "monsters", "next10", "batch3", "batch4", "batch5", "batch6"):
+    for table in ("sketches", "monsters", "next10", "batch3", "batch4", "batch5", "batch6", "ai2i2"):
         try:
             mod = importlib.import_module(table)
         except Exception:

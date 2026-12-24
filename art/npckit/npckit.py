@@ -33,7 +33,7 @@ NEEDS = {
     "coat": ["coat"], "longcoat": ["coat"], "mantle": ["mantle"], "sash": ["sash"], "quilt": ["quilt"],
     "bun": [], "braid": [], "long": [], "beard": ["beard"], "moustache": ["beard"],
     "flatcap": ["hat"], "feathercap": ["hat", "feather"], "kerchief": ["hat"], "kettle": ["helm"], "hood": ["hood"],
-    "staff": ["wood"], "spear": ["wood", "steel"], "banner": ["wood", "flag"], "pole_lamp": ["wood", "iron", "glow"],
+    "staff": ["wood"], "spear": ["wood", "steel"], "halberd": ["wood", "steel"], "dead_lantern": ["iron", "pane"], "banner": ["wood", "flag"], "pole_lamp": ["wood", "iron", "glow"],
     "bell": ["brass"], "mug": ["wood", "iron"], "towel": ["linen"], "keg": ["wood", "iron"], "sack": ["sack"],
     "crate_back": ["wood"], "crate_front": ["wood"], "scales": ["brass"], "ledger": ["book", "paper"],
     "book_open": ["book", "paper"], "scroll": ["paper", "wood"], "quill": ["feather"],
@@ -238,6 +238,10 @@ def _build_prop(m, p):
         m.capsule(p, "wood")
     elif p == "spear":
         m.capsule("spear", "wood"); m.cone("spear_tip", "steel", segments=8)
+    elif p == "halberd":
+        # a halberd that reads at game size (AI2i2, the Watchman): a broad axe blade on one side of the head, a spike above
+        m.capsule("halberd", "wood"); m.cone("halberd_tip", "steel", segments=8)
+        m.box("halberd_blade", "steel", size=(0.018, 0.120, 0.130))
     elif p == "banner":
         m.capsule("banner", "wood"); m.box("flag", "flag", size=(0.012, 0.150, 0.120))
     elif p == "pole_lamp":
@@ -247,6 +251,10 @@ def _build_prop(m, p):
         # a lantern that reads (lead, 2026-12-23): a lit pane between an iron cap and base, not a glow hidden in a box
         m.box("lantern", "iron", size=(0.056, 0.056, 0.022)); m.box("lantern_base", "iron", size=(0.080, 0.080, 0.014))
         m.box("lantern_glow", "glow", size=(0.096, 0.096, 0.100))
+    elif p == "dead_lantern":
+        # the same lantern gone out (AI2i2, the Watchman: "his lantern long out"): a dark pane, no glow
+        m.box("lantern", "iron", size=(0.056, 0.056, 0.022)); m.box("lantern_base", "iron", size=(0.080, 0.080, 0.014))
+        m.box("lantern_glow", "pane", size=(0.096, 0.096, 0.100))
     elif p == "bell":
         m.cone("bell", "brass", segments=10); m.capsule("bell_grip", "brass")
     elif p == "mug":
@@ -547,7 +555,12 @@ def pose(m, t):
 
 def _pose_prop(m, pr, p, s, up, hl, hr, lag, head):
     O, tr = m.objects, s["torso_r"]
-    if pr in ("staff", "spear", "banner"):
+    if pr == "halberd":
+        h = hr
+        m.put_segment("halberd", h - Vector((0, 0, 0.300)), h + Vector((0, 0, 0.660)), 0.015)
+        m.put_segment("halberd_tip", h + Vector((0, 0, 0.650)), h + Vector((0, 0, 0.770)), 0.024)
+        O["halberd_blade"].location = h + Vector((0, -0.060, 0.560))
+    elif pr in ("staff", "spear", "banner"):
         h = hr
         m.put_segment(pr, h - Vector((0, 0, 0.300)), h + Vector((0, 0, 0.640)), 0.015)
         if pr == "spear":
@@ -565,7 +578,7 @@ def _pose_prop(m, pr, p, s, up, hl, hr, lag, head):
         m.put_segment("arm", top, top + Vector((0.110, 0, 0.000)), 0.008)
         O["lamp"].location = top + Vector((0.110, 0, -0.060 + lag(0.006)))
         O["lamp_glow"].location = top + Vector((0.110, 0, -0.060 + lag(0.006)))
-    elif pr == "lantern":
+    elif pr in ("lantern", "dead_lantern"):
         O["lantern"].location = hl + Vector((0.010, 0, -0.016))
         O["lantern_glow"].location = hl + Vector((0.010, 0, -0.072))
         O["lantern_base"].location = hl + Vector((0.010, 0, -0.126))

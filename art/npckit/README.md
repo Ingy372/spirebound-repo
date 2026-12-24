@@ -32,3 +32,14 @@ NPCs and human monsters built on `art/models/humanoid.py` with clothes, props an
   picked batch three in every view with the east walk.
 - The lantern is a lit pane between a narrow iron cap and base; held "raise" it sits behind the stamped head, so hold
   it "reach" or "low". `run.py` gives every glow a near-white core (a glow pixel with glow on all four sides).
+- `install.py` installs PL5's 63 looks the moment Jay approves them: `table` writes `LOOKS.md` (who gets which look and
+  where it is set: a generator table, a hand-written NPC file, the taskmasters, the house staff or a companion),
+  `dryrun` does the whole install in a snapshot of the last commit into a throw-away client copy and checks the
+  client and server sides, `install --approved "<Jay's words>"` does it for real (frames, APPROVED.txt, NEW_LOOKS,
+  the looks, the sheets). It never commits or restarts; the restart installs the client pack.
+  `tools/make_creature_sheets.py` (`SPIRE_SHEETS_STAGE`) and `tools/install_effects.py` (`SPIRE_CREATURES_EXTRA`) can
+  stage a pack for a dry run; both are off unless asked.
+- `PL5_TABLE=ai2i2` is the Unrelieved Watchman, the one once-a-season monster on two legs (AI2i2). New props for him:
+  `halberd` (an axe blade and a spike on the pole) and `dead_lantern` (the lantern with a dark pane, no glow); the
+  `ghost`, `ghost_dim`, `ghost_wine`, `ghost_green` and `ghost_green_dim` colours. Hesta's apron is `tan_leather`
+  (round 13: the old leather sat in her trousers' tone).
