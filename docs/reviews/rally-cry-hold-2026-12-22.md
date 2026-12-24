@@ -54,6 +54,7 @@ Jay, 2026-12-23: "6 seconds is fine. Refer to what tibia uses for its challenge 
 | Ends early | no | when the caster dies, logs out, goes more than 8 tiles away or to another floor, or steps into a safe zone | Comes with the script hold: a monster is never held to someone who has left. |
 | Bosses | yes (only the Elite Knight's Chivalrous Challenge refuses bosses) | yes | Same. |
 | Players, summons, companions | no effect (the engine's challenge works on monsters only) | no effect | Same. |
+| Look | the red shimmer on every tile of its area, nothing else | **the same red shimmer** on every tile it reaches (was a knightly flash on the caster and a red sound mark on each monster) | Matched 2026-12-23 (Jay, Q193: "keep exeta res ... and the effects with it. tibia players know it"). |
 | Words, vocation | "exeta res", Elite Knight | "rally cry", Vanguard | Our names and class. |
 
 With a 2 s cooldown and a 6 s hold, a Vanguard casting on cooldown has 4 s to spare instead of 2. Nothing else changed.
