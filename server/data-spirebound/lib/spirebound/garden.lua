@@ -18,7 +18,7 @@ SpireGarden = {
 	SEED_GOLD = 15,
 	GROW_SECONDS = 20 * 3600, -- planted in the evening, picked the next evening
 	-- the pond's daily fish (Spire Manor only): the best cooking fish its owner has stocked
-	POND_FISH = { { id = "silver_carp", item = 3579 }, { id = "river_perch", item = 7159 }, { id = "hearth_minnow", item = 3578 } },
+	POND_FISH = { { id = "silver_carp", item = 3594 }, { id = "river_perch", item = 3732 }, { id = "hearth_minnow", item = 3597 } },
 }
 
 function SpireGarden.planters(tier)

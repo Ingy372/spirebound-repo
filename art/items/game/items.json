@@ -14,7 +14,7 @@
   },
   {
    "file": "items_3.bmp.lzma",
-   "count": 13
+   "count": 29
   }
  ],
  "pieces": [
@@ -864,6 +864,118 @@
    "label": "Thornward Rod, Ascended",
    "batch": "wa9",
    "sprite": 120
+  },
+  {
+   "name": "item_fc_record_page",
+   "item": 641,
+   "label": "a First Climb record page",
+   "batch": "batch17",
+   "sprite": 121
+  },
+  {
+   "name": "item_fc_unsent_letter",
+   "item": 637,
+   "label": "a First Climb letter or order",
+   "batch": "batch17",
+   "sprite": 122
+  },
+  {
+   "name": "item_fc_watch_log",
+   "item": 2837,
+   "label": "a First Climb log book",
+   "batch": "batch17",
+   "sprite": 123
+  },
+  {
+   "name": "item_archive_seal",
+   "item": 2834,
+   "label": "Seal of the Archive",
+   "batch": "batch17",
+   "sprite": 124
+  },
+  {
+   "name": "item_teodrics_whistle",
+   "item": 12602,
+   "label": "Teodric's Watch Whistle",
+   "batch": "batch17",
+   "sprite": 125
+  },
+  {
+   "name": "item_agnas_flour_scoop",
+   "item": 4050,
+   "label": "Agna's Flour Scoop",
+   "batch": "batch17",
+   "sprite": 126
+  },
+  {
+   "name": "item_pay_chest_lock",
+   "item": 29992,
+   "label": "Pay Chest Lock",
+   "batch": "batch17",
+   "sprite": 127
+  },
+  {
+   "name": "item_rearguards_inkwell",
+   "item": 3509,
+   "label": "Rearguard's Inkwell",
+   "batch": "batch17",
+   "sprite": 128
+  },
+  {
+   "name": "item_monument_rubbing",
+   "item": 638,
+   "label": "Monument Rubbing",
+   "batch": "batch17",
+   "sprite": 129
+  },
+  {
+   "name": "item_hearth_minnow",
+   "item": 3597,
+   "label": "Hearth Minnow",
+   "batch": "batch18",
+   "sprite": 130
+  },
+  {
+   "name": "item_river_perch",
+   "item": 3732,
+   "label": "River Perch",
+   "batch": "batch18",
+   "sprite": 131
+  },
+  {
+   "name": "item_silver_carp",
+   "item": 3594,
+   "label": "Silver Carp",
+   "batch": "batch18",
+   "sprite": 132
+  },
+  {
+   "name": "item_mudskipper",
+   "item": 3731,
+   "label": "Mudskipper",
+   "batch": "batch18",
+   "sprite": 133
+  },
+  {
+   "name": "item_golden_trout",
+   "item": 6574,
+   "label": "Golden Trout",
+   "batch": "batch18",
+   "sprite": 134
+  },
+  {
+   "name": "item_moonscale_eel",
+   "item": 7373,
+   "label": "Moonscale Eel",
+   "batch": "batch18",
+   "sprite": 135
+  },
+  {
+   "name": "item_mastery_respec_scroll",
+   "item": 28650,
+   "label": "Mastery Respec Scroll",
+   "batch": "batch18",
+   "sprite": 136
   }
  ]
 }

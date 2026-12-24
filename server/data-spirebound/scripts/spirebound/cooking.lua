@@ -95,7 +95,7 @@ end
 local function ingredientsHeld(player)
 	local out = {}
 	for id, ing in pairs(C.ingredients) do
-		if player:getItemCount(id) > 0 then
+		if SpireFishing.count(player, id) > 0 then
 			table.insert(out, id)
 		end
 	end
@@ -121,7 +121,7 @@ function SpireCooking.openTry(player)
 	local w = ModalWindow(SpireCooking.TRY, "Try a new combination",
 		string.format("Together: %s.\n\nAdd one to three ingredients from your backpack, then press Cook these. If they make a dish it goes in your Cookbook for good; if not, nothing is used up.", pickedText(s)))
 	for i, id in ipairs(s.offer) do
-		w:addChoice(i, string.format("%s (%d)", C.ingredients[id].name, player:getItemCount(id)))
+		w:addChoice(i, string.format("%s (%d)", C.ingredients[id].name, SpireFishing.count(player, id)))
 	end
 	w:addButton(1, "Add")
 	w:addButton(2, "Cook these")

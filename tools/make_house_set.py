@@ -214,6 +214,11 @@ STANDING = {   # model -> (frames used in the game, pixels to lift it: the chand
     "item_house_chimney": ([f"E_{k}" for k in range(1, 9)], 0),     # HB14: tools/make_chimney.py
 }
 FRAME_MS = 180                 # each frame of a moving piece
+# HB12 (Jay, 2026-12-24: "approve pl6-hb12-house-pieces"): ten still pieces that give estates and manors life, each
+# drawn by hand at one tile (art/sketches/pl6_finish.py, batch hb12 -> art/output/item_<name>/icon.png). They block
+# the way and can't be moved, like the statue; the map places them by name from SPARE.
+STILL = ["house_kettle_stand", "house_pantry_shelf", "house_map_table", "house_wash_stand", "house_hound_bed",
+         "house_bee_skep", "house_dovecote", "house_shard_chime", "house_herb_rack", "house_clothes_line"]
 
 # piece -> the spare Tibia item drawn with it in the client (tools/install_effects.py) and placed on the map. Each is a
 # Tibia item with no name that stands nowhere on our map, with the right behaviour on the server (HOUSE_SET H6):
@@ -230,6 +235,7 @@ SPARE = {"floor_parquet": 32859, "floor_stone": 32860, "floor_stone_ring_nw": 32
          "floor_stone_ring_sw": 20232, "floor_stone_ring_se": 20658,
          "house_hearth": 33296, "house_statue": 20661, "house_songbird": 20659, "house_chandelier": 32539,
          "house_chimney": 33297}         # HB14: blocks and can't be moved, like the hearth; stands on the roof over it
+SPARE.update(dict(zip(STILL, range(27882, 27892))))   # unnamed Tibia items that block and can't be moved, on no map
 _walkers = [f"floor_parquet_border_{s}" for s in ("n", "e", "s", "w", "nw", "ne", "sw", "se")]
 _walkers += [f"rug_{way}_{n}" for way in RUGS for n in RUG_SIDES] + ["house_plate"]
 SPARE.update(dict(zip(_walkers, WALK)))
@@ -248,6 +254,16 @@ NAMES = {
     "house_songbird": ("songbird stand", "A little songbird hops along its brass perch."),
     "house_chandelier": ("ring chandelier", "Eight candles burn on a wrought-iron ring."),
     "house_chimney": ("chimney", "Hearth smoke curls up from a fieldstone chimney."),
+    "house_kettle_stand": ("kettle stand", "A copper kettle steams on its tripod over a ring of stones."),
+    "house_pantry_shelf": ("pantry shelf", "Cheese, jars and a string of sausages: a kitchen that feeds people."),
+    "house_map_table": ("map table", "A floor map pinned flat, a route stitched across it in red."),
+    "house_wash_stand": ("wash stand", "A basin, a tall blue jug and a striped towel on its rail."),
+    "house_hound_bed": ("hound bed", "A padded bed with a dented cushion and a well-chewed bone. The hound is out."),
+    "house_bee_skep": ("bee skep", "A coiled straw hive on its stool. It hums."),
+    "house_dovecote": ("dovecote", "A little white house on a post, with doves at its doors."),
+    "house_shard_chime": ("shard chime", "Five Hearth Shards on threads. They ring when the door opens."),
+    "house_herb_rack": ("herb rack", "Bunches of sage and lavender drying head-down over a stone mortar."),
+    "house_clothes_line": ("clothes line", "A shirt, a sock and a cloth pegged out to dry."),
 }
 # Jay, 2026-11-28, after the review sheet: "the houses look great" - taken as approval of the set's direction (Q119, the
 # design session's reading). Installs into the client and goes on the map.
@@ -279,6 +295,8 @@ def check_spares():
                 faults.append(f"{name} ({iid}) is not a walkable ground at normal speed: {flags}")
         elif name in _walkers and flags.get("unpass"):
             faults.append(f"{name} ({iid}) blocks the way but is a walk-over piece: {flags}")
+        elif name in STILL and (not flags.get("unpass") or flags.get("take") or "bank" in flags):
+            faults.append(f"{name} ({iid}) is not a standing piece that blocks and can't be carried: {flags}")
     return faults
 
 
@@ -313,6 +331,12 @@ def game_sprites():
                 ims.append(c)
         if ims:
             out[model.replace("item_", "")] = ims
+    for name in STILL:                             # HB12: a one-tile hand-drawn piece, on the tile it stands on
+        f = ROOT / "art" / "output" / f"item_{name}" / "icon.png"
+        if f.exists():
+            c = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+            c.paste(Image.open(f).convert("RGBA"), (32, 32))
+            out[name] = [c]
     return out
 
 

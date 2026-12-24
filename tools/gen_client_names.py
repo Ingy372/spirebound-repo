@@ -33,9 +33,9 @@ COLLECT = ROOT / "tools" / "client_names_collect.lua"
 
 # ids that carry several custom items: one name of ours for all of them (the item's own name still shows on Look)
 SHARED = {
-    2815: "old record",       # the First Climb's and the Highlands' rolled records, and the Monument Rubbing
-    2818: "old letter",       # their letters and scraps
-    2821: "old ledger",       # their boards, ledgers and logs
+    641: "old record",        # the First Climb's and the Highlands' record pages (their own item since PL6, 2026-12-24)
+    637: "old letter",        # their letters and scraps
+    2837: "old ledger",       # their boards, ledgers and logs
 }
 # ids the server hands our things out on without naming them in its data: a house decoration that can't be carried
 # comes wrapped as a kit (scripts/spirebound/rewards.lua makeItem), and Tibia's kit has no name of its own, so the

@@ -38,8 +38,8 @@ SpireRewardData.keepsakes = {
 	{ id = "stuffed_burrow_mole", name = "Stuffed Burrow Mole", item = 10294, text = "Miller Agna stuffed the biggest mole from the grain road and gave it to you. It looks surprised." },
 	{ id = "alphas_grey_pelt", name = "Alpha's Grey Pelt", item = 4832, text = "The grey pelt of a pack leader from Wolf Copse, cured at the Hunters' Hall." },
 	{ id = "sluice_keepers_seal", name = "Sluice-Keeper's Seal", item = 9041, text = "A bronze seal from the strongbox under the old sluice. The builders stamped every barge with it." },
-	{ id = "monument_rubbing", name = "Monument Rubbing", item = 2815, text = "A charcoal rubbing of the Monument's scraped top rows. Almost a name, here and there." },
-	{ id = "agnas_flour_scoop", name = "Agna's Flour Scoop", item = 3468, text = "The scoop the miller's girl used to fill the First Climb's bread sacks." },
+	{ id = "monument_rubbing", name = "Monument Rubbing", item = 638, text = "A charcoal rubbing of the Monument's scraped top rows. Almost a name, here and there." },
+	{ id = "agnas_flour_scoop", name = "Agna's Flour Scoop", item = 4050, text = "The scoop the miller's girl used to fill the First Climb's bread sacks." },
 	{ id = "pay_chest_lock", name = "Pay Chest Lock", item = 29992, text = "A lock the bandits cut from a chest they thought was Vane's. It held only rocks." },
 	{ id = "rearguards_inkwell", name = "Rearguard's Inkwell", item = 3509, text = "The dry inkwell from Aldric Vane's field desk. He wrote one letter with it, and never sent it." },
 }

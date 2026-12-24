@@ -528,7 +528,7 @@ function watchlog.onUse(player, item)
 		FC.giveRecord(player, "watchlog")
 		FC.advance(player, "fc6", 1)
 	else
-		FC.readRecord(player, "watchlog", 2821)
+		FC.readRecord(player, "watchlog")
 	end
 	return true
 end
@@ -545,7 +545,7 @@ function desk.onUse(player, item)
 		FC.giveRecord(player, "letter")
 		FC.advance(player, "fc7", 0)
 	else
-		FC.readRecord(player, "letter", 2818)
+		FC.readRecord(player, "letter")
 	end
 	return true
 end

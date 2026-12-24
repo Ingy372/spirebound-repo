@@ -26,6 +26,7 @@ end
 function SpireCooking.recipeKey(ids)
 	local seen, list = {}, {}
 	for _, i in ipairs(ids) do
+		i = SpireFishing and SpireFishing.plain and SpireFishing.plain(i) or i -- PL6: a Hearth Minnow is a fish to a recipe
 		if not seen[i] then
 			seen[i] = true
 			table.insert(list, i)
@@ -39,7 +40,7 @@ for _, d in ipairs(C.dishes) do
 end
 
 function SpireCooking.isIngredient(itemId)
-	return C.ingredients[itemId] ~= nil
+	return C.ingredients[SpireFishing and SpireFishing.plain(itemId) or itemId] ~= nil -- PL6: our own fish cook as the Tibia fish they were
 end
 
 function SpireCooking.isDish(itemId)
@@ -212,7 +213,7 @@ end
 -- ---------------------------------------------------------------- cooking a dish
 local function hasAll(player, recipe)
 	for _, i in ipairs(recipe) do
-		if player:getItemCount(i) < 1 then
+		if SpireFishing.count(player, i) < 1 then
 			return false, i
 		end
 	end
@@ -249,7 +250,7 @@ function SpireCooking.cook(player, d, roll)
 		return false, string.format("%s needs %s.", d.name, C.ingredients[missing].name)
 	end
 	for _, i in ipairs(d.recipe) do
-		player:removeItem(i, 1)
+		SpireFishing.take(player, i)
 	end
 	local xp = SpireCooking.xpFor(lvl, d)
 	if (roll or math.random()) < burn then

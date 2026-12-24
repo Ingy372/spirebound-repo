@@ -126,6 +126,18 @@ CRIT_BONUS = 0.5
 # an icon. That holds for the Floor 1 wand and rod as well: they are the old 13-25 wands again (3 mana a shot), scaled
 # down to the starter wand's as before.
 BASE_DAMAGE = {3074: (8, 18), 3066: (8, 18), 3075: (13, 25), 3070: (13, 25), 21348: (13, 25), 21350: (13, 25)}
+# PL6 (Jay approved the pictures, 2026-12-24): things that are not gear and moved to an item of their own for their
+# picture: the First Climb's and Highrest's papers (page, letter, log book), the Monument Rubbing, Agna's Flour Scoop
+# (Tibia's spoon has a tool action) and Floor 1's six fish. new item -> the Tibia item it stood on and still plays as
+# (the fish eat the same: tools/build_server.py copies the food line too; lib/spirebound/fishing.lua OWN cooks them).
+OWN_ITEM_LIKE = {641: 2815, 637: 2818, 2837: 2821, 638: 2815, 4050: 3468,
+                 3597: 3578, 3732: 7159, 3594: 3579, 3731: 3581, 6574: 7158, 7373: 3580}
+OWN_FISH_NAMES = {3597: ("hearth minnow", "hearth minnows", "The commonest catch in Floor 1's waters. Cooks as fish."),
+                  3732: ("river perch", "river perches", "Caught in Floor 1's waters. Cooks as green perch."),
+                  3594: ("silver carp", "silver carp", "A heavy catch from Floor 1's waters. Cooks as salmon."),
+                  3731: ("mudskipper", "mudskippers", "A rare catch from Floor 1's muddy shallows."),
+                  6574: ("golden trout", "golden trout", "A rare catch from Floor 1's waters."),
+                  7373: ("moonscale eel", "moonscale eels", "Caught in Floor 1's waters only at night.")}
 SPARE_LIKE = {3345: 3271, 26050: 3274, 3208: 3286, 20082: 3350, 20085: 3349, 8030: 3350, 12603: 3073, 16096: 3073, 16118: 3067, 16117: 3067, 40533: 3357, 9383: 3362, 3563: 3378, 3566: 3378, 21348: 3075, 21350: 3070}
 SCALE_TO = {3075: 3074, 3070: 3066, 21348: 3074, 21350: 3066}
 # WA9 (2026-12-23, the lead picked the star-metal look): an ascended weapon wears its own icon, so each Floor 1 class
@@ -1739,12 +1751,16 @@ def main():
     for iid, (_icon, plural, article) in OWN_PIECES.items():          # AR5: our own nine, their names on the server
         name = next(p["name"] for p in ladder_pieces() if p["item"] == iid)
         renames[str(iid)] = dict(name=name, plural=plural, article=article, description=looks[iid])
+    for iid, (name, plural, desc) in OWN_FISH_NAMES.items():           # PL6: Floor 1's six fish, on items of their own
+        renames[str(iid)] = dict(name=name, plural=plural, description=desc)
     (ROOT / "data/item_renames.json").write_text(json.dumps(renames, indent=1) + "\n", encoding="utf-8")
     spares = dict(SPARE_LIKE)
     for wid, _n, _fl, _voc, _fam, _src, base, _aw in WEAPONS:            # WA9: the ascended item plays as the weapon's own
         if wid in ASCENDED_ITEM:
             spares[ASCENDED_ITEM[wid]] = SPARE_LIKE.get(base, base)
     assert len(set(spares)) == len(SPARE_LIKE) + len(ASCENDED_ITEM), "an ascended item is used twice"
+    assert not set(spares) & set(OWN_ITEM_LIKE), "a paper, keepsake or fish item is already a spare"
+    spares.update(OWN_ITEM_LIKE)
     (ROOT / "data/item_spares.json").write_bytes((json.dumps({str(k): v for k, v in spares.items()}, indent=1) + "\n").encode("utf-8"))
     (ROOT / "data/armoury_items.json").write_bytes((json.dumps(armoury_items(), indent=1, sort_keys=True) + "\n").encode("utf-8"))
     for prob in armoury_problems() + ar2_problems():

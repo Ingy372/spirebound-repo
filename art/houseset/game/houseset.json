@@ -7,7 +7,11 @@
   },
   {
    "file": "house_set_1.bmp.lzma",
-   "count": 27
+   "count": 36
+  },
+  {
+   "file": "house_set_2.bmp.lzma",
+   "count": 1
   }
  ],
  "pieces": [
@@ -339,6 +343,76 @@
    "frames": 8,
    "frame_ms": 180,
    "item": 33297
+  },
+  {
+   "name": "house_kettle_stand",
+   "sprite": 63,
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 27882
+  },
+  {
+   "name": "house_pantry_shelf",
+   "sprite": 64,
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 27883
+  },
+  {
+   "name": "house_map_table",
+   "sprite": 65,
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 27884
+  },
+  {
+   "name": "house_wash_stand",
+   "sprite": 66,
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 27885
+  },
+  {
+   "name": "house_hound_bed",
+   "sprite": 67,
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 27886
+  },
+  {
+   "name": "house_bee_skep",
+   "sprite": 68,
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 27887
+  },
+  {
+   "name": "house_dovecote",
+   "sprite": 69,
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 27888
+  },
+  {
+   "name": "house_shard_chime",
+   "sprite": 70,
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 27889
+  },
+  {
+   "name": "house_herb_rack",
+   "sprite": 71,
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 27890
+  },
+  {
+   "name": "house_clothes_line",
+   "sprite": 72,
+   "frames": 1,
+   "frame_ms": 180,
+   "item": 27891
   }
  ]
 }

@@ -227,5 +227,35 @@
   "plural": "ember-bound grimoires",
   "article": "an",
   "description": "Spellbook for an Arcanist or Mystic, level 26. Dropped by Glasswing and The Page-Thief."
+ },
+ "3597": {
+  "name": "hearth minnow",
+  "plural": "hearth minnows",
+  "description": "The commonest catch in Floor 1's waters. Cooks as fish."
+ },
+ "3732": {
+  "name": "river perch",
+  "plural": "river perches",
+  "description": "Caught in Floor 1's waters. Cooks as green perch."
+ },
+ "3594": {
+  "name": "silver carp",
+  "plural": "silver carp",
+  "description": "A heavy catch from Floor 1's waters. Cooks as salmon."
+ },
+ "3731": {
+  "name": "mudskipper",
+  "plural": "mudskippers",
+  "description": "A rare catch from Floor 1's muddy shallows."
+ },
+ "6574": {
+  "name": "golden trout",
+  "plural": "golden trout",
+  "description": "A rare catch from Floor 1's waters."
+ },
+ "7373": {
+  "name": "moonscale eel",
+  "plural": "moonscale eels",
+  "description": "Caught in Floor 1's waters only at night."
  }
 }

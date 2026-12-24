@@ -267,6 +267,25 @@ def patch_core(build: Path) -> None:
     print("class outfits: 8 Spirebound outfits listed (4 classes x 2 sexes)")
 
 
+def patch_foods(build: Path) -> None:
+    import json
+    # PL6: a spare that stands in for a food eats as that food (Canary's food list is by item number, so the copied
+    # entry alone would leave a Hearth Minnow feeding like the corncob whose number it took)
+    foods = build / "data" / "scripts" / "actions" / "items" / "foods.lua"
+    ftext = foods.read_text(encoding="utf-8")
+    for spare, like in json.loads((ROOT / "data" / "item_spares.json").read_text(encoding="utf-8")).items():
+        src = re.search(r'^\t\[%s\] = (\{[^}]*\}),' % like, ftext, flags=re.M)
+        if not src:
+            continue
+        line = "\t[%s] = %s, -- Spirebound: eats as item %s" % (spare, src.group(1), like)
+        ftext, n = re.subn(r'^\t\[%s\] = \{[^}]*\},.*$' % spare, lambda m: line, ftext, count=1, flags=re.M)
+        if n != 1:
+            ftext, n = re.subn(r'^(\t\[%s\] = \{[^}]*\},.*)$' % like, lambda m: m.group(1) + "\n" + line, ftext, count=1, flags=re.M)
+        if n != 1:
+            raise SystemExit(f"foods.lua: could not give spare {spare} the food line of {like}")
+    foods.write_text(ftext, encoding="utf-8")
+
+
 def main(argv: list[str]) -> None:
     offline = "--offline" in argv
     CACHE.mkdir(exist_ok=True)
@@ -292,6 +311,7 @@ def main(argv: list[str]) -> None:
             dst = BUILD / "data" / f.relative_to(ov)
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(f, dst)
+    patch_foods(BUILD)           # after the overrides: the food list is one of them
 
     # Spirebound's experience and skill factors hook into the engine's own Player:onGainExperience / onGainSkillTries
     # (the EventCallback versions are ignored by Canary 3.6.1): lib/spirebound/hooks.lua

@@ -34,7 +34,7 @@ SpireTest.add("house fixtures: kits, trophies, pond, mannequins, Housewright", f
 	SpireTest.eq(SpireGarden.crop("berry").item, 3588, "berry: a bramble berry")
 	SpireTest.eq(SpireGarden.crop("sling herb").item, 3738, "by its full name")
 	SpireTest.eq(SpireGarden.crop("rose"), nil, "only the four crops")
-	SpireTest.eq(SpireGarden.pondFish({ hearth_minnow = "Hearth Minnow", silver_carp = "Silver Carp" }), 3579, "the best stocked fish")
+	SpireTest.eq(SpireGarden.pondFish({ hearth_minnow = "Hearth Minnow", silver_carp = "Silver Carp" }), 3594, "the best stocked fish")
 	SpireTest.eq(SpireGarden.pondFish({}), nil, "an empty pond gives no fish")
 	for _, c in ipairs(SpireGarden.CROPS) do
 		if ItemType(c.item):getId() == 0 then error("crop " .. c.key .. " is no item") end

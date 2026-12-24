@@ -11,12 +11,12 @@ SpireFishing = {
 -- Catch tables per floor. weight = relative chance; night = only 20:00-05:00; item = what lands in your backpack.
 SpireFishing.tables = {
 	[1] = {
-		{ id = "hearth_minnow", name = "Hearth Minnow", item = 3578, weight = 50, kg = { 0.1, 0.4 } },
-		{ id = "river_perch", name = "River Perch", item = 7159, weight = 25, kg = { 0.3, 1.2 } },
-		{ id = "silver_carp", name = "Silver Carp", item = 3579, weight = 12, kg = { 1.0, 4.0 } },
-		{ id = "mudskipper", name = "Mudskipper", item = 3581, weight = 6, kg = { 0.1, 0.3 } },
-		{ id = "golden_trout", name = "Golden Trout", item = 7158, weight = 4, kg = { 0.8, 2.5 } },
-		{ id = "moonscale_eel", name = "Moonscale Eel", item = 3580, weight = 4, kg = { 1.5, 5.0 }, night = true },
+		{ id = "hearth_minnow", name = "Hearth Minnow", item = 3597, weight = 50, kg = { 0.1, 0.4 } },
+		{ id = "river_perch", name = "River Perch", item = 3732, weight = 25, kg = { 0.3, 1.2 } },
+		{ id = "silver_carp", name = "Silver Carp", item = 3594, weight = 12, kg = { 1.0, 4.0 } },
+		{ id = "mudskipper", name = "Mudskipper", item = 3731, weight = 6, kg = { 0.1, 0.3 } },
+		{ id = "golden_trout", name = "Golden Trout", item = 6574, weight = 4, kg = { 0.8, 2.5 } },
+		{ id = "moonscale_eel", name = "Moonscale Eel", item = 7373, weight = 4, kg = { 1.5, 5.0 }, night = true },
 		{ id = "old_whiskers", name = "Old Whiskers", item = 901, weight = 0.3, kg = { 12, 20 }, legendary = true },
 		{ id = "sunken_purse", name = "a sunken purse", item = 3035, count = 2, weight = 1, treasure = true },   -- A7-1: was 5 platinum at weight 2
 		{ id = "pearl", name = "a white pearl", item = 3026, weight = 1, treasure = true },
@@ -78,4 +78,36 @@ end
 
 function SpireFishing.log(player)
 	return player:kv():scoped("spirebound-fishing")
+end
+
+-- PL6 (Jay approved the pictures, 2026-12-24): Floor 1's six fish stand on items of their own, so each shows its own
+-- picture and name and Tibia's fish keep theirs. own item -> the Tibia fish it was until then: it eats the same (the
+-- build gives it that fish's food line), and cooks, counts and stocks a pond as that fish. A fish bought at the inn
+-- or caught before this is still Tibia's fish and still cooks.
+SpireFishing.OWN = { [3597] = 3578, [3732] = 7159, [3594] = 3579, [3731] = 3581, [6574] = 7158, [7373] = 3580 }
+
+-- Pure: the Tibia fish an item cooks as (itself when it is not one of our six)
+function SpireFishing.plain(id)
+	return SpireFishing.OWN[id] or id
+end
+
+-- how many of an ingredient a player holds, our own fish counted with the Tibia fish they cook as
+function SpireFishing.count(player, id)
+	local n = player:getItemCount(id)
+	for own, plain in pairs(SpireFishing.OWN) do
+		if plain == id then
+			n = n + player:getItemCount(own)
+		end
+	end
+	return n
+end
+
+-- take one of an ingredient: our own fish first, then Tibia's
+function SpireFishing.take(player, id)
+	for own, plain in pairs(SpireFishing.OWN) do
+		if plain == id and player:getItemCount(own) > 0 then
+			return player:removeItem(own, 1)
+		end
+	end
+	return player:removeItem(id, 1)
 end

@@ -280,5 +280,65 @@
   "plural": "chimneys",
   "description": "Hearth smoke curls up from a fieldstone chimney.",
   "add": true
+ },
+ "27882": {
+  "name": "kettle stand",
+  "plural": "kettle stands",
+  "description": "A copper kettle steams on its tripod over a ring of stones.",
+  "add": true
+ },
+ "27883": {
+  "name": "pantry shelf",
+  "plural": "pantry shelfs",
+  "description": "Cheese, jars and a string of sausages: a kitchen that feeds people.",
+  "add": true
+ },
+ "27884": {
+  "name": "map table",
+  "plural": "map tables",
+  "description": "A floor map pinned flat, a route stitched across it in red.",
+  "add": true
+ },
+ "27885": {
+  "name": "wash stand",
+  "plural": "wash stands",
+  "description": "A basin, a tall blue jug and a striped towel on its rail.",
+  "add": true
+ },
+ "27886": {
+  "name": "hound bed",
+  "plural": "hound beds",
+  "description": "A padded bed with a dented cushion and a well-chewed bone. The hound is out.",
+  "add": true
+ },
+ "27887": {
+  "name": "bee skep",
+  "plural": "bee skeps",
+  "description": "A coiled straw hive on its stool. It hums.",
+  "add": true
+ },
+ "27888": {
+  "name": "dovecote",
+  "plural": "dovecotes",
+  "description": "A little white house on a post, with doves at its doors.",
+  "add": true
+ },
+ "27889": {
+  "name": "shard chime",
+  "plural": "shard chimes",
+  "description": "Five Hearth Shards on threads. They ring when the door opens.",
+  "add": true
+ },
+ "27890": {
+  "name": "herb rack",
+  "plural": "herb racks",
+  "description": "Bunches of sage and lavender drying head-down over a stone mortar.",
+  "add": true
+ },
+ "27891": {
+  "name": "clothes line",
+  "plural": "clothes lines",
+  "description": "A shirt, a sock and a cloth pegged out to dry.",
+  "add": true
  }
 }

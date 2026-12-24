@@ -784,6 +784,118 @@
    "label": "Thornward Rod, Ascended",
    "batch": "wa9",
    "approved": true
+  },
+  {
+   "icon": "item_fc_record_page",
+   "item": 641,
+   "label": "a First Climb record page",
+   "batch": "batch17",
+   "approved": true
+  },
+  {
+   "icon": "item_fc_unsent_letter",
+   "item": 637,
+   "label": "a First Climb letter or order",
+   "batch": "batch17",
+   "approved": true
+  },
+  {
+   "icon": "item_fc_watch_log",
+   "item": 2837,
+   "label": "a First Climb log book",
+   "batch": "batch17",
+   "approved": true
+  },
+  {
+   "icon": "item_archive_seal",
+   "item": 2834,
+   "label": "Seal of the Archive",
+   "batch": "batch17",
+   "approved": true
+  },
+  {
+   "icon": "item_teodrics_whistle",
+   "item": 12602,
+   "label": "Teodric's Watch Whistle",
+   "batch": "batch17",
+   "approved": true
+  },
+  {
+   "icon": "item_agnas_flour_scoop",
+   "item": 4050,
+   "label": "Agna's Flour Scoop",
+   "batch": "batch17",
+   "approved": true
+  },
+  {
+   "icon": "item_pay_chest_lock",
+   "item": 29992,
+   "label": "Pay Chest Lock",
+   "batch": "batch17",
+   "approved": true
+  },
+  {
+   "icon": "item_rearguards_inkwell",
+   "item": 3509,
+   "label": "Rearguard's Inkwell",
+   "batch": "batch17",
+   "approved": true
+  },
+  {
+   "icon": "item_monument_rubbing",
+   "item": 638,
+   "label": "Monument Rubbing",
+   "batch": "batch17",
+   "approved": true
+  },
+  {
+   "icon": "item_hearth_minnow",
+   "item": 3597,
+   "label": "Hearth Minnow",
+   "batch": "batch18",
+   "approved": true
+  },
+  {
+   "icon": "item_river_perch",
+   "item": 3732,
+   "label": "River Perch",
+   "batch": "batch18",
+   "approved": true
+  },
+  {
+   "icon": "item_silver_carp",
+   "item": 3594,
+   "label": "Silver Carp",
+   "batch": "batch18",
+   "approved": true
+  },
+  {
+   "icon": "item_mudskipper",
+   "item": 3731,
+   "label": "Mudskipper",
+   "batch": "batch18",
+   "approved": true
+  },
+  {
+   "icon": "item_golden_trout",
+   "item": 6574,
+   "label": "Golden Trout",
+   "batch": "batch18",
+   "approved": true
+  },
+  {
+   "icon": "item_moonscale_eel",
+   "item": 7373,
+   "label": "Moonscale Eel",
+   "batch": "batch18",
+   "approved": true
+  },
+  {
+   "icon": "item_mastery_respec_scroll",
+   "item": 28650,
+   "label": "Mastery Respec Scroll",
+   "batch": "batch18",
+   "approved": true
   }
  ],
  "approved_by": "Jay, 2026-12-23: \"approve pl6-item-icons-55\" (the four batches of 55); \"approve pl6-nine-more-icons\" (Batch 14's seven, the roll-call wisp and the Spire token); \"approve pl6-floor2-gear-17\" (Floor 2's seventeen)"

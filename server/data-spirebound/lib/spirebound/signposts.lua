@@ -55,7 +55,7 @@ end
 -- Conditions checked every few seconds for online players who have not had the line yet.
 -- Each is cheap and reads the player's own state only.
 P.CHECKS = {
-	{ key = "cooking", when = function(p) return p:getLevel() >= 5 and (p:getItemCount(3577) > 0 or p:getItemCount(3582) > 0 or p:getItemCount(3578) > 0) end },
+	{ key = "cooking", when = function(p) return p:getLevel() >= 5 and (p:getItemCount(3577) > 0 or p:getItemCount(3582) > 0 or SpireFishing.count(p, 3578) > 0) end },
 	{ key = "treasure", when = function(p) return SpireAdventureData and p:getItemCount(SpireAdventureData.mapItem) > 0 end },
 	{ key = "path", when = function(p) return SpirePath and (SpirePath.state(p).points or 0) > 0 end },
 	{ key = "taskshop", when = function(p) return SpireTasks and (SpireTasks.scope(p):get("points") or 0) > 0 end },
