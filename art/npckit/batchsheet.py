@@ -20,6 +20,8 @@ BATCHES = {
                                   "bramwell": "F", "roswyn": "C", "odran": "A", "brannagh": "C", "corlo": "B"}),
     "six": ("batch6", "batch6", {"isla": "B", "odell": "B", "cook": "B", "doorkeeper": "E", "bard": "B",
                                  "gardener": "A"}),
+    # the house staff's other look (the game gives each a man's and a woman's)
+    "six_other": ("batch6", "batch6", {"cook": "B2", "doorkeeper": "E2", "bard": "B2", "gardener": "A2"}),
 }
 Z, CROP = 6, (16, 20, 64, 64)                       # the figure's part of the 64 x 64 frame
 GREY, WHITE, DIM = (128, 128, 128), (255, 255, 255), (220, 220, 220)

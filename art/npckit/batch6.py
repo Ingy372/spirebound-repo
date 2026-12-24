@@ -113,3 +113,25 @@ S["doorkeeper"]["variants"]["E"] = V("list", "the guest list in an armful of rol
 
 # facing north the tray of loaves rose over her head; from behind the body hides it
 S["cook"]["variants"]["B"]["views"] = {"N": {"hide": ["bread_tray"]}}
+
+# the staff's other look (the game gives each a man's and a woman's): the pick dressed the same on the other body,
+# with its own head (2026-12-23)
+import copy as _copy
+
+
+def _other(key, vn, build, pieces, note, **head):
+    v = _copy.deepcopy(S[key]["variants"][vn])
+    v.update(build=build, note=note, head=dict(pieces=pieces, **head))
+    if build != "woman":
+        v["dress"] = [d for d in v["dress"] if d != "skirt"]
+        for k in ("skirt", "hem"):
+            v["colours"].pop(k, None)
+    S[key]["variants"][vn + "2"] = v
+
+
+_other("cook", "B", "stout", ["short", "kerchief", "moustache"], "the cook (the man's look): the tray of loaves, a moss shirt under a linen apron", hair="red", hat="linen")
+_other("doorkeeper", "E", "woman", ["woman", "bun"], "the doorkeeper (the woman's look): the guest list in an armful of rolls, an ink tabard", hair="grey")
+_other("bard", "B", "slim", ["short"], "the bard (the man's look): a little horn raised to the lips, a teal vest over a cream shirt", hair="red")
+_other("gardener", "A", "woman", ["woman", "straw_hat", "braid"], "the gardener (the woman's look): a basket of flowers on the hip, a straw hat, an olive vest", hair="brown", hat="straw")
+S["bard"]["variants"]["B2"]["dress"] = ["vest"]
+S["bard"]["variants"]["B2"]["colours"].update(vest="teal", torso="cream", arms="cream")
