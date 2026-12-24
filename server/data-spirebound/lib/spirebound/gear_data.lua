@@ -362,6 +362,10 @@ SpireGearData.ladder = {
 	{ item = 3372, name = "Trailwarden Greaves", kind = "legs", hands = 0, level = 19, rung = "quest", classes = { 3 }, where = "Iron for the Stair, part 2 (Hunter Brannoch, from level 19)", own = true, floor = 1 },
 	{ item = 3361, name = "Millward Mantle", kind = "body", hands = 0, level = 19, rung = "quest", classes = { 1 }, where = "Iron for the Stair, part 2 (Hunter Brannoch, from level 19)", own = true, floor = 1 },
 	{ item = 3361, name = "Thornward Robe", kind = "body", hands = 0, level = 19, rung = "quest", classes = { 2 }, where = "Iron for the Stair, part 2 (Hunter Brannoch, from level 19)", own = true, floor = 1 },
+	{ item = 40533, name = "Hornbreaker Plate", kind = "body", hands = 0, level = 52, rung = "quest", classes = { 4 }, where = "The Hornbreaker's Due, part 2 (Scout Lowen in Highrest: five Stonehide Bulls, about level 52)", own = true, floor = 2 },
+	{ item = 9383, name = "Strider Leggings", kind = "legs", hands = 0, level = 52, rung = "quest", classes = { 3 }, where = "The Hornbreaker's Due, part 2 (Scout Lowen in Highrest: five Stonehide Bulls, about level 52)", own = true, floor = 2 },
+	{ item = 3563, name = "Mesa-Weave Coat", kind = "body", hands = 0, level = 52, rung = "quest", classes = { 1 }, where = "The Hornbreaker's Due, part 2 (Scout Lowen in Highrest: five Stonehide Bulls, about level 52)", own = true, floor = 2 },
+	{ item = 3566, name = "Grazer-Hide Coat", kind = "body", hands = 0, level = 52, rung = "quest", classes = { 2 }, where = "The Hornbreaker's Due, part 2 (Scout Lowen in Highrest: five Stonehide Bulls, about level 52)", own = true, floor = 2 },
 }
 SpireGearData.SHIELD_TIER_DEFENCE = 1
 SpireGearData.ladderHard = { ["Axe-Lord of the Stair"] = true, ["Bandit Lieutenant"] = true, ["Crowned Aurochs"] = true, ["Deadeye Sorrel"] = true, ["Gate Hound"] = true, ["Glasswing"] = true, ["Granite Warden"] = true, ["Greymane"] = true, ["Horn Brute"] = true, ["Hornguard"] = true, ["Hornguard Slinger"] = true, ["Ironpurse"] = true, ["Mesa Wyrmling"] = true, ["Old Bellwether"] = true, ["Prism Shardling"] = true, ["Scarback"] = true, ["Sunscale"] = true, ["The Hive Regent"] = true, ["The Page-Thief"] = true, ["The Paymaster"] = true, ["The Unfinished"] = true }
@@ -370,10 +374,10 @@ SpireGearData.armour = {
 	{ id = "f1_ranger_armour", name = "Trailwarden Greaves", floor = 1, vocation = 3, source = "quest", base = 3372, bonus = 2 },
 	{ id = "f1_arcanist_armour", name = "Millward Mantle", floor = 1, vocation = 1, source = "quest", base = 3361, bonus = 3 },
 	{ id = "f1_mystic_armour", name = "Thornward Robe", floor = 1, vocation = 2, source = "quest", base = 3361, bonus = 3 },
-	{ id = "f2_vanguard_armour", name = "Hornbreaker Plate", floor = 2, vocation = 4, source = "quest", base = 40533, bonus = 2 },
-	{ id = "f2_ranger_armour", name = "Strider Leggings", floor = 2, vocation = 3, source = "quest", base = 9383, bonus = 2 },
-	{ id = "f2_arcanist_armour", name = "Mesa-Weave Coat", floor = 2, vocation = 1, source = "quest", base = 3563, bonus = 2 },
-	{ id = "f2_mystic_armour", name = "Grazer-Hide Coat", floor = 2, vocation = 2, source = "quest", base = 3566, bonus = 2 },
+	{ id = "f2_vanguard_armour", name = "Hornbreaker Plate", floor = 2, vocation = 4, source = "quest", base = 40533, bonus = 3 },
+	{ id = "f2_ranger_armour", name = "Strider Leggings", floor = 2, vocation = 3, source = "quest", base = 9383, bonus = 7 },
+	{ id = "f2_arcanist_armour", name = "Mesa-Weave Coat", floor = 2, vocation = 1, source = "quest", base = 3563, bonus = 6 },
+	{ id = "f2_mystic_armour", name = "Grazer-Hide Coat", floor = 2, vocation = 2, source = "quest", base = 3566, bonus = 6 },
 }
 SpireGearData.secretGear = {
 	{ id = "millrace_boots", name = "Millrace Boots", floor = 1, slot = "feet", base = 3556, speed = 5, text = "+5 movement speed" },

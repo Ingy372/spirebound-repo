@@ -8,6 +8,7 @@ glance (ART_REQUESTS.md, Batch WA9). Three ways of marking it, each shown on fou
   C  Star-metal the whole weapon turned pale moon-silver, its warm fittings kept, small sparks trailing from the tip
 
   python art/sketches/wa9_sketches.py        # writes .local/review/items_wa9/wa9_sketches.png (for the lead)
+  python art/sketches/wa9_sketches.py set    # the pick (C) on all twelve: art/output/<icon>_ascended/ and a sheet
 
 Rough: marks are placed by hand per weapon on today's 32x32 icons (art/output/<icon>/icon.png); nothing is installed.
 """
@@ -49,6 +50,29 @@ W = {
         line=bres((19, 10), (26, 3)), tip=(29, 1), bands=[diag(19, 10, 2), diag(25, 4, 2)],
         stone=[(7, 26), (8, 26), (7, 25)], sparks=[(31, 0), (27, 0), (31, 3)]),
 }
+
+# The lead's pick (2026-12-23): C, Star-metal. The other eight Floor 1 weapons, marks placed by hand the same way.
+# warm = where warm colours are kept as fittings (default: everywhere); a weapon that is warm all over (the copper
+# sabre, the parchment wand) keeps them only on its gem or its flame, so the body still turns to star-metal.
+SET = dict(W)
+SET.update({
+    "item_hearthguard_axe": dict(label="Hearthguard Axe (ascended: Stairlord's Cleaver)",
+        line=bres((14, 14), (18, 10)), tip=(24, 3), sparks=[(27, 1), (22, 1), (30, 4)]),
+    "item_hearthguard_mace": dict(label="Hearthguard Mace (ascended: Stairlord's Maul)",
+        line=bres((13, 17), (16, 14)), tip=(30, 1), sparks=[(31, 3), (27, 0), (28, 4)]),
+    "item_trailwarden_crossbow": dict(label="Trailwarden Crossbow (ascended: Stair-Iron Crossbow)",
+        line=bres((16, 16), (20, 12)), tip=(24, 5), sparks=[(27, 3), (22, 2), (28, 7)]),
+    "item_trailwarden_spear": dict(label="Trailwarden Spear (ascended: Stair-Iron Spear)",
+        line=bres((12, 18), (16, 14)), tip=(29, 1), sparks=[(31, 0), (26, 0), (31, 4)]),
+    "item_briarguard_sabre": dict(label="Briarguard Sabre, Awakened (ascended)",
+        line=bres((14, 18), (19, 13)), tip=(28, 2), sparks=[(30, 0), (26, 0), (31, 4)], warm=lambda x, y: y >= 26),
+    "item_copsewood_bow": dict(label="Copsewood Bow, Awakened (ascended)",
+        line=bres((11, 13), (13, 11)), tip=(30, 4), sparks=[(31, 2), (28, 2), (31, 7)]),
+    "item_wand_of_ember_script": dict(label="Wand of Ember Script, Awakened (ascended)",
+        line=bres((9, 25), (14, 20)), tip=(25, 3), sparks=[(22, 1), (29, 2), (28, 7)], warm=lambda x, y: y <= 9 or (x >= 20 and y <= 13)),
+    "item_thornward_rod": dict(label="Thornward Rod, Awakened (ascended)",
+        line=bres((9, 23), (13, 19)), tip=(26, 4), sparks=[(29, 2), (23, 1), (30, 7)]),
+})
 
 
 def inside(im, x, y):
@@ -96,12 +120,14 @@ def star_metal(im, w):
             r, g, b, a = im.getpixel((x, y))
             if not a or edge(im, x, y):
                 continue
-            if r > 110 and r - b > 60:      # warm fittings (gold, orange, red cord, flame) stay
+            if r > 110 and r - b > 60 and w.get("warm", lambda x, y: True)(x, y):      # warm fittings (gold, orange, red cord, flame) stay
+                continue
+            if "warm" in w and g > r + 20 and g > b + 20:       # its green binding stays (the sabre's briar)
                 continue
             lum = (max(r, g, b) + min(r, g, b)) / 510
             lum = min(1.0, lum * 1.25 + 0.08)
             sr, sg, sb = 60 + 180 * lum, 76 + 172 * lum, 110 + 145 * lum
-            t = 0.72
+            t = 0.95 if "warm" in w else 0.72        # a weapon that was warm all over is turned fully
             im.putpixel((x, y), (int(r + (sr - r) * t), int(g + (sg - g) * t), int(b + (sb - b) * t), a))
     put(im, w["line"][: max(3, len(w["line"]) // 3)], [GOLD[2], GOLD[1]])
     for k, (x, y) in enumerate(w["sparks"]):
@@ -140,5 +166,35 @@ def main():
     print("wrote", f.relative_to(ROOT))
 
 
+def finished():
+    """The Star-metal set: every Floor 1 class weapon's ascended icon, written to art/output/<icon>_ascended/ (not
+    installed), and one sheet for the lead: today's icon, the ascended one, both at real size on a dark slot."""
+    OUT.mkdir(parents=True, exist_ok=True)
+    Z, cw, rh, cols = 5, 400, 200, 3
+    names = list(SET)
+    sheet = Image.new("RGB", (30 + cw * cols, 50 + rh * ((len(names) + cols - 1) // cols)), (128, 128, 128))
+    d = ImageDraw.Draw(sheet)
+    d.text((14, 10), "WA9 ascended weapon icons, idea C (Star-metal), the whole Floor 1 set. Each: today's icon, then the "
+                     "ascended one (5x), both at real size in a backpack slot. LEAD ONLY, not installed.", fill=(20, 20, 20))
+    for k, name in enumerate(names):
+        w = SET[name]
+        src = Image.open(ROOT / "art" / "output" / name / "icon.png").convert("RGBA")
+        asc = star_metal(src.copy(), w)
+        folder = ROOT / "art" / "output" / (name + "_ascended")
+        folder.mkdir(parents=True, exist_ok=True)
+        asc.save(folder / "icon.png")
+        asc.resize((128, 128), Image.NEAREST).save(folder / "icon_4x.png")
+        x0, y0 = 16 + (k % cols) * cw, 36 + (k // cols) * rh
+        d.text((x0, y0), w["label"], fill=(20, 20, 70))
+        for c, im in enumerate((src, asc)):
+            big = im.resize((32 * Z, 32 * Z), Image.NEAREST)
+            sheet.paste(big, (x0 + c * (32 * Z + 6), y0 + 16), big)
+            d.rectangle([x0 + 2 * (32 * Z + 6) + c * 40, y0 + 60, x0 + 2 * (32 * Z + 6) + c * 40 + 35, y0 + 95], fill=(40, 40, 40))
+            sheet.paste(im, (x0 + 2 * (32 * Z + 6) + c * 40 + 2, y0 + 62), im)
+    f = OUT / "wa9_starmetal_set.png"
+    sheet.save(f)
+    print("wrote", f.relative_to(ROOT), "and", len(names), "icons in art/output/*_ascended/")
+
+
 if __name__ == "__main__":
-    main()
+    finished() if sys.argv[1:] == ["set"] else main()

@@ -174,10 +174,12 @@ ARMOUR = [
     ("f1_ranger_armour", "Trailwarden Greaves", 1, RANGER, "quest", 3372, 2),
     ("f1_arcanist_armour", "Millward Mantle", 1, ARCANIST, "quest", 3361, 3),
     ("f1_mystic_armour", "Thornward Robe", 1, MYSTIC, "quest", 3361, 3),
-    ("f2_vanguard_armour", "Hornbreaker Plate", 2, VANGUARD, "quest", 40533, 2),
-    ("f2_ranger_armour", "Strider Leggings", 2, RANGER, "quest", 9383, 2),
-    ("f2_arcanist_armour", "Mesa-Weave Coat", 2, ARCANIST, "quest", 3563, 2),
-    ("f2_mystic_armour", "Grazer-Hide Coat", 2, MYSTIC, "quest", 3566, 2),
+    # Floor 2's bonuses put each piece level with the best found piece of its level, as Floor 1's are (2026-12-23: at
+    # +2 they sat below what Highrest's shops sell at level 32, so the ladder check refused them and they were unlisted)
+    ("f2_vanguard_armour", "Hornbreaker Plate", 2, VANGUARD, "quest", 40533, 3),     # 13, with the crown armor
+    ("f2_ranger_armour", "Strider Leggings", 2, RANGER, "quest", 9383, 7),           # 9, one over elven legs
+    ("f2_arcanist_armour", "Mesa-Weave Coat", 2, ARCANIST, "quest", 3563, 6),        # 11, with the lightning robe
+    ("f2_mystic_armour", "Grazer-Hide Coat", 2, MYSTIC, "quest", 3566, 6),
 ]
 TIER_ARMOR = {1: 1, 2: 2}     # armour points per tier
 
@@ -494,7 +496,9 @@ WEIGHT_CLASSES = {"plate": (VANGUARD,), "scale": (RANGER,), "cloth": (ARCANIST, 
 SHIELD_TIER_DEFENCE = 1             # a tier on a shield or spellbook adds defence, as a tier on armour adds armour
 # The class quest armour's place on its ladder (spec 4.6): (kind, weight) and the level it is earned at
 CLASS_ARMOUR_SLOT = {"f1_vanguard_armour": ("body", "plate", 19), "f1_ranger_armour": ("legs", "scale", 19),
-                     "f1_arcanist_armour": ("body", "cloth", 19), "f1_mystic_armour": ("body", "cloth", 19)}
+                     "f1_arcanist_armour": ("body", "cloth", 19), "f1_mystic_armour": ("body", "cloth", 19),
+                     "f2_vanguard_armour": ("body", "plate", 52), "f2_ranger_armour": ("legs", "scale", 52),
+                     "f2_arcanist_armour": ("body", "cloth", 52), "f2_mystic_armour": ("body", "cloth", 52)}
 # The checks (spec 4.2, 6): the quest weapon at tier 5 clears its floor's boss with the raid the boss is tuned for;
 # every found rung above it is 5-15% stronger at the same tier and quality; no kind ahead by more than a few percent.
 BOSS_CHECK = {1: dict(boss="Axe-Lord of the Stair", raid=9, level=30, fam=5, minutes=5)}
@@ -726,7 +730,7 @@ def _armoury_problems():
             if best is None or max(here) > best[0]:
                 best = (max(here), level)
     arm = armoury_armour() + [dict(name=a[1], kind=CLASS_ARMOUR_SLOT[a[0]][0], weight=CLASS_ARMOUR_SLOT[a[0]][1], level=CLASS_ARMOUR_SLOT[a[0]][2],
-                                   value=TIBIA_ARMOUR[a[5]] + a[6], item=a[5]) for a in ARMOUR if a[0] in CLASS_ARMOUR_SLOT]
+                                   value=TIBIA_ARMOUR[SPARE_LIKE.get(a[5], a[5])] + a[6], item=a[5]) for a in ARMOUR if a[0] in CLASS_ARMOUR_SLOT]
     for kind in {a["kind"] for a in arm}:
         for weight in {a["weight"] for a in arm}:
             ladder = sorted([a for a in arm if a["kind"] == kind and a["weight"] in (weight, "any") and a.get("value") is not None],
@@ -1103,6 +1107,7 @@ QUEST_WHERE_F2 = {"main": "Highrest's quest weapon, from level 35 (tier it at th
                   "drop": "A rare named weapon: Floor 2's elites carry it, each class's own most often"}
 QUEST_ARMOUR_LEVEL = 19          # Iron for the Stair, part 2 (lib/spirebound/climb.lua)
 QUEST_ARMOUR_WHERE = "Iron for the Stair, part 2 (Hunter Brannoch, from level 19)"
+QUEST_ARMOUR_WHERE_F2 = "The Hornbreaker's Due, part 2 (Scout Lowen in Highrest: five Stonehide Bulls, about level 52)"
 FAMILY_KIND = {"spear": "thrown"}
 
 
@@ -1122,9 +1127,9 @@ def ladder_rows(rare=()):
                             where=(QUEST_WHERE if fl == 1 else QUEST_WHERE_F2)[src], usedUp=False, own=True, floor=fl))
     kind_of = {r[0]: r[2] for r in ARMOURY_ARMOUR if r[0]}
     for aid, name, fl, voc, src, base, _bonus in ARMOUR:
-        if fl == 1:
-            out.append(dict(item=base, name=name, kind=kind_of.get(base, "body"), hands=0, level=QUEST_ARMOUR_LEVEL, rung="quest",
-                            classes=[voc], where=QUEST_ARMOUR_WHERE, usedUp=False, own=True, floor=1))
+        if aid in CLASS_ARMOUR_SLOT:
+            out.append(dict(item=base, name=name, kind=CLASS_ARMOUR_SLOT[aid][0], hands=0, level=CLASS_ARMOUR_SLOT[aid][2], rung="quest",
+                            classes=[voc], where=QUEST_ARMOUR_WHERE if fl == 1 else QUEST_ARMOUR_WHERE_F2, usedUp=False, own=True, floor=fl))
     return out
 
 

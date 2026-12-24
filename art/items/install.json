@@ -567,6 +567,139 @@
    "label": "Last Blow Shard",
    "batch": "floor2gear",
    "approved": true
+  },
+  {
+   "icon": "item_first_fall_trophy_f1",
+   "item": 9212,
+   "label": "First Fall Trophy",
+   "batch": "batch16",
+   "approved": true
+  },
+  {
+   "icon": "item_first_fall_trophy_f2",
+   "item": 9213,
+   "label": "First Fall Trophy",
+   "batch": "batch16",
+   "approved": true
+  },
+  {
+   "icon": "item_one_of_a_kind_trophy",
+   "item": 5806,
+   "label": "One-of-a-Kind Trophy",
+   "batch": "batch16",
+   "approved": true
+  },
+  {
+   "icon": "item_pressed_marsh_flower",
+   "item": 2981,
+   "label": "Pressed Marsh Flower",
+   "batch": "batch16",
+   "approved": true
+  },
+  {
+   "icon": "item_fallens_rest_flower",
+   "item": 2984,
+   "label": "Fallen's Rest Flower",
+   "batch": "batch16",
+   "approved": true
+  },
+  {
+   "icon": "item_token_of_the_moot",
+   "item": 2989,
+   "label": "Token of the Moot",
+   "batch": "batch16",
+   "approved": true
+  },
+  {
+   "icon": "item_old_whiskers",
+   "item": 901,
+   "label": "Old Whiskers",
+   "batch": "batch16",
+   "approved": true
+  },
+  {
+   "icon": "item_bramble_berry",
+   "item": 3588,
+   "label": "bramble berry",
+   "batch": "batch16",
+   "approved": true
+  },
+  {
+   "icon": "item_climbers_dirk",
+   "item": 3290,
+   "label": "Climber's Dirk",
+   "batch": "batch16",
+   "approved": true
+  },
+  {
+   "icon": "item_mounted_fish_plaque",
+   "item": 10419,
+   "label": "Mounted Fish Plaque",
+   "batch": "batch16",
+   "approved": true
+  },
+  {
+   "icon": "item_summit_flag",
+   "item": 8763,
+   "label": "Summit Flag",
+   "batch": "batch16",
+   "approved": true
+  },
+  {
+   "icon": "item_trophy_stand",
+   "item": 10398,
+   "label": "Trophy Stand",
+   "batch": "batch16",
+   "approved": true
+  },
+  {
+   "icon": "item_aquarium",
+   "item": 23813,
+   "label": "Aquarium",
+   "batch": "batch16",
+   "approved": true
+  },
+  {
+   "icon": "item_mannequin",
+   "item": 6579,
+   "label": "Mannequin",
+   "batch": "batch16",
+   "approved": true
+  },
+  {
+   "icon": "item_room_style_kit",
+   "item": 35479,
+   "label": "Room Style Kit",
+   "batch": "batch16",
+   "approved": true
+  },
+  {
+   "icon": "item_brass_spyglass",
+   "item": 23512,
+   "label": "Brass Spyglass",
+   "batch": "batch14",
+   "approved": true
+  },
+  {
+   "icon": "item_inn_tankard",
+   "item": 7370,
+   "label": "Inn Tankard",
+   "batch": "batch14",
+   "approved": true
+  },
+  {
+   "icon": "item_plains_map",
+   "item": 2823,
+   "label": "Plains Map",
+   "batch": "batch14",
+   "approved": true
+  },
+  {
+   "icon": "item_message_bottle",
+   "item": 5802,
+   "label": "message in a bottle",
+   "batch": "batch14",
+   "approved": true
   }
  ],
  "approved_by": "Jay, 2026-12-23: \"approve pl6-item-icons-55\" (the four batches of 55); \"approve pl6-nine-more-icons\" (Batch 14's seven, the roll-call wisp and the Spire token); \"approve pl6-floor2-gear-17\" (Floor 2's seventeen)"

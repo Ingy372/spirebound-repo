@@ -257,9 +257,9 @@ table.insert(SpireFinds.LOOK_EXTRAS, function(target)
 end)
 
 if SpireKeepsakes and SpireKeepsakes.add then
-	SpireKeepsakes.add({ id = "hr_bell_rest", name = "Fallen's Rest Flower", item = 2981,
+	SpireKeepsakes.add({ id = "hr_bell_rest", name = "Fallen's Rest Flower", item = 2984,
 		text = "A flower from the Fallen's Rest in Highrest, where the First Climb's bell hangs over nine nameless climbers." })
-	SpireKeepsakes.add({ id = "hr_bell_moot", name = "Token of the Moot", item = 2834,
+	SpireKeepsakes.add({ id = "hr_bell_moot", name = "Token of the Moot", item = 2989,
 		text = "A wooden tally stick from Highrest's Moot House, notched once: for the bell that hangs over its table." })
 end
 

@@ -210,11 +210,11 @@ for _, s in ipairs(SETS) do
 		launch = s.launch, placeholder = true })
 end
 -- More house things (spec 3.5). House pets wander the house: their behaviour waits for SH3 with the staff.
-add({ id = "mannequin", kind = "decoration", name = "a mannequin that wears one of your outfits", price = 150, item = 2802, placeholder = true })
-add({ id = "trophy_stand", kind = "decoration", name = "a trophy stand for a boss trophy you earned", price = 100, item = 2786, placeholder = true })
-add({ id = "room_style", kind = "decoration", name = "a wall and floor style for one room", price = 200, item = 2790, placeholder = true })
-add({ id = "aquarium", kind = "decoration", name = "an aquarium that shows fish you have caught", price = 600, item = 2796, placeholder = true })
-add({ id = "fish_plaque", kind = "decoration", name = "a mounted fish plaque", price = 150, item = 2656, placeholder = true })
+add({ id = "mannequin", kind = "decoration", name = "a mannequin that wears one of your outfits", price = 150, item = 6579, placeholder = true })
+add({ id = "trophy_stand", kind = "decoration", name = "a trophy stand for a boss trophy you earned", price = 100, item = 10398, placeholder = true })
+add({ id = "room_style", kind = "decoration", name = "a wall and floor style for one room", price = 200, item = 35479, placeholder = true })
+add({ id = "aquarium", kind = "decoration", name = "an aquarium that shows fish you have caught", price = 600, item = 23813, placeholder = true })
+add({ id = "fish_plaque", kind = "decoration", name = "a mounted fish plaque", price = 150, item = 10419, placeholder = true })
 for _, pet in ipairs({ "cat", "hound", "owl" }) do
 	add({ id = "pet_" .. pet, kind = "decoration", pet = true, name = "a house " .. pet .. " that wanders your house",
 		price = 500, item = 2796, placeholder = true })
@@ -309,7 +309,7 @@ add({ id = "fa_goat", kind = "seasonal", as = "mount", season = 1, name = "First
 add({ id = "fa_streamer", kind = "seasonal", as = "trail", season = 1, name = "First Ascent wind-streamer trail", price = 400,
 	launch = true, placeholder = true })
 add({ id = "fa_flag", kind = "seasonal", as = "furniture", season = 1, name = "a First Ascent summit flag for the house",
-	price = 150, item = 2656, launch = true, placeholder = true })
+	price = 150, item = 8763, launch = true, placeholder = true })
 add({ id = "fa_bundle", kind = "seasonal", as = "bundle", season = 1, name = "the whole First Ascent set (all four, 20% off)",
 	bundle = { "fa_outfit", "fa_goat", "fa_streamer", "fa_flag" }, price = math.floor((1500 + 2000 + 400 + 150) * 0.8), launch = true })
 

@@ -100,9 +100,9 @@ end
 
 -- ---------------------------------------------------------------- house keepsakes
 SpireKeepsakes = SpireKeepsakes or {}
--- item = the placeholder picture until Grok's icon arrives (ART_REQUESTS.md, adventure layer)
+-- item = a Tibia item used for nothing else, which shows our own icon (art/items/install.json)
 SpireKeepsakes.LIST = {
-	{ id = "inn_tankard", name = "Inn Tankard", item = 2880, text = "A keepsake of the Inn Smith's back room. Its owner is a regular." },
+	{ id = "inn_tankard", name = "Inn Tankard", item = 7370, text = "A keepsake of the Inn Smith's back room. Its owner is a regular." },
 	{ id = "brass_spyglass", name = "Brass Spyglass", item = 23512, text = "A keepsake from the Gate Balcony. On a clear day you can see the Pass." },
 	{ id = "plains_map", name = "Plains Map", item = 2823, text = "A keepsake: half of Floor 1, drawn by its owner's own hand." },
 }

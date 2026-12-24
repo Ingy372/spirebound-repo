@@ -1895,25 +1895,22 @@ def _(s):
 
 @fin("bramble berry", "item_bramble_berry", None)
 def _(s):
-    """Silhouette: two fat blackberries, each a tight cone of tiny beads, hanging point-down from a hooked thorny
-    sprig with one saw-edged leaf. Tibia's berries and grapes are smooth round balls; ours are knobbly, nearly black
-    and armed."""
-    s.line(bez((4, 6), (13, 3), (22, 8), 12), 1.6, THORN, lo=1, hi=5)                      # the sprig
-    s.px([(7, 3), (11, 2), (16, 3), (19, 5)], THORN, 6)                                    # thorns
-    s.poly([(20, 8), (24.6, 2), (30, 4.6), (28.6, 10), (24, 11.6)], MOSSG, lo=2, hi=6)     # the leaf
-    s.stroke([(21, 8.6), (29, 5)], -1.4, w=0.5)
-    s.px([(23, 3), (26, 2), (30, 8)], MOSSG, 1)
-    for cx, top, h, w in ((10.6, 8.6, 15, 6.6), (20.6, 12.6, 16, 7.0)):
-        s.poly([(cx - w, top + 3), (cx - w * 0.6, top), (cx + w * 0.6, top), (cx + w, top + 3), (cx + w * 0.55, top + h - 3),
-                (cx, top + h), (cx - w * 0.55, top + h - 3)], BERRY, lo=1, hi=5)
-        for row in range(int(h // 3)):                                                      # the beads
-            y = top + 2 + row * 3
-            half = max(1, int((w - row * 1.1)))
-            for k, x in enumerate(range(int(cx - half) + (row % 2), int(cx + half), 3)):
-                s.px([(x, int(y))], BERRY, 7 if (x < cx) else 5).o(ol=False)
-                s.px([(x + 1, int(y) + 1)], BERRY, 0).o(ol=False)
-        s.px([(round(cx - 1), round(top - 1)), (round(cx), round(top - 1)), (round(cx + 1), round(top - 1))], MOSSG, 4)   # the cap
-    s.px([(8, 11), (18, 15)], WHITE, 6).o(ol=False)
+    """Silhouette: a bare arched sprig with long thorns and four round dark berries hanging apart under it, each on its
+    own stalk, one small saw-edged leaf at the tip. Tibia's grapes hang in a bunch and its berries have no thorns;
+    ours are few, nearly black, and armed."""
+    sprig = bez((2, 13), (13, 1), (28, 8), 18)
+    s.line(sprig, (2.2, 1.2), THORN, lo=1, hi=5)
+    for i, (dx, dy) in ((2, (-2, -3)), (6, (-1, -3)), (10, (2, -3)), (14, (3, -2))):                  # the thorns
+        x, y = sprig[i]
+        s.px(path([(round(x), round(y)), (round(x + dx), round(y + dy))]), THORN, 6)
+    s.poly([(26.6, 8.6), (27.6, 3.6), (31, 6), (30.6, 10.6), (28, 11.6)], MOSSG, lo=2, hi=6)          # the leaf
+    s.px([(29, 5), (30, 9)], MOSSG, 1)
+    for (i, cx, cy, r) in ((3, 6.6, 20.6, 3.7), (7, 14.6, 25.6, 3.9), (11, 20.6, 16.6, 3.6), (15, 26.6, 23.6, 3.4)):
+        x, y = sprig[i]
+        s.px(path([(round(x), round(y)), (round(cx), round(cy - r))]), THORN, 3)                      # its stalk
+        s.ell(cx, cy, r, r, BERRY, lo=1, hi=6)
+        s.px([(round(cx - 1.2), round(cy - 1.4))], WHITE, 7).o(ol=False)
+        s.px([(round(cx + 1), round(cy + 1.4)), (round(cx - 1), round(cy + 1))], BERRY, 0).o(ol=False)
 
 
 @fin("mounted fish plaque", "item_mounted_fish_plaque", None)
