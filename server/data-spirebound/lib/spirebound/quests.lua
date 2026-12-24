@@ -217,6 +217,36 @@ for _, q in ipairs({
 	table.insert(SpireQuests.list, q)
 end
 
+-- FB22, the Challenge's long reach (Jay, 2026-12-24: "it can have a quest that has an upgrade that challenges all npcs
+-- in a 7x7 at a certain point"; read as every monster round the Vanguard). Bounty Warden Cass teaches it to a Vanguard
+-- of level 35 who has reached Floor 2: two hunts where the monsters come in numbers, then one elite. The level, the
+-- counts and the pay are Claude's call. Mana, cooldown and hold stay as they are; only the reach grows
+-- (SpireSpells.challengeReach). Nobody else hears of it: a quest shows only to its class, level and floor.
+SpireQuests.CHALLENGE_REACH = 3 -- tiles each way: the 7x7 around the caster
+for _, q in ipairs({
+	{ id = "ch_1", name = "The Long Reach (1 of 3)", storage = 52541, killStorage = 52544, target = "Horned Grazer", count = 20, reward = { exp = 7900, gold = 1500 },
+		offer = "You shout, and what stands beside you turns on you. Good. A wall holds more than what leans on it. I can teach you to turn everything within three steps, and I don't sell it: show me you can stand in a crowd. Twenty horned grazers on the Grazing Downs, south-west of Highrest. They run when they're hurt and come back with friends. Will you?",
+		step = "Hunt Horned Grazers on the Grazing Downs (south-west of Highrest, Floor 2): %d of %d.",
+		thanks = "Twenty. They ran for their friends and you stood in what came back. Ask me again: there is a flock next." },
+	{ id = "ch_2", name = "The Long Reach (2 of 3)", storage = 52542, killStorage = 52545, target = "Dust Strider", count = 20, requires = "ch_1", reward = { exp = 9200, gold = 1500 },
+		offer = "Dust striders on Strider Flats, south-east of Highrest. They come in flocks and they peck whoever looks softest. Twenty of them, and see that they peck at you. Will you?",
+		step = "Hunt Dust Striders on Strider Flats (south-east of Highrest, Floor 2): %d of %d.",
+		thanks = "A flock held is a flock dead. One more, and this one has a name. Ask me again." },
+	{ id = "ch_3", name = "The Long Reach (3 of 3)", storage = 52543, killStorage = 52546, target = "Greymane", count = 1, requires = "ch_2", reward = { challenge = true },
+		offer = "Greymane, the old grey cat of Ridgecat Crags, west of Highrest. It pounces from four steps off and it likes the one who isn't looking. Stand in front, make it look at you, and put it down. Then the long reach is yours. Will you?",
+		step = "Defeat Greymane at Ridgecat Crags (west of Highrest, Floor 2): %d of %d.",
+		thanks = "Greymane is off my board. Now listen: shout from the chest, not the throat. There. Your Challenge turns everything within three steps of you from now on. Keep your blade clean." },
+}) do
+	q.floor, q.side, q.vocation, q.minLevel, q.needsFloor, q.giver = 2, true, 4, 35, 2, "Bounty Warden Cass"
+	q.report = "Return to Bounty Warden Cass (beside the Hunters' Hall in Hearthgate, Floor 1) and say 'report'."
+	table.insert(SpireQuests.list, q)
+end
+
+-- Has this Vanguard learned the long reach? (read by the Challenge's cast, scripts/spirebound/spells.lua)
+function SpireQuests.hasChallengeReach(player)
+	return player:getStorageValue(52543) == 3
+end
+
 -- Quest gold goes into the backpack (Jay, 2026-11-27, Q76), weight ignored; only with no free slot does it go to the
 -- bank, so a full backpack never drops the coins on the floor (party playtest hand-off P1-1).
 function SpireQuests.payGold(player, gold)
@@ -408,12 +438,16 @@ function SpireQuests.available(q, state, doneIds, ctx)
 	if ctx and q.vocation and ctx.vocation ~= q.vocation then -- 6.5c: a class's outfit quests are for that class
 		return false
 	end
+	if ctx and q.needsFloor and (ctx.reached or 1) < q.needsFloor then -- a floor stays hidden until it is reached
+		return false
+	end
 	return not q.requires or doneIds[q.requires] == true
 end
 
 function SpireQuests.context(player)
 	local voc = player.getVocation and player:getVocation() -- (test stand-ins may have no class)
-	return { vocation = voc and voc:getBaseId() or 0, level = player:getLevel(), hasWeapon = SpireGear.earnedMain ~= nil and SpireGear.earnedMain(player, 1) ~= nil }
+	local reached = player.getPosition and SpireBroker and SpireBroker.reachedOf and SpireBroker.reachedOf(player) or 1
+	return { vocation = voc and voc:getBaseId() or 0, level = player:getLevel(), reached = reached, hasWeapon = SpireGear.earnedMain ~= nil and SpireGear.earnedMain(player, 1) ~= nil }
 end
 
 function SpireQuests.doneIds(player)
@@ -469,6 +503,7 @@ function SpireQuests.rewardText(r)
 	if r.gear then table.insert(parts, "a piece of Floor gear") end
 	if r.temper then table.insert(parts, "your weapon tempered one tier") end
 	if r.addon then table.insert(parts, (r.addonName or "an outfit addon") .. " (outfit addon " .. r.addon .. ")") end
+	if r.challenge then table.insert(parts, "your Challenge reaching every monster within 3 steps of you") end
 	if #parts == 0 then
 		return ""
 	end
@@ -550,6 +585,10 @@ function SpireQuests.talk(npc, npcHandler, player, msg, giver)
 					if q.reward.gear then SpireGear.give(player, q.floor, "quest") end -- R12: a reward that isn't gold
 					if q.reward.temper then SpireGear.temperFor(player, q.floor) end -- gear progression: +1 tier
 					if q.reward.addon then ClassOutfits.giveAddon(player, q.reward.addon) end -- 6.5c: outfit addon
+					if q.reward.challenge then -- FB22: the storage set above is the upgrade itself
+						player:getPosition():sendMagicEffect(CONST_ME_MAGIC_RED)
+						player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Your Challenge (exeta res) now turns every monster within 3 steps of you.")
+					end
 					if q.id == "q1_iron2" then SpireStairKey.update(player) end
 					if q.kind == "errand" then SpireChronicle.reach(player, "errand", SpireDusk.errandsDone(player)) end
 					if q.kind == "chapter" and SpireFirstClimb.isHeir then SpireChronicle.reach(player, "heir", SpireFirstClimb.isHeir(player) and 1 or 0) end
@@ -713,6 +752,7 @@ SpireQuests.WHERE = {
 	["Miller Agna"] = { place = "the mill on the north edge of Millcross, far to the west", pos = { 1082, 1185, 7 } },
 	["Fence Marrow"] = { place = "the road just south of the Bandit Road, east of Hearthgate" },
 	["Archivist Maren"] = { place = "the Monument in Hearthgate's plaza", pos = { 1229, 1277, 7 } }, -- FD1 (maps/floor1_story.py)
+	["Bounty Warden Cass"] = { place = "beside the Hunters' Hall in Hearthgate's Crown Quarter, on Floor 1", pos = { 1258, 1270, 7 } }, -- FB22
 }
 
 function SpireQuests.giverPos(giver)

@@ -706,7 +706,8 @@
   },
   "hearthgate_bounty_warden": {
    "name": "Bounty Warden Cass",
-   "not_tested": "on the map; bounties, met by in-game tests (test_bosses, test_npc_pick); the testers only meet her when she answers in another NPC's place; the night run does not play it yet (roadmap FB4 c)"
+   "test": "The Long Reach (FB22, the Challenge's 7x7): a Floor 2 Vanguard tester whose quest log names her is sent to her the next time it wakes in Hearthgate, to ask for the quest or report (tools/nightrun/head.py f2_errand, below_giver, back_to_floor2); the quest itself by test_challenge_reach.lua and a client run; her bounties are player against player and are not played",
+   "evidence": "talked to Bounty Warden Cass"
   },
   "hearthgate_broker": {
    "name": "Broker Nell",

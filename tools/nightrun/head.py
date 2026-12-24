@@ -496,6 +496,7 @@ class Tester:
         self.errands = []
         self.talked = set()
         self.reported = {}             # quest "Next" line -> seconds of play of the last visit
+        self.below_due = {}            # FB22: Floor 2 quests whose giver stands in Hearthgate: giver -> words to say
         self.stop_flag = threading.Event()
         self.failures = 0
         # the client's counters start again from 0 when it restarts: the head keeps the night's totals (triage
@@ -1765,6 +1766,10 @@ class Tester:
     def back_to_floor2(self):
         """A Floor 2 climber who wakes in Hearthgate (a death on Floor 2 sends you to your home temple, Hearthgate) goes
         back up with the spare Verdant Waycrystal it keeps; without one it stays on Floor 1 and says so."""
+        for giver, words in list(getattr(self, "below_due", {}).items()):   # FB22: The Long Reach's giver is down here
+            del self.below_due[giver]
+            self.note(f"in Hearthgate: {giver} first (a Floor 2 quest of hers waits in the quest log)")
+            self.converse(giver, words, first=[words[0]])
         self.note(f"in Hearthgate at level {self.st.get('level')}: back up to Floor 2")
         if not self.crystal_home("back up after waking in Hearthgate"):
             self.wd.trouble(self, "stuck", "a Floor 2 climber woke in Hearthgate with no Verdant Waycrystal (only Highrest "
@@ -1840,6 +1845,13 @@ class Tester:
                     key = f"f2 {section} {q['name']}"
                     last = self.reported.get(key)
                     if q["section"] != section or not npc_named(q["giver"]) or (last is not None and self.played - last < 1800):
+                        continue
+                    if below_giver(q["giver"]):
+                        # FB22: The Long Reach is a Floor 2 quest whose giver, Bounty Warden Cass, stands in Hearthgate.
+                        # A tester never walks between floors for a talk: it is kept for the next time it wakes there.
+                        if q["giver"] not in self.below_due:
+                            self.note(f"quest log: {q['name']} waits for {q['giver']} in Hearthgate (next time down there)")
+                        self.below_due[q["giver"]] = words
                         continue
                     self.reported[key] = self.played
                     self.converse(q["giver"], words, first=[words[0]])
@@ -1951,6 +1963,39 @@ class StopRun(Exception):
 
 
 QUEST_LINE = re.compile(r"^\s*Floor (\d+) - (.+?) \(from ([^)]+)\): (.*)$")
+
+
+def below_giver(name):
+    """FB22: does this quest giver stand on Floor 1 (Hearthgate's map), not in Highrest? Such a giver of a Floor 2
+    quest (Bounty Warden Cass, The Long Reach) is visited when the tester is next in Hearthgate, never walked to."""
+    return f2_places().get(name) is None and any(k.lower() == f"npc {name.lower()}" for k in places())
+
+
+def reach_selftest(quests_text=None) -> bool:
+    """FB22: The Long Reach (the Challenge's 7x7, from Bounty Warden Cass) is still a Floor 2 quest for a Vanguard
+    whose giver stands in Hearthgate, and the rules still keep it for the next time down there."""
+    text = quests_text if quests_text is not None else (
+        ROOT / "server/data-spirebound/lib/spirebound/quests.lua").read_text(encoding="utf-8")
+    bad = []
+    if len(re.findall(r'id = "ch_[123]", name = "The Long Reach \(\d of 3\)"', text)) != 3:
+        bad.append("The Long Reach no longer has its three steps (lib/spirebound/quests.lua)")
+    m = re.search(r'q\.floor, q\.side, q\.vocation, q\.minLevel, q\.needsFloor, q\.giver = (\d+), true, (\d+), (\d+), (\d+), "([^"]+)"', text)
+    if not m:
+        bad.append("The Long Reach's floor, class, level and giver line changed (lib/spirebound/quests.lua)")
+    else:
+        floor, voc, level, _, giver = m.groups()
+        if floor != "2" or voc != "4":
+            bad.append(f"The Long Reach is now floor {floor}, class {voc}: the quest log rule reads Floor 2 lines for a Vanguard")
+        if not below_giver(giver):
+            bad.append(f"{giver} no longer stands in Hearthgate: f2_errand's hold-over (below_giver) no longer fits")
+        if int(level) < F2_LEVEL - 10:
+            bad.append(f"The Long Reach opens at level {level}, long before a tester climbs to Floor 2 ({F2_LEVEL})")
+    src = Path(__file__).read_text(encoding="utf-8")
+    if "if below_giver(q[\"giver\"]):" not in src or "getattr(self, \"below_due\", {}).items()" not in src:
+        bad.append("head.py lost the hold-over for a Floor 2 quest whose giver stands in Hearthgate")
+    if bad:
+        print("nightrun Long Reach selftest: " + "; ".join(bad))
+    return not bad
 
 
 def quest_log(messages, floor=2):
@@ -2217,7 +2262,12 @@ def ladder_selftest(text=None) -> bool:
 def keepup_selftest() -> bool:
     """NR11: the real game passes, and a planted new yard gate and a planted new NPC question both fail."""
     ok = (yard_selftest() and question_selftest() and dodge_selftest() and floor2_selftest() and caster_selftest()
-          and ladder_selftest())
+          and ladder_selftest() and reach_selftest())
+    print("nightrun Long Reach selftest: planting a giver who stands in Highrest (must be caught)...")
+    real_q = (ROOT / "server/data-spirebound/lib/spirebound/quests.lua").read_text(encoding="utf-8")
+    if reach_selftest(real_q.replace('true, 4, 35, 2, "Bounty Warden Cass"', 'true, 4, 35, 2, "Scout Lowen"', 1)):
+        print("nightrun Long Reach selftest: the planted giver was MISSED")
+        ok = False
     real_gear = (ROOT / "server/data-spirebound/lib/spirebound/gear_data.lua").read_text(encoding="utf-8")
     print("nightrun ladder selftest: planting a weapon whose look hides whom it is for (must be caught)...")
     if ladder_selftest(text=real_gear.replace("Sword (one-handed) for a Vanguard, level 1.", "A fine old sabre.", 1)):

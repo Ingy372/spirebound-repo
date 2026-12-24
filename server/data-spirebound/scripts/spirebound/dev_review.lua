@@ -658,6 +658,8 @@ function rv.onSay(player, words, param)
 			cluster = { { 3, 0 }, { 3, -1 }, { 3, 1 }, { 4, 0 }, { 2, 0 }, { 6, 0 } },
 			single = { { 1, 0 } },
 			far = { { 3, 0 } }, -- and your hands emptied: nothing but the spell can touch it
+			-- FB22: one beside you, five inside the 7x7 but outside the 3x3, and one just outside the 7x7
+			reach = { { 1, 0 }, { 2, 0 }, { 3, 0 }, { -3, -3 }, { 3, 3 }, { -2, 3 }, { 4, 0 } },
 		})[layout]
 		sp2[player:getId()] = { ids = {}, hp = {} }
 		-- the nearest patch of open ground with nobody on it (the cases run side by side)
@@ -759,6 +761,53 @@ function rv.onSay(player, words, param)
 		player:addMana(player:getMaxMana())
 		rec.mana = player:getMana()
 		SpireSpells.LAST[player:getId()] = nil
+	elseif cmd == "spheld" then -- FB22 "/rv spheld": how many of the laid-out rats your Challenge holds, nearest first
+		local rec = sp2[player:getId()] or { ids = {} }
+		local p, marks, held = player:getPosition(), {}, 0
+		for _, id in ipairs(rec.ids) do
+			local c = Creature(id)
+			local h = SpireSpells.challenged[id]
+			local on = c ~= nil and h ~= nil and h.caster == player:getId() and h.untilTime > os.time() and c:getTarget() == player
+			held = held + (on and 1 or 0)
+			local cp = c and c:getPosition()
+			table.insert(marks, (cp and math.max(math.abs(cp.x - p.x), math.abs(cp.y - p.y)) or "?") .. (on and "+" or "-"))
+		end
+		-- any other monster near you (a boss brought with "/pilot spawn"): its name, distance and whether it is held
+		local laid, others = {}, {}
+		for _, id in ipairs(rec.ids) do laid[id] = true end
+		for _, c in ipairs(SpireSpells.around(p, 6)) do
+			if c:isMonster() and not laid[c:getId()] then
+				local h = SpireSpells.challenged[c:getId()]
+				local cp = c:getPosition()
+				table.insert(others, c:getName() .. "@" .. math.max(math.abs(cp.x - p.x), math.abs(cp.y - p.y)) .. ((h and h.caster == player:getId() and c:getTarget() == player) and "+" or "-"))
+			end
+		end
+		logger.info("[LOADTEST] rv spheld {} held={} of={} by_distance={} reach={} quest={} others={}", player:getName(), held, #rec.ids, table.concat(marks, ","),
+			SpireQuests.hasChallengeReach(player) and SpireQuests.CHALLENGE_REACH or 1, player:getStorageValue(52543), table.concat(others, ";"))
+	elseif cmd == "chgo" then -- FB22 "/rv chgo cass|highrest|boss": beside Bounty Warden Cass, to Highrest's temple (Floor 2
+		-- is then reached), or a Gate Hound brought three steps east of you
+		if rest == "boss" then
+			local p = player:getPosition()
+			local m = Game.createMonster("Gate Hound", Position(p.x + 3, p.y, p.z), false, true)
+			logger.info("[LOADTEST] rv chgo {} boss={}", player:getName(), m and m:getPosition():getDistance(p) or -1)
+		else
+			local cass = Npc("Bounty Warden Cass")
+			local to = rest == "cass" and cass and cass:getPosition() or WorldPoints.f2_temple
+			if rest == "cass" then
+				to = Position(to.x, to.y + 1, to.z)
+			end
+			player:teleportTo(to, true)
+			logger.info("[LOADTEST] rv chgo {} to={} at={},{},{} reached={}", player:getName(), rest, player:getPosition().x, player:getPosition().y, player:getPosition().z, SpireBroker.reachedOf(player))
+		end
+	elseif cmd == "chquest" then -- FB22 "/rv chquest <1|2|3|clear>": that step of The Long Reach taken with its kills done (ready
+		-- to report to Bounty Warden Cass), the steps before it finished; "clear" forgets all three
+		local n = tonumber(rest)
+		for i = 1, 3 do
+			local q = SpireQuests.get("ch_" .. i)
+			player:setStorageValue(q.storage, (n and i < n) and 3 or (n and i == n) and 2 or -1)
+			player:setStorageValue(q.killStorage, (n and i <= n) and q.count or -1)
+		end
+		logger.info("[LOADTEST] rv chquest {} step={} reach={}", player:getName(), rest, SpireQuests.hasChallengeReach(player) and 1 or 0)
 	elseif cmd == "spward" then -- SP2 "/rv spward <casts>": your shield as if cast that many times; logs its rank
 		local row = SpireRanks.wardRow(player:getVocation():getBaseId())
 		if row then

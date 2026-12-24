@@ -54,7 +54,7 @@ end)
 SpireTest.add("highrest: every Floor 2 quest giver is a named Highrest person who can be found", function()
 	local givers = {}
 	for _, q in ipairs(SpireQuests.list) do
-		if q.floor == 2 then
+		if q.floor == 2 and q.giver ~= "Bounty Warden Cass" then -- (FB22: The Long Reach is hunted on Floor 2, its giver stands in Hearthgate)
 			givers[q.giver] = true
 		end
 	end

@@ -27,6 +27,23 @@ local function creatureSayCallback(npc, player, type, msg)
 		return false
 	end
 	local lower = msg:lower()
+	-- FB22: the Challenge's long reach, for a Vanguard of level 35 who has reached Floor 2. Anyone else is told nothing
+	-- of it: the quest talk is only entered when one of her quests is open to this player or already taken.
+	local mine = false
+	local done, ctx = SpireQuests.doneIds(player), SpireQuests.context(player)
+	for _, q in ipairs(SpireQuests.list) do
+		if q.giver == npcName then
+			local st = SpireQuests.state(player, q)
+			mine = mine or st == 1 or st == 2 or SpireQuests.available(q, st, done, ctx)
+		end
+	end
+	if mine and SpireQuests.talk(npc, npcHandler, player, msg, npcName) then
+		return true
+	end
+	if mine and (MsgContains(lower, "reach") or MsgContains(lower, "challenge") or MsgContains(lower, "work")) then
+		npcHandler:say("You hold what stands beside you. I can teach a Vanguard to hold more. Ask me for the {quest}.", npc, player)
+		return true
+	end
 	local BM = SpireBloodMarks
 	local pending = BM and BM.pending or {}
 	if BM then

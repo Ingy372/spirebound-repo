@@ -387,13 +387,20 @@ holdTick:register()
 
 -- The look is Tibia's own for its challenge spell (Jay, 2026-12-23: "keep exeta res ... and the effects with it.
 -- tibia players know it"): the red shimmer on every tile the cry reaches, whether or not a monster stands there.
+-- Pure: how far a challenge reaches. Bounty Warden Cass's quest (FB22, lib/spirebound/quests.lua) widens the Vanguard's
+-- own Challenge from the 3x3 to the 7x7; nothing else about the spell changes.
+function SpireSpells.challengeReach(row, upgraded)
+	return upgraded and math.max(row.radius, SpireQuests.CHALLENGE_REACH) or row.radius
+end
+
 KINDS.taunt = function(row, player)
 	local centre = player:getPosition()
-	for _, c in ipairs(SpireSpells.around(centre, row.radius)) do
+	local radius = SpireSpells.challengeReach(row, SpireQuests and SpireQuests.hasChallengeReach and SpireQuests.hasChallengeReach(player))
+	for _, c in ipairs(SpireSpells.around(centre, radius)) do
 		SpireSpells.challenge(c, player, row.hold)
 	end
-	for dx = -row.radius, row.radius do
-		for dy = -row.radius, row.radius do
+	for dx = -radius, radius do
+		for dy = -radius, radius do
 			local pos = Position(centre.x + dx, centre.y + dy, centre.z)
 			local tile = Tile(pos)
 			if tile and tile:getGround() and not tile:hasProperty(CONST_PROP_BLOCKPROJECTILE) and centre:isSightClear(pos) then
