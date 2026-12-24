@@ -66,7 +66,7 @@ SpireFx = {
 	GROUND_CRACK = 404, -- stone bursting out of the ground
 	WAR_BANNER = 405, -- a planted crimson banner
 	LIGHT_NEEDLES = 406, -- needles of light falling
-	SUN_SIGIL = 407, -- golden circle on the ground
+	SUN_SIGIL = 407, -- a sun breaking out of the ground, one tile: healing ground and Dawnstrider's aura only, never a warning
 	VIOLET_BOLT = 408, -- lightning striking from above
 	METEOR = 409, -- a meteor landing
 	EMBER_PILLAR = 410, -- a column of fire
@@ -78,6 +78,10 @@ SpireFx = {
 	VOID_PULL = 416, -- violet swirl pulling inward
 	EMBER_SIGIL = 417, -- orange warning circle
 	FROST_SIGIL = 418, -- teal warning circle
+	-- 419 to 447 are SpireFxNext and the rank looks
+	BOSS_DANGER = 448, -- a boss's "leave this tile" mark (read by lib/spirebound/bosses.lua)
+	BOSS_SAFE = 449, -- a boss's "stand here" mark
+	STAR_WARNING = 450, -- gold light spreading as a star comes down: the Ranger's "this tile is about to be hit" (0.72 s)
 }
 
 -- Hand-drawn looks Jay approved on 2026-12-23 (installed by art/effects/hand/handfx.py install). ON = false puts
@@ -161,14 +165,14 @@ SpireSpells.list = {
 	{ name = "Eagle Eye", words = "eagle eye", voc = { R }, level = 55, mana = 180, cd = 60, kind = "party_buff", buff = "crit", amount = 10, duration = 120, cast = CONST_ME_DIVINE_DAZZLE, effect = CONST_ME_SPARKLING },
 	{ name = "Rapid Volley", words = "rapid volley", voc = { R }, level = 58, mana = 110, cd = 10, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.45, max = 0.7, hits = 5, hitGap = 140, shoot = CONST_ANI_SIMPLEARROW, effect = CONST_ME_HITAREA_GREEN },
 	{ name = "Sanctified Ground", words = "sanctified ground", voc = { R }, level = 65, mana = 220, cd = 30, kind = "heal_zone", min = 0.6, max = 1.0, base = 20, radius = 2, duration = 6, cast = CONST_ME_DIVINE_DAZZLE, effect = SpireFx.SUN_SIGIL },
-	{ name = "Falling Star", words = "falling star", voc = { R }, level = 72, mana = 150, cd = 14, kind = "attack_area", area = "target1", element = COMBAT_HOLYDAMAGE, scale = "distance", min = 1.6, max = 2.5, base = 10, delay = 1200, warn = SpireFx.SUN_SIGIL, skyshot = CONST_ANI_HOLY, anim = "burst", step = 90, cast = CONST_ME_DIVINE_DAZZLE, effect = SpireFx.LIGHT_NEEDLES },
+	{ name = "Falling Star", words = "falling star", voc = { R }, level = 72, mana = 150, cd = 14, kind = "attack_area", area = "target1", element = COMBAT_HOLYDAMAGE, scale = "distance", min = 1.6, max = 2.5, base = 10, delay = 1200, warn = SpireFx.STAR_WARNING, warnAt = 480, skyshot = CONST_ANI_HOLY, anim = "burst", step = 90, cast = CONST_ME_DIVINE_DAZZLE, effect = SpireFx.LIGHT_NEEDLES },
 	{ name = "Dawnpiercer", words = "dawnpiercer", voc = { R }, level = 80, mana = 160, cd = 10, kind = "attack_area", area = "beam7", element = COMBAT_HOLYDAMAGE, scale = "distance", min = 1.5, max = 2.4, base = 10, cast = CONST_ME_DIVINE_DAZZLE, effect = CONST_ME_HOLYDAMAGE, anim = "sweep", step = 40 },
 	{ name = "Scatterwind", words = "scatterwind", voc = { R }, level = 90, mana = 100, cd = 20, kind = "attack_area", area = "ring1", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 0.3, max = 0.5, push = 3, anim = "burst", cast = CONST_ME_WHIRLWIND_BLOW_GREEN, effect = CONST_ME_BLOW_GREEN },
 	{ name = "Hunter's Focus", words = "hunters focus", voc = { R }, level = 100, mana = 150, cd = 60, kind = "party_buff", buff = "distance", amount = 15, duration = 20, radius = 0, cast = CONST_ME_DIVINE_EMPOWERMENT, effect = CONST_ME_SPARKLING },
 	{ name = "Pinning Volley", words = "pinning volley", voc = { R }, level = 130, mana = 200, cd = 14, kind = "attack_area", area = "wave", element = COMBAT_PHYSICALDAMAGE, scale = "distance", min = 1.2, max = 1.9, base = 10, root = 2, anim = "sweep", step = 70, cast = CONST_ME_WHIRLWIND_BLOW_GREEN, effect = CONST_ME_WOODEN_STAKES },
 	{ name = "Lightrain", words = "lightrain", voc = { R }, level = 160, mana = 300, cd = 15, kind = "attack_area", area = "target2", element = COMBAT_HOLYDAMAGE, scale = "distance", min = 1.6, max = 2.6, base = 20, shoot = CONST_ANI_HOLY, cast = CONST_ME_DIVINE_DAZZLE, effect = SpireFx.LIGHT_NEEDLES, anim = "rain" },
 	{ name = "Dawnstrider", words = "dawnstrider", voc = { R }, level = 230, mana = 300, cd = 180, kind = "form", duration = 15, buff = "distance", amount = 15, speed = 0.5, aura = SpireFx.SUN_SIGIL, pulse = { kind = "strike", count = 1, radius = 5, element = COMBAT_HOLYDAMAGE, min = 0.8, max = 1.2, shoot = CONST_ANI_HOLY, effect = SpireFx.LIGHT_NEEDLES }, scale = "distance", cast = CONST_ME_DIVINE_EMPOWERMENT },
-	{ name = "Constellation", words = "constellation", voc = { R }, level = 300, mana = 600, cd = 45, kind = "attack_area", area = "target3", element = COMBAT_HOLYDAMAGE, scale = "distance", min = 2.4, max = 3.6, base = 30, delay = 800, warn = SpireFx.SUN_SIGIL, anim = "rain", cast = CONST_ME_DIVINE_DAZZLE, effect = SpireFx.LIGHT_NEEDLES },
+	{ name = "Constellation", words = "constellation", voc = { R }, level = 300, mana = 600, cd = 45, kind = "attack_area", area = "target3", element = COMBAT_HOLYDAMAGE, scale = "distance", min = 2.4, max = 3.6, base = 30, delay = 800, warn = SpireFx.STAR_WARNING, warnAt = 80, anim = "rain", cast = CONST_ME_DIVINE_DAZZLE, effect = SpireFx.LIGHT_NEEDLES },
 	{ name = "Hawk's Path", words = "hawks path", voc = { R }, level = 120, mana = 150, cd = 20, kind = "blink", tiles = 6, cast = CONST_ME_WHIRLWIND_BLOW_WHITE, effect = CONST_ME_OUTBURST_WHITE, lostArt = 5 },
 	{ name = "Volley of Dawn", words = "volley of dawn", voc = { R }, level = 250, mana = 500, cd = 40, kind = "attack_area", area = "ring2", element = COMBAT_HOLYDAMAGE, scale = "distance", min = 2.6, max = 4.0, base = 30, cast = CONST_ME_DIVINE_DAZZLE, effect = CONST_ME_DIVINE_GRENADE, lostArt = 8, anim = "burst", step = 130 },
 

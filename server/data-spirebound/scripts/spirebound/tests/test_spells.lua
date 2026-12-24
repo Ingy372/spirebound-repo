@@ -531,6 +531,22 @@ SpireTest.add("spells: every class has an attack spell at level 1 and a heal by 
 	end
 end)
 
+-- A warning never looks like a heal (the lead, 2026-12-23): the sun is healing ground and Dawnstrider's aura only
+SpireTest.add("spells: the Ranger's warnings have their own mark and the sun is never a warning", function()
+	SpireTest.eq(SpireFx.BOSS_DANGER, 448, "the bosses' danger mark is named")
+	SpireTest.eq(SpireFx.BOSS_SAFE, 449, "the bosses' safe mark is named")
+	for _, r in ipairs(SpireSpells.list) do
+		SpireTest.eq(r.warn ~= SpireFx.SUN_SIGIL, true, r.name .. " does not warn with the sun")
+		if r.name == "Falling Star" or r.name == "Constellation" then
+			SpireTest.eq(r.warn, SpireFx.STAR_WARNING, r.name .. " warns with the star mark")
+			SpireTest.eq((r.warnAt or 0) + 720 <= r.delay, true, r.name .. ": the mark is over when the hit lands")
+		end
+		if r.name == "Sanctified Ground" then
+			SpireTest.eq(r.effect, SpireFx.SUN_SIGIL, "Sanctified Ground is the sun")
+		end
+	end
+end)
+
 -- Standard of Defiance (Jay, 2026-12-23): the banner shelters its own side while they stand within its radius, and
 -- only then; it stands where it was planted and falls when its time is up.
 SpireTest.add("spells: Standard of Defiance shelters its party inside its radius only", function()

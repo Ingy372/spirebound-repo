@@ -147,12 +147,12 @@ SpireTest.add("telegraph: a danger tile hits who stands on it; a safe place hits
 	SpireTest.eq(#hit, 0, "nothing marked, nobody hit")
 end)
 
-SpireTest.add("telegraph: never under 1.8 s, a Pathfinder adds its share, the circles are the hand-drawn 417 and 418", function()
+SpireTest.add("telegraph: never under 1.8 s, a Pathfinder adds its share, the marks are the bosses' own (448 and 449)", function()
 	SpireTest.eq(SpireBoss.telegraphMs(600, false), 1800, "a short warning is raised to the floor")
 	SpireTest.eq(SpireBoss.telegraphMs(3000, false), 3000, "a longer one is kept")
 	SpireTest.eq(SpireBoss.telegraphMs(2000, true), 2000 + SpireBoss.PATHFINDER_WARN_MS, "a Pathfinder near adds 0.3 s")
-	SpireTest.eq(SpireBoss.WARN_DANGER, 417, "orange: leave this tile")
-	SpireTest.eq(SpireBoss.WARN_SAFE, 418, "teal: stand here")
+	SpireTest.eq(SpireBoss.WARN_DANGER, 448, "leave this tile: the bosses' own danger mark")
+	SpireTest.eq(SpireBoss.WARN_SAFE, 449, "stand here: the bosses' own safe mark")
 end)
 
 SpireTest.add("telegraph: the old marks go through it, and a winding-up boss lands no ordinary blow", function()

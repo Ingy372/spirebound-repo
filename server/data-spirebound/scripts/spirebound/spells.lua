@@ -670,7 +670,16 @@ KINDS.heal_zone = function(row, player)
 					fx(c:getPosition(), CONST_ME_MAGIC_GREEN)
 				end
 			end
-			fx(center, row.effect)
+			-- the mark shows the whole healing ground (the lead, 2026-12-23), not only its centre
+			for dx = -row.radius, row.radius do
+				for dy = -row.radius, row.radius do
+					local pos = Position(center.x + dx, center.y + dy, center.z)
+					local tile = Tile(pos)
+					if tile and tile:getGround() and not tile:hasProperty(CONST_PROP_BLOCKPROJECTILE) and center:isSightClear(pos) then
+						fx(pos, row.effect)
+					end
+				end
+			end
 		end, tick * 1000)
 	end
 	return true
@@ -1069,15 +1078,17 @@ local function castArea(player, row, combat, var)
 		end
 		shootFx(origin, far, row.lance)
 	end
-	if row.warn then
-		for _, stage in ipairs(stages) do
-			for _, t in ipairs(stage) do
-				local pos = Position(centre.x + t.dx, centre.y + t.dy, centre.z)
-				if Tile(pos) and from:isSightClear(pos) then
-					fx(pos, row.warn)
+	if row.warn then -- warnAt: the mark starts this late, so that it ends as the hit lands
+		later(row.warnAt or 0, player:getId(), function()
+			for _, stage in ipairs(stages) do
+				for _, t in ipairs(stage) do
+					local pos = Position(centre.x + t.dx, centre.y + t.dy, centre.z)
+					if Tile(pos) and from:isSightClear(pos) then
+						fx(pos, row.warn)
+					end
 				end
 			end
-		end
+		end)
 	end
 	local pid = player:getId()
 	if row.poisonGround then -- ST1 Worldvine Grasp: the thorns stay in the ground and poison anything inside
