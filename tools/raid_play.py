@@ -19,7 +19,7 @@ server's limit); the extra accounts come from tools/raid_accounts.sh.
                                                         Pilot's damage taken a minute, potions and deaths
 
 Group content by Jay's rules (2026-12-22: the party forms, shops and gets ready in the temple and leaves together; the
-tank draws the boss with Rally Cry; healers keep the tank above 90%), played by the night testers' own code:
+tank holds the boss with Challenge, "exeta res", standing next to it; healers keep the tank above 90%), played by the night testers' own code:
     python tools/raid_play.py group-prep <boss> <n> <level> [tier]  (Pilots logged out) the real player of the level;
                                                         for Floor 2 at Highrest's temple in Floor 2's quest gear
     python tools/raid_play.py open-ways                 (raid server stopped) the Passes of Floors 1 and 2 open
@@ -396,8 +396,9 @@ def phases(n: int, boss: str, since: str, roster=None, run_start=None):
 # top priority tank stays alive". A boss measurement is played by the night testers' own code, pointed at the raid test
 # server, so the two can never drift: tools/nightrun/head.py's Tester (shops, blessings, potions, the spell rotation, a
 # fair client: no test command and 10 frames a second) and tools/nightrun/party.py's Party (ready_up in the temple,
-# at_door, the tank in first, the not-trusted mark). The client's own rules come with it (autopilot.lua: Rally Cry on
-# cooldown for the tank of a boss fight, the others wait for its first cast, healers keep the tank above 90%).
+# at_door, the tank in first, the not-trusted mark). The client's own rules come with it (autopilot.lua: Challenge,
+# "exeta res", for the tank of a boss fight, cast next to it (Jay, 2026-12-24: Rally Cry is now a party speed buff and
+# challenges nothing), the others wait until the tank has it, healers keep the tank above 90%).
 # Only what a night party cannot hold is added here: more than four members, and the way to Floor 2's bosses.
 GROUP = [  # tag (the client's files), character, account (two per account: Canary's limit), class
     ("vanguard", "Pilot Vanguard", "autopilot", "Vanguard"), ("ranger", "Pilot Ranger", "autopilot", "Ranger"),
