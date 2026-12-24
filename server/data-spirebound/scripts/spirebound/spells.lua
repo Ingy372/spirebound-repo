@@ -46,11 +46,11 @@ end
 -- on the same tile, the client often shows only the first (filmed 2026-12-23: Heavy Strike's rank 3 blade never
 -- appeared under the steel arc, and did 200 ms later). By position, so a target that died still shows it.
 SpireSpells.SECOND_LOOK_MS = 180
-local function fxAfter(pos, effect)
+local function fxAfter(pos, effect, ms)
 	if effect and effect ~= 0 then
 		addEvent(function(x, y, z, e)
 			Position(x, y, z):sendMagicEffect(e)
-		end, SpireSpells.SECOND_LOOK_MS, pos.x, pos.y, pos.z, effect)
+		end, ms or SpireSpells.SECOND_LOOK_MS, pos.x, pos.y, pos.z, effect)
 	end
 end
 
@@ -1172,7 +1172,7 @@ local function castArea(player, row, combat, var)
 				if vis.impact2 and row.rankAt == "tiles" then
 					local tile = Tile(pos)
 					if tile and tile:getGround() and not tile:hasProperty(CONST_PROP_BLOCKPROJECTILE) and from:isSightClear(pos) then
-						fxAfter(pos, vis.impact2)
+						fxAfter(pos, vis.impact2, row.rankDelay) -- the waves' own looks run long: their rank look waits for them
 					end
 				end
 			end
