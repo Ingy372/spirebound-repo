@@ -258,6 +258,41 @@
   "plural": "moonscale eels",
   "description": "Caught in Floor 1's waters only at night."
  },
+ "7374": {
+  "name": "highland trout",
+  "plural": "highland trout",
+  "description": "The commonest catch in Floor 2's waters. Cooks as fish."
+ },
+ "7375": {
+  "name": "stone loach",
+  "plural": "stone loaches",
+  "description": "Caught on the stony beds of Floor 2's waters. Cooks as green perch."
+ },
+ "7376": {
+  "name": "ridge char",
+  "plural": "ridge char",
+  "description": "A heavy catch from Floor 2's cold streams. Cooks as salmon."
+ },
+ "7377": {
+  "name": "wind minnow",
+  "plural": "wind minnows",
+  "description": "A quick catch from Floor 2's waters."
+ },
+ "6569": {
+  "name": "silverjaw",
+  "plural": "silverjaws",
+  "description": "A rare hunter of Floor 2's waters."
+ },
+ "3598": {
+  "name": "dusk grayling",
+  "plural": "dusk graylings",
+  "description": "Caught in Floor 2's waters only at night."
+ },
+ "8010": {
+  "name": "old hornback",
+  "plural": "old hornbacks",
+  "description": "The legend of Floor 2's waters."
+ },
  "25930": {
   "name": "Hearthguard Sword",
   "plural": "Hearthguard Swords",
@@ -375,6 +410,78 @@
  "8038": {
   "name": "Climber's Robe",
   "plural": "Climber's Robes",
+  "article": "a",
+  "description": ""
+ },
+ "25915": {
+  "name": "Stairlord's Edge, Ascended",
+  "plural": "Stairlord's Edge, Ascended",
+  "article": "a",
+  "description": ""
+ },
+ "25920": {
+  "name": "Stairlord's Cleaver, Ascended",
+  "plural": "Stairlord's Cleaver, Ascended",
+  "article": "a",
+  "description": ""
+ },
+ "25925": {
+  "name": "Stairlord's Maul, Ascended",
+  "plural": "Stairlord's Maul, Ascended",
+  "article": "a",
+  "description": ""
+ },
+ "12733": {
+  "name": "Stair-Iron Longbow, Ascended",
+  "plural": "Stair-Iron Longbow, Ascended",
+  "article": "a",
+  "description": ""
+ },
+ "16163": {
+  "name": "Stair-Iron Crossbow, Ascended",
+  "plural": "Stair-Iron Crossbow, Ascended",
+  "article": "a",
+  "description": ""
+ },
+ "21158": {
+  "name": "Stair-Iron Spear, Ascended",
+  "plural": "Stair-Iron Spear, Ascended",
+  "article": "a",
+  "description": ""
+ },
+ "12741": {
+  "name": "Wand of the Long Stair, Ascended",
+  "plural": "Wand of the Long Stair, Ascended",
+  "article": "a",
+  "description": ""
+ },
+ "12732": {
+  "name": "Rod of the Long Stair, Ascended",
+  "plural": "Rod of the Long Stair, Ascended",
+  "article": "a",
+  "description": ""
+ },
+ "25916": {
+  "name": "Briarguard Sabre, Awakened, Ascended",
+  "plural": "Briarguard Sabre, Awakened, Ascended",
+  "article": "a",
+  "description": ""
+ },
+ "14246": {
+  "name": "Copsewood Bow, Awakened, Ascended",
+  "plural": "Copsewood Bow, Awakened, Ascended",
+  "article": "a",
+  "description": ""
+ },
+ "25760": {
+  "name": "Wand of Ember Script, Awakened, Ascended",
+  "plural": "Wand of Ember Script, Awakened, Ascended",
+  "article": "a",
+  "description": ""
+ },
+ "27458": {
+  "name": "Thornward Rod, Awakened, Ascended",
+  "plural": "Thornward Rod, Awakened, Ascended",
   "article": "a",
   "description": ""
  }

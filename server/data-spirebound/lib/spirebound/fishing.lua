@@ -84,7 +84,9 @@ end
 -- picture and name and Tibia's fish keep theirs. own item -> the Tibia fish it was until then: it eats the same (the
 -- build gives it that fish's food line), and cooks, counts and stocks a pond as that fish. A fish bought at the inn
 -- or caught before this is still Tibia's fish and still cooks.
-SpireFishing.OWN = { [3597] = 3578, [3732] = 7159, [3594] = 3579, [3731] = 3581, [6574] = 7158, [7373] = 3580 }
+SpireFishing.OWN = { [3597] = 3578, [3732] = 7159, [3594] = 3579, [3731] = 3581, [6574] = 7158, [7373] = 3580,
+	-- Floor 2's seven (Jay approved the pictures, 2026-12-24): trout, loach, char, minnow, silverjaw, grayling, hornback
+	[7374] = 3578, [7375] = 7159, [7376] = 3579, [7377] = 3581, [6569] = 7158, [3598] = 3580, [8010] = 3580 }
 
 -- Pure: the Tibia fish an item cooks as (itself when it is not one of our six)
 function SpireFishing.plain(id)

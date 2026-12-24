@@ -131,6 +131,35 @@ SpireTest.add("WA9 ascension: the weapon becomes its ascended item (its own pict
 	bag:remove()
 end)
 
+SpireTest.add("WA9 ascension: every Floor 1 class weapon ascends onto its own item, which carries its ascended name", function()
+	local hero = holder("starmetal-all", nil)
+	local seen, n = {}, 0
+	for _, w in ipairs(SpireGearData.weapons) do
+		if w.ascendedItem then
+			n = n + 1
+			SpireTest.eq(seen[w.ascendedItem], nil, w.id .. " shares its ascended item with " .. tostring(seen[w.ascendedItem]))
+			seen[w.ascendedItem] = w.id
+			SpireTest.eq(ItemType(w.ascendedItem):getName(), w.awakenedName .. ", Ascended", w.id .. ": every copy of its ascended item has its name")
+			local bag = Game.createItem(2854, 1)
+			local item = bag:addItem(w.base, 1)
+			item:setCustomAttribute("sb_gear", w.id)
+			item:setCustomAttribute("sb_bond", hero:getGuid())
+			SpireGear.setState(item, { tier = 5, awakened = true, famPoints = A.pointsFor(10, w.floor), quality = "average" })
+			A.ascend(item, hero, w.floor + 1, "a test boss")
+			item = bag:getItem(0)
+			SpireTest.eq(item:getId(), w.ascendedItem, w.id .. ": it is on its ascended item")
+			SpireTest.eq(item:getCustomAttribute("sb_gear"), w.id, w.id .. ": still the same weapon")
+			SpireTest.eq(item:getName():find(w.awakenedName .. ", Ascended", 1, true) ~= nil, true, w.id .. ": named " .. item:getName())
+			SpireTest.eq(SpireGear.state(item).ascended and SpireGear.state(item).tier == 5, true, w.id .. ": ascended, still tier 5")
+			local l = kv.scoped(A.KV):get("list") or {}
+			table.remove(l)
+			kv.scoped(A.KV):set("list", l)
+			bag:remove()
+		end
+	end
+	SpireTest.eq(n >= 8, true, n .. " weapons have an ascended item")
+end)
+
 SpireTest.add("WA6 ascension: the live switch is off until the real Floor 2 boss", function()
 	SpireTest.eq(A.LIVE, false, "off")
 	local spot = WorldPoints.temple_hearthgate

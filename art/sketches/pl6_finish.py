@@ -2926,6 +2926,85 @@ BORROWS.update({"highland trout": 3578, "stone loach": 7159, "ridge char": 3579,
 BATCHES["batch19"] = ("Batch 19: Floor 2's seven named fish", B19, [x for n in B19 for x in (BORROWS[n], n)])
 
 
+# ---------------------------------------------------------------- Batch RW, second pass (2026-12-24)
+# Three of Batch RW's keepsakes redrawn on the lead's own send-back: drawn under new names so the approved pictures
+# stay in the game until Jay has seen these beside them.
+@fin("empty wasp comb r2", "item_empty_wasp_comb_r2", None)
+def _(s):
+    """Silhouette: a paper wasp nest hanging from a snapped twig: a banded grey teardrop, torn open down one side to
+    show tiers of empty six-sided cells, one dry leaf still on the twig. Tibia's honeycomb is a gold dripping block."""
+    s.line([(3, 5), (29, 3.4)], 2.2, DARKWOOD, lo=1, hi=5).o(tex=0.4)                        # the twig
+    s.poly([(24, 3), (29, 0.6), (30.6, 4)], HERB, lo=1, hi=4)                                # a dry leaf
+    s.line([(15, 4), (15, 8)], 2.6, PAPER, lo=1, hi=4)                                       # the stalk
+    body = [(15, 6.6), (21, 8.4), (25.6, 13), (26.6, 19), (24, 25), (18.6, 29.4), (13, 29.4), (7.6, 25), (5, 19), (6, 13), (10, 8.4)]
+    s.poly(body, PAPER, lo=2, hi=7).o(tex=0.25)
+    for k, y in enumerate((11, 14, 17, 20, 23, 26)):                                         # the paper bands, lapped like shingles
+        w = (7, 9, 10, 9.6, 8, 5)[k]
+        s.stroke(bez((15.6 - w, y), (15.6, y + 2.2), (15.6 + w, y), 12), -1.5 if k % 2 else -0.9, w=0.6)
+        s.stroke(bez((15.6 - w, y - 1), (15.6, y + 1.2), (15.6 + w, y - 1), 12), 1.0, w=0.5)
+    s.poly([(14, 12), (22, 11), (25, 15), (25, 21), (21.6, 26), (15, 27), (12.6, 22), (14.6, 17)], PAPER, lo=1, hi=3).o(ol=False)   # the torn side
+    for y in range(13, 27, 2):                                                               # tiers of empty cells, brick-set
+        for x in range(15 + ((y // 2) % 2), 25, 2):
+            if (x - 19.2) ** 2 / 26 + (y - 19) ** 2 / 50 < 1:
+                s.px([(x, y)], FELT, 0).o(ol=False)                                          # each cell's empty dark
+                s.px([(x, y - 1)], PAPER, 6).o(ol=False)                                     # under its lit rim
+    s.px(path([(14, 12), (14, 17)]) + path([(13, 22), (15, 27)]), PAPER, 7).o(ol=False)      # the torn paper's pale edge
+    s.px([(12, 21), (11, 23), (13, 27)], PAPER, 3)                                           # curling scraps
+
+
+@fin("mole claw rivet r2", "item_mole_claw_rivet_r2", None)
+def _(s):
+    """Silhouette: a broad ivory digging claw, curved like a sickle and dark at the point, its root sunk in a square
+    iron plate with a domed brass rivet at each corner. Tibia's nail is a straight pin; ours is a claw in smith's work."""
+    claw = bez((11, 17), (15, 2), (30, 6), 24)
+    s.line(claw, (7.4, 1.0), HORN, lo=2, hi=7)                                               # the claw
+    s.stroke([(x + 0.4, y + 1.7) for x, y in claw[3:20]], -1.6, w=0.7)                       # its shaded inner curve
+    s.stroke([(x - 0.6, y - 1.4) for x, y in claw[2:17]], 1.8, w=0.6)                        # the lit ridge
+    for k in (5, 8, 11):
+        x, y = claw[k]
+        s.px(path([_rp((x - 1.6, y + 1.4)), _rp((x + 1.0, y - 2.0))]), HORN, 3).o(ol=False)  # growth rings
+    s.px([_rp(claw[-1]), _rp(claw[-2]), _rp(claw[-3])], DARKIRON, 2)                         # the dark point
+    s.poly([(3, 14.6), (17, 13), (20, 26), (6, 29.4)], IRON, lo=1, hi=6).o(tex=0.3)          # the iron plate
+    s.stroke([(4, 15.4), (16.4, 14)], 1.8, w=0.6)                                            # its lit top edge
+    s.stroke([(7, 28.4), (19, 25.4)], -1.6, w=0.7)
+    s.ell(11.2, 18.4, 4.0, 2.4, DARKIRON, lo=0, hi=3).o(ol=False)                            # the collar the claw is set in
+    for x, y in ((5.6, 17), (15.6, 15.6), (8, 26.6), (17.4, 24)):
+        s.ell(x, y, 1.5, 1.5, BRASS, lo=3, hi=7)                                             # the four rivets
+        s.px([(round(x) - 1, round(y) - 1)], WHITE, 7).o(ol=False)
+    s.px(path([(9, 22), (14, 21)]), DARKIRON, 2).o(ol=False)                                 # the armourer's stamp
+
+
+@fin("alpha's grey pelt r2", "item_alphas_grey_pelt_r2", None)
+def _(s):
+    """Silhouette: a whole wolf pelt hung over a curing pole: the long-muzzled mask with two tall ears and empty eye
+    slits folded over the front, the grey hide falling below it with a white blaze down the spine, the four legs
+    hanging straight and the brush of the tail between the hind pair. Tibia's wolf trophy is a head on a plaque; the
+    Gate Hound's pelt is a red rug laid flat."""
+    s.line([(1, 6), (31, 6)], 2.6, DARKWOOD, lo=1, hi=5).o(tex=0.4)                          # the curing pole
+    s.px([(1, 5), (1, 7), (30, 5), (30, 7)], DARKWOOD, 6)
+    s.line(bez((16, 23), (17.6, 27), (15.6, 31.4), 8), (4.4, 1.8), WOLF, lo=1, hi=5).o(tex=0.6)   # the tail
+    for sx in (-1, 1):
+        s.line([(16 + sx * 7.4, 8), (16 + sx * 11.6, 20)], (4.2, 2.6), WOLF, lo=1, hi=5).o(tex=0.6)   # a foreleg hanging
+        s.line([(16 + sx * 5.6, 21), (16 + sx * 8.6, 29)], (4.2, 2.4), WOLF, lo=1, hi=5).o(tex=0.6)   # a hind leg
+        s.px([(round(16 + sx * 11.6), 20), (round(16 + sx * 11.6), 21), (round(16 + sx * 8.6), 29), (round(16 + sx * 8.6), 30)], WOLF, 0).o(ol=False)   # dark paws
+    s.poly([(8.6, 6), (23.4, 6), (24.6, 15), (23, 24.6), (19, 26), (13, 26), (9, 24.6), (7.4, 15)], WOLF, lo=1, hi=6).o(tex=0.65, grain=(0, 1))   # the hide
+    s.poly([(14.6, 15), (17.4, 15), (18, 25.6), (14, 25.6)], ASHWHITE, lo=3, hi=7).o(tex=0.4, ol=False)   # the white blaze
+    for x in (10, 12, 20, 22):
+        s.stroke([(x, 15), (x + (0.5 if x > 16 else -0.5), 24)], -1.2, w=0.6)                # the fall of the fur
+    s.poly([(11.4, 5), (11, 0.4), (14.6, 4)], WOLF, lo=1, hi=5)                              # tall ears
+    s.poly([(20.6, 5), (21, 0.4), (17.4, 4)], WOLF, lo=1, hi=5)
+    s.px([(12, 2), (12, 3), (20, 2), (20, 3)], FELT, 0).o(ol=False)
+    s.poly([(11, 4.4), (21, 4.4), (20.4, 9), (17.6, 16.6), (14.4, 16.6), (11.6, 9)], WOLF, lo=2, hi=7).o(tex=0.5)   # the mask, long in the muzzle
+    s.px([(12, 7), (13, 8), (14, 8), (20, 7), (19, 8), (18, 8)], FELT, 0).o(ol=False)        # the empty eye slits, slanted
+    s.poly([(15, 10), (17, 10), (17, 15), (15, 15)], ASHWHITE, lo=4, hi=7).o(ol=False)       # the pale muzzle
+    s.px([(15, 15), (16, 15), (16, 16)], FELT, 0).o(ol=False)                                # the nose
+
+
+BRW2 = ["empty wasp comb r2", "mole claw rivet r2", "alpha's grey pelt r2"]
+BORROWS.update({"empty wasp comb r2": 2879, "mole claw rivet r2": 953, "alpha's grey pelt r2": 7394})
+BATCHES["batchrw2"] = ("Batch RW second pass: three keepsakes redrawn", BRW2, [x for n in BRW2 for x in (BORROWS[n], n)])
+
+
 def draw(name):
     s = Fine()
     FIN[name][2](s)

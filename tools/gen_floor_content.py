@@ -429,6 +429,8 @@ def main():
         weights = [45, 25, 12, 8, 5, 4, 0.3]
         rows = []
         items = [3578, 7159, 3579, 3581, 7158, 3580, 3580]
+        if n == 2:      # PL6 (Jay, 2026-12-24: "approve pl6-batch19-floor2-fish-r2"): Floor 2's seven fish on items of
+            items = [7374, 7375, 7376, 7377, 6569, 3598, 8010]      # their own (SpireFishing.OWN: each cooks as the fish above)
         for i, nm in enumerate(fish):
             extra = ", night = true" if i == 5 else (", legendary = true" if i == 6 else "")
             kg = (0.2 * n, 1.0 * n) if i < 6 else (8 * n, 12 * n)

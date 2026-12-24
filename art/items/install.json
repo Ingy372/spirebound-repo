@@ -1036,6 +1036,55 @@
    "label": "Climber's Robe",
    "batch": "climbers",
    "approved": true
+  },
+  {
+   "icon": "item_highland_trout",
+   "item": 7374,
+   "label": "Highland Trout",
+   "batch": "batch19",
+   "approved": true
+  },
+  {
+   "icon": "item_stone_loach",
+   "item": 7375,
+   "label": "Stone Loach",
+   "batch": "batch19",
+   "approved": true
+  },
+  {
+   "icon": "item_ridge_char",
+   "item": 7376,
+   "label": "Ridge Char",
+   "batch": "batch19",
+   "approved": true
+  },
+  {
+   "icon": "item_wind_minnow",
+   "item": 7377,
+   "label": "Wind Minnow",
+   "batch": "batch19",
+   "approved": true
+  },
+  {
+   "icon": "item_silverjaw",
+   "item": 6569,
+   "label": "Silverjaw",
+   "batch": "batch19",
+   "approved": true
+  },
+  {
+   "icon": "item_dusk_grayling",
+   "item": 3598,
+   "label": "Dusk Grayling",
+   "batch": "batch19",
+   "approved": true
+  },
+  {
+   "icon": "item_old_hornback",
+   "item": 8010,
+   "label": "Old Hornback",
+   "batch": "batch19",
+   "approved": true
   }
  ],
  "approved_by": "Jay, 2026-12-23: \"approve pl6-item-icons-55\" (the four batches of 55); \"approve pl6-nine-more-icons\" (Batch 14's seven, the roll-call wisp and the Spire token); \"approve pl6-floor2-gear-17\" (Floor 2's seventeen)"

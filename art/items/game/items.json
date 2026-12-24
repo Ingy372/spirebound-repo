@@ -18,7 +18,7 @@
   },
   {
    "file": "items_4.bmp.lzma",
-   "count": 13
+   "count": 20
   }
  ],
  "pieces": [
@@ -1120,6 +1120,55 @@
    "label": "Climber's Robe",
    "batch": "climbers",
    "sprite": 156
+  },
+  {
+   "name": "item_highland_trout",
+   "item": 7374,
+   "label": "Highland Trout",
+   "batch": "batch19",
+   "sprite": 157
+  },
+  {
+   "name": "item_stone_loach",
+   "item": 7375,
+   "label": "Stone Loach",
+   "batch": "batch19",
+   "sprite": 158
+  },
+  {
+   "name": "item_ridge_char",
+   "item": 7376,
+   "label": "Ridge Char",
+   "batch": "batch19",
+   "sprite": 159
+  },
+  {
+   "name": "item_wind_minnow",
+   "item": 7377,
+   "label": "Wind Minnow",
+   "batch": "batch19",
+   "sprite": 160
+  },
+  {
+   "name": "item_silverjaw",
+   "item": 6569,
+   "label": "Silverjaw",
+   "batch": "batch19",
+   "sprite": 161
+  },
+  {
+   "name": "item_dusk_grayling",
+   "item": 3598,
+   "label": "Dusk Grayling",
+   "batch": "batch19",
+   "sprite": 162
+  },
+  {
+   "name": "item_old_hornback",
+   "item": 8010,
+   "label": "Old Hornback",
+   "batch": "batch19",
+   "sprite": 163
   }
  ]
 }

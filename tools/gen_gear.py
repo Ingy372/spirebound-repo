@@ -131,13 +131,22 @@ BASE_DAMAGE = {3074: (8, 18), 3066: (8, 18), 3075: (13, 25), 3070: (13, 25), 213
 # (Tibia's spoon has a tool action) and Floor 1's six fish. new item -> the Tibia item it stood on and still plays as
 # (the fish eat the same: tools/build_server.py copies the food line too; lib/spirebound/fishing.lua OWN cooks them).
 OWN_ITEM_LIKE = {641: 2815, 637: 2818, 2837: 2821, 638: 2815, 4050: 3468,
-                 3597: 3578, 3732: 7159, 3594: 3579, 3731: 3581, 6574: 7158, 7373: 3580}
+                 3597: 3578, 3732: 7159, 3594: 3579, 3731: 3581, 6574: 7158, 7373: 3580,
+                 7374: 3578, 7375: 7159, 7376: 3579, 7377: 3581, 6569: 7158, 3598: 3580, 8010: 3580}
 OWN_FISH_NAMES = {3597: ("hearth minnow", "hearth minnows", "The commonest catch in Floor 1's waters. Cooks as fish."),
                   3732: ("river perch", "river perches", "Caught in Floor 1's waters. Cooks as green perch."),
                   3594: ("silver carp", "silver carp", "A heavy catch from Floor 1's waters. Cooks as salmon."),
                   3731: ("mudskipper", "mudskippers", "A rare catch from Floor 1's muddy shallows."),
                   6574: ("golden trout", "golden trout", "A rare catch from Floor 1's waters."),
-                  7373: ("moonscale eel", "moonscale eels", "Caught in Floor 1's waters only at night.")}
+                  7373: ("moonscale eel", "moonscale eels", "Caught in Floor 1's waters only at night."),
+                  # Floor 2's seven (Jay, 2026-12-24: "approve pl6-batch19-floor2-fish-r2")
+                  7374: ("highland trout", "highland trout", "The commonest catch in Floor 2's waters. Cooks as fish."),
+                  7375: ("stone loach", "stone loaches", "Caught on the stony beds of Floor 2's waters. Cooks as green perch."),
+                  7376: ("ridge char", "ridge char", "A heavy catch from Floor 2's cold streams. Cooks as salmon."),
+                  7377: ("wind minnow", "wind minnows", "A quick catch from Floor 2's waters."),
+                  6569: ("silverjaw", "silverjaws", "A rare hunter of Floor 2's waters."),
+                  3598: ("dusk grayling", "dusk graylings", "Caught in Floor 2's waters only at night."),
+                  8010: ("old hornback", "old hornbacks", "The legend of Floor 2's waters.")}
 # PL6 (Jay, 2026-12-24: "approve pl6-floor1-class-gear", "approve pl6-climbers-set"): Floor 1's eight class weapons, four
 # class armours and the Climber's shop set stand on items of their own for their pictures. new item -> the Tibia item
 # each stood on and still plays as. Merged into SPARE_LIKE below.
@@ -1770,6 +1779,12 @@ def main():
     for iid, name in own_gear.items():
         plural = name if name.endswith(("Greaves", "Sparks")) else name + ("es" if name.endswith("s") else "s")
         renames[str(iid)] = dict(name=name, plural=plural, article="a", description="")
+    # WA9: an ascended weapon's item carries only that weapon, so every copy has its ascended name (the same words
+    # SpireGear.setState writes on the item; the client's lists read this one)
+    for w in WEAPONS:
+        if w[0] in ASCENDED_ITEM:
+            full = f"{w[7]}, Ascended"
+            renames[str(ASCENDED_ITEM[w[0]])] = dict(name=full, plural=full, article="a", description="")
     (ROOT / "data/item_renames.json").write_text(json.dumps(renames, indent=1) + "\n", encoding="utf-8")
     spares = dict(SPARE_LIKE)
     for wid, _n, _fl, _voc, _fam, _src, base, _aw in WEAPONS:            # WA9: the ascended item plays as the weapon's own

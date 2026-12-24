@@ -1,0 +1,14 @@
+{
+  "id": "pl6-batch-rw-three-redrawn",
+  "title": "Three reward keepsakes redrawn: the Empty Wasp Comb, the Mole-Claw Rivet, the Alpha's Grey Pelt",
+  "kind": "art",
+  "date": "2026-12-24",
+  "status": "open",
+  "ask": "Each is shown beside the picture in the game today. Approve the ones to swap in, or say which keep today's picture.",
+  "recommend": "Approve the wasp comb (a paper nest on its twig, torn open to show the empty cells) and the grey pelt (a wolf pelt hung on a curing pole, mask and all). The rivet is better than today's ball and hook, but I would give its iron plate one more pass before swapping it; say if you like it as it is.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    "art/output/review_batchrw2_old_new.png"
+  ]
+}

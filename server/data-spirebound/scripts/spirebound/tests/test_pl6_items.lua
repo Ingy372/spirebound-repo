@@ -3,6 +3,9 @@
 local FISH = { -- own item, the Tibia fish it was, its fishing id
 	{ 3597, 3578, "hearth_minnow" }, { 3732, 7159, "river_perch" }, { 3594, 3579, "silver_carp" },
 	{ 3731, 3581, "mudskipper" }, { 6574, 7158, "golden_trout" }, { 7373, 3580, "moonscale_eel" },
+	-- Floor 2's seven (Jay approved the pictures, 2026-12-24)
+	{ 7374, 3578, "f2_fish1", 2 }, { 7375, 7159, "f2_fish2", 2 }, { 7376, 3579, "f2_fish3", 2 }, { 7377, 3581, "f2_fish4", 2 },
+	{ 6569, 7158, "f2_fish5", 2 }, { 3598, 3580, "f2_fish6", 2 }, { 8010, 3580, "f2_fish7", 2 },
 }
 
 -- a stand-in for a player's backpack: counts by item, as getItemCount and removeItem see it
@@ -36,7 +39,7 @@ for _, row in ipairs(FISH) do
 	SpireTest.add("PL6 fish: the " .. id .. " on its own item eats, sells and cooks as the fish it was", function()
 		local a, b = ItemType(own), ItemType(plain)
 		local caught
-		for _, r in ipairs(SpireFishing.tables[1]) do
+		for _, r in ipairs(SpireFishing.tables[row[4] or 1]) do
 			if r.id == id then
 				caught = r
 			end
@@ -72,9 +75,9 @@ SpireTest.add("PL6 fish: Tibia's own fish and the higher floors' fish are untouc
 		SpireTest.eq(SpireFishing.OWN[row[2]], nil, "and no fish of ours")
 	end
 	for floor, rows in pairs(SpireFishing.tables) do
-		if floor ~= 1 then
+		if floor > 2 then
 			for _, r in ipairs(rows) do
-				SpireTest.eq(SpireFishing.OWN[r.item], nil, "floor " .. floor .. "'s " .. r.id .. " is not on a Floor 1 fish's item")
+				SpireTest.eq(SpireFishing.OWN[r.item], nil, "floor " .. floor .. "'s " .. r.id .. " is not on a Floor 1 or 2 fish's item")
 			end
 		end
 	end
@@ -120,4 +123,28 @@ SpireTest.add("PL6 papers: one handed out before moves to its own item and keeps
 	local plain = box:addItem(2815, 1)
 	SpireTest.eq(SpireOldCopies.fix(plain), false, "an ordinary scroll is left alone")
 	box:remove()
+end)
+
+SpireTest.add("PL6 fish: Floor 2's waters give seven fish on seven items of their own, and its recipes still cook them", function()
+	local seen, n = {}, 0
+	for _, r in ipairs(SpireFishing.tables[2]) do
+		if r.id:match("^f2_fish") then
+			n = n + 1
+			SpireTest.eq(SpireFishing.OWN[r.item] ~= nil, true, r.name .. " is on an item of its own")
+			SpireTest.eq(seen[r.item], nil, r.name .. " shares its item with " .. tostring(seen[r.item]))
+			seen[r.item] = r.name
+			for _, f1 in ipairs(SpireFishing.tables[1]) do
+				SpireTest.eq(f1.item ~= r.item, true, r.name .. " is not on " .. f1.name .. "'s item")
+			end
+		end
+	end
+	SpireTest.eq(n, 7, "seven fish")
+	-- every fish a recipe of any floor asks for can still be met from Floor 2's catch where it could before
+	local cooksAs = {}
+	for own in pairs(seen) do
+		cooksAs[SpireFishing.plain(own)] = true
+	end
+	for _, plain in ipairs({ 3578, 7159, 3579, 3581, 7158, 3580 }) do
+		SpireTest.eq(cooksAs[plain], true, "a Floor 2 fish still cooks as " .. ItemType(plain):getName())
+	end
 end)
