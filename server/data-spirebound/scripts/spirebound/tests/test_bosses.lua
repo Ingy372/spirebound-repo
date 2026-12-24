@@ -207,8 +207,10 @@ SpireTest.add("Axe-Lord: the mechanics come in order, never two big ones at once
 		local n = #seen
 		SpireBoss.axeLordMechanics(boss, state, 1017)
 		SpireTest.eq(#seen, n, "no cleave right on top of it")
-		SpireBoss.axeLordMechanics(boss, state, 1030)
-		SpireTest.eq(seen[#seen].yell == "Stand back from the blade!" and seen[#seen].danger ~= nil, true, "15 s later: Whirl")
+		SpireBoss.axeLordMechanics(boss, state, 1015 + SpireBoss.AXE.BIG_GAP - 1)
+		SpireTest.eq(seen[#seen].yell ~= "Stand back from the blade!", true, "not before BIG_GAP")
+		SpireBoss.axeLordMechanics(boss, state, 1015 + SpireBoss.AXE.BIG_GAP)
+		SpireTest.eq(seen[#seen].yell == "Stand back from the blade!" and seen[#seen].danger ~= nil, true, "BIG_GAP later: Whirl")
 	end)
 	SpireBoss.telegraph, SpireBoss.playersInArea = real, realPlayers
 	if not ok then error(err) end
@@ -306,4 +308,14 @@ SpireTest.add("private hall: an offline member is locked at login, an online one
 	SpireBoss.lockFor(name, 3, 12345)
 	SpireTest.eq(tonumber(kv.scoped(SpireBoss.LOCK_PENDING):get(name .. ":3")), 12345, "saved for the next login")
 	kv.scoped(SpireBoss.LOCK_PENDING):remove(name .. ":3")
+end)
+
+SpireTest.add("enrage: the time a boss spends winding up does not bring its enrage closer (raid run, 2026-12-23)", function()
+	local st = { started = 1000, headcount = 8 }
+	local at = 1000 + Floors.enrageSeconds(8)
+	SpireTest.eq(SpireBoss.enrageMultiplier(st, at + 1) > 1, true, "no wind-ups: enraged on time")
+	st.windSpent = 45000
+	SpireTest.eq(SpireBoss.enrageMultiplier(st, at + 1), 1, "45 s of wind-ups: not yet")
+	SpireTest.eq(SpireBoss.enrageMultiplier(st, at + 46) > 1, true, "45 s later it is")
+	SpireTest.eq(SpireBoss.AXE.BIG_GAP, 22, "the Axe-Lord's big mechanics 22 s apart")
 end)

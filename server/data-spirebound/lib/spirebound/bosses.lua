@@ -158,7 +158,9 @@ function SpireBoss.enrageMultiplier(state, now)
 	if not state.started then
 		return 1
 	end
-	local enrageAt = state.started + Floors.enrageSeconds(state.headcount or 1)
+	-- the time the boss spent winding up warned mechanics does not count (the raid's run of 2026-12-23: the mechanics
+	-- stretched the fight and the enrage climbed to x4.5 before it ended)
+	local enrageAt = state.started + Floors.enrageSeconds(state.headcount or 1) + math.floor((state.windSpent or 0) / 1000)
 	if now < enrageAt then
 		return 1
 	end
@@ -378,6 +380,8 @@ function SpireBoss.telegraph(bossId, spec)
 	local landAt = systemTime() + ms
 	if spec.pause and SpireBoss.fights[bossId] then
 		local st = SpireBoss.fights[bossId]
+		local from = math.max(systemTime(), st.windUntil or 0) -- (overlapping wind-ups are counted once)
+		st.windSpent = (st.windSpent or 0) + math.max(0, landAt - from)
 		st.windUntil = math.max(st.windUntil or 0, landAt)
 	elseif spec.pause then
 		SpireBoss.winds[bossId] = math.max(SpireBoss.winds[bossId] or 0, landAt)

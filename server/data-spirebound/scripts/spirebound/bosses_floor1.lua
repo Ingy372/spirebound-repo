@@ -216,7 +216,8 @@ SpireBoss.AXE = {
 	CLOSER_MS = 3000, CLOSER = { -180, -280 }, CLOSER_R = 2, -- 2. Come Closer: teal within 2 of him, the rest of the hall is hit
 	WHIRL_MS = 3000, WHIRL = { -250, -400 }, WHIRL_R = 2, -- 3. Whirl: orange within 2 of him
 	CUT_MS = 2000, CUT = { -200, -320 }, CUT_WAVES = 3, CUT_GAP = 4, -- 4. The Stair Cut: diagonal stripes, three waves
-	BIG_GAP = 15, -- seconds between big mechanics: phase 2 Come Closer, Whirl; phase 3 Come Closer, Whirl, Stair Cut
+	BIG_GAP = 22, -- seconds between big mechanics: phase 2 Come Closer, Whirl; phase 3 Come Closer, Whirl, Stair Cut
+	-- (was 15: the raid's eight at level 30 spent phase 2 walking in and out and lost two thirds of their damage)
 	FIRST_BIG = 5, -- the first big one comes this long after a phase starts
 	CUT_NEAR = 7, -- stripes are drawn within this many tiles of a player (the hall is 28 by 22)
 }
@@ -315,7 +316,7 @@ function SpireBoss.axeLordMechanics(boss, state, now)
 		return
 	end
 	local id = boss:getId()
-	-- the big mechanics, from phase 2 on, one every 15 s in turn
+	-- the big mechanics, from phase 2 on, one every BIG_GAP (22 s) in turn
 	if state.phase >= 2 then
 		if f.bigPhase ~= state.phase then
 			f.bigPhase, f.nextBig = state.phase, now + A.FIRST_BIG

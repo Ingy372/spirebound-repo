@@ -112,7 +112,7 @@ Every warned mechanic: the orange circle means leave that tile, the teal circle 
 |---|---|---|---|---|---|---|
 | Axe-Lord of the Stair | Marked Cleave (every 8 s; was a 1-tile mark every 6 s) | step off the orange 3x3 | 2.0 s | 150-260 | 88% / 64% / 50% | 66% / 43% / 32% |
 | Axe-Lord of the Stair | Come Closer (phases 2-3) | stand on the teal ring within 2 of him | 3.0 s | 180-280 | 95% / 69% / 54% | 71% / 46% / 34% |
-| Axe-Lord of the Stair | Whirl (phases 2-3, 15 s after Come Closer) | get off the orange within 2 of him | 3.0 s | 250-400 | 136% / 99% / 78% | 101% / 66% / 49% |
+| Axe-Lord of the Stair | Whirl (phases 2-3, 22 s after Come Closer) | get off the orange within 2 of him | 3.0 s | 250-400 | 136% / 99% / 78% | 101% / 66% / 49% |
 | Axe-Lord of the Stair | The Stair Cut (phase 3, three waves 4 s apart) | step onto the teal stripe each wave | 2.0 s | 200-320 | 108% / 79% / 62% | 81% / 53% / 39% |
 | Gate Hound | The Howl (every 20 s) | step in to his side, out to 3, or behind a pillar | 2.0 s | 120-220 | 75% / 54% / 43% | 56% / 36% / 27% |
 | Gate Hound | Lunge (every 15 s, at the furthest within 3-8) | step sideways out of the orange lane | 2.0 s | 100-180 | 61% / 44% / 35% | 46% / 30% / 22% |
