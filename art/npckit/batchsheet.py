@@ -22,6 +22,8 @@ BATCHES = {
                                  "gardener": "A"}),
     # the house staff's other look (the game gives each a man's and a woman's)
     "six_other": ("batch6", "batch6", {"cook": "B2", "doorkeeper": "E2", "bard": "B2", "gardener": "A2"}),
+    # AI2i2: the lead's pick of the Unrelieved Watchman
+    "watchman": ("ai2i2", "ai2i2", {"watchman": "A"}),
 }
 Z, CROP = 6, (16, 20, 64, 64)                       # the figure's part of the 64 x 64 frame
 GREY, WHITE, DIM = (128, 128, 128), (255, 255, 255), (220, 220, 220)
@@ -29,7 +31,7 @@ GREY, WHITE, DIM = (128, 128, 128), (255, 255, 255), (220, 220, 220)
 
 def sheet(batch, folder, table, picks):
     os.environ["PL5_TABLE"] = table
-    T = importlib.import_module(table).S
+    T = (lambda m: getattr(m, 'S', None) or m.M)(importlib.import_module(table))
     cw, ch = (CROP[2] - CROP[0]) * Z, (CROP[3] - CROP[1]) * Z
     gap, mid, rh = 12, 48, ch + 52
     W = 8 + 4 * cw + 2 * gap + mid + 8
@@ -59,7 +61,7 @@ def sheet(batch, folder, table, picks):
 def views(batch, folder, table, picks):
     """Every pick facing S E N W at 3x with the east walk at game size under (for the lead's fault check)."""
     os.environ["PL5_TABLE"] = table
-    T = importlib.import_module(table).S
+    T = (lambda m: getattr(m, 'S', None) or m.M)(importlib.import_module(table))
     G = 64 * 3
     rh = G + 80
     im = Image.new("RGB", (8 + 4 * G + 8, 30 + rh * len(picks)), GREY)

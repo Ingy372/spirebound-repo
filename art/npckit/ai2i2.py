@@ -2,7 +2,8 @@
 guard still on his last watch on the Fallen Bastion's walls, his lantern long out, a halberd he lowers when a second
 climber comes near. Of the six only he stands on two legs (the others are a hedgehog, a badger, a heron, a fox and a
 stone golem). Three rough looks from the kit, in a ghost's pale cold tones, each beside the closest Tibia look; he
-must not read as the Iron Shade (black plate, violet fire) or the Watchguard."""
+must not read as the Iron Shade (black plate, violet fire) or the Watchguard.
+The lead's pick (2026-12-24): A."""
 M = {}
 GHOST = dict(torso="ghost", arms="ghost", legs="ghost_dim", boots="ghost_dim", hand="ghost", cuff="ghost_dim",
              belt="ghost_dim", buckle="ghost_dim", helm="ghost", wood="ghost_dim", steel="ghost", iron="ghost_dim")
