@@ -496,6 +496,27 @@ function handlers.say()
     end
 end
 
+-- (f2_stable proof, 2026-12-23: Ropemaker Iwan, pacing a tile round his spot behind the counter, let every "hi" go
+-- unanswered; on a test copy a failed "hi" reached no NPC script at all, so the engine dropped it, it seems, while he
+-- stood a step too far) greet an NPC as a player does: wait until it is within reach, then speak:
+-- { "do": "greet", "npc": "Ropemaker Iwan", "text": "hi", "within": 2, "timeout": 20 }
+function handlers.greet(player)
+    local me = player:getPosition()
+    local npc
+    for _, c in ipairs(g_map.getSpectators(me, false) or {}) do
+        if c:isNpc() and c:getName() == step.npc then npc = c end
+    end
+    local d = npc and npc:getPosition().z == me.z and dist(me, npc:getPosition()) or nil
+    if not stepData.sent and ((d and d <= (step.within or 2)) or now() - stepT > (step.timeout or 20)) then
+        talk(step.text or 'hi')
+        stepData.sent, stepData.sentAt = true, now()
+        log('greet: "' .. (step.text or 'hi') .. '" to ' .. tostring(step.npc) .. ' ' .. (d and (d .. ' tiles off')
+            or 'not in sight') .. (now() - stepT > 0.5 and (' after waiting ' .. math.floor(now() - stepT) .. ' s') or ''))
+    elseif stepData.sent and now() - stepData.sentAt > 1.5 then
+        nextStep()
+    end
+end
+
 -- (mount checks) press the mount key as a player does (Ctrl+R): up if down, down if up; the log says which
 function handlers.mountkey()
     local me = g_game.getLocalPlayer()

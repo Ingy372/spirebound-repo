@@ -590,7 +590,8 @@ class Tester:
             self.wd.trouble(self, "npc_missing", f"no {npc_name} on the town map")
             return []
         self.to_npc(pos, f"to {npc_name}")
-        st = self.play([{"do": "say", "text": "hi"}, {"do": "wait", "seconds": 2}], f"hi {npc_name}")
+        st = self.play([{"do": "greet", "npc": npc_name, "text": "hi", "within": 2, "timeout": 12},
+                        {"do": "wait", "seconds": 2}], f"hi {npc_name}")
         self.heard_all = list(self.messages(st))     # every line of the conversation, the game's status lines too
         heard = [m for m in self.messages(st) if m.startswith(npc_name)]
         if not heard:
@@ -608,7 +609,9 @@ class Tester:
                 # his chatter came through) by name from the second try: the game's greeting rule (npc_pick.lua) lets a
                 # player pick an NPC by saying its name
                 greet = "hi" if n_ == 0 else f"hi {npc_name.split()[-1].lower()}"
-                st = self.play([{"do": "wait", "seconds": 6 if n_ else 1}, {"do": "say", "text": greet},
+                # (2026-12-23) said once the NPC is within 2 tiles (a pacing shopkeeper a step too far hears nothing)
+                st = self.play([{"do": "wait", "seconds": 6 if n_ else 1},
+                                {"do": "greet", "npc": npc_name, "text": greet, "within": 2, "timeout": 20},
                                 {"do": "wait", "seconds": 2}], f"hi {npc_name} again")
                 self.heard_all = list(self.messages(st))
                 heard = [m for m in self.messages(st) if m.startswith(npc_name)]
