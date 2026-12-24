@@ -1,0 +1,18 @@
+{
+  "id": "f2-look-fixes-2",
+  "title": "Floor 2: Dustwind Steppe's hedges, and grey slabs gone from Floor 1's Smugglers' Ridge",
+  "kind": "map",
+  "date": "2026-12-23",
+  "status": "fyi",
+  "ask": "For your information: the Steppe's hedges are real thickets instead of rows of bushes, and stray grey slabs on two Floor 1 grounds are pebbles now. No monsters or paths changed.",
+  "recommend": "",
+  "old": [
+    ".local/scratch/f2/v/old/6_steppe.png",
+    ".local/review/floor2_look/floor1_smugglers_ridge_before.png"
+  ],
+  "new": [
+    ".local/review/floor2_look/6_steppe.png",
+    ".local/review/floor2_look/floor1_smugglers_ridge.png"
+  ],
+  "pictures": []
+}
