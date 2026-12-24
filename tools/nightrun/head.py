@@ -604,14 +604,19 @@ class Tester:
                 s_["near"], s_["npc"], s_["within"] = list(pos), npc_name, 1
             self.play(steps, f"closer to {npc_name}")
             for n_ in range(3):                      # and again a few seconds later, as a player does
-                st = self.play([{"do": "wait", "seconds": 6 if n_ else 1}, {"do": "say", "text": "hi"},
+                # (f2_stable proof, 2026-12-23: Ropemaker Iwan let four plain "hi"s from beside his counter go by while
+                # his chatter came through) by name from the second try: the game's greeting rule (npc_pick.lua) lets a
+                # player pick an NPC by saying its name
+                greet = "hi" if n_ == 0 else f"hi {npc_name.split()[-1].lower()}"
+                st = self.play([{"do": "wait", "seconds": 6 if n_ else 1}, {"do": "say", "text": greet},
                                 {"do": "wait", "seconds": 2}], f"hi {npc_name} again")
                 self.heard_all = list(self.messages(st))
                 heard = [m for m in self.messages(st) if m.startswith(npc_name)]
                 if heard:
                     break
             if heard:
-                self.note(f"{npc_name} answered only from closer: not from {where}, yes from {here(st)}")
+                self.note(f"{npc_name} answered only from closer: not from {where}, yes from {here(st)}"
+                          + ("" if greet == "hi" else f" (and only when named: '{greet}')"))
         if not heard:
             self.wd.trouble(self, "npc_silent", f"{npc_name} did not answer 'hi', even from next to it")
             return []
@@ -1011,6 +1016,7 @@ class Tester:
         said = " ".join(m for m in self.messages(st) if m.startswith(who))
         if not said:          # (proof 2026-12-23: Miller Agna, greeted fine at the start, said nothing at the report) once more
             self.to_npc(pos, f"to {who}, again", who)
+            talk[0] = {"do": "say", "text": f"hi {who.split()[-1].lower()}"}   # by name (npc_pick.lua), as in converse
             st = self.play([{"do": "closeui"}, {"do": "wait", "seconds": 2}] + talk, label + ", again")
             said = " ".join(m for m in self.messages(st) if m.startswith(who))
         return said

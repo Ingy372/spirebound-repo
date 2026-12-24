@@ -118,11 +118,38 @@ def everyone(steps_for, label, limit=1800):
     return out
 
 
+def _connector(here, goal):
+    """(hl19 proof, 2026-12-23: a tester on the Bone Mesa, one level above the Downs, walked straight at the Downs and
+    stood STUCK all proof) a way between two levels next to each other: the ramp or stairs (waypoints ramp_*, stairs_*,
+    stair_*, ladder_*: the tile on the lower level, as autopilot.plan_steps reads them) that both ends can walk to,
+    the shortest way round first. (point, kind) or None."""
+    low = max(here[2], goal[2])
+    down = goal[2] > here[2]
+    cands = [v for k, v in wp().items() if k.split("_")[0] in ("ramp", "stairs", "stair", "ladder")
+             and not k.endswith(("_src", "_s")) and v[2] == low]
+    cands.sort(key=lambda p: abs(p[0] - here[0]) + abs(p[1] - here[1]) + abs(p[0] - goal[0]) + abs(p[1] - goal[1]))
+    for st in cands[:6]:
+        if down:
+            top, arrive = (st[0], st[1], st[2] - 1), (st[0], st[1] + 1, st[2])
+        else:
+            top, arrive = st, (st[0], st[1] - 1, st[2] - 1)
+        if planner().path(tuple(here), top, allow_end=True, lim=400) is not None \
+                and planner().path(arrive, tuple(goal), allow_end=True, lim=400) is not None:
+            return st, ("down" if down else "up")
+    return None
+
+
 def walk_steps(here, goal, fight=True):
-    """A planned walk on one floor, as short hops."""
+    """A planned walk on one floor, as short hops; one level up or down by the ramp or stairs both ends reach."""
     if here[2] != goal[2]:
+        c = abs(here[2] - goal[2]) == 1 and _connector(here, goal)
+        if c:
+            st, kind = c
+            steps = segment_steps(kind, st, here)
+            after = (st[0], st[1] + 1, st[2]) if kind == "down" else (st[0], st[1] - 1, st[2] - 1)
+            return steps + walk_steps(after, goal, fight)
         return [{"do": "walk", "to": list(goal), "fight": fight, "timeout": 60}]
-    path = planner().path(tuple(here), tuple(goal), lim=400)
+    path = planner().path(tuple(here), tuple(goal), lim=400, allow_end=True)
     if path is None:
         return [{"do": "walk", "to": list(goal), "fight": fight, "timeout": 90}]
     return [{"do": "walk", "to": list(p), "fight": fight, "timeout": 60} for p in AP.hops(path)]
