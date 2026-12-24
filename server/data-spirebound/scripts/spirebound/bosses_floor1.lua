@@ -528,11 +528,8 @@ function death.onDeath(creature, corpse, killer, mostDamageKiller, unjustified, 
 		if def.payEach then
 			SpireBoss.payCredited(credit, def.payEach, creature:getName())
 		end
-		for _, name in ipairs(credit) do -- helpers share the 20-hour lock the summoner took
-			local p = Player(name)
-			if p then
-				p:kv():scoped("spirebound-bosslock"):set(tostring(def.floor or 1), now)
-			end
+		for _, name in ipairs(credit) do -- helpers share the 20-hour lock the summoner took (offline ones too)
+			SpireBoss.lockFor(name, def.floor or 1, now)
 			SpireHouses.awardSigil(name, creature:getName())
 		end
 		logger.info("[Spirebound] summoned {} killed; credit: {}", creature:getName(), table.concat(credit, ", "))
@@ -578,11 +575,19 @@ function death.onDeath(creature, corpse, killer, mostDamageKiller, unjustified, 
 	end
 	if state.private then -- a private repeat kill: lock the party out for 20 hours, no world-first actions
 		SpireBoss.privateBusy[def.floor] = nil
-		for _, name in ipairs(state.private.members) do
-			local p = Player(name)
-			if p then
-				p:kv():scoped("spirebound-bosslock"):set(tostring(def.floor), now)
-				p:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Private victory! You may face this hall alone again in 20 hours.")
+		-- every member and everyone credited, online or not (exploit review CR8: a member who logged out after their last
+		-- hit was paid at login and never locked)
+		local locked = {}
+		for _, list in ipairs({ state.private.members, credit }) do
+			for _, name in ipairs(list) do
+				if not locked[name] then
+					locked[name] = true
+					SpireBoss.lockFor(name, def.floor, now)
+					local p = Player(name)
+					if p then
+						p:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Private victory! You may face this hall alone again in 20 hours.")
+					end
+				end
 			end
 		end
 		for _, name in ipairs(credit) do
@@ -648,10 +653,34 @@ function enrage.onHealthChange(creature, attacker, primaryDamage, primaryType, s
 end
 enrage:register()
 
+-- The private hall's 20-hour lock for a character, now if online, else at their next login (CR8)
+SpireBoss.LOCK_PENDING = "spirebound-bosslock-pending"
+function SpireBoss.lockFor(name, floor, when)
+	local p = Player(name)
+	if p then
+		p:kv():scoped("spirebound-bosslock"):set(tostring(floor), when)
+	else
+		kv.scoped(SpireBoss.LOCK_PENDING):set(name .. ":" .. floor, when)
+	end
+end
+
+function SpireBoss.applyPendingLocks(player)
+	local store, name = kv.scoped(SpireBoss.LOCK_PENDING), player:getName()
+	for floor = 1, 10 do
+		local when = store:get(name .. ":" .. floor)
+		if when then
+			local mine = player:kv():scoped("spirebound-bosslock")
+			mine:set(tostring(floor), math.max(tonumber(mine:get(tostring(floor))) or 0, tonumber(when) or 0))
+			store:remove(name .. ":" .. floor)
+		end
+	end
+end
+
 local login = CreatureEvent("SpireBossLogin")
 function login.onLogin(player)
 	player:registerEvent("SpireBossEnrage")
 	SpireBoss.applyPending(player) -- titles earned while offline
+	SpireBoss.applyPendingLocks(player) -- a private hall's lock taken while offline
 	return true
 end
 login:register()

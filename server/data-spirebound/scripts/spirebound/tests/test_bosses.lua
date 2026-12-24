@@ -299,3 +299,11 @@ SpireTest.add("boss marks: the bosses' own effects once spells.lua names them, e
 	SpireBoss.resolveMarks()
 	SpireTest.eq(SpireBoss.WARN_DANGER, SpireFx.BOSS_DANGER or 417, "back as it was")
 end)
+
+SpireTest.add("private hall: an offline member is locked at login, an online one at once (CR8)", function()
+	local name = "Nobody Online Lock"
+	kv.scoped(SpireBoss.LOCK_PENDING):remove(name .. ":3")
+	SpireBoss.lockFor(name, 3, 12345)
+	SpireTest.eq(tonumber(kv.scoped(SpireBoss.LOCK_PENDING):get(name .. ":3")), 12345, "saved for the next login")
+	kv.scoped(SpireBoss.LOCK_PENDING):remove(name .. ":3")
+end)

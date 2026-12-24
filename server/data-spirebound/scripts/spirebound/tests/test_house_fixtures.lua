@@ -73,3 +73,21 @@ SpireTest.add("hearthgate: every door is an ordinary door", function()
 	if doors < 20 then error("only " .. doors .. " doors found in Hearthgate") end
 	if #bad > 0 then error("locked doors: " .. table.concat(bad, "; ", 1, math.min(#bad, 5))) end
 end)
+
+SpireTest.add("fixture items keep their shop mark and their own name through a save and a restore (CR8)", function()
+	local bag = Game.createItem(2854, 1)
+	local it = bag:addItem(3031, 7)
+	it:setCustomAttribute("sb_shop", "lantern_gold")
+	it:setAttribute(ITEM_ATTRIBUTE_NAME, "festival coin")
+	local m, a = SpireFixtureItems.marksOf(it)
+	local store = kv.scoped("spirebound-test-fixture-marks")
+	store:set("rec", { { i = 1, id = it:getId(), n = it:getCount(), m = m, a = a } })
+	local e = store:get("rec")[1]
+	local back = bag:addItem(e.id, e.n)
+	SpireFixtureItems.putMarks(back, e.m, e.a)
+	SpireTest.eq(back:getCustomAttribute("sb_shop"), "lantern_gold", "the shop mark is back")
+	SpireTest.eq(back:getName(), "festival coin", "its own name is back")
+	SpireTest.eq(back:getCount(), 7, "and its count")
+	store:remove("rec")
+	bag:remove()
+end)

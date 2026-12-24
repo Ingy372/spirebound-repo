@@ -59,6 +59,33 @@ local function extras(tile)
 	return out
 end
 
+-- An item's own marks and words, kept with it (exploit review CR8: a Spire Shop item came back without its shop mark
+-- after a restart and could then be sold). The marks are every one our scripts write; the words are its own name,
+-- description and the like.
+SpireFixtureItems.MARKS = { "sb_shop", "sb_token", "sb_keepsake", "sb_reward", "sb_gear", "sb_tier", "sb_fam", "sb_awake",
+	"sb_bond", "sb_quality", "sb_ascended", "sb_ascended_by", "sb_rested", "sb_reissued", "sb_secret", "sb_dish_q", "sb_cook",
+	"sb_record", "sb_hr_record", "sb_entry", "sb_chest", "spire_ff_owner", "spire_ff_floor", "spire_lb_owner", "spire_lb_floor",
+	"unWrapId" }
+SpireFixtureItems.ATTRS = { ITEM_ATTRIBUTE_NAME, ITEM_ATTRIBUTE_DESCRIPTION, ITEM_ATTRIBUTE_ARTICLE, ITEM_ATTRIBUTE_PLURALNAME,
+	ITEM_ATTRIBUTE_ACTIONID, ITEM_ATTRIBUTE_TEXT, ITEM_ATTRIBUTE_TIER }
+
+function SpireFixtureItems.marksOf(it)
+	local m, a = {}, {}
+	for _, key in ipairs(SpireFixtureItems.MARKS) do
+		local v = it:getCustomAttribute(key)
+		if v ~= nil then table.insert(m, { k = key, v = v }) end
+	end
+	for _, key in ipairs(SpireFixtureItems.ATTRS) do
+		if it:hasAttribute(key) then table.insert(a, { k = key, v = it:getAttribute(key) }) end
+	end
+	return m, a
+end
+
+function SpireFixtureItems.putMarks(it, m, a)
+	for _, e in ipairs(a or {}) do it:setAttribute(e.k, e.v) end
+	for _, e in ipairs(m or {}) do it:setCustomAttribute(e.k, e.v) end
+end
+
 function SpireFixtureItems.save()
 	if not next(SpireFixtureItems.base) then
 		return 0 -- not started yet: never save the map's own furniture as an owner's
@@ -70,7 +97,8 @@ function SpireFixtureItems.save()
 			for i, p in ipairs(info.fixtures) do
 				local t = Tile(Position(p[1], p[2], p[3]))
 				for _, it in ipairs(t and extras(t) or {}) do
-					table.insert(rec, { i = i, id = it:getId(), n = it:getCount() })
+					local m, a = SpireFixtureItems.marksOf(it)
+					table.insert(rec, { i = i, id = it:getId(), n = it:getCount(), m = #m > 0 and m or nil, a = #a > 0 and a or nil })
 					n = n + 1
 				end
 			end
@@ -90,7 +118,9 @@ function SpireFixtureItems.restore()
 		local rec = info.fixtures and store():get(tostring(hid))
 		for _, e in ipairs(rec or {}) do
 			local p = info.fixtures[e.i]
-			if p and Game.createItem(e.id, math.max(1, e.n or 1), Position(p[1], p[2], p[3])) then
+			local it = p and Game.createItem(e.id, math.max(1, e.n or 1), Position(p[1], p[2], p[3]))
+			if it then
+				SpireFixtureItems.putMarks(it, e.m, e.a)
 				n = n + 1
 			end
 		end
