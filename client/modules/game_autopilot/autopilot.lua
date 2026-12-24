@@ -2584,6 +2584,13 @@ local function marked(p)
     local u = p and marks[p.x .. ':' .. p.y .. ':' .. p.z]
     return u ~= nil and now() < u
 end
+-- (boss mechanics step 5, 2026-12-23) a marked tile can stay harmful after it lands (Ironpurse's caltrops lie 10 s and
+-- hurt 30-50 a second), and the marks come only once: a landed mark is kept 12 s more as a tile not to step onto
+local LINGER = 12
+local function lingering(p)
+    local u = p and marks[p.x .. ':' .. p.y .. ':' .. p.z]
+    return u ~= nil and now() >= u and now() < u + LINGER
+end
 -- (boss mechanics, 2026-12-23) "pilot safe: x,y,z ... in ms": the tiles to stand on until the blow lands (the Axe-Lord's
 -- Come Closer, the Stair Cut's safe stripe); safe: "x:y:z" -> until when. marksOff: the planted run with both rules off
 -- (a { "do": "marks", "off": true } step), which must do clearly worse
@@ -2629,7 +2636,9 @@ local function smokeDodge(player)
     if now() - smokeAt < 0.5 then return true end -- the step is under way
     local me = player:getPosition()
     local here = g_map.getTile(me)
-    if not here or not smoky(here) then return now() - smokeAt < 0.8 end
+    -- a landed mark under it too, unless safe tiles are called (the Axe-Lord's Come Closer wants it beside him)
+    local onOld = lingering(me) and now() > safeUntil
+    if not here or not (smoky(here) or onOld) then return now() - smokeAt < 0.8 end
     smokeSeen = smokeSeen + 1
     local best, score
     -- a tile next to you first; further (up to 4, boss mechanics 2026-12-23: a 3x3 cleave and a 5x5 whirl) when the
@@ -2640,7 +2649,8 @@ local function smokeDodge(player)
             local tile = (dx ~= 0 or dy ~= 0) and g_map.getTile(to)
             if tile and tile:isWalkable() and not tile:getTopCreature() and not smoky(tile) then
                 local s = math.abs(dx) + math.abs(dy) + 10 * (math.max(math.abs(dx), math.abs(dy)) - 1)
-                if not score or s < score then best, score = to, s end
+                    + (lingering(to) and (smoky(here) and 40 or 999) or 0)   -- off an old mark: only onto clean ground
+                if s < 999 and (not score or s < score) then best, score = to, s end
             end
         end
     end
