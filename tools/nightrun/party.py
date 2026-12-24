@@ -133,7 +133,7 @@ class Party:
             th.join()
         if errs:
             self.note("trouble", during=label, errors=errs)
-        if stopped or any(t.stop_flag.is_set() for t in self.members()):
+        if stopped or any(getattr(t, "stop_flag", None) and t.stop_flag.is_set() for t in self.members()):
             # (N1, 2026-12-23: stopped at 17:49, the party went round its loops for 40 minutes, each step refused) a
             # stop in any member stops the party
             raise HD.StopRun()
