@@ -140,5 +140,9 @@ Every warned mechanic: the red fangs (effect 448) mean leave that tile, the roun
 | Old Bellwether | Bell Charge (every 15 s) | out of the lane | 2.0 s | 80-140 | 47% / 35% / 27% | 35% / 23% / 17% |
 | Sunscale | Sun Glare (every 18 s, 2-4 tiles out) | in close, on the teal | 3.0 s | 70-120 | 41% / 30% / 23% | 30% / 20% / 15% |
 
+## The Vanguard's challenge and Rally Cry (2026-12-24)
+- **Challenge** (words "exeta res"): level 20, 30 mana, every 2 s; every wild monster in the 3x3 around the Vanguard, bosses included, walks to them and attacks only them for 6 s. These are Tibia's own numbers for its challenge spell; the hold is Jay's (2026-12-23). A 7x7 upgrade comes later from a quest (FB22).
+- **Rally Cry**: level 15, 40 mana, every 25 s; the Vanguard and their party within 4 tiles move 25% faster for 8 s and are freed from slows. It challenges nothing. Up for about a third of the time: weaker and shorter than the Arcanist's Tailwind (level 40), and no damage shield, so it does not double the Standard of Defiance (Claude's call, Jay can veto).
+
 ## Checks
 All checks pass.

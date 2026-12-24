@@ -86,7 +86,7 @@ SpireTest.add("AI4: the mender's heal and the shieldbearer's taunt are read from
 	local heal = SC.spell(D.roles.mender.heal)
 	local taunt = SC.spell(D.roles.shieldbearer.taunt)
 	SpireTest.eq(heal ~= nil and heal.kind == "heal_target", true, "Mend Other is a heal on another")
-	SpireTest.eq(taunt ~= nil and taunt.kind == "taunt", true, "Rally Cry is a taunt")
+	SpireTest.eq(taunt ~= nil and taunt.kind == "taunt", true, "Challenge is a taunt")
 	local a = SC.healAmount(30, heal)
 	local ml = math.floor(30 * D.MAGIC_PER_LEVEL)
 	local full = (30 / 5 + ml * heal.min + heal.base + 30 / 5 + ml * heal.max + heal.base * 2) / 2

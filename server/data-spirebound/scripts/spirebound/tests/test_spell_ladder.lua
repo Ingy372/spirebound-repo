@@ -9,6 +9,7 @@ local CLOCK = {
 		{ 12, "Crescent Cut" },
 		{ 15, "Rally Cry" },
 		{ 18, "Whirlwind" },
+		{ 20, "Challenge" },
 		{ 21, "Iron Reach" },
 		{ 23, "Charge" },
 		{ 26, "Bloodoath Strike" },

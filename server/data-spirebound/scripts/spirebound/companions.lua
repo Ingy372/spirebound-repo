@@ -415,12 +415,12 @@ function SC.act(player, m, h, idle, now)
 	elseif h.role == "shieldbearer" then
 		local spell = r.taunt and SC.spell(r.taunt)
 		if spell and now - (st.taunt or 0) >= math.max(spell.cd or 4, 1) then
-			local radius = spell.radius or 3
+			local radius = 3 -- the hired shieldbearer keeps its 3-tile reach (the players' Challenge is Tibia's 3x3)
 			local pulled = 0
 			for _, c in ipairs(SpireSpells.around(m:getPosition(), radius) or {}) do
 				local tg = c:isMonster() and SC.mayFight(c) and c:getTarget()
 				if tg and (tg == player or SC.body[tg:getId()]) and tg ~= m then
-					-- the same challenge as the players' Rally Cry: it walks to the shieldbearer and stays on it for the hold
+					-- the same challenge as the players' Challenge (exeta res): it walks to the shieldbearer and stays on it for the hold
 					if not (SpireSpells.challenge and SpireSpells.challenge(c, m, spell.hold)) then
 						c:addTarget(m, true)
 						c:selectTarget(m)

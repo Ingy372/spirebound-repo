@@ -128,7 +128,9 @@ SpireSpells.list = {
 	{ name = "Second Wind", words = "second wind", voc = { V }, level = 3, mana = 30, cd = 1, kind = "heal_self", scale = "level", min = 1.0, max = 1.6, base = 20, effect = CONST_ME_OUTBURST_YELLOW },
 	{ name = "Shield Bash", words = "shield bash", voc = { V }, level = 5, mana = 25, cd = 8, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "melee", min = 0.5, max = 0.9, range = 1, push = 1, root = 2, pvpMove = true, effect = CONST_ME_BLOCKHIT, impact2 = CONST_ME_STUN },
 	{ name = "Rending Blow", words = "rending blow", voc = { V }, level = 9, mana = 35, cd = 6, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "melee", min = 0.9, max = 1.6, range = 1, effect = CONST_ME_SLASH, impact2 = CONST_ME_DRAWBLOOD, dot = { type = CONDITION_BLEEDING, ticks = 5, interval = 2000, pct = 0.12 } },
-	{ name = "Rally Cry", words = "rally cry", voc = { V }, level = 15, mana = 30, cd = 2, kind = "taunt", radius = 3, hold = 6, effect = CONST_ME_MAGIC_RED },
+	-- Jay, 2026-12-24: "let rally cry be a buff and either exeta res or the spell 'challenge me'": Rally Cry challenges
+	-- nothing; the party within 4 tiles moves a quarter faster for 8 s and is freed from slows (numbers Claude's call)
+	{ name = "Rally Cry", words = "rally cry", voc = { V }, level = 15, mana = 40, cd = 25, kind = "party_haste", speed = 0.25, duration = 8, radius = 4, cast = CONST_ME_OUTBURST_YELLOW, effect = CONST_ME_SOUND_YELLOW },
 	-- PvP (DESIGN 6.7, Jay 2026-11-17): the Vanguard is the one class whose spells move players (pvpMove)
 	{ name = "Iron Reach", words = "iron reach", voc = { V }, level = 21, mana = 50, cd = 14, kind = "attack_target", element = COMBAT_PHYSICALDAMAGE, scale = "melee", min = 0.2, max = 0.4, range = 5, pull = true, pvpMove = true, shoot = CONST_ANI_WHIRLWINDCLUB, effect = CONST_ME_GROUNDSHAKER },
 	{ name = "Charge", words = "charge", voc = { V }, level = 23, mana = 70, cd = 12, kind = "dash", tiles = 3, cast = CONST_ME_BLOODYSTEPS, effect = CONST_ME_GROUNDSHAKER },
@@ -304,6 +306,10 @@ SpireSpells.list = {
 	{ name = "Cinder Burst", big = true, words = "cinder burst", voc = { A }, level = 6, mana = 35, cd = 6, kind = "attack_area", area = "target1", element = COMBAT_FIREDAMAGE, min = 0.7, max = 1.2, shoot = CONST_ANI_FIRE, effect = CONST_ME_FIREAREA, anim = "burst", step = 70 },
 	{ name = "Static Field", words = "static field", voc = { A }, level = 49, mana = 160, cd = 16, kind = "zone", at = "target", area = "target1", duration = 6, element = COMBAT_ENERGYDAMAGE, min = 0.4, max = 0.7, base = 2, shoot = CONST_ANI_ENERGY, effect = CONST_ME_ENERGYAREA, ground = SpireFxNext.STATIC_GROUND },
 	{ name = "Springtide", big = true, words = "springtide", voc = { M }, level = 17, mana = 90, cd = 4, kind = "heal_party", min = 0.6, max = 1.0, base = 12, radius = 3, cast = CONST_ME_GREEN_RINGS, effect = SpireFx.BLOOM, ring = SpireFxNext.SPRING_RING },
+	-- Challenge (Jay, 2026-12-24: "it should be a totally different spell ... exeta res"; 2026-12-23: "tibia players know
+	-- it, know its mechanics and how its works"): Tibia's own challenge, its words, level 20, 30 mana, 2 s, the 3x3
+	-- around the caster, bosses included, its red shimmer. The 6 s hold is Jay's (2026-12-23). The words are Jay's.
+	{ name = "Challenge", words = "exeta res", voc = { V }, level = 20, mana = 30, cd = 2, kind = "taunt", radius = 1, hold = 6, effect = CONST_ME_MAGIC_RED },
 }
 
 -- Retired in the 2026-11-13 overhaul (docs/design/spells.md, "Retired"): First Aid (each vocation now has its own

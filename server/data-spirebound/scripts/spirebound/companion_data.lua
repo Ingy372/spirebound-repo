@@ -6,7 +6,7 @@ SpireCompanionData = {
 	MAGIC_PER_LEVEL = 0.36,
 	ORDER = { "shieldbearer", "mender", "striker" },
 	roles = {
-		shieldbearer = { name = "Hired Shieldbearer", voc = 4, taunt = "Rally Cry", guard = 0.3, about = "holds monsters' attention with a taunt and a heavy guard" },
+		shieldbearer = { name = "Hired Shieldbearer", voc = 4, taunt = "Challenge", guard = 0.3, about = "holds monsters' attention with a taunt and a heavy guard" },
 		mender = { name = "Hired Mender", voc = 2, heal = "Mend Other", selfHeal = "Dewfall", about = "heals the one who hired it and its fellow companion" },
 		striker = { name = "Hired Striker", voc = 4, about = "melee damage" },
 	},

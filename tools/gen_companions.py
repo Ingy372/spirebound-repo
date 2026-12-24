@@ -36,7 +36,7 @@ FOLLOW_RANGE = 12        # Claude's call: a companion more than this far from it
 
 # the kind of player each companion stands for (base vocation id) and the spell rows it reads in the game
 ROLES = {
-    "shieldbearer": dict(name="Hired Shieldbearer", voc=4, damage=0.5, taunt="Rally Cry", guard=0.30,
+    "shieldbearer": dict(name="Hired Shieldbearer", voc=4, damage=0.5, taunt="Challenge", guard=0.30,
                          about="holds monsters' attention with a taunt and a heavy guard"),
     "mender": dict(name="Hired Mender", voc=2, damage=0.2, heal="Mend Other", selfHeal="Dewfall",
                    about="heals the one who hired it and its fellow companion"),

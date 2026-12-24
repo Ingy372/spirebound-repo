@@ -646,6 +646,7 @@ def write(rows, problems, tasks):
            + f" (tools/gen_dusk.py; held to {TASK_CLIMB_FLOOR:.0%} of its {d.BAND_HOURS_MIN:g} h least).")(__import__("gen_dusk")), "",
           *([f"**Warnings (the guard, {TASK_CLIMB_FLOOR:.0%} of the target):**"] + ["- " + w for w in WARNINGS] + [""] if WARNINGS else []),
           *boss_mechanics_lines(),
+          *challenge_lines(),
           "## Checks", "All checks pass." if not problems else "**Problems:**\n" + "\n".join("- " + p for p in problems)]
     (ROOT / "BALANCE.md").write_text("\n".join(L) + "\n", encoding="utf-8")
 
@@ -1015,6 +1016,27 @@ def reward_problems():
         elif float(r["vs_solo"]) < 0.95 * target:
             out.append(f"reward: a party of four in {r['ground']} earns {r['vs_solo']}x a solo hunter there, want {target}x")
     return out
+
+
+# The Vanguard's challenge and Rally Cry (Jay, 2026-12-24: "it should be a totally different spell. let rally cry be a
+# buff and either exeta res ..."): the numbers are read from the spell table, so this section never drifts from the game.
+def challenge_lines():
+    import re
+    src = (ROOT / "server/data-spirebound/lib/spirebound/spells.lua").read_text(encoding="utf-8")
+    def row(name):
+        m = re.search(r'\{ name = "%s",[^\n]*' % re.escape(name), src)
+        line = m.group(0) if m else ""
+        return {k: v for k, v in re.findall(r'(\w+) = ("[^"]*"|[\w.]+)', line)}
+    c, r = row("Challenge"), row("Rally Cry")
+    side = 2 * int(c.get("radius", 0)) + 1
+    return ["## The Vanguard's challenge and Rally Cry (2026-12-24)",
+            f"- **Challenge** (words {c.get('words')}): level {c.get('level')}, {c.get('mana')} mana, every {c.get('cd')} s; every wild "
+            f"monster in the {side}x{side} around the Vanguard, bosses included, walks to them and attacks only them for {c.get('hold')} s. "
+            "These are Tibia's own numbers for its challenge spell; the hold is Jay's (2026-12-23). A 7x7 upgrade comes later from a quest (FB22).",
+            f"- **Rally Cry**: level {r.get('level')}, {r.get('mana')} mana, every {r.get('cd')} s; the Vanguard and their party within "
+            f"{r.get('radius')} tiles move {float(r.get('speed', 0)):.0%} faster for {r.get('duration')} s and are freed from slows. It challenges "
+            "nothing. Up for about a third of the time: weaker and shorter than the Arcanist's Tailwind (level 40), and no damage shield, "
+            "so it does not double the Standard of Defiance (Claude's call, Jay can veto).", ""]
 
 
 # Boss mechanics (design docs/superpowers/specs/2026-12-23-boss-mechanics-floors-1-2-design.md): each telegraphed

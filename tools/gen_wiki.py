@@ -1149,8 +1149,8 @@ class Wiki:
                         later.append(f"At level {num(g.get('level'))} it learns <b>{e(str(g.get('name', '')))}</b>: {e(str(g.get('text', '')))}.")
                 if s.get("untilLevel") and s.get("becomes"):
                     later.append(f"At level {num(s.get('untilLevel'))} it becomes {e(str(s.get('becomes')))}.")
-                if s.get("kind") == "taunt" and s.get("hold"):   # Rally Cry, the Vanguard's challenge (2026-12-22)
-                    later.append(f"Every monster within {num(s.get('radius'))} tiles walks to you and attacks only you for "
+                if s.get("kind") == "taunt" and s.get("hold"):   # Challenge (exeta res), the Vanguard's challenge
+                    later.append(f"Every monster {'next to you' if s.get('radius') == 1 else 'within ' + num(s.get('radius')) + ' tiles'} walks to you and attacks only you for "
                                  f"{num(s.get('hold'))} s; cast it again before that ends to keep them. It never touches players or companions.")
                 if s.get("kind") == "banner" and s.get("radius") and s.get("pct"):   # Q193: a team buff only, it calls no monster
                     later.append(f"Plants a war banner for {num(s.get('duration'))} s: you and your party take {num(s.get('pct'))}% less damage "

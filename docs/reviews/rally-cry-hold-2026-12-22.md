@@ -1,5 +1,7 @@
 # Rally Cry, the tank's challenge (played 2026-12-22)
 
+> **2026-12-24: the challenge is now its own spell.** Jay: "again it should be a totally different spell. let rally cry be a buff and either exeta res or the spell 'challenge me'. it can have a quest that has an upgrade that challenges all npcs in a 7x7 at a certain point." Everything below about how the hold works now belongs to **Challenge** (words exeta res: level 20, 30 mana, 2 s, the 3x3 around the Vanguard, 6 s hold, bosses included, the red shimmer: Tibia's numbers in every row of the table). Rally Cry (level 15) is a party speed buff and challenges nothing. The 7x7 reach returns later as a quest upgrade (roadmap FB22).
+
 Jay, 2026-12-22: "i think we will need to have some form of challenge spell ... the challenge spell would probably be the much better option".
 
 **How it was played:** two real level 40 characters on a test copy (never the live server). A hitter stands next to the monster, which is already attacking the hitter. The tank stands one tile further off, so the hitter is the nearest player. The tank casts Rally Cry once, or every 4.2 s. Each second the monster's target (whom it attacks) and follow (whom it walks to) are read, for 30 s. Run it with `tools/ai4_review.py --only "TAUNT once"` or `--only "TAUNT spam"`, plus `--foes 0-3` and so on to play four monsters at a time.

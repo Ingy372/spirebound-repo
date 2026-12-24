@@ -179,8 +179,11 @@ def problems(spells=None, patterns=None, hands=None, files=None):
                 and kind_of(s["description"], patterns, s["kind"], kinds) == "other" \
                 and not (s["kind"] == "zone" and "with " not in s["description"]):
             bad.append(f"{name}: a {s['kind']} spell a tester class owns is filed as 'other'")
-    if "Rally Cry" not in kit(4, 60, spells, patterns, kinds).get("taunt", []):
-        bad.append("Vanguard: a level 60 tester would not have Rally Cry as its taunt")
+    # (Jay, 2026-12-24) the taunt is its own spell, Challenge (exeta res, level 20); Rally Cry is a party buff
+    if "Challenge" not in kit(4, 60, spells, patterns, kinds).get("taunt", []):
+        bad.append("Vanguard: a level 60 tester would not have Challenge (exeta res) as its taunt")
+    if "Rally Cry" in kit(4, 60, spells, patterns, kinds).get("taunt", []):
+        bad.append("Vanguard: Rally Cry is still read as a taunt")
     for r in gen_spellbook.spell_rows():
         fights = r["kind"] in FIGHT or (r["kind"] == "zone" and r["element"])
         if r["retired"] or r["style"] or r["lostArt"] or not fights or min(r["levels"].values()) > 60:
@@ -226,7 +229,7 @@ def selftest() -> bool:
         print("nightrun spell kit: the self-test did not notice the taunt filed as 'other'")
         ok = False
     spells = book()
-    spells["Rally Cry"] = dict(spells["Rally Cry"], kind="warcry")
+    spells["Challenge"] = dict(spells["Challenge"], kind="warcry")
     if not any("warcry" in p for p in problems(spells=spells)):
         print("nightrun spell kit: the self-test did not notice a kind the testers have not sorted")
         ok = False

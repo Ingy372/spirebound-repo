@@ -134,8 +134,8 @@ def write(spells: list[dict]) -> None:
           "5. **Low on mana** (under the heal plus a third of the pool): weapon only until it comes back by itself. Mana "
           "potions are drunk for the heal and the shield always; for speed only on a grind-phase trip, or when the fight "
           "is going badly (under half health, or three monsters on it). In the money phase they are not drunk for speed.",
-          "6. **Party:** the Vanguard casts Rally Cry on cooldown, then fights; the healers heal (the tank first, under "
-          "90%); the others wait for the tank's first Rally Cry before touching the boss.", "",
+          "6. **Party:** the Vanguard stands next to the boss and casts Challenge (exeta res) as its hold runs out, then fights; the healers heal (the tank first, under "
+          "90%); the others wait for the tank's first Challenge before touching the boss.", "",
           "The spells by level (everyday, big, area; damage for mana compared at a typical skill, Claude's estimate):", ""]
     for cls in CLASSES:
         md += [f"## {cls}", "", "| From level | Everyday (one monster) | Big (bosses, long fights) | Area (3 or more) |",
