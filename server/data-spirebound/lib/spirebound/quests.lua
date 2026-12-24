@@ -224,6 +224,26 @@ function SpireQuests.payGold(player, gold)
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("%d gold, %s.", gold, SpireGive.goldWhere(bag, bank)))
 end
 
+-- A finished quest paid out without its giver: for a giver the player can no longer reach. Guide Pell stands in the
+-- walled Arrival Yard, and the Registrar sends every new player on to the Proving and Hearthgate, so a player who
+-- beat the three rats and went on without saying "report" lost First Blood's reward and kept "Return to Guide Pell"
+-- in the quest box for good (first-hour play, 2026-12-23). Returns true when it paid now (only a quest waiting to be
+-- reported, state 2, is paid; nothing twice).
+function SpireQuests.payWithoutGiver(player, id, line)
+	local q = SpireQuests.get(id)
+	if not q or SpireQuests.state(player, q) ~= 2 then
+		return false
+	end
+	player:setStorageValue(q.storage, 3)
+	if SpireChronicle and SpireChronicle.add then SpireChronicle.add(player, "quest", 1) end
+	if line then player:sendTextMessage(MESSAGE_EVENT_ADVANCE, line) end
+	if q.reward.gold then SpireQuests.payGold(player, q.reward.gold) end
+	if q.reward.exp then player:addExperience(q.reward.exp, true) end
+	if q.reward.title then player:kv():scoped("spirebound-titles"):set(q.reward.title, os.time()) end
+	if SpireRewards and SpireRewards.giveQuest then SpireRewards.giveQuest(player, q) end -- First Blood's title, "Blooded"
+	return true
+end
+
 -- Pure: does this giver have outfit-addon quests for this class?
 function SpireQuests.anyAddonQuest(giver, vocation)
 	for _, q in ipairs(SpireQuests.list) do

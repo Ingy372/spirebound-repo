@@ -149,6 +149,8 @@ local function creatureSayCallback(npc, player, type, msg)
 			if first then
 				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Your attack spell: %s. Click a monster to target it, then say the words (it is on your action bar too). At level %d you learn %s, which heals you. Say !spells for the full list.", first[1], healLevel, first[2])) -- F1-02 (SP2: each class's own level)
 			end
+			-- First Blood done but never reported: Guide Pell is out of reach from here on, so it is paid now
+			SpireQuests.payWithoutGiver(player, "t1_1", "First Blood: Guide Pell sends your reward for the three rats.")
 			player:setTown(Town(1)) -- the Arrival Yard was only the starting town
 			-- G2: the tutorial goes on in the Proving (scripts/spirebound/proving.lua), then on to Hearthgate
 			local proving = WorldPoints.proving_arrival
