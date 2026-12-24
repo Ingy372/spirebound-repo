@@ -508,3 +508,10 @@ ROWS += [
      "Warden Ketta te saca justo a tiempo. Cúrate antes (tu hechizo de curación está en la barra de acciones), sal de los colmillos rojos y pisa la piedra roja brillante para intentarlo de nuevo."),
     ("Bramblejaw rears up! Step back!", "Bramblejaw empina! Para trás!", "¡Bramblejaw se encabrita! ¡Atrás!"),
 ]
+
+# ---------------------------------------------------------------- Looted gold changes itself up (coin_change.lua, 2026-12-24)
+ROWS += [
+    ("Every 100 gold coins you carry turn into 1 platinum coin by themselves (and 100 platinum into 1 crystal coin), so your bag never fills with gold.",
+     "Cada 100 moedas de ouro que você carrega viram 1 moeda de platina sozinhas (e 100 de platina viram 1 moeda de cristal), então sua bolsa nunca enche de ouro.",
+     "Cada 100 monedas de oro que llevas se convierten solas en 1 moneda de platino (y 100 de platino en 1 moneda de cristal), así que tu bolsa nunca se llena de oro."),
+]

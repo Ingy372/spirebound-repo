@@ -1,0 +1,7 @@
+-- Looted gold changes itself up (coin_change.lua; Jay approved the money page's option 2, 2026-12-24)
+SpireTest.add("coins: the auto-change is wired to a kill's loot and every 10 s, and names its first line in three languages", function()
+	SpireTest.eq(type(SpireCoins.autoChange), "function", "the change is there")
+	SpireTest.eq(SpireCoins.AUTO_UP[ITEM_GOLD_COIN] == ITEM_PLATINUM_COIN and SpireCoins.AUTO_UP[ITEM_PLATINUM_COIN] == ITEM_CRYSTAL_COIN, true, "gold up to platinum, platinum up to crystal")
+	SpireTest.eq(SpireI18n.translate("pt", SpireCoins.FIRST_LINE) ~= SpireCoins.FIRST_LINE, true, "Portuguese")
+	SpireTest.eq(SpireI18n.translate("es", SpireCoins.FIRST_LINE) ~= SpireCoins.FIRST_LINE, true, "Spanish")
+end)

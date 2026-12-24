@@ -1129,6 +1129,26 @@ def shop2_check(L):
 CASES.append(dict(name="SHOP2 buyer", voc=3, level=40, stay=4, logins=shop2(), check=shop2_check))
 
 
+# Looted gold changes itself up (coin_change.lua, dev_coins.lua; Jay approved the money page's option 2, 2026-12-24): a
+# backpack filled to the last slot with 100-coin gold stacks, then a real kill and the engine's own auto-loot. Every
+# stack becomes platinum, the corpse's gold all comes along and none is left on the body.
+def coins_check(L):
+    r = [kv for w, kv in L if w == "coinsread" and "before" in kv and "left" in kv]
+    if not r:
+        return False, "no reading"
+    r = k = r[-1]
+    if r.get("err"):
+        return False, "setup failed: %s" % r.get("err")
+    before, money, left, gold, plat = int(k.get("before", 0)), int(r.get("money", 0)), int(r.get("left", -1)), int(r.get("gold", 0)), int(r.get("plat", 0))
+    ok = left == 0 and money >= before + 57 and gold < 100 and plat >= int(k.get("slots", 1))
+    return ok, "a full bag (%s slots, %s gold carried%s): after the kill %s gold and %s platinum in it, %s free slots, %s carried in all, %s gold left on the body" % (
+        k.get("slots"), before, "", gold, plat, r.get("free"), money, left)
+
+
+CASES.append(dict(name="COINS full gold bag: a kill's gold is all looted", voc=1, level=30, stay=2,
+                  logins=[[(3, "say", "/ai4 clean"), (1, "say", "/coinsm kill"), (3, "say", "/coinsm read"), (1.5, "say", "/coinsm read")]], check=coins_check))
+
+
 def main():
     only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
     cases = CASES

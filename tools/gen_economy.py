@@ -162,16 +162,22 @@ for c in CAMPS:
     taken = sum(melee(n) * s for n, s in mons) / 2 * 0.6 * 0.8 * (hp / dps(lvl)) / 2 * kph
     hp_pots = taken * 0.35 / 100                   # regeneration and healing spells cover ~65%; potions the rest (~100 each)
     mp_pots = taken * 0.5 / 120                    # mages heal with spells and refill that mana with potions; wand shots run on regeneration
+    # Vanguards and Rangers heal their ~65% with spells too (Second Wind, Field Dressing: about 0.6 mana a point at these
+    # levels); regeneration pays about half of that mana and mana potions (about 100 each) the rest. The night run of
+    # 24 December drank 0.6 (Vanguard) and 1.2 (Ranger) mana potions for each health potion; this gives about 0.56.
+    # (Jay approved the money page, 2026-12-24: the cost side was missing them.)
+    melee_mp_pots = taken * 0.65 * 0.6 * 0.5 / 100
     runes = kph * 0.3 if lvl >= 15 else 0          # from level 15 mages conjure attack runes: about one per three kills
     for voc in ("Vanguard", "Ranger (arrows)", "Ranger (spears)", "Arcanist/Mystic"):
         kph = min(3600 / (hp / (dps(lvl) * CLASS_SPEED[voc]) + 8), 300, refill(c))   # S1b: each class at its own speed
         attacks = (hp / (dps(lvl) * CLASS_SPEED[voc])) / 2 * kph
+        melee_mp = melee_mp_pots * PRICE[MP_POT]
         if voc == "Vanguard":
-            cost = hp_pots * PRICE[HP_POT]
+            cost = hp_pots * PRICE[HP_POT] + melee_mp
         elif voc == "Ranger (arrows)":
-            cost = hp_pots * PRICE[HP_POT] + attacks * PRICE[ARROW]
+            cost = hp_pots * PRICE[HP_POT] + melee_mp + attacks * PRICE[ARROW]
         elif voc == "Ranger (spears)":
-            cost = hp_pots * PRICE[HP_POT] + attacks * 0.03 * PRICE[SPEAR]
+            cost = hp_pots * PRICE[HP_POT] + melee_mp + attacks * 0.03 * PRICE[SPEAR]
         else:
             cost = mp_pots * PRICE[MP_POT] + runes * PRICE[3147]
         gross = (g + npc) * kph
@@ -215,7 +221,7 @@ for lvl in range(1, 41):
 
 # NR6(c) (night-run build checks, 2026-12-06: "money at levels 2-8 is too tight for potions"): a newcomer's purse from
 # leaving the Arrival Yard to level 10, hunting the best ground for each level at the model's pace. It starts with the
-# Registrar's kit potions (registrar.lua COMMON_KIT; each class counts only the potions it drinks) and the yard quest's
+# Registrar's kit potions (registrar.lua COMMON_KIT; each class counts the potions it drinks: since 2026-12-24 Vanguards and Rangers drink its mana potions too) and the yard quest's
 # gold (First Blood, quests.lua), earns the ground's coins and NPC loot, and pays for the supplies it uses. The check:
 # at every level from 2 to 10 it can pay for one trip (half an hour) of its supplies at that level's ground. Every
 # ground at these levels earns at least twice what it uses, so a player who can stock one trip never runs dry.
@@ -239,6 +245,8 @@ EARLY = []                                         # (vocation, level, minutes, 
 for voc in ("Vanguard", "Ranger (spears)", "Arcanist/Mystic"):
     pot = MP_POT if voc == "Arcanist/Mystic" else HP_POT
     kit_left = float(KIT_MP if pot == MP_POT else KIT_HP)
+    if pot == HP_POT:                              # Vanguards and Rangers drink the kit's mana potions too (2026-12-24)
+        kit_left += KIT_MP * PRICE[MP_POT] / PRICE[HP_POT]
     purse, minutes = float(YARD_GOLD), 0.0
     for lvl in range(1, 10):
         cover = [c for c in CAMPS if c["levels"][0] <= lvl <= c["levels"][1]]
@@ -409,7 +417,7 @@ L += ["", "## The model (Claude's call, Jay can veto)",
       "- Damage per second = 4 + level. A kill takes the monster's health divided by that, plus 8 seconds to reach the next one (at most 300 kills an hour).",
       "- One attack every 2 seconds. Arrows are always used up; spears break 3% of the time.",
       "- Damage taken: half the monster's best melee hit every 2 seconds, 60% of hits land, armour soaks 20%.",
-      "- Vanguards and Rangers: regeneration and healing spells cover about 65% of it; health potions (about 100 each) the rest.",
+      "- Vanguards and Rangers: regeneration and healing spells cover about 65% of it; health potions (about 100 each) the rest. The healing spells' mana (about 0.6 a point) is half regeneration, half mana potions.",
       "- Arcanists and Mystics: heal with spells and refill half of that mana with potions; wand shots run on regeneration; from level 15 they conjure an attack rune for about every third kill (a blank rune each).",
       "", "## The levelling ladder (FLOOR1_WILDS_PLAN.md Part 3)",
       "Base experience per hour is before the stage (levels 1-8: 10x, 9-20: 4x, 21-50: 3x), for a Vanguard at the middle level.",

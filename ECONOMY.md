@@ -17,65 +17,65 @@ Floor 2 is at the end of this page.
 ## Burn rate per hour of hunting (at the middle level of each hunting ground)
 | Hunting ground | Levels | Vocation | Kills/h | XP/h | Gold/h | Supplies/h | Net (NPC only) | Net with trading |
 |---|---|---|---|---|---|---|---|---|
-| The Ratwarren | 1-4 | Vanguard | 300 | 27,000 | 1,065 | 151 | 914 | 914 |
-| The Ratwarren | 1-4 | Ranger (arrows) | 300 | 27,000 | 1,065 | 536 | 529 | 529 |
-| The Ratwarren | 1-4 | Ranger (spears) | 300 | 27,000 | 1,065 | 267 | 798 | 798 |
+| The Ratwarren | 1-4 | Vanguard | 300 | 27,000 | 1,065 | 245 | 820 | 820 |
+| The Ratwarren | 1-4 | Ranger (arrows) | 300 | 27,000 | 1,065 | 629 | 436 | 436 |
+| The Ratwarren | 1-4 | Ranger (spears) | 300 | 27,000 | 1,065 | 360 | 705 | 705 |
 | The Ratwarren | 1-4 | Arcanist/Mystic | 300 | 27,000 | 1,065 | 200 | 865 | 865 |
-| Toad Pond | 3-7 | Vanguard | 300 | 37,125 | 1,267 | 156 | 1,112 | 2,874 |
-| Toad Pond | 3-7 | Ranger (arrows) | 300 | 37,125 | 1,267 | 489 | 779 | 2,541 |
-| Toad Pond | 3-7 | Ranger (spears) | 300 | 37,125 | 1,267 | 256 | 1,012 | 2,774 |
+| Toad Pond | 3-7 | Vanguard | 300 | 37,125 | 1,267 | 252 | 1,016 | 2,778 |
+| Toad Pond | 3-7 | Ranger (arrows) | 300 | 37,125 | 1,267 | 585 | 682 | 2,445 |
+| Toad Pond | 3-7 | Ranger (spears) | 300 | 37,125 | 1,267 | 352 | 916 | 2,678 |
 | Toad Pond | 3-7 | Arcanist/Mystic | 300 | 37,125 | 1,267 | 206 | 1,062 | 2,824 |
-| Sproutling Glade | 5-10 | Vanguard | 300 | 54,000 | 1,560 | 171 | 1,389 | 3,289 |
-| Sproutling Glade | 5-10 | Ranger (arrows) | 300 | 54,000 | 1,560 | 520 | 1,040 | 2,940 |
-| Sproutling Glade | 5-10 | Ranger (spears) | 300 | 54,000 | 1,560 | 276 | 1,284 | 3,184 |
+| Sproutling Glade | 5-10 | Vanguard | 300 | 54,000 | 1,560 | 277 | 1,283 | 3,183 |
+| Sproutling Glade | 5-10 | Ranger (arrows) | 300 | 54,000 | 1,560 | 626 | 934 | 2,834 |
+| Sproutling Glade | 5-10 | Ranger (spears) | 300 | 54,000 | 1,560 | 382 | 1,178 | 3,078 |
 | Sproutling Glade | 5-10 | Arcanist/Mystic | 300 | 54,000 | 1,560 | 227 | 1,333 | 3,233 |
-| Waspgrass Fields | 7-12 | Vanguard | 300 | 30,600 | 1,763 | 314 | 1,448 | 3,448 |
-| Waspgrass Fields | 7-12 | Ranger (arrows) | 300 | 30,600 | 1,763 | 713 | 1,049 | 3,049 |
-| Waspgrass Fields | 7-12 | Ranger (spears) | 300 | 30,600 | 1,763 | 434 | 1,329 | 3,329 |
+| Waspgrass Fields | 7-12 | Vanguard | 300 | 30,600 | 1,763 | 508 | 1,254 | 3,254 |
+| Waspgrass Fields | 7-12 | Ranger (arrows) | 300 | 30,600 | 1,763 | 908 | 855 | 2,855 |
+| Waspgrass Fields | 7-12 | Ranger (spears) | 300 | 30,600 | 1,763 | 628 | 1,134 | 3,134 |
 | Waspgrass Fields | 7-12 | Arcanist/Mystic | 300 | 30,600 | 1,763 | 415 | 1,347 | 3,347 |
-| Boar Meadow | 9-15 | Vanguard | 264 | 44,389 | 2,728 | 843 | 1,885 | 6,113 |
-| Boar Meadow | 9-15 | Ranger (arrows) | 292 | 49,063 | 3,015 | 1,475 | 1,541 | 6,214 |
-| Boar Meadow | 9-15 | Ranger (spears) | 292 | 49,063 | 3,015 | 1,032 | 1,983 | 6,656 |
+| Boar Meadow | 9-15 | Vanguard | 264 | 44,389 | 2,728 | 1,364 | 1,364 | 5,591 |
+| Boar Meadow | 9-15 | Ranger (arrows) | 292 | 49,063 | 3,015 | 1,996 | 1,019 | 5,692 |
+| Boar Meadow | 9-15 | Ranger (spears) | 292 | 49,063 | 3,015 | 1,554 | 1,461 | 6,134 |
 | Boar Meadow | 9-15 | Arcanist/Mystic | 284 | 47,669 | 2,929 | 1,115 | 1,815 | 6,355 |
-| Burrow Hills | 11-16 | Vanguard | 232 | 53,440 | 3,533 | 1,051 | 2,482 | 3,845 |
-| Burrow Hills | 11-16 | Ranger (arrows) | 261 | 60,166 | 3,977 | 1,806 | 2,171 | 3,706 |
-| Burrow Hills | 11-16 | Ranger (spears) | 261 | 60,166 | 3,977 | 1,278 | 2,700 | 4,235 |
+| Burrow Hills | 11-16 | Vanguard | 232 | 53,440 | 3,533 | 1,702 | 1,831 | 3,194 |
+| Burrow Hills | 11-16 | Ranger (arrows) | 261 | 60,166 | 3,977 | 2,457 | 1,521 | 3,055 |
+| Burrow Hills | 11-16 | Ranger (spears) | 261 | 60,166 | 3,977 | 1,928 | 2,049 | 3,584 |
 | Burrow Hills | 11-16 | Arcanist/Mystic | 252 | 58,134 | 3,844 | 1,390 | 2,453 | 3,936 |
-| Wolf Copse | 12-18 | Vanguard | 277 | 66,444 | 2,559 | 704 | 1,855 | 7,843 |
-| Wolf Copse | 12-18 | Ranger (arrows) | 300 | 71,900 | 2,768 | 1,279 | 1,490 | 7,970 |
-| Wolf Copse | 12-18 | Ranger (spears) | 300 | 71,900 | 2,768 | 876 | 1,893 | 8,373 |
+| Wolf Copse | 12-18 | Vanguard | 277 | 66,444 | 2,559 | 1,140 | 1,419 | 7,408 |
+| Wolf Copse | 12-18 | Ranger (arrows) | 300 | 71,900 | 2,768 | 1,715 | 1,054 | 7,534 |
+| Wolf Copse | 12-18 | Ranger (spears) | 300 | 71,900 | 2,768 | 1,312 | 1,457 | 7,937 |
 | Wolf Copse | 12-18 | Arcanist/Mystic | 296 | 70,986 | 2,733 | 1,763 | 971 | 7,369 |
-| Reedmarsh | 14-19 | Vanguard | 232 | 54,348 | 5,063 | 1,251 | 3,812 | 15,403 |
-| Reedmarsh | 14-19 | Ranger (arrows) | 261 | 61,180 | 5,700 | 2,005 | 3,694 | 16,742 |
-| Reedmarsh | 14-19 | Ranger (spears) | 261 | 61,180 | 5,700 | 1,477 | 4,222 | 17,270 |
+| Reedmarsh | 14-19 | Vanguard | 232 | 54,348 | 5,063 | 2,026 | 3,037 | 14,629 |
+| Reedmarsh | 14-19 | Ranger (arrows) | 261 | 61,180 | 5,700 | 2,780 | 2,920 | 15,968 |
+| Reedmarsh | 14-19 | Ranger (spears) | 261 | 61,180 | 5,700 | 2,252 | 3,448 | 16,496 |
 | Reedmarsh | 14-19 | Arcanist/Mystic | 253 | 59,116 | 5,507 | 2,352 | 3,155 | 15,764 |
-| The Bramble Run | 14-20 | Vanguard | 267 | 76,216 | 3,204 | 852 | 2,352 | 7,878 |
-| The Bramble Run | 14-20 | Ranger (arrows) | 294 | 84,120 | 3,537 | 1,475 | 2,062 | 8,161 |
-| The Bramble Run | 14-20 | Ranger (spears) | 294 | 84,120 | 3,537 | 1,039 | 2,497 | 8,596 |
+| The Bramble Run | 14-20 | Vanguard | 267 | 76,216 | 3,204 | 1,380 | 1,824 | 7,350 |
+| The Bramble Run | 14-20 | Ranger (arrows) | 294 | 84,120 | 3,537 | 2,002 | 1,534 | 7,633 |
+| The Bramble Run | 14-20 | Ranger (spears) | 294 | 84,120 | 3,537 | 1,567 | 1,970 | 8,069 |
 | The Bramble Run | 14-20 | Arcanist/Mystic | 286 | 81,764 | 3,437 | 1,928 | 1,509 | 7,438 |
-| Thornsnap Hollow | 14-20 | Vanguard | 252 | 77,702 | 3,465 | 1,021 | 2,444 | 4,155 |
-| Thornsnap Hollow | 14-20 | Ranger (arrows) | 281 | 86,470 | 3,856 | 1,698 | 2,158 | 4,062 |
-| Thornsnap Hollow | 14-20 | Ranger (spears) | 281 | 86,470 | 3,856 | 1,225 | 2,632 | 4,536 |
+| Thornsnap Hollow | 14-20 | Vanguard | 252 | 77,702 | 3,465 | 1,654 | 1,812 | 3,523 |
+| Thornsnap Hollow | 14-20 | Ranger (arrows) | 281 | 86,470 | 3,856 | 2,331 | 1,526 | 3,430 |
+| Thornsnap Hollow | 14-20 | Ranger (spears) | 281 | 86,470 | 3,856 | 1,857 | 2,000 | 3,904 |
 | Thornsnap Hollow | 14-20 | Arcanist/Mystic | 272 | 83,842 | 3,739 | 2,108 | 1,631 | 3,478 |
-| Shard Fields | 17-24 | Vanguard | 277 | 96,369 | 6,452 | 523 | 5,928 | 7,174 |
-| Shard Fields | 17-24 | Ranger (arrows) | 300 | 104,400 | 6,988 | 1,100 | 5,888 | 7,238 |
-| Shard Fields | 17-24 | Ranger (spears) | 300 | 104,400 | 6,988 | 696 | 6,292 | 7,642 |
+| Shard Fields | 17-24 | Vanguard | 277 | 96,369 | 6,452 | 847 | 5,604 | 6,850 |
+| Shard Fields | 17-24 | Ranger (arrows) | 300 | 104,400 | 6,988 | 1,424 | 5,564 | 6,914 |
+| Shard Fields | 17-24 | Ranger (spears) | 300 | 104,400 | 6,988 | 1,020 | 5,968 | 7,318 |
 | Shard Fields | 17-24 | Arcanist/Mystic | 296 | 102,970 | 6,893 | 1,523 | 5,370 | 6,701 |
-| The Bandit Road | 19-27 | Vanguard | 248 | 65,133 | 10,882 | 1,452 | 9,430 | 11,477 |
-| The Bandit Road | 19-27 | Ranger (arrows) | 277 | 72,664 | 12,139 | 2,145 | 9,994 | 12,278 |
-| The Bandit Road | 19-27 | Ranger (spears) | 277 | 72,664 | 12,139 | 1,660 | 10,480 | 12,764 |
+| The Bandit Road | 19-27 | Vanguard | 248 | 65,133 | 10,882 | 2,350 | 8,531 | 10,579 |
+| The Bandit Road | 19-27 | Ranger (arrows) | 277 | 72,664 | 12,139 | 3,044 | 9,096 | 11,380 |
+| The Bandit Road | 19-27 | Ranger (spears) | 277 | 72,664 | 12,139 | 2,558 | 9,581 | 11,865 |
 | The Bandit Road | 19-27 | Arcanist/Mystic | 268 | 70,403 | 11,762 | 2,664 | 9,098 | 11,311 |
-| The Old Quarry | 23-30 | Vanguard | 233 | 85,573 | 10,913 | 1,206 | 9,707 | 10,576 |
-| The Old Quarry | 23-30 | Ranger (arrows) | 262 | 96,314 | 12,282 | 1,959 | 10,324 | 11,302 |
-| The Old Quarry | 23-30 | Ranger (spears) | 262 | 96,314 | 12,282 | 1,432 | 10,851 | 11,829 |
+| The Old Quarry | 23-30 | Vanguard | 233 | 85,573 | 10,913 | 1,952 | 8,961 | 9,830 |
+| The Old Quarry | 23-30 | Ranger (arrows) | 262 | 96,314 | 12,282 | 2,705 | 9,577 | 10,556 |
+| The Old Quarry | 23-30 | Ranger (spears) | 262 | 96,314 | 12,282 | 2,178 | 10,104 | 11,083 |
 | The Old Quarry | 23-30 | Arcanist/Mystic | 253 | 93,069 | 11,868 | 2,292 | 9,576 | 10,522 |
-| Smugglers' Ridge | 19-26 | Vanguard | 238 | 71,875 | 10,014 | 1,211 | 8,803 | 10,893 |
-| Smugglers' Ridge | 19-26 | Ranger (arrows) | 267 | 80,634 | 11,234 | 1,942 | 9,292 | 11,637 |
-| Smugglers' Ridge | 19-26 | Ranger (spears) | 267 | 80,634 | 11,234 | 1,430 | 9,804 | 12,149 |
+| Smugglers' Ridge | 19-26 | Vanguard | 238 | 71,875 | 10,014 | 1,961 | 8,053 | 10,143 |
+| Smugglers' Ridge | 19-26 | Ranger (arrows) | 267 | 80,634 | 11,234 | 2,692 | 8,542 | 10,887 |
+| Smugglers' Ridge | 19-26 | Ranger (spears) | 267 | 80,634 | 11,234 | 2,180 | 9,054 | 11,399 |
 | Smugglers' Ridge | 19-26 | Arcanist/Mystic | 258 | 77,994 | 10,866 | 2,316 | 8,550 | 10,818 |
-| The Fallen Bastion | 23-30 | Vanguard | 218 | 87,087 | 11,729 | 1,450 | 10,279 | 11,048 |
-| The Fallen Bastion | 23-30 | Ranger (arrows) | 248 | 98,818 | 13,309 | 2,258 | 11,051 | 11,924 |
-| The Fallen Bastion | 23-30 | Ranger (spears) | 248 | 98,818 | 13,309 | 1,693 | 11,617 | 12,489 |
+| The Fallen Bastion | 23-30 | Vanguard | 218 | 87,087 | 11,729 | 2,348 | 9,381 | 10,150 |
+| The Fallen Bastion | 23-30 | Ranger (arrows) | 248 | 98,818 | 13,309 | 3,156 | 10,153 | 11,026 |
+| The Fallen Bastion | 23-30 | Ranger (spears) | 248 | 98,818 | 13,309 | 2,590 | 10,719 | 11,592 |
 | The Fallen Bastion | 23-30 | Arcanist/Mystic | 239 | 95,254 | 12,830 | 2,574 | 10,255 | 11,097 |
 
 Net with trading counts what the materials are worth when sold to other players (the gold a crafted item saves).
@@ -95,7 +95,7 @@ Net with trading counts what the materials are worth when sold to other players 
 - Damage per second = 4 + level. A kill takes the monster's health divided by that, plus 8 seconds to reach the next one (at most 300 kills an hour).
 - One attack every 2 seconds. Arrows are always used up; spears break 3% of the time.
 - Damage taken: half the monster's best melee hit every 2 seconds, 60% of hits land, armour soaks 20%.
-- Vanguards and Rangers: regeneration and healing spells cover about 65% of it; health potions (about 100 each) the rest.
+- Vanguards and Rangers: regeneration and healing spells cover about 65% of it; health potions (about 100 each) the rest. The healing spells' mana (about 0.6 a point) is half regeneration, half mana potions.
 - Arcanists and Mystics: heal with spells and refill half of that mana with potions; wand shots run on regeneration; from level 15 they conjure an attack rune for about every third kill (a blank rune each).
 
 ## The levelling ladder (FLOOR1_WILDS_PLAN.md Part 3)
@@ -192,16 +192,16 @@ From leaving the Arrival Yard: the Registrar's kit (5 health and 5 mana potions;
 
 | Class | Level | Minutes played | Gold in the purse | Kit potions left | Supplies for an hour | Trips the purse and kit cover |
 |---|---|---|---|---|---|---|
-| Vanguard | 2 | 0 | 104 | 5.0 | 151 | 4.3 |
-| Vanguard | 4 | 1 | 115 | 5.0 | 156 | 4.3 |
-| Vanguard | 6 | 2 | 149 | 4.9 | 171 | 4.3 |
-| Vanguard | 8 | 7 | 273 | 4.4 | 314 | 3.0 |
-| Vanguard | 10 | 15 | 578 | 2.7 | 843 | 1.7 |
-| Ranger (spears) | 2 | 0 | 104 | 5.0 | 267 | 2.5 |
-| Ranger (spears) | 4 | 1 | 115 | 4.9 | 256 | 2.6 |
-| Ranger (spears) | 6 | 2 | 149 | 4.8 | 276 | 2.6 |
-| Ranger (spears) | 8 | 7 | 273 | 4.2 | 434 | 2.1 |
-| Ranger (spears) | 10 | 14 | 578 | 2.1 | 1,032 | 1.3 |
+| Vanguard | 2 | 0 | 104 | 10.5 | 245 | 4.7 |
+| Vanguard | 4 | 1 | 115 | 10.5 | 252 | 4.7 |
+| Vanguard | 6 | 2 | 149 | 10.3 | 277 | 4.4 |
+| Vanguard | 8 | 7 | 273 | 9.6 | 508 | 2.8 |
+| Vanguard | 10 | 15 | 578 | 6.8 | 1,364 | 1.3 |
+| Ranger (spears) | 2 | 0 | 104 | 10.5 | 360 | 3.2 |
+| Ranger (spears) | 4 | 1 | 115 | 10.5 | 352 | 3.3 |
+| Ranger (spears) | 6 | 2 | 149 | 10.3 | 382 | 3.2 |
+| Ranger (spears) | 8 | 7 | 273 | 9.4 | 628 | 2.2 |
+| Ranger (spears) | 10 | 14 | 578 | 6.3 | 1,554 | 1.1 |
 | Arcanist/Mystic | 2 | 0 | 104 | 5.0 | 200 | 3.5 |
 | Arcanist/Mystic | 4 | 1 | 115 | 4.9 | 206 | 3.5 |
 | Arcanist/Mystic | 6 | 2 | 149 | 4.8 | 227 | 3.4 |

@@ -1238,6 +1238,7 @@ SpireI18n.register("pt", {
 	["Bramblejaw is about to stomp: step two tiles away from it, off the red fangs, then come back and hit it."] = "Bramblejaw vai pisotear: afaste-se dois passos dele, saia das presas vermelhas, depois volte e bata nele.",
 	["Warden Ketta pulls you out just in time. Heal sooner (your heal spell is on the action bar), step off the red fangs, and step on the red glowing stone to try again."] = "Warden Ketta tira você bem a tempo. Cure-se mais cedo (seu feitiço de cura está na barra de ações), saia das presas vermelhas e pise na pedra vermelha brilhante para tentar de novo.",
 	["Bramblejaw rears up! Step back!"] = "Bramblejaw empina! Para trás!",
+	["Every 100 gold coins you carry turn into 1 platinum coin by themselves (and 100 platinum into 1 crystal coin), so your bag never fills with gold."] = "Cada 100 moedas de ouro que você carrega viram 1 moeda de platina sozinhas (e 100 de platina viram 1 moeda de cristal), então sua bolsa nunca enche de ouro.",
 	["Everything here is looks, homes and comforts: nothing gives strength. Coins are bought on the website."] = "Tudo aqui é aparência, casa e conforto: nada dá força. As moedas são compradas no site.",
 	["Outfits"] = "Trajes",
 	["Mounts and tack"] = "Montarias e arreios",
