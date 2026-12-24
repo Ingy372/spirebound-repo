@@ -134,4 +134,46 @@ def build_wing1(m, ux, uy, uz):
     DG.hang(m, ux, uy, W, H, uz, every=6)
     DG.scatter(m, ux, uy, W, H, uz, DG.COBWEBS, 30, avoid=out)
     DG.scatter(m, ux, uy, W, H, uz, DG.BONES + DG.DEBRIS, 30, avoid=out)
+    light_rooms(m, ux, uy, uz)
     return fl
+
+
+def light_rooms(m, ux, uy, uz, spacing=6):
+    """MW8 (the cave walk, 2026-12-23): the box's own north and west walls were the only ones with lamps, so the rooms
+    inside stood pitch black and a tester died in the dark. A lamp on every room wall that faces a floor (a horizontal
+    piece with floor south of it, a vertical one with floor east of it, so it is seen from inside), at least `spacing`
+    tiles from any other light. No dice are thrown, so nothing else on the map moves."""
+    from mapgen import FAMILIES
+    hs = {f["h"] for f in FAMILIES.values()}
+    vs = {f["v"] for f in FAMILIES.values()}
+    lights = {DG.LAMP_H, DG.LAMP_V, DG.TORCH_H, DG.TORCH_V, DG.COAL_BASIN}
+    placed = [(x, y) for y in range(uy, uy + H) for x in range(ux, ux + W)
+              if any(i in lights for i, _a in m.items.get((x, y, uz), []))]
+    for y in range(uy, uy + H):
+        for x in range(ux, ux + W):
+            ids = [i for i, _a in m.items.get((x, y, uz), [])]
+            if len(ids) != 1:
+                continue
+            if ids[0] in hs and DG.floor_free(m, x, y + 1, uz):
+                item = DG.LAMP_H
+            elif ids[0] in vs and DG.floor_free(m, x + 1, y, uz):
+                item = DG.LAMP_V
+            else:
+                continue
+            if any(max(abs(x - a), abs(y - b)) < spacing for a, b in placed):
+                continue
+            m.put(x, y, uz, item)
+            placed.append((x, y))
+    # the big halls are wider than wall lamps reach (the pillared hall's middle was 10 tiles from any light): a coal
+    # basin on a fixed 10-tile grid wherever the floor round it is open and no light stands within 5 tiles
+    out = DG.keep_clear(m, uz)
+    for gy in range(uy + 5, uy + H, 10):
+        for gx in range(ux + 5, ux + W, 10):
+            for r in range(3):
+                spot = next(((gx + dx, gy + dy) for dy in range(-r, r + 1) for dx in range(-r, r + 1)
+                             if (gx + dx, gy + dy) not in out and DG.open_space(m, gx + dx, gy + dy, uz)), None)
+                if spot:
+                    break
+            if spot and not any(max(abs(spot[0] - a), abs(spot[1] - b)) < 5 for a, b in placed):
+                m.put(spot[0], spot[1], uz, DG.COAL_BASIN)
+                placed.append(spot)

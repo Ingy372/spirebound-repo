@@ -38,6 +38,11 @@ end
 -- Which floor is a position on? (coordinate plan: maps/layout_floor1.py)
 Floors.areas = {
 	{ floor = 1, x1 = 1000, y1 = 1000, x2 = 1399, y2 = 1399 },
+	-- MW8 (the cave walk, 2026-12-23): two Floor 1 places lie just outside that square and were labelled "floor 0":
+	-- the Oathroom's hall, built in a free corner east of it on level 10 (maps/floor1_story.py tries x 1420-1560,
+	-- y 1020-1180), and one row of a level-8 cave on the south edge (y 1400)
+	{ floor = 1, x1 = 1400, y1 = 1000, x2 = 1599, y2 = 1199 },
+	{ floor = 1, x1 = 1000, y1 = 1400, x2 = 1399, y2 = 1402 },
 	-- floors 2-10 are added by lib/spirebound/floor_content.lua
 }
 function Floors.at(pos)
@@ -59,6 +64,9 @@ function SpireClient.placeName(pos)
 	local top = WorldPoints.proving_skip
 	if lo and hi and top and pos.z == lo.z and pos.x >= lo.x - 8 and pos.x <= hi.x + 8 and pos.y >= top.y - 8 and pos.y <= hi.y + 2 then
 		return "The Proving"
+	end
+	if pos.x >= 1400 and pos.x <= 1599 and pos.y >= 1000 and pos.y <= 1199 then
+		return "The Oathroom" -- the only thing built in Floor 1's eastern level-10 strip (see Floors.areas)
 	end
 	return Floors.names[Floors.at(pos)] or ""
 end

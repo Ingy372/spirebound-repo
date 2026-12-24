@@ -545,6 +545,19 @@ def build(m):
     DG.scatter(m, cx, cy, 44, 44, cz, DG.STALAGMITES, 45, solid=True, avoid=cave_out)
     DG.scatter(m, cx, cy, 44, 44, cz, DG.CRYSTALS, 6, solid=True, avoid=cave_out)
     DG.scatter(m, cx, cy, 44, 44, cz, DG.BONES + DG.DEBRIS, 30, avoid=cave_out)
+    # MW8 (the cave walk, 2026-12-23): the cliff caves had no light at all and are not one of the dark caves
+    # (lighting.DARK), so they get wall torches like every other cave; hang_cave throws no dice
+    DG.hang_cave(m, cx, cy, 44, 44, cz)
+    # the cave is one wide hall, so wall torches leave its middle dark: a coal basin on a fixed 10-tile grid wherever the
+    # ground round it is open (the nearest open tile within 2 of each grid point; no dice)
+    for gy in range(cy + 9, cy + 44, 10):
+        for gx in range(cx + 9, cx + 44, 10):
+            for r in range(3):
+                spot = next(((gx + dx, gy + dy) for dy in range(-r, r + 1) for dx in range(-r, r + 1)
+                             if (gx + dx, gy + dy) not in cave_out and DG.open_space(m, gx + dx, gy + dy, cz)), None)
+                if spot:
+                    m.put(spot[0], spot[1], cz, DG.COAL_BASIN)
+                    break
 
     # ------------------------------------------------ the Pass (field boss arena) and the labyrinth
     px, py = gate_n[0] - 12, Y0 + 70
