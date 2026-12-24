@@ -494,7 +494,8 @@ def caves(m, n, block=None):
     """[(set of (x, y), z)] of every walkable place below ground on floor n that is meant to be lit."""
     import wilds
     block = wilds.blockers() if block is None else block
-    x0, y0, size = _floor_box(n)
+    from finished_check import floor_box                   # _floor_box does not know Floor 1
+    x0, y0, x1, y1 = floor_box(n)
     dark = set()
     for L in getattr(m, "wilds", []):
         if L["id"] in DARK:
@@ -503,7 +504,7 @@ def caves(m, n, block=None):
                     xs, ys = [t[0] for t in L["boxes"][z]], [t[1] for t in L["boxes"][z]]
                     dark |= {(x, y, z) for x in range(min(xs), max(xs) + 1) for y in range(min(ys), max(ys) + 1)}
     dark |= {m.points[k] for k in DARK_PLACES if k in m.points}
-    starts = [p for p in sorted(m.ground) if p[2] >= 8 and x0 <= p[0] < x0 + size and y0 <= p[1] < y0 + size]
+    starts = [p for p in sorted(m.ground) if p[2] >= 8 and x0 <= p[0] < x1 and y0 <= p[1] < y1]
     starts += [(x + a, y + b, z) for k in COVERED.get(n, ()) if k in m.points for x, y, z in [m.points[k]]
                for a in (-1, 0, 1) for b in (-1, 0, 1)]
     seen, out = set(), []
