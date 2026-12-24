@@ -1,0 +1,22 @@
+{
+  "id": "f2-night-cave-mouths",
+  "title": "The ways down to Floor 2's four caves can now be seen",
+  "kind": "map",
+  "date": "2026-12-24",
+  "status": "fyi",
+  "ask": "Before and after at night: the Blighthive, Hornpath Hollow, the Dry Wells and the Stampede Deeps. All four were dark, and on two of them trees covered the hole almost completely, by day as well. Now a stone fire basin marks each one and nothing tall hides the hole. The Dry Wells and the Stampede Deeps stay dark inside, as their signs say.",
+  "recommend": "",
+  "old": [
+    ".local/review/f2_night/before/cave_gully.png",
+    ".local/review/f2_night/before/cave_ridge.png",
+    ".local/review/f2_night/before/cave_steppe.png",
+    ".local/review/f2_night/before/cave_canyon.png"
+  ],
+  "new": [
+    ".local/review/f2_night/after3/cave_gully.png",
+    ".local/review/f2_night/after3/cave_ridge.png",
+    ".local/review/f2_night/after3/cave_steppe.png",
+    ".local/review/f2_night/after3/cave_canyon.png"
+  ],
+  "pictures": []
+}

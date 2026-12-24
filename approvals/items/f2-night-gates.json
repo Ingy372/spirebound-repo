@@ -1,0 +1,30 @@
+{
+  "id": "f2-night-gates",
+  "title": "The gates of Floor 2's eight hunting grounds at night",
+  "kind": "map",
+  "date": "2026-12-24",
+  "status": "fyi",
+  "ask": "Before and after, in this order: Grazing Downs, Strider Flats, Ridgecat Crags, Blighthive Gully, Hornpath Ridge, Dustwind Steppe, Cutthroat Mesa and Bullrun Canyon. Four gates were dim and have a new lantern pole: Grazing Downs, Ridgecat Crags, Blighthive Gully and Cutthroat Mesa. The other four already had enough light; Hornpath Ridge and Dustwind Steppe gain a lantern on the road outside. Inside the grounds it stays dark on purpose.",
+  "recommend": "",
+  "old": [
+    ".local/review/f2_night/before/gate_downs.png",
+    ".local/review/f2_night/before/gate_flats.png",
+    ".local/review/f2_night/before/gate_crags.png",
+    ".local/review/f2_night/before/gate_gully.png",
+    ".local/review/f2_night/before/gate_ridge.png",
+    ".local/review/f2_night/before/gate_steppe.png",
+    ".local/review/f2_night/before/gate_mesa.png",
+    ".local/review/f2_night/before/gate_canyon.png"
+  ],
+  "new": [
+    ".local/review/f2_night/after3/gate_downs.png",
+    ".local/review/f2_night/after3/gate_flats.png",
+    ".local/review/f2_night/after3/gate_crags.png",
+    ".local/review/f2_night/after3/gate_gully.png",
+    ".local/review/f2_night/after3/gate_ridge.png",
+    ".local/review/f2_night/after3/gate_steppe.png",
+    ".local/review/f2_night/after3/gate_mesa.png",
+    ".local/review/f2_night/after3/gate_canyon.png"
+  ],
+  "pictures": []
+}

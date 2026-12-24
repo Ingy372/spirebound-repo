@@ -1,0 +1,24 @@
+{
+  "id": "f2-night-roads",
+  "title": "Floor 2's roads and Highrest at night",
+  "kind": "map",
+  "date": "2026-12-24",
+  "status": "fyi",
+  "ask": "The whole floor before and after, then Highrest, then the Spire Manor's avenue, its garden walk and a lake garden. Every road, street and garden walk is now lit from end to end; the map build stops if one ever goes dim again.",
+  "recommend": "",
+  "old": [
+    ".local/review/f2_night/floor_before.png",
+    ".local/review/f2_night/highrest_before.png",
+    ".local/review/f2_night/before/pave1.png",
+    ".local/review/f2_night/before/pave2.png",
+    ".local/review/f2_night/before/pave3.png"
+  ],
+  "new": [
+    ".local/review/f2_night/floor_after.png",
+    ".local/review/f2_night/highrest_after.png",
+    ".local/review/f2_night/after2/pave1.png",
+    ".local/review/f2_night/after2/pave2.png",
+    ".local/review/f2_night/after2/pave3.png"
+  ],
+  "pictures": []
+}

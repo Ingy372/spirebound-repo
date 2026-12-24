@@ -1,0 +1,18 @@
+{
+  "id": "f2-night-switchback",
+  "title": "Highrest's Switchback at night",
+  "kind": "map",
+  "date": "2026-12-24",
+  "status": "fyi",
+  "ask": "The winding path up to Highrest. Left: how it looked at dusk before 8 December, when its ten lamps waited two hours too long to be lit. Right: as it is now, with the lamps lit before the light goes. The last picture is the real game at dusk on 23 December.",
+  "recommend": "",
+  "old": [
+    ".local/review/f2_night/before/switchback_unlit.png"
+  ],
+  "new": [
+    ".local/review/f2_night/after2/switchback.png"
+  ],
+  "pictures": [
+    ".local/review/f2_night/switchback_client_dusk.png"
+  ]
+}

@@ -58,13 +58,14 @@ def _lights(m, z):
 
 
 def light_paths(m, tiles, z, reach, banned=frozenset(), doors=frozenset(), post=LAMP_POST, walls=True, first=(),
-                squares=False, open_sky=False):
+                squares=False, open_sky=False, round_to=None):
     """Put lamp posts beside the path tiles (a set of (x, y)) so each lies within `reach` tiles of a light. Returns the
     number of lamps placed. post: what stands on the verge (Floor 2's country has its own lanterns); walls: also hang
     lamps on street-facing walls where no post fits; first: (x, y, item) lights placed before the rest, each on the
     free verge tile nearest that spot (Floor 2's cairn lamps at the road junctions); squares: a post may stand out in
     a wide open square (Floor 2's towns); open_sky: never under raised rock or on a rock face (Floor 2's cliffs and
-    mesas)."""
+    mesas); round_to: a light is a circle, so a tile also has to lie within this many tiles of one as the crow flies
+    (reach alone is a square, whose corners the light does not fill)."""
     lights = _lights(m, z)
     tiles = set(tiles)
     inb = set()                                           # inside a building (walls included): never
@@ -75,7 +76,8 @@ def light_paths(m, tiles, z, reach, banned=frozenset(), doors=frozenset(), post=
     banned = set(banned) | inb
 
     def lit(t):
-        return any(max(abs(t[0] - a), abs(t[1] - b)) <= reach for a, b in near(t, reach))
+        return any(max(abs(t[0] - a), abs(t[1] - b)) <= reach and
+                   (round_to is None or (t[0] - a) ** 2 + (t[1] - b) ** 2 <= round_to ** 2) for a, b in near(t, reach))
 
     grid = {}
 
@@ -131,6 +133,8 @@ def light_paths(m, tiles, z, reach, banned=frozenset(), doors=frozenset(), post=
                 s = sum(1 for u in range(-reach, reach + 1) for v in range(-reach, reach + 1)
                         if (x + u, y + v) in tiles and not lit((x + u, y + v)))
                 s = s * 100 - (abs(a) + abs(b))           # cover the most dark road; ties: the spot nearest the gap
+                if round_to is not None and any(max(abs(x - u), abs(y - v)) <= 3 for u, v in near((x, y), 3)):
+                    s -= 100000                           # topping up: beside another lamp only when nothing else will do
                 if best is None or s > score:
                     best, score = (x, y), s
         if best:
@@ -488,6 +492,7 @@ def build_floor2(m, n=2):
             if y % 5 == 0 and its and its[-1] == piece:
                 m.put(wx, y, z, TORCH_V)
                 counts["pass_"] += 1
+    counts["gaps"] = _light_gaps(m, n, areas, grounds, doors)
     counts["switchback"] = len(switchback_lamps(m, n))
     light_caves(m, n)
     x0, y0, size = _floor_box(n)
@@ -499,6 +504,60 @@ def build_floor2(m, n=2):
           f"{counts['switchback']} on the Switchback for the lamplighter; "
           f"{dark} lights taken out of the dark caves; {len(check_floor2(m, n))} problems")
     return counts
+
+
+ROUND = 5.5             # a road tile this far from its light still gets about a quarter of it
+ROUND_LIMIT = 6         # the pass aims for ROUND; the build fails past this, where a lantern gives a fifth of its light
+PAVING = {429, 430, 436, 416, 870}                     # laid paths that are not on the road list: garden walks, avenues
+
+
+def garden_walks(m, n=2):
+    """Paved walks outside the town streets (the Spire Manor's avenue and garden, the mansions' yards), as (x, y) at z 7:
+    not in a building, a hunting ground or the tower."""
+    x0, y0, size = _floor_box(n)
+    out = {(x, y) for (x, y, z), g in m.ground.items() if z == 7 and g in PAVING and x0 <= x < x0 + size
+           and y0 + 92 <= y < y0 + size and (x, y, z) not in m.road_tiles and (x, y, z) not in m.house}
+    for bd in m.buildings:
+        bx, by, bw, bh = bd["rect"]
+        out -= {(x, y) for x in range(bx, bx + bw) for y in range(by, by + bh)}
+    for L in getattr(m, "wilds", []):
+        out -= L["rect"]
+    return out
+
+
+def gate_tiles(m, n=2):
+    """The gate openings of the floor's hunting grounds."""
+    return set().union(*(set(L["gate"]) for L in getattr(m, "wilds", []) if L["c"].get("floor", 1) == n))
+
+
+def den_ways(m, n=2):
+    """{ground: the passage to its party cave's way down, with the lane before it}, as (x, y) at z 7."""
+    out = {}
+    for L in getattr(m, "wilds", []):
+        p = m.points.get(f"den_{L['id']}")
+        if p and L["c"].get("floor", 1) == n:
+            out[L["id"]] = {(p[0], p[1] - k) for k in range(4)}
+    return out
+
+
+def _light_gaps(m, n, areas, grounds, doors):
+    """What the first pass leaves dim (HL2 and HL3, 2026-12-24, measured as the round light it is): road bends between two
+    lamps, the gate openings of the hunting grounds, the paved garden walks, and the mouths of the party caves, each
+    marked with a stone basin (the caves below stay as dark as their signs say)."""
+    houses = {(x, y) for (x, y, z) in m.house if z == 7}
+    ramps = {(x, y) for (x, y, z) in getattr(m, "ramp_tiles", ()) if z == 7}
+    banned = grounds | houses | ramps | {(x, y) for (x, y, z) in m.road_tiles if z == 7}
+    country = set(areas.get(7, (set(), set()))[0])
+    dens = 0
+    for gid, way in sorted(den_ways(m, n).items()):
+        dens += light_paths(m, way, 7, 4, banned=houses | ramps, doors=doors, post=F2_CAIRN, walls=False, open_sky=True)
+    walks = light_paths(m, garden_walks(m, n), 7, REACH_ROAD, banned=banned, doors=doors, walls=False, open_sky=True,
+                        round_to=ROUND)
+    roads = light_paths(m, country | gate_tiles(m, n), 7, REACH_COUNTRY, banned=banned, doors=doors, post=F2_POLE,
+                        walls=False, open_sky=True, round_to=ROUND)
+    print(f"lighting, Floor {n}, the gaps: {roads} lanterns at road bends and gates, {walks} lamps on garden walks, "
+          f"{dens} basins at the party caves' mouths")
+    return roads + walks + dens
 
 
 def switchback_lamps(m, n=2):
@@ -667,6 +726,14 @@ def check_floor2(m, n=2):
                     for gy in range((y - reach) // 8, (y + reach) // 8 + 1) for q in grid.get((gx, gy), ()))
             if not any(max(abs(x - a), abs(y - b)) <= reach for a, b in near):
                 out.append(f"lighting: Floor {n} path tile {x},{y},{z} has no light within {reach} tiles")
+    lights = _lights(m, 7)                                # HL2 and HL3: what the gaps pass lit stays lit, as round light
+    country = set(areas.get(7, (set(), set()))[0])
+    dens = set().union(*den_ways(m, n).values()) if den_ways(m, n) else set()
+    for what, tiles, far in (("road", country, ROUND_LIMIT), ("gate", gate_tiles(m, n), ROUND_LIMIT),
+                             ("garden walk", garden_walks(m, n), ROUND_LIMIT), ("cave mouth", dens, ROUND_LIMIT)):
+        for (x, y) in sorted(tiles, key=lambda p: (p[1], p[0])):
+            if not any((x - a) ** 2 + (y - b) ** 2 <= far * far for a, b in lights):
+                out.append(f"lighting: Floor {n} {what} tile {x},{y},7 is dim: no light within {far} tiles")
     for L in getattr(m, "wilds", []):
         if L["c"].get("floor", 1) == n and L["id"] in DARK:
             for z in L["levels"]:

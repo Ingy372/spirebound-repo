@@ -1494,6 +1494,8 @@ def main(argv):
     link_floors(m)
     m.finish()
     import estates                          # HB12: a house set piece that the finished furniture walls in comes out
+    import den_mouths                       # Floor 2's four ways down: nothing tall drawn over them
+    den_mouths.open_up(m)
     import highrest_stills                  # HB12: the same pieces in Highrest's rooms and yards
     highrest_stills.place(m)
     kept, out = estates.settle_stills(m)
@@ -1503,7 +1505,7 @@ def main(argv):
                  ", ".join(map(str, m.chimney_misses)) + " (Map.chimneys in tools/mapgen.py)")
     if getattr(m, "chimney_spots", None):
         print(f"chimneys: {len(m.chimney_spots)} over the house-set hearths")
-    unlit = lighting.check_floor2(m)        # HL12: the build fails while a Floor 2 road tile is left in the dark
+    unlit = lighting.check_floor2(m) + den_mouths.check(m)        # HL12: the build fails while a Floor 2 road tile is left in the dark
     if unlit:
         more = f"\n... and {len(unlit) - 40} more" if len(unlit) > 40 else ""
         sys.exit("FAIL: Floor 2 lighting:\n" + "\n".join(unlit[:40]) + more)
