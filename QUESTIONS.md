@@ -8,10 +8,7 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
-### Q193. The war banner's team buff: how strong, and does it still call monsters? (2026-12-23)
-You asked for the Vanguard's banner (Standard of Defiance, level 56) to be a team area buff from the flag. It now works that way: the banner stands 8 seconds where it is planted, and the planter and their party take 12% less damage while they stand within 4 tiles of it; step out and it is gone, step back in and it returns. Two things were my choice: the 12% (between the Mystic's Barkskin at 10% and the Vanguard's level 60 Guardian Stance at 20%; it does not add to other damage shields, the strongest one counts), and that the banner still calls nearby monsters onto the planter as it did before, since that was all it did until today.
-- **Recommendation:** keep 12% and keep the monster call.
-- Jay's answer:
+## Answered
 
 ### Q194. Floor 2's class quest armour was weaker than shop armour: raised to fit its level (2026-12-23, assumed until you answer)
 Each class earns one armour piece on Floor 2 from Scout Lowen's quest "The Hornbreaker's Due, part 2" (five Stonehide Bulls, around level 52). These four pieces were never shown in the Upgrade window or on the wiki. The reason: our own check says no piece may be weaker than an earlier piece of the same kind, and all four were. Each was built as an ordinary Floor 1 piece plus 2 armour, so a level 52 quest reward was worse than what Highrest's armourer sells at level 32 (knight armor, 12 armour; knight legs, 8) and worse than Floor 2's ordinary finds (crown armor 13, blue robe 9, lightning robe 11).
@@ -25,9 +22,12 @@ Each class earns one armour piece on Floor 2 from Scout Lowen's quest "The Hornb
 
 This follows Floor 1, where the quest armour equals the best piece found at its level. The golden armor (14, a rare elite drop at level 56) stays the best plate body on the floor. The new numbers are in the game from commit 1a5f9c09 and count as assumed until you answer.
 - **Recommendation:** keep the new values. A quest reward that is worse than shop gear from twenty levels earlier reads as a mistake, and nobody would wear it.
-- Jay's answer:
+- **Jay's answer (2026-12-23, about 20:05):** "thats a game logic question not a me question." So it is the lead's call: the new values stand (1a5f9c09) **(Claude's call, Jay can veto)**.
 
-## Answered
+### Q193. The war banner's team buff: how strong, and does it still call monsters? (2026-12-23)
+You asked for the Vanguard's banner (Standard of Defiance, level 56) to be a team area buff from the flag. It now works that way: the banner stands 8 seconds where it is planted, and the planter and their party take 12% less damage while they stand within 4 tiles of it; step out and it is gone, step back in and it returns. Two things were my choice: the 12% (between the Mystic's Barkskin at 10% and the Vanguard's level 60 Guardian Stance at 20%; it does not add to other damage shields, the strongest one counts), and that the banner still calls nearby monsters onto the planter as it did before, since that was all it did until today.
+- **Recommendation:** keep 12% and keep the monster call.
+- **Jay's answer (2026-12-23, about 20:05):** "i didnt know the war banner was the new monster challenge spell. it should not be a combined effect. i honestly think we should keep exeta res (the spell tibia used for challenge monster) and the effects with it. tibia players know it, know its mechanics and how its works. i would save the war banner for a different thing entirely, like the buff you suggested." So the banner is a team buff only and calls no monsters; the challenge stays Tibia's own spell (Rally Cry works and looks like Tibia's challenge, with its effect). The 12% stands as the buff. The spell session builds it (DESIGN 5.3b).
 
 ### Q192. Eight small loopholes from today's exploit review that are choices, not bugs (2026-12-23, roadmap CR8)
 Today's exploit review (`docs/reviews/exploit-review-2026-12-23.md`) fixed eleven real holes. These eight are ways to get a bit more than intended that could also be how you want the game to work. Nothing changes until you answer; one letter each is enough ("a yes, b no...").
