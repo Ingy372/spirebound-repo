@@ -1,0 +1,14 @@
+{
+  "id": "pl19-weapon-strike-roughs",
+  "title": "Weapon strikes: pick one rough per weapon family (wand, rod, bow, crossbow, spear)",
+  "kind": "art",
+  "date": "2026-12-24",
+  "status": "open",
+  "ask": "Pick A, B or C for each of the five families. Each shows the thing flying east, flying north-east, and landing. Only your picks get finished (nine directions, a full hit, and the colour sets per weapon).",
+  "recommend": "Wand A (hearth sparks), Rod A (reed dart), Bow A with C's standing-arrow landing for the heavier bows, Crossbow A, Spear B (the pennant). Weakest roughs: Crossbow B and Spear C.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/fx_hand/pl19_roughs.png"
+  ]
+}

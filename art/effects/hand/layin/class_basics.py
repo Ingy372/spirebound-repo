@@ -48,9 +48,9 @@ def ember_bolt(deg):
 
 def violet_spark(deg):
     c, at = frame(deg)
-    m = c.poly([at(-11, -2.5), at(1.5, -5), at(-0.5, -1.2), at(11.5, 0), at(-2.5, 4.6), at(-1, 1)], "v")   # a fat bolt: two wedges
+    m = c.poly([at(-11, -3.6), at(1.5, -5.4), at(0, -1.6), at(11, -1.2), at(11, 1), at(-2.5, 5), at(-1.2, 1.4), at(-11, -0.8)], "v")   # a fat bolt: two wedges
     c.poly([at(1, 0.2), at(10, 0.1), at(-0.5, 3)], "l")
-    c.poly([at(5, 0.1), at(10.5, 0), at(5, 1.5)], "w")
+    c.poly([at(5, -0.6), at(10.5, -0.6), at(10.5, 0.6), at(5, 1.6)], "w")
     c.poly([at(-8, -2.4), at(0, -3.8), at(-1.2, -1.8)], "l")
     c.edge(m, "o")
     return c
@@ -176,15 +176,15 @@ def arrow_hit():
     for i in range(5):
         c = Lay(32)
         if i <= 2:                                          # the strike mark: a slanted green-gold slash, as the arrow came
-            L = [8, 13, 13][i]
-            petal(c, cx, y0, 35, -L, L, [6, 7.5, 5][i], "g", "o", "y" if i < 2 else "l")
-            petal(c, cx, y0, 125, -L * 0.6, L * 0.6, [5, 6, 4][i], "g", "o", "l")
+            L = [9, 14, 14][i]
+            petal(c, cx, y0, 35, -L, L, [7.5, 9.5, 6.5][i], "g", "o", "y" if i < 2 else "l")
+            petal(c, cx, y0, 125, -L * 0.6, L * 0.6, [6.5, 8, 5.5][i], "g", "o", "l")
             if i < 2:
-                lump(c, cx, y0, [3.2, 4][i], "yw", "a", lob=0.05)
+                lump(c, cx, y0, [4, 5.2][i], "yw", "a", lob=0.05)
         if 1 <= i <= 3:                                     # two splinters of shaft thrown off
-            for q, (dx, dy, a) in enumerate(((-9, -8, 120), (9, -6, 40))):
+            for q, (dx, dy, a) in enumerate(((-10, -8, 120), (10, -6, 40))):
                 f = [0, 0.6, 1, 1.3][i]
-                petal(c, cx + dx * f, y0 + dy * f, a + i * 25, -3.6, 3.6, 3.4, "b", "o")
+                petal(c, cx + dx * f, y0 + dy * f, a + i * 25, -4.4, 4.4, 4, "b", "o")
         if i == 3:
             dots(c, cx, y0 - 2, 4, 8, "g", 20, ry=5)
         if i == 4:

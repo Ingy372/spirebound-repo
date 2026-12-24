@@ -1,0 +1,15 @@
+{
+  "id": "sp1-class-basics",
+  "title": "New spell looks 1: the class basics (five missiles, four hits)",
+  "kind": "art",
+  "date": "2026-12-24",
+  "status": "open",
+  "ask": "Do the everyday missiles and hits of the four classes look right? (Top five missiles: ember bolt, violet spark, ice shard, trail arrow, thorn dart. The hits are small and low on purpose, so a rank look shows over them.) Not in the game yet; nothing is wired.",
+  "recommend": "Pass them and judge them again in game. Weakest: the arrow hit (the least bold of the four) and the violet spark, which reads as a shard more than a fork of lightning.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/fx_hand/sp1_missiles.png",
+    ".local/review/fx_hand/sp1_hits.png"
+  ]
+}
