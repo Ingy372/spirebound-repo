@@ -30,7 +30,7 @@ FIGHT_RULES = [
     ("if healthFirst then wantMana = false end",
      "below half health with a health potion, a tester drinks a mana potion (the tank died drinking mana for area spells)"),
     ("e.kind == 'taunt' and inReach",
-     "the tank casts its taunt with no monster within its 3 tiles (Rally Cry cast 28 times at the door)"),
+     "the tank casts its taunt with no monster next to it (Challenge, exeta res, reaches 1 tile; the old taunt was cast 28 times at the door)"),
     ("step.ranged and fromBoss",
      "a ranged member in a boss fight steps back from whatever the boss calls in and loses the tank"),
     ("if bp and not bpOpen",
