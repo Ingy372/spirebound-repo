@@ -1365,6 +1365,42 @@ function handlers.hunt(player)
             return nextStep()
         end
     end
+    -- (PL2, 2026-12-24) a boss that runs: a Mystic stood still for two minutes with a fled Sunscale as its target, out
+    -- of reach, while the pack killed it. With { "boss": name } a boss that has lost no health for 8 s, or is over 6
+    -- tiles away for 2 s, is let go for whatever stands next to the player, and followed once nothing does.
+    if step.boss then
+        local me, boss, close = player:getPosition(), nil, nil
+        for _, m in ipairs(monsters(player)) do
+            if m.c:getName():lower() == step.boss:lower() then boss = boss or m elseif m.d <= 2 then close = close or m end
+        end
+        if boss then
+            local pct = boss.c:getHealthPercent()
+            if boss.d <= 6 or not stepData.bossFar then stepData.bossFar = now() end
+            if pct ~= stepData.bossPct or g_game.getAttackingCreature() ~= boss.c then
+                stepData.bossPct, stepData.bossHit = pct, now()
+            end
+            local away = now() - stepData.bossFar > 2
+            local lost = away or now() - stepData.bossHit > 8
+            local on = g_game.getAttackingCreature()
+            if lost and close and on == boss.c then
+                log(string.format('hunt: %s out of reach (%d tiles): fighting what is next to me', step.boss, boss.d))
+                g_game.setChaseMode(DontChase)
+                g_game.attack(close.c)
+            elseif not close and (lost or not on) and boss.d > 3 and now() - (stepData.bossWalk or 0) > 1.5 then
+                stepData.bossWalk = now()
+                if on ~= boss.c then g_game.attack(boss.c) end
+                g_game.setChaseMode(ChaseOpponent)
+                player:autoWalk(boss.c:getPosition())
+            elseif boss.d <= 3 and on == boss.c and NightHands and NightHands.VOCN[player:getVocation()] ~= 'Vanguard' then
+                g_game.setChaseMode(DontChase)
+            end
+            stepData.bossSeen = boss.c:getPosition()
+        elseif not close and stepData.bossSeen and not g_game.isAttacking() and dist(me, stepData.bossSeen) > 1
+                and now() - (stepData.bossWalk or 0) > 1.5 then
+            stepData.bossWalk = now()
+            player:autoWalk(stepData.bossSeen)
+        end
+    end
     if not fight(player, step.radius or 7) and not stepData.idleSince then
         stepData.idleSince = now()
     elseif g_game.isAttacking() then
@@ -2766,9 +2802,16 @@ end
 -- (boss mechanics step 5, 2026-12-23) a marked tile can stay harmful after it lands (Ironpurse's caltrops lie 10 s and
 -- hurt 30-50 a second), and the marks come only once: a landed mark is kept 12 s more as a tile not to step onto
 local LINGER = 12
+-- (PL2, 2026-12-24) only for the bosses whose marks do stay: kept for every boss, a Vanguard could not come back to The
+-- Unfinished for 12 of every 16 s (296 s for a fight of about 60), and every melee fight with a ring or circle ran long
+local STAYS = { ['ironpurse'] = true }
 local function lingering(p)
     local u = p and marks[p.x .. ':' .. p.y .. ':' .. p.z]
-    return u ~= nil and now() >= u and now() < u + LINGER
+    if not u or now() < u or now() >= u + LINGER then return false end
+    for _, c in ipairs(g_map.getSpectators(p, false) or {}) do
+        if c:isMonster() and STAYS[c:getName():lower()] then return true end
+    end
+    return false
 end
 -- (boss mechanics, 2026-12-23) "pilot safe: x,y,z ... in ms": the tiles to stand on until the blow lands (the Axe-Lord's
 -- Come Closer, the Stair Cut's safe stripe); safe: "x:y:z" -> until when. marksOff: the planted run with both rules off
