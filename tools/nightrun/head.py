@@ -754,7 +754,9 @@ class Tester:
         its potions are gone; a few are kept for the walk back. Fighters go by health potions, casters by mana."""
         hp, mp = self.want()[0], self.want()[1]
         if self.cls in CASTERS:
-            return {"mana": max(2, mp // 10)}
+            # (r13b-floor's Old Quarry hunts, 2026-12-23: the walk out from the far end cost up to 10 mana potions, and a
+            # caster turning at 7 of 70 ran dry and died on the way; turning at 20 brought six of six out alive)
+            return {"mana": max(2, round(mp * 0.29))}
         return {"health": max(2, hp // 10)}
 
     def needs_town(self):
