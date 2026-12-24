@@ -7,7 +7,7 @@ the drawings in art/effects/hand/ go on by hand from there.
   whirl_ring / whirl_ring3     Whirlwind: a turning ring of three blade arcs; rank 3 the wind climbs off it as a column
   split_teeth / split_teeth3   Earthsplitter: stone teeth jut from the ground; rank 3 a tall tooth and a glowing seam
   ember_burst / ember_burst3   Ember Strike: a hard burst of ember petals; rank 3 a tongue of flame climbs out of it
-  fire_lick / fire_lick3       Fireburst Wave: low licks of flame run across the tile; rank 3 a white-hot crest above
+  fire_lick / fire_lick3       Fireburst Wave: licks of flame run across the tile; rank 3 a white-hot crest above
   arc_node / arc_node3         Arc Beam: a violet node throwing forks; rank 3 a tall fork from above strikes the node
 """
 import math
@@ -292,10 +292,10 @@ def lick(n, big):
     cx, cy, o = P(n)
     gy = cy + 13
     F = []
-    spots = [(-10, 11, 8), (-3, 15, 9), (5, 12, 8), (11, 9, 7)]                      # dx, height, width
+    spots = [(-10, 20, 9), (-3, 27, 11), (5, 22, 10), (11, 17, 8)]  # taller by half a tile (2026-12-24: small and low in the game)                      # dx, height, width
     for i in range(6):
         c = Lay(n)
-        grow = [0.4, 0.8, 1, 0.9, 0.6, 0.3][i]
+        grow = [0.4, 0.8, 1, 0.9, 0.6, 0.14][i]
         if big and 1 <= i <= 4:                              # rank 3: a white-hot crest rolls over the licks
             h = [0, 20, 30, 34, 24][i]
             x = cx + [0, -6, -1, 4, 8][i]
@@ -365,7 +365,7 @@ SETS = [
     ("whirl_ring", 426, whirl, STEEL, "Whirlwind rank 2: a turning ring of three blade arcs round the tile."),
     ("split_teeth", 428, split, STONE, "Earthsplitter rank 2: stone teeth jut from the ground and sink again."),
     ("ember_burst", 430, ember, FIRE, "Ember Strike rank 2: a hard burst of ember petals."),
-    ("fire_lick", 432, lick, FIRE, "Fireburst Wave rank 2: low licks of flame run across the tile."),
+    ("fire_lick", 432, lick, FIRE, "Fireburst Wave rank 2: licks of flame run across the tile."),
     ("arc_node", 434, node, VIOLET, "Arc Beam rank 2: a violet node throwing four forks."),
 ]
 RANK3 = {"heavy_fall": "a longer fall from further off, and a the ground breaks in shards thrown flat to both sides",
