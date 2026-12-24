@@ -465,6 +465,25 @@ function pilot.onSay(player, words, param)
 		if said == 0 then
 			player:sendTextMessage(MESSAGE_STATUS, "pilot: bossdmg: no boss within 9 tiles")
 		end
+	elseif cmd == "fx" then -- (effect films) "/pilot fx id [tiles] [seconds] [ms]": play effect id on a block of tiles east of you,
+		-- again every ms, for the seconds given, so a ground mark can be judged on twenty tiles at once
+		local id, n, secs, ms = rest:match("(%d+)%s*(%d*)%s*(%d*)%s*(%d*)")
+		id, n, secs, ms = tonumber(id), tonumber(n) or 20, tonumber(secs) or 4, tonumber(ms) or 1000
+		if not id then
+			player:sendTextMessage(MESSAGE_STATUS, "pilot: fx: which effect?")
+			return true
+		end
+		local at = player:getPosition()
+		local function play(left)
+			for i = 0, n - 1 do
+				Position(at.x + 1 + i % 5, at.y - 2 + math.floor(i / 5), at.z):sendMagicEffect(id)
+			end
+			if left > 1 then
+				addEvent(play, ms, left - 1)
+			end
+		end
+		play(math.max(1, math.floor(secs * 1000 / ms)))
+		player:sendTextMessage(MESSAGE_STATUS, "pilot: fx " .. id .. " on " .. n .. " tiles")
 	elseif cmd == "hp" then
 		-- (PvP tests) set your health, to test what saves you from a killing blow
 		local n = tonumber(rest:match("(%d+)")) or player:getMaxHealth()

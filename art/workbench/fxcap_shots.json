@@ -523,6 +523,58 @@
     7,
     7
    ]
+  },
+  {
+   "name": "448_boss_danger",
+   "order": 448,
+   "class": "V",
+   "title": "448 Boss danger mark",
+   "says": "A boss marking twenty tiles about to be hit: leave these tiles",
+   "monsters": 0,
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "/pilot fx 448 20 3"
+    }
+   ],
+   "seconds": 4.2,
+   "length": 3600,
+   "tiles": [
+    9,
+    7
+   ],
+   "at": [
+    3,
+    0
+   ]
+  },
+  {
+   "name": "449_boss_safe",
+   "order": 449,
+   "class": "V",
+   "title": "449 Boss safe mark",
+   "says": "A boss marking twenty safe tiles: stand here",
+   "monsters": 0,
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "/pilot fx 449 20 3"
+    }
+   ],
+   "seconds": 4.2,
+   "length": 3600,
+   "tiles": [
+    9,
+    7
+   ],
+   "at": [
+    3,
+    0
+   ]
   }
  ],
  "scene": {
