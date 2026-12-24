@@ -75,7 +75,13 @@ end
 
 -- The First Fall Trophy (Q191). A Tibia trophy look until our own icon is drawn (ART_REQUESTS.md); each one carries its
 -- own name and engraving, so a plain "golden trophy of excellence" (unused in our game) is never bound.
-F.TROPHY = 9212
+F.TROPHY = 9212 -- Floor 1's (kept for older callers)
+-- each floor's trophy has its own item and picture (agreed with the item sessions, 2026-12-23): Floor 1 the Axe-Lord's
+-- axe on stone steps, Floor 2 the Crowned Aurochs' horns and crown; 9214 is free for Floor 3
+F.TROPHIES = { [1] = 9212, [2] = 9213 }
+function F.trophyItem(floor)
+	return F.TROPHIES[tonumber(floor) or 0] or F.TROPHY
+end
 F.T_OWNER, F.T_FLOOR = "spire_ff_owner", "spire_ff_floor"
 F.BOSS = { [1] = "the Axe-Lord of the Stair", [2] = "the Crowned Aurochs" }
 F.NAMES_SHOWN = 8            -- names written out on the engraving; the rest are "and N others"
@@ -106,7 +112,13 @@ function F.trophyText(floor, credit, owner, when)
 end
 
 function F.isTrophy(item)
-	return item and item:isItem() and item:getId() == F.TROPHY and item:getCustomAttribute(F.T_FLOOR) ~= nil
+	if not (item and item:isItem()) or item:getCustomAttribute(F.T_FLOOR) == nil then
+		return false
+	end
+	for _, id in pairs(F.TROPHIES) do
+		if item:getId() == id then return true end
+	end
+	return item:getId() == F.TROPHY
 end
 
 -- Pure: may a trophy owned by ownerGuid go to dest? dest.kind: "player" (into that player's things: guid), "container"
@@ -149,7 +161,7 @@ end
 -- The trophy itself, made for its owner: into the store inbox (where the Chronicle Cup goes), else the backpack
 function F.makeTrophy(player, floor, credit, when)
 	local inbox = player.getStoreInbox and player:getStoreInbox()
-	local item = (inbox and inbox:addItem(F.TROPHY, 1)) or player:addItem(F.TROPHY, 1)
+	local item = (inbox and inbox:addItem(F.trophyItem(floor), 1)) or player:addItem(F.trophyItem(floor), 1)
 	if not item then
 		return nil
 	end

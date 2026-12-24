@@ -132,3 +132,24 @@ SpireTest.add("first fall trophy: first falls from before it existed queue one f
 	end
 	if not ok then error(err) end
 end)
+
+SpireTest.add("first fall trophy: each floor its own item, and a Floor 2 trophy on the old item moves to its own (old copies)", function()
+	local F = SpireFirstKill
+	SpireTest.eq(F.trophyItem(1), 9212, "Floor 1: the Axe-Lord's trophy")
+	SpireTest.eq(F.trophyItem(2), 9213, "Floor 2: the Aurochs' trophy")
+	local bag = Game.createItem(2854, 1) -- (in a bag, as a real one is: the engine moves only an item that sits somewhere)
+	local old = bag:addItem(9212, 1)
+	old:setCustomAttribute(F.T_FLOOR, 2)
+	old:setCustomAttribute(F.T_OWNER, 12345)
+	old:setAttribute(ITEM_ATTRIBUTE_NAME, F.trophyName(2))
+	SpireTest.eq(F.isTrophy(old), true, "still a trophy on the old item")
+	SpireTest.eq(SpireOldCopies.fix(old), true, "moved")
+	old = bag:getItem(0)
+	SpireTest.eq(old:getId(), 9213, "now on Floor 2's item")
+	SpireTest.eq(tonumber(old:getCustomAttribute(F.T_FLOOR)), 2, "keeps its floor")
+	SpireTest.eq(tonumber(old:getCustomAttribute(F.T_OWNER)), 12345, "keeps its owner")
+	SpireTest.eq(old:getName(), F.trophyName(2), "keeps its name")
+	SpireTest.eq(F.isTrophy(old), true, "a trophy on its new item")
+	SpireTest.eq(SpireOldCopies.fix(old), false, "only once")
+	bag:remove()
+end)

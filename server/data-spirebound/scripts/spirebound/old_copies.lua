@@ -7,13 +7,13 @@
 -- names below.
 SpireOldCopies = SpireOldCopies or {}
 local O = SpireOldCopies
-O.VERSION = 3 -- 2: the four rare Floor 1 weapons and the Millrace Boots moved to spare items (gear and secret gear); 3: Floor 2's fourteen class pieces
+O.VERSION = 4 -- 4: First Fall Trophies to their floor's own item (Floor 2: 9213); 2: the four rare Floor 1 weapons and the Millrace Boots moved to spare items (gear and secret gear); 3: Floor 2's fourteen class pieces
 O.KIT = 23398 -- the engine's one decoration kit: a wrapped house piece remembers what it unwraps into
 
 O.ATTRS = { ITEM_ATTRIBUTE_NAME, ITEM_ATTRIBUTE_DESCRIPTION, ITEM_ATTRIBUTE_ARTICLE, ITEM_ATTRIBUTE_PLURALNAME, ITEM_ATTRIBUTE_ACTIONID,
 	ITEM_ATTRIBUTE_ATTACK, ITEM_ATTRIBUTE_DEFENSE, ITEM_ATTRIBUTE_EXTRADEFENSE, ITEM_ATTRIBUTE_ARMOR, ITEM_ATTRIBUTE_TIER }
 O.MARKS = { "sb_keepsake", "sb_reward", "sb_gear", "sb_tier", "sb_fam", "sb_awake", "sb_bond", "sb_quality", "sb_ascended",
-	"sb_ascended_by", "sb_rested", "sb_reissued", "sb_secret" }
+	"sb_ascended_by", "sb_rested", "sb_reissued", "sb_secret", "spire_ff_owner", "spire_ff_floor" }
 
 -- things that carry no mark of ours, known by the name the game gave them: name -> the item they should be
 function O.named()
@@ -64,6 +64,10 @@ end
 function O.fix(item)
 	local want = O.want(item:getCustomAttribute("sb_keepsake"), item:getCustomAttribute("sb_reward"),
 		item:hasAttribute(ITEM_ATTRIBUTE_NAME), item:getName(), item:getCustomAttribute("sb_gear"), item:getCustomAttribute("sb_secret"))
+	local ffFloor = item:getCustomAttribute("spire_ff_floor") -- a First Fall Trophy: its floor's own item
+	if ffFloor and SpireFirstKill and SpireFirstKill.trophyItem then
+		want = SpireFirstKill.trophyItem(ffFloor)
+	end
 	if not want then
 		return false
 	end
