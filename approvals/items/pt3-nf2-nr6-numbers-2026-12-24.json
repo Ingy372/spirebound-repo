@@ -1,0 +1,12 @@
+{
+  "id": "pt3-nf2-nr6-numbers-2026-12-24",
+  "title": "Three open checks: solo pace and Burrow Hills (PT3), casters at Burrow Hills and Wolf Copse (NF2), the Arrival Yard (NR6)",
+  "kind": "design",
+  "date": "2026-12-24",
+  "status": "open",
+  "ask": "Each task waits until its numbers are inside the plan or you accept them. PT3: Burrow Hills gives about 1.5 times the planned experience to an efficient test character, about on plan at a real player's pace; the Ranger levelled 90% slower than planned in last night's run, which had tester faults; the full level 1 to 35 timing has never been run. NF2: the plan has no deaths-an-hour limit for casters, and nobody has measured these two grounds at their lowest posted level since the testers were fixed. NR6: the rat cellar and the early money you already accepted; the cheese gate is fixed and proved with a real character, but no night run has passed the yard since. The page with the tables: docs/reviews/2026-12-24-pt3-nf2-nr6-numbers.md",
+  "recommend": "PT3: accept Burrow Hills as the fast ground; the Ranger and the full timing wait for the next clean night runs. NF2: set a limit of one death an hour for a careful solo caster at a ground's lowest posted level, then one measured run from level 11. NR6: close it, taking the real-character proof as the cheese gate's recheck.",
+  "old": [],
+  "new": [],
+  "pictures": []
+}
