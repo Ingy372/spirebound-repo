@@ -2,7 +2,7 @@
 """The night run: four self-playing playtesters (design docs/superpowers/specs/2026-12-06-night-run-playtesters-design.md).
 No AI model is called while they play; the report is built from the records.
 
-    python tools/nightrun/night.py run [--hours 8] [--classes vanguard,ranger,arcanist,mystic] [--fresh] [--until-level 15]
+    python tools/nightrun/night.py run [--hours 8] [--classes vanguard,ranger,arcanist,mystic] [--fresh] [--until-level 15] [--grounds burrow_hills,wolf_copse]
                                        [--precheck-only] [--no-precheck] [--plant no-potion-seller] [--from-level 20]
         --from-level N: the testers are first set to level N (night server database), so one band of Floor 1 is
         measured in an hour without the climb (which stays the long run's job); the climb's clock is not touched.
@@ -262,6 +262,8 @@ def run(argv):
         HD._places["NPC Alchemist Ivo"] = UNREACHABLE
         HD._places["NPC Quartermaster Bryn"] = UNREACHABLE
     from_level = opt(argv, "--from-level")
+    if opt(argv, "--grounds"):                   # (NF2, 2026-12-24) every lap on these grounds, least-played first
+        HD.ONLY_GROUNDS = tuple(opt(argv, "--grounds").split(","))
     floor = int(opt(argv, "--floor", 1))
     if floor != 1 and not from_level:
         print("nightrun: --floor needs --from-level (a band run); the climb starts on Floor 1")

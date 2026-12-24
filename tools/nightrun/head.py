@@ -287,6 +287,9 @@ def health_share(base_h: int, base_m: int, drank_h: int, drank_m: int) -> float:
     return (base_h + drank_h) / max(1, base_h + base_m + drank_h + drank_m)
 
 
+ONLY_GROUNDS = ()      # night.py run --grounds a,b: every lap on these grounds (NF2's caster death measuring)
+
+
 def coin_value(st) -> int:
     """Pure: the gold, platinum and crystal coins in the bag, in gold."""
     return sum({3031: 1, 3035: 100, 3043: 10000}.get(i, 0) * n for i, n in ((st or {}).get("bagIds") or []))
@@ -1445,6 +1448,10 @@ class Tester:
         """A player's choice: the guide's grounds for its level (own class grounds and open ones), corrected by what
         it measured there itself; every fitting ground gets tried at least once."""
         lvl = self.st.get("level", 1)
+        if ONLY_GROUNDS:                             # (NF2 measuring, 2026-12-24) a run held to named grounds: the one
+            held = [g for g in grounds(floor_of(self.st)) if g["id"] in ONLY_GROUNDS]   # with the least time on it next
+            if held:
+                return min(held, key=lambda g: self.ground_stats.get(g["id"], {}).get("secs", 0))
         guide = grounds(floor_of(self.st))           # HL13: the guide of the floor it stands on
         solo = [g for g in guide if g["cls"] in (None, self.cls) and g["type"] in ("training", "class", "mixed")]
         fits = [g for g in solo if g["lo"] <= lvl <= g["hi"] + 2]
@@ -1654,6 +1661,9 @@ class Tester:
         died = self.total("died") - b_dead
         s["deaths"] += died
         s["laps"] += 1
+        lv = st.get("level")
+        if lv:
+            s["lv_lo"], s["lv_hi"] = min(s.get("lv_lo", lv), lv), max(s.get("lv_hi", lv), lv)
         if died > 0:
             times = [x for x in self.death_times.get(g["id"], []) if self.played - x < 3600] + [self.played] * died
             self.death_times[g["id"]] = times
