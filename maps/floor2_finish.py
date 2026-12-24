@@ -446,7 +446,8 @@ def _flats_brakes(F):
     """Strider Flats: the thorn brakes stood on lawn, a bush to a tile, and read as a grid. The dry earth of the scrapes
     runs in under them in patches, so the brakes and the scrapes are one piece of country."""
     m = F.m
-    brakes = {(x, y) for x in range(205, 249) for y in range(252, 294)
+    brakes = {(x, y) for x0, y0, w, h in ((205, 252, 44, 42), (75, 140, 60, 40))      # and Dustwind Steppe's hedges
+              for x in range(x0, x0 + w) for y in range(y0, y0 + h)
               if any(i in GD.BLOCKING for i, _a in m.items.get((F.X0 + x, F.Y0 + y, 7), []))}
     dry = {c for c in brakes if S.noise(c[0] * 2.3, c[1] * 2.3, 5) > 0.42}
     dry |= {(x + a, y + b) for x, y in dry for a, b in ((1, 0), (0, 1)) if (x + a + 1, y + b) in dry or (x + a, y + b + 1) in dry}
@@ -559,6 +560,28 @@ def _lip_trees(F):
                 del m.items[(x, y, z)]
 
 
+def _side_passage(F):
+    """Between Ledge Row 1 and 2 a garden wall closes the back; the slot behind it was then filled with wall and read
+    as one very thick wall. It is a narrow side passage, with the neighbours' things in it (Map.wall_pockets leaves a
+    tile alone when something stands on it)."""
+    m = F.m
+    for y, iid in ((248, 3699), (249, WOOD), (250, WOOD), (251, BARREL), (252, BUCKET), (253, 3656), (254, 3655)):
+        p = (F.X0 + 115, F.Y0 + y, 7)
+        m.items[p] = [(iid, b"")]
+
+
+def _downs_bench(F):
+    """The bench and the sign by the Downs' gate stood under the trees' leaves: the trees that covered them are bushes
+    now, on the same tiles, so the hedge stays closed."""
+    for x, y, iid in ((75, 255, 3700), (76, 258, 3699), (75, 259, 3700), (76, 259, 3681)):
+        p = (F.X0 + x, F.Y0 + y, 7)
+        its = F.m.items.get(p, [])
+        if any(i in GD.BLOCKING for i, _a in its):
+            its[:] = [(iid, a) if i in GD.BLOCKING else (i, a) for i, a in its]
+        else:
+            F.missed.append((7, x, y, iid))
+
+
 def _wells_bed(F):
     """The Dry Wells' widest bed had nothing on it: the cracked bottom of the biggest well, with what was dropped down it."""
     F.near(8, (121, 153, BUCKET), (123, 155, OLD_BONES[1]), (124, 152, SHARDS[0]), (120, 155, OLD_BONES[3]), (122, 151, ROPE),
@@ -574,7 +597,8 @@ def build(ctx):
     F = Finish(ctx["m"], ctx["X0"], ctx["Y0"])
     F.ctx = ctx
     for part in (_level1, _level2, _level3, _hall, _cellar, _dry_wells, _hornpath, _stampede, _blighthive, _highrest, _water, _ramps,
-                 _lane_ends, _wells_bed, _brick_bits, _flats_brakes, _outer_rock, _grass_patches, _lip_trees):
+                 _lane_ends, _wells_bed, _brick_bits, _flats_brakes, _outer_rock, _grass_patches, _lip_trees,
+                 _side_passage, _downs_bench):
         part(F)
     print(f"Floor 2 finish: {len(F.missed)} things did not fit" + (": " + "; ".join(map(str, F.missed)) if F.missed else ""))
     return F
