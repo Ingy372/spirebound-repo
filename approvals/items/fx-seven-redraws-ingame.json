@@ -1,0 +1,14 @@
+{
+  "id": "fx-seven-redraws-ingame",
+  "title": "Spell effects: the seven you sent back, redrawn, filmed in game (before and after)",
+  "kind": "art",
+  "date": "2026-12-23",
+  "status": "open",
+  "ask": "Do these look right now? Undying Oath, Sanctified Ground, Volt Strike, the ice and fire warnings, Skybrand's rocks, the water ring; plus the two new boss marks (orange = leave, teal = stand here). Open the before-and-after page: .local/review/fx_hand/ingame/before_after.html",
+  "recommend": "Yes. The circles and runes are gone; each is now chunky lumps of light, ice or fire in Tibia's manner.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/fx_hand/ingame/lead_sample2.png"
+  ]
+}
