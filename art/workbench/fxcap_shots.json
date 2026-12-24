@@ -1197,6 +1197,101 @@
    ],
    "seconds": 4.2,
    "length": 3000
+  },
+  {
+   "name": "basic_ember",
+   "order": 460,
+   "class": "A",
+   "title": "Ember Strike (class basic)",
+   "says": "What the Arcanist's Ember Strike looks like: the bolt in flight and the hit",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "ember strike",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.8,
+   "length": 1700
+  },
+  {
+   "name": "basic_volt",
+   "order": 461,
+   "class": "A",
+   "title": "Volt Strike (class basic)",
+   "says": "What the Arcanist's Volt Strike looks like: the spark in flight and the hit",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "volt strike",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.8,
+   "length": 1700
+  },
+  {
+   "name": "basic_frost",
+   "order": 462,
+   "class": "M",
+   "title": "Frost Strike (class basic)",
+   "says": "What the Mystic's Frost Strike looks like: the shard in flight and the hit",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "frost strike",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.8,
+   "length": 1700
+  },
+  {
+   "name": "basic_thorn",
+   "order": 463,
+   "class": "M",
+   "title": "Thorn Strike (class basic)",
+   "says": "What the Mystic's Thorn Strike looks like: the thorn in flight (its hit is the Thorn Burst we already have)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "thorn strike",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.8,
+   "length": 1700
+  },
+  {
+   "name": "basic_arrow",
+   "order": 464,
+   "class": "R",
+   "title": "Piercing Shot (class basic)",
+   "says": "What the Ranger's Piercing Shot looks like: the arrow in flight and the hit",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "piercing shot",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.8,
+   "length": 1700
   }
  ],
  "scene": {
