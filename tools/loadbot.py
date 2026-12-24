@@ -214,6 +214,11 @@ class Bot:
                         path, words = text.split(" ", 1)   # words goes into the file as "offset hex" (one per line)
                         self.listen = (path, words.encode("latin-1"))
                         continue
+                    if kind == "logout":              # KL1: log out as a player does, and stay on the line until the server
+                        self.send(b"\x14")            # has read it (closing at once loses the packet: the character then
+                        await self.writer.drain()     # stands in the game with no client)
+                        await asyncio.sleep(1.5)
+                        return
                     if kind == "mount":               # HL10: the mount key: "1" to get on, "0" to get off
                         self.send(bytes([0xD4, int(text)]))
                         await self.writer.drain()

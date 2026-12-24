@@ -2822,42 +2822,58 @@ QA23_CASES = [
 REVIEW_CASES += QA23_CASES
 
 
-# KL1 (2026-12-24): a party of three loses its leader mid-hunt and the other two kill a Meadow Wolf, which both a hunting
-# task and Tempered in the Field ask for: both must be credited in both. "died": the leader's client drops out in a
-# fight and the character left standing is killed; the engine then keeps the party, after some minutes without any leader
-# (found in the Bullrun Canyon hunts, where both counters failed on every kill; "/nq party settle" stands in for those
-# minutes). "logged out" and "left": the engine hands the lead on. Run one at a time: --only "KL1 died".
-def _check_kl1(way):
+# KL1 and KL2 (2026-12-24): a party of three loses its leader mid-hunt and the other two kill a Meadow Wolf, which both a
+# hunting task and Tempered in the Field ask for. Both must be credited in both, the member who joined first must lead,
+# they must share the experience, and the other must be able to leave. Run one at a time: --only "KL1 client gone".
+#   client gone   the leader's client drops out in a fight, the character left standing is killed, and the leader logs in
+#                 again later: a new character to the engine, in no party (found in the Bullrun Canyon hunts)
+#   no leader     the same, with the leader already gone from memory, as the engine has it some minutes later ("settle")
+#   death screen  the leader dies and sits on the death screen: keeps the lead for two minutes, then it goes on
+#   logged out, left   the engine's own hand-over
+def _check_kl(way):
     def check(lines, everyone):
-        rows = {}
-        for role in ("killer", "mate"):
-            st = [kv for k, kv in everyone.get("KL1 %s: %s" % (way, role), []) if k == "nqqa23" and kv["what"] == "state"]
-            if len(st) > 1:
-                rows[role] = (st[0], st[-1])
+        got = {r: [kv for k, kv in everyone.get("KL1 %s: %s" % (way, r), []) if k == "nqqa23" and kv["what"] in ("state", "leave")]
+               for r in ("killer", "mate")}
         lead = [kv for k, kv in lines if k == "nqqa23"]
-        ok = (len(rows) == 2 and max([kv["members"] for kv in lead] or [0]) == 2 and all(
-            b["party"] == 1 and b["leader"] == (0 if way == "died" else 1) and b["wolfalive"] == 0 and b["kills"] == 1
-            and b["quest"] == 1 for _a, b in rows.values()))
-        return ok, "; ".join("%s: in a party %s, party has a leader %s, task kills %s, quest kills %s, experience %+d" % (
-            r, b["party"], b["leader"], b["kills"], b["quest"], b["exp"] - a["exp"]) for r, (a, b) in rows.items()) + (
-            "; members beside the leader before: %s" % max(kv["members"] for kv in lead) if lead else "")
+        if not lead or not got["killer"] or len(got["mate"]) < 2:
+            return False, "missing log lines"
+        k, m = got["killer"][-1], [kv for kv in got["mate"] if kv["what"] == "state"]
+        fought, after = m[-2], m[-1]
+        ok = (max(kv["members"] for kv in lead) == 2 and all(
+            b["party"] == 1 and b["boss"] == "killer" and b["members"] == 1 and b["wolfalive"] == 0 and b["kills"] == 1
+            and b["quest"] == 1 and b["shared"] == 1 for b in (k, fought)) and after["party"] == 0)
+        if way == "client gone":
+            ok = ok and lead[-1]["what"] == "state" and lead[-1]["party"] == 0
+        if way == "death screen":
+            early = [kv for kv in got["killer"] if kv["what"] == "state"][1]   # a minute after the death
+            ok = ok and early["boss"] == "lead" and early["members"] == 2
+        return ok, "; ".join("%s: led by %s, %s beside the leader, task kills %s, quest kills %s, shares experience %s" % (
+            r, b["boss"], b["members"], b["kills"], b["quest"], b["shared"]) for r, b in (("killer", k), ("mate", fought))) + (
+            "; the mate could leave: %s; the old leader's last line: in a party %s" % (1 - after["party"], lead[-1]["party"]))
     check.needs_all = True
     return check
 
 
-for _way, _step in (("died", [(8, "say", "/nq party fight")]), ("logged out", [(8, "say", "/nq party state")]),
-                    ("left", [(8, "say", "/nq party state"), (1, "say", "/nq party leave")])):
+for _way in ("client gone", "no leader", "death screen", "logged out", "left"):
     _wolf = str(ROOT / ".build" / "server" / ("kl1_%s.txt" % _way.replace(" ", "_")))
+    _dies = _way in ("client gone", "no leader", "death screen")
+    _lead = [(3, "say", "/nq party lead"), (8, "say", "/nq party fight" if _dies else "/nq party state")]
+    _lead += [(1, "say", "/nq party leave")] if _way == "left" else []
+    _lead += [(1, "say", "/nq party calm"), (0.1, "logout", "")] if _way == "logged out" else []
+    _wait = 135 if _way == "death screen" else 14
     REVIEW_CASES += [
-        dict(name="KL1 %s: the leader goes, the other two still count the kill" % _way, voc=4, level=30, stay=1,
-             logins=[[(3, "say", "/nq party lead")] + _step], check=_check_kl1(_way)),
-        dict(name="KL1 %s: killer" % _way, voc=4, level=30, stay=2,
-             logins=[[(5, "say", "/nq party join killer"), (10, "say", "/nq party killlead" if _way == "died" else "/nq party state"),
-                      (3, "say", "/nq party settle" if _way == "died" else "/nq party state"), (2, "say", "/nq party state"), (1, "say", "/nq party wolf " + _wolf),
-                      (2, "attackfile", _wolf), (25, "say", "/nq party state")]], check=lambda lines: (True, "see the case above")),
-        dict(name="KL1 %s: mate" % _way, voc=4, level=30, stay=2,
-             logins=[[(5, "say", "/nq party join mate"), (13, "say", "/nq party state"), (4, "attackfile", _wolf),
-                      (25, "say", "/nq party state")]], check=lambda lines: (True, "see the case above")),
+        dict(name="KL1 %s: the leader goes, the first to join leads on" % _way, voc=4, level=30, gap=14,
+             stay=200 if _way == "death screen" else 1, check=_check_kl(_way),
+             logins=[_lead] + ([[(20, "say", "/nq party state")]] if _way == "client gone" else [])),
+        dict(name="KL1 %s: killer" % _way, voc=4, level=30, stay=8, check=lambda lines: (True, "see the case above"),
+             logins=[[(5, "say", "/nq party join killer"), (8, "say", "/nq party settle" if _way == "no leader" else "/nq party state"),
+                      (2, "say", "/nq party killlead" if _dies else "/nq party state")]
+                     + ([(60, "say", "/nq party state")] if _way == "death screen" else [])
+                     + [(_wait - (60 if _way == "death screen" else 0), "say", "/nq party wolf " + _wolf), (2, "attackfile", _wolf),
+                        (25, "say", "/nq party state")]]),
+        dict(name="KL1 %s: mate" % _way, voc=4, level=30, stay=2, check=lambda lines: (True, "see the case above"),
+             logins=[[(5, "say", "/nq party join mate"), (10 + _wait + 3, "attackfile", _wolf), (24, "say", "/nq party state"),
+                      (3, "say", "/nq party leave"), (1, "say", "/nq party state")]]),
     ]
 
 
