@@ -249,10 +249,18 @@ end
 
 -- Telegraphed mechanics (design docs/superpowers/specs/2026-12-23-boss-mechanics-floors-1-2-design.md; Jay, 2026-12-23:
 -- "things to dodge, times to move in closer to the boss, times to move away"). One warning language for every boss:
--- an orange circle (417, hand-drawn) on a tile that is about to be hit, a teal circle (418) on the safe place, both drawn
--- again every second until it lands; never under 1.8 s (a level-30 character walks about 0.65 s a tile).
-SpireBoss.WARN_DANGER = (SpireFx and SpireFx.EMBER_SIGIL) or 417
-SpireBoss.WARN_SAFE = (SpireFx and SpireFx.FROST_SIGIL) or 418
+-- a danger mark on a tile that is about to be hit, a safe mark on the place to stand, both drawn again every second
+-- until it lands; never under 1.8 s (a level-30 character walks about 0.65 s a tile).
+-- The bosses' own marks (the lead, 2026-12-23: Jay disliked the circles, and 418 is also the frost spells' warning) are
+-- effects 448 (boss_danger: red fangs closing on the tile) and 449 (boss_safe: a lump of pale mint light), drawn by the
+-- spell effects session and installed on Jay's yes. Until spells.lua names them SpireFx.BOSS_DANGER and BOSS_SAFE (at
+-- that install), the old 417 and 418 are used, because a server without them sends nothing. (spells.lua loads after
+-- this file, so the names are read again once everything is loaded: bosses_floor1.lua calls resolveMarks.)
+function SpireBoss.resolveMarks()
+	SpireBoss.WARN_DANGER = (SpireFx and (SpireFx.BOSS_DANGER or SpireFx.EMBER_SIGIL)) or 417
+	SpireBoss.WARN_SAFE = (SpireFx and (SpireFx.BOSS_SAFE or SpireFx.FROST_SIGIL)) or 418
+end
+SpireBoss.resolveMarks()
 SpireBoss.MIN_WARN_MS = 1800
 SpireBoss.REDRAW_MS = 1000
 SpireBoss.landing = false -- true while a telegraph's own blow lands (the wind-up pause does not stop it)

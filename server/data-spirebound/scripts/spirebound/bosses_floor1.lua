@@ -606,6 +606,8 @@ death:register()
 
 -- Enrage: bosses hit harder after the enrage timer (applies to damage players take from a boss)
 SpireBoss.HEAL_REACH = 15 -- a healer this near the boss (any boss room fits in it) has its heals counted
+SpireBoss.resolveMarks() -- (everything in lib/ is loaded by now: the bosses' own marks if spells.lua names them)
+
 local enrage = CreatureEvent("SpireBossEnrage")
 function enrage.onHealthChange(creature, attacker, primaryDamage, primaryType, secondaryDamage, secondaryType, origin)
 	local state = attacker and SpireBoss.fights[attacker:getId()]

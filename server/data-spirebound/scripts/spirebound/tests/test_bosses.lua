@@ -287,3 +287,15 @@ SpireTest.add("boss yells: in Portuguese and Spanish, names left as they are (to
 	SpireTest.eq(SpireI18n.translate("es", "The Horn Brute lowers its horns at Ana!"), "¡El Horn Brute baja los cuernos hacia Ana!", "a yell with a name in it")
 	SpireTest.eq(SpireI18n.translate("pt", "The Gate Hound howls!"), "O Gate Hound uiva!", "the Gate Hound keeps its name")
 end)
+
+SpireTest.add("boss marks: the bosses' own effects once spells.lua names them, else the old 417 and 418", function()
+	local keep = { SpireFx.BOSS_DANGER, SpireFx.BOSS_SAFE }
+	SpireTest.eq(SpireBoss.WARN_DANGER, SpireFx.BOSS_DANGER or 417, "danger now")
+	SpireTest.eq(SpireBoss.WARN_SAFE, SpireFx.BOSS_SAFE or 418, "safe now")
+	SpireFx.BOSS_DANGER, SpireFx.BOSS_SAFE = 448, 449
+	SpireBoss.resolveMarks()
+	SpireTest.eq(SpireBoss.WARN_DANGER .. "," .. SpireBoss.WARN_SAFE, "448,449", "named: the bosses' own")
+	SpireFx.BOSS_DANGER, SpireFx.BOSS_SAFE = keep[1], keep[2]
+	SpireBoss.resolveMarks()
+	SpireTest.eq(SpireBoss.WARN_DANGER, SpireFx.BOSS_DANGER or 417, "back as it was")
+end)
