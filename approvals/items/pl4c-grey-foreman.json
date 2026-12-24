@@ -1,0 +1,17 @@
+{
+  "id": "pl4c-grey-foreman",
+  "title": "The Grey Foreman: all four views and the walk",
+  "kind": "art",
+  "date": "2026-12-24",
+  "status": "open",
+  "ask": "Your approved east and south frames are unchanged; north and west are new, with the maul, chain of rocks and helmet lamp placed by me (no lamp or fist from behind, as they are on his front). Approve, or circle the maul?",
+  "recommend": "Approve east, south and west with confidence; look hardest at the north view: the maul over his shoulder is my guess at how it reads from behind, and it is the weakest of all the new views.",
+  "old": [],
+  "new": [
+    ".local/review/pl4/cousins/full/grey_foreman_sheet.png"
+  ],
+  "pictures": [
+    ".local/review/pl4/cousins/full/grey_foreman/walk_E.gif",
+    ".local/review/pl4/cousins/full/grey_foreman/walk_S.gif"
+  ]
+}

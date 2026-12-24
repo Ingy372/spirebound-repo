@@ -1,0 +1,17 @@
+{
+  "id": "pl4c-pen-rat",
+  "title": "Pen Rat: all four views and the walk",
+  "kind": "art",
+  "date": "2026-12-24",
+  "status": "open",
+  "ask": "Your approved east and south frames are unchanged; the back view and the west view are new. It sits up, so it gets about in small hops with a tail flick rather than walking on four legs. Approve?",
+  "recommend": "Approve. Weakest: the back view is the plainest of the eight (fur and a straw, no face or cheese to show from behind), and the hop is a choice of mine; say if you want it on all fours when it moves.",
+  "old": [],
+  "new": [
+    ".local/review/pl4/cousins/full/pen_rat_sheet.png"
+  ],
+  "pictures": [
+    ".local/review/pl4/cousins/full/pen_rat/walk_E.gif",
+    ".local/review/pl4/cousins/full/pen_rat/walk_S.gif"
+  ]
+}
