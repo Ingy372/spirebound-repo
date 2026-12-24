@@ -1,0 +1,20 @@
+{
+  "id": "pl4c-vault-rat-giant",
+  "title": "The giant Vault Rat: all four views and the walk, at game size first",
+  "kind": "art",
+  "date": "2026-12-24",
+  "status": "open",
+  "ask": "Your approved giant rat, east and south unchanged. New: west (lit from the head's side, not a flip of east), north (west turned, the way south is east turned, as Tibia draws small animals), and the walk: feet stepping in our rat's rhythm, the head nodding, the tail swinging. Game size is at the top. Approve?",
+  "recommend": "Approve. Weakest: the back stays level in the walk (Tibia's rat dips its back a pixel), and the tail swings less than Tibia's rat's long tail.",
+  "old": [],
+  "new": [
+    ".local/review/pl4/cousins/full/vault_rat_game_size_first.png"
+  ],
+  "pictures": [
+    ".local/review/pl4/cousins/full/vault_rat/walk_E_1x.gif",
+    ".local/review/pl4/cousins/full/vault_rat/walk_W_1x.gif",
+    ".local/review/pl4/cousins/full/vault_rat/walk_S_1x.gif",
+    ".local/review/pl4/cousins/full/vault_rat/walk_N_1x.gif",
+    ".local/review/pl4/cousins/full/vault_rat/walk_E_2x.gif"
+  ]
+}
