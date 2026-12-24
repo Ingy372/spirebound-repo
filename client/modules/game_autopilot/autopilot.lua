@@ -2501,6 +2501,24 @@ local DODGE_DELAY = { spread = 1.3 }
 -- a tester out of mana stood beside a boss landing nothing after every dodge: the target is set again straight after
 -- the step (no chasing while it walks), and the class's chase mode comes back 2 seconds later
 local chaseBackAt = nil
+-- (lead, from the combat session's money page, 2026-12-24: "The container assigned to category Gold is full" 691 times
+-- in a night, and the Vanguard kept about 28% of the coins its kills dropped) told the gold container is full, a player
+-- changes a full stack of 100 gold coins (or 100 platinum) into one coin of the next kind, one every 2 s
+local goldFullAt, goldChangeAt = 0, 0
+local function changeCoins()
+    if now() - goldFullAt > 20 or now() - goldChangeAt < 2 then return end
+    for _, c in pairs(g_game.getContainers()) do
+        for _, x in ipairs(c:getItems()) do
+            if (x:getId() == 3031 or x:getId() == 3035) and x:getCount() >= 100 and not x:isMultiUse() then
+                goldChangeAt = now()
+                g_game.use(x)
+                log('gold container full: changed 100 ' .. (x:getId() == 3031 and 'gold' or 'platinum') .. ' coins')
+                return
+            end
+        end
+    end
+    goldFullAt = 0                                   -- nothing left to change
+end
 -- (lead, from r13b's Bullrun Canyon note, 2026-12-24: a Vanguard drank 40 strong mana potions in six minutes with
 -- Challenge) once a minute in a fight, what the mana went on: each spell's casts and mana, and the mana potions drunk
 local manaAt, manaBase, potBase = 0, nil, 0
@@ -2932,6 +2950,7 @@ tick = function()
     end
     if now() > safeUntil then chaseBack(player) end
     manaMinute(player)
+    if plan.fair then changeCoins() end
     if not plan.noDodge and (dodge(player) or smokeDodge(player) or safeGo(player)) then return end
     -- (Jay, 2026-12-22) no two-step kiting in a fair run: "it can attract the entire spawn"; they stand and fight
     if not plan.noKite and not plan.fair and kite(player) then return end
@@ -3026,6 +3045,7 @@ local function onText(mode, text)
     if text:find('^You are full') then
         fullUntil, foodEaten = now() + 240, math.max(0, foodEaten - 1)
     end
+    if text:find('category Gold is full') then goldFullAt = now() end
     if heardMarks(text) or heardSafe(text) then return end
     if text:find('^pilot fightkit:') then
         kit = parseKit(text)

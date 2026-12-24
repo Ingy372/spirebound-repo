@@ -287,6 +287,17 @@ def health_share(base_h: int, base_m: int, drank_h: int, drank_m: int) -> float:
     return (base_h + drank_h) / max(1, base_h + base_m + drank_h + drank_m)
 
 
+def coin_value(st) -> int:
+    """Pure: the gold, platinum and crystal coins in the bag, in gold."""
+    return sum({3031: 1, 3035: 100, 3043: 10000}.get(i, 0) * n for i, n in ((st or {}).get("bagIds") or []))
+
+
+def trip_earned(loot_value, coins_now, coins_after_last) -> int:
+    """Pure: what a trip's hunting earned: its loot's selling value plus the coins picked up since the last trip
+    (none counted when there was no last trip to measure from)."""
+    return max(0, int(loot_value or 0)) + (max(0, coins_now - coins_after_last) if coins_after_last is not None else 0)
+
+
 def fill(room_oz: float, gold: int, share_h: float, have_h: int, have_m: int, oz_h: float, oz_m: float,
          price_h: int, price_m: int, least_h: int = 0, least_m: int = 0) -> tuple[int, int]:
     """Pure: health and mana potions to buy: as many as the room and the gold allow, so that what it then carries is
@@ -1195,7 +1206,10 @@ class Tester:
             # what the hunting earned, by ground; the report adds them up (do Floor 1's level-20 grounds lose money,
             # or do the testers over-drink?)
             value = dh * PRICE["health potion"] + dm * PRICE["mana potion"]
-            earned = (getattr(self.wd, "earned", {}) or {}).get(self.tag)
+            # (lead, 2026-12-24, from the combat session's money page: coins were left out) loot earned = what the bag's
+            # loot sells for on arrival, plus the coins carried now less those carried when the last trip ended
+            earned = trip_earned(st.get("lootValue", 0), coin_value(st), getattr(self, "coins_after_trip", None))
+            self.wd.earned[self.tag] = earned
             self.trips = getattr(self, "trips", [])
             self.trips.append(dict(ground=getattr(self, "trip_ground", None), level=st.get("level"), health=dh, mana=dm,
                                    value=value, earned=earned))
@@ -1258,6 +1272,7 @@ class Tester:
         self.supplies_note(end)
         self.last_trip_short = self.needs_town() is not None and "low on" in (self.needs_town() or "")
         self.wd.town_trip(self, start_gold, funds, end)
+        self.coins_after_trip = coin_value(end)
 
     def bless_up(self, money):
         """From level 30 a death costs experience and items unless the player carries blessings; the game says so on
@@ -1806,6 +1821,7 @@ class Tester:
                 self.play([{"do": "trade", "buy": buy, "sell": ["empty potion flask"] if "Quartermaster" in npc else []},
                            {"do": "wait", "seconds": 1}], f"buy at {npc}")
         self.wd.town_trip(self, start_gold, funds, self.st)
+        self.coins_after_trip = coin_value(self.st)
 
     def f2_errand(self):
         """Floor 2's quests come from the quest log (Journal, Quests tab): a quest ready to report goes to its giver,

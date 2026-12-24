@@ -445,6 +445,10 @@
   "hunt_break_off": {
    "test": "out of potions with monsters next to it, a tester breaks off and walks back toward the gate (autopilot.lua handlers.hunt, full run 2026-12-24: 79 caster deaths standing surrounded)",
    "evidence": "walking back toward the gate"
+  },
+  "gold_container_full": {
+   "test": "told 'the container assigned to category Gold is full', a tester changes stacks of 100 gold (or platinum) into the next coin, one every 2 s (autopilot.lua changeCoins, 2026-12-24); the money table counts coins picked up in loot earned (head.py trip_earned)",
+   "evidence": "gold container full: changed 100"
   }
  },
  "npcs": {

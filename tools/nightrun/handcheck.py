@@ -42,7 +42,7 @@ def selftest() -> bool:
                           # boxed in a corner holds instead of walking into the boss, the tank looks for a lost boss
                           # among its party
                           "local at = c:getName():find('Vanguard') and 90 or 70", "if partyNear and #hurt > 0 then return end",
-                          "if e.kind == 'party' and groupHurt >= 2 then", "if heardMarks(text) or heardSafe(text) then return end", "local function safeGo(player)", "local function stepAside(player, to)", "local function tauntWhy(player, t)", "walking back toward the gate", "if lb and adj > 0 and step.home then", "if not partyAround(player) then return nil end", "again after the step aside", "mana this minute: ",
+                          "if e.kind == 'party' and groupHurt >= 2 then", "if heardMarks(text) or heardSafe(text) then return end", "local function safeGo(player)", "local function stepAside(player, to)", "local function tauntWhy(player, t)", "walking back toward the gate", "gold container full: changed 100 ", "if text:find('category Gold is full') then goldFullAt = now() end", "if lb and adj > 0 and step.home then", "if not partyAround(player) then return nil end", "again after the step aside", "mana this minute: ",
                           "if marked(tp) then return true end", "local n = walkSteps(me, to, 8)",
                           "holding and shooting for 3 s", "goal = goal or friend or",
                           # Jay's tester rules (2026-12-22): stand and fight, leave a lost fight's ground, the tank's
@@ -81,6 +81,9 @@ def selftest() -> bool:
             (HD.fill(300, 1_000, 0.3, 0, 0, 2.7, 2.7, 50, 56), (5, 13), "the gold runs out first"),
             (HD.fill(50, 10**6, 0.5, 10, 10, 2.7, 2.7, 50, 56), (9, 9), "what it carries weighs nothing more"),
             (HD.fill(0, 10**6, 0.5, 0, 0, 2.7, 2.7, 50, 56), (0, 0), "no room, nothing"),
+            (HD.trip_earned(500, 3200, 1000), 2700, "loot earned counts the coins picked up"),
+            (HD.trip_earned(500, 800, 1000), 500, "coins spent on the way are not loot lost"),
+            (HD.coin_value({"bagIds": [[3031, 50], [3035, 3], [3043, 1]]}), 10350, "coins in gold"),
             (HD.fill(180, 8000, 0.1, 0, 0, 2.7, 2.7, 50, 56, 4, 70), (7, 59), "a least that does not fit still fills (night 2026-12-23)"),
             (round(HD.health_share(20, 15, 0, 0), 3), round(20 / 35, 3), "first trip: SUPPLY's split"),
             (round(HD.health_share(4, 70, 0, 300), 3), round(4 / 374, 3), "later: its own drinking"),
