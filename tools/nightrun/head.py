@@ -287,6 +287,7 @@ def health_share(base_h: int, base_m: int, drank_h: int, drank_m: int) -> float:
     return (base_h + drank_h) / max(1, base_h + base_m + drank_h + drank_m)
 
 
+QUEST_REACH = 8        # quests more than this many levels under the tester's own are not gone back for
 ONLY_GROUNDS = ()      # night.py run --grounds a,b: every lap on these grounds (NF2's caster death measuring)
 
 
@@ -1055,6 +1056,11 @@ class Tester:
             if not q or r["how"] != "played" or q["floor"] != floor or floor != 1 or r["name"] in held:
                 continue
             if r["name"] in offered or r["who"] in givers or r["who"] == "Guide Pell":
+                continue
+            # (trial 2, 2026-12-24: the level 20 Ranger spent its first 15 minutes walking to Miller Agna across the map
+            # for a low quest and was told "I have no work for you right now"; the pre-check failed) a player does not
+            # go back for work more than QUEST_REACH levels under its own
+            if lvl - r["level"] > QUEST_REACH:
                 continue
             givers.append(r["who"])
         for who in givers[:max(0, 3 - visits)]:
