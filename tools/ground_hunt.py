@@ -6,9 +6,14 @@ stays and fights at every corner, several times over, and is never healed by a t
     set SPIRE_CLIENT_SET=r13b        a test server of its own, never Jay's (tools/autopilot.py has its ports)
     python tools/ground_hunt.py flats [--runs 3] [--seconds 150] [--level 40]
     python tools/ground_hunt.py gully | mesa | canyon
+                                 [--home 20]         walks home at 20 mana potions left, as a player does
+    python tools/ground_hunt.py ridge_arcanist | ridge_mystic | quarry_arcanist | quarry_mystic      Floor 1 (NR16, NF2)
 
 The hunter: the ground's middle level, Floor 2's class weapon and armour, skills between the raid tool's estimates for
 levels 30, 45 and 55 (tools/raid_play.py SKILLS_*), and a hunting trip's potions. PASS: no death in any run.
+Floor 1's hunters are what the night testers count as a real player of the level (nightrun/prove.py real_player): its
+Armoury pieces, its trip's potions (casters 4 health and 70 mana, Jay's caster rule), trained magic level
+(FLOOR1_MAGIC), and the class weapon at tier 2 (level 20) or 3 (level 28).
 Results: .local/r13b/<ground>_<run>_<tag>.txt (the client's own log) and one line a run on screen.
 """
 import json
@@ -46,6 +51,15 @@ GROUNDS = {
                    spots=["camp_f2_canyon", "crowd_f2_canyon_nw_3", "crowd_f2_canyon_ne_3", "crowd_f2_canyon_se_3",
                           "crowd_f2_canyon_sw_2"]),
 }
+# Floor 1, levels 20 to 30 (NR16, NF2): the solo routes on the surface only; the caves below are for parties. Every spot
+# round the ground's outer ring, where the monsters stand
+_RIDGE = dict(real=True, level=20, gate=(1347, 1058, 7), spots=["camp_smugglers_ridge"] + [
+    f"crowd_smugglers_ridge_{k}" for k in ("a_3", "d_2", "d_1", "b_3", "c_3")])
+_QUARRY = dict(real=True, level=28, gate=(1237, 1136, 7), spots=["camp_old_quarry"] + [
+    f"crowd_old_quarry_{k}" for k in ("a_3", "d_1", "d_2", "b_3", "b_1")])
+for _g, _d in (("ridge", _RIDGE), ("quarry", _QUARRY)):
+    GROUNDS[_g + "_arcanist"] = dict(_d, team=[("r13fl", "Pilot Sage", "autopilot2", 1)])
+    GROUNDS[_g + "_mystic"] = dict(_d, team=[("r13gu", "Pilot Healer", "autopilot3", 2)])
 
 
 def skills(voc, level):
@@ -57,12 +71,47 @@ def skills(voc, level):
     return {k: round(a[k] + (b.get(k, a[k]) - a[k]) * f) for k in a}
 
 
+# magic level the self-playing testers had trained at levels 20 and 30 (the same numbers as tools/miniboss_play.py, which
+# is not imported: it points this process at its own test server)
+FLOOR1_MAGIC = {1: (33, 39), 2: (28, 36)}
+
+
+def real_kit(g):
+    """The Floor 1 hunters set up in the test database while they are out of the game."""
+    sys.path.insert(0, str(ROOT / "tools" / "nightrun"))
+    import client as NC
+    import prove
+    old = NC.wsl
+    NC.wsl = lambda cmd, timeout=900: old(cmd.replace("spirebound_night", DB), timeout)
+    try:
+        for _tag, who, _acc, voc in g["team"]:
+            cls = {4: "Vanguard", 3: "Ranger", 1: "Arcanist", 2: "Mystic"}[voc]
+            for ln in prove.real_player(who, cls, g["level"]):
+                print("  " + ln.strip(), flush=True)
+            lo, hi = FLOOR1_MAGIC[voc]
+            sql(f"UPDATE players SET skill_shielding = 20, maglevel = {round(lo + (hi - lo) * (g['level'] - 20) / 10)} "
+                f"WHERE name = '{who}';")
+    finally:
+        NC.wsl = old
+
+
 def sql(q):
     r = subprocess.run(["wsl", "-u", "root", "--", "mysql", "-h127.0.0.1", "-uspire", "-pspiretest", DB, "-N", "-e", q],
                        capture_output=True, text=True, env=dict(os.environ, MSYS_NO_PATHCONV="1"))
     if r.returncode:
         raise SystemExit("ground_hunt: database: " + r.stderr[:300])
     return r.stdout
+
+
+def logged_out(names):
+    """Wait until the server itself has saved and let go of every character. One still in the game saves its old bag over
+    the new one when it leaves: a Quarry run began with the 15 mana potions of the run before (2026-12-23)."""
+    who = ", ".join(f"'{n}'" for n in names)
+    for _ in range(100):
+        if sql(f"SELECT COUNT(*) FROM players WHERE name IN ({who}) AND lastlogin > lastlogout").strip() == "0":
+            return
+        time.sleep(3)
+    raise SystemExit("ground_hunt: still in the game after five minutes: " + who)
 
 
 def outside(gate, i):
@@ -85,6 +134,8 @@ def moves(g, seconds, wp, planner):
         # two moves, and no "inventory" step: the client opens the backpack when it reports a move done, and opening an
         # open bag shuts it. With the bag shut it counts no potion, strikes the good ones off for ten minutes and the
         # hunter dies with a full bag (2026-12-23)
+        if g.get("real"):                                # everything else was written in the database (real_kit)
+            st = [{"do": "say", "text": t} for t in (f"/pilot gear {2 if g['level'] < 25 else 3} 1", "/pilot heal")] + st[-3:]
         ready[tag], out[tag] = st, [{"do": "watch", "seconds": 2}]
     if len(g["team"]) > 1:
         out[lead[0]].append({"do": "party", "invite": [m[1] for m in g["team"][1:]], "share": True, "seconds": 90})
@@ -111,14 +162,65 @@ def read(tag):
     return f, (f.read_text(encoding="utf-8", errors="replace").splitlines() if f else [])
 
 
-def verdict(tag, steps):
+def trip(g, tag, seconds, wp, planner):
+    """--home n: one hunter sent on in short moves; after each it counts its mana potions, and at n it walks out by the
+    gate it came in by. Returns what it did, in one line."""
+    def go(at, steps):
+        plan = AP.plan_steps({"steps": [{"do": "jump", "to": list(at)}] + steps}, wp, planner)[1:]
+        RP.cp("party", json.dumps({tag: plan}), "--noshot")
+        lines = read(tag)[1]
+        left = 70
+        for ln in lines:
+            m = re.search(r"Using (?:one of (\d+) |the last )mana potion", ln)
+            left = int(m.group(1) or 1) - 1 if m else left
+        return left, any("DEATH at" in ln for ln in lines)
+    at, left, dead = g["gate"], 70, False
+    for s in g["spots"]:
+        here = [{"do": "walk", "to": s, "note": s, "timeout": 240}]
+        for _ in range(1 if s.startswith("camp_") else max(1, seconds // 50)):
+            left, dead = go(at, here + [{"do": "watch", "seconds": 5} if s.startswith("camp_") else
+                                        {"do": "hunt", "seconds": 50, "radius": 7}])
+            at, here = wp[s], []
+            if dead or left <= g["home"]:
+                break
+        if dead or left <= g["home"]:
+            break
+    if dead:
+        return f"died hunting at {s} with {left} mana potions"
+    turned = left
+    left, dead = go(at, [{"do": "walk", "to": list(g["gate"]), "note": "home", "timeout": 240}, {"do": "watch", "seconds": 5}])
+    return f"turned home from {s} with {turned} mana potions, " + ("DIED on the way" if dead else "out by the gate") + f" with {left}"
+
+
+def potions(lines, given):
+    """When the hunter's supply of each kind was gone, by the game's own words ("Using one of 12 mana potions", "Using
+    the last mana potion"). A good potion refused while the game still counted some is the tester's shut bag."""
+    out, early = {}, 0
+    for kind, item in (("health", given[0]), ("mana", given[1])):
+        name = {266: "health potion", 268: "mana potion", 236: "strong health potion", 237: "strong mana potion"}[item]
+        drunk, left, gone = 0, None, None
+        for ln in lines:
+            m = re.match(r"\s*([\d.]+)\s.*Using (?:one of (\d+) |the last )" + name + r"s?\.\.\.", ln)
+            if m:
+                drunk, left = drunk + 1, int(m.group(2) or 1) - 1
+                gone = None if left else (float(m.group(1)), drunk)
+            elif f"potion {item} refused: Sorry" in ln and left != 0:
+                early += 1
+        out[kind] = gone
+    return out, early
+
+
+def verdict(tag, steps, given=(266, 268)):
     """What one member's log says: the first death (time, place), and the sums up to it."""
     _f, lines = read(tag)
     r = dict(death=None, seen=0, next=0, dmg=0, kills=0, pots=0, low=100, mana=0, places=[])
-    r["struck"] = sum("struck off" in ln for ln in lines)
-    at = max([i for i, ln in enumerate(lines) if "live: command" in ln], default=0)     # the hunt is the last move sent
+    sent = [i for i, ln in enumerate(lines) if "live: command" in ln]
+    at = sent[1] if len(sent) > 1 else 0                 # the first move sent is the set-up outside the gate
+    r["gone"], r["struck"] = potions(lines[at:], given)
+    r["mana0"] = next((int(m.group(1)) for ln in lines[at:] for m in [re.search(r"Using one of (\d+) (?:strong )?mana", ln)] if m), None)
     views = [int(m.group(1)) for ln in lines[at:] for m in [re.search(r"health \d+%\s+in sight (\d+)", ln)] if m]
     r["fought"] = sum(v > 0 for v in views) / max(1, len(views))     # the share of the hunt with a monster in view
+    r["at"] = next((m.group(1) for ln in reversed(lines[at:]) for m in [re.search(r" at (\([^)]*\))  health", ln)] if m), "?")
     r["seen"] = max(views, default=0)
     for ln in lines[at:]:
         m = re.search(r"([\d.]+)\s+DEATH at (\([^)]*\))", ln)
@@ -146,14 +248,20 @@ def main(argv):
     name = argv[0]
     g = dict(GROUNDS[name])
     g["level"] = opt("--level", g["level"])
+    if "--home" in argv:                                 # walk out by the gate once n mana potions are left (one hunter)
+        g["home"] = opt("--home", 20)
     runs, seconds = opt("--runs", 3), opt("--seconds", 150)
     OUT.mkdir(parents=True, exist_ok=True)
     wp = AP.world_points()
-    ready, plan = moves(g, seconds, wp, AP.Planner(wp))
+    planner = AP.Planner(wp)
+    ready, plan = moves(g, seconds, wp, planner)
     tags = [m[0] for m in g["team"]]
     deaths, untrusted = 0, 0
     for run in range(1, runs + 1):
-        for _tag, who, _acc, voc in g["team"]:
+        logged_out([m[1] for m in g["team"]])
+        if g.get("real"):
+            real_kit(g)
+        for _tag, who, _acc, voc in ([] if g.get("real") else g["team"]):
             sql("UPDATE players SET %s WHERE name = '%s';"
                 % (", ".join(f"{k} = {v}" for k, v in skills(voc, g["level"]).items()), who))
         lock = OUT / "starting.lock"                     # one client start at a time: they read the same run.json
@@ -170,21 +278,29 @@ def main(argv):
         for t in followers:                              # they only follow: sent without waiting for an answer
             subprocess.Popen([sys.executable, str(ROOT / "tools" / "claude_play.py"), "party", json.dumps({t: plan[t]}), "--noshot"],
                              cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        print(RP.cp("party", json.dumps({tags[0]: plan[tags[0]]}), "--noshot").strip()[-700:], flush=True)
+        if g.get("home"):
+            print("  " + trip(g, tags[0], seconds, wp, planner), flush=True)
+            plan[tags[0]] = []                           # its moves were made on the way: no list by place
+        else:
+            print(RP.cp("party", json.dumps({tags[0]: plan[tags[0]]}), "--noshot").strip()[-700:], flush=True)
         for t in tags:
             RP.cp("stop", "--as", t)
         time.sleep(15)
         for t in tags:
-            r = verdict(t, plan[t])
+            voc = next(m[3] for m in g["team"] if m[0] == t)
+            r = verdict(t, plan[t], (266, 268) if g.get("real") else (SUPPLY[voc][0][0], SUPPLY[voc][1][0]))
             f, _ = read(t)
             if f:
-                shutil.copy(f, OUT / f"{name}_{run}_{t}.txt")
+                shutil.copy(f, OUT / f"{name}{'_home' if g.get('home') else ''}_{run}_{t}.txt")
+            short = r["mana0"] is not None and r["mana0"] < (70 if g.get("real") else min(100, SUPPLY[voc][1][1]))
             deaths += 1 if r["death"] else 0
-            untrusted += 1 if r["struck"] > 3 or not r["kills"] and t == tags[0] or r["fought"] < 0.1 else 0
-            print(f"{name} run {run} {t}: {'DIED at %.0f s %s' % r['death'] if r['death'] else 'lived'}; {r['kills']} kills, "
+            untrusted += 1 if short or r["struck"] > 3 or not r["kills"] and t == tags[0] or r["fought"] < 0.1 else 0
+            print(f"{name} run {run} {t}: {'DIED at %.0f s %s' % r['death'] if r['death'] else 'lived'}; last seen at {r['at']}; {r['kills']} kills, "
                   f"lowest {r['low']}%, {r['pots']} health and {r['mana']} mana potions, {r['dmg']} damage, "
                   f"at most {r['seen']} in sight and {r['next']} next to it, monsters in view {r['fought']:.0%} of the time"
-                  + (f"; NOT TRUSTED: {r['struck']} potions struck off" if r["struck"] else ""), flush=True)
+                  + "".join(f"; {k} potions gone at {v[0]:.0f} s ({v[1]} drunk)" for k, v in r["gone"].items() if v)
+                  + (f"; NOT TRUSTED: set out with {r['mana0']} mana potions" if short else "")
+                  + ("; NOT TRUSTED: refused potions it still carried" if r["struck"] > 3 else ""), flush=True)
             for p in r["places"]:
                 print("    " + p, flush=True)
         time.sleep(75)                                   # the character is out of the game before its skills are set again
