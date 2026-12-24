@@ -5,7 +5,7 @@ local monster = {}
 monster.description = "a hired striker"
 monster.experience = 0
 monster.outfit = {
-	lookType = 134, lookHead = 79, lookBody = 114, lookLegs = 114, lookFeet = 95, lookAddons = 1, lookMount = 0,
+	lookType = 2217, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }
 
 monster.health = 100
