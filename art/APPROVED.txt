@@ -193,3 +193,9 @@ staff_bard_m
 staff_bard_f
 staff_gardener_m
 staff_gardener_f
+# PL4, Floor 1 rare creatures in four views with their walks (Jay: approve pl4c-undermother, approve pl4c-gloamthorn,
+#   approve pl4c-frenzied-boar, approve pl4c-dimming-prism; 2026-12-24)
+frenzied_boar
+undermother
+gloamthorn
+dimming_prism

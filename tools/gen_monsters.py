@@ -151,7 +151,7 @@ MONSTERS = {
                           loot=[(9640, 100000, 3)], voices=["RIBBIT!", "The Goldback Toad puffs up its golden back."],
                           events=["SpireRoamerDeath"]),
     # Frenzied Boar: our red-crested boar (Q63), angrier. Charges, and speeds up as it is hurt (SpireRoamerHurt).
-    "Frenzied Boar": dict(desc="the Frenzied Boar", look=(119,), corpse=12321, hp=900, xp=330, speed=120, race="blood",
+    "Frenzied Boar": dict(desc="the Frenzied Boar", look=(2360,), corpse=12321, hp=900, xp=330, speed=120, race="blood",
                           attacks=[("melee", 0, -55), ("charge", -20, -75, 4)], armor=14, defense=14, light=(4, 194),
                           loot=[(3577, 100000, 4), (903, 60000, 2)], voices=["HRRRNNK!", "The Frenzied Boar's crest flares red."],
                           events=["SpireRoamerDeath", "SpireRoamerHurt"]),

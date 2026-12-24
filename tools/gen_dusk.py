@@ -49,7 +49,7 @@ SPAWN_NEAR = (5, 9)             # a pack comes out this many tiles from the hunt
 # pack: monsters in one pack; alive: the most Dusk monsters out at once for one writ (checked against the danger budget).
 GROUNDS = {
     "burrow_hills": dict(kinds=["Burrow Mole"], pack=3, alive=6, trick="undermine",
-                         elite=dict(name="The Undermother", look=26, corpse=27646, race="blood",
+                         elite=dict(name="The Undermother", look=2361, corpse=27646, race="blood",
                                     trick_text="a hurt Dusk mole vanishes and comes up beside another party member")),
     "wolf_copse": dict(kinds=["Meadow Wolf", "Grey Alpha"], pack=4, alive=8, trick="howl",
                        elite=dict(name="Duskfang", look=2330, corpse=5968, race="blood",
@@ -58,10 +58,10 @@ GROUNDS = {
                        elite=dict(name="Old Siltjaw", look=2332, corpse=6073, race="blood",
                                   trick_text="a Dusk snapper's bite can slow you hard for a moment")),
     "thornsnap_hollow": dict(kinds=["Thornsnap"], pack=3, alive=6, trick="seeds",
-                             elite=dict(name="Gloamthorn", look=2333, corpse=6047, race="venom",
+                             elite=dict(name="Gloamthorn", look=2362, corpse=6047, race="venom",
                                         trick_text="a Dusk thornsnap leaves poison on the ground where it dies")),
     "shard_fields": dict(kinds=["Field Shardling"], pack=3, alive=6, trick="refract",
-                         elite=dict(name="The Dimming Prism", look=2334, corpse=16177, race="undead",
+                         elite=dict(name="The Dimming Prism", look=2363, corpse=16177, race="undead",
                                     trick_text="a Dusk shardling throws part of the damage it takes back at its attacker")),
     "bandit_road": dict(kinds=["Road Bandit", "Bandit Crossbowman", "Hedge Hexer"], pack=3, alive=6, trick="ambush",
                         elite=dict(name="Lanternless Kett", look=2202, corpse=18050, race="blood",

@@ -5,7 +5,7 @@ local monster = {}
 monster.description = "gloamthorn"
 monster.experience = 2630
 monster.outfit = {
-	lookType = 2333, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
+	lookType = 2362, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }
 
 monster.health = 2800

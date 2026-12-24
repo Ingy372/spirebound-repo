@@ -3259,6 +3259,162 @@
    "size": 61
   },
   {
+   "name": "frenzied_boar",
+   "file": "frenzied_boar.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2360,
+   "shift": [
+    0,
+    0
+   ],
+   "boxes": [
+    [
+     28,
+     1,
+     34,
+     57
+    ],
+    [
+     9,
+     18,
+     55,
+     45
+    ],
+    [
+     24,
+     1,
+     38,
+     63
+    ],
+    [
+     9,
+     17,
+     48,
+     46
+    ]
+   ],
+   "addons": 0,
+   "size": 63
+  },
+  {
+   "name": "undermother",
+   "file": "undermother.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2361,
+   "shift": [
+    0,
+    0
+   ],
+   "boxes": [
+    [
+     14,
+     12,
+     49,
+     47
+    ],
+    [
+     16,
+     13,
+     46,
+     51
+    ],
+    [
+     12,
+     11,
+     52,
+     53
+    ],
+    [
+     17,
+     16,
+     45,
+     48
+    ]
+   ],
+   "addons": 0,
+   "size": 53
+  },
+  {
+   "name": "gloamthorn",
+   "file": "gloamthorn.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2362,
+   "shift": [
+    0,
+    0
+   ],
+   "boxes": [
+    [
+     24,
+     1,
+     38,
+     63
+    ],
+    [
+     12,
+     22,
+     51,
+     40
+    ],
+    [
+     22,
+     20,
+     42,
+     43
+    ],
+    [
+     6,
+     26,
+     58,
+     36
+    ]
+   ],
+   "addons": 0,
+   "size": 63
+  },
+  {
+   "name": "dimming_prism",
+   "file": "dimming_prism.bmp.lzma",
+   "count": 36,
+   "looks": [],
+   "new_look": 2363,
+   "shift": [
+    0,
+    0
+   ],
+   "boxes": [
+    [
+     28,
+     6,
+     34,
+     56
+    ],
+    [
+     27,
+     8,
+     35,
+     52
+    ],
+    [
+     28,
+     12,
+     34,
+     46
+    ],
+    [
+     28,
+     9,
+     35,
+     49
+    ]
+   ],
+   "addons": 0,
+   "size": 56
+  },
+  {
    "name": "npc_ketta",
    "file": "npc_ketta.bmp.lzma",
    "count": 36,
