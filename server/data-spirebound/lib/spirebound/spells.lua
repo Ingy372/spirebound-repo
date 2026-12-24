@@ -225,7 +225,7 @@ SpireSpells.list = {
 	{ name = "Mirror Image", words = "mirror image", voc = { A }, level = 250, mana = 300, cd = 60, kind = "decoy", monster = "Mirror Image", duration = 5, effect = CONST_ME_PURPLETELEPORT, lostArt = 8 },
 
 	-- Mystic: frost teal and living green. Healer's rhythm: heals first, party tools mid-game, damage a step behind the Arcanist. -
-	{ name = "Frost Strike", ranks = true, words = "frost strike", voc = { M }, level = 1, mana = 20, cd = 2, kind = "attack_target", element = COMBAT_ICEDAMAGE, min = 1.2, max = 2.0, shoot = CONST_ANI_ICE, effect = CONST_ME_ICEATTACK, evolve = { { level = 50, impact2 = SpireFx.FROST_BURST }, { level = 120, impact2 = SpireFx.FROST_BURST3 } } }, -- rank 3: a tall crystal stands out of the burst (it took the ice spires' place)
+	{ name = "Frost Strike", ranks = true, rankDelay = 900, words = "frost strike", voc = { M }, level = 1, mana = 20, cd = 2, kind = "attack_target", element = COMBAT_ICEDAMAGE, min = 1.2, max = 2.0, shoot = CONST_ANI_ICE, effect = CONST_ME_ICEATTACK, evolve = { { level = 50, impact2 = SpireFx.FROST_BURST }, { level = 120, impact2 = SpireFx.FROST_BURST3 } } }, -- rank 3: a tall crystal stands out of the burst (it took the ice spires' place)
 	{ name = "Dewfall", words = "dewfall", voc = { M }, level = 2, mana = 25, cd = 1, kind = "heal_self", min = 1.1, max = 1.8, base = 12, effect = CONST_ME_GREEN_RINGS },
 	-- Jay, 2026-12-14 (Q155): the mana shield is "the core mechanic of what they use to fight": both casters at level 7, cheap to cast
 	{ name = "Mist Veil", words = "mist veil", voc = { M }, level = 7, mana = 20, cd = 14, kind = "manashield", duration = 180, effect = SpireFx.LEAF_WARD, ranks = "ward" },

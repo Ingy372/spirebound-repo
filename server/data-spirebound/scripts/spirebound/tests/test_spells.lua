@@ -200,8 +200,12 @@ SpireTest.add("spells: looks evolve with level, riders add up, the next unlock i
 	for _, r in ipairs(SpireSpells.list) do
 		if r.name == "Frost Wave" or r.name == "Fireburst Wave" then
 			SpireTest.eq(r.rankDelay, 650, r.name .. ": the wave's rank look waits 650 ms for the wave's own long look (filmed 2026-12-24)")
+		elseif r.name == "Frost Strike" then
+			SpireTest.eq(r.rankDelay, 900, "Frost Strike: its rank look waits for the stock ice block to clear (filmed 2026-12-24)")
 		elseif r.rankDelay then
 			SpireTest.eq(r.rankAt, "tiles", r.name .. ": only a tile look takes its own delay")
+		elseif r.name == "Ember Strike" then
+			SpireTest.eq(r.rankDelay, nil, "Ember Strike keeps the 180 ms")
 		end
 	end
 	for _, r in ipairs(SpireSpells.list) do
