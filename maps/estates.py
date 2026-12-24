@@ -340,6 +340,23 @@ def _still(f, z, cands, names):
 
 _SOLID = None
 
+# The house set pieces drawn bigger than their tile (their picture reaches past the left or top half of its 64 px cell in
+# art/houseset/game/house_set_N.png): the tiles they draw over, as offsets from their own. A still piece there hides.
+_DRAWS_OVER = {"house_hearth": ((-1, 0),), "house_songbird": ((-1, 0),),
+               "house_statue": ((-1, 0), (0, -1), (-1, -1)), "house_chandelier": ((-1, 0), (0, -1), (-1, -1)),
+               "house_chimney": ((-1, 0), (0, -1), (-1, -1))}
+
+
+def under_big_piece(m, x, y, z):
+    """Whether a big house set piece draws over (x, y, z): it stands east, south or south-east of it."""
+    sp = _set()
+    big = {sp[k]: v for k, v in _DRAWS_OVER.items() if k in sp}
+    for iid, offs in big.items():
+        for dx, dy in offs:
+            if any(i == iid for i, _a in m.items.get((x - dx, y - dy, z), [])):
+                return True
+    return False
+
 
 def _walk_ok(m, hid, p):
     global _SOLID
@@ -355,6 +372,8 @@ def leaves_way_open(m, hid, ax, ay, z, box=None):
     """A solid piece on (ax, ay) must not cut any walkable tile round it off from the others (walking inside house `hid`,
     or anywhere when hid is None), nor stand beside a stair, a ladder or a doorway."""
     me = (ax, ay, z)
+    if under_big_piece(m, ax, ay, z):                          # hidden under a hearth, a statue or a chandelier
+        return False
     near = [(ax + dx, ay + dy, z) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if (dx or dy)]
     import mapgen
     beside_not = {mapgen.STAIRS_UP, mapgen.STAIRS_DOWN, mapgen.STAIRS_DOWN_SURFACE, mapgen.LADDER, mapgen.TRAPDOOR}
