@@ -22,6 +22,122 @@ P.DELAY_MS = 40   -- long enough for every NPC in hearing to hear the same words
 P.HEAR = 7        -- how far to look for NPCs that may be talking to the player (an NPC hears 4 tiles, and walks)
 P.REACH = 2       -- beside the player, or across a counter: the NPC a player stands at to talk
 
+-- NR15b (2026-12-23): a plain "hi" two tiles from Registrar Maelis (on the door runner every new player stops on) or
+-- across Ropemaker Iwan's counter reached no NPC at all, while the next tile in was heard: the first-hour play and the
+-- night testers met it, Jay's first-hours note "Maelis and Tolliver ignored hi" may have been it too. On a test copy,
+-- with a log line on every NPC's hearing, the player's own words came back to them and no NPC was told; the cause is
+-- the engine's list of who stands near a spot (see P.freshen below). Two things put it right:
+--   * a player's "hi" or "hello" is handed by our own code (a talk action, which the engine runs for every word said,
+--     before it shares them out) to every NPC within talking distance, found tile by tile, through that NPC's own
+--     hearing; the engine's own copy, when it comes too, is dropped (NpcHandler:onSay below), so nobody answers twice;
+--   * the engine's list at the player's spot is built afresh before that, and after every step a player takes near an
+--     NPC, so the rest of the talk ("bye", and everything said in the NPCs tab) is heard too.
+P.sayFns = P.sayFns or {}   -- lower-case NPC type name -> that NPC's onSay (caught as each NPC file sets it)
+P.handed = P.handed or {}   -- "npcId:playerId" -> { msg, time } of the words our talk action just handed over
+P.HAND_MS = 250             -- the engine's own copy arrives in the same moment; anything later is new words
+P.TALK = 4                  -- Tibia's talking distance (the NPC handler's talk range)
+
+do
+	local mt = rawgetmetatable and rawgetmetatable("NpcType")
+	local set = mt and mt.__newindex
+	if type(set) == "function" and not P.sayHooked then
+		P.sayHooked = true
+		mt.__newindex = function(self, key, value)
+			if key == "onSay" and type(value) == "function" then
+				local ok, name = pcall(function() return self:name() end)
+				if ok and name then
+					P.sayFns[tostring(name):lower()] = value
+				end
+			end
+			return set(self, key, value)
+		end
+	end
+end
+
+-- Pure: are these words a greeting our talk action should hand over ("hi", "hello", "hi maelis")?
+function P.handOver(words, param)
+	local w = tostring(words or ""):lower()
+	return w == "hi" or w == "hello"
+end
+
+local function nowMs()
+	return os.mtime and os.mtime() or os.time() * 1000
+end
+
+-- the NPCs standing within r tiles of pos on its floor, read tile by tile. Not Game.getSpectators: the engine's list
+-- of who stands near a spot is the very thing that left the NPCs out when the greetings went unheard (NR15b).
+function P.npcsAround(pos, r)
+	local out = {}
+	for dx = -r, r do
+		for dy = -r, r do
+			local tile = Tile(Position(pos.x + dx, pos.y + dy, pos.z))
+			local list = tile and tile:getCreatures()
+			for _, c in ipairs(list or {}) do
+				if c:isNpc() then
+					local npc = Npc(c:getId())
+					if npc then
+						out[#out + 1] = npc
+					end
+				end
+			end
+		end
+	end
+	return out
+end
+
+-- The cause, found in the engine's code (Canary 3.6.1, src/map/spectators.cpp): its list of who stands near a spot is
+-- kept per spot, with one box shared by its lists of all creatures and of players only. A small look for all
+-- creatures at a spot (1 tile round it), then a wider look for players only there, leaves the box wide while the
+-- list of all creatures still holds only that first tile ring; the player's words at that spot then go to that list,
+-- so an NPC beside them hears and one two tiles off does not. That pair of looks happens as a player arrives on a
+-- tile, so it came and went with where they stood. One wide look for all creatures at the player's spot builds the
+-- list afresh for a box wider than any the engine uses, and every later look there (words, the NPCs tab) gets it.
+P.FRESH = 12   -- wider than the engine's largest box (its view port)
+function P.freshen(pos)
+	Game.getSpectators(pos, false, false, P.FRESH, P.FRESH, P.FRESH, P.FRESH)
+end
+
+-- hand a greeting to every NPC within talking distance (same floor), through its own onSay
+function P.handGreeting(player, msg)
+	local pos = player:getPosition()
+	P.freshen(pos)
+	local n = 0
+	for _, npc in ipairs(P.npcsAround(pos, P.TALK)) do
+		do
+			local fn = P.sayFns[npc:getName():lower()]
+			if fn and npc:isInTalkRange(pos) then
+				P.handed[npc:getId() .. ":" .. player:getId()] = { msg = msg, t = nowMs() }
+				local ok, err = pcall(fn, npc, player, TALKTYPE_SAY, msg)
+				if not ok then
+					logger.error("[Spirebound] NR15b greeting to {}: {}", npc:getName(), tostring(err))
+				end
+				n = n + 1
+			end
+		end
+	end
+	return n
+end
+
+for _, word in ipairs({ "hi", "hello" }) do
+	local ta = TalkAction(word)
+	function ta.onSay(player, words, param, msgtype)
+		if msgtype ~= nil and msgtype ~= TALKTYPE_SAY then
+			return false -- the NPCs tab and other channels go their usual way
+		end
+		if P.handOver(words, param) then
+			local msg = words
+			if param and param ~= "" then
+				msg = words .. " " .. param
+			end
+			P.handGreeting(player, msg)
+		end
+		return false -- the words still go out to the chat as ever
+	end
+	ta:separator(" ")
+	ta:groupType("normal")
+	ta:register()
+end
+
 local FACING = {
 	[DIRECTION_NORTH] = { 0, -1 }, [DIRECTION_EAST] = { 1, 0 }, [DIRECTION_SOUTH] = { 0, 1 }, [DIRECTION_WEST] = { -1, 0 },
 }
@@ -156,16 +272,7 @@ end
 
 -- the NPCs near a player (creatures that are NPCs, within P.HEAR tiles on the same floor)
 local function npcsNear(pos)
-	local out = {}
-	for _, c in ipairs(Game.getSpectators(pos, false, false, P.HEAR, P.HEAR, P.HEAR, P.HEAR) or {}) do
-		if c:isNpc() and c:getPosition().z == pos.z then
-			local n = Npc(c:getId())
-			if n then
-				out[#out + 1] = n
-			end
-		end
-	end
-	return out
+	return P.npcsAround(pos, P.HEAR)
 end
 
 function P.resolve(pid)
@@ -225,6 +332,19 @@ function P.install()
 	local onGreet, onSay, onTrade = NpcHandler.onGreet, NpcHandler.onSay, NpcHandler.onTradeRequest
 	function NpcHandler:onSay(npc, player, msgtype, msg)
 		P.handlers[npc:getId()] = self
+		local key = npc:getId() .. ":" .. player:getId()
+		local rec = P.handed[key]
+		if rec then
+			if rec.engine == nil and rec.msg == msg and nowMs() - rec.t <= P.HAND_MS then
+				if rec.ours then
+					rec.engine = true
+					return -- the engine's own copy of words our talk action already handed over
+				end
+				rec.ours = true -- the first copy is ours (handed over just now)
+			else
+				P.handed[key] = nil
+			end
+		end
 		if self:checkInteraction(npc, player) and P.restart(npc:getPosition(), player:getPosition()) then
 			local word = P.greetOrBye(msg)
 			if word == "greet" then
@@ -385,6 +505,27 @@ function startup.onStartup()
 	return true
 end
 startup:register()
+
+-- after every step a player takes near an NPC, freshen the engine's list at the tile they stepped onto (see P.freshen)
+P.lastPos = P.lastPos or {}
+P.TICK_MS = 200
+local freshTick = GlobalEvent("SpireNpcHearing")
+function freshTick.onThink(interval)
+	local seen = {}
+	for _, player in ipairs(Game.getPlayers()) do
+		local pid = player:getId()
+		local pos = player:getPosition()
+		local key = pos.x .. ":" .. pos.y .. ":" .. pos.z
+		seen[pid] = key
+		if P.lastPos[pid] ~= key and #P.npcsAround(pos, P.TALK) > 0 then
+			P.freshen(pos)
+		end
+	end
+	P.lastPos = seen
+	return true
+end
+freshTick:interval(P.TICK_MS)
+freshTick:register()
 
 local login = CreatureEvent("SpireNpcPickLogin")
 function login.onLogin(player)
