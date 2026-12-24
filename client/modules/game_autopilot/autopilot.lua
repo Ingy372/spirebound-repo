@@ -1072,6 +1072,10 @@ function handlers.closeui()
         if m.hideJournal then pcall(m.hideJournal) end
         if m.hideTasks then pcall(m.hideTasks) end
     end
+    -- the book-like text windows too (the !spells list), as a player presses Ok (first-hour play, 2026-12-23: it
+    -- stayed over the middle of the screen through the Registrar and the Proving)
+    local tw = modules.game_textwindow
+    if tw and tw.destroyWindows then pcall(tw.destroyWindows) end
     nextStep()
 end
 
