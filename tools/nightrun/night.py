@@ -370,7 +370,7 @@ def finish(out, testers, tags, climb, RP, count_run=True, save_climb=True):
     if save_climb:
         STATE.write_text(json.dumps(climb), encoding="utf-8")
     summary = {t.tag: dict(level=t.st.get("level"), played=t.played, milestones=t.milestones, grounds=t.ground_stats,
-                           spells=t.st.get("spells"), kit=t.st.get("kit"), fpsMin=t.st.get("fpsMin"), lowFps=t.st.get("lowFps"),
+                           spells=t.spells_total(), kit=t.st.get("kit"), fpsMin=t.st.get("fpsMin"), lowFps=t.st.get("lowFps"),
                            died=t.total("died"), kills=t.total("kills"), potions=t.total("potions"),
                            manaPots=t.total("manaPots"), failures=t.failures,
                            trips=getattr(t, "trips", [])) for t in testers}

@@ -42,7 +42,7 @@ def selftest() -> bool:
                           # boxed in a corner holds instead of walking into the boss, the tank looks for a lost boss
                           # among its party
                           "local at = c:getName():find('Vanguard') and 90 or 70", "if partyNear and #hurt > 0 then return end",
-                          "if e.kind == 'party' and groupHurt >= 2 then", "if heardMarks(text) or heardSafe(text) then return end", "local function safeGo(player)", "local function stepAside(player, to)", "local function tauntWhy(player, t)", "if not partyAround(player) then return nil end", "again after the step aside", "mana this minute: ",
+                          "if e.kind == 'party' and groupHurt >= 2 then", "if heardMarks(text) or heardSafe(text) then return end", "local function safeGo(player)", "local function stepAside(player, to)", "local function tauntWhy(player, t)", "walking back toward the gate", "if lb and adj > 0 and step.home then", "if not partyAround(player) then return nil end", "again after the step aside", "mana this minute: ",
                           "if marked(tp) then return true end", "local n = walkSteps(me, to, 8)",
                           "holding and shooting for 3 s", "goal = goal or friend or",
                           # Jay's tester rules (2026-12-22): stand and fight, leave a lost fight's ground, the tank's

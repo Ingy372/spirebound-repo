@@ -507,6 +507,15 @@ class Tester:
     def st(self):
         return self.client.state or {}
 
+    def spells_total(self):
+        """The night's spell counts (casts, mana, damage, times weighed) across client restarts."""
+        out = {w: dict(u) for w, u in getattr(self, "spell_base", {}).items()}
+        for w, u in (self.st.get("spells") or {}).items():
+            b = out.setdefault(w, dict(u, used=0, mana=0, damage=0, considered=0))
+            for k in ("used", "mana", "damage", "considered"):
+                b[k] = (b.get(k) or 0) + (u.get(k) or 0)
+        return out
+
     def total(self, k):
         """The night's total of a client counter (deaths, kills, potions...), across client restarts."""
         return self.base.get(k, 0) + (self.st.get(k) or 0)
@@ -529,13 +538,34 @@ class Tester:
         # the wait grows with the batch: each step's own time limit plus the fighting a walk may add (NR16: seven walking
         # steps in a wolf stream outran a flat 15 minutes)
         limit = max(limit, sum((s.get('timeout') or s.get('seconds') or 10) + 100 for s in steps) + 60)
-        st = self.client.play(steps, limit)
+        # (full run 2026-12-24: --stop-at 06:55 ended at 07:05, a lap begun before the end played out) a batch never
+        # waits past the run's end
+        limit = min(limit, max(30, getattr(self, "end", 1e18) - time.time()))
+        try:
+            st = self.client.play(steps, limit)
+        except NC.ClientStuck:
+            if time.time() >= getattr(self, "end", 1e18):
+                raise StopRun()                      # the run's end came mid-batch: not a stuck client
+            raise
         self.played += time.time() - t
         for k in COUNTERS:
             raw = st.get(k) or 0
             if raw < self.last_raw.get(k, 0):            # a new client: what the old one counted stays counted
                 self.base[k] = self.base.get(k, 0) + self.last_raw[k]
             self.last_raw[k] = raw
+        # (full run 2026-12-24: the report showed the Mystic casting Frost Strike 23 times in 5.5 hours; its log had 622)
+        # spell counts reset with each new client too: what the old one counted stays counted
+        sp = st.get("spells") or {}
+        last = getattr(self, "last_spells", {})
+        if any((u.get("used") or 0) < (last.get(w, {}).get("used") or 0) for w, u in sp.items()) or (last and not sp):
+            base = getattr(self, "spell_base", {})
+            for w, u in last.items():
+                b = base.setdefault(w, dict(u, used=0, mana=0, damage=0, considered=0))
+                for k in ("used", "mana", "damage", "considered"):
+                    b[k] = (b.get(k) or 0) + (u.get(k) or 0)
+            self.spell_base = base
+        if sp:
+            self.last_spells = {w: dict(u) for w, u in sp.items()}
         self.wd.after_batch(self, label, before, st)
         self.check_milestones(st)
         return st

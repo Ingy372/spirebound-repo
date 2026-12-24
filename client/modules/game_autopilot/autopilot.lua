@@ -1317,6 +1317,26 @@ function handlers.hunt(player)
         -- player leaves the hunt, with a few kept for the walk back: { "leaveBelow": { "health": 3 } } (casters: "mana").
         -- Once nothing is next to it, the rest of this command's steps are dropped and the head sends it to town.
         local lb = step.leaveBelow
+        -- (full run 2026-12-24: 79 caster deaths, most with 3 to 5 monsters next to it and its potions gone: the rule
+        -- below waited for nothing to be next to it, which never came) out of potions with monsters on it, a player
+        -- breaks off and walks back toward the gate; once nothing is next to it the hunt ends as below
+        if lb and adj > 0 and step.home then
+            local h, m = potionsLeft()
+            if (lb.health and h < lb.health) or (lb.mana and m < lb.mana) then
+                if now() - (stepData.retreatAt or 0) > 1.5 then
+                    stepData.retreatAt = now()
+                    if g_game.isAttacking() then g_game.cancelAttack() end
+                    pcall(function() g_game.cancelFollow() end)
+                    g_game.setChaseMode(DontChase)
+                    player:autoWalk({ x = step.home[1], y = step.home[2], z = step.home[3] })
+                    if not stepData.retreatLogged then
+                        stepData.retreatLogged = true
+                        log(string.format('hunt: potions nearly gone (%d health, %d mana) with %d next to it: walking back toward the gate', h, m, adj))
+                    end
+                end
+                return
+            end
+        end
         if lb and adj == 0 then
             local h, m = potionsLeft()
             if (lb.health and h < lb.health) or (lb.mana and m < lb.mana) then

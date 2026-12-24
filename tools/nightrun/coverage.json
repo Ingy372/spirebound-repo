@@ -441,6 +441,10 @@
   "tank_taunt_when_needed": {
    "test": "the Vanguard casts Challenge only to peel a monster beside a party member, or to keep a boss or a party pull held when the last cast is 5.5 s old; hunting alone never (autopilot.lua tauntWhy, lead 2026-12-24); the per-minute mana log shows what it spends",
    "evidence": "taunt: (peel|hold)"
+  },
+  "hunt_break_off": {
+   "test": "out of potions with monsters next to it, a tester breaks off and walks back toward the gate (autopilot.lua handlers.hunt, full run 2026-12-24: 79 caster deaths standing surrounded)",
+   "evidence": "walking back toward the gate"
   }
  },
  "npcs": {
