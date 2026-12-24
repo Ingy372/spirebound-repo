@@ -20,6 +20,9 @@ function W.rewrite(text, lang)
 	if type(text) ~= "string" then
 		return text
 	end
+	-- The engine's combat line has a double space when the hit was a plain attack ("loses 3 hitpoints due to your  attack.",
+	-- Canary v3.6.1 Game::combatChangeHealth leaves the spell name empty; first-hour play, 2026-12-23)
+	text = text:gsub("due to your  attack", "due to your attack")
 	local list = text:match("^You were blessed with (.-)%.?$")
 	if not list then
 		return text

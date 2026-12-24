@@ -484,3 +484,13 @@ ROWS += [
     ("You need level 10 to fight in the Arena.", "Você precisa do nível 10 para lutar na Arena.", "Necesitas el nivel 10 para luchar en la Arena."),
 ] + [("Quick %s: <1>, <2> signed up." % k, "Quick %s: <t1>; inscritos: <2>." % k, "Quick %s: <t1>; inscritos: <2>." % k)
      for k in ("Last Man Standing", "Team Rush", "Capture the Banner", "Wild PvP")]
+
+# ---------------------------------------------------------------- The arrival in Hearthgate (first-hour play, 2026-12-23)
+ROWS += [
+    ("Welcome to Hearthgate. Where to hunt is in your Server Log; say !hunt to hear it again.",
+     "Bem-vindo a Hearthgate. Onde caçar está no seu Server Log; diga !hunt para ouvir de novo.",
+     "Bienvenido a Hearthgate. Dónde cazar está en tu Server Log; di !hunt para oírlo de nuevo."),
+    ("Nights are dark outside town: use your torch to light it.",
+     "As noites são escuras fora da cidade: use sua tocha para acendê-la.",
+     "Las noches son oscuras fuera del pueblo: usa tu antorcha para encenderla."),
+]

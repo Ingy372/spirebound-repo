@@ -359,11 +359,47 @@ function SpireQuests.logText(q, state, kills)
 end
 
 -- Pure: may this player start the quest? doneIds = set of completed quest ids
+-- The level a quest asks for: its own minLevel, or for a Floor 1 hunt the lowest level of the grounds its monster lives
+-- in (lib/spirebound/hunting_guide.lua), whichever is higher (first-hour play, 2026-12-23: Hunter Brannoch offered a
+-- level-3 climber twenty Meadow Wolves at Wolf Copse, a level 12-18 ground, and never said so). nil: no level.
+function SpireQuests.levelNeeded(q)
+	local need = q.minLevel or 0
+	if q.target and q.floor == 1 and not q.auto and SpireHunt and SpireHunt.camps then
+		local lo
+		for _, c in ipairs(SpireHunt.camps) do
+			for _, m in ipairs(c.monsters) do
+				if m == q.target then
+					lo = math.min(lo or c.lo, c.lo)
+				end
+			end
+		end
+		need = math.max(need, lo or 0)
+	end
+	return need > 0 and need or nil
+end
+
+-- The lowest level at which this giver has work the player could take, when level is all that stands in the way
+-- (nil: none). The giver then says "come back at level N" in place of "no work".
+function SpireQuests.nextLevelFor(giver, state, doneIds, ctx)
+	local best
+	for _, q in ipairs(SpireQuests.list) do
+		local need = SpireQuests.levelNeeded(q)
+		if q.giver == giver and need and need > (ctx.level or 0) and not q.addon then
+			local opened = SpireQuests.available(q, state(q), doneIds, { level = need, vocation = ctx.vocation, hasWeapon = true })
+			if opened then
+				best = math.min(best or need, need)
+			end
+		end
+	end
+	return best
+end
+
 function SpireQuests.available(q, state, doneIds, ctx)
 	if q.auto or (state ~= -1 and state ~= 0) then
 		return false
 	end
-	if ctx and q.minLevel and (ctx.level or 0) < q.minLevel then
+	local need = SpireQuests.levelNeeded(q)
+	if ctx and need and (ctx.level or 0) < need then
 		return false
 	end
 	if ctx and q.requiresWeapon and not ctx.hasWeapon then
@@ -577,7 +613,12 @@ function SpireQuests.talk(npc, npcHandler, player, msg, giver)
 				return true
 			end
 		end
-		npcHandler:say("I have no work for you right now.", npc, player)
+		local later = SpireQuests.nextLevelFor(giver, function(q) return SpireQuests.state(player, q) end, done, SpireQuests.context(player))
+		if later then
+			npcHandler:say(string.format("I will have work for you at level %d. Come back then.", later), npc, player)
+		else
+			npcHandler:say("I have no work for you right now.", npc, player)
+		end
 		return true
 	end
 	if MsgContains(lower, "yes") and offered[pid] then

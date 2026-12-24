@@ -50,7 +50,7 @@ local TOOLS = { [3003] = true, [3457] = true, [2920] = true } -- rope, shovel, t
 local WEAR = { [3361] = CONST_SLOT_ARMOR, [3355] = CONST_SLOT_HEAD, [3559] = CONST_SLOT_LEGS, [3552] = CONST_SLOT_FEET }
 
 local MODES = {
-	["normal"] = { id = Difficulty.NORMAL, text = "Normal: the tower's usual rules. Below level 30 a death costs you nothing; from level 30 on it costs experience and can cost items, as it always has." },
+	["normal"] = { id = Difficulty.NORMAL, text = "Normal: the tower's usual rules. Below level 30 a death costs you nothing; from level 30 on a death costs some experience and can cost items." },
 	["hardcore"] = { id = Difficulty.HARDCORE, text = "Hardcore: deaths cost half again as much, but you earn 25% more experience and 15% more loot." },
 	["death game"] = { id = Difficulty.DEATHGAME, text = "Death Game: if a monster or the tower kills you, this character is gone for good. In return: 50% more experience, 30% more loot, and honours no one else can earn. Another player can never end you this way." },
 }
@@ -135,7 +135,14 @@ local function creatureSayCallback(npc, player, type, msg)
 			ClassOutfits.give(player, true) -- the class's own outfit (scripts/spirebound/class_outfits.lua)
 			giveKit(player, c.voc)
 			player:getPosition():sendMagicEffect(CONST_ME_HOLYAREA)
-			npcHandler:say(string.format("It is written: %s, %s. One last step before Hearthgate: the Proving, below us. When you reach the tower's second floor, your class trainer will send for you: you choose your path then, and your style later. Climb well.", player:getVocation():getName(), Difficulty.names[c.mode]), npc, player)
+			-- Said at once, not after the handler's one-second delay (first-hour play, 2026-12-23: the delayed line came after
+			-- the move into the Proving and was drawn over its area label; the client clears speech on a jump, so a line
+			-- said before the move goes with it, and stays in the NPCs tab).
+			local written = string.format("It is written: %s, %s. One last step before Hearthgate: the Proving, below us. When you reach the tower's second floor, your class trainer will send for you: you choose your path then, and your style later. Climb well.", player:getVocation():getName(), Difficulty.names[c.mode])
+			if SpireI18n and SpireI18n.t then
+				written = SpireI18n.toLatin1(SpireI18n.t(player, written))
+			end
+			npc:say(written, TALKTYPE_PRIVATE_NP, true, player)
 			-- Confirm in the Server Log too: the speech bubble is easy to miss (Grok playtest, 2026-11-24)
 			local first = FIRST_SPELLS[c.voc]
 			SpireClient.seedSpellBar(player, true)

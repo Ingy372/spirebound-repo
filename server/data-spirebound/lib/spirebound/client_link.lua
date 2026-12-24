@@ -54,6 +54,16 @@ function Floors.at(pos)
 	return 0
 end
 
+-- The walled hunting ground (lib/spirebound/wilds_data.lua, every floor) a position is in, or nil
+function SpireClient.groundAt(pos)
+	for _, g in ipairs(SpireWilds and SpireWilds.grounds or {}) do
+		local onLevel = pos.z == g.z or (g.zs ~= nil and g.zs[pos.z] == true)
+		if onLevel and g.title and pos.x >= g.x1 and pos.x <= g.x2 and pos.y >= g.y1 and pos.y <= g.y2 then
+			return g
+		end
+	end
+end
+
 -- The floor label's place name: the floor's own name, or a named place on it (C3, Claude's playtest 2026-11-25: the
 -- Proving, a hall under the Registrar, was labelled "Hearthgate Plains").
 function SpireClient.placeName(pos)
@@ -67,6 +77,12 @@ function SpireClient.placeName(pos)
 	end
 	if pos.x >= 1400 and pos.x <= 1599 and pos.y >= 1000 and pos.y <= 1199 then
 		return "The Oathroom" -- the only thing built in Floor 1's eastern level-10 strip (see Floors.areas)
+	end
+	-- A walled hunting ground is named (first-hour play, 2026-12-23: Toad Pond and Sproutling Glade both read
+	-- "Hearthgate Plains", so a new player could not tell they had arrived)
+	local g = SpireClient.groundAt(pos)
+	if g then
+		return g.title
 	end
 	return Floors.names[Floors.at(pos)] or ""
 end

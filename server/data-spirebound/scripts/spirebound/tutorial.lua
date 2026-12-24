@@ -103,6 +103,8 @@ end
 SpireTutorial.GATE_AID = 47200
 SpireTutorial.DOOR_CLOSED, SpireTutorial.DOOR_OPEN = 1638, 1639 -- the timber fence's own door (an ordinary door to the engine)
 SpireTutorial.HINT_GAP = 8 -- seconds between two hints to the same player
+SpireTutorial.HINT_REPEAT = 45 -- seconds before the same hint is shown again (first-hour play, 2026-12-23: walking into
+-- a closed gate showed the same hint five times in a row in the Server Log)
 
 local function gateStep(pos)
 	for _, step in ipairs(SpireTutorial.STEPS) do
@@ -121,11 +123,17 @@ local function check(player, step)
 	end)
 end
 
-local lastHint = {} -- player guid -> when a gate last explained itself
+local lastHint, lastText = {}, {} -- player guid -> when a gate last explained itself, and what it said
+-- Pure: whether a hint is shown, given when the last one was (last), what it said (said) and the time now
+function SpireTutorial.hintDue(last, said, text, now)
+	local wait = (said == text) and SpireTutorial.HINT_REPEAT or SpireTutorial.HINT_GAP
+	return (last or 0) + wait <= now
+end
+
 local function hint(player, text)
 	local pid = player:getGuid()
-	if (lastHint[pid] or 0) + SpireTutorial.HINT_GAP <= os.time() then
-		lastHint[pid] = os.time()
+	if SpireTutorial.hintDue(lastHint[pid], lastText[pid], text, os.time()) then
+		lastHint[pid], lastText[pid] = os.time(), text
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, text)
 		return true
 	end

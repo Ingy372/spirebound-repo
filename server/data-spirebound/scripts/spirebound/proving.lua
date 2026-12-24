@@ -26,6 +26,16 @@ end
 -- Party playtest 2026-11-26 (hand-off P2-11): the Proving is underground and new characters carry no light, so half
 -- the screen was solid black. The Warden's lantern light lasts long enough for the hall and the pit.
 SpireProving.LIGHT_SECONDS = 20 * 60
+-- The arrival in Hearthgate (first-hour play, 2026-12-23: the whole hunting advice, nine lines, was drawn over the
+-- middle of the screen and hid the character): a short line in the middle, the advice in the Server Log and the
+-- status bar, and the torch, which the kit gives unlit and nothing explained while the land outside town is dark at
+-- night (a torch is lit by using it: Canary's data/scripts/actions/items/decay_to.lua).
+function SpireProving.welcome(player)
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Welcome to Hearthgate. Where to hunt is in your Server Log; say !hunt to hear it again.")
+	player:sendTextMessage(MESSAGE_STATUS, SpireHunt.adviceFor(player))
+	player:sendTextMessage(MESSAGE_STATUS, "Nights are dark outside town: use your torch to light it.")
+end
+
 function SpireProving.light(player)
 	local c = Condition(CONDITION_LIGHT)
 	c:setParameter(CONDITION_PARAM_LIGHT_LEVEL, 8)
@@ -174,7 +184,7 @@ function skip.onStepIn(creature, item, position, fromPosition)
 	local temple = player:getTown() and player:getTown():getTemplePosition() or point("temple_hearthgate")
 	player:teleportTo(temple)
 	temple:sendMagicEffect(CONST_ME_TELEPORT)
-	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Welcome to Hearthgate. " .. SpireHunt.adviceFor(player) .. " Say !hunt any time to hear this again.")
+	SpireProving.welcome(player)
 	return true
 end
 if WorldPoints.proving_skip then
@@ -250,7 +260,7 @@ function death.onDeath(creature, corpse, killer, mostDamageKiller, lastHitUnjust
 			SpireProving.close(pi, temple)
 		end
 		if p then
-			p:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Welcome to Hearthgate. " .. SpireHunt.adviceFor(p) .. " Say !hunt any time to hear this again.")
+			SpireProving.welcome(p)
 		end
 	end, 10000)
 	return true

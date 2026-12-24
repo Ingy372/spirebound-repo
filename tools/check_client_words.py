@@ -21,6 +21,9 @@ CASES = [
     ("You were blessed with The Embrace Of Tibia.", "es", "Estabas protegido por 1 bendición."),
     ("You lost 415 experience.", "en", "You lost 415 experience."),
     ("You are dead.", "en", "You are dead."),
+    # the engine's plain-attack line has a double space (first-hour play, 2026-12-23)
+    ("A rat loses 3 hitpoints due to your  attack.", "en", "A rat loses 3 hitpoints due to your attack."),
+    ("A rat loses 9 hitpoints due to your attack.", "en", "A rat loses 9 hitpoints due to your attack."),
 ]
 
 
