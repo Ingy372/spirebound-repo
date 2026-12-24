@@ -1571,7 +1571,7 @@ def p_companions():
         p.start()
         settled(p.t)
         p.t.funds = 20000                                 # as its bank visit on the town trip tells it
-        g = next(x for x in HD.grounds() if x["id"] == "bandit_road")
+        g = next(x for x in p.HD.grounds() if x["id"] == "bandit_road")
         p.t.hunt_lap(g)
         f = p.t.out / f"{p.t.tag}_head.log"
         notes = [n for n in (f.read_text(encoding="utf-8").splitlines() if f.exists() else []) if "COMPANIONS" in n or "companions" in n]
