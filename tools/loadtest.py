@@ -2822,6 +2822,45 @@ QA23_CASES = [
 REVIEW_CASES += QA23_CASES
 
 
+# KL1 (2026-12-24): a party of three loses its leader mid-hunt and the other two kill a Meadow Wolf, which both a hunting
+# task and Tempered in the Field ask for: both must be credited in both. "died": the leader's client drops out in a
+# fight and the character left standing is killed; the engine then keeps the party, after some minutes without any leader
+# (found in the Bullrun Canyon hunts, where both counters failed on every kill; "/nq party settle" stands in for those
+# minutes). "logged out" and "left": the engine hands the lead on. Run one at a time: --only "KL1 died".
+def _check_kl1(way):
+    def check(lines, everyone):
+        rows = {}
+        for role in ("killer", "mate"):
+            st = [kv for k, kv in everyone.get("KL1 %s: %s" % (way, role), []) if k == "nqqa23" and kv["what"] == "state"]
+            if len(st) > 1:
+                rows[role] = (st[0], st[-1])
+        lead = [kv for k, kv in lines if k == "nqqa23"]
+        ok = (len(rows) == 2 and max([kv["members"] for kv in lead] or [0]) == 2 and all(
+            b["party"] == 1 and b["leader"] == (0 if way == "died" else 1) and b["wolfalive"] == 0 and b["kills"] == 1
+            and b["quest"] == 1 for _a, b in rows.values()))
+        return ok, "; ".join("%s: in a party %s, party has a leader %s, task kills %s, quest kills %s, experience %+d" % (
+            r, b["party"], b["leader"], b["kills"], b["quest"], b["exp"] - a["exp"]) for r, (a, b) in rows.items()) + (
+            "; members beside the leader before: %s" % max(kv["members"] for kv in lead) if lead else "")
+    check.needs_all = True
+    return check
+
+
+for _way, _step in (("died", [(8, "say", "/nq party fight")]), ("logged out", [(8, "say", "/nq party state")]),
+                    ("left", [(8, "say", "/nq party state"), (1, "say", "/nq party leave")])):
+    _wolf = str(ROOT / ".build" / "server" / ("kl1_%s.txt" % _way.replace(" ", "_")))
+    REVIEW_CASES += [
+        dict(name="KL1 %s: the leader goes, the other two still count the kill" % _way, voc=4, level=30, stay=1,
+             logins=[[(3, "say", "/nq party lead")] + _step], check=_check_kl1(_way)),
+        dict(name="KL1 %s: killer" % _way, voc=4, level=30, stay=2,
+             logins=[[(5, "say", "/nq party join killer"), (10, "say", "/nq party killlead" if _way == "died" else "/nq party state"),
+                      (3, "say", "/nq party settle" if _way == "died" else "/nq party state"), (2, "say", "/nq party state"), (1, "say", "/nq party wolf " + _wolf),
+                      (2, "attackfile", _wolf), (25, "say", "/nq party state")]], check=lambda lines: (True, "see the case above")),
+        dict(name="KL1 %s: mate" % _way, voc=4, level=30, stay=2,
+             logins=[[(5, "say", "/nq party join mate"), (13, "say", "/nq party state"), (4, "attackfile", _wolf),
+                      (25, "say", "/nq party state")]], check=lambda lines: (True, "see the case above")),
+    ]
+
+
 # 6.3 / 6.3b: Hearthgate's people answer in the player's language (tools/i18n_npc_floor1.py, lib/spirebound/i18n.lua).
 # A character picks Portuguese, another Spanish, with !language; each greets Merchant Wenna, and the test client notes
 # the packets that carry her greeting in that language, accents included (the client gets them as Latin-1 bytes).

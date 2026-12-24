@@ -27,6 +27,11 @@
 --                          side), its id into <file> (the bots' "attackfile")
 --   /nq party state         QA23: log your role, level, party, distance to the leader, the task's kill count and
 --                          whether you count as active (attacked or healed in the last minute)
+--   /nq party fight         KL1: you are in a fight for a minute (closing the client then leaves your character standing)
+--   /nq party killlead      KL1: the party's leader, whose client is gone, drops dead
+--   /nq party settle        KL1: a party leader no longer in the game reads as "no leader" from now on, as it does in the
+--                          engine some minutes after such a death (this test server only)
+--   /nq party leave         KL1: you leave the party, as the client's button does
 --   /nq forget <file>      6.3: <file> (what the test client heard before) emptied
 --   /nq heard <file>       NR15: log how many packets the test client wrote into <file> (its "listen" step), whether
 --                          one describes a creature as "hidden" (05) followed by your own id (the engine's summon fault
@@ -236,6 +241,12 @@ function nq.onSay(player, words, param)
 			sc:set("active", "t1_meadowwolf")
 			sc:set("kills", 0)
 			sc:remove("botHalf")
+			for _, q in ipairs(SpireQuests.list) do -- KL1: and Tempered in the Field (15 Meadow Wolves) running at 0
+				if q.id == "q1_temper" then
+					player:setStorageValue(q.storage, 1)
+					player:setStorageValue(q.killStorage, 0)
+				end
+			end
 		end
 		if what == "lead" then
 			qa23.lead, qa23.roles = player:getId(), { [player:getId()] = "lead" }
@@ -270,15 +281,36 @@ function nq.onSay(player, words, param)
 				write(file, tostring(wolf:getId()))
 			end
 			logger.info("[LOADTEST] rv nqqa23wolf {} wolf={}", name, wolf and 1 or 0)
+		elseif what == "fight" then
+			local c = Condition(CONDITION_INFIGHT)
+			c:setParameter(CONDITION_PARAM_TICKS, 60000)
+			player:addCondition(c)
+		elseif what == "killlead" then
+			local gone = qa23.lead and Player(qa23.lead)
+			logger.info("[LOADTEST] rv nqkilllead {} found={} client={}", name, gone and 1 or 0, gone and gone:getClient() and gone:getIp() ~= 0 and 1 or 0)
+			if gone then
+				gone:addHealth(-gone:getHealth())
+			end
+		elseif what == "settle" then
+			-- the engine drops a dead leader's character from memory only after some minutes (seen 2026-12-24 on the canyon
+			-- test server); until then getLeader() still finds it. Here a leader no longer in the game reads as none at once.
+			local real = Party.getLeader
+			Party.getLeader = function(party)
+				local l = real(party)
+				return l and Player(l:getId()) and l or nil
+			end
+		elseif what == "leave" and player:getParty() then
+			player:getParty():removeMember(player)
 		end
 		local lead = qa23.lead and Player(qa23.lead)
 		local party = player:getParty()
 		local dist = lead and player:getPosition():getDistance(lead:getPosition()) or -1
-		logger.info("[LOADTEST] rv nqqa23 {} what={} role={} level={} party={} sameparty={} dist={} kills={} active={} wolfalive={} wolfhp={}", name,
+		logger.info("[LOADTEST] rv nqqa23 {} what={} role={} level={} party={} sameparty={} dist={} kills={} active={} wolfalive={} wolfhp={} quest={} leader={} members={} exp={}", name,
 			what or "none", qa23.roles and qa23.roles[player:getId()] or "none", player:getLevel(), party and 1 or 0,
 			(party and lead and lead:getParty() == party) and 1 or 0, dist, SpireTasks.scope(player):get("kills") or 0,
 			(SpireProgress.activeAt[player:getId()] and os.time() - SpireProgress.activeAt[player:getId()] <= SpireProgress.ACTIVE_SECONDS) and 1 or 0,
-			(qa23.wolf and Monster(qa23.wolf)) and 1 or 0, (qa23.wolf and Monster(qa23.wolf)) and Monster(qa23.wolf):getHealth() or 0)
+			(qa23.wolf and Monster(qa23.wolf)) and 1 or 0, (qa23.wolf and Monster(qa23.wolf)) and Monster(qa23.wolf):getHealth() or 0,
+			player:getStorageValue(50136), (party and party:getLeader()) and 1 or 0, party and #party:getMembers() or 0, player:getExperience())
 	elseif cmd == "forget" then
 		if rest ~= "" then
 			os.remove(rest)

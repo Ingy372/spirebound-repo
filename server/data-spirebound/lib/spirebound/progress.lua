@@ -250,7 +250,9 @@ function SpireProgress.fairSharers(killer, sharers, now)
 	if not party then
 		return sharers
 	end
-	local highest = party:getLeader():getLevel()
+	-- KL1: a leader who died and never came back leaves the party with no leader at all (getLeader() is nil)
+	local leader = party:getLeader()
+	local highest = math.max(killer:getLevel(), leader and leader:getLevel() or 0)
 	for _, m in ipairs(party:getMembers()) do
 		highest = math.max(highest, m:getLevel())
 	end

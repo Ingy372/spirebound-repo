@@ -1019,7 +1019,10 @@ local function holdTick(guid, waveN)
 			for _, m in ipairs(party:getMembers() or {}) do
 				S.party[m:getGuid()] = true
 			end
-			S.party[party:getLeader():getGuid()] = true
+			local leader = party:getLeader()
+			if leader then -- KL1: a party can be left without a leader
+				S.party[leader:getGuid()] = true
+			end
 		end
 		S.party[guid] = true
 		F.lore(p, "apex_watchtower")

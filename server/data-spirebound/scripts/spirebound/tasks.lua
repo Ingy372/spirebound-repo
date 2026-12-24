@@ -114,7 +114,10 @@ function rare.monsterPostDropLoot(monster, corpse)
 			local party = owner:getParty()
 			if party then
 				for _, m in ipairs(party:getMembers()) do m:sendTextMessage(MESSAGE_LOOT, text) end
-				party:getLeader():sendTextMessage(MESSAGE_LOOT, text)
+				local leader = party:getLeader()
+				if leader then -- KL1: a party can be left without a leader
+					leader:sendTextMessage(MESSAGE_LOOT, text)
+				end
 			else
 				owner:sendTextMessage(MESSAGE_LOOT, text)
 			end

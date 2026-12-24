@@ -140,13 +140,14 @@ end
 
 function Difficulty.playerInfo(player)
 	local party = player:getParty()
+	local head = party and (party:getLeader() or party:getMembers()[1]) -- KL1: a party can be left without a leader
 	local guild = player:getGuild()
 	return {
 		guid = player:getGuid(),
 		account = player:getAccountId(), -- CR5: two characters of one account may not collect bounties on each other
 		ip = player:getIp(),
 		guildId = guild and guild:getId() or 0,
-		partyId = party and party:getLeader():getGuid() or nil,
+		partyId = head and head:getGuid() or nil,
 	}
 end
 
