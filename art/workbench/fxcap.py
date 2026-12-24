@@ -192,8 +192,15 @@ def gif(frames, path: Path, hold_ms=500):
     durs.append(max(20, int(round((end - kept[-1][0]) / 10.0)) * 10) + hold_ms)
     # one palette for the whole GIF (chosen from frames spread over it), so each frame stores only what changed from
     # the one before: per-frame palettes made a 1.5-second GIF weigh 10 MB
-    step = max(1, len(kept) // 12)
-    sample = np.concatenate([im for _, im in kept[::step]], axis=1)
+    # the palette is chosen half from the still scene and half from the pixels that change (the effect itself):
+    # chosen from whole frames, a small effect's blues lost their places to the grass and came out white
+    base = kept[0][1]
+    moved = [im[(np.abs(im.astype(int) - base.astype(int)).max(axis=2) > 24)] for _, im in kept[1:]]
+    moved = np.concatenate(moved) if moved else np.zeros((0, 3), np.uint8)
+    still = base.reshape(-1, 3)[::3]
+    if len(moved):
+        moved = np.tile(moved, (max(1, len(still) // len(moved)), 1))
+    sample = np.concatenate([still, moved]).astype(np.uint8)[None, :, :]
     pal = Image.fromarray(sample).quantize(colors=255, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
     pics = [Image.fromarray(im).quantize(palette=pal, dither=Image.Dither.NONE) for _, im in kept]
     path.parent.mkdir(parents=True, exist_ok=True)
