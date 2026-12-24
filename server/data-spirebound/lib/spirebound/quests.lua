@@ -441,12 +441,19 @@ function SpireQuests.available(q, state, doneIds, ctx)
 	if ctx and q.needsFloor and (ctx.reached or 1) < q.needsFloor then -- a floor stays hidden until it is reached
 		return false
 	end
+	-- Jay, 2026-12-23: "a floor stays hidden until it is unlocked". The Journal listed every floor's quests as
+	-- "Available" to a character who had never left Floor 1 (seen 2026-12-24: Floors 3 to 10 on a Floor 2 character):
+	-- the quests of Floors 2 to 10 ask no level, so nothing held them back. A quest of a floor the character has not
+	-- stood on is not open to them (ctx.reached, from SpireQuests.context; a caller that gives none is not held).
+	if ctx and ctx.reached and (q.floor or 1) > ctx.reached then
+		return false
+	end
 	return not q.requires or doneIds[q.requires] == true
 end
 
 function SpireQuests.context(player)
 	local voc = player.getVocation and player:getVocation() -- (test stand-ins may have no class)
-	local reached = player.getPosition and SpireBroker and SpireBroker.reachedOf and SpireBroker.reachedOf(player) or 1
+	local reached = player.getPosition and SpireBroker and SpireBroker.reachedOf and SpireBroker.reachedOf(player) or nil -- (a test stand-in stands nowhere)
 	return { vocation = voc and voc:getBaseId() or 0, level = player:getLevel(), reached = reached, hasWeapon = SpireGear.earnedMain ~= nil and SpireGear.earnedMain(player, 1) ~= nil }
 end
 
