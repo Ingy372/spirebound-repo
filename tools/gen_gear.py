@@ -68,16 +68,16 @@ def ascended_power(floor, tier, fam, awakened=True):
 # (id, name, floor, vocation, family, source, base item id, awakened name)
 # source: main = the floor's quest weapon (pick a family), drop = a rare alternative from the floor's harder monsters
 WEAPONS = [
-    ("f1_vanguard_sword", "Hearthguard Sword", 1, VANGUARD, "sword", "main", 3264, "Stairlord's Edge"),
-    ("f1_vanguard_axe", "Hearthguard Axe", 1, VANGUARD, "axe", "main", 3274, "Stairlord's Cleaver"),
-    ("f1_vanguard_club", "Hearthguard Mace", 1, VANGUARD, "club", "main", 3286, "Stairlord's Maul"),
-    ("f1_ranger_bow", "Trailwarden Bow", 1, RANGER, "bow", "main", 3350, "Stair-Iron Longbow"),
-    ("f1_ranger_crossbow", "Trailwarden Crossbow", 1, RANGER, "crossbow", "main", 3349, "Stair-Iron Crossbow"),
+    ("f1_vanguard_sword", "Hearthguard Sword", 1, VANGUARD, "sword", "main", 25930, "Stairlord's Edge"),
+    ("f1_vanguard_axe", "Hearthguard Axe", 1, VANGUARD, "axe", "main", 25935, "Stairlord's Cleaver"),
+    ("f1_vanguard_club", "Hearthguard Mace", 1, VANGUARD, "club", "main", 25940, "Stairlord's Maul"),
+    ("f1_ranger_bow", "Trailwarden Bow", 1, RANGER, "bow", "main", 8026, "Stair-Iron Longbow"),
+    ("f1_ranger_crossbow", "Trailwarden Crossbow", 1, RANGER, "crossbow", "main", 8023, "Stair-Iron Crossbow"),
     # QA17 (Jay, 2026-11-27, Q88: "yes rangers should have spears they can use"): a spear that is never thrown away,
     # so it can carry tiers. Built on the hunting spear, which tools/build_server.py makes unbreakable and level 1.
-    ("f1_ranger_spear", "Trailwarden Spear", 1, RANGER, "spear", "main", 3347, "Stair-Iron Spear"),
-    ("f1_arcanist_wand", "Wand of Hearth Sparks", 1, ARCANIST, "wand", "main", 3074, "Wand of the Long Stair"),
-    ("f1_mystic_rod", "Reedroot Rod", 1, MYSTIC, "rod", "main", 3066, "Rod of the Long Stair"),
+    ("f1_ranger_spear", "Trailwarden Spear", 1, RANGER, "spear", "main", 17110, "Stair-Iron Spear"),
+    ("f1_arcanist_wand", "Wand of Hearth Sparks", 1, ARCANIST, "wand", "main", 16115, "Wand of the Long Stair"),
+    ("f1_mystic_rod", "Reedroot Rod", 1, MYSTIC, "rod", "main", 28716, "Rod of the Long Stair"),
     ("f1_vanguard_drop", "Briarguard Sabre", 1, VANGUARD, "sword", "drop", 3308, "Briarguard Sabre, Awakened"),
     ("f1_ranger_drop", "Copsewood Bow", 1, RANGER, "bow", "drop", 9378, "Copsewood Bow, Awakened"),
     ("f1_arcanist_drop", "Wand of Ember Script", 1, ARCANIST, "wand", "drop", 21348, "Wand of Ember Script, Awakened"),
@@ -138,7 +138,14 @@ OWN_FISH_NAMES = {3597: ("hearth minnow", "hearth minnows", "The commonest catch
                   3731: ("mudskipper", "mudskippers", "A rare catch from Floor 1's muddy shallows."),
                   6574: ("golden trout", "golden trout", "A rare catch from Floor 1's waters."),
                   7373: ("moonscale eel", "moonscale eels", "Caught in Floor 1's waters only at night.")}
+# PL6 (Jay, 2026-12-24: "approve pl6-floor1-class-gear", "approve pl6-climbers-set"): Floor 1's eight class weapons, four
+# class armours and the Climber's shop set stand on items of their own for their pictures. new item -> the Tibia item
+# each stood on and still plays as. Merged into SPARE_LIKE below.
+F1_GEAR_LIKE = {25930: 3264, 25935: 3274, 25940: 3286, 8026: 3350, 8023: 3349, 17110: 3347, 16115: 3074, 28716: 3066,
+                3397: 3359, 3398: 3372, 8040: 3361, 8039: 3361,
+                25931: 3264, 16164: 3350, 27457: 3074, 25700: 3066, 3404: 3359, 9014: 3372, 7993: 3361, 8038: 3361}
 SPARE_LIKE = {3345: 3271, 26050: 3274, 3208: 3286, 20082: 3350, 20085: 3349, 8030: 3350, 12603: 3073, 16096: 3073, 16118: 3067, 16117: 3067, 40533: 3357, 9383: 3362, 3563: 3378, 3566: 3378, 21348: 3075, 21350: 3070}
+SPARE_LIKE.update(F1_GEAR_LIKE)
 SCALE_TO = {3075: 3074, 3070: 3066, 21348: 3074, 21350: 3066}
 # WA9 (2026-12-23, the lead picked the star-metal look): an ascended weapon wears its own icon, so each Floor 1 class
 # weapon has a second spare item of its kind that it becomes at ascension (scripts/spirebound/ascension.lua, and
@@ -188,10 +195,10 @@ SALVAGE = {"poor": ("rough", 1), "average": ("cut", 1), "fine": ("flawless", 1),
 
 # (id, name, floor, vocation, source, base item id, armour bonus)
 ARMOUR = [
-    ("f1_vanguard_armour", "Hearthward Mail", 1, VANGUARD, "quest", 3359, 2),
-    ("f1_ranger_armour", "Trailwarden Greaves", 1, RANGER, "quest", 3372, 2),
-    ("f1_arcanist_armour", "Millward Mantle", 1, ARCANIST, "quest", 3361, 3),
-    ("f1_mystic_armour", "Thornward Robe", 1, MYSTIC, "quest", 3361, 3),
+    ("f1_vanguard_armour", "Hearthward Mail", 1, VANGUARD, "quest", 3397, 2),
+    ("f1_ranger_armour", "Trailwarden Greaves", 1, RANGER, "quest", 3398, 2),
+    ("f1_arcanist_armour", "Millward Mantle", 1, ARCANIST, "quest", 8040, 3),
+    ("f1_mystic_armour", "Thornward Robe", 1, MYSTIC, "quest", 8039, 3),
     # Floor 2's bonuses put each piece level with the best found piece of its level, as Floor 1's are (2026-12-23: at
     # +2 they sat below what Highrest's shops sell at level 32, so the ladder check refused them and they were unlisted)
     ("f2_vanguard_armour", "Hornbreaker Plate", 2, VANGUARD, "quest", 40533, 3),     # 13, with the crown armor
@@ -219,10 +226,10 @@ for _g in SECRET_GEAR:
 assert sum(1 for g in SECRET_GEAR if g[2] == 1) <= 3, "at most three secret gear pieces per floor (Jay: 1-3)"
 
 SHOP = [
-    (VANGUARD, 3264, "Climber's Sword", 3359, "Climber's Mail", 1),
-    (RANGER, 3350, "Climber's Bow", 3372, "Climber's Greaves", 1),
-    (ARCANIST, 3074, "Climber's Wand", 3361, "Climber's Mantle", 1),
-    (MYSTIC, 3066, "Climber's Rod", 3361, "Climber's Robe", 1),
+    (VANGUARD, 25931, "Climber's Sword", 3404, "Climber's Mail", 1),
+    (RANGER, 16164, "Climber's Bow", 9014, "Climber's Greaves", 1),
+    (ARCANIST, 27457, "Climber's Wand", 7993, "Climber's Mantle", 1),
+    (MYSTIC, 25700, "Climber's Rod", 8038, "Climber's Robe", 1),
 ]
 
 # ---------------------------------------------------------------- tier tokens (spec 4.4)
@@ -1753,6 +1760,16 @@ def main():
         renames[str(iid)] = dict(name=name, plural=plural, article=article, description=looks[iid])
     for iid, (name, plural, desc) in OWN_FISH_NAMES.items():           # PL6: Floor 1's six fish, on items of their own
         renames[str(iid)] = dict(name=name, plural=plural, description=desc)
+    # PL6: Floor 1's class gear and the Climber's set stand on items of their own, so every copy of those items is
+    # ours and carries our name (the client's Cyclopedia, market and action bar read it: tools/gen_client_names.py)
+    own_gear = {w[6]: w[1] for w in WEAPONS if w[6] in F1_GEAR_LIKE}
+    own_gear.update({a[5]: a[1] for a in ARMOUR if a[5] in F1_GEAR_LIKE})
+    for row in SHOP:
+        own_gear[row[1]], own_gear[row[3]] = row[2], row[4]
+    assert set(own_gear) == set(F1_GEAR_LIKE), sorted(set(F1_GEAR_LIKE) ^ set(own_gear))
+    for iid, name in own_gear.items():
+        plural = name if name.endswith(("Greaves", "Sparks")) else name + ("es" if name.endswith("s") else "s")
+        renames[str(iid)] = dict(name=name, plural=plural, article="a", description="")
     (ROOT / "data/item_renames.json").write_text(json.dumps(renames, indent=1) + "\n", encoding="utf-8")
     spares = dict(SPARE_LIKE)
     for wid, _n, _fl, _voc, _fam, _src, base, _aw in WEAPONS:            # WA9: the ascended item plays as the weapon's own

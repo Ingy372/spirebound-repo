@@ -163,3 +163,8 @@ For anything Jay judges by eye (an outfit, an addon, a mount, a boss, a shop loo
 - [ ] "everything just looks a bit sloppy. there could be more detail added to just about everything." (sheet 2, the Dusk bosses)
 - [ ] "this one is probably the worst." (sheet 1: Pen Rat, Vault Rat, Frenzied Boar, the Undermother, Duskfang)
 - Rules (the lead's reading): Jay judges a sketch as he would the sprite, so "rough" does not exist for him. No sheets of recolours with parts blocked on top. One direction per creature (the lead picks), drawn as a finished standing east and south frame at game size: clean dark outline, tone steps, no stray pixels, no part floating or cut off, the new feature built into the body and not pasted over it, detail at the level of our approved originals or better. A small creature must still read as what it is at game size (the rats as rats). The artist looks at the picture at game size and 4x, as Jay will, before the lead sees it.
+
+## 2026-12-24, Floor 2's seven fish (item icons): Jay's answer
+
+- [ ] "fish arent bad but you could do another pass. i know your work is better. it could use a little more detail"
+- Rules (the lead's reading): a fish icon carries scale rows, fin rays, a lit back and a shaded belly, an eye with a highlight, and its own marking drawn strongly enough to name it at game size. Whiskers and fins never hang under the body where they read as legs (the Stone Loach's barbels). The same goes for any small creature drawn as an item.

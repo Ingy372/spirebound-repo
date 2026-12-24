@@ -257,5 +257,125 @@
   "name": "moonscale eel",
   "plural": "moonscale eels",
   "description": "Caught in Floor 1's waters only at night."
+ },
+ "25930": {
+  "name": "Hearthguard Sword",
+  "plural": "Hearthguard Swords",
+  "article": "a",
+  "description": ""
+ },
+ "25935": {
+  "name": "Hearthguard Axe",
+  "plural": "Hearthguard Axes",
+  "article": "a",
+  "description": ""
+ },
+ "25940": {
+  "name": "Hearthguard Mace",
+  "plural": "Hearthguard Maces",
+  "article": "a",
+  "description": ""
+ },
+ "8026": {
+  "name": "Trailwarden Bow",
+  "plural": "Trailwarden Bows",
+  "article": "a",
+  "description": ""
+ },
+ "8023": {
+  "name": "Trailwarden Crossbow",
+  "plural": "Trailwarden Crossbows",
+  "article": "a",
+  "description": ""
+ },
+ "17110": {
+  "name": "Trailwarden Spear",
+  "plural": "Trailwarden Spears",
+  "article": "a",
+  "description": ""
+ },
+ "16115": {
+  "name": "Wand of Hearth Sparks",
+  "plural": "Wand of Hearth Sparks",
+  "article": "a",
+  "description": ""
+ },
+ "28716": {
+  "name": "Reedroot Rod",
+  "plural": "Reedroot Rods",
+  "article": "a",
+  "description": ""
+ },
+ "3397": {
+  "name": "Hearthward Mail",
+  "plural": "Hearthward Mails",
+  "article": "a",
+  "description": ""
+ },
+ "3398": {
+  "name": "Trailwarden Greaves",
+  "plural": "Trailwarden Greaves",
+  "article": "a",
+  "description": ""
+ },
+ "8040": {
+  "name": "Millward Mantle",
+  "plural": "Millward Mantles",
+  "article": "a",
+  "description": ""
+ },
+ "8039": {
+  "name": "Thornward Robe",
+  "plural": "Thornward Robes",
+  "article": "a",
+  "description": ""
+ },
+ "25931": {
+  "name": "Climber's Sword",
+  "plural": "Climber's Swords",
+  "article": "a",
+  "description": ""
+ },
+ "3404": {
+  "name": "Climber's Mail",
+  "plural": "Climber's Mails",
+  "article": "a",
+  "description": ""
+ },
+ "16164": {
+  "name": "Climber's Bow",
+  "plural": "Climber's Bows",
+  "article": "a",
+  "description": ""
+ },
+ "9014": {
+  "name": "Climber's Greaves",
+  "plural": "Climber's Greaves",
+  "article": "a",
+  "description": ""
+ },
+ "27457": {
+  "name": "Climber's Wand",
+  "plural": "Climber's Wands",
+  "article": "a",
+  "description": ""
+ },
+ "7993": {
+  "name": "Climber's Mantle",
+  "plural": "Climber's Mantles",
+  "article": "a",
+  "description": ""
+ },
+ "25700": {
+  "name": "Climber's Rod",
+  "plural": "Climber's Rods",
+  "article": "a",
+  "description": ""
+ },
+ "8038": {
+  "name": "Climber's Robe",
+  "plural": "Climber's Robes",
+  "article": "a",
+  "description": ""
  }
 }

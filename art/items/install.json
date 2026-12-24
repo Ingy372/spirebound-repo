@@ -896,6 +896,146 @@
    "label": "Mastery Respec Scroll",
    "batch": "batch18",
    "approved": true
+  },
+  {
+   "icon": "item_hearthguard_sword",
+   "item": 25930,
+   "label": "Hearthguard Sword",
+   "batch": "floor1gear",
+   "approved": true
+  },
+  {
+   "icon": "item_hearthguard_axe",
+   "item": 25935,
+   "label": "Hearthguard Axe",
+   "batch": "floor1gear",
+   "approved": true
+  },
+  {
+   "icon": "item_hearthguard_mace",
+   "item": 25940,
+   "label": "Hearthguard Mace",
+   "batch": "floor1gear",
+   "approved": true
+  },
+  {
+   "icon": "item_trailwarden_bow",
+   "item": 8026,
+   "label": "Trailwarden Bow",
+   "batch": "floor1gear",
+   "approved": true
+  },
+  {
+   "icon": "item_trailwarden_crossbow",
+   "item": 8023,
+   "label": "Trailwarden Crossbow",
+   "batch": "floor1gear",
+   "approved": true
+  },
+  {
+   "icon": "item_trailwarden_spear",
+   "item": 17110,
+   "label": "Trailwarden Spear",
+   "batch": "floor1gear",
+   "approved": true
+  },
+  {
+   "icon": "item_wand_of_hearth_sparks",
+   "item": 16115,
+   "label": "Wand of Hearth Sparks",
+   "batch": "floor1gear",
+   "approved": true
+  },
+  {
+   "icon": "item_reedroot_rod",
+   "item": 28716,
+   "label": "Reedroot Rod",
+   "batch": "floor1gear",
+   "approved": true
+  },
+  {
+   "icon": "item_hearthward_mail",
+   "item": 3397,
+   "label": "Hearthward Mail",
+   "batch": "floor1gear",
+   "approved": true
+  },
+  {
+   "icon": "item_trailwarden_greaves",
+   "item": 3398,
+   "label": "Trailwarden Greaves",
+   "batch": "floor1gear",
+   "approved": true
+  },
+  {
+   "icon": "item_millward_mantle",
+   "item": 8040,
+   "label": "Millward Mantle",
+   "batch": "floor1gear",
+   "approved": true
+  },
+  {
+   "icon": "item_thornward_robe",
+   "item": 8039,
+   "label": "Thornward Robe",
+   "batch": "floor1gear",
+   "approved": true
+  },
+  {
+   "icon": "item_climbers_sword",
+   "item": 25931,
+   "label": "Climber's Sword",
+   "batch": "climbers",
+   "approved": true
+  },
+  {
+   "icon": "item_climbers_bow",
+   "item": 16164,
+   "label": "Climber's Bow",
+   "batch": "climbers",
+   "approved": true
+  },
+  {
+   "icon": "item_climbers_wand",
+   "item": 27457,
+   "label": "Climber's Wand",
+   "batch": "climbers",
+   "approved": true
+  },
+  {
+   "icon": "item_climbers_rod",
+   "item": 25700,
+   "label": "Climber's Rod",
+   "batch": "climbers",
+   "approved": true
+  },
+  {
+   "icon": "item_climbers_mail",
+   "item": 3404,
+   "label": "Climber's Mail",
+   "batch": "climbers",
+   "approved": true
+  },
+  {
+   "icon": "item_climbers_greaves",
+   "item": 9014,
+   "label": "Climber's Greaves",
+   "batch": "climbers",
+   "approved": true
+  },
+  {
+   "icon": "item_climbers_mantle",
+   "item": 7993,
+   "label": "Climber's Mantle",
+   "batch": "climbers",
+   "approved": true
+  },
+  {
+   "icon": "item_climbers_robe",
+   "item": 8038,
+   "label": "Climber's Robe",
+   "batch": "climbers",
+   "approved": true
   }
  ],
  "approved_by": "Jay, 2026-12-23: \"approve pl6-item-icons-55\" (the four batches of 55); \"approve pl6-nine-more-icons\" (Batch 14's seven, the roll-call wisp and the Spire token); \"approve pl6-floor2-gear-17\" (Floor 2's seventeen)"

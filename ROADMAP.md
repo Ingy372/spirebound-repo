@@ -192,6 +192,19 @@ Anything with no task got one (FB1 to FB12; FB13 to FB17 added 2026-12-23). The 
   *(2026-12-23, records session: (a) done: all 39 stale lines (23 systems, 16 NPCs) now say what is built, which in-game tests prove it and that the night run does not play it yet, pointing at (b) or (c); `night.py selftest` passes. `head.py`'s NOT_FOR_TESTERS still says the Stair Camp quartermaster and the kennel keeper are "not on the map yet"; they are, so that goes to the testers session with (c).)*
 
   Done when: (a) is true line by line; every NPC in (b) is named by an in-game test of its service; each system in (c) has a tester rule or a written reason why not, and `night.py selftest` passes; and (d) passes `loadtest.py addon`. *Opus now; `tools/nightrun/` is claimed by jay-s tonight.*
+- [ ] **PL19 A strike of its own for every wand, rod, bow and crossbow** (new, 2026-12-24; Jay, approving the Floor 1 class gear: "wands, rods, bows, and crossbows will need a strike animation to match the weapon"): each of these now has its own picture on its own item, but still fires Tibia's missile and hit effect. What each fires today (read from the built server, 2026-12-24):
+  - Wand of Hearth Sparks (item 16115; awakened: Wand of the Long Stair; ascended on its own item): Tibia's energy missile, a blue-white spark, and the energy hit. Wanted: hearth sparks, orange-gold.
+  - Climber's Wand (27457): the same energy missile and energy hit. Wanted: a thrown piton-spike glint.
+  - Reedroot Rod (28716; awakened: Rod of the Long Stair; ascended on its own item): Tibia's small earth missile, a green clod, and the earth hit (small plants). Wanted: a reed dart and a splash of reed and root.
+  - Climber's Rod (25700): the same small earth missile and earth hit.
+  - Trailwarden Bow (8026; awakened: Stair-Iron Longbow), Climber's Bow (16164): no missile of their own: they fire the arrow in the quiver, so Tibia's arrow missile (or the special arrow's own) and the ordinary physical hit (blood splash).
+  - Trailwarden Crossbow (8023; awakened: Stair-Iron Crossbow): Tibia's bolt missile from the bolt loaded, and the ordinary physical hit.
+  - Also thrown, though Jay did not name it: the Trailwarden Spear (17110) flies as Tibia's hunting spear.
+
+  Our own missiles are numbers 101 and up (`art/effects/pack_missiles.py`, nine directions each), drawn with `art/effects/hand/handfx.py`; the sketch-first rule applies (three roughs per weapon family through the lead, Jay picks). A bow's missile comes from its ammunition, so the bows and the crossbow need either our own arrow and bolt missiles or a missile set by the weapon in `scripts/spirebound`. Ascended forms may earn a stronger look of the same strike.
+
+  Done when: each weapon above fires a missile and a hit effect Jay has approved, seen frame by frame (`fxview.py`) and filmed in the client (`fxcap.py`) before his yes; in-game tests name the missile and effect each weapon sends; damage, reach and speed are unchanged. *Fable draws; Opus installs. Jay's eye: 👁*
+
 - [ ] **FB21 Boss mechanics on Floors 1 and 2** (new, 2026-12-23; Jay: "there should be boss mechanics that are happening. things to dodge, times to move in closer to the boss, times to move away, and other fun boss mechanics."; DESIGN 9.2b): every boss of Floors 1 and 2 (the list in PL2) gets mechanics the players must play, each warned before it lands. The combat session designs them first (one design, shown to Jay through the approvals page), then builds them through the boss scripts and the generators. The Axe-Lord's numbers stay (six players at about five minutes). Done when: Jay has approved the design, each boss's mechanics pass an in-game test on a test copy, and a party fights the Axe-Lord with them in the client. *The combat session.*
 
 ### Not counted in this gate (my call; the lead or Jay can move any of it)

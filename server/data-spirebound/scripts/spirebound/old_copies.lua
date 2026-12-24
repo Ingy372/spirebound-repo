@@ -7,7 +7,7 @@
 -- names below.
 SpireOldCopies = SpireOldCopies or {}
 local O = SpireOldCopies
-O.VERSION = 6 -- 6: the First Climb's and Highrest's papers, the Monument Rubbing and Agna's Flour Scoop to items of their own (PL6); 5: an ascended weapon to its ascended item (WA9); 4: First Fall Trophies to their floor's own item (Floor 2: 9213); 2: the four rare Floor 1 weapons and the Millrace Boots moved to spare items (gear and secret gear); 3: Floor 2's fourteen class pieces
+O.VERSION = 7 -- 7: Floor 1's class weapons and armours and the Climber's set to items of their own (PL6); 6: the First Climb's and Highrest's papers, the Monument Rubbing and Agna's Flour Scoop to items of their own (PL6); 5: an ascended weapon to its ascended item (WA9); 4: First Fall Trophies to their floor's own item (Floor 2: 9213); 2: the four rare Floor 1 weapons and the Millrace Boots moved to spare items (gear and secret gear); 3: Floor 2's fourteen class pieces
 O.KIT = 23398 -- the engine's one decoration kit: a wrapped house piece remembers what it unwraps into
 
 O.ATTRS = { ITEM_ATTRIBUTE_NAME, ITEM_ATTRIBUTE_DESCRIPTION, ITEM_ATTRIBUTE_ARTICLE, ITEM_ATTRIBUTE_PLURALNAME, ITEM_ATTRIBUTE_ACTIONID,

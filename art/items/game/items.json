@@ -14,7 +14,11 @@
   },
   {
    "file": "items_3.bmp.lzma",
-   "count": 29
+   "count": 36
+  },
+  {
+   "file": "items_4.bmp.lzma",
+   "count": 13
   }
  ],
  "pieces": [
@@ -976,6 +980,146 @@
    "label": "Mastery Respec Scroll",
    "batch": "batch18",
    "sprite": 136
+  },
+  {
+   "name": "item_hearthguard_sword",
+   "item": 25930,
+   "label": "Hearthguard Sword",
+   "batch": "floor1gear",
+   "sprite": 137
+  },
+  {
+   "name": "item_hearthguard_axe",
+   "item": 25935,
+   "label": "Hearthguard Axe",
+   "batch": "floor1gear",
+   "sprite": 138
+  },
+  {
+   "name": "item_hearthguard_mace",
+   "item": 25940,
+   "label": "Hearthguard Mace",
+   "batch": "floor1gear",
+   "sprite": 139
+  },
+  {
+   "name": "item_trailwarden_bow",
+   "item": 8026,
+   "label": "Trailwarden Bow",
+   "batch": "floor1gear",
+   "sprite": 140
+  },
+  {
+   "name": "item_trailwarden_crossbow",
+   "item": 8023,
+   "label": "Trailwarden Crossbow",
+   "batch": "floor1gear",
+   "sprite": 141
+  },
+  {
+   "name": "item_trailwarden_spear",
+   "item": 17110,
+   "label": "Trailwarden Spear",
+   "batch": "floor1gear",
+   "sprite": 142
+  },
+  {
+   "name": "item_wand_of_hearth_sparks",
+   "item": 16115,
+   "label": "Wand of Hearth Sparks",
+   "batch": "floor1gear",
+   "sprite": 143
+  },
+  {
+   "name": "item_reedroot_rod",
+   "item": 28716,
+   "label": "Reedroot Rod",
+   "batch": "floor1gear",
+   "sprite": 144
+  },
+  {
+   "name": "item_hearthward_mail",
+   "item": 3397,
+   "label": "Hearthward Mail",
+   "batch": "floor1gear",
+   "sprite": 145
+  },
+  {
+   "name": "item_trailwarden_greaves",
+   "item": 3398,
+   "label": "Trailwarden Greaves",
+   "batch": "floor1gear",
+   "sprite": 146
+  },
+  {
+   "name": "item_millward_mantle",
+   "item": 8040,
+   "label": "Millward Mantle",
+   "batch": "floor1gear",
+   "sprite": 147
+  },
+  {
+   "name": "item_thornward_robe",
+   "item": 8039,
+   "label": "Thornward Robe",
+   "batch": "floor1gear",
+   "sprite": 148
+  },
+  {
+   "name": "item_climbers_sword",
+   "item": 25931,
+   "label": "Climber's Sword",
+   "batch": "climbers",
+   "sprite": 149
+  },
+  {
+   "name": "item_climbers_bow",
+   "item": 16164,
+   "label": "Climber's Bow",
+   "batch": "climbers",
+   "sprite": 150
+  },
+  {
+   "name": "item_climbers_wand",
+   "item": 27457,
+   "label": "Climber's Wand",
+   "batch": "climbers",
+   "sprite": 151
+  },
+  {
+   "name": "item_climbers_rod",
+   "item": 25700,
+   "label": "Climber's Rod",
+   "batch": "climbers",
+   "sprite": 152
+  },
+  {
+   "name": "item_climbers_mail",
+   "item": 3404,
+   "label": "Climber's Mail",
+   "batch": "climbers",
+   "sprite": 153
+  },
+  {
+   "name": "item_climbers_greaves",
+   "item": 9014,
+   "label": "Climber's Greaves",
+   "batch": "climbers",
+   "sprite": 154
+  },
+  {
+   "name": "item_climbers_mantle",
+   "item": 7993,
+   "label": "Climber's Mantle",
+   "batch": "climbers",
+   "sprite": 155
+  },
+  {
+   "name": "item_climbers_robe",
+   "item": 8038,
+   "label": "Climber's Robe",
+   "batch": "climbers",
+   "sprite": 156
   }
  ]
 }
