@@ -169,8 +169,12 @@ LOCAL_CREATURES = ROOT / ".local" / "creatures"
 def creature_manifest() -> list:
     """the committed creatures, then any local-only ones (Q165, Jay 2026-12-21: mounts drawn on Tibia's frames go in
     for playtests on his PC only; their sheets and manifest stay in .local/creatures and are never committed)"""
+    import os
     out = []
-    for folder in (CREATURES, LOCAL_CREATURES):
+    # SPIRE_CREATURES_EXTRA: one more pack folder (a staging pack from art/npckit/install.py, tried on a throw-away
+    # copy of the client before anything is installed)
+    extra = [Path(os.environ["SPIRE_CREATURES_EXTRA"])] if os.environ.get("SPIRE_CREATURES_EXTRA") else []
+    for folder in (CREATURES, LOCAL_CREATURES, *extra):
         f = folder / "creatures.json"
         if f.exists():
             for c in json.loads(f.read_text())["creatures"]:

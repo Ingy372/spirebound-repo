@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import lzma
+import os
 import struct
 import sys
 from pathlib import Path
@@ -124,15 +125,26 @@ def frame_order() -> list[str]:
 
 
 def main() -> None:
+    global OUT
     approved = {l.strip() for l in (ROOT / "art" / "APPROVED.txt").read_text(encoding="utf-8").splitlines()
                 if l.strip() and not l.startswith("#")}
+    # a throw-away staging pack (art/npckit/install.py dryrun): SPIRE_SHEETS_STAGE names a JSON file
+    # {"out": folder, "frames": folder holding <name>/frames and <name>/meta.json, "looks": {name: new look}}. Only
+    # those looks are packed, into that folder, for a dry-run install into a copy of the client; never the real pack.
+    stage = os.environ.get("SPIRE_SHEETS_STAGE")
+    output = ROOT / "art" / "output"
+    if stage:
+        cfg = json.loads(Path(stage).read_text(encoding="utf-8"))
+        OUT, output = Path(cfg["out"]), Path(cfg["frames"])
     OUT.mkdir(parents=True, exist_ok=True)
     manifest = []
     jobs = [(n, l, None) for n, l in CREATURES.items()] + [(n, [], look) for n, look in NEW_LOOKS.items()]
+    if stage:
+        jobs = [(n, [], look) for n, look in cfg["looks"].items()]
     for name, looks, new_look in jobs:
-        if name not in approved:
+        if name not in approved and not stage:
             sys.exit(f"make_creature_sheets: {name} is not approved (art/APPROVED.txt)")
-        frames = ROOT / "art" / "output" / name / "frames"
+        frames = output / name / "frames"
         # addons (Jay, 2026-11-25: base, addon 1, addon 2): approved overlays from art/pipeline/addon_overlay.py.
         # Addon 2 only goes in with addon 1 (the client ties pattern row 1 to addon 1 and row 2 to addon 2).
         layers = [frames]
@@ -175,14 +187,14 @@ def main() -> None:
             # people carry an 8 px shift up-left in the client: the new look gets the same shift
             # ...but only figures placed like people (humanoid CANVAS_OFFSET 8, 8); AUTO_PLACE creatures such as the
             # Floor 1 bosses sit like the animals and get no shift, or they would stand 8 px off their tile
-            meta = json.loads((ROOT / "art" / "output" / name / "meta.json").read_text(encoding="utf-8"))
+            meta = json.loads((output / name / "meta.json").read_text(encoding="utf-8"))
             shift = [0, 0] if meta.get("auto_place") is not None else [8, 8]   # older renders keep the offset in "canvas_offset"
             if ride:
                 entry["mounted"] = True
             entry.update({"new_look": new_look, "shift": shift, "boxes": boxes, "addons": len(layers) - 1,
                           "size": max(max(b[2], b[3]) for b in boxes)})
         manifest.append(entry)
-    for name, items in CORPSE_ITEMS.items():                # corpses: one 3-sprite sheet each, items point into it
+    for name, items in ({} if stage else CORPSE_ITEMS).items():   # corpses: one 3-sprite sheet each, items point into it
         if name not in approved:
             sys.exit(f"make_creature_sheets: {name} is not approved (art/APPROVED.txt)")
         sheet = Image.new("RGBA", (SHEET, SHEET), (0, 0, 0, 0))
@@ -194,7 +206,7 @@ def main() -> None:
         (OUT / file).write_bytes(cip_sheet(sheet))
         manifest.append({"name": name, "file": file, "count": len(CORPSE_STEPS), "looks": [],
                          "items": {str(i): CORPSE_OF_ITEM[k] for k, i in enumerate(items)}})
-    for name, (view, items) in OBJECT_ITEMS.items():       # objects: one 1-sprite sheet each
+    for name, (view, items) in ({} if stage else OBJECT_ITEMS).items():   # objects: one 1-sprite sheet each
         sheet = Image.new("RGBA", (SHEET, SHEET), (0, 0, 0, 0))
         f = Image.open(ROOT / "art" / "output" / name / "frames" / f"{view}_0.png").convert("RGBA")
         assert f.size == (64, 64), f"{name}: {f.size}, want 64x64"
