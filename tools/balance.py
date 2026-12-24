@@ -1025,9 +1025,9 @@ BOSS_MECHANICS = [
     # (boss, the script, its table, [(key, name, what to do)])
     ("Axe-Lord of the Stair", "bosses_floor1.lua", "SpireBoss.AXE", [
         ("CLEAVE", "Marked Cleave (every 8 s; was a 1-tile mark every 6 s)", "step off the orange 3x3"),
-        ("CLOSER", "Come Closer (phases 2-3)", "stand on the teal ring within 2 of him"),
-        ("WHIRL", "Whirl (phases 2-3, 22 s after Come Closer)", "get off the orange within 2 of him"),
-        ("CUT", "The Stair Cut (phase 3, three waves 4 s apart)", "step onto the teal stripe each wave"),
+        ("CLOSER", "Come Closer (phases 2-3, every 50 s in phase 2)", "stand within 4 of him (on the teal)"),
+        ("WHIRL", "Whirl (phases 2-3, 25 s after Come Closer)", "get off the orange within 2 of him"),
+        ("CUT", "The Stair Cut (phase 3, two waves 4 s apart; never enraged)", "step onto the teal stripe each wave"),
     ]),
     ("Gate Hound", "bosses_floor1.lua", "SpireBoss.HOUND", [
         ("HOWL", "The Howl (every 20 s)", "step in to his side, out to 3, or behind a pillar"),

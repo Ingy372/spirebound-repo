@@ -203,7 +203,7 @@ SpireTest.add("Axe-Lord: the mechanics come in order, never two big ones at once
 		SpireBoss.axeLordMechanics(boss, state, 1015)
 		local closer = seen[#seen]
 		SpireTest.eq(closer.safe ~= nil and closer.yell == "Come closer!" and closer.pause and closer.root, true, "phase 2: Come Closer, 5 s in")
-		SpireTest.eq(#closer.safe <= 24 and #closer.safe > 0, true, "teal round him (" .. #closer.safe .. " tiles)")
+		SpireTest.eq(#closer.safe <= 81 and #closer.safe > 24, true, "teal within 4 of him (" .. #closer.safe .. " tiles)")
 		local n = #seen
 		SpireBoss.axeLordMechanics(boss, state, 1017)
 		SpireTest.eq(#seen, n, "no cleave right on top of it")
@@ -317,5 +317,7 @@ SpireTest.add("enrage: the time a boss spends winding up does not bring its enra
 	st.windSpent = 45000
 	SpireTest.eq(SpireBoss.enrageMultiplier(st, at + 1), 1, "45 s of wind-ups: not yet")
 	SpireTest.eq(SpireBoss.enrageMultiplier(st, at + 46) > 1, true, "45 s later it is")
-	SpireTest.eq(SpireBoss.AXE.BIG_GAP, 22, "the Axe-Lord's big mechanics 22 s apart")
+	SpireTest.eq(SpireBoss.AXE.BIG_GAP, 25, "the Axe-Lord's big mechanics 25 s apart: each every 50 s in phase 2")
+	SpireTest.eq(SpireBoss.AXE.CUT_WAVES == 2 and SpireBoss.AXE.CUT[2] >= -160, true, "the Stair Cut: two waves, at most 160")
+	SpireTest.eq(-SpireBoss.AXE.CUT[2] < 185 + 5 * (30 - 8), true, "one Stair Cut mistake leaves a level-30 caster alive")
 end)

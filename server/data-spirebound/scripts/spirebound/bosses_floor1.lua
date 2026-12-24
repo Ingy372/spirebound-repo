@@ -213,11 +213,14 @@ SpireBoss.register("Gate Hound", {
 -- 6) and by no melee or line attack while he winds up (SpireBoss.telegraph pause). Every number is in BALANCE.md.
 SpireBoss.AXE = {
 	CLEAVE_EVERY = 8, CLEAVE_MS = 2000, CLEAVE = { -150, -260 }, -- 1. Marked Cleave: a 3x3 under a random player
-	CLOSER_MS = 3000, CLOSER = { -180, -280 }, CLOSER_R = 2, -- 2. Come Closer: teal within 2 of him, the rest of the hall is hit
+	CLOSER_MS = 3000, CLOSER = { -180, -280 }, CLOSER_R = 4, -- 2. Come Closer: teal within 4 of him (casters keep casting
+	-- from it; was 2, and the back line crossed the hall), the rest of the hall is hit
 	WHIRL_MS = 3000, WHIRL = { -250, -400 }, WHIRL_R = 2, -- 3. Whirl: orange within 2 of him
-	CUT_MS = 2000, CUT = { -200, -320 }, CUT_WAVES = 3, CUT_GAP = 4, -- 4. The Stair Cut: diagonal stripes, three waves
-	BIG_GAP = 22, -- seconds between big mechanics: phase 2 Come Closer, Whirl; phase 3 Come Closer, Whirl, Stair Cut
-	-- (was 15: the raid's eight at level 30 spent phase 2 walking in and out and lost two thirds of their damage)
+	CUT_MS = 2000, CUT = { -100, -160 }, CUT_WAVES = 2, CUT_GAP = 4, -- 4. The Stair Cut: diagonal stripes, two waves (was
+	-- three at 200-320: with the enrage, the raid's wipe; one mistake must leave a level-30 caster alive)
+	BIG_GAP = 25, -- seconds between big mechanics: phase 2 Come Closer, Whirl (each every 50 s); phase 3 Come Closer,
+	-- Whirl, Stair Cut (each every 75 s). Was 15: the raid's eight at level 30 spent phase 2 walking in and out and lost
+	-- two thirds of their damage
 	FIRST_BIG = 5, -- the first big one comes this long after a phase starts
 	CUT_NEAR = 7, -- stripes are drawn within this many tiles of a player (the hall is 28 by 22)
 }
@@ -316,7 +319,7 @@ function SpireBoss.axeLordMechanics(boss, state, now)
 		return
 	end
 	local id = boss:getId()
-	-- the big mechanics, from phase 2 on, one every BIG_GAP (22 s) in turn
+	-- the big mechanics, from phase 2 on, one every BIG_GAP (25 s) in turn
 	if state.phase >= 2 then
 		if f.bigPhase ~= state.phase then
 			f.bigPhase, f.nextBig = state.phase, now + A.FIRST_BIG
@@ -644,7 +647,9 @@ function enrage.onHealthChange(creature, attacker, primaryDamage, primaryType, s
 		SpireBoss.recordHit(state, creature:getName(), math.floor((math.abs(primaryDamage) + math.abs(secondaryDamage)) * SpireBoss.TAKEN_WEIGHT), now)
 	end
 	if state and primaryType ~= COMBAT_HEALING then
-		local mult = SpireBoss.enrageMultiplier(state, os.time()) * SpireBoss.bonusOf(attacker:getId())
+		-- the enrage grows the boss's ordinary blows, never a warned mechanic's (those are dodged, and a mistake must be
+		-- survivable however long the fight ran)
+		local mult = (SpireBoss.landing and 1 or SpireBoss.enrageMultiplier(state, os.time())) * SpireBoss.bonusOf(attacker:getId())
 		if mult ~= 1 then
 			primaryDamage = math.floor(primaryDamage * mult)
 			secondaryDamage = math.floor(secondaryDamage * mult)
