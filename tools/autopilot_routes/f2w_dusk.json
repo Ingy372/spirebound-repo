@@ -1,0 +1,815 @@
+{
+ "name": "f2w_dusk",
+ "about": "Floor 2 client walk (2026-12-23), run at dusk and at night: the Switchback, the labyrinth's three levels, the hall, the Pass",
+ "character": "Pilot Vanguard",
+ "noSpells": true,
+ "timeout": 1800,
+ "floors": [
+  2
+ ],
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot openfloor"
+  },
+  {
+   "do": "say",
+   "text": "/pilot level 60"
+  },
+  {
+   "do": "say",
+   "text": "/pilot gear 5"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "say",
+   "text": "/pilot notice ghost"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2107,
+    1244,
+    7
+   ],
+   "note": "switchback_1"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_switchback_1"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2115,
+    1244,
+    7
+   ],
+   "note": "switchback_3"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_switchback_3"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2123,
+    1245,
+    7
+   ],
+   "note": "switchback_5"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_switchback_5"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2118,
+    1238,
+    7
+   ],
+   "note": "switchback_7"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_switchback_7"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2109,
+    1239,
+    7
+   ],
+   "note": "switchback_9"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_switchback_9"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2151,
+    1032,
+    7
+   ],
+   "note": "lab1_0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_lab1_0"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2122,
+    1009,
+    7
+   ],
+   "note": "lab1_1"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_lab1_1"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2122,
+    1038,
+    7
+   ],
+   "note": "lab1_2"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_lab1_2"
+  },
+  {
+   "do": "say",
+   "text": "/pilot notice ghost"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2179,
+    1008,
+    7
+   ],
+   "note": "lab1_3"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_lab1_3"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2179,
+    1037,
+    7
+   ],
+   "note": "lab1_4"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_lab1_4"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2146,
+    1008,
+    7
+   ],
+   "note": "lab1_5"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_lab1_5"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2156,
+    1053,
+    7
+   ],
+   "note": "lab1_6"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_lab1_6"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2162,
+    1008,
+    7
+   ],
+   "note": "lab1_7"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_lab1_7"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2122,
+    1023,
+    7
+   ],
+   "note": "lab1_8"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_lab1_8"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2136,
+    1023,
+    7
+   ],
+   "note": "lab1_9"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_lab1_9"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2150,
+    1038,
+    6
+   ],
+   "note": "lab2_0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_lab2_0"
+  },
+  {
+   "do": "say",
+   "text": "/pilot notice ghost"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2121,
+    1008,
+    6
+   ],
+   "note": "lab2_1"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_lab2_1"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2151,
+    1008,
+    6
+   ],
+   "note": "lab2_2"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_lab2_2"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2179,
+    1041,
+    6
+   ],
+   "note": "lab2_3"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_lab2_3"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2122,
+    1038,
+    6
+   ],
+   "note": "lab2_4"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_lab2_4"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2179,
+    1008,
+    6
+   ],
+   "note": "lab2_5"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_lab2_5"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2166,
+    1024,
+    6
+   ],
+   "note": "lab2_6"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_lab2_6"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2121,
+    1023,
+    6
+   ],
+   "note": "lab2_7"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_lab2_7"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2136,
+    1010,
+    6
+   ],
+   "note": "lab2_8"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_lab2_8"
+  },
+  {
+   "do": "say",
+   "text": "/pilot notice ghost"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2151,
+    1023,
+    6
+   ],
+   "note": "lab2_9"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_lab2_9"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2150,
+    1017,
+    5
+   ],
+   "note": "lab3_0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_lab3_0"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2121,
+    1008,
+    5
+   ],
+   "note": "lab3_1"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_lab3_1"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2121,
+    1037,
+    5
+   ],
+   "note": "lab3_2"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_lab3_2"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2179,
+    1012,
+    5
+   ],
+   "note": "lab3_3"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_lab3_3"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2179,
+    1041,
+    5
+   ],
+   "note": "lab3_4"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_lab3_4"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2148,
+    1044,
+    5
+   ],
+   "note": "lab3_5"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_lab3_5"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2163,
+    1032,
+    5
+   ],
+   "note": "lab3_6"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_lab3_6"
+  },
+  {
+   "do": "say",
+   "text": "/pilot notice ghost"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2121,
+    1022,
+    5
+   ],
+   "note": "lab3_7"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_lab3_7"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2135,
+    1011,
+    5
+   ],
+   "note": "lab3_8"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_lab3_8"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2135,
+    1026,
+    5
+   ],
+   "note": "lab3_9"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_lab3_9"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2156,
+    1066,
+    7
+   ],
+   "note": "pass"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_pass"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2154,
+    1052,
+    7
+   ],
+   "note": "foot"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_foot"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2169,
+    1230,
+    7
+   ],
+   "note": "forecourt"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_forecourt"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2157,
+    1239,
+    7
+   ],
+   "note": "square"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_square"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2230,
+    1057,
+    7
+   ],
+   "note": "mesa"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_mesa"
+  },
+  {
+   "do": "say",
+   "text": "/pilot notice ghost"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2106,
+    1159,
+    7
+   ],
+   "note": "steppe"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_steppe"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2150,
+    1039,
+    4
+   ],
+   "note": "ante"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_ante"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2150,
+    1023,
+    4
+   ],
+   "note": "hall_mid"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_dusk_hall_mid"
+  },
+  {
+   "do": "say",
+   "text": "/pilot notice off"
+  }
+ ]
+}

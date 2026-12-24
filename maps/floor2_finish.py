@@ -425,6 +425,24 @@ def _ramps(F):
         here = m.items.get((x, y + dy, z), [])
         if not any(i == foot for i, _a in here):
             m.items[(x, y + dy, z)] = [(foot, b"")]
+        if foot == 1957 and x == x0 and m.ground.get((x - 1, y, z)) == 1128 and (x - 1, y, z - 1) in m.ground \
+                and not m.items.get((x - 1, y, z)):
+            m.items[(x - 1, y, z)] = [(4465, b"")]     # the hill goes on beside the slope (the Bone Mesa): its rock face
+                                                       # fills the sliver of nothing beside the top steps
+
+
+def _shut_doors(F):
+    """A dresser is two tiles wide, but the estates' furnisher looks at its left tile only: Larchgate's stood across a
+    bedroom's doorway and nobody could go in (the client walk, 2026-12-23). A dresser whose right half would stand in a
+    doorway's way is taken out. Last of all, so no dice move."""
+    m = F.m
+    for (x, y, z), its in list(m.items.items()):
+        if not (F.X0 <= x < F.X0 + 300 and F.Y0 <= y < F.Y0 + 300) or not any(i == 2427 for i, _a in its):
+            continue
+        if (x + 1, y - 1, z) in m.house and not m.items.get((x + 1, y - 1, z)) and m.items.get((x, y - 1, z)):
+            m.items[(x, y, z)] = [t for t in its if t[0] != 2427]
+            if not m.items[(x, y, z)]:
+                del m.items[(x, y, z)]
 
 
 def _lane_ends(F):
@@ -598,7 +616,7 @@ def build(ctx):
     F.ctx = ctx
     for part in (_level1, _level2, _level3, _hall, _cellar, _dry_wells, _hornpath, _stampede, _blighthive, _highrest, _water, _ramps,
                  _lane_ends, _wells_bed, _brick_bits, _flats_brakes, _outer_rock, _grass_patches, _lip_trees,
-                 _side_passage, _downs_bench):
+                 _side_passage, _downs_bench, _shut_doors):
         part(F)
     print(f"Floor 2 finish: {len(F.missed)} things did not fit" + (": " + "; ".join(map(str, F.missed)) if F.missed else ""))
     return F

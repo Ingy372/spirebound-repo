@@ -1,0 +1,493 @@
+{
+ "name": "f2w_caves",
+ "about": "Floor 2 client walk (2026-12-23): every cave, one to four pictures each",
+ "character": "Pilot Vanguard",
+ "noSpells": true,
+ "timeout": 1800,
+ "floors": [
+  2
+ ],
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot openfloor"
+  },
+  {
+   "do": "say",
+   "text": "/pilot level 60"
+  },
+  {
+   "do": "say",
+   "text": "/pilot gear 5"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "say",
+   "text": "/pilot notice ghost"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2036,
+    1043,
+    7
+   ],
+   "note": "roost_0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_caves_roost_0"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2030,
+    1021,
+    7
+   ],
+   "note": "roost_1"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_caves_roost_1"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2056,
+    1043,
+    7
+   ],
+   "note": "roost_2"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_caves_roost_2"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2019,
+    1042,
+    7
+   ],
+   "note": "roost_3"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_caves_roost_3"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2036,
+    1034,
+    8
+   ],
+   "note": "cellar_0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_caves_cellar_0"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2051,
+    1022,
+    8
+   ],
+   "note": "cellar_1"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_caves_cellar_1"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2050,
+    1036,
+    8
+   ],
+   "note": "cellar_2"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_caves_cellar_2"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2023,
+    1023,
+    8
+   ],
+   "note": "cellar_3"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_caves_cellar_3"
+  },
+  {
+   "do": "say",
+   "text": "/pilot notice ghost"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2154,
+    1246,
+    8
+   ],
+   "note": "cistern_0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_caves_cistern_0"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2267,
+    1106,
+    8
+   ],
+   "note": "grotto_0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_caves_grotto_0"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2194,
+    1175,
+    8
+   ],
+   "note": "ridge_tunnels_0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_caves_ridge_tunnels_0"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2222,
+    1160,
+    8
+   ],
+   "note": "ridge_tunnels_1"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_caves_ridge_tunnels_1"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2168,
+    1171,
+    8
+   ],
+   "note": "ridge_tunnels_2"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_caves_ridge_tunnels_2"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2215,
+    1181,
+    8
+   ],
+   "note": "ridge_tunnels_3"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_caves_ridge_tunnels_3"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2265,
+    1198,
+    8
+   ],
+   "note": "gully_hive_0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_caves_gully_hive_0"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2251,
+    1220,
+    8
+   ],
+   "note": "gully_hive_1"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_caves_gully_hive_1"
+  },
+  {
+   "do": "say",
+   "text": "/pilot notice ghost"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2274,
+    1219,
+    8
+   ],
+   "note": "gully_hive_2"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_caves_gully_hive_2"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2246,
+    1197,
+    8
+   ],
+   "note": "gully_hive_3"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_caves_gully_hive_3"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2105,
+    1157,
+    8
+   ],
+   "note": "dry_wells_0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_caves_dry_wells_0"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2078,
+    1164,
+    8
+   ],
+   "note": "dry_wells_1"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_caves_dry_wells_1"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2132,
+    1165,
+    8
+   ],
+   "note": "dry_wells_2"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_caves_dry_wells_2"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2096,
+    1093,
+    8
+   ],
+   "note": "stampede_deeps_0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_caves_stampede_deeps_0"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2123,
+    1086,
+    8
+   ],
+   "note": "stampede_deeps_1"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_caves_stampede_deeps_1"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2070,
+    1081,
+    8
+   ],
+   "note": "stampede_deeps_2"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_caves_stampede_deeps_2"
+  },
+  {
+   "do": "say",
+   "text": "/pilot notice ghost"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2020,
+    1190,
+    11
+   ],
+   "note": "manor_boss_0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_caves_manor_boss_0"
+  },
+  {
+   "do": "say",
+   "text": "/pilot notice off"
+  }
+ ]
+}

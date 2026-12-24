@@ -26,7 +26,9 @@ import sys
 
 sys.path[:0] = [os.path.dirname(__file__), os.path.join(os.path.dirname(__file__), "..", "maps")]
 
-from mapgen import FAMILIES, WALL_EDGE  # noqa: E402
+from mapgen import FAMILIES, ROOF_IDS, WALL_EDGE  # noqa: E402
+
+UPSTAIRS_FLOORS = {405, 406, 407, 408, 409, 424, 425, 426}
 
 FLOORS_X = 2400          # Floors 1 and 2 (x below 2400); Floors 3 to 10 are placeholder layouts until Jay opens them
 
@@ -126,6 +128,15 @@ def check(m, extra=None):
             if m.ground[p] == floor and m.ground[o] != floor and ("FLOOR", p) not in seen:
                 seen.add(("FLOOR", p))
                 found.append(dict(rule="FLOOR", at=p, style=style, rect=(x0, y0, w, h)))
+    # GAP: an upstairs room open to a roof: a lower wing's roof laid over the taller wing's wall (Fleecegate and a house
+    # on Floor 1 lost a wall so, 2026-12-23). Read off the map itself, so plans drawn by hand count too.
+    for (x, y, z), g in m.ground.items():
+        if z >= 7 or x >= FLOORS_X or g not in UPSTAIRS_FLOORS:
+            continue
+        for p in ((x, y - 1, z), (x - 1, y, z)):
+            if m.ground.get(p) in ROOF_IDS and p not in walls and ("GAP", p) not in seen:
+                seen.add(("GAP", p))
+                found.append(dict(rule="GAP", at=p, style="roof", rect=(x, y, 1, 1), how="a roof where the wall belongs"))
     # SHAPE: a piece whose shape does not fit its neighbours (a post inside a run, a horizontal piece in a
     # vertical run or the other way round, an L corner with nothing to join)
     for (x, y, z), (fam, kind) in walls.items():

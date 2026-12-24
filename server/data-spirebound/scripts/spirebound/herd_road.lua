@@ -4,7 +4,9 @@
 
 local HR = SpireHighrest
 local FC = SpireFirstClimb
-local BOARD, STONES, OBELISK, BIG_STONE, POOL_STONE = 2597, 593, 2199, 1785, 1787
+-- Whole one-tile things only: 1785 and 1787 are quarters of two-by-two rocks, and a script gets no help from the map tools,
+-- so the cairn and the hearthstone stood with a side cut off (the client walk, 2026-12-23).
+local BOARD, STONES, OBELISK, BIG_STONE, POOL_STONE = 2597, 593, 2199, 1772, 593
 local AID = { board = 48401, hearth = 48402, pool = 48404, marker = 48405, oathstone = 48406,
 	pack = 48407, record = 48450, coil = 48451, bell = 48452 }
 HR.AID = AID

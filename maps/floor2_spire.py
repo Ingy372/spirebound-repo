@@ -49,6 +49,7 @@ MOUNTAIN = 1128
 # ---- things (blocking ones are checked against the appearances file when placed)
 TROUGH, CART, FENCE_H, FENCE_V = 2524, 5543, 17233, 17232
 BONE_TOTEM, BONE_TOTEM_2 = 6972, 6973
+BONE_TOTEM_LIT = 7059                         # the same pillar of skulls with candles burning on it (light 7, solid)
 SKULLS = [6970, 6974, 6975, 6976, 6977]                         # horned skulls, walkable
 BONE_HEAP, BONE_PILES = 10336, [10434, 10435, 10436, 10437]     # solid
 SPINES = [11188, 11189, 11190, 11191, 11192]                    # solid
@@ -785,6 +786,53 @@ def _dress_z5(ctx, t, rng):
                "when the herd runs, it runs across the whole floor. Find the rows it leaves clear.")
 
 
+GROUND_LANTERN = 15529                        # a small lit lantern on the ground (light 6): walked over, never in the way
+
+
+def _light_arena(m, cells):
+    """The Horn Brute's basin at night: his marks could not be read (the client walk, 2026-12-23). Lanterns standing on the
+    ground, walked over like bones, so nothing new stands in the way of a charge or gives it a bait. No dice."""
+    import lighting
+    block = wilds.blockers()
+    cells = {c for c in cells if wilds.walkable(m, (*c, Z), block)}
+    clear = DG.keep_clear(m, Z)
+    free = sorted(c for c in cells if c not in clear and not m.items.get((*c, Z)))
+    dark = lighting.unlit(m, cells, Z)
+    near = lambda c: {d for d in dark if max(abs(d[0] - c[0]), abs(d[1] - c[1])) <= 4}
+    while free:
+        c = max(free, key=lambda c: len(near(c)))
+        if len(near(c)) < 6:
+            break
+        m.put(*c, Z, GROUND_LANTERN)
+        dark -= near(c)
+        free.remove(c)
+
+
+def _light_labyrinth(m, t):
+    """The three labyrinth levels, lit so a fight and its warning marks can be read at night (the lead, 2026-12-23): no
+    floor tile far from a light. Wall torches first; a coal basin only where five tiles by five are open, so the
+    corridors stay clear to run through. No dice: nothing else on the map moves."""
+    import lighting
+    from mapgen import FAMILIES
+    for z in (7, 6, 5):
+        cells = {t.w(c, r) for c, r in t.levels[z]["floor"]}
+        cells = {c for c in cells if wilds.walkable(m, (*c, z), wilds.blockers())}
+        tight = {c for c in cells if any((c[0] + a, c[1] + b) not in cells for a in range(-2, 3) for b in range(-2, 3))}
+        lighting.light_cave(m, cells, z, avoid=tight | t.doorways(z))
+        # what is left lies beside the thick masonry, whose east face is a corner piece: torches hang on that too
+        corner = FAMILIES[WALL_STYLE]["corner"]
+        faces = {(x - 1, y) for x, y in cells if [i for i, _a in m.items.get((x - 1, y, z), [])] == [corner]}
+        dark = lighting.unlit(m, cells, z)
+        near = lambda w: {(x, y) for x, y in dark if max(abs(x - w[0]), abs(y - w[1])) <= lighting.CAVE_REACH}
+        while faces:
+            w = max(sorted(faces), key=lambda f: len(near(f)))
+            if len(near(w)) < 4:
+                break
+            m.put(*w, z, DG.TORCH_V)
+            faces.discard(w)
+            dark -= near(w)
+
+
 def _dress_hall(ctx, t, rng):
     """The Crowned Aurochs's hall (HL7's notes in scripts/spirebound/bosses_floor2.lua): six bone pillars spread so a
     climber is never more than a few steps from the shadow of one, no pillar within three tiles of a wall (the rows
@@ -818,7 +866,8 @@ def _dress_hall(ctx, t, rng):
     pillars = [(x0 + 4, y0 + 5), (x0 + 13, y0 + 6), (x0 + 23, y0 + 5), (x0 + 4, y0 + 14), (x0 + 14, y0 + 13), (x0 + 23, y0 + 14)]
     for x, y in pillars:
         m.items.pop((x, y, z), None)
-        D.put(x, y, BONE_TOTEM, force=True)
+        D.put(x, y, BONE_TOTEM_LIT, force=True)               # lit: the marks must be read at night, and nothing else
+                                                              # solid may stand on this floor
         for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             if m.ground.get((x + a, y + b, z)) not in (BORDER, WHITE, GOLD):
                 m.ground[(x + a, y + b, z)] = STONE
@@ -1058,6 +1107,9 @@ def _roost(ctx, rng):
         wilds.group(m, (*p, Z), G((wyrm, 2), ("Dust Strider", 2)), 150)
     # dressing
     _dress_roost(ctx, shelf, summit, cave, rope, ramp1, ramp2, cellar_stair, rng)
+    # the rock round the cave: dark earth, or the client shows flat blue where a cave at ground level has no ground
+    for x, y in _erode(shelf, 2):
+        m.ground.setdefault((*W(x, y), Z), VOID)
     # zones: the whole Roost contested; the nest and the cellar deadzones
     sxs = [x for x, _y in summit]
     sys_ = [y for _x, y in summit]
@@ -1287,6 +1339,7 @@ def build(ctx):
     _dress_z6(ctx, t, rng)
     _dress_z5(ctx, t, rng)
     _dress_hall(ctx, t, rng)
+    _light_labyrinth(m, t)
     roost = _roost(ctx, rng)
     m.rng.setstate(state)
     # the seal: with the boulders standing, no walk from the temple may reach the labyrinth
@@ -1299,5 +1352,6 @@ def build(ctx):
     acx, acy, _rx, _ry = ARENA
     hx, hy = t.w(HALL[0], HALL[1])
     ctx["zones"] += [("bossroom", X0 + acx - 13, Y0 + acy - 12, 27, 24, Z), ("bossroom", hx, hy, 30, 24, 4)]
+    _light_arena(m, {(ctx["X0"] + x, ctx["Y0"] + y) for x, y in pas["arena"]})
     m.floor2_spire = dict(tower=t, pass_=pas, roost=roost)
     return m.floor2_spire

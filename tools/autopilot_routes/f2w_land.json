@@ -1,0 +1,1857 @@
+{
+ "name": "f2w_land",
+ "about": "Floor 2 client walk (2026-12-23): every ground (gate, camp, middle, chest, four corners) and every landmark, a picture each; monsters ignore the Pilot",
+ "character": "Pilot Vanguard",
+ "noSpells": true,
+ "timeout": 1800,
+ "floors": [
+  2
+ ],
+ "steps": [
+  {
+   "do": "say",
+   "text": "/pilot openfloor"
+  },
+  {
+   "do": "say",
+   "text": "/pilot level 60"
+  },
+  {
+   "do": "say",
+   "text": "/pilot gear 5"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "say",
+   "text": "/pilot notice ghost"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2072,
+    1252,
+    7
+   ],
+   "note": "downs_gate"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_downs_gate"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2072,
+    1257,
+    7
+   ],
+   "note": "downs_camp"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_downs_camp"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2062,
+    1279,
+    7
+   ],
+   "note": "downs_centre"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_downs_centre"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2072,
+    1283,
+    7
+   ],
+   "note": "downs_chest"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_downs_chest"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2062,
+    1266,
+    7
+   ],
+   "note": "downs_nw"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_downs_nw"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2081,
+    1265,
+    7
+   ],
+   "note": "downs_ne"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_downs_ne"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2062,
+    1279,
+    7
+   ],
+   "note": "downs_sw"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_downs_sw"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2081,
+    1278,
+    7
+   ],
+   "note": "downs_se"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_downs_se"
+  },
+  {
+   "do": "say",
+   "text": "/pilot notice ghost"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2227,
+    1252,
+    7
+   ],
+   "note": "flats_gate"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_flats_gate"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2227,
+    1257,
+    7
+   ],
+   "note": "flats_camp"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_flats_camp"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2227,
+    1276,
+    7
+   ],
+   "note": "flats_centre"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_flats_centre"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2219,
+    1288,
+    7
+   ],
+   "note": "flats_chest"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_flats_chest"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2214,
+    1265,
+    7
+   ],
+   "note": "flats_nw"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_flats_nw"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2240,
+    1265,
+    7
+   ],
+   "note": "flats_ne"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_flats_ne"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2217,
+    1286,
+    7
+   ],
+   "note": "flats_sw"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_flats_sw"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2236,
+    1286,
+    7
+   ],
+   "note": "flats_se"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_flats_se"
+  },
+  {
+   "do": "say",
+   "text": "/pilot notice ghost"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2033,
+    1236,
+    7
+   ],
+   "note": "crags_gate"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_crags_gate"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2033,
+    1232,
+    7
+   ],
+   "note": "crags_camp"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_crags_camp"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2034,
+    1206,
+    7
+   ],
+   "note": "crags_centre"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_crags_centre"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2036,
+    1200,
+    7
+   ],
+   "note": "crags_chest"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_crags_chest"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2027,
+    1219,
+    7
+   ],
+   "note": "crags_nw"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_crags_nw"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2041,
+    1219,
+    7
+   ],
+   "note": "crags_ne"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_crags_ne"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2021,
+    1226,
+    7
+   ],
+   "note": "crags_sw"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_crags_sw"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2046,
+    1226,
+    7
+   ],
+   "note": "crags_se"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_crags_se"
+  },
+  {
+   "do": "say",
+   "text": "/pilot notice ghost"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2265,
+    1236,
+    7
+   ],
+   "note": "gully_gate"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_gully_gate"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2265,
+    1232,
+    7
+   ],
+   "note": "gully_camp"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_gully_camp"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2267,
+    1199,
+    7
+   ],
+   "note": "gully_centre"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_gully_centre"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2269,
+    1201,
+    7
+   ],
+   "note": "gully_chest"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_gully_chest"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2250,
+    1200,
+    7
+   ],
+   "note": "gully_nw"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_gully_nw"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2284,
+    1200,
+    7
+   ],
+   "note": "gully_ne"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_gully_ne"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2250,
+    1225,
+    7
+   ],
+   "note": "gully_sw"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_gully_sw"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2279,
+    1223,
+    7
+   ],
+   "note": "gully_se"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_gully_se"
+  },
+  {
+   "do": "say",
+   "text": "/pilot notice ghost"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2165,
+    1169,
+    7
+   ],
+   "note": "ridge_gate"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_ridge_gate"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2170,
+    1169,
+    7
+   ],
+   "note": "ridge_camp"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_ridge_camp"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2217,
+    1169,
+    7
+   ],
+   "note": "ridge_centre"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_ridge_centre"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2218,
+    1172,
+    7
+   ],
+   "note": "ridge_chest"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_ridge_chest"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2182,
+    1157,
+    7
+   ],
+   "note": "ridge_nw"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_ridge_nw"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2211,
+    1157,
+    7
+   ],
+   "note": "ridge_ne"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_ridge_ne"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2181,
+    1183,
+    7
+   ],
+   "note": "ridge_sw"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_ridge_sw"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2210,
+    1183,
+    7
+   ],
+   "note": "ridge_se"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_ridge_se"
+  },
+  {
+   "do": "say",
+   "text": "/pilot notice ghost"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2133,
+    1160,
+    7
+   ],
+   "note": "steppe_gate"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_steppe_gate"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2129,
+    1160,
+    7
+   ],
+   "note": "steppe_camp"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_steppe_camp"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2106,
+    1159,
+    7
+   ],
+   "note": "steppe_centre"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_steppe_centre"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2087,
+    1148,
+    7
+   ],
+   "note": "steppe_chest"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_steppe_chest"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2101,
+    1148,
+    7
+   ],
+   "note": "steppe_nw"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_steppe_nw"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2115,
+    1148,
+    7
+   ],
+   "note": "steppe_ne"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_steppe_ne"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2099,
+    1169,
+    7
+   ],
+   "note": "steppe_sw"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_steppe_sw"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2115,
+    1170,
+    7
+   ],
+   "note": "steppe_se"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_steppe_se"
+  },
+  {
+   "do": "say",
+   "text": "/pilot notice ghost"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2230,
+    1061,
+    7
+   ],
+   "note": "mesa_gate"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_mesa_gate"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2230,
+    1057,
+    7
+   ],
+   "note": "mesa_camp"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_mesa_camp"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2230,
+    1057,
+    7
+   ],
+   "note": "mesa_centre"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_mesa_centre"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2232,
+    1033,
+    6
+   ],
+   "note": "mesa_chest"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_mesa_chest"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2231,
+    1020,
+    7
+   ],
+   "note": "mesa_nw"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_mesa_nw"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2224,
+    1036,
+    6
+   ],
+   "note": "mesa_ne"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_mesa_ne"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2212,
+    1037,
+    7
+   ],
+   "note": "mesa_sw"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_mesa_sw"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2250,
+    1038,
+    7
+   ],
+   "note": "mesa_se"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_mesa_se"
+  },
+  {
+   "do": "say",
+   "text": "/pilot notice ghost"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2124,
+    1092,
+    7
+   ],
+   "note": "canyon_gate"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_canyon_gate"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2120,
+    1092,
+    7
+   ],
+   "note": "canyon_camp"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_canyon_camp"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2097,
+    1082,
+    7
+   ],
+   "note": "canyon_centre"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_canyon_centre"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2071,
+    1091,
+    7
+   ],
+   "note": "canyon_chest"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_canyon_chest"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2104,
+    1081,
+    7
+   ],
+   "note": "canyon_nw"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_canyon_nw"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2106,
+    1084,
+    7
+   ],
+   "note": "canyon_ne"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_canyon_ne"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2073,
+    1080,
+    7
+   ],
+   "note": "canyon_sw"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_canyon_sw"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2109,
+    1099,
+    7
+   ],
+   "note": "canyon_se"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_canyon_se"
+  },
+  {
+   "do": "say",
+   "text": "/pilot notice ghost"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2061,
+    1239,
+    7
+   ],
+   "note": "arrival_ledge"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_arrival_ledge"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2041,
+    1064,
+    6
+   ],
+   "note": "apex"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_apex"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2084,
+    1204,
+    7
+   ],
+   "note": "barn"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_barn"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2083,
+    1224,
+    7
+   ],
+   "note": "barn_lane"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_barn_lane"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2069,
+    1180,
+    7
+   ],
+   "note": "blaze_1"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_blaze_1"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2189,
+    1029,
+    6
+   ],
+   "note": "bone_chime"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_bone_chime"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2093,
+    1026,
+    6
+   ],
+   "note": "waystation"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_waystation"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2211,
+    1084,
+    7
+   ],
+   "note": "chimefoot_lane"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_chimefoot_lane"
+  },
+  {
+   "do": "say",
+   "text": "/pilot notice ghost"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2272,
+    1157,
+    7
+   ],
+   "note": "dusk_drink"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_dusk_drink"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2273,
+    1103,
+    6
+   ],
+   "note": "falls_lip"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_falls_lip"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2260,
+    1107,
+    7
+   ],
+   "note": "waterfall_pool"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_waterfall_pool"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2263,
+    1275,
+    7
+   ],
+   "note": "downs_fold"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_downs_fold"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2028,
+    1254,
+    7
+   ],
+   "note": "herd_1"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_herd_1"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2014,
+    1280,
+    7
+   ],
+   "note": "herd_4"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_herd_4"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2030,
+    1148,
+    7
+   ],
+   "note": "herd_6"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_herd_6"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2100,
+    1196,
+    7
+   ],
+   "note": "herd_8"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_herd_8"
+  },
+  {
+   "do": "say",
+   "text": "/pilot notice ghost"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2202,
+    1200,
+    7
+   ],
+   "note": "herd_9"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_herd_9"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2222,
+    1120,
+    7
+   ],
+   "note": "herd_10"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_herd_10"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2214,
+    1207,
+    7
+   ],
+   "note": "herders_camp"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_herders_camp"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2214,
+    1226,
+    7
+   ],
+   "note": "herders_row"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_herders_row"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2246,
+    1147,
+    7
+   ],
+   "note": "lake_jetty"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_lake_jetty"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2284,
+    1287,
+    7
+   ],
+   "note": "lamb_dell"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_lamb_dell"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2048,
+    1130,
+    7
+   ],
+   "note": "manor_gate"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_manor_gate"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2112,
+    1197,
+    6
+   ],
+   "note": "nest"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_nest"
+  },
+  {
+   "do": "say",
+   "text": "/pilot notice ghost"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2112,
+    1202,
+    7
+   ],
+   "note": "nest_foot"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_nest_foot"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2043,
+    1088,
+    7
+   ],
+   "note": "scorched_hollow"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_scorched_hollow"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2270,
+    1117,
+    6
+   ],
+   "note": "rope_bridge"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_rope_bridge"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2031,
+    1274,
+    7
+   ],
+   "note": "standing_stones"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_standing_stones"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2266,
+    1180,
+    7
+   ],
+   "note": "tarnside_lane"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_tarnside_lane"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2156,
+    1066,
+    7
+   ],
+   "note": "pass_arena"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_pass_arena"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2156,
+    1053,
+    7
+   ],
+   "note": "gate_pass_1"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_gate_pass_1"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2084,
+    1197,
+    7
+   ],
+   "note": "pedlar"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_pedlar"
+  },
+  {
+   "do": "say",
+   "text": "/pilot notice ghost"
+  },
+  {
+   "do": "say",
+   "text": "/pilot heal"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2039,
+    1044,
+    5
+   ],
+   "note": "roost_nest"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_roost_nest"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2092,
+    1054,
+    7
+   ],
+   "note": "ramp_bone"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_ramp_bone"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2188,
+    1089,
+    7
+   ],
+   "note": "ramp_chime"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_ramp_chime"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2259,
+    1108,
+    7
+   ],
+   "note": "ramp_gorge"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_ramp_gorge"
+  },
+  {
+   "do": "jump",
+   "to": [
+    2040,
+    1071,
+    7
+   ],
+   "note": "ramp_roost"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "shot",
+   "name": "_land_ramp_roost"
+  },
+  {
+   "do": "say",
+   "text": "/pilot notice off"
+  }
+ ]
+}

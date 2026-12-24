@@ -231,13 +231,18 @@ class Map:
         for y in range(ry0, ry1 + 1):
             for x in range(rx0, rx1 + 1):
                 if (x, y, rz) not in self.ground:
+                    here = self.items.get((x, y, rz), [])
                     self.ground[(x, y, rz)] = r["g"]
                     self.flags[(x, y, rz)] = self.flags.get((x, y, z), 0)
                     self.clear_items(x, y, rz)     # a neighbouring wing's roof edge hung here (Map.house_annex)
+                    if any(i in WALL_IDS for i, _a in here):     # a taller part's upstairs wall stands here: it stays, on
+                        self.items[(x, y, rz)] = [t for t in here if t[0] not in ROOF_IDS]     # the roof (Fleecegate and
+                                                                 # the Heartkeep's top hall lost theirs, 2026-12-23)
         inside = lambda x, y: rx0 <= x <= rx1 and ry0 <= y <= ry1
         for y in range(ry0 - 1, ry1 + 2):
             for x in range(rx0 - 1, rx1 + 2):
-                if inside(x, y) or (x, y, rz) in self.ground:
+                if inside(x, y) or (x, y, rz) in self.ground or \
+                        any(i in WALL_IDS for i, _a in self.items.get((x, y, rz), [])):
                     continue
                 n, s_, e, w_ = inside(x, y - 1), inside(x, y + 1), inside(x + 1, y), inside(x - 1, y)
                 key = ("N" if n else "S" if s_ else "") + ("E" if e else "W" if w_ else "")
@@ -711,6 +716,8 @@ class Map:
                     add.append(self.ramp_tiles[(x, y, z)])     # the way up a hill: a rock face you can walk on
                 elif nb:                     # rock faces round mountain ground: they block walking like the rock
                     add += pieces(nb, sets["mountain"])
+                    if (x + 1, y, z) in self.ramp_tiles and nb == {"SE"}:
+                        add.remove(sets["mountain"]["dSE"])    # beside a ramp: a corner with no cliff after it
             if (x, y, z) in self.hilltops and g != RAMP_DOWN_TILE:
                 nb = {d for d, (dx, dy) in d8.items()
                       if self.ground.get((x + dx, y + dy, z)) in (None, RAMP_DOWN_TILE)}

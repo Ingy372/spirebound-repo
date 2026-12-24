@@ -1398,7 +1398,7 @@ def mesa(g):
         g.mass(blob(u, v, rx, ry, 100 + k, 0.2) - ways, "bones")
     for (u, v) in ((8, 26), (11, 18), (40, 18), (44, 29), (22, 6), (30, 36), (20, 37), (14, 9), (37, 9)):
         g.thing(u, v, SKULLS[(u + v) % len(SKULLS)])
-    for (u, v, it) in ((24, 18, TENTS[0]), (28, 18, TENTS[1]), (20, 23, TENTS[2]), (26, 21, CAMPFIRE), (31, 24, BONE_TOTEM),
+    for (u, v, it) in ((24, 18, TENTS[0]), (29, 18, TENTS[1]), (20, 23, TENTS[2]), (26, 21, CAMPFIRE), (31, 24, BONE_TOTEM),
                        (23, 21, STRAW), (29, 23, STRAW), (27, 23, SKULLS[1]), (25, 19, BENCH)):
         g.thing(u, v, it, z=6)
     g.feature_hint = "Scarback's Lookout is on the mesa top: ramps up from the south and north flats."
