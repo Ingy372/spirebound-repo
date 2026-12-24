@@ -471,7 +471,28 @@ def raid_party_class(PT, HD):
             # (lead, 2026-12-24) group-prep hands every member its gear and a boss trip's potions, so the party only
             # checks them: a member goes to town only when it is short (the night party sends everyone, and the
             # eight-player Axe-Lord run spent 17 minutes there). Blessings are not bought this way.
-            super().stock_up(why, always=False, boss=boss)
+            # (2026-12-24) "short" is what ready_up checks (PT.readiness): the Gate Hound's fight left the tank one mana
+            # potion under the 8 it wants, needs_town did not send it, and the run stopped "not ready"
+            def short(t):
+                least = HD.SUPPLY[t.cls]
+                return any("potions" in x for x in PT.readiness(t.st or {}, min(least[0], 5), min(least[1], 10)))
+
+            def fn(t):
+                if t.needs_town() or short(t):
+                    t.potion_cap = PT.BOSS_LOAD.get(t.cls) if boss else None
+                    try:
+                        t.town(f"party: stock up {why}")
+                    finally:
+                        t.potion_cap = None
+                # a member below 90% rests in the temple until it is not (as a party waits for it), up to a minute
+                for _ in range(6):
+                    st = t.st or {}
+                    if not st.get("maxHealth") or st.get("health", 0) >= 0.9 * st["maxHealth"]:
+                        break
+                    t.play([{"do": "wait", "seconds": 10}], "party: rest to full health")
+            self.together(fn, f"stock up {why}")
+            self.note("stocked", why=why, potions={t.tag: [HD.count(t.st, HD.HP_POTIONS), HD.count(t.st, HD.MANA_POTIONS)]
+                                                    for t in self.members()})
 
         def gather(self, point, label):
             w = HD.wp()
