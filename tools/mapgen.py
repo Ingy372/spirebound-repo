@@ -1564,6 +1564,13 @@ def main(argv):
             for f in found:
                 print("  " + cave_floor_check.describe(f))
             sys.exit("FAIL: too many caves on one floor laid in the same ground (python tools/cave_floor_check.py)")
+        import cave_light_check             # MW8, 2026-12-23: caves with no light that were never meant to be dark
+        found = cave_light_check.check(m)
+        print("cave light check: " + cave_light_check.summary(m) + " (python tools/cave_light_check.py)")
+        if found:
+            for f in found:
+                print("  " + cave_light_check.describe(f))
+            sys.exit("FAIL: caves left in the dark (python tools/cave_light_check.py)")
         import ground_alike_check           # Jay, 2026-12-23: "same for all the other map work"
         if ground_alike_check.report(m):
             sys.exit("FAIL: hunting grounds on one floor dressed alike (python tools/ground_alike_check.py)")

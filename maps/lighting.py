@@ -429,6 +429,7 @@ def build_floor2(m, n=2):
                 m.put(wx, y, z, TORCH_V)
                 counts["pass_"] += 1
     counts["switchback"] = len(switchback_lamps(m, n))
+    light_caves(m, n)
     x0, y0, size = _floor_box(n)
     counts["cairns"] = sum(1 for (x, y, z), its in m.items.items() if x0 <= x < x0 + size and y0 <= y < y0 + size
                            and any(i == F2_CAIRN for i, _a in its))
@@ -473,6 +474,114 @@ def switchback_lamps(m, n=2):
     for i, (x, y) in enumerate(lamps, 1):
         m.points[f"f2_switchback_lamp_{i}"] = (x, y, 7)
     return lamps
+
+
+# ===================================================================================================== caves (MW8)
+# The Floor 1 cave walk (2026-12-23) found caves with no light that were never meant to be dark, and rooms lit only on
+# their outer walls. Every cave that is not dark on purpose gets light across its rooms: a torch on a wall that faces
+# the floor where one reaches the dark, else a coal basin out in the open. No dice: nothing else on the map moves.
+CAVE_REACH = 5                                         # a floor tile counts as lit with a light within 5 tiles
+CAVE_MIN = 25                                          # smaller patches are nooks
+CAVE_SLACK = 0.05                                      # share of a cave's floor that may stay further from a light
+COVERED = {1: (), 2: ("f2_apex_cave_exit",)}           # caves inside a hill, on ground level: found by a point in them
+DARK_PLACES = {                                        # dark on purpose, besides the DARK grounds
+    "f2_grotto_pictures_floor": "the waterfall grotto (HL6: hold fire to the herd pictures)",
+    "sealed_cut_entry": "the Sealed Cut (Jay, 2026-11-27: a secret for climbers who bring a light)",
+}
+
+
+def caves(m, n, block=None):
+    """[(set of (x, y), z)] of every walkable place below ground on floor n that is meant to be lit."""
+    import wilds
+    block = wilds.blockers() if block is None else block
+    x0, y0, size = _floor_box(n)
+    dark = set()
+    for L in getattr(m, "wilds", []):
+        if L["id"] in DARK:
+            for z in L["levels"]:
+                if z > 7:
+                    xs, ys = [t[0] for t in L["boxes"][z]], [t[1] for t in L["boxes"][z]]
+                    dark |= {(x, y, z) for x in range(min(xs), max(xs) + 1) for y in range(min(ys), max(ys) + 1)}
+    dark |= {m.points[k] for k in DARK_PLACES if k in m.points}
+    starts = [p for p in sorted(m.ground) if p[2] >= 8 and x0 <= p[0] < x0 + size and y0 <= p[1] < y0 + size]
+    starts += [(x + a, y + b, z) for k in COVERED.get(n, ()) if k in m.points for x, y, z in [m.points[k]]
+               for a in (-1, 0, 1) for b in (-1, 0, 1)]
+    seen, out = set(), []
+    for p in starts:
+        if p in seen or not wilds.walkable(m, p, block):
+            continue
+        seen.add(p)
+        cells, todo = {p}, [p]
+        while todo:
+            x, y, z = todo.pop()
+            for a in (-1, 0, 1):
+                for b in (-1, 0, 1):
+                    q = (x + a, y + b, z)
+                    if q not in seen and wilds.walkable(m, q, block):
+                        seen.add(q)
+                        cells.add(q)
+                        todo.append(q)
+        near = {(x + a, y + b, z) for x, y, z in cells for a in (-1, 0, 1) for b in (-1, 0, 1)}
+        if len(cells) >= CAVE_MIN and not near & dark and not any(m.house.get(q) for q in cells):
+            out.append(({(x, y) for x, y, _z in cells}, p[2]))
+    return out
+
+
+def unlit(m, cells, z):
+    """The floor tiles of a cave with no light within CAVE_REACH tiles."""
+    r = range(-CAVE_REACH, CAVE_REACH + 1)
+    lit = set()
+    xs, ys = [x for x, _y in cells], [y for _x, y in cells]
+    for x in range(min(xs) - CAVE_REACH, max(xs) + CAVE_REACH + 1):
+        for y in range(min(ys) - CAVE_REACH, max(ys) + CAVE_REACH + 1):
+            if any(i in LIGHT for i, _a in m.items.get((x, y, z), [])):
+                lit |= {(x + a, y + b) for a in r for b in r}
+    return cells - lit
+
+
+def light_cave(m, cells, z):
+    """Light a cave until every tile that can be reached is lit. Returns (torches, basins) put up."""
+    import dungeon as DG
+    from mapgen import FAMILIES
+    north = {f["h"] for f in FAMILIES.values()} | {DG.CAVE_STRAIGHT["S"]}
+    west = {f["v"] for f in FAMILIES.values()} | {DG.CAVE_STRAIGHT["E"]}
+    keep = DG.keep_clear(m, z)
+    dark = unlit(m, cells, z)
+    walls = {}
+    for x, y in cells:
+        for p, pieces, item in (((x, y - 1), north, TORCH_H), ((x - 1, y), west, TORCH_V)):
+            its = [i for i, _a in m.items.get((*p, z), [])]
+            if len(its) == 1 and its[0] in pieces:
+                walls[p] = item
+    # a basin on an empty tile whose eight neighbours can all be walked on can never close a way (bones may lie there)
+    open_ = {c for c in cells if c not in keep and DG.floor_free(m, *c, z)
+             and all((c[0] + a, c[1] + b) in cells for a, b in DG.D8)}
+    r = range(-CAVE_REACH, CAVE_REACH + 1)
+    done = [0, 0]
+    while dark:
+        reach = lambda p: sum((p[0] + a, p[1] + b) in dark for a in r for b in r)
+        best = max(((reach(p) * (3 if k == 0 else 2), -k, p) for k, s in enumerate((walls, open_)) for p in s),
+                   default=(0, 0, None))                       # a wall torch is taken before a basin of the same worth
+        if best[0] < 12:                                       # what is left is a nook of a few tiles
+            break
+        p = best[2]
+        if best[1] == 0:
+            m.put(*p, z, walls.pop(p))
+            done[0] += 1
+        else:
+            m.put(*p, z, F2_BASIN)
+            open_ -= {(p[0] + a, p[1] + b) for a in (-2, -1, 0, 1, 2) for b in (-2, -1, 0, 1, 2)}
+            done[1] += 1
+        dark -= {(p[0] + a, p[1] + b) for a in r for b in r}
+    return done
+
+
+def light_caves(m, n):
+    """Every cave of floor n that is not dark on purpose."""
+    got = [light_cave(m, cells, z) for cells, z in caves(m, n)]
+    print(f"cave lights, Floor {n}: {len(got)} places, {sum(a for a, _b in got)} torches and {sum(b for _a, b in got)} "
+          "coal basins added")
+    return got
 
 
 def check_floor2(m, n=2):

@@ -292,6 +292,12 @@ def _tower_box(m, ctx, cx):
     m.teleport((ax + 36, ay + 3, Z), (ax + 4, ay + 4, 8), P + "apex_rope")
     m.teleport((ax + 3, ay + 3, 8), (ax + 35, ay + 4, Z), P + "apex_cave_exit")
     m.monsters.append((spec["apex"], (ax + 20, ay + 20, 8), 5, 8, 90))
+    import dungeon as DG                                   # light across the cave, not only on its walls (MW8)
+    DG.hang(m, ax, ay, 40, 40, 8, every=6, h_item=DG.TORCH_H, v_item=DG.TORCH_V)
+    for gx in range(ax + 10, ax + 40, 10):
+        for gy in range(ay + 10, ay + 40, 10):
+            if (gx, gy) != (ax + 20, ay + 20):             # the wyrms' own spot stays free
+                m.put(gx, gy, 8, DG.COAL_BASIN)
     m.points[P + "apex"] = (ax + 20, ay + 36, Z)
 
     # the Pass + labyrinth + boss room (north centre)

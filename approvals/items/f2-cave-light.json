@@ -1,0 +1,20 @@
+{
+  "id": "f2-cave-light",
+  "title": "Floor 2: the cave under the Mesa Wyrm's Roost and the Brood Cellar are lit",
+  "kind": "map",
+  "date": "2026-12-23",
+  "status": "fyi",
+  "ask": "For your information: these two places had almost no light, and the manor's boss room was lit on two sides only. They have torches and coal basins now. The Dry Wells, the Stampede Deeps and the waterfall grotto stay dark on purpose.",
+  "recommend": "",
+  "old": [
+    ".local/review/floor2_look/caves_roost_cave_before.png",
+    ".local/review/floor2_look/caves_brood_cellar_before.png",
+    ".local/review/floor2_look/caves_manor_boss_before.png"
+  ],
+  "new": [
+    ".local/review/floor2_look/caves_roost_cave.png",
+    ".local/review/floor2_look/caves_brood_cellar.png",
+    ".local/review/floor2_look/caves_manor_boss.png"
+  ],
+  "pictures": []
+}

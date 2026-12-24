@@ -1164,6 +1164,8 @@ def _boss_room(T):
         S.prop(m, bx0 + qx, by0 + qy, mz, 2153)
     m.sign(bx0 + 9, by0 + 17, mz, f"{MANOR_NAME}'s boss room. When the fight is over, step on the light to go back to the great hall.")
     DG.hang(m, bx0, by0, 21, 19, mz, every=4, h_item=DG.TORCH_H, v_item=DG.TORCH_V)
+    for qx, qy in ((5, 6), (15, 6), (5, 12), (15, 12)):  # the torches hang on two walls only: coal basins square round the dais
+        S.prop(m, bx0 + qx, by0 + qy, mz, DG.COAL_BASIN)
     m.zone("bossroom", bx0, by0, 21, 19, mz)
 
 
