@@ -3,7 +3,7 @@
   "title": "Spell looks: which are still Tibia's, what would replace each, and a strike of its own for every wand, rod, bow, crossbow and the spear",
   "kind": "design",
   "date": "2026-12-24",
-  "status": "open",
+  "status": "answered",
   "ask": "164 of our 167 spells still show at least one Tibia effect or missile (269 uses). The pictures list every spell, class by class, with what would take each one's place: 82 uses can go to hand-drawn effects we already have (wiring only), 152 uses need 20 new drawings (13 effects and 7 missiles; the first picture names each and the spells it serves), and 35 small puffs and marks would stay Tibia's, as does Challenge, which you asked to look like Tibia's. The last picture is the weapon list you asked for (\"wands, rods, bows, and crossbows will need a strike animation to match the weapon\"): one line per Floor 1 and Climber's wand, rod, bow, crossbow and the spear, with the missile and the hit proposed and what it could share. Nothing in the game changes before you answer. Say yes to all, or name what you want different (a spell that should keep Tibia's look, a new look you do not want, a weapon's strike). The same page as text: docs/design/spell-looks-plan-2026-12-24.md.",
   "recommend": "Yes to both lists. Do the wiring-only swaps first (no drawing needed), then have the art session sketch the new looks in this order: the class basics seen every fight (ember bolt and hit, violet spark and hit, ice shard and frost hit, trail arrow and arrow hit, thorn dart), then the weapon strikes, then the caster looks (green ring, violet glow, dawn flare, war shout, shield flash, wind swirl).",
   "old": [],
@@ -16,5 +16,9 @@
     ".local/review/sp1/looks_2_arcanist.png",
     ".local/review/sp1/looks_2_mystic.png",
     ".local/review/sp1/looks_3_weapons.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve spell-looks-and-weapon-strikes (this was honestly to much to read and im trusting your call. ill see it all when i play in game.)",
+    "date": "2026-12-24"
+  }
 }
