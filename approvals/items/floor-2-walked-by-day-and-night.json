@@ -1,0 +1,24 @@
+{
+  "id": "floor-2-walked-by-day-and-night",
+  "title": "Floor 2 walked through the game client by day and at night",
+  "kind": "map",
+  "date": "2026-12-23",
+  "status": "fyi",
+  "ask": "Nothing to decide. Before and after: the Horn Brute's arena at night, the Wyrm's Roost, a quest stone by the waterfall, an upstairs room in Highrest, and the top hall of Hearthgate's Heartkeep.",
+  "recommend": "",
+  "old": [
+    ".local/review/floor2_walk/pass_night_old.png",
+    ".local/review/floor2_walk/roost_old.png",
+    ".local/review/floor2_walk/cairn_old.png",
+    ".local/review/floor2_walk/fleecegate_old.png",
+    ".local/review/floor2_walk/heartkeep_old.png"
+  ],
+  "new": [
+    ".local/review/floor2_walk/pass_night_new.png",
+    ".local/review/floor2_walk/roost_new.png",
+    ".local/review/floor2_walk/cairn_new.png",
+    ".local/review/floor2_walk/fleecegate_new.png",
+    ".local/review/floor2_walk/heartkeep_new.png"
+  ],
+  "pictures": []
+}
