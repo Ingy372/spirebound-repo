@@ -1358,10 +1358,9 @@ function handlers.assist(player)
             -- (a tank without the spell)
             for _, m in ipairs(monsters(player)) do
                 if step.boss and m.c:getName():lower() == step.boss:lower() and not stepData.tankHas then
-                    -- (raid Aurochs, 2026-12-23: the boss stood 2 off the tank, so 26 Rally Cries never counted and
-                    -- seven members watched the tank fight alone for 9.5 minutes) Rally Cry reaches 3 tiles: within
-                    -- 3 of the tank, as the spell does
-                    if dist(m.c:getPosition(), lp) <= 3 then
+                    -- (raid Aurochs, 2026-12-23: 26 taunts never counted with the boss 2 off) within the taunt's reach:
+                    -- Challenge (2026-12-24) holds the 3x3 round the tank, and the tank now stands next to the boss
+                    if dist(m.c:getPosition(), lp) <= 1 then
                         stepData.tankNear = stepData.tankNear or now()
                         local rallied = (rallyHeard[step.leader] or 0) >= stepT
                         if rallied or now() - stepData.tankNear >= 6 then
@@ -1490,8 +1489,8 @@ function handlers.chase(player)
         stepData.inSight = (stepData.inSight or 0) + 1
         -- (Arbiter list, 2026-12-23: in the Axe-Lord's third phase he left the tank for the Arcanist, the tank stood off
         -- and its Rally Cry, cast only with a monster within 3 tiles, lapsed; the Arcanist fell to 6%) the tank of a boss
-        -- fight walks back to the boss whenever it is more than 2 tiles off, so its taunt is in reach again
-        if NightHands and NightHands.VOCN[player:getVocation()] == 'Vanguard' and dist(boss:getPosition(), me) > 2
+        -- fight walks back to the boss whenever it is not next to it (2026-12-24: Challenge reaches 1 tile)
+        if NightHands and NightHands.VOCN[player:getVocation()] == 'Vanguard' and dist(boss:getPosition(), me) > 1
                 and not player:isWalking() and now() - (stepData.tankWalk or 0) > 1 then
             stepData.tankWalk = now()
             local bp = boss:getPosition()
@@ -2290,11 +2289,11 @@ local function useKit(player)
     -- taunt (Rally Cry, level 15, 30 mana, every 2 s since 4985f88d) the moment it is ready, keeping the mana for a heal and drinking for it
     if step and step['do'] == 'chase' and NightHands and NightHands.VOCN[player:getVocation()] == 'Vanguard' then
         local hm = kit.heal[1] and kit.heal[1].mana or 0
-        -- (PL2 raid, 2026-12-23) only with a monster in its reach (3 tiles): the tank cast it 28 times at the door, 10
-        -- tiles from the Axe-Lord, emptying its mana while the boss killed the casters
+        -- (PL2 raid, 2026-12-23) only with a monster in its reach: the tank cast it 28 times at the door, 10 tiles from
+        -- the Axe-Lord, emptying its mana while the boss killed the casters. (2026-12-24) Challenge reaches 1 tile
         local inReach = false
         for _, m in ipairs(monsters(player)) do
-            if m.d <= 3 then inReach = true end
+            if m.d <= 1 then inReach = true end
         end
         -- (raid Horn Brute, 2026-12-23: the tank weighed its damage spells 387 times in 856 s and cast none; party damage
         -- 42 a second) Rally Cry holds for 6 s: recast as the hold runs out (every 4.5 s), not whenever the 2 s cooldown
@@ -2321,7 +2320,7 @@ local function useKit(player)
                 elseif e.kind == 'taunt' or e.kind == 'dr_self' then -- only when several monsters are close
                     local n = 0
                     for _, m in ipairs(monsters(player)) do
-                        if m.d <= 3 then n = n + 1 end
+                        if m.d <= (e.kind == 'taunt' and 1 or 3) then n = n + 1 end   -- Challenge: the 3x3 round it
                     end
                     want = n >= 2 or (e.kind == 'dr_self' and hp < 0.5)
                 end
@@ -2984,7 +2983,10 @@ local function onTalk(name, level, mode, text)
         strikePotion(text)
         lastPotion = 0                                   -- the next potion of the kind goes at once
     end
-    if text:lower() == 'rally cry' then rallyHeard[name] = now() end
+    -- (Jay, 2026-12-24) the Vanguard's taunt is Challenge ("exeta res", the 3x3 round it); Rally Cry is a party haste
+    -- now, still heard in case a server predates the change
+    local said = text:lower()
+    if said == 'exeta res' or said == 'rally cry' then rallyHeard[name] = now() end
     if mode == MessageModes.NpcFrom or mode == MessageModes.NpcFromStartBlock then
         log('npc ' .. name .. ': ' .. text)
     elseif name ~= g_game.getCharacterName() then
