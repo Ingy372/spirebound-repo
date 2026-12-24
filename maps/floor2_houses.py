@@ -1038,6 +1038,17 @@ def manor(T, rng):
                 if (xx, yy, zz) in m.ground and not (zz == z and (xx == x0 + W - 1 or yy == y0 + H - 1)):
                     m.house[(xx, yy, zz)] = hid
                     tiles.append((xx, yy, zz))
+    # HB12: the house set's still pieces (fixed, so they may stand on house tiles), each where it leaves the way open
+    R = lambda a, b, c, d: (x0 + a, y0 + b, x0 + c, y0 + d)                     # noqa: E731
+    for rect, zz, names, inside in (
+            (R(1, 1, 7, 6), z, ("house_kettle_stand", "house_pantry_shelf", "house_herb_rack"), False),   # kitchen
+            (R(1, 8, 11, 13), z2, ("house_map_table",), False),                                          # library
+            (R(1, 1, 24, 6), z2, ("house_shard_chime",), False),                                         # gallery
+            (R(1, 1, 8, 5), z3, ("house_wash_stand", "house_hound_bed"), False),                         # master suite
+            (R(18, 1, 24, 6), z3, ("house_wash_stand",), False),                                         # guest rooms
+            (R(18, 8, 24, 13), z3, ("house_wash_stand",), False),
+            (R(2, 2, 23, 12), tz, ("house_bee_skep", "house_dovecote", "house_clothes_line"), True)):    # roof garden
+        EST.place_still(m, hid, rect, zz, names, inside)
     lock = bytes([4]) + struct.pack("<H", EST.FIXTURE_AID)
     movable = EST.MOVABLE | {2519, 28561, 28563}
     fixed = []

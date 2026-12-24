@@ -162,7 +162,17 @@ class Fitter:
         return None
 
     def take_fixtures_out(self):
-        """A movable piece on a house tile would be thrown away by the engine: its tile leaves the house."""
+        """A movable piece on a house tile would be thrown away by the engine: its tile leaves the house. First, a house set
+        piece that the furniture placed after it has made into a wall comes out again (HB12)."""
+        for p, iid in getattr(self, "stills", []):
+            its = self.m.items.get(p, [])
+            rest = [t for t in its if t[0] != iid]
+            self.m.items[p] = rest
+            if not leaves_way_open(self.m, self.hid, p[0], p[1], p[2]):
+                if not rest:
+                    self.m.items.pop(p, None)
+                continue
+            self.m.items[p] = its
         for p in self.fixed:
             self.m.house.pop(p, None)
         self.m.houses[self.hid]["size"] = sum(1 for v in self.m.house.values() if v == self.hid)
@@ -242,6 +252,7 @@ def _furnish(f, z, role, rect, ctx):
         f.first([(cx + 1, cy)], z, CHAIR_W)
         for c in edge[::-1][:4]:
             f.first([c], z, BARREL)
+        _still(f, z, edge, ("house_kettle_stand", "house_pantry_shelf", "house_herb_rack"))
     elif role in ("bedroom", "bedroom2"):
         beds = 1 if role == "bedroom" else 2
         for i in range(beds):
@@ -253,6 +264,7 @@ def _furnish(f, z, role, rect, ctx):
         f.first([c for c in edge if c[1] == y0], z, DRESSER)
         f.first([c for c in edge if c[0] in (x0, x1)], z, WARDROBE)
         f.first([(x1, y1), (x0, y1)], z, POT_B)
+        _still(f, z, edge, ("house_wash_stand",))
     elif role == "portals":
         n = ctx["portals"]
         pads = []
@@ -283,6 +295,7 @@ def _furnish(f, z, role, rect, ctx):
                 ctx["stands"] = ctx.get("stands", 0) + 1
         for _ in range(3):
             f.first(edge[::-1], z, ARMOUR_RACK)
+        _still(f, z, edge[::-1], ("house_hound_bed",))
     elif role == "study":
         for c in [c for c in edge if c[1] == y0][:3]:
             f.first([c], z, BOOKCASE_N)
@@ -290,6 +303,7 @@ def _furnish(f, z, role, rect, ctx):
         f.first([(cx - 1, cy)], z, CHAIR_E)
         f.first([(cx + 2, cy)], z, CHAIR_W)
         f.first([(x1, y1), (x0, y1)], z, CLOCK)
+        _still(f, z, [c for c in edge if c[1] == y1] + edge, ("house_map_table",))
     elif role == "lounge":
         f.first([(cx, cy)], z, ROUND_TABLE)
         f.first([(cx - 1, cy)], z, CHAIR_E)
@@ -297,6 +311,7 @@ def _furnish(f, z, role, rect, ctx):
         f.first([(cx, cy + 1)], z, CHAIR_N)
         f.first([c for c in edge if c[1] == y1], z, BENCH)
         f.first([(x0, y0), (x1, y0)], z, POT_A)
+        _still(f, z, edge, ("house_shard_chime",))
     elif role == "dining":                        # a long table where the stairs leave room for it, and the kitchen oven
         _oven(f, z, [c for c in edge if c[1] == y0] + edge)
         for row in (cy, y1 - 1, y0 + 1):
@@ -308,6 +323,106 @@ def _furnish(f, z, role, rect, ctx):
                     f.first([(x, row + 1)], z, CHAIR_N)
                 break
         f.first([(x0, y1), (x1, y1)], z, CLOCK)
+        _still(f, z, edge, ("house_kettle_stand", "house_pantry_shelf"))
+
+
+def _still(f, z, cands, names):
+    """HB12: the house set's still pieces (one tile, solid, fixed) against a room's walls, each where it leaves every
+    walkable tile round it reachable from the others; a piece with no such spot is left out."""
+    sp = _set()
+    for name in names:
+        for c in cands:
+            ax, ay = f.P(*c)
+            if f.free(ax, ay, z) and leaves_way_open(f.m, f.hid, ax, ay, z) and f.put_abs(ax, ay, z, sp[name]):
+                f.stills = getattr(f, "stills", []) + [((ax, ay, z), sp[name])]
+                break
+
+
+_SOLID = None
+
+
+def _walk_ok(m, hid, p):
+    global _SOLID
+    if _SOLID is None:
+        import wilds
+        _SOLID = wilds.blockers()
+    if p not in m.ground or m.ground[p] in _SOLID or (hid is not None and m.house.get(p) != hid):
+        return False
+    return not any(i in _SOLID for i, _a in m.items.get(p, []))
+
+
+def leaves_way_open(m, hid, ax, ay, z, box=None):
+    """A solid piece on (ax, ay) must not cut any walkable tile round it off from the others (walking inside house `hid`,
+    or anywhere when hid is None), nor stand beside a stair, a ladder or a doorway."""
+    me = (ax, ay, z)
+    near = [(ax + dx, ay + dy, z) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if (dx or dy)]
+    import mapgen
+    beside_not = {mapgen.STAIRS_UP, mapgen.STAIRS_DOWN, mapgen.STAIRS_DOWN_SURFACE, mapgen.LADDER, mapgen.TRAPDOOR}
+    beside_not |= {f[k] for f in mapgen.FAMILIES.values() for k in ("door_h", "door_v")}
+    doors = {tuple(h["door"]) for h in m.houses.values() if h.get("door")}
+    for q in near:                                             # never beside a way up or down, or a door
+        if q in doors or m.ground.get(q) in beside_not or any(i in beside_not for i, _a in m.items.get(q, [])):
+            return False
+    near = [q for q in near if _walk_ok(m, hid, q)]
+    if not near:
+        return False
+    seen, todo = {near[0]}, [near[0]]
+    while todo and len(seen) < 3000:
+        x, y, _ = todo.pop()
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                q = (x + dx, y + dy, z)
+                if box is not None and max(abs(q[0] - ax), abs(q[1] - ay)) > box:
+                    continue
+                if q != me and q not in seen and _walk_ok(m, hid, q):
+                    seen.add(q)
+                    todo.append(q)
+    return all(n in seen for n in near)
+
+
+def place_still(m, hid, rect, z, names, inside=False):
+    """HB12 for hand-built houses (the manors): each named piece on the first free tile along the absolute room rect's
+    walls (then anywhere inside it when `inside`) that leaves the way open."""
+    sp = _set()
+    x0, y0, x1, y1 = rect
+    cands = _edge(rect) + ([(x, y) for y in range(y0 + 1, y1) for x in range(x0 + 1, x1)] if inside else [])
+    if inside:                                                 # an open garden: start from its far corner, then round
+        cands = cands[::-1]
+    placed = []
+    for name in names:
+        for x, y in cands:
+            p = (x, y, z)
+            if inside and any(max(abs(x - q[0]), abs(y - q[1])) < 4 for q in placed):     # a garden's pieces spread out
+                continue
+            if p in m.ground and not m.items.get(p) and m.house.get(p) == hid and leaves_way_open(m, hid, x, y, z):
+                m.put(x, y, z, sp[name])
+                placed.append(p)
+                break
+    return placed
+
+
+def settle_stills(m):
+    """HB12, run by tools/mapgen.py once Map.finish has completed every object: the furniture is now in its final shape (a
+    bed gains its second piece, a piece with no room is dropped), so each house set still piece that now walls a tile off
+    from the rest comes out. Returns how many stayed and how many came out."""
+    import make_house_set as HS
+    still = {HS.SPARE[n] for n in HS.STILL}
+    kept = out = 0
+    for p in [p for p, its in m.items.items() if any(i in still for i, _a in its)]:
+        its = m.items[p]
+        rest = [t for t in its if t[0] not in still]
+        m.items[p] = rest
+        if leaves_way_open(m, None, p[0], p[1], p[2], box=12):
+            m.items[p] = its
+            kept += 1
+        else:
+            out += 1
+            if not rest:
+                m.items.pop(p, None)
+    return kept, out
+
+
+GARDEN_STILL = ("house_bee_skep", "house_dovecote", "house_clothes_line", "house_herb_rack")
 
 
 def _dummy(f, z, rooms):
@@ -500,6 +615,11 @@ def front_garden(m, x0, y0, w, h, z, side, depth, rng, fountain=False):
             inner.remove(keeper)
     if tree in inner:
         m.put(tree[0], tree[1], z, rng.choice(S.TREES_BROAD[:3]))
+    # HB12: one garden piece from the house set (bee skep, dovecote, clothes line or herb rack), turn and turn about
+    spot = next(((x, y) for (x, y) in inner[::-1] if (x, y) not in (lamp, tree) and leaves_way_open(m, None, x, y, z)), None)
+    if spot:
+        m.put(spot[0], spot[1], z, _set()[GARDEN_STILL[(x0 // 3 + y0) % len(GARDEN_STILL)]])
+        inner.remove(spot)
     for (x, y) in inner:
         if (x, y) not in (lamp, tree) and (x + y) % 2 == 0:
             m.put(x, y, z, rng.choice(S.FLOWERS))

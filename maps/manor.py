@@ -244,6 +244,17 @@ def build(m, x0, y0, z):
                 if (xx, yy, zz) in m.ground and not (zz == z and (xx == x0 + W - 1 or yy == y0 + H - 1)):
                     m.house[(xx, yy, zz)] = HOUSE_ID
                     tiles.append((xx, yy, zz))
+    # HB12: the house set's still pieces (fixed, so they may stand on house tiles), each where it leaves the way open
+    R = lambda a, b, c, d: (x0 + a, y0 + b, x0 + c, y0 + d)                     # noqa: E731
+    for rect, zz, names, inside in (
+            (R(1, 1, 6, 6), z, ("house_kettle_stand", "house_pantry_shelf", "house_herb_rack"), False),   # dining hall
+            (R(1, 8, 9, 14), z2, ("house_map_table",), False),                                           # library
+            (R(1, 1, 20, 6), z2, ("house_shard_chime",), False),                                         # gallery
+            (R(1, 1, 9, 14), z3, ("house_wash_stand", "house_hound_bed"), False),                        # master suite
+            (R(11, 8, 15, 14), z3, ("house_wash_stand",), False),                                        # guest rooms
+            (R(17, 8, 20, 14), z3, ("house_wash_stand",), False),
+            (R(2, 9, 19, 14), tz, ("house_bee_skep", "house_dovecote", "house_clothes_line"), True)):    # roof garden
+        estates.place_still(m, HOUSE_ID, rect, zz, names, inside)
     # Furniture the engine counts as "movable" is thrown away when it stands on a house tile (a house's movable things
     # belong to its owner and live in the database). So each such piece stands on a tile that is inside the building
     # but not part of the house, and carries an action id that scripts/spirebound/manor.lua refuses to let anyone move:

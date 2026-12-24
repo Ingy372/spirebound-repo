@@ -1,0 +1,20 @@
+{
+  "id": "the-ten-new-house-pieces-in-the-estates-and-mano",
+  "title": "The ten new house pieces in the estates and manors (HB12)",
+  "kind": "map",
+  "date": "2026-12-24",
+  "status": "fyi",
+  "ask": "Kettle stands, pantry shelves and herb racks in the kitchens, a map table in each study and library, wash stands in the bedrooms, a hound bed in the trophy rooms and master suites, a shard chime in the lounges and galleries, and in the gardens a bee skep, a dovecote or a clothes line. 107 pieces in all, each where it leaves every tile reachable. They show in the game after the next restart.",
+  "recommend": "",
+  "old": [
+    ".local/review/hb12/manor_z7_before.png",
+    ".local/review/hb12/manor_roof_before.png",
+    ".local/review/hb12/estate_z7_before.png"
+  ],
+  "new": [
+    ".local/review/hb12/manor_z7_after.png",
+    ".local/review/hb12/manor_roof_after.png",
+    ".local/review/hb12/estate_z7_after.png"
+  ],
+  "pictures": []
+}

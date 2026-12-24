@@ -1493,6 +1493,9 @@ def main(argv):
     floor2_herds.place(m)
     link_floors(m)
     m.finish()
+    import estates                          # HB12: a house set piece that the finished furniture walls in comes out
+    kept, out = estates.settle_stills(m)
+    print(f"house set pieces: {kept} placed, {out} taken out where they would wall a tile in")
     if getattr(m, "chimney_misses", None):    # HB14: every house-set hearth gets its chimney once the piece is in
         sys.exit("FAIL: a hearth with no roof, terrace railing or balcony wall above it for its chimney: " +
                  ", ".join(map(str, m.chimney_misses)) + " (Map.chimneys in tools/mapgen.py)")
