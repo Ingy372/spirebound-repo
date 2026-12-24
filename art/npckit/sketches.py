@@ -184,6 +184,9 @@ elif os.environ.get("PL5_TABLE") == "next10":
 elif os.environ.get("PL5_TABLE") == "batch3":
     import batch3
     S = batch3.S
+elif os.environ.get("PL5_TABLE") in ("batch4", "batch5", "batch6"):
+    import importlib
+    S = importlib.import_module(os.environ["PL5_TABLE"]).S
 
 # probes for placing the library head on each build (PL5_PROBE=1 python run.py): plain figures, with the model's own
 # head (M) and with the head hidden (H, the library's stamp skipped by giving no pieces)

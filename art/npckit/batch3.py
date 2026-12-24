@@ -207,3 +207,6 @@ S["striker"] = dict(name="Hired Striker", job="melee damage for hire", tibia=134
            dict(torso="moss", arms="moss", legs="cocoa", boots="leather", wood="wood", steel="steel", **HIRE),
            ["woman", "braid"], hair="fair"),
 })
+
+# facing north the shield he carries in front rose over his helm like a halo; from behind it is hidden by his body
+S["shieldbearer"]["variants"]["A"]["views"] = {"N": {"hide": ["shield_front"]}}

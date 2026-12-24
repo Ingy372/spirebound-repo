@@ -23,3 +23,9 @@ NPCs and human monsters built on `art/models/humanoid.py` with clothes, props an
   picked next ten.
 - `PL5_TABLE=batch3` selects batch three: ten of Highrest's people and the three hired companions (AI6). The
   companions share the Hirers' mark (a teal tabard with a brass emblem). `batch3sheet.py` draws its overview.
+- `PL5_TABLE=batch4|batch5|batch6` select the last three batches: Highrest's last seven with Taskmaster Doral,
+  Pedlar Ysolde and Quartermaster Reyne (four); the fence, the coachwoman, the manor and mansion staff and two keepers
+  (five); the last two keepers and the four hired house staff, each finished as a man and a woman (six).
+  `overview.py <table>` draws a batch's three-option overview beside today's Tibia look (local only).
+- `batchsheet.py two|three` draws the lead's 6x south and east sheet of a finished batch; `batch3picks.py` the
+  picked batch three in every view with the east walk.
