@@ -31,6 +31,14 @@
   },
   {
    "file": "sheet_7.bmp.lzma",
+   "count": 36
+  },
+  {
+   "file": "sheet_8.bmp.lzma",
+   "count": 36
+  },
+  {
+   "file": "sheet_9.bmp.lzma",
    "count": 30
   }
  ],
@@ -631,9 +639,213 @@
    ]
   },
   {
+   "name": "pierce_burst",
+   "id": 436,
+   "first": 256,
+   "frames": 6,
+   "ms": 80,
+   "box": [
+    35,
+    35,
+    27,
+    29
+   ],
+   "light": [
+    2,
+    215
+   ]
+  },
+  {
+   "name": "pierce_burst3",
+   "id": 437,
+   "first": 262,
+   "frames": 6,
+   "ms": 80,
+   "box": [
+    23,
+    5,
+    41,
+    59
+   ],
+   "light": [
+    2,
+    215
+   ]
+  },
+  {
+   "name": "scatter_rain",
+   "id": 438,
+   "first": 268,
+   "frames": 6,
+   "ms": 80,
+   "box": [
+    32,
+    32,
+    30,
+    32
+   ],
+   "light": [
+    2,
+    215
+   ]
+  },
+  {
+   "name": "scatter_rain3",
+   "id": 439,
+   "first": 274,
+   "frames": 6,
+   "ms": 80,
+   "box": [
+    19,
+    16,
+    43,
+    48
+   ],
+   "light": [
+    2,
+    215
+   ]
+  },
+  {
+   "name": "glance_spark",
+   "id": 440,
+   "first": 280,
+   "frames": 6,
+   "ms": 80,
+   "box": [
+    35,
+    35,
+    24,
+    24
+   ],
+   "light": [
+    2,
+    215
+   ]
+  },
+  {
+   "name": "glance_spark3",
+   "id": 441,
+   "first": 286,
+   "frames": 6,
+   "ms": 80,
+   "box": [
+    29,
+    28,
+    35,
+    36
+   ],
+   "light": [
+    2,
+    215
+   ]
+  },
+  {
+   "name": "frost_burst",
+   "id": 442,
+   "first": 292,
+   "frames": 6,
+   "ms": 80,
+   "box": [
+    33,
+    35,
+    30,
+    27
+   ],
+   "light": [
+    2,
+    215
+   ]
+  },
+  {
+   "name": "frost_burst3",
+   "id": 443,
+   "first": 298,
+   "frames": 6,
+   "ms": 80,
+   "box": [
+    33,
+    16,
+    30,
+    46
+   ],
+   "light": [
+    2,
+    215
+   ]
+  },
+  {
+   "name": "mend_rise",
+   "id": 444,
+   "first": 304,
+   "frames": 6,
+   "ms": 80,
+   "box": [
+    32,
+    34,
+    32,
+    30
+   ],
+   "light": [
+    2,
+    215
+   ]
+  },
+  {
+   "name": "mend_rise3",
+   "id": 445,
+   "first": 310,
+   "frames": 6,
+   "ms": 80,
+   "box": [
+    30,
+    0,
+    34,
+    63
+   ],
+   "light": [
+    2,
+    215
+   ]
+  },
+  {
+   "name": "rime_teeth",
+   "id": 446,
+   "first": 316,
+   "frames": 6,
+   "ms": 80,
+   "box": [
+    33,
+    35,
+    30,
+    29
+   ],
+   "light": [
+    2,
+    215
+   ]
+  },
+  {
+   "name": "rime_teeth3",
+   "id": 447,
+   "first": 322,
+   "frames": 6,
+   "ms": 80,
+   "box": [
+    33,
+    22,
+    30,
+    42
+   ],
+   "light": [
+    2,
+    215
+   ]
+  },
+  {
    "name": "boss_danger",
    "id": 448,
-   "first": 256,
+   "first": 328,
    "frames": 10,
    "ms": 100,
    "box": [
@@ -650,7 +862,7 @@
   {
    "name": "boss_safe",
    "id": 449,
-   "first": 266,
+   "first": 338,
    "frames": 10,
    "ms": 100,
    "box": [
@@ -667,7 +879,7 @@
   {
    "name": "star_warning",
    "id": 450,
-   "first": 276,
+   "first": 348,
    "frames": 6,
    "ms": 120,
    "box": [
