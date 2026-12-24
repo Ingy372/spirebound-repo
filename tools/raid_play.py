@@ -419,6 +419,9 @@ GROUP_BOSSES = {
 F2_LABYRINTH = ("f2_lab1_up", "f2_lab2_up", "f2_lab3_up")   # the teleports up, z 7, 6 and 5 (maps/floor2_spire.py)
 F2_TEMPLE, F2_TOWN = "f2_temple", 3                          # Highrest's temple; its town id (maps/layout_floor.py: n + 1)
 AXE_HALL = [(1231, 1024, 4), (1222, 1021, 4), (1226, 1030, 4), (1239, 1024, 4), (1228, 1016, 4)]   # the hall, walked to find him
+# (2026-12-23) the Horn Brute stays where an abandoned fight left him (12 tiles west of his spawn after fight 2), and
+# the party waiting at his spawn saw nothing for two rounds and gave up: his basin, walked to find him
+BRUTE_BASIN = [(2156, 1066, 7), (2146, 1066, 7), (2166, 1066, 7), (2156, 1058, 7), (2156, 1074, 7)]
 GROUP_OUT = ROOT / ".local" / "raid" / "group"
 
 
@@ -688,7 +691,8 @@ def group_fight(boss: str, n: int, level: int, planted: bool = False):
             pt.ready_up("before the Horn Brute")
             pt.gather(brute["door"], "the Horn Brute's door")
             since = time.strftime("%H:%M:%S")
-            pt.fight(brute["boss"], w[brute["home"]])
+            found = pt.find_boss(brute["boss"], BRUTE_BASIN)
+            pt.fight(brute["boss"], found or w[brute["home"]])
             if boss == "aurochs":
                 pt.ready_up("before the labyrinth")
                 pt.gather(brute["door"], "the Pass again")
