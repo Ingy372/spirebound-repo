@@ -47,7 +47,7 @@ SpireTest.add("Rally Cry: every taunt goes through the challenge (Rally Cry, Iro
 		SpireTest.eq(n, 3, "the three taunts in spells.lua call the challenge")
 		-- Jay, 2026-12-23: "it should not be a combined effect": the banner is a buff and calls no monster
 		local a = src:find("KINDS%.banner = function")
-		local b = a and src:find("\nend\n", a)
+		local b = a and src:find("\nend\r?\n", a) -- the file may have either kind of line ending
 		SpireTest.eq(a ~= nil and b ~= nil and src:sub(a, b):find("challenge") == nil, true, "the banner challenges nothing")
 		local rc = row("Rally Cry")
 		SpireTest.eq(rc.effect, CONST_ME_MAGIC_RED, "Rally Cry shows Tibia's own challenge look")
