@@ -42,6 +42,18 @@ local function fx(pos, effect)
 	end
 end
 
+-- A spell's second look (a rank look, a second hit look) follows its first by a moment: sent in the same instant
+-- on the same tile, the client often shows only the first (filmed 2026-12-23: Heavy Strike's rank 3 blade never
+-- appeared under the steel arc, and did 200 ms later). By position, so a target that died still shows it.
+SpireSpells.SECOND_LOOK_MS = 180
+local function fxAfter(pos, effect)
+	if effect and effect ~= 0 then
+		addEvent(function(x, y, z, e)
+			Position(x, y, z):sendMagicEffect(e)
+		end, SpireSpells.SECOND_LOOK_MS, pos.x, pos.y, pos.z, effect)
+	end
+end
+
 local function shootFx(from, to, anim)
 	if anim and from ~= to then
 		from:sendDistanceEffect(to, anim)
@@ -166,7 +178,7 @@ KINDS.heal_target = function(row, player, var)
 	local before = target:getHealth()
 	target:addHealth(math.random(mn, mx))
 	fx(target:getPosition(), row.effect)
-	fx(target:getPosition(), looks(row, player).impact2) -- a signature heal's rank look, on the healed character
+	fxAfter(target:getPosition(), looks(row, player).impact2) -- a signature heal's rank look, on the healed character
 	if row.ranks == true then -- SP2: counts toward its rank only for health a monster took (yours or a party member's)
 		SpireSpells.healDone(player, row, target, target:getHealth() - before)
 	end
@@ -978,7 +990,7 @@ local function hitCreature(player, row, combat, target, mult, vis, from)
 	if SpireClash.burst[tid] then
 		SpireClash.burst[tid] = nil
 	else
-		fx(tpos, vis.impact2)
+		fxAfter(tpos, vis.impact2)
 	end
 	local after = Creature(tid)
 	local dealt = before - (after and after:getHealth() or 0)
@@ -1144,7 +1156,7 @@ local function castArea(player, row, combat, var)
 	-- a signature area spell's rank look (rank 2 and up): once on the caster's tile, or on every tile it strikes
 	if vis.impact2 and row.rankAt == "caster" then
 		later(delay, pid, function()
-			fx(origin, vis.impact2)
+			fxAfter(origin, vis.impact2)
 		end)
 	end
 	for i, stage in ipairs(stages) do
@@ -1160,7 +1172,7 @@ local function castArea(player, row, combat, var)
 				if vis.impact2 and row.rankAt == "tiles" then
 					local tile = Tile(pos)
 					if tile and tile:getGround() and not tile:hasProperty(CONST_PROP_BLOCKPROJECTILE) and from:isSightClear(pos) then
-						fx(pos, vis.impact2)
+						fxAfter(pos, vis.impact2)
 					end
 				end
 			end
@@ -2122,7 +2134,7 @@ function SpireSpells.unlockMoment(player, row, big)
 	fx(pos, vis.cast)
 	fx(pos, vis.effect)
 	if big then
-		fx(pos, vis.impact2)
+		fxAfter(pos, vis.impact2)
 		for dx = -1, 1 do
 			for dy = -1, 1 do
 				if dx ~= 0 or dy ~= 0 then

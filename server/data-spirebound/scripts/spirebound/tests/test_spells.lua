@@ -196,6 +196,7 @@ SpireTest.add("spells: looks evolve with level, riders add up, the next unlock i
 	SpireTest.eq(SpireSpells.visuals(ember, 150, 1).impact2, nil, "Ember Strike is plain at rank 1, whatever the level")
 	SpireTest.eq(SpireSpells.visuals(ember, 10, 2).impact2, SpireFx.EMBER_BURST, "second look at rank 2: the hand-drawn burst")
 	SpireTest.eq(SpireSpells.visuals(ember, 10, 3).impact2, SpireFx.EMBER_BURST3, "at rank 3 the larger burst plays instead of it")
+	SpireTest.eq(SpireSpells.SECOND_LOOK_MS >= 150 and SpireSpells.SECOND_LOOK_MS <= 250, true, "a second look follows the first by a moment, or the client drops it")
 	for _, r in ipairs(SpireSpells.list) do
 		if r.ranks == true and r.kind == "attack_area" and (r.name == "Whirlwind" or r.name == "Earthsplitter" or r.name == "Fireburst Wave" or r.name == "Arc Beam") then
 			SpireTest.eq(r.rankAt == "caster" or r.rankAt == "tiles", true, r.name .. ": its rank look has a place to play")
