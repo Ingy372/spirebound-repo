@@ -2677,6 +2677,141 @@ BATCHES["batch18"] = ("Batch 18: Floor 1's six fish and the Mastery Respec Scrol
                       [x for n in B18 for x in (BORROWS[n], n)])
 
 
+# --- Batch 19 (2026-12-24): Floor 2's seven named fish, each its own shape and lie. For the lead's look; not installed.
+AMBER = R((110, 50, 6), (255, 226, 150), (240, 150, 50))
+HEATHER = R((40, 30, 70), (226, 214, 255), (120, 104, 176))
+PEBBLE = R((50, 46, 40), (226, 218, 200), (136, 126, 108))
+CHARGREEN = R((14, 36, 30), (170, 220, 180), (50, 104, 82))
+CHARRED = R((90, 14, 10), (255, 170, 120), (222, 70, 40))
+SKYFIN = R((60, 100, 140), (240, 252, 255), (160, 210, 240))
+JAWTEAL = R((8, 36, 46), (150, 220, 220), (30, 104, 116))
+DUSK = R((50, 20, 60), (255, 190, 150), (170, 80, 130))
+HORNBACK = R((60, 34, 10), (255, 220, 140), (176, 116, 44))
+
+
+@fin("highland trout", "item_highland_trout", None)
+def _(s):
+    """Silhouette: a stout trout rising nose up-right, heather-violet back over an orange belly, a line of red dots
+    ringed pale along its side and a square-cut tail. Tibia's fish lies nose-left and is grey."""
+    at = fishbody(s, HEATHER, (27, 7), (7, 23), 5.0, bend=1.6, tl=4.6, tw=4.4)
+    s.poly([at(0.38, -1), at(0.5, -1.9), at(0.66, -1)], HEATHER, lo=1, hi=5)
+    s.stroke([at(t / 20, 0.75) for t in range(5, 17)], 0, w=1.3)
+    s.px([(round(x), round(y)) for x, y in (at(t / 20, 0.8) for t in range(5, 17))], AMBER, 5).o(ol=False)   # the orange belly
+    for t in (0.34, 0.46, 0.58, 0.7, 0.82):
+        x, y = at(t, 0.05)
+        s.px([(round(x), round(y))], CREST, 6).o(ol=False)                                 # red dots
+    s.poly([at(0.42, 1), at(0.5, 1.9), at(0.58, 1)], AMBER, lo=2, hi=6)
+
+
+@fin("stone loach", "item_stone_loach", None)
+def _(s):
+    """Silhouette: a long thin bottom fish lying level, nose left, a gentle sag in its back, pebble-grey with five dark
+    saddles, four whiskers at its blunt mouth, a small tail and pebbles under it. Tibia's perch is deep and green."""
+    at = fishbody(s, PEBBLE, (4, 14), (26, 19), 3.8, bend=1.8, tl=3.6, tw=3.0)
+    for t in (0.3, 0.43, 0.56, 0.69, 0.82):
+        a, b = at(t, -1), at(t + 0.02, -0.1)
+        s.px(path([(round(a[0]), round(a[1])), (round(b[0]), round(b[1]))]) + [(round(a[0]) + 1, round(a[1]))], PEBBLE, 0).o(ol=False)   # saddles
+    s.px(path([(3, 15), (0, 18)]) + path([(4, 16), (2, 20)]) + path([(3, 13), (0, 11)]), PEBBLE, 6)   # whiskers
+    s.poly([at(0.45, -1), at(0.53, -2.2), at(0.63, -1)], PEBBLE, lo=1, hi=4)                # a low back fin
+    s.ell(9, 28, 2.4, 1.6, STONE, lo=2, hi=6)                                               # two pebbles it lies by
+    s.ell(21, 28.6, 1.8, 1.3, STONE, lo=2, hi=5)
+
+
+@fin("ridge char", "item_ridge_char", None)
+def _(s):
+    """Silhouette: a deep char diving nose down-right, dark green back, a blazing red belly and lower fins edged in
+    white. Tibia's salmon is a pink cut; this is a whole fish in its spawning colours."""
+    at = fishbody(s, CHARGREEN, (26, 25), (8, 9), 5.6, bend=-1.4, tl=5.0, tw=4.6)
+    for k in range(4, 17):
+        x, y = at(k / 20, 0.62)
+        s.px([(round(x), round(y))], CHARRED, 5).o(ol=False)                               # the red belly
+        x, y = at(k / 20, 0.9)
+        s.px([(round(x), round(y))], CHARRED, 6).o(ol=False)
+    for t, size in ((0.34, 3.4), (0.6, 3.0)):
+        a, b = at(t, 1), at(t + 0.1, 1)
+        s.poly([a, at(t + 0.08, 1.0 + size / 3.0), b], CHARRED, lo=3, hi=7)                # red lower fins
+        s.px([(round(a[0]), round(a[1]))], WHITE, 7).o(ol=False)                           # their white edge
+    s.poly([at(0.4, -1), at(0.52, -1.8), at(0.64, -1)], CHARGREEN, lo=1, hi=4)
+    for t in (0.36, 0.5, 0.64, 0.78):
+        x, y = at(t, -0.3)
+        s.px([(round(x), round(y))], ASHWHITE, 6).o(ol=False)                              # pale spots on the back
+
+
+@fin("wind minnow", "item_wind_minnow", None)
+def _(s):
+    """Silhouette: two slender sky-pale minnows leaping the same way, nose up-right, one above the other, each with a
+    long ribbon streaming back from its tail like a pennant in the wind. Floor 1's minnows swim down-left in a row."""
+    for head, tail in (((27, 4), (13, 12)), ((22, 15), (8, 23))):
+        at = fishbody(s, SKYFIN, head, tail, 2.4, bend=-0.8, tl=2.6, tw=2.4)
+        e = at(1.0)
+        ex, ey = round(e[0]), round(e[1])
+        s.px(path([(ex - 2, ey + 1), (ex - 5, ey + 4)]) + path([(ex - 5, ey + 4), (ex - 9, ey + 4)]), SKYFIN, 6)   # the pennant ribbon
+        s.px(path([(ex - 2, ey + 2), (ex - 5, ey + 5)]), SKYFIN, 3)
+        x, y = at(0.5, 0.2)
+        s.px([(round(x), round(y))], WHITE, 7).o(ol=False)
+    s.px([(4, 6), (8, 9), (29, 22), (26, 27)], WHITE, 7)                                   # wind flecks
+
+
+@fin("silverjaw", "item_silverjaw", None)
+def _(s):
+    """Silhouette: a long lean hunter lying level, nose left, dark teal above, with a heavy bright-silver lower jaw
+    that juts past the snout and shows a row of teeth, and a back fin set far back near the tail."""
+    at = fishbody(s, JAWTEAL, (4, 15), (25, 16), 4.2, tl=5.0, tw=4.6)
+    s.poly([(1, 17), (11, 17.6), (12, 20.6), (5, 21), (1, 19.4)], STEEL, lo=3, hi=7)        # the silver jaw
+    s.px([(3, 17), (5, 17), (7, 17), (9, 17)], WHITE, 7).o(ol=False)                       # teeth
+    s.px([(2, 16), (4, 16), (6, 16), (8, 16)], FELT, 0).o(ol=False)                        # the open mouth
+    s.poly([at(0.7, -1), at(0.8, -2.0), at(0.92, -1)], JAWTEAL, lo=1, hi=4)                # the back fin, far back
+    s.poly([at(0.72, 1), at(0.8, 1.9), at(0.9, 1)], JAWTEAL, lo=1, hi=4)
+    s.stroke([at(t / 20, 0.35) for t in range(6, 19)], 2.2, w=0.6)                         # a silver flank line
+    s.px([(round(at(0.14, -0.35)[0]), round(at(0.14, -0.35)[1]))], GOLD, 7).o(ol=False)    # a yellow eye
+
+
+@fin("dusk grayling", "item_dusk_grayling", None)
+def _(s):
+    """Silhouette: a slim violet fish rising nose up-left under a great sail of a back fin: a curved fan of five rays,
+    dusk orange between violet ribs, scalloped along its top edge. No Tibia fish carries a sail."""
+    s.mute = 0.05
+    at = fishbody(s, DUSK, (4, 17), (25, 26), 3.4, bend=-0.6, tl=4.4, tw=3.6)
+    roots = [at(0.26 + k * 0.13, -1) for k in range(5)]
+    tips = [(r[0] + 2.2 + k * 0.5, r[1] - (6.6, 9.0, 9.6, 8.0, 5.0)[k]) for k, r in enumerate(roots)]
+    scallop = []
+    for k in range(4):
+        (x0, y0), (x1, y1) = tips[k], tips[k + 1]
+        scallop += [(x0, y0), ((x0 + x1) / 2, (y0 + y1) / 2 + 1.6)]
+    s.poly([roots[0]] + scallop + [tips[4], roots[4]], AMBER, lo=3, hi=7)                   # the sail's skin
+    for r, t in zip(roots, tips):
+        s.px(path([(round(r[0]), round(r[1])), (round(t[0]), round(t[1]))]), DUSK, 2)       # its ribs
+    s.px([(round(x), round(y)) for x, y in (at(t / 20, 0.25) for t in range(6, 18, 2))], ASHWHITE, 6).o(ol=False)
+
+
+@fin("old hornback", "item_old_hornback", None)
+def _(s):
+    """Silhouette: a huge old bronze fish that fills the tile, lying level nose-left, a row of five horn plates
+    standing along its back like a ridge of thorns, a blunt horned snout, one scarred pale eye and a notched tail.
+    Floor 2's legend: nothing in Tibia's waters is armoured."""
+    at = fishbody(s, HORNBACK, (3, 18), (25, 18), 7.4, tl=5.4, tw=6.0)
+    for t in (0.26, 0.4, 0.54, 0.68, 0.82):                                                # the horn plates
+        a, b = at(t - 0.05, -1), at(t + 0.05, -1)
+        s.poly([a, ((a[0] + b[0]) / 2 + 1, min(a[1], b[1]) - 4.6), b], HORN, lo=3, hi=7)
+    s.poly([(3, 16.6), (0.6, 13), (5, 15)], HORN, lo=3, hi=7)                              # the snout horn
+    for row, off in ((-0.35, 0), (0.1, 0.04), (0.5, 0)):
+        for k in range(5):
+            x, y = at(0.34 + k * 0.11 + off, row)
+            s.px([(round(x), round(y))], HORNBACK, 1).o(ol=False)                          # plate scales
+            s.px([(round(x - 1), round(y - 1))], HORNBACK, 7).o(ol=False)
+    s.poly([at(0.4, 1), at(0.5, 1.5), at(0.6, 1)], HORNBACK, lo=1, hi=4)
+    ex, ey = at(0.12, -0.3)
+    s.px([(round(ex), round(ey))], ASHWHITE, 7).o(ol=False)                                # the pale old eye
+    s.px(path([(round(ex) - 1, round(ey) - 2), (round(ex) + 2, round(ey) + 2)]), HORNBACK, 0).o(ol=False)   # the scar across it
+    s.cut([(31, 17), (29, 18.2), (31, 19.4)])                                              # the notch in the tail
+
+
+B19 = ["highland trout", "stone loach", "ridge char", "wind minnow", "silverjaw", "dusk grayling", "old hornback"]
+BORROWS.update({"highland trout": 3578, "stone loach": 7159, "ridge char": 3579, "wind minnow": 3581, "silverjaw": 7158,
+                "dusk grayling": 3580, "old hornback": 3580})
+BATCHES["batch19"] = ("Batch 19: Floor 2's seven named fish", B19, [x for n in B19 for x in (BORROWS[n], n)])
+
+
 def draw(name):
     s = Fine()
     FIN[name][2](s)
