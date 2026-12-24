@@ -433,6 +433,10 @@
   },
   "dev_companions.lua": {
    "not_tested": "test commands for tools/ai4_review.py (load tests only, never on a real server)"
+  },
+  "boss_dodge_keeps_target": {
+   "test": "NR17 (2026-12-24): after every side-step off a boss's marked tile, a warned attack or onto a safe tile, the tester attacks its target again at once (no chasing while it walks) and gets its class's chase mode back 2 s later; once a minute in a fight it logs what its mana went on (autopilot.lua stepAside, manaMinute)",
+   "evidence": "again after the step aside"
   }
  },
  "npcs": {

@@ -2429,6 +2429,55 @@ local WARN_WORDS = {
 -- the stamp is laid round wherever each player stands 1.2 s after the yell (F2.bruteStamp), so stepping at once only
 -- moves the square: wait for it to be laid, then step out of it before it lands
 local DODGE_DELAY = { spread = 1.3 }
+-- (NR17, the boss-fight session, 2026-12-24) "stop following" before a side-step also stops the attack on the server, so
+-- a tester out of mana stood beside a boss landing nothing after every dodge: the target is set again straight after
+-- the step (no chasing while it walks), and the class's chase mode comes back 2 seconds later
+local chaseBackAt = nil
+-- (lead, from r13b's Bullrun Canyon note, 2026-12-24: a Vanguard drank 40 strong mana potions in six minutes with
+-- Challenge) once a minute in a fight, what the mana went on: each spell's casts and mana, and the mana potions drunk
+local manaAt, manaBase, potBase = 0, nil, 0
+local function manaMinute(player)
+    if not plan.fair or not NightHands or now() - manaAt < 60 then return end
+    local snap, pots = {}, (total and total.manaPots) or 0
+    for w, u in pairs(NightHands.use or {}) do snap[w] = { u.used or 0, u.mana or 0, u.name or w } end
+    if manaBase then
+        local parts, spent = {}, 0
+        for w, v in pairs(snap) do
+            local b = manaBase[w] or { 0, 0 }
+            if v[2] - b[2] > 0 then
+                parts[#parts + 1] = { v[2] - b[2], v[3] .. ' ' .. (v[1] - b[1]) .. 'x ' .. (v[2] - b[2]) }
+                spent = spent + v[2] - b[2]
+            end
+        end
+        table.sort(parts, function(a, b) return a[1] > b[1] end)
+        local txt = {}
+        for i = 1, math.min(5, #parts) do txt[#txt + 1] = parts[i][2] end
+        if spent > 0 or pots > potBase then
+            log('mana this minute: ' .. spent .. ' spent (' .. (#txt > 0 and table.concat(txt, ', ') or 'nothing') ..
+                '); mana potions drunk ' .. (pots - potBase))
+        end
+    end
+    manaAt, manaBase, potBase = now(), snap, pots
+end
+local function stepAside(player, to)
+    local prev = g_game.getAttackingCreature and g_game.getAttackingCreature()
+    pcall(function() g_game.cancelFollow() end)
+    g_game.setChaseMode(DontChase)
+    player:autoWalk(to)
+    if prev and prev:getHealthPercent() > 0 then
+        pcall(function() g_game.attack(prev) end)
+        chaseBackAt = now() + 2
+        log('attacking ' .. prev:getName() .. ' again after the step aside')
+    end
+end
+local function chaseBack(player)
+    if chaseBackAt and now() >= chaseBackAt then
+        chaseBackAt = nil
+        local cls = NightHands and NightHands.VOCN[player:getVocation()]
+        local stand = cls == 'Arcanist' or cls == 'Mystic' or cls == 'Ranger' or plan.ranged or (step and step.stand)
+        pcall(function() g_game.setChaseMode(stand and DontChase or ChaseOpponent) end)
+    end
+end
 local dodgeUntil, pendingDodge, pendingStamp = 0, nil, nil   -- a stamp waits apart: a charge yelled meanwhile must not replace it
 -- (FW4 rerun, 2026-12-22) the Crowned Aurochs' quake rings (F2.quakeRings): rings 1 to 4 tiles round where the boss
 -- stood when it yelled, laid 0.7 s apart, each landing 1 s after it is laid, so ring r lands (r - 1) * 0.7 + 1 s after
@@ -2521,9 +2570,7 @@ local function ringDodge(player)
         end
     end
     if best then
-        pcall(function() g_game.cancelFollow() end)
-        g_game.setChaseMode(DontChase)
-        player:autoWalk(best)
+        stepAside(player, best)
         dodgeUntil = now() + 0.8
         log('dodging the ring warned by ' .. r.boss .. ': ' .. fmtPos(me) .. ' -> ' .. fmtPos(best) .. ' (ring ' .. nxt.to .. ')')
     end
@@ -2590,9 +2637,7 @@ local function dodge(player)
         end
     end
     if best then
-        pcall(function() g_game.cancelFollow() end)
-        g_game.setChaseMode(DontChase)
-        player:autoWalk(best)
+        stepAside(player, best)
         dodgeUntil = now() + 1.5
         log('dodging the ' .. d.kind .. ' warned by ' .. d.boss .. ': ' .. fmtPos(me) .. ' -> ' .. fmtPos(best))
     end
@@ -2683,8 +2728,7 @@ local function smokeDodge(player)
         end
     end
     if best then
-        pcall(function() g_game.cancelFollow() end)
-        player:autoWalk(best)
+        stepAside(player, best)
         smokeAt = now()
         log('stepping off red smoke (a marked tile): ' .. fmtPos(me) .. ' -> ' .. fmtPos(best) .. ' (' .. smokeSeen .. ' so far)')
         return true
@@ -2720,8 +2764,7 @@ local function safeGo(player)
     end
     if best then
         safeAt = now()
-        pcall(function() g_game.cancelFollow() end)
-        player:autoWalk(best)
+        stepAside(player, best)
         log('to a safe tile: ' .. fmtPos(me) .. ' -> ' .. fmtPos(best))
     end
     return true
@@ -2819,6 +2862,8 @@ tick = function()
             log('defending against ' .. list[1].c:getName())
         end
     end
+    if now() > safeUntil then chaseBack(player) end
+    manaMinute(player)
     if not plan.noDodge and (dodge(player) or smokeDodge(player) or safeGo(player)) then return end
     -- (Jay, 2026-12-22) no two-step kiting in a fair run: "it can attract the entire spawn"; they stand and fight
     if not plan.noKite and not plan.fair and kite(player) then return end
