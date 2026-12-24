@@ -1,6 +1,6 @@
-# Floors 1 and 2: what is left (2026-12-24)
+# Floors 1 and 2: what is left (2026-12-24, refreshed in the afternoon)
 
-Every unchecked task in `ROADMAP.md` that belongs to Floors 1 and 2, sorted into four groups. Written by the records session from `ROADMAP.md` (the "Floors 1 and 2: everything left to build" section, plus each task's own "Done when" line) and `PROGRESS.md`, not from memory. Tasks with a part in two groups are listed in the group that holds them up first.
+Every unchecked task in `ROADMAP.md` that belongs to Floors 1 and 2, sorted into four groups. Written by the records session from `ROADMAP.md` (the "Floors 1 and 2: everything left to build" section, plus each task's own "Done when" line) and `PROGRESS.md`, not from memory. Tasks with a part in two groups are listed in the group that holds them up first. Ticked since the morning list: HB12, MW8, FB22 and NR17. New: PL19.
 
 Not counted here, as the roadmap's "Not counted in this gate" list says:
 - the beta (BT1, BT2, BT7, 9.1, 9.3);
@@ -25,7 +25,7 @@ J5b's Floor 2 part is done and the rest waits for Floors 3 and up. 6.3 (Portugue
 | MR2 (with FB1) | The Underkeep: Jay's call on thinning the column hall; then rendered on every level, walk test passes, a real character walks it. |
 | AI2k2 | Alerts on Jay's phone and the Arbiter's off switch from it, on the live host. |
 
-## Needs a boss or tester run (11)
+## Needs a boss or tester run (10)
 
 | Task | What is left |
 |---|---|
@@ -33,7 +33,6 @@ J5b's Floor 2 part is done and the rest waits for Floors 3 and up. 6.3 (Portugue
 | PL1 | Every class from the Arrival Yard to level 55 inside the economy plan (night report beside `balance.py` and the economy tables). |
 | NR16 | Level 20 and level 28 band runs with under 4 deaths an hour and every class within 50% of the plan, or the plan changed with the reason. |
 | NF2 | Burrow Hills and Wolf Copse measured for solo Arcanists and Mystics with potions, inside `balance.py`'s limits, or the grounds changed. |
-| NR17 | A tester that steps off a boss's mark keeps its target; a solo level 15 Vanguard beats Old Tusk on a plain test copy. |
 | SP2 | Each class's testers cast the new spells (tester rule, coverage line, `night.py selftest`). |
 | 10.4 | Launch-size Floor 1: the N2 rerun meets the target and the new areas are walked in the client. |
 | HL7 | Floor 2's bosses, elites and materials: each fight played on the test copy at Floor 2 levels, and `balance.py --check` passes. |
@@ -57,15 +56,13 @@ J5b's Floor 2 part is done and the rest waits for Floors 3 and up. 6.3 (Portugue
 | PL6 | The custom item icons still owed, each judged by the lead beside Tibia's and installed. |
 | PL7 | Spell art for the spell ladder: our icon on the action bar and our effect where SP1 asked, seen in a real client. |
 | WA9 | The 12 ascended weapon icons approved by Jay, and a test ascension. |
-| HB12 | The first custom house set: Jay approves the sheet and the pieces stand in the estates and the manor, seen in the client. |
 | RW2 | The Batch RW icons drawn and approved (the rest is seen in the client). |
 | AI2i2 | The six once-a-season monsters drawn; a lone test hunter meets one on the test server. |
 | N6 | The money monsters' banner renders. |
+| PL19 | A strike of its own for every wand, rod, bow and crossbow: each fires a missile and a hit effect Jay has approved, seen frame by frame and filmed in the client first; damage, reach and speed unchanged (new 2026-12-24). |
 
-## Build (4)
+## Build (2)
 
 | Task | What is left |
 |---|---|
-| MW8 | The full client walk of every Floor 1 area, its findings fixed or filed. |
 | HL2, HL3 | Floor 2's eight grounds and four caves, and Highrest: the lead's look, the before and after pictures on the approvals page; the Switchback is dark at dusk. |
-| FB22 | The challenge spell's 7x7 upgrade from a quest, after the challenge spell (exeta res). |
