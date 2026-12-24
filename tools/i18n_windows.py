@@ -311,10 +311,13 @@ ROWS += [
      "El arma de misión de Highrest, desde el nivel 35 (súbela de grado con el herrero de Highrest)"),
     ("Iron for the Stair, part 2 (Hunter Brannoch, from level 19)", "Iron for the Stair, parte 2 (Hunter Brannoch, a partir do nível 19)",
      "Iron for the Stair, parte 2 (Hunter Brannoch, desde el nivel 19)"),
+    ("The Hornbreaker's Due, part 2 (Scout Lowen in Highrest: five Stonehide Bulls, about level 52)",
+     "The Hornbreaker's Due, parte 2 (Scout Lowen em Highrest: cinco Stonehide Bulls, por volta do nível 52)",
+     "The Hornbreaker's Due, parte 2 (Scout Lowen en Highrest: cinco Stonehide Bulls, alrededor del nivel 52)"),
     ("Sold in Highrest", "À venda em Highrest", "A la venta en Highrest"),
 ]
-_WHERE = [(en, pt, es) for en, pt, es in ROWS[-5:]]
-del ROWS[-5:]
+_WHERE = [(en, pt, es) for en, pt, es in ROWS[-6:]]
+del ROWS[-6:]
 _WHERE += [("Sold by <1>, <2> and <3>", "À venda com <1>, <2> e <3>", "A la venta con <1>, <2> y <3>"),
            ("Sold by <1> and <2>", "À venda com <1> e <2>", "A la venta con <1> y <2>"), ("Sold by <1>", "À venda com <1>", "A la venta con <1>")]
 _WHERE += [("Dropped by %s" % en, "Quem deixa cair: %s" % pt, "Quién lo suelta: %s" % es) for en, pt, es in _FROM]

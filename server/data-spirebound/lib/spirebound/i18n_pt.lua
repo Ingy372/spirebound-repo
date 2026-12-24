@@ -1307,6 +1307,7 @@ SpireI18n.register("pt", {
 	["Captain Dorrow gives it at level 10 (free; tier it at Weaponsmith Garrick)."] = "Captain Dorrow a entrega no nível 10 (grátis; suba o grau dela com Weaponsmith Garrick).",
 	["Highrest's quest weapon, from level 35 (tier it at the Highrest smith)."] = "A arma de missão de Highrest, a partir do nível 35 (suba o grau dela com o ferreiro de Highrest).",
 	["Iron for the Stair, part 2 (Hunter Brannoch, from level 19)."] = "Iron for the Stair, parte 2 (Hunter Brannoch, a partir do nível 19).",
+	["The Hornbreaker's Due, part 2 (Scout Lowen in Highrest: five Stonehide Bulls, about level 52)."] = "The Hornbreaker's Due, parte 2 (Scout Lowen em Highrest: cinco Stonehide Bulls, por volta do nível 52).",
 	["Sold in Highrest."] = "À venda em Highrest.",
 	["Dropped by the Axe-Lord of the Stair and the Gate Hound."] = "Quem deixa cair: o Axe-Lord of the Stair e o Gate Hound.",
 	["Dropped by the Crowned Aurochs and the Horn Brute."] = "Quem deixa cair: o Crowned Aurochs e o Horn Brute.",
