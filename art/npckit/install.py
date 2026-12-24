@@ -343,13 +343,23 @@ def install(approved, client=None):
     return looks
 
 
-def dryrun_inside(client):
-    """runs inside a snapshot (board.py snapshot): installs there, then into a throw-away copy of the client's files"""
+def dryrun_inside():
+    """runs inside a snapshot (board.py snapshot): installs there, then into a throw-away copy of the client's files
+    (in the system's temp folder, never inside .local), and patches a copy of the client's original appearances file
+    the way the server's build patches its own (tools/build_server.py), so Canary would accept every new look"""
+    import tempfile
     src = LOCAL / "client" / "data" / "things" / "1511"
-    things = client / "data" / "things" / "1511"
-    shutil.copytree(src, things)
-    install("dry run", client)
-    print("install: DRY RUN PASSED (snapshot and client copy thrown away afterwards)")
+    tmp = Path(tempfile.mkdtemp(prefix="pl5_dryrun_"))
+    try:
+        client = tmp / "client"
+        shutil.copytree(src, client / "data" / "things" / "1511")
+        state = json.loads((src / "spirebound_effects.json").read_text())
+        shutil.copy(src / state["original"], tmp / "appearances.dat")
+        install("dry run", client)
+        print(run([sys.executable, "tools/install_effects.py", "server", str(tmp / "appearances.dat")]).strip()[-300:])
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    print("install: DRY RUN PASSED (the snapshot and the client copy are thrown away)")
 
 
 def main():
@@ -357,18 +367,11 @@ def main():
     if cmd == "table":
         write_table(allocate())
     elif cmd == "dryrun":
-        tmp = LOCAL / "scratch" / "pl5_dryrun_client"
-        if tmp.exists():
-            run([sys.executable, "tools/board.py", "safe-remove", str(tmp)])
-        try:
-            r = subprocess.run([sys.executable, "tools/board.py", "snapshot", "--", "python", "art/npckit/install.py",
-                                "_inside", str(tmp)], cwd=ROOT, text=True)
-        finally:
-            if tmp.exists():
-                subprocess.run([sys.executable, "tools/board.py", "safe-remove", str(tmp)], cwd=ROOT)
+        r = subprocess.run([sys.executable, "tools/board.py", "snapshot", "--", "python", "art/npckit/install.py",
+                            "_inside"], cwd=ROOT, text=True)
         sys.exit(r.returncode)
     elif cmd == "_inside":
-        dryrun_inside(Path(sys.argv[2]))
+        dryrun_inside()
     elif cmd == "install":
         if "--approved" not in sys.argv:
             sys.exit('install: give Jay\'s words: install --approved "<his words>"')
