@@ -42,13 +42,13 @@ def selftest() -> bool:
                           # boxed in a corner holds instead of walking into the boss, the tank looks for a lost boss
                           # among its party
                           "local at = c:getName():find('Vanguard') and 90 or 70", "if partyNear and #hurt > 0 then return end",
-                          "if e.kind == 'party' and groupHurt >= 2 then", "if heardMarks(text) or heardSafe(text) then return end", "local function safeGo(player)", "local function stepAside(player, to)", "again after the step aside", "mana this minute: ",
+                          "if e.kind == 'party' and groupHurt >= 2 then", "if heardMarks(text) or heardSafe(text) then return end", "local function safeGo(player)", "local function stepAside(player, to)", "local function tauntWhy(player, t)", "if not partyAround(player) then return nil end", "again after the step aside", "mana this minute: ",
                           "if marked(tp) then return true end", "local n = walkSteps(me, to, 8)",
                           "holding and shooting for 3 s", "goal = goal or friend or",
                           # Jay's tester rules (2026-12-22): stand and fight, leave a lost fight's ground, the tank's
                           # taunt on cooldown, nobody on the boss before the tank, the cheapest spell on one monster,
                           # close enough to a taken waypoint
-                          "not plan.fair and kite(player)", "fight lost: health", "taunt (tank of a boss fight)",
+                          "not plan.fair and kite(player)", "fight lost: health", "return cast(e, 'taunt: ' .. why)",
                           "assist: the tank has", "close enough to ",
                           # the rotation a player plays (rules 9a-f): roles from rotation.lua, weapon only when low,
                           # area on three or more, buffs on long fights, mana for speed by phase, Rally Cry heard

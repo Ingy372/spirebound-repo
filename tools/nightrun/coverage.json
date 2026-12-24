@@ -437,6 +437,10 @@
   "boss_dodge_keeps_target": {
    "test": "NR17 (2026-12-24): after every side-step off a boss's marked tile, a warned attack or onto a safe tile, the tester attacks its target again at once (no chasing while it walks) and gets its class's chase mode back 2 s later; once a minute in a fight it logs what its mana went on (autopilot.lua stepAside, manaMinute)",
    "evidence": "again after the step aside"
+  },
+  "tank_taunt_when_needed": {
+   "test": "the Vanguard casts Challenge only to peel a monster beside a party member, or to keep a boss or a party pull held when the last cast is 5.5 s old; hunting alone never (autopilot.lua tauntWhy, lead 2026-12-24); the per-minute mana log shows what it spends",
+   "evidence": "taunt: (peel|hold)"
   }
  },
  "npcs": {

@@ -2127,10 +2127,35 @@ end
 -- (tools/gen_rotation.py, docs/playtests/night/ROTATIONS.md): a boss fight, a long fight on one target, and a
 -- fight going badly change what is worth the mana
 local fightSince = {}  -- creature id -> when it was first attacked
-local TAUNT_EVERY, lastTauntAt = 4.5, 0 -- Rally Cry's hold is 6 s: recast before it runs out
+local TAUNT_EVERY, lastTauntAt = 5.5, 0 -- Challenge holds 6 s: a held boss or pull is recast as the hold runs out
 local rallyHeard = {}  -- player name -> when it was last heard casting Rally Cry (a cast spell's words are said aloud)
 local function bossy()
     return step and (step['do'] == 'chase' or step['do'] == 'assist' or step.boss) and true or false
+end
+-- (lead, 2026-12-24: "a player does not recast the taunt on a clock while hunting") Challenge only (a) to peel: a
+-- monster within 1 tile of the tank stands next to another party member (the client cannot see a monster's target;
+-- one beside a mate is hitting it), or (b) to keep a hold: a boss fight or a party pull (two or more within 1) and the
+-- last cast 5.5 s old. Hunting alone it never casts it. Returns the reason, or nil
+local function tauntWhy(player, t)
+    if not partyAround(player) then return nil end
+    local me, mates, near = player:getPosition(), {}, 0
+    for _, c in ipairs(g_map.getSpectators(me, false) or {}) do
+        local cp = c:getPosition()
+        if c:isPlayer() and not c:isLocalPlayer() and isParty(c:getShield()) and cp and cp.z == me.z then mates[#mates + 1] = cp end
+    end
+    for _, m in ipairs(monsters(player)) do
+        if m.d <= 1 then
+            near = near + 1
+            local mp = m.c:getPosition()
+            for _, cp in ipairs(mates) do
+                if mp and dist(mp, cp) <= 1 then return 'peel ' .. m.c:getName() .. ' off a party member' end
+            end
+        end
+    end
+    if near > 0 and (bossy() or near >= 2) and t - (lastTauntAt or 0) >= TAUNT_EVERY then
+        return bossy() and 'hold the boss' or 'hold the pull'
+    end
+    return nil
 end
 local function longFight()
     local c = g_game.getAttackingCreature and g_game.getAttackingCreature()
@@ -2299,8 +2324,9 @@ local function useKit(player)
         -- 42 a second) Rally Cry holds for 6 s: recast as the hold runs out (every 4.5 s), not whenever the 2 s cooldown
         -- is over, so the 15 mana a second it was burning is a third of that and the rest goes on damage
         for _, e in ipairs(kit.buff or {}) do
-            if e.kind == 'taunt' and inReach and t >= (ready[e.words] or 0) and t - (lastTauntAt or 0) >= TAUNT_EVERY then
-                if mana >= e.mana + hm then lastTauntAt = t; return cast(e, 'taunt (tank of a boss fight)') end
+            local why = e.kind == 'taunt' and inReach and t >= (ready[e.words] or 0) and tauntWhy(player, t)
+            if why then
+                if mana >= e.mana + hm then lastTauntAt = t; return cast(e, 'taunt: ' .. why) end
                 if not plan.noPotions and not healthFirst and t - lastManaPotion > 2 and t - lastPotion > 1 and bagCount(bestPotion(MANA_POTIONS)) > 0 then
                     lastManaPotion = t
                     pcall(function() lastPotionTried, lastPotionAt = bestPotion(MANA_POTIONS), now(); g_game.useInventoryItemWith(lastPotionTried, player) end)
@@ -2317,7 +2343,11 @@ local function useKit(player)
                 local want = true
                 if plan.fair and (e.kind == 'party_buff' or e.kind == 'dr_party') then -- (rule d) long fights only
                     want = bossy() or longFight()
-                elseif e.kind == 'taunt' or e.kind == 'dr_self' then -- only when several monsters are close
+                elseif e.kind == 'taunt' then
+                    local why = tauntWhy(player, t)
+                    if why then lastTauntAt = t; return cast(e, 'taunt: ' .. why) end
+                    want = false
+                elseif e.kind == 'dr_self' then -- only when several monsters are close
                     local n = 0
                     for _, m in ipairs(monsters(player)) do
                         if m.d <= (e.kind == 'taunt' and 1 or 3) then n = n + 1 end   -- Challenge: the 3x3 round it
