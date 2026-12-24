@@ -9,7 +9,8 @@ PL2, 2026-12-23), in the real game client on a test server of its own, never Jay
                                                                 clients on the PC); results in .local/mb/results.txt
 
 The server: /root/sbmb (tools/raid_server.sh with its own names, ports 7971/7972/8980, database spirebound_mb), with one
-script more that writes the boss's health to the server log and lets it wake again after 5 seconds, not 1 to 3 hours.
+script more that writes the boss's health and who is in the game to the server log, puts out a character whose window is
+gone, clears a hurt boss nobody is near, and lets it wake again after 45 seconds, not 1 to 3 hours.
 The character: what the night testers count as a real player of the level (nightrun/prove.py real_player: health, mana,
 Armoury pieces, its hunting trip's potions; 10 health potions more for a caster), skills by SKILLS, and Floor 1's class
 quest weapon and armour at tier 1 below level 18, 2 below 25, 3 from there (--gear 0: without them). It walks onto the
@@ -67,6 +68,7 @@ def skills(cls, level):
 
 
 def ready(cls, level):
+    # cap=5000: with the hunting trip's potions and arrows the quest bow was "too heavy" and the Ranger fought bare-handed
     import client as NC
     import prove
     old = NC.wsl
@@ -79,7 +81,7 @@ def ready(cls, level):
     pid = sql(f"SELECT id FROM players WHERE name='{name}'").strip()
     main, shield, magic = skills(cls, level)
     sql(f"DELETE FROM kv_store WHERE key_name LIKE 'player.{pid}.%troph%'; "
-        f"UPDATE players SET {MAIN[cls]}={main}, skill_shielding={shield}, maglevel={magic} WHERE id={pid};")
+        f"UPDATE players SET {MAIN[cls]}={main}, skill_shielding={shield}, maglevel={magic}, cap=5000 WHERE id={pid};")
     return out
 
 
@@ -107,6 +109,7 @@ def fight(boss, classes, level, seconds, gear=-1):
     start = near(AP.Planner(wp), spot)
     OUT.mkdir(parents=True, exist_ok=True)
     tier = gear if gear >= 0 else 1 if level < 18 else 2 if level < 25 else 3
+    leave(classes)
     with START:
         for c in classes:
             print("\n".join(ready(c, level)), flush=True)
@@ -155,18 +158,34 @@ def fight(boss, classes, level, seconds, gear=-1):
     (OUT / f"{stem}_server.txt").write_text(new(size), encoding="utf-8")
     for c in classes:
         (OUT / f"{stem}_{c}.txt").write_text(client_log(TEAM[c][0]), encoding="utf-8")
-    line = result(new(size), name, classes, level) + f"; quest gear tier {tier} [{stem}]"
+    line = result(new(size), name, classes, level) + levels(new(size), classes, level, name, tier) + f"; quest gear tier {tier} [{stem}]"
     print(line, flush=True)
     with open(ROOT / ".local/mb/results.txt", "a", encoding="utf-8") as f:
         f.write(line + "\n")
-    for c in classes:                                    # out of the game before its next kit is written, or it saves over it
-        for _ in range(35):
-            last = re.findall(re.escape(TEAM[c][1]) + r" has logged (in|out)", new(size))
-            if "DEATH at" in client_log(TEAM[c][0]) or (last and last[-1] == "out"):
-                break
-            time.sleep(3)
-    for pid in windows & our_windows():                  # "stop" leaves the window open: close the ones this fight opened
+    leave(classes, windows)
+
+
+def online(classes):
+    """How many of these characters stand in the game, by the test server's own list (the script more writes it to the log
+    whenever it changes). The engine's players_online table stays empty on a test copy (scripts/spirebound/arbiter.lua)."""
+    t = LOG.read_text(encoding="utf-8", errors="replace").rsplit("---- raid server start", 1)[-1]
+    now = re.findall(r"\[mb\] online: (.*?);", t)
+    if not now:
+        raise SystemExit("miniboss_play: the test server does not say who is in the game (an old zz_dev_mb.lua?)")
+    return sum(TEAM[c][1] in now[-1].split(", ") for c in classes)
+
+
+def leave(classes, windows=()):
+    """Everybody out of the game before the next fight: one still logged in saves over its next kit (wrong level), and one
+    left standing on the boss's tile keeps the next one from waking it (both happened on 2026-12-23)."""
+    for pid in set(windows) & our_windows():             # "stop" leaves the window open: close the ones this fight opened
         subprocess.run(["taskkill", "/F", "/PID", pid], capture_output=True)
+    end = time.time() + 300                              # its window gone, the test server puts a character out
+    while online(classes):
+        if time.time() > end:
+            raise RuntimeError("still in the game: " + ", ".join(classes))
+        time.sleep(4)
+    time.sleep(12)                                       # saved, and a hurt boss with nobody near it cleared away
 
 
 def our_windows():
@@ -267,6 +286,24 @@ def result(t, name, classes, level):
     sec = (r[-1][0] - hurt[0][0]).total_seconds() + 2 if hurt else 0
     return (f"RESULT {name}, {'+'.join(classes)} level {level}: {'KILLED' if won else 'lost' if all_dead else 'UNDECIDED'} in about {sec:.0f} s "
             f"(boss last seen at {100 * r[-1][1] // r[-1][2]}%); " + "; ".join(out))
+
+
+def levels(t, classes, level, name, tier=0):
+    """Says so when the result does not count: another level than the fight was meant for, a boss still hurt from the fight
+    before (it keeps its wounds after it wins), somebody else beside it, or a quest weapon or armour that never came on."""
+    who = {TEAM[c][1] for c in classes}
+    wrong = [f"{c} was level {x}" for c in classes for x in sorted(set(re.findall(re.escape(TEAM[c][1]) + r" lvl=(\d+)", t))) if int(x) != level]
+    r = rows(t, name)
+    if r and r[0][1] < 0.8 * r[0][2]:
+        wrong.append(f"the boss began at {100 * r[0][1] // r[0][2]}%")
+    if len([1 for a, b in zip(r, r[1:]) if b[1] > a[1] + 0.3 * a[2]]):
+        wrong.append("the boss woke a second time in the fight")
+    for c in classes if tier else ():
+        m = re.search(r"pilot: gear tier \d+: (.*)", client_log(TEAM[c][0]))
+        if not m or len(m[1].split(", ")) < 2:
+            wrong.append(f"{c} wore only: {m[1] if m and m[1].strip() else 'nothing of the quest gear'}")
+    wrong += [f"{x} stood by" for x in sorted({x[4] for x in r} - who)]
+    return "; NOT VALID: " + ", ".join(wrong) if wrong else ""
 
 
 def main(argv):
