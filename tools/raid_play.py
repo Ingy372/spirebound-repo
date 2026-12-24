@@ -779,8 +779,10 @@ def group_selftest() -> bool:
             self.st = {"x": pos[0], "y": pos[1], "z": pos[2], "shield": shield, "health": 100, "maxHealth": 100,
                        "bagIds": [[266, 60], [268, 80]], "around": [], "messages": []}
             self.goals = []
+            import threading
+            self.stop_flag = threading.Event()        # party.py (e292a1a7): a stop in any member stops the party
 
-        def play(self, steps, label):
+        def play(self, steps, label, limit=900):
             for s in steps:
                 if s.get("to"):
                     self.goals.append(tuple(s["to"]))
