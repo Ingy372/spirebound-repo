@@ -1,0 +1,21 @@
+{
+  "id": "floor-1-caves-the-apex-cliff-caves-and-the-under",
+  "title": "Floor 1 caves: the Apex cliff caves and the Underkeep are no longer pitch black",
+  "kind": "map",
+  "date": "2026-12-23",
+  "status": "fyi",
+  "ask": "The cave walk found two caves that were meant to be lit but had (almost) no light: the Apex cliff caves under the Apex keep had none, and the Underkeep under Hearthgate had lamps only on its outer walls (a tester died in the dark there). Both now have wall torches or lamps and coal basins in their wide middles. The three caves that are dark on purpose stay dark. The Oathroom's label now reads 'The Oathroom' instead of a blank.",
+  "recommend": "",
+  "old": [
+    ".local/review/mw8caves/apex_before.png",
+    ".local/review/mw8caves/underkeep_before.png"
+  ],
+  "new": [
+    ".local/review/mw8caves/apex_after.png",
+    ".local/review/mw8caves/underkeep_after.png"
+  ],
+  "pictures": [
+    ".local/review/mw8caves/client_after_04.png",
+    ".local/review/mw8caves/client_after.png"
+  ]
+}
