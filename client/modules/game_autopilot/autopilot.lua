@@ -1352,6 +1352,14 @@ function handlers.assist(player)
                 g_game.setChaseMode(step.ranged and DontChase or ChaseOpponent)
                 g_game.attack(best)
             else
+                -- (raid Horn Brute, 2026-12-23: the Ranger had the boss in sight 86 times in 121 and attacked twice) why not
+                local ms = monsters(player)
+                if #ms > 0 and now() - (stepData.whyAt or 0) > 5 then
+                    stepData.whyAt = now()
+                    log('assist: not attacking with ' .. #ms .. ' in sight: ' .. (near and 'none within ' .. radius ..
+                        ' of the leader (nearest ' .. dist(ms[1].c:getPosition(), lp) .. ' off)' or 'more than ' .. leash ..
+                        ' from the leader (' .. dist(me, lp) .. '), going to it'))
+                end
                 if g_game.isAttacking() then g_game.cancelAttack() end
                 if dist(me, lp) > 2 and g_game.getFollowingCreature() ~= leader then g_game.follow(leader) end
             end
