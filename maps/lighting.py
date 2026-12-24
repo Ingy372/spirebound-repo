@@ -271,6 +271,14 @@ def check(m):
     return out
 
 
+def _box(m, nw, se):
+    """The (x, y, z) tiles of the square between two named points (none when either is missing)."""
+    if nw not in m.points or se not in m.points:
+        return set()
+    (x0, y0, z), (x1, y1, _z) = m.points[nw], m.points[se]
+    return {(x, y, z) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)}
+
+
 def build(m, bounds, town, Z=7):
     """Floor 1's night lighting. bounds = (x0, y0, w, h) of the floor, town = (tx, ty) of Hearthgate's corner."""
     tx, ty = town
@@ -281,6 +289,10 @@ def build(m, bounds, town, Z=7):
             _hub_line(m, L, DARK_SIGN)
     n_main, n_poor = light_town(m, tx, ty, Z)
     n_road = light_roads(m, bounds, (tx, ty, HP.W, HP.H))
+    # every Floor 1 cave not dark on purpose, lit as Floor 2's are (the lead, 2026-12-23, after the cave walk: the siege
+    # hall, the arena and the boss vaults must be readable, players have to see the warning marks); the siege's throne
+    # square stays free of basins, since holding it is the siege
+    light_caves(m, 1, avoid=_box(m, "siege_throne_nw", "siege_throne_se"))
     print(f"lighting: {n_main} lamp posts in Hearthgate, {n_poor} in Lantern Row, {n_road} along the roads; "
           f"{dark} lights taken out of the dark caves; {len(getattr(m, 'dark_left', []))} path tiles left unlit")
 
@@ -540,13 +552,14 @@ def unlit(m, cells, z):
     return cells - lit
 
 
-def light_cave(m, cells, z):
-    """Light a cave until every tile that can be reached is lit. Returns (torches, basins) put up."""
+def light_cave(m, cells, z, avoid=()):
+    """Light a cave until every tile that can be reached is lit. Returns (torches, basins) put up. avoid: (x, y) tiles
+    no basin may stand on (a scripted square such as the siege's throne)."""
     import dungeon as DG
     from mapgen import FAMILIES
     north = {f["h"] for f in FAMILIES.values()} | {DG.CAVE_STRAIGHT["S"]}
     west = {f["v"] for f in FAMILIES.values()} | {DG.CAVE_STRAIGHT["E"]}
-    keep = DG.keep_clear(m, z)
+    keep = DG.keep_clear(m, z) | set(avoid)
     dark = unlit(m, cells, z)
     walls = {}
     for x, y in cells:
@@ -577,9 +590,10 @@ def light_cave(m, cells, z):
     return done
 
 
-def light_caves(m, n):
-    """Every cave of floor n that is not dark on purpose."""
-    got = [light_cave(m, cells, z) for cells, z in caves(m, n)]
+def light_caves(m, n, avoid=()):
+    """Every cave of floor n that is not dark on purpose. avoid: (x, y, z) tiles no basin may stand on."""
+    avoid = set(avoid)
+    got = [light_cave(m, cells, z, {(x, y) for x, y, az in avoid if az == z}) for cells, z in caves(m, n)]
     print(f"cave lights, Floor {n}: {len(got)} places, {sum(a for a, _b in got)} torches and {sum(b for _a, b in got)} "
           "coal basins added")
     return got

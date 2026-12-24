@@ -12,7 +12,7 @@ import sys
 
 sys.path[:0] = [os.path.dirname(__file__), os.path.join(os.path.dirname(__file__), "..", "maps")]
 
-ENFORCED = (2,)                          # Floor 1's caves were lit by hand; they are listed, not enforced
+ENFORCED = (1, 2)                        # Floor 1 too since its caves are lit by lighting.light_caves (2026-12-23)
 
 
 def places(m, floor):

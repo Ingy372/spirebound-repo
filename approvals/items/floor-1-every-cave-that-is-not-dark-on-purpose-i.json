@@ -1,0 +1,24 @@
+{
+  "id": "floor-1-every-cave-that-is-not-dark-on-purpose-i",
+  "title": "Floor 1: every cave that is not dark on purpose is now lit, the siege hall and the arena too",
+  "kind": "map",
+  "date": "2026-12-23",
+  "status": "fyi",
+  "ask": "Boss and event halls must be readable so players can see the warning marks. Every Floor 1 cave now has wall torches, and coal basins in open floor where no wall is near: 173 lights over 28 caves. The three caves that are dark on purpose (they warn you to bring a light) stay dark.",
+  "recommend": "",
+  "old": [
+    ".local/review/cavelights/siege_before.png",
+    ".local/review/cavelights/arena_before.png",
+    ".local/review/cavelights/underkeep_w3_before.png",
+    ".local/review/cavelights/smugglers_cave_before.png",
+    ".local/review/cavelights/ironpurse_vault_before.png"
+  ],
+  "new": [
+    ".local/review/cavelights/siege_after.png",
+    ".local/review/cavelights/arena_after.png",
+    ".local/review/cavelights/underkeep_w3_after.png",
+    ".local/review/cavelights/smugglers_cave_after.png",
+    ".local/review/cavelights/ironpurse_vault_after.png"
+  ],
+  "pictures": []
+}
