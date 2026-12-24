@@ -106,7 +106,7 @@ Hours to climb each floor's levels for someone who always hunts with a task, by 
 Floor 1's last levels (31-35) hunted only at Dusk: 2.4 h without tasks; with a band task always taken (one takes 23 min) 1.5 h at 1 h a day, 1.6 h at 2 h a day, 1.9 h at 8 h a day (tools/gen_dusk.py; held to 55% of its 2 h least).
 
 ## Boss mechanics (2026-12-23)
-Every warned mechanic: the orange circle means leave that tile, the teal circle means stand there; never under 1.8 s of warning. Each is paid for: the boss lands no ordinary blow while a big one winds up, and the random marks come less often. Damage is before the enrage timer. The last columns: one ignored hit at its most, as a share of a level-30 / level-50 character's health (caster, Ranger, Vanguard; more with gear).
+Every warned mechanic: the red fangs (effect 448) mean leave that tile, the round mint light (449) means stand there; never under 1.8 s of warning. Each is paid for: the boss lands no ordinary blow while a big one winds up, and the random marks come less often. Damage is before the enrage timer. The last columns: one ignored hit at its most, as a share of a level-30 / level-50 character's health (caster, Ranger, Vanguard; more with gear).
 
 | Boss | Mechanic | Answer | Warning | Damage | Level 30 caster / Ranger / Vanguard | Level 50 |
 |---|---|---|---|---|---|---|

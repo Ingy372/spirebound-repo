@@ -1075,7 +1075,7 @@ def boss_health(level, per):
 
 def boss_mechanics_lines():
     out = ["## Boss mechanics (2026-12-23)",
-           "Every warned mechanic: the orange circle means leave that tile, the teal circle means stand there; never under "
+           "Every warned mechanic: the red fangs (effect 448) mean leave that tile, the round mint light (449) means stand there; never under "
            "1.8 s of warning. Each is paid for: the boss lands no ordinary blow while a big one winds up, and the random "
            "marks come less often. Damage is before the enrage timer. The last columns: one ignored hit at its most, as a "
            "share of a level-30 / level-50 character's health (caster, Ranger, Vanguard; more with gear).", "",

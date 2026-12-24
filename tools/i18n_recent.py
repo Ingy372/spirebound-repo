@@ -494,3 +494,17 @@ ROWS += [
      "As noites são escuras fora da cidade: use sua tocha para acendê-la.",
      "Las noches son oscuras fuera del pueblo: usa tu antorcha para encenderla."),
 ]
+
+# ---------------------------------------------------------------- The Proving: Bramblejaw warns with the bosses' red fangs (2026-12-23)
+ROWS += [
+    ("Bramblejaw! Click it to target it, then use your attack spell (on your action bar, or say its words). When red fangs close in on the ground around it, step away. Heal yourself when your health drops below half.",
+     "Bramblejaw! Clique nele para mirá-lo e use seu feitiço de ataque (na barra de ações, ou diga as palavras dele). Quando presas vermelhas se fecharem no chão em volta dele, afaste-se. Cure-se quando sua vida cair abaixo da metade.",
+     "¡Bramblejaw! Haz clic en él para fijarlo como objetivo y usa tu hechizo de ataque (en tu barra de acciones, o di sus palabras). Cuando unos colmillos rojos se cierren en el suelo a su alrededor, apártate. Cúrate cuando tu vida baje de la mitad."),
+    ("Bramblejaw is about to stomp: step two tiles away from it, off the red fangs, then come back and hit it.",
+     "Bramblejaw vai pisotear: afaste-se dois passos dele, saia das presas vermelhas, depois volte e bata nele.",
+     "Bramblejaw va a pisotear: apártate dos casillas de él, fuera de los colmillos rojos, y luego vuelve a golpearlo."),
+    ("Warden Ketta pulls you out just in time. Heal sooner (your heal spell is on the action bar), step off the red fangs, and step on the red glowing stone to try again.",
+     "Warden Ketta tira você bem a tempo. Cure-se mais cedo (seu feitiço de cura está na barra de ações), saia das presas vermelhas e pise na pedra vermelha brilhante para tentar de novo.",
+     "Warden Ketta te saca justo a tiempo. Cúrate antes (tu hechizo de curación está en la barra de acciones), sal de los colmillos rojos y pisa la piedra roja brillante para intentarlo de nuevo."),
+    ("Bramblejaw rears up! Step back!", "Bramblejaw empina! Para trás!", "¡Bramblejaw se encabrita! ¡Atrás!"),
+]

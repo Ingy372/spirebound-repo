@@ -50,3 +50,20 @@ SpireTest.add("need a target: target spells are hinted, other words are not", fu
 	SpireTest.eq(SpireSpells.isHinted(SpireSpells.hinted.frost, "frost is cold"), false, "ordinary chat passes")
 	SpireTest.eq(SpireSpells.isHinted(SpireSpells.hinted.dewfall, "dewfall"), false, "a heal needs no target")
 end)
+
+SpireTest.add("proving: Bramblejaw's stomp warns with the bosses' danger mark for 2.5 s and lands on the 3x3 (the lead, 2026-12-23)", function()
+	SpireTest.eq(SpireProving.STOMP_WARN_MS, 2500, "a gentle 2.5 s warning")
+	SpireTest.eq(SpireBoss.WARN_DANGER, SpireFx and SpireFx.BOSS_DANGER or SpireBoss.WARN_DANGER, "the same mark as every boss")
+	local real, seen = SpireBoss.telegraph, nil
+	SpireBoss.telegraph = function(id, spec) seen = spec end
+	local ok, err = pcall(function()
+		local c = WorldPoints["proving_pit_1_boss"]
+		local boss = Game.createMonster("Bramblejaw", c, false, true)
+		SpireTest.eq(boss ~= nil, true, "Bramblejaw made")
+		SpireProving.stompNow(boss, {})
+		boss:remove()
+	end)
+	SpireBoss.telegraph = real
+	if not ok then error(err) end
+	SpireTest.eq(seen ~= nil and #seen.danger == 9 and seen.ms == 2500 and seen.max == -SpireProving.STOMP_MAX, true, "the 3x3 marked, 2.5 s, its own damage")
+end)

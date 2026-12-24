@@ -8,7 +8,8 @@ SpireProving = SpireProving or {
 	PITS = 3,
 	TIME_LIMIT = 300, -- seconds in a pit before the Warden calls it off
 	STOMP_EVERY = 7, -- seconds between Bramblejaw's stomps
-	STOMP_WARN_MS = 1200, -- red smoke first, then the hit: long enough for a new player to step away
+	STOMP_WARN_MS = 2500, -- the bosses' own danger mark (red fangs) first, then the hit: every later boss warns the
+	-- same way, so the first boss teaches the sign (the lead, 2026-12-23; gentle: 2.5 s, not the 2 s of later bosses)
 	STOMP_MIN = 10, STOMP_MAX = 18,
 	REWARD_GOLD = 150,
 	pits = {}, -- i -> { pid, boss, t, stomp }
@@ -134,7 +135,7 @@ function SpireProving.enter(player)
 	player:teleportTo(to)
 	to:sendMagicEffect(CONST_ME_TELEPORT)
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Bramblejaw! Click it to target it, then use your attack spell (on your action bar, or say its words). "
-		.. "When red smoke rises around it, step away. Heal yourself when your health drops below half.")
+		.. "When red fangs close in on the ground around it, step away. Heal yourself when your health drops below half.")
 	return true
 end
 
@@ -193,7 +194,8 @@ end
 skip:type("stepin")
 skip:register()
 
--- Bramblejaw's stomp: red smoke on the tiles around it, then a hit on anyone still standing there
+-- Bramblejaw's stomp: the danger mark on the tiles around it (SpireBoss.telegraph, as every boss), then a hit on anyone
+-- still standing there
 local think = CreatureEvent("SpireProvingThink")
 function think.onThink(creature, interval)
 	local i, pit = pitOf("boss", creature:getId())
@@ -201,40 +203,30 @@ function think.onThink(creature, interval)
 		return true
 	end
 	pit.stomp = os.time() + SpireProving.STOMP_EVERY
+	SpireProving.stompNow(creature, pit)
+	return true
+end
+think:register()
+
+-- One stomp now (the think event's timing calls it; the in-game test too)
+function SpireProving.stompNow(creature, pit)
+	pit = pit or select(2, pitOf("boss", creature:getId())) or {}
 	local c = creature:getPosition()
 	local tiles = {}
 	for dx = -1, 1 do
 		for dy = -1, 1 do
-			local p = Position(c.x + dx, c.y + dy, c.z)
-			table.insert(tiles, p)
-			p:sendMagicEffect(CONST_ME_REDSMOKE)
+			table.insert(tiles, Position(c.x + dx, c.y + dy, c.z))
 		end
 	end
 	creature:say("Bramblejaw rears up! Step back!", TALKTYPE_MONSTER_SAY)
-	-- say what to do in the Server Log too (Grok session 3: "rears up" and the red smoke didn't tell anyone where to go)
+	-- say what to do in the Server Log too (Grok session 3: "rears up" alone didn't tell anyone where to go)
 	local climber = pit.pid and Player(pit.pid)
 	if climber then
-		climber:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Bramblejaw is about to stomp: step two tiles away from it, out of the red smoke, then come back and hit it.")
+		climber:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Bramblejaw is about to stomp: step two tiles away from it, off the red fangs, then come back and hit it.")
 	end
-	local bossId = creature:getId()
-	addEvent(function()
-		local boss = Creature(bossId)
-		if not boss then
-			return
-		end
-		for _, p in ipairs(tiles) do
-			p:sendMagicEffect(CONST_ME_GROUNDSHAKER)
-			local tile = Tile(p)
-			for _, cr in ipairs(tile and tile:getCreatures() or {}) do
-				if cr:isPlayer() then
-					doTargetCombatHealth(boss, cr, COMBAT_PHYSICALDAMAGE, -SpireProving.STOMP_MIN, -SpireProving.STOMP_MAX, CONST_ME_DRAWBLOOD)
-				end
-			end
-		end
-	end, SpireProving.STOMP_WARN_MS)
-	return true
+	SpireBoss.telegraph(creature:getId(), { danger = tiles, ms = SpireProving.STOMP_WARN_MS, min = -SpireProving.STOMP_MIN,
+		max = -SpireProving.STOMP_MAX, pause = true, effect = CONST_ME_GROUNDSHAKER })
 end
-think:register()
 
 -- Winning
 local death = CreatureEvent("SpireProvingDeath")
@@ -291,7 +283,7 @@ function guard.onHealthChange(creature, attacker, primaryDamage, primaryType, se
 				p:addHealth(p:getMaxHealth())
 				p:addMana(p:getMaxMana())
 				p:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Warden Ketta pulls you out just in time. Heal sooner (your heal spell is on the action bar), "
-					.. "step out of the red smoke, and step on the red glowing stone to try again.")
+					.. "step off the red fangs, and step on the red glowing stone to try again.")
 			end
 		end, 0)
 	end
