@@ -8,6 +8,14 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+### Q195. Should a hidden boss heal once it has beaten someone and everybody is gone? (2026-12-24, roadmap PL2)
+Floor 1's hidden bosses keep their wounds for good. On a test copy Old Tusk stood at 6% health for ten minutes after beating a Vanguard, and the next character killed him in 4 seconds. So a boss can be worn down one death at a time, or finished off by a passer-by for the trophy. Fights: `reviews/floor1-miniboss-fights-2026-12-24.md`.
+- **Recommendation:** heal it to full when no player has been near it for two minutes. A group that steps back to drink keeps its progress; a new challenger gets a whole fight. Not built.
+
+### Q196. Arcanists and Mystics are hardly hurt by Floor 1's hidden bosses: leave it? (2026-12-24, roadmap PL2)
+Alone at the posted level, both beat Old Tusk, Hollowfang, the Briar Mother and the Drowned Warden in 24 to 70 seconds, mostly without a health potion. The Vanguard needs up to nearly three minutes and 7 to 22 potions for the Drowned Warden. Each pairing was tried two to four times, by testers.
+- **Recommendation:** change nothing yet. The bosses have just been given warned attacks (FB21); look again after you or Absol have fought one with a caster.
+
 ## Answered
 
 ### Q194. Floor 2's class quest armour was weaker than shop armour: raised to fit its level (2026-12-23, assumed until you answer)
