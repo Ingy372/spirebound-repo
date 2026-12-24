@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Each Floor 2 class ground hunted by its own class, and Bullrun Canyon by a party of four, in the real game client
+"""Each Floor 2 class ground hunted by its own class, and Bullrun Canyon by a party of three, in the real game client
 (R13b, 2026-12-23). A walk through a ground proves little (round 8's Gully walk took under 3 minutes): here the hunter
 stays and fights at every corner, several times over, and is never healed by a test command once it is inside.
 
     set SPIRE_CLIENT_SET=r13b        a test server of its own, never Jay's (tools/autopilot.py has its ports)
     python tools/ground_hunt.py flats [--runs 3] [--seconds 150] [--level 40]
     python tools/ground_hunt.py gully | mesa | canyon
-                                 [--home 20]         walks home at 20 mana potions left, as a player does
+                                 [--home 20]         walks home once a member is down to 20 potions, as players do
     python tools/ground_hunt.py ridge_arcanist | ridge_mystic | quarry_arcanist | quarry_mystic      Floor 1 (NR16, NF2)
 
 The hunter: the ground's middle level, Floor 2's class weapon and armour, skills between the raid tool's estimates for
@@ -114,6 +114,15 @@ def logged_out(names):
     raise SystemExit("ground_hunt: still in the game after five minutes: " + who)
 
 
+def close_clients():
+    """Close this tool's own clients, by their folder. A hunter who comes home alive may not log out right after a fight,
+    and a client only asks once: three trips stopped at the first, still in the game (2026-12-24). With the client gone
+    the server lets the character go when its fight is over (logged_out waits for that)."""
+    subprocess.run(["powershell", "-NoProfile", "-Command",
+                    "Get-Process otclient -EA SilentlyContinue | Where-Object { $_.Path -like '%s\\*' } | "
+                    "Stop-Process -Force -Confirm:$false" % AP.CLIENT], capture_output=True)
+
+
 def outside(gate, i):
     dx, dy = RP.OFFS[i]
     return [gate[0] + (dx if i else 0), gate[1] + (dy if i else 0), gate[2]]
@@ -162,34 +171,49 @@ def read(tag):
     return f, (f.read_text(encoding="utf-8", errors="replace").splitlines() if f else [])
 
 
-def trip(g, tag, seconds, wp, planner):
-    """--home n: one hunter sent on in short moves; after each it counts its mana potions, and at n it walks out by the
-    gate it came in by. Returns what it did, in one line."""
-    def go(at, steps):
-        plan = AP.plan_steps({"steps": [{"do": "jump", "to": list(at)}] + steps}, wp, planner)[1:]
-        RP.cp("party", json.dumps({tag: plan}), "--noshot")
-        lines = read(tag)[1]
-        left = 70
-        for ln in lines:
-            m = re.search(r"Using (?:one of (\d+) |the last )mana potion", ln)
-            left = int(m.group(1) or 1) - 1 if m else left
-        return left, any("DEATH at" in ln for ln in lines)
-    at, left, dead = g["gate"], 70, False
+def stock(tag, voc, start):
+    """How many of the potion a member lives on it still carries, by the game's own words: health for the Ranger, mana
+    for the others (the Vanguard's area attacks hold a crowd down, the casters stand behind their mana)."""
+    kind, left = "health" if voc == 3 else "mana", start
+    for ln in read(tag)[1]:
+        m = re.search(r"Using (?:one of (\d+) |the last )(?:strong )?" + kind + " potion", ln)
+        left = int(m.group(1) or 1) - 1 if m else left
+    return left
+
+
+def trip(g, plan, seconds, wp, planner):
+    """--home n: the hunter (or the leader, its party following) is sent on in short moves; after each the potions are
+    counted, and when any member is down to n it walks out by the gate it came in by. Returns what it did, in one line."""
+    lead, party = g["team"][0][0], len(g["team"]) > 1
+    begin = {m[0]: 70 if g.get("real") else SUPPLY[m[3]][0 if m[3] == 3 else 1][1] for m in g["team"]}
+
+    def go(at, steps, first=()):
+        todo = AP.plan_steps({"steps": [{"do": "jump", "to": list(at)}] + steps}, wp, planner)[1:]
+        if party:                                        # as in moves(): the leader waits for its party after every leg
+            todo = [s for st in todo for s in ([st, {"do": "watch", "seconds": 4}] if st["do"] == "walk" else [st])]
+        RP.cp("party", json.dumps({lead: list(first) + todo}), "--noshot")
+        left = {m[1]: stock(m[0], m[3], begin[m[0]]) for m in g["team"]}
+        dead = [m[1] for m in g["team"] if any("DEATH at" in ln for ln in read(m[0])[1])]
+        return left, dead
+    at, left, dead, first = g["gate"], {}, [], plan[lead][:3] if party else ()
     for s in g["spots"]:
         here = [{"do": "walk", "to": s, "note": s, "timeout": 240}]
         for _ in range(1 if s.startswith("camp_") else max(1, seconds // 50)):
             left, dead = go(at, here + [{"do": "watch", "seconds": 5} if s.startswith("camp_") else
-                                        {"do": "hunt", "seconds": 50, "radius": 7}])
-            at, here = wp[s], []
-            if dead or left <= g["home"]:
+                                        {"do": "hunt", "seconds": 50, "radius": 7}], first)
+            at, here, first = wp[s], [], ()
+            if dead or min(left.values()) <= g["home"]:
                 break
-        if dead or left <= g["home"]:
+        if dead or min(left.values()) <= g["home"]:
             break
+    say = lambda d: ", ".join(f"{k} {v}" for k, v in d.items())
     if dead:
-        return f"died hunting at {s} with {left} mana potions"
+        return f"{' and '.join(dead)} died hunting at {s} (potions left: {say(left)})"
     turned = left
-    left, dead = go(at, [{"do": "walk", "to": list(g["gate"]), "note": "home", "timeout": 240}, {"do": "watch", "seconds": 5}])
-    return f"turned home from {s} with {turned} mana potions, " + ("DIED on the way" if dead else "out by the gate") + f" with {left}"
+    left, dead = go(at, [{"do": "walk", "to": list(g["gate"]), "note": "home", "timeout": 240},
+                         {"do": "watch", "seconds": 15 if party else 5}])
+    return (f"turned home from {s} (potions left: {say(turned)}), "
+            + (f"{' and '.join(dead)} DIED on the way" if dead else "out by the gate") + f" ({say(left)})")
 
 
 def potions(lines, given):
@@ -248,7 +272,7 @@ def main(argv):
     name = argv[0]
     g = dict(GROUNDS[name])
     g["level"] = opt("--level", g["level"])
-    if "--home" in argv:                                 # walk out by the gate once n mana potions are left (one hunter)
+    if "--home" in argv:                                 # walk out by the gate once a member is down to n potions
         g["home"] = opt("--home", 20)
     runs, seconds = opt("--runs", 3), opt("--seconds", 150)
     OUT.mkdir(parents=True, exist_ok=True)
@@ -279,8 +303,7 @@ def main(argv):
             subprocess.Popen([sys.executable, str(ROOT / "tools" / "claude_play.py"), "party", json.dumps({t: plan[t]}), "--noshot"],
                              cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         if g.get("home"):
-            print("  " + trip(g, tags[0], seconds, wp, planner), flush=True)
-            plan[tags[0]] = []                           # its moves were made on the way: no list by place
+            print("  " + trip(g, plan, seconds, wp, planner), flush=True)
         else:
             print(RP.cp("party", json.dumps({tags[0]: plan[tags[0]]}), "--noshot").strip()[-700:], flush=True)
         for t in tags:
@@ -288,7 +311,7 @@ def main(argv):
         time.sleep(15)
         for t in tags:
             voc = next(m[3] for m in g["team"] if m[0] == t)
-            r = verdict(t, plan[t], (266, 268) if g.get("real") else (SUPPLY[voc][0][0], SUPPLY[voc][1][0]))
+            r = verdict(t, [] if g.get("home") and t == tags[0] else plan[t], (266, 268) if g.get("real") else (SUPPLY[voc][0][0], SUPPLY[voc][1][0]))
             f, _ = read(t)
             if f:
                 shutil.copy(f, OUT / f"{name}{'_home' if g.get('home') else ''}_{run}_{t}.txt")
@@ -303,6 +326,7 @@ def main(argv):
                   + ("; NOT TRUSTED: refused potions it still carried" if r["struck"] > 3 else ""), flush=True)
             for p in r["places"]:
                 print("    " + p, flush=True)
+        close_clients()
         time.sleep(75)                                   # the character is out of the game before its skills are set again
     print(f"ground_hunt {name}: {'PASS' if deaths == 0 and not untrusted else 'FAIL'} ({deaths} deaths in {runs} runs, "
           f"{untrusted} not to be trusted)")
