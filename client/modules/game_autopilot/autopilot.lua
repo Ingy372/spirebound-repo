@@ -1333,7 +1333,10 @@ function handlers.assist(player)
             -- (a tank without the spell)
             for _, m in ipairs(monsters(player)) do
                 if step.boss and m.c:getName():lower() == step.boss:lower() and not stepData.tankHas then
-                    if dist(m.c:getPosition(), lp) <= 1 then
+                    -- (raid Aurochs, 2026-12-23: the boss stood 2 off the tank, so 26 Rally Cries never counted and
+                    -- seven members watched the tank fight alone for 9.5 minutes) Rally Cry reaches 3 tiles: within
+                    -- 3 of the tank, as the spell does
+                    if dist(m.c:getPosition(), lp) <= 3 then
                         stepData.tankNear = stepData.tankNear or now()
                         local rallied = (rallyHeard[step.leader] or 0) >= stepT
                         if rallied or now() - stepData.tankNear >= 6 then
@@ -1356,7 +1359,8 @@ function handlers.assist(player)
                 local ms = monsters(player)
                 if #ms > 0 and now() - (stepData.whyAt or 0) > 5 then
                     stepData.whyAt = now()
-                    log('assist: not attacking with ' .. #ms .. ' in sight: ' .. (near and 'none within ' .. radius ..
+                    local held = step.boss and not stepData.tankHas and ' (the boss is left to the tank until it has it)' or ''
+                    log('assist: not attacking with ' .. #ms .. ' in sight' .. held .. ': ' .. (near and 'none within ' .. radius ..
                         ' of the leader (nearest ' .. dist(ms[1].c:getPosition(), lp) .. ' off)' or 'more than ' .. leash ..
                         ' from the leader (' .. dist(me, lp) .. '), going to it'))
                 end
