@@ -52,6 +52,8 @@ When a tester steps off a marked tile it first tells the server to stop followin
 
 How sure: on the test copy the target was lost at every step aside, about 1.9 s before Old Tusk's charge landed, and the fight was won in 60 s when the copy handed the target straight back (the "worked round" results). The older server source we keep (`legacy/`) clears the attack in the same function; the source of our present engine was not checked. A player who steps aside with the arrow keys sends no such message. The same lines are in the testers' other dodges, so boss fights by testers since 8 December may read worse than the bosses are. The fix is open as NR17.
 
+**Fixed 2026-12-24 (NR17).** The first fix (ddcfa11e) kept the target but undid the step: 13 of 13 charges hit. The second (56c0575f) no longer sends "stop following" during a fight. On a plain test copy a level 15 Vanguard then won 3 of 3 against Old Tusk (168, 168, 210 s), was hit by 2 of 42 charges and never lost its target. Every boss's latest result: `docs/playtests/2026-12-24-pl2-boss-table.md`.
+
 ## Findings
 
 1. A hidden boss that beats someone keeps its wounds for good: Old Tusk stood at 6% for ten minutes and the next character killed him in 4 s. Already fixed when this was written (de43ad39): a boss nobody has fought for 60 seconds is whole again. The test copy these fights ran on did not show it. Q195 is closed.
