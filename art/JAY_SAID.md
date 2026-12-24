@@ -146,3 +146,9 @@ For anything Jay judges by eye (an outfit, an addon, a mount, a boss, a shop loo
 - [ ] "the rocks falling for skybrand looks little out of place."
 - [ ] "water ring also looks out of place."
 - He also said, on approving the redraws for installing: "i dont have any desired look. i just want it to look like additional effects that players have never seen for custom spells" and "i would want to see everything in game before giving final approval." Rule: no spell look is final until Jay has seen it play in the game (the effect filmer, art/workbench/fxcap.py).
+
+## 2026-12-23, the seven redrawn spell effects seen in game: Jay's answer
+
+- "volt strike has a weird pause on it. as long as that doesnt happen when actually casting the spell its fine. skybrand the rocks on the old one you originally made were better, i just had issue with the circles. the warning on the new one is better, if you can bring the rock fall back from the old one. everything else on spells is approved."
+- Rule: when Jay sends a spell back, find out which piece of it he means before redrawing everything it shows. Skybrand's fault was the warning circles, not the rocks; the rocks were redrawn for nothing and went back to the first drawing.
+- Rule: a film of two spells cast one after the other reads as one spell with a pause. Film each spell alone, and say on the page when a clip holds more than one cast.
