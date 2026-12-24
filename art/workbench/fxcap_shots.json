@@ -1203,8 +1203,9 @@
    "order": 460,
    "class": "A",
    "title": "Ember Strike (class basic)",
-   "says": "What the Arcanist's Ember Strike looks like: the bolt in flight and the hit",
+   "says": "What the Arcanist's Ember Strike looks like: the bolt in flight and the hit (a level 30 character, before the spell's stronger looks at level 50)",
    "setup": [
+    "/pilot level 30",
     "/pilot heal"
    ],
    "cast": [
@@ -1222,8 +1223,9 @@
    "order": 461,
    "class": "A",
    "title": "Volt Strike (class basic)",
-   "says": "What the Arcanist's Volt Strike looks like: the spark in flight and the hit",
+   "says": "What the Arcanist's Volt Strike looks like: the spark in flight and the hit (a level 30 character, before the spell's stronger looks at level 50)",
    "setup": [
+    "/pilot level 30",
     "/pilot heal"
    ],
    "cast": [
@@ -1241,8 +1243,9 @@
    "order": 462,
    "class": "M",
    "title": "Frost Strike (class basic)",
-   "says": "What the Mystic's Frost Strike looks like: the shard in flight and the hit",
+   "says": "What the Mystic's Frost Strike looks like: the shard in flight and the hit (a level 30 character, before the spell's stronger looks at level 50)",
    "setup": [
+    "/pilot level 30",
     "/pilot heal"
    ],
    "cast": [
@@ -1260,8 +1263,9 @@
    "order": 463,
    "class": "M",
    "title": "Thorn Strike (class basic)",
-   "says": "What the Mystic's Thorn Strike looks like: the thorn in flight (its hit is the Thorn Burst we already have)",
+   "says": "What the Mystic's Thorn Strike looks like: the thorn in flight (its hit is the Thorn Burst we already have) (a level 30 character, before the spell's stronger looks at level 50)",
    "setup": [
+    "/pilot level 30",
     "/pilot heal"
    ],
    "cast": [
@@ -1279,8 +1283,9 @@
    "order": 464,
    "class": "R",
    "title": "Piercing Shot (class basic)",
-   "says": "What the Ranger's Piercing Shot looks like: the arrow in flight and the hit",
+   "says": "What the Ranger's Piercing Shot looks like: the arrow in flight and the hit (a level 30 character, before the spell's stronger looks at level 50)",
    "setup": [
+    "/pilot level 30",
     "/pilot heal"
    ],
    "cast": [

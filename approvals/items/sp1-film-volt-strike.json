@@ -1,0 +1,16 @@
+{
+  "id": "sp1-film-volt-strike",
+  "title": "Volt Strike in the game: today's look beside the redrawn one",
+  "kind": "art",
+  "date": "2026-12-24",
+  "status": "open",
+  "ask": "What the Arcanist's Volt Strike looks like when cast at a monster: the spark flying and the hit. Left is today (Tibia's own energy ball and purple spark), right is ours redrawn to Tibia's measured manner. Filmed on a test server; not in the game.",
+  "recommend": "Judge whether the right one now belongs in the same game. The monster stands near the bottom edge of the right film.",
+  "old": [
+    ".local/review/fx_hand/ingame/today_volt.gif"
+  ],
+  "new": [
+    ".local/review/fx_hand/ingame/new_volt.gif"
+  ],
+  "pictures": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "sp1-film-piercing-shot",
+  "title": "Piercing Shot in the game: today's look beside the redrawn one",
+  "kind": "art",
+  "date": "2026-12-24",
+  "status": "open",
+  "ask": "What the Ranger's Piercing Shot looks like: the arrow flying and the hit. Left is today (the long golden arrow and Tibia's green hit), right is the plain trail arrow and our green-gold strike. Filmed on a test server; not in the game.",
+  "recommend": "The new hit is small; say if it should be bigger.",
+  "old": [
+    ".local/review/fx_hand/ingame/today_arrow.gif"
+  ],
+  "new": [
+    ".local/review/fx_hand/ingame/new_arrow.gif"
+  ],
+  "pictures": []
+}

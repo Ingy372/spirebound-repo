@@ -1,0 +1,16 @@
+{
+  "id": "sp1-film-thorn-strike",
+  "title": "Thorn Strike in the game: today's look beside the redrawn thorn",
+  "kind": "art",
+  "date": "2026-12-24",
+  "status": "open",
+  "ask": "What the Mystic's Thorn Strike looks like: left is today (Tibia's earth missile), right is our bramble thorn in flight. The hit is the Thorn Burst you already passed, in both. Filmed on a test server; not in the game.",
+  "recommend": "Only the thing in flight differs; it is on screen for a fraction of a second.",
+  "old": [
+    ".local/review/fx_hand/ingame/today_thorn.gif"
+  ],
+  "new": [
+    ".local/review/fx_hand/ingame/new_thorn.gif"
+  ],
+  "pictures": []
+}
