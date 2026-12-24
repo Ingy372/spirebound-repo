@@ -474,8 +474,11 @@ def raid_party_class(PT, HD):
             # (2026-12-24) "short" is what ready_up checks (PT.readiness): the Gate Hound's fight left the tank one mana
             # potion under the 8 it wants, needs_town did not send it, and the run stopped "not ready"
             def short(t):
-                least = HD.SUPPLY[t.cls]
-                return any("potions" in x for x in PT.readiness(t.st or {}, min(least[0], 5), min(least[1], 10)))
+                # with a margin: the tank stocked to exactly the 8 mana potions ready_up wants drank one on the way back
+                # and the run stopped again; below half a boss trip's load (BOSS_LOAD) it goes to town
+                least, load = HD.SUPPLY[t.cls], PT.BOSS_LOAD.get(t.cls, (10, 10))
+                want_hp, want_mp = max(min(least[0], 5), load[0] // 2), max(min(least[1], 10), load[1] // 2)
+                return any("potions" in x for x in PT.readiness(t.st or {}, want_hp, want_mp))
 
             def fn(t):
                 if t.needs_town() or short(t):
