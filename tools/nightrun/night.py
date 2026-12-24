@@ -262,8 +262,9 @@ def run(argv):
         HD._places["NPC Alchemist Ivo"] = UNREACHABLE
         HD._places["NPC Quartermaster Bryn"] = UNREACHABLE
     from_level = opt(argv, "--from-level")
-    if opt(argv, "--grounds"):                   # (NF2, 2026-12-24) every lap on these grounds, least-played first
-        HD.ONLY_GROUNDS = tuple(opt(argv, "--grounds").split(","))
+    only = opt(argv, "--grounds")                # (NF2, 2026-12-24) every lap on these grounds, least-played first
+    if only:
+        HD.ONLY_GROUNDS = tuple(only.split(","))
     floor = int(opt(argv, "--floor", 1))
     if floor != 1 and not from_level:
         print("nightrun: --floor needs --from-level (a band run); the climb starts on Floor 1")
