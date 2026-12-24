@@ -1,0 +1,14 @@
+{
+  "id": "pl6-batch18-fish-brews-scroll",
+  "title": "Nine item pictures: Floor 1's six fish, the horn brew, the crown draught and the Mastery Respec Scroll",
+  "kind": "art",
+  "date": "2026-12-24",
+  "status": "open",
+  "ask": "Do these nine look good? Each fish, brew and the scroll gets its own picture instead of a Tibia fish, potion or scroll.",
+  "recommend": "Approve. The lead has passed them as fitting beside Tibia's items; they go into the game on your yes.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/items_pl6/batch18_finished.png"
+  ]
+}

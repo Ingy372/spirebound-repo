@@ -2523,15 +2523,22 @@ def _(s):
 
 @fin("river perch", "item_river_perch", None)
 def _(s):
-    """Silhouette: a deep-bodied olive perch lying level, a tall spiked back fin like a comb, five dark bars down its
-    side and red belly fins. Tibia's green perch lies on the slant and is plain; ours wears its bars."""
-    at = fishbody(s, PERCH, (2.6, 17), (24, 17), 6.4, tl=5.6, tw=5.0)
-    s.poly([at(0.3, -1), (10, 4.6), (12, 8), (14, 3.6), (16, 8), (18, 4.6), (19.6, 9), at(0.78, -1)], PERCH, lo=1, hi=4)   # the spiked fin
-    for t in (0.34, 0.46, 0.58, 0.7, 0.82):
-        a, b = at(t, -0.9), at(t + 0.03, 0.2)
-        s.px(path([(round(a[0]), round(a[1])), (round(b[0]), round(b[1]))]), PERCH, 0).o(ol=False)   # the bars
-    s.poly([at(0.36, 0.9), (10, 27), (14, 24.6)], CREST, lo=3, hi=7)                        # red fins
-    s.poly([at(0.66, 0.9), (17, 25), (20, 22.6)], CREST, lo=3, hi=6)
+    """Silhouette: a long olive perch in the same slanted side lie as the trout, nose down-left and tail up-right, a
+    spiked back fin in two sails, four clear dark bars across its side and red lower fins and tail tip."""
+    PERCHY = R((26, 44, 18), (232, 236, 150), (134, 158, 62))
+    at = fishbody(s, PERCHY, (3, 24), (25, 10), 4.8, bend=-1.6, tl=5.4, tw=4.2)
+    a, b, c, d = at(0.28, -1), at(0.52, -1), at(0.58, -1), at(0.8, -1)
+    s.poly([a, (a[0] - 1.0, a[1] - 5.4), (a[0] + 2.4, a[1] - 4.4), (a[0] + 2.6, a[1] - 7.0), (b[0] - 0.4, b[1] - 4.6), b], PERCHY, lo=1, hi=4)   # the spiked sail
+    s.poly([c, (c[0] + 0.6, c[1] - 3.6), (d[0], d[1] - 2.0), d], PERCHY, lo=1, hi=4)        # the soft sail
+    for t in (0.34, 0.47, 0.6, 0.73):
+        p, q = at(t, -0.95), at(t + 0.02, 0.1)
+        s.px(path([(round(p[0]), round(p[1])), (round(q[0]), round(q[1]))]), FELT, 1).o(ol=False)   # the bars
+    for t, size in ((0.34, 3.6), (0.56, 3.0)):
+        x, y = at(t, 1)
+        s.poly([(x, y), (x + 0.4, y + size), (x + 3.0, y + size * 0.4), (x + 2.6, y - 0.6)], CREST, lo=3, hi=7)   # red lower fins
+    x, y = at(1.0)
+    s.px([(round(x + 3), round(y + 1)), (round(x + 4), round(y + 2)), (round(x + 1), round(y - 4))], CREST, 6).o(ol=False)   # red in the tail
+    s.px([(round(at(0.12, -0.3)[0]), round(at(0.12, -0.3)[1]) - 1)], GOLD, 7).o(ol=False)   # the gold eye ring
 
 
 @fin("silver carp", "item_silver_carp", None)
@@ -2551,18 +2558,24 @@ def _(s):
 
 @fin("mudskipper", "item_mudskipper", None)
 def _(s):
-    """Silhouette: a stubby mud-brown fish lying on its belly with its head lifted, two goggle eyes standing on top of
-    its head, one arm-like fin planted in front and a red-spotted sail fin on its back. Tibia's shrimp it is not."""
-    at = fishbody(s, MUDSKIP, (4, 18), (25, 23), 4.6, bend=-1.0, tl=4.6, tw=3.0)
-    s.poly([at(0.34, -1), (14, 8), (18, 10), at(0.66, -1)], MUDSKIP, lo=2, hi=6)            # the sail fin
-    s.px([(14, 11), (16, 12), (15, 14)], CREST, 5).o(ol=False)
-    s.poly([at(0.3, 0.9), (7, 27), (4, 28.6), (10, 28.6), (12, 25)], MUDSKIP, lo=1, hi=5)   # the arm fin
-    for x in (6, 10):                                                                      # the goggle eyes
-        s.ell(x, 13.4, 2.1, 2.1, MUDSKIP, lo=4, hi=7)
-        s.px([(x, 13)], FELT, 0).o(ol=False)
-    s.px(path([(4, 20), (8, 21)]), MUDSKIP, 0).o(ol=False)                                 # the wide mouth
-    s.px([(17, 20), (20, 22), (14, 19)], MUDSKIP, 1).o(ol=False)                           # mud spots
-    s.px([(18, 29), (23, 30), (27, 28)], MUD, 4)
+    """Silhouette: a low long wet-grey fish flat on its belly, a blunt head at the left with two bulging eyes standing
+    on top, a tall sail fin raised on its back, two front fins planted like little arms, pale speckles all over."""
+    WETMUD = R((34, 38, 40), (214, 222, 214), (112, 120, 116))
+    s.poly([(2, 21), (3, 17.6), (7, 16), (14, 16.6), (22, 19), (27, 21.6), (27, 23.6), (20, 25), (10, 25.4), (4, 24.6)], WETMUD, lo=2, hi=7)   # the body
+    s.poly([(26, 21), (31, 18), (30, 22.6), (31, 26.6), (26, 24)], WETMUD, lo=1, hi=5)       # the tail
+    s.poly([(12, 16.6), (13, 7), (16, 9.6), (18, 7.6), (20, 11), (21.6, 18.6)], WETMUD, lo=1, hi=5)   # the raised sail
+    s.px(path([(14, 9), (14, 15)]) + path([(17, 10), (18, 16)]), WETMUD, 0).o(ol=False)     # its rays
+    s.px([(15, 11), (19, 12), (16, 14)], GLASSBLUE, 6).o(ol=False)                          # its blue flecks
+    for x in (4.6, 8.6):                                                                    # the bulging eyes
+        s.ell(x, 14.0, 2.4, 2.6, STRAW, lo=4, hi=7)
+        s.px([(round(x), 14), (round(x), 13)], FELT, 0).o(ol=False)
+    s.px(path([(2, 21), (7, 22)]), WETMUD, 0).o(ol=False)                                   # the wide mouth
+    s.poly([(8, 23), (12, 23.6), (9, 28.6), (4, 29.6), (5, 27.6)], WETMUD, lo=2, hi=6)      # the near arm
+    s.px([(3, 30), (5, 30), (7, 29)], WETMUD, 7)                                            # its fingers
+    s.poly([(14, 24.6), (17, 24.6), (17, 28.6), (13, 29.6)], WETMUD, lo=1, hi=4)            # the far arm
+    s.stroke([(5, 18), (13, 18.6), (22, 21)], 1.8, w=0.7)                                   # the wet shine
+    s.px([(10, 20), (13, 22), (16, 20), (19, 23), (22, 22), (7, 19), (24, 23)], WHITE, 6).o(ol=False)   # pale speckles
+    s.px([(21, 29), (25, 30), (28, 29)], MUD, 4)
 
 
 @fin("golden trout", "item_golden_trout", None)
