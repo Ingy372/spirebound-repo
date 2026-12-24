@@ -463,8 +463,10 @@ class Pages:
             f"a level, at most {n(justice['bountyMax'])}).</li>"
             f"<li>Again within {mins(justice['again'])}: a <b>Hunt</b>. The predators glow for {justice['huntMinutes']} minutes; killing one pays "
             f"{n(justice['huntPay'])} gold and gives no skull.</li>"
-            f"<li>A third time: the Warden-Mage hunts the guild's members for {justice['wardenMinutes']} minutes.</li></ol>"
-            "<p>Every step is written down with its evidence, and the server owner can cancel it.</p>"
+            + (f"<li>A third time: a warden of the Spire hunts the guild's members for {justice['wardenMinutes']} minutes.</li></ol>"
+               if self.is_hidden("Warden-Mage") else    # (the Warden-Mage lives on a floor not yet open: never named early)
+               f"<li>A third time: the Warden-Mage hunts the guild's members for {justice['wardenMinutes']} minutes.</li></ol>")
+            + "<p>Every step is written down with its evidence, and the server owner can cancel it.</p>"
             "<h2>New-player protection</h2>"
             f"<p>Below <b>level {prot_base}</b> nobody can attack you and you cannot attack anyone. The line grows as more floors open "
             f"(a quarter, {pct(prot_share)}, of the highest open floor's top level, never below {prot_base}). "
@@ -618,6 +620,10 @@ class Pages:
         if not hl:
             raise Missing("companions.lua: the hire's day (SC.HIRE_LIFE) moved")
         hire_life = int(hl.group(1)) * int(hl.group(2))
+        lw = re.search(r"DEATH_SCREEN = (\d+)", (SCRIPTS / "party_rules.lua").read_text(encoding="utf-8"))    # KL1: the dead leader's grace
+        if not lw:
+            raise Missing("party_rules.lua: the death-screen wait (DEATH_SCREEN) moved")
+        lead_wait = int(lw.group(1))
         boss_range = int(b.group(1))
         mratio = val("mentor.lua", r"RATIO\s*=\s*([\d.]+)")
         mpass = val("mentor.lua", r"PASS_ON\s*=\s*([\d.]+)")
@@ -660,6 +666,11 @@ class Pages:
                 "Logged-out time doesn't count either; the hire ends when your hour is up, "
                 f"{'a day' if hire_life == 86400 else mins(hire_life)} after you hired it (used or not), when you die, or when you say "
                 "<code>!dismiss</code>.</p>"
+                + "<h2>When the leader is gone</h2><p>A leader who logs out hands the lead to the member who joined the party "
+                "first. The same happens when the leader dies and does not come back: a dead member gets "
+                f"{mins(lead_wait)} on the death screen, then drops out of the party as if they had logged out, and the "
+                "longest-standing member leads. Shared experience, joining and leaving all work again at once, and the party's "
+                "kills keep counting for everyone's tasks.</p>"
                 + "<h2>The floor boss's private hall</h2><p>A party leader at the top of the labyrinth can say <code>!private</code> "
                 "to fight the floor boss in a hall of the party's own, after the first kill (see "
                 '<a href="wiki/mech-floor-unlocks.html">floor unlocks</a>).</p>'
