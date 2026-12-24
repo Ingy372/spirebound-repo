@@ -620,6 +620,146 @@
    ],
    "seconds": 3,
    "length": 1500
+  },
+  {
+   "name": "r424_heavy2",
+   "order": 424,
+   "class": "V",
+   "title": "Heavy Strike rank 2",
+   "says": "Heavy Strike rank 2",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "heavy strike",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.6,
+   "length": 1500
+  },
+  {
+   "name": "r425_heavy3",
+   "order": 425,
+   "class": "V",
+   "title": "Heavy Strike rank 3",
+   "says": "Heavy Strike rank 3",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "heavy strike",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.6,
+   "length": 1500
+  },
+  {
+   "name": "r426_whirl2",
+   "order": 426,
+   "class": "V",
+   "title": "Whirlwind rank 2",
+   "says": "Whirlwind rank 2",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "whirlwind",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.6,
+   "length": 1500
+  },
+  {
+   "name": "r427_whirl3",
+   "order": 427,
+   "class": "V",
+   "title": "Whirlwind rank 3",
+   "says": "Whirlwind rank 3",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "whirlwind",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.6,
+   "length": 1500
+  },
+  {
+   "name": "r436_pierce2",
+   "order": 436,
+   "class": "R",
+   "title": "Piercing Shot rank 2",
+   "says": "Piercing Shot rank 2",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "piercing shot",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.6,
+   "length": 1500
+  },
+  {
+   "name": "r442_frost2",
+   "order": 442,
+   "class": "M",
+   "title": "Frost Strike rank 2",
+   "says": "Frost Strike rank 2",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "frost strike",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.6,
+   "length": 1500
+  },
+  {
+   "name": "r425_alone",
+   "order": 425.5,
+   "class": "V",
+   "title": "425 alone",
+   "says": "425 and 427 played alone",
+   "monsters": 0,
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "/pilot fx 425 3 2"
+    }
+   ],
+   "seconds": 3,
+   "length": 2000,
+   "tiles": [
+    9,
+    7
+   ],
+   "at": [
+    3,
+    0
+   ]
   }
  ],
  "scene": {
