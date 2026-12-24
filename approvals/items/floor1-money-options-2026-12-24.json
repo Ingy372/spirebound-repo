@@ -1,0 +1,12 @@
+{
+  "id": "floor1-money-options-2026-12-24",
+  "title": "Floor 1 money: do the level-20 grounds pay for a solo hunter's potions?",
+  "kind": "design",
+  "date": "2026-12-24",
+  "status": "open",
+  "ask": "The night testers lost gold on almost every level-20 ground. Checked: the grounds drop the coins they were built to (within 10%), but the testers left about 72% of them on the bodies because their gold bag was full, and they drink about twice what a careful player would. A player who picks up their coins makes 5,700 to 10,500 gold an hour there even drinking that much. Three ways: (1) change nothing in the game, fix the testers and measure again; (2) also turn every 100 gold looted into a platinum coin automatically so real players don't lose coins to a full bag; (3) cheaper potions or more coins (cheaper potions save about 300 to 500 gold an hour; 25% more coins pushes the money grounds half again over Floor 1's target). The whole page: docs/reviews/2026-12-24-floor1-money-options.md",
+  "recommend": "Option 1 now, plus option 2 as a small change for real players. Nothing in the game's prices or drops changes.",
+  "old": [],
+  "new": [],
+  "pictures": []
+}
