@@ -3,12 +3,16 @@
   "title": "Floor 1 class gear: eight weapons and four armours, each beside the Tibia item it wears today",
   "kind": "art",
   "date": "2026-12-24",
-  "status": "open",
+  "status": "answered",
   "ask": "Approve to install, or name the ones to send back.",
   "recommend": "Approve all twelve.",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/items_pl6/floor1gear_finished_lead.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve pl6-floor1-class-gear (wands, rods, bows, and crossbows will need a strike animation to match the weapon)",
+    "date": "2026-12-24"
+  }
 }

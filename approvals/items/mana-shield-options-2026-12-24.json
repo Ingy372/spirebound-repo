@@ -3,10 +3,14 @@
   "title": "Casters' mana shield: is it too expensive to hold?",
   "kind": "design",
   "date": "2026-12-24",
-  "status": "open",
+  "status": "answered",
   "ask": "The Mystic lost about 27,500 of 30,750 mana drunk to hits through Mist Veil last night. Checked: our shield costs 20 mana to cast from level 7 and 1 mana per point of damage (0.9 and 0.8 with use); Tibia's utamo vita costs 50 mana at level 14 and 1 mana per point. So ours already costs no more than Tibia's. The drain came from the tester standing in crowds when its potions ran out (fixed for the next run). Three ways: (1) leave it and measure again with the fixed testers; (2) holding costs 0.75, 0.65, 0.55 mana a point (saves about 900 gold an hour at last night's rate); (3) a free layer: the first 20 + 2 x level points each minute cost no mana (about 2,300 gold an hour saved at level 25, a new rule to learn). The whole page: docs/reviews/2026-12-24-mana-shield-options.md",
   "recommend": "Option 1 first; if a clean run still shows the shield eating more than half a caster's loot, option 2.",
   "old": [],
   "new": [],
-  "pictures": []
+  "pictures": [],
+  "answer": {
+    "words": "approve mana-shield-options-2026-12-24",
+    "date": "2026-12-24"
+  }
 }

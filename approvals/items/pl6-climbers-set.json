@@ -3,12 +3,16 @@
   "title": "The Climber's set: four weapons and four armours, each beside the Tibia item it wears today",
   "kind": "art",
   "date": "2026-12-24",
-  "status": "open",
+  "status": "answered",
   "ask": "Approve to install, or name the ones to send back.",
   "recommend": "Approve all eight.",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/items_pl6/climbers_finished_lead.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve pl6-climbers-set",
+    "date": "2026-12-24"
+  }
 }

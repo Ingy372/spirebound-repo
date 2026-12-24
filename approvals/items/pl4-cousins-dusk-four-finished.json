@@ -3,12 +3,16 @@
   "title": "Floor 1 rare creatures, redrawn: Gloamthorn, Old Siltjaw, the Dimming Prism, the Grey Foreman",
   "kind": "art",
   "date": "2026-12-24",
-  "status": "open",
+  "status": "answered",
   "ask": "Finished standing frames (east and south), each beside the creature it replaces. Approve, or name the ones to send back.",
   "recommend": "Approve. Strongest: Old Siltjaw. The Grey Foreman's pale cracks barely show at game size.",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/pl4/cousins/cousins_dusk_four_finished.png"
-  ]
+  ],
+  "answer": {
+    "words": "approve pl4-cousins-dusk-four-finished (this is another where the orginal artwork is almost stronger than the new thats being presented. i like everything on this page, just making sure the orginal monsters, like the color sprite and green and black plant are going to be in game. there designs are cool too.",
+    "date": "2026-12-24"
+  }
 }
