@@ -417,12 +417,16 @@ SpireTest.add("floor 2 bosses: the Horn Brute's fight area holds the basin and t
 	while #queue > 0 and n < 6000 do
 		local p = table.remove(queue)
 		n = n + 1
-		if p.x < nw.x or p.x > se.x then
+		if not F2.inBox(p, nw, se) then
 			table.insert(outside, p.x .. "," .. p.y)
 		end
 		for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) do
 			local q = Position(p.x + d[1], p.y + d[2], p.z)
-			local t = not seen[key(q)] and q.y >= nw.y and q.y <= se.y and Tile(q)
+			-- every way out of the basin, north included (a charge once carried him to row 1053, past the old edge):
+			-- the walk stops only at the canyon's mouth (open land below) and in the lane north of the Pass gate
+			local gate = WorldPoints.f2_gate_pass_1
+			local lane = q.y < gate.y and q.x >= gate.x - 1 and q.x <= gate.x + 2
+			local t = not seen[key(q)] and not lane and q.y <= se.y and Tile(q)
 			if t and t:getGround() and not t:hasProperty(CONST_PROP_BLOCKSOLID) then
 				seen[key(q)] = true
 				table.insert(queue, q)
@@ -473,4 +477,19 @@ SpireTest.add("floor 2 bosses: Bull Rush In and Crown's Shadow put teal round th
 	SpireBoss.telegraph = real
 	cleanup(m, st)
 	if not ok then error(err, 0) end
+end)
+
+-- (PL2, 2026-12-23) a Horn Brute carried out of his basin by a charge is put back on his spawn point
+SpireTest.add("floor 2 bosses: the Horn Brute is held in his basin", function()
+	local nw, se = F2.passBox()
+	local home = WorldPoints.f2_field_spawn
+	local moved
+	local function fake(pos)
+		return { getPosition = function() return pos end, teleportTo = function(_, to) moved = to end }
+	end
+	moved = nil
+	SpireTest.eq(F2.holdInPass(fake(Position(2155, 1083, home.z))), false, "at his door he stays")
+	SpireTest.eq(moved, nil, "and is not moved")
+	SpireTest.eq(F2.holdInPass(fake(Position(2161, nw.y - 1, home.z))), true, "north of his basin he is moved")
+	SpireTest.eq(moved and moved.x == home.x and moved.y == home.y, true, "back to his spawn point")
 end)

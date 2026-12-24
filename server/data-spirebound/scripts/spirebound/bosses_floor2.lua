@@ -651,13 +651,16 @@ F2.hallBox()
 -- (the basin is about 26 wide). Made from the map's own points, so no map file changes.
 F2.PASS_NW, F2.PASS_SE = "f2_pass_fight_nw", "f2_pass_fight_se"
 F2.PASS_HALF_W, F2.PASS_SOUTH = 14, 19
+-- 7 rows north of the gate: the strips beside the lane's walls run up to the tower's south wall, and a charge carried
+-- the Brute there (2026-12-23); with them inside, a climber standing there counts too
+F2.PASS_NORTH = 7
 function F2.passBox()
 	local c, gate = WorldPoints.f2_pass_arena, WorldPoints.f2_gate_pass_1
 	if not (c and gate) then
 		return nil
 	end
 	if not WorldPoints[F2.PASS_NW] then
-		WorldPoints[F2.PASS_NW] = Position(c.x - F2.PASS_HALF_W, math.min(gate.y, c.y - 12), c.z)
+		WorldPoints[F2.PASS_NW] = Position(c.x - F2.PASS_HALF_W, math.min(gate.y - F2.PASS_NORTH, c.y - 12), c.z)
 		WorldPoints[F2.PASS_SE] = Position(c.x + F2.PASS_HALF_W, c.y + F2.PASS_SOUTH, c.z)
 	end
 	return WorldPoints[F2.PASS_NW], WorldPoints[F2.PASS_SE]
@@ -682,12 +685,28 @@ function F2.holdInHall(boss)
 	return true
 end
 
+-- (PL2, 2026-12-23) the Horn Brute stays in his basin the same way: in a played fight a charge carried him to
+-- (2161,1053), past the fight area's north edge and out of the party's sight, at 2% health, and the fight reset.
+function F2.holdInPass(boss)
+	local nw, se = F2.passBox()
+	local home = WorldPoints.f2_field_spawn
+	if not (nw and home) or F2.inBox(boss:getPosition(), nw, se) then
+		return false
+	end
+	boss:teleportTo(home)
+	logger.info("[Spirebound] Horn Brute left his basin: put back on his spawn point")
+	return true
+end
+
 -- ------------------------------------------------------------------ registration
 
 SpireBoss.register("Horn Brute", {
 	floor = FLOOR, kind = "field", spawnPoint = "f2_field_spawn",
 	roomNW = F2.PASS_NW, roomSE = F2.PASS_SE,
-	onThink = function(boss, state, now) F2.stillFighting(boss, state, now); F2.bruteThink(boss, state, now) end,
+	onThink = function(boss, state, now)
+		F2.holdInPass(boss)
+		F2.stillFighting(boss, state, now); F2.bruteThink(boss, state, now)
+	end,
 	onFirstKill = function(credit)
 		if not Floors.onlyTesters(credit) and Floors.markFieldBoss(FLOOR, credit) then
 			SpireGates.open("f2_gate_pass")
