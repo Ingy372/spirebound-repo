@@ -1,5 +1,5 @@
 """The lead's sheet for a finished batch: each pick at 6x facing south and east, two to a row, with its name and a line
-on what it is. Our art only, on plain grey.  python art/npckit/batchsheet.py two|three|four ...
+on what it is. Our art only, on plain grey.  python art/npckit/batchsheet.py two|three|four|five|six [--views]
 (writes .local/review/pl5/<batch>/<batch>_6x.png; batch one's is jaysheet.py's picks/ten_for_jay_6x.png)."""
 import importlib, os, sys
 from pathlib import Path
@@ -14,6 +14,12 @@ BATCHES = {
     "three": ("batch3", "batch3", {"brisa": "A", "hollis": "A", "odila": "B", "cadoc": "A", "morwen": "A",
                                    "gethin": "C", "rhosyn": "A", "anwen": "A", "tavish": "A", "iwan": "A",
                                    "shieldbearer": "A", "mender": "A", "striker": "A"}),
+    "four": ("batch4", "batch4", {"tesk": "C", "lowen": "A", "nessa": "A", "garrow": "D", "wyn": "B", "bryce": "A",
+                                  "petrin": "A", "doral": "A", "ysolde": "A", "reyne": "A"}),
+    "five": ("batch5", "batch5", {"marrow": "A", "dara": "B", "mirelle": "A", "tansy": "B", "aldous": "B",
+                                  "bramwell": "F", "roswyn": "C", "odran": "A", "brannagh": "C", "corlo": "B"}),
+    "six": ("batch6", "batch6", {"isla": "B", "odell": "B", "cook": "B", "doorkeeper": "E", "bard": "B",
+                                 "gardener": "A"}),
 }
 Z, CROP = 6, (16, 20, 64, 64)                       # the figure's part of the 64 x 64 frame
 GREY, WHITE, DIM = (128, 128, 128), (255, 255, 255), (220, 220, 220)
@@ -48,6 +54,29 @@ def sheet(batch, folder, table, picks):
     im.save(out); print("wrote", out, im.size)
 
 
+def views(batch, folder, table, picks):
+    """Every pick facing S E N W at 3x with the east walk at game size under (for the lead's fault check)."""
+    os.environ["PL5_TABLE"] = table
+    T = importlib.import_module(table).S
+    G = 64 * 3
+    rh = G + 80
+    im = Image.new("RGB", (8 + 4 * G + 8, 30 + rh * len(picks)), GREY)
+    dr = ImageDraw.Draw(im)
+    dr.text((8, 8), f"Batch {batch}, finished: S E N W at 3x, the east walk at game size underneath", fill=WHITE)
+    for r, (k, v) in enumerate(picks.items()):
+        y = 30 + r * rh
+        for j, d in enumerate("SENW"):
+            f = Image.open(WORK / "frames" / f"{k}_{v}" / f"{d}_0.png").convert("RGBA").resize((G, G), Image.NEAREST)
+            im.paste(f, (8 + j * G, y), f)
+        for i in range(9):
+            f = Image.open(WORK / "frames" / f"{k}_{v}" / f"E_{i}.png").convert("RGBA")
+            im.paste(f, (8 + i * 70, y + G - 6), f)
+        dr.text((8, y + G + 60), f"{T[k]['name']} {v}: {T[k]['variants'][v]['note']}"[:150], fill=WHITE)
+    out = WORK / folder / f"batch_{batch}_views.png"
+    im.save(out); print("wrote", out, im.size)
+
+
 if __name__ == "__main__":
-    for b in sys.argv[1:] or BATCHES:
-        sheet(b, *BATCHES[b])
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    for b in args or BATCHES:
+        (views if "--views" in sys.argv else sheet)(b, *BATCHES[b])

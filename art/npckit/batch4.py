@@ -161,13 +161,18 @@ S["reyne"] = dict(name="Quartermaster Reyne", job="the quartermaster of the Stai
 
 # options D and E (2026-12-23): every first option for Garrow read too like a look already kept (Hesta's apron and
 # hammer); these drop the hammer for shapes no kept NPC has
-S["garrow"]["variants"]["D"] = V("charcoal", "a basket of charcoal on his back for the cold forge, a long rust coat, a kerchief", "man",
+S["garrow"]["variants"]["D"] = V("charcoal", "a wooden coal chest on his back, a long rust coat, a kerchief", "man",
                                  ["coat"], {"r": "low", "l": "hip"}, ["chest_back"],
-                                 dict(torso="oat", arms="rust", legs="charcoal", boots="dark_leather", coat="rust", wood="wood",
-                                      iron="charcoal"),
+                                 dict(torso="oat", arms="rust", legs="charcoal", boots="dark_leather", coat="rust", wood="pale_wood",
+                                      iron="wood"),
                                  ["cropped", "kerchief", "beard"], hair="black", hat="charcoal")
 S["garrow"]["variants"]["E"] = V("folded", "arms folded over a scorched leather vest, a bandage round the brow, belt pouches", "stout",
                                  ["vest"], {"l": "fold", "r": "fold"}, ["pouches"],
                                  dict(torso="red", arms="red", legs="slate", boots="dark_leather", vest="dark_leather",
                                       leather2="leather"),
                                  ["short", "bandage", "beard"], hair="brown", skin="dark")
+
+# facing north, what is carried in front rose over the head like a halo (as the Shieldbearer's shield did); from
+# behind the body hides it
+S["doral"]["variants"]["A"]["views"] = {"N": {"hide": ["board_front"]}}
+S["reyne"]["variants"]["A"]["views"] = {"N": {"hide": ["crate_front"]}}

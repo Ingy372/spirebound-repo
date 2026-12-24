@@ -244,7 +244,9 @@ def _build_prop(m, p):
         m.capsule("pole", "wood"); m.capsule("arm", "iron"); m.box("lamp", "iron", size=(0.050, 0.050, 0.060))
         m.ellipsoid("lamp_glow", "glow", radii=(0.028, 0.028, 0.032), segments=8, rings=6)
     elif p == "lantern":
-        m.box("lantern", "iron", size=(0.050, 0.050, 0.062)); m.ellipsoid("lantern_glow", "glow", radii=(0.028, 0.028, 0.032))
+        # a lantern that reads (lead, 2026-12-23): a lit pane between an iron cap and base, not a glow hidden in a box
+        m.box("lantern", "iron", size=(0.056, 0.056, 0.022)); m.box("lantern_base", "iron", size=(0.080, 0.080, 0.014))
+        m.box("lantern_glow", "glow", size=(0.096, 0.096, 0.100))
     elif p == "bell":
         m.cone("bell", "brass", segments=10); m.capsule("bell_grip", "brass")
     elif p == "mug":
@@ -564,8 +566,9 @@ def _pose_prop(m, pr, p, s, up, hl, hr, lag, head):
         O["lamp"].location = top + Vector((0.110, 0, -0.060 + lag(0.006)))
         O["lamp_glow"].location = top + Vector((0.110, 0, -0.060 + lag(0.006)))
     elif pr == "lantern":
-        O["lantern"].location = hl + Vector((0.010, 0, -0.070))
-        O["lantern_glow"].location = hl + Vector((0.010, 0, -0.070))
+        O["lantern"].location = hl + Vector((0.010, 0, -0.016))
+        O["lantern_glow"].location = hl + Vector((0.010, 0, -0.072))
+        O["lantern_base"].location = hl + Vector((0.010, 0, -0.126))
     elif pr == "bell":
         m.put_segment("bell", hr + Vector((0.016 + lag(0.01), 0, -0.150)), hr + Vector((0.004, 0, -0.020)), 0.085)
         m.put_segment("bell_grip", hr - Vector((0, 0, 0.030)), hr + Vector((0, 0, 0.050)), 0.016)

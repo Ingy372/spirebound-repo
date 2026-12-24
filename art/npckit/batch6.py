@@ -110,3 +110,6 @@ S["doorkeeper"]["variants"]["E"] = V("list", "the guest list in an armful of rol
                                      dict(torso="cream", arms="cream", legs="ink", boots="dark_leather", tabard="ink", emblem="gold",
                                           paper="paper"),
                                      ["short", "beard"], hair="grey")
+
+# facing north the tray of loaves rose over her head; from behind the body hides it
+S["cook"]["variants"]["B"]["views"] = {"N": {"hide": ["bread_tray"]}}

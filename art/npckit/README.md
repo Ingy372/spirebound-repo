@@ -27,5 +27,8 @@ NPCs and human monsters built on `art/models/humanoid.py` with clothes, props an
   Pedlar Ysolde and Quartermaster Reyne (four); the fence, the coachwoman, the manor and mansion staff and two keepers
   (five); the last two keepers and the four hired house staff, each finished as a man and a woman (six).
   `overview.py <table>` draws a batch's three-option overview beside today's Tibia look (local only).
-- `batchsheet.py two|three` draws the lead's 6x south and east sheet of a finished batch; `batch3picks.py` the
+- `batchsheet.py two|three|four|five|six [--views]` draws the lead's 6x south and east sheet of a finished batch
+  (with `--views`, every pick facing S E N W with its east walk); `batch3picks.py` the
   picked batch three in every view with the east walk.
+- The lantern is a lit pane between a narrow iron cap and base; held "raise" it sits behind the stamped head, so hold
+  it "reach" or "low". `run.py` gives every glow a near-white core (a glow pixel with glow on all four sides).

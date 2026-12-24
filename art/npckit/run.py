@@ -68,6 +68,28 @@ def stamp_heads(dst, v, front_dir=None):
         Image.fromarray(a).save(f)
 
 
+def glow_core(dst):
+    """A lit pane reads by its bright core (lead, 2026-12-23, on lanterns that read dark): a glow pixel with glow on
+    all four sides becomes near-white, so a lantern or lamp shows a white-hot centre inside its amber pane."""
+    P = json.loads((dst / "parts.json").read_text())
+    if "glow" not in P:
+        return
+    gi = P.index("glow")
+    for f in sorted(dst.glob("?_*.png")):
+        d, k = f.stem.split("_")
+        pf = dst / f"parts_{d}_{k}.npy"
+        if not pf.exists():
+            continue
+        g = np.load(pf) == gi
+        core = g.copy()
+        core[1:, :] &= g[:-1, :]; core[:-1, :] &= g[1:, :]; core[:, 1:] &= g[:, :-1]; core[:, :-1] &= g[:, 1:]
+        core[0, :] = core[-1, :] = False; core[:, 0] = core[:, -1] = False
+        if core.any():
+            a = np.array(Image.open(f).convert("RGBA"))
+            a[core & (a[:, :, 3] > 0)] = (255, 252, 232, 255)
+            Image.fromarray(a).save(f)
+
+
 want = sys.argv[1:]
 out = WORK / "frames"
 for key, npc in sketches.S.items():
@@ -108,6 +130,7 @@ for key, npc in sketches.S.items():
                 for f in fsrc.glob("?_*.png"):
                     shutil.copy(f, front_dir / f.name)
             cleanup(fname)
+        glow_core(dst)
         if "head" in v and not v["head"].get("skip"):
             stamp_heads(dst, v, front_dir)
         print(tag, "ok")
