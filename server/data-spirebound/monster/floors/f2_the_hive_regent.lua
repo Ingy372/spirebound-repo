@@ -35,7 +35,7 @@ monster.voices = {
 monster.summon = { maxSummons = 2, summons = {
 	{ name = "Blight Wasp", chance = 10, interval = 2000, count = 2 },
 } }
-monster.events = { "SpireBuffDamage", "SpireTwinFangOffhand" }
+monster.events = { "SpireBuffDamage", "SpireTwinFangOffhand", "SpireOneMechThink", "SpireOneMechDeath" }
 
 monster.loot = {
 	{ id = 3031, chance = 100000, maxCount = 100 },
@@ -49,7 +49,7 @@ monster.loot = {
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -42, condition = { type = CONDITION_POISON, totalDamage = 20, interval = 4000 } },
-	{ name = "combat", type = COMBAT_EARTHDAMAGE, interval = 2000, chance = 15, minDamage = -30, maxDamage = -72, range = 4, target = true, shootEffect = CONST_ANI_EARTH, effect = CONST_ME_CARNIPHILA },
+	{ name = "combat", type = COMBAT_EARTHDAMAGE, interval = 2000, chance = 10, minDamage = -30, maxDamage = -72, range = 4, target = true, shootEffect = CONST_ANI_EARTH, effect = CONST_ME_CARNIPHILA },
 }
 
 monster.defenses = {

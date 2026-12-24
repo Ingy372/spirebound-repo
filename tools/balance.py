@@ -1055,6 +1055,17 @@ BOSS_MECHANICS = [
         ("U.SICK_MS|burst", "Drain Sickness (every 16 s; the carrier's 5x5 now orange)", "the carrier walks away; others keep off the orange"),
         ("U.SILT_MS|silt", "Silt Bloom (every 20 s, up to three pools; plus poison)", "step off the orange 3x3"),
     ]),
+    # step 5: one each (boss_one_mech.lua, O.DEFS: key "ONE|<monster>")
+    ("Old Tusk", "boss_one_mech.lua", None, [("ONE|Old Tusk", "Gore Charge (every 13 s; his random charge is gone)", "out of the 6-tile lane")]),
+    ("Hollowfang", "boss_one_mech.lua", None, [("ONE|Hollowfang", "Pounce (every 12 s, at the furthest; its random charge is gone)", "off the orange 3x3")]),
+    ("Briar Mother", "boss_one_mech.lua", None, [("ONE|Briar Mother", "Thorn Ring (every 15 s; plus poison)", "in close, on the teal")]),
+    ("Drowned Warden", "boss_one_mech.lua", None, [("ONE|Drowned Warden", "Tide Pull (every 16 s; pulled 2 tiles in)", "stand on the teal next to him")]),
+    ("Ironpurse", "boss_one_mech.lua", None, [("ONE|Ironpurse", "Caltrops (every 18 s; they stay 10 s, the same again each second)", "off the orange, and stay off")]),
+    ("The Unfinished", "boss_one_mech.lua", None, [("ONE|The Unfinished", "Collapse (every 16 s)", "get 3 tiles away")]),
+    ("Greymane", "boss_one_mech.lua", None, [("ONE|Greymane", "Pack Howl (every 14 s)", "off the ring 2 tiles out")]),
+    ("The Hive Regent", "boss_one_mech.lua", None, [("ONE|The Hive Regent", "Swarm Cloud (every 18 s, three 3x3; plus poison)", "off the orange")]),
+    ("Old Bellwether", "boss_one_mech.lua", None, [("ONE|Old Bellwether", "Bell Charge (every 15 s)", "out of the lane")]),
+    ("Sunscale", "boss_one_mech.lua", None, [("ONE|Sunscale", "Sun Glare (every 18 s, 2-4 tiles out)", "in close, on the teal")]),
 ]
 
 
@@ -1075,7 +1086,12 @@ def boss_mechanics_lines():
         m = re.search(re.escape(table) + r"\s*=\s*\{(.*?)\n\}", src, re.S) if table else None
         body = m.group(1) if m else ""
         for key, name, answer in rows:
-            if "|" in key:
+            if key.startswith("ONE|"):
+                block = re.search(r'\["' + re.escape(key[4:]) + r'"\]\s*=\s*\{(.*?)\n\t?(?:\["|\})', src, re.S)
+                blk = block.group(1) if block else ""
+                ms = re.search(r"\bms\s*=\s*(\d+)", blk)
+                dmg = re.search(r"\bdmg\s*=\s*\{\s*(-?\d+),\s*(-?\d+)\s*\}", blk)
+            elif "|" in key:
                 msname, dkey = key.split("|")
                 ms = re.search(r"(?:^|[\s,])" + re.escape(msname) + r"\s*=\s*(\d+)", src, re.M)
                 dmg = re.search(r"\b" + dkey + r"\s*=\s*\{\s*(-?\d+),\s*(-?\d+)\s*\}", src)

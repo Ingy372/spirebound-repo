@@ -686,7 +686,24 @@ for name, boss, stand, kind, fire, step, hit, delay in (
         ("BOSSMECH Sluice Warden Undertow: beside him, safe", "warden", "near", "undertow", False, None, False, 0),
         ("BOSSMECH Sluice Warden Undertow: four out, pulled", "warden", "far", "undertow", True, None, True, 0),
         ("BOSSMECH Drain Matron Silt Bloom: stays in the pool, hit", "matron", "near", "silt", True, None, True, 0),
-        ("BOSSMECH Drain Matron Silt Bloom: steps out, safe", "matron", "near", "silt", True, "far", False, 14)):
+        ("BOSSMECH Drain Matron Silt Bloom: steps out, safe", "matron", "near", "silt", True, "far", False, 14),
+        # step 5, one of each kind: a charge down a lane, a pull, a get-away, a close-in (run as --only "BOSSMECH One")
+        ("BOSSMECH One Old Tusk Gore Charge: stays in the lane, hit", "tusk", "far", "lane", True, None, True, 0),
+        ("BOSSMECH One Old Tusk Gore Charge: steps aside, safe", "tusk", "far", "lane", True, "side", False, 14),
+        ("BOSSMECH One Drowned Warden Tide Pull: beside him, safe", "drowned", "near", "pull", False, None, False, 28),
+        ("BOSSMECH One Drowned Warden Tide Pull: four out, pulled", "drowned", "far", "pull", True, None, True, 28),
+        ("BOSSMECH One The Unfinished Collapse: beside him, hit", "unfinished", "near", "collapse", True, None, True, 42),
+        ("BOSSMECH One The Unfinished Collapse: steps away, safe", "unfinished", "near", "collapse", True, "far", False, 56),
+        ("BOSSMECH One Sunscale Sun Glare: beside it, safe", "sunscale", "near", "glare", False, None, False, 70),
+        ("BOSSMECH One Sunscale Sun Glare: four out, burnt", "sunscale", "far", "glare", True, None, True, 70),
+        # the other seven, each where it lands (run as --only "BOSSMECH Lands")
+        ("BOSSMECH Lands Hollowfang Pounce: under it, hit", "fang", "far", "pounce", True, None, True, 0),
+        ("BOSSMECH Lands Briar Mother Thorn Ring: two out, hit", "briar", "ring2", "ring", True, None, True, 14),
+        ("BOSSMECH Lands Ironpurse Caltrops: on them, hit", "ironpurse", "near", "caltrops", True, None, True, 28),
+        ("BOSSMECH Lands Greymane Pack Howl: two out, hit", "greymane", "ring2", "ring", True, None, True, 42),
+        ("BOSSMECH Lands The Hive Regent Swarm Cloud: under it, hit", "regent", "near", "pools", True, None, True, 56),
+        ("BOSSMECH Lands Scarback Ambush Mark: on the mark", "scarback", "far", "ambush", True, None, True, 70),
+        ("BOSSMECH Lands Old Bellwether Bell Charge: in the lane, hit", "bellwether", "far", "lane", True, None, True, 84)):
     CASES.append(dict(name=name, voc=4, level=100, stay=2, delay=delay, logins=bm_scene(boss, stand, kind, fire, step, boss in ("brute", "aurochs")),
                       check=bm_check(kind, hit)))
 

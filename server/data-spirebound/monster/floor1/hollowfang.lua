@@ -32,7 +32,7 @@ monster.voices = {
 	{ text = "The copse is mine.", yell = false },
 	{ text = "AWOOOOO!", yell = false },
 }
-monster.events = { "SpireBuffDamage", "SpireTwinFangOffhand", "SpireMiniBossDeath" }
+monster.events = { "SpireBuffDamage", "SpireTwinFangOffhand", "SpireMiniBossDeath", "SpireOneMechThink", "SpireOneMechDeath" }
 
 monster.loot = {
 	{ id = 3031, chance = 100000, maxCount = 100 },
@@ -44,7 +44,6 @@ monster.loot = {
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -110 },
-	{ name = "combat", type = COMBAT_PHYSICALDAMAGE, interval = 2000, chance = 15, minDamage = -50, maxDamage = -140, range = 4, radius = 1, target = true, effect = CONST_ME_GROUNDSHAKER },
 }
 
 monster.defenses = {

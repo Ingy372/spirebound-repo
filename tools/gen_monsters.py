@@ -189,12 +189,12 @@ MONSTERS = {
                       race="blood", attacks=[("melee", 0, -150), ("physical", -60, -140, 4)], armor=28, defense=28,
                       loot=[(GOLD, 100000, 100), (PLAT, 100000, 8), (3352, 30000, 1), (239, 50000, 2)],
                       voices=["Every coin is counted.", "You owe interest on that, climber."],
-                      summons=[("Road Bandit", 2)], events=["SpireMiniBossDeath"]),
+                      summons=[("Road Bandit", 2)], events=["SpireMiniBossDeath", "SpireOneMechThink", "SpireOneMechDeath"], spell_chance=10),
     "The Unfinished": dict(desc="the Unfinished", look=(2357, 0, 0, 0, 0, 0), corpse=13865, hp=3400, xp=1500, speed=80,
                            race="undead", attacks=[("melee", 0, -180), ("cleave", -80, -170, 1)], armor=34, defense=34,
                            elements={"physical": 10, "holy": -15},
                            loot=[(GOLD, 100000, 100), (PLAT, 100000, 10), (5880, 100000, 3), (239, 50000, 2)],
-                           voices=["Chisel... and stone...", "FINISH... ME..."], events=["SpireMiniBossDeath"]),
+                           voices=["Chisel... and stone...", "FINISH... ME..."], events=["SpireMiniBossDeath", "SpireOneMechThink", "SpireOneMechDeath"], spell_chance=10),
     # ---------------------------------------------------------------- FD2 ground features (Floor 1 depth design 4.2):
     # each comes out of one ground's feature (scripts/spirebound/ground_features.lua), never from the map's spawns.
     # Elder Sproutling: a seedling left two minutes grows into one. Tougher, better loot (herbs, more coins).
@@ -312,9 +312,9 @@ MONSTERS = {
                             voices=["You dug too deep."]),
     # ---------------------------------------------------------------- secret bosses (DESIGN.md 8.1)
     "Old Tusk": dict(desc="Old Tusk", look=(2311, 0, 0, 0, 0, 0), corpse=12321, hp=1800, xp=900, speed=125, race="blood",
-                     attacks=[("melee", 0, -140), ("charge", -60, -160, 4)], armor=25, defense=25,
+                     attacks=[("melee", 0, -140)], armor=25, defense=25,
                      loot=[(GOLD, 100000, 100), (PLAT, 100000, 5), (3582, 100000, 5), (236, 50000, 2)],
-                     voices=["HRRROOONK!"], events=["SpireMiniBossDeath"]),
+                     voices=["HRRROOONK!"], events=["SpireMiniBossDeath", "SpireOneMechThink", "SpireOneMechDeath"]),
     # ---------------------------------------------------------------- spell summons (DESIGN.md 5.3b)
     "Ember Sprite": dict(desc="an ember sprite", look=(49,), corpse=0, hp=300, xp=0, speed=150, race="fire",
                          attacks=[("melee", 0, -40), ("fire", -20, -60, 4)], armor=10, defense=10, summon=True,
@@ -322,17 +322,17 @@ MONSTERS = {
     # Hidden mini-bosses (gear progression spec 4.8): each woken at a Floor 1 secret, each leaves a trophy once.
     # Tuned for a solo player at the ground's top level or a small group below it.
     "Hollowfang": dict(desc="Hollowfang", look=(2312, 0, 0, 0, 0, 0), corpse=6009, hp=1500, xp=750, speed=150, race="blood",
-                       attacks=[("melee", 0, -110), ("charge", -50, -140, 4)], armor=18, defense=20,
+                       attacks=[("melee", 0, -110)], armor=18, defense=20,
                        loot=[(GOLD, 100000, 100), (PLAT, 100000, 4), (5897, 100000, 3), (236, 40000, 2)],
-                       voices=["The copse is mine.", "AWOOOOO!"], events=["SpireMiniBossDeath"]),
+                       voices=["The copse is mine.", "AWOOOOO!"], events=["SpireMiniBossDeath", "SpireOneMechThink", "SpireOneMechDeath"]),
     "Briar Mother": dict(desc="the Briar Mother", look=(2313, 0, 0, 0, 0, 0), corpse=6047, hp=2200, xp=1000, speed=80, race="venom",
                          attacks=[("melee", 0, -120, None, "poison")], armor=22, defense=22,
                          loot=[(GOLD, 100000, 100), (PLAT, 100000, 6), (5879, 100000, 3), (236, 50000, 2)],
-                         voices=["Sssssleep in the thorns."], elements={"earth": 100, "fire": -15}, events=["SpireMiniBossDeath"]),
+                         voices=["Sssssleep in the thorns."], elements={"earth": 100, "fire": -15}, events=["SpireMiniBossDeath", "SpireOneMechThink", "SpireOneMechDeath"]),
     "Drowned Warden": dict(desc="the Drowned Warden", look=(131, 86, 86, 86, 86, 0), corpse=18074, hp=3200, xp=1500, speed=85,
                            race="undead", attacks=[("melee", 0, -190)], armor=35, defense=35,
                            loot=[(GOLD, 100000, 100), (PLAT, 100000, 10), (3352, 30000, 1), (239, 50000, 2)],
-                           voices=["The well keeps what it takes."], elements={"physical": 10, "holy": -20}, events=["SpireMiniBossDeath"]),
+                           voices=["The well keeps what it takes."], elements={"physical": 10, "holy": -20}, events=["SpireMiniBossDeath", "SpireOneMechThink", "SpireOneMechDeath"]),
     "Twin Fang Warden": dict(desc="the Twin Fang Warden", look=(131, 114, 94, 114, 94, 3), corpse=18074, hp=60000, xp=0, speed=220,
                              race="blood", attacks=[("melee", 0, -900), ("lance_", -500, -1100, 1)], armor=80, defense=80,
                              loot=[], boss=True, voices=["Show me two blades in one heart."], events=["SpireTwinFangDeath"]),

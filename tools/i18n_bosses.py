@@ -37,6 +37,17 @@ ROWS = [
     ("The Horn Brute bellows! The herd comes running!", "O Horn Brute berra! A manada vem correndo!", "¡El Horn Brute brama! ¡La manada llega corriendo!"),
     ("The Horn Brute paws the ground! Get in close!", "O Horn Brute raspa o chão! Cheguem perto!", "¡El Horn Brute patea el suelo! ¡Acercaos!"),
     ("The Sluice Warden drags the water back! Get in close!", "O Sluice Warden puxa a água de volta! Cheguem perto!", "¡El Sluice Warden arrastra el agua de vuelta! ¡Acercaos!"),
+    ("Old Tusk lowers his tusks!", "Old Tusk abaixa as presas!", "¡Old Tusk baja los colmillos!"),
+    ("Hollowfang crouches to pounce!", "Hollowfang se agacha para saltar!", "¡Hollowfang se agacha para saltar!"),
+    ("The Briar Mother's thorns rise! Get in close!", "Os espinhos da Briar Mother se erguem! Cheguem perto!", "¡Las espinas de la Briar Mother se alzan! ¡Acercaos!"),
+    ("The Drowned Warden calls the tide! Get in close!", "O Drowned Warden chama a maré! Cheguem perto!", "¡El Drowned Warden llama a la marea! ¡Acercaos!"),
+    ("Ironpurse scatters caltrops!", "Ironpurse espalha estrepes!", "¡Ironpurse esparce abrojos!"),
+    ("The Unfinished starts to come apart! Get away!", "O Unfinished começa a se desfazer! Afastem-se!", "¡El Unfinished empieza a deshacerse! ¡Alejaos!"),
+    ("Greymane howls!", "Greymane uiva!", "¡Greymane aúlla!"),
+    ("The Hive Regent sends out the swarm!", "A Hive Regent solta o enxame!", "¡La Hive Regent suelta el enjambre!"),
+    ("Scarback whistles for an ambush!", "Scarback assobia para uma emboscada!", "¡Scarback silba para una emboscada!"),
+    ("The Old Bellwether lowers its head!", "O Old Bellwether abaixa a cabeça!", "¡El Old Bellwether baja la cabeza!"),
+    ("Sunscale flares! Get in close!", "Sunscale brilha em chamas! Cheguem perto!", "¡Sunscale resplandece! ¡Acercaos!"),
     ("Silt boils up under your feet!", "O lodo ferve sob os seus pés!", "¡El limo hierve bajo vuestros pies!"),
     ("The crown's shadow spreads! Get in close!", "A sombra da coroa se espalha! Cheguem perto!", "¡La sombra de la corona se extiende! ¡Acercaos!"),
     ("The Horn Brute's eyes go red!", "Os olhos do Horn Brute ficam vermelhos!", "¡Los ojos del Horn Brute se vuelven rojos!"),
@@ -59,7 +70,7 @@ YELL = re.compile(r'(?:SpireBoss\.yell\(\s*[^,]+,\s*|\byell\s*=\s*(?:[^",\n]*\ba
 
 
 # the Floor 1 and 2 boss scripts: every monster yell in them (boss:say(..., TALKTYPE_MONSTER_YELL)), as the players read it
-BOSS_FILES = ("bosses_floor1.lua", "bosses_floor2.lua", "underkeep_bosses.lua")
+BOSS_FILES = ("bosses_floor1.lua", "bosses_floor2.lua", "underkeep_bosses.lua", "boss_one_mech.lua")
 SAY = re.compile(r'\bsay\(\s*((?:[^()]|\([^()]*\))+?),\s*TALKTYPE_MONSTER_YELL\s*\)', re.S)
 LIT = re.compile(r'"((?:[^"\\]|\\.)*)"')
 

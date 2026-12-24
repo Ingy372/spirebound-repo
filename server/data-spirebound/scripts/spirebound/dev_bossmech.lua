@@ -17,12 +17,19 @@ if os.getenv("SPIRE_LOADTEST") ~= "1" then
 end
 
 local BOSS = { hound = "Gate Hound", brute = "Horn Brute", aurochs = "Crowned Aurochs", warden = "Sluice Warden",
-	matron = "Drain Matron" }
+	matron = "Drain Matron", tusk = "Old Tusk", fang = "Hollowfang", drowned = "Drowned Warden",
+	unfinished = "The Unfinished", sunscale = "Sunscale", briar = "Briar Mother", ironpurse = "Ironpurse",
+	greymane = "Greymane", regent = "The Hive Regent", scarback = "Scarback", bellwether = "Old Bellwether" }
+local ONE_SPOT = "camp_wolf_copse" -- step 5's one-mechanic monsters are made on open ground here for the scenes
 
 -- the Underkeep bosses' own spots (as dev_underkeep.lua)
 local function ukSpot(name)
 	if name == "Sluice Warden" then
 		local p = WorldPoints.uk1_miniboss
+		return p and Position(p.x, p.y, p.z)
+	end
+	if name ~= "Drain Matron" then
+		local p = WorldPoints[ONE_SPOT]
 		return p and Position(p.x, p.y, p.z)
 	end
 	local e = WorldPoints.uk_wing2_entry
@@ -81,6 +88,8 @@ function cmd.onSay(player, words, param)
 	end
 	local id, q = m:getId(), m:getPosition()
 	local uk = which == "warden" or which == "matron"
+	local one = SpireOneMech and SpireOneMech.DEFS[name] ~= nil
+	uk = uk or one
 	local st = SpireBoss.fights[id]
 	if not st and not uk then
 		st = SpireBoss.newState()
@@ -92,7 +101,15 @@ function cmd.onSay(player, words, param)
 			held[id] = m:getSpeed()
 			m:changeSpeed(-m:getSpeed())
 		end
-		if uk then
+		if one then
+			SpireOneMech.state[id] = SpireOneMech.state[id] or {}
+			SpireOneMech.state[id].quietUntil = os.time() + 40
+			local home = ukSpot(name)
+			if home and (q.x ~= home.x or q.y ~= home.y) then -- back from a charge or a pounce
+				m:teleportTo(home, true)
+				id, q = m:getId(), m:getPosition()
+			end
+		elseif uk then
 			SpireUkBoss.state[id] = SpireUkBoss.state[id] or {}
 			SpireUkBoss.state[id].quietUntil = os.time() + 40
 		end
@@ -118,6 +135,13 @@ function cmd.onSay(player, words, param)
 			st.flags.lastRushIn = nil
 			SpireF2Bosses.bruteRushIn(m, st, os.time())
 			addEvent(function() done(st.flags.lastRushIn) end, 3600)
+		elseif one then
+			local O = SpireOneMech
+			local was = O.trace[name]
+			O.fire(m, player)
+			addEvent(function()
+				if O.trace[name] and O.trace[name] ~= was then done(O.trace[name].hit) end
+			end, 3600)
 		elseif uk then
 			local U = SpireUkBoss
 			local was = U.trace[a]

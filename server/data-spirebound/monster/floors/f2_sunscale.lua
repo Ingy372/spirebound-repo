@@ -32,7 +32,7 @@ monster.voices = {
 	{ text = "Sunscale's wings flash gold.", yell = false },
 	{ text = "SKREEEEE!", yell = false },
 }
-monster.events = { "SpireBuffDamage", "SpireTwinFangOffhand", "SpireF2RoamerDeath" }
+monster.events = { "SpireBuffDamage", "SpireTwinFangOffhand", "SpireF2RoamerDeath", "SpireOneMechThink", "SpireOneMechDeath" }
 
 monster.loot = {
 	{ id = 11550, chance = 100000, maxCount = 2 },
@@ -43,7 +43,7 @@ monster.loot = {
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -72 },
-	{ name = "combat", type = COMBAT_FIREDAMAGE, interval = 2000, chance = 15, minDamage = -48, maxDamage = -102, range = 4, target = true, shootEffect = CONST_ANI_FIRE, effect = CONST_ME_FIREAREA },
+	{ name = "combat", type = COMBAT_FIREDAMAGE, interval = 2000, chance = 10, minDamage = -48, maxDamage = -102, range = 4, target = true, shootEffect = CONST_ANI_FIRE, effect = CONST_ME_FIREAREA },
 }
 
 monster.defenses = {

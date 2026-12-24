@@ -129,6 +129,16 @@ Every warned mechanic: the orange circle means leave that tile, the teal circle 
 | Sluice Warden | Undertow (at 50%; slowed 3 s after) | stand on the teal tiles next to him | 3.0 s | 70-120 | 41% / 30% / 23% | 30% / 20% / 15% |
 | Drain Matron | Drain Sickness (every 16 s; the carrier's 5x5 now orange) | the carrier walks away; others keep off the orange | 5.0 s | 180-300 | 102% / 74% / 58% | 76% / 50% / 37% |
 | Drain Matron | Silt Bloom (every 20 s, up to three pools; plus poison) | step off the orange 3x3 | 2.0 s | 120-200 | 68% / 49% / 39% | 51% / 33% / 25% |
+| Old Tusk | Gore Charge (every 13 s; his random charge is gone) | out of the 6-tile lane | 2.0 s | 60-160 | 54% / 40% / 31% | 41% / 26% / 20% |
+| Hollowfang | Pounce (every 12 s, at the furthest; its random charge is gone) | off the orange 3x3 | 2.0 s | 50-140 | 47% / 35% / 27% | 35% / 23% / 17% |
+| Briar Mother | Thorn Ring (every 15 s; plus poison) | in close, on the teal | 3.0 s | 60-110 | 37% / 27% / 21% | 28% / 18% / 13% |
+| Drowned Warden | Tide Pull (every 16 s; pulled 2 tiles in) | stand on the teal next to him | 3.0 s | 80-130 | 44% / 32% / 25% | 33% / 21% / 16% |
+| Ironpurse | Caltrops (every 18 s; they stay 10 s, the same again each second) | off the orange, and stay off | 2.0 s | 30-50 | 17% / 12% / 10% | 13% / 8% / 6% |
+| The Unfinished | Collapse (every 16 s) | get 3 tiles away | 3.0 s | 140-220 | 75% / 54% / 43% | 56% / 36% / 27% |
+| Greymane | Pack Howl (every 14 s) | off the ring 2 tiles out | 2.0 s | 60-100 | 34% / 25% / 19% | 25% / 17% / 12% |
+| The Hive Regent | Swarm Cloud (every 18 s, three 3x3; plus poison) | off the orange | 2.0 s | 40-70 | 24% / 17% / 14% | 18% / 12% / 9% |
+| Old Bellwether | Bell Charge (every 15 s) | out of the lane | 2.0 s | 80-140 | 47% / 35% / 27% | 35% / 23% / 17% |
+| Sunscale | Sun Glare (every 18 s, 2-4 tiles out) | in close, on the teal | 3.0 s | 70-120 | 41% / 30% / 23% | 30% / 20% / 15% |
 
 ## Checks
 All checks pass.

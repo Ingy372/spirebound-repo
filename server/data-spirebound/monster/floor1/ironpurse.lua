@@ -35,7 +35,7 @@ monster.voices = {
 monster.summon = { maxSummons = 2, summons = {
 	{ name = "Road Bandit", chance = 10, interval = 2000, count = 2 },
 } }
-monster.events = { "SpireBuffDamage", "SpireTwinFangOffhand", "SpireMiniBossDeath" }
+monster.events = { "SpireBuffDamage", "SpireTwinFangOffhand", "SpireMiniBossDeath", "SpireOneMechThink", "SpireOneMechDeath" }
 
 monster.loot = {
 	{ id = 3031, chance = 100000, maxCount = 100 },
@@ -50,7 +50,7 @@ monster.loot = {
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -150 },
-	{ name = "combat", type = COMBAT_PHYSICALDAMAGE, interval = 2000, chance = 15, minDamage = -60, maxDamage = -140, range = 4, target = true, shootEffect = CONST_ANI_THROWINGKNIFE, effect = CONST_ME_HITAREA },
+	{ name = "combat", type = COMBAT_PHYSICALDAMAGE, interval = 2000, chance = 10, minDamage = -60, maxDamage = -140, range = 4, target = true, shootEffect = CONST_ANI_THROWINGKNIFE, effect = CONST_ME_HITAREA },
 }
 
 monster.defenses = {

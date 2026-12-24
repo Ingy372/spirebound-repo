@@ -70,19 +70,19 @@ ELITES = {
     # Greymane: an old ridge cat, grey at the muzzle, in Ridgecat Crags (Vanguard). Pounces from 4 tiles.
     "Greymane": dict(ground="f2_crags", kind="Ridge Cat", desc="Greymane", look=(2303, 0, 0, 0, 0, 0), corpse=5986,
                      hp=2600, xp_mult=0.6, speed=150, race="blood", armor=22, defense=24, light=(3, 215), coins=3.0,
-                     attacks=[("melee", 0, -120), ("charge", -50, -140, 4)], voices=["Greymane's tail lashes."]),
+                     attacks=[("melee", 0, -120), ("charge", -50, -140, 4)], voices=["Greymane's tail lashes."], events=["SpireOneMechThink", "SpireOneMechDeath"], spell_chance=10),
     # The Hive Regent: the Blighthive's queen in Blighthive Gully (Mystic). Spits blight and calls wasps from the hive.
     "The Hive Regent": dict(ground="f2_gully", kind="Blight Wasp", desc="the Hive Regent", look=(2302, 0, 0, 0, 0, 0),
                             corpse=13983, hp=2300, xp_mult=0.6, speed=120, race="venom", armor=18, defense=18,
                             light=(3, 30), coins=3.0, summons=[("Blight Wasp", 2)], elements={"earth": 50, "fire": -10},
                             attacks=[("melee", 0, -70, None, "poison"), ("earth", -50, -120, 4)],
-                            voices=["BZZZZZZZT!", "The hive answers its Regent."]),
+                            voices=["BZZZZZZZT!", "The hive answers its Regent."], events=["SpireOneMechThink", "SpireOneMechDeath"], spell_chance=10),
     # Scarback: the cutthroats' chief on Cutthroat Mesa (Ranger), with two of his own. A war cry and a thrown knife.
     "Scarback": dict(ground="f2_mesa", kind="Hill Cutthroat", desc="Scarback", look=(2210, 0, 0, 0, 0, 0), corpse=18050,
                      hp=3000, xp_mult=0.6, speed=120, race="blood", armor=24, defense=24, light=(3, 206), coins=3.0,
                      summons=[("Hill Cutthroat", 2)],
                      attacks=[("melee", 0, -125), ("physical", -50, -120, 5), ("howl", -40, -90, 2)],
-                     voices=["This mesa is mine, climber.", "Cut them off!"]),
+                     voices=["This mesa is mine, climber.", "Cut them off!"], events=["SpireOneMechThink", "SpireOneMechDeath"], spell_chance=10),
 }
 
 # ---------------------------------------------------------------- two rare roamers (like Floor 1's AD4 roamers)
@@ -100,7 +100,7 @@ ROAMERS = {
                            speed=130, race="blood", armor=22, defense=22, light=(4, 210), run=700,
                            guards=[("Horned Grazer", 4)],
                            attacks=[("melee", 0, -110), ("charge", -60, -150, 4)],
-                           voices=["CLONK... CLONK...", "The Old Bellwether's cracked bell rings out."],
+                           voices=["CLONK... CLONK...", "The Old Bellwether's cracked bell rings out."], events=["SpireOneMechThink", "SpireOneMechDeath"], spell_chance=10,
                            keepsake=(21204, "Bellwether's Bell", "Bellwether's Bells",
                                      "A cracked bronze bell from the Old Bellwether's throat. A keepsake for a house shelf."),
                            title="Bellbreaker"),
@@ -110,7 +110,7 @@ ROAMERS = {
                      look=(129, 79, 79, 79, 79, 0), corpse=18050, hp=3800, xp_mult=0.4, speed=170, race="blood",
                      armor=26, defense=26, light=(5, 206), run=950, elements={"fire": 80, "ice": -15},
                      attacks=[("melee", 0, -120), ("fire", -80, -170, 4)],
-                     voices=["Sunscale's wings flash gold.", "SKREEEEE!"],
+                     voices=["Sunscale's wings flash gold.", "SKREEEEE!"], events=["SpireOneMechThink", "SpireOneMechDeath"], spell_chance=10,
                      keepsake=(5920, "Sunscale's Golden Scale", "Sunscale's Golden Scales",
                                "A scale from Sunscale's back, gold all the way through. A keepsake for a house wall."),
                      title="Sunchaser"),
@@ -231,7 +231,7 @@ def _row(name, d, coins, scale, hunt_damage):
              speed=d["speed"], race=d["race"], attacks=attacks, armor=d["armor"], defense=d["defense"],
              loot=balance.coin_loot(coins * d["coins"]) if d.get("coins") else [], dist=d.get("dist", 1), floor=FLOOR,
              voices=d.get("voices", []))
-    for k in ("light", "run", "elements", "summons"):
+    for k in ("light", "run", "elements", "summons", "events", "spell_chance"):
         if k in d:
             m[k] = d[k]
     return m
@@ -248,7 +248,7 @@ def extra_monsters(coins, scale, hunt_damage):
     for name, d in ROAMERS.items():
         r = dict(d, coins=0)
         out[name] = _row(name, r, coins, scale, hunt_damage)
-        out[name]["events"] = ["SpireF2RoamerDeath"]
+        out[name]["events"] = ["SpireF2RoamerDeath"] + list(d.get("events", []))
     out.update(herd_monsters())                    # HL12: the herds on the open land
     return out
 

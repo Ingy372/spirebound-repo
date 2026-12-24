@@ -31,7 +31,7 @@ monster.voices = {
 	interval = 5000, chance = 10,
 	{ text = "Sssssleep in the thorns.", yell = false },
 }
-monster.events = { "SpireBuffDamage", "SpireTwinFangOffhand", "SpireMiniBossDeath" }
+monster.events = { "SpireBuffDamage", "SpireTwinFangOffhand", "SpireMiniBossDeath", "SpireOneMechThink", "SpireOneMechDeath" }
 
 monster.loot = {
 	{ id = 3031, chance = 100000, maxCount = 100 },

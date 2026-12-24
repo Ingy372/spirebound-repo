@@ -35,7 +35,7 @@ monster.voices = {
 monster.summon = { maxSummons = 2, summons = {
 	{ name = "Hill Cutthroat", chance = 10, interval = 2000, count = 2 },
 } }
-monster.events = { "SpireBuffDamage", "SpireTwinFangOffhand" }
+monster.events = { "SpireBuffDamage", "SpireTwinFangOffhand", "SpireOneMechThink", "SpireOneMechDeath" }
 
 monster.loot = {
 	{ id = 3031, chance = 100000, maxCount = 100 },
@@ -48,8 +48,8 @@ monster.loot = {
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -75 },
-	{ name = "combat", type = COMBAT_PHYSICALDAMAGE, interval = 2000, chance = 15, minDamage = -30, maxDamage = -72, range = 5, target = true, shootEffect = CONST_ANI_THROWINGKNIFE, effect = CONST_ME_HITAREA },
-	{ name = "combat", type = COMBAT_PHYSICALDAMAGE, interval = 2000, chance = 15, minDamage = -24, maxDamage = -54, radius = 2, target = false, effect = CONST_ME_SOUND_RED },
+	{ name = "combat", type = COMBAT_PHYSICALDAMAGE, interval = 2000, chance = 10, minDamage = -30, maxDamage = -72, range = 5, target = true, shootEffect = CONST_ANI_THROWINGKNIFE, effect = CONST_ME_HITAREA },
+	{ name = "combat", type = COMBAT_PHYSICALDAMAGE, interval = 2000, chance = 10, minDamage = -24, maxDamage = -54, radius = 2, target = false, effect = CONST_ME_SOUND_RED },
 }
 
 monster.defenses = {

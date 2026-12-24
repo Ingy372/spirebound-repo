@@ -31,7 +31,7 @@ monster.voices = {
 	interval = 5000, chance = 10,
 	{ text = "Greymane's tail lashes.", yell = false },
 }
-monster.events = { "SpireBuffDamage", "SpireTwinFangOffhand" }
+monster.events = { "SpireBuffDamage", "SpireTwinFangOffhand", "SpireOneMechThink", "SpireOneMechDeath" }
 
 monster.loot = {
 	{ id = 3031, chance = 100000, maxCount = 100 },
@@ -45,7 +45,7 @@ monster.loot = {
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -72 },
-	{ name = "combat", type = COMBAT_PHYSICALDAMAGE, interval = 2000, chance = 15, minDamage = -30, maxDamage = -84, range = 4, radius = 1, target = true, effect = CONST_ME_GROUNDSHAKER },
+	{ name = "combat", type = COMBAT_PHYSICALDAMAGE, interval = 2000, chance = 10, minDamage = -30, maxDamage = -84, range = 4, radius = 1, target = true, effect = CONST_ME_GROUNDSHAKER },
 }
 
 monster.defenses = {
