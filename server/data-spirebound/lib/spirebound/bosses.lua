@@ -261,6 +261,23 @@ function SpireBoss.resolveMarks()
 	SpireBoss.WARN_SAFE = (SpireFx and (SpireFx.BOSS_SAFE or SpireFx.FROST_SIGIL)) or 418
 end
 SpireBoss.resolveMarks()
+
+-- A mini-boss nobody has fought for a minute is whole again, as a Tibia boss effectively is (the lead, 2026-12-23: one
+-- sat at 6% for ten minutes after killing a climber, and the next one finished it in 4 seconds). Their think events
+-- call noteFight; boss_one_mech.lua's global check heals the ones left alone (a monster stops thinking with nobody near).
+SpireBoss.REST_S = 60
+SpireBoss.rested = SpireBoss.rested or {} -- creature id -> os.time() it last had a climber to fight
+function SpireBoss.noteFight(creature, fighting)
+	local id = creature:getId()
+	if fighting or not SpireBoss.rested[id] then
+		SpireBoss.rested[id] = os.time()
+	end
+end
+
+-- Pure: should a mini-boss left alone since `last` be made whole now
+function SpireBoss.shouldRest(last, now, health, maxHealth)
+	return last ~= nil and health < maxHealth and now - last >= SpireBoss.REST_S
+end
 SpireBoss.MIN_WARN_MS = 1800
 SpireBoss.REDRAW_MS = 1000
 SpireBoss.landing = false -- true while a telegraph's own blow lands (the wind-up pause does not stop it)

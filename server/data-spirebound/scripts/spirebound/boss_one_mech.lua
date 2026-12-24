@@ -296,6 +296,7 @@ function think.onThink(creature, interval)
 		return true
 	end
 	local target = fighting(creature)
+	SpireBoss.noteFight(creature, target ~= nil)
 	if not target then
 		s.nextAt = nil
 		return true
@@ -312,6 +313,41 @@ think:register()
 local gone = CreatureEvent("SpireOneMechDeath")
 function gone.onDeath(creature)
 	O.state[creature:getId()] = nil
+	SpireBoss.rested[creature:getId()] = nil
 	return true
 end
 gone:register()
+
+-- Every 10 s: a mini-boss nobody has fought for SpireBoss.REST_S is healed to full (bosses.lua noteFight)
+function O.restCheck(now)
+	local healed = {}
+	for id, last in pairs(SpireBoss.rested) do
+		local m = Creature(id)
+		if not m then
+			SpireBoss.rested[id] = nil
+		elseif SpireBoss.shouldRest(last, now, m:getHealth(), m:getMaxHealth()) then
+			m:addHealth(m:getMaxHealth() - m:getHealth())
+			m:getPosition():sendMagicEffect(CONST_ME_MAGIC_GREEN)
+			if O.state[id] then O.state[id].nextAt = nil end
+			if SpireUkBoss and SpireUkBoss.state[id] then
+				local u = SpireUkBoss.state[id]
+				u.undertowDone, u.nextFlood, u.nextSick, u.nextSilt = nil, nil, nil, nil
+			end
+			table.insert(healed, m:getName())
+		end
+	end
+	return healed
+end
+
+local rest = GlobalEvent("SpireMiniBossRest")
+function rest.onThink(interval)
+	local ok, healed = pcall(O.restCheck, os.time())
+	if not ok then
+		logger.warn("[Spirebound] mini-boss rest: {}", tostring(healed))
+	elseif #healed > 0 then
+		logger.info("[Spirebound] whole again after a minute alone: {}", table.concat(healed, ", "))
+	end
+	return true
+end
+rest:interval(10000)
+rest:register()
