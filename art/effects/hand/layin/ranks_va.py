@@ -3,7 +3,7 @@
 the drawings in art/effects/hand/ go on by hand from there.
 
   heavy_fall / heavy_fall3     Heavy Strike: a steel wedge of light falls on the struck tile; rank 3 a longer fall, and a
-                               red-rimmed shock ring opens on the ground
+                               the ground breaks in shards thrown flat to both sides
   whirl_ring / whirl_ring3     Whirlwind: a turning ring of three blade arcs; rank 3 the wind climbs off it as a column
   split_teeth / split_teeth3   Earthsplitter: stone teeth jut from the ground; rank 3 a tall tooth and a glowing seam
   ember_burst / ember_burst3   Ember Strike: a hard burst of ember petals; rank 3 a tongue of flame climbs out of it
@@ -58,9 +58,11 @@ def blade_arc(c, cx, cy, r, a0, sweep, w, fill="l", edge="o", hot="w"):
 
 
 def dots(c, cx, cy, n, r, ch, turn=0, ry=None):
-    for k in range(n):
+    for k in range(0, n, 2):                                 # fewer and square: two pixels a side, never a lone speck
         a = math.radians(360 * k / n + turn)
-        c.dot(round(cx + r * math.cos(a)), round(cy - (ry or r) * math.sin(a)), ch)
+        x, y = round(cx + r * math.cos(a)), round(cy - (ry or r) * math.sin(a))
+        for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            c.dot(x + dx, y + dy, ch)
 
 
 def wedge(c, tip, tail, w, fill="l", edge="o", core="w", red=None):
@@ -126,15 +128,10 @@ def heavy(n, big):
     F = []
     for i in range(6):
         c = Lay(n)
-        if big and i >= 2:                                   # rank 3: the shock ring on the ground
-            rr = [0, 0, 6, 10, 13, 15][i]
-            th = [0, 0, 3, 2.4, 1.6, 1][i]
-            if i < 5:
-                ring(c, cx, gy - 1, rr, rr * 0.42, "r", th=th + 1.4)
-                ring(c, cx, gy - 1, rr, rr * 0.42, "l" if i < 4 else "s", th=th)
-            else:
-                for a in (20, 100, 170, 250, 320):
-                    ring(c, cx, gy - 1, rr, rr * 0.42, "s", a, a + 26, th=1)
+        if big and 2 <= i <= 4:                              # rank 3: the ground breaks: shards thrown flat to both sides
+            reach = [0, 0, 12, 17, 20][i]
+            for a, k in ((4, 1.0), (176, 1.0), (-12, 0.8), (192, 0.8), (22, 0.7), (158, 0.7)):
+                petal(c, cx, gy - 1, a, reach * k * 0.45, reach * k, 5 if i < 4 else 3.4, "h" if i < 4 else "s", "d" if i < 4 else "o", "r" if i < 4 else None)
         if i == 0:
             t = (top[0] + (cx - top[0]) * 0.45, top[1] + (gy - top[1]) * 0.45)
             wedge(c, t, top, 8 if big else 6, red="r")
@@ -202,9 +199,6 @@ def whirl(n, big):
             for k in range(3):
                 blade_arc(c, cx, cy, r, turn + k * 120, 88, 6.5 if i else 5)
             dots(c, cx, cy, 3, r + 3.4, "r", turn + 100)
-            if i:
-                for k in range(3):
-                    tail(c, cx, cy, r - 5, r - 5, turn + k * 120 + 60, 50)
         elif i == 4:
             for k in range(3):
                 blade_arc(c, cx, cy, r + 1.5, turn + k * 120, 46, 4, fill="s", hot="l")
@@ -265,11 +259,14 @@ def ember(n, big):
             by = cy + 10 - (0 if i < 4 else (i - 3) * 9)
             flame(c, cx, by, h, w, lean=[0, -1, 2, -3, 3, -2][i], levels=5 if i < 5 else 3)
         if i == 0:
-            for a in range(0, 360, 90):
-                petal(c, cx, cy, a, 0, 6, 4, "y", "r", "w")
+            for a in range(30, 390, 60):
+                petal(c, cx, cy, a, 0, 5, 5, "y", "r")
+            ring(c, cx, cy, 1, 1, "w", th=2.4)
         elif i == 1:
             for k in range(8):
-                petal(c, cx, cy, k * 45, 1, 9 if k % 2 == 0 else 6, 5, "a", "r", "w")
+                petal(c, cx, cy, k * 45, 1, 9 if k % 2 == 0 else 6, 5, "a", "r")
+            ring(c, cx, cy, 1.6, 1.6, "y", th=3.4)
+            ring(c, cx, cy, 0.8, 0.8, "w", th=1.8)
         elif i == 2:
             for k in range(8):
                 petal(c, cx, cy, k * 45 + 10, 3, 14 if k % 2 == 0 else 10, 6, "a", "o", "y")
@@ -333,20 +330,21 @@ def node(n, big):
                 fork(c, [(cx + x, cy + y) for x, y in zig[:3]], width=2)
             elif i in (1, 2):
                 fork(c, [(cx + x, cy + y) for x, y in zig], width=3 if i == 1 else 2)
-                fork(c, [(cx - 10, cy - 27), (cx - 17, cy - 22), (cx - 19, cy - 14)], width=1)
+                fork(c, [(cx - 10, cy - 27), (cx - 17, cy - 22), (cx - 19, cy - 14)], width=2)
             elif i == 3:
+                c.path([(cx + x, cy + y) for x, y in zig], "d", width=3)
                 c.path([(cx + x, cy + y) for x, y in zig], "v", width=1)
             else:
-                for x, y in zig[1:5]:
-                    c.dot(int(cx + x), int(cy + y), "l")
+                dots(c, cx - 5, cy - 24, 6, 5, "l", 20, ry=16)
         reach = [0.35, 0.7, 1, 1, 0.6, 0][i]
         for k, arm in enumerate(arms):
             if reach:
                 jig = (1.5 if (i + k) % 2 else -1.5)
                 pts = [(cx + x * reach + (jig if 0 < j < 3 else 0), cy + y * reach - (jig if j == 2 else 0)) for j, (x, y) in enumerate(arm[:2 + (reach > 0.5) + (reach > 0.9)])]
                 if i < 4:
-                    fork(c, pts, width=2 if i in (1, 2) else 1)
+                    fork(c, pts, width=2)
                 else:
+                    c.path(pts, "d", width=3)
                     c.path(pts, "v", width=1)
         r = [3, 5, 6, 4, 2, 0][i]
         if r:
@@ -370,7 +368,7 @@ SETS = [
     ("fire_lick", 432, lick, FIRE, "Fireburst Wave rank 2: low licks of flame run across the tile."),
     ("arc_node", 434, node, VIOLET, "Arc Beam rank 2: a violet node throwing four forks."),
 ]
-RANK3 = {"heavy_fall": "a longer fall from further off, and a red-rimmed shock ring opens on the ground",
+RANK3 = {"heavy_fall": "a longer fall from further off, and a the ground breaks in shards thrown flat to both sides",
          "whirl_ring": "the wind climbs off the ring as a column of two smaller rings turning the other way",
          "split_teeth": "one tall tooth stands behind the row and the seam under them glows",
          "ember_burst": "a tongue of flame climbs out of the burst",
