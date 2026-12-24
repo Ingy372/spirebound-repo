@@ -205,7 +205,10 @@ SpireTest.add("spells: looks evolve with level, riders add up, the next unlock i
 		elseif r.rankDelay then
 			SpireTest.eq(r.rankAt, "tiles", r.name .. ": only a tile look takes its own delay")
 		elseif r.name == "Ember Strike" then
-			SpireTest.eq(r.rankDelay, nil, "Ember Strike keeps the 180 ms")
+			SpireTest.eq(r.rankDelay, nil, "Ember Strike has no delay of its own for every rank")
+			SpireTest.eq(SpireSpells.visuals(r, 10, 1).rankDelay, nil, "rank 1 has no rank look to delay")
+			SpireTest.eq(SpireSpells.visuals(r, 10, 2).rankDelay, 650, "its rank 2 burst waits 650 ms for the stock fire (filmed 2026-12-24)")
+			SpireTest.eq(SpireSpells.visuals(r, 10, 3).rankDelay, nil, "its rank 3 burst stays at 180 ms, where it reads")
 		end
 	end
 	for _, r in ipairs(SpireSpells.list) do

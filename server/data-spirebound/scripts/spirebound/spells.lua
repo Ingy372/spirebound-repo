@@ -990,7 +990,7 @@ local function hitCreature(player, row, combat, target, mult, vis, from)
 	if SpireClash.burst[tid] then
 		SpireClash.burst[tid] = nil
 	else
-		fxAfter(tpos, vis.impact2, row.rankDelay) -- Frost Strike's waits for the stock ice block (about 0.9 s) to clear
+		fxAfter(tpos, vis.impact2, vis.rankDelay or row.rankDelay) -- Frost Strike's waits for the stock ice block (about 0.9 s) to clear
 	end
 	local after = Creature(tid)
 	local dealt = before - (after and after:getHealth() or 0)

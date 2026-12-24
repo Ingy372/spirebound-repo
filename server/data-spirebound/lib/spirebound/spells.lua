@@ -192,7 +192,7 @@ SpireSpells.list = {
 	{ name = "Volley of Dawn", words = "volley of dawn", voc = { R }, level = 250, mana = 500, cd = 40, kind = "attack_area", area = "ring2", element = COMBAT_HOLYDAMAGE, scale = "distance", min = 2.6, max = 4.0, base = 30, cast = CONST_ME_DIVINE_DAZZLE, effect = CONST_ME_DIVINE_GRENADE, lostArt = 8, anim = "burst", step = 130 },
 
 	-- Arcanist: ember orange and storm violet. Front-loaded glass cannon: most attacks by 30, big spikes at 55, 80, 100. --
-	{ name = "Ember Strike", ranks = true, words = "ember strike", voc = { A }, level = 1, mana = 20, cd = 2, kind = "attack_target", element = COMBAT_FIREDAMAGE, min = 1.2, max = 2.0, shoot = CONST_ANI_FIRE, effect = CONST_ME_FIREATTACK, evolve = { { level = 50, impact2 = SpireFx.EMBER_BURST }, { level = 120, effect = SpireFx.EMBER_PILLAR, impact2 = SpireFx.EMBER_BURST3 } }, gains = { { level = 31, name = "Brand", text = "it leaves the monster burning", set = { dot = { type = CONDITION_FIRE, ticks = 4, interval = 2000, pct = 0.1 } } } } },
+	{ name = "Ember Strike", ranks = true, words = "ember strike", voc = { A }, level = 1, mana = 20, cd = 2, kind = "attack_target", element = COMBAT_FIREDAMAGE, min = 1.2, max = 2.0, shoot = CONST_ANI_FIRE, effect = CONST_ME_FIREATTACK, evolve = { { level = 50, impact2 = SpireFx.EMBER_BURST, rankDelay = 650 }, { level = 120, effect = SpireFx.EMBER_PILLAR, impact2 = SpireFx.EMBER_BURST3, rankDelay = false } }, gains = { { level = 31, name = "Brand", text = "it leaves the monster burning", set = { dot = { type = CONDITION_FIRE, ticks = 4, interval = 2000, pct = 0.1 } } } } },
 	{ name = "Mending Spark", words = "mending spark", voc = { A }, level = 4, mana = 25, cd = 1, kind = "heal_self", min = 1.0, max = 1.6, base = 10, effect = CONST_ME_PURPLEENERGY },
 	{ name = "Volt Strike", words = "volt strike", voc = { A }, level = 9, mana = 20, cd = 2, kind = "attack_target", element = COMBAT_ENERGYDAMAGE, min = 1.2, max = 2.0, shoot = CONST_ANI_ENERGY, effect = CONST_ME_PURPLE_ELECTRIC_SPARK, evolve = { { level = 50, impact2 = CONST_ME_ENERGYHIT }, { level = 120, effect = SpireFx.VIOLET_BOLT, impact2 = false } } }, -- the violet bolt is the hit: the cyan after it read as a second spell (seen 2026-12-23)
 	{ name = "Mana Ward", words = "mana ward", voc = { A }, level = 7, mana = 20, cd = 14, kind = "manashield", duration = 180, effect = CONST_ME_PURPLETELEPORT, ranks = "ward" },
@@ -476,7 +476,7 @@ function SpireSpells.visuals(row, level, rank)
 			reached = level >= step.level
 		end
 		if reached then
-			for _, k in ipairs({ "cast", "shoot", "effect", "impact2" }) do
+			for _, k in ipairs({ "cast", "shoot", "effect", "impact2", "rankDelay" }) do -- rankDelay: a rank's own wait for its look
 				if step[k] ~= nil then -- false takes an earlier step's look away
 					v[k] = step[k] or nil
 				end
