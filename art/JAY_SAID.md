@@ -152,3 +152,14 @@ For anything Jay judges by eye (an outfit, an addon, a mount, a boss, a shop loo
 - "volt strike has a weird pause on it. as long as that doesnt happen when actually casting the spell its fine. skybrand the rocks on the old one you originally made were better, i just had issue with the circles. the warning on the new one is better, if you can bring the rock fall back from the old one. everything else on spells is approved."
 - Rule: when Jay sends a spell back, find out which piece of it he means before redrawing everything it shows. Skybrand's fault was the warning circles, not the rocks; the rocks were redrawn for nothing and went back to the first drawing.
 - Rule: a film of two spells cast one after the other reads as one spell with a pause. Film each spell alone, and say on the page when a clip holds more than one cast.
+
+## 2026-12-23, the Keep Warden's upright mace and the Fell Pony's throat: Jay's answers
+
+- Approved: the Keep Warden facing east with the mace held upright; the Fell Pony's reworked throat (jaw to throat to chest as one curve). Frozen. The throat is on all 36 pony frames.
+
+## 2026-12-24, the thirteen Floor 1 cousins' sketch sheets: Jay's answers
+
+- [ ] "needs another pass. there is a lot broken and more that could be detailed." (sheet 3, the four people)
+- [ ] "everything just looks a bit sloppy. there could be more detail added to just about everything." (sheet 2, the Dusk bosses)
+- [ ] "this one is probably the worst." (sheet 1: Pen Rat, Vault Rat, Frenzied Boar, the Undermother, Duskfang)
+- Rules (the lead's reading): Jay judges a sketch as he would the sprite, so "rough" does not exist for him. No sheets of recolours with parts blocked on top. One direction per creature (the lead picks), drawn as a finished standing east and south frame at game size: clean dark outline, tone steps, no stray pixels, no part floating or cut off, the new feature built into the body and not pasted over it, detail at the level of our approved originals or better. A small creature must still read as what it is at game size (the rats as rats). The artist looks at the picture at game size and 4x, as Jay will, before the lead sees it.
