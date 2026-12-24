@@ -311,10 +311,12 @@ def put(name, n, x, y, art):
 
 
 STAGE = ROOT / ".local" / "staging" / "fx_hand"
-# Effects drawn but not passed by the lead yet: staged only, never installed from here (none on 2026-12-23).
+# Effects drawn but not passed by the lead yet: staged only, never installed from here (four on 2026-12-24).
 # The passed hand-only effects have their rows in art/effects/paints.py HAND_ONLY.
-NEW = []
-NEW_MISSILES = [("lance_arrow", 101)]                       # staged as nine pictures; art/effects/pack_missiles.py packs them
+NEW = [("ember_hit", 451, 8, 80, False), ("violet_hit", 452, 6, 80, False), ("frost_hit", 453, 7, 80, False),
+       ("arrow_hit", 454, 6, 80, False)]                    # the class basics' hits (2026-12-24): staged for filming only
+NEW_MISSILES = [("lance_arrow", 101), ("ember_bolt", 102), ("violet_spark", 103), ("ice_shard", 104), ("trail_arrow", 105),
+                ("thorn_dart", 106)]                       # staged as nine pictures; art/effects/pack_missiles.py packs them
 
 
 def _maker():

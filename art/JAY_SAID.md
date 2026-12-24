@@ -168,3 +168,10 @@ For anything Jay judges by eye (an outfit, an addon, a mount, a boss, a shop loo
 
 - [ ] "fish arent bad but you could do another pass. i know your work is better. it could use a little more detail"
 - Rules (the lead's reading): a fish icon carries scale rows, fin rays, a lit back and a shaded belly, an eye with a highlight, and its own marking drawn strongly enough to name it at game size. Whiskers and fins never hang under the body where they read as legs (the Stone Loach's barbels). The same goes for any small creature drawn as an item.
+
+## 2026-12-24, the new spell looks and weapon strike roughs shown as still strips: Jay's answers
+
+- [ ] On the three spell look items: "i need to see gifs of all spells happening in game. cant judge well from a still image. but what i can see, it doesnt look right. it looks like its from another game"
+- [ ] On the weapon strike roughs: "all of this looks like its from a totall different game. im also not sure what im looking at for half of this? are these spell animations?"
+- Rule (the lead's reading): a spell look, missile or weapon strike never goes to Jay as a still strip. It is filmed in the game (a character casting or shooting at a monster) beside today's look for the same spell, with one plain line saying what it is.
+- Rule (the lead's reading): missiles and hits are drawn to Tibia's measured manner (`art/effects/hand/TIBIA_MANNER.md`): Tibia's size on the tile, a one-pixel line in the colour's own darkest tone, five or six tones from a lit point, 6 to 8 frames that grow, let go and break up.
