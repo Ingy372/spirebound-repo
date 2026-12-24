@@ -700,6 +700,90 @@
    "label": "message in a bottle",
    "batch": "batch14",
    "approved": true
+  },
+  {
+   "icon": "item_hearthguard_sword_ascended",
+   "item": 25915,
+   "label": "Stairlord's Edge, Ascended",
+   "batch": "wa9",
+   "approved": true
+  },
+  {
+   "icon": "item_hearthguard_axe_ascended",
+   "item": 25920,
+   "label": "Stairlord's Cleaver, Ascended",
+   "batch": "wa9",
+   "approved": true
+  },
+  {
+   "icon": "item_hearthguard_mace_ascended",
+   "item": 25925,
+   "label": "Stairlord's Maul, Ascended",
+   "batch": "wa9",
+   "approved": true
+  },
+  {
+   "icon": "item_trailwarden_bow_ascended",
+   "item": 12733,
+   "label": "Stair-Iron Longbow, Ascended",
+   "batch": "wa9",
+   "approved": true
+  },
+  {
+   "icon": "item_trailwarden_crossbow_ascended",
+   "item": 16163,
+   "label": "Stair-Iron Crossbow, Ascended",
+   "batch": "wa9",
+   "approved": true
+  },
+  {
+   "icon": "item_trailwarden_spear_ascended",
+   "item": 21158,
+   "label": "Stair-Iron Spear, Ascended",
+   "batch": "wa9",
+   "approved": true
+  },
+  {
+   "icon": "item_wand_of_hearth_sparks_ascended",
+   "item": 12741,
+   "label": "Wand of the Long Stair, Ascended",
+   "batch": "wa9",
+   "approved": true
+  },
+  {
+   "icon": "item_reedroot_rod_ascended",
+   "item": 12732,
+   "label": "Rod of the Long Stair, Ascended",
+   "batch": "wa9",
+   "approved": true
+  },
+  {
+   "icon": "item_briarguard_sabre_ascended",
+   "item": 25916,
+   "label": "Briarguard Sabre, Ascended",
+   "batch": "wa9",
+   "approved": true
+  },
+  {
+   "icon": "item_copsewood_bow_ascended",
+   "item": 14246,
+   "label": "Copsewood Bow, Ascended",
+   "batch": "wa9",
+   "approved": true
+  },
+  {
+   "icon": "item_wand_of_ember_script_ascended",
+   "item": 25760,
+   "label": "Wand of Ember Script, Ascended",
+   "batch": "wa9",
+   "approved": true
+  },
+  {
+   "icon": "item_thornward_rod_ascended",
+   "item": 27458,
+   "label": "Thornward Rod, Ascended",
+   "batch": "wa9",
+   "approved": true
   }
  ],
  "approved_by": "Jay, 2026-12-23: \"approve pl6-item-icons-55\" (the four batches of 55); \"approve pl6-nine-more-icons\" (Batch 14's seven, the roll-call wisp and the Spire token); \"approve pl6-floor2-gear-17\" (Floor 2's seventeen)"

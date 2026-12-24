@@ -510,7 +510,7 @@ Item icons by Claude (`art/ITEM_RULES.md`). An ascended weapon keeps its awakene
 
 | ✓ | File names | Size / frames | Note |
 |---|---|---|---|
-| [ ] | `ascended_<weapon>` for each Floor 1 awakened weapon (Stairlord's Edge, Cleaver, Maul, and the other classes' awakened weapons in `lib/spirebound/gear_data.lua`) | 32×32, still | The awakened weapon's own icon, improved on top: a thin pale-gold line carved along the blade or haft (the climber's name, too small to read) and a faint blue glint at the tip, as the sparkle its hits make. Same silhouette, so it is known at a glance. Meanwhile the awakened weapon's look. |
+| [x] drawn and installed 2026-12-23 in star-metal (the lead's pick of three; `art/output/*_ascended/`) | `ascended_<weapon>` for each Floor 1 awakened weapon (Stairlord's Edge, Cleaver, Maul, and the other classes' awakened weapons in `lib/spirebound/gear_data.lua`) | 32×32, still | The awakened weapon's own icon, improved on top: a thin pale-gold line carved along the blade or haft (the climber's name, too small to read) and a faint blue glint at the tip, as the sparkle its hits make. Same silhouette, so it is known at a glance. Meanwhile the awakened weapon's look. |
 
 ## Batch SP2 (2026-12-21): the class spell clocks (roadmap SP2; Priority: medium, stock effects and icons stand in)
 Made by Claude (spell icons: `art/ITEM_RULES.md`; effects: the 18 of ours are due to be redrawn by hand, and these are best drawn with them). Nothing here is drawn yet. The spell list uses the stock icon of the spell's kind meanwhile; each effect names what plays today.

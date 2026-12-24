@@ -95,6 +95,42 @@ SpireTest.add("WA6 ascension: a stand-in Floor 2 boss's kill ascends the qualify
 	kv.scoped(A.KV):set("list", l)
 end)
 
+SpireTest.add("WA9 ascension: the weapon becomes its ascended item (its own picture), plays the same and keeps every mark", function()
+	for _, w in ipairs(SpireGearData.weapons) do
+		if w.floor == 1 then
+			SpireTest.eq(w.ascendedItem ~= nil, true, w.id .. " has an ascended item")
+			local a, b = ItemType(w.ascendedItem), ItemType(w.base)
+			SpireTest.eq(a:getId() ~= 0 and w.ascendedItem ~= w.base, true, w.id .. ": a real item of its own")
+			SpireTest.eq(a:getAttack(), b:getAttack(), w.id .. ": same attack")
+			SpireTest.eq(a:getDefense(), b:getDefense(), w.id .. ": same defence")
+			SpireTest.eq(a:getWeight(), b:getWeight(), w.id .. ": same weight")
+			SpireTest.eq(a:getWeaponType(), b:getWeaponType(), w.id .. ": same kind of weapon")
+			SpireTest.eq(a:isStackable(), b:isStackable(), w.id .. ": stacks (or not) as before")
+		end
+	end
+	local bag = Game.createItem(2854, 1) -- in a bag, as a real one sits somewhere: the engine moves only such an item
+	local hero = holder("starmetal", nil)
+	local item = bag:addItem(SpireGear.def("f1_vanguard_sword").base, 1)
+	item:setCustomAttribute("sb_gear", "f1_vanguard_sword")
+	item:setCustomAttribute("sb_bond", hero:getGuid())
+	SpireGear.setState(item, { tier = 5, awakened = true, famPoints = A.pointsFor(10, 1), quality = "average" })
+	A.ascend(item, hero, 2, "the Crowned Aurochs")
+	item = bag:getItem(0)
+	SpireTest.eq(item:getId(), SpireGear.def("f1_vanguard_sword").ascendedItem, "it is the ascended item now")
+	SpireTest.eq(item:getName(), "Fine Stairlord's Edge, Ascended", "with its ascended name")
+	local s = SpireGear.state(item)
+	SpireTest.eq(s.ascended and s.awakened and s.tier == 5, true, "still tier 5, awakened and ascended")
+	SpireTest.eq(tonumber(item:getCustomAttribute("sb_bond")), hero:getGuid(), "still bonded to its holder")
+	SpireTest.eq(SpireOldCopies.fix(item), false, "old copies leaves it where it is")
+	local plain = bag:addItem(SpireGear.def("f1_vanguard_sword").base, 1)
+	plain:setCustomAttribute("sb_gear", "f1_vanguard_sword")
+	SpireTest.eq(SpireOldCopies.fix(plain), false, "a weapon that has not ascended keeps its own item")
+	local l = kv.scoped(A.KV):get("list") or {}
+	table.remove(l)
+	kv.scoped(A.KV):set("list", l)
+	bag:remove()
+end)
+
 SpireTest.add("WA6 ascension: the live switch is off until the real Floor 2 boss", function()
 	SpireTest.eq(A.LIVE, false, "off")
 	local spot = WorldPoints.temple_hearthgate

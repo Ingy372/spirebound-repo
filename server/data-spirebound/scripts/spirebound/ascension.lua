@@ -78,6 +78,9 @@ function A.ascend(item, player, bossFloor, bossName)
 	item:setCustomAttribute(SpireGear.A_ASC, bossFloor)
 	item:setCustomAttribute(SpireGear.A_ASC_BY, string.format("Ascended by %s at the Floor %d boss, Season %d.", player:getName(),
 		bossFloor, seasonNumber()))
+	if SpireOldCopies and SpireOldCopies.fix then
+		SpireOldCopies.fix(item) -- WA9: it becomes its ascended item (its own picture), keeping every mark
+	end
 	SpireGear.setState(item, { quality = "fine" })
 	player:kv():scoped("spirebound-titles"):set(A.TITLE, os.time())
 	local record = kv.scoped(A.KV)

@@ -7,7 +7,7 @@
 -- names below.
 SpireOldCopies = SpireOldCopies or {}
 local O = SpireOldCopies
-O.VERSION = 4 -- 4: First Fall Trophies to their floor's own item (Floor 2: 9213); 2: the four rare Floor 1 weapons and the Millrace Boots moved to spare items (gear and secret gear); 3: Floor 2's fourteen class pieces
+O.VERSION = 5 -- 5: an ascended weapon to its ascended item (WA9); 4: First Fall Trophies to their floor's own item (Floor 2: 9213); 2: the four rare Floor 1 weapons and the Millrace Boots moved to spare items (gear and secret gear); 3: Floor 2's fourteen class pieces
 O.KIT = 23398 -- the engine's one decoration kit: a wrapped house piece remembers what it unwraps into
 
 O.ATTRS = { ITEM_ATTRIBUTE_NAME, ITEM_ATTRIBUTE_DESCRIPTION, ITEM_ATTRIBUTE_ARTICLE, ITEM_ATTRIBUTE_PLURALNAME, ITEM_ATTRIBUTE_ACTIONID,
@@ -30,7 +30,7 @@ function O.named()
 end
 
 -- Pure: the item this thing should be today, or nil when it is not one of ours
-function O.want(keepsakeId, rewardId, hasOwnName, name, gearId, secretId)
+function O.want(keepsakeId, rewardId, hasOwnName, name, gearId, secretId, ascended)
 	if keepsakeId and SpireKeepsakes then
 		for _, k in ipairs(SpireKeepsakes.LIST) do
 			if k.id == keepsakeId then
@@ -44,6 +44,9 @@ function O.want(keepsakeId, rewardId, hasOwnName, name, gearId, secretId)
 	end
 	if gearId and SpireGear and SpireGear.def then
 		local d = SpireGear.def(gearId)
+		if d and ascended and d.ascendedItem then
+			return d.ascendedItem -- WA9: an ascended weapon stands on its own item, with its own picture
+		end
 		if d and d.base then
 			return d.base
 		end
@@ -63,7 +66,8 @@ end
 -- One item: moved to today's item if it is an old copy. Returns true when it changed.
 function O.fix(item)
 	local want = O.want(item:getCustomAttribute("sb_keepsake"), item:getCustomAttribute("sb_reward"),
-		item:hasAttribute(ITEM_ATTRIBUTE_NAME), item:getName(), item:getCustomAttribute("sb_gear"), item:getCustomAttribute("sb_secret"))
+		item:hasAttribute(ITEM_ATTRIBUTE_NAME), item:getName(), item:getCustomAttribute("sb_gear"), item:getCustomAttribute("sb_secret"),
+		item:getCustomAttribute("sb_ascended") ~= nil)
 	local ffFloor = item:getCustomAttribute("spire_ff_floor") -- a First Fall Trophy: its floor's own item
 	if ffFloor and SpireFirstKill and SpireFirstKill.trophyItem then
 		want = SpireFirstKill.trophyItem(ffFloor)

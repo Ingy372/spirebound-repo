@@ -128,6 +128,12 @@ CRIT_BONUS = 0.5
 BASE_DAMAGE = {3074: (8, 18), 3066: (8, 18), 3075: (13, 25), 3070: (13, 25), 21348: (13, 25), 21350: (13, 25)}
 SPARE_LIKE = {3345: 3271, 26050: 3274, 3208: 3286, 20082: 3350, 20085: 3349, 8030: 3350, 12603: 3073, 16096: 3073, 16118: 3067, 16117: 3067, 40533: 3357, 9383: 3362, 3563: 3378, 3566: 3378, 21348: 3075, 21350: 3070}
 SCALE_TO = {3075: 3074, 3070: 3066, 21348: 3074, 21350: 3066}
+# WA9 (2026-12-23, the lead picked the star-metal look): an ascended weapon wears its own icon, so each Floor 1 class
+# weapon has a second spare item of its kind that it becomes at ascension (scripts/spirebound/ascension.lua, and
+# old_copies.lua for one ascended before this). The spare plays exactly as the weapon's own item (SPARE_LIKE).
+ASCENDED_ITEM = {"f1_vanguard_sword": 25915, "f1_vanguard_axe": 25920, "f1_vanguard_club": 25925, "f1_ranger_bow": 12733,
+                 "f1_ranger_crossbow": 16163, "f1_ranger_spear": 21158, "f1_arcanist_wand": 12741, "f1_mystic_rod": 12732,
+                 "f1_vanguard_drop": 25916, "f1_ranger_drop": 14246, "f1_arcanist_drop": 25760, "f1_mystic_drop": 27458}
 def base_scale(base):
     if base not in SCALE_TO:
         return None
@@ -1555,6 +1561,8 @@ def main():
         if src == "drop":   # AR1: a rare named weapon is an upper rung (Jay, 2026-12-11: "they can be stronger")
             p += f", pbase = {named_power(fl)}"
         p += f", level = {class_weapon_level(fl, src)}"
+        if wid in ASCENDED_ITEM:
+            p += f", ascendedItem = {ASCENDED_ITEM[wid]}"
         L.append(f'\t{{ id = "{wid}", name = {lua_str(name)}, floor = {fl}, vocation = {voc}, family = "{fam}", source = "{src}", base = {base}, awakenedName = {lua_str(awake)}{p} }},')
     L.append("}")
     # AR1 the Armoury: Tibia's own weapons and armour, found by their item id (no attribute needed until one is tiered)
@@ -1732,7 +1740,12 @@ def main():
         name = next(p["name"] for p in ladder_pieces() if p["item"] == iid)
         renames[str(iid)] = dict(name=name, plural=plural, article=article, description=looks[iid])
     (ROOT / "data/item_renames.json").write_text(json.dumps(renames, indent=1) + "\n", encoding="utf-8")
-    (ROOT / "data/item_spares.json").write_bytes((json.dumps({str(k): v for k, v in SPARE_LIKE.items()}, indent=1) + "\n").encode("utf-8"))
+    spares = dict(SPARE_LIKE)
+    for wid, _n, _fl, _voc, _fam, _src, base, _aw in WEAPONS:            # WA9: the ascended item plays as the weapon's own
+        if wid in ASCENDED_ITEM:
+            spares[ASCENDED_ITEM[wid]] = SPARE_LIKE.get(base, base)
+    assert len(set(spares)) == len(SPARE_LIKE) + len(ASCENDED_ITEM), "an ascended item is used twice"
+    (ROOT / "data/item_spares.json").write_bytes((json.dumps({str(k): v for k, v in spares.items()}, indent=1) + "\n").encode("utf-8"))
     (ROOT / "data/armoury_items.json").write_bytes((json.dumps(armoury_items(), indent=1, sort_keys=True) + "\n").encode("utf-8"))
     for prob in armoury_problems() + ar2_problems():
         print("ARMOURY PROBLEM: " + prob)

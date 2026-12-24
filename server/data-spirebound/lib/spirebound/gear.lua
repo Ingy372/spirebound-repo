@@ -21,7 +21,8 @@ local defs = {}
 for _, w in ipairs(SpireGearData.weapons) do
 	defs[w.id] = { id = w.id, kind = "weapon", name = w.name, floor = w.floor, vocation = w.vocation, family = w.family,
 		source = w.source, base = w.base, awakenedName = w.awakenedName, perk = w.perk, perkValue = w.perkValue,
-		attack = w.attack, defense = w.defense, scale = w.scale, pbase = w.pbase, level = w.level }
+		attack = w.attack, defense = w.defense, scale = w.scale, pbase = w.pbase, level = w.level,
+		ascendedItem = w.ascendedItem } -- WA9: the item it becomes at ascension (its own star-metal picture)
 end
 -- AR1 the Armoury (docs/superpowers/specs/2026-12-09-armoury-weapons-and-gear-for-every-taste-design.md): Tibia's own
 -- weapons and armour are gear too. A plain one (bought, dropped, never touched) is known by its item id and counts as

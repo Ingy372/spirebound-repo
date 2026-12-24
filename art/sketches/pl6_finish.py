@@ -2039,6 +2039,221 @@ BATCHES["batch16"] = ("Batch 16: the First Fall trophies, keepsakes, the legenda
                       [x for n in B16 for x in (BORROWS[n], n)])
 
 
+# --- HB12, second part (2026-12-23): ten house pieces that give estates and manors life. First pass for the lead's
+# look; none is a Tibia piece of furniture redrawn. Each sits on one tile, seen from above and in front as furniture is.
+COPPERPOT = R((70, 24, 10), (255, 190, 130), (196, 104, 54))
+CHEESE = R((120, 80, 10), (255, 240, 150), (236, 190, 70))
+SAUSAGE = R((60, 14, 10), (230, 130, 100), (150, 50, 36))
+STRAW = R((90, 60, 14), (255, 236, 150), (214, 170, 70))
+DOVE = R((90, 96, 110), (255, 255, 255), (214, 220, 230))
+SHARDGLOW = R((20, 70, 120), (220, 255, 255), (90, 190, 240))
+HERB = R((14, 44, 20), (170, 230, 130), (60, 130, 60))
+LAVENDER = R((50, 30, 90), (220, 190, 255), (140, 100, 200))
+WASHBLUE = R((30, 50, 100), (220, 236, 255), (110, 150, 220))
+
+
+def legs(s, pts, bottom, rmp=DARKWOOD, w=1.8):
+    for x, y in pts:
+        s.line([(x, y), (x, bottom)], w, rmp, lo=1, hi=5)
+
+
+@fin("house kettle stand", "item_house_kettle_stand", None)
+def _(s):
+    """Silhouette: an iron tripod, three legs meeting in a hook, a round copper kettle hanging under it with a curl of
+    steam, a ring of grey stones and red coals on the floor."""
+    s.ell(16, 28, 10.6, 3.0, STONE, lo=1, hi=5).o(tex=0.4)
+    s.ell(16, 27.6, 6.6, 1.6, FIRE, lo=2, hi=7).o(ol=False)
+    s.px([(13, 27), (18, 28), (16, 27)], WHITE, 7).o(ol=False)
+    for x in (5, 27):
+        s.line([(x, 28), (16, 5)], 1.6, DARKIRON, lo=2, hi=6)
+    s.line([(16, 30), (16, 5)], 1.4, DARKIRON, lo=1, hi=4)
+    s.line([(16, 5), (16, 12)], 1.0, DARKIRON, lo=3, hi=6)                                  # the chain
+    s.ell(16, 18.6, 6.4, 5.6, COPPERPOT, lo=2, hi=7)
+    s.line(bez((11, 15), (16, 9), (21, 15), 10), 1.2, DARKIRON, lo=2, hi=6)                # the bail
+    s.poly([(21.6, 17), (26.6, 14.6), (26, 16.6), (22, 20)], COPPERPOT, lo=2, hi=6)        # the spout
+    s.stroke([(12, 16), (13, 21)], 1.8, w=0.9)
+    s.px(path([(27, 12), (28, 9), (26, 6), (28, 3)]), ASHWHITE, 6)                         # steam
+    s.px([(16, 4), (16, 3)], DARKIRON, 6)
+
+
+@fin("house pantry shelf", "item_house_pantry_shelf", None)
+def _(s):
+    """Silhouette: a tall open shelf of pale wood, a cheese wheel with a wedge cut out on top, jars on the middle
+    board, and a string of sausages and a plait of onions hanging from pegs on its side."""
+    s.poly([(5, 4), (24, 4), (24, 30), (5, 30)], OAK, lo=1, hi=5).o(tex=0.35, grain=(0, 1))
+    for y0, y1 in ((6, 12.6), (14.6, 20.6), (22.6, 28.6)):
+        s.poly([(7, y0), (22, y0), (22, y1), (7, y1)], DARKWOOD, lo=0, hi=3).o(ol=False)
+    s.ell(12.6, 10.6, 4.6, 2.2, CHEESE, lo=3, hi=7).o(ol=False)                            # the cheese
+    s.cut([(12.6, 10.6), (17.6, 8.6), (17.6, 12.6)])
+    s.px([(13, 11), (14, 10)], CHEESE, 2).o(ol=False)
+    s.px([(19, 10), (20, 10), (19, 11), (20, 11), (19, 9)], LICHEN, 5).o(ol=False)         # a green bottle
+    for x, rmp in ((9, CREST), (13, GOLD), (17, HERB), (20.4, CREST)):                     # jars
+        s.poly([(x - 1.2, 20.4), (x + 1.4, 20.4), (x + 1.4, 16.6), (x - 1.2, 16.6)], rmp, lo=3, hi=7).o(ol=False)
+        s.px([(round(x), 16)], PAPER, 6).o(ol=False)
+    s.ell(11, 26.6, 3.2, 1.8, CLAY, lo=3, hi=7).o(ol=False)                                # a crock
+    s.ell(18, 26.6, 3.0, 1.8, STRAW, lo=3, hi=7).o(ol=False)                               # a basket of eggs
+    s.px([(17, 26), (19, 26), (18, 25)], ASHWHITE, 7).o(ol=False)
+    for k in range(4):                                                                     # the sausages
+        s.ell(26.6 + (k % 2) * 1.6, 8 + k * 4.2, 1.7, 2.3, SAUSAGE, lo=2, hi=7)
+    s.px([(26, 5), (27, 5)], CORD, 5)
+    s.ell(27.6, 26.6, 2.2, 2.4, STRAW, lo=3, hi=7)                                         # an onion
+    s.px([(27, 23), (28, 22)], STRAW, 2)
+
+
+@fin("house map table", "item_house_map_table", None)
+def _(s):
+    """Silhouette: a low square table with a floor map pinned flat on it: green land, a blue river, a red route in
+    stitches, a dirk stuck upright in one corner and little flag pins."""
+    legs(s, ((5, 22), (26, 22), (9, 26), (22, 26)), 30.4)
+    s.poly([(2, 12), (16, 5), (30, 12), (16, 24)], OAK, lo=2, hi=6).o(tex=0.3, grain=(1, 0))
+    s.poly([(2, 12), (16, 24), (16, 26.4), (2, 14.4)], OAK, lo=1, hi=3)
+    s.poly([(30, 12), (16, 24), (16, 26.4), (30, 14.4)], OAK, lo=0, hi=2)
+    s.poly([(6, 12), (16, 7), (26, 12), (16, 21)], PAGE, lo=3, hi=7).o(ol=False)
+    s.px(path([(10, 12), (14, 11), (17, 13), (21, 12)]), GLASSBLUE, 4).o(ol=False)          # the river
+    s.px([(12, 14), (13, 15), (15, 16), (16, 17), (18, 16)], CREST, 5).o(ol=False)         # the route
+    s.px([(14, 9), (15, 9), (18, 10), (19, 10), (11, 11)], MOSSG, 4).o(ol=False)           # woods
+    s.line([(23, 12.6), (25.6, 5)], 1.4, STEEL, lo=3, hi=7)                                # the dirk
+    s.px([(26, 4), (26, 3), (25, 3)], CLIMBROPE, 5)
+    s.px([(9, 12), (9, 11), (9, 10)], DARKIRON, 3).o(ol=False)                             # a flag pin
+    s.px([(10, 10), (11, 10)], CREST, 6).o(ol=False)
+    s.px([(17, 19), (17, 18)], DARKIRON, 3).o(ol=False)
+    s.px([(18, 18)], GOLD, 6).o(ol=False)
+
+
+@fin("house wash stand", "item_house_wash_stand", None)
+def _(s):
+    """Silhouette: a slim three-legged stand with a wide white basin, a tall blue jug standing in it and a striped
+    towel over a rail at the side."""
+    legs(s, ((9, 16), (21, 16), (15, 18)), 30.4, OAK)
+    s.line([(8, 24), (22, 24)], 1.2, OAK, lo=1, hi=4)
+    s.ell(15, 14.6, 10.4, 4.6, ASHWHITE, lo=2, hi=7)
+    s.ell(15, 14, 8.2, 3.0, WASHBLUE, lo=3, hi=6).o(ol=False)                              # the water
+    s.stroke([(9, 13.6), (14, 12.6)], 1.8, w=0.6)
+    s.poly([(13.6, 13), (18.4, 13), (19, 6), (17.6, 3), (14.4, 3), (13, 6)], WASHBLUE, lo=2, hi=7)   # the jug
+    s.line(bez((18.6, 5), (22.6, 6), (19, 11), 8), 1.2, WASHBLUE, lo=2, hi=6)
+    s.px([(15, 2), (16, 2), (13, 3)], ASHWHITE, 7)
+    s.stroke([(14.6, 5), (14.6, 12)], 1.8, w=0.7)
+    s.line([(24, 12), (29, 12)], 1.2, OAK, lo=2, hi=5)                                     # the rail
+    s.poly([(24.6, 12), (28.6, 12), (28.6, 24), (24.6, 24)], ASHWHITE, lo=3, hi=7)         # the towel
+    for y in (15, 18, 21):
+        s.px([(25, y), (26, y), (27, y), (28, y)], CREST, 5).o(ol=False)
+
+
+@fin("house hound bed", "item_house_hound_bed", None)
+def _(s):
+    """Silhouette: a low wicker basket-bed with a rumpled red blanket hanging over its front rim, a gnawed bone and a
+    chewed rope toy beside it. Empty: the hound is out."""
+    s.ell(15, 19, 13, 8.4, STRAW, lo=1, hi=6).o(tex=0.6)
+    s.ell(15, 17.6, 10, 5.6, DARKWOOD, lo=0, hi=2).o(ol=False)
+    s.poly([(7, 17), (13, 14), (22, 15), (25, 19), (21, 26.6), (11, 27.6), (6, 23)], VELVET, lo=2, hi=7)   # the blanket
+    s.stroke([(9, 18), (14, 16), (21, 17)], 1.6, w=0.7)
+    s.stroke([(10, 22), (15, 21), (20, 23)], -1.6, w=0.7)
+    s.px([(12, 26), (15, 27), (18, 26)], GOLD, 5).o(ol=False)                              # its fringe
+    for a in range(200, 350, 22):                                                          # the wicker rim
+        s.px([(round(15 + 12.4 * math.cos(math.radians(a))), round(19 + 7.8 * math.sin(math.radians(a))))], STRAW, 1).o(ol=False)
+    s.line([(22, 29), (28, 27)], 1.6, IVORY, lo=3, hi=7)                                   # the bone
+    s.px([(21, 28), (21, 30), (29, 26), (29, 28)], IVORY, 7)
+    s.line(bez((2, 28), (5, 25), (8, 29), 8), 1.6, CLIMBROPE, lo=2, hi=6)                  # the rope toy
+    s.px([(2, 29), (8, 30)], CLIMBROPE, 7)
+
+
+@fin("house bee skep", "item_house_bee_skep", None)
+def _(s):
+    """Silhouette: a coiled straw beehive, a fat dome of rings with a small dark door, on a low three-legged stool,
+    with three bees in the air around it."""
+    legs(s, ((8, 25), (24, 25), (16, 27)), 30.6, OAK)
+    s.poly([(4, 24), (28, 24), (27, 27), (5, 27)], OAK, lo=2, hi=6).o(tex=0.3, grain=(1, 0))
+    s.poly([(6, 24.4), (26, 24.4), (26, 16), (23, 9), (18.6, 5.6), (13.4, 5.6), (9, 9), (6, 16)], STRAW, lo=2, hi=7)
+    for y in (9, 12.4, 15.8, 19.2, 22.4):
+        s.stroke([(6.4, y + 1), (16, y + 2.2), (25.6, y + 1)], -1.6, w=0.5)
+    s.stroke([(10, 9), (9, 22)], 1.6, w=1.0)
+    s.ell(16, 21.6, 2.4, 2.2, DARKWOOD, lo=0, hi=1).o(ol=False)                            # the door
+    s.px([(16, 4), (15, 4), (16, 3)], STRAW, 3)                                            # the top knot
+    for x, y in ((27, 8), (3, 12), (22, 2)):                                               # bees
+        s.px([(x, y), (x + 1, y)], GOLD, 6)
+        s.px([(x + 1, y - 1)], WHITE, 7)
+        s.px([(x + 2, y)], FELT, 0)
+
+
+@fin("house dovecote", "item_house_dovecote", None)
+def _(s):
+    """Silhouette: a little white house with a red cone roof on top of a tall post, three round dark doors, a perch
+    rail, one white dove sitting on the rail and another landing."""
+    s.line([(16, 18), (16, 30.6)], 2.4, OAK, lo=1, hi=5)
+    s.line([(11, 30.4), (21, 30.4)], 1.6, OAK, lo=1, hi=4)
+    s.poly([(7, 20), (25, 20), (25, 10), (7, 10)], ASHWHITE, lo=2, hi=7)
+    s.poly([(4, 11), (16, 1.6), (28, 11)], CREST, lo=2, hi=6)
+    s.stroke([(7, 9.6), (16, 3)], 1.6, w=0.7)
+    s.px([(16, 1), (16, 0)], GOLD, 6)
+    for x in (10.6, 16, 21.4):
+        s.ell(x, 14.6, 1.8, 2.2, FELT, lo=0, hi=1).o(ol=False)
+    s.line([(4, 20.6), (28, 20.6)], 1.4, OAK, lo=2, hi=6)                                  # the perch
+    s.ell(8, 18.4, 2.6, 1.9, DOVE, lo=3, hi=7)                                             # a dove on the rail
+    s.px([(5, 17), (6, 16)], DOVE, 7)
+    s.px([(4, 17)], GOLD, 5)
+    s.poly([(25, 5), (30.6, 2.6), (29, 6.6), (31, 8), (26.6, 8.6)], DOVE, lo=3, hi=7)      # one landing
+    s.px([(25, 7)], GOLD, 5)
+
+
+@fin("house shard chime", "item_house_shard_chime", None)
+def _(s):
+    """Silhouette: a wooden bracket arm with a hoop hanging from it and five blue shard crystals on threads of
+    different lengths under the hoop, each with a white glint: a wind chime made of Hearth Shards."""
+    s.mute = 0.05
+    s.line([(4, 3), (4, 12)], 2.2, DARKWOOD, lo=1, hi=5)
+    s.line([(4, 4), (20, 4)], 2.0, DARKWOOD, lo=2, hi=6)
+    s.line([(5, 11), (12, 5)], 1.4, DARKWOOD, lo=1, hi=4)
+    s.line([(18, 5), (18, 9)], 0.9, CORD, lo=3, hi=6)
+    s.ell(18, 11, 8.4, 2.4, BRASS, lo=2, hi=7)
+    s.ell(18, 11, 6.0, 1.2, FELT, lo=0, hi=1).o(ol=False)
+    for x, ln, h in ((11, 17, 6), (14.6, 21, 7), (18, 16, 8), (21.6, 22, 6), (25, 18, 7)):
+        s.px(path([(round(x), 13), (round(x), ln)]), CORD, 4).o(ol=False)
+        s.poly([(x - 1.6, ln + 1), (x, ln - 0.6), (x + 1.6, ln + 1), (x + 1.0, ln + h - 1.6), (x, ln + h), (x - 1.0, ln + h - 1.6)], SHARDGLOW, lo=2, hi=7)
+        s.px([(round(x - 0.6), round(ln + 1.4))], WHITE, 7).o(ol=False)
+    s.px([(27, 14), (9, 15)], WHITE, 6)
+
+
+@fin("house herb rack", "item_house_herb_rack", None)
+def _(s):
+    """Silhouette: two posts and a cross pole, five bunches hanging head-down from it: green, lavender, yellow, green
+    and red, tied with pale string; a mortar on the floor under them."""
+    for x in (4, 28):
+        s.line([(x, 4), (x, 30.6)], 2.0, OAK, lo=1, hi=5)
+    s.line([(2, 5), (30, 5)], 1.8, OAK, lo=2, hi=6)
+    for x, rmp, h in ((8, HERB, 13), (12.6, LAVENDER, 11), (16.6, STRAW, 14), (20.6, HERB, 10), (24.6, CREST, 12)):
+        s.px([(round(x), 6), (round(x), 7)], CORD, 6).o(ol=False)
+        s.poly([(x - 0.8, 7.6), (x + 0.8, 7.6), (x + 2.6, 7.6 + h - 3), (x + 1.4, 7.6 + h), (x - 1.4, 7.6 + h), (x - 2.6, 7.6 + h - 3)], rmp, lo=2, hi=7).o(tex=0.5)
+        s.px([(round(x - 1), 9), (round(x + 1), 9)], CORD, 6).o(ol=False)
+    s.ell(16, 28.6, 4.4, 2.2, STONE, lo=2, hi=6)                                           # the mortar
+    s.ell(16, 27.8, 3.0, 1.0, STONE, lo=0, hi=2).o(ol=False)
+    s.line([(17, 28), (21, 23.6)], 1.4, STONE, lo=3, hi=7)                                 # the pestle
+
+
+@fin("house clothes line", "item_house_clothes_line", None)
+def _(s):
+    """Silhouette: two forked poles with a sagging line between them and washing pegged on it: a white shirt with its
+    arms out, a red sock, a blue cloth; a wicker basket at the foot of one pole."""
+    for x in (3.6, 28.4):
+        s.line([(x, 4), (x, 30.6)], 1.8, OAK, lo=1, hi=5)
+        s.px([(round(x - 1), 3), (round(x + 1), 3)], OAK, 4)
+    line = bez((3.6, 5), (16, 10), (28.4, 5), 14)
+    s.line(line, 0.9, CORD, lo=3, hi=6)
+    s.poly([(7, 8), (15, 9.6), (15, 13), (13.4, 13), (13.4, 20), (8.6, 20), (8.6, 12), (7, 11.6)], ASHWHITE, lo=3, hi=7)   # the shirt
+    s.stroke([(9.6, 12), (9.6, 19)], -1.2, w=0.5)
+    s.px([(11, 10), (11, 11), (11, 12)], PEWTER, 2).o(ol=False)
+    s.poly([(17, 9.8), (19.6, 9.6), (19.6, 15.6), (21.6, 16.6), (21, 18.4), (17, 17.6)], CREST, lo=2, hi=7)   # the sock
+    s.poly([(22.4, 9), (27, 7.6), (27, 17), (22.4, 18)], WASHBLUE, lo=2, hi=7)             # the cloth
+    s.stroke([(23.4, 10), (23.4, 17)], 1.4, w=0.6)
+    s.px([(8, 8), (14, 9), (18, 9), (23, 8), (26, 7)], OAK, 6)                             # pegs
+    s.ell(8.6, 27.6, 4.6, 2.8, STRAW, lo=2, hi=6).o(tex=0.6)                               # the basket
+    s.ell(8.6, 26.6, 3.2, 1.4, ASHWHITE, lo=4, hi=7).o(ol=False)
+
+
+HB12 = ["house kettle stand", "house pantry shelf", "house map table", "house wash stand", "house hound bed",
+        "house bee skep", "house dovecote", "house shard chime", "house herb rack", "house clothes line"]
+BATCHES["hb12"] = ("HB12: ten house pieces that give estates and manors life (first pass, for the lead)", HB12, HB12)
+
+
 def draw(name):
     s = Fine()
     FIN[name][2](s)
