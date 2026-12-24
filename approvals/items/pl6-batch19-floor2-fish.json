@@ -1,0 +1,14 @@
+{
+  "id": "pl6-batch19-floor2-fish",
+  "title": "Floor 2's seven named fish, each beside the Tibia fish it wears today",
+  "kind": "art",
+  "date": "2026-12-24",
+  "status": "open",
+  "ask": "Approve to install, or name the ones to send back.",
+  "recommend": "Approve. Weakest: the Stone Loach, whose barbels can read as legs.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/items_pl6/batch19_finished_lead.png"
+  ]
+}
