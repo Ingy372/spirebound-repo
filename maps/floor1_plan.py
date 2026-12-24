@@ -392,6 +392,11 @@ TOADPOND = dict(
             ("t14", 5, 27, 1, "deep", "a", [_TP]),
             ("t16", 65, 31, 1, "deep", "e", [_TT]),
             ("t18", 6, 35, 1, "middle", "a", [_TS]),
+            # first-hour play (2026-12-23): nothing came within 10 tiles of the gate for 10 minutes, the nearest groups
+            # 23 in. A single toad on each trail out of the gate's rest spots, about 16 tiles from the gate and the camp:
+            # one screen in, and the camp keeps its quiet 10 tiles (test_wilds.lua)
+            ("t19", 13, 42, 1, "calm", "a", [_TS]),
+            ("t20", 45, 43, 1, "calm", "b", [_TS]),
         ], paths=[("b1", "r0", 4), ("r0", "r1", 4), ("r1", "r2", 4), ("r2", "r3", 4), ("r3", "r4", 4), ("r4", "b3", 4),
                   ("hub", "w0", 4), ("w0", "a1", 4), ("a1", "a2", 4), ("a2", "q1", 4), ("q1", "a3", 4), ("a3", "a4", 4),
                   ("a4", "c2", 4), ("c2", "b4", 4), ("b4", "b3", 4), ("b3", "q2", 4), ("q2", "b2", 4), ("b2", "b1", 4),

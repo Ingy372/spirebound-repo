@@ -477,15 +477,7 @@
   "forks": [
    [
     [
-     1316,
-     1287,
-     7
-    ],
-    "east"
-   ],
-   [
-    [
-     1323,
+     1318,
      1288,
      7
     ],
@@ -795,15 +787,7 @@
   "forks": [
    [
     [
-     1316,
-     1287,
-     7
-    ],
-    "east"
-   ],
-   [
-    [
-     1323,
+     1318,
      1288,
      7
     ],
@@ -1099,7 +1083,7 @@
   "legs": [
    [
     "east",
-    25,
+    20,
     true
    ],
    [
@@ -1114,11 +1098,11 @@
    ]
   ],
   "steps": 96,
-  "text": "leave Hearthgate by the east gate, follow the road east about 25 steps, then follow the road south-east about 10 steps, then follow the road north about 5 steps to its south entrance",
+  "text": "leave Hearthgate by the east gate, follow the road east about 20 steps, then follow the road south-east about 10 steps, then follow the road north about 5 steps to its south entrance",
   "title": "Toad Pond",
   "turns": [
    [
-    1311,
+    1310,
     1282,
     7
    ],

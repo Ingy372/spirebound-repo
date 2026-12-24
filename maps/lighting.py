@@ -235,7 +235,54 @@ def light_roads(m, bounds, town_rect, z_top=7):
                  and (x, y) not in grounds
                  and not any(max(abs(x - a), abs(y - b)) <= 8 for a, b in deed)}
         total += light_paths(m, tiles, z, REACH_ROAD, banned=grounds, doors=doors)
+        if z == z_top:                                    # Hearthgate's approaches: closer lights (see REACH_APPROACH)
+            near_town = {(x, y) for x, y in tiles
+                         if tx - APPROACH <= x < tx + tw + APPROACH and ty - APPROACH <= y < ty + th + APPROACH}
+            total += light_paths(m, near_town, z, REACH_APPROACH, banned=grounds, doors=doors)
     return total
+
+
+# The first night out (first-hour play, 2026-12-23): the road east of Hearthgate's east gate met REACH_ROAD and still read
+# as dark in the client, its lamps 9 to 14 tiles apart. The roads a new player walks first, within APPROACH tiles of the
+# town, get a light within REACH_APPROACH instead.
+APPROACH, REACH_APPROACH = 30, 3
+
+# The first grounds' trails at night (same play: Sproutling Glade was black but for the ring round the player, and the
+# starting torch is the unlit one). Their trails and clearings get lanterns on poles at the edge of the way, enough to
+# walk by, not to light the whole ground: a lantern only where it lights at least TRAIL_GAIN tiles no lantern reaches.
+FIRST_GROUNDS = ("starter_south", "starter_east")      # Sproutling Glade, Toad Pond
+TRAIL_REACH, TRAIL_GAIN = 3, 16
+
+
+def light_trails(m, ids=FIRST_GROUNDS):
+    """Lanterns along the surface trails of the first grounds (no dice: the same map every build). Returns the count."""
+    import dungeon as DG
+    n = 0
+    r = range(-TRAIL_REACH, TRAIL_REACH + 1)
+    for L in getattr(m, "wilds", []):
+        if L["id"] not in ids or not L.get("open"):
+            continue
+        z = 7
+        cells = set(L["open"])
+        keep = DG.keep_clear(m, z) | set(L.get("gate", ()))
+        xs, ys = [c[0] for c in cells], [c[1] for c in cells]
+        lights = {q for q in _lights(m, z) if min(xs) - 8 <= q[0] <= max(xs) + 8 and min(ys) - 8 <= q[1] <= max(ys) + 8}
+        dark = {c for c in cells if not any((c[0] + a, c[1] + b) in lights for a in r for b in r)}
+        # a lantern on a tile of the way whose eight neighbours are all open ground, so it never narrows a path to nothing
+        spots = sorted(c for c in cells if c not in keep and DG.open_space(m, c[0], c[1], z)
+                       and any((c[0] + a, c[1] + b) not in cells for a in (-2, -1, 0, 1, 2) for b in (-2, -1, 0, 1, 2)))
+        while dark:
+            best = max(((sum((p[0] + a, p[1] + b) in dark for a in r for b in r), p) for p in spots
+                        if not any(max(abs(p[0] - q[0]), abs(p[1] - q[1])) < 2 * TRAIL_REACH for q in lights)),
+                       default=(0, None))
+            if best[0] < TRAIL_GAIN:
+                break
+            p = best[1]
+            m.put(p[0], p[1], z, F2_POLE)
+            lights.add(p)
+            n += 1
+            dark -= {(p[0] + a, p[1] + b) for a in r for b in r}
+    return n
 
 
 def darken(m):
@@ -293,7 +340,8 @@ def build(m, bounds, town, Z=7):
     # hall, the arena and the boss vaults must be readable, players have to see the warning marks); the siege's throne
     # square stays free of basins, since holding it is the siege
     light_caves(m, 1, avoid=_box(m, "siege_throne_nw", "siege_throne_se"))
-    print(f"lighting: {n_main} lamp posts in Hearthgate, {n_poor} in Lantern Row, {n_road} along the roads; "
+    n_trail = light_trails(m)
+    print(f"lighting: {n_main} lamp posts in Hearthgate, {n_poor} in Lantern Row, {n_road} along the roads, {n_trail} on the first grounds' trails; "
           f"{dark} lights taken out of the dark caves; {len(getattr(m, 'dark_left', []))} path tiles left unlit")
 
 

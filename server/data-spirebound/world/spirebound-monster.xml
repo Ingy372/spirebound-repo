@@ -259,6 +259,12 @@
 	<monster centerx="1300" centery="1265" centerz="7" radius="2">
 		<monster name="Hopper Toad" x="0" y="0" z="7" spawntime="22" />
 	</monster>
+	<monster centerx="1307" centery="1272" centerz="7" radius="2">
+		<monster name="Hopper Toad" x="0" y="0" z="7" spawntime="22" />
+	</monster>
+	<monster centerx="1339" centery="1273" centerz="7" radius="2">
+		<monster name="Hopper Toad" x="0" y="0" z="7" spawntime="22" />
+	</monster>
 	<monster centerx="1361" centery="1238" centerz="8" radius="2">
 		<monster name="Hopper Toad" x="0" y="0" z="8" spawntime="22" />
 		<monster name="Hopper Toad" x="-1" y="0" z="8" spawntime="22" />

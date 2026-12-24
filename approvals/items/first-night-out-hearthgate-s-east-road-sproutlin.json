@@ -1,0 +1,20 @@
+{
+  "id": "first-night-out-hearthgate-s-east-road-sproutlin",
+  "title": "First night out: Hearthgate's east road, Sproutling Glade and Toad Pond lit for a new player; two toads nearer Toad Pond's gate",
+  "kind": "map",
+  "date": "2026-12-23",
+  "status": "fyi",
+  "ask": "From tonight's first-hour play. The roads within 30 tiles of Hearthgate now have a lamp every 4 to 5 tiles (the east road read dark between lamps 9 to 14 apart). Sproutling Glade and Toad Pond have lanterns on poles along their trails (19 and 30), so a new player can walk them at night; the thickets stay dark. Toad Pond has a single toad on each trail out of the gate, about 16 tiles in, so a player at the gate sees something within a screen; the camp stays quiet.",
+  "recommend": "",
+  "old": [
+    ".local/review/firsthour/glade_before.png",
+    ".local/review/firsthour/toadpond_before.png",
+    ".local/review/firsthour/eastgate_before.png"
+  ],
+  "new": [
+    ".local/review/firsthour/glade_after.png",
+    ".local/review/firsthour/toadpond_after.png",
+    ".local/review/firsthour/eastgate_after.png"
+  ],
+  "pictures": []
+}
