@@ -1107,7 +1107,8 @@ def selftest() -> int:
     h = helper(m)
     r = h.ask("What time does the Acorn Squirrel go to sleep?", "a", now)
     assert r["status"] == "unknown" and r["answer"] == UNKNOWN and len(m.calls) == 1, r
-    r = h.ask("Which boss pilots the zeppelin carnival?", "a", now)
+    # (no game word at all: "boss" found the Boss mechanics wiki page once it was written, 2026-12-23)
+    r = h.ask("Which quest gives the zeppelin carnival ticket?", "a", now)
     assert r["status"] == "unknown" and r["answer"].startswith("I don't know") and len(m.calls) == 1, ("no records, no call", r)
     r = h.ask("What is the capital of France?", "a", now)
     assert r["status"] == "refused" and r["answer"] == REFUSE and len(m.calls) == 1, ("off-topic", r)
