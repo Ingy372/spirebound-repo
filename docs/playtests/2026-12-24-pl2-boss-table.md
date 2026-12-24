@@ -21,13 +21,13 @@ latest valid result is from before that, so the boss should be fought again.
 | Gate Hound | 3 or more at level 24 | 4,000 | model 48 s | **3 at level 24: 37 s, no deaths** | 22 Dec | cb73795f | old |
 | Axe-Lord of the Stair | a raid: one party of eight at level 30 (Q188) | 60,000 | about 5 minutes for six; the first model said 140 s for nine with tier 5 weapons | **not beaten: eight at level 30 left him at 8% after 11.4 minutes, 8 deaths.** Retuned since (9d3290e6), not yet fought | 23 Dec | 62a2ba98 | yes, before the retune |
 | The Oathkeeper | 4 at level 30 | 8,000 | "minutes" with his braziers kept out; model 59 s | **4 at level 30: 2 min 3 s, no deaths** | 27 Nov | 6054704c | his braziers; nothing newer |
-| Old Tusk (hidden) | 1 at level 15, or 2 around 12 | 1,800 | model 95 s | **alone at 15, a Vanguard on a plain test copy: 3 of 3 won, 168, 168 and 210 s**, lowest health 40 to 65%, 14 to 19 health potions. Others alone (a9f3bd44): Ranger 48-92 s, Arcanist 42-44, Mystic 50 | 24 Dec | 2c7e386d, testers 56c0575f | yes |
+| Old Tusk (hidden) | 1 at level 15, or 2 around 12 | 1,800 | model 95 s | **alone at 15, a Vanguard on a plain test copy: 34 s with the tester fully fixed**, lowest health 66%, 3 health potions (168, 168 and 210 s earlier that day with tester fault 3 below). Others alone (a9f3bd44): Ranger 48-92 s, Arcanist 42-44, Mystic 50 | 24 Dec | 3984b9fd, testers 50823ee1 | yes |
 | Hollowfang (hidden) | 1 at 18, or 2 around 14 | 1,500 | model 68 s | alone, all four classes, 8 of 8 won: Vanguard 32-36 s, Ranger 24-26, Arcanist 28-30, Mystic 38-40 | 23 Dec | a9f3bd44 | yes |
 | Briar Mother (hidden) | 1 at 20, or 2 around 16 | 2,200 | model 92 s | alone, 8 of 8 won: Vanguard 36-38 s, Ranger 28-30, Arcanist 26-30, Mystic 56-70 | 23 Dec | a9f3bd44 | yes |
 | Drowned Warden (hidden) | 1 at 28, or 3 around 22 | 3,200 | model 100 s | alone, all won: Vanguard 82-266 s (see "Testers that dodged"), Ranger 36-42, Arcanist 34-36, Mystic 48-52 | 24 Dec | a9f3bd44 | yes |
-| Ironpurse (hidden) | 1 at 30, or 3 around 24 | 2,600 | model 76 s | | | | |
-| The Unfinished (hidden) | 1 at 30, or 3 around 24 | 3,400 | model 100 s | | | | |
-| Sluice Warden (Underkeep, wing 1) | 1 or 2 at level 30 to 40 | 2,600 | model 33 s for two at 35 | | | | |
+| Ironpurse (hidden) | 1 at 30, or 3 around 24 | 2,600 | model 76 s | **alone at 30, all four classes, 5 of 5 won:** Vanguard 128 and 146 s, Ranger 16, Arcanist 32, Mystic 44; lowest health 39% (Ranger). Three at 24: not yet played | 24 Dec | 3984b9fd, testers of that day up to 50823ee1 | yes |
+| The Unfinished (hidden) | 1 at 30, or 3 around 24 | 3,400 | model 100 s | **alone at 30, all four classes won:** Vanguard 102 s, Ranger 26, Arcanist 34, Mystic 48; lowest health 43% (Vanguard). Three at 24: not yet played | 24 Dec | 3984b9fd, testers of that day up to 50823ee1 | yes |
+| Sluice Warden (Underkeep, wing 1) | 1 or 2 at level 30 to 40 | 2,600 | model 33 s for two at 35 | **alone at 40, all four classes won:** Vanguard 18 s, Ranger 14, Arcanist 30, Mystic 34; lowest health 49% (Ranger). Alone at 35 it is close: Vanguard 30 s, Ranger 14 and Mystic 44 won, the Arcanist killed him in 36 s and died in the same fight to vault rats, crawlers and toads that walked in. As a pair: not yet played | 24 Dec | 3984b9fd, testers of that day up to 50823ee1 | yes |
 | Drain Matron (Underkeep, wing 2, opens with Floor 2) | 4 at about level 50 | 9,000 | model 42 s | | | | |
 
 Small groups against the four hidden bosses (all before the warned attacks, all won, nobody died): Old Tusk 20 to 42 s,
@@ -40,17 +40,31 @@ Hollowfang 18 to 26 s, Briar Mother 22 to 38 s, Drowned Warden 42 s. Details:
 |---|---|---|---|---|---|---|---|
 | Horn Brute | 3 to 5 at about level 45 | 36,000 | a little over 2 minutes for five | **4 at level 45: 215 s, no deaths** (22 Dec, older rules: 4 in 117 s, 3 in 173 s) | 23 Dec | 62a2ba98 | not recorded |
 | Crowned Aurochs | a raid: one party of eight at level 55 (Q188) | 110,000 | 3.1 minutes for ten; model 3.9 for eight | **10 at level 55: 240 s, no deaths.** Handed-out potions and gear; two parties, so not the way it is now posted. No valid fight with eight | 22 Dec | c6092856 | old |
-| Greymane (elite) | 1 at about 48 to 50 | 2,600 | model 48 s | | | | |
-| The Hive Regent (elite) | 1 at about 50 to 52 | 2,300 | model 41 s | | | | |
-| Scarback (elite) | 1 at about 54 to 56 | 3,000 | model 50 s | | | | |
-| Old Bellwether (roams) | hunters of level 35 to 48 | 2,800 | model 54 s at 48 | | | | |
-| Sunscale (roams) | hunters of level 48 to 60 | 3,800 | model 59 s at 60 | | | | |
+| Greymane (elite) | 1 at about 48 to 50 | 2,600 | model 48 s | **alone at 50, all four classes won:** Vanguard 8 s, Ranger 8, Arcanist 12, Mystic 14; lowest health 84%. *Far shorter than the plan* | 24 Dec | 3984b9fd, testers of that day up to 50823ee1 | yes |
+| The Hive Regent (elite) | 1 at about 50 to 52 | 2,300 | model 41 s | **alone at 52, all four classes won:** Vanguard 6 s, Ranger 8, Arcanist 8, Mystic 10; lowest health 50% (Ranger). *Far shorter than the plan* | 24 Dec | 3984b9fd, testers of that day up to 50823ee1 | yes |
+| Scarback (elite) | 1 at about 54 to 56 | 3,000 | model 50 s | **alone at 56, all four classes won:** Vanguard 8 s, Ranger 18, Arcanist 16, Mystic 12; lowest health 66% (Ranger). *Far shorter than the plan* | 24 Dec | 3984b9fd, testers of that day up to 50823ee1 | yes |
+| Old Bellwether (roams) | hunters of level 35 to 48 | 2,800 | model 54 s at 48 | **alone at 42, all four classes won:** Vanguard 12 s, Ranger 24, Arcanist 18, Mystic 60 (it ran from the Mystic); lowest health 87% | 24 Dec | 3984b9fd, testers of that day up to 50823ee1 | yes |
+| Sunscale (roams) | hunters of level 48 to 60 | 3,800 | model 59 s at 60 | **alone at 54, all four classes won:** Vanguard 14 s, Ranger 20, Arcanist 30, Mystic 24; lowest health 91% | 24 Dec | 3984b9fd, testers of that day up to 50823ee1 | yes |
 
-## Not part of these floors yet
+## How the blank rows were played (24 December)
+
+- One fight a class, each character with what a real player of that level is reckoned to have (`tools/miniboss_play.py`,
+  on a test server of its own). At level 42 and up it also had Floor 2's class weapon and armour, at the highest tier it can
+  wear (tier 3 from level 46), and the potions the raid takes on a boss trip.
+- A first try at the Sluice Warden cleared too little of the way: two Mire Toads from the next room did as much harm as
+  he did, and the Ranger, Arcanist and Mystic lost at level 35. Those fights are void. The lesson for players stands:
+  clear the den's neighbours first.
+- The character starts a few steps from the boss. For the Sluice Warden and the two roamers, the ordinary monsters nearby
+  were taken away once, as a player would have cleared them on the way in. The three elites kept theirs.
+- **Greymane, the Hive Regent and Scarback fall in 6 to 18 seconds, about four times faster than their plan.** Each got to
+  use its warned attack about once. A proposed retune is on Jay's approvals page; no number was changed.
+- **Left for the raid session**, because they need more than one client: the Drain Matron (four players), the Sluice Warden
+  as a pair, and Ironpurse and The Unfinished with three at level 24.
+
+## Moved to their own floors
 
 The Vault Warden (60,000 health, Underkeep wing 5) opens with Floor 8 and the Underkeeper (180,000, wing 6) with Floor
-10. Both stand in PL2's list but have no posted level on Floors 1 or 2 and no fight of their own yet, so there is nothing
-to play here. My recommendation is to move them to their own floors' boss tasks.
+10. Neither has a posted level here, so on 24 December both left PL2: they are fought in roadmap tasks FX6 and FX8.
 
 ## Seen, but not valid
 
@@ -68,7 +82,7 @@ to play here. My recommendation is to move them to their own floors' boss tasks.
 
 ## Testers that dodged, read again (NR17)
 
-Two tester faults touch these results, one after the other:
+Three tester faults touch these results:
 
 1. **Up to ddcfa11e (24 December, 00:34) a step off a mark dropped the target.** A tester with mana was back at once
    with its next spell; one without mana stood idle. These results are too slow, never too good.
@@ -76,6 +90,10 @@ Two tester faults touch these results, one after the other:
    the mark: one Vanguard was hit by 13 of Old Tusk's 13 charges (won in 174 s, at 10% health, all 25 health potions
    gone). **Any boss fight played with testers of those nine hours comes out too harsh**, the raid's test clients of that
    morning included. Fixed in 56c0575f: 42 charges, 42 steps, 2 hits, and the target never dropped.
+
+3. **From 433587d8 (23 December, 20:21) to 50823ee1 (24 December, 14:33) every landed mark was avoided for 12 seconds**, though
+   only Ironpurse's caltrops stay on the ground. A Vanguard could not walk back to a boss that marks the tiles round
+   itself: The Unfinished took it 296 s, and 102 s once fixed. Vanguard times from those hours are too long, never too short.
 
 What that means for the results above:
 
@@ -87,7 +105,6 @@ What that means for the results above:
 - **The Axe-Lord's retune (9d3290e6) rested partly on a fight with fault 1.** If the raid now beats him easily, the
   fault as well as the retune may be the reason.
 
-**Why the Vanguard is slower on Old Tusk than last night (60 to 78 s).** It is the tester, not the boss. Last night it
-drank its 8 mana potions for its level 15 taunt; the taunt is now a level 20 spell, and the testers have no other rule
-that lets a fighter with a small mana pool drink mana in a boss fight. It won on sword blows with all 8 left. A player who drinks them
-should be nearer last night's time.
+**Why the Vanguard was slower on Old Tusk that morning (168 to 210 s, against 60 to 78 s the night before).** It was the
+tester, not the boss: fault 3 kept it off him after every charge, and it had no rule for drinking mana now that its taunt
+is a level 20 spell (230ef791 gave it one). With both fixed it won in 34 s.

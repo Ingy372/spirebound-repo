@@ -5,7 +5,7 @@ PL2, 2026-12-23), in the real game client on a test server of its own, never Jay
     python tools/miniboss_play.py client                         make .local/client_mb (once)
     python tools/miniboss_play.py fight tusk Vanguard [--level 15] [--seconds 240]
     python tools/miniboss_play.py fight tusk Vanguard,Mystic --level 12        a small group
-    python tools/miniboss_play.py batch solo|pair               every fight of the list, two at a time (never over ten
+    python tools/miniboss_play.py batch solo|pair|rest          every fight of the list, two at a time (never over ten
                                                                 clients on the PC); results in .local/mb/results.txt
 
 The server: /root/sbmb (tools/raid_server.sh with its own names, ports 7971/7972/8980, database spirebound_mb), with one
@@ -15,6 +15,10 @@ The character: what the night testers count as a real player of the level (night
 Armoury pieces, its hunting trip's potions; 10 health potions more for a caster), skills by SKILLS, and Floor 1's class
 quest weapon and armour at tier 1 below level 18, 2 below 25, 3 from there (--gear 0: without them). It walks onto the
 secret's tile, the boss wakes, and no test command touches either of them after that.
+Added 2026-12-24 (PL2's blank rows, batch "rest"): Ironpurse and The Unfinished the same way; the Sluice Warden, Floor 2's
+elites and its roamers stand in the world already, so the server's one script more ("/mb go <name>") puts a whole one at
+its own spot and the character five to seven steps from it, in sight of whatever else lives there. On Floor 2 the
+character has Floor 2's class weapon and armour at the highest tier it can wear and the raid's boss-trip potions.
 """
 import datetime as dt
 import json
@@ -36,18 +40,30 @@ AP.LOGIN_PORT, AP.GAME_PORT = 8980, 7972
 START = threading.Lock()
 DB, LOG, OUT = "spirebound_mb", ROOT / ".local/mb/server.log", ROOT / ".local/mb/fights"
 BOSS = {"tusk": ("Old Tusk", "secret_s2", 15), "fang": ("Hollowfang", "secret_s9", 18),
-        "briar": ("Briar Mother", "secret_s11", 20), "warden": ("Drowned Warden", "secret_s10", 28)}
+        "briar": ("Briar Mother", "secret_s11", 20), "warden": ("Drowned Warden", "secret_s10", 28),
+        "purse": ("Ironpurse", "secret_s14", 30), "unfinished": ("The Unfinished", "secret_s15", 30),
+        # no secret tile: "/mb go" on the test server sets the scene
+        "sluice": ("Sluice Warden", None, 35), "greymane": ("Greymane", None, 50), "regent": ("The Hive Regent", None, 52),
+        "scarback": ("Scarback", None, 56), "bellwether": ("Old Bellwether", None, 42), "sunscale": ("Sunscale", None, 54)}
 TEAM = {"Vanguard": ("mbv", "Pilot Vanguard", "autopilot"), "Ranger": ("mbr", "Pilot Scout", "autopilot2"),
         "Arcanist": ("mba", "Pilot Sage", "autopilot2"), "Mystic": ("mbm", "Pilot Healer", "autopilot3")}
-# Estimates between what the self-playing testers had trained at levels 12 to 30 (night database, 2026-12-23)
-SKILLS = {"Vanguard": {12: (45, 40, 3), 20: (52, 47, 4), 30: (56, 51, 4)}, "Ranger": {12: (50, 10, 9), 20: (57, 10, 12), 30: (60, 10, 13)},
-          "Arcanist": {12: (10, 18, 26), 20: (10, 20, 33), 30: (10, 20, 39)}, "Mystic": {12: (10, 18, 23), 20: (10, 20, 28), 30: (10, 20, 36)}}
+# Estimates between what the self-playing testers had trained at levels 12 to 30 (night database, 2026-12-23); 45 and 55
+# are the raid's own estimates (tools/raid_play.py SKILLS_45 and SKILLS_55)
+SKILLS = {"Vanguard": {12: (45, 40, 3), 20: (52, 47, 4), 30: (56, 51, 4), 45: (68, 63, 6), 55: (75, 70, 8)},
+          "Ranger": {12: (50, 10, 9), 20: (57, 10, 12), 30: (60, 10, 13), 45: (71, 25, 14), 55: (78, 50, 15)},
+          "Arcanist": {12: (10, 18, 26), 20: (10, 20, 33), 30: (10, 20, 39), 45: (10, 23, 47), 55: (10, 25, 52)},
+          "Mystic": {12: (10, 18, 23), 20: (10, 20, 28), 30: (10, 20, 36), 45: (10, 22, 46), 55: (10, 25, 52)}}
+VOC = {"Arcanist": 1, "Mystic": 2, "Ranger": 3, "Vanguard": 4}
 MAIN = {"Vanguard": "skill_sword", "Ranger": "skill_dist", "Arcanist": "skill_fist", "Mystic": "skill_fist"}
 
 
 def sql(q):
-    r = subprocess.run(["wsl", "-u", "root", "--", "mysql", "-h127.0.0.1", "-uspire", "-pspiretest", DB, "-N", "-e", q],
-                       capture_output=True, text=True, env=dict(os.environ, MSYS_NO_PATHCONV="1"))
+    for _ in range(4):                                   # WSL now and then fails without a word: once more
+        r = subprocess.run(["wsl", "-u", "root", "--", "mysql", "-h127.0.0.1", "-uspire", "-pspiretest", DB, "-N", "-e", q],
+                           capture_output=True, text=True, env=dict(os.environ, MSYS_NO_PATHCONV="1"))
+        if not r.returncode or r.stderr.strip():
+            break
+        time.sleep(5)
     if r.returncode:
         raise SystemExit("miniboss_play: database: " + r.stderr[:300])
     return r.stdout
@@ -62,26 +78,39 @@ def play(*args):
 
 def skills(cls, level):
     marks = sorted(SKILLS[cls])
+    level = min(level, marks[-1])
     lo, hi = max(m for m in marks if m <= level), min(m for m in marks if m >= level)
     f = 0 if lo == hi else (level - lo) / (hi - lo)
     return [round(a + (b - a) * f) for a, b in zip(SKILLS[cls][lo], SKILLS[cls][hi])]
 
 
-def ready(cls, level):
+def ready(cls, level, again=3):
     # cap=5000: with the hunting trip's potions and arrows the quest bow was "too heavy" and the Ranger fought bare-handed
     import client as NC
     import prove
     old = NC.wsl
-    NC.wsl = lambda cmd, timeout=900: old(cmd.replace("spirebound_night", DB), timeout)
-    name = TEAM[cls][1]
+
+    def patient(cmd, timeout=900):                       # as sql(): a silent WSL failure is tried again
+        for _ in range(4):
+            r = old(cmd.replace("spirebound_night", DB), timeout)
+            if not r.returncode or r.stderr.strip():
+                break
+            time.sleep(5)
+        return r
+    NC.wsl = patient
+    name, purse = TEAM[cls][1], prove.purse_for
+    prove.purse_for = lambda c, lv: purse(c, min(lv, 31))  # the purse model ends at 31 (an underestimate above it)
     try:
         out = prove.real_player(name, cls, level)
     finally:
-        NC.wsl = old
+        NC.wsl, prove.purse_for = old, purse
     pid = sql(f"SELECT id FROM players WHERE name='{name}'").strip()
     main, shield, magic = skills(cls, level)
     sql(f"DELETE FROM kv_store WHERE key_name LIKE 'player.{pid}.%troph%'; "
         f"UPDATE players SET {MAIN[cls]}={main}, skill_shielding={shield}, maglevel={magic}, cap=5000 WHERE id={pid};")
+    time.sleep(8)                                        # a character that died is saved once more, over all of this
+    if again and sql(f"SELECT level FROM players WHERE id={pid}").strip() != str(level):
+        return ready(cls, level, again - 1)
     return out
 
 
@@ -104,11 +133,15 @@ def near(planner, spot):
 def fight(boss, classes, level, seconds, gear=-1):
     name, point, solo = BOSS[boss]
     level = level or solo
-    wp = AP.world_points()
-    spot = wp[point]
-    start = near(AP.Planner(wp), spot)
+    if point:
+        wp = AP.world_points()
+        spot = wp[point]
+        # the counting room's north doorway: the planner's own choice stood in the rock beside it (2026-12-24)
+        start = (spot[0] + 1, spot[1] - 5, spot[2]) if boss == "purse" else near(AP.Planner(wp), spot)
     OUT.mkdir(parents=True, exist_ok=True)
-    tier = gear if gear >= 0 else 1 if level < 18 else 2 if level < 25 else 3
+    import raid_play as RP
+    floor = 2 if level >= 35 and boss != "sluice" else 1   # the Sluice Warden is Floor 1's, open before Floor 2 is
+    tier = gear if gear >= 0 else 1 if level < 18 else 2 if level < 25 else RP.wearable_tier(floor, level, 3)
     leave(classes)
     with START:
         for c in classes:
@@ -117,15 +150,19 @@ def fight(boss, classes, level, seconds, gear=-1):
     for i, c in enumerate(classes):
         tag = TEAM[c][0]
         st = [{"do": "say", "text": "/pilot give 266, 10"}] if c in ("Arcanist", "Mystic") else []
-        st += [{"do": "say", "text": f"/pilot gear {tier} 1"}, {"do": "watch", "seconds": 2}] if tier else []
-        st += [{"do": "inventory"}, {"do": "jump", "to": list(start)}, {"do": "watch", "seconds": 3}]
+        st += [{"do": "say", "text": "/pilot openfloor"}] + [{"do": "say", "text": f"/pilot give {it}, {n}"} for it, n in RP.BOSS_SUPPLY_F2[VOC[c]]] if floor == 2 else []
+        st += [{"do": "say", "text": f"/pilot gear {tier} {floor}"}, {"do": "watch", "seconds": 2}] if tier else []
+        st += [{"do": "inventory"}] + ([{"do": "jump", "to": list(start)}, {"do": "watch", "seconds": 3}] if point else [])
         if len(classes) > 1:
             st.append({"do": "party", "invite": [TEAM[x][1] for x in classes[1:]], "share": True, "seconds": 60} if i == 0
                       else {"do": "party", "join": TEAM[classes[0]][1], "seconds": 60})
+        if not point:                                    # the followers wait for the leader to be there
+            st += [{"do": "watch", "seconds": 6}] if i else []
+            st += [{"do": "say", "text": f"/mb go {name}" if i == 0 else f"/mb join {TEAM[classes[0]][1]}"}, {"do": "watch", "seconds": 1}]
         if i == 0:
-            st += [{"do": "walk", "to": list(spot), "fight": False, "timeout": 40},
-                   {"do": "chase", "boss": name, "seconds": seconds, "home": list(spot)} if c == "Vanguard"
-                   else {"do": "hunt", "seconds": seconds, "radius": 9}]
+            st += [{"do": "walk", "to": list(spot), "fight": False, "timeout": 40}] if point else []
+            st += [{"do": "chase", "boss": name, "seconds": seconds, **({"home": list(spot)} if point else {})} if c == "Vanguard"
+                   else {"do": "hunt", "seconds": seconds, "radius": 9, "boss": name}]
         else:
             st.append({"do": "assist", "leader": TEAM[classes[0]][1], "seconds": seconds, "ranged": c != "Vanguard", "radius": 9, "leash": 5})
         plans[tag] = st
@@ -158,7 +195,7 @@ def fight(boss, classes, level, seconds, gear=-1):
     (OUT / f"{stem}_server.txt").write_text(new(size), encoding="utf-8")
     for c in classes:
         (OUT / f"{stem}_{c}.txt").write_text(client_log(TEAM[c][0]), encoding="utf-8")
-    line = result(new(size), name, classes, level) + levels(new(size), classes, level, name, tier) + f"; quest gear tier {tier} [{stem}]"
+    line = result(new(size), name, classes, level) + levels(new(size), classes, level, name, tier) + f"; quest gear tier {tier}{' of Floor 2' if floor == 2 else ''} [{stem}]"
     print(line, flush=True)
     with open(ROOT / ".local/mb/results.txt", "a", encoding="utf-8") as f:
         f.write(line + "\n")
@@ -196,10 +233,10 @@ def our_windows():
 
 
 def clients():
-    """Game clients open on this PC. The raid tests need eight at once: while any of theirs is open, there is no room."""
+    """Game clients open on this PC."""
     r = subprocess.run(["powershell", "-NoProfile", "-Command", "(Get-Process otclient -ErrorAction SilentlyContinue).Path"],
                        capture_output=True, text=True).stdout.lower()
-    return 99 if "client_raid" in r else r.count("otclient.exe")
+    return r.count("otclient.exe")
 
 
 SOLO = [(b, [c], 0) for c, b in [(c, b) for i in range(4) for c, b in
@@ -207,11 +244,15 @@ SOLO = [(b, [c], 0) for c, b in [(c, b) for i in range(4) for c, b in
 PAIR = [("tusk", ["Vanguard", "Mystic"], 12), ("fang", ["Ranger", "Arcanist"], 14), ("fang", ["Vanguard", "Mystic"], 14),
         ("tusk", ["Ranger", "Arcanist"], 12), ("briar", ["Vanguard", "Mystic"], 16), ("briar", ["Ranger", "Arcanist"], 16),
         ("warden", ["Vanguard", "Mystic", "Ranger"], 22)]
+# PL2's blank rows (2026-12-24): each class alone at the posted level, and the Sluice Warden's pair at the low end
+REST = [(b, [c], 0) for i in range(4) for b, c in zip(
+    ["purse", "unfinished", "sluice", "greymane", "regent", "scarback", "bellwether", "sunscale"],
+    (list(TEAM) * 4)[i:])] + [("sluice", ["Vanguard", "Mystic"], 30)]
 
 
 def batch(jobs, seconds):
-    """Two fights at a time, never the same character or the same boss twice at once, never over three
-    clients of ours (the lead, 2026-12-23: the party runs need the room) and never over ten on the PC."""
+    """Two fights at a time, never the same character or the same boss twice at once, never over two
+    clients of ours (the lead, 2026-12-24: the raid holds eight) and never over ten on the PC."""
     busy, left, lock, ours = set(), list(jobs), threading.Lock(), [0]
 
     def worker():
@@ -219,7 +260,7 @@ def batch(jobs, seconds):
             with lock:
                 if not left:
                     return
-                job = next((j for j in left if not ({j[0], *j[1]} & busy) and ours[0] + len(j[1]) <= 3
+                job = next((j for j in left if not ({j[0], *j[1]} & busy) and ours[0] + len(j[1]) <= 2
                             and clients() + len(j[1]) <= 10), None)
                 if job:
                     left.remove(job)
@@ -314,7 +355,7 @@ def main(argv):
         init.write_text(init.read_text(encoding="utf-8").replace('["127.0.0.1"] = { port = 8680,', '["127.0.0.1"] = { port = 8980,'), encoding="utf-8")
         return 0
     if argv[:1] == ["batch"]:
-        batch({"solo": SOLO, "pair": PAIR}[argv[1]], 420)
+        batch({"solo": SOLO, "pair": PAIR, "rest": REST}[argv[1]], 420)
         return 0
     if argv[:1] != ["fight"]:
         print(__doc__)

@@ -1,0 +1,12 @@
+{
+  "id": "pl2-floor2-elites-too-short",
+  "title": "Floor 2's three named elites die in about ten seconds: give them more health?",
+  "kind": "design",
+  "date": "2026-12-24",
+  "status": "open",
+  "ask": "Test characters of all four classes fought Greymane, the Hive Regent and Scarback alone, at the levels they are meant for (50, 52 and 56). Everybody won, which is right, but the fights lasted 6 to 18 seconds. The plan was 40 to 50. Each elite only had time for its special attack about once, so a player hardly sees what makes it special. The change I propose is more health and nothing else: Greymane from 2,600 to 7,500, the Hive Regent from 2,300 to 8,000, Scarback from 3,000 to 6,500. That should make each fight about 30 seconds, with the special attack coming two or three times. Their hits, loot, gold and experience stay as they are. A longer fight also hurts more: the Ranger was already down to half health against the Hive Regent, so I would have all four classes fight each one again before it goes live. Nothing has been changed yet.",
+  "recommend": "Yes: raise the health of the three and fight them again. Leave Old Bellwether (12 to 60 seconds) and Sunscale (14 to 30) alone: they run away when hurt, so their fights already last longer.",
+  "old": [],
+  "new": [],
+  "pictures": []
+}
