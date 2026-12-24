@@ -8,15 +8,19 @@ How this works: each question has Claude's recommendation. Claude assumes the re
 
 *Questions still waiting for Jay. A word or two each is enough. Answered ones move to the bottom.*
 
+(none open)
+
+## Answered
+
 ### Q195. Should a hidden boss heal once it has beaten someone and everybody is gone? (2026-12-24, roadmap PL2)
 Floor 1's hidden bosses keep their wounds for good. On a test copy Old Tusk stood at 6% health for ten minutes after beating a Vanguard, and the next character killed him in 4 seconds. So a boss can be worn down one death at a time, or finished off by a passer-by for the trophy. Fights: `reviews/floor1-miniboss-fights-2026-12-24.md`.
-- **Recommendation:** heal it to full when no player has been near it for two minutes. A group that steps back to drink keeps its progress; a new challenger gets a whole fight. Not built.
+- **Recommendation:** heal it to full when nobody has fought it for a while, so a new challenger gets a whole fight.
+- **Closed without asking Jay (2026-12-24):** a game-logic call, so the lead's, as Jay said on Q194: "thats a game logic question not a me question." It was already built the evening before (de43ad39): a hidden boss nobody has fought for 60 seconds is back at full health **(Claude's call, Jay can veto)**.
 
 ### Q196. Arcanists and Mystics are hardly hurt by Floor 1's hidden bosses: leave it? (2026-12-24, roadmap PL2)
 Alone at the posted level, both beat Old Tusk, Hollowfang, the Briar Mother and the Drowned Warden in 24 to 70 seconds, mostly without a health potion. The Vanguard needs up to nearly three minutes and 7 to 22 potions for the Drowned Warden. Each pairing was tried two to four times, by testers.
 - **Recommendation:** change nothing yet. The bosses have just been given warned attacks (FB21); look again after you or Absol have fought one with a caster.
-
-## Answered
+- **Closed without asking Jay (withdrawn, 2026-12-24):** nothing for Jay to answer. No change until Jay has played one of these bosses **(Claude's call, Jay can veto)**.
 
 ### Q194. Floor 2's class quest armour was weaker than shop armour: raised to fit its level (2026-12-23, assumed until you answer)
 Each class earns one armour piece on Floor 2 from Scout Lowen's quest "The Hornbreaker's Due, part 2" (five Stonehide Bulls, around level 52). These four pieces were never shown in the Upgrade window or on the wiki. The reason: our own check says no piece may be weaker than an earlier piece of the same kind, and all four were. Each was built as an ordinary Floor 1 piece plus 2 armour, so a level 52 quest reward was worse than what Highrest's armourer sells at level 32 (knight armor, 12 armour; knight legs, 8) and worse than Floor 2's ordinary finds (crown armor 13, blue robe 9, lightning robe 11).

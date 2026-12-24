@@ -54,7 +54,7 @@ How sure: on the test copy the target was lost at every step aside, about 1.9 s 
 
 ## Findings
 
-1. A hidden boss that beats someone keeps its wounds for good: Old Tusk stood at 6% for ten minutes and the next character killed him in 4 s. Question Q195.
+1. A hidden boss that beats someone keeps its wounds for good: Old Tusk stood at 6% for ten minutes and the next character killed him in 4 s. Already fixed when this was written (de43ad39): a boss nobody has fought for 60 seconds is whole again. The test copy these fights ran on did not show it. Q195 is closed.
 2. Arcanists and Mystics are hardly hurt by any of the four, in fights of 24 to 70 s. Question Q196.
 
 ## What does not count, and limits
