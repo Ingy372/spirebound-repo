@@ -288,9 +288,12 @@ function SpireBoss.telegraphMs(ms, nearPathfinder)
 end
 
 -- Is this boss winding up (its ordinary blows stop while a big mechanic is warned: the enrage event reads it)
+-- (a boss with no fight record, such as an Underkeep or hidden boss, keeps its wind-up in SpireBoss.winds)
+SpireBoss.winds = SpireBoss.winds or {}
 function SpireBoss.windingUp(bossId, nowMs)
 	local st = SpireBoss.fights[bossId]
-	return st ~= nil and st.windUntil ~= nil and (nowMs or systemTime()) < st.windUntil
+	local untilMs = (st and st.windUntil) or SpireBoss.winds[bossId]
+	return untilMs ~= nil and (nowMs or systemTime()) < untilMs
 end
 
 -- A monster's yell, in each listener's language (boss mechanics, 2026-12-23: "every yell in all three languages").
@@ -351,6 +354,11 @@ function SpireBoss.telegraph(bossId, spec)
 	if spec.pause and SpireBoss.fights[bossId] then
 		local st = SpireBoss.fights[bossId]
 		st.windUntil = math.max(st.windUntil or 0, landAt)
+	elseif spec.pause then
+		SpireBoss.winds[bossId] = math.max(SpireBoss.winds[bossId] or 0, landAt)
+		addEvent(function()
+			if (SpireBoss.winds[bossId] or 0) <= systemTime() then SpireBoss.winds[bossId] = nil end
+		end, ms + 100)
 	end
 	local function draw()
 		for _, pos in ipairs(spec.danger or {}) do pos:sendMagicEffect(SpireBoss.WARN_DANGER) end

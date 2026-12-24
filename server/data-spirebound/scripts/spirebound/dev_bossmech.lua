@@ -1,19 +1,33 @@
--- Real-character checks for the boss mechanics of the Gate Hound, the Horn Brute and the Crowned Aurochs (boss
+-- Real-character checks for the boss mechanics of the Gate Hound, the Horn Brute, the Crowned Aurochs, the Sluice Warden
+-- and the Drain Matron (boss
 -- mechanics, 2026-12-23; tools/ai4_review.py --only BOSSMECH). Only when the server was started with SPIRE_LOADTEST=1
 -- (the test copies), and only for the loadbotN@localhost test accounts. The boss, the circles and the hit are the real
 -- fight's own code; the Axe-Lord's own scenes are in dev_axe.lua.
---   /bossm <hound|brute|aurochs> boss              the boss at its spawn, full health, held where it stands for the scene
+--   /bossm <hound|brute|aurochs|warden|matron> boss  the boss at its spawn, full health, held where it stands for the
+--                                               scene (the Underkeep's two also stop their own mechanics for 40 s)
 --   /bossm <boss> stand <near|ring2|far|side>      this character 1 tile east of it, 2 east, 4 east, or 4 east and 2
 --                                               south (out of a lane drawn to 4 east); healed
 --   /bossm <boss> fire <kind>                      hound: howl, lunge (at this character), scorch; brute: rushin;
---                                               aurochs: shadow
+--                                               aurochs: shadow; warden: undertow; matron: silt (pools
+--                                               under the players near her)
 --   /bossm <boss> read <kind>                      whether the last landing of that mechanic hit this character
 --   /bossm <boss> leave                            to the temple, and the boss walks again
 if os.getenv("SPIRE_LOADTEST") ~= "1" then
 	return
 end
 
-local BOSS = { hound = "Gate Hound", brute = "Horn Brute", aurochs = "Crowned Aurochs" }
+local BOSS = { hound = "Gate Hound", brute = "Horn Brute", aurochs = "Crowned Aurochs", warden = "Sluice Warden",
+	matron = "Drain Matron" }
+
+-- the Underkeep bosses' own spots (as dev_underkeep.lua)
+local function ukSpot(name)
+	if name == "Sluice Warden" then
+		local p = WorldPoints.uk1_miniboss
+		return p and Position(p.x, p.y, p.z)
+	end
+	local e = WorldPoints.uk_wing2_entry
+	return e and Position(e.x - 3 + 52, e.y - 3 + 32, e.z)
+end
 
 local function isBot(player)
 	local q = db.storeQuery("SELECT `email` FROM `accounts` WHERE `id` = " .. player:getAccountId())
@@ -35,7 +49,7 @@ end
 
 local function findBoss(name)
 	local def = SpireBoss.defs[name]
-	local at = def and WorldPoints[def.spawnPoint]
+	local at = def and WorldPoints[def.spawnPoint] or ukSpot(name)
 	if not at then
 		return nil
 	end
@@ -43,6 +57,9 @@ local function findBoss(name)
 		if c:isMonster() and c:getName() == name then
 			return c
 		end
+	end
+	if not def then
+		return Game.createMonster(name, Position(at.x, at.y, at.z), true, true)
 	end
 	return SpireBoss.spawn(name)
 end
@@ -63,8 +80,9 @@ function cmd.onSay(player, words, param)
 		return false
 	end
 	local id, q = m:getId(), m:getPosition()
+	local uk = which == "warden" or which == "matron"
 	local st = SpireBoss.fights[id]
-	if not st then
+	if not st and not uk then
 		st = SpireBoss.newState()
 		SpireBoss.fights[id] = st
 	end
@@ -73,6 +91,10 @@ function cmd.onSay(player, words, param)
 		if not held[id] and m:getSpeed() > 0 then
 			held[id] = m:getSpeed()
 			m:changeSpeed(-m:getSpeed())
+		end
+		if uk then
+			SpireUkBoss.state[id] = SpireUkBoss.state[id] or {}
+			SpireUkBoss.state[id].quietUntil = os.time() + 40
 		end
 		out("bmboss", player, { boss = which, hp = m:getHealth() })
 	elseif c == "stand" then
@@ -96,6 +118,13 @@ function cmd.onSay(player, words, param)
 			st.flags.lastRushIn = nil
 			SpireF2Bosses.bruteRushIn(m, st, os.time())
 			addEvent(function() done(st.flags.lastRushIn) end, 3600)
+		elseif uk then
+			local U = SpireUkBoss
+			local was = U.trace[a]
+			if a == "undertow" then U.undertow(m) elseif a == "silt" then U.siltBloom(m) end
+			addEvent(function()
+				if U.trace[a] and U.trace[a] ~= was then done(U.trace[a].hit) end
+			end, 3600)
 		elseif which == "aurochs" and a == "shadow" then
 			st.flags.lastShadow = nil
 			SpireF2Bosses.crownShadow(m, st, os.time())

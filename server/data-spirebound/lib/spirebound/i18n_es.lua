@@ -1402,6 +1402,8 @@ SpireI18n.register("es", {
 	["The Horn Brute crashes into the rock and staggers!"] = "¡El Horn Brute choca contra la roca y se tambalea!",
 	["The Horn Brute bellows! The herd comes running!"] = "¡El Horn Brute brama! ¡La manada llega corriendo!",
 	["The Horn Brute paws the ground! Get in close!"] = "¡El Horn Brute patea el suelo! ¡Acercaos!",
+	["The Sluice Warden drags the water back! Get in close!"] = "¡El Sluice Warden arrastra el agua de vuelta! ¡Acercaos!",
+	["Silt boils up under your feet!"] = "¡El limo hierve bajo vuestros pies!",
 	["The crown's shadow spreads! Get in close!"] = "¡La sombra de la corona se extiende! ¡Acercaos!",
 	["The Horn Brute's eyes go red!"] = "¡Los ojos del Horn Brute se vuelven rojos!",
 	["The Crowned Aurochs bellows for its herd! While they stand, it cannot be hurt as easily."] = "¡El Crowned Aurochs brama llamando a su manada! Mientras sigan en pie, no se le puede herir tan fácilmente.",

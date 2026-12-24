@@ -16,10 +16,20 @@
 SpireUkBoss = SpireUkBoss or {}
 local U = SpireUkBoss
 
-U.WARN_MS = 1000
-U.DMG = { flood = { -90, -160 }, burst = { -180, -300 } }
+U.WARN_MS = 2000                         -- every warned hit (boss mechanics, 2026-12-23: was 1 s)
+U.DMG = { flood = { -90, -160 }, burst = { -180, -300 }, undertow = { -70, -120 }, silt = { -120, -200 } }
+-- Boss mechanics step 4 (design docs/superpowers/specs/2026-12-23-boss-mechanics-floors-1-2-design.md):
+--   Sluice Warden: the flood's dry rows now show teal; Undertow at 50% (teal next to him, 3 s, then the water pulls
+--     at everyone farther out: 70-120 and slowed 3 s). Paid for by: his earth shot does nothing while a mark is up.
+--   Drain Matron: the carrier's 5x5 is drawn orange for the 5 s of the sickness; Silt Bloom every 20 s (an orange
+--     3x3 under up to three climbers, 2 s, 120-200 and poison). Paid for by: her spell chance 25% -> 15%.
+U.UNDERTOW_AT, U.UNDERTOW_SLOW_MS = 0.50, 3000
+U.UNDERTOW_MS = 3000
+U.SILT_EVERY, U.SILT_POOLS = 20, 3
+U.SILT_MS = 2000
 U.FLOOD_EVERY, U.FLOOD_RADIUS = 14, 6   -- seconds between floods; how far round the Warden the water reaches
-U.SICK_EVERY, U.SICK_MS, U.BURST_RADIUS = 16, 5000, 2
+U.SICK_EVERY, U.BURST_RADIUS = 16, 2
+U.SICK_MS = 5000
 U.REACH = 9                              -- a boss only acts while a player it fights is this close
 
 -- Can water run onto this tile? (ground, not solid)
@@ -81,12 +91,119 @@ local function fighting(boss)
 	return t
 end
 
+-- Pure (isOpen may be given): the dry rows of a flood (the rows floodTiles leaves out), shown teal
+function U.dryTiles(c, r, roll, isOpen)
+	isOpen = isOpen or U.open
+	local tiles = {}
+	for dy = -r, r do
+		if (dy + roll) % 3 == 0 then
+			for dx = -r, r do
+				local p = Position(c.x + dx, c.y + dy, c.z)
+				if isOpen(p) then
+					table.insert(tiles, p)
+				end
+			end
+		end
+	end
+	return tiles
+end
+
+-- Pure (isOpen may be given): the tiles next to c (and c itself), where Undertow cannot reach
+function U.besideTiles(c, isOpen)
+	isOpen = isOpen or U.open
+	local tiles = {}
+	for dx = -1, 1 do
+		for dy = -1, 1 do
+			local p = Position(c.x + dx, c.y + dy, c.z)
+			if isOpen(p) then table.insert(tiles, p) end
+		end
+	end
+	return tiles
+end
+
+-- Pure: up to n pools of 3x3 under the given positions (the same tile twice makes one pool), as a list of tiles
+function U.siltTiles(centres, n, isOpen)
+	isOpen = isOpen or U.open
+	local tiles, seen = {}, {}
+	for i = 1, math.min(n, #centres) do
+		local c = centres[i]
+		for dx = -1, 1 do
+			for dy = -1, 1 do
+				local p = Position(c.x + dx, c.y + dy, c.z)
+				local key = p.x .. ":" .. p.y .. ":" .. p.z
+				if not seen[key] and isOpen(p) then
+					seen[key] = true
+					table.insert(tiles, p)
+				end
+			end
+		end
+	end
+	return tiles
+end
+
+local function nearPlayers(boss)
+	local out = {}
+	for _, p in ipairs(SpireSpells.around(boss:getPosition(), U.REACH, U.REACH, true)) do
+		if not p:getGroup():getAccess() then table.insert(out, p) end
+	end
+	return out
+end
+
+function U.undertow(boss)
+	local bossId = boss:getId()
+	return SpireBoss.telegraph(bossId, { safe = U.besideTiles(boss:getPosition()), ms = U.UNDERTOW_MS,
+		min = U.DMG.undertow[1], max = U.DMG.undertow[2], pause = true, root = true,
+		yell = "The Sluice Warden drags the water back! Get in close!", type = COMBAT_DROWNDAMAGE,
+		effect = CONST_ME_WATERSPLASH, victims = function() local b = Creature(bossId); return b and nearPlayers(b) or {} end,
+		onDone = function(hit)
+			for _, name in ipairs(hit) do
+				local p = Player(name)
+				if p then
+					local slow = Condition(CONDITION_PARALYZE)
+					slow:setParameter(CONDITION_PARAM_TICKS, U.UNDERTOW_SLOW_MS)
+					SpireSpells.setSpeed(slow, -0.4)
+					p:addCondition(slow)
+				end
+			end
+			U.trace.undertow = { at = os.time(), hit = hit }
+		end })
+end
+
+function U.siltBloom(boss)
+	local people = nearPlayers(boss)
+	for i = #people, 2, -1 do -- three at random
+		local j = math.random(i)
+		people[i], people[j] = people[j], people[i]
+	end
+	local centres = {}
+	for _, p in ipairs(people) do table.insert(centres, p:getPosition()) end
+	local tiles = U.siltTiles(centres, U.SILT_POOLS)
+	if #tiles == 0 then
+		return nil
+	end
+	return SpireBoss.telegraph(boss:getId(), { danger = tiles, ms = U.SILT_MS, min = U.DMG.silt[1], max = U.DMG.silt[2],
+		pause = true, yell = "Silt boils up under your feet!", type = COMBAT_EARTHDAMAGE, effect = CONST_ME_POISONAREA,
+		onDone = function(hit)
+			for _, name in ipairs(hit) do
+				local p = Player(name)
+				if p then
+					local poison = Condition(CONDITION_POISON)
+					poison:setParameter(CONDITION_PARAM_DELAYED, true)
+					poison:addDamage(5, 2000, -8)
+					p:addCondition(poison)
+				end
+			end
+			U.trace.silt = { at = os.time(), pools = math.min(U.SILT_POOLS, #centres), hit = hit }
+		end })
+end
+
 function U.flood(boss, roll)
-	local tiles = U.floodTiles(boss:getPosition(), U.FLOOD_RADIUS, roll or math.random(0, 2))
+	roll = roll or math.random(0, 2)
+	local tiles = U.floodTiles(boss:getPosition(), U.FLOOD_RADIUS, roll)
 	boss:say("The Sluice Warden opens the sluice!", TALKTYPE_MONSTER_YELL)
 	-- through the shared marked hit, so the testers are told the marks as a player sees them (dev_pilot.lua)
 	SpireBoss.markTiles(boss:getId(), tiles, U.DMG.flood[1], U.DMG.flood[2], U.WARN_MS, { type = COMBAT_DROWNDAMAGE,
-		effect = CONST_ME_WATERSPLASH, onDone = function(hit)
+		hint = U.dryTiles(boss:getPosition(), U.FLOOD_RADIUS, roll), effect = CONST_ME_WATERSPLASH, onDone = function(hit)
 			U.trace.flood = { at = os.time(), tiles = #tiles, hit = hit }
 			U.trace.floodHits = U.trace.floodHits or {} -- everyone any flood has hit, and when (read by the test scenes)
 			for _, name in ipairs(hit) do U.trace.floodHits[name] = os.time() end
@@ -104,7 +221,19 @@ function U.sicken(boss, carrier)
 	for i = 0, steps - 1 do
 		addEvent(function()
 			local c = Player(cname)
-			if c then c:getPosition():sendMagicEffect(CONST_ME_GREEN_RINGS) end
+			if c then
+				-- the green rings on the carrier, and the 5x5 the burst will reach in orange, so the others see where
+				-- not to stand (step 4); it follows the carrier
+				local at = c:getPosition()
+				at:sendMagicEffect(CONST_ME_GREEN_RINGS)
+				for dx = -U.BURST_RADIUS, U.BURST_RADIUS do
+					for dy = -U.BURST_RADIUS, U.BURST_RADIUS do
+						if dx ~= 0 or dy ~= 0 then
+							Position(at.x + dx, at.y + dy, at.z):sendMagicEffect(SpireBoss.WARN_DANGER)
+						end
+					end
+				end
+			end
 		end, i * 1000)
 	end
 	addEvent(function()
@@ -157,7 +286,11 @@ function sluice.onThink(creature, interval)
 		return true
 	end
 	s.nextFlood = s.nextFlood or now + 6 -- the first flood comes a few seconds into the fight
-	if now >= s.nextFlood then
+	if not s.undertowDone and creature:getHealth() <= creature:getMaxHealth() * U.UNDERTOW_AT then
+		s.undertowDone = true
+		s.nextFlood = math.max(s.nextFlood, now + 5) -- never a flood on top of it
+		U.undertow(creature)
+	elseif now >= s.nextFlood then
 		s.nextFlood = now + U.FLOOD_EVERY
 		U.flood(creature)
 	end
@@ -178,9 +311,15 @@ function matron.onThink(creature, interval)
 		return true
 	end
 	s.nextSick = s.nextSick or now + 6
+	s.nextSilt = s.nextSilt or now + 14
 	if now >= s.nextSick then
 		s.nextSick = now + U.SICK_EVERY
+		s.nextSilt = math.max(s.nextSilt, now + 4) -- a breath between the two
 		U.sicken(creature, pickCarrier(creature, target))
+	elseif now >= s.nextSilt then
+		s.nextSilt = now + U.SILT_EVERY
+		s.nextSick = math.max(s.nextSick, now + 3)
+		U.siltBloom(creature)
 	end
 	return true
 end

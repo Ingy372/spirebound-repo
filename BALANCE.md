@@ -125,6 +125,10 @@ Every warned mechanic: the orange circle means leave that tile, the teal circle 
 | Crowned Aurochs | Stampede (phase 2, every 18 s) | onto a teal line between the bands | 2.0 s | 260-400 | 136% / 99% / 78% | 101% / 66% / 49% |
 | Crowned Aurochs | Crown's Shadow (phases 2-3, every 30 s) | stand on the teal ring within 2 of him | 3.0 s | 200-300 | 102% / 74% / 58% | 76% / 50% / 37% |
 | Crowned Aurochs | Quake Rings (phase 3, every 10 s, four rings 0.7 s apart) | step in behind a passing ring | 2.0 s | 180-240 | 81% / 59% / 47% | 61% / 40% / 29% |
+| Sluice Warden | The Flood (every 14 s; was 1 s of warning) | onto a teal dry row | 2.0 s | 90-160 | 54% / 40% / 31% | 41% / 26% / 20% |
+| Sluice Warden | Undertow (at 50%; slowed 3 s after) | stand on the teal tiles next to him | 3.0 s | 70-120 | 41% / 30% / 23% | 30% / 20% / 15% |
+| Drain Matron | Drain Sickness (every 16 s; the carrier's 5x5 now orange) | the carrier walks away; others keep off the orange | 5.0 s | 180-300 | 102% / 74% / 58% | 76% / 50% / 37% |
+| Drain Matron | Silt Bloom (every 20 s, up to three pools; plus poison) | step off the orange 3x3 | 2.0 s | 120-200 | 68% / 49% / 39% | 51% / 33% / 25% |
 
 ## Checks
 All checks pass.

@@ -1047,6 +1047,14 @@ BOSS_MECHANICS = [
         ("F2.SHADOW_MS|shadow", "Crown's Shadow (phases 2-3, every 30 s)", "stand on the teal ring within 2 of him"),
         ("F2.WARN_MS|ring", "Quake Rings (phase 3, every 10 s, four rings 0.7 s apart)", "step in behind a passing ring"),
     ]),
+    ("Sluice Warden", "underkeep_bosses.lua", None, [
+        ("U.WARN_MS|flood", "The Flood (every 14 s; was 1 s of warning)", "onto a teal dry row"),
+        ("U.UNDERTOW_MS|undertow", "Undertow (at 50%; slowed 3 s after)", "stand on the teal tiles next to him"),
+    ]),
+    ("Drain Matron", "underkeep_bosses.lua", None, [
+        ("U.SICK_MS|burst", "Drain Sickness (every 16 s; the carrier's 5x5 now orange)", "the carrier walks away; others keep off the orange"),
+        ("U.SILT_MS|silt", "Silt Bloom (every 20 s, up to three pools; plus poison)", "step off the orange 3x3"),
+    ]),
 ]
 
 

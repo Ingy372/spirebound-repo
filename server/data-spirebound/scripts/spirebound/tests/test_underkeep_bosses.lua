@@ -59,3 +59,38 @@ SpireTest.add("FB1 both Underkeep bosses carry their fight, warn at least a seco
 		end
 	end
 end)
+
+SpireTest.add("boss mechanics step 4: the flood's dry rows are the rows it leaves out, Undertow's safe tiles are next to the Warden, Silt Bloom makes up to three 3x3 pools", function()
+	local U = SpireUkBoss
+	local c = Position(100, 100, 8)
+	local open = function() return true end
+	SpireTest.eq(U.WARN_MS >= 2000, true, "every warned hit is at least 2 s")
+	for roll = 0, 2 do
+		local wet, dry = {}, 0
+		for _, p in ipairs(U.floodTiles(c, U.FLOOD_RADIUS, roll, open)) do wet[p.x .. ":" .. p.y] = true end
+		for _, p in ipairs(U.dryTiles(c, U.FLOOD_RADIUS, roll, open)) do
+			dry = dry + 1
+			SpireTest.eq(wet[p.x .. ":" .. p.y] == nil, true, "a teal tile is never flooded (roll " .. roll .. ")")
+		end
+		local side = 2 * U.FLOOD_RADIUS + 1
+		SpireTest.eq(dry + #U.floodTiles(c, U.FLOOD_RADIUS, roll, open), side * side, "wet and dry cover the square (roll " .. roll .. ")")
+	end
+	local beside = U.besideTiles(c, open)
+	SpireTest.eq(#beside, 9, "Undertow: his tile and the eight next to it")
+	local safe = SpireBoss.whoIsHit(nil, beside, { { name = "In", pos = { x = 101, y = 99, z = 8 } }, { name = "Out", pos = { x = 102, y = 100, z = 8 } } })
+	SpireTest.eq(table.concat(safe, ","), "Out", "one tile out is safe, two tiles out is pulled")
+	local pools = U.siltTiles({ Position(10, 10, 8), Position(20, 20, 8), Position(10, 10, 8), Position(30, 30, 8) }, 3, open)
+	SpireTest.eq(#pools, 18, "three players, two on one tile: two pools of nine (the fourth is past the three)")
+	SpireTest.eq(#U.siltTiles({}, 3, open), 0, "no players, no pools")
+	SpireTest.eq(U.UNDERTOW_AT, 0.50, "Undertow at half health")
+end)
+
+SpireTest.add("boss mechanics step 4: a boss with no fight record stops its ordinary blows while a paused mark is up", function()
+	local id = 987654321
+	SpireBoss.winds[id] = nil
+	SpireTest.eq(SpireBoss.windingUp(id), false, "not winding up before")
+	SpireBoss.winds[id] = systemTime() + 2000
+	SpireTest.eq(SpireBoss.windingUp(id), true, "winding up while marked")
+	SpireTest.eq(SpireBoss.windingUp(id, systemTime() + 2500), false, "and not after")
+	SpireBoss.winds[id] = nil
+end)

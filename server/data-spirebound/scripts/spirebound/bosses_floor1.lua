@@ -627,7 +627,7 @@ function enrage.onHealthChange(creature, attacker, primaryDamage, primaryType, s
 	end
 	-- a boss winding up a telegraphed mechanic does not also land its ordinary blows (the mechanic is paid for by them;
 	-- design docs/superpowers/specs/2026-12-23-boss-mechanics-floors-1-2-design.md); the mechanic's own blow still lands
-	if state and primaryType ~= COMBAT_HEALING and creature:isPlayer() and not SpireBoss.landing
+	if attacker and attacker:isMonster() and primaryType ~= COMBAT_HEALING and creature:isPlayer() and not SpireBoss.landing
 		and SpireBoss.windingUp(attacker:getId()) then
 		return 0, primaryType, 0, secondaryType
 	end

@@ -288,7 +288,7 @@ MONSTERS = {
     "Drain Matron": dict(desc="the Drain Matron", look=(2350, 0, 0, 0, 0, 0), corpse=6077, hp=9000, xp=4200, speed=120, race="venom", boss=True,
                          attacks=[("melee", 0, -300, None, "poison"), ("earth", -150, -350, 5)], armor=40, defense=40,
                          loot=[(GOLD, 100000, 100), (PLAT, 100000, 15), (3370, 20000, 1)], elements={"earth": 100},
-                         events=["SpireUkMatronThink"]),   # FB1: the drain sickness (underkeep_bosses.lua)
+                         events=["SpireUkMatronThink"], spell_chance=15),   # FB1: the drain sickness, Silt Bloom (underkeep_bosses.lua); 15%: pays for the bloom
     "Trap Mimic": dict(desc="a trap mimic", look=(2358, 0, 0, 0, 0, 0), corpse=6072, hp=2200, xp=1100, speed=90, race="blood",
                        attacks=[("melee", 0, -320)], armor=45, defense=45, loot=[(GOLD, 100000, 100), (PLAT, 60000, 4), (3028, 4000, 1)]),
     "Iron Shade": dict(desc="an iron shade", look=(129, 0, 0, 0, 0, 0), corpse=18138, hp=1800, xp=950, speed=150, race="undead",

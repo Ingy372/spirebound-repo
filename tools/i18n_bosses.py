@@ -36,6 +36,8 @@ ROWS = [
     ("The Horn Brute crashes into the rock and staggers!", "O Horn Brute bate na rocha e cambaleia!", "¡El Horn Brute choca contra la roca y se tambalea!"),
     ("The Horn Brute bellows! The herd comes running!", "O Horn Brute berra! A manada vem correndo!", "¡El Horn Brute brama! ¡La manada llega corriendo!"),
     ("The Horn Brute paws the ground! Get in close!", "O Horn Brute raspa o chão! Cheguem perto!", "¡El Horn Brute patea el suelo! ¡Acercaos!"),
+    ("The Sluice Warden drags the water back! Get in close!", "O Sluice Warden puxa a água de volta! Cheguem perto!", "¡El Sluice Warden arrastra el agua de vuelta! ¡Acercaos!"),
+    ("Silt boils up under your feet!", "O lodo ferve sob os seus pés!", "¡El limo hierve bajo vuestros pies!"),
     ("The crown's shadow spreads! Get in close!", "A sombra da coroa se espalha! Cheguem perto!", "¡La sombra de la corona se extiende! ¡Acercaos!"),
     ("The Horn Brute's eyes go red!", "Os olhos do Horn Brute ficam vermelhos!", "¡Los ojos del Horn Brute se vuelven rojos!"),
     # the Crowned Aurochs

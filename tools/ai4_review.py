@@ -682,8 +682,12 @@ for name, boss, stand, kind, fire, step, hit, delay in (
         ("BOSSMECH Horn Brute Bull Rush In: beside him, safe", "brute", "near", "rushin", False, None, False, 0),
         ("BOSSMECH Horn Brute Bull Rush In: four out, hit", "brute", "far", "rushin", True, None, True, 0),
         ("BOSSMECH Crowned Aurochs Crown's Shadow: beside him, safe", "aurochs", "near", "shadow", False, None, False, 0),
-        ("BOSSMECH Crowned Aurochs Crown's Shadow: four out, hit", "aurochs", "far", "shadow", True, None, True, 0)):
-    CASES.append(dict(name=name, voc=4, level=100, stay=2, delay=delay, logins=bm_scene(boss, stand, kind, fire, step, boss != "hound"),
+        ("BOSSMECH Crowned Aurochs Crown's Shadow: four out, hit", "aurochs", "far", "shadow", True, None, True, 0),
+        ("BOSSMECH Sluice Warden Undertow: beside him, safe", "warden", "near", "undertow", False, None, False, 0),
+        ("BOSSMECH Sluice Warden Undertow: four out, pulled", "warden", "far", "undertow", True, None, True, 0),
+        ("BOSSMECH Drain Matron Silt Bloom: stays in the pool, hit", "matron", "near", "silt", True, None, True, 0),
+        ("BOSSMECH Drain Matron Silt Bloom: steps out, safe", "matron", "near", "silt", True, "far", False, 14)):
+    CASES.append(dict(name=name, voc=4, level=100, stay=2, delay=delay, logins=bm_scene(boss, stand, kind, fire, step, boss in ("brute", "aurochs")),
                       check=bm_check(kind, hit)))
 
 
