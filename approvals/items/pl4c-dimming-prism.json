@@ -3,7 +3,7 @@
   "title": "The Dimming Prism: all four views and the walk",
   "kind": "art",
   "date": "2026-12-24",
-  "status": "open",
+  "status": "answered",
   "ask": "Your approved east and south frames are unchanged; north and west are new. The one lit shard is the same shard in every view and goes round the core as the shards turn. Approve?",
   "recommend": "Approve. Weakest: it is the shardling's own shape and movement, darkened; it changes least of the eight.",
   "old": [],
@@ -13,5 +13,9 @@
   "pictures": [
     ".local/review/pl4/cousins/full/dimming_prism/walk_E.gif",
     ".local/review/pl4/cousins/full/dimming_prism/walk_S.gif"
-  ]
+  ],
+  "answer": {
+    "words": "approve pl4c-dimming-prism",
+    "date": "2026-12-24"
+  }
 }

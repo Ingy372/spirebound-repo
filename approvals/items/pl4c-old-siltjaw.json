@@ -3,7 +3,7 @@
   "title": "Old Siltjaw: all four views and the walk",
   "kind": "art",
   "date": "2026-12-24",
-  "status": "open",
+  "status": "answered",
   "ask": "Your approved east and south frames are unchanged; north and west are new, with the reeds on the shell. Approve?",
   "recommend": "Approve. Weakest: the beak is small from the west and not shown from behind, and the reed stalks are straight lines (as in the frames you approved).",
   "old": [],
@@ -13,5 +13,9 @@
   "pictures": [
     ".local/review/pl4/cousins/full/old_siltjaw/walk_E.gif",
     ".local/review/pl4/cousins/full/old_siltjaw/walk_S.gif"
-  ]
+  ],
+  "answer": {
+    "words": "the reeds on its back are to still, they need to move with it",
+    "date": "2026-12-24"
+  }
 }

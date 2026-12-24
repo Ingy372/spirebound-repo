@@ -3,7 +3,7 @@
   "title": "Gloamthorn: all four views and the walk",
   "kind": "art",
   "date": "2026-12-24",
-  "status": "open",
+  "status": "answered",
   "ask": "Your approved east and south frames are unchanged; north and west are new, with the glowing pods on the stems. Approve?",
   "recommend": "Approve. Weakest: the pods on the north view were placed by me where the stems end, not matched one for one to the east view's.",
   "old": [],
@@ -13,5 +13,9 @@
   "pictures": [
     ".local/review/pl4/cousins/full/gloamthorn/walk_E.gif",
     ".local/review/pl4/cousins/full/gloamthorn/walk_S.gif"
-  ]
+  ],
+  "answer": {
+    "words": "approve pl4c-gloamthorn",
+    "date": "2026-12-24"
+  }
 }

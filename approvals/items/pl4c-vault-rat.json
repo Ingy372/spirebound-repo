@@ -3,7 +3,7 @@
   "title": "Vault Rat: all four views and the walk",
   "kind": "art",
   "date": "2026-12-24",
-  "status": "open",
+  "status": "answered",
   "ask": "Your approved east and south frames are unchanged; west and north are new (north is west turned the way south is east turned, Tibia's rule for small animals), and its three feet step with the tail swinging. Approve?",
   "recommend": "Approve. Weakest: in the walk only the feet and tail move; the head and back stay still.",
   "old": [],
@@ -13,5 +13,9 @@
   "pictures": [
     ".local/review/pl4/cousins/full/vault_rat/walk_E.gif",
     ".local/review/pl4/cousins/full/vault_rat/walk_S.gif"
-  ]
+  ],
+  "answer": {
+    "words": "i dont like this rat at all. i think we would better drawing a \"giant rat\" and making those the vault rats. scale it a little bigger, not to terribly much. tight up the detail on it.",
+    "date": "2026-12-24"
+  }
 }

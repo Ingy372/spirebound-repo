@@ -3,7 +3,7 @@
   "title": "The Undermother: all four views and the walk",
   "kind": "art",
   "date": "2026-12-24",
-  "status": "open",
+  "status": "answered",
   "ask": "Your approved east and south frames are unchanged; north and west are new with the long claws and the band of clods carried round, and the claws swing with the mole's own walk. Approve?",
   "recommend": "Approve. Weakest: from behind the right hand's claws crowd together, and the long claws swing up to 4 pixels between some walk frames.",
   "old": [],
@@ -13,5 +13,9 @@
   "pictures": [
     ".local/review/pl4/cousins/full/undermother/walk_E.gif",
     ".local/review/pl4/cousins/full/undermother/walk_S.gif"
-  ]
+  ],
+  "answer": {
+    "words": "approve pl4c-undermother",
+    "date": "2026-12-24"
+  }
 }

@@ -1,0 +1,14 @@
+{
+  "id": "pl4-duskfang-head-and-south",
+  "title": "Duskfang: the head redrawn and a new south view",
+  "kind": "art",
+  "date": "2026-12-24",
+  "status": "open",
+  "ask": "The head has a brow, a lidded eye, a cheek ruff, a muzzle with nose, jaw line and teeth, and ears with an inner shadow. The south view is a new drawing of the wolf coming toward you, not the east view turned. The legs in the east view are untouched. Approve, or say what is still off.",
+  "recommend": "Approve the east. Look hardest at the south: it no longer reads as a fish, but it is drawn from more overhead than Tibia's own wolf.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/pl4/duskfang/duskfang_head_and_south.png"
+  ]
+}

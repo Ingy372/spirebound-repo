@@ -3,7 +3,7 @@
   "title": "Frenzied Boar: all four views and the walk",
   "kind": "art",
   "date": "2026-12-24",
-  "status": "open",
+  "status": "answered",
   "ask": "Your approved east and south frames are unchanged; north, west and the walk in every direction are new (the flames and tusks carried round, and a longer stride than the plain boar). Approve, or circle what looks wrong?",
   "recommend": "Approve. Weakest: the head bobs 1 pixel where Tibia's boar bobs 2, and from behind the flames are one band down the spine.",
   "old": [],
@@ -13,5 +13,9 @@
   "pictures": [
     ".local/review/pl4/cousins/full/frenzied_boar/walk_E.gif",
     ".local/review/pl4/cousins/full/frenzied_boar/walk_S.gif"
-  ]
+  ],
+  "answer": {
+    "words": "approve pl4c-frenzied-boar",
+    "date": "2026-12-24"
+  }
 }
