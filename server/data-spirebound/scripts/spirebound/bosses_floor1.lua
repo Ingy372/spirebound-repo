@@ -45,16 +45,157 @@ function SpireBoss.howlTiles(c, clear)
 	return tiles
 end
 
+-- The Gate Hound's four (boss mechanics design, 2026-12-23): the Howl (dodge), Lunge (get out of the lane), Scorch
+-- Circle (close in) and Call the Pack (kill the wolves). Paid for by the random wolf calls going and his radius-2 bite
+-- coming half as often (tools/gen_monsters.py), and no ordinary blow while Scorch Circle winds up. Numbers: BALANCE.md.
+SpireBoss.HOUND = {
+	HOWL_EVERY = 20, HOWL_MS = 2000, HOWL = { -120, -220 }, -- 1. the ring 2 tiles out; a pillar shelters you (MW1)
+	LUNGE_EVERY = 15, LUNGE_MS = 2000, LUNGE = { -100, -180 }, LUNGE_MIN = 3, LUNGE_MAX = 8, -- 2. a lane to the furthest
+	SCORCH_MS = 3000, SCORCH = { -90, -150 }, SCORCH_AT = { 0.50, 0.25 }, SCORCH_REACH = 5, -- 3. teal next to him
+	PACK_AT = { 0.66, 0.33 }, PACK = 3, PACK_BONUS = 0.2, -- 4. three wolves; he hits 20% harder while one lives
+}
+
+-- Pure: the tiles from a to b in a straight line, a left out (Bresenham), stopping at the first tile clear() refuses
+function SpireBoss.laneTiles(a, b, clear)
+	local out = {}
+	local x, y = a.x, a.y
+	local dx, dy = math.abs(b.x - a.x), -math.abs(b.y - a.y)
+	local sx, sy = a.x < b.x and 1 or -1, a.y < b.y and 1 or -1
+	local err = dx + dy
+	while x ~= b.x or y ~= b.y do
+		local e2 = 2 * err
+		if e2 >= dy then err = err + dy; x = x + sx end
+		if e2 <= dx then err = err + dx; y = y + sy end
+		local p = Position(x, y, a.z)
+		if clear and not clear(p) then break end
+		table.insert(out, p)
+	end
+	return out
+end
+
+-- Pure: how many wolves of the pack still stand (ids -> alive(id))
+function SpireBoss.packAlive(ids, alive)
+	local n = 0
+	for _, id in ipairs(ids or {}) do
+		if alive(id) then n = n + 1 end
+	end
+	return n
+end
+
+-- A boss's own damage bonus while something lives (the Gate Hound's pack): the enrage event multiplies by it
+function SpireBoss.bonusOf(bossId)
+	local st = SpireBoss.fights[bossId]
+	if not st or not st.flags or not st.flags.pack then return 1 end
+	local n = SpireBoss.packAlive(st.flags.pack, function(id) return Creature(id) ~= nil end)
+	return n > 0 and (1 + SpireBoss.HOUND.PACK_BONUS) or 1
+end
+
+local function houndOpen(pos)
+	local t = Tile(pos)
+	return t and t:getGround() and not t:hasProperty(CONST_PROP_BLOCKSOLID) and not t:hasFlag(TILESTATE_FLOORCHANGE) and true or false
+end
+
+SpireBoss.houndTrace = {}
+function SpireBoss.houndFire(boss, kind, target)
+	local H, id, bp = SpireBoss.HOUND, boss:getId(), boss:getPosition()
+	local function done(hit) SpireBoss.houndTrace[kind] = { hit = hit, at = os.time() } end
+	if kind == "howl" then
+		boss:say("The Gate Hound howls!", TALKTYPE_MONSTER_YELL) -- (the testers' party check reads this line; translated by the yell hook)
+		SpireBoss.telegraph(id, { danger = SpireBoss.howlTiles(bp), ms = H.HOWL_MS, min = H.HOWL[1], max = H.HOWL[2],
+			effect = CONST_ME_SOUND_RED, onDone = done })
+	elseif kind == "lunge" then
+		if not target then return end
+		local lane = SpireBoss.laneTiles(bp, target:getPosition(), houndOpen)
+		if #lane == 0 then return end
+		local land = lane[math.max(1, #lane - 1)] -- he lands short of the one he leapt at
+		SpireBoss.telegraph(id, { danger = lane, ms = H.LUNGE_MS, min = H.LUNGE[1], max = H.LUNGE[2], root = true,
+			yell = "The Gate Hound crouches to spring!", effect = CONST_ME_DRAWBLOOD,
+			onDone = function(hit)
+				local b = Creature(id)
+				if b and houndOpen(land) then b:teleportTo(land, true) end
+				done(hit)
+			end })
+	elseif kind == "scorch" then
+		local safe = {}
+		for _, pos in ipairs(SpireBoss.squareAround(bp, 1)) do
+			if (pos.x ~= bp.x or pos.y ~= bp.y) and houndOpen(pos) then table.insert(safe, pos) end
+		end
+		local reach = H.SCORCH_REACH
+		SpireBoss.telegraph(id, { safe = safe, ms = H.SCORCH_MS, min = H.SCORCH[1], max = H.SCORCH[2], pause = true, root = true,
+			type = COMBAT_FIREDAMAGE, effect = CONST_ME_FIREAREA, yell = "Fire wells up round the Gate Hound!",
+			victims = function()
+				local out = {}
+				for _, c in ipairs(Game.getSpectators(bp, false, true, reach, reach, reach, reach)) do table.insert(out, c) end
+				return out
+			end, onDone = done })
+	elseif kind == "pack" then
+		local st = SpireBoss.fights[id]
+		local gate = WorldPoints.gate_pass_1 or bp
+		SpireBoss.yell(boss, "The Gate Hound calls its pack!")
+		for i = 1, H.PACK do
+			local w = Game.createMonster("Meadow Wolf", Position(gate.x + i - 2, gate.y + 2, gate.z), true, false)
+			if w and st then
+				st.flags.pack = st.flags.pack or {}
+				table.insert(st.flags.pack, w:getId())
+				local t = target or boss:getTarget()
+				if t then w:setTarget(t) end
+			end
+		end
+		done({})
+	end
+end
+
+local function furthest(players, from, minD, maxD)
+	local best, bd
+	for _, pl in ipairs(players) do
+		local d = from:getDistance(pl:getPosition())
+		if d >= minD and d <= maxD and (not bd or d > bd) then best, bd = pl, d end
+	end
+	return best
+end
+
+function SpireBoss.houndMechanics(boss, state, now)
+	local H, f = SpireBoss.HOUND, state.flags
+	local id, bp = boss:getId(), boss:getPosition()
+	local players = Game.getSpectators(WorldPoints.pass_arena, false, true, 12, 12, 12, 12)
+	if #players == 0 then return end
+	local hp = boss:getHealth() / boss:getMaxHealth()
+	f.scorchDone, f.packDone = f.scorchDone or {}, f.packDone or {}
+	for i, at in ipairs(H.PACK_AT) do
+		if hp <= at and not f.packDone[i] then
+			f.packDone[i] = true
+			SpireBoss.houndFire(boss, "pack", boss:getTarget())
+		end
+	end
+	if SpireBoss.windingUp(id) then return end
+	for i, at in ipairs(H.SCORCH_AT) do
+		if hp <= at and not f.scorchDone[i] then
+			f.scorchDone[i] = true
+			f.nextHowl = math.max(f.nextHowl or 0, now + 4)
+			f.nextLunge = math.max(f.nextLunge or 0, now + 4)
+			SpireBoss.houndFire(boss, "scorch")
+			return
+		end
+	end
+	if not f.nextHowl or now >= f.nextHowl then
+		f.nextHowl = now + H.HOWL_EVERY
+		f.nextLunge = math.max(f.nextLunge or 0, now + 3)
+		SpireBoss.houndFire(boss, "howl")
+		return
+	end
+	if not f.nextLunge then f.nextLunge = now + 8 end
+	if now >= f.nextLunge then
+		f.nextLunge = now + H.LUNGE_EVERY
+		local far = furthest(players, bp, H.LUNGE_MIN, H.LUNGE_MAX)
+		if far then SpireBoss.houndFire(boss, "lunge", far) end
+	end
+end
+
 SpireBoss.register("Gate Hound", {
 	floor = FLOOR, kind = "field", spawnPoint = "gate_hound_spawn",
 	room = { nw = "pass_arena", radius = 12 },
 	onThink = function(boss, state, now)
-		-- Howl every 20 s: telegraphed ring around the hound; a pillar between the hound and you shelters you (MW1)
-		if not state.flags.nextHowl or now >= state.flags.nextHowl then
-			state.flags.nextHowl = now + 20
-			boss:say("The Gate Hound howls!", TALKTYPE_MONSTER_YELL)
-			SpireBoss.markTiles(boss:getId(), SpireBoss.howlTiles(boss:getPosition()), -120, -220)
-		end
+		SpireBoss.houndMechanics(boss, state, now)
 	end,
 	onFirstKill = function(credit, lastHit)
 		if not Floors.onlyTesters(credit) and Floors.markFieldBoss(FLOOR, credit) then
@@ -204,7 +345,7 @@ SpireBoss.register("Axe-Lord of the Stair", {
 		-- Phase 2 at 60%: summon four Sentinel guards (once; RV1: a raid boss, Q78); Come Closer and Whirl begin
 		if state.phase == 1 and hpPct <= 0.60 then
 			state.phase = 2
-			boss:say("Guards! To me!", TALKTYPE_MONSTER_YELL)
+			SpireBoss.yell(boss, "Guards! To me!")
 			for _ = 1, 4 do
 				Game.createMonster("Ruin Sentinel", boss:getPosition(), true, false)
 			end
@@ -212,7 +353,7 @@ SpireBoss.register("Axe-Lord of the Stair", {
 		-- Phase 3 below 25%: drops the axe, draws a long curved blade (the Stair Cut joins his big mechanics)
 		if state.phase == 2 and hpPct <= 0.25 then
 			state.phase = 3
-			boss:say("Enough! Face the blade!", TALKTYPE_MONSTER_YELL)
+			SpireBoss.yell(boss, "Enough! Face the blade!")
 			local o = boss:getOutfit() -- the approved last-phase look (Jay, 2026-11-25: "Yep much better"): its own art
 			o.lookType = 2207
 			o.lookHead, o.lookBody, o.lookLegs, o.lookFeet, o.lookAddons = 0, 0, 0, 0, 0
@@ -495,8 +636,8 @@ function enrage.onHealthChange(creature, attacker, primaryDamage, primaryType, s
 		SpireBoss.recordHit(state, creature:getName(), math.floor((math.abs(primaryDamage) + math.abs(secondaryDamage)) * SpireBoss.TAKEN_WEIGHT), now)
 	end
 	if state and primaryType ~= COMBAT_HEALING then
-		local mult = SpireBoss.enrageMultiplier(state, os.time())
-		if mult > 1 then
+		local mult = SpireBoss.enrageMultiplier(state, os.time()) * SpireBoss.bonusOf(attacker:getId())
+		if mult ~= 1 then
 			primaryDamage = math.floor(primaryDamage * mult)
 			secondaryDamage = math.floor(secondaryDamage * mult)
 		end

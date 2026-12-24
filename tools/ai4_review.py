@@ -645,6 +645,48 @@ for name, stand, fire, kind, hit, delay, after, away in (
                       check=axe_check(kind, hit)))
 
 
+# The Gate Hound, the Horn Brute and the Crowned Aurochs (dev_bossmech.lua): each close-in mechanic spares a character
+# beside the boss and hits one farther out; the Hound's howl and lunge hit only who stands in them. One scene at a time.
+# Run each boss on its own (--only "BOSSMECH Gate", "BOSSMECH Horn", ...): the test copy has about ten test characters.
+def bm_scene(boss, stand, kind, fire, step=None, f2=False):
+    steps = [(3, "say", "/ai4 floors cleared")] if f2 else [(3, "say", "/ai4 clean")]
+    steps += [(1, "say", "/bossm %s boss" % boss), (1, "say", "/bossm %s stand %s" % (boss, stand))]
+    if fire:
+        steps.append((1, "say", "/bossm %s fire %s" % (boss, kind)))
+        if step:
+            steps.append((0.8, "say", "/bossm %s stand %s" % (boss, step)))   # the step out (a teleport stands in for the walk)
+        steps.append((4.2 - (0.8 if step else 0), "say", "/bossm %s read %s" % (boss, kind)))
+    else:
+        steps += [(7.0, "say", "/bossm %s read %s" % (boss, kind))]   # after the partner's landing is written (logins come ~1 s apart)
+    return [steps + [(1, "say", "/bossm %s leave" % boss)]]
+
+
+def bm_check(kind, want_hit):
+    def check(L):
+        r = [kv for w, kv in L if w == "bmread" and kv.get("kind") == kind]
+        if not r:
+            return False, "no reading"
+        me, age = str(r[-1].get("me")), int(r[-1].get("age", 999))
+        ok = age <= 6 and me == ("1" if want_hit else "0")
+        return ok, "%s landed %ss ago and hit %s; this character %s" % (kind, age, r[-1].get("hit", "-"), "hit" if me == "1" else "not hit")
+    return check
+
+
+for name, boss, stand, kind, fire, step, hit, delay in (
+        ("BOSSMECH Gate Hound Scorch Circle: beside him, safe", "hound", "near", "scorch", False, None, False, 0),
+        ("BOSSMECH Gate Hound Scorch Circle: four out, burnt", "hound", "far", "scorch", True, None, True, 0),
+        ("BOSSMECH Gate Hound Howl: on the ring, hit", "hound", "ring2", "howl", True, None, True, 14),
+        ("BOSSMECH Gate Hound Howl: beside him, safe", "hound", "near", "howl", False, None, False, 14),
+        ("BOSSMECH Gate Hound Lunge: stays in the lane, hit", "hound", "far", "lunge", True, None, True, 28),
+        ("BOSSMECH Gate Hound Lunge: steps aside, safe", "hound", "far", "lunge", True, "side", False, 42),
+        ("BOSSMECH Horn Brute Bull Rush In: beside him, safe", "brute", "near", "rushin", False, None, False, 0),
+        ("BOSSMECH Horn Brute Bull Rush In: four out, hit", "brute", "far", "rushin", True, None, True, 0),
+        ("BOSSMECH Crowned Aurochs Crown's Shadow: beside him, safe", "aurochs", "near", "shadow", False, None, False, 0),
+        ("BOSSMECH Crowned Aurochs Crown's Shadow: four out, hit", "aurochs", "far", "shadow", True, None, True, 0)):
+    CASES.append(dict(name=name, voc=4, level=100, stay=2, delay=delay, logins=bm_scene(boss, stand, kind, fire, step, boss != "hound"),
+                      check=bm_check(kind, hit)))
+
+
 def uk_read(L):
     return [kv for w, kv in L if w == "ukread"]
 

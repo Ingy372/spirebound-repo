@@ -114,6 +114,17 @@ Every warned mechanic: the orange circle means leave that tile, the teal circle 
 | Axe-Lord of the Stair | Come Closer (phases 2-3) | stand on the teal ring within 2 of him | 3.0 s | 180-280 | 95% / 69% / 54% | 71% / 46% / 34% |
 | Axe-Lord of the Stair | Whirl (phases 2-3, 15 s after Come Closer) | get off the orange within 2 of him | 3.0 s | 250-400 | 136% / 99% / 78% | 101% / 66% / 49% |
 | Axe-Lord of the Stair | The Stair Cut (phase 3, three waves 4 s apart) | step onto the teal stripe each wave | 2.0 s | 200-320 | 108% / 79% / 62% | 81% / 53% / 39% |
+| Gate Hound | The Howl (every 20 s) | step in to his side, out to 3, or behind a pillar | 2.0 s | 120-220 | 75% / 54% / 43% | 56% / 36% / 27% |
+| Gate Hound | Lunge (every 15 s, at the furthest within 3-8) | step sideways out of the orange lane | 2.0 s | 100-180 | 61% / 44% / 35% | 46% / 30% / 22% |
+| Gate Hound | Scorch Circle (at 50% and 25%; fire 2-5 tiles out) | stand on the teal tiles next to him | 3.0 s | 90-150 | 51% / 37% / 29% | 38% / 25% / 18% |
+| Horn Brute | The Charge (every 14 s, 9 s below 35%) | step out of the lane; a wall behind you stuns him | 2.0 s | 240-380 | 129% / 94% / 74% | 96% / 63% / 47% |
+| Horn Brute | The Stamp (every 20 s; was 17) | spread out off each other's orange 3x3 | 2.0 s | 140-220 | 75% / 54% / 43% | 56% / 36% / 27% |
+| Horn Brute | Bull Rush In (at 50% and 20%) | stand on the teal ring within 2 of him | 3.0 s | 160-240 | 81% / 59% / 47% | 61% / 40% / 29% |
+| Crowned Aurochs | Horn sweep (every 9 s, 8 s below 30%; was 7 / 6) | don't stand in front of him by the tank | 2.0 s | 200-320 | 108% / 79% / 62% | 81% / 53% / 39% |
+| Crowned Aurochs | The Charge (phases 1 and 3) | out of the 3-wide lane, or behind a pillar | 2.0 s | 300-460 | 156% / 114% / 89% | 116% / 76% / 56% |
+| Crowned Aurochs | Stampede (phase 2, every 18 s) | onto a teal line between the bands | 2.0 s | 260-400 | 136% / 99% / 78% | 101% / 66% / 49% |
+| Crowned Aurochs | Crown's Shadow (phases 2-3, every 30 s) | stand on the teal ring within 2 of him | 3.0 s | 200-300 | 102% / 74% / 58% | 76% / 50% / 37% |
+| Crowned Aurochs | Quake Rings (phase 3, every 10 s, four rings 0.7 s apart) | step in behind a passing ring | 2.0 s | 180-240 | 81% / 59% / 47% | 61% / 40% / 29% |
 
 ## Checks
 All checks pass.

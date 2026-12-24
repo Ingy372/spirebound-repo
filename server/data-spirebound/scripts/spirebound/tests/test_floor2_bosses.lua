@@ -127,7 +127,7 @@ SpireTest.add("floor 2 bosses: the Horn Brute charges, is dazed by a wall, stamp
 		st.flags.rooted = nil
 		F2.landBruteCharge(m, st, false, now)
 		SpireTest.eq(st.flags.last.kind, "unharmed", "open ground: no daze")
-		-- the stamp warns first (its squares come 1.2 s later)
+		-- the stamp: its squares come with the yell (boss mechanics, 2026-12-23)
 		F2.bruteStamp(m, st, now)
 		SpireTest.eq(st.flags.last.kind, "stamp", "the stamp is called")
 		-- 69%: the real think calls the herd once
@@ -438,4 +438,39 @@ SpireTest.add("floor 2 bosses: the Horn Brute's fight area holds the basin and t
 	SpireBoss.shouldReset(state, now, inRoom)
 	SpireTest.eq(SpireBoss.shouldReset(state, now + SpireBoss.RESET_EMPTY + 1, inRoom), false,
 		"a climber at the door keeps the fight on")
+end)
+
+-- Boss mechanics (2026-12-23): Bull Rush In, Crown's Shadow, the stamp and stampede re-warned, 2.0 s everywhere
+SpireTest.add("floor 2 bosses: Bull Rush In and Crown's Shadow put teal round the boss; the stamp and stampede warn at once", function()
+	SpireTest.eq(F2.WARN_MS, 2000, "2.0 s for every warned hit on Floor 2")
+	SpireTest.eq(#F2.closeRing(Position(10, 10, 7), 2), 24, "the ring within 2, the boss's own tile left out")
+	local c = WorldPoints["f2_pass_arena"]
+	local m, st = testBoss("Horn Brute", Position(c.x - 4, c.y + 4, c.z))
+	local real, seen = SpireBoss.telegraph, {}
+	SpireBoss.telegraph = function(id, spec) table.insert(seen, spec); return spec.ms end
+	local ok, err = pcall(function()
+		F2.bruteRushIn(m, st, os.time())
+		SpireTest.eq(#seen == 1 and seen[1].safe ~= nil and #seen[1].safe > 0 and seen[1].pause and seen[1].root, true, "Bull Rush In: teal round him, he winds up")
+		SpireTest.eq(seen[1].ms >= 3000 and seen[1].min == F2.DMG.rush_in[1] and seen[1].victims ~= nil, true, "3 s, its damage, the arena's climbers")
+		SpireTest.eq(F2.RUSH_IN_AT[1] .. "," .. F2.RUSH_IN_AT[2], "0.5,0.2", "at 50% and 20%")
+		local marks = capture(function() F2.bruteStamp(m, st, os.time()) end)
+		SpireTest.eq(#marks, 0, "no climber in the arena: no squares (the squares now come with the yell, not 1.2 s after)")
+	end)
+	SpireBoss.telegraph = real
+	cleanup(m, st)
+	if not ok then error(err, 0) end
+	local nw, se = WorldPoints["f2_boss_nw"], WorldPoints["f2_boss_se"]
+	m, st = testBoss("Crowned Aurochs", Position(nw.x + 4, se.y - 4, nw.z))
+	seen = {}
+	SpireBoss.telegraph = function(id, spec) table.insert(seen, spec); return spec.ms end
+	ok, err = pcall(function()
+		F2.crownShadow(m, st, os.time())
+		SpireTest.eq(#seen == 1 and seen[1].safe ~= nil and seen[1].pause and seen[1].type == COMBAT_HOLYDAMAGE, true, "Crown's Shadow: teal round him")
+		SpireTest.eq(seen[1].min == F2.DMG.shadow[1] and seen[1].ms >= 3000 and F2.SHADOW_EVERY == 30, true, "3 s, its damage, every 30 s")
+		local marks = capture(function() F2.stampede(m, st, os.time()) end)
+		SpireTest.eq(#marks, 1, "the stampede's bands are marked with the yell, not 1.5 s after")
+	end)
+	SpireBoss.telegraph = real
+	cleanup(m, st)
+	if not ok then error(err, 0) end
 end)

@@ -33,11 +33,12 @@ F2.HERD_CAP = 8 -- the Brute never has more than this many grazers out at once
 -- Every one of these is avoidable; only the stamp hits twice where squares overlap.
 -- Every warned hit on Floor 2 waits at least this long between its red tiles and the hit (lead's call after the third
 -- walk, 2026-12-08: the Horn Brute's stamp gave 0.6 s, shorter than two steps). Damage is unchanged.
-F2.WARN_MS = 1000
+F2.WARN_MS = 2000 -- boss mechanics (2026-12-23): 2.0 s for every warned hit here (was 1 s)
 
 F2.DMG = {
 	brute_charge = { -240, -380 }, brute_stamp = { -140, -220 },
 	sweep = { -200, -320 }, aurochs_charge = { -300, -460 }, stampede = { -260, -400 }, ring = { -180, -240 },
+	rush_in = { -160, -240 }, shadow = { -200, -300 }, -- boss mechanics (2026-12-23): Bull Rush In, Crown's Shadow
 }
 
 -- Can a charge run onto this tile? (ground, not solid, no stairs or teleports)
@@ -283,25 +284,46 @@ function F2.bruteCharge(boss, state, target, now)
 	return tiles, blocked
 end
 
--- "rears up": a short warning first, then a 3 x 3 square round everyone in the arena
+-- "rears up": a 3 x 3 square round everyone in the arena, orange for 2.0 s (boss mechanics, 2026-12-23: was 1.2 s of
+-- yell and then 1 s of red smoke)
 function F2.bruteStamp(boss, state, now)
 	boss:say("The Horn Brute rears up! Spread out!", TALKTYPE_MONSTER_YELL)
 	boss:getPosition():sendMagicEffect(CONST_ME_GROUNDSHAKER)
 	trace(state, "stamp")
-	local id = boss:getId()
-	addEvent(function()
-		if not Creature(id) then
-			return
+	local at = {}
+	for _, p in ipairs(arenaPlayers()) do
+		table.insert(at, p:getPosition())
+	end
+	if #at > 0 then
+		local d = F2.DMG.brute_stamp
+		SpireBoss.markTiles(boss:getId(), F2.stampTiles(at), d[1], d[2], F2.WARN_MS)
+	end
+end
+
+-- Pure: the tiles within r of c (the centre left out) that open() allows: the teal ring of a "get in close" mechanic
+function F2.closeRing(c, r, open)
+	local out = {}
+	for dx = -r, r do
+		for dy = -r, r do
+			local p = Position(c.x + dx, c.y + dy, c.z)
+			if (dx ~= 0 or dy ~= 0) and (not open or open(p)) then table.insert(out, p) end
 		end
-		local at = {}
-		for _, p in ipairs(arenaPlayers()) do
-			table.insert(at, p:getPosition())
-		end
-		if #at > 0 then
-			local d = F2.DMG.brute_stamp
-			SpireBoss.markTiles(id, F2.stampTiles(at), d[1], d[2], F2.WARN_MS)
-		end
-	end, 1200)
+	end
+	return out
+end
+
+-- Bull Rush In (boss mechanics, 2026-12-23; at 50% and 20%): teal on the tiles within 2 of him for 3.0 s, then his horns
+-- sweep everyone in the arena who is not on one. He stands still and lands no ordinary blow while it winds up.
+F2.RUSH_IN_AT = { 0.50, 0.20 }
+F2.RUSH_IN_MS = 3000
+function F2.bruteRushIn(boss, state, now)
+	local d = F2.DMG.rush_in
+	trace(state, "rushin")
+	state.flags.busyUntil = now + 4
+	return SpireBoss.telegraph(boss:getId(), { safe = F2.closeRing(boss:getPosition(), 2, F2.open), ms = F2.RUSH_IN_MS,
+		min = d[1], max = d[2], pause = true, root = true, yell = "The Horn Brute paws the ground! Get in close!",
+		effect = CONST_ME_GROUNDSHAKER, victims = arenaPlayers,
+		onDone = function(hit) state.flags.lastRushIn = hit end })
 end
 
 function F2.callHerd(boss, state, count)
@@ -359,6 +381,16 @@ function F2.bruteThink(boss, state, now)
 	if #ps == 0 then
 		return
 	end
+	state.flags.rushIn = state.flags.rushIn or {}
+	for i, at in ipairs(F2.RUSH_IN_AT) do
+		if hp <= at and not state.flags.rushIn[i] then
+			state.flags.rushIn[i] = true
+			state.flags.nextStamp = math.max(state.flags.nextStamp, now + 6)
+			state.flags.nextCharge = math.max(state.flags.nextCharge, now + 6)
+			F2.bruteRushIn(boss, state, now)
+			return
+		end
+	end
 	if now >= state.flags.nextCharge then
 		state.flags.nextCharge = now + (hp <= 0.35 and 9 or 14)
 		local t = farthest(boss, ps, 3) or ps[math.random(#ps)]
@@ -366,7 +398,7 @@ function F2.bruteThink(boss, state, now)
 		return
 	end
 	if now >= state.flags.nextStamp then
-		state.flags.nextStamp = now + 17
+		state.flags.nextStamp = now + 20 -- boss mechanics (2026-12-23): was 17, the price of Bull Rush In
 		F2.bruteStamp(boss, state, now)
 	end
 end
@@ -443,13 +475,24 @@ function F2.stampede(boss, state, now)
 	boss:say(rows and "The herd stampedes from the west! Find a clear row!" or "The herd stampedes from the north! Find a clear lane!",
 		TALKTYPE_MONSTER_YELL)
 	trace(state, "stampede", { bands = #bands, tiles = #tiles, rows = rows })
-	local id = boss:getId()
+	-- boss mechanics (2026-12-23): the bands orange and the lines between teal (near the climbers), for 2.0 s from the yell
 	local d = F2.DMG.stampede
-	addEvent(function()
-		if Creature(id) then
-			SpireBoss.markTiles(id, tiles, d[1], d[2], F2.WARN_MS)
+	local hit, hint = {}, {}
+	for _, t in ipairs(tiles) do hit[t.x .. ":" .. t.y] = true end
+	for _, pl in ipairs(hallPlayers()) do
+		local pp = pl:getPosition()
+		for dx = -5, 5 do
+			for dy = -5, 5 do
+				local q = Position(pp.x + dx, pp.y + dy, pp.z)
+				local k = q.x .. ":" .. q.y
+				if not hit[k] and F2.inBox(q, nw, se) and F2.open(q) then
+					hit[k] = true
+					table.insert(hint, q)
+				end
+			end
 		end
-	end, 1500)
+	end
+	SpireBoss.markTiles(boss:getId(), tiles, d[1], d[2], F2.WARN_MS, { hint = hint })
 	return bands, tiles
 end
 
@@ -466,6 +509,20 @@ function F2.quakeRings(boss, state, now)
 			end
 		end, (r - 1) * 700)
 	end
+end
+
+-- Crown's Shadow (boss mechanics, 2026-12-23; phases 2 and 3, every 30 s): teal on the tiles within 2 of him for 3.0 s,
+-- then his crown flares over everyone in the hall who is not on one. He stands still and lands no ordinary blow meanwhile.
+F2.SHADOW_EVERY = 30
+F2.SHADOW_MS = 3000
+function F2.crownShadow(boss, state, now)
+	local d = F2.DMG.shadow
+	trace(state, "shadow")
+	state.flags.busyUntil = now + 4
+	return SpireBoss.telegraph(boss:getId(), { safe = F2.closeRing(boss:getPosition(), 2, F2.open), ms = F2.SHADOW_MS,
+		min = d[1], max = d[2], pause = true, root = true, yell = "The crown's shadow spreads! Get in close!",
+		type = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYAREA, victims = hallPlayers,
+		onDone = function(hit) state.flags.lastShadow = hit end })
 end
 
 function F2.callBulls(boss, state)
@@ -527,6 +584,14 @@ function F2.aurochsThink(boss, state, now)
 			return
 		end
 	end
+	if phase >= 2 then
+		state.flags.nextShadow = state.flags.nextShadow or (now + 12)
+		if now >= state.flags.nextShadow then
+			state.flags.nextShadow = now + F2.SHADOW_EVERY
+			F2.crownShadow(boss, state, now)
+			return
+		end
+	end
 	if phase == 2 and now >= (state.flags.nextStampede or now) then
 		state.flags.nextStampede = now + 18
 		F2.stampede(boss, state, now)
@@ -538,7 +603,7 @@ function F2.aurochsThink(boss, state, now)
 		return
 	end
 	local t = boss:getTarget()
-	if t and every(state, "sweep", phase == 3 and 6 or 7, now) then
+	if t and every(state, "sweep", phase == 3 and 8 or 9, now) then -- boss mechanics (2026-12-23): was 6 / 7, Crown's Shadow's price
 		local tiles = F2.sweepTiles(boss:getPosition(), t:getPosition())
 		local d = F2.DMG.sweep
 		boss:say("The Crowned Aurochs swings its horns!", TALKTYPE_MONSTER_SAY)

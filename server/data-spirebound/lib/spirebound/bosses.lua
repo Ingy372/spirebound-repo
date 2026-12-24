@@ -293,16 +293,44 @@ function SpireBoss.windingUp(bossId, nowMs)
 	return st ~= nil and st.windUntil ~= nil and (nowMs or systemTime()) < st.windUntil
 end
 
--- A boss's yell, in each listener's language (tools/i18n_bosses.py holds the Portuguese and Spanish; its sweep fails a
--- yell with none)
+-- A monster's yell, in each listener's language (boss mechanics, 2026-12-23: "every yell in all three languages").
+-- Creature:say with TALKTYPE_MONSTER_YELL from a monster is sent to each player in hearing in their own language
+-- (tools/i18n_bosses.py holds the Portuguese and Spanish, and its sweep fails a boss yell with none); English-only
+-- listeners, and lines with no translation, get the line as written (one message per listener). Everything else
+-- goes through untouched.
 function SpireBoss.yell(boss, text)
-	if not boss then return end
-	local pos = boss:getPosition()
-	for _, c in ipairs(Game.getSpectators(pos, false, true, 9, 9, 7, 7)) do
-		local said = (SpireI18n and SpireI18n.t) and SpireI18n.t(c, text) or text
-		boss:say(said, TALKTYPE_MONSTER_YELL, false, c, pos)
+	if boss then
+		boss:say(text, TALKTYPE_MONSTER_YELL)
 	end
 end
+
+function SpireBoss.hookYells()
+	if SpireBoss.yellsHooked or not Creature or not Creature.say then
+		return
+	end
+	SpireBoss.yellsHooked = true
+	local origSay = Creature.say
+	-- (the arguments go through exactly as given: the engine counts them, and an empty position it is handed is read)
+	function Creature.say(self, ...)
+		local text, talkType, _, target = ...
+		if talkType ~= TALKTYPE_MONSTER_YELL or target or type(text) ~= "string" or not SpireI18n or not SpireI18n.t
+			or not self:isMonster() then
+			return origSay(self, ...)
+		end
+		local at = self:getPosition()
+		for _, c in ipairs(Game.getSpectators(at, false, true, 18, 18, 14, 14)) do
+			local ok, out = pcall(SpireI18n.t, c, text)
+			if ok and out ~= text then
+				out = SpireI18n.toLatin1 and SpireI18n.toLatin1(out) or out
+			else
+				out = text
+			end
+			origSay(self, out, talkType, false, c, at)
+		end
+		return true
+	end
+end
+SpireBoss.hookYells()
 
 -- The mechanic itself. spec = {
 --   danger = { Position, ... }   tiles about to be hit (orange)
@@ -394,12 +422,12 @@ end
 
 -- Telegraphed hit on tiles (the older marks): now drawn and timed by SpireBoss.telegraph (the orange circle, at least
 -- 1.8 s). opts (optional, FB1): { type = COMBAT_..., effect = CONST_ME_..., onDone = function(namesHit) } for a boss
--- whose marked hit is not a physical blow (the Sluice Warden's flood is water)
+-- whose marked hit is not a physical blow (the Sluice Warden's flood is water); hint = teal tiles (the safe lines)
 function SpireBoss.markTiles(bossId, tiles, minDmg, maxDmg, minMs, opts)
 	opts = opts or {}
 	return SpireBoss.telegraph(bossId, { danger = tiles, min = minDmg, max = maxDmg,
 		ms = math.max(SpireBoss.warningMs(math.max(math.abs(minDmg or 0), math.abs(maxDmg or 0))), minMs or 0),
-		type = opts.type, effect = opts.effect, onDone = opts.onDone })
+		type = opts.type, effect = opts.effect, onDone = opts.onDone, hint = opts.hint })
 end
 
 function SpireBoss.spawn(name)

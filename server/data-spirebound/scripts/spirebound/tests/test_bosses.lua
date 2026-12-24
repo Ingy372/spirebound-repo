@@ -215,3 +215,75 @@ SpireTest.add("Axe-Lord: the mechanics come in order, never two big ones at once
 	local mt = MonsterType("Axe-Lord of the Stair")
 	SpireTest.eq(mt ~= nil and #(mt:getSummonList() or {}), 0, "no random Sentinel calls")
 end)
+
+-- The Gate Hound's four (boss mechanics design, 2026-12-23)
+SpireTest.add("Gate Hound: the lunge lane runs straight to its target and stops at a wall; the pack's bonus lasts while one lives", function()
+	local lane = SpireBoss.laneTiles({ x = 10, y = 10, z = 7 }, { x = 14, y = 10, z = 7 })
+	SpireTest.eq(#lane == 4 and lane[4].x == 14 and lane[1].x == 11, true, "four tiles, the hound's own left out")
+	lane = SpireBoss.laneTiles({ x = 10, y = 10, z = 7 }, { x = 13, y = 13, z = 7 })
+	SpireTest.eq(#lane == 3 and lane[3].y == 13, true, "a diagonal lane")
+	lane = SpireBoss.laneTiles({ x = 10, y = 10, z = 7 }, { x = 15, y = 10, z = 7 }, function(p) return p.x < 13 end)
+	SpireTest.eq(#lane, 2, "stops before the wall")
+	SpireTest.eq(SpireBoss.packAlive({ 1, 2, 3 }, function(id) return id ~= 2 end), 2, "two wolves stand")
+	SpireBoss.fights[-93] = { flags = { pack = { -999999 } } }
+	SpireTest.eq(SpireBoss.bonusOf(-93), 1, "no bonus once the pack is dead")
+	SpireBoss.fights[-93] = nil
+	local H = SpireBoss.HOUND
+	SpireTest.eq(H.HOWL_MS >= 2000 and H.LUNGE_MS >= 2000 and H.SCORCH_MS >= 3000 and H.PACK_BONUS == 0.2, true, "warnings and the pack's 20%")
+	local mt = MonsterType("Gate Hound")
+	SpireTest.eq(mt ~= nil and #(mt:getSummonList() or {}), 0, "no random wolf calls")
+end)
+
+SpireTest.add("Gate Hound: howl, then a lunge at the furthest, Scorch Circle at half health, the pack at 66%", function()
+	local realT, realY, realSpec = SpireBoss.telegraph, SpireBoss.yell, Game.getSpectators
+	local seen, yells = {}, {}
+	SpireBoss.telegraph = function(id, spec) table.insert(seen, spec); return spec.ms end
+	SpireBoss.yell = function(b, text) table.insert(yells, text) end
+	local here = WorldPoints.pass_arena
+	local far = { getPosition = function() return Position(here.x + 5, here.y, here.z) end, getName = function() return "Far" end }
+	Game.getSpectators = function() return { far } end
+	local hp = 4000
+	local boss = { getId = function() return -94 end, getPosition = function() return Position(here.x, here.y, here.z) end,
+		getHealth = function() return hp end, getMaxHealth = function() return 4000 end, getTarget = function() return nil end,
+		say = function(self, text) table.insert(yells, text) end }
+	local state = { flags = {} }
+	local ok, err = pcall(function()
+		SpireBoss.houndMechanics(boss, state, 1000)
+		SpireTest.eq(seen[1] and #seen[1].danger > 0 and seen[1].safe == nil and seen[1].ms >= 2000, true, "the howl first")
+		SpireBoss.houndMechanics(boss, state, 1008)
+		SpireTest.eq(seen[2] and seen[2].yell, "The Gate Hound crouches to spring!", "then a lunge at the furthest")
+		SpireTest.eq(#seen[2].danger, 5, "the lane runs the five tiles to him")
+		hp = 1990
+		SpireBoss.houndMechanics(boss, state, 1009)
+		SpireTest.eq(seen[3] and seen[3].safe ~= nil and seen[3].pause, true, "half health: Scorch Circle, teal next to him")
+		SpireTest.eq(yells[1] == "The Gate Hound howls!" and yells[2] == "The Gate Hound calls its pack!", true, "the howl is yelled; the pack came at 66%")
+		local n = #seen
+		SpireBoss.houndMechanics(boss, state, 1010)
+		SpireTest.eq(#seen, n, "Scorch Circle comes once at 50%")
+	end)
+	SpireBoss.telegraph, SpireBoss.yell, Game.getSpectators = realT, realY, realSpec
+	for _, id in ipairs(state.flags.pack or {}) do
+		local w = Creature(id)
+		if w then w:remove() end
+	end
+	if not ok then error(err) end
+end)
+
+SpireTest.add("boss yells: a monster's ordinary say still works with one or two arguments (the yell hook passes them as given)", function()
+	local m = Game.createMonster("Bristle Boar", WorldPoints.temple_hearthgate, true, true)
+	if not m then error("no boar") end
+	local ok, err = pcall(function()
+		m:say("snort")
+		m:say("snort", TALKTYPE_MONSTER_SAY)
+		m:say("SNORT!", TALKTYPE_MONSTER_YELL)
+	end)
+	m:remove()
+	SpireTest.eq(ok, true, "say with one, two and a yell: " .. tostring(err))
+	SpireTest.eq(SpireBoss.yellsHooked, true, "the yell hook is in")
+end)
+
+SpireTest.add("boss yells: in Portuguese and Spanish, names left as they are (tools/i18n_bosses.py)", function()
+	SpireTest.eq(SpireI18n.translate("pt", "Come closer!"), "Cheguem mais perto!", "a plain yell")
+	SpireTest.eq(SpireI18n.translate("es", "The Horn Brute lowers its horns at Ana!"), "¡El Horn Brute baja los cuernos hacia Ana!", "a yell with a name in it")
+	SpireTest.eq(SpireI18n.translate("pt", "The Gate Hound howls!"), "O Gate Hound uiva!", "the Gate Hound keeps its name")
+end)

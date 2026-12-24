@@ -233,7 +233,9 @@ MONSTERS = {
     "Gate Hound": dict(desc="the Gate Hound", look=(2205, 0, 0, 0, 0, 0), corpse=9001, hp=4000, xp=2500, speed=150, race="fire",
                        attacks=[("melee", 0, -180), ("howl", -80, -160, 2)], armor=35, defense=35, boss=True,
                        loot=[(GOLD, 100000, 100), (PLAT, 100000, 10), (266, 100000, 5)], voices=["GRRROOOAAARRR!"],
-                       summons=[("Meadow Wolf", 3)], elements={"fire": 80, "ice": -10},
+                       # boss mechanics (2026-12-23): the random wolf calls go (the pack comes at 66% and 33%,
+                       # bosses_floor1.lua) and the radius-2 bite comes half as often: the price of Lunge and Scorch Circle
+                       spell_chance=12, elements={"fire": 80, "ice": -10},
                        events=["SpireBossHealth", "SpireBossDeath", "SpireBossThink"]),
     "Axe-Lord of the Stair": dict(desc="the Axe-Lord of the Stair", look=(2206, 0, 0, 0, 0, 0), corpse=18074,
                                   # party playtest 2026-11-26 (P0-22, Q78: a party boss for 4-6 at level 30-35): a level-30
@@ -442,7 +444,7 @@ def render(name, d):
             L.append(f'\t{{ name = "melee", interval = 2000, chance = 100, minDamage = {mn}, maxDamage = {mxd}{extra} }},')
         else:
             base, shoot, eff = SPELL[kind]
-            parts = [base, "interval = 2000", f"chance = {25 if boss else 15}", f"minDamage = {mn}", f"maxDamage = {mxd}"]
+            parts = [base, "interval = 2000", f"chance = {d.get('spell_chance', 25 if boss else 15)}", f"minDamage = {mn}", f"maxDamage = {mxd}"]
             if kind in ("howl",):
                 parts.append(f"radius = {rng}")
                 parts.append("target = false")

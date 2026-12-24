@@ -1029,6 +1029,24 @@ BOSS_MECHANICS = [
         ("WHIRL", "Whirl (phases 2-3, 15 s after Come Closer)", "get off the orange within 2 of him"),
         ("CUT", "The Stair Cut (phase 3, three waves 4 s apart)", "step onto the teal stripe each wave"),
     ]),
+    ("Gate Hound", "bosses_floor1.lua", "SpireBoss.HOUND", [
+        ("HOWL", "The Howl (every 20 s)", "step in to his side, out to 3, or behind a pillar"),
+        ("LUNGE", "Lunge (every 15 s, at the furthest within 3-8)", "step sideways out of the orange lane"),
+        ("SCORCH", "Scorch Circle (at 50% and 25%; fire 2-5 tiles out)", "stand on the teal tiles next to him"),
+    ]),
+    # Floor 2: one warning for all (F2.WARN_MS), the damage in F2.DMG; "MS|DMG" reads them from anywhere in the script
+    ("Horn Brute", "bosses_floor2.lua", None, [
+        ("F2.WARN_MS|brute_charge", "The Charge (every 14 s, 9 s below 35%)", "step out of the lane; a wall behind you stuns him"),
+        ("F2.WARN_MS|brute_stamp", "The Stamp (every 20 s; was 17)", "spread out off each other's orange 3x3"),
+        ("F2.RUSH_IN_MS|rush_in", "Bull Rush In (at 50% and 20%)", "stand on the teal ring within 2 of him"),
+    ]),
+    ("Crowned Aurochs", "bosses_floor2.lua", None, [
+        ("F2.WARN_MS|sweep", "Horn sweep (every 9 s, 8 s below 30%; was 7 / 6)", "don't stand in front of him by the tank"),
+        ("F2.WARN_MS|aurochs_charge", "The Charge (phases 1 and 3)", "out of the 3-wide lane, or behind a pillar"),
+        ("F2.WARN_MS|stampede", "Stampede (phase 2, every 18 s)", "onto a teal line between the bands"),
+        ("F2.SHADOW_MS|shadow", "Crown's Shadow (phases 2-3, every 30 s)", "stand on the teal ring within 2 of him"),
+        ("F2.WARN_MS|ring", "Quake Rings (phase 3, every 10 s, four rings 0.7 s apart)", "step in behind a passing ring"),
+    ]),
 ]
 
 
@@ -1046,11 +1064,16 @@ def boss_mechanics_lines():
            "|---|---|---|---|---|---|---|"]
     for boss, script, table, rows in BOSS_MECHANICS:
         src = (ROOT / "server/data-spirebound/scripts/spirebound" / script).read_text(encoding="utf-8")
-        m = re.search(re.escape(table) + r"\s*=\s*\{(.*?)\n\}", src, re.S)
+        m = re.search(re.escape(table) + r"\s*=\s*\{(.*?)\n\}", src, re.S) if table else None
         body = m.group(1) if m else ""
         for key, name, answer in rows:
-            ms = re.search(r"\b" + key + r"_MS\s*=\s*(\d+)", body)
-            dmg = re.search(r"\b" + key + r"\s*=\s*\{\s*(-?\d+),\s*(-?\d+)\s*\}", body)
+            if "|" in key:
+                msname, dkey = key.split("|")
+                ms = re.search(r"(?:^|[\s,])" + re.escape(msname) + r"\s*=\s*(\d+)", src, re.M)
+                dmg = re.search(r"\b" + dkey + r"\s*=\s*\{\s*(-?\d+),\s*(-?\d+)\s*\}", src)
+            else:
+                ms = re.search(r"\b" + key + r"_MS\s*=\s*(\d+)", body)
+                dmg = re.search(r"\b" + key + r"\s*=\s*\{\s*(-?\d+),\s*(-?\d+)\s*\}", body)
             if not (ms and dmg):
                 out.append(f"| {boss} | {name} | {answer} | ? | ? (not found in {script}) | | |")
                 continue

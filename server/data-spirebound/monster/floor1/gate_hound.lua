@@ -31,9 +31,6 @@ monster.voices = {
 	interval = 5000, chance = 10,
 	{ text = "GRRROOOAAARRR!", yell = true },
 }
-monster.summon = { maxSummons = 3, summons = {
-	{ name = "Meadow Wolf", chance = 10, interval = 2000, count = 3 },
-} }
 monster.events = { "SpireBuffDamage", "SpireTwinFangOffhand", "SpireBossHealth", "SpireBossDeath", "SpireBossThink" }
 
 monster.loot = {
@@ -47,7 +44,7 @@ monster.loot = {
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -180 },
-	{ name = "combat", type = COMBAT_PHYSICALDAMAGE, interval = 2000, chance = 25, minDamage = -80, maxDamage = -160, radius = 2, target = false, effect = CONST_ME_SOUND_RED },
+	{ name = "combat", type = COMBAT_PHYSICALDAMAGE, interval = 2000, chance = 12, minDamage = -80, maxDamage = -160, radius = 2, target = false, effect = CONST_ME_SOUND_RED },
 }
 
 monster.defenses = {
