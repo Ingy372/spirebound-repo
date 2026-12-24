@@ -636,6 +636,30 @@ def raid_ways_rows() -> dict:
                                                  "'spirebound-floors.floor-%'").splitlines() if "\t" in ln)
 
 
+def hound_alive(log_text: str | None = None, now: float | None = None) -> bool:
+    """(2026-12-24) the Gate Hound stands at the Pass and is back 10 minutes after a kill (SpireBoss.FIELD_RESPAWN): the
+    eight-player Axe-Lord run met him on its gather point, fought him there, and four ended in his arena unable to get
+    back through the testers standing in their rows. Alive when the raid server has started since his last kill, or that
+    kill is 10 minutes old. log_text/now: for the self-check."""
+    import time
+    from datetime import datetime
+    if log_text is None:
+        f = ROOT / ".local" / "raid" / "server.log"
+        log_text = f.read_text(encoding="utf-8", errors="replace") if f.exists() else ""
+    last_kill, started = None, None
+    for ln in log_text.splitlines()[-20000:]:
+        m = re.match(r"^\[(\d+)-(\d+)-(\d+) (\d+):(\d+):(\d+)", ln)
+        if m and "Gate Hound killed" in ln:
+            y, d, mo, hh, mi, ss = (int(v) for v in m.groups())       # the log writes year-day-month
+            last_kill = datetime(y, mo, d, hh, mi, ss).timestamp()
+        sm = re.search(r"raid server start (\d+)-(\d+)-(\d+) (\d+):(\d+):(\d+)", ln)
+        if sm:
+            started = datetime(*(int(v) for v in sm.groups())).timestamp()
+    if last_kill is None or (started and started > last_kill):
+        return True
+    return (now or time.time()) - last_kill >= 600
+
+
 def ways_open() -> bool:
     """True when the raid database already has the field bosses of Floors 1 and 2 down (open_ways would change nothing)."""
     rows = raid_ways_rows()
@@ -731,6 +755,13 @@ def group_fight(boss: str, n: int, level: int, planted: bool = False):
         if boss == "axe":                       # the Stair Key opened in group-prep: temple, the Pass, the climb
             pt.note("stair_key", storage=pt.key_count())
             ready_up("before the labyrinth")
+            if hound_alive():
+                # (2026-12-24) the Gate Hound on the way is fought as a fight of its own, from his door, and the party
+                # gathers again after it, so nobody is left in his arena behind the gather rows
+                pt.gather(GROUP_BOSSES["hound"]["door"], "the Gate Hound's door")
+                pt.note("hound_first", why="the Gate Hound is up at the Pass: fought before the labyrinth")
+                pt.fight("Gate Hound", w[GROUP_BOSSES["hound"]["home"]])
+                ready_up("after the Gate Hound")
             pt.gather("gate_pass_1", "the Pass")
             if pt.labyrinth():
                 since = time.strftime("%H:%M:%S")
@@ -909,6 +940,14 @@ def group_selftest() -> bool:
                  "local rallied = (rallyHeard[step.leader] or 0) >= stepT", "plan.fair and (plan.fps or 10)"):
         if need not in pilot:
             bad(f"the client no longer has: {need}")
+    lg = ("---- raid server start 2026-12-24 00:25:33 ----\n"
+          "[2026-24-12 00:56:45.142] [info] [Spirebound] Gate Hound killed; credit: Pilot Ranger\n")
+    from datetime import datetime as _dt
+    k = _dt(2026, 12, 24, 0, 56, 45).timestamp()
+    if hound_alive(lg, k + 60) or not hound_alive(lg, k + 601) or not hound_alive(lg.splitlines()[0], k):
+        bad("hound_alive reads the kill and the restart wrongly")
+    if not hound_alive(lg + "---- raid server start 2026-12-24 01:00:00 ----\n", k + 60):
+        bad("hound_alive misses that a restart brings the Gate Hound back")
     print(f"raid_play group selftest: {'PASS' if ok else 'FAIL'}")
     return ok
 
