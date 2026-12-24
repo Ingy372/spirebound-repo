@@ -1,0 +1,18 @@
+{
+  "id": "pl4-three-back-pen-rat",
+  "title": "The Pen Rat on all fours, jaws open",
+  "kind": "art",
+  "date": "2026-12-24",
+  "status": "answered",
+  "ask": "A new drawing in a fighting stance: hunched, head low, teeth showing, with the yard coat, straw flecks and chewed ear. Game size is at the top. Approve, or say what is off.",
+  "recommend": "Approve. At game size the open jaws are small; the hunch and tail carry it.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/pl4/three_back/pen_rat_game_size_first.png"
+  ],
+  "answer": {
+    "words": "no teeth showing, it looks strange. i honestly prefer our old mouse look over the new one.",
+    "date": "2026-12-24"
+  }
+}

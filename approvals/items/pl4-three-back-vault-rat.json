@@ -1,0 +1,18 @@
+{
+  "id": "pl4-three-back-vault-rat",
+  "title": "The Vault Rat as a giant rat",
+  "kind": "art",
+  "date": "2026-12-24",
+  "status": "answered",
+  "ask": "A new drawing: a heavy soot-grey giant rat on four legs with a scarred muzzle and a long tail, about half again as long as our rat. No coin. Game size is at the top. Approve, or say what is off (size, detail).",
+  "recommend": "Approve if the size suits you; say so if you want it smaller.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/pl4/three_back/vault_rat_game_size_first.png"
+  ],
+  "answer": {
+    "words": "approve pl4-three-back-vault-rat",
+    "date": "2026-12-24"
+  }
+}

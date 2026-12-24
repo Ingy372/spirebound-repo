@@ -3,7 +3,7 @@
   "title": "New spell looks 2: the caster looks (leaf circle, violet glow, dawn flare, shield flash, war shout, wind swirl)",
   "kind": "art",
   "date": "2026-12-24",
-  "status": "open",
+  "status": "answered",
   "ask": "Do the looks drawn round the caster read? The 'green ring' in the plan is drawn as a turning circle of fat leaves, and the wind swirl as three separate strokes, because you sent rings and thin lines back on 23 December.",
   "recommend": "Pass leaf circle, dawn flare, shield flash and war shout. Weakest: the wind swirl (small, and still close to a ring in its middle frames) and the violet glow (reads as violet spikes more than a soft light).",
   "old": [],
@@ -11,5 +11,9 @@
   "pictures": [
     ".local/review/fx_hand/sp1_caster_a.png",
     ".local/review/fx_hand/sp1_caster_b.png"
-  ]
+  ],
+  "answer": {
+    "words": "i need to see gifs of all spells happening in game. cant judge well from a still image. but what i can see, it doesnt look right. it looks like its from another game",
+    "date": "2026-12-24"
+  }
 }

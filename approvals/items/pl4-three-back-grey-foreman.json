@@ -1,0 +1,18 @@
+{
+  "id": "pl4-three-back-grey-foreman",
+  "title": "The Grey Foreman with a pickaxe",
+  "kind": "art",
+  "date": "2026-12-24",
+  "status": "answered",
+  "ask": "The chain of stones and the maul are gone. He holds one thing, a pickaxe, in both hands, and keeps the lamp helmet. Game size is at the top, then twice and four times. Approve, or say what is off.",
+  "recommend": "Approve. The pickaxe reads in both views at game size.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/pl4/three_back/grey_foreman_game_size_first.png"
+  ],
+  "answer": {
+    "words": "the pick crosses his body when he looks east and not when he looks south. since he has a shield, lets lean towards not having it cross his body facing east and keep the south drawing.",
+    "date": "2026-12-24"
+  }
+}

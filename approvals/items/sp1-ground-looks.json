@@ -3,12 +3,16 @@
   "title": "New spell looks 3: root snare, cinder blast, caltrops, and two more missiles",
   "kind": "art",
   "date": "2026-12-24",
-  "status": "open",
+  "status": "answered",
   "ask": "Root snare (roots close over a tile), cinder blast (two tiles) and caltrops; the green mote and light dart missiles are the last two on the missile sheet in item 1.",
   "recommend": "Pass the cinder blast and root snare. Weakest: the caltrops (small iron spikes, easy to miss on dark ground) and the light dart (a plain gold sliver).",
   "old": [],
   "new": [],
   "pictures": [
     ".local/review/fx_hand/sp1_ground.png"
-  ]
+  ],
+  "answer": {
+    "words": "i need to see gifs of all spells happening in game. cant judge well from a still image. but what i can see, it doesnt look right. it looks like its from another game",
+    "date": "2026-12-24"
+  }
 }

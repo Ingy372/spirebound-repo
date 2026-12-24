@@ -3,7 +3,7 @@
   "title": "Old Siltjaw: the reeds now move with it",
   "kind": "art",
   "date": "2026-12-24",
-  "status": "open",
+  "status": "answered",
   "ask": "You said: \"the reeds on its back are to still, they need to move with it\". Each reed now bends back against the step as it walks, more toward the tip, each one a frame behind the next so the bunch ripples, with the seed heads trailing; from the front and behind they rock side to side. Approve?",
   "recommend": "Approve. Weakest: the bend is one or two pixels at game size, so watch the walk GIFs rather than the still frames.",
   "old": [],
@@ -15,5 +15,9 @@
     ".local/review/pl4/cousins/full/old_siltjaw/walk_S.gif",
     ".local/review/pl4/cousins/full/old_siltjaw/walk_W.gif",
     ".local/review/pl4/cousins/full/old_siltjaw/walk_N.gif"
-  ]
+  ],
+  "answer": {
+    "words": "approve pl4c-old-siltjaw-2",
+    "date": "2026-12-24"
+  }
 }
