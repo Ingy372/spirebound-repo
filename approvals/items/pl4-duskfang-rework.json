@@ -1,0 +1,14 @@
+{
+  "id": "pl4-duskfang-rework",
+  "title": "Duskfang, reworked from nothing: beside Tibia's wolves and the moonhowl it wears today",
+  "kind": "art",
+  "date": "2026-12-24",
+  "status": "open",
+  "ask": "Standing east and south. Approve, or say what is still off (legs, body, head).",
+  "recommend": "Approve. It is a wolf with its legs under it now; at game size the moon mark reads as a pale wedge.",
+  "old": [],
+  "new": [],
+  "pictures": [
+    ".local/review/pl4/duskfang/duskfang_new.png"
+  ]
+}
