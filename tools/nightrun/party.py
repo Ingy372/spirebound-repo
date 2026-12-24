@@ -71,14 +71,14 @@ SHARED_ON = {5, 6, 7, 8}                    # shared experience on (7 and 8: on,
 
 
 def readiness(st: dict, want_hp: int, want_mana: int) -> list[str]:
-    """Pure: what keeps one member from being ready (empty when ready): its party shield, shared experience, its
-    health and its potions against what it wants to carry."""
+    """Pure: what keeps one member from being ready (empty when ready): its party shield, its health and its potions
+    against what it wants to carry. (pl2-raid, 2026-12-23) shared experience off is a warning (shared_off), not a
+    stop: after a fight and the shops the leader's shield read "off" with sharing switched on, and every second
+    ready_up failed on it; it changes nothing in a fight."""
     why = []
     sh = st.get("shield") or 0
     if sh not in PARTIED:
         why.append("not in the party")
-    elif sh not in SHARED_ON:
-        why.append("shared experience off")
     if st.get("maxHealth") and st.get("health", 0) < 0.9 * st["maxHealth"]:
         why.append(f"health {st.get('health')}/{st['maxHealth']}")
     if HD.count(st, HD.HP_POTIONS) < want_hp:
@@ -176,7 +176,7 @@ class Party:
         for attempt in range(2):
             self.gather(temple, f"the temple, to get ready {why}")
             shields = {t.tag: t.st.get("shield") or 0 for t in self.members()}
-            if not all(sh in PARTIED and sh in SHARED_ON for sh in shields.values()):
+            if not all(sh in PARTIED for sh in shields.values()):     # (shared off alone: a warning, below)
                 self.form()
             self.together(lambda t: t.play([{"do": "wait", "seconds": 8}], "party: rest in the temple"), "rest")
             problems = {}
@@ -190,6 +190,10 @@ class Party:
             if attempt == 0 and any("potions" in x for v in problems.values() for x in v):
                 self.stock_up(f"{why} (again: someone was short)", always=False)
         self.mentor()
+        off = [t.tag for t in self.members() if (t.st.get("shield") or 0) in PARTIED
+               and (t.st.get("shield") or 0) not in SHARED_ON]
+        if off:
+            self.note("shared_off", why=why, who=off, note="shared experience shows off: a warning, not a stop")
         self.ready = not problems
         self.note("ready" if not problems else "not_ready", why=why, problems=problems,
                   shields={t.tag: t.st.get("shield") for t in self.members()})
@@ -597,7 +601,7 @@ def selftest() -> bool:
     fl1 = (HD.ROOT / "server/data-spirebound/scripts/spirebound/bosses_floor1.lua").read_text(encoding="utf-8")
     howl = 'boss:say("The Gate Hound howls!"' in fl1
     good = {"shield": 5, "health": 100, "maxHealth": 100, "bagIds": [[266, 20], [268, 20]]}
-    ready = (readiness(good, 5, 10) == [] and readiness(dict(good, shield=9), 5, 10) == ["shared experience off"]
+    ready = (readiness(good, 5, 10) == [] and readiness(dict(good, shield=9), 5, 10) == []
              and readiness(dict(good, shield=0), 5, 10) == ["not in the party"]
              and readiness(dict(good, health=60), 5, 10) == ["health 60/100"] and readiness(dict(good, health=95), 5, 10) == []
              and readiness(dict(good, bagIds=[[266, 2]]), 5, 10)[0].startswith("2 health potions"))
