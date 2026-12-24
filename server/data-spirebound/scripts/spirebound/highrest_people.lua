@@ -30,6 +30,7 @@ function HR.placePeople()
 			elseif not present(name, pos) then
 				local npc = Game.createNpc(name, pos, false, true)
 				if npc then
+					npc:setMasterPos(pos) -- (2026-12-24) its walk radius is counted from here (townlife.lua says why)
 					HR.placed[name] = pos
 					logger.info("[highrest] {} at {}, {}, {}", name, pos.x, pos.y, pos.z)
 				else

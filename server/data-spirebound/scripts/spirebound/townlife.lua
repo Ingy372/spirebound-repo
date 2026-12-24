@@ -8,7 +8,12 @@ function startup.onStartup()
 	for _, f in ipairs(SpireTownsfolk or {}) do
 		local spot = SpireQuestObjects.findSpot(f.near, 6, 1, true)
 		if spot then
-			Game.createNpc(f.name, spot, false, true)
+			local npc = Game.createNpc(f.name, spot, false, true)
+			-- (2026-12-24) the engine keeps an NPC's walk within its radius of a home spot, which only the map's NPCs got:
+			-- the townsfolk put out here had none, so not one of them ever took a step
+			if npc then
+				npc:setMasterPos(spot)
+			end
 			SpireTownlife.placed[f.name] = spot
 		else
 			logger.warn("[townlife] no room for {}", f.name)

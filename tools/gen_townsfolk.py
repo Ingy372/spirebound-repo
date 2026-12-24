@@ -18,7 +18,7 @@ FOLK = [
                "On weekends a lucky climber gets gold in the bank every hour. Be online and be lucky!",
                "Climbers who read the old stones in the wilds sell the story to Vesper. Ask her for a quest."]),
     dict(file="town_lamplighter", name="Lamplighter Odo", desc="the lamplighter", look=(2047, 0, 0, 0, 0, 0),
-         near=(1218, 1286, 7), radius=6,
+         near=(1218, 1286, 7), radius=3,   # 3, not 6: two doorways stood 4 tiles from where he is put (NPC walk, 2026-12-24)
          chatter=["Lamps lit, lamps lit...", "One more round the plaza, then my supper.", "Mind the ladder!"],
          tips=["The wilds are calm near their gates and grow fierce the deeper you go. Turn back while you can.",
                "At night the lamps of Hearthgate guide you home. Follow the road and you can't get lost.",
@@ -44,7 +44,7 @@ FOLK = [
                "My brother saw a GLOWING boar in the meadow! It was huge!",
                "Hunter Brannoch is scary but he pays good gold."]),
     dict(file="town_guard", name="Guard Ressa", desc="a guard of Hearthgate", look=(2023, 0, 0, 0, 0, 0),
-         near=(1247, 1285, 7), radius=4,
+         near=(1247, 1285, 7), radius=3,   # 3, not 4: two doorways stood 4 tiles from where she is put (NPC walk, 2026-12-24)
          chatter=["Keep the peace in town.", "Captain Dorrow wants more climbers on the north road.",
                   "No fighting in town. Take it outside the walls."],
          tips=["Inside Hearthgate nobody can attack you. Out in the Guarded lands, only players of 50 and up fight each other.",
@@ -168,7 +168,7 @@ def main():
            "SpireTownsfolk = {"]
     for f in FOLK:
         x, y, z = f["near"]
-        lua.append(f"\t{{ name = {lua_str(f['name'])}, near = Position({x}, {y}, {z}) }},")
+        lua.append(f"\t{{ name = {lua_str(f['name'])}, near = Position({x}, {y}, {z}), walk = {f['radius']} }},")
     lua.append("}")
     (OUT.parent / "lib" / "spirebound" / "townsfolk.lua").write_text("\n".join(lua) + "\n", encoding="utf-8", newline="\n")
     print(f"wrote {len(FOLK)} townsfolk")
