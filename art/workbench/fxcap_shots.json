@@ -760,6 +760,424 @@
     3,
     0
    ]
+  },
+  {
+   "name": "rk2_heavy_strike",
+   "order": 424.2,
+   "class": "V",
+   "title": "Heavy Strike rank 2",
+   "says": "Heavy Strike at rank 2 (filming server started with FX_RANK=2)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "heavy strike",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.8,
+   "length": 1700
+  },
+  {
+   "name": "rk3_heavy_strike",
+   "order": 425.2,
+   "class": "V",
+   "title": "Heavy Strike rank 3",
+   "says": "Heavy Strike at rank 3 (filming server started with FX_RANK=3)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "heavy strike",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.8,
+   "length": 1700
+  },
+  {
+   "name": "rk2_whirlwind",
+   "order": 426.2,
+   "class": "V",
+   "title": "Whirlwind rank 2",
+   "says": "Whirlwind at rank 2 (filming server started with FX_RANK=2)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "whirlwind",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.8,
+   "length": 1700
+  },
+  {
+   "name": "rk3_whirlwind",
+   "order": 427.2,
+   "class": "V",
+   "title": "Whirlwind rank 3",
+   "says": "Whirlwind at rank 3 (filming server started with FX_RANK=3)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "whirlwind",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.8,
+   "length": 1700
+  },
+  {
+   "name": "rk2_earthsplitter",
+   "order": 428.2,
+   "class": "V",
+   "title": "Earthsplitter rank 2",
+   "says": "Earthsplitter at rank 2 (filming server started with FX_RANK=2)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "earthsplitter",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.8,
+   "length": 1700
+  },
+  {
+   "name": "rk3_earthsplitter",
+   "order": 429.2,
+   "class": "V",
+   "title": "Earthsplitter rank 3",
+   "says": "Earthsplitter at rank 3 (filming server started with FX_RANK=3)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "earthsplitter",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.8,
+   "length": 1700
+  },
+  {
+   "name": "rk2_ember_strike",
+   "order": 430.2,
+   "class": "A",
+   "title": "Ember Strike rank 2",
+   "says": "Ember Strike at rank 2 (filming server started with FX_RANK=2)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "ember strike",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.8,
+   "length": 1700
+  },
+  {
+   "name": "rk3_ember_strike",
+   "order": 431.2,
+   "class": "A",
+   "title": "Ember Strike rank 3",
+   "says": "Ember Strike at rank 3 (filming server started with FX_RANK=3)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "ember strike",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.8,
+   "length": 1700
+  },
+  {
+   "name": "rk2_fireburst_wave",
+   "order": 432.2,
+   "class": "A",
+   "title": "Fireburst Wave rank 2",
+   "says": "Fireburst Wave at rank 2 (filming server started with FX_RANK=2)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "fireburst wave",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.8,
+   "length": 1700
+  },
+  {
+   "name": "rk3_fireburst_wave",
+   "order": 433.2,
+   "class": "A",
+   "title": "Fireburst Wave rank 3",
+   "says": "Fireburst Wave at rank 3 (filming server started with FX_RANK=3)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "fireburst wave",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.8,
+   "length": 1700
+  },
+  {
+   "name": "rk2_arc_beam",
+   "order": 434.2,
+   "class": "A",
+   "title": "Arc Beam rank 2",
+   "says": "Arc Beam at rank 2 (filming server started with FX_RANK=2)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "arc beam",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.8,
+   "length": 1700
+  },
+  {
+   "name": "rk3_arc_beam",
+   "order": 435.2,
+   "class": "A",
+   "title": "Arc Beam rank 3",
+   "says": "Arc Beam at rank 3 (filming server started with FX_RANK=3)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "arc beam",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.8,
+   "length": 1700
+  },
+  {
+   "name": "rk2_piercing_shot",
+   "order": 436.2,
+   "class": "R",
+   "title": "Piercing Shot rank 2",
+   "says": "Piercing Shot at rank 2 (filming server started with FX_RANK=2)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "piercing shot",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.8,
+   "length": 1700
+  },
+  {
+   "name": "rk3_piercing_shot",
+   "order": 437.2,
+   "class": "R",
+   "title": "Piercing Shot rank 3",
+   "says": "Piercing Shot at rank 3 (filming server started with FX_RANK=3)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "piercing shot",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.8,
+   "length": 1700
+  },
+  {
+   "name": "rk2_scatter_shot",
+   "order": 438.2,
+   "class": "R",
+   "title": "Scatter Shot rank 2",
+   "says": "Scatter Shot at rank 2 (filming server started with FX_RANK=2)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "scatter shot",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.8,
+   "length": 1700
+  },
+  {
+   "name": "rk3_scatter_shot",
+   "order": 439.2,
+   "class": "R",
+   "title": "Scatter Shot rank 3",
+   "says": "Scatter Shot at rank 3 (filming server started with FX_RANK=3)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "scatter shot",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.8,
+   "length": 1700
+  },
+  {
+   "name": "rk2_ricochet",
+   "order": 440.2,
+   "class": "R",
+   "title": "Ricochet rank 2",
+   "says": "Ricochet at rank 2 (filming server started with FX_RANK=2)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "ricochet",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.8,
+   "length": 1700
+  },
+  {
+   "name": "rk3_ricochet",
+   "order": 441.2,
+   "class": "R",
+   "title": "Ricochet rank 3",
+   "says": "Ricochet at rank 3 (filming server started with FX_RANK=3)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "ricochet",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.8,
+   "length": 1700
+  },
+  {
+   "name": "rk2_frost_strike",
+   "order": 442.2,
+   "class": "M",
+   "title": "Frost Strike rank 2",
+   "says": "Frost Strike at rank 2 (filming server started with FX_RANK=2)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "frost strike",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.8,
+   "length": 1700
+  },
+  {
+   "name": "rk3_frost_strike",
+   "order": 443.2,
+   "class": "M",
+   "title": "Frost Strike rank 3",
+   "says": "Frost Strike at rank 3 (filming server started with FX_RANK=3)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "frost strike",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.8,
+   "length": 1700
+  },
+  {
+   "name": "rk2_frost_wave",
+   "order": 446.2,
+   "class": "M",
+   "title": "Frost Wave rank 2",
+   "says": "Frost Wave at rank 2 (filming server started with FX_RANK=2)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "frost wave",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.8,
+   "length": 1700
+  },
+  {
+   "name": "rk3_frost_wave",
+   "order": 447.2,
+   "class": "M",
+   "title": "Frost Wave rank 3",
+   "says": "Frost Wave at rank 3 (filming server started with FX_RANK=3)",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "frost wave",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 2.8,
+   "length": 1700
   }
  ],
  "scene": {
