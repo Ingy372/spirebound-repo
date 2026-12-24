@@ -23,6 +23,9 @@
   "static_ground",
   "spring_ring",
   "banner_plant",
-  "banner_fall"
+  "banner_fall",
+  "boss_danger",
+  "boss_safe",
+  "star_warning"
  ]
 }
