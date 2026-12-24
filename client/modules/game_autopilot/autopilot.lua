@@ -279,7 +279,8 @@ local function writeState(reason)
         if c ~= p then
             local cp = c:getPosition()
             around[#around + 1] = { name = c:getName(), kind = c:isMonster() and 'monster' or (c:isNpc() and 'npc' or 'player'),
-                dx = cp.x - pos.x, dy = cp.y - pos.y, dz = cp.z - pos.z, health = c:getHealthPercent() }
+                dx = cp.x - pos.x, dy = cp.y - pos.y, dz = cp.z - pos.z, health = c:getHealthPercent(),
+                look = c:getOutfit().type, dir = c:getDirection(), walking = c:isWalking() }   -- (PL5 check, 2026-12-24) the look number, facing and walk
         end
     end
     local bag = {}
@@ -652,6 +653,23 @@ function handlers.cast(player)
         log('screenshot ' .. name)
         stepData.shot = stepData.shot + 1
     elseif not due and now() - stepData.sent >= (step.gap or 2.2) then
+        nextStep()
+    end
+end
+
+-- (PL5 check, 2026-12-24) one step in a direction with screenshots part way through it, to see a look's walk frames in
+-- the real client: { "do": "stepshot", "dir": "east", "name": "w", "shots": [0.05, 0.15, 0.3], "gap": 1.5 }
+function handlers.stepshot(player)
+    if not stepData.sent then
+        g_game.walk(({ north = North, east = East, south = South, west = West })[step.dir or 'east'])
+        stepData.sent, stepData.shot = now(), 1
+        return
+    end
+    local due = (step.shots or {})[stepData.shot]
+    if due and now() - stepData.sent >= due then
+        g_app.doScreenshot('autopilot_' .. (step.name or idx) .. '_' .. stepData.shot .. '.png')
+        stepData.shot = stepData.shot + 1
+    elseif not due and now() - stepData.sent >= (step.gap or 1.5) then
         nextStep()
     end
 end

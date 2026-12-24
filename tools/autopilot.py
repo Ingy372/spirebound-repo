@@ -48,7 +48,9 @@ LOGIN_PORT, GAME_PORT = {"raid": (8680, 7672), "fh": (8780, 7772), "q5": (8392, 
                          "fx": (8981, 8172),          # the effect filmer's copy (/root/sbfx, art/workbench/fxcap.py), 2026-12-23
                          "nightwatch": (8580, 7572),
                          "f2w": (8952, 7952),         # the Floor 2 map session's test copy (/root/sbf2c), 2026-12-23
-                         "mw": (8932, 7932)}.get(CLIENT_SET, (8080, 7172))
+                         "mw": (8932, 7932),
+                         "pl5": (8480, 7472),         # the NPC looks check (/root/sbpl5, database spirebound_pl5), 2026-12-24
+                         }.get(CLIENT_SET, (8080, 7172))
 MODULE_SRC = ROOT / "client" / "modules" / "game_autopilot"
 MODULE_DST = CLIENT / "modules" / "game_autopilot"
 ROUTES = ROOT / "tools" / "autopilot_routes"
