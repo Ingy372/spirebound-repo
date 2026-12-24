@@ -601,6 +601,25 @@
     3,
     0
    ]
+  },
+  {
+   "name": "415b_volt_alone",
+   "order": 415.5,
+   "class": "A",
+   "title": "Volt Strike cast alone",
+   "says": "Volt Strike by itself on a monster (Arcanist): the bolt and the hit, no other spell before it",
+   "setup": [
+    "/pilot heal"
+   ],
+   "cast": [
+    {
+     "words": "volt strike",
+     "target": "monster",
+     "face": "target"
+    }
+   ],
+   "seconds": 3,
+   "length": 1500
   }
  ],
  "scene": {

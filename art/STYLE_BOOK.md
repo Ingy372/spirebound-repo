@@ -508,3 +508,25 @@ its first line says the silhouette and how it differs from the Tibia item it bor
 - **P4. Three of a kind must differ in pose.** Three horns: one short on its helm plate, one a thick dark bow, one
   standing point-up in gold. Three scales: a dull kite, a snapped wedge, a round sun.
 - **P5. Glowing things lose less colour.** Set `s.mute` to 0.03 to 0.06 for fire, glass, venom and gold.
+
+## spell_effects_by_hand (2026-12-23, approved by Jay and installed)
+
+Every spell effect of ours (401 to 423, 448 to 450) is drawn by hand as letters in `art/effects/hand/<name>.txt` and
+built by `art/effects/hand/handfx.py`; the laying-in scripts are in `art/effects/hand/layin/`. Jay judged them as in-game
+GIFs (`art/workbench/fxcap.py`), sent seven back, and on the second round said "everything else on spells is approved";
+Skybrand keeps its first hand-drawn rock fall (409) with the new fire warning. His words are in `art/JAY_SAID.md`.
+
+- **S1. Tibia's language, not another game's.** Lumps, tongues, chips and drops with a dark line round them, few
+  frames, a strong outline. No ruled circle, ring, rune or sigil, no thin line, no soft glow (Jay: "very foreign to tibia").
+- **S2. Nothing thinner than two pixels and no lone speck.** A fork of lightning is a dark line with a bright core; a
+  spark is a square of two pixels a side.
+- **S3. Look at Tibia's nearest effect first** (`art/workbench/fxview.py effect <ids>`) and put it beside ours on the strip.
+- **S4. Judged in the game, not on grey.** Every look is filmed in a client (`fxcap.py`), one spell to a clip, before
+  it goes to the lead; a clip of two casts reads as one spell with a pause.
+- **S5. A mark on the ground is the ground changed** (hot ground with flames, rime with ice chips, a spot of light), and
+  it grows in, holds and shrinks inside its own time so many can play at once.
+- **S6. One meaning to a mark.** Boss marks (448 leave, 449 stand here), the fire and frost spell warnings (417, 418),
+  the Ranger's star warning (450) and the heal ground (407) are six different effects; marks that must be told apart
+  differ in shape as well as colour (points against round).
+- **S7. An effect that sits on a figure is centred 8 pixels up and left of its tile,** where the game draws the figure.
+- **S8. Find which piece Jay means before redrawing a whole spell** (Skybrand's fault was its circles, not its rocks).
