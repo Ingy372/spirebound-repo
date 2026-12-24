@@ -31,6 +31,29 @@ def write_dir() -> Path:
 FROZEN = None    # NR9: the exported commit a night run plays (a Windows path), or None for today's working folder
 
 
+def sync_art() -> int:
+    """(r13b-floor, 2026-12-24) the night client was copied once and kept its 21 December art while the test client's
+    was rebuilt: 1,141 unknown effect and missile numbers in one night, and a client that meets an effect it does not
+    have loses the rest of that server message (moves, health), which froze a Vanguard for good mid-fight. Before every
+    run the test client's data folder (appearances, sprites, sounds) is copied over wherever a file differs, and the
+    two appearances-spirebound.dat files must then match. Returns the number of files copied."""
+    src, dst, n = SRC_CLIENT / "data", CLIENT / "data", 0
+    if not src.exists():
+        return 0
+    for f in src.rglob("*"):
+        if f.is_file():
+            t = dst / f.relative_to(src)
+            if not t.exists() or t.stat().st_size != f.stat().st_size or t.stat().st_mtime < f.stat().st_mtime:
+                t.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(f, t)
+                n += 1
+    for a in src.glob("things/*/appearances-spirebound.dat"):
+        b = dst / a.relative_to(src)
+        if not b.exists() or b.read_bytes() != a.read_bytes():
+            raise SystemExit(f"nightrun: the night client's {a.relative_to(src)} does not match the test client's")
+    return n
+
+
 def setup(force: bool = False) -> str:
     """Copy the test client once and point it at the night server (with the client modules of the frozen commit
     when a night run has one)."""
@@ -40,6 +63,7 @@ def setup(force: bool = False) -> str:
         shutil.rmtree(CLIENT)
     if not CLIENT.exists():
         shutil.copytree(SRC_CLIENT, CLIENT, ignore=shutil.ignore_patterns("*.pdb", "*.ilk", "*.log"))
+    sync_art()
     init = CLIENT / "init.lua"
     t = init.read_text(encoding="utf-8")
     t = t.replace('["127.0.0.1"] = { port = 8080,', f'["127.0.0.1"] = {{ port = {LOGIN_PORT},')
