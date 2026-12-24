@@ -667,10 +667,17 @@ def group_fight(boss: str, n: int, level: int, planted: bool = False):
         for t in testers:
             t.play([{"do": "marks", "off": planted}], "planted: boss warnings ignored" if planted else "boss warnings answered", limit=60)
         pt.note("start", members={t.tag: t.client.character for t in pt.members()}, snap=pt.snapshot(), planted=planted)
+
+        def ready_up(why):
+            # (lead, 2026-12-23) a party that is not ready never goes on: the eight-player Aurochs run left Highrest
+            # "not ready" (shared experience off for all eight) and its numbers could not be trusted
+            if not pt.ready_up(why):
+                pt.note("refused", why=f"not ready {why}: the run stops here")
+                raise HD.StopRun()
         w = HD.wp()
         if boss == "axe":                       # the Stair Key opened in group-prep: temple, the Pass, the climb
             pt.note("stair_key", storage=pt.key_count())
-            pt.ready_up("before the labyrinth")
+            ready_up("before the labyrinth")
             pt.gather("gate_pass_1", "the Pass")
             if pt.labyrinth():
                 since = time.strftime("%H:%M:%S")
@@ -679,7 +686,7 @@ def group_fight(boss: str, n: int, level: int, planted: bool = False):
             else:
                 pt.note("no_hall", z={t.tag: t.st.get("z") for t in pt.members()})
         elif boss == "hound":
-            pt.ready_up("before the Gate Hound")
+            ready_up("before the Gate Hound")
             pt.gather(GROUP_BOSSES["hound"]["door"], "the Pass")
             since = time.strftime("%H:%M:%S")
             pt.fight("Gate Hound", w[GROUP_BOSSES["hound"]["home"]])
@@ -688,13 +695,13 @@ def group_fight(boss: str, n: int, level: int, planted: bool = False):
             # Floor 1's goes through the Gate Hound; after it the party readies again in Highrest, as the night party
             # does before its labyrinth (the Brute is back 10 minutes after a kill: met again on the way, it is fought)
             brute = GROUP_BOSSES["brute"]
-            pt.ready_up("before the Horn Brute")
+            ready_up("before the Horn Brute")
             pt.gather(brute["door"], "the Horn Brute's door")
             since = time.strftime("%H:%M:%S")
             found = pt.find_boss(brute["boss"], BRUTE_BASIN)
             pt.fight(brute["boss"], found or w[brute["home"]])
             if boss == "aurochs":
-                pt.ready_up("before the labyrinth")
+                ready_up("before the labyrinth")
                 pt.gather(brute["door"], "the Pass again")
                 pt.gather("gate_pass_1", "the Pass's gate")
                 if not pt.labyrinth():
