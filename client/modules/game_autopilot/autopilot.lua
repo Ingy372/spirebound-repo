@@ -2373,6 +2373,23 @@ local function useKit(player)
                 end
             end
         end
+        -- (lead, from the boss-fight session, 2026-12-24) a Vanguard below level 20 has no taunt (Challenge is a level 20
+        -- spell), so nothing made it drink in a boss fight and its strikes stopped once its small pool was spent: with the
+        -- boss in reach and not the mana for its cheapest strike and its heal, it drinks for them
+        local hasTaunt = false
+        for _, e in ipairs(kit.buff or {}) do if e.kind == 'taunt' then hasTaunt = true end end
+        local strike = nil
+        for _, e in ipairs(kit.attack or {}) do
+            if e.mana and e.mana > 0 and (not strike or e.mana < strike.mana) then strike = e end
+        end
+        if not hasTaunt and inReach and strike and mana < strike.mana + hm and maxMana >= strike.mana + hm
+                and not plan.noPotions and not healthFirst and t - lastManaPotion > 2 and t - lastPotion > 1
+                and bagCount(bestPotion(MANA_POTIONS)) > 0 then
+            lastManaPotion = t
+            pcall(function() lastPotionTried, lastPotionAt = bestPotion(MANA_POTIONS), now(); g_game.useInventoryItemWith(lastPotionTried, player) end)
+            st.manaPots, total.manaPots = st.manaPots + 1, total.manaPots + 1
+            log('mana ' .. math.floor(100 * mana / maxMana) .. '%: drinking a mana potion for its strikes (no taunt yet)')
+        end
     end
     -- taunts, party buffs and damage reduction in a fight, keeping enough mana for a heal
     if g_game.isAttacking() and #(kit.buff or {}) > 0 then
