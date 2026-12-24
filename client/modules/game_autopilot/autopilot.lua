@@ -2500,6 +2500,10 @@ local DODGE_DELAY = { spread = 1.3 }
 -- (NR17, the boss-fight session, 2026-12-24) "stop following" before a side-step also stops the attack on the server, so
 -- a tester out of mana stood beside a boss landing nothing after every dodge: the target is set again straight after
 -- the step (no chasing while it walks), and the class's chase mode comes back 2 seconds later
+-- (NR17 again, 2026-12-24) that stood still on the mark: the server's "target lost" for the stop came back after the
+-- new attack, the client then "defended" with chasing on, and the chase undid the step (228 tries on one tile, 13 of
+-- 13 charges stood in). So "stop following" is not sent while it attacks: with chasing off the step is walked and the
+-- target never drops, as with a player's arrow keys. Nothing turns chasing on again until chaseBackAt.
 local chaseBackAt = nil
 -- (lead, from the combat session's money page, 2026-12-24: "The container assigned to category Gold is full" 691 times
 -- in a night, and the Vanguard kept about 28% of the coins its kills dropped) told the gold container is full, a player
@@ -2547,13 +2551,12 @@ local function manaMinute(player)
 end
 local function stepAside(player, to)
     local prev = g_game.getAttackingCreature and g_game.getAttackingCreature()
-    pcall(function() g_game.cancelFollow() end)
+    if not prev then pcall(function() g_game.cancelFollow() end) end
     g_game.setChaseMode(DontChase)
     player:autoWalk(to)
     if prev and prev:getHealthPercent() > 0 then
-        pcall(function() g_game.attack(prev) end)
         chaseBackAt = now() + 2
-        log('attacking ' .. prev:getName() .. ' again after the step aside')
+        log('still on ' .. prev:getName() .. ', no need to attack again after the step aside')
     end
 end
 local function chaseBack(player)
@@ -2943,7 +2946,7 @@ tick = function()
         -- and a blow near a herd makes The First Saddle's ponies bolt (proof f2_stable, 2026-12-09)
         while list[1] and PEACEFUL(list[1].c:getName()) do table.remove(list, 1) end
         if list[1] and list[1].d <= 2 then
-            g_game.setChaseMode(ChaseOpponent)
+            g_game.setChaseMode(chaseBackAt and DontChase or ChaseOpponent)   -- never undo a step aside (NR17)
             g_game.attack(list[1].c)
             log('defending against ' .. list[1].c:getName())
         end
