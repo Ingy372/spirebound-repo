@@ -1,6 +1,6 @@
 {
  "version": {
-  "commit": "f667ceab",
+  "commit": "de43ad39",
   "date": "2026-12-23",
   "built": "2026-12-23"
  },
@@ -43,6 +43,32 @@
   {
    "name": "Axe-Lord of the Stair",
    "where": "his hall at the top of the labyrinth",
+   "mechanics": [
+    {
+     "mechanic": "Marked Cleave (every 8 s; was a 1-tile mark every 6 s)",
+     "answer": "step off the fanged 3x3",
+     "warning": "2.0 s",
+     "damage": "150-260"
+    },
+    {
+     "mechanic": "Come Closer (phases 2-3)",
+     "answer": "stand on the lit ring within 2 of him",
+     "warning": "3.0 s",
+     "damage": "180-280"
+    },
+    {
+     "mechanic": "Whirl (phases 2-3, 15 s after Come Closer)",
+     "answer": "get off the fanged tiles within 2 of him",
+     "warning": "3.0 s",
+     "damage": "250-400"
+    },
+    {
+     "mechanic": "The Stair Cut (phase 3, three waves 4 s apart)",
+     "answer": "step onto the lit stripe each wave",
+     "warning": "2.0 s",
+     "damage": "200-320"
+    }
+   ],
    "type": "Floor boss",
    "floor": 1,
    "health": 60000,
@@ -984,6 +1010,26 @@
   {
    "name": "Gate Hound",
    "where": "the Pass, in front of the labyrinth",
+   "mechanics": [
+    {
+     "mechanic": "The Howl (every 20 s)",
+     "answer": "step in to his side, out to 3, or behind a pillar",
+     "warning": "2.0 s",
+     "damage": "120-220"
+    },
+    {
+     "mechanic": "Lunge (every 15 s, at the furthest within 3-8)",
+     "answer": "step sideways out of the fanged lane",
+     "warning": "2.0 s",
+     "damage": "100-180"
+    },
+    {
+     "mechanic": "Scorch Circle (at 50% and 25%; fire 2-5 tiles out)",
+     "answer": "stand on the lit tiles next to him",
+     "warning": "3.0 s",
+     "damage": "90-150"
+    }
+   ],
    "type": "Field boss",
    "floor": 1,
    "health": 4000,
@@ -3276,6 +3322,65 @@
    "page": "wiki/monster-wolf-companion.html",
    "kind": "Monster",
    "title": "Wolf Companion"
+  },
+  {
+   "marks": {
+    "leave": "red fangs on the tile",
+    "stand": "pale mint light on the tile"
+   },
+   "least_warning_seconds": 1.8,
+   "pathfinder_extra_seconds": 0.3,
+   "bosses": {
+    "Axe-Lord of the Stair": [
+     {
+      "mechanic": "Marked Cleave (every 8 s; was a 1-tile mark every 6 s)",
+      "answer": "step off the fanged 3x3",
+      "warning": "2.0 s",
+      "damage": "150-260"
+     },
+     {
+      "mechanic": "Come Closer (phases 2-3)",
+      "answer": "stand on the lit ring within 2 of him",
+      "warning": "3.0 s",
+      "damage": "180-280"
+     },
+     {
+      "mechanic": "Whirl (phases 2-3, 15 s after Come Closer)",
+      "answer": "get off the fanged tiles within 2 of him",
+      "warning": "3.0 s",
+      "damage": "250-400"
+     },
+     {
+      "mechanic": "The Stair Cut (phase 3, three waves 4 s apart)",
+      "answer": "step onto the lit stripe each wave",
+      "warning": "2.0 s",
+      "damage": "200-320"
+     }
+    ],
+    "Gate Hound": [
+     {
+      "mechanic": "The Howl (every 20 s)",
+      "answer": "step in to his side, out to 3, or behind a pillar",
+      "warning": "2.0 s",
+      "damage": "120-220"
+     },
+     {
+      "mechanic": "Lunge (every 15 s, at the furthest within 3-8)",
+      "answer": "step sideways out of the fanged lane",
+      "warning": "2.0 s",
+      "damage": "100-180"
+     },
+     {
+      "mechanic": "Scorch Circle (at 50% and 25%; fire 2-5 tiles out)",
+      "answer": "stand on the lit tiles next to him",
+      "warning": "3.0 s",
+      "damage": "90-150"
+     }
+    ]
+   },
+   "page": "wiki/mech-boss-mechanics.html",
+   "kind": "Mechanic",
+   "title": "Boss mechanics"
   },
   {
    "name": "acorn",

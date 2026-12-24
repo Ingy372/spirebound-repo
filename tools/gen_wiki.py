@@ -761,6 +761,85 @@ class Wiki:
         b = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
         return f'<table class="{cls}"><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table>'
 
+    def first_fall_html(self, floor=None) -> str:
+        """FB8 and Q191: what a floor boss's first fall gives its fighters (scripts/spirebound/first_kill.lua)."""
+        fk = read(DATA / "scripts" / "spirebound" / "first_kill.lua")
+        bosses = {int(k): v for k, v in re.findall(r'\[(\d+)\] = "([^"]+)"', re.search(r"F\.BOSS = \{([^}]*)\}", fk).group(1))}
+        shown = int(re.search(r"F\.NAMES_SHOWN = (\d+)", fk).group(1))
+        if floor is not None and floor not in bosses:
+            return ""
+        return ("<h2>The first fall</h2><p>Everyone credited with a floor boss's <b>first</b> kill gets a <b>First Fall Trophy</b> "
+                "of that boss in their store inbox: engraved with the boss, the date and the fighters' names (the first "
+                f"{shown}, then how many others), bound to its owner, and made to stand in a house. The climber who struck the "
+                "last blow also gets a <b>Last Blow Shard</b>, bound to them: at the Weaponsmith it stands in for all the shards "
+                "of one tier-up of that floor's gear (the gold is still paid). Climbers who were offline get theirs at their "
+                "next login.</p>")
+
+    def boss_mechs(self) -> dict:
+        """Every warned boss mechanic, read from the boss scripts by tools/balance.py (the same reader BALANCE.md uses):
+        boss -> [(mechanic, answer, warning, damage, level 30, level 50)]. The answers name the marks by what they mean."""
+        if getattr(self, "_mechs", None) is None:
+            sys.path.insert(0, str(ROOT / "tools"))
+            import balance
+            self._mechs = collections.OrderedDict()
+            for line in balance.boss_mechanics_lines():
+                c = [x.strip() for x in line.strip().strip("|").split("|")] if line.startswith("| ") else []
+                if len(c) != 7 or c[0] == "Boss" or "?" in (c[3], c[4]):
+                    continue
+                answer = re.sub(r"\bthe orange within", "the fanged tiles within", c[2])
+                answer = re.sub(r"\boff the orange(?=,|$)", "off the fangs", answer)
+                answer = re.sub(r"\bon the teal(?=,|$| next)", "on the light", answer)
+                answer = answer.replace("orange", "fanged").replace("teal", "lit")
+                self._mechs.setdefault(c[0], []).append((c[1], answer, c[3], c[4], c[5], c[6]))
+        return self._mechs
+
+    def boss_mechanics_html(self, name) -> str:
+        rows = self.boss_mechs().get(name)
+        if not rows:
+            return ""
+        return ("<h2>Mechanics</h2><p>What it warns before it lands, and how to answer. Red fangs on a tile mean leave it; "
+                'pale mint light means stand there (see <a href="wiki/mech-boss-mechanics.html">boss mechanics</a>).</p>'
+                + self.table(["Mechanic", "Answer", "Warning", "Damage if ignored"], [[e(a), e(b), e(c), e(d)] for a, b, c, d, *_ in rows]))
+
+    def build_boss_mechanics(self):
+        """FB21 (Jay, 2026-12-23: "things to dodge, times to move in closer to the boss, times to move away"): the marks
+        every boss uses, and each boss the wiki shows with its mechanics. Hidden and secret bosses are counted, never named."""
+        bl = read(LIB / "bosses.lua")
+        least = int(re.search(r"MIN_WARN_MS\s*=\s*(\d+)", bl).group(1)) / 1000
+        pf_ms, pf_range = (int(x) for x in re.search(r"PATHFINDER_WARN_MS, SpireBoss\.PATHFINDER_RANGE = (\d+), (\d+)", bl).groups())
+        fx = read(LIB / "spells.lua")
+        danger = re.search(r"BOSS_DANGER\s*=\s*(\d+)", fx)
+        safe = re.search(r"BOSS_SAFE\s*=\s*(\d+)", fx)
+        if not (danger and safe):
+            raise ValueError("spells.lua: the boss marks (BOSS_DANGER, BOSS_SAFE) are not named")
+        mechs = self.boss_mechs()
+        shown = [b for b in mechs if b in self.monsters]
+        kept = len([b for b in mechs if b not in self.monsters])
+        body = ("<p>Every boss on the open floors warns its big blows before they land. Read the floor and move.</p>"
+                "<h2>The two marks</h2><ul>"
+                "<li><b>Red fangs</b> snapping shut on a tile: that tile is about to be hit. <b>Leave it.</b></li>"
+                "<li><b>A round lump of pale mint light</b> on a tile: the safe place. <b>Stand on it</b>: when a boss lays safe "
+                "marks, everyone who is not on one is hit.</li></ul>"
+                f"<p>The marks are drawn on every tile they cover and drawn again each second until the blow lands, so a glance "
+                f"away does not cost you. The boss also shouts what is coming. No warning is shorter than {least:g} seconds: two "
+                "seconds when a step or two is enough, three when you must cross three or four tiles. While a big blow is "
+                "winding up, the boss lands no ordinary hits. A Ranger of the Pathfinder style standing within "
+                f"{pf_range} tiles of a marked tile gives everyone {pf_ms / 1000:g} seconds more.</p>"
+                "<p>The three answers: <b>dodge</b> (step off the fangs), <b>close in</b> (the light lies right next to the boss) "
+                "and <b>get away</b> (the fangs cover the tiles around him). Some bosses also call helpers: kill those first.</p>"
+                "<p>The damage below is one blow taken at its worst, before the enrage timer.</p>")
+        for b in shown:
+            body += f"<h2>{self.link_monster(b)}</h2>" + self.table(
+                ["Mechanic", "Answer", "Warning", "Damage if ignored"], [[e(a), e(x), e(c), e(d)] for a, x, c, d, *_ in mechs[b]])
+        if kept:
+            body += (f"<p>The keepers below the towns and the hidden beasts have one warned trick each too ({kept} more "
+                     "bosses). Those you find for yourself.</p>")
+        self.add("mech-boss-mechanics.html", "Boss mechanics", body, "Mechanic",
+                 {"marks": {"leave": "red fangs on the tile", "stand": "pale mint light on the tile"}, "least_warning_seconds": least,
+                  "pathfinder_extra_seconds": pf_ms / 1000,
+                  "bosses": {b: [dict(zip(("mechanic", "answer", "warning", "damage"), r[:4])) for r in mechs[b]] for b in shown}},
+                 "boss mechanics marks warning dodge fangs safe light circle telegraph move")
+
     def build_monsters(self):
         rows = []
         for name in sorted(self.monsters):
@@ -821,27 +900,35 @@ class Wiki:
             respawn = m["respawn"]
             rs = (f"{min(respawn)} s" if min(respawn) == max(respawn) else f"{min(respawn)}-{max(respawn)} s") if respawn else ""
             box = self.infobox(name, [
-                ("Type", kind), ("Floor", f'<a href="wiki/floor-1.html">Floor {m["floor"]}</a>'),
+                ("Type", kind), ("Floor", f'<a href="wiki/floor-{m["floor"]}.html">Floor {m["floor"]}</a>'
+                                  if m["floor"] == 1 else f'Floor {m["floor"]}'),   # (Floor 2 has no overview page yet)
                 ("Hunting levels", band), ("Health", f"{hp:,}"), ("Experience", f"{xp:,}"),
                 ("Speed", num(m.get("speed")) or ""), ("Armour", num(defs.get("armor")) or ""), ("Defence", num(defs.get("defense")) or ""),
                 ("Respawn", rs)], self.creature_img(m.get("outfit")))
             desc = m.get("description") if isinstance(m.get("description"), str) else ""
             boss_text = ""
             if m["boss"]:
-                boss_text = ("<p>This is the <b>floor boss</b> of Floor 1. It waits at the top of the labyrinth. "
+                boss_text = (f"<p>This is the <b>floor boss</b> of Floor {m['floor']}. It waits at the top of the "
+                             + ("labyrinth. " if m["floor"] == 1 else "floor. ") +
                              'The first time anyone kills it, the next floor opens for everyone (see <a href="wiki/mech-floor-unlocks.html">floor unlocks</a>).</p>'
+                             + self.first_fall_html(m["floor"])
                              if m["boss"]["kind"] == "floor" else
-                             "<p>This is a <b>field boss</b>: it guards the only pass to the labyrinth. "
-                             'Once it falls, the labyrinth door stays open (see <a href="wiki/mech-floor-unlocks.html">floor unlocks</a>).</p>')
+                             "<p>This is a <b>field boss</b>: it guards the only pass to the "
+                             + ("labyrinth. Once it falls, the labyrinth door stays open " if m["floor"] == 1 else
+                                "floor boss's ground. Once it falls, the way on stays open ") +
+                             '(see <a href="wiki/mech-floor-unlocks.html">floor unlocks</a>).</p>')
             body = (box + f"<p><b>{e(name)}</b> ({e(desc)}) is a {kind.lower()} on Floor {m['floor']}.</p>" + boss_text +
                     "<h2>Combat</h2><ul>" + "".join(f"<li>{e(a)}</li>" for a in abil) + "</ul>"
                     + f"<p><b>Elements:</b> {e(', '.join(res)) if res else 'no resistances or weaknesses'}.</p>"
                     + (f"<p><b>Immune to:</b> {e(', '.join(imm))}.</p>" if imm else "")
                     + "<h2>Where it lives</h2>" + (self.table(["Place", "Level", "Spawn points"], spawn_rows) if spawn_rows else
                                                    "<p>It appears through the boss fight itself, not on the open map.</p>")
+                    + self.boss_mechanics_html(name)
                     + (wiki_systems.boss_rewards_html(self, name) if m["boss"] else "")
                     + "<h2>Drops</h2>" + self.table(["Item", "Amount", "Chance"], loot))
-            rec = {"name": name, **({"where": BOSS_PLACE[name]} if name in BOSS_PLACE else {}), "type": kind, "floor": m["floor"], "health": hp, "experience": xp, "hunting_levels": band,
+            rec = {"name": name, **({"where": BOSS_PLACE[name]} if name in BOSS_PLACE else {}),
+                   **({"mechanics": [dict(zip(("mechanic", "answer", "warning", "damage"), r[:4])) for r in self.boss_mechs()[name]]}
+                      if name in self.boss_mechs() else {}), "type": kind, "floor": m["floor"], "health": hp, "experience": xp, "hunting_levels": band,
                    "abilities": abil, "elements": res, "immunities": imm,
                    "spawns": [{"place": self.place_by_id.get(pid, {}).get("title", "open country"), "level": self.where_label(pid, lv), "points": n}
                               for (pid, lv), n in places.items()],
@@ -1065,6 +1152,9 @@ class Wiki:
                 if s.get("kind") == "taunt" and s.get("hold"):   # Rally Cry, the Vanguard's challenge (2026-12-22)
                     later.append(f"Every monster within {num(s.get('radius'))} tiles walks to you and attacks only you for "
                                  f"{num(s.get('hold'))} s; cast it again before that ends to keep them. It never touches players or companions.")
+                if s.get("kind") == "banner" and s.get("radius") and s.get("pct"):   # Q193: a team buff only, it calls no monster
+                    later.append(f"Plants a war banner for {num(s.get('duration'))} s: you and your party take {num(s.get('pct'))}% less damage "
+                                 f"while you stand within {num(s.get('radius'))} tiles of it. It calls no monsters.")
                 if s.get("ranks") is True:
                     later.append("Grows by being cast (see ranks below).")
                 elif s.get("ranks") == "ward":
@@ -1304,6 +1394,7 @@ class Wiki:
                  f"<li>At the top of the labyrinth waits the <b>floor boss</b>. Up to {cap} players fit in its room.</li>"
                  "<li>The first time anyone kills a floor boss, the next floor opens for the whole server with an announcement, "
                  "and the names of the fighters are carved on the Monument in Hearthgate.</li></ol>"
+                 + self.first_fall_html() +
                  f"<p><b>Credit:</b> anyone who hit the boss (or healed someone who did) in the last {window} seconds. "
                  f"After the first kill the boss can be fought again from a portal, once per character every {round(num(lock) / 3600)} hours.</p>",
                  "Mechanic", {"in_words": [   # AI5: how the climb goes on, never what waits there
@@ -1321,7 +1412,8 @@ class Wiki:
         for grp, f, t in [("Start here", "beginner-guide.html", "Beginner guide"), ("Your character", "mech-difficulty.html", "Difficulty modes"), ("Your character", "mech-death.html", "Death"),
                           ("Your character", "mech-weapon-qualities.html", "Weapon qualities"),
                           ("Fighting", "mech-pvp.html", "PvP, cursors and safe zones"), ("Fighting", "mech-cavebot.html", "The cavebot"),
-                          ("The Spire", "mech-floor-unlocks.html", "Floor unlocks")] + ladders + wiki_systems.Pages(self).build_all():
+                          ("The Spire", "mech-floor-unlocks.html", "Floor unlocks"),
+                          ("The Spire", "mech-boss-mechanics.html", "Boss mechanics")] + ladders + wiki_systems.Pages(self).build_all():
             groups.setdefault(grp, []).append((f, t))
         self.add("mechanics.html", "Mechanics", "".join(
             f"<h2>{e(g)}</h2><ul>" + "".join(f'<li><a href="wiki/{f}">{e(t)}</a></li>' for f, t in sorted(items, key=lambda x: x[1])) + "</ul>"
@@ -1805,6 +1897,7 @@ def build(out: Path, released=None) -> Wiki:
     CREATURES = render_creatures([m.get("outfit") for m in w.monsters.values() if not w.art.get((m.get("outfit") or {}).get("lookType"))]
                                  + [n["outfit"] for n in w.npcs.values() if not w.art.get(n["outfit"].get("lookType"))], out / "img")
     w.build_monsters()
+    w.build_boss_mechanics()
     w.build_items()
     w.build_npcs()
     w.build_quests()

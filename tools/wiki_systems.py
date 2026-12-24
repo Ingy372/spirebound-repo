@@ -614,6 +614,10 @@ class Pages:
         if not m or not b:
             raise Missing("companions.lua: the fallen companion's wait or the boss range was not found")
         fall_wait, fall_long, fall_limit, fall_window = (int(x) for x in m.groups())
+        hl = re.search(r"SC\.HIRE_LIFE = (\d+) \* (\d+)", comp)       # Q192 (b): a hire ends a real day after it is paid
+        if not hl:
+            raise Missing("companions.lua: the hire's day (SC.HIRE_LIFE) moved")
+        hire_life = int(hl.group(1)) * int(hl.group(2))
         boss_range = int(b.group(1))
         mratio = val("mentor.lua", r"RATIO\s*=\s*([\d.]+)")
         mpass = val("mentor.lua", r"PASS_ON\s*=\s*([\d.]+)")
@@ -653,7 +657,8 @@ class Pages:
                 f"they stand idle while your cavebot runs. They step away from any boss or hidden beast within {boss_range} tiles. "
                 f"A companion that falls comes back beside you after {mins(fall_wait)} with the rest of its hour (after "
                 f"{mins(fall_long)} if it has fallen {fall_limit} times within {mins(fall_window)}); its hour doesn't run while it is down. "
-                "Logged-out time doesn't count either; the hire ends when your hour is up, when you die, or when you say "
+                "Logged-out time doesn't count either; the hire ends when your hour is up, "
+                f"{'a day' if hire_life == 86400 else mins(hire_life)} after you hired it (used or not), when you die, or when you say "
                 "<code>!dismiss</code>.</p>"
                 + "<h2>The floor boss's private hall</h2><p>A party leader at the top of the labyrinth can say <code>!private</code> "
                 "to fight the floor boss in a hall of the party's own, after the first kill (see "
