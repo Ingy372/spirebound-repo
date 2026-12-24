@@ -1523,6 +1523,32 @@ class Tester:
                             f"{said or 'nothing said'}")
         return True
 
+    def vines(self, goal, steps, label):
+        """(trial 1 and the Floor 1 map session, 2026-12-24: the Mystic stood STUCK three times in Thornsnap Hollow) the
+        ground's vine walls (ground_features.lua vineWalls: some of the 8 grow across the trails at a time; not on the
+        built map, so the planner walks into them). Stopped short of the goal beside a wall: a tester with a sword or
+        an axe (the Vanguard) uses the vines, which cuts them, and walks on; any other class leaves that spot for this
+        lap, as a player without a blade goes round. Noted either way (coverage: Thornsnap Hollow's vines)."""
+        st = self.st
+        me = here(st)
+        if not st or max(abs(me[0] - goal[0]), abs(me[1] - goal[1])) <= 3 or me[2] != goal[2]:
+            return
+        near = [v for k, v in PP.wp().items() if k.startswith("feat_vine_") and v[2] == me[2]
+                and max(abs(v[0] - me[0]), abs(v[1] - me[1])) <= 2]
+        if not near:
+            return
+        if self.cls != "Vanguard":
+            self.note(f"VINES: a vine wall at {near[0]} blocks the way to {goal}; no blade, left for this lap")
+            return
+        wall = [v for k, v in PP.wp().items() if k.startswith("feat_vine_") and v[2] == me[2]
+                and max(abs(v[0] - near[0][0]), abs(v[1] - near[0][1])) <= 2]
+        st = self.play([x for v in wall for x in ({"do": "use", "at": list(v)}, {"do": "wait", "seconds": 1})], "cut the vines")
+        cut = any("hack through the vines" in m for m in self.messages(st))
+        self.note(f"VINES: cut {cut} at {near[0]} ({label})")
+        if cut:
+            self.play(PP.walk_steps(here(self.st), tuple(goal)) + [s for s in steps if s.get("do") == "hunt"],
+                      label + ", past the vines")
+
     def hunt_lap(self, g):
         st = self.st
         b_xp, b_gold, b_dead, t = st.get("experience", 0), coins(st), self.total("died"), self.played
@@ -1544,6 +1570,7 @@ class Tester:
                     s["speed"] = self.phase() == "grind"   # (rule e) mana potions for speed on a grind trip only
             lost0 = self.st.get("fightsLost", 0)
             self.play(steps, f"{g['title']} {kind}")
+            self.vines(p, steps, f"{g['title']} {kind}")
             self.heard_log()
             if getattr(self, "task", None):
                 for m in self.messages():

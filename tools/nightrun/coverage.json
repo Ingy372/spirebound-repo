@@ -164,7 +164,8 @@
    "not_tested": "giving items to players: staff only"
   },
   "ground_features.lua": {
-   "not_tested": "ground features: only if met on a ground"
+   "test": "Thornsnap Hollow's vine walls: a tester stopped beside one on a lap uses it with its blade (the Vanguard: 'You hack through the vines') and walks on; a class without a blade leaves that spot for the lap (head.py vines, 2026-12-24). The other ground features only if met on a ground",
+   "evidence": "VINES: "
   },
   "garden.lua": {
    "not_tested": "built: house gardens and the manor pond's daily fish (Q186), proved by in-game tests (test_house_fixtures) and the review case HS9; the night run does not play houses yet (roadmap FB4 c)"
