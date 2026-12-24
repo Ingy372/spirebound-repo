@@ -40,9 +40,9 @@ Hollowfang 18 to 26 s, Briar Mother 22 to 38 s, Drowned Warden 42 s. Details:
 |---|---|---|---|---|---|---|---|
 | Horn Brute | 3 to 5 at about level 45 | 36,000 | a little over 2 minutes for five | **4 at level 45: 215 s, no deaths** (22 Dec, older rules: 4 in 117 s, 3 in 173 s) | 23 Dec | 62a2ba98 | not recorded |
 | Crowned Aurochs | a raid: one party of eight at level 55 (Q188) | 110,000 | 3.1 minutes for ten; model 3.9 for eight | **10 at level 55: 240 s, no deaths.** Handed-out potions and gear; two parties, so not the way it is now posted. No valid fight with eight | 22 Dec | c6092856 | old |
-| Greymane (elite) | 1 at about 48 to 50 | 2,600 | model 48 s | **alone at 50, all four classes won:** Vanguard 8 s, Ranger 8, Arcanist 12, Mystic 14; lowest health 84%. *Far shorter than the plan* | 24 Dec | 3984b9fd, testers of that day up to 50823ee1 | yes |
-| The Hive Regent (elite) | 1 at about 50 to 52 | 2,300 | model 41 s | **alone at 52, all four classes won:** Vanguard 6 s, Ranger 8, Arcanist 8, Mystic 10; lowest health 50% (Ranger). *Far shorter than the plan* | 24 Dec | 3984b9fd, testers of that day up to 50823ee1 | yes |
-| Scarback (elite) | 1 at about 54 to 56 | 3,000 | model 50 s | **alone at 56, all four classes won:** Vanguard 8 s, Ranger 18, Arcanist 16, Mystic 12; lowest health 66% (Ranger). *Far shorter than the plan* | 24 Dec | 3984b9fd, testers of that day up to 50823ee1 | yes |
+| Greymane (elite) | 1 at about 48 to 50 | 7,500 | about 30 s (approved 24 Dec) | **alone at 50, all four classes won:** Vanguard 26 s, Ranger 28, Arcanist 40, Mystic 48; lowest health 46% (Ranger) | 24 Dec | the health commit of 24 Dec, testers 50823ee1 | yes |
+| The Hive Regent (elite) | 1 at about 50 to 52 | 8,000 | about 30 s (approved 24 Dec) | **alone at 52, all four classes won:** Vanguard 26 s, Ranger 28, Arcanist 32, Mystic 40; lowest health 47% (Ranger) | 24 Dec | the health commit of 24 Dec, testers 50823ee1 | yes |
+| Scarback (elite) | 1 at about 54 to 56 | 6,500 | about 30 s (approved 24 Dec) | **alone at 56, all four classes won:** Vanguard 18 s, Ranger 22, Arcanist 32, Mystic 48; lowest health 48% (Ranger) | 24 Dec | the health commit of 24 Dec, testers 50823ee1 | yes |
 | Old Bellwether (roams) | hunters of level 35 to 48 | 2,800 | model 54 s at 48 | **alone at 42, all four classes won:** Vanguard 12 s, Ranger 24, Arcanist 18, Mystic 60 (it ran from the Mystic); lowest health 87% | 24 Dec | 3984b9fd, testers of that day up to 50823ee1 | yes |
 | Sunscale (roams) | hunters of level 48 to 60 | 3,800 | model 59 s at 60 | **alone at 54, all four classes won:** Vanguard 14 s, Ranger 20, Arcanist 30, Mystic 24; lowest health 91% | 24 Dec | 3984b9fd, testers of that day up to 50823ee1 | yes |
 
@@ -56,8 +56,10 @@ Hollowfang 18 to 26 s, Briar Mother 22 to 38 s, Drowned Warden 42 s. Details:
   clear the den's neighbours first.
 - The character starts a few steps from the boss. For the Sluice Warden and the two roamers, the ordinary monsters nearby
   were taken away once, as a player would have cleared them on the way in. The three elites kept theirs.
-- **Greymane, the Hive Regent and Scarback fall in 6 to 18 seconds, about four times faster than their plan.** Each got to
-  use its warned attack about once. A proposed retune is on Jay's approvals page; no number was changed.
+- **Greymane, the Hive Regent and Scarback first fell in 6 to 18 seconds**, with their warned attack seen about once. Jay
+  approved more health the same day ("approve pl2-floor2-elites-too-short"): 2,600 to 7,500, 2,300 to 8,000 and 3,000 to
+  6,500, with their hits, loot, gold and experience as before. The refights in the table average 36, 32 and 30 seconds, with
+  the attack seen one to four times.
 - **Left for the raid session**, because they need more than one client: the Drain Matron (four players), the Sluice Warden
   as a pair, and Ironpurse and The Unfinished with three at level 24.
 

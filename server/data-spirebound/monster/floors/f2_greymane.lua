@@ -8,8 +8,8 @@ monster.outfit = {
 	lookType = 2303, lookHead = 0, lookBody = 0, lookLegs = 0, lookFeet = 0, lookAddons = 0, lookMount = 0,
 }
 
-monster.health = 2600
-monster.maxHealth = 2600
+monster.health = 7500
+monster.maxHealth = 7500
 monster.race = "blood"
 monster.corpse = 5986
 monster.speed = 150

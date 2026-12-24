@@ -67,19 +67,21 @@ GARRISON = {
 # one player at the top of the ground's levels or two below it. Each glows a little, like Floor 1's.
 ELITE_RESPAWN = 15 * 60
 ELITES = {
+    # (PL2, 2026-12-24) more health for the three, Jay: "approve pl2-floor2-elites-too-short": alone at their posted
+    # level they fell in 6 to 18 s. xp_hp is the health their experience is still worked out from (the reward stays).
     # Greymane: an old ridge cat, grey at the muzzle, in Ridgecat Crags (Vanguard). Pounces from 4 tiles.
     "Greymane": dict(ground="f2_crags", kind="Ridge Cat", desc="Greymane", look=(2303, 0, 0, 0, 0, 0), corpse=5986,
-                     hp=2600, xp_mult=0.6, speed=150, race="blood", armor=22, defense=24, light=(3, 215), coins=3.0,
+                     hp=7500, xp_hp=2600, xp_mult=0.6, speed=150, race="blood", armor=22, defense=24, light=(3, 215), coins=3.0,
                      attacks=[("melee", 0, -120), ("charge", -50, -140, 4)], voices=["Greymane's tail lashes."], events=["SpireOneMechThink", "SpireOneMechDeath"], spell_chance=10),
     # The Hive Regent: the Blighthive's queen in Blighthive Gully (Mystic). Spits blight and calls wasps from the hive.
     "The Hive Regent": dict(ground="f2_gully", kind="Blight Wasp", desc="the Hive Regent", look=(2302, 0, 0, 0, 0, 0),
-                            corpse=13983, hp=2300, xp_mult=0.6, speed=120, race="venom", armor=18, defense=18,
+                            corpse=13983, hp=8000, xp_hp=2300, xp_mult=0.6, speed=120, race="venom", armor=18, defense=18,
                             light=(3, 30), coins=3.0, summons=[("Blight Wasp", 2)], elements={"earth": 50, "fire": -10},
                             attacks=[("melee", 0, -70, None, "poison"), ("earth", -50, -120, 4)],
                             voices=["BZZZZZZZT!", "The hive answers its Regent."], events=["SpireOneMechThink", "SpireOneMechDeath"], spell_chance=10),
     # Scarback: the cutthroats' chief on Cutthroat Mesa (Ranger), with two of his own. A war cry and a thrown knife.
     "Scarback": dict(ground="f2_mesa", kind="Hill Cutthroat", desc="Scarback", look=(2210, 0, 0, 0, 0, 0), corpse=18050,
-                     hp=3000, xp_mult=0.6, speed=120, race="blood", armor=24, defense=24, light=(3, 206), coins=3.0,
+                     hp=6500, xp_hp=3000, xp_mult=0.6, speed=120, race="blood", armor=24, defense=24, light=(3, 206), coins=3.0,
                      summons=[("Hill Cutthroat", 2)],
                      attacks=[("melee", 0, -125), ("physical", -50, -120, 5), ("howl", -40, -90, 2)],
                      voices=["This mesa is mine, climber.", "Cut them off!"], events=["SpireOneMechThink", "SpireOneMechDeath"], spell_chance=10),
@@ -227,7 +229,7 @@ def _row(name, d, coins, scale, hunt_damage):
             a[2] = int(a[2] * hunt_damage)
         attacks.append(tuple(a))
     import balance
-    m = dict(desc=d["desc"], look=d["look"], corpse=d["corpse"], hp=d["hp"], xp=max(1, int(round(d["hp"] * d["xp_mult"] * scale))),
+    m = dict(desc=d["desc"], look=d["look"], corpse=d["corpse"], hp=d["hp"], xp=max(1, int(round(d.get("xp_hp", d["hp"]) * d["xp_mult"] * scale))),
              speed=d["speed"], race=d["race"], attacks=attacks, armor=d["armor"], defense=d["defense"],
              loot=balance.coin_loot(coins * d["coins"]) if d.get("coins") else [], dist=d.get("dist", 1), floor=FLOOR,
              voices=d.get("voices", []))
