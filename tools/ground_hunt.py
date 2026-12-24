@@ -6,7 +6,8 @@ stays and fights at every corner, several times over, and is never healed by a t
     set SPIRE_CLIENT_SET=r13b        a test server of its own, never Jay's (tools/autopilot.py has its ports)
     python tools/ground_hunt.py flats [--runs 3] [--seconds 150] [--level 40]
     python tools/ground_hunt.py gully | mesa | canyon
-                                 [--home 20]         walks home once a member is down to 20 potions, as players do
+                                 [--home]            walks home with potions left, by the night testers' rule (go_home)
+    python tools/ground_hunt.py canyon_sw | canyon_se --home      the canyon's two southern corners
     python tools/ground_hunt.py ridge_arcanist | ridge_mystic | quarry_arcanist | quarry_mystic      Floor 1 (NR16, NF2)
 
 The hunter: the ground's middle level, Floor 2's class weapon and armour, skills between the raid tool's estimates for
@@ -51,6 +52,11 @@ GROUNDS = {
                    spots=["camp_f2_canyon", "crowd_f2_canyon_nw_3", "crowd_f2_canyon_ne_3", "crowd_f2_canyon_se_3",
                           "crowd_f2_canyon_sw_2"]),
 }
+# the canyon's southern corners, each in trips of its own so that its potions and gold are its own (the lead, 2026-12-24).
+# The spots' names go by the camp's bearings, not the compass: "nw_3" and "ne_3" above are the west middle and the
+# north-west, and "sw_3" is the south-west's thick of it; the true south-east corner is "se_1"
+GROUNDS["canyon_sw"] = dict(GROUNDS["canyon"], spots=["camp_f2_canyon", "crowd_f2_canyon_sw_3"])
+GROUNDS["canyon_se"] = dict(GROUNDS["canyon"], spots=["camp_f2_canyon", "crowd_f2_canyon_se_1", "loop_f2_canyon_se"])
 # Floor 1, levels 20 to 30 (NR16, NF2): the solo routes on the surface only; the caves below are for parties. Every spot
 # round the ground's outer ring, where the monsters stand
 _RIDGE = dict(real=True, level=20, gate=(1347, 1058, 7), spots=["camp_smugglers_ridge"] + [
@@ -171,48 +177,75 @@ def read(tag):
     return f, (f.read_text(encoding="utf-8", errors="replace").splitlines() if f else [])
 
 
-def stock(tag, voc, start):
-    """How many of the potion a member lives on it still carries, by the game's own words: health for the Ranger, mana
-    for the others (the Vanguard's area attacks hold a crowd down, the casters stand behind their mana)."""
-    kind, left = "health" if voc == 3 else "mana", start
+def go_home(voc, given):
+    """When a member turns home: the night testers' own rule (nightrun/head.py leave_below, 9a6cb419): casters at 29% of
+    their mana potions, fighters at a tenth of their health potions, a Vanguard with 16 or more mana potions at half."""
+    hp, mp = given
+    if voc in (1, 2):
+        return {"mana": max(2, round(mp * 0.29))}
+    return dict({"health": max(2, hp // 10)}, **({"mana": round(mp * 0.5)} if voc == 4 and mp >= 16 else {}))
+
+
+def stock(tag, given):
+    """The health and mana potions a member still carries, by the game's own words."""
+    left = {"health": given[0], "mana": given[1]}
     for ln in read(tag)[1]:
-        m = re.search(r"Using (?:one of (\d+) |the last )(?:strong )?" + kind + " potion", ln)
-        left = int(m.group(1) or 1) - 1 if m else left
+        m = re.search(r"Using (?:one of (\d+) |the last )(?:strong )?(health|mana) potion", ln)
+        if m:
+            left[m.group(2)] = int(m.group(1) or 1) - 1
     return left
 
 
+# what a hunter brings home: coins, and the canyon's monster parts at Highrest's prices (floor2_data.lua)
+WORTH = {3031: 1, 3035: 100, 3043: 10000, 10452: 40, 17846: 40, 9651: 35, 10293: 35, 10307: 35, 20055: 50}
+
+
+def carried(names):
+    """Coins and monster parts carried, and coins banked, by the whole team, in gold. Read while they are logged out."""
+    who = ", ".join(f"'{n}'" for n in names)
+    bag = sql("SELECT i.itemtype, SUM(i.count) FROM player_items i JOIN players p ON p.id = i.player_id "
+              f"WHERE p.name IN ({who}) GROUP BY i.itemtype")
+    gold = {int(a): int(b) for a, b in (ln.split() for ln in bag.splitlines() if ln.strip())}
+    bank = int(sql(f"SELECT SUM(balance) FROM players WHERE name IN ({who})").strip() or 0)
+    return sum(WORTH[i] * n for i, n in gold.items() if i in WORTH), bank
+
+
 def trip(g, plan, seconds, wp, planner):
-    """--home n: the hunter (or the leader, its party following) is sent on in short moves; after each the potions are
-    counted, and when any member is down to n it walks out by the gate it came in by. Returns what it did, in one line."""
+    """--home: the hunter (or the leader, its party following) is sent on in short moves; after each the potions are
+    counted, and when any member is at its go-home mark it walks out by the gate it came in by. In a party the leader
+    changes its gold to platinum between fights, as a player tidies the bag. Returns what it did, in one line."""
     lead, party = g["team"][0][0], len(g["team"]) > 1
-    begin = {m[0]: 70 if g.get("real") else SUPPLY[m[3]][0 if m[3] == 3 else 1][1] for m in g["team"]}
+    given = {m[0]: (4, 70) if g.get("real") else (SUPPLY[m[3]][0][1], SUPPLY[m[3]][1][1]) for m in g["team"]}
+    marks = {m[0]: go_home(m[3], given[m[0]]) for m in g["team"]}
 
     def go(at, steps, first=()):
         todo = AP.plan_steps({"steps": [{"do": "jump", "to": list(at)}] + steps}, wp, planner)[1:]
         if party:                                        # as in moves(): the leader waits for its party after every leg
             todo = [s for st in todo for s in ([st, {"do": "watch", "seconds": 4}] if st["do"] == "walk" else [st])]
-        RP.cp("party", json.dumps({lead: list(first) + todo}), "--noshot")
-        left = {m[1]: stock(m[0], m[3], begin[m[0]]) for m in g["team"]}
+            todo += [{"do": "rightclick", "id": 3031, "gap": 0.4}] * 12
+        RP.cp("party", json.dumps({lead: list(first) + todo}), "--noshot", timeout=420)   # a frozen client is not waited for
+        left = {m[0]: stock(m[0], given[m[0]]) for m in g["team"]}
         dead = [m[1] for m in g["team"] if any("DEATH at" in ln for ln in read(m[0])[1])]
-        return left, dead
-    at, left, dead, first = g["gate"], {}, [], plan[lead][:3] if party else ()
+        low = [m[1] for m in g["team"] if any(left[m[0]][k] <= n for k, n in marks[m[0]].items())]
+        return left, dead, low
+    say = lambda d: ", ".join(f"{m[1]} {d[m[0]]['health']} health {d[m[0]]['mana']} mana" for m in g["team"])
+    at, left, dead, low, first, step = g["gate"], {}, [], [], plan[lead][:3] if party else (), 25 if party else 50
     for s in g["spots"]:
         here = [{"do": "walk", "to": s, "note": s, "timeout": 240}]
-        for _ in range(1 if s.startswith("camp_") else max(1, seconds // 50)):
-            left, dead = go(at, here + [{"do": "watch", "seconds": 5} if s.startswith("camp_") else
-                                        {"do": "hunt", "seconds": 50, "radius": 7}], first)
+        for _ in range(1 if s.startswith("camp_") else max(1, seconds // step)):
+            left, dead, low = go(at, here + [{"do": "watch", "seconds": 5} if s.startswith("camp_") else
+                                             {"do": "hunt", "seconds": step, "radius": 7}], first)
             at, here, first = wp[s], [], ()
-            if dead or min(left.values()) <= g["home"]:
+            if dead or low:
                 break
-        if dead or min(left.values()) <= g["home"]:
+        if dead or low:
             break
-    say = lambda d: ", ".join(f"{k} {v}" for k, v in d.items())
     if dead:
-        return f"{' and '.join(dead)} died hunting at {s} (potions left: {say(left)})"
-    turned = left
-    left, dead = go(at, [{"do": "walk", "to": list(g["gate"]), "note": "home", "timeout": 240},
-                         {"do": "watch", "seconds": 15 if party else 5}])
-    return (f"turned home from {s} (potions left: {say(turned)}), "
+        return f"{' and '.join(dead)} died hunting at {s} ({say(left)})"
+    turned, why = left, " and ".join(low) + " at the go-home mark" if low else "time up"
+    left, dead, _low = go(at, [{"do": "walk", "to": list(g["gate"]), "note": "home", "timeout": 240},
+                               {"do": "watch", "seconds": 15 if party else 5}])
+    return (f"turned home from {s}, {why} ({say(turned)}); "
             + (f"{' and '.join(dead)} DIED on the way" if dead else "out by the gate") + f" ({say(left)})")
 
 
@@ -272,8 +305,8 @@ def main(argv):
     name = argv[0]
     g = dict(GROUNDS[name])
     g["level"] = opt("--level", g["level"])
-    if "--home" in argv:                                 # walk out by the gate once a member is down to n potions
-        g["home"] = opt("--home", 20)
+    if "--home" in argv:                                 # walk out by the gate at the go-home mark (go_home)
+        g["home"] = True
     runs, seconds = opt("--runs", 3), opt("--seconds", 150)
     OUT.mkdir(parents=True, exist_ok=True)
     wp = AP.world_points()
@@ -288,6 +321,10 @@ def main(argv):
         for _tag, who, _acc, voc in ([] if g.get("real") else g["team"]):
             sql("UPDATE players SET %s WHERE name = '%s';"
                 % (", ".join(f"{k} = {v}" for k, v in skills(voc, g["level"]).items()), who))
+            # a player of the level wears a backpack (20 slots), not the starter bag (8): a full bag leaves the loot
+            sql("UPDATE player_items i JOIN players p ON p.id = i.player_id SET i.itemtype = 2854 "
+                f"WHERE p.name = '{who}' AND i.pid = 3 AND i.itemtype = 2853;")
+        bank0 = carried([m[1] for m in g["team"]])[1]
         lock = OUT / "starting.lock"                     # one client start at a time: they read the same run.json
         while lock.exists() and time.time() - lock.stat().st_mtime < 240:
             time.sleep(2)
@@ -327,6 +364,9 @@ def main(argv):
             for p in r["places"]:
                 print("    " + p, flush=True)
         close_clients()
+        logged_out([m[1] for m in g["team"]])
+        bag, bank = carried([m[1] for m in g["team"]])
+        print(f"{name} run {run}: brought home {bag + bank - bank0} gold in coins and monster parts", flush=True)
         time.sleep(75)                                   # the character is out of the game before its skills are set again
     print(f"ground_hunt {name}: {'PASS' if deaths == 0 and not untrusted else 'FAIL'} ({deaths} deaths in {runs} runs, "
           f"{untrusted} not to be trusted)")
